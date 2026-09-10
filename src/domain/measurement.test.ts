@@ -1,16 +1,18 @@
 import {
   evaluateKeypadInput,
   evaluateKeypadInputInUnit,
+  formatMeasurement,
   isEmptyKeypadInput,
   parseNum,
   segmentDisplayWeights,
+  segmentLabel,
   totalWidth,
 } from './measurement';
 import type { WidthSegment } from './types';
 
 /** Test kısalsın diye: sıra ve id testin konusu değil. */
-function segment(width: WidthSegment['width'], sortIndex = 0): WidthSegment {
-  return { id: `p${sortIndex}`, sortIndex, name: null, width };
+function segment(width: WidthSegment['width'], sortIndex = 0, name: WidthSegment['name'] = null): WidthSegment {
+  return { id: `p${sortIndex}`, sortIndex, name, width };
 }
 
 describe('parseNum', () => {
@@ -185,5 +187,31 @@ describe('isEmptyKeypadInput (F0-7, contract §7f — G4b: boş girişte Tamam s
 
   it('satır içi toplama başlamışsa (op ayarlı) false döner — a boş olsa da', () => {
     expect(isEmptyKeypadInput({ a: '', op: '+', b: '' })).toBe(false);
+  });
+});
+
+describe('segmentLabel', () => {
+  it('ustanın verdiği isim varsa onu döner', () => {
+    expect(segmentLabel(segment(96, 0, 'Sol kanat'), 0)).toBe('Sol kanat');
+  });
+
+  it('isim yoksa "Parça N" üretir (1 tabanlı)', () => {
+    expect(segmentLabel(segment(96, 0), 0)).toBe('Parça 1');
+    expect(segmentLabel(segment(180, 2), 2)).toBe('Parça 3');
+  });
+});
+
+describe('formatMeasurement', () => {
+  it('null için "?" döner (F0-6)', () => {
+    expect(formatMeasurement(null)).toBe('?');
+  });
+
+  it('tam sayıyı olduğu gibi döner', () => {
+    expect(formatMeasurement(96)).toBe('96');
+  });
+
+  it('ondalığı virgülle gösterir — parseNum ile ters işlem', () => {
+    expect(formatMeasurement(96.5)).toBe('96,5');
+    expect(parseNum(formatMeasurement(96.5))).toBe(96.5);
   });
 });

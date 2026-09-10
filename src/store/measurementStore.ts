@@ -1,7 +1,7 @@
 import { create } from 'zustand';
 
 import { createSegmentsForTemplate } from '../domain/template';
-import type { Measurement, Room, TemplateType, Window } from '../domain/types';
+import type { Measurement, Room, TemplateType, Window, WidthSegment } from '../domain/types';
 import { newId } from '../lib/id';
 import { normalizeRoomName } from '../lib/roomName';
 
@@ -13,6 +13,8 @@ import { normalizeRoomName } from '../lib/roomName';
 interface MeasurementStore {
   rooms: Room[];
   selectedRoomId: string | null;
+  /** Tuvalde hangi pencerenin seçili olduğu (G5a, contract §7g). Sağ panel bunu gösterir. */
+  selectedWindowId: string | null;
   /**
    * Yeni oda ekler, adını kendisi üretir (`Oda N`) ve seçili yapar. Yeni odanın
    * id'sini döndürür — ekran bunu isim alanını odaklamak için kullanır (contract
@@ -32,11 +34,14 @@ interface MeasurementStore {
    */
   renameRoom: (id: string, name: string) => void;
   /**
-   * Seçili odaya şablondan bir pencere ekler (F0-2, contract §7d). Seçili
+   * Seçili odaya şablondan bir pencere ekler (F0-2, contract §7d) ve yeni
+   * pencereyi seçili yapar (G5a: sağ panel hemen onu göstersin). Seçili
    * oda yoksa hiçbir şey yapmaz — akış seçili oda olmadan başlamaz. UI zaten
    * bu girişi seçili oda yokken göstermez; burada da savunma amaçlı korunur.
    */
   addWindow: (templateType: TemplateType) => void;
+  /** Tuvalde bir pencereye dokununca onu seçer (G5a, contract §7g). */
+  selectWindow: (id: string | null) => void;
   /**
    * Bir genişlik parçasının değerini yazar (F0-7, contract §7f — tuş
    * takımının `Tamam`/`Sil` tuşları çağırır). `width: null` alan
@@ -45,23 +50,35 @@ interface MeasurementStore {
    * yoksa sessizce hiçbir şey yapmaz.
    */
   setSegmentWidth: (windowId: string, segmentId: string, width: Measurement) => void;
+  /**
+   * Pencereye yeni bir genişlik parçası ekler (F0-3, contract §7g). Parça
+   * `width: null` doğar (F0-6) — sağ panelin "+ Parça Ekle" düğmesi çağırır.
+   */
+  addSegment: (windowId: string) => void;
+  /** Bir genişlik parçasını siler. Son parça da silinebilir — parçasız pencere geçerlidir (`blank` şablonu zaten öyle doğuyor). */
+  removeSegment: (windowId: string, segmentId: string) => void;
+  /** Parçayı bir yukarı taşır. İlk parçadaysa hiçbir şey yapmaz. */
+  moveSegmentUp: (windowId: string, segmentId: string) => void;
+  /** Parçayı bir aşağı taşır. Son parçadaysa hiçbir şey yapmaz. */
+  moveSegmentDown: (windowId: string, segmentId: string) => void;
 }
 
 /**
- * Odaları gösterim sırasıyla aynı şekilde, 0..n-1 aralığında kesintisiz
- * yeniden numaralar (G1 denetimi, madde 2).
+ * Bir diziyi gösterim sırasıyla aynı şekilde, 0..n-1 aralığında kesintisiz
+ * yeniden numaralar (G1 denetimi, madde 2; G5a'da genişlik parçalarına da
+ * uygulanmak üzere genelleştirildi).
  *
  * Neden gerekli: `sortIndex` isterler §5'in sıralama alanı, Faz 1'de
  * SQLite'a yazılıp imalat föyünün satır sırasını belirleyecek. Diziden bir
- * oda silindiğinde geri kalanların `sortIndex`'i olduğu gibi bırakılırsa
- * boşluk kalır; yeni bir oda `state.rooms.length`'ten `sortIndex` alınca da
- * bu boşluğun ötesindeki bir değerle çakışabilir (`A:0 C:2` + yeni `D` →
- * `D:2`, `C` ile çakışıyor). `ORDER BY sort_index` bu durumda belirsiz
- * sonuç verir. Bu yüzden her ekleme/silmeden sonra tüm dizi burada yeniden
- * numaralanır — çağıran taraf `sortIndex` hesaplamaz.
+ * öge silindiğinde geri kalanların `sortIndex`'i olduğu gibi bırakılırsa
+ * boşluk kalır; yeni bir öge `array.length`'ten `sortIndex` alınca da bu
+ * boşluğun ötesindeki bir değerle çakışabilir. `ORDER BY sort_index` bu
+ * durumda belirsiz sonuç verir. Bu yüzden her ekleme/silme/sıralamadan
+ * sonra tüm dizi burada yeniden numaralanır — çağıran taraf `sortIndex`
+ * hesaplamaz.
  */
-function reindex(rooms: Room[]): Room[] {
-  return rooms.map((room, index) => (room.sortIndex === index ? room : { ...room, sortIndex: index }));
+function reindex<T extends { sortIndex: number }>(items: T[]): T[] {
+  return items.map((item, index) => (item.sortIndex === index ? item : { ...item, sortIndex: index }));
 }
 
 /** `Oda N` adlarını yakalar. Elle adlandırılmış odalar (`Salon`) eşleşmez. */
@@ -90,9 +107,52 @@ function nextRoomName(existingNames: readonly string[]): string {
   return `Oda ${highestNumber + 1}`;
 }
 
+/**
+ * Bir pencerenin genişlik parçalarını günceller — odalar arasında pencereyi
+ * id'ye göre bulup (hangi odada olduğunu bilmeye gerek yok) yalnız onun
+ * `widthSegments`'ini `updater` ile değiştirir. `setSegmentWidth`,
+ * `addSegment`, `removeSegment`, `moveSegmentUp/Down` hepsi bunu kullanır —
+ * "odalar içinde pencereyi bul, değiştir" mantığı tek yerde. Eşleşen
+ * pencere yoksa odalar aynen döner (sessizce hiçbir şey yapmaz).
+ */
+function updateWindowSegments(
+  rooms: Room[],
+  windowId: string,
+  updater: (segments: WidthSegment[]) => WidthSegment[]
+): Room[] {
+  return rooms.map((room) => {
+    const windowIndex = room.windows.findIndex((win) => win.id === windowId);
+    if (windowIndex === -1) return room;
+
+    const targetWindow = room.windows[windowIndex];
+    const updatedWindow: Window = { ...targetWindow, widthSegments: updater(targetWindow.widthSegments) };
+
+    const windows = [...room.windows];
+    windows[windowIndex] = updatedWindow;
+    return { ...room, windows };
+  });
+}
+
+/**
+ * İki komşu parçanın dizideki yerini değiştirir, ardından yeniden numaralar.
+ * Hedef indeks dizi sınırlarının dışındaysa (ilk parçayı yukarı, son
+ * parçayı aşağı taşıma denemesi) diziyi olduğu gibi döner — çağıran taraf
+ * (`moveSegmentUp`/`Down`) zaten bu sınırı kontrol eder, burada ikinci bir
+ * güvenlik katmanı.
+ */
+function swapSegments(segments: WidthSegment[], index: number, otherIndex: number): WidthSegment[] {
+  if (otherIndex < 0 || otherIndex >= segments.length) return segments;
+  const next = [...segments];
+  const temp = next[index];
+  next[index] = next[otherIndex];
+  next[otherIndex] = temp;
+  return reindex(next);
+}
+
 export const useMeasurementStore = create<MeasurementStore>((set) => ({
   rooms: [],
   selectedRoomId: null,
+  selectedWindowId: null,
 
   addRoom: () => {
     const id = newId();
@@ -131,7 +191,8 @@ export const useMeasurementStore = create<MeasurementStore>((set) => ({
     }));
   },
 
-  addWindow: (templateType) =>
+  addWindow: (templateType) => {
+    const id = newId();
     set((state) => {
       const selectedId = state.selectedRoomId;
       if (selectedId === null) return {}; // secili oda yoksa akis baslamaz (contract SS7d)
@@ -139,7 +200,7 @@ export const useMeasurementStore = create<MeasurementStore>((set) => ({
         rooms: state.rooms.map((room) => {
           if (room.id !== selectedId) return room;
           const newWindow: Window = {
-            id: newId(),
+            id,
             sortIndex: room.windows.length,
             templateType,
             widthSegments: createSegmentsForTemplate(templateType),
@@ -149,26 +210,49 @@ export const useMeasurementStore = create<MeasurementStore>((set) => ({
           };
           return { ...room, windows: [...room.windows, newWindow] };
         }),
+        selectedWindowId: id,
       };
-    }),
+    });
+  },
+
+  selectWindow: (id) => set({ selectedWindowId: id }),
 
   setSegmentWidth: (windowId, segmentId, width) =>
     set((state) => ({
-      rooms: state.rooms.map((room) => {
-        const windowIndex = room.windows.findIndex((win) => win.id === windowId);
-        if (windowIndex === -1) return room;
+      rooms: updateWindowSegments(state.rooms, windowId, (segments) =>
+        segments.map((segment) => (segment.id === segmentId ? { ...segment, width } : segment))
+      ),
+    })),
 
-        const targetWindow = room.windows[windowIndex];
-        const updatedWindow: Window = {
-          ...targetWindow,
-          widthSegments: targetWindow.widthSegments.map((segment) =>
-            segment.id === segmentId ? { ...segment, width } : segment
-          ),
-        };
+  addSegment: (windowId) =>
+    set((state) => ({
+      rooms: updateWindowSegments(state.rooms, windowId, (segments) =>
+        reindex([...segments, { id: newId(), sortIndex: segments.length, name: null, width: null }])
+      ),
+    })),
 
-        const windows = [...room.windows];
-        windows[windowIndex] = updatedWindow;
-        return { ...room, windows };
+  removeSegment: (windowId, segmentId) =>
+    set((state) => ({
+      rooms: updateWindowSegments(state.rooms, windowId, (segments) =>
+        reindex(segments.filter((segment) => segment.id !== segmentId))
+      ),
+    })),
+
+  moveSegmentUp: (windowId, segmentId) =>
+    set((state) => ({
+      rooms: updateWindowSegments(state.rooms, windowId, (segments) => {
+        const index = segments.findIndex((segment) => segment.id === segmentId);
+        if (index <= 0) return segments; // yok ya da zaten ilk sirada
+        return swapSegments(segments, index, index - 1);
+      }),
+    })),
+
+  moveSegmentDown: (windowId, segmentId) =>
+    set((state) => ({
+      rooms: updateWindowSegments(state.rooms, windowId, (segments) => {
+        const index = segments.findIndex((segment) => segment.id === segmentId);
+        if (index === -1 || index >= segments.length - 1) return segments; // yok ya da zaten son sirada
+        return swapSegments(segments, index, index + 1);
       }),
     })),
 }));

@@ -5,6 +5,7 @@ import { AppText } from '../../../components/ui/AppText';
 import {
   evaluateKeypadInput,
   evaluateKeypadInputInUnit,
+  formatMeasurement,
   isEmptyKeypadInput,
   type KeypadInput,
   type LengthUnit,
@@ -61,11 +62,6 @@ const KEY_ROWS: ReadonlyArray<ReadonlyArray<{ label: string; kind: KeyKind }>> =
 
 /** Ekran kenarından bırakılan pay (dp) — contract bunun tam değerini vermiyor, DEV kararı. */
 const EDGE_MARGIN = 16;
-
-/** Saklı değeri REFERANS satırında göstermek için biçim — virgül ondalık (Türkçe), `parseNum`in kabul ettiği ters işlem. */
-function formatReference(value: Measurement): string {
-  return value === null ? '?' : String(value).replace('.', ',');
-}
 
 /**
  * Sayısal tuş takımı (F0-7, contract §7f). Tasarımdan birebir çıkarıldı
@@ -152,7 +148,7 @@ export function NumericKeypad({ fieldLabel, currentValue, fieldRect, onSubmit, o
   const liveSum = op !== null && b !== '' ? evaluateKeypadInput({ a, op, b }) : null;
   // Bos iken canli girisin yerine SAKLI deger referans olarak gosterilir
   // (soluk tonda, asagida) — usta neyin yerine yazdigini gorsun (G4b).
-  const display = empty ? formatReference(currentValue) : op !== null ? `${a} + ${b}${liveSum !== null ? ` = ${liveSum}` : ''}` : a;
+  const display = empty ? formatMeasurement(currentValue) : op !== null ? `${a} + ${b}${liveSum !== null ? ` = ${liveSum}` : ''}` : a;
   const hint = empty
     ? currentValue === null
       ? 'Boş bırakılan ölçüler soru işareti olarak işaretlenir, sonra doldurabilirsin.'

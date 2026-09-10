@@ -1,6 +1,26 @@
 import type { Measurement, WidthSegment } from './types';
 
 /**
+ * Genişlik parçasının gösterim adı — ustanın verdiği isim varsa o, yoksa
+ * "Parça N" (bkz. `types.ts`teki `WidthSegment.name` JSDoc'u: "yoksa arayüz
+ * 'Parça 1' diye sıradan üretir"). Tuş takımının alan etiketi ve sağ panelin
+ * satır adı aynı kuralı kullanır — tek yerde dursun diye buraya alındı.
+ */
+export function segmentLabel(segment: WidthSegment, index: number): string {
+  return segment.name ?? `Parça ${index + 1}`;
+}
+
+/**
+ * Bir ölçüyü ekranda göstermek için biçimlendirir — virgül ondalık
+ * (Türkçe), `null` için `?` (F0-6). `parseNum`in kabul ettiği girdinin
+ * ters işlemi. Tuş takımının referans satırı (G4b) ve sağ panelin salt
+ * okunur değer satırı (G5a, contract §7g) aynı biçimi kullanır.
+ */
+export function formatMeasurement(value: Measurement): string {
+  return value === null ? '?' : String(value).replace('.', ',');
+}
+
+/**
  * Metni ölçüye çevirir. Ham `Number()` çağrısının tek meşru alternatifi budur;
  * kod tabanında başka yerde `Number(...)` ile ölçü ayrıştırılmaz (isterler §7.4).
  *

@@ -4,6 +4,7 @@ import { type LayoutChangeEvent, View } from 'react-native';
 import { useMeasurementStore } from '../../store/measurementStore';
 import { clampWidth, LAYOUT } from '../../theme/layout';
 import { CanvasContent } from './components/CanvasContent';
+import { PropertiesPanel } from './components/PropertiesPanel';
 import { RoomList } from './components/RoomList';
 import { RoomTitle } from './components/RoomTitle';
 
@@ -63,8 +64,11 @@ export function MeasurementScreen() {
         {/* Ölçekli render + ölçü katmanı — G3'ün işi. */}
       </View>
 
-      {/* Sağ özellik paneli — G6'da ürün katmanı burayı dolduracak. */}
-      <View className="border-l border-line bg-surface" style={{ width: propertiesPanelWidth }} />
+      {/* Sağ özellik paneli — G5a'da "Genişlik Parçaları" bölümü geldi;
+          G5b/G6/G7'de yükseklik/ürün katmanı/işaret bölümleri eklenecek. */}
+      <View className="border-l border-line bg-surface" style={{ width: propertiesPanelWidth }}>
+        <PropertiesPanel />
+      </View>
     </View>
   );
 }

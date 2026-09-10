@@ -60,8 +60,8 @@
 
 ### G5 — Genişlik parçaları + yükseklik (F0-3, F0-4)
 
-- [ ] Sağ panelde parça ekle / sil / sırala (panel sayı kutusu tutmaz)
-- [ ] Toplam otomatik, parantez içinde, kağıttaki konumda
+- [x] Sağ panelde parça ekle / sil / sırala (panel sayı kutusu tutmaz)
+- [x] Toplam otomatik, parantez içinde, kağıttaki konumda
 - [ ] Yükseklik parça başına ayrı
 
 ### G6 — Ürün katmanı + konum (F0-8, F0-9)

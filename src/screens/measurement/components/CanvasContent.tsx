@@ -3,6 +3,7 @@ import { type LayoutChangeEvent, Pressable, View } from 'react-native';
 
 import { AppText } from '../../../components/ui/AppText';
 import { MaterialIcons } from '../../../components/ui/Icon';
+import { segmentLabel } from '../../../domain/measurement';
 import type { Measurement, TemplateType } from '../../../domain/types';
 import { useMeasurementStore } from '../../../store/measurementStore';
 import { CANVAS_PADDING, clampWidth, LAYOUT, TOUCH } from '../../../theme/layout';
@@ -27,19 +28,24 @@ interface ActiveField {
 /**
  * Orta tuval alanının içeriği: "Pencere Ekle" tetikleyicisi, şablon seçici,
  * seçili odanın pencerelerinin **ölçekli render**i (F0-5, F0-6, F0-10 —
- * contract §7e) ve genişlik girişi için sayısal tuş takımı (F0-7 —
- * contract §7f).
+ * contract §7e), genişlik girişi için sayısal tuş takımı (F0-7 — contract
+ * §7f) ve pencere seçimi (F0-3, G5a — contract §7g: sağ panel hangi
+ * pencereyi göstereceğini buradan öğrenir, `selectedWindowId` store'da).
  *
  * Şablon seçicinin açık/kapalı durumu ve düzenlenmekte olan alan
  * (`activeField`) yalnız bu component'e ait geçici UI durumu; başka hiçbir
  * component bunu bilmesi gerekmediği için `MeasurementScreen`'e
  * taşınmıyor (contract §1: domain dışı state ekranın üstüne taşınmaz,
- * yalnız gerektiği yerde tutulur).
+ * yalnız gerektiği yerde tutulur). Pencere seçimi ise sağ panelle
+ * paylaşılan gerçek bir seçim durumu olduğu için store'da tutuluyor —
+ * `selectedRoomId`ile aynı mantık.
  */
 export function CanvasContent() {
   const selectedRoom = useMeasurementStore((state) => state.rooms.find((room) => room.id === state.selectedRoomId) ?? null);
   const addWindow = useMeasurementStore((state) => state.addWindow);
   const setSegmentWidth = useMeasurementStore((state) => state.setSegmentWidth);
+  const selectedWindowId = useMeasurementStore((state) => state.selectedWindowId);
+  const selectWindow = useMeasurementStore((state) => state.selectWindow);
 
   const [pickerOpen, setPickerOpen] = useState(false);
   const [activeField, setActiveField] = useState<ActiveField | null>(null);
@@ -87,15 +93,18 @@ export function CanvasContent() {
             key={win.id}
             win={win}
             boxWidth={boxWidth}
+            selected={win.id === selectedWindowId}
+            onSelectWindow={() => selectWindow(win.id)}
             selectedSegmentId={activeField?.windowId === win.id ? activeField.segmentId : null}
             onSelectSegment={(segmentId, rect) => {
               const index = win.widthSegments.findIndex((segment) => segment.id === segmentId);
               const segment = win.widthSegments[index];
+              selectWindow(win.id);
               setActiveField({
                 windowId: win.id,
                 segmentId,
                 rect,
-                label: segment.name ?? `Parça ${index + 1}`,
+                label: segmentLabel(segment, index),
                 currentValue: segment.width,
               });
             }}

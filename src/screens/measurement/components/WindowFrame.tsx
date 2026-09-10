@@ -13,6 +13,10 @@ interface WindowFrameProps {
   win: Window;
   /** Kutunun hedef genişliği — `CanvasContent` `LAYOUT.windowBox` ile hesaplayıp geçirir. */
   boxWidth: number;
+  /** Bu pencere sağ panelde gösterilmek üzere seçili mi (G5a, contract §7g). */
+  selected: boolean;
+  /** Kutunun boş alanına (çerçeve, boşluk) dokununca — pencereyi seçer. */
+  onSelectWindow: () => void;
   selectedSegmentId: string | null;
   /**
    * Bir parça çipine dokununca çağrılır — `rect` çipin `measureInWindow` ile
@@ -51,8 +55,16 @@ const NUMBER_ROW_HEIGHT = 56;
  * `CanvasContent` bunu tuş takımını (G4) o konumdan açmak için kullanır.
  * `selectedSegmentId` geçici UI durumu, `CanvasContent`'te tutulur, domain'e
  * yazılmaz.
+ *
+ * Pencere seçimi (G5a, contract §7g): kutunun boş alanına dokunmak
+ * (`onSelectWindow`) ya da bir parça çipine dokunmak (segment seçimiyle
+ * birlikte `CanvasContent` pencereyi de seçer) pencereyi sağ panelde
+ * gösterilecek şekilde seçer. Seçim göstergesi tasarımdan: `2px solid
+ * primary` çerçeve, köşe 8, %5 opaklıkta `primary` zemin — **köşe
+ * tutamakları çizilmedi** (contract: Faz 0'da yeniden ölçekleme isteri
+ * yok, çizilirse dokununca bir şey olmayan yanıltıcı bir kontrol olurdu).
  */
-export function WindowFrame({ win, boxWidth, selectedSegmentId, onSelectSegment }: WindowFrameProps) {
+export function WindowFrame({ win, boxWidth, selected, onSelectWindow, selectedSegmentId, onSelectSegment }: WindowFrameProps) {
   const [canvasSize, setCanvasSize] = useState({ width: 0, height: 0 });
   // Her çip için ayrı bir native ref lazım (measureInWindow çipin KENDİ
   // ekran konumunu verir) — dinamik listede tekli useRef yetmez, id'ye göre
@@ -94,7 +106,7 @@ export function WindowFrame({ win, boxWidth, selectedSegmentId, onSelectSegment 
   const frameHeight = Math.max(canvasSize.height - NUMBER_ROW_HEIGHT, 0);
 
   return (
-    <View style={{ width: boxWidth, aspectRatio: WINDOW_BOX_ASPECT_RATIO }}>
+    <Pressable onPress={onSelectWindow} style={{ width: boxWidth, aspectRatio: WINDOW_BOX_ASPECT_RATIO }}>
       {/* Toplam genişlik — F0-3: otomatik, parantez içinde. totalWidth()
           kullanılıyor, elle toplama yazılmıyor. Parçalardan biri boşsa
           toplam `?` (mevcut davranış, değiştirilmedi — contract §8 açık
@@ -181,6 +193,28 @@ export function WindowFrame({ win, boxWidth, selectedSegmentId, onSelectSegment 
           })}
         </View>
       </View>
-    </View>
+
+      {selected && (
+        // Seçim göstergesi tasarımdan: 2px solid primary çerçeve, köşe 8,
+        // %5 opaklıkta primary zemin. NativeWind'in opaklık-değiştiricisi
+        // (`bg-primary/5`) tuş takımının arka perdesinde cihazda render
+        // olmadığı görüldüğü için (G4b) burada da aynı güvenli yola
+        // (düz `rgba(...)` inline style) gidildi.
+        <View
+          pointerEvents="none"
+          style={{
+            position: 'absolute',
+            top: 0,
+            left: 0,
+            right: 0,
+            bottom: 0,
+            borderWidth: 2,
+            borderColor: '#0E7C73',
+            borderRadius: 8,
+            backgroundColor: 'rgba(14, 124, 115, 0.05)',
+          }}
+        />
+      )}
+    </Pressable>
   );
 }

@@ -47,6 +47,13 @@ module.exports = {
         // (contract §7f). `text` token'ından (#14201F) kasıtlı olarak farklı
         // — tasarımın kendi ayrı bir kaplama tonu.
         overlay: '#0E201F',
+        // Sağ panel "Genişlik Parçaları" satırı (contract §7g, tasarımdan:
+        // Perde Olcu Ekrani.dc.html satır 368-388). Mevcut palette'te tam
+        // karşılığı yok.
+        'row-border': '#E3E9E9',
+        'row-bg': '#FCFDFD',
+        'dashed-line': '#B9C4C5',
+        'hint-muted': '#A5B1B2',
       },
       fontFamily: {
         // Gövde metni. Ağırlık anahtarları bilerek `sans-` önekli: Tailwind'in
