@@ -64,6 +64,15 @@ Private GitHub reposu açıldı ama **şimdilik boş kalacak.** Sahibi söyleyen
 
 Kaynak Claude Design projesi `iPad Oda Tasarımı` (id `0cfcd5e1-4fa0-48b5-a43a-62bfd41cb0ac`). `.dc.html` dosyaları dışa aktarılabilirse `design/` altına eklenecek; PDF görüntüyü verir, HTML değerleri (font, oran, boyut, renk) verir.
 
+## Contract'lar ve görev takibi
+
+Kod PM/Dev/Contract pattern'i ile yazılıyor (vault: `stack/claude-code/multi-session-pm-dev-contract.md`). PM (Opus) plan yapar ve contract yazar, kod yazmaz; dev session (Sonnet) contract'ı tek doğruluk kaynağı kabul eder.
+
+- **`contracts/`** — faz/sprint contract'ları. Aktif olan: `contracts/FAZ0_CONTRACT.md`. Biten contract silinmez, `contracts/archive/` altına taşınır ("ne anlaşmıştık?" sorusunun cevabı orada durur).
+- **`TASK.md`** — canlı ilerleme, kökte kalır. Dev kutu işaretler, **yeni madde açmaz** (o scope creep, PM'in işi).
+
+Dev session contract dışına çıkma ihtiyacı duyarsa durur, PM'e döner. Mimari karar dev session'da verilmez.
+
 ## Çalışma sırası (Faz 0)
 
 1. Expo + TypeScript + Skia iskeleti, iPad yatay hedefli. Simülatörde boş ekran çalışsın.

@@ -33,11 +33,14 @@ module.exports = {
         kornis: { bg: '#F1F4F4', fg: '#5A6A6B' },
       },
       fontFamily: {
-        // Gövde metni
+        // Gövde metni. Ağırlık anahtarları bilerek `sans-` önekli: Tailwind'in
+        // kendi fontWeight yardımcıları da `medium`/`semibold`/`bold` adını
+        // taşıyor, aynı adı fontFamily'e vermek tek sınıfın hem font-family
+        // hem font-weight basmasına yol açar (bkz. contract §4).
         sans: ['Barlow_400Regular'],
-        medium: ['Barlow_500Medium'],
-        semibold: ['Barlow_600SemiBold'],
-        bold: ['Barlow_700Bold'],
+        'sans-medium': ['Barlow_500Medium'],
+        'sans-semibold': ['Barlow_600SemiBold'],
+        'sans-bold': ['Barlow_700Bold'],
         // SADECE rakamlar — ölçü sayıları bu ailede yazılır
         num: ['BarlowSemiCondensed_500Medium'],
         'num-semibold': ['BarlowSemiCondensed_600SemiBold'],

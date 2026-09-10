@@ -1,6 +1,6 @@
 # TASK — Faz 0 canlı ilerleme
 
-> Contract: `FAZ0_CONTRACT.md`. **Yeni madde ekleme PM'in işidir**; dev kutu işaretler, madde açmaz.
+> Contract: `contracts/FAZ0_CONTRACT.md`. **Yeni madde ekleme PM'in işidir**; dev kutu işaretler, madde açmaz.
 
 ## Bitti
 
@@ -19,7 +19,7 @@
 - [x] `src/store/olcuStore.ts` — Zustand: `odalar`, `seciliOdaId`, `odaEkle`, `odaSil`, `odaSec`
 - [x] Üç parçalı esnek yerleşim (sol liste · orta tuval yeri · sağ panel yeri)
 - [x] `OdaListesi` — kaydırılabilir (10 odalı ev senaryosu), başlıkta "Odalar · N"
-- [x] Oda ekleme: ustanın kendi kodları hazır çip olarak + serbest metin
+- [x] Oda ekleme: serbest metin girişi (hazır kod çipleri **kaldırıldı** — sahibi kararı 2026-09-10: usta odayı elle girecek, çipler gereksiz ve ekranda yer kaplıyor)
 - [x] Oda silme, oda seçme (seçili satır görsel olarak belli)
 
 ### G2 — Şablon seçici → pencere ekleme (F0-2)

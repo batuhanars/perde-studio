@@ -86,9 +86,17 @@ Hepsi `tailwind.config.js`'te tanımlı, token adıyla kullanılacak:
   değil hatırlatma (F0-11).
 - Ürün rozetleri: `tul` / `fon` / `stor` / `plise` / `kornis` (`-bg`, `-fg`)
 
-Font: gövde `font-sans/medium/semibold/bold` (Barlow). **Rakamlar `font-num*`**
-(Barlow Semi Condensed) — ölçü sayıları bu ailede yazılır. Fontlar `expo-font` +
-`@expo-google-fonts/*` ile yüklenir; yüklenmeden ekran render edilmez.
+Font: gövde `font-sans` / `font-sans-medium` / `font-sans-semibold` / `font-sans-bold`
+(Barlow). **Rakamlar `font-num*`** (Barlow Semi Condensed) — ölçü sayıları bu ailede
+yazılır. Fontlar `expo-font` + `@expo-google-fonts/*` ile yüklenir; yüklenmeden ekran
+render edilmez.
+
+> **Neden `font-sans-semibold`, `font-semibold` değil:** Tailwind'in kendi `fontWeight`
+> yardımcıları da `font-medium` / `font-semibold` / `font-bold` adını taşıyor. `fontFamily`
+> anahtarına aynı adı verirsek tek sınıf hem `font-family: Barlow_600SemiBold` hem
+> `font-weight: 600` basar; Android'de ağırlığa özel font dosyasıyla `fontWeight`'i
+> birlikte vermek fontun varsayılana düşmesine yol açabilir. `sans-` öneki çakışmayı
+> kaldırır. **`font-semibold`/`font-medium`/`font-bold` kullanma.**
 
 ## 5. Kırmızı çizgiler (ihlal = ürün bozulur)
 
@@ -132,6 +140,13 @@ Görev "bitti" demek için **hepsi** sağlanmalı:
 | G5 | Genişlik parçası ekle/sil/sırala + parça başına yükseklik | F0-3, F0-4 | bekliyor |
 | G6 | Ürün katmanı + konum şeması | F0-8, F0-9 | bekliyor |
 | G7 | Eksik ölçü özeti + işaretler | F0-11 | bekliyor |
+
+## 7b. Sahibi kararları (sonradan gelen, contract'ı ezer)
+
+- **2026-09-10 — Hazır oda kodu çipleri kaldırılacak.** G1'de sol panele ustanın kendi
+  kısaltmaları (`S1`, `S.O`, `B.Ç.O` …) hazır çip olarak konmuştu; sahibi kaldırılmasını
+  istedi: *"perdeci zaten odaları manuel girecek, hazır butonlar gereksiz ve yer kaplar."*
+  Oda ekleme **yalnız serbest metin girişi**. Bu liste ileride geri gelirse sahibi söyler.
 
 ## 8. Açık sorular — dev karar VERMEZ, PM'e yönlendirir
 

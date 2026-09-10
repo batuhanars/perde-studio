@@ -20,10 +20,10 @@ type Varyant =
   | 'olcu';
 
 const VARYANT_SINIFI: Record<Varyant, string> = {
-  baslik: 'font-semibold text-base text-text',
-  altBaslik: 'font-medium text-sm text-text-secondary',
+  baslik: 'font-sans-semibold text-base text-text',
+  altBaslik: 'font-sans-medium text-sm text-text-secondary',
   govde: 'font-sans text-base text-text',
-  etiket: 'font-medium text-xs uppercase text-text-label',
+  etiket: 'font-sans-medium text-xs uppercase text-text-label',
   olcu: 'font-num text-base text-text',
 };
 

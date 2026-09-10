@@ -23,7 +23,7 @@ export function OdaSatiri({ oda, secili, onSec, onSil }: OdaSatiriProps) {
       }
       style={{ minHeight: DOKUNMA.satirMin, maxHeight: DOKUNMA.satirMax }}
     >
-      <AppText varyant="govde" className={secili ? 'font-semibold text-primary-dark' : undefined}>
+      <AppText varyant="govde" className={secili ? 'font-sans-semibold text-primary-dark' : undefined}>
         {oda.kod}
       </AppText>
 
