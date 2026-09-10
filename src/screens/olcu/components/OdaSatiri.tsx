@@ -1,8 +1,21 @@
+import { MaterialIcons } from '@expo/vector-icons';
+import { cssInterop } from 'nativewind';
 import { Alert, Pressable } from 'react-native';
 
 import { AppText } from '../../../components/ui/AppText';
 import { DOKUNMA } from '../../../theme/layout';
 import type { Oda } from '../../../domain/types';
+
+/**
+ * `MaterialIcons` NativeWind'in kendiliğinden yamadığı çekirdek olmayan bir
+ * component; `cssInterop` burada `className`i `style`e çevirip oradaki
+ * `color`u ikonun beklediği `color` prop'una aktarıyor — böylece ikon rengi
+ * de `tailwind.config.js` token'ından gelebiliyor, hex yazılmıyor (contract
+ * §4b).
+ */
+cssInterop(MaterialIcons, {
+  className: { target: 'style', nativeStyleToProp: { color: true } },
+});
 
 interface OdaSatiriProps {
   oda: Oda;
@@ -27,10 +40,14 @@ interface OdaSatiriProps {
  * dokunuşta değil. Kalem tek dokunuşla siLMEZ — üç seçenekli bir `Alert`
  * açar; silme ikinci bir onay ister ve onay metni neyin gideceğini söyler.
  * Özel bir menü component'i yazılmadı, RN'in kendi `Alert`'i kullanıldı.
+ *
+ * İkon `@expo/vector-icons`'ın `MaterialIcons` ailesinden (contract §4b) —
+ * Unicode karakter (`✎`) kullanılmıyor, çünkü ağırlığı/dolgusu cihazdan
+ * cihaza değişiyor ve sahibi içi dolu bir kalem istedi.
  */
 export function OdaSatiri({ oda, secili, onSec, onSil, onAdiDegistir }: OdaSatiriProps) {
   function kaleneDokunuldu() {
-    Alert.alert(oda.kod, undefined, [
+    Alert.alert(oda.kod, 'İsmini değiştirebilir ya da bu odayı silebilirsiniz.', [
       { text: 'Adı Değiştir', onPress: () => onAdiDegistir(oda.id) },
       { text: 'Odayı Sil', style: 'destructive', onPress: silmeyiOnayla },
       { text: 'Vazgeç', style: 'cancel' },
@@ -67,9 +84,10 @@ export function OdaSatiri({ oda, secili, onSec, onSil, onAdiDegistir }: OdaSatir
         className="items-center justify-center rounded-full"
         style={{ minWidth: DOKUNMA.satirMin, minHeight: DOKUNMA.satirMin }}
       >
-        <AppText varyant="govde" className="text-text-muted">
-          ✎
-        </AppText>
+        {/* `size` ikonun görsel glif boyutu — dokunma hedefi yukarıdaki
+            Pressable'ın minWidth/minHeight'i ile ayrı garanti ediliyor
+            (contract §4b: ikon boyutu ile dokunma hedefi karıştırılmaz). */}
+        <MaterialIcons name="edit" size={18} className="text-text-muted" />
       </Pressable>
     </Pressable>
   );
