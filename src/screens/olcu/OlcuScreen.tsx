@@ -1,7 +1,9 @@
 import { useState } from 'react';
 import { type LayoutChangeEvent, View } from 'react-native';
 
+import { useOlcuStore } from '../../store/olcuStore';
 import { clampGenislik, YERLESIM } from '../../theme/layout';
+import { OdaBasligi } from './components/OdaBasligi';
 import { OdaListesi } from './components/OdaListesi';
 
 /**
@@ -12,12 +14,26 @@ import { OdaListesi } from './components/OdaListesi';
  * paneli. G1'de orta ve sağ bölge boş yer tutucu — G3 ve G6 dolduracak. Sol ve
  * sağ bölge genişliği `onLayout` ile ölçülen kapsayıcı genişliğinden oranla
  * hesaplanır; bu yüzden dar ekranda sabit piksel çökmesi olmaz.
+ *
+ * `odaklanacakOdaId`: "Oda Ekle" ile orta bölgedeki isim başlığı arasındaki
+ * bağı burada kuruyoruz (contract §7b: ekleme sonrası isim alanı otomatik
+ * odaklanır). Bu yalnız geçici UI durumu — domain store'a girmez (contract
+ * §1) — bu yüzden `OdaListesi` ile `OdaBasligi` birbirini tanımadan,
+ * `OlcuScreen` üzerinden haberleşiyor.
  */
 export function OlcuScreen() {
   const [kapsayiciGenislik, setKapsayiciGenislik] = useState(0);
+  const [odaklanacakOdaId, setOdaklanacakOdaId] = useState<string | null>(null);
+
+  const odaEkle = useOlcuStore((state) => state.odaEkle);
 
   function onDuzenLayout(olay: LayoutChangeEvent) {
     setKapsayiciGenislik(olay.nativeEvent.layout.width);
+  }
+
+  function odaEkleVeOdakla() {
+    const id = odaEkle();
+    setOdaklanacakOdaId(id);
   }
 
   const odaListesiGenislik = clampGenislik(kapsayiciGenislik, YERLESIM.odaListesi);
@@ -26,11 +42,16 @@ export function OlcuScreen() {
   return (
     <View className="flex-1 flex-row bg-page" onLayout={onDuzenLayout}>
       <View style={{ width: odaListesiGenislik }}>
-        <OdaListesi />
+        <OdaListesi onOdaEkle={odaEkleVeOdakla} />
       </View>
 
-      {/* Orta tuval — G3'te Skia geometri + ölçü katmanı burayı dolduracak. */}
-      <View className="flex-1 bg-canvas" />
+      <View className="flex-1 bg-canvas">
+        <OdaBasligi
+          odaklanacakOdaId={odaklanacakOdaId}
+          onOdaklandi={() => setOdaklanacakOdaId(null)}
+        />
+        {/* Tuval geometrisi — G3'te Skia + ölçü katmanı burayı dolduracak. */}
+      </View>
 
       {/* Sağ özellik paneli — G6'da ürün katmanı burayı dolduracak. */}
       <View className="border-l border-line bg-surface" style={{ width: ozellikPaneliGenislik }} />

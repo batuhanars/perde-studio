@@ -19,7 +19,16 @@
 - [x] `src/store/olcuStore.ts` — Zustand: `odalar`, `seciliOdaId`, `odaEkle`, `odaSil`, `odaSec`
 - [x] Üç parçalı esnek yerleşim (sol liste · orta tuval yeri · sağ panel yeri)
 - [x] `OdaListesi` — kaydırılabilir (10 odalı ev senaryosu), başlıkta "Odalar · N"
-- [x] Oda ekleme: serbest metin girişi (hazır kod çipleri **kaldırıldı** — sahibi kararı 2026-09-10: usta odayı elle girecek, çipler gereksiz ve ekranda yer kaplıyor)
+- [x] ~~Oda ekleme: serbest metin girişi~~ → **G1b ile değişti**, contract §7b
+
+### G1b — Oda ekleme yeniden tasarımı (F0-1, sahibi kararı 2026-09-10)
+
+- [x] "Oda Ekle" hiçbir şey sormaz, odayı anında `Oda N` adıyla oluşturur ve seçer
+- [x] `Oda N` numarası oda sayısından değil, mevcut `^Oda (\d+)$` adlarının en büyüğünden türetilir
+- [x] Ekleme anında metin girişi / çip / modal **yok**
+- [x] Seçili odanın adı orta tuval alanının üstünde, dokununca düzenlenebilir
+- [x] Ekleme sonrası isim alanı otomatik odaklanır, klavye açılır
+- [x] Ad boş bırakılırsa `Oda N` geri gelir; boş adlı oda oluşmaz
 - [x] Oda silme, oda seçme (seçili satır görsel olarak belli)
 
 ### G2 — Şablon seçici → pencere ekleme (F0-2)

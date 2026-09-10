@@ -2,6 +2,7 @@ import { create } from 'zustand';
 
 import type { Oda } from '../domain/types';
 import { yeniId } from '../lib/id';
+import { gecerliOdaKodu } from '../lib/odaKodu';
 
 /**
  * Ölçü Ekranı'nın tek domain deposu (contract §1: Zustand, `useState` değil).
@@ -11,11 +12,24 @@ import { yeniId } from '../lib/id';
 interface OlcuStore {
   odalar: Oda[];
   seciliOdaId: string | null;
-  /** Yeni oda ekler ve seçili yapar — usta odayı ekledikten sonra genelde onunla çalışır. */
-  odaEkle: (kod: string) => void;
+  /**
+   * Yeni oda ekler, adını kendisi üretir (`Oda N`) ve seçili yapar. Yeni odanın
+   * id'sini döndürür — ekran bunu isim alanını odaklamak için kullanır (contract
+   * §7b: ekleme sonrası isim alanı otomatik odaklanır). Odaklanma sinyali
+   * store'da tutulmaz, bu yalnız çağırana bir dönüş değeri.
+   */
+  odaEkle: () => string;
   /** Odayı siler. Silinen oda seçiliyse, kalan ilk oda seçilir; kalan yoksa seçim boşalır. */
   odaSil: (id: string) => void;
   odaSec: (id: string) => void;
+  /**
+   * Odayı yeniden adlandırır. Boş/yalnız-boşluk ad kabul edilmez — bu
+   * durumda oda mevcut adını korur, hiçbir değişiklik uygulanmaz (contract
+   * §7b: "ad boş bırakılırsa Oda N geri gelir, boş adlı oda oluşmaz"; yeni
+   * oluşan odanın adı zaten `Oda N` biçiminde olduğundan, boş girişte o adı
+   * korumak bu kuralı karşılar).
+   */
+  odaYenidenAdlandir: (id: string, kod: string) => void;
 }
 
 /**
@@ -35,23 +49,51 @@ function yenidenSirala(odalar: Oda[]): Oda[] {
   return odalar.map((oda, index) => (oda.sira === index ? oda : { ...oda, sira: index }));
 }
 
+/** `Oda N` adlarını yakalar. Elle adlandırılmış odalar (`Salon`) eşleşmez. */
+const ODA_N_KALIBI = /^Oda (\d+)$/;
+
+/**
+ * Sıradaki `Oda N` adını üretir (G1b, contract §7b).
+ *
+ * Numara oda **sayısından** türetilmez — `sira`'daki hatanın aynısına düşer:
+ * silme sonrası çakışır (`Oda 1, Oda 2, Oda 3` → sil `Oda 2` → sayıya göre
+ * "2 oda var" denip `Oda 3` üretilirse mevcut `Oda 3` ile çakışır). Bunun
+ * yerine mevcut adlar `^Oda (\d+)$` kalıbıyla taranır, en büyük numara
+ * bulunur, bir fazlası verilir. `Number(eslesme[1])` burada bir ölçü değeri
+ * değil — regex zaten yalnız rakam yakalıyor — bu yüzden `parseNum`'ın
+ * kapsamına girmiyor (contract §5.3 ölçü metni ayrıştırmasıyla ilgili).
+ */
+function sonrakiOdaAdi(mevcutAdlar: readonly string[]): string {
+  let enBuyukNumara = 0;
+  for (const ad of mevcutAdlar) {
+    const eslesme = ODA_N_KALIBI.exec(ad);
+    if (eslesme === null) continue;
+    const numara = Number(eslesme[1]);
+    if (numara > enBuyukNumara) enBuyukNumara = numara;
+  }
+  return `Oda ${enBuyukNumara + 1}`;
+}
+
 export const useOlcuStore = create<OlcuStore>((set) => ({
   odalar: [],
   seciliOdaId: null,
 
-  odaEkle: (kod) =>
+  odaEkle: () => {
+    const id = yeniId();
     set((state) => {
       const yeniOda: Oda = {
-        id: yeniId(),
+        id,
         sira: state.odalar.length,
-        kod,
+        kod: sonrakiOdaAdi(state.odalar.map((oda) => oda.kod)),
         pencereler: [],
       };
       return {
         odalar: yenidenSirala([...state.odalar, yeniOda]),
         seciliOdaId: yeniOda.id,
       };
-    }),
+    });
+    return id;
+  },
 
   odaSil: (id) =>
     set((state) => {
@@ -64,4 +106,12 @@ export const useOlcuStore = create<OlcuStore>((set) => ({
     }),
 
   odaSec: (id) => set({ seciliOdaId: id }),
+
+  odaYenidenAdlandir: (id, kod) => {
+    const gecerliKod = gecerliOdaKodu(kod);
+    if (gecerliKod === null) return; // bos/yalniz-bosluk: mevcut ad korunur, degisiklik yok
+    set((state) => ({
+      odalar: state.odalar.map((oda) => (oda.id === id ? { ...oda, kod: gecerliKod } : oda)),
+    }));
+  },
 }));

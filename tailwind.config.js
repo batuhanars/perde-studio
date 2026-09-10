@@ -31,6 +31,11 @@ module.exports = {
         stor: { bg: '#EAF4F3', fg: '#0B5D56' },
         plise: { bg: '#F1EEF8', fg: '#5B4A8A' },
         kornis: { bg: '#F1F4F4', fg: '#5A6A6B' },
+        // "Oda Ekle" butonu (design/dc/Perde Olcu Ekrani.dc.html satır 73-76).
+        // Bu iki ton mevcut palette'te yok — tasarım burada bilinçli olarak
+        // daha soluk bir kesikli kenar seçmiş (primary-border/primary-light'a
+        // yuvarlamak bu farkı kaybederdi), bu yüzden ayrı token açıldı.
+        'oda-ekle': { border: '#9CBDB9', bg: '#F1F8F7' },
       },
       fontFamily: {
         // Gövde metni. Ağırlık anahtarları bilerek `sans-` önekli: Tailwind'in

@@ -143,10 +143,38 @@ Görev "bitti" demek için **hepsi** sağlanmalı:
 
 ## 7b. Sahibi kararları (sonradan gelen, contract'ı ezer)
 
-- **2026-09-10 — Hazır oda kodu çipleri kaldırılacak.** G1'de sol panele ustanın kendi
-  kısaltmaları (`S1`, `S.O`, `B.Ç.O` …) hazır çip olarak konmuştu; sahibi kaldırılmasını
-  istedi: *"perdeci zaten odaları manuel girecek, hazır butonlar gereksiz ve yer kaplar."*
-  Oda ekleme **yalnız serbest metin girişi**. Bu liste ileride geri gelirse sahibi söyler.
+- **2026-09-10 — Oda ekleme tek dokunuş, isim girişi yok.** Üç seçenek tartışıldı
+  (kısaltma çipleri · hazır isimli modal · anında `Oda N`); sahibi üçüncüsünü seçti.
+
+  **Kural:** "Oda Ekle" **hiçbir şey sormaz**, odayı anında `Oda 1` / `Oda 2` / `Oda 3`
+  adıyla oluşturur ve seçili yapar. Hazır kod çipi yok, hazır isim listesi yok, modal yok,
+  ekleme anında metin girişi yok.
+
+  **Yeniden adlandırma bu kurguda taşıyıcıdır, isteğe bağlı değil** — onsuz oda adları hiç
+  oluşmaz ve imalat föyünde `Oda 3 . Fon` satırı imalatçıya hiçbir şey söylemez
+  (isterler §5 föy satırı `oda kodu . ürün tipi = …`). Bu yüzden F0-1'e girer:
+  - Seçili odanın adı **orta tuval alanının üstünde** görünür ve dokununca düzenlenir.
+    Gömülü bir menüye saklanmaz.
+  - "Oda Ekle" sonrası **isim alanı otomatik odaklanır, klavye açılır.** İsteyen "Salon"
+    yazıp geçer, istemeyen yok sayıp ölçüye başlar. İsimlendirmek isteyene ekstra dokunuş
+    yok, istemeyene engel yok.
+  - Ad boş bırakılırsa `Oda N` geri gelir; boş adlı oda oluşmaz.
+
+  **"Oda Ekle" butonunun görünümü — tasarımdan alındı, göz kararı değil**
+  (`Perde Olcu Ekrani.dc.html` satır 73-76):
+  - Sol panelin en altında **ayrı bir bölme**: üstünde `1px` ayırıcı çizgi (`#E6EBEC`),
+    iç boşluk 12/14/16.
+  - Buton tam genişlik, yükseklik **54** (`DOKUNMA.butonMin/Max` 52-56 aralığında),
+    köşe yarıçapı 12, **`2px dashed` kenarlık**.
+  - Renkler: kenarlık `#9CBDB9`, zemin `#F1F8F7`, metin `primary-dark` (`#0B5D56`).
+    İlk ikisi mevcut palette yoktu; `tailwind.config.js`'e **`oda-ekle-border` ve
+    `oda-ekle-bg`** adlarıyla eklenecek. En yakın tona yuvarlama yapılmaz.
+  - İçerik: `+` işareti ve `Oda Ekle` metni yan yana, 8 boşlukla; metin `font-sans-bold`.
+
+  **Numaralandırma `sira` ile aynı tuzağa düşmemeli.** `Oda N` numarası oda **sayısından**
+  türetilmez — silme sonrası çakışır. Kural: mevcut adları `^Oda (\d+)$` kalıbıyla tara,
+  en büyük numarayı bul, bir fazlasını ver; eşleşen yoksa `Oda 1`. Elle adlandırılmış
+  odalar (`Salon`) bu taramaya girmez.
 
 ## 8. Açık sorular — dev karar VERMEZ, PM'e yönlendirir
 

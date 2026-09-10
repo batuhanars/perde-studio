@@ -5,14 +5,23 @@ import { useOlcuStore } from '../../../store/olcuStore';
 import { OdaEkle } from './OdaEkle';
 import { OdaSatiri } from './OdaSatiri';
 
+interface OdaListesiProps {
+  /**
+   * "Oda Ekle" tıklandığında çağrılır. Store'un `odaEkle()`'sini kendisi
+   * çağırmaz — dönen id'yi orta bölgedeki başlığın (`OdaBasligi`) odaklanması
+   * için `OlcuScreen` kullanır; bu yüzden bağlantıyı `OlcuScreen` kurar,
+   * `OdaListesi` `OdaBasligi`'yı tanımaz.
+   */
+  onOdaEkle: () => void;
+}
+
 /**
  * Sol oda listesi (F0-1). Kaydırılabilir — 10 odalı bir ev senaryosu gerçek
  * (görüşme notu), sabit yükseklikli liste değil.
  */
-export function OdaListesi() {
+export function OdaListesi({ onOdaEkle }: OdaListesiProps) {
   const odalar = useOlcuStore((state) => state.odalar);
   const seciliOdaId = useOlcuStore((state) => state.seciliOdaId);
-  const odaEkle = useOlcuStore((state) => state.odaEkle);
   const odaSil = useOlcuStore((state) => state.odaSil);
   const odaSec = useOlcuStore((state) => state.odaSec);
 
@@ -40,7 +49,7 @@ export function OdaListesi() {
         )}
       </ScrollView>
 
-      <OdaEkle onEkle={odaEkle} />
+      <OdaEkle onEkle={onOdaEkle} />
     </View>
   );
 }

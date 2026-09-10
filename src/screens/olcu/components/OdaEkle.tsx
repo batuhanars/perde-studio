@@ -1,49 +1,37 @@
-import { useState } from 'react';
-import { Pressable, TextInput, View } from 'react-native';
+import { Pressable, View } from 'react-native';
 
 import { AppText } from '../../../components/ui/AppText';
-import { gecerliOdaKodu } from '../../../lib/odaKodu';
 import { DOKUNMA } from '../../../theme/layout';
 
 interface OdaEkleProps {
-  onEkle: (kod: string) => void;
+  onEkle: () => void;
 }
 
 /**
- * Oda ekleme akışı: yalnız serbest metin girişi + Ekle butonu.
+ * Oda ekleme — tek dokunuş, hiçbir şey sormaz (contract §7b, sahibi kararı
+ * 2026-09-10). Metin girişi, hazır kod çipi, modal yok; oda anında `Oda N`
+ * adıyla oluşur ve seçili olur. İsimlendirme sonradan, orta tuval alanının
+ * üstündeki başlıktan yapılır (`OdaBasligi`).
  *
- * Sahibi kararı (contract §7b, 2026-09-10): hazır oda kodu çipleri kaldırıldı.
- * Perdeci zaten odaları manuel giriyor; hazır butonlar gereksiz yer kaplıyordu.
- * Metin girişi burada yalnız geçici UI durumu, domain verisi değil.
+ * Görünüm design/dc/Perde Olcu Ekrani.dc.html satır 73-76'dan (PM ölçtü):
+ * sol panelin altında ayrı bölme, üstünde ince ayırıcı; buton tam genişlik,
+ * kesikli kenarlıklı, "+" ve "Oda Ekle" yan yana. `border-line-softer`
+ * ayırıcı için tasarımın #E6EBEC'ine en yakın mevcut token (bkz. `oda-ekle-*`
+ * için tailwind.config.js — o iki ton palette'te olmadığı için yeni açıldı).
  */
 export function OdaEkle({ onEkle }: OdaEkleProps) {
-  const [metin, setMetin] = useState('');
-
-  function ekle() {
-    const kod = gecerliOdaKodu(metin);
-    if (kod === null) return;
-    onEkle(kod);
-    setMetin('');
-  }
-
   return (
-    <View className="flex-row items-center gap-2 border-t border-line bg-surface-alt p-3">
-      <TextInput
-        value={metin}
-        onChangeText={setMetin}
-        onSubmitEditing={ekle}
-        placeholder="Oda adı"
-        returnKeyType="done"
-        className="flex-1 rounded-md border border-line bg-surface px-3 font-sans text-base text-text"
-        style={{ minHeight: DOKUNMA.satirMin }}
-      />
+    <View className="border-t border-line-softer pb-4 pt-3 px-3.5">
       <Pressable
-        onPress={ekle}
-        className="items-center justify-center rounded-md bg-primary px-4"
+        onPress={onEkle}
+        className="flex-row items-center justify-center gap-2 rounded-xl border-2 border-dashed border-oda-ekle-border bg-oda-ekle-bg"
         style={{ minHeight: DOKUNMA.butonMin, maxHeight: DOKUNMA.butonMax }}
       >
-        <AppText varyant="govde" className="font-sans-semibold text-white">
-          Ekle
+        <AppText varyant="govde" className="font-sans-bold text-lg text-primary-dark">
+          +
+        </AppText>
+        <AppText varyant="govde" className="font-sans-bold text-primary-dark">
+          Oda Ekle
         </AppText>
       </Pressable>
     </View>
