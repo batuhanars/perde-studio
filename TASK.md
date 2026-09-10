@@ -31,6 +31,14 @@
 - [x] Ad boş bırakılırsa `Oda N` geri gelir; boş adlı oda oluşmaz
 - [x] Oda silme, oda seçme (seçili satır görsel olarak belli)
 
+### G1c — Kalem ikonu + güvenli silme (F0-1, sahibi kararı 2026-09-10)
+
+- [ ] Satırdaki `Sil` yazısı kalem ikonuyla değişir, dokunma hedefi en az 44dp
+- [ ] Kalem → üç seçenekli `Alert`: Adı Değiştir · Odayı Sil · Vazgeç
+- [ ] "Adı Değiştir" odayı seçer ve tuval başlığını düzenleme moduna alır (mevcut mekanizma)
+- [ ] "Odayı Sil" ikinci onay sorar; metin oda **ve içindeki ölçülerin** gideceğini söyler
+- [ ] Başlığa doğrudan dokunma hızlı yol olarak kalır
+
 ### G2 — Şablon seçici → pencere ekleme (F0-2)
 
 - [ ] `src/domain/sablon.ts` — 5 şablon tanımı, şablon başına parça sayısı/oranları

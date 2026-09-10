@@ -184,6 +184,33 @@ Görev "bitti" demek için **hepsi** sağlanmalı:
   en büyük numarayı bul, bir fazlasını ver; eşleşen yoksa `Oda 1`. Elle adlandırılmış
   odalar (`Salon`) bu taramaya girmez.
 
+## 7b-2. Oda satırı: kalem ikonu ve güvenli silme (sahibi kararı 2026-09-10)
+
+**Kapatılan hata:** oda satırındaki `Sil` yazısı tek dokunuşla, **onay sormadan** siliyordu.
+Faz 0'da geri alma ve kalıcılık yok; sahada ayakta, kirli parmakla yanlış dokunuş odanın
+bütün pencerelerini ve ölçülerini geri dönüşsüz siler. Sık ve zararsız iş (isim düzeltme)
+ile nadir ve yıkıcı iş (silme) aynı yerde, aynı maliyetle duruyordu.
+
+**Yeni kural:**
+
+- Oda satırının sağındaki `Sil` yazısı **kalem ikonuyla** değişir. Dokunma hedefi en az 44dp.
+- Kaleme dokununca üç seçenekli bir sistem uyarısı açılır: **"Adı Değiştir" · "Odayı Sil" ·
+  "Vazgeç"**. Özel bir menü component'i yazılmaz; RN'in kendi `Alert`'i kullanılır — Faz 0'da
+  cila değil hız ve güvenlik önemli.
+- **"Adı Değiştir"** o odayı seçer ve **tuvalin üstündeki başlığı** düzenleme moduna alır.
+  Yeni bir düzenleme arayüzü yazılmaz; §7b'deki mevcut mekanizma kullanılır — aynı iş iki
+  ayrı yerde iki ayrı kodla yapılmaz. Metin seçili gelir (§7b otomatik odaklanma kuralı).
+- **"Odayı Sil"** ikinci bir onay sorar. Onay metni ne kaybedileceğini söyler: oda **ve
+  içindeki ölçüler**. "Emin misiniz?" gibi içeriksiz bir soru yeterli değil.
+- Tuvalin üstündeki başlığa doğrudan dokunma **hızlı yol olarak kalır** (tek dokunuş,
+  §7b). Kalem, silmenin de bulunabildiği kapıdır.
+
+**Neden modal değil:** "Oda Ekle" için ayrı bir isim-girişi modal'ı tartışıldı ve
+**reddedildi**. Mevcut akış zaten odayı isimlendirerek oluşturuyor (oda doğar → başlık
+odaklanır, metin seçili → usta yazar). Modal adım sayısını azaltmıyor, bir adım **ekliyor**
+ve tuvali örtüyor. Kazandırdığı tek şey "şu an isim giriyorsun" anının belirginliği; bedeli
+sahada her oda için fazladan bir kapatma dokunuşu.
+
 ## 7c. Tasarımdan bilinçli sapmalar — üst bar
 
 Tasarımın üst barı (`Perde Olcu Ekrani.dc.html` satır 33-51, yükseklik 68px) beş öğe
@@ -203,6 +230,23 @@ isimle dolaşmasın" kuralının ihlali olur. Birleştirilirken **düzenlenebili
 tasarımın alt satırı salt okunur, çünkü tasarım oda adının başka yerden geldiğini
 varsaymıştı; §7b kararı (ekleme anında isim sorulmaz, sonradan düzenlenir) o varsayımı
 geçersiz kıldı.
+
+**Üst bardaki ad, müşteri kaydı değil "dosya" adıdır** (sahibi açıklaması 2026-09-10).
+Ustanın zihnindeki model: sipariş akışında "dosya oluştur" der, dosyaya işin sahibini
+çağrıştıran bir ad verir — `Ahmet`, `Ahmetin Evi` — ve dosyaya girince ölçü ekranına düşer.
+Yani çalışma bağlamı **dosya adı + oda adı**. Tasarımdaki "Kazım Yıldırım" bir `musteri.ad`
+alanı değil, o dosyanın adı.
+
+Bu, Faz 1'de kapatılacak **iki soru** doğuruyor (şimdi karar verilmiyor, kaybolmasın diye
+yazıldı):
+
+1. **`siparis`in adı yok.** §5 `siparis (tarih, teslim_tarihi, model_no, not, mod, durum,
+   kilitli)` diyor — isim alanı bulunmuyor. `Ahmetin Evi` bu modelde duracak yer bulamıyor.
+   Ya `siparis`e bir `ad` eklenir, ya ad `musteri.ad`'dan türetilir; ikincisi ustanın
+   örneğini **karşılamıyor**, çünkü "Ahmetin Evi" bir müşteri adı değil.
+2. **İki seviye mi, tek seviye mi.** §5 `musteri → siparis` kuruyor ve F1-2 "müşteri detay =
+   sipariş listesi" diyor, yani bir müşterinin birden çok siparişi olabiliyor. Ustanın
+   modeli tek bir "dosya". Aynı müşteriye ikinci iş geldiğinde iki model ayrışır.
 
 **Dikey oranlar üst barla değişecek.** Tasarımda üç panelin yüksekliği `956px` = 1024 − 68.
 Faz 0'da üst bar olmadığı için panel tam yükseklikte. §3'teki **yatay** oranlar bundan
