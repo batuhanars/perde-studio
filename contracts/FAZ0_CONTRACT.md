@@ -184,6 +184,30 @@ Görev "bitti" demek için **hepsi** sağlanmalı:
   en büyük numarayı bul, bir fazlasını ver; eşleşen yoksa `Oda 1`. Elle adlandırılmış
   odalar (`Salon`) bu taramaya girmez.
 
+## 7c. Tasarımdan bilinçli sapmalar — üst bar
+
+Tasarımın üst barı (`Perde Olcu Ekrani.dc.html` satır 33-51, yükseklik 68px) beş öğe
+taşıyor. Faz 0'da **dördü kasıtlı olarak yok**, biri yer değiştirdi:
+
+| Öğe | Karar |
+|---|---|
+| Geri oku | **Yok** — sipariş akışı navigasyonu, Faz 1 (F1-5). Faz 0 tek ekran, gidilecek yer yok. |
+| Müşteri adı ("Kazım Yıldırım") | **Yok** — `musteri` Faz 1 (F1-1). Faz 0'da müşteri kaydı yok. |
+| "Ölçü alınıyor · Salon 1" | **Var, yeri değişti** — oda bağlamı Faz 0'a ait. Bizde tuvalin üstünde, düzenlenebilir başlık olarak duruyor (§7b). |
+| "Çevrimdışı, N kayıt bekliyor" | **Yok** — senkron Faz 2 (§6). Faz 0'da yazılsaydı ekranda **yalan** olurdu; arkasında kuyruk yok. |
+| "Siparişi Tamamla" | **Yok** — siparişi kilitle Faz 1 (F1-8). |
+
+**Faz 1'e devredilen açık iş — oda adı iki yerde olacak.** Üst bar geldiğinde oda adı hem
+üst barın alt satırında hem tuvalin üstünde görünür; bu, `CLAUDE.md`'nin "aynı kavram iki
+isimle dolaşmasın" kuralının ihlali olur. Birleştirilirken **düzenlenebilir olan kazanır**:
+tasarımın alt satırı salt okunur, çünkü tasarım oda adının başka yerden geldiğini
+varsaymıştı; §7b kararı (ekleme anında isim sorulmaz, sonradan düzenlenir) o varsayımı
+geçersiz kıldı.
+
+**Dikey oranlar üst barla değişecek.** Tasarımda üç panelin yüksekliği `956px` = 1024 − 68.
+Faz 0'da üst bar olmadığı için panel tam yükseklikte. §3'teki **yatay** oranlar bundan
+etkilenmez; üst bar eklenince yalnız dikey alan yeniden hesaplanır.
+
 ## 8. Açık sorular — dev karar VERMEZ, PM'e yönlendirir
 
 - [ ] **Kısmi toplam gösterimi.** `toplamGenislik` şu an bir parça boşsa `null` döndürüyor
