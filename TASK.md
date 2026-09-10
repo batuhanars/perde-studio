@@ -1,5 +1,17 @@
 # TASK — Faz 0 canlı ilerleme
 
+> **Kaldığımız yer — 2026-09-10 akşamı.** Depo temiz, 84 test geçiyor, yarım iş yok.
+> Biten: F0-1, F0-2, F0-3, F0-5, F0-6, F0-7, F0-10 — hepsi cihazda doğrulandı.
+> **Sıradaki: G5b** (F0-4 yükseklikler + contract §7e çizim anatomisi). Dev'e gönderildi
+> ama oturum limitine takıldı, hiçbir şey yazmadı; görev aynen tekrarlanabilir.
+> Sonra G6 (F0-8/F0-9), G7 (F0-11).
+>
+> **Açık çelişki:** `BULGULAR.md` "P1 255/258" diyor — üç parçalı pencere için iki
+> yükseklik. F0-4 "parça başına ayrı" diyor. G5b'nin araştırma çıktısıyla karara bağlanacak.
+>
+> Ortam: Metro ve emülatör bellek yetersizliğinden kapandı; native derleme geçerli,
+> Gradle gerekmiyor.
+
 > Contract: `contracts/FAZ0_CONTRACT.md`. **Yeni madde ekleme PM'in işidir**; dev kutu işaretler, madde açmaz.
 
 ## Bitti
