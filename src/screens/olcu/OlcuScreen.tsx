@@ -5,6 +5,7 @@ import { useOlcuStore } from '../../store/olcuStore';
 import { clampGenislik, YERLESIM } from '../../theme/layout';
 import { OdaBasligi } from './components/OdaBasligi';
 import { OdaListesi } from './components/OdaListesi';
+import { TuvalIcerigi } from './components/TuvalIcerigi';
 
 /**
  * Ölçü Ekranı — Faz 0'ın tek ekranı. Sadece compose eder, domain state tutmaz
@@ -61,7 +62,8 @@ export function OlcuScreen() {
           odaklanacakOdaId={odaklanacakOdaId}
           onOdaklandi={() => setOdaklanacakOdaId(null)}
         />
-        {/* Tuval geometrisi — G3'te Skia + ölçü katmanı burayı dolduracak. */}
+        <TuvalIcerigi />
+        {/* Ölçekli render + ölçü katmanı — G3'ün işi. */}
       </View>
 
       {/* Sağ özellik paneli — G6'da ürün katmanı burayı dolduracak. */}

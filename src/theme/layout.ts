@@ -41,6 +41,8 @@ export const DOKUNMA = {
   butonMax: 56,
   satirMin: 44,
   satirMax: 52,
+  /** Şablon seçici başlık şeridindeki kapatma düğmesi (contract §7d, tasarımdan). */
+  kapatmaDugmesi: 48,
 } as const;
 
 /**

@@ -134,4 +134,42 @@ describe('olcuStore', () => {
     expect(useOlcuStore.getState().odalar).toEqual([]);
     expect(useOlcuStore.getState().seciliOdaId).toBeNull();
   });
+
+  it('pencereEkle seçili odaya şablondan bir pencere ekler', () => {
+    const { odaEkle, pencereEkle } = useOlcuStore.getState();
+
+    const id = odaEkle();
+    pencereEkle('balkon_kapili');
+
+    const oda = useOlcuStore.getState().odalar.find((o) => o.id === id)!;
+    expect(oda.pencereler).toHaveLength(1);
+    expect(oda.pencereler[0].sablonTipi).toBe('balkon_kapili');
+    expect(oda.pencereler[0].genislikParcalari).toHaveLength(2);
+    for (const parca of oda.pencereler[0].genislikParcalari) {
+      expect(parca.genislik).toBeNull();
+    }
+  });
+
+  it('pencereEkle seçili oda yokken hiçbir şey yapmaz (F0-2, contract §7d)', () => {
+    // Hiç oda eklenmedi, seciliOdaId null.
+    useOlcuStore.getState().pencereEkle('duz');
+
+    expect(useOlcuStore.getState().odalar).toEqual([]);
+  });
+
+  it('pencereEkle sadece seçili odayı değiştirir, diğer odalara dokunmaz', () => {
+    const { odaEkle, pencereEkle, odaSec } = useOlcuStore.getState();
+
+    const birinciId = odaEkle();
+    const ikinciId = odaEkle();
+    odaSec(birinciId);
+
+    pencereEkle('duz');
+
+    const odalar = useOlcuStore.getState().odalar;
+    const birinci = odalar.find((o) => o.id === birinciId)!;
+    const ikinci = odalar.find((o) => o.id === ikinciId)!;
+    expect(birinci.pencereler).toHaveLength(1);
+    expect(ikinci.pencereler).toHaveLength(0);
+  });
 });

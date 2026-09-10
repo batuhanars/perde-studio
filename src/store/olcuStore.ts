@@ -1,6 +1,7 @@
 import { create } from 'zustand';
 
-import type { Oda } from '../domain/types';
+import { sablondanParcalarOlustur } from '../domain/sablon';
+import type { Oda, Pencere, SablonTipi } from '../domain/types';
 import { yeniId } from '../lib/id';
 import { gecerliOdaKodu } from '../lib/odaKodu';
 
@@ -30,6 +31,12 @@ interface OlcuStore {
    * korumak bu kuralı karşılar).
    */
   odaYenidenAdlandir: (id: string, kod: string) => void;
+  /**
+   * Seçili odaya şablondan bir pencere ekler (F0-2, contract §7d). Seçili
+   * oda yoksa hiçbir şey yapmaz — akış seçili oda olmadan başlamaz. UI zaten
+   * bu girişi seçili oda yokken göstermez; burada da savunma amaçlı korunur.
+   */
+  pencereEkle: (sablonTipi: SablonTipi) => void;
 }
 
 /**
@@ -114,4 +121,25 @@ export const useOlcuStore = create<OlcuStore>((set) => ({
       odalar: state.odalar.map((oda) => (oda.id === id ? { ...oda, kod: gecerliKod } : oda)),
     }));
   },
+
+  pencereEkle: (sablonTipi) =>
+    set((state) => {
+      const seciliId = state.seciliOdaId;
+      if (seciliId === null) return {}; // secili oda yoksa akis baslamaz (contract SS7d)
+      return {
+        odalar: state.odalar.map((oda) => {
+          if (oda.id !== seciliId) return oda;
+          const yeniPencere: Pencere = {
+            id: yeniId(),
+            sira: oda.pencereler.length,
+            sablonTipi,
+            genislikParcalari: sablondanParcalarOlustur(sablonTipi),
+            yukseklikNoktalari: [],
+            isaretler: [],
+            urunKatmanlari: [],
+          };
+          return { ...oda, pencereler: [...oda.pencereler, yeniPencere] };
+        }),
+      };
+    }),
 }));

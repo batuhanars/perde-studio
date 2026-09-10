@@ -41,9 +41,9 @@
 
 ### G2 — Şablon seçici → pencere ekleme (F0-2)
 
-- [ ] `src/domain/sablon.ts` — 5 şablon tanımı, şablon başına parça sayısı/oranları
-- [ ] Şablon seçici; "Pencere Ekle" akışı
-- [ ] Pencere parçaları `genislik: null` doğar
+- [x] `src/domain/sablon.ts` — 5 şablon tanımı, şablon başına parça sayısı/oranları
+- [x] Şablon seçici; "Pencere Ekle" akışı
+- [x] Pencere parçaları `genislik: null` doğar
 
 ### G3 — Ölçekli render + `?` + dokunma katmanı (F0-5, F0-6, F0-10)
 

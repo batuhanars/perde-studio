@@ -1,21 +1,9 @@
-import { MaterialIcons } from '@expo/vector-icons';
-import { cssInterop } from 'nativewind';
 import { Alert, Pressable } from 'react-native';
 
 import { AppText } from '../../../components/ui/AppText';
+import { MaterialIcons } from '../../../components/ui/Icon';
 import { DOKUNMA } from '../../../theme/layout';
 import type { Oda } from '../../../domain/types';
-
-/**
- * `MaterialIcons` NativeWind'in kendiliğinden yamadığı çekirdek olmayan bir
- * component; `cssInterop` burada `className`i `style`e çevirip oradaki
- * `color`u ikonun beklediği `color` prop'una aktarıyor — böylece ikon rengi
- * de `tailwind.config.js` token'ından gelebiliyor, hex yazılmıyor (contract
- * §4b).
- */
-cssInterop(MaterialIcons, {
-  className: { target: 'style', nativeStyleToProp: { color: true } },
-});
 
 interface OdaSatiriProps {
   oda: Oda;
