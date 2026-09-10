@@ -405,6 +405,45 @@ davranış değiştirilmez).
 aralık **96**, ortalanmış. Pencere kutusu uygun alana sığacak şekilde ölçeklenir.
 Odadaki **bütün** pencereler çizilir; sığmazsa satır kaydırır.
 
+### Pencere kutusu boyutu — pencereler birbirine göre ölçeklenmez
+
+Tasarımda pencere kutuları **320px** (W1) ve **240px** (W2). Ama W1'in toplamı 369 cm,
+W2'ninki 364 cm — neredeyse eşit. Yani **tasarım pencereleri birbirine göre
+ölçeklemiyor**, kutu genişlikleri keyfi.
+
+**Karar: ölçeklemiyoruz, tasarım burada doğru.** Gerekçe F0-5'ten değil **F0-10'dan**
+geliyor: 400 cm'lik bir pencerenin yanında 60 cm'lik pencere kutunun %15'i olurdu ve
+sayıları 44dp dokunma hedefine sığmazdı. Pencereler arası ölçekleme, isterlerin kendi
+dokunma hedefi kuralıyla çelişiyor.
+
+- **Pencere içinde** parça oranları gerçek (F0-5'in istediği bu).
+- **Pencereler arasında** her kutu aynı nominal genişlikte.
+- Kutu genişliği ve en-boy oranı `theme/layout.ts`'te tek yerde; tasarımın 320px'i
+  1366 referansına oranlanarak alındı.
+
+### Tasarımın çizim anatomisi — G5'te uygulanacak
+
+`Perde Olcu Ekrani.dc.html` satır 114-140'tan çıkarıldı. **G3'te uygulanmadı** (G3'ün
+brief'i katman ayrımı + ölçek + `?` idi); G5'te yükseklikler ve yan sütun gelince çizim
+zaten değişeceği için ikisi **tek turda** birleştirilecek.
+
+- **Pencere hattı `2px`**, renk `#14201F` (`text` token'ı). G3 şu an 1px çiziyor.
+- **Tam boy dikey ayırıcı YOK.** Tasarımda bölünme, **üst kenarın parça başına
+  11px'lik parçalara ayrılmasıyla** anlatılıyor (`border:2px solid #14201F;
+  border-bottom:none`, aralarında 2px boşluk). G3 şu an tam boy ayırıcı çiziyor.
+  Gerekçe: genişlik parçası bir **ölçüm aralığı**, mutlaka fiziksel ayrı kanat değil.
+- **Gövde yüksekliği** referansta `250px`, `border-top:none`, zemin beyaz.
+- **Sayı kutusu stili** (girilmiş değer için): beyaz zemin, köşe 8, `1px #D0DADB` kenar,
+  **altında `3px #7FB6B0` vurgu**, hafif gölge; sayı Barlow Semi Condensed 28/600.
+  İki yeni token gerekecek: `chip-border` (`#D0DADB`), `chip-accent` (`#7FB6B0`).
+  Boş değer için kehribar `eksik-*` seti kalır.
+- **Yan yükseklik sütunu:** genişlik `44px`, çizgili zemin
+  (`repeating-linear-gradient` 5px/5px `#F2F5F5`/`#E4EAEA`), sağında `1px #C6D0D1`,
+  içinde yükseklik sayısı Barlow Semi Condensed 22/600, renk `text-secondary`.
+- **Teal çerçeve seçim göstergesidir**, pencerenin kendi hattı değil:
+  `frame(on, …)` → `2px solid #0E7C73`, köşe 8, zemin `rgba(14,124,115,.05)`.
+  Yanında 12x12 tutamaklar (`3px solid #0E7C73`). Seçim görselleştirmesi G5'te.
+
 ### G3'te OLMAYACAK
 
 Ölçü **girişi** yok (G4 tuş takımı), parça ekle/sil/sırala yok (G5), yükseklik yok
