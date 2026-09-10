@@ -517,6 +517,51 @@ Tasarım `br` / `tl` / `left` diye üç sabit konum tutuyor (§7.6: mockup'ta ge
 Yükseklik girişi yok (`HeightPoint`'ler G5'te doğuyor). Parça ekle/sil/sırala yok.
 Ürün katmanı, işaret, eksik özeti yok.
 
+## 7g. G5a — Pencere seçimi ve genişlik parçası yönetimi (F0-3)
+
+### Pencere seçimi
+
+Sağ panelin hangi pencereyi göstereceği için seçim gerekiyor. Tuvalde bir pencereye
+dokunmak onu seçer. Seçim göstergesi tasarımdan (§7e): `2px solid` `primary` çerçeve,
+köşe 8, zemin `rgba(14,124,115,.05)`, köşelerde 12x12 tutamaklar. **Tutamaklar Faz 0'da
+dekoratif değil — hiç çizilmeyecek** (boyutlandırma yok, F0'da yeniden ölçekleme isteri
+yok). Sadece çerçeve ve zemin.
+
+### Sağ panel — "Genişlik Parçaları" bölümü
+
+Tasarımdan (`Perde Olcu Ekrani.dc.html` satır 368-388):
+
+- Bölüm etiketi: 12, BÜYÜK HARF, harf aralığı `.1em`, `text-label`, kalın.
+- Etiketin sağında ipucu: **"tuvalden düzenle"** (12, `#A5B1B2`, 600).
+  **Bu satır F0-10'un panel tarafındaki karşılığı** — sağ panel sayı kutusu tutmaz,
+  sayının asıl düzenleme yeri tuvaldir. Tasarım bunu kullanıcıya açıkça söylüyor.
+- Satır: yükseklik 44, `1px` `#E3E9E9` kenar, köşe 10, zemin `#FCFDFD`.
+  İçinde: parça adı (15/600, `text-secondary`), değeri **salt okunur**
+  (Barlow Semi Condensed 21/600), ve silme düğmesi (34x34, eksi ikonu).
+- **"+ Parça Ekle"**: yükseklik 40, köşe 10, `1.5px dashed #B9C4C5`, beyaz zemin,
+  Barlow 15/600.
+- **"Toplam"** satırı: yükseklik 44, köşe 10, zemin `primary-light`, `1px`
+  `primary-border`, etiket 15/700 `primary-dark`, değer Barlow Semi Condensed 25/700
+  `primary`. Değer `totalWidth()`'ten gelir; parçalardan biri boşsa `?`.
+
+Yeni token'lar: `row-border` (`#E3E9E9`), `row-bg` (`#FCFDFD`), `dashed-line`
+(`#B9C4C5`), `hint-muted` (`#A5B1B2`).
+
+### Sapma: sıralama sürükleyerek değil, ok tuşlarıyla
+
+Tasarımda satırın solunda **sürükleme tutamacı** var (altı nokta ikonu). Faz 0'da
+**yerine ↑ / ↓ düğmeleri** konacak.
+
+**Gerekçe:** hedef kullanım sahada, ayakta, kirli parmakla. Sürükle-bırak 44dp'lik bir
+satırda hassas ve hataya açık bir jest; yanlış bırakma parçaları karıştırır ve geri alma
+yok. Dokunma güvenilir, sürükleme değil. Ayrıca sıralama **nadir bir düzeltme yolu** —
+usta parçaları ölçtüğü sırayla, soldan sağa giriyor; sıralamaya hız için değil hata
+düzeltmek için ihtiyaç duyuyor. Nadir ve düzeltici bir işlem için kırılgan jest yazmak
+yanlış takas.
+
+Düğmeler 34x34 çizilebilir ama **etkin dokunma hedefi `hitSlop` ile en az 44dp** olmalı.
+İlk satırda ↑, son satırda ↓ etkisiz (görünür ama pasif).
+
 ## 8. Açık sorular — dev karar VERMEZ, PM'e yönlendirir
 
 - [ ] **Kısmi toplam gösterimi.** `toplamGenislik` şu an bir parça boşsa `null` döndürüyor
