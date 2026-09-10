@@ -16,15 +16,17 @@ interface AddRoomButtonProps {
  * Görünüm design/dc/Perde Olcu Ekrani.dc.html satır 73-76'dan (PM ölçtü):
  * sol panelin altında ayrı bölme, üstünde ince ayırıcı; buton tam genişlik,
  * kesikli kenarlıklı, "+" ve "Oda Ekle" yan yana. `border-line-softer`
- * ayırıcı için tasarımın #E6EBEC'ine en yakın mevcut token (bkz. `oda-ekle-*`
- * için tailwind.config.js — o iki ton palette'te olmadığı için yeni açıldı).
+ * ayırıcı için tasarımın #E6EBEC'ine en yakın mevcut token (bkz. `add-*`
+ * için tailwind.config.js — o iki ton palette'te olmadığı için yeni açıldı,
+ * adı odaya bağlanmadı çünkü aynı kesikli görsel dil başka "ekle"
+ * alanlarında da kullanılabilir).
  */
 export function AddRoomButton({ onPress }: AddRoomButtonProps) {
   return (
     <View className="border-t border-line-softer pb-4 pt-3 px-3.5">
       <Pressable
         onPress={onPress}
-        className="flex-row items-center justify-center gap-2 rounded-xl border-2 border-dashed border-oda-ekle-border bg-oda-ekle-bg"
+        className="flex-row items-center justify-center gap-2 rounded-xl border-2 border-dashed border-add-border bg-add-bg"
         style={{ minHeight: TOUCH.buttonMin, maxHeight: TOUCH.buttonMax }}
       >
         <AppText variant="body" className="font-sans-bold text-lg text-primary-dark">

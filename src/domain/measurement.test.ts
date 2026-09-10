@@ -1,4 +1,4 @@
-import { evaluateKeypadInput, parseNum, totalWidth } from './measurement';
+import { evaluateKeypadInput, parseNum, segmentDisplayWeights, totalWidth } from './measurement';
 import type { WidthSegment } from './types';
 
 /** Test kısalsın diye: sıra ve id testin konusu değil. */
@@ -101,5 +101,35 @@ describe('evaluateKeypadInput', () => {
 
   it('boş girişte null döner', () => {
     expect(evaluateKeypadInput({ a: '', op: null, b: '' })).toBeNull();
+  });
+});
+
+describe('segmentDisplayWeights (F0-5, contract §7e — gösterim sezgisi)', () => {
+  it('hepsi boş ise eşit ağırlık alır', () => {
+    const weights = segmentDisplayWeights([segment(null, 0), segment(null, 1), segment(null, 2)]);
+    expect(weights).toHaveLength(3);
+    expect(weights[0]).toBe(weights[1]);
+    expect(weights[1]).toBe(weights[2]);
+    expect(weights[0]).toBeGreaterThan(0);
+  });
+
+  it('boş dizide boş dizi döner', () => {
+    expect(segmentDisplayWeights([])).toEqual([]);
+  });
+
+  it('bazısı doluysa boş parça dolu olanların ORTALAMASI kadar ağırlık alır', () => {
+    // 96 ve 180 dolu, ortadaki boş → ortalama (96+180)/2 = 138.
+    const weights = segmentDisplayWeights([segment(96, 0), segment(null, 1), segment(180, 2)]);
+    expect(weights).toEqual([96, 138, 180]);
+  });
+
+  it('hepsi doluysa gerçek orana geçer — 96/180/93 senaryosu', () => {
+    const weights = segmentDisplayWeights([segment(96, 0), segment(180, 1), segment(93, 2)]);
+    expect(weights).toEqual([96, 180, 93]);
+  });
+
+  it('tek dolu parça varken boş parçalar onun değerini alır (ortalaması kendisi)', () => {
+    const weights = segmentDisplayWeights([segment(200, 0), segment(null, 1)]);
+    expect(weights).toEqual([200, 200]);
   });
 });

@@ -51,6 +51,37 @@ export function totalWidth(segments: readonly WidthSegment[]): Measurement {
   return total;
 }
 
+/**
+ * Genişlik parçalarının tuvaldeki GÖRSEL ağırlığını hesaplar (F0-5, contract
+ * §7e). Parçalar gerçek orana göre çizilir, ama girilmemiş (`null`) bir
+ * parçanın oranı yoktur — bu fonksiyon o boşluğu doldurur.
+ *
+ * Kural:
+ * - Değeri girilmiş bir parça **kendi değeriyle** ağırlıklanır.
+ * - Değeri girilmemiş bir parça, girilmiş olanların **ortalaması** kadar
+ *   ağırlık alır — usta bir parçaya değer yazdığında o parça tuvalde
+ *   anında gerçek oranına tepki versin, ama henüz girilmemiş parçalar
+ *   sıfıra çökmesin.
+ * - Hiçbir parça girilmemişse hepsi eşit ağırlıkla (aynı değerle) bölünür.
+ *
+ * Bu bir **gösterim sezgisidir, sektör kuralı değil** (isterler §7.2'nin
+ * yasakladığı türden bir iş kuralı uydurma değil) — tek yerde durur, süre
+ * testinde gözden geçirilecek.
+ *
+ * Piksel/ekran bilgisi taşımaz: saf sayısal ağırlık döner, ağırlıkları
+ * orana ve piksel genişliğine çevirmek çağıran tarafın (tuval component'i)
+ * işi — bu fonksiyon domain katmanında kalır, RN/Skia'dan habersizdir.
+ */
+export function segmentDisplayWeights(segments: readonly WidthSegment[]): number[] {
+  const filled = segments.filter(
+    (segment): segment is WidthSegment & { width: number } => segment.width !== null
+  );
+  const averageFilledWidth =
+    filled.length > 0 ? filled.reduce((sum, segment) => sum + segment.width, 0) / filled.length : 1;
+
+  return segments.map((segment) => segment.width ?? averageFilledWidth);
+}
+
 /** Tuş takımının tuttuğu giriş durumu (tasarımdaki `{a, op, b}` modeli). */
 export interface KeypadInput {
   /** Birinci terim, ham metin. */

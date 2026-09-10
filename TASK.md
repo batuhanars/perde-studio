@@ -47,9 +47,9 @@
 
 ### G3 — Ölçekli render + `?` + dokunma katmanı (F0-5, F0-6, F0-10)
 
-- [ ] Skia geometri: pencere ve parçalar gerçek orana göre
-- [ ] Üstte mutlak konumlu `Pressable` katmanı, her hedef en az 44dp
-- [ ] Boş ölçü `?` olarak, kehribar tonda
+- [x] Skia geometri: pencere ve parçalar gerçek orana göre
+- [x] Üstte mutlak konumlu `Pressable` katmanı, her hedef en az 44dp
+- [x] Boş ölçü `?` olarak, kehribar tonda
 
 ### G4 — Tuş takımı (F0-7)
 

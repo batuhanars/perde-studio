@@ -25,7 +25,43 @@ export const LAYOUT = {
   templatePicker: { ratio: 0.717, max: 980 } satisfies RegionRule,
   /** Tuş takımı kutusu (G4). */
   keypadBox: { ratio: 0.38, max: 520 } satisfies RegionRule,
+  /**
+   * Pencere kutusunun hedef genişliği (G3, contract §7e: "uygun alana
+   * sığacak şekilde ölçeklenir"). Contract yalnız tuval iç boşluğu/aralığını
+   * veriyor; kutunun kendi hedef genişliği tasarımın referans pencere
+   * kutusundan (`Perde Olcu Ekrani.dc.html` satır 111: `width:320px` içerik
+   * genişliği) türetildi — bu satır contract'ta yazılı değil, DEV kararı.
+   * PM farklı bir değer isterse tek satır değişir.
+   */
+  windowBox: { ratio: 320 / 1366, min: 220, max: 420 } satisfies RegionRule,
 } as const;
+
+/**
+ * Tuval iç boşluğu ve pencereler arası aralık (G3, contract §7e — tasarımdan:
+ * `Perde Olcu Ekrani.dc.html` satır 102, `padding:56px 92px 40px 36px`
+ * (CSS kısayolu: üst/sağ/alt/sol), `gap:96px`).
+ *
+ * Tasarım çerçevesi 1366x1024; dikey değerler (top/bottom) yüksekliğe,
+ * yatay değerler (right/left/gap) genişliğe oranlanır — `LAYOUT`'un geri
+ * kalanıyla aynı yöntem. `CanvasContent` bu oranları kendi ölçtüğü
+ * genişlik/yükseklikle çarpar, sabit piksel yazmaz.
+ */
+export const CANVAS_PADDING = {
+  top: 56 / 1024,
+  right: 92 / 1366,
+  bottom: 40 / 1024,
+  left: 36 / 1366,
+  gap: 96 / 1366,
+} as const;
+
+/**
+ * Pencere kutusunun en-boy oranı (G3, contract §7e). Tasarımın referans
+ * çerçevesi 320px genişlik / 250px yükseklikte çizilmişti (satır 111, 130);
+ * gerçek yükseklik verisi (`HeightPoint`) henüz üretilmediği için (G5) bu
+ * oran gerçek bir ölçüden değil, tasarımın görsel oranından geliyor —
+ * `windowBox` ile birlikte DEV kararı.
+ */
+export const WINDOW_BOX_ASPECT_RATIO = 320 / 250;
 
 /**
  * Dokunma hedefleri, dp cinsinden (F0-10, en az 44pt kuralı).
