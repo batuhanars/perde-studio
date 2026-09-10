@@ -158,7 +158,15 @@ Görev "bitti" demek için **hepsi** sağlanmalı:
   - "Oda Ekle" sonrası **isim alanı otomatik odaklanır, klavye açılır.** İsteyen "Salon"
     yazıp geçer, istemeyen yok sayıp ölçüye başlar. İsimlendirmek isteyene ekstra dokunuş
     yok, istemeyene engel yok.
-  - Ad boş bırakılırsa `Oda N` geri gelir; boş adlı oda oluşmaz.
+  - **Boş ad kabul edilmez; oda mevcut adını korur.** (İlk yazımda "ad boş bırakılırsa
+    `Oda N` geri gelir" demiştim — belirsizdi. Doğru davranış: boş girişte hiçbir değişiklik
+    uygulanmaz. Yeni oda zaten `Oda N` adıyla doğduğu için kural karşılanıyor; elle
+    adlandırılmış bir odayı — "Salon" — boşaltmak onu generic isme **döndürmez**, çünkü
+    usta ismi silmek değil değiştirmek ister.)
+  - **Otomatik odaklanmada metin baştan sona seçili gelir**, ilk tuş vuruşu `Oda N`i
+    değiştirir. Yoksa imleç metnin sonuna düşer ve "Salon" yazan usta `Oda 1Salon` elde
+    eder — cihazda görüldü. **Elle dokunarak düzenlemeye girildiğinde seçili gelmez**,
+    imleç normal davranır: orada niyet mevcut adı düzeltmek, komple değiştirmek değil.
 
   **"Oda Ekle" butonunun görünümü — tasarımdan alındı, göz kararı değil**
   (`Perde Olcu Ekrani.dc.html` satır 73-76):
