@@ -1,0 +1,938 @@
+<!DOCTYPE html>
+<html>
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<meta name="design_doc_mode" content="canvas">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Barlow:wght@400;500;600;700&family=Barlow+Semi+Condensed:wght@500;600;700&display=swap" rel="stylesheet">
+<style>
+  body { margin:0; background:#DFE4E6; font-family:'Barlow',system-ui,sans-serif; -webkit-font-smoothing:antialiased; }
+  a { color:#0E7C73; } a:hover { color:#0B554F; }
+</style>
+</helmet>
+
+<div style="min-height:100vh;display:flex;flex-direction:column;align-items:center;gap:18px;padding:24px 24px 56px">
+
+  <sc-if value="{{ showTabs }}" hint-placeholder-val="{{ true }}">
+  <div style="display:flex;flex-wrap:wrap;justify-content:center;gap:8px;align-items:center;background:#FFFFFF;border:1px solid #CDD5D7;border-radius:12px;padding:8px;max-width:1366px">
+    <span style="font-size:12px;letter-spacing:.09em;text-transform:uppercase;color:#6C7B7D;padding:0 10px;font-weight:600">Varyantlar</span>
+    <sc-for list="{{ tabs }}" as="t" hint-placeholder-count="8">
+      <button onClick="{{ t.go }}" style="{{ t.style }}">{{ t.label }}</button>
+    </sc-for>
+  </div>
+  </sc-if>
+
+  <div style="position:relative;width:1366px;height:1024px;background:#EEF1F2;border-radius:18px;overflow:hidden;box-shadow:0 18px 48px rgba(16,38,40,.22);color:#14201F">
+
+    <!-- ÜST BAR -->
+    <div style="height:68px;background:#FFFFFF;border-bottom:1px solid #D6DCDE;display:flex;align-items:center;justify-content:space-between;padding:0 20px">
+      <div style="display:flex;align-items:center;gap:14px">
+        <div style="width:48px;height:48px;border-radius:12px;border:1px solid #D6DCDE;display:flex;align-items:center;justify-content:center;background:#F6F8F8">
+          <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="#14201F" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M15 5l-7 7 7 7"></path></svg>
+        </div>
+        <div style="display:flex;flex-direction:column;gap:1px">
+          <span style="font-size:22px;font-weight:700;letter-spacing:-.01em">Kazım Yıldırım</span>
+          <span style="font-size:13px;color:#6C7B7D;font-weight:500">Ölçü alınıyor · Salon 1</span>
+        </div>
+      </div>
+
+      <div style="display:flex;align-items:center;gap:10px;background:#F1F4F4;border:1px solid #DFE5E6;border-radius:999px;padding:9px 18px">
+        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#6C7B7D" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M18 16.5a3.5 3.5 0 000-7 5.5 5.5 0 00-10.6-1.4A4 4 0 006.5 16.5z"></path><path d="M3 3l18 18"></path></svg>
+        <span style="font-size:15px;font-weight:600;color:#5A6A6B">Çevrimdışı, 3 kayıt bekliyor</span>
+      </div>
+
+      <button style="height:48px;padding:0 24px;border:1.5px solid #0E7C73;border-radius:12px;background:#fff;color:#0B5D56;font-family:'Barlow';font-size:16px;font-weight:600;cursor:pointer">Siparişi Tamamla</button>
+    </div>
+
+    <div style="display:flex;height:956px">
+
+      <!-- SOL PANEL -->
+      <div style="width:240px;background:#FFFFFF;border-right:1px solid #D6DCDE;display:flex;flex-direction:column">
+        <div style="padding:14px 16px 10px;border-bottom:1px solid #E6EBEC">
+          <div style="font-size:13px;font-weight:600;color:#6C7B7D;line-height:1.35">Kazım Yıldırım<br>Sipariş #142</div>
+        </div>
+        <div style="padding:12px 16px 6px;font-size:12px;line-height:1;letter-spacing:.1em;text-transform:uppercase;color:#8B999B;font-weight:700">Odalar · 10</div>
+        <div style="flex:1;overflow-y:auto;display:flex;flex-direction:column;gap:6px;padding:6px 10px 10px">
+          <sc-for list="{{ rooms }}" as="room" hint-placeholder-count="10">
+            <div onClick="{{ room.select }}" style="{{ room.style }}">
+              <div style="display:flex;flex-direction:column;gap:1px;min-width:0">
+                <span style="{{ room.nameStyle }}">{{ room.name }}</span>
+                <span style="{{ room.subStyle }}">{{ room.sub }}</span>
+              </div>
+              <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="{{ room.iconColor }}" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M16.5 3.5a2.1 2.1 0 013 3L7 19l-4 1 1-4z"></path></svg>
+            </div>
+          </sc-for>
+        </div>
+        <div style="padding:12px 14px 16px;border-top:1px solid #E6EBEC">
+          <button style="width:100%;height:54px;border-radius:12px;border:2px dashed #9CBDB9;background:#F1F8F7;color:#0B5D56;font-family:'Barlow';font-size:17px;font-weight:700;cursor:pointer;display:flex;align-items:center;justify-content:center;gap:8px">
+            <span style="font-size:22px;line-height:1">+</span> Oda Ekle
+          </button>
+        </div>
+      </div>
+
+      <!-- ORTA: TUVAL -->
+      <div style="flex:1;display:flex;flex-direction:column;background:#EEF1F2;min-width:0">
+        <div style="height:64px;display:flex;align-items:center;justify-content:space-between;padding:0 20px;border-bottom:1px solid #DFE5E6;background:#F6F8F8">
+          <button onClick="{{ openTemplate }}" style="height:48px;padding:0 22px;border:none;border-radius:12px;background:#0E7C73;color:#fff;font-family:'Barlow';font-size:17px;font-weight:700;cursor:pointer;display:flex;align-items:center;gap:9px;box-shadow:0 2px 0 #0B5D56">
+            <span style="font-size:23px;line-height:1">+</span> Pencere Ekle
+          </button>
+          <div style="display:flex;align-items:center;gap:10px">
+            <div style="height:48px;width:48px;border-radius:12px;border:1px solid #CFD8D9;background:#fff;display:flex;align-items:center;justify-content:center">
+              <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="#3A4C4D" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 14L4 9l5-5"></path><path d="M4 9h10a6 6 0 010 12h-3"></path></svg>
+            </div>
+            <div style="height:48px;width:48px;border-radius:12px;border:1px solid #CFD8D9;background:#fff;display:flex;align-items:center;justify-content:center;opacity:.42">
+              <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="#3A4C4D" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M15 14l5-5-5-5"></path><path d="M20 9H10a6 6 0 000 12h3"></path></svg>
+            </div>
+            <div style="width:1px;height:32px;background:#D6DCDE;margin:0 4px"></div>
+            <div style="font-size:14px;font-weight:600;color:#6C7B7D;padding-right:34px">Ölçüler cm</div>
+          </div>
+        </div>
+
+        <div style="flex:1;position:relative;background-color:#F8FAFA;background-image:linear-gradient(#E3EAEA 1px,transparent 1px),linear-gradient(90deg,#E3EAEA 1px,transparent 1px),linear-gradient(#EDF2F2 1px,transparent 1px),linear-gradient(90deg,#EDF2F2 1px,transparent 1px);background-size:100px 100px,100px 100px,20px 20px,20px 20px;overflow:hidden">
+
+          <!-- NORMAL TUVAL -->
+          <sc-if value="{{ showWindows }}" hint-placeholder-val="{{ true }}">
+          <div style="position:absolute;inset:0;display:flex;align-items:center;justify-content:center;gap:96px;padding:56px 92px 40px 36px">
+
+            <!-- PENCERE 1 -->
+            <div onClick="{{ selectW1 }}" style="position:relative;cursor:pointer">
+              <div style="{{ w1FrameStyle }}"></div>
+              <div style="{{ w1H1 }}"></div>
+              <div style="{{ w1H2 }}"></div>
+              <div style="{{ w1H3 }}"></div>
+              <div style="{{ w1H4 }}"></div>
+
+              <div style="position:relative;width:320px">
+                <div style="text-align:center;font-family:'Barlow Semi Condensed';font-size:25px;font-weight:700;color:#0E7C73;letter-spacing:.02em;margin-bottom:4px">(369)</div>
+                <div style="display:flex;align-items:flex-end;gap:2px">
+                  <div style="flex:96;display:flex;flex-direction:column;align-items:center">
+                    <div onClick="{{ editW1a }}" style="min-width:52px;height:44px;padding:0 8px;margin-bottom:5px;border:1px solid #D0DADB;border-bottom:3px solid #7FB6B0;border-radius:8px;background:#FFFFFF;display:flex;align-items:center;justify-content:center;cursor:pointer;box-shadow:0 1px 2px rgba(20,32,31,.06)">
+                      <span style="font-family:'Barlow Semi Condensed';font-size:28px;font-weight:600;line-height:1">96</span>
+                    </div>
+                    <div style="height:11px;width:100%;border:2px solid #14201F;border-bottom:none;box-sizing:border-box"></div>
+                  </div>
+                  <div style="flex:180;display:flex;flex-direction:column;align-items:center">
+                    <div onClick="{{ editW1b }}" style="min-width:52px;height:44px;padding:0 8px;margin-bottom:5px;border:1px solid #D0DADB;border-bottom:3px solid #7FB6B0;border-radius:8px;background:#FFFFFF;display:flex;align-items:center;justify-content:center;cursor:pointer;box-shadow:0 1px 2px rgba(20,32,31,.06)">
+                      <span style="font-family:'Barlow Semi Condensed';font-size:28px;font-weight:600;line-height:1">180</span>
+                    </div>
+                    <div style="height:11px;width:100%;border:2px solid #14201F;border-bottom:none;box-sizing:border-box"></div>
+                  </div>
+                  <div style="flex:93;display:flex;flex-direction:column;align-items:center">
+                    <div onClick="{{ editW1c }}" style="min-width:52px;height:44px;padding:0 8px;margin-bottom:5px;border:1px solid #D0DADB;border-bottom:3px solid #7FB6B0;border-radius:8px;background:#FFFFFF;display:flex;align-items:center;justify-content:center;cursor:pointer;box-shadow:0 1px 2px rgba(20,32,31,.06)">
+                      <span style="font-family:'Barlow Semi Condensed';font-size:28px;font-weight:600;line-height:1">93</span>
+                    </div>
+                    <div style="height:11px;width:100%;border:2px solid #14201F;border-bottom:none;box-sizing:border-box"></div>
+                  </div>
+                </div>
+
+                <div style="position:relative;height:250px;border:2px solid #14201F;border-top:none;background:#FFFFFF;box-sizing:border-box;display:flex;align-items:stretch">
+                  <div style="width:44px;background:repeating-linear-gradient(90deg,#F2F5F5 0 5px,#E4EAEA 5px 10px);border-right:1px solid #C6D0D1;display:flex;align-items:center;justify-content:center">
+                    <span style="font-family:'Barlow Semi Condensed';font-size:22px;font-weight:600;color:#3A4C4D">80</span>
+                  </div>
+                  <div style="flex:1;display:flex;align-items:center;justify-content:center">
+                    <div style="width:150px;height:96px;border:2px solid #0E7C73;border-radius:6px;background:#EAF4F3;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:3px">
+                      <span style="font-size:14px;font-weight:700;letter-spacing:.1em;text-transform:uppercase;color:#0B5D56">Stor</span>
+                      <span style="font-family:'Barlow Semi Condensed';font-size:26px;font-weight:600;color:#14201F">200 x 280</span>
+                    </div>
+                  </div>
+                  <div style="width:44px;background:repeating-linear-gradient(90deg,#F2F5F5 0 5px,#E4EAEA 5px 10px);border-left:1px solid #C6D0D1;display:flex;align-items:center;justify-content:center">
+                    <span style="font-family:'Barlow Semi Condensed';font-size:22px;font-weight:600;color:#3A4C4D">80</span>
+                  </div>
+
+                  <div style="position:absolute;left:90px;bottom:-2px;width:88px;height:30px;border:2px solid #14201F;border-bottom:none;background:#F1F4F4;box-sizing:border-box"></div>
+                  <div style="position:absolute;left:96px;bottom:5px;font-size:11px;font-weight:700;color:#6C7B7D;letter-spacing:.04em">KALORİFER</div>
+
+                  <div style="position:absolute;right:-62px;top:0;height:125px;display:flex;align-items:center;gap:6px">
+                    <div style="width:1px;height:100%;background:#B9C4C5"></div>
+                    <div onClick="{{ editW1h1 }}" style="width:44px;height:60px;border:1px solid #D0DADB;border-left:3px solid #7FB6B0;border-radius:8px;background:#fff;display:flex;align-items:center;justify-content:center;cursor:pointer;box-shadow:0 1px 2px rgba(20,32,31,.06)">
+                      <span style="font-family:'Barlow Semi Condensed';font-size:26px;font-weight:600;writing-mode:vertical-rl">255</span>
+                    </div>
+                  </div>
+                  <div style="position:absolute;right:-62px;bottom:0;height:125px;display:flex;align-items:center;gap:6px">
+                    <div style="width:1px;height:100%;background:#B9C4C5"></div>
+                    <div onClick="{{ editW1h2 }}" style="width:44px;height:60px;border:1px solid #D0DADB;border-left:3px solid #7FB6B0;border-radius:8px;background:#fff;display:flex;align-items:center;justify-content:center;cursor:pointer;box-shadow:0 1px 2px rgba(20,32,31,.06)">
+                      <span style="font-family:'Barlow Semi Condensed';font-size:26px;font-weight:600;writing-mode:vertical-rl">258</span>
+                    </div>
+                  </div>
+                </div>
+
+                <div style="{{ w1BadgeStyle }}">Pencere 1</div>
+              </div>
+            </div>
+
+            <!-- PENCERE 2 -->
+            <div onClick="{{ selectW2 }}" style="position:relative;width:240px;cursor:pointer">
+              <div style="{{ w2FrameStyle }}"></div>
+              <div style="{{ w2H1 }}"></div>
+              <div style="{{ w2H2 }}"></div>
+              <div style="{{ w2H3 }}"></div>
+              <div style="{{ w2H4 }}"></div>
+
+              <div style="position:relative">
+                <div style="text-align:center;font-family:'Barlow Semi Condensed';font-size:23px;font-weight:700;color:#0E7C73;margin-bottom:4px">(364)</div>
+                <div style="display:flex;align-items:flex-end;gap:2px">
+                  <div style="flex:60;display:flex;flex-direction:column;align-items:center">
+                    <div onClick="{{ editW2a }}" style="min-width:48px;height:44px;padding:0 6px;margin-bottom:5px;border:1px solid #D6DEDF;border-bottom:3px solid #C4D2D3;border-radius:8px;background:#fff;display:flex;align-items:center;justify-content:center;cursor:pointer">
+                      <span style="font-family:'Barlow Semi Condensed';font-size:25px;font-weight:600;line-height:1;color:#3A4C4D">60</span>
+                    </div>
+                    <div style="height:10px;width:100%;border:2px solid #55686A;border-bottom:none;box-sizing:border-box"></div>
+                  </div>
+                  <div style="flex:244;display:flex;flex-direction:column;align-items:center">
+                    <div onClick="{{ editW2b }}" style="min-width:48px;height:44px;padding:0 6px;margin-bottom:5px;border:1px solid #D6DEDF;border-bottom:3px solid #C4D2D3;border-radius:8px;background:#fff;display:flex;align-items:center;justify-content:center;cursor:pointer">
+                      <span style="font-family:'Barlow Semi Condensed';font-size:25px;font-weight:600;line-height:1;color:#3A4C4D">244</span>
+                    </div>
+                    <div style="height:10px;width:100%;border:2px solid #55686A;border-bottom:none;box-sizing:border-box"></div>
+                  </div>
+                  <div style="flex:60;display:flex;flex-direction:column;align-items:center">
+                    <div onClick="{{ editW2c }}" style="min-width:48px;height:44px;padding:0 6px;margin-bottom:5px;border:1px solid #D6DEDF;border-bottom:3px solid #C4D2D3;border-radius:8px;background:#fff;display:flex;align-items:center;justify-content:center;cursor:pointer">
+                      <span style="font-family:'Barlow Semi Condensed';font-size:25px;font-weight:600;line-height:1;color:#3A4C4D">60</span>
+                    </div>
+                    <div style="height:10px;width:100%;border:2px solid #55686A;border-bottom:none;box-sizing:border-box"></div>
+                  </div>
+                </div>
+
+                <div style="position:relative;height:214px;border:2px solid #55686A;border-top:none;background:#FFFFFF;box-sizing:border-box;display:flex;align-items:center;justify-content:center">
+                  <div style="width:140px;height:112px;border:2px solid #8A9A9B;border-radius:4px;background:repeating-linear-gradient(45deg,#F4F7F7 0 7px,#E2E9E9 7px 14px);display:flex;align-items:center;justify-content:center">
+                    <span style="font-size:14px;font-weight:700;letter-spacing:.1em;text-transform:uppercase;color:#3A4C4D;background:rgba(255,255,255,.86);padding:3px 9px;border-radius:4px">Plise</span>
+                  </div>
+
+                  <div style="position:absolute;right:-60px;top:0;height:107px;display:flex;align-items:center;gap:6px">
+                    <div style="width:1px;height:100%;background:#C6D0D1"></div>
+                    <div onClick="{{ editW2h1 }}" style="width:44px;height:58px;border:1px solid #D6DEDF;border-left:3px solid #C4D2D3;border-radius:8px;background:#fff;display:flex;align-items:center;justify-content:center;cursor:pointer">
+                      <span style="font-family:'Barlow Semi Condensed';font-size:25px;font-weight:600;writing-mode:vertical-rl;color:#3A4C4D">257</span>
+                    </div>
+                  </div>
+                  <div style="position:absolute;right:-60px;bottom:0;height:107px;display:flex;align-items:center;gap:6px">
+                    <div style="width:1px;height:100%;background:#EAB255"></div>
+                    <div onClick="{{ editW2h2 }}" style="width:44px;height:58px;border-radius:10px;background:#FDF0DA;border:2px solid #E79B23;display:flex;align-items:center;justify-content:center;cursor:pointer">
+                      <span style="font-family:'Barlow Semi Condensed';font-size:30px;font-weight:700;color:#C97708;line-height:1">?</span>
+                    </div>
+                  </div>
+                </div>
+
+                <div style="{{ w2BadgeStyle }}">Pencere 2</div>
+                <div style="margin-top:12px;display:flex;align-items:center;gap:8px;justify-content:flex-end;color:#A96A0B;font-size:14px;font-weight:600">
+                  <span style="width:20px;height:20px;border-radius:50%;background:#E79B23;color:#fff;font-size:14px;font-weight:700;display:flex;align-items:center;justify-content:center">?</span>
+                  1 ölçü eksik
+                </div>
+              </div>
+            </div>
+          </div>
+          </sc-if>
+
+          <!-- İŞARETLER UYGULANMIŞ PENCERE -->
+          <sc-if value="{{ showMarks }}" hint-placeholder-val="{{ false }}">
+          <div style="position:absolute;inset:0;display:flex;align-items:center;justify-content:center;gap:56px;padding:40px 40px 40px 36px">
+            <div style="position:relative;width:400px">
+              <div style="position:absolute;left:-20px;top:-40px;right:-20px;bottom:-30px;border:2px solid #0E7C73;border-radius:8px;background:rgba(14,124,115,.05)"></div>
+              <div style="position:relative">
+                <div style="text-align:center;font-family:'Barlow Semi Condensed';font-size:25px;font-weight:700;color:#0E7C73;margin-bottom:4px">(412)</div>
+                <div style="display:flex;align-items:flex-end;gap:2px">
+                  <div style="flex:1;display:flex;flex-direction:column;align-items:center">
+                    <div style="min-width:52px;height:44px;padding:0 8px;margin-bottom:5px;border:1px solid #D0DADB;border-bottom:3px solid #7FB6B0;border-radius:8px;background:#fff;display:flex;align-items:center;justify-content:center">
+                      <span style="font-family:'Barlow Semi Condensed';font-size:28px;font-weight:600;line-height:1">206</span>
+                    </div>
+                    <div style="height:11px;width:100%;border:2px solid #14201F;border-bottom:none;box-sizing:border-box"></div>
+                  </div>
+                  <div style="flex:1;display:flex;flex-direction:column;align-items:center">
+                    <div style="min-width:52px;height:44px;padding:0 8px;margin-bottom:5px;border:1px solid #D0DADB;border-bottom:3px solid #7FB6B0;border-radius:8px;background:#fff;display:flex;align-items:center;justify-content:center">
+                      <span style="font-family:'Barlow Semi Condensed';font-size:28px;font-weight:600;line-height:1">206</span>
+                    </div>
+                    <div style="height:11px;width:100%;border:2px solid #14201F;border-bottom:none;box-sizing:border-box"></div>
+                  </div>
+                </div>
+                <div style="position:relative;height:270px;border:2px solid #14201F;border-top:none;background:#fff;box-sizing:border-box">
+                  <div style="position:absolute;left:0;right:0;top:0;bottom:0;display:flex;align-items:center;justify-content:center">
+                    <span style="font-size:14px;font-weight:700;letter-spacing:.1em;text-transform:uppercase;color:#8B999B">Balkon Kapısı</span>
+                  </div>
+                  <!-- Kavis: kavisli etek çizgisi -->
+                  <div style="position:absolute;left:14px;right:14px;top:36px;height:64px;border:2px dashed #0E7C73;border-top:none;border-radius:0 0 180px 180px"></div>
+                  <div style="position:absolute;left:20px;top:104px;font-size:12px;font-weight:700;color:#0B5D56;letter-spacing:.06em">KAVİS</div>
+                  <!-- Kalorifer payı -->
+                  <div style="position:absolute;left:60px;bottom:-2px;width:96px;height:38px;border:2px solid #14201F;border-bottom:none;background:#F1F4F4;box-sizing:border-box"></div>
+                  <div style="position:absolute;left:66px;bottom:6px;font-size:11px;font-weight:700;color:#6C7B7D;letter-spacing:.04em">KALORİFER</div>
+                  <!-- Çentik: basamak -->
+                  <div style="position:absolute;right:78px;bottom:-2px;width:70px;height:24px;border:2px solid #14201F;border-bottom:none;background:#FFF;box-sizing:border-box"></div>
+                  <div style="position:absolute;right:84px;bottom:28px;font-size:11px;font-weight:700;color:#6C7B7D;letter-spacing:.04em">ÇENTİK</div>
+                  <!-- Eşik: ince şerit -->
+                  <div style="position:absolute;left:0;right:0;bottom:-2px;height:9px;background:repeating-linear-gradient(90deg,#3A4C4D 0 6px,transparent 6px 12px);opacity:.65"></div>
+                </div>
+                <div style="position:absolute;left:0;top:-40px;background:#0E7C73;color:#fff;font-size:13px;font-weight:700;padding:3px 10px;border-radius:6px">Pencere 3</div>
+                <div style="position:absolute;left:0;bottom:-34px;font-size:13px;font-weight:600;color:#6C7B7D">Eşik: alt kenarda ince şerit</div>
+              </div>
+            </div>
+
+            <div style="width:250px;background:#fff;border:1px solid #DFE5E6;border-radius:12px;padding:14px;display:flex;flex-direction:column;gap:10px">
+              <div style="font-size:12px;line-height:1;letter-spacing:.1em;text-transform:uppercase;color:#8B999B;font-weight:700">İşaretin Çizim Karşılığı</div>
+              <sc-for list="{{ markLegend }}" as="m" hint-placeholder-count="4">
+                <div style="display:flex;gap:10px;align-items:flex-start">
+                  <div style="width:34px;height:26px;flex:none;{{ m.swatch }}"></div>
+                  <div style="display:flex;flex-direction:column;gap:1px">
+                    <span style="font-size:15px;font-weight:700">{{ m.label }}</span>
+                    <span style="font-size:13px;line-height:1.25;color:#6C7B7D">{{ m.desc }}</span>
+                  </div>
+                </div>
+              </sc-for>
+            </div>
+          </div>
+          </sc-if>
+
+          <!-- TASLAK DÜŞMÜŞ HALİ -->
+          <sc-if value="{{ showDraft }}" hint-placeholder-val="{{ false }}">
+          <div style="position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:22px;padding:40px 92px 40px 36px">
+            <div style="position:relative;width:380px">
+              <div style="position:absolute;left:-22px;top:-46px;right:-84px;bottom:-30px;border:2px solid #0E7C73;border-radius:8px;background:rgba(14,124,115,.05)"></div>
+              <div style="position:absolute;left:-28px;top:-52px;width:12px;height:12px;background:#fff;border:3px solid #0E7C73;border-radius:3px"></div>
+              <div style="position:absolute;right:-90px;top:-52px;width:12px;height:12px;background:#fff;border:3px solid #0E7C73;border-radius:3px"></div>
+              <div style="position:absolute;left:-28px;bottom:-36px;width:12px;height:12px;background:#fff;border:3px solid #0E7C73;border-radius:3px"></div>
+              <div style="position:absolute;right:-90px;bottom:-36px;width:12px;height:12px;background:#fff;border:3px solid #0E7C73;border-radius:3px"></div>
+
+              <div style="position:relative">
+                <div style="text-align:center;font-family:'Barlow Semi Condensed';font-size:25px;font-weight:700;color:#C97708;margin-bottom:4px">( ? )</div>
+                <div style="display:flex;align-items:flex-end;gap:2px">
+                  <div style="flex:1;display:flex;flex-direction:column;align-items:center">
+                    <div onClick="{{ editDraft }}" style="min-width:52px;height:44px;margin-bottom:5px;border-radius:8px;background:#FDF0DA;border:2px solid #E79B23;display:flex;align-items:center;justify-content:center;cursor:pointer">
+                      <span style="font-family:'Barlow Semi Condensed';font-size:28px;font-weight:700;color:#C97708;line-height:1">?</span>
+                    </div>
+                    <div style="height:11px;width:100%;border:2px solid #14201F;border-bottom:none;box-sizing:border-box"></div>
+                  </div>
+                  <div style="flex:1;display:flex;flex-direction:column;align-items:center">
+                    <div onClick="{{ editDraft }}" style="min-width:52px;height:44px;margin-bottom:5px;border-radius:8px;background:#FDF0DA;border:2px solid #E79B23;display:flex;align-items:center;justify-content:center;cursor:pointer">
+                      <span style="font-family:'Barlow Semi Condensed';font-size:28px;font-weight:700;color:#C97708;line-height:1">?</span>
+                    </div>
+                    <div style="{{ draftStep }}"></div>
+                  </div>
+                </div>
+
+                <div style="position:relative;height:240px;border:2px dashed #55686A;border-top:none;background:#FCFDFD;box-sizing:border-box">
+                  <div style="position:absolute;inset:0;display:flex;align-items:center;justify-content:center">
+                    <span style="font-size:14px;font-weight:700;letter-spacing:.1em;text-transform:uppercase;color:#A5B1B2">{{ draftName }}</span>
+                  </div>
+                  <div style="{{ draftDoor }}"></div>
+                  <div style="{{ draftCorner }}"></div>
+                  <div style="{{ draftSill }}"></div>
+
+                  <div style="position:absolute;right:-62px;top:0;height:118px;display:flex;align-items:center;gap:6px">
+                    <div style="width:1px;height:100%;background:#EAB255"></div>
+                    <div onClick="{{ editDraft }}" style="width:44px;height:58px;border-radius:10px;background:#FDF0DA;border:2px solid #E79B23;display:flex;align-items:center;justify-content:center;cursor:pointer">
+                      <span style="font-family:'Barlow Semi Condensed';font-size:28px;font-weight:700;color:#C97708;line-height:1">?</span>
+                    </div>
+                  </div>
+                  <div style="position:absolute;right:-62px;bottom:0;height:118px;display:flex;align-items:center;gap:6px">
+                    <div style="width:1px;height:100%;background:#EAB255"></div>
+                    <div onClick="{{ editDraft }}" style="width:44px;height:58px;border-radius:10px;background:#FDF0DA;border:2px solid #E79B23;display:flex;align-items:center;justify-content:center;cursor:pointer">
+                      <span style="font-family:'Barlow Semi Condensed';font-size:28px;font-weight:700;color:#C97708;line-height:1">?</span>
+                    </div>
+                  </div>
+                </div>
+                <div style="position:absolute;left:0;top:-42px;background:#0E7C73;color:#fff;font-size:13px;font-weight:700;padding:3px 10px;border-radius:6px">Pencere 3 · yeni</div>
+              </div>
+            </div>
+            <div style="display:flex;align-items:center;gap:10px;background:#FDF3E2;border:1px solid #EFD5A6;border-radius:999px;padding:9px 18px">
+              <span style="width:22px;height:22px;border-radius:50%;background:#E79B23;color:#fff;font-size:15px;font-weight:700;display:flex;align-items:center;justify-content:center">?</span>
+              <span style="font-size:15px;font-weight:600;color:#8A5606">Taslak hazır · 4 ölçü bekliyor, dokunup gir</span>
+            </div>
+          </div>
+          </sc-if>
+
+          <div style="position:absolute;right:20px;bottom:20px;display:flex;flex-direction:column;background:#fff;border:1px solid #CFD8D9;border-radius:12px;overflow:hidden;box-shadow:0 2px 6px rgba(20,32,31,.08)">
+            <div style="width:52px;height:52px;display:flex;align-items:center;justify-content:center;font-size:26px;font-weight:600;color:#3A4C4D;border-bottom:1px solid #E6EBEC">+</div>
+            <div style="width:52px;height:52px;display:flex;align-items:center;justify-content:center;font-size:26px;font-weight:600;color:#3A4C4D;border-bottom:1px solid #E6EBEC">−</div>
+            <div style="width:52px;height:52px;display:flex;align-items:center;justify-content:center;font-size:12px;font-weight:700;color:#3A4C4D;letter-spacing:.03em">SIĞDIR</div>
+          </div>
+        </div>
+      </div>
+
+      <!-- SAĞ PANEL -->
+      <div style="{{ panelStyle }}">
+        <div onClick="{{ togglePanel }}" style="{{ handleStyle }}">
+          <span style="font-size:18px;font-weight:700;color:#3A4C4D;line-height:1">{{ handleGlyph }}</span>
+        </div>
+
+        <sc-if value="{{ panelOpen }}" hint-placeholder-val="{{ true }}">
+        <div style="width:320px;display:flex;flex-direction:column;height:100%;overflow:hidden">
+          <div style="height:56px;display:flex;align-items:center;justify-content:space-between;padding:0 14px 0 30px;border-bottom:1px solid #E6EBEC;flex:none">
+            <span style="font-size:20px;font-weight:700">{{ selTitle }}</span>
+            <div style="width:44px;height:44px;border-radius:10px;display:flex;align-items:center;justify-content:center;border:1px solid #EBD3D3;background:#FDF5F5">
+              <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#B3453F" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 7h16"></path><path d="M9 7V5h6v2"></path><path d="M6 7l1 13h10l1-13"></path></svg>
+            </div>
+          </div>
+
+          <div style="flex:1;overflow-y:auto;padding:10px 14px 12px 30px;display:flex;flex-direction:column;gap:10px">
+
+            <div style="display:flex;flex-direction:column;gap:6px">
+              <div style="display:flex;align-items:baseline;justify-content:space-between">
+                <span style="font-size:12px;line-height:1;letter-spacing:.1em;text-transform:uppercase;color:#8B999B;font-weight:700">Genişlik Parçaları</span>
+                <span style="font-size:12px;color:#A5B1B2;font-weight:600">tuvalden düzenle</span>
+              </div>
+              <sc-for list="{{ widths }}" as="w" hint-placeholder-count="3">
+                <div style="display:flex;align-items:center;gap:8px;height:44px;border:1px solid #E3E9E9;border-radius:10px;background:#FCFDFD;padding:0 8px 0 6px">
+                  <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#B9C4C5" stroke-width="2" stroke-linecap="round"><path d="M8 8h.01M8 12h.01M8 16h.01M16 8h.01M16 12h.01M16 16h.01"></path></svg>
+                  <span style="flex:1;font-size:15px;font-weight:600;color:#3A4C4D">{{ w.name }}</span>
+                  <span style="font-family:'Barlow Semi Condensed';font-size:21px;font-weight:600">{{ w.v }}</span>
+                  <div style="width:34px;height:34px;border-radius:8px;display:flex;align-items:center;justify-content:center">
+                    <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#8B999B" stroke-width="2.2" stroke-linecap="round"><path d="M6 12h12"></path></svg>
+                  </div>
+                </div>
+              </sc-for>
+              <button style="height:40px;border-radius:10px;border:1.5px dashed #B9C4C5;background:#fff;color:#3A4C4D;font-family:'Barlow';font-size:15px;font-weight:600;cursor:pointer">+ Parça Ekle</button>
+              <div style="height:44px;border-radius:10px;background:#EAF4F3;border:1px solid #BCDCD8;display:flex;align-items:center;justify-content:space-between;padding:0 14px">
+                <span style="font-size:15px;font-weight:700;color:#0B5D56">Toplam</span>
+                <span style="font-family:'Barlow Semi Condensed';font-size:25px;font-weight:700;color:#0E7C73">{{ totalW }}</span>
+              </div>
+            </div>
+
+            <div style="display:flex;flex-direction:column;gap:6px">
+              <div style="font-size:12px;line-height:1;letter-spacing:.1em;text-transform:uppercase;color:#8B999B;font-weight:700">Yükseklikler</div>
+              <sc-for list="{{ heights }}" as="h" hint-placeholder-count="2">
+                <div style="display:flex;align-items:center;gap:8px;height:44px;border:1px solid #E3E9E9;border-radius:10px;background:#FCFDFD;padding:0 8px 0 6px">
+                  <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#B9C4C5" stroke-width="2" stroke-linecap="round"><path d="M8 8h.01M8 12h.01M8 16h.01M16 8h.01M16 12h.01M16 16h.01"></path></svg>
+                  <span style="flex:1;font-size:15px;font-weight:600;color:#3A4C4D">{{ h.name }}</span>
+                  <span style="{{ h.valStyle }}">{{ h.v }}</span>
+                  <div style="width:34px;height:34px;border-radius:8px;display:flex;align-items:center;justify-content:center">
+                    <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#8B999B" stroke-width="2.2" stroke-linecap="round"><path d="M6 12h12"></path></svg>
+                  </div>
+                </div>
+              </sc-for>
+              <button style="height:40px;border-radius:10px;border:1.5px dashed #B9C4C5;background:#fff;color:#3A4C4D;font-family:'Barlow';font-size:15px;font-weight:600;cursor:pointer">+ Yükseklik Ekle</button>
+            </div>
+
+            <div style="display:flex;flex-direction:column;gap:6px">
+              <div style="font-size:12px;line-height:1;letter-spacing:.1em;text-transform:uppercase;color:#8B999B;font-weight:700">Perdeler</div>
+              <sc-for list="{{ products }}" as="p" hint-placeholder-count="3">
+                <div style="border:1px solid #E3E9E9;border-radius:10px;padding:6px 10px;display:flex;flex-direction:column;gap:1px;background:#FCFDFD">
+                  <div style="display:flex;align-items:center;justify-content:space-between;gap:8px">
+                    <span style="{{ p.badgeStyle }}">{{ p.type }}</span>
+                    <span style="font-family:'Barlow Semi Condensed';font-size:17px;line-height:1.15;font-weight:600;color:#14201F;white-space:nowrap">{{ p.qty }}<span style="color:#8B999B;font-weight:500"> × </span>{{ p.price }}</span>
+                  </div>
+                  <span style="font-size:13px;line-height:1.15;font-weight:600;color:#6C7B7D;white-space:nowrap;overflow:hidden;text-overflow:ellipsis">{{ p.fabric }}</span>
+                </div>
+              </sc-for>
+              <button onClick="{{ openProduct }}" style="height:46px;border-radius:10px;border:none;background:#0E7C73;color:#fff;font-family:'Barlow';font-size:16px;font-weight:700;cursor:pointer;box-shadow:0 2px 0 #0B5D56">+ Perde Ekle</button>
+            </div>
+
+            <div style="display:flex;flex-direction:column;gap:6px">
+              <div style="font-size:12px;line-height:1;letter-spacing:.1em;text-transform:uppercase;color:#8B999B;font-weight:700">İşaretler</div>
+              <div style="display:flex;flex-wrap:wrap;gap:8px">
+                <sc-for list="{{ chips }}" as="c" hint-placeholder-count="4">
+                  <div onClick="{{ c.toggle }}" style="{{ c.style }}">{{ c.label }}</div>
+                </sc-for>
+              </div>
+              <span style="font-size:12px;color:#A5B1B2;font-weight:600">Seçilen işaret çizime otomatik işlenir.</span>
+            </div>
+
+            <div style="display:flex;flex-direction:column;gap:6px">
+              <div style="font-size:12px;line-height:1;letter-spacing:.1em;text-transform:uppercase;color:#8B999B;font-weight:700">Not</div>
+              <div style="height:44px;border:1.5px solid #CFD8D9;border-radius:10px;background:#F8FAFA;display:flex;align-items:center;padding:0 12px;font-size:15px;color:#98A5A6">Kısa not ekle…</div>
+            </div>
+          </div>
+        </div>
+        </sc-if>
+      </div>
+    </div>
+
+    <!-- SAYI TUŞ TAKIMI -->
+    <sc-if value="{{ padOpen }}" hint-placeholder-val="{{ false }}">
+      <div onClick="{{ closeAll }}" style="position:absolute;inset:0;background:rgba(14,32,31,.28)"></div>
+    </sc-if>
+    <sc-if value="{{ padOpen }}" hint-placeholder-val="{{ false }}">
+      <div style="{{ padPosStyle }}">
+        <div style="padding:16px 20px 12px;border-bottom:1px solid #E6EBEC;display:flex;align-items:flex-start;justify-content:space-between;gap:12px">
+          <div style="display:flex;flex-direction:column;gap:2px;min-width:0">
+            <span style="font-size:13px;font-weight:700;letter-spacing:.08em;text-transform:uppercase;color:#8B999B">{{ padField }}</span>
+            <span style="{{ padValueStyle }}">{{ padDisplay }}</span>
+            <span style="{{ padHintStyle }}">{{ padHint }}</span>
+          </div>
+          <div style="display:flex;gap:8px;flex:none">
+            <div onClick="{{ setUnitCm }}" style="{{ unitCmStyle }}">cm</div>
+            <div onClick="{{ setUnitMt }}" style="{{ unitMtStyle }}">mt</div>
+          </div>
+        </div>
+        <div style="display:grid;grid-template-columns:repeat(4,1fr);gap:10px;padding:14px 16px 16px">
+          <sc-for list="{{ padKeys }}" as="k" hint-placeholder-count="16">
+            <div onClick="{{ k.press }}" style="{{ k.style }}">{{ k.label }}</div>
+          </sc-for>
+        </div>
+      </div>
+    </sc-if>
+
+    <!-- PENCERE ŞABLONU SEÇİCİ -->
+    <sc-if value="{{ templateOpen }}" hint-placeholder-val="{{ false }}">
+      <div onClick="{{ closeAll }}" style="position:absolute;inset:0;background:rgba(14,32,31,.42)"></div>
+    </sc-if>
+    <sc-if value="{{ templateOpen }}" hint-placeholder-val="{{ false }}">
+      <div style="position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);width:980px;background:#F6F8F8;border-radius:18px;box-shadow:0 30px 70px rgba(14,32,31,.4);overflow:hidden">
+        <div style="height:70px;background:#fff;border-bottom:1px solid #D6DCDE;display:flex;align-items:center;justify-content:space-between;padding:0 20px">
+          <span style="font-size:22px;font-weight:700">Pencere Ekle · Şablon Seç</span>
+          <div onClick="{{ closeAll }}" style="width:48px;height:48px;border-radius:12px;border:1px solid #D6DCDE;display:flex;align-items:center;justify-content:center;cursor:pointer">
+            <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="#3A4C4D" stroke-width="2.2" stroke-linecap="round"><path d="M6 6l12 12M18 6L6 18"></path></svg>
+          </div>
+        </div>
+        <div style="padding:22px 24px 10px;display:grid;grid-template-columns:repeat(5,1fr);gap:14px">
+          <sc-for list="{{ templates }}" as="t" hint-placeholder-count="5">
+            <div onClick="{{ t.pick }}" style="{{ t.style }}">
+              <div style="height:104px;display:flex;align-items:flex-end;justify-content:center;padding-bottom:6px">
+                <div style="position:relative;width:112px;height:76px">
+                  <div style="{{ t.shapeBody }}"></div>
+                  <div style="{{ t.shapeA }}"></div>
+                  <div style="{{ t.shapeB }}"></div>
+                </div>
+              </div>
+              <span style="font-size:17px;font-weight:700;text-align:center">{{ t.label }}</span>
+              <span style="font-size:12.5px;line-height:1.25;color:#6C7B7D;text-align:center">{{ t.desc }}</span>
+            </div>
+          </sc-for>
+        </div>
+        <div style="padding:6px 24px 22px;display:flex;align-items:center;justify-content:space-between">
+          <span style="font-size:13.5px;color:#8B999B;font-weight:600">Şablonu sonra değiştirebilirsin.</span>
+          <button onClick="{{ placeDraft }}" style="height:56px;padding:0 34px;border-radius:12px;border:none;background:#0E7C73;color:#fff;font-family:'Barlow';font-size:18px;font-weight:700;cursor:pointer;box-shadow:0 2px 0 #0B5D56">Tuvale Ekle</button>
+        </div>
+      </div>
+    </sc-if>
+
+    <!-- PERDE EKLE MODALI -->
+    <sc-if value="{{ productOpen }}" hint-placeholder-val="{{ false }}">
+      <div onClick="{{ closeAll }}" style="position:absolute;inset:0;background:rgba(14,32,31,.42)"></div>
+    </sc-if>
+    <sc-if value="{{ productOpen }}" hint-placeholder-val="{{ false }}">
+      <div style="position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);width:1060px;height:876px;background:#F6F8F8;border-radius:18px;box-shadow:0 30px 70px rgba(14,32,31,.4);display:flex;flex-direction:column;overflow:hidden">
+        <div style="height:70px;background:#fff;border-bottom:1px solid #D6DCDE;display:flex;align-items:center;justify-content:space-between;padding:0 20px;flex:none">
+          <span style="font-size:22px;font-weight:700">Perde Ekle · {{ selTitle }}</span>
+          <div onClick="{{ closeAll }}" style="width:48px;height:48px;border-radius:12px;border:1px solid #D6DCDE;display:flex;align-items:center;justify-content:center;cursor:pointer">
+            <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="#3A4C4D" stroke-width="2.2" stroke-linecap="round"><path d="M6 6l12 12M18 6L6 18"></path></svg>
+          </div>
+        </div>
+
+        <div style="flex:1;padding:18px 24px;display:flex;flex-direction:column;gap:14px;overflow:hidden">
+          <div style="display:flex;flex-direction:column;gap:8px">
+            <div style="font-size:12px;line-height:1;letter-spacing:.1em;text-transform:uppercase;color:#8B999B;font-weight:700">1 · Ürün Tipi</div>
+            <div style="display:grid;grid-template-columns:repeat(6,1fr);gap:12px">
+              <sc-for list="{{ types }}" as="t" hint-placeholder-count="6">
+                <div onClick="{{ t.select }}" style="{{ t.style }}">{{ t.label }}</div>
+              </sc-for>
+            </div>
+          </div>
+
+          <div style="display:flex;gap:16px;flex:1;min-height:0">
+            <div style="flex:1;display:flex;flex-direction:column;gap:8px;min-height:0">
+              <div style="font-size:12px;line-height:1;letter-spacing:.1em;text-transform:uppercase;color:#8B999B;font-weight:700">2 · Kumaş Kataloğu</div>
+
+              <div style="height:52px;border:1.5px solid #CFD8D9;border-radius:12px;background:#fff;display:flex;align-items:center;gap:10px;padding:0 14px;flex:none">
+                <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#8B999B" stroke-width="2.2" stroke-linecap="round"><circle cx="11" cy="11" r="7"></circle><path d="M20 20l-3.5-3.5"></path></svg>
+                <span style="font-size:16px;color:#98A5A6">Marka, model veya renk ara</span>
+              </div>
+
+              <div style="display:flex;flex-direction:column;gap:6px;flex:none">
+                <span style="font-size:13px;font-weight:700;color:#6C7B7D">Son Kullanılanlar</span>
+                <div style="display:flex;gap:10px;overflow:hidden">
+                  <sc-for list="{{ recents }}" as="r" hint-placeholder-count="6">
+                    <div onClick="{{ r.select }}" style="{{ r.style }}">
+                      <span style="font-size:13px;font-weight:700;color:#3A4C4D;white-space:nowrap">{{ r.brand }}</span>
+                      <span style="font-size:13px;font-weight:500;color:#6C7B7D;white-space:nowrap;overflow:hidden;text-overflow:ellipsis">{{ r.model }}</span>
+                      <span style="font-family:'Barlow Semi Condensed';font-size:18px;font-weight:600;color:#0E7C73">{{ r.price }}</span>
+                    </div>
+                  </sc-for>
+                </div>
+              </div>
+
+              <div style="flex:1;display:grid;grid-template-columns:1fr 1fr 1fr;gap:12px;min-height:0">
+                <div style="background:#fff;border:1px solid #DFE5E6;border-radius:12px;display:flex;flex-direction:column;overflow:hidden">
+                  <div style="padding:9px 12px;font-size:13px;font-weight:700;color:#6C7B7D;border-bottom:1px solid #EDF1F1">Marka</div>
+                  <sc-for list="{{ brands }}" as="b" hint-placeholder-count="4">
+                    <div style="{{ b.style }}">{{ b.label }}</div>
+                  </sc-for>
+                </div>
+                <div style="background:#fff;border:1px solid #DFE5E6;border-radius:12px;display:flex;flex-direction:column;overflow:hidden">
+                  <div style="padding:9px 12px;font-size:13px;font-weight:700;color:#6C7B7D;border-bottom:1px solid #EDF1F1">Model</div>
+                  <sc-for list="{{ models }}" as="m" hint-placeholder-count="4">
+                    <div style="{{ m.style }}">{{ m.label }}</div>
+                  </sc-for>
+                </div>
+                <div style="background:#fff;border:1px solid #DFE5E6;border-radius:12px;display:flex;flex-direction:column;overflow:hidden">
+                  <div style="padding:9px 12px;font-size:13px;font-weight:700;color:#6C7B7D;border-bottom:1px solid #EDF1F1">Renk / Varyant</div>
+                  <sc-for list="{{ variants }}" as="v" hint-placeholder-count="4">
+                    <div style="{{ v.style }}">{{ v.label }}</div>
+                  </sc-for>
+                </div>
+              </div>
+            </div>
+
+            <div style="width:330px;display:flex;flex-direction:column;gap:8px;overflow-y:auto">
+              <div style="font-size:12px;line-height:1;letter-spacing:.1em;text-transform:uppercase;color:#8B999B;font-weight:700">3 · Konum</div>
+              <div style="background:#fff;border:1px solid #DFE5E6;border-radius:12px;padding:14px;display:flex;flex-direction:column;gap:10px;flex:none">
+                <div style="position:relative;height:132px;border:2px solid #14201F;border-radius:2px;background:#FCFDFD;display:flex;gap:3px;padding:3px">
+                  <div onClick="{{ posLeft }}" style="{{ posLeftStyle }}">Sol<br>kanat</div>
+                  <div onClick="{{ posMid }}" style="{{ posMidStyle }}">Orta / tam genişlik</div>
+                  <div onClick="{{ posRight }}" style="{{ posRightStyle }}">Sağ<br>kanat</div>
+                </div>
+                <div style="display:flex;flex-direction:column;gap:6px">
+                  <span style="font-size:12.5px;font-weight:700;color:#8B999B">Belirli bir genişlik parçası</span>
+                  <div style="display:grid;grid-template-columns:1fr 1fr 1fr;gap:8px">
+                    <sc-for list="{{ posParts }}" as="p" hint-placeholder-count="3">
+                      <div onClick="{{ p.select }}" style="{{ p.style }}">{{ p.label }}</div>
+                    </sc-for>
+                  </div>
+                </div>
+                <div style="height:44px;border-radius:10px;background:#EAF4F3;border:1px solid #BCDCD8;display:flex;align-items:center;padding:0 12px;font-size:15px;font-weight:700;color:#0B5D56">{{ posSummary }}</div>
+              </div>
+
+              <div style="font-size:12px;line-height:1;letter-spacing:.1em;text-transform:uppercase;color:#8B999B;font-weight:700">4 · Miktar ve Fiyat</div>
+              <div style="background:#fff;border:1px solid #DFE5E6;border-radius:12px;padding:14px;display:flex;flex-direction:column;gap:12px;flex:none">
+                <div style="display:flex;flex-direction:column;gap:7px">
+                  <span style="font-size:14px;font-weight:600;color:#6C7B7D">Miktar</span>
+                  <div onClick="{{ editQty }}" style="height:56px;border:1.5px solid #CFD8D9;border-radius:10px;background:#F8FAFA;display:flex;align-items:center;justify-content:space-between;padding:0 14px;cursor:pointer">
+                    <span style="font-family:'Barlow Semi Condensed';font-size:30px;font-weight:600">{{ qtyValue }}</span>
+                    <span style="{{ suggestStyle }}">önerilen</span>
+                  </div>
+                  <span style="font-size:12.5px;color:#8B999B;line-height:1.3">Pencere ölçüsünden hesaplandı · üstüne yazabilirsin</span>
+                </div>
+                <div style="display:flex;flex-direction:column;gap:7px">
+                  <span style="font-size:14px;font-weight:600;color:#6C7B7D">Birim</span>
+                  <div style="display:grid;grid-template-columns:1fr 1fr 1fr;gap:8px">
+                    <sc-for list="{{ units }}" as="u" hint-placeholder-count="3">
+                      <div onClick="{{ u.select }}" style="{{ u.style }}">{{ u.label }}</div>
+                    </sc-for>
+                  </div>
+                </div>
+                <div style="display:flex;flex-direction:column;gap:7px">
+                  <span style="font-size:14px;font-weight:600;color:#6C7B7D">Birim Fiyat</span>
+                  <div onClick="{{ editPrice }}" style="height:56px;border:1.5px solid #CFD8D9;border-radius:10px;background:#F8FAFA;display:flex;align-items:center;justify-content:space-between;padding:0 14px;cursor:pointer">
+                    <span style="font-family:'Barlow Semi Condensed';font-size:30px;font-weight:600">1.250</span>
+                    <span style="font-size:15px;font-weight:600;color:#8B999B">TL</span>
+                  </div>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <div style="height:84px;background:#fff;border-top:1px solid #D6DCDE;display:flex;align-items:center;justify-content:space-between;padding:0 24px;flex:none">
+          <div style="font-size:16px;font-weight:600;color:#6C7B7D">{{ summaryLine }}</div>
+          <div style="display:flex;gap:12px">
+            <button onClick="{{ closeAll }}" style="height:56px;padding:0 26px;border-radius:12px;border:1.5px solid #CFD8D9;background:#fff;color:#3A4C4D;font-family:'Barlow';font-size:17px;font-weight:600;cursor:pointer">Vazgeç</button>
+            <button onClick="{{ closeAll }}" style="height:56px;padding:0 34px;border-radius:12px;border:none;background:#0E7C73;color:#fff;font-family:'Barlow';font-size:18px;font-weight:700;cursor:pointer;box-shadow:0 2px 0 #0B5D56">Pencereye Ekle</button>
+          </div>
+        </div>
+      </div>
+    </sc-if>
+
+  </div>
+</div>
+
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props="{&quot;$preview&quot;:{&quot;width&quot;:1440,&quot;height&quot;:1220},&quot;initialView&quot;:{&quot;editor&quot;:&quot;enum&quot;,&quot;options&quot;:[&quot;main&quot;,&quot;w2&quot;,&quot;collapsed&quot;,&quot;padEmpty&quot;,&quot;padSum&quot;,&quot;padTop&quot;,&quot;padLeft&quot;,&quot;tplPick&quot;,&quot;tplPlaced&quot;,&quot;product&quot;,&quot;marks&quot;],&quot;default&quot;:&quot;main&quot;,&quot;tsType&quot;:&quot;string&quot;,&quot;section&quot;:&quot;Görünüm&quot;}}">
+class Component extends DCLogic {
+  state = {
+    room: 'Salon 1',
+    sel: 1,
+    panelOpen: true,
+    marks: false,
+    padOpen: false,
+    padField: 'Genişlik Parçası 2',
+    padPos: 'br',
+    a: '180', op: null, b: '',
+    unit: 'cm',
+    productOpen: false,
+    type: 'Stor',
+    qtyUnit: 'm²',
+    qty: '5,60',
+    qtyEdited: false,
+    templateOpen: false,
+    draft: false,
+    template: 'Balkon Kapılı',
+    pos: 'Orta',
+    chips: { 'Çentik': true },
+    brand: 'Perdekor', model: 'London', variant: 'V1'
+  };
+
+  componentDidMount() { this.applyView(this.props.initialView || 'main'); }
+
+  applyView(v) {
+    const base = { padOpen: false, productOpen: false, marks: false, templateOpen: false, draft: false, panelOpen: true, sel: 1, op: null, a: '180', b: '', qtyEdited: false, view: v };
+    if (v === 'tplPick') return this.setState(Object.assign({}, base, { templateOpen: true, template: 'Balkon Kapılı' }));
+    if (v === 'tplPlaced') return this.setState(Object.assign({}, base, { draft: true, template: 'Balkon Kapılı', sel: 3 }));
+    if (v === 'w2') this.setState(Object.assign({}, base, { sel: 2 }));
+    else if (v === 'collapsed') this.setState(Object.assign({}, base, { panelOpen: false }));
+    else if (v === 'padEmpty') this.setState(Object.assign({}, base, { padOpen: true, padPos: 'br', padField: 'Genişlik Parçası 2', a: '' }));
+    else if (v === 'padSum') this.setState(Object.assign({}, base, { padOpen: true, padPos: 'br', padField: 'Genişlik Parçası 2', a: '180', op: '+', b: '5' }));
+    else if (v === 'padTop') this.setState(Object.assign({}, base, { padOpen: true, padPos: 'tl', padField: 'Yükseklik 2 · sağ alt alan' }));
+    else if (v === 'padLeft') this.setState(Object.assign({}, base, { padOpen: true, padPos: 'left', padField: 'Yükseklik 1 · sağ kenar' }));
+    else if (v === 'product') this.setState(Object.assign({}, base, { productOpen: true }));
+    else if (v === 'marks') this.setState(Object.assign({}, base, { marks: true, sel: 3, chips: { 'Kavis': true, 'Çentik': true, 'Kalorifer Payı': true, 'Eşik': true } }));
+    else this.setState(base);
+  }
+
+  edit(field, pos, val) {
+    return () => this.setState({ padOpen: true, padField: field, padPos: pos, a: val, op: null, b: '', view: null });
+  }
+
+  renderVals() {
+    const s = this.state;
+    const sel = s.sel;
+
+    const tabs = [
+      ['main', 'Ölçü Ekranı'], ['w2', 'Pencere 2 Seçili'], ['collapsed', 'Panel Kapalı'],
+      ['padEmpty', 'Tuş Takımı · Boş (?)'], ['padSum', 'Tuş Takımı · Toplama'],
+      ['padTop', 'Tuş Takımı · Üstte'], ['padLeft', 'Tuş Takımı · Solda'],
+      ['tplPick', 'Pencere Şablonu'], ['tplPlaced', 'Taslak Tuvalde'],
+      ['product', 'Perde Ekle'], ['marks', 'İşaretler Çizimde']
+    ].map(([id, label]) => ({
+      label, go: () => this.applyView(id),
+      style: 'height:44px;padding:0 16px;border-radius:9px;border:none;cursor:pointer;font-family:Barlow;font-size:15px;font-weight:600;'
+        + (s.view === id ? 'background:#0E7C73;color:#fff;' : 'background:#F1F4F4;color:#3A4C4D;')
+    }));
+
+    const roomData = [['Salon 1', '2 pencere'], ['Salon 2', '1 pencere'], ['Mutfak', '1 pencere'], ['Yatak Odası', '1 pencere'], ['Çocuk Odası 1', '1 pencere'], ['Çocuk Odası 2', '1 pencere'], ['Ebeveyn Banyo', '1 pencere'], ['Koridor', '1 pencere'], ['Mescid', '1 pencere'], ['Arka Balkon', '1 pencere']];
+    const rooms = roomData.map(([name, sub]) => {
+      const on = s.room === name;
+      return {
+        name, sub, select: () => this.setState({ room: name }),
+        iconColor: on ? '#8FD0C9' : '#B9C4C5',
+        style: 'flex:none;display:flex;align-items:center;justify-content:space-between;gap:8px;min-height:52px;padding:6px 12px;border-radius:10px;cursor:pointer;'
+          + (on ? 'background:#0E7C73;' : 'background:#F8FAFA;border:1px solid #EDF1F1;'),
+        nameStyle: 'font-size:16px;font-weight:' + (on ? '700' : '600') + ';color:' + (on ? '#fff' : '#14201F'),
+        subStyle: 'font-size:12.5px;font-weight:500;color:' + (on ? 'rgba(255,255,255,.78)' : '#8B999B')
+      };
+    });
+
+    // selection frames
+    const frame = (on, l, t, r, b) => on
+      ? 'position:absolute;left:' + l + 'px;top:' + t + 'px;right:' + r + 'px;bottom:' + b + 'px;border:2px solid #0E7C73;border-radius:8px;background:rgba(14,124,115,.05)'
+      : 'display:none';
+    const handle = (on, x, y) => on
+      ? 'position:absolute;' + x + ';' + y + ';width:12px;height:12px;background:#fff;border:3px solid #0E7C73;border-radius:3px'
+      : 'display:none';
+    const badge = (on) => 'position:absolute;left:0;top:-42px;font-size:13px;font-weight:700;padding:3px 10px;border-radius:6px;'
+      + (on ? 'background:#0E7C73;color:#fff;' : 'background:#E6ECEC;color:#3A4C4D;');
+
+    const w1on = sel === 1, w2on = sel === 2;
+    const badgeCls = (bg, fg) => 'font-size:12px;font-weight:700;letter-spacing:.06em;text-transform:uppercase;padding:3px 9px;border-radius:6px;background:' + bg + ';color:' + fg;
+
+    const products = sel === 3 ? [
+      { type: 'Fon', fabric: 'Perdino – Orix – V1', qty: '12,40 mt', price: '3.900 TL', badgeStyle: badgeCls('#EEF0F9', '#3E4A8A') },
+      { type: 'Tül', fabric: 'Taç – Linen – Gold', qty: '20 mt', price: '670 TL', badgeStyle: badgeCls('#FBF1E3', '#9A6510') }
+    ] : sel === 1 ? [
+      { type: 'Stor', fabric: 'Perdekor – London – V1', qty: '4 m²', price: '1.250 TL', badgeStyle: badgeCls('#EAF4F3', '#0B5D56') },
+      { type: 'Fon', fabric: 'Perdino – Orix – V1', qty: '10,20 mt', price: '3.900 TL', badgeStyle: badgeCls('#EEF0F9', '#3E4A8A') },
+      { type: 'Tül', fabric: 'Taç – Linen – Gold', qty: '18 mt', price: '670 TL', badgeStyle: badgeCls('#FBF1E3', '#9A6510') }
+    ] : [
+      { type: 'Plise', fabric: 'Zeren – Milano – Ecru', qty: '6,20 m²', price: '1.480 TL', badgeStyle: badgeCls('#F1EEF8', '#5B4A8A') }
+    ];
+
+    const chips = ['Kavis', 'Çentik', 'Kalorifer Payı', 'Eşik'].map(label => {
+      const on = !!s.chips[label];
+      return {
+        label,
+        toggle: () => this.setState(st => ({ chips: Object.assign({}, st.chips, { [label]: !st.chips[label] }) })),
+        style: 'min-height:44px;display:flex;align-items:center;padding:0 14px;border-radius:999px;cursor:pointer;font-size:15px;font-weight:600;'
+          + (on ? 'background:#0E7C73;color:#fff;border:1.5px solid #0E7C73;' : 'background:#fff;color:#3A4C4D;border:1.5px solid #CFD8D9;')
+      };
+    });
+
+    // keypad
+    const empty = s.a === '' && !s.op;
+    const padDisplay = s.op ? (s.a + ' + ' + (s.b || '') + (s.b ? ' = ' + (Number(s.a) + Number(s.b)) : '')) : (empty ? '?' : s.a);
+    const padValueStyle = 'font-family:"Barlow Semi Condensed";font-weight:700;line-height:1.05;'
+      + (empty ? 'font-size:44px;color:#C97708;' : s.op ? 'font-size:34px;color:#14201F;' : 'font-size:44px;color:#14201F;');
+    const padHint = empty
+      ? 'Boş bırakılan ölçüler soru işareti olarak işaretlenir, sonra doldurabilirsin.'
+      : s.op ? 'Toplama işlemi · Tamam deyince sonuç yazılır.' : 'Ölçü santimetre olarak kaydedilir.';
+    const padHintStyle = 'font-size:12.5px;line-height:1.3;max-width:300px;font-weight:500;color:' + (empty ? '#A96A0B' : '#8B999B');
+
+    const keyStyle = (kind) => 'height:74px;border-radius:12px;display:flex;align-items:center;justify-content:center;cursor:pointer;font-family:"Barlow Semi Condensed";font-weight:600;font-size:33px;'
+      + (kind === 'ok' ? 'background:#0E7C73;color:#fff;font-family:Barlow;font-size:20px;font-weight:700;'
+        : kind === 'alt' ? 'background:#E9EEEE;color:#3A4C4D;border:1px solid #D6DCDE;font-family:Barlow;font-size:19px;font-weight:700;'
+          : 'background:#fff;color:#14201F;border:1.5px solid #D6DCDE;');
+    const press = (label) => () => this.setState(st => {
+      if (label === 'Sil') return { a: '', op: null, b: '' };
+      if (label === '⌫') return st.op ? { b: st.b.slice(0, -1) } : { a: st.a.slice(0, -1) };
+      if (label === '+') return st.op ? {} : { op: '+', b: '' };
+      if (label === 'Tamam') {
+        const val = st.op && st.b ? String(Number(st.a) + Number(st.b)) : st.a;
+        return { padOpen: false, a: val, op: null, b: '' };
+      }
+      return st.op ? { b: st.b + label } : { a: st.a + label };
+    });
+    const padKeys = [
+      ['1', 'num'], ['2', 'num'], ['3', 'num'], ['Sil', 'alt'],
+      ['4', 'num'], ['5', 'num'], ['6', 'num'], ['⌫', 'alt'],
+      ['7', 'num'], ['8', 'num'], ['9', 'num'], ['+', 'alt'],
+      [',', 'num'], ['0', 'num'], ['00', 'num'], ['Tamam', 'ok']
+    ].map(([label, kind]) => ({ label, press: press(label), style: keyStyle(kind) }));
+
+    const padBox = 'position:absolute;width:520px;background:#fff;border-radius:18px;box-shadow:0 24px 60px rgba(14,32,31,.35);overflow:hidden;';
+    const padPosStyle = padBox + (
+      s.padPos === 'tl' ? 'left:280px;top:96px;' :
+        s.padPos === 'left' ? 'left:270px;bottom:24px;' :
+          'right:24px;bottom:24px;');
+
+    const unitPill = on => 'min-width:56px;height:44px;display:flex;align-items:center;justify-content:center;border-radius:10px;cursor:pointer;font-size:16px;font-weight:700;'
+      + (on ? 'background:#0E7C73;color:#fff;' : 'background:#F1F4F4;color:#6C7B7D;border:1px solid #DFE5E6;');
+
+    const types = ['Tül', 'Fon', 'Stor', 'Plise', 'Korniş', 'Aksesuar'].map(label => {
+      const on = s.type === label;
+      return {
+        label, select: () => this.setState({ type: label }),
+        style: 'height:80px;border-radius:12px;display:flex;align-items:center;justify-content:center;cursor:pointer;font-size:19px;font-weight:700;'
+          + (on ? 'background:#0E7C73;color:#fff;box-shadow:0 2px 0 #0B5D56;' : 'background:#fff;color:#14201F;border:1.5px solid #DFE5E6;')
+      };
+    });
+
+    const recentData = [
+      ['Perdekor', 'London – V1', '1.250 TL'], ['Perdino', 'Orix – V1', '3.900 TL'], ['Taç', 'Linen – Gold', '670 TL'],
+      ['Zeren', 'Milano – Ecru', '1.480 TL'], ['Perdekor', 'Berlin – V3', '1.100 TL'], ['Taç', 'Cotton – Ekru', '540 TL']
+    ];
+    const recents = recentData.map(([brand, model, price]) => {
+      const on = s.brand === brand && model.indexOf(s.model) === 0;
+      return {
+        brand, model, price,
+        select: () => this.setState({ brand, model: model.split(' – ')[0], variant: model.split(' – ')[1] }),
+        style: 'flex:1;min-width:0;height:74px;border-radius:12px;padding:8px 10px;display:flex;flex-direction:column;justify-content:center;gap:1px;cursor:pointer;'
+          + (on ? 'background:#EAF4F3;border:1.5px solid #0E7C73;' : 'background:#fff;border:1px solid #DFE5E6;')
+      };
+    });
+
+    const zone = (on, flex) => 'flex:' + flex + ';border-radius:4px;display:flex;align-items:center;justify-content:center;text-align:center;cursor:pointer;font-size:13px;font-weight:700;line-height:1.2;'
+      + (on ? 'background:#0E7C73;color:#fff;' : 'background:#F1F4F4;color:#6C7B7D;border:1px dashed #C4D2D3;');
+
+    const tplShape = (kind) => {
+      const body = 'position:absolute;left:0;top:0;width:112px;height:76px;border:2px solid #3A4C4D;background:#fff;box-sizing:border-box';
+      if (kind === 'balkon') return [body, 'position:absolute;right:0;top:0;width:40px;height:76px;border-left:2px solid #3A4C4D;background:#EDF2F2;box-sizing:border-box', 'position:absolute;left:0;bottom:-6px;width:112px;height:4px;background:repeating-linear-gradient(90deg,#3A4C4D 0 5px,transparent 5px 10px)'];
+      if (kind === 'kademeli') return ['position:absolute;left:0;top:16px;width:56px;height:60px;border:2px solid #3A4C4D;border-right:none;background:#fff;box-sizing:border-box', 'position:absolute;left:54px;top:0;width:58px;height:76px;border:2px solid #3A4C4D;background:#fff;box-sizing:border-box', 'display:none'];
+      if (kind === 'kose') return ['position:absolute;left:0;top:0;width:70px;height:76px;border:2px solid #3A4C4D;background:#fff;box-sizing:border-box', 'position:absolute;left:68px;top:24px;width:44px;height:52px;border:2px solid #3A4C4D;border-left:none;background:#F4F8F8;box-sizing:border-box', 'display:none'];
+      if (kind === 'bos') return ['position:absolute;left:0;top:0;width:112px;height:76px;border:2px dashed #A5B1B2;background:#FAFCFC;box-sizing:border-box', 'position:absolute;left:46px;top:28px;width:20px;height:20px;border-radius:50%;border:2px dashed #A5B1B2', 'display:none'];
+      return [body, 'display:none', 'display:none'];
+    };
+    const templates = [
+      ['Düz Pencere', 'Tek dikdörtgen', 'duz'],
+      ['Balkon Kapılı', 'Yanda tam boy kapı, altta eşik', 'balkon'],
+      ['Kademeli', 'Üst kenar iki farklı yükseklikte', 'kademeli'],
+      ['Köşe Pencere', 'L şeklinde, iki duvara dönen', 'kose'],
+      ['Boş / Serbest', 'Parçaları kendim gireceğim', 'bos']
+    ].map(([label, desc, kind]) => {
+      const on = s.template === label;
+      const sh = tplShape(kind);
+      return {
+        label, desc, pick: () => this.setState({ template: label }),
+        shapeBody: sh[0], shapeA: sh[1], shapeB: sh[2],
+        style: 'border-radius:14px;padding:12px 12px 16px;display:flex;flex-direction:column;gap:5px;cursor:pointer;'
+          + (on ? 'background:#EAF4F3;border:2px solid #0E7C73;box-shadow:0 2px 0 #BCDCD8;' : 'background:#fff;border:1.5px solid #DFE5E6;')
+      };
+    });
+
+    const listItem = on => 'min-height:48px;display:flex;align-items:center;padding:0 12px;font-size:16px;font-weight:' + (on ? '700' : '500') + ';border-bottom:1px solid #F1F4F4;cursor:pointer;'
+      + (on ? 'background:#EAF4F3;color:#0B5D56;' : 'color:#3A4C4D;');
+    const mk = (arr, selv) => arr.map(label => ({ label, style: listItem(label === selv) }));
+
+    const heights = sel === 3
+      ? [{ i: '1', name: 'Yükseklik 1', v: '272 cm', valStyle: 'font-family:"Barlow Semi Condensed";font-size:21px;font-weight:600' },
+      { i: '2', name: 'Yükseklik 2', v: '270 cm', valStyle: 'font-family:"Barlow Semi Condensed";font-size:21px;font-weight:600' }]
+      : sel === 1
+      ? [{ i: '1', name: 'Yükseklik 1', v: '255 cm', valStyle: 'font-family:"Barlow Semi Condensed";font-size:21px;font-weight:600' },
+      { i: '2', name: 'Yükseklik 2', v: '258 cm', valStyle: 'font-family:"Barlow Semi Condensed";font-size:21px;font-weight:600' }]
+      : [{ i: '1', name: 'Yükseklik 1', v: '257 cm', valStyle: 'font-family:"Barlow Semi Condensed";font-size:21px;font-weight:600' },
+      { i: '2', name: 'Yükseklik 2', v: '?', valStyle: 'font-family:"Barlow Semi Condensed";font-size:21px;font-weight:700;color:#C97708;background:#FDF0DA;border:1.5px solid #E79B23;border-radius:7px;padding:1px 10px' }];
+
+    return {
+      showTabs: !this.props.embedded,
+      tabs, rooms, products, chips, padKeys, types, recents, templates,
+      showWindows: !s.marks && !s.draft, showMarks: s.marks, showDraft: s.draft,
+      templateOpen: s.templateOpen,
+      openTemplate: () => this.setState({ templateOpen: true, padOpen: false, productOpen: false }),
+      placeDraft: () => this.setState({ templateOpen: false, draft: true, marks: false, sel: 3, view: null }),
+      editDraft: () => this.setState({ padOpen: true, padPos: 'br', padField: 'Pencere 3 · Genişlik Parçası 1', a: '', op: null, b: '' }),
+      draftName: s.template,
+      draftStep: s.template === 'Kademeli'
+        ? 'height:11px;width:100%;margin-bottom:26px;border:2px solid #14201F;border-bottom:none;box-sizing:border-box'
+        : 'height:11px;width:100%;border:2px solid #14201F;border-bottom:none;box-sizing:border-box',
+      draftDoor: s.template === 'Balkon Kapılı'
+        ? 'position:absolute;right:0;top:0;bottom:0;width:132px;border-left:2px dashed #55686A'
+        : 'display:none',
+      draftCorner: s.template === 'Köşe Pencere'
+        ? 'position:absolute;left:0;bottom:-2px;width:96px;height:74px;border:2px dashed #55686A;border-top:none;border-left:none;background:#F4F8F8'
+        : 'display:none',
+      draftSill: (s.template === 'Balkon Kapılı' || s.template === 'Köşe Pencere')
+        ? 'position:absolute;left:0;right:0;bottom:-2px;height:8px;background:repeating-linear-gradient(90deg,#3A4C4D 0 6px,transparent 6px 12px);opacity:.55'
+        : 'display:none',
+      posLeftStyle: zone(s.pos === 'Sol kanat', '0 0 76px'),
+      posMidStyle: zone(s.pos === 'Orta', '1 1 auto'),
+      posRightStyle: zone(s.pos === 'Sağ kanat', '0 0 76px'),
+      posLeft: () => this.setState({ pos: 'Sol kanat' }),
+      posMid: () => this.setState({ pos: 'Orta' }),
+      posRight: () => this.setState({ pos: 'Sağ kanat' }),
+      posParts: ['Parça 1', 'Parça 2', 'Parça 3'].map(label => ({
+        label, select: () => this.setState({ pos: label }),
+        style: 'height:46px;border-radius:10px;display:flex;align-items:center;justify-content:center;cursor:pointer;font-size:15px;font-weight:700;'
+          + (s.pos === label ? 'background:#0E7C73;color:#fff;' : 'background:#F1F4F4;color:#3A4C4D;border:1px solid #DFE5E6;')
+      })),
+      posSummary: s.type + ' · ' + s.pos + ' · 200 x 280',
+      selTitle: 'Pencere ' + sel,
+      widths: sel === 3
+        ? [{ name: 'Parça 1', v: '206 cm' }, { name: 'Parça 2', v: '206 cm' }]
+        : sel === 1
+          ? [{ name: 'Parça 1', v: '96 cm' }, { name: 'Parça 2', v: '180 cm' }, { name: 'Parça 3', v: '93 cm' }]
+          : [{ name: 'Parça 1', v: '60 cm' }, { name: 'Parça 2', v: '244 cm' }, { name: 'Parça 3', v: '60 cm' }],
+      heights,
+      totalW: sel === 3 ? '412 cm' : sel === 1 ? '369 cm' : '364 cm',
+      markLegend: [
+        { label: 'Kavis', desc: 'Perde etek çizgisi kavisli çizilir', swatch: 'border:2px dashed #0E7C73;border-top:none;border-radius:0 0 40px 40px' },
+        { label: 'Çentik', desc: 'Alt kenarda basamak çıkıntısı', swatch: 'border:2px solid #14201F;border-top:none;border-bottom:none;background:#fff' },
+        { label: 'Kalorifer Payı', desc: 'Alt kenarda pay kutusu', swatch: 'border:2px solid #14201F;border-bottom:none;background:#F1F4F4' },
+        { label: 'Eşik', desc: 'Alt kenarda ince taralı şerit', swatch: 'background:repeating-linear-gradient(90deg,#3A4C4D 0 6px,transparent 6px 12px);height:9px;margin-top:14px;opacity:.65' }
+      ],
+      w1FrameStyle: frame(w1on, -22, -46, -84, -30),
+      w1H1: handle(w1on, 'left:-28px', 'top:-52px'), w1H2: handle(w1on, 'right:-90px', 'top:-52px'),
+      w1H3: handle(w1on, 'left:-28px', 'bottom:-36px'), w1H4: handle(w1on, 'right:-90px', 'bottom:-36px'),
+      w1BadgeStyle: badge(w1on),
+      w2FrameStyle: frame(w2on, -20, -44, -80, -58),
+      w2H1: handle(w2on, 'left:-26px', 'top:-50px'), w2H2: handle(w2on, 'right:-86px', 'top:-50px'),
+      w2H3: handle(w2on, 'left:-26px', 'bottom:-64px'), w2H4: handle(w2on, 'right:-86px', 'bottom:-64px'),
+      w2BadgeStyle: badge(w2on),
+      selectW1: () => this.setState({ sel: 1 }), selectW2: () => this.setState({ sel: 2 }),
+      editW1a: this.edit('Pencere 1 · Genişlik Parçası 1', 'br', '96'),
+      editW1b: this.edit('Pencere 1 · Genişlik Parçası 2', 'br', '180'),
+      editW1c: this.edit('Pencere 1 · Genişlik Parçası 3', 'br', '93'),
+      editW1h1: this.edit('Pencere 1 · Yükseklik 1', 'left', '255'),
+      editW1h2: this.edit('Pencere 1 · Yükseklik 2', 'tl', '258'),
+      editW2a: this.edit('Pencere 2 · Genişlik Parçası 1', 'br', '60'),
+      editW2b: this.edit('Pencere 2 · Genişlik Parçası 2', 'br', '244'),
+      editW2c: this.edit('Pencere 2 · Genişlik Parçası 3', 'br', '60'),
+      editW2h1: this.edit('Pencere 2 · Yükseklik 1', 'tl', '257'),
+      editW2h2: this.edit('Pencere 2 · Yükseklik 2', 'tl', ''),
+      panelOpen: s.panelOpen,
+      panelStyle: 'position:relative;flex:none;width:' + (s.panelOpen ? '320px' : '0px') + ';background:#FFFFFF;border-left:' + (s.panelOpen ? '1px solid #D6DCDE' : 'none') + ';display:flex',
+      handleStyle: 'position:absolute;left:-18px;top:16px;width:36px;height:56px;border-radius:10px;background:#fff;border:1px solid #D6DCDE;box-shadow:0 2px 6px rgba(20,32,31,.12);display:flex;align-items:center;justify-content:center;cursor:pointer;z-index:3',
+      handleGlyph: s.panelOpen ? '›' : '‹',
+      togglePanel: () => this.setState(st => ({ panelOpen: !st.panelOpen })),
+      padOpen: s.padOpen, padField: s.padField, padDisplay, padValueStyle, padHint, padHintStyle, padPosStyle,
+      unitCmStyle: unitPill(s.unit === 'cm'), unitMtStyle: unitPill(s.unit === 'mt'),
+      setUnitCm: () => this.setState({ unit: 'cm' }), setUnitMt: () => this.setState({ unit: 'mt' }),
+      productOpen: s.productOpen,
+      qtyValue: s.qty, qtyUnit: s.qtyUnit,
+      suggestStyle: s.qtyEdited ? 'display:none' : 'font-size:12px;font-weight:700;letter-spacing:.05em;text-transform:uppercase;color:#8B999B;background:#EDF1F1;padding:4px 9px;border-radius:6px',
+      summaryLine: s.type + ' · ' + s.pos + ' · ' + s.brand + ' – ' + s.model + ' – ' + s.variant + ' · ' + s.qty + ' ' + s.qtyUnit,
+      editQty: () => this.setState({ padOpen: true, padPos: 'left', padField: 'Miktar (' + s.qtyUnit + ')', a: s.qty, op: null, b: '', qtyEdited: true }),
+      editPrice: () => this.setState({ padOpen: true, padPos: 'left', padField: 'Birim Fiyat (TL)', a: '1250', op: null, b: '' }),
+      brands: mk(['Perdekor', 'Perdino', 'Taç', 'Zeren'], s.brand),
+      models: mk(['London', 'Orix', 'Linen', 'Milano'], s.model),
+      variants: mk(['V1', 'V2', 'Gold', 'Ecru'], s.variant),
+      units: ['mt', 'm²', 'adet'].map(label => ({
+        label, select: () => this.setState({ qtyUnit: label }),
+        style: 'height:52px;border-radius:10px;display:flex;align-items:center;justify-content:center;cursor:pointer;font-size:16px;font-weight:700;'
+          + (s.qtyUnit === label ? 'background:#0E7C73;color:#fff;' : 'background:#F1F4F4;color:#3A4C4D;border:1px solid #DFE5E6;')
+      })),
+      openProduct: () => this.setState({ productOpen: true, padOpen: false }),
+      closeAll: () => this.setState({ padOpen: false, productOpen: false, templateOpen: false })
+    };
+  }
+}
+</script>
+</body>
+</html>

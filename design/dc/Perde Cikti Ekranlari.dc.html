@@ -1,0 +1,661 @@
+<!DOCTYPE html>
+<html>
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<meta name="design_doc_mode" content="canvas">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Barlow:wght@400;500;600;700&family=Barlow+Semi+Condensed:wght@500;600;700&display=swap" rel="stylesheet">
+<style>
+  body { margin:0; background:#DFE4E6; font-family:'Barlow',system-ui,sans-serif; -webkit-font-smoothing:antialiased; }
+  a { color:#0E7C73; } a:hover { color:#0B554F; }
+</style>
+</helmet>
+
+<div style="min-height:100vh;display:flex;flex-direction:column;align-items:center;gap:18px;padding:24px 24px 56px">
+
+  <sc-if value="{{ showTabs }}" hint-placeholder-val="{{ true }}">
+  <div style="display:flex;flex-wrap:wrap;justify-content:center;gap:8px;align-items:center;background:#FFFFFF;border:1px solid #CDD5D7;border-radius:12px;padding:8px;max-width:1366px">
+    <span style="font-size:12px;letter-spacing:.09em;text-transform:uppercase;color:#6C7B7D;padding:0 10px;font-weight:600">Ekranlar</span>
+    <sc-for list="{{ tabs }}" as="t" hint-placeholder-count="7">
+      <button onClick="{{ t.go }}" style="{{ t.style }}">{{ t.label }}</button>
+    </sc-for>
+  </div>
+  </sc-if>
+
+  <div style="position:relative;width:1366px;height:1024px;background:#EEF1F2;border-radius:18px;overflow:hidden;box-shadow:0 18px 48px rgba(16,38,40,.22);color:#14201F;display:flex;flex-direction:column">
+
+    <!-- ÜST BAR -->
+    <div style="height:76px;background:#fff;border-bottom:1px solid #D6DCDE;display:flex;align-items:center;justify-content:space-between;padding:0 24px;flex:none">
+      <div style="display:flex;align-items:center;gap:14px">
+        <div style="width:48px;height:48px;border-radius:12px;border:1px solid #D6DCDE;background:#F6F8F8;display:flex;align-items:center;justify-content:center;cursor:pointer">
+          <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="#14201F" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M15 5l-7 7 7 7"></path></svg>
+        </div>
+        <div style="display:flex;flex-direction:column;gap:1px">
+          <span style="font-size:22px;font-weight:700">{{ headTitle }}</span>
+          <span style="font-size:13.5px;font-weight:600;color:#6C7B7D">{{ headSub }}</span>
+        </div>
+      </div>
+      <div style="display:flex;align-items:center;gap:10px">
+        <sc-if value="{{ isDoc }}" hint-placeholder-val="{{ true }}">
+          <div style="display:flex;gap:8px;background:#F1F4F4;border:1px solid #DFE5E6;border-radius:12px;padding:6px">
+            <div onClick="{{ goOffer }}" style="{{ offerTabStyle }}">Müşteri Teklifi</div>
+            <div onClick="{{ goWork }}" style="{{ workTabStyle }}">İmalat Föyü</div>
+          </div>
+        </sc-if>
+        <button style="height:52px;padding:0 22px;border-radius:12px;border:1.5px solid #CFD8D9;background:#fff;color:#3A4C4D;font-family:'Barlow';font-size:16px;font-weight:700;cursor:pointer">Yazdır</button>
+        <button style="height:52px;padding:0 22px;border-radius:12px;border:none;background:#0E7C73;color:#fff;font-family:'Barlow';font-size:16px;font-weight:700;cursor:pointer;box-shadow:0 2px 0 #0B5D56">PDF olarak kaydet</button>
+      </div>
+    </div>
+
+    <div style="flex:1;display:flex;min-height:0">
+
+      <!-- ============ BELGE ÖNİZLEME (Teklif / Föy / Sözleşme) ============ -->
+      <sc-if value="{{ isAnyDoc }}" hint-placeholder-val="{{ true }}">
+        <div style="flex:1;min-width:0;display:flex;align-items:flex-start;justify-content:center;padding:24px;overflow-y:auto;background:#E4E9EA">
+          <div style="width:620px;min-height:877px;background:#fff;box-shadow:0 8px 26px rgba(16,38,40,.18);padding:34px 38px 40px;display:flex;flex-direction:column;gap:16px">
+
+            <div style="display:flex;justify-content:space-between;align-items:flex-start;border-bottom:2px solid #0E7C73;padding-bottom:14px">
+              <div style="display:flex;gap:12px;align-items:center">
+                <div style="width:52px;height:52px;border-radius:10px;background:#0E7C73;color:#fff;display:flex;align-items:center;justify-content:center;font-size:20px;font-weight:700;letter-spacing:-.02em">YP</div>
+                <div style="display:flex;flex-direction:column;gap:1px">
+                  <span style="font-size:18px;font-weight:700;letter-spacing:-.01em">Yıldırım Perde Dekorasyon</span>
+                  <span style="font-size:11.5px;color:#6C7B7D;line-height:1.35">Örnek Cad. No:1, Merkez<br>0212 000 00 00 · info@ornekperde.com</span>
+                </div>
+              </div>
+              <div style="text-align:right;display:flex;flex-direction:column;gap:2px">
+                <span style="font-size:15px;font-weight:700;letter-spacing:.04em;text-transform:uppercase;color:#0B5D56">{{ docTitle }}</span>
+                <span style="font-family:'Barlow Semi Condensed';font-size:15px;font-weight:600;color:#3A4C4D">Sipariş #142</span>
+                <span style="font-family:'Barlow Semi Condensed';font-size:14px;color:#6C7B7D">12.07.2026</span>
+              </div>
+            </div>
+
+            <!-- SÖZLEŞME İÇERİĞİ -->
+            <sc-if value="{{ isContract }}" hint-placeholder-val="{{ false }}">
+              <div style="display:flex;flex-direction:column;gap:14px">
+                <div style="display:grid;grid-template-columns:1fr 1fr;gap:12px">
+                  <div style="border:1px solid #E3E9E9;border-radius:8px;padding:10px 12px;display:flex;flex-direction:column;gap:3px">
+                    <span style="font-size:10.5px;letter-spacing:.1em;text-transform:uppercase;color:#8B999B;font-weight:700">Satıcı</span>
+                    <span style="font-size:14px;font-weight:700">Yıldırım Perde Dekorasyon</span>
+                    <span style="font-size:11.5px;color:#6C7B7D;line-height:1.35">V.D. Osmangazi · 0000000000<br>0212 000 00 00</span>
+                  </div>
+                  <div style="border:1px solid #E3E9E9;border-radius:8px;padding:10px 12px;display:flex;flex-direction:column;gap:3px">
+                    <span style="font-size:10.5px;letter-spacing:.1em;text-transform:uppercase;color:#8B999B;font-weight:700">Alıcı</span>
+                    <span style="font-size:14px;font-weight:700">Kazım Yıldırım</span>
+                    <span style="font-size:11.5px;color:#6C7B7D;line-height:1.35">Örnek Mah. Deneme Sok. No:2<br>0500 123 45 67</span>
+                  </div>
+                </div>
+
+                <div style="display:flex;flex-direction:column;gap:6px">
+                  <span style="font-size:10.5px;letter-spacing:.1em;text-transform:uppercase;color:#8B999B;font-weight:700">Sipariş Özeti</span>
+                  <div style="border:1px solid #E3E9E9;border-radius:8px;overflow:hidden">
+                    <sc-for list="{{ contractRows }}" as="c" hint-placeholder-count="4">
+                      <div style="display:flex;align-items:center;justify-content:space-between;padding:8px 12px;border-bottom:1px solid #F1F4F4">
+                        <span style="font-size:13px;font-weight:600;color:#3A4C4D">{{ c.label }}</span>
+                        <span style="font-family:'Barlow Semi Condensed';font-size:16px;font-weight:600">{{ c.value }}</span>
+                      </div>
+                    </sc-for>
+                  </div>
+                </div>
+
+                <div style="display:grid;grid-template-columns:1fr 1fr 1fr;gap:10px">
+                  <div style="border:1px solid #E3E9E9;border-radius:8px;padding:9px 11px;display:flex;flex-direction:column;gap:2px">
+                    <span style="font-size:10.5px;letter-spacing:.08em;text-transform:uppercase;color:#8B999B;font-weight:700">Tutar</span>
+                    <span style="font-family:'Barlow Semi Condensed';font-size:20px;font-weight:700">142.500 TL</span>
+                  </div>
+                  <div style="border:1px solid #E3E9E9;border-radius:8px;padding:9px 11px;display:flex;flex-direction:column;gap:2px">
+                    <span style="font-size:10.5px;letter-spacing:.08em;text-transform:uppercase;color:#8B999B;font-weight:700">Kapora</span>
+                    <span style="font-family:'Barlow Semi Condensed';font-size:20px;font-weight:700">73.500 TL</span>
+                  </div>
+                  <div style="border:1px solid #BCDCD8;background:#EAF4F3;border-radius:8px;padding:9px 11px;display:flex;flex-direction:column;gap:2px">
+                    <span style="font-size:10.5px;letter-spacing:.08em;text-transform:uppercase;color:#0B5D56;font-weight:700">Kalan</span>
+                    <span style="font-family:'Barlow Semi Condensed';font-size:20px;font-weight:700;color:#0B5D56">69.000 TL</span>
+                  </div>
+                </div>
+
+                <div style="display:flex;flex-direction:column;gap:5px">
+                  <span style="font-size:10.5px;letter-spacing:.1em;text-transform:uppercase;color:#8B999B;font-weight:700">Maddeler</span>
+                  <div style="display:flex;align-items:center;gap:8px;background:#FDF3E2;border:1px solid #EFD5A6;border-radius:8px;padding:8px 10px;margin-bottom:3px">
+                    <span style="width:18px;height:18px;flex:none;border-radius:50%;background:#E79B23;color:#fff;font-size:12px;font-weight:700;display:flex;align-items:center;justify-content:center">!</span>
+                    <span style="font-size:12px;font-weight:700;color:#8A5606">Örnek metin. Sözleşme maddeleri Ayarlar'dan düzenlenir.</span>
+                  </div>
+                  <sc-for list="{{ clauses }}" as="cl" hint-placeholder-count="5">
+                    <div style="display:flex;gap:8px;align-items:flex-start">
+                      <span style="font-family:'Barlow Semi Condensed';font-size:13px;font-weight:700;color:#0E7C73;min-width:16px">{{ cl.no }}</span>
+                      <span style="font-size:12px;line-height:1.45;color:#3A4C4D">{{ cl.text }}</span>
+                    </div>
+                  </sc-for>
+                </div>
+
+                <div style="margin-top:6px;border-top:1px dashed #CFD8D9;padding-top:12px;display:flex;flex-direction:column;gap:10px">
+                  <span style="font-size:12.5px;font-weight:700;color:#3A4C4D">Ölçüler yerinde alınmış ve taraflarca teyit edilmiştir.</span>
+                  <div style="display:grid;grid-template-columns:1fr 1fr;gap:16px">
+                    <div style="display:flex;flex-direction:column;gap:5px">
+                      <div style="height:96px;border:2px dashed #9CBDB9;border-radius:8px;background:#F1F8F7;display:flex;align-items:center;justify-content:center;padding:6px;cursor:pointer">
+                        <span style="font-size:13px;font-weight:700;color:#0B5D56">İmzalamak için dokun</span>
+                      </div>
+                      <span style="font-size:11.5px;font-weight:600;color:#6C7B7D">Satıcı · Yasin Usta</span>
+                    </div>
+                    <div style="display:flex;flex-direction:column;gap:5px">
+                      <div onClick="{{ openSign }}" style="{{ signBoxStyle }}">
+                        <sc-if value="{{ signed }}" hint-placeholder-val="{{ false }}">
+                          <svg width="160" height="64" viewBox="0 0 160 64" fill="none" stroke="#14201F" stroke-width="2.6" stroke-linecap="round"><path d="M10 46c10-26 18-30 22-12s2 26 10 20 10-28 18-24 6 22 14 18 12-26 20-20 8 18 18 12"></path></svg>
+                        </sc-if>
+                        <sc-if value="{{ notSigned }}" hint-placeholder-val="{{ true }}">
+                          <span style="font-size:13px;font-weight:700;color:#0B5D56">İmzalamak için dokun</span>
+                        </sc-if>
+                      </div>
+                      <span style="font-size:11.5px;font-weight:600;color:#6C7B7D">{{ buyerSignLabel }}</span>
+                    </div>
+                  </div>
+                </div>
+              </div>
+            </sc-if>
+
+            <!-- TEKLİF / FÖY İÇERİĞİ -->
+            <sc-if value="{{ isDoc }}" hint-placeholder-val="{{ true }}">
+              <div style="display:flex;flex-direction:column;gap:14px">
+                <div style="display:flex;justify-content:space-between;align-items:flex-start">
+                  <div style="display:flex;flex-direction:column;gap:2px">
+                    <span style="font-size:10.5px;letter-spacing:.1em;text-transform:uppercase;color:#8B999B;font-weight:700">Müşteri</span>
+                    <span style="font-size:15px;font-weight:700">Kazım Yıldırım</span>
+                    <span style="font-size:11.5px;color:#6C7B7D;line-height:1.35">Örnek Mah. Deneme Sok. No:2, Nilüfer<br>0500 123 45 67</span>
+                  </div>
+                  <div style="display:flex;flex-direction:column;gap:2px;text-align:right">
+                    <span style="font-size:10.5px;letter-spacing:.1em;text-transform:uppercase;color:#8B999B;font-weight:700">Teslim</span>
+                    <span style="font-family:'Barlow Semi Condensed';font-size:17px;font-weight:700">05.08.2026</span>
+                    <span style="font-size:11.5px;color:#6C7B7D">6 oda · 8 pencere</span>
+                  </div>
+                </div>
+
+                <sc-for list="{{ docRooms }}" as="room" hint-placeholder-count="2">
+                  <div style="display:flex;flex-direction:column;gap:8px">
+                    <div style="display:flex;align-items:center;gap:8px">
+                      <span style="font-size:12.5px;font-weight:700;letter-spacing:.06em;text-transform:uppercase;color:#0B5D56">{{ room.name }}</span>
+                      <div style="flex:1;height:1px;background:#E3E9E9"></div>
+                      <span style="{{ room.totalStyle }}">{{ room.total }}</span>
+                    </div>
+
+                    <div style="display:flex;gap:12px;align-items:flex-start">
+                      <div style="width:132px;flex:none;display:flex;flex-direction:column;gap:4px">
+                        <div style="position:relative;width:132px">
+                          <div style="display:flex;align-items:flex-end;gap:1px">
+                            <div style="flex:1;display:flex;flex-direction:column;align-items:center">
+                              <span style="font-family:'Barlow Semi Condensed';font-size:11px;font-weight:600">{{ room.w1 }}</span>
+                              <div style="height:5px;width:100%;border:1.5px solid #14201F;border-bottom:none;box-sizing:border-box"></div>
+                            </div>
+                            <div style="flex:2;display:flex;flex-direction:column;align-items:center">
+                              <span style="font-family:'Barlow Semi Condensed';font-size:11px;font-weight:600">{{ room.w2 }}</span>
+                              <div style="height:5px;width:100%;border:1.5px solid #14201F;border-bottom:none;box-sizing:border-box"></div>
+                            </div>
+                            <div style="flex:1;display:flex;flex-direction:column;align-items:center">
+                              <span style="font-family:'Barlow Semi Condensed';font-size:11px;font-weight:600">{{ room.w3 }}</span>
+                              <div style="height:5px;width:100%;border:1.5px solid #14201F;border-bottom:none;box-sizing:border-box"></div>
+                            </div>
+                          </div>
+                          <div style="position:relative;height:76px;border:1.5px solid #14201F;border-top:none;background:#FCFDFD;display:flex;align-items:center;justify-content:center">
+                            <div style="width:56px;height:34px;border:1.5px solid #0E7C73;background:#EAF4F3;display:flex;align-items:center;justify-content:center;font-size:9.5px;font-weight:700;color:#0B5D56;letter-spacing:.06em">{{ room.inner }}</div>
+                            <span style="position:absolute;right:-26px;top:12px;font-family:'Barlow Semi Condensed';font-size:11px;font-weight:600;writing-mode:vertical-rl">{{ room.h1 }}</span>
+                            <span style="{{ room.h2Style }}">{{ room.h2 }}</span>
+                          </div>
+                        </div>
+                        <span style="font-family:'Barlow Semi Condensed';font-size:12px;font-weight:600;color:#6C7B7D;text-align:center">Toplam {{ room.width }} cm</span>
+                      </div>
+
+                      <div style="flex:1;min-width:0;border:1px solid #E3E9E9;border-radius:6px;overflow:hidden">
+                        <div style="{{ headRowStyle }}">
+                          <span>Tür</span><span>Kumaş</span><span style="text-align:right">Miktar</span>
+                          <span style="{{ priceColStyle }};text-align:right">Birim</span>
+                          <span style="{{ priceColStyle }};text-align:right">Tutar</span>
+                        </div>
+                        <sc-for list="{{ room.rows }}" as="r" hint-placeholder-count="3">
+                          <div style="{{ bodyRowStyle }}">
+                            <span style="{{ r.badge }}">{{ r.type }}</span>
+                            <span style="font-size:11.5px;font-weight:600;color:#3A4C4D;white-space:nowrap;overflow:hidden;text-overflow:ellipsis">{{ r.fabric }}</span>
+                            <span style="font-family:'Barlow Semi Condensed';font-size:13.5px;font-weight:600;text-align:right">{{ r.qty }}</span>
+                            <span style="{{ priceColStyle }};font-family:'Barlow Semi Condensed';font-size:13.5px;color:#6C7B7D;text-align:right">{{ r.unitPrice }}</span>
+                            <span style="{{ priceColStyle }};font-family:'Barlow Semi Condensed';font-size:14px;font-weight:700;text-align:right">{{ r.total }}</span>
+                          </div>
+                        </sc-for>
+                      </div>
+                    </div>
+                  </div>
+                </sc-for>
+
+                <div style="display:flex;flex-direction:column;gap:8px">
+                  <div style="display:flex;align-items:center;gap:8px">
+                    <span style="font-size:12.5px;font-weight:700;letter-spacing:.06em;text-transform:uppercase;color:#0B5D56">Aksesuar</span>
+                    <div style="flex:1;height:1px;background:#E3E9E9"></div>
+                    <span style="{{ accTotalStyle }}">{{ accTotal }}</span>
+                  </div>
+                  <div style="border:1px solid #E3E9E9;border-radius:6px;overflow:hidden">
+                    <div style="{{ headRowStyle }}">
+                      <span>Tür</span><span>Ürün</span><span style="text-align:right">Miktar</span>
+                      <span style="{{ priceColStyle }};text-align:right">Birim</span>
+                      <span style="{{ priceColStyle }};text-align:right">Tutar</span>
+                    </div>
+                    <sc-for list="{{ accRows }}" as="r" hint-placeholder-count="1">
+                      <div style="{{ bodyRowStyle }}">
+                        <span style="{{ r.badge }}">{{ r.type }}</span>
+                        <span style="font-size:11.5px;font-weight:600;color:#3A4C4D">{{ r.fabric }}</span>
+                        <span style="font-family:'Barlow Semi Condensed';font-size:13.5px;font-weight:600;text-align:right">{{ r.qty }}</span>
+                        <span style="{{ priceColStyle }};font-family:'Barlow Semi Condensed';font-size:13.5px;color:#6C7B7D;text-align:right">{{ r.unitPrice }}</span>
+                        <span style="{{ priceColStyle }};font-family:'Barlow Semi Condensed';font-size:14px;font-weight:700;text-align:right">{{ r.total }}</span>
+                      </div>
+                    </sc-for>
+                  </div>
+                </div>
+
+                <div style="{{ totalsStyle }}">
+                  <sc-for list="{{ docTotals }}" as="t" hint-placeholder-count="4">
+                    <div style="{{ t.row }}">
+                      <span style="{{ t.labelStyle }}">{{ t.label }}</span>
+                      <span style="{{ t.valueStyle }}">{{ t.value }}</span>
+                    </div>
+                  </sc-for>
+                </div>
+
+                <div style="{{ workNoteStyle }}">
+                  <span style="font-size:11.5px;font-weight:700;color:#8A5606">İmalat föyünde fiyat bilgisi yer almaz. Montaj notu: kalorifer payı Salon 1 penceresinde bırakılacak.</span>
+                </div>
+              </div>
+            </sc-if>
+          </div>
+        </div>
+
+        <!-- SAĞ PANEL: MAIL / BELGE AKSİYONLARI -->
+        <div style="width:340px;flex:none;background:#fff;border-left:1px solid #D6DCDE;display:flex;flex-direction:column">
+          <div style="flex:1;padding:20px;display:flex;flex-direction:column;gap:14px;overflow-y:auto">
+            <span style="font-size:12px;line-height:1;letter-spacing:.1em;text-transform:uppercase;color:#8B999B;font-weight:700">Belge</span>
+            <div style="display:flex;flex-direction:column;gap:8px">
+              <sc-for list="{{ docMeta }}" as="d" hint-placeholder-count="3">
+                <div style="display:flex;align-items:center;justify-content:space-between;padding:11px 14px;border-radius:12px;background:#F8FAFA;border:1px solid #E3E9E9">
+                  <span style="font-size:15px;font-weight:600;color:#6C7B7D">{{ d.label }}</span>
+                  <span style="font-family:'Barlow Semi Condensed';font-size:20px;font-weight:700">{{ d.value }}</span>
+                </div>
+              </sc-for>
+            </div>
+
+            <div style="height:1px;background:#E6EBEC"></div>
+
+            <span style="font-size:12px;line-height:1;letter-spacing:.1em;text-transform:uppercase;color:#8B999B;font-weight:700">Mail Gönder</span>
+            <div style="display:flex;flex-direction:column;gap:8px">
+              <div style="height:52px;border:1.5px solid #CFD8D9;border-radius:12px;background:#F8FAFA;display:flex;align-items:center;padding:0 14px;font-size:16px;color:#3A4C4D">kazim.yildirim@gmail.com</div>
+              <div style="height:52px;border:1.5px solid #CFD8D9;border-radius:12px;background:#F8FAFA;display:flex;align-items:center;padding:0 14px;font-size:16px;color:#98A5A6">Konu: {{ docTitle }} · Sipariş #142</div>
+              <div style="min-height:76px;border:1.5px solid #CFD8D9;border-radius:12px;background:#F8FAFA;padding:12px 14px;font-size:15px;line-height:1.4;color:#98A5A6">Sayın Kazım Bey, ölçü sonrası hazırladığımız belgeyi ekte paylaşıyoruz.</div>
+              <button style="height:56px;border-radius:12px;border:none;background:#0E7C73;color:#fff;font-family:'Barlow';font-size:17px;font-weight:700;cursor:pointer;box-shadow:0 2px 0 #0B5D56">Mail Gönder</button>
+              <span style="font-size:13px;color:#8B999B;font-weight:600;text-align:center">Çevrimdışısın · gönderim sıraya alınır</span>
+            </div>
+
+            <sc-if value="{{ isContract }}" hint-placeholder-val="{{ false }}">
+              <div style="display:flex;flex-direction:column;gap:8px">
+                <div style="height:1px;background:#E6EBEC"></div>
+                <span style="font-size:12px;line-height:1;letter-spacing:.1em;text-transform:uppercase;color:#8B999B;font-weight:700">İmza</span>
+                <div style="{{ signStatusStyle }}">{{ signStatusText }}</div>
+                <button onClick="{{ openSign }}" style="height:56px;border-radius:12px;border:1.5px solid #0E7C73;background:#fff;color:#0B5D56;font-family:'Barlow';font-size:16px;font-weight:700;cursor:pointer">Müşteri İmzası Al</button>
+              </div>
+            </sc-if>
+          </div>
+        </div>
+      </sc-if>
+
+      <!-- ============ KUMAŞ KATALOĞU ============ -->
+      <sc-if value="{{ isCatalog }}" hint-placeholder-val="{{ false }}">
+        <div style="flex:1;display:flex;flex-direction:column;min-width:0">
+          <div style="padding:18px 24px 12px;display:flex;gap:12px;flex:none">
+            <div style="flex:1;height:56px;border:1.5px solid #CFD8D9;border-radius:12px;background:#fff;display:flex;align-items:center;gap:11px;padding:0 16px">
+              <svg width="21" height="21" viewBox="0 0 24 24" fill="none" stroke="#8B999B" stroke-width="2.2" stroke-linecap="round"><circle cx="11" cy="11" r="7"></circle><path d="M20 20l-3.5-3.5"></path></svg>
+              <span style="font-size:16.5px;color:#98A5A6">Marka, model veya renk ara</span>
+            </div>
+            <button style="height:56px;padding:0 24px;border:none;border-radius:12px;background:#0E7C73;color:#fff;font-family:'Barlow';font-size:17px;font-weight:700;cursor:pointer;box-shadow:0 2px 0 #0B5D56">+ Yeni Kumaş</button>
+          </div>
+
+          <div style="padding:0 24px 12px;display:flex;gap:8px;flex-wrap:wrap;flex:none">
+            <sc-for list="{{ brandChips }}" as="b" hint-placeholder-count="9">
+              <div onClick="{{ b.select }}" style="{{ b.style }}">{{ b.label }}</div>
+            </sc-for>
+          </div>
+
+          <div style="margin:0 24px 12px;height:64px;border-radius:12px;background:#EAF4F3;border:1px solid #BCDCD8;display:flex;align-items:center;justify-content:space-between;padding:0 18px;flex:none">
+            <span style="font-size:16px;font-weight:700;color:#0B5D56">{{ selCount }} kumaş seçildi</span>
+            <div style="display:flex;align-items:center;gap:10px">
+              <div style="height:48px;border-radius:10px;background:#fff;border:1.5px solid #BCDCD8;display:flex;align-items:center;padding:0 14px;gap:8px">
+                <span style="font-family:'Barlow Semi Condensed';font-size:24px;font-weight:700;color:#0B5D56">12</span>
+                <span style="font-size:15px;font-weight:700;color:#0B5D56">%</span>
+              </div>
+              <button style="height:48px;padding:0 20px;border-radius:10px;border:none;background:#0E7C73;color:#fff;font-family:'Barlow';font-size:16px;font-weight:700;cursor:pointer">Seçilenlere % zam</button>
+              <button style="height:48px;padding:0 18px;border-radius:10px;border:1.5px solid #CFD8D9;background:#fff;color:#3A4C4D;font-family:'Barlow';font-size:16px;font-weight:600;cursor:pointer">Seçimi Temizle</button>
+            </div>
+          </div>
+
+          <div style="flex:1;min-height:0;margin:0 24px 20px;background:#fff;border:1px solid #E3E9E9;border-radius:14px;display:flex;flex-direction:column;overflow:hidden">
+            <div style="display:grid;grid-template-columns:56px 150px 1fr 170px 110px 160px 150px;gap:12px;align-items:center;padding:12px 18px;background:#F6F8F8;border-bottom:1px solid #E6EBEC;font-size:12px;letter-spacing:.09em;text-transform:uppercase;color:#8B999B;font-weight:700;flex:none">
+              <span></span><span>Marka</span><span>Model</span><span>Renk</span><span>Birim</span><span style="text-align:right">Birim Fiyat</span><span style="text-align:right">Güncelleme</span>
+            </div>
+            <div style="flex:1;overflow-y:auto">
+              <sc-for list="{{ fabrics }}" as="f" hint-placeholder-count="12">
+                <div onClick="{{ f.toggle }}" style="{{ f.rowStyle }}">
+                  <div style="{{ f.boxStyle }}">
+                    <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="{{ f.tick }}" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><path d="M5 13l4 4L19 7"></path></svg>
+                  </div>
+                  <span style="font-size:16.5px;font-weight:700">{{ f.brand }}</span>
+                  <span style="font-size:16px;font-weight:500;color:#3A4C4D">{{ f.model }}</span>
+                  <span style="font-size:16px;font-weight:500;color:#6C7B7D">{{ f.color }}</span>
+                  <span style="{{ f.unitBadge }}">{{ f.unit }}</span>
+                  <span style="font-family:'Barlow Semi Condensed';font-size:22px;font-weight:700;text-align:right">{{ f.price }}</span>
+                  <span style="font-family:'Barlow Semi Condensed';font-size:18px;font-weight:500;color:#8B999B;text-align:right">{{ f.updated }}</span>
+                </div>
+              </sc-for>
+            </div>
+          </div>
+        </div>
+      </sc-if>
+
+      <!-- ============ AYARLAR ============ -->
+      <sc-if value="{{ isSettings }}" hint-placeholder-val="{{ false }}">
+        <div style="flex:1;min-width:0;padding:22px 24px;display:grid;grid-template-columns:1fr 1fr;gap:18px;align-content:start;overflow-y:auto">
+          <div style="background:#fff;border:1px solid #E3E9E9;border-radius:14px;padding:18px 20px;display:flex;flex-direction:column;gap:14px">
+            <span style="font-size:12px;line-height:1;letter-spacing:.1em;text-transform:uppercase;color:#8B999B;font-weight:700">Firma Bilgileri</span>
+            <div style="display:flex;flex-direction:column;gap:6px">
+              <span style="font-size:14.5px;font-weight:600;color:#6C7B7D">Firma adı</span>
+              <div style="height:56px;border:1.5px solid #CFD8D9;border-radius:12px;background:#F8FAFA;display:flex;align-items:center;padding:0 14px;font-size:17px;font-weight:600">Yıldırım Perde Dekorasyon</div>
+            </div>
+            <div style="display:flex;flex-direction:column;gap:6px">
+              <span style="font-size:14.5px;font-weight:600;color:#6C7B7D">Telefon</span>
+              <div style="height:56px;border:1.5px solid #CFD8D9;border-radius:12px;background:#F8FAFA;display:flex;align-items:center;padding:0 14px;font-family:'Barlow Semi Condensed';font-size:22px;font-weight:600">0212 000 00 00</div>
+            </div>
+            <div style="display:flex;flex-direction:column;gap:6px">
+              <span style="font-size:14.5px;font-weight:600;color:#6C7B7D">Belge üstünde görünen logo</span>
+              <div style="display:flex;align-items:center;gap:14px">
+                <div style="width:84px;height:84px;border-radius:14px;background:#0E7C73;color:#fff;display:flex;align-items:center;justify-content:center;font-size:28px;font-weight:700">YP</div>
+                <div style="flex:1;height:84px;border:2px dashed #9CBDB9;border-radius:14px;background:#F1F8F7;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;cursor:pointer">
+                  <span style="font-size:16px;font-weight:700;color:#0B5D56">Logo Yükle</span>
+                  <span style="font-size:13px;font-weight:600;color:#6C7B7D">PNG veya JPG · en az 512 px</span>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <div style="background:#fff;border:1px solid #E3E9E9;border-radius:14px;padding:18px 20px;display:flex;flex-direction:column;gap:12px">
+            <div style="display:flex;align-items:center;justify-content:space-between">
+              <span style="font-size:12px;line-height:1;letter-spacing:.1em;text-transform:uppercase;color:#8B999B;font-weight:700">Personel</span>
+              <span style="font-size:13.5px;font-weight:600;color:#8B999B">4 kişi</span>
+            </div>
+            <sc-for list="{{ staff }}" as="p" hint-placeholder-count="4">
+              <div style="display:flex;align-items:center;gap:12px;min-height:64px;border:1px solid #E3E9E9;border-radius:12px;padding:8px 12px">
+                <div style="width:44px;height:44px;flex:none;border-radius:10px;background:#EAF4F3;color:#0B5D56;display:flex;align-items:center;justify-content:center;font-size:16px;font-weight:700">{{ p.initials }}</div>
+                <div style="flex:1;min-width:0;display:flex;flex-direction:column;gap:1px">
+                  <span style="font-size:16.5px;font-weight:700">{{ p.name }}</span>
+                  <span style="font-family:'Barlow Semi Condensed';font-size:16px;font-weight:500;color:#6C7B7D">{{ p.phone }}</span>
+                </div>
+                <span style="{{ p.roleStyle }}">{{ p.role }}</span>
+              </div>
+            </sc-for>
+            <button style="height:56px;border-radius:12px;border:2px dashed #9CBDB9;background:#F1F8F7;color:#0B5D56;font-family:'Barlow';font-size:17px;font-weight:700;cursor:pointer">+ Personel Ekle</button>
+          </div>
+
+          <div style="grid-column:1 / -1;background:#fff;border:1px solid #E3E9E9;border-radius:14px;padding:18px 20px;display:flex;flex-direction:column;gap:12px">
+            <div style="display:flex;align-items:center;justify-content:space-between">
+              <span style="font-size:12px;line-height:1;letter-spacing:.1em;text-transform:uppercase;color:#8B999B;font-weight:700">Sözleşme Metni</span>
+              <span style="font-size:13.5px;font-weight:600;color:#8B999B">Sözleşme belgesinde bu maddeler basılır</span>
+            </div>
+            <sc-for list="{{ clauses }}" as="cl" hint-placeholder-count="5">
+              <div style="display:flex;align-items:center;gap:10px;border:1px solid #E3E9E9;border-radius:12px;padding:8px 10px 8px 8px;min-height:64px">
+                <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#B9C4C5" stroke-width="2" stroke-linecap="round"><path d="M8 8h.01M8 12h.01M8 16h.01M16 8h.01M16 12h.01M16 16h.01"></path></svg>
+                <span style="font-family:'Barlow Semi Condensed';font-size:20px;font-weight:700;color:#0E7C73;min-width:24px">{{ cl.no }}</span>
+                <span style="flex:1;font-size:15.5px;line-height:1.3;color:#3A4C4D">{{ cl.text }}</span>
+                <div style="width:44px;height:44px;flex:none;border-radius:10px;border:1px solid #E3E9E9;display:flex;align-items:center;justify-content:center;cursor:pointer">
+                  <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#8B999B" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M16.5 3.5a2.1 2.1 0 013 3L7 19l-4 1 1-4z"></path></svg>
+                </div>
+                <div style="width:44px;height:44px;flex:none;border-radius:10px;border:1px solid #EBD3D3;background:#FDF5F5;display:flex;align-items:center;justify-content:center;cursor:pointer">
+                  <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#B3453F" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 7h16"></path><path d="M9 7V5h6v2"></path><path d="M6 7l1 13h10l1-13"></path></svg>
+                </div>
+              </div>
+            </sc-for>
+            <button style="height:56px;border-radius:12px;border:2px dashed #9CBDB9;background:#F1F8F7;color:#0B5D56;font-family:'Barlow';font-size:17px;font-weight:700;cursor:pointer">+ Madde Ekle</button>
+          </div>
+        </div>
+      </sc-if>
+    </div>
+
+    <!-- İMZA MODALI -->
+    <sc-if value="{{ signOpen }}" hint-placeholder-val="{{ false }}">
+      <div style="position:absolute;inset:0;background:rgba(14,32,31,.55);display:flex;align-items:center;justify-content:center;padding:40px">
+        <div style="width:1180px;background:#fff;border-radius:18px;box-shadow:0 30px 70px rgba(14,32,31,.45);display:flex;flex-direction:column;overflow:hidden">
+          <div style="padding:18px 24px 14px;border-bottom:1px solid #E6EBEC;display:flex;align-items:center;justify-content:space-between">
+            <div style="display:flex;flex-direction:column;gap:2px">
+              <span style="font-size:22px;font-weight:700">Müşteri İmzası</span>
+              <span style="font-size:14.5px;font-weight:500;color:#6C7B7D">Kazım Yıldırım · Sipariş #142 · 142.500 TL · Ölçüler teyit edilmiştir.</span>
+            </div>
+            <div onClick="{{ closeSign }}" style="width:48px;height:48px;border-radius:12px;border:1px solid #D6DCDE;display:flex;align-items:center;justify-content:center;cursor:pointer">
+              <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="#3A4C4D" stroke-width="2.2" stroke-linecap="round"><path d="M6 6l12 12M18 6L6 18"></path></svg>
+            </div>
+          </div>
+          <div style="padding:22px 24px;display:flex;flex-direction:column;gap:10px">
+            <div style="position:relative;height:420px;border:2px solid #D6DCDE;border-radius:14px;background:#fff;display:flex;align-items:center;justify-content:center">
+              <span style="position:absolute;bottom:26px;left:0;right:0;text-align:center;font-size:15px;font-weight:600;color:#C3CDCE">parmağınla veya kalemle imzala</span>
+              <div style="position:absolute;left:60px;right:60px;bottom:64px;height:1px;background:#E3E9E9"></div>
+            </div>
+          </div>
+          <div style="padding:0 24px 22px;display:flex;align-items:center;justify-content:space-between">
+            <button style="height:60px;padding:0 30px;border-radius:12px;border:1.5px solid #CFD8D9;background:#fff;color:#3A4C4D;font-family:'Barlow';font-size:17px;font-weight:700;cursor:pointer">Temizle</button>
+            <div style="display:flex;gap:12px">
+              <button onClick="{{ closeSign }}" style="height:60px;padding:0 26px;border-radius:12px;border:1.5px solid #CFD8D9;background:#fff;color:#3A4C4D;font-family:'Barlow';font-size:17px;font-weight:600;cursor:pointer">Vazgeç</button>
+              <button onClick="{{ confirmSign }}" style="height:60px;padding:0 40px;border-radius:12px;border:none;background:#0E7C73;color:#fff;font-family:'Barlow';font-size:19px;font-weight:700;cursor:pointer;box-shadow:0 2px 0 #0B5D56">Onayla</button>
+            </div>
+          </div>
+        </div>
+      </div>
+    </sc-if>
+
+  </div>
+</div>
+
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props="{&quot;$preview&quot;:{&quot;width&quot;:1440,&quot;height&quot;:1140},&quot;initialScreen&quot;:{&quot;editor&quot;:&quot;enum&quot;,&quot;options&quot;:[&quot;offer&quot;,&quot;work&quot;,&quot;contract&quot;,&quot;signModal&quot;,&quot;signed&quot;,&quot;catalog&quot;,&quot;settings&quot;],&quot;default&quot;:&quot;offer&quot;,&quot;tsType&quot;:&quot;string&quot;,&quot;section&quot;:&quot;Ekran&quot;}}">
+class Component extends DCLogic {
+  state = {
+    screen: 'offer',
+    signOpen: false,
+    signed: false,
+    brand: 'Tümü',
+    sel: { 'Taç|Linen|Gold': true, 'Perdino|Orix|V1': true, 'Etoile|Diamond|109': true }
+  };
+
+  componentDidMount() { if (this.props.initialScreen) this.setScreen(this.props.initialScreen)(); }
+
+  setScreen(id) {
+    return () => {
+      if (id === 'signModal') this.setState({ screen: 'contract', signOpen: true, signed: false, view: id });
+      else if (id === 'signed') this.setState({ screen: 'contract', signOpen: false, signed: true, view: id });
+      else if (id === 'contract') this.setState({ screen: 'contract', signOpen: false, signed: false, view: id });
+      else this.setState({ screen: id, signOpen: false, view: id });
+    };
+  }
+
+  renderVals() {
+    const s = this.state;
+    const isOffer = s.screen === 'offer', isWork = s.screen === 'work', isContract = s.screen === 'contract';
+    const showPrices = isOffer;
+
+    const tabs = [
+      ['offer', 'PDF · Müşteri Teklifi'], ['work', 'PDF · İmalat Föyü'], ['contract', 'Sözleşme'],
+      ['signModal', 'İmza Modalı'], ['signed', 'İmzalanmış Sözleşme'],
+      ['catalog', 'Kumaş Kataloğu'], ['settings', 'Ayarlar']
+    ].map(([id, label]) => ({
+      label, go: this.setScreen(id),
+      style: 'height:44px;padding:0 16px;border-radius:9px;border:none;cursor:pointer;font-family:Barlow;font-size:15px;font-weight:600;'
+        + (s.view === id ? 'background:#0E7C73;color:#fff;' : 'background:#F1F4F4;color:#3A4C4D;')
+    }));
+
+    const docTab = on => 'min-height:44px;padding:0 18px;border-radius:9px;display:flex;align-items:center;cursor:pointer;font-size:15.5px;font-weight:700;'
+      + (on ? 'background:#0E7C73;color:#fff;' : 'color:#3A4C4D;');
+
+    const rbadge = (t) => {
+      const map = { 'Tül': ['#FBF1E3', '#9A6510'], 'Fon': ['#EEF0F9', '#3E4A8A'], 'Stor': ['#EAF4F3', '#0B5D56'], 'Plise': ['#F1EEF8', '#5B4A8A'], 'Korniş': ['#F1F4F4', '#5A6A6B'] };
+      const c = map[t] || map['Korniş'];
+      return 'font-size:10px;font-weight:700;letter-spacing:.06em;text-transform:uppercase;padding:3px 6px;border-radius:4px;text-align:center;background:' + c[0] + ';color:' + c[1];
+    };
+    const row = (type, fabric, qty, unitPrice, total) => ({ type, fabric, qty, unitPrice, total, badge: rbadge(type) });
+
+    const docRooms = [
+      {
+        name: 'Salon 1', total: '56.840 TL', width: '369', w1: '96', w2: '180', w3: '93', h1: '255', h2: '258', inner: 'STOR',
+        rows: [row('Tül', 'Taç – Linen – Gold', '18 mt', '670', '12.060 TL'), row('Fon', 'Perdino – Orix – V1', '10,20 mt', '3.900', '39.780 TL'), row('Stor', 'Perdekor – London – V1', '4 m²', '1.250', '5.000 TL')]
+      },
+      {
+        name: 'Mutfak', total: '13.923 TL', width: '364', w1: '60', w2: '244', w3: '60', h1: '257', h2: '?', inner: 'PLİSE',
+        rows: [row('Tül', 'Doku – Marad – 06', '11,70 mt', '1.190', '13.923 TL')]
+      }
+    ].map(r => Object.assign({}, r, {
+      totalStyle: showPrices
+        ? 'font-family:"Barlow Semi Condensed";font-size:15px;font-weight:700;color:#3A4C4D'
+        : 'display:none',
+      h2Style: r.h2 === '?'
+        ? 'position:absolute;right:-24px;bottom:8px;font-family:"Barlow Semi Condensed";font-size:13px;font-weight:700;color:#C97708;background:#FDF0DA;border:1px solid #E79B23;border-radius:4px;padding:0 5px'
+        : 'position:absolute;right:-26px;bottom:12px;font-family:"Barlow Semi Condensed";font-size:11px;font-weight:600;writing-mode:vertical-rl'
+    }));
+
+    const gridCols = showPrices ? '54px 1fr 74px 74px 92px' : '54px 1fr 74px 0px 0px';
+    const headRowStyle = 'display:grid;grid-template-columns:' + gridCols + ';gap:8px;align-items:center;padding:7px 10px;background:#F6F8F8;border-bottom:1px solid #EDF1F1;font-size:9.5px;letter-spacing:.08em;text-transform:uppercase;color:#8B999B;font-weight:700';
+    const bodyRowStyle = 'display:grid;grid-template-columns:' + gridCols + ';gap:8px;align-items:center;padding:8px 10px;border-bottom:1px solid #F4F7F7';
+
+    const totalRow = (label, value, kind) => {
+      const base = 'display:flex;align-items:center;justify-content:space-between;padding:';
+      if (kind === 'hero') return {
+        label, value, row: base + '12px 14px;border-radius:8px;background:#0E7C73;margin-top:2px;',
+        labelStyle: 'font-size:12.5px;font-weight:700;letter-spacing:.06em;text-transform:uppercase;color:rgba(255,255,255,.85)',
+        valueStyle: 'font-family:"Barlow Semi Condensed";font-size:26px;font-weight:700;color:#fff'
+      };
+      return {
+        label, value, row: base + '8px 14px;border-bottom:1px solid #F1F4F4;',
+        labelStyle: 'font-size:12.5px;font-weight:600;color:#6C7B7D',
+        valueStyle: 'font-family:"Barlow Semi Condensed";font-size:17px;font-weight:700;color:#14201F'
+      };
+    };
+    const docTotals = showPrices ? [
+      totalRow('Liste Toplamı', '160.348 TL'),
+      totalRow('İskonto', '−22.348 TL'),
+      totalRow('Anlaşılan Tutar', '138.000 TL'),
+      totalRow('Korniş (iskonto dışı)', '4.500 TL'),
+      totalRow('Genel Toplam', '142.500 TL', 'hero')
+    ] : [];
+
+    const contractRows = [
+      { label: 'Sipariş kapsamı', value: '6 oda · 8 pencere' },
+      { label: 'Perde türleri', value: 'Tül, Fon, Stor, Plise' },
+      { label: 'Korniş / aksesuar', value: '18 mt' },
+      { label: 'Teslim tarihi', value: '05.08.2026' }
+    ];
+    const clauses = [
+      { no: '1.', text: 'Ölçüler satıcı tarafından yerinde alınmış, alıcı tarafından kontrol edilerek onaylanmıştır.' },
+      { no: '2.', text: 'İmalat, sözleşme tarihinden itibaren 15 iş günü içinde tamamlanır; montaj randevusu telefonla bildirilir.' },
+      { no: '3.', text: 'Kapora iade edilmez; sipariş iptalinde kesilmiş kumaş bedeli alıcıya aittir.' },
+      { no: '4.', text: 'Kumaş renginde partiden kaynaklı %5 tonlama farkı olağan kabul edilir.' },
+      { no: '5.', text: 'Kalan tutar montaj günü nakit veya havale ile ödenir.' }
+    ];
+
+    const brandList = ['Tümü', 'Taç', 'Volans', 'Perdekor', 'DNZ', 'Perdini', 'Etoile', 'Doku', 'Perdino'];
+    const brandChips = brandList.map(label => ({
+      label, select: () => this.setState({ brand: label }),
+      style: 'min-height:44px;display:flex;align-items:center;padding:0 16px;border-radius:999px;cursor:pointer;font-size:15.5px;font-weight:700;'
+        + (s.brand === label ? 'background:#0E7C73;color:#fff;border:1.5px solid #0E7C73;' : 'background:#fff;color:#3A4C4D;border:1.5px solid #CFD8D9;')
+    }));
+
+    const unitBadge = (u) => {
+      const map = { 'mt': ['#EAF4F3', '#0B5D56'], 'm²': ['#EEF0F9', '#3E4A8A'], 'adet': ['#F1F4F4', '#5A6A6B'] };
+      const c = map[u];
+      return 'font-size:13px;font-weight:700;padding:4px 10px;border-radius:6px;text-align:center;background:' + c[0] + ';color:' + c[1];
+    };
+    const fabricData = [
+      ['Taç', 'Linen', 'Gold', 'mt', '670 TL', '10.07.2026'],
+      ['Taç', 'Cotton', 'Ekru', 'mt', '540 TL', '10.07.2026'],
+      ['Volans', 'Sahra', 'Bej', 'mt', '480 TL', '02.07.2026'],
+      ['Perdekor', 'London', 'V1', 'm²', '1.250 TL', '28.06.2026'],
+      ['Perdekor', 'Berlin', 'V3', 'm²', '1.100 TL', '28.06.2026'],
+      ['DNZ', 'Vals', '204', 'mt', '395 TL', '21.06.2026'],
+      ['Perdini', 'Nova', 'Antrasit', 'm²', '1.380 TL', '19.06.2026'],
+      ['Etoile', 'Diamond', '109', 'm²', '1.450 TL', '18.06.2026'],
+      ['Doku', 'Marad', '06', 'mt', '1.190 TL', '15.06.2026'],
+      ['Perdino', 'Orix', 'V1', 'mt', '3.900 TL', '11.06.2026'],
+      ['Perdino', 'Milano', 'Ecru', 'mt', '2.750 TL', '11.06.2026'],
+      ['Taç', 'Kasa Antrasit', 'Vidalı', 'adet', '320 TL', '04.06.2026']
+    ];
+    const fabrics = fabricData
+      .filter(f => s.brand === 'Tümü' || f[0] === s.brand)
+      .map(([brand, model, color, unit, price, updated]) => {
+        const key = brand + '|' + model + '|' + color;
+        const on = !!s.sel[key];
+        return {
+          brand, model, color, unit, price, updated,
+          unitBadge: unitBadge(unit),
+          toggle: () => this.setState(st => ({ sel: Object.assign({}, st.sel, { [key]: !st.sel[key] }) })),
+          rowStyle: 'display:grid;grid-template-columns:56px 150px 1fr 170px 110px 160px 150px;gap:12px;align-items:center;padding:12px 18px;border-bottom:1px solid #F1F4F4;cursor:pointer;min-height:64px;'
+            + (on ? 'background:#F4FAF9;' : ''),
+          boxStyle: 'width:30px;height:30px;border-radius:8px;display:flex;align-items:center;justify-content:center;'
+            + (on ? 'background:#0E7C73;border:1.5px solid #0E7C73;' : 'background:#fff;border:1.5px solid #CFD8D9;'),
+          tick: on ? '#ffffff' : 'transparent'
+        };
+      });
+
+    const staff = [
+      ['Yasin Yıldırım', '0500 123 45 67', 'Yönetici'],
+      ['Emre Doğan', '0500 000 00 02', 'Usta'],
+      ['Hakan Sezer', '0500 000 00 03', 'Usta'],
+      ['Melis Aydın', '0500 000 00 04', 'Ofis']
+    ].map(([name, phone, role]) => ({
+      name, phone, role,
+      initials: name.split(' ').map(w => w[0]).slice(0, 2).join(''),
+      roleStyle: 'font-size:13.5px;font-weight:700;padding:6px 12px;border-radius:999px;'
+        + (role === 'Yönetici' ? 'background:#EAF4F3;color:#0B5D56;border:1px solid #BCDCD8;' : 'background:#F1F4F4;color:#5A6A6B;border:1px solid #DFE5E6;')
+    }));
+
+    const selCount = Object.keys(s.sel).filter(k => s.sel[k]).length;
+
+    return {
+      accRows: [row('Korniş', 'Alüminyum – Antrasit', '18 mt', '250', '4.500 TL')],
+      accTotal: '4.500 TL',
+      accTotalStyle: showPrices ? 'font-family:"Barlow Semi Condensed";font-size:15px;font-weight:700;color:#3A4C4D' : 'display:none',
+      showTabs: !this.props.embedded,
+      tabs, docRooms, docTotals, contractRows, clauses, brandChips, fabrics, staff, selCount,
+      docMeta: isContract
+        ? [{ label: 'Kağıt', value: 'A4 dikey' }, { label: 'Sayfa', value: '1' }, { label: 'Madde', value: '5' }]
+        : [{ label: 'Kağıt', value: 'A4 dikey' }, { label: 'Sayfa', value: '2' }, { label: 'Kalem', value: '5' }],
+      headRowStyle, bodyRowStyle,
+      priceColStyle: showPrices ? '' : 'display:none',
+      totalsStyle: showPrices
+        ? 'margin-top:4px;margin-left:auto;width:290px;border:1px solid #E3E9E9;border-radius:8px;overflow:hidden'
+        : 'display:none',
+      workNoteStyle: isWork
+        ? 'margin-top:6px;padding:10px 12px;border-radius:8px;background:#FDF3E2;border:1px solid #EFD5A6'
+        : 'display:none',
+      isDoc: isOffer || isWork,
+      isAnyDoc: isOffer || isWork || isContract,
+      isContract, isCatalog: s.screen === 'catalog', isSettings: s.screen === 'settings',
+      docTitle: isContract ? 'Satış Sözleşmesi' : isWork ? 'İmalat Föyü' : 'Müşteri Teklifi',
+      headTitle: s.screen === 'catalog' ? 'Kumaş Kataloğu' : s.screen === 'settings' ? 'Ayarlar' : isContract ? 'Sözleşme · #142' : 'Belge Önizleme · #142',
+      headSub: s.screen === 'catalog' ? '148 kumaş kaydı · 8 marka' : s.screen === 'settings' ? 'Yönetici ayarları' : 'Kazım Yıldırım · A4 dikey',
+      offerTabStyle: docTab(isOffer), workTabStyle: docTab(isWork),
+      goOffer: this.setScreen('offer'), goWork: this.setScreen('work'),
+      signOpen: s.signOpen, signed: s.signed, notSigned: !s.signed,
+      signBoxStyle: 'height:96px;border-radius:8px;display:flex;align-items:center;justify-content:center;cursor:pointer;padding:6px;'
+        + (s.signed ? 'border:1.5px solid #D6DCDE;background:#FCFDFD;' : 'border:2px dashed #9CBDB9;background:#F1F8F7;'),
+      buyerSignLabel: s.signed ? 'Alıcı · Kazım Yıldırım · imzalandı 12.07.2026 14:36' : 'Alıcı · Kazım Yıldırım',
+      signStatusStyle: 'padding:12px 14px;border-radius:12px;font-size:15px;font-weight:700;'
+        + (s.signed ? 'background:#EAF4F3;border:1px solid #BCDCD8;color:#0B5D56;' : 'background:#FDF0DA;border:1px solid #E79B23;color:#C97708;'),
+      signStatusText: s.signed ? 'İmzalandı · 12.07.2026 14:36' : 'Müşteri imzası bekleniyor',
+      openSign: () => this.setState({ signOpen: true }),
+      closeSign: () => this.setState({ signOpen: false }),
+      confirmSign: () => this.setState({ signOpen: false, signed: true })
+    };
+  }
+}
+</script>
+</body>
+</html>

@@ -1,0 +1,49 @@
+/** @type {import('tailwindcss').Config} */
+// Renk ve tipografi değerleri design/dc/BULGULAR.md'den alındı (Claude Design .dc.html
+// çıktısından çıkarıldı). Göz kararı değer eklenmez; yeni değer gerekiyorsa önce oraya yazılır.
+module.exports = {
+  content: ['./App.tsx', './src/**/*.{ts,tsx}'],
+  presets: [require('nativewind/preset')],
+  theme: {
+    extend: {
+      colors: {
+        // Birincil teal
+        primary: { DEFAULT: '#0E7C73', dark: '#0B5D56', light: '#EAF4F3', border: '#BCDCD8' },
+        // Metin
+        text: { DEFAULT: '#14201F', secondary: '#3A4C4D', muted: '#6C7B7D', label: '#8B999B' },
+        // Yüzeyler ve kenarlar
+        surface: { DEFAULT: '#F8FAFA', alt: '#F1F4F4', raised: '#F6F8F8' },
+        line: { DEFAULT: '#D6DCDE', strong: '#CFD8D9', soft: '#DFE5E6', softer: '#E3E9E9' },
+        canvas: '#EEF1F2',
+        page: '#DFE4E6',
+        // Eksik ölçü (NULL = "?") kehribar seti — bilinçli olarak hata kırmızısı DEĞİL
+        eksik: {
+          border: '#E79B23',
+          bg: '#FDF0DA',
+          'bg-alt': '#FDF3E2',
+          text: '#C97708',
+          hint: '#A96A0B',
+          dark: '#8A5606',
+        },
+        // Ürün tipi rozetleri
+        tul: { bg: '#FBF1E3', fg: '#9A6510' },
+        fon: { bg: '#EEF0F9', fg: '#3E4A8A' },
+        stor: { bg: '#EAF4F3', fg: '#0B5D56' },
+        plise: { bg: '#F1EEF8', fg: '#5B4A8A' },
+        kornis: { bg: '#F1F4F4', fg: '#5A6A6B' },
+      },
+      fontFamily: {
+        // Gövde metni
+        sans: ['Barlow_400Regular'],
+        medium: ['Barlow_500Medium'],
+        semibold: ['Barlow_600SemiBold'],
+        bold: ['Barlow_700Bold'],
+        // SADECE rakamlar — ölçü sayıları bu ailede yazılır
+        num: ['BarlowSemiCondensed_500Medium'],
+        'num-semibold': ['BarlowSemiCondensed_600SemiBold'],
+        'num-bold': ['BarlowSemiCondensed_700Bold'],
+      },
+    },
+  },
+  plugins: [],
+};
