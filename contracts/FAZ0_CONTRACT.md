@@ -268,6 +268,58 @@ yazıldı):
 Faz 0'da üst bar olmadığı için panel tam yükseklikte. §3'teki **yatay** oranlar bundan
 etkilenmez; üst bar eklenince yalnız dikey alan yeniden hesaplanır.
 
+## 7d. G2 — Şablonlar ve şablon seçici
+
+### Şablon tanımları
+
+Adlar ve açıklamalar **tasarımın kendi verisinden** alındı (`Perde Olcu Ekrani.dc.html`,
+`templates` dizisi). Anahtarlar `src/domain/types.ts`'teki `SablonTipi` ile aynı olacak —
+tasarımın iç anahtarları (`balkon`, `bos`) değil, tipteki açık adlar kullanılır.
+
+| Ad | `SablonTipi` | Açıklama (tasarımdan, birebir) | Başlangıç parça sayısı |
+|---|---|---|---|
+| Düz Pencere | `duz` | Tek dikdörtgen | 1 |
+| Balkon Kapılı | `balkon_kapili` | Yanda tam boy kapı, altta eşik | 2 |
+| Kademeli | `kademeli` | Üst kenar iki farklı yükseklikte | 2 |
+| Köşe Pencere | `kose` | L şeklinde, iki duvara dönen | 2 |
+| Boş / Serbest | `serbest` | Parçaları kendim gireceğim | 0 |
+
+> ⚠️ **Parça sayıları ÇIKARIMDIR, tasarımın verisi değil.** Tasarım her şablonun kaç
+> parçayla doğacağını söylemiyor; sayılar yukarıdaki açıklamalardan türetildi ("tek
+> dikdörtgen" → 1, "iki farklı yükseklik" → 2, "iki duvara dönen" → 2). **Tek yerde**
+> (`src/domain/sablon.ts`) dursun ki süre testinde usta "balkon kapılı üç parça olmalı"
+> derse tek satır değişsin. Bu sayılara dayanan başka bir kural yazma.
+
+**Parçalar `genislik: null` doğar** (F0-6). Ekranda `?` görünür; kullanıcı `?` giremez.
+`serbest` şablonu parçasız doğar, parçaları G5'te kullanıcı ekler.
+
+### Şablon seçici — tasarımdan çıkarılan ölçüler
+
+Kaynak: `Perde Olcu Ekrani.dc.html` satır 471-495.
+
+- Kutu: genişlik oranı `YERLESIM.sablonSecici` (en çok 980), köşe yarıçapı 18,
+  zemin `surface-raised`.
+- Başlık şeridi: yükseklik 70, zemin beyaz, altında `line` çizgisi, iç boşluk 20.
+  Başlık metni **"Pencere Ekle · Şablon Seç"**. Sağda 48x48 kapatma düğmesi
+  (`MaterialIcons` `close`, §4b), köşe yarıçapı 12, `line` kenarlıklı.
+- Gövde: iç boşluk 22/24/10, **beş sütunlu ızgara**, aralık 14. Dar ekranda beş sütun
+  sığmıyorsa satır kaydırır; kart en az 150dp kalsın — **sabit sütun sayısı yazma.**
+- Kart: üstte 104 yükseklikte önizleme alanı, içinde 112x76'lık şekil; altında ad
+  (17, kalın, ortalı) ve açıklama (12.5, `text-muted`, ortalı).
+- Altta not: **"Şablonu sonra değiştirebilirsin."** (13.5, `text-label`).
+
+### Tasarımdan sapma: tek dokunuşla ekle
+
+Tasarımda önce karta dokunulup **sonra "Tuvale Ekle"** butonuna basılıyor (iki adım).
+Faz 0'da **tek adım**: karta dokunmak pencereyi oluşturur ve seçiciyi kapatır.
+"Tuvale Ekle" butonu yazılmaz.
+
+**Gerekçe:** tasarımın kendi alt notu "Şablonu sonra değiştirebilirsin." diyor — yani
+seçim geri alınabilir. Geri alınabilir bir seçim için onay adımı hiçbir şeyi korumuyor,
+sadece sahada her pencere için fazladan bir dokunuş ekliyor. Oda ekleme kararıyla da
+tutarlı (§7b: tek dokunuş, soru sorma). **Süre testinde ustanın tepkisine göre gözden
+geçirilecek.**
+
 ## 8. Açık sorular — dev karar VERMEZ, PM'e yönlendirir
 
 - [ ] **Kısmi toplam gösterimi.** `toplamGenislik` şu an bir parça boşsa `null` döndürüyor
