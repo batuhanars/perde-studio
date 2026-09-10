@@ -1,4 +1,4 @@
-import { yeniId } from './id';
+import { newId } from './id';
 
 /**
  * jest-expo'nun `expo-crypto` taklidi varsayılan olarak `randomUUID()`'yi
@@ -8,16 +8,16 @@ import { yeniId } from './id';
  * demektir ve kimlik üreten her yer (oda/pencere/parça) yeniden sessizce
  * çakışır.
  */
-describe('yeniId', () => {
+describe('newId', () => {
   it('ardışık çağrılarda farklı değer döner', () => {
-    const a = yeniId();
-    const b = yeniId();
-    const c = yeniId();
+    const a = newId();
+    const b = newId();
+    const c = newId();
 
     expect(new Set([a, b, c]).size).toBe(3);
   });
 
   it('boş veya undefined değer dönmez', () => {
-    expect(yeniId()).toBeTruthy();
+    expect(newId()).toBeTruthy();
   });
 });

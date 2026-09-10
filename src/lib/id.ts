@@ -7,6 +7,6 @@ import { randomUUID } from 'expo-crypto';
  * kullanılmaz — bunlar oda/pencere/parça silinip yeniden sıralandığında
  * çakışabilir. `expo-crypto`'nun `randomUUID()`'si tek meşru kaynak.
  */
-export function yeniId(): string {
+export function newId(): string {
   return randomUUID();
 }

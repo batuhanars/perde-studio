@@ -1,12 +1,12 @@
 import { Pressable, View } from 'react-native';
 
 import { AppText } from '../../../components/ui/AppText';
-import type { SablonTanimi } from '../../../domain/sablon';
-import { SablonOnizleme } from './SablonOnizleme';
+import type { TemplateDefinition } from '../../../domain/template';
+import { TemplatePreview } from './TemplatePreview';
 
-interface SablonKartiProps {
-  tanim: SablonTanimi;
-  onSec: (tip: SablonTanimi['tip']) => void;
+interface TemplateCardProps {
+  definition: TemplateDefinition;
+  onSelect: (type: TemplateDefinition['type']) => void;
 }
 
 /**
@@ -18,23 +18,23 @@ interface SablonKartiProps {
  * dar ekranda satırı kendiliğinden kaydırır, kart hiçbir zaman 150dp'nin
  * altına düşmez.
  */
-export function SablonKarti({ tanim, onSec }: SablonKartiProps) {
+export function TemplateCard({ definition, onSelect }: TemplateCardProps) {
   return (
     <Pressable
-      onPress={() => onSec(tanim.tip)}
+      onPress={() => onSelect(definition.type)}
       className="flex-1 basis-[150px] items-center gap-2 rounded-lg border border-line bg-surface p-3"
     >
       <View className="h-[104px] w-full items-center justify-center rounded-md bg-canvas">
         <View style={{ width: 112, height: 76 }}>
-          <SablonOnizleme tip={tanim.tip} />
+          <TemplatePreview type={definition.type} />
         </View>
       </View>
 
-      <AppText varyant="govde" className="text-center text-[17px] font-sans-bold">
-        {tanim.ad}
+      <AppText variant="body" className="text-center text-[17px] font-sans-bold">
+        {definition.name}
       </AppText>
-      <AppText varyant="altBaslik" className="text-center text-[12.5px] text-text-muted">
-        {tanim.aciklama}
+      <AppText variant="subtitle" className="text-center text-[12.5px] text-text-muted">
+        {definition.description}
       </AppText>
     </Pressable>
   );

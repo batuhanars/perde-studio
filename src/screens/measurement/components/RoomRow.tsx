@@ -2,21 +2,22 @@ import { Alert, Pressable } from 'react-native';
 
 import { AppText } from '../../../components/ui/AppText';
 import { MaterialIcons } from '../../../components/ui/Icon';
-import { DOKUNMA } from '../../../theme/layout';
-import type { Oda } from '../../../domain/types';
+import { TOUCH } from '../../../theme/layout';
+import type { Room } from '../../../domain/types';
 
-interface OdaSatiriProps {
-  oda: Oda;
-  secili: boolean;
-  onSec: (id: string) => void;
-  onSil: (id: string) => void;
+interface RoomRowProps {
+  room: Room;
+  selected: boolean;
+  onSelect: (id: string) => void;
+  onDelete: (id: string) => void;
   /**
-   * "Adı Değiştir" seçildiğinde çağrılır. `OdaSatiri` yeniden adlandırma
-   * arayüzünü kendisi açmaz — bu odayı seçip tuval başlığını (`OdaBasligi`)
-   * düzenleme moduna alma işini `OlcuScreen` yapar (contract §7b-2: aynı iş
-   * iki ayrı yerde iki ayrı kodla yazılmaz, mevcut mekanizma kullanılır).
+   * "Adı Değiştir" seçildiğinde çağrılır. `RoomRow` yeniden adlandırma
+   * arayüzünü kendisi açmaz — bu odayı seçip tuval başlığını (`RoomTitle`)
+   * düzenleme moduna alma işini `MeasurementScreen` yapar (contract §7b-2:
+   * aynı iş iki ayrı yerde iki ayrı kodla yazılmaz, mevcut mekanizma
+   * kullanılır).
    */
-  onAdiDegistir: (id: string) => void;
+  onRename: (id: string) => void;
 }
 
 /**
@@ -33,44 +34,44 @@ interface OdaSatiriProps {
  * Unicode karakter (`✎`) kullanılmıyor, çünkü ağırlığı/dolgusu cihazdan
  * cihaza değişiyor ve sahibi içi dolu bir kalem istedi.
  */
-export function OdaSatiri({ oda, secili, onSec, onSil, onAdiDegistir }: OdaSatiriProps) {
-  function kaleneDokunuldu() {
-    Alert.alert(oda.kod, 'İsmini değiştirebilir ya da bu odayı silebilirsiniz.', [
-      { text: 'Adı Değiştir', onPress: () => onAdiDegistir(oda.id) },
-      { text: 'Odayı Sil', style: 'destructive', onPress: silmeyiOnayla },
+export function RoomRow({ room, selected, onSelect, onDelete, onRename }: RoomRowProps) {
+  function handlePencilPress() {
+    Alert.alert(room.name, 'İsmini değiştirebilir ya da bu odayı silebilirsiniz.', [
+      { text: 'Adı Değiştir', onPress: () => onRename(room.id) },
+      { text: 'Odayı Sil', style: 'destructive', onPress: confirmDelete },
       { text: 'Vazgeç', style: 'cancel' },
     ]);
   }
 
-  function silmeyiOnayla() {
+  function confirmDelete() {
     Alert.alert(
       'Oda silinsin mi?',
-      `"${oda.kod}" odası ve içindeki tüm pencereler, ölçüler kalıcı olarak silinecek.`,
+      `"${room.name}" odası ve içindeki tüm pencereler, ölçüler kalıcı olarak silinecek.`,
       [
         { text: 'Vazgeç', style: 'cancel' },
-        { text: 'Odayı Sil', style: 'destructive', onPress: () => onSil(oda.id) },
+        { text: 'Odayı Sil', style: 'destructive', onPress: () => onDelete(room.id) },
       ]
     );
   }
 
   return (
     <Pressable
-      onPress={() => onSec(oda.id)}
+      onPress={() => onSelect(room.id)}
       className={
-        secili
+        selected
           ? 'flex-row items-center justify-between border-l-4 border-primary bg-primary-light px-3'
           : 'flex-row items-center justify-between border-l-4 border-transparent px-3'
       }
-      style={{ minHeight: DOKUNMA.satirMin, maxHeight: DOKUNMA.satirMax }}
+      style={{ minHeight: TOUCH.rowMin, maxHeight: TOUCH.rowMax }}
     >
-      <AppText varyant="govde" className={secili ? 'font-sans-semibold text-primary-dark' : undefined}>
-        {oda.kod}
+      <AppText variant="body" className={selected ? 'font-sans-semibold text-primary-dark' : undefined}>
+        {room.name}
       </AppText>
 
       <Pressable
-        onPress={kaleneDokunuldu}
+        onPress={handlePencilPress}
         className="items-center justify-center rounded-full"
-        style={{ minWidth: DOKUNMA.satirMin, minHeight: DOKUNMA.satirMin }}
+        style={{ minWidth: TOUCH.rowMin, minHeight: TOUCH.rowMin }}
       >
         {/* `size` ikonun görsel glif boyutu — dokunma hedefi yukarıdaki
             Pressable'ın minWidth/minHeight'i ile ayrı garanti ediliyor

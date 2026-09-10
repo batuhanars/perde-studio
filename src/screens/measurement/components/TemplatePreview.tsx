@@ -1,9 +1,9 @@
 import { View } from 'react-native';
 
-import type { SablonTipi } from '../../../domain/types';
+import type { TemplateType } from '../../../domain/types';
 
-interface SablonOnizlemeProps {
-  tip: SablonTipi;
+interface TemplatePreviewProps {
+  type: TemplateType;
 }
 
 /**
@@ -11,16 +11,16 @@ interface SablonOnizlemeProps {
  * kaba** — gerçek geometri (ölçekli, orana göre) G3'ün işi; burada Skia yok,
  * yalnız birkaç `View` ile şablonun genel hissini veriyoruz.
  */
-export function SablonOnizleme({ tip }: SablonOnizlemeProps) {
-  switch (tip) {
-    case 'duz':
+export function TemplatePreview({ type }: TemplatePreviewProps) {
+  switch (type) {
+    case 'straight':
       return (
         <View className="h-full w-full items-center justify-center p-2">
           <View className="h-full w-full rounded-sm border-2 border-line-strong bg-surface" />
         </View>
       );
 
-    case 'balkon_kapili':
+    case 'balconyDoor':
       return (
         <View className="h-full w-full flex-row gap-1 p-2">
           <View className="h-full flex-1 rounded-sm border-2 border-line-strong bg-surface" />
@@ -28,7 +28,7 @@ export function SablonOnizleme({ tip }: SablonOnizlemeProps) {
         </View>
       );
 
-    case 'kademeli':
+    case 'stepped':
       return (
         <View className="h-full w-full flex-row items-end gap-1 p-2">
           <View className="h-full flex-1 rounded-sm border-2 border-line-strong bg-surface" />
@@ -36,7 +36,7 @@ export function SablonOnizleme({ tip }: SablonOnizlemeProps) {
         </View>
       );
 
-    case 'kose':
+    case 'corner':
       return (
         <View className="h-full w-full p-2">
           <View className="h-1/2 w-full rounded-sm border-2 border-line-strong bg-surface" />
@@ -44,7 +44,7 @@ export function SablonOnizleme({ tip }: SablonOnizlemeProps) {
         </View>
       );
 
-    case 'serbest':
+    case 'blank':
       return (
         <View className="h-full w-full items-center justify-center p-2">
           <View className="h-full w-full rounded-sm border-2 border-dashed border-line-strong" />

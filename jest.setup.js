@@ -3,7 +3,7 @@
  * taklitle değiştiriyor (`node_modules/expo-crypto/mocks/ExpoCrypto.ts`:
  * `randomUUID(): any {}`) — bu, HER ÇAĞRIDA `undefined` döner demek. Cihazda
  * native kripto çalıştığı için üretim kodu sağlam, ama test ortamında
- * `yeniId()` hep aynı (undefined) değeri üretiyordu; kimlik üreten her kodun
+ * `newId()` hep aynı (undefined) değeri üretiyordu; kimlik üreten her kodun
  * testi bu yüzden sessizce yanıltıcıydı (G1 denetimi, madde 3 — üç oda
  * ekleyip birini silince hepsi aynı id'yi taşıdığından `filter` üçünü de
  * sildi).

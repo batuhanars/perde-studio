@@ -1,4 +1,4 @@
-import type { GenislikParcasi, Olcu } from './types';
+import type { Measurement, WidthSegment } from './types';
 
 /**
  * Metni ölçüye çevirir. Ham `Number()` çağrısının tek meşru alternatifi budur;
@@ -15,18 +15,18 @@ import type { GenislikParcasi, Olcu } from './types';
  * - Boş / yalnız boşluk / yalnız ayraç → `null` (ölçü girilmedi, `0` değil).
  * - Negatif değer ölçü değildir → `null`.
  */
-export function parseNum(girdi: string): Olcu {
-  const temiz = girdi.trim().replace(',', '.');
+export function parseNum(input: string): Measurement {
+  const clean = input.trim().replace(',', '.');
 
-  if (temiz === '' || temiz === '.') return null;
+  if (clean === '' || clean === '.') return null;
 
   // Yalnız [rakam] veya [rakam].[rakam] kabul edilir. Bu kontrol olmadan
   // Number() "0x1f", "1e3", "Infinity" gibi girdileri sessizce sayıya çevirir;
   // tuş takımından bunlar gelmez ama fonksiyon tuş takımına özel değil.
-  if (!/^\d+(\.\d+)?$/.test(temiz)) return null;
+  if (!/^\d+(\.\d+)?$/.test(clean)) return null;
 
-  const sayi = Number(temiz);
-  return Number.isFinite(sayi) ? sayi : null;
+  const num = Number(clean);
+  return Number.isFinite(num) ? num : null;
 }
 
 /**
@@ -40,19 +40,19 @@ export function parseNum(girdi: string): Olcu {
  *   Kaç ölçünün eksik olduğunu kullanıcıya F0-11 özeti söyler.
  * - Boş parça listesi → `null` (henüz pencere kurulmamış, toplam `0` değil).
  */
-export function toplamGenislik(parcalar: readonly GenislikParcasi[]): Olcu {
-  if (parcalar.length === 0) return null;
+export function totalWidth(segments: readonly WidthSegment[]): Measurement {
+  if (segments.length === 0) return null;
 
-  let toplam = 0;
-  for (const parca of parcalar) {
-    if (parca.genislik === null) return null;
-    toplam += parca.genislik;
+  let total = 0;
+  for (const segment of segments) {
+    if (segment.width === null) return null;
+    total += segment.width;
   }
-  return toplam;
+  return total;
 }
 
 /** Tuş takımının tuttuğu giriş durumu (tasarımdaki `{a, op, b}` modeli). */
-export interface TusGirisi {
+export interface KeypadInput {
   /** Birinci terim, ham metin. */
   a: string;
   /** Satır içi toplama işareti; yoksa `null`. */
@@ -70,13 +70,13 @@ export interface TusGirisi {
  *   Tamam'a bastıysa niyeti 180'dir, ölçüyü silmek değil.
  * - Terimlerden biri ayrıştırılamıyorsa sonuç `null`.
  */
-export function hesaplaTusGirisi(giris: TusGirisi): Olcu {
-  const a = parseNum(giris.a);
+export function evaluateKeypadInput(input: KeypadInput): Measurement {
+  const a = parseNum(input.a);
 
-  if (giris.op === null) return a;
-  if (giris.b.trim() === '') return a;
+  if (input.op === null) return a;
+  if (input.b.trim() === '') return a;
 
-  const b = parseNum(giris.b);
+  const b = parseNum(input.b);
   if (a === null || b === null) return null;
 
   return a + b;

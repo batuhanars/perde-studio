@@ -1,9 +1,9 @@
-import { hesaplaTusGirisi, parseNum, toplamGenislik } from './olcu';
-import type { GenislikParcasi } from './types';
+import { evaluateKeypadInput, parseNum, totalWidth } from './measurement';
+import type { WidthSegment } from './types';
 
 /** Test kısalsın diye: sıra ve id testin konusu değil. */
-function parca(genislik: GenislikParcasi['genislik'], sira = 0): GenislikParcasi {
-  return { id: `p${sira}`, sira, ad: null, genislik };
+function segment(width: WidthSegment['width'], sortIndex = 0): WidthSegment {
+  return { id: `p${sortIndex}`, sortIndex, name: null, width };
 }
 
 describe('parseNum', () => {
@@ -37,10 +37,10 @@ describe('parseNum', () => {
   });
 
   it('asla NaN döndürmez — ayrıştırılamayan her girdi null', () => {
-    for (const girdi of ['abc', '1,5,5', '12a', '-', '.']) {
-      const sonuc = parseNum(girdi);
-      expect(sonuc).toBeNull();
-      expect(Number.isNaN(sonuc as number)).toBe(false);
+    for (const input of ['abc', '1,5,5', '12a', '-', '.']) {
+      const result = parseNum(input);
+      expect(result).toBeNull();
+      expect(Number.isNaN(result as number)).toBe(false);
     }
   });
 
@@ -56,50 +56,50 @@ describe('parseNum', () => {
   });
 });
 
-describe('toplamGenislik', () => {
+describe('totalWidth', () => {
   it("ustanın kağıdındaki gerçek pencereleri toplar", () => {
     // design/dc/BULGULAR.md'den doğrulanmış üç pencere
-    expect(toplamGenislik([parca(96, 0), parca(180, 1), parca(93, 2)])).toBe(369);
-    expect(toplamGenislik([parca(60, 0), parca(244, 1), parca(60, 2)])).toBe(364);
-    expect(toplamGenislik([parca(206, 0), parca(206, 1)])).toBe(412);
+    expect(totalWidth([segment(96, 0), segment(180, 1), segment(93, 2)])).toBe(369);
+    expect(totalWidth([segment(60, 0), segment(244, 1), segment(60, 2)])).toBe(364);
+    expect(totalWidth([segment(206, 0), segment(206, 1)])).toBe(412);
   });
 
   it('tek parça eksikse toplam null — kısmi toplam basmaz', () => {
-    expect(toplamGenislik([parca(96, 0), parca(null, 1), parca(93, 2)])).toBeNull();
+    expect(totalWidth([segment(96, 0), segment(null, 1), segment(93, 2)])).toBeNull();
   });
 
   it('boş parça listesinde null döner, 0 değil', () => {
-    expect(toplamGenislik([])).toBeNull();
+    expect(totalWidth([])).toBeNull();
   });
 
   it('ondalık parçaları toplar', () => {
-    expect(toplamGenislik([parca(96.5, 0), parca(93.5, 1)])).toBeCloseTo(190);
+    expect(totalWidth([segment(96.5, 0), segment(93.5, 1)])).toBeCloseTo(190);
   });
 });
 
-describe('hesaplaTusGirisi', () => {
+describe('evaluateKeypadInput', () => {
   it('satır içi toplamayı hesaplar — "180 artı 5 pay"', () => {
-    expect(hesaplaTusGirisi({ a: '180', op: '+', b: '5' })).toBe(185);
+    expect(evaluateKeypadInput({ a: '180', op: '+', b: '5' })).toBe(185);
   });
 
   it('işlem yoksa birinci terimi döndürür', () => {
-    expect(hesaplaTusGirisi({ a: '180', op: null, b: '' })).toBe(180);
+    expect(evaluateKeypadInput({ a: '180', op: null, b: '' })).toBe(180);
   });
 
   it('"180+" yarım kaldıysa 180 döndürür, ölçüyü düşürmez', () => {
-    expect(hesaplaTusGirisi({ a: '180', op: '+', b: '' })).toBe(180);
+    expect(evaluateKeypadInput({ a: '180', op: '+', b: '' })).toBe(180);
   });
 
   it('virgüllü terimleri toplar', () => {
-    expect(hesaplaTusGirisi({ a: '180,5', op: '+', b: '5' })).toBeCloseTo(185.5);
+    expect(evaluateKeypadInput({ a: '180,5', op: '+', b: '5' })).toBeCloseTo(185.5);
   });
 
   it('terimlerden biri ayrıştırılamazsa null döner', () => {
-    expect(hesaplaTusGirisi({ a: '', op: '+', b: '5' })).toBeNull();
-    expect(hesaplaTusGirisi({ a: '180', op: '+', b: 'abc' })).toBeNull();
+    expect(evaluateKeypadInput({ a: '', op: '+', b: '5' })).toBeNull();
+    expect(evaluateKeypadInput({ a: '180', op: '+', b: 'abc' })).toBeNull();
   });
 
   it('boş girişte null döner', () => {
-    expect(hesaplaTusGirisi({ a: '', op: null, b: '' })).toBeNull();
+    expect(evaluateKeypadInput({ a: '', op: null, b: '' })).toBeNull();
   });
 });

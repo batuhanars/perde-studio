@@ -7,7 +7,7 @@
  * - Başka hiçbir dönüşüm yapılmaz: usta ne yazdıysa o kalır (büyük/küçük harf,
  *   nokta gibi kısaltma işaretleri dokunulmadan korunur — "B.Ç.O" gibi).
  */
-export function gecerliOdaKodu(girdi: string): string | null {
-  const temiz = girdi.trim();
-  return temiz === '' ? null : temiz;
+export function normalizeRoomName(input: string): string | null {
+  const clean = input.trim();
+  return clean === '' ? null : clean;
 }

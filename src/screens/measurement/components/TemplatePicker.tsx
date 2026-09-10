@@ -2,16 +2,16 @@ import { Modal, Pressable, ScrollView, useWindowDimensions, View } from 'react-n
 
 import { AppText } from '../../../components/ui/AppText';
 import { MaterialIcons } from '../../../components/ui/Icon';
-import { SABLONLAR } from '../../../domain/sablon';
-import type { SablonTipi } from '../../../domain/types';
-import { clampGenislik, DOKUNMA, YERLESIM } from '../../../theme/layout';
-import { SablonKarti } from './SablonKarti';
+import { TEMPLATES } from '../../../domain/template';
+import type { TemplateType } from '../../../domain/types';
+import { clampWidth, LAYOUT, TOUCH } from '../../../theme/layout';
+import { TemplateCard } from './TemplateCard';
 
-interface SablonSeciciProps {
+interface TemplatePickerProps {
   visible: boolean;
-  onKapat: () => void;
-  /** Bir karta dokunulduğunda çağrılır. Seçici bunun ardından `onKapat` ile kapatılır. */
-  onSec: (tip: SablonTipi) => void;
+  onClose: () => void;
+  /** Bir karta dokunulduğunda çağrılır. Seçici bunun ardından `onClose` ile kapatılır. */
+  onSelect: (type: TemplateType) => void;
 }
 
 /**
@@ -23,28 +23,28 @@ interface SablonSeciciProps {
  * yazılmadı (gerekçe contract §7d: seçim zaten sonradan değiştirilebilir,
  * onay adımı hiçbir şeyi korumuyor).
  */
-export function SablonSecici({ visible, onKapat, onSec }: SablonSeciciProps) {
-  const { width: ekranGenisligi } = useWindowDimensions();
-  const seciciGenisligi = clampGenislik(ekranGenisligi, YERLESIM.sablonSecici);
+export function TemplatePicker({ visible, onClose, onSelect }: TemplatePickerProps) {
+  const { width: screenWidth } = useWindowDimensions();
+  const pickerWidth = clampWidth(screenWidth, LAYOUT.templatePicker);
 
-  function kartaDokunuldu(tip: SablonTipi) {
-    onSec(tip);
-    onKapat();
+  function handleCardSelect(type: TemplateType) {
+    onSelect(type);
+    onClose();
   }
 
   return (
-    <Modal visible={visible} transparent animationType="fade" onRequestClose={onKapat}>
+    <Modal visible={visible} transparent animationType="fade" onRequestClose={onClose}>
       <View className="flex-1 items-center justify-center bg-black/40">
         <View
           className="overflow-hidden rounded-[18px] bg-surface-raised"
-          style={{ width: seciciGenisligi, maxHeight: '85%' }}
+          style={{ width: pickerWidth, maxHeight: '85%' }}
         >
           <View className="flex-row items-center justify-between border-b border-line bg-white p-5">
-            <AppText varyant="baslik">Pencere Ekle · Şablon Seç</AppText>
+            <AppText variant="title">Pencere Ekle · Şablon Seç</AppText>
             <Pressable
-              onPress={onKapat}
+              onPress={onClose}
               className="items-center justify-center rounded-xl border border-line"
-              style={{ width: DOKUNMA.kapatmaDugmesi, height: DOKUNMA.kapatmaDugmesi }}
+              style={{ width: TOUCH.closeButton, height: TOUCH.closeButton }}
             >
               <MaterialIcons name="close" size={22} className="text-text-secondary" />
             </Pressable>
@@ -52,14 +52,14 @@ export function SablonSecici({ visible, onKapat, onSec }: SablonSeciciProps) {
 
           <ScrollView>
             <View className="flex-row flex-wrap gap-3.5 px-6 pb-2.5 pt-[22px]">
-              {SABLONLAR.map((tanim) => (
-                <SablonKarti key={tanim.tip} tanim={tanim} onSec={kartaDokunuldu} />
+              {TEMPLATES.map((definition) => (
+                <TemplateCard key={definition.type} definition={definition} onSelect={handleCardSelect} />
               ))}
             </View>
           </ScrollView>
 
           <View className="items-center border-t border-line p-3">
-            <AppText varyant="altBaslik" className="text-[13.5px] text-text-label">
+            <AppText variant="subtitle" className="text-[13.5px] text-text-label">
               Şablonu sonra değiştirebilirsin.
             </AppText>
           </View>

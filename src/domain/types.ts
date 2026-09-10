@@ -4,6 +4,9 @@
  * Kapsam kasıtlı olarak dar: Faz 0 sadece Ölçü Ekranı'nı (F0-1…F0-11) kapsıyor.
  * `musteri`, `siparis`, `kumas`, fiyat ve birim alanları Faz 1'in işi; buraya
  * şimdiden konmuyor. Veri RAM'de durur, kalıcılık yok.
+ *
+ * İsimlendirme: kod baştan sona İngilizce (contract §2b), `ProductType`
+ * değerleri hariç — onlar ustanın esnaf terimi, çevrilmez.
  */
 
 /**
@@ -17,47 +20,47 @@
  * Tuş takımındaki cm/mt geçişi yalnız **giriş** kolaylığıdır; girilen değer
  * santime çevrilip öyle saklanır, metre burada saklanmaz.
  */
-export type Olcu = number | null;
+export type Measurement = number | null;
 
 /** Pencere şablonu (F0-2). "Kavisli" burada yok — o bir şablon değil, işaret. */
-export type SablonTipi =
-  | 'duz'
-  | 'balkon_kapili'
-  | 'kademeli'
-  | 'kose'
-  | 'serbest';
+export type TemplateType =
+  | 'straight'
+  | 'balconyDoor'
+  | 'stepped'
+  | 'corner'
+  | 'blank';
 
 /** Pencereye düşen işaretler (isterler §5). */
-export type IsaretTipi = 'kavis' | 'centik' | 'kalorifer_payi' | 'esik';
+export type MarkType = 'curve' | 'notch' | 'radiatorGap' | 'sill';
 
-/** Ürün katmanı tipi (F0-8). */
-export type UrunTipi = 'tul' | 'fon' | 'stor' | 'plise' | 'kornis' | 'toplama';
+/** Ürün katmanı tipi (F0-8). ustanın esnaf terimi — çevrilmez (contract §2b). */
+export type ProductType = 'tul' | 'fon' | 'stor' | 'plise' | 'kornis' | 'toplama';
 
 /**
  * Genişlik parçası (F0-3). Toplam genişlik **saklanmaz**, parçalardan türetilir —
  * kağıttaki parantez içi sayı hesaplanan değerdir.
  */
-export interface GenislikParcasi {
+export interface WidthSegment {
   id: string;
-  sira: number;
+  sortIndex: number;
   /** Ustanın verdiği isim; yoksa arayüz "Parça 1" diye sıradan üretir. */
-  ad: string | null;
-  genislik: Olcu;
+  name: string | null;
+  width: Measurement;
 }
 
 /**
  * Yükseklik, **parça başına ayrı** girilir (F0-4) — zemin düz olmadığı için tek
  * "boy" alanı yok. Her nokta bir genişlik parçasına bağlıdır.
  */
-export interface YukseklikNoktasi {
+export interface HeightPoint {
   id: string;
-  parcaId: GenislikParcasi['id'];
-  yukseklik: Olcu;
+  segmentId: WidthSegment['id'];
+  height: Measurement;
 }
 
-export interface Isaret {
+export interface Mark {
   id: string;
-  tip: IsaretTipi;
+  type: MarkType;
 }
 
 /**
@@ -67,31 +70,31 @@ export interface Isaret {
  * pencerenin gerçek parçalarından üretilir. Konum tek seçimdir (tasarım
  * doğrulaması: `s.pos` tek değer tutuyor, çoklu seçim yok).
  */
-export type UrunKonumu =
-  | { tip: 'tam_genislik' }
-  | { tip: 'parca'; parcaId: GenislikParcasi['id'] };
+export type ProductPosition =
+  | { kind: 'fullWidth' }
+  | { kind: 'segment'; segmentId: WidthSegment['id'] };
 
 /** Ürün katmanı (F0-8, F0-9). Faz 0'da fiyat, kumaş ve miktar YOK. */
-export interface UrunKatmani {
+export interface ProductLayer {
   id: string;
-  tip: UrunTipi;
-  konum: UrunKonumu;
+  type: ProductType;
+  position: ProductPosition;
 }
 
-export interface Pencere {
+export interface Window {
   id: string;
-  sira: number;
-  sablonTipi: SablonTipi;
-  genislikParcalari: GenislikParcasi[];
-  yukseklikNoktalari: YukseklikNoktasi[];
-  isaretler: Isaret[];
-  urunKatmanlari: UrunKatmani[];
+  sortIndex: number;
+  templateType: TemplateType;
+  widthSegments: WidthSegment[];
+  heightPoints: HeightPoint[];
+  marks: Mark[];
+  productLayers: ProductLayer[];
 }
 
-/** Oda (F0-1). `kod` ustanın kısaltması: S1, S.O, M, B.Ç.O … */
-export interface Oda {
+/** Oda (F0-1). `name` ustanın kısaltması: S1, S.O, M, B.Ç.O … */
+export interface Room {
   id: string;
-  sira: number;
-  kod: string;
-  pencereler: Pencere[];
+  sortIndex: number;
+  name: string;
+  windows: Window[];
 }

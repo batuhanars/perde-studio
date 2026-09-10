@@ -1,17 +1,17 @@
 import { Pressable, View } from 'react-native';
 
 import { AppText } from '../../../components/ui/AppText';
-import { DOKUNMA } from '../../../theme/layout';
+import { TOUCH } from '../../../theme/layout';
 
-interface OdaEkleProps {
-  onEkle: () => void;
+interface AddRoomButtonProps {
+  onPress: () => void;
 }
 
 /**
  * Oda ekleme — tek dokunuş, hiçbir şey sormaz (contract §7b, sahibi kararı
  * 2026-09-10). Metin girişi, hazır kod çipi, modal yok; oda anında `Oda N`
  * adıyla oluşur ve seçili olur. İsimlendirme sonradan, orta tuval alanının
- * üstündeki başlıktan yapılır (`OdaBasligi`).
+ * üstündeki başlıktan yapılır (`RoomTitle`).
  *
  * Görünüm design/dc/Perde Olcu Ekrani.dc.html satır 73-76'dan (PM ölçtü):
  * sol panelin altında ayrı bölme, üstünde ince ayırıcı; buton tam genişlik,
@@ -19,18 +19,18 @@ interface OdaEkleProps {
  * ayırıcı için tasarımın #E6EBEC'ine en yakın mevcut token (bkz. `oda-ekle-*`
  * için tailwind.config.js — o iki ton palette'te olmadığı için yeni açıldı).
  */
-export function OdaEkle({ onEkle }: OdaEkleProps) {
+export function AddRoomButton({ onPress }: AddRoomButtonProps) {
   return (
     <View className="border-t border-line-softer pb-4 pt-3 px-3.5">
       <Pressable
-        onPress={onEkle}
+        onPress={onPress}
         className="flex-row items-center justify-center gap-2 rounded-xl border-2 border-dashed border-oda-ekle-border bg-oda-ekle-bg"
-        style={{ minHeight: DOKUNMA.butonMin, maxHeight: DOKUNMA.butonMax }}
+        style={{ minHeight: TOUCH.buttonMin, maxHeight: TOUCH.buttonMax }}
       >
-        <AppText varyant="govde" className="font-sans-bold text-lg text-primary-dark">
+        <AppText variant="body" className="font-sans-bold text-lg text-primary-dark">
           +
         </AppText>
-        <AppText varyant="govde" className="font-sans-bold text-primary-dark">
+        <AppText variant="body" className="font-sans-bold text-primary-dark">
           Oda Ekle
         </AppText>
       </Pressable>
