@@ -93,6 +93,23 @@ export interface KeypadInput {
 }
 
 /**
+ * Tuş takımı girişi hiç dokunulmamış mı (F0-7, contract §7f — G4b
+ * düzeltmesi)? `a` boş ve satır içi toplama başlamamışsa (`op === null`)
+ * usta hiçbir şey yazmamış demektir.
+ *
+ * Bu, "Tamam"a boş girişle basılırsa saklı değerin KORUNMASI gerektiğini
+ * belirlemek için var: tuş takımı artık ön-doldurma yapmadan boş açılıyor
+ * (G4'te alanın mevcut değeri `a`ya yazılıyordu; bu, alanda `9` varken usta
+ * `6` yazınca sessizce `96`ya dönüşen — fark edilmeyen yanlış bir ölçü —
+ * riski taşıyordu). Ön-doldurma kalkınca "hiçbir şey yazmadan Tamam"ın ne
+ * yapacağı ayrıca tanımlanmalı: veri silmemeli. Aynı ilke oda adı
+ * ekleme akışında da var (§7b: boş ad mevcut adı korur).
+ */
+export function isEmptyKeypadInput(input: KeypadInput): boolean {
+  return input.a === '' && input.op === null;
+}
+
+/**
  * Satır içi toplama (F0-7): "180 artı 5 pay" → 185.
  *
  * Sözleşme:

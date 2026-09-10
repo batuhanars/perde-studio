@@ -1,6 +1,7 @@
 import {
   evaluateKeypadInput,
   evaluateKeypadInputInUnit,
+  isEmptyKeypadInput,
   parseNum,
   segmentDisplayWeights,
   totalWidth,
@@ -170,5 +171,19 @@ describe('evaluateKeypadInputInUnit (F0-7, contract §7f — cm/mt sırası)', (
     expect(result).not.toBeNull();
     expect(Number.isNaN(result)).toBe(false);
     expect(result).toBeCloseTo(560);
+  });
+});
+
+describe('isEmptyKeypadInput (F0-7, contract §7f — G4b: boş girişte Tamam saklı değeri korur)', () => {
+  it('hiçbir şey yazılmamışsa true döner', () => {
+    expect(isEmptyKeypadInput({ a: '', op: null, b: '' })).toBe(true);
+  });
+
+  it('birinci terime bir şey yazılmışsa false döner', () => {
+    expect(isEmptyKeypadInput({ a: '9', op: null, b: '' })).toBe(false);
+  });
+
+  it('satır içi toplama başlamışsa (op ayarlı) false döner — a boş olsa da', () => {
+    expect(isEmptyKeypadInput({ a: '', op: '+', b: '' })).toBe(false);
   });
 });

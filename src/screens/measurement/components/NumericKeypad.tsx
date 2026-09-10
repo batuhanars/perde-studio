@@ -5,6 +5,7 @@ import { AppText } from '../../../components/ui/AppText';
 import {
   evaluateKeypadInput,
   evaluateKeypadInputInUnit,
+  isEmptyKeypadInput,
   type KeypadInput,
   type LengthUnit,
 } from '../../../domain/measurement';
@@ -15,7 +16,11 @@ import { computeKeypadPosition, type Rect } from './keypadPosition';
 interface NumericKeypadProps {
   /** Alan etiketi — örn. "Parça 1". */
   fieldLabel: string;
-  /** Alanın DÜZENLEME ÖNCESİ değeri — açılışta girişe ön-doldurulur (`⌫` ile düzeltilebilsin diye). */
+  /**
+   * Alanın DÜZENLEME ÖNCESİ (saklı) değeri. Girişe ÖN-DOLDURULMAZ (G4b
+   * düzeltmesi) — giriş boşken bu değer yalnız soluk tonda REFERANS olarak
+   * gösterilir, usta neyin yerine yazdığını görsün diye.
+   */
   currentValue: Measurement;
   /** Düzenlenen alanın `measureInWindow` ile ölçülen ekran dikdörtgeni. */
   fieldRect: Rect;
@@ -57,9 +62,9 @@ const KEY_ROWS: ReadonlyArray<ReadonlyArray<{ label: string; kind: KeyKind }>> =
 /** Ekran kenarından bırakılan pay (dp) — contract bunun tam değerini vermiyor, DEV kararı. */
 const EDGE_MARGIN = 16;
 
-/** Sayıyı giriş kutusuna geri yazarken kullanılan biçim — virgül ondalık (Türkçe), `parseNum`in kabul ettiği ters işlem. */
-function formatForInput(value: Measurement): string {
-  return value === null ? '' : String(value).replace('.', ',');
+/** Saklı değeri REFERANS satırında göstermek için biçim — virgül ondalık (Türkçe), `parseNum`in kabul ettiği ters işlem. */
+function formatReference(value: Measurement): string {
+  return value === null ? '?' : String(value).replace('.', ',');
 }
 
 /**
@@ -80,11 +85,20 @@ function formatForInput(value: Measurement): string {
  * `evaluateKeypadInput` ile hesaplanır, SONRA ×100 yapılır
  * (`evaluateKeypadInputInUnit`). Birim değişimi zaten yazılmış rakamları
  * GERİYE DÖNÜK çevirmez, yalnız `Tamam`daki son dönüşümü etkiler.
+ *
+ * **Ön-doldurma YOK (G4b düzeltmesi).** İlk sürüm alanın mevcut değerini
+ * girişe ön-dolduruyordu ("⌫" ile tek basamak düzeltme kolay olsun diye) —
+ * ama bu sessiz bir ölçü hatası riski taşıyordu: alanda `9` varken usta
+ * `6` yazarsa sonuç `96` olur, makul görünen ama YANLIŞ bir ölçü (oda adı
+ * ekleme akışındaki `Oda 1Salon` hatasıyla aynı sınıf). Tuş takımı artık
+ * her zaman BOŞ girişle açılır; saklı değer yalnız referans satırında
+ * soluk tonda gösterilir (`isEmptyKeypadInput` `true` iken). Boş girişle
+ * `Tamam`a basmak saklı değeri KORUR, silmez.
  */
 export function NumericKeypad({ fieldLabel, currentValue, fieldRect, onSubmit, onClose }: NumericKeypadProps) {
   const { width: screenWidth, height: screenHeight } = useWindowDimensions();
 
-  const [a, setA] = useState(() => formatForInput(currentValue));
+  const [a, setA] = useState('');
   const [op, setOp] = useState<KeypadInput['op']>(null);
   const [b, setB] = useState('');
   const [unit, setUnit] = useState<LengthUnit>('cm');
@@ -120,8 +134,12 @@ export function NumericKeypad({ fieldLabel, currentValue, fieldRect, onSubmit, o
       return;
     }
     if (label === 'Tamam') {
-      const value = evaluateKeypadInputInUnit({ a, op, b }, unit);
-      onSubmit(value);
+      // G4b: hiçbir şey yazılmadan Tamam'a basılırsa saklı değer KORUNUR —
+      // "açtım, bir şey yazmadım" veri silmemeli.
+      if (!isEmptyKeypadInput({ a, op, b })) {
+        const value = evaluateKeypadInputInUnit({ a, op, b }, unit);
+        onSubmit(value);
+      }
       onClose();
       return;
     }
@@ -130,11 +148,15 @@ export function NumericKeypad({ fieldLabel, currentValue, fieldRect, onSubmit, o
     else setA((prev) => prev + label);
   }
 
-  const empty = a === '' && op === null;
+  const empty = isEmptyKeypadInput({ a, op, b });
   const liveSum = op !== null && b !== '' ? evaluateKeypadInput({ a, op, b }) : null;
-  const display = empty ? '?' : op !== null ? `${a} + ${b}${liveSum !== null ? ` = ${liveSum}` : ''}` : a;
+  // Bos iken canli girisin yerine SAKLI deger referans olarak gosterilir
+  // (soluk tonda, asagida) — usta neyin yerine yazdigini gorsun (G4b).
+  const display = empty ? formatReference(currentValue) : op !== null ? `${a} + ${b}${liveSum !== null ? ` = ${liveSum}` : ''}` : a;
   const hint = empty
-    ? 'Boş bırakılan ölçüler soru işareti olarak işaretlenir, sonra doldurabilirsin.'
+    ? currentValue === null
+      ? 'Boş bırakılan ölçüler soru işareti olarak işaretlenir, sonra doldurabilirsin.'
+      : 'Yeni bir değer yazın — hiçbir şey yazmadan Tamam\'a basarsanız mevcut değer korunur.'
     : op !== null
       ? 'Toplama işlemi · Tamam deyince sonuç yazılır.'
       : 'Ölçü santimetre olarak kaydedilir.';
@@ -151,8 +173,16 @@ export function NumericKeypad({ fieldLabel, currentValue, fieldRect, onSubmit, o
   return (
     <Modal transparent visible animationType="fade" onRequestClose={onClose}>
       <View style={{ flex: 1 }}>
-        {/* Arka perde — dokununca kapanır (contract §7f). */}
-        <Pressable onPress={onClose} className="absolute inset-0 bg-overlay/28" />
+        {/* Arka perde — dokununca kapanır (contract §7f). Cihazda
+            NativeWind'in `bg-overlay/28` opaklık-değiştiricisi beklenen
+            kararmayı üretmedi (perde görünmüyordu, yalnız dokunma hedefi
+            vardı) — güvenilir render için düz `rgba(...)` inline style'a
+            geçildi. `overlay` (#0E201F) token'ı yine tek kaynak; buradaki
+            değer o tokenin birebir rgba karşılığı. */}
+        <Pressable
+          onPress={onClose}
+          style={{ position: 'absolute', top: 0, left: 0, right: 0, bottom: 0, backgroundColor: 'rgba(14, 32, 31, 0.28)' }}
+        />
 
         {/* Kutu — arka perdenin kardeşi (üstünde), boş alanına dokunmak
             perdeye düşmesin diye no-op Pressable ile sarıldı. */}
@@ -183,8 +213,12 @@ export function NumericKeypad({ fieldLabel, currentValue, fieldRect, onSubmit, o
               <AppText
                 variant="measurement"
                 className={
+                  // Bos: SAKLI degerin soluk/referans gorunumu — kucuk
+                  // punto + %60 opaklik, aktif yazidan gorsel olarak
+                  // acikca ayrissin (G4b: "usta neyin yerine yazdigini
+                  // gorsun").
                   empty
-                    ? `font-num-bold text-eksik-text ${op !== null ? 'text-[34px]' : 'text-[44px]'}`
+                    ? `font-num-bold text-[28px] opacity-60 ${currentValue !== null ? 'text-text-muted' : 'text-eksik-text'}`
                     : `font-num-bold text-text ${op !== null ? 'text-[34px]' : 'text-[44px]'}`
                 }
               >
@@ -193,7 +227,7 @@ export function NumericKeypad({ fieldLabel, currentValue, fieldRect, onSubmit, o
               <AppText
                 variant="subtitle"
                 className={
-                  empty
+                  empty && currentValue === null
                     ? 'max-w-[300px] text-[12.5px] leading-[1.3] text-eksik-hint'
                     : 'max-w-[300px] text-[12.5px] leading-[1.3] text-text-label'
                 }
