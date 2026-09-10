@@ -20,12 +20,17 @@ import { OdaListesi } from './components/OdaListesi';
  * odaklanır). Bu yalnız geçici UI durumu — domain store'a girmez (contract
  * §1) — bu yüzden `OdaListesi` ile `OdaBasligi` birbirini tanımadan,
  * `OlcuScreen` üzerinden haberleşiyor.
+ *
+ * Aynı mekanizma, oda satırındaki kalem ikonundan gelen "Adı Değiştir" için
+ * de kullanılıyor (contract §7b-2) — yeni bir düzenleme yolu açmak yerine
+ * odayı seçip aynı `odaklanacakOdaId` sinyalini veriyoruz.
  */
 export function OlcuScreen() {
   const [kapsayiciGenislik, setKapsayiciGenislik] = useState(0);
   const [odaklanacakOdaId, setOdaklanacakOdaId] = useState<string | null>(null);
 
   const odaEkle = useOlcuStore((state) => state.odaEkle);
+  const odaSec = useOlcuStore((state) => state.odaSec);
 
   function onDuzenLayout(olay: LayoutChangeEvent) {
     setKapsayiciGenislik(olay.nativeEvent.layout.width);
@@ -36,13 +41,19 @@ export function OlcuScreen() {
     setOdaklanacakOdaId(id);
   }
 
+  /** Oda satırındaki kalemden "Adı Değiştir" — odayı seçer, aynı odaklanma sinyalini verir. */
+  function adiDegistirIcinSecVeOdakla(id: string) {
+    odaSec(id);
+    setOdaklanacakOdaId(id);
+  }
+
   const odaListesiGenislik = clampGenislik(kapsayiciGenislik, YERLESIM.odaListesi);
   const ozellikPaneliGenislik = clampGenislik(kapsayiciGenislik, YERLESIM.ozellikPaneli);
 
   return (
     <View className="flex-1 flex-row bg-page" onLayout={onDuzenLayout}>
       <View style={{ width: odaListesiGenislik }}>
-        <OdaListesi onOdaEkle={odaEkleVeOdakla} />
+        <OdaListesi onOdaEkle={odaEkleVeOdakla} onAdiDegistir={adiDegistirIcinSecVeOdakla} />
       </View>
 
       <View className="flex-1 bg-canvas">

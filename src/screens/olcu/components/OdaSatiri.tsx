@@ -1,4 +1,4 @@
-import { Pressable, View } from 'react-native';
+import { Alert, Pressable } from 'react-native';
 
 import { AppText } from '../../../components/ui/AppText';
 import { DOKUNMA } from '../../../theme/layout';
@@ -9,10 +9,45 @@ interface OdaSatiriProps {
   secili: boolean;
   onSec: (id: string) => void;
   onSil: (id: string) => void;
+  /**
+   * "Adı Değiştir" seçildiğinde çağrılır. `OdaSatiri` yeniden adlandırma
+   * arayüzünü kendisi açmaz — bu odayı seçip tuval başlığını (`OdaBasligi`)
+   * düzenleme moduna alma işini `OlcuScreen` yapar (contract §7b-2: aynı iş
+   * iki ayrı yerde iki ayrı kodla yazılmaz, mevcut mekanizma kullanılır).
+   */
+  onAdiDegistir: (id: string) => void;
 }
 
-/** Tek oda satırı — kaydırılabilir oda listesindeki bir öğe. Seçiliyse görsel olarak belli. */
-export function OdaSatiri({ oda, secili, onSec, onSil }: OdaSatiriProps) {
+/**
+ * Tek oda satırı — kaydırılabilir oda listesindeki bir öğe. Seçiliyse görsel
+ * olarak belli.
+ *
+ * Sağdaki kalem ikonu (contract §7b-2, sahibi kararı 2026-09-10): sık ve
+ * zararsız iş (isim düzeltme) ile nadir ve yıkıcı iş (silme) artık aynı
+ * dokunuşta değil. Kalem tek dokunuşla siLMEZ — üç seçenekli bir `Alert`
+ * açar; silme ikinci bir onay ister ve onay metni neyin gideceğini söyler.
+ * Özel bir menü component'i yazılmadı, RN'in kendi `Alert`'i kullanıldı.
+ */
+export function OdaSatiri({ oda, secili, onSec, onSil, onAdiDegistir }: OdaSatiriProps) {
+  function kaleneDokunuldu() {
+    Alert.alert(oda.kod, undefined, [
+      { text: 'Adı Değiştir', onPress: () => onAdiDegistir(oda.id) },
+      { text: 'Odayı Sil', style: 'destructive', onPress: silmeyiOnayla },
+      { text: 'Vazgeç', style: 'cancel' },
+    ]);
+  }
+
+  function silmeyiOnayla() {
+    Alert.alert(
+      'Oda silinsin mi?',
+      `"${oda.kod}" odası ve içindeki tüm pencereler, ölçüler kalıcı olarak silinecek.`,
+      [
+        { text: 'Vazgeç', style: 'cancel' },
+        { text: 'Odayı Sil', style: 'destructive', onPress: () => onSil(oda.id) },
+      ]
+    );
+  }
+
   return (
     <Pressable
       onPress={() => onSec(oda.id)}
@@ -28,15 +63,13 @@ export function OdaSatiri({ oda, secili, onSec, onSil }: OdaSatiriProps) {
       </AppText>
 
       <Pressable
-        onPress={() => onSil(oda.id)}
-        hitSlop={10}
-        className="items-center justify-center rounded-full px-2 py-1"
+        onPress={kaleneDokunuldu}
+        className="items-center justify-center rounded-full"
+        style={{ minWidth: DOKUNMA.satirMin, minHeight: DOKUNMA.satirMin }}
       >
-        <View>
-          <AppText varyant="etiket" className="normal-case text-text-muted">
-            Sil
-          </AppText>
-        </View>
+        <AppText varyant="govde" className="text-text-muted">
+          ✎
+        </AppText>
       </Pressable>
     </Pressable>
   );

@@ -33,11 +33,11 @@
 
 ### G1c — Kalem ikonu + güvenli silme (F0-1, sahibi kararı 2026-09-10)
 
-- [ ] Satırdaki `Sil` yazısı kalem ikonuyla değişir, dokunma hedefi en az 44dp
-- [ ] Kalem → üç seçenekli `Alert`: Adı Değiştir · Odayı Sil · Vazgeç
-- [ ] "Adı Değiştir" odayı seçer ve tuval başlığını düzenleme moduna alır (mevcut mekanizma)
-- [ ] "Odayı Sil" ikinci onay sorar; metin oda **ve içindeki ölçülerin** gideceğini söyler
-- [ ] Başlığa doğrudan dokunma hızlı yol olarak kalır
+- [x] Satırdaki `Sil` yazısı kalem ikonuyla değişir, dokunma hedefi en az 44dp
+- [x] Kalem → üç seçenekli `Alert`: Adı Değiştir · Odayı Sil · Vazgeç
+- [x] "Adı Değiştir" odayı seçer ve tuval başlığını düzenleme moduna alır (mevcut mekanizma)
+- [x] "Odayı Sil" ikinci onay sorar; metin oda **ve içindeki ölçülerin** gideceğini söyler
+- [x] Başlığa doğrudan dokunma hızlı yol olarak kalır
 
 ### G2 — Şablon seçici → pencere ekleme (F0-2)
 

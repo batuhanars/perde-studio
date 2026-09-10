@@ -13,13 +13,19 @@ interface OdaListesiProps {
    * `OdaListesi` `OdaBasligi`'yı tanımaz.
    */
   onOdaEkle: () => void;
+  /**
+   * Bir odanın "Adı Değiştir" seçeneği seçildiğinde çağrılır (contract
+   * §7b-2). Aynı sebeple `OlcuScreen`'den geliyor: odayı seçip tuval
+   * başlığını odaklama işi orada, tek yerde yapılıyor.
+   */
+  onAdiDegistir: (id: string) => void;
 }
 
 /**
  * Sol oda listesi (F0-1). Kaydırılabilir — 10 odalı bir ev senaryosu gerçek
  * (görüşme notu), sabit yükseklikli liste değil.
  */
-export function OdaListesi({ onOdaEkle }: OdaListesiProps) {
+export function OdaListesi({ onOdaEkle, onAdiDegistir }: OdaListesiProps) {
   const odalar = useOlcuStore((state) => state.odalar);
   const seciliOdaId = useOlcuStore((state) => state.seciliOdaId);
   const odaSil = useOlcuStore((state) => state.odaSil);
@@ -44,6 +50,7 @@ export function OdaListesi({ onOdaEkle }: OdaListesiProps) {
               secili={oda.id === seciliOdaId}
               onSec={odaSec}
               onSil={odaSil}
+              onAdiDegistir={onAdiDegistir}
             />
           ))
         )}
