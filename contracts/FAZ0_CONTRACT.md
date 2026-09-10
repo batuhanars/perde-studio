@@ -362,6 +362,55 @@ sadece sahada her pencere için fazladan bir dokunuş ekliyor. Oda ekleme karar�
 tutarlı (§7b: tek dokunuş, soru sorma). **Süre testinde ustanın tepkisine göre gözden
 geçirilecek.**
 
+## 7e. G3 — Ölçekli render, `?` ve dokunma katmanı
+
+### Katman ayrımı (contract §1'in uygulaması)
+
+- **Skia çizer:** pencere çerçevesi, parçalar arası dikey ayırıcılar, ürün katmanı
+  geometrisi (G6). Yani **şekil**.
+- **RN çizer:** her sayı, her `?`, dokunulabilir hedefler. `<Canvas>`'ın üstünde
+  `pointerEvents="box-none"` bir `View`, içinde mutlak konumlu `Pressable`'lar.
+- Sayıları Skia `Text` ile çizmek ve hit-test'i elle yazmak **yasak** — F0-10'un 44dp
+  hedefi, basılı durum ve G4'te tuş takımının konum hesabı bu ayrımdan geliyor.
+
+### Ölçek kuralı
+
+Parçalar gerçek orana göre çizilir (F0-5, `flex: 96 / 180 / 93` mantığı doğrulandı).
+
+**Girilmemiş parça sorunu:** `null` genişlikli bir parçanın oranı yoktur. Kural:
+
+- Girilmiş parçalar kendi değerleriyle ağırlıklanır.
+- **Girilmemiş parça, girilmiş olanların ortalaması kadar ağırlık alır.**
+- Hiçbiri girilmemişse hepsi eşit bölünür.
+
+> Bu bir **gösterim sezgisidir, sektör kuralı değil** — §7.2'nin yasakladığı türden bir
+> iş kuralı uydurma değil. Amaç: usta 96 yazdığında o parçanın anında tepki vermesi, ama
+> boş parçaların sıfıra çökmemesi. Tek yerde dursun, süre testinde gözden geçirilecek.
+
+### Toplam genişlik
+
+F0-3: **otomatik, parantez içinde, kağıttaki konumda.** `totalWidth()` kullanılır —
+elle toplama yazılmaz. Parçalardan biri boşsa toplam `?` görünür (§8'deki açık soru;
+davranış değiştirilmez).
+
+### Boş ölçü gösterimi (F0-6)
+
+- Boş alan otomatik `?` basar. **Kullanıcı `?` giremez.**
+- Kehribar token seti (`eksik-*`). **Kırmızı/hata tonu kullanılmaz** — eksik ölçü hata
+  değil hatırlatma.
+
+### Tuval yerleşimi (tasarımdan)
+
+`Perde Olcu Ekrani.dc.html`: tuval alanı iç boşluk **56/92/40/36**, pencereler arası
+aralık **96**, ortalanmış. Pencere kutusu uygun alana sığacak şekilde ölçeklenir.
+Odadaki **bütün** pencereler çizilir; sığmazsa satır kaydırır.
+
+### G3'te OLMAYACAK
+
+Ölçü **girişi** yok (G4 tuş takımı), parça ekle/sil/sırala yok (G5), yükseklik yok
+(G5 — `HeightPoint`'ler henüz üretilmiyor), ürün katmanı yok (G6), işaret yok (G7).
+Sayıya dokunmak G3'te yalnız **görsel seçim** yapar; düzenleme G4'te bağlanır.
+
 ## 8. Açık sorular — dev karar VERMEZ, PM'e yönlendirir
 
 - [ ] **Kısmi toplam gösterimi.** `toplamGenislik` şu an bir parça boşsa `null` döndürüyor
