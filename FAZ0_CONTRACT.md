@@ -1,0 +1,142 @@
+# Faz 0 Contract — Ölçü Ekranı
+
+> **Bu dosya dev session'ın tek doğruluk kaynağıdır.** PM (Opus) yazar, dev (Sonnet) uygular.
+> Contract dışına çıkma ihtiyacı doğarsa **kod yazmayı durdur, PM'e dön.** Sapma yapma.
+> Çelişki sırası: bu contract → `knowledge/projects/perde-app/perde-app-teknik-isterler.md` → `design/dc/BULGULAR.md` → `design/dc/*.dc.html`.
+
+## 0. Kapsam sınırı
+
+Faz 0 **sadece Ölçü Ekranı**: F0-1 … F0-11. Listede olmayan hiçbir şey eklenmez.
+
+**YAZILMAYACAK:** kalıcılık, giriş/auth, müşteri, sipariş, kumaş kataloğu, fiyat, PDF,
+senkron, ayarlar, navigasyon (tek ekran var), `supabase-js`, analytics, tema geçişi.
+Veri RAM'de durur, uygulama kapanınca gider. **Bu kasıtlı, eksiklik değil.**
+
+Faz 0 bitince kod durur; ustayla kronometreli süre testi yapılır. Bu yüzden her karar
+**sahada ayakta, kirli parmakla hız** ölçütüne göre verilir; görsel cila ikincil.
+
+## 1. Kilitli mimari kararlar — tartışma yok
+
+| Konu | Karar |
+|---|---|
+| Tuval | **Skia geometri çizer, sayılar üstte RN katmanı.** Pencere/parça/ürün geometrisi `<Canvas>` içinde; her ölçü sayısı üstte `pointerEvents="box-none"` bir `View` içinde mutlak konumlu `Pressable`. Sayıları Skia `Text` ile çizip hit-test elle yazmak **reddedildi.** |
+| State | **Zustand**, `src/store/olcuStore.ts`. Ekran ve component `useState` ile domain verisi tutmaz. Ekran dosyası state yönetmez, sadece compose eder. |
+| Stil | **NativeWind `className`**, `StyleSheet` değil. Renk/spacing **`tailwind.config.js` token'larından**; hex veya sabit sayı yazma. Kaçış kapısı yalnız runtime-hesaplı stil (ölçülen konum, oran) — orada inline `style` objesi serbest. |
+| Ölçü ayrıştırma | **`parseNum` tek yol.** Kod tabanında başka `Number(...)` ile ölçü ayrıştırılmaz. |
+| Ölçü birimi | Saklama **santim**. cm/mt geçişi yalnız giriş kolaylığı; girilen değer santime çevrilip saklanır. |
+| Boş ölçü | **`null`**, `0` değil. Ekranda `?`. "Sil" tuşu alanı boşaltır. |
+| Kimlik | `src/lib/id.ts` → `expo-crypto`'nun `randomUUID()`. `Math.random`, sayaç veya index-as-key yok. |
+| Yerleşim | **Oran, piksel sabiti değil.** Ölçüler `src/theme/layout.ts`'ten gelir. |
+
+## 2. Dosya yerleşimi
+
+Yeni dosya açarken bu ağaca uy. Inline component yazma; ekrana özel component'lar
+`screens/olcu/components/` altında **ayrı dosyalarda**. Birden fazla yerde kullanılan
+primitive `src/components/ui/`.
+
+```
+src/
+├── domain/
+│   ├── types.ts          # VAR — dokunmadan önce oku, tip eklemek gerekirse PM'e sor
+│   ├── olcu.ts           # VAR — parseNum, toplamGenislik, hesaplaTusGirisi
+│   ├── olcu.test.ts      # VAR
+│   └── sablon.ts         # G2: şablon tanımları (şablon -> parça sayısı/oranları)
+├── store/
+│   └── olcuStore.ts      # Zustand
+├── lib/
+│   └── id.ts             # yeniId()
+├── theme/
+│   └── layout.ts         # yerleşim oranları ve dokunma hedefi sabitleri
+├── components/ui/
+│   ├── AppText.tsx       # tipografi token'ı tek yerden
+│   └── AppButton.tsx
+└── screens/olcu/
+    ├── OlcuScreen.tsx    # SADECE compose eder
+    └── components/       # OdaListesi, Tuval, TusTakimi, OzellikPaneli, ...
+```
+
+## 3. Yerleşim oranları (tasarımdan çıkarıldı, göz kararı değil)
+
+Tasarım çerçevesi **1366x1024** (iPad yatay). Hedef cihaz Android tablet; test AVD'si
+**1280x800 dp**. Bu yüzden değerler **oran + sınır** olarak yazılır:
+
+| Bölge | Tasarım | Oran | Sınır |
+|---|---|---|---|
+| Sol oda listesi | 240px | %17,6 | en az 200dp, en çok 280dp |
+| Orta tuval | 806px | %59 | kalan alan (`flex-1`) |
+| Sağ özellik paneli | 320px | %23,4 | en az 260dp, en çok 360dp; **0'a katlanabilir** |
+| Şablon seçici | 980px | %71,7 | en çok 980dp |
+| Tuş takımı kutusu | 520px | %38 | en çok 520dp |
+
+**Dokunma hedefleri (F0-10, en az 44pt kuralı):** ürün tipi 80 · tuş takımı tuşu **74**
+(isterler "76" diyor, HTML `keyStyle` 74 — **74 doğru**) · buton 52-56 · çip/oda satırı 44-52.
+
+Üç parçalı düzen dar ekranda bozulmamalı. `width: 240` gibi sabit yazma; `layout.ts`'teki
+oranı kullan ve sınırlarla kırp.
+
+## 4. Renk ve tipografi
+
+Hepsi `tailwind.config.js`'te tanımlı, token adıyla kullanılacak:
+
+- Birincil: `primary` / `primary-dark` / `primary-light` / `primary-border`
+- Metin: `text` / `text-secondary` / `text-muted` / `text-label`
+- Yüzey: `surface` / `surface-alt` / `surface-raised`, kenar `line` / `line-strong` / `line-soft`
+- Zemin: `canvas` (tuval), `page` (sayfa)
+- **Eksik ölçü: `eksik-*` kehribar seti.** Kırmızı/hata tonu **kullanma** — eksik ölçü hata
+  değil hatırlatma (F0-11).
+- Ürün rozetleri: `tul` / `fon` / `stor` / `plise` / `kornis` (`-bg`, `-fg`)
+
+Font: gövde `font-sans/medium/semibold/bold` (Barlow). **Rakamlar `font-num*`**
+(Barlow Semi Condensed) — ölçü sayıları bu ailede yazılır. Fontlar `expo-font` +
+`@expo-google-fonts/*` ile yüklenir; yüklenmeden ekran render edilmez.
+
+## 5. Kırmızı çizgiler (ihlal = ürün bozulur)
+
+1. **Çizimden VERİ çıkar, resim değil.** Serbest vektör editörü değil, **parametrik pencere
+   kurucusu**. Usta elle çizmez; şablon basılır, sayı girilir, render ölçekli üretilir.
+   Snapshot/PNG üretme, path düzenleme aracı yazma.
+2. **`null` değildir `0`.** Boş ölçü `null`; ekranda `?`. Kullanıcı `?` **giremez**.
+3. **Ham `Number()` yok.** Ölçü metni yalnız `parseNum` ile çevrilir.
+4. **Fiyat, miktar, kumaş yok.** Faz 0'da fiyat motoru yok; m² veya kumaş miktarı
+   türetmeye çalışma. Bilinmeyen kural varsa **elle giriş bırak, kural uydurma.**
+5. **Toplam genişlik saklanmaz, türetilir** (`toplamGenislik`).
+6. **Jenerik konum ismi yok.** "sol kanat / orta / sağ kanat" kullanılmaz; konum seçenekleri
+   pencerenin **gerçek parçalarından** üretilir (`Parça 1 · 96`) + "Tam genişlik".
+7. **Tuş takımı konumu hesaplanır**, tasarımdaki gibi elle eşleştirilmez: düzenlenen alanın
+   ölçülen ekran konumundan (`onLayout` / `measureInWindow`) kaçırılır.
+8. **Piksel sabitli yerleşim yok** (bkz. §3).
+9. **"Kavisli" bir şablon DEĞİL, bir işaret.** Şablonlar: düz · balkon kapılı · kademeli ·
+   köşe · **boş/serbest**. Kavis bir `isaret` tipidir.
+10. **Türkçe karakter yok** dosya/değişken adında (`genislik`, `olcum`). Kullanıcıya görünen
+    metinler tam Türkçe. Domain Türkçe-ASCII, teknik kod İngilizce.
+
+## 6. Her görevin bitiş şartı
+
+Görev "bitti" demek için **hepsi** sağlanmalı:
+
+1. `npx tsc --noEmit` temiz.
+2. `npm test` geçiyor. **Saf mantık eklediysen testini de yaz** (domain fonksiyonu, hesap,
+   ayrıştırma). Component testi Faz 0'da beklenmiyor.
+3. Cihazda çalışıyor — PM doğrular, dev iddia etmez.
+4. Tek bir commit, gövdesinde **hangi F0 maddesini kapattığı** ve verilen kararların gerekçesi.
+5. `TASK.md`'deki ilgili kutu işaretlendi. **Yeni madde ekleme — o scope creep, PM'in işi.**
+
+## 7. Görev sırası
+
+| # | Görev | İster | Durum |
+|---|---|---|---|
+| G1 | Üç parçalı esnek yerleşim + Zustand deposu + oda listesi (ekle/listele/sil/seç) | F0-1 | sırada |
+| G2 | Şablon seçici → pencere ekleme; parçalar `null` doğar | F0-2 | bekliyor |
+| G3 | Skia ölçekli render + `?` gösterimi + 44pt dokunma katmanı | F0-5, F0-6, F0-10 | bekliyor |
+| G4 | Tuş takımı, satır içi toplama, "Sil" boşaltır, cm/mt | F0-7 | bekliyor |
+| G5 | Genişlik parçası ekle/sil/sırala + parça başına yükseklik | F0-3, F0-4 | bekliyor |
+| G6 | Ürün katmanı + konum şeması | F0-8, F0-9 | bekliyor |
+| G7 | Eksik ölçü özeti + işaretler | F0-11 | bekliyor |
+
+## 8. Açık sorular — dev karar VERMEZ, PM'e yönlendirir
+
+- [ ] **Kısmi toplam gösterimi.** `toplamGenislik` şu an bir parça boşsa `null` döndürüyor
+      (ekranda `?`), çünkü `96 + ? + 93` için `276` basmak yanlış genişlik gösterir.
+      Alternatif `276+?` gibi bir gösterim. **Süre testinde ustanın tepkisiyle kapanacak.**
+      Dev bu davranışı değiştirmez.
+- [ ] Zoom kontrolleri tasarımda dekoratif. Faz 0'da **yapılmayacak**; gerekirse PM açar.

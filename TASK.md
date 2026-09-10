@@ -1,0 +1,64 @@
+# TASK — Faz 0 canlı ilerleme
+
+> Contract: `FAZ0_CONTRACT.md`. **Yeni madde ekleme PM'in işidir**; dev kutu işaretler, madde açmaz.
+
+## Bitti
+
+- [x] **Iskelet** — Expo SDK 54 + TS + Skia + NativeWind, yatay Android tablet hedefi. Cihazda doğrulandı. (`e511a80`)
+- [x] **Veri tipleri** — isterler §5'in tuvale düşen parçası, `Olcu = number | null`. (`0aca2d1`)
+- [x] **`parseNum` + toplam + satır içi toplama** — 19 test geçiyor. (`0aca2d1`)
+
+## Sırada
+
+### G1 — Yerleşim + depo + oda listesi (F0-1)
+
+- [ ] `src/theme/layout.ts` — yerleşim oranları ve dokunma hedefi sabitleri (contract §3)
+- [ ] `src/lib/id.ts` — `yeniId()`, `expo-crypto` `randomUUID()`
+- [ ] Barlow fontları yüklenir; yüklenmeden ekran render edilmez
+- [ ] `src/components/ui/AppText.tsx` — tipografi token'ı tek yerden
+- [ ] `src/store/olcuStore.ts` — Zustand: `odalar`, `seciliOdaId`, `odaEkle`, `odaSil`, `odaSec`
+- [ ] Üç parçalı esnek yerleşim (sol liste · orta tuval yeri · sağ panel yeri)
+- [ ] `OdaListesi` — kaydırılabilir (10 odalı ev senaryosu), başlıkta "Odalar · N"
+- [ ] Oda ekleme: ustanın kendi kodları hazır çip olarak + serbest metin
+- [ ] Oda silme, oda seçme (seçili satır görsel olarak belli)
+
+### G2 — Şablon seçici → pencere ekleme (F0-2)
+
+- [ ] `src/domain/sablon.ts` — 5 şablon tanımı, şablon başına parça sayısı/oranları
+- [ ] Şablon seçici; "Pencere Ekle" akışı
+- [ ] Pencere parçaları `genislik: null` doğar
+
+### G3 — Ölçekli render + `?` + dokunma katmanı (F0-5, F0-6, F0-10)
+
+- [ ] Skia geometri: pencere ve parçalar gerçek orana göre
+- [ ] Üstte mutlak konumlu `Pressable` katmanı, her hedef en az 44dp
+- [ ] Boş ölçü `?` olarak, kehribar tonda
+
+### G4 — Tuş takımı (F0-7)
+
+- [ ] 4x4 pad: `1 2 3 Sil / 4 5 6 ⌫ / 7 8 9 + / , 0 00 Tamam`, tuş 74
+- [ ] Satır içi toplama, cm/mt geçişi
+- [ ] "Sil" alanı boşaltır (`null`), sıfırlamaz
+- [ ] Pad konumu düzenlenen alanın ölçülen konumundan kaçırılır
+
+### G5 — Genişlik parçaları + yükseklik (F0-3, F0-4)
+
+- [ ] Sağ panelde parça ekle / sil / sırala (panel sayı kutusu tutmaz)
+- [ ] Toplam otomatik, parantez içinde, kağıttaki konumda
+- [ ] Yükseklik parça başına ayrı
+
+### G6 — Ürün katmanı + konum (F0-8, F0-9)
+
+- [ ] 6 ürün tipi, dokunma hedefi 80
+- [ ] Katmanın çizime görsel karşılığı (stor = ortada kutu, fon = taralı dikey panel, korniş = üst çizgi + ayak)
+- [ ] Konum şeması gerçek parça sayısından üretilir + "Tam genişlik"
+
+### G7 — Eksik ölçü özeti + işaretler (F0-11)
+
+- [ ] "N ölçü eksik" özeti, hatırlatma tonunda
+- [ ] 4 işaret: kavis · çentik · kalorifer payı · eşik
+
+## Faz 0 kapısı
+
+- [ ] **Kronometreli süre testi.** Ustanın 3 gerçek kağıdındaki 3 iş, ustanın kendi eliyle.
+      Kağıt süresi ve tablet süresi ayrı yazılır. **Yavaşsa Faz 1'e geçilmez.**
