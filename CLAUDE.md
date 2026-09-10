@@ -43,12 +43,26 @@ React Native + Expo, TypeScript baştan sona, `@shopify/react-native-skia` (çiz
 
 **🔴 Esnek yerleşim şart.** Tasarım 1366x1024 iPad yatayına göre çizildi ama hedef Android tablet; en boy oranı ve çözünürlük cihazdan cihaza değişir. Piksel sabitli yerleşim yazma. Üç parçalı düzen (sol oda listesi · orta tuval · sağ özellik paneli) dar ekranda bozulmamalı. Tasarımdaki ölçüleri oran olarak al, sabit değer olarak değil.
 
-## İsimlendirme dili
+## İsimlendirme dili — GÜNCELLENDİ 2026-09-10
 
-- **Domain Türkçe, ASCII:** `musteri`, `siparis`, `oda`, `pencere`, `genislik_parcasi`, `urun_katmani`, `kumas`. Ürün ustanın kelime dağarcığı üzerine kurulu (tül, fon, stor, plise, korniş, toplama); İngilizceye çevirme.
-- **Teknik kod İngilizce:** `parseNum`, `useOrderDraft`, `SyncQueue`.
-- Türkçe karakter kullanma (`genislik`, `olcum`). Kullanıcıya görünen metinler tam Türkçe.
-- Aynı kavram iki isimle dolaşmasın (`window` ve `pencere` bir arada olmaz).
+**Kod baştan sona İngilizce.** Dosya, klasör, fonksiyon, hook, store, component, değişken, tip ve alan adları — hepsi. `olcuStore`, `sablon.ts`, `toplamGenislik` gibi yarı Türkçe adlar kullanılmaz.
+
+*Önceki kural "domain Türkçe, teknik kod İngilizce" diyordu ama kendi içinde tutarsızdı: "teknik İngilizce" örneği olarak verilen `useOrderDraft`'taki `order` zaten bir domain kavramı. Kod bu belirsizlikten kaydı; kural sahibi tarafından İngilizce lehine netleştirildi.*
+
+**Tek istisna — ustanın ürün terimleri.** `ProductType` değerleri Türkçe ASCII kalır:
+
+```ts
+type ProductType = 'tul' | 'fon' | 'stor' | 'plise' | 'kornis' | 'toplama';
+```
+
+Bunlar genel kelime değil esnaf terimi; `fon` için "drape" mi "curtain" mı belirsiz, `toplama`nın yerleşik karşılığı yok. Çeviri burada olmayan bir terminoloji uydurmak olur (isterler §7.5: tasarım aracı iki kez sektör kuralı uydurdu). Şablon ve işaret değerlerinin karşılığı net olduğu için onlar çevrilir (`straight`, `stepped`, `corner`, `curve`, `notch`, `radiatorGap`, `sill`).
+
+**Diğer kurallar:**
+
+- Türkçe karakter kullanma — zaten kod İngilizce, ama `tul`/`kornis` gibi istisna değerlerde de ASCII (`kornis`, `korniş` değil).
+- **Kullanıcıya görünen metinler tam Türkçe** ve Türkçe karakterli. Bu değişmedi: arayüzde "Oda Ekle", "Odayı Sil", "Ölçü alınıyor" yazar.
+- Aynı kavram iki isimle dolaşmasın. Kod `Room` diyorsa her yerde `Room` der.
+- **Belge ↔ kod eşlemesi:** isterler §5 ve `perde-app-veri-modeli-rls.md` alanları Türkçe tanımlıyor. Faz 1'de SQLite şeması yazılırken karşılık tablosu `contracts/FAZ0_CONTRACT.md` §2b'dedir; oradan bak, kafadan çevirme.
 
 ## Depo
 

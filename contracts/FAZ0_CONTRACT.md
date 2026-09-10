@@ -55,6 +55,48 @@ src/
     └── components/       # OdaListesi, Tuval, TusTakimi, OzellikPaneli, ...
 ```
 
+## 2b. İsimlendirme — kod İngilizce (sahibi kararı 2026-09-10)
+
+Kural `CLAUDE.md` "İsimlendirme dili" bölümünde. Kod baştan sona İngilizce; tek istisna
+`ProductType` değerleri (ustanın esnaf terimleri, ASCII Türkçe kalır). Kullanıcıya görünen
+metinler tam Türkçe kalır — bu bir çeviri işi değil, **kod kimliklerinin** dili.
+
+### Belge ↔ kod eşlemesi
+
+İsterler §5 ve `perde-app-veri-modeli-rls.md` Türkçe tanımlıyor; kod İngilizce. Faz 1'de
+SQLite şeması yazılırken **kafadan çevirme, buradan bak.** Yeni bir alan eklenirse önce
+bu tabloya eklenir.
+
+| Belge (isterler §5) | Kod |
+|---|---|
+| `oda` | `Room` |
+| `pencere` | `Window` |
+| `genislik_parcasi` | `WidthSegment` |
+| `yukseklik_noktasi` | `HeightPoint` |
+| `isaret` | `Mark` |
+| `urun_katmani` | `ProductLayer` |
+| `sablon_tipi` | `templateType` |
+| `genislik` | `width` |
+| `yukseklik` | `height` |
+| `sira` | `sortIndex` — **`order` DEĞİL**: Faz 1'de `Order` (sipariş) tipi geliyor, aynı kod tabanında `Order` tipi ve `order` alanı karışır |
+| `kod` (oda adı) | `name` |
+| `parca_ref` | `segmentId` |
+| `konum_ref` | `position` |
+| *(Faz 1)* `musteri` · `siparis` · `kumas` · `siparis_kalemi` | `Customer` · `Order` · `Fabric` · `OrderItem` |
+
+### Enum değerleri
+
+```ts
+type TemplateType = 'straight' | 'balconyDoor' | 'stepped' | 'corner' | 'blank';
+type MarkType     = 'curve' | 'notch' | 'radiatorGap' | 'sill';
+type ProductType  = 'tul' | 'fon' | 'stor' | 'plise' | 'kornis' | 'toplama'; // ISTISNA
+```
+
+`ProductType` neden çevrilmiyor: bunlar genel kelime değil esnaf terimi. `fon` için "drape"
+mi "curtain" mı belirsiz, `toplama`nın yerleşik İngilizce karşılığı yok. Çeviri burada
+olmayan bir terminoloji uydurmak olur — isterler §7.5'in tam olarak uyardığı şey.
+Şablon ve işaret değerlerinin karşılığı net olduğu için onlar çevrildi.
+
 ## 3. Yerleşim oranları (tasarımdan çıkarıldı, göz kararı değil)
 
 Tasarım çerçevesi **1366x1024** (iPad yatay). Hedef cihaz Android tablet; test AVD'si
