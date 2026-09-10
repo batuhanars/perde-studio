@@ -450,6 +450,73 @@ zaten değişeceği için ikisi **tek turda** birleştirilecek.
 (G5 — `HeightPoint`'ler henüz üretilmiyor), ürün katmanı yok (G6), işaret yok (G7).
 Sayıya dokunmak G3'te yalnız **görsel seçim** yapar; düzenleme G4'te bağlanır.
 
+## 7f. G4 — Sayısal tuş takımı (F0-7)
+
+Tasarımdan birebir çıkarıldı (`Perde Olcu Ekrani.dc.html` satır 440-470 ve 749-768).
+
+### Kutu ve arka perde
+
+- Kutu: genişlik `YERLESIM.tusTakimiKutusu` (en çok **520**), zemin beyaz, köşe **18**,
+  gölge `0 24px 60px rgba(14,32,31,.35)`. Mutlak konumlu.
+- Arka perde: `rgba(14,32,31,.28)`; **dokununca kapanır**.
+
+### Başlık şeridi
+
+`padding 16/20/12`, altında `1px` çizgi (`#E6EBEC`). Solda alt alta: alan etiketi
+(13, kalın, BÜYÜK HARF, harf aralığı `.08em`, `text-label`), o anki değer, ipucu satırı.
+Sağda **cm / mt** çipleri, aralarında 8.
+
+### Tuşlar
+
+4x4 ızgara, `gap 10`, `padding 14/16/16`. Tuş yüksekliği **74** (isterler "76" diyor,
+HTML `keyStyle` 74 — 74 doğru), köşe 12.
+
+```
+1  2  3  Sil
+4  5  6  ⌫
+7  8  9  +
+,  0  00 Tamam
+```
+
+- **Rakam tuşu:** zemin beyaz, metin `text`, kenar `1.5px` `line`.
+  Yazı tipi **Barlow Semi Condensed 600, 33**.
+- **Yardımcı tuş** (`Sil` · `⌫` · `+`): zemin `#E9EEEE`, metin `text-secondary`,
+  kenar `1px` `line`, **Barlow 700, 19**. Yeni token: `key-alt-bg` (`#E9EEEE`).
+- **Tamam:** zemin `primary`, metin beyaz, **Barlow 700, 20**.
+
+### Davranış
+
+- `Sil` → alanı **boşaltır** (`null`), sıfırlamaz (F0-6). Giriş durumu tamamen sıfırlanır.
+- `⌫` → son karakteri siler; işlem varsa ikinci terimden, yoksa birinciden.
+- `+` → satır içi toplama başlatır; zaten açıksa bir şey yapmaz.
+- `Tamam` → **`evaluateKeypadInput` ile hesaplanır.**
+  ⚠️ Tasarımın kendi kodu burada `Number(st.a) + Number(st.b)` yazıyor — **isterler
+  §7.4'ün tam olarak uyardığı hata.** `Number("5,60")` = `NaN`. Tasarımı kopyalama.
+- Rakam/virgül → işlem varsa ikinci terime, yoksa birinciye eklenir.
+
+### cm / mt
+
+Saklama **her zaman santim** (§1). `mt` yalnız **giriş** kolaylığı:
+
+- Tuş takımı **cm** ile açılır.
+- `mt` seçiliyken girilen değer **önce hesaplanır, sonra ×100 yapılıp** santim olarak
+  saklanır. `1,80 + 0,05` mt → `1.85` → **185 cm**. Sıra önemli.
+- Birim seçimi yalnız o girişi etkiler; alanda saklı değer daima santimdir.
+
+### Konum — hesaplanır, elle eşleştirilmez
+
+Tasarım `br` / `tl` / `left` diye üç sabit konum tutuyor (§7.6: mockup'ta gerçek olmayan).
+**Kodda düzenlenen alanın ölçülen ekran konumundan hesaplanacak:**
+
+- Kutu, düzenlenen alanın dikdörtgenini **örtmemeli** — usta ne yazdığını görmeli.
+- Tercih sırası: alanın altı → üstü. Ekran dışına taşacaksa diğer tarafa geçer.
+- Yatayda alana hizalanır, ekran kenarlarına bir kenar boşluğuyla kırpılır.
+
+### G4'te OLMAYACAK
+
+Yükseklik girişi yok (`HeightPoint`'ler G5'te doğuyor). Parça ekle/sil/sırala yok.
+Ürün katmanı, işaret, eksik özeti yok.
+
 ## 8. Açık sorular — dev karar VERMEZ, PM'e yönlendirir
 
 - [ ] **Kısmi toplam gösterimi.** `toplamGenislik` şu an bir parça boşsa `null` döndürüyor
