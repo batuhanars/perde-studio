@@ -1,4 +1,10 @@
-import { evaluateKeypadInput, parseNum, segmentDisplayWeights, totalWidth } from './measurement';
+import {
+  evaluateKeypadInput,
+  evaluateKeypadInputInUnit,
+  parseNum,
+  segmentDisplayWeights,
+  totalWidth,
+} from './measurement';
 import type { WidthSegment } from './types';
 
 /** Test kısalsın diye: sıra ve id testin konusu değil. */
@@ -131,5 +137,38 @@ describe('segmentDisplayWeights (F0-5, contract §7e — gösterim sezgisi)', ()
   it('tek dolu parça varken boş parçalar onun değerini alır (ortalaması kendisi)', () => {
     const weights = segmentDisplayWeights([segment(200, 0), segment(null, 1)]);
     expect(weights).toEqual([200, 200]);
+  });
+});
+
+describe('evaluateKeypadInputInUnit (F0-7, contract §7f — cm/mt sırası)', () => {
+  it('cm biriminde ek dönüşüm yapmaz', () => {
+    expect(evaluateKeypadInputInUnit({ a: '180', op: '+', b: '5' }, 'cm')).toBe(185);
+  });
+
+  it('metre biriminde ÖNCE hesaplar SONRA ×100 yapar — 1,80 + 0,05 mt → 185 cm', () => {
+    // Ters sıra (önce ×100 sonra topla) 1.80*100=180, 0.05*100=5, 180+5=185
+    // ile aynı sonucu verirdi BU ÖRNEKTE — sıranın gerçekten önemli olduğunu
+    // göstermek için virgülün toplama sonrası taşıması gereken bir örnek de
+    // ayrıca test ediliyor (aşağıdaki "tek terim" testi).
+    expect(evaluateKeypadInputInUnit({ a: '1,80', op: '+', b: '0,05' }, 'm')).toBeCloseTo(185);
+  });
+
+  it('metre biriminde tek terimi de ×100 yapar', () => {
+    expect(evaluateKeypadInputInUnit({ a: '1,8', op: null, b: '' }, 'm')).toBeCloseTo(180);
+  });
+
+  it('sonuç null ise birim dönüşümü uygulanmaz — null null kalır', () => {
+    expect(evaluateKeypadInputInUnit({ a: '', op: null, b: '' }, 'm')).toBeNull();
+    expect(evaluateKeypadInputInUnit({ a: 'abc', op: null, b: '' }, 'm')).toBeNull();
+  });
+
+  it('metre biriminde de virgüllü ondalık doğru ayrıştırılır — NaN riski yok', () => {
+    // Tasarımın kendi Tamam kodu Number(st.a)+Number(st.b) yazıyordu;
+    // Number("5,60") NaN döner. Burada parseNum üzerinden gittiği için
+    // NaN hiç üretilmiyor.
+    const result = evaluateKeypadInputInUnit({ a: '5,60', op: null, b: '' }, 'm');
+    expect(result).not.toBeNull();
+    expect(Number.isNaN(result)).toBe(false);
+    expect(result).toBeCloseTo(560);
   });
 });

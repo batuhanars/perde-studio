@@ -3,34 +3,46 @@ import { type LayoutChangeEvent, Pressable, View } from 'react-native';
 
 import { AppText } from '../../../components/ui/AppText';
 import { MaterialIcons } from '../../../components/ui/Icon';
-import type { TemplateType } from '../../../domain/types';
+import type { Measurement, TemplateType } from '../../../domain/types';
 import { useMeasurementStore } from '../../../store/measurementStore';
 import { CANVAS_PADDING, clampWidth, LAYOUT, TOUCH } from '../../../theme/layout';
+import type { Rect } from './keypadPosition';
+import { NumericKeypad } from './NumericKeypad';
 import { TemplatePicker } from './TemplatePicker';
 import { WindowFrame } from './WindowFrame';
 
-/** Hangi pencerenin hangi parçası şu an görsel olarak seçili (contract §7e: yalnız görsel seçim, G4'te düzenlemeye bağlanacak). */
-interface SelectedSegment {
+/**
+ * Şu an tuş takımıyla düzenlenen genişlik parçası (G4, contract §7f).
+ * `rect`, çipin `measureInWindow` ile ölçülen ekran dikdörtgeni — tuş
+ * takımının konumu buradan hesaplanır (elle eşleştirilmez).
+ */
+interface ActiveField {
   windowId: string;
   segmentId: string;
+  rect: Rect;
+  label: string;
+  currentValue: Measurement;
 }
 
 /**
- * Orta tuval alanının içeriği: "Pencere Ekle" tetikleyicisi, şablon seçici
- * ve seçili odanın pencerelerinin **ölçekli render**i (F0-5, F0-6, F0-10 —
- * contract §7e).
+ * Orta tuval alanının içeriği: "Pencere Ekle" tetikleyicisi, şablon seçici,
+ * seçili odanın pencerelerinin **ölçekli render**i (F0-5, F0-6, F0-10 —
+ * contract §7e) ve genişlik girişi için sayısal tuş takımı (F0-7 —
+ * contract §7f).
  *
- * Şablon seçicinin açık/kapalı durumu ve seçili parça yalnız bu component'e
- * ait geçici UI durumu; başka hiçbir component bunu bilmesi gerekmediği
- * için `MeasurementScreen`'e taşınmıyor (contract §1: domain dışı state
- * ekranın üstüne taşınmaz, yalnız gerektiği yerde tutulur).
+ * Şablon seçicinin açık/kapalı durumu ve düzenlenmekte olan alan
+ * (`activeField`) yalnız bu component'e ait geçici UI durumu; başka hiçbir
+ * component bunu bilmesi gerekmediği için `MeasurementScreen`'e
+ * taşınmıyor (contract §1: domain dışı state ekranın üstüne taşınmaz,
+ * yalnız gerektiği yerde tutulur).
  */
 export function CanvasContent() {
   const selectedRoom = useMeasurementStore((state) => state.rooms.find((room) => room.id === state.selectedRoomId) ?? null);
   const addWindow = useMeasurementStore((state) => state.addWindow);
+  const setSegmentWidth = useMeasurementStore((state) => state.setSegmentWidth);
 
   const [pickerOpen, setPickerOpen] = useState(false);
-  const [selectedSegment, setSelectedSegment] = useState<SelectedSegment | null>(null);
+  const [activeField, setActiveField] = useState<ActiveField | null>(null);
   const [wrapSize, setWrapSize] = useState({ width: 0, height: 0 });
 
   if (!selectedRoom) return null;
@@ -75,8 +87,18 @@ export function CanvasContent() {
             key={win.id}
             win={win}
             boxWidth={boxWidth}
-            selectedSegmentId={selectedSegment?.windowId === win.id ? selectedSegment.segmentId : null}
-            onSelectSegment={(segmentId) => setSelectedSegment({ windowId: win.id, segmentId })}
+            selectedSegmentId={activeField?.windowId === win.id ? activeField.segmentId : null}
+            onSelectSegment={(segmentId, rect) => {
+              const index = win.widthSegments.findIndex((segment) => segment.id === segmentId);
+              const segment = win.widthSegments[index];
+              setActiveField({
+                windowId: win.id,
+                segmentId,
+                rect,
+                label: segment.name ?? `Parça ${index + 1}`,
+                currentValue: segment.width,
+              });
+            }}
           />
         ))}
       </View>
@@ -86,6 +108,17 @@ export function CanvasContent() {
         onClose={() => setPickerOpen(false)}
         onSelect={handleTemplateSelect}
       />
+
+      {activeField && (
+        <NumericKeypad
+          key={`${activeField.windowId}-${activeField.segmentId}`}
+          fieldLabel={activeField.label}
+          currentValue={activeField.currentValue}
+          fieldRect={activeField.rect}
+          onSubmit={(value) => setSegmentWidth(activeField.windowId, activeField.segmentId, value)}
+          onClose={() => setActiveField(null)}
+        />
+      )}
     </View>
   );
 }

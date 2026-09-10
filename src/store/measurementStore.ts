@@ -1,7 +1,7 @@
 import { create } from 'zustand';
 
 import { createSegmentsForTemplate } from '../domain/template';
-import type { Room, TemplateType, Window } from '../domain/types';
+import type { Measurement, Room, TemplateType, Window } from '../domain/types';
 import { newId } from '../lib/id';
 import { normalizeRoomName } from '../lib/roomName';
 
@@ -37,6 +37,14 @@ interface MeasurementStore {
    * bu girişi seçili oda yokken göstermez; burada da savunma amaçlı korunur.
    */
   addWindow: (templateType: TemplateType) => void;
+  /**
+   * Bir genişlik parçasının değerini yazar (F0-7, contract §7f — tuş
+   * takımının `Tamam`/`Sil` tuşları çağırır). `width: null` alan
+   * boşaltmak için de kullanılır (`Sil`); `0` bir ölçü değildir, bu yol
+   * `Measurement` tipini korur, ham sıfır yazmaz. Eşleşen pencere/parça
+   * yoksa sessizce hiçbir şey yapmaz.
+   */
+  setSegmentWidth: (windowId: string, segmentId: string, width: Measurement) => void;
 }
 
 /**
@@ -143,4 +151,24 @@ export const useMeasurementStore = create<MeasurementStore>((set) => ({
         }),
       };
     }),
+
+  setSegmentWidth: (windowId, segmentId, width) =>
+    set((state) => ({
+      rooms: state.rooms.map((room) => {
+        const windowIndex = room.windows.findIndex((win) => win.id === windowId);
+        if (windowIndex === -1) return room;
+
+        const targetWindow = room.windows[windowIndex];
+        const updatedWindow: Window = {
+          ...targetWindow,
+          widthSegments: targetWindow.widthSegments.map((segment) =>
+            segment.id === segmentId ? { ...segment, width } : segment
+          ),
+        };
+
+        const windows = [...room.windows];
+        windows[windowIndex] = updatedWindow;
+        return { ...room, windows };
+      }),
+    })),
 }));

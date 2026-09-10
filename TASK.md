@@ -53,10 +53,10 @@
 
 ### G4 — Tuş takımı (F0-7)
 
-- [ ] 4x4 pad: `1 2 3 Sil / 4 5 6 ⌫ / 7 8 9 + / , 0 00 Tamam`, tuş 74
-- [ ] Satır içi toplama, cm/mt geçişi
-- [ ] "Sil" alanı boşaltır (`null`), sıfırlamaz
-- [ ] Pad konumu düzenlenen alanın ölçülen konumundan kaçırılır
+- [x] 4x4 pad: `1 2 3 Sil / 4 5 6 ⌫ / 7 8 9 + / , 0 00 Tamam`, tuş 74
+- [x] Satır içi toplama, cm/mt geçişi
+- [x] "Sil" alanı boşaltır (`null`), sıfırlamaz
+- [x] Pad konumu düzenlenen alanın ölçülen konumundan kaçırılır
 
 ### G5 — Genişlik parçaları + yükseklik (F0-3, F0-4)
 

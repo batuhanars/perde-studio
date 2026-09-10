@@ -172,4 +172,66 @@ describe('measurementStore', () => {
     expect(first.windows).toHaveLength(1);
     expect(second.windows).toHaveLength(0);
   });
+
+  it('setSegmentWidth bir parçanın değerini yazar (F0-7, tuş takımının Tamam tuşu)', () => {
+    const { addRoom, addWindow, setSegmentWidth } = useMeasurementStore.getState();
+
+    const roomId = addRoom();
+    addWindow('balconyDoor');
+    const win = useMeasurementStore.getState().rooms.find((r) => r.id === roomId)!.windows[0];
+    const segmentId = win.widthSegments[0].id;
+
+    setSegmentWidth(win.id, segmentId, 96);
+
+    const updatedSegment = useMeasurementStore
+      .getState()
+      .rooms.find((r) => r.id === roomId)!
+      .windows[0].widthSegments.find((s) => s.id === segmentId)!;
+    expect(updatedSegment.width).toBe(96);
+  });
+
+  it('setSegmentWidth null yazarak alanı boşaltır (F0-6 — "Sil" sıfırlamaz, boşaltır)', () => {
+    const { addRoom, addWindow, setSegmentWidth } = useMeasurementStore.getState();
+
+    const roomId = addRoom();
+    addWindow('balconyDoor');
+    const win = useMeasurementStore.getState().rooms.find((r) => r.id === roomId)!.windows[0];
+    const segmentId = win.widthSegments[0].id;
+
+    setSegmentWidth(win.id, segmentId, 96);
+    setSegmentWidth(win.id, segmentId, null);
+
+    const updatedSegment = useMeasurementStore
+      .getState()
+      .rooms.find((r) => r.id === roomId)!
+      .windows[0].widthSegments.find((s) => s.id === segmentId)!;
+    expect(updatedSegment.width).toBeNull();
+  });
+
+  it('setSegmentWidth yalnız hedef parçayı değiştirir, aynı pencerenin diğer parçalarına dokunmaz', () => {
+    const { addRoom, addWindow, setSegmentWidth } = useMeasurementStore.getState();
+
+    const roomId = addRoom();
+    addWindow('balconyDoor'); // 2 parça
+    const win = useMeasurementStore.getState().rooms.find((r) => r.id === roomId)!.windows[0];
+    const [firstSegment, secondSegment] = win.widthSegments;
+
+    setSegmentWidth(win.id, firstSegment.id, 96);
+
+    const updatedWindow = useMeasurementStore.getState().rooms.find((r) => r.id === roomId)!.windows[0];
+    expect(updatedWindow.widthSegments.find((s) => s.id === firstSegment.id)!.width).toBe(96);
+    expect(updatedWindow.widthSegments.find((s) => s.id === secondSegment.id)!.width).toBeNull();
+  });
+
+  it('setSegmentWidth eşleşmeyen id ile hiçbir şeyi değiştirmez', () => {
+    const { addRoom, addWindow, setSegmentWidth } = useMeasurementStore.getState();
+
+    addRoom();
+    addWindow('straight');
+    const before = useMeasurementStore.getState().rooms;
+
+    setSegmentWidth('olmayan-pencere', 'olmayan-parca', 200);
+
+    expect(useMeasurementStore.getState().rooms).toEqual(before);
+  });
 });

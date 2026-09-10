@@ -39,6 +39,14 @@ module.exports = {
         // odaya bağlanmadı (`add-*`) — aynı görsel dil başka "ekle" alanlarında
         // da kullanılabilir.
         add: { border: '#9CBDB9', bg: '#F1F8F7' },
+        // Tuş takımı yardımcı tuşu (Sil · ⌫ · +) zemini (contract §7f).
+        // Mevcut palette'te tam karşılığı yok.
+        'key-alt-bg': '#E9EEEE',
+        // Koyu kaplama tonu — tuş takımının arka perdesi (rgba(14,32,31,.28))
+        // ve kutu gölgesi (rgba(14,32,31,.35)) aynı rengi kullanıyor
+        // (contract §7f). `text` token'ından (#14201F) kasıtlı olarak farklı
+        // — tasarımın kendi ayrı bir kaplama tonu.
+        overlay: '#0E201F',
       },
       fontFamily: {
         // Gövde metni. Ağırlık anahtarları bilerek `sans-` önekli: Tailwind'in

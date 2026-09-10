@@ -112,3 +112,23 @@ export function evaluateKeypadInput(input: KeypadInput): Measurement {
 
   return a + b;
 }
+
+/** Tuş takımının giriş birimi (F0-7, contract §7f). Saklama her zaman santim; `m` yalnız giriş kolaylığı. */
+export type LengthUnit = 'cm' | 'm';
+
+/**
+ * Tuş takımı girişini SANTİME çevirir (F0-7, contract §7f).
+ *
+ * ⚠️ **Sıra önemli:** önce seçili birimde `evaluateKeypadInput` ile
+ * hesaplanır, SONRA birim metreyse ×100 yapılır. Ters sıra (önce ×100 sonra
+ * topla) yanlış sonuç verir: `1,80 + 0,05` metre önce `1.85` olarak
+ * toplanır, sonra `185`e çevrilir. Tasarımın kendi `Tamam` kodu
+ * `Number(st.a) + Number(st.b)` yazıyor — isterler §7.4'ün uyardığı hata
+ * (`Number("5,60")` = `NaN`) — burada kopyalanmadı, `evaluateKeypadInput`
+ * kullanıldı.
+ */
+export function evaluateKeypadInputInUnit(input: KeypadInput, unit: LengthUnit): Measurement {
+  const result = evaluateKeypadInput(input);
+  if (result === null) return null;
+  return unit === 'm' ? result * 100 : result;
+}

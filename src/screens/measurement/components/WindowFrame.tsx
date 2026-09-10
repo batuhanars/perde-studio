@@ -1,5 +1,5 @@
-import { Canvas, Line, Rect } from '@shopify/react-native-skia';
-import { useState } from 'react';
+import { Canvas, Line, Rect as SkiaRect } from '@shopify/react-native-skia';
+import { useRef, useState } from 'react';
 import { type LayoutChangeEvent, Pressable, View } from 'react-native';
 
 import { AppText } from '../../../components/ui/AppText';
@@ -7,13 +7,19 @@ import { segmentDisplayWeights, totalWidth } from '../../../domain/measurement';
 import type { Window } from '../../../domain/types';
 import { TOUCH, WINDOW_BOX_ASPECT_RATIO } from '../../../theme/layout';
 import { SKIA_COLORS } from '../../../theme/skiaColors';
+import type { Rect } from './keypadPosition';
 
 interface WindowFrameProps {
   win: Window;
   /** Kutunun hedef genişliği — `CanvasContent` `LAYOUT.windowBox` ile hesaplayıp geçirir. */
   boxWidth: number;
   selectedSegmentId: string | null;
-  onSelectSegment: (segmentId: string) => void;
+  /**
+   * Bir parça çipine dokununca çağrılır — `rect` çipin `measureInWindow` ile
+   * ölçülen ekran dikdörtgeni (G4, contract §7f: tuş takımının konumu bu
+   * ölçümden hesaplanır, elle eşleştirilmez).
+   */
+  onSelectSegment: (segmentId: string, rect: Rect) => void;
 }
 
 /**
@@ -40,13 +46,25 @@ const NUMBER_ROW_HEIGHT = 56;
  * tasarımın görsel oranından geliyor (`WINDOW_BOX_ASPECT_RATIO`), gerçek
  * bir ölçüden değil.
  *
- * Sayıya dokunmak burada yalnız **görsel seçim** yapar (contract §7e:
- * "Sayıya dokunmak G3'te yalnız görsel seçim yapar; düzenleme G4'te
- * bağlanır") — `selectedSegmentId`/`onSelectSegment` geçici UI durumu,
- * `CanvasContent`'te tutulur, domain'e yazılmaz.
+ * Bir çipe dokunmak hem görsel olarak seçer hem `onSelectSegment` ile
+ * çipin ölçülen ekran konumunu (`measureInWindow`) yukarı iletir —
+ * `CanvasContent` bunu tuş takımını (G4) o konumdan açmak için kullanır.
+ * `selectedSegmentId` geçici UI durumu, `CanvasContent`'te tutulur, domain'e
+ * yazılmaz.
  */
 export function WindowFrame({ win, boxWidth, selectedSegmentId, onSelectSegment }: WindowFrameProps) {
   const [canvasSize, setCanvasSize] = useState({ width: 0, height: 0 });
+  // Her çip için ayrı bir native ref lazım (measureInWindow çipin KENDİ
+  // ekran konumunu verir) — dinamik listede tekli useRef yetmez, id'ye göre
+  // haritalanan bir ref deposu kullanılıyor.
+  const chipRefs = useRef<Record<string, View | null>>({});
+
+  function handleChipPress(segmentId: string) {
+    const node = chipRefs.current[segmentId];
+    node?.measureInWindow((x, y, width, height) => {
+      onSelectSegment(segmentId, { x, y, width, height });
+    });
+  }
 
   const weights = segmentDisplayWeights(win.widthSegments);
   const totalWeight = weights.reduce((sum, weight) => sum + weight, 0) || 1;
@@ -87,7 +105,7 @@ export function WindowFrame({ win, boxWidth, selectedSegmentId, onSelectSegment 
 
       <View className="flex-1" onLayout={handleCanvasLayout}>
         <Canvas style={{ flex: 1 }}>
-          <Rect
+          <SkiaRect
             x={1}
             y={frameTop}
             width={Math.max(canvasSize.width - 2, 0)}
@@ -124,7 +142,10 @@ export function WindowFrame({ win, boxWidth, selectedSegmentId, onSelectSegment 
             return (
               <Pressable
                 key={segment.id}
-                onPress={() => onSelectSegment(segment.id)}
+                ref={(node) => {
+                  chipRefs.current[segment.id] = node;
+                }}
+                onPress={() => handleChipPress(segment.id)}
                 style={{
                   position: 'absolute',
                   left: pressableLeft,
