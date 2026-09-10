@@ -32,6 +32,16 @@ export function OdaBasligi({ odaklanacakOdaId, onOdaklandi }: OdaBasligiProps) {
   // domain'e her tuş vuruşunda yazılmaz, yalnız düzenleme bitince commit edilir.
   const [duzenleniyor, setDuzenleniyor] = useState(false);
   const [taslak, setTaslak] = useState('');
+  // İki farklı giriş yolu, iki farklı imleç davranışı gerektiriyor (cihaz
+  // denetimi bulgusu): "Oda Ekle" sonrası otomatik odaklanmada metin baştan
+  // sona SEÇİLİ gelmeli — aksi halde ilk tuş vuruşu "Oda 1" metnine EKLENİYOR
+  // ("Oda 1Salon"), usta önce 6 karakteri silmek zorunda kalıyor ve otomatik
+  // odaklanmanın kazandırdığı hız geri gidiyor. Ustanın kendi dokunup
+  // düzenlemeye girdiği yolda (`duzenlemeyeBasla`) niyet genelde mevcut adı
+  // düzeltmek, komple değiştirmek değil — orada seçili gelmemeli, imleç
+  // normal davranmalı. Bu yüzden tek bir `duzenleniyor` bayrağı yetmiyor;
+  // hangi yoldan girildiğini ayrıca taşıyoruz.
+  const [tumunuSecerekBaslat, setTumunuSecerekBaslat] = useState(false);
   const girisRef = useRef<TextInput>(null);
 
   // Seçili oda değiştiğinde (başka bir odaya geçildiğinde) düzenleme modu kapanır.
@@ -43,6 +53,7 @@ export function OdaBasligi({ odaklanacakOdaId, onOdaklandi }: OdaBasligiProps) {
   useEffect(() => {
     if (seciliOda && odaklanacakOdaId === seciliOda.id) {
       setTaslak(seciliOda.kod);
+      setTumunuSecerekBaslat(true);
       setDuzenleniyor(true);
       onOdaklandi();
     }
@@ -56,6 +67,7 @@ export function OdaBasligi({ odaklanacakOdaId, onOdaklandi }: OdaBasligiProps) {
 
   function duzenlemeyeBasla() {
     setTaslak(seciliOda!.kod);
+    setTumunuSecerekBaslat(false);
     setDuzenleniyor(true);
   }
 
@@ -77,6 +89,7 @@ export function OdaBasligi({ odaklanacakOdaId, onOdaklandi }: OdaBasligiProps) {
           onBlur={duzenlemeyiBitir}
           onSubmitEditing={duzenlemeyiBitir}
           returnKeyType="done"
+          selectTextOnFocus={tumunuSecerekBaslat}
           className="font-sans-semibold text-lg text-text"
         />
       ) : (
