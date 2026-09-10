@@ -98,6 +98,22 @@ render edilmez.
 > birlikte vermek fontun varsayılana düşmesine yol açabilir. `sans-` öneki çakışmayı
 > kaldırır. **`font-semibold`/`font-medium`/`font-bold` kullanma.**
 
+## 4b. İkonlar — tek kaynak (karar 2026-09-10)
+
+**İkonlar `@expo/vector-icons`'tan gelir.** Unicode karakter (`✎`, `✕`) ikon olarak
+kullanılmaz: sistem fontundan gelir, cihazdan cihaza değişir, ağırlığı ve dolgusu
+kontrol edilemez — ilk denemede kalem ince ve "gerçekçi" çıktı, sahibi içi dolu
+istedi ve Unicode ile bunu garanti etmek mümkün değil.
+
+- **Aile: `MaterialIcons`** (içi dolu set). Gereken her yerde aynı aile kullanılır;
+  ekrandan ekrana ikon dili kaymasın. Başka aile gerekiyorsa **PM'e sor.**
+- Kalem `edit`, kapatma `close`, ekleme `add`. Diğerleri gerektiğinde eklenir.
+- Renk `tailwind.config.js` token'ından gelir, hex yazılmaz; ikonun kendi boyutu
+  dokunma hedefiyle karıştırılmaz — **ikon küçük olabilir, dokunma hedefi yine de
+  en az 44dp** (F0-10).
+- Font tabanlı olduğu için `expo-font` üzerinden yüklenir; **native derleme gerektirmez.**
+  Yeni bir ikon paketi (özellikle `react-native-svg` gibi native modül) kurulmaz.
+
 ## 5. Kırmızı çizgiler (ihlal = ürün bozulur)
 
 1. **Çizimden VERİ çıkar, resim değil.** Serbest vektör editörü değil, **parametrik pencere
