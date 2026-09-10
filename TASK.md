@@ -12,15 +12,15 @@
 
 ### G1 — Yerleşim + depo + oda listesi (F0-1)
 
-- [ ] `src/theme/layout.ts` — yerleşim oranları ve dokunma hedefi sabitleri (contract §3)
-- [ ] `src/lib/id.ts` — `yeniId()`, `expo-crypto` `randomUUID()`
-- [ ] Barlow fontları yüklenir; yüklenmeden ekran render edilmez
-- [ ] `src/components/ui/AppText.tsx` — tipografi token'ı tek yerden
-- [ ] `src/store/olcuStore.ts` — Zustand: `odalar`, `seciliOdaId`, `odaEkle`, `odaSil`, `odaSec`
-- [ ] Üç parçalı esnek yerleşim (sol liste · orta tuval yeri · sağ panel yeri)
-- [ ] `OdaListesi` — kaydırılabilir (10 odalı ev senaryosu), başlıkta "Odalar · N"
-- [ ] Oda ekleme: ustanın kendi kodları hazır çip olarak + serbest metin
-- [ ] Oda silme, oda seçme (seçili satır görsel olarak belli)
+- [x] `src/theme/layout.ts` — yerleşim oranları ve dokunma hedefi sabitleri (contract §3)
+- [x] `src/lib/id.ts` — `yeniId()`, `expo-crypto` `randomUUID()`
+- [x] Barlow fontları yüklenir; yüklenmeden ekran render edilmez
+- [x] `src/components/ui/AppText.tsx` — tipografi token'ı tek yerden
+- [x] `src/store/olcuStore.ts` — Zustand: `odalar`, `seciliOdaId`, `odaEkle`, `odaSil`, `odaSec`
+- [x] Üç parçalı esnek yerleşim (sol liste · orta tuval yeri · sağ panel yeri)
+- [x] `OdaListesi` — kaydırılabilir (10 odalı ev senaryosu), başlıkta "Odalar · N"
+- [x] Oda ekleme: ustanın kendi kodları hazır çip olarak + serbest metin
+- [x] Oda silme, oda seçme (seçili satır görsel olarak belli)
 
 ### G2 — Şablon seçici → pencere ekleme (F0-2)
 

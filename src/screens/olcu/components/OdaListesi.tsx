@@ -1,0 +1,46 @@
+import { ScrollView, View } from 'react-native';
+
+import { AppText } from '../../../components/ui/AppText';
+import { useOlcuStore } from '../../../store/olcuStore';
+import { OdaEkle } from './OdaEkle';
+import { OdaSatiri } from './OdaSatiri';
+
+/**
+ * Sol oda listesi (F0-1). Kaydırılabilir — 10 odalı bir ev senaryosu gerçek
+ * (görüşme notu), sabit yükseklikli liste değil.
+ */
+export function OdaListesi() {
+  const odalar = useOlcuStore((state) => state.odalar);
+  const seciliOdaId = useOlcuStore((state) => state.seciliOdaId);
+  const odaEkle = useOlcuStore((state) => state.odaEkle);
+  const odaSil = useOlcuStore((state) => state.odaSil);
+  const odaSec = useOlcuStore((state) => state.odaSec);
+
+  return (
+    <View className="h-full border-r border-line bg-surface">
+      <View className="border-b border-line px-3 py-3">
+        <AppText varyant="baslik">Odalar · {odalar.length}</AppText>
+      </View>
+
+      <ScrollView className="flex-1" contentContainerClassName="py-1">
+        {odalar.length === 0 ? (
+          <View className="px-3 py-4">
+            <AppText varyant="altBaslik">Henüz oda eklenmedi.</AppText>
+          </View>
+        ) : (
+          odalar.map((oda) => (
+            <OdaSatiri
+              key={oda.id}
+              oda={oda}
+              secili={oda.id === seciliOdaId}
+              onSec={odaSec}
+              onSil={odaSil}
+            />
+          ))
+        )}
+      </ScrollView>
+
+      <OdaEkle onEkle={odaEkle} />
+    </View>
+  );
+}
