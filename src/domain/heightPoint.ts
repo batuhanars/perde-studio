@@ -1,3 +1,4 @@
+import { preserveIdentity } from '../lib/arrays';
 import { newId } from '../lib/id';
 import type { HeightPoint, WidthSegment } from './types';
 
@@ -29,6 +30,8 @@ export function heightPointLabel(index: number): string {
  * - Parçası silinmiş nokta **düşer** (yetim nokta kalmaz).
  * - Hayatta kalan noktanın nesne kimliği korunur — girilmiş ölçü sıralama
  *   ya da komşu parça silme yüzünden kaybolmaz.
+ * - Hiçbir nokta eklenmedi/düşmediyse ve sıra aynıysa **girilen dizi aynen**
+ *   döner (yeni dizi üretilmez) — `preserveIdentity`.
  *
  * Neden ayrı bir fonksiyon: bu kuralı `addWindow`, `addSegment`,
  * `removeSegment`, `moveSegmentUp/Down` çağrılarının her birinin ayrı ayrı
@@ -43,8 +46,13 @@ export function reconcileHeightPoints(
 ): HeightPoint[] {
   const bySegmentId = new Map(heightPoints.map((point) => [point.segmentId, point]));
 
-  return segments.map(
+  const next = segments.map(
     (segment) =>
       bySegmentId.get(segment.id) ?? { id: newId(), segmentId: segment.id, height: null }
   );
+
+  // Hiçbir şey değişmediyse ESKİ diziyi döndür: geçmiş yığını "bu eylem bir
+  // şey değiştirdi mi?" sorusunu referansa bakarak cevaplıyor (bkz.
+  // `preserveIdentity`).
+  return preserveIdentity(heightPoints, next);
 }

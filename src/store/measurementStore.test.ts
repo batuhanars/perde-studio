@@ -2,7 +2,13 @@ import { useMeasurementStore } from './measurementStore';
 
 /** Her testten önce depoyu temiz duruma döndürür — Zustand store'u modül tekil (singleton). */
 function resetStore() {
-  useMeasurementStore.setState({ rooms: [], selectedRoomId: null });
+  useMeasurementStore.setState({
+    rooms: [],
+    selectedRoomId: null,
+    selectedWindowId: null,
+    past: [],
+    future: [],
+  });
 }
 
 describe('measurementStore', () => {
@@ -677,5 +683,143 @@ describe('measurementStore', () => {
     toggleMark('olmayan-pencere', 'curve');
 
     expect(useMeasurementStore.getState().rooms).toEqual(before);
+  });
+  // --- G8: geri al / ileri al (sahibi karari 2026-09-11) ---
+
+  it('undo son degisikligi geri alir', () => {
+    const { addRoom, undo } = useMeasurementStore.getState();
+
+    addRoom();
+    addRoom();
+    expect(useMeasurementStore.getState().rooms).toHaveLength(2);
+
+    useMeasurementStore.getState().undo();
+
+    expect(useMeasurementStore.getState().rooms).toHaveLength(1);
+    expect(undo).toBeDefined();
+  });
+
+  it('redo geri alinani tekrar uygular', () => {
+    const { addRoom } = useMeasurementStore.getState();
+
+    addRoom();
+    addRoom();
+    useMeasurementStore.getState().undo();
+    useMeasurementStore.getState().redo();
+
+    expect(useMeasurementStore.getState().rooms).toHaveLength(2);
+  });
+
+  it('odayi silmeyi geri almak odayi YENIDEN SECER — usta geri aldigini ekranda bulsun', () => {
+    const { addRoom, removeRoom } = useMeasurementStore.getState();
+
+    const first = addRoom();
+    addRoom();
+    useMeasurementStore.getState().selectRoom(first);
+    removeRoom(first);
+    expect(useMeasurementStore.getState().selectedRoomId).not.toBe(first);
+
+    useMeasurementStore.getState().undo();
+
+    expect(useMeasurementStore.getState().rooms.map((room) => room.id)).toContain(first);
+    expect(useMeasurementStore.getState().selectedRoomId).toBe(first);
+  });
+
+  it('olcu yazmayi geri almak alani onceki degerine dondurur', () => {
+    const { addRoom, addWindow, setSegmentWidth } = useMeasurementStore.getState();
+
+    addRoom();
+    addWindow('straight');
+    const winId = useMeasurementStore.getState().rooms[0].windows[0].id;
+    const segmentId = useMeasurementStore.getState().rooms[0].windows[0].widthSegments[0].id;
+    setSegmentWidth(winId, segmentId, 96);
+    setSegmentWidth(winId, segmentId, 180);
+
+    useMeasurementStore.getState().undo();
+
+    expect(useMeasurementStore.getState().rooms[0].windows[0].widthSegments[0].width).toBe(96);
+  });
+
+  it('parca silmeyi geri almak yuksekligini de geri getirir (esitleme zinciri bozulmaz)', () => {
+    const { addRoom, addWindow, addSegment, setSegmentHeight, removeSegment } = useMeasurementStore.getState();
+
+    addRoom();
+    addWindow('blank');
+    const winId = useMeasurementStore.getState().rooms[0].windows[0].id;
+    addSegment(winId);
+    const segmentId = useMeasurementStore.getState().rooms[0].windows[0].widthSegments[0].id;
+    setSegmentHeight(winId, segmentId, 255);
+    removeSegment(winId, segmentId);
+    expect(useMeasurementStore.getState().rooms[0].windows[0].heightPoints).toEqual([]);
+
+    useMeasurementStore.getState().undo();
+
+    const win = useMeasurementStore.getState().rooms[0].windows[0];
+    expect(win.widthSegments).toHaveLength(1);
+    expect(win.heightPoints[0].height).toBe(255);
+  });
+
+  it('hicbir sey degistirmeyen eylem gecmise YAZILMAZ', () => {
+    const { addRoom, addWindow, addSegment, moveSegmentUp, setSegmentWidth } = useMeasurementStore.getState();
+
+    addRoom();
+    addWindow('blank');
+    const winId = useMeasurementStore.getState().rooms[0].windows[0].id;
+    addSegment(winId);
+    const segmentId = useMeasurementStore.getState().rooms[0].windows[0].widthSegments[0].id;
+    const depth = useMeasurementStore.getState().past.length;
+
+    // Ilk parcayi yukari tasima denemesi, eslesmeyen id, ayni degeri tekrar yazma.
+    moveSegmentUp(winId, segmentId);
+    setSegmentWidth('olmayan-pencere', segmentId, 5);
+    setSegmentWidth(winId, segmentId, null);
+
+    expect(useMeasurementStore.getState().past.length).toBe(depth);
+  });
+
+  it('yeni bir degisiklik ileri yiginini bosaltir', () => {
+    const { addRoom } = useMeasurementStore.getState();
+
+    addRoom();
+    addRoom();
+    useMeasurementStore.getState().undo();
+    expect(useMeasurementStore.getState().future).toHaveLength(1);
+
+    addRoom();
+
+    expect(useMeasurementStore.getState().future).toHaveLength(0);
+  });
+
+  it('secim degisikligi gecmise yazilmaz — geri alinacak bir sey degil', () => {
+    const { addRoom, selectRoom, selectWindow } = useMeasurementStore.getState();
+
+    const first = addRoom();
+    const second = addRoom();
+    const depth = useMeasurementStore.getState().past.length;
+
+    selectRoom(first);
+    selectRoom(second);
+    selectWindow(null);
+
+    expect(useMeasurementStore.getState().past.length).toBe(depth);
+  });
+
+  it('gecmis bosken undo, ileri yigini bosken redo hicbir sey yapmaz', () => {
+    const { addRoom } = useMeasurementStore.getState();
+
+    useMeasurementStore.getState().undo();
+    expect(useMeasurementStore.getState().rooms).toEqual([]);
+
+    addRoom();
+    useMeasurementStore.getState().redo();
+    expect(useMeasurementStore.getState().rooms).toHaveLength(1);
+  });
+
+  it('gecmis HISTORY_LIMIT ile sinirli — en eski adim duser', () => {
+    const { addRoom } = useMeasurementStore.getState();
+
+    for (let index = 0; index < 60; index += 1) addRoom();
+
+    expect(useMeasurementStore.getState().past.length).toBeLessThanOrEqual(50);
   });
 });

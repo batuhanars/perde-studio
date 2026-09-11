@@ -876,6 +876,110 @@ artık aynı davranıyor.
 "çentik şurada" diye bir giriş yok; eklenirse scope creep olur. Şablona özel
 geometri (kademeli basamak, köşe L) Faz 0 boyunca yazılmadı.
 
+## 7k. G8 — Tuval kabuğu, zoom ve geri alma (sahibi kararı 2026-09-11)
+
+**Bu bölüm kapsam genişlemesidir.** Sahibi Faz 0 kodu bittikten sonra tasarımla
+karşılaştırıp dört eksik gördü ve ikisi isterler F0-1…F0-11'de yok:
+
+| İstek | Durum |
+|---|---|
+| Tuval zemininde kılavuz ızgarası | Tasarımda vardı, uygulanmamıştı — görsel borç |
+| "Pencere Ekle" tuvalin içinde duruyor, kendi şeridi olmalı | Tasarımda vardı, uygulanmamıştı — görsel borç |
+| Zoom düğmeleri + iki parmak zoom + tek parmak kaydırma | §8'de "yapılmayacak" yazıyordu, **sahibi açtı** |
+| Geri al / ileri al | İsterlerde YOK, **sahibi açtı** |
+
+### Tuval kabuğu — tasarımda zaten vardı
+
+- **Başlık şeridi** (tasarım satır 81-95): 64 yüksek, `surface-raised` zemin,
+  altında `1px line-soft`, iç boşluk 20. Solda "Pencere Ekle" (48 yüksek,
+  köşe 12, `primary`, 17/700), sağda geri al · ileri al (48x48, köşe 12,
+  `1px line-strong`, beyaz) · `1x32` ayraç · "Ölçüler cm" (14/600).
+  "Pencere Ekle" `CanvasContent`ten buraya taşındı; tuvale ait bir öğe gibi
+  görünüyordu.
+- **Kılavuz ızgarası** (tasarım satır 97): zemin `#F8FAFA`, ince **20px**
+  `#EDF2F2`, kalın **100px** `#E3EAEA`. Tasarım dört `linear-gradient` ile
+  çiziyor; RN'de karşılığı olmadığı için Skia çizgileri. **Izgara
+  zoom'lanmaz**, görüntü alanına sabittir — tasarımda da kabın
+  `background-image`'ı, içeriğin parçası değil. Zoom'lansaydı sonsuz tuval
+  matematiği (kaydırma sınırları, kenarda biten çizgiler) gerekirdi.
+- **Zoom kutusu** (tasarım satır 345-349): sağ altta `right:20 bottom:20`,
+  dikey, beyaz, `line-strong` kenar, köşe 12; üç hücre 52x52: `+` · `−` ·
+  `SIĞDIR`.
+
+### Kilitli karar: tuval zoom'lanır, PENCERE ölçeklenmez
+
+Sahibi "pencereleri de iki parmakla büyütelim mi, yoksa ekran mı zoom'lansın"
+diye sordu ve kararı dev'e bıraktı. **Ekran zoom'lanır.**
+
+Gerekçe §7e'nin mevcut kararının doğal devamı: pencereler birbirine göre
+ölçeklenmiyor, çünkü 60 cm'lik bir pencere 400 cm'liğin yanında kutunun %15'i
+olur ve sayıları 44dp dokunma hedefine sığmaz (F0-10). Pencereyi tek tek
+parmakla küçültmek **aynı kuralı kullanıcının eliyle bozmak** olurdu — üstelik
+geri dönüşü belirsiz bir durumda (pencere ne kadar küçüktü?). Tuval zoom'u ise
+her şeyi birlikte ölçekler: uzaklaşınca genel görünüm, yaklaşınca dokunma
+hedefi geri gelir.
+
+### Neden `PanResponder`, `react-native-gesture-handler` değil
+
+GH bir **native modül**; eklemek yeni bir Gradle derlemesi demek ve Faz 0'ın
+geçerli development build'ini geçersiz kılar. `PanResponder` RN'in içinde ve
+çok dokunuşu `nativeEvent.touches`tan okuyabiliyor. Dönüşüm `Animated.Value`
+üzerinden uygulanıyor, böylece her karede React yeniden render olmuyor.
+
+- Kaydırma **8dp eşiğinden sonra** başlar; altındaki hareketler dokunma
+  sayılır ve ölçü kutularına gider (F0-10 bozulmasın).
+- Zoom odak noktası korunur: `transformOrigin: 'top left'` + yeni öteleme
+  `odak − k × (odak − öteleme)`.
+- Ölçek sınırı `[0.5, 3]`.
+- "SIĞDIR" içeriğin tamamını gösterecek ölçeğe iner ve ortalar; içerik zaten
+  sığıyorsa 1'e döner (amaç "her şeyi göster", "ekranı doldur" değil).
+
+**Cihazda doğrulanan kritik nokta:** `measureInWindow` native dönüşümü
+GÖRÜYOR — zoom'luyken bir ölçü kutusuna dokunulduğunda tuş takımı doğru yerde
+açılıyor. §7f'nin "konum hesaplanır, elle eşleştirilmez" kuralı zoom altında da
+ayakta.
+
+### Geri al / ileri al — anlık görüntü yığını
+
+Sahibi "ikisini de tam yaz" dedi.
+
+**Yaklaşım: anlık görüntü (snapshot), eylem başına ters işlem değil.** Domain'in
+tamamı `rooms`ta ve Faz 0'da RAM'de/küçük; her eylem için ayrı bir "geri alma
+işlemi" yazmak 12 eylem × 12 hata fırsatı demekti. Anlık görüntü tek bir yerde
+doğru.
+
+- Domain'i değiştiren **her** eylem `mutate()` sarmalayıcısından geçer; seçim
+  eylemleri (`selectRoom`, `selectWindow`) geçmez — seçim geri alınacak bir şey
+  değil.
+- **Hiçbir şey değiştirmeyen eylem geçmişe yazılmaz.** Bunu mümkün kılan şey
+  `preserveIdentity`: store'un bütün indirgeyicileri değişmeyen diziyi/ögeyi
+  aynı referansla döndürüyor, `mutate` de `rooms` referansına bakıyor. Bu
+  olmasaydı `array.map` her eylemde yeni dizi üretir ve "Geri Al" ustaya
+  hiçbir şey olmamış gibi görünürdü (ör. ilk parçayı yukarı taşıma denemesi).
+- **Seçim de anlık görüntüye giriyor:** "Odayı Sil"i geri almak o odayı
+  yeniden SEÇMELİ, yoksa usta geri aldığı şeyi ekranda bulamaz.
+- Yeni bir değişiklik ileri yığınını boşaltır.
+- Geçmiş **50 adımla** sınırlı; en eski adım düşer.
+- İleri düğmesi yapacak iş yokken tasarımın kendi ölçüsüyle soluklaşır
+  (`opacity:.42`, tasarım satır 90) **ve dokunmayı kabul etmez**.
+
+`preserveIdentity` ayrıca gereksiz render'ları da kesiyor — geri almanın yan
+faydası.
+
+### Düzeltilen görsel hata
+
+Ürün katmanı etiketi (TÜL/FON) panelin **ortasında** duruyordu ve kavis
+işaretinin "KAVİS" etiketiyle üst üste biniyordu (sahibinin işaret ettiği
+"göze batan bozukluk", cihazda doğrulandı). Panel etiketleri panelin
+üstünden **%18**'e alındı. Kutu etiketleri (stor/plise) ortada kaldı — onlar
+kutunun içinde ve yatayda kavis etiketiyle çakışmıyorlar.
+
+### G8'de OLMAYACAK
+
+Kaydırma sınırı yok (içerik görüntü alanından çıkarılabilir; "SIĞDIR" geri
+getirir). Zoom seviyesi kalıcı değil (Faz 0'da kalıcılık yok). Pencereyi
+parmakla taşıma/yeniden boyutlandırma yok — yukarıdaki kilitli karar.
+
 ## 8. Açık sorular — dev karar VERMEZ, PM'e yönlendirir
 
 - [x] ~~**Yükseklik nokta sayısı.**~~ G5b araştırmasıyla kapandı: nokta parçaya
@@ -890,4 +994,6 @@ geometri (kademeli basamak, köşe L) Faz 0 boyunca yazılmadı.
       (ekranda `?`), çünkü `96 + ? + 93` için `276` basmak yanlış genişlik gösterir.
       Alternatif `276+?` gibi bir gösterim. **Süre testinde ustanın tepkisiyle kapanacak.**
       Dev bu davranışı değiştirmez.
-- [ ] Zoom kontrolleri tasarımda dekoratif. Faz 0'da **yapılmayacak**; gerekirse PM açar.
+- [x] ~~Zoom kontrolleri tasarımda dekoratif. Faz 0'da **yapılmayacak**; gerekirse PM açar.~~
+      **Sahibi 2026-09-11'de açtı** ve iki parmakla zoom + tek parmakla kaydırmayı da
+      istedi. Yapıldı, bkz. §7k.

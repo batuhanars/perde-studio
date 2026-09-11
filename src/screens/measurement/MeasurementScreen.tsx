@@ -4,6 +4,7 @@ import { type LayoutChangeEvent, View } from 'react-native';
 import { useMeasurementStore } from '../../store/measurementStore';
 import { clampWidth, LAYOUT, TOUCH } from '../../theme/layout';
 import { CanvasContent } from './components/CanvasContent';
+import { CanvasHeader } from './components/CanvasHeader';
 import { MissingSummary } from './components/MissingSummary';
 import { PropertiesPanel } from './components/PropertiesPanel';
 import { RoomList } from './components/RoomList';
@@ -31,6 +32,8 @@ import { RoomTitle } from './components/RoomTitle';
 export function MeasurementScreen() {
   const [containerWidth, setContainerWidth] = useState(0);
   const [focusRoomId, setFocusRoomId] = useState<string | null>(null);
+  // Şablon seçicinin durumu: başlık şeridi açar, tuval içeriği gösterir.
+  const [pickerOpen, setPickerOpen] = useState(false);
 
   const addRoom = useMeasurementStore((state) => state.addRoom);
   const selectRoom = useMeasurementStore((state) => state.selectRoom);
@@ -71,7 +74,8 @@ export function MeasurementScreen() {
           <RoomTitle focusRoomId={focusRoomId} onFocused={() => setFocusRoomId(null)} />
           <MissingSummary />
         </View>
-        <CanvasContent />
+        <CanvasHeader onAddWindow={() => setPickerOpen(true)} />
+        <CanvasContent pickerOpen={pickerOpen} onClosePicker={() => setPickerOpen(false)} />
       </View>
 
       {/* Sağ özellik paneli: genişlik parçaları · yükseklikler · perdeler ·

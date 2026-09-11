@@ -17,6 +17,7 @@ import type {
   Window,
   WidthSegment,
 } from '../domain/types';
+import { preserveIdentity } from '../lib/arrays';
 import { newId } from '../lib/id';
 import { normalizeRoomName } from '../lib/roomName';
 
@@ -25,6 +26,26 @@ import { normalizeRoomName } from '../lib/roomName';
  * Ekran ve component dosyaları domain verisini burada tutar; kendi state'lerini
  * yalnız geçici UI durumu (metin girişi taslağı vb.) için kullanabilir.
  */
+/**
+ * Geri alma için tutulan anlık görüntü (G8, contract §7k).
+ *
+ * Domain'in tamamı `rooms`ta; seçim de saklanıyor çünkü "odayı sil"i geri
+ * almak o odayı yeniden SEÇMELİ — yoksa usta geri aldığı şeyi ekranda
+ * bulamaz.
+ */
+interface HistorySnapshot {
+  rooms: Room[];
+  selectedRoomId: string | null;
+  selectedWindowId: string | null;
+}
+
+/**
+ * Geçmiş yığınının üst sınırı. Faz 0'da veri RAM'de ve küçük; yine de
+ * sınırsız büyüme uzun bir saha oturumunda belleği şişirir. En eski adım
+ * düşer — ustanın 50 adım geriye gitmesi gerçekçi değil.
+ */
+const HISTORY_LIMIT = 50;
+
 interface MeasurementStore {
   rooms: Room[];
   selectedRoomId: string | null;
@@ -97,6 +118,15 @@ interface MeasurementStore {
    * en fazla bir kez bulunur.
    */
   toggleMark: (windowId: string, type: MarkType) => void;
+
+  /** Geri alınabilecek adımlar (en yenisi sonda). UI `past.length > 0` ile düğmeyi etkinleştirir. */
+  past: HistorySnapshot[];
+  /** İleri alınabilecek adımlar. Yeni bir değişiklik yapılınca **boşalır**. */
+  future: HistorySnapshot[];
+  /** Son domain değişikliğini geri alır. Geçmiş boşsa hiçbir şey yapmaz. */
+  undo: () => void;
+  /** Geri alınan son değişikliği tekrar uygular. İleri yığını boşsa hiçbir şey yapmaz. */
+  redo: () => void;
 }
 
 /**
@@ -114,7 +144,10 @@ interface MeasurementStore {
  * hesaplamaz.
  */
 function reindex<T extends { sortIndex: number }>(items: T[]): T[] {
-  return items.map((item, index) => (item.sortIndex === index ? item : { ...item, sortIndex: index }));
+  return preserveIdentity(
+    items,
+    items.map((item, index) => (item.sortIndex === index ? item : { ...item, sortIndex: index }))
+  );
 }
 
 /** `Oda N` adlarını yakalar. Elle adlandırılmış odalar (`Salon`) eşleşmez. */
@@ -164,23 +197,31 @@ function updateWindowSegments(
   windowId: string,
   updater: (segments: WidthSegment[]) => WidthSegment[]
 ): Room[] {
-  return rooms.map((room) => {
+  return preserveIdentity(rooms, rooms.map((room) => {
     const windowIndex = room.windows.findIndex((win) => win.id === windowId);
     if (windowIndex === -1) return room;
 
     const targetWindow = room.windows[windowIndex];
-    const widthSegments = updater(targetWindow.widthSegments);
-    const updatedWindow: Window = {
-      ...targetWindow,
-      widthSegments,
-      heightPoints: reconcileHeightPoints(widthSegments, targetWindow.heightPoints),
-      productLayers: reconcileProductLayers(widthSegments, targetWindow.productLayers),
-    };
+    const widthSegments = preserveIdentity(targetWindow.widthSegments, updater(targetWindow.widthSegments));
+    const heightPoints = reconcileHeightPoints(widthSegments, targetWindow.heightPoints);
+    const productLayers = reconcileProductLayers(widthSegments, targetWindow.productLayers);
 
+    // Hiçbiri değişmediyse odayı olduğu gibi geri ver — yoksa hiçbir şey
+    // yapmayan bir eylem (ör. ilk parçayı yukarı taşıma denemesi) yeni
+    // referans üretir ve geçmiş yığınına boş bir adım yazılır (G8).
+    if (
+      widthSegments === targetWindow.widthSegments &&
+      heightPoints === targetWindow.heightPoints &&
+      productLayers === targetWindow.productLayers
+    ) {
+      return room;
+    }
+
+    const updatedWindow: Window = { ...targetWindow, widthSegments, heightPoints, productLayers };
     const windows = [...room.windows];
     windows[windowIndex] = updatedWindow;
     return { ...room, windows };
-  });
+  }));
 }
 
 /**
@@ -193,17 +234,19 @@ function updateWindowProductLayers(
   windowId: string,
   updater: (layers: ProductLayer[]) => ProductLayer[]
 ): Room[] {
-  return rooms.map((room) => {
+  return preserveIdentity(rooms, rooms.map((room) => {
     const windowIndex = room.windows.findIndex((win) => win.id === windowId);
     if (windowIndex === -1) return room;
 
     const targetWindow = room.windows[windowIndex];
-    const updatedWindow: Window = { ...targetWindow, productLayers: updater(targetWindow.productLayers) };
+    const next = preserveIdentity(targetWindow.productLayers, updater(targetWindow.productLayers));
+    if (next === targetWindow.productLayers) return room;
 
+    const updatedWindow: Window = { ...targetWindow, productLayers: next };
     const windows = [...room.windows];
     windows[windowIndex] = updatedWindow;
     return { ...room, windows };
-  });
+  }));
 }
 
 /**
@@ -216,17 +259,19 @@ function updateWindowMarks(
   windowId: string,
   updater: (marks: Mark[]) => Mark[]
 ): Room[] {
-  return rooms.map((room) => {
+  return preserveIdentity(rooms, rooms.map((room) => {
     const windowIndex = room.windows.findIndex((win) => win.id === windowId);
     if (windowIndex === -1) return room;
 
     const targetWindow = room.windows[windowIndex];
-    const updatedWindow: Window = { ...targetWindow, marks: updater(targetWindow.marks) };
+    const next = preserveIdentity(targetWindow.marks, updater(targetWindow.marks));
+    if (next === targetWindow.marks) return room;
 
+    const updatedWindow: Window = { ...targetWindow, marks: next };
     const windows = [...room.windows];
     windows[windowIndex] = updatedWindow;
     return { ...room, windows };
-  });
+  }));
 }
 
 /**
@@ -239,17 +284,19 @@ function updateWindowHeightPoints(
   windowId: string,
   updater: (heightPoints: HeightPoint[]) => HeightPoint[]
 ): Room[] {
-  return rooms.map((room) => {
+  return preserveIdentity(rooms, rooms.map((room) => {
     const windowIndex = room.windows.findIndex((win) => win.id === windowId);
     if (windowIndex === -1) return room;
 
     const targetWindow = room.windows[windowIndex];
-    const updatedWindow: Window = { ...targetWindow, heightPoints: updater(targetWindow.heightPoints) };
+    const next = preserveIdentity(targetWindow.heightPoints, updater(targetWindow.heightPoints));
+    if (next === targetWindow.heightPoints) return room;
 
+    const updatedWindow: Window = { ...targetWindow, heightPoints: next };
     const windows = [...room.windows];
     windows[windowIndex] = updatedWindow;
     return { ...room, windows };
-  });
+  }));
 }
 
 /**
@@ -268,14 +315,58 @@ function swapSegments(segments: WidthSegment[], index: number, otherIndex: numbe
   return reindex(next);
 }
 
-export const useMeasurementStore = create<MeasurementStore>((set) => ({
+/** O anki domain durumunun anlık görüntüsü. */
+function snapshotOf(state: MeasurementStore): HistorySnapshot {
+  return {
+    rooms: state.rooms,
+    selectedRoomId: state.selectedRoomId,
+    selectedWindowId: state.selectedWindowId,
+  };
+}
+
+export const useMeasurementStore = create<MeasurementStore>((set) => {
+  /**
+   * Domain'i değiştiren HER eylem bunu kullanır, ham `set`i değil (G8,
+   * contract §7k).
+   *
+   * İki iş yapıyor:
+   * 1. Değişiklikten ÖNCEKİ durumu geçmişe yazar ve ileri yığınını boşaltır
+   *    (yeni bir dal açıldı, eski ileri adımları artık geçersiz).
+   * 2. **Hiçbir şey değişmediyse geçmişe yazmaz.** `rooms` referansı aynı
+   *    kaldıysa eylem no-op'tur (ör. ilk parçayı yukarı taşıma denemesi,
+   *    eşleşmeyen id ile yazma, aynı değeri tekrar girme). Referansın
+   *    anlamlı olması `preserveIdentity`den geliyor; o olmasaydı her eylem
+   *    yeni dizi üretir ve "Geri Al" ustaya hiçbir şey olmamış gibi
+   *    görünürdü.
+   *
+   * Seçim eylemleri (`selectRoom`, `selectWindow`) bundan GEÇMEZ: seçim
+   * domain değişikliği değil, geri alınacak bir şey de değil.
+   */
+  function mutate(updater: (state: MeasurementStore) => Partial<MeasurementStore>) {
+    set((state) => {
+      const patch = updater(state);
+      const nextRooms = patch.rooms ?? state.rooms;
+      if (nextRooms === state.rooms) return patch;
+
+      const past = [...state.past, snapshotOf(state)];
+      return {
+        ...patch,
+        past: past.length > HISTORY_LIMIT ? past.slice(past.length - HISTORY_LIMIT) : past,
+        future: [],
+      };
+    });
+  }
+
+  return {
   rooms: [],
   selectedRoomId: null,
   selectedWindowId: null,
+  past: [],
+  future: [],
 
   addRoom: () => {
     const id = newId();
-    set((state) => {
+    mutate((state) => {
       const newRoom: Room = {
         id,
         sortIndex: state.rooms.length,
@@ -291,7 +382,7 @@ export const useMeasurementStore = create<MeasurementStore>((set) => ({
   },
 
   removeRoom: (id) =>
-    set((state) => {
+    mutate((state) => {
       const remaining = reindex(state.rooms.filter((room) => room.id !== id));
       const removedWasSelected = state.selectedRoomId === id;
       return {
@@ -305,14 +396,19 @@ export const useMeasurementStore = create<MeasurementStore>((set) => ({
   renameRoom: (id, name) => {
     const normalizedName = normalizeRoomName(name);
     if (normalizedName === null) return; // bos/yalniz-bosluk: mevcut ad korunur, degisiklik yok
-    set((state) => ({
-      rooms: state.rooms.map((room) => (room.id === id ? { ...room, name: normalizedName } : room)),
+    mutate((state) => ({
+      rooms: preserveIdentity(
+        state.rooms,
+        state.rooms.map((room) =>
+          room.id === id && room.name !== normalizedName ? { ...room, name: normalizedName } : room
+        )
+      ),
     }));
   },
 
   addWindow: (templateType) => {
     const id = newId();
-    set((state) => {
+    mutate((state) => {
       const selectedId = state.selectedRoomId;
       if (selectedId === null) return {}; // secili oda yoksa akis baslamaz (contract SS7d)
       return {
@@ -340,35 +436,39 @@ export const useMeasurementStore = create<MeasurementStore>((set) => ({
   selectWindow: (id) => set({ selectedWindowId: id }),
 
   setSegmentWidth: (windowId, segmentId, width) =>
-    set((state) => ({
+    mutate((state) => ({
       rooms: updateWindowSegments(state.rooms, windowId, (segments) =>
-        segments.map((segment) => (segment.id === segmentId ? { ...segment, width } : segment))
+        segments.map((segment) =>
+          segment.id === segmentId && segment.width !== width ? { ...segment, width } : segment
+        )
       ),
     })),
 
   setSegmentHeight: (windowId, segmentId, height) =>
-    set((state) => ({
+    mutate((state) => ({
       rooms: updateWindowHeightPoints(state.rooms, windowId, (heightPoints) =>
-        heightPoints.map((point) => (point.segmentId === segmentId ? { ...point, height } : point))
+        heightPoints.map((point) =>
+          point.segmentId === segmentId && point.height !== height ? { ...point, height } : point
+        )
       ),
     })),
 
   addSegment: (windowId) =>
-    set((state) => ({
+    mutate((state) => ({
       rooms: updateWindowSegments(state.rooms, windowId, (segments) =>
         reindex([...segments, { id: newId(), sortIndex: segments.length, name: null, width: null }])
       ),
     })),
 
   removeSegment: (windowId, segmentId) =>
-    set((state) => ({
+    mutate((state) => ({
       rooms: updateWindowSegments(state.rooms, windowId, (segments) =>
         reindex(segments.filter((segment) => segment.id !== segmentId))
       ),
     })),
 
   moveSegmentUp: (windowId, segmentId) =>
-    set((state) => ({
+    mutate((state) => ({
       rooms: updateWindowSegments(state.rooms, windowId, (segments) => {
         const index = segments.findIndex((segment) => segment.id === segmentId);
         if (index <= 0) return segments; // yok ya da zaten ilk sirada
@@ -377,7 +477,7 @@ export const useMeasurementStore = create<MeasurementStore>((set) => ({
     })),
 
   moveSegmentDown: (windowId, segmentId) =>
-    set((state) => ({
+    mutate((state) => ({
       rooms: updateWindowSegments(state.rooms, windowId, (segments) => {
         const index = segments.findIndex((segment) => segment.id === segmentId);
         if (index === -1 || index >= segments.length - 1) return segments; // yok ya da zaten son sirada
@@ -386,7 +486,7 @@ export const useMeasurementStore = create<MeasurementStore>((set) => ({
     })),
 
   addProductLayer: (windowId, type, position) =>
-    set((state) => ({
+    mutate((state) => ({
       rooms: updateWindowProductLayers(state.rooms, windowId, (layers) => [
         ...layers,
         createProductLayer(type, position),
@@ -394,14 +494,37 @@ export const useMeasurementStore = create<MeasurementStore>((set) => ({
     })),
 
   removeProductLayer: (windowId, layerId) =>
-    set((state) => ({
+    mutate((state) => ({
       rooms: updateWindowProductLayers(state.rooms, windowId, (layers) =>
         layers.filter((layer) => layer.id !== layerId)
       ),
     })),
 
   toggleMark: (windowId, type) =>
-    set((state) => ({
+    mutate((state) => ({
       rooms: updateWindowMarks(state.rooms, windowId, (marks) => toggleMarkInList(marks, type)),
     })),
-}));
+
+  undo: () =>
+    set((state) => {
+      const previous = state.past[state.past.length - 1];
+      if (previous === undefined) return {};
+      return {
+        ...previous,
+        past: state.past.slice(0, -1),
+        future: [...state.future, snapshotOf(state)],
+      };
+    }),
+
+  redo: () =>
+    set((state) => {
+      const next = state.future[state.future.length - 1];
+      if (next === undefined) return {};
+      return {
+        ...next,
+        past: [...state.past, snapshotOf(state)],
+        future: state.future.slice(0, -1),
+      };
+    }),
+  };
+});

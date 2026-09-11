@@ -1,12 +1,13 @@
 # TASK — Faz 0 canlı ilerleme
 
-> **FAZ 0 KODU BİTTİ — 2026-09-11.** F0-1 … F0-11 tamam, hepsi cihazda doğrulandı,
-> 145 test geçiyor, depo temiz, `main` push edildi.
+> **FAZ 0 KODU BİTTİ — 2026-09-11.** F0-1 … F0-11 tamam + sahibinin açtığı G8
+> (tuval kabuğu, zoom, geri al/ileri al). 155 test geçiyor, depo temiz, `main`
+> push edildi, hepsi cihazda doğrulandı.
 >
 > **Sıradaki adım kod DEĞİL.** Contract §1 ve CLAUDE.md: kod durur, ustayla
 > kronometreli süre testi yapılır. O kapı geçilmeden Faz 1'e başlanmaz.
 >
-> Sahibine sunulacak revizyon paketi: kararlar + gerekçeler contract §7b…§7j'de,
+> Sahibine sunulacak revizyon paketi: kararlar + gerekçeler contract §7b…§7k'de,
 > açık sorular contract §8'de, süre testi protokolü aşağıda.
 
 > Contract: `contracts/FAZ0_CONTRACT.md`. **Yeni madde ekleme PM'in işidir**; dev kutu işaretler, madde açmaz.
@@ -89,6 +90,15 @@
 - [x] Konumsuz perde ayrı sayılır, "N ölçü eksik"in içine karıştırılmaz
 - [x] 4 işaret: kavis · çentik · kalorifer payı · eşik — aç/kapa çipler
 - [x] Dördünün de çizime karşılığı düşüyor (hepsi tasarımda çiziliydi, uydurma yok)
+
+### G8 — Tuval kabuğu, zoom, geri alma (sahibi kararı 2026-09-11, contract §7k)
+
+- [x] Tuval zemininde kılavuz ızgarası (ince 20 · kalın 100, tasarımdan)
+- [x] "Pencere Ekle" kendi başlık şeridinde; şeridin altında kenar, sağında geri/ileri + "Ölçüler cm"
+- [x] Zoom düğmeleri: `+` · `−` · `SIĞDIR`
+- [x] İki parmakla zoom, tek parmakla kaydırma (odak noktası korunur, 8dp eşiği)
+- [x] Geri al / ileri al — anlık görüntü yığını, no-op eylemler geçmişe yazılmaz
+- [x] Ürün etiketi ile kavis etiketinin çakışması düzeltildi
 
 ## Faz 0 kapısı — süre testi protokolü
 

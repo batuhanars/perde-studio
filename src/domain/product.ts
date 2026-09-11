@@ -1,3 +1,4 @@
+import { preserveIdentity } from '../lib/arrays';
 import { newId } from '../lib/id';
 import { formatMeasurement, segmentLabel } from './measurement';
 import type { ProductLayer, ProductPosition, ProductType, WidthSegment } from './types';
@@ -81,10 +82,12 @@ export function reconcileProductLayers(
 ): ProductLayer[] {
   const segmentIds = new Set(segments.map((segment) => segment.id));
 
-  return layers.map((layer) => {
+  const next = layers.map((layer) => {
     if (layer.position === null) return layer;
     if (layer.position.kind === 'fullWidth') return layer;
     if (segmentIds.has(layer.position.segmentId)) return layer;
     return { ...layer, position: null };
   });
+
+  return preserveIdentity(layers, next);
 }

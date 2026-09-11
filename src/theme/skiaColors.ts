@@ -51,4 +51,12 @@ export const SKIA_COLORS = {
   markNotchFill: '#FFFFFF',
   /** Eşik şeridi (satır 265: `#3A4C4D` — `text-secondary`, %65 opaklık). */
   markSill: '#3A4C4D',
+
+  /**
+   * Tuvalin kılavuz ızgarası (G8, contract §7k) — tasarım satır 97'nin dört
+   * `linear-gradient`inden: ince 20px `#EDF2F2`, kalın 100px `#E3EAEA`.
+   * Palette'te tam karşılıkları yok, tasarımın kendi tonları.
+   */
+  gridMinor: '#EDF2F2',
+  gridMajor: '#E3EAEA',
 } as const;
