@@ -1,13 +1,19 @@
+import { useState } from 'react';
 import { ScrollView } from 'react-native';
 
 import { useMeasurementStore } from '../../../store/measurementStore';
 import { HeightPointsSection } from './HeightPointsSection';
+import { ProductPicker } from './ProductPicker';
+import { ProductsSection } from './ProductsSection';
 import { WidthSegmentsSection } from './WidthSegmentsSection';
 
 /**
- * Sağ özellik paneli (F0-3, F0-4 — contract §7e/§7g). "Genişlik Parçaları"
- * ve "Yükseklikler" bölümlerini gösteriyor; "Perdeler" (G6) ve "İşaretler"
- * (G7) sonraki turların işi, aynı kaydırılabilir içerik alanına eklenecekler.
+ * Sağ özellik paneli (F0-3, F0-4, F0-8, F0-9 — contract §7e/§7g/§7i).
+ * "Genişlik Parçaları", "Yükseklikler" ve "Perdeler" bölümlerini gösteriyor;
+ * "İşaretler" (G7) sonraki turun işi, aynı kaydırılabilir alana eklenecek.
+ *
+ * "Perde Ekle" penceresinin açık/kapalı durumu yalnız bu component'e ait
+ * geçici UI durumu — domain'e yazılmaz (contract §1).
  *
  * Seçili pencere yoksa (henüz hiç pencere seçilmemiş ya da odada pencere
  * yok) boş kalır — G3/G4'teki "seçili X yoksa null döner" kuralıyla aynı.
@@ -19,6 +25,10 @@ export function PropertiesPanel() {
   const removeSegment = useMeasurementStore((state) => state.removeSegment);
   const moveSegmentUp = useMeasurementStore((state) => state.moveSegmentUp);
   const moveSegmentDown = useMeasurementStore((state) => state.moveSegmentDown);
+  const addProductLayer = useMeasurementStore((state) => state.addProductLayer);
+  const removeProductLayer = useMeasurementStore((state) => state.removeProductLayer);
+
+  const [pickerOpen, setPickerOpen] = useState(false);
 
   const selectedWindow = selectedRoom?.windows.find((win) => win.id === selectedWindowId) ?? null;
 
@@ -38,6 +48,19 @@ export function PropertiesPanel() {
       />
 
       <HeightPointsSection win={selectedWindow} />
+
+      <ProductsSection
+        win={selectedWindow}
+        onOpenPicker={() => setPickerOpen(true)}
+        onRemoveLayer={(layerId) => removeProductLayer(selectedWindow.id, layerId)}
+      />
+
+      <ProductPicker
+        visible={pickerOpen}
+        win={selectedWindow}
+        onClose={() => setPickerOpen(false)}
+        onAdd={(type, position) => addProductLayer(selectedWindow.id, type, position)}
+      />
     </ScrollView>
   );
 }

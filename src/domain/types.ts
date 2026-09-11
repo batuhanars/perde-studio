@@ -74,11 +74,21 @@ export type ProductPosition =
   | { kind: 'fullWidth' }
   | { kind: 'segment'; segmentId: WidthSegment['id'] };
 
-/** Ürün katmanı (F0-8, F0-9). Faz 0'da fiyat, kumaş ve miktar YOK. */
+/**
+ * Ürün katmanı (F0-8, F0-9). Faz 0'da fiyat, kumaş, miktar ve birim YOK —
+ * bunlar Faz 1'in işi (isterler F0 kapsam listesi: "Faz 0'da OLMAYACAK …
+ * fiyat … kumaş kataloğu").
+ *
+ * `position` **`null` olabilir** (G6, contract §7i): katmanın bağlı olduğu
+ * genişlik parçası silinirse konum referansı boşalır. Katman silinmez ve
+ * konumu tahmin edilmez — isterler §5'in kendi kuralı `NULL = "?"`. Ekranda
+ * kehribar `?` görünür ve katman tuvale ÇİZİLMEZ (nereye çizileceği
+ * bilinmiyor).
+ */
 export interface ProductLayer {
   id: string;
   type: ProductType;
-  position: ProductPosition;
+  position: ProductPosition | null;
 }
 
 export interface Window {

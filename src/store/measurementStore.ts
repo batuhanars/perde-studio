@@ -1,8 +1,19 @@
 import { create } from 'zustand';
 
 import { reconcileHeightPoints } from '../domain/heightPoint';
+import { createProductLayer, reconcileProductLayers } from '../domain/product';
 import { createSegmentsForTemplate } from '../domain/template';
-import type { HeightPoint, Measurement, Room, TemplateType, Window, WidthSegment } from '../domain/types';
+import type {
+  HeightPoint,
+  ProductLayer,
+  Measurement,
+  ProductPosition,
+  ProductType,
+  Room,
+  TemplateType,
+  Window,
+  WidthSegment,
+} from '../domain/types';
 import { newId } from '../lib/id';
 import { normalizeRoomName } from '../lib/roomName';
 
@@ -70,6 +81,13 @@ interface MeasurementStore {
   moveSegmentUp: (windowId: string, segmentId: string) => void;
   /** Parçayı bir aşağı taşır. Son parçadaysa hiçbir şey yapmaz. */
   moveSegmentDown: (windowId: string, segmentId: string) => void;
+  /**
+   * Pencereye ürün katmanı ekler (F0-8, F0-9, contract §7i). Faz 0'da katman
+   * yalnız tip + konum taşır; kumaş, miktar ve fiyat kapsam dışı.
+   */
+  addProductLayer: (windowId: string, type: ProductType, position: ProductPosition) => void;
+  /** Ürün katmanını siler. */
+  removeProductLayer: (windowId: string, layerId: string) => void;
 }
 
 /**
@@ -124,12 +142,13 @@ function nextRoomName(existingNames: readonly string[]): string {
  * "odalar içinde pencereyi bul, değiştir" mantığı tek yerde. Eşleşen
  * pencere yoksa odalar aynen döner (sessizce hiçbir şey yapmaz).
  *
- * **Yükseklik noktaları burada eşitlenir** (G5b): `updater` parçalara ne
- * yaparsa yapsın, sonrasında `reconcileHeightPoints` çalışır ve "her parça
- * için tam olarak bir yükseklik noktası" kuralı korunur. Kural bu tek
- * sınırda uygulandığı için çağıran eylemlerin hiçbiri yükseklikleri
- * düşünmez — parça silen bir eylemin yetim nokta bırakması yapısal olarak
- * mümkün değil.
+ * **Parçaya bağlı her şey burada eşitlenir:** `updater` parçalara ne yaparsa
+ * yapsın, sonrasında `reconcileHeightPoints` (G5b) ve `reconcileProductLayers`
+ * (G6) çalışır. Böylece "her parça için tam olarak bir yükseklik noktası" ve
+ * "konum referansı ya geçerlidir ya `null`dur" kuralları korunur. Kurallar bu
+ * tek sınırda uygulandığı için çağıran eylemlerin hiçbiri bunları düşünmez —
+ * parça silen bir eylemin yetim nokta ya da hayalet konum bırakması yapısal
+ * olarak mümkün değil.
  */
 function updateWindowSegments(
   rooms: Room[],
@@ -146,7 +165,31 @@ function updateWindowSegments(
       ...targetWindow,
       widthSegments,
       heightPoints: reconcileHeightPoints(widthSegments, targetWindow.heightPoints),
+      productLayers: reconcileProductLayers(widthSegments, targetWindow.productLayers),
     };
+
+    const windows = [...room.windows];
+    windows[windowIndex] = updatedWindow;
+    return { ...room, windows };
+  });
+}
+
+/**
+ * Bir pencerenin ürün katmanlarını günceller. Parça listesine dokunmadığı için
+ * eşitleme gerekmez — `updateWindowSegments`in ikizi, yükseklik tarafındaki
+ * `updateWindowHeightPoints` ile aynı desen.
+ */
+function updateWindowProductLayers(
+  rooms: Room[],
+  windowId: string,
+  updater: (layers: ProductLayer[]) => ProductLayer[]
+): Room[] {
+  return rooms.map((room) => {
+    const windowIndex = room.windows.findIndex((win) => win.id === windowId);
+    if (windowIndex === -1) return room;
+
+    const targetWindow = room.windows[windowIndex];
+    const updatedWindow: Window = { ...targetWindow, productLayers: updater(targetWindow.productLayers) };
 
     const windows = [...room.windows];
     windows[windowIndex] = updatedWindow;
@@ -308,5 +351,20 @@ export const useMeasurementStore = create<MeasurementStore>((set) => ({
         if (index === -1 || index >= segments.length - 1) return segments; // yok ya da zaten son sirada
         return swapSegments(segments, index, index + 1);
       }),
+    })),
+
+  addProductLayer: (windowId, type, position) =>
+    set((state) => ({
+      rooms: updateWindowProductLayers(state.rooms, windowId, (layers) => [
+        ...layers,
+        createProductLayer(type, position),
+      ]),
+    })),
+
+  removeProductLayer: (windowId, layerId) =>
+    set((state) => ({
+      rooms: updateWindowProductLayers(state.rooms, windowId, (layers) =>
+        layers.filter((layer) => layer.id !== layerId)
+      ),
     })),
 }));

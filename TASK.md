@@ -1,8 +1,8 @@
 # TASK — Faz 0 canlı ilerleme
 
-> **Kaldığımız yer — 2026-09-11.** Depo temiz, 99 test geçiyor, yarım iş yok.
-> Biten: F0-1, F0-2, F0-3, **F0-4**, F0-5, F0-6, F0-7, F0-10 — hepsi cihazda doğrulandı.
-> **Sıradaki: G6** (ürün katmanı + konum, F0-8/F0-9). Sonra G7 (F0-11), sonra **dur**
+> **Kaldığımız yer — 2026-09-11.** Depo temiz, 125 test geçiyor, yarım iş yok.
+> Biten: F0-1 … F0-10 — hepsi cihazda doğrulandı.
+> **Sıradaki: G7** (eksik ölçü özeti + işaretler, F0-11). Sonra **dur**
 > → ustayla kronometreli süre testi.
 >
 > **G5b'nin açık çelişkisi kapandı:** "üç parça, iki yükseklik" ayrı bir model değil,
@@ -81,9 +81,10 @@
 
 ### G6 — Ürün katmanı + konum (F0-8, F0-9)
 
-- [ ] 6 ürün tipi, dokunma hedefi 80
-- [ ] Katmanın çizime görsel karşılığı (stor = ortada kutu, fon = taralı dikey panel, korniş = üst çizgi + ayak)
-- [ ] Konum şeması gerçek parça sayısından üretilir + "Tam genişlik"
+- [x] 6 ürün tipi, dokunma hedefi 80 — altıncısı "Toplama" (tasarımın "Aksesuar"ı değil, isterler F0-8)
+- [x] Katmanın çizime görsel karşılığı (stor = ortada kutu, fon = taralı dikey panel, korniş = üst çizgi + ayak)
+- [x] Konum şeması gerçek parça sayısından üretilir + "Tam genişlik"; jenerik "sol kanat" yok
+- [x] Parçası silinen katmanın konumu `null` olur — katman silinmez, konumu uydurulmaz, tuvale çizilmez
 
 ### G7 — Eksik ölçü özeti + işaretler (F0-11)
 

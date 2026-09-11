@@ -673,12 +673,138 @@ olması ölçülmemiş düşüm demek.
 Şablona özel geometri (kademeli basamak, köşe L) hâlâ yok. Ürün katmanı ve
 çizgili yan panel G6 (F0-8/F0-9), işaretler G7 (F0-11).
 
+## 7i. G6 — Ürün katmanı ve konum (F0-8, F0-9)
+
+### Tasarımın "Perde Ekle" penceresinin yarısı Faz 0 dışı
+
+Tasarım (`Perde Olcu Ekrani.dc.html` satır 505-620) 1060x876'lık dört adımlı bir
+pencere çiziyor: **1 · Ürün Tipi · 2 · Kumaş Kataloğu · 3 · Konum · 4 · Miktar ve
+Fiyat.**
+
+İsterler F0 kapsam listesi: *"**Faz 0'da OLMAYACAK:** kalıcılık, giriş, müşteri
+kaydı, **fiyat**, PDF, senkron, **kumaş kataloğu**, ayarlar."*
+
+Yani **2 ve 4 numaralı adımlar kapsam dışı.** Pencere yalnız **1 · Ürün Tipi** ve
+**3 · Konum** ile kuruluyor; 1060x876 sabit ölçüsü de düşüyor, kutu içeriğe göre
+boyutlanıyor. `ProductLayer` tipinde zaten `kumas`, `birim`, `miktar`,
+`birim_fiyat` yok — tip bunu baştan söylüyordu.
+
+### Altıncı tipin adı "Toplama", "Aksesuar" değil
+
+Tasarım `types` dizisinde **`Aksesuar`** yazıyor (satır 779). İsterler **F0-8**:
+*"Ürün katmanı ekleme: tül, fon, stor, plise, korniş, **toplama**."* CLAUDE.md §2b
+de `ProductType`u `'toplama'` diye kilitliyor. **İsterler kazanır** — hem kod
+değeri hem kullanıcıya görünen etiket "Toplama".
+
+### F0-9: tasarımın çift konum modeli kapanıyor
+
+Tasarımda iki model yan yana duruyor (satır 571-581): jenerik
+`Sol kanat / Orta / Sağ kanat` **ve** `posParts: ['Parça 1','Parça 2','Parça 3']`
+— üstelik parça sayısı 3'e sabit. `posSummary` de ölçüyü `200 x 280` diye
+gömüyor (satır 875).
+
+F0-9 bunu zaten kapatmış: *"şema, seçili pencerenin **gerçek parça sayısına**
+göre üretilir, bölgeler gerçek veriyle etiketlenir (`Parça 1 · 96`), artı 'Tam
+genişlik' seçeneği. Jenerik 'sol kanat / sağ kanat' isimleri kullanılmaz."*
+
+Uygulama: şema `win.widthSegments`ten üretilir, bölge genişlikleri tuvaldeki
+oranın aynısını kullanır (`segmentDisplayWeights` — ikinci bir oran hesabı
+yazılmaz), etiket `Parça N` + ölçü (`?` olabilir). `posSummary` satırı kalır ama
+içinde ölçü yok: `Tip · Konum` (Faz 0'da en/boy yok).
+
+### Konum referansı kaybolursa — `null`, silme değil
+
+Parçaya bağlı bir katmanın parçası silinebilir. Üç seçenek vardı:
+
+1. **Katmanı sil** — ustanın gerçekten satacağı ürünü bir ölçü düzeltmesi yüzünden
+   sessizce yok eder. Veri kaybı.
+2. **"Tam genişlik"e çevir** — konumu sessizce YANLIŞ söyler. §7.2'nin yasakladığı
+   türden bir varsayım.
+3. **Konumu `null` yap** — seçildi.
+
+Gerekçe: isterler §5'in kendi başlık kuralı *"**NULL = '?'** demektir"*. Konum
+referansının karşılığı kaybolduğunda doğru cevap "bilmiyorum"dur, tahmin değil.
+`urun_katmani (tip, **konum_ref**, …)` bir referanstır; boşalabilir.
+
+Sonuçları:
+- Sağ panel satırı konumu kehribar `?` ile gösterir (F0-6 dili).
+- **Tuvale çizilmez** — nereye çizileceği bilinmiyor; tahmini bir yere çizmek
+  yanlış bilgi olur.
+- G7'nin "N ölçü eksik" özeti bunu sayacak.
+
+`reconcileProductLayers` bu kuralı `reconcileHeightPoints` ile aynı sınırda
+(`updateWindowSegments`) uygular.
+
+### Çizimin görsel karşılığı (F0-8)
+
+F0-8 üç tanesini adıyla veriyor: *"stor = ortada kutu, fon = taralı dikey panel,
+korniş = üst çizgi + ayak noktaları"*. Plise'nin karşılığı tasarımda var. Kalan
+ikisi (tül, toplama) **hiçbir kaynakta çizilmemiş**.
+
+Tasarımdan çıkarılan ölçüler:
+
+| Tip | Anatomi | Kaynak |
+|---|---|---|
+| `stor` | Ortada kutu, `2px solid primary`, köşe 6, zemin `primary-light` | satır 139-141 |
+| `plise` | Ortada kutu, `2px solid #8A9A9B`, köşe 4, 45° çapraz tarama `#F4F7F7`/`#E2E9E9` 7px | satır 205-207 |
+| `fon` | Dikey panel, 90° tarama `#F2F5F5`/`#E4EAEA` 5px, yan kenar `1px #C6D0D1` | satır 134-137 |
+| `kornis` | Üst kenar boyunca çizgi + ayak noktaları | F0-8 + görüşme §4 |
+| `tul` | **YOK** | — |
+| `toplama` | **YOK** | — |
+
+**Karar (DEV, açık soru olarak işaretli):** `tul` ve `toplama` için yeni bir
+sektör görseli **uydurulmadı**. İkisi de konumu boyunca **etiketli sade bant**
+olarak çizilir — dokusuz, yalnız tipin adı. Faz 0'da çizimin işi "burada, şurada
+bir X var" demek; ayırt edici doku olmadan da bunu söyler. Süre testinde ustaya
+sorulacak: *"tül ve toplama kağıtta nasıl görünüyor?"*
+
+`kornis` gövdenin içine değil **üst kenarın üstüne** çizilir (fiziksel olarak
+orada). Bu, isterler §5'in *"korniş odaya değil siparişe aittir"* notuyla
+çelişmez: o not Faz 1'in veri modeli/belge yerleşimi hakkında, Faz 0'da sipariş
+diye bir varlık yok ve F0-8 korniş'i çizilecek katmanlar arasında sayıyor.
+
+**Skia tarafı:** tarama desenleri `repeating-linear-gradient` yok diye elle
+çizilir — `<Group clip=…>` içine dizilmiş `Rect`/`Line`'lar. Katman ETİKETLERİ
+Skia `Text` DEĞİL, üstteki RN katmanında (§1 kilitli karar). Katmanlar tuvalde
+dokunulabilir değil; ekleme/silme sağ panelde.
+
+### Sağ panel "Perdeler" bölümü
+
+Tasarımdan (satır 407-419): satır `1px #E3E9E9` kenar, köşe 10, zemin `#FCFDFD`;
+solda tip rozeti, "+ Perde Ekle" düğmesi yükseklik 46, köşe 10, `primary` zemin,
+`0 2px 0 primary-dark` gölge.
+
+Satırdaki kumaş/miktar/fiyat alanları Faz 0'da yok; yerlerine **konum** yazar.
+Silme düğmesi eklenir (tasarımda yok ama ekleme varsa silme de olmalı; genişlik
+parçası satırıyla aynı 34x34 + `hitSlop` deseni).
+
+**Rozet rengi:** `tul`/`fon`/`stor`/`plise`/`kornis` için tasarımın kendi rozet
+tokenları var. **`toplama` için yok** — tasarım bu tipi hiç çizmedi. Yeni bir ton
+uydurmak yerine palette'in nötr çifti kullanılır (`surface-alt` zemin +
+`text-secondary` metin).
+
+### Ürün tipi seçici
+
+Tasarımdan (satır 779-784): kutu yüksekliği **80** (= `TOUCH.productType`),
+köşe 12, 19/700; seçili `primary` zemin + beyaz + `0 2px 0 primary-dark`,
+seçili değil beyaz + `1.5px line-soft`. Altı tip tek satırda; dar tablette
+satır kaydırır (piksel sabitli 6 sütunluk grid yazılmaz).
+
+### G6'da OLMAYACAK
+
+Kumaş kataloğu, miktar, birim, fiyat (kapsam dışı). Şablona özel geometri
+(kademeli basamak, köşe L) hâlâ yok. İşaretler G7.
+
 ## 8. Açık sorular — dev karar VERMEZ, PM'e yönlendirir
 
 - [x] ~~**Yükseklik nokta sayısı.**~~ G5b araştırmasıyla kapandı: nokta parçaya
       bağlı, parça başına bir tane (F0-4 + isterler §5 `parca_ref`). Tasarımın
       "üç parça iki yükseklik" hali eksik ölçüdür, ayrı bir model değil.
       Gerekçe §7h'de.
+- [ ] **`tul` ve `toplama` çizimde nasıl görünmeli?** F0-8 stor/fon/korniş'i
+      adıyla veriyor, plise tasarımda var; bu ikisi hiçbir kaynakta yok. Faz 0'da
+      etiketli sade bant olarak çiziliyor, doku **uydurulmadı**. Süre testinde
+      ustaya sorulacak.
 - [ ] **Kısmi toplam gösterimi.** `toplamGenislik` şu an bir parça boşsa `null` döndürüyor
       (ekranda `?`), çünkü `96 + ? + 93` için `276` basmak yanlış genişlik gösterir.
       Alternatif `276+?` gibi bir gösterim. **Süre testinde ustanın tepkisiyle kapanacak.**

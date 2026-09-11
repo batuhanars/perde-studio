@@ -13,6 +13,29 @@
  * değişirse burası da güncellenmeli.
  */
 export const SKIA_COLORS = {
-  /** Pencere çerçevesi ve parçalar arası dikey ayırıcılar — tailwind `text` token'ı. */
+  /** Pencere çerçevesi ve üst kenar parçaları — tailwind `text` token'ı. */
   frame: '#14201F',
+
+  /**
+   * Ürün katmanı renkleri (G6, contract §7i). Hepsi tasarımın kendi
+   * değerlerinden (`Perde Olcu Ekrani.dc.html` satır 134-141, 205-207).
+   */
+  /** Fon panelinin taban ve şerit tonları (satır 134: 90° tarama). */
+  fonBase: '#F2F5F5',
+  fonStripe: '#E4EAEA',
+  /** Fon panelinin yan kenarı (satır 134: `1px #C6D0D1`). */
+  panelEdge: '#C6D0D1',
+  /** Stor kutusu (satır 139): `2px solid primary`, zemin `primary-light`. */
+  storBorder: '#0E7C73',
+  storFill: '#EAF4F3',
+  /** Plise kutusu (satır 205): `2px solid #8A9A9B`, 45° tarama. */
+  pliseBorder: '#8A9A9B',
+  pliseBase: '#F4F7F7',
+  pliseStripe: '#E2E9E9',
+  /**
+   * Dokusuz katmanların (tül, toplama) zemini — tasarımda karşılığı YOK
+   * (contract §7i açık sorusu). Yeni bir ton uydurulmadı, palette'in mevcut
+   * `surface-raised` değeri kullanıldı.
+   */
+  plainFill: '#F6F8F8',
 } as const;
