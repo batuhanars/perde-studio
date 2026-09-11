@@ -9,6 +9,8 @@ import { TOUCH, WINDOW_BOX_ASPECT_RATIO } from '../../../theme/layout';
 import { SKIA_COLORS } from '../../../theme/skiaColors';
 import { HEIGHT_COLUMN_WIDTH, HeightColumn } from './HeightColumn';
 import type { Rect } from './keypadPosition';
+import { MarkLabels } from './MarkLabels';
+import { MarkShapes } from './MarkShapes';
 import { MeasurementChip } from './MeasurementChip';
 import { productLayerPlacements } from './productLayerGeometry';
 import { ProductLayerLabels } from './ProductLayerLabels';
@@ -153,12 +155,8 @@ export function WindowFrame({
   // Ürün katmanlarının yerleşimi (G6) — şekil ve etiket aynı çıktıyı kullanır,
   // geometri iki yerde hesaplanmaz. Konumu `null` olan katman listeye girmez
   // (contract §7i: parçası silinmiş, nereye çizileceği bilinmiyor).
-  const layerPlacements = productLayerPlacements(win.productLayers, win.widthSegments, segmentRanges, {
-    left: bodyLeft,
-    top: bodyTop,
-    right: bodyRight,
-    bottom: bodyBottom,
-  });
+  const body = { left: bodyLeft, top: bodyTop, right: bodyRight, bottom: bodyBottom };
+  const layerPlacements = productLayerPlacements(win.productLayers, win.widthSegments, segmentRanges, body);
 
   return (
     <Pressable onPress={onSelectWindow} style={{ width: boxWidth, aspectRatio: WINDOW_BOX_ASPECT_RATIO }}>
@@ -185,6 +183,11 @@ export function WindowFrame({
             {/* Ürün katmanları en altta — pencere hattı üstlerine çizilsin ki
                 çerçeve her durumda okunur kalsın (G6, contract §7i). */}
             <ProductLayerShapes placements={layerPlacements} />
+
+            {/* İşaretler ürün katmanının üstünde: kalorifer payı ve çentik
+                alt kenarın şeklini değiştiriyor, perdenin altında kalırsa
+                görünmez olurlar (G7, contract §7j). */}
+            <MarkShapes marks={win.marks} body={body} />
 
             {/* Gövde: sol + alt + sağ. ÜST KENAR YOK — onu ⊓ parçalar çizer. */}
             <Line
@@ -237,6 +240,7 @@ export function WindowFrame({
               dokunuşu geçirir, yalnız Pressable'lar yakalar. */}
           <View pointerEvents="box-none" style={{ position: 'absolute', inset: 0 }}>
             <ProductLayerLabels placements={layerPlacements} />
+            <MarkLabels marks={win.marks} body={body} />
 
             {win.widthSegments.map((segment, index) => {
               const range = segmentRanges[index];

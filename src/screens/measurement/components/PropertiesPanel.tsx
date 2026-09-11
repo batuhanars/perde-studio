@@ -3,14 +3,16 @@ import { ScrollView } from 'react-native';
 
 import { useMeasurementStore } from '../../../store/measurementStore';
 import { HeightPointsSection } from './HeightPointsSection';
+import { MarksSection } from './MarksSection';
 import { ProductPicker } from './ProductPicker';
 import { ProductsSection } from './ProductsSection';
 import { WidthSegmentsSection } from './WidthSegmentsSection';
 
 /**
- * Sağ özellik paneli (F0-3, F0-4, F0-8, F0-9 — contract §7e/§7g/§7i).
- * "Genişlik Parçaları", "Yükseklikler" ve "Perdeler" bölümlerini gösteriyor;
- * "İşaretler" (G7) sonraki turun işi, aynı kaydırılabilir alana eklenecek.
+ * Sağ özellik paneli (F0-3, F0-4, F0-8, F0-9, F0-11 —
+ * contract §7e/§7g/§7i/§7j).
+ * "Genişlik Parçaları", "Yükseklikler", "Perdeler" ve "İşaretler"
+ * bölümlerini gösteriyor — Faz 0'ın panel tarafı burada tamamlanıyor.
  *
  * "Perde Ekle" penceresinin açık/kapalı durumu yalnız bu component'e ait
  * geçici UI durumu — domain'e yazılmaz (contract §1).
@@ -27,6 +29,7 @@ export function PropertiesPanel() {
   const moveSegmentDown = useMeasurementStore((state) => state.moveSegmentDown);
   const addProductLayer = useMeasurementStore((state) => state.addProductLayer);
   const removeProductLayer = useMeasurementStore((state) => state.removeProductLayer);
+  const toggleMark = useMeasurementStore((state) => state.toggleMark);
 
   const [pickerOpen, setPickerOpen] = useState(false);
 
@@ -54,6 +57,8 @@ export function PropertiesPanel() {
         onOpenPicker={() => setPickerOpen(true)}
         onRemoveLayer={(layerId) => removeProductLayer(selectedWindow.id, layerId)}
       />
+
+      <MarksSection win={selectedWindow} onToggle={(type) => toggleMark(selectedWindow.id, type)} />
 
       <ProductPicker
         visible={pickerOpen}

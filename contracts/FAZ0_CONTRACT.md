@@ -730,7 +730,9 @@ Sonuçları:
 - Sağ panel satırı konumu kehribar `?` ile gösterir (F0-6 dili).
 - **Tuvale çizilmez** — nereye çizileceği bilinmiyor; tahmini bir yere çizmek
   yanlış bilgi olur.
-- G7'nin "N ölçü eksik" özeti bunu sayacak.
+- G7'nin özeti bunu **ayrı bir sayı olarak** gösterir, "N ölçü eksik"in içine
+  katmaz (bkz. §7j): konum bir ölçü değil, iki farklı eksiği tek sayıya
+  toplamak sayının anlamını bulandırırdı.
 
 `reconcileProductLayers` bu kuralı `reconcileHeightPoints` ile aynı sınırda
 (`updateWindowSegments`) uygular.
@@ -794,6 +796,85 @@ satır kaydırır (piksel sabitli 6 sütunluk grid yazılmaz).
 
 Kumaş kataloğu, miktar, birim, fiyat (kapsam dışı). Şablona özel geometri
 (kademeli basamak, köşe L) hâlâ yok. İşaretler G7.
+
+## 7j. G7 — Eksik ölçü özeti ve işaretler (F0-11)
+
+### "N ölçü eksik" özeti
+
+F0-11: *"Ekran üstünde 'N ölçü eksik' özeti, **hata tonunda değil hatırlatma
+tonunda**."*
+
+- **Yer:** üst şerit, oda adının sağında. Tasarımın 68px'lik üst barı Faz 0'da
+  yok (§7c); Faz 0'da "ekranın üstü" bu şerit. `RoomTitle`ın kendi çerçevesi
+  (kenar/zemin/en az yükseklik) `MeasurementScreen`e taşındı ki iki öğe aynı
+  şeridi paylaşsın ve hizaları birbirine bağlı olmasın.
+- **Kapsam:** seçili oda (bütün pencereleri).
+- **Ton:** kehribar `eksik-*` seti, hap biçim (tasarım satır 332-335):
+  `eksik-bg-alt` zemin, `eksik-border` kenar ve `?` rozeti, `eksik-dark` metin.
+  Kırmızı/hata tonu **yok**.
+- **Eksik yoksa hiçbir şey çizilmez.** "0 ölçü eksik" ya da "tamam" rozeti
+  isterlerde yok, eklenmedi.
+
+**İki sayı, tek sayı değil.** `measurements` girilmemiş genişlik + yükseklik
+(F0-11'in istediği tam olarak bu). Konumu boşalmış ürün katmanı (§7i) **ayrı**
+sayılır ve ayrı yazılır: `2 ölçü eksik · 1 perdenin konumu yok`. Gerekçe: konum
+bir ölçü değil; ikisini toplamak "N" sayısının ne anlama geldiğini belirsizleştirir
+ve usta neyi arayacağını bilemez.
+
+**Tasarımın pencere başına "1 ölçü eksik" satırı alınmadı** (satır 218-223).
+İsterler tek özet istiyor; ekranda iki farklı yerde iki farklı sayı göstermek
+hatırlatmayı bulandırır.
+
+### İşaretler
+
+Dört işaret, **aç/kapa çipler** (tasarım satır 729-736): hap biçim, en az 44
+yüksek (F0-10), seçili `primary` zemin + beyaz, seçili değil beyaz +
+`1.5px line-strong`. Altındaki ipucu tasarımın kendi cümlesi: *"Seçilen işaret
+çizime otomatik işlenir."*
+
+Bir tip listede **en fazla bir kez** bulunur — tasarımın veri modeli (`s.chips`)
+tip → boolean haritası. Aynı tipten iki işaret fiziksel olarak mümkün olabilir
+(iki çentikli pencere) ama ne isterler ne tasarım bunu istiyor; varsayılmadı.
+
+**İşaret pencereye aittir, parçaya değil** (isterler §5: `isaret` pencerenin
+altında, `parca_ref` taşımıyor) — bu yüzden parça silinmesi işaretlere dokunmaz
+ve `updateWindowSegments`in eşitleme zincirine girmez.
+
+### Çizim — dördü de tasarımda çizili, hiçbiri uydurulmadı
+
+Ölçüler tasarımın işaret varyantından (`Perde Olcu Ekrani.dc.html` satır
+251-267, o pencerenin gövdesi 400x270) ve **gövdeye oranlanarak** alındı:
+
+| İşaret | Anatomi | Satır |
+|---|---|---|
+| Kavis | `left/right:14 top:36 height:64`, `2px dashed primary`, aşağı kavis | 255 |
+| Kalorifer payı | `left:60 width:96 height:38`, `2px` kutu, alt kenarsız, zemin `surface-alt` | 259 |
+| Çentik | `right:78 width:70 height:24`, `2px` kutu, alt kenarsız, beyaz zemin | 262 |
+| Eşik | Alt kenarda `height:9` taralı şerit, `text-secondary`, %65 opaklık | 265 |
+
+- Kavis CSS'te `border-radius:0 0 180px 180px` + `border-top:none` ile
+  çiziliyor; Skia'da aynı şeyi tek bir ikinci dereceden eğri (`quadTo`)
+  anlatıyor. Kesikli çizgi `DashPathEffect` ile.
+- Kalorifer payı ve çentik kutularının **alt kenarı çizilmez**
+  (`border-bottom:none`) — o kenar zaten pencerenin alt kenarı, ikinci kez
+  çizilirse kalın görünür.
+- **İşaretler ürün katmanının ÜSTÜNE çizilir:** kalorifer payı ve çentik alt
+  kenarın şeklini değiştiriyor; perdenin altında kalırlarsa görünmez olurlar.
+- Etiketler (`KAVİS`, `KALORİFER`, `ÇENTİK`) Skia `Text` değil RN katmanında
+  (§1). Eşiğin etiketi yok — tasarımda da yok.
+
+**İki tasarım sapması, ikisi de cihaz doğrulamasından:** etiket puntosu 11-12
+yerine **10**, ve kalorifer etiketi kutunun içinde değil **üstünde**. Sebep
+aynı: tasarımın işaret penceresi 400px gövdeye çizilmiş, bizimki cihazda ~300dp;
+şekiller oranlanınca küçülüyor ama sabit punto kutudan taşıyor. Metni kırpmak
+(`KALORİFE…`) tercih edilmedi. Çentik etiketi zaten kutusunun üstündeydi; ikisi
+artık aynı davranıyor.
+
+### G7'de OLMAYACAK
+
+İşaretin **yeri** seçilmiyor — konumlar tasarımın sabit oranları. İsterlerde
+"çentik şurada" diye bir giriş yok; eklenirse scope creep olur. Şablona özel
+geometri (kademeli basamak, köşe L) Faz 0 boyunca yazılmadı.
 
 ## 8. Açık sorular — dev karar VERMEZ, PM'e yönlendirir
 

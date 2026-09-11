@@ -23,6 +23,10 @@ interface RoomTitleProps {
  * yüzden gömülü bir menüye saklanmaz.
  *
  * Seçili oda yoksa hiçbir şey render etmez.
+ *
+ * Şeridin kendi çerçevesi (kenar, zemin, en az yükseklik) `MeasurementScreen`de:
+ * G7'de aynı şeridi "N ölçü eksik" özeti de paylaşıyor (F0-11) ve çerçeveyi
+ * iki component'in ayrı ayrı çizmesi ikisinin hizasını birbirine bağlardı.
  */
 export function RoomTitle({ focusRoomId, onFocused }: RoomTitleProps) {
   const selectedRoom = useMeasurementStore((state) => state.rooms.find((room) => room.id === state.selectedRoomId) ?? null);
@@ -77,10 +81,7 @@ export function RoomTitle({ focusRoomId, onFocused }: RoomTitleProps) {
   }
 
   return (
-    <View
-      className="justify-center border-b border-line bg-surface px-4"
-      style={{ minHeight: TOUCH.buttonMin }}
-    >
+    <View className="justify-center">
       {editing ? (
         <TextInput
           ref={inputRef}

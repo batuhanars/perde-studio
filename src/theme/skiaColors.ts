@@ -38,4 +38,17 @@ export const SKIA_COLORS = {
    * `surface-raised` değeri kullanıldı.
    */
   plainFill: '#F6F8F8',
+
+  /**
+   * İşaret renkleri (G7, contract §7j) — tasarımın işaret varyantından
+   * (`Perde Olcu Ekrani.dc.html` satır 255-265).
+   */
+  /** Kavis çizgisi: `2px dashed #0E7C73` — `primary` token'ı. */
+  markCurve: '#0E7C73',
+  /** Kalorifer payı kutusunun zemini (satır 259: `#F1F4F4` — `surface-alt`). */
+  markGapFill: '#F1F4F4',
+  /** Çentik kutusunun zemini (satır 262: beyaz). */
+  markNotchFill: '#FFFFFF',
+  /** Eşik şeridi (satır 265: `#3A4C4D` — `text-secondary`, %65 opaklık). */
+  markSill: '#3A4C4D',
 } as const;

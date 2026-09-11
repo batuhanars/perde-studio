@@ -1,10 +1,13 @@
 import { create } from 'zustand';
 
 import { reconcileHeightPoints } from '../domain/heightPoint';
+import { toggleMark as toggleMarkInList } from '../domain/mark';
 import { createProductLayer, reconcileProductLayers } from '../domain/product';
 import { createSegmentsForTemplate } from '../domain/template';
 import type {
   HeightPoint,
+  Mark,
+  MarkType,
   ProductLayer,
   Measurement,
   ProductPosition,
@@ -88,6 +91,12 @@ interface MeasurementStore {
   addProductLayer: (windowId: string, type: ProductType, position: ProductPosition) => void;
   /** Ürün katmanını siler. */
   removeProductLayer: (windowId: string, layerId: string) => void;
+  /**
+   * Pencerenin bir işaretini açar/kapatır (F0-11, contract §7j). Tasarımın
+   * çipleri aç/kapa davrandığı için ayrı `add`/`remove` yok; bir tip listede
+   * en fazla bir kez bulunur.
+   */
+  toggleMark: (windowId: string, type: MarkType) => void;
 }
 
 /**
@@ -190,6 +199,29 @@ function updateWindowProductLayers(
 
     const targetWindow = room.windows[windowIndex];
     const updatedWindow: Window = { ...targetWindow, productLayers: updater(targetWindow.productLayers) };
+
+    const windows = [...room.windows];
+    windows[windowIndex] = updatedWindow;
+    return { ...room, windows };
+  });
+}
+
+/**
+ * Bir pencerenin işaretlerini günceller. Parça listesine dokunmadığı için
+ * eşitleme gerekmez — işaret pencereye aittir, parçaya değil (isterler §5:
+ * `isaret` pencerenin altında, `parca_ref` taşımıyor).
+ */
+function updateWindowMarks(
+  rooms: Room[],
+  windowId: string,
+  updater: (marks: Mark[]) => Mark[]
+): Room[] {
+  return rooms.map((room) => {
+    const windowIndex = room.windows.findIndex((win) => win.id === windowId);
+    if (windowIndex === -1) return room;
+
+    const targetWindow = room.windows[windowIndex];
+    const updatedWindow: Window = { ...targetWindow, marks: updater(targetWindow.marks) };
 
     const windows = [...room.windows];
     windows[windowIndex] = updatedWindow;
@@ -366,5 +398,10 @@ export const useMeasurementStore = create<MeasurementStore>((set) => ({
       rooms: updateWindowProductLayers(state.rooms, windowId, (layers) =>
         layers.filter((layer) => layer.id !== layerId)
       ),
+    })),
+
+  toggleMark: (windowId, type) =>
+    set((state) => ({
+      rooms: updateWindowMarks(state.rooms, windowId, (marks) => toggleMarkInList(marks, type)),
     })),
 }));

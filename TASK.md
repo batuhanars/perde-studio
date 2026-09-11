@@ -1,16 +1,13 @@
 # TASK — Faz 0 canlı ilerleme
 
-> **Kaldığımız yer — 2026-09-11.** Depo temiz, 125 test geçiyor, yarım iş yok.
-> Biten: F0-1 … F0-10 — hepsi cihazda doğrulandı.
-> **Sıradaki: G7** (eksik ölçü özeti + işaretler, F0-11). Sonra **dur**
-> → ustayla kronometreli süre testi.
+> **FAZ 0 KODU BİTTİ — 2026-09-11.** F0-1 … F0-11 tamam, hepsi cihazda doğrulandı,
+> 145 test geçiyor, depo temiz, `main` push edildi.
 >
-> **G5b'nin açık çelişkisi kapandı:** "üç parça, iki yükseklik" ayrı bir model değil,
-> eksik ölçüymüş. Nokta parçaya bağlı, parça başına bir tane (F0-4 + isterler §5
-> `parca_ref`). Araştırma çıktısı ve gerekçe contract §7h'de.
+> **Sıradaki adım kod DEĞİL.** Contract §1 ve CLAUDE.md: kod durur, ustayla
+> kronometreli süre testi yapılır. O kapı geçilmeden Faz 1'e başlanmaz.
 >
-> **Contract §7e'de bir yanlış okuma düzeltildi:** gövde içindeki 44px çizgili yan
-> sütunlar yükseklik değil, **fon paneli** (ürün katmanı) — G6'nın işi.
+> Sahibine sunulacak revizyon paketi: kararlar + gerekçeler contract §7b…§7j'de,
+> açık sorular contract §8'de, süre testi protokolü aşağıda.
 
 > Contract: `contracts/FAZ0_CONTRACT.md`. **Yeni madde ekleme PM'in işidir**; dev kutu işaretler, madde açmaz.
 
@@ -88,8 +85,10 @@
 
 ### G7 — Eksik ölçü özeti + işaretler (F0-11)
 
-- [ ] "N ölçü eksik" özeti, hatırlatma tonunda
-- [ ] 4 işaret: kavis · çentik · kalorifer payı · eşik
+- [x] "N ölçü eksik" özeti, hatırlatma tonunda (kehribar, üst şeritte, oda kapsamında)
+- [x] Konumsuz perde ayrı sayılır, "N ölçü eksik"in içine karıştırılmaz
+- [x] 4 işaret: kavis · çentik · kalorifer payı · eşik — aç/kapa çipler
+- [x] Dördünün de çizime karşılığı düşüyor (hepsi tasarımda çiziliydi, uydurma yok)
 
 ## Faz 0 kapısı
 

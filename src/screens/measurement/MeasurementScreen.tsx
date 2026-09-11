@@ -2,8 +2,9 @@ import { useState } from 'react';
 import { type LayoutChangeEvent, View } from 'react-native';
 
 import { useMeasurementStore } from '../../store/measurementStore';
-import { clampWidth, LAYOUT } from '../../theme/layout';
+import { clampWidth, LAYOUT, TOUCH } from '../../theme/layout';
 import { CanvasContent } from './components/CanvasContent';
+import { MissingSummary } from './components/MissingSummary';
 import { PropertiesPanel } from './components/PropertiesPanel';
 import { RoomList } from './components/RoomList';
 import { RoomTitle } from './components/RoomTitle';
@@ -13,9 +14,9 @@ import { RoomTitle } from './components/RoomTitle';
  * (domain verisi `measurementStore`'da).
  *
  * Üç parçalı düzen (contract §3): sol oda listesi · orta tuval · sağ özellik
- * paneli. G1'de orta ve sağ bölge boş yer tutucu — G3 ve G6 dolduracak. Sol ve
- * sağ bölge genişliği `onLayout` ile ölçülen kapsayıcı genişliğinden oranla
- * hesaplanır; bu yüzden dar ekranda sabit piksel çökmesi olmaz.
+ * paneli. Sol ve sağ bölge genişliği `onLayout` ile ölçülen kapsayıcı
+ * genişliğinden oranla hesaplanır; bu yüzden dar ekranda sabit piksel çökmesi
+ * olmaz.
  *
  * `focusRoomId`: "Oda Ekle" ile orta bölgedeki isim başlığı arasındaki bağı
  * burada kuruyoruz (contract §7b: ekleme sonrası isim alanı otomatik
@@ -59,13 +60,22 @@ export function MeasurementScreen() {
       </View>
 
       <View className="flex-1 bg-canvas">
-        <RoomTitle focusRoomId={focusRoomId} onFocused={() => setFocusRoomId(null)} />
+        {/* Üst şerit: solda düzenlenebilir oda adı, sağda "N ölçü eksik"
+            özeti (F0-11). Özet burada duruyor çünkü isterler "ekran üstünde"
+            diyor ve Faz 0'da ekranın üstü bu şerit (contract §7c: tasarımın
+            üst barı Faz 0'da yok). */}
+        <View
+          className="flex-row items-center justify-between gap-3 border-b border-line bg-surface px-4"
+          style={{ minHeight: TOUCH.buttonMin }}
+        >
+          <RoomTitle focusRoomId={focusRoomId} onFocused={() => setFocusRoomId(null)} />
+          <MissingSummary />
+        </View>
         <CanvasContent />
-        {/* Ölçekli render + ölçü katmanı — G3'ün işi. */}
       </View>
 
-      {/* Sağ özellik paneli — G5a'da "Genişlik Parçaları" bölümü geldi;
-          G5b/G6/G7'de yükseklik/ürün katmanı/işaret bölümleri eklenecek. */}
+      {/* Sağ özellik paneli: genişlik parçaları · yükseklikler · perdeler ·
+          işaretler (F0-3, F0-4, F0-8, F0-9, F0-11). */}
       <View className="border-l border-line bg-surface" style={{ width: propertiesPanelWidth }}>
         <PropertiesPanel />
       </View>

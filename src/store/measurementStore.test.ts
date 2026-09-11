@@ -621,4 +621,61 @@ describe('measurementStore', () => {
 
     expect(useMeasurementStore.getState().rooms).toEqual(before);
   });
+  // --- G7: isaretler (F0-11) ---
+
+  it('toggleMark isareti acar ve kapatir', () => {
+    const { addRoom, addWindow, toggleMark } = useMeasurementStore.getState();
+
+    addRoom();
+    addWindow('straight');
+    const winId = useMeasurementStore.getState().rooms[0].windows[0].id;
+
+    toggleMark(winId, 'curve');
+    expect(useMeasurementStore.getState().rooms[0].windows[0].marks.map((m) => m.type)).toEqual(['curve']);
+
+    toggleMark(winId, 'curve');
+    expect(useMeasurementStore.getState().rooms[0].windows[0].marks).toEqual([]);
+  });
+
+  it('isaretler pencereye aittir — parca silinmesi onlara dokunmaz', () => {
+    const { addRoom, addWindow, addSegment, removeSegment, toggleMark } = useMeasurementStore.getState();
+
+    addRoom();
+    addWindow('blank');
+    const winId = useMeasurementStore.getState().rooms[0].windows[0].id;
+    addSegment(winId);
+    const segmentId = useMeasurementStore.getState().rooms[0].windows[0].widthSegments[0].id;
+    toggleMark(winId, 'sill');
+
+    removeSegment(winId, segmentId);
+
+    expect(useMeasurementStore.getState().rooms[0].windows[0].marks.map((m) => m.type)).toEqual(['sill']);
+  });
+
+  it('toggleMark yalnız hedef pencereyi degistirir', () => {
+    const { addRoom, addWindow, toggleMark } = useMeasurementStore.getState();
+
+    addRoom();
+    addWindow('straight');
+    addWindow('straight');
+    const windows = useMeasurementStore.getState().rooms[0].windows;
+
+    toggleMark(windows[0].id, 'notch');
+
+    const after = useMeasurementStore.getState().rooms[0].windows;
+    expect(after[0].marks).toHaveLength(1);
+    expect(after[1].marks).toEqual([]);
+  });
+
+  it('toggleMark eslesmeyen pencere id ile sessizce hicbir sey yapmaz', () => {
+    const { addRoom, addWindow, toggleMark } = useMeasurementStore.getState();
+
+    addRoom();
+    addWindow('straight');
+    const before = useMeasurementStore.getState().rooms;
+
+    toggleMark('olmayan-pencere', 'curve');
+
+    expect(useMeasurementStore.getState().rooms).toEqual(before);
+  });
 });
