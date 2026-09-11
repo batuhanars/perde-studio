@@ -12,6 +12,12 @@ import type { Rect } from './keypadPosition';
 import { MarkLabels } from './MarkLabels';
 import { MarkShapes } from './MarkShapes';
 import { MeasurementChip } from './MeasurementChip';
+import {
+  EDGE_STUB_GAP,
+  EDGE_STUB_HEIGHT,
+  OUTLINE_STROKE,
+  WindowOutline,
+} from './WindowOutline';
 import { productLayerPlacements } from './productLayerGeometry';
 import { ProductLayerLabels } from './ProductLayerLabels';
 import { ProductLayerShapes } from './ProductLayerShapes';
@@ -44,14 +50,6 @@ interface WindowFrameProps {
  */
 const NUMBER_ROW_HEIGHT = 56;
 
-/** Üst kenar parçalarının boyu (tasarım satır 120: `height:11px`). */
-const EDGE_STUB_HEIGHT = 11;
-/** Üst kenar parçaları arasındaki boşluk (tasarım satır 114: `gap:2px`). */
-const EDGE_STUB_GAP = 2;
-
-/** Pencere hattının kalınlığı (contract §7e: "pencere hattı 2px"). */
-const STROKE = 2;
-
 /**
  * Tek pencerenin ölçekli çizimi (F0-4, F0-5, F0-6, F0-10 — contract §7e).
  *
@@ -62,18 +60,10 @@ const STROKE = 2;
  * (G4) bu ölçülen koordinatlardan geliyor.
  *
  * **Çizim anatomisi (G5b'de tasarıma göre düzeltildi, contract §7e):**
- * - Hat `2px` (G3 çerçeveyi 2, ayırıcıları 1.5 çiziyordu).
- * - **Tam boy dikey ayırıcı YOK.** G3 parçaları gövdeyi boydan boya kesen
- *   çizgilerle ayırıyordu; tasarımda bölünme yalnız **üst kenarın parça
- *   başına 11px'lik ⊓ parçalara ayrılmasıyla** anlatılıyor, gövde bölünmemiş
- *   tek beyaz alan olarak kalıyor. Gerekçe (contract §7e): genişlik parçası
- *   bir **ölçüm aralığı**, mutlaka fiziksel ayrı kanat değil — tam boy çizgi
- *   olmayan bir kanat varmış gibi gösteriyordu. Gövdenin bölünmemiş kalması
- *   ayrıca G6'nın ürün katmanına (ortadaki stor kutusu, yan fon panelleri)
- *   temiz bir zemin bırakıyor.
- * - Gövdenin üst kenarı yok (`border-top:none`) — üst kenarı ⊓ parçalar çizer.
- * - Dolu ölçü kutusu stili `MeasurementChip`te, yükseklik sütunu
- *   `HeightColumn`da.
+ * Bu dosya **compose eder**; çizen taraflar kendi dosyalarında:
+ * `WindowOutline` (pencere hattı ve üst kenar parçaları), `ProductLayerShapes`
+ * + `ProductLayerLabels` (G6), `MarkShapes` + `MarkLabels` (G7),
+ * `MeasurementChip` (dolu/boş ölçü kutusu), `HeightColumn` (F0-4).
  *
  * Şablona özel geometri (kademeli basamak, köşe L şekli) hâlâ YOK — hepsi düz
  * dikdörtgen (contract §7e "G3'te OLMAYACAK"; G5b de bunu açmıyor).
@@ -138,19 +128,19 @@ export function WindowFrame({
   const edgeStubs = segmentRanges
     .map((range, index) => ({
       key: win.widthSegments[index]?.id ?? String(index),
-      left: range.left + EDGE_STUB_GAP / 2 + STROKE / 2,
-      right: range.left + range.width - EDGE_STUB_GAP / 2 - STROKE / 2,
+      left: range.left + EDGE_STUB_GAP / 2 + OUTLINE_STROKE / 2,
+      right: range.left + range.width - EDGE_STUB_GAP / 2 - OUTLINE_STROKE / 2,
     }))
     .filter((stub) => stub.right > stub.left);
 
   // Hat kalınlığının yarısı kadar içeri alınır ki 2px'lik çizgi kutunun
   // dışına taşmasın (Skia çizgiyi merkezine göre kalınlaştırır).
-  const stubTop = NUMBER_ROW_HEIGHT + STROKE / 2;
+  const stubTop = NUMBER_ROW_HEIGHT + OUTLINE_STROKE / 2;
   const bodyTop = NUMBER_ROW_HEIGHT + EDGE_STUB_HEIGHT;
-  const bodyBottom = Math.max(canvasSize.height - STROKE / 2, bodyTop);
+  const bodyBottom = Math.max(canvasSize.height - OUTLINE_STROKE / 2, bodyTop);
   const bodyHeight = bodyBottom - bodyTop;
-  const bodyLeft = STROKE / 2;
-  const bodyRight = Math.max(canvasSize.width - STROKE / 2, bodyLeft);
+  const bodyLeft = OUTLINE_STROKE / 2;
+  const bodyRight = Math.max(canvasSize.width - OUTLINE_STROKE / 2, bodyLeft);
 
   // Ürün katmanlarının yerleşimi (G6) — şekil ve etiket aynı çıktıyı kullanır,
   // geometri iki yerde hesaplanmaz. Konumu `null` olan katman listeye girmez
@@ -189,51 +179,7 @@ export function WindowFrame({
                 görünmez olurlar (G7, contract §7j). */}
             <MarkShapes marks={win.marks} body={body} />
 
-            {/* Gövde: sol + alt + sağ. ÜST KENAR YOK — onu ⊓ parçalar çizer. */}
-            <Line
-              p1={{ x: bodyLeft, y: bodyTop }}
-              p2={{ x: bodyLeft, y: bodyBottom }}
-              color={SKIA_COLORS.frame}
-              strokeWidth={STROKE}
-            />
-            <Line
-              p1={{ x: bodyLeft, y: bodyBottom }}
-              p2={{ x: bodyRight, y: bodyBottom }}
-              color={SKIA_COLORS.frame}
-              strokeWidth={STROKE}
-            />
-            <Line
-              p1={{ x: bodyRight, y: bodyBottom }}
-              p2={{ x: bodyRight, y: bodyTop }}
-              color={SKIA_COLORS.frame}
-              strokeWidth={STROKE}
-            />
-
-            {/* Üst kenar, parça başına ⊓: sol duvar · tavan · sağ duvar.
-                Parçalar arasındaki 2px boşluk bölünmeyi anlatan tek işaret. */}
-            {edgeStubs.map((stub) => [
-              <Line
-                key={`${stub.key}-top`}
-                p1={{ x: stub.left, y: stubTop }}
-                p2={{ x: stub.right, y: stubTop }}
-                color={SKIA_COLORS.frame}
-                strokeWidth={STROKE}
-              />,
-              <Line
-                key={`${stub.key}-left`}
-                p1={{ x: stub.left, y: stubTop }}
-                p2={{ x: stub.left, y: bodyTop }}
-                color={SKIA_COLORS.frame}
-                strokeWidth={STROKE}
-              />,
-              <Line
-                key={`${stub.key}-right`}
-                p1={{ x: stub.right, y: stubTop }}
-                p2={{ x: stub.right, y: bodyTop }}
-                color={SKIA_COLORS.frame}
-                strokeWidth={STROKE}
-              />,
-            ])}
+            <WindowOutline body={body} edgeStubs={edgeStubs} stubTop={stubTop} />
           </Canvas>
 
           {/* RN katmanı — sayı, `?`, dokunma hedefi. `box-none`: boş alan

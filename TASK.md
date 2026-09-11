@@ -90,7 +90,41 @@
 - [x] 4 işaret: kavis · çentik · kalorifer payı · eşik — aç/kapa çipler
 - [x] Dördünün de çizime karşılığı düşüyor (hepsi tasarımda çiziliydi, uydurma yok)
 
-## Faz 0 kapısı
+## Faz 0 kapısı — süre testi protokolü
 
-- [ ] **Kronometreli süre testi.** Ustanın 3 gerçek kağıdındaki 3 iş, ustanın kendi eliyle.
-      Kağıt süresi ve tablet süresi ayrı yazılır. **Yavaşsa Faz 1'e geçilmez.**
+> Kaynak: isterler §2 "Faz 0 kabul kriterleri". Bu, o kriterlerin sahada
+> uygulanabilir hâli. **Kod bu kapıdan önce durur.**
+
+- [ ] **Hazırlık**
+  - [ ] Ustanın **kendi 3 gerçek kağıdı** yanında olsun (yeni iş değil, bilinen iş —
+        ölçüyü düşünme süresi ölçüme karışmasın).
+  - [ ] Tablet şarjlı, uygulama kurulu, **Metro'suz çalıştığı** doğrulanmış.
+  - [ ] Kronometre ayrı bir cihazda (tablette değil — uygulamadan çıkmak süreyi bozar).
+  - [ ] Uygulama her iş öncesi **sıfırdan açılır** (Faz 0'da kalıcılık yok, veri zaten gider).
+
+- [ ] **Ölçüm — her iş için iki tur**
+  - [ ] **Tur 1, kağıt:** usta işi her zamanki gibi kağıda yapar. Süre yazılır.
+  - [ ] **Tur 2, tablet:** aynı işi tablette yapar. Süre yazılır.
+  - [ ] Sıra her işte değiştirilir (1. iş kağıt→tablet, 2. iş tablet→kağıt, 3. iş kağıt→tablet)
+        — ikinci turda işi zaten hatırlamanın getirdiği hızlanma tek tarafa yığılmasın.
+  - [ ] **Araya girilmez.** Usta takılırsa nerede takıldığı yazılır, yol gösterilmez;
+        gösterilen her yol ölçümü geçersiz kılar.
+
+- [ ] **Her iş için not edilecekler**
+  - [ ] Kağıt süresi · tablet süresi
+  - [ ] Ustanın **duraksadığı** her an: hangi ekran, hangi adım, kaç saniye
+  - [ ] Yanlış dokunuşlar ve geri alma denemeleri
+  - [ ] Ustanın kendi cümleleri (özellikle şikâyet ve "bu ne işe yarıyor")
+
+- [ ] **Ustaya sorulacak açık sorular** (contract §8'in saha tarafı)
+  - [ ] **Tül ve toplama kağıtta nasıl görünüyor?** Kod ikisini etiketli sade bant
+        çiziyor; stor/fon/korniş/plise'nin karşılığı belliydi, bu ikisi hiçbir kaynakta yok.
+  - [ ] **Bir parça boşken toplam ne görünmeli?** Şu an `?`. Alternatif `276+?`.
+  - [ ] Yükseklik sütunu sağda mı olmalı, yoksa parçanın altında mı?
+  - [ ] Parça sıralama ↑/↓ ile yapılıyor (sürükleme değil) — yeterli mi, kullanıldı mı?
+
+- [ ] **Karar**
+  - [ ] Tablet kağıttan **yavaşsa Faz 1'e geçilmez.** Hangi adımın yavaşlattığı yazılır,
+        **en fazla bir düzeltme turu** yapılır, tekrar ölçülür.
+  - [ ] İkinci turda da yavaşsa sorun tek bir ekranda değil; kurgu sahibiyle
+        yeniden konuşulur.
