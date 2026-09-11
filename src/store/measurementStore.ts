@@ -1,7 +1,8 @@
 import { create } from 'zustand';
 
+import { reconcileHeightPoints } from '../domain/heightPoint';
 import { createSegmentsForTemplate } from '../domain/template';
-import type { Measurement, Room, TemplateType, Window, WidthSegment } from '../domain/types';
+import type { HeightPoint, Measurement, Room, TemplateType, Window, WidthSegment } from '../domain/types';
 import { newId } from '../lib/id';
 import { normalizeRoomName } from '../lib/roomName';
 
@@ -50,6 +51,14 @@ interface MeasurementStore {
    * yoksa sessizce hiçbir şey yapmaz.
    */
   setSegmentWidth: (windowId: string, segmentId: string, width: Measurement) => void;
+  /**
+   * Bir parçanın YÜKSEKLİĞİNİ yazar (F0-4, F0-7). `setSegmentWidth`'in
+   * yükseklik ikizi; aynı şekilde `null` alanı boşaltmak için kullanılır.
+   * Yükseklik noktası parçaya `segmentId` üzerinden bağlıdır ve
+   * `reconcileHeightPoints` sayesinde her parça için zaten vardır —
+   * bu yüzden burada nokta oluşturulmaz, yalnız değeri yazılır.
+   */
+  setSegmentHeight: (windowId: string, segmentId: string, height: Measurement) => void;
   /**
    * Pencereye yeni bir genişlik parçası ekler (F0-3, contract §7g). Parça
    * `width: null` doğar (F0-6) — sağ panelin "+ Parça Ekle" düğmesi çağırır.
@@ -114,6 +123,13 @@ function nextRoomName(existingNames: readonly string[]): string {
  * `addSegment`, `removeSegment`, `moveSegmentUp/Down` hepsi bunu kullanır —
  * "odalar içinde pencereyi bul, değiştir" mantığı tek yerde. Eşleşen
  * pencere yoksa odalar aynen döner (sessizce hiçbir şey yapmaz).
+ *
+ * **Yükseklik noktaları burada eşitlenir** (G5b): `updater` parçalara ne
+ * yaparsa yapsın, sonrasında `reconcileHeightPoints` çalışır ve "her parça
+ * için tam olarak bir yükseklik noktası" kuralı korunur. Kural bu tek
+ * sınırda uygulandığı için çağıran eylemlerin hiçbiri yükseklikleri
+ * düşünmez — parça silen bir eylemin yetim nokta bırakması yapısal olarak
+ * mümkün değil.
  */
 function updateWindowSegments(
   rooms: Room[],
@@ -125,7 +141,35 @@ function updateWindowSegments(
     if (windowIndex === -1) return room;
 
     const targetWindow = room.windows[windowIndex];
-    const updatedWindow: Window = { ...targetWindow, widthSegments: updater(targetWindow.widthSegments) };
+    const widthSegments = updater(targetWindow.widthSegments);
+    const updatedWindow: Window = {
+      ...targetWindow,
+      widthSegments,
+      heightPoints: reconcileHeightPoints(widthSegments, targetWindow.heightPoints),
+    };
+
+    const windows = [...room.windows];
+    windows[windowIndex] = updatedWindow;
+    return { ...room, windows };
+  });
+}
+
+/**
+ * Bir pencerenin yükseklik noktalarını günceller. `updateWindowSegments`in
+ * yükseklik ikizi; parça listesine dokunmadığı için eşitleme (reconcile)
+ * gerekmez — nokta kümesi zaten parçalardan türemiş durumda.
+ */
+function updateWindowHeightPoints(
+  rooms: Room[],
+  windowId: string,
+  updater: (heightPoints: HeightPoint[]) => HeightPoint[]
+): Room[] {
+  return rooms.map((room) => {
+    const windowIndex = room.windows.findIndex((win) => win.id === windowId);
+    if (windowIndex === -1) return room;
+
+    const targetWindow = room.windows[windowIndex];
+    const updatedWindow: Window = { ...targetWindow, heightPoints: updater(targetWindow.heightPoints) };
 
     const windows = [...room.windows];
     windows[windowIndex] = updatedWindow;
@@ -199,12 +243,15 @@ export const useMeasurementStore = create<MeasurementStore>((set) => ({
       return {
         rooms: state.rooms.map((room) => {
           if (room.id !== selectedId) return room;
+          const widthSegments = createSegmentsForTemplate(templateType);
           const newWindow: Window = {
             id,
             sortIndex: room.windows.length,
             templateType,
-            widthSegments: createSegmentsForTemplate(templateType),
-            heightPoints: [],
+            widthSegments,
+            // Sifirdan pencerede de ayni kural: her parcaya bir yukseklik
+            // noktasi (F0-4), hepsi `height: null` dogar (F0-6).
+            heightPoints: reconcileHeightPoints(widthSegments, []),
             marks: [],
             productLayers: [],
           };
@@ -221,6 +268,13 @@ export const useMeasurementStore = create<MeasurementStore>((set) => ({
     set((state) => ({
       rooms: updateWindowSegments(state.rooms, windowId, (segments) =>
         segments.map((segment) => (segment.id === segmentId ? { ...segment, width } : segment))
+      ),
+    })),
+
+  setSegmentHeight: (windowId, segmentId, height) =>
+    set((state) => ({
+      rooms: updateWindowHeightPoints(state.rooms, windowId, (heightPoints) =>
+        heightPoints.map((point) => (point.segmentId === segmentId ? { ...point, height } : point))
       ),
     })),
 

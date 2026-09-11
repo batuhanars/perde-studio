@@ -1,16 +1,16 @@
 # TASK — Faz 0 canlı ilerleme
 
-> **Kaldığımız yer — 2026-09-10 akşamı.** Depo temiz, 84 test geçiyor, yarım iş yok.
-> Biten: F0-1, F0-2, F0-3, F0-5, F0-6, F0-7, F0-10 — hepsi cihazda doğrulandı.
-> **Sıradaki: G5b** (F0-4 yükseklikler + contract §7e çizim anatomisi). Dev'e gönderildi
-> ama oturum limitine takıldı, hiçbir şey yazmadı; görev aynen tekrarlanabilir.
-> Sonra G6 (F0-8/F0-9), G7 (F0-11).
+> **Kaldığımız yer — 2026-09-11.** Depo temiz, 99 test geçiyor, yarım iş yok.
+> Biten: F0-1, F0-2, F0-3, **F0-4**, F0-5, F0-6, F0-7, F0-10 — hepsi cihazda doğrulandı.
+> **Sıradaki: G6** (ürün katmanı + konum, F0-8/F0-9). Sonra G7 (F0-11), sonra **dur**
+> → ustayla kronometreli süre testi.
 >
-> **Açık çelişki:** `BULGULAR.md` "P1 255/258" diyor — üç parçalı pencere için iki
-> yükseklik. F0-4 "parça başına ayrı" diyor. G5b'nin araştırma çıktısıyla karara bağlanacak.
+> **G5b'nin açık çelişkisi kapandı:** "üç parça, iki yükseklik" ayrı bir model değil,
+> eksik ölçüymüş. Nokta parçaya bağlı, parça başına bir tane (F0-4 + isterler §5
+> `parca_ref`). Araştırma çıktısı ve gerekçe contract §7h'de.
 >
-> Ortam: Metro ve emülatör bellek yetersizliğinden kapandı; native derleme geçerli,
-> Gradle gerekmiyor.
+> **Contract §7e'de bir yanlış okuma düzeltildi:** gövde içindeki 44px çizgili yan
+> sütunlar yükseklik değil, **fon paneli** (ürün katmanı) — G6'nın işi.
 
 > Contract: `contracts/FAZ0_CONTRACT.md`. **Yeni madde ekleme PM'in işidir**; dev kutu işaretler, madde açmaz.
 
@@ -74,7 +74,10 @@
 
 - [x] Sağ panelde parça ekle / sil / sırala (panel sayı kutusu tutmaz)
 - [x] Toplam otomatik, parantez içinde, kağıttaki konumda
-- [ ] Yükseklik parça başına ayrı
+- [x] Yükseklik parça başına ayrı — tuvalde sağ sütun + sağ panelde salt okunur liste
+- [x] Parça silinince yüksekliği de düşer, yetim nokta kalmaz (testli + cihazda doğrulandı)
+- [x] Çizim anatomisi (contract §7e): hat 2px, tam boy ayırıcılar kalktı, üst kenar
+      parça başına ⊓, dolu değer için sayı kutusu stili
 
 ### G6 — Ürün katmanı + konum (F0-8, F0-9)
 

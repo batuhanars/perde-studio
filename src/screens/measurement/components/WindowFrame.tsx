@@ -1,13 +1,18 @@
-import { Canvas, Line, Rect as SkiaRect } from '@shopify/react-native-skia';
+import { Canvas, Line } from '@shopify/react-native-skia';
 import { useRef, useState } from 'react';
 import { type LayoutChangeEvent, Pressable, View } from 'react-native';
 
 import { AppText } from '../../../components/ui/AppText';
-import { segmentDisplayWeights, totalWidth } from '../../../domain/measurement';
+import { formatMeasurement, segmentDisplayWeights, totalWidth } from '../../../domain/measurement';
 import type { Window } from '../../../domain/types';
 import { TOUCH, WINDOW_BOX_ASPECT_RATIO } from '../../../theme/layout';
 import { SKIA_COLORS } from '../../../theme/skiaColors';
+import { HEIGHT_COLUMN_WIDTH, HeightColumn } from './HeightColumn';
 import type { Rect } from './keypadPosition';
+import { MeasurementChip } from './MeasurementChip';
+
+/** Tuvalde düzenlenebilir alanın hangi eksende olduğu (F0-3 genişlik, F0-4 yükseklik). */
+export type MeasurementAxis = 'width' | 'height';
 
 interface WindowFrameProps {
   win: Window;
@@ -17,13 +22,14 @@ interface WindowFrameProps {
   selected: boolean;
   /** Kutunun boş alanına (çerçeve, boşluk) dokununca — pencereyi seçer. */
   onSelectWindow: () => void;
-  selectedSegmentId: string | null;
+  /** Tuş takımıyla şu an düzenlenen alan; başka pencerede ya da hiç yoksa `null`. */
+  editingField: { segmentId: string; axis: MeasurementAxis } | null;
   /**
-   * Bir parça çipine dokununca çağrılır — `rect` çipin `measureInWindow` ile
-   * ölçülen ekran dikdörtgeni (G4, contract §7f: tuş takımının konumu bu
+   * Bir ölçü kutusuna dokununca çağrılır — `rect` kutunun `measureInWindow`
+   * ile ölçülen ekran dikdörtgeni (G4, contract §7f: tuş takımının konumu bu
    * ölçümden hesaplanır, elle eşleştirilmez).
    */
-  onSelectSegment: (segmentId: string, rect: Rect) => void;
+  onSelectField: (segmentId: string, axis: MeasurementAxis, rect: Rect) => void;
 }
 
 /**
@@ -33,38 +39,54 @@ interface WindowFrameProps {
  */
 const NUMBER_ROW_HEIGHT = 56;
 
+/** Üst kenar parçalarının boyu (tasarım satır 120: `height:11px`). */
+const EDGE_STUB_HEIGHT = 11;
+/** Üst kenar parçaları arasındaki boşluk (tasarım satır 114: `gap:2px`). */
+const EDGE_STUB_GAP = 2;
+
+/** Pencere hattının kalınlığı (contract §7e: "pencere hattı 2px"). */
+const STROKE = 2;
+
 /**
- * Tek pencerenin ölçekli çizimi (F0-5, F0-6, F0-10 — contract §7e).
+ * Tek pencerenin ölçekli çizimi (F0-4, F0-5, F0-6, F0-10 — contract §7e).
  *
- * Katman ayrımı (contract §1 kilitli karar, §7e'de tekrarlandı): **Skia
- * yalnız şekil çizer** (çerçeve + parçalar arası dikey ayırıcı). Sayılar,
- * `?` ve dokunma hedefleri `<Canvas>`'ın üstünde `pointerEvents="box-none"`
- * bir `View` içinde MUTLAK KONUMLU `Pressable`'larla çizilir — Skia `Text`
- * ile sayı çizip hit-test'i elle yazmak contract'ta yasak. Bu ayrım G4'te
- * tuş takımının konumunu aynı ölçülen koordinatlardan hesaplamasını
- * sağlayacak; şimdiden bu şekilde kuruluyor.
+ * Katman ayrımı (contract §1 kilitli karar): **Skia yalnız şekil çizer**,
+ * sayılar/`?`/dokunma hedefleri `<Canvas>`'ın üstünde `pointerEvents="box-none"`
+ * bir `View` içinde mutlak konumlu `Pressable`'larla çizilir. Skia `Text` ile
+ * sayı çizip hit-test'i elle yazmak contract'ta yasak; tuş takımının konumu
+ * (G4) bu ölçülen koordinatlardan geliyor.
  *
- * Şablona özel geometri (kademeli basamak, köşe L şekli) bu turda YOK —
- * hepsi düz dikdörtgen + dikey ayırıcı (contract §7e "G3'te OLMAYACAK").
- * Yükseklik verisi henüz üretilmediği için (G5) kutunun kendi en-boy oranı
- * tasarımın görsel oranından geliyor (`WINDOW_BOX_ASPECT_RATIO`), gerçek
- * bir ölçüden değil.
+ * **Çizim anatomisi (G5b'de tasarıma göre düzeltildi, contract §7e):**
+ * - Hat `2px` (G3 çerçeveyi 2, ayırıcıları 1.5 çiziyordu).
+ * - **Tam boy dikey ayırıcı YOK.** G3 parçaları gövdeyi boydan boya kesen
+ *   çizgilerle ayırıyordu; tasarımda bölünme yalnız **üst kenarın parça
+ *   başına 11px'lik ⊓ parçalara ayrılmasıyla** anlatılıyor, gövde bölünmemiş
+ *   tek beyaz alan olarak kalıyor. Gerekçe (contract §7e): genişlik parçası
+ *   bir **ölçüm aralığı**, mutlaka fiziksel ayrı kanat değil — tam boy çizgi
+ *   olmayan bir kanat varmış gibi gösteriyordu. Gövdenin bölünmemiş kalması
+ *   ayrıca G6'nın ürün katmanına (ortadaki stor kutusu, yan fon panelleri)
+ *   temiz bir zemin bırakıyor.
+ * - Gövdenin üst kenarı yok (`border-top:none`) — üst kenarı ⊓ parçalar çizer.
+ * - Dolu ölçü kutusu stili `MeasurementChip`te, yükseklik sütunu
+ *   `HeightColumn`da.
  *
- * Bir çipe dokunmak hem görsel olarak seçer hem `onSelectSegment` ile
- * çipin ölçülen ekran konumunu (`measureInWindow`) yukarı iletir —
- * `CanvasContent` bunu tuş takımını (G4) o konumdan açmak için kullanır.
- * `selectedSegmentId` geçici UI durumu, `CanvasContent`'te tutulur, domain'e
- * yazılmaz.
+ * Şablona özel geometri (kademeli basamak, köşe L şekli) hâlâ YOK — hepsi düz
+ * dikdörtgen (contract §7e "G3'te OLMAYACAK"; G5b de bunu açmıyor).
  *
- * Pencere seçimi (G5a, contract §7g): kutunun boş alanına dokunmak
- * (`onSelectWindow`) ya da bir parça çipine dokunmak (segment seçimiyle
- * birlikte `CanvasContent` pencereyi de seçer) pencereyi sağ panelde
- * gösterilecek şekilde seçer. Seçim göstergesi tasarımdan: `2px solid
- * primary` çerçeve, köşe 8, %5 opaklıkta `primary` zemin — **köşe
- * tutamakları çizilmedi** (contract: Faz 0'da yeniden ölçekleme isteri
- * yok, çizilirse dokununca bir şey olmayan yanıltıcı bir kontrol olurdu).
+ * Pencere seçimi (G5a, contract §7g): kutunun boş alanına ya da bir ölçü
+ * kutusuna dokunmak pencereyi seçer. Seçim göstergesi tasarımdan: `2px solid
+ * primary` çerçeve, köşe 8, %5 opaklıkta `primary` zemin — **köşe tutamakları
+ * çizilmedi** (Faz 0'da yeniden ölçekleme isteri yok; çizilirse dokununca bir
+ * şey olmayan yanıltıcı bir kontrol olurdu).
  */
-export function WindowFrame({ win, boxWidth, selected, onSelectWindow, selectedSegmentId, onSelectSegment }: WindowFrameProps) {
+export function WindowFrame({
+  win,
+  boxWidth,
+  selected,
+  onSelectWindow,
+  editingField,
+  onSelectField,
+}: WindowFrameProps) {
   const [canvasSize, setCanvasSize] = useState({ width: 0, height: 0 });
   // Her çip için ayrı bir native ref lazım (measureInWindow çipin KENDİ
   // ekran konumunu verir) — dinamik listede tekli useRef yetmez, id'ye göre
@@ -74,24 +96,27 @@ export function WindowFrame({ win, boxWidth, selected, onSelectWindow, selectedS
   function handleChipPress(segmentId: string) {
     const node = chipRefs.current[segmentId];
     node?.measureInWindow((x, y, width, height) => {
-      onSelectSegment(segmentId, { x, y, width, height });
+      onSelectField(segmentId, 'width', { x, y, width, height });
     });
   }
-
-  const weights = segmentDisplayWeights(win.widthSegments);
-  const totalWeight = weights.reduce((sum, weight) => sum + weight, 0) || 1;
-  const total = totalWidth(win.widthSegments);
 
   function handleCanvasLayout(event: LayoutChangeEvent) {
     const { width, height } = event.nativeEvent.layout;
     setCanvasSize({ width, height });
   }
 
+  const weights = segmentDisplayWeights(win.widthSegments);
+  const totalWeight = weights.reduce((sum, weight) => sum + weight, 0) || 1;
+  const total = totalWidth(win.widthSegments);
+
+  // Kutu genişliği = çizim + sabit dp yükseklik sütunu. Sütun oranla
+  // bölünmüyor: içinde 44dp'lik dokunma hedefi var (bkz. HEIGHT_COLUMN_WIDTH).
+  const drawWidth = Math.max(boxWidth - HEIGHT_COLUMN_WIDTH, 0);
+
   // Her parçanın piksel aralığı (sol kenar + genişlik) — Canvas'ın
   // `onLayout`'tan ölçülen gerçek genişliğine göre (contract: "Skia Canvas
-  // ölçüsünü onLayout'tan al; sabit piksel yazma"). Hem ayırıcı çizgilerin
-  // hem dokunma hedeflerinin konumu buradan türetilir — tek hesap, iki yerde
-  // kullanılır.
+  // ölçüsünü onLayout'tan al; sabit piksel yazma"). Hem üst kenar
+  // parçalarının hem dokunma hedeflerinin konumu buradan türetilir.
   const segmentRanges: Array<{ left: number; width: number }> = [];
   let cumulativeWeight = 0;
   for (const weight of weights) {
@@ -100,97 +125,145 @@ export function WindowFrame({ win, boxWidth, selected, onSelectWindow, selectedS
     segmentRanges.push({ left, width });
     cumulativeWeight += weight;
   }
-  const separatorPositions = segmentRanges.slice(1).map((range) => range.left);
 
-  const frameTop = NUMBER_ROW_HEIGHT;
-  const frameHeight = Math.max(canvasSize.height - NUMBER_ROW_HEIGHT, 0);
+  // Üst kenar parçalarının yatay aralığı — parça aralığından 2px boşluk ve
+  // hat kalınlığı düşülerek bir kez hesaplanır, üç çizgi de bunu kullanır.
+  // Görünür genişliği kalmayan parça (çok dar ya da henüz ölçülmemiş tuval)
+  // atlanır; sıfır uzunlukta çizgi çizilmez.
+  const edgeStubs = segmentRanges
+    .map((range, index) => ({
+      key: win.widthSegments[index]?.id ?? String(index),
+      left: range.left + EDGE_STUB_GAP / 2 + STROKE / 2,
+      right: range.left + range.width - EDGE_STUB_GAP / 2 - STROKE / 2,
+    }))
+    .filter((stub) => stub.right > stub.left);
+
+  // Hat kalınlığının yarısı kadar içeri alınır ki 2px'lik çizgi kutunun
+  // dışına taşmasın (Skia çizgiyi merkezine göre kalınlaştırır).
+  const stubTop = NUMBER_ROW_HEIGHT + STROKE / 2;
+  const bodyTop = NUMBER_ROW_HEIGHT + EDGE_STUB_HEIGHT;
+  const bodyBottom = Math.max(canvasSize.height - STROKE / 2, bodyTop);
+  const bodyHeight = bodyBottom - bodyTop;
+  const bodyLeft = STROKE / 2;
+  const bodyRight = Math.max(canvasSize.width - STROKE / 2, bodyLeft);
 
   return (
     <Pressable onPress={onSelectWindow} style={{ width: boxWidth, aspectRatio: WINDOW_BOX_ASPECT_RATIO }}>
-      {/* Toplam genişlik — F0-3: otomatik, parantez içinde. totalWidth()
-          kullanılıyor, elle toplama yazılmıyor. Parçalardan biri boşsa
-          toplam `?` (mevcut davranış, değiştirilmedi — contract §8 açık
-          sorusu). */}
-      <AppText variant="measurement" className={total === null ? 'text-center text-eksik-text' : 'text-center text-primary'}>
-        ({total ?? '?'})
-      </AppText>
+      {/* Toplam genişlik — F0-3: otomatik, parantez içinde, kağıttaki
+          konumda (çizimin üstünde, ortalanmış). `totalWidth()` kullanılıyor,
+          elle toplama yazılmıyor. Parçalardan biri boşsa toplam `?`
+          (mevcut davranış, değiştirilmedi — contract §8 açık sorusu). */}
+      <View style={{ width: drawWidth }}>
+        <AppText
+          variant="measurement"
+          className={
+            total === null
+              ? 'text-center font-num-bold text-[25px] text-eksik-text'
+              : 'text-center font-num-bold text-[25px] text-primary'
+          }
+        >
+          ({formatMeasurement(total)})
+        </AppText>
+      </View>
 
-      <View className="flex-1" onLayout={handleCanvasLayout}>
-        <Canvas style={{ flex: 1 }}>
-          <SkiaRect
-            x={1}
-            y={frameTop}
-            width={Math.max(canvasSize.width - 2, 0)}
-            height={frameHeight}
-            color={SKIA_COLORS.frame}
-            style="stroke"
-            strokeWidth={2}
-          />
-          {separatorPositions.map((x, index) => (
+      <View className="flex-1 flex-row">
+        <View style={{ width: drawWidth }} onLayout={handleCanvasLayout}>
+          <Canvas style={{ flex: 1 }}>
+            {/* Gövde: sol + alt + sağ. ÜST KENAR YOK — onu ⊓ parçalar çizer. */}
             <Line
-              key={index}
-              p1={{ x, y: frameTop }}
-              p2={{ x, y: canvasSize.height }}
+              p1={{ x: bodyLeft, y: bodyTop }}
+              p2={{ x: bodyLeft, y: bodyBottom }}
               color={SKIA_COLORS.frame}
-              strokeWidth={1.5}
+              strokeWidth={STROKE}
             />
-          ))}
-        </Canvas>
+            <Line
+              p1={{ x: bodyLeft, y: bodyBottom }}
+              p2={{ x: bodyRight, y: bodyBottom }}
+              color={SKIA_COLORS.frame}
+              strokeWidth={STROKE}
+            />
+            <Line
+              p1={{ x: bodyRight, y: bodyBottom }}
+              p2={{ x: bodyRight, y: bodyTop }}
+              color={SKIA_COLORS.frame}
+              strokeWidth={STROKE}
+            />
 
-        {/* RN katmanı — sayı, `?`, dokunma hedefi. `box-none`: boş alan
-            dokunuşu geçirir, yalnız Pressable'lar yakalar. */}
-        <View pointerEvents="box-none" style={{ position: 'absolute', inset: 0 }}>
-          {win.widthSegments.map((segment, index) => {
-            const range = segmentRanges[index];
-            const selected = segment.id === selectedSegmentId;
-            const empty = segment.width === null;
-            // Dokunma hedefi en az 44dp (F0-10) — parça görsel olarak
-            // dardan daha darsa Pressable'ı hedefin ortasına göre genişletip
-            // hedefi büyütüyoruz; komşu parçalarla dokunma alanı çakışabilir
-            // (çok sayıda dar parça olduğunda), bu kabul edilebilir bir
-            // ödünleşim (bkz. TOUCH.rowMin kullanan diğer yerler).
-            const pressableWidth = Math.max(range.width, TOUCH.rowMin);
-            const pressableLeft = range.left + range.width / 2 - pressableWidth / 2;
-            return (
-              <Pressable
-                key={segment.id}
-                ref={(node) => {
-                  chipRefs.current[segment.id] = node;
-                }}
-                onPress={() => handleChipPress(segment.id)}
-                style={{
-                  position: 'absolute',
-                  left: pressableLeft,
-                  top: 4,
-                  width: pressableWidth,
-                  height: NUMBER_ROW_HEIGHT - 8,
-                  alignItems: 'center',
-                  justifyContent: 'center',
-                }}
-              >
-                <View
-                  className={
-                    selected
-                      ? 'rounded-lg border-2 border-primary p-0.5'
-                      : 'rounded-lg border-2 border-transparent p-0.5'
-                  }
+            {/* Üst kenar, parça başına ⊓: sol duvar · tavan · sağ duvar.
+                Parçalar arasındaki 2px boşluk bölünmeyi anlatan tek işaret. */}
+            {edgeStubs.map((stub) => [
+              <Line
+                key={`${stub.key}-top`}
+                p1={{ x: stub.left, y: stubTop }}
+                p2={{ x: stub.right, y: stubTop }}
+                color={SKIA_COLORS.frame}
+                strokeWidth={STROKE}
+              />,
+              <Line
+                key={`${stub.key}-left`}
+                p1={{ x: stub.left, y: stubTop }}
+                p2={{ x: stub.left, y: bodyTop }}
+                color={SKIA_COLORS.frame}
+                strokeWidth={STROKE}
+              />,
+              <Line
+                key={`${stub.key}-right`}
+                p1={{ x: stub.right, y: stubTop }}
+                p2={{ x: stub.right, y: bodyTop }}
+                color={SKIA_COLORS.frame}
+                strokeWidth={STROKE}
+              />,
+            ])}
+          </Canvas>
+
+          {/* RN katmanı — sayı, `?`, dokunma hedefi. `box-none`: boş alan
+              dokunuşu geçirir, yalnız Pressable'lar yakalar. */}
+          <View pointerEvents="box-none" style={{ position: 'absolute', inset: 0 }}>
+            {win.widthSegments.map((segment, index) => {
+              const range = segmentRanges[index];
+              // Dokunma hedefi en az 44dp (F0-10) — parça görsel olarak daha
+              // darsa Pressable'ı hedefin ortasına göre genişletiyoruz; komşu
+              // parçalarla dokunma alanı çakışabilir (çok sayıda dar parça
+              // olduğunda), kabul edilebilir bir ödünleşim.
+              const pressableWidth = Math.max(range.width, TOUCH.rowMin);
+              const pressableLeft = range.left + range.width / 2 - pressableWidth / 2;
+              return (
+                <Pressable
+                  key={segment.id}
+                  ref={(node) => {
+                    chipRefs.current[segment.id] = node;
+                  }}
+                  onPress={() => handleChipPress(segment.id)}
+                  style={{
+                    position: 'absolute',
+                    left: pressableLeft,
+                    top: 4,
+                    width: pressableWidth,
+                    height: NUMBER_ROW_HEIGHT - 8,
+                    alignItems: 'center',
+                    justifyContent: 'center',
+                  }}
                 >
-                  <View
-                    className={
-                      empty
-                        ? 'items-center justify-center rounded-md border border-eksik-border bg-eksik-bg px-2'
-                        : 'items-center justify-center rounded-md border border-line bg-surface px-2'
-                    }
-                    style={{ minWidth: TOUCH.rowMin, minHeight: TOUCH.rowMin }}
-                  >
-                    <AppText variant="measurement" className={empty ? 'text-eksik-text' : undefined}>
-                      {segment.width ?? '?'}
-                    </AppText>
-                  </View>
-                </View>
-              </Pressable>
-            );
-          })}
+                  <MeasurementChip
+                    value={segment.width}
+                    accent="bottom"
+                    numberSize="lg"
+                    selected={editingField?.axis === 'width' && editingField.segmentId === segment.id}
+                  />
+                </Pressable>
+              );
+            })}
+          </View>
+        </View>
+
+        {/* Yükseklik sütunu — gövdenin sağında, gövdeyle aynı hizada (F0-4). */}
+        <View style={{ paddingTop: bodyTop }}>
+          <HeightColumn
+            heightPoints={win.heightPoints}
+            bodyHeight={bodyHeight}
+            editingSegmentId={editingField?.axis === 'height' ? editingField.segmentId : null}
+            onSelectHeight={(segmentId, rect) => onSelectField(segmentId, 'height', rect)}
+          />
         </View>
       </View>
 
@@ -198,8 +271,8 @@ export function WindowFrame({ win, boxWidth, selected, onSelectWindow, selectedS
         // Seçim göstergesi tasarımdan: 2px solid primary çerçeve, köşe 8,
         // %5 opaklıkta primary zemin. NativeWind'in opaklık-değiştiricisi
         // (`bg-primary/5`) tuş takımının arka perdesinde cihazda render
-        // olmadığı görüldüğü için (G4b) burada da aynı güvenli yola
-        // (düz `rgba(...)` inline style) gidildi.
+        // olmadığı görüldüğü için (G4b) burada da düz `rgba(...)` inline
+        // style kullanıldı.
         <View
           pointerEvents="none"
           style={{

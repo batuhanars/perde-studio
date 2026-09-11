@@ -54,6 +54,17 @@ module.exports = {
         'row-bg': '#FCFDFD',
         'dashed-line': '#B9C4C5',
         'hint-muted': '#A5B1B2',
+        // Tuvaldeki DOLU ölçü kutusu (contract §7e, tasarımdan: Perde Olcu
+        // Ekrani.dc.html satır 116). Beyaz zemin + soğuk gri kenar + altında
+        // (yükseklikte: solunda) teal vurgu. `line`/`primary-border`
+        // token'larına yuvarlanmadı: `chip-border` ikisinden de açık,
+        // `chip-accent` ise `primary`nin soluk bir tonu — tasarım burada
+        // kutunun kenarını değil VURGUSUNU renklendiriyor.
+        'chip-border': '#D0DADB',
+        'chip-accent': '#7FB6B0',
+        // Yükseklik sütunundaki cetvel çizgisi (tasarım satır 149: dolu değer
+        // yanında `#B9C4C5`). `dashed-line` ile aynı değer ama farklı iş —
+        // ayrı isim verilmedi, `dashed-line` yeniden kullanılıyor.
       },
       fontFamily: {
         // Gövde metni. Ağırlık anahtarları bilerek `sans-` önekli: Tailwind'in

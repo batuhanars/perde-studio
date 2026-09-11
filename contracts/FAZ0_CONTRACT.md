@@ -437,9 +437,16 @@ zaten değişeceği için ikisi **tek turda** birleştirilecek.
   **altında `3px #7FB6B0` vurgu**, hafif gölge; sayı Barlow Semi Condensed 28/600.
   İki yeni token gerekecek: `chip-border` (`#D0DADB`), `chip-accent` (`#7FB6B0`).
   Boş değer için kehribar `eksik-*` seti kalır.
-- **Yan yükseklik sütunu:** genişlik `44px`, çizgili zemin
+- ~~**Yan yükseklik sütunu:** genişlik `44px`, çizgili zemin
   (`repeating-linear-gradient` 5px/5px `#F2F5F5`/`#E4EAEA`), sağında `1px #C6D0D1`,
-  içinde yükseklik sayısı Barlow Semi Condensed 22/600, renk `text-secondary`.
+  içinde yükseklik sayısı Barlow Semi Condensed 22/600, renk `text-secondary`.~~
+  **YANLIŞ OKUMA — G5b araştırmasında düzeltildi.** O 44px'lik çizgili sütunlar
+  yükseklik değil, **ürün katmanıdır**: gövdenin İÇİNDE, sol ve sağ kenarda
+  duruyorlar ve ikisi de `80` yazıyor — pencere 369, ortadaki Stor 200, yanlarda
+  kalan fon panelleri. Görüşme §4 bunu doğruluyor: *"yanlarda dikey fon parçaları
+  kendi genişlikleriyle (80, 182)"*. Yani bu bir **genişlik** göstergesi ve
+  **G6'nın işi** (F0-8/F0-9), G5b'nin değil. G5b'de uygulanmadı.
+  Gerçek yükseklik anatomisi aşağıda, §7h'de.
 - **Teal çerçeve seçim göstergesidir**, pencerenin kendi hattı değil:
   `frame(on, …)` → `2px solid #0E7C73`, köşe 8, zemin `rgba(14,124,115,.05)`.
   Yanında 12x12 tutamaklar (`3px solid #0E7C73`). Seçim görselleştirmesi G5'te.
@@ -562,8 +569,116 @@ yanlış takas.
 Düğmeler 34x34 çizilebilir ama **etkin dokunma hedefi `hitSlop` ile en az 44dp** olmalı.
 İlk satırda ↑, son satırda ↓ etkisiz (görünür ama pasif).
 
+## 7h. G5b — Yükseklikler ve çizim anatomisi (F0-4)
+
+### Araştırma çıktısı: tasarımda yükseklik nerede çiziliyor
+
+`Perde Olcu Ekrani.dc.html`, üç pencerenin üçünde de aynı desen:
+
+| Varyant | Pencere | Genişlik parçası | Yükseklik kutusu | Satır |
+|---|---|---|---|---|
+| main | P1 (320px gövde 250) | **3** (96/180/93) | **2** — `255` `top:0 h:125`, `258` `bottom:0 h:125` | 146-160 |
+| main | P2 (240px gövde 214) | **3** (60/244/60) | **2** — `257` `top:0`, `?` `bottom:0` | 204-217 |
+| draft | P3 (380px gövde 240) | **2** | **2** — ikisi de `?` | 320-331 |
+| marks | P3 (400px gövde 270) | **2** | **0** | 250-267 |
+
+Kutu anatomisi (satır 148-151): gövdenin sağ DIŞINDA `right:-62px`, içinde
+`1px` dikey cetvel çizgisi + `6px` boşluk + `44x60` kutu; kutu `border:1px
+#D0DADB`, **`border-left:3px solid #7FB6B0`**, köşe 8, sayı Barlow Semi
+Condensed 26/600 ve **`writing-mode:vertical-rl`** (dik yazılıyor). Boş değer
+kehribar: `border:2px #E79B23`, zemin `#FDF0DA`, `?` 30/700 `#C97708`.
+
+Sağ panel (satır 392-404): "Yükseklikler" bölümü, satır anatomisi genişlik
+satırıyla aynı (44 / `#E3E9E9` / `#FCFDFD` / köşe 10), değer 21/600, solda
+sürükleme tutamacı, sağda eksi düğmesi, altta **"+ Yükseklik Ekle"**. Veri
+(satır 834-841) her pencerede sabit `[{Yükseklik 1}, {Yükseklik 2}]`.
+
+**`w1H1..w1H4` yükseklik DEĞİL.** `handle(on, x, y)` (satır 709, 891-896) —
+seçim çerçevesinin dört köşe tutamağı. Contract §7g zaten çizilmeyeceklerini
+söylüyordu; teyit edildi.
+
+### Çözülen çelişki: nokta sayısı parçaya bağlı
+
+`BULGULAR.md` "P1 255/258" diyordu — üç parçalı pencerede iki yükseklik — ve
+F0-4 "parça başına ayrı" diyordu. **Çelişki görünürdeydi, gerçek değildi.**
+
+Karar, isterler belgesine göre verildi (CLAUDE.md: "çelişki olursa isterler
+belgesi kazanır"):
+
+- F0-4: *"Yükseklik **parça başına ayrı** girilir. Tek 'boy' alanı yok."*
+- İsterler §5: `yukseklik_noktasi (**parca_ref**, yukseklik NULL olabilir)`.
+
+İkisi birlikte tek modeli veriyor: **nokta parçaya bağlıdır, parça başına bir
+tane.** `src/domain/types.ts` bunu zaten böyle yazmıştı (`HeightPoint.segmentId`).
+
+Tasarımın "üç parça, iki yükseklik" hali bu modelde bir çelişki değil,
+**"üçüncü parçanın yüksekliği henüz girilmemiş"** durumudur — `Ölçü = number |
+null` semantiği bunu zaten temsil ediyor ve ekranda `?` çıkıyor. Ustanın
+kağıdındaki "255 / 257 / 258 / 259 / 230" da (görüşme §4) zeminin düz
+olmamasından doğan **parça başına düşüm** ölçüleri; sayının parça sayısından az
+olması ölçülmemiş düşüm demek.
+
+**Sonuç: PM'e/sahibine sorulacak bir şey kalmadı, madde kapandı.**
+
+### Uygulama kararları
+
+1. **Değişmez kural tek sınırda.** `reconcileHeightPoints(segments, points)`
+   (`src/domain/heightPoint.ts`) her parçaya bir nokta garanti eder, yetimi
+   düşürür, sırayı parçaya uydurur, hayatta kalanın nesne kimliğini korur.
+   Store'un `updateWindowSegments` yardımcısı parçalara dokunan HER eylemden
+   sonra bunu çağırır — `addWindow`, `addSegment`, `removeSegment`,
+   `moveSegmentUp/Down` hiçbiri yükseklikleri ayrıca düşünmez. Kuralı beş çağrı
+   yerine tek sınıra koymanın gerekçesi: unutulan tek çağrı sessizce yetim nokta
+   ya da yüksekliği girilemeyen parça üretirdi.
+2. **Sağ panelde "+ Yükseklik Ekle" ve satır silme YOK** (tasarımdan sapma).
+   Nokta kümesi parçalardan türüyor; serbest ekleme/silme parçasız nokta
+   üretirdi. Nokta eklemenin yolu parça eklemektir. Bölüm salt okunur.
+3. **Sayı yatay yazılıyor** (tasarımdan sapma). `writing-mode:vertical-rl`in
+   RN karşılığı `transform: rotate`; döndürülmüş düğümün `measureInWindow`
+   ölçüsü döndürmeden ÖNCEKİ dikdörtgeni verir ve tuş takımının konumu bu
+   ölçümden hesaplanıyor (§7f: "konum hesaplanır, elle eşleştirilmez").
+   Döndürme tuş takımını yanlış yere açardı. Karşılığında kutu 44 yerine **52**
+   geniş, sayı 26 yerine **22** punto.
+4. **Sütun kutunun İÇİNE alındı.** Tasarım `right:-62px` ile dışarı taşıyor;
+   yan yana iki pencerede bu, sütunun komşu pencerenin üstüne binmesi demek.
+   `LAYOUT.windowBox` 320 → **390** oldu (320 çizim + 70 sütun).
+5. **Sütun genişliği oran değil sabit dp** (`HEIGHT_COLUMN_WIDTH`): içinde
+   F0-10'un 44dp hedefi var, ekran genişliğiyle küçülemez. Çizim alanı
+   `boxWidth` eksi bu sabit.
+6. **`WINDOW_BOX_ASPECT_RATIO` paydası 250 → 340.** 250 tasarımın yalnız gövde
+   yüksekliğiydi; oran kutunun tamamına uygulandığı için toplam genişlik
+   etiketi, sayı satırı ve üst kenar parçaları gövdenin payından yiyordu ve
+   pencere cihazda basık çıkıyordu. 340 = 30 + 49 + 11 + 250.
+7. **Ölçü kutusu ortak component oldu** (`MeasurementChip`): genişlik ve
+   yükseklik aynı "dolu/boş" görsel dilini konuşuyor, iki yerde kopyalanmadı.
+   Vurgu şeridi genişlikte altta, yükseklikte solda (tasarımın kendi ayrımı).
+
+### Çizim anatomisi — §7e'nin uygulanan hali
+
+- Pencere hattı **`2px`** (G3 çerçeveyi 2, ayırıcıları 1.5 çiziyordu).
+- **Tam boy dikey ayırıcı kaldırıldı.** Bölünme yalnız üst kenarın parça başına
+  **11px'lik ⊓ parçalara** ayrılmasıyla anlatılıyor, aralarında 2px boşluk.
+  Gövde bölünmemiş tek alan olarak kalıyor — hem "genişlik parçası bir ölçüm
+  aralığı, mutlaka fiziksel kanat değil" gerekçesi, hem G6'nın ürün katmanına
+  temiz zemin.
+- Gövdenin üst kenarı yok; sol + alt + sağ çiziliyor.
+- Dolu sayı kutusu: beyaz zemin, köşe 8, `chip-border` (`#D0DADB`) kenar,
+  `chip-accent` (`#7FB6B0`) 3px vurgu, hafif gölge (Android'de `elevation`).
+  İki yeni token `tailwind.config.js`'e eklendi.
+- Toplam genişlik etiketi tasarımın ölçüsüne çekildi: 25/700, `primary`
+  (boşsa `eksik-text`).
+
+### G5b'de OLMAYACAK
+
+Şablona özel geometri (kademeli basamak, köşe L) hâlâ yok. Ürün katmanı ve
+çizgili yan panel G6 (F0-8/F0-9), işaretler G7 (F0-11).
+
 ## 8. Açık sorular — dev karar VERMEZ, PM'e yönlendirir
 
+- [x] ~~**Yükseklik nokta sayısı.**~~ G5b araştırmasıyla kapandı: nokta parçaya
+      bağlı, parça başına bir tane (F0-4 + isterler §5 `parca_ref`). Tasarımın
+      "üç parça iki yükseklik" hali eksik ölçüdür, ayrı bir model değil.
+      Gerekçe §7h'de.
 - [ ] **Kısmi toplam gösterimi.** `toplamGenislik` şu an bir parça boşsa `null` döndürüyor
       (ekranda `?`), çünkü `96 + ? + 93` için `276` basmak yanlış genişlik gösterir.
       Alternatif `276+?` gibi bir gösterim. **Süre testinde ustanın tepkisiyle kapanacak.**
