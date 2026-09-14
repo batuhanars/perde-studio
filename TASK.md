@@ -139,6 +139,12 @@ Alt görevler sırayla, her biri ayrı commit.
 - [x] Yeni eklenen pencere görüntü alanında değilse görüntü kaydırılıyor (zoom değişmez, testli)
 - [x] Müşteri adı 22 çiziliyor; `AppText` boyut çakışması kök nedeninden çözüldü
 
+#### G10h — Oda yokken boş ekran (sahibi kararı 2026-09-14, contract §7m "G10h")
+
+- [x] Oda sayısı 0: yalnız üst bar + ortada "Henüz oda eklenmedi." ve "Oda Ekle"; paneller, tutamaklar, tuval başlığı, zoom, hap, ızgara yok
+- [x] "Oda Ekle" → tam düzen, iki panel açık, yeni satır odaklı ve seçili
+- [x] Son oda silinince boş ekrana dönülür, panel durumu sıfırlanır
+
 ## Faz 0 kapısı — süre testi protokolü
 
 > Kaynak: isterler §2 "Faz 0 kabul kriterleri". Bu, o kriterlerin sahada

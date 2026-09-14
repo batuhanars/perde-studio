@@ -1,10 +1,11 @@
-import { useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import { type LayoutChangeEvent, View } from 'react-native';
 
 import { useMeasurementStore } from '../../store/measurementStore';
 import { clampWidth, LAYOUT } from '../../theme/layout';
 import { CanvasContent } from './components/CanvasContent';
 import { CanvasHeader } from './components/CanvasHeader';
+import { EmptyCanvasState } from './components/EmptyCanvasState';
 import { PanelHandle } from './components/PanelHandle';
 import { PropertiesPanel } from './components/PropertiesPanel';
 import { RoomList } from './components/RoomList';
@@ -40,6 +41,22 @@ import { TopBar } from './components/TopBar';
  * G10a'dan beri satırın ölçülen genişliğine değil `useWindowDimensions()`e
  * oranlı (bkz. `CanvasContent`), bu yüzden panel açma/kapama onu hiç
  * etkilemiyor; ayrıca bir şey yapmaya gerek yok.
+ *
+ * **Oda yokken boş ekran** (G10h, contract §7m "G10h", sahibi kararı
+ * 2026-09-14). Karar TEK yerde `rooms.length === 0`'dan türüyor — ayrı bir
+ * bayrak tutulmuyor. Boşken üç parçalı satırın YERİNE `EmptyCanvasState`
+ * render ediliyor (üstüne değil): sol/sağ panel, iki tutamak, tuval başlık
+ * şeridi, zoom kutusu, ızgara, "N ölçü eksik" hiç MOUNT OLMUYOR — `TopBar`
+ * zaten `selectedRoom === null` iken sağ bloğunu (hap + "Odayı Sil")
+ * kendiliğinden gizliyor (§7m "G10d"), oda yokken `selectedRoomId` de
+ * `null` olduğu için ayrıca bir şey yapmaya gerek yok.
+ *
+ * **Panel durumu son oda silinince sıfırlanır** (contract: "bir sonraki oda
+ * eklendiğinde ikisi yine açık gelir"). Usta panelleri kapatıp bırakmış
+ * olabilir; `roomListOpen`/`propertiesPanelOpen` state'i oda sayısı 0'a
+ * DÜŞTÜĞÜNDE (1 → 0 geçişi) `true`'ya döner — `previousRoomCountRef` bu
+ * geçişi yakalamak için (yalnız state okuyarak "düştü mü" bilinemez, önceki
+ * değeri saklamak gerekiyor).
  */
 export function MeasurementScreen() {
   const [containerWidth, setContainerWidth] = useState(0);
@@ -50,6 +67,17 @@ export function MeasurementScreen() {
   const [propertiesPanelOpen, setPropertiesPanelOpen] = useState(true);
 
   const addRoom = useMeasurementStore((state) => state.addRoom);
+  const roomCount = useMeasurementStore((state) => state.rooms.length);
+  const isEmpty = roomCount === 0;
+
+  const previousRoomCountRef = useRef(roomCount);
+  useEffect(() => {
+    if (previousRoomCountRef.current > 0 && roomCount === 0) {
+      setRoomListOpen(true);
+      setPropertiesPanelOpen(true);
+    }
+    previousRoomCountRef.current = roomCount;
+  }, [roomCount]);
 
   function handleLayout(event: LayoutChangeEvent) {
     setContainerWidth(event.nativeEvent.layout.width);
@@ -67,46 +95,54 @@ export function MeasurementScreen() {
     <View className="flex-1 bg-page">
       <TopBar />
 
-      <View className="flex-1 flex-row" onLayout={handleLayout}>
-        <View style={{ width: roomListWidth, overflow: 'hidden' }}>
-          <RoomList
-            onAddRoom={addRoomAndFocus}
-            focusRoomId={focusRoomId}
-            onFocusHandled={() => setFocusRoomId(null)}
+      {isEmpty ? (
+        <EmptyCanvasState
+          buttonWidth={clampWidth(containerWidth, LAYOUT.roomList)}
+          onLayout={handleLayout}
+          onAddRoom={addRoomAndFocus}
+        />
+      ) : (
+        <View className="flex-1 flex-row" onLayout={handleLayout}>
+          <View style={{ width: roomListWidth, overflow: 'hidden' }}>
+            <RoomList
+              onAddRoom={addRoomAndFocus}
+              focusRoomId={focusRoomId}
+              onFocusHandled={() => setFocusRoomId(null)}
+            />
+          </View>
+
+          <View className="flex-1 bg-canvas">
+            <CanvasHeader
+              onAddWindow={() => setPickerOpen(true)}
+              roomListOpen={roomListOpen}
+              propertiesPanelOpen={propertiesPanelOpen}
+            />
+            <CanvasContent pickerOpen={pickerOpen} onClosePicker={() => setPickerOpen(false)} />
+          </View>
+
+          {/* Sağ özellik paneli: genişlik parçaları · yükseklikler · perdeler ·
+              işaretler (F0-3, F0-4, F0-8, F0-9, F0-11). */}
+          <View
+            className="border-l border-line bg-surface"
+            style={{ width: propertiesPanelWidth, overflow: 'hidden' }}
+          >
+            <PropertiesPanel />
+          </View>
+
+          <PanelHandle
+            side="left"
+            open={roomListOpen}
+            edgeX={roomListWidth}
+            onPress={() => setRoomListOpen((open) => !open)}
+          />
+          <PanelHandle
+            side="right"
+            open={propertiesPanelOpen}
+            edgeX={containerWidth - propertiesPanelWidth}
+            onPress={() => setPropertiesPanelOpen((open) => !open)}
           />
         </View>
-
-        <View className="flex-1 bg-canvas">
-          <CanvasHeader
-            onAddWindow={() => setPickerOpen(true)}
-            roomListOpen={roomListOpen}
-            propertiesPanelOpen={propertiesPanelOpen}
-          />
-          <CanvasContent pickerOpen={pickerOpen} onClosePicker={() => setPickerOpen(false)} />
-        </View>
-
-        {/* Sağ özellik paneli: genişlik parçaları · yükseklikler · perdeler ·
-            işaretler (F0-3, F0-4, F0-8, F0-9, F0-11). */}
-        <View
-          className="border-l border-line bg-surface"
-          style={{ width: propertiesPanelWidth, overflow: 'hidden' }}
-        >
-          <PropertiesPanel />
-        </View>
-
-        <PanelHandle
-          side="left"
-          open={roomListOpen}
-          edgeX={roomListWidth}
-          onPress={() => setRoomListOpen((open) => !open)}
-        />
-        <PanelHandle
-          side="right"
-          open={propertiesPanelOpen}
-          edgeX={containerWidth - propertiesPanelWidth}
-          onPress={() => setPropertiesPanelOpen((open) => !open)}
-        />
-      </View>
+      )}
     </View>
   );
 }
