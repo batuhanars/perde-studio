@@ -150,6 +150,11 @@ Alt görevler sırayla, her biri ayrı commit.
 - [x] Ölçü silinince boş kutunun kenarlığı doğru (dört kenar + gölge iki durumda da açık, `undefined` yok)
 - [x] Boş ekrandan ve sol panelden "Oda Ekle" sonrası klavye açılıyor, metin seçili
 
+#### G10j — Tuş takımında "Sil" + ızgara tuvalle hareket (sahibi 2026-09-14, contract §7m "G10j")
+
+- [x] "Sil" sonrası tuş takımı boş durumu gösteriyor (kehribar `?` + boş ipucu), gösterge kararı saf fonksiyon + test
+- [ ] Kılavuz ızgarası kaydırmayla kayıyor, zoom'la ölçekleniyor (çizgi kalınlığı sabit), konum hesabı testli, takılma yok
+
 ## Faz 0 kapısı — süre testi protokolü
 
 > Kaynak: isterler §2 "Faz 0 kabul kriterleri". Bu, o kriterlerin sahada

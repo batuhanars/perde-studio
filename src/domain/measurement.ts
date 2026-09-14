@@ -169,3 +169,69 @@ export function evaluateKeypadInputInUnit(input: KeypadInput, unit: LengthUnit):
   if (result === null) return null;
   return unit === 'm' ? result * 100 : result;
 }
+
+/**
+ * Tuş takımının gösterge + ipucu KARARI (F0-7, contract §7m G10j-1).
+ *
+ * **Kök neden (G10j-1):** `NumericKeypad` bu kararı eskiden alanın
+ * DÜZENLEME-ÖNCESİ `currentValue` prop'una bakarak veriyordu. "Sil"
+ * tuşu store'u `null` yapıyor ama `NumericKeypad` yeniden açılmıyor
+ * (aynı `key`, aynı prop) — `currentValue` prop'u değişmiyor, gösterge
+ * "Sil"den SONRA da silinmeden önceki değeri basmaya devam ediyordu.
+ * Düzeltme burada değil, çağıran tarafta: `NumericKeypad` artık
+ * `currentValue`'yu yalnız İLK REFERANS olarak alıp kendi state'inde
+ * tutuyor (`referenceValue`) ve "Sil"de onu da `null` yapıyor — bu
+ * fonksiyona hep GÜNCEL referans veriliyor.
+ *
+ * Üç durum (contract'ın istediği ayrım):
+ * 1. **Dolu alan + boş giriş** (`referenceValue !== null`, hiç yazılmadı):
+ *    saklı değer soluk tonda gösterilir, ipucu "korunur" der.
+ * 2. **"Sil" sonrası** (`referenceValue === null`, hiç yazılmadı):
+ *    tasarımın boş durumu — kehribar `?`, boş ipucu.
+ * 3. **Yazılmış giriş** (`a`/`op` boş değil): girişin kendisi gösterilir,
+ *    referans değerden bağımsız.
+ *
+ * Saf fonksiyon — RN/Skia'dan habersiz, `NumericKeypad` yalnız dönen
+ * `tone`'a göre stil seçer.
+ */
+export interface KeypadDisplayState {
+  /** Gösterge metni. */
+  text: string;
+  /** `true` ise gösterge SAKLI/boş referansı gösteriyor (soluk stil); `false` ise aktif yazı. */
+  isReference: boolean;
+  /** Referans DEĞERİ eksik mi (`?`, kehribar) — yalnız `isReference` `true` iken anlamlı. */
+  isMissing: boolean;
+  /** İpucu satırı metni. */
+  hint: string;
+}
+
+export function computeKeypadDisplay(input: KeypadInput, referenceValue: Measurement): KeypadDisplayState {
+  if (!isEmptyKeypadInput(input)) {
+    const liveSum = input.op !== null && input.b !== '' ? evaluateKeypadInput(input) : null;
+    return {
+      text: input.op !== null ? `${input.a} + ${input.b}${liveSum !== null ? ` = ${liveSum}` : ''}` : input.a,
+      isReference: false,
+      isMissing: false,
+      hint:
+        input.op !== null
+          ? 'Toplama işlemi · Tamam deyince sonuç yazılır.'
+          : 'Ölçü santimetre olarak kaydedilir.',
+    };
+  }
+
+  if (referenceValue === null) {
+    return {
+      text: '?',
+      isReference: true,
+      isMissing: true,
+      hint: 'Boş bırakılan ölçüler soru işareti olarak işaretlenir, sonra doldurabilirsin.',
+    };
+  }
+
+  return {
+    text: formatMeasurement(referenceValue),
+    isReference: true,
+    isMissing: false,
+    hint: "Yeni bir değer yazın — hiçbir şey yazmadan Tamam'a basarsanız mevcut değer korunur.",
+  };
+}

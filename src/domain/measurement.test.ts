@@ -1,4 +1,5 @@
 import {
+  computeKeypadDisplay,
   evaluateKeypadInput,
   evaluateKeypadInputInUnit,
   formatMeasurement,
@@ -198,6 +199,52 @@ describe('segmentLabel', () => {
   it('isim yoksa "Parça N" üretir (1 tabanlı)', () => {
     expect(segmentLabel(segment(96, 0), 0)).toBe('Parça 1');
     expect(segmentLabel(segment(180, 2), 2)).toBe('Parça 3');
+  });
+});
+
+describe('computeKeypadDisplay (F0-7, contract §7m G10j-1 — "Sil" sonrası tuş takımı boş durumu)', () => {
+  it('dolu alan + boş giriş: saklı değeri soluk gösterir, ipucu "korunur" der', () => {
+    const result = computeKeypadDisplay({ a: '', op: null, b: '' }, 20);
+    expect(result.text).toBe('20');
+    expect(result.isReference).toBe(true);
+    expect(result.isMissing).toBe(false);
+    expect(result.hint).toContain('korunur');
+  });
+
+  it('"Sil" sonrası (referans null) + boş giriş: kehribar "?" ve boş ipucu — kök neden düzeltmesi', () => {
+    // G10j-1: "Sil" öncesi referans 20 olsa da, "Sil" referansı null'a düşürür
+    // (NumericKeypad bunu kendi state'inde tutar) — bu fonksiyon her zaman
+    // GÜNCEL referansı alır, açılış anındaki değeri değil.
+    const result = computeKeypadDisplay({ a: '', op: null, b: '' }, null);
+    expect(result.text).toBe('?');
+    expect(result.isReference).toBe(true);
+    expect(result.isMissing).toBe(true);
+    expect(result.hint).toBe('Boş bırakılan ölçüler soru işareti olarak işaretlenir, sonra doldurabilirsin.');
+  });
+
+  it('yazılmış giriş: referans değerden bağımsız, girişin kendisini gösterir', () => {
+    const result = computeKeypadDisplay({ a: '18', op: null, b: '' }, 20);
+    expect(result.text).toBe('18');
+    expect(result.isReference).toBe(false);
+    expect(result.isMissing).toBe(false);
+  });
+
+  it('yazılmış giriş referans null iken de aynı şekilde davranır ("Sil" sonrası yazmaya başlamak)', () => {
+    const result = computeKeypadDisplay({ a: '5', op: null, b: '' }, null);
+    expect(result.text).toBe('5');
+    expect(result.isReference).toBe(false);
+  });
+
+  it('satır içi toplama sırasında canlı toplamı gösterir', () => {
+    const result = computeKeypadDisplay({ a: '180', op: '+', b: '5' }, 20);
+    expect(result.text).toBe('180 + 5 = 185');
+    expect(result.isReference).toBe(false);
+    expect(result.hint).toContain('Toplama işlemi');
+  });
+
+  it('"180+" yarım kaldıysa (b boş) toplamı henüz göstermez', () => {
+    const result = computeKeypadDisplay({ a: '180', op: '+', b: '' }, 20);
+    expect(result.text).toBe('180 + ');
   });
 });
 

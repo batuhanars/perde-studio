@@ -3,9 +3,8 @@ import { type LayoutChangeEvent, Modal, Pressable, useWindowDimensions, View } f
 
 import { AppText } from '../../../components/ui/AppText';
 import {
-  evaluateKeypadInput,
+  computeKeypadDisplay,
   evaluateKeypadInputInUnit,
-  formatMeasurement,
   isEmptyKeypadInput,
   type KeypadInput,
   type LengthUnit,
@@ -90,6 +89,16 @@ const EDGE_MARGIN = 16;
  * her zaman BOŞ girişle açılır; saklı değer yalnız referans satırında
  * soluk tonda gösterilir (`isEmptyKeypadInput` `true` iken). Boş girişle
  * `Tamam`a basmak saklı değeri KORUR, silmez.
+ *
+ * **`referenceValue` — `currentValue`nun CANLI kopyası (G10j-1 düzeltmesi).**
+ * Kök neden: gösterge/ipucu kararı eskiden doğrudan `currentValue` prop'una
+ * bakıyordu. Bu prop yalnız kutu AÇILIRKEN belirleniyor ("Sil" sonrası
+ * `NumericKeypad` kapanmıyor, aynı `key`/prop'la açık kalıyor) — "Sil"e
+ * basınca store `null` olsa da `currentValue` hâlâ eski değeri taşıyordu,
+ * gösterge "silinmiş" değil "saklı" gibi görünmeye devam ediyordu. Düzeltme:
+ * `currentValue` yalnız İLK REFERANS (`useState` başlangıç değeri); "Sil"
+ * kendi state'i olan `referenceValue`'yu da `null` yapıyor, `computeKeypadDisplay`
+ * her zaman bu GÜNCEL değeri okuyor.
  */
 export function NumericKeypad({ fieldLabel, currentValue, fieldRect, onSubmit, onClose }: NumericKeypadProps) {
   const { width: screenWidth, height: screenHeight } = useWindowDimensions();
@@ -99,6 +108,9 @@ export function NumericKeypad({ fieldLabel, currentValue, fieldRect, onSubmit, o
   const [b, setB] = useState('');
   const [unit, setUnit] = useState<LengthUnit>('cm');
   const [boxSize, setBoxSize] = useState<{ width: number; height: number } | null>(null);
+  // Canlı referans (G10j-1) — `currentValue` yalnız başlangıç değeri olarak
+  // okunur, sonrası bu state'ten yönetilir ("Sil" bunu da null yapar).
+  const [referenceValue, setReferenceValue] = useState<Measurement>(currentValue);
 
   const boxWidth = clampWidth(screenWidth, LAYOUT.keypadBox);
 
@@ -114,6 +126,10 @@ export function NumericKeypad({ fieldLabel, currentValue, fieldRect, onSubmit, o
       setA('');
       setOp(null);
       setB('');
+      // G10j-1: referans da null'a düşer — gösterge artık tasarımın boş
+      // durumuna geçer (kehribar "?"), "Sil"den önceki değeri basmaya devam
+      // etmez.
+      setReferenceValue(null);
       return;
     }
     if (label === '⌫') {
@@ -144,18 +160,11 @@ export function NumericKeypad({ fieldLabel, currentValue, fieldRect, onSubmit, o
     else setA((prev) => prev + label);
   }
 
-  const empty = isEmptyKeypadInput({ a, op, b });
-  const liveSum = op !== null && b !== '' ? evaluateKeypadInput({ a, op, b }) : null;
-  // Bos iken canli girisin yerine SAKLI deger referans olarak gosterilir
-  // (soluk tonda, asagida) — usta neyin yerine yazdigini gorsun (G4b).
-  const display = empty ? formatMeasurement(currentValue) : op !== null ? `${a} + ${b}${liveSum !== null ? ` = ${liveSum}` : ''}` : a;
-  const hint = empty
-    ? currentValue === null
-      ? 'Boş bırakılan ölçüler soru işareti olarak işaretlenir, sonra doldurabilirsin.'
-      : 'Yeni bir değer yazın — hiçbir şey yazmadan Tamam\'a basarsanız mevcut değer korunur.'
-    : op !== null
-      ? 'Toplama işlemi · Tamam deyince sonuç yazılır.'
-      : 'Ölçü santimetre olarak kaydedilir.';
+  // Gösterge/ipucu kararı saf fonksiyona çıkarıldı (G10j-1, contract §7m) —
+  // testli: dolu alan + boş giriş, "Sil" sonrası (referans null), yazılmış
+  // giriş. `referenceValue` CANLI tutulur (bkz. `pressKey('Sil')`), `currentValue`
+  // prop'u yalnız başlangıç değeridir.
+  const displayState = computeKeypadDisplay({ a, op, b }, referenceValue);
 
   const position = boxSize
     ? computeKeypadPosition(
@@ -212,23 +221,24 @@ export function NumericKeypad({ fieldLabel, currentValue, fieldRect, onSubmit, o
                   // Bos: SAKLI degerin soluk/referans gorunumu — kucuk
                   // punto + %60 opaklik, aktif yazidan gorsel olarak
                   // acikca ayrissin (G4b: "usta neyin yerine yazdigini
-                  // gorsun").
-                  empty
-                    ? `font-num-bold text-[28px] opacity-60 ${currentValue !== null ? 'text-text-muted' : 'text-eksik-text'}`
+                  // gorsun"). Referans EKSIKSE ("Sil" sonrasi ya da hic
+                  // deger girilmemisse) kehribar renk (G10j-1).
+                  displayState.isReference
+                    ? `font-num-bold text-[28px] opacity-60 ${displayState.isMissing ? 'text-eksik-text' : 'text-text-muted'}`
                     : `font-num-bold text-text ${op !== null ? 'text-[34px]' : 'text-[44px]'}`
                 }
               >
-                {display}
+                {displayState.text}
               </AppText>
               <AppText
                 variant="subtitle"
                 className={
-                  empty && currentValue === null
+                  displayState.isReference && displayState.isMissing
                     ? 'max-w-[300px] text-[12.5px] leading-[1.3] text-eksik-hint'
                     : 'max-w-[300px] text-[12.5px] leading-[1.3] text-text-label'
                 }
               >
-                {hint}
+                {displayState.hint}
               </AppText>
             </View>
 
