@@ -1,41 +1,72 @@
-import { Pressable } from 'react-native';
+import { useEffect } from 'react';
+import { Pressable, TextInput, View } from 'react-native';
 
 import { AppText } from '../../../components/ui/AppText';
 import { MaterialIcons } from '../../../components/ui/Icon';
-import { TOUCH } from '../../../theme/layout';
 import type { Room } from '../../../domain/types';
+import { useMeasurementStore } from '../../../store/measurementStore';
+import { TOUCH } from '../../../theme/layout';
+import { useInlineTextEdit } from '../hooks/useInlineTextEdit';
 
 interface RoomRowProps {
   room: Room;
   selected: boolean;
   onSelect: (id: string) => void;
   /**
-   * Kaleme dokununca çağrılır. `RoomRow` yeniden adlandırma arayüzünü
-   * kendisi açmaz — bu odayı seçip tuval başlığını (`RoomTitle`) düzenleme
-   * moduna alma işini `MeasurementScreen` yapar (contract §7b-2: aynı iş
-   * iki ayrı yerde iki ayrı kodla yazılmaz, mevcut mekanizma kullanılır).
+   * "Oda Ekle" sonrası odaklanması istenen odanın id'si (contract §7b,
+   * G10d'de taşındı: eskiden `RoomTitle`e gidiyordu, artık satırın kendi
+   * içindeki düzenleyiciye gidiyor). `null` iken hiçbir odaklanma isteği yok.
    */
-  onRename: (id: string) => void;
+  focusRoomId: string | null;
+  /** Odaklanma isteği uygulandıktan sonra `MeasurementScreen`'e "tükendi" sinyali. */
+  onFocusHandled: () => void;
 }
 
 /**
  * Tek oda satırı — kaydırılabilir oda listesindeki bir öğe. Seçiliyse görsel
  * olarak belli.
  *
+ * **Ad düzenleme artık satırın kendi içinde** (G10d, contract §7m — §7b'yi
+ * ezer). Üst bar geldiğinde oda adı iki yerde görünecekti (tuvalin üstündeki
+ * ayrı şerit + burada); §7c'nin "düzenlenebilir olan kazanır" kuralı ve
+ * kalemin zaten "ad düzenleme" yapması, düzenlenebilir yeri buraya
+ * bağlıyor. `RoomTitle.tsx` bu yüzden kalktı; durum makinesi
+ * `useInlineTextEdit`te (iki kullanım yerinin ortak deseni).
+ *
  * **Kalem artık YALNIZ ad düzenler** (G10c, contract §7m — §7b-2'yi ezer).
- * Sahibi 2026-09-14: "Oda listesindeki kalem ikonu sadece başlık düzenleme
- * olsun." Önceki üç seçenekli `Alert` (Adı Değiştir · Odayı Sil · Vazgeç)
- * kalktı; kaleme dokunmak doğrudan odayı seçip ad düzenleme moduna alıyor.
- * Oda silme artık üst barda (G10d, "Odayı Sil") — sık ve zararsız iş (isim
- * düzeltme) ile nadir ve yıkıcı iş (silme) yine aynı dokunuşta değil, ama
- * artık aynı bileşende de değil.
+ * Kaleme dokunmak odayı SEÇER ve satırı doğrudan düzenleme moduna alır —
+ * oda başka bir satır seçiliyken de düzenlenebilsin diye. Oda silme üst
+ * barda (G10d, "Odayı Sil").
  *
  * İkon `@expo/vector-icons`'ın `MaterialIcons` ailesinden (contract §4b).
  */
-export function RoomRow({ room, selected, onSelect, onRename }: RoomRowProps) {
+export function RoomRow({ room, selected, onSelect, focusRoomId, onFocusHandled }: RoomRowProps) {
+  const renameRoom = useMeasurementStore((state) => state.renameRoom);
+  const { editing, draft, setDraft, selectAllOnFocus, inputRef, start, startWithSelectAll, finish } =
+    useInlineTextEdit({
+      value: room.name,
+      onCommit: (value) => renameRoom(room.id, value),
+    });
+
+  // "Oda Ekle" sonrası otomatik odaklanma — yalnız bu satır hedefse.
+  // `addRoom()` yeni odayı zaten seçili yapıyor, burada ayrıca `onSelect`
+  // çağrılmıyor.
+  useEffect(() => {
+    if (focusRoomId === room.id) {
+      startWithSelectAll();
+      onFocusHandled();
+    }
+  }, [focusRoomId, room.id]);
+
+  function handlePencilPress() {
+    onSelect(room.id);
+    // Elle dokunarak girilen düzenleme: metin seçili GELMEZ (contract §7m,
+    // G1b'nin ayrımı) — `start()`, `startWithSelectAll()` değil.
+    start();
+  }
+
   return (
-    <Pressable
-      onPress={() => onSelect(room.id)}
+    <View
       className={
         selected
           ? 'flex-row items-center justify-between border-l-4 border-primary bg-primary-light px-3'
@@ -43,20 +74,37 @@ export function RoomRow({ room, selected, onSelect, onRename }: RoomRowProps) {
       }
       style={{ minHeight: TOUCH.rowMin, maxHeight: TOUCH.rowMax }}
     >
-      <AppText variant="body" className={selected ? 'font-sans-semibold text-primary-dark' : undefined}>
-        {room.name}
-      </AppText>
+      {editing ? (
+        <TextInput
+          ref={inputRef}
+          value={draft}
+          onChangeText={setDraft}
+          onBlur={finish}
+          onSubmitEditing={finish}
+          returnKeyType="done"
+          selectTextOnFocus={selectAllOnFocus}
+          className="flex-1 font-sans-semibold text-base text-text"
+        />
+      ) : (
+        <Pressable onPress={() => onSelect(room.id)} className="h-full flex-1 justify-center" hitSlop={4}>
+          <AppText variant="body" className={selected ? 'font-sans-semibold text-primary-dark' : undefined}>
+            {room.name}
+          </AppText>
+        </Pressable>
+      )}
 
-      <Pressable
-        onPress={() => onRename(room.id)}
-        className="items-center justify-center rounded-full"
-        style={{ minWidth: TOUCH.rowMin, minHeight: TOUCH.rowMin }}
-      >
-        {/* `size` ikonun görsel glif boyutu — dokunma hedefi yukarıdaki
-            Pressable'ın minWidth/minHeight'i ile ayrı garanti ediliyor
-            (contract §4b: ikon boyutu ile dokunma hedefi karıştırılmaz). */}
-        <MaterialIcons name="edit" size={18} className="text-text-muted" />
-      </Pressable>
-    </Pressable>
+      {!editing && (
+        <Pressable
+          onPress={handlePencilPress}
+          className="items-center justify-center rounded-full"
+          style={{ minWidth: TOUCH.rowMin, minHeight: TOUCH.rowMin }}
+        >
+          {/* `size` ikonun görsel glif boyutu — dokunma hedefi yukarıdaki
+              Pressable'ın minWidth/minHeight'i ile ayrı garanti ediliyor
+              (contract §4b: ikon boyutu ile dokunma hedefi karıştırılmaz). */}
+          <MaterialIcons name="edit" size={18} className="text-text-muted" />
+        </Pressable>
+      )}
+    </View>
   );
 }

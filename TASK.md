@@ -7,11 +7,12 @@
 > **2026-09-14:** G9 + G9b görsel düzeltmeleri (sahibinin işaret ettiği üst şerit,
 > pencere hattı, seçim çerçevesi) kapandı, PM cihazda doğruladı. 159 test.
 >
-> **Sıradaki adım kod DEĞİL.** Contract §1 ve CLAUDE.md: kod durur, ustayla
-> kronometreli süre testi yapılır. O kapı geçilmeden Faz 1'e başlanmaz.
+> **PLAN DEĞİŞTİ — 2026-09-14 (sahibi kararı, contract §7n).** Süre testi kapısı
+> ertelendi. G10 bitince sıradaki iş **sipariş akışı ekranları** (müşteri →
+> sipariş → ölçü); test ustayla **tam akışta** yapılacak. Aşağıdaki protokol o
+> test için uyarlanacak, "hangi adım yavaşlattı" notu ekran ekran tutulur.
 >
-> Sahibine sunulacak revizyon paketi: kararlar + gerekçeler contract §7b…§7k'de,
-> açık sorular contract §8'de, süre testi protokolü aşağıda.
+> Kararlar + gerekçeler contract §7b…§7n'de, açık sorular contract §8'de.
 
 > Contract: `contracts/FAZ0_CONTRACT.md`. **Yeni madde ekleme PM'in işidir**; dev kutu işaretler, madde açmaz.
 
@@ -123,8 +124,8 @@ Alt görevler sırayla, her biri ayrı commit.
 - [x] **G10b** Geri al / ileri al oda başına; oda ekle/sil/adlandır geçmişe girmez (testli)
 - [x] **G10c** Sağ panel başlığında "Pencereyi Sil" (onaylı, geri alınabilir, `removeWindow` testli)
 - [x] **G10c** Kalem yalnız ad düzenler; üç seçenekli Alert kalkar
-- [ ] **G10d** Üst bar 68: düzenlenebilir dosya adı + "Ölçü alınıyor · oda", sağda hap + "Odayı Sil" (iki adımlı onay)
-- [ ] **G10d** Oda başlık şeridi kalkar; oda adı listedeki satırda düzenlenir, "Oda Ekle" sonrası yeni satır odaklı
+- [x] **G10d** Üst bar 68: temsili salt okunur başlık ("Kazım Yıldırım" + "Ölçü alınıyor · oda"), sağda hap + "Odayı Sil" (iki adımlı onay)
+- [x] **G10d** Oda başlık şeridi kalkar; oda adı listedeki satırda düzenlenir, "Oda Ekle" sonrası yeni satır odaklı
 - [ ] **G10e** Sol ve sağ panel tutamakla açılır/kapanır; kapalı tutamak tamamen ekranda, ≥44dp
 - [ ] **G10f** Jest yakalayıcı tüm tuval görüntü alanında (içerik kapsayıcısında değil); boşluktan sürükleme tuvali kaydırır
 - [ ] **G10f** Seçili pencere sürüklenir, diğerleri ve boş alan tuvali kaydırır

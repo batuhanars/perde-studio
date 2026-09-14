@@ -10,8 +10,9 @@ interface AddRoomButtonProps {
 /**
  * Oda ekleme — tek dokunuş, hiçbir şey sormaz (contract §7b, sahibi kararı
  * 2026-09-10). Metin girişi, hazır kod çipi, modal yok; oda anında `Oda N`
- * adıyla oluşur ve seçili olur. İsimlendirme sonradan, orta tuval alanının
- * üstündeki başlıktan yapılır (`RoomTitle`).
+ * adıyla oluşur ve seçili olur. İsimlendirme sonradan, listedeki kendi
+ * satırından yapılır (`RoomRow`, G10d — oda başlık şeridi kalktığı için
+ * yer değişti, mekanizma aynı: yeni satır otomatik odaklanır).
  *
  * Görünüm design/dc/Perde Olcu Ekrani.dc.html satır 73-76'dan (PM ölçtü):
  * sol panelin altında ayrı bölme, üstünde ince ayırıcı; buton tam genişlik,

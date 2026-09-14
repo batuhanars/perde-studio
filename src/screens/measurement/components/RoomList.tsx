@@ -8,24 +8,26 @@ import { RoomRow } from './RoomRow';
 interface RoomListProps {
   /**
    * "Oda Ekle" tıklandığında çağrılır. Store'un `addRoom()`'unu kendisi
-   * çağırmaz — dönen id'yi orta bölgedeki başlığın (`RoomTitle`) odaklanması
-   * için `MeasurementScreen` kullanır; bu yüzden bağlantıyı `MeasurementScreen`
-   * kurar, `RoomList` `RoomTitle`'ı tanımaz.
+   * çağırmaz — dönen id'yi hangi satırın odaklanacağını bilmek için
+   * `MeasurementScreen` kullanır; bu yüzden bağlantıyı `MeasurementScreen` kurar.
    */
   onAddRoom: () => void;
   /**
-   * Bir odanın "Adı Değiştir" seçeneği seçildiğinde çağrılır (contract
-   * §7b-2). Aynı sebeple `MeasurementScreen`'den geliyor: odayı seçip tuval
-   * başlığını odaklama işi orada, tek yerde yapılıyor.
+   * "Oda Ekle" sonrası odaklanması istenen odanın id'si (contract §7b,
+   * G10d'de RoomRow'un kendi içine taşındı). `null` iken hiçbir odaklanma
+   * isteği yok. `RoomList` her satıra aynen aktarır — yalnız eşleşen satır
+   * tepki verir.
    */
-  onRename: (id: string) => void;
+  focusRoomId: string | null;
+  /** Odaklanma isteği uygulandıktan sonra `MeasurementScreen`'e "tükendi" sinyali. */
+  onFocusHandled: () => void;
 }
 
 /**
  * Sol oda listesi (F0-1). Kaydırılabilir — 10 odalı bir ev senaryosu gerçek
  * (görüşme notu), sabit yükseklikli liste değil.
  */
-export function RoomList({ onAddRoom, onRename }: RoomListProps) {
+export function RoomList({ onAddRoom, focusRoomId, onFocusHandled }: RoomListProps) {
   const rooms = useMeasurementStore((state) => state.rooms);
   const selectedRoomId = useMeasurementStore((state) => state.selectedRoomId);
   const selectRoom = useMeasurementStore((state) => state.selectRoom);
@@ -48,7 +50,8 @@ export function RoomList({ onAddRoom, onRename }: RoomListProps) {
               room={room}
               selected={room.id === selectedRoomId}
               onSelect={selectRoom}
-              onRename={onRename}
+              focusRoomId={focusRoomId}
+              onFocusHandled={onFocusHandled}
             />
           ))
         )}
