@@ -257,6 +257,96 @@ describe('measurementStore', () => {
     useMeasurementStore.getState().selectWindow(null);
     expect(useMeasurementStore.getState().selectedWindowId).toBeNull();
   });
+  // --- G10c: pencere silme (F0'da daha once hic yoktu, contract SS7m) ---
+
+  it('removeWindow pencereyi siler, digerlerine dokunmaz', () => {
+    const { addRoom, addWindow, removeWindow } = useMeasurementStore.getState();
+
+    addRoom();
+    addWindow('straight');
+    addWindow('balconyDoor');
+    const [first, second] = useMeasurementStore.getState().rooms[0].windows;
+
+    removeWindow(first.id);
+
+    const windows = useMeasurementStore.getState().rooms[0].windows;
+    expect(windows).toHaveLength(1);
+    expect(windows[0].id).toBe(second.id);
+  });
+
+  it('removeWindow silinen pencere sortIndex\'ini 0..n-1 araliginda yeniden numaralar', () => {
+    const { addRoom, addWindow, removeWindow } = useMeasurementStore.getState();
+
+    addRoom();
+    addWindow('straight');
+    addWindow('straight');
+    addWindow('straight');
+    const [first, , third] = useMeasurementStore.getState().rooms[0].windows;
+
+    removeWindow(first.id);
+
+    const windows = useMeasurementStore.getState().rooms[0].windows;
+    expect(windows.map((win) => win.sortIndex)).toEqual([0, 1]);
+    expect(windows[1].id).toBe(third.id);
+  });
+
+  it('removeWindow silinen pencere seciliyse secim bosalir', () => {
+    const { addRoom, addWindow, removeWindow } = useMeasurementStore.getState();
+
+    addRoom();
+    addWindow('straight');
+    const win = useMeasurementStore.getState().rooms[0].windows[0];
+    expect(useMeasurementStore.getState().selectedWindowId).toBe(win.id); // addWindow secili yapar
+
+    removeWindow(win.id);
+
+    expect(useMeasurementStore.getState().selectedWindowId).toBeNull();
+  });
+
+  it('removeWindow secili olmayan bir pencereyi silerse secimi degistirmez', () => {
+    const { addRoom, addWindow, selectWindow, removeWindow } = useMeasurementStore.getState();
+
+    addRoom();
+    addWindow('straight');
+    addWindow('straight');
+    const [first, second] = useMeasurementStore.getState().rooms[0].windows;
+    selectWindow(second.id);
+
+    removeWindow(first.id);
+
+    expect(useMeasurementStore.getState().selectedWindowId).toBe(second.id);
+  });
+
+  it('removeWindow eslesmeyen id ile sessizce hicbir sey yapmaz', () => {
+    const { addRoom, addWindow, removeWindow } = useMeasurementStore.getState();
+
+    addRoom();
+    addWindow('straight');
+    const before = useMeasurementStore.getState().rooms;
+
+    removeWindow('olmayan-pencere');
+
+    expect(useMeasurementStore.getState().rooms).toEqual(before);
+  });
+
+  it('removeWindow geri alinabilir (oda ici eylem, G10b)', () => {
+    const { addRoom, addWindow, removeWindow } = useMeasurementStore.getState();
+
+    addRoom();
+    addWindow('straight');
+    const win = useMeasurementStore.getState().rooms[0].windows[0];
+
+    removeWindow(win.id);
+    expect(useMeasurementStore.getState().rooms[0].windows).toEqual([]);
+
+    useMeasurementStore.getState().undo();
+
+    const windows = useMeasurementStore.getState().rooms[0].windows;
+    expect(windows).toHaveLength(1);
+    expect(windows[0].id).toBe(win.id);
+    // Secim de geri geliyor — mutate() snapshot'ta selectedWindowId'yi de tutuyor.
+    expect(useMeasurementStore.getState().selectedWindowId).toBe(win.id);
+  });
 
   it('addSegment width: null ile yeni bir parça ekler', () => {
     const { addRoom, addWindow, addSegment } = useMeasurementStore.getState();

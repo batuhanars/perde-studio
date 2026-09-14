@@ -1,11 +1,12 @@
 import { useState } from 'react';
-import { ScrollView } from 'react-native';
+import { ScrollView, View } from 'react-native';
 
 import { useMeasurementStore } from '../../../store/measurementStore';
 import { HeightPointsSection } from './HeightPointsSection';
 import { MarksSection } from './MarksSection';
 import { ProductPicker } from './ProductPicker';
 import { ProductsSection } from './ProductsSection';
+import { PropertiesPanelHeader } from './PropertiesPanelHeader';
 import { WidthSegmentsSection } from './WidthSegmentsSection';
 
 /**
@@ -23,6 +24,7 @@ import { WidthSegmentsSection } from './WidthSegmentsSection';
 export function PropertiesPanel() {
   const selectedRoom = useMeasurementStore((state) => state.rooms.find((room) => room.id === state.selectedRoomId) ?? null);
   const selectedWindowId = useMeasurementStore((state) => state.selectedWindowId);
+  const removeWindow = useMeasurementStore((state) => state.removeWindow);
   const addSegment = useMeasurementStore((state) => state.addSegment);
   const removeSegment = useMeasurementStore((state) => state.removeSegment);
   const moveSegmentUp = useMeasurementStore((state) => state.moveSegmentUp);
@@ -38,34 +40,38 @@ export function PropertiesPanel() {
   if (!selectedWindow) return null;
 
   return (
-    <ScrollView
-      className="flex-1"
-      contentContainerClassName="gap-2.5 pb-3 pl-[30px] pr-3.5 pt-2.5"
-    >
-      <WidthSegmentsSection
-        win={selectedWindow}
-        onAddSegment={() => addSegment(selectedWindow.id)}
-        onRemoveSegment={(segmentId) => removeSegment(selectedWindow.id, segmentId)}
-        onMoveSegmentUp={(segmentId) => moveSegmentUp(selectedWindow.id, segmentId)}
-        onMoveSegmentDown={(segmentId) => moveSegmentDown(selectedWindow.id, segmentId)}
-      />
+    <View className="flex-1">
+      <PropertiesPanelHeader win={selectedWindow} onDelete={() => removeWindow(selectedWindow.id)} />
 
-      <HeightPointsSection win={selectedWindow} />
+      <ScrollView
+        className="flex-1"
+        contentContainerClassName="gap-2.5 pb-3 pl-[30px] pr-3.5 pt-2.5"
+      >
+        <WidthSegmentsSection
+          win={selectedWindow}
+          onAddSegment={() => addSegment(selectedWindow.id)}
+          onRemoveSegment={(segmentId) => removeSegment(selectedWindow.id, segmentId)}
+          onMoveSegmentUp={(segmentId) => moveSegmentUp(selectedWindow.id, segmentId)}
+          onMoveSegmentDown={(segmentId) => moveSegmentDown(selectedWindow.id, segmentId)}
+        />
 
-      <ProductsSection
-        win={selectedWindow}
-        onOpenPicker={() => setPickerOpen(true)}
-        onRemoveLayer={(layerId) => removeProductLayer(selectedWindow.id, layerId)}
-      />
+        <HeightPointsSection win={selectedWindow} />
 
-      <MarksSection win={selectedWindow} onToggle={(type) => toggleMark(selectedWindow.id, type)} />
+        <ProductsSection
+          win={selectedWindow}
+          onOpenPicker={() => setPickerOpen(true)}
+          onRemoveLayer={(layerId) => removeProductLayer(selectedWindow.id, layerId)}
+        />
 
-      <ProductPicker
-        visible={pickerOpen}
-        win={selectedWindow}
-        onClose={() => setPickerOpen(false)}
-        onAdd={(type, position) => addProductLayer(selectedWindow.id, type, position)}
-      />
-    </ScrollView>
+        <MarksSection win={selectedWindow} onToggle={(type) => toggleMark(selectedWindow.id, type)} />
+
+        <ProductPicker
+          visible={pickerOpen}
+          win={selectedWindow}
+          onClose={() => setPickerOpen(false)}
+          onAdd={(type, position) => addProductLayer(selectedWindow.id, type, position)}
+        />
+      </ScrollView>
+    </View>
   );
 }

@@ -1,4 +1,4 @@
-import { Alert, Pressable } from 'react-native';
+import { Pressable } from 'react-native';
 
 import { AppText } from '../../../components/ui/AppText';
 import { MaterialIcons } from '../../../components/ui/Icon';
@@ -9,13 +9,11 @@ interface RoomRowProps {
   room: Room;
   selected: boolean;
   onSelect: (id: string) => void;
-  onDelete: (id: string) => void;
   /**
-   * "Adı Değiştir" seçildiğinde çağrılır. `RoomRow` yeniden adlandırma
-   * arayüzünü kendisi açmaz — bu odayı seçip tuval başlığını (`RoomTitle`)
-   * düzenleme moduna alma işini `MeasurementScreen` yapar (contract §7b-2:
-   * aynı iş iki ayrı yerde iki ayrı kodla yazılmaz, mevcut mekanizma
-   * kullanılır).
+   * Kaleme dokununca çağrılır. `RoomRow` yeniden adlandırma arayüzünü
+   * kendisi açmaz — bu odayı seçip tuval başlığını (`RoomTitle`) düzenleme
+   * moduna alma işini `MeasurementScreen` yapar (contract §7b-2: aynı iş
+   * iki ayrı yerde iki ayrı kodla yazılmaz, mevcut mekanizma kullanılır).
    */
   onRename: (id: string) => void;
 }
@@ -24,36 +22,17 @@ interface RoomRowProps {
  * Tek oda satırı — kaydırılabilir oda listesindeki bir öğe. Seçiliyse görsel
  * olarak belli.
  *
- * Sağdaki kalem ikonu (contract §7b-2, sahibi kararı 2026-09-10): sık ve
- * zararsız iş (isim düzeltme) ile nadir ve yıkıcı iş (silme) artık aynı
- * dokunuşta değil. Kalem tek dokunuşla siLMEZ — üç seçenekli bir `Alert`
- * açar; silme ikinci bir onay ister ve onay metni neyin gideceğini söyler.
- * Özel bir menü component'i yazılmadı, RN'in kendi `Alert`'i kullanıldı.
+ * **Kalem artık YALNIZ ad düzenler** (G10c, contract §7m — §7b-2'yi ezer).
+ * Sahibi 2026-09-14: "Oda listesindeki kalem ikonu sadece başlık düzenleme
+ * olsun." Önceki üç seçenekli `Alert` (Adı Değiştir · Odayı Sil · Vazgeç)
+ * kalktı; kaleme dokunmak doğrudan odayı seçip ad düzenleme moduna alıyor.
+ * Oda silme artık üst barda (G10d, "Odayı Sil") — sık ve zararsız iş (isim
+ * düzeltme) ile nadir ve yıkıcı iş (silme) yine aynı dokunuşta değil, ama
+ * artık aynı bileşende de değil.
  *
- * İkon `@expo/vector-icons`'ın `MaterialIcons` ailesinden (contract §4b) —
- * Unicode karakter (`✎`) kullanılmıyor, çünkü ağırlığı/dolgusu cihazdan
- * cihaza değişiyor ve sahibi içi dolu bir kalem istedi.
+ * İkon `@expo/vector-icons`'ın `MaterialIcons` ailesinden (contract §4b).
  */
-export function RoomRow({ room, selected, onSelect, onDelete, onRename }: RoomRowProps) {
-  function handlePencilPress() {
-    Alert.alert(room.name, 'İsmini değiştirebilir ya da bu odayı silebilirsiniz.', [
-      { text: 'Adı Değiştir', onPress: () => onRename(room.id) },
-      { text: 'Odayı Sil', style: 'destructive', onPress: confirmDelete },
-      { text: 'Vazgeç', style: 'cancel' },
-    ]);
-  }
-
-  function confirmDelete() {
-    Alert.alert(
-      'Oda silinsin mi?',
-      `"${room.name}" odası ve içindeki tüm pencereler, ölçüler kalıcı olarak silinecek.`,
-      [
-        { text: 'Vazgeç', style: 'cancel' },
-        { text: 'Odayı Sil', style: 'destructive', onPress: () => onDelete(room.id) },
-      ]
-    );
-  }
-
+export function RoomRow({ room, selected, onSelect, onRename }: RoomRowProps) {
   return (
     <Pressable
       onPress={() => onSelect(room.id)}
@@ -69,7 +48,7 @@ export function RoomRow({ room, selected, onSelect, onDelete, onRename }: RoomRo
       </AppText>
 
       <Pressable
-        onPress={handlePencilPress}
+        onPress={() => onRename(room.id)}
         className="items-center justify-center rounded-full"
         style={{ minWidth: TOUCH.rowMin, minHeight: TOUCH.rowMin }}
       >

@@ -92,6 +92,20 @@ interface MeasurementStore {
   /** Tuvalde bir pencereye dokununca onu seçer (G5a, contract §7g). */
   selectWindow: (id: string | null) => void;
   /**
+   * Pencereyi siler — içindeki tüm genişlik parçaları, yükseklikler, ürün
+   * katmanları ve işaretler onunla birlikte gider (G10c, contract §7m).
+   * Önceki Faz 0'da pencere silme hiç yoktu; sağ panelin başlık satırındaki
+   * çöp kutusu düğmesi çağırır, tek adımlı `Alert` onayından sonra.
+   *
+   * **Geri alınabilir** — oda içi bir eylem, `mutate()`den geçer (G10b).
+   * Bu yüzden oda silmenin aksine (artık geri alınamıyor, G10c) tek onay
+   * yeterli: yanlış dokunuş "Geri Al" ile telafi edilebiliyor.
+   *
+   * Silinen pencere seçiliyse seçim boşalır. Eşleşen pencere yoksa
+   * sessizce hiçbir şey yapmaz.
+   */
+  removeWindow: (windowId: string) => void;
+  /**
    * Bir genişlik parçasının değerini yazar (F0-7, contract §7f — tuş
    * takımının `Tamam`/`Sil` tuşları çağırır). `width: null` alan
    * boşaltmak için de kullanılır (`Sil`); `0` bir ölçü değildir, bu yol
@@ -295,6 +309,22 @@ function updateWindowMarks(
 }
 
 /**
+ * Bir pencereyi odalar arasında id'ye göre bulup siler (G10c, contract §7m —
+ * `updateWindowSegments`teki "hangi odada olduğunu bilmeye gerek yok" deseni).
+ * Pencereyle birlikte içindeki genişlik parçaları, yükseklik noktaları, ürün
+ * katmanları ve işaretler de gider — hepsi zaten pencerenin kendi alt ağacında,
+ * ayrı bir eşitleme gerekmez (parça silmedeki yetim nokta riski burada yok).
+ * Silinen pencerenin sıradaki kardeşleri `reindex` ile yeniden numaralanır.
+ */
+function removeWindowFromRooms(rooms: Room[], windowId: string): Room[] {
+  return preserveIdentity(rooms, rooms.map((room) => {
+    if (!room.windows.some((win) => win.id === windowId)) return room;
+    const windows = reindex(room.windows.filter((win) => win.id !== windowId));
+    return { ...room, windows };
+  }));
+}
+
+/**
  * Bir pencerenin yükseklik noktalarını günceller. `updateWindowSegments`in
  * yükseklik ikizi; parça listesine dokunmadığı için eşitleme (reconcile)
  * gerekmez — nokta kümesi zaten parçalardan türemiş durumda.
@@ -473,6 +503,12 @@ export const useMeasurementStore = create<MeasurementStore>((set) => {
   },
 
   selectWindow: (id) => set({ selectedWindowId: id }),
+
+  removeWindow: (windowId) =>
+    mutate((state) => ({
+      rooms: removeWindowFromRooms(state.rooms, windowId),
+      selectedWindowId: state.selectedWindowId === windowId ? null : state.selectedWindowId,
+    })),
 
   setSegmentWidth: (windowId, segmentId, width) =>
     mutate((state) => ({

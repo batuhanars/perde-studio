@@ -65,6 +65,13 @@ module.exports = {
         // Yükseklik sütunundaki cetvel çizgisi (tasarım satır 149: dolu değer
         // yanında `#B9C4C5`). `dashed-line` ile aynı değer ama farklı iş —
         // ayrı isim verilmedi, `dashed-line` yeniden kullanılıyor.
+        // Tehlike tonu — sağ panelin "Pencereyi Sil" düğmesi (G10c, contract
+        // §7m: "Bu renkler için tailwind.config.js'te tehlike tonu token'ı
+        // yoksa tasarım hex'iyle eklenir"). Mevcut palette'te kırmızı/tehlike
+        // tonu yok (kural 1'in "eksik ölçü kırmızı DEĞİL" ayrımı gereği) —
+        // burada gerçekten yıkıcı bir eylem (silme) söz konusu, `eksik-*`
+        // kehribar setiyle karıştırılmaz.
+        danger: { border: '#EBD3D3', bg: '#FDF5F5', fg: '#B3453F' },
       },
       fontFamily: {
         // Gövde metni. Ağırlık anahtarları bilerek `sans-` önekli: Tailwind'in

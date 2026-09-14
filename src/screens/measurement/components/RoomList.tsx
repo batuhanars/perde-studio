@@ -28,7 +28,6 @@ interface RoomListProps {
 export function RoomList({ onAddRoom, onRename }: RoomListProps) {
   const rooms = useMeasurementStore((state) => state.rooms);
   const selectedRoomId = useMeasurementStore((state) => state.selectedRoomId);
-  const removeRoom = useMeasurementStore((state) => state.removeRoom);
   const selectRoom = useMeasurementStore((state) => state.selectRoom);
 
   return (
@@ -49,7 +48,6 @@ export function RoomList({ onAddRoom, onRename }: RoomListProps) {
               room={room}
               selected={room.id === selectedRoomId}
               onSelect={selectRoom}
-              onDelete={removeRoom}
               onRename={onRename}
             />
           ))
