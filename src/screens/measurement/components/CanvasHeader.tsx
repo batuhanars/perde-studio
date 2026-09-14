@@ -34,8 +34,16 @@ interface CanvasHeaderProps {
 export function CanvasHeader({ onAddWindow }: CanvasHeaderProps) {
   const undo = useMeasurementStore((state) => state.undo);
   const redo = useMeasurementStore((state) => state.redo);
-  const canUndo = useMeasurementStore((state) => state.past.length > 0);
-  const canRedo = useMeasurementStore((state) => state.future.length > 0);
+  // Düğmelerin etkinliği SEÇİLİ ODANIN yığınından okunur (G10b, contract
+  // §7m) — oda seçili değilse ikisi de pasif.
+  const canUndo = useMeasurementStore((state) => {
+    const roomId = state.selectedRoomId;
+    return roomId !== null && (state.historyByRoom[roomId]?.past.length ?? 0) > 0;
+  });
+  const canRedo = useMeasurementStore((state) => {
+    const roomId = state.selectedRoomId;
+    return roomId !== null && (state.historyByRoom[roomId]?.future.length ?? 0) > 0;
+  });
 
   return (
     <View

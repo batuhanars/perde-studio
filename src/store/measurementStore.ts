@@ -27,22 +27,35 @@ import { normalizeRoomName } from '../lib/roomName';
  * yalnız geçici UI durumu (metin girişi taslağı vb.) için kullanabilir.
  */
 /**
- * Geri alma için tutulan anlık görüntü (G8, contract §7k).
+ * Geri alma için tutulan anlık görüntü — **oda başına** (G10b, contract §7m,
+ * §7k'yi ezer). Sahibi 2026-09-14: "oda ekleme çıkarmayı etkilemesin, oda
+ * içindeki pencere, perde, ölçüler etkilensin, tamamen tuval özelinde
+ * çalışsın."
  *
- * Domain'in tamamı `rooms`ta; seçim de saklanıyor çünkü "odayı sil"i geri
- * almak o odayı yeniden SEÇMELİ — yoksa usta geri aldığı şeyi ekranda
- * bulamaz.
+ * Anlık görüntü tek bir odanın `Room` nesnesi + o andaki `selectedWindowId`.
+ * Seçim de saklanıyor çünkü "pencereyi sil"i geri almak (G10c) o pencereyi
+ * yeniden SEÇMELİ — yoksa usta geri aldığı şeyi ekranda bulamaz.
+ *
+ * **Oda düzeyi eylemler bu yapıya hiç girmez** (`addRoom`, `removeRoom`,
+ * `renameRoom`, `selectRoom`, G10d'nin dosya adı): bunlar `mutate()`
+ * sarmalayıcısından değil ham `set`ten geçer. Oda silme artık geri
+ * alınamıyor — bu yüzden G1c'nin iki adımlı onayı korunuyor (G10c).
  */
-interface HistorySnapshot {
-  rooms: Room[];
-  selectedRoomId: string | null;
+interface RoomHistorySnapshot {
+  room: Room;
   selectedWindowId: string | null;
 }
 
+/** Bir odanın geri/ileri yığınları. */
+interface RoomHistory {
+  past: RoomHistorySnapshot[];
+  future: RoomHistorySnapshot[];
+}
+
 /**
- * Geçmiş yığınının üst sınırı. Faz 0'da veri RAM'de ve küçük; yine de
- * sınırsız büyüme uzun bir saha oturumunda belleği şişirir. En eski adım
- * düşer — ustanın 50 adım geriye gitmesi gerçekçi değil.
+ * Geçmiş yığınının üst sınırı — **oda başına**. Faz 0'da veri RAM'de ve
+ * küçük; yine de sınırsız büyüme uzun bir saha oturumunda belleği şişirir.
+ * En eski adım düşer — ustanın 50 adım geriye gitmesi gerçekçi değil.
  */
 const HISTORY_LIMIT = 50;
 
@@ -119,13 +132,20 @@ interface MeasurementStore {
    */
   toggleMark: (windowId: string, type: MarkType) => void;
 
-  /** Geri alınabilecek adımlar (en yenisi sonda). UI `past.length > 0` ile düğmeyi etkinleştirir. */
-  past: HistorySnapshot[];
-  /** İleri alınabilecek adımlar. Yeni bir değişiklik yapılınca **boşalır**. */
-  future: HistorySnapshot[];
-  /** Son domain değişikliğini geri alır. Geçmiş boşsa hiçbir şey yapmaz. */
+  /**
+   * Oda id'sine göre geri/ileri yığınları (G10b). UI düğmelerin etkinliğini
+   * **seçili odanın** yığınından okur: `historyByRoom[selectedRoomId]?.past.length > 0`
+   * — oda seçili değilse ikisi de pasif (`CanvasHeader`).
+   */
+  historyByRoom: Record<string, RoomHistory>;
+  /**
+   * Seçili odadaki son değişikliği geri alır. Oda seçili değilse ya da o
+   * odanın geçmişi boşsa hiçbir şey yapmaz. Başka bir odanın geçmişine
+   * dokunmaz (contract §7m: "A odasında geri al, B odasındaki değişikliği
+   * asla geri almaz").
+   */
   undo: () => void;
-  /** Geri alınan son değişikliği tekrar uygular. İleri yığını boşsa hiçbir şey yapmaz. */
+  /** Seçili odada geri alınan son değişikliği tekrar uygular. İleri yığını boşsa hiçbir şey yapmaz. */
   redo: () => void;
 }
 
@@ -315,23 +335,21 @@ function swapSegments(segments: WidthSegment[], index: number, otherIndex: numbe
   return reindex(next);
 }
 
-/** O anki domain durumunun anlık görüntüsü. */
-function snapshotOf(state: MeasurementStore): HistorySnapshot {
-  return {
-    rooms: state.rooms,
-    selectedRoomId: state.selectedRoomId,
-    selectedWindowId: state.selectedWindowId,
-  };
-}
-
 export const useMeasurementStore = create<MeasurementStore>((set) => {
   /**
-   * Domain'i değiştiren HER eylem bunu kullanır, ham `set`i değil (G8,
-   * contract §7k).
+   * Oda İÇİ domain'i değiştiren HER eylem bunu kullanır, ham `set`i değil
+   * (G8, contract §7k; oda başına bölündü G10b'de, contract §7m).
+   *
+   * Geçmiş **seçili odaya** yazılır — oda içi eylemler ekranda zaten yalnız
+   * seçili odanın pencereleri üzerinden tetikleniyor (tuval ve sağ panel
+   * `selectedRoom`u gösteriyor), bu yüzden "hangi oda değişti" sorusunu
+   * `rooms` dizisini diff'lemek yerine doğrudan `selectedRoomId`den okumak
+   * yeterli ve basit.
    *
    * İki iş yapıyor:
-   * 1. Değişiklikten ÖNCEKİ durumu geçmişe yazar ve ileri yığınını boşaltır
-   *    (yeni bir dal açıldı, eski ileri adımları artık geçersiz).
+   * 1. Değişiklikten ÖNCEKİ oda durumunu o odanın geçmişine yazar ve ileri
+   *    yığınını boşaltır (yeni bir dal açıldı, eski ileri adımları artık
+   *    geçersiz). Başka odaların geçmişine dokunmaz.
    * 2. **Hiçbir şey değişmediyse geçmişe yazmaz.** `rooms` referansı aynı
    *    kaldıysa eylem no-op'tur (ör. ilk parçayı yukarı taşıma denemesi,
    *    eşleşmeyen id ile yazma, aynı değeri tekrar girme). Referansın
@@ -339,8 +357,9 @@ export const useMeasurementStore = create<MeasurementStore>((set) => {
    *    yeni dizi üretir ve "Geri Al" ustaya hiçbir şey olmamış gibi
    *    görünürdü.
    *
-   * Seçim eylemleri (`selectRoom`, `selectWindow`) bundan GEÇMEZ: seçim
-   * domain değişikliği değil, geri alınacak bir şey de değil.
+   * Seçim eylemleri (`selectRoom`, `selectWindow`) ve oda düzeyi eylemler
+   * (`addRoom`, `removeRoom`, `renameRoom`) bundan hiç GEÇMEZ — onlar ham
+   * `set` kullanır, aşağıda ayrı tanımlı.
    */
   function mutate(updater: (state: MeasurementStore) => Partial<MeasurementStore>) {
     set((state) => {
@@ -348,11 +367,25 @@ export const useMeasurementStore = create<MeasurementStore>((set) => {
       const nextRooms = patch.rooms ?? state.rooms;
       if (nextRooms === state.rooms) return patch;
 
-      const past = [...state.past, snapshotOf(state)];
+      const roomId = state.selectedRoomId;
+      if (roomId === null) return patch; // savunma: oda içi eylem seçili oda olmadan tetiklenmemeli
+
+      const previousRoom = state.rooms.find((room) => room.id === roomId);
+      if (previousRoom === undefined) return patch; // savunma: id eşleşmiyor
+
+      const snapshot: RoomHistorySnapshot = { room: previousRoom, selectedWindowId: state.selectedWindowId };
+      const roomHistory = state.historyByRoom[roomId] ?? { past: [], future: [] };
+      const past = [...roomHistory.past, snapshot];
+
       return {
         ...patch,
-        past: past.length > HISTORY_LIMIT ? past.slice(past.length - HISTORY_LIMIT) : past,
-        future: [],
+        historyByRoom: {
+          ...state.historyByRoom,
+          [roomId]: {
+            past: past.length > HISTORY_LIMIT ? past.slice(past.length - HISTORY_LIMIT) : past,
+            future: [],
+          },
+        },
       };
     });
   }
@@ -361,12 +394,12 @@ export const useMeasurementStore = create<MeasurementStore>((set) => {
   rooms: [],
   selectedRoomId: null,
   selectedWindowId: null,
-  past: [],
-  future: [],
+  historyByRoom: {},
 
   addRoom: () => {
     const id = newId();
-    mutate((state) => {
+    // Ham `set` — oda ekleme geçmişe girmez (G10b, contract §7m).
+    set((state) => {
       const newRoom: Room = {
         id,
         sortIndex: state.rooms.length,
@@ -382,12 +415,17 @@ export const useMeasurementStore = create<MeasurementStore>((set) => {
   },
 
   removeRoom: (id) =>
-    mutate((state) => {
+    // Ham `set` — oda silme geçmişe girmez ve artık geri alınamaz (G10b);
+    // silinen odanın kendi geçmişi de temizlenir, yoksa aynı id yeniden
+    // kullanılsa (pratikte olmaz, `newId()` çakışmaz) hayalet geçmiş kalırdı.
+    set((state) => {
       const remaining = reindex(state.rooms.filter((room) => room.id !== id));
       const removedWasSelected = state.selectedRoomId === id;
+      const { [id]: _removedHistory, ...restHistory } = state.historyByRoom;
       return {
         rooms: remaining,
         selectedRoomId: removedWasSelected ? (remaining[0]?.id ?? null) : state.selectedRoomId,
+        historyByRoom: restHistory,
       };
     }),
 
@@ -396,7 +434,8 @@ export const useMeasurementStore = create<MeasurementStore>((set) => {
   renameRoom: (id, name) => {
     const normalizedName = normalizeRoomName(name);
     if (normalizedName === null) return; // bos/yalniz-bosluk: mevcut ad korunur, degisiklik yok
-    mutate((state) => ({
+    // Ham `set` — yeniden adlandırma geçmişe girmez (G10b).
+    set((state) => ({
       rooms: preserveIdentity(
         state.rooms,
         state.rooms.map((room) =>
@@ -507,23 +546,51 @@ export const useMeasurementStore = create<MeasurementStore>((set) => {
 
   undo: () =>
     set((state) => {
-      const previous = state.past[state.past.length - 1];
+      const roomId = state.selectedRoomId;
+      if (roomId === null) return {};
+      const history = state.historyByRoom[roomId];
+      const previous = history?.past[history.past.length - 1];
       if (previous === undefined) return {};
+
+      const currentRoom = state.rooms.find((room) => room.id === roomId);
+      if (currentRoom === undefined) return {}; // savunma: oda gitmis olmamali
+
+      const currentSnapshot: RoomHistorySnapshot = { room: currentRoom, selectedWindowId: state.selectedWindowId };
       return {
-        ...previous,
-        past: state.past.slice(0, -1),
-        future: [...state.future, snapshotOf(state)],
+        rooms: preserveIdentity(state.rooms, state.rooms.map((room) => (room.id === roomId ? previous.room : room))),
+        selectedWindowId: previous.selectedWindowId,
+        historyByRoom: {
+          ...state.historyByRoom,
+          [roomId]: {
+            past: history.past.slice(0, -1),
+            future: [...history.future, currentSnapshot],
+          },
+        },
       };
     }),
 
   redo: () =>
     set((state) => {
-      const next = state.future[state.future.length - 1];
+      const roomId = state.selectedRoomId;
+      if (roomId === null) return {};
+      const history = state.historyByRoom[roomId];
+      const next = history?.future[history.future.length - 1];
       if (next === undefined) return {};
+
+      const currentRoom = state.rooms.find((room) => room.id === roomId);
+      if (currentRoom === undefined) return {}; // savunma: oda gitmis olmamali
+
+      const currentSnapshot: RoomHistorySnapshot = { room: currentRoom, selectedWindowId: state.selectedWindowId };
       return {
-        ...next,
-        past: [...state.past, snapshotOf(state)],
-        future: state.future.slice(0, -1),
+        rooms: preserveIdentity(state.rooms, state.rooms.map((room) => (room.id === roomId ? next.room : room))),
+        selectedWindowId: next.selectedWindowId,
+        historyByRoom: {
+          ...state.historyByRoom,
+          [roomId]: {
+            past: [...history.past, currentSnapshot],
+            future: history.future.slice(0, -1),
+          },
+        },
       };
     }),
   };

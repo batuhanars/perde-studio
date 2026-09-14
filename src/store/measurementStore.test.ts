@@ -6,8 +6,7 @@ function resetStore() {
     rooms: [],
     selectedRoomId: null,
     selectedWindowId: null,
-    past: [],
-    future: [],
+    historyByRoom: {},
   });
 }
 
@@ -684,45 +683,110 @@ describe('measurementStore', () => {
 
     expect(useMeasurementStore.getState().rooms).toEqual(before);
   });
-  // --- G8: geri al / ileri al (sahibi karari 2026-09-11) ---
+  // --- G10b: geri al / ileri al oda basina (sahibi karari 2026-09-14,
+  // contract SS7m — SS7k'yi ezer). Gecmis artik ODA BASINA: oda ekleme,
+  // silme, yeniden adlandirma HICBIR ZAMAN gecmise girmez; oda ICINDEKI
+  // eylemler (pencere, parca, olcu, urun, isaret) girer ve yalniz o odanin
+  // yiginini etkiler. ---
 
-  it('undo son degisikligi geri alir', () => {
-    const { addRoom, undo } = useMeasurementStore.getState();
+  it('undo son degisikligi geri alir (oda ici eylem)', () => {
+    const { addRoom, addWindow, setSegmentWidth } = useMeasurementStore.getState();
 
     addRoom();
-    addRoom();
-    expect(useMeasurementStore.getState().rooms).toHaveLength(2);
+    addWindow('straight');
+    const win = useMeasurementStore.getState().rooms[0].windows[0];
+    setSegmentWidth(win.id, win.widthSegments[0].id, 96);
 
     useMeasurementStore.getState().undo();
 
-    expect(useMeasurementStore.getState().rooms).toHaveLength(1);
-    expect(undo).toBeDefined();
+    expect(useMeasurementStore.getState().rooms[0].windows[0].widthSegments[0].width).toBeNull();
   });
 
   it('redo geri alinani tekrar uygular', () => {
-    const { addRoom } = useMeasurementStore.getState();
+    const { addRoom, addWindow, setSegmentWidth } = useMeasurementStore.getState();
 
     addRoom();
-    addRoom();
+    addWindow('straight');
+    const win = useMeasurementStore.getState().rooms[0].windows[0];
+    setSegmentWidth(win.id, win.widthSegments[0].id, 96);
     useMeasurementStore.getState().undo();
+
     useMeasurementStore.getState().redo();
 
-    expect(useMeasurementStore.getState().rooms).toHaveLength(2);
+    expect(useMeasurementStore.getState().rooms[0].windows[0].widthSegments[0].width).toBe(96);
   });
 
-  it('odayi silmeyi geri almak odayi YENIDEN SECER — usta geri aldigini ekranda bulsun', () => {
+  it('oda ekleme/silme/yeniden adlandirma gecmise YAZILMAZ — undo bunlari geri almaz', () => {
+    const { addRoom, removeRoom, renameRoom } = useMeasurementStore.getState();
+
+    const first = addRoom();
+    addRoom();
+    renameRoom(first, 'Salon');
+    const second = useMeasurementStore.getState().rooms[1].id;
+    removeRoom(second);
+
+    expect(useMeasurementStore.getState().historyByRoom).toEqual({});
+
+    useMeasurementStore.getState().undo();
+
+    // Hicbir sey degismedi: gecmis bos oldugu icin undo'nun geri alacagi yok.
+    expect(useMeasurementStore.getState().rooms).toHaveLength(1);
+    expect(useMeasurementStore.getState().rooms[0].name).toBe('Salon');
+  });
+
+  it('oda silme artik GERI ALINAMAZ — G1c\'nin iki adimli onayi bu yuzden korunuyor', () => {
     const { addRoom, removeRoom } = useMeasurementStore.getState();
 
     const first = addRoom();
     addRoom();
-    useMeasurementStore.getState().selectRoom(first);
     removeRoom(first);
-    expect(useMeasurementStore.getState().selectedRoomId).not.toBe(first);
 
     useMeasurementStore.getState().undo();
 
-    expect(useMeasurementStore.getState().rooms.map((room) => room.id)).toContain(first);
-    expect(useMeasurementStore.getState().selectedRoomId).toBe(first);
+    expect(useMeasurementStore.getState().rooms.map((room) => room.id)).not.toContain(first);
+  });
+
+  it('oda silinince o odanin gecmisi de gidiyor', () => {
+    const { addRoom, addWindow, setSegmentWidth, removeRoom } = useMeasurementStore.getState();
+
+    const roomId = addRoom();
+    addWindow('straight');
+    const win = useMeasurementStore.getState().rooms[0].windows[0];
+    setSegmentWidth(win.id, win.widthSegments[0].id, 96);
+    expect(useMeasurementStore.getState().historyByRoom[roomId]).toBeDefined();
+
+    removeRoom(roomId);
+
+    expect(useMeasurementStore.getState().historyByRoom[roomId]).toBeUndefined();
+  });
+
+  it('gecmis odalar arasinda izole — bir odada geri almak digerini etkilemez', () => {
+    const { addRoom, addWindow, setSegmentWidth, selectRoom } = useMeasurementStore.getState();
+
+    const roomA = addRoom();
+    addWindow('straight');
+    const winA = useMeasurementStore.getState().rooms.find((room) => room.id === roomA)!.windows[0];
+    setSegmentWidth(winA.id, winA.widthSegments[0].id, 96);
+
+    const roomB = addRoom(); // otomatik secili olur
+    addWindow('straight');
+    const winB = useMeasurementStore.getState().rooms.find((room) => room.id === roomB)!.windows[0];
+    setSegmentWidth(winB.id, winB.widthSegments[0].id, 200);
+
+    // roomB secili — undo yalniz roomB'nin son degisikligini geri alir.
+    useMeasurementStore.getState().undo();
+    const winBAfter = useMeasurementStore.getState().rooms.find((room) => room.id === roomB)!.windows[0];
+    expect(winBAfter.widthSegments[0].width).toBeNull();
+
+    // roomA'nin degisikligi etkilenmedi.
+    const winAUnaffected = useMeasurementStore.getState().rooms.find((room) => room.id === roomA)!.windows[0];
+    expect(winAUnaffected.widthSegments[0].width).toBe(96);
+
+    // roomA'ya donup geri alinca roomA'nin KENDI gecmisi hala yerinde.
+    selectRoom(roomA);
+    useMeasurementStore.getState().undo();
+    const winAAfterUndo = useMeasurementStore.getState().rooms.find((room) => room.id === roomA)!.windows[0];
+    expect(winAAfterUndo.widthSegments[0].width).toBeNull();
   });
 
   it('olcu yazmayi geri almak alani onceki degerine dondurur', () => {
@@ -762,64 +826,76 @@ describe('measurementStore', () => {
   it('hicbir sey degistirmeyen eylem gecmise YAZILMAZ', () => {
     const { addRoom, addWindow, addSegment, moveSegmentUp, setSegmentWidth } = useMeasurementStore.getState();
 
-    addRoom();
+    const roomId = addRoom();
     addWindow('blank');
     const winId = useMeasurementStore.getState().rooms[0].windows[0].id;
     addSegment(winId);
     const segmentId = useMeasurementStore.getState().rooms[0].windows[0].widthSegments[0].id;
-    const depth = useMeasurementStore.getState().past.length;
+    const depth = useMeasurementStore.getState().historyByRoom[roomId]?.past.length ?? 0;
 
     // Ilk parcayi yukari tasima denemesi, eslesmeyen id, ayni degeri tekrar yazma.
     moveSegmentUp(winId, segmentId);
     setSegmentWidth('olmayan-pencere', segmentId, 5);
     setSegmentWidth(winId, segmentId, null);
 
-    expect(useMeasurementStore.getState().past.length).toBe(depth);
+    expect(useMeasurementStore.getState().historyByRoom[roomId]?.past.length ?? 0).toBe(depth);
   });
 
   it('yeni bir degisiklik ileri yiginini bosaltir', () => {
-    const { addRoom } = useMeasurementStore.getState();
+    const { addRoom, addWindow, setSegmentWidth } = useMeasurementStore.getState();
 
-    addRoom();
-    addRoom();
+    const roomId = addRoom();
+    addWindow('straight');
+    const win = useMeasurementStore.getState().rooms[0].windows[0];
+    setSegmentWidth(win.id, win.widthSegments[0].id, 96);
     useMeasurementStore.getState().undo();
-    expect(useMeasurementStore.getState().future).toHaveLength(1);
+    expect(useMeasurementStore.getState().historyByRoom[roomId].future).toHaveLength(1);
 
-    addRoom();
+    setSegmentWidth(win.id, win.widthSegments[0].id, 200);
 
-    expect(useMeasurementStore.getState().future).toHaveLength(0);
+    expect(useMeasurementStore.getState().historyByRoom[roomId].future).toHaveLength(0);
   });
 
   it('secim degisikligi gecmise yazilmaz — geri alinacak bir sey degil', () => {
-    const { addRoom, selectRoom, selectWindow } = useMeasurementStore.getState();
+    const { addRoom, addWindow, setSegmentWidth, selectRoom, selectWindow } = useMeasurementStore.getState();
 
-    const first = addRoom();
-    const second = addRoom();
-    const depth = useMeasurementStore.getState().past.length;
+    const roomId = addRoom();
+    addWindow('straight'); // gecmise giren tek eylem — depth 1 olsun
+    const win = useMeasurementStore.getState().rooms[0].windows[0];
+    setSegmentWidth(win.id, win.widthSegments[0].id, 96);
+    const depth = useMeasurementStore.getState().historyByRoom[roomId]?.past.length ?? 0;
 
-    selectRoom(first);
-    selectRoom(second);
+    selectRoom(roomId);
+    selectWindow(win.id);
     selectWindow(null);
 
-    expect(useMeasurementStore.getState().past.length).toBe(depth);
+    expect(useMeasurementStore.getState().historyByRoom[roomId]?.past.length ?? 0).toBe(depth);
   });
 
   it('gecmis bosken undo, ileri yigini bosken redo hicbir sey yapmaz', () => {
-    const { addRoom } = useMeasurementStore.getState();
+    const { addRoom, addWindow } = useMeasurementStore.getState();
 
+    // Hic oda yokken (selectedRoomId null) undo/redo sessizce hicbir sey yapmaz.
     useMeasurementStore.getState().undo();
+    useMeasurementStore.getState().redo();
     expect(useMeasurementStore.getState().rooms).toEqual([]);
 
-    addRoom();
+    addRoom(); // gecmise girmez
+    addWindow('straight'); // gecmise giren tek eylem, future hala bos
     useMeasurementStore.getState().redo();
-    expect(useMeasurementStore.getState().rooms).toHaveLength(1);
+
+    expect(useMeasurementStore.getState().rooms[0].windows).toHaveLength(1);
   });
 
-  it('gecmis HISTORY_LIMIT ile sinirli — en eski adim duser', () => {
-    const { addRoom } = useMeasurementStore.getState();
+  it('gecmis HISTORY_LIMIT ile sinirli — en eski adim duser (oda basina)', () => {
+    const { addRoom, addWindow, addSegment } = useMeasurementStore.getState();
 
-    for (let index = 0; index < 60; index += 1) addRoom();
+    const roomId = addRoom();
+    addWindow('blank');
+    const winId = useMeasurementStore.getState().rooms[0].windows[0].id;
 
-    expect(useMeasurementStore.getState().past.length).toBeLessThanOrEqual(50);
+    for (let index = 0; index < 60; index += 1) addSegment(winId);
+
+    expect(useMeasurementStore.getState().historyByRoom[roomId].past.length).toBeLessThanOrEqual(50);
   });
 });

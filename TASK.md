@@ -120,7 +120,7 @@ Alt görevler sırayla, her biri ayrı commit.
 
 - [x] **G10a** Pencere kutusu genişliği ekran genişliğinden (orta sütundan değil)
 - [x] **G10a** Satır içi ad alanları klavye kapanınca blur + commit
-- [ ] **G10b** Geri al / ileri al oda başına; oda ekle/sil/adlandır geçmişe girmez (testli)
+- [x] **G10b** Geri al / ileri al oda başına; oda ekle/sil/adlandır geçmişe girmez (testli)
 - [ ] **G10c** Sağ panel başlığında "Pencereyi Sil" (onaylı, geri alınabilir, `removeWindow` testli)
 - [ ] **G10c** Kalem yalnız ad düzenler; üç seçenekli Alert kalkar
 - [ ] **G10d** Üst bar 68: düzenlenebilir dosya adı + "Ölçü alınıyor · oda", sağda hap + "Odayı Sil" (iki adımlı onay)
