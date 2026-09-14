@@ -22,7 +22,7 @@ Yardımcı belgeler aynı klasörde: `perde-app-gorusme-2026-07-24-usta.md` (ka�
 
 Kapsam isterler belgesi §2'de (F0-1 … F0-11). Listede olmayan hiçbir şey eklenmez.
 
-Faz 0 bitince **kod yazmayı bırak.** Sıradaki adım kod değil, tabletle ustaya gidip kronometreli süre testi yapmak. O kapı geçilmeden Faz 1'e başlama.
+~~Faz 0 bitince kod yazmayı bırak, ustayla süre testi yap.~~ **2026-09-14'te değişti (sahibi kararı, `contracts/FAZ0_CONTRACT.md` §7n):** süre testi kapısı ertelendi. G10 bitince sıradaki iş sipariş akışı ekranları (müşteri → sipariş → ölçü). Usta testi o ekranlar bitince **tam akışta** yapılır. "Hangi adım yavaşlattı" notu ekran ekran tutulur. Bu tartışmayı yeniden açma.
 
 ## Sessizce ihlal edilen kurallar
 
@@ -93,4 +93,4 @@ Dev session contract dışına çıkma ihtiyacı duyarsa durur, PM'e döner. Mim
 2. **Önce veri tipleri** (isterler §5 hiyerarşisi, `null` semantiği dahil), sonra ekran. Ekran state'i tiplerden türesin, tersi değil.
 3. `parseNum` + toplam hesaplama + satır içi toplama ("180+5"), testleriyle.
 4. Tuval: şablon pencere → genişlik parçaları → parça başına yükseklik → ölçekli render → `?` → ürün katmanı.
-5. Dur. Süre testi.
+5. ~~Dur. Süre testi.~~ → Sipariş akışı ekranları, sonra tam akışta usta testi (§7n).

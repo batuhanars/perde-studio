@@ -1138,24 +1138,26 @@ olup keşfedilemez kalırdı.
 
 ### G10d — Üst bar ve dosya adı (§7c'yi kısmen ezer)
 
-Sahibi seçti: **düzenlenebilir dosya adı**. Tasarımın üst barı (satır 35-52)
-geri geliyor, Faz 0'a ait olmayan öğeleri yine yok.
+~~Sahibi seçti: düzenlenebilir dosya adı.~~ **Aynı gün düzeltildi:** sahibi
+"ölçü ekranında sipariş oluşmaz, o başka ekranın işi; temsili başlık
+yazdıralım" dedi. Başlık **temsili ve salt okunur**. Sipariş akışı ekranları
+(sıradaki iş, bkz. §7n) gelince gerçek siparişe bağlanacak. Tasarımın üst
+barı (satır 35-52) geri geliyor.
 
 - **68 yükseklik**, zemin beyaz (`surface`), altta `1px line-strong`, iç
   boşluk yatay 20. Tam genişlik: üç panelin **üstünde**, sol paneli de
   kapsar.
-- **Sol blok**, dikey, aralık 1:
-  - Dosya adı: 22/700, dokununca yerinde düzenlenir (`RoomTitle`'ın
-    mevcut deseni). Varsayılan **"Yeni Sipariş"**; boş bırakılırsa bu değer
-    geri gelir. Store'da oda dışı tek bir alan, RAM'de, **geçmişe girmez**.
-    Dokunma hedefi üst barın tüm yüksekliği.
-  - Alt satır salt okunur: `Ölçü alınıyor · {seçili oda adı}` (13/500,
-    `text-muted`). Oda seçili değilse yalnız "Ölçü alınıyor".
+- **Sol blok**, dikey, aralık 1, **dokunma yok**:
+  - Müşteri adı: 22/700, tasarımın örneği **"Kazım Yıldırım"** (satır 41).
+    Tek bir açıkça geçici işaretli sabitten gelir
+    (`demoOrderContext.ts` ya da eşdeğeri). Store'a girmez.
+  - Alt satır: `Ölçü alınıyor · {seçili oda adı}` (13/500, `text-muted`).
+    Oda seçili değilse yalnız "Ölçü alınıyor".
 - **Sağ blok**, yatay, aralık 12: "N ölçü eksik" hapı (`MissingSummary`,
   değişmeden taşınır) · "Odayı Sil" düğmesi (G10c). Oda seçili değilse
   ikisi de görünmez.
-- **Yok (§7c geçerli):** geri oku, müşteri adı, çevrimdışı rozeti,
-  "Siparişi Tamamla". Sahte müşteri adı ya da sipariş numarası **yazılmaz**.
+- **Yok:** geri oku (gidilecek ekran henüz yok), çevrimdışı rozeti (senkron
+  yok, yalan olurdu), "Siparişi Tamamla" (sipariş akışıyla gelecek).
 
 **Oda başlık şeridi kalkar, oda adı listede düzenlenir** (§7b'yi ezer). Üst
 bar gelince oda adı iki yerde görünecekti. §7c'nin kuralı "düzenlenebilir
@@ -1171,9 +1173,10 @@ yeri listeye bağlıyor. Bu yüzden:
   Kalemden girilen düzenlemede metin seçili gelmez.
 - `RoomTitle.tsx` artık kullanılmıyorsa silinir, ölü dosya bırakılmaz.
 
-**Faz 1 notu (karar değil, kaybolmasın):** dosya adı §7c'deki açık soru
-1'in (`siparis`in adı yok) Faz 0 cevabı gibi duruyor. Faz 1'de hangi
-tabloya bağlanacağı orada kararlaştırılır. Buradaki alan sadece RAM.
+**Sonraya not:** §7c'nin iki açık sorusu (`siparis`in adı yok; müşteri →
+sipariş iki seviye mi, ustanın "dosya"sı tek seviye mi) sipariş akışı
+ekranları yazılırken kapanmak zorunda. Temsili başlık bu soruları
+cevaplamıyor, yalnız yer tutuyor.
 
 ### G10e — Sol ve sağ panel açılıp kapanır
 
@@ -1248,6 +1251,28 @@ yeri. Ölçüler ve şablon aynen parametrik kalıyor.
 Pencereyi ölçekleme ya da döndürme. Çoklu seçim. Pencereyi odalar arasında
 taşıma. Uzun basma menüleri. Panel genişliğini sürükleyerek ayarlama. Dosya
 adının kalıcılığı. Üst barda Faz 1 öğeleri (§7c).
+
+## 7n. Plan değişikliği — süre testi kapısı ertelendi (sahibi kararı 2026-09-14)
+
+Sahibi: *"Ölçü ekranını diğer ekranları da bitirdikten sonra test ettirmeyi
+düşünüyorum. Perdeci müşterisini girsin, siparişini oluştursun, ölçüsünü
+alsın, tam akışta test etsin. Plandan sapıyorum ama bunu kabul et."*
+
+**Ne değişti:**
+- Faz 0 sonrası "kod durur, ustayla kronometreli süre testi" kapısı
+  (§1, CLAUDE.md, isterler §2 kabul kriterleri) **şimdi yapılmıyor**.
+- Sıradaki iş G10 bitince **sipariş akışı ekranları** (müşteri → sipariş →
+  ölçü). Kapsamı ve contract'ı ayrı yazılacak; bu contract'a eklenmez.
+- Test **tam akışta** yapılacak. `TASK.md`'deki protokol (iş başına iki tur,
+  araya girmeme, not edilecekler, karar kuralı) çöpe gitmiyor, o test için
+  uyarlanır.
+
+**Neyi kaybediyoruz (kayıt için, itiraz değil):** kapının amacı, ölçü ekranı
+kağıttan yavaşsa üstüne ekran kurmadan öğrenmekti. Erteleme bu riski tam
+akış testine taşıyor. Orada ölçü ekranı yavaş çıkarsa, düzeltme turu artık
+üstüne kurulmuş ekranlarla birlikte yapılır. Protokolün "hangi adım
+yavaşlattı" notu bu yüzden tam akışta **ekran ekran** tutulmalı. Yoksa
+yavaşlığın ölçüde mi, müşteri/sipariş girişinde mi olduğu ayrışmaz.
 
 ## 8. Açık sorular — dev karar VERMEZ, PM'e yönlendirir
 
