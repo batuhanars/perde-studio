@@ -1415,6 +1415,50 @@ G10a'nın `keyboardDidHide` blur'ü yanlış anda tetikleniyor. Dev önce
 iki yolda da çalışmalı: boş ekrandaki "Oda Ekle" ve sol paneldeki "Oda Ekle"
 (ikinci oda). Klavye açılır, metin seçili gelir.
 
+### G10j — Tuş takımında "Sil" görünmüyor + ızgara tuvalle hareket eder (sahibi 2026-09-14)
+
+PM cihazda doğruladı (`2fca364` sonrası): G10i-1 kenarlık, G10i-2 klavye,
+G10g-1 seçili pencere sürükleme + geri al. Hepsi tamam.
+
+**1. "Sil"e basınca tuş takımı eski değeri göstermeye devam ediyor (sahibi
+buldu).** Adımlar: ölçüsü `20` olan kutuya dokun → "Sil". Store'da değer
+`null` oluyor (kutu kehribar `?`'e dönüyor), ama tuş takımının göstergesi hâlâ
+soluk `20` gösteriyor ve ipucu "hiçbir şey yazmadan Tamam'a basarsanız
+mevcut değer korunur" diyor. Usta silindiğini anlamıyor. **Kök neden:**
+`NumericKeypad` göstergesi boş girişte `currentValue` prop'unu referans
+olarak basıyor. Bu değer açılış anındaki değer olarak kalıyor, "Sil"den
+sonra güncellenmiyor. **Kural:** gösterge ve ipucu alanın **canlı** değerini
+yansıtır. "Sil"den sonra tuş takımı tasarımın boş durumuna geçer (satır
+740-747): kehribar `?` (44/700, `eksik` rengi), ipucu "Boş bırakılan ölçüler
+soru işareti olarak işaretlenir, sonra doldurabilirsin.", kehribar ipucu
+rengi. Tuş takımı açık kalır; usta yeni değer yazabilir ya da Tamam'la
+kapatır. Tamam boş girişte değeri korur (G4b), korunan değer artık `null`.
+Karar mantığı (hangi gösterge, hangi ipucu) saf fonksiyona çıkar, testlenir:
+dolu alan + boş giriş → soluk değer + "korunur"; "Sil" sonrası → `?` + boş
+ipucu; yazılmış giriş → giriş.
+
+**2. Kılavuz ızgarası tuvalle birlikte hareket eder ve ölçeklenir (§7k'nin
+"ızgara zoom'lanmaz, görüntü alanına sabit" kararını ezer).** Sahibi: *"ekranı
+hareket ettirirken ekranın hareket ettiği anlaşılmıyor; Figma'daki gibi arkadaki
+kılavuz çizgileri de hareket etse."* Gerçekten de pencere taşırken pencere
+hareket ediyor, ızgara sabit. Tuvali kaydırırken ise **her şey** kayıyor ama
+sabit ızgara hareket hissini yok ediyor. İki jest aynı görünüyor. PM kararı:
+evet. §7k'nin gerekçesi "sonsuz tuval matematiği" idi, ama ızgara için bu
+matematik tek satır: çizgi konumu = `(öteleme mod aralık)` + k × aralık.
+- Aralıklar ölçekle çarpılır: ince `20 × scale`, kalın `100 × scale`.
+  Başlangıç ofseti `translate mod (aralık × scale)`. Çizgi kalınlığı ve
+  rengi **ölçeklenmez** (1dp, mevcut renkler).
+- Ölçek sınırı `[0.5, 3]` → ince aralık 10…60dp. Gizleme eşiği gerekmez.
+- Hareket her karede React render'ı tetiklememeli (§7k: dönüşüm
+  `Animated` üzerinden). Izgara Skia'da; öteleme/ölçek değerinin Skia'ya
+  nasıl aktarılacağına dev karar verir. Native modül eklenmez
+  (Reanimated/Skia `useSharedValue` hattı yeni bağımlılık istiyorsa kullanılmaz,
+  PM'e dönülür). Kaydırma sırasında ızgaranın takılması kabul edilmez; dev
+  cihazda sürükleyerek bakar.
+- Çizgi konumlarını üreten hesap saf fonksiyon + test (ofset, negatif
+  öteleme, ölçek 0.5 ve 3).
+- Boş ekranda (G10h) ızgara yine yok.
+
 ### G10'da OLMAYACAK
 
 Pencereyi ölçekleme ya da döndürme. Çoklu seçim. Pencereyi odalar arasında
