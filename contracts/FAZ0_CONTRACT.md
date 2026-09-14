@@ -1246,6 +1246,62 @@ yeri. Ölçüler ve şablon aynen parametrik kalıyor.
 - Testler: `nextWindowPosition` (boş oda, tek pencere, taşınmış pencereler
   arasında en sağ), `moveWindow` geçmişe tek adım, aynı konuma taşıma no-op.
 
+### G10g — PM cihaz doğrulamasında çıkan dört kusur (2026-09-14, `e6e6aa7` sonrası)
+
+Cihazda doğrulanan: boş alandan ve seçili olmayan pencereden sürükleme
+tuvali kaydırıyor. Geri al oda içinde doğru adımı alıyor, kaydırma geçmişe
+girmiyor. Oda Ekle sonrası satır seçili odaklanıyor, klavye kapanınca blur
+oluyor. Paneller kapanıyor, kapalı tutamak ekranda. Pencere kutusu doğru boyda.
+Silme düğmeleri yerinde. **Aşağıdaki dördü düzelmedi ya da yeni çıktı.**
+
+**1. Seçili pencere sürüklenmiyor, bütün tuval kayıyor (G10f'nin ana
+isteği).** Pencere 2 seçiliyken gövdesinin ortasından yatay sürükleme iki
+pencereyi birlikte kaydırdı. Hiç `moveWindow` yazılmadı; geri al sonraki
+adımda pencere eklemeyi geri aldı. **PM'in kök neden hipotezi:**
+`onStartShouldSetPanResponder`'da kaydedilen `locationX/Y`, RN'de dokunulan
+**en derindeki öğeye** göre geliyor, yakalayıcı View'a göre değil. Boş alanda
+ikisi aynı olduğu için kaydırma doğru çalışıyor. Pencerenin üstünde ise nokta
+pencere içi koordinat oluyor ve `hitTestWindow` yanlış sonuç veriyor.
+**Düzeltme yönü:** `pageX/pageY` kullanılır, görüntü alanının pencere
+koordinatındaki kökeni (`measureInWindow`, düzen değişince ve panel
+açılıp kapanınca yeniden ölçülür) düşülür. Dev önce hipotezi doğrular
+(ör. geçici `console.log` ile iki değeri karşılaştırır, commit'e girmez).
+Hipotez yanlışsa gerçek nedeni bulur, düzeltmeden önce PM'e yazar. Test:
+dönüşüm saf fonksiyon (sayfa noktası + görüntü alanı kökeni + öteleme +
+ölçek → içerik noktası).
+
+**2. Panel tutamakları tuval başlığındaki öğelerin üstüne biniyor.** Açıkken
+sol tutamak "Pencere Ekle"ye yapışık, sağ tutamak "Ölçüler cm"yi kesiyor.
+Kapalıyken sol tutamak "Pencere Ekle"nin üstünde, sağdaki "cm"yi örtüyor.
+Tasarım bunu çözmüş: "Ölçüler cm"nin `padding-right:34px`'i (satır 94) tutamağa
+yer bırakmak için var. **Kural:** tuval başlığının tutamak tarafındaki iç
+boşluğu, tutamağın başlığa taşan genişliği + 16 olur. Sağda tasarımdaki
+20 + 34 = 54 bu kuralı zaten karşılıyor. Sol aynalanır (sapma: tasarımda sol
+tutamak yok). Kapalı panelde tutamak 36'nın tamamıyla içeri girdiği için
+boşluk o duruma göre hesaplanır; açık/kapalı iki durumda da hiçbir öğe
+tutamağın altında kalmaz. Değerler `layout.ts`'te adlı sabit.
+
+**3. Yeni pencere görünen alanın dışına yerleşiyor.** Paneller açıkken (orta
+sütun ~755dp) iki pencere (365 + aralık + 365) sığmıyor, ikinci pencere sağ
+kenardan kesiliyor. Usta "Pencere Ekle"ye basınca pencereyi göremeyebilir.
+**Kural:** pencere eklendikten sonra yeni pencerenin kutusu (seçim payı dahil)
+görüntü alanında tam görünmüyorsa görüntü **kaydırılır, zoom değişmez**.
+Yeni pencere görüntü alanına sığıyorsa tamamı görünecek en küçük kaydırma
+yapılır. Sığmıyorsa sol üst köşesi iç boşlukla görünür yapılır. Saf fonksiyon,
+testli (zaten görünüyor → kaydırma yok; sağda taşıyor → minimum sola
+kaydırma; hiç sığmıyor → sol üst hizası). Geri al ile gelen pencere için
+uygulanmaz, yalnız ekleme eyleminde.
+
+**4. Müşteri adı 22 değil ~17 çiziliyor.** `TopBar`'da `AppText
+variant="body"` sınıfı `text-base`, `className` ise `text-[22px]` taşıyor;
+ekranda `text-base` kazanıyor. Aynı desen `PropertiesPanelHeader`'da
+`text-xl` ile doğru çiziliyor. Dev nedenini bulur (NativeWind'de aynı
+özelliği taşıyan iki sınıfın öncelik sırası). Sorun sistematikse `AppText`
+düzeyinde düzeltir, ör. `className` boyut taşıyorsa varyantın boyut
+sınıfını eklememek. **Yeni bağımlılık eklenmez.** Düzeltmeden sonra
+`text-[..px]` kullanan diğer `AppText` çağrılarının etkilenip etkilenmediği
+listelenir (`grep`).
+
 ### G10'da OLMAYACAK
 
 Pencereyi ölçekleme ya da döndürme. Çoklu seçim. Pencereyi odalar arasında
