@@ -1,0 +1,29 @@
+import type { CanvasPosition, Window } from './types';
+
+/**
+ * Pencereler arası aralık, **pencere kutusu genişliği biriminde** (contract
+ * §7m G10f: `x = maxRight + 96/390`). 96 tasarımın pencereler arası boşluğu
+ * (px), 390 bizim referans kutu genişliğimiz (`LAYOUT.windowBox`, G5b) —
+ * ikisi de tasarımdan, oranları burada sabit.
+ */
+const GAP_UNITS = 96 / 390;
+
+/** Bir pencere kutusunun genişliği, `canvasPosition` biriminde — kutular birbirine göre ölçeklenmediği için her zaman `1`. */
+const BOX_WIDTH_UNITS = 1;
+
+/**
+ * Yeni eklenecek pencerenin tuval konumunu üretir (F0-2 + G10f, contract
+ * §7m). Oda boşsa `(0, 0)`; değilse en sağdaki pencerenin sağına, tasarımın
+ * aralığıyla yerleşir. **Yalnız yatayda otomatik** — `y` her zaman `0`;
+ * dikey yerleşim yalnız kullanıcının sürüklemesiyle değişir (G10f'te
+ * satır kaydırma/otomatik grid yok, serbest tuval).
+ *
+ * Saf fonksiyon — Skia/RN'den habersiz, `Window[]`in yalnız `canvasPosition`
+ * alanını okur. `addWindow` (store) çağırır.
+ */
+export function nextWindowPosition(existingWindows: readonly Pick<Window, 'canvasPosition'>[]): CanvasPosition {
+  if (existingWindows.length === 0) return { x: 0, y: 0 };
+
+  const maxRight = Math.max(...existingWindows.map((win) => win.canvasPosition.x + BOX_WIDTH_UNITS));
+  return { x: maxRight + GAP_UNITS, y: 0 };
+}

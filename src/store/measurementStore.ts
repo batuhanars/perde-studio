@@ -5,6 +5,7 @@ import { toggleMark as toggleMarkInList } from '../domain/mark';
 import { createProductLayer, reconcileProductLayers } from '../domain/product';
 import { createSegmentsForTemplate } from '../domain/template';
 import type {
+  CanvasPosition,
   HeightPoint,
   Mark,
   MarkType,
@@ -17,6 +18,7 @@ import type {
   Window,
   WidthSegment,
 } from '../domain/types';
+import { nextWindowPosition } from '../domain/window';
 import { preserveIdentity } from '../lib/arrays';
 import { newId } from '../lib/id';
 import { normalizeRoomName } from '../lib/roomName';
@@ -105,6 +107,15 @@ interface MeasurementStore {
    * sessizce hiçbir şey yapmaz.
    */
   removeWindow: (windowId: string) => void;
+  /**
+   * Pencerenin tuvaldeki konumunu yazar (G10f, contract §7m). Sürükleme
+   * sırasında ÇAĞRILMAZ — parmak hareketi yerel `Animated` değerde tutulur;
+   * parmak kalkınca **tek** çağrı yapılır (bkz. `useCanvasViewport`).
+   * Aynı konuma "taşımak" no-op'tur (`mutate()`in referans kontrolü zaten
+   * bunu sağlıyor, ekstra kontrol gerekmez). Eşleşen pencere yoksa sessizce
+   * hiçbir şey yapmaz.
+   */
+  moveWindow: (windowId: string, position: CanvasPosition) => void;
   /**
    * Bir genişlik parçasının değerini yazar (F0-7, contract §7f — tuş
    * takımının `Tamam`/`Sil` tuşları çağırır). `width: null` alan
@@ -325,6 +336,27 @@ function removeWindowFromRooms(rooms: Room[], windowId: string): Room[] {
 }
 
 /**
+ * Bir pencerenin `canvasPosition`ını yazar (G10f, contract §7m). Aynı
+ * konuma "taşımak" burada elenir — `preserveIdentity` bunu no-op olarak
+ * görsün diye referans değişmeden döner, `mutate()` de geçmişe yazmaz.
+ */
+function moveWindowInRooms(rooms: Room[], windowId: string, position: Window['canvasPosition']): Room[] {
+  return preserveIdentity(rooms, rooms.map((room) => {
+    const windowIndex = room.windows.findIndex((win) => win.id === windowId);
+    if (windowIndex === -1) return room;
+
+    const targetWindow = room.windows[windowIndex];
+    if (targetWindow.canvasPosition.x === position.x && targetWindow.canvasPosition.y === position.y) {
+      return room;
+    }
+
+    const windows = [...room.windows];
+    windows[windowIndex] = { ...targetWindow, canvasPosition: position };
+    return { ...room, windows };
+  }));
+}
+
+/**
  * Bir pencerenin yükseklik noktalarını günceller. `updateWindowSegments`in
  * yükseklik ikizi; parça listesine dokunmadığı için eşitleme (reconcile)
  * gerekmez — nokta kümesi zaten parçalardan türemiş durumda.
@@ -494,6 +526,10 @@ export const useMeasurementStore = create<MeasurementStore>((set) => {
             heightPoints: reconcileHeightPoints(widthSegments, []),
             marks: [],
             productLayers: [],
+            // En sagdaki pencerenin sagina, tasarimin araligiyla (G10f,
+            // contract SS7m) — sablon secicinin ekledigi pencere de bu
+            // fonksiyonu kullanir, ayri bir yerlesim hesabi yazilmaz.
+            canvasPosition: nextWindowPosition(room.windows),
           };
           return { ...room, windows: [...room.windows, newWindow] };
         }),
@@ -508,6 +544,11 @@ export const useMeasurementStore = create<MeasurementStore>((set) => {
     mutate((state) => ({
       rooms: removeWindowFromRooms(state.rooms, windowId),
       selectedWindowId: state.selectedWindowId === windowId ? null : state.selectedWindowId,
+    })),
+
+  moveWindow: (windowId, position) =>
+    mutate((state) => ({
+      rooms: moveWindowInRooms(state.rooms, windowId, position),
     })),
 
   setSegmentWidth: (windowId, segmentId, width) =>

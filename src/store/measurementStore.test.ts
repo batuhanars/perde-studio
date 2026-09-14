@@ -347,6 +347,70 @@ describe('measurementStore', () => {
     // Secim de geri geliyor — mutate() snapshot'ta selectedWindowId'yi de tutuyor.
     expect(useMeasurementStore.getState().selectedWindowId).toBe(win.id);
   });
+  // --- G10f: pencere surukleme, konum ---
+
+  it('addWindow yeni pencereyi en sagdaki pencerenin sagina yerlestirir (nextWindowPosition)', () => {
+    const { addRoom, addWindow } = useMeasurementStore.getState();
+
+    addRoom();
+    addWindow('straight');
+    addWindow('straight');
+
+    const windows = useMeasurementStore.getState().rooms[0].windows;
+    expect(windows[0].canvasPosition).toEqual({ x: 0, y: 0 });
+    expect(windows[1].canvasPosition).toEqual({ x: 1 + 96 / 390, y: 0 });
+  });
+
+  it('moveWindow konumu yazar', () => {
+    const { addRoom, addWindow, moveWindow } = useMeasurementStore.getState();
+
+    addRoom();
+    addWindow('straight');
+    const win = useMeasurementStore.getState().rooms[0].windows[0];
+
+    moveWindow(win.id, { x: 2.5, y: -1.25 });
+
+    expect(useMeasurementStore.getState().rooms[0].windows[0].canvasPosition).toEqual({ x: 2.5, y: -1.25 });
+  });
+
+  it('moveWindow aynı konuma taşımak no-op — geçmişe yazılmaz', () => {
+    const { addRoom, addWindow, moveWindow } = useMeasurementStore.getState();
+
+    const roomId = addRoom();
+    addWindow('straight');
+    const win = useMeasurementStore.getState().rooms[0].windows[0];
+    const depth = useMeasurementStore.getState().historyByRoom[roomId]?.past.length ?? 0;
+
+    moveWindow(win.id, win.canvasPosition);
+
+    expect(useMeasurementStore.getState().historyByRoom[roomId]?.past.length ?? 0).toBe(depth);
+  });
+
+  it('moveWindow eşleşmeyen id ile sessizce hiçbir şey yapmaz', () => {
+    const { addRoom, addWindow, moveWindow } = useMeasurementStore.getState();
+
+    addRoom();
+    addWindow('straight');
+    const before = useMeasurementStore.getState().rooms;
+
+    moveWindow('olmayan-pencere', { x: 5, y: 5 });
+
+    expect(useMeasurementStore.getState().rooms).toEqual(before);
+  });
+
+  it('moveWindow geri alınabilir — geçmişe tek adım', () => {
+    const { addRoom, addWindow, moveWindow } = useMeasurementStore.getState();
+
+    addRoom();
+    addWindow('straight');
+    const win = useMeasurementStore.getState().rooms[0].windows[0];
+    const original = win.canvasPosition;
+
+    moveWindow(win.id, { x: 4, y: 1 });
+    useMeasurementStore.getState().undo();
+
+    expect(useMeasurementStore.getState().rooms[0].windows[0].canvasPosition).toEqual(original);
+  });
 
   it('addSegment width: null ile yeni bir parça ekler', () => {
     const { addRoom, addWindow, addSegment } = useMeasurementStore.getState();

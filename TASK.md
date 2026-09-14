@@ -127,10 +127,10 @@ Alt görevler sırayla, her biri ayrı commit.
 - [x] **G10d** Üst bar 68: temsili salt okunur başlık ("Kazım Yıldırım" + "Ölçü alınıyor · oda"), sağda hap + "Odayı Sil" (iki adımlı onay)
 - [x] **G10d** Oda başlık şeridi kalkar; oda adı listedeki satırda düzenlenir, "Oda Ekle" sonrası yeni satır odaklı
 - [x] **G10e** Sol ve sağ panel tutamakla açılır/kapanır; kapalı tutamak tamamen ekranda, ≥44dp
-- [ ] **G10f** Jest yakalayıcı tüm tuval görüntü alanında (içerik kapsayıcısında değil); boşluktan sürükleme tuvali kaydırır
-- [ ] **G10f** Seçili pencere sürüklenir, diğerleri ve boş alan tuvali kaydırır
-- [ ] **G10f** `Window.canvasPosition` (kutu genişliği biriminde), mutlak yerleşim, `nextWindowPosition` testli
-- [ ] **G10f** Taşıma geçmişe tek adım, zoom altında doğru, SIĞDIR gerçek konumlardan
+- [x] **G10f** Jest yakalayıcı tüm tuval görüntü alanında (içerik kapsayıcısında değil); boşluktan sürükleme tuvali kaydırır
+- [x] **G10f** Seçili pencere sürüklenir, diğerleri ve boş alan tuvali kaydırır
+- [x] **G10f** `Window.canvasPosition` (kutu genişliği biriminde), mutlak yerleşim, `nextWindowPosition` testli
+- [x] **G10f** Taşıma geçmişe tek adım, zoom altında doğru, SIĞDIR gerçek konumlardan
 
 ## Faz 0 kapısı — süre testi protokolü
 

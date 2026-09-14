@@ -1,5 +1,15 @@
 import { useMemo, useRef } from 'react';
-import { Animated, type GestureResponderEvent, PanResponder } from 'react-native';
+import { Animated, PanResponder } from 'react-native';
+
+import { WINDOW_BOX_ASPECT_RATIO } from '../../../theme/layout';
+import {
+  type CanvasPoint,
+  hitTestWindow,
+  type PositionedWindow,
+  windowsContentSize,
+} from '../components/windowLayoutGeometry';
+import { useWindowDrag } from './useWindowDrag';
+import { clampScale, touchDistance, touchMidpoint } from './viewportMath';
 
 /** Zoom sınırları. Altına inilirse 44dp dokunma hedefi okunmaz olur, üstü de gereksiz. */
 const MIN_SCALE = 0.5;
@@ -9,10 +19,10 @@ const MAX_SCALE = 3;
 const STEP = 1.25;
 
 /**
- * Tek parmakla kaydırmanın başlaması için gereken en küçük hareket (dp).
- * Bunun altındaki hareketler **dokunma** sayılır ve alttaki `Pressable`lara
- * (ölçü kutuları) gider — yoksa parmak bir iki piksel kaysa bile ölçü
- * girişi açılmaz olurdu.
+ * Tek parmakla kaydırmanın (ya da pencere sürüklemenin) başlaması için
+ * gereken en küçük hareket (dp). Bunun altındaki hareketler **dokunma**
+ * sayılır ve alttaki `Pressable`lara (ölçü kutuları, pencere seçimi) gider
+ * — yoksa parmak bir iki piksel kaysa bile ölçü girişi açılmaz olurdu.
  */
 const PAN_THRESHOLD = 8;
 
@@ -22,46 +32,60 @@ interface Viewport {
   y: number;
 }
 
-function clampScale(value: number): number {
-  return Math.min(Math.max(value, MIN_SCALE), MAX_SCALE);
-}
+/** Bir tek-parmak hareketinin ne yaptığına dair karar — eşik aşılınca verilir. */
+type GestureMode = 'idle' | 'pan' | 'windowDrag' | 'zoom';
 
-function touchDistance(event: GestureResponderEvent): number {
-  const [a, b] = event.nativeEvent.touches;
-  return Math.hypot(a.pageX - b.pageX, a.pageY - b.pageY);
-}
-
-function touchMidpoint(event: GestureResponderEvent): { x: number; y: number } {
-  const [a, b] = event.nativeEvent.touches;
-  return { x: (a.pageX + b.pageX) / 2, y: (a.pageY + b.pageY) / 2 };
+interface UseCanvasViewportOptions {
+  /** Seçili odanın pencereleri — jest ayrımı ve "SIĞDIR" bunları okur. */
+  windows: readonly PositionedWindow[];
+  /** Tuvalde şu an seçili pencere; yalnız BUNUN üstünde başlayan sürükleme pencereyi taşır. */
+  selectedWindowId: string | null;
+  /** `LAYOUT.windowBox`ten hesaplanan, o anki kutu genişliği (px). */
+  boxWidth: number;
+  /** Tuval iç boşluğu, PİKSEL (oran değil — `CanvasContent` `wrapSize` ile çarpıp veriyor). */
+  padding: { top: number; right: number; bottom: number; left: number };
+  /** Sürükleme bitince (eşik aşıldıysa) çağrılır — `measurementStore.moveWindow`. */
+  onMoveWindow: (windowId: string, position: CanvasPoint) => void;
 }
 
 /**
- * Tuvalin kaydırma ve zoom durumu (contract §7k — sahibi 2026-09-11'de açtı;
- * §8'de "Faz 0'da yapılmayacak, gerekirse PM açar" diye duruyordu).
+ * Tuvalin kaydırma, zoom VE seçili pencereyi sürükleme JEST KARARI
+ * (contract §7k + G10f'in §7m'de genişlettiği hali — §7k'nin "pencereyi
+ * parmakla taşıma yok" kararını ezer, gerekçe aynı kalıyor: pencereler
+ * birbirine göre ÖLÇEKLENMİYOR, yalnız KONUMU değişiyor). Sürüklenen
+ * pencerenin OFSET durumu ayrı bir hook'ta (`useWindowDrag`) — bu dosya
+ * 300 satırı ikisi birleşikken aşıyordu (kod disiplini: "dosya 300+ satır
+ * → böl"); burada yalnız jestin KARARI veriliyor, ofseti o hook tutuyor.
  *
- * **Kilitli karar: tuval zoom'lanır, pencereler sabit kalır.** Bu §7e'nin
- * mevcut kararının doğal devamı: pencereler birbirine göre ölçeklenmiyor,
- * çünkü 60 cm'lik bir pencere 400 cm'liğin yanında kutunun %15'i olur ve
- * sayıları 44dp dokunma hedefine sığmaz (F0-10). Pencereyi tek tek parmakla
- * küçültmek aynı kuralı kullanıcının eliyle bozmak olurdu. Tuval zoom'u ise
- * her şeyi birlikte ölçekler: uzaklaşınca genel görünüm, yaklaşınca dokunma
- * hedefi geri gelir.
+ * **Kök neden düzeltmesi (G10f, sahibi 2026-09-14 bulgusu):** jest
+ * yakalayıcı önceden pencereleri saran İÇERİK KAPSAYICISINA bağlıydı, tüm
+ * GÖRÜNTÜ ALANINA değil — boş alana dokunup sürüklemek hiçbir şey
+ * yapmıyordu, kapsayıcıya denk gelen hareket TÜM pencereleri birlikte
+ * kaydırıyordu. `panHandlers` artık `CanvasContent`'in tüm görüntü
+ * alanını kaplayan sarmalayıcısına bağlanıyor (çağıran taraf).
  *
- * **Neden `PanResponder` + `Animated`, `react-native-gesture-handler` değil:**
- * GH bir native modül; eklemek yeni bir Gradle derlemesi demek ve Faz 0'ın
- * geçerli derlemesini geçersiz kılar. `PanResponder` RN'in içinde, çok
- * dokunuşu `nativeEvent.touches`tan okuyabiliyor. Dönüşüm `Animated.Value`
- * üzerinden **native sürücüyle** uygulanıyor; böylece her karede React
- * yeniden render olmuyor.
+ * **Jest ayrımı** (tek parmak, 8dp eşiği aşılınca — `onMoveShouldSetPanResponder`):
+ * dokunma SEÇİLİ pencerenin üstünde başladıysa `windowDrag`, başka yerde
+ * başladıysa `pan` (mevcut G8 davranışı); 2+ parmak her zaman `zoom`,
+ * eşiksiz; eşiğin altı hiç yakalanmaz (alttaki `Pressable`lara gider —
+ * ölçü kutuları, pencere seçimi, F0-10 bozulmaz). Hangi pencerenin
+ * üstünde başladığı `hitTestWindow` (saf fonksiyon, testli) ile
+ * hesaplanır; dokunuşun yerel konumu (`locationX/Y`) `onStartShouldSetPanResponder`de
+ * yakalanıp ref'te tutulur, karar eşik aşılınca `onMoveShouldSetPanResponder`de
+ * verilir (o an hâlâ geçerli tek referans noktası budur).
  *
- * **Zoom odak noktası korunur:** iki parmağın ortası ekranda sabit kalır.
- * `transformOrigin: 'top left'` ile ekran = öteleme + ölçek × dünya olduğu
- * için yeni öteleme `odak − k × (odak − öteleme)` formülünden geliyor.
+ * Diğer davranışlar (`PanResponder` + `Animated`, native modül yok, zoom
+ * odak noktası, sınırlar) değişmedi.
  */
-export function useCanvasViewport() {
+export function useCanvasViewport({
+  windows,
+  selectedWindowId,
+  boxWidth,
+  padding,
+  onMoveWindow,
+}: UseCanvasViewportOptions) {
   // Gerçek değerler ref'te: `Animated.Value`den senkron okuma yok, ama
-  // hesaplar (odaklı zoom, sığdır) anlık değere ihtiyaç duyuyor.
+  // hesaplar (odaklı zoom, sığdır, jest ayrımı) anlık değere ihtiyaç duyuyor.
   const viewport = useRef<Viewport>({ scale: 1, x: 0, y: 0 });
 
   const scaleAnim = useRef(new Animated.Value(1)).current;
@@ -75,6 +99,27 @@ export function useCanvasViewport() {
     lastY: 0,
   });
 
+  // Her render'da güncellenen "canlı" değerler — `PanResponder`
+  // `useMemo(..., [])` ile TEK SEFER kuruluyor (native sürücü + kapanış
+  // tutarlılığı için), callback'lerin içi bu yüzden en güncel `windows`/
+  // `selectedWindowId`/`boxWidth`/`padding`i doğrudan okuyamaz — ref'e
+  // yazıp oradan okunuyor (stale closure'a karşı standart çözüm).
+  const windowsRef = useRef(windows);
+  windowsRef.current = windows;
+  const selectedWindowIdRef = useRef(selectedWindowId);
+  selectedWindowIdRef.current = selectedWindowId;
+  const boxWidthRef = useRef(boxWidth);
+  boxWidthRef.current = boxWidth;
+  const paddingRef = useRef(padding);
+  paddingRef.current = padding;
+
+  // Jest ayrımı durumu.
+  const modeRef = useRef<GestureMode>('idle');
+  /** Son touch-down'ın görüntü alanına göre yerel konumu (hit-test anchor'ı). */
+  const grantOrigin = useRef<CanvasPoint | null>(null);
+
+  const drag = useWindowDrag(onMoveWindow);
+
   function apply(next: Viewport) {
     viewport.current = next;
     scaleAnim.setValue(next.scale);
@@ -85,7 +130,7 @@ export function useCanvasViewport() {
   /** Verilen ekran noktasını sabit tutarak ölçeği değiştirir. */
   function zoomAround(nextScale: number, focusX: number, focusY: number) {
     const current = viewport.current;
-    const clamped = clampScale(nextScale);
+    const clamped = clampScale(nextScale, MIN_SCALE, MAX_SCALE);
     const ratio = clamped / current.scale;
     apply({
       scale: clamped,
@@ -97,24 +142,62 @@ export function useCanvasViewport() {
   const panResponder = useMemo(
     () =>
       PanResponder.create({
-        // Dokunmanın kendisi asla yakalanmaz: ölçü kutularına gitmeli.
-        onStartShouldSetPanResponder: () => false,
+        // Dokunmanın kendisi asla yakalanmaz: ölçü kutularına/pencere
+        // seçimine gitmeli. Yalnız hit-test için touch-down konumunu
+        // saklıyoruz — eşik aşılırsa `onMoveShouldSetPanResponder` bunu kullanır.
+        onStartShouldSetPanResponder: (event) => {
+          const touch = event.nativeEvent.touches[0];
+          grantOrigin.current = touch !== undefined ? { x: touch.locationX, y: touch.locationY } : null;
+          return false;
+        },
         onMoveShouldSetPanResponder: (event, gestureState) => {
-          if (event.nativeEvent.touches.length >= 2) return true;
-          return Math.abs(gestureState.dx) > PAN_THRESHOLD || Math.abs(gestureState.dy) > PAN_THRESHOLD;
+          if (event.nativeEvent.touches.length >= 2) {
+            modeRef.current = 'zoom';
+            return true;
+          }
+
+          const crossedThreshold =
+            Math.abs(gestureState.dx) > PAN_THRESHOLD || Math.abs(gestureState.dy) > PAN_THRESHOLD;
+          if (!crossedThreshold) return false;
+
+          const selectedId = selectedWindowIdRef.current;
+          const hitId =
+            grantOrigin.current !== null
+              ? hitTestWindow(
+                  grantOrigin.current,
+                  viewport.current,
+                  paddingRef.current,
+                  boxWidthRef.current,
+                  WINDOW_BOX_ASPECT_RATIO,
+                  windowsRef.current,
+                  selectedId
+                )
+              : null;
+          modeRef.current = hitId !== null && hitId === selectedId ? 'windowDrag' : 'pan';
+          return true;
         },
         onPanResponderGrant: (event) => {
           gesture.current.distance = null;
           const touch = event.nativeEvent.touches[0];
-          if (touch !== undefined) {
-            gesture.current.lastX = touch.pageX;
-            gesture.current.lastY = touch.pageY;
+          if (touch === undefined) return;
+          gesture.current.lastX = touch.pageX;
+          gesture.current.lastY = touch.pageY;
+
+          if (modeRef.current === 'windowDrag' && selectedWindowIdRef.current !== null) {
+            const target = windowsRef.current.find((win) => win.id === selectedWindowIdRef.current);
+            if (target !== undefined) drag.begin(target.id, target.canvasPosition, touch.pageX, touch.pageY);
           }
         },
         onPanResponderMove: (event) => {
           const touches = event.nativeEvent.touches;
 
           if (touches.length >= 2) {
+            // İkinci parmak sürükleme sırasında geldiyse: yarım kalan
+            // taşımayı İPTAL et (konumu YAZMA), zoom'a geç. Parmağın
+            // gerçek niyeti belirsizleşti (palm-rest ihtimali de var).
+            if (modeRef.current === 'windowDrag') drag.finish(false, boxWidthRef.current);
+            modeRef.current = 'zoom';
+
             const distance = touchDistance(event);
             const midpoint = touchMidpoint(event);
             const previous = gesture.current.distance;
@@ -133,11 +216,19 @@ export function useCanvasViewport() {
 
           const touch = touches[0];
           if (touch === undefined) return;
-          // İki parmaktan tek parmağa düşüldüyse referansı sıfırla.
+          // İki parmaktan tek parmağa düşüldüyse referansı sıfırla, kalan
+          // hareketi PAN olarak sürdür (yarım kalmış bir windowDrag zaten
+          // 2 parmağa geçişte iptal edildi).
           if (gesture.current.distance !== null) {
             gesture.current.distance = null;
             gesture.current.lastX = touch.pageX;
             gesture.current.lastY = touch.pageY;
+            modeRef.current = 'pan';
+            return;
+          }
+
+          if (modeRef.current === 'windowDrag') {
+            drag.move(touch.pageX, touch.pageY, viewport.current.scale);
             return;
           }
 
@@ -152,9 +243,15 @@ export function useCanvasViewport() {
         },
         onPanResponderRelease: () => {
           gesture.current.distance = null;
+          drag.finish(true, boxWidthRef.current);
+          modeRef.current = 'idle';
         },
         onPanResponderTerminate: () => {
+          // Sistem gesture'ı zorla kesti (ör. bildirim çekmecesi) — parmağın
+          // gerçekte nereye gittiği belirsiz, konumu YAZMADAN iptal ediyoruz.
           gesture.current.distance = null;
+          drag.finish(false, boxWidthRef.current);
+          modeRef.current = 'idle';
         },
       }),
     []
@@ -171,17 +268,31 @@ export function useCanvasViewport() {
   }
 
   /**
-   * "SIĞDIR" — içeriğin tamamı görünecek ölçeğe iner ve ortalar.
+   * "SIĞDIR" — içeriğin tamamı görünecek ölçeğe iner ve ortalar. İçerik
+   * boyutu artık `onLayout`tan değil, pencerelerin GERÇEK KONUMLARINDAN
+   * hesaplanıyor (G10f, contract §7m) — pencereler mutlak konumlandığı
+   * için (`position:absolute`) kapsayıcının kendi `onLayout` ölçüsü artık
+   * anlamsız (bkz. `windowsContentSize` JSDoc'u).
    *
    * İçerik görüntü alanına zaten sığıyorsa ölçek 1'e döner (büyütmez): amaç
    * "her şeyi göster", "ekranı doldur" değil.
    */
-  function fit(viewWidth: number, viewHeight: number, contentWidth: number, contentHeight: number) {
-    if (viewWidth <= 0 || viewHeight <= 0 || contentWidth <= 0 || contentHeight <= 0) {
+  function fit(viewWidth: number, viewHeight: number) {
+    if (viewWidth <= 0 || viewHeight <= 0) {
       apply({ scale: 1, x: 0, y: 0 });
       return;
     }
-    const scale = clampScale(Math.min(1, viewWidth / contentWidth, viewHeight / contentHeight));
+    const { width: contentWidth, height: contentHeight } = windowsContentSize(
+      windowsRef.current,
+      boxWidthRef.current,
+      WINDOW_BOX_ASPECT_RATIO,
+      paddingRef.current
+    );
+    if (contentWidth <= 0 || contentHeight <= 0) {
+      apply({ scale: 1, x: 0, y: 0 });
+      return;
+    }
+    const scale = clampScale(Math.min(1, viewWidth / contentWidth, viewHeight / contentHeight), MIN_SCALE, MAX_SCALE);
     apply({
       scale,
       x: (viewWidth - contentWidth * scale) / 2,
@@ -193,5 +304,13 @@ export function useCanvasViewport() {
     transform: [{ translateX: xAnim }, { translateY: yAnim }, { scale: scaleAnim }],
   };
 
-  return { panHandlers: panResponder.panHandlers, animatedStyle, zoomIn, zoomOut, fit };
+  return {
+    panHandlers: panResponder.panHandlers,
+    animatedStyle,
+    zoomIn,
+    zoomOut,
+    fit,
+    draggingWindowId: drag.draggingWindowId,
+    dragOffsetStyle: drag.dragOffsetStyle,
+  };
 }

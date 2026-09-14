@@ -10,6 +10,7 @@ function win(overrides: Partial<Window> = {}): Window {
     heightPoints: [],
     marks: [],
     productLayers: [],
+    canvasPosition: { x: 0, y: 0 },
     ...overrides,
   };
 }

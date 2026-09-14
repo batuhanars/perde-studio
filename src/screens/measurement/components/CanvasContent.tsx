@@ -37,8 +37,15 @@ interface ActiveField {
  * Orta tuval alanının içeriği: "Pencere Ekle" tetikleyicisi, şablon seçici,
  * seçili odanın pencerelerinin **ölçekli render**i (F0-5, F0-6, F0-10 —
  * contract §7e), genişlik girişi için sayısal tuş takımı (F0-7 — contract
- * §7f) ve pencere seçimi (F0-3, G5a — contract §7g: sağ panel hangi
- * pencereyi göstereceğini buradan öğrenir, `selectedWindowId` store'da).
+ * §7f), pencere seçimi (F0-3, G5a — contract §7g) ve seçili pencereyi
+ * sürükleyip taşıma (G10f — contract §7m).
+ *
+ * **Yerleşim G10f'te flex'ten MUTLAK KONUMA geçti.** Pencereler artık
+ * `win.canvasPosition × boxWidth` ile mutlak konumlanıyor (`Window`
+ * tipinde yeni alan) — eskiden `flex-row flex-wrap` kağıt üstünde otomatik
+ * diziyordu, artık serbest bir tuval: konum yalnız sürükleyerek değişir.
+ * `useCanvasViewport` bunun için `windows`/`selectedWindowId`/`boxWidth`/
+ * `padding` alıyor ve jest ayrımını (kaydır mı, sürükle mi) kendisi yapıyor.
  *
  * Şablon seçicinin açık/kapalı durumu ve düzenlenmekte olan alan
  * (`activeField`) yalnız bu component'e ait geçici UI durumu; başka hiçbir
@@ -61,28 +68,11 @@ export function CanvasContent({ pickerOpen, onClosePicker }: CanvasContentProps)
   const setSegmentHeight = useMeasurementStore((state) => state.setSegmentHeight);
   const selectedWindowId = useMeasurementStore((state) => state.selectedWindowId);
   const selectWindow = useMeasurementStore((state) => state.selectWindow);
+  const moveWindow = useMeasurementStore((state) => state.moveWindow);
 
   const [activeField, setActiveField] = useState<ActiveField | null>(null);
   const [wrapSize, setWrapSize] = useState({ width: 0, height: 0 });
-  const [contentSize, setContentSize] = useState({ width: 0, height: 0 });
-  const viewport = useCanvasViewport();
   const { width: screenWidth } = useWindowDimensions();
-
-  if (!selectedRoom) return null;
-
-  function handleTemplateSelect(type: TemplateType) {
-    addWindow(type);
-  }
-
-  function handleContentLayout(event: LayoutChangeEvent) {
-    const { width, height } = event.nativeEvent.layout;
-    setContentSize({ width, height });
-  }
-
-  function handleWrapLayout(event: LayoutChangeEvent) {
-    const { width, height } = event.nativeEvent.layout;
-    setWrapSize({ width, height });
-  }
 
   // Taban EKRAN genişliği, orta sütunun ölçülen genişliği (`wrapSize.width`)
   // DEĞİL (G10a, contract §7m — PM cihaz taramasında bulundu). `LAYOUT.windowBox`
@@ -94,72 +84,112 @@ export function CanvasContent({ pickerOpen, onClosePicker }: CanvasContentProps)
   // tuvalde yer açılır.
   const boxWidth = clampWidth(screenWidth, LAYOUT.windowBox);
 
+  // İç boşluk PİKSEL cinsinden — hem pencere konumunu (padding sonrası
+  // köken) hem "SIĞDIR"ın içerik boyutunu hesaplamak için (G10f).
+  const paddingPx = {
+    top: wrapSize.height * CANVAS_PADDING.top,
+    right: wrapSize.width * CANVAS_PADDING.right,
+    bottom: wrapSize.height * CANVAS_PADDING.bottom,
+    left: wrapSize.width * CANVAS_PADDING.left,
+  };
+
+  const viewport = useCanvasViewport({
+    windows: selectedRoom?.windows ?? [],
+    selectedWindowId,
+    boxWidth,
+    padding: paddingPx,
+    onMoveWindow: moveWindow,
+  });
+
+  if (!selectedRoom) return null;
+
+  function handleTemplateSelect(type: TemplateType) {
+    addWindow(type);
+  }
+
+  function handleWrapLayout(event: LayoutChangeEvent) {
+    const { width, height } = event.nativeEvent.layout;
+    setWrapSize({ width, height });
+  }
+
   return (
-    <View className="flex-1 overflow-hidden bg-surface" onLayout={handleWrapLayout}>
+    <View
+      className="flex-1 overflow-hidden bg-surface"
+      onLayout={handleWrapLayout}
+      // Jest yakalayıcı TÜM GÖRÜNTÜ ALANINA bağlı, pencereleri saran içerik
+      // kapsayıcısına değil (G10f, kök neden düzeltmesi — contract §7m:
+      // eskiden boş alana dokunup sürüklemek hiçbir şey yapmıyordu, çünkü
+      // `panHandlers` içerideki `Animated.View`deydi ve içerik kapsayıcı
+      // kadar dardı). `onStartShouldSetPanResponder` her zaman `false`
+      // döndüğü için altındaki `Pressable`lar (ölçü kutuları, zoom kutusu,
+      // pencere seçimi) taplarını normal alıyor — bkz. `useCanvasViewport`.
+      {...viewport.panHandlers}
+    >
       {/* Kılavuz ızgarası — görüntü alanına sabit, içerikle birlikte
           zoom'lanmaz (tasarımda da kabın background-image'ı). */}
       <CanvasGrid width={wrapSize.width} height={wrapSize.height} />
 
-      {/* Kaydırma/zoom katmanı. `panHandlers` yalnız EŞİĞİ AŞAN hareketi
-          yakalar; dokunma alttaki ölçü kutularına geçer (F0-10). */}
+      {/* Kaydırma/zoom dönüşüm katmanı. */}
       <Animated.View
-        {...viewport.panHandlers}
         style={[{ position: 'absolute', left: 0, top: 0, transformOrigin: 'top left' }, viewport.animatedStyle]}
       >
-        <View
-          onLayout={handleContentLayout}
-          className="flex-row flex-wrap items-center justify-center"
-          style={{
-            width: wrapSize.width,
-            minHeight: wrapSize.height,
-            paddingTop: wrapSize.height * CANVAS_PADDING.top,
-            paddingRight: wrapSize.width * CANVAS_PADDING.right,
-            paddingBottom: wrapSize.height * CANVAS_PADDING.bottom,
-            paddingLeft: wrapSize.width * CANVAS_PADDING.left,
-            gap: wrapSize.width * CANVAS_PADDING.gap,
-          }}
-        >
-          {selectedRoom.windows.map((win) => (
-            <WindowFrame
+        {selectedRoom.windows.map((win) => {
+          const isDragging = win.id === viewport.draggingWindowId;
+          return (
+            <Animated.View
               key={win.id}
-              win={win}
-              boxWidth={boxWidth}
-              selected={win.id === selectedWindowId}
-              onSelectWindow={() => selectWindow(win.id)}
-              editingField={
-                activeField?.windowId === win.id
-                  ? { segmentId: activeField.segmentId, axis: activeField.axis }
-                  : null
-              }
-              onSelectField={(segmentId, axis, rect) => {
-                const index = win.widthSegments.findIndex((segment) => segment.id === segmentId);
-                if (index === -1) return;
-                const segment = win.widthSegments[index];
-                // Yükseklik noktası parçaya `segmentId` ile bağlı ve store her
-                // parça için birini garanti ediyor (`reconcileHeightPoints`);
-                // yine de bulunamazsa alan açılmaz — sessiz yanlış veri yerine
-                // hiçbir şey yapmamak doğrusu.
-                const heightPoint = win.heightPoints.find((point) => point.segmentId === segmentId);
-                if (axis === 'height' && heightPoint === undefined) return;
-                selectWindow(win.id);
-                setActiveField({
-                  windowId: win.id,
-                  segmentId,
-                  axis,
-                  rect,
-                  label: axis === 'width' ? segmentLabel(segment, index) : heightPointLabel(index),
-                  currentValue: axis === 'width' ? segment.width : (heightPoint?.height ?? null),
-                });
-              }}
-            />
-          ))}
-        </View>
+              style={[
+                {
+                  position: 'absolute',
+                  left: paddingPx.left + win.canvasPosition.x * boxWidth,
+                  top: paddingPx.top + win.canvasPosition.y * boxWidth,
+                  // Seçili pencere diğerlerinin ÜSTÜNDE çizilir (G10f,
+                  // contract §7m) — çakışan pencerelerde okunaklı kalsın.
+                  zIndex: win.id === selectedWindowId ? 1 : 0,
+                },
+                isDragging ? viewport.dragOffsetStyle : null,
+              ]}
+            >
+              <WindowFrame
+                win={win}
+                boxWidth={boxWidth}
+                selected={win.id === selectedWindowId}
+                onSelectWindow={() => selectWindow(win.id)}
+                editingField={
+                  activeField?.windowId === win.id
+                    ? { segmentId: activeField.segmentId, axis: activeField.axis }
+                    : null
+                }
+                onSelectField={(segmentId, axis, rect) => {
+                  const index = win.widthSegments.findIndex((segment) => segment.id === segmentId);
+                  if (index === -1) return;
+                  const segment = win.widthSegments[index];
+                  // Yükseklik noktası parçaya `segmentId` ile bağlı ve store her
+                  // parça için birini garanti ediyor (`reconcileHeightPoints`);
+                  // yine de bulunamazsa alan açılmaz — sessiz yanlış veri yerine
+                  // hiçbir şey yapmamak doğrusu.
+                  const heightPoint = win.heightPoints.find((point) => point.segmentId === segmentId);
+                  if (axis === 'height' && heightPoint === undefined) return;
+                  selectWindow(win.id);
+                  setActiveField({
+                    windowId: win.id,
+                    segmentId,
+                    axis,
+                    rect,
+                    label: axis === 'width' ? segmentLabel(segment, index) : heightPointLabel(index),
+                    currentValue: axis === 'width' ? segment.width : (heightPoint?.height ?? null),
+                  });
+                }}
+              />
+            </Animated.View>
+          );
+        })}
       </Animated.View>
 
       <ZoomControls
         onZoomIn={() => viewport.zoomIn(wrapSize.width, wrapSize.height)}
         onZoomOut={() => viewport.zoomOut(wrapSize.width, wrapSize.height)}
-        onFit={() => viewport.fit(wrapSize.width, wrapSize.height, contentSize.width, contentSize.height)}
+        onFit={() => viewport.fit(wrapSize.width, wrapSize.height)}
       />
 
       <TemplatePicker visible={pickerOpen} onClose={onClosePicker} onSelect={handleTemplateSelect} />

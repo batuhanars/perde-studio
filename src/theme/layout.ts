@@ -43,21 +43,26 @@ export const LAYOUT = {
 } as const;
 
 /**
- * Tuval iç boşluğu ve pencereler arası aralık (G3, contract §7e — tasarımdan:
- * `Perde Olcu Ekrani.dc.html` satır 102, `padding:56px 92px 40px 36px`
- * (CSS kısayolu: üst/sağ/alt/sol), `gap:96px`).
+ * Tuval iç boşluğu (G3, contract §7e — tasarımdan: `Perde Olcu Ekrani.dc.html`
+ * satır 102, `padding:56px 92px 40px 36px`, CSS kısayolu üst/sağ/alt/sol).
+ * Pencerenin konumu bu iç boşluğun bittiği köşeden ölçülür (G10f).
  *
  * Tasarım çerçevesi 1366x1024; dikey değerler (top/bottom) yüksekliğe,
- * yatay değerler (right/left/gap) genişliğe oranlanır — `LAYOUT`'un geri
+ * yatay değerler (right/left) genişliğe oranlanır — `LAYOUT`'un geri
  * kalanıyla aynı yöntem. `CanvasContent` bu oranları kendi ölçtüğü
  * genişlik/yükseklikle çarpar, sabit piksel yazmaz.
+ *
+ * `gap` G10f'te kalktı: pencereler arası aralık artık `flex-wrap`'in
+ * `gap`i değil, `domain/window.ts`teki `nextWindowPosition`in ürettiği
+ * `canvasPosition` farkı (kutu genişliği biriminde, 96/390 oranı) —
+ * yerleşim flex'ten mutlak konuma geçti, kaynağı burada tekrarlamaya
+ * gerek kalmadı.
  */
 export const CANVAS_PADDING = {
   top: 56 / 1024,
   right: 92 / 1366,
   bottom: 40 / 1024,
   left: 36 / 1366,
-  gap: 96 / 1366,
 } as const;
 
 /**

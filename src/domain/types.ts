@@ -91,6 +91,19 @@ export interface ProductLayer {
   position: ProductPosition | null;
 }
 
+/**
+ * Pencerenin tuvaldeki konumu (F0'da yeni, G10f — contract §7m). **Pencere
+ * kutusu genişliği biriminde** (`x: 1` = bir kutu boyu sağa), tuval
+ * içeriğinin sol üst köşesinden (iç boşluk sonrası) ölçülür — dp/px
+ * SAKLANMAZ (kural 7): farklı çözünürlükteki bir tablette aynı yerleşim
+ * çıksın diye. Sürükleyerek taşıma dışında değer üretilmez; yeni pencere
+ * `nextWindowPosition`ten gelir (`src/domain/window.ts`).
+ */
+export interface CanvasPosition {
+  x: number;
+  y: number;
+}
+
 export interface Window {
   id: string;
   sortIndex: number;
@@ -99,6 +112,7 @@ export interface Window {
   heightPoints: HeightPoint[];
   marks: Mark[];
   productLayers: ProductLayer[];
+  canvasPosition: CanvasPosition;
 }
 
 /** Oda (F0-1). `name` ustanın kısaltması: S1, S.O, M, B.Ç.O … */
