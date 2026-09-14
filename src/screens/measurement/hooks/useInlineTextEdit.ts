@@ -1,4 +1,4 @@
-import { useEffect, useRef, useState } from 'react';
+import { useRef, useState } from 'react';
 import type { TextInput } from 'react-native';
 
 import { useBlurOnKeyboardHide } from './useBlurOnKeyboardHide';
@@ -37,9 +37,40 @@ export function useInlineTextEdit({ value, onCommit }: UseInlineTextEditOptions)
 
   useBlurOnKeyboardHide(inputRef, editing);
 
-  useEffect(() => {
-    if (editing) inputRef.current?.focus();
-  }, [editing]);
+  /**
+   * Odaklanma `TextInput`in KENDİ `onLayout`ına bağlı, `editing` true olur
+   * olmaz bir `useEffect`te DEĞİL (G10i-2, contract §7m).
+   *
+   * Kök neden cihazda `adb logcat` ile doğrulandı — Android tarafı tam
+   * gerekçeyi veriyor:
+   *
+   * ```
+   * ImeTracker: onRequestShow ... reason SHOW_SOFT_INPUT
+   * ImeTracker: onFailed at PHASE_CLIENT_VIEW_SERVED
+   * InputMethodManager: Ignoring showSoftInput() as
+   *   view=ReactEditText{... 0,0-0,0 #b0} is not served.
+   * ```
+   *
+   * `.focus()` çağrıldığı anda `EditText`in native ölçüsü hâlâ `0,0-0,0` —
+   * Fabric'in `onLayout` JS olayı, native tarafın `View.layout()`unu
+   * gerçekten uygulamasından ÖNCE ateşlenebiliyor. Bu yüzden `onLayout`
+   * içinde bile `.focus()`u DOĞRUDAN çağırmak yetmedi (denendi, aynı log);
+   * çağrı bir sonraki native çizim çerçevesine (`requestAnimationFrame`)
+   * ertelenince `EditText` gerçek boyutuna kavuşmuş oluyor ve
+   * `showSoftInput` `PHASE_CLIENT_VIEW_SERVED`'i geçiyor.
+   *
+   * Zaten mount olmuş bir listeye satır eklerken (sol paneldeki "Oda Ekle")
+   * `useEffect`teki eski `.focus()` de çalışıyordu çünkü o commit'te ekstra
+   * ağır native iş (Skia tuvali dahil koca üç parçalı düzenin BAŞTAN
+   * mount'u) yoktu — `onLayout` + `requestAnimationFrame` ikisi için de
+   * doğru, tek yol her iki akışta da aynı garantiyi veriyor.
+   */
+  function handleInputLayout() {
+    if (!editing) return;
+    requestAnimationFrame(() => {
+      inputRef.current?.focus();
+    });
+  }
 
   function start() {
     setDraft(value);
@@ -58,5 +89,15 @@ export function useInlineTextEdit({ value, onCommit }: UseInlineTextEditOptions)
     setEditing(false);
   }
 
-  return { editing, draft, setDraft, selectAllOnFocus, inputRef, start, startWithSelectAll, finish };
+  return {
+    editing,
+    draft,
+    setDraft,
+    selectAllOnFocus,
+    inputRef,
+    start,
+    startWithSelectAll,
+    finish,
+    handleInputLayout,
+  };
 }

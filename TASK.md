@@ -148,7 +148,7 @@ Alt görevler sırayla, her biri ayrı commit.
 #### G10i — İki gerileme (contract §7m "G10i")
 
 - [x] Ölçü silinince boş kutunun kenarlığı doğru (dört kenar + gölge iki durumda da açık, `undefined` yok)
-- [ ] Boş ekrandan ve sol panelden "Oda Ekle" sonrası klavye açılıyor, metin seçili
+- [x] Boş ekrandan ve sol panelden "Oda Ekle" sonrası klavye açılıyor, metin seçili
 
 ## Faz 0 kapısı — süre testi protokolü
 

@@ -42,11 +42,20 @@ interface RoomRowProps {
  */
 export function RoomRow({ room, selected, onSelect, focusRoomId, onFocusHandled }: RoomRowProps) {
   const renameRoom = useMeasurementStore((state) => state.renameRoom);
-  const { editing, draft, setDraft, selectAllOnFocus, inputRef, start, startWithSelectAll, finish } =
-    useInlineTextEdit({
-      value: room.name,
-      onCommit: (value) => renameRoom(room.id, value),
-    });
+  const {
+    editing,
+    draft,
+    setDraft,
+    selectAllOnFocus,
+    inputRef,
+    start,
+    startWithSelectAll,
+    finish,
+    handleInputLayout,
+  } = useInlineTextEdit({
+    value: room.name,
+    onCommit: (value) => renameRoom(room.id, value),
+  });
 
   // "Oda Ekle" sonrası otomatik odaklanma — yalnız bu satır hedefse.
   // `addRoom()` yeni odayı zaten seçili yapıyor, burada ayrıca `onSelect`
@@ -81,6 +90,7 @@ export function RoomRow({ room, selected, onSelect, focusRoomId, onFocusHandled 
           onChangeText={setDraft}
           onBlur={finish}
           onSubmitEditing={finish}
+          onLayout={handleInputLayout}
           returnKeyType="done"
           selectTextOnFocus={selectAllOnFocus}
           className="flex-1 font-sans-semibold text-base text-text"
