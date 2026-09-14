@@ -1132,6 +1132,9 @@ söyler. Artık geri alınamadığı için onay metnine bu da eklenir.
 başlık düzenleme olsun."* G1c'nin üç seçenekli `Alert`i kalkar. Kaleme
 dokunmak odayı seçer ve o satırı doğrudan ad düzenleme moduna alır (G10d).
 
+**Sahibi kararı 2026-09-14 (kapandı):** "Odayı Sil" **üst barda kalır**. PM
+önerisi (seçili oda satırına taşımak) reddedildi; yeniden açılmaz.
+
 Uzun basma ile silme **eklenmez**. Sahibi uzun basmayı beklediğini söyledi,
 ama iki görünür düğme bu ihtiyacı karşılıyor. Gizli bir jest ikinci bir yol
 olup keşfedilemez kalırdı.
@@ -1284,6 +1287,21 @@ handler'daki `grantOrigin` kaydı kaldırılır; ölü yol bırakılmaz. Dönü�
 fonksiyon + test. Mevcut davranışlar bozulmaz: seçili olmayan pencereden ve
 boş alandan kaydırma, dokunma ile pencere seçimi, ölçü kutusuna dokunma
 (F0-10).
+
+**1c. "1b" da çalışmadı — PM hatası, düzeltilmiş yön (2026-09-14).**
+Dev cihazda ve RN kaynağında (`PanResponder.js` 296-308, 466-472) doğruladı:
+`gestureState.x0/y0` yalnız `onResponderGrant`'te doluyor. Karar anında
+(`onMoveShouldSetPanResponder`) değeri **0**. PM onu dokunmanın başladığı nokta
+sanıp onaylamıştı. Değişiklik geri alındı, commit yok.
+**Yeni yön:** başlangıç noktası RN'in responder'dan bağımsız tuttuğu dokunma
+geçmişinden okunur: `evt.touchHistory.touchBank[<aktif dokunma>]`'nın
+`startPageX/startPageY`'si (tek dokunmada
+`touchHistory.indexOfSingleActiveTouch`). **Önce ölçülür, sonra yazılır:**
+dev geçici log ile karar anında bu değerin dolu ve dokunma noktasıyla uyumlu
+olduğunu cihazda gösterir. Uyumsuzsa yedek yol `touch.pageX − gestureState.dx`
+(dev'in önerisi; `dx` karar anında doğru, 8dp eşiği ona dayanıyor). İkisi de
+tutmazsa dev durur. Geri kalanı "1b" gibi: kök düşülür, ters dönüşüm, isabet
+testi, saf fonksiyon + test, `grantOrigin` kaldırılır.
 
 **2. Panel tutamakları tuval başlığındaki öğelerin üstüne biniyor.** Açıkken
 sol tutamak "Pencere Ekle"ye yapışık, sağ tutamak "Ölçüler cm"yi kesiyor.
