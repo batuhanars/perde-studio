@@ -12,12 +12,7 @@ import type { Rect } from './keypadPosition';
 import { MarkLabels } from './MarkLabels';
 import { MarkShapes } from './MarkShapes';
 import { MeasurementChip } from './MeasurementChip';
-import {
-  EDGE_STUB_GAP,
-  EDGE_STUB_HEIGHT,
-  OUTLINE_STROKE,
-  WindowOutline,
-} from './WindowOutline';
+import { EDGE_STUB_HEIGHT, OUTLINE_STROKE, WindowOutline } from './WindowOutline';
 import { productLayerPlacements } from './productLayerGeometry';
 import { ProductLayerLabels } from './ProductLayerLabels';
 import { ProductLayerShapes } from './ProductLayerShapes';
@@ -51,6 +46,20 @@ interface WindowFrameProps {
 const NUMBER_ROW_HEIGHT = 56;
 
 /**
+ * Seçim çerçevesinin kutu kenarlarından taşma payı — tasarımdan (`Perde Olcu
+ * Ekrani.dc.html` satır 234: `left:-20px;top:-40px;right:-20px;bottom:-30px`,
+ * 400px genişlikli referans kutuda). Pay ASİMETRİK, tek bir `SELECTION_INSET`
+ * sabiti yanlış olurdu (contract §7l-3). Kural 7 (piksel sabitli yerleşim
+ * yok): oran olarak tutulur, aşağıda `boxWidth` ile çarpılır.
+ */
+const SELECTION_INSET_RATIO = {
+  left: 20 / 400,
+  right: 20 / 400,
+  top: 40 / 400,
+  bottom: 30 / 400,
+} as const;
+
+/**
  * Tek pencerenin ölçekli çizimi (F0-4, F0-5, F0-6, F0-10 — contract §7e).
  *
  * Katman ayrımı (contract §1 kilitli karar): **Skia yalnız şekil çizer**,
@@ -70,7 +79,8 @@ const NUMBER_ROW_HEIGHT = 56;
  *
  * Pencere seçimi (G5a, contract §7g): kutunun boş alanına ya da bir ölçü
  * kutusuna dokunmak pencereyi seçer. Seçim göstergesi tasarımdan: `2px solid
- * primary` çerçeve, köşe 8, %5 opaklıkta `primary` zemin — **köşe tutamakları
+ * primary` çerçeve, köşe 8, %5 opaklıkta `primary` zemin, kutunun kenarından
+ * asimetrik pay ile taşar (`SELECTION_INSET_RATIO`) — **köşe tutamakları
  * çizilmedi** (Faz 0'da yeniden ölçekleme isteri yok; çizilirse dokununca bir
  * şey olmayan yanıltıcı bir kontrol olurdu).
  */
@@ -121,18 +131,6 @@ export function WindowFrame({
     cumulativeWeight += weight;
   }
 
-  // Üst kenar parçalarının yatay aralığı — parça aralığından 2px boşluk ve
-  // hat kalınlığı düşülerek bir kez hesaplanır, üç çizgi de bunu kullanır.
-  // Görünür genişliği kalmayan parça (çok dar ya da henüz ölçülmemiş tuval)
-  // atlanır; sıfır uzunlukta çizgi çizilmez.
-  const edgeStubs = segmentRanges
-    .map((range, index) => ({
-      key: win.widthSegments[index]?.id ?? String(index),
-      left: range.left + EDGE_STUB_GAP / 2 + OUTLINE_STROKE / 2,
-      right: range.left + range.width - EDGE_STUB_GAP / 2 - OUTLINE_STROKE / 2,
-    }))
-    .filter((stub) => stub.right > stub.left);
-
   // Hat kalınlığının yarısı kadar içeri alınır ki 2px'lik çizgi kutunun
   // dışına taşmasın (Skia çizgiyi merkezine göre kalınlaştırır).
   const stubTop = NUMBER_ROW_HEIGHT + OUTLINE_STROKE / 2;
@@ -142,11 +140,30 @@ export function WindowFrame({
   const bodyLeft = OUTLINE_STROKE / 2;
   const bodyRight = Math.max(canvasSize.width - OUTLINE_STROKE / 2, bodyLeft);
 
+  // Parça sınırları: ilk değer gövdenin sol kenarı, son değer sağ kenarı,
+  // aradakiler parça geçişleri. `WindowOutline` ⊓ parçalarını bundan üretiyor
+  // — boşluk payını yalnız İÇ sınırlara uyguluyor, dış kenarlar gövdeye
+  // yapışıyor. Parçasız pencerede (blank şablonu) liste boş kalır ve üst
+  // kenar hiç çizilmez.
+  const segmentBoundaries =
+    segmentRanges.length === 0
+      ? []
+      : [bodyLeft, ...segmentRanges.slice(1).map((range) => range.left), bodyRight];
+
   // Ürün katmanlarının yerleşimi (G6) — şekil ve etiket aynı çıktıyı kullanır,
   // geometri iki yerde hesaplanmaz. Konumu `null` olan katman listeye girmez
   // (contract §7i: parçası silinmiş, nereye çizileceği bilinmiyor).
   const body = { left: bodyLeft, top: bodyTop, right: bodyRight, bottom: bodyBottom };
   const layerPlacements = productLayerPlacements(win.productLayers, win.widthSegments, segmentRanges, body);
+
+  // Seçim çerçevesinin dp payı — oran × kutunun GERÇEK genişliği (`boxWidth`,
+  // ölçekli, sabit değil), Kural 7'ye uygun.
+  const selectionInset = {
+    left: boxWidth * SELECTION_INSET_RATIO.left,
+    right: boxWidth * SELECTION_INSET_RATIO.right,
+    top: boxWidth * SELECTION_INSET_RATIO.top,
+    bottom: boxWidth * SELECTION_INSET_RATIO.bottom,
+  };
 
   return (
     <Pressable onPress={onSelectWindow} style={{ width: boxWidth, aspectRatio: WINDOW_BOX_ASPECT_RATIO }}>
@@ -179,7 +196,7 @@ export function WindowFrame({
                 görünmez olurlar (G7, contract §7j). */}
             <MarkShapes marks={win.marks} body={body} />
 
-            <WindowOutline body={body} edgeStubs={edgeStubs} stubTop={stubTop} />
+            <WindowOutline body={body} segmentBoundaries={segmentBoundaries} stubTop={stubTop} />
           </Canvas>
 
           {/* RN katmanı — sayı, `?`, dokunma hedefi. `box-none`: boş alan
@@ -237,19 +254,22 @@ export function WindowFrame({
       </View>
 
       {selected && (
-        // Seçim göstergesi tasarımdan: 2px solid primary çerçeve, köşe 8,
-        // %5 opaklıkta primary zemin. NativeWind'in opaklık-değiştiricisi
-        // (`bg-primary/5`) tuş takımının arka perdesinde cihazda render
-        // olmadığı görüldüğü için (G4b) burada da düz `rgba(...)` inline
-        // style kullanıldı.
+        // Seçim göstergesi tasarımdan (satır 234): 2px solid primary çerçeve,
+        // köşe 8, %5 opaklıkta primary zemin, kutu kenarından asimetrik pay ile
+        // taşar (`SELECTION_INSET_RATIO`, contract §7l-3) — bizim kutumuz
+        // sağdaki yükseklik sütununu zaten içerdiği için (`windowBox` G5b'de
+        // 320→390 oldu) çerçeve onu da kapsıyor, ayrı bir sütun payı gerekmiyor.
+        // NativeWind'in opaklık-değiştiricisi (`bg-primary/5`) tuş takımının
+        // arka perdesinde cihazda render olmadığı görüldüğü için (G4b) burada
+        // da düz `rgba(...)` inline style kullanıldı.
         <View
           pointerEvents="none"
           style={{
             position: 'absolute',
-            top: 0,
-            left: 0,
-            right: 0,
-            bottom: 0,
+            top: -selectionInset.top,
+            left: -selectionInset.left,
+            right: -selectionInset.right,
+            bottom: -selectionInset.bottom,
             borderWidth: 2,
             borderColor: '#0E7C73',
             borderRadius: 8,

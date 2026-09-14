@@ -100,6 +100,12 @@
 - [x] Geri al / ileri al — anlık görüntü yığını, no-op eylemler geçmişe yazılmaz
 - [x] Ürün etiketi ile kavis etiketinin çakışması düzeltildi
 
+### G9 — Görsel düzeltmeler (sahibi işaret etti 2026-09-11, contract §7l)
+
+- [x] Üst şerit yüksekliği 68 (hap şeride sıkışmıyor)
+- [x] Pencere hattı tek `Path`: köşeler birleşik, dış ⊓ parçalar gövde kenarıyla hizalı
+- [x] Seçim çerçevesi tasarımdaki payla (kutu genişliğine oranlı, asimetrik)
+
 ## Faz 0 kapısı — süre testi protokolü
 
 > Kaynak: isterler §2 "Faz 0 kabul kriterleri". Bu, o kriterlerin sahada

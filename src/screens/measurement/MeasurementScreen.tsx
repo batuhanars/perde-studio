@@ -2,7 +2,7 @@ import { useState } from 'react';
 import { type LayoutChangeEvent, View } from 'react-native';
 
 import { useMeasurementStore } from '../../store/measurementStore';
-import { clampWidth, LAYOUT, TOUCH } from '../../theme/layout';
+import { clampWidth, LAYOUT } from '../../theme/layout';
 import { CanvasContent } from './components/CanvasContent';
 import { CanvasHeader } from './components/CanvasHeader';
 import { MissingSummary } from './components/MissingSummary';
@@ -29,6 +29,9 @@ import { RoomTitle } from './components/RoomTitle';
  * de kullanılıyor (contract §7b-2) — yeni bir düzenleme yolu açmak yerine
  * odayı seçip aynı `focusRoomId` sinyalini veriyoruz.
  */
+/** Üst şeridin yüksekliği (tasarım satır 33: `height:68px`). */
+const TOP_BAR_HEIGHT = 68;
+
 export function MeasurementScreen() {
   const [containerWidth, setContainerWidth] = useState(0);
   const [focusRoomId, setFocusRoomId] = useState<string | null>(null);
@@ -66,10 +69,16 @@ export function MeasurementScreen() {
         {/* Üst şerit: solda düzenlenebilir oda adı, sağda "N ölçü eksik"
             özeti (F0-11). Özet burada duruyor çünkü isterler "ekran üstünde"
             diyor ve Faz 0'da ekranın üstü bu şerit (contract §7c: tasarımın
-            üst barı Faz 0'da yok). */}
+            üst barı Faz 0'da yok).
+
+            Yükseklik tasarımın üst barından (`Perde Olcu Ekrani.dc.html`
+            satır 33: `height:68px`). Daha önce `TOUCH.buttonMin` (52)
+            kullanılıyordu; 40 yüksekliğindeki kehribar hap içine sıkışıp
+            ekranın üstüne yapışmış görünüyordu (sahibi 2026-09-11'de işaret
+            etti). 68, hapın altında ve üstünde 14dp nefes bırakıyor. */}
         <View
           className="flex-row items-center justify-between gap-3 border-b border-line bg-surface px-4"
-          style={{ minHeight: TOUCH.buttonMin }}
+          style={{ height: TOP_BAR_HEIGHT }}
         >
           <RoomTitle focusRoomId={focusRoomId} onFocused={() => setFocusRoomId(null)} />
           <MissingSummary />
