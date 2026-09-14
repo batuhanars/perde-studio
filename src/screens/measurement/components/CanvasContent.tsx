@@ -1,5 +1,5 @@
 import { useState } from 'react';
-import { Animated, type LayoutChangeEvent, View } from 'react-native';
+import { Animated, type LayoutChangeEvent, useWindowDimensions, View } from 'react-native';
 
 import { heightPointLabel } from '../../../domain/heightPoint';
 import { segmentLabel } from '../../../domain/measurement';
@@ -66,6 +66,7 @@ export function CanvasContent({ pickerOpen, onClosePicker }: CanvasContentProps)
   const [wrapSize, setWrapSize] = useState({ width: 0, height: 0 });
   const [contentSize, setContentSize] = useState({ width: 0, height: 0 });
   const viewport = useCanvasViewport();
+  const { width: screenWidth } = useWindowDimensions();
 
   if (!selectedRoom) return null;
 
@@ -83,7 +84,15 @@ export function CanvasContent({ pickerOpen, onClosePicker }: CanvasContentProps)
     setWrapSize({ width, height });
   }
 
-  const boxWidth = clampWidth(wrapSize.width, LAYOUT.windowBox);
+  // Taban EKRAN genişliği, orta sütunun ölçülen genişliği (`wrapSize.width`)
+  // DEĞİL (G10a, contract §7m — PM cihaz taramasında bulundu). `LAYOUT.windowBox`
+  // oranı tasarımın TÜM ekran genişliğinden çıkarıldı (bkz. `layout.ts`); orta
+  // sütuna uygulanınca sol+sağ panel payı iki kez düşülmüş oluyordu — 1280dp
+  // tablette ham değer 215'e inip `min` 270'e kırpılıyordu, doğrusu ~365dp
+  // (1280 × 390/1366 ≈ 365, `min`/`max` [270, 510] aralığında sorunsuz kalıyor).
+  // Yan etki istenen: paneller kapanınca (G10e) pencere boyu değişmez, yalnız
+  // tuvalde yer açılır.
+  const boxWidth = clampWidth(screenWidth, LAYOUT.windowBox);
 
   return (
     <View className="flex-1 overflow-hidden bg-surface" onLayout={handleWrapLayout}>

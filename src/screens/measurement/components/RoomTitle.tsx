@@ -4,6 +4,7 @@ import { Pressable, TextInput, View } from 'react-native';
 import { AppText } from '../../../components/ui/AppText';
 import { useMeasurementStore } from '../../../store/measurementStore';
 import { TOUCH } from '../../../theme/layout';
+import { useBlurOnKeyboardHide } from '../hooks/useBlurOnKeyboardHide';
 
 interface RoomTitleProps {
   /**
@@ -47,6 +48,9 @@ export function RoomTitle({ focusRoomId, onFocused }: RoomTitleProps) {
   // yoldan girildiğini ayrıca taşıyoruz.
   const [selectAllOnFocus, setSelectAllOnFocus] = useState(false);
   const inputRef = useRef<TextInput>(null);
+  // Donanım geri tuşuyla klavye kapanınca alan blur olur ve düzenleme commit
+  // edilir (G10a, contract §7m) — `onBlur` zaten `finishEditing`i çağırıyor.
+  useBlurOnKeyboardHide(inputRef, editing);
 
   // Seçili oda değiştiğinde (başka bir odaya geçildiğinde) düzenleme modu kapanır.
   useEffect(() => {
