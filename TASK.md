@@ -126,7 +126,7 @@ Alt görevler sırayla, her biri ayrı commit.
 - [x] **G10c** Kalem yalnız ad düzenler; üç seçenekli Alert kalkar
 - [x] **G10d** Üst bar 68: temsili salt okunur başlık ("Kazım Yıldırım" + "Ölçü alınıyor · oda"), sağda hap + "Odayı Sil" (iki adımlı onay)
 - [x] **G10d** Oda başlık şeridi kalkar; oda adı listedeki satırda düzenlenir, "Oda Ekle" sonrası yeni satır odaklı
-- [ ] **G10e** Sol ve sağ panel tutamakla açılır/kapanır; kapalı tutamak tamamen ekranda, ≥44dp
+- [x] **G10e** Sol ve sağ panel tutamakla açılır/kapanır; kapalı tutamak tamamen ekranda, ≥44dp
 - [ ] **G10f** Jest yakalayıcı tüm tuval görüntü alanında (içerik kapsayıcısında değil); boşluktan sürükleme tuvali kaydırır
 - [ ] **G10f** Seçili pencere sürüklenir, diğerleri ve boş alan tuvali kaydırır
 - [ ] **G10f** `Window.canvasPosition` (kutu genişliği biriminde), mutlak yerleşim, `nextWindowPosition` testli

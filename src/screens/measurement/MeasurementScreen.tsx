@@ -5,6 +5,7 @@ import { useMeasurementStore } from '../../store/measurementStore';
 import { clampWidth, LAYOUT } from '../../theme/layout';
 import { CanvasContent } from './components/CanvasContent';
 import { CanvasHeader } from './components/CanvasHeader';
+import { PanelHandle } from './components/PanelHandle';
 import { PropertiesPanel } from './components/PropertiesPanel';
 import { RoomList } from './components/RoomList';
 import { TopBar } from './components/TopBar';
@@ -31,12 +32,22 @@ import { TopBar } from './components/TopBar';
  * (G10d, §7b'yi ezer — `RoomTitle.tsx` kalktı) kalemden gelen "Adı Değiştir"
  * için ayrı bir yönlendirme gerekmiyor: `RoomRow` odayı seçip kendi
  * düzenleyicisini doğrudan açıyor.
+ *
+ * **Sol/sağ panel açılıp kapanır** (G10e, contract §7m). `roomListOpen` /
+ * `propertiesPanelOpen` salt UI durumu — RAM'de, geçmişe girmez, ikisi de
+ * varsayılan açık. Kapalıyken panelin genişliği 0'a iner; tuval kalan alanı
+ * doldurur ama **pencere kutusunun boyu değişmez** — `LAYOUT.windowBox`
+ * G10a'dan beri satırın ölçülen genişliğine değil `useWindowDimensions()`e
+ * oranlı (bkz. `CanvasContent`), bu yüzden panel açma/kapama onu hiç
+ * etkilemiyor; ayrıca bir şey yapmaya gerek yok.
  */
 export function MeasurementScreen() {
   const [containerWidth, setContainerWidth] = useState(0);
   const [focusRoomId, setFocusRoomId] = useState<string | null>(null);
   // Şablon seçicinin durumu: başlık şeridi açar, tuval içeriği gösterir.
   const [pickerOpen, setPickerOpen] = useState(false);
+  const [roomListOpen, setRoomListOpen] = useState(true);
+  const [propertiesPanelOpen, setPropertiesPanelOpen] = useState(true);
 
   const addRoom = useMeasurementStore((state) => state.addRoom);
 
@@ -49,15 +60,15 @@ export function MeasurementScreen() {
     setFocusRoomId(id);
   }
 
-  const roomListWidth = clampWidth(containerWidth, LAYOUT.roomList);
-  const propertiesPanelWidth = clampWidth(containerWidth, LAYOUT.propertiesPanel);
+  const roomListWidth = roomListOpen ? clampWidth(containerWidth, LAYOUT.roomList) : 0;
+  const propertiesPanelWidth = propertiesPanelOpen ? clampWidth(containerWidth, LAYOUT.propertiesPanel) : 0;
 
   return (
     <View className="flex-1 bg-page">
       <TopBar />
 
       <View className="flex-1 flex-row" onLayout={handleLayout}>
-        <View style={{ width: roomListWidth }}>
+        <View style={{ width: roomListWidth, overflow: 'hidden' }}>
           <RoomList
             onAddRoom={addRoomAndFocus}
             focusRoomId={focusRoomId}
@@ -72,9 +83,25 @@ export function MeasurementScreen() {
 
         {/* Sağ özellik paneli: genişlik parçaları · yükseklikler · perdeler ·
             işaretler (F0-3, F0-4, F0-8, F0-9, F0-11). */}
-        <View className="border-l border-line bg-surface" style={{ width: propertiesPanelWidth }}>
+        <View
+          className="border-l border-line bg-surface"
+          style={{ width: propertiesPanelWidth, overflow: 'hidden' }}
+        >
           <PropertiesPanel />
         </View>
+
+        <PanelHandle
+          side="left"
+          open={roomListOpen}
+          edgeX={roomListWidth}
+          onPress={() => setRoomListOpen((open) => !open)}
+        />
+        <PanelHandle
+          side="right"
+          open={propertiesPanelOpen}
+          edgeX={containerWidth - propertiesPanelWidth}
+          onPress={() => setPropertiesPanelOpen((open) => !open)}
+        />
       </View>
     </View>
   );
