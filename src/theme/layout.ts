@@ -114,6 +114,36 @@ export const TOUCH = {
 } as const;
 
 /**
+ * Sol/sağ panel tutamağı (G10e, contract §7m) — tasarım `handleStyle`: `36x56`,
+ * `top:16px`. Tek kaynak burada: `PanelHandle` kendi konumunu, `CanvasHeader`
+ * kendi iç boşluğunu (aşağıdaki `CANVAS_HEADER_HANDLE_CLEARANCE`) bundan
+ * türetiyor — iki dosyada ayrı `36` sabiti tutulursa biri değişince öbürü
+ * unutulur (G10g-2'nin kök nedeni tam olarak buydu: tutamak genişliği
+ * `CanvasHeader`in iç boşluğuna hiç yansımıyordu).
+ */
+export const PANEL_HANDLE = {
+  width: 36,
+  height: 56,
+  top: 16,
+} as const;
+
+/**
+ * Tuval başlığının (`CanvasHeader`) tutamak tarafındaki iç boşluğu (G10g-2,
+ * contract §7m): "tutamağın başlığa taşan genişliği + 16". Panel AÇIKKEN
+ * tutamak panel/tuval sınırında ortalanır (`PanelHandle`), yarısı
+ * (`width / 2`) tuval tarafına taşar; KAPALIYKEN tutamağın TAMAMI tuval
+ * tarafındadır (tasarımdan sapma: kapalı tutamak tamamen ekranda kalır,
+ * bkz. `PanelHandle` JSDoc'u). 16dp pay tutamağın kendi kenarından sonra
+ * bırakılan nefes payı — tasarımın "Ölçüler cm" için kullandığı
+ * `padding-right:34px` (satır 94) açık durumdaki 18'lik taşmaya bu payla
+ * denk düşüyor (18+16=34), kuralı doğruluyor.
+ */
+export const CANVAS_HEADER_HANDLE_CLEARANCE = {
+  open: PANEL_HANDLE.width / 2 + 16,
+  closed: PANEL_HANDLE.width + 16,
+} as const;
+
+/**
  * Bir bölgenin oranını kapsayıcı genişliğine uygular, `min`/`max` ile kırpar.
  *
  * `containerWidth` 0 iken (ör. ilk render, `onLayout` henüz ölçmedi) sonuç

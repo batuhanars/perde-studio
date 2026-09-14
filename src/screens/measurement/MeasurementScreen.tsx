@@ -77,7 +77,11 @@ export function MeasurementScreen() {
         </View>
 
         <View className="flex-1 bg-canvas">
-          <CanvasHeader onAddWindow={() => setPickerOpen(true)} />
+          <CanvasHeader
+            onAddWindow={() => setPickerOpen(true)}
+            roomListOpen={roomListOpen}
+            propertiesPanelOpen={propertiesPanelOpen}
+          />
           <CanvasContent pickerOpen={pickerOpen} onClosePicker={() => setPickerOpen(false)} />
         </View>
 

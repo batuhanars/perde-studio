@@ -3,6 +3,7 @@ import { Pressable, View } from 'react-native';
 import { AppText } from '../../../components/ui/AppText';
 import { MaterialIcons } from '../../../components/ui/Icon';
 import { useMeasurementStore } from '../../../store/measurementStore';
+import { CANVAS_HEADER_HANDLE_CLEARANCE } from '../../../theme/layout';
 
 /** Şerit yüksekliği (tasarım satır 81: `height:64px`). */
 const HEADER_HEIGHT = 64;
@@ -13,6 +14,10 @@ const DIVIDER_HEIGHT = 32;
 
 interface CanvasHeaderProps {
   onAddWindow: () => void;
+  /** Sol/oda listesi paneli açık mı — soldaki tutamağın payı buna göre değişir (G10g-2). */
+  roomListOpen: boolean;
+  /** Sağ/özellik paneli açık mı — sağdaki tutamağın payı buna göre değişir (G10g-2). */
+  propertiesPanelOpen: boolean;
 }
 
 /**
@@ -31,7 +36,7 @@ interface CanvasHeaderProps {
  * kolaylığı, saklama her zaman santim (`types.ts`, `Measurement`). Şerit bunu
  * kullanıcıya söylüyor.
  */
-export function CanvasHeader({ onAddWindow }: CanvasHeaderProps) {
+export function CanvasHeader({ onAddWindow, roomListOpen, propertiesPanelOpen }: CanvasHeaderProps) {
   const undo = useMeasurementStore((state) => state.undo);
   const redo = useMeasurementStore((state) => state.redo);
   // Düğmelerin etkinliği SEÇİLİ ODANIN yığınından okunur (G10b, contract
@@ -45,10 +50,17 @@ export function CanvasHeader({ onAddWindow }: CanvasHeaderProps) {
     return roomId !== null && (state.historyByRoom[roomId]?.future.length ?? 0) > 0;
   });
 
+  // Şeridin sol ucu oda listesi tutamağına, sağ ucu özellik paneli
+  // tutamağına bakıyor — her iki tarafın iç boşluğu O TARAFIN tutamağının
+  // AÇIK/KAPALI durumuna göre ayrı hesaplanır (G10g-2, contract §7m):
+  // kapalıyken tutamak tümüyle şeride taştığı için pay artıyor.
+  const paddingLeft = CANVAS_HEADER_HANDLE_CLEARANCE[roomListOpen ? 'open' : 'closed'];
+  const paddingRight = CANVAS_HEADER_HANDLE_CLEARANCE[propertiesPanelOpen ? 'open' : 'closed'];
+
   return (
     <View
-      className="flex-row items-center justify-between border-b border-line-soft bg-surface-raised px-5"
-      style={{ height: HEADER_HEIGHT }}
+      className="flex-row items-center justify-between border-b border-line-soft bg-surface-raised"
+      style={{ height: HEADER_HEIGHT, paddingLeft, paddingRight }}
     >
       <Pressable
         onPress={onAddWindow}

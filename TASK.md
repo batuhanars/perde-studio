@@ -132,6 +132,13 @@ Alt görevler sırayla, her biri ayrı commit.
 - [x] **G10f** `Window.canvasPosition` (kutu genişliği biriminde), mutlak yerleşim, `nextWindowPosition` testli
 - [x] **G10f** Taşıma geçmişe tek adım, zoom altında doğru, SIĞDIR gerçek konumlardan
 
+#### G10g — PM cihaz doğrulamasında çıkan dört kusur (contract §7m "G10g")
+
+- [ ] Seçili pencere gerçekten sürükleniyor (dokunma noktası görüntü alanı koordinatında, dönüşüm testli)
+- [x] Panel tutamakları açık/kapalı iki durumda da tuval başlığındaki öğelerin üstüne binmiyor
+- [ ] Yeni eklenen pencere görüntü alanında değilse görüntü kaydırılıyor (zoom değişmez, testli)
+- [ ] Müşteri adı 22 çiziliyor; `AppText` boyut çakışması kök nedeninden çözüldü
+
 ## Faz 0 kapısı — süre testi protokolü
 
 > Kaynak: isterler §2 "Faz 0 kabul kriterleri". Bu, o kriterlerin sahada

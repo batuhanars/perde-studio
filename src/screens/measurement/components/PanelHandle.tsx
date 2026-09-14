@@ -1,12 +1,16 @@
 import { Pressable } from 'react-native';
 
 import { MaterialIcons } from '../../../components/ui/Icon';
+import { PANEL_HANDLE } from '../../../theme/layout';
 
-/** Tutamak ölçüsü (contract §7m G10e, tasarım `handleStyle`: `36x56`). */
-const HANDLE_WIDTH = 36;
-const HANDLE_HEIGHT = 56;
-/** Tutamağın üstten uzaklığı (tasarım `handleStyle`: `top:16px`). */
-const HANDLE_TOP = 16;
+/**
+ * Tutamak ölçüleri artık `theme/layout.ts`te tanımlı (G10g-2, contract §7m)
+ * — `CanvasHeader` iç boşluğunu bu genişlikten türetiyor, iki dosyada ayrı
+ * sabit tutulursa biri değişince öbürü unutulur.
+ */
+const HANDLE_WIDTH = PANEL_HANDLE.width;
+const HANDLE_HEIGHT = PANEL_HANDLE.height;
+const HANDLE_TOP = PANEL_HANDLE.top;
 
 interface PanelHandleProps {
   side: 'left' | 'right';
