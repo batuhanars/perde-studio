@@ -155,6 +155,12 @@ Alt görevler sırayla, her biri ayrı commit.
 - [x] "Sil" sonrası tuş takımı boş durumu gösteriyor (kehribar `?` + boş ipucu), gösterge kararı saf fonksiyon + test
 - [x] Kılavuz ızgarası kaydırmayla kayıyor, zoom'la ölçekleniyor (çizgi kalınlığı sabit), konum hesabı testli, takılma yok
 
+#### G10k — Oda satırında ⋮ menü (sahibi kararı 2026-09-14, contract §7m "G10k")
+
+- [x] Kalem yerine `more-vert`, her satırda; ⋮ odayı seçmez, menüyü açar
+- [x] Uygulama içi menü (Alert değil): "Adı Değiştir" · "Odayı Sil"; ölçülen konumda, altta yer yoksa yukarı; dışarı dokunma ve geri tuşu kapatır; konum kararı testli
+- [x] Üst bardan "Odayı Sil" kalktı, sağda yalnız hap; silme onayı tek yerde
+
 ## Faz 0 kapısı — süre testi protokolü
 
 > Kaynak: isterler §2 "Faz 0 kabul kriterleri". Bu, o kriterlerin sahada

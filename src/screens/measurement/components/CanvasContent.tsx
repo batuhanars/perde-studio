@@ -1,4 +1,4 @@
-import { useRef, useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import { Animated, type LayoutChangeEvent, useWindowDimensions, View } from 'react-native';
 
 import { heightPointLabel } from '../../../domain/heightPoint';
@@ -60,9 +60,16 @@ interface CanvasContentProps {
   /** Başlık şeridindeki "Pencere Ekle" şablon seçiciyi açar; durum burada tutulur. */
   pickerOpen: boolean;
   onClosePicker: () => void;
+  /**
+   * Bir oda satırının ⋮ menüsü açılmadan önce artırılan sayaç (G10k,
+   * contract §7m: "iki geçici katman üst üste binmez") — `MeasurementScreen`
+   * tetikliyor. Değer değiştiğinde açık `activeField` (tuş takımı) kapanır;
+   * sayacın kendi değeri önemsiz, yalnız değişimi izleniyor.
+   */
+  closeKeypadSignal: number;
 }
 
-export function CanvasContent({ pickerOpen, onClosePicker }: CanvasContentProps) {
+export function CanvasContent({ pickerOpen, onClosePicker, closeKeypadSignal }: CanvasContentProps) {
   const selectedRoom = useMeasurementStore((state) => state.rooms.find((room) => room.id === state.selectedRoomId) ?? null);
   const addWindow = useMeasurementStore((state) => state.addWindow);
   const setSegmentWidth = useMeasurementStore((state) => state.setSegmentWidth);
@@ -73,6 +80,13 @@ export function CanvasContent({ pickerOpen, onClosePicker }: CanvasContentProps)
 
   const [activeField, setActiveField] = useState<ActiveField | null>(null);
   const [wrapSize, setWrapSize] = useState({ width: 0, height: 0 });
+
+  // G10k, contract §7m: bir oda satırının ⋮ menüsü açılırken tuş takımı
+  // varsa kapanır. `closeKeypadSignal` yalnız bir sayaç — değeri değil
+  // DEĞİŞİMİ önemli, bu yüzden bağımlılık dizisinde tek başına yeterli.
+  useEffect(() => {
+    setActiveField(null);
+  }, [closeKeypadSignal]);
   const { width: screenWidth } = useWindowDimensions();
 
   // Görüntü alanının SAYFA kökeni (G10g-1c, contract §7m "1c") — jest

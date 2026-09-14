@@ -21,13 +21,19 @@ interface RoomListProps {
   focusRoomId: string | null;
   /** Odaklanma isteği uygulandıktan sonra `MeasurementScreen`'e "tükendi" sinyali. */
   onFocusHandled: () => void;
+  /**
+   * Bir satırın ⋮ menüsü açılmadan önce çağrılır (G10k, contract §7m) —
+   * `MeasurementScreen` bunu tuvaldeki açık tuş takımını kapatmak için
+   * kullanıyor. `RoomList` yalnız aktarıyor, her satır aynı callback'i alır.
+   */
+  onRequestCloseOverlays: () => void;
 }
 
 /**
  * Sol oda listesi (F0-1). Kaydırılabilir — 10 odalı bir ev senaryosu gerçek
  * (görüşme notu), sabit yükseklikli liste değil.
  */
-export function RoomList({ onAddRoom, focusRoomId, onFocusHandled }: RoomListProps) {
+export function RoomList({ onAddRoom, focusRoomId, onFocusHandled, onRequestCloseOverlays }: RoomListProps) {
   const rooms = useMeasurementStore((state) => state.rooms);
   const selectedRoomId = useMeasurementStore((state) => state.selectedRoomId);
   const selectRoom = useMeasurementStore((state) => state.selectRoom);
@@ -52,6 +58,7 @@ export function RoomList({ onAddRoom, focusRoomId, onFocusHandled }: RoomListPro
               onSelect={selectRoom}
               focusRoomId={focusRoomId}
               onFocusHandled={onFocusHandled}
+              onRequestCloseOverlays={onRequestCloseOverlays}
             />
           ))
         )}

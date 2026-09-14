@@ -34,6 +34,15 @@ import { TopBar } from './components/TopBar';
  * için ayrı bir yönlendirme gerekmiyor: `RoomRow` odayı seçip kendi
  * düzenleyicisini doğrudan açıyor.
  *
+ * **`overlayCloseSignal`** (G10k, contract §7m): bir oda satırının ⋮
+ * menüsü açılmadan önce açık geçici katmanlar kapanır ("iki geçici katman
+ * üst üste binmez"). Satır içi ad düzenlemesi `Keyboard.dismiss()` ile
+ * kendi kendine kapanıyor (`RoomRow`), ama tuş takımı (`NumericKeypad`)
+ * tamamen ayrı bir component ağacında (`CanvasContent`) yaşıyor — oraya
+ * ulaşmanın tek yolu bu ekran. Sinyal içeriği önemsiz, yalnız DEĞİŞMESİ
+ * önemli: her ⋮ basışında artan bir sayaç; `CanvasContent` bunu
+ * `useEffect` bağımlılığında izleyip açık `activeField`i kapatıyor.
+ *
  * **Sol/sağ panel açılıp kapanır** (G10e, contract §7m). `roomListOpen` /
  * `propertiesPanelOpen` salt UI durumu — RAM'de, geçmişe girmez, ikisi de
  * varsayılan açık. Kapalıyken panelin genişliği 0'a iner; tuval kalan alanı
@@ -47,8 +56,8 @@ import { TopBar } from './components/TopBar';
  * bayrak tutulmuyor. Boşken üç parçalı satırın YERİNE `EmptyCanvasState`
  * render ediliyor (üstüne değil): sol/sağ panel, iki tutamak, tuval başlık
  * şeridi, zoom kutusu, ızgara, "N ölçü eksik" hiç MOUNT OLMUYOR — `TopBar`
- * zaten `selectedRoom === null` iken sağ bloğunu (hap + "Odayı Sil")
- * kendiliğinden gizliyor (§7m "G10d"), oda yokken `selectedRoomId` de
+ * zaten `selectedRoom === null` iken sağ bloğunu ("N ölçü eksik" hapı)
+ * kendiliğinden gizliyor (§7m "G10d"/"G10k"), oda yokken `selectedRoomId` de
  * `null` olduğu için ayrıca bir şey yapmaya gerek yok.
  *
  * **Panel durumu son oda silinince sıfırlanır** (contract: "bir sonraki oda
@@ -65,6 +74,9 @@ export function MeasurementScreen() {
   const [pickerOpen, setPickerOpen] = useState(false);
   const [roomListOpen, setRoomListOpen] = useState(true);
   const [propertiesPanelOpen, setPropertiesPanelOpen] = useState(true);
+  // G10k: bir oda satırının ⋮ menüsü açılmadan önce artırılır; `CanvasContent`
+  // bunu izleyip açık tuş takımını kapatıyor (bkz. dosya JSDoc'u).
+  const [overlayCloseSignal, setOverlayCloseSignal] = useState(0);
 
   const addRoom = useMeasurementStore((state) => state.addRoom);
   const roomCount = useMeasurementStore((state) => state.rooms.length);
@@ -88,6 +100,10 @@ export function MeasurementScreen() {
     setFocusRoomId(id);
   }
 
+  function requestCloseOverlays() {
+    setOverlayCloseSignal((signal) => signal + 1);
+  }
+
   const roomListWidth = roomListOpen ? clampWidth(containerWidth, LAYOUT.roomList) : 0;
   const propertiesPanelWidth = propertiesPanelOpen ? clampWidth(containerWidth, LAYOUT.propertiesPanel) : 0;
 
@@ -108,6 +124,7 @@ export function MeasurementScreen() {
               onAddRoom={addRoomAndFocus}
               focusRoomId={focusRoomId}
               onFocusHandled={() => setFocusRoomId(null)}
+              onRequestCloseOverlays={requestCloseOverlays}
             />
           </View>
 
@@ -117,7 +134,11 @@ export function MeasurementScreen() {
               roomListOpen={roomListOpen}
               propertiesPanelOpen={propertiesPanelOpen}
             />
-            <CanvasContent pickerOpen={pickerOpen} onClosePicker={() => setPickerOpen(false)} />
+            <CanvasContent
+              pickerOpen={pickerOpen}
+              onClosePicker={() => setPickerOpen(false)}
+              closeKeypadSignal={overlayCloseSignal}
+            />
           </View>
 
           {/* Sağ özellik paneli: genişlik parçaları · yükseklikler · perdeler ·

@@ -1,15 +1,12 @@
-import { Alert, Pressable, View } from 'react-native';
+import { View } from 'react-native';
 
 import { AppText } from '../../../components/ui/AppText';
-import { MaterialIcons } from '../../../components/ui/Icon';
 import { useMeasurementStore } from '../../../store/measurementStore';
 import { demoOrderContext } from '../demoOrderContext';
 import { MissingSummary } from './MissingSummary';
 
 /** Şerit yüksekliği (tasarım satır 35-52: `height:68px`, contract §7m G10d). */
 const TOP_BAR_HEIGHT = 68;
-/** "Odayı Sil" düğmesinin yüksekliği (contract §7m: "48 yükseklik"). */
-const DELETE_ROOM_BUTTON_HEIGHT = 48;
 
 /**
  * Üst bar (G10d, contract §7m — §7c'yi kısmen ezer). Tam genişlik: üç
@@ -22,12 +19,12 @@ const DELETE_ROOM_BUTTON_HEIGHT = 48;
  * bkz. o dosyanın JSDoc'u); sipariş akışı ekranları gelince gerçek
  * siparişe bağlanacak. Dokunma yok, düzenleme yok.
  *
- * **Sağ blok** yalnız seçili oda varken görünür: "N ölçü eksik" hapı
- * (`MissingSummary`, değişmeden buraya taşındı — önce tuvalin üstündeki
- * oda şeridindeydi, o şerit kalktı §7b'yi ezen G10d kararıyla) ve "Odayı
- * Sil" düğmesi. Silme G1c'nin iki adımlı onayını aynen taşıyor — artık
- * geri alınamadığı için (G10b: oda düzeyi eylemler geçmişe girmez) onay
- * metnine bu da eklendi.
+ * **Sağ blok yalnız "N ölçü eksik" hapı** (`MissingSummary`, seçili oda
+ * varken görünür). **"Odayı Sil" düğmesi G10k'de kalktı** (contract §7m —
+ * G10c'nin kararını ezer): sahibi fark etti, oraya ileride "Siparişi
+ * Tamamla" gelecek, oda silme oraya ait değil. Silme artık oda satırındaki
+ * ⋮ menüsünde (`RoomRow`/`RoomMenu`) — onay mantığı da oraya taşındı, iki
+ * yerde tekrarlanmıyor.
  *
  * **Yok (§7c geçerli):** geri oku, çevrimdışı rozeti, "Siparişi Tamamla".
  */
@@ -35,19 +32,6 @@ export function TopBar() {
   const selectedRoom = useMeasurementStore(
     (state) => state.rooms.find((room) => room.id === state.selectedRoomId) ?? null
   );
-  const removeRoom = useMeasurementStore((state) => state.removeRoom);
-
-  function handleDeleteRoomPress() {
-    if (selectedRoom === null) return;
-    Alert.alert(
-      'Oda silinsin mi?',
-      `"${selectedRoom.name}" odası ve içindeki tüm pencereler, ölçüler kalıcı olarak silinecek. Bu işlem geri alınamaz.`,
-      [
-        { text: 'Vazgeç', style: 'cancel' },
-        { text: 'Odayı Sil', style: 'destructive', onPress: () => removeRoom(selectedRoom.id) },
-      ]
-    );
-  }
 
   const subtitle = selectedRoom === null ? 'Ölçü alınıyor' : `Ölçü alınıyor · ${selectedRoom.name}`;
 
@@ -68,18 +52,6 @@ export function TopBar() {
       {selectedRoom !== null && (
         <View className="flex-row items-center gap-3">
           <MissingSummary />
-
-          <Pressable
-            onPress={handleDeleteRoomPress}
-            accessibilityLabel="Odayı Sil"
-            className="flex-row items-center gap-1.5 rounded-xl border border-danger-border bg-danger-bg px-3.5"
-            style={{ height: DELETE_ROOM_BUTTON_HEIGHT }}
-          >
-            <MaterialIcons name="delete" size={18} className="text-danger-fg" />
-            <AppText variant="body" className="font-sans-bold text-[15px] text-danger-fg">
-              Odayı Sil
-            </AppText>
-          </Pressable>
         </View>
       )}
     </View>
