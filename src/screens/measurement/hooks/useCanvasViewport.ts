@@ -1,12 +1,14 @@
 import { useMemo, useRef } from 'react';
 import { Animated, PanResponder } from 'react-native';
 
-import { WINDOW_BOX_ASPECT_RATIO } from '../../../theme/layout';
+import { SELECTION_INSET_RATIO, WINDOW_BOX_ASPECT_RATIO } from '../../../theme/layout';
 import {
   type CanvasPoint,
   hitTestWindow,
   type PositionedWindow,
+  scrollToRevealWindow,
   windowsContentSize,
+  windowWorldBox,
 } from '../components/windowLayoutGeometry';
 import { useWindowDrag } from './useWindowDrag';
 import { clampScale, touchDistance, touchMidpoint } from './viewportMath';
@@ -300,6 +302,31 @@ export function useCanvasViewport({
     });
   }
 
+  /**
+   * "Pencere Ekle" sonrası yeni pencere görüntü alanının dışındaysa görüntüyü
+   * kaydırır, zoom değişmez (G10g-3, contract §7m). Yalnız çağıran tarafın
+   * (`CanvasContent.handleTemplateSelect`) EKLEME anında çağırdığı imperatif
+   * bir fonksiyon — geri al/seçim değişikliği gibi başka hiçbir olay bunu
+   * tetiklemiyor (contract: "geri al ile gelen pencere için uygulanmaz").
+   */
+  function revealWindow(win: PositionedWindow, viewWidth: number, viewHeight: number) {
+    if (viewWidth <= 0 || viewHeight <= 0 || boxWidthRef.current <= 0) return;
+    const selectionInset = {
+      top: boxWidthRef.current * SELECTION_INSET_RATIO.top,
+      right: boxWidthRef.current * SELECTION_INSET_RATIO.right,
+      bottom: boxWidthRef.current * SELECTION_INSET_RATIO.bottom,
+      left: boxWidthRef.current * SELECTION_INSET_RATIO.left,
+    };
+    const worldBox = windowWorldBox(
+      win,
+      boxWidthRef.current,
+      WINDOW_BOX_ASPECT_RATIO,
+      paddingRef.current,
+      selectionInset
+    );
+    apply(scrollToRevealWindow(worldBox, viewport.current, { width: viewWidth, height: viewHeight }));
+  }
+
   const animatedStyle = {
     transform: [{ translateX: xAnim }, { translateY: yAnim }, { scale: scaleAnim }],
   };
@@ -310,6 +337,7 @@ export function useCanvasViewport({
     zoomIn,
     zoomOut,
     fit,
+    revealWindow,
     draggingWindowId: drag.draggingWindowId,
     dragOffsetStyle: drag.dragOffsetStyle,
   };

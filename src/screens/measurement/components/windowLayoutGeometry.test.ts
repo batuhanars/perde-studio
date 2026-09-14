@@ -1,4 +1,4 @@
-import { hitTestWindow, windowsContentSize } from './windowLayoutGeometry';
+import { hitTestWindow, scrollToRevealWindow, windowsContentSize, windowWorldBox } from './windowLayoutGeometry';
 
 const PADDING = { top: 10, right: 20, bottom: 15, left: 25 };
 const BOX_WIDTH = 100;
@@ -92,5 +92,98 @@ describe('hitTestWindow', () => {
     const insidePoint = { x: PADDING.left + 10, y: PADDING.top + 10 };
 
     expect(hitTestWindow(insidePoint, identityViewport, padding, BOX_WIDTH, ASPECT_RATIO, [], null)).toBeNull();
+  });
+});
+
+describe('windowWorldBox', () => {
+  const padding = { top: PADDING.top, left: PADDING.left };
+  const inset = { top: 40, right: 20, bottom: 30, left: 20 };
+
+  it('seçim payını dört yöne de ekler', () => {
+    const win = { id: 'w1', canvasPosition: { x: 1, y: 2 } };
+    const boxHeight = BOX_WIDTH / ASPECT_RATIO;
+
+    expect(windowWorldBox(win, BOX_WIDTH, ASPECT_RATIO, padding, inset)).toEqual({
+      left: padding.left + BOX_WIDTH - inset.left,
+      top: padding.top + 2 * BOX_WIDTH - inset.top,
+      right: padding.left + BOX_WIDTH + BOX_WIDTH + inset.right,
+      bottom: padding.top + 2 * BOX_WIDTH + boxHeight + inset.bottom,
+    });
+  });
+});
+
+describe('scrollToRevealWindow', () => {
+  const VIEW = { width: 800, height: 600 };
+  const identityViewport = { scale: 1, x: 0, y: 0 };
+
+  it('kutu zaten tamamen görünüyorsa kaydırma yok', () => {
+    const box = { left: 50, top: 50, right: 200, bottom: 200 };
+
+    expect(scrollToRevealWindow(box, identityViewport, VIEW)).toEqual(identityViewport);
+  });
+
+  it('sağda taşıyorsa EN KÜÇÜK kaydırmayla sola çeker', () => {
+    // Kutu sağdan 100px taşıyor (right=900 > view.width=800), sol kenar
+    // (700) hâlâ görüntüde — minimum kaydırma yalnız taşan kadar olmalı.
+    const box = { left: 700, top: 50, right: 900, bottom: 200 };
+
+    const result = scrollToRevealWindow(box, identityViewport, VIEW);
+
+    expect(result).toEqual({ scale: 1, x: -100, y: 0 });
+    // Doğrulama: kaydırma sonrası kutunun sağ kenarı tam görüntü sınırında.
+    expect(box.right + result.x).toBe(VIEW.width);
+  });
+
+  it('altta taşıyorsa EN KÜÇÜK kaydırmayla yukarı çeker', () => {
+    const box = { left: 50, top: 500, right: 200, bottom: 700 };
+
+    const result = scrollToRevealWindow(box, identityViewport, VIEW);
+
+    expect(result).toEqual({ scale: 1, x: 0, y: -100 });
+  });
+
+  it('soldan/üstten taşıyorsa (negatif viewport) sağa/aşağı kaydırır', () => {
+    const viewport = { scale: 1, x: -30, y: -10 };
+    const box = { left: 0, top: 0, right: 100, bottom: 100 }; // ekranda (-30,-10)-(70,90)
+
+    const result = scrollToRevealWindow(box, viewport, VIEW);
+
+    expect(result).toEqual({ scale: 1, x: 0, y: 0 });
+  });
+
+  it('kutu görüntü alanından büyükse (hiç sığmıyor) sol üst köşeye hizalar', () => {
+    const box = { left: 100, top: 100, right: 1200, bottom: 900 }; // 1100x800, VIEW'dan büyük
+    const viewport = { scale: 1, x: 500, y: 500 };
+
+    const result = scrollToRevealWindow(box, viewport, VIEW);
+
+    expect(result).toEqual({ scale: 1, x: -box.left, y: -box.top });
+    // Doğrulama: kutunun sol üst köşesi artık ekranın (0,0) noktasında.
+    expect(box.left + result.x).toBe(0);
+    expect(box.top + result.y).toBe(0);
+  });
+
+  it('zoom altında dünya koordinatı ölçekle çarpılarak kaydırılır', () => {
+    const viewport = { scale: 2, x: 0, y: 0 };
+    // Dünyada 500 genişlik, 2x zoom'da ekranda 1000px — görüntü genişliği
+    // 800'den büyük, sığmıyor.
+    const box = { left: 0, top: 0, right: 500, bottom: 100 };
+
+    const result = scrollToRevealWindow(box, viewport, VIEW);
+
+    // `toBe`/`toEqual` `Object.is` kullanır ve `-0`'ı `0`'dan ayırır; `===`
+    // ayırmıyor — sol kenar zaten (0,0)'da, işaretli sıfır önemsiz.
+    expect(result.x === 0).toBe(true);
+    expect(result.y === 0).toBe(true);
+    expect(result.scale).toBe(2);
+  });
+
+  it('ölçek değişmez, yalnız x/y kaydırılır', () => {
+    const viewport = { scale: 1.5, x: 0, y: 0 };
+    const box = { left: 700, top: 50, right: 900, bottom: 200 };
+
+    const result = scrollToRevealWindow(box, viewport, VIEW);
+
+    expect(result.scale).toBe(1.5);
   });
 });

@@ -103,8 +103,18 @@ export function CanvasContent({ pickerOpen, onClosePicker }: CanvasContentProps)
 
   if (!selectedRoom) return null;
 
+  const selectedRoomId = selectedRoom.id;
+
   function handleTemplateSelect(type: TemplateType) {
     addWindow(type);
+    // Yeni pencere görüntü alanının dışında kalabilir (G10g-3, contract §7m)
+    // — `addWindow` store'u SENKRON günceller (`set` içi), bu yüzden hemen
+    // arkasından `getState()` ile TAZE odayı okuyup son (yeni eklenen)
+    // pencereyi görüntüye getiriyoruz. Yalnız BURADA, ekleme anında —
+    // seçim değişikliğinin genel bir yan etkisi değil (geri al vb. tetiklemez).
+    const freshRoom = useMeasurementStore.getState().rooms.find((room) => room.id === selectedRoomId);
+    const newWindow = freshRoom?.windows[freshRoom.windows.length - 1];
+    if (newWindow !== undefined) viewport.revealWindow(newWindow, wrapSize.width, wrapSize.height);
   }
 
   function handleWrapLayout(event: LayoutChangeEvent) {

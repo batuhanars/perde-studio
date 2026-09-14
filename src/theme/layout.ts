@@ -96,6 +96,25 @@ export const CANVAS_PADDING = {
 export const WINDOW_BOX_ASPECT_RATIO = 390 / 340;
 
 /**
+ * Seçim çerçevesinin kutu kenarlarından taşma payı (G5a, contract §7l-3) —
+ * tasarımdan (`Perde Olcu Ekrani.dc.html` satır 234:
+ * `left:-20px;top:-40px;right:-20px;bottom:-30px`, 400px genişlikli referans
+ * kutuda). Pay ASİMETRİK, tek bir sabit yanlış olurdu. Kural 7 (piksel
+ * sabitli yerleşim yok): oran olarak tutulur, `boxWidth` ile çarpılır.
+ *
+ * Burada tanımlı — `WindowFrame` çerçeveyi ÇİZMEK için, `windowLayoutGeometry`
+ * ise "Pencere Ekle" sonrası yeni pencereyi görüntüye getirmek (`scrollToRevealWindow`,
+ * G10g-3, contract §7m) için kullanıyor: kaydırma hesabı seçim payını DAHİL
+ * etmeli, yoksa çerçeve görüntü alanının kenarında kırpık kalabilir.
+ */
+export const SELECTION_INSET_RATIO = {
+  left: 20 / 400,
+  right: 20 / 400,
+  top: 40 / 400,
+  bottom: 30 / 400,
+} as const;
+
+/**
  * Dokunma hedefleri, dp cinsinden (F0-10, en az 44pt kuralı).
  *
  * Bunlar oran değil sabit dp değerdir — parmak ucu boyutu ekran çözünürlüğüyle

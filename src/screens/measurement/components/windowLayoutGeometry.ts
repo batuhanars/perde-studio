@@ -108,3 +108,82 @@ export function hitTestWindow(
 
   return fallback;
 }
+
+export interface ViewSize {
+  width: number;
+  height: number;
+}
+
+export interface EdgeInset {
+  top: number;
+  right: number;
+  bottom: number;
+  left: number;
+}
+
+/**
+ * Bir pencerenin WORLD dikdörtgeni (viewport dönüşümünden ÖNCEKİ uzayda,
+ * `hitTestWindow`teki aynı uzay) — seçim çerçevesinin taşma payı DAHİL
+ * (G10g-3, contract §7m: "kutusu (seçim payı dahil)"). `scrollToRevealWindow`
+ * bunu görüntü koordinatına çevirip görünürlüğü kontrol ediyor.
+ */
+export function windowWorldBox(
+  win: PositionedWindow,
+  boxWidth: number,
+  boxAspectRatio: number,
+  padding: { top: number; left: number },
+  selectionInset: EdgeInset
+): { left: number; top: number; right: number; bottom: number } {
+  const boxHeight = boxWidth / boxAspectRatio;
+  const left = padding.left + win.canvasPosition.x * boxWidth;
+  const top = padding.top + win.canvasPosition.y * boxWidth;
+
+  return {
+    left: left - selectionInset.left,
+    top: top - selectionInset.top,
+    right: left + BOX_WIDTH_UNITS * boxWidth + selectionInset.right,
+    bottom: top + boxHeight + selectionInset.bottom,
+  };
+}
+
+/**
+ * "Pencere Ekle" sonrası yeni pencere görüntü alanının dışındaysa VIEWPORT'U
+ * KAYDIRIR, zoom değişmez (G10g-3, contract §7m). Eksen başına BAĞIMSIZ
+ * çalışır — bir eksende kutu zaten görünüyorsa o eksene dokunulmaz:
+ *
+ * - Kutu (bu eksende) görüntü alanına SIĞIYORSA ama taşıyorsa: TAMAMI
+ *   görünecek EN KÜÇÜK kaydırma yapılır (kutu görüntü alanının kenarına
+ *   yapışır).
+ * - Kutu görüntü alanından BÜYÜKSE (hiç sığmıyor): kutunun sol/üst kenarı
+ *   görüntü alanının başına (`0`) hizalanır — usta en azından pencerenin
+ *   BAŞLANGICINI görür.
+ * - Kutu zaten tamamen görünüyorsa: değişiklik yok (aynı `x`/`y` döner).
+ *
+ * Yalnız EKLEME eyleminden çağrılır (çağıran taraf); geri al ile gelen
+ * pencere için uygulanmaz — contract'ın kendi sınırı, bu fonksiyon o ayrımı
+ * bilmiyor, yalnız "bu kutuyu göster" hesabını yapıyor.
+ */
+export function scrollToRevealWindow(
+  worldBox: { left: number; top: number; right: number; bottom: number },
+  viewport: ViewportTransform,
+  view: ViewSize
+): ViewportTransform {
+  function axis(worldMin: number, worldMax: number, viewSize: number, translate: number): number {
+    if (viewport.scale <= 0) return translate;
+
+    const size = (worldMax - worldMin) * viewport.scale;
+    if (size > viewSize) return -worldMin * viewport.scale; // hiç sığmıyor: başa hizala
+
+    const screenMin = translate + worldMin * viewport.scale;
+    const screenMax = translate + worldMax * viewport.scale;
+    if (screenMin < 0) return translate - screenMin; // soldan/üstten taşıyor
+    if (screenMax > viewSize) return translate - (screenMax - viewSize); // sağdan/alttan taşıyor
+    return translate; // zaten görünüyor
+  }
+
+  return {
+    scale: viewport.scale,
+    x: axis(worldBox.left, worldBox.right, view.width, viewport.x),
+    y: axis(worldBox.top, worldBox.bottom, view.height, viewport.y),
+  };
+}

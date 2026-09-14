@@ -5,7 +5,7 @@ import { type LayoutChangeEvent, Pressable, View } from 'react-native';
 import { AppText } from '../../../components/ui/AppText';
 import { formatMeasurement, segmentDisplayWeights, totalWidth } from '../../../domain/measurement';
 import type { Window } from '../../../domain/types';
-import { TOUCH, WINDOW_BOX_ASPECT_RATIO } from '../../../theme/layout';
+import { SELECTION_INSET_RATIO, TOUCH, WINDOW_BOX_ASPECT_RATIO } from '../../../theme/layout';
 import { SKIA_COLORS } from '../../../theme/skiaColors';
 import { HEIGHT_COLUMN_WIDTH, HeightColumn } from './HeightColumn';
 import type { Rect } from './keypadPosition';
@@ -44,20 +44,6 @@ interface WindowFrameProps {
  * (F0-10); bu değer DEV kararı, o hedefe yer açacak kadar (44 + boşluk).
  */
 const NUMBER_ROW_HEIGHT = 56;
-
-/**
- * Seçim çerçevesinin kutu kenarlarından taşma payı — tasarımdan (`Perde Olcu
- * Ekrani.dc.html` satır 234: `left:-20px;top:-40px;right:-20px;bottom:-30px`,
- * 400px genişlikli referans kutuda). Pay ASİMETRİK, tek bir `SELECTION_INSET`
- * sabiti yanlış olurdu (contract §7l-3). Kural 7 (piksel sabitli yerleşim
- * yok): oran olarak tutulur, aşağıda `boxWidth` ile çarpılır.
- */
-const SELECTION_INSET_RATIO = {
-  left: 20 / 400,
-  right: 20 / 400,
-  top: 40 / 400,
-  bottom: 30 / 400,
-} as const;
 
 /**
  * Tek pencerenin ölçekli çizimi (F0-4, F0-5, F0-6, F0-10 — contract §7e).
