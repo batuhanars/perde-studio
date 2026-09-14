@@ -22,6 +22,20 @@ export interface PositionedWindow {
   canvasPosition: CanvasPoint;
 }
 
+/**
+ * Sayfa (ekran) konumunu tuval GÖRÜNTÜ ALANINA göre YEREL konuma çevirir
+ * (G10g-1c, contract §7m "1c"). Girdi RN'in responder'dan BAĞIMSIZ tuttuğu
+ * dokunma geçmişinden gelir (`touchHistory.touchBank[...].startPageX/Y`) —
+ * `gestureState.x0/y0` DEĞİL: o yalnız `onResponderGrant`te dolu, karar
+ * anında ("1b" cihazda doğrulandı) hep `0`. `viewOrigin`, görüntü alanının
+ * `measureInWindow` ile ölçülen sayfa kökeni. Saf çıkarma ama tek yerde
+ * dursun ki `useCanvasViewport` birim karışıklığına düşmesin ve dönüşüm
+ * testlenebilsin.
+ */
+export function pageToViewPoint(pagePoint: CanvasPoint, viewOrigin: CanvasPoint): CanvasPoint {
+  return { x: pagePoint.x - viewOrigin.x, y: pagePoint.y - viewOrigin.y };
+}
+
 /** Bir pencere kutusunun genişliği, `canvasPosition` biriminde — her zaman `1` (kutular ölçeklenmiyor). */
 const BOX_WIDTH_UNITS = 1;
 

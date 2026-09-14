@@ -1,4 +1,4 @@
-import { useState } from 'react';
+import { useRef, useState } from 'react';
 import { Animated, type LayoutChangeEvent, useWindowDimensions, View } from 'react-native';
 
 import { heightPointLabel } from '../../../domain/heightPoint';
@@ -12,6 +12,7 @@ import type { Rect } from './keypadPosition';
 import { NumericKeypad } from './NumericKeypad';
 import { TemplatePicker } from './TemplatePicker';
 import { type MeasurementAxis, WindowFrame } from './WindowFrame';
+import type { CanvasPoint } from './windowLayoutGeometry';
 import { ZoomControls } from './ZoomControls';
 
 /**
@@ -74,6 +75,13 @@ export function CanvasContent({ pickerOpen, onClosePicker }: CanvasContentProps)
   const [wrapSize, setWrapSize] = useState({ width: 0, height: 0 });
   const { width: screenWidth } = useWindowDimensions();
 
+  // Görüntü alanının SAYFA kökeni (G10g-1c, contract §7m "1c") — jest
+  // ayrımının isabet testi bunu okur (`useCanvasViewport`). `useRef` ile
+  // tutuluyor: her değişiminde yeniden render tetiklemeye gerek yok, yalnız
+  // `PanResponder`ın senkron okuyabileceği güncel bir değer lazım.
+  const wrapRef = useRef<View>(null);
+  const viewOriginRef = useRef<CanvasPoint>({ x: 0, y: 0 });
+
   // Taban EKRAN genişliği, orta sütunun ölçülen genişliği (`wrapSize.width`)
   // DEĞİL (G10a, contract §7m — PM cihaz taramasında bulundu). `LAYOUT.windowBox`
   // oranı tasarımın TÜM ekran genişliğinden çıkarıldı (bkz. `layout.ts`); orta
@@ -98,6 +106,7 @@ export function CanvasContent({ pickerOpen, onClosePicker }: CanvasContentProps)
     selectedWindowId,
     boxWidth,
     padding: paddingPx,
+    viewOriginRef,
     onMoveWindow: moveWindow,
   });
 
@@ -120,10 +129,17 @@ export function CanvasContent({ pickerOpen, onClosePicker }: CanvasContentProps)
   function handleWrapLayout(event: LayoutChangeEvent) {
     const { width, height } = event.nativeEvent.layout;
     setWrapSize({ width, height });
+    // Görüntü alanının SAYFA kökeni her düzen değişiminde (panel açılıp
+    // kapanınca da — G10e) yeniden ölçülür; jest ayrımı bunu senkron okuyor
+    // (G10g-1c, contract §7m "1c").
+    wrapRef.current?.measureInWindow((x, y) => {
+      viewOriginRef.current = { x, y };
+    });
   }
 
   return (
     <View
+      ref={wrapRef}
       className="flex-1 overflow-hidden bg-surface"
       onLayout={handleWrapLayout}
       // Jest yakalayıcı TÜM GÖRÜNTÜ ALANINA bağlı, pencereleri saran içerik

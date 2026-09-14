@@ -1,4 +1,10 @@
-import { hitTestWindow, scrollToRevealWindow, windowsContentSize, windowWorldBox } from './windowLayoutGeometry';
+import {
+  hitTestWindow,
+  pageToViewPoint,
+  scrollToRevealWindow,
+  windowsContentSize,
+  windowWorldBox,
+} from './windowLayoutGeometry';
 
 const PADDING = { top: 10, right: 20, bottom: 15, left: 25 };
 const BOX_WIDTH = 100;
@@ -34,6 +40,21 @@ describe('windowsContentSize', () => {
       width: PADDING.left + 3 * BOX_WIDTH + PADDING.right, // w2: x=2 + kutu genişliği 1 = 3
       height: PADDING.top + 1.5 * BOX_WIDTH + boxHeight + PADDING.bottom,
     });
+  });
+});
+
+describe('pageToViewPoint', () => {
+  it('görüntü alanı köken (0,0)dayken sayfa noktası değişmeden döner', () => {
+    expect(pageToViewPoint({ x: 120, y: 80 }, { x: 0, y: 0 })).toEqual({ x: 120, y: 80 });
+  });
+
+  it('görüntü alanı köken kaymışsa fark alınır', () => {
+    // Sol panel açıkken görüntü alanı ekranın (240, 68)'inde başlıyor gibi.
+    expect(pageToViewPoint({ x: 300, y: 150 }, { x: 240, y: 68 })).toEqual({ x: 60, y: 82 });
+  });
+
+  it('sayfa noktası kökenin solunda/üstündeyse negatif döner', () => {
+    expect(pageToViewPoint({ x: 10, y: 10 }, { x: 240, y: 68 })).toEqual({ x: -230, y: -58 });
   });
 });
 

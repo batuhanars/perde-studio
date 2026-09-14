@@ -1,10 +1,11 @@
-import { useMemo, useRef } from 'react';
+import { type MutableRefObject, useMemo, useRef } from 'react';
 import { Animated, PanResponder } from 'react-native';
 
 import { SELECTION_INSET_RATIO, WINDOW_BOX_ASPECT_RATIO } from '../../../theme/layout';
 import {
   type CanvasPoint,
   hitTestWindow,
+  pageToViewPoint,
   type PositionedWindow,
   scrollToRevealWindow,
   windowsContentSize,
@@ -37,6 +38,21 @@ interface Viewport {
 /** Bir tek-parmak hareketinin ne yaptığına dair karar — eşik aşılınca verilir. */
 type GestureMode = 'idle' | 'pan' | 'windowDrag' | 'zoom';
 
+/**
+ * RN'in gesture responder olayına eklediği `touchHistory` — responder'dan
+ * BAĞIMSIZ tutulan dokunma geçmişi (G10g-1c, contract §7m "1c"). TS
+ * tipleri bunu tanımıyor (yalnız Flow'da var, `CoreEventTypes.js`), bu
+ * yüzden burada elle tanımlanıp olay `unknown` üzerinden cast ediliyor.
+ */
+interface TouchHistoryRecord {
+  startPageX: number;
+  startPageY: number;
+}
+interface TouchHistory {
+  indexOfSingleActiveTouch: number;
+  touchBank: readonly TouchHistoryRecord[];
+}
+
 interface UseCanvasViewportOptions {
   /** Seçili odanın pencereleri — jest ayrımı ve "SIĞDIR" bunları okur. */
   windows: readonly PositionedWindow[];
@@ -46,6 +62,13 @@ interface UseCanvasViewportOptions {
   boxWidth: number;
   /** Tuval iç boşluğu, PİKSEL (oran değil — `CanvasContent` `wrapSize` ile çarpıp veriyor). */
   padding: { top: number; right: number; bottom: number; left: number };
+  /**
+   * Görüntü alanının `measureInWindow` ile ölçülen SAYFA kökeni (G10g-1c,
+   * contract §7m "1c"). `CanvasContent` bunu `onLayout`ta (düzen/panel
+   * değişince de) güncel tutar; jest ayrımı dokunma geçmişindeki başlangıç
+   * noktasını buna göre yerel konuma çevirmek için okur.
+   */
+  viewOriginRef: MutableRefObject<CanvasPoint>;
   /** Sürükleme bitince (eşik aşıldıysa) çağrılır — `measurementStore.moveWindow`. */
   onMoveWindow: (windowId: string, position: CanvasPoint) => void;
 }
@@ -71,10 +94,31 @@ interface UseCanvasViewportOptions {
  * başladıysa `pan` (mevcut G8 davranışı); 2+ parmak her zaman `zoom`,
  * eşiksiz; eşiğin altı hiç yakalanmaz (alttaki `Pressable`lara gider —
  * ölçü kutuları, pencere seçimi, F0-10 bozulmaz). Hangi pencerenin
- * üstünde başladığı `hitTestWindow` (saf fonksiyon, testli) ile
- * hesaplanır; dokunuşun yerel konumu (`locationX/Y`) `onStartShouldSetPanResponder`de
- * yakalanıp ref'te tutulur, karar eşik aşılınca `onMoveShouldSetPanResponder`de
- * verilir (o an hâlâ geçerli tek referans noktası budur).
+ * üstünde başladığı `hitTestWindow` (saf fonksiyon, testli) ile hesaplanır.
+ *
+ * **Kök neden düzeltmesi — iki yanlış hipotez sonra (G10g-1b/1c, contract
+ * §7m).** Dokunma pencerenin kendi `Pressable`'ında başladığında responder'ı
+ * o `Pressable` alıyor, ata View'ın `onStartShouldSetPanResponder`'ı HİÇ
+ * çağrılmıyor — bu yüzden start el sıkışmasında yakalanan bir başlangıç
+ * noktasına ("1"in `locationX/Y`si, "1b"nin `gestureState.x0/y0`si)
+ * güvenilemez. "1b" ayrıca cihazda ÇÜRÜDÜ: RN'in `PanResponder.js`
+ * kaynağında (satır 296-308, 466-472) `gestureState.x0/y0` yalnız
+ * `onResponderGrant`te (responder GERÇEKTEN alındıktan SONRA) doluyor;
+ * karar anında (`onMoveShouldSetPanResponder`) hep `0`. Geçici log ile
+ * cihazda doğrulandı.
+ *
+ * **Onaylı düzeltme ("1c"):** başlangıç noktası RN'in responder'dan
+ * BAĞIMSIZ tuttuğu dokunma geçmişinden okunur —
+ * `event.touchHistory.touchBank[touchHistory.indexOfSingleActiveTouch]`nin
+ * `startPageX/startPageY`si. Bu değer capture fazında her dokunuşta
+ * güncellendiği için (`ResponderEventPlugin`), responder kimde olursa olsun
+ * doğru. Cihazda `touch.pageX − gestureState.dx` yedek yoluyla karşılaştırıldı
+ * (`dx` da capture fazında responder'dan bağımsız güncelleniyor, 8dp eşiği
+ * zaten ona dayanıyordu) — ikisi TAM AYNI değeri verdi, `touchHistory` yolu
+ * kullanıldı (PM'in tercih sırası). Görüntü alanının `measureInWindow`
+ * kökeni (`viewOriginRef`, düzen/panel değişince yeniden ölçülür)
+ * `pageToViewPoint` ile düşülür, sonuç `hitTestWindow`a verilir (o zaten
+ * zoom/ötelemeyi tersine çeviriyor).
  *
  * Diğer davranışlar (`PanResponder` + `Animated`, native modül yok, zoom
  * odak noktası, sınırlar) değişmedi.
@@ -84,6 +128,7 @@ export function useCanvasViewport({
   selectedWindowId,
   boxWidth,
   padding,
+  viewOriginRef,
   onMoveWindow,
 }: UseCanvasViewportOptions) {
   // Gerçek değerler ref'te: `Animated.Value`den senkron okuma yok, ama
@@ -117,8 +162,6 @@ export function useCanvasViewport({
 
   // Jest ayrımı durumu.
   const modeRef = useRef<GestureMode>('idle');
-  /** Son touch-down'ın görüntü alanına göre yerel konumu (hit-test anchor'ı). */
-  const grantOrigin = useRef<CanvasPoint | null>(null);
 
   const drag = useWindowDrag(onMoveWindow);
 
@@ -145,13 +188,12 @@ export function useCanvasViewport({
     () =>
       PanResponder.create({
         // Dokunmanın kendisi asla yakalanmaz: ölçü kutularına/pencere
-        // seçimine gitmeli. Yalnız hit-test için touch-down konumunu
-        // saklıyoruz — eşik aşılırsa `onMoveShouldSetPanResponder` bunu kullanır.
-        onStartShouldSetPanResponder: (event) => {
-          const touch = event.nativeEvent.touches[0];
-          grantOrigin.current = touch !== undefined ? { x: touch.locationX, y: touch.locationY } : null;
-          return false;
-        },
+        // seçimine gitmeli. Başlangıç noktası burada KAYDEDİLMEZ — dokunma
+        // pencerenin kendi `Pressable`'ında başlarsa bu handler hiç
+        // çağrılmıyor (G10g-1b/1c kök nedeni). `onMoveShouldSetPanResponder`
+        // isabet testi için dokunma geçmişini (`touchHistory`) okuyor, start
+        // el sıkışmasına bağlı değil.
+        onStartShouldSetPanResponder: () => false,
         onMoveShouldSetPanResponder: (event, gestureState) => {
           if (event.nativeEvent.touches.length >= 2) {
             modeRef.current = 'zoom';
@@ -162,11 +204,17 @@ export function useCanvasViewport({
             Math.abs(gestureState.dx) > PAN_THRESHOLD || Math.abs(gestureState.dy) > PAN_THRESHOLD;
           if (!crossedThreshold) return false;
 
+          // Başlangıç sayfa noktası: RN'in responder'dan BAĞIMSIZ tuttuğu
+          // dokunma geçmişi (G10g-1c, contract §7m "1c" — cihazda doğrulandı,
+          // `gestureState.x0/y0` karar anında hep 0 döndüğü için kullanılamaz).
+          const touchHistory = (event as unknown as { touchHistory: TouchHistory }).touchHistory;
+          const startRecord = touchHistory?.touchBank?.[touchHistory.indexOfSingleActiveTouch];
+
           const selectedId = selectedWindowIdRef.current;
           const hitId =
-            grantOrigin.current !== null
+            startRecord !== undefined
               ? hitTestWindow(
-                  grantOrigin.current,
+                  pageToViewPoint({ x: startRecord.startPageX, y: startRecord.startPageY }, viewOriginRef.current),
                   viewport.current,
                   paddingRef.current,
                   boxWidthRef.current,

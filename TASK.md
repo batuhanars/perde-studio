@@ -134,7 +134,7 @@ Alt görevler sırayla, her biri ayrı commit.
 
 #### G10g — PM cihaz doğrulamasında çıkan dört kusur (contract §7m "G10g")
 
-- [ ] Seçili pencere gerçekten sürükleniyor (dokunma noktası görüntü alanı koordinatında, dönüşüm testli)
+- [x] Seçili pencere gerçekten sürükleniyor (dokunma noktası görüntü alanı koordinatında, dönüşüm testli)
 - [x] Panel tutamakları açık/kapalı iki durumda da tuval başlığındaki öğelerin üstüne binmiyor
 - [x] Yeni eklenen pencere görüntü alanında değilse görüntü kaydırılıyor (zoom değişmez, testli)
 - [x] Müşteri adı 22 çiziliyor; `AppText` boyut çakışması kök nedeninden çözüldü
