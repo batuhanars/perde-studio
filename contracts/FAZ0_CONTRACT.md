@@ -1459,6 +1459,42 @@ matematik tek satır: çizgi konumu = `(öteleme mod aralık)` + k × aralık.
   öteleme, ölçek 0.5 ve 3).
 - Boş ekranda (G10h) ızgara yine yok.
 
+### G10k — Oda satırında ⋮ menü: Düzenle · Sil (sahibi kararı 2026-09-14)
+
+**§7m G10c ve G10d'nin oda silme kararlarını ezer.** Sahibi fark etti:
+tasarımda üst barın sağında "Siparişi Tamamla" var (satır 51); oda silme
+oraya ait değil. Uzun basma keşfedilemez. Sahibi kararı: *"3 nokta olsun,
+tıklayınca menü açılsın, düzenle ve sil olsun."*
+
+- **Satır ikonu:** kalem (`edit`) yerine `MaterialIcons` `more-vert`, **her
+  satırda** (kalem de her satırdaydı). İkon rengi ve boyutu kalemle aynı.
+  Dokunma hedefi ≥44dp.
+- **Menü:** ⋮'nin altında, satırın sağ kenarına hizalı açılan küçük uygulama
+  içi menü. Sistem `Alert` **kullanılmaz**: `Alert` ekran ortasında onay
+  penceresi gibi durur, menü gibi değil. Konum `measureInWindow` ile ölçülür
+  (§7f tuş takımıyla aynı yöntem). Ekran altına taşarsa üstte açılır. Dışına
+  dokununca ya da donanım geri tuşunda kapanır. Açıkken arka plan
+  karartılmaz, dokunmayı yutan saydam bir arka perde yeterli.
+- **İki satır**, her biri ≥48 yükseklik, ikon + metin:
+  1. `edit` · **"Adı Değiştir"** → odayı seçer ve satırı mevcut satır içi ad
+     düzenlemesine alır (G10d davranışı aynen; metin seçili gelmez).
+  2. `delete` · **"Odayı Sil"** (tehlike tonu, G10c'nin `danger` token'ları) →
+     mevcut iki adımlı onay aynen (metin: oda + içindeki ölçüler gider,
+     geri alınamaz).
+- **Görsel dil (tasarımda menü yok, sapma):** zemin beyaz, köşe 12, `1px
+  line-strong` kenar, `PanelHandle` ile aynı hafif gölge, iç boşluk 6,
+  satır metni 16/600. Genişlik içeriğe göre, en az 200. Değerler adlı sabit.
+- **Üst bardan "Odayı Sil" kalkar.** Sağ blokta yalnız "N ölçü eksik" hapı
+  kalır. Yer ileride "Siparişi Tamamla" için boş bırakılır; yer tutucu
+  **konmaz**.
+- Uzun basma **eklenmez** (sahibi istemedi).
+- Oda seçimi: satıra dokunmak odayı seçer (değişmez). ⋮'ye dokunmak odayı
+  **seçmez**, yalnız menüyü açar. "Adı Değiştir" seçilince seçer.
+- Menü açıkken satır içi düzenleme ya da tuş takımı açıksa önce onlar kapanır
+  (commit edilir); iki geçici katman üst üste binmez.
+- Saf mantık varsa (menü konumu: yukarı/aşağı açılma kararı) fonksiyona
+  çıkar, testlenir.
+
 ### G10'da OLMAYACAK
 
 Pencereyi ölçekleme ya da döndürme. Çoklu seçim. Pencereyi odalar arasında
