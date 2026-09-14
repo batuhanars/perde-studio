@@ -137,7 +137,7 @@ Alt görevler sırayla, her biri ayrı commit.
 - [ ] Seçili pencere gerçekten sürükleniyor (dokunma noktası görüntü alanı koordinatında, dönüşüm testli)
 - [x] Panel tutamakları açık/kapalı iki durumda da tuval başlığındaki öğelerin üstüne binmiyor
 - [x] Yeni eklenen pencere görüntü alanında değilse görüntü kaydırılıyor (zoom değişmez, testli)
-- [ ] Müşteri adı 22 çiziliyor; `AppText` boyut çakışması kök nedeninden çözüldü
+- [x] Müşteri adı 22 çiziliyor; `AppText` boyut çakışması kök nedeninden çözüldü
 
 ## Faz 0 kapısı — süre testi protokolü
 

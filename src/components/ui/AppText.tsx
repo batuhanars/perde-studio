@@ -1,5 +1,7 @@
 import { Text, type TextProps } from 'react-native';
 
+import { mergeTextClassName } from './textClassName';
+
 /**
  * Tipografi varyantları — contract §4: gövde metni `font-sans/medium/semibold/bold`
  * (Barlow), ölçü SAYILARI `font-num*` (Barlow Semi Condensed) ailesinde yazılır.
@@ -31,8 +33,12 @@ interface AppTextProps extends TextProps {
   variant?: Variant;
 }
 
+/**
+ * `className` bir boyut sınıfı taşıyorsa (`text-[22px]` gibi) varyantın
+ * KENDİ boyut sınıfı (`text-base` vb.) elenir — G10g-4, contract §7m; kök
+ * neden ve gerekçe `mergeTextClassName`in JSDoc'unda (`textClassName.ts`).
+ */
 export function AppText({ variant = 'body', className, ...rest }: AppTextProps) {
-  const variantClass = VARIANT_CLASSES[variant];
-  const combinedClassName = className ? `${variantClass} ${className}` : variantClass;
+  const combinedClassName = mergeTextClassName(VARIANT_CLASSES[variant], className);
   return <Text className={combinedClassName} {...rest} />;
 }
