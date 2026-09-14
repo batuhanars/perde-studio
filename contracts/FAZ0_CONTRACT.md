@@ -1270,6 +1270,21 @@ Hipotez yanlışsa gerçek nedeni bulur, düzeltmeden önce PM'e yazar. Test:
 dönüşüm saf fonksiyon (sayfa noktası + görüntü alanı kökeni + öteleme +
 ölçek → içerik noktası).
 
+**1b. Hipotez çürüdü, gerçek kök neden (dev doğruladı, PM onayladı).**
+`locationX/Y` doğru geliyor. Asıl sorun başka: dokunma pencerenin kendi
+`Pressable`'ında başlayınca responder'ı o `Pressable` alıyor ve ata View'ın
+`onStartShouldSetPanResponder`'ı **hiç çağrılmıyor**. Başlangıç noktası
+kaydedilmiyor, `onMoveShouldSetPanResponder`'da isabet testi yapılamıyor,
+mod `pan`'a düşüyor. **Onaylanan düzeltme:** başlangıç noktası start
+el sıkışmasına bağlı olmaz. `onMoveShouldSetPanResponder`'da
+`gestureState.x0/y0` (dokunmanın başladığı ekran noktası; eşik aşılana kadar
+kayan güncel nokta değil) alınır. Görüntü alanının `measureInWindow` kökeni
+düşülür, zoom/öteleme tersine çevrilir, `hitTestWindow` çağrılır. Start
+handler'daki `grantOrigin` kaydı kaldırılır; ölü yol bırakılmaz. Dönüşüm saf
+fonksiyon + test. Mevcut davranışlar bozulmaz: seçili olmayan pencereden ve
+boş alandan kaydırma, dokunma ile pencere seçimi, ölçü kutusuna dokunma
+(F0-10).
+
 **2. Panel tutamakları tuval başlığındaki öğelerin üstüne biniyor.** Açıkken
 sol tutamak "Pencere Ekle"ye yapışık, sağ tutamak "Ölçüler cm"yi kesiyor.
 Kapalıyken sol tutamak "Pencere Ekle"nin üstünde, sağdaki "cm"yi örtüyor.
@@ -1280,6 +1295,12 @@ boşluğu, tutamağın başlığa taşan genişliği + 16 olur. Sağda tasarımd
 tutamak yok). Kapalı panelde tutamak 36'nın tamamıyla içeri girdiği için
 boşluk o duruma göre hesaplanır; açık/kapalı iki durumda da hiçbir öğe
 tutamağın altında kalmaz. Değerler `layout.ts`'te adlı sabit.
+
+Sahibi ekran görüntüsüyle ayrıca teyit etti (2026-09-14): *"solda tutamak
+yanındaki butona yapışık, sağdaki soldaki yazıya yapışık, iyi durmuyor."*
+Sahibi ayrıca **panellerin varsayılan olarak açık** olmasını istedi. G10e
+bunu zaten yazıyor; PM test sırasında kapatıp bıraktığı için ekranda kapalı
+gördü. Kural değişmez: uygulama açılışında ikisi de açık (ek iş yok).
 
 **3. Yeni pencere görünen alanın dışına yerleşiyor.** Paneller açıkken (orta
 sütun ~755dp) iki pencere (365 + aralık + 365) sığmıyor, ikinci pencere sağ
@@ -1301,6 +1322,43 @@ düzeyinde düzeltir, ör. `className` boyut taşıyorsa varyantın boyut
 sınıfını eklememek. **Yeni bağımlılık eklenmez.** Düzeltmeden sonra
 `text-[..px]` kullanan diğer `AppText` çağrılarının etkilenip etkilenmediği
 listelenir (`grep`).
+
+### G10h — Oda yokken boş ekran (sahibi kararı 2026-09-14)
+
+Sahibi: *"Hiç oda yoksa sağ ve sol sidebar olmasın, sadece header olsun;
+Pencere Ekle vs. olmasın çünkü ortada oda yok. Ortada Oda Ekle butonu olsun.
+Oda eklenince tuval ve sidebarlar görünecek."*
+
+Sahibi ayrıca şu hâli **onayladı** (değiştirilmez): üst bar çalışma alanının
+adı + altında oda adı; yeni oda eklenince sol listede ad alanına otomatik
+odak.
+
+**Tasarımda boş durum yok** (11 varyantın hepsinde oda var). Değerler
+tasarımın kendi öğelerinden alınır, yeni görsel dil uydurulmaz (kural 8).
+
+- **Oda sayısı 0 iken ekranda yalnız şunlar olur:**
+  - Üst bar (G10d). Sol blok müşteri adı + "Ölçü alınıyor" (oda adı yok).
+    Sağ blok boş: hap ve oda silme görünmez.
+  - Üst barın altındaki alanın tamamı tuval zemini (`#F8FAFA`, ızgara **yok**:
+    ızgara çizim alanının işareti, çizilecek bir şey yok). Tam ortada dikey
+    blok: kısa açıklama "Henüz oda eklenmedi." (15/500, `text-muted`), altında
+    12 boşluk, altında **"Oda Ekle"** butonu.
+  - Buton sol paneldeki "Oda Ekle"nin görsel dilinde (tasarım satır 74):
+    54 yükseklik, köşe 12, `2px dashed #9CBDB9`, zemin `#F1F8F7`, metin
+    `#0B5D56` 17/700, `+` yerine `MaterialIcons` `add` (§4b). Genişlik
+    sabit değil: sol panelin "Oda Ekle" genişliğiyle aynı oran
+    (`LAYOUT.roomList`). Token yoksa tasarım hex'iyle eklenir.
+- **Görünmeyenler:** sol panel, sağ panel, iki tutamak, tuval başlık şeridi
+  ("Pencere Ekle", geri/ileri, "Ölçüler cm"), zoom kutusu, "N ölçü eksik".
+  Render edilmezler; gizli ama yer kaplayan öğe bırakılmaz.
+- **Butona basınca:** mevcut `addRoom` akışı aynen çalışır (G1b): `Oda 1`
+  oluşur ve seçilir. Tam ekran düzen gelir, iki panel **açık** (G10e
+  varsayılanı). Sol listedeki yeni satır otomatik odaklanır, metin seçili gelir.
+  Klavye açılır.
+- **Son oda silinince** ekran bu boş duruma döner. Panel açık/kapalı durumu
+  sıfırlanır: bir sonraki oda eklendiğinde ikisi yine açık gelir.
+- Boş durum ile tam düzen arasındaki karar tek yerde, oda sayısından
+  türetilir (`rooms.length === 0`); ayrı bir bayrak tutulmaz.
 
 ### G10'da OLMAYACAK
 
