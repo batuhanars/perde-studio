@@ -106,6 +106,11 @@
 - [x] Pencere hattı tek `Path`: köşeler birleşik, dış ⊓ parçalar gövde kenarıyla hizalı
 - [x] Seçim çerçevesi tasarımdaki payla (kutu genişliğine oranlı, asimetrik)
 
+#### G9b — PM cihaz doğrulamasında çıkan iki kusur (contract §7l "G9b")
+
+- [x] "N ölçü eksik" hapı şeritte dikeyde ortalı (`self-start` kaldırıldı)
+- [x] ⊓ parçalar arasında görünür 2px boşluk (dış yüzler arası), saf fonksiyon + testi
+
 ## Faz 0 kapısı — süre testi protokolü
 
 > Kaynak: isterler §2 "Faz 0 kabul kriterleri". Bu, o kriterlerin sahada

@@ -2,6 +2,7 @@ import { Group, Path, Skia } from '@shopify/react-native-skia';
 
 import { SKIA_COLORS } from '../../../theme/skiaColors';
 import type { BodyRect } from './productLayerGeometry';
+import { edgeStubWalls } from './windowOutlineGeometry';
 
 /** Pencere hattının kalınlığı (contract §7e: "pencere hattı 2px"). */
 export const OUTLINE_STROKE = 2;
@@ -44,6 +45,13 @@ interface WindowOutlineProps {
  *    İKİ yanından düşülüyordu, oysa payın yeri yalnız parçalar ARASI. Bu,
  *    ilk parçanın sol duvarını ve son parçanın sağ duvarını gövde kenarından
  *    1px içeri kaydırıyor, üst köşelerde basamak yapıyordu.
+ *
+ * **Aradaki 2px boşluk görünmüyordu (G9b-b, PM cihaz doğrulaması).** Yukarıdaki
+ * düzeltme payı merkezler arasında `GAP/2` bırakıyordu, ama 2px'lik hat
+ * merkezin iki yanına `STROKE/2` taştığı için görünen boşluk sıfırlanıyordu.
+ * Doğru duvar merkezleri (`GAP/2 + STROKE/2`) `windowOutlineGeometry.ts`teki
+ * saf `edgeStubWalls`te hesaplanır ve test edilir — Skia importu olan bu
+ * dosyayı test etmek gerekmesin diye ayrı tutuldu.
  */
 export function WindowOutline({ body, segmentBoundaries, stubTop }: WindowOutlineProps) {
   const bodyPath = Skia.Path.Make();
@@ -53,18 +61,11 @@ export function WindowOutline({ body, segmentBoundaries, stubTop }: WindowOutlin
   bodyPath.lineTo(body.right, body.top);
 
   const stubPath = Skia.Path.Make();
-  for (let index = 0; index + 1 < segmentBoundaries.length; index += 1) {
-    const isFirst = index === 0;
-    const isLast = index + 2 === segmentBoundaries.length;
-    // Boşluk payı YALNIZ parçalar arasında: dış kenarlar gövdeye yapışır.
-    const left = segmentBoundaries[index] + (isFirst ? 0 : EDGE_STUB_GAP / 2);
-    const right = segmentBoundaries[index + 1] - (isLast ? 0 : EDGE_STUB_GAP / 2);
-    if (right <= left) continue;
-
-    stubPath.moveTo(left, body.top);
-    stubPath.lineTo(left, stubTop);
-    stubPath.lineTo(right, stubTop);
-    stubPath.lineTo(right, body.top);
+  for (const stub of edgeStubWalls(segmentBoundaries, EDGE_STUB_GAP, OUTLINE_STROKE)) {
+    stubPath.moveTo(stub.left, body.top);
+    stubPath.lineTo(stub.left, stubTop);
+    stubPath.lineTo(stub.right, stubTop);
+    stubPath.lineTo(stub.right, body.top);
   }
 
   return (

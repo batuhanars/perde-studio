@@ -34,7 +34,7 @@ export function MissingSummary() {
   if (text === null) return null;
 
   return (
-    <View className="flex-row items-center gap-2.5 self-start rounded-full border border-eksik-border bg-eksik-bg-alt px-4 py-2">
+    <View className="flex-row items-center gap-2.5 rounded-full border border-eksik-border bg-eksik-bg-alt px-4 py-2">
       <View
         className="items-center justify-center rounded-full bg-eksik-border"
         style={{ width: BADGE_SIZE, height: BADGE_SIZE }}
