@@ -1,8 +1,9 @@
-import { View } from 'react-native';
+import { type ViewStyle, View } from 'react-native';
 
 import { AppText } from '../../../components/ui/AppText';
 import { formatMeasurement } from '../../../domain/measurement';
 import type { Measurement } from '../../../domain/types';
+import { CHIP_COLORS } from '../../../theme/chipColors';
 import { TOUCH } from '../../../theme/layout';
 
 /** Kutunun alt sınır genişliği (tasarım satır 116: `min-width:52px`). */
@@ -21,6 +22,75 @@ export const CHIP_MIN_OUTER_WIDTH = CHIP_MIN_WIDTH + CHIP_RING_WIDTH;
 
 /** Vurgu şeridinin kalınlığı (tasarım satır 116/149: `3px solid #7FB6B0`). */
 const ACCENT_THICKNESS = 3;
+
+/** Dolu kutunun vurgusuz üç kenarının kalınlığı (tasarım: `1px chip-border`). */
+const FILLED_BORDER_WIDTH = 1;
+
+/** Boş (kehribar) kutunun dört kenarının kalınlığı (tasarım: `2px eksik-border`). */
+const EMPTY_BORDER_WIDTH = 2;
+
+/**
+ * Kutunun kenar/gölge stili — dolu ve boş durum İKİSİ de burada, TEK
+ * fonksiyonda üretiliyor (G10i-1, contract §7m: "sahibi buldu" gerilemesi).
+ *
+ * Kök neden (PM tespiti, cihazda doğrulandı): önceki kod dolu durumda
+ * `borderBottomWidth/Color` (ya da `Left`) + `elevation`/`shadow*`ı inline
+ * veriyordu, boş durumda bu alanları HİÇ vermiyordu (`undefined` ya da
+ * obje dışı). Android native tarafı stil değişince eksik bırakılan kenar
+ * özelliğini SIFIRLAMIYOR — dolu hâlin kenar genişliği/gölgesi boş kutuya
+ * (ölçü silinince) taşıyordu. Kural: durum değişince görünümü değişen HER
+ * kenar özelliği (dört kenarın genişliği + rengi, `elevation`, `shadowOpacity`)
+ * iki durumda da AÇIKÇA verilir — burada ikisi de aynı obje şeklinde,
+ * hiçbiri atlanmadan dönüyor.
+ *
+ * Kenar kalınlık/renkleri TEK kaynaktan (buradan, inline) geliyor —
+ * `MeasurementChip`in className'i artık kenar rengi/genişliği taşımıyor,
+ * aynı özelliği iki yerden vermek (className + inline) az önceki gerilemenin
+ * bir başka biçimi olurdu.
+ */
+function getChipStyle(empty: boolean, accent: 'bottom' | 'left'): ViewStyle {
+  const base: ViewStyle = { minWidth: CHIP_MIN_WIDTH, minHeight: TOUCH.rowMin };
+
+  if (empty) {
+    return {
+      ...base,
+      borderTopWidth: EMPTY_BORDER_WIDTH,
+      borderRightWidth: EMPTY_BORDER_WIDTH,
+      borderBottomWidth: EMPTY_BORDER_WIDTH,
+      borderLeftWidth: EMPTY_BORDER_WIDTH,
+      borderTopColor: CHIP_COLORS.emptyBorder,
+      borderRightColor: CHIP_COLORS.emptyBorder,
+      borderBottomColor: CHIP_COLORS.emptyBorder,
+      borderLeftColor: CHIP_COLORS.emptyBorder,
+      // Boş kutuda tasarımda gölge yok — `elevation`/`shadowOpacity` sıfır,
+      // ama alan yine de AÇIKÇA veriliyor (kural budur, eksik bırakılmaz).
+      shadowColor: CHIP_COLORS.shadow,
+      shadowOffset: { width: 0, height: 1 },
+      shadowOpacity: 0,
+      shadowRadius: 2,
+      elevation: 0,
+    };
+  }
+
+  return {
+    ...base,
+    borderTopWidth: FILLED_BORDER_WIDTH,
+    borderRightWidth: FILLED_BORDER_WIDTH,
+    borderBottomWidth: accent === 'bottom' ? ACCENT_THICKNESS : FILLED_BORDER_WIDTH,
+    borderLeftWidth: accent === 'left' ? ACCENT_THICKNESS : FILLED_BORDER_WIDTH,
+    borderTopColor: CHIP_COLORS.border,
+    borderRightColor: CHIP_COLORS.border,
+    borderBottomColor: accent === 'bottom' ? CHIP_COLORS.accent : CHIP_COLORS.border,
+    borderLeftColor: accent === 'left' ? CHIP_COLORS.accent : CHIP_COLORS.border,
+    // Tasarım: `box-shadow:0 1px 2px rgba(20,32,31,.06)`. Hedef Android
+    // olduğu için `elevation` de veriliyor.
+    shadowColor: CHIP_COLORS.shadow,
+    shadowOffset: { width: 0, height: 1 },
+    shadowOpacity: 0.06,
+    shadowRadius: 2,
+    elevation: 1,
+  };
+}
 
 /**
  * Sayı boyutları. `lg` tasarımın genişlik kutusundan birebir (satır 117:
@@ -79,31 +149,10 @@ export function MeasurementChip({ value, accent, numberSize, selected }: Measure
       <View
         className={
           empty
-            ? 'items-center justify-center rounded-[10px] border-2 border-eksik-border bg-eksik-bg px-2'
-            : 'items-center justify-center rounded-lg border border-chip-border bg-white px-2'
+            ? 'items-center justify-center rounded-[10px] bg-eksik-bg px-2'
+            : 'items-center justify-center rounded-lg bg-white px-2'
         }
-        style={
-          empty
-            ? { minWidth: CHIP_MIN_WIDTH, minHeight: TOUCH.rowMin }
-            : {
-                minWidth: CHIP_MIN_WIDTH,
-                minHeight: TOUCH.rowMin,
-                // Vurgu şeridi: tek kenarın kalınlığı ve rengi değişir,
-                // diğer üç kenar className'den gelen 1px `chip-border`
-                // olarak kalır. Boş (kehribar) kutuda tasarımda vurgu yok.
-                borderBottomWidth: accent === 'bottom' ? ACCENT_THICKNESS : undefined,
-                borderBottomColor: accent === 'bottom' ? '#7FB6B0' : undefined,
-                borderLeftWidth: accent === 'left' ? ACCENT_THICKNESS : undefined,
-                borderLeftColor: accent === 'left' ? '#7FB6B0' : undefined,
-                // Tasarım: `box-shadow:0 1px 2px rgba(20,32,31,.06)`. Hedef
-                // Android olduğu için `elevation` de veriliyor.
-                shadowColor: '#14201F',
-                shadowOffset: { width: 0, height: 1 },
-                shadowOpacity: 0.06,
-                shadowRadius: 2,
-                elevation: 1,
-              }
-        }
+        style={getChipStyle(empty, accent)}
       >
         <AppText
           variant="measurement"
