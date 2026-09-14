@@ -1058,6 +1058,197 @@ parçada ters aralık üretilmez.
 Köşe tutamakları (§7g kararı duruyor). Başka görsel ayar — sahibinin
 işaret etmediği bir şey "bu arada" düzeltilmez, PM'e not olarak bildirilir.
 
+## 7m. G10 — Tuval davranışı, silme, paneller, üst bar (sahibi kararı 2026-09-14)
+
+**Bu bölüm kapsam genişlemesidir** (G8 gibi). Sahibi cihaz ekranını
+kullanırken istedi; üç soruda seçeneklerden seçti. Aşağıdaki kararlar
+§7b, §7b-2 (G1c), §7c ve §7k'nin ilgili satırlarını **ezer**; ezilen yer
+her alt başlıkta yazılı.
+
+Alt görevler **sırayla**, her biri **ayrı commit**. Birinin yarısında
+contract'la çelişki çıkarsa dur, PM'e dön; sonrakine geçme.
+
+### G10a — İki görsel kusur (PM cihaz taramasında buldu)
+
+1. **Pencere kutusu gereğinden küçük.** `LAYOUT.windowBox.ratio = 390/1366`
+   tasarımın **tüm ekran** genişliğine oran, ama `CanvasContent` onu orta
+   sütunun genişliğine (`wrapSize.width`) uyguluyor. 1280dp tablette ham
+   değer 215 çıkıp `min` 270'e kırpılıyor; doğrusu ~365. Düzeltme: taban
+   `useWindowDimensions().width`. Yan etki istenen bir şey: paneller
+   kapanınca (G10e) pencere boyu değişmez, yalnız yer açılır. G9'daki seçim
+   çerçevesi payı `boxWidth`'e oranlı, kendiliğinden büyür. Taşma hesabını
+   1280x800 dp ve `max` 510 için yeniden yap, commit gövdesine yaz.
+2. **Satır içi metin alanı klavye kapanınca odakta kalıyor.** "Oda Ekle"
+   sonrası geri tuşuyla klavye kapatılınca başlık seçili (vurgulu) kalıyor,
+   çünkü `TextInput` blur olmuyor. Kural: satır içi ad alanları
+   `Keyboard` `keyboardDidHide` olayında blur olur ve düzenleme commit
+   edilir. Bu kural G10d'deki yeni alanlara da uygulanır.
+
+### G10b — Geri al / ileri al yalnız oda içinde çalışır (§7k'yi ezer)
+
+Sahibi: *"oda ekleme çıkarmayı etkilemesin, oda içindeki pencere, perde,
+ölçüler etkilensin, tamamen tuval özelinde çalışsın."*
+
+- Geçmiş **oda başına** tutulur (`historyByRoom: Record<roomId, {past,
+  future}>` ya da eşdeğeri). Anlık görüntü = o odanın `Room` nesnesi +
+  `selectedWindowId`.
+- Geri/ileri **yalnız seçili odanın** yığınında çalışır. A odasında geri al,
+  B odasındaki değişikliği asla geri almaz. Oda değiştirip dönünce o odanın
+  geçmişi yerinde durur.
+- **Geçmişe GİRMEYEN oda düzeyi eylemler:** `addRoom`, `removeRoom`,
+  `renameRoom`, `selectRoom`, dosya adı (G10d). Oda silinince o odanın
+  geçmişi de silinir. **Oda silme artık geri alınamaz**, bu yüzden
+  G1c'nin iki adımlı onayı korunur (G10c).
+- Oda içindeki bütün eylemler (pencere ekle/sil/taşı, parça, ölçü, perde,
+  işaret) geçmişe girer. §7k'nin kuralları aynen sürer: no-op yazılmaz,
+  50 adım sınırı **oda başına**, yeni değişiklik ileri yığınını boşaltır.
+- Düğmelerin etkinliği seçili odanın yığınından okunur. Oda seçili değilse
+  ikisi de pasif.
+- Mevcut geçmiş testleri bu modele göre güncellenir. Yeni testler: iki oda
+  arasında izolasyon; oda ekle/sil/yeniden adlandır geçmişe yazmıyor; silinen
+  odanın geçmişi gidiyor.
+
+### G10c — Pencere silme, oda silme, kalem yalnız ad (§7b-2'yi ezer)
+
+**Pencere silme (yeni, daha önce hiç yoktu).** Tasarımdaki yerinde: sağ
+panelin başlık satırı (satır 361-365). 56 yükseklik, iç boşluk `0 14 0 30`,
+altta `1px` ayraç. Solda seçili pencerenin adı (20/700, "Pencere N",
+sıra numarasından). Sağda 44x44 çöp kutusu düğmesi: köşe 10, kenar
+`#EBD3D3`, zemin `#FDF5F5`, ikon `#B3453F`. Bu renkler için
+`tailwind.config.js`'te tehlike tonu token'ı yoksa tasarım hex'iyle eklenir
+(§4b: hex bileşene yazılmaz). İkon `MaterialIcons` `delete`.
+- Dokununca `Alert`: başlık "Pencereyi Sil", metin pencerenin **ve içindeki
+  ölçülerin/perdelerin** gideceğini söyler. Seçenekler "Sil" (destructive) ·
+  "Vazgeç".
+- Silme **geri alınabilir** (oda içi eylem, G10b). Silinince seçim kalkar.
+- Store: `removeWindow(windowId)`, `preserveIdentity` kuralına uyar, testli.
+
+**Oda silme, üst barda** (G10d). "Odayı Sil" düğmesi: 48 yükseklik, köşe
+12, pencere silmeyle aynı tehlike tonu, `delete` ikonu + metin. **G1c'nin
+iki adımlı onayı aynen taşınır**; metin oda ve içindeki ölçülerin gideceğini
+söyler. Artık geri alınamadığı için onay metnine bu da eklenir.
+
+**Kalem yalnız ad düzenler.** Sahibi: *"Oda listesindeki kalem ikonu sadece
+başlık düzenleme olsun."* G1c'nin üç seçenekli `Alert`i kalkar. Kaleme
+dokunmak odayı seçer ve o satırı doğrudan ad düzenleme moduna alır (G10d).
+
+Uzun basma ile silme **eklenmez**. Sahibi uzun basmayı beklediğini söyledi,
+ama iki görünür düğme bu ihtiyacı karşılıyor. Gizli bir jest ikinci bir yol
+olup keşfedilemez kalırdı.
+
+### G10d — Üst bar ve dosya adı (§7c'yi kısmen ezer)
+
+Sahibi seçti: **düzenlenebilir dosya adı**. Tasarımın üst barı (satır 35-52)
+geri geliyor, Faz 0'a ait olmayan öğeleri yine yok.
+
+- **68 yükseklik**, zemin beyaz (`surface`), altta `1px line-strong`, iç
+  boşluk yatay 20. Tam genişlik: üç panelin **üstünde**, sol paneli de
+  kapsar.
+- **Sol blok**, dikey, aralık 1:
+  - Dosya adı: 22/700, dokununca yerinde düzenlenir (`RoomTitle`'ın
+    mevcut deseni). Varsayılan **"Yeni Sipariş"**; boş bırakılırsa bu değer
+    geri gelir. Store'da oda dışı tek bir alan, RAM'de, **geçmişe girmez**.
+    Dokunma hedefi üst barın tüm yüksekliği.
+  - Alt satır salt okunur: `Ölçü alınıyor · {seçili oda adı}` (13/500,
+    `text-muted`). Oda seçili değilse yalnız "Ölçü alınıyor".
+- **Sağ blok**, yatay, aralık 12: "N ölçü eksik" hapı (`MissingSummary`,
+  değişmeden taşınır) · "Odayı Sil" düğmesi (G10c). Oda seçili değilse
+  ikisi de görünmez.
+- **Yok (§7c geçerli):** geri oku, müşteri adı, çevrimdışı rozeti,
+  "Siparişi Tamamla". Sahte müşteri adı ya da sipariş numarası **yazılmaz**.
+
+**Oda başlık şeridi kalkar, oda adı listede düzenlenir** (§7b'yi ezer). Üst
+bar gelince oda adı iki yerde görünecekti. §7c'nin kuralı "düzenlenebilir
+olan kazanır" diyor. Sahibinin kalemi "ad düzenleme" yapması, düzenlenebilir
+yeri listeye bağlıyor. Bu yüzden:
+- `MeasurementScreen`'deki 68'lik oda şeridi (`RoomTitle` + hap) kaldırılır.
+  Dikey alan değişmez: 68 üst bar + 64 tuval başlığı.
+- Oda satırı düzenleme modunda `TextInput` olur (aynı satır yüksekliği).
+  Blur, gönder ya da klavye kapanınca commit edilir (G10a-2). Boş ad
+  `Oda N`'e döner (G1b kuralı).
+- "Oda Ekle" sonrası **yeni satır** otomatik odaklanır, metin baştan sona
+  seçili gelir (G1b'nin cihaz bulgusu: ilk tuş vuruşu eski ada eklenmesin).
+  Kalemden girilen düzenlemede metin seçili gelmez.
+- `RoomTitle.tsx` artık kullanılmıyorsa silinir, ölü dosya bırakılmaz.
+
+**Faz 1 notu (karar değil, kaybolmasın):** dosya adı §7c'deki açık soru
+1'in (`siparis`in adı yok) Faz 0 cevabı gibi duruyor. Faz 1'de hangi
+tabloya bağlanacağı orada kararlaştırılır. Buradaki alan sadece RAM.
+
+### G10e — Sol ve sağ panel açılıp kapanır
+
+Tasarımda sağ panel için var ("Panel Kapalı" varyantı, satır 355-357,
+910-913). Sol panel aynı desenle aynalanır.
+- **Tutamak:** 36x56, köşe 10, beyaz, `1px line-strong`, hafif gölge.
+  Panelin tuvale bakan kenarının üst kısmında (tasarımda `top:16`), kenarı
+  18 taşacak şekilde ortalanmış. İkon `MaterialIcons` `chevron-left` /
+  `chevron-right`: açıkken panelin kapanacağı yönü, kapalıyken açılacağı
+  yönü gösterir (§4b: `›` karakteri kullanılmaz).
+- **Tasarımdan sapma:** tasarımda kapalı panelin tutamağı ekran kenarında
+  yarı yarıya dışarıda kalıyor (18 görünür). Bu 44dp hedefini bozar (F0-10).
+  Kapalıyken tutamak **tamamen ekranda** durur, dokunma hedefi en az 44x56.
+- Kapalı panelin genişliği 0. Tuval kalan alanı doldurur, pencere boyu
+  değişmez (G10a-1). Animasyon zorunlu değil; eklenirse 200ms'yi geçmez ve
+  native modül gerektirmez.
+- Durum UI durumudur: RAM, geçmişe girmez, varsayılan ikisi de açık.
+- Tuş takımı ve seçiciler panel durumundan etkilenmemeli (`measureInWindow`
+  zaten gerçek konumu okuyor). Cihazda PM doğrular.
+
+### G10f — Seçili pencereyi sürükleyip taşıma (§7k kilitli kararını ezer)
+
+§7k "pencereyi parmakla taşıma yok" diyordu. Sahibi açtı: *"hangisini
+seçtiysem o hareket etsin."* §7k'nin asıl gerekçesi (pencereyi tek tek
+**ölçeklemek** F0-10'u bozar) hâlâ geçerli. **Ölçekleme yine yok, yalnız
+konum.** Kural 3 de bozulmuyor: taşıma bir çizim değil, pencerenin tuvaldeki
+yeri. Ölçüler ve şablon aynen parametrik kalıyor.
+
+- **Sahibinin bulduğu kök neden (2026-09-14).** Kaydırma/zoom jesti şu an
+  bütün tuval görüntü alanına değil, **pencereleri saran içerik
+  kapsayıcısına** bağlı. Sonuç: kapsayıcı dışındaki boş alana dokunup
+  sürüklemek hiçbir şey yapmıyor. Kapsayıcıya denk gelen hareket ise bütün
+  pencereleri birlikte kaydırıyor; usta bunu "pencereyi taşıyorum ama hepsi
+  gidiyor" diye yaşıyor. **Düzeltme:** jest yakalayıcı, ızgaranın çizildiği
+  **tüm görüntü alanına** (tuval başlık şeridinin altı, zoom kutusu hariç)
+  bağlanır. İçerik kapsayıcısı dokunma yakalamaz. Hangi pencerenin üstünde
+  başladığı dokunma noktasından, pencerelerin mutlak konumlarıyla hesaplanır
+  (saf fonksiyon, testli: zoom/ötelemeyle dönüştürülmüş nokta → pencere id ya
+  da `null`).
+- **Jest ayrımı.** Seçili pencerenin üstünde başlayan tek parmak hareketi
+  8dp eşiğini geçince **yalnız o pencereyi** taşır. Seçili olmayan
+  pencerenin ya da boş alanın üstünde başlayan hareket tuvali kaydırır
+  (mevcut G8 davranışı). İki parmak her zaman zoom. Eşiğin altı dokunmadır:
+  ölçü kutuları ve pencere seçimi bozulmaz (F0-10).
+- **Konum veri, geri alınabilir** (sahibi seçti). `Window`'a
+  `canvasPosition: { x: number; y: number }` eklenir. Değer **pencere kutusu
+  genişliği biriminde**, tuval içeriğinin sol üst köşesinden (iç boşluk
+  sonrası) ölçülür. Kural 7: dp saklanmaz, farklı tablette aynı yerleşim
+  çıkar. Bu **veri modeli değişikliği** ve sahibi onayladı. §2b eşleme
+  tablosuna Faz 1 için not düşülür.
+- **Yerleşim flex'ten mutlak konuma geçer.** Pencereler `canvasPosition ×
+  boxWidth` ile mutlak konumlanır. Yeni pencere en sağdaki pencerenin sağına,
+  tasarımın aralığıyla yerleşir: `x = maxRight + 96/390`, `y = 0`. İlk pencere
+  `(0, 0)`. Bu hesap saf fonksiyon, testli. Şablon seçicinin yaptığı ekleme
+  bu fonksiyonu kullanır.
+- **Geçmişe tek kayıt.** Sürükleme sırasında konum yerel `Animated` değerde
+  tutulur, her karede store'a yazılmaz. Parmak kalkınca tek
+  `moveWindow(windowId, position)` çağrılır. Hareket eşiği geçmediyse çağrı
+  yok (no-op kuralı).
+- **Zoom altında doğru.** Parmak deltası geçerli ölçeğe bölünür, pencere
+  parmağın altında kalır.
+- Çakışma engeli yok, mıknatıs/ızgaraya yapışma yok, sınır yok (uydurulmaz).
+  Seçili pencere diğerlerinin **üstünde** çizilir.
+- "SIĞDIR" içerik sınırını pencerelerin **gerçek konumlarından** hesaplar.
+- Tuş takımı konumu (`measureInWindow`) taşınan pencerede de doğru olmalı.
+  Cihazda PM doğrular.
+- Testler: `nextWindowPosition` (boş oda, tek pencere, taşınmış pencereler
+  arasında en sağ), `moveWindow` geçmişe tek adım, aynı konuma taşıma no-op.
+
+### G10'da OLMAYACAK
+
+Pencereyi ölçekleme ya da döndürme. Çoklu seçim. Pencereyi odalar arasında
+taşıma. Uzun basma menüleri. Panel genişliğini sürükleyerek ayarlama. Dosya
+adının kalıcılığı. Üst barda Faz 1 öğeleri (§7c).
+
 ## 8. Açık sorular — dev karar VERMEZ, PM'e yönlendirir
 
 - [x] ~~**Yükseklik nokta sayısı.**~~ G5b araştırmasıyla kapandı: nokta parçaya

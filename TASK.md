@@ -114,6 +114,23 @@
 - [x] "N ölçü eksik" hapı şeritte dikeyde ortalı (`self-start` kaldırıldı)
 - [x] ⊓ parçalar arasında görünür 2px boşluk (dış yüzler arası), saf fonksiyon + testi
 
+### G10 — Tuval davranışı, silme, paneller, üst bar (sahibi kararı 2026-09-14, contract §7m)
+
+Alt görevler sırayla, her biri ayrı commit.
+
+- [ ] **G10a** Pencere kutusu genişliği ekran genişliğinden (orta sütundan değil)
+- [ ] **G10a** Satır içi ad alanları klavye kapanınca blur + commit
+- [ ] **G10b** Geri al / ileri al oda başına; oda ekle/sil/adlandır geçmişe girmez (testli)
+- [ ] **G10c** Sağ panel başlığında "Pencereyi Sil" (onaylı, geri alınabilir, `removeWindow` testli)
+- [ ] **G10c** Kalem yalnız ad düzenler; üç seçenekli Alert kalkar
+- [ ] **G10d** Üst bar 68: düzenlenebilir dosya adı + "Ölçü alınıyor · oda", sağda hap + "Odayı Sil" (iki adımlı onay)
+- [ ] **G10d** Oda başlık şeridi kalkar; oda adı listedeki satırda düzenlenir, "Oda Ekle" sonrası yeni satır odaklı
+- [ ] **G10e** Sol ve sağ panel tutamakla açılır/kapanır; kapalı tutamak tamamen ekranda, ≥44dp
+- [ ] **G10f** Jest yakalayıcı tüm tuval görüntü alanında (içerik kapsayıcısında değil); boşluktan sürükleme tuvali kaydırır
+- [ ] **G10f** Seçili pencere sürüklenir, diğerleri ve boş alan tuvali kaydırır
+- [ ] **G10f** `Window.canvasPosition` (kutu genişliği biriminde), mutlak yerleşim, `nextWindowPosition` testli
+- [ ] **G10f** Taşıma geçmişe tek adım, zoom altında doğru, SIĞDIR gerçek konumlardan
+
 ## Faz 0 kapısı — süre testi protokolü
 
 > Kaynak: isterler §2 "Faz 0 kabul kriterleri". Bu, o kriterlerin sahada
