@@ -4,6 +4,9 @@
 > (tuval kabuğu, zoom, geri al/ileri al). 155 test geçiyor, depo temiz, `main`
 > push edildi, hepsi cihazda doğrulandı.
 >
+> **2026-09-14:** G9 + G9b görsel düzeltmeleri (sahibinin işaret ettiği üst şerit,
+> pencere hattı, seçim çerçevesi) kapandı, PM cihazda doğruladı. 159 test.
+>
 > **Sıradaki adım kod DEĞİL.** Contract §1 ve CLAUDE.md: kod durur, ustayla
 > kronometreli süre testi yapılır. O kapı geçilmeden Faz 1'e başlanmaz.
 >

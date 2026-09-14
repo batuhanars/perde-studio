@@ -980,6 +980,84 @@ Kaydırma sınırı yok (içerik görüntü alanından çıkarılabilir; "SIĞDI
 getirir). Zoom seviyesi kalıcı değil (Faz 0'da kalıcılık yok). Pencereyi
 parmakla taşıma/yeniden boyutlandırma yok — yukarıdaki kilitli karar.
 
+## 7l. G9 — Görsel düzeltmeler (sahibi işaret etti 2026-09-11)
+
+Yeni işlev YOK. Sahibinin ekran görüntüsünde gördüğü üç bozukluk. Önceki
+session üçüne de başlamış, yarıda kesilmiş: değişiklikler çalışma ağacında
+commit edilmemiş duruyor ve `tsc` kırık. **Dev sıfırdan yazmaz; mevcut
+diff'i (`git diff`) okur, doğrular, eksiğini tamamlar.**
+
+### 1. Üst şerit yüksekliği — diff'te tamam, yalnız doğrula
+
+`MeasurementScreen` üst şeridi `minHeight: TOUCH.buttonMin` (52) yerine
+`height: 68` (tasarım satır 33). 40'lık kehribar "N ölçü eksik" hapı
+şeride sıkışıp ekranın üstüne yapışık görünüyordu.
+
+### 2. Pencere hattı — diff'te tamam, yalnız doğrula
+
+`WindowOutline` her kenarı ayrı `Line` yerine **tek `Path`** ile çizer
+(gövde: sol+alt+sağ bir yol; ⊓ parçalar ikinci yol), `strokeJoin="miter"`.
+Sebep: `Line` düz uçla bitiyor, köşede kalınlık kadar çentik kalıyordu.
+Parça sınırları `segmentBoundaries` (n parça → n+1 x değeri); 2px boşluk
+payı **yalnız iç sınırlara** uygulanır, ilk parçanın sol ve son parçanın
+sağ duvarı gövde kenarıyla aynı x'te. Parçasız pencerede liste boş, üst
+kenar çizilmez. `EDGE_STUB_GAP` hâlâ `WindowOutline`'da kullanılıyor mu
+kontrol et; kullanılmayan export bırakma.
+
+### 3. Seçim çerçevesi payı — YARIM, tamamlanacak
+
+Çerçeve şu an pencere kutusunun tam kenarına oturuyor, toplam etiketine ve
+ölçü çiplerine değiyor. Tasarım (`Perde Olcu Ekrani.dc.html` satır 234)
+400px genişliğindeki kutuyu şu payla sarıyor:
+
+| kenar | tasarım | oran (kutu genişliğine) |
+|---|---|---|
+| sol / sağ | 20px | 20/400 |
+| üst | 40px | 40/400 |
+| alt | 30px | 30/400 |
+
+**Kural 7 (piksel sabitli yerleşim yok):** pay sabit dp değil, `boxWidth`
+× oran. Tek bir `SELECTION_INSET` sabiti YANLIŞ (tasarım asimetrik); oranlar
+adlı bir sabit nesnede, kaynak satırıyla yorumlanır. Çerçeve kutunun
+**sağındaki yükseklik sütununu da** kapsar — bizim kutumuz sütunu zaten
+içeriyor (tasarım satır 291'deki `right:-84` sütun kutu dışında olduğu
+içindi, burada geçerli değil).
+
+Taşma: pay tuval iç boşluğundan (`CANVAS_PADDING`, üst 56/1024 · sol 36/1366)
+ve pencereler arası aralığın yarısından (48/1366) küçük kalmalı, yoksa
+çerçeve kırpılır ya da komşu pencereye biner. Tipik 16:10 tablette sığıyor;
+dev hesabı commit gövdesine yazar, PM cihazda doğrular. Üst üste binme ya da
+kırpılma görülürse dev değer uydurmaz, PM'e döner.
+
+### G9b — PM cihaz doğrulamasında bulunan iki kusur (2026-09-14, `f3fb637` sonrası)
+
+Seçim çerçevesi cihazda doğru (tasarımla uyumlu, kırpılma/binme yok). Diğer
+ikisi ekranda **düzelmemiş**:
+
+**a) Hap hâlâ şeridin tepesinde.** Kök neden yükseklik değil:
+`MissingSummary.tsx`'teki `self-start`, üst şeridin `flex-row items-center`
+hizasını eziyor (satır yönünde `self-start` = dikeyde üste yapış). 68
+yükseklik kalır; `self-start` kaldırılır. Başka bir üst şerit düzeni
+değişikliği yapılmaz.
+
+**b) ⊓ parçalar arasındaki boşluk görünmüyor.** Gövde kapalı kutu gibi
+okunuyor, parça geçişinde yalnız ~4px'lik siyah bir çentik var. Kök neden:
+boşluk payı çizgi **merkezleri** arasında uygulanıyor; 2px'lik hat her yana
+1px taştığı için 2px boşluğu tamamen kapatıyor. Tasarımda (satır 119)
+parçalar `box-sizing:border-box` kenarlıklı kutular, `gap:2px` kenarlıkların
+**dış yüzleri** arasında. Doğru kural: iç sınırda sol parçanın sağ duvar
+merkezi `sınır − GAP/2 − STROKE/2`, sağ parçanın sol duvar merkezi
+`sınır + GAP/2 + STROKE/2`. Dış duvarlar gövde kenarıyla aynı x'te kalır
+(gövde merkezi zaten `STROKE/2` içeride, dış yüzler hizalı). Bu hesap saf
+fonksiyona çıkarılır ve test edilir: (1) iç sınırda görünür boşluk = GAP,
+(2) dış duvarlar gövde kenarına eşit, (3) parçasız → boş, (4) çok dar
+parçada ters aralık üretilmez.
+
+### G9'da OLMAYACAK
+
+Köşe tutamakları (§7g kararı duruyor). Başka görsel ayar — sahibinin
+işaret etmediği bir şey "bu arada" düzeltilmez, PM'e not olarak bildirilir.
+
 ## 8. Açık sorular — dev karar VERMEZ, PM'e yönlendirir
 
 - [x] ~~**Yükseklik nokta sayısı.**~~ G5b araştırmasıyla kapandı: nokta parçaya
