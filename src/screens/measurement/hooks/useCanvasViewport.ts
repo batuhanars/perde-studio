@@ -1,4 +1,4 @@
-import { type MutableRefObject, useMemo, useRef } from 'react';
+import { type MutableRefObject, useCallback, useMemo, useRef } from 'react';
 import { Animated, PanResponder } from 'react-native';
 
 import { SELECTION_INSET_RATIO, WINDOW_BOX_ASPECT_RATIO } from '../../../theme/layout';
@@ -29,7 +29,8 @@ const STEP = 1.25;
  */
 const PAN_THRESHOLD = 8;
 
-interface Viewport {
+/** `CanvasGrid`in de kullandığı ortak şekil (G10j-2, contract §7m) — dışa açık. */
+export interface Viewport {
   scale: number;
   x: number;
   y: number;
@@ -139,6 +140,18 @@ export function useCanvasViewport({
   const xAnim = useRef(new Animated.Value(0)).current;
   const yAnim = useRef(new Animated.Value(0)).current;
 
+  // Izgaranın abone listesi (G10j-2, contract §7m — §7k'nin "ızgara sabit"
+  // kararını ezen sahibi kararı 2026-09-14). `CanvasGrid` `apply()`in HER
+  // çağrısında (pan/zoom karesi) bunu dinler ve KENDİ küçük alt ağacını
+  // yeniden render eder — pencereler, panel, ekranın geri kalanı hâlâ
+  // `Animated.Value` + native transform'la hareket ediyor, React render'a
+  // GİRMİYOR (bu liste sadece ızgaraya özel). Reanimated shared value
+  // KULLANILMADI: paket kurulu olsa da (Skia'nın peer dependency'si,
+  // Faz 0 iskeletinden beri `package.json`'da) JS'te hiç kullanılmıyor ve
+  // native derlemeye ONUNLA girdiği doğrulanamıyor — contract "yeni
+  // bağımlılık/native modül gerekiyorsa DUR" diyor, güvenli taraf seçildi.
+  const gridListeners = useRef(new Set<(viewport: Viewport) => void>()).current;
+
   /** Son kare ile karşılaştırma için: pinch mesafesi ve tek parmak konumu. */
   const gesture = useRef<{ distance: number | null; lastX: number; lastY: number }>({
     distance: null,
@@ -170,7 +183,22 @@ export function useCanvasViewport({
     scaleAnim.setValue(next.scale);
     xAnim.setValue(next.x);
     yAnim.setValue(next.y);
+    gridListeners.forEach((listener) => listener(next));
   }
+
+  /** Izgaranın İLK render'ı için anlık değer (G10j-2) — `getViewport().current` zaten güncel tutuluyor. */
+  const getViewport = useCallback(() => viewport.current, []);
+
+  /** `CanvasGrid` bunu `useEffect`te çağırıp abone olur/olmaktan çıkar. */
+  const subscribeViewport = useCallback(
+    (listener: (viewport: Viewport) => void) => {
+      gridListeners.add(listener);
+      return () => {
+        gridListeners.delete(listener);
+      };
+    },
+    [gridListeners]
+  );
 
   /** Verilen ekran noktasını sabit tutarak ölçeği değiştirir. */
   function zoomAround(nextScale: number, focusX: number, focusY: number) {
@@ -388,5 +416,7 @@ export function useCanvasViewport({
     revealWindow,
     draggingWindowId: drag.draggingWindowId,
     dragOffsetStyle: drag.dragOffsetStyle,
+    getViewport,
+    subscribeViewport,
   };
 }

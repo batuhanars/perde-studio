@@ -151,9 +151,14 @@ export function CanvasContent({ pickerOpen, onClosePicker }: CanvasContentProps)
       // pencere seçimi) taplarını normal alıyor — bkz. `useCanvasViewport`.
       {...viewport.panHandlers}
     >
-      {/* Kılavuz ızgarası — görüntü alanına sabit, içerikle birlikte
-          zoom'lanmaz (tasarımda da kabın background-image'ı). */}
-      <CanvasGrid width={wrapSize.width} height={wrapSize.height} />
+      {/* Kılavuz ızgarası — tuvalle birlikte hareket eder ve ölçeklenir
+          (G10j-2, contract §7m — §7k'nin "sabit ızgara" kararını ezer). */}
+      <CanvasGrid
+        width={wrapSize.width}
+        height={wrapSize.height}
+        getViewport={viewport.getViewport}
+        subscribeViewport={viewport.subscribeViewport}
+      />
 
       {/* Kaydırma/zoom dönüşüm katmanı. */}
       <Animated.View
