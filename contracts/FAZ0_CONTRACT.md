@@ -1378,6 +1378,43 @@ tasarımın kendi öğelerinden alınır, yeni görsel dil uydurulmaz (kural 8).
 - Boş durum ile tam düzen arasındaki karar tek yerde, oda sayısından
   türetilir (`rooms.length === 0`); ayrı bir bayrak tutulmaz.
 
+### G10i — İki gerileme (2026-09-14, `b40bb1d` sonrası)
+
+PM cihazda doğruladı: boş ekran G10h'ye uygun; müşteri adı 22; tutamaklar
+tuval başlığına binmiyor. Aşağıdaki ikisi bozuk.
+
+**1. Ölçü silinince boş kutunun kenarlığı bozuluyor (sahibi buldu).** Adımlar:
+bir genişliğe ölçü gir (kutu dolu stile geçer) → kutuya dokun → tuş takımında
+"Sil" → kutu kehribar `?` olur ama kenarlığı bozuk: kenar kalınlıkları
+eşit değil, üst kenar ince ya da yok gibi. Hiç ölçü girilmemiş boş kutu
+doğru. **PM kök neden tespiti:** `MeasurementChip` dolu durumda inline
+`borderBottomWidth/Color` (ya da `Left`) + `elevation`/`shadow*` veriyor.
+Boş duruma geçerken bunları `undefined` yapıyor ya da hiç vermiyor. Android
+native görünümde **kaldırılan stil özelliği sıfırlanmaz, eski değer kalır**.
+Sonuç: dolu hâlin kenar genişlikleri ve gölgesi kehribar kutuya taşınıyor.
+**Kural:** durum değişince görünümü değişen her kenar özelliği iki durumda da
+**açıkça** verilir. Dört kenarın `border{Top,Right,Bottom,Left}Width`'i ve
+rengi, `elevation` (boşta 0), `shadowOpacity` (boşta 0). `undefined` ile
+"kaldırma" yapılmaz. className ile inline stil aynı özelliği paylaşmaz; kenar
+kalınlık/renkleri tek kaynaktan (inline) gelir. `key` ile yeniden mount
+etmek çözüm olarak **kabul edilmez**: belirtiyi saklar, kuralı kurmaz.
+Dev önce hatayı cihazda yeniden üretir, düzeltmeden sonra aynı adımlarla
+genişlik ve yükseklik kutusunda doğrular. Aynı "undefined ile stil kaldırma"
+deseni başka component'lerde varsa (`grep`) listeler, aynı kuralla düzeltir.
+
+**2. Boş ekrandan ilk oda eklenince klavye açılmıyor.** Adımlar: uygulama
+açılışı (oda yok) → ortadaki "Oda Ekle" → tam düzen geliyor, yeni satır bir
+an seçili vurgulu görünüyor ama klavye açılmıyor
+(`dumpsys input_method`: `mInputShown=false`). ~4 sn sonra satır
+düzenleme modundan çıkmış. Aynı anda ekranda LogBox uyarısı ("Open debugger
+to view warnings"). G10d'de sol panelin "Oda Ekle"sinden bu akış klavyeyi
+açıyordu. **Muhtemel ilgili yerler** (PM hipotezi, doğrulanmadı): G10h'de boş
+ekran → tam düzen geçişi, `TextInput` mount olmadan odak isteği ya da
+G10a'nın `keyboardDidHide` blur'ü yanlış anda tetikleniyor. Dev önce
+`adb logcat -s ReactNativeJS` ile uyarıyı okur ve nedeni bulur. Düzeltme
+iki yolda da çalışmalı: boş ekrandaki "Oda Ekle" ve sol paneldeki "Oda Ekle"
+(ikinci oda). Klavye açılır, metin seçili gelir.
+
 ### G10'da OLMAYACAK
 
 Pencereyi ölçekleme ya da döndürme. Çoklu seçim. Pencereyi odalar arasında
