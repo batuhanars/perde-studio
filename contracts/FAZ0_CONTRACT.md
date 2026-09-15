@@ -1543,6 +1543,44 @@ Menü açmak kapatıyor — yani kapanış yalnız o yola bağlanmış.
 **G10l'de OLMAYACAK:** satıra çift dokunuşla düzenleme, uzun basma, adın
 benzersizliği denetimi, düzenleme sırasında ⋮'nin görünürlüğünü değiştirme.
 
+#### G10m — G10l'in cihaz doğrulamasında çıkan iki şey (2026-09-15, `7dc8eb1` sonrası)
+
+G10l cihazda doğrulandı. **Düzelen:** "Adı Değiştir" artık klavyeyi açıyor
+(dev'in teşhisi — menünün `Modal`'ı kapanırken pencere odağı henüz ana ekrana
+geçmediği için `showSoftInput` sessizce düşüyordu; bir çerçeve ertelemek çözdü —
+cihazda doğrulandı, hipotez kalmadı). Düzenleme açıkken başka satıra dokunmak
+artık adı commit ediyor, yazılan metin **yanlış odaya gitmiyor** (`Oda 1A`
+commit edildi, sonraki tuş hiçbir yere yazmadı). İki yeni şey:
+
+**1. Klavye açıkken başka satıra dokunuş yutuluyor: commit ediyor ama odayı
+SEÇMİYOR.** Gözlem: Oda 1 düzenlenirken Oda 2 satırına dokunuldu → ad commit
+edildi, düzenleme kapandı, **ama seçim Oda 1'de kaldı**; Oda 2'ye geçmek için
+ikinci dokunuş gerekti. G10l öncesinde o dokunuş odayı seçiyordu — çünkü o
+zaman klavye hiç açılmıyordu. Yani bu, G10l-1 ile G10l-2'nin **birlikte**
+ortaya çıkardığı bir gerileme, ikisinin de tek başına hatası değil.
+- **Hipotez (PM'den, dev doğrulasın):** oda listesini taşıyan kaydırma
+  görünümünde `keyboardShouldPersistTaps` varsayılanı (`"never"`) klavye
+  açıkken ilk dokunuşu yutuyor. `"handled"` beklenen davranışı verir. Dev
+  önce ölçsün, körlemesine değiştirmesin.
+- **Kabul:** klavye açıkken başka satıra **tek dokunuş** hem commit etsin hem
+  o odayı seçsin. Sahada iki dokunuş, "dokundum bir şey olmadı" demektir.
+
+**2. Düzenleme bitince yumuşak klavye kapanmıyor.** Commit'ten sonra odakta
+alan yok ama klavye ekranın alt ~%40'ını kaplamaya devam ediyor; tuvale
+dokunmak da kapatmıyor. Zoom düğmelerini ve tuvalin alt yarısını örtüyor.
+- G10a "klavye kapanınca blur + commit" diyordu; tersi yazılmamıştı, bu yüzden
+  gerileme değil **eksik yarım**: commit olduğunda klavye de kapanır.
+- Tek çıkış noktasına bağlansın (G10l-2'nin `commitEditingRoomName` yolu),
+  her çağıran yer kendi `Keyboard.dismiss()` kopyasını yazmasın.
+- Sınır durumu: tuş takımı (ölçü girişi) uygulama içi, sistem klavyesi değil —
+  onun davranışı değişmez.
+
+**G10m'de OLMAYACAK:** boş tuval alanına dokununca düzenlemenin kapanması
+(dev G10l'de bilerek kapsam dışı bıraktı: `useCanvasViewport`'un
+`onStartShouldSetPanResponder` ayrımına dokunmak G10f/G10g'nin sürükleme
+ayrımını bozma riski taşıyor; cihazda görülen kusur satır↔satır senaryosuydu).
+Gerekirse sahibi ayrı madde açar.
+
 ### G10'da OLMAYACAK
 
 Pencereyi ölçekleme ya da döndürme. Çoklu seçim. Pencereyi odalar arasında
