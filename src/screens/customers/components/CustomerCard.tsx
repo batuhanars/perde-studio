@@ -4,14 +4,15 @@ import { AppText } from '../../../components/ui/AppText';
 import type { Customer } from '../../../domain/customer';
 import { initialsFromName } from '../../../domain/customer';
 
-/** Kartın kendi tabanı — tasarımda tek sütun sıkışmasın diye seçilen genişlik
- * (contract §7a "tasarımda iki sütun — dar ekranda tek sütuna iner, sabit
- * sütun sayısı yazılmaz"; sayı contract'ta yok, `TemplateCard`in aynı
- * tekniğinin (`flex-1 basis-[150px]`) DEV kararıyla genişletilmiş hâli). */
-const CARD_BASIS = 320;
-
 interface CustomerCardProps {
   customer: Customer;
+  /**
+   * Kartın SABİT genişliği, `CustomerGrid`in `computeCardWidth`iyle
+   * hesaplanır (contract §7a-4 "Tur 1a-d" madde 2). Bilerek `flexGrow`a
+   * bırakılmadı — tek kartken satırın tamamını kaplama hatası oradan
+   * geliyordu, bkz. `customerGridLayout.ts`in JSDoc'u.
+   */
+  width: number;
 }
 
 /**
@@ -26,11 +27,11 @@ interface CustomerCardProps {
  * yoksa tarih yerine '—', rozet '0 sipariş'"), Tur 1a'da TÜM müşteriler bu
  * durumda. Sipariş verisi geldiğinde bu iki değer prop'a çevrilir.
  */
-export function CustomerCard({ customer }: CustomerCardProps) {
+export function CustomerCard({ customer, width }: CustomerCardProps) {
   return (
     <Pressable
       className="flex-row items-center gap-3.5 rounded-[14px] border border-line-softer bg-white p-3.5"
-      style={{ minHeight: 88, flexBasis: CARD_BASIS, flexGrow: 1 }}
+      style={{ minHeight: 88, width }}
     >
       <View className="items-center justify-center rounded-xl bg-primary-light" style={{ width: 52, height: 52 }}>
         <AppText variant="body" className="font-sans-bold text-[19px] text-primary-dark">
