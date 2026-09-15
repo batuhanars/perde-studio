@@ -161,6 +161,12 @@ Alt görevler sırayla, her biri ayrı commit.
 - [x] Uygulama içi menü (Alert değil): "Adı Değiştir" · "Odayı Sil"; ölçülen konumda, altta yer yoksa yukarı; dışarı dokunma ve geri tuşu kapatır; konum kararı testli
 - [x] Üst bardan "Odayı Sil" kalktı, sağda yalnız hap; silme onayı tek yerde
 
+#### G10l — PM cihaz doğrulamasında çıkan iki kusur (contract §7m "G10l")
+
+- [ ] "Adı Değiştir" sonrası klavye açılıyor (G10i-2'nin yolu yeniden kullanılır, kopya yazılmaz)
+- [ ] Satır içi ad düzenlemesi odak kaybında commit ediliyor: başka satır, başka oda, tuval, menü, tuş takımı, klavye kapanması — tek çıkış noktası
+- [ ] `selectRoom` düzenleme açıkken çağrılınca `editingRoomId` null + ad commit (testli)
+
 ## Faz 0 kapısı — süre testi protokolü
 
 > Kaynak: isterler §2 "Faz 0 kabul kriterleri". Bu, o kriterlerin sahada

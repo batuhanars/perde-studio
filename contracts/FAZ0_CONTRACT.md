@@ -1495,6 +1495,54 @@ tıklayınca menü açılsın, düzenle ve sil olsun."*
 - Saf mantık varsa (menü konumu: yukarı/aşağı açılma kararı) fonksiyona
   çıkar, testlenir.
 
+### G10l — PM cihaz doğrulamasında çıkan iki kusur (2026-09-15, `df2811d` sonrası)
+
+G10k `Perde_Tablet` emülatöründe tarandı (13 odalı liste). **Doğru çalışanlar,
+tekrar açılmasın diye:** ⋮ her satırda; menü satırın altında, ekran altına
+taşarsa yukarıda açılıyor; dışarı dokunma kapatıyor; ⋮ odayı seçmiyor (Oda 1
+seçiliyken Oda 2'nin ⋮'si menüyü açtı, seçim değişmedi); "Adı Değiştir" odayı
+seçip satırı düzenlemeye alıyor, metin seçili gelmiyor; "Odayı Sil" onayı odayı
+adıyla anıyor ve ölçülerin gideceğini söylüyor; üst barda "Odayı Sil" kalkmış,
+sağda yalnız hap yeri var; menü açılırken açık düzenleme kapanıyor.
+
+**Kusur olarak yazılmayan gözlem:** seçili bir satırın adına dokunmak
+düzenlemeyi açmıyor; G10k'den sonra yeniden adlandırmanın tek yolu ⋮ menüsü.
+Bu bilinçli olabilir (G10d oda başlık şeridini kaldırdı), o yüzden madde
+açılmadı. Sahibi "satıra çift dokunuş da açsın" derse ayrı madde olur.
+
+**1. "Adı Değiştir" düzenleme kipini açıyor ama klavye gelmiyor.**
+
+Gözlem: ⋮ → "Adı Değiştir" → satırda imleç var ve alan gerçekten odakta
+(`adb input text` ile gönderilen karakter alana düştü), ama yumuşak klavye
+açılmıyor. Aynı oturumda "Oda Ekle" yolunda klavye açılıyor — yani mekanizma
+çalışıyor, bu yolda çağrılmıyor. Sahada sonucu: usta yazmak için ikinci bir
+dokunuş arar, o dokunuş da 2. kusura düşer.
+
+- Düzeltme G10i-2'nin açtığı yolun **aynısını** kullanır; ikinci bir
+  "klavyeyi aç" kopyası yazılmaz. İki giriş noktası (yeni oda · adı değiştir)
+  tek fonksiyonu çağırsın.
+
+**2. Düzenleme açıkken başka satıra ya da tuvale dokunmak düzenlemeyi
+kapatmıyor; yazılan metin yanlış odaya gidiyor.**
+
+Gözlem: Oda 2 "Adı Değiştir" ile düzenlemeye alındı → **Oda 5 satırına
+dokunuldu** → üst bar ve seçim Oda 5'e geçti, ama odak Oda 2'de kaldı →
+yazılan `Z` Oda 2'nin adına gitti (`Oda 2Z`). Tuvale dokunmak da kapatmıyor.
+Menü açmak kapatıyor — yani kapanış yalnız o yola bağlanmış.
+
+- **Kural:** satır içi ad düzenlemesi odak kaybında commit edilir. Kapatan
+  olaylar: başka satıra dokunma, başka odayı seçme, tuvale dokunma, menü
+  açma, tuş takımı açma, klavyenin kapanması. **Tek çıkış noktası** olsun;
+  her çağıran yer kendi kopyasını yazmasın (G10a'daki "klavye kapanınca blur
+  + commit" yolu yeniden kullanılır — bu kusur o kararın eksik kalan yarısı).
+- Boş ada düşerse §7b aynen: `Oda N` geri gelir, boş adlı oda oluşmaz.
+- Test: "düzenleme açıkken `selectRoom` çağrılırsa `editingRoomId` null olur
+  ve ad commit edilir" store seviyesinde testlenir. Kapatan olayların listesi
+  saf bir karara çıkabiliyorsa çıkar.
+
+**G10l'de OLMAYACAK:** satıra çift dokunuşla düzenleme, uzun basma, adın
+benzersizliği denetimi, düzenleme sırasında ⋮'nin görünürlüğünü değiştirme.
+
 ### G10'da OLMAYACAK
 
 Pencereyi ölçekleme ya da döndürme. Çoklu seçim. Pencereyi odalar arasında
@@ -1540,3 +1588,27 @@ yavaşlığın ölçüde mi, müşteri/sipariş girişinde mi olduğu ayrışmaz
 - [x] ~~Zoom kontrolleri tasarımda dekoratif. Faz 0'da **yapılmayacak**; gerekirse PM açar.~~
       **Sahibi 2026-09-11'de açtı** ve iki parmakla zoom + tek parmakla kaydırmayı da
       istedi. Yapıldı, bkz. §7k.
+- [ ] **Şablon adları çizime karşılık gelmiyor.** Sahibi 2026-09-15: *"L pencere
+      diyor, balkon kapılıda olduğu gibi iki parçalı pencere ekliyor ama ortada L
+      şekli yok."* Doğru: şablon bugün **yalnız "kaç parçayla doğsun"** demek
+      (§7d, `createSegmentsForTemplate`). Ama seçici kartı (`TemplatePreview`)
+      köşe için **L**, kademeli için **basamak** çiziyor — kullanıcı kartta bir
+      şekil görüp dokunuyor, tuvalde düz dikdörtgen buluyor. Ayrıca
+      `balconyDoor` ile `stepped` sonuçta aynı (ikisi de 2 parça). Kademeli
+      veriden kendiliğinden doğabilir (yükseklikler farklı girilince), köşe/L
+      ise veri modelinde **hiç yok** (açı/dönüş kavramı yok).
+      Seçenekler: (a) kartlar da "N parça" anlatsın, isimler vaat etmesin;
+      (b) geometri veri modeline girsin (Faz 0 dışı, isterler'de yok);
+      (c) şablon listesi sadeleşsin. **Karar sahibinin + ustaya sorulacak**
+      (isterler §7.5: tasarım aracı iki kez sektör kuralı uydurdu). Dev bu
+      davranışı kendiliğinden değiştirmez.
+- [ ] **Serbest şablon ↔ elle çizim.** Sahibi 2026-09-15: *"serbest modta
+      parçasız pencere geliyor, biz sıfırdan parça ekliyoruz; bence serbest mod
+      elle çizim olmalı, ileride kalem araçlı küçük bir yüzen panel."*
+      **Bilinçli olarak ertelendi** (sahibi: "ileriye atalım, düşünelim").
+      Kayıt için: bu fikir CLAUDE.md "Sessizce ihlal edilen kurallar" §3 ile
+      doğrudan çelişir — *"serbest vektör editörü değil parametrik pencere
+      kurucusu; çizimden VERİ çıkar, resim değil; usta elle çizmez."* Açılırsa
+      kural bilerek değiştirilmeli ve elle çizimden ölçü verisi çıkmadığı için
+      imalat föyü/teklif tarafında ne anlama geldiği ayrıca kararlaştırılmalı.
+      Faz 0'da hiçbir şey yapılmaz.
