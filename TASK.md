@@ -248,6 +248,18 @@ Alt görevler sırayla, her biri ayrı commit.
 - [x] Klavye açıkken kutu ve "Kaydet" erişilebilir (yeni paket eklenmeden)
 - [x] Kutu açılınca "Ad" alanı odaklanıyor ve klavye geliyor (G10l-1'in Modal yarışına dikkat)
 - [x] Rail metinleri tasarımdan: "Yıldırım Perde" · "Yasin Usta" · "Saha ekibi"
+- [x] Rail'deki bütün metin ve çizgiler beyaz tonunda (koyu çizilenlerin kök nedeni ölçülür; `AppText` renk çakışmasıysa kökten çözülür) — contract §7a-4 madde 6
+
+**Madde 6 notu (dev, cihazda ölçüldü):** Kök neden `AppText`/`mergeTextClassName`
+DEĞİL — düz `text-white` (opaklıksız) aynı birleştirme yolundan geçip doğru
+basıyordu, yalnız `text-white/62` ve `border-white/16` (opaklık ekli) koyu
+basıyordu. Karşı kanıt: `NewCustomerBox`teki `bg-primary/40` (Kaydet pasif
+hâli) cihazda doğru soluk basıyor — yani NativeWind'in opaklık değiştiricisi
+genel olarak bozuk değil, özellikle `text-`/`border-` renklerinde
+uygulanmıyor. Üç kullanım yeri (`CustomerRail.tsx`: firma adı, rol, ayırıcı
+çizgi) inline `style`e (`rgba(255,255,255,N)`) taşındı — `RoomMenu`/
+`MissingSummary`nin "RN inline style className okuyamıyor" gerekçesiyle
+aynı desen. Cihazda doğrulandı, ekran görüntüsü kırpılıp incelendi.
 
 **Madde 1 notu (dev, cihazda ölçüldü — PM'e dönüş gerekiyor):** `emulator-5554`de
 (1) fabrika ayarına dönmüş, (2) `git stash` sonrası tekrar `git stash pop`
