@@ -11,10 +11,9 @@ import { TOUCH } from '../../../theme/layout';
  * Üstteki uygulama adı/firma bloğu ve alttaki kullanıcı bloğu **temsilidir**
  * (contract: "Temsilidir: ad girişi yok" / "Temsili") — `MeasurementScreen`in
  * `demoOrderContext`iyle aynı gerekçe: gerçek bir hesap/oturum kaydı Faz
- * 1'in bu turunda yok. Metinler tasarım kaynağından (.dc.html) birebir
- * alınmadı — dosya bu depoya henüz eklenmedi (contract §0 kaynak listesi,
- * madde 3) — bu yüzden yer tutucu: PM gerçek kopyayı doğrularsa tek satır
- * değişir.
+ * 1'in bu turunda yok. Metinler contract §7a-4'te netleşti ("Yıldırım Perde" ·
+ * "Yasin Usta" · "Saha ekibi") — önceki sürümdeki "Perde Dükkanı"/"Kullanıcı"/
+ * "Yönetici" gerçek yer tutucuydu, PM tasarımdan doğrulayıp düzeltti.
  */
 export function CustomerRail() {
   return (
@@ -24,7 +23,7 @@ export function CustomerRail() {
           Ölçüm
         </AppText>
         <AppText variant="body" className="font-sans-semibold text-[12.5px] text-white/62">
-          Perde Dükkanı
+          Yıldırım Perde
         </AppText>
       </View>
 
@@ -43,10 +42,10 @@ export function CustomerRail() {
 
       <View className="gap-0.5 border-t border-white/16 pt-3">
         <AppText variant="body" className="font-sans-bold text-sm text-white">
-          Kullanıcı
+          Yasin Usta
         </AppText>
         <AppText variant="body" className="font-sans-medium text-[12.5px] text-white/62">
-          Yönetici
+          Saha ekibi
         </AppText>
       </View>
     </View>
