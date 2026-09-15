@@ -469,6 +469,40 @@ bulunamayan müşteri durumu.
 adresli müşteri · Ara/Konum düğmelerinin etkin hâli ve açtığı uygulama ·
 düzenleme kipinde kaydedip kartın güncellenmesi.
 
+### 7b-3. Tur 1b-d2 — düzeltmeler sonrası PM doğrulaması (2026-09-15, `ec340cb` sonrası)
+
+**Doğrulananlar (cihazda, ekran görüntüsü + arayüz ağacı):**
+- **Çökme:** düzeltme (`3962914`, koşulsuz gecikmeli odağın kullanıcının geçtiği
+  alanı ezmemesi) sonrası ~10 denemede `FATAL EXCEPTION` **yok**. Telefonlu ve
+  adresli müşteri kaydediliyor, alanlardaki metin doğru yerde.
+- **Türkçe büyük harf:** detayda "SİPARİŞLER · 0"; ölçü ekranında "GENİŞLİK
+  PARÇALARI", "YÜKSEKLİKLER", "PERDELER", "İŞARETLER" doğru ve görsel olarak
+  aynı boyutta — `AppText` `label` değişikliği ölçü ekranını bozmadı.
+- **Ara** telefon uygulamasını, **Konum** Google Haritalar'ı açıyor; uygulamaya
+  geri dönülüyor.
+- **Düzenleyip kaydetme:** ad "Kazim" → "Kazim Bey", detay başlığı ve avatar
+  ("KB") güncelleniyor.
+
+**Kalan tek düzeltme:**
+
+1. **Ara / Konum hâlâ sağda değil.** 2560x1600 (1280dp genişlik) tablette
+   avatar + Telefon + Adres bloğu satırın tamamını kaplıyor, düğme grubu bu
+   yüzden **alt satıra, sola** kayıyor (ölçülen: Ara `[476..698]`, Konum
+   `[719..940]` px, kartın solunda). §7b ve §7b-2/3: bu genişlikte düğmeler
+   **aynı satırda, sağda** durur; alt satıra yalnız gerçekten sığmayan dar
+   ekranda iner. ⋮ yerinde kalır. Kök neden büyük ihtimalle bilgi bloğunun
+   sınırsız büyümesi (`flex-1` ya da genişlik kısıtı yok) — **önce ölç**,
+   `flex-wrap`'e güvenip geçme; tek kart ızgarasındaki (`computeCardWidth`)
+   gibi gerekirse genişlik ölçülüp hesaplanır.
+
+**İzlenecek, madde açılmadı:** Yeni Müşteri kutusu **iki kez** alanlar arasında
+hızlı geçip `adb input text` ile yazılırken kendiliğinden kapandı (klavye de
+kapandı, liste göründü, girilen veri gitti, çökme yok). Sonraki ~8 kontrollü
+denemede (tek harf, boşluk, gerçek kelime, Telefon→Adres klavye değişimi)
+**yeniden üretilemedi**; kodda klavye olayından kutuyu kapatan bir yol da yok.
+Ölçüm aracının (uiautomator) zaman zaman kutu açıkken "alan yok" döndürdüğü de
+görüldü. Gerçek parmakla görülürse madde açılır.
+
 ### 7c. Yeni sipariş (Tur 1)
 
 "+ Yeni Sipariş" **hiçbir şey sormaz** (FAZ0 §7b refleksi): siparişi anında

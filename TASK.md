@@ -301,7 +301,7 @@ mimari olarak doğru yolu buydu; cihazda doğrulandı (bkz. dev raporu).
 
 - [x] **Çökme:** kutuda alanlar arası geçip yazarken `NullPointerException` (Fabric `StateWrapperImpl`) — önce yeniden üretilir, hangi commit'le başladığı bulunur, kök nedenden düzeltilir
 - [x] Türkçe büyük harf: "SIPARIŞLER" → "SİPARİŞLER"; büyük harf etiketleri tek yerden, `tr-TR` kuralıyla (testli)
-- [x] Ara / Konum düğmeleri bilgi kartının sağında (§7b); dar ekranda alta inebilir
+- [x] Ara / Konum düğmeleri bilgi kartının sağında (§7b); dar ekranda alta inebilir — **PM (cihaz): geniş tablette hâlâ alt satırda, solda → Tur 1b-d2**
 
 **Çökme kök nedeni (dev, cihazda ölçüldü):** Kod `50afc98`den (Tur 1a-d-3,
 `handleModalShow`/`FOCUS_DELAY_MS`) beri değişmedi — Tur 1b bunu YAZMADI,
@@ -322,6 +322,10 @@ alana sıfır gecikmeyle geç ve yaz) tekrar denendi, çökme/karışma bir daha
 (PM'in gördüğü gerçek parmak dokunuşuyla farklı zamanlama), ama karışma
 semptomunun kendisi güvenilir şekilde üretildi ve düzeltildi — mekanizma
 aynı, PM tam davranış taramasında doğrulayacak.
+
+#### Tur 1b-d2 — düzeltmeler sonrası PM doğrulaması (contract §7b-3)
+
+- [ ] Ara / Konum 1280dp genişlikte bilgi bloğuyla **aynı satırda, sağda**; alt satıra yalnız gerçekten dar ekranda iner (önce ölçülür)
 
 ## Tur 1c — Sipariş + ölçü bağlantısı (contract §6, §7b, §7c, §8)
 
