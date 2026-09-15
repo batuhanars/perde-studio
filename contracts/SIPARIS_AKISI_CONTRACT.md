@@ -298,7 +298,7 @@ Tur 1a cihazda tarandı. **Çalışanlar:** rail ve üst şerit yerinde, boş du
 G10h kalıbında, kutu açılıyor, ad boşken "Kaydet" pasif ve dolunca etkinleşiyor,
 telefon alanı sayısal klavye açıyor, kayıt listeye düşüyor, baş harfler doğru
 ("Ayse Cetin" → "AC"), telefonsuz müşteride "—", "0 sipariş" rozeti, arama
-süzüyor, iki müşteride ızgara iki sütuna geçiyor. Beş düzeltme:
+süzüyor, iki müşteride ızgara iki sütuna geçiyor. Altı düzeltme (altıncısını sahibi fark etti):
 
 1. **Sol menüde hayalet metin.** Rail'in içinde, kart satırının hizasında
    "—" ve "0 sipariş" yazıyor (ölçülen yer: sol kenardan ~13-45dp, üstten
@@ -323,6 +323,18 @@ süzüyor, iki müşteride ızgara iki sütuna geçiyor. Beş düzeltme:
 5. **Rail metinleri yer tutucuydu, gerçekleri yukarıda.** Firma "Yıldırım
    Perde", kullanıcı "Yasin Usta" / "Saha ekibi" (§7a). Dev'in "uydurma
    placeholder" uyarısı yerindeydi; değerler tasarımdan alındı.
+
+6. **Sol menüde koyu çizilen metinler (sahibi fark etti).** Rail'in koyu
+   yeşil zemininde bazı öğeler siyah/koyu çiziliyor: firma adı alt satırı,
+   kullanıcı bloğundaki rol satırı ve üstündeki ayırıcı çizgi. Tasarımda
+   rail'deki **her şey beyaz tonunda**: "Ölçüm" beyaz · firma adı
+   `rgba(255,255,255,.62)` · kullanıcı adı beyaz · rol `rgba(255,255,255,.6)` ·
+   ayırıcı çizgi `rgba(255,255,255,.16)` · seçili olmayan gezinme öğesi (ileride
+   gelirse) `rgba(255,255,255,.78)`. Kök neden büyük ihtimalle G10g'deki
+   `AppText` boyut çakışmasının renk karşılığı (varsayılan metin rengi sınıfı,
+   verilen rengi eziyor) ya da opaklıklı renk sınıfının NativeWind'de
+   uygulanmaması — **dev ölçsün, tahminle ezme**. Aynı çakışma başka ekranlarda
+   da varsa kök nedenden çözülür, rail'e özel yama yapılmaz.
 
 **Kabul edilen dev kararları (geri alınmayacak):** `lib/text.ts` DRY refactor'ü
 (`normalizeRoomName` ona delege ediyor, davranış birebir aynı, FAZ0 testleri

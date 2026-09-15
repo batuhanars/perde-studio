@@ -243,11 +243,25 @@ Alt görevler sırayla, her biri ayrı commit.
 
 #### Tur 1a-d — PM cihaz doğrulamasında çıkanlar (contract §7a-4)
 
-- [ ] Sol menüdeki hayalet "—" / "0 sipariş" metni kalkıyor (önce neyin çizildiği ölçülür)
-- [ ] Tek müşteri varken kart satırı doldurmuyor, bir sütun genişliğinde kalıyor
-- [ ] Klavye açıkken kutu ve "Kaydet" erişilebilir (yeni paket eklenmeden)
-- [ ] Kutu açılınca "Ad" alanı odaklanıyor ve klavye geliyor (G10l-1'in Modal yarışına dikkat)
-- [ ] Rail metinleri tasarımdan: "Yıldırım Perde" · "Yasin Usta" · "Saha ekibi"
+- [ ] Sol menüdeki hayalet "—" / "0 sipariş" metni kalkıyor (önce neyin çizildiği ölçülür) — **ölçüldü, bulunamadı, aşağıya not düşüldü**
+- [x] Tek müşteri varken kart satırı doldurmuyor, bir sütun genişliğinde kalıyor
+- [x] Klavye açıkken kutu ve "Kaydet" erişilebilir (yeni paket eklenmeden)
+- [x] Kutu açılınca "Ad" alanı odaklanıyor ve klavye geliyor (G10l-1'in Modal yarışına dikkat)
+- [x] Rail metinleri tasarımdan: "Yıldırım Perde" · "Yasin Usta" · "Saha ekibi"
+
+**Madde 1 notu (dev, cihazda ölçüldü — PM'e dönüş gerekiyor):** `emulator-5554`de
+(1) fabrika ayarına dönmüş, (2) `git stash` sonrası tekrar `git stash pop`
+edilmiş temiz `399dd2a..9dee711` build'inde, (3) hem 1 hem 2 müşteriyle,
+hem ekran görüntüsü hem `adb shell uiautomator dump` ile hayalet metin
+ARANDI — rail bölgesinde ("—"/"0 sipariş" metniyle eşleşen hiçbir düğüm
+yok, tüm `—`/`0 sipariş` düğümleri x≥594, rail x<400'de bitiyor) hiçbir iz
+bulunamadı. Kod tarafında da `CustomerRail.tsx` bu metinleri hiç
+içermiyor. Hipotez: PM'in taramasında görülen, o an Metro'nun Fast
+Refresh'le servis ettiği ARA bir kod sürümünün geçici görsel artefaktı
+olabilir (canlı düzenleme sırasında sık görülür), kalıcı bir kod hatası
+değil. **Kutu işaretlenmedi** — kanıtla doğrulanmış bir düzeltme yapılmadı;
+PM temiz bir kurulumda (tam kapatma + yeniden açma) tekrar dener, hâlâ
+görürse yeni bir ölçüm (ekran koordinatı + hangi build) ister.
 
 ## Tur 1b — Müşteri detay + sipariş + ölçü bağlantısı (contract §6, §7b, §7c, §8)
 
