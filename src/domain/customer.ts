@@ -7,6 +7,8 @@
  * diğer domain dosyaları (`template.ts`, `product.ts`, `mark.ts`) gibi.
  */
 
+import { toTurkishUpperCase } from '../lib/text';
+
 /**
  * Müşteri (F1-1). `id` kimlik — RAM'de üretilir, kalıcılık gelince
  * (Faz 1'in başka bir turu) aynı kalır.
@@ -78,7 +80,7 @@ export function matchesCustomerSearch(customer: Pick<Customer, 'name' | 'phone'>
 export function initialsFromName(name: string): string {
   const words = name.trim().split(/\s+/).filter((word) => word.length > 0);
   const letters = words.slice(0, 2).map((word) => word[0]);
-  return letters.join('').toLocaleUpperCase('tr-TR');
+  return toTurkishUpperCase(letters.join(''));
 }
 
 /**

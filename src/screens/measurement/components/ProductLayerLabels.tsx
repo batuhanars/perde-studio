@@ -40,7 +40,11 @@ export function ProductLayerLabels({ placements }: ProductLayerLabelsProps) {
   return (
     <>
       {placements.map((placement) => {
-        const label = productTypeLabel(placement.type).toLocaleUpperCase('tr-TR');
+        // Büyük harfe çevirme artık burada değil — `AppText`in `label`
+        // varyantı bunu render anında Türkçe kuralıyla (`toTurkishUpperCase`)
+        // kendisi yapıyor (contract §7b-2 madde 2, Rule of Three: bu üçüncü
+        // kullanım yeriydi, ortak fonksiyona taşındı).
+        const label = productTypeLabel(placement.type);
 
         if (placement.shape === 'rail') {
           return (

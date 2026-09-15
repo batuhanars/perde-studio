@@ -1,5 +1,6 @@
 import { Text, type TextProps } from 'react-native';
 
+import { toTurkishUpperCase } from '../../lib/text';
 import { mergeTextClassName } from './textClassName';
 
 /**
@@ -25,7 +26,14 @@ const VARIANT_CLASSES: Record<Variant, string> = {
   title: 'font-sans-semibold text-base text-text',
   subtitle: 'font-sans-medium text-sm text-text-secondary',
   body: 'font-sans text-base text-text',
-  label: 'font-sans-medium text-xs uppercase text-text-label',
+  // `uppercase` (CSS text-transform) BİLEREK burada değil — Sipariş Akışı
+  // contract §7b-2 madde 2 (PM cihaz doğrulaması 2026-09-15): "SİPARİŞLER"
+  // yerine "SIPARIŞLER" çiziliyordu. Kök neden: `text-transform:uppercase`
+  // çalıştığı ortamın (cihaz/JS motoru) varsayılan yerel ayarını kullanır,
+  // Türkçe `i` → `İ` kuralını BİLMİYOR — o ayar Türkçe değilse `i` → `I`
+  // olur. Düzeltme aşağıda, RENDER anında `toTurkishUpperCase` ile: metnin
+  // KENDİSİ `tr-TR` kuralıyla büyütülüyor, CSS'e bırakılmıyor.
+  label: 'font-sans-medium text-xs text-text-label',
   measurement: 'font-num text-base text-text',
 };
 
@@ -37,8 +45,18 @@ interface AppTextProps extends TextProps {
  * `className` bir boyut sınıfı taşıyorsa (`text-[22px]` gibi) varyantın
  * KENDİ boyut sınıfı (`text-base` vb.) elenir — G10g-4, contract §7m; kök
  * neden ve gerekçe `mergeTextClassName`in JSDoc'unda (`textClassName.ts`).
+ *
+ * **`label` varyantı metni Türkçe kuralıyla büyütür** (bkz. `VARIANT_CLASSES`in
+ * yorumu). Yalnız `children` düz bir dize ise dönüştürülür — sayı, `null`,
+ * dizi ya da başka JSX (ör. iç içe `AppText`) olduğu durumlarda dokunulmaz,
+ * `toTurkishUpperCase` yalnız `string` alır.
  */
-export function AppText({ variant = 'body', className, ...rest }: AppTextProps) {
+export function AppText({ variant = 'body', className, children, ...rest }: AppTextProps) {
   const combinedClassName = mergeTextClassName(VARIANT_CLASSES[variant], className);
-  return <Text className={combinedClassName} {...rest} />;
+  const content = variant === 'label' && typeof children === 'string' ? toTurkishUpperCase(children) : children;
+  return (
+    <Text className={combinedClassName} {...rest}>
+      {content}
+    </Text>
+  );
 }
