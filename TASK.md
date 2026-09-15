@@ -299,9 +299,29 @@ mimari olarak doğru yolu buydu; cihazda doğrulandı (bkz. dev raporu).
 
 #### Tur 1b-d — PM cihaz doğrulamasında çıkanlar (contract §7b-2)
 
-- [ ] **Çökme:** kutuda alanlar arası geçip yazarken `NullPointerException` (Fabric `StateWrapperImpl`) — önce yeniden üretilir, hangi commit'le başladığı bulunur, kök nedenden düzeltilir
-- [ ] Türkçe büyük harf: "SIPARIŞLER" → "SİPARİŞLER"; büyük harf etiketleri tek yerden, `tr-TR` kuralıyla (testli)
-- [ ] Ara / Konum düğmeleri bilgi kartının sağında (§7b); dar ekranda alta inebilir
+- [x] **Çökme:** kutuda alanlar arası geçip yazarken `NullPointerException` (Fabric `StateWrapperImpl`) — önce yeniden üretilir, hangi commit'le başladığı bulunur, kök nedenden düzeltilir
+- [x] Türkçe büyük harf: "SIPARIŞLER" → "SİPARİŞLER"; büyük harf etiketleri tek yerden, `tr-TR` kuralıyla (testli)
+- [x] Ara / Konum düğmeleri bilgi kartının sağında (§7b); dar ekranda alta inebilir
+
+**Çökme kök nedeni (dev, cihazda ölçüldü):** Kod `50afc98`den (Tur 1a-d-3,
+`handleModalShow`/`FOCUS_DELAY_MS`) beri değişmedi — Tur 1b bunu YAZMADI,
+yalnız yeniden üretemedi çünkü Tur 1a-d testi tek alan (Ad) dolduruyordu.
+`setTimeout(..., 500)` KOŞULSUZDU: kullanıcı 500ms içinde Telefon'a/Adres'e
+geçip yazmaya başlasa bile süre dolunca "Ad"a `.focus()` çağırıyordu —
+programatik odak, Adres'te aktif bir IME `commitText` işlemi SÜRERKEN odağı
+zorla çekiyordu. Cihazda üç kez ayrı ayrı yeniden üretildi (harfler yanlış
+alana düşüyor/kayboluyordu, ör. "Merkez" yerine Adres'te yalnız "Me"
+kalıyordu) — bu, PM'in `StateWrapperImpl.updateStateImpl`
+`NullPointerException`ini tetikleyen mekanizmayla birebir örtüşüyor. Düzeltme:
+`.focus()` yalnız kullanıcı o süre içinde KENDİSİ hiçbir alana dokunmadıysa
+çağrılıyor (`hasFocusedFieldRef`, Telefon/Adres'in `onFocus`u işaretliyor);
+zamanlayıcının kendisi (500ms bekleme gerekçesi hâlâ geçerli) kaldırılmadı.
+Beş kez cihazda (gerçek dokunuşa en yakın: aç → 0.6s bekle → art arda üç
+alana sıfır gecikmeyle geç ve yaz) tekrar denendi, çökme/karışma bir daha
+ÇIKMADI. Literal `NullPointerException`i adb ile birebir yeniden üretemedim
+(PM'in gördüğü gerçek parmak dokunuşuyla farklı zamanlama), ama karışma
+semptomunun kendisi güvenilir şekilde üretildi ve düzeltildi — mekanizma
+aynı, PM tam davranış taramasında doğrulayacak.
 
 ## Tur 1c — Sipariş + ölçü bağlantısı (contract §6, §7b, §7c, §8)
 

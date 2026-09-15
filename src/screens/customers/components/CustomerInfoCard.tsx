@@ -33,7 +33,18 @@ interface CustomerInfoCardProps {
  * hem dokunmayı engelliyor hem `canCallCustomer`/`canLocateCustomer`in
  * (saf, testli) belirlediği soluk renkle görsel karşılığını veriyor.
  *
- * **⋮ menüsü** G10k kalıbının aynısı, bkz. `CustomerInfoMenu`.
+ * **Ara/Konum'un yeri düzeltildi** (contract §7b-2 madde 3, PM cihaz
+ * doğrulaması 2026-09-15): İlk sürümde kartın ALTINDA, tam genişlikte ayrı
+ * bir satırdaydı — contract §7b "sağda iki düğme" diyor, yani avatar +
+ * Telefon/Adres ile AYNI satırda, sağ tarafta. Şimdi ikisi de aynı üst
+ * satırın (`flex-row flex-wrap`) çocuğu: avatar+sütunlar bloğu ve
+ * Ara/Konum bloğu yan yana, sığmayan dar ekranda `flex-wrap` ile
+ * KENDİLİĞİNDEN alt satıra iner (contract'ın kendi izniyle: "dar ekranda
+ * alta inebilir") — JS ölçümü burada da gerekmiyor.
+ *
+ * **⋮ menüsü** G10k kalıbının aynısı, bkz. `CustomerInfoMenu`. Sağ üst
+ * köşede, contract bunun tam konumunu tarif etmiyor — dev kararı, PM cihaz
+ * doğrulamasında bu konuma bir düzeltme istemedi.
  */
 export function CustomerInfoCard({ customer, onEdit }: CustomerInfoCardProps) {
   const moreButtonRef = useRef<View>(null);
@@ -64,40 +75,87 @@ export function CustomerInfoCard({ customer, onEdit }: CustomerInfoCardProps) {
   }
 
   return (
-    <View className="mx-6 mt-5 gap-6 rounded-[14px] border border-line-softer bg-white px-5 py-[18px]">
-      <View className="flex-row items-start justify-between">
-        <View className="flex-1 flex-row items-start gap-5">
-          <View
-            className="items-center justify-center rounded-2xl bg-primary-light"
-            style={{ width: AVATAR_SIZE, height: AVATAR_SIZE }}
-          >
-            <AppText variant="body" className="font-sans-bold text-[23px] text-primary-dark">
-              {initialsFromName(customer.name)}
-            </AppText>
+    <View className="mx-6 mt-5 rounded-[14px] border border-line-softer bg-white px-5 py-[18px]">
+      <View className="flex-row items-start justify-between gap-3">
+        <View className="flex-1 flex-row flex-wrap items-start gap-6">
+          <View className="flex-row items-start gap-5">
+            <View
+              className="items-center justify-center rounded-2xl bg-primary-light"
+              style={{ width: AVATAR_SIZE, height: AVATAR_SIZE }}
+            >
+              <AppText variant="body" className="font-sans-bold text-[23px] text-primary-dark">
+                {initialsFromName(customer.name)}
+              </AppText>
+            </View>
+
+            <View className="flex-row flex-wrap gap-5">
+              <View className="gap-1.5" style={{ minWidth: 160, flexGrow: 1, flexBasis: 160 }}>
+                <AppText variant="label" className="font-sans-bold" style={{ letterSpacing: 1.2 }}>
+                  Telefon
+                </AppText>
+                <AppText variant="measurement" className="text-[23px] font-num-semibold text-text">
+                  {customer.phone ?? '—'}
+                </AppText>
+              </View>
+
+              <View className="gap-1.5" style={{ minWidth: 220, flexGrow: 1.4, flexBasis: 220 }}>
+                <AppText variant="label" className="font-sans-bold" style={{ letterSpacing: 1.2 }}>
+                  Adres
+                </AppText>
+                <AppText
+                  variant="body"
+                  className="font-sans-medium text-[17px] text-text-secondary"
+                  style={{ lineHeight: 22 }}
+                >
+                  {customer.address ?? '—'}
+                </AppText>
+              </View>
+            </View>
           </View>
 
-          <View className="flex-1 flex-row flex-wrap gap-5">
-            <View className="gap-1.5" style={{ minWidth: 160, flexGrow: 1, flexBasis: 160 }}>
-              <AppText variant="label" className="font-sans-bold" style={{ letterSpacing: 1.2 }}>
-                Telefon
-              </AppText>
-              <AppText variant="measurement" className="text-[23px] font-num-semibold text-text">
-                {customer.phone ?? '—'}
-              </AppText>
-            </View>
-
-            <View className="gap-1.5" style={{ minWidth: 220, flexGrow: 1.4, flexBasis: 220 }}>
-              <AppText variant="label" className="font-sans-bold" style={{ letterSpacing: 1.2 }}>
-                Adres
-              </AppText>
+          {/* Ara/Konum — contract §7b "sağda iki düğme": avatar+sütunlar
+              bloğuyla AYNI satırda, sağ tarafta. Sığmayan dar ekranda
+              flex-wrap ile kendiliğinden alt satıra iner. */}
+          <View className="flex-row gap-3" style={{ minWidth: 232 }}>
+            <Pressable
+              onPress={handleCall}
+              disabled={!canCall}
+              accessibilityLabel="Ara"
+              className={
+                canCall
+                  ? 'flex-1 items-center justify-center rounded-xl border-[1.5px] border-primary px-[22px]'
+                  : 'flex-1 items-center justify-center rounded-xl border-[1.5px] border-line px-[22px]'
+              }
+              style={{ height: ACTION_BUTTON_HEIGHT }}
+            >
               <AppText
                 variant="body"
-                className="font-sans-medium text-[17px] text-text-secondary"
-                style={{ lineHeight: 22 }}
+                className={canCall ? 'font-sans-bold text-base text-primary-dark' : 'font-sans-bold text-base text-text-label'}
               >
-                {customer.address ?? '—'}
+                Ara
               </AppText>
-            </View>
+            </Pressable>
+
+            <Pressable
+              onPress={handleLocate}
+              disabled={!canLocate}
+              accessibilityLabel="Konum"
+              className={
+                canLocate
+                  ? 'flex-1 items-center justify-center rounded-xl border-[1.5px] border-line-strong px-[22px]'
+                  : 'flex-1 items-center justify-center rounded-xl border-[1.5px] border-line px-[22px]'
+              }
+              style={{ height: ACTION_BUTTON_HEIGHT }}
+            >
+              <AppText
+                variant="body"
+                className={
+                  canLocate ? 'font-sans-bold text-base text-text-secondary' : 'font-sans-bold text-base text-text-label'
+                }
+              >
+                Konum
+              </AppText>
+            </Pressable>
           </View>
         </View>
 
@@ -109,48 +167,6 @@ export function CustomerInfoCard({ customer, onEdit }: CustomerInfoCardProps) {
           style={{ minWidth: 44, minHeight: 44 }}
         >
           <MaterialIcons name="more-vert" size={20} className="text-text-muted" />
-        </Pressable>
-      </View>
-
-      <View className="flex-row gap-3">
-        <Pressable
-          onPress={handleCall}
-          disabled={!canCall}
-          accessibilityLabel="Ara"
-          className={
-            canCall
-              ? 'flex-1 items-center justify-center rounded-xl border-[1.5px] border-primary'
-              : 'flex-1 items-center justify-center rounded-xl border-[1.5px] border-line'
-          }
-          style={{ height: ACTION_BUTTON_HEIGHT }}
-        >
-          <AppText
-            variant="body"
-            className={canCall ? 'font-sans-bold text-base text-primary-dark' : 'font-sans-bold text-base text-text-label'}
-          >
-            Ara
-          </AppText>
-        </Pressable>
-
-        <Pressable
-          onPress={handleLocate}
-          disabled={!canLocate}
-          accessibilityLabel="Konum"
-          className={
-            canLocate
-              ? 'flex-1 items-center justify-center rounded-xl border-[1.5px] border-line-strong'
-              : 'flex-1 items-center justify-center rounded-xl border-[1.5px] border-line'
-          }
-          style={{ height: ACTION_BUTTON_HEIGHT }}
-        >
-          <AppText
-            variant="body"
-            className={
-              canLocate ? 'font-sans-bold text-base text-text-secondary' : 'font-sans-bold text-base text-text-label'
-            }
-          >
-            Konum
-          </AppText>
         </Pressable>
       </View>
 
