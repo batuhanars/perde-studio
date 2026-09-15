@@ -210,3 +210,36 @@ Alt görevler sırayla, her biri ayrı commit.
         **en fazla bir düzeltme turu** yapılır, tekrar ölçülür.
   - [ ] İkinci turda da yavaşsa sorun tek bir ekranda değil; kurgu sahibiyle
         yeniden konuşulur.
+
+---
+
+# TASK — Sipariş Akışı (Faz 1 ekran iskeleti)
+
+> Contract: `contracts/SIPARIS_AKISI_CONTRACT.md`. **Yeni madde ekleme PM'in işidir**;
+> dev kutu işaretler, madde açmaz. Sahibi kararları contract §2'de.
+
+## Tur 0 — Navigasyon iskeleti (contract §5)
+
+- [ ] `expo-router` (+ `react-native-screens`, `react-native-safe-area-context`) kurulur, `main` alanı `expo-router/entry` olur
+- [ ] Font yükleme kök layout'a taşınır; **fontlar yüklenmeden ekran render edilmez** kuralı korunur (FAZ0 §4)
+- [ ] Ölçü ekranı bir route olarak açılır, **davranışı değişmez**, 234 test geçmeye devam eder
+- [ ] Yeni development build cihaza kurulur (Gradle); PM tarar, ölçü ekranı G10'daki gibi çalışır
+- [ ] Donanım geri tuşu ve ekran geçişi çalışır
+- [ ] **Tur 0'da başka hiçbir şey yapılmaz** — yeni ekran yazılmaz
+
+## Tur 1 — Müşteri → Sipariş → Ölçü (contract §6, §7, §8)
+
+- [ ] Veri tipleri `Customer` + `Order` (§6); `null` semantiği, uuid kimlik, `number` = mevcut en büyük + 1
+- [ ] Odalar siparişin altına taşınır; sipariş değişince geri al/ileri al yığını karışmaz (testli)
+- [ ] Müşteri listesi: rail (tek öğe "Müşteriler"), üst şerit, arama kutusu, "Tümü"/"Bu ay" çipleri, kart ızgarası (dar ekranda tek sütun), boş durum
+- [ ] Arama ad + telefonda çalışır; büyük/küçük harf ve Türkçe karakter duyarsız (saf fonksiyon + test)
+- [ ] Yeni/Düzenle Müşteri kutusu — **tek component, iki kip**; ad boşsa kaydedilmez; kaydedince detaya gider
+- [ ] Müşteri detay: bilgi kartı (Müşteri No çizilmez), Ara/Konum `Linking` ile, alan `null` ise düğme pasif
+- [ ] Bilgi kartında `more-vert` → tek satırlı menü: "Bilgileri Düzenle" (G10k kalıbı)
+- [ ] Sipariş listesi: beş sütun (**Tutar yok**), özet metni türetilir, iki durum rozeti (Taslak · Ölçü alınıyor), boş durum
+- [ ] "+ Yeni Sipariş" hiçbir şey sormaz: siparişi oluşturur ve doğrudan ölçü ekranını açar
+- [ ] Ölçü ekranı üst barı: geri düğmesi + **gerçek** müşteri adı + "Sipariş #N · Ölçü alınıyor · <oda>"; "Siparişi Tamamla" yeri boş kalır
+
+## Tur 2 — Mod seçimi + Hızlı Ölçü
+
+- [ ] Tur 1 kapanınca PM contract ekini yazar (veri modeli genişlemesi dahil, contract §9-6)

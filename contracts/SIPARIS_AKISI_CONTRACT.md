@@ -1,0 +1,371 @@
+# Sipariş Akışı Contract — Faz 1 ekran iskeleti
+
+> **Açıldı:** 2026-09-15 · **Statü:** aktif
+> **Kaynak sırası (çelişkide üstteki kazanır):**
+> 1. `knowledge/projects/perde-app/perde-app-teknik-isterler.md` §3 (F1-1…F1-5), §5 (veri modeli), §7 (kırmızı çizgiler)
+> 2. `knowledge/projects/perde-app/perde-app-ekran-haritasi.md`
+> 3. `design/dc/Perde Sipariş Akışı.dc.html` (DesignSync ile çekilir; değerler buradan alınır, PDF'ten göz kararı değer çıkarılmaz)
+> 4. Bu contract'ın yorumu
+>
+> Ölçü ekranıyla ilgili bütün kararlar `contracts/FAZ0_CONTRACT.md` §7b…§7n'de
+> geçerliliğini koruyor. Bu contract onu ezmez, üstüne bina eder.
+
+---
+
+## 1. Bu iş ne, ne değil
+
+FAZ0_CONTRACT §7n gereği: G10 bitti, sıradaki iş sipariş akışı ekranları ve
+**kapsamı ayrı contract'a yazılır**. Bu o contract.
+
+**Bu artık Faz 0 değil, Faz 1'in ekran iskeleti.** Hiyerarşi isterler §3'ten:
+`Müşteri → Sipariş → Oda → Pencere → Ürün katmanı`. Faz 0 zincirin son iki
+halkasını yaptı; bu iş ilk iki halkayı kuruyor ve ölçü ekranını bir siparişin
+içine oturtuyor.
+
+Faz 1'in geri kalanı (kalıcılık, fiyat, PDF, kumaş kataloğu, arşiv, yedekleme)
+bu contract'ın dışında — her biri kendi turunda, kendi contract'ıyla.
+
+## 2. Sahibi kararları — 2026-09-15
+
+Dördü de sahibinin kendi kararı, gerekçeleriyle birlikte soruldu ve onaylandı:
+
+1. **Para yok.** Tasarımın sipariş özeti baştan aşağı tutar dolu (liste toplamı,
+   iskonto, anlaşılan tutar, korniş, kapora, kalan, TL/m²). Bu turda **hiçbiri
+   çizilmez**. Gerekçe: fiyat kuralı belirsizken ekran kurup sonra sökmek.
+   Fiyat kendi turunda gelir (isterler F1-7 zaten kalem kalem tanımlı).
+   > Karıştırılmasın: CLAUDE.md §6'nın *"uygulamada ödeme yok"* kuralı App Store
+   > 3.1.3'tür, **abonelik satın alımını** yasaklar (Batuhan ↔ perdeci).
+   > Perdecinin kendi müşterisine fiyat biçmesi bambaşka bir şeydir ve isterler
+   > F1-7/F1-9'da **zorunludur**. Buradaki erteleme sıra kararıdır, yasak değil.
+2. **Kalıcılık sonraki iş.** Müşteri ve sipariş RAM'de durur (Faz 0'daki gibi).
+   Gerekçe: SQLite şeması kendi başına bir contract (isterler §5 + FAZ0
+   §2b karşılık tablosu); ekran akışıyla karıştırmak riski ikiye katlar.
+   **Sonuç kabul edilmiş durumdur:** uygulama kapanınca girilen müşteri gider.
+3. **Hızlı Ölçü kapsamda ama ikinci turda.** İlk verilen "kapsam dışı" kararı,
+   isterler F1-3'ün *"Hızlı Ölçü opsiyonel değil: 23 gözlü kış bahçesi işini
+   çizdirmeye kalkarsan usta uygulamayı bırakır"* cümlesi önüne konunca
+   düzeltildi. Kapsamda, sırası ikinci.
+4. **Kenar öğeler çizilmez.** Sol menüde yalnız "Müşteriler"; Kumaş Kataloğu ·
+   Ayarlar · Profil yok. Sipariş özetindeki Teklif · İmalat Föyü · Sözleşme
+   düğmeleri yok. Gerekçe: çalışmayan düğme ustada "bozuk" hissi yaratır.
+
+## 3. Kapsam ve sıra
+
+### Tur 0 — Navigasyon iskeleti
+Tek ekranlı uygulamadan çok ekranlıya geçiş. Kendi commit'i, cihazda
+doğrulanır, **üstüne hiçbir özellik yazılmadan** kapanır. Detay §5.
+
+### Tur 1 — Müşteri → Sipariş → Ölçü
+- Müşteri listesi (arama, filtre, boş durum)
+- Yeni müşteri (tasarımda yok, §7a-3'te tanımlandı)
+- Müşteri detay (bilgi kartı, Ara/Konum, sipariş listesi)
+- "Yeni Sipariş" → sipariş oluşur → **doğrudan Detaylı Ölçü ekranı** açılır
+- Ölçü ekranının üst barı artık gerçek müşteri ve siparişi gösterir (§8)
+
+**Tur 1'in bitiş çizgisi:** "müşteri eklendi → siparişi açıldı → ölçü ekranı o
+siparişin içinde açıldı → geri dönünce sipariş listede duruyor." Uçtan uca
+yürüyen, ustaya gösterilebilir bir akış.
+
+### Tur 2 — Mod seçimi + Hızlı Ölçü
+- Mod seçimi ekranı (iki kart)
+- Hızlı Ölçü ekranı: grup, göz, ortak yükseklik, genişlik listesi
+- Kendi veri yapısı ve kendi testleri
+
+**Mod seçimi ekranı bilerek Tur 1'de değil, Tur 2'de.** Tur 1'de yazılsaydı
+Hızlı Ölçü kartı iki tur boyunca ölü bir düğme olurdu — §2/4'ün gerekçesiyle
+çelişirdi. Tur 1'de "Yeni Sipariş" doğrudan Detaylı Ölçü'ye gider; Tur 2 o
+adımı araya ekler ve siparişin `mode` alanını doldurur.
+
+### Bu contract boyunca OLMAYACAK
+
+Para ve tutar alanları · kalıcılık (SQLite) · senkron ve çevrimdışı rozetleri ·
+kumaş kataloğu · ayarlar · profil · PDF üretimi · sözleşme ve imza · siparişi
+kilitleme · arşiv arama · mail gönderimi · giriş ekranı ve roller · sipariş
+özeti ekranı.
+
+> Sipariş özeti (F1-7) neden yok: para çıkarılınca geriye oda/ürün satırları ve
+> miktarlar kalıyor, ekranın kendisi tutar üzerine kurulu. Fiyat turuyla
+> birlikte gelmesi doğru.
+
+## 4. İsterler eşlemesi
+
+| İster | Karşılığı | Tur |
+|---|---|---|
+| **F1-1** Müşteri CRUD (ad zorunlu, telefon, adres; Ara/Konum kısayolları) | §7a, §7b | 1 |
+| **F1-2** Müşteri detay = müşteri bilgisi + **sipariş listesi** (ölçü listesi değil) | §7b | 1 |
+| **F1-3** Yeni sipariş → mod seçimi (Detaylı / Hızlı) | §7c, Tur 2 | 1 + 2 |
+| **F1-4** Sipariş başlığı: tarih, teslim tarihi, model no, not | §6 (alanlar açılır, düzenleme fiyat turunda) | 1 |
+| **F1-5** Sipariş Çalışma Ekranı = Faz 0 tuvali + **sipariş/oda bağlamı** (kalıcılık hariç) | §8 | 1 |
+
+## 5. Navigasyon kararı — MİMARİ, KİLİTLİ
+
+**Karar: Expo Router.** `App.tsx`'in kendi notu da bunu öngörüyordu
+(*"Faz 1'de müşteri/sipariş ekranları gelince Expo Router açılacak"*).
+
+**Bedeli dürüstçe:** `expo-router` yanında `react-native-screens` ve
+`react-native-safe-area-context` **native modüllerdir**. Mevcut development
+build'i geçersiz kılar, **bir kez Gradle derlemesi** gerekir (`expo run:android`).
+FAZ0 §7k'de `react-native-gesture-handler` bu gerekçeyle elenmişti; burada
+sonuç tersine çıkıyor, çünkü:
+
+- Faz 1'de gelecek ekran sayısı ondan fazla (müşteri, sipariş, hızlı ölçü,
+  özet, kumaş kataloğu, arşiv, ayarlar, PDF önizleme). Elle yazılmış bir
+  `screen` switch'i o ölçekte geri tuşu, geçmiş ve derin bağlantıyı kendi
+  başına taklit etmeye başlar — yani yarım bir router'ı biz yazarız.
+- Android donanım geri tuşu şu an uygulamadan çıkıyor. Çok ekranlı akışta bu
+  kabul edilemez; router bunu hazır getirir.
+- Yeniden derlemenin en ucuz anı **şimdi**: makine hazır, iki özellik turu
+  arasındayız, taşınacak ekran sayısı bir.
+
+**Elenen alternatifler:** React Navigation native-stack (aynı native
+bağımlılıklar, dosya tabanlı yönlendirmenin düzeni yok) · Zustand'da `screen`
+alanıyla elle switch (native bağımlılık yok ama yukarıdaki üç madde).
+
+**Tur 0'ın kabul kriteri:**
+- `app/` dizini kurulur, `main` alanı `expo-router/entry` olur, `App.tsx`'in
+  font yükleme mantığı kök layout'a taşınır (fontlar yüklenmeden ekran render
+  edilmez kuralı **aynen korunur**, FAZ0 §4).
+- Mevcut Ölçü Ekranı bir route olarak açılır ve **hiçbir davranışı değişmez**;
+  234 test geçmeye devam eder.
+- Cihazda yeni derleme kurulur, ölçü ekranı G10'daki gibi çalışır (PM tarar).
+- Ekran arası geçiş animasyonu ve geri tuşu çalışır.
+- **Tur 0'da başka hiçbir şey yapılmaz.** Yeni ekran yazılmaz.
+
+## 6. Veri tipleri — önce tip, sonra ekran
+
+FAZ0 §2'nin kuralı aynen: ekran state'i tiplerden türer, tersi değil. Adlar
+İngilizce (CLAUDE.md), `ProductType` istisnası burada yok.
+
+```ts
+interface Customer {
+  id: string;            // uuid, newId()
+  name: string;          // zorunlu, boş olamaz (F1-1)
+  phone: string | null;  // boş bırakılabilir
+  address: string | null;
+  createdAt: string;     // ISO
+}
+
+type OrderMode = 'detailed' | 'quick';       // F1-3; Tur 1'de hep 'detailed'
+type OrderStatus = 'draft' | 'measuring';    // Tur 1'in tanıdığı iki durum
+
+interface Order {
+  id: string;                 // uuid — KİMLİK budur
+  customerId: string;
+  number: number;             // görüntü içindir, kimlik değildir (§9-2)
+  mode: OrderMode;
+  status: OrderStatus;
+  orderDate: string;          // oluşturulunca bugün
+  deliveryDate: string | null;// F1-4 — Tur 1'de boş doğar, düzenleme sonraki tur
+  modelNo: string | null;     // F1-4
+  note: string | null;        // F1-4
+  rooms: Room[];              // Faz 0'ın mevcut Room tipi, olduğu gibi
+}
+```
+
+Kurallar:
+
+- **`null` semantiği korunur.** Boş alan `null`'dur, `""` değil, `0` değil
+  (isterler §5, CLAUDE.md kural 1). Boş telefon `null` olarak durur.
+- **Odalar siparişin altına taşınır.** Bugün `measurementStore` odaları
+  köksüz tutuyor; Tur 1'de odalar seçili siparişin altında yaşar. Geçiş tek
+  seferlik ve **davranış değiştirmez**: seçili sipariş yokken ölçü ekranı
+  açılmaz (Tur 1'de ölçü ekranına yalnız bir siparişten girilir).
+- **Sipariş numarası** RAM'de "mevcut en büyük + 1" ile üretilir, `Oda N`
+  kuralının aynısı (FAZ0 §7b): sayıdan değil, var olan en büyük numaradan
+  türetilir. Kalıcılık gelince kaynağı değişir, kimlik yine `id` kalır.
+- Store: mevcut `measurementStore` kalıbı. Müşteri/sipariş için ayrı store mu
+  aynı store mu — **dev kararı**, ama `selectRoom`/geçmiş yığını gibi mevcut
+  eylemlerin sipariş değişince tutarlı kalması testlenir (FAZ0 §7m G10b: geri
+  al/ileri al oda başına; sipariş değişince yığın karışmamalı).
+
+## 7. Ekranlar
+
+**Ortak kurallar.** Renk ve tipografi `tailwind.config.js` token'larından gelir;
+tasarımın hex'leri zaten orada (`primary #0E7C73`, `primary.dark #0B5D56`,
+`primary.light #EAF4F3`, `text`, `text.muted`, `line*`, `surface*`). **Yeni
+token yalnız gerçekten karşılığı olmayan değer için açılır**, gerekçesi
+`tailwind.config.js`'e yazılır (mevcut dosyanın kalıbı). Piksel sabiti
+yazılmaz: bölge genişlikleri `src/theme/layout.ts`'e oran + alt/üst sınır
+olarak girer (FAZ0 §3). Tasarım çerçevesi 1366x1024.
+
+### 7a. Müşteri listesi
+
+**Sol menü (rail).** Genişlik 212/1366 ≈ **0.155 oran** (min 180, max 240),
+zemin `primary.dark`, iç boşluk 20/12, öğe aralığı 6.
+- Üstte iki satır: "Ölçüm" 19/700 beyaz, altında firma adı 12.5/600
+  beyazın %62'si. **Temsilidir** (G10d'nin üst bar kalıbı): ad girişi yok.
+- Tek gezinme öğesi: **"Müşteriler"**, seçili durumda. Min yükseklik 52,
+  iç boşluk 0/14, köşe 10, metin 16.5/700, zemin `primary`.
+  Kumaş Kataloğu · Ayarlar · Profil **yok** (§2/4).
+- Altta kullanıcı bloğu: üstünde 1px beyaz-%16 çizgi, ad 14/700, altında rol
+  12.5/500. Temsili.
+- Rail yalnız müşteri listesi ve müşteri detayında görünür (tasarımın kendi
+  kuralı); ölçü ekranında görünmez.
+
+**Üst şerit.** Yükseklik 76, zemin beyaz, altında 1px `line`, iç boşluk 0/24.
+- Solda "Müşteriler" 26/700, `letter-spacing:-.01em`.
+- Sağda **"+ Yeni Müşteri"**: yükseklik 52, iç boşluk 0/24, köşe 12, zemin
+  `primary`, metin beyaz 17/700, altında 2px `primary.dark` gölge (tasarımın
+  kendi düğme dili).
+- **Çevrimdışı rozeti ("Çevrimdışı · 3 kayıt bekliyor") ÇİZİLMEZ** — senkron
+  Faz 2 (§3 OLMAYACAK).
+
+**Arama ve filtre.** İç boşluk 20/24/12, aralık 12.
+- Arama kutusu: `flex-1`, yükseklik 56, 1.5px `line.strong`, köşe 12, zemin
+  beyaz, ikon 21, ipucu metni 16.5 `text.label` — **"İsim veya telefon ara"**.
+  Ad ve telefonda arar; büyük/küçük harf ve Türkçe karakter duyarsız.
+- Filtre çipleri: yükseklik 56, iç boşluk 0/20, köşe 12, 16/700. Seçili çip
+  zemin `primary` + beyaz; diğerleri beyaz + 1.5px `line.strong`.
+  **Tur 1'de yalnız "Tümü" ve "Bu ay"** çizilir. Tasarımdaki **"Eksik ölçü"
+  filtresi ÇİZİLMEZ**: müşteri seviyesinde "eksik ölçü" sayısı siparişlerin
+  içindeki ölçülerden türer, o türetme fiyat/özet turunun işi; şimdi yazılırsa
+  iki yerde iki farklı sayı çıkar.
+
+**Kart ızgarası.** İç boşluk 6/24/24, aralık 12, tasarımda iki sütun —
+**dar ekranda tek sütuna iner** (sabit sütun sayısı yazılmaz, FAZ0 §3).
+- Kart: zemin beyaz, 1px `line.softer`, köşe 14, iç boşluk 14/16, min
+  yükseklik 88, aralık 14, tamamı dokunulabilir.
+- Baş harf kutusu 52x52, köşe 12, zemin `primary.light`, metin 19/700
+  `primary.dark`. Baş harfler addan türer (ilk iki kelimenin ilk harfi).
+- Ad 19/700 (tek satır, taşarsa "…"), telefon `font-num` 17/500 `text.muted`.
+- Sağda: son sipariş tarihi `font-num` 17/600 `text.secondary`, altında
+  sipariş sayısı rozeti (13/700, köşe 999, iç boşluk 3/10, zemin
+  `primary.light`, metin `primary.dark`). **Kehribar "eksik ölçü" rozeti
+  ÇİZİLMEZ** (yukarıdaki filtreyle aynı gerekçe).
+- Müşterinin hiç siparişi yoksa tarih yerine "—", rozet "0 sipariş".
+
+**Boş durum** (G10h kalıbı): ortada "Henüz müşteri eklenmedi." ve kesikli
+çerçeveli "+ Yeni Müşteri" düğmesi; rail ve üst şerit durur, arama/filtre
+çizilmez.
+
+### 7a-3. Yeni / Düzenle müşteri — PLANDA VAR, TASARIMI YOK
+
+Tasarım dosyasındaki beş ekranın hiçbiri müşteri oluşturma değil. Ama ekran
+haritası bu ekranı **"Yeni/Düzenle Müşteri — geçerli, tablete uyarlanacak"**
+diye listeliyor ve F1-1 müşteri **CRUD** istiyor. Yani ekran uydurulmuyor;
+planda var, yalnız görsel tasarımı çizilmemiş. Aşağısı o boşluğu mevcut görsel
+dille dolduruyor, yeni bir dil icat etmiyor:
+
+- Şablon seçicinin (FAZ0 §7d) görsel dili: uygulama içi kutu, köşe 18, başlık
+  şeridi 70, sağda 48x48 kapatma düğmesi. Sistem `Alert` kullanılmaz.
+- Başlık: **"Yeni Müşteri"**. Üç alan, her biri yükseklik 56, 1.5px
+  `line.strong`, köşe 12: **Ad** (zorunlu) · **Telefon** · **Adres**
+  (çok satırlı, en az 3 satır).
+- Telefon alanı sayısal klavye açar (`keyboardType="phone-pad"`); **biçim
+  zorlanmaz, maskeleme yazılmaz** — ustanın yazdığı gibi durur.
+- "Kaydet" yalnız ad doluyken etkin. Boş adla müşteri oluşmaz (FAZ0 §7b'nin
+  "boş adlı oda oluşmaz" kuralının aynısı).
+- Kaydedince müşteri listeye girer ve **doğrudan detayına gidilir** — tek
+  dokunuşluk yol, FAZ0 §7b'nin "soru sorma, aç" refleksiyle tutarlı.
+- Adres isterlerde "app seviyesinde zorunlu" diyor ama **Tur 1'de zorunlu
+  tutulmaz**: usta sahada müşteriyi hızlı açıp adresi sonra yazabilmeli.
+  Zorunluluk fiyat/teklif turunda anlamlı olur (teklifte adres basılır).
+  → §9-1'de açık soru.
+
+**Düzenleme aynı kutudur** (F1-1'in "U"su, ekran haritası "Yeni/**Düzenle**
+Müşteri"). Müşteri detayındaki bilgi kartından açılır — alanlar dolu gelir,
+başlık "Müşteriyi Düzenle", kaydedince kart güncellenir. Oluşturma ile
+düzenleme **tek component**, iki kip; ikinci bir kopya yazılmaz (DRY).
+Kartta düzenlemeyi açan öğe: G10k'nin oda satırındaki kalıbı — `more-vert`
+ikonu, uygulama içi menü. Menüde Tur 1'de **tek satır** vardır:
+"Bilgileri Düzenle". Silme §9-5'e bağlı, menüye konmaz.
+
+### 7b. Müşteri detay
+
+**Üst şerit** (76, beyaz, 1px `line`): solda 48x48 geri düğmesi (köşe 12, 1px
+`line`, zemin `surface.raised`) + müşteri adı 26/700; sağda **"+ Yeni Sipariş"**
+(listedeki yeşil düğmeyle aynı ölçüler).
+
+**Bilgi kartı.** Zemin beyaz, 1px `line.softer`, köşe 14, iç boşluk 18/20,
+aralık 24.
+- Avatar 66x66, köşe 16, zemin `primary.light`, 23/700 `primary.dark`.
+- Üç sütun (1fr · 1fr · 1.4fr, aralık 20), dar ekranda alt alta iner:
+  **Telefon** · **Müşteri No** · **Adres**. Etiketler 12px, `letter-spacing:.1em`,
+  büyük harf, `text.label` 700. Telefon `font-num` 23/600; adres 17/500
+  `text.secondary`, satır yüksekliği 1.3.
+  **Müşteri No Tur 1'de ÇİZİLMEZ** (§9-2) — sütun iki sütuna iner.
+- Sağda iki düğme, yükseklik 56, iç boşluk 0/22, köşe 12, 16/700:
+  **Ara** (1.5px `primary`, metin `primary.dark`) → `tel:` bağlantısı;
+  **Konum** (1.5px `line.strong`, metin `text.secondary`) → harita sorgusu.
+  `Linking` ile açılır, **yeni paket eklenmez**. Telefon ya da adres `null`
+  ise ilgili düğme pasif görünür (dokunulunca hiçbir şey yapmaz değil —
+  **görünürde pasif**, ustanın boşuna dokunmaması için).
+
+**Sipariş listesi** (F1-2 — ölçü listesi değil, sipariş listesi).
+- Başlık satırı: solda "Siparişler · N" (12px, büyük harf, `text.label` 700),
+  sağda "Son sipariş GG.AA.YYYY" 14/600 `text.label`.
+- Tablo: zemin beyaz, 1px `line.softer`, köşe 14. Başlık şeridi zemin
+  `surface.raised`, altında 1px, iç boşluk 12/18, 12px büyük harf.
+- Sütunlar — tasarım altı sütun veriyor
+  (`130 130 130 1fr 190 170`), **"Tutar" sütunu çıkarılır** (§2/1):
+  **Sipariş · Tarih · Oda · Özet · Durum**.
+- Satır: min yükseklik 72, iç boşluk 16/18, altında 1px `surface.alt`,
+  tamamı dokunulabilir → o siparişin ölçü ekranını açar.
+  Sipariş no `font-num` 21/700, tarih ve oda sayısı `font-num` 20/500
+  `text.secondary`, özet 16/500 `text.muted` (tek satır, taşarsa "…").
+- **Özet metni türetilir, elle yazılmaz:** siparişteki ürün tiplerinin tekil
+  listesi + pencere sayısı — örn. "Tül, Fon, Stor · 8 pencere". Hiç pencere
+  yoksa "Ölçü alınıyor".
+- Durum rozeti: 14/700, köşe 999, iç boşluk 6/12. **Tur 1'de iki durum:**
+  `draft` → "Taslak" (zemin `surface.alt`, metin `#5A6A6B`, 1px `line.soft`),
+  `measuring` → "Ölçü alınıyor" (zemin `primary.light`, metin `primary.dark`,
+  1px `primary.border`). Tasarımdaki "Tamamlandı" ve "Eksik ölçü var"
+  durumları **çizilmez** — ikisi de kilitleme ve eksik-ölçü türetmesine bağlı,
+  ikisi de bu contract'ın dışında.
+- Hiç sipariş yoksa: tablo yerine "Bu müşterinin siparişi yok." + kesikli
+  "+ Yeni Sipariş".
+
+### 7c. Yeni sipariş (Tur 1)
+
+"+ Yeni Sipariş" **hiçbir şey sormaz** (FAZ0 §7b refleksi): siparişi anında
+oluşturur, `orderDate` bugündür, `number` en büyük + 1, `mode` `'detailed'`,
+`status` `'draft'`, diğer F1-4 alanları `null` doğar — ve **doğrudan ölçü
+ekranını açar**. İlk oda eklendiğinde durum `'measuring'` olur.
+
+Mod seçimi ekranı Tur 2'de araya girer (§3).
+
+## 8. Ölçü ekranının sipariş bağlamına girmesi (F1-5)
+
+Faz 0'da üst bar temsiliydi (G10d: sabit "Kazım Yıldırım" + "Ölçü alınıyor ·
+oda"). Artık gerçek veriye bağlanır:
+
+- Üst barın solunda **geri düğmesi** (48x48, §7b ile aynı) → müşteri detayına
+  döner. Donanım geri tuşu da aynı işi yapar (§5).
+- Başlık: **gerçek müşteri adı** 22 (G10g'de düzeltilen boyut korunur).
+  Alt satır: "Sipariş #N · Ölçü alınıyor · <oda adı>".
+- Sağ blokta "N ölçü eksik" hapı yerinde kalır (FAZ0 §7j).
+- G10k'de "Siparişi Tamamla" için boş bırakılan yer **hâlâ boş kalır**;
+  o düğme kilitleme/özet turuna ait, yer tutucu konmaz.
+- Odalar artık siparişe bağlı: sipariş A'da eklenen oda, sipariş B'ye
+  geçilince görünmez. Geri al / ileri al yığını (G10b: oda başına) sipariş
+  değişince karışmaz — **testlenir**.
+- Ölçü ekranına yalnız bir siparişten girilir; seçili sipariş yokken ekran
+  açılmaz.
+
+## 9. Açık sorular — dev karar VERMEZ, PM'e yönlendirir
+
+1. **Adres zorunlu mu?** İsterler F1-1 "app seviyesinde zorunlu, DB nullable"
+   diyor. Tur 1'de zorunlu tutulmuyor (§7a-3 gerekçesi: sahada hız). Teklif
+   PDF'i adres basacağı için fiyat turunda yeniden sorulacak. Ustaya da
+   sorulur: müşteriyi adres olmadan açar mısın?
+2. **"Müşteri No" gerçek bir alan mı, temsili mi?** Tasarım `MŞ-0148` diye bir
+   kod gösteriyor. Dükkanın gerçekten müşteri numarası var mı, yoksa tasarım
+   aracının süsü mü bilinmiyor — **ustaya sorulacak**. Cevaba kadar çizilmez.
+   Sipariş numarası (`#143`) da aynı aileden ama orada iş görüyor (usta
+   "142 numaralı sipariş" diye konuşabilir), o yüzden tutuldu.
+3. **Bir müşterinin aynı anda birden fazla açık siparişi olabilir mi?** Tur
+   1'de engel konmuyor (liste zaten çoklu sipariş gösteriyor). Ustanın
+   pratiğinde bir iş bitmeden yenisi açılıyor mu, sorulacak.
+4. **Tablette yazdırma.** Ekran haritası yazdırmayı **web paneline** yazmış
+   (*"Yazdırma tarayıcıda daha kolay, usta A4 yazıcı alacağını söylemişti"*).
+   `expo-print` tablette de yazdırabiliyor. Tablette de istenip istenmediği
+   PDF turunda karara bağlanacak.
+5. **Müşteri silme.** F1-1 "CRUD" diyor, ekran haritası da düzenlemeyi
+   listeliyor ama silmeden söz eden bir satır yok. Silmenin bedeli ağır:
+   müşteri gidince siparişleri, odaları, ölçüleri gider. Veri modeli
+   (isterler §5) `deleted` tombstone'u zaten öngörüyor, yani doğru cevap
+   büyük ihtimalle **silme değil arşivleme**. Tur 1'de hiç konmadı.
+   Ustaya sorulacak: yanlış açılan müşteriyi ne yapıyorsun?
+6. **Hızlı Ölçü'nün veri modeli** (grup · göz · ortak yükseklik) Tur 2'nin
+   contract ekinde tanımlanacak; isterler §5'te `pencere` altında karşılığı
+   yok, yani model genişletmesi gerekiyor. Tur 1'de dokunulmaz.
