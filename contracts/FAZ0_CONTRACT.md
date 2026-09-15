@@ -1602,13 +1602,37 @@ yavaşlığın ölçüde mi, müşteri/sipariş girişinde mi olduğu ayrışmaz
       (c) şablon listesi sadeleşsin. **Karar sahibinin + ustaya sorulacak**
       (isterler §7.5: tasarım aracı iki kez sektör kuralı uydurdu). Dev bu
       davranışı kendiliğinden değiştirmez.
-- [ ] **Serbest şablon ↔ elle çizim.** Sahibi 2026-09-15: *"serbest modta
-      parçasız pencere geliyor, biz sıfırdan parça ekliyoruz; bence serbest mod
-      elle çizim olmalı, ileride kalem araçlı küçük bir yüzen panel."*
-      **Bilinçli olarak ertelendi** (sahibi: "ileriye atalım, düşünelim").
-      Kayıt için: bu fikir CLAUDE.md "Sessizce ihlal edilen kurallar" §3 ile
-      doğrudan çelişir — *"serbest vektör editörü değil parametrik pencere
-      kurucusu; çizimden VERİ çıkar, resim değil; usta elle çizmez."* Açılırsa
-      kural bilerek değiştirilmeli ve elle çizimden ölçü verisi çıkmadığı için
-      imalat föyü/teklif tarafında ne anlama geldiği ayrıca kararlaştırılmalı.
-      Faz 0'da hiçbir şey yapılmaz.
+- [ ] **Serbest mod = kroki (sahibi kararı 2026-09-15, Faz 0 DIŞI).** Sahibi:
+      *"serbest modta parçasız pencere geliyor, biz sıfırdan parça ekliyoruz;
+      bence serbest mod elle çizim olmalı, sağdaki panel kalkar yerine ince bir
+      araç çubuğu gelir, ölçü hesabını perdeci manuel yapar."* Konuşuldu,
+      yön karara bağlandı; **ne zaman yapılacağı ayrı contract'ın işi, Faz 0'da
+      hiçbir şey yapılmaz.** Karara bağlananlar:
+
+      - **Çizim bir "pencere" değil, odaya iliştirilen "kroki"dir.** Gerekçe:
+        parametrik pencereden veri çıkar (parça genişlikleri, yükseklikler,
+        ürün katmanı, konum, toplam, "N ölçü eksik"); elle çizimden resim
+        çıkar. Kroki pencere sayılırsa ölçüleri `null` kalır, sayaç "1 ölçü
+        eksik" demeye devam eder, usta "ölçüyü çizimin üstüne yazdım" der.
+        Kroki ayrı durunca sayaç, toplamlar ve ürün katmanları kirlenmez;
+        veri modeli ikinci bir gerçeğe bölünmez.
+      - **Hedef cihazda aktif kalem varsayılır** (sahibi: kalemli tablet temin
+        edilecek; kalemi olmayan perdeci serbest modu değil normal akışı
+        kullanır). Parmakla kroki kağıttan yavaş olur — özellik bu varsayım
+        düşerse yeniden değerlendirilir.
+      - **Araç çubuğu asgari:** kalem · silgi · geri al. Fırça ve renk
+        kataloğu **yok** (usta kağıtta tek kalemle çiziyor; renk kataloğu
+        çıktı ekranlarındaki kumaş kataloğuyla karışır). En fazla iki renk
+        anlamlı olabilir: siyah çizim, kırmızı not. Gerekirse sonra eklenir.
+      - **Sıra:** sipariş akışı ekranları → Faz 1 kalıcılık → kroki. Faz 0'da
+        kalıcılık olmadığı için çizilen kroki uygulama kapanınca gider, test
+        bile edilemez. Maliyet çizimde değil (Skia zaten var): stroke
+        verisinin saklanması, PDF'e gömülmesi, senkron boyutu.
+      - **Açık kalan:** ustanın elle yazdığı ölçü nereye gider? İmalat
+        föyünde "elle girilmiş ölçü" alanı mı (veri, fiyat/miktarla
+        konuşabilir), yoksa yalnız krokinin üstündeki yazı mı (resim)?
+        Elle giriş meşru (CLAUDE.md §4: bilinmeyen kural varsa elle giriş
+        bırak, kural uydurma); alanın **nerede durduğu** karara bağlanmadı.
+      - Bu karar yukarıdaki **şablon adları** sorusuyla bağlantılı: kroki
+        gelince `blank` şablonunun anlamı değişir ("parçasız pencere"den
+        "kroki"ye), yani o soru kapanırken bu da hesaba katılır.
