@@ -108,15 +108,37 @@ export function RoomRow({ room, selected, onSelect, focusRoomId, onFocusHandled,
   }
 
   function handleRenameFromMenu() {
+    // Menü `Modal`ı (RoomMenu) ayrı bir native Dialog penceresidir; bu
+    // satırı AYNI ANDA düzenleme moduna almak, TextInput'un mount olup
+    // `onLayout`→RAF→`focus()` zincirini (G10i-2, `useInlineTextEdit`)
+    // Android'in pencere odağını Dialog'dan bu ekrana henüz DEVRETMEDİĞİ
+    // an çalıştırıyordu (G10l-1, contract §7m). Sonuç: alan native View
+    // düzeyinde odak KAZANIYOR (adb ile gönderilen karakter oraya düşüyor,
+    // cihazda doğrulandı) ama `showSoftInput` isteği pencere henüz odağı
+    // devralmadığı için Android tarafında sessizce başarısız oluyor — bu,
+    // "dialog kapanır kapanmaz klavye açtırma" için bilinen bir Android
+    // davranışı (`InputMethodManager.showSoftInput`, hedef view'ın PENCERESİ
+    // odaklı değilse çalışmaz). "Oda Ekle" yolunda hiç modal yok, bu yarış
+    // hiç oluşmuyor.
+    //
+    // Düzeltme: menünün kapanmasına (native Dialog'un pencere odağını geri
+    // bırakmasına) bir çerçeve payı bırakmak — G10i-2'nin AYNI mekanizmasını
+    // (`beginEditingRoomName` → render → `onLayout` → `handleInputLayout`)
+    // yalnız bir adım GECİKMELİ tetiklemek. İkinci bir "klavyeyi aç" kopyası
+    // YAZILMADI; tek fonksiyon iki giriş noktasından da (burada ve
+    // `focusRoomId` efektinde) aynen çağrılıyor.
     setMenuAnchor(null);
-    // `onSelect` (`selectRoom`) zaten `commitEditingRoomName`i kendi içinde
-    // çağırıyor (G10l-2) — burada ayrıca çağırmaya gerek yok, sıralama
-    // önemli: önce SEÇ (varsa başka düzenleme kapanır), sonra BU odayı
-    // düzenlemeye al.
-    onSelect(room.id);
-    // Elle dokunarak girilen düzenleme: metin seçili GELMEZ (contract §7m,
-    // G1b'nin ayrımı) — `selectAll: false`, `focusRoomId` yolundaki `true`'nun tersi.
-    beginEditingRoomName(room.id, false);
+    requestAnimationFrame(() => {
+      // `onSelect` (`selectRoom`) zaten `commitEditingRoomName`i kendi
+      // içinde çağırıyor (G10l-2) — burada ayrıca çağırmaya gerek yok.
+      // Sıralama önemli: önce SEÇ (varsa başka düzenleme kapanır), sonra BU
+      // odayı düzenlemeye al.
+      onSelect(room.id);
+      // Elle dokunarak girilen düzenleme: metin seçili GELMEZ (contract
+      // §7m, G1b'nin ayrımı) — `selectAll: false`, `focusRoomId`
+      // yolundaki `true`'nun tersi.
+      beginEditingRoomName(room.id, false);
+    });
   }
 
   function handleDeleteFromMenu() {
