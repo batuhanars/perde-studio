@@ -11,12 +11,28 @@ import { normalizeOptionalText } from '../../../lib/text';
 // vault `stack/frontend/component-organization.md`) — üçüncü bir yer
 // çıkarsa `src/hooks/`e taşınması PM'in kararı.
 import { useInlineTextEdit } from '../../measurement/hooks/useInlineTextEdit';
+import type { Customer } from '../../../domain/customer';
 import { useCustomerStore } from '../../../store/customerStore';
 import { clampWidth, LAYOUT, TOUCH } from '../../../theme/layout';
 
 interface NewCustomerBoxProps {
   visible: boolean;
   onClose: () => void;
+  /**
+   * Verilirse kutu DÜZENLEME kipinde açılır (Tur 1b, contract §7a-3: "aynı
+   * component, iki kip"). `undefined`/`null` → oluşturma kipi (Tur 1a'nın
+   * davranışı, aynen). Sadece açılış anındaki değer okunur (bkz.
+   * alanları-dolduran `useEffect`), kutu açıkken referansı değişse bile
+   * kullanıcının o an yazdığı taslağın üstüne yazılmaz.
+   */
+  customer?: Customer | null;
+  /**
+   * Kayıt başarıyla tamamlanınca (oluşturma ya da güncelleme) çağrılır —
+   * yönlendirme kararı ÇAĞIRANIN işi (contract §3: "Yeni Müşteri kaydedince
+   * doğrudan detaya gider" yalnız OLUŞTURMA'da geçerli; düzenlemede
+   * `CustomerDetailScreen` zaten detayda, `onSaved` orada no-op bırakılabilir).
+   */
+  onSaved?: (customerId: string) => void;
 }
 
 /**
@@ -31,24 +47,41 @@ const FOCUS_DELAY_MS = 500;
  * `TemplatePicker`in aynı iskeleti: uygulama içi kutu, köşe 18, başlık
  * şeridi + sağda 48x48 kapatma düğmesi.
  *
- * **Yalnız oluşturma kipi** (contract §3 "Tur 1a'da sapma": "kutu yalnız
- * oluşturma kipiyle doğar… düzenleme kipi Tur 1b'de eklenir — giriş noktası
- * o turda geliyor, kip bir tur boyunca ölü kod olarak beklemez"). Bu yüzden
- * `mode`/`initialValues` gibi bir prop YOK — Tur 1b müşteri detayından
- * "Bilgileri Düzenle" gelince bu component'e ikinci bir kip eklenecek, şimdi
- * eklemek kullanılmayan bir dal bırakırdı.
+ * **İki kip, tek component** (Tur 1b, contract §7a-3: "Oluşturma ile
+ * düzenleme tek component, iki kip; ikinci bir kopya yazılmaz (DRY)").
+ * `customer` prop'u verilmemişse OLUŞTURMA kipi (Tur 1a'nın davranışı,
+ * aynen — Tur 1a'da "kip bir tur boyunca ölü kod olarak beklemez" diye
+ * bilerek eklenmemişti, giriş noktası [`CustomerInfoMenu`'nün "Bilgileri
+ * Düzenle"si] artık geldiği için DÜZENLEME kipi bu turda eklendi).
  *
- * **Kaydedince yalnız kutu kapanır** (contract §3'ün geçici sapması: asıl
- * kural "doğrudan detayına gidilir", ama detay ekranı Tur 1b'de geliyor).
+ * **Kaydedince yönlendirme artık ÇAĞIRANIN işi** (`onSaved`) — kutu kendisi
+ * navigasyon bilmez. `CustomersScreen` oluşturma sonrası detaya gider
+ * (contract §3: "doğrudan detayına gidilir"), `CustomerDetailScreen`
+ * düzenleme sonrası zaten detayda olduğu için `onSaved` geçmeyebilir ya da
+ * no-op bırakabilir.
  */
-export function NewCustomerBox({ visible, onClose }: NewCustomerBoxProps) {
+export function NewCustomerBox({ visible, onClose, customer = null, onSaved }: NewCustomerBoxProps) {
   const { width: screenWidth } = useWindowDimensions();
   const boxWidth = clampWidth(screenWidth, LAYOUT.customerFormBox);
   const addCustomer = useCustomerStore((state) => state.addCustomer);
+  const updateCustomer = useCustomerStore((state) => state.updateCustomer);
 
   const [name, setName] = useState('');
   const [phone, setPhone] = useState('');
   const [address, setAddress] = useState('');
+
+  // Kutu her açıldığında alanlar kipe göre doldurulur (contract §7a-3:
+  // "Düzenleme aynı kutudur... alanlar dolu gelir"). Bağımlılık BİLEREK
+  // `customer?.id` — tüm `customer` nesnesi değil: kutu açıkken store
+  // başka bir yerden bu müşteriyi güncellerse kullanıcının o an yazdığı
+  // taslağın üstüne YAZILMAZ (component visible→visible geçişinde bir kez
+  // seed edilir, sonra kullanıcının girdisi kazanır).
+  useEffect(() => {
+    if (!visible) return;
+    setName(customer?.name ?? '');
+    setPhone(customer?.phone ?? '');
+    setAddress(customer?.address ?? '');
+  }, [visible, customer?.id]);
 
   // Kutu açılınca "Ad" alanı otomatik odaklanır, klavye açılır (contract
   // §7a-4 madde 4 — FAZ0 §7b/G10i-2'nin "Oda Ekle sonrası odaklanma"
@@ -129,12 +162,19 @@ export function NewCustomerBox({ visible, onClose }: NewCustomerBoxProps) {
 
   function handleSave() {
     // Savunma: düğme zaten `canSave` iken pasif, ama store kendi başına da
-    // boş adı reddediyor (`addCustomer`, contract §7a-3 — FAZ0 §7b'nin
-    // "boş adlı oda oluşmaz" kuralının aynısı). İki katman aynı kuralı
-    // uyguluyor, ikinci katman UI'nin atlanabileceği bir çağrıya (ör. test)
-    // karşı savunma.
-    const id = addCustomer({ name, phone, address });
-    if (id === null) return;
+    // boş adı reddediyor (`addCustomer`/`updateCustomer`, contract §7a-3 —
+    // FAZ0 §7b'nin "boş adlı oda oluşmaz" kuralının aynısı). İki katman aynı
+    // kuralı uyguluyor, ikinci katman UI'nin atlanabileceği bir çağrıya (ör.
+    // test) karşı savunma.
+    if (customer !== null) {
+      const ok = updateCustomer(customer.id, { name, phone, address });
+      if (!ok) return;
+      onSaved?.(customer.id);
+    } else {
+      const id = addCustomer({ name, phone, address });
+      if (id === null) return;
+      onSaved?.(id);
+    }
     resetAndClose();
   }
 
@@ -162,7 +202,7 @@ export function NewCustomerBox({ visible, onClose }: NewCustomerBoxProps) {
             style={{ width: boxWidth, maxHeight: '85%', flexShrink: 1 }}
           >
             <View className="flex-row items-center justify-between border-b border-line bg-white p-5">
-              <AppText variant="title">Yeni Müşteri</AppText>
+              <AppText variant="title">{customer !== null ? 'Müşteriyi Düzenle' : 'Yeni Müşteri'}</AppText>
               <Pressable
                 onPress={resetAndClose}
                 accessibilityLabel="Kapat"

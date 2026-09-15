@@ -1,11 +1,15 @@
-import { MeasurementScreen } from '../src/screens/measurement/MeasurementScreen';
+import { Redirect } from 'expo-router';
 
 /**
- * Kök route — bugün uygulamanın tek ekranı olan Ölçü Ekranı burada açılır
- * (Tur 0, contract §5). Tur 1'de bu route müşteri listesine devreder ve
- * ölçü ekranı `app/order/[id].tsx` gibi bir alt route'a taşınır; o taşıma
- * bu contract'ın kapsamı dışında.
+ * Kök route artık müşteri listesine yönlendiriyor (Sipariş Akışı Tur 1b,
+ * contract §3: "açılış ekranı müşteri listesi olur"). Ölçü Ekranı kendi
+ * route'una taşındı (`app/measurement.tsx`).
+ *
+ * `Redirect` `router.replace()` kullanır — index geçmişte YER TUTMAZ, bu
+ * yüzden müşteri listesindeyken donanım geri tuşu doğrudan uygulamadan
+ * çıkar (contract §3: "listede uygulamadan çıkar" — Tur 0'ın yarım
+ * doğrulanan kriteri Tur 1b'de burada kapanıyor).
  */
 export default function Index() {
-  return <MeasurementScreen />;
+  return <Redirect href="/customers" />;
 }

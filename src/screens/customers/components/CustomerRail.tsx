@@ -1,7 +1,14 @@
 import { View } from 'react-native';
 
 import { AppText } from '../../../components/ui/AppText';
+import { initialsFromName } from '../../../domain/customer';
 import { TOUCH } from '../../../theme/layout';
+
+/** Temsili firma adı (contract §7a-4 madde 5, tasarımdan doğrulandı). */
+const COMPANY_NAME = 'Yıldırım Perde';
+
+/** Logo yuvasının boyutu (contract §2 madde 5: "44x44, köşe 10"). */
+const LOGO_SIZE = 44;
 
 /**
  * Rail'in koyu zemininde opaklıklı beyaz tonları (contract §7a-4 madde 6,
@@ -17,15 +24,21 @@ import { TOUCH } from '../../../theme/layout';
  * genel olarak bozuk değil, özellikle `text-`/`border-` renklerinde
  * uygulanmıyor. Aynı çakışma varsa (ör. `bg-` dışı opaklıklı renk)
  * başka ekranda da çıkar; bu yama yalnız rail'e özel bir "tesadüf"
- * değil, aynı NativeWind sınırının BURADAKİ üç kullanım yeri.
+ * değil, aynı NativeWind sınırının BURADAKİ kullanım yerleri.
+ *
+ * **`companyName` girişi Tur 1b'de kalktı** (contract §2 madde 5): firma adı
+ * artık logo yuvasıyla tek satırda, tasarımın kendi ölçüsü TAM opak beyaz
+ * ("17/700 beyaz" — opaklık yüzdesi yok), bu yüzden `text-white` yeterli,
+ * inline renk gerekmiyor. Logo yuvasının `rgba(255,255,255,.14)` zemini de
+ * aynı gerekçeyle inline (`bg-` değil `backgroundColor`, opaklıklı ton).
  */
 const RAIL_WHITE = {
-  /** Firma adı ("Yıldırım Perde") — tasarım: beyazın %62'si. */
-  companyName: 'rgba(255,255,255,0.62)',
   /** Kullanıcı rolü ("Saha ekibi") — tasarım: beyazın %60'ı. */
   role: 'rgba(255,255,255,0.6)',
   /** Kullanıcı bloğunun üstündeki ayırıcı çizgi. */
   divider: 'rgba(255,255,255,0.16)',
+  /** Logo yuvasının zemini — tasarım: beyazın %14'ü. */
+  logoBackground: 'rgba(255,255,255,0.14)',
 } as const;
 
 /**
@@ -33,22 +46,37 @@ const RAIL_WHITE = {
  * Ayarlar · Profil sahibi kararıyla çizilmez (contract §2/4: "çalışmayan
  * düğme ustada 'bozuk' hissi yaratır").
  *
- * Üstteki uygulama adı/firma bloğu ve alttaki kullanıcı bloğu **temsilidir**
- * (contract: "Temsilidir: ad girişi yok" / "Temsili") — `MeasurementScreen`in
- * `demoOrderContext`iyle aynı gerekçe: gerçek bir hesap/oturum kaydı Faz
- * 1'in bu turunda yok. Metinler contract §7a-4'te netleşti ("Yıldırım Perde" ·
- * "Yasin Usta" · "Saha ekibi") — önceki sürümdeki "Perde Dükkanı"/"Kullanıcı"/
- * "Yönetici" gerçek yer tutucuydu, PM tasarımdan doğrulayıp düzeltti.
+ * **Rail tepesi Tur 1b'de değişti** (contract §2 madde 5, sahibi kararı
+ * 2026-09-15): "Ölçüm" başlığı KALKTI. Tek satırda logo yuvası (44x44,
+ * `rgba(255,255,255,.14)` zemin) + firma adı, yan yana. Logo verisi henüz
+ * yok (Ayarlar ekranı ve logo saklama Faz 2) — yuvanın içinde firma adının
+ * baş harfleri: `initialsFromName` (Tur 1a) yeniden kullanılıyor, kopyası
+ * yazılmadı. Logo gelince yuva aynı kalacak, içi görsel olacak.
+ *
+ * Bu component artık `CustomersScreen` VE `CustomerDetailScreen`in İKİSİNDE
+ * de kullanılıyor — `app/customers/_layout.tsx`'in `CustomersShell`i
+ * üzerinden, tek bir yerde mount edilip iki ekran arasında geçişte unmount
+ * OLMUYOR (contract §7a: "Rail yalnız müşteri listesi ve müşteri detayında
+ * görünür"; vault Routing & View Mimarisi kuralı: kalıcı UI layout'ta yaşar).
+ *
+ * Alttaki kullanıcı bloğu **temsilidir** (contract: "Temsili") —
+ * `MeasurementScreen`in `demoOrderContext`iyle aynı gerekçe: gerçek bir
+ * hesap/oturum kaydı Faz 1'in bu turunda yok.
  */
 export function CustomerRail() {
   return (
     <View className="h-full bg-primary-dark px-5 py-5">
-      <View className="gap-0.5">
-        <AppText variant="body" className="font-sans-bold text-[19px] text-white">
-          Ölçüm
-        </AppText>
-        <AppText variant="body" className="font-sans-semibold text-[12.5px]" style={{ color: RAIL_WHITE.companyName }}>
-          Yıldırım Perde
+      <View className="flex-row items-center gap-3">
+        <View
+          className="items-center justify-center rounded-[10px]"
+          style={{ width: LOGO_SIZE, height: LOGO_SIZE, backgroundColor: RAIL_WHITE.logoBackground }}
+        >
+          <AppText variant="body" className="font-sans-bold text-[17px] text-white">
+            {initialsFromName(COMPANY_NAME)}
+          </AppText>
+        </View>
+        <AppText variant="body" className="flex-1 font-sans-bold text-[17px] text-white" numberOfLines={1}>
+          {COMPANY_NAME}
         </AppText>
       </View>
 

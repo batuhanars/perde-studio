@@ -22,6 +22,8 @@ interface CustomerGridProps {
   customers: Customer[];
   /** Filtre öncesi toplam müşteri sayısı — sıfır sonuç mesajını "hiç müşteri yok" (ayrı ekran) durumundan ayırmak için. */
   totalCustomerCount: number;
+  /** Bir karta dokununca müşteri id'siyle çağrılır (Tur 1b, contract §3). */
+  onPressCustomer: (id: string) => void;
 }
 
 /**
@@ -40,7 +42,7 @@ interface CustomerGridProps {
  * (disiplin: "sınır durumu eksikse tamamla" — boş sonuç ekranı görmezden
  * gelinmez, aksi hâlde arama "bozuk" görünür, contract §2/4'ün ruhuyla aynı).
  */
-export function CustomerGrid({ customers, totalCustomerCount }: CustomerGridProps) {
+export function CustomerGrid({ customers, totalCustomerCount, onPressCustomer }: CustomerGridProps) {
   const [rowWidth, setRowWidth] = useState(0);
 
   if (customers.length === 0 && totalCustomerCount > 0) {
@@ -63,7 +65,12 @@ export function CustomerGrid({ customers, totalCustomerCount }: CustomerGridProp
     <ScrollView className="flex-1" contentContainerClassName="px-6 pb-6 pt-1.5">
       <View className="flex-row flex-wrap gap-3" onLayout={handleRowLayout}>
         {customers.map((customer) => (
-          <CustomerCard key={customer.id} customer={customer} width={cardWidth} />
+          <CustomerCard
+            key={customer.id}
+            customer={customer}
+            width={cardWidth}
+            onPress={() => onPressCustomer(customer.id)}
+          />
         ))}
       </View>
     </ScrollView>

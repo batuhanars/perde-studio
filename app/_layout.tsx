@@ -23,8 +23,8 @@ import { View } from 'react-native';
  *
  * Font yükleme mantığı olduğu gibi taşındı: fontlar yüklenmeden HİÇBİR route
  * render edilmez (FAZ0 §4). `useFonts` false döndürdüğü sürece boş bir zemin
- * gösterilir, `<Stack>` hiç mount olmaz — bugün tek route (Ölçü Ekranı),
- * Faz 1'de çok route için de aynı kural geçerli.
+ * gösterilir, `<Stack>` hiç mount olmaz — Tur 1b'den beri birden çok route
+ * (müşteri listesi/detayı, ölçü ekranı) var, kural hepsi için aynı.
  *
  * `headerShown: false`: Faz 0'da navigator yoktu, dolayısıyla varsayılan
  * başlık çubuğu da yoktu. Ölçü Ekranı'nın kendi `TopBar`'ı var; router'ın

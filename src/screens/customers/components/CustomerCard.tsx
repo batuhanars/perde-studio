@@ -13,23 +13,25 @@ interface CustomerCardProps {
    * geliyordu, bkz. `customerGridLayout.ts`in JSDoc'u.
    */
   width: number;
+  /** Karta dokununca (Tur 1b, contract §3: "Müşteri kartına dokunma detayı açar"). */
+  onPress: () => void;
 }
 
 /**
- * Tek müşteri kartı (contract §7a). Tamamı dokunulabilir — Tur 1a'da
- * dokunuşun gideceği bir detay ekranı henüz yok (Tur 1b'nin işi), bu yüzden
- * `onPress` şimdilik alınmıyor; PM detay ekranını bağladığında tek satırlık
- * bir prop eklenir.
+ * Tek müşteri kartı (contract §7a). Tamamı dokunulabilir — Tur 1b'de
+ * `onPress` müşteri detayına yönlendiriyor (`CustomerGrid` → `CustomersScreen`
+ * → `router.push`), yönlendirme kararının kendisi bu component'in işi değil.
  *
  * **Son sipariş / sipariş sayısı her zaman "—" / "0 sipariş".** `Order` tipi
- * bu turda yok (contract §6, Tur 1b'nin işi) — müşterinin hiç siparişi
+ * bu turda yok (contract §6, Tur 1c'nin işi) — müşterinin hiç siparişi
  * olmadığı durum zaten contract'ın kendi kuralı ("Müşterinin hiç siparişi
- * yoksa tarih yerine '—', rozet '0 sipariş'"), Tur 1a'da TÜM müşteriler bu
+ * yoksa tarih yerine '—', rozet '0 sipariş'"), Tur 1b'de TÜM müşteriler bu
  * durumda. Sipariş verisi geldiğinde bu iki değer prop'a çevrilir.
  */
-export function CustomerCard({ customer, width }: CustomerCardProps) {
+export function CustomerCard({ customer, width, onPress }: CustomerCardProps) {
   return (
     <Pressable
+      onPress={onPress}
       className="flex-row items-center gap-3.5 rounded-[14px] border border-line-softer bg-white p-3.5"
       style={{ minHeight: 88, width }}
     >
