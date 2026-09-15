@@ -243,7 +243,7 @@ Alt görevler sırayla, her biri ayrı commit.
 
 #### Tur 1a-d — PM cihaz doğrulamasında çıkanlar (contract §7a-4)
 
-- [ ] Sol menüdeki hayalet "—" / "0 sipariş" metni kalkıyor (önce neyin çizildiği ölçülür) — **ölçüldü, bulunamadı, aşağıya not düşüldü**
+- [x] Sol menüdeki hayalet "—" / "0 sipariş" metni — **yeniden üretilemedi, kapatıldı.** Dev (uiautomator dump) ve PM (temiz soğuk açılış + dump, 2026-09-15) sol menü bölgesinde (x<397) yalnız "Ölçüm", "Yıldırım Perde", "Müşteriler", "Yasin Usta", "Saha ekibi" düğümlerini buldu. Kod değişikliği yapılmadı; ilk gözlem büyük ihtimalle ekran görüntüsünün yanlış okunması ya da canlı yenileme ara sürümüydü.
 - [x] Tek müşteri varken kart satırı doldurmuyor, bir sütun genişliğinde kalıyor
 - [x] Klavye açıkken kutu ve "Kaydet" erişilebilir (yeni paket eklenmeden)
 - [x] Kutu açılınca "Ad" alanı odaklanıyor ve klavye geliyor (G10l-1'in Modal yarışına dikkat)
