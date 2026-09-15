@@ -167,6 +167,11 @@ Alt görevler sırayla, her biri ayrı commit.
 - [x] Satır içi ad düzenlemesi odak kaybında commit ediliyor: başka satır, başka oda, tuval, menü, tuş takımı, klavye kapanması — tek çıkış noktası
 - [x] `selectRoom` düzenleme açıkken çağrılınca `editingRoomId` null + ad commit (testli)
 
+#### G10m — G10l'in cihaz doğrulamasında çıkan iki şey (contract §7m "G10m")
+
+- [ ] Klavye açıkken başka satıra **tek dokunuş** hem commit ediyor hem o odayı seçiyor
+- [ ] Düzenleme commit edilince yumuşak klavye kapanıyor (tek çıkış noktasında)
+
 ## Faz 0 kapısı — süre testi protokolü
 
 > Kaynak: isterler §2 "Faz 0 kabul kriterleri". Bu, o kriterlerin sahada
