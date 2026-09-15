@@ -277,16 +277,25 @@ görürse yeni bir ölçüm (ekran koordinatı + hangi build) ister.
 
 ## Tur 1b — Müşteri detay (contract §2/5, §3, §7a, §7a-3, §7b)
 
-- [ ] Açılış ekranı müşteri listesi; ölçü ekranı kendi route'unda (Tur 1c'ye kadar yalnız derin bağlantı), geçici "ölçüye git" düğmesi yok
-- [ ] Rail tepesi: logo yuvası (firma baş harfleri, `initialsFromName` yeniden kullanılır) + "Yıldırım Perde"; "Ölçüm" kalkar
-- [ ] Müşteri kartına dokunma detayı açar; "Yeni Müşteri" kaydedince doğrudan detaya gider
-- [ ] Detay üst şeridi: geri düğmesi + müşteri adı; **"+ Yeni Sipariş" çizilmez** (Tur 1c)
-- [ ] Bilgi kartı: avatar, Telefon + Adres (Müşteri No yok), dar ekranda alt alta
-- [ ] Ara (`tel:`) / Konum (harita) `Linking` ile; alan `null` ise düğme görünürde pasif; yeni paket yok
-- [ ] Bilgi kartında `more-vert` → tek satırlı menü "Bilgileri Düzenle" (G10k kalıbı)
-- [ ] Yeni Müşteri kutusu düzenleme kipi: aynı component, başlık "Müşteriyi Düzenle", alanlar dolu, kaydedince kart güncellenir (store `updateCustomer` testli, boş ad reddi dahil)
-- [ ] Sipariş bölümü: "Siparişler · 0" başlığı + "Bu müşterinin siparişi yok." (düğme yok)
-- [ ] Donanım geri tuşu: detaydan listeye döner, listede uygulamadan çıkar
+- [x] Açılış ekranı müşteri listesi; ölçü ekranı kendi route'unda (Tur 1c'ye kadar yalnız derin bağlantı), geçici "ölçüye git" düğmesi yok
+- [x] Rail tepesi: logo yuvası (firma baş harfleri, `initialsFromName` yeniden kullanılır) + "Yıldırım Perde"; "Ölçüm" kalkar
+- [x] Müşteri kartına dokunma detayı açar; "Yeni Müşteri" kaydedince doğrudan detaya gider
+- [x] Detay üst şeridi: geri düğmesi + müşteri adı; **"+ Yeni Sipariş" çizilmez** (Tur 1c)
+- [x] Bilgi kartı: avatar, Telefon + Adres (Müşteri No yok), dar ekranda alt alta
+- [x] Ara (`tel:`) / Konum (harita) `Linking` ile; alan `null` ise düğme görünürde pasif; yeni paket yok
+- [x] Bilgi kartında `more-vert` → tek satırlı menü "Bilgileri Düzenle" (G10k kalıbı)
+- [x] Yeni Müşteri kutusu düzenleme kipi: aynı component, başlık "Müşteriyi Düzenle", alanlar dolu, kaydedince kart güncellenir (store `updateCustomer` testli, boş ad reddi dahil)
+- [x] Sipariş bölümü: "Siparişler · 0" başlığı + "Bu müşterinin siparişi yok." (düğme yok)
+- [x] Donanım geri tuşu: detaydan listeye döner, listede uygulamadan çıkar
+
+**Dev notu (rail paylaşımı, kutu işaretlenmemiş bir sapma değil, PM'e bilgi):**
+Rail artık `CustomersScreen`/`CustomerDetailScreen`in kendi içinde değil,
+`app/customers/_layout.tsx`'in `CustomersShell`inde — vault'un Routing &
+View Mimarisi kuralı (ZORUNLU: "kalıcı UI layout'ta yaşar") gereği. Bu yüzden
+`app/customers.tsx` → `app/customers/index.tsx` taşındı, `app/customers/
+_layout.tsx` ve `app/customers/[id].tsx` yeni eklendi. Contract bunu madde
+madde istemiyordu ama "rail iki ekranda da aynı" gereksinimini karşılamanın
+mimari olarak doğru yolu buydu; cihazda doğrulandı (bkz. dev raporu).
 
 ## Tur 1c — Sipariş + ölçü bağlantısı (contract §6, §7b, §7c, §8)
 
