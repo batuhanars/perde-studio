@@ -51,6 +51,14 @@ Dördü de sahibinin kendi kararı, gerekçeleriyle birlikte soruldu ve onayland
 4. **Kenar öğeler çizilmez.** Sol menüde yalnız "Müşteriler"; Kumaş Kataloğu ·
    Ayarlar · Profil yok. Sipariş özetindeki Teklif · İmalat Föyü · Sözleşme
    düğmeleri yok. Gerekçe: çalışmayan düğme ustada "bozuk" hissi yaratır.
+5. **Sol menünün tepesi firma kimliğidir: logo + firma adı** (2026-09-15, Tur 1a
+   taramasından sonra). Tasarımdaki "Ölçüm" başlığı **kalkar**. Gerekçe (sahibi):
+   perdeci Ayarlar'dan firma logosunu ekleyebilecek (ekran haritası "Ayarlar →
+   Firma & Logo"); uygulamanın içinde kimlik dükkanın kimliği olmalı, uygulamanın
+   adı değil — uygulamanın adı zaten ana ekran ikonunda. **Logo verisi bu
+   contract'ta yok** (Ayarlar ekranı ve logo saklama sonraki turların işi, isterler
+   §4: logo Storage Faz 2), o yüzden logo yuvası **logosu olmayan dükkanın gerçek
+   hâlini** gösterir: firma adının baş harfleri. Sahte logo çizilmez.
 
 ## 3. Kapsam ve sıra
 
@@ -74,13 +82,27 @@ ritim: küçük parça → cihazda tara → sonraki. İki alt tur:
   "tek component, iki kip" kuralı geçerli ama **düzenleme kipi Tur 1b'de**
   eklenir — giriş noktası (müşteri detayındaki ⋮) o turda geliyor, kip bir tur
   boyunca ölü kod olarak beklemez.
-- **Tur 1b — Müşteri detay + sipariş + ölçü bağlantısı.** Detay ekranı, düzenleme
-  kipi, `Order` tipi, sipariş listesi, "+ Yeni Sipariş", ölçü ekranının sipariş
-  bağlamına girmesi (§8).
+- **Tur 1b — Müşteri detay.** Detay ekranı, düzenleme kipi, rail tepesinin logo +
+  firma adına geçmesi (§2/5), müşteri kartından ve kayıttan detaya gitme, uygulamanın
+  açılış ekranının müşteri listesi olması.
+- **Tur 1c — Sipariş + ölçü bağlantısı.** `Order` tipi, odaların siparişin altına
+  taşınması, "+ Yeni Sipariş", sipariş listesi, ölçü ekranının sipariş bağlamına
+  girmesi (§8).
+
+**Tur 1b'nin sınırları (ikiye bölmenin bedeli, bilerek kabul edildi):**
+- **"+ Yeni Sipariş" düğmesi Tur 1b'de ÇİZİLMEZ** — ne üst şeritte ne boş durumda.
+  `Order` Tur 1c'de geliyor; şimdi çizilirse bir tur boyunca ölü düğme olur (§2/4).
+  Detaydaki sipariş bölümü yalnız başlığı ("Siparişler · 0") ve boş durum metnini
+  ("Bu müşterinin siparişi yok.") gösterir.
+- **Açılış ekranı müşteri listesi olur, ölçü ekranı kendi route'una taşınır.**
+  Tur 1c'ye kadar ölçü ekranına uygulamanın içinden gidilmez; PM doğrulaması derin
+  bağlantıyla yapılır. Geçici bir "ölçüye git" düğmesi **konmaz**.
+- **Geri tuşu burada ilk kez sınanır:** detaydan listeye döner, listede (kökte)
+  uygulamadan çıkar. Tur 0'ın yarım doğrulanan kriteri Tur 1b'de kapanır.
 
 **Tur 1a'da sapma:** §7a-3 "kaydedince doğrudan detayına gidilir" diyor ama detay
 Tur 1b'de. Tur 1a'da kaydedince kutu kapanır ve müşteri listede görünür; detaya
-gitme davranışı Tur 1b'de bağlanır. Bu geçici, contract'ın kuralı değişmedi.
+gitme davranışı Tur 1b'de bağlanır. Bu geçici, contract'ın kuralı değişmedi. **Tur 1b'de kapanır.**
 
 **Tur 1'in bitiş çizgisi:** "müşteri eklendi → siparişi açıldı → ölçü ekranı o
 siparişin içinde açıldı → geri dönünce sipariş listede duruyor." Uçtan uca
@@ -212,9 +234,18 @@ olarak girer (FAZ0 §3). Tasarım çerçevesi 1366x1024.
 
 **Sol menü (rail).** Genişlik 212/1366 ≈ **0.155 oran** (min 180, max 240),
 zemin `primary.dark`, iç boşluk 20/12, öğe aralığı 6.
-- Üstte iki satır: **"Ölçüm"** 19/700 beyaz, altında firma adı 12.5/600
-  beyazın %62'si. **Temsilidir** (G10d'nin üst bar kalıbı): ad girişi yok.
-  Metinler tasarımın kendi verisinden, birebir: firma **"Yıldırım Perde"**.
+- ~~Üstte iki satır: "Ölçüm" + firma adı~~ → **§2/5 ile değişti.** Tepede tek
+  satır: **logo yuvası + firma adı**, yan yana, dikeyde ortalı, aralık 12.
+  - Logo yuvası 44x44, köşe 10, zemin `rgba(255,255,255,.14)`. Logo verisi
+    olmadığı için içinde **firma adının baş harfleri** 17/700 beyaz —
+    `initialsFromName` (Tur 1a) **yeniden kullanılır**, kopyası yazılmaz.
+    İleride logo gelince yuva aynı kalır, içi görsel olur.
+  - Firma adı **"Yıldırım Perde"** 17/700 beyaz, tek satır, taşarsa "…".
+  - Temsilidir (G10d kalıbı): ad girişi yok, dokunulmaz.
+  - Bu ölçüler **tasarımda yok, PM kararı** (tasarımın rail başlığı
+    "Ölçüm" 19 + firma 12.5 idi; logo ile tek satıra inince gövde boyutu
+    17'de birleştirildi). Opaklıklı zemin inline `style` ile verilir
+    (Tur 1a-d dersi: NativeWind opaklık değiştiricisi burada güvenilmez).
 - Tek gezinme öğesi: **"Müşteriler"**, seçili durumda. Min yükseklik 52,
   iç boşluk 0/14, köşe 10, metin 16.5/700, zemin `primary`.
   Kumaş Kataloğu · Ayarlar · Profil **yok** (§2/4).

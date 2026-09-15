@@ -275,18 +275,22 @@ değil. **Kutu işaretlenmedi** — kanıtla doğrulanmış bir düzeltme yapıl
 PM temiz bir kurulumda (tam kapatma + yeniden açma) tekrar dener, hâlâ
 görürse yeni bir ölçüm (ekran koordinatı + hangi build) ister.
 
-## Tur 1b — Müşteri detay + sipariş + ölçü bağlantısı (contract §6, §7b, §7c, §8)
+## Tur 1b — Müşteri detay (contract §2/5, §3, §7a, §7a-3, §7b)
 
-- [ ] Veri tipleri `Customer` + `Order` (§6); `null` semantiği, uuid kimlik, `number` = mevcut en büyük + 1
-- [ ] Odalar siparişin altına taşınır; sipariş değişince geri al/ileri al yığını karışmaz (testli)
-- [ ] Müşteri listesi: rail (tek öğe "Müşteriler"), üst şerit, arama kutusu, "Tümü"/"Bu ay" çipleri, kart ızgarası (dar ekranda tek sütun), boş durum
-- [ ] Arama ad + telefonda çalışır; büyük/küçük harf ve Türkçe karakter duyarsız (saf fonksiyon + test)
-- [ ] Yeni/Düzenle Müşteri kutusu — **tek component, iki kip**; ad boşsa kaydedilmez; kaydedince detaya gider
-- [ ] Müşteri detay: bilgi kartı (Müşteri No çizilmez), Ara/Konum `Linking` ile, alan `null` ise düğme pasif
-- [ ] Bilgi kartında `more-vert` → tek satırlı menü: "Bilgileri Düzenle" (G10k kalıbı)
-- [ ] Sipariş listesi: beş sütun (**Tutar yok**), özet metni türetilir, iki durum rozeti (Taslak · Ölçü alınıyor), boş durum
-- [ ] "+ Yeni Sipariş" hiçbir şey sormaz: siparişi oluşturur ve doğrudan ölçü ekranını açar
-- [ ] Ölçü ekranı üst barı: geri düğmesi + **gerçek** müşteri adı + "Sipariş #N · Ölçü alınıyor · <oda>"; "Siparişi Tamamla" yeri boş kalır
+- [ ] Açılış ekranı müşteri listesi; ölçü ekranı kendi route'unda (Tur 1c'ye kadar yalnız derin bağlantı), geçici "ölçüye git" düğmesi yok
+- [ ] Rail tepesi: logo yuvası (firma baş harfleri, `initialsFromName` yeniden kullanılır) + "Yıldırım Perde"; "Ölçüm" kalkar
+- [ ] Müşteri kartına dokunma detayı açar; "Yeni Müşteri" kaydedince doğrudan detaya gider
+- [ ] Detay üst şeridi: geri düğmesi + müşteri adı; **"+ Yeni Sipariş" çizilmez** (Tur 1c)
+- [ ] Bilgi kartı: avatar, Telefon + Adres (Müşteri No yok), dar ekranda alt alta
+- [ ] Ara (`tel:`) / Konum (harita) `Linking` ile; alan `null` ise düğme görünürde pasif; yeni paket yok
+- [ ] Bilgi kartında `more-vert` → tek satırlı menü "Bilgileri Düzenle" (G10k kalıbı)
+- [ ] Yeni Müşteri kutusu düzenleme kipi: aynı component, başlık "Müşteriyi Düzenle", alanlar dolu, kaydedince kart güncellenir (store `updateCustomer` testli, boş ad reddi dahil)
+- [ ] Sipariş bölümü: "Siparişler · 0" başlığı + "Bu müşterinin siparişi yok." (düğme yok)
+- [ ] Donanım geri tuşu: detaydan listeye döner, listede uygulamadan çıkar
+
+## Tur 1c — Sipariş + ölçü bağlantısı (contract §6, §7b, §7c, §8)
+
+- [ ] (Tur 1b kapanınca PM kutuları açar)
 
 ## Tur 2 — Mod seçimi + Hızlı Ölçü
 
