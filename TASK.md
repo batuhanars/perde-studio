@@ -241,6 +241,14 @@ Alt görevler sırayla, her biri ayrı commit.
 - [x] Ad boşken "Kaydet" pasif; boş adlı müşteri oluşmaz; telefon `phone-pad`, maskeleme yok
 - [x] Kaydedince kutu kapanır, müşteri listede görünür (detaya gitme Tur 1b'de)
 
+#### Tur 1a-d — PM cihaz doğrulamasında çıkanlar (contract §7a-4)
+
+- [ ] Sol menüdeki hayalet "—" / "0 sipariş" metni kalkıyor (önce neyin çizildiği ölçülür)
+- [ ] Tek müşteri varken kart satırı doldurmuyor, bir sütun genişliğinde kalıyor
+- [ ] Klavye açıkken kutu ve "Kaydet" erişilebilir (yeni paket eklenmeden)
+- [ ] Kutu açılınca "Ad" alanı odaklanıyor ve klavye geliyor (G10l-1'in Modal yarışına dikkat)
+- [ ] Rail metinleri tasarımdan: "Yıldırım Perde" · "Yasin Usta" · "Saha ekibi"
+
 ## Tur 1b — Müşteri detay + sipariş + ölçü bağlantısı (contract §6, §7b, §7c, §8)
 
 - [ ] Veri tipleri `Customer` + `Order` (§6); `null` semantiği, uuid kimlik, `number` = mevcut en büyük + 1

@@ -4,7 +4,10 @@
 > **Kaynak sırası (çelişkide üstteki kazanır):**
 > 1. `knowledge/projects/perde-app/perde-app-teknik-isterler.md` §3 (F1-1…F1-5), §5 (veri modeli), §7 (kırmızı çizgiler)
 > 2. `knowledge/projects/perde-app/perde-app-ekran-haritasi.md`
-> 3. `design/dc/Perde Sipariş Akışı.dc.html` (DesignSync ile çekilir; değerler buradan alınır, PDF'ten göz kararı değer çıkarılmaz)
+> 3. `Perde Sipariş Akışı.dc.html` — **repoda değil**, Claude Design projesinde
+>    (`0cfcd5e1-4fa0-48b5-a43a-62bfd41cb0ac`). PM `DesignSync` ile okur ve değerleri
+>    bu contract'a işler; **dev contract'taki değerleri kullanır**, PDF'ten göz kararı
+>    değer çıkarmaz. Contract'ta olmayan bir değer gerekiyorsa dev durur, PM'e sorar.
 > 4. Bu contract'ın yorumu
 >
 > Ölçü ekranıyla ilgili bütün kararlar `contracts/FAZ0_CONTRACT.md` §7b…§7n'de
@@ -209,13 +212,15 @@ olarak girer (FAZ0 §3). Tasarım çerçevesi 1366x1024.
 
 **Sol menü (rail).** Genişlik 212/1366 ≈ **0.155 oran** (min 180, max 240),
 zemin `primary.dark`, iç boşluk 20/12, öğe aralığı 6.
-- Üstte iki satır: "Ölçüm" 19/700 beyaz, altında firma adı 12.5/600
+- Üstte iki satır: **"Ölçüm"** 19/700 beyaz, altında firma adı 12.5/600
   beyazın %62'si. **Temsilidir** (G10d'nin üst bar kalıbı): ad girişi yok.
+  Metinler tasarımın kendi verisinden, birebir: firma **"Yıldırım Perde"**.
 - Tek gezinme öğesi: **"Müşteriler"**, seçili durumda. Min yükseklik 52,
   iç boşluk 0/14, köşe 10, metin 16.5/700, zemin `primary`.
   Kumaş Kataloğu · Ayarlar · Profil **yok** (§2/4).
 - Altta kullanıcı bloğu: üstünde 1px beyaz-%16 çizgi, ad 14/700, altında rol
-  12.5/500. Temsili.
+  12.5/500. Temsili; tasarımın kendi metinleri birebir: **"Yasin Usta"** ve
+  **"Saha ekibi"**.
 - Rail yalnız müşteri listesi ve müşteri detayında görünür (tasarımın kendi
   kuralı); ölçü ekranında görünmez.
 
@@ -286,6 +291,44 @@ düzenleme **tek component**, iki kip; ikinci bir kopya yazılmaz (DRY).
 Kartta düzenlemeyi açan öğe: G10k'nin oda satırındaki kalıbı — `more-vert`
 ikonu, uygulama içi menü. Menüde Tur 1'de **tek satır** vardır:
 "Bilgileri Düzenle". Silme §9-5'e bağlı, menüye konmaz.
+
+### 7a-4. Tur 1a-d — PM cihaz doğrulamasında çıkanlar (2026-09-15, `9dee711` sonrası)
+
+Tur 1a cihazda tarandı. **Çalışanlar:** rail ve üst şerit yerinde, boş durum
+G10h kalıbında, kutu açılıyor, ad boşken "Kaydet" pasif ve dolunca etkinleşiyor,
+telefon alanı sayısal klavye açıyor, kayıt listeye düşüyor, baş harfler doğru
+("Ayse Cetin" → "AC"), telefonsuz müşteride "—", "0 sipariş" rozeti, arama
+süzüyor, iki müşteride ızgara iki sütuna geçiyor. Beş düzeltme:
+
+1. **Sol menüde hayalet metin.** Rail'in içinde, kart satırının hizasında
+   "—" ve "0 sipariş" yazıyor (ölçülen yer: sol kenardan ~13-45dp, üstten
+   ~205-228dp). Müşteri sayısından bağımsız, her zaman bir tane. Kartın sağ
+   bloğunun içeriği rail'e taşıyor ya da fazladan bir kez çiziliyor. Kök nedeni
+   dev bulsun; **yerleşimi tahminle düzeltme, önce neyin çizildiğini ölç.**
+2. **Tek kart tüm satırı kaplıyor.** Tek müşteri varken kart ekran boyunca
+   esniyor (~1600dp); iki müşteri olunca iki sütun doğru çalışıyor. Tasarım
+   iki sütunlu ızgara: tek kart da **bir sütun genişliğinde** kalmalı, satırı
+   doldurmamalı. Dar ekranda tek sütuna inme kuralı (§7a) aynen geçerli.
+3. **"Kaydet" klavyenin arkasında kalıyor.** Kutu açık ve klavye açıkken
+   Kaydet görünmüyor; kutunun içine dokunmak klavyeyi kapatmıyor. Tek çıkış
+   donanım geri tuşu. FAZ0 §7f'de tuş takımı için zaten karar var ("pad konumu
+   düzenlenen alanın ölçülen konumundan kaçırılır") — aynı ilke: **klavye
+   açıkken kutu ve Kaydet erişilebilir kalsın**. Çözümü dev seçer (kutunun
+   yukarı kayması, içeriğin kaydırılabilir olması vb.), yeni paket eklemeden.
+4. **Kutu açılınca "Ad" alanı odaklanmıyor, klavye gelmiyor.** FAZ0 §7b ve
+   G10i-2'nin kuralı: "Oda Ekle" sonrası ad alanı otomatik odaklanır, klavye
+   açılır. Aynısı burada da geçerli olmalı — sahada her müşteri için fazladan
+   bir dokunuş demek. G10l-1'in `Modal` yarışına dikkat: aynı tuzağa düşme,
+   o turda bulunan çözümü kullan.
+5. **Rail metinleri yer tutucuydu, gerçekleri yukarıda.** Firma "Yıldırım
+   Perde", kullanıcı "Yasin Usta" / "Saha ekibi" (§7a). Dev'in "uydurma
+   placeholder" uyarısı yerindeydi; değerler tasarımdan alındı.
+
+**Kabul edilen dev kararları (geri alınmayacak):** `lib/text.ts` DRY refactor'ü
+(`normalizeRoomName` ona delege ediyor, davranış birebir aynı, FAZ0 testleri
+dokunulmadan geçiyor) · "Eşleşen müşteri bulunamadı." metni (sınır durumu,
+sessiz boşluktan iyi) · `LAYOUT.customerFormBox` ve kart genişliği için
+JSDoc'la işaretlenmiş dev kararları (contract sayı vermiyordu).
 
 ### 7b. Müşteri detay
 
