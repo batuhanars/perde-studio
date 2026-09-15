@@ -1,5 +1,14 @@
 import type { Customer } from './customer';
-import { filterCustomers, initialsFromName, isCreatedThisMonth, matchesCustomerSearch } from './customer';
+import {
+  addressMapUrl,
+  canCallCustomer,
+  canLocateCustomer,
+  filterCustomers,
+  initialsFromName,
+  isCreatedThisMonth,
+  matchesCustomerSearch,
+  phoneCallUrl,
+} from './customer';
 
 function makeCustomer(overrides: Partial<Customer>): Customer {
   return {
@@ -103,5 +112,37 @@ describe('filterCustomers', () => {
 
   it('boş listede boş dizi döner', () => {
     expect(filterCustomers([], { query: '', filter: 'all' }, now)).toEqual([]);
+  });
+});
+
+describe('phoneCallUrl', () => {
+  it('tel: bağlantısı üretir', () => {
+    expect(phoneCallUrl('0532 111 22 33')).toBe('tel:0532 111 22 33');
+  });
+});
+
+describe('addressMapUrl', () => {
+  it('geo: bağlantısı üretir, adresi URL-kodlar', () => {
+    expect(addressMapUrl('Merkez Mah. No:5')).toBe('geo:0,0?q=Merkez%20Mah.%20No%3A5');
+  });
+});
+
+describe('canCallCustomer', () => {
+  it('telefon doluysa true döner', () => {
+    expect(canCallCustomer('0532 111 22 33')).toBe(true);
+  });
+
+  it('telefon null ise false döner', () => {
+    expect(canCallCustomer(null)).toBe(false);
+  });
+});
+
+describe('canLocateCustomer', () => {
+  it('adres doluysa true döner', () => {
+    expect(canLocateCustomer('Merkez Mah.')).toBe(true);
+  });
+
+  it('adres null ise false döner', () => {
+    expect(canLocateCustomer(null)).toBe(false);
   });
 });

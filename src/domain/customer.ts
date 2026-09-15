@@ -105,3 +105,38 @@ export function filterCustomers(
     .filter((customer) => options.filter === 'all' || isCreatedThisMonth(customer.createdAt, now))
     .filter((customer) => matchesCustomerSearch(customer, options.query));
 }
+
+/**
+ * "Ara" düğmesinin `tel:` bağlantısını üretir (Sipariş Akışı Tur 1b, contract
+ * §7b: "Linking ile açılır, yeni paket eklenmez"). Yalnız DOLU bir telefon
+ * numarası için çağrılır — `null` durumunda düğme zaten görünürde pasiftir
+ * (`canCallCustomer`), çağıran taraf bu fonksiyonu hiç tetiklemez.
+ */
+export function phoneCallUrl(phone: string): string {
+  return `tel:${phone}`;
+}
+
+/**
+ * "Konum" düğmesinin harita sorgusu bağlantısını üretir (contract §7b).
+ * `geo:` — Android'in kendi Intent şeması (CLAUDE.md: hedef Android tablet),
+ * cihazın varsayılan harita uygulamasını adres aramasıyla açar. Yeni paket
+ * eklenmedi, `Linking` RN çekirdeğinin kendi modülü.
+ */
+export function addressMapUrl(address: string): string {
+  return `geo:0,0?q=${encodeURIComponent(address)}`;
+}
+
+/**
+ * Telefon `null` ise "Ara" düğmesi görünürde pasiftir (contract §7b:
+ * "ustanın boşuna dokunmaması için") — saf karar, `CustomerInfoCard` bunu
+ * hem görsel hem işlevsel (dokununca hiçbir şey yapmaz) devre dışı bırakmak
+ * için kullanır.
+ */
+export function canCallCustomer(phone: string | null): boolean {
+  return phone !== null;
+}
+
+/** Adres `null` ise "Konum" düğmesi görünürde pasiftir — yukarıdakiyle aynı kural. */
+export function canLocateCustomer(address: string | null): boolean {
+  return address !== null;
+}

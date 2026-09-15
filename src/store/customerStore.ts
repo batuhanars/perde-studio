@@ -21,9 +21,18 @@ interface CustomerStore {
    * `""` değil). Başarılıysa yeni müşterinin id'sini döndürür.
    */
   addCustomer: (input: NewCustomerInput) => string | null;
+  /**
+   * Var olan müşteriyi günceller (F1-1'in "U"su, Sipariş Akışı Tur 1b,
+   * contract §7a-3: "Düzenleme aynı kutudur"). Ad kuralı `addCustomer`le
+   * birebir aynı: kırpma sonrası boşsa GÜNCELLEME UYGULANMAZ, `false` döner
+   * (CLAUDE.md kural 1 — boş alan `null`, `""` değil — aynen `addCustomer`de
+   * olduğu gibi telefon/adrese de uygulanır). `id` yoksa da `false` döner
+   * (sınır durumu: silinmiş/hiç var olmamış müşteri).
+   */
+  updateCustomer: (id: string, input: NewCustomerInput) => boolean;
 }
 
-export const useCustomerStore = create<CustomerStore>((set) => ({
+export const useCustomerStore = create<CustomerStore>((set, get) => ({
   customers: [],
 
   addCustomer: (input) => {
@@ -40,5 +49,27 @@ export const useCustomerStore = create<CustomerStore>((set) => ({
     };
     set((state) => ({ customers: [...state.customers, customer] }));
     return id;
+  },
+
+  updateCustomer: (id, input) => {
+    const name = normalizeOptionalText(input.name);
+    if (name === null) return false; // boş/yalnız-boşluk ad: reddedilir
+
+    const exists = get().customers.some((customer) => customer.id === id);
+    if (!exists) return false;
+
+    set((state) => ({
+      customers: state.customers.map((customer) =>
+        customer.id === id
+          ? {
+              ...customer,
+              name,
+              phone: normalizeOptionalText(input.phone),
+              address: normalizeOptionalText(input.address),
+            }
+          : customer
+      ),
+    }));
+    return true;
   },
 }));
