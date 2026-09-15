@@ -170,7 +170,7 @@ Alt görevler sırayla, her biri ayrı commit.
 #### G10m — G10l'in cihaz doğrulamasında çıkan iki şey (contract §7m "G10m")
 
 - [x] Klavye açıkken başka satıra **tek dokunuş** hem commit ediyor hem o odayı seçiyor
-- [ ] Düzenleme commit edilince yumuşak klavye kapanıyor (tek çıkış noktasında)
+- [x] Düzenleme commit edilince yumuşak klavye kapanıyor (tek çıkış noktasında)
 
 ## Faz 0 kapısı — süre testi protokolü
 

@@ -1,3 +1,4 @@
+import { Keyboard } from 'react-native';
 import { create } from 'zustand';
 
 import { reconcileHeightPoints } from '../domain/heightPoint';
@@ -120,6 +121,13 @@ interface MeasurementStore {
    * ekleme (`addRoom`), ⋮ menüsü açma, tuş takımı açma, tuvale dokunma,
    * klavyenin kapanması (`useBlurOnKeyboardHide`). Düzenleme zaten kapalıysa
    * no-op — çağıran taraf "açık mı" diye önceden sormaz.
+   *
+   * **Gerçekten commit ederken yumuşak klavyeyi de kapatır** (G10m-2,
+   * contract §7m: "tersi yazılmamıştı, bu yüzden gerileme değil eksik
+   * yarım — commit olduğunda klavye de kapanır"). Bu da AYNI tek çıkış
+   * noktasına bağlı — çağıran taraflar (`RoomRow`'un ⋮ menüsü,
+   * `CanvasContent`'in pencere/alan seçimi) kendi `Keyboard.dismiss()`
+   * kopyasını YAZMAZ, hepsi bunun üstünden gelir.
    */
   commitEditingRoomName: () => void;
   /**
@@ -581,11 +589,17 @@ export const useMeasurementStore = create<MeasurementStore>((set, get) => {
 
   commitEditingRoomName: () => {
     const { editingRoomId, editingRoomDraft } = get();
-    if (editingRoomId === null) return; // zaten kapalı: no-op
+    if (editingRoomId === null) return; // zaten kapalı: no-op — klavyeyi de indirmeye gerek yok
     // `renameRoom` zaten normalize + boş-ad reddi kuralını uyguluyor (§7b) —
     // burada tekrarlanmıyor (DRY), tek kaynak `renameRoom`.
     get().renameRoom(editingRoomId, editingRoomDraft);
     set({ editingRoomId: null, editingRoomDraft: '', editingRoomSelectAll: false });
+    // G10m-2, contract §7m: commit olunca satırın `TextInput`ı unmount
+    // olur ama Android'de bu TEK BAŞINA yumuşak klavyeyi kapatmıyor —
+    // klavye odaksız kalıp ekranın alt kısmını kaplamaya devam ediyordu.
+    // Bu tuş takımını (uygulama içi `NumericKeypad`) ETKİLEMEZ — o sistem
+    // klavyesi değil, ayrı bir component.
+    Keyboard.dismiss();
   },
 
   addWindow: (templateType) => {

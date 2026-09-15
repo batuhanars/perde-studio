@@ -36,8 +36,10 @@ import { TopBar } from './components/TopBar';
  *
  * **`overlayCloseSignal`** (G10k, contract §7m): bir oda satırının ⋮
  * menüsü açılmadan önce açık geçici katmanlar kapanır ("iki geçici katman
- * üst üste binmez"). Satır içi ad düzenlemesi `Keyboard.dismiss()` ile
- * kendi kendine kapanıyor (`RoomRow`), ama tuş takımı (`NumericKeypad`)
+ * üst üste binmez"). Satır içi ad düzenlemesi `measurementStore`nin
+ * `commitEditingRoomName`i ile kendi kendine kapanıyor (`RoomRow`, G10l-2/
+ * G10m-2 — commit VE klavye kapatma aynı tek çıkış noktasından), ama tuş
+ * takımı (`NumericKeypad`)
  * tamamen ayrı bir component ağacında (`CanvasContent`) yaşıyor — oraya
  * ulaşmanın tek yolu bu ekran. Sinyal içeriği önemsiz, yalnız DEĞİŞMESİ
  * önemli: her ⋮ basışında artan bir sayaç; `CanvasContent` bunu

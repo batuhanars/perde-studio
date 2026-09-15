@@ -1,5 +1,5 @@
 import { useEffect, useRef, useState } from 'react';
-import { Alert, Keyboard, Pressable, TextInput, View } from 'react-native';
+import { Alert, Pressable, TextInput, View } from 'react-native';
 
 import { AppText } from '../../../components/ui/AppText';
 import { MaterialIcons } from '../../../components/ui/Icon';
@@ -28,7 +28,8 @@ interface RoomRowProps {
    * Tuş takımı bu satırın bilmediği ayrı bir component ağacında
    * (`CanvasContent`) yaşıyor — `MeasurementScreen` bunu oraya kapatma
    * sinyali olarak iletiyor. Satır içi ad düzenlemesi ayrıca
-   * `Keyboard.dismiss()` ile kapatılıyor (bkz. `handleMorePress`).
+   * `commitEditingRoomName` (G10l-2/G10m-2, hem commit hem klavye kapatma
+   * tek çıkış noktası) ile kapatılıyor (bkz. `handleMorePress`).
    */
   onRequestCloseOverlays: () => void;
 }
@@ -94,13 +95,14 @@ export function RoomRow({ room, selected, onSelect, focusRoomId, onFocusHandled,
     // katman üst üste binmez"). `commitEditingRoomName` — tek çıkış noktası
     // (G10l-2) — başka bir satırda açık olabilecek ad düzenlemesini oradan
     // KAPATIR (hangi satırın açık olduğunu bilmemize gerek yok, store
-    // biliyor); `Keyboard.dismiss()` yalnız yumuşak klavyeyi indiriyor.
-    // `onRequestCloseOverlays` ise `MeasurementScreen` üzerinden ayrı bir
-    // component ağacındaki (`CanvasContent`) açık tuş takımını kapatır. Bu
-    // satırın KENDİSİ düzenleme modundaysa ⋮ zaten render edilmiyor
-    // (`!editing` altında), o yüzden intra-row çakışma yok.
+    // biliyor) VE gerçekten commit ederse yumuşak klavyeyi de indirir
+    // (G10m-2) — burada AYRICA `Keyboard.dismiss()` YAZILMAZ, tek çıkış
+    // noktasının kopyası olurdu. `onRequestCloseOverlays` ise
+    // `MeasurementScreen` üzerinden ayrı bir component ağacındaki
+    // (`CanvasContent`) açık tuş takımını kapatır. Bu satırın KENDİSİ
+    // düzenleme modundaysa ⋮ zaten render edilmiyor (`!editing` altında), o
+    // yüzden intra-row çakışma yok.
     commitEditingRoomName();
-    Keyboard.dismiss();
     onRequestCloseOverlays();
     moreButtonRef.current?.measureInWindow((x, y, width, height) => {
       setMenuAnchor({ x, y, width, height });

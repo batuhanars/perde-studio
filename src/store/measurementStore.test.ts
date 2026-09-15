@@ -1,3 +1,5 @@
+import { Keyboard } from 'react-native';
+
 import { useMeasurementStore } from './measurementStore';
 
 /** Her testten önce depoyu temiz duruma döndürür — Zustand store'u modül tekil (singleton). */
@@ -166,6 +168,51 @@ describe('measurementStore', () => {
 
     expect(useMeasurementStore.getState().rooms.find((room) => room.id === id)?.name).toBe('Mutfak');
     expect(useMeasurementStore.getState().editingRoomId).toBeNull();
+  });
+
+  it('commitEditingRoomName gerçekten commit ederken yumuşak klavyeyi kapatır (G10m-2)', () => {
+    const dismissSpy = jest.spyOn(Keyboard, 'dismiss');
+    const { addRoom, beginEditingRoomName, commitEditingRoomName } = useMeasurementStore.getState();
+
+    const id = addRoom();
+    beginEditingRoomName(id, false);
+    commitEditingRoomName();
+
+    expect(dismissSpy).toHaveBeenCalledTimes(1);
+    dismissSpy.mockRestore();
+  });
+
+  it('commitEditingRoomName düzenleme zaten kapalıyken klavyeyi kapatmaya çalışmaz (no-op tam no-op)', () => {
+    const dismissSpy = jest.spyOn(Keyboard, 'dismiss');
+    const { commitEditingRoomName } = useMeasurementStore.getState();
+
+    commitEditingRoomName();
+
+    expect(dismissSpy).not.toHaveBeenCalled();
+    dismissSpy.mockRestore();
+  });
+
+  it('selectRoom başka odayı seçerken açık düzenlemeyi commit edip klavyeyi de kapatır (G10m-1/2 senaryosu)', () => {
+    const dismissSpy = jest.spyOn(Keyboard, 'dismiss');
+    const { addRoom, beginEditingRoomName, setEditingRoomDraft, selectRoom } = useMeasurementStore.getState();
+
+    const firstId = addRoom();
+    const secondId = addRoom();
+    beginEditingRoomName(firstId, false);
+    setEditingRoomDraft('Salon');
+
+    // G10m-1: `keyboardShouldPersistTaps="handled"` sayesinde bu tek çağrı
+    // artık hem commit'i hem seçimi aynı dokunuşta yapıyor (`RoomList`,
+    // `RoomRow`un `Pressable`ı) — burada doğrudan store eylemini çağırıp
+    // AYNI garantiyi store seviyesinde doğruluyoruz.
+    selectRoom(secondId);
+
+    const state = useMeasurementStore.getState();
+    expect(state.selectedRoomId).toBe(secondId);
+    expect(state.editingRoomId).toBeNull();
+    expect(state.rooms.find((room) => room.id === firstId)?.name).toBe('Salon');
+    expect(dismissSpy).toHaveBeenCalledTimes(1);
+    dismissSpy.mockRestore();
   });
 
   it('removeRoom düzenlenmekte olan odayı silerse editingRoomId de temizlenir (sınır durumu)', () => {
