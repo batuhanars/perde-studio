@@ -1,4 +1,4 @@
-import { useEffect, useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import { Keyboard, Modal, Pressable, ScrollView, TextInput, useWindowDimensions, View } from 'react-native';
 
 import { AppText } from '../../../components/ui/AppText';
@@ -117,12 +117,61 @@ export function NewCustomerBox({ visible, onClose, customer = null, onSaved }: N
    * doğrulanan en düşük GÜVENİLİR değer değil — tahmin/ikili arama
    * yapılmadı, doğrudan çalışan ilk değerde durulduğu; PM daha kısa bir
    * süre isterse cihazda yeniden ölçülüp düşürülebilir.
+   *
+   * **Çökme düzeltmesi (contract §7b-2 madde 1, PM cihaz doğrulaması
+   * 2026-09-15).** Bu `setTimeout` KOŞULSUZDU: 500ms sonra kullanıcı çoktan
+   * Telefon'a ya da Adres'e geçip yazmaya başlamış olsa bile "Ad"a
+   * `.focus()` çağırıyordu. Cihazda ölçüldü — hızlı art arda alan
+   * değiştirip yazınca (Ad → Telefon → Adres, üçü de 500ms'den kısa sürede)
+   * harfler yanlış alana düşüyor/kayboluyor (ör. "Merkez" yerine Adres'te
+   * yalnız "Me" kalıyor, telefon numarası Ad alanına sızıyor) — programatik
+   * `.focus()`, Adres'te aktif bir IME `commitText` işlemi SÜRERKEN odağı
+   * zorla Ad'a çekiyor. PM'in gördüğü `StateWrapperImpl.updateStateImpl`
+   * `NullPointerException`i bu mekanizmanın (odak, IME bağlantısı hâlâ
+   * meşgulken başka bir alana zorla taşınıyor) native tarafta çöküşe kadar
+   * gitmiş hâli — bu kod `9ac84e6`den (Tur 1a-d) beri değişmedi, Tur 1b bunu
+   * bulmadı, YENİDEN üretmedi.
+   *
+   * Düzeltme: `.focus()` yalnız kullanıcı 500ms içinde KENDİSİ hiçbir alana
+   * dokunmadıysa çağrılır (`hasFocusedFieldRef` — Telefon/Adres'in `onFocus`u
+   * bunu `true` yapar). Zamanlayıcının kendisi ASLA kaldırılmadı (üstteki
+   * uzun gerekçe hâlâ geçerli, `Modal`ın IME devretme gecikmesi gerçek) —
+   * yalnız "kullanıcı zaten başka bir alana geçmiş" durumunda çalışmaması
+   * sağlandı. Kutu kapanırken de temizleniyor (`useEffect`, aşağıda) —
+   * aksi hâlde kutu hızlıca kapatılırsa zamanlayıcı boşa çalışır (zararsız,
+   * `nameInputRef.current` `null` olur, ama gereksiz).
    */
+  const hasFocusedFieldRef = useRef(false);
+  const focusTimeoutRef = useRef<ReturnType<typeof setTimeout> | null>(null);
+
+  function clearPendingFocus() {
+    if (focusTimeoutRef.current !== null) {
+      clearTimeout(focusTimeoutRef.current);
+      focusTimeoutRef.current = null;
+    }
+  }
+
   function handleModalShow() {
-    setTimeout(() => {
+    hasFocusedFieldRef.current = false;
+    clearPendingFocus();
+    focusTimeoutRef.current = setTimeout(() => {
+      focusTimeoutRef.current = null;
+      if (hasFocusedFieldRef.current) return; // kullanıcı bu sürede kendi başka bir alana dokundu
       nameInputRef.current?.focus();
     }, FOCUS_DELAY_MS);
   }
+
+  /** Herhangi bir alana odaklanınca — bkz. `handleModalShow`in JSDoc'u. */
+  function handleFieldFocus() {
+    hasFocusedFieldRef.current = true;
+  }
+
+  // Kutu kapanınca bekleyen zamanlayıcı iptal edilir — `visible` false
+  // olduğunda içerik zaten unmount oluyor (`{visible && (...)}`), ama JS
+  // zamanlayıcısı bundan habersiz kendi başına çalışmaya devam eder.
+  useEffect(() => {
+    if (!visible) clearPendingFocus();
+  }, [visible]);
 
   /**
    * Klavye açıldığında kutuyu görünür alanda tutar. `KeyboardAvoidingView`
@@ -235,6 +284,7 @@ export function NewCustomerBox({ visible, onClose, customer = null, onSaved }: N
                   ref={nameInputRef}
                   value={name}
                   onChangeText={setName}
+                  onFocus={handleFieldFocus}
                   className="rounded-xl border-[1.5px] border-line-strong bg-white px-4 font-sans text-base text-text"
                   style={{ height: TOUCH.fieldHeight }}
                 />
@@ -245,6 +295,7 @@ export function NewCustomerBox({ visible, onClose, customer = null, onSaved }: N
                 <TextInput
                   value={phone}
                   onChangeText={setPhone}
+                  onFocus={handleFieldFocus}
                   keyboardType="phone-pad"
                   className="rounded-xl border-[1.5px] border-line-strong bg-white px-4 font-sans text-base text-text"
                   style={{ height: TOUCH.fieldHeight }}
@@ -256,6 +307,7 @@ export function NewCustomerBox({ visible, onClose, customer = null, onSaved }: N
                 <TextInput
                   value={address}
                   onChangeText={setAddress}
+                  onFocus={handleFieldFocus}
                   multiline
                   numberOfLines={3}
                   textAlignVertical="top"
