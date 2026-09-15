@@ -31,7 +31,7 @@ Kapsam isterler belgesi §2'de (F0-1 … F0-11). Listede olmayan hiçbir şey ek
 3. **Çizimden VERİ çıkar, resim değil.** Serbest vektör editörü değil, **parametrik pencere kurucusu**: şablon kütüphanesi + sayı girişi + otomatik ölçekli render. Usta elle çizmez.
 4. **Fiyat motoru yok.** Fiyat = `miktar × birim fiyat`, elle giriş. Kumaş miktarını pileden türetme. Bilinmeyen kural varsa elle giriş bırak, **kural uydurma**.
 5. **`supabase-js` sadece senkron modülünde** (Faz 2'de). Başka hiçbir dosyada import edilmez. Ekranlar yerel depoyla konuşur.
-6. **Uygulamada ödeme yok.** Satın alma, fiyat, abonelik satın alma ekranı veya ödeme linki yazılmaz (App Store 3.1.3, gerekçe isterler §4b). Abonelik dolunca tek ekran: "Aboneliğiniz doldu, yöneticinizle görüşün".
+6. **Uygulamada ödeme yok.** Satın alma, fiyat, abonelik satın alma ekranı veya ödeme linki yazılmaz (App Store 3.1.3, gerekçe isterler §4b). Kayıt ekranı da yok, kayıt web'de; tablette yalnız giriş. Süre dolunca tek ekran: "Hesabınız aktif değil. Sistem yöneticinizle görüşün." Web sitesi, numara, "tam kullanım için" gibi yönlendirme yok (2026-09-15 kararı, isterler §4b).
 7. **Piksel sabitli yerleşim yok.** Tasarım iPad ölçüsünde çizildi, hedef Android tablet. Ölçüler oran olarak alınır.
 8. **Yeni tasarım turu açma.** Görsel referans `design/` altında. Sayısal kararlar isterler belgesinde ve tasarım notlarında yazılı, göz kararı değer çıkarma.
 
