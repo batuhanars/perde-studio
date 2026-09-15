@@ -44,7 +44,21 @@ export function RoomList({ onAddRoom, focusRoomId, onFocusHandled, onRequestClos
         <AppText variant="title">Odalar · {rooms.length}</AppText>
       </View>
 
-      <ScrollView className="flex-1" contentContainerClassName="py-1">
+      {/*
+        G10m-1 (contract §7m): `ScrollView`'ın `keyboardShouldPersistTaps`
+        varsayılanı `"never"` — bir `TextInput` odaktayken dışına dokunmak,
+        dokunuşu alttaki `Pressable`'a HİÇ iletmeden yalnız klavyeyi kapatır
+        (dokunuş "yutuluyor"). G10l-2 satır içi ad düzenlemesini `onBlur`a
+        bağladığı için bu dokunuş commit'i tetikliyordu (klavye kapanınca
+        blur olur), ama Oda 2'nin `Pressable`'ındaki `onPress` (`onSelect`)
+        hiç ÇAĞRILMIYORDU — commit oluyor, seçim değişmiyor, usta ikinci kez
+        dokunmak zorunda kalıyordu. `"handled"`: dokunuş bir dokunulabilir
+        alt öğeye (satırın `Pressable`'ı) gidiyorsa klavyeyi otomatik
+        KAPATMAZ, dokunuşu ONA iletir — `onPress` çalışır, `selectRoom`
+        (G10l-2'den beri `commitEditingRoomName`i kendi içinde çağırıyor)
+        commit'i zaten yapıyor. Tek dokunuşta hem commit hem seçim.
+      */}
+      <ScrollView className="flex-1" contentContainerClassName="py-1" keyboardShouldPersistTaps="handled">
         {rooms.length === 0 ? (
           <View className="px-3 py-4">
             <AppText variant="subtitle">Henüz oda eklenmedi.</AppText>
