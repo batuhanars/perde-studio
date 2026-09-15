@@ -84,6 +84,44 @@ interface MeasurementStore {
    * korumak bu kuralı karşılar).
    */
   renameRoom: (id: string, name: string) => void;
+
+  /**
+   * Satır içi oda adı düzenlemesinin AÇIK/KAPALI durumu (G10l-2, contract
+   * §7m). `RoomRow`un kendi local `useState`i yerine store'da tutulur —
+   * kapanış tetikleyicilerinden en az biri (`selectRoom`, başka bir satıra
+   * dokunma) düzenlenen satırdan TAMAMEN AYRI bir component örneğinde
+   * gerçekleşiyor; iki ayrı satırın local state'i birbirinden habersiz
+   * olduğu için önceki tasarımda (RoomRow içi `useState`) satırın DIŞINDAN
+   * "düzenlemeyi kapat" çağrısı yapılamıyordu — bu da G10l-2'nin kök nedeniydi
+   * (Oda 2 düzenlenirken Oda 5'e dokununca yazı hâlâ Oda 2'ye gidiyordu).
+   * `null` iken hiçbir oda düzenlenmiyor.
+   */
+  editingRoomId: string | null;
+  /** Düzenlenmekte olan odanın taslak adı — `commitEditingRoomName` çağrılana kadar `rooms`a yazılmaz. */
+  editingRoomDraft: string;
+  /**
+   * Düzenleme metni seçili mi başladı. `true`: "Oda Ekle" sonrası otomatik
+   * odaklanma (G1b — ilk tuş vuruşu eski adın üstüne yazsın). `false`: ⋮ →
+   * "Adı Değiştir" (G1b'nin ayrımı, metin seçili GELMEZ — imleç normal).
+   */
+  editingRoomSelectAll: boolean;
+  /** Bir odayı satır içi ad düzenlemesine alır. Eşleşen oda yoksa hiçbir şey yapmaz. */
+  beginEditingRoomName: (id: string, selectAll: boolean) => void;
+  /** Düzenleme taslağını günceller — her tuş vuruşunda çağrılır. Düzenleme kapalıyken çağrılırsa yok sayılır. */
+  setEditingRoomDraft: (value: string) => void;
+  /**
+   * Açık satır içi ad düzenlemesini KAPATIR: taslağı `renameRoom` ile commit
+   * eder (normalize kuralları aynen uygulanır — boş ad reddedilir, §7b) ve
+   * düzenleme durumunu temizler.
+   *
+   * **Tek çıkış noktası** (G10l-2, contract §7m: "tek çıkış noktası olsun;
+   * her çağıran yer kendi kopyasını yazmasın"). Odak kaybının HER yolu bunu
+   * çağırır: başka satıra dokunma/başka odayı seçme (`selectRoom`), yeni oda
+   * ekleme (`addRoom`), ⋮ menüsü açma, tuş takımı açma, tuvale dokunma,
+   * klavyenin kapanması (`useBlurOnKeyboardHide`). Düzenleme zaten kapalıysa
+   * no-op — çağıran taraf "açık mı" diye önceden sormaz.
+   */
+  commitEditingRoomName: () => void;
   /**
    * Seçili odaya şablondan bir pencere ekler (F0-2, contract §7d) ve yeni
    * pencereyi seçili yapar (G5a: sağ panel hemen onu göstersin). Seçili
@@ -397,7 +435,7 @@ function swapSegments(segments: WidthSegment[], index: number, otherIndex: numbe
   return reindex(next);
 }
 
-export const useMeasurementStore = create<MeasurementStore>((set) => {
+export const useMeasurementStore = create<MeasurementStore>((set, get) => {
   /**
    * Oda İÇİ domain'i değiştiren HER eylem bunu kullanır, ham `set`i değil
    * (G8, contract §7k; oda başına bölündü G10b'de, contract §7m).
@@ -457,8 +495,15 @@ export const useMeasurementStore = create<MeasurementStore>((set) => {
   selectedRoomId: null,
   selectedWindowId: null,
   historyByRoom: {},
+  editingRoomId: null,
+  editingRoomDraft: '',
+  editingRoomSelectAll: false,
 
   addRoom: () => {
+    // Başka bir odanın satır içi ad düzenlemesi açıksa önce commit edilir
+    // (G10l-2, contract §7m: "başka odayı seçme" kapatan olaylardan biri —
+    // yeni oda ekleme de seçimi değiştirir, `selectRoom`la aynı kural).
+    get().commitEditingRoomName();
     const id = newId();
     // Ham `set` — oda ekleme geçmişe girmez (G10b, contract §7m).
     set((state) => {
@@ -484,14 +529,30 @@ export const useMeasurementStore = create<MeasurementStore>((set) => {
       const remaining = reindex(state.rooms.filter((room) => room.id !== id));
       const removedWasSelected = state.selectedRoomId === id;
       const { [id]: _removedHistory, ...restHistory } = state.historyByRoom;
+      // Silinen oda tam o anda düzenleniyorsa düzenleme durumu da temizlenir
+      // (sınır durumu: yoksa `editingRoomId` var olmayan bir odaya işaret
+      // eden hayalet bir değer olarak kalırdı — commit edilecek oda gitti,
+      // yeniden adlandırma anlamsız, sessizce temizlemek doğrusu).
+      const wasEditing = state.editingRoomId === id;
       return {
         rooms: remaining,
         selectedRoomId: removedWasSelected ? (remaining[0]?.id ?? null) : state.selectedRoomId,
         historyByRoom: restHistory,
+        editingRoomId: wasEditing ? null : state.editingRoomId,
+        editingRoomDraft: wasEditing ? '' : state.editingRoomDraft,
+        editingRoomSelectAll: wasEditing ? false : state.editingRoomSelectAll,
       };
     }),
 
-  selectRoom: (id) => set({ selectedRoomId: id }),
+  selectRoom: (id) => {
+    // Tek çıkış noktası (G10l-2, contract §7m) — başka bir odayı seçmek
+    // açık satır içi ad düzenlemesini kapatır ve commit eder. Bu, cihazda
+    // doğrulanan kusuru (Oda 2 düzenlenirken Oda 5'e dokununca yazının Oda
+    // 2'ye gitmesi) kökten çözer: artık `selectRoom` çağrısının KENDİSİ
+    // düzenlemeyi kapatıyor, hangi component'ten çağrıldığı önemli değil.
+    get().commitEditingRoomName();
+    set({ selectedRoomId: id });
+  },
 
   renameRoom: (id, name) => {
     const normalizedName = normalizeRoomName(name);
@@ -505,6 +566,26 @@ export const useMeasurementStore = create<MeasurementStore>((set) => {
         )
       ),
     }));
+  },
+
+  beginEditingRoomName: (id, selectAll) => {
+    const room = get().rooms.find((r) => r.id === id);
+    if (room === undefined) return; // savunma: id eşleşmiyor
+    set({ editingRoomId: id, editingRoomDraft: room.name, editingRoomSelectAll: selectAll });
+  },
+
+  setEditingRoomDraft: (value) => {
+    if (get().editingRoomId === null) return; // düzenleme kapalıyken taslak yazılmaz
+    set({ editingRoomDraft: value });
+  },
+
+  commitEditingRoomName: () => {
+    const { editingRoomId, editingRoomDraft } = get();
+    if (editingRoomId === null) return; // zaten kapalı: no-op
+    // `renameRoom` zaten normalize + boş-ad reddi kuralını uyguluyor (§7b) —
+    // burada tekrarlanmıyor (DRY), tek kaynak `renameRoom`.
+    get().renameRoom(editingRoomId, editingRoomDraft);
+    set({ editingRoomId: null, editingRoomDraft: '', editingRoomSelectAll: false });
   },
 
   addWindow: (templateType) => {

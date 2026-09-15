@@ -1,38 +1,39 @@
-import { useRef, useState } from 'react';
+import { useRef } from 'react';
 import type { TextInput } from 'react-native';
 
 import { useBlurOnKeyboardHide } from './useBlurOnKeyboardHide';
 
 interface UseInlineTextEditOptions {
-  /** O anki saklı değer — düzenleme BAŞLARKEN taslağın ilk hali olur. */
-  value: string;
-  /** Düzenleme bitince (blur/submit/klavye kapanma) taslakla çağrılır. */
-  onCommit: (value: string) => void;
+  /**
+   * Bu satırda düzenleme açık mı. Artık `measurementStore`daki
+   * `editingRoomId`den türüyor (G10l-2, contract §7m) — durumun KENDİSİ
+   * (editing/draft) bu hook'ta değil store'da, çünkü kapanış
+   * tetikleyicilerinden en az biri (`selectRoom`, başka bir satıra dokunma)
+   * düzenlenen satırdan TAMAMEN AYRI bir component örneğinde gerçekleşiyor;
+   * eski tasarımda (bu hook'un kendi `useState`i) satırın DIŞINDAN
+   * "düzenlemeyi kapat" çağrısı yapılamıyordu — cihazda doğrulanan kusurun
+   * (Oda 2 düzenlenirken Oda 5'e dokununca yazının Oda 2'ye gitmesi) kök
+   * nedeni buydu.
+   */
+  editing: boolean;
 }
 
 /**
- * Yerinde metin düzenleme — dokununca düzenlemeye gir, blur/submit'te
- * commit et (G10d, contract §7m). `RoomTitle`in G1b'de kurduğu deseni
- * (düzenleme durumu, taslak, "Oda Ekle" sonrası tümü-seçili odaklanma,
- * klavye kapanınca blur) tek yerde topluyor — `RoomTitle.tsx` kalktı,
- * oda adı artık `RoomRow`un kendi içinde düzenleniyor (oda başlık şeridi
- * kalktı, §7b'yi ezen G10d kararı) ve bu hook onun yerini alıyor.
+ * Satır içi metin düzenlemesinin ODAK mekaniği — durumu DEĞİL (G10d, G10i-2,
+ * G10l-1, contract §7m). `RoomRow`un iki giriş noktası ("Oda Ekle" sonrası
+ * otomatik odaklanma · ⋮ → "Adı Değiştir") `measurementStore`nin
+ * `beginEditingRoomName`iyle `editingRoomId`i açar; bu hook yalnız "TextInput
+ * mount olunca native klavyeyi güvenilir biçimde nasıl açtırırım" sorusuna
+ * cevap veriyor. **Tek fonksiyon** (`handleInputLayout`) — iki giriş noktası
+ * da bunu kullanır, ikinci bir "klavyeyi aç" kopyası yazılmadı (contract
+ * §7m, G10l-1).
  *
- * Şu an tek kullanım yeri `RoomRow`; genel amaçlı yazıldı çünkü aynı
- * durum makinesi (`editing` / `draft` / `selectAllOnFocus` / klavye
- * kapanınca blur) ileride başka bir yerinde-düzenlenen alanda (örn.
- * sipariş akışı ekranları, contract §7n) tekrar gerekebilir — ayrı
- * dosyada durması, RoomRow şişmesin diye.
- *
- * `start()` elle dokunarak girilen düzenleme için — imleç normal davranır,
- * metin seçili gelmez (niyet genelde mevcut adı düzeltmek). `startWithSelectAll()`
- * "Oda Ekle" sonrası otomatik odaklanma için — G1b'nin cihaz bulgusu: metin
- * seçili gelmezse ilk tuş vuruşu eski ada eklenir ("Oda 1Salon").
+ * Şu an tek kullanım yeri `RoomRow`; `editing` dışarıdan geldiği için genel
+ * amaçlı kaldı — ileride başka bir yerinde-düzenlenen alanda (sipariş akışı
+ * ekranları, contract §7n) o alanın kendi durumunu (kendi store'u ya da
+ * local state) buraya `editing` olarak geçirip tekrar kullanılabilir.
  */
-export function useInlineTextEdit({ value, onCommit }: UseInlineTextEditOptions) {
-  const [editing, setEditing] = useState(false);
-  const [draft, setDraft] = useState('');
-  const [selectAllOnFocus, setSelectAllOnFocus] = useState(false);
+export function useInlineTextEdit({ editing }: UseInlineTextEditOptions) {
   const inputRef = useRef<TextInput>(null);
 
   useBlurOnKeyboardHide(inputRef, editing);
@@ -72,32 +73,5 @@ export function useInlineTextEdit({ value, onCommit }: UseInlineTextEditOptions)
     });
   }
 
-  function start() {
-    setDraft(value);
-    setSelectAllOnFocus(false);
-    setEditing(true);
-  }
-
-  function startWithSelectAll() {
-    setDraft(value);
-    setSelectAllOnFocus(true);
-    setEditing(true);
-  }
-
-  function finish() {
-    onCommit(draft);
-    setEditing(false);
-  }
-
-  return {
-    editing,
-    draft,
-    setDraft,
-    selectAllOnFocus,
-    inputRef,
-    start,
-    startWithSelectAll,
-    finish,
-    handleInputLayout,
-  };
+  return { inputRef, handleInputLayout };
 }

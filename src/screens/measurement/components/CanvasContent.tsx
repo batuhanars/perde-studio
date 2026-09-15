@@ -76,6 +76,7 @@ export function CanvasContent({ pickerOpen, onClosePicker, closeKeypadSignal }: 
   const setSegmentHeight = useMeasurementStore((state) => state.setSegmentHeight);
   const selectedWindowId = useMeasurementStore((state) => state.selectedWindowId);
   const selectWindow = useMeasurementStore((state) => state.selectWindow);
+  const commitEditingRoomName = useMeasurementStore((state) => state.commitEditingRoomName);
   const moveWindow = useMeasurementStore((state) => state.moveWindow);
 
   const [activeField, setActiveField] = useState<ActiveField | null>(null);
@@ -199,7 +200,14 @@ export function CanvasContent({ pickerOpen, onClosePicker, closeKeypadSignal }: 
                 win={win}
                 boxWidth={boxWidth}
                 selected={win.id === selectedWindowId}
-                onSelectWindow={() => selectWindow(win.id)}
+                onSelectWindow={() => {
+                  // Tuvale dokunma açık oda adı düzenlemesini kapatır
+                  // (G10l-2, contract §7m: "kapatan olaylar ... tuvale
+                  // dokunma"). `commitEditingRoomName` tek çıkış noktası —
+                  // hangi satırın düzenlemede olduğunu bilmemize gerek yok.
+                  commitEditingRoomName();
+                  selectWindow(win.id);
+                }}
                 editingField={
                   activeField?.windowId === win.id
                     ? { segmentId: activeField.segmentId, axis: activeField.axis }
@@ -215,6 +223,9 @@ export function CanvasContent({ pickerOpen, onClosePicker, closeKeypadSignal }: 
                   // hiçbir şey yapmamak doğrusu.
                   const heightPoint = win.heightPoints.find((point) => point.segmentId === segmentId);
                   if (axis === 'height' && heightPoint === undefined) return;
+                  // Tuş takımı açma da kapatan olaylardan biri (G10l-2,
+                  // contract §7m: "kapatan olaylar ... tuş takımı açma").
+                  commitEditingRoomName();
                   selectWindow(win.id);
                   setActiveField({
                     windowId: win.id,

@@ -41,8 +41,14 @@ interface RoomRowProps {
  * ezer). Üst bar geldiğinde oda adı iki yerde görünecekti (tuvalin üstündeki
  * ayrı şerit + burada); §7c'nin "düzenlenebilir olan kazanır" kuralı ve
  * kalemin zaten "ad düzenleme" yapması, düzenlenebilir yeri buraya
- * bağlıyor. `RoomTitle.tsx` bu yüzden kalktı; durum makinesi
- * `useInlineTextEdit`te (iki kullanım yerinin ortak deseni).
+ * bağlıyor. `RoomTitle.tsx` bu yüzden kalktı.
+ *
+ * **Düzenleme DURUMU `measurementStore`da, ODAK mekaniği `useInlineTextEdit`de**
+ * (G10l-2, contract §7m — ayrım bilinçli). Durum store'da çünkü kapanış
+ * tetikleyicilerinden biri (`selectRoom`, başka bir satıra dokunma) bu
+ * satırdan TAMAMEN AYRI bir component örneğinde tetikleniyor; local
+ * `useState` bu satırın DIŞINDAN kapatılamazdı (cihazda doğrulanan kusurun
+ * kök nedeni).
  *
  * **Kalem yerine ⋮ (G10k, contract §7m — G10c'nin oda silme kararlarını
  * ezer).** Sahibi fark etti: üst barın sağında ileride "Siparişi Tamamla"
@@ -56,22 +62,19 @@ interface RoomRowProps {
  * İkon `@expo/vector-icons`'ın `MaterialIcons` ailesinden (contract §4b).
  */
 export function RoomRow({ room, selected, onSelect, focusRoomId, onFocusHandled, onRequestCloseOverlays }: RoomRowProps) {
-  const renameRoom = useMeasurementStore((state) => state.renameRoom);
   const removeRoom = useMeasurementStore((state) => state.removeRoom);
-  const {
-    editing,
-    draft,
-    setDraft,
-    selectAllOnFocus,
-    inputRef,
-    start,
-    startWithSelectAll,
-    finish,
-    handleInputLayout,
-  } = useInlineTextEdit({
-    value: room.name,
-    onCommit: (value) => renameRoom(room.id, value),
-  });
+  const editingRoomId = useMeasurementStore((state) => state.editingRoomId);
+  const editingRoomDraft = useMeasurementStore((state) => state.editingRoomDraft);
+  const editingRoomSelectAll = useMeasurementStore((state) => state.editingRoomSelectAll);
+  const beginEditingRoomName = useMeasurementStore((state) => state.beginEditingRoomName);
+  const setEditingRoomDraft = useMeasurementStore((state) => state.setEditingRoomDraft);
+  const commitEditingRoomName = useMeasurementStore((state) => state.commitEditingRoomName);
+
+  // Düzenleme durumu artık `measurementStore`da (G10l-2, contract §7m) —
+  // yalnız bu satır mı düzenleniyor, store'un tek `editingRoomId`sinden
+  // türüyor. Odak mekaniği (`useInlineTextEdit`) ayrı bir kaygı, bkz. o dosya.
+  const editing = editingRoomId === room.id;
+  const { inputRef, handleInputLayout } = useInlineTextEdit({ editing });
 
   const moreButtonRef = useRef<View>(null);
   const [menuAnchor, setMenuAnchor] = useState<Rect | null>(null);
@@ -81,21 +84,22 @@ export function RoomRow({ room, selected, onSelect, focusRoomId, onFocusHandled,
   // çağrılmıyor.
   useEffect(() => {
     if (focusRoomId === room.id) {
-      startWithSelectAll();
+      beginEditingRoomName(room.id, true);
       onFocusHandled();
     }
   }, [focusRoomId, room.id]);
 
   function handleMorePress() {
     // Menü açılmadan ÖNCE açık katmanlar kapanır (contract §7m: "iki geçici
-    // katman üst üste binmez"). `Keyboard.dismiss()` başka bir satırda açık
-    // olabilecek ad düzenlemesini blur eder — blur zaten `finish()`i
-    // (commit) tetikliyor (bkz. `useInlineTextEdit`/`useBlurOnKeyboardHide`
-    // deseni), burada ayrıca çağırmaya gerek yok. `onRequestCloseOverlays`
-    // ise `MeasurementScreen` üzerinden ayrı bir component ağacındaki
-    // (`CanvasContent`) açık tuş takımını kapatır. Bu satırın KENDİSİ
-    // düzenleme modundaysa ⋮ zaten render edilmiyor (`!editing` altında),
-    // o yüzden intra-row çakışma yok.
+    // katman üst üste binmez"). `commitEditingRoomName` — tek çıkış noktası
+    // (G10l-2) — başka bir satırda açık olabilecek ad düzenlemesini oradan
+    // KAPATIR (hangi satırın açık olduğunu bilmemize gerek yok, store
+    // biliyor); `Keyboard.dismiss()` yalnız yumuşak klavyeyi indiriyor.
+    // `onRequestCloseOverlays` ise `MeasurementScreen` üzerinden ayrı bir
+    // component ağacındaki (`CanvasContent`) açık tuş takımını kapatır. Bu
+    // satırın KENDİSİ düzenleme modundaysa ⋮ zaten render edilmiyor
+    // (`!editing` altında), o yüzden intra-row çakışma yok.
+    commitEditingRoomName();
     Keyboard.dismiss();
     onRequestCloseOverlays();
     moreButtonRef.current?.measureInWindow((x, y, width, height) => {
@@ -105,10 +109,14 @@ export function RoomRow({ room, selected, onSelect, focusRoomId, onFocusHandled,
 
   function handleRenameFromMenu() {
     setMenuAnchor(null);
+    // `onSelect` (`selectRoom`) zaten `commitEditingRoomName`i kendi içinde
+    // çağırıyor (G10l-2) — burada ayrıca çağırmaya gerek yok, sıralama
+    // önemli: önce SEÇ (varsa başka düzenleme kapanır), sonra BU odayı
+    // düzenlemeye al.
     onSelect(room.id);
     // Elle dokunarak girilen düzenleme: metin seçili GELMEZ (contract §7m,
-    // G1b'nin ayrımı) — `start()`, `startWithSelectAll()` değil.
-    start();
+    // G1b'nin ayrımı) — `selectAll: false`, `focusRoomId` yolundaki `true`'nun tersi.
+    beginEditingRoomName(room.id, false);
   }
 
   function handleDeleteFromMenu() {
@@ -139,13 +147,13 @@ export function RoomRow({ room, selected, onSelect, focusRoomId, onFocusHandled,
       {editing ? (
         <TextInput
           ref={inputRef}
-          value={draft}
-          onChangeText={setDraft}
-          onBlur={finish}
-          onSubmitEditing={finish}
+          value={editingRoomDraft}
+          onChangeText={setEditingRoomDraft}
+          onBlur={commitEditingRoomName}
+          onSubmitEditing={commitEditingRoomName}
           onLayout={handleInputLayout}
           returnKeyType="done"
-          selectTextOnFocus={selectAllOnFocus}
+          selectTextOnFocus={editingRoomSelectAll}
           className="flex-1 font-sans-semibold text-base text-text"
         />
       ) : (

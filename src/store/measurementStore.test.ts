@@ -7,6 +7,9 @@ function resetStore() {
     selectedRoomId: null,
     selectedWindowId: null,
     historyByRoom: {},
+    editingRoomId: null,
+    editingRoomDraft: '',
+    editingRoomSelectAll: false,
   });
 }
 
@@ -115,6 +118,83 @@ describe('measurementStore', () => {
     renameRoom(id, '   ');
 
     expect(useMeasurementStore.getState().rooms[0].name).toBe('Oda 1');
+  });
+
+  it('düzenleme açıkken selectRoom çağrılırsa editingRoomId null olur ve ad commit edilir (G10l-2)', () => {
+    const { addRoom, beginEditingRoomName, setEditingRoomDraft, selectRoom } = useMeasurementStore.getState();
+
+    const firstId = addRoom(); // "Oda 1"
+    const secondId = addRoom(); // "Oda 2"
+
+    // Oda 1 satır içi düzenlemeye alınır (⋮ → "Adı Değiştir" senaryosu) ve
+    // taslağa yazılır — ama HENÜZ commit edilmedi (Tamam'a/blur'a basılmadı).
+    beginEditingRoomName(firstId, false);
+    setEditingRoomDraft('Salon');
+    expect(useMeasurementStore.getState().editingRoomId).toBe(firstId);
+
+    // Cihazda doğrulanan kusurun senaryosu: düzenleme açıkken BAŞKA bir
+    // odanın satırına dokunulur (`selectRoom`, `RoomRow`un Pressable'ı çağırır).
+    selectRoom(secondId);
+
+    const state = useMeasurementStore.getState();
+    expect(state.editingRoomId).toBeNull();
+    expect(state.editingRoomDraft).toBe('');
+    expect(state.rooms.find((room) => room.id === firstId)?.name).toBe('Salon');
+    expect(state.selectedRoomId).toBe(secondId);
+  });
+
+  it('commitEditingRoomName boş taslakta §7b aynen uygular: "Oda N" korunur, düzenleme yine kapanır', () => {
+    const { addRoom, beginEditingRoomName, setEditingRoomDraft, commitEditingRoomName } =
+      useMeasurementStore.getState();
+
+    const id = addRoom(); // "Oda 1"
+    beginEditingRoomName(id, false);
+    setEditingRoomDraft('   ');
+    commitEditingRoomName();
+
+    const state = useMeasurementStore.getState();
+    expect(state.rooms.find((room) => room.id === id)?.name).toBe('Oda 1');
+    expect(state.editingRoomId).toBeNull();
+  });
+
+  it('commitEditingRoomName düzenleme kapalıyken no-op', () => {
+    const { addRoom, renameRoom, commitEditingRoomName } = useMeasurementStore.getState();
+
+    const id = addRoom();
+    renameRoom(id, 'Mutfak');
+    commitEditingRoomName();
+
+    expect(useMeasurementStore.getState().rooms.find((room) => room.id === id)?.name).toBe('Mutfak');
+    expect(useMeasurementStore.getState().editingRoomId).toBeNull();
+  });
+
+  it('removeRoom düzenlenmekte olan odayı silerse editingRoomId de temizlenir (sınır durumu)', () => {
+    const { addRoom, beginEditingRoomName, setEditingRoomDraft, removeRoom } = useMeasurementStore.getState();
+
+    const id = addRoom();
+    beginEditingRoomName(id, false);
+    setEditingRoomDraft('Yarım kalan');
+
+    removeRoom(id);
+
+    const state = useMeasurementStore.getState();
+    expect(state.editingRoomId).toBeNull();
+    expect(state.editingRoomDraft).toBe('');
+    expect(state.rooms).toEqual([]);
+  });
+
+  it('addRoom başka bir odanın açık düzenlemesini commit eder (başka odayı seçmenin bir biçimi)', () => {
+    const { addRoom, beginEditingRoomName, setEditingRoomDraft } = useMeasurementStore.getState();
+
+    const firstId = addRoom(); // "Oda 1"
+    beginEditingRoomName(firstId, false);
+    setEditingRoomDraft('Antre');
+
+    useMeasurementStore.getState().addRoom(); // "Oda 2" — Oda 1 hâlâ düzenlemede
+
+    const state = useMeasurementStore.getState();
+    expect(state.editingRoomId).toBeNull();
+    expect(state.rooms.find((room) => room.id === firstId)?.name).toBe('Antre');
   });
 
   it('silinen oda seçiliyse kalan ilk oda seçilir', () => {

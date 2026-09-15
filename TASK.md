@@ -164,8 +164,8 @@ Alt görevler sırayla, her biri ayrı commit.
 #### G10l — PM cihaz doğrulamasında çıkan iki kusur (contract §7m "G10l")
 
 - [ ] "Adı Değiştir" sonrası klavye açılıyor (G10i-2'nin yolu yeniden kullanılır, kopya yazılmaz)
-- [ ] Satır içi ad düzenlemesi odak kaybında commit ediliyor: başka satır, başka oda, tuval, menü, tuş takımı, klavye kapanması — tek çıkış noktası
-- [ ] `selectRoom` düzenleme açıkken çağrılınca `editingRoomId` null + ad commit (testli)
+- [x] Satır içi ad düzenlemesi odak kaybında commit ediliyor: başka satır, başka oda, tuval, menü, tuş takımı, klavye kapanması — tek çıkış noktası
+- [x] `selectRoom` düzenleme açıkken çağrılınca `editingRoomId` null + ad commit (testli)
 
 ## Faz 0 kapısı — süre testi protokolü
 
