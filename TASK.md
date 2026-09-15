@@ -297,6 +297,12 @@ _layout.tsx` ve `app/customers/[id].tsx` yeni eklendi. Contract bunu madde
 madde istemiyordu ama "rail iki ekranda da aynı" gereksinimini karşılamanın
 mimari olarak doğru yolu buydu; cihazda doğrulandı (bkz. dev raporu).
 
+#### Tur 1b-d — PM cihaz doğrulamasında çıkanlar (contract §7b-2)
+
+- [ ] **Çökme:** kutuda alanlar arası geçip yazarken `NullPointerException` (Fabric `StateWrapperImpl`) — önce yeniden üretilir, hangi commit'le başladığı bulunur, kök nedenden düzeltilir
+- [ ] Türkçe büyük harf: "SIPARIŞLER" → "SİPARİŞLER"; büyük harf etiketleri tek yerden, `tr-TR` kuralıyla (testli)
+- [ ] Ara / Konum düğmeleri bilgi kartının sağında (§7b); dar ekranda alta inebilir
+
 ## Tur 1c — Sipariş + ölçü bağlantısı (contract §6, §7b, §7c, §8)
 
 - [ ] (Tur 1b kapanınca PM kutuları açar)

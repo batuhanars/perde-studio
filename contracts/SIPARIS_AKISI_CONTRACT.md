@@ -418,6 +418,57 @@ aralık 24.
 - Hiç sipariş yoksa: tablo yerine "Bu müşterinin siparişi yok." + kesikli
   "+ Yeni Sipariş".
 
+### 7b-2. Tur 1b-d — PM cihaz doğrulamasında çıkanlar (2026-09-15, `ba9bfd0` sonrası)
+
+**Doğrulananlar:** uygulama müşteri listesiyle açılıyor · rail tepesi "YP" +
+"Yıldırım Perde", "Ölçüm" yok · yalnız adla kayıt doğrudan detaya gidiyor ·
+detayda geri düğmesi, avatar, Telefon/Adres "—", ⋮ menüsü, "+ Yeni Sipariş" yok,
+boş sipariş metni · ⋮ → "Bilgileri Düzenle" → kutu "Müşteriyi Düzenle" başlığıyla,
+ad dolu, klavye açık · "Kapat" tek dokunuşta kutuyu ve klavyeyi kapatıyor ·
+**donanım geri tuşu detaydan listeye dönüyor, listede uygulamadan çıkıyor**
+(Tur 0'dan yarım kalan kriter kapandı) · `perdeapp://measurement` açılıyor.
+
+**Kabul edilen dev kararları:** rail'in `app/customers/_layout.tsx` içindeki
+`CustomersShell`'e taşınması (kalıcı arayüz layout'ta yaşar, ekran geçişinde
+yeniden kurulmaz — vault'un yönlendirme kuralı) · bilgi kartı menüsü için ayrı
+`CustomerInfoMenu`, konum hesabı `computeRoomMenuPosition`'dan yeniden kullanılıyor
+(üçüncü ⋮ menüsünde ortak `AnchoredMenu`'ye çıkar) · Konum için `geo:` şeması ·
+bulunamayan müşteri durumu.
+
+**Düzeltmeler:**
+
+1. **ÇÖKME — müşteri kutusunda metin girerken uygulama kapanıyor.** Yeni Müşteri
+   kutusunda Ad yazıldı, Telefon alanına geçilip yazıldı, Adres alanına geçilip
+   yazılırken süreç öldü. `logcat`:
+   `FATAL EXCEPTION: main — java.lang.NullPointerException at
+   com.facebook.react.fabric.StateWrapperImpl.updateStateImpl (Native Method)
+   ← StateWrapperImpl.updateState ← ReactTextInputTextWatcher.onTextChanged ←
+   … BaseInputConnection.commitText`. Yani klavyeden gelen metin, Fabric
+   durum sarmalayıcısı artık olmayan bir `EditText`'e işleniyor — alan yeniden
+   kuruluyor (unmount/remount, değişen `key`, koşullu render, kutunun
+   `Keyboard` aboneliğiyle değişen yerleşimi vb.) ve klavye eski bağlantıya
+   yazıyor. Metin `adb input text` ile hızlı gönderildi; gerçek parmakla da
+   olup olmadığı bilinmiyor ama **çökme kabul edilemez**. Yalnız adla kayıt
+   (tek alan) çökmüyor. Tur 1b bu kutuya alanları dolduran bir `useEffect`
+   ekledi; Tur 1a-d'ye (`9ac84e6`) göre mi yeni yoksa baştan mı var, dev
+   **önce yeniden üretsin ve hangi commit'le başladığını bulsun**, sonra kök
+   nedeni düzeltsin.
+2. **Türkçe büyük harf hatası.** Detaydaki başlık **"SIPARIŞLER · 0"** çiziliyor;
+   doğrusu **"SİPARİŞLER · 0"**. Büyük harfe çevirme Türkçe `i → İ` kuralını
+   bilmiyor. Tur 1a'daki "AD / TELEFON / ADRES" etiketlerinde `i` olmadığı için
+   görünmemişti. Kök nedenden çözülür: bütün büyük harf etiketleri tek yerden
+   geçsin (`toLocaleUpperCase('tr-TR')` ya da metnin baştan doğru yazılması);
+   kodda başka bir büyük harf dönüşümü varsa o da düzeltilir. Saf fonksiyonsa
+   testli ("Siparişler" → "SİPARİŞLER", "ısı" → "ISI").
+3. **Ara / Konum düğmeleri contract'taki yerde değil.** §7b: bilgi kartında
+   "sağda iki düğme, yükseklik 56, iç boşluk 0/22" — şu an kartın altında, tüm
+   genişliği kaplayan ayrı bir satır. Contract'a uyulur; dar ekranda alt satıra
+   inmesi serbest (§7b "dar ekranda alt alta iner" kuralı).
+
+**Çökme yüzünden doğrulanamayanlar (düzeltmeden sonra PM tarar):** telefonlu ve
+adresli müşteri · Ara/Konum düğmelerinin etkin hâli ve açtığı uygulama ·
+düzenleme kipinde kaydedip kartın güncellenmesi.
+
 ### 7c. Yeni sipariş (Tur 1)
 
 "+ Yeni Sipariş" **hiçbir şey sormaz** (FAZ0 §7b refleksi): siparişi anında
