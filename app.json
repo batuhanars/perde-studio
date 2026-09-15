@@ -3,6 +3,7 @@
     "name": "Perde",
     "slug": "perde-app",
     "version": "0.1.0",
+    "scheme": "perdeapp",
     "orientation": "landscape",
     "icon": "./assets/icon.png",
     "userInterfaceStyle": "light",
@@ -22,7 +23,8 @@
       "bundleIdentifier": "com.batuhanars.perdeapp"
     },
     "plugins": [
-      "expo-font"
+      "expo-font",
+      "expo-router"
     ]
   }
 }

@@ -220,12 +220,12 @@ Alt görevler sırayla, her biri ayrı commit.
 
 ## Tur 0 — Navigasyon iskeleti (contract §5)
 
-- [ ] `expo-router` (+ `react-native-screens`, `react-native-safe-area-context`) kurulur, `main` alanı `expo-router/entry` olur
-- [ ] Font yükleme kök layout'a taşınır; **fontlar yüklenmeden ekran render edilmez** kuralı korunur (FAZ0 §4)
-- [ ] Ölçü ekranı bir route olarak açılır, **davranışı değişmez**, 234 test geçmeye devam eder
-- [ ] Yeni development build cihaza kurulur (Gradle); PM tarar, ölçü ekranı G10'daki gibi çalışır
-- [ ] Donanım geri tuşu ve ekran geçişi çalışır
-- [ ] **Tur 0'da başka hiçbir şey yapılmaz** — yeni ekran yazılmaz
+- [x] `expo-router` (+ `react-native-screens`, `react-native-safe-area-context`) kurulur, `main` alanı `expo-router/entry` olur
+- [x] Font yükleme kök layout'a taşınır; **fontlar yüklenmeden ekran render edilmez** kuralı korunur (FAZ0 §4)
+- [x] Ölçü ekranı bir route olarak açılır, **davranışı değişmez**, 234 test geçmeye devam eder
+- [x] Yeni development build cihaza kurulur (Gradle); PM tarar, ölçü ekranı G10'daki gibi çalışır
+- [x] Donanım geri tuşu ve ekran geçişi çalışır
+- [x] **Tur 0'da başka hiçbir şey yapılmaz** — yeni ekran yazılmaz
 
 ## Tur 1 — Müşteri → Sipariş → Ölçü (contract §6, §7, §8)
 
