@@ -1,0 +1,107 @@
+import type { Customer } from './customer';
+import { filterCustomers, initialsFromName, isCreatedThisMonth, matchesCustomerSearch } from './customer';
+
+function makeCustomer(overrides: Partial<Customer>): Customer {
+  return {
+    id: 'id-1',
+    name: 'Test Müşteri',
+    phone: null,
+    address: null,
+    createdAt: '2026-09-01T00:00:00.000Z',
+    ...overrides,
+  };
+}
+
+describe('matchesCustomerSearch', () => {
+  it('boş sorgu her müşteriyle eşleşir', () => {
+    expect(matchesCustomerSearch({ name: 'Ahmet', phone: null }, '')).toBe(true);
+    expect(matchesCustomerSearch({ name: 'Ahmet', phone: null }, '   ')).toBe(true);
+  });
+
+  it('Türkçe dotted İ ile yazılan ad, ASCII "ismail" sorgusuyla eşleşir', () => {
+    expect(matchesCustomerSearch({ name: 'İsmail Kaya', phone: null }, 'ismail')).toBe(true);
+  });
+
+  it('Türkçe aksanlı ad, aksansız ASCII sorguyla eşleşir (Çetin/cetin)', () => {
+    expect(matchesCustomerSearch({ name: 'Ayşe Çetin', phone: null }, 'cetin')).toBe(true);
+  });
+
+  it('büyük/küçük harf duyarsız', () => {
+    expect(matchesCustomerSearch({ name: 'Kazım Yıldırım', phone: null }, 'YILDIRIM')).toBe(true);
+  });
+
+  it('telefonda arar', () => {
+    expect(matchesCustomerSearch({ name: 'Kazım Yıldırım', phone: '0532 111 22 33' }, '111 22')).toBe(true);
+  });
+
+  it('telefon null iken telefon sorgusu eşleşmez', () => {
+    expect(matchesCustomerSearch({ name: 'Kazım Yıldırım', phone: null }, '0532')).toBe(false);
+  });
+
+  it('eşleşmeyen sorguda false döner', () => {
+    expect(matchesCustomerSearch({ name: 'Kazım Yıldırım', phone: '0532 111 22 33' }, 'zzz')).toBe(false);
+  });
+});
+
+describe('initialsFromName', () => {
+  it('ilk iki kelimenin baş harfini büyük olarak alır', () => {
+    expect(initialsFromName('Kazım Yıldırım')).toBe('KY');
+  });
+
+  it('Türkçe büyütme kuralını uygular (ı → I, i → İ)', () => {
+    expect(initialsFromName('ismail ünal')).toBe('İÜ');
+  });
+
+  it('tek kelimelik adda tek harf döner', () => {
+    expect(initialsFromName('Kazım')).toBe('K');
+  });
+
+  it('üç veya daha fazla kelimede yalnız ilk ikisi alınır', () => {
+    expect(initialsFromName('Ali Veli Yılmaz')).toBe('AV');
+  });
+
+  it('boş/yalnız boşluk adda boş dize döner', () => {
+    expect(initialsFromName('   ')).toBe('');
+  });
+});
+
+describe('isCreatedThisMonth', () => {
+  const now = new Date('2026-09-15T12:00:00.000Z');
+
+  it('aynı ay ve yılda true döner', () => {
+    expect(isCreatedThisMonth('2026-09-01T00:00:00.000Z', now)).toBe(true);
+  });
+
+  it('farklı ayda false döner', () => {
+    expect(isCreatedThisMonth('2026-08-30T00:00:00.000Z', now)).toBe(false);
+  });
+
+  it('aynı ay farklı yılda false döner', () => {
+    expect(isCreatedThisMonth('2025-09-15T00:00:00.000Z', now)).toBe(false);
+  });
+});
+
+describe('filterCustomers', () => {
+  const now = new Date('2026-09-15T12:00:00.000Z');
+  const thisMonthCustomer = makeCustomer({ id: '1', name: 'Ayşe Çetin', createdAt: '2026-09-10T00:00:00.000Z' });
+  const oldCustomer = makeCustomer({ id: '2', name: 'Kazım Yıldırım', createdAt: '2026-01-05T00:00:00.000Z' });
+  const customers = [thisMonthCustomer, oldCustomer];
+
+  it('"all" filtresi hiçbirini elemez', () => {
+    expect(filterCustomers(customers, { query: '', filter: 'all' }, now)).toHaveLength(2);
+  });
+
+  it('"thisMonth" filtresi yalnız bu ay oluşturulanı bırakır', () => {
+    const result = filterCustomers(customers, { query: '', filter: 'thisMonth' }, now);
+    expect(result).toEqual([thisMonthCustomer]);
+  });
+
+  it('filtre + arama birlikte uygulanır', () => {
+    const result = filterCustomers(customers, { query: 'cetin', filter: 'thisMonth' }, now);
+    expect(result).toEqual([thisMonthCustomer]);
+  });
+
+  it('boş listede boş dizi döner', () => {
+    expect(filterCustomers([], { query: '', filter: 'all' }, now)).toEqual([]);
+  });
+});

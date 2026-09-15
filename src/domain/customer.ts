@@ -1,0 +1,107 @@
+/**
+ * Müşteri veri modeli ve saf domain kuralları (Sipariş Akışı Tur 1a, contract §6, §7a).
+ *
+ * `types.ts`e bilerek konmadı — o dosyanın kendi JSDoc'u Faz 0'ın ölçü
+ * tuvaline özgü kapsamı ("müşteri, sipariş … buraya şimdiden konmuyor")
+ * tanımlıyor; Faz 1'in müşteri/sipariş hiyerarşisi kendi dosyasında yaşıyor,
+ * diğer domain dosyaları (`template.ts`, `product.ts`, `mark.ts`) gibi.
+ */
+
+/**
+ * Müşteri (F1-1). `id` kimlik — RAM'de üretilir, kalıcılık gelince
+ * (Faz 1'in başka bir turu) aynı kalır.
+ *
+ * `phone`/`address` `null` olabilir: CLAUDE.md kural 1'in aynısı — boş alan
+ * `null`dur, `""` değil. Tur 1a'da adres app seviyesinde zorunlu tutulmaz
+ * (contract §7a-3: "usta sahada müşteriyi hızlı açıp adresi sonra
+ * yazabilmeli").
+ */
+export interface Customer {
+  id: string;
+  name: string;
+  phone: string | null;
+  address: string | null;
+  /** ISO tarih — oluşturulduğu an. */
+  createdAt: string;
+}
+
+/** Müşteri listesi filtre çipleri (contract §7a: yalnız "Tümü"/"Bu ay", "Eksik ölçü" çizilmez). */
+export type CustomerFilter = 'all' | 'thisMonth';
+
+/** Türkçe'ye özgü küçük harfe çevrilince kalıcı hale gelen aksan işaretleri. */
+const TURKISH_DIACRITICS: Record<string, string> = {
+  ç: 'c',
+  ğ: 'g',
+  ı: 'i',
+  ö: 'o',
+  ş: 's',
+  ü: 'u',
+};
+
+/**
+ * Bir metni arama karşılaştırması için sadeleştirir: Türkçe kurallara göre
+ * küçültür (`İ` → `i`, `I` → `ı` — `String.prototype.toLowerCase()` bunu
+ * YANLIŞ yapar: `'İ'.toLowerCase()` iki karakterli `"i̇"` üretir, tek `"i"`
+ * değil, bu da alt dizge eşleşmesini kırar), sonra Türkçe aksanlı harfleri
+ * ASCII karşılığına indirger (`ç`→`c` vb.) — böylece "Çetin" araması "cetin"
+ * yazan bir kullanıcıyı da bulur (contract §7a: "büyük/küçük harf ve Türkçe
+ * karakter duyarsız").
+ */
+function foldTurkish(text: string): string {
+  return text
+    .toLocaleLowerCase('tr-TR')
+    .replace(/[çğıöşü]/g, (char) => TURKISH_DIACRITICS[char] ?? char);
+}
+
+/**
+ * Müşteri arama kutusunun eşleştirme kuralı (contract §7a: "Ad ve telefonda
+ * arar; büyük/küçük harf ve Türkçe karakter duyarsız"). Boş sorgu her
+ * müşteriyle eşleşir (sınır durumu: arama kutusu boşken liste tam görünür).
+ * Telefon karşılaştırması ham metin üzerinden — rakamlarda büyük/küçük harf
+ * veya Türkçe karakter sorunu yok.
+ */
+export function matchesCustomerSearch(customer: Pick<Customer, 'name' | 'phone'>, rawQuery: string): boolean {
+  const query = rawQuery.trim();
+  if (query === '') return true;
+
+  if (foldTurkish(customer.name).includes(foldTurkish(query))) return true;
+  return customer.phone !== null && customer.phone.includes(query);
+}
+
+/**
+ * Adın ilk iki kelimesinin baş harflerini üretir (contract §7a: "Baş harfler
+ * addan türer (ilk iki kelimenin ilk harfi)"), Türkçe büyütme kurallarıyla
+ * (`i` → `İ`, `ı` → `I`). Tek kelimelik ad → tek harf; boş/yalnız boşluk ad
+ * → boş dize (sınır durumu — `name` zorunlu alan olduğu için pratikte
+ * oluşmaz, ama fonksiyon kendi başına savunmalı).
+ */
+export function initialsFromName(name: string): string {
+  const words = name.trim().split(/\s+/).filter((word) => word.length > 0);
+  const letters = words.slice(0, 2).map((word) => word[0]);
+  return letters.join('').toLocaleUpperCase('tr-TR');
+}
+
+/**
+ * Müşterinin bu ay oluşturulup oluşturulmadığı (contract §7a: "Bu ay"
+ * çipi). `now` test edilebilirlik için parametreli — gerçek zamanı okumak
+ * saf fonksiyonu kirletir.
+ */
+export function isCreatedThisMonth(createdAt: string, now: Date = new Date()): boolean {
+  const created = new Date(createdAt);
+  return created.getFullYear() === now.getFullYear() && created.getMonth() === now.getMonth();
+}
+
+/**
+ * Müşteri listesine arama + filtre çipini birlikte uygular (contract §7a).
+ * Sıra önemsiz değil ama filtre önce çalışıyor — arama her ikisinde de saf
+ * dizge işlemi, sıralama sonucu değiştirmiyor.
+ */
+export function filterCustomers(
+  customers: readonly Customer[],
+  options: { query: string; filter: CustomerFilter },
+  now: Date = new Date()
+): Customer[] {
+  return customers
+    .filter((customer) => options.filter === 'all' || isCreatedThisMonth(customer.createdAt, now))
+    .filter((customer) => matchesCustomerSearch(customer, options.query));
+}
