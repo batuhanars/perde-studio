@@ -26,6 +26,23 @@ export const LAYOUT = {
   /** Tuş takımı kutusu (G4). */
   keypadBox: { ratio: 0.38, max: 520 } satisfies RegionRule,
   /**
+   * Müşteri ekranlarının sol menüsü (rail) — contract §7a: "212/1366 ≈
+   * 0.155 oran (min 180, max 240)". Müşteri listesi VE müşteri detayında
+   * (Tur 1b) kullanılır, ölçü ekranında görünmez (`roomList`in karşılığı
+   * değil — ayrı bir bölge, iki ekran ailesi aynı yerleşim dosyasını
+   * paylaşıyor).
+   */
+  customerRail: { ratio: 212 / 1366, min: 180, max: 240 } satisfies RegionRule,
+  /**
+   * "Yeni/Düzenle Müşteri" kutusu (contract §7a-3: "Şablon seçicinin görsel
+   * dili" — kutu köşesi/başlık şeridi/kapatma düğmesi `templatePicker`den
+   * ödünç, ama GENİŞLİK değil: o, çok sütunlu bir şablon IZGARASI için
+   * `0.717/max 980`; bu kutu tek sütunlu üç metin alanı taşıyor, o kadar
+   * genişe ihtiyacı yok. Sayı contract'ta yazılı değil — DEV kararı
+   * (`windowBox`teki gibi, bkz. o alanın JSDoc'u), PM farklı isterse tek satır değişir.
+   */
+  customerFormBox: { ratio: 0.34, min: 340, max: 460 } satisfies RegionRule,
+  /**
    * Pencere kutusunun hedef genişliği (G3, contract §7e: "uygun alana
    * sığacak şekilde ölçeklenir"). Contract yalnız tuval iç boşluğu/aralığını
    * veriyor; kutunun kendi hedef genişliği tasarımın referans pencere
@@ -130,6 +147,13 @@ export const TOUCH = {
   rowMax: 52,
   /** Şablon seçici başlık şeridindeki kapatma düğmesi (contract §7d, tasarımdan). */
   closeButton: 48,
+  /**
+   * Müşteri ekranlarındaki dokunulabilir satır yüksekliği: arama kutusu,
+   * filtre çipleri, "Yeni Müşteri" kutusunun metin alanları — üçü de
+   * contract §7a/§7a-3'te aynı "yükseklik 56" değerini tekrarlıyor
+   * (dağılma sinyali: aynı magic number 2+ yerde → adlandırılmış sabit).
+   */
+  fieldHeight: 56,
 } as const;
 
 /**
