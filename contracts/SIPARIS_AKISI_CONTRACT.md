@@ -62,6 +62,23 @@ doğrulanır, **üstüne hiçbir özellik yazılmadan** kapanır. Detay §5.
 - "Yeni Sipariş" → sipariş oluşur → **doğrudan Detaylı Ölçü ekranı** açılır
 - Ölçü ekranının üst barı artık gerçek müşteri ve siparişi gösterir (§8)
 
+**Tur 1 ekran ekran bölündü (sahibi kararı 2026-09-15).** G10'da işe yarayan
+ritim: küçük parça → cihazda tara → sonraki. İki alt tur:
+
+- **Tur 1a — Müşteri listesi + Yeni Müşteri.** `Customer` tipi, store, liste
+  (rail · üst şerit · arama · filtreler · kart ızgarası · boş durum) ve
+  "Yeni Müşteri" kutusu. Kutu **yalnız oluşturma kipiyle** doğar; §7a-3'ün
+  "tek component, iki kip" kuralı geçerli ama **düzenleme kipi Tur 1b'de**
+  eklenir — giriş noktası (müşteri detayındaki ⋮) o turda geliyor, kip bir tur
+  boyunca ölü kod olarak beklemez.
+- **Tur 1b — Müşteri detay + sipariş + ölçü bağlantısı.** Detay ekranı, düzenleme
+  kipi, `Order` tipi, sipariş listesi, "+ Yeni Sipariş", ölçü ekranının sipariş
+  bağlamına girmesi (§8).
+
+**Tur 1a'da sapma:** §7a-3 "kaydedince doğrudan detayına gidilir" diyor ama detay
+Tur 1b'de. Tur 1a'da kaydedince kutu kapanır ve müşteri listede görünür; detaya
+gitme davranışı Tur 1b'de bağlanır. Bu geçici, contract'ın kuralı değişmedi.
+
 **Tur 1'in bitiş çizgisi:** "müşteri eklendi → siparişi açıldı → ölçü ekranı o
 siparişin içinde açıldı → geri dönünce sipariş listede duruyor." Uçtan uca
 yürüyen, ustaya gösterilebilir bir akış.
