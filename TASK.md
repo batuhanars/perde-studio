@@ -229,17 +229,17 @@ Alt görevler sırayla, her biri ayrı commit.
 
 ## Tur 1a — Müşteri listesi + Yeni Müşteri (contract §3, §6, §7a)
 
-- [ ] `Customer` tipi (§6): uuid, ad zorunlu, telefon/adres `null` olabilir, `createdAt`
-- [ ] Müşteri store'u; `addCustomer` boş adı reddeder (testli)
-- [ ] Sol menü (rail): oran tabanlı genişlik, tek öğe "Müşteriler", temsili firma/kullanıcı blokları
-- [ ] Üst şerit: "Müşteriler" başlığı + "+ Yeni Müşteri"; çevrimdışı rozeti **çizilmez**
-- [ ] Arama kutusu + "Tümü" / "Bu ay" çipleri ("Eksik ölçü" çipi **çizilmez**)
-- [ ] Arama ad + telefonda; büyük/küçük harf ve Türkçe karakter duyarsız (saf fonksiyon + test)
-- [ ] Kart ızgarası: baş harf kutusu, ad, telefon, son sipariş "—", "0 sipariş" rozeti; dar ekranda tek sütun
-- [ ] Boş durum: "Henüz müşteri eklenmedi." + kesikli "+ Yeni Müşteri" (G10h kalıbı)
-- [ ] "Yeni Müşteri" kutusu (şablon seçici görsel dili, `Alert` değil): Ad · Telefon · Adres
-- [ ] Ad boşken "Kaydet" pasif; boş adlı müşteri oluşmaz; telefon `phone-pad`, maskeleme yok
-- [ ] Kaydedince kutu kapanır, müşteri listede görünür (detaya gitme Tur 1b'de)
+- [x] `Customer` tipi (§6): uuid, ad zorunlu, telefon/adres `null` olabilir, `createdAt`
+- [x] Müşteri store'u; `addCustomer` boş adı reddeder (testli)
+- [x] Sol menü (rail): oran tabanlı genişlik, tek öğe "Müşteriler", temsili firma/kullanıcı blokları
+- [x] Üst şerit: "Müşteriler" başlığı + "+ Yeni Müşteri"; çevrimdışı rozeti **çizilmez**
+- [x] Arama kutusu + "Tümü" / "Bu ay" çipleri ("Eksik ölçü" çipi **çizilmez**)
+- [x] Arama ad + telefonda; büyük/küçük harf ve Türkçe karakter duyarsız (saf fonksiyon + test)
+- [x] Kart ızgarası: baş harf kutusu, ad, telefon, son sipariş "—", "0 sipariş" rozeti; dar ekranda tek sütun
+- [x] Boş durum: "Henüz müşteri eklenmedi." + kesikli "+ Yeni Müşteri" (G10h kalıbı)
+- [x] "Yeni Müşteri" kutusu (şablon seçici görsel dili, `Alert` değil): Ad · Telefon · Adres
+- [x] Ad boşken "Kaydet" pasif; boş adlı müşteri oluşmaz; telefon `phone-pad`, maskeleme yok
+- [x] Kaydedince kutu kapanır, müşteri listede görünür (detaya gitme Tur 1b'de)
 
 ## Tur 1b — Müşteri detay + sipariş + ölçü bağlantısı (contract §6, §7b, §7c, §8)
 
