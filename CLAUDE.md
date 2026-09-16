@@ -70,7 +70,19 @@ Bunlar genel kelime değil esnaf terimi; `fon` için "drape" mi "curtain" mı be
 
 ## Depo
 
-Private GitHub reposu açıldı ama **şimdilik boş kalacak.** Sahibi söyleyene kadar push yapma. Git init, Expo iskeleti kurulurken yapılabilir.
+Private GitHub repo: `batuhanars/perde-app`, dal `main`.
+
+**KURAL DEĞİŞTİ — 2026-09-16 (sahibi kararı).** Eski kural "sahibi söyleyene kadar push yapma"ydı; 44 commit birikince kaldırıldı. Yeni kural:
+
+> **Commit biriktirme. Bir özellik cihazda doğrulandıysa push et. Çalışmayan, bozuk bir şey push edilmez.**
+
+Uygulaması:
+
+- Push izni **artık her seferinde sorulmaz** — doğrulama geçtiyse push edilir.
+- "Doğrulandı" demek: `npx tsc --noEmit` temiz · `npx jest` tamamı geçiyor · **değişen davranış emülatörde/cihazda görülmüş** (ölçülerek, ekran görüntüsünden göz kararı değil).
+- Üçünden biri eksikse push **edilmez** — commit yerel kalır, eksik kapatılınca push edilir.
+- Dev session'lar push **etmez**; cihaz doğrulaması PM'in işi (bkz. çalışma kalıbı), push da doğrulamayı yapanın.
+- Biriktirmenin bedeli somut: 44 commit'lik iş tek makinede durdu; disk arızası ya da yanlış bir `git reset` hepsini götürürdü.
 
 ## Tasarım referansı
 
