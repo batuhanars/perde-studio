@@ -503,6 +503,72 @@ denemede (tek harf, boşluk, gerçek kelime, Telefon→Adres klavye değişimi)
 Ölçüm aracının (uiautomator) zaman zaman kutu açıkken "alan yok" döndürdüğü de
 görüldü. Gerçek parmakla görülürse madde açılır.
 
+### 7b-4. Tur 1b-d2 kapanışı — Tur 1b KAPANDI (2026-09-16, `9c71152`)
+
+**Kök neden, ölçüyle doğrulandı.** §7b-3'ün tahmini ("bilgi bloğunun
+sınırsız büyümesi") tuttu. Sütunlar `flexBasis 160/220` + `flexGrow 1/1.4`
+ile tanımlıydı; genişliği **belirsiz** bir kapsayıcı içinde `flexGrow`
+basis'i aşıp satırın tamamını yiyordu. `uiautomator` (2560x1600, 1280dp):
+Telefon sütunu **424.5dp** (basis 160), Adres sütunu **517dp** (basis 220)
+ve sağ kenarı **1280dp** — yani ⋮ düğmesinin altından taşıyordu. Blok satırı
+doldurunca `flex-wrap` düğme grubunu alt satıra, sola atıyordu. Yan bulgu:
+sütun oranı da bozuktu (517/424.5 = **1.22**, oysa §7b "1fr · 1.4fr" diyor)
+— yerleşim hatası oranı da yiyormuş.
+
+`computeCardWidth`in çözdüğü hatanın (§7a-4 madde 2) aynı ailesi:
+**`flexGrow`un satırı doldurması**. Aynı aile içinde ikinci kez çıktı; bu
+contract'ta bundan sonra "flex ne yaparsa" ile yetinilmez, genişlik ölçülür.
+
+**Doğrulanan ölçüler (dp, 1280dp cihaz).** Telefon 254 · Adres 351.5 (oran
+**1.384 ≈ 1.4** ✓) · Ara 954..1065 · Konum 1075.5..1186 — ikisi de
+y 112.5..168.5, yani **etiket satırıyla aynı hizada** ve yükseklik **56**
+(§7b) · grup genişliği 232 · ⋮ 1196.5..1240.5 (44x44) hemen sağında.
+Kart bir satır kısaldı ("SİPARİŞLER" başlığı y 295.5 → 218.5).
+
+**Genişlik taraması.** Yan yana: 1280 · 1060 · 1050dp. Yığılmış (düğmeler
+alt satırda, tam genişlik): 1040 · 1030 · 1020 · 1010 · 1000 · 950 · 900dp.
+**Geçiş 1040-1050dp ekran arasında.** Yani ~1024dp yatay tabletler yığılmış
+tarafta kalır — orada bilgi bloğuna taban genişliği (486dp = avatar 66 +
+20 + 160 + 20 + 220) gerçekten kalmıyor, "gerçekten dar ekran" koşulu
+sağlanıyor. Eşiği taşımak isteyen tek yeri değiştirir: `MIN_INFO_WIDTH`.
+
+**Sınır durumları.** 58 karakterlik adres: sütun şişmiyor (351.5 sabit),
+metin iki satıra sarıyor, düğmeler yerinde — kök nedenin asıl sınavı buydu,
+eski kodda tam bu metin sütunu şişirirdi. Telefon/adres `null`: yerleşim
+birebir aynı, düğmeler görünürde pasif (soluk kenarlık + soluk metin,
+ekran görüntüsüyle bakıldı). "Ara" telefon uygulamasını açıyor.
+
+**Regresyon (düzeltme çevre dosyalara dokundu, tarandı).** ⋮ menüsü aynı
+konumda açılıyor (1047..1234.5 — anchor `minWidth/minHeight` yerine
+`width/height` oldu, konum değişmedi) · "Bilgileri Düzenle" → adres
+güncelleme → kart yenileniyor · "SİPARİŞLER · 0" Türkçe büyük harfi duruyor
+· geri tuşu detaydan listeye dönüyor · `perdeapp://measurement` açılıyor,
+oda ekleniyor, "Ölçü alınıyor · Oda 1" doğru. 294 test geçiyor (+10 yeni),
+`tsc` temiz.
+
+**Kabul edilen dev kararları:**
+- `customerInfoLayout.ts` — saf, testli `shouldStackCustomerActions` +
+  yerleşim sabitleri. `MIN_INFO_WIDTH` elle yazılmış sayı değil, avatar ve
+  sütun sabitlerinden **türetiliyor**. Ölçülmemiş genişlikte (`0`) yan yana
+  varsayılıyor (hedef geniş tablet; ilk karede yığıp sonra atlamamak için).
+- `CustomerActionButtons.tsx` — kart 180 satıra dayanmıştı ve iki düğme
+  birbirinin kopyasıydı; tek `ActionButton`a alındı.
+- Üst satırın iki ayrı boşluğu (`gap-6` + `gap-3`) tek `ROW_GAP`e indi;
+  düğme yüksekliği yerel sabit yerine `TOUCH.buttonMax`tan geliyor.
+
+**§7b-3'ün "izlenecek" maddesi açıklığa kavuştu — madde yine açılmadı.**
+Kutunun kendiliğinden kapanması/verinin gitmesi yeniden üretildi ve nedeni
+bulundu: **uzun bir metni `adb input text` ile tek seferde göndermek**
+uygulamayı yeniden yüklüyor (`ReactNativeJS: Running "main"`, RAM deposu
+sıfırlanıyor). Aynı metin parça parça yazılınca **0** yeniden yükleme;
+yerel çökme, ANR ya da JS hatası yok. Ölçüm aracı davranışı — PM'in
+şüphesini doğruluyor. Gerçek parmakla görülürse madde açılır.
+
+> **Bu doğrulamanın sınırı, açıkça:** ölçüm ve regresyon taraması düzeltmeyi
+> yazan oturumda yapıldı, ayrı bir PM taraması değil. Sahibi kendi
+> gözüyle bakmak isterse kapanış geri alınabilir; Tur 1c bu kapanışın
+> üstüne kuruluyor.
+
 ### 7c. Yeni sipariş (Tur 1)
 
 "+ Yeni Sipariş" **hiçbir şey sormaz** (FAZ0 §7b refleksi): siparişi anında
@@ -511,6 +577,41 @@ oluşturur, `orderDate` bugündür, `number` en büyük + 1, `mode` `'detailed'`
 ekranını açar**. İlk oda eklendiğinde durum `'measuring'` olur.
 
 Mod seçimi ekranı Tur 2'de araya girer (§3).
+
+### 7c-2. Tur 1c'ye girmeden çivilenenler (PM, 2026-09-16)
+
+§7b/§7c'yi koda çevirirken dev'in **karar vermek zorunda kalacağı** ama
+contract'ın sessiz kaldığı yerler. Sessiz bırakılırsa uydurulur (isterler
+§7.5'in tam olarak uyardığı şey); burada kapatılıyor. Dördü de ucuz —
+sahibi başka isterse tek satır değişir.
+
+1. **Özet metnindeki ürün tipi sırası `ProductType`in bildirim sırasıdır**
+   (`tul · fon · stor · plise · kornis · toplama`), alfabetik değil,
+   pencereye eklenme sırası değil. Gerekçe: alfabetik sıra Türkçe
+   sıralama kuralına girer (gereksiz), eklenme sırası aynı siparişi iki
+   kez açınca farklı metin üretebilir. Bildirim sırası **belirlenimci** ve
+   testlenebilir. Özet saf bir fonksiyondan çıkar, elle yazılmaz (§7b).
+
+2. **Hiç pencere yokken özet sütunu `—` basar**, "Ölçü alınıyor" değil.
+   §7b bu hâl için "Ölçü alınıyor" diyordu ama durum rozeti zaten
+   `measuring`de "Ölçü alınıyor" yazıyor — aynı satırda aynı cümle iki
+   kez görünürdü. `—` kartın boş telefon/adres gösterimiyle de tutarlı
+   ("bilgi yok"). **§7b'nin o cümlesi bununla değişti.**
+
+3. **Durum geri dönmez.** `draft → measuring` ilk oda eklenince olur
+   (§7c); odaların hepsi silinse bile sipariş `draft`a **dönmez**. Gerekçe:
+   durum "bu siparişe ölçü için gidildi mi" bilgisidir, oda sayısının
+   türevi değil; geri döndürmek listede duruma göre sıralayan/filtreleyen
+   her şeyi oynak yapardı. Tur 1'in iki durumu dışına çıkılmaz.
+
+4. **Hiç sipariş yokken başlık satırında "Son sipariş …" çizilmez.**
+   §7b başlık satırını "solda Siparişler · N, sağda Son sipariş GG.AA.YYYY"
+   diye tarif ediyor; N=0 iken sağ taraf boş kalır (uydurma tarih ya da
+   `—` basılmaz), solda "SİPARİŞLER · 0" tek başına durur. Bu hâl Tur 1b'de
+   zaten cihazda böyle görünüyor, değişmiyor.
+
+**Hâlâ dev kararı (ve öyle kalıyor):** müşteri/sipariş için ayrı store mu
+aynı store mu (§6). Karar gerekçesiyle `TASK.md`'ye yazılır.
 
 ## 8. Ölçü ekranının sipariş bağlamına girmesi (F1-5)
 

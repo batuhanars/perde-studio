@@ -362,9 +362,50 @@ yeniden yüklüyor (`Running "main"`, RAM deposu sıfırlanıyor); aynı metin
 parça parça yazılınca 0 yeniden yükleme. Yerel çökme/JS hatası yok. PM'in
 şüphesini (ölçüm aracı davranışı) destekliyor.
 
-## Tur 1c — Sipariş + ölçü bağlantısı (contract §6, §7b, §7c, §8)
+## Tur 1c — Sipariş + ölçü bağlantısı (contract §6, §7b, §7c, §7c-2, §8)
 
-- [ ] (Tur 1b kapanınca PM kutuları açar)
+**Tur 1b kapandı** (contract §7b-4, `9c71152`). Kutular PM tarafından açıldı
+(2026-09-16). Sıra contract'ın kendi kuralı: **önce tip, sonra ekran** (§6).
+§7c-2 dev'in karar vermesi gereken dört yeri çiviledi — oraya bak, kafadan
+çözme. Contract dışına çıkma ihtiyacı doğarsa dur, PM'e dön.
+
+### 1c-1 — Veri ve store (contract §6)
+
+- [ ] `Order` tipi (§6 birebir): `id` · `customerId` · `number` · `mode` · `status` · `orderDate` · `deliveryDate` · `modelNo` · `note` · `rooms`. Adlar İngilizce, `null` semantiği korunur (boş alan `null`, `""` ya da `0` değil)
+- [ ] `deliveryDate`/`modelNo`/`note` **boş doğar, bu turda düzenlenmez** (§6) — ölü alan değil, `Order` bütünlüğü için var
+- [ ] Sipariş numarası "mevcut en büyük + 1" — `Oda N` kuralının aynısı (FAZ0 §7b), saf fonksiyon, **testli** (boş liste, tek sipariş, araya silinmiş numara)
+- [ ] **Store kararı (dev):** müşteri/sipariş ayrı store mu aynı store mu — karar **gerekçesiyle buraya yazılır** (§6 açıkça dev kararı bırakıyor)
+- [ ] Odalar siparişin altına taşınır; `measurementStore`un köksüz oda tutması biter. Geçiş **davranış değiştirmez**
+- [ ] Seçili sipariş yokken ölçü ekranı **açılmaz** (§8)
+- [ ] Sipariş A'da eklenen oda sipariş B'de görünmez — **testlenir** (§8)
+- [ ] Geri al / ileri al yığını sipariş değişince **karışmaz** — **testlenir** (FAZ0 §7m G10b, oda başına yığın kuralı bozulmadan)
+
+### 1c-2 — Sipariş listesi (contract §7b, §7c-2)
+
+- [ ] "+ Yeni Sipariş" üst şeritte çizilir (Tur 1b'de bilerek yoktu, §3) — listedeki yeşil düğmeyle aynı ölçüler
+- [ ] Düğme **hiçbir şey sormaz** (§7c): siparişi anında oluşturur (`orderDate` bugün, `mode` `'detailed'`, `status` `'draft'`) ve **doğrudan ölçü ekranını** açar
+- [ ] Tablo (§7b): **Sipariş · Tarih · Oda · Özet · Durum** — "Tutar" sütunu **YOK** (§2/1)
+- [ ] Özet metni saf fonksiyondan türer, elle yazılmaz: ürün tiplerinin tekil listesi + pencere sayısı ("Tül, Fon, Stor · 8 pencere"). **Sıra `ProductType` bildirim sırası** (§7c-2/1), **testli**
+- [ ] Hiç pencere yokken özet **`—`** basar (§7c-2/2 — §7b'nin "Ölçü alınıyor"u bununla değişti, rozetle çakışıyordu)
+- [ ] Durum rozeti iki durum: `draft` → "Taslak", `measuring` → "Ölçü alınıyor". "Tamamlandı" ve "Eksik ölçü var" **çizilmez** (§7b)
+- [ ] Başlık satırı: solda "Siparişler · N"; N=0 iken sağdaki "Son sipariş …" **çizilmez** (§7c-2/4)
+- [ ] Satırın tamamı dokunulabilir → o siparişin ölçü ekranı (§7b)
+- [ ] Boş durum: tablo yerine "Bu müşterinin siparişi yok." + kesikli "+ Yeni Sipariş"
+- [ ] Yerleşim: genişlik `flexGrow`a ya da `flex-wrap`e bırakılmaz — **ölçülür** (§7b-4'ün dersi, aynı hata iki kez çıktı)
+
+### 1c-3 — Ölçü ekranı sipariş bağlamına girer (contract §8)
+
+- [ ] Üst barın solunda geri düğmesi (48x48, §7b ile aynı) → müşteri detayı; donanım geri tuşu **aynı** işi yapar
+- [ ] Başlık gerçek müşteri adı, 22 (G10g'de düzeltilen boyut korunur)
+- [ ] Alt satır: "Sipariş #N · Ölçü alınıyor · <oda adı>" — Faz 0'ın sabit "Kazım Yıldırım"ı gider
+- [ ] İlk oda eklenince durum `'measuring'` olur; **geri dönmez** (§7c-2/3), **testli**
+- [ ] "N ölçü eksik" hapı yerinde kalır (FAZ0 §7j)
+- [ ] "Siparişi Tamamla" için boş bırakılan yer **hâlâ boş kalır** — yer tutucu konmaz (§8)
+
+### 1c-4 — Bitiş çizgisi (contract §3)
+
+- [ ] Uçtan uca cihazda: **müşteri eklendi → siparişi açıldı → ölçü ekranı o siparişin içinde açıldı → geri dönünce sipariş listede duruyor**
+- [ ] PM cihaz doğrulaması (§7a-4/§7b-2 ritmi: ölçerek, ekran görüntüsüyle)
 
 ## Tur 2 — Mod seçimi + Hızlı Ölçü
 
