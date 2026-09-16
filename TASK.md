@@ -474,6 +474,17 @@ gövdesinde yapılır (`CustomerDetailScreen.tsx`).
 - [x] İki ayrı sipariş açıldı (#1, #2), birine pencere eklendi, diğerine geçildi — odalar KARIŞMADI (#1 boş kaldı, #2'de "2 ölçü eksik" hapı); #1'de pencere eklenip **Geri Al** ile geri alındı, sipariş değiştirilip #2'nin durumu (kendi penceresi) bozulmadan geri dönüldü, **İleri Al** #1'in penceresini doğru geri getirdi — geri al/ileri al yığını sipariş değişince bozulmadı (kritik regresyon, cihazda doğrulandı)
 - [x] Müşteri kartı gerçek sipariş verisini gösteriyor (1c-2d): "16.09.2026" / "1 sipariş"
 
+> **TUR 1 KAPANDI — 2026-09-16** (contract §8b). Bitiş çizgisi cihazda
+> yürütüldü: müşteri eklendi → siparişi açıldı → ölçü ekranı o siparişin
+> içinde açıldı → geri düğmesiyle dönünce sipariş listede duruyor. 330 test.
+> Siparişler arası izolasyon ve geri al/ileri al yığını ayna kaldırıldıktan
+> sonra da bozulmadı (cihazda iki siparişle çapraz denendi). §6b'nin ayna
+> borcu ödendi, `demoOrderContext` silindi.
+>
+> **Ödenmemiş tek borç:** `/measurement` route'u parametresiz (contract §8c) —
+> vault'un "her screen kendi param'ını okur" kuralına bilinçli sapma. Ödeme
+> tetiği **kalıcılık (SQLite) turu**, önce değil.
+
 ## Tur 2 — Mod seçimi + Hızlı Ölçü
 
 - [ ] Tur 1 kapanınca PM contract ekini yazar (veri modeli genişlemesi dahil, contract §9-6)

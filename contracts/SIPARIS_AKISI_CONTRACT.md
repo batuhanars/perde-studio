@@ -749,6 +749,68 @@ oda"). Artık gerçek veriye bağlanır:
 - Ölçü ekranına yalnız bir siparişten girilir; seçili sipariş yokken ekran
   açılmaz.
 
+### 8b. Tur 1c-2d + 1c-3 PM doğrulaması — **TUR 1 KAPANDI** (2026-09-16, `38bab8e`, `a72e575`)
+
+**Bitiş çizgisi (§3) cihazda yürütüldü ve geçti.** Soğuk açılış → müşteri
+oluştur → "+ Yeni Sipariş" → ölçü ekranı o siparişin içinde açıldı → geri
+düğmesiyle dönüldü → sipariş listede duruyor. 330 test, `tsc` temiz.
+
+**Ölçülenler (1280dp):**
+- Geri düğmesi **48x48dp** (`[17.5,9.5]-[65.5,57.5]`) — §7b/§8 ile birebir.
+- Başlık **gerçek** müşteri adı. Kanıtı net: Faz 0'ın sabiti "Kazım Yıldırım"dı
+  (Türkçe karakterli); ekranda yazdığım "Kazim Yildirim" çıkıyor — veri
+  gerçekten bağlanmış, sabit ölmüş.
+- Alt satır canlı: oda yokken "Sipariş #1 · Ölçü alınıyor", oda eklenince
+  "Sipariş #1 · Ölçü alınıyor · Oda 1".
+- "Siparişi Tamamla" yeri **boş** (§8 — yer tutucu konmamış). "N ölçü eksik"
+  hapı yerinde.
+- Durum geçişi cihazda: oda eklenince rozet "Taslak" → **"Ölçü alınıyor"**.
+- Müşteri kartı (1c-2d): "16.09.2026" / **"2 sipariş"** — §7a'nın istediği hâl.
+
+**Aynanın kaldırılması doğrulandı — yön tersine döndü.** `syncOrderRooms` gitti;
+artık `orders` **kaynak**, `rooms` tek noktada `deriveRooms` ile **türetiliyor**
+(kodda kalan üç `syncOrderRooms` geçişi yalnız "neden kalktı" açıklaması).
+§6b'de yazdığım borç ödendi.
+
+**En kritik regresyon — siparişler arası izolasyon ve geçmiş yığını — cihazda:**
+#1'de oda var, #2 açıldı: **boş doğdu** (oda sızmadı) · #2'ye pencere eklendi
+("2 ölçü eksik") · #1'e dönüldü: **hap yok**, pencere sızmamış · #1'e pencere
+eklenip **Geri Al** yapıldı · #2'ye geçildi: #2'nin penceresi **bozulmamış** ·
+#1'e dönüldü: geri alma korunmuş · **İleri Al**: pencere doğru geri geldi.
+Ayna kalktıktan sonra bu davranışın bozulmaması bu turun asıl sınavıydı.
+
+**`demoOrderContext.ts` gerçekten silindi** — dosya yok, kalan import yok;
+"Kazım Yıldırım" sabiti de onunla gitti.
+
+### 8c. Bilinçli sapma — `/measurement` route'u parametresiz (PM, 2026-09-16)
+
+Dev bunu kendi bildirdi, uydurma yapmadı; kayda geçiriyorum çünkü **vault'un
+ZORUNLU bir kuralına** değiyor (`stack/frontend/component-organization.md`,
+Routing & View Mimarisi): *"Her screen kendi param'ını okur"*, *"deep-link-safe:
+ekran state'i navigasyondan türediği için deep link ya da yeniden açılış doğru
+ekranı getirir; elle restore mantığı gerekmez."*
+
+Bugünkü tasarım: `/measurement` parametre taşımıyor, hangi siparişi gösterdiği
+store'daki `selectedOrderId`e bağlı; ekrana her zaman `createOrder`/`selectOrder`
+çağrısından SONRA `push` ediliyor, seçili sipariş yoksa `/customers`e
+yönlendiriliyor (§8'in "seçili sipariş yokken ekran açılmaz" kuralı, saf
+`canOpenMeasurementScreen()` ile).
+
+**Bugün kabul ediliyor:** veri RAM'de, kalıcılık yok, ekrana tek giriş yolu var,
+koruma boş durumu doğru kapatıyor. Gerçek bir ihtiyaç doğmadan parametrik yola
+geçmek spekülasyon olurdu (§2/4 refleksi).
+
+**Ama borçtur ve ödeme tetiği bellidir: KALICILIK (SQLite) turu.** Kalıcılık
+gelince "uygulamayı aç, ölçtüğün siparişin üstüne dön" gerçek bir ister olur;
+parametresiz route o noktada tam olarak vault'un yasakladığı **elle restore
+mantığını** yazdırır. O tur `/measurement`ı `app/orders/[id]/measurement.tsx`
+(ya da eşdeğeri) hâline getirir ve ekran kendi param'ını okur.
+
+**Yan etki, PM kendi yöntemini değiştirsin:** `perdeapp://measurement` derin
+bağlantısı artık seçili sipariş yoksa müşteri listesine yönlendiriyor. Faz 0'dan
+beri kullandığım duman testi yolu bu değildi; bundan sonra cihaz doğrulaması
+**gerçek akıştan** (müşteri → sipariş → ölçü) yürütülür. Doğrusu da bu.
+
 ## 9. Açık sorular — dev karar VERMEZ, PM'e yönlendirir
 
 1. **Adres zorunlu mu?** İsterler F1-1 "app seviyesinde zorunlu, DB nullable"
