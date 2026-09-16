@@ -39,9 +39,13 @@ Kapsam isterler belgesi §2'de (F0-1 … F0-11). Listede olmayan hiçbir şey ek
 
 React Native + Expo, TypeScript baştan sona, `@shopify/react-native-skia` (çizim), `expo-sqlite` (Faz 1), `expo-print` (Faz 1 PDF).
 
-**Hedef: Android tablet, yatay.** (Karar 2026-09-09'da değişti; iOS sonra, aynı kod tabanından EAS ile.) Faz 0'da mağaza yok, geliştirme derlemesi cihaza doğrudan kurulur.
+**Hedef: iPad, yatay — öncelik iOS.** (Karar **2026-09-15**'te değişti, sahibi ↔ perdeci görüşmesi: perdeci iPad şart koşuyor, prestij gerekçesiyle. Uygulama iki platforma da çıkacak ama **önce iOS**. 2026-09-09'un "Android tablet öncelikli" kararı bununla geçersizdir.)
 
-**🔴 Esnek yerleşim şart.** Tasarım 1366x1024 iPad yatayına göre çizildi ama hedef Android tablet; en boy oranı ve çözünürlük cihazdan cihaza değişir. Piksel sabitli yerleşim yazma. Üç parçalı düzen (sol oda listesi · orta tuval · sağ özellik paneli) dar ekranda bozulmamalı. Tasarımdaki ölçüleri oran olarak al, sabit değer olarak değil.
+Perdecinin elinde bugün bir **Android tablet** var, modeli bilinmiyor — ölçü ekranını orada denemek serbest ama hedef cihaz o değil. **iPad henüz alınmadı.**
+
+Faz 0'da mağaza yok, geliştirme derlemesi cihaza doğrudan kurulur. **iOS'ta bunun bir bedeli var:** proje Expo Go'da çalışmaz (Skia gibi native modüller), gerçek iPad'e kurmak için geliştirme derlemesi + cihaz sağlaması gerekir, o da **ücretli Apple Developer hesabı** ister. Geliştirme makinesi Windows olduğu için Xcode yok; iOS derlemeleri **EAS bulut derlemesiyle** alınır. Yani iPad'de ilk kez çalıştırmak bir karar değil, bir hazırlık işi — plan yapılırken öne alınır.
+
+**🔴 Esnek yerleşim şart.** Tasarım 1366x1024 iPad yatayına göre çizildi; hedef iPad ama uygulama Android tablette de çıkacak, üstelik hangi iPad alınacağı da belli değil — en boy oranı ve çözünürlük cihazdan cihaza değişir. İki platform hedefi bu kuralı **gevşetmez, sıkılaştırır**. Piksel sabitli yerleşim yazma. Üç parçalı düzen (sol oda listesi · orta tuval · sağ özellik paneli) dar ekranda bozulmamalı. Tasarımdaki ölçüleri oran olarak al, sabit değer olarak değil.
 
 ## İsimlendirme dili — GÜNCELLENDİ 2026-09-10
 
