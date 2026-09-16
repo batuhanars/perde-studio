@@ -65,25 +65,31 @@ const HISTORY_LIMIT = 50;
 
 interface MeasurementStore {
   /**
-   * Siparişler (Sipariş Akışı Tur 1c, contract §6). Her siparişin kendi
-   * `rooms`u vardır — bu artık odaların TEK kalıcı yeri; `rooms` alanı
-   * (aşağıda) yalnız SEÇİLİ siparişin odalarının aynası (bkz. o alanın kendi
-   * JSDoc'u). `measurementStore`un odaları köksüz tutan eski hâli (Faz 0)
-   * burada bitiyor.
+   * Siparişler (Sipariş Akışı Tur 1c, contract §6) — odaların TEK kalıcı yeri
+   * ve tek doğruluk kaynağı. `rooms` alanı (aşağıda) buradan TÜRETİLİR, ayrı
+   * bir kopya olarak yazılmaz (contract §6b borç ödemesi, Tur 1c-3 — bkz. o
+   * alanın kendi JSDoc'u).
    */
   orders: Order[];
   /** Hangi siparişin ölçü ekranında açık olduğu. `null` = hiçbiri (contract §8: ekran açılmaz). */
   selectedOrderId: string | null;
   /**
-   * SEÇİLİ siparişin oda listesinin AYNASI — `orders.find(selectedOrderId)?.rooms`
-   * ile her zaman birebir aynı tutulur (oda/pencere mutasyonu yapan her eylem
-   * ikisini birden, aynı `set()` çağrısında yazar). Alan adı ve şekli Faz
-   * 0'dan bilerek DEĞİŞMEDİ: `MeasurementScreen`, `RoomList`, `CanvasContent`
-   * gibi ekran dosyaları bunu doğrudan okuyor; onları değiştirmeden (bu tur
-   * yalnız veri + store) geçişin "davranış değiştirmez" şartını karşılamanın
-   * yolu bu ayna deseni. Sipariş değişince (`selectOrder`) ayna o siparişin
-   * kendi `rooms`una göre yeniden kurulur — başka siparişin odası asla
-   * sızmaz (contract §8: "sipariş A'nın odası sipariş B'de görünmez").
+   * SEÇİLİ siparişin oda listesi — `deriveRooms(orders, selectedOrderId)`nin
+   * SONUCU, ayrı bir kopya DEĞİL. Hiçbir eylem bu alanı bağımsız yazmaz; her
+   * eylem `orders`ı değiştirir, `rooms` o değişikliğin yan ürünü olarak TEK
+   * yerde (`mutate()` ve raw-`set` eylemleri, hepsi `deriveRooms` çağırır)
+   * yeniden hesaplanır. Bu, Tur 1c-1'de açılan borcu kapatıyor: o turda
+   * `rooms` "kaynak", `orders` "ayna" idi (`syncOrderRooms` iki alanı ayrı ayrı
+   * yazıyordu) — kaynak/aynadan biri unutulursa sessizce kayardı. Artık kayacak
+   * ikinci bir yazım yolu yok; `rooms` her zaman `orders`ın o anki hâlinden
+   * hesaplanıyor.
+   *
+   * Alan adı ve şekli Faz 0'dan bilerek DEĞİŞMEDİ (PM kararı §6b):
+   * `MeasurementScreen`, `RoomList`, `CanvasContent` gibi ekran dosyaları
+   * bunu doğrudan okuyor, imza aynı kaldığı için değişmelerine gerek yok.
+   * Sipariş değişince (`selectOrder`) yeniden türetilir — başka siparişin
+   * odası asla sızmaz (contract §8: "sipariş A'nın odası sipariş B'de
+   * görünmez").
    */
   rooms: Room[];
   selectedRoomId: string | null;
@@ -288,15 +294,58 @@ function reindex<T extends { sortIndex: number }>(items: T[]): T[] {
 }
 
 /**
- * `rooms` aynasındaki değişikliği ilgili siparişin kendi `rooms`una yazar
- * (Sipariş Akışı Tur 1c, contract §6 — bkz. `MeasurementStore.rooms`in
- * JSDoc'u). `orderId` `null` ise (savunma: oda mutasyonu seçili sipariş
- * olmadan tetiklenmemeli, ama çağıranlar zaten `addRoom` gibi giriş
- * noktalarında bunu koruyor) `orders` olduğu gibi döner.
+ * `rooms` alanının TEK hesaplama yeri (Sipariş Akışı Tur 1c-3, contract §6b
+ * borç ödemesi). Seçili sipariş yoksa ya da eşleşen sipariş yoksa boş dizi —
+ * `MeasurementStore.rooms`in başlangıç değeriyle aynı.
  */
-function syncOrderRooms(orders: Order[], orderId: string | null, rooms: Room[]): Order[] {
+function deriveRooms(orders: Order[], selectedOrderId: string | null): Room[] {
+  if (selectedOrderId === null) return [];
+  return orders.find((order) => order.id === selectedOrderId)?.rooms ?? [];
+}
+
+/**
+ * Seçili siparişin `rooms`unu `updater`la değiştirir, güncellenmiş `orders`
+ * dizisini döner (Tur 1c-3, contract §6b). Oda/pencere mutasyonu yapan HER
+ * eylem artık doğrudan `orders`ı değiştiriyor — `rooms` bundan `deriveRooms`
+ * ile türetiliyor, ayrı bir yazım yolu yok (Tur 1c-1'in `syncOrderRooms`u
+ * burada bitiyor).
+ *
+ * `orderId` `null` ise (savunma: oda mutasyonu seçili sipariş olmadan
+ * tetiklenmemeli, ama çağıranlar zaten `addRoom` gibi giriş noktalarında
+ * bunu koruyor) `orders` olduğu gibi döner. `preserveIdentity` iki katmanda
+ * da çalışıyor: `updater` no-op dönerse (`rooms === order.rooms`) o sipariş
+ * de, dizinin tamamı da aynı referansı korur — `mutate()`in no-op tespiti
+ * (`nextOrders === state.orders`) bu sayede doğru çalışmaya devam ediyor.
+ */
+function updateSelectedOrderRooms(
+  orders: Order[],
+  orderId: string | null,
+  updater: (rooms: Room[]) => Room[]
+): Order[] {
   if (orderId === null) return orders;
-  return orders.map((order) => (order.id === orderId ? { ...order, rooms } : order));
+  return preserveIdentity(
+    orders,
+    orders.map((order) => {
+      if (order.id !== orderId) return order;
+      const rooms = preserveIdentity(order.rooms, updater(order.rooms));
+      return rooms === order.rooms ? order : { ...order, rooms };
+    })
+  );
+}
+
+/**
+ * İlk oda eklenince siparişi `'measuring'`e geçirir (contract §7c: "İlk oda
+ * eklendiğinde durum 'measuring' olur"; §7c-2/3: "durum geri dönmez" — bu
+ * yüzden yalnız `'draft'`tan çıkışı yazıyor, tersi yok). Zaten `'measuring'`
+ * ise dokunmaz; `addRoom` her çağrıldığında çağrılır ama yalnız İLK seferde
+ * bir şey değiştirir.
+ */
+function markOrderMeasuring(orders: Order[], orderId: string | null): Order[] {
+  if (orderId === null) return orders;
+  return preserveIdentity(
+    orders,
+    orders.map((order) => (order.id === orderId && order.status === 'draft' ? { ...order, status: 'measuring' } : order))
+  );
 }
 
 /** `Oda N` adlarını yakalar. Elle adlandırılmış odalar (`Salon`) eşleşmez. */
@@ -516,7 +565,7 @@ export const useMeasurementStore = create<MeasurementStore>((set, get) => {
    * 1. Değişiklikten ÖNCEKİ oda durumunu o odanın geçmişine yazar ve ileri
    *    yığınını boşaltır (yeni bir dal açıldı, eski ileri adımları artık
    *    geçersiz). Başka odaların geçmişine dokunmaz.
-   * 2. **Hiçbir şey değişmediyse geçmişe yazmaz.** `rooms` referansı aynı
+   * 2. **Hiçbir şey değişmediyse geçmişe yazmaz.** `orders` referansı aynı
    *    kaldıysa eylem no-op'tur (ör. ilk parçayı yukarı taşıma denemesi,
    *    eşleşmeyen id ile yazma, aynı değeri tekrar girme). Referansın
    *    anlamlı olması `preserveIdentity`den geliyor; o olmasaydı her eylem
@@ -526,24 +575,25 @@ export const useMeasurementStore = create<MeasurementStore>((set, get) => {
    * Seçim eylemleri (`selectRoom`, `selectWindow`) ve oda düzeyi eylemler
    * (`addRoom`, `removeRoom`, `renameRoom`) bundan hiç GEÇMEZ — onlar ham
    * `set` kullanır, aşağıda ayrı tanımlı.
+   *
+   * **`orders` tek kaynak, `rooms` ondan türer** (Tur 1c-3, contract §6b —
+   * `syncOrderRooms`un yerini `deriveRooms` aldı). Eylemler artık `patch`
+   * içinde `orders`ı döndürür (`updateSelectedOrderRooms` ile); `mutate` bu
+   * `orders`tan `rooms`u TEK yerde hesaplar — ikinci bir yazım yolu yok.
    */
   function mutate(updater: (state: MeasurementStore) => Partial<MeasurementStore>) {
     set((state) => {
       const patch = updater(state);
-      const nextRooms = patch.rooms ?? state.rooms;
-      if (nextRooms === state.rooms) return patch;
+      const nextOrders = patch.orders ?? state.orders;
+      if (nextOrders === state.orders) return patch;
 
-      // Ayna → sipariş: `rooms` değiştiyse seçili siparişin kendi listesine
-      // de aynı anda yazılır (Sipariş Akışı Tur 1c, contract §6 — bkz.
-      // `MeasurementStore.rooms`in JSDoc'u). Geçmiş yığınından BAĞIMSIZ: oda
-      // seçili olmasa bile (savunma dalı aşağıda) sipariş senkronu çalışır.
-      const orders = syncOrderRooms(state.orders, state.selectedOrderId, nextRooms);
+      const rooms = deriveRooms(nextOrders, state.selectedOrderId);
 
       const roomId = state.selectedRoomId;
-      if (roomId === null) return { ...patch, orders }; // savunma: oda içi eylem seçili oda olmadan tetiklenmemeli
+      if (roomId === null) return { ...patch, orders: nextOrders, rooms }; // savunma: oda içi eylem seçili oda olmadan tetiklenmemeli
 
       const previousRoom = state.rooms.find((room) => room.id === roomId);
-      if (previousRoom === undefined) return { ...patch, orders }; // savunma: id eşleşmiyor
+      if (previousRoom === undefined) return { ...patch, orders: nextOrders, rooms }; // savunma: id eşleşmiyor
 
       const snapshot: RoomHistorySnapshot = { room: previousRoom, selectedWindowId: state.selectedWindowId };
       const roomHistory = state.historyByRoom[roomId] ?? { past: [], future: [] };
@@ -551,7 +601,8 @@ export const useMeasurementStore = create<MeasurementStore>((set, get) => {
 
       return {
         ...patch,
-        orders,
+        orders: nextOrders,
+        rooms,
         historyByRoom: {
           ...state.historyByRoom,
           [roomId]: {
@@ -591,6 +642,9 @@ export const useMeasurementStore = create<MeasurementStore>((set, get) => {
         rooms: [],
       };
       return {
+        // Yeni sipariş `rooms: []` doğar — `deriveRooms`in bu durumda zaten
+        // döneceği değer (§6b: literal `[]` burada `deriveRooms`la aynı
+        // sonucu üretiyor, ekstra çağrıya gerek yok).
         orders: [...state.orders, order],
         selectedOrderId: id,
         rooms: [],
@@ -608,7 +662,7 @@ export const useMeasurementStore = create<MeasurementStore>((set, get) => {
       if (order === undefined) return {}; // savunma: id eşleşmiyor
       return {
         selectedOrderId: id,
-        rooms: order.rooms,
+        rooms: deriveRooms(state.orders, id),
         selectedRoomId: order.rooms[0]?.id ?? null,
         selectedWindowId: null,
       };
@@ -625,18 +679,22 @@ export const useMeasurementStore = create<MeasurementStore>((set, get) => {
     const id = newId();
     // Ham `set` — oda ekleme geçmişe girmez (G10b, contract §7m).
     set((state) => {
+      const currentRooms = deriveRooms(state.orders, selectedOrderId);
       const newRoom: Room = {
         id,
-        sortIndex: state.rooms.length,
-        name: nextRoomName(state.rooms.map((room) => room.name)),
+        sortIndex: currentRooms.length,
+        name: nextRoomName(currentRooms.map((room) => room.name)),
         windows: [],
       };
-      const rooms = reindex([...state.rooms, newRoom]);
-      return {
-        rooms,
-        selectedRoomId: newRoom.id,
-        orders: syncOrderRooms(state.orders, selectedOrderId, rooms),
-      };
+      const rooms = reindex([...currentRooms, newRoom]);
+      // İlk oda eklendiğinde sipariş 'measuring'e geçer, geri dönmez
+      // (contract §7c, §7c-2/3) — `markOrderMeasuring` yalnız hâlâ 'draft'
+      // olan siparişte bir şey değiştirir.
+      const orders = markOrderMeasuring(
+        updateSelectedOrderRooms(state.orders, selectedOrderId, () => rooms),
+        selectedOrderId
+      );
+      return { orders, rooms, selectedRoomId: newRoom.id };
     });
     return id;
   },
@@ -646,7 +704,9 @@ export const useMeasurementStore = create<MeasurementStore>((set, get) => {
     // silinen odanın kendi geçmişi de temizlenir, yoksa aynı id yeniden
     // kullanılsa (pratikte olmaz, `newId()` çakışmaz) hayalet geçmiş kalırdı.
     set((state) => {
-      const remaining = reindex(state.rooms.filter((room) => room.id !== id));
+      const currentRooms = deriveRooms(state.orders, state.selectedOrderId);
+      const remaining = reindex(currentRooms.filter((room) => room.id !== id));
+      const orders = updateSelectedOrderRooms(state.orders, state.selectedOrderId, () => remaining);
       const removedWasSelected = state.selectedRoomId === id;
       const { [id]: _removedHistory, ...restHistory } = state.historyByRoom;
       // Silinen oda tam o anda düzenleniyorsa düzenleme durumu da temizlenir
@@ -655,8 +715,8 @@ export const useMeasurementStore = create<MeasurementStore>((set, get) => {
       // yeniden adlandırma anlamsız, sessizce temizlemek doğrusu).
       const wasEditing = state.editingRoomId === id;
       return {
+        orders,
         rooms: remaining,
-        orders: syncOrderRooms(state.orders, state.selectedOrderId, remaining),
         selectedRoomId: removedWasSelected ? (remaining[0]?.id ?? null) : state.selectedRoomId,
         historyByRoom: restHistory,
         editingRoomId: wasEditing ? null : state.editingRoomId,
@@ -680,16 +740,13 @@ export const useMeasurementStore = create<MeasurementStore>((set, get) => {
     if (normalizedName === null) return; // bos/yalniz-bosluk: mevcut ad korunur, degisiklik yok
     // Ham `set` — yeniden adlandırma geçmişe girmez (G10b).
     set((state) => {
-      const rooms = preserveIdentity(
-        state.rooms,
-        state.rooms.map((room) =>
-          room.id === id && room.name !== normalizedName ? { ...room, name: normalizedName } : room
+      const orders = updateSelectedOrderRooms(state.orders, state.selectedOrderId, (rooms) =>
+        preserveIdentity(
+          rooms,
+          rooms.map((room) => (room.id === id && room.name !== normalizedName ? { ...room, name: normalizedName } : room))
         )
       );
-      return {
-        rooms,
-        orders: syncOrderRooms(state.orders, state.selectedOrderId, rooms),
-      };
+      return { orders, rooms: deriveRooms(orders, state.selectedOrderId) };
     });
   },
 
@@ -725,26 +782,28 @@ export const useMeasurementStore = create<MeasurementStore>((set, get) => {
       const selectedId = state.selectedRoomId;
       if (selectedId === null) return {}; // secili oda yoksa akis baslamaz (contract SS7d)
       return {
-        rooms: state.rooms.map((room) => {
-          if (room.id !== selectedId) return room;
-          const widthSegments = createSegmentsForTemplate(templateType);
-          const newWindow: Window = {
-            id,
-            sortIndex: room.windows.length,
-            templateType,
-            widthSegments,
-            // Sifirdan pencerede de ayni kural: her parcaya bir yukseklik
-            // noktasi (F0-4), hepsi `height: null` dogar (F0-6).
-            heightPoints: reconcileHeightPoints(widthSegments, []),
-            marks: [],
-            productLayers: [],
-            // En sagdaki pencerenin sagina, tasarimin araligiyla (G10f,
-            // contract SS7m) — sablon secicinin ekledigi pencere de bu
-            // fonksiyonu kullanir, ayri bir yerlesim hesabi yazilmaz.
-            canvasPosition: nextWindowPosition(room.windows),
-          };
-          return { ...room, windows: [...room.windows, newWindow] };
-        }),
+        orders: updateSelectedOrderRooms(state.orders, state.selectedOrderId, (rooms) =>
+          rooms.map((room) => {
+            if (room.id !== selectedId) return room;
+            const widthSegments = createSegmentsForTemplate(templateType);
+            const newWindow: Window = {
+              id,
+              sortIndex: room.windows.length,
+              templateType,
+              widthSegments,
+              // Sifirdan pencerede de ayni kural: her parcaya bir yukseklik
+              // noktasi (F0-4), hepsi `height: null` dogar (F0-6).
+              heightPoints: reconcileHeightPoints(widthSegments, []),
+              marks: [],
+              productLayers: [],
+              // En sagdaki pencerenin sagina, tasarimin araligiyla (G10f,
+              // contract SS7m) — sablon secicinin ekledigi pencere de bu
+              // fonksiyonu kullanir, ayri bir yerlesim hesabi yazilmaz.
+              canvasPosition: nextWindowPosition(room.windows),
+            };
+            return { ...room, windows: [...room.windows, newWindow] };
+          })
+        ),
         selectedWindowId: id,
       };
     });
@@ -754,83 +813,100 @@ export const useMeasurementStore = create<MeasurementStore>((set, get) => {
 
   removeWindow: (windowId) =>
     mutate((state) => ({
-      rooms: removeWindowFromRooms(state.rooms, windowId),
+      orders: updateSelectedOrderRooms(state.orders, state.selectedOrderId, (rooms) =>
+        removeWindowFromRooms(rooms, windowId)
+      ),
       selectedWindowId: state.selectedWindowId === windowId ? null : state.selectedWindowId,
     })),
 
   moveWindow: (windowId, position) =>
     mutate((state) => ({
-      rooms: moveWindowInRooms(state.rooms, windowId, position),
+      orders: updateSelectedOrderRooms(state.orders, state.selectedOrderId, (rooms) =>
+        moveWindowInRooms(rooms, windowId, position)
+      ),
     })),
 
   setSegmentWidth: (windowId, segmentId, width) =>
     mutate((state) => ({
-      rooms: updateWindowSegments(state.rooms, windowId, (segments) =>
-        segments.map((segment) =>
-          segment.id === segmentId && segment.width !== width ? { ...segment, width } : segment
+      orders: updateSelectedOrderRooms(state.orders, state.selectedOrderId, (rooms) =>
+        updateWindowSegments(rooms, windowId, (segments) =>
+          segments.map((segment) =>
+            segment.id === segmentId && segment.width !== width ? { ...segment, width } : segment
+          )
         )
       ),
     })),
 
   setSegmentHeight: (windowId, segmentId, height) =>
     mutate((state) => ({
-      rooms: updateWindowHeightPoints(state.rooms, windowId, (heightPoints) =>
-        heightPoints.map((point) =>
-          point.segmentId === segmentId && point.height !== height ? { ...point, height } : point
+      orders: updateSelectedOrderRooms(state.orders, state.selectedOrderId, (rooms) =>
+        updateWindowHeightPoints(rooms, windowId, (heightPoints) =>
+          heightPoints.map((point) =>
+            point.segmentId === segmentId && point.height !== height ? { ...point, height } : point
+          )
         )
       ),
     })),
 
   addSegment: (windowId) =>
     mutate((state) => ({
-      rooms: updateWindowSegments(state.rooms, windowId, (segments) =>
-        reindex([...segments, { id: newId(), sortIndex: segments.length, name: null, width: null }])
+      orders: updateSelectedOrderRooms(state.orders, state.selectedOrderId, (rooms) =>
+        updateWindowSegments(rooms, windowId, (segments) =>
+          reindex([...segments, { id: newId(), sortIndex: segments.length, name: null, width: null }])
+        )
       ),
     })),
 
   removeSegment: (windowId, segmentId) =>
     mutate((state) => ({
-      rooms: updateWindowSegments(state.rooms, windowId, (segments) =>
-        reindex(segments.filter((segment) => segment.id !== segmentId))
+      orders: updateSelectedOrderRooms(state.orders, state.selectedOrderId, (rooms) =>
+        updateWindowSegments(rooms, windowId, (segments) =>
+          reindex(segments.filter((segment) => segment.id !== segmentId))
+        )
       ),
     })),
 
   moveSegmentUp: (windowId, segmentId) =>
     mutate((state) => ({
-      rooms: updateWindowSegments(state.rooms, windowId, (segments) => {
-        const index = segments.findIndex((segment) => segment.id === segmentId);
-        if (index <= 0) return segments; // yok ya da zaten ilk sirada
-        return swapSegments(segments, index, index - 1);
-      }),
+      orders: updateSelectedOrderRooms(state.orders, state.selectedOrderId, (rooms) =>
+        updateWindowSegments(rooms, windowId, (segments) => {
+          const index = segments.findIndex((segment) => segment.id === segmentId);
+          if (index <= 0) return segments; // yok ya da zaten ilk sirada
+          return swapSegments(segments, index, index - 1);
+        })
+      ),
     })),
 
   moveSegmentDown: (windowId, segmentId) =>
     mutate((state) => ({
-      rooms: updateWindowSegments(state.rooms, windowId, (segments) => {
-        const index = segments.findIndex((segment) => segment.id === segmentId);
-        if (index === -1 || index >= segments.length - 1) return segments; // yok ya da zaten son sirada
-        return swapSegments(segments, index, index + 1);
-      }),
+      orders: updateSelectedOrderRooms(state.orders, state.selectedOrderId, (rooms) =>
+        updateWindowSegments(rooms, windowId, (segments) => {
+          const index = segments.findIndex((segment) => segment.id === segmentId);
+          if (index === -1 || index >= segments.length - 1) return segments; // yok ya da zaten son sirada
+          return swapSegments(segments, index, index + 1);
+        })
+      ),
     })),
 
   addProductLayer: (windowId, type, position) =>
     mutate((state) => ({
-      rooms: updateWindowProductLayers(state.rooms, windowId, (layers) => [
-        ...layers,
-        createProductLayer(type, position),
-      ]),
+      orders: updateSelectedOrderRooms(state.orders, state.selectedOrderId, (rooms) =>
+        updateWindowProductLayers(rooms, windowId, (layers) => [...layers, createProductLayer(type, position)])
+      ),
     })),
 
   removeProductLayer: (windowId, layerId) =>
     mutate((state) => ({
-      rooms: updateWindowProductLayers(state.rooms, windowId, (layers) =>
-        layers.filter((layer) => layer.id !== layerId)
+      orders: updateSelectedOrderRooms(state.orders, state.selectedOrderId, (rooms) =>
+        updateWindowProductLayers(rooms, windowId, (layers) => layers.filter((layer) => layer.id !== layerId))
       ),
     })),
 
   toggleMark: (windowId, type) =>
     mutate((state) => ({
-      rooms: updateWindowMarks(state.rooms, windowId, (marks) => toggleMarkInList(marks, type)),
+      orders: updateSelectedOrderRooms(state.orders, state.selectedOrderId, (rooms) =>
+        updateWindowMarks(rooms, windowId, (marks) => toggleMarkInList(marks, type))
+      ),
     })),
 
   undo: () =>
@@ -845,10 +921,12 @@ export const useMeasurementStore = create<MeasurementStore>((set, get) => {
       if (currentRoom === undefined) return {}; // savunma: oda gitmis olmamali
 
       const currentSnapshot: RoomHistorySnapshot = { room: currentRoom, selectedWindowId: state.selectedWindowId };
-      const rooms = preserveIdentity(state.rooms, state.rooms.map((room) => (room.id === roomId ? previous.room : room)));
+      const orders = updateSelectedOrderRooms(state.orders, state.selectedOrderId, (rooms) =>
+        preserveIdentity(rooms, rooms.map((room) => (room.id === roomId ? previous.room : room)))
+      );
       return {
-        rooms,
-        orders: syncOrderRooms(state.orders, state.selectedOrderId, rooms),
+        orders,
+        rooms: deriveRooms(orders, state.selectedOrderId),
         selectedWindowId: previous.selectedWindowId,
         historyByRoom: {
           ...state.historyByRoom,
@@ -872,10 +950,12 @@ export const useMeasurementStore = create<MeasurementStore>((set, get) => {
       if (currentRoom === undefined) return {}; // savunma: oda gitmis olmamali
 
       const currentSnapshot: RoomHistorySnapshot = { room: currentRoom, selectedWindowId: state.selectedWindowId };
-      const rooms = preserveIdentity(state.rooms, state.rooms.map((room) => (room.id === roomId ? next.room : room)));
+      const orders = updateSelectedOrderRooms(state.orders, state.selectedOrderId, (rooms) =>
+        preserveIdentity(rooms, rooms.map((room) => (room.id === roomId ? next.room : room)))
+      );
       return {
-        rooms,
-        orders: syncOrderRooms(state.orders, state.selectedOrderId, rooms),
+        orders,
+        rooms: deriveRooms(orders, state.selectedOrderId),
         selectedWindowId: next.selectedWindowId,
         historyByRoom: {
           ...state.historyByRoom,

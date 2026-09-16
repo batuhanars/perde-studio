@@ -59,9 +59,9 @@ const RAIL_WHITE = {
  * OLMUYOR (contract §7a: "Rail yalnız müşteri listesi ve müşteri detayında
  * görünür"; vault Routing & View Mimarisi kuralı: kalıcı UI layout'ta yaşar).
  *
- * Alttaki kullanıcı bloğu **temsilidir** (contract: "Temsili") —
- * `MeasurementScreen`in `demoOrderContext`iyle aynı gerekçe: gerçek bir
- * hesap/oturum kaydı Faz 1'in bu turunda yok.
+ * Alttaki kullanıcı bloğu **temsilidir** (contract: "Temsili") — gerçek bir
+ * hesap/oturum kaydı Faz 1'in bu turunda yok (giriş ekranı ve roller bu
+ * contract'ın dışında, §3 "OLMAYACAK").
  */
 export function CustomerRail() {
   return (

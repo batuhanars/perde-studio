@@ -453,25 +453,26 @@ gövdesinde yapılır (`CustomerDetailScreen.tsx`).
 
 #### 1c-2d — PM cihaz doğrulamasında çıkan (contract §7c-3)
 
-- [ ] **Müşteri listesindeki kart sipariş verisini gösterir** (§7a): son sipariş tarihi ve "N sipariş" rozeti gerçek veriden gelir. **"—" ve "0 sipariş" yalnız siparişi OLMAYAN müşterinin hâlidir**, varsayılan değil — şu an 1 siparişli müşteride bile "—"/"0 sipariş" basıyor (cihazda ölçüldü). Hesap 1c-2'de yazıldı ve testli (`mostRecentOrderDate`, sipariş sayısı); iş yalnız kartı besleyen prop'u bağlamak, **yeni kural yok**. `CustomerCard`ın JSDoc'undaki "sipariş verisi geldiğinde prop'a çevrilir" notu bu turda kapanır
-- [ ] Kart sipariş sayısını `measurementStore`dan okurken selector **yeni referans üretmez** (§7c-4: `state.orders.filter(...)` doğrudan selector içinde = sonsuz render döngüsü, 1c-2'de cihazda yaşandı)
+- [x] **Müşteri listesindeki kart sipariş verisini gösterir** (§7a): son sipariş tarihi ve "N sipariş" rozeti gerçek veriden gelir. **"—" ve "0 sipariş" yalnız siparişi OLMAYAN müşterinin hâlidir**, varsayılan değil — şu an 1 siparişli müşteride bile "—"/"0 sipariş" basıyor (cihazda ölçüldü). Hesap 1c-2'de yazıldı ve testli (`mostRecentOrderDate`, sipariş sayısı); iş yalnız kartı besleyen prop'u bağlamak, **yeni kural yok**. `CustomerCard`ın JSDoc'undaki "sipariş verisi geldiğinde prop'a çevrilir" notu bu turda kapanır
+- [x] Kart sipariş sayısını `measurementStore`dan okurken selector **yeni referans üretmez** (§7c-4: `state.orders.filter(...)` doğrudan selector içinde = sonsuz render döngüsü, 1c-2'de cihazda yaşandı) — `CustomersScreen` stabil `state.orders`ı okur, filtreleme `CustomerGrid`in render gövdesinde müşteri başına yapılır (`38bab8e`)
 
 ### 1c-3 — Ölçü ekranı sipariş bağlamına girer (contract §8)
 
-- [ ] Üst barın solunda geri düğmesi (48x48, §7b ile aynı) → müşteri detayı (sipariş listesi orada yaşıyor, ayrı bir "sipariş ekranı" yok). **iPad'de bu TEK çıkış yolu** — donanım geri tuşu yok (§5b). Android'de donanım tuşu da aynı işi yapar; iOS'ta kenardan kaydırma açık bırakılır (`gestureEnabled` kapatılmaz)
-- [ ] Başlık gerçek müşteri adı, 22 (G10g'de düzeltilen boyut korunur)
-- [ ] Alt satır: "Sipariş #N · Ölçü alınıyor · <oda adı>" — Faz 0'ın sabit "Kazım Yıldırım"ı gider
-- [ ] İlk oda eklenince durum `'measuring'` olur; **geri dönmez** (§7c-2/3), **testli**
-- [ ] "N ölçü eksik" hapı yerinde kalır (FAZ0 §7j)
-- [ ] "Siparişi Tamamla" için boş bırakılan yer **hâlâ boş kalır** — yer tutucu konmaz (§8)
-- [ ] Ekranın navigasyon koruması: seçili sipariş yokken ekran açılmaz (§8). 1c-1 saf `canOpenMeasurementScreen()`i hazırladı, kural kafadan yazılmaz
-- [ ] **1c-1'in aynası kaldırılır (borç ödemesi, contract §6b).** `state.rooms` artık `orders`ın kopyası değil, ondan TÜRETİLİR; `syncOrderRooms` ve ikili yazım gider. 1c-1'de ertelenmişti çünkü ekran dosyalarına dokunmak gerekiyordu — bu turda zaten dokunuluyor. **Store'un adı değişmez** (`measurementStore` doğru ad, PM kararı §6b); iş yeniden adlandırma değil, tek kaynağa dönüş
-- [ ] **Geçici köprü ölür:** `demoOrderContext.ts` tamamen kalkar — hem `useEnsureDemoOrderSelected()` kancası (1c-1'de derin bağlantı çalışsın diye eklendi) hem `demoOrderContext.customerName` sabiti ("Kazım Yıldırım", G10d'den kalma). İkisinin de yerini gerçek sipariş bağlamı alır. `MeasurementScreen`de bu dosyadan kalan tek bir import bırakılmaz
+- [x] Üst barın solunda geri düğmesi (48x48, §7b ile aynı) → müşteri detayı (sipariş listesi orada yaşıyor, ayrı bir "sipariş ekranı" yok). **iPad'de bu TEK çıkış yolu** — donanım geri tuşu yok (§5b). Android'de donanım tuşu da aynı işi yapar; iOS'ta kenardan kaydırma açık bırakılır (`gestureEnabled` kapatılmaz) — cihazda ölçüldü: buton `[35,19][131,115]` px = 48x48dp (2560px/1280dp = 2x ölçek)
+- [x] Başlık gerçek müşteri adı, 22 (G10g'de düzeltilen boyut korunur)
+- [x] Alt satır: "Sipariş #N · Ölçü alınıyor · <oda adı>" — Faz 0'ın sabit "Kazım Yıldırım"ı gider — cihazda doğrulandı: "Sipariş #1 · Ölçü alınıyor · Oda 1"
+- [x] İlk oda eklenince durum `'measuring'` olur; **geri dönmez** (§7c-2/3), **testli** (`measurementStore.test.ts`, "Tur 1c-3" describe bloğu, 4 yeni test)
+- [x] "N ölçü eksik" hapı yerinde kalır (FAZ0 §7j)
+- [x] "Siparişi Tamamla" için boş bırakılan yer **hâlâ boş kalır** — yer tutucu konmaz (§8)
+- [x] Ekranın navigasyon koruması: seçili sipariş yokken ekran açılmaz (§8). 1c-1 saf `canOpenMeasurementScreen()`i hazırladı, kural kafadan yazılmadı — `app/measurement.tsx` seçili sipariş yoksa `/customers`a yönlendiriyor
+- [x] **1c-1'in aynası kaldırılır (borç ödemesi, contract §6b).** `state.rooms` artık `orders`ın kopyası değil, `deriveRooms(orders, selectedOrderId)` ile TÜRETİLİYOR; `syncOrderRooms` ve ikili yazım gitti. **Store'un adı değişmedi** (`measurementStore`, PM kararı §6b)
+- [x] **Geçici köprü öldü:** `demoOrderContext.ts` tamamen silindi (hem `useEnsureDemoOrderSelected()` hem `customerName` sabiti). `MeasurementScreen`de bu dosyadan kalan import yok
 
 ### 1c-4 — Bitiş çizgisi (contract §3)
 
-- [ ] Uçtan uca cihazda: **müşteri eklendi → siparişi açıldı → ölçü ekranı o siparişin içinde açıldı → geri dönünce sipariş listede duruyor**
-- [ ] PM cihaz doğrulaması (§7a-4/§7b-2 ritmi: ölçerek, ekran görüntüsüyle)
+- [x] Uçtan uca cihazda: **müşteri eklendi → siparişi açıldı → ölçü ekranı o siparişin içinde açıldı → geri dönünce sipariş listede duruyor** — `uiautomator` ile adım adım doğrulandı (soğuk açılış → "Ayse Test" oluşturuldu → "Sipariş #1" açıldı → "Oda 1" eklendi, durum "measuring" → geri düğmesiyle detaya dönüldü, tablo "Ölçü alınıyor" rozetiyle Sipariş #1'i gösteriyor)
+- [x] İki ayrı sipariş açıldı (#1, #2), birine pencere eklendi, diğerine geçildi — odalar KARIŞMADI (#1 boş kaldı, #2'de "2 ölçü eksik" hapı); #1'de pencere eklenip **Geri Al** ile geri alındı, sipariş değiştirilip #2'nin durumu (kendi penceresi) bozulmadan geri dönüldü, **İleri Al** #1'in penceresini doğru geri getirdi — geri al/ileri al yığını sipariş değişince bozulmadı (kritik regresyon, cihazda doğrulandı)
+- [x] Müşteri kartı gerçek sipariş verisini gösteriyor (1c-2d): "16.09.2026" / "1 sipariş"
 
 ## Tur 2 — Mod seçimi + Hızlı Ölçü
 

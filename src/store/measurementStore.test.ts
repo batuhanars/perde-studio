@@ -1311,3 +1311,64 @@ describe('measurementStore — sipariş bağlamı (Sipariş Akışı Tur 1c)', (
     expect(useMeasurementStore.getState().rooms.find((room) => room.id === roomBId)?.windows).toHaveLength(2);
   });
 });
+
+/**
+ * Sipariş Akışı Tur 1c-3 — ayna kaldırıldı (contract §6b borç ödemesi):
+ * `rooms` artık `orders`tan TÜRETİLİR, ayrı bir yazım yolu yok. Yukarıdaki
+ * bütün testler bu davranış değişmeden geçiyor (81 test); burada yalnız
+ * 1c-3'e özgü YENİ kurallar — durum geçişi ve türetmenin kendisi.
+ */
+describe('measurementStore — Tur 1c-3 (contract §6b, §7c-2/3)', () => {
+  beforeEach(resetStore);
+
+  it('yeni sipariş "draft" doğar, addRoom ilk odayı ekleyince "measuring"e geçer (contract §7c)', () => {
+    const orderId = useMeasurementStore.getState().selectedOrderId!;
+    expect(useMeasurementStore.getState().orders.find((order) => order.id === orderId)!.status).toBe('draft');
+
+    useMeasurementStore.getState().addRoom();
+
+    expect(useMeasurementStore.getState().orders.find((order) => order.id === orderId)!.status).toBe('measuring');
+  });
+
+  it('bütün odalar silinse bile durum "draft"a DÖNMEZ (contract §7c-2/3: geri dönmez)', () => {
+    const orderId = useMeasurementStore.getState().selectedOrderId!;
+    const { addRoom, removeRoom } = useMeasurementStore.getState();
+
+    const roomId = addRoom()!;
+    expect(useMeasurementStore.getState().orders.find((order) => order.id === orderId)!.status).toBe('measuring');
+
+    removeRoom(roomId);
+
+    expect(useMeasurementStore.getState().rooms).toEqual([]);
+    expect(useMeasurementStore.getState().orders.find((order) => order.id === orderId)!.status).toBe('measuring');
+  });
+
+  it('ikinci addRoom zaten "measuring" olan siparişe dokunmaz (yalnız ilk oda geçişi tetikler)', () => {
+    const orderId = useMeasurementStore.getState().selectedOrderId!;
+    const { addRoom } = useMeasurementStore.getState();
+
+    addRoom();
+    addRoom();
+
+    const order = useMeasurementStore.getState().orders.find((candidate) => candidate.id === orderId)!;
+    expect(order.status).toBe('measuring');
+    expect(order.rooms).toHaveLength(2);
+  });
+
+  it('rooms her zaman orders[selectedOrderId].rooms ile birebir aynı referans (ikinci bir yazım yolu yok)', () => {
+    const { addRoom, addWindow, setSegmentWidth, renameRoom, undo } = useMeasurementStore.getState();
+
+    const roomId = addRoom()!;
+    addWindow('straight');
+    const winId = useMeasurementStore.getState().rooms[0].windows[0].id;
+    setSegmentWidth(winId, useMeasurementStore.getState().rooms[0].windows[0].widthSegments[0].id, 96);
+    renameRoom(roomId, 'Salon');
+
+    let state = useMeasurementStore.getState();
+    expect(state.rooms).toBe(state.orders.find((order) => order.id === state.selectedOrderId)!.rooms);
+
+    undo();
+    state = useMeasurementStore.getState();
+    expect(state.rooms).toBe(state.orders.find((order) => order.id === state.selectedOrderId)!.rooms);
+  });
+});

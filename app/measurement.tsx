@@ -1,20 +1,34 @@
+import { Redirect } from 'expo-router';
+
+import { canOpenMeasurementScreen } from '../src/domain/order';
 import { MeasurementScreen } from '../src/screens/measurement/MeasurementScreen';
+import { useMeasurementStore } from '../src/store/measurementStore';
 
 /**
- * Ölçü ekranı artık kendi route'unda (Sipariş Akışı Tur 1b, contract §3:
- * "Ölçü ekranına uygulamanın içinden gidilmez... ölçü ekranının kendi
- * route'u derin bağlantıyla açılabilir kalsın"). Tur 1c'ye kadar hiçbir
- * ekrandan buraya link YOK — geçici bir "ölçüye git" düğmesi bilerek
- * konmadı. PM doğrulaması deep link ile yapılır (`adb shell am start -a
- * android.intent.action.VIEW -d "perdeapp://measurement"` — şema
- * `app.json`'daki `expo.scheme`, ya da `npx uri-scheme open`).
+ * Ölçü ekranı route'u (Sipariş Akışı Tur 1c-3, contract §8). Bu ekrana
+ * artık her zaman müşteri detayından `router.push('/measurement')` ile
+ * gidiliyor (`CustomerDetailScreen.handleAddOrder`/`goToOrder`) — sipariş
+ * seçimi `createOrder`/`selectOrder` tarafından PUSH'tan ÖNCE kuruluyor,
+ * bu yüzden route bir `id` parametresi taşımıyor (isim seçimi Tur 1b'nin
+ * eski notu "`app/order/[id].tsx` diye spekülasyon yapmıştı" — gerçek ihtiyaç
+ * çıkmadı, parametrik bir yola gerek olmadı).
  *
- * Sipariş bağlamına gerçek anlamda girmesi (müşteri/sipariş verisi,
- * contract §8) Tur 1c'nin işi; o zaman bu route muhtemelen sipariş id'si
- * taşıyan parametrik bir yola dönüşecek (`app/index.tsx`'in Tur 0'daki eski
- * notu `app/order/[id].tsx` diye spekülasyon yapmıştı) — isim burada
- * BİLEREK o kararı önceden almıyor, PM'in Tur 1c contract ekinin işi.
+ * **Navigasyon koruması** (contract §8: "seçili sipariş yokken ekran
+ * açılmaz"). Kural kafadan yazılmıyor — 1c-1'in hazırladığı saf
+ * `canOpenMeasurementScreen()` (`src/domain/order.ts`) kullanılıyor. Koruma
+ * en çok Faz 0'dan kalma deep-link duman testini (`perdeapp://measurement`,
+ * `demoOrderContext`in eskiden doldurduğu boşluk) etkiliyor: o köprü Tur
+ * 1c-3'te kalktığı için artık böyle bir deep link, seçili sipariş yoksa,
+ * müşteri listesine yönlendiriliyor — bitiş çizgisi gerçek akıştan
+ * (müşteri → sipariş → ölçü) geçtiği için bu davranış değişikliği kabul
+ * edilebilir (PM'in duman testi yöntemi artık gerçek akışla değiştirildi).
  */
 export default function Measurement() {
+  const selectedOrderId = useMeasurementStore((state) => state.selectedOrderId);
+
+  if (!canOpenMeasurementScreen(selectedOrderId)) {
+    return <Redirect href="/customers" />;
+  }
+
   return <MeasurementScreen />;
 }
