@@ -325,7 +325,42 @@ aynı, PM tam davranış taramasında doğrulayacak.
 
 #### Tur 1b-d2 — düzeltmeler sonrası PM doğrulaması (contract §7b-3)
 
-- [ ] Ara / Konum 1280dp genişlikte bilgi bloğuyla **aynı satırda, sağda**; alt satıra yalnız gerçekten dar ekranda iner (önce ölçülür)
+- [x] Ara / Konum 1280dp genişlikte bilgi bloğuyla **aynı satırda, sağda**; alt satıra yalnız gerçekten dar ekranda iner (önce ölçülür)
+
+**Kök neden (dev, cihazda `uiautomator` ile ölçüldü — 2560x1600 / 1280dp).**
+PM'in tahmini doğrulandı: bilgi bloğunun genişlik kısıtı yoktu. Sütunlar
+`flexBasis 160/220` + `flexGrow 1/1.4` ile tanımlıydı ve genişliği BELİRSİZ
+bir kapsayıcı içinde `flexGrow` basis'i aşıp satırın tamamını yiyordu —
+ölçülen: Telefon sütunu **424.5dp** (basis 160), Adres sütunu **517dp**
+(basis 220) ve sağ kenarı **1280dp**, yani ⋮ düğmesinin altından taşıyordu.
+Blok satırı doldurunca `flex-wrap` düğme grubunu alt satıra, sola atıyordu
+(Ara 238..349, Konum 359.5..470 — tam 232dp, grubun `minWidth`i). Oran da
+bozuktu: 517/424.5 = 1.22, oysa contract "1fr · 1.4fr" diyor.
+`computeCardWidth`in çözdüğü hatanın (§7a-4 madde 2) aynı ailesi.
+
+**Düzeltme:** üst satır artık SARMIYOR (`flex-wrap` kalktı), bilgi bloğu ve
+sütun kapsayıcısı `flex-1` (kesin genişlik), düğme grubu sabit genişlik —
+düğmelerin kendiliğinden alta düşme yolu kapalı. Alt satıra inme kararı
+ölçülen genişlikten, saf ve testli `shouldStackCustomerActions`
+(`customerInfoLayout.ts`, 10 test) ile veriliyor. Düğme grubu ayrı
+`CustomerActionButtons`a çıktı (kart 180 satıra dayanmıştı; iki düğme
+birbirinin kopyasıydı → tek `ActionButton`).
+
+**Cihazda doğrulanan ölçüler (dp).** 1280dp: Telefon 254, Adres 351.5
+(oran 1.384 ≈ 1.4 ✓), Ara 954..1065, Konum 1075.5..1186 — ikisi de
+y 112.5..168.5, yani etiket satırıyla AYNI hizada ve yükseklik 56 (§7b);
+grup 232 genişlik, ⋮ 1196.5..1240.5 (44x44) hemen sağında. Genişlik
+taraması: 1280/1060/1050 yan yana · 1040/1030/1020/1010/1000/950/900
+yığılmış → geçiş **1040-1050dp ekran** arasında. 58 karakterlik adreste
+sütun şişmiyor (351.5 sabit, metin iki satıra sarıyor), düğmeler yerinde.
+Telefon/adres `null` iken yerleşim aynı, düğmeler görünürde pasif. "Ara"
+telefon uygulamasını açıyor.
+
+**Not (yeni madde değil):** §7b-3'ün "izlenecek" maddesi tekrar görüldü —
+uzun bir metni `adb input text` ile TEK seferde göndermek uygulamayı
+yeniden yüklüyor (`Running "main"`, RAM deposu sıfırlanıyor); aynı metin
+parça parça yazılınca 0 yeniden yükleme. Yerel çökme/JS hatası yok. PM'in
+şüphesini (ölçüm aracı davranışı) destekliyor.
 
 ## Tur 1c — Sipariş + ölçü bağlantısı (contract §6, §7b, §7c, §8)
 
