@@ -3,6 +3,7 @@ import { Pressable, View } from 'react-native';
 import { AppText } from '../../../components/ui/AppText';
 import type { Customer } from '../../../domain/customer';
 import { initialsFromName } from '../../../domain/customer';
+import { formatOrderDate } from '../../../domain/order';
 
 interface CustomerCardProps {
   customer: Customer;
@@ -13,6 +14,15 @@ interface CustomerCardProps {
    * geliyordu, bkz. `customerGridLayout.ts`in JSDoc'u.
    */
   width: number;
+  /** Bu müşterinin sipariş sayısı — `CustomerGrid` hesaplar (contract §7a). */
+  orderCount: number;
+  /**
+   * En son siparişin ISO tarihi, hiç siparişi yoksa `null` — `CustomerGrid`
+   * `mostRecentOrderDate`den geçirir (`CustomerOrdersSection`in kullandığı
+   * aynı saf fonksiyon, DRY). `null` iken kart "—" basar (contract §7a:
+   * "Müşterinin hiç siparişi yoksa tarih yerine '—'").
+   */
+  lastOrderDate: string | null;
   /** Karta dokununca (Tur 1b, contract §3: "Müşteri kartına dokunma detayı açar"). */
   onPress: () => void;
 }
@@ -22,13 +32,12 @@ interface CustomerCardProps {
  * `onPress` müşteri detayına yönlendiriyor (`CustomerGrid` → `CustomersScreen`
  * → `router.push`), yönlendirme kararının kendisi bu component'in işi değil.
  *
- * **Son sipariş / sipariş sayısı her zaman "—" / "0 sipariş".** `Order` tipi
- * bu turda yok (contract §6, Tur 1c'nin işi) — müşterinin hiç siparişi
- * olmadığı durum zaten contract'ın kendi kuralı ("Müşterinin hiç siparişi
- * yoksa tarih yerine '—', rozet '0 sipariş'"), Tur 1b'de TÜM müşteriler bu
- * durumda. Sipariş verisi geldiğinde bu iki değer prop'a çevrilir.
+ * **Son sipariş / sipariş sayısı gerçek veriden** (contract §7a, 1c-2d —
+ * §7c-3'te PM'in bulduğu kusur: "—"/"0 sipariş" yalnız siparişi OLMAYAN
+ * müşterinin hâli, varsayılan değil). `orderCount`/`lastOrderDate` prop
+ * olarak gelir, bu component hesap yapmaz.
  */
-export function CustomerCard({ customer, width, onPress }: CustomerCardProps) {
+export function CustomerCard({ customer, width, orderCount, lastOrderDate, onPress }: CustomerCardProps) {
   return (
     <Pressable
       onPress={onPress}
@@ -52,11 +61,11 @@ export function CustomerCard({ customer, width, onPress }: CustomerCardProps) {
 
       <View className="items-end gap-1.5">
         <AppText variant="measurement" className="text-[17px] font-num-semibold text-text-secondary">
-          —
+          {lastOrderDate !== null ? formatOrderDate(lastOrderDate) : '—'}
         </AppText>
         <View className="rounded-full bg-primary-light px-2.5 py-[3px]">
           <AppText variant="body" className="font-sans-bold text-[13px] text-primary-dark">
-            0 sipariş
+            {`${orderCount} sipariş`}
           </AppText>
         </View>
       </View>

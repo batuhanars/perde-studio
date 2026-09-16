@@ -5,6 +5,7 @@ import { View } from 'react-native';
 import type { CustomerFilter } from '../../domain/customer';
 import { filterCustomers } from '../../domain/customer';
 import { useCustomerStore } from '../../store/customerStore';
+import { useMeasurementStore } from '../../store/measurementStore';
 import { CustomerGrid } from './components/CustomerGrid';
 import { CustomerSearchBar } from './components/CustomerSearchBar';
 import { CustomersTopBar } from './components/CustomersTopBar';
@@ -37,6 +38,9 @@ export function CustomersScreen() {
   const [newCustomerOpen, setNewCustomerOpen] = useState(false);
 
   const customers = useCustomerStore((state) => state.customers);
+  // Stabil selector — `state.orders` doğrudan (contract §7c-4: filtreleme
+  // burada değil, `CustomerGrid`in render gövdesinde müşteri başına yapılır).
+  const orders = useMeasurementStore((state) => state.orders);
   const isEmpty = customers.length === 0;
 
   const filteredCustomers = filterCustomers(customers, { query: searchQuery, filter });
@@ -58,7 +62,12 @@ export function CustomersScreen() {
       ) : (
         <>
           <CustomerSearchBar query={searchQuery} onQueryChange={setSearchQuery} filter={filter} onFilterChange={setFilter} />
-          <CustomerGrid customers={filteredCustomers} totalCustomerCount={customers.length} onPressCustomer={goToCustomer} />
+          <CustomerGrid
+            customers={filteredCustomers}
+            totalCustomerCount={customers.length}
+            orders={orders}
+            onPressCustomer={goToCustomer}
+          />
         </>
       )}
 

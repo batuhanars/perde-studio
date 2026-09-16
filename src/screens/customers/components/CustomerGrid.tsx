@@ -3,6 +3,8 @@ import { type LayoutChangeEvent, ScrollView, View } from 'react-native';
 
 import { AppText } from '../../../components/ui/AppText';
 import type { Customer } from '../../../domain/customer';
+import type { Order } from '../../../domain/order';
+import { mostRecentOrderDate } from '../../../domain/order';
 import { CustomerCard } from './CustomerCard';
 import { computeCardWidth } from './customerGridLayout';
 
@@ -22,6 +24,12 @@ interface CustomerGridProps {
   customers: Customer[];
   /** Filtre öncesi toplam müşteri sayısı — sıfır sonuç mesajını "hiç müşteri yok" (ayrı ekran) durumundan ayırmak için. */
   totalCustomerCount: number;
+  /**
+   * TÜM siparişler (`measurementStore.orders`, stabil selector referansı —
+   * contract §7c-4: burada FİLTRELENMEZ, çağıran `state.orders`ı olduğu gibi
+   * geçirir). Müşteri başına filtreleme render gövdesinde yapılır (1c-2d).
+   */
+  orders: Order[];
   /** Bir karta dokununca müşteri id'siyle çağrılır (Tur 1b, contract §3). */
   onPressCustomer: (id: string) => void;
 }
@@ -42,7 +50,7 @@ interface CustomerGridProps {
  * (disiplin: "sınır durumu eksikse tamamla" — boş sonuç ekranı görmezden
  * gelinmez, aksi hâlde arama "bozuk" görünür, contract §2/4'ün ruhuyla aynı).
  */
-export function CustomerGrid({ customers, totalCustomerCount, onPressCustomer }: CustomerGridProps) {
+export function CustomerGrid({ customers, totalCustomerCount, orders, onPressCustomer }: CustomerGridProps) {
   const [rowWidth, setRowWidth] = useState(0);
 
   if (customers.length === 0 && totalCustomerCount > 0) {
@@ -64,14 +72,19 @@ export function CustomerGrid({ customers, totalCustomerCount, onPressCustomer }:
   return (
     <ScrollView className="flex-1" contentContainerClassName="px-6 pb-6 pt-1.5">
       <View className="flex-row flex-wrap gap-3" onLayout={handleRowLayout}>
-        {customers.map((customer) => (
-          <CustomerCard
-            key={customer.id}
-            customer={customer}
-            width={cardWidth}
-            onPress={() => onPressCustomer(customer.id)}
-          />
-        ))}
+        {customers.map((customer) => {
+          const customerOrders = orders.filter((order) => order.customerId === customer.id);
+          return (
+            <CustomerCard
+              key={customer.id}
+              customer={customer}
+              width={cardWidth}
+              orderCount={customerOrders.length}
+              lastOrderDate={mostRecentOrderDate(customerOrders)}
+              onPress={() => onPressCustomer(customer.id)}
+            />
+          );
+        })}
       </View>
     </ScrollView>
   );
