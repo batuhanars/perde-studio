@@ -418,16 +418,38 @@ bağlayınca kalkacak. Cihazda duman testiyle doğrulandı (aşağıda).
 
 ### 1c-2 — Sipariş listesi (contract §7b, §7c-2)
 
-- [ ] "+ Yeni Sipariş" üst şeritte çizilir (Tur 1b'de bilerek yoktu, §3) — listedeki yeşil düğmeyle aynı ölçüler
-- [ ] Düğme **hiçbir şey sormaz** (§7c): siparişi anında oluşturur (`orderDate` bugün, `mode` `'detailed'`, `status` `'draft'`) ve **doğrudan ölçü ekranını** açar
-- [ ] Tablo (§7b): **Sipariş · Tarih · Oda · Özet · Durum** — "Tutar" sütunu **YOK** (§2/1)
-- [ ] Özet metni saf fonksiyondan türer, elle yazılmaz: ürün tiplerinin tekil listesi + pencere sayısı ("Tül, Fon, Stor · 8 pencere"). **Sıra `ProductType` bildirim sırası** (§7c-2/1), **testli**
-- [ ] Hiç pencere yokken özet **`—`** basar (§7c-2/2 — §7b'nin "Ölçü alınıyor"u bununla değişti, rozetle çakışıyordu)
-- [ ] Durum rozeti iki durum: `draft` → "Taslak", `measuring` → "Ölçü alınıyor". "Tamamlandı" ve "Eksik ölçü var" **çizilmez** (§7b)
-- [ ] Başlık satırı: solda "Siparişler · N"; N=0 iken sağdaki "Son sipariş …" **çizilmez** (§7c-2/4)
-- [ ] Satırın tamamı dokunulabilir → o siparişin ölçü ekranı (§7b)
-- [ ] Boş durum: tablo yerine "Bu müşterinin siparişi yok." + kesikli "+ Yeni Sipariş"
-- [ ] Yerleşim: genişlik `flexGrow`a ya da `flex-wrap`e bırakılmaz — **ölçülür** (§7b-4'ün dersi, aynı hata iki kez çıktı)
+- [x] "+ Yeni Sipariş" üst şeritte çizilir (Tur 1b'de bilerek yoktu, §3) — listedeki yeşil düğmeyle aynı ölçüler
+- [x] Düğme **hiçbir şey sormaz** (§7c): siparişi anında oluşturur (`orderDate` bugün, `mode` `'detailed'`, `status` `'draft'`) ve **doğrudan ölçü ekranını** açar
+- [x] Tablo (§7b): **Sipariş · Tarih · Oda · Özet · Durum** — "Tutar" sütunu **YOK** (§2/1)
+- [x] Özet metni saf fonksiyondan türer, elle yazılmaz: ürün tiplerinin tekil listesi + pencere sayısı ("Tül, Fon, Stor · 8 pencere"). **Sıra `ProductType` bildirim sırası** (§7c-2/1), **testli**
+- [x] Hiç pencere yokken özet **`—`** basar (§7c-2/2 — §7b'nin "Ölçü alınıyor"u bununla değişti, rozetle çakışıyordu)
+- [x] Durum rozeti iki durum: `draft` → "Taslak", `measuring` → "Ölçü alınıyor". "Tamamlandı" ve "Eksik ölçü var" **çizilmez** (§7b)
+- [x] Başlık satırı: solda "Siparişler · N"; N=0 iken sağdaki "Son sipariş …" **çizilmez** (§7c-2/4)
+- [x] Satırın tamamı dokunulabilir → o siparişin ölçü ekranı (§7b)
+- [x] Boş durum: tablo yerine "Bu müşterinin siparişi yok." + kesikli "+ Yeni Sipariş"
+- [x] Yerleşim: genişlik `flexGrow`a ya da `flex-wrap`e bırakılmaz — **ölçülür** (§7b-4'ün dersi, aynı hata iki kez çıktı)
+
+**Dev notu — üçüncü "ölçülmeden yerleşim" hatası, bu turda cihazda yakalanıp düzeltildi:**
+`orderTableLayout.ts`teki `computeOrderSummaryColumnWidth` ilk sürümde satırın
+kendi `px-[18px]` iç boşluğunu hesaba katmıyordu — dış kapsayıcının (`onLayout`)
+TAM genişliğini sütun toplamına eşitliyordu. Satır sol iç boşluktan (18dp)
+başlayıp dış kapsayıcının tam genişliği kadar uzayınca sağdan 18dp taşıyordu;
+taşan kısmı tablonun `overflow-hidden`ı kırpıyordu. `uiautomator` ile ölçüldü
+(1280dp cihaz): "Durum" sütunu 190dp yerine 171dp çıktı. Düzeltme:
+`ORDER_ROW_HORIZONTAL_PADDING` (18) sabitinin İKİ katı hesaptan düşülüyor —
+`customerInfoLayout.ts`teki `shouldStackCustomerActions`in bilinen sabitleri
+açıkça çıkarma kalıbının aynısı. Düzeltme sonrası yeniden ölçüldü: "Durum"
+tam 190dp (`[2104,516][2484,544]` px → dp, 18dp sağ boşlukla). Ayrıntı ve
+regresyon testi `orderTableLayout.ts`/`orderTableLayout.test.ts`te.
+
+**Dev notu — Zustand sonsuz render döngüsü (cihazda çöktü, düzeltildi):**
+`CustomerDetailScreen`de ilk sürüm `useMeasurementStore((state) =>
+state.orders.filter(...))` yazıyordu — selector her çağrıda YENİ bir dizi
+referansı üretiyordu. Zustand `useSyncExternalStore` üstüne kurulu; `getSnapshot`
+her seferinde farklı referans dönünce React "Maximum update depth exceeded"
+ile sonsuz render döngüsüne giriyor (cihazda `Render Error` ekranı olarak
+görüldü). Düzeltme: selector STABİL `state.orders`u döner, filtreleme render
+gövdesinde yapılır (`CustomerDetailScreen.tsx`).
 
 ### 1c-3 — Ölçü ekranı sipariş bağlamına girer (contract §8)
 

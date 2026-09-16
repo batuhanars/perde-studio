@@ -8,6 +8,7 @@
  * hiyerarşisi, kendi dosyasında yaşıyor.
  */
 
+import { PRODUCT_TYPES } from './product';
 import type { Room } from './types';
 
 /** F1-3: Tur 1'de her sipariş `'detailed'` doğar, mod seçimi Tur 2'nin işi. */
@@ -65,4 +66,71 @@ export function nextOrderNumber(existingOrders: readonly Pick<Order, 'number'>[]
  */
 export function canOpenMeasurementScreen(selectedOrderId: string | null): boolean {
   return selectedOrderId !== null;
+}
+
+/**
+ * Sipariş numarasının kullanıcıya görünen biçimi — ustanın konuştuğu numara
+ * (contract §9-2: "142 numaralı sipariş"). Tek yerde tanımlı: sipariş
+ * listesi tablosu bunu kullanır, ikinci bir `#${n}` yazılmaz.
+ */
+export function formatOrderNumber(number: number): string {
+  return `#${number}`;
+}
+
+/**
+ * ISO tarihi GG.AA.YYYY biçimine çevirir (contract §7b: "Tarih" sütunu ve
+ * "Son sipariş GG.AA.YYYY"). `orderDate` her zaman ISO string olarak
+ * saklanır (contract §6); ekran kendi başına formatlamaz.
+ */
+export function formatOrderDate(isoDate: string): string {
+  const date = new Date(isoDate);
+  const day = String(date.getDate()).padStart(2, '0');
+  const month = String(date.getMonth() + 1).padStart(2, '0');
+  return `${day}.${month}.${date.getFullYear()}`;
+}
+
+/**
+ * En son oluşturulan siparişin tarihi (contract §7b başlık satırı: "Son
+ * sipariş GG.AA.YYYY"). Sipariş yoksa `null` — çağıran bu durumda satırı hiç
+ * ÇİZMEZ (contract §7c-2/4: "hiç sipariş yokken 'Son sipariş …' çizilmez").
+ * `orderDate` ISO olduğu için dizge karşılaştırması tarih karşılaştırmasıyla
+ * aynı sonucu verir, ekstra `Date` ayrıştırması gerekmez.
+ */
+export function mostRecentOrderDate(orders: readonly Pick<Order, 'orderDate'>[]): string | null {
+  if (orders.length === 0) return null;
+  return orders.reduce(
+    (latest, order) => (order.orderDate > latest ? order.orderDate : latest),
+    orders[0].orderDate
+  );
+}
+
+/** Durum rozetinin kullanıcıya görünen metni (contract §7b: Tur 1'in tanıdığı iki durum). */
+export function orderStatusLabel(status: OrderStatus): string {
+  return status === 'draft' ? 'Taslak' : 'Ölçü alınıyor';
+}
+
+/**
+ * Sipariş listesi tablosundaki özet metni (contract §7b, §7c-2/1) — ELLE
+ * YAZILMAZ, saf fonksiyondan türer.
+ *
+ * - Hiç pencere yoksa `—` (contract §7c-2/2 — §7b'nin "Ölçü alınıyor"unu bu
+ *   değiştirdi: durum rozeti zaten `measuring`de aynı metni gösteriyordu).
+ * - Aksi halde siparişteki ürün tiplerinin TEKİL listesi + pencere sayısı,
+ *   ör. "Tül, Fon, Stor · 8 pencere". Tip sırası `PRODUCT_TYPES`in bildirim
+ *   sırası (contract §7c-2/1) — alfabetik değil, eklenme sırası değil,
+ *   belirlenimci.
+ * - Pencere var ama hiçbirinde ürün katmanı yoksa yalnız pencere sayısı
+ *   basılır (ör. "8 pencere") — tip listesi boşsa "· " ayracı da düşer.
+ */
+export function orderSummary(order: Pick<Order, 'rooms'>): string {
+  const windows = order.rooms.flatMap((room) => room.windows);
+  if (windows.length === 0) return '—';
+
+  const presentTypes = new Set(windows.flatMap((win) => win.productLayers.map((layer) => layer.type)));
+  const typeLabels = PRODUCT_TYPES.filter((definition) => presentTypes.has(definition.type)).map(
+    (definition) => definition.label
+  );
+
+  const windowCountLabel = `${windows.length} pencere`;
+  return typeLabels.length === 0 ? windowCountLabel : `${typeLabels.join(', ')} · ${windowCountLabel}`;
 }
