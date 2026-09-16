@@ -437,6 +437,9 @@ bağlayınca kalkacak. Cihazda duman testiyle doğrulandı (aşağıda).
 - [ ] İlk oda eklenince durum `'measuring'` olur; **geri dönmez** (§7c-2/3), **testli**
 - [ ] "N ölçü eksik" hapı yerinde kalır (FAZ0 §7j)
 - [ ] "Siparişi Tamamla" için boş bırakılan yer **hâlâ boş kalır** — yer tutucu konmaz (§8)
+- [ ] Ekranın navigasyon koruması: seçili sipariş yokken ekran açılmaz (§8). 1c-1 saf `canOpenMeasurementScreen()`i hazırladı, kural kafadan yazılmaz
+- [ ] **1c-1'in aynası kaldırılır (borç ödemesi, contract §6b).** `state.rooms` artık `orders`ın kopyası değil, ondan TÜRETİLİR; `syncOrderRooms` ve ikili yazım gider. 1c-1'de ertelenmişti çünkü ekran dosyalarına dokunmak gerekiyordu — bu turda zaten dokunuluyor. **Store'un adı değişmez** (`measurementStore` doğru ad, PM kararı §6b); iş yeniden adlandırma değil, tek kaynağa dönüş
+- [ ] **Geçici köprü ölür:** `demoOrderContext.ts` tamamen kalkar — hem `useEnsureDemoOrderSelected()` kancası (1c-1'de derin bağlantı çalışsın diye eklendi) hem `demoOrderContext.customerName` sabiti ("Kazım Yıldırım", G10d'den kalma). İkisinin de yerini gerçek sipariş bağlamı alır. `MeasurementScreen`de bu dosyadan kalan tek bir import bırakılmaz
 
 ### 1c-4 — Bitiş çizgisi (contract §3)
 

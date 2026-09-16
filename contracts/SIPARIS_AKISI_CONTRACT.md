@@ -220,6 +220,53 @@ Kurallar:
   eylemlerin sipariş değişince tutarlı kalması testlenir (FAZ0 §7m G10b: geri
   al/ileri al oda başına; sipariş değişince yığın karışmamalı).
 
+### 6b. Tur 1c-1 — store kararı ve PM doğrulaması (2026-09-16, `5ba6653`)
+
+**Dev'in store kararı KABUL EDİLDİ:** `customerStore` ayrı kalır, `Order` +
+`Room` `measurementStore`a girer, `orderStore` açılmaz. Gerekçe (müşteri CRUD'u
+oda/pencere mutasyonundan bağımsız bir yaşam döngüsü; sipariş bu hiyerarşiye
+yalnız bir üst indeks ekliyor) sağlam, tam hâli `TASK.md` 1c-1 altında.
+
+**PM doğrulaması (cihazda, soğuk açılış, `perdeapp://measurement`).** Oda
+eklendi ("Ölçü alınıyor · Oda 1") · Düz Pencere eklendi, "2 ölçü eksik" ve
+`?` yer tutucuları doğru · tuş takımıyla `180` girildi → "1 ölçü eksik",
+panelde 180 · **Geri Al** değeri `?`'e döndürdü ve "2 ölçü eksik" geri geldi
+· **İleri Al** 180'i geri getirdi. Yani **oda başına geçmiş yığını sipariş
+kapsamı altında bozulmadı** — bu turun en riskli parçasıydı. Türkçe büyük harf
+etiketleri ("GENİŞLİK PARÇALARI", "YÜKSEKLİKLER") yerinde. 308 test geçiyor
+(294'ten), `tsc` temiz.
+
+**Düzeltilen bir gerekçe — ayna bir BORÇTUR, tek doğruluk kaynağı değildir.**
+Dev'in notu "ayrı store'larda yaşasaydı aynı veri iki yerde depolanırdı" diyor
+ve bundan kaçındığını ima ediyor; **uygulama tam olarak bunu yapıyor.**
+`Room[]` iki yerde duruyor: `orders[i].rooms` ve `state.rooms`. Tek store
+içinde ve tek `set()` çağrısında yazılıyor olması bunu "tek kaynak" yapmaz,
+yalnız **senkron penceresini daraltır**. Kabul ediliyor çünkü:
+- senkron TEK yerden akıyor (`mutate()` + oda düzeyi eylemlerdeki açık
+  `syncOrderRooms` çağrıları), dağınık değil;
+- aynanın senkronluğunu doğrulayan bir test var ("ayna gerçekten senkron");
+- temiz alternatif (`rooms`u `orders`tan TÜRETMEK) 8 ekran dosyasına dokunmayı
+  gerektiriyordu, bu tur ekran dosyası açmıyordu.
+
+**Ama borç olarak kayıtlıdır ve ödeme tarihi 1c-3'tür** (aşağıda, kutusu
+açıldı). Risk somut: `mutate`/`syncOrderRooms` dışından `rooms` yazan herhangi
+bir gelecek kod yolu aynayı **sessizce** kaydırır — testler o yolu bilmediği
+için yakalamaz.
+
+**Store'un adı DEĞİŞMİYOR — PM kararı, dev'in sorusuna cevap.** Dev "isim ve
+olası bölünme 1c-3'te PM'e sorulacak" diye bıraktı. Cevap: `measurementStore`
+adı **doğru kalıyor**, 8 dosyada import değiştirmek için churn üretilmez. Ad
+zaten ölçü alanının tamamını tarif ediyor (sipariş → oda → pencere → ölçü).
+Asıl sorun isim değil **ayna**; 1c-3'te çözülecek olan o.
+
+**İleriye dönük kısıt (SQLite turu için, şimdi uygulanmaz).** Bu tipler RAM
+tipleri; SQLite şeması kendi turunda yazılacak. O tur şunu **baştan**
+sağlamalı, sonradan eklemek göç yazdırır: kimlikler uuid (auto-increment
+`INTEGER` değil — iki cihazda çakışır) · her satırda kiracı kimliği (uygulama
+çok kiracılı hedefleniyor) · `updated_at` · silme "satırı yok et" değil
+işaretle (yoksa senkron "karşıda yok" ile "silindi"yi ayıramaz). `Order.id`
+zaten `string`/uuid, doğru ayaktayız.
+
 ## 7. Ekranlar
 
 **Ortak kurallar.** Renk ve tipografi `tailwind.config.js` token'larından gelir;
