@@ -173,6 +173,27 @@ alanıyla elle switch (native bağımlılık yok ama yukarıdaki üç madde).
 - Ekran arası geçiş animasyonu ve geri tuşu çalışır.
 - **Tur 0'da başka hiçbir şey yapılmaz.** Yeni ekran yazılmaz.
 
+### 5b. iPad'de donanım geri tuşu YOKTUR (PM, 2026-09-16)
+
+§5'in geri tuşu gerekçesi baştan sona **Android donanım tuşu** üzerine kurulu
+("Android donanım geri tuşu şu an uygulamadan çıkıyor... router bunu hazır
+getirir"). Hedef 2026-09-15'te **iOS/iPad önceliğe** dönünce bu çerçeve eksik
+kaldı — iPad'de donanım geri tuşu **yok**. Sonuçları:
+
+- **Ekrandaki geri düğmesi süs değil, iPad'de TEK çıkış yolu.** §8'in "üst
+  barın solunda 48x48 geri düğmesi" maddesi artık isteğe bağlı bir incelik
+  değil, iPad'de ekranın kilitlenmemesinin şartı. Sahibi bunu bağımsız olarak
+  fark edip sordu (2026-09-16); zaten contract'ta yazılıydı, teyit edildi.
+- **iOS'un karşılığı kenardan kaydırma** (edge swipe). Expo Router'ın native
+  stack'i bunu hazır verir, **elle yazılmaz**; ama ekran `gestureEnabled`
+  kapatırsa sessizce kaybolur. Kapatılmaz.
+- **Kabul kriterleri iki platformda ayrı okunur.** Tur 1b'nin kapattığı
+  "donanım geri tuşu detaydan listeye döner, kökte uygulamadan çıkar" kriteri
+  **Android kriteridir**. iPad doğrulaması geldiğinde karşılığı: ekrandaki geri
+  düğmesi + kenardan kaydırma çalışır, kökte kaydırma bir şey yapmaz (iOS'ta
+  uygulamadan çıkış diye bir şey yok, olmaması doğrudur).
+- Donanım geri tuşu desteği **kaldırılmaz** — Android da çıkacak.
+
 ## 6. Veri tipleri — önce tip, sonra ekran
 
 FAZ0 §2'nin kuralı aynen: ekran state'i tiplerden türer, tersi değil. Adlar

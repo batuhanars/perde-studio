@@ -431,7 +431,7 @@ bağlayınca kalkacak. Cihazda duman testiyle doğrulandı (aşağıda).
 
 ### 1c-3 — Ölçü ekranı sipariş bağlamına girer (contract §8)
 
-- [ ] Üst barın solunda geri düğmesi (48x48, §7b ile aynı) → müşteri detayı; donanım geri tuşu **aynı** işi yapar
+- [ ] Üst barın solunda geri düğmesi (48x48, §7b ile aynı) → müşteri detayı (sipariş listesi orada yaşıyor, ayrı bir "sipariş ekranı" yok). **iPad'de bu TEK çıkış yolu** — donanım geri tuşu yok (§5b). Android'de donanım tuşu da aynı işi yapar; iOS'ta kenardan kaydırma açık bırakılır (`gestureEnabled` kapatılmaz)
 - [ ] Başlık gerçek müşteri adı, 22 (G10g'de düzeltilen boyut korunur)
 - [ ] Alt satır: "Sipariş #N · Ölçü alınıyor · <oda adı>" — Faz 0'ın sabit "Kazım Yıldırım"ı gider
 - [ ] İlk oda eklenince durum `'measuring'` olur; **geri dönmez** (§7c-2/3), **testli**
