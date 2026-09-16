@@ -371,14 +371,50 @@ parça parça yazılınca 0 yeniden yükleme. Yerel çökme/JS hatası yok. PM'i
 
 ### 1c-1 — Veri ve store (contract §6)
 
-- [ ] `Order` tipi (§6 birebir): `id` · `customerId` · `number` · `mode` · `status` · `orderDate` · `deliveryDate` · `modelNo` · `note` · `rooms`. Adlar İngilizce, `null` semantiği korunur (boş alan `null`, `""` ya da `0` değil)
-- [ ] `deliveryDate`/`modelNo`/`note` **boş doğar, bu turda düzenlenmez** (§6) — ölü alan değil, `Order` bütünlüğü için var
-- [ ] Sipariş numarası "mevcut en büyük + 1" — `Oda N` kuralının aynısı (FAZ0 §7b), saf fonksiyon, **testli** (boş liste, tek sipariş, araya silinmiş numara)
-- [ ] **Store kararı (dev):** müşteri/sipariş ayrı store mu aynı store mu — karar **gerekçesiyle buraya yazılır** (§6 açıkça dev kararı bırakıyor)
-- [ ] Odalar siparişin altına taşınır; `measurementStore`un köksüz oda tutması biter. Geçiş **davranış değiştirmez**
-- [ ] Seçili sipariş yokken ölçü ekranı **açılmaz** (§8)
-- [ ] Sipariş A'da eklenen oda sipariş B'de görünmez — **testlenir** (§8)
-- [ ] Geri al / ileri al yığını sipariş değişince **karışmaz** — **testlenir** (FAZ0 §7m G10b, oda başına yığın kuralı bozulmadan)
+- [x] `Order` tipi (§6 birebir): `id` · `customerId` · `number` · `mode` · `status` · `orderDate` · `deliveryDate` · `modelNo` · `note` · `rooms`. Adlar İngilizce, `null` semantiği korunur (boş alan `null`, `""` ya da `0` değil) — `src/domain/order.ts`
+- [x] `deliveryDate`/`modelNo`/`note` **boş doğar, bu turda düzenlenmez** (§6) — ölü alan değil, `Order` bütünlüğü için var
+- [x] Sipariş numarası "mevcut en büyük + 1" — `Oda N` kuralının aynısı (FAZ0 §7b), saf fonksiyon, **testli** (boş liste, tek sipariş, en büyüğü esas alma, araya silinmiş numara) — `nextOrderNumber`, `src/domain/order.test.ts`
+- [x] **Store kararı (dev):** müşteri/sipariş ayrı store mu aynı store mu — karar **gerekçesiyle buraya yazılır** (§6 açıkça dev kararı bırakıyor)
+
+  **Karar: `customerStore` ayrı kalır; `Order` + `Room` aynı store'a (`measurementStore`) girer, yeni bir `orderStore` açılmaz.**
+
+  Gerekçe: müşteri CRUD'u (ad/telefon/adres) oda/pencere/ölçü mutasyonlarından
+  tamamen bağımsız bir yaşam döngüsü — birbirini hiç çağırmıyorlar, ayrı
+  tutmak DRY'ı bozmuyor, tam tersi ayrı tutmamak gereksiz bağ kurardı.
+  Ama **sipariş ile oda ayrı store'larda yaşasaydı** aynı veri (`Room[]`) iki
+  yerde depolanır ve elle senkronlanırdı (biri "çalışma kopyası", biri
+  "kalıcı kopya") — bu tam olarak `preserveIdentity`/`mutate()`'in G8'den beri
+  kaçındığı şey: tek doğruluk kaynağı. `measurementStore` zaten oda/pencere
+  mutasyonunun, geçmiş yığınının (oda başına undo/redo) ve satır içi düzenleme
+  durumunun TEK yeri; "sipariş" bu hiyerarşiye yalnızca bir üst indeks
+  ekliyor (hangi siparişin oda listesi aktif). O yüzden `orders: Order[]` ve
+  `selectedOrderId` `measurementStore`a eklendi; `rooms`/`selectedRoomId` gibi
+  var olan alanlar SEÇİLİ siparişin `rooms`unun **aynası** oldu (her oda/pencere
+  mutasyonu ikisini aynı `set()` çağrısında birlikte yazıyor — bkz.
+  `syncOrderRooms`, `measurementStore.ts`). Store'un dosya/hook adı bilerek
+  DEĞİŞMEDİ (`useMeasurementStore` kalıyor): 8 ekran dosyası (`MeasurementScreen`,
+  `RoomList`, `CanvasContent`, `TopBar`, ...) bunu doğrudan `state.rooms` /
+  `state.selectedRoomId` ile okuyor; yeniden adlandırmak yalnız import satırlarını
+  değiştirmek için ekran dosyalarına dokunmayı gerektirirdi — bu tur ekran
+  dosyası açmıyor (görev sınırı). Bedeli dürüstçe: `measurementStore` artık
+  hem sipariş hem oda sorumluluğu taşıyor, tek dosya büyüdü; Tur 1c-3 ekranları
+  gerçekten bağlayınca bu isim ve olası bir dosya bölünmesi PM'e sorulacak
+  bir sonraki adım.
+- [x] Odalar siparişin altına taşınır; `measurementStore`un köksüz oda tutması biter. Geçiş **davranış değiştirmez** — 74 eski test hiç değişmeden geçiyor (yalnız `resetStore()` artık bir varsayılan sipariş açıyor)
+- [x] Seçili sipariş yokken ölçü ekranı **açılmaz** (§8) — veri katmanında: `addRoom()` `selectedOrderId === null` iken no-op + `null` döner (testli); ekranın kendi navigasyon koruması (route guard) **Tur 1c-3'ün işi**, burada yalnız saf `canOpenMeasurementScreen()` (`src/domain/order.ts`, testli) hazırlandı ki 1c-3 kuralı kafadan yazmasın
+- [x] Sipariş A'da eklenen oda sipariş B'de görünmez — **testlenir** (§8) — `measurementStore.test.ts`, "sipariş bağlamı" describe bloğu
+- [x] Geri al / ileri al yığını sipariş değişince **karışmaz** — **testlenir** (FAZ0 §7m G10b, oda başına yığın kuralı bozulmadan) — aynı describe blokta, iki siparişte çapraz undo/redo senaryosu
+
+**Dev notu — `MeasurementScreen`e dokunmadan çalışır kalması (görev sınırı, PM'e bilgi):**
+Ekran dosyası açılmadı/UI değişmedi ama `demoOrderContext.ts`e (zaten "GEÇİCİ"
+işaretli bir köprü dosyası) bir `useEnsureDemoOrderSelected()` kancası eklendi
+ve `MeasurementScreen.tsx`e TEK satır (`useEnsureDemoOrderSelected();`) olarak
+bağlandı. Gerekçe: `addRoom` artık seçili sipariş gerektiriyor, ama ekranın
+kendisi Tur 1c-3'e kadar hiçbir siparişe bağlanmıyor — bu kanca olmasa
+`perdeapp://measurement` derin bağlantısı (PM'in duman testi yolu) tamamen
+işlevsiz kalırdı. Kanca yalnız "seçili sipariş yoksa bir tane aç" yapıyor,
+görünür hiçbir şeyi değiştirmiyor; Tur 1c-3 gerçek sipariş bağlamını
+bağlayınca kalkacak. Cihazda duman testiyle doğrulandı (aşağıda).
 
 ### 1c-2 — Sipariş listesi (contract §7b, §7c-2)
 

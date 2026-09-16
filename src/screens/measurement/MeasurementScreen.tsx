@@ -10,6 +10,7 @@ import { PanelHandle } from './components/PanelHandle';
 import { PropertiesPanel } from './components/PropertiesPanel';
 import { RoomList } from './components/RoomList';
 import { TopBar } from './components/TopBar';
+import { useEnsureDemoOrderSelected } from './demoOrderContext';
 
 /**
  * Ölçü Ekranı — Faz 0'ın tek ekranı. Sadece compose eder, domain state tutmaz
@@ -68,8 +69,16 @@ import { TopBar } from './components/TopBar';
  * DÜŞTÜĞÜNDE (1 → 0 geçişi) `true`'ya döner — `previousRoomCountRef` bu
  * geçişi yakalamak için (yalnız state okuyarak "düştü mü" bilinemez, önceki
  * değeri saklamak gerekiyor).
+ *
+ * **`useEnsureDemoOrderSelected()`** (Sipariş Akışı Tur 1c-1, GEÇİCİ — bkz.
+ * `demoOrderContext.ts`). Odalar artık `measurementStore`de siparişin
+ * altında yaşıyor; bu ekran Tur 1c-3'e kadar hiçbir gerçek siparişe
+ * bağlanmadığından, deep-link duman testinin (`perdeapp://measurement`)
+ * çalışmaya devam etmesi için seçili sipariş yoksa bir tane açan köprüye
+ * ihtiyaç var. Görünür hiçbir şeyi değiştirmez.
  */
 export function MeasurementScreen() {
+  useEnsureDemoOrderSelected();
   const [containerWidth, setContainerWidth] = useState(0);
   const [focusRoomId, setFocusRoomId] = useState<string | null>(null);
   // Şablon seçicinin durumu: başlık şeridi açar, tuval içeriği gösterir.

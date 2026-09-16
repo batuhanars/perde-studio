@@ -3,6 +3,7 @@ import { create } from 'zustand';
 
 import { reconcileHeightPoints } from '../domain/heightPoint';
 import { toggleMark as toggleMarkInList } from '../domain/mark';
+import { nextOrderNumber, type Order } from '../domain/order';
 import { createProductLayer, reconcileProductLayers } from '../domain/product';
 import { createSegmentsForTemplate } from '../domain/template';
 import type {
@@ -63,17 +64,62 @@ interface RoomHistory {
 const HISTORY_LIMIT = 50;
 
 interface MeasurementStore {
+  /**
+   * Siparişler (Sipariş Akışı Tur 1c, contract §6). Her siparişin kendi
+   * `rooms`u vardır — bu artık odaların TEK kalıcı yeri; `rooms` alanı
+   * (aşağıda) yalnız SEÇİLİ siparişin odalarının aynası (bkz. o alanın kendi
+   * JSDoc'u). `measurementStore`un odaları köksüz tutan eski hâli (Faz 0)
+   * burada bitiyor.
+   */
+  orders: Order[];
+  /** Hangi siparişin ölçü ekranında açık olduğu. `null` = hiçbiri (contract §8: ekran açılmaz). */
+  selectedOrderId: string | null;
+  /**
+   * SEÇİLİ siparişin oda listesinin AYNASI — `orders.find(selectedOrderId)?.rooms`
+   * ile her zaman birebir aynı tutulur (oda/pencere mutasyonu yapan her eylem
+   * ikisini birden, aynı `set()` çağrısında yazar). Alan adı ve şekli Faz
+   * 0'dan bilerek DEĞİŞMEDİ: `MeasurementScreen`, `RoomList`, `CanvasContent`
+   * gibi ekran dosyaları bunu doğrudan okuyor; onları değiştirmeden (bu tur
+   * yalnız veri + store) geçişin "davranış değiştirmez" şartını karşılamanın
+   * yolu bu ayna deseni. Sipariş değişince (`selectOrder`) ayna o siparişin
+   * kendi `rooms`una göre yeniden kurulur — başka siparişin odası asla
+   * sızmaz (contract §8: "sipariş A'nın odası sipariş B'de görünmez").
+   */
   rooms: Room[];
   selectedRoomId: string | null;
   /** Tuvalde hangi pencerenin seçili olduğu (G5a, contract §7g). Sağ panel bunu gösterir. */
   selectedWindowId: string | null;
   /**
+   * Yeni sipariş oluşturur (contract §7c: numara mevcut en büyük + 1, mod
+   * her zaman `'detailed'`, durum `'draft'`, `orderDate` bugün, F1-4
+   * alanları `null` doğar) ve onu seçili yapar — yeni siparişin oda listesi
+   * boş olduğu için `rooms` aynası da boşa döner. Yeni siparişin id'sini
+   * döndürür.
+   */
+  createOrder: (customerId: string) => string;
+  /**
+   * Ölçü ekranının bağlamını başka bir siparişe çevirir: `rooms` aynası o
+   * siparişin kendi odalarına, `selectedRoomId` o siparişin ilk odasına (yoksa
+   * `null`) döner, `selectedWindowId` sıfırlanır (başka siparişin penceresi
+   * seçili kalmasın). Açık satır içi ad düzenlemesi varsa önce commit edilir
+   * (`selectRoom`deki tek çıkış noktası kuralıyla aynı). Eşleşen sipariş
+   * yoksa sessizce hiçbir şey yapmaz.
+   */
+  selectOrder: (id: string) => void;
+  /**
    * Yeni oda ekler, adını kendisi üretir (`Oda N`) ve seçili yapar. Yeni odanın
    * id'sini döndürür — ekran bunu isim alanını odaklamak için kullanır (contract
    * §7b: ekleme sonrası isim alanı otomatik odaklanır). Odaklanma sinyali
    * store'da tutulmaz, bu yalnız çağırana bir dönüş değeri.
+   *
+   * **Seçili sipariş yoksa no-op, `null` döner** (contract §8: "seçili
+   * sipariş yokken ekran açılmaz" — ekranın kendisi bu kuralı henüz
+   * uygulamıyor olsa da, data katmanı odanın nereye ait olacağını bilmeden
+   * oda oluşturmaz). `MeasurementScreen`in tek çağıranı `focusRoomId`i zaten
+   * `string | null` tutuyor, bu yüzden dönüş tipi genişlemesi ekran
+   * tarafında bir değişiklik gerektirmiyor.
    */
-  addRoom: () => string;
+  addRoom: () => string | null;
   /** Odayı siler. Silinen oda seçiliyse, kalan ilk oda seçilir; kalan yoksa seçim boşalır. */
   removeRoom: (id: string) => void;
   selectRoom: (id: string) => void;
@@ -239,6 +285,18 @@ function reindex<T extends { sortIndex: number }>(items: T[]): T[] {
     items,
     items.map((item, index) => (item.sortIndex === index ? item : { ...item, sortIndex: index }))
   );
+}
+
+/**
+ * `rooms` aynasındaki değişikliği ilgili siparişin kendi `rooms`una yazar
+ * (Sipariş Akışı Tur 1c, contract §6 — bkz. `MeasurementStore.rooms`in
+ * JSDoc'u). `orderId` `null` ise (savunma: oda mutasyonu seçili sipariş
+ * olmadan tetiklenmemeli, ama çağıranlar zaten `addRoom` gibi giriş
+ * noktalarında bunu koruyor) `orders` olduğu gibi döner.
+ */
+function syncOrderRooms(orders: Order[], orderId: string | null, rooms: Room[]): Order[] {
+  if (orderId === null) return orders;
+  return orders.map((order) => (order.id === orderId ? { ...order, rooms } : order));
 }
 
 /** `Oda N` adlarını yakalar. Elle adlandırılmış odalar (`Salon`) eşleşmez. */
@@ -475,11 +533,17 @@ export const useMeasurementStore = create<MeasurementStore>((set, get) => {
       const nextRooms = patch.rooms ?? state.rooms;
       if (nextRooms === state.rooms) return patch;
 
+      // Ayna → sipariş: `rooms` değiştiyse seçili siparişin kendi listesine
+      // de aynı anda yazılır (Sipariş Akışı Tur 1c, contract §6 — bkz.
+      // `MeasurementStore.rooms`in JSDoc'u). Geçmiş yığınından BAĞIMSIZ: oda
+      // seçili olmasa bile (savunma dalı aşağıda) sipariş senkronu çalışır.
+      const orders = syncOrderRooms(state.orders, state.selectedOrderId, nextRooms);
+
       const roomId = state.selectedRoomId;
-      if (roomId === null) return patch; // savunma: oda içi eylem seçili oda olmadan tetiklenmemeli
+      if (roomId === null) return { ...patch, orders }; // savunma: oda içi eylem seçili oda olmadan tetiklenmemeli
 
       const previousRoom = state.rooms.find((room) => room.id === roomId);
-      if (previousRoom === undefined) return patch; // savunma: id eşleşmiyor
+      if (previousRoom === undefined) return { ...patch, orders }; // savunma: id eşleşmiyor
 
       const snapshot: RoomHistorySnapshot = { room: previousRoom, selectedWindowId: state.selectedWindowId };
       const roomHistory = state.historyByRoom[roomId] ?? { past: [], future: [] };
@@ -487,6 +551,7 @@ export const useMeasurementStore = create<MeasurementStore>((set, get) => {
 
       return {
         ...patch,
+        orders,
         historyByRoom: {
           ...state.historyByRoom,
           [roomId]: {
@@ -499,6 +564,8 @@ export const useMeasurementStore = create<MeasurementStore>((set, get) => {
   }
 
   return {
+  orders: [],
+  selectedOrderId: null,
   rooms: [],
   selectedRoomId: null,
   selectedWindowId: null,
@@ -507,7 +574,50 @@ export const useMeasurementStore = create<MeasurementStore>((set, get) => {
   editingRoomDraft: '',
   editingRoomSelectAll: false,
 
+  createOrder: (customerId) => {
+    get().commitEditingRoomName();
+    const id = newId();
+    set((state) => {
+      const order: Order = {
+        id,
+        customerId,
+        number: nextOrderNumber(state.orders),
+        mode: 'detailed',
+        status: 'draft',
+        orderDate: new Date().toISOString(),
+        deliveryDate: null,
+        modelNo: null,
+        note: null,
+        rooms: [],
+      };
+      return {
+        orders: [...state.orders, order],
+        selectedOrderId: id,
+        rooms: [],
+        selectedRoomId: null,
+        selectedWindowId: null,
+      };
+    });
+    return id;
+  },
+
+  selectOrder: (id) => {
+    get().commitEditingRoomName();
+    set((state) => {
+      const order = state.orders.find((candidate) => candidate.id === id);
+      if (order === undefined) return {}; // savunma: id eşleşmiyor
+      return {
+        selectedOrderId: id,
+        rooms: order.rooms,
+        selectedRoomId: order.rooms[0]?.id ?? null,
+        selectedWindowId: null,
+      };
+    });
+  },
+
   addRoom: () => {
+    const selectedOrderId = get().selectedOrderId;
+    if (selectedOrderId === null) return null; // contract §8: sipariş seçili değilken oda oluşmaz
     // Başka bir odanın satır içi ad düzenlemesi açıksa önce commit edilir
     // (G10l-2, contract §7m: "başka odayı seçme" kapatan olaylardan biri —
     // yeni oda ekleme de seçimi değiştirir, `selectRoom`la aynı kural).
@@ -521,9 +631,11 @@ export const useMeasurementStore = create<MeasurementStore>((set, get) => {
         name: nextRoomName(state.rooms.map((room) => room.name)),
         windows: [],
       };
+      const rooms = reindex([...state.rooms, newRoom]);
       return {
-        rooms: reindex([...state.rooms, newRoom]),
+        rooms,
         selectedRoomId: newRoom.id,
+        orders: syncOrderRooms(state.orders, selectedOrderId, rooms),
       };
     });
     return id;
@@ -544,6 +656,7 @@ export const useMeasurementStore = create<MeasurementStore>((set, get) => {
       const wasEditing = state.editingRoomId === id;
       return {
         rooms: remaining,
+        orders: syncOrderRooms(state.orders, state.selectedOrderId, remaining),
         selectedRoomId: removedWasSelected ? (remaining[0]?.id ?? null) : state.selectedRoomId,
         historyByRoom: restHistory,
         editingRoomId: wasEditing ? null : state.editingRoomId,
@@ -566,14 +679,18 @@ export const useMeasurementStore = create<MeasurementStore>((set, get) => {
     const normalizedName = normalizeRoomName(name);
     if (normalizedName === null) return; // bos/yalniz-bosluk: mevcut ad korunur, degisiklik yok
     // Ham `set` — yeniden adlandırma geçmişe girmez (G10b).
-    set((state) => ({
-      rooms: preserveIdentity(
+    set((state) => {
+      const rooms = preserveIdentity(
         state.rooms,
         state.rooms.map((room) =>
           room.id === id && room.name !== normalizedName ? { ...room, name: normalizedName } : room
         )
-      ),
-    }));
+      );
+      return {
+        rooms,
+        orders: syncOrderRooms(state.orders, state.selectedOrderId, rooms),
+      };
+    });
   },
 
   beginEditingRoomName: (id, selectAll) => {
@@ -728,8 +845,10 @@ export const useMeasurementStore = create<MeasurementStore>((set, get) => {
       if (currentRoom === undefined) return {}; // savunma: oda gitmis olmamali
 
       const currentSnapshot: RoomHistorySnapshot = { room: currentRoom, selectedWindowId: state.selectedWindowId };
+      const rooms = preserveIdentity(state.rooms, state.rooms.map((room) => (room.id === roomId ? previous.room : room)));
       return {
-        rooms: preserveIdentity(state.rooms, state.rooms.map((room) => (room.id === roomId ? previous.room : room))),
+        rooms,
+        orders: syncOrderRooms(state.orders, state.selectedOrderId, rooms),
         selectedWindowId: previous.selectedWindowId,
         historyByRoom: {
           ...state.historyByRoom,
@@ -753,8 +872,10 @@ export const useMeasurementStore = create<MeasurementStore>((set, get) => {
       if (currentRoom === undefined) return {}; // savunma: oda gitmis olmamali
 
       const currentSnapshot: RoomHistorySnapshot = { room: currentRoom, selectedWindowId: state.selectedWindowId };
+      const rooms = preserveIdentity(state.rooms, state.rooms.map((room) => (room.id === roomId ? next.room : room)));
       return {
-        rooms: preserveIdentity(state.rooms, state.rooms.map((room) => (room.id === roomId ? next.room : room))),
+        rooms,
+        orders: syncOrderRooms(state.orders, state.selectedOrderId, rooms),
         selectedWindowId: next.selectedWindowId,
         historyByRoom: {
           ...state.historyByRoom,

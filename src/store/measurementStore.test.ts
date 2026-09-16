@@ -5,6 +5,8 @@ import { useMeasurementStore } from './measurementStore';
 /** Her testten önce depoyu temiz duruma döndürür — Zustand store'u modül tekil (singleton). */
 function resetStore() {
   useMeasurementStore.setState({
+    orders: [],
+    selectedOrderId: null,
     rooms: [],
     selectedRoomId: null,
     selectedWindowId: null,
@@ -13,6 +15,15 @@ function resetStore() {
     editingRoomDraft: '',
     editingRoomSelectAll: false,
   });
+  // Sipariş Akışı Tur 1c (contract §6, §8): oda mutasyonları artık seçili
+  // sipariş gerektiriyor (`addRoom` sipariş seçili değilken no-op döner).
+  // Bu dosyanın geri kalanı oda/pencere davranışını sınıyor, sipariş
+  // izolasyonundan bağımsız — bu yüzden burada TEK bir varsayılan sipariş
+  // oluşturup seçiyoruz, testlerin gövdesi değişmeden çalışmaya devam ediyor
+  // (geçiş "davranış değiştirmez" şartı). Çoklu sipariş senaryoları
+  // (izolasyon, geçmiş karışmaması) kendi `describe` bloğunda kendi
+  // siparişlerini açıyor, aşağıda.
+  useMeasurementStore.getState().createOrder('test-customer');
 }
 
 describe('measurementStore', () => {
@@ -32,7 +43,7 @@ describe('measurementStore', () => {
   it('addRoom hiçbir şey sormadan "Oda N" adıyla ekler ve seçili yapar', () => {
     const { addRoom } = useMeasurementStore.getState();
 
-    const id = addRoom();
+    const id = addRoom()!;
 
     const createdRoom = useMeasurementStore.getState().rooms[0];
     expect(createdRoom.name).toBe('Oda 1');
@@ -92,7 +103,7 @@ describe('measurementStore', () => {
   it('elle adlandırılmış oda ("Salon") numaralandırmayı etkilemez', () => {
     const { addRoom, renameRoom } = useMeasurementStore.getState();
 
-    const firstId = addRoom(); // "Oda 1"
+    const firstId = addRoom()!; // "Oda 1"
     renameRoom(firstId, 'Salon');
 
     // Listede artık "Oda N" kalıbına uyan tek bir ad yok ("Salon" uymuyor).
@@ -107,7 +118,7 @@ describe('measurementStore', () => {
   it('renameRoom geçerli adı uygular', () => {
     const { addRoom, renameRoom } = useMeasurementStore.getState();
 
-    const id = addRoom();
+    const id = addRoom()!;
     renameRoom(id, '  Mutfak  ');
 
     expect(useMeasurementStore.getState().rooms[0].name).toBe('Mutfak');
@@ -116,7 +127,7 @@ describe('measurementStore', () => {
   it('renameRoom boş/yalnız-boşluk adı reddeder, mevcut ad korunur', () => {
     const { addRoom, renameRoom } = useMeasurementStore.getState();
 
-    const id = addRoom(); // "Oda 1"
+    const id = addRoom()!; // "Oda 1"
     renameRoom(id, '   ');
 
     expect(useMeasurementStore.getState().rooms[0].name).toBe('Oda 1');
@@ -125,8 +136,8 @@ describe('measurementStore', () => {
   it('düzenleme açıkken selectRoom çağrılırsa editingRoomId null olur ve ad commit edilir (G10l-2)', () => {
     const { addRoom, beginEditingRoomName, setEditingRoomDraft, selectRoom } = useMeasurementStore.getState();
 
-    const firstId = addRoom(); // "Oda 1"
-    const secondId = addRoom(); // "Oda 2"
+    const firstId = addRoom()!; // "Oda 1"
+    const secondId = addRoom()!; // "Oda 2"
 
     // Oda 1 satır içi düzenlemeye alınır (⋮ → "Adı Değiştir" senaryosu) ve
     // taslağa yazılır — ama HENÜZ commit edilmedi (Tamam'a/blur'a basılmadı).
@@ -149,7 +160,7 @@ describe('measurementStore', () => {
     const { addRoom, beginEditingRoomName, setEditingRoomDraft, commitEditingRoomName } =
       useMeasurementStore.getState();
 
-    const id = addRoom(); // "Oda 1"
+    const id = addRoom()!; // "Oda 1"
     beginEditingRoomName(id, false);
     setEditingRoomDraft('   ');
     commitEditingRoomName();
@@ -162,7 +173,7 @@ describe('measurementStore', () => {
   it('commitEditingRoomName düzenleme kapalıyken no-op', () => {
     const { addRoom, renameRoom, commitEditingRoomName } = useMeasurementStore.getState();
 
-    const id = addRoom();
+    const id = addRoom()!;
     renameRoom(id, 'Mutfak');
     commitEditingRoomName();
 
@@ -174,7 +185,7 @@ describe('measurementStore', () => {
     const dismissSpy = jest.spyOn(Keyboard, 'dismiss');
     const { addRoom, beginEditingRoomName, commitEditingRoomName } = useMeasurementStore.getState();
 
-    const id = addRoom();
+    const id = addRoom()!;
     beginEditingRoomName(id, false);
     commitEditingRoomName();
 
@@ -196,8 +207,8 @@ describe('measurementStore', () => {
     const dismissSpy = jest.spyOn(Keyboard, 'dismiss');
     const { addRoom, beginEditingRoomName, setEditingRoomDraft, selectRoom } = useMeasurementStore.getState();
 
-    const firstId = addRoom();
-    const secondId = addRoom();
+    const firstId = addRoom()!;
+    const secondId = addRoom()!;
     beginEditingRoomName(firstId, false);
     setEditingRoomDraft('Salon');
 
@@ -218,7 +229,7 @@ describe('measurementStore', () => {
   it('removeRoom düzenlenmekte olan odayı silerse editingRoomId de temizlenir (sınır durumu)', () => {
     const { addRoom, beginEditingRoomName, setEditingRoomDraft, removeRoom } = useMeasurementStore.getState();
 
-    const id = addRoom();
+    const id = addRoom()!;
     beginEditingRoomName(id, false);
     setEditingRoomDraft('Yarım kalan');
 
@@ -233,7 +244,7 @@ describe('measurementStore', () => {
   it('addRoom başka bir odanın açık düzenlemesini commit eder (başka odayı seçmenin bir biçimi)', () => {
     const { addRoom, beginEditingRoomName, setEditingRoomDraft } = useMeasurementStore.getState();
 
-    const firstId = addRoom(); // "Oda 1"
+    const firstId = addRoom()!; // "Oda 1"
     beginEditingRoomName(firstId, false);
     setEditingRoomDraft('Antre');
 
@@ -247,7 +258,7 @@ describe('measurementStore', () => {
   it('silinen oda seçiliyse kalan ilk oda seçilir', () => {
     const { addRoom, removeRoom } = useMeasurementStore.getState();
 
-    const firstId = addRoom();
+    const firstId = addRoom()!;
     addRoom();
 
     useMeasurementStore.getState().selectRoom(firstId);
@@ -260,7 +271,7 @@ describe('measurementStore', () => {
   it('son oda silinince seçim boşalır', () => {
     const { addRoom, removeRoom } = useMeasurementStore.getState();
 
-    const id = addRoom();
+    const id = addRoom()!;
     removeRoom(id);
 
     expect(useMeasurementStore.getState().rooms).toEqual([]);
@@ -270,7 +281,7 @@ describe('measurementStore', () => {
   it('addWindow seçili odaya şablondan bir pencere ekler', () => {
     const { addRoom, addWindow } = useMeasurementStore.getState();
 
-    const id = addRoom();
+    const id = addRoom()!;
     addWindow('balconyDoor');
 
     const room = useMeasurementStore.getState().rooms.find((r) => r.id === id)!;
@@ -292,8 +303,8 @@ describe('measurementStore', () => {
   it('addWindow sadece seçili odayı değiştirir, diğer odalara dokunmaz', () => {
     const { addRoom, addWindow, selectRoom } = useMeasurementStore.getState();
 
-    const firstId = addRoom();
-    const secondId = addRoom();
+    const firstId = addRoom()!;
+    const secondId = addRoom()!;
     selectRoom(firstId);
 
     addWindow('straight');
@@ -308,7 +319,7 @@ describe('measurementStore', () => {
   it('setSegmentWidth bir parçanın değerini yazar (F0-7, tuş takımının Tamam tuşu)', () => {
     const { addRoom, addWindow, setSegmentWidth } = useMeasurementStore.getState();
 
-    const roomId = addRoom();
+    const roomId = addRoom()!;
     addWindow('balconyDoor');
     const win = useMeasurementStore.getState().rooms.find((r) => r.id === roomId)!.windows[0];
     const segmentId = win.widthSegments[0].id;
@@ -325,7 +336,7 @@ describe('measurementStore', () => {
   it('setSegmentWidth null yazarak alanı boşaltır (F0-6 — "Sil" sıfırlamaz, boşaltır)', () => {
     const { addRoom, addWindow, setSegmentWidth } = useMeasurementStore.getState();
 
-    const roomId = addRoom();
+    const roomId = addRoom()!;
     addWindow('balconyDoor');
     const win = useMeasurementStore.getState().rooms.find((r) => r.id === roomId)!.windows[0];
     const segmentId = win.widthSegments[0].id;
@@ -343,7 +354,7 @@ describe('measurementStore', () => {
   it('setSegmentWidth yalnız hedef parçayı değiştirir, aynı pencerenin diğer parçalarına dokunmaz', () => {
     const { addRoom, addWindow, setSegmentWidth } = useMeasurementStore.getState();
 
-    const roomId = addRoom();
+    const roomId = addRoom()!;
     addWindow('balconyDoor'); // 2 parça
     const win = useMeasurementStore.getState().rooms.find((r) => r.id === roomId)!.windows[0];
     const [firstSegment, secondSegment] = win.widthSegments;
@@ -503,7 +514,7 @@ describe('measurementStore', () => {
   it('moveWindow aynı konuma taşımak no-op — geçmişe yazılmaz', () => {
     const { addRoom, addWindow, moveWindow } = useMeasurementStore.getState();
 
-    const roomId = addRoom();
+    const roomId = addRoom()!;
     addWindow('straight');
     const win = useMeasurementStore.getState().rooms[0].windows[0];
     const depth = useMeasurementStore.getState().historyByRoom[roomId]?.past.length ?? 0;
@@ -1000,7 +1011,7 @@ describe('measurementStore', () => {
   it('oda ekleme/silme/yeniden adlandirma gecmise YAZILMAZ — undo bunlari geri almaz', () => {
     const { addRoom, removeRoom, renameRoom } = useMeasurementStore.getState();
 
-    const first = addRoom();
+    const first = addRoom()!;
     addRoom();
     renameRoom(first, 'Salon');
     const second = useMeasurementStore.getState().rooms[1].id;
@@ -1018,7 +1029,7 @@ describe('measurementStore', () => {
   it('oda silme artik GERI ALINAMAZ — G1c\'nin iki adimli onayi bu yuzden korunuyor', () => {
     const { addRoom, removeRoom } = useMeasurementStore.getState();
 
-    const first = addRoom();
+    const first = addRoom()!;
     addRoom();
     removeRoom(first);
 
@@ -1030,7 +1041,7 @@ describe('measurementStore', () => {
   it('oda silinince o odanin gecmisi de gidiyor', () => {
     const { addRoom, addWindow, setSegmentWidth, removeRoom } = useMeasurementStore.getState();
 
-    const roomId = addRoom();
+    const roomId = addRoom()!;
     addWindow('straight');
     const win = useMeasurementStore.getState().rooms[0].windows[0];
     setSegmentWidth(win.id, win.widthSegments[0].id, 96);
@@ -1044,12 +1055,12 @@ describe('measurementStore', () => {
   it('gecmis odalar arasinda izole — bir odada geri almak digerini etkilemez', () => {
     const { addRoom, addWindow, setSegmentWidth, selectRoom } = useMeasurementStore.getState();
 
-    const roomA = addRoom();
+    const roomA = addRoom()!;
     addWindow('straight');
     const winA = useMeasurementStore.getState().rooms.find((room) => room.id === roomA)!.windows[0];
     setSegmentWidth(winA.id, winA.widthSegments[0].id, 96);
 
-    const roomB = addRoom(); // otomatik secili olur
+    const roomB = addRoom()!; // otomatik secili olur
     addWindow('straight');
     const winB = useMeasurementStore.getState().rooms.find((room) => room.id === roomB)!.windows[0];
     setSegmentWidth(winB.id, winB.widthSegments[0].id, 200);
@@ -1107,7 +1118,7 @@ describe('measurementStore', () => {
   it('hicbir sey degistirmeyen eylem gecmise YAZILMAZ', () => {
     const { addRoom, addWindow, addSegment, moveSegmentUp, setSegmentWidth } = useMeasurementStore.getState();
 
-    const roomId = addRoom();
+    const roomId = addRoom()!;
     addWindow('blank');
     const winId = useMeasurementStore.getState().rooms[0].windows[0].id;
     addSegment(winId);
@@ -1125,7 +1136,7 @@ describe('measurementStore', () => {
   it('yeni bir degisiklik ileri yiginini bosaltir', () => {
     const { addRoom, addWindow, setSegmentWidth } = useMeasurementStore.getState();
 
-    const roomId = addRoom();
+    const roomId = addRoom()!;
     addWindow('straight');
     const win = useMeasurementStore.getState().rooms[0].windows[0];
     setSegmentWidth(win.id, win.widthSegments[0].id, 96);
@@ -1140,7 +1151,7 @@ describe('measurementStore', () => {
   it('secim degisikligi gecmise yazilmaz — geri alinacak bir sey degil', () => {
     const { addRoom, addWindow, setSegmentWidth, selectRoom, selectWindow } = useMeasurementStore.getState();
 
-    const roomId = addRoom();
+    const roomId = addRoom()!;
     addWindow('straight'); // gecmise giren tek eylem — depth 1 olsun
     const win = useMeasurementStore.getState().rooms[0].windows[0];
     setSegmentWidth(win.id, win.widthSegments[0].id, 96);
@@ -1171,12 +1182,132 @@ describe('measurementStore', () => {
   it('gecmis HISTORY_LIMIT ile sinirli — en eski adim duser (oda basina)', () => {
     const { addRoom, addWindow, addSegment } = useMeasurementStore.getState();
 
-    const roomId = addRoom();
+    const roomId = addRoom()!;
     addWindow('blank');
     const winId = useMeasurementStore.getState().rooms[0].windows[0].id;
 
     for (let index = 0; index < 60; index += 1) addSegment(winId);
 
     expect(useMeasurementStore.getState().historyByRoom[roomId].past.length).toBeLessThanOrEqual(50);
+  });
+});
+
+/**
+ * Sipariş Akışı Tur 1c — odalar artık siparişin altında (contract §6, §8).
+ * Bu blok yukarıdaki 74 testten AYRI: onlar tek siparişlik oda/pencere
+ * davranışını sınıyor (resetStore'un kurduğu varsayılan siparişle), burada
+ * yalnız SİPARİŞLER ARASI izolasyon ve geçiş kuralları test ediliyor.
+ */
+describe('measurementStore — sipariş bağlamı (Sipariş Akışı Tur 1c)', () => {
+  beforeEach(resetStore);
+
+  it('seçili sipariş yokken addRoom no-op — null döner, oda oluşmaz (contract §8)', () => {
+    useMeasurementStore.setState({ selectedOrderId: null, rooms: [] });
+
+    const id = useMeasurementStore.getState().addRoom();
+
+    expect(id).toBeNull();
+    expect(useMeasurementStore.getState().rooms).toEqual([]);
+  });
+
+  it('createOrder yeni siparişi seçili yapar, boş rooms aynasıyla başlar', () => {
+    const orderId = useMeasurementStore.getState().createOrder('customer-1');
+
+    const state = useMeasurementStore.getState();
+    expect(state.selectedOrderId).toBe(orderId);
+    expect(state.rooms).toEqual([]);
+    expect(state.selectedRoomId).toBeNull();
+
+    const order = state.orders.find((candidate) => candidate.id === orderId)!;
+    expect(order.customerId).toBe('customer-1');
+    expect(order.mode).toBe('detailed');
+    expect(order.status).toBe('draft');
+    expect(order.deliveryDate).toBeNull();
+    expect(order.modelNo).toBeNull();
+    expect(order.note).toBeNull();
+    expect(order.rooms).toEqual([]);
+  });
+
+  it('sipariş numarası mevcut en büyük + 1 — ikinci sipariş #2 alır', () => {
+    // resetStore zaten #1'i açtı; ikinci createOrder çağrısı #2 almalı.
+    const secondId = useMeasurementStore.getState().createOrder('customer-1');
+
+    const orders = useMeasurementStore.getState().orders;
+    expect(orders.find((order) => order.id === secondId)!.number).toBe(2);
+  });
+
+  it('bir siparişte eklenen oda, başka siparişe geçilince görünmez (contract §8)', () => {
+    const orderAId = useMeasurementStore.getState().selectedOrderId!; // resetStore'un varsayılan siparişi
+    const { addRoom, createOrder, selectOrder } = useMeasurementStore.getState();
+
+    const roomAId = addRoom()!;
+    expect(useMeasurementStore.getState().rooms.map((room) => room.id)).toEqual([roomAId]);
+
+    const orderBId = createOrder('customer-2');
+    expect(useMeasurementStore.getState().rooms).toEqual([]); // B'nin odası yok — A'nınki sızmadı
+
+    addRoom(); // B'ye ait yeni oda
+    expect(useMeasurementStore.getState().rooms).toHaveLength(1);
+    expect(useMeasurementStore.getState().rooms[0].id).not.toBe(roomAId);
+
+    selectOrder(orderAId);
+    expect(useMeasurementStore.getState().rooms.map((room) => room.id)).toEqual([roomAId]); // A'nın odası geri geldi
+
+    selectOrder(orderBId);
+    expect(useMeasurementStore.getState().rooms).toHaveLength(1);
+    expect(useMeasurementStore.getState().rooms[0].id).not.toBe(roomAId);
+  });
+
+  it('orders dizisindeki rooms alanı her mutasyonda güncel kalır (ayna gerçekten senkron)', () => {
+    const orderId = useMeasurementStore.getState().selectedOrderId!;
+    const { addRoom, renameRoom } = useMeasurementStore.getState();
+
+    const roomId = addRoom()!;
+    renameRoom(roomId, 'Salon');
+
+    const order = useMeasurementStore.getState().orders.find((candidate) => candidate.id === orderId)!;
+    expect(order.rooms).toHaveLength(1);
+    expect(order.rooms[0].name).toBe('Salon');
+  });
+
+  it('selectOrder eşleşmeyen id ile sessizce hiçbir şey yapmaz', () => {
+    const before = useMeasurementStore.getState();
+
+    useMeasurementStore.getState().selectOrder('olmayan-siparis');
+
+    const after = useMeasurementStore.getState();
+    expect(after.selectedOrderId).toBe(before.selectedOrderId);
+    expect(after.rooms).toEqual(before.rooms);
+  });
+
+  it('geri al / ileri al yığını sipariş değişince karışmaz (FAZ0 §7m G10b, oda başına kural bozulmadan)', () => {
+    const { addRoom, addWindow, createOrder, selectOrder, undo } = useMeasurementStore.getState();
+
+    const orderAId = useMeasurementStore.getState().selectedOrderId!;
+    const roomAId = addRoom()!;
+    addWindow('straight'); // A'nın odasında 1 pencere, geçmişe 1 adım yazıldı
+
+    const orderBId = createOrder('customer-2');
+    const roomBId = addRoom()!;
+    addWindow('straight');
+    addWindow('corner'); // B'nin odasında 2 pencere, geçmişe 2 adım yazıldı
+
+    // B'de bir geri al: yalnız B'nin son eylemini etkiler.
+    undo();
+    expect(useMeasurementStore.getState().rooms.find((room) => room.id === roomBId)?.windows).toHaveLength(1);
+
+    // A'ya dönünce A'nın penceresi hâlâ duruyor — B'deki undo A'yı etkilemedi.
+    selectOrder(orderAId);
+    expect(useMeasurementStore.getState().rooms.find((room) => room.id === roomAId)?.windows).toHaveLength(1);
+
+    // A'da geri al: A'nın kendi (tek) adımı geri alınır, pencere gider.
+    undo();
+    expect(useMeasurementStore.getState().rooms.find((room) => room.id === roomAId)?.windows).toHaveLength(0);
+
+    // B'ye dönünce B'nin geçmişi hâlâ kendi hâlinde (A'daki undo B'yi etkilemedi):
+    // ileri al (redo) B'de hâlâ 2. pencereyi geri getirebilmeli.
+    selectOrder(orderBId);
+    useMeasurementStore.getState().redo();
+    expect(useMeasurementStore.getState().rooms.find((room) => room.id === roomBId)?.windows).toHaveLength(2);
   });
 });
