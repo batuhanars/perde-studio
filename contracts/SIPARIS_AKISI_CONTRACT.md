@@ -681,6 +681,56 @@ sahibi başka isterse tek satır değişir.
 **Hâlâ dev kararı (ve öyle kalıyor):** müşteri/sipariş için ayrı store mu
 aynı store mu (§6). Karar gerekçesiyle `TASK.md`'ye yazılır.
 
+### 7c-3. Tur 1c-2 — PM cihaz doğrulaması (2026-09-16, `1894f12`)
+
+**Ölçülen sütun genişlikleri (1280dp cihaz, `uiautomator`) — contract'la birebir:**
+Sipariş **130** · Tarih **130** · Oda **130** · Özet **423.5** (kapsayıcıdan
+hesaplanan) · Durum **190**. Yani §7b'nin `130 130 130 1fr 190` şeması aynen
+uygulanmış, "Tutar" (170) çıkarılmış (§2/1). Satır iç boşluğu 18dp simetrik.
+
+**Doğrulananlar:** "+ Yeni Sipariş" hem üst şeritte hem boş durumda · dokununca
+hiçbir şey sormadan siparişi oluşturup ölçü ekranını açıyor · geri dönünce
+tablo "Sipariş #1 · 16.09.2026 · 1 · 1 pencere · Taslak" · başlık "SİPARİŞLER
+· 1" ve sağda "Son sipariş 16.09.2026" (sipariş varken çiziliyor, §7c-2/4'ün
+öbür yüzü) · Türkçe büyük harf başlıklar doğru ("SİPARİŞ", "TARİH", "ÖZET") ·
+özet saf fonksiyondan geliyor (ürün katmanı eklenmemiş siparişte "1 pencere",
+uydurma yok) · sonsuz render döngüsü yok (logcat'te 0 kayıt). 326 test, `tsc`
+temiz.
+
+**Durum rozetinin "Taslak" kalması kusur DEĞİL:** oda eklenmesine rağmen
+`measuring`e geçmiyor, çünkü o geçiş 1c-3'ün kutusu (§7c, §7c-2/3). Beklenen.
+
+**Bir kusur — ve bu PM'in gözünden kaçtı, dev'in değil.**
+
+1. **Müşteri listesindeki kart sipariş verisini göstermiyor.** Müşterinin
+   1 siparişi varken kart hâlâ son sipariş tarihi yerine **"—"** ve rozette
+   **"0 sipariş"** basıyor (ölçüldü). §7a bunu açıkça tarif ediyor: *"Sağda:
+   son sipariş tarihi... altında sipariş sayısı rozeti... Müşterinin hiç
+   siparişi yoksa tarih yerine '—', rozet '0 sipariş'"* — yani "—"/"0 sipariş"
+   **yalnız siparişi olmayan müşterinin** hâli, varsayılan değil.
+
+   Dev doğru davrandı: bu madde 1c-2'nin kutularında yoktu, kendi kararıyla
+   kapsam genişletmedi ve raporunda bildirdi (`CustomerCard`ın kendi JSDoc'u
+   da "sipariş verisi geldiğinde prop'a çevrilir" diye işaretliymiş).
+   **Eksik benim:** 1c-2 kutularını §7b/§7c'den yazdım, §7a'nın kartını
+   atladım. Tur **1c-2d** olarak açıldı.
+
+   Hesap zaten var: `mostRecentOrderDate` ve sipariş sayısı 1c-2'de yazıldı
+   ve testli — iş yalnız kartı besleyen prop'u bağlamak, yeni kural yok.
+
+### 7c-4. Dev dersi — Zustand selector'ında yeni referans üretme
+
+1c-2'de cihazda gerçek bir `Render Error` çıktı: `useMeasurementStore((state)
+=> state.orders.filter(...))`. Zustand `useSyncExternalStore` üstüne kurulu;
+`getSnapshot` her çağrıda **yeni bir dizi referansı** görünce React sonsuz
+render döngüsüne girip "Maximum update depth exceeded" veriyor. Düzeltme:
+selector **stabil** referans döner (`state.orders`), `filter`/`map` render
+gövdesinde yapılır.
+
+Bu genel bir kalıp hatası, bu ekrana özgü değil — sonraki turlarda sipariş/oda
+listeleyen her selector için geçerli. Contract'a kural olarak yazılmadı ama
+buraya not düşüldü ki tekrar yaşanmasın.
+
 ## 8. Ölçü ekranının sipariş bağlamına girmesi (F1-5)
 
 Faz 0'da üst bar temsiliydi (G10d: sabit "Kazım Yıldırım" + "Ölçü alınıyor ·

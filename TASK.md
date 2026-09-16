@@ -451,6 +451,11 @@ ile sonsuz render döngüsüne giriyor (cihazda `Render Error` ekranı olarak
 görüldü). Düzeltme: selector STABİL `state.orders`u döner, filtreleme render
 gövdesinde yapılır (`CustomerDetailScreen.tsx`).
 
+#### 1c-2d — PM cihaz doğrulamasında çıkan (contract §7c-3)
+
+- [ ] **Müşteri listesindeki kart sipariş verisini gösterir** (§7a): son sipariş tarihi ve "N sipariş" rozeti gerçek veriden gelir. **"—" ve "0 sipariş" yalnız siparişi OLMAYAN müşterinin hâlidir**, varsayılan değil — şu an 1 siparişli müşteride bile "—"/"0 sipariş" basıyor (cihazda ölçüldü). Hesap 1c-2'de yazıldı ve testli (`mostRecentOrderDate`, sipariş sayısı); iş yalnız kartı besleyen prop'u bağlamak, **yeni kural yok**. `CustomerCard`ın JSDoc'undaki "sipariş verisi geldiğinde prop'a çevrilir" notu bu turda kapanır
+- [ ] Kart sipariş sayısını `measurementStore`dan okurken selector **yeni referans üretmez** (§7c-4: `state.orders.filter(...)` doğrudan selector içinde = sonsuz render döngüsü, 1c-2'de cihazda yaşandı)
+
 ### 1c-3 — Ölçü ekranı sipariş bağlamına girer (contract §8)
 
 - [ ] Üst barın solunda geri düğmesi (48x48, §7b ile aynı) → müşteri detayı (sipariş listesi orada yaşıyor, ayrı bir "sipariş ekranı" yok). **iPad'de bu TEK çıkış yolu** — donanım geri tuşu yok (§5b). Android'de donanım tuşu da aynı işi yapar; iOS'ta kenardan kaydırma açık bırakılır (`gestureEnabled` kapatılmaz)
