@@ -1222,3 +1222,67 @@ koordinatla dokunmadan, uzun metin parça parça.
    Oluyorsa veriye ne olmalı?
 4. **Göz sırası** önemli mi (imalat föyünde soldan sağa mı basılır)?
    Sürükleyerek sıralama bu turda yok.
+
+### 10l. Tur 2e — PM cihaz doğrulaması (2026-09-17, `552cbcf`, `abc6f83`)
+
+**§10j'nin 10 adımı geçti** (`uiautomator` ile, 1280x800dp AVD): mod ekranından
+geri → sipariş yok · hızlı sipariş "Grup 1" ile, hapsız · yükseklik 128 · seri
+girişle 12 göz tuş takımı kapanmadan → "12 göz", **Σ 675** · ikinci grup
+yükseklik 85, seride **Sil** → `?` göz, hap "1 ölçü eksik", Σ ve toplam `?` ·
+`?` göz 58,5 yapılınca **Σ 642, toplam 1317, 23 adet**, hap kayboldu · boş Tamam
+fazladan göz eklemedi · tuş takımı dışına dokunmak taslağı eklemeden kapattı ·
+uzun bas → "Gözü Sil" → 580 / 1255 / 22 adet · geri → tablo `#1 · — · 22 göz ·
+Ölçü alınıyor`, yeniden açılış veri korunmuş · "Grubu Sil" onayı metniyle
+çıktı, Vazgeç grubu korudu · aynı müşteride detaylı #2 → oda + pencere, geri
+al/ileri al çalışıyor, geri tuşu müşteri detayına döndü (mod ekranına değil),
+iki satır karışmadı · `perdeapp://quick-measurement/<olmayan id>` → müşteri
+listesi. Seri girişin `onSubmit`→`onClose` aynı tick yakalaması (dev kararı)
+cihazda doğru ayırdı: değerli Tamam · boş Tamam · Sil · arka perde.
+
+**Tur 2d-d — düzeltilecekler (dev):**
+
+1. **Ekran zemini `page` (#DFE4E6) değil `canvas` (#EEF1F2).** Tasarımda
+   `#DFE4E6` çerçevenin **dışındaki** sayfa rengi; iPad çerçevesinin kendi zemini
+   `#EEF1F2`. Mod ekranı ve Hızlı Ölçü gövdesinde ölçüldü: `#DFE4E6`. **PM
+   eksiği:** §10e/§10f gövde zeminini yazmamıştı, dev tokenlardan tahmin etti.
+2. **Otomatik Hesap paneli tam boy değil.** Beyaz zemin ve sol kenar içeriğin
+   bittiği yerde kesiliyor (panelin altı `#DFE4E6` ölçüldü). Tasarımda panel üst
+   bardan ekranın altına uzanan bir sütun.
+3. **Hesap satırlarında etiket ile değer yan yana olmalı** (§10f "iki satır" —
+   tasarım `calcRow`: `display:flex; align-items:center; justify-content:
+   space-between`). Şu an etiket üstte, değer altta; satır iki kat yüksek.
+4. **Ortak yükseklik kutusundaki `?` eksik ölçü tonunda değil** (koyu basıyor;
+   §10f: "`chipColors`teki mevcut token"). Aynı kural `null` göz hücresine de —
+   ikisi de kontrol edilir.
+5. **Seri girişte tuş takımı ızgarayı örtüyor — kural DEĞİŞTİ.** §10f/3 "ilk
+   açıldığı konumda kalır" demişti ve PM'in cihazda bakacağı yazılıydı. Baktım:
+   "+ Genişlik" ilk hücredeyken açılan kutu ikinci satırın dört hücresini
+   örtüyor, usta son girdiği gözleri göremiyor. **Yeni kural (yalnız seri
+   girişte):** kutu ekranın **sağ kenarına** yaslanır (kenar payı `keypadPosition`
+   ile aynı 16), üstü üst barın hemen altında (76 + 16). Böylece kutu önce
+   Otomatik Hesap panelini örter (seri sırasında zaten grup başlığındaki Σ ve
+   "N göz" görünür), ızgaranın yalnız sağ ucuna taşar; hücreler soldan sağa
+   dolduğu için yazılan göz çoğu zaman görünür kalır. Yer seri boyunca yine
+   **sabit**. Tek göz ve yükseklik düzenlemesi bugünkü gibi alana göre konumlanır.
+   Konum saf fonksiyon + test. PM tekrar ölçer; yetmezse bir sonraki adım
+   ızgarayı kaydırmaktır, dev kendiliğinden başlamaz.
+6. **Seri girişte "+ Genişlik" hücresi vurgulu stile geçmiyor** (§10f: tuş
+   takımının açık olduğu hücre zemin `#EAF4F3`, kenar 2 `#0E7C73` düz). Seri
+   sürerken hücre her göz eklenişinde yer değiştirdiği için vurgu **yeni
+   konumdaki** "+ Genişlik"te durur.
+
+**Tur 2'den gelmeyen, kayda geçen iki şey (bu turda düzeltilmez):**
+
+- **Satır içi ad düzenlemede metin seçili gelmiyor ve yazılım klavyesi
+  açılmıyor** — oda satırında da birebir aynı ölçüldü ("Oda 1" + yazı →
+  "Oda 1Salon", `mInputShown=false`), yani grup adı §10f/5 gereği oda kalıbını
+  doğru kopyalamış. Klavye gözlemi `adb` oturumuna özgü olabilir (Tur 1'deki
+  "sabit koordinat/`adb input` gerçek parmak değil" dersi); gerçek dokunuşla
+  cihazda ayrıca bakılacak. Seçili gelmeme gerçekse FAZ0 G10l'de kapanmış
+  sanılan bir madde yeniden açılır — **ayrı madde**, Tur 2'nin kapanışını
+  bekletmez.
+- **Silme onaylarında düğme metni "GRUBU SIL" / "ODAYI SIL"** — Android sistem
+  `Alert` düğmesi metni büyük harfe çevirirken Türkçe `i → İ` kuralını
+  uygulamıyor. Oda silmede de var (Faz 0'dan). Ustaya gösterilen bir yazım
+  hatası; `Alert` yerine uygulama içi onay ya da düğme metnini baştan büyük
+  harfle vermek gibi bir çözüm ayrı iş olarak açılacak.

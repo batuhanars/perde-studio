@@ -658,4 +658,13 @@ temiz.
 
 ### 2e — Bitiş çizgisi (PM, cihazda)
 
-- [ ] contract §10j'nin 10 adımı cihazda, `uiautomator` ile ölçülerek
+- [x] contract §10j'nin 10 adımı cihazda, `uiautomator` ile ölçülerek — **10/10 geçti, PM 2026-09-17** (ayrıntı contract §10l)
+
+#### 2d-d — PM cihaz doğrulamasında çıkan (contract §10l)
+
+- [ ] Mod ekranı ve Hızlı Ölçü gövde zemini `canvas` (#EEF1F2), `page` değil
+- [ ] Otomatik Hesap paneli üst bardan ekran altına tam boy (beyaz zemin + sol kenar)
+- [ ] Hesap satırlarında etiket ve değer yan yana (`space-between`, dikeyde ortalı)
+- [ ] `null` ortak yükseklik ve `null` göz hücresindeki `?` eksik ölçü tonunda
+- [ ] Seri girişte tuş takımı sağ kenara yaslı, üstü üst barın altında, seri boyunca sabit — konum saf fonksiyon + test; tek göz/yükseklik düzenlemesi değişmez
+- [ ] Seri girişte güncel "+ Genişlik" hücresi vurgulu stilde
