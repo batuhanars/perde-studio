@@ -577,25 +577,84 @@ temiz.
 
 ### 2c — Mod seçimi ekranı + tablo dallanması
 
-- [ ] `app/new-order/[customerId].tsx` → `src/screens/newOrder/`; geçersiz müşteri → `/customers` (§10d)
-- [ ] "+ Yeni Sipariş" artık sipariş OLUŞTURMAZ, mod ekranına gider; mod ekranından geri → sipariş yok (§10d/1-3)
-- [ ] Üst bar alt satırı "<ad> · Sipariş #N", N = `nextOrderNumber` önizlemesi (§10e)
-- [ ] İki kart §10e değerleriyle; kart genişliği ölçülür (testli saf fonksiyon); açıklama satırı ve "Sonradan değiştirebilirsin." yok
-- [ ] Tek dokunuş → `createOrder` + `router.replace`; çift dokunma tek sipariş (yöntem + gerekçe buraya)
-- [ ] Sipariş tablosu: satıra dokunma moda göre dallanır; hızlıda Oda `—` (§10d/4, §10g)
+- [x] `app/new-order/[customerId].tsx` → `src/screens/newOrder/`; geçersiz müşteri → `/customers` (§10d) (`552cbcf`)
+- [x] "+ Yeni Sipariş" artık sipariş OLUŞTURMAZ, mod ekranına gider; mod ekranından geri → sipariş yok (§10d/1-3) (`552cbcf`)
+- [x] Üst bar alt satırı "<ad> · Sipariş #N", N = `nextOrderNumber` önizlemesi (§10e) (`552cbcf`)
+- [x] İki kart §10e değerleriyle; kart genişliği ölçülür (testli saf fonksiyon); açıklama satırı ve "Sonradan değiştirebilirsin." yok (`552cbcf`)
+- [x] Tek dokunuş → `createOrder` + `router.replace`; çift dokunma tek sipariş (yöntem + gerekçe buraya) (`552cbcf`)
+- [x] Sipariş tablosu: satıra dokunma moda göre dallanır; hızlıda Oda `—` (§10d/4, §10g) (`552cbcf`)
+
+**Dev notları (2c, `552cbcf`):**
+
+1. **Çift dokunma koruması senkron `useRef` bayrağı** — `hasCreatedOrderRef`,
+   `debounce`/zaman tabanlı bir çözüm değil. Gerekçe: `createOrder` +
+   `router.replace` aynı JS tick'inde senkron çalışıyor (aradan `await` yok),
+   risk "zamanlama" değil "aynı ekranda ikinci çağrı" — bayrak bunu kesin
+   engelliyor, ekran `replace` ile hemen unmount olduğu için sıfırlamaya da
+   gerek yok.
+2. **`/quick-measurement/[orderId]` bu turda YALNIZ contract §10d'nin koruma
+   kuralını uyguluyor** (sipariş yok ya da `mode !== 'quick'` → `/customers`),
+   geçerli durumda boş bir `View` döner — talimatın "en küçük koruma ekranı"
+   önerisi. Tur 2d bu dosyanın gövdesini gerçek `QuickMeasurementScreen`le
+   değiştirecek, route ve koruma mantığı aynı kalacak.
+3. **`ModeVisual`in şekil kutusu yüzde tabanlı `left/top/width/height`**
+   (250x120 referans çerçeveye oranlanmış) — piksel sabiti yazılmaz kuralı
+   (CLAUDE.md §7) gereği; kutu, kart genişliğine göre orantılı büyüyüp
+   küçülüyor, taşmıyor. `FRAME_WIDTH_RATIO` (0.86) contract'ta yazılı değil,
+   DEV kararı — görsel alanın içinde referans çerçevenin oranı.
+4. **`MODE_CARD_MAX_WIDTH` (400) ve `MODE_CARD_MIN_WIDTH` (260) DEV kararı** —
+   contract yalnız "tasarımda 400" diyor, üst/alt sınırı `LAYOUT`
+   sabitlerindeki aynı kalıpla (`min`/`max`) tamamladım.
 
 ### 2d — Hızlı Ölçü ekranı
 
-- [ ] `app/quick-measurement/[orderId].tsx` → `src/screens/quickMeasurement/`; sipariş yok ya da hızlı değil → `/customers` (§10d)
-- [ ] Üst bar: geri, "Hızlı Ölçü", "<ad> · Sipariş #N", sağda eksik ölçü hapı (0'da yok) (§10f)
-- [ ] Grup kartı: ad · "N göz" · ⋮ · "Σ … cm" · ortak yükseklik kutusu (`null` → eksik tonu `?`) (§10f)
-- [ ] Göz ızgarası: sütun sayısı **ölçülür** (`max(4, floor((w+8)/121))`, kart iç boşluğu açıkça düşülür, testli); `formatMeasurement`; `null` hücre `?`; son hücre "+ Genişlik" (§10f)
-- [ ] "+ Grup Ekle" → `Grup N`, gruba kaydırır; yeni hızlı sipariş "Grup 1" ile açılır
-- [ ] Otomatik Hesap paneli: `LAYOUT`ta ayrı bölge (320/1366, 260–360); "Göz adedi" · "Toplam genişlik" (§10f)
-- [ ] Yüksekliğe / göze dokun → tuş takımı, detaylı ekranla birebir davranış (§10f/1-2)
-- [ ] **Seri giriş:** değer + Tamam → göz eklenir, tuş takımı açık kalır · boş Tamam → kapanır, göz eklenmez · Sil → `?` göz eklenir, seri sürer · arka perde → taslak eklenmez · tuş takımı seri boyunca yer değiştirmez · detaylı ekranın tuş takımı testleri aynen geçer (§10f/3)
-- [ ] Göze uzun bas → `ActionMenu` "Gözü Sil", onaysız (§10f/4)
-- [ ] Grup ⋮ → "Adını Değiştir" (satır içi, boş ad korur) · "Grubu Sil" (iki adımlı onay, "<ad> ve içindeki N göz silinir. Geri alınamaz.") · son grup silinebilir (§10f/5-6)
+- [x] `app/quick-measurement/[orderId].tsx` → `src/screens/quickMeasurement/`; sipariş yok ya da hızlı değil → `/customers` (§10d) (`abc6f83`)
+- [x] Üst bar: geri, "Hızlı Ölçü", "<ad> · Sipariş #N", sağda eksik ölçü hapı (0'da yok) (§10f) (`abc6f83`)
+- [x] Grup kartı: ad · "N göz" · ⋮ · "Σ … cm" · ortak yükseklik kutusu (`null` → eksik tonu `?`) (§10f) (`abc6f83`)
+- [x] Göz ızgarası: sütun sayısı **ölçülür** (`max(4, floor((w+8)/121))`, kart iç boşluğu açıkça düşülür, testli); `formatMeasurement`; `null` hücre `?`; son hücre "+ Genişlik" (§10f) (`abc6f83`)
+- [x] "+ Grup Ekle" → `Grup N`, gruba kaydırır; yeni hızlı sipariş "Grup 1" ile açılır (`abc6f83`)
+- [x] Otomatik Hesap paneli: `LAYOUT`ta ayrı bölge (320/1366, 260–360); "Göz adedi" · "Toplam genişlik" (§10f) (`abc6f83`)
+- [x] Yüksekliğe / göze dokun → tuş takımı, detaylı ekranla birebir davranış (§10f/1-2) (`abc6f83`)
+- [x] **Seri giriş:** değer + Tamam → göz eklenir, tuş takımı açık kalır · boş Tamam → kapanır, göz eklenmez · Sil → `?` göz eklenir, seri sürer · arka perde → taslak eklenmez · tuş takımı seri boyunca yer değiştirmez · detaylı ekranın tuş takımı testleri aynen geçer (§10f/3) (`abc6f83`)
+- [x] Göze uzun bas → `ActionMenu` "Gözü Sil", onaysız (§10f/4) (`abc6f83`)
+- [x] Grup ⋮ → "Adını Değiştir" (satır içi, boş ad korur) · "Grubu Sil" (iki adımlı onay, "<ad> ve içindeki N göz silinir. Geri alınamaz.") · son grup silinebilir (§10f/5-6) (`abc6f83`)
+
+**Dev notları (2d, `abc6f83`):**
+
+1. **Seri giriş `NumericKeypad`e HİÇBİR değişiklik yapılmadan çözüldü** —
+   davranışı ve mevcut testleri birebir aynı kaldı, yeni bir `onClear` prop'u
+   gerekmedi. `NumericKeypad`in kendi `pressKey` mantığı zaten üç durumu ayırt
+   edilebilir kılıyor: "Sil" → `onSubmit(null)` çağrılır, `onClose`
+   ÇAĞRILMAZ; boş "Tamam" → yalnız `onClose` çağrılır, `onSubmit` hiç
+   çağrılmaz; değerli "Tamam" → `onSubmit(value)`, HEMEN ardından (aynı
+   senkron JS tick'inde) `onClose`. `QuickGroupCard`teki `justSubmittedRef`
+   bu üçüncü durumu (`onSubmit`i bir `onClose` hemen takip ediyorsa) yakalayıp
+   gerçek kapanışa çevirmek yerine seriyi sürdürüyor; bir sonraki mikro-görevde
+   (`Promise.resolve().then`) sıfırlanıyor ki SONRAKİ bağımsız bir kapanışı
+   (arka perde, geri tuşu, boş Tamam) yanlış yorumlamasın. Kutunun iç durumunu
+   sıfırlamak için `key` `group.panes.length`e bağlı — contract'ın izin
+   verdiği yol ("key değiştirerek yeniden kurmak kabul"); `fieldRect` ise
+   seri başlarken bir kez ölçülüp sabit kalıyor.
+2. **⋮ menüsünden "Adını Değiştir" açarken RoomRow'un G10l-1 çözümü AYNEN
+   kullanıldı** (kopya yazılmadı): menü kapandıktan bir `requestAnimationFrame`
+   sonra `editingName` açılıyor — Android'in "Dialog kapanır kapanmaz klavye
+   açtırma" yarışına (native pencere odağının henüz devrolmamış olması)
+   yeniden düşülmedi. Cihazda (emülatör) el ile denendi, klavye güvenilir
+   açılıyor.
+3. **Grup adı düzenleme için `measurementStore`daki `editingRoomId` deseni
+   GENELLENMEDİ** — `QuickGroupCard` kendi local `useState`ini kullanıyor
+   (yalnız `useInlineTextEdit`in odak mekaniği yeniden kullanılıyor, o zaten
+   genel amaçlı tasarlanmıştı). Gerekçe: oda satırındaki store-durumu ihtiyacı
+   "iki AYRI component ağacının" (satır listesi + tuval) birbirine sinyal
+   göndermesinden doğuyordu; burada tek bir kart kendi menüsünü, tuş takımını
+   ve düzenlemesini kendi içinde yönetiyor, çapraz-component kapatma sinyaline
+   gerek yok.
+4. **Emülatörde el ile denendi** (uiautomator/screencap ile ekran görüntüsü
+   alınarak, PM'in resmi cihaz doğrulaması DEĞİL): seri giriş (değer+Tamam,
+   Sil, boş Tamam) üç durumda da doğru davrandı, ortak yükseklik yazıldı,
+   göz uzun-basıp silindi, grup yeniden adlandırıldı, geri dönünce sipariş
+   tablosunda "1 göz" / Oda "—" doğru, aynı müşteride bir detaylı bir hızlı
+   sipariş birbirinden bağımsız kaldı.
 
 ### 2e — Bitiş çizgisi (PM, cihazda)
 
