@@ -24,18 +24,17 @@ interface CustomerDetailScreenProps {
  * `CustomersShell`i besliyor (bkz. o dosyanın JSDoc'u), `CustomersScreen`le
  * aynı gerekçe.
  *
- * **"+ Yeni Sipariş" hiçbir şey sormaz** (Tur 1c-2, contract §7c): siparişi
- * anında oluşturur (`createOrder` zaten seçili de yapıyor) ve doğrudan ölçü
- * ekranını açar. Aynı davranış hem üst şeritten hem sipariş bölümünün boş
+ * **"+ Yeni Sipariş" artık sipariş OLUŞTURMAZ** (Tur 2c, contract §10d/1 —
+ * Tur 1c-2'nin "hiçbir şey sormaz, anında oluşturur" davranışını ezer): mod
+ * seçimi ekranına (`/new-order/<id>`) yönlendirir, sipariş orada seçilen moda
+ * göre oluşur. Aynı davranış hem üst şeritten hem sipariş bölümünün boş
  * durumundan tetiklenir — ikisi de `handleAddOrder`.
  *
- * **Var olan bir siparişe dokunmak** (`goToOrder`) o siparişi
- * `selectOrder` ile seçip ölçü ekranını açar (contract §7b: "tamamı
- * dokunulabilir → o siparişin ölçü ekranını açar"). Ölçü ekranının üst
- * barının GERÇEK müşteri/sipariş göstermesi ve navigasyon korumasının
- * (seçili sipariş yokken ekran açılmaması) uygulanması Tur 1c-3'ün işi —
- * `/measurement` route'u bu turda hâlâ parametresiz (contract görev
- * sınırı); bu ekran yalnız store'da doğru siparişi seçip oraya gidiyor.
+ * **Var olan bir siparişe dokunmak** (`goToOrder`) MODA göre dallanır
+ * (contract §10d/4): detaylı → `selectOrder` + ölçü ekranı (Tur 1c-2'nin
+ * davranışı, aynen); hızlı → doğrudan `/quick-measurement/<id>` — hızlı
+ * sipariş `selectedOrderId` hiç KURMAZ (contract §10i), o ekran kendi route
+ * param'ından okur.
  *
  * **Müşteri bulunamazsa** (deep link'le rastgele bir id, ya da Faz 0'ın
  * RAM-only gerçeği: uygulama yeniden açılınca müşteri gider) sınır durumu —
@@ -53,7 +52,6 @@ export function CustomerDetailScreen({ customerId }: CustomerDetailScreenProps) 
   // React "Maximum update depth exceeded" ile sonsuz render döngüsüne
   // giriyor (cihazda görüldü, bu dosyanın ilk sürümünde) — kök neden bu.
   const orders = useMeasurementStore((state) => state.orders).filter((order) => order.customerId === customerId);
-  const createOrder = useMeasurementStore((state) => state.createOrder);
   const selectOrder = useMeasurementStore((state) => state.selectOrder);
   const [editOpen, setEditOpen] = useState(false);
 
@@ -62,15 +60,17 @@ export function CustomerDetailScreen({ customerId }: CustomerDetailScreenProps) 
   }
 
   function handleAddOrder() {
-    // Tur 2a — mod ekranı henüz yok (2c'nin işi); bu turda hâlâ Tur 1'in
-    // davranışı: doğrudan detaylı sipariş oluşturup ölçü ekranını açar.
-    // `createOrder` artık `mode` parametresi İSTEDİĞİ için (contract §10i)
-    // burada açıkça 'detailed' geçiliyor — davranış DEĞİŞMEDİ.
-    createOrder(customerId, 'detailed');
-    router.push('/measurement');
+    // Tur 2c, contract §10d/1: sipariş burada OLUŞMAZ, mod seçimine gidilir.
+    router.push(`/new-order/${customerId}`);
   }
 
   function goToOrder(orderId: string) {
+    const order = orders.find((candidate) => candidate.id === orderId);
+    if (order === undefined) return; // savunma: satırın kendi verisi listede olmalı
+    if (order.mode === 'quick') {
+      router.push(`/quick-measurement/${orderId}`);
+      return;
+    }
     selectOrder(orderId);
     router.push('/measurement');
   }
