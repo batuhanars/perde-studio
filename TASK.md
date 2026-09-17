@@ -495,14 +495,24 @@ gövdesinde yapılır (`CustomerDetailScreen.tsx`).
 
 ### 2a — Veri modeli + saf fonksiyonlar + store (ekran YOK)
 
-- [ ] `Order` ayrımlı birleşime döner: `DetailedOrder` (`rooms`) | `QuickOrder` (`groups`), `QuickGroup`, `QuickPane` (§10b). `rooms`a dokunan mevcut her yer daraltılır; **davranış değişmez**, mevcut 330 test geçer
-- [ ] `nextRoomName` önek alan tek fonksiyona çevrilip `src/lib/`e taşınır; `Oda N` testleri aynen geçer, `Grup N` testleri eklenir (§10c/1)
-- [ ] `src/domain/quickMeasurement.ts`: grup ekle/yeniden adlandır (boş ad korur)/sil, göz ekle/değiştir/sil (`sortIndex` yeniden sıralanır), grup toplamı + toplam genişlik (`null` yayılır, `totalWidth` sözleşmesi yeniden kullanılır), göz adedi (`null` dahil), eksik ölçü sayısı (gözsüz grup 0) — hepsi testli (§10c/2-6)
-- [ ] Doğrulama verisi testte: Üst Taraf 12 göz → **675**, Alt Taraf 11 göz → **642**, toplam **1317**, 23 adet (tasarımın 667,5/641,5/1.309'u yanlış, §10c)
-- [ ] Durum: ilk göz eklenince `measuring`; grup ekleme/ad/yükseklik durumu değiştirmez; gözler silinince geri dönmez — testli (§10c/7)
-- [ ] `orderSummary` moda göre: hızlıda `—` / `N göz`, detaylı değişmez (§10c/8)
-- [ ] `canOpenMeasurementScreen` sipariş nesnesini alır: yok **ya da hızlı** → `false` (§10d)
-- [ ] Store: `createOrder(customerId, mode)` — hızlı sipariş "Grup 1" ile doğar, `selectedOrderId` kurmaz; hızlı eylemler `orderId` alır; `updateQuickOrder` hızlı olmayan siparişte no-op, detaylı eylemler hızlı siparişte no-op — **iki yön testli** (§10i)
+- [x] `Order` ayrımlı birleşime döner: `DetailedOrder` (`rooms`) | `QuickOrder` (`groups`), `QuickGroup`, `QuickPane` (§10b). `rooms`a dokunan mevcut her yer daraltılır; **davranış değişmez**, mevcut 330 test geçer (`bf212c5`)
+- [x] `nextRoomName` önek alan tek fonksiyona çevrilip `src/lib/`e taşınır; `Oda N` testleri aynen geçer, `Grup N` testleri eklenir (§10c/1) (`bf212c5`)
+- [x] `src/domain/quickMeasurement.ts`: grup ekle/yeniden adlandır (boş ad korur)/sil, göz ekle/değiştir/sil (`sortIndex` yeniden sıralanır), grup toplamı + toplam genişlik (`null` yayılır, `totalWidth` sözleşmesi yeniden kullanılır), göz adedi (`null` dahil), eksik ölçü sayısı (gözsüz grup 0) — hepsi testli (§10c/2-6) (`bf212c5`)
+- [x] Doğrulama verisi testte: Üst Taraf 12 göz → **675**, Alt Taraf 11 göz → **642**, toplam **1317**, 23 adet (tasarımın 667,5/641,5/1.309'u yanlış, §10c) (`bf212c5`)
+- [x] Durum: ilk göz eklenince `measuring`; grup ekleme/ad/yükseklik durumu değiştirmez; gözler silinince geri dönmez — testli (§10c/7) (`bf212c5`)
+- [x] `orderSummary` moda göre: hızlıda `—` / `N göz`, detaylı değişmez (§10c/8) (`bf212c5`)
+- [x] `canOpenMeasurementScreen` sipariş nesnesini alır: yok **ya da hızlı** → `false` (§10d) (`bf212c5`)
+- [x] Store: `createOrder(customerId, mode)` — hızlı sipariş "Grup 1" ile doğar, `selectedOrderId` kurmaz; hızlı eylemler `orderId` alır; `updateQuickOrder` hızlı olmayan siparişte no-op, detaylı eylemler hızlı siparişte no-op — **iki yön testli** (§10i) (`bf212c5`)
+
+**Dev notu (2a, `bf212c5`) — contract'ta sessiz kalınan, dev kararı verilen üç yer:**
+
+1. **`QuickGroup`/`QuickPane` `src/domain/order.ts`te tanımlı**, ayrı bir dosyada değil. Contract §10b bu tipleri `Order`la aynı blokta gösteriyordu; `Order` birleşimi zaten bunlara referans veriyor, ayrı dosyaya bölmek yalnız ekstra bir import zinciri ekler, kazanç yok.
+2. **`order.ts` ↔ `quickMeasurement.ts` arasındaki döngü tip-only kesildi.** `orderSummary` (`order.ts`) hızlı dalda göz sayısını `paneCount`tan (`quickMeasurement.ts`) okuyor — DRY, ikinci bir sayma yazılmadı. Bunun için `order.ts` bu dosyadan bir DEĞER içe aktarıyor; ters yönde `quickMeasurement.ts` `order.ts`ten yalnız `import type` ile tip alıyor (`QuickGroup`/`QuickPane`). Tip-only içe aktarma derlemede tamamen silindiği için gerçek bir çalışma-zamanı döngüsü oluşmuyor (`quickMeasurement.ts` gerçekte `order.ts`i hiç `require` etmiyor). `tsc`/`jest` bunu doğruladı, ek bir mimari karar gerekmedi.
+3. **`createOrder`in `mode` parametresi zorunlu, varsayılansız.** Contract `createOrder(customerId, mode)` yazıyordu ama varsayılan değer bırakıp bırakmama açık değildi. Varsayılan koymadım: iki modun bilinçli bir seçim noktası olması gerekiyor (§10a: "sipariş modu oluşturulurken bir kez seçilir"), varsayılan bir modu gizler. Bedeli: `CustomerDetailScreen.handleAddOrder` ve testlerdeki tüm `createOrder(...)` çağrıları `'detailed'`i açıkça geçecek şekilde güncellendi (davranış değişmedi).
+
+**Ayrıca (bug, contract'ın "iki yön testli" isteğinin ortaya çıkardığı):** `addQuickPane` ilk sürümde `markOrderMeasuring`i moddan bağımsız çağırıyordu — `updateQuickOrder` detaylı bir siparişte grupları no-op bıraksa da, `markOrderMeasuring` yine de o siparişin durumunu `'measuring'`e çevirirdi (§10i'nin "hızlı olmayan siparişte no-op" kuralını yarı yarıya ihlal). "Hızlı eylemler DETAYLI siparişte no-op" testi yazılırken yakalandı, `addQuickPane` artık hedef siparişin `mode === 'quick'` olduğunu işin başında açıkça kontrol ediyor.
+
+**Tek commit'te kalma gerekçesi:** contract "önce nextRoomName taşıma + birleşim, sonra quick domain + store" diye ikiye ayırmayı öneriyordu, ama `order.ts`in `orderSummary`si baştan `quickMeasurement.ts`teki `paneCount`e bağımlı (yukarıdaki madde 2) — birleşimi `quickMeasurement.ts` olmadan commit etmek derlemesi bozuk bir ara durum yaratırdı. Tek, tutarlı commit tercih edildi.
 
 ### 2b — Paylaşılan bileşen promosyonu (davranış DEĞİŞMEZ, ayrı commit)
 
