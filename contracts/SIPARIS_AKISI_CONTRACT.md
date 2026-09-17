@@ -838,3 +838,387 @@ beri kullandığım duman testi yolu bu değildi; bundan sonra cihaz doğrulamas
 6. **Hızlı Ölçü'nün veri modeli** (grup · göz · ortak yükseklik) Tur 2'nin
    contract ekinde tanımlanacak; isterler §5'te `pencere` altında karşılığı
    yok, yani model genişletmesi gerekiyor. Tur 1'de dokunulmaz.
+   **→ Kapandı 2026-09-17: §10b.**
+
+---
+
+## 10. Tur 2 — Mod seçimi + Hızlı Ölçü (PM, 2026-09-17)
+
+> Sahibi 2026-09-17'de "önce Tur 2, perdeci demosu sonra" dedi. §3'ün Tur 2
+> maddesi ve §9-6 bu bölümle açılıyor. Tasarım değerleri `Perde Sipariş
+> Akışı.dc.html`in `isMode` ve `isQuick` bloklarından PM tarafından okundu
+> (DesignSync, 2026-09-17). **Dev bu bölümdeki değerleri kullanır**, PDF'e
+> bakıp değer çıkarmaz.
+
+### 10a. Bu turda ne VAR, ne YOK
+
+**Var:** mod seçimi ekranı · Hızlı Ölçü ekranı (gruplar, gözler, grup başına
+ortak yükseklik, otomatik toplamlar, eksik ölçü sayısı) · siparişin `mode`
+alanının gerçekten dolması · müşteri detayındaki sipariş tablosunun iki moda
+göre doğru satır basması.
+
+**Yok — ve neden:**
+
+| Tasarımda var | Bu turda | Gerekçe |
+|---|---|---|
+| "Ürün ve Kumaş" kartı (Plise · Etoile–Diamond–109 · Kasa Antrasit Vidalı) | **çizilmez** | Kumaş kataloğu yok (§3). Ürün tipi grup başına mı sipariş başına mı bilinmiyor (§10k-2). Tahminle yazılırsa `OrderItem` modeli fiyat turunda yeniden yazılır. |
+| m² · TL/m² · Tutar | **çizilmez** | §2/1: para yok. |
+| "Toplam m² · elle gir" kutusu | **çizilmez** | m² fiyat satırının miktarıdır (`miktar × birim fiyat`), Ürün ve Kumaş kartıyla aynı turda gelir. İsterler §9-4 bu alanın usta testinde gözlenmesini istiyor — yani **usta testinden önce** gelecek, ama bu turda değil. Hesaplanmaz, **elle girilir** kuralı (tasarım-prompt "Düzeltme 1") o turda da geçerli. |
+| "Siparişi Tamamla" düğmesi | **yeri boş kalır** | §8 ile aynı: sipariş özeti ekranı yok. |
+| Başlıktaki "· Kış Bahçesi" | **çizilmez** | Sipariş adı diye bir alan F1-4'te yok (tarih, teslim, model no, not). Başlık yalnız "Hızlı Ölçü". |
+| Mod ekranında "Sonradan değiştirebilirsin." | **çizilmez** | Mod değiştirme bu turda yok: odalı çizimi göz listesine (ya da tersine) çevirmenin kuralı tanımsız, tanımsız kural yazmak uydurmaktır (isterler §7.2 ruhu). Tutulmayan vaat ekranda yazmaz. Ustaya sorulacak (§10k-3). |
+| Geri al / ileri al | **yok** | Tasarımın Hızlı Ölçü üst barında yok. Bu yüzden grup silme onaylıdır (§10f). |
+
+### 10b. Veri modeli — ayrımlı birleşim (MİMARİ, KİLİTLİ)
+
+Sipariş modu **oluşturulurken bir kez** seçilir ve değişmez (§10a). Değişmeyen
+bir ayrım tipte temsil edilir, alan kontrolüyle değil: "odası olan hızlı
+sipariş" ya da "grubu olan detaylı sipariş" **yazılamaz** olmalı.
+
+```ts
+type OrderMode = 'detailed' | 'quick';
+
+interface OrderBase {
+  id: string;
+  customerId: string;
+  number: number;
+  status: OrderStatus;          // değişmedi: 'draft' | 'measuring'
+  orderDate: string;
+  deliveryDate: string | null;
+  modelNo: string | null;
+  note: string | null;
+}
+
+interface DetailedOrder extends OrderBase {
+  mode: 'detailed';
+  rooms: Room[];
+}
+
+interface QuickOrder extends OrderBase {
+  mode: 'quick';
+  groups: QuickGroup[];
+}
+
+type Order = DetailedOrder | QuickOrder;
+
+/** Hızlı Ölçü grubu — kağıt 1'in "üst taraf" / "alt taraf"ı. */
+interface QuickGroup {
+  id: string;
+  sortIndex: number;
+  name: string;                 // "Grup 1" doğar, usta değiştirir ("Üst Taraf")
+  commonHeight: Measurement;    // GRUP başına (tasarım-prompt Düzeltme 2: 128 / 85)
+  panes: QuickPane[];
+}
+
+/** Göz — tek bir genişlik. */
+interface QuickPane {
+  id: string;
+  sortIndex: number;
+  width: Measurement;           // santim; null = "?"
+}
+```
+
+**Neden birleşim, neden düz `groups` alanı değil.** Düz model (`Order`a
+`groups` eklemek) daha az dosyaya dokunur ama her sipariş iki diziyi taşır;
+hangisinin gerçek olduğu `mode` okunan her yerde yeniden kontrol edilir, biri
+unutulunca detaylı siparişin boş `groups`u sessizce "0 göz" basar. Birleşimde
+TypeScript `rooms`a erişmeden önce daraltmayı **zorunlu** kılar. Bedeli
+bilinir: `rooms`a dokunan mevcut her yer (`updateSelectedOrderRooms`,
+`deriveRooms`, `markOrderMeasuring`, `orderSummary`, `OrderTable`) daraltma
+alır. Bu bedel bir kez ödenir; düz modelinki her yeni ekranda yeniden ödenirdi.
+
+**Kurallar:**
+
+- `null` semantiği aynen (CLAUDE.md kural 1). Göz yalnız bilinçli bir eylemle
+  `null` olur (§10f seri girişte **Sil**).
+- `sortIndex` silmeden sonra yeniden sıralanır, `Room`/`WidthSegment`teki
+  mevcut `reindex` kalıbı.
+- **Belge ↔ kod eşlemesi** FAZ0 §2b tablosuna PM tarafından işlendi
+  (`grup` → `QuickGroup`, `goz` → `QuickPane`, `ortak_yukseklik` →
+  `commonHeight`). Kafadan çevrilmez.
+
+### 10c. Saf fonksiyonlar — `src/domain/quickMeasurement.ts`
+
+Bütün kurallar burada ve **testli**. Store yalnız çağırır; ekran hiçbir hesabı
+kendisi yapmaz.
+
+1. **Grup adı:** `Grup N`, N = var olan `Grup <sayı>` adlarının en büyüğü + 1
+   (FAZ0 §7b'nin `Oda N` kuralı: sayıdan değil en büyükten).
+   `measurementStore.ts`teki `nextRoomName` **kopyalanmaz** — önek alan tek
+   fonksiyona çevrilip `src/lib/`e taşınır, `Oda N` testleri aynen geçer
+   (DRY: aynı kural iki yerde yazılmaz).
+2. **Grup yeniden adlandırma:** boş/yalnız boşluk ad mevcut adı korur (§7b'nin
+   oda kuralı; `normalizeOptionalText` zaten var).
+3. **Grup toplamı:** gözlerin genişlik toplamı. **Herhangi bir göz `null` ise
+   `null`**; gözsüz grup `null` (FAZ0 `totalWidth` sözleşmesi — eksik gözü
+   atlayıp toplamak yanlış sayı basar). `totalWidth` aynı sözleşmeyi
+   karşılıyorsa **yeniden kullanılır**, ikinci toplama yazılmaz.
+4. **Toplam genişlik** (bütün gruplar): aynı kural, bütün gözler üzerinden.
+5. **Göz adedi:** bütün gruplardaki göz sayısı, `null` gözler **dahil** (göz
+   var, genişliği bilinmiyor).
+6. **Eksik ölçü sayısı** (`roomMissing`in hızlı karşılığı): `null` genişlikli
+   göz sayısı + gözü olan ve `commonHeight === null` olan grup sayısı.
+   **Gözsüz grup 0 sayılır** — yeni açılmış boş grup "1 ölçü eksik" demez
+   (`roomMissing`: penceresiz oda 0).
+7. **Durum:** ilk göz eklenince `draft → measuring`. Grup eklemek, adını ya da
+   yüksekliğini değiştirmek durumu **değiştirmez**. Geri dönmez (§7c-2/3) —
+   bütün gözler silinse de `measuring` kalır.
+8. **Sipariş özeti** (`orderSummary`): hızlı siparişte gözü yoksa `—`
+   (§7c-2/2), varsa `N göz`. Detaylıda davranış **değişmez**. Tek fonksiyon
+   `mode`a göre dallanır; iki ayrı özet fonksiyonu yazılmaz.
+
+**Doğrulama verisi — tasarımın toplamları YANLIŞ.** Tasarımın kendi göz
+değerleri: Üst Taraf 12 göz `58,5 52,5 55,5 58,5` ×3; Alt Taraf 11 göz
+`62 58,5 58,5 55,5 52,5 58,5 62 58,5 55,5 58,5 62`. Tasarım bunlar için
+`Σ 667,5` / `Σ 641,5` / `1.309 cm` yazıyor; doğrusu **675 / 642 / 1317**
+(PM hesapladı). Testler doğru toplamı bekler. Tasarımdan sayı kopyalanmaz.
+
+### 10d. Navigasyon — yeni ekranlar kendi parametresini okur
+
+§8c'deki sapma (`/measurement` parametresiz) **kopyalanmaz**. Yeni iki ekran
+vault'un ZORUNLU kuralına uyar (*"her screen kendi param'ını okur"*):
+
+| Route | Dosya | Okuduğu | Geçersizse |
+|---|---|---|---|
+| `/new-order/[customerId]` | `app/new-order/[customerId].tsx` | müşteri | `Redirect` → `/customers` |
+| `/quick-measurement/[orderId]` | `app/quick-measurement/[orderId].tsx` | sipariş | sipariş yoksa **ya da `mode !== 'quick'`** → `Redirect` → `/customers` |
+
+İkisi de `app/customers/` **dışında**: tasarımda rail yalnız liste ve detayda
+(`showRail: list || detail`), `CustomersShell` bu ekranları giydirmez.
+
+Hızlı Ölçü store eylemleri bu yüzden **`orderId`yi açıkça alır**
+(`selectedOrderId`e yaslanmaz). `/measurement`in koruması genişler: seçili
+sipariş yoksa **ya da detaylı değilse** müşteri listesine yönlendirir
+(`canOpenMeasurementScreen` sipariş nesnesini alacak şekilde değişir, testi
+genişler).
+
+**Akış:**
+
+1. Müşteri detay → "+ Yeni Sipariş" → `router.push('/new-order/<id>')`.
+   **Sipariş burada OLUŞMAZ.**
+2. Mod ekranında karta dokunulur → `createOrder(customerId, mode)` →
+   `router.replace(...)`: detaylıysa `/measurement` (bugünkü gibi
+   `selectedOrderId` kurulur), hızlıysa `/quick-measurement/<orderId>`.
+   `replace` şart: ölçü ekranından geri dönülünce **mod ekranına değil müşteri
+   detayına** düşülür.
+3. Mod ekranından geri → müşteri detay, **hiçbir sipariş oluşmamış**.
+   Gerekçe: sipariş mod ekranına girerken oluşsaydı, vazgeçen usta listede boş
+   bir "#N Taslak" bırakırdı.
+4. Sipariş tablosunda satıra dokunmak moda göre dallanır: detaylı →
+   `selectOrder` + `/measurement` (bugünkü), hızlı →
+   `/quick-measurement/<orderId>`.
+
+### 10e. Mod seçimi ekranı
+
+Tasarım `isMode` bloğu. Rail yok.
+
+- **Üst bar** (yükseklik 76, beyaz, alt kenar 1 `#D6DCDE`, yatay iç boşluk 24,
+  aralık 14): geri düğmesi 48x48 (§7b ile aynı bileşen) · başlık "Yeni Sipariş"
+  22/700 · alt satır 13,5/600 `#6C7B7D`: **"<müşteri adı> · Sipariş #<N>"**,
+  N = `nextOrderNumber(orders)` — henüz oluşmamış siparişin numarasının
+  önizlemesi; oluşturulunca aynı numara çıkar.
+- **Gövde** yatay ve dikey ortalı, aralık 26, iç boşluk 40:
+  - "Ölçüyü nasıl alacaksın?" 28/700, harf aralığı −0,01em.
+  - Altındaki açıklama satırı **yok** (§10a).
+  - İki kart yan yana, aralık 24.
+- **Kart:** genişlik tasarımda 400 (1366 çerçevede) — **kapsayıcıdan ölçülerek**
+  hesaplanır; iki kart + aralık + iç boşluk sığmıyorsa kart daralır (§7b-4
+  kuralı: genişlik `flexGrow`a bırakılmaz, ölçülür; testli saf fonksiyon).
+  Beyaz · köşe 18 · iç boşluk 18 · aralık 10 · kenar 1,5 `#DFE5E6`.
+  - **Görsel alanı:** yükseklik 186, köşe 12, zemin `#F8FAFA`, kenar 1 `#E3E9E9`,
+    20'lik ızgara çizgileri `#EDF2F2`. Ortasında 250x120 temsili şekil kutusu:
+    - **Detaylı:** üç dikdörtgen — (12,10) 130x96 kenar 2 `#14201F` beyaz ·
+      (150,26) 88x80 kenar 2 `#55686A` beyaz · (44,36) 66x44 kenar 2 `#0E7C73`
+      zemin `#EAF4F3`.
+    - **Hızlı:** üç şerit — x 14, y 14 / 50 / 86, 222x26, köşe 6; ilki zemin
+      `#EAF4F3` kenar 1 `#BCDCD8`, diğer ikisi zemin `#F1F4F4` kenar 1 `#DFE5E6`.
+    - Statik süs. Şekiller kutuya göre, kutu kart genişliğine göre oranla
+      ölçeklenir (kart daralınca taşmaz). `View` yeter, Skia gerekmez.
+  - Başlık 24/700: **"Detaylı Ölçü"** / **"Hızlı Ölçü"**.
+  - Açıklama 16,5, satır yüksekliği 1,35, `#6C7B7D`:
+    - Detaylı: "Oda oda gez, her pencerenin çizimini ve ölçüsünü al. Perde, kumaş ve işaretler pencereye bağlanır."
+    - Hızlı: "Çok gözlü işler için çizimsiz liste. Ortak yükseklik bir kez, genişlikler alt alta."
+  - Düğme: üst boşluk 6, yükseklik 54, köşe 12, zemin `#0E7C73`, beyaz 17/700,
+    alt gölge `0 2 0 #0B5D56`, metin **"Bu mod ile başla"**.
+- **Dokunma:** kartın tamamı tek dokunma hedefi; **tek dokunuş** siparişi
+  oluşturur ve geçer. Tasarımdaki "önce seç, sonra başla" iki adımı ve
+  seçili/seçilmemiş görsel ayrımı **yok** — sahada bir dokunuş fazlası,
+  karşılığında bir şey vermiyor. İki kart aynı stilde.
+- **Çift dokunma iki sipariş oluşturmaz.** Nasıl önleneceği dev kararı
+  (gerekçe TASK.md'ye), ama testlenir ya da cihazda hızlı çift dokunmayla
+  gösterilir.
+
+### 10f. Hızlı Ölçü ekranı
+
+Tasarım `isQuick` bloğu. Rail yok.
+
+**Üst bar** (mod ekranıyla aynı ölçüler): geri düğmesi → `router.back()`
+(müşteri detaya düşer, §10d/2) · başlık **"Hızlı Ölçü"** 22/700 · alt satır
+"<müşteri adı> · Sipariş #N" · **sağda** eksik ölçü hapı — detaylı ekrandaki
+"N ölçü eksik" hapının **aynı bileşeni**, sayı §10c/6'dan; 0 iken çizilmez.
+"Siparişi Tamamla"nın yeri boş (§10a).
+
+**Gövde:** solda kaydırılabilir sütun (`flex-1`; iç boşluk üst/alt 18, sol 24,
+sağ 20; aralık 14) · sağda Otomatik Hesap paneli.
+
+**Grup kartı** (beyaz, kenar 1 `#E3E9E9`, köşe 14, iç boşluk üst 14 · yan 18 ·
+alt 16, aralık 10):
+
+- **Başlık satırı**, iki uç:
+  - Sol (aralık 10): grup adı 19/700 · göz etiketi 13/700 `#0B5D56`, zemin
+    `#EAF4F3`, köşe 6, iç boşluk 3/9, metin **"N göz"** · **⋮ düğmesi** (48x48
+    dokunma alanı, oda satırındaki ⋮ ile aynı). Tasarımdaki kalem simgesi
+    yerine ⋮ — oda satırının G10k kalıbı: "Adını Değiştir" ve "Grubu Sil" aynı
+    menüde. Kalem yalnız yeniden adlandırmayı söylüyor, silmenin tasarımda
+    yeri yok.
+  - Sağ (aralık 12): **"Σ <değer> cm"** 20/600 `#6C7B7D` (`null` → "Σ ? cm") ·
+    **ortak yükseklik kutusu**: yükseklik 48, kenar 2 `#0E7C73`, zemin `#EAF4F3`,
+    köşe 10, yatay iç boşluk 14, aralık 10 — "Ortak yükseklik" 13,5/700
+    `#0B5D56` · değer 26/700 `#0B5D56` (Semi Condensed) · "cm" 13,5/700.
+    Değer `null` ise `?`, detaylı ekranın eksik ölçü tonunda (`chipColors`teki
+    mevcut token — yeni renk uydurulmaz).
+- **Göz ızgarası:** hücre yüksekliği 52, köşe 10, aralık 8. Değer 24/600
+  Semi Condensed, metin `formatMeasurement` ile — tasarımın "62,0" yazımı
+  **kullanılmaz**; uygulamanın her yerindeki biçim "62".
+  - Normal hücre: zemin `#F8FAFA`, kenar 1,5 `#CFD8D9`.
+  - Tuş takımının açık olduğu hücre (seri girişte "+ Genişlik" hücresi):
+    zemin `#EAF4F3`, kenar 2 `#0E7C73`, metin `#0B5D56`.
+  - `null` hücre: `?`, eksik ölçü tonu.
+  - Son hücre her zaman **"+ Genişlik"**: kenar 1,5 kesik `#9CBDB9`, zemin
+    `#F1F8F7`, 15/700 `#0B5D56`.
+  - **Sütun sayısı sabit 8 DEĞİL, ölçülür** (CLAUDE.md kural 7 + §7b-4 hata
+    ailesi). Tasarımda 8 sütunluk hücre ≈ 113dp. Saf, testli fonksiyon:
+    `columns = max(4, floor((w + 8) / (113 + 8)))`, hücre genişliği
+    `(w − 8·(columns − 1)) / columns`; `w` = kartın ölçülen iç genişliği —
+    kartın yatay iç boşluğu ve kenarı **açıkça düşülür** (§8b'deki 18dp dersi).
+- **"+ Grup Ekle"** (grupların altında): yükseklik 52, köşe 12, kenar 1,5 kesik
+  `#B9C4C5`, beyaz, 16/700 `#3A4C4D`. Yeni grup `Grup N`, yükseklik `null`,
+  gözsüz; sütun yeni gruba kaydırılır.
+
+**Yeni hızlı sipariş bir grupla doğar** ("Grup 1", yükseklik `null`, gözsüz).
+Gerekçe: gruba ait olmayan göz yok; boş ekranda ilk dokunuş her zaman "+ Grup
+Ekle" olurdu, karşılığı sıfır. Durum `draft` kalır (§10c/7).
+
+**Otomatik Hesap paneli:** genişlik **320/1366 oranı, en az 260, en çok 360**
+(`LAYOUT`a **ayrı adla** yeni bölge; `propertiesPanel` ile aynı sayılar ama
+başka ekranın bölgesi, biri değişince öteki değişmemeli). Beyaz, sol kenar 1
+`#D6DCDE`, iç boşluk 18/20, aralık 12.
+- "OTOMATİK HESAP" (mevcut `AppText` `label` varyantı).
+- İki satır (iç boşluk 12/16, köşe 12, zemin `#F8FAFA`, kenar 1 `#E3E9E9`;
+  etiket 15/700 `#6C7B7D`; değer 25/700 `#14201F` Semi Condensed):
+  **"Göz adedi"** → "N adet" · **"Toplam genişlik"** → "<değer> cm" (`null` →
+  "? cm"). Binlik ayraç yok (`formatMeasurement`; tasarımın "1.309"u
+  kullanılmaz, uygulamanın öteki toplamlarıyla aynı biçim).
+
+**Etkileşimler:**
+
+1. **Ortak yüksekliğe dokun** → tuş takımı (FAZ0 §7f), alan etiketi "<grup adı>
+   · Ortak yükseklik". Davranış detaylı ekranla **birebir**: boş Tamam korur,
+   Sil `null` yapar, cm/m birimi, satır içi toplama.
+2. **Göze dokun** → tuş takımı, alan etiketi "<grup adı> · Göz <sıra>". Aynı
+   davranış. Seri yok — bu düzeltme işidir.
+3. **"+ Genişlik"e dokun → SERİ GİRİŞ.** Hızlı Ölçü'nün var olma sebebi bu: 23
+   göz için 23 kez "+ Genişlik" aratmak ekranı kağıttan yavaş yapar.
+   - Tuş takımı **taslak** göz için açılır; veride henüz göz **yok**. Alan
+     etiketi "<grup adı> · Göz <sonraki sıra>".
+   - **Değer yazıp Tamam** → göz eklenir, tuş takımı **açık kalır**, girişi
+     sıfırlanıp bir sonraki taslağa geçer (alan etiketi sırayı ilerletir).
+   - **Hiçbir şey yazmadan Tamam** → tuş takımı kapanır, **göz eklenmez** (FAZ0
+     §7f'nin "boş Tamam veriyi değiştirmez" kuralının taslak hâli).
+   - **Sil** → **`null` genişlikli göz eklenir**, seri sürer. "Bu gözün
+     ölçüsünü bilmiyorum" demenin yolu budur (F0-6: `?` bilinçli durum).
+   - Arka perdeye / geri tuşuna dokunmak → kapanır, taslak eklenmez.
+   - Seri boyunca tuş takımı **yer değiştirmez** (ilk açıldığı konumda kalır;
+     her gözde zıplayan kutu yazmayı bozar). Kapattığı yer sorun çıkarırsa PM
+     cihazda görür ve kuralı değiştirir — dev kafadan çözmez.
+   - Bugünkü `onSubmit(value)` API'si "boş Tamam" ile "Sil"i ayırt
+     etmeyebilir. Gerekiyorsa isteğe bağlı bir prop eklenir; **detaylı
+     ekranın davranışı değişmez**, mevcut tuş takımı testleri aynen geçer.
+4. **Göze uzun bas** → menü, tek satır **"Gözü Sil"** (tehlike tonu). Onaysız:
+   tek sayıdır, zaten iki bilinçli eylem var (uzun bas + satır), yeniden yazmak
+   iki saniye.
+5. **Grup ⋮ → "Adını Değiştir"** → grup adı satır içi düzenlemeye girer (oda
+   adının G10l kalıbı, mevcut `useInlineTextEdit`; boş ad korur).
+6. **Grup ⋮ → "Grubu Sil"** → oda silmenin **iki adımlı onayı** aynen (G10k),
+   metin: "<grup adı> ve içindeki <N> göz silinir. Geri alınamaz." Geri al yok
+   (§10a), onay bu yüzden zorunlu. **Son grup da silinebilir**; grupsuz ekranda
+   yalnız "+ Grup Ekle" kalır.
+
+### 10g. Müşteri detay — sipariş tablosu
+
+- **Oda sütunu:** detaylı → oda sayısı (bugünkü) · hızlı → **`—`**. Gruplar oda
+  değildir; tasarımın örnek satırındaki "2 oda" gruplardan sayılmış, ustaya
+  yanlış bilgi verir.
+- **Özet sütunu:** §10c/8.
+- **Durum rozeti:** değişmez.
+
+### 10h. Bileşen yerleşimi — promosyon zorunlu
+
+Vault `component-organization.md` "Ortak Component Promosyonu": bileşen
+**ikinci bir ekranda** gerekince `src/components/shared/`e taşınır. Başka
+ekranın `components/` klasöründen import **yazılmaz**.
+
+- **`NumericKeypad`** (+ `keypadPosition`) → `src/components/shared/`.
+- **Menü:** `RoomMenu` (2 satır) ve `CustomerInfoMenu` (1 satır) zaten aynı
+  iskeletin iki kopyası; grup menüsü üçüncü, göz menüsü dördüncü olur.
+  **Rule of Three aşıldı** → satır listesi prop'u alan tek `ActionMenu`
+  (`src/components/shared/`), dört yer onu kullanır, iki eski dosya silinir.
+  Konum fonksiyonu (`roomMenuPosition`) aynı adımda taşınıp adı genelleşir,
+  testleri geçer.
+- **Eksik ölçü hapı** ve **48x48 geri düğmesi** ikinci ekranda kullanılıyorsa
+  aynı kural.
+- Yeni ekranlar `src/screens/newOrder/` ve `src/screens/quickMeasurement/`,
+  her biri `components/` alt klasörüyle. Ekran dosyası yalnız compose eder.
+
+**Promosyon davranış değiştirmez** ve **ayrı commit**tir: önce taşıma, tsc +
+jest yeşil, sonra yeni ekran. Tek commit'te hem taşıma hem yeni ekran olursa
+bir regresyonun hangisinden geldiği bulunamaz.
+
+### 10i. Store
+
+- Siparişlerin tek sahibi `measurementStore` (§6b); hızlı sipariş eylemleri de
+  orada, çünkü `orders` orada. Ayrı store siparişi iki yerde tutmak demek.
+- **Ama dosya büyümez:** `measurementStore.ts` bugün ~900 satır. Eylem gövdeleri
+  `quickMeasurement.ts`teki saf fonksiyonları çağıran birkaç satırdır. Bir
+  `updateQuickOrder(orders, orderId, fn)` yardımcısı hızlı olmayan siparişte
+  **hiçbir şey yapmaz**; detaylı eylemleri de seçili sipariş hızlıysa no-op.
+  İki yön testlenir.
+- `createOrder(customerId, mode)`: detaylı → `DetailedOrder` (`rooms: []`),
+  `selectedOrderId` kurulur (bugünkü) · hızlı → `QuickOrder` (`groups:
+  [Grup 1]`), `selectedOrderId` **kurulmaz** (ekran param'dan okur).
+- §7c-4 dersi: selector içinde `.filter()`/`.find()` ile yeni referans üretme.
+  Hızlı ekran `state.orders`ı okur, siparişi render gövdesinde bulur.
+
+### 10j. Bitiş çizgisi (PM cihazda yürütür)
+
+1. Müşteri → "+ Yeni Sipariş" → mod ekranında "Sipariş #N" doğru → **geri** →
+   sipariş tablosunda yeni satır **yok**.
+2. Tekrar → **Hızlı Ölçü** → ekran "Grup 1" ile açılır, hap yok.
+3. Grup 1 → "Üst Taraf"; ortak yükseklik 128; "+ Genişlik" ile **tuş takımı
+   kapanmadan** 12 göz (§10c verisi) → "12 göz", "Σ 675 cm".
+4. "+ Grup Ekle" → "Alt Taraf", yükseklik 85, 11 göz → panel "23 adet",
+   "1317 cm".
+5. Seride bir kez **Sil** → `?` göz eklenir, hap "1 ölçü eksik", Σ ve toplam
+   `?`; o göze dokunup değer yazınca hap kaybolur, toplamlar döner.
+6. Seriyi boş Tamam ile bitir → fazladan göz yok.
+7. Bir göze uzun basıp sil → sayı ve toplam düşer.
+8. Geri → tablo: Oda `—`, özet "23 göz", "Ölçü alınıyor". Satıra dokun →
+   veriler aynen duruyor.
+9. **Regresyon:** aynı müşteride "Detaylı Ölçü" → oda + pencere eklenir → geri →
+   iki sipariş alt alta, detaylı satır bugünkü gibi; iki ekran birbirinin
+   verisini görmüyor. Detaylı siparişte geri al / ileri al çalışıyor.
+10. `perdeapp://quick-measurement/<detaylı siparişin id'si>` → müşteri listesi.
+
+**Ölçüm kuralları §7b/§8b'deki gibi:** `uiautomator dump` ile, sabit
+koordinatla dokunmadan, uzun metin parça parça.
+
+### 10k. Ustaya sorulacaklar (Tur 2'den çıkan, §9'a ek)
+
+1. **Kağıt 1'deki 37 m²:** brüt alan ~27 m² çıkıyor; pay/yuvarlama kuralı ne?
+   (isterler §9-4. Cevap gelmese de m² alanı elle girilir.)
+2. **Hızlı ölçüde ürün tipi** grup başına mı sipariş başına mı? Üst taraf
+   plise, alt taraf stor olabilir mi?
+3. **Detaylı başlayıp hızlıya geçmek** (ya da tersi) gerçekte oluyor mu?
+   Oluyorsa veriye ne olmalı?
+4. **Göz sırası** önemli mi (imalat föyünde soldan sağa mı basılır)?
+   Sürükleyerek sıralama bu turda yok.

@@ -83,6 +83,7 @@ bu tabloya eklenir.
 | `parca_ref` | `segmentId` |
 | `konum_ref` | `position` |
 | *(Faz 1)* `musteri` · `siparis` · `kumas` · `siparis_kalemi` | `Customer` · `Order` · `Fabric` · `OrderItem` |
+| *(Faz 1, Sipariş Akışı §10b)* Hızlı Ölçü: `grup` · `goz` · `ortak_yukseklik` | `QuickGroup` · `QuickPane` · `commonHeight` |
 
 ### Enum değerleri
 

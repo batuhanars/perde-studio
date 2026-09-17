@@ -487,4 +487,52 @@ gövdesinde yapılır (`CustomerDetailScreen.tsx`).
 
 ## Tur 2 — Mod seçimi + Hızlı Ölçü
 
-- [ ] Tur 1 kapanınca PM contract ekini yazar (veri modeli genişlemesi dahil, contract §9-6)
+- [x] Tur 1 kapanınca PM contract ekini yazar (veri modeli genişlemesi dahil, contract §9-6) — **contract §10, 2026-09-17**
+
+> Kaynak: `contracts/SIPARIS_AKISI_CONTRACT.md` §10. Değerler oradan; PDF'ten
+> değer çıkarılmaz. Her alt başlık **ayrı commit**, commit öncesi `npx tsc
+> --noEmit` + `npx jest` yeşil. Dev push etmez.
+
+### 2a — Veri modeli + saf fonksiyonlar + store (ekran YOK)
+
+- [ ] `Order` ayrımlı birleşime döner: `DetailedOrder` (`rooms`) | `QuickOrder` (`groups`), `QuickGroup`, `QuickPane` (§10b). `rooms`a dokunan mevcut her yer daraltılır; **davranış değişmez**, mevcut 330 test geçer
+- [ ] `nextRoomName` önek alan tek fonksiyona çevrilip `src/lib/`e taşınır; `Oda N` testleri aynen geçer, `Grup N` testleri eklenir (§10c/1)
+- [ ] `src/domain/quickMeasurement.ts`: grup ekle/yeniden adlandır (boş ad korur)/sil, göz ekle/değiştir/sil (`sortIndex` yeniden sıralanır), grup toplamı + toplam genişlik (`null` yayılır, `totalWidth` sözleşmesi yeniden kullanılır), göz adedi (`null` dahil), eksik ölçü sayısı (gözsüz grup 0) — hepsi testli (§10c/2-6)
+- [ ] Doğrulama verisi testte: Üst Taraf 12 göz → **675**, Alt Taraf 11 göz → **642**, toplam **1317**, 23 adet (tasarımın 667,5/641,5/1.309'u yanlış, §10c)
+- [ ] Durum: ilk göz eklenince `measuring`; grup ekleme/ad/yükseklik durumu değiştirmez; gözler silinince geri dönmez — testli (§10c/7)
+- [ ] `orderSummary` moda göre: hızlıda `—` / `N göz`, detaylı değişmez (§10c/8)
+- [ ] `canOpenMeasurementScreen` sipariş nesnesini alır: yok **ya da hızlı** → `false` (§10d)
+- [ ] Store: `createOrder(customerId, mode)` — hızlı sipariş "Grup 1" ile doğar, `selectedOrderId` kurmaz; hızlı eylemler `orderId` alır; `updateQuickOrder` hızlı olmayan siparişte no-op, detaylı eylemler hızlı siparişte no-op — **iki yön testli** (§10i)
+
+### 2b — Paylaşılan bileşen promosyonu (davranış DEĞİŞMEZ, ayrı commit)
+
+- [ ] `NumericKeypad` + `keypadPosition` → `src/components/shared/` (§10h)
+- [ ] `RoomMenu` + `CustomerInfoMenu` → tek `ActionMenu` (satır listesi prop'u), konum fonksiyonu taşınır ve testleri geçer, iki eski dosya silinir (§10h — Rule of Three)
+- [ ] Eksik ölçü hapı ve 48x48 geri düğmesi ikinci ekranda gerekecekse aynı adımda `shared/`e
+- [ ] Ölçü ekranı ve müşteri detayı cihazda **aynı** görünüp çalışıyor (PM doğrular)
+
+### 2c — Mod seçimi ekranı + tablo dallanması
+
+- [ ] `app/new-order/[customerId].tsx` → `src/screens/newOrder/`; geçersiz müşteri → `/customers` (§10d)
+- [ ] "+ Yeni Sipariş" artık sipariş OLUŞTURMAZ, mod ekranına gider; mod ekranından geri → sipariş yok (§10d/1-3)
+- [ ] Üst bar alt satırı "<ad> · Sipariş #N", N = `nextOrderNumber` önizlemesi (§10e)
+- [ ] İki kart §10e değerleriyle; kart genişliği ölçülür (testli saf fonksiyon); açıklama satırı ve "Sonradan değiştirebilirsin." yok
+- [ ] Tek dokunuş → `createOrder` + `router.replace`; çift dokunma tek sipariş (yöntem + gerekçe buraya)
+- [ ] Sipariş tablosu: satıra dokunma moda göre dallanır; hızlıda Oda `—` (§10d/4, §10g)
+
+### 2d — Hızlı Ölçü ekranı
+
+- [ ] `app/quick-measurement/[orderId].tsx` → `src/screens/quickMeasurement/`; sipariş yok ya da hızlı değil → `/customers` (§10d)
+- [ ] Üst bar: geri, "Hızlı Ölçü", "<ad> · Sipariş #N", sağda eksik ölçü hapı (0'da yok) (§10f)
+- [ ] Grup kartı: ad · "N göz" · ⋮ · "Σ … cm" · ortak yükseklik kutusu (`null` → eksik tonu `?`) (§10f)
+- [ ] Göz ızgarası: sütun sayısı **ölçülür** (`max(4, floor((w+8)/121))`, kart iç boşluğu açıkça düşülür, testli); `formatMeasurement`; `null` hücre `?`; son hücre "+ Genişlik" (§10f)
+- [ ] "+ Grup Ekle" → `Grup N`, gruba kaydırır; yeni hızlı sipariş "Grup 1" ile açılır
+- [ ] Otomatik Hesap paneli: `LAYOUT`ta ayrı bölge (320/1366, 260–360); "Göz adedi" · "Toplam genişlik" (§10f)
+- [ ] Yüksekliğe / göze dokun → tuş takımı, detaylı ekranla birebir davranış (§10f/1-2)
+- [ ] **Seri giriş:** değer + Tamam → göz eklenir, tuş takımı açık kalır · boş Tamam → kapanır, göz eklenmez · Sil → `?` göz eklenir, seri sürer · arka perde → taslak eklenmez · tuş takımı seri boyunca yer değiştirmez · detaylı ekranın tuş takımı testleri aynen geçer (§10f/3)
+- [ ] Göze uzun bas → `ActionMenu` "Gözü Sil", onaysız (§10f/4)
+- [ ] Grup ⋮ → "Adını Değiştir" (satır içi, boş ad korur) · "Grubu Sil" (iki adımlı onay, "<ad> ve içindeki N göz silinir. Geri alınamaz.") · son grup silinebilir (§10f/5-6)
+
+### 2e — Bitiş çizgisi (PM, cihazda)
+
+- [ ] contract §10j'nin 10 adımı cihazda, `uiautomator` ile ölçülerek
