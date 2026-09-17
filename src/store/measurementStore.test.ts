@@ -1495,6 +1495,17 @@ describe('measurementStore — Hızlı Ölçü (Sipariş Akışı Tur 2a, contra
     expect(order.groups[0].panes).toEqual([]);
   });
 
+  it('addQuickPane bilinmeyen groupId ile göz eklemez, durum "draft" kalır (PM denetimi, contract §10c/7)', () => {
+    const { createOrder, addQuickPane } = useMeasurementStore.getState();
+    const orderId = createOrder('customer-1', 'quick');
+
+    addQuickPane(orderId, 'olmayan-grup', 58.5);
+
+    const order = getQuickOrder(orderId);
+    expect(order.status).toBe('draft'); // göz eklenmedi, durum değişmemeli
+    expect(order.groups[0].panes).toEqual([]);
+  });
+
   it('setQuickPaneWidth bir gözün genişliğini yazar', () => {
     const { createOrder, addQuickPane, setQuickPaneWidth } = useMeasurementStore.getState();
     const orderId = createOrder('customer-1', 'quick');

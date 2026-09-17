@@ -3,9 +3,17 @@ import { create } from 'zustand';
 
 import { reconcileHeightPoints } from '../domain/heightPoint';
 import { toggleMark as toggleMarkInList } from '../domain/mark';
-import { nextOrderNumber, type Order, type OrderMode, type QuickGroup, type QuickPane } from '../domain/order';
+import { nextOrderNumber, type Order, type OrderMode, type QuickGroup } from '../domain/order';
 import { createProductLayer, reconcileProductLayers } from '../domain/product';
-import { nextGroupName, normalizeGroupName } from '../domain/quickMeasurement';
+import {
+  addGroup,
+  addPane,
+  removeGroup,
+  removePane,
+  renameGroup,
+  setGroupHeight,
+  setPaneWidth,
+} from '../domain/quickMeasurement';
 import { createSegmentsForTemplate } from '../domain/template';
 import type {
   CanvasPosition,
@@ -22,7 +30,7 @@ import type {
   WidthSegment,
 } from '../domain/types';
 import { nextWindowPosition } from '../domain/window';
-import { preserveIdentity } from '../lib/arrays';
+import { preserveIdentity, reindex } from '../lib/arrays';
 import { newId } from '../lib/id';
 import { nextNumberedName } from '../lib/numberedName';
 import { normalizeRoomName } from '../lib/roomName';
@@ -327,27 +335,6 @@ interface MeasurementStore {
   undo: () => void;
   /** Seçili odada geri alınan son değişikliği tekrar uygular. İleri yığını boşsa hiçbir şey yapmaz. */
   redo: () => void;
-}
-
-/**
- * Bir diziyi gösterim sırasıyla aynı şekilde, 0..n-1 aralığında kesintisiz
- * yeniden numaralar (G1 denetimi, madde 2; G5a'da genişlik parçalarına da
- * uygulanmak üzere genelleştirildi).
- *
- * Neden gerekli: `sortIndex` isterler §5'in sıralama alanı, Faz 1'de
- * SQLite'a yazılıp imalat föyünün satır sırasını belirleyecek. Diziden bir
- * öge silindiğinde geri kalanların `sortIndex`'i olduğu gibi bırakılırsa
- * boşluk kalır; yeni bir öge `array.length`'ten `sortIndex` alınca da bu
- * boşluğun ötesindeki bir değerle çakışabilir. `ORDER BY sort_index` bu
- * durumda belirsiz sonuç verir. Bu yüzden her ekleme/silme/sıralamadan
- * sonra tüm dizi burada yeniden numaralanır — çağıran taraf `sortIndex`
- * hesaplamaz.
- */
-function reindex<T extends { sortIndex: number }>(items: T[]): T[] {
-  return preserveIdentity(
-    items,
-    items.map((item, index) => (item.sortIndex === index ? item : { ...item, sortIndex: index }))
-  );
 }
 
 /**
@@ -745,12 +732,10 @@ export const useMeasurementStore = create<MeasurementStore>((set, get) => {
 
       if (mode === 'quick') {
         // Grup 1 ile doğar, `selectedOrderId` KURULMAZ (contract §10i) —
-        // Hızlı Ölçü ekranı kendi route param'ından okur.
-        const order: Order = {
-          ...base,
-          mode: 'quick',
-          groups: [{ id: newId(), sortIndex: 0, name: nextGroupName([]), commonHeight: null, panes: [] }],
-        };
+        // Hızlı Ölçü ekranı kendi route param'ından okur. `addGroup([])`
+        // kullanılıyor (DRY) — "Grup N" üretimi ve yeni grup şekli tek
+        // yerde (`quickMeasurement.ts`), burada ikinci bir kopya yazılmaz.
+        const order: Order = { ...base, mode: 'quick', groups: addGroup([]) };
         return { orders: [...state.orders, order] };
       }
 
@@ -1037,103 +1022,60 @@ export const useMeasurementStore = create<MeasurementStore>((set, get) => {
   // Ham `set` — Hızlı Ölçü'de geri al/ileri al yığını çizilmedi (§10a: tasarımın
   // üst barında yok), `mutate()`in oda-geçmişi sarmalayıcısına ihtiyaç yok.
 
+  // Eylem gövdeleri kısa (PM denetimi, contract §10i: "eylem gövdeleri saf
+  // fonksiyonları çağıran birkaç satırdır") — kuralın kendisi
+  // `quickMeasurement.ts`te (`addGroup`, `renameGroup`, ...), burada yalnız
+  // `updateQuickOrder`e sarma var.
+
   addQuickGroup: (orderId) =>
     set((state) => ({
-      orders: updateQuickOrder(state.orders, orderId, (groups) => {
-        const newGroup: QuickGroup = {
-          id: newId(),
-          sortIndex: groups.length,
-          name: nextGroupName(groups.map((group) => group.name)),
-          commonHeight: null,
-          panes: [],
-        };
-        return reindex([...groups, newGroup]);
-      }),
+      orders: updateQuickOrder(state.orders, orderId, (groups) => addGroup(groups)),
     })),
 
-  renameQuickGroup: (orderId, groupId, name) => {
-    const normalizedName = normalizeGroupName(name);
-    if (normalizedName === null) return; // bos/yalniz-bosluk: mevcut ad korunur (contract §10c/2)
+  renameQuickGroup: (orderId, groupId, name) =>
     set((state) => ({
-      orders: updateQuickOrder(state.orders, orderId, (groups) =>
-        preserveIdentity(
-          groups,
-          groups.map((group) =>
-            group.id === groupId && group.name !== normalizedName ? { ...group, name: normalizedName } : group
-          )
-        )
-      ),
-    }));
-  },
+      orders: updateQuickOrder(state.orders, orderId, (groups) => renameGroup(groups, groupId, name)),
+    })),
 
   removeQuickGroup: (orderId, groupId) =>
     set((state) => ({
-      orders: updateQuickOrder(state.orders, orderId, (groups) =>
-        reindex(groups.filter((group) => group.id !== groupId))
-      ),
+      orders: updateQuickOrder(state.orders, orderId, (groups) => removeGroup(groups, groupId)),
     })),
 
   setQuickGroupHeight: (orderId, groupId, height) =>
     set((state) => ({
-      orders: updateQuickOrder(state.orders, orderId, (groups) =>
-        preserveIdentity(
-          groups,
-          groups.map((group) =>
-            group.id === groupId && group.commonHeight !== height ? { ...group, commonHeight: height } : group
-          )
-        )
-      ),
+      orders: updateQuickOrder(state.orders, orderId, (groups) => setGroupHeight(groups, groupId, height)),
     })),
 
   addQuickPane: (orderId, groupId, width) =>
     set((state) => {
       // `markOrderMeasuring` moddan bağımsız çalışır (yalnız `status`a
-      // bakar) — hedef sipariş DETAYLIYSA `updateQuickOrder` grupları
-      // no-op bırakır ama bu kontrol olmadan `markOrderMeasuring` yine de
-      // o siparişin durumunu 'measuring'e çevirirdi (§10i'nin "hızlı
-      // olmayan siparişte no-op" kuralını yarı yarıya ihlal ederdi). Bu
-      // yüzden mod burada AÇIKÇA kontrol edilir.
-      const targetOrder = state.orders.find((order) => order.id === orderId);
-      if (targetOrder === undefined || targetOrder.mode !== 'quick') return {};
+      // bakar); `addPane` de eşleşen grup yoksa GİRDİYLE AYNI referansı
+      // döner (bkz. `quickMeasurement.ts`teki JSDoc'u). Bu ikisi birlikte
+      // "gerçekten göz eklendi mi" sorusunun TEK doğru cevabı: `orders`
+      // referansı değişmediyse (PM denetimi — bilinmeyen `groupId` ile
+      // çağrılınca durum yanlışlıkla `measuring`e geçiyordu, önce
+      // regresyon testiyle kırmızıya düşürüldü) `markOrderMeasuring`
+      // ÇAĞRILMAZ; sipariş hızlı değilse zaten `updateQuickOrder` no-op
+      // bırakır, aynı kontrol o durumu da kapsar.
+      const orders = updateQuickOrder(state.orders, orderId, (groups) => addPane(groups, groupId, width));
+      if (orders === state.orders) return {};
 
       // İlk göz eklendiğinde sipariş 'measuring'e geçer, geri dönmez
       // (contract §10c/7 — `roomMissing`in "measuring" geçişiyle aynı ilke).
       // Grup ekleme/ad/yükseklik eylemleri bu satırdan GEÇMEZ, yalnız göz
       // ekleme tetikler.
-      const orders = markOrderMeasuring(
-        updateQuickOrder(state.orders, orderId, (groups) =>
-          groups.map((group) => {
-            if (group.id !== groupId) return group;
-            const newPane: QuickPane = { id: newId(), sortIndex: group.panes.length, width };
-            return { ...group, panes: [...group.panes, newPane] };
-          })
-        ),
-        orderId
-      );
-      return { orders };
+      return { orders: markOrderMeasuring(orders, orderId) };
     }),
 
   setQuickPaneWidth: (orderId, groupId, paneId, width) =>
     set((state) => ({
-      orders: updateQuickOrder(state.orders, orderId, (groups) =>
-        groups.map((group) => {
-          if (group.id !== groupId) return group;
-          const panes = preserveIdentity(
-            group.panes,
-            group.panes.map((pane) => (pane.id === paneId && pane.width !== width ? { ...pane, width } : pane))
-          );
-          return panes === group.panes ? group : { ...group, panes };
-        })
-      ),
+      orders: updateQuickOrder(state.orders, orderId, (groups) => setPaneWidth(groups, groupId, paneId, width)),
     })),
 
   removeQuickPane: (orderId, groupId, paneId) =>
     set((state) => ({
-      orders: updateQuickOrder(state.orders, orderId, (groups) =>
-        groups.map((group) =>
-          group.id !== groupId ? group : { ...group, panes: reindex(group.panes.filter((pane) => pane.id !== paneId)) }
-        )
-      ),
+      orders: updateQuickOrder(state.orders, orderId, (groups) => removePane(groups, groupId, paneId)),
     })),
 
   undo: () =>

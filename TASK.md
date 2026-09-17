@@ -514,6 +514,36 @@ gövdesinde yapılır (`CustomerDetailScreen.tsx`).
 
 **Tek commit'te kalma gerekçesi:** contract "önce nextRoomName taşıma + birleşim, sonra quick domain + store" diye ikiye ayırmayı öneriyordu, ama `order.ts`in `orderSummary`si baştan `quickMeasurement.ts`teki `paneCount`e bağımlı (yukarıdaki madde 2) — birleşimi `quickMeasurement.ts` olmadan commit etmek derlemesi bozuk bir ara durum yaratırdı. Tek, tutarlı commit tercih edildi.
 
+#### 2a-d — PM denetiminde çıkan iki düzeltme (contract §10c/§10i)
+
+**1. Grup/göz liste dönüşümleri store'dan `quickMeasurement.ts`e taşındı.**
+PM'in denetimi: §10c "Bütün kurallar burada", §10i "eylem gövdeleri saf
+fonksiyonları çağıran birkaç satırdır" diyordu; ilk sürümde `addQuickGroup`
+vb. eylemlerin gövdesi (yeni grup/göz nesnesi kurma, `filter`/`reindex`)
+doğrudan `measurementStore.ts`teydi. Yedi saf fonksiyona taşındı:
+`addGroup`, `renameGroup`, `setGroupHeight`, `removeGroup`, `addPane`,
+`setPaneWidth`, `removePane` — hepsi TAM `QuickGroup[]` alıp döner (store'un
+`updateQuickOrder`una tek satırla geçsin diye), no-op'ta **girdiyle aynı
+referansı** döner (`quickMeasurement.test.ts`te 22 yeni test: sortIndex
+yeniden sıralama, boş ad korunur, bilinmeyen grup/göz id'sinde referans
+eşitliği). `reindex` (`preserveIdentity`in yanına, `src/lib/arrays.ts`)
+store ve domain'in ikisi de kullansın diye oraya taşındı, kopyalanmadı.
+Satır sayısı: `measurementStore.ts` 1197 → **1139**, `quickMeasurement.ts`
+92 → **231**.
+
+**2. Hata düzeltildi — `addQuickPane` bilinmeyen `groupId`de durumu
+yanlışlıkla değiştiriyordu.** Önce regresyon testi kırmızıya düşürüldü
+("addQuickPane bilinmeyen groupId ile göz eklemez, durum 'draft' kalır"),
+sonra düzeltildi: `addPane` artık eşleşen grup yoksa girdiyle AYNI referansı
+döndüğü için, store `updateQuickOrder`in sonucunu `state.orders`la
+karşılaştırıp (`orders === state.orders`) gerçekten bir şey değişmediyse
+`markOrderMeasuring`i hiç ÇAĞIRMIYOR. Aynı kontrol "sipariş hızlı değil"
+durumunu da kapsıyor (`updateQuickOrder` zaten o durumda no-op döner) — iki
+ayrı kontrol yerine tek bir referans karşılaştırması yeterli oldu.
+
+375 → **398 test** (+22 saf fonksiyon testi, +1 regresyon testi), `tsc`
+temiz.
+
 ### 2b — Paylaşılan bileşen promosyonu (davranış DEĞİŞMEZ, ayrı commit)
 
 - [ ] `NumericKeypad` + `keypadPosition` → `src/components/shared/` (§10h)
