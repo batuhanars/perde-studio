@@ -1,21 +1,21 @@
 import { Redirect, useLocalSearchParams } from 'expo-router';
-import { View } from 'react-native';
 
+import { QuickMeasurementScreen } from '../../src/screens/quickMeasurement/QuickMeasurementScreen';
 import { useMeasurementStore } from '../../src/store/measurementStore';
 
 /**
- * Hızlı Ölçü route'u (Sipariş Akışı Tur 2c → 2d, contract §10d). **Bu dosya
- * Tur 2c'nin en küçük koruma ekranı** — mod seçimi kartının hızlı sipariş
- * oluşturup buraya `router.replace` etmesi için route'un VAR OLMASI (ve
- * doğru korumayı uygulaması) gerekiyor, ama ekranın kendisi (`QuickMeasurementScreen`)
- * henüz Tur 2d'nin işi. Görev sınırı: burada yalnız §10d'nin koruma kuralı
- * ("sipariş yok ya da hızlı değil → `/customers`") gerçek; geçerli durumda
- * boş bir zemin döner. Tur 2d bu boş zemini gerçek ekranla DEĞİŞTİRİR, route
- * dosyasının kendisi ve koruma mantığı aynı kalır.
+ * Hızlı Ölçü route'u (Sipariş Akışı Tur 2d, contract §10d). Tur 2c'de bu
+ * dosya yalnız koruma kuralını uygulayan boş bir yer tutucuydu; şimdi gerçek
+ * ekranı giydiriyor — route ve koruma mantığı DEĞİŞMEDİ.
+ *
+ * **Koruma:** sipariş yok ya da `mode !== 'quick'` → `/customers` (contract
+ * §10d). `/measurement`in aksine bu ekran doğrudan `QuickOrder` alır (bkz.
+ * `QuickMeasurementScreen`in JSDoc'u) — koruma geçtiği an `order.mode` zaten
+ * `'quick'` olarak daraltılmış oluyor, ekrana ayrıca dar bir tip geçmeye
+ * gerek yok.
  *
  * `state.orders` STABİL okunur, `.find()` render gövdesinde yapılır (contract
- * §7c-4'ün sonsuz render dersi — `/measurement`in kendi route dosyasıyla
- * aynı kalıp).
+ * §7c-4'ün sonsuz render dersi).
  */
 export default function QuickMeasurement() {
   const { orderId } = useLocalSearchParams<{ orderId: string }>();
@@ -26,6 +26,5 @@ export default function QuickMeasurement() {
     return <Redirect href="/customers" />;
   }
 
-  // Tur 2d: `QuickMeasurementScreen` buraya gelecek.
-  return <View className="flex-1 bg-page" />;
+  return <QuickMeasurementScreen order={order} />;
 }
