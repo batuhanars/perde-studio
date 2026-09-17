@@ -549,7 +549,7 @@ temiz.
 - [x] `NumericKeypad` + `keypadPosition` → `src/components/shared/` (§10h)
 - [x] `RoomMenu` + `CustomerInfoMenu` → tek `ActionMenu` (satır listesi prop'u), konum fonksiyonu taşınır ve testleri geçer, iki eski dosya silinir (§10h — Rule of Three)
 - [x] Eksik ölçü hapı ve 48x48 geri düğmesi ikinci ekranda gerekecekse aynı adımda `shared/`e
-- [ ] Ölçü ekranı ve müşteri detayı cihazda **aynı** görünüp çalışıyor (PM doğrular)
+- [x] Ölçü ekranı ve müşteri detayı cihazda **aynı** görünüp çalışıyor (PM doğrular) — **PM 2026-09-17, `eaf2b08`**, `uiautomator` ile: müşteri oluştur → detay geri düğmesi 96px = 48dp · ⋮ `ActionMenu` tek satır "Bilgileri Düzenle" (satır 48dp) → düzenleme kutusu açılıyor · "+ Yeni Sipariş" → ölçü ekranı (2a'nın `createOrder(…, 'detailed')`i) · oda ⋮ iki satır, "Odayı Sil" tehlike tonunda · Düz Pencere → hap "2 ölçü eksik" · tuş takımı `180 + 5 = 185` → hap "1 ölçü eksik", Toplam 185 · geri → tablo "#1 · 1 · 1 pencere · Ölçü alınıyor" · satırdan yeniden açılış veri korunmuş · Geri Al → 2 eksik, İleri Al → 1 eksik
 
 **Dev notu (2b):**
 
