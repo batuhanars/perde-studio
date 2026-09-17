@@ -546,10 +546,34 @@ temiz.
 
 ### 2b — Paylaşılan bileşen promosyonu (davranış DEĞİŞMEZ, ayrı commit)
 
-- [ ] `NumericKeypad` + `keypadPosition` → `src/components/shared/` (§10h)
-- [ ] `RoomMenu` + `CustomerInfoMenu` → tek `ActionMenu` (satır listesi prop'u), konum fonksiyonu taşınır ve testleri geçer, iki eski dosya silinir (§10h — Rule of Three)
-- [ ] Eksik ölçü hapı ve 48x48 geri düğmesi ikinci ekranda gerekecekse aynı adımda `shared/`e
+- [x] `NumericKeypad` + `keypadPosition` → `src/components/shared/` (§10h)
+- [x] `RoomMenu` + `CustomerInfoMenu` → tek `ActionMenu` (satır listesi prop'u), konum fonksiyonu taşınır ve testleri geçer, iki eski dosya silinir (§10h — Rule of Three)
+- [x] Eksik ölçü hapı ve 48x48 geri düğmesi ikinci ekranda gerekecekse aynı adımda `shared/`e
 - [ ] Ölçü ekranı ve müşteri detayı cihazda **aynı** görünüp çalışıyor (PM doğrular)
+
+**Dev notu (2b):**
+
+1. **`ActionMenu` satırlarına contract'ta geçmeyen bir `icon` alanı eklendi.**
+   Contract §10h satır alanlarını "etiket, `onPress`, isteğe bağlı tehlike
+   tonu, erişilebilirlik etiketi" diye sayıyordu, ikon'dan bahsetmiyordu.
+   Ama hem `RoomMenu` hem `CustomerInfoMenu` her satırda bir `MaterialIcons`
+   glifi çiziyordu (Adı Değiştir/Bilgileri Düzenle → `edit`, Odayı Sil →
+   `delete`); ikon'u düşürmek "davranış/görsel DEĞİŞMEZ" kuralını ihlal
+   ederdi. `icon` zorunlu bir satır alanı olarak eklendi — geri alınabilir,
+   küçük bir ekleme.
+2. **Eksik ölçü hapı `text: string` alan bir `MissingPill` oldu, çıplak
+   `count: number` değil.** `missingSummaryText` bugün iki parçayı
+   birleştirebiliyor ("N ölçü eksik · M perdenin konumu yok" — bkz.
+   `src/domain/missing.ts`); saf bileşen yalnız `count` alsaydı bu birleşik
+   metni üretemezdi ve detaylı ekranın bugünkü davranışı bozulurdu. `text`
+   prop'u hem bunu koruyor hem de Hızlı Ölçü'nün kendi (tek parçalı)
+   metnini aynı bileşene vermesine izin veriyor. `MissingSummary` (ölçü
+   ekranına özgü, store okuyan kısım) metni hesaplayıp `MissingPill`e
+   veriyor.
+3. **`BackButton` yeni bir dosya, contract'ta adı geçmiyordu** — §10h
+   yalnız "ikinci ekranda kullanılıyorsa aynı kural" diyordu. Geri düğmesi
+   zaten bugün `TopBar` ve `CustomerDetailTopBar`da birebir aynı JSX
+   kopyasıydı (iki kopya şartı sağlandı), bu yüzden taşındı.
 
 ### 2c — Mod seçimi ekranı + tablo dallanması
 

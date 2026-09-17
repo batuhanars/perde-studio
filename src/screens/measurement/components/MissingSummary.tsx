@@ -1,19 +1,15 @@
-import { View } from 'react-native';
-
-import { AppText } from '../../../components/ui/AppText';
+import { MissingPill } from '../../../components/shared/MissingPill';
 import { missingSummaryText, roomMissing } from '../../../domain/missing';
 import { useMeasurementStore } from '../../../store/measurementStore';
 
-/** Kehribar `?` rozetinin çapı (tasarım satır 219: `width:20px`). */
-const BADGE_SIZE = 22;
-
 /**
- * "N ölçü eksik" özeti (F0-11).
+ * "N ölçü eksik" özeti (F0-11) — ölçü ekranının seçili odaya bağlı kısmı.
  *
- * **Ton:** hatırlatma, hata değil. Kehribar `eksik-*` seti kullanılıyor,
- * kırmızı/hata tonu değil — isterlerin kendi cümlesi: *"hata tonunda değil
- * hatırlatma tonunda"*. Tasarımın hap biçimi (satır 332-335): `eksik-bg-alt`
- * zemin, yuvarlak kenar, kehribar `?` rozeti, `eksik-dark` metin.
+ * Görsel hap artık `MissingPill` (`src/components/shared/`, Tur 2b
+ * promosyonu — contract §10f: Hızlı Ölçü ekranı "detaylı ekrandaki hapının
+ * aynı bileşeni"ni kullanacak). Bu dosyada kalan yalnız METNİ hesaplamak:
+ * hangi oda seçili, kaç ölçü/perde eksik. Hızlı Ölçü kendi metnini kendi
+ * verisinden (§10c/6) hesaplayıp aynı `MissingPill`e verecek.
  *
  * **Kapsam seçili oda.** F0-11 "ekran üstünde" diyor; Faz 0'da ekranda o an
  * seçili olan oda var, özet de onun toplamı. Tasarımdaki pencere başına
@@ -33,19 +29,5 @@ export function MissingSummary() {
   const text = missingSummaryText(roomMissing(selectedRoom));
   if (text === null) return null;
 
-  return (
-    <View className="flex-row items-center gap-2.5 rounded-full border border-eksik-border bg-eksik-bg-alt px-4 py-2">
-      <View
-        className="items-center justify-center rounded-full bg-eksik-border"
-        style={{ width: BADGE_SIZE, height: BADGE_SIZE }}
-      >
-        <AppText variant="measurement" className="font-num-bold text-[15px] text-white">
-          ?
-        </AppText>
-      </View>
-      <AppText variant="body" className="font-sans-semibold text-[15px] text-eksik-dark">
-        {text}
-      </AppText>
-    </View>
-  );
+  return <MissingPill text={text} />;
 }

@@ -1,6 +1,8 @@
 import { useEffect, useRef, useState } from 'react';
 import { Animated, type LayoutChangeEvent, useWindowDimensions, View } from 'react-native';
 
+import type { Rect } from '../../../components/shared/keypadPosition';
+import { NumericKeypad } from '../../../components/shared/NumericKeypad';
 import { heightPointLabel } from '../../../domain/heightPoint';
 import { segmentLabel } from '../../../domain/measurement';
 import type { Measurement, TemplateType } from '../../../domain/types';
@@ -8,8 +10,6 @@ import { useMeasurementStore } from '../../../store/measurementStore';
 import { CANVAS_PADDING, clampWidth, LAYOUT } from '../../../theme/layout';
 import { useCanvasViewport } from '../hooks/useCanvasViewport';
 import { CanvasGrid } from './CanvasGrid';
-import type { Rect } from './keypadPosition';
-import { NumericKeypad } from './NumericKeypad';
 import { TemplatePicker } from './TemplatePicker';
 import { type MeasurementAxis, WindowFrame } from './WindowFrame';
 import type { CanvasPoint } from './windowLayoutGeometry';

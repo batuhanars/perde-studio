@@ -1,16 +1,16 @@
 import { useState } from 'react';
 import { type LayoutChangeEvent, Modal, Pressable, useWindowDimensions, View } from 'react-native';
 
-import { AppText } from '../../../components/ui/AppText';
+import { AppText } from '../ui/AppText';
 import {
   computeKeypadDisplay,
   evaluateKeypadInputInUnit,
   isEmptyKeypadInput,
   type KeypadInput,
   type LengthUnit,
-} from '../../../domain/measurement';
-import type { Measurement } from '../../../domain/types';
-import { clampWidth, LAYOUT, TOUCH } from '../../../theme/layout';
+} from '../../domain/measurement';
+import type { Measurement } from '../../domain/types';
+import { clampWidth, LAYOUT, TOUCH } from '../../theme/layout';
 import { computeKeypadPosition, type Rect } from './keypadPosition';
 
 interface NumericKeypadProps {

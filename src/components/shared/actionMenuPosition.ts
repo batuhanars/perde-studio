@@ -1,7 +1,10 @@
 import type { Position, Rect, Size } from './keypadPosition';
 
 /**
- * Oda satırındaki ⋮ menüsünün ekran konumunu hesaplar (G10k, contract §7m).
+ * `ActionMenu`nün (⋮ ile açılan uygulama içi menü) ekran konumunu hesaplar
+ * (G10k, contract §7m). Oda satırı, müşteri bilgi kartı — hangi ekrandan
+ * açıldığından bağımsız, tek konum matematiği (Tur 2b promosyonu, contract
+ * §10h).
  *
  * `computeKeypadPosition`in (§7f) aynı "önce tercih, sığmazsa diğer tarafa
  * geç" deseni — fark **hizalama**: tuş takımı düzenlenen alanın SOL kenarına
@@ -13,7 +16,7 @@ import type { Position, Rect, Size } from './keypadPosition';
  * Saf fonksiyon — RN'den habersiz, `measureInWindow`in ürettiği düz
  * sayılarla çalışır. Testle doğrulanır, cihazda tek tek denenmez.
  */
-export function computeRoomMenuPosition(
+export function computeActionMenuPosition(
   anchorRect: Rect,
   screenSize: Size,
   menuSize: Size,

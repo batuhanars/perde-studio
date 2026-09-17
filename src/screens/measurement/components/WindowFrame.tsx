@@ -2,13 +2,13 @@ import { Canvas, Line } from '@shopify/react-native-skia';
 import { useRef, useState } from 'react';
 import { type LayoutChangeEvent, Pressable, View } from 'react-native';
 
+import type { Rect } from '../../../components/shared/keypadPosition';
 import { AppText } from '../../../components/ui/AppText';
 import { formatMeasurement, segmentDisplayWeights, totalWidth } from '../../../domain/measurement';
 import type { Window } from '../../../domain/types';
 import { SELECTION_INSET_RATIO, TOUCH, WINDOW_BOX_ASPECT_RATIO } from '../../../theme/layout';
 import { SKIA_COLORS } from '../../../theme/skiaColors';
 import { HEIGHT_COLUMN_WIDTH, HeightColumn } from './HeightColumn';
-import type { Rect } from './keypadPosition';
 import { MarkLabels } from './MarkLabels';
 import { MarkShapes } from './MarkShapes';
 import { MeasurementChip } from './MeasurementChip';

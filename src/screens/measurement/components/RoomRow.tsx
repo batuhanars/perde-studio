@@ -1,14 +1,14 @@
 import { useEffect, useRef, useState } from 'react';
 import { Alert, Pressable, TextInput, View } from 'react-native';
 
+import { ActionMenu } from '../../../components/shared/ActionMenu';
+import type { Rect } from '../../../components/shared/keypadPosition';
 import { AppText } from '../../../components/ui/AppText';
 import { MaterialIcons } from '../../../components/ui/Icon';
 import type { Room } from '../../../domain/types';
 import { useMeasurementStore } from '../../../store/measurementStore';
 import { TOUCH } from '../../../theme/layout';
 import { useInlineTextEdit } from '../hooks/useInlineTextEdit';
-import type { Rect } from './keypadPosition';
-import { RoomMenu } from './RoomMenu';
 
 interface RoomRowProps {
   room: Room;
@@ -54,11 +54,12 @@ interface RoomRowProps {
  * **Kalem yerine ⋮ (G10k, contract §7m — G10c'nin oda silme kararlarını
  * ezer).** Sahibi fark etti: üst barın sağında ileride "Siparişi Tamamla"
  * olacak, oda silme oraya ait değil; uzun basma keşfedilemez. ⋮'ye dokunmak
- * odayı SEÇMEZ, yalnız uygulama içi bir menü açar (`RoomMenu`) — iki
- * seçenek: "Adı Değiştir" (odayı seçer, satırı doğrudan düzenleme moduna
- * alır — metin seçili GELMEZ, G1b'nin ayrımı) ve "Odayı Sil" (tehlike
- * tonu, G10c'nin iki adımlı onayı aynen). Oda silme artık üst barda DEĞİL
- * (§7m: "Üst bardan 'Odayı Sil' kalkar").
+ * odayı SEÇMEZ, yalnız uygulama içi bir menü açar (`ActionMenu`,
+ * `src/components/shared/`, Tur 2b promosyonu — eskiden bu ekrana özgü
+ * `RoomMenu`) — iki seçenek: "Adı Değiştir" (odayı seçer, satırı doğrudan
+ * düzenleme moduna alır — metin seçili GELMEZ, G1b'nin ayrımı) ve "Odayı Sil"
+ * (tehlike tonu, G10c'nin iki adımlı onayı aynen). Oda silme artık üst barda
+ * DEĞİL (§7m: "Üst bardan 'Odayı Sil' kalkar").
  *
  * İkon `@expo/vector-icons`'ın `MaterialIcons` ailesinden (contract §4b).
  */
@@ -110,7 +111,7 @@ export function RoomRow({ room, selected, onSelect, focusRoomId, onFocusHandled,
   }
 
   function handleRenameFromMenu() {
-    // Menü `Modal`ı (RoomMenu) ayrı bir native Dialog penceresidir; bu
+    // Menü `Modal`ı (`ActionMenu`) ayrı bir native Dialog penceresidir; bu
     // satırı AYNI ANDA düzenleme moduna almak, TextInput'un mount olup
     // `onLayout`→RAF→`focus()` zincirini (G10i-2, `useInlineTextEdit`)
     // Android'in pencere odağını Dialog'dan bu ekrana henüz DEVRETMEDİĞİ
@@ -204,10 +205,12 @@ export function RoomRow({ room, selected, onSelect, focusRoomId, onFocusHandled,
       )}
 
       {menuAnchor && (
-        <RoomMenu
+        <ActionMenu
           anchorRect={menuAnchor}
-          onRename={handleRenameFromMenu}
-          onDelete={handleDeleteFromMenu}
+          rows={[
+            { label: 'Adı Değiştir', icon: 'edit', onPress: handleRenameFromMenu },
+            { label: 'Odayı Sil', icon: 'delete', onPress: handleDeleteFromMenu, danger: true },
+          ]}
           onClose={() => setMenuAnchor(null)}
         />
       )}

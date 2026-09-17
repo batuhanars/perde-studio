@@ -1,5 +1,6 @@
 import { Pressable, View } from 'react-native';
 
+import { BackButton } from '../../../components/shared/BackButton';
 import { AppText } from '../../../components/ui/AppText';
 import { MaterialIcons } from '../../../components/ui/Icon';
 import { TOUCH } from '../../../theme/layout';
@@ -23,6 +24,10 @@ interface CustomerDetailTopBarProps {
  * Müşteri detay üst şeridi (Sipariş Akışı Tur 1b/1c, contract §7b). Solda
  * geri düğmesi + müşteri adı, sağda "+ Yeni Sipariş" (listedeki "+ Yeni
  * Müşteri" düğmesiyle AYNI ölçüler: yükseklik, köşe, gölge — contract §7b).
+ *
+ * **Geri düğmesi** artık `BackButton` (`src/components/shared/`, Tur 2b
+ * promosyonu) — ölçü ekranının `TopBar`ıyla birebir aynı görsel dil, aynı
+ * bileşen.
  */
 export function CustomerDetailTopBar({ customerName, onBack, onAddOrder }: CustomerDetailTopBarProps) {
   return (
@@ -30,14 +35,7 @@ export function CustomerDetailTopBar({ customerName, onBack, onAddOrder }: Custo
       className="flex-row items-center gap-4 border-b border-line bg-white px-6"
       style={{ height: TOP_BAR_HEIGHT }}
     >
-      <Pressable
-        onPress={onBack}
-        accessibilityLabel="Geri"
-        className="items-center justify-center rounded-xl border border-line bg-surface-raised"
-        style={{ width: TOUCH.closeButton, height: TOUCH.closeButton }}
-      >
-        <MaterialIcons name="arrow-back" size={22} className="text-text-secondary" />
-      </Pressable>
+      <BackButton onPress={onBack} />
 
       <AppText
         variant="body"

@@ -1,9 +1,9 @@
 import { useRef } from 'react';
 import { Pressable, View } from 'react-native';
 
+import type { Rect } from '../../../components/shared/keypadPosition';
 import type { HeightPoint } from '../../../domain/types';
 import { TOUCH } from '../../../theme/layout';
-import type { Rect } from './keypadPosition';
 import { CHIP_MIN_OUTER_WIDTH, MeasurementChip } from './MeasurementChip';
 
 /** Pencere gövdesinin sağ kenarıyla cetvel çizgisi arası (tasarım satır 148: `right:-62px` → +11). */

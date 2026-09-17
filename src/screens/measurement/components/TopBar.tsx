@@ -1,11 +1,10 @@
-import { Pressable, View } from 'react-native';
+import { View } from 'react-native';
 
+import { BackButton } from '../../../components/shared/BackButton';
 import { AppText } from '../../../components/ui/AppText';
-import { MaterialIcons } from '../../../components/ui/Icon';
 import { formatOrderNumber } from '../../../domain/order';
 import { useCustomerStore } from '../../../store/customerStore';
 import { useMeasurementStore } from '../../../store/measurementStore';
-import { TOUCH } from '../../../theme/layout';
 import { MissingSummary } from './MissingSummary';
 
 /** Şerit yüksekliği (tasarım satır 35-52: `height:68px`, contract §7m G10d). */
@@ -33,9 +32,10 @@ interface TopBarProps {
  * "Sipariş #N · Ölçü alınıyor · <oda adı>" — oda seçili değilken (oda hiç
  * yokken ya da seçim boşken) oda adı eki düşer, aynı Faz 0'daki davranış.
  *
- * **Geri düğmesi 48x48** (`TOUCH.closeButton`, contract §8: "§7b ile aynı" —
- * `CustomerDetailTopBar`la birebir aynı görsel dil). §5b: iPad'de donanım
- * geri tuşu YOK, bu düğme TEK çıkış yolu; route `gestureEnabled` KAPATMAZ
+ * **Geri düğmesi 48x48** (`BackButton`, `src/components/shared/`, Tur 2b
+ * promosyonu — contract §8: "§7b ile aynı", `CustomerDetailTopBar`la
+ * birebir aynı görsel dil, artık aynı bileşen). §5b: iPad'de donanım geri
+ * tuşu YOK, bu düğme TEK çıkış yolu; route `gestureEnabled` KAPATMAZ
  * (`app/measurement.tsx`), kenardan kaydırma bu düğmenin yanında durur.
  *
  * **Sağ blok yalnız "N ölçü eksik" hapı** (`MissingSummary`, seçili oda
@@ -67,14 +67,7 @@ export function TopBar({ onBack }: TopBarProps) {
       className="flex-row items-center gap-3 border-b border-line-strong bg-surface px-5"
       style={{ height: TOP_BAR_HEIGHT }}
     >
-      <Pressable
-        onPress={onBack}
-        accessibilityLabel="Geri"
-        className="items-center justify-center rounded-xl border border-line bg-surface-raised"
-        style={{ width: TOUCH.closeButton, height: TOUCH.closeButton }}
-      >
-        <MaterialIcons name="arrow-back" size={22} className="text-text-secondary" />
-      </Pressable>
+      <BackButton onPress={onBack} />
 
       <View className="flex-1 justify-center gap-px pr-3">
         <AppText variant="body" className="font-sans-bold text-[22px] text-text" numberOfLines={1}>

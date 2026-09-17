@@ -1,20 +1,20 @@
-import { computeRoomMenuPosition } from './roomMenuPosition';
+import { computeActionMenuPosition } from './actionMenuPosition';
 
 const SCREEN = { width: 1280, height: 800 };
 const MENU = { width: 220, height: 120 };
 const MARGIN = 16;
 
-describe('computeRoomMenuPosition (G10k, contract §7m — ⋮ menüsü altta açılır, sığmazsa üstte)', () => {
+describe('computeActionMenuPosition (G10k, contract §7m — ⋮ menüsü altta açılır, sığmazsa üstte)', () => {
   it('altta yer varsa düğmenin hemen altına açılır', () => {
     const anchor = { x: 100, y: 100, width: 44, height: 44 };
-    const pos = computeRoomMenuPosition(anchor, SCREEN, MENU, MARGIN);
+    const pos = computeActionMenuPosition(anchor, SCREEN, MENU, MARGIN);
 
     expect(pos.y).toBe(anchor.y + anchor.height);
   });
 
   it('altta yer yoksa düğmenin üstüne açılır', () => {
     const anchor = { x: 100, y: 750, width: 44, height: 44 };
-    const pos = computeRoomMenuPosition(anchor, SCREEN, MENU, MARGIN);
+    const pos = computeActionMenuPosition(anchor, SCREEN, MENU, MARGIN);
 
     expect(pos.y + MENU.height).toBeLessThanOrEqual(anchor.y);
     expect(pos.y).toBeGreaterThanOrEqual(MARGIN);
@@ -23,7 +23,7 @@ describe('computeRoomMenuPosition (G10k, contract §7m — ⋮ menüsü altta a�
   it('ne altta ne üstte sığmıyorsa (çok kısa ekran) üst kenara sabitlenir, ekran dışına taşmaz', () => {
     const tinyScreen = { width: 1280, height: 200 };
     const anchor = { x: 100, y: 90, width: 44, height: 44 };
-    const pos = computeRoomMenuPosition(anchor, tinyScreen, MENU, MARGIN);
+    const pos = computeActionMenuPosition(anchor, tinyScreen, MENU, MARGIN);
 
     expect(pos.y).toBe(MARGIN);
     expect(pos.y).toBeGreaterThanOrEqual(0);
@@ -31,14 +31,14 @@ describe('computeRoomMenuPosition (G10k, contract §7m — ⋮ menüsü altta a�
 
   it('sağ kenarı düğmenin sağ kenarına hizalanır — normal durumda (contract: "satırın sağ kenarına hizalı")', () => {
     const anchor = { x: 300, y: 100, width: 44, height: 44 };
-    const pos = computeRoomMenuPosition(anchor, SCREEN, MENU, MARGIN);
+    const pos = computeActionMenuPosition(anchor, SCREEN, MENU, MARGIN);
 
     expect(pos.x + MENU.width).toBe(anchor.x + anchor.width);
   });
 
   it('sağ kenardan taşacaksa ekran kenarına kenar boşluğuyla kırpılır', () => {
     const anchor = { x: 1250, y: 100, width: 44, height: 44 };
-    const pos = computeRoomMenuPosition(anchor, SCREEN, MENU, MARGIN);
+    const pos = computeActionMenuPosition(anchor, SCREEN, MENU, MARGIN);
 
     expect(pos.x + MENU.width).toBeLessThanOrEqual(SCREEN.width - MARGIN + 0.001);
   });
@@ -46,7 +46,7 @@ describe('computeRoomMenuPosition (G10k, contract §7m — ⋮ menüsü altta a�
   it('sol kenardan taşacaksa (geniş menü, dar aralık) ekran kenarına kenar boşluğuyla kırpılır', () => {
     const anchor = { x: 20, y: 100, width: 44, height: 44 };
     const wideMenu = { width: 500, height: 120 };
-    const pos = computeRoomMenuPosition(anchor, SCREEN, wideMenu, MARGIN);
+    const pos = computeActionMenuPosition(anchor, SCREEN, wideMenu, MARGIN);
 
     expect(pos.x).toBe(MARGIN);
   });

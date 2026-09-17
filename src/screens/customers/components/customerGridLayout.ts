@@ -1,7 +1,7 @@
 /**
  * Müşteri kartı ızgarasının sütun genişliğini hesaplar (contract §7a,
  * §7a-4 "Tur 1a-d" madde 2). Saf fonksiyon — geometri dosyalarıyla aynı
- * gerekçe (`keypadPosition.ts`, `roomMenuPosition.ts`): RN'den habersiz,
+ * gerekçe (`keypadPosition.ts`, `actionMenuPosition.ts`): RN'den habersiz,
  * testle doğrulanır.
  *
  * **Kök neden (§7a-4 madde 2).** `TemplateCard`in `flex-1 basis-[150px]`

@@ -1,13 +1,13 @@
 import { useRef, useState } from 'react';
 import { type LayoutChangeEvent, Pressable, View } from 'react-native';
 
+import { ActionMenu } from '../../../components/shared/ActionMenu';
+import type { Rect } from '../../../components/shared/keypadPosition';
 import { AppText } from '../../../components/ui/AppText';
 import { MaterialIcons } from '../../../components/ui/Icon';
 import type { Customer } from '../../../domain/customer';
 import { initialsFromName } from '../../../domain/customer';
-import type { Rect } from '../../measurement/components/keypadPosition';
 import { CustomerActionButtons } from './CustomerActionButtons';
-import { CustomerInfoMenu } from './CustomerInfoMenu';
 import {
   ADDRESS_COLUMN_BASIS,
   AVATAR_SIZE,
@@ -47,9 +47,10 @@ interface CustomerInfoCardProps {
  * zaman tam genişlik olduğu için ölçüm, verdiği karardan etkilenmiyor (aksi
  * hâlde yerleşim ↔ ölçüm geri besleme döngüsü olurdu).
  *
- * **⋮ menüsü** G10k kalıbının aynısı, bkz. `CustomerInfoMenu`. Sağ üst
- * köşede, contract bunun tam konumunu tarif etmiyor — dev kararı, PM cihaz
- * doğrulamasında bu konuma bir düzeltme istemedi.
+ * **⋮ menüsü** G10k kalıbının aynısı, `ActionMenu` (`src/components/shared/`,
+ * Tur 2b promosyonu — eskiden bu ekrana özgü `CustomerInfoMenu`) tek satırla
+ * kullanılıyor. Sağ üst köşede, contract bunun tam konumunu tarif etmiyor —
+ * dev kararı, PM cihaz doğrulamasında bu konuma bir düzeltme istemedi.
  */
 export function CustomerInfoCard({ customer, onEdit }: CustomerInfoCardProps) {
   const moreButtonRef = useRef<View>(null);
@@ -135,7 +136,11 @@ export function CustomerInfoCard({ customer, onEdit }: CustomerInfoCardProps) {
       </View>
 
       {menuAnchor && (
-        <CustomerInfoMenu anchorRect={menuAnchor} onEdit={handleEditFromMenu} onClose={() => setMenuAnchor(null)} />
+        <ActionMenu
+          anchorRect={menuAnchor}
+          rows={[{ label: 'Bilgileri Düzenle', icon: 'edit', onPress: handleEditFromMenu }]}
+          onClose={() => setMenuAnchor(null)}
+        />
       )}
     </View>
   );
