@@ -62,7 +62,11 @@ export function CustomerDetailScreen({ customerId }: CustomerDetailScreenProps) 
   }
 
   function handleAddOrder() {
-    createOrder(customerId);
+    // Tur 2a — mod ekranı henüz yok (2c'nin işi); bu turda hâlâ Tur 1'in
+    // davranışı: doğrudan detaylı sipariş oluşturup ölçü ekranını açar.
+    // `createOrder` artık `mode` parametresi İSTEDİĞİ için (contract §10i)
+    // burada açıkça 'detailed' geçiliyor — davranış DEĞİŞMEDİ.
+    createOrder(customerId, 'detailed');
     router.push('/measurement');
   }
 

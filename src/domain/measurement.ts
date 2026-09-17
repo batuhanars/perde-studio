@@ -59,8 +59,15 @@ export function parseNum(input: string): Measurement {
  *   toplam genişliği diye **yanlış bir sayı** basar. `null` → ekranda `?`.
  *   Kaç ölçünün eksik olduğunu kullanıcıya F0-11 özeti söyler.
  * - Boş parça listesi → `null` (henüz pencere kurulmamış, toplam `0` değil).
+ *
+ * Girdi tipi bilerek `WidthSegment[]` değil **yalnız `width` alanı olan**
+ * yapısal bir tip — Hızlı Ölçü'nün `QuickPane`si de bu sözleşmeyi birebir
+ * karşılıyor (contract `SIPARIS_AKISI_CONTRACT.md` §10c/3: "`totalWidth`
+ * aynı sözleşmeyi karşılıyorsa yeniden kullanılır, ikinci toplama
+ * yazılmaz"). `src/domain/quickMeasurement.ts` grup/toplam genişlik
+ * hesaplarında bunu doğrudan çağırır, kopya bir toplama döngüsü yazmaz.
  */
-export function totalWidth(segments: readonly WidthSegment[]): Measurement {
+export function totalWidth(segments: readonly { width: Measurement }[]): Measurement {
   if (segments.length === 0) return null;
 
   let total = 0;

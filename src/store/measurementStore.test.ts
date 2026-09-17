@@ -1,5 +1,6 @@
 import { Keyboard } from 'react-native';
 
+import type { QuickOrder } from '../domain/order';
 import { useMeasurementStore } from './measurementStore';
 
 /** Her testten önce depoyu temiz duruma döndürür — Zustand store'u modül tekil (singleton). */
@@ -23,7 +24,7 @@ function resetStore() {
   // (geçiş "davranış değiştirmez" şartı). Çoklu sipariş senaryoları
   // (izolasyon, geçmiş karışmaması) kendi `describe` bloğunda kendi
   // siparişlerini açıyor, aşağıda.
-  useMeasurementStore.getState().createOrder('test-customer');
+  useMeasurementStore.getState().createOrder('test-customer', 'detailed');
 }
 
 describe('measurementStore', () => {
@@ -1211,7 +1212,7 @@ describe('measurementStore — sipariş bağlamı (Sipariş Akışı Tur 1c)', (
   });
 
   it('createOrder yeni siparişi seçili yapar, boş rooms aynasıyla başlar', () => {
-    const orderId = useMeasurementStore.getState().createOrder('customer-1');
+    const orderId = useMeasurementStore.getState().createOrder('customer-1', 'detailed');
 
     const state = useMeasurementStore.getState();
     expect(state.selectedOrderId).toBe(orderId);
@@ -1225,12 +1226,13 @@ describe('measurementStore — sipariş bağlamı (Sipariş Akışı Tur 1c)', (
     expect(order.deliveryDate).toBeNull();
     expect(order.modelNo).toBeNull();
     expect(order.note).toBeNull();
+    if (order.mode !== 'detailed') throw new Error('beklenen: detailed sipariş');
     expect(order.rooms).toEqual([]);
   });
 
   it('sipariş numarası mevcut en büyük + 1 — ikinci sipariş #2 alır', () => {
     // resetStore zaten #1'i açtı; ikinci createOrder çağrısı #2 almalı.
-    const secondId = useMeasurementStore.getState().createOrder('customer-1');
+    const secondId = useMeasurementStore.getState().createOrder('customer-1', 'detailed');
 
     const orders = useMeasurementStore.getState().orders;
     expect(orders.find((order) => order.id === secondId)!.number).toBe(2);
@@ -1243,7 +1245,7 @@ describe('measurementStore — sipariş bağlamı (Sipariş Akışı Tur 1c)', (
     const roomAId = addRoom()!;
     expect(useMeasurementStore.getState().rooms.map((room) => room.id)).toEqual([roomAId]);
 
-    const orderBId = createOrder('customer-2');
+    const orderBId = createOrder('customer-2', 'detailed');
     expect(useMeasurementStore.getState().rooms).toEqual([]); // B'nin odası yok — A'nınki sızmadı
 
     addRoom(); // B'ye ait yeni oda
@@ -1266,6 +1268,7 @@ describe('measurementStore — sipariş bağlamı (Sipariş Akışı Tur 1c)', (
     renameRoom(roomId, 'Salon');
 
     const order = useMeasurementStore.getState().orders.find((candidate) => candidate.id === orderId)!;
+    if (order.mode !== 'detailed') throw new Error('beklenen: detailed sipariş');
     expect(order.rooms).toHaveLength(1);
     expect(order.rooms[0].name).toBe('Salon');
   });
@@ -1287,7 +1290,7 @@ describe('measurementStore — sipariş bağlamı (Sipariş Akışı Tur 1c)', (
     const roomAId = addRoom()!;
     addWindow('straight'); // A'nın odasında 1 pencere, geçmişe 1 adım yazıldı
 
-    const orderBId = createOrder('customer-2');
+    const orderBId = createOrder('customer-2', 'detailed');
     const roomBId = addRoom()!;
     addWindow('straight');
     addWindow('corner'); // B'nin odasında 2 pencere, geçmişe 2 adım yazıldı
@@ -1352,6 +1355,7 @@ describe('measurementStore — Tur 1c-3 (contract §6b, §7c-2/3)', () => {
 
     const order = useMeasurementStore.getState().orders.find((candidate) => candidate.id === orderId)!;
     expect(order.status).toBe('measuring');
+    if (order.mode !== 'detailed') throw new Error('beklenen: detailed sipariş');
     expect(order.rooms).toHaveLength(2);
   });
 
@@ -1364,11 +1368,201 @@ describe('measurementStore — Tur 1c-3 (contract §6b, §7c-2/3)', () => {
     setSegmentWidth(winId, useMeasurementStore.getState().rooms[0].windows[0].widthSegments[0].id, 96);
     renameRoom(roomId, 'Salon');
 
-    let state = useMeasurementStore.getState();
-    expect(state.rooms).toBe(state.orders.find((order) => order.id === state.selectedOrderId)!.rooms);
+    function selectedOrderRooms() {
+      const state = useMeasurementStore.getState();
+      const order = state.orders.find((candidate) => candidate.id === state.selectedOrderId)!;
+      if (order.mode !== 'detailed') throw new Error('beklenen: detailed sipariş');
+      return { rooms: state.rooms, orderRooms: order.rooms };
+    }
+
+    let snapshot = selectedOrderRooms();
+    expect(snapshot.rooms).toBe(snapshot.orderRooms);
 
     undo();
-    state = useMeasurementStore.getState();
-    expect(state.rooms).toBe(state.orders.find((order) => order.id === state.selectedOrderId)!.rooms);
+    snapshot = selectedOrderRooms();
+    expect(snapshot.rooms).toBe(snapshot.orderRooms);
+  });
+});
+
+/** Test yardımcısı: bir siparişi id'sine göre bulur ve `QuickOrder`a daraltır. Bulunamazsa ya da detaylıysa fırlatır. */
+function getQuickOrder(orderId: string): QuickOrder {
+  const order = useMeasurementStore.getState().orders.find((candidate) => candidate.id === orderId);
+  if (order === undefined || order.mode !== 'quick') throw new Error('beklenen: quick sipariş');
+  return order;
+}
+
+/**
+ * Sipariş Akışı Tur 2a — Hızlı Ölçü'nün store eylemleri (contract §10i).
+ * `createOrder`in artık `mode` alması, hızlı siparişin "Grup 1"le doğması,
+ * grup/göz eylemlerinin `orderId` alması ve İKİ YÖNLÜ no-op kuralı
+ * ("detaylı eylemler seçili sipariş hızlıysa no-op", "hızlı eylemler
+ * seçili olmayan/detaylı siparişte no-op") burada test edilir.
+ */
+describe('measurementStore — Hızlı Ölçü (Sipariş Akışı Tur 2a, contract §10i)', () => {
+  beforeEach(resetStore);
+
+  it('createOrder("quick") "Grup 1" ile doğar, selectedOrderId KURULMAZ', () => {
+    const before = useMeasurementStore.getState().selectedOrderId; // resetStore'un detaylı siparişi
+    const orderId = useMeasurementStore.getState().createOrder('customer-1', 'quick');
+
+    expect(useMeasurementStore.getState().selectedOrderId).toBe(before); // dokunulmadı (contract §10i)
+
+    const order = getQuickOrder(orderId);
+    expect(order.status).toBe('draft');
+    expect(order.groups).toHaveLength(1);
+    expect(order.groups[0].name).toBe('Grup 1');
+    expect(order.groups[0].commonHeight).toBeNull();
+    expect(order.groups[0].panes).toEqual([]);
+  });
+
+  it('addQuickGroup "Grup N" kuralıyla ekler, mevcut grupları etkilemez', () => {
+    const { createOrder, addQuickGroup } = useMeasurementStore.getState();
+    const orderId = createOrder('customer-1', 'quick');
+
+    addQuickGroup(orderId);
+
+    const order = getQuickOrder(orderId);
+    expect(order.groups.map((group) => group.name)).toEqual(['Grup 1', 'Grup 2']);
+    expect(order.groups[1].commonHeight).toBeNull();
+  });
+
+  it('renameQuickGroup boş/yalnız-boşluk adı reddeder, mevcut adı korur', () => {
+    const { createOrder, renameQuickGroup } = useMeasurementStore.getState();
+    const orderId = createOrder('customer-1', 'quick');
+    const groupId = getQuickOrder(orderId).groups[0].id;
+
+    renameQuickGroup(orderId, groupId, 'Üst Taraf');
+    renameQuickGroup(orderId, groupId, '   ');
+
+    expect(getQuickOrder(orderId).groups[0].name).toBe('Üst Taraf');
+  });
+
+  it('removeQuickGroup son grubu da siler, kalanlar yeniden sıralanır (§10f)', () => {
+    const { createOrder, addQuickGroup, removeQuickGroup } = useMeasurementStore.getState();
+    const orderId = createOrder('customer-1', 'quick');
+    addQuickGroup(orderId);
+    const firstGroupId = getQuickOrder(orderId).groups[0].id;
+
+    removeQuickGroup(orderId, firstGroupId);
+
+    const order = getQuickOrder(orderId);
+    expect(order.groups).toHaveLength(1);
+    expect(order.groups[0].name).toBe('Grup 2');
+    expect(order.groups[0].sortIndex).toBe(0); // reindex
+
+    removeQuickGroup(orderId, order.groups[0].id); // son grup da silinebilir
+    expect(getQuickOrder(orderId).groups).toEqual([]);
+  });
+
+  it('setQuickGroupHeight yazar; grup ekleme/adlandırma/yükseklik durumu DEĞİŞTİRMEZ (contract §10c/7)', () => {
+    const { createOrder, addQuickGroup, renameQuickGroup, setQuickGroupHeight } = useMeasurementStore.getState();
+    const orderId = createOrder('customer-1', 'quick');
+    const groupId = getQuickOrder(orderId).groups[0].id;
+
+    addQuickGroup(orderId);
+    renameQuickGroup(orderId, groupId, 'Üst Taraf');
+    setQuickGroupHeight(orderId, groupId, 128);
+
+    const order = getQuickOrder(orderId);
+    expect(order.status).toBe('draft'); // hiçbiri measuring'e geçirmedi
+    expect(order.groups[0].commonHeight).toBe(128);
+  });
+
+  it('addQuickPane ilk göz eklenince "measuring"e geçirir, geri dönmez (§10c/7)', () => {
+    const { createOrder, addQuickPane, removeQuickPane } = useMeasurementStore.getState();
+    const orderId = createOrder('customer-1', 'quick');
+    const groupId = getQuickOrder(orderId).groups[0].id;
+    expect(getQuickOrder(orderId).status).toBe('draft');
+
+    addQuickPane(orderId, groupId, 58.5);
+
+    let order = getQuickOrder(orderId);
+    expect(order.status).toBe('measuring');
+    expect(order.groups[0].panes).toHaveLength(1);
+    expect(order.groups[0].panes[0].width).toBe(58.5);
+
+    // Seri girişte "Sil" → null genişlikli göz eklenir (§10f/3), seri sürer.
+    addQuickPane(orderId, groupId, null);
+    order = getQuickOrder(orderId);
+    expect(order.groups[0].panes).toHaveLength(2);
+    expect(order.groups[0].panes[1].width).toBeNull();
+
+    // Bütün gözler silinse de durum geri dönmez (§10c/7, §7c-2/3 ile aynı ilke).
+    removeQuickPane(orderId, groupId, order.groups[0].panes[0].id);
+    removeQuickPane(orderId, groupId, order.groups[0].panes[1].id);
+    order = getQuickOrder(orderId);
+    expect(order.status).toBe('measuring');
+    expect(order.groups[0].panes).toEqual([]);
+  });
+
+  it('setQuickPaneWidth bir gözün genişliğini yazar', () => {
+    const { createOrder, addQuickPane, setQuickPaneWidth } = useMeasurementStore.getState();
+    const orderId = createOrder('customer-1', 'quick');
+    const groupId = getQuickOrder(orderId).groups[0].id;
+    addQuickPane(orderId, groupId, 58.5);
+    const paneId = getQuickOrder(orderId).groups[0].panes[0].id;
+
+    setQuickPaneWidth(orderId, groupId, paneId, 62);
+
+    expect(getQuickOrder(orderId).groups[0].panes[0].width).toBe(62);
+  });
+
+  it('removeQuickPane kalan gözleri yeniden sıralar', () => {
+    const { createOrder, addQuickPane, removeQuickPane } = useMeasurementStore.getState();
+    const orderId = createOrder('customer-1', 'quick');
+    const groupId = getQuickOrder(orderId).groups[0].id;
+    addQuickPane(orderId, groupId, 58.5);
+    addQuickPane(orderId, groupId, 52.5);
+    addQuickPane(orderId, groupId, 55.5);
+    const firstPaneId = getQuickOrder(orderId).groups[0].panes[0].id;
+
+    removeQuickPane(orderId, groupId, firstPaneId);
+
+    const order = getQuickOrder(orderId);
+    expect(order.groups[0].panes.map((pane) => pane.width)).toEqual([52.5, 55.5]);
+    expect(order.groups[0].panes.map((pane) => pane.sortIndex)).toEqual([0, 1]);
+  });
+
+  it('hızlı eylemler DETAYLI siparişte no-op (§10i, ilk yön)', () => {
+    const detailedId = useMeasurementStore.getState().selectedOrderId!; // resetStore'un detaylı siparişi
+    const before = useMeasurementStore.getState().orders;
+    const {
+      addQuickGroup,
+      renameQuickGroup,
+      removeQuickGroup,
+      setQuickGroupHeight,
+      addQuickPane,
+      setQuickPaneWidth,
+      removeQuickPane,
+    } = useMeasurementStore.getState();
+
+    addQuickGroup(detailedId);
+    renameQuickGroup(detailedId, 'olmayan-grup', 'X');
+    removeQuickGroup(detailedId, 'olmayan-grup');
+    setQuickGroupHeight(detailedId, 'olmayan-grup', 100);
+    addQuickPane(detailedId, 'olmayan-grup', 50);
+    setQuickPaneWidth(detailedId, 'olmayan-grup', 'olmayan-goz', 50);
+    removeQuickPane(detailedId, 'olmayan-grup', 'olmayan-goz');
+
+    expect(useMeasurementStore.getState().orders).toBe(before); // hiçbir şey değişmedi
+  });
+
+  it('detaylı eylemler HIZLI sipariş seçiliyken no-op (§10i, öbür yön)', () => {
+    const { createOrder, selectOrder, addRoom, renameRoom, removeRoom, addWindow, removeWindow } =
+      useMeasurementStore.getState();
+    const quickId = createOrder('customer-1', 'quick');
+    selectOrder(quickId); // yalnız test amaçlı — gerçek ekran quick sipariş için selectOrder çağırmaz (§10d)
+    expect(useMeasurementStore.getState().selectedRoomId).toBeNull();
+
+    const beforeOrders = useMeasurementStore.getState().orders;
+
+    expect(addRoom()).toBeNull();
+    renameRoom('olmayan-oda', 'X');
+    removeRoom('olmayan-oda');
+    addWindow('straight');
+    removeWindow('olmayan-pencere');
+
+    expect(useMeasurementStore.getState().orders).toBe(beforeOrders); // hiçbir şey değişmedi
+    expect(useMeasurementStore.getState().rooms).toEqual([]);
   });
 });

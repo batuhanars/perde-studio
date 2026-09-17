@@ -85,7 +85,9 @@ export function OrderTable({ orders, onPressOrder }: OrderTableProps) {
             className="text-[20px] text-text-secondary"
             style={{ width: ORDER_ROOM_COLUMN_WIDTH }}
           >
-            {order.rooms.length}
+            {/* Hızlıda "—" (contract §10g) — gruplar oda değildir, grup
+                sayısını oda gibi göstermek ustaya yanlış bilgi verir. */}
+            {order.mode === 'detailed' ? order.rooms.length : '—'}
           </AppText>
           <AppText
             variant="body"

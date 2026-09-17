@@ -8,38 +8,82 @@
  * hiyerarşisi, kendi dosyasında yaşıyor.
  */
 
+import { paneCount } from './quickMeasurement';
 import { PRODUCT_TYPES } from './product';
-import type { Room } from './types';
+import type { Measurement, Room } from './types';
 
-/** F1-3: Tur 1'de her sipariş `'detailed'` doğar, mod seçimi Tur 2'nin işi. */
+/** F1-3: sipariş oluşturulurken bir kez seçilir, değişmez (contract §10a). */
 export type OrderMode = 'detailed' | 'quick';
 
 /** Tur 1'in tanıdığı iki durum (contract §6). "Tamamlandı" ve "Eksik ölçü var" bu turda yok. */
 export type OrderStatus = 'draft' | 'measuring';
 
 /**
- * Sipariş (F1-3, F1-4, F1-5). `id` kimlik — RAM'de üretilir, kalıcılık
- * gelince (Faz 1'in başka bir turu) aynı kalır. `number` yalnız GÖRÜNTÜ
- * içindir, kimlik değildir (contract §9-2) — "#143" gibi ustanın konuştuğu
- * numara.
+ * Moddan bağımsız sipariş alanları (Sipariş Akışı Tur 2, contract §10b).
+ * `id` kimlik — RAM'de üretilir, kalıcılık gelince (Faz 1'in başka bir
+ * turu) aynı kalır. `number` yalnız GÖRÜNTÜ içindir, kimlik değildir
+ * (contract §9-2) — "#143" gibi ustanın konuştuğu numara.
  *
  * `deliveryDate`/`modelNo`/`note` `null` olabilir: CLAUDE.md kural 1 —
  * boş alan `null`dur, `""` değil. Tur 1'de bu üçü **boş doğar ve
  * düzenlenmez** (contract §6) — F1-4'ün alanları, düzenleme ekranı sonraki
  * tur.
  */
-export interface Order {
+export interface OrderBase {
   id: string;
   customerId: string;
   number: number;
-  mode: OrderMode;
   status: OrderStatus;
   orderDate: string;
   deliveryDate: string | null;
   modelNo: string | null;
   note: string | null;
+}
+
+/** Oda oda gezilen, Faz 0'ın çizim tuvaline bağlı sipariş (F1-3, F1-4, F1-5). */
+export interface DetailedOrder extends OrderBase {
+  mode: 'detailed';
   rooms: Room[];
 }
+
+/**
+ * Hızlı Ölçü grubu — kağıt 1'in "üst taraf" / "alt taraf"ı (contract §10b).
+ * `commonHeight` GRUP başına tek yükseklik (tasarım-prompt Düzeltme 2).
+ */
+export interface QuickGroup {
+  id: string;
+  sortIndex: number;
+  /** "Grup N" doğar (`nextGroupName`), usta değiştirir ("Üst Taraf"). */
+  name: string;
+  commonHeight: Measurement;
+  panes: QuickPane[];
+}
+
+/** Hızlı Ölçü gözü — tek bir genişlik. `width: null` = "?" (F0-6 ile aynı kural). */
+export interface QuickPane {
+  id: string;
+  sortIndex: number;
+  width: Measurement;
+}
+
+/** Çizimsiz, grup/göz listesi tutan sipariş (F1-3, contract §10). */
+export interface QuickOrder extends OrderBase {
+  mode: 'quick';
+  groups: QuickGroup[];
+}
+
+/**
+ * Ayrımlı birleşim (MİMARİ, KİLİTLİ — contract §10b). Sipariş modu bir kez
+ * seçilir ve değişmez; "odası olan hızlı sipariş" gibi tutarsız bir durum
+ * bu birleşimde **yazılamaz**. `rooms`a erişmeden önce `order.mode` daralt-
+ * ması TypeScript tarafından zorunlu kılınır — düz bir `Order`a hem
+ * `rooms` hem `groups` eklemenin (her siparişin iki dizi taşıyıp hangisinin
+ * gerçek olduğunu her okuyan yerin yeniden kontrol etmesi) yerine bu tercih
+ * edildi, bedeli `rooms`a dokunan mevcut yerlerin (`updateSelectedOrderRooms`,
+ * `deriveRooms`, `orderSummary`, `OrderTable`, …) daraltma alması — bir kez
+ * ödenir, düz modelinki her yeni ekranda yeniden ödenirdi.
+ */
+export type Order = DetailedOrder | QuickOrder;
 
 /**
  * Sıradaki sipariş numarasını üretir — `Oda N` kuralının aynısı
@@ -58,14 +102,18 @@ export function nextOrderNumber(existingOrders: readonly Pick<Order, 'number'>[]
 }
 
 /**
- * Ölçü ekranı yalnız bir sipariş seçiliyken açılabilir (contract §8: "Ölçü
- * ekranına yalnız bir siparişten girilir; seçili sipariş yokken ekran
- * açılmaz"). Saf ve testli — asıl navigasyon koruması (route guard/redirect)
- * Tur 1c-3'ün işi, burada yalnızca kuralın kendisi tek yerde tanımlanıyor ki
- * 1c-3 bunu kafadan tekrar yazmasın.
+ * Ölçü ekranı yalnız **detaylı** bir sipariş seçiliyken açılabilir (contract
+ * §8: "seçili sipariş yokken ekran açılmaz"; §10d Tur 2'de genişledi: "ya da
+ * detaylı değilse" — Hızlı Ölçü kendi ekranında açılır, `/measurement`
+ * değil). Saf ve testli — asıl navigasyon koruması (route guard/redirect)
+ * ekranın işi, burada yalnızca kuralın kendisi tek yerde tanımlanıyor ki
+ * kafadan tekrar yazılmasın.
+ *
+ * Girdi `Pick<Order, 'mode'>` — çağıran taraf `.find()`in dönebileceği
+ * `undefined`'ı da doğrudan geçebilir, ekstra bir `?? null` gerekmez.
  */
-export function canOpenMeasurementScreen(selectedOrderId: string | null): boolean {
-  return selectedOrderId !== null;
+export function canOpenMeasurementScreen(order: Pick<Order, 'mode'> | null | undefined): boolean {
+  return order?.mode === 'detailed';
 }
 
 /**
@@ -110,9 +158,11 @@ export function orderStatusLabel(status: OrderStatus): string {
 }
 
 /**
- * Sipariş listesi tablosundaki özet metni (contract §7b, §7c-2/1) — ELLE
- * YAZILMAZ, saf fonksiyondan türer.
+ * Sipariş listesi tablosundaki özet metni (contract §7b, §7c-2/1, §10c/8) —
+ * ELLE YAZILMAZ, saf fonksiyondan türer, **moda göre dallanır** (Tur 2:
+ * "tek fonksiyon `mode`a göre dallanır; iki ayrı özet fonksiyonu yazılmaz").
  *
+ * **Detaylı** (davranış Tur 1'den beri DEĞİŞMEDİ):
  * - Hiç pencere yoksa `—` (contract §7c-2/2 — §7b'nin "Ölçü alınıyor"unu bu
  *   değiştirdi: durum rozeti zaten `measuring`de aynı metni gösteriyordu).
  * - Aksi halde siparişteki ürün tiplerinin TEKİL listesi + pencere sayısı,
@@ -121,8 +171,20 @@ export function orderStatusLabel(status: OrderStatus): string {
  *   belirlenimci.
  * - Pencere var ama hiçbirinde ürün katmanı yoksa yalnız pencere sayısı
  *   basılır (ör. "8 pencere") — tip listesi boşsa "· " ayracı da düşer.
+ *
+ * **Hızlı** (§10c/8): göz yoksa `—` (detaylının boş hâliyle aynı ton),
+ * varsa `"N göz"`. Göz sayısı `paneCount` ile hesaplanır — ikinci bir sayma
+ * döngüsü yazılmaz (DRY, `quickMeasurement.ts`teki "Otomatik Hesap"
+ * panelinin "Göz adedi"yle AYNI fonksiyon).
  */
-export function orderSummary(order: Pick<Order, 'rooms'>): string {
+export function orderSummary(
+  order: Pick<DetailedOrder, 'mode' | 'rooms'> | Pick<QuickOrder, 'mode' | 'groups'>
+): string {
+  if (order.mode === 'quick') {
+    const count = paneCount(order.groups);
+    return count === 0 ? '—' : `${count} göz`;
+  }
+
   const windows = order.rooms.flatMap((room) => room.windows);
   if (windows.length === 0) return '—';
 

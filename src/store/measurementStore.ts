@@ -3,8 +3,9 @@ import { create } from 'zustand';
 
 import { reconcileHeightPoints } from '../domain/heightPoint';
 import { toggleMark as toggleMarkInList } from '../domain/mark';
-import { nextOrderNumber, type Order } from '../domain/order';
+import { nextOrderNumber, type Order, type OrderMode, type QuickGroup, type QuickPane } from '../domain/order';
 import { createProductLayer, reconcileProductLayers } from '../domain/product';
+import { nextGroupName, normalizeGroupName } from '../domain/quickMeasurement';
 import { createSegmentsForTemplate } from '../domain/template';
 import type {
   CanvasPosition,
@@ -23,6 +24,7 @@ import type {
 import { nextWindowPosition } from '../domain/window';
 import { preserveIdentity } from '../lib/arrays';
 import { newId } from '../lib/id';
+import { nextNumberedName } from '../lib/numberedName';
 import { normalizeRoomName } from '../lib/roomName';
 
 /**
@@ -96,13 +98,21 @@ interface MeasurementStore {
   /** Tuvalde hangi pencerenin seçili olduğu (G5a, contract §7g). Sağ panel bunu gösterir. */
   selectedWindowId: string | null;
   /**
-   * Yeni sipariş oluşturur (contract §7c: numara mevcut en büyük + 1, mod
-   * her zaman `'detailed'`, durum `'draft'`, `orderDate` bugün, F1-4
-   * alanları `null` doğar) ve onu seçili yapar — yeni siparişin oda listesi
-   * boş olduğu için `rooms` aynası da boşa döner. Yeni siparişin id'sini
-   * döndürür.
+   * Yeni sipariş oluşturur (contract §7c, §10i: numara mevcut en büyük + 1,
+   * durum `'draft'`, `orderDate` bugün, F1-4 alanları `null` doğar).
+   * `mode` artık çağıran tarafça seçilir (Tur 2, contract §10a: "sipariş
+   * modu oluşturulurken bir kez seçilir ve değişmez") — mod ekranının işi.
+   *
+   * - **`'detailed'`:** `rooms: []` ile doğar, **seçili yapılır**
+   *   (`selectedOrderId` kurulur) — Tur 1'den beri değişmeyen davranış.
+   * - **`'quick'`:** "Grup 1" (`commonHeight: null`, gözsüz) ile doğar,
+   *   **seçili YAPILMAZ** (`selectedOrderId` dokunulmadan kalır) — Hızlı
+   *   Ölçü ekranı kendi route param'ından (`orderId`) okur, `/measurement`
+   *   ekranının aksine `selectedOrderId`e yaslanmaz (contract §10d).
+   *
+   * İki durumda da yeni siparişin id'sini döndürür.
    */
-  createOrder: (customerId: string) => string;
+  createOrder: (customerId: string, mode: OrderMode) => string;
   /**
    * Ölçü ekranının bağlamını başka bir siparişe çevirir: `rooms` aynası o
    * siparişin kendi odalarına, `selectedRoomId` o siparişin ilk odasına (yoksa
@@ -256,6 +266,53 @@ interface MeasurementStore {
   toggleMark: (windowId: string, type: MarkType) => void;
 
   /**
+   * Hızlı Ölçü'nün eylemleri (Tur 2, contract §10f, §10i). Hepsi `orderId`yi
+   * AÇIKÇA alır, `selectedOrderId`e yaslanmaz (§10d: Hızlı Ölçü ekranı kendi
+   * route param'ından okur — quick sipariş zaten `selectedOrderId` KURMAZ).
+   * Hedef sipariş yoksa ya da **detaylıysa** no-op (`updateQuickOrder`),
+   * detaylı ekranın oda/pencere eylemlerinin bunun TERSİ no-op'uyla
+   * simetrik (§10i: "iki yön testli").
+   *
+   * Eylem gövdeleri kısa — kural (toplam, göz adedi, eksik ölçü, ad
+   * üretimi) `src/domain/quickMeasurement.ts`te; burada yalnız liste
+   * ekleme/çıkarma/yeniden-sıralama mekaniği var (rooms/segments'teki
+   * `reindex`/`preserveIdentity` kalıbının aynısı).
+   */
+  /**
+   * Yeni grup ekler (`Grup N`, `commonHeight: null`, gözsüz) ve sona
+   * yerleştirir. Durum değişmez (§10c/7: "grup eklemek durumu değiştirmez").
+   */
+  addQuickGroup: (orderId: string) => void;
+  /**
+   * Grubu yeniden adlandırır. Boş/yalnız-boşluk ad mevcut adı korur
+   * (`normalizeGroupName`, §10c/2 — `renameRoom`in oda kuralının aynısı).
+   */
+  renameQuickGroup: (orderId: string, groupId: string, name: string) => void;
+  /**
+   * Grubu ve içindeki bütün gözleri siler; kalan gruplar yeniden sıralanır.
+   * Son grup da silinebilir (§10f: "grupsuz ekranda yalnız '+ Grup Ekle'
+   * kalır"). Geri alma YOK (§10a — Hızlı Ölçü'de geçmiş yığını çizilmedi),
+   * bu yüzden onay ekranın işi (§10f/6), store onaysız siler.
+   */
+  removeQuickGroup: (orderId: string, groupId: string) => void;
+  /** Grubun ortak yüksekliğini yazar. `null` alanı boşaltır. Durum değişmez. */
+  setQuickGroupHeight: (orderId: string, groupId: string, height: Measurement) => void;
+  /**
+   * Gruba yeni bir göz ekler — **`width` doğrudan verilir** (F0'daki
+   * `width: null` doğup sonra doldurulan parçadan farklı olarak, burada
+   * seri girişin kendisi "boş Tamam" ile "Sil"i (`width: null`) ayırt
+   * ediyor, §10f/3). İlk göz eklendiğinde (siparişte bu ÖNCEKİ toplam göz
+   * sayısı 0 ise) sipariş `'measuring'`e geçer — `markOrderMeasuring`
+   * mantığı burada da çalışır, grup ekleme/ad/yükseklik eylemlerinde
+   * ÇALIŞMAZ (§10c/7).
+   */
+  addQuickPane: (orderId: string, groupId: string, width: Measurement) => void;
+  /** Bir gözün genişliğini yazar. `null` alanı boşaltır (F0-6 ile aynı kural). */
+  setQuickPaneWidth: (orderId: string, groupId: string, paneId: string, width: Measurement) => void;
+  /** Bir gözü siler; kalan gözler yeniden sıralanır. Onaysız (§10f/4: tek satır, geri alınabilir kadar ucuz). */
+  removeQuickPane: (orderId: string, groupId: string, paneId: string) => void;
+
+  /**
    * Oda id'sine göre geri/ileri yığınları (G10b). UI düğmelerin etkinliğini
    * **seçili odanın** yığınından okur: `historyByRoom[selectedRoomId]?.past.length > 0`
    * — oda seçili değilse ikisi de pasif (`CanvasHeader`).
@@ -295,12 +352,38 @@ function reindex<T extends { sortIndex: number }>(items: T[]): T[] {
 
 /**
  * `rooms` alanının TEK hesaplama yeri (Sipariş Akışı Tur 1c-3, contract §6b
- * borç ödemesi). Seçili sipariş yoksa ya da eşleşen sipariş yoksa boş dizi —
- * `MeasurementStore.rooms`in başlangıç değeriyle aynı.
+ * borç ödemesi). Seçili sipariş yoksa, eşleşen sipariş yoksa YA DA eşleşen
+ * sipariş **hızlıysa** (Tur 2, contract §10b — `QuickOrder`ın `rooms` alanı
+ * yok, ayrımlı birleşim bunu TypeScript düzeyinde zaten engelliyor) boş
+ * dizi — `MeasurementStore.rooms`in başlangıç değeriyle aynı.
+ *
+ * Detaylı bir sipariş için `order.rooms` referansı OLDUĞU GİBİ döner (yeni
+ * bir dizi üretilmez) — `measurementStore.test.ts`teki "rooms her zaman
+ * orders[selectedOrderId].rooms ile birebir aynı referans" testi bunu
+ * doğruluyor; referans korunmazsa `preserveIdentity`in no-op tespiti bozulur.
  */
 function deriveRooms(orders: Order[], selectedOrderId: string | null): Room[] {
   if (selectedOrderId === null) return [];
-  return orders.find((order) => order.id === selectedOrderId)?.rooms ?? [];
+  const order = orders.find((candidate) => candidate.id === selectedOrderId);
+  return order !== undefined && order.mode === 'detailed' ? order.rooms : [];
+}
+
+/**
+ * Seçili siparişin **detaylı** olup olmadığını kontrol eder (Tur 2, contract
+ * §10i: "detaylı eylemler seçili sipariş hızlıysa no-op"). Oda/pencere
+ * mutasyonu yapan eylemlerden `orders`ı yalnız `updateSelectedOrderRooms`
+ * üzerinden değiştirenler bu kontrole ihtiyaç duymaz (o yardımcı zaten
+ * `order.mode !== 'detailed'` iken kendiliğinden no-op'tur); ama `orders`
+ * dışında BAŞKA alanları da (`selectedWindowId` gibi) aynı `set()`
+ * çağrısında değiştiren eylemler (`addWindow`, `removeWindow`) bu kontrolü
+ * açıkça yapar — yoksa "sipariş hızlı olduğu için oda mutasyonu no-op oldu"
+ * ile "gerçekten değişti" ayrımı `orders` referansından okunamaz, yalnızca
+ * `orders` değişmeyen ama `selectedWindowId` yine de güncellenen tutarsız
+ * bir duruma düşülür.
+ */
+function isSelectedOrderDetailed(state: Pick<MeasurementStore, 'orders' | 'selectedOrderId'>): boolean {
+  const order = state.orders.find((candidate) => candidate.id === state.selectedOrderId);
+  return order !== undefined && order.mode === 'detailed';
 }
 
 /**
@@ -312,8 +395,12 @@ function deriveRooms(orders: Order[], selectedOrderId: string | null): Room[] {
  *
  * `orderId` `null` ise (savunma: oda mutasyonu seçili sipariş olmadan
  * tetiklenmemeli, ama çağıranlar zaten `addRoom` gibi giriş noktalarında
- * bunu koruyor) `orders` olduğu gibi döner. `preserveIdentity` iki katmanda
- * da çalışıyor: `updater` no-op dönerse (`rooms === order.rooms`) o sipariş
+ * bunu koruyor) `orders` olduğu gibi döner. **Hedef sipariş hızlıysa da
+ * aynı şekilde dokunulmadan döner** (Tur 2, contract §10i: "detaylı
+ * eylemler seçili sipariş hızlıysa no-op") — `QuickOrder`ın `rooms` alanı
+ * yok, ayrımlı birleşim bunu zaten TypeScript düzeyinde engelliyor, burada
+ * yalnız çalışma zamanı karşılığı. `preserveIdentity` iki katmanda da
+ * çalışıyor: `updater` no-op dönerse (`rooms === order.rooms`) o sipariş
  * de, dizinin tamamı da aynı referansı korur — `mutate()`in no-op tespiti
  * (`nextOrders === state.orders`) bu sayede doğru çalışmaya devam ediyor.
  */
@@ -326,9 +413,36 @@ function updateSelectedOrderRooms(
   return preserveIdentity(
     orders,
     orders.map((order) => {
-      if (order.id !== orderId) return order;
+      if (order.id !== orderId || order.mode !== 'detailed') return order;
       const rooms = preserveIdentity(order.rooms, updater(order.rooms));
       return rooms === order.rooms ? order : { ...order, rooms };
+    })
+  );
+}
+
+/**
+ * Hızlı siparişin `groups`unu `updater`la değiştirir (Tur 2, contract §10i)
+ * — `updateSelectedOrderRooms`in hızlı karşılığı. TEK yapısal fark:
+ * `selectedOrderId`e değil açıkça verilen `orderId`ye bakar (contract §10d:
+ * Hızlı Ölçü ekranı kendi route param'ından okur, `selectedOrderId`
+ * hızlı siparişte hiç KURULMAZ).
+ *
+ * Hedef sipariş yoksa YA DA **detaylıysa** hiçbir şey yapmaz (§10i'nin öbür
+ * yönü: "hızlı olmayan siparişte no-op") — detaylı bir sipariş üzerinde
+ * grup/göz eylemi çalıştırmak, ayrımlı birleşimin engellemesi gereken tam
+ * olarak o tutarsız duruma düşerdi.
+ */
+function updateQuickOrder(
+  orders: Order[],
+  orderId: string,
+  updater: (groups: QuickGroup[]) => QuickGroup[]
+): Order[] {
+  return preserveIdentity(
+    orders,
+    orders.map((order) => {
+      if (order.id !== orderId || order.mode !== 'quick') return order;
+      const groups = preserveIdentity(order.groups, updater(order.groups));
+      return groups === order.groups ? order : { ...order, groups };
     })
   );
 }
@@ -348,30 +462,19 @@ function markOrderMeasuring(orders: Order[], orderId: string | null): Order[] {
   );
 }
 
-/** `Oda N` adlarını yakalar. Elle adlandırılmış odalar (`Salon`) eşleşmez. */
-const ROOM_N_PATTERN = /^Oda (\d+)$/;
-
 /**
  * Sıradaki `Oda N` adını üretir (G1b, contract §7b).
  *
  * Numara oda **sayısından** türetilmez — `sortIndex`'teki hatanın aynısına
  * düşer: silme sonrası çakışır (`Oda 1, Oda 2, Oda 3` → sil `Oda 2` →
  * sayıya göre "2 oda var" denip `Oda 3` üretilirse mevcut `Oda 3` ile
- * çakışır). Bunun yerine mevcut adlar `^Oda (\d+)$` kalıbıyla taranır, en
- * büyük numara bulunur, bir fazlası verilir. `Number(match[1])` burada bir
- * ölçü değeri değil — regex zaten yalnız rakam yakalıyor — bu yüzden
- * `parseNum`'ın kapsamına girmiyor (contract §5.3 ölçü metni
- * ayrıştırmasıyla ilgili).
+ * çakışır). `nextNumberedName`e delege eder (Sipariş Akışı Tur 2, contract
+ * §10c/1: "kopyalanmaz — önek alan tek fonksiyona çevrilip `src/lib/`e
+ * taşınır") — Hızlı Ölçü'nün `nextGroupName`i (`quickMeasurement.ts`) aynı
+ * yere delege ediyor, davranış DEĞİŞMEDİ.
  */
 function nextRoomName(existingNames: readonly string[]): string {
-  let highestNumber = 0;
-  for (const name of existingNames) {
-    const match = ROOM_N_PATTERN.exec(name);
-    if (match === null) continue;
-    const number = Number(match[1]);
-    if (number > highestNumber) highestNumber = number;
-  }
-  return `Oda ${highestNumber + 1}`;
+  return nextNumberedName('Oda', existingNames);
 }
 
 /**
@@ -625,22 +728,33 @@ export const useMeasurementStore = create<MeasurementStore>((set, get) => {
   editingRoomDraft: '',
   editingRoomSelectAll: false,
 
-  createOrder: (customerId) => {
+  createOrder: (customerId, mode) => {
     get().commitEditingRoomName();
     const id = newId();
     set((state) => {
-      const order: Order = {
+      const base = {
         id,
         customerId,
         number: nextOrderNumber(state.orders),
-        mode: 'detailed',
-        status: 'draft',
+        status: 'draft' as const,
         orderDate: new Date().toISOString(),
         deliveryDate: null,
         modelNo: null,
         note: null,
-        rooms: [],
       };
+
+      if (mode === 'quick') {
+        // Grup 1 ile doğar, `selectedOrderId` KURULMAZ (contract §10i) —
+        // Hızlı Ölçü ekranı kendi route param'ından okur.
+        const order: Order = {
+          ...base,
+          mode: 'quick',
+          groups: [{ id: newId(), sortIndex: 0, name: nextGroupName([]), commonHeight: null, panes: [] }],
+        };
+        return { orders: [...state.orders, order] };
+      }
+
+      const order: Order = { ...base, mode: 'detailed', rooms: [] };
       return {
         // Yeni sipariş `rooms: []` doğar — `deriveRooms`in bu durumda zaten
         // döneceği değer (§6b: literal `[]` burada `deriveRooms`la aynı
@@ -663,7 +777,10 @@ export const useMeasurementStore = create<MeasurementStore>((set, get) => {
       return {
         selectedOrderId: id,
         rooms: deriveRooms(state.orders, id),
-        selectedRoomId: order.rooms[0]?.id ?? null,
+        // Hızlı siparişte oda yok — `selectedRoomId` `null` kalır (contract
+        // §10d bu ekranı `/measurement`e hiç yönlendirmiyor olsa da, tip
+        // güvenliği burada `order.rooms`a erişmeden önce daraltma ister).
+        selectedRoomId: order.mode === 'detailed' ? (order.rooms[0]?.id ?? null) : null,
         selectedWindowId: null,
       };
     });
@@ -672,6 +789,7 @@ export const useMeasurementStore = create<MeasurementStore>((set, get) => {
   addRoom: () => {
     const selectedOrderId = get().selectedOrderId;
     if (selectedOrderId === null) return null; // contract §8: sipariş seçili değilken oda oluşmaz
+    if (!isSelectedOrderDetailed(get())) return null; // contract §10i: hızlı siparişte no-op
     // Başka bir odanın satır içi ad düzenlemesi açıksa önce commit edilir
     // (G10l-2, contract §7m: "başka odayı seçme" kapatan olaylardan biri —
     // yeni oda ekleme de seçimi değiştirir, `selectRoom`la aynı kural).
@@ -704,6 +822,7 @@ export const useMeasurementStore = create<MeasurementStore>((set, get) => {
     // silinen odanın kendi geçmişi de temizlenir, yoksa aynı id yeniden
     // kullanılsa (pratikte olmaz, `newId()` çakışmaz) hayalet geçmiş kalırdı.
     set((state) => {
+      if (!isSelectedOrderDetailed(state)) return {}; // contract §10i: hızlı siparişte no-op
       const currentRooms = deriveRooms(state.orders, state.selectedOrderId);
       const remaining = reindex(currentRooms.filter((room) => room.id !== id));
       const orders = updateSelectedOrderRooms(state.orders, state.selectedOrderId, () => remaining);
@@ -740,6 +859,7 @@ export const useMeasurementStore = create<MeasurementStore>((set, get) => {
     if (normalizedName === null) return; // bos/yalniz-bosluk: mevcut ad korunur, degisiklik yok
     // Ham `set` — yeniden adlandırma geçmişe girmez (G10b).
     set((state) => {
+      if (!isSelectedOrderDetailed(state)) return {}; // contract §10i: hızlı siparişte no-op
       const orders = updateSelectedOrderRooms(state.orders, state.selectedOrderId, (rooms) =>
         preserveIdentity(
           rooms,
@@ -779,6 +899,7 @@ export const useMeasurementStore = create<MeasurementStore>((set, get) => {
   addWindow: (templateType) => {
     const id = newId();
     mutate((state) => {
+      if (!isSelectedOrderDetailed(state)) return {}; // contract §10i: hızlı siparişte no-op
       const selectedId = state.selectedRoomId;
       if (selectedId === null) return {}; // secili oda yoksa akis baslamaz (contract SS7d)
       return {
@@ -812,12 +933,15 @@ export const useMeasurementStore = create<MeasurementStore>((set, get) => {
   selectWindow: (id) => set({ selectedWindowId: id }),
 
   removeWindow: (windowId) =>
-    mutate((state) => ({
-      orders: updateSelectedOrderRooms(state.orders, state.selectedOrderId, (rooms) =>
-        removeWindowFromRooms(rooms, windowId)
-      ),
-      selectedWindowId: state.selectedWindowId === windowId ? null : state.selectedWindowId,
-    })),
+    mutate((state) => {
+      if (!isSelectedOrderDetailed(state)) return {}; // contract §10i: hızlı siparişte no-op
+      return {
+        orders: updateSelectedOrderRooms(state.orders, state.selectedOrderId, (rooms) =>
+          removeWindowFromRooms(rooms, windowId)
+        ),
+        selectedWindowId: state.selectedWindowId === windowId ? null : state.selectedWindowId,
+      };
+    }),
 
   moveWindow: (windowId, position) =>
     mutate((state) => ({
@@ -906,6 +1030,109 @@ export const useMeasurementStore = create<MeasurementStore>((set, get) => {
     mutate((state) => ({
       orders: updateSelectedOrderRooms(state.orders, state.selectedOrderId, (rooms) =>
         updateWindowMarks(rooms, windowId, (marks) => toggleMarkInList(marks, type))
+      ),
+    })),
+
+  // --- Hızlı Ölçü (Tur 2, contract §10f/§10i) ---
+  // Ham `set` — Hızlı Ölçü'de geri al/ileri al yığını çizilmedi (§10a: tasarımın
+  // üst barında yok), `mutate()`in oda-geçmişi sarmalayıcısına ihtiyaç yok.
+
+  addQuickGroup: (orderId) =>
+    set((state) => ({
+      orders: updateQuickOrder(state.orders, orderId, (groups) => {
+        const newGroup: QuickGroup = {
+          id: newId(),
+          sortIndex: groups.length,
+          name: nextGroupName(groups.map((group) => group.name)),
+          commonHeight: null,
+          panes: [],
+        };
+        return reindex([...groups, newGroup]);
+      }),
+    })),
+
+  renameQuickGroup: (orderId, groupId, name) => {
+    const normalizedName = normalizeGroupName(name);
+    if (normalizedName === null) return; // bos/yalniz-bosluk: mevcut ad korunur (contract §10c/2)
+    set((state) => ({
+      orders: updateQuickOrder(state.orders, orderId, (groups) =>
+        preserveIdentity(
+          groups,
+          groups.map((group) =>
+            group.id === groupId && group.name !== normalizedName ? { ...group, name: normalizedName } : group
+          )
+        )
+      ),
+    }));
+  },
+
+  removeQuickGroup: (orderId, groupId) =>
+    set((state) => ({
+      orders: updateQuickOrder(state.orders, orderId, (groups) =>
+        reindex(groups.filter((group) => group.id !== groupId))
+      ),
+    })),
+
+  setQuickGroupHeight: (orderId, groupId, height) =>
+    set((state) => ({
+      orders: updateQuickOrder(state.orders, orderId, (groups) =>
+        preserveIdentity(
+          groups,
+          groups.map((group) =>
+            group.id === groupId && group.commonHeight !== height ? { ...group, commonHeight: height } : group
+          )
+        )
+      ),
+    })),
+
+  addQuickPane: (orderId, groupId, width) =>
+    set((state) => {
+      // `markOrderMeasuring` moddan bağımsız çalışır (yalnız `status`a
+      // bakar) — hedef sipariş DETAYLIYSA `updateQuickOrder` grupları
+      // no-op bırakır ama bu kontrol olmadan `markOrderMeasuring` yine de
+      // o siparişin durumunu 'measuring'e çevirirdi (§10i'nin "hızlı
+      // olmayan siparişte no-op" kuralını yarı yarıya ihlal ederdi). Bu
+      // yüzden mod burada AÇIKÇA kontrol edilir.
+      const targetOrder = state.orders.find((order) => order.id === orderId);
+      if (targetOrder === undefined || targetOrder.mode !== 'quick') return {};
+
+      // İlk göz eklendiğinde sipariş 'measuring'e geçer, geri dönmez
+      // (contract §10c/7 — `roomMissing`in "measuring" geçişiyle aynı ilke).
+      // Grup ekleme/ad/yükseklik eylemleri bu satırdan GEÇMEZ, yalnız göz
+      // ekleme tetikler.
+      const orders = markOrderMeasuring(
+        updateQuickOrder(state.orders, orderId, (groups) =>
+          groups.map((group) => {
+            if (group.id !== groupId) return group;
+            const newPane: QuickPane = { id: newId(), sortIndex: group.panes.length, width };
+            return { ...group, panes: [...group.panes, newPane] };
+          })
+        ),
+        orderId
+      );
+      return { orders };
+    }),
+
+  setQuickPaneWidth: (orderId, groupId, paneId, width) =>
+    set((state) => ({
+      orders: updateQuickOrder(state.orders, orderId, (groups) =>
+        groups.map((group) => {
+          if (group.id !== groupId) return group;
+          const panes = preserveIdentity(
+            group.panes,
+            group.panes.map((pane) => (pane.id === paneId && pane.width !== width ? { ...pane, width } : pane))
+          );
+          return panes === group.panes ? group : { ...group, panes };
+        })
+      ),
+    })),
+
+  removeQuickPane: (orderId, groupId, paneId) =>
+    set((state) => ({
+      orders: updateQuickOrder(state.orders, orderId, (groups) =>
+        groups.map((group) =>
+          group.id !== groupId ? group : { ...group, panes: reindex(group.panes.filter((pane) => pane.id !== paneId)) }
+        )
       ),
     })),
 
