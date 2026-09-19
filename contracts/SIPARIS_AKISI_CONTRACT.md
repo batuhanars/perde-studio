@@ -1286,3 +1286,90 @@ cihazda doğru ayırdı: değerli Tamam · boş Tamam · Sil · arka perde.
   uygulamıyor. Oda silmede de var (Faz 0'dan). Ustaya gösterilen bir yazım
   hatası; `Alert` yerine uygulama içi onay ya da düğme metnini baştan büyük
   harfle vermek gibi bir çözüm ayrı iş olarak açılacak.
+
+### 10m. Tur 2d-d dev brief — yarım çalışma ağacının devri (PM, 2026-09-19)
+
+§10l'in altı maddesine 2026-09-18'de bir dev oturumu başladı ama **bitirmedi**.
+Bu bölüm devir teslimdir: yeni oturum sıfırdan başlamaz, diskte duran işi
+**devralır**. §10l kuralları aynen geçerli, burada değişen tek şey "nerede
+kalındı".
+
+**Başlangıç durumu (bu oturum açılırken doğrulandı):**
+
+- `main` = `479f840`. Aşağıdakiler **commit edilmedi**, yalnız diskte:
+  - değişen: `components/shared/keypadPosition.ts`, `quickMeasurement/components/`
+    `{AddPaneCell, AutoCalcPanel, QuickGroupCard, QuickMeasurementTopBar,
+    QuickPaneCell}.tsx`
+  - yeni: `quickMeasurement/components/seriesKeypadPosition{.ts,.test.ts}`
+- `npx jest` **415/415 geçiyor**.
+- `npx tsc --noEmit` **temiz DEĞİL** — `QuickGroupCard.tsx:264` iki hata
+  (TS2322 + TS7006). Bu bir tip kazası değil, **iş A'nın yarım kalmasının
+  belirtisi**: `AddPaneCell.onPress` imzası §10l/5 gereği `(rect: Rect) => void`
+  → `() => void` yapıldı, çağıran hâlâ eski imzayla `(rect) => ...` geçiyor.
+
+**Devralınan işin madde madde durumu:**
+
+| §10l | Durum |
+|---|---|
+| 1 — zemin `canvas` | **yapılmadı** |
+| 2 — panel tam boy | bitti (`AutoCalcPanel` köküne `flex-1`) |
+| 3 — hesap satırı yan yana | bitti (`flex-row items-center justify-between`) |
+| 4 — `?` eksik ölçü tonu | **yarısı bitti**: göz hücresi (`QuickPaneCell`) tamam, **ortak yükseklik kutusu yapılmadı** |
+| 5 — seride sabit tuş takımı | **yarım**: saf fonksiyon + 4 test yazıldı, `QuickGroupCard` bağlanmadı |
+| 6 — "+ Genişlik" vurgusu | `active` prop duruyor, 5 bağlanınca doğrulanır |
+
+#### İş A — §10l/5'i bağla (ÖNCE bu; tip hatasını da bu kapatır)
+
+Yazılmış ve testi geçen `computeSeriesFieldRect(screenSize, topBarHeight, margin)`
+kullanılmıyor. `QuickGroupCard`'da import, `useWindowDimensions`,
+`QUICK_MEASUREMENT_TOP_BAR_HEIGHT` ve `SERIES_EDGE_MARGIN` **zaten duruyor** —
+eksik olan tek şey `AddPaneCell.onPress`in artık ölçülmüş dikdörtgen değil,
+bu fonksiyonun ürettiği sabit dikdörtgeni yazması (`QuickGroupCard.tsx:264`).
+Ekran ölçüsü `NumericKeypad`in kendi kullandığı kaynaktan (`useWindowDimensions`)
+gelmeli — kutuyu konumlandıran `computeKeypadPosition` aynı sayılarla çalışsın.
+
+**Dokunma yasağı:** `NumericKeypad` ve `keypadPosition.computeKeypadPosition`
+değişmez (`FIELD_GAP`in `export` olması dışında). Çözümün tamamı "ona verilen
+`fieldRect` sahte" fikrinde; tek konum motoru hâlâ `computeKeypadPosition`.
+Tek göz ve ortak yükseklik düzenlemesi **bugünkü gibi** kalır (gerçek ölçülen
+dikdörtgen) — yalnız seri giriş sabit konuma geçer.
+
+#### İş B — §10l/4'ün yapılmayan yarısı: ortak yükseklik kutusu
+
+`QuickGroupCard.tsx:~230` hâlâ rengi `className` ile veriyor
+(`text-eksik-text` / `text-primary-dark`). PM cihazda bunun **koyu bastığını**
+ölçtü; kök neden `QuickPaneCell`in JSDoc'unda yazılı (varyantın kendi renk
+sınıfı eleniyor değil, iki rakip renk sınıfı aynı anda yazılıyor). Aynı çözüm
+uygulanır: renk inline `style` ile. Dosyaya eklenmiş ama **kullanılmayan**
+`MISSING_TONE` / `FILLED_TONE` sabitleri tam bunun için duruyor.
+
+#### İş C — §10l/1: gövde zemini `canvas`
+
+`QuickMeasurementScreen.tsx:52` ve `NewOrderScreen.tsx:70` → `bg-page`
+yerine `bg-canvas` (`#EEF1F2`, token zaten var).
+
+**Kapsam çiti:** `MeasurementScreen.tsx:128` ve `CustomersShell.tsx:36` de
+`bg-page` kullanıyor. **Dev bunlara DOKUNMAZ.** İkisi de cihazda doğrulanmış
+ekranlar; aynı düzeltmenin onlara da gerekip gerekmediği PM'in ayrı ölçeceği
+iş, dev kendiliğinden genellemez.
+
+#### İş D — §10l/6: doğrula
+
+A bitince "+ Genişlik" vurgusunun (`active`) çalışması beklenir; çalışmıyorsa
+düzelt. Vurgu, seri sürerken **yeni konumdaki** "+ Genişlik" hücresinde durur.
+
+#### Bitiş şartı (üçü birden)
+
+1. `npx tsc --noEmit` **temiz**,
+2. `npx jest` **tamamı geçiyor** (415 + yeni testler),
+3. kullanılmayan import/sabit kalmadı (A ve B ikisi de bağlanınca kendiliğinden).
+
+Sonra **dur ve PM'e dön** — cihaz doğrulaması PM'in işi, push da onun.
+§10l/5'in notu geçerli: *"PM tekrar ölçer; yetmezse bir sonraki adım ızgarayı
+kaydırmaktır, dev kendiliğinden başlamaz."*
+
+#### Bu turda AÇILMAYACAK iki madde
+
+§10l sonundaki ikisi (satır içi ad düzenlemede seçim/klavye · `Alert`
+düğmesinde "GRUBU SIL" Türkçe büyük harf) **bu turda düzeltilmez**, kayıtlıdır.
+TASK.md'ye yeni kutu açılmaz (scope creep, PM'in işi).
