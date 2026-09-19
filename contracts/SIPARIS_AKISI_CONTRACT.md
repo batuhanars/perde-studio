@@ -1415,3 +1415,62 @@ tokeni `canvas` olmalı mı, ayrıca ölçülecek.
 Ayrı madde; ustaya gösterilen bir tutarsızlık olup olmadığı PM kararı.
 
 **Tur 2 kapandı.** Commit `9abda20` push edildi.
+
+## 11. KOD DURDU — test kapısı (sahibi kararı, 2026-09-19)
+
+Tur 2 kapandıktan sonra sahibi **kod yazmayı durdurdu**. Sıra CLAUDE.md §7n'nin
+kapısında: sipariş akışı ekranları bitti, usta testi yapılacak. Sahibinin
+kurduğu iki aşama:
+
+1. **Sahibi perdeciden Android tableti ister**, bugüne kadar yapılan her şeyi
+   **gerçek cihazda tek tek** kendisi sınar (emülatör değil).
+2. Sonra **perdeciyle birlikte** akış baştan sona gezilir.
+
+Test bitmeden aşağıdaki işlerin hiçbirine başlanmaz. Yeni tur açmak,
+"küçük bir şey" eklemek dahil — testin amacı bugünkü hâli ölçmek.
+
+### 11a. Testten ÖNCE çözülmesi gereken tek teknik iş
+
+**Bugünkü derleme perdecinin tabletinde tek başına çalışmaz.** Uygulama bir
+geliştirme derlemesi; JS'i Metro'dan (`localhost:8081`) çekiyor, yani
+geliştirme makinesi ve aynı ağ şart. Dükkanda bu yoktur. `eas.json` da yok,
+`package.json`da yalnız `start` ve `android` var.
+
+Gereken: **kendi kendine yeten bir Android sürüm derlemesi** (JS paketi içinde
+gömülü APK). Bu bir karar değil, bir hazırlık işi — testten önce yapılmalı ve
+bir tura sayılmaz. (Aynı sorunun iOS karşılığı CLAUDE.md'de yazılı: iPad'de ilk
+çalıştırma ücretli Apple hesabı + EAS bulut derlemesi ister.)
+
+### 11b. Test bitince sıradaki kod işleri (öncelik sırası PM'in, değişebilir)
+
+Sıralamanın gerekçesi: **ustanın cevapları bu listeyi yeniden dizebilir.** Liste
+testten önce kilitlenmez.
+
+1. **Kalıcılık — SQLite (F1-5'in kalan yarısı).** En önde, çünkü aynı zamanda
+   §8c'deki mimari borcun **ödeme tetiği**: parametresiz `/measurement`
+   route'u ("her screen kendi param'ını okur" kuralından bilinçli sapma)
+   tam olarak bu turda gerçek ister hâline gelir. Borç büyümeden kapanır.
+2. **Fiyat turu — m² + Sipariş Özeti (F1-7).** İçinde §9-4 var: m² **elle
+   giriş** bırakılır, ustanın ne yazdığına bakılır (kural uydurma yasağı,
+   isterler §7.5). Contract §3: "fiyat turuyla birlikte gelmesi doğru".
+3. **F1-4 sipariş başlığı** (sipariş tarihi, teslim tarihi, model no, not) —
+   tek başına bir tur etmez, 1 veya 2'ye iliştirilir.
+4. **F1-6 kumaş kataloğu** — arama + "son kullanılanlar" zorunlu; ustanın
+   hangi 15-20 kumaşı döndürdüğünü testte gözlemek bu turu doğrudan besler.
+5. **F1-11 yedekleme** — isterler "ZORUNLU, atlanamaz" diyor (bulut yok, veri
+   tek tablette). Kalıcılık geldikten sonra anlamlı.
+
+Sonra: F1-8 kilit · F1-9 iki PDF · F1-10 arşiv arama.
+
+### 11c. Testte cevap aranacak açık maddeler
+
+**§9 + §10k'daki sorular** (adres zorunlu mu · "Müşteri No" gerçek mi süs mü ·
+aynı anda birden fazla açık sipariş olur mu · tablette yazdırma · müşteri silme
+mi arşivleme mi · şablon adlarının çizimdeki karşılığı · mod değiştirme kuralı)
+tek oturumda sorulur.
+
+**§10n'den kalan iki görsel madde** de gerçek cihazda bakılır:
+`MeasurementScreen` + `CustomersShell` zemini `canvas` olmalı mı (müşteri
+gövdesi `#F8FAFA` ölçüldü) · grup başlığındaki `Σ ? cm`in `?`i koyu tonda.
+
+**"Hangi adım yavaşlattı" notu ekran ekran tutulur** (CLAUDE.md §7n).
