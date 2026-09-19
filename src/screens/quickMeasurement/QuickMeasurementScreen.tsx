@@ -49,7 +49,7 @@ export function QuickMeasurementScreen({ order }: QuickMeasurementScreenProps) {
   const panelWidth = clampWidth(containerWidth, LAYOUT.autoCalcPanel);
 
   return (
-    <View className="flex-1 bg-page">
+    <View className="flex-1 bg-canvas">
       <QuickMeasurementTopBar
         onBack={() => router.back()}
         customerName={customerName}

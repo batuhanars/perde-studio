@@ -1,5 +1,5 @@
 import { useRef, useState } from 'react';
-import { Alert, type LayoutChangeEvent, Pressable, TextInput, View } from 'react-native';
+import { Alert, type LayoutChangeEvent, Pressable, TextInput, useWindowDimensions, View } from 'react-native';
 
 import { ActionMenu } from '../../../components/shared/ActionMenu';
 import type { Rect } from '../../../components/shared/keypadPosition';
@@ -14,12 +14,26 @@ import { useMeasurementStore } from '../../../store/measurementStore';
 import { useInlineTextEdit } from '../../measurement/hooks/useInlineTextEdit';
 import { AddPaneCell } from './AddPaneCell';
 import { computePaneCellWidth, computePaneGridColumns } from './quickPaneGridLayout';
+import { QUICK_MEASUREMENT_TOP_BAR_HEIGHT } from './QuickMeasurementTopBar';
 import { QuickPaneCell } from './QuickPaneCell';
+import { computeSeriesFieldRect } from './seriesKeypadPosition';
 
 /** ⋮ düğmesinin dokunma hedefi (contract §10f: "48x48 dokunma alanı, oda satırındaki ⋮ ile aynı"). */
 const MORE_BUTTON_SIZE = 48;
 /** Ortak yükseklik kutusunun yüksekliği (contract §10f). */
 const HEIGHT_BOX_HEIGHT = 48;
+/** `eksik.text` (tailwind.config.js) — `QuickPaneCell`teki aynı sabitin kopyası (bkz. o dosyanın JSDoc'u). */
+const MISSING_TONE = '#C97708';
+/** `primary.dark` (tailwind.config.js) — ortak yükseklik kutusunun dolu-değer rengi. */
+const FILLED_TONE = '#0B5D56';
+/**
+ * Seri girişin tuş takımı ekran kenarından bırakılan payı (contract §10l/5:
+ * "keypadPosition ile aynı 16") — `NumericKeypad`in kendi `EDGE_MARGIN`i
+ * PRİVATE olduğu için (dosya dışa aktarmıyor), `ActionMenu`nün aynı sabiti
+ * NASIL yeniden tanımladığıysa (bkz. o dosyanın JSDoc'u) burada da aynı
+ * kalıp: değer kopyalanıyor, referans yorumla belgeleniyor.
+ */
+const SERIES_EDGE_MARGIN = 16;
 
 interface QuickGroupCardProps {
   orderId: string;
@@ -56,11 +70,17 @@ interface QuickGroupCardProps {
  *
  * Kutunun kendi iç durumunu (yazılan rakamlar) sıfırlamak için `key`
  * `group.panes.length`e bağlı — contract'ın izin verdiği yol ("key
- * değiştirerek yeniden kurmak kabul"). `fieldRect` ise seri başlarken BİR
- * KEZ ölçülüp `keypadTarget`te sabit kalıyor, her göz eklenişinde YENİDEN
- * ÖLÇÜLMÜYOR (contract: "seri boyunca tuş takımı yer değiştirmez").
+ * değiştirerek yeniden kurmak kabul"). `fieldRect` seri girişte HİÇ
+ * ÖLÇÜLMEZ (Tur 2d-d, contract §10l/5 — kural değişti): `seriesKeypadPosition.ts`
+ * `computeSeriesFieldRect`iyle hesaplanan sabit bir dikdörtgendir — "+ Genişlik"
+ * hücresinin ekranda nerede olduğundan bağımsız, ekranın sağ kenarına yaslı,
+ * üst barın hemen altında. Bu yüzden her göz eklenişinde yeniden ölçülmesine
+ * de gerek yok; `onPress` yalnız seri BAŞLARKEN bir kez çağrılır, sonraki
+ * remount'lar `keypadTarget`teki aynı sabit `rect`i kullanır (contract: "seri
+ * boyunca tuş takımı yer değiştirmez").
  */
 export function QuickGroupCard({ orderId, group }: QuickGroupCardProps) {
+  const screenSize = useWindowDimensions();
   const renameQuickGroup = useMeasurementStore((state) => state.renameQuickGroup);
   const removeQuickGroup = useMeasurementStore((state) => state.removeQuickGroup);
   const setQuickGroupHeight = useMeasurementStore((state) => state.setQuickGroupHeight);
@@ -216,11 +236,8 @@ export function QuickGroupCard({ orderId, group }: QuickGroupCardProps) {
             <View className="flex-row items-baseline gap-1">
               <AppText
                 variant="measurement"
-                className={
-                  group.commonHeight === null
-                    ? 'font-num-bold text-[26px] text-eksik-text'
-                    : 'font-num-bold text-[26px] text-primary-dark'
-                }
+                className="font-num-bold text-[26px]"
+                style={{ color: group.commonHeight === null ? MISSING_TONE : FILLED_TONE }}
               >
                 {formatMeasurement(group.commonHeight)}
               </AppText>
@@ -247,7 +264,12 @@ export function QuickGroupCard({ orderId, group }: QuickGroupCardProps) {
           <AddPaneCell
             width={cellWidth}
             active={keypadTarget?.kind === 'series'}
-            onPress={(rect) => setKeypadTarget({ kind: 'series', rect })}
+            onPress={() =>
+              setKeypadTarget({
+                kind: 'series',
+                rect: computeSeriesFieldRect(screenSize, QUICK_MEASUREMENT_TOP_BAR_HEIGHT, SERIES_EDGE_MARGIN),
+              })
+            }
           />
         )}
       </View>

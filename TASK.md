@@ -662,9 +662,9 @@ temiz.
 
 #### 2d-d — PM cihaz doğrulamasında çıkan (contract §10l)
 
-- [ ] Mod ekranı ve Hızlı Ölçü gövde zemini `canvas` (#EEF1F2), `page` değil
-- [ ] Otomatik Hesap paneli üst bardan ekran altına tam boy (beyaz zemin + sol kenar)
-- [ ] Hesap satırlarında etiket ve değer yan yana (`space-between`, dikeyde ortalı)
-- [ ] `null` ortak yükseklik ve `null` göz hücresindeki `?` eksik ölçü tonunda
-- [ ] Seri girişte tuş takımı sağ kenara yaslı, üstü üst barın altında, seri boyunca sabit — konum saf fonksiyon + test; tek göz/yükseklik düzenlemesi değişmez
-- [ ] Seri girişte güncel "+ Genişlik" hücresi vurgulu stilde
+- [x] Mod ekranı ve Hızlı Ölçü gövde zemini `canvas` (#EEF1F2), `page` değil
+- [x] Otomatik Hesap paneli üst bardan ekran altına tam boy (beyaz zemin + sol kenar)
+- [x] Hesap satırlarında etiket ve değer yan yana (`space-between`, dikeyde ortalı)
+- [x] `null` ortak yükseklik ve `null` göz hücresindeki `?` eksik ölçü tonunda
+- [x] Seri girişte tuş takımı sağ kenara yaslı, üstü üst barın altında, seri boyunca sabit — konum saf fonksiyon + test; tek göz/yükseklik düzenlemesi değişmez
+- [x] Seri girişte güncel "+ Genişlik" hücresi vurgulu stilde

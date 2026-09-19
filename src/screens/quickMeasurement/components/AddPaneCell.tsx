@@ -1,14 +1,12 @@
-import { useRef } from 'react';
-import { Pressable, View } from 'react-native';
+import { Pressable } from 'react-native';
 
-import type { Rect } from '../../../components/shared/keypadPosition';
 import { AppText } from '../../../components/ui/AppText';
 
 interface AddPaneCellProps {
   width: number;
   /** Seri giriş açıkken bu hücre AKTİF görünür (contract §10f: "zemin #EAF4F3, kenar 2 #0E7C73"). */
   active: boolean;
-  onPress: (rect: Rect) => void;
+  onPress: () => void;
 }
 
 const CELL_HEIGHT = 52;
@@ -18,20 +16,17 @@ const CELL_HEIGHT = 52;
  * §10f) — seri girişi başlatır. Seri açıkken (`active`) tuş takımının
  * "üstünde durduğu" hücre gibi vurgulanır; kapanınca normal kesikli görünüme
  * döner.
+ *
+ * **Artık kendi dikdörtgenini ÖLÇMÜYOR** (Tur 2d-d, contract §10l/5 — kural
+ * değişti): seri girişin tuş takımı konumu bu hücrenin nerede olduğundan
+ * bağımsız, sabit (ekranın sağ kenarı, üst barın hemen altı — bkz.
+ * `seriesKeypadPosition.ts`). Eski `measureInWindow` çağrısı bu yüzden
+ * kalktı — hücre artık yalnız bir dokunma tetikleyicisi.
  */
 export function AddPaneCell({ width, active, onPress }: AddPaneCellProps) {
-  const cellRef = useRef<View>(null);
-
-  function handlePress() {
-    cellRef.current?.measureInWindow((x, y, measuredWidth, measuredHeight) => {
-      onPress({ x, y, width: measuredWidth, height: measuredHeight });
-    });
-  }
-
   return (
     <Pressable
-      ref={cellRef}
-      onPress={handlePress}
+      onPress={onPress}
       accessibilityLabel="Genişlik Ekle"
       className={
         active

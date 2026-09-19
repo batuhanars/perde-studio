@@ -67,7 +67,7 @@ export function NewOrderScreen({ customerId }: NewOrderScreenProps) {
   const cardWidth = computeModeCardWidth(bodyWidth);
 
   return (
-    <View className="flex-1 bg-page">
+    <View className="flex-1 bg-canvas">
       <NewOrderTopBar
         onBack={() => router.back()}
         customerName={customerName}

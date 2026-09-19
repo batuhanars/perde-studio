@@ -5,8 +5,13 @@ import { MissingPill } from '../../../components/shared/MissingPill';
 import { AppText } from '../../../components/ui/AppText';
 import { formatOrderNumber } from '../../../domain/order';
 
-/** Şerit yüksekliği (contract §10f: "mod ekranıyla aynı ölçüler"). */
-const TOP_BAR_HEIGHT = 76;
+/**
+ * Şerit yüksekliği (contract §10f: "mod ekranıyla aynı ölçüler"). Dışa
+ * aktarılıyor (Tur 2d-d, contract §10l/5) — seri girişin sabit tuş takımı
+ * konumu ("üstü üst barın hemen altında, 76+16") bu sabitin AYNISINI
+ * kullanıyor, ikinci bir `76` kopyası yazılmaz.
+ */
+export const QUICK_MEASUREMENT_TOP_BAR_HEIGHT = 76;
 
 interface QuickMeasurementTopBarProps {
   /** iPad'de TEK çıkış yolu (§5b) — `router.back()` müşteri detayına döner (contract §10d/2). */
@@ -27,7 +32,7 @@ export function QuickMeasurementTopBar({ onBack, customerName, orderNumber, miss
   return (
     <View
       className="flex-row items-center gap-3.5 border-b border-line bg-white px-6"
-      style={{ height: TOP_BAR_HEIGHT }}
+      style={{ height: QUICK_MEASUREMENT_TOP_BAR_HEIGHT }}
     >
       <BackButton onPress={onBack} />
 

@@ -15,8 +15,13 @@ export interface Position {
   y: number;
 }
 
-/** Kutu ile düzenlenen alan arasındaki boşluk (dp) — kutu alanı örtmesin diye. */
-const FIELD_GAP = 8;
+/**
+ * Kutu ile düzenlenen alan arasındaki boşluk (dp) — kutu alanı örtmesin diye.
+ * Dışa aktarılıyor (Sipariş Akışı Tur 2d-d, contract §10l/5): Hızlı Ölçü'nün
+ * seri giriş konumu (`seriesKeypadPosition.ts`) bu sabitin AYNISINI kullanarak
+ * "sahte" bir alan dikdörtgeni üretiyor — ikinci bir `8` kopyası yazılmaz.
+ */
+export const FIELD_GAP = 8;
 
 /**
  * Tuş takımı kutusunun ekran konumunu hesaplar (F0-7, contract §7f).
