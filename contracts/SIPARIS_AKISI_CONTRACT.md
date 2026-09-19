@@ -1373,3 +1373,45 @@ kaydırmaktır, dev kendiliğinden başlamaz."*
 §10l sonundaki ikisi (satır içi ad düzenlemede seçim/klavye · `Alert`
 düğmesinde "GRUBU SIL" Türkçe büyük harf) **bu turda düzeltilmez**, kayıtlıdır.
 TASK.md'ye yeni kutu açılmaz (scope creep, PM'in işi).
+
+### 10n. Tur 2d-d — PM cihaz doğrulaması (2026-09-19, `9abda20`)
+
+**Altı madde de geçti**, hepsi ölçülerek (1280x800dp AVD, `uiautomator dump`
+ile sınır, ekran görüntüsünden piksel okunarak renk — göz kararı yok). Akış
+gerçek yoldan yürütüldü: müşteri ekle → detay → "+ Yeni Sipariş" → mod ekranı
+→ Hızlı Ölçü.
+
+| §10l | Kriter | Ölçülen |
+|---|---|---|
+| 1 | gövde `canvas` | mod ekranı ve Hızlı Ölçü gövdesi **`#EEF1F2`** (eskiden `#DFE4E6`) |
+| 2 | panel tam boy | beyaz zemin y=200'den y=1560'a kesintisiz (ekran 1600px) |
+| 3 | hesap satırı yan yana | "Göz adedi ↔ 0 adet" tek satırda, etiket solda değer sağda |
+| 4 | `?` eksik ölçü tonunda | ortak yükseklik `?` = **`#C97708`**, dolunca **`#0B5D56`**; `null` göz `?` = **`#C97708`**, dolu göz = **`#14201F`** |
+| 5 | seride sabit tuş takımı | kutu **[1555,184][2528,1115]** — sağ pay 32px=**16dp**, üst 184px=**92dp** (76+16). **9 göz eklendikten sonra bire bir aynı** |
+| 6 | "+ Genişlik" vurgusu | seri sürerken ikinci satıra kayan hücrede yeşil kesikli vurgu; kutu kapanınca vurgu kalktı |
+
+**§10l/5'in asıl sınavı — ızgara görünür kaldı.** Kutu artık Otomatik Hesap
+panelini örtüyor, ızgaranın yalnız sağ ucuna taşıyor: 9 göz girildiğinde ikinci
+satırdaki son iki göz ve "+ Genişlik" açıkta kaldı. Contract'ın öngördüğü
+davranış bu; **ızgarayı kaydırmaya gerek yok**, o adım açılmadı.
+
+**Ayrım korundu (regresyon yok):** tek göz düzenlemesi kutuyu **[80,448]**'e
+açtı — hücrenin soluna hizalı, hücre altı 432 + `FIELD_GAP` 16px = 448. Ortak
+yükseklik kutusu **[1555,327]** — kendi alanının altında (311+16). İkisi de
+gerçek ölçülen dikdörtgene göre konumlanıyor, sabit seri konumuna kaçmıyor.
+
+**Akış regresyonu:** seri girişte değerli Tamam (9 göz, Σ 1620 = 9×180), **Sil**
+→ `?` göz (10 göz, Σ `?`, "1 ölçü eksik" hapı), **boş Tamam** kapattı ve
+fazladan göz eklemedi, ortak yükseklik 128 girildi, geri tuşu müşteri detayına
+döndü, tablo satırı `#1 · 19.09.2026 · — · 10 göz · Ölçü alınıyor`, veri korundu.
+
+**Kapsam çiti tuttu:** `MeasurementScreen` ve `CustomersShell` commit'te yok.
+Müşteri listesi gövdesi `#F8FAFA` ölçüldü (`bg-page` iç bir yüzeyin altında
+kalıyor) — **açık PM sorusu**, Tur 2'yi bekletmez: bu iki ekranda da zemin
+tokeni `canvas` olmalı mı, ayrıca ölçülecek.
+
+**Kayda geçen, düzeltilmeyen:** grup başlığındaki `Σ ? cm`in `?`i koyu tonda
+(§10l/4 ortak yükseklik kutusu ile göz hücresini adlandırıyor, Σ'yı değil).
+Ayrı madde; ustaya gösterilen bir tutarsızlık olup olmadığı PM kararı.
+
+**Tur 2 kapandı.** Commit `9abda20` push edildi.
