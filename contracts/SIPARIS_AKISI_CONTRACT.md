@@ -1474,3 +1474,75 @@ tek oturumda sorulur.
 gövdesi `#F8FAFA` ölçüldü) · grup başlığındaki `Σ ? cm`in `?`i koyu tonda.
 
 **"Hangi adım yavaşlattı" notu ekran ekran tutulur** (CLAUDE.md §7n).
+
+## 12. Testten önce dev turu — alt güvenli alan + demo isimleri (PM, 2026-10-01)
+
+Perdecinin tableti geldi, **§11a kapandı**: `assembleRelease` ile kendi kendine
+yeten APK üretildi (`assets/index.android.bundle` gömülü, 3.2 MB), cihaza
+kuruldu, Metro'suz ve ağsız açıldı. PM cihaz taramasında **bir sınıf hata**
+çıktı; testten önce kapanmalı, çünkü ikisi dokunulabilir kontrol.
+
+**Cihaz:** Samsung SM-X210 (Galaxy Tab A9+ Wi-Fi), Android 16, arm64-v8a.
+Yatayda `app=1920x1200` px, yoğunluk 213 → **~1442 × 901 dp**, en-boy **1.60**.
+Tasarım 1366 × 1024 dp / 1.33 varsayıyordu: **76 dp daha geniş, 123 dp daha
+kısa**. Önceki tüm cihaz doğrulamaları 1280x800 dp AVD'de yapılmıştı.
+
+### 12a. Kök neden — alt güvenli alan uygulanmıyor
+
+`navigationBars` inset **`[0,1136][1920,1200]` = 64 px (30 dp), `visible=true`**.
+Gezinme modu `0` (üç tuşlu), yani çubuk kalıcı — hareket çubuğu gibi
+kaybolmuyor. `statusBars` `visible=false`, **üst tarafta sorun yok**.
+`edgeToEdgeEnabled=true` olduğu için uygulama tüm alanı alıyor ve alt inset'i
+kendisi uygulamak zorunda; uygulamıyor.
+
+Ölçülenler (çubuk y=1136'da başlar):
+
+| Yer | Sınır | Sonuç |
+|---|---|---|
+| `CustomerRail` "Yasin Usta" | `[23,1127][275,1151]` | 24 px altta |
+| `CustomerRail` "Saha ekibi" | `[23,1153][275,1176]` | **tamamen** altta |
+| "+ Oda Ekle" (oda listesi dibi) | `[121,1130][214,1163]` | **buton**, ~27 px altta |
+| "SIĞDIR" (zoom kontrolleri) | `[1382,1126][1433,1148]` | **buton**, 22 px'in 12'si altta |
+
+Son ikisi kritik: o bölgeye yapılan dokunuş uygulamaya değil **sisteme** gider,
+yani "+ Oda Ekle" ve "Sığdır" kısmen tıklanamaz durumda.
+
+**Temiz çıkanlar — dev bunlara dokunmaz:** sağ özellik paneli (kapsayıcı
+`[1471,91][1920,1200]` dibe uzanıyor ama içerik y=802'de bitiyor, §10l/2'nin
+istediği tam boy sütun korunmalı) · sayısal tuş takımı (`[~900,215]`–`[~1480,604]`,
+çubuğun 530 px üstünde) · mod ekranı · şablon diyaloğu · müşteri formu sistem
+klavyesi açıkken (ADRES `[682,457][1240,547]` tam görünür, Kaydet erişilebilir).
+
+**İş:** alt inset uygulamada **tek yerden** uygulansın (kabuk/`SafeAreaView`
+seviyesinde), üç noktaya ayrı ayrı `paddingBottom` serpiştirilmesin. Sağ
+panelin zemini dibe uzanmaya devam etsin, yalnız **içeriği** inset kadar
+yukarı çekilsin. Çözüm testiyle gelsin.
+
+### 12b. Demo isimleri — sahibi kararı 2026-10-01
+
+`src/screens/customers/components/CustomerRail.tsx`:
+
+- `:8` `COMPANY_NAME = 'Yıldırım Perde'` → **`'Diamond Perde'`**
+- `:98` `Yasin Usta` → **`Usta`** (unvan yok, sahibi: *"Usta yaz usta diye yazma"*)
+- `:101` `Saha ekibi` — **şimdilik duruyor**, sahibi onaylarsa değişir
+- Rozet baş harfleri `initialsFromName` ile türüyor, elle yazılmaz
+
+**Bu bir özellik değil, üç sabit.** Firma/kullanıcı girişi ekranı **YAPILMAZ**:
+CLAUDE.md §6 + isterler §4b (2026-09-15, kilitli) kaydı web'e, tablete yalnız
+girişi veriyor; kimlik Faz 2'de hesaptan gelecek. Ayrıca Faz 0'da kalıcılık
+olmadığı için girilen dükkan adı uygulama kapanınca uçar — demo için sabit
+isimden kötü olur.
+
+### 12c. Bitiş şartı
+
+`npx tsc --noEmit` temiz · `npx jest` tamamı geçiyor · **gerçek cihazda
+(SM-X210) ölçülerek** doğrulandı: yukarıdaki dört öge çubuğun üstünde, "+ Oda
+Ekle" ve "Sığdır" dokunuşu uygulamaya ulaşıyor, sağ panel zemini hâlâ dibe
+uzanıyor, tuş takımı konumu değişmemiş. Sonra APK yeniden derlenir, PM akışı
+tekrar yürür, push edilir.
+
+### 12d. Taranmamış kalan
+
+**Hızlı Ölçü ekranının dibi** (grup listesi altındaki "+ Grup Ekle", Otomatik
+Hesap panelinin dibi) bu turda ölçülmedi — aynı kök nedenden etkilenmesi
+muhtemel. Dev düzeltmeyi uygularken oraya da bakar; PM doğrulamada ölçer.
