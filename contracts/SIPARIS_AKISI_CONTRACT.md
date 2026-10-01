@@ -1546,3 +1546,44 @@ tekrar yürür, push edilir.
 **Hızlı Ölçü ekranının dibi** (grup listesi altındaki "+ Grup Ekle", Otomatik
 Hesap panelinin dibi) bu turda ölçülmedi — aynı kök nedenden etkilenmesi
 muhtemel. Dev düzeltmeyi uygularken oraya da bakar; PM doğrulamada ölçer.
+
+### 12e. PM cihaz doğrulaması (2026-10-01, `a89b65f`)
+
+Gerçek cihazda (SM-X210, yeniden derlenmiş release APK), `uiautomator` ile
+**ölçülerek** — ekran görüntüsünden göz kararı yok. Çubuk y=1136'da başlar.
+
+| §12 maddesi | Ölçülen | Sonuç |
+|---|---|---|
+| Rail "Usta" | `[23,1060][275,1084]` | çubuğa 52 px ✅ |
+| Rail "Saha ekibi" | `[23,1086][275,1109]` | çubuğa 27 px ✅ |
+| "+ Oda Ekle" **dokunma hedefi** | `[16,1046][320,1116]` | tamamı açıkta, 20 px ✅ |
+| "SIĞDIR" **dokunma hedefi** | `[1373,1039][1442,1108]` | tamamı açıkta, 28 px ✅ |
+| Sağ özellik paneli | `[1471,91][1920,1200]` | düzeltme öncesiyle **birebir aynı**, dibe uzanıyor ✅ |
+| Otomatik Hesap paneli | `[1470,101][1920,1200]` | tam boy ✅ |
+| Tuş takımı (detaylı) | tuşlar y=215–604 | çubuğa 530 px ✅ |
+| Tuş takımı (hızlı, seri) | tuşlar y=316–705 | çubuğa 430 px ✅ |
+| Demo isimleri | "Diamond Perde", rozet `DP`, "Usta" | ✅ |
+
+**İşlevsel kanıt (geometri değil):** eskiden ölü olan noktaya (`y=1105`)
+dokunuldu → **"Oda 2" eklendi** (`Odalar · 2`). Buton yalnız görünür değil,
+gerçekten çalışıyor.
+
+### 12f. Kalan pürüz — "+ Grup Ekle" otomatik kaydırma sonrası (YENİ, düzeltilmedi)
+
+Hızlı Ölçü'de arka arkaya grup eklenirken buton aşağı kayıyor: merkez
+358 → 556 → 755 → 954 → **1152**. Beşincide merkez çubuğun **16 px altına**
+düştü ve **o dokunuş hiçbir şey yapmadı** (tekrar ölçüldü, sınırlar değişmedi,
+grup eklenmedi). Elle sona kaydırınca buton `[690,1062][783,1090]`e çıkıyor,
+yani **erişilebilir** — kaydırma payı işini görüyor.
+
+**Bu bir inset hatası DEĞİL.** Düzeltme öncesi buton kaydırılsa bile
+temizlenemiyordu; şimdi temizleniyor. Kalan sorun, grup eklenince listenin
+**yeni gruba** kaydırması (TASK.md'deki davranış) — bu, butonu kısmen çubuğun
+altında bırakabiliyor. Çözümü otomatik kaydırmanın hedefini değiştirmek
+(yeni gruba değil listenin sonuna), yani **ayrı bir karar**; §11'in kod
+dondurma kuralı gereği şimdi yapılmadı.
+
+**Ustaya bakılacak:** Hızlı Ölçü çok gözlü işler için; Usta arka arkaya grup
+eklerken bu pürüze takılıyor mu, yoksa fark etmiyor mu? Cevap, otomatik
+kaydırmanın hedefini kendiliğinden belirler. Takılırsa düzeltme turu dar:
+tek `scrollTo` hedefi.
