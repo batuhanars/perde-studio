@@ -1637,3 +1637,35 @@ implementasyon kararı; ikisinin de savunması var, orada bağlanır.
 **Kilitli siparişi iptal etmek isterse ne olmalı?** İsterlerde "iptal" diye bir
 sipariş durumu YOK; uydurulmadı (CLAUDE.md §4, isterler §7.5). Usta'ye
 sorulacak: kilitlenmiş bir işten vazgeçildiğinde kayıtta ne olsun?
+
+---
+
+## 14. §9-1 KAPANDI — adres VE telefon zorunlu (sahibi kararı 2026-10-01)
+
+Sahibi dükkânda gözledi: müşteri **önce dükkâna gelir**, "perde yaptırmak
+istiyorum" der; perdeci adresi orada alır ve ölçü randevusu verir. Ölçüye
+gitmeden önce müşteriyi **arar** ("evde misiniz, geliyorum"), sonra **konuma**
+gider. Ara/Konum kısayolları zaten bu iki işi yapıyor (F1-1) ve perdeci bunları
+açıkça istedi.
+
+Yani §7a-3'ün gerekçesi ("usta sahada müşteriyi hızlı açıp adresi sonra
+yazabilmeli") **gözleme dayanmıyordu**: müşteri kaydı sahada değil dükkânda
+açılıyor. Gerekçe düştü, gevşetme kalkıyor.
+
+**Kararlar:**
+
+1. **Ad, telefon, adres — üçü de uygulama seviyesinde zorunlu.** Biri boşken
+   Kaydet pasif (bugünkü `canSave` deseninin genişlemesi). Telefon isterlerde
+   zorunlu değildi; bu karar onu da zorunlu yapar (isterler F1-1 güncellendi).
+2. **Veri modelinde nullable kalır** (isterler F1-1 "DB nullable" çizgisi
+   korunur). Zorunluluk bir giriş kuralıdır, saklama kuralı değil: içe
+   aktarma, senkron, eski kayıt gibi yollar boş alanla gelebilir; bunlar
+   reddedilmez, ekranda "eksik" görünür.
+3. **Düzenlemede de aynı kural:** var olan kaydı telefonu ya da adresi
+   boşaltarak kaydetmek mümkün olmaz.
+4. **Telefon biçimi doğrulanmaz** (bugün olduğu gibi). Yalnız boş olamaz.
+   Biçim kuralı uydurulmaz.
+
+**Ne zaman:** kod durdu (§11). Dükkân testi bitince ilk dev turuna küçük bir
+iş olarak iliştirilir (§11b/1 SQLite turu ya da öncesi). Testte perdeci bunun
+tersini söylerse bu bölüm yeniden açılır; söylemezse kapandı.
