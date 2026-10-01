@@ -1,12 +1,13 @@
 import { useRouter } from 'expo-router';
 import { useState } from 'react';
 import { type LayoutChangeEvent, ScrollView, View } from 'react-native';
+import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
 import type { QuickOrder } from '../../domain/order';
 import { paneCount, quickMissingCount, totalWidthAcrossGroups } from '../../domain/quickMeasurement';
 import { useCustomerStore } from '../../store/customerStore';
 import { useMeasurementStore } from '../../store/measurementStore';
-import { clampWidth, LAYOUT } from '../../theme/layout';
+import { clampWidth, LAYOUT, withBottomInset } from '../../theme/layout';
 import { AddGroupButton } from './components/AddGroupButton';
 import { AutoCalcPanel } from './components/AutoCalcPanel';
 import { QuickGroupCard } from './components/QuickGroupCard';
@@ -30,6 +31,14 @@ interface QuickMeasurementScreenProps {
  * **Rail yok** (contract §10f). Sol tarafta kaydırılabilir grup listesi,
  * sağda sabit `AutoCalcPanel` — Faz 0'ın üç parçalı düzenine benzer ama sol
  * oda listesi yok, iki parçalı.
+ *
+ * **Grup listesinin alt boşluğu cihazın güvenli alanını hesaba katar**
+ * (contract §12a/§12d: ölçü ekranındaki "+ Oda Ekle" ile aynı kök neden —
+ * liste sonuna kadar kaydırılınca "+ Grup Ekle" sistem gezinme çubuğunun
+ * altında kalabilir). Tek düzeltme `theme/layout.ts`teki `withBottomInset`,
+ * `ScrollView`in `contentContainerStyle`ine uygulanıyor — `AutoCalcPanel`
+ * (sağ panel) PM'in "temiz çıkanlar" bulgusundaki `PropertiesPanel` ile aynı
+ * yapıda (kısa içerik, barın çok üstünde bitiyor), bu yüzden dokunulmadı.
  */
 export function QuickMeasurementScreen({ order }: QuickMeasurementScreenProps) {
   const router = useRouter();
@@ -37,6 +46,7 @@ export function QuickMeasurementScreen({ order }: QuickMeasurementScreenProps) {
     (state) => state.customers.find((customer) => customer.id === order.customerId)?.name ?? ''
   );
   const addQuickGroup = useMeasurementStore((state) => state.addQuickGroup);
+  const insetBottom = useSafeAreaInsets().bottom;
 
   const [containerWidth, setContainerWidth] = useState(0);
   function handleLayout(event: LayoutChangeEvent) {
@@ -60,7 +70,8 @@ export function QuickMeasurementScreen({ order }: QuickMeasurementScreenProps) {
       <View className="flex-1 flex-row" onLayout={handleLayout}>
         <ScrollView
           className="flex-1"
-          contentContainerClassName="gap-3.5 py-[18px] pl-6 pr-5"
+          contentContainerClassName="gap-3.5 pt-[18px] pl-6 pr-5"
+          contentContainerStyle={{ paddingBottom: withBottomInset(18, insetBottom) }}
         >
           {order.groups.map((group) => (
             <QuickGroupCard key={group.id} orderId={order.id} group={group} />

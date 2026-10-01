@@ -1,11 +1,15 @@
 import { View } from 'react-native';
+import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
 import { AppText } from '../../../components/ui/AppText';
 import { initialsFromName } from '../../../domain/customer';
-import { TOUCH } from '../../../theme/layout';
+import { TOUCH, withBottomInset } from '../../../theme/layout';
 
-/** Temsili firma adı (contract §7a-4 madde 5, tasarımdan doğrulandı). */
-const COMPANY_NAME = 'Yıldırım Perde';
+/** Demo firma adı (contract §12b, sahibi kararı 2026-10-01). */
+const COMPANY_NAME = 'Diamond Perde';
+
+/** Rail'in kendi TASARIM alt boşluğu (`py-5` = 20dp) — inset bunun ÜSTÜNE eklenir. */
+const RAIL_BASE_PADDING = 20;
 
 /** Logo yuvasının boyutu (contract §2 madde 5: "44x44, köşe 10"). */
 const LOGO_SIZE = 44;
@@ -61,11 +65,25 @@ const RAIL_WHITE = {
  *
  * Alttaki kullanıcı bloğu **temsilidir** (contract: "Temsili") — gerçek bir
  * hesap/oturum kaydı Faz 1'in bu turunda yok (giriş ekranı ve roller bu
- * contract'ın dışında, §3 "OLMAYACAK").
+ * contract'ın dışında, §3 "OLMAYACAK"). İsimler contract §12b (sahibi kararı
+ * 2026-10-01): "Usta" unvansız ("Usta yaz usta diye yazma"), "Saha ekibi"
+ * şimdilik duruyor.
+ *
+ * **Alt boşluk cihazın güvenli alanını hesaba katar** (contract §12a: alt
+ * gezinme çubuğu `edgeToEdgeEnabled` yüzünden bu bloğun altını örtüyordu —
+ * "Saha ekibi" tamamen çubuğun altında kalıyordu). Kök neden ve tek düzeltme
+ * `theme/layout.ts`teki `withBottomInset` — rail'in zemini (`bg-primary-dark`)
+ * hâlâ `h-full` ile tam boyda, yalnız kullanıcı bloğunun ALTI inset kadar
+ * yukarı çekiliyor.
  */
 export function CustomerRail() {
+  const insetBottom = useSafeAreaInsets().bottom;
+
   return (
-    <View className="h-full bg-primary-dark px-5 py-5">
+    <View
+      className="h-full bg-primary-dark px-5 pt-5"
+      style={{ paddingBottom: withBottomInset(RAIL_BASE_PADDING, insetBottom) }}
+    >
       <View className="flex-row items-center gap-3">
         <View
           className="items-center justify-center rounded-[10px]"
@@ -95,7 +113,7 @@ export function CustomerRail() {
 
       <View className="gap-0.5 pt-3" style={{ borderTopWidth: 1, borderTopColor: RAIL_WHITE.divider }}>
         <AppText variant="body" className="font-sans-bold text-sm text-white">
-          Yasin Usta
+          Usta
         </AppText>
         <AppText variant="body" className="font-sans-medium text-[12.5px]" style={{ color: RAIL_WHITE.role }}>
           Saha ekibi

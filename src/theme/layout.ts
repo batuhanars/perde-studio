@@ -208,3 +208,31 @@ export function clampWidth(containerWidth: number, region: RegionRule): number {
   const upperClamped = region.max !== undefined ? Math.min(lowerClamped, region.max) : lowerClamped;
   return upperClamped;
 }
+
+/**
+ * Ekranın dibine değen bir ögenin TASARIM boşluğuna, cihazın alt güvenli alan
+ * (bottom safe-area inset) payını ekler.
+ *
+ * Kök neden (Sipariş Akışı contract §12a, PM cihaz taraması 2026-10-01):
+ * `android/gradle.properties`'te `edgeToEdgeEnabled=true` — uygulama tüm
+ * ekranı kaplıyor, sistem gezinme çubuğunun (SM-X210'da 3 tuşlu, kalıcı,
+ * 64 px/30 dp) altında kalan payı KENDİSİ uygulamak zorunda, uygulamıyordu.
+ * `react-native-safe-area-context` zaten bağımlılıktaydı (`~5.6.0`), hiç
+ * ÇAĞRILMAMIŞTI.
+ *
+ * **Tek fonksiyon** — ekranın dibine değen her öge (rail kullanıcı bloğu,
+ * "+ Oda Ekle", zoom kutusu, Hızlı Ölçü'nün kaydırma alanı) BUNU çağırır;
+ * üç/dört yerde elle ölçülmüş ayrı bir piksel sabiti YAZILMAZ (contract
+ * §12a: "üç noktaya paddingBottom serpiştirilmesin... üç belirti, tek kök
+ * neden, tek düzeltme"). Çağıran component `useSafeAreaInsets().bottom`u
+ * okur, kendi TASARIM boşluğuyla birlikte bu fonksiyona verir — zemin
+ * (arka plan rengi) kapsayıcısının tam boyunu doldurmaya devam eder, yalnız
+ * İÇERİK bu kadar yukarı çekilir (padding arka planı KESMEZ), bu yüzden sağ
+ * özellik panelinin dibe uzanma kuralı (contract §10l/2) bozulmaz.
+ *
+ * `insetBottom` cihazda hiçbir zaman negatif olmamalı ama savunma amaçlı
+ * `0`'a kırpılır (kural: sınır durumu eksikse tamamla).
+ */
+export function withBottomInset(designPadding: number, insetBottom: number): number {
+  return designPadding + Math.max(insetBottom, 0);
+}

@@ -1,7 +1,11 @@
 import { Pressable, View } from 'react-native';
+import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
 import { AppText } from '../../../components/ui/AppText';
-import { TOUCH } from '../../../theme/layout';
+import { TOUCH, withBottomInset } from '../../../theme/layout';
+
+/** Bu bölmenin kendi TASARIM alt boşluğu (`pb-4` = 16dp) — inset bunun ÜSTÜNE eklenir. */
+const BASE_BOTTOM_PADDING = 16;
 
 interface AddRoomButtonProps {
   onPress: () => void;
@@ -21,10 +25,21 @@ interface AddRoomButtonProps {
  * için tailwind.config.js — o iki ton palette'te olmadığı için yeni açıldı,
  * adı odaya bağlanmadı çünkü aynı kesikli görsel dil başka "ekle"
  * alanlarında da kullanılabilir).
+ *
+ * **Alt boşluk cihazın güvenli alanını hesaba katar** (contract §12a: bu
+ * buton sol panelin dibinde, ~27 px'i sistem gezinme çubuğunun altında
+ * kalıyor ve dokunuş kısmen uygulamaya ulaşmıyordu). Kök neden ve tek
+ * düzeltme `theme/layout.ts`teki `withBottomInset` — `ZoomControls` ve
+ * `CustomerRail`in kullanıcı bloğu da aynı fonksiyonu çağırıyor.
  */
 export function AddRoomButton({ onPress }: AddRoomButtonProps) {
+  const insetBottom = useSafeAreaInsets().bottom;
+
   return (
-    <View className="border-t border-line-softer pb-4 pt-3 px-3.5">
+    <View
+      className="border-t border-line-softer pt-3 px-3.5"
+      style={{ paddingBottom: withBottomInset(BASE_BOTTOM_PADDING, insetBottom) }}
+    >
       <Pressable
         onPress={onPress}
         className="flex-row items-center justify-center gap-2 rounded-xl border-2 border-dashed border-add-border bg-add-bg"
