@@ -1587,3 +1587,53 @@ dondurma kuralı gereği şimdi yapılmadı.
 eklerken bu pürüze takılıyor mu, yoksa fark etmiyor mu? Cevap, otomatik
 kaydırmanın hedefini kendiliğinden belirler. Takılırsa düzeltme turu dar:
 tek `scrollTo` hedefi.
+
+## 13. §9-5 KAPANDI — müşteri/sipariş silme = arşivleme (sahibi onayı 2026-10-01)
+
+Sahibi cihaz testinde fark etti: müşteri silinemiyor, müşteri detayındaki
+siparişler de silinemiyor. §9-5 bu soruyu açık bırakmıştı; **karara bağlandı.**
+
+**Dayanak uydurulmadı, veri modelinde yazılı** (`perde-app-veri-modeli-rls.md`):
+`musteri` ve `olcum` tablolarında `deleted boolean not null default false`
+— *"senkron: soft delete / tombstone"*. Gerekçe aynı belgede: *"silme **soft
+delete** (`deleted=true`), hard delete senkronda görünmez olurdu."* Ayrıca
+RLS'te *"silme sadece yönetici"*.
+
+Yani hard delete bir tercih değil, **senkronla bağdaşmıyor**: tablette satır
+gerçekten silinirse "bu silindi" bilgisi hiçbir yerde durmaz, diğer cihaz bir
+sonraki `since`-based çekişte satırı geri doğurur.
+
+**Kararlar:**
+
+1. **Müşteride eylem "Sil" değil "Arşivle".** Kayıt gitmiyor, gizleniyor;
+   tuşun adı bunu söylemeli. "Sil" yazıp arkada tombstone bırakmak kullanıcıya
+   yalan söylemek olur ve ileride "arşivden çıkar" özelliği sihir gibi görünür.
+2. **Tek eylem.** "Yanlış açtım" ve "işimiz bitti" ihtiyaçlarının ikisi de
+   arşivlemeyle karşılanır. "Bu gerçekten silinsin" diye ikinci bir yol
+   AÇILMAZ — arayüzü ve senkronu tek bir uç durum için ikiye katlar.
+3. **Siparişte aynı mantık, bir fark:** kilitlenmemiş sipariş arşivlenebilir,
+   **kilitli sipariş (F1-8) arşivlenemez** — imalat föyü ve sözleşme onun
+   üstüne kurulu, ticari kayıttır.
+4. **Onay metni ev stiline uyar** (iki adımlı, sonucu yazan — "Grubu Sil"
+   deseni) **ama "Geri alınamaz" YAZMAZ**: arşivleme geri alınabilir, o cümle
+   yanlış olur. Örnek: *"<ad> ve 2 siparişi arşivlenir. Listeden kalkar,
+   kaydı durur."*
+5. **Ne zaman:** Faz 0'da kalıcılık yok, RAM'de arşivlemenin anlamı yok.
+   Bu iş **§11b/1 SQLite turunun** içinde yapılır — `deleted` kolonu zaten o
+   turda şemaya giriyor. Karar şimdi verildi, kod o turda yazılır.
+
+### 13a. Şemada boşluk — `siparis` tablosunda tombstone yok
+
+`perde-app-veri-modeli-rls.md` `musteri` ve `olcum` için `deleted` tanımlıyor
+ama **`siparis` tablosu o belgede HİÇ YOK** — sipariş kavramı bu contract'ın
+işiyle sonradan geldi. SQLite şeması yazılırken `siparis`e de aynı alan
+konmazsa müşteri arşivlendiğinde siparişleri ortada kalır. **Contract §2b
+eşleme tablosunun işi**, SQLite turunda kapatılacak. Arşivlemenin çocuğa
+yayılıp yayılmayacağı (cascade mi, tek satır + ebeveyn süzme mi) o turun
+implementasyon kararı; ikisinin de savunması var, orada bağlanır.
+
+### 13b. Ustaya kalan tek soru
+
+**Kilitli siparişi iptal etmek isterse ne olmalı?** İsterlerde "iptal" diye bir
+sipariş durumu YOK; uydurulmadı (CLAUDE.md §4, isterler §7.5). Usta'ye
+sorulacak: kilitlenmiş bir işten vazgeçildiğinde kayıtta ne olsun?
