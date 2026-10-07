@@ -409,6 +409,18 @@ Not eksik ölçü sayımına (§2b) **girmez**.
 - İşarete dokununca aynı `NoteSheet` açılır (okuma + düzenleme tek ekran).
 - Çizim sırasında işaretler en üstte, çiplerden de sonra.
 
+**Ürün işaretinin yeri — güncelleme (PM, Tur C-d/C-e sonrası).** Tuvalde
+ürün çipi artık yok (§3g-2). Şekil etiketleri yer değiştirdi: fonda üstte,
+mekanikte üstte ya da dikey ortada, tülde altta (§3g-3). Yukarıdaki "ölçü
+çiplerinin üstünde" cümlesi geçersiz. Kural:
+
+- İşaret şeklin içinde, yatayda ortalı durur.
+- **Etiketle ve rüstik noktalarıyla çakışmaz.**
+  - Yatay etiket üstteyse (fon, geniş mekanik) etiketin hemen altında.
+  - Dikey etiketli mekanikte kutunun üst kenarına yakın, etiketin üstünde.
+  - Tülde alt etiketin hemen üstünde.
+- Yerleşim saf fonksiyon olur, çakışmama kuralı testli.
+
 **Geçmiş.** Not ekleme, değiştirme ve silme geri al / ileri al geçmişine girer.
 Değişmeyen metinle "Kaydet" geçmişe girmez (`preserveIdentity` deseni).
 
