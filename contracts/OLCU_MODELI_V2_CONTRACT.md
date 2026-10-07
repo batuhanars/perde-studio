@@ -201,6 +201,57 @@ gelir.
   işaretler silinince token `wallFill` adıyla yaşar. Yeni ton uydurulmaz.
 - Genişlik oranı bugünkü gibi `segmentDisplayWeights` (F0-5).
 
+### 3e-2. Tur B düzeltmesi: pencere parça ekledikçe genişler (sahibi onayı 2026-10-07)
+
+**Cihazda bulunan.** SM-X210'da D·C·D·C·D (40·100·40·?·?) çizildiğinde genişlik
+çipleri üst üste bindi ("40" ile "?" çakışıyor, yanlış çipe dokunulabilir).
+Kök neden: kutu genişliği sabit (`LAYOUT.windowBox`), iki yükseklik sütunu
+çizim alanını daralttı. Parça sayısı arttıkça her parçaya düşen pay 44pt'lik
+çipin altına iniyor. **Zoom çözmez**: çipler de aynı oranda büyüyor. §3g'deki
+"çip taşar, çözüm zoom" cümlesi parça çipleri için geçersiz. Ürün çiplerinde
+hâlâ geçerli.
+
+**Kural.** Kutu genişliği parça sayısına göre büyür, yüksekliği **büyümez**.
+Her parça, ölçü çipinin sığacağı bir en küçük çizim genişliği alır.
+
+1. **Birim saf ve cihazdan bağımsız** (kural 7). Kutu genişliği `canvasPosition`
+   biriminde (`1` = taban kutu) saf bir fonksiyondan gelir:
+   `windowWidthUnits(segmentCount) = max(1, (2 × COLUMN_DP + n × SLOT_DP) / MIN_BOX_DP)`.
+   - `MIN_BOX_DP` = `LAYOUT.windowBox.min` (270). En dar ekrana göre hesaplanır,
+     böylece her ekranda yer yeter (geniş ekranda biraz fazla kalır, sorun değil).
+   - `COLUMN_DP` = `HEIGHT_COLUMN_WIDTH`.
+   - `SLOT_DP` = **5 karakterlik bir değerin** ("888,5") parça çipindeki genişliği
+     + 8dp aralık. Dev bir kez hesaplar, sabit olarak yazar, JSDoc'ta gerekçesini
+     anlatır. Cihazda "162,5" gibi bir değerle doğrulanır.
+   - Fonksiyon `src/domain/` dışında kalır (dp sabitleri ekran katmanının),
+     ama saf ve testli olur.
+2. **Kutunun dp genişliği** = `windowWidthUnits × taban kutu dp`. **Yükseklik
+   taban kutununki** (`taban × WINDOW_BOX_ASPECT_RATIO`), genişlikle büyümez.
+   Bugünkü `aspectRatio` kullanımı buna göre değişir.
+3. **Parça çizim genişlikleri** saf bir fonksiyondan gelir:
+   `segmentDrawWidths(weights, drawWidth, minWidth)`. Önce orantılı dağıtılır,
+   `minWidth`in altında kalan parça `minWidth`e çekilir, kalan genişlik diğer
+   parçalara yine orantılı dağıtılır (gerekirse tekrarlanır). Toplam
+   `drawWidth`e eşittir. `minWidth = SLOT_DP`. Oran yalnız çok dar parçada
+   bozulur, F0-5'in sapması bu kadar.
+4. **Kutu genişliğini bugün `1` varsayan her yer** pencerenin kendi
+   `windowWidthUnits`ını kullanır: `nextWindowPosition` (`BOX_WIDTH_UNITS`
+   sabiti gider, en sağ pencerenin **kendi** genişliği kullanılır),
+   `windowLayoutGeometry` (`windowsContentSize`, `hitTestWindow`,
+   `windowWorldBox`, `scrollToRevealWindow`), `useCanvasViewport`,
+   `useWindowDrag`. Dev hepsini bulur. Bir yerde varsayım belirsizse durur, sorar.
+5. **Bilinen sınır (kabul):** pencere eklendikten sonra parça eklenip genişlerse
+   sağdaki komşusunun üstüne binebilir. Perdeci sürükleyerek ayırır. Otomatik
+   itme **yok**.
+6. Seçim çerçevesi payı (`SELECTION_INSET_RATIO`) taban kutu genişliğinden
+   hesaplanır, kutu büyüdükçe kalınlaşmaz.
+
+**Bitiş şartı:** tsc + jest (yeni fonksiyonlar `windowWidthUnits`,
+`segmentDrawWidths`, `nextWindowPosition` geniş pencereyle testli) + emülatörde
+3 parça (kutu değişmedi), 5 parça (çipler çakışmıyor), 23 parça (şerit, tuval
+kaydırılıyor, yeni pencere sağına düşüyor). PM tablette ölçer: **çip sınırları
+`uiautomator` bounds'ta kesişmiyor.**
+
 ### 3f. Ürün ekleme
 
 "Ürün Ekle" seçici sırası: **Tül · Fon · Stor · Jaluzi · Plise**.

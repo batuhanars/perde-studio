@@ -696,6 +696,13 @@ temiz.
 - [x] `windowMissing` yeni sayım (pencere kısmı)
 - [x] tsc temiz · jest geçiyor · emülatörde denendi
 
+### Tur B-d — Cihazda bulunan: çip sıkışması (contract §3e-2)
+
+- [ ] `windowWidthUnits(n)` saf + testli; kutu genişliği parça sayısıyla büyür, yükseklik sabit
+- [ ] `segmentDrawWidths` (orantılı + en küçük genişlik) saf + testli
+- [ ] `nextWindowPosition` ve tuval geometrisi pencerenin kendi genişliğini kullanıyor
+- [ ] tsc temiz · jest geçiyor · emülatörde 3 / 5 / 23 parça denendi
+
 ## Tur C — Ürünler (contract §2, §2a/2–8, §3f–§3g)
 
 - [ ] `ProductLayer` ayrımlı birleşimi (tül / fon / mekanik); `kornis`, `toplama`, `ProductPosition`, `PositionScheme` silindi
