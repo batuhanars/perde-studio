@@ -8,8 +8,6 @@
  * "çip ne kadar yer kaplar" bilgisi tek yerde dursun.
  */
 
-import { LAYOUT } from './layout';
-
 /** Çipin alt sınır genişliği (tasarım satır 116: `min-width:52px`). */
 export const CHIP_MIN_WIDTH = 52;
 
@@ -58,22 +56,20 @@ export const HEIGHT_COLUMN_WIDTH = HEIGHT_EDGE_GAP + HEIGHT_RULER_WIDTH + HEIGHT
 export const SLOT_DP = 95;
 
 /**
- * Kutu genişliğinin hesaplandığı EN DAR ekran: `LAYOUT.windowBox.min`. Birim
- * (`canvasPosition`'daki 1 = taban kutu) bu değerle ölçüldüğü için her
- * ekranda yer yeter; geniş ekranda taban kutu daha büyük olduğundan biraz
- * fazla yer kalır, kabul edildi.
- */
-export const MIN_BOX_DP = LAYOUT.windowBox.min;
-
-/**
  * Pencere kutusunun genişliği, **taban kutu birimiyle** (`canvasPosition`
  * ile aynı birim: 1 = taban kutu genişliği).
  *
- * `max(1, (2 × COLUMN_DP + n × SLOT_DP) / MIN_BOX_DP)`: iki yükseklik sütunu
- * + her parçaya `SLOT_DP`. Yükseklik BÜYÜMEZ (taban kutununki kalır) —
+ * `max(1, (2 × COLUMN_DP + n × SLOT_DP) / baseBoxDp)`: iki yükseklik sütunu
+ * + her parçaya `SLOT_DP`. `baseBoxDp` o ekranın GERÇEK taban kutu genişliği
+ * (`clampWidth(screenWidth, LAYOUT.windowBox)`) — en dar ekrana göre sabit bir
+ * taban kullanmak geniş ekranda pencereyi gereğinden ~1,5 kat geniş yapıyordu
+ * (cihazda ölçüldü). Birim (`canvasPosition`'daki 1) aynı taban kutu, yani
+ * kaydedilen konumların anlamı değişmedi; başka çözünürlükte pencere biraz
+ * farklı genişlikte çıkabilir, komşuya binerse sürüklenir. Yükseklik BÜYÜMEZ (taban kutununki kalır) —
  * çağıran `WINDOW_BOX_ASPECT_RATIO`yu taban genişliğe uygular.
  */
-export function windowWidthUnits(segmentCount: number): number {
+export function windowWidthUnits(segmentCount: number, baseBoxDp: number): number {
   const count = Math.max(segmentCount, 0);
-  return Math.max(1, (2 * HEIGHT_COLUMN_WIDTH + count * SLOT_DP) / MIN_BOX_DP);
+  if (baseBoxDp <= 0) return 1; // taban henüz ölçülmedi: kutu büyütülmez
+  return Math.max(1, (2 * HEIGHT_COLUMN_WIDTH + count * SLOT_DP) / baseBoxDp);
 }

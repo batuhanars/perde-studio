@@ -702,6 +702,7 @@ temiz.
 - [x] `segmentDrawWidths` (orantılı + en küçük genişlik) saf + testli
 - [x] `nextWindowPosition` ve tuval geometrisi pencerenin kendi genişliğini kullanıyor
 - [x] tsc temiz · jest geçiyor · emülatörde 3 / 5 / 23 parça denendi
+- [x] 3e-2 düzeltmesi: gerçek taban kutu genişliği
 
 ## Tur C — Ürünler (contract §2, §2a/2–8, §3f–§3g)
 

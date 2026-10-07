@@ -185,8 +185,12 @@ interface MeasurementStore {
    * yapar (G5a: sağ panel hemen onu göstersin). Seçili oda yoksa hiçbir şey
    * yapmaz — akış seçili oda olmadan başlamaz. UI zaten bu girişi seçili oda
    * yokken göstermez; burada da savunma amaçlı korunur.
+   *
+   * `baseBoxDp`: ekranın gerçek taban kutu genişliği — komşu pencerelerin
+   * parça sayısına göre genişliğini (`windowWidthUnits`) hesaplayıp yeni
+   * pencerenin konumunu bulmak için. Store dp sabiti tutmaz, çağıran verir.
    */
-  addWindow: () => void;
+  addWindow: (baseBoxDp: number) => void;
   /** Tuvalde bir pencereye dokununca onu seçer (G5a, contract §7g). */
   selectWindow: (id: string | null) => void;
   /**
@@ -720,7 +724,7 @@ export const useMeasurementStore = create<MeasurementStore>((set, get) => {
     Keyboard.dismiss();
   },
 
-  addWindow: () => {
+  addWindow: (baseBoxDp) => {
     let newWindowId: string | null = null;
     mutate((state) => {
       if (!hasSelectedOrder(state)) return {}; // seçili sipariş listede yoksa no-op
@@ -733,7 +737,7 @@ export const useMeasurementStore = create<MeasurementStore>((set, get) => {
             const newWindow = createWindow(
               room.windows.map((win) => ({
                 canvasPosition: win.canvasPosition,
-                widthUnits: windowWidthUnits(win.widthSegments.length),
+                widthUnits: windowWidthUnits(win.widthSegments.length, baseBoxDp),
               }))
             );
             newWindowId = newWindow.id;

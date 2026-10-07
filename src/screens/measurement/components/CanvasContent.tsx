@@ -32,8 +32,12 @@ interface ActiveField {
 }
 
 /** Pencereye geometrinin ihtiyaç duyduğu kutu genişliğini (taban kutu biriminde) ekler. */
-function withWidthUnits(win: Window) {
-  return { id: win.id, canvasPosition: win.canvasPosition, widthUnits: windowWidthUnits(win.widthSegments.length) };
+function withWidthUnits(win: Window, baseBoxDp: number) {
+  return {
+    id: win.id,
+    canvasPosition: win.canvasPosition,
+    widthUnits: windowWidthUnits(win.widthSegments.length, baseBoxDp),
+  };
 }
 
 /** Tuş takımının `key`i: alan değişince takım sıfırdan açılsın. */
@@ -127,7 +131,7 @@ export function CanvasContent({ addWindowSignal, closeKeypadSignal }: CanvasCont
 
   // Geometri hesapları pencerenin KENDİ genişliğini (parça sayısıyla büyür,
   // §3e-2) `widthUnits` olarak alır.
-  const positionedWindows = (selectedRoom?.windows ?? []).map(withWidthUnits);
+  const positionedWindows = (selectedRoom?.windows ?? []).map((win) => withWidthUnits(win, boxWidth));
 
   const viewport = useCanvasViewport({
     windows: positionedWindows,
@@ -145,7 +149,7 @@ export function CanvasContent({ addWindowSignal, closeKeypadSignal }: CanvasCont
     if (handledAddSignalRef.current === addWindowSignal) return;
     handledAddSignalRef.current = addWindowSignal;
 
-    addWindow();
+    addWindow(boxWidth);
     // Yeni pencere görüntü alanının dışında kalabilir (G10g-3, contract §7m)
     // — `addWindow` store'u SENKRON günceller (`set` içi), bu yüzden hemen
     // arkasından `getState()` ile TAZE odayı okuyup son (yeni eklenen)
@@ -154,7 +158,7 @@ export function CanvasContent({ addWindowSignal, closeKeypadSignal }: CanvasCont
     const state = useMeasurementStore.getState();
     const freshRoom = state.rooms.find((room) => room.id === state.selectedRoomId);
     const newWindow = freshRoom?.windows[freshRoom.windows.length - 1];
-    if (newWindow !== undefined) viewport.revealWindow(withWidthUnits(newWindow), wrapSize.width, wrapSize.height);
+    if (newWindow !== undefined) viewport.revealWindow(withWidthUnits(newWindow, boxWidth), wrapSize.width, wrapSize.height);
   }, [addWindowSignal]);
 
   if (!selectedRoom) return null;

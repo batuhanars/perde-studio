@@ -113,7 +113,7 @@ export function WindowFrame({
   // Kutu genişliği = sol sütun + çizim + sağ sütun, parça sayısıyla büyür
   // (§3e-2). Sütunlar oranla bölünmüyor: içlerinde 44dp'lik dokunma hedefi
   // var (bkz. HEIGHT_COLUMN_WIDTH).
-  const frameWidth = boxWidth * windowWidthUnits(win.widthSegments.length);
+  const frameWidth = boxWidth * windowWidthUnits(win.widthSegments.length, boxWidth);
   const frameHeight = boxWidth / WINDOW_BOX_ASPECT_RATIO;
   const drawWidth = Math.max(frameWidth - 2 * HEIGHT_COLUMN_WIDTH, 0);
 
