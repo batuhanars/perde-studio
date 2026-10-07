@@ -706,11 +706,11 @@ temiz.
 
 ### Tur B-e — Panel bölümleri açılıp kapanır (contract §3c-2)
 
-- [ ] "Genişlik Parçaları" ve "Perdeler" başlıkları dokununca aç/kapat; başlıkta sayı + eksik özeti
-- [ ] "+ Duvar / + Cam" + Toplam ve "+ Perde Ekle" listenin üstünde, her zaman görünür
-- [ ] Başlangıç: ≤5 parça açık, ≥6 kapalı (saf fonksiyon + test); çalışırken kendiliğinden kapanmaz
-- [ ] Aç/kapat store'a ve geri al geçmişine girmez
-- [ ] tsc temiz · jest geçiyor · emülatörde denendi
+- [x] "Genişlik Parçaları" ve "Perdeler" başlıkları dokununca aç/kapat; başlıkta sayı + eksik özeti
+- [x] "+ Duvar / + Cam" + Toplam ve "+ Perde Ekle" listenin üstünde, her zaman görünür
+- [x] Başlangıç: ≤5 parça açık, ≥6 kapalı (saf fonksiyon + test); çalışırken kendiliğinden kapanmaz
+- [x] Aç/kapat store'a ve geri al geçmişine girmez
+- [x] tsc temiz · jest geçiyor · emülatörde denendi
 
 ## Tur C — Ürünler (contract §2, §2a/2–8, §3f–§3g)
 

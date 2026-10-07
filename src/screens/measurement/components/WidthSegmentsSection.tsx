@@ -3,6 +3,8 @@ import { Pressable, View } from 'react-native';
 import { AppText } from '../../../components/ui/AppText';
 import { formatMeasurement, segmentLabel, totalWidth } from '../../../domain/measurement';
 import type { SegmentKind, Window } from '../../../domain/types';
+import { missingWidthCount, missingWidthText } from './panelSections';
+import { PanelSectionHeader } from './PanelSectionHeader';
 import { WidthSegmentRow } from './WidthSegmentRow';
 
 const ADD_BUTTONS: readonly { kind: SegmentKind; label: string }[] = [
@@ -12,6 +14,9 @@ const ADD_BUTTONS: readonly { kind: SegmentKind; label: string }[] = [
 
 interface WidthSegmentsSectionProps {
   win: Window;
+  /** Parça listesi açık mı (§3c-2); başlık, ekleme düğmeleri ve Toplam her zaman görünür. */
+  open: boolean;
+  onToggleOpen: () => void;
   onAddSegment: (kind: SegmentKind) => void;
   onToggleSegmentKind: (segmentId: string, kind: SegmentKind) => void;
   onRemoveSegment: (segmentId: string) => void;
@@ -21,15 +26,19 @@ interface WidthSegmentsSectionProps {
 
 /**
  * Sağ panelin "Genişlik Parçaları" bölümü (F0-3, G5a, contract §7g):
- * bölüm etiketi + "tuvalden düzenle" ipucu, parça satırları, "+ Duvar" ve
- * "+ Cam" (ikisi de sona ekler, §3c), "Toplam". Ölçüler tasarımdan (`Perde Olcu Ekrani.dc.html`
- * satır 368-388).
+ * açılıp kapanan başlık (parça sayısı + eksik genişlik özeti, §3c-2), her
+ * zaman görünen "+ Duvar" / "+ Cam" (ikisi de sona ekler, §3c) ve "Toplam",
+ * sonra açıksa parça satırları. Ekleme düğmeleri listenin ÜSTÜNDE: 23 parça
+ * eklenirken panel kaydırılmak zorunda kalmasın. Ölçüler tasarımdan
+ * (`Perde Olcu Ekrani.dc.html` satır 368-388).
  *
  * Son parça da silinebilir — parçasız pencere geçerli bir durum, bu yüzden
  * liste boşken bile ekleme düğmeleri ve "Toplam" satırı gösterilmeye devam eder.
  */
 export function WidthSegmentsSection({
   win,
+  open,
+  onToggleOpen,
   onAddSegment,
   onToggleSegmentKind,
   onRemoveSegment,
@@ -40,28 +49,15 @@ export function WidthSegmentsSection({
 
   return (
     <View className="gap-1.5">
-      <View className="flex-row items-baseline justify-between">
-        <AppText variant="label" className="text-[12px] font-sans-bold tracking-[0.1em] text-text-label">
-          Genişlik Parçaları
-        </AppText>
-        <AppText variant="body" className="text-[12px] font-sans-semibold text-hint-muted">
-          tuvalden düzenle
-        </AppText>
-      </View>
-
-      {win.widthSegments.map((segment, index) => (
-        <WidthSegmentRow
-          key={segment.id}
-          segment={segment}
-          label={segmentLabel(segment)}
-          isFirst={index === 0}
-          isLast={index === win.widthSegments.length - 1}
-          onToggleKind={() => onToggleSegmentKind(segment.id, segment.kind === 'wall' ? 'glass' : 'wall')}
-          onMoveUp={() => onMoveSegmentUp(segment.id)}
-          onMoveDown={() => onMoveSegmentDown(segment.id)}
-          onRemove={() => onRemoveSegment(segment.id)}
-        />
-      ))}
+      <PanelSectionHeader
+        title="Genişlik Parçaları"
+        count={win.widthSegments.length}
+        missingText={missingWidthText(missingWidthCount(win.widthSegments))}
+        hint="tuvalden düzenle"
+        open={open}
+        onToggle={onToggleOpen}
+        accessibilityLabels={{ open: 'Parçaları gizle', closed: 'Parçaları göster' }}
+      />
 
       <View className="flex-row gap-2">
         {ADD_BUTTONS.map(({ kind, label }) => (
@@ -89,6 +85,21 @@ export function WidthSegmentsSection({
           {formatMeasurement(total)}
         </AppText>
       </View>
+
+      {open &&
+        win.widthSegments.map((segment, index) => (
+          <WidthSegmentRow
+            key={segment.id}
+            segment={segment}
+            label={segmentLabel(segment)}
+            isFirst={index === 0}
+            isLast={index === win.widthSegments.length - 1}
+            onToggleKind={() => onToggleSegmentKind(segment.id, segment.kind === 'wall' ? 'glass' : 'wall')}
+            onMoveUp={() => onMoveSegmentUp(segment.id)}
+            onMoveDown={() => onMoveSegmentDown(segment.id)}
+            onRemove={() => onRemoveSegment(segment.id)}
+          />
+        ))}
     </View>
   );
 }
