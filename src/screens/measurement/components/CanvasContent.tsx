@@ -36,7 +36,7 @@ function withWidthUnits(win: Window, baseBoxDp: number) {
   return {
     id: win.id,
     canvasPosition: win.canvasPosition,
-    widthUnits: windowWidthUnits(win.widthSegments.length, baseBoxDp),
+    widthUnits: windowWidthUnits(win, baseBoxDp),
   };
 }
 

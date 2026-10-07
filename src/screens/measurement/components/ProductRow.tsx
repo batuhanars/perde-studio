@@ -4,7 +4,7 @@ import { Pressable, View } from 'react-native';
 import type { Rect } from '../../../components/shared/keypadPosition';
 import { AppText } from '../../../components/ui/AppText';
 import { MaterialIcons } from '../../../components/ui/Icon';
-import { hasOwnSize } from '../../../domain/product';
+import { isMeasuredProduct } from '../../../domain/product';
 import type { ProductLayer, ProductType } from '../../../domain/types';
 import { TOUCH } from '../../../theme/layout';
 import { MeasurementChip } from './MeasurementChip';
@@ -73,7 +73,7 @@ export function ProductRow({ layer, label, editingAxis, onSelectSize, onToggleRu
         </AppText>
 
         <View className="flex-1 flex-row items-center justify-end gap-1">
-          {hasOwnSize(layer) && (
+          {isMeasuredProduct(layer) && (
             <>
               <Pressable
                 ref={widthChipRef}

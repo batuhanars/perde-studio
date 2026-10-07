@@ -8,13 +8,12 @@ import { formatMeasurement, segmentDisplayWeights, segmentLabel, segmentLetter, 
 import { productTypeLabel } from '../../../domain/product';
 import type { CurtainSide, Window } from '../../../domain/types';
 import { SELECTION_INSET_RATIO, TOUCH } from '../../../theme/layout';
-import { HEIGHT_COLUMN_WIDTH, LETTER_ROW_HEIGHT, SLOT_DP, windowFrameHeight, windowWidthUnits } from '../../../theme/windowWidth';
+import { HEIGHT_COLUMN_WIDTH, LETTER_ROW_HEIGHT, segmentDrawWidths, SLOT_DP, windowFrameHeight, windowWidthUnits } from '../../../theme/windowWidth';
 import { SKIA_COLORS } from '../../../theme/skiaColors';
 import { HeightColumn } from './HeightColumn';
 import { MeasurementChip } from './MeasurementChip';
 import { EDGE_STUB_HEIGHT, OUTLINE_STROKE, WindowOutline } from './WindowOutline';
 import { productLayerPlacements } from './productLayerGeometry';
-import { segmentDrawWidths } from './windowLayoutGeometry';
 import { ProductLayerLabels } from './ProductLayerLabels';
 import { ProductLayerShapes } from './ProductLayerShapes';
 import { WallFills } from './WallFills';
@@ -116,7 +115,7 @@ export function WindowFrame({
   // Kutu genişliği = sol sütun + çizim + sağ sütun, parça sayısıyla büyür
   // (§3e-2). Sütunlar oranla bölünmüyor: içlerinde 44dp'lik dokunma hedefi
   // var (bkz. HEIGHT_COLUMN_WIDTH).
-  const frameWidth = boxWidth * windowWidthUnits(win.widthSegments.length, boxWidth);
+  const frameWidth = boxWidth * windowWidthUnits(win, boxWidth);
   const frameHeight = windowFrameHeight(boxWidth);
   const drawWidth = Math.max(frameWidth - 2 * HEIGHT_COLUMN_WIDTH, 0);
 

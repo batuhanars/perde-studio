@@ -1,9 +1,10 @@
 import { newId } from '../lib/id';
-import { formatMeasurement } from './measurement';
+import { formatMeasurement, totalWidth } from './measurement';
 import type {
   CurtainSide,
   FonLayer,
   MechanicalLayer,
+  Measurement,
   MechanicalProductType,
   ProductLayer,
   ProductType,
@@ -36,8 +37,8 @@ export function productTypeLabel(type: ProductType): string {
   return PRODUCT_TYPES.find((definition) => definition.type === type)?.label ?? type;
 }
 
-/** Kendi ölçüsü olan katman (fon ve mekanikler); tülün ölçüsü yok, pencereden gelir. */
-export function hasOwnSize(layer: ProductLayer): layer is FonLayer | MechanicalLayer {
+/** Ölçüsü eksik ölçü sayımına (§2b) giren katman: fon ve mekanikler. Tülün ölçüsü isteğe bağlı, sayıma girmez. */
+export function isMeasuredProduct(layer: ProductLayer): layer is FonLayer | MechanicalLayer {
   return layer.type !== 'tul';
 }
 
@@ -55,9 +56,18 @@ export function availableFonSides(layers: readonly ProductLayer[]): CurtainSide[
   return (['left', 'right'] as const).filter((side) => !taken.has(side));
 }
 
-/** Yeni tül — ölçüsüz, genişliği pencerenin toplamı. */
+/** Yeni tül — ölçüler `null` (isteğe bağlı, §3g-4/1). */
 export function createTul(): TulLayer {
-  return { id: newId(), type: 'tul' };
+  return { id: newId(), type: 'tul', width: null, height: null };
+}
+
+/**
+ * Tülün geçerli genişliği (§3g-4/1, §2a/6): elle girilmişse o, değilse
+ * pencerenin toplam genişliği (`totalWidth`). Toplam da bilinmiyorsa `null`.
+ * İleride fiyat bunu okuyacak.
+ */
+export function tulEffectiveWidth(tul: TulLayer, segments: readonly { width: Measurement }[]): Measurement {
+  return tul.width ?? totalWidth(segments);
 }
 
 /** Yeni fon: ölçüleri `null` (F0-6), rüstik kapalı. */
@@ -87,6 +97,6 @@ export function productLayerLabels(layers: readonly ProductLayer[]): string[] {
 
 /** Panel satırındaki salt okunur ölçü: "G × Y"; boş ölçü `?`. Tülün ölçüsü yok, `null`. */
 export function productSizeText(layer: ProductLayer): string | null {
-  if (!hasOwnSize(layer)) return null;
+  if (!isMeasuredProduct(layer)) return null;
   return `${formatMeasurement(layer.width)} × ${formatMeasurement(layer.height)}`;
 }

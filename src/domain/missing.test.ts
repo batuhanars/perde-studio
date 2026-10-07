@@ -57,6 +57,11 @@ describe('windowMissing', () => {
     expect(windowMissing(win({ productLayers: [createTul()] })).measurements).toBe(0);
   });
 
+  it('tülün ölçüsü boş ya da dolu olsun eksik sayımına girmez (§3g-4/1)', () => {
+    expect(windowMissing(win({ productLayers: [{ ...createTul(), width: 250 }] })).measurements).toBe(0);
+    expect(windowMissing(win({ productLayers: [createTul()] })).measurements).toBe(0);
+  });
+
   it('fon ve mekaniğin genişliği ve yüksekliği ayrı ayrı sayılır (§2b)', () => {
     const result = windowMissing(
       win({

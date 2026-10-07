@@ -1,4 +1,4 @@
-import { hasOwnSize } from './product';
+import { isMeasuredProduct } from './product';
 import type { Room, Window } from './types';
 
 /**
@@ -23,7 +23,7 @@ export function windowMissing(win: Window): MissingSummary {
   const missingHeights = [win.leftHeight, win.rightHeight].filter((height) => height === null).length;
   const missingProductSizes = win.productLayers.reduce(
     (sum, layer) =>
-      hasOwnSize(layer) ? sum + (layer.width === null ? 1 : 0) + (layer.height === null ? 1 : 0) : sum,
+      isMeasuredProduct(layer) ? sum + (layer.width === null ? 1 : 0) + (layer.height === null ? 1 : 0) : sum,
     0
   );
 

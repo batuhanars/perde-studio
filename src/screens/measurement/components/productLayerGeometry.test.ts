@@ -30,7 +30,7 @@ function segment(id: string, kind: WidthSegment['kind']): WidthSegment {
 
 const SEGMENTS = [segment('a', 'wall'), segment('b', 'glass'), segment('c', 'glass'), segment('d', 'wall')];
 
-const TUL: ProductLayer = { id: 'tul', type: 'tul' };
+const TUL: ProductLayer = { id: 'tul', type: 'tul', width: null, height: null };
 
 function fon(id: string, side: FonLayer['side'], width: FonLayer['width'] = null, hasRustik = false): FonLayer {
   return { id, type: 'fon', side, width, height: null, hasRustik };

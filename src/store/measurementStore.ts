@@ -7,7 +7,6 @@ import {
   createFon,
   createMechanical,
   createTul,
-  hasOwnSize,
   hasTul,
 } from '../domain/product';
 import type {
@@ -266,8 +265,9 @@ interface MeasurementStore {
   /** Stor / jaluzi / plise ekler; her zaman sona (§2a/4), eklenme sırası çizim sırasıdır. */
   addMechanical: (windowId: string, type: MechanicalProductType) => void;
   /**
-   * Fon ya da mekaniğin genişlik/yüksekliğini yazar (§3g — tuvaldeki çip çağırır).
-   * `null` alanı boşaltır. Tülün ölçüsü yoktur: tüle çağrı yok sayılır.
+   * Bir ürünün (fon, mekanik, tül) genişlik/yüksekliğini yazar (§3g-2/1 — sağ
+   * paneldeki çip çağırır). `null` alanı boşaltır. Tülün ölçüsü isteğe bağlı
+   * (§3g-4/1); eksik sayımına girmez.
    */
   setProductSize: (windowId: string, layerId: string, axis: 'width' | 'height', value: Measurement) => void;
   /** Fonun rüstiğini açar/kapatır (§3f). Yalnız fonda anlamlı; diğer katmanlarda yok sayılır. */
@@ -752,7 +752,7 @@ export const useMeasurementStore = create<MeasurementStore>((set, get) => {
             const newWindow = createWindow(
               room.windows.map((win) => ({
                 canvasPosition: win.canvasPosition,
-                widthUnits: windowWidthUnits(win.widthSegments.length, baseBoxDp),
+                widthUnits: windowWidthUnits(win, baseBoxDp),
               }))
             );
             newWindowId = newWindow.id;
@@ -884,7 +884,7 @@ export const useMeasurementStore = create<MeasurementStore>((set, get) => {
       orders: updateSelectedOrderRooms(state.orders, state.selectedOrderId, (rooms) =>
         updateWindowProductLayers(rooms, windowId, (layers) =>
           layers.map((layer) =>
-            layer.id === layerId && hasOwnSize(layer) && layer[axis] !== value ? { ...layer, [axis]: value } : layer
+            layer.id === layerId && layer[axis] !== value ? { ...layer, [axis]: value } : layer
           )
         )
       ),

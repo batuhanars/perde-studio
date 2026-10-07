@@ -8,6 +8,8 @@
  * "çip ne kadar yer kaplar" bilgisi tek yerde dursun.
  */
 
+import { segmentDisplayWeights } from '../domain/measurement';
+import type { SegmentKind, WidthSegment } from '../domain/types';
 import { WINDOW_BOX_ASPECT_RATIO } from './layout';
 
 /**
@@ -75,20 +77,140 @@ export const HEIGHT_COLUMN_WIDTH = HEIGHT_EDGE_GAP + HEIGHT_RULER_WIDTH + HEIGHT
 export const SLOT_DP = 95;
 
 /**
+ * Bir mekaniğin (stor/jaluzi/plise) cam aralığında en az kaplaması gereken
+ * genişlik (§3g-4/2): en uzun mekanik etiketi **"JALUZİ"nin tuval etiket
+ * fontunda YATAY sığacağı dilim**, yan boşluklar (%6 × 2, en az 4dp'lik)
+ * dahil.
+ *
+ * Hesap (bir kez yapıldı, sabit olarak yazıldı):
+ * - Etiket `Barlow_700Bold` 12dp, harf aralığı .1em, büyük harf. Fontun
+ *   `hmtx` tablosundan "JALUZİ"nin ilerleme genişliği 39,3dp + 6 harf × 1,2dp
+ *   aralık = **46,5dp**; + `px-0.5` iç boşluk 2×2 = **50,5dp**.
+ * - Kutu = dilim − 2 × yan boşluk, yan boşluk = max(%6 dilim, 4dp); dilim 58
+ *   iken kutu 50 (<50,5). Etiket sığma kuralı (`labelOrientation`) harf
+ *   başına 8dp + 4dp ile tahmin eder (JALUZİ → 52), tahmin ölçümden hafif
+ *   cömert olduğu için dilim buna göre **60**'a yuvarlandı (kutu 52 ≥ 52).
+ */
+export const MECH_SLOT_DP = 60;
+
+/**
+ * Parçaların tuvaldeki çizim genişlikleri (§3e-2): önce `weights` oranında
+ * dağıtılır; `minWidth`in altında kalan parça `minWidth`e çekilir, kalan
+ * genişlik diğer parçalara yine orantılı dağıtılır — gerekirse tekrarlanır.
+ * Toplam `drawWidth`e eşittir. Oran yalnız çok dar parçada bozulur (F0-5'in
+ * sapması bu kadar).
+ *
+ * Sınır durumları: `minWidth × n > drawWidth` ise hepsi eşit bölünür (en
+ * küçük genişlik sağlanamaz); toplam ağırlık `0` ise (hepsi `0`) eşit bölünür;
+ * boş liste boş döner.
+ */
+export function segmentDrawWidths(weights: readonly number[], drawWidth: number, minWidth: number): number[] {
+  const count = weights.length;
+  if (count === 0) return [];
+  if (drawWidth <= 0) return weights.map(() => 0);
+  if (minWidth * count >= drawWidth) return weights.map(() => drawWidth / count);
+
+  const widths = new Array<number>(count).fill(0);
+  const pinned = new Array<boolean>(count).fill(false);
+
+  // Her turda en az bir parça sabitlenir, en fazla `count` tur.
+  for (let round = 0; round <= count; round += 1) {
+    const free = weights.map((_, index) => index).filter((index) => !pinned[index]);
+    const pinnedCount = count - free.length;
+    const available = drawWidth - pinnedCount * minWidth;
+    const freeWeight = free.reduce((sum, index) => sum + weights[index], 0);
+
+    let changed = false;
+    for (const index of free) {
+      widths[index] = freeWeight > 0 ? (weights[index] / freeWeight) * available : available / free.length;
+      if (widths[index] < minWidth) {
+        pinned[index] = true;
+        changed = true;
+      }
+    }
+    if (!changed) break;
+  }
+
+  return widths.map((width, index) => (pinned[index] ? minWidth : width));
+}
+
+/** Pencerede kendi tuval dilimi isteyen katman sayısı: stor / jaluzi / plise. */
+export function mechanicalCount(layers: readonly { type: string }[]): number {
+  return layers.filter((layer) => layer.type === 'stor' || layer.type === 'jaluzi' || layer.type === 'plise').length;
+}
+
+/**
+ * İlk camın solundan son camın sağına olan genişlik (§3g: mekaniklerin
+ * yerleşebileceği alan); cam yoksa çizim genişliğinin tamamı.
+ */
+function glassExtentWidth(widths: readonly number[], kinds: readonly SegmentKind[], drawWidth: number): number {
+  const first = kinds.indexOf('glass');
+  const last = kinds.lastIndexOf('glass');
+  if (first === -1) return drawWidth;
+  return widths.slice(first, last + 1).reduce((sum, width) => sum + width, 0);
+}
+
+/**
+ * Üst sınır: parça sayısına göre gereken genişliğin bu kadar katı. Cam çok
+ * dar (ör. 5cm'lik cam, 300cm'lik duvarlar) olunca orantı yüzünden cam
+ * aralığı hiç yetişmeyebilir; pencere sonsuza büyümesin.
+ */
+const MAX_DRAW_GROWTH = 6;
+
+/**
+ * Pencerenin ihtiyaç duyduğu ÇİZİM genişliği (§3e-2 + §3g-4/2): her parça en
+ * az `SLOT_DP`, **ve** cam aralığı (ilk camın solundan son camın sağına; cam
+ * yoksa tümü) en az `mekanik sayısı × MECH_SLOT_DP`. Mekanik yoksa sonuç
+ * eskisiyle aynı: `parça sayısı × SLOT_DP`.
+ *
+ * Cam aralığı orantı kuralına (`segmentDrawWidths`) bağlı olduğundan çizim
+ * genişliğiyle tekdüze artar; gereken en küçük genişlik ikiye bölme ile
+ * bulunur — `segmentDrawWidths`le tutarlı, ona bakan tek doğru kaynak.
+ */
+export function requiredDrawWidth(segments: readonly WidthSegment[], mechanicalSlots: number): number {
+  const base = segments.length * SLOT_DP;
+  if (mechanicalSlots <= 0) return base;
+
+  const need = mechanicalSlots * MECH_SLOT_DP;
+  const weights = segmentDisplayWeights(segments);
+  const kinds = segments.map((segment) => segment.kind);
+  const extentAt = (drawWidth: number) =>
+    glassExtentWidth(segmentDrawWidths(weights, drawWidth, SLOT_DP), kinds, drawWidth);
+
+  if (extentAt(base) >= need) return base;
+
+  const cap = Math.max(base, need) * MAX_DRAW_GROWTH;
+  if (extentAt(cap) < need) return cap;
+
+  let low = base;
+  let high = cap;
+  for (let step = 0; step < 40; step += 1) {
+    const mid = (low + high) / 2;
+    if (extentAt(mid) >= need) high = mid;
+    else low = mid;
+  }
+  return high;
+}
+
+/**
  * Pencere kutusunun genişliği, **taban kutu birimiyle** (`canvasPosition`
  * ile aynı birim: 1 = taban kutu genişliği).
  *
- * `max(1, (2 × COLUMN_DP + n × SLOT_DP) / baseBoxDp)`: iki yükseklik sütunu
- * + her parçaya `SLOT_DP`. `baseBoxDp` o ekranın GERÇEK taban kutu genişliği
- * (`clampWidth(screenWidth, LAYOUT.windowBox)`) — en dar ekrana göre sabit bir
- * taban kullanmak geniş ekranda pencereyi gereğinden ~1,5 kat geniş yapıyordu
- * (cihazda ölçüldü). Birim (`canvasPosition`'daki 1) aynı taban kutu, yani
- * kaydedilen konumların anlamı değişmedi; başka çözünürlükte pencere biraz
- * farklı genişlikte çıkabilir, komşuya binerse sürüklenir. Yükseklik BÜYÜMEZ (taban kutununki kalır) —
- * çağıran `WINDOW_BOX_ASPECT_RATIO`yu taban genişliğe uygular.
+ * `max(1, (2 × COLUMN_DP + requiredDrawWidth) / baseBoxDp)`: iki yükseklik
+ * sütunu + gereken çizim genişliği (parça başına `SLOT_DP`, mekanikler için
+ * cam aralığı en az `m × MECH_SLOT_DP`). `baseBoxDp` o ekranın GERÇEK taban
+ * kutu genişliği (`clampWidth(screenWidth, LAYOUT.windowBox)`) — en dar ekrana
+ * göre sabit bir taban kullanmak geniş ekranda pencereyi gereğinden ~1,5 kat
+ * geniş yapıyordu (cihazda ölçüldü). Birim (`canvasPosition`'daki 1) aynı taban
+ * kutu, yani kaydedilen konumların anlamı değişmedi; başka çözünürlükte
+ * pencere biraz farklı genişlikte çıkabilir, komşuya binerse sürüklenir.
+ * Yükseklik BÜYÜMEZ (taban kutununki kalır).
  */
-export function windowWidthUnits(segmentCount: number, baseBoxDp: number): number {
-  const count = Math.max(segmentCount, 0);
+export function windowWidthUnits(
+  win: { widthSegments: readonly WidthSegment[]; productLayers: readonly { type: string }[] },
+  baseBoxDp: number
+): number {
   if (baseBoxDp <= 0) return 1; // taban henüz ölçülmedi: kutu büyütülmez
-  return Math.max(1, (2 * HEIGHT_COLUMN_WIDTH + count * SLOT_DP) / baseBoxDp);
+  const draw = requiredDrawWidth(win.widthSegments, mechanicalCount(win.productLayers));
+  return Math.max(1, (2 * HEIGHT_COLUMN_WIDTH + draw) / baseBoxDp);
 }

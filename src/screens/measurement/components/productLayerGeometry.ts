@@ -107,10 +107,10 @@ export function rustikCenters(
   ];
 }
 
-/** Şekil etiketindeki bir harfin tahmini genişliği (12dp büyük harf + harf aralığı, güvenli yuvarlak). */
-const LABEL_CHAR_WIDTH_DP = 9;
-/** Etiketin iki yanında bırakılan toplam boşluk. */
-const LABEL_PADDING_DP = 8;
+/** Şekil etiketindeki bir harfin tahmini genişliği: 12dp büyük harf + harf aralığı ≈ 7,75dp ("JALUZİ" ölçümü), yukarı yuvarlak. */
+const LABEL_CHAR_WIDTH_DP = 8;
+/** Etiketin iki yanında bırakılan toplam boşluk (`px-0.5` × 2). */
+const LABEL_PADDING_DP = 4;
 
 /** Etiketin şeklin üst kenarından uzaklığı (dp) — fon ve mekanikte. */
 export const LABEL_TOP_OFFSET = 6;

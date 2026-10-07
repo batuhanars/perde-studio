@@ -2,7 +2,6 @@ import {
   hitTestWindow,
   pageToViewPoint,
   scrollToRevealWindow,
-  segmentDrawWidths,
   windowsContentSize,
   windowWorldBox,
 } from './windowLayoutGeometry';
@@ -241,51 +240,5 @@ describe('pencerenin gerçek yüksekliği (harf şeridi dahil)', () => {
 
     expect(hitTestWindow({ x, y: PADDING.top + BOX_HEIGHT - 8 }, viewport, PADDING, BOX_WIDTH, BOX_HEIGHT, win, null)).toBe('w');
     expect(hitTestWindow({ x, y: PADDING.top + BOX_HEIGHT + 8 }, viewport, PADDING, BOX_WIDTH, BOX_HEIGHT, win, null)).toBeNull();
-  });
-});
-
-describe('segmentDrawWidths', () => {
-  const sum = (values: number[]) => values.reduce((a, b) => a + b, 0);
-
-  it('en küçük genişlik sorun değilse orantılı dağıtır', () => {
-    expect(segmentDrawWidths([40, 100, 40], 360, 10)).toEqual([80, 200, 80]);
-  });
-
-  it('en küçük genişliğin altındaki parçayı çeker, kalanı yine orantılı dağıtır', () => {
-    const widths = segmentDrawWidths([10, 100, 100], 300, 50);
-
-    expect(widths[0]).toBe(50);
-    expect(widths[1]).toBeCloseTo(125);
-    expect(widths[2]).toBeCloseTo(125);
-    expect(sum(widths)).toBeCloseTo(300);
-  });
-
-  it('çekme zinciri: yeniden dağıtım başka bir parçayı da altına düşürürse onu da çeker', () => {
-    const widths = segmentDrawWidths([1, 6, 100], 200, 60);
-
-    expect(widths[0]).toBe(60);
-    expect(widths[1]).toBe(60);
-    expect(widths[2]).toBeCloseTo(80);
-    expect(sum(widths)).toBeCloseTo(200);
-  });
-
-  it('toplam her zaman drawWidth', () => {
-    const widths = segmentDrawWidths([1, 2, 3, 50, 4, 5, 6], 700, 95);
-
-    expect(sum(widths)).toBeCloseTo(700);
-    expect(Math.min(...widths)).toBeGreaterThanOrEqual(95 - 1e-9);
-  });
-
-  it('en küçük genişlik sağlanamıyorsa eşit böler', () => {
-    expect(segmentDrawWidths([1, 10, 100], 90, 50)).toEqual([30, 30, 30]);
-  });
-
-  it('boş liste ve sıfır genişlik güvenli', () => {
-    expect(segmentDrawWidths([], 100, 10)).toEqual([]);
-    expect(segmentDrawWidths([1, 2], 0, 10)).toEqual([0, 0]);
-  });
-
-  it('tüm ağırlıklar 0 ise eşit böler', () => {
-    expect(segmentDrawWidths([0, 0], 100, 10)).toEqual([50, 50]);
   });
 });

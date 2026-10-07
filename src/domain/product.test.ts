@@ -3,12 +3,13 @@ import {
   createFon,
   createMechanical,
   createTul,
-  hasOwnSize,
+  isMeasuredProduct,
   hasTul,
   PRODUCT_TYPES,
   productLayerLabels,
   productSizeText,
   productTypeLabel,
+  tulEffectiveWidth,
 } from './product';
 import type { ProductLayer } from './types';
 
@@ -26,10 +27,10 @@ describe('productTypeLabel', () => {
 });
 
 describe('create*', () => {
-  it('tülün ölçüsü yok', () => {
+  it('tül ölçüsüz (null) doğar ve eksik sayımına girmez', () => {
     const tul = createTul();
-    expect(tul.type).toBe('tul');
-    expect(hasOwnSize(tul)).toBe(false);
+    expect(tul).toMatchObject({ type: 'tul', width: null, height: null });
+    expect(isMeasuredProduct(tul)).toBe(false);
   });
 
   it('fon null ölçülerle, rüstiksiz doğar', () => {
@@ -38,6 +39,22 @@ describe('create*', () => {
 
   it('mekanik null ölçülerle doğar', () => {
     expect(createMechanical('plise')).toMatchObject({ type: 'plise', width: null, height: null });
+  });
+});
+
+describe('tulEffectiveWidth (§3g-4/1)', () => {
+  const segments = [{ width: 40 }, { width: 100 }, { width: 40 }];
+
+  it('elle girilmemişse pencere toplamı', () => {
+    expect(tulEffectiveWidth(createTul(), segments)).toBe(180);
+  });
+
+  it('elle girilmişse o (toplamdan farklı olabilir)', () => {
+    expect(tulEffectiveWidth({ ...createTul(), width: 250 }, segments)).toBe(250);
+  });
+
+  it('girilmemiş ve toplam da bilinmiyorsa null', () => {
+    expect(tulEffectiveWidth(createTul(), [{ width: 40 }, { width: null }])).toBeNull();
   });
 });
 

@@ -46,10 +46,17 @@ export interface WidthSegment {
   width: Measurement;
 }
 
-/** Tülün kendi ölçüsü YOK: genişliği pencerenin toplamı, yüksekliği tavan-taban. */
+/**
+ * Tülün ölçüsü İSTEĞE BAĞLI (§3g-4/1): perdeci tülü ölçmediğini söylemişti
+ * (genişlik = pencere toplamı, yükseklik = tavan-taban), ama sahibi ölçü
+ * alanı istedi. İkisi de `null` doğar; geçerli genişlik `tulEffectiveWidth`
+ * (`width ?? totalWidth`). **Eksik ölçü sayımına girmez** (§2b).
+ */
 export interface TulLayer {
   id: string;
   type: 'tul';
+  width: Measurement;
+  height: Measurement;
 }
 
 export interface FonLayer {

@@ -513,7 +513,7 @@ describe('measurementStore', () => {
     const windows = useMeasurementStore.getState().rooms[0].windows;
     expect(windows[0].canvasPosition).toEqual({ x: 0, y: 0 });
     // 3 parçalı pencere taban kutudan geniş (§3e-2): komşu onun KENDİ genişliğinin sağına düşer.
-    expect(windows[1].canvasPosition).toEqual({ x: windowWidthUnits(3, BASE_BOX_DP) + 96 / 390, y: 0 });
+    expect(windows[1].canvasPosition).toEqual({ x: windowWidthUnits({ widthSegments: windows[0].widthSegments, productLayers: [] }, BASE_BOX_DP) + 96 / 390, y: 0 });
   });
 
   it('moveWindow konumu yazar', () => {
@@ -937,7 +937,7 @@ describe('measurementStore', () => {
     expect(layers.map((layer) => layer.type)).toEqual(['tul', 'stor', 'jaluzi', 'stor']);
   });
 
-  it('setProductSize fon/mekaniğe yazar, null boşaltır; tüle ve aynı değere dokunmaz', () => {
+  it('setProductSize fon/mekanik/tüle yazar, null boşaltır; aynı değer geçmişe girmez', () => {
     const { addRoom, addWindow, addFon, setProductSize } = useMeasurementStore.getState();
 
     const roomId = addRoom()!;
@@ -952,10 +952,12 @@ describe('measurementStore', () => {
 
     const depth = useMeasurementStore.getState().historyByRoom[roomId].past.length;
     setProductSize(winId, fon.id, 'width', 60); // aynı değer
-    setProductSize(winId, tul.id, 'width', 999); // tülün ölçüsü yok
     setProductSize(winId, 'olmayan-katman', 'width', 1);
     expect(useMeasurementStore.getState().historyByRoom[roomId].past.length).toBe(depth);
     expect(useMeasurementStore.getState().rooms[0].windows[0].productLayers[0]).toEqual(tul);
+
+    setProductSize(winId, tul.id, 'width', 250); // tülün ölçüsü isteğe bağlı ama yazılabilir
+    expect(useMeasurementStore.getState().rooms[0].windows[0].productLayers[0]).toMatchObject({ width: 250, height: null });
 
     setProductSize(winId, fon.id, 'width', null);
     expect(useMeasurementStore.getState().rooms[0].windows[0].productLayers[1]).toMatchObject({ width: null, height: 240 });

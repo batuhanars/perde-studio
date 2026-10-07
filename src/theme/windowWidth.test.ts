@@ -1,45 +1,151 @@
 import { WINDOW_BOX_ASPECT_RATIO } from './layout';
-import { HEIGHT_COLUMN_WIDTH, LETTER_ROW_HEIGHT, SLOT_DP, windowFrameHeight, windowWidthUnits } from './windowWidth';
+import { segmentDisplayWeights } from '../domain/measurement';
+import type { SegmentKind, WidthSegment } from '../domain/types';
+import {
+  HEIGHT_COLUMN_WIDTH,
+  LETTER_ROW_HEIGHT,
+  MECH_SLOT_DP,
+  requiredDrawWidth,
+  segmentDrawWidths,
+  SLOT_DP,
+  windowFrameHeight,
+  windowWidthUnits,
+} from './windowWidth';
 
 const BASE = 412; // SM-X210 taban kutusu
 
-describe('windowWidthUnits (§3e-2 düzeltmesi: gerçek taban kutuya göre)', () => {
-  it('formül: (2 × sütun + n × SLOT) / taban', () => {
-    expect(windowWidthUnits(5, BASE)).toBeCloseTo((2 * HEIGHT_COLUMN_WIDTH + 5 * SLOT_DP) / BASE);
-  });
+function segs(kinds: SegmentKind[], width: number | null = 100): WidthSegment[] {
+  return kinds.map((kind, index) => ({ id: `s${index}`, sortIndex: index, kind, width }));
+}
+const DCD = segs(['wall', 'glass', 'wall']);
+const mech = (count: number) => Array.from({ length: count }, () => ({ type: 'stor' }));
 
-  it('412dp tabanda 3 parça ~1,07 (neredeyse taban boy), 5 parça ~1,53', () => {
-    // 3 parça: (2×78 + 3×95) / 412 = 441 / 412 — taban kutuya 29dp yetmiyor.
-    expect(windowWidthUnits(3, BASE)).toBeCloseTo(1.07, 2);
-    expect(windowWidthUnits(5, BASE)).toBeCloseTo(1.53, 2);
+describe('windowWidthUnits (§3e-2 düzeltmesi: gerçek taban kutuya göre)', () => {
+  it('mekanik yokken formül: (2 × sütun + n × SLOT) / taban', () => {
+    const five = segs(['wall', 'glass', 'wall', 'glass', 'wall']);
+    expect(windowWidthUnits({ widthSegments: five, productLayers: [] }, BASE)).toBeCloseTo(
+      (2 * HEIGHT_COLUMN_WIDTH + 5 * SLOT_DP) / BASE
+    );
   });
 
   it('en az 1 — taban kutudan küçülmez', () => {
-    expect(windowWidthUnits(0, BASE)).toBe(1);
-    expect(windowWidthUnits(1, BASE)).toBe(1);
+    expect(windowWidthUnits({ widthSegments: [], productLayers: [] }, BASE)).toBe(1);
+    expect(windowWidthUnits({ widthSegments: segs(['glass']), productLayers: [] }, BASE)).toBe(1);
   });
 
   it('parça sayısıyla tekdüze artar', () => {
-    expect(windowWidthUnits(5, BASE)).toBeGreaterThan(windowWidthUnits(3, BASE));
-    expect(windowWidthUnits(23, BASE)).toBeGreaterThan(windowWidthUnits(5, BASE));
+    const units = (n: number) =>
+      windowWidthUnits({ widthSegments: segs(Array(n).fill('glass')), productLayers: [] }, BASE);
+    expect(units(5)).toBeGreaterThan(units(3));
+    expect(units(23)).toBeGreaterThan(units(5));
   });
 
   it('dar tabanda daha çok büyür', () => {
-    expect(windowWidthUnits(3, 270)).toBeGreaterThan(windowWidthUnits(3, BASE));
+    const win = { widthSegments: DCD, productLayers: [] };
+    expect(windowWidthUnits(win, 270)).toBeGreaterThan(windowWidthUnits(win, BASE));
   });
 
-  it('her parçaya taban ne olursa olsun en az SLOT_DP kalır', () => {
-    for (const base of [270, 365, 412, 510]) {
-      for (const count of [3, 5, 23]) {
-        const drawWidth = windowWidthUnits(count, base) * base - 2 * HEIGHT_COLUMN_WIDTH;
-        expect(drawWidth / count).toBeGreaterThanOrEqual(SLOT_DP - 1e-9);
-      }
+  it('negatif/ölçülmemiş taban güvenli', () => {
+    expect(windowWidthUnits({ widthSegments: DCD, productLayers: [] }, 0)).toBe(1);
+  });
+
+  it('mekanikler pencereyi genişletir (§3g-4/2), tül ve fon etkilemez', () => {
+    const none = windowWidthUnits({ widthSegments: DCD, productLayers: [] }, BASE);
+    const withFon = windowWidthUnits({ widthSegments: DCD, productLayers: [{ type: 'fon' }, { type: 'tul' }] }, BASE);
+    const three = windowWidthUnits({ widthSegments: DCD, productLayers: mech(3) }, BASE);
+
+    expect(withFon).toBe(none);
+    expect(three).toBeGreaterThan(none);
+  });
+});
+
+describe('requiredDrawWidth (§3g-4/2)', () => {
+  const ranges = (segments: WidthSegment[], draw: number) => segmentDrawWidths(segmentDisplayWeights(segments), draw, SLOT_DP);
+  const glassExtent = (segments: WidthSegment[], draw: number) => {
+    const widths = ranges(segments, draw);
+    const kinds = segments.map((segment) => segment.kind);
+    const first = kinds.indexOf('glass');
+    const last = kinds.lastIndexOf('glass');
+    return widths.slice(first, last + 1).reduce((a, b) => a + b, 0);
+  };
+
+  it('0 mekanikte sonuç değişmez: parça sayısı × SLOT_DP', () => {
+    expect(requiredDrawWidth(DCD, 0)).toBe(3 * SLOT_DP);
+  });
+
+  it('2 ve 3 mekanikte cam aralığı ≥ m × MECH_SLOT_DP', () => {
+    for (const m of [2, 3]) {
+      const draw = requiredDrawWidth(DCD, m);
+      expect(glassExtent(DCD, draw)).toBeGreaterThanOrEqual(m * MECH_SLOT_DP - 1e-6);
     }
   });
 
-  it('negatif sayı ve ölçülmemiş (0) taban güvenli', () => {
-    expect(windowWidthUnits(-2, BASE)).toBe(1);
-    expect(windowWidthUnits(5, 0)).toBe(1);
+  it('mekanik az ise (cam zaten yetiyorsa) genişlik değişmez', () => {
+    const wide = segs(['wall', 'glass', 'glass', 'glass', 'wall']);
+    expect(requiredDrawWidth(wide, 1)).toBe(5 * SLOT_DP);
+  });
+
+  it('gerçek orantılı genişlikle: 40·100·40, 3 mekanik', () => {
+    const real = [
+      { id: 'a', sortIndex: 0, kind: 'wall' as const, width: 40 },
+      { id: 'b', sortIndex: 1, kind: 'glass' as const, width: 100 },
+      { id: 'c', sortIndex: 2, kind: 'wall' as const, width: 40 },
+    ];
+    const draw = requiredDrawWidth(real, 3);
+
+    expect(glassExtent(real, draw)).toBeGreaterThanOrEqual(3 * MECH_SLOT_DP - 1e-6);
+    expect(draw).toBeLessThanOrEqual(6 * Math.max(3 * SLOT_DP, 3 * MECH_SLOT_DP));
+  });
+
+  it('cam yoksa tüm genişlik cam aralığıdır', () => {
+    const walls = segs(['wall']);
+    expect(requiredDrawWidth(walls, 3)).toBeGreaterThanOrEqual(3 * MECH_SLOT_DP);
+  });
+});
+
+describe('segmentDrawWidths', () => {
+  const sum = (values: number[]) => values.reduce((a, b) => a + b, 0);
+
+  it('en küçük genişlik sorun değilse orantılı dağıtır', () => {
+    expect(segmentDrawWidths([40, 100, 40], 360, 10)).toEqual([80, 200, 80]);
+  });
+
+  it('en küçük genişliğin altındaki parçayı çeker, kalanı yine orantılı dağıtır', () => {
+    const widths = segmentDrawWidths([10, 100, 100], 300, 50);
+
+    expect(widths[0]).toBe(50);
+    expect(widths[1]).toBeCloseTo(125);
+    expect(widths[2]).toBeCloseTo(125);
+    expect(sum(widths)).toBeCloseTo(300);
+  });
+
+  it('çekme zinciri: yeniden dağıtım başka bir parçayı da altına düşürürse onu da çeker', () => {
+    const widths = segmentDrawWidths([1, 6, 100], 200, 60);
+
+    expect(widths[0]).toBe(60);
+    expect(widths[1]).toBe(60);
+    expect(widths[2]).toBeCloseTo(80);
+    expect(sum(widths)).toBeCloseTo(200);
+  });
+
+  it('toplam her zaman drawWidth', () => {
+    const widths = segmentDrawWidths([1, 2, 3, 50, 4, 5, 6], 700, 95);
+
+    expect(sum(widths)).toBeCloseTo(700);
+    expect(Math.min(...widths)).toBeGreaterThanOrEqual(95 - 1e-9);
+  });
+
+  it('en küçük genişlik sağlanamıyorsa eşit böler', () => {
+    expect(segmentDrawWidths([1, 10, 100], 90, 50)).toEqual([30, 30, 30]);
+  });
+
+  it('boş liste ve sıfır genişlik güvenli', () => {
+    expect(segmentDrawWidths([], 100, 10)).toEqual([]);
+    expect(segmentDrawWidths([1, 2], 0, 10)).toEqual([0, 0]);
+  });
+
+  it('tüm ağırlıklar 0 ise eşit böler', () => {
+    expect(segmentDrawWidths([0, 0], 100, 10)).toEqual([50, 50]);
   });
 });
 
