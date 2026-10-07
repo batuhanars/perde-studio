@@ -514,6 +514,50 @@ emülatör. PM tablette D·C·D + 2 fon + stor + jaluzi + plise kurar:
 - Her şeklin üstünde adı var.
 - Üç mekanik camın içinde belirgin, okunuyor.
 
+### 3g-4. Tur C-f: tül ölçüsü (isteğe bağlı) + pencere mekanik sayısıyla genişler (sahibi onayı 2026-10-07)
+
+**1. Tülün isteğe bağlı ölçüsü.** Sahibi tüle de ölçü alanı istedi. Perdeci
+ölçmediğini söylemişti (genişlik = toplam, yükseklik tavan-taban).
+
+- `TulLayer` `width: Measurement` + `height: Measurement` alır, ikisi `null`
+  doğar. §2a/6 güncellenir: tülün **geçerli genişliği**
+  `tul.width ?? totalWidth(widthSegments)`. Saf fonksiyon, testli; ileride
+  fiyat bunu okuyacak.
+- Panelde tül satırına fon/mekanikle aynı G × Y çipleri gelir. Etiketler
+  "Tül · Genişlik" / "Tül · Yükseklik". `setProductSize` tülü de kabul eder.
+- **Eksik sayımına (§2b) girmez.** Boşken çip `?` gösterir (kural 1) ama
+  eksik ölçü (kehribar) tonunda değil, nötr tonda. Mevcut `MeasurementChip`te
+  nötr boş görünüm yoksa dev durur, sorar. Yeni renk uydurulmaz.
+- Tuval değişmez: tül yine gövdenin tamamını kaplar, çipi yok.
+- Ustaya sorulacak (§9'a): tül genişliği toplamdan farklı oluyor mu, yüksekliği
+  pencere yüksekliğiyle aynı mı? Cevaba göre sayıma dahil edilir.
+
+**2. Pencere, mekanik sayısıyla da genişler** (§3e-2'nin devamı, aynı ilke).
+
+- SM-X210'da D·C·D + stor + jaluzi + plise: üç mekanik tek camın üçte birlik
+  payında ~33dp'lik şeritlere düştü.
+- **Kural:** çizilen cam aralığı (ilk camın solundan son camın sağına; cam
+  yoksa gövde) en az `mekanik sayısı × MECH_SLOT_DP` olur. Gerekirse pencere
+  genişler, yüksekliği değişmez.
+- `MECH_SLOT_DP`: en uzun mekanik etiketi ("JALUZİ") tuval etiket fontunda
+  **yatay** sığacak dilim genişliği, yan boşluklar (%6 × 2) dahil. Dev
+  `SLOT_DP` gibi font ölçüsünden bir kez hesaplar, sabit yazar, JSDoc'ta
+  gerekçesini anlatır.
+- Saf fonksiyon: gerekli çizim genişliğini parça ağırlıkları, parça tipleri ve
+  mekanik sayısından hesaplar. `segmentDrawWidths`in en küçük parça kuralıyla
+  birlikte tutarlı olur, gerekirse yinelemeli. `windowWidthUnits` bunu da
+  hesaba katar. Testli: 0 mekanikte bugünkü sonuç değişmez; 2 ve 3 mekanikte
+  cam aralığı ≥ m × slot.
+- Geometri, isabet testi, `nextWindowPosition` zaten pencerenin kendi
+  genişliğini kullanıyor (§3e-2/4), ek iş yok.
+- Mekanik eklenince genişleyen pencere komşusuna binebilir. Kabul, §3e-2/5
+  ile aynı.
+
+**Bitiş şartı:** tsc + jest + emülatör. PM tablette D·C·D + 2 fon + stor +
+jaluzi + plise kurar:
+- Üç mekanik etiketi yatay okunuyor, pencere tuvale sığıyor.
+- Tül çiplerine değer yazılınca eksik sayısı değişmiyor.
+
 ---
 
 ## 4. Store eylemleri
@@ -650,6 +694,8 @@ Her tur ayrı commit, sırayla. Bir tur bitmeden sonraki açılmaz.
 ---
 
 ## 9. Açık sorular — dev karar VERMEZ
+
+0. **Tül ölçüsü** (§3g-4/1): tül genişliği toplamdan farklı oluyor mu, yüksekliği pencere yüksekliğiyle aynı mı? Cevaba göre tül eksik sayımına girer.
 
 1. **Sipariş düzeyindeki korniş/aksesuar kalemi** (isterler F1-7, §5
    `siparis_kalemi`). Kalkan şey tuvaldeki korniş katmanı. Siparişin fiyat
