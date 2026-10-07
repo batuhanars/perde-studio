@@ -412,6 +412,62 @@ Not eksik ölçü sayımına (§2b) **girmez**.
 **Geçmiş.** Not ekleme, değiştirme ve silme geri al / ileri al geçmişine girer.
 Değişmeyen metinle "Kaydet" geçmişe girmez (`preserveIdentity` deseni).
 
+### 3g-2. Tur C-d: cihazda bulunanlar ve sahibi kararları (2026-10-07, `968fdaa` sonrası)
+
+**Cihazda bulunan (SM-X210).** En yaygın düzen D·C·D + sol fon + sağ fon + iki
+jaluzi. İki jaluzinin 4 çipi tek camın içinde üst üste bindi, jaluzi şekilleri
+çiplerin altında kayboldu. Tül opak çizildiği için duvar dolgusunu örttü:
+hangi parçanın duvar hangisinin cam olduğu çizimden okunmuyor. Rüstik
+noktaları gövde kenarında yarım kesildi.
+
+**Kararlar** (1-3 sahibi, 4-5 PM):
+
+1. **Ürün ölçüleri sağ panelden girilir. Tuvalde ürün çipi YOK.** §3g'nin
+   "ürün ölçüsünün düzenleme yeri tuval" kuralı geçersiz. F0-10 pencere
+   ölçüleri (parça genişliği, sol/sağ yükseklik) için aynen geçerli.
+   - `ProductSizeChips` silinir.
+   - Panelde fon ve mekanik satırındaki salt okunur "G × Y" yerine **iki
+     dokunulabilir ölçü çipi** gelir: genişlik, "×", yükseklik. Mevcut
+     `MeasurementChip` kullanılır, 44pt hedef, boşsa kehribar `?`.
+   - Dokununca mevcut tuş takımı açılır. Alan etiketi "Sol Fon · Genişlik",
+     "Jaluzi 2 · Yükseklik".
+   - Tül satırında çip yok. Rüstik satırı fon satırında aynen kalır.
+   - Gerekçe: bir camın içine birden çok mekanik girince şekil başına iki 44pt
+     çip fiziksel olarak sığmıyor. Pencere genişlemesi (§3e-2) bunu çözmez,
+     mekanikler hep cam aralığında. Kâğıtta da perde ölçüleri çizimin yanında.
+2. **Fon aşağı doğru incelir** (kâğıt çizimlerinden; sahibi önerisi).
+   - Üst kenar tam panel genişliği (§3g'nin oranı). Rüstik noktaları bu kenarın
+     iki ucunda.
+   - Dış kenar (pencere kenarı tarafı) düz iner.
+   - İç kenar (camın ortasına bakan taraf) üst iç köşeden alt uca yumuşak bir
+     kavisle (ikinci derece Bézier) içe çekilir. **Alt genişlik = üst genişlik
+     × 0,5**. PM değeri, tasarımda yok; adlandırılmış sabit, JSDoc'ta gerekçesi.
+   - Tarama dokusu bu yola kırpılır (clip). Sağ fon sol fonun aynası.
+3. **Duvar/cam harfi.** Her parçanın genişlik çipinin hemen üstünde, ortalı,
+   **"D"** ya da **"C"**. Kâğıttaki gösterim, perdeci D C D C D diye yazıyor.
+   - Mevcut küçük etiket metin stili ve `text-secondary` kullanılır, yeni boyut
+     ya da renk yok.
+   - Toplam `(…)` satırı bunun üstünde kalır. Sayı satırı yüksekliği gerektiği
+     kadar artar, pencere gövdesi küçülmez.
+   - Çipin `accessibilityLabel`ı "Duvar"/"Cam" içerir.
+4. **Tül yarı saydam:** mevcut `plainFill`, opaklık **0,5**. Duvar dolgusu
+   altından görünür. Yeni ton yok.
+5. **Rüstik noktası tam görünür:** merkez fonun üst köşesinden yatayda ve
+   dikeyde **yarıçap kadar içeri** alınır.
+
+**Şekil etiketleri.** Tuvaldeki şekil üstü etiket panelle **aynı metni** kullanır
+(`productLayerLabels`: "Sol Fon", "Jaluzi 2"). Dilim etiketten darsa etiket
+**gösterilmez**, kesilmiş/taşan metin olmaz. Sıra zaten soldan sağa paneldeki
+sırayla aynı.
+
+**Bitiş şartı:** tsc + jest (fon yolu geometrisi, harf, etiket sığma kuralı
+saf + testli) + emülatör. PM tablette D·C·D + iki fon + iki jaluzi + rüstik
+kurar ve ölçer:
+- Tuvalde ürün çipi yok, jaluziler görünür.
+- Duvarlar tülün altından seçiliyor, D/C harfleri doğru.
+- Fonlar inceliyor, rüstik noktaları tam görünüyor.
+- Paneldeki çiplerden değer girilince eksik sayısı düşüyor.
+
 ---
 
 ## 4. Store eylemleri
