@@ -75,7 +75,7 @@ import { TopBar } from './components/TopBar';
  * kalktı — ekran her zaman müşteri detayından `router.push('/measurement')`
  * ile açılıyor, seçili sipariş zaten `createOrder`/`selectOrder` tarafından
  * kuruluyor. Seçili sipariş yokken ekran hiç render edilmiyor (`app/
- * measurement.tsx`in `canOpenMeasurementScreen()` koruması, contract §8) —
+ * measurement.tsx`in `selectedOrder` koruması, contract §8) —
  * bu yüzden burada ayrıca bir "sipariş yoksa aç" savunması yok.
  *
  * **Geri düğmesi** (§5b: iPad'de TEK çıkış yolu). Bu ekrana her zaman

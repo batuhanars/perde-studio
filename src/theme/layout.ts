@@ -57,15 +57,6 @@ export const LAYOUT = {
    * `min`/`max` aynı oranda büyütüldü.
    */
   windowBox: { ratio: 390 / 1366, min: 270, max: 510 } satisfies RegionRule,
-  /**
-   * Hızlı Ölçü'nün "Otomatik Hesap" paneli (Sipariş Akışı Tur 2d, contract
-   * §10f: "320/1366 oranı, en az 260, en çok 360"). Sayılar `propertiesPanel`
-   * ile aynı ama AYRI bir bölge — contract'ın kendi uyarısı: "biri değişince
-   * öteki değişmemeli" (iki ekran birbirinden habersiz olmalı, tek bölgeyi
-   * paylaşmak ölçü ekranının panelini değiştirince Hızlı Ölçü'yü de sessizce
-   * etkiler).
-   */
-  autoCalcPanel: { ratio: 320 / 1366, min: 260, max: 360 } satisfies RegionRule,
 } as const;
 
 /**

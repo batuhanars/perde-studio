@@ -1,5 +1,5 @@
-import { useRouter } from 'expo-router';
-import { useState } from 'react';
+import { useFocusEffect, useRouter } from 'expo-router';
+import { useCallback, useRef, useState } from 'react';
 import { ScrollView, View } from 'react-native';
 
 import { AppText } from '../../components/ui/AppText';
@@ -24,17 +24,24 @@ interface CustomerDetailScreenProps {
  * `CustomersShell`i besliyor (bkz. o dosyanın JSDoc'u), `CustomersScreen`le
  * aynı gerekçe.
  *
- * **"+ Yeni Sipariş" artık sipariş OLUŞTURMAZ** (Tur 2c, contract §10d/1 —
- * Tur 1c-2'nin "hiçbir şey sormaz, anında oluşturur" davranışını ezer): mod
- * seçimi ekranına (`/new-order/<id>`) yönlendirir, sipariş orada seçilen moda
- * göre oluşur. Aynı davranış hem üst şeritten hem sipariş bölümünün boş
- * durumundan tetiklenir — ikisi de `handleAddOrder`.
+ * **"+ Yeni Sipariş" siparişi anında oluşturur ve ölçü ekranını açar**
+ * (Ölçü Modeli v2 Tur A, contract §3a — mod seçimi ekranı kalktı): `createOrder`
+ * sipariş seçili yapar, ardından `router.push('/measurement')`. Aynı davranış
+ * hem üst şeritten hem sipariş bölümünün boş durumundan tetiklenir — ikisi de
+ * `handleAddOrder`.
  *
- * **Var olan bir siparişe dokunmak** (`goToOrder`) MODA göre dallanır
- * (contract §10d/4): detaylı → `selectOrder` + ölçü ekranı (Tur 1c-2'nin
- * davranışı, aynen); hızlı → doğrudan `/quick-measurement/<id>` — hızlı
- * sipariş `selectedOrderId` hiç KURMAZ (contract §10i), o ekran kendi route
- * param'ından okur.
+ * **Çift dokunma tek sipariş oluşturur** (Sipariş Akışı §10e'nin kuralı,
+ * eskiden mod seçimi ekranındaydı). Senkron bir `useRef` bayrağı — ilk
+ * dokunuş `true`ya çeker, sonraki dokunuşlar yok sayılır. `debounce` gibi
+ * zaman tabanlı bir çözüm yerine bu tercih edildi çünkü gerçek risk zamanlama
+ * değil "ölçü ekranı açılmadan önce ikinci bir oluşturma çağrısı" — bayrak
+ * bunu kesin engelliyor. Eski ekran `router.replace` ile kapandığı için
+ * bayrağı sıfırlamaya gerek yoktu; bu ekran `push` ile arkada AYAKTA kalır,
+ * geri dönünce bir sonraki "Yeni Sipariş" çalışsın diye ekran odağa her
+ * dönüşünde bayrak sıfırlanır (`useFocusEffect`).
+ *
+ * **Var olan bir siparişe dokunmak** (`goToOrder`) her zaman `selectOrder` +
+ * ölçü ekranıdır.
  *
  * **Müşteri bulunamazsa** (deep link'le rastgele bir id, ya da Faz 0'ın
  * RAM-only gerçeği: uygulama yeniden açılınca müşteri gider) sınır durumu —
@@ -53,24 +60,29 @@ export function CustomerDetailScreen({ customerId }: CustomerDetailScreenProps) 
   // giriyor (cihazda görüldü, bu dosyanın ilk sürümünde) — kök neden bu.
   const orders = useMeasurementStore((state) => state.orders).filter((order) => order.customerId === customerId);
   const selectOrder = useMeasurementStore((state) => state.selectOrder);
+  const createOrder = useMeasurementStore((state) => state.createOrder);
   const [editOpen, setEditOpen] = useState(false);
+  const hasCreatedOrderRef = useRef(false);
+
+  useFocusEffect(
+    useCallback(() => {
+      hasCreatedOrderRef.current = false;
+    }, [])
+  );
 
   function goBack() {
     router.back();
   }
 
   function handleAddOrder() {
-    // Tur 2c, contract §10d/1: sipariş burada OLUŞMAZ, mod seçimine gidilir.
-    router.push(`/new-order/${customerId}`);
+    if (hasCreatedOrderRef.current) return; // çift dokunma: ikinci çağrı yok sayılır
+    hasCreatedOrderRef.current = true;
+
+    createOrder(customerId);
+    router.push('/measurement');
   }
 
   function goToOrder(orderId: string) {
-    const order = orders.find((candidate) => candidate.id === orderId);
-    if (order === undefined) return; // savunma: satırın kendi verisi listede olmalı
-    if (order.mode === 'quick') {
-      router.push(`/quick-measurement/${orderId}`);
-      return;
-    }
     selectOrder(orderId);
     router.push('/measurement');
   }

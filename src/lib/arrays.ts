@@ -28,11 +28,9 @@ export function preserveIdentity<T>(previous: readonly T[], next: T[]): T[] {
 
 /**
  * Bir diziyi gösterim sırasıyla aynı şekilde, 0..n-1 aralığında kesintisiz
- * yeniden numaralar (G1 denetimi, madde 2; G5a'da genişlik parçalarına,
- * Sipariş Akışı Tur 2a'da Hızlı Ölçü'nün grup/göz listelerine de
- * uygulanmak üzere genelleştirildi — bu yüzden `measurementStore.ts`
- * (oda/pencere) ve `quickMeasurement.ts` (grup/göz) İKİSİ de buradan
- * kullanır, kopyalanmaz).
+ * yeniden numaralar (G1 denetimi, madde 2; G5a'da genişlik parçalarına
+ * de uygulanmak üzere genelleştirildi — `measurementStore.ts` oda/pencere/
+ * parça listelerinde buradan kullanır, kopyalanmaz).
  *
  * Neden gerekli: `sortIndex` isterler §5'in sıralama alanı, Faz 1'de
  * SQLite'a yazılıp imalat föyünün satır sırasını belirleyecek. Diziden bir

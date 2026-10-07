@@ -680,10 +680,10 @@ temiz.
 
 ## Tur A — Hızlı Ölçü ve mod seçimi kalkar (contract §3a, §4, §5)
 
-- [ ] "Yeni Sipariş" → `createOrder(customerId)` → doğrudan `/measurement`, çift dokunma tek sipariş
-- [ ] `Order` tek tip; `OrderMode`/`QuickOrder`/`QuickGroup`/`QuickPane` ve Hızlı Ölçü eylemleri silindi
-- [ ] `app/new-order`, `app/quick-measurement`, `src/screens/newOrder`, `src/screens/quickMeasurement`, `quickMeasurement.ts` silindi
-- [ ] tsc temiz · jest geçiyor · emülatörde denendi
+- [x] "Yeni Sipariş" → `createOrder(customerId)` → doğrudan `/measurement`, çift dokunma tek sipariş
+- [x] `Order` tek tip; `OrderMode`/`QuickOrder`/`QuickGroup`/`QuickPane` ve Hızlı Ölçü eylemleri silindi
+- [x] `app/new-order`, `app/quick-measurement`, `src/screens/newOrder`, `src/screens/quickMeasurement`, `quickMeasurement.ts` silindi
+- [x] tsc temiz · jest geçiyor · emülatörde denendi
 
 ## Tur B — Pencere modeli (contract §2, §2a/1, §2b, §3b–§3e)
 
