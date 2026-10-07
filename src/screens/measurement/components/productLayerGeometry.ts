@@ -1,4 +1,4 @@
-import type { CurtainSide, Measurement, MechanicalProductType, ProductLayer, WidthSegment } from '../../../domain/types';
+import type { CurtainSide, Measurement, ProductLayer, WidthSegment } from '../../../domain/types';
 
 /** Pencere gövdesinin piksel dikdörtgeni (tuval koordinatlarında). */
 export interface BodyRect {
@@ -122,17 +122,35 @@ export function labelFits(label: string, space: number): boolean {
 }
 
 /**
- * Mekanik kutuların oranları — **tasarımın kendi örneklerinden**, her tip
- * kendi örneğinden (CLAUDE.md kural 8): `stor` `150/320` geniş, `96/250`
- * yüksek (tasarım satır 139-141); `plise` `140/240`, `112/214` (satır
- * 205-207). `jaluzi` stor kutusunun ölçüsünü kullanır (§3g), yalnız yatay
- * çizgiler ekler.
+ * Mekanik kutunun dilim içi yerleşimi (Ölçü Modeli v2 §3g-3). PM değerleri,
+ * tasarımda karşılığı yok: kâğıtta mekanik (özellikle jaluzi) camın içini
+ * büyük ölçüde dolduran, yukarıdan sarkan bir kutu. Çizilen boyut gerçek
+ * ölçüyü yansıtmaz (ölçü panelde); amaç tipi ve sırayı okutmak. Eski tasarım
+ * kutu oranları (`150/320` …) cam diliminde ince ve silik kalıyordu, bu
+ * yüzden mekanik yerleşimde kullanılmıyor.
  */
-const BOX_RATIOS: Record<MechanicalProductType, { width: number; height: number }> = {
-  stor: { width: 150 / 320, height: 96 / 250 },
-  jaluzi: { width: 150 / 320, height: 96 / 250 },
-  plise: { width: 140 / 240, height: 112 / 214 },
-};
+/** Yatay boşluk: her yanda dilim genişliğinin %6'sı (en az `MECHANICAL_MIN_SIDE_GAP_DP`). */
+export const MECHANICAL_SIDE_GAP_RATIO = 0.06;
+export const MECHANICAL_MIN_SIDE_GAP_DP = 4;
+/** Kutunun üstü: gövde üstü + gövde yüksekliğinin %6'sı. */
+export const MECHANICAL_TOP_GAP_RATIO = 0.06;
+/** Kutu yüksekliği: gövde yüksekliğinin %60'ı. */
+export const MECHANICAL_HEIGHT_RATIO = 0.6;
+
+/** Dilimdeki kutunun geometrisi: yatay boşlukla daralmış, gövdenin üstünden sarkan kutu. */
+export function mechanicalBox(
+  slice: { left: number; width: number },
+  body: BodyRect
+): { x: number; y: number; width: number; height: number } {
+  const bodyHeight = body.bottom - body.top;
+  const gap = Math.max(slice.width * MECHANICAL_SIDE_GAP_RATIO, MECHANICAL_MIN_SIDE_GAP_DP);
+  return {
+    x: slice.left + gap,
+    y: body.top + bodyHeight * MECHANICAL_TOP_GAP_RATIO,
+    width: Math.max(slice.width - 2 * gap, 0),
+    height: bodyHeight * MECHANICAL_HEIGHT_RATIO,
+  };
+}
 
 /**
  * Mekaniklerin yerleşebileceği yatay alan (§3g): ilk `glass` parçanın
@@ -178,8 +196,8 @@ export function equalSlice(
  *   kenara, sağ fon sağ kenara yaslı. Oran gövdenin dp genişliğine uygulanır
  *   (parça çizimi orantısız olsa bile).
  * - Mekanikler: `mechanicalExtent` alanı mekanik sayısı kadar eşit dilime
- *   bölünür, her biri kendi diliminde bugünkü kutu oranlarıyla ortalanır.
- *   Ürün ölçüsü çizim boyutunu değiştirmez.
+ *   bölünür, her biri kendi diliminde `mechanicalBox` ile yerleşir. Ürün
+ *   ölçüsü çizim boyutunu değiştirmez.
  *
  * Piksel çalışır — çağıran `WindowFrame` ölçülmüş tuval koordinatlarını
  * verir. Gövde ölçülmemişse (ilk kare) boş liste döner.
@@ -233,19 +251,13 @@ export function productLayerPlacements(
     } else {
       const slice = equalSlice(extent, mechanicalLayers.length, mechanicalIndex);
       mechanicalIndex += 1;
-      const ratios = BOX_RATIOS[layer.type];
-      const width = slice.width * ratios.width;
-      const height = bodyHeight * ratios.height;
       mechanicals.push({
         id: layer.id,
         type: layer.type,
         shape: 'box',
         hasRustik: false,
         labelSpace: slice.width,
-        x: slice.left + (slice.width - width) / 2,
-        y: body.top + (bodyHeight - height) / 2,
-        width,
-        height,
+        ...mechanicalBox(slice, body),
       });
     }
   }

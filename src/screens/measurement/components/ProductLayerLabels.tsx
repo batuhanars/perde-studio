@@ -8,7 +8,7 @@ const LABEL_TOP_OFFSET = 6;
 
 interface ProductLayerLabelsProps {
   placements: readonly LayerPlacement[];
-  /** Katman id → panel etiketi ("Sol Fon", "Stor 2" …) — `productLayerLabels`ten. */
+  /** Katman id → kısa tip adı ("Fon", "Stor" …) — `productTypeLabel`den; numara/taraf yok (§3g-3). */
   labels: ReadonlyMap<string, string>;
 }
 

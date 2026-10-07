@@ -5,7 +5,7 @@ import { type LayoutChangeEvent, Pressable, View } from 'react-native';
 import type { Rect } from '../../../components/shared/keypadPosition';
 import { AppText } from '../../../components/ui/AppText';
 import { formatMeasurement, segmentDisplayWeights, segmentLabel, segmentLetter, totalWidth } from '../../../domain/measurement';
-import { productLayerLabels } from '../../../domain/product';
+import { productTypeLabel } from '../../../domain/product';
 import type { CurtainSide, Window } from '../../../domain/types';
 import { SELECTION_INSET_RATIO, TOUCH } from '../../../theme/layout';
 import { HEIGHT_COLUMN_WIDTH, LETTER_ROW_HEIGHT, SLOT_DP, windowFrameHeight, windowWidthUnits } from '../../../theme/windowWidth';
@@ -154,9 +154,9 @@ export function WindowFrame({
   // (contract §7i: parçası silinmiş, nereye çizileceği bilinmiyor).
   const body = { left: bodyLeft, top: bodyTop, right: bodyRight, bottom: bodyBottom };
   const layerPlacements = productLayerPlacements(win.productLayers, win.widthSegments, segmentRanges, body, total);
-  const layerLabels = new Map(
-    productLayerLabels(win.productLayers).map((label, index) => [win.productLayers[index].id, label] as const)
-  );
+  // Tuvalde KISA tip adı (Tül, Fon, Stor ...): sıra soldan sağa panelle aynı
+  // olduğu için numara ve taraf gerekmez (§3g-3/1); panel tam etiketi gösterir.
+  const layerLabels = new Map(win.productLayers.map((layer) => [layer.id, productTypeLabel(layer.type)] as const));
 
   // Seçim çerçevesinin dp payı — oran × kutunun GERÇEK genişliği (`boxWidth`,
   // ölçekli, sabit değil), Kural 7'ye uygun.

@@ -5,6 +5,7 @@ import {
   fonOutline,
   fonPanelWidthRatio,
   labelFits,
+  mechanicalBox,
   mechanicalExtent,
   productLayerPlacements,
   rustikCenters,
@@ -127,38 +128,37 @@ describe('productLayerPlacements', () => {
     expect(panel.hasRustik).toBe(true);
   });
 
-  it('mekanikler cam aralığında eşit dilimde, kutu oranlarıyla ortalı; soldan sağa sıra', () => {
+  it('mekanikler cam aralığında eşit dilimde; %6 yan boşluk, %6 üst, %60 yükseklik (§3g-3); soldan sağa sıra', () => {
     const result = productLayerPlacements(
-      [mechanical('s1', 'stor'), mechanical('j1', 'jaluzi'), mechanical('s2', 'stor')],
+      [mechanical('s1', 'stor'), mechanical('j1', 'jaluzi'), mechanical('p1', 'plise')],
       SEGMENTS,
       RANGES,
       BODY,
       240
     );
 
-    // Alan 50..350, üç dilim 100'er dp.
-    expect(result.map((placement) => placement.id)).toEqual(['s1', 'j1', 's2']);
+    // Alan 50..350, üç dilim 100'er dp; gövde yüksekliği 200.
+    expect(result.map((placement) => placement.id)).toEqual(['s1', 'j1', 'p1']);
     result.forEach((placement, index) => {
-      const sliceLeft = 50 + index * 100;
-      expect(placement.x + placement.width / 2).toBeCloseTo(sliceLeft + 50);
-      expect(placement.width).toBeCloseTo(100 * (150 / 320));
-      expect(placement.height).toBeCloseTo(200 * (96 / 250));
-      expect(placement.y + placement.height / 2).toBeCloseTo(100 + 100); // gövdenin dikey ortası
+      expect(placement.x).toBeCloseTo(50 + index * 100 + 6); // %6 × 100
+      expect(placement.width).toBeCloseTo(100 - 12);
+      expect(placement.y).toBeCloseTo(100 + 12); // gövde üstü + %6 × 200
+      expect(placement.height).toBeCloseTo(120); // %60 × 200
     });
   });
 
-  it('plise kendi kutu oranını kullanır; jaluzi stor ile aynı ölçüde', () => {
-    const [plise, jaluzi] = productLayerPlacements(
-      [mechanical('p', 'plise'), mechanical('j', 'jaluzi')],
+  it('tüm mekanik tipleri aynı kutuyu kullanır (doku farklı, boyut aynı)', () => {
+    const [stor, jaluzi, plise] = productLayerPlacements(
+      [mechanical('a', 'stor'), mechanical('b', 'jaluzi'), mechanical('c', 'plise')],
       SEGMENTS,
       RANGES,
       BODY,
       240
     );
 
-    expect(plise.width).toBeCloseTo(150 * (140 / 240));
-    expect(plise.height).toBeCloseTo(200 * (112 / 214));
-    expect(jaluzi.width).toBeCloseTo(150 * (150 / 320));
+    expect(stor.height).toBe(jaluzi.height);
+    expect(jaluzi.height).toBe(plise.height);
+    expect(stor.width).toBeCloseTo(plise.width);
   });
 
   it('ürün ölçüsü çizim boyutunu değiştirmez (fon genişliği hariç)', () => {
@@ -221,6 +221,15 @@ describe('labelFits (§3g-2 şekil etiketi)', () => {
   it('daha uzun etiket daha geniş alan ister', () => {
     expect(labelFits('Stor 1', 70)).toBe(true);
     expect(labelFits('Jaluzi 12', 70)).toBe(false);
+  });
+});
+
+describe('mechanicalBox yan boşluk', () => {
+  it('çok dar dilimde yan boşluk en az 4dp', () => {
+    const box = mechanicalBox({ left: 0, width: 40 }, BODY);
+
+    expect(box.x).toBe(4); // %6 × 40 = 2,4 < 4
+    expect(box.width).toBe(32);
   });
 });
 
