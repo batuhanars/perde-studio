@@ -468,6 +468,40 @@ kurar ve ölçer:
 - Fonlar inceliyor, rüstik noktaları tam görünüyor.
 - Paneldeki çiplerden değer girilince eksik sayısı düşüyor.
 
+### 3g-3. Tur C-e: perde adları ve belirgin mekanik (sahibi kararı 2026-10-07)
+
+**Sahibinin tablette gördüğü:** fonun adı dar panelde gizleniyor (§3g-2'nin
+sığma kuralı). Mekanikler cam diliminin içinde ince, uzun ve silik birer kutu.
+Kâğıtta jaluzi camın içini büyük ölçüde dolduran, yatay çizgili bir kutu
+(Ali Zengi föyü: "180 · jaluzi", "160-160 · M.Cam jaluzi").
+
+1. **Tuval etiketi kısa tip adı:** `productTypeLabel` → "Tül", "Fon", "Stor",
+   "Jaluzi", "Plise". §3g-2'deki "panelle aynı metin" kuralı (Sol Fon,
+   Jaluzi 2) tuval için geçersiz, panel aynen kalır.
+   - Sıra soldan sağa panelle aynı olduğu için numaraya gerek yok.
+   - Sığma kuralı (`labelFits`) kalır: kısa adla pratikte hep sığar, sığmazsa
+     yine gösterilmez.
+   - Fonda etiket, üst kenarın hemen altında ortalı durur, rüstik noktalarının
+     arasında.
+2. **Mekanik kutu belirgin olur.** Dilim içi yerleşim:
+   - Yatay boşluk her yanda dilim genişliğinin **%6**'sı (en az 4dp). Kutu
+     genişliği dilim − 2 × boşluk.
+   - Üst = gövde üstü + gövde yüksekliğinin **%6**'sı.
+   - Kutu yüksekliği = gövde yüksekliğinin **%60**'ı. Mekanik perde yukarıdan
+     sarkar.
+   - Eski `widthRatio`/`heightRatio` (tasarım kutu oranları) mekanik yerleşimde
+     kullanılmaz.
+   - Doku ve renkler aynı: stor dolgulu, jaluzi %10 aralıklı yatay çizgi,
+     plise 45° tarama.
+   - Oranlar PM değeri (tasarımda yok), adlandırılmış sabitler, JSDoc'ta
+     gerekçesi: "kâğıtta mekanik camın içini dolduruyor".
+   - Çizilen boyut gerçek ölçüyü yansıtmaz, ölçü panelde.
+
+**Bitiş şartı:** tsc + jest (mekanik yerleşim yeni oranlarla, etiket metni) +
+emülatör. PM tablette D·C·D + 2 fon + stor + jaluzi + plise kurar:
+- Her şeklin üstünde adı var.
+- Üç mekanik camın içinde belirgin, okunuyor.
+
 ---
 
 ## 4. Store eylemleri

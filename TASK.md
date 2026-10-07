@@ -731,6 +731,12 @@ temiz.
 - [x] Şekil etiketi panelle aynı metin, sığmazsa gösterilmez
 - [x] tsc temiz · jest geçiyor · emülatörde denendi
 
+### Tur C-e — Perde adları ve belirgin mekanik (contract §3g-3)
+
+- [ ] Tuvalde kısa tip adı (Tül, Fon, Stor, Jaluzi, Plise); fonda üst kenar altında ortalı
+- [ ] Mekanik kutu: yan boşluk %6 (≥4dp), üst %6, yükseklik gövdenin %60'ı; adlandırılmış sabitler
+- [ ] tsc temiz · jest geçiyor · emülatörde denendi
+
 ## Tur D — Not (contract §3h, §4 `setNote`)
 
 - [ ] `note: string | null` → `Window`, `WidthSegment`, üç ürün tipi; `setNote` + `normalizeOptionalText`
