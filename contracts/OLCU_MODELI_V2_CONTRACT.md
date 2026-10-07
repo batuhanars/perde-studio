@@ -570,6 +570,96 @@ jaluzi + plise kurar:
 - Üç mekanik etiketi yatay okunuyor, pencere tuvale sığıyor.
 - Tül çiplerine değer yazılınca eksik sayısı değişmiyor.
 
+### 3g-5. Tur C-g: mekanikler tür başına satır (sahibi onayı 2026-10-07)
+
+**Sorun.** Bütün mekanikler cam aralığında tek sırada eşit dilime bölünüyor.
+Stor + jaluzi + plise + bir stor daha eklenince pencere yatayda çok uzuyor
+(§3g-4/2) ve aynı tür ürünler birbirinden ayrılıyor.
+
+**Karar (sahibi).** Aynı türdeki mekanikler **yan yana**, farklı türler **alt
+alta** durur. Pencere bunun için **dikeyde** büyür.
+
+**1. Veri değişmez.** `productLayers` ve §2a/4 (eklenme sırası, tipe göre
+gruplama yok) aynen kalır. Satırlara ayırma **yalnızca çizimde** yapılır,
+ekleme sırasından türetilir. Sağ paneldeki sıra ve etiketler ("Stor 1,
+Jaluzi 1, Stor 2") değişmez. Store'a yeni eylem eklenmez, geri al
+geçmişinde değişiklik olmaz.
+
+**2. Satırlar.** Saf fonksiyon `mechanicalRows(layers)`, tür başına bir satır
+döner:
+- Satır sırası, o türün `productLayers` içinde **ilk göründüğü** sıradır.
+  Örnek: Stor, Jaluzi, Stor → 1. satır `[Stor 1, Stor 2]`, 2. satır `[Jaluzi 1]`.
+- Satır içinde soldan sağa sıra o türün kendi eklenme sırasıdır.
+- Mekanik yoksa boş dizi döner. En fazla 3 satır olur (stor, jaluzi, plise).
+- Testli: boş liste, tek tür, karışık sıra, üç tür.
+
+**3. Yatay yerleşim.** Her satır mekanik alanını (`mechanicalExtent`, cam
+aralığı) **kendi** mekanik sayısı kadar eşit dilime böler. Kutunun dilim içi
+yan boşluğu §3g-3'teki gibidir (%6, en az 4dp).
+`requiredDrawWidth`/`windowWidthUnits` artık toplam mekanik sayısını değil
+**en kalabalık satırın** sayısını kullanır: cam aralığı ≥ `max satır sayısı ×
+MECH_SLOT_DP`. `mechanicalCount` bu anlamla yeniden adlandırılır ya da yerine
+yeni bir fonksiyon gelir. Aynı kavram iki isimle dolaşmaz. Testli: Stor+Jaluzi+Plise
+(her satırda 1) için gereken genişlik, tek mekaniğin gerektirdiğiyle aynıdır.
+
+**4. Dikey yerleşim.** `H0`, bugünkü taban gövde yüksekliğidir (satır sayısı
+≤ 1 iken çizilen gövde).
+
+- **Satır sayısı 0 ya da 1 iken hiçbir şey değişmez:** üst boşluk %6, kutu
+  %60 (§3g-3).
+- **Satır sayısı r ≥ 2 iken:**
+  - Üst boşluk `0,06 × H0`.
+  - Her satırın kutu yüksekliği `MECHANICAL_ROW_HEIGHT_RATIO = 0,36` × `H0`.
+  - Satırlar arası boşluk `MECHANICAL_ROW_GAP_RATIO = 0,04` × `H0`.
+  - Son satırın altında tül şeridi kalır: `TUL_STRIP_RATIO = 0,34` × `H0`.
+    Bugünkü 1 − 0,06 − 0,60 ile aynı değer.
+  - Gövde yüksekliği = `H0 × (0,06 + r × 0,36 + (r − 1) × 0,04 + 0,34)`.
+    r = 2 için `1,16 × H0`, r = 3 için `1,56 × H0`.
+  - Oranlar PM değeridir, tasarımda karşılıkları yok. Hepsi adlandırılmış
+    sabit olur, gerekçeleri JSDoc'ta yazılır: "satır kutusu dikey 'JALUZİ'
+    etiketine ve not işaretine yetecek yükseklikte, pencere iki katına
+    çıkmasın".
+  - Saf fonksiyon `bodyHeightFactor(rowCount)`: 0 ve 1 için `1`, 2 için
+    `1,16`, 3 için `1,56`. Testli.
+- Gövdenin büyümesi pencere çerçevesinin yüksekliğine **eklenir**. Harf, sayı
+  ve stub şeritleri aynı kalır.
+- `windowFrameHeight` pencereyi de alır, imzası `windowFrameHeight(win,
+  baseBoxDp)` olur. Yükseklik **tek yerde** hesaplanır, `windowWidthUnits`teki
+  desen burada da kullanılır. Çizim (`WindowFrame`), isabet testi, içerik
+  boyutu ve görünüme getirme (`useCanvasViewport`, `windowLayoutGeometry`) bu
+  fonksiyonu **pencere başına** çağırır. Bugün hepsine verilen tek ortak
+  yükseklik kalkar.
+- Gövde ile birlikte dikeyde uzayanlar: tül ve fonlar (tam gövde), sol/sağ
+  yükseklik sütunları (`bodyHeight` zaten prop olarak geliyor), duvar
+  dolguları ve çerçeve. Yükseklik çipleri yine sütunun ortasında durur.
+- Tül etiketi (`tulLabelTop`), **son** satırın bittiği hizanın altındaki tül
+  şeridinin ortasına iner.
+- Uzayan pencere alt komşusuna binebilir. Bu kabul edilmiş bir durumdur, §3e-2/5 ile
+  aynı. `nextWindowPosition` değişmez (pencereler yan yana diziliyor).
+
+**5. Etiket ve not işareti.** Kutu başına bugünkü kurallar geçerlidir:
+`labelOrientation` ve §3h'deki ürün işareti yerleşimi kutunun kendi
+geometrisinden hesaplanır. Ek kural yok. Satır kutusu yüksekliğinde dikey
+"JALUZİ" ve not işareti sığıyor mu, bunu dev testte gösterir: `H0` en dar
+ekrandaki değerle, yani `windowBox.min` 270'ten hesaplanır.
+
+**6. OLMAYACAK.** Satır sırasını elle değiştirme, satırlar için ayrı ölçü,
+mekaniği tuvalde sürükleme. Ustaya gidecek soru (aynı camda stor ve jaluzi
+birlikte mi takılıyor, yoksa ikisinden biri mi seçiliyor) bu turu **bloklamaz**.
+Cevap "seçenek" çıkarsa çizim değişmez, fiyat turunda ele alınır.
+
+**Bitiş şartı:** tsc + jest (`mechanicalRows`, `bodyHeightFactor`, satırlı
+yerleşim, en kalabalık satıra göre genişlik, pencere başına çerçeve yüksekliği,
+tül etiketi) + emülatör. PM tablette şunları kurar ve ölçer:
+- D·C·D + Stor + Jaluzi + Stor: iki satır, üstte iki stor yan yana, altta jaluzi
+  tam cam aralığında. Pencere dikeyde ~1,16 kat, yatayda iki stora göre.
+- \+ Plise: üç satır, gövde ~1,56 kat. Yükseklik sütunları ve fonlar gövdeyle
+  birlikte uzuyor.
+- Uzun pencereye dokununca alt kısmında da seçiliyor (isabet testi). Seçince
+  görünüme getirme tamamını gösteriyor.
+- Jaluziyi silince pencere 1 satıra, tek satırda bugünkü boyuna dönüyor.
+- Panel sırası ve etiketleri değişmedi, geri al / ileri al çalışıyor.
+
 ---
 
 ## 4. Store eylemleri
@@ -637,6 +727,8 @@ Her tur ayrı commit, sırayla. Bir tur bitmeden sonraki açılmaz.
 - **Tur C — ürünler** (§2'nin ürün tipleri, §2a/2–7, §2b'nin ürün kısmı, §3f–§3g).
 - **Tur D — not** (§3h, §4'ün `setNote` satırı). Tur C bitmeden açılmaz, çünkü
   ürün tipleri Tur C'de oluşuyor.
+- **Tur C-g — mekanikler tür başına satır** (§3g-5). Tur D'den sonra açıldı
+  (sahibi onayı 2026-10-07), §6a cihaz doğrulamasından önce biter.
 
 **Her turun bitiş şartı (üçü birden, CLAUDE.md "doğrulandı" tanımı):**
 
