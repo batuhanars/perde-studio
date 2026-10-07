@@ -182,6 +182,55 @@ gelir.
 - Sil ve yukarı/aşağı taşıma **bugünkü gibi** kalır.
 - Panel sayı kutusu tutmaz (F0-10): satır değeri salt okunur, düzenleme tuvalde.
 
+### 3c-2. Tur B-e: sağ panel bölümleri açılıp kapanır (sahibi onayı 2026-10-07)
+
+**Cihazda bulunan.** SM-X210'da 23 parçalı pencerede parça listesi paneli
+aşağı uzattı. "+ Cam" ekranın altına kaydı, her eklemede panel kaydırılmak
+zorunda kaldı. "Perdeler" bölümü görünmez oldu. Kış bahçesi işinde doğrudan
+yavaşlatır. Panel listesi sayı tutmaz (F0-10), sadece sırala / sil / tip çevir
+için var. Bu yüzden gizlemek bilgi kaybettirmez.
+
+**Panelin yeni sırası** (seçili pencere):
+
+1. Başlık: "Pencere N" + sil (değişmedi).
+2. **Genişlik Parçaları** bölüm başlığı. Dokununca liste açılır/kapanır. Başlık
+   satırı:
+   - Solda "GENİŞLİK PARÇALARI · 23" (parça sayısı).
+   - Eksik genişlik varsa "· 18 eksik", eksik ölçü tonunda. Yalnız bu bölümün
+     genişlikleri sayılır, yükseklikler sayılmaz. 0 ise yazılmaz.
+   - Sağda bugünkü "tuvalden düzenle" ipucu ve bir ok (açık: yukarı, kapalı:
+     aşağı). Mevcut `Icon` bileşeni kullanılır.
+   - Dokunma hedefi tüm satır, en az 44pt.
+   - `accessibilityLabel`: "Parçaları göster" / "Parçaları gizle".
+3. **Her zaman görünen** satırlar, bölüm kapalıyken de: "+ Duvar" / "+ Cam"
+   butonları, altında **Toplam** satırı. Bugün listenin altındaydılar, artık
+   listenin **üstünde**. Böylece liste açıkken de 23 parça eklenirken panel
+   kaydırılmaz.
+4. Parça listesi (açıksa). Satırlar bugünkü gibi.
+5. **Perdeler** bölüm başlığı, aynı desen: "PERDELER · n", ok, dokununca aç/kapat.
+6. **"+ Perde Ekle" her zaman görünür**, perde listesinin üstünde.
+7. Perde listesi (açıksa).
+
+**Açık/kapalı durumu:**
+- Yalnız arayüz durumu. Store'a, geri al/ileri al geçmişine ve sipariş
+  verisine **girmez**.
+- Pencere başına tutulur. Başka pencereye geçip dönünce o pencerenin son seçimi
+  korunur, oda değişince sıfırlanabilir.
+- **Başlangıç değeri** pencere ilk kez panelde gösterildiğinde belirlenir:
+  parça sayısı **≤ 5 ise açık, ≥ 6 ise kapalı**. Perdeler her zaman açık başlar.
+- Çalışırken parça sayısı 6'yı geçse bile liste kendiliğinden **kapanmaz**
+  (kullanıcının gözünün önünde kaybolmasın). Kural yalnız başlangıçta uygulanır.
+- Eşik (5) adlandırılmış bir sabit olur, JSDoc'ta gerekçesiyle yazılır.
+
+**Değişmeyen:** panelin kendisi yine kaydırılabilir. Satır davranışları ve
+etiketler aynı. Tuval aynı.
+
+**Bitiş şartı:** tsc + jest (başlangıç değeri kuralı ve özet metni saf
+fonksiyon + test) + emülatör: 3 parça açık başlar; 23 parçalı pencere seçilince
+kapalı başlar; kapalıyken "+ Cam" kaydırmadan art arda çalışır ve başlıktaki
+sayılar artar; aç/kapat geri al geçmişine girmez. PM tablette 23 cam ekler, bir
+kez bile panel kaydırılmamalı.
+
 ### 3d. Yükseklik
 
 - Tuvalde iki ölçü çipi: **sol** kenarın yanında `leftHeight`, **sağ** kenarın
@@ -425,6 +474,8 @@ Her tur ayrı commit, sırayla. Bir tur bitmeden sonraki açılmaz.
   Ürünlere bu turda **dokunulmaz**. `ProductPosition` ve
   `reconcileProductLayers` Tur C'ye kadar olduğu gibi çalışır, parça kimlikleri
   değişmediği için köprü gerekmez. §2a/8'in ürün yarısı Tur C'nin işi.
+- **Tur B-e — panel bölümleri** (§3c-2). Tur C'den önce: Tur C "Perdeler"
+  bölümüne satır ekleyecek, yapı önce kurulur.
 - **Tur C — ürünler** (§2'nin ürün tipleri, §2a/2–7, §2b'nin ürün kısmı, §3f–§3g).
 - **Tur D — not** (§3h, §4'ün `setNote` satırı). Tur C bitmeden açılmaz, çünkü
   ürün tipleri Tur C'de oluşuyor.

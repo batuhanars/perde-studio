@@ -704,6 +704,14 @@ temiz.
 - [x] tsc temiz · jest geçiyor · emülatörde 3 / 5 / 23 parça denendi
 - [x] 3e-2 düzeltmesi: gerçek taban kutu genişliği
 
+### Tur B-e — Panel bölümleri açılıp kapanır (contract §3c-2)
+
+- [ ] "Genişlik Parçaları" ve "Perdeler" başlıkları dokununca aç/kapat; başlıkta sayı + eksik özeti
+- [ ] "+ Duvar / + Cam" + Toplam ve "+ Perde Ekle" listenin üstünde, her zaman görünür
+- [ ] Başlangıç: ≤5 parça açık, ≥6 kapalı (saf fonksiyon + test); çalışırken kendiliğinden kapanmaz
+- [ ] Aç/kapat store'a ve geri al geçmişine girmez
+- [ ] tsc temiz · jest geçiyor · emülatörde denendi
+
 ## Tur C — Ürünler (contract §2, §2a/2–8, §3f–§3g)
 
 - [ ] `ProductLayer` ayrımlı birleşimi (tül / fon / mekanik); `kornis`, `toplama`, `ProductPosition`, `PositionScheme` silindi
