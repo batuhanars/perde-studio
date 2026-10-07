@@ -1,6 +1,10 @@
 import { useRef, useState } from 'react';
 import { ScrollView, View } from 'react-native';
 
+import { NumericKeypad } from '../../../components/shared/NumericKeypad';
+import type { Rect } from '../../../components/shared/keypadPosition';
+import { hasOwnSize, productLayerLabels } from '../../../domain/product';
+import type { Measurement } from '../../../domain/types';
 import { useMeasurementStore } from '../../../store/measurementStore';
 import { initialSegmentsOpen } from './panelSections';
 import { ProductPicker } from './ProductPicker';
@@ -37,10 +41,22 @@ export function PropertiesPanel() {
   const addFon = useMeasurementStore((state) => state.addFon);
   const addMechanical = useMeasurementStore((state) => state.addMechanical);
   const toggleRustik = useMeasurementStore((state) => state.toggleRustik);
+  const setProductSize = useMeasurementStore((state) => state.setProductSize);
+  const commitEditingRoomName = useMeasurementStore((state) => state.commitEditingRoomName);
   const removeProductLayer = useMeasurementStore((state) => state.removeProductLayer);
   const setSegmentKind = useMeasurementStore((state) => state.setSegmentKind);
 
   const [pickerOpen, setPickerOpen] = useState(false);
+  // Panelden açılan ürün ölçüsü tuş takımı (§3g-2/1): tuvaldeki pencere/parça
+  // ölçülerinin tuş takımından ayrı, yalnız bu component'e ait geçici UI durumu.
+  const [productField, setProductField] = useState<{
+    windowId: string;
+    layerId: string;
+    axis: 'width' | 'height';
+    rect: Rect;
+    label: string;
+    currentValue: Measurement;
+  } | null>(null);
   // Kullanıcının açıkça yaptığı seçimler (state) ve ilk gösterimde sabitlenen
   // başlangıç değerleri (ref): başlangıç bir kez yazılır, yeniden hesaplanmaz.
   const [sectionChoices, setSectionChoices] = useState<Record<string, { segments?: boolean; products?: boolean }>>({});
@@ -86,6 +102,24 @@ export function PropertiesPanel() {
           open={productsOpen}
           onToggleOpen={() => toggleSection('products', productsOpen)}
           onOpenPicker={() => setPickerOpen(true)}
+          editingProductField={
+            productField?.windowId === selectedWindow.id ? { layerId: productField.layerId, axis: productField.axis } : null
+          }
+          onSelectProductSize={(layerId, axis, rect) => {
+            const index = selectedWindow.productLayers.findIndex((candidate) => candidate.id === layerId);
+            const layer = selectedWindow.productLayers[index];
+            if (layer === undefined || !hasOwnSize(layer)) return;
+            // Tuş takımı açma açık oda adı düzenlemesini kapatır (G10l-2).
+            commitEditingRoomName();
+            setProductField({
+              windowId: selectedWindow.id,
+              layerId,
+              axis,
+              rect,
+              label: `${productLayerLabels(selectedWindow.productLayers)[index]} · ${axis === 'width' ? 'Genişlik' : 'Yükseklik'}`,
+              currentValue: layer[axis],
+            });
+          }}
           onToggleRustik={(layerId) => toggleRustik(selectedWindow.id, layerId)}
           onRemoveLayer={(layerId) => removeProductLayer(selectedWindow.id, layerId)}
         />
@@ -99,6 +133,17 @@ export function PropertiesPanel() {
           onAddMechanical={(type) => addMechanical(selectedWindow.id, type)}
         />
       </ScrollView>
+
+      {productField && (
+        <NumericKeypad
+          key={`${productField.windowId}-${productField.layerId}-${productField.axis}`}
+          fieldLabel={productField.label}
+          currentValue={productField.currentValue}
+          fieldRect={productField.rect}
+          onSubmit={(value) => setProductSize(productField.windowId, productField.layerId, productField.axis, value)}
+          onClose={() => setProductField(null)}
+        />
+      )}
     </View>
   );
 }

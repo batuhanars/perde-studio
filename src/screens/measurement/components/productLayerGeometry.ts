@@ -25,6 +25,12 @@ export interface LayerPlacement {
   side?: CurtainSide;
   /** Yalnız fonda: köşelerde rüstik noktaları çizilsin mi. */
   hasRustik: boolean;
+  /**
+   * Şekil etiketinin yayılabileceği genişlik: panelde şeklin kendisi,
+   * mekanikte KENDİ DİLİMİ (kutudan geniş). Etiket buna sığmıyorsa
+   * gösterilmez (`labelFits`).
+   */
+  labelSpace: number;
   x: number;
   y: number;
   width: number;
@@ -44,6 +50,75 @@ export const FON_MAX_WIDTH_RATIO = 0.5;
 export function fonPanelWidthRatio(fonWidth: Measurement, total: Measurement): number {
   if (fonWidth === null || total === null || total <= 0) return FON_UNKNOWN_WIDTH_RATIO;
   return Math.min(fonWidth / total, FON_MAX_WIDTH_RATIO);
+}
+
+/** Fon panelinin alt genişliğinin üst genişliğine oranı (§3g-2/2): PM değeri, tasarımda yok. Kâğıt çizimlerinde fon aşağı doğru inceliyor, yarıya inmesi okunur bir eğim veriyor. */
+export const FON_BOTTOM_WIDTH_RATIO = 0.5;
+
+/** İç kenar Bézier'inin kontrol noktasının yüksekliği (panel yüksekliği oranı): kenar önce dik iner, sonra içe döner. */
+const FON_CURVE_CONTROL_HEIGHT_RATIO = 0.5;
+
+export interface Point {
+  x: number;
+  y: number;
+}
+
+/**
+ * Fon panelinin yolu (§3g-2/2): üst kenar tam panel genişliği, DIŞ kenar
+ * (pencere kenarı tarafı) düz iner, İÇ kenar üst iç köşeden alt uca ikinci
+ * derece Bézier ile içe çekilir; alt genişlik = üst × `FON_BOTTOM_WIDTH_RATIO`.
+ * Sağ fon sol fonun aynasıdır.
+ *
+ * Yol: `topOuter → topInner → (control) bottomInner → bottomOuter → kapat`.
+ */
+export interface FonOutline {
+  topOuter: Point;
+  topInner: Point;
+  control: Point;
+  bottomInner: Point;
+  bottomOuter: Point;
+}
+
+export function fonOutline(placement: { x: number; y: number; width: number; height: number; side?: CurtainSide }): FonOutline {
+  const { x, y, width, height } = placement;
+  // Sol fon için hesapla, sağ fonda x'i panelin ortasına göre aynala.
+  const mirror = (px: number) => (placement.side === 'right' ? 2 * x + width - px : px);
+  return {
+    topOuter: { x: mirror(x), y },
+    topInner: { x: mirror(x + width), y },
+    control: { x: mirror(x + width), y: y + height * FON_CURVE_CONTROL_HEIGHT_RATIO },
+    bottomInner: { x: mirror(x + width * FON_BOTTOM_WIDTH_RATIO), y: y + height },
+    bottomOuter: { x: mirror(x), y: y + height },
+  };
+}
+
+/**
+ * Rüstik noktalarının merkezleri (§3g-2/5): fonun üst kenarının iki ucunda,
+ * köşeden yatayda ve dikeyde YARIÇAP kadar içeride — nokta tam görünür,
+ * çizim alanının kenarında yarım kesilmez.
+ */
+export function rustikCenters(
+  placement: { x: number; y: number; width: number },
+  radius: number
+): [Point, Point] {
+  return [
+    { x: placement.x + radius, y: placement.y + radius },
+    { x: placement.x + placement.width - radius, y: placement.y + radius },
+  ];
+}
+
+/** Şekil etiketindeki bir harfin tahmini genişliği (12dp büyük harf + harf aralığı, güvenli yuvarlak). */
+const LABEL_CHAR_WIDTH_DP = 9;
+/** Etiketin iki yanında bırakılan toplam boşluk. */
+const LABEL_PADDING_DP = 8;
+
+/**
+ * Şekil etiketi `space` genişliğe sığar mı (§3g-2, "şekil etiketleri"): sığmıyorsa
+ * ETİKET GÖSTERİLMEZ — kesilmiş ya da komşuya taşan metin olmaz. Ölçü yazı
+ * tipinden değil harf sayısından tahmin edilir (saf, test edilebilir).
+ */
+export function labelFits(label: string, space: number): boolean {
+  return label.length * LABEL_CHAR_WIDTH_DP + LABEL_PADDING_DP <= space;
 }
 
 /**
@@ -135,6 +210,7 @@ export function productLayerPlacements(
         type: 'tul',
         shape: 'panel',
         hasRustik: false,
+        labelSpace: bodyWidth,
         x: body.left,
         y: body.top,
         width: bodyWidth,
@@ -148,6 +224,7 @@ export function productLayerPlacements(
         shape: 'panel',
         side: layer.side,
         hasRustik: layer.hasRustik,
+        labelSpace: width,
         x: layer.side === 'left' ? body.left : body.right - width,
         y: body.top,
         width,
@@ -164,6 +241,7 @@ export function productLayerPlacements(
         type: layer.type,
         shape: 'box',
         hasRustik: false,
+        labelSpace: slice.width,
         x: slice.left + (slice.width - width) / 2,
         y: body.top + (bodyHeight - height) / 2,
         width,

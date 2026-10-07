@@ -7,6 +7,7 @@ import {
   parseNum,
   segmentDisplayWeights,
   segmentLabel,
+  segmentLetter,
   totalWidth,
 } from './measurement';
 import type { WidthSegment } from './types';
@@ -199,6 +200,13 @@ describe('segmentLabel', () => {
   it('cam parçası "Cam" döner — numara yok', () => {
     expect(segmentLabel(segment(96, 0, 'glass'))).toBe('Cam');
     expect(segmentLabel(segment(180, 2, 'glass'))).toBe('Cam');
+  });
+});
+
+describe('segmentLetter (§3g-2/3)', () => {
+  it('duvar "D", cam "C"', () => {
+    expect(segmentLetter(segment(100, 0, 'wall'))).toBe('D');
+    expect(segmentLetter(segment(100, 0, 'glass'))).toBe('C');
   });
 });
 

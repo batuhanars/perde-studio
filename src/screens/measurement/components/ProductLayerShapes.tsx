@@ -1,7 +1,7 @@
-import { Circle, Group, Line, Rect } from '@shopify/react-native-skia';
+import { Circle, Group, Line, Path, Rect, Skia } from '@shopify/react-native-skia';
 
 import { SKIA_COLORS } from '../../../theme/skiaColors';
-import type { LayerPlacement } from './productLayerGeometry';
+import { fonOutline, type LayerPlacement, rustikCenters } from './productLayerGeometry';
 import { OUTLINE_STROKE } from './WindowOutline';
 
 /** Dikey tarama periyodu ve şerit kalınlığı (tasarım satır 134: 5px/5px). */
@@ -18,6 +18,9 @@ const EDGE_STROKE = 1;
 
 /** Rüstik noktasının yarıçapı = çerçeve hattı kalınlığı × 3 (Ölçü Modeli v2 §3g). */
 const RUSTIK_RADIUS = OUTLINE_STROKE * 3;
+
+/** Tülün opaklığı (§3g-2/4): duvar dolgusu altından seçilsin. */
+const TUL_OPACITY = 0.5;
 
 /** Jaluzi çizgilerinin aralığı: kutu yüksekliğinin %10'u (§3g — kâğıtta jaluzi böyle çiziliyor). */
 const JALUZI_LINE_SPACING_RATIO = 0.1;
@@ -58,8 +61,9 @@ export function ProductLayerShapes({ placements }: ProductLayerShapesProps) {
         .filter((placement) => placement.type === 'fon' && placement.hasRustik)
         .map((placement) => (
           <Group key={`${placement.id}-rustik`}>
-            <Circle cx={placement.x} cy={placement.y} r={RUSTIK_RADIUS} color={SKIA_COLORS.frame} />
-            <Circle cx={placement.x + placement.width} cy={placement.y} r={RUSTIK_RADIUS} color={SKIA_COLORS.frame} />
+            {rustikCenters(placement, RUSTIK_RADIUS).map((center, index) => (
+              <Circle key={index} cx={center.x} cy={center.y} r={RUSTIK_RADIUS} color={SKIA_COLORS.frame} />
+            ))}
           </Group>
         ))}
     </Group>
@@ -67,55 +71,61 @@ export function ProductLayerShapes({ placements }: ProductLayerShapesProps) {
 }
 
 /**
- * Dikey panel — fon taralı, tül dokusuz (contract §7i: tülün çizim
- * karşılığı hiçbir kaynakta yok, uydurulmadı).
+ * Dikey panel: tül dokusuz ve YARI SAYDAM (duvar dolgusu altından görünsün,
+ * §3g-2/4); fon taralı ve aşağı doğru incelir (§3g-2/2, `fonOutline`).
  */
 function PanelShape({ placement }: { placement: LayerPlacement }) {
-  const striped = placement.type === 'fon';
-  const stripes: number[] = [];
+  return placement.type === 'fon' ? <FonShape placement={placement} /> : <TulShape placement={placement} />;
+}
 
-  if (striped) {
-    for (let offset = 0; offset < placement.width; offset += PANEL_STRIPE_PERIOD) {
-      stripes.push(offset);
-    }
-  }
-
+function TulShape({ placement }: { placement: LayerPlacement }) {
   return (
-    <Group>
+    <Group opacity={TUL_OPACITY}>
       <Rect
         x={placement.x}
         y={placement.y}
         width={placement.width}
         height={placement.height}
-        color={striped ? SKIA_COLORS.fonBase : SKIA_COLORS.plainFill}
+        color={SKIA_COLORS.plainFill}
       />
-      {stripes.map((offset) => (
-        <Rect
-          key={offset}
-          x={placement.x + offset}
-          // Son şerit panelin dışına taşmasın diye genişliği kırpılıyor —
-          // clip'e gerek bırakmayan tek düzeltme.
-          y={placement.y}
-          width={Math.min(PANEL_STRIPE_WIDTH, placement.width - offset)}
-          height={placement.height}
-          color={SKIA_COLORS.fonStripe}
-        />
-      ))}
-      {/* Panelin iç kenarı — tasarımda fon panelinin gövdeye bakan yanında
-          `1px #C6D0D1` çizgi var. İki yanına da çizilerek panel her konumda
-          sınırlı görünüyor. */}
-      <Line
-        p1={{ x: placement.x, y: placement.y }}
-        p2={{ x: placement.x, y: placement.y + placement.height }}
-        color={SKIA_COLORS.panelEdge}
-        strokeWidth={EDGE_STROKE}
-      />
-      <Line
-        p1={{ x: placement.x + placement.width, y: placement.y }}
-        p2={{ x: placement.x + placement.width, y: placement.y + placement.height }}
-        color={SKIA_COLORS.panelEdge}
-        strokeWidth={EDGE_STROKE}
-      />
+    </Group>
+  );
+}
+
+/**
+ * Fon: üst kenar tam panel genişliği, dış kenar düz, iç kenar Bézier ile içe
+ * (alt genişlik = üst × `FON_BOTTOM_WIDTH_RATIO`). Tarama bu yola KIRPILIR:
+ * şeritler panelin dikdörtgeninde üretilir, `Group clip` dışına taşanı keser.
+ */
+function FonShape({ placement }: { placement: LayerPlacement }) {
+  const outline = fonOutline(placement);
+  const path = Skia.Path.Make();
+  path.moveTo(outline.topOuter.x, outline.topOuter.y);
+  path.lineTo(outline.topInner.x, outline.topInner.y);
+  path.quadTo(outline.control.x, outline.control.y, outline.bottomInner.x, outline.bottomInner.y);
+  path.lineTo(outline.bottomOuter.x, outline.bottomOuter.y);
+  path.close();
+
+  const stripes: number[] = [];
+  for (let offset = 0; offset < placement.width; offset += PANEL_STRIPE_PERIOD) stripes.push(offset);
+
+  return (
+    <Group>
+      <Group clip={path}>
+        <Rect x={placement.x} y={placement.y} width={placement.width} height={placement.height} color={SKIA_COLORS.fonBase} />
+        {stripes.map((offset) => (
+          <Rect
+            key={offset}
+            x={placement.x + offset}
+            y={placement.y}
+            width={Math.min(PANEL_STRIPE_WIDTH, placement.width - offset)}
+            height={placement.height}
+            color={SKIA_COLORS.fonStripe}
+          />
+        ))}
+      </Group>
+      {/* Panelin kenarı — tasarımda fon panelinin gövdeye bakan yanında `1px #C6D0D1` çizgi var. */}
+      <Path path={path} color={SKIA_COLORS.panelEdge} style="stroke" strokeWidth={EDGE_STROKE} />
     </Group>
   );
 }

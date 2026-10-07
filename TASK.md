@@ -724,12 +724,12 @@ temiz.
 
 ### Tur C-d — Cihazda bulunanlar (contract §3g-2)
 
-- [ ] Tuvalde ürün çipi yok; panelde fon/mekanik satırında dokunulabilir G × Y çipleri, tuş takımı etiketi "Sol Fon · Genişlik"
-- [ ] Fon aşağı doğru incelir (alt = üst × 0,5, iç kenar Bézier, tarama kırpılı, sağ fon ayna)
-- [ ] Parça çipinin üstünde "D" / "C" harfi
-- [ ] Tül yarı saydam (0,5); rüstik noktası yarıçap kadar içeride
-- [ ] Şekil etiketi panelle aynı metin, sığmazsa gösterilmez
-- [ ] tsc temiz · jest geçiyor · emülatörde denendi
+- [x] Tuvalde ürün çipi yok; panelde fon/mekanik satırında dokunulabilir G × Y çipleri, tuş takımı etiketi "Sol Fon · Genişlik"
+- [x] Fon aşağı doğru incelir (alt = üst × 0,5, iç kenar Bézier, tarama kırpılı, sağ fon ayna)
+- [x] Parça çipinin üstünde "D" / "C" harfi
+- [x] Tül yarı saydam (0,5); rüstik noktası yarıçap kadar içeride
+- [x] Şekil etiketi panelle aynı metin, sığmazsa gösterilmez
+- [x] tsc temiz · jest geçiyor · emülatörde denendi
 
 ## Tur D — Not (contract §3h, §4 `setNote`)
 

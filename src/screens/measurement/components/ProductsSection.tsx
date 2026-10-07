@@ -1,5 +1,6 @@
 import { Pressable, View } from 'react-native';
 
+import type { Rect } from '../../../components/shared/keypadPosition';
 import { AppText } from '../../../components/ui/AppText';
 import type { Window } from '../../../domain/types';
 import { productLayerLabels } from '../../../domain/product';
@@ -15,6 +16,9 @@ interface ProductsSectionProps {
   open: boolean;
   onToggleOpen: () => void;
   onOpenPicker: () => void;
+  /** Şu an tuş takımıyla düzenlenen ürün alanı (panel keypad'i `PropertiesPanel`de). */
+  editingProductField: { layerId: string; axis: 'width' | 'height' } | null;
+  onSelectProductSize: (layerId: string, axis: 'width' | 'height', rect: Rect) => void;
   onToggleRustik: (layerId: string) => void;
   onRemoveLayer: (layerId: string) => void;
 }
@@ -31,7 +35,16 @@ interface ProductsSectionProps {
  * kopyalanmadı (o sapmanın gerekçesi sıralamanın imalat föyünün satır sırasını
  * belirlemesiydi; ürün katmanında öyle bir tüketici yok).
  */
-export function ProductsSection({ win, open, onToggleOpen, onOpenPicker, onToggleRustik, onRemoveLayer }: ProductsSectionProps) {
+export function ProductsSection({
+  win,
+  open,
+  onToggleOpen,
+  onOpenPicker,
+  editingProductField,
+  onSelectProductSize,
+  onToggleRustik,
+  onRemoveLayer,
+}: ProductsSectionProps) {
   return (
     <View className="gap-1.5">
       <PanelSectionHeader
@@ -58,6 +71,8 @@ export function ProductsSection({ win, open, onToggleOpen, onOpenPicker, onToggl
             key={layer.id}
             layer={layer}
             label={productLayerLabels(win.productLayers)[index]}
+            editingAxis={editingProductField?.layerId === layer.id ? editingProductField.axis : null}
+            onSelectSize={(axis, rect) => onSelectProductSize(layer.id, axis, rect)}
             onToggleRustik={() => onToggleRustik(layer.id)}
             onRemove={() => onRemoveLayer(layer.id)}
           />

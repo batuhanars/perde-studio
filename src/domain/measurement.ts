@@ -10,6 +10,15 @@ export function segmentLabel(segment: Pick<WidthSegment, 'kind'>): string {
 }
 
 /**
+ * Parçanın tek harflik kısaltması: **"D"** (duvar) / **"C"** (cam) — perdeci
+ * kâğıtta D C D C D diye yazıyor (§3g-2/3). Parça çipinin üstünde gösterilir,
+ * etiket (`segmentLabel`) tam adı taşır.
+ */
+export function segmentLetter(segment: Pick<WidthSegment, 'kind'>): string {
+  return segment.kind === 'wall' ? 'D' : 'C';
+}
+
+/**
  * Bir ölçüyü ekranda göstermek için biçimlendirir — virgül ondalık
  * (Türkçe), `null` için `?` (F0-6). `parseNum`in kabul ettiği girdinin
  * ters işlemi. Tuş takımının referans satırı (G4b) ve sağ panelin salt

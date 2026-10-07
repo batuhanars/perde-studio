@@ -2,9 +2,12 @@ import type { FonLayer, MechanicalLayer, ProductLayer, WidthSegment } from '../.
 import {
   type BodyRect,
   equalSlice,
+  fonOutline,
   fonPanelWidthRatio,
+  labelFits,
   mechanicalExtent,
   productLayerPlacements,
+  rustikCenters,
   type SegmentRange,
 } from './productLayerGeometry';
 
@@ -167,5 +170,72 @@ describe('productLayerPlacements', () => {
 
   it('gövde ölçülmemişse (sıfır boyut) boş döner', () => {
     expect(productLayerPlacements([TUL], SEGMENTS, RANGES, { left: 0, top: 0, right: 0, bottom: 0 }, 240)).toEqual([]);
+  });
+});
+
+describe('fonOutline (§3g-2/2)', () => {
+  const panel = { x: 0, y: 100, width: 100, height: 200 };
+
+  it('sol fon: üst kenar tam genişlik, dış kenar düz, alt genişlik = üst × 0,5', () => {
+    const outline = fonOutline({ ...panel, side: 'left' });
+
+    expect(outline.topOuter).toEqual({ x: 0, y: 100 });
+    expect(outline.topInner).toEqual({ x: 100, y: 100 });
+    expect(outline.bottomOuter).toEqual({ x: 0, y: 300 }); // dış kenar düz iner
+    expect(outline.bottomInner).toEqual({ x: 50, y: 300 }); // alt genişlik yarı
+  });
+
+  it('iç kenar Bézier kontrol noktası üst iç köşenin hizasında, panel ortasında', () => {
+    const outline = fonOutline({ ...panel, side: 'left' });
+
+    expect(outline.control).toEqual({ x: 100, y: 200 });
+  });
+
+  it('sağ fon sol fonun aynası (panelin ortasına göre)', () => {
+    const left = fonOutline({ ...panel, side: 'left' });
+    const right = fonOutline({ ...panel, side: 'right' });
+    const mirrorX = (x: number) => panel.x + (panel.x + panel.width) - x;
+
+    expect(right.topOuter).toEqual({ x: mirrorX(left.topOuter.x), y: left.topOuter.y });
+    expect(right.bottomInner).toEqual({ x: mirrorX(left.bottomInner.x), y: left.bottomInner.y });
+    expect(right.control).toEqual({ x: mirrorX(left.control.x), y: left.control.y });
+    expect(right.bottomOuter.x).toBe(100); // dış kenar sağda, düz
+  });
+});
+
+describe('rustikCenters (§3g-2/5)', () => {
+  it('fonun üst kenarının iki ucunda, köşeden yarıçap kadar içeride', () => {
+    expect(rustikCenters({ x: 10, y: 100, width: 80 }, 6)).toEqual([
+      { x: 16, y: 106 },
+      { x: 84, y: 106 },
+    ]);
+  });
+});
+
+describe('labelFits (§3g-2 şekil etiketi)', () => {
+  it('sığıyorsa true, sığmıyorsa false — kesik metin yok', () => {
+    expect(labelFits('Sol Fon', 100)).toBe(true);
+    expect(labelFits('Jaluzi 2', 60)).toBe(false);
+  });
+
+  it('daha uzun etiket daha geniş alan ister', () => {
+    expect(labelFits('Stor 1', 70)).toBe(true);
+    expect(labelFits('Jaluzi 12', 70)).toBe(false);
+  });
+});
+
+describe('labelSpace', () => {
+  it('panelde şeklin genişliği, mekanikte dilimin genişliği (kutudan geniş)', () => {
+    const [fonPanel, box] = productLayerPlacements(
+      [fon('f', 'left', 60), mechanical('m', 'stor')],
+      SEGMENTS,
+      RANGES,
+      BODY,
+      240
+    );
+
+    expect(fonPanel.labelSpace).toBe(fonPanel.width);
+    expect(box.labelSpace).toBe(300); // tek mekanik: cam aralığının tamamı (50..350)
+    expect(box.labelSpace).toBeGreaterThan(box.width);
   });
 });

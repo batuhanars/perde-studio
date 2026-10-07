@@ -4,8 +4,8 @@ import { type LayoutChangeEvent, Pressable, View } from 'react-native';
 
 import type { Rect } from '../../../components/shared/keypadPosition';
 import { AppText } from '../../../components/ui/AppText';
-import { formatMeasurement, segmentDisplayWeights, totalWidth } from '../../../domain/measurement';
-import { hasOwnSize, productLayerLabels } from '../../../domain/product';
+import { formatMeasurement, segmentDisplayWeights, segmentLabel, segmentLetter, totalWidth } from '../../../domain/measurement';
+import { productLayerLabels } from '../../../domain/product';
 import type { CurtainSide, Window } from '../../../domain/types';
 import { SELECTION_INSET_RATIO, TOUCH, WINDOW_BOX_ASPECT_RATIO } from '../../../theme/layout';
 import { HEIGHT_COLUMN_WIDTH, SLOT_DP, windowWidthUnits } from '../../../theme/windowWidth';
@@ -17,18 +17,14 @@ import { productLayerPlacements } from './productLayerGeometry';
 import { segmentDrawWidths } from './windowLayoutGeometry';
 import { ProductLayerLabels } from './ProductLayerLabels';
 import { ProductLayerShapes } from './ProductLayerShapes';
-import { type ProductAxis, ProductSizeChips } from './ProductSizeChips';
 import { WallFills } from './WallFills';
 
 /**
- * Tuvalde düzenlenebilir bir ölçü alanı (F0-3, F0-4, Ölçü Modeli v2 §3g): bir
- * parçanın genişliği, pencerenin sol/sağ yüksekliği ya da bir fon/mekaniğin
- * genişliği/yüksekliği.
+ * Tuvalde düzenlenebilir bir ölçü alanı (F0-3, F0-4): bir parçanın genişliği
+ * ya da pencerenin sol/sağ yüksekliği. Ürün ölçüleri tuvalde değil sağ panelde
+ * girilir (Ölçü Modeli v2 §3g-2/1).
  */
-export type FieldTarget =
-  | { kind: 'width'; segmentId: string }
-  | { kind: 'height'; side: CurtainSide }
-  | { kind: 'product'; layerId: string; axis: ProductAxis };
+export type FieldTarget = { kind: 'width'; segmentId: string } | { kind: 'height'; side: CurtainSide };
 
 interface WindowFrameProps {
   win: Window;
@@ -59,6 +55,13 @@ interface WindowFrameProps {
  * (F0-10); bu değer DEV kararı, o hedefe yer açacak kadar (44 + boşluk).
  */
 const NUMBER_ROW_HEIGHT = 56;
+
+/**
+ * Parça çipinin üstündeki "D" / "C" harfi için ayrılan şerit (§3g-2/3). Şerit
+ * sayı satırına EKLENİR ve çerçeve yüksekliği de aynı kadar artar — pencere
+ * gövdesi küçülmez. Küçük etiket yazısının (12dp) satır yüksekliği.
+ */
+const LETTER_ROW_HEIGHT = 16;
 
 /**
  * Tek pencerenin ölçekli çizimi (F0-4, F0-5, F0-6, F0-10 — contract §7e).
@@ -120,7 +123,7 @@ export function WindowFrame({
   // (§3e-2). Sütunlar oranla bölünmüyor: içlerinde 44dp'lik dokunma hedefi
   // var (bkz. HEIGHT_COLUMN_WIDTH).
   const frameWidth = boxWidth * windowWidthUnits(win.widthSegments.length, boxWidth);
-  const frameHeight = boxWidth / WINDOW_BOX_ASPECT_RATIO;
+  const frameHeight = boxWidth / WINDOW_BOX_ASPECT_RATIO + LETTER_ROW_HEIGHT;
   const drawWidth = Math.max(frameWidth - 2 * HEIGHT_COLUMN_WIDTH, 0);
 
   // Her parçanın piksel aralığı (sol kenar + genişlik) — Canvas'ın
@@ -136,8 +139,8 @@ export function WindowFrame({
 
   // Hat kalınlığının yarısı kadar içeri alınır ki 2px'lik çizgi kutunun
   // dışına taşmasın (Skia çizgiyi merkezine göre kalınlaştırır).
-  const stubTop = NUMBER_ROW_HEIGHT + OUTLINE_STROKE / 2;
-  const bodyTop = NUMBER_ROW_HEIGHT + EDGE_STUB_HEIGHT;
+  const stubTop = LETTER_ROW_HEIGHT + NUMBER_ROW_HEIGHT + OUTLINE_STROKE / 2;
+  const bodyTop = LETTER_ROW_HEIGHT + NUMBER_ROW_HEIGHT + EDGE_STUB_HEIGHT;
   const bodyBottom = Math.max(canvasSize.height - OUTLINE_STROKE / 2, bodyTop);
   const bodyHeight = bodyBottom - bodyTop;
   const bodyLeft = OUTLINE_STROKE / 2;
@@ -160,10 +163,6 @@ export function WindowFrame({
   const layerLabels = new Map(
     productLayerLabels(win.productLayers).map((label, index) => [win.productLayers[index].id, label] as const)
   );
-  const layerSizes = new Map(
-    win.productLayers.flatMap((layer) => (hasOwnSize(layer) ? [[layer.id, { width: layer.width, height: layer.height }] as const] : []))
-  );
-  const sizedPlacements = layerPlacements.filter((placement) => layerSizes.has(placement.id));
 
   // Seçim çerçevesinin dp payı — oran × kutunun GERÇEK genişliği (`boxWidth`,
   // ölçekli, sabit değil), Kural 7'ye uygun.
@@ -221,12 +220,6 @@ export function WindowFrame({
               dokunuşu geçirir, yalnız Pressable'lar yakalar. */}
           <View pointerEvents="box-none" style={{ position: 'absolute', inset: 0 }}>
             <ProductLayerLabels placements={layerPlacements} labels={layerLabels} />
-            <ProductSizeChips
-              placements={sizedPlacements}
-              sizes={layerSizes}
-              editing={editingField?.kind === 'product' ? { layerId: editingField.layerId, axis: editingField.axis } : null}
-              onSelect={(layerId, axis, rect) => onSelectField({ kind: 'product', layerId, axis }, rect)}
-            />
 
             {win.widthSegments.map((segment, index) => {
               const range = segmentRanges[index];
@@ -237,16 +230,33 @@ export function WindowFrame({
               const pressableWidth = Math.max(range.width, TOUCH.rowMin);
               const pressableLeft = range.left + range.width / 2 - pressableWidth / 2;
               return (
+                <View key={segment.id} pointerEvents="box-none">
+                {/* D / C harfi (§3g-2/3): çipin hemen üstünde, ortalı. */}
+                <View
+                  pointerEvents="none"
+                  style={{
+                    position: 'absolute',
+                    left: pressableLeft,
+                    top: 0,
+                    width: pressableWidth,
+                    height: LETTER_ROW_HEIGHT,
+                    alignItems: 'center',
+                  }}
+                >
+                  <AppText variant="label" className="text-[12px] font-sans-bold tracking-[0.1em] text-text-secondary">
+                    {segmentLetter(segment)}
+                  </AppText>
+                </View>
                 <Pressable
-                  key={segment.id}
                   ref={(node) => {
                     chipRefs.current[segment.id] = node;
                   }}
                   onPress={() => handleChipPress(segment.id)}
+                  accessibilityLabel={`${segmentLabel(segment)}, genişlik`}
                   style={{
                     position: 'absolute',
                     left: pressableLeft,
-                    top: 4,
+                    top: LETTER_ROW_HEIGHT + 4,
                     width: pressableWidth,
                     height: NUMBER_ROW_HEIGHT - 8,
                     alignItems: 'center',
@@ -260,6 +270,7 @@ export function WindowFrame({
                     selected={editingField?.kind === 'width' && editingField.segmentId === segment.id}
                   />
                 </Pressable>
+                </View>
               );
             })}
           </View>

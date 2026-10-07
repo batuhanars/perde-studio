@@ -1,10 +1,13 @@
+import { useRef } from 'react';
 import { Pressable, View } from 'react-native';
 
+import type { Rect } from '../../../components/shared/keypadPosition';
 import { AppText } from '../../../components/ui/AppText';
 import { MaterialIcons } from '../../../components/ui/Icon';
-import { productSizeText } from '../../../domain/product';
+import { hasOwnSize } from '../../../domain/product';
 import type { ProductLayer, ProductType } from '../../../domain/types';
 import { TOUCH } from '../../../theme/layout';
+import { MeasurementChip } from './MeasurementChip';
 
 /** Silme düğmesinin görsel boyutu (contract §7g: "34x34 çizilebilir"). */
 const BUTTON_SIZE = 34;
@@ -33,19 +36,31 @@ interface ProductRowProps {
   layer: ProductLayer;
   /** Panel etiketi ("Tül", "Sol Fon", "Stor 1" …) — `productLayerLabels`ten. */
   label: string;
+  /** Tuş takımıyla şu an düzenlenen eksen; başka alan düzenleniyorsa `null`. */
+  editingAxis: 'width' | 'height' | null;
+  /** Ölçü çipine dokununca; `rect` çipin ekran dikdörtgeni (tuş takımı oradan konumlanır). */
+  onSelectSize: (axis: 'width' | 'height', rect: Rect) => void;
   onToggleRustik: () => void;
   onRemove: () => void;
 }
 
 /**
- * Sağ panelin "Perdeler" satırı (Ölçü Modeli v2 §3f): etiket rozeti, salt
- * okunur "G × Y" ve sil. Ölçü sayı kutusu DEĞİL — düzenleme yeri tuvaldir
- * (F0-10); kehribar renk boş ölçü demektir. Tülün ölçüsü yok, yalnız etiketi
- * görünür. Fon satırında "Rüstik" anahtarı (rüstik yalnız fonda, tülde yok).
+ * Sağ panelin "Perdeler" satırı (Ölçü Modeli v2 §3f, §3g-2/1): etiket rozeti,
+ * **iki dokunulabilir ölçü çipi** (genişlik × yükseklik) ve sil. Ürün ölçüleri
+ * tuvalde değil burada girilir (bir camın içine birden çok mekanik girince
+ * şekil başına iki 44pt çip sığmıyor); çip dokununca tuş takımı açılır, boşsa
+ * kehribar `?`. Tülün ölçüsü yok, çipi de yok. Fon satırında "Rüstik" anahtarı
+ * (rüstik yalnız fonda, tülde yok).
  */
-export function ProductRow({ layer, label, onToggleRustik, onRemove }: ProductRowProps) {
-  const sizeText = productSizeText(layer);
-  const isEmpty = layer.type !== 'tul' && (layer.width === null || layer.height === null);
+export function ProductRow({ layer, label, editingAxis, onSelectSize, onToggleRustik, onRemove }: ProductRowProps) {
+  // `measureInWindow` çipin KENDİ ekran konumunu verir; tuş takımı oradan konumlanır.
+  const widthChipRef = useRef<View>(null);
+  const heightChipRef = useRef<View>(null);
+
+  function handleChipPress(axis: 'width' | 'height') {
+    const node = axis === 'width' ? widthChipRef.current : heightChipRef.current;
+    node?.measureInWindow((x, y, width, height) => onSelectSize(axis, { x, y, width, height }));
+  }
 
   return (
     <View className="gap-1 rounded-[10px] border border-row-border bg-row-bg py-1.5 pl-2.5 pr-1.5">
@@ -57,19 +72,27 @@ export function ProductRow({ layer, label, onToggleRustik, onRemove }: ProductRo
           {label}
         </AppText>
 
-        <View className="flex-1">
-          {sizeText !== null && (
-            <AppText
-              variant="measurement"
-              className={
-                isEmpty
-                  ? 'text-right font-num-semibold text-[18px] text-eksik-text'
-                  : 'text-right font-num-semibold text-[18px] text-text-secondary'
-              }
-              numberOfLines={1}
-            >
-              {sizeText}
-            </AppText>
+        <View className="flex-1 flex-row items-center justify-end gap-1">
+          {hasOwnSize(layer) && (
+            <>
+              <Pressable
+                ref={widthChipRef}
+                onPress={() => handleChipPress('width')}
+                accessibilityLabel={`${label}, genişlik`}
+              >
+                <MeasurementChip value={layer.width} accent="bottom" numberSize="md" selected={editingAxis === 'width'} />
+              </Pressable>
+              <AppText variant="body" className="text-[16px] font-sans-bold text-text-label">
+                ×
+              </AppText>
+              <Pressable
+                ref={heightChipRef}
+                onPress={() => handleChipPress('height')}
+                accessibilityLabel={`${label}, yükseklik`}
+              >
+                <MeasurementChip value={layer.height} accent="left" numberSize="md" selected={editingAxis === 'height'} />
+              </Pressable>
+            </>
           )}
         </View>
 
