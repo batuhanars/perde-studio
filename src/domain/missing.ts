@@ -1,29 +1,33 @@
+import { hasOwnSize } from './product';
 import type { Room, Window } from './types';
 
 /**
- * Bir odadaki eksik iş özeti (F0-11).
- *
- * **İki sayı, tek sayı değil.** F0-11 "N ölçü eksik" diyor ve `measurements`
- * tam olarak odur: girilmemiş genişlik ve yükseklik. Konumu boşalmış ürün
- * katmanı (G6, contract §7i) bir ÖLÇÜ değil — onu aynı sayıya katmak sayının
- * anlamını bulandırırdı, bu yüzden ayrı duruyor.
+ * Bir odadaki eksik iş özeti (F0-11): girilmemiş ölçü sayısı. Ürün artık
+ * parçaya bağlı olmadığı için "konumu yok" diye ikinci bir sayı kalmadı
+ * (Ölçü Modeli v2 §2a/8).
  */
 export interface MissingSummary {
-  /** Girilmemiş ölçü sayısı: `width === null` + `height === null`. */
+  /** Girilmemiş ölçü sayısı (`null` olan her genişlik ve yükseklik, fon ve mekaniğin G × Y'si). */
   measurements: number;
-  /** Konumu boşalmış ürün katmanı sayısı (parçası silinmiş). */
-  unplacedLayers: number;
 }
 
-/** Tek pencerenin eksikleri. */
+/**
+ * Tek pencerenin eksikleri (§2b): her `null` parça genişliği, `leftHeight` ve
+ * `rightHeight` (ayrı ayrı), her fon ve mekaniğin `width` ve `height`i.
+ * **Tül sayılmaz** (kendi ölçüsü yok), rüstik de sayılmaz (ölçü değil, var/yok).
+ */
 export function windowMissing(win: Window): MissingSummary {
   const missingWidths = win.widthSegments.filter((segment) => segment.width === null).length;
   // İki yükseklik ayrı ayrı sayılır: eşit olsalar da perdeci ikisini de yazar
   // (Ölçü Modeli v2 §2b, "sağ = sol" kısayolu yok).
   const missingHeights = [win.leftHeight, win.rightHeight].filter((height) => height === null).length;
-  const unplacedLayers = win.productLayers.filter((layer) => layer.position === null).length;
+  const missingProductSizes = win.productLayers.reduce(
+    (sum, layer) =>
+      hasOwnSize(layer) ? sum + (layer.width === null ? 1 : 0) + (layer.height === null ? 1 : 0) : sum,
+    0
+  );
 
-  return { measurements: missingWidths + missingHeights, unplacedLayers };
+  return { measurements: missingWidths + missingHeights + missingProductSizes };
 }
 
 /**
@@ -36,15 +40,12 @@ export function windowMissing(win: Window): MissingSummary {
  */
 export function roomMissing(room: Room): MissingSummary {
   let measurements = 0;
-  let unplacedLayers = 0;
 
   for (const win of room.windows) {
-    const summary = windowMissing(win);
-    measurements += summary.measurements;
-    unplacedLayers += summary.unplacedLayers;
+    measurements += windowMissing(win).measurements;
   }
 
-  return { measurements, unplacedLayers };
+  return { measurements };
 }
 
 /**
@@ -55,9 +56,5 @@ export function roomMissing(room: Room): MissingSummary {
  * göstermez. "Eksik yok" rozeti isterlerde yok, eklenmiyor.
  */
 export function missingSummaryText(summary: MissingSummary): string | null {
-  const parts: string[] = [];
-  if (summary.measurements > 0) parts.push(`${summary.measurements} ölçü eksik`);
-  if (summary.unplacedLayers > 0) parts.push(`${summary.unplacedLayers} perdenin konumu yok`);
-
-  return parts.length > 0 ? parts.join(' · ') : null;
+  return summary.measurements > 0 ? `${summary.measurements} ölçü eksik` : null;
 }

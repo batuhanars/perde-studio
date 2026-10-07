@@ -33,7 +33,7 @@ export const SKIA_COLORS = {
   pliseBase: '#F4F7F7',
   pliseStripe: '#E2E9E9',
   /**
-   * Dokusuz katmanların (tül, toplama) zemini — tasarımda karşılığı YOK
+   * Dokusuz katmanın (tül) zemini — tasarımda karşılığı YOK
    * (contract §7i açık sorusu). Yeni bir ton uydurulmadı, palette'in mevcut
    * `surface-raised` değeri kullanıldı.
    */

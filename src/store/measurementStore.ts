@@ -2,14 +2,20 @@ import { Keyboard } from 'react-native';
 import { create } from 'zustand';
 
 import { nextOrderNumber, type Order } from '../domain/order';
-import { createProductLayer, reconcileProductLayers } from '../domain/product';
+import {
+  availableFonSides,
+  createFon,
+  createMechanical,
+  createTul,
+  hasOwnSize,
+  hasTul,
+} from '../domain/product';
 import type {
   CanvasPosition,
   CurtainSide,
   ProductLayer,
   Measurement,
-  ProductPosition,
-  ProductType,
+  MechanicalProductType,
   Room,
   SegmentKind,
   Window,
@@ -247,10 +253,25 @@ interface MeasurementStore {
   /** Parçayı bir aşağı taşır. Son parçadaysa hiçbir şey yapmaz. */
   moveSegmentDown: (windowId: string, segmentId: string) => void;
   /**
-   * Pencereye ürün katmanı ekler (F0-8, F0-9, contract §7i). Faz 0'da katman
-   * yalnız tip + konum taşır; kumaş, miktar ve fiyat kapsam dışı.
+   * Pencereye tül ekler (§2a/2): pencere başına en fazla bir. Zaten varsa
+   * SESSİZCE yok sayılır ve geçmişe girmez (arayüz zaten pasif gösterir).
    */
-  addProductLayer: (windowId: string, type: ProductType, position: ProductPosition) => void;
+  addTul: (windowId: string) => void;
+  /**
+   * Pencereye fon ekler (§2a/3): her taraftan en fazla bir. Dolu tarafa
+   * çağrı sessizce yok sayılır, geçmişe girmez. Fon `null` ölçülerle ve
+   * rüstiksiz doğar.
+   */
+  addFon: (windowId: string, side: CurtainSide) => void;
+  /** Stor / jaluzi / plise ekler; her zaman sona (§2a/4), eklenme sırası çizim sırasıdır. */
+  addMechanical: (windowId: string, type: MechanicalProductType) => void;
+  /**
+   * Fon ya da mekaniğin genişlik/yüksekliğini yazar (§3g — tuvaldeki çip çağırır).
+   * `null` alanı boşaltır. Tülün ölçüsü yoktur: tüle çağrı yok sayılır.
+   */
+  setProductSize: (windowId: string, layerId: string, axis: 'width' | 'height', value: Measurement) => void;
+  /** Fonun rüstiğini açar/kapatır (§3f). Yalnız fonda anlamlı; diğer katmanlarda yok sayılır. */
+  toggleRustik: (windowId: string, layerId: string) => void;
   /** Ürün katmanını siler. */
   removeProductLayer: (windowId: string, layerId: string) => void;
   /**
@@ -364,11 +385,8 @@ function nextRoomName(existingNames: readonly string[]): string {
  * "odalar içinde pencereyi bul, değiştir" mantığı tek yerde. Eşleşen
  * pencere yoksa odalar aynen döner (sessizce hiçbir şey yapmaz).
  *
- * **Parçaya bağlı her şey burada eşitlenir:** `updater` parçalara ne yaparsa
- * yapsın, sonrasında `reconcileProductLayers` (G6) çalışır. Böylece "konum
- * referansı ya geçerlidir ya `null`dur" kuralı korunur ve çağıran eylemlerin
- * hiçbiri bunu düşünmez — parça silen bir eylemin hayalet konum bırakması
- * yapısal olarak mümkün değil.
+ * Ürünler parçaya bağlı değil (Ölçü Modeli v2 §2a/8): parça silmek, eklemek
+ * ya da taşımak ürün katmanlarına dokunmaz.
  */
 function updateWindowSegments(
   rooms: Room[],
@@ -381,16 +399,13 @@ function updateWindowSegments(
 
     const targetWindow = room.windows[windowIndex];
     const widthSegments = preserveIdentity(targetWindow.widthSegments, updater(targetWindow.widthSegments));
-    const productLayers = reconcileProductLayers(widthSegments, targetWindow.productLayers);
 
     // Hiçbiri değişmediyse odayı olduğu gibi geri ver — yoksa hiçbir şey
     // yapmayan bir eylem (ör. ilk parçayı yukarı taşıma denemesi) yeni
     // referans üretir ve geçmiş yığınına boş bir adım yazılır (G8).
-    if (widthSegments === targetWindow.widthSegments && productLayers === targetWindow.productLayers) {
-      return room;
-    }
+    if (widthSegments === targetWindow.widthSegments) return room;
 
-    const updatedWindow: Window = { ...targetWindow, widthSegments, productLayers };
+    const updatedWindow: Window = { ...targetWindow, widthSegments };
     const windows = [...room.windows];
     windows[windowIndex] = updatedWindow;
     return { ...room, windows };
@@ -841,10 +856,48 @@ export const useMeasurementStore = create<MeasurementStore>((set, get) => {
       ),
     })),
 
-  addProductLayer: (windowId, type, position) =>
+  addTul: (windowId) =>
     mutate((state) => ({
       orders: updateSelectedOrderRooms(state.orders, state.selectedOrderId, (rooms) =>
-        updateWindowProductLayers(rooms, windowId, (layers) => [...layers, createProductLayer(type, position)])
+        updateWindowProductLayers(rooms, windowId, (layers) => (hasTul(layers) ? layers : [...layers, createTul()]))
+      ),
+    })),
+
+  addFon: (windowId, side) =>
+    mutate((state) => ({
+      orders: updateSelectedOrderRooms(state.orders, state.selectedOrderId, (rooms) =>
+        updateWindowProductLayers(rooms, windowId, (layers) =>
+          availableFonSides(layers).includes(side) ? [...layers, createFon(side)] : layers
+        )
+      ),
+    })),
+
+  addMechanical: (windowId, type) =>
+    mutate((state) => ({
+      orders: updateSelectedOrderRooms(state.orders, state.selectedOrderId, (rooms) =>
+        updateWindowProductLayers(rooms, windowId, (layers) => [...layers, createMechanical(type)])
+      ),
+    })),
+
+  setProductSize: (windowId, layerId, axis, value) =>
+    mutate((state) => ({
+      orders: updateSelectedOrderRooms(state.orders, state.selectedOrderId, (rooms) =>
+        updateWindowProductLayers(rooms, windowId, (layers) =>
+          layers.map((layer) =>
+            layer.id === layerId && hasOwnSize(layer) && layer[axis] !== value ? { ...layer, [axis]: value } : layer
+          )
+        )
+      ),
+    })),
+
+  toggleRustik: (windowId, layerId) =>
+    mutate((state) => ({
+      orders: updateSelectedOrderRooms(state.orders, state.selectedOrderId, (rooms) =>
+        updateWindowProductLayers(rooms, windowId, (layers) =>
+          layers.map((layer) =>
+            layer.id === layerId && layer.type === 'fon' ? { ...layer, hasRustik: !layer.hasRustik } : layer
+          )
+        )
       ),
     })),
 

@@ -53,8 +53,10 @@ describe('createWindow', () => {
     expect(win.rightHeight).toBeNull();
   });
 
-  it('Tur B: ürün katmanı olmadan doğar', () => {
-    expect(createWindow([]).productLayers).toEqual([]);
+  it('tülle doğar, başka ürün yok (§2a/1)', () => {
+    const layers = createWindow([]).productLayers;
+
+    expect(layers.map((layer) => layer.type)).toEqual(['tul']);
   });
 
   it('sıra numarası mevcut pencere sayısından, konum nextWindowPosition ten gelir', () => {

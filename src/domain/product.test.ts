@@ -1,95 +1,103 @@
-import { PRODUCT_TYPES, positionLabel, productTypeLabel, reconcileProductLayers } from './product';
-import type { ProductLayer, WidthSegment } from './types';
-
-function segment(id: string, sortIndex: number, width: number | null): WidthSegment {
-  return { id, sortIndex, kind: 'glass', width };
-}
-
-function layer(id: string, segmentId: string | null): ProductLayer {
-  return {
-    id,
-    type: 'stor',
-    position: segmentId === null ? { kind: 'fullWidth' } : { kind: 'segment', segmentId },
-  };
-}
+import {
+  availableFonSides,
+  createFon,
+  createMechanical,
+  createTul,
+  hasOwnSize,
+  hasTul,
+  PRODUCT_TYPES,
+  productLayerLabels,
+  productSizeText,
+  productTypeLabel,
+} from './product';
+import type { ProductLayer } from './types';
 
 describe('PRODUCT_TYPES', () => {
-  it('altı tip var ve altıncısı "Toplama" — tasarımın "Aksesuar"ı değil (F0-8)', () => {
-    expect(PRODUCT_TYPES).toHaveLength(6);
-    expect(PRODUCT_TYPES.map((definition) => definition.type)).toEqual([
-      'tul',
-      'fon',
-      'stor',
-      'plise',
-      'kornis',
-      'toplama',
+  it('beş tip, seçici sırasıyla: Tül · Fon · Stor · Jaluzi · Plise (§3f)', () => {
+    expect(PRODUCT_TYPES.map((definition) => definition.type)).toEqual(['tul', 'fon', 'stor', 'jaluzi', 'plise']);
+    expect(PRODUCT_TYPES.map((definition) => definition.label)).toEqual(['Tül', 'Fon', 'Stor', 'Jaluzi', 'Plise']);
+  });
+});
+
+describe('productTypeLabel', () => {
+  it('tipin kullanıcıya görünen adını döner', () => {
+    expect(productTypeLabel('jaluzi')).toBe('Jaluzi');
+  });
+});
+
+describe('create*', () => {
+  it('tülün ölçüsü yok', () => {
+    const tul = createTul();
+    expect(tul.type).toBe('tul');
+    expect(hasOwnSize(tul)).toBe(false);
+  });
+
+  it('fon null ölçülerle, rüstiksiz doğar', () => {
+    expect(createFon('left')).toMatchObject({ type: 'fon', side: 'left', width: null, height: null, hasRustik: false });
+  });
+
+  it('mekanik null ölçülerle doğar', () => {
+    expect(createMechanical('plise')).toMatchObject({ type: 'plise', width: null, height: null });
+  });
+});
+
+describe('availableFonSides (§2a/3)', () => {
+  it('fon yoksa iki taraf da açık', () => {
+    expect(availableFonSides([createTul()])).toEqual(['left', 'right']);
+  });
+
+  it('dolu taraf listeden düşer', () => {
+    expect(availableFonSides([createFon('left')])).toEqual(['right']);
+    expect(availableFonSides([createFon('right')])).toEqual(['left']);
+  });
+
+  it('iki taraf da doluysa boş — "Fon" pasif olur', () => {
+    expect(availableFonSides([createFon('left'), createFon('right')])).toEqual([]);
+  });
+});
+
+describe('hasTul', () => {
+  it('tül varsa true', () => {
+    expect(hasTul([createTul(), createFon('left')])).toBe(true);
+    expect(hasTul([createFon('left')])).toBe(false);
+  });
+});
+
+describe('productLayerLabels (§3f)', () => {
+  it('Tül, Sol Fon / Sağ Fon; mekanik numarası aynı tipin kendi içindeki sırası', () => {
+    const layers: ProductLayer[] = [
+      createTul(),
+      createFon('left'),
+      createFon('right'),
+      createMechanical('stor'),
+      createMechanical('jaluzi'),
+      createMechanical('stor'),
+      createMechanical('plise'),
+    ];
+
+    expect(productLayerLabels(layers)).toEqual([
+      'Tül',
+      'Sol Fon',
+      'Sağ Fon',
+      'Stor 1',
+      'Jaluzi 1',
+      'Stor 2',
+      'Plise 1',
     ]);
-    expect(productTypeLabel('toplama')).toBe('Toplama');
   });
 
-  it('değerler ASCII, etiketler Türkçe karakterli (CLAUDE.md §2b)', () => {
-    for (const definition of PRODUCT_TYPES) {
-      expect(definition.type).toMatch(/^[a-z]+$/);
-    }
-    expect(productTypeLabel('kornis')).toBe('Korniş');
-    expect(productTypeLabel('tul')).toBe('Tül');
+  it('boş liste boş döner', () => {
+    expect(productLayerLabels([])).toEqual([]);
   });
 });
 
-describe('positionLabel', () => {
-  const segments = [segment('s1', 0, 96), segment('s2', 1, null)];
-
-  it('tam genişlik', () => {
-    expect(positionLabel({ kind: 'fullWidth' }, segments)).toBe('Tam genişlik');
+describe('productSizeText', () => {
+  it('G × Y; boş ölçü ?', () => {
+    expect(productSizeText({ ...createMechanical('stor'), width: 96, height: 162.5 })).toBe('96 × 162,5');
+    expect(productSizeText(createFon('left'))).toBe('? × ?');
   });
 
-  it('parça gerçek veriyle etiketlenir — jenerik "sol kanat" yok (F0-9)', () => {
-    expect(positionLabel({ kind: 'segment', segmentId: 's1' }, segments)).toBe('Cam · 96');
-  });
-
-  it('ölçüsü girilmemiş parça `?` ile etiketlenir (F0-6)', () => {
-    expect(positionLabel({ kind: 'segment', segmentId: 's2' }, segments)).toBe('Cam · ?');
-  });
-
-  it('konum null ise `?` — tahmin edilmez', () => {
-    expect(positionLabel(null, segments)).toBe('?');
-  });
-
-  it('parçası bulunamayan referans da `?` döner, çökmez', () => {
-    expect(positionLabel({ kind: 'segment', segmentId: 'yok' }, segments)).toBe('?');
-  });
-});
-
-describe('reconcileProductLayers', () => {
-  it('parçası silinen katmanın konumu null olur — katman SİLİNMEZ', () => {
-    const segments = [segment('s2', 0, 180)];
-    const layers = [layer('l1', 's1'), layer('l2', 's2')];
-
-    const result = reconcileProductLayers(segments, layers);
-
-    expect(result).toHaveLength(2);
-    expect(result[0].position).toBeNull();
-    expect(result[0].id).toBe('l1');
-    expect(result[1].position).toEqual({ kind: 'segment', segmentId: 's2' });
-  });
-
-  it('geçerli konumlu katmanın nesne kimliği korunur', () => {
-    const segments = [segment('s1', 0, 96)];
-    const existing = layer('l1', 's1');
-
-    expect(reconcileProductLayers(segments, [existing])[0]).toBe(existing);
-  });
-
-  it('tam genişlik katmanı parça listesinden etkilenmez — parçasız pencerede bile', () => {
-    const existing = layer('l1', null);
-
-    expect(reconcileProductLayers([], [existing])[0]).toBe(existing);
-    expect(reconcileProductLayers([], [existing])[0].position).toEqual({ kind: 'fullWidth' });
-  });
-
-  it('zaten null konumlu katman olduğu gibi kalır (tekrar tekrar kopyalanmaz)', () => {
-    const unplaced: ProductLayer = { id: 'l1', type: 'fon', position: null };
-
-    expect(reconcileProductLayers([segment('s1', 0, 96)], [unplaced])[0]).toBe(unplaced);
+  it('tül için null', () => {
+    expect(productSizeText(createTul())).toBeNull();
   });
 });

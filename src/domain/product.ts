@@ -1,20 +1,22 @@
-import { preserveIdentity } from '../lib/arrays';
 import { newId } from '../lib/id';
-import { formatMeasurement, segmentLabel } from './measurement';
-import type { ProductLayer, ProductPosition, ProductType, WidthSegment } from './types';
+import { formatMeasurement } from './measurement';
+import type {
+  CurtainSide,
+  FonLayer,
+  MechanicalLayer,
+  MechanicalProductType,
+  ProductLayer,
+  ProductType,
+  TulLayer,
+} from './types';
 
 /**
  * Ürün tipi tanımı — değer ve kullanıcıya görünen etiket **tek yerde**
- * (contract §7i). Sıra tasarımın kendi sırası (`Perde Olcu Ekrani.dc.html`
- * satır 779).
+ * (contract §7i). Sıra "Ürün Ekle" seçicisinin sırası (Ölçü Modeli v2 §3f):
+ * Tül · Fon · Stor · Jaluzi · Plise.
  *
  * `type` değerleri Türkçe ASCII kalır (CLAUDE.md §2b: ustanın esnaf terimi,
  * çevrilmez). `label` kullanıcıya görünen metin, Türkçe karakterli.
- *
- * **Altıncı tip "Toplama", "Aksesuar" değil.** Tasarım `Aksesuar` yazıyor ama
- * isterler F0-8 altı tipi "tül, fon, stor, plise, korniş, **toplama**" diye
- * sayıyor ve CLAUDE.md §2b `ProductType`u böyle kilitliyor. Çelişkide isterler
- * kazanır.
  */
 export interface ProductTypeDefinition {
   type: ProductType;
@@ -25,9 +27,8 @@ export const PRODUCT_TYPES: readonly ProductTypeDefinition[] = [
   { type: 'tul', label: 'Tül' },
   { type: 'fon', label: 'Fon' },
   { type: 'stor', label: 'Stor' },
+  { type: 'jaluzi', label: 'Jaluzi' },
   { type: 'plise', label: 'Plise' },
-  { type: 'kornis', label: 'Korniş' },
-  { type: 'toplama', label: 'Toplama' },
 ];
 
 /** Ürün tipinin kullanıcıya görünen adı. Bilinmeyen tip gelirse (olmamalı) değerin kendisi. */
@@ -35,60 +36,57 @@ export function productTypeLabel(type: ProductType): string {
   return PRODUCT_TYPES.find((definition) => definition.type === type)?.label ?? type;
 }
 
-/**
- * Konumun kullanıcıya görünen adı (F0-9).
- *
- * Jenerik "sol kanat / sağ kanat" **kullanılmaz** — bölge gerçek veriyle
- * etiketlenir: `Cam · 180`. Ölçü girilmemişse `Cam · ?` (F0-6).
- *
- * `null` konum = referansı kaybolmuş katman (parçası silindi, contract §7i).
- * Cevap tahmin değil `?`'dir.
- */
-export function positionLabel(
-  position: ProductPosition | null,
-  segments: readonly WidthSegment[]
-): string {
-  if (position === null) return '?';
-  if (position.kind === 'fullWidth') return 'Tam genişlik';
-
-  const index = segments.findIndex((segment) => segment.id === position.segmentId);
-  if (index === -1) return '?'; // reconcile henüz çalışmadıysa; yine tahmin yok
-  return `${segmentLabel(segments[index])} · ${formatMeasurement(segments[index].width)}`;
+/** Kendi ölçüsü olan katman (fon ve mekanikler); tülün ölçüsü yok, pencereden gelir. */
+export function hasOwnSize(layer: ProductLayer): layer is FonLayer | MechanicalLayer {
+  return layer.type !== 'tul';
 }
 
-/** Yeni ürün katmanı üretir. Faz 0'da kumaş, miktar, birim ve fiyat YOK (contract §7i). */
-export function createProductLayer(type: ProductType, position: ProductPosition): ProductLayer {
-  return { id: newId(), type, position };
+/** Pencerede tül var mı — en fazla bir tül olabilir (§2a/2). */
+export function hasTul(layers: readonly ProductLayer[]): boolean {
+  return layers.some((layer) => layer.type === 'tul');
 }
 
 /**
- * Ürün katmanlarını genişlik parçalarıyla **eşitler** — store'un
- * `updateWindowSegments` sınırında çalışır. Ürünler parçadan bağımsızlaşınca
- * (Tur C) bu fonksiyon kalkar.
- *
- * Kural: bir katman artık var olmayan bir parçaya bağlıysa **konumu `null`
- * olur**; katmanın kendisi SİLİNMEZ.
- *
- * Gerekçe (contract §7i): katmanı silmek ustanın gerçekten satacağı ürünü bir
- * ölçü düzeltmesi yüzünden yok eder (veri kaybı); konumu sessizce "tam
- * genişlik"e çevirmek ise konumu YANLIŞ söyler. İsterler §5'in kendi kuralı
- * `NULL = "?"`; referansın karşılığı kaybolduğunda doğru cevap "bilmiyorum".
- *
- * `fullWidth` konumlu katmanlar parça listesinden etkilenmez — pencere
- * parçasız kalsa bile "tam genişlik" anlamını korur.
+ * Henüz fon eklenmemiş taraflar (§2a/3): pencere başına her taraftan en fazla
+ * bir fon. Boş dizi dönerse seçicide "Fon" pasif olur.
  */
-export function reconcileProductLayers(
-  segments: readonly WidthSegment[],
-  layers: readonly ProductLayer[]
-): ProductLayer[] {
-  const segmentIds = new Set(segments.map((segment) => segment.id));
+export function availableFonSides(layers: readonly ProductLayer[]): CurtainSide[] {
+  const taken = new Set(layers.filter((layer): layer is FonLayer => layer.type === 'fon').map((layer) => layer.side));
+  return (['left', 'right'] as const).filter((side) => !taken.has(side));
+}
 
-  const next = layers.map((layer) => {
-    if (layer.position === null) return layer;
-    if (layer.position.kind === 'fullWidth') return layer;
-    if (segmentIds.has(layer.position.segmentId)) return layer;
-    return { ...layer, position: null };
+/** Yeni tül — ölçüsüz, genişliği pencerenin toplamı. */
+export function createTul(): TulLayer {
+  return { id: newId(), type: 'tul' };
+}
+
+/** Yeni fon: ölçüleri `null` (F0-6), rüstik kapalı. */
+export function createFon(side: CurtainSide): FonLayer {
+  return { id: newId(), type: 'fon', side, width: null, height: null, hasRustik: false };
+}
+
+/** Yeni stor / jaluzi / plise: ölçüleri `null`. */
+export function createMechanical(type: MechanicalProductType): MechanicalLayer {
+  return { id: newId(), type, width: null, height: null };
+}
+
+/**
+ * Katmanların panel etiketleri, `layers` ile aynı sırada (§3f): "Tül",
+ * "Sol Fon" / "Sağ Fon", "Stor 1", "Jaluzi 1", "Plise 1". Mekanik
+ * numaralar aynı tipin KENDİ içindeki sırasıdır (`Stor 1, Jaluzi 1, Stor 2`).
+ */
+export function productLayerLabels(layers: readonly ProductLayer[]): string[] {
+  const counts: Record<string, number> = {};
+  return layers.map((layer) => {
+    if (layer.type === 'tul') return 'Tül';
+    if (layer.type === 'fon') return layer.side === 'left' ? 'Sol Fon' : 'Sağ Fon';
+    counts[layer.type] = (counts[layer.type] ?? 0) + 1;
+    return `${productTypeLabel(layer.type)} ${counts[layer.type]}`;
   });
+}
 
-  return preserveIdentity(layers, next);
+/** Panel satırındaki salt okunur ölçü: "G × Y"; boş ölçü `?`. Tülün ölçüsü yok, `null`. */
+export function productSizeText(layer: ProductLayer): string | null {
+  if (!hasOwnSize(layer)) return null;
+  return `${formatMeasurement(layer.width)} × ${formatMeasurement(layer.height)}`;
 }

@@ -1,4 +1,3 @@
-import type { Room, Window } from './types';
 import {
   formatOrderDate,
   mostRecentOrderDate,
@@ -7,16 +6,25 @@ import {
   orderSummary,
   type Order,
 } from './order';
+import { createFon, createMechanical, createTul } from './product';
+import type { ProductLayer, ProductType, Room, Window } from './types';
+
+/** Test yardımcısı: verilen tipte, ölçüsüz bir katman. */
+function makeLayer(type: ProductType): ProductLayer {
+  if (type === 'tul') return createTul();
+  if (type === 'fon') return createFon('left');
+  return createMechanical(type);
+}
 
 /** Test yardımcısı: yalnız `orderSummary`in ihtiyaç duyduğu alanları taşıyan minimal bir pencere. */
-function makeWindow(productTypes: Window['productLayers'][number]['type'][]): Window {
+function makeWindow(productTypes: ProductType[]): Window {
   return {
     id: `win-${Math.random()}`,
     sortIndex: 0,
     widthSegments: [],
     leftHeight: null,
     rightHeight: null,
-    productLayers: productTypes.map((type) => ({ id: `layer-${Math.random()}`, type, position: { kind: 'fullWidth' } })),
+    productLayers: productTypes.map((type) => makeLayer(type)),
     canvasPosition: { x: 0, y: 0 },
   };
 }
@@ -130,16 +138,16 @@ describe('orderSummary', () => {
   });
 
   it('çok tip, çok pencere — sıra ProductType bildirim sırası (alfabetik değil)', () => {
-    // Bildirim sırası: tul, fon, stor, plise, kornis, toplama. Burada
-    // pencerelere ekleme sırası TERSTEN (kornis önce, tul sonra) ama
-    // özette hâlâ bildirim sırasında çıkmalı.
+    // Bildirim sırası: tul, fon, stor, jaluzi, plise. Burada pencerelere
+    // ekleme sırası TERSTEN (plise önce, tul sonra) ama özette hâlâ
+    // bildirim sırasında çıkmalı.
     const order = {
       rooms: [
-        makeRoom([makeWindow(['kornis']), makeWindow(['tul', 'stor'])]),
+        makeRoom([makeWindow(['plise']), makeWindow(['tul', 'jaluzi'])]),
         makeRoom([makeWindow([])]),
       ],
     };
-    expect(orderSummary(order)).toBe('Tül, Stor, Korniş · 3 pencere');
+    expect(orderSummary(order)).toBe('Tül, Jaluzi, Plise · 3 pencere');
   });
 
   it('aynı tip birden fazla pencerede geçse bile TEKİL listelenir', () => {

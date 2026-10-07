@@ -714,13 +714,13 @@ temiz.
 
 ## Tur C — Ürünler (contract §2, §2a/2–8, §3f–§3g)
 
-- [ ] `ProductLayer` ayrımlı birleşimi (tül / fon / mekanik); `kornis`, `toplama`, `ProductPosition`, `PositionScheme` silindi
-- [ ] Pencere tülle doğar; tül sil / yeniden ekle
-- [ ] Fon sol/sağ seçimi, `availableFonSides`, rüstik anahtarı + köşe noktaları
-- [ ] Stor / Jaluzi / Plise sona eklenir, cam aralığında eşit dilim; jaluzi yatay çizgili
-- [ ] Ürün ölçü çipleri tuvalde (`setProductSize`), panelde salt okunur
-- [ ] `windowMissing` ürün kısmı (tül sayılmaz)
-- [ ] tsc temiz · jest geçiyor · emülatörde denendi
+- [x] `ProductLayer` ayrımlı birleşimi (tül / fon / mekanik); `kornis`, `toplama`, `ProductPosition`, `PositionScheme` silindi
+- [x] Pencere tülle doğar; tül sil / yeniden ekle
+- [x] Fon sol/sağ seçimi, `availableFonSides`, rüstik anahtarı + köşe noktaları
+- [x] Stor / Jaluzi / Plise sona eklenir, cam aralığında eşit dilim; jaluzi yatay çizgili
+- [x] Ürün ölçü çipleri tuvalde (`setProductSize`), panelde salt okunur
+- [x] `windowMissing` ürün kısmı (tül sayılmaz)
+- [x] tsc temiz · jest geçiyor · emülatörde denendi
 
 ## Tur D — Not (contract §3h, §4 `setNote`)
 

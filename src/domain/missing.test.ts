@@ -1,5 +1,6 @@
 import { missingSummaryText, roomMissing, windowMissing } from './missing';
 import type { Room, Window } from './types';
+import { createFon, createMechanical, createTul } from './product';
 import { createWindow } from './window';
 
 function win(overrides: Partial<Window> = {}): Window {
@@ -52,19 +53,29 @@ describe('windowMissing', () => {
     expect(result.measurements).toBe(0);
   });
 
-  it('konumu boşalmış ürün katmanı ölçü sayısına KATILMAZ, ayrı sayılır', () => {
+  it('tül sayılmaz; yeni pencere (D·C·D + tül) hâlâ 5 eksik', () => {
+    expect(windowMissing(win({ productLayers: [createTul()] })).measurements).toBe(0);
+  });
+
+  it('fon ve mekaniğin genişliği ve yüksekliği ayrı ayrı sayılır (§2b)', () => {
     const result = windowMissing(
       win({
-        widthSegments: [{ id: 's1', sortIndex: 0, kind: 'glass', width: 96 }],
         productLayers: [
-          { id: 'l1', type: 'stor', position: null },
-          { id: 'l2', type: 'fon', position: { kind: 'fullWidth' } },
+          createTul(),
+          { ...createFon('left'), width: 60 }, // yükseklik eksik: 1
+          createMechanical('stor'), // iki ölçü eksik: 2
+          { ...createMechanical('jaluzi'), width: 50, height: 120 }, // tam: 0
         ],
       })
     );
 
-    expect(result.measurements).toBe(0);
-    expect(result.unplacedLayers).toBe(1);
+    expect(result.measurements).toBe(3);
+  });
+
+  it('rüstik ölçü değildir, sayıma girmez', () => {
+    const full = { ...createFon('left'), width: 60, height: 200 };
+
+    expect(windowMissing(win({ productLayers: [{ ...full, hasRustik: true }] })).measurements).toBe(0);
   });
 });
 
@@ -85,26 +96,16 @@ describe('roomMissing', () => {
   });
 
   it('penceresiz oda için sıfır döner', () => {
-    expect(roomMissing(room([]))).toEqual({ measurements: 0, unplacedLayers: 0 });
+    expect(roomMissing(room([]))).toEqual({ measurements: 0 });
   });
 });
 
 describe('missingSummaryText', () => {
-  it('yalnız ölçü eksikse tek cümle', () => {
-    expect(missingSummaryText({ measurements: 4, unplacedLayers: 0 })).toBe('4 ölçü eksik');
-  });
-
-  it('ikisi birden varsa iki sayı ayrı ayrı — tek sayıya karıştırılmaz', () => {
-    expect(missingSummaryText({ measurements: 2, unplacedLayers: 1 })).toBe(
-      '2 ölçü eksik · 1 perdenin konumu yok'
-    );
-  });
-
-  it('yalnız konumsuz katman varsa ölçüden söz etmez', () => {
-    expect(missingSummaryText({ measurements: 0, unplacedLayers: 3 })).toBe('3 perdenin konumu yok');
+  it('eksik varsa tek cümle', () => {
+    expect(missingSummaryText({ measurements: 4 })).toBe('4 ölçü eksik');
   });
 
   it('eksik yoksa null — "0 ölçü eksik" rozeti gösterilmez', () => {
-    expect(missingSummaryText({ measurements: 0, unplacedLayers: 0 })).toBeNull();
+    expect(missingSummaryText({ measurements: 0 })).toBeNull();
   });
 });

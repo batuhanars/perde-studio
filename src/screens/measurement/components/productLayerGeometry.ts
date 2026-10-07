@@ -1,4 +1,4 @@
-import type { ProductLayer, ProductType, WidthSegment } from '../../../domain/types';
+import type { CurtainSide, Measurement, MechanicalProductType, ProductLayer, WidthSegment } from '../../../domain/types';
 
 /** Pencere gövdesinin piksel dikdörtgeni (tuval koordinatlarında). */
 export interface BodyRect {
@@ -14,22 +14,17 @@ export interface SegmentRange {
   width: number;
 }
 
-/**
- * Bir katmanın çizim biçimi. Tip başına şekil DEĞİL — **şekil ailesi**:
- * geometri aynı, doku farklı (dokuyu Skia component'i seçer).
- */
-export type LayerShape =
-  /** Gövde boyunca dikey panel — fon (taralı), tül ve toplama (sade). */
-  | 'panel'
-  /** Gövdenin ortasında kutu — stor, plise. */
-  | 'box'
-  /** Üstte çizgi + ayak noktaları — korniş. */
-  | 'rail';
+/** Bir katmanın çizim biçimi: gövde boyunca dikey panel (tül, fon) ya da ortada kutu (mekanikler). */
+export type LayerShape = 'panel' | 'box';
 
 export interface LayerPlacement {
   id: string;
-  type: ProductType;
+  type: ProductLayer['type'];
   shape: LayerShape;
+  /** Yalnız fonda: hangi kenara yaslı. */
+  side?: CurtainSide;
+  /** Yalnız fonda: köşelerde rüstik noktaları çizilsin mi. */
+  hasRustik: boolean;
   x: number;
   y: number;
   width: number;
@@ -37,115 +32,145 @@ export interface LayerPlacement {
 }
 
 /**
- * Tip başına şekil ailesi ve kutu oranları.
- *
- * Oranlar **tasarımın kendi örneklerinden**, her tip kendi örneğinden
- * (göz kararı ya da ikisinin ortalaması değil — CLAUDE.md kuralı 8):
- * - `stor`: `150/320` geniş, `96/250` yüksek (tasarım satır 139-141).
- * - `plise`: `140/240` geniş, `112/214` yüksek (tasarım satır 205-207).
- *
- * `tul` ve `toplama` hiçbir kaynakta çizilmemiş (contract §7i açık sorusu);
- * yeni bir sektör görseli uydurmak yerine `fon`un geometrisini dokusuz
- * kullanıyorlar — "burada, şurada bir X var" demeye yetiyor.
+ * Fon panelinin gövde genişliğine oranı (Ölçü Modeli v2 §3g):
+ * - fon genişliği ve pencere toplamı biliniyorsa `fon.width / total`,
+ *   **0,5 ile sınırlı** (iki fon üst üste binmesin);
+ * - bilinmiyorsa `FON_UNKNOWN_WIDTH_RATIO` (PM değeri, tasarımda
+ *   karşılığı yok).
  */
-const SHAPE_BY_TYPE: Record<ProductType, { shape: LayerShape; widthRatio?: number; heightRatio?: number }> = {
-  tul: { shape: 'panel' },
-  fon: { shape: 'panel' },
-  stor: { shape: 'box', widthRatio: 150 / 320, heightRatio: 96 / 250 },
-  plise: { shape: 'box', widthRatio: 140 / 240, heightRatio: 112 / 214 },
-  kornis: { shape: 'rail' },
-  toplama: { shape: 'panel' },
+export const FON_UNKNOWN_WIDTH_RATIO = 0.25;
+export const FON_MAX_WIDTH_RATIO = 0.5;
+
+export function fonPanelWidthRatio(fonWidth: Measurement, total: Measurement): number {
+  if (fonWidth === null || total === null || total <= 0) return FON_UNKNOWN_WIDTH_RATIO;
+  return Math.min(fonWidth / total, FON_MAX_WIDTH_RATIO);
+}
+
+/**
+ * Mekanik kutuların oranları — **tasarımın kendi örneklerinden**, her tip
+ * kendi örneğinden (CLAUDE.md kural 8): `stor` `150/320` geniş, `96/250`
+ * yüksek (tasarım satır 139-141); `plise` `140/240`, `112/214` (satır
+ * 205-207). `jaluzi` stor kutusunun ölçüsünü kullanır (§3g), yalnız yatay
+ * çizgiler ekler.
+ */
+const BOX_RATIOS: Record<MechanicalProductType, { width: number; height: number }> = {
+  stor: { width: 150 / 320, height: 96 / 250 },
+  jaluzi: { width: 150 / 320, height: 96 / 250 },
+  plise: { width: 140 / 240, height: 112 / 214 },
 };
 
 /**
- * Korniş çizgisinin gövdenin üst kenarından uzaklığı (dp). Contract bir değer
- * vermiyor — F0-8 yalnız "üst çizgi + ayak noktaları" diyor; bu sayı DEV
- * kararı, çizginin üst kenara yapışmaması için.
+ * Mekaniklerin yerleşebileceği yatay alan (§3g): ilk `glass` parçanın
+ * solundan son `glass` parçanın sağına. Hiç cam yoksa gövdenin tamamı.
+ * `segmentRanges` parçaların **çizilen** aralıkları (Tur B-d: orantı +
+ * en küçük genişlik), ham ağırlıklar değil — kutu çiziminin gerçeği bu.
  */
-const RAIL_OFFSET = 10;
+export function mechanicalExtent(
+  segments: readonly WidthSegment[],
+  segmentRanges: readonly SegmentRange[],
+  body: BodyRect
+): { left: number; right: number } {
+  let left: number | null = null;
+  let right: number | null = null;
+
+  segments.forEach((segment, index) => {
+    const range = segmentRanges[index];
+    if (segment.kind !== 'glass' || range === undefined) return;
+    if (left === null) left = range.left;
+    right = range.left + range.width;
+  });
+
+  if (left === null || right === null) return { left: body.left, right: body.right };
+  return { left: Math.max(left, body.left), right: Math.min(right, body.right) };
+}
+
+/** `count` eşit dilimin `index`inci aralığı. */
+export function equalSlice(
+  extent: { left: number; right: number },
+  count: number,
+  index: number
+): { left: number; width: number } {
+  const width = (extent.right - extent.left) / count;
+  return { left: extent.left + width * index, width };
+}
 
 /**
- * Ürün katmanlarının tuvaldeki yerleşimini hesaplar (F0-8, F0-9 — contract §7i).
+ * Ürün katmanlarının tuvaldeki yerleşimini hesaplar (Ölçü Modeli v2 §3g).
+ * Sonuç **çizim sırasında**: tül → fon → mekanikler (alttan üste).
  *
- * Sözleşme:
- * - **Konumu `null` olan katman ÇİZİLMEZ** (listeden düşer). Parçası silinmiş
- *   demektir; nereye çizileceği bilinmiyor ve tahmin edilmez.
- * - `fullWidth` → gövdenin tamamı. `segment` → o parçanın yatay aralığı;
- *   parça bulunamazsa (eşitleme henüz çalışmadıysa) katman yine çizilmez.
- * - Sonuç piksel taşımaz sanılmasın: bu fonksiyon bilinçli olarak PİKSEL
- *   çalışır — çağıran `WindowFrame` ölçülmüş tuval koordinatlarını verir.
- *   Domain katmanında değil, bu yüzden `domain/` altında değil.
+ * - Tül: gövdenin tam genişliği (duvar dahil, tül duvara taşabilir), tam yükseklik.
+ * - Fon: tam yükseklik, `fonPanelWidthRatio` × gövde genişliği; sol fon sol
+ *   kenara, sağ fon sağ kenara yaslı. Oran gövdenin dp genişliğine uygulanır
+ *   (parça çizimi orantısız olsa bile).
+ * - Mekanikler: `mechanicalExtent` alanı mekanik sayısı kadar eşit dilime
+ *   bölünür, her biri kendi diliminde bugünkü kutu oranlarıyla ortalanır.
+ *   Ürün ölçüsü çizim boyutunu değiştirmez.
  *
- * Gövde ölçülmemişse (ilk kare) boş liste döner — sıfır boyutlu şekil çizilmez.
+ * Piksel çalışır — çağıran `WindowFrame` ölçülmüş tuval koordinatlarını
+ * verir. Gövde ölçülmemişse (ilk kare) boş liste döner.
  */
 export function productLayerPlacements(
   layers: readonly ProductLayer[],
   segments: readonly WidthSegment[],
   segmentRanges: readonly SegmentRange[],
-  body: BodyRect
+  body: BodyRect,
+  total: Measurement
 ): LayerPlacement[] {
   const bodyWidth = body.right - body.left;
   const bodyHeight = body.bottom - body.top;
   if (bodyWidth <= 0 || bodyHeight <= 0) return [];
 
-  const placements: LayerPlacement[] = [];
+  const tuls: LayerPlacement[] = [];
+  const fons: LayerPlacement[] = [];
+  const mechanicals: LayerPlacement[] = [];
+
+  const mechanicalLayers = layers.filter((layer) => layer.type !== 'tul' && layer.type !== 'fon');
+  const extent = mechanicalExtent(segments, segmentRanges, body);
+  let mechanicalIndex = 0;
 
   for (const layer of layers) {
-    if (layer.position === null) continue;
-
-    let extentLeft = body.left;
-    let extentWidth = bodyWidth;
-
-    if (layer.position.kind === 'segment') {
-      const { segmentId } = layer.position;
-      const index = segments.findIndex((segment) => segment.id === segmentId);
-      const range = segmentRanges[index];
-      if (index === -1 || range === undefined) continue;
-      extentLeft = Math.max(range.left, body.left);
-      extentWidth = Math.min(range.left + range.width, body.right) - extentLeft;
-      if (extentWidth <= 0) continue;
-    }
-
-    const { shape, widthRatio, heightRatio } = SHAPE_BY_TYPE[layer.type];
-
-    if (shape === 'box') {
-      const width = extentWidth * (widthRatio ?? 1);
-      const height = bodyHeight * (heightRatio ?? 1);
-      placements.push({
+    if (layer.type === 'tul') {
+      tuls.push({
+        id: layer.id,
+        type: 'tul',
+        shape: 'panel',
+        hasRustik: false,
+        x: body.left,
+        y: body.top,
+        width: bodyWidth,
+        height: bodyHeight,
+      });
+    } else if (layer.type === 'fon') {
+      const width = bodyWidth * fonPanelWidthRatio(layer.width, total);
+      fons.push({
+        id: layer.id,
+        type: 'fon',
+        shape: 'panel',
+        side: layer.side,
+        hasRustik: layer.hasRustik,
+        x: layer.side === 'left' ? body.left : body.right - width,
+        y: body.top,
+        width,
+        height: bodyHeight,
+      });
+    } else {
+      const slice = equalSlice(extent, mechanicalLayers.length, mechanicalIndex);
+      mechanicalIndex += 1;
+      const ratios = BOX_RATIOS[layer.type];
+      const width = slice.width * ratios.width;
+      const height = bodyHeight * ratios.height;
+      mechanicals.push({
         id: layer.id,
         type: layer.type,
-        shape,
-        x: extentLeft + (extentWidth - width) / 2,
+        shape: 'box',
+        hasRustik: false,
+        x: slice.left + (slice.width - width) / 2,
         y: body.top + (bodyHeight - height) / 2,
         width,
         height,
       });
-      continue;
     }
-
-    if (shape === 'rail') {
-      placements.push({
-        id: layer.id,
-        type: layer.type,
-        shape,
-        x: extentLeft,
-        y: body.top + RAIL_OFFSET,
-        width: extentWidth,
-        height: 0,
-      });
-      continue;
-    }
-
-    placements.push({
-      id: layer.id,
-      type: layer.type,
-      shape,
-      x: extentLeft,
-      y: body.top,
-      width: extentWidth,
-      height: bodyHeight,
-    });
   }
 
-  return placements;
+  return [...tuls, ...fons, ...mechanicals];
 }

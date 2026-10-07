@@ -1,4 +1,5 @@
 import { newId } from '../lib/id';
+import { createTul } from './product';
 import type { CanvasPosition, SegmentKind, WidthSegment, Window } from './types';
 
 /**
@@ -53,8 +54,8 @@ export function createSegment(kind: SegmentKind, sortIndex: number): WidthSegmen
  *
  * `existingWindows` odanın mevcut pencereleri: sıra numarası sayıdan,
  * tuval konumu `nextWindowPosition`ten gelir — ikisi de tek yerde hesaplansın
- * diye çağıran taraf (store) bunları ayrıca bilmez. Ürün katmanı yok; tül
- * Tur C'de doğuşa eklenir.
+ * diye çağıran taraf (store) bunları ayrıca bilmez. Doğuşta yalnız tül var
+ * (§2a/1); fon ve mekanikleri perdeci "Perde Ekle"den ekler.
  */
 export function createWindow(existingWindows: readonly PlacedWindow[]): Window {
   const kinds: SegmentKind[] = ['wall', 'glass', 'wall'];
@@ -64,7 +65,7 @@ export function createWindow(existingWindows: readonly PlacedWindow[]): Window {
     widthSegments: kinds.map((kind, index) => createSegment(kind, index)),
     leftHeight: null,
     rightHeight: null,
-    productLayers: [],
+    productLayers: [createTul()],
     canvasPosition: nextWindowPosition(existingWindows),
   };
 }

@@ -33,7 +33,10 @@ export function PropertiesPanel() {
   const removeSegment = useMeasurementStore((state) => state.removeSegment);
   const moveSegmentUp = useMeasurementStore((state) => state.moveSegmentUp);
   const moveSegmentDown = useMeasurementStore((state) => state.moveSegmentDown);
-  const addProductLayer = useMeasurementStore((state) => state.addProductLayer);
+  const addTul = useMeasurementStore((state) => state.addTul);
+  const addFon = useMeasurementStore((state) => state.addFon);
+  const addMechanical = useMeasurementStore((state) => state.addMechanical);
+  const toggleRustik = useMeasurementStore((state) => state.toggleRustik);
   const removeProductLayer = useMeasurementStore((state) => state.removeProductLayer);
   const setSegmentKind = useMeasurementStore((state) => state.setSegmentKind);
 
@@ -83,6 +86,7 @@ export function PropertiesPanel() {
           open={productsOpen}
           onToggleOpen={() => toggleSection('products', productsOpen)}
           onOpenPicker={() => setPickerOpen(true)}
+          onToggleRustik={(layerId) => toggleRustik(selectedWindow.id, layerId)}
           onRemoveLayer={(layerId) => removeProductLayer(selectedWindow.id, layerId)}
         />
 
@@ -90,7 +94,9 @@ export function PropertiesPanel() {
           visible={pickerOpen}
           win={selectedWindow}
           onClose={() => setPickerOpen(false)}
-          onAdd={(type, position) => addProductLayer(selectedWindow.id, type, position)}
+          onAddTul={() => addTul(selectedWindow.id)}
+          onAddFon={(side) => addFon(selectedWindow.id, side)}
+          onAddMechanical={(type) => addMechanical(selectedWindow.id, type)}
         />
       </ScrollView>
     </View>

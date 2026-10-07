@@ -1,140 +1,171 @@
-import type { ProductLayer, WidthSegment } from '../../../domain/types';
-import { type BodyRect, productLayerPlacements, type SegmentRange } from './productLayerGeometry';
+import type { FonLayer, MechanicalLayer, ProductLayer, WidthSegment } from '../../../domain/types';
+import {
+  type BodyRect,
+  equalSlice,
+  fonPanelWidthRatio,
+  mechanicalExtent,
+  productLayerPlacements,
+  type SegmentRange,
+} from './productLayerGeometry';
 
-const BODY: BodyRect = { left: 0, top: 100, right: 300, bottom: 300 };
-// 300 piksellik gövde, üç parça: 0-100, 100-200, 200-300.
+const BODY: BodyRect = { left: 0, top: 100, right: 400, bottom: 300 };
+// D · C · C · D, çizilen aralıklar: 0-50, 50-150, 150-350, 350-400.
 const RANGES: SegmentRange[] = [
-  { left: 0, width: 100 },
-  { left: 100, width: 100 },
-  { left: 200, width: 100 },
+  { left: 0, width: 50 },
+  { left: 50, width: 100 },
+  { left: 150, width: 200 },
+  { left: 350, width: 50 },
 ];
 
-function segment(id: string, sortIndex: number): WidthSegment {
-  return { id, sortIndex, kind: 'glass', width: 100 };
+function segment(id: string, kind: WidthSegment['kind']): WidthSegment {
+  return { id, sortIndex: 0, kind, width: 100 };
 }
 
-const SEGMENTS = [segment('s1', 0), segment('s2', 1), segment('s3', 2)];
+const SEGMENTS = [segment('a', 'wall'), segment('b', 'glass'), segment('c', 'glass'), segment('d', 'wall')];
 
-function layer(id: string, type: ProductLayer['type'], position: ProductLayer['position']): ProductLayer {
-  return { id, type, position };
+const TUL: ProductLayer = { id: 'tul', type: 'tul' };
+
+function fon(id: string, side: FonLayer['side'], width: FonLayer['width'] = null, hasRustik = false): FonLayer {
+  return { id, type: 'fon', side, width, height: null, hasRustik };
 }
+
+function mechanical(id: string, type: MechanicalLayer['type']): MechanicalLayer {
+  return { id, type, width: null, height: null };
+}
+
+describe('fonPanelWidthRatio (§3g)', () => {
+  it('fon genişliği / toplam', () => {
+    expect(fonPanelWidthRatio(60, 240)).toBeCloseTo(0.25);
+    expect(fonPanelWidthRatio(96, 240)).toBeCloseTo(0.4);
+  });
+
+  it('0,5 ile sınırlı — iki fon üst üste binmesin', () => {
+    expect(fonPanelWidthRatio(200, 240)).toBe(0.5);
+  });
+
+  it('fon genişliği ya da toplam bilinmiyorsa 0,25', () => {
+    expect(fonPanelWidthRatio(null, 240)).toBe(0.25);
+    expect(fonPanelWidthRatio(60, null)).toBe(0.25);
+    expect(fonPanelWidthRatio(60, 0)).toBe(0.25);
+  });
+});
+
+describe('mechanicalExtent', () => {
+  it('ilk camın solundan son camın sağına', () => {
+    expect(mechanicalExtent(SEGMENTS, RANGES, BODY)).toEqual({ left: 50, right: 350 });
+  });
+
+  it('hiç cam yoksa gövdenin tamamı', () => {
+    expect(mechanicalExtent([segment('a', 'wall')], [{ left: 0, width: 400 }], BODY)).toEqual({ left: 0, right: 400 });
+    expect(mechanicalExtent([], [], BODY)).toEqual({ left: 0, right: 400 });
+  });
+
+  it('tek cam: yalnız o camın aralığı', () => {
+    const segments = [segment('a', 'wall'), segment('b', 'glass'), segment('c', 'wall')];
+    const ranges = [
+      { left: 0, width: 100 },
+      { left: 100, width: 200 },
+      { left: 300, width: 100 },
+    ];
+    expect(mechanicalExtent(segments, ranges, BODY)).toEqual({ left: 100, right: 300 });
+  });
+});
+
+describe('equalSlice', () => {
+  it('alanı eşit dilimlere böler', () => {
+    const extent = { left: 50, right: 350 };
+    expect(equalSlice(extent, 3, 0)).toEqual({ left: 50, width: 100 });
+    expect(equalSlice(extent, 3, 2)).toEqual({ left: 250, width: 100 });
+  });
+});
 
 describe('productLayerPlacements', () => {
-  it('tam genişlik panel gövdeyi boydan boya kaplar', () => {
+  it('çizim sırası: tül → fon → mekanikler, listedeki sıradan bağımsız', () => {
     const result = productLayerPlacements(
-      [layer('l1', 'fon', { kind: 'fullWidth' })],
+      [mechanical('m', 'stor'), fon('f', 'left'), TUL],
       SEGMENTS,
       RANGES,
-      BODY
+      BODY,
+      240
     );
 
-    expect(result).toHaveLength(1);
-    expect(result[0]).toMatchObject({ shape: 'panel', x: 0, y: 100, width: 300, height: 200 });
+    expect(result.map((placement) => placement.id)).toEqual(['tul', 'f', 'm']);
   });
 
-  it('parçaya bağlı panel o parçanın aralığını kaplar (F0-9)', () => {
+  it('tül gövdenin tam genişliği ve yüksekliği (duvarlar dahil)', () => {
+    const [tul] = productLayerPlacements([TUL], SEGMENTS, RANGES, BODY, 240);
+
+    expect(tul).toMatchObject({ shape: 'panel', x: 0, y: 100, width: 400, height: 200 });
+  });
+
+  it('sol fon sol kenara, sağ fon sağ kenara yaslı; genişlik oranı gövdeye uygulanır', () => {
+    const [left, right] = productLayerPlacements(
+      [fon('l', 'left', 60), fon('r', 'right', 96)],
+      SEGMENTS,
+      RANGES,
+      BODY,
+      240
+    );
+
+    expect(left).toMatchObject({ x: 0, width: 100, height: 200 }); // 60/240 = 0,25 × 400
+    expect(right.x + right.width).toBe(400);
+    expect(right.width).toBeCloseTo(160); // 96/240 = 0,4 × 400
+  });
+
+  it('bilinmeyen fon genişliği 0,25', () => {
+    const [panel] = productLayerPlacements([fon('f', 'left')], SEGMENTS, RANGES, BODY, null);
+
+    expect(panel.width).toBe(100);
+  });
+
+  it('rüstik bayrağı yerleşime taşınır', () => {
+    const [panel] = productLayerPlacements([fon('f', 'left', null, true)], SEGMENTS, RANGES, BODY, 240);
+
+    expect(panel.hasRustik).toBe(true);
+  });
+
+  it('mekanikler cam aralığında eşit dilimde, kutu oranlarıyla ortalı; soldan sağa sıra', () => {
     const result = productLayerPlacements(
-      [layer('l1', 'fon', { kind: 'segment', segmentId: 's2' })],
+      [mechanical('s1', 'stor'), mechanical('j1', 'jaluzi'), mechanical('s2', 'stor')],
       SEGMENTS,
       RANGES,
-      BODY
+      BODY,
+      240
     );
 
-    expect(result[0]).toMatchObject({ x: 100, width: 100 });
+    // Alan 50..350, üç dilim 100'er dp.
+    expect(result.map((placement) => placement.id)).toEqual(['s1', 'j1', 's2']);
+    result.forEach((placement, index) => {
+      const sliceLeft = 50 + index * 100;
+      expect(placement.x + placement.width / 2).toBeCloseTo(sliceLeft + 50);
+      expect(placement.width).toBeCloseTo(100 * (150 / 320));
+      expect(placement.height).toBeCloseTo(200 * (96 / 250));
+      expect(placement.y + placement.height / 2).toBeCloseTo(100 + 100); // gövdenin dikey ortası
+    });
   });
 
-  it('konumu null olan katman ÇİZİLMEZ — nereye çizileceği bilinmiyor', () => {
-    expect(productLayerPlacements([layer('l1', 'stor', null)], SEGMENTS, RANGES, BODY)).toEqual([]);
-  });
-
-  it('parçası bulunamayan katman da çizilmez, çökmez', () => {
-    const result = productLayerPlacements(
-      [layer('l1', 'stor', { kind: 'segment', segmentId: 'yok' })],
+  it('plise kendi kutu oranını kullanır; jaluzi stor ile aynı ölçüde', () => {
+    const [plise, jaluzi] = productLayerPlacements(
+      [mechanical('p', 'plise'), mechanical('j', 'jaluzi')],
       SEGMENTS,
       RANGES,
-      BODY
+      BODY,
+      240
     );
 
-    expect(result).toEqual([]);
+    expect(plise.width).toBeCloseTo(150 * (140 / 240));
+    expect(plise.height).toBeCloseTo(200 * (112 / 214));
+    expect(jaluzi.width).toBeCloseTo(150 * (150 / 320));
   });
 
-  it('stor kutusu kendi aralığının ortasına, tasarımın kendi oranıyla yerleşir', () => {
-    const result = productLayerPlacements(
-      [layer('l1', 'stor', { kind: 'segment', segmentId: 's2' })],
-      SEGMENTS,
-      RANGES,
-      BODY
-    );
+  it('ürün ölçüsü çizim boyutunu değiştirmez (fon genişliği hariç)', () => {
+    const [small] = productLayerPlacements([{ ...mechanical('m', 'stor'), width: 50, height: 50 }], SEGMENTS, RANGES, BODY, 240);
+    const [big] = productLayerPlacements([{ ...mechanical('m', 'stor'), width: 500, height: 500 }], SEGMENTS, RANGES, BODY, 240);
 
-    const expectedWidth = 100 * (150 / 320);
-    const expectedHeight = 200 * (96 / 250);
-    expect(result[0].shape).toBe('box');
-    expect(result[0].width).toBeCloseTo(expectedWidth);
-    expect(result[0].height).toBeCloseTo(expectedHeight);
-    // Aralığın (100..200) ortasında
-    expect(result[0].x + result[0].width / 2).toBeCloseTo(150);
-    expect(result[0].y + result[0].height / 2).toBeCloseTo(200);
+    expect(small).toEqual(big);
   });
 
-  it('plise kendi oranını kullanır, storunkini değil', () => {
-    const [stor] = productLayerPlacements(
-      [layer('l1', 'stor', { kind: 'fullWidth' })],
-      SEGMENTS,
-      RANGES,
-      BODY
-    );
-    const [plise] = productLayerPlacements(
-      [layer('l2', 'plise', { kind: 'fullWidth' })],
-      SEGMENTS,
-      RANGES,
-      BODY
-    );
-
-    expect(plise.width).not.toBeCloseTo(stor.width);
-    expect(plise.width).toBeCloseTo(300 * (140 / 240));
-  });
-
-  it('korniş üstte bir çizgidir — yüksekliği yok (F0-8)', () => {
-    const result = productLayerPlacements(
-      [layer('l1', 'kornis', { kind: 'fullWidth' })],
-      SEGMENTS,
-      RANGES,
-      BODY
-    );
-
-    expect(result[0].shape).toBe('rail');
-    expect(result[0].height).toBe(0);
-    expect(result[0].y).toBeGreaterThan(BODY.top);
-    expect(result[0].y).toBeLessThan(BODY.bottom);
-  });
-
-  it('tül ve toplama panel geometrisini dokusuz paylaşır (contract §7i açık sorusu)', () => {
-    const result = productLayerPlacements(
-      [layer('l1', 'tul', { kind: 'fullWidth' }), layer('l2', 'toplama', { kind: 'fullWidth' })],
-      SEGMENTS,
-      RANGES,
-      BODY
-    );
-
-    expect(result.map((placement) => placement.shape)).toEqual(['panel', 'panel']);
-  });
-
-  it('gövde henüz ölçülmemişse hiçbir şey çizilmez (ilk kare)', () => {
-    const unmeasured: BodyRect = { left: 0, top: 0, right: 0, bottom: 0 };
-
-    expect(
-      productLayerPlacements([layer('l1', 'stor', { kind: 'fullWidth' })], SEGMENTS, RANGES, unmeasured)
-    ).toEqual([]);
-  });
-
-  it('katman sırası korunur — sonra eklenen üste çizilir', () => {
-    const result = productLayerPlacements(
-      [layer('l1', 'tul', { kind: 'fullWidth' }), layer('l2', 'fon', { kind: 'fullWidth' })],
-      SEGMENTS,
-      RANGES,
-      BODY
-    );
-
-    expect(result.map((placement) => placement.id)).toEqual(['l1', 'l2']);
+  it('gövde ölçülmemişse (sıfır boyut) boş döner', () => {
+    expect(productLayerPlacements([TUL], SEGMENTS, RANGES, { left: 0, top: 0, right: 0, bottom: 0 }, 240)).toEqual([]);
   });
 });

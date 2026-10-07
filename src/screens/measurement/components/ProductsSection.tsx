@@ -2,6 +2,7 @@ import { Pressable, View } from 'react-native';
 
 import { AppText } from '../../../components/ui/AppText';
 import type { Window } from '../../../domain/types';
+import { productLayerLabels } from '../../../domain/product';
 import { PanelSectionHeader } from './PanelSectionHeader';
 import { ProductRow } from './ProductRow';
 
@@ -14,6 +15,7 @@ interface ProductsSectionProps {
   open: boolean;
   onToggleOpen: () => void;
   onOpenPicker: () => void;
+  onToggleRustik: (layerId: string) => void;
   onRemoveLayer: (layerId: string) => void;
 }
 
@@ -29,7 +31,7 @@ interface ProductsSectionProps {
  * kopyalanmadı (o sapmanın gerekçesi sıralamanın imalat föyünün satır sırasını
  * belirlemesiydi; ürün katmanında öyle bir tüketici yok).
  */
-export function ProductsSection({ win, open, onToggleOpen, onOpenPicker, onRemoveLayer }: ProductsSectionProps) {
+export function ProductsSection({ win, open, onToggleOpen, onOpenPicker, onToggleRustik, onRemoveLayer }: ProductsSectionProps) {
   return (
     <View className="gap-1.5">
       <PanelSectionHeader
@@ -51,11 +53,12 @@ export function ProductsSection({ win, open, onToggleOpen, onOpenPicker, onRemov
       </Pressable>
 
       {open &&
-        win.productLayers.map((layer) => (
+        win.productLayers.map((layer, index) => (
           <ProductRow
             key={layer.id}
             layer={layer}
-            segments={win.widthSegments}
+            label={productLayerLabels(win.productLayers)[index]}
+            onToggleRustik={() => onToggleRustik(layer.id)}
             onRemove={() => onRemoveLayer(layer.id)}
           />
         ))}

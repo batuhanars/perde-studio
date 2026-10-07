@@ -2,6 +2,7 @@ import { Circle, Group, Line, Rect } from '@shopify/react-native-skia';
 
 import { SKIA_COLORS } from '../../../theme/skiaColors';
 import type { LayerPlacement } from './productLayerGeometry';
+import { OUTLINE_STROKE } from './WindowOutline';
 
 /** Dikey tarama periyodu ve şerit kalınlığı (tasarım satır 134: 5px/5px). */
 const PANEL_STRIPE_PERIOD = 10;
@@ -15,10 +16,11 @@ const DIAGONAL_STRIPE_WIDTH = 7;
 const BOX_STROKE = 2;
 const EDGE_STROKE = 1;
 
-/** Korniş ayak noktası yarıçapı ve sayısı — F0-8 "ayak noktaları". */
-const RAIL_FOOT_RADIUS = 3;
-const RAIL_FOOT_COUNT = 3;
-const RAIL_STROKE = 2;
+/** Rüstik noktasının yarıçapı = çerçeve hattı kalınlığı × 3 (Ölçü Modeli v2 §3g). */
+const RUSTIK_RADIUS = OUTLINE_STROKE * 3;
+
+/** Jaluzi çizgilerinin aralığı: kutu yüksekliğinin %10'u (§3g — kâğıtta jaluzi böyle çiziliyor). */
+const JALUZI_LINE_SPACING_RATIO = 0.1;
 
 interface ProductLayerShapesProps {
   placements: readonly LayerPlacement[];
@@ -43,18 +45,30 @@ interface ProductLayerShapesProps {
 export function ProductLayerShapes({ placements }: ProductLayerShapesProps) {
   return (
     <Group>
-      {placements.map((placement) => {
-        if (placement.shape === 'rail') return <RailShape key={placement.id} placement={placement} />;
-        if (placement.shape === 'box') return <BoxShape key={placement.id} placement={placement} />;
-        return <PanelShape key={placement.id} placement={placement} />;
-      })}
+      {placements.map((placement) =>
+        placement.shape === 'box' ? (
+          <BoxShape key={placement.id} placement={placement} />
+        ) : (
+          <PanelShape key={placement.id} placement={placement} />
+        )
+      )}
+      {/* Rüstik noktaları fon panellerinin ÜSTÜNE (§3g çizim sırası: fon →
+          mekanikler → rüstik → çipler), mekanik kutuların da üstünde. */}
+      {placements
+        .filter((placement) => placement.type === 'fon' && placement.hasRustik)
+        .map((placement) => (
+          <Group key={`${placement.id}-rustik`}>
+            <Circle cx={placement.x} cy={placement.y} r={RUSTIK_RADIUS} color={SKIA_COLORS.frame} />
+            <Circle cx={placement.x + placement.width} cy={placement.y} r={RUSTIK_RADIUS} color={SKIA_COLORS.frame} />
+          </Group>
+        ))}
     </Group>
   );
 }
 
 /**
- * Dikey panel — fon taralı, tül ve toplama dokusuz (contract §7i: bu ikisinin
- * çizim karşılığı hiçbir kaynakta yok, uydurulmadı).
+ * Dikey panel — fon taralı, tül dokusuz (contract §7i: tülün çizim
+ * karşılığı hiçbir kaynakta yok, uydurulmadı).
  */
 function PanelShape({ placement }: { placement: LayerPlacement }) {
   const striped = placement.type === 'fon';
@@ -106,7 +120,7 @@ function PanelShape({ placement }: { placement: LayerPlacement }) {
   );
 }
 
-/** Ortadaki kutu — stor düz zeminli, plise 45° taralı. */
+/** Ortadaki kutu — stor düz zeminli, plise 45° taralı, jaluzi stor kutusu + yatay çizgiler. */
 function BoxShape({ placement }: { placement: LayerPlacement }) {
   const isPlise = placement.type === 'plise';
   const diagonals: number[] = [];
@@ -142,6 +156,19 @@ function BoxShape({ placement }: { placement: LayerPlacement }) {
           ))}
         </Group>
       )}
+      {placement.type === 'jaluzi' &&
+        Array.from({ length: Math.round(1 / JALUZI_LINE_SPACING_RATIO) - 1 }, (_, index) => {
+          const y = placement.y + placement.height * JALUZI_LINE_SPACING_RATIO * (index + 1);
+          return (
+            <Line
+              key={index}
+              p1={{ x: placement.x, y }}
+              p2={{ x: placement.x + placement.width, y }}
+              color={SKIA_COLORS.panelEdge}
+              strokeWidth={EDGE_STROKE}
+            />
+          );
+        })}
       <Rect
         x={placement.x}
         y={placement.y}
@@ -151,38 +178,6 @@ function BoxShape({ placement }: { placement: LayerPlacement }) {
         style="stroke"
         strokeWidth={BOX_STROKE}
       />
-    </Group>
-  );
-}
-
-/**
- * Korniş — F0-8: "üst çizgi + ayak noktaları"; görüşme §4: "üst çizgi
- * üzerindeki noktalar korniş ayakları".
- *
- * Çizgi gövdenin ÜST kenarının hemen altına çiziliyor (fiziksel olarak korniş
- * pencerenin üstünde durur, ama tuvalde üst kenarın üzerinde yer yok — orayı
- * genişlik parçalarının ⊓ işaretleri kullanıyor). Bu yerleşim DEV kararı;
- * contract bir koordinat vermiyor.
- */
-function RailShape({ placement }: { placement: LayerPlacement }) {
-  const feet: number[] = [];
-  for (let index = 0; index < RAIL_FOOT_COUNT; index += 1) {
-    // Ayaklar çizgi boyunca eşit aralıkla; uçlara yapışmasın diye
-    // yarım aralık içeriden başlıyor.
-    feet.push(placement.x + (placement.width * (index + 0.5)) / RAIL_FOOT_COUNT);
-  }
-
-  return (
-    <Group>
-      <Line
-        p1={{ x: placement.x, y: placement.y }}
-        p2={{ x: placement.x + placement.width, y: placement.y }}
-        color={SKIA_COLORS.frame}
-        strokeWidth={RAIL_STROKE}
-      />
-      {feet.map((cx) => (
-        <Circle key={cx} cx={cx} cy={placement.y} r={RAIL_FOOT_RADIUS} color={SKIA_COLORS.frame} />
-      ))}
     </Group>
   );
 }

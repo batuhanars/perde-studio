@@ -4,6 +4,7 @@ import { Animated, type LayoutChangeEvent, useWindowDimensions, View } from 'rea
 import type { Rect } from '../../../components/shared/keypadPosition';
 import { NumericKeypad } from '../../../components/shared/NumericKeypad';
 import { segmentLabel } from '../../../domain/measurement';
+import { hasOwnSize, productLayerLabels } from '../../../domain/product';
 import type { Measurement, Window } from '../../../domain/types';
 import { useMeasurementStore } from '../../../store/measurementStore';
 import { CANVAS_PADDING, clampWidth, LAYOUT } from '../../../theme/layout';
@@ -42,7 +43,9 @@ function withWidthUnits(win: Window, baseBoxDp: number) {
 
 /** Tuş takımının `key`i: alan değişince takım sıfırdan açılsın. */
 function fieldKey(target: FieldTarget): string {
-  return target.kind === 'width' ? `width-${target.segmentId}` : `height-${target.side}`;
+  if (target.kind === 'width') return `width-${target.segmentId}`;
+  if (target.kind === 'height') return `height-${target.side}`;
+  return `product-${target.layerId}-${target.axis}`;
 }
 
 /**
@@ -87,6 +90,7 @@ export function CanvasContent({ addWindowSignal, closeKeypadSignal }: CanvasCont
   const addWindow = useMeasurementStore((state) => state.addWindow);
   const setSegmentWidth = useMeasurementStore((state) => state.setSegmentWidth);
   const setWindowHeight = useMeasurementStore((state) => state.setWindowHeight);
+  const setProductSize = useMeasurementStore((state) => state.setProductSize);
   const selectedWindowId = useMeasurementStore((state) => state.selectedWindowId);
   const selectWindow = useMeasurementStore((state) => state.selectWindow);
   const commitEditingRoomName = useMeasurementStore((state) => state.commitEditingRoomName);
@@ -241,9 +245,16 @@ export function CanvasContent({ addWindowSignal, closeKeypadSignal }: CanvasCont
                     if (segment === undefined) return;
                     label = segmentLabel(segment);
                     currentValue = segment.width;
-                  } else {
+                  } else if (target.kind === 'height') {
                     label = target.side === 'left' ? 'Sol Yükseklik' : 'Sağ Yükseklik';
                     currentValue = target.side === 'left' ? win.leftHeight : win.rightHeight;
+                  } else {
+                    const layerIndex = win.productLayers.findIndex((candidate) => candidate.id === target.layerId);
+                    const layer = win.productLayers[layerIndex];
+                    if (layer === undefined || !hasOwnSize(layer)) return;
+                    const layerLabel = productLayerLabels(win.productLayers)[layerIndex];
+                    label = `${layerLabel} · ${target.axis === 'width' ? 'Genişlik' : 'Yükseklik'}`;
+                    currentValue = layer[target.axis];
                   }
                   // Tuş takımı açma da kapatan olaylardan biri (G10l-2,
                   // contract §7m: "kapatan olaylar ... tuş takımı açma").
@@ -269,11 +280,12 @@ export function CanvasContent({ addWindowSignal, closeKeypadSignal }: CanvasCont
           fieldLabel={activeField.label}
           currentValue={activeField.currentValue}
           fieldRect={activeField.rect}
-          onSubmit={(value) =>
-            activeField.target.kind === 'width'
-              ? setSegmentWidth(activeField.windowId, activeField.target.segmentId, value)
-              : setWindowHeight(activeField.windowId, activeField.target.side, value)
-          }
+          onSubmit={(value) => {
+            const { windowId, target } = activeField;
+            if (target.kind === 'width') setSegmentWidth(windowId, target.segmentId, value);
+            else if (target.kind === 'height') setWindowHeight(windowId, target.side, value);
+            else setProductSize(windowId, target.layerId, target.axis, value);
+          }}
           onClose={() => setActiveField(null)}
         />
       )}

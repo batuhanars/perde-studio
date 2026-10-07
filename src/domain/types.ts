@@ -22,8 +22,9 @@
  */
 export type Measurement = number | null;
 
-/** Ürün katmanı tipi (F0-8). ustanın esnaf terimi — çevrilmez (contract §2b). */
-export type ProductType = 'tul' | 'fon' | 'stor' | 'plise' | 'kornis' | 'toplama';
+/** Ustanın esnaf terimi — çevrilmez (CLAUDE.md §2b). */
+export type ProductType = 'tul' | 'fon' | 'stor' | 'jaluzi' | 'plise';
+export type MechanicalProductType = 'stor' | 'jaluzi' | 'plise';
 
 /** Parçanın tipi. Kapı ayrı tip DEĞİL — perdeci için o da bir cam (Ölçü Modeli v2, §2). */
 export type SegmentKind = 'wall' | 'glass';
@@ -45,33 +46,36 @@ export interface WidthSegment {
   width: Measurement;
 }
 
-/**
- * Ürün katmanının pencere üzerindeki konumu (F0-9) — **tek model**.
- *
- * Jenerik "sol kanat / orta / sağ kanat" isimleri kullanılmaz; seçenekler
- * pencerenin gerçek parçalarından üretilir. Konum tek seçimdir (tasarım
- * doğrulaması: `s.pos` tek değer tutuyor, çoklu seçim yok).
- */
-export type ProductPosition =
-  | { kind: 'fullWidth' }
-  | { kind: 'segment'; segmentId: WidthSegment['id'] };
+/** Tülün kendi ölçüsü YOK: genişliği pencerenin toplamı, yüksekliği tavan-taban. */
+export interface TulLayer {
+  id: string;
+  type: 'tul';
+}
+
+export interface FonLayer {
+  id: string;
+  type: 'fon';
+  side: CurtainSide;
+  width: Measurement;
+  height: Measurement;
+  /** Rüstik bir ölçü değil, var/yok. `false` doğar. */
+  hasRustik: boolean;
+}
+
+/** Stor, jaluzi, plise. Soldan sağa sıra = `productLayers` içindeki sıraları. */
+export interface MechanicalLayer {
+  id: string;
+  type: MechanicalProductType;
+  width: Measurement;
+  height: Measurement;
+}
 
 /**
- * Ürün katmanı (F0-8, F0-9). Faz 0'da fiyat, kumaş, miktar ve birim YOK —
- * bunlar Faz 1'in işi (isterler F0 kapsam listesi: "Faz 0'da OLMAYACAK …
- * fiyat … kumaş kataloğu").
- *
- * `position` **`null` olabilir** (G6, contract §7i): katmanın bağlı olduğu
- * genişlik parçası silinirse konum referansı boşalır. Katman silinmez ve
- * konumu tahmin edilmez — isterler §5'in kendi kuralı `NULL = "?"`. Ekranda
- * kehribar `?` görünür ve katman tuvale ÇİZİLMEZ (nereye çizileceği
- * bilinmiyor).
+ * Ürün katmanı (F0-8, Ölçü Modeli v2 §2). Ürünün ölçüsü pencereden
+ * türetilmez, elle girilir (CLAUDE.md kural 4); parçaya bağlı değildir,
+ * parça silmek ürünü etkilemez. Faz 0'da fiyat, kumaş, miktar ve birim YOK.
  */
-export interface ProductLayer {
-  id: string;
-  type: ProductType;
-  position: ProductPosition | null;
-}
+export type ProductLayer = TulLayer | FonLayer | MechanicalLayer;
 
 /**
  * Pencerenin tuvaldeki konumu (F0'da yeni, G10f — contract §7m). **Pencere

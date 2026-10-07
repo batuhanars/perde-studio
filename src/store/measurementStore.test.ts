@@ -876,88 +876,171 @@ describe('measurementStore', () => {
 
   // --- G6: urun katmanlari (F0-8, F0-9) ---
 
-  it('addProductLayer katmani tip ve konumuyla ekler (F0-8)', () => {
-    const { addRoom, addWindow, addProductLayer } = useMeasurementStore.getState();
+  it('yeni pencere tülle doğar', () => {
+    const { addRoom, addWindow } = useMeasurementStore.getState();
 
     addRoom();
     addWindow(BASE_BOX_DP);
-    const win = useMeasurementStore.getState().rooms[0].windows[0];
-    addProductLayer(win.id, 'stor', { kind: 'segment', segmentId: win.widthSegments[0].id });
 
     const layers = useMeasurementStore.getState().rooms[0].windows[0].productLayers;
-    expect(layers).toHaveLength(1);
-    expect(layers[0].type).toBe('stor');
-    expect(layers[0].position).toEqual({ kind: 'segment', segmentId: win.widthSegments[0].id });
+    expect(layers.map((layer) => layer.type)).toEqual(['tul']);
+  });
+
+  it('addTul: tül varken sessizce yok sayılır, geçmişe girmez; silince geri eklenebilir', () => {
+    const { addRoom, addWindow, addTul, removeProductLayer } = useMeasurementStore.getState();
+
+    const roomId = addRoom()!;
+    addWindow(BASE_BOX_DP);
+    const win = useMeasurementStore.getState().rooms[0].windows[0];
+    const depth = useMeasurementStore.getState().historyByRoom[roomId].past.length;
+
+    addTul(win.id);
+    expect(useMeasurementStore.getState().rooms[0].windows[0].productLayers).toHaveLength(1);
+    expect(useMeasurementStore.getState().historyByRoom[roomId].past.length).toBe(depth);
+
+    removeProductLayer(win.id, win.productLayers[0].id);
+    expect(useMeasurementStore.getState().rooms[0].windows[0].productLayers).toEqual([]);
+    addTul(win.id);
+    expect(useMeasurementStore.getState().rooms[0].windows[0].productLayers.map((layer) => layer.type)).toEqual(['tul']);
+  });
+
+  it('addFon: her taraftan bir; dolu tarafa çağrı yok sayılır, geçmişe girmez', () => {
+    const { addRoom, addWindow, addFon } = useMeasurementStore.getState();
+
+    const roomId = addRoom()!;
+    addWindow(BASE_BOX_DP);
+    const winId = useMeasurementStore.getState().rooms[0].windows[0].id;
+
+    addFon(winId, 'left');
+    const depth = useMeasurementStore.getState().historyByRoom[roomId].past.length;
+    addFon(winId, 'left'); // dolu
+    expect(useMeasurementStore.getState().historyByRoom[roomId].past.length).toBe(depth);
+
+    addFon(winId, 'right');
+    const fons = useMeasurementStore.getState().rooms[0].windows[0].productLayers.filter((layer) => layer.type === 'fon');
+    expect(fons).toHaveLength(2);
+    expect(fons[0]).toMatchObject({ side: 'left', width: null, height: null, hasRustik: false });
+  });
+
+  it('addMechanical sona eklenir, eklenme sırası korunur', () => {
+    const { addRoom, addWindow, addMechanical } = useMeasurementStore.getState();
+
+    addRoom();
+    addWindow(BASE_BOX_DP);
+    const winId = useMeasurementStore.getState().rooms[0].windows[0].id;
+
+    addMechanical(winId, 'stor');
+    addMechanical(winId, 'jaluzi');
+    addMechanical(winId, 'stor');
+
+    const layers = useMeasurementStore.getState().rooms[0].windows[0].productLayers;
+    expect(layers.map((layer) => layer.type)).toEqual(['tul', 'stor', 'jaluzi', 'stor']);
+  });
+
+  it('setProductSize fon/mekaniğe yazar, null boşaltır; tüle ve aynı değere dokunmaz', () => {
+    const { addRoom, addWindow, addFon, setProductSize } = useMeasurementStore.getState();
+
+    const roomId = addRoom()!;
+    addWindow(BASE_BOX_DP);
+    const winId = useMeasurementStore.getState().rooms[0].windows[0].id;
+    addFon(winId, 'left');
+    const [tul, fon] = useMeasurementStore.getState().rooms[0].windows[0].productLayers;
+
+    setProductSize(winId, fon.id, 'width', 60);
+    setProductSize(winId, fon.id, 'height', 240);
+    expect(useMeasurementStore.getState().rooms[0].windows[0].productLayers[1]).toMatchObject({ width: 60, height: 240 });
+
+    const depth = useMeasurementStore.getState().historyByRoom[roomId].past.length;
+    setProductSize(winId, fon.id, 'width', 60); // aynı değer
+    setProductSize(winId, tul.id, 'width', 999); // tülün ölçüsü yok
+    setProductSize(winId, 'olmayan-katman', 'width', 1);
+    expect(useMeasurementStore.getState().historyByRoom[roomId].past.length).toBe(depth);
+    expect(useMeasurementStore.getState().rooms[0].windows[0].productLayers[0]).toEqual(tul);
+
+    setProductSize(winId, fon.id, 'width', null);
+    expect(useMeasurementStore.getState().rooms[0].windows[0].productLayers[1]).toMatchObject({ width: null, height: 240 });
+  });
+
+  it('toggleRustik yalnız fonda çalışır, geri alınır', () => {
+    const { addRoom, addWindow, addFon, toggleRustik, undo } = useMeasurementStore.getState();
+
+    addRoom();
+    addWindow(BASE_BOX_DP);
+    const winId = useMeasurementStore.getState().rooms[0].windows[0].id;
+    addFon(winId, 'left');
+    const [tul, fon] = useMeasurementStore.getState().rooms[0].windows[0].productLayers;
+
+    toggleRustik(winId, tul.id); // tülde yok
+    expect(useMeasurementStore.getState().rooms[0].windows[0].productLayers[0]).toEqual(tul);
+
+    toggleRustik(winId, fon.id);
+    expect(useMeasurementStore.getState().rooms[0].windows[0].productLayers[1]).toMatchObject({ hasRustik: true });
+    undo();
+    expect(useMeasurementStore.getState().rooms[0].windows[0].productLayers[1]).toMatchObject({ hasRustik: false });
+  });
+
+  it('ürün eylemleri geri alınır / ileri alınır', () => {
+    const { addRoom, addWindow, addMechanical, undo, redo } = useMeasurementStore.getState();
+
+    addRoom();
+    addWindow(BASE_BOX_DP);
+    const winId = useMeasurementStore.getState().rooms[0].windows[0].id;
+    addMechanical(winId, 'plise');
+
+    undo();
+    expect(useMeasurementStore.getState().rooms[0].windows[0].productLayers.map((layer) => layer.type)).toEqual(['tul']);
+    redo();
+    expect(useMeasurementStore.getState().rooms[0].windows[0].productLayers.map((layer) => layer.type)).toEqual(['tul', 'plise']);
   });
 
   it('removeProductLayer yalnız hedef katmanı siler', () => {
-    const { addRoom, addWindow, addProductLayer, removeProductLayer } = useMeasurementStore.getState();
+    const { addRoom, addWindow, addMechanical, removeProductLayer } = useMeasurementStore.getState();
 
     addRoom();
     addWindow(BASE_BOX_DP);
     const winId = useMeasurementStore.getState().rooms[0].windows[0].id;
-    addProductLayer(winId, 'stor', { kind: 'fullWidth' });
-    addProductLayer(winId, 'tul', { kind: 'fullWidth' });
-    const first = useMeasurementStore.getState().rooms[0].windows[0].productLayers[0];
+    addMechanical(winId, 'stor');
+    const [tul, stor] = useMeasurementStore.getState().rooms[0].windows[0].productLayers;
 
-    removeProductLayer(winId, first.id);
+    removeProductLayer(winId, stor.id);
 
-    const layers = useMeasurementStore.getState().rooms[0].windows[0].productLayers;
-    expect(layers).toHaveLength(1);
-    expect(layers[0].type).toBe('tul');
+    expect(useMeasurementStore.getState().rooms[0].windows[0].productLayers).toEqual([tul]);
   });
 
-  it('parça silinince o parçadaki katmanın konumu null olur, katman durur (contract §7i)', () => {
-    const { addRoom, addWindow, addSegment, removeSegment, addProductLayer } = useMeasurementStore.getState();
+  it('parça silmek, eklemek, taşımak ürünleri etkilemez (§2a/8)', () => {
+    const { addRoom, addWindow, addFon, addSegment, removeSegment, moveSegmentDown } = useMeasurementStore.getState();
 
     addRoom();
-    addBlankWindow();
+    addWindow(BASE_BOX_DP);
     const winId = useMeasurementStore.getState().rooms[0].windows[0].id;
-    addSegment(winId, 'glass');
+    addFon(winId, 'left');
+    const before = useMeasurementStore.getState().rooms[0].windows[0].productLayers;
+
     addSegment(winId, 'glass');
     const segments = useMeasurementStore.getState().rooms[0].windows[0].widthSegments;
-    addProductLayer(winId, 'stor', { kind: 'segment', segmentId: segments[0].id });
-    addProductLayer(winId, 'fon', { kind: 'segment', segmentId: segments[1].id });
+    moveSegmentDown(winId, segments[0].id);
+    removeSegment(winId, segments[1].id);
 
-    removeSegment(winId, segments[0].id);
-
-    const layers = useMeasurementStore.getState().rooms[0].windows[0].productLayers;
-    // Katman SİLİNMEDİ — ustanın satacağı ürün bir ölçü düzeltmesiyle yok olmaz.
-    expect(layers).toHaveLength(2);
-    expect(layers[0].position).toBeNull();
-    // Konumu "tam genişlik"e ÇEVRİLMEDİ de — o, konumu yanlış söylemek olurdu.
-    expect(layers[0].position).not.toEqual({ kind: 'fullWidth' });
-    expect(layers[1].position).toEqual({ kind: 'segment', segmentId: segments[1].id });
+    expect(useMeasurementStore.getState().rooms[0].windows[0].productLayers).toBe(before);
   });
 
-  it('tam genişlik katmanı parça silinmesinden etkilenmez', () => {
-    const { addRoom, addWindow, addSegment, removeSegment, addProductLayer } = useMeasurementStore.getState();
-
-    addRoom();
-    addBlankWindow();
-    const winId = useMeasurementStore.getState().rooms[0].windows[0].id;
-    addSegment(winId, 'glass');
-    const segmentId = useMeasurementStore.getState().rooms[0].windows[0].widthSegments[0].id;
-    addProductLayer(winId, 'kornis', { kind: 'fullWidth' });
-
-    removeSegment(winId, segmentId);
-
-    const layers = useMeasurementStore.getState().rooms[0].windows[0].productLayers;
-    expect(layers[0].position).toEqual({ kind: 'fullWidth' });
-  });
-
-  it("addProductLayer/removeProductLayer eşleşmeyen pencere id'sinde sessizce hiçbir şey yapmaz", () => {
-    const { addRoom, addWindow, addProductLayer, removeProductLayer } = useMeasurementStore.getState();
+  it("ürün eylemleri eşleşmeyen pencere id'sinde sessizce hiçbir şey yapmaz", () => {
+    const { addRoom, addWindow, addTul, addFon, addMechanical, toggleRustik, removeProductLayer } =
+      useMeasurementStore.getState();
 
     addRoom();
     addWindow(BASE_BOX_DP);
     const before = useMeasurementStore.getState().rooms;
 
-    addProductLayer('olmayan-pencere', 'stor', { kind: 'fullWidth' });
+    addTul('olmayan-pencere');
+    addFon('olmayan-pencere', 'left');
+    addMechanical('olmayan-pencere', 'stor');
+    toggleRustik('olmayan-pencere', 'x');
     removeProductLayer('olmayan-pencere', 'olmayan-katman');
 
     expect(useMeasurementStore.getState().rooms).toEqual(before);
   });
+
   // --- G10b: geri al / ileri al oda basina (sahibi karari 2026-09-14,
   // contract SS7m — SS7k'yi ezer). Gecmis artik ODA BASINA: oda ekleme,
   // silme, yeniden adlandirma HICBIR ZAMAN gecmise girmez; oda ICINDEKI

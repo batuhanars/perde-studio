@@ -5,6 +5,7 @@ import { type LayoutChangeEvent, Pressable, View } from 'react-native';
 import type { Rect } from '../../../components/shared/keypadPosition';
 import { AppText } from '../../../components/ui/AppText';
 import { formatMeasurement, segmentDisplayWeights, totalWidth } from '../../../domain/measurement';
+import { hasOwnSize, productLayerLabels } from '../../../domain/product';
 import type { CurtainSide, Window } from '../../../domain/types';
 import { SELECTION_INSET_RATIO, TOUCH, WINDOW_BOX_ASPECT_RATIO } from '../../../theme/layout';
 import { HEIGHT_COLUMN_WIDTH, SLOT_DP, windowWidthUnits } from '../../../theme/windowWidth';
@@ -16,13 +17,18 @@ import { productLayerPlacements } from './productLayerGeometry';
 import { segmentDrawWidths } from './windowLayoutGeometry';
 import { ProductLayerLabels } from './ProductLayerLabels';
 import { ProductLayerShapes } from './ProductLayerShapes';
+import { type ProductAxis, ProductSizeChips } from './ProductSizeChips';
 import { WallFills } from './WallFills';
 
 /**
- * Tuvalde düzenlenebilir bir ölçü alanı (F0-3, F0-4): bir parçanın genişliği
- * ya da pencerenin sol/sağ yüksekliği.
+ * Tuvalde düzenlenebilir bir ölçü alanı (F0-3, F0-4, Ölçü Modeli v2 §3g): bir
+ * parçanın genişliği, pencerenin sol/sağ yüksekliği ya da bir fon/mekaniğin
+ * genişliği/yüksekliği.
  */
-export type FieldTarget = { kind: 'width'; segmentId: string } | { kind: 'height'; side: CurtainSide };
+export type FieldTarget =
+  | { kind: 'width'; segmentId: string }
+  | { kind: 'height'; side: CurtainSide }
+  | { kind: 'product'; layerId: string; axis: ProductAxis };
 
 interface WindowFrameProps {
   win: Window;
@@ -150,7 +156,14 @@ export function WindowFrame({
   // geometri iki yerde hesaplanmaz. Konumu `null` olan katman listeye girmez
   // (contract §7i: parçası silinmiş, nereye çizileceği bilinmiyor).
   const body = { left: bodyLeft, top: bodyTop, right: bodyRight, bottom: bodyBottom };
-  const layerPlacements = productLayerPlacements(win.productLayers, win.widthSegments, segmentRanges, body);
+  const layerPlacements = productLayerPlacements(win.productLayers, win.widthSegments, segmentRanges, body, total);
+  const layerLabels = new Map(
+    productLayerLabels(win.productLayers).map((label, index) => [win.productLayers[index].id, label] as const)
+  );
+  const layerSizes = new Map(
+    win.productLayers.flatMap((layer) => (hasOwnSize(layer) ? [[layer.id, { width: layer.width, height: layer.height }] as const] : []))
+  );
+  const sizedPlacements = layerPlacements.filter((placement) => layerSizes.has(placement.id));
 
   // Seçim çerçevesinin dp payı — oran × kutunun GERÇEK genişliği (`boxWidth`,
   // ölçekli, sabit değil), Kural 7'ye uygun.
@@ -207,7 +220,13 @@ export function WindowFrame({
           {/* RN katmanı — sayı, `?`, dokunma hedefi. `box-none`: boş alan
               dokunuşu geçirir, yalnız Pressable'lar yakalar. */}
           <View pointerEvents="box-none" style={{ position: 'absolute', inset: 0 }}>
-            <ProductLayerLabels placements={layerPlacements} />
+            <ProductLayerLabels placements={layerPlacements} labels={layerLabels} />
+            <ProductSizeChips
+              placements={sizedPlacements}
+              sizes={layerSizes}
+              editing={editingField?.kind === 'product' ? { layerId: editingField.layerId, axis: editingField.axis } : null}
+              onSelect={(layerId, axis, rect) => onSelectField({ kind: 'product', layerId, axis }, rect)}
+            />
 
             {win.widthSegments.map((segment, index) => {
               const range = segmentRanges[index];
