@@ -5,6 +5,7 @@ import { MaterialIcons } from '../../../components/ui/Icon';
 import { formatMeasurement } from '../../../domain/measurement';
 import type { WidthSegment } from '../../../domain/types';
 import { TOUCH } from '../../../theme/layout';
+import { NoteMenuButton } from './NoteMenuButton';
 
 interface WidthSegmentRowProps {
   segment: WidthSegment;
@@ -13,6 +14,8 @@ interface WidthSegmentRowProps {
   isLast: boolean;
   /** Tip etiketine dokunma: `wall` ↔ `glass`, genişlik korunur (§3c). */
   onToggleKind: () => void;
+  /** ⋮ menüsünden "Not Ekle" / "Notu Düzenle" (§3h). */
+  onOpenNote: () => void;
   onMoveUp: () => void;
   onMoveDown: () => void;
   onRemove: () => void;
@@ -44,6 +47,7 @@ export function WidthSegmentRow({
   isFirst,
   isLast,
   onToggleKind,
+  onOpenNote,
   onMoveUp,
   onMoveDown,
   onRemove,
@@ -85,6 +89,8 @@ export function WidthSegmentRow({
       <AppText variant="measurement" className="font-num-semibold text-[21px]">
         {formatMeasurement(segment.width)}
       </AppText>
+
+      <NoteMenuButton note={segment.note} onOpenNote={onOpenNote} accessibilityLabel={`${label} seçenekleri`} />
 
       <Pressable
         onPress={onRemove}

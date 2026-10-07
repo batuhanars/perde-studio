@@ -26,6 +26,7 @@ function makeWindow(productTypes: ProductType[]): Window {
     rightHeight: null,
     productLayers: productTypes.map((type) => makeLayer(type)),
     canvasPosition: { x: 0, y: 0 },
+    note: null,
   };
 }
 

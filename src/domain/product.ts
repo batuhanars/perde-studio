@@ -58,7 +58,7 @@ export function availableFonSides(layers: readonly ProductLayer[]): CurtainSide[
 
 /** Yeni tül — ölçüler `null` (isteğe bağlı, §3g-4/1). */
 export function createTul(): TulLayer {
-  return { id: newId(), type: 'tul', width: null, height: null };
+  return { id: newId(), type: 'tul', width: null, height: null, note: null };
 }
 
 /**
@@ -72,12 +72,12 @@ export function tulEffectiveWidth(tul: TulLayer, segments: readonly { width: Mea
 
 /** Yeni fon: ölçüleri `null` (F0-6), rüstik kapalı. */
 export function createFon(side: CurtainSide): FonLayer {
-  return { id: newId(), type: 'fon', side, width: null, height: null, hasRustik: false };
+  return { id: newId(), type: 'fon', side, width: null, height: null, hasRustik: false, note: null };
 }
 
 /** Yeni stor / jaluzi / plise: ölçüleri `null`. */
 export function createMechanical(type: MechanicalProductType): MechanicalLayer {
-  return { id: newId(), type, width: null, height: null };
+  return { id: newId(), type, width: null, height: null, note: null };
 }
 
 /**

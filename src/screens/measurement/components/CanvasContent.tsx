@@ -92,6 +92,7 @@ export function CanvasContent({ addWindowSignal, closeKeypadSignal }: CanvasCont
   const selectWindow = useMeasurementStore((state) => state.selectWindow);
   const commitEditingRoomName = useMeasurementStore((state) => state.commitEditingRoomName);
   const moveWindow = useMeasurementStore((state) => state.moveWindow);
+  const openNote = useMeasurementStore((state) => state.openNote);
 
   const [activeField, setActiveField] = useState<ActiveField | null>(null);
   const [wrapSize, setWrapSize] = useState({ width: 0, height: 0 });
@@ -232,6 +233,12 @@ export function CanvasContent({ addWindowSignal, closeKeypadSignal }: CanvasCont
                   selectWindow(win.id);
                 }}
                 editingField={activeField?.windowId === win.id ? activeField.target : null}
+                onOpenNote={(target) => {
+                  // Tuvale dokunma açık oda adı düzenlemesini kapatır (G10l-2).
+                  commitEditingRoomName();
+                  selectWindow(win.id);
+                  openNote(win.id, target);
+                }}
                 onSelectField={(target, rect) => {
                   let label: string;
                   let currentValue: Measurement;

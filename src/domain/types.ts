@@ -44,6 +44,8 @@ export interface WidthSegment {
   sortIndex: number;
   kind: SegmentKind;
   width: Measurement;
+  /** Perdecinin ölçüye düştüğü not (§3h); boşsa `null`, `""` saklanmaz. Eksik ölçü sayımına girmez. */
+  note: string | null;
 }
 
 /**
@@ -57,6 +59,8 @@ export interface TulLayer {
   type: 'tul';
   width: Measurement;
   height: Measurement;
+  /** Perdecinin ölçüye düştüğü not (§3h); boşsa `null`, `""` saklanmaz. Eksik ölçü sayımına girmez. */
+  note: string | null;
 }
 
 export interface FonLayer {
@@ -67,6 +71,8 @@ export interface FonLayer {
   height: Measurement;
   /** Rüstik bir ölçü değil, var/yok. `false` doğar. */
   hasRustik: boolean;
+  /** Perdecinin ölçüye düştüğü not (§3h); boşsa `null`, `""` saklanmaz. Eksik ölçü sayımına girmez. */
+  note: string | null;
 }
 
 /** Stor, jaluzi, plise. Soldan sağa sıra = `productLayers` içindeki sıraları. */
@@ -75,6 +81,8 @@ export interface MechanicalLayer {
   type: MechanicalProductType;
   width: Measurement;
   height: Measurement;
+  /** Perdecinin ölçüye düştüğü not (§3h); boşsa `null`, `""` saklanmaz. Eksik ölçü sayımına girmez. */
+  note: string | null;
 }
 
 /**
@@ -83,6 +91,15 @@ export interface MechanicalLayer {
  * parça silmek ürünü etkilemez. Faz 0'da fiyat, kumaş, miktar ve birim YOK.
  */
 export type ProductLayer = TulLayer | FonLayer | MechanicalLayer;
+
+/**
+ * Notun bağlandığı hedef (§3h): pencerenin kendisi, bir genişlik parçası ya da
+ * bir ürün katmanı. Sipariş başlığındaki genel `note` (F1-4) AYRI bir alan.
+ */
+export type NoteTarget =
+  | { kind: 'window' }
+  | { kind: 'segment'; segmentId: string }
+  | { kind: 'product'; layerId: string };
 
 /**
  * Pencerenin tuvaldeki konumu (F0'da yeni, G10f — contract §7m). **Pencere
@@ -106,6 +123,8 @@ export interface Window {
   rightHeight: Measurement;
   productLayers: ProductLayer[];
   canvasPosition: CanvasPosition;
+  /** Perdecinin ölçüye düştüğü not (§3h); boşsa `null`, `""` saklanmaz. Eksik ölçü sayımına girmez. */
+  note: string | null;
 }
 
 /** Oda (F0-1). `name` ustanın kısaltması: S1, S.O, M, B.Ç.O … */

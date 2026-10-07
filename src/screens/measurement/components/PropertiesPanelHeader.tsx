@@ -2,6 +2,7 @@ import { Alert, Pressable, View } from 'react-native';
 
 import { AppText } from '../../../components/ui/AppText';
 import { MaterialIcons } from '../../../components/ui/Icon';
+import { NoteMenuButton } from './NoteMenuButton';
 import type { Window } from '../../../domain/types';
 
 /** Şerit yüksekliği (tasarım satır 361-365: `height:56px`). */
@@ -12,6 +13,8 @@ const DELETE_BUTTON_SIZE = 44;
 interface PropertiesPanelHeaderProps {
   win: Window;
   onDelete: () => void;
+  /** ⋮ menüsünden pencere notu (§3h). */
+  onOpenNote: () => void;
 }
 
 /**
@@ -30,7 +33,7 @@ interface PropertiesPanelHeaderProps {
  * Yanlış dokunuş "Geri Al" ile telafi edilebildiği için ikinci bir onay
  * adımı gerekmiyor.
  */
-export function PropertiesPanelHeader({ win, onDelete }: PropertiesPanelHeaderProps) {
+export function PropertiesPanelHeader({ win, onDelete, onOpenNote }: PropertiesPanelHeaderProps) {
   function handleDeletePress() {
     Alert.alert(
       'Pencereyi Sil',
@@ -51,6 +54,9 @@ export function PropertiesPanelHeader({ win, onDelete }: PropertiesPanelHeaderPr
         Pencere {win.sortIndex + 1}
       </AppText>
 
+      <View className="flex-row items-center gap-1">
+      <NoteMenuButton note={win.note} onOpenNote={onOpenNote} accessibilityLabel="Pencere seçenekleri" />
+
       <Pressable
         onPress={handleDeletePress}
         accessibilityLabel="Pencereyi Sil"
@@ -59,6 +65,7 @@ export function PropertiesPanelHeader({ win, onDelete }: PropertiesPanelHeaderPr
       >
         <MaterialIcons name="delete" size={20} className="text-danger-fg" />
       </Pressable>
+      </View>
     </View>
   );
 }

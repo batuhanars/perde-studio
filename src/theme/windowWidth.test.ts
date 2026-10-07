@@ -15,7 +15,7 @@ import {
 const BASE = 412; // SM-X210 taban kutusu
 
 function segs(kinds: SegmentKind[], width: number | null = 100): WidthSegment[] {
-  return kinds.map((kind, index) => ({ id: `s${index}`, sortIndex: index, kind, width }));
+  return kinds.map((kind, index) => ({ id: `s${index}`, sortIndex: index, kind, width, note: null }));
 }
 const DCD = segs(['wall', 'glass', 'wall']);
 const mech = (count: number) => Array.from({ length: count }, () => ({ type: 'stor' }));
@@ -87,9 +87,9 @@ describe('requiredDrawWidth (§3g-4/2)', () => {
 
   it('gerçek orantılı genişlikle: 40·100·40, 3 mekanik', () => {
     const real = [
-      { id: 'a', sortIndex: 0, kind: 'wall' as const, width: 40 },
-      { id: 'b', sortIndex: 1, kind: 'glass' as const, width: 100 },
-      { id: 'c', sortIndex: 2, kind: 'wall' as const, width: 40 },
+      { id: 'a', sortIndex: 0, kind: 'wall' as const, width: 40, note: null },
+      { id: 'b', sortIndex: 1, kind: 'glass' as const, width: 100, note: null },
+      { id: 'c', sortIndex: 2, kind: 'wall' as const, width: 40, note: null },
     ];
     const draw = requiredDrawWidth(real, 3);
 

@@ -20,6 +20,7 @@ interface ProductsSectionProps {
   editingProductField: { layerId: string; axis: 'width' | 'height' } | null;
   onSelectProductSize: (layerId: string, axis: 'width' | 'height', rect: Rect) => void;
   onToggleRustik: (layerId: string) => void;
+  onOpenProductNote: (layerId: string) => void;
   onRemoveLayer: (layerId: string) => void;
 }
 
@@ -43,6 +44,7 @@ export function ProductsSection({
   editingProductField,
   onSelectProductSize,
   onToggleRustik,
+  onOpenProductNote,
   onRemoveLayer,
 }: ProductsSectionProps) {
   return (
@@ -74,6 +76,7 @@ export function ProductsSection({
             editingAxis={editingProductField?.layerId === layer.id ? editingProductField.axis : null}
             onSelectSize={(axis, rect) => onSelectProductSize(layer.id, axis, rect)}
             onToggleRustik={() => onToggleRustik(layer.id)}
+            onOpenNote={() => onOpenProductNote(layer.id)}
             onRemove={() => onRemoveLayer(layer.id)}
           />
         ))}

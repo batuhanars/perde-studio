@@ -6,13 +6,16 @@ import type { Rect } from '../../../components/shared/keypadPosition';
 import { AppText } from '../../../components/ui/AppText';
 import { formatMeasurement, segmentDisplayWeights, segmentLabel, segmentLetter, totalWidth } from '../../../domain/measurement';
 import { productTypeLabel } from '../../../domain/product';
-import type { CurtainSide, Window } from '../../../domain/types';
+import type { CurtainSide, NoteTarget, Window } from '../../../domain/types';
 import { SELECTION_INSET_RATIO, TOUCH } from '../../../theme/layout';
 import { HEIGHT_COLUMN_WIDTH, LETTER_ROW_HEIGHT, segmentDrawWidths, SLOT_DP, windowFrameHeight, windowWidthUnits } from '../../../theme/windowWidth';
 import { SKIA_COLORS } from '../../../theme/skiaColors';
 import { HeightColumn } from './HeightColumn';
 import { MeasurementChip } from './MeasurementChip';
 import { EDGE_STUB_HEIGHT, OUTLINE_STROKE, WindowOutline } from './WindowOutline';
+import { NoteMarker } from './NoteMarker';
+import { NOTE_MARKER_HIT_DP } from './noteMarkerGeometry';
+import { productNoteMarkerCenter, segmentNoteMarkerCenter } from './noteMarkerGeometry';
 import { productLayerPlacements } from './productLayerGeometry';
 import { ProductLayerLabels } from './ProductLayerLabels';
 import { ProductLayerShapes } from './ProductLayerShapes';
@@ -38,6 +41,8 @@ interface WindowFrameProps {
   selected: boolean;
   /** Kutunun boş alanına (çerçeve, boşluk) dokununca — pencereyi seçer. */
   onSelectWindow: () => void;
+  /** Not işaretine dokununca (§3h) — `NoteSheet`i açar. */
+  onOpenNote: (target: NoteTarget) => void;
   /** Tuş takımıyla şu an düzenlenen alan; başka pencerede ya da hiç yoksa `null`. */
   editingField: FieldTarget | null;
   /**
@@ -88,6 +93,7 @@ export function WindowFrame({
   boxWidth,
   selected,
   onSelectWindow,
+  onOpenNote,
   editingField,
   onSelectField,
 }: WindowFrameProps) {
@@ -266,6 +272,42 @@ export function WindowFrame({
                 </View>
               );
             })}
+
+            {/* Not işaretleri EN ÜSTTE, çiplerden de sonra (§3h). Parça: genişlik
+                çipinin hemen sağında; ürün: şeklin içinde, etiket ve rüstikle
+                çakışmayacak yerde. */}
+            {win.widthSegments.map((segment, index) => {
+              if (segment.note === null) return null;
+              const range = segmentRanges[index];
+              const center = segmentNoteMarkerCenter(
+                { cx: range.left + range.width / 2, cy: LETTER_ROW_HEIGHT + 4 + (NUMBER_ROW_HEIGHT - 8) / 2 },
+                formatMeasurement(segment.width)
+              );
+              return (
+                <NoteMarker
+                  key={`note-${segment.id}`}
+                  cx={center.cx}
+                  cy={center.cy}
+                  accessibilityLabel={`${segmentLabel(segment)}, notu aç`}
+                  onPress={() => onOpenNote({ kind: 'segment', segmentId: segment.id })}
+                />
+              );
+            })}
+            {layerPlacements.map((placement) => {
+              const layer = win.productLayers.find((candidate) => candidate.id === placement.id);
+              if (layer === undefined || layer.note === null) return null;
+              const label = layerLabels.get(placement.id) ?? '';
+              const center = productNoteMarkerCenter(placement, label);
+              return (
+                <NoteMarker
+                  key={`note-${placement.id}`}
+                  cx={center.cx}
+                  cy={center.cy}
+                  accessibilityLabel={`${label}, notu aç`}
+                  onPress={() => onOpenNote({ kind: 'product', layerId: placement.id })}
+                />
+              );
+            })}
           </View>
         </View>
 
@@ -280,6 +322,18 @@ export function WindowFrame({
           />
         </View>
       </View>
+
+      {/* Pencere notu: çerçevenin sağ üst köşesinde, çizilen pencere hattının
+          DIŞINDA (§3h) — sağdaki yükseklik sütununun üstündeki boş köşe.
+          Çerçeve sınırının içinde: Android sınır dışı dokunuşu iletmez. */}
+      {win.note !== null && (
+        <NoteMarker
+          cx={frameWidth - NOTE_MARKER_HIT_DP / 2 - 2}
+          cy={NOTE_MARKER_HIT_DP / 2 + 2}
+          accessibilityLabel="Pencere, notu aç"
+          onPress={() => onOpenNote({ kind: 'window' })}
+        />
+      )}
 
       {selected && (
         // Seçim göstergesi tasarımdan (satır 234): 2px solid primary çerçeve,

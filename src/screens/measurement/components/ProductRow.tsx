@@ -7,6 +7,7 @@ import { MaterialIcons } from '../../../components/ui/Icon';
 import type { ProductLayer, ProductType } from '../../../domain/types';
 import { TOUCH } from '../../../theme/layout';
 import { MeasurementChip } from './MeasurementChip';
+import { NoteMenuButton } from './NoteMenuButton';
 
 /** Silme düğmesinin görsel boyutu (contract §7g: "34x34 çizilebilir"). */
 const BUTTON_SIZE = 34;
@@ -40,6 +41,8 @@ interface ProductRowProps {
   /** Ölçü çipine dokununca; `rect` çipin ekran dikdörtgeni (tuş takımı oradan konumlanır). */
   onSelectSize: (axis: 'width' | 'height', rect: Rect) => void;
   onToggleRustik: () => void;
+  /** ⋮ menüsünden "Not Ekle" / "Notu Düzenle" (§3h). */
+  onOpenNote: () => void;
   onRemove: () => void;
 }
 
@@ -51,7 +54,7 @@ interface ProductRowProps {
  * kehribar `?`. Tülün ölçüsü yok, çipi de yok. Fon satırında "Rüstik" anahtarı
  * (rüstik yalnız fonda, tülde yok).
  */
-export function ProductRow({ layer, label, editingAxis, onSelectSize, onToggleRustik, onRemove }: ProductRowProps) {
+export function ProductRow({ layer, label, editingAxis, onSelectSize, onToggleRustik, onOpenNote, onRemove }: ProductRowProps) {
   // `measureInWindow` çipin KENDİ ekran konumunu verir; tuş takımı oradan konumlanır.
   // Tülün ölçüsü isteğe bağlı: boşken kehribar değil nötr (§3g-4/1).
   const tone = layer.type === 'tul' ? 'neutral' : 'amber';
@@ -73,27 +76,9 @@ export function ProductRow({ layer, label, editingAxis, onSelectSize, onToggleRu
           {label}
         </AppText>
 
-        <View className="flex-1 flex-row items-center justify-end gap-1">
-          <>
-          <Pressable
-            ref={widthChipRef}
-            onPress={() => handleChipPress('width')}
-            accessibilityLabel={`${label}, genişlik`}
-          >
-            <MeasurementChip value={layer.width} tone={tone} accent="bottom" numberSize="md" selected={editingAxis === 'width'} />
-          </Pressable>
-          <AppText variant="body" className="text-[16px] font-sans-bold text-text-label">
-            ×
-          </AppText>
-          <Pressable
-            ref={heightChipRef}
-            onPress={() => handleChipPress('height')}
-            accessibilityLabel={`${label}, yükseklik`}
-          >
-            <MeasurementChip value={layer.height} tone={tone} accent="left" numberSize="md" selected={editingAxis === 'height'} />
-          </Pressable>
-          </>
-        </View>
+        <View className="flex-1" />
+
+        <NoteMenuButton note={layer.note} onOpenNote={onOpenNote} accessibilityLabel={`${label} seçenekleri`} />
 
         <Pressable
           onPress={onRemove}
@@ -105,6 +90,27 @@ export function ProductRow({ layer, label, editingAxis, onSelectSize, onToggleRu
           <MaterialIcons name="remove" size={18} className="text-text-label" />
         </Pressable>
       </View>
+
+      <View className="flex-row items-center gap-1">
+        <Pressable
+          ref={widthChipRef}
+          onPress={() => handleChipPress('width')}
+          accessibilityLabel={`${label}, genişlik`}
+        >
+          <MeasurementChip value={layer.width} tone={tone} accent="bottom" numberSize="md" selected={editingAxis === 'width'} />
+        </Pressable>
+        <AppText variant="body" className="text-[16px] font-sans-bold text-text-label">
+          ×
+        </AppText>
+        <Pressable
+          ref={heightChipRef}
+          onPress={() => handleChipPress('height')}
+          accessibilityLabel={`${label}, yükseklik`}
+        >
+          <MeasurementChip value={layer.height} tone={tone} accent="left" numberSize="md" selected={editingAxis === 'height'} />
+        </Pressable>
+      </View>
+
 
       {layer.type === 'fon' && (
         <Pressable

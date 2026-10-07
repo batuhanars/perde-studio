@@ -42,6 +42,7 @@ export function PropertiesPanel() {
   const addMechanical = useMeasurementStore((state) => state.addMechanical);
   const toggleRustik = useMeasurementStore((state) => state.toggleRustik);
   const setProductSize = useMeasurementStore((state) => state.setProductSize);
+  const openNote = useMeasurementStore((state) => state.openNote);
   const commitEditingRoomName = useMeasurementStore((state) => state.commitEditingRoomName);
   const removeProductLayer = useMeasurementStore((state) => state.removeProductLayer);
   const setSegmentKind = useMeasurementStore((state) => state.setSegmentKind);
@@ -80,7 +81,11 @@ export function PropertiesPanel() {
 
   return (
     <View className="flex-1">
-      <PropertiesPanelHeader win={selectedWindow} onDelete={() => removeWindow(selectedWindow.id)} />
+      <PropertiesPanelHeader
+        win={selectedWindow}
+        onDelete={() => removeWindow(selectedWindow.id)}
+        onOpenNote={() => openNote(selectedWindow.id, { kind: 'window' })}
+      />
 
       <ScrollView
         className="flex-1"
@@ -92,6 +97,7 @@ export function PropertiesPanel() {
           onToggleOpen={() => toggleSection('segments', segmentsOpen)}
           onAddSegment={(kind) => addSegment(selectedWindow.id, kind)}
           onToggleSegmentKind={(segmentId, kind) => setSegmentKind(selectedWindow.id, segmentId, kind)}
+          onOpenSegmentNote={(segmentId) => openNote(selectedWindow.id, { kind: 'segment', segmentId })}
           onRemoveSegment={(segmentId) => removeSegment(selectedWindow.id, segmentId)}
           onMoveSegmentUp={(segmentId) => moveSegmentUp(selectedWindow.id, segmentId)}
           onMoveSegmentDown={(segmentId) => moveSegmentDown(selectedWindow.id, segmentId)}
@@ -121,6 +127,7 @@ export function PropertiesPanel() {
             });
           }}
           onToggleRustik={(layerId) => toggleRustik(selectedWindow.id, layerId)}
+          onOpenProductNote={(layerId) => openNote(selectedWindow.id, { kind: 'product', layerId })}
           onRemoveLayer={(layerId) => removeProductLayer(selectedWindow.id, layerId)}
         />
 

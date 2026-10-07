@@ -19,6 +19,7 @@ interface WidthSegmentsSectionProps {
   onToggleOpen: () => void;
   onAddSegment: (kind: SegmentKind) => void;
   onToggleSegmentKind: (segmentId: string, kind: SegmentKind) => void;
+  onOpenSegmentNote: (segmentId: string) => void;
   onRemoveSegment: (segmentId: string) => void;
   onMoveSegmentUp: (segmentId: string) => void;
   onMoveSegmentDown: (segmentId: string) => void;
@@ -41,6 +42,7 @@ export function WidthSegmentsSection({
   onToggleOpen,
   onAddSegment,
   onToggleSegmentKind,
+  onOpenSegmentNote,
   onRemoveSegment,
   onMoveSegmentUp,
   onMoveSegmentDown,
@@ -95,6 +97,7 @@ export function WidthSegmentsSection({
             isFirst={index === 0}
             isLast={index === win.widthSegments.length - 1}
             onToggleKind={() => onToggleSegmentKind(segment.id, segment.kind === 'wall' ? 'glass' : 'wall')}
+            onOpenNote={() => onOpenSegmentNote(segment.id)}
             onMoveUp={() => onMoveSegmentUp(segment.id)}
             onMoveDown={() => onMoveSegmentDown(segment.id)}
             onRemove={() => onRemoveSegment(segment.id)}

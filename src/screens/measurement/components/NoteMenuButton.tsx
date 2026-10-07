@@ -1,0 +1,65 @@
+import { useRef, useState } from 'react';
+import { Pressable, View } from 'react-native';
+
+import { ActionMenu } from '../../../components/shared/ActionMenu';
+import type { Rect } from '../../../components/shared/keypadPosition';
+import { MaterialIcons } from '../../../components/ui/Icon';
+import { noteMenuLabel } from '../../../domain/note';
+import { useMeasurementStore } from '../../../store/measurementStore';
+import { TOUCH } from '../../../theme/layout';
+
+interface NoteMenuButtonProps {
+  /** Hedefin mevcut notu — madde "Not Ekle" / "Notu Düzenle" olsun diye. */
+  note: string | null;
+  /** Maddeye dokununca; menü kapandıktan bir çerçeve sonra çağrılır. */
+  onOpenNote: () => void;
+  accessibilityLabel: string;
+}
+
+/**
+ * Parça satırı, ürün satırı ve panel başlığındaki ⋮ düğmesi + tek maddelik
+ * menü (§3h): "Not Ekle" / "Notu Düzenle". `RoomRow`daki desen: ⋮'nin
+ * `measureInWindow` dikdörtgeni `ActionMenu`ye verilir. Menü bir native Dialog
+ * olduğundan, `NoteSheet` (bir başka Modal) menü KAPANDIKTAN bir çerçeve sonra
+ * açılır — G10l-1'in anlattığı pencere odağı yarışı (klavye açılmaması) bu
+ * yüzden önce menünün kapanmasını bekler.
+ */
+export function NoteMenuButton({ note, onOpenNote, accessibilityLabel }: NoteMenuButtonProps) {
+  const commitEditingRoomName = useMeasurementStore((state) => state.commitEditingRoomName);
+  const buttonRef = useRef<View>(null);
+  const [anchor, setAnchor] = useState<Rect | null>(null);
+
+  function handlePress() {
+    // Açık oda adı düzenlemesi kapanır (G10l-2, tek çıkış noktası).
+    commitEditingRoomName();
+    buttonRef.current?.measureInWindow((x, y, width, height) => setAnchor({ x, y, width, height }));
+  }
+
+  function handleMenuPress() {
+    setAnchor(null);
+    requestAnimationFrame(onOpenNote);
+  }
+
+  return (
+    <>
+      <Pressable
+        ref={buttonRef}
+        onPress={handlePress}
+        accessibilityLabel={accessibilityLabel}
+        hitSlop={5}
+        className="items-center justify-center rounded-lg"
+        style={{ width: TOUCH.rowMin - 10, height: TOUCH.rowMin - 10 }}
+      >
+        <MaterialIcons name="more-vert" size={18} className="text-text-muted" />
+      </Pressable>
+
+      {anchor && (
+        <ActionMenu
+          anchorRect={anchor}
+          rows={[{ label: noteMenuLabel(note), icon: 'edit', onPress: handleMenuPress }]}
+          onClose={() => setAnchor(null)}
+        />
+      )}
+    </>
+  );
+}

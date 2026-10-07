@@ -15,6 +15,7 @@ import type {
   ProductLayer,
   Measurement,
   MechanicalProductType,
+  NoteTarget,
   Room,
   SegmentKind,
   Window,
@@ -26,6 +27,7 @@ import { preserveIdentity, reindex } from '../lib/arrays';
 import { newId } from '../lib/id';
 import { nextNumberedName } from '../lib/numberedName';
 import { normalizeRoomName } from '../lib/roomName';
+import { normalizeOptionalText } from '../lib/text';
 
 /**
  * Ölçü Ekranı'nın tek domain deposu (contract §1: Zustand, `useState` değil).
@@ -270,6 +272,23 @@ interface MeasurementStore {
    * (§3g-4/1); eksik sayımına girmez.
    */
   setProductSize: (windowId: string, layerId: string, axis: 'width' | 'height', value: Measurement) => void;
+  /**
+   * Pencereye, parçaya ya da ürüne not yazar (§3h). Normalizasyon BURADA
+   * (`normalizeOptionalText`): boş ya da yalnız boşluk `null` olur, `""`
+   * saklanmaz — çağıran taraf düşünmez. Değişmeyen metin (ya da hedef
+   * bulunamazsa) hiçbir şey yapmaz ve geçmişe girmez; ekleme, değiştirme ve
+   * silme geri al / ileri al'a girer.
+   */
+  setNote: (windowId: string, target: NoteTarget, text: string) => void;
+  /**
+   * Açık not penceresinin hedefi (§3h) — yalnız arayüz durumu: geri al
+   * geçmişine ve sipariş verisine girmez. Tuvaldeki "!" işareti ve sağ
+   * paneldeki ⋮ menüsü ikisi de bunu açar; `NoteSheet` tek yerde (ekran
+   * kökünde) render edilir.
+   */
+  editingNote: { windowId: string; target: NoteTarget } | null;
+  openNote: (windowId: string, target: NoteTarget) => void;
+  closeNote: () => void;
   /** Fonun rüstiğini açar/kapatır (§3f). Yalnız fonda anlamlı; diğer katmanlarda yok sayılır. */
   toggleRustik: (windowId: string, layerId: string) => void;
   /** Ürün katmanını siler. */
@@ -581,6 +600,7 @@ export const useMeasurementStore = create<MeasurementStore>((set, get) => {
   selectedRoomId: null,
   selectedWindowId: null,
   historyByRoom: {},
+  editingNote: null,
   editingRoomId: null,
   editingRoomDraft: '',
   editingRoomSelectAll: false,
@@ -889,6 +909,39 @@ export const useMeasurementStore = create<MeasurementStore>((set, get) => {
         )
       ),
     })),
+
+  setNote: (windowId, target, text) => {
+    const note = normalizeOptionalText(text);
+    mutate((state) => ({
+      orders: updateSelectedOrderRooms(state.orders, state.selectedOrderId, (rooms) =>
+        updateWindow(rooms, windowId, (win) => {
+          if (target.kind === 'window') return win.note === note ? win : { ...win, note };
+
+          if (target.kind === 'segment') {
+            const widthSegments = preserveIdentity(
+              win.widthSegments,
+              win.widthSegments.map((segment) =>
+                segment.id === target.segmentId && segment.note !== note ? { ...segment, note } : segment
+              )
+            );
+            return widthSegments === win.widthSegments ? win : { ...win, widthSegments };
+          }
+
+          const productLayers = preserveIdentity(
+            win.productLayers,
+            win.productLayers.map((layer) =>
+              layer.id === target.layerId && layer.note !== note ? { ...layer, note } : layer
+            )
+          );
+          return productLayers === win.productLayers ? win : { ...win, productLayers };
+        })
+      ),
+    }));
+  },
+
+  openNote: (windowId, target) => set({ editingNote: { windowId, target } }),
+
+  closeNote: () => set({ editingNote: null }),
 
   toggleRustik: (windowId, layerId) =>
     mutate((state) => ({

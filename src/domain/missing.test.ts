@@ -12,6 +12,7 @@ function win(overrides: Partial<Window> = {}): Window {
     rightHeight: 255,
     productLayers: [],
     canvasPosition: { x: 0, y: 0 },
+    note: null,
     ...overrides,
   };
 }
@@ -25,8 +26,8 @@ describe('windowMissing', () => {
     const result = windowMissing(
       win({
         widthSegments: [
-          { id: 's1', sortIndex: 0, kind: 'glass', width: 96 },
-          { id: 's2', sortIndex: 1, kind: 'glass', width: null },
+          { id: 's1', sortIndex: 0, kind: 'glass', width: 96, note: null },
+          { id: 's2', sortIndex: 1, kind: 'glass', width: null, note: null },
         ],
         leftHeight: null,
         rightHeight: null,
@@ -47,7 +48,7 @@ describe('windowMissing', () => {
 
   it('`0` girilmiş bir ölçüdür, eksik sayılmaz (F0-6 semantiği)', () => {
     const result = windowMissing(
-      win({ widthSegments: [{ id: 's1', sortIndex: 0, kind: 'glass', width: 0 }] })
+      win({ widthSegments: [{ id: 's1', sortIndex: 0, kind: 'glass', width: 0, note: null }] })
     );
 
     expect(result.measurements).toBe(0);
@@ -77,6 +78,13 @@ describe('windowMissing', () => {
     expect(result.measurements).toBe(3);
   });
 
+  it('not eksik ölçü sayımına girmez (§3h)', () => {
+    const base = windowMissing(win({ widthSegments: [{ id: 's1', sortIndex: 0, kind: 'glass', width: 96, note: 'x' }] }));
+
+    expect(base.measurements).toBe(0);
+    expect(windowMissing(win({ note: 'pencere notu' })).measurements).toBe(0);
+  });
+
   it('rüstik ölçü değildir, sayıma girmez', () => {
     const full = { ...createFon('left'), width: 60, height: 200 };
 
@@ -88,10 +96,10 @@ describe('roomMissing', () => {
   it('odadaki bütün pencerelerin eksiklerini toplar', () => {
     const result = roomMissing(
       room([
-        win({ widthSegments: [{ id: 's1', sortIndex: 0, kind: 'glass', width: null }] }),
+        win({ widthSegments: [{ id: 's1', sortIndex: 0, kind: 'glass', width: null, note: null }] }),
         win({
           id: 'w2',
-          widthSegments: [{ id: 's2', sortIndex: 0, kind: 'glass', width: null }],
+          widthSegments: [{ id: 's2', sortIndex: 0, kind: 'glass', width: null, note: null }],
           leftHeight: null,
         }),
       ])

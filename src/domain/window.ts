@@ -44,7 +44,7 @@ export function nextWindowPosition(existingWindows: readonly PlacedWindow[]): Ca
  * kesintisiz numaralar, bu yalnız ilk değeri.
  */
 export function createSegment(kind: SegmentKind, sortIndex: number): WidthSegment {
-  return { id: newId(), sortIndex, kind, width: null };
+  return { id: newId(), sortIndex, kind, width: null, note: null };
 }
 
 /**
@@ -66,6 +66,7 @@ export function createWindow(existingWindows: readonly PlacedWindow[]): Window {
     leftHeight: null,
     rightHeight: null,
     productLayers: [createTul()],
+    note: null,
     canvasPosition: nextWindowPosition(existingWindows),
   };
 }

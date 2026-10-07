@@ -14,7 +14,7 @@ import type { WidthSegment } from './types';
 
 /** Test kısalsın diye: sıra ve id testin konusu değil. */
 function segment(width: WidthSegment['width'], sortIndex = 0, kind: WidthSegment['kind'] = 'glass'): WidthSegment {
-  return { id: `p${sortIndex}`, sortIndex, kind, width };
+  return { id: `p${sortIndex}`, sortIndex, kind, width, note: null };
 }
 
 describe('parseNum', () => {

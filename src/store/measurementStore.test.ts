@@ -1043,6 +1043,95 @@ describe('measurementStore', () => {
     expect(useMeasurementStore.getState().rooms).toEqual(before);
   });
 
+  // --- Ölçü Modeli v2 Tur D: not (§3h) ---
+
+  it('setNote pencereye, parçaya ve ürüne not yazar (normalize edilir: boş → null)', () => {
+    const { addRoom, addWindow, addMechanical, setNote } = useMeasurementStore.getState();
+
+    addRoom();
+    addWindow(BASE_BOX_DP);
+    const winId = useMeasurementStore.getState().rooms[0].windows[0].id;
+    addMechanical(winId, 'stor');
+    const win = useMeasurementStore.getState().rooms[0].windows[0];
+
+    setNote(winId, { kind: 'window' }, '  burası kavisli  ');
+    setNote(winId, { kind: 'segment', segmentId: win.widthSegments[1].id }, 'çift cam');
+    setNote(winId, { kind: 'product', layerId: win.productLayers[1].id }, 'yere değsin');
+
+    const after = useMeasurementStore.getState().rooms[0].windows[0];
+    expect(after.note).toBe('burası kavisli');
+    expect(after.widthSegments[1].note).toBe('çift cam');
+    expect(after.widthSegments[0].note).toBeNull();
+    expect(after.productLayers[1].note).toBe('yere değsin');
+    expect(after.productLayers[0].note).toBeNull();
+
+    setNote(winId, { kind: 'window' }, '   ');
+    expect(useMeasurementStore.getState().rooms[0].windows[0].note).toBeNull();
+  });
+
+  it('setNote: değişmeyen metin, bulunamayan hedef ve pencere geçmişe girmez; ekleme/değiştirme/silme girer', () => {
+    const { addRoom, addWindow, setNote, undo, redo } = useMeasurementStore.getState();
+
+    const roomId = addRoom()!;
+    addWindow(BASE_BOX_DP);
+    const winId = useMeasurementStore.getState().rooms[0].windows[0].id;
+    const depth = () => useMeasurementStore.getState().historyByRoom[roomId].past.length;
+    const base = depth();
+
+    setNote(winId, { kind: 'window' }, ''); // zaten null
+    setNote(winId, { kind: 'segment', segmentId: 'yok' }, 'x');
+    setNote('olmayan-pencere', { kind: 'window' }, 'x');
+    expect(depth()).toBe(base);
+
+    setNote(winId, { kind: 'window' }, 'ilk');
+    expect(depth()).toBe(base + 1);
+    setNote(winId, { kind: 'window' }, 'ilk'); // aynı metin
+    setNote(winId, { kind: 'window' }, '  ilk  '); // normalize sonrası aynı
+    expect(depth()).toBe(base + 1);
+
+    setNote(winId, { kind: 'window' }, 'ikinci'); // değiştirme
+    setNote(winId, { kind: 'window' }, ''); // silme
+    expect(depth()).toBe(base + 3);
+
+    undo();
+    expect(useMeasurementStore.getState().rooms[0].windows[0].note).toBe('ikinci');
+    undo();
+    expect(useMeasurementStore.getState().rooms[0].windows[0].note).toBe('ilk');
+    redo();
+    expect(useMeasurementStore.getState().rooms[0].windows[0].note).toBe('ikinci');
+  });
+
+  it('notlu parça silinince notu da gider; başka hedefte işaret kalmaz', () => {
+    const { addRoom, addWindow, setNote, removeSegment } = useMeasurementStore.getState();
+
+    addRoom();
+    addWindow(BASE_BOX_DP);
+    const win = useMeasurementStore.getState().rooms[0].windows[0];
+    setNote(win.id, { kind: 'segment', segmentId: win.widthSegments[1].id }, 'sil beni');
+
+    removeSegment(win.id, win.widthSegments[1].id);
+
+    const after = useMeasurementStore.getState().rooms[0].windows[0];
+    expect(after.widthSegments.map((segment) => segment.note)).toEqual([null, null]);
+    expect(after.note).toBeNull();
+    expect(after.productLayers.every((layer) => layer.note === null)).toBe(true);
+  });
+
+  it('openNote / closeNote yalnız arayüz durumu: geçmişe girmez', () => {
+    const { addRoom, addWindow, openNote, closeNote } = useMeasurementStore.getState();
+
+    const roomId = addRoom()!;
+    addWindow(BASE_BOX_DP);
+    const winId = useMeasurementStore.getState().rooms[0].windows[0].id;
+    const depth = useMeasurementStore.getState().historyByRoom[roomId].past.length;
+
+    openNote(winId, { kind: 'window' });
+    expect(useMeasurementStore.getState().editingNote).toEqual({ windowId: winId, target: { kind: 'window' } });
+    closeNote();
+    expect(useMeasurementStore.getState().editingNote).toBeNull();
+    expect(useMeasurementStore.getState().historyByRoom[roomId].past.length).toBe(depth);
+  });
+
   // --- G10b: geri al / ileri al oda basina (sahibi karari 2026-09-14,
   // contract SS7m — SS7k'yi ezer). Gecmis artik ODA BASINA: oda ekleme,
   // silme, yeniden adlandirma HICBIR ZAMAN gecmise girmez; oda ICINDEKI

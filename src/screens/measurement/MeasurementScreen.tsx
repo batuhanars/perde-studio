@@ -6,6 +6,7 @@ import { useMeasurementStore } from '../../store/measurementStore';
 import { clampWidth, LAYOUT } from '../../theme/layout';
 import { CanvasContent } from './components/CanvasContent';
 import { CanvasHeader } from './components/CanvasHeader';
+import { NoteSheet } from './components/NoteSheet';
 import { EmptyCanvasState } from './components/EmptyCanvasState';
 import { PanelHandle } from './components/PanelHandle';
 import { PropertiesPanel } from './components/PropertiesPanel';
@@ -179,6 +180,9 @@ export function MeasurementScreen() {
           />
         </View>
       )}
+
+      {/* Not penceresi (§3h): tek yerde, `editingNote` durumundan açılır. */}
+      <NoteSheet />
     </View>
   );
 }

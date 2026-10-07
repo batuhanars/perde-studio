@@ -1,0 +1,113 @@
+import { CHIP_MIN_OUTER_WIDTH } from '../../../theme/windowWidth';
+import {
+  LABEL_HEIGHT_DP,
+  labelLength,
+  LABEL_TOP_OFFSET,
+  labelOrientation,
+  type LayerPlacement,
+} from './productLayerGeometry';
+
+/** Not işaretinin görünen çapı (§3h): 22dp. */
+export const NOTE_MARKER_VISIBLE_DP = 22;
+/** Dokunma hedefi (F0-10): 44pt. */
+export const NOTE_MARKER_HIT_DP = 44;
+
+const RADIUS = NOTE_MARKER_VISIBLE_DP / 2;
+/** İşaretle komşusu (etiket, çip) arasındaki boşluk (dp). */
+const GAP = 2;
+
+export interface MarkerCenter {
+  cx: number;
+  cy: number;
+}
+
+/** Çizim koordinatlarında dikdörtgen: çakışma testi için. */
+export interface MarkerRect {
+  left: number;
+  top: number;
+  right: number;
+  bottom: number;
+}
+
+/** İşaretin GÖRÜNEN dairesinin sınır kutusu. */
+export function markerRect(center: MarkerCenter): MarkerRect {
+  return { left: center.cx - RADIUS, top: center.cy - RADIUS, right: center.cx + RADIUS, bottom: center.cy + RADIUS };
+}
+
+export function rectsOverlap(a: MarkerRect, b: MarkerRect): boolean {
+  return a.left < b.right && a.right > b.left && a.top < b.bottom && a.bottom > b.top;
+}
+
+/**
+ * Şekil etiketinin kapladığı dikdörtgen (`ProductLayerLabels`in çizdiğiyle aynı
+ * kural); etiket gösterilmiyorsa (`hidden`/sığmıyor) `null`. Tül için etiket
+ * `placement.labelTop`ta (alt şerit), fon ve mekanikte üst kenarın hemen altında,
+ * dikey mekanik etiketi kutunun ortasında −90° döner.
+ */
+export function labelRect(placement: LayerPlacement, label: string): MarkerRect | null {
+  const length = labelLength(label);
+  const cx = placement.x + placement.width / 2;
+
+  if (placement.shape === 'panel') {
+    if (length > placement.width) return null;
+    return { left: cx - length / 2, top: placement.labelTop, right: cx + length / 2, bottom: placement.labelTop + LABEL_HEIGHT_DP };
+  }
+
+  const orientation = labelOrientation(label, placement.width, placement.height);
+  if (orientation === 'hidden') return null;
+  if (orientation === 'horizontal') {
+    const top = placement.y + LABEL_TOP_OFFSET;
+    return { left: cx - length / 2, top, right: cx + length / 2, bottom: top + LABEL_HEIGHT_DP };
+  }
+  const cy = placement.y + placement.height / 2;
+  return { left: cx - LABEL_HEIGHT_DP / 2, top: cy - length / 2, right: cx + LABEL_HEIGHT_DP / 2, bottom: cy + length / 2 };
+}
+
+/**
+ * Ürün not işaretinin merkezi (§3h güncellemesi): şeklin içinde, yatayda
+ * ortalı; **etiketle ve rüstik noktalarıyla çakışmaz**.
+ *
+ * - Üstte yatay etiket (fon, geniş mekanik): etiketin hemen ALTINDA. Rüstik
+ *   noktaları üst köşelerde ve etiketten yukarıda bittiği için çakışmaz.
+ * - Dikey etiketli mekanik: kutunun üst kenarına yakın, etiketin ÜSTÜNDE;
+ *   kutu o kadar kısaysa etiketin altına düşer.
+ * - Tül (etiket altta): etiketin hemen ÜSTÜNDE.
+ * - Etiket gösterilmiyorsa (`label` sığmadı) etiketin olacağı yerin hizası.
+ */
+export function productNoteMarkerCenter(placement: LayerPlacement, label: string): MarkerCenter {
+  const cx = placement.x + placement.width / 2;
+  const rect = labelRect(placement, label);
+
+  if (placement.shape === 'panel' && placement.type === 'tul') {
+    return { cx, cy: placement.labelTop - GAP - RADIUS };
+  }
+
+  if (placement.shape === 'panel') {
+    const labelBottom = (rect?.bottom ?? placement.labelTop + LABEL_HEIGHT_DP);
+    return { cx, cy: labelBottom + GAP + RADIUS };
+  }
+
+  const vertical = rect !== null && rect.bottom - rect.top > LABEL_HEIGHT_DP + 1;
+  if (vertical && rect !== null) {
+    const above = placement.y + LABEL_TOP_OFFSET + RADIUS;
+    if (above + RADIUS + GAP <= rect.top) return { cx, cy: above };
+    return { cx, cy: rect.bottom + GAP + RADIUS };
+  }
+
+  const labelBottom = rect?.bottom ?? placement.y + LABEL_TOP_OFFSET + LABEL_HEIGHT_DP;
+  return { cx, cy: labelBottom + GAP + RADIUS };
+}
+
+/** Parça genişlik çipinin tahmini dış genişliği: rakam ~12,5dp (28dp tabular) + iç boşluk/kenar/halka 26. */
+export function segmentChipOuterWidth(valueText: string): number {
+  return Math.max(CHIP_MIN_OUTER_WIDTH, valueText.length * 12.5 + 26);
+}
+
+/**
+ * Parça not işaretinin merkezi (§3h): genişlik çipinin HEMEN SAĞINDA, çipin
+ * dikey ortasında. `chipCenter` çipin merkezi, `valueText` çipteki metin
+ * (genişliği buna göre).
+ */
+export function segmentNoteMarkerCenter(chipCenter: MarkerCenter, valueText: string): MarkerCenter {
+  return { cx: chipCenter.cx + segmentChipOuterWidth(valueText) / 2 + GAP + RADIUS, cy: chipCenter.cy };
+}
