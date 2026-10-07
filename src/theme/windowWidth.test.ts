@@ -2,6 +2,7 @@ import { WINDOW_BOX_ASPECT_RATIO } from './layout';
 import { segmentDisplayWeights } from '../domain/measurement';
 import type { SegmentKind, WidthSegment } from '../domain/types';
 import {
+  baseBodyHeight,
   HEIGHT_COLUMN_WIDTH,
   LETTER_ROW_HEIGHT,
   MECH_SLOT_DP,
@@ -19,6 +20,7 @@ function segs(kinds: SegmentKind[], width: number | null = 100): WidthSegment[] 
 }
 const DCD = segs(['wall', 'glass', 'wall']);
 const mech = (count: number) => Array.from({ length: count }, () => ({ type: 'stor' }));
+const oneEach = [{ type: 'stor' }, { type: 'jaluzi' }, { type: 'plise' }];
 
 describe('windowWidthUnits (§3e-2 düzeltmesi: gerçek taban kutuya göre)', () => {
   it('mekanik yokken formül: (2 × sütun + n × SLOT) / taban', () => {
@@ -56,6 +58,19 @@ describe('windowWidthUnits (§3e-2 düzeltmesi: gerçek taban kutuya göre)', ()
 
     expect(withFon).toBe(none);
     expect(three).toBeGreaterThan(none);
+  });
+});
+
+describe('windowWidthUnits — en kalabalık satıra göre (§3g-5/3)', () => {
+  it('Stor+Jaluzi+Plise (her satırda 1) tek mekanikle aynı genişlik', () => {
+    const one = windowWidthUnits({ widthSegments: DCD, productLayers: mech(1) }, BASE);
+    const three = windowWidthUnits({ widthSegments: DCD, productLayers: oneEach }, BASE);
+    expect(three).toBe(one);
+  });
+
+  it('Stor+Jaluzi+Stor: en kalabalık satır 2, iki storla aynı genişlik', () => {
+    const mixed = windowWidthUnits({ widthSegments: DCD, productLayers: [{ type: 'stor' }, { type: 'jaluzi' }, { type: 'stor' }] }, BASE);
+    expect(mixed).toBe(windowWidthUnits({ widthSegments: DCD, productLayers: mech(2) }, BASE));
   });
 });
 
@@ -149,8 +164,31 @@ describe('segmentDrawWidths', () => {
   });
 });
 
-describe('windowFrameHeight', () => {
-  it('taban kutu oranı + harf şeridi; parça sayısına bağlı değil', () => {
-    expect(windowFrameHeight(390)).toBeCloseTo(390 / WINDOW_BOX_ASPECT_RATIO + LETTER_ROW_HEIGHT);
+describe('windowFrameHeight (§3g-5/4: pencere başına)', () => {
+  const win = (types: string[]) => ({ productLayers: types.map((type) => ({ type })) });
+  const nominal = (base: number) => base / WINDOW_BOX_ASPECT_RATIO + LETTER_ROW_HEIGHT;
+
+  it('0 ve 1 satırda taban kutu oranı + harf şeridi; parça sayısına bağlı değil', () => {
+    expect(windowFrameHeight(win([]), 390)).toBeCloseTo(nominal(390));
+    expect(windowFrameHeight(win(['stor', 'stor', 'stor']), 390)).toBeCloseTo(nominal(390));
+    expect(windowFrameHeight(win(['tul', 'fon', 'jaluzi']), 390)).toBeCloseTo(nominal(390));
+  });
+
+  it('2 satırda gövde 1,16 H0, 3 satırda 1,56 H0 büyür', () => {
+    const h0 = baseBodyHeight(412);
+    expect(windowFrameHeight(win(['stor', 'jaluzi']), 412)).toBeCloseTo(nominal(412) + 0.16 * h0);
+    expect(windowFrameHeight(win(['stor', 'jaluzi', 'plise']), 412)).toBeCloseTo(nominal(412) + 0.56 * h0);
+  });
+
+  it('satır sayısı türe göre: aynı türden çok mekanik yüksekliği artırmaz', () => {
+    expect(windowFrameHeight(win(['stor', 'jaluzi', 'stor']), 412)).toBeCloseTo(windowFrameHeight(win(['stor', 'jaluzi']), 412));
+  });
+
+  it('jaluzi silinince (iki satır → bir satır) bugünkü yüksekliğe döner', () => {
+    expect(windowFrameHeight(win(['stor', 'stor']), 412)).toBeCloseTo(nominal(412));
+  });
+
+  it('H0 pozitif (en dar ekran dahil)', () => {
+    expect(baseBodyHeight(270)).toBeGreaterThan(0);
   });
 });

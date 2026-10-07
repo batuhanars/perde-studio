@@ -756,12 +756,12 @@ temiz.
 
 ## Tur C-g — Mekanikler tür başına satır (contract §3g-5)
 
-- [ ] `mechanicalRows` saf + testli (ilk görünme sırası, satır içi eklenme sırası); veri ve panel sırası değişmez
-- [ ] Satır başına eşit dilim; genişlik en kalabalık satıra göre (`max satır × MECH_SLOT_DP`), saf + testli
-- [ ] `bodyHeightFactor` (0/1 → 1, 2 → 1,16, 3 → 1,56) ve adlandırılmış oran sabitleri, testli
-- [ ] `windowFrameHeight(win, baseBoxDp)`: çizim, isabet testi, içerik boyutu, görünüme getirme pencere başına
-- [ ] Tül etiketi son satırın altındaki şeritte; dikey "JALUZİ" + not işareti en dar ekranda satır kutusuna sığıyor (test)
-- [ ] tsc temiz · jest geçiyor · emülatörde denendi
+- [x] `mechanicalRows` saf + testli (ilk görünme sırası, satır içi eklenme sırası); veri ve panel sırası değişmez
+- [x] Satır başına eşit dilim; genişlik en kalabalık satıra göre (`max satır × MECH_SLOT_DP`), saf + testli
+- [x] `bodyHeightFactor` (0/1 → 1, 2 → 1,16, 3 → 1,56) ve adlandırılmış oran sabitleri, testli
+- [x] `windowFrameHeight(win, baseBoxDp)`: çizim, isabet testi, içerik boyutu, görünüme getirme pencere başına
+- [x] Tül etiketi son satırın altındaki şeritte; dikey "JALUZİ" + not işareti en dar ekranda satır kutusuna sığıyor (test)
+- [x] tsc temiz · jest geçiyor · emülatörde denendi
 
 ## Bitiş — PM cihazda (contract §6a, 14 adım)
 

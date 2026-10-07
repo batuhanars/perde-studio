@@ -8,11 +8,21 @@ import { formatMeasurement, segmentDisplayWeights, segmentLabel, segmentLetter, 
 import { productTypeLabel } from '../../../domain/product';
 import type { CurtainSide, NoteTarget, Window } from '../../../domain/types';
 import { SELECTION_INSET_RATIO, TOUCH } from '../../../theme/layout';
-import { HEIGHT_COLUMN_WIDTH, LETTER_ROW_HEIGHT, segmentDrawWidths, SLOT_DP, windowFrameHeight, windowWidthUnits } from '../../../theme/windowWidth';
+import {
+  EDGE_STUB_HEIGHT,
+  HEIGHT_COLUMN_WIDTH,
+  LETTER_ROW_HEIGHT,
+  NUMBER_ROW_HEIGHT,
+  OUTLINE_STROKE,
+  segmentDrawWidths,
+  SLOT_DP,
+  windowFrameHeight,
+  windowWidthUnits,
+} from '../../../theme/windowWidth';
 import { SKIA_COLORS } from '../../../theme/skiaColors';
 import { HeightColumn } from './HeightColumn';
 import { MeasurementChip } from './MeasurementChip';
-import { EDGE_STUB_HEIGHT, OUTLINE_STROKE, WindowOutline } from './WindowOutline';
+import { WindowOutline } from './WindowOutline';
 import { NoteMarker } from './NoteMarker';
 import { NOTE_MARKER_HIT_DP } from './noteMarkerGeometry';
 import { productNoteMarkerCenter, segmentNoteMarkerCenter } from './noteMarkerGeometry';
@@ -52,14 +62,6 @@ interface WindowFrameProps {
    */
   onSelectField: (target: FieldTarget, rect: Rect) => void;
 }
-
-/**
- * Sayı satırına ayrılan üst şerit yüksekliği (dp). Contract bunu vermiyor —
- * yalnız çip'in kendi dokunma hedefinin en az 44dp olmasını şart koşuyor
- * (F0-10); bu değer DEV kararı, o hedefe yer açacak kadar (44 + boşluk).
- */
-const NUMBER_ROW_HEIGHT = 56;
-
 
 /**
  * Tek pencerenin ölçekli çizimi (F0-4, F0-5, F0-6, F0-10 — contract §7e).
@@ -122,7 +124,7 @@ export function WindowFrame({
   // (§3e-2). Sütunlar oranla bölünmüyor: içlerinde 44dp'lik dokunma hedefi
   // var (bkz. HEIGHT_COLUMN_WIDTH).
   const frameWidth = boxWidth * windowWidthUnits(win, boxWidth);
-  const frameHeight = windowFrameHeight(boxWidth);
+  const frameHeight = windowFrameHeight(win, boxWidth);
   const drawWidth = Math.max(frameWidth - 2 * HEIGHT_COLUMN_WIDTH, 0);
 
   // Her parçanın piksel aralığı (sol kenar + genişlik) — Canvas'ın

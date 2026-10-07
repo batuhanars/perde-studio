@@ -11,6 +11,7 @@
 import { segmentDisplayWeights } from '../domain/measurement';
 import type { SegmentKind, WidthSegment } from '../domain/types';
 import { WINDOW_BOX_ASPECT_RATIO } from './layout';
+import { bodyHeightFactor, mechanicalRows, widestMechanicalRow } from './mechanicalRows';
 
 /**
  * Parça çipinin üstündeki "D" / "C" harfi için ayrılan şerit (§3g-2/3), küçük
@@ -19,14 +20,48 @@ import { WINDOW_BOX_ASPECT_RATIO } from './layout';
  */
 export const LETTER_ROW_HEIGHT = 16;
 
+/** Sayı (genişlik çipi) satırına ayrılan şerit yüksekliği (dp); DEV kararı, 44dp'lik dokunma hedefine yer açar (F0-10). */
+export const NUMBER_ROW_HEIGHT = 56;
+/** Pencere hattının kalınlığı (dp, contract §7e: "pencere hattı 2px"); gövde yarısı kadar içeri alınır. */
+export const OUTLINE_STROKE = 2;
+/** Üst kenar parçalarının boyu (dp, tasarım satır 120: `height:11px`). */
+export const EDGE_STUB_HEIGHT = 11;
+/**
+ * Toplam genişlik "(…)" satırının yaklaşık yüksekliği (dp): 25dp yazı, ~30dp
+ * satır (`WINDOW_BOX_ASPECT_RATIO` JSDoc'undaki "30"). Yazı tipi satır
+ * yüksekliğine bağlı olduğu için bir TAHMİN: yalnız `baseBodyHeight`te, yani
+ * r ≥ 2 satırda eklenecek dikey payın büyüklüğünde kullanılır. Çizim gövdeyi
+ * ölçülmüş tuval yüksekliğinden alır, bu tahminden değil.
+ */
+export const TOTAL_ROW_HEIGHT = 30;
+
+/**
+ * `H0` (§3g-5/4): satır sayısı 0 ya da 1 iken çizilen GÖVDE yüksekliği (dp).
+ * Çerçeve yüksekliğinden toplam satırı, harf+sayı şeridini, üst çıkıntıyı ve
+ * alt çizgi payını düşer.
+ */
+export function baseBodyHeight(baseBoxDp: number): number {
+  return (
+    baseBoxDp / WINDOW_BOX_ASPECT_RATIO +
+    LETTER_ROW_HEIGHT -
+    TOTAL_ROW_HEIGHT -
+    (LETTER_ROW_HEIGHT + NUMBER_ROW_HEIGHT + EDGE_STUB_HEIGHT) -
+    OUTLINE_STROKE / 2
+  );
+}
+
 /**
  * Pencere çerçevesinin GERÇEK yüksekliği (dp): taban kutu genişliğinin oranı +
- * harf şeridi. `WindowFrame` çizimi ve tuval geometrisi (hit test, içerik
- * boyutu, görünüme getirme) AYNI fonksiyonu kullanır — yükseklik iki yerde ayrı
- * hesaplanmaz. Yükseklik genişlikle (parça sayısıyla) büyümez, §3e-2.
+ * harf şeridi + mekanik satırların gövdeye kattığı pay (`(bodyHeightFactor(r) −
+ * 1) × H0`, §3g-5/4). Çizim (`WindowFrame`), isabet testi, içerik boyutu ve
+ * görünüme getirme AYNI fonksiyonu PENCERE BAŞINA çağırır — yükseklik tek
+ * yerde hesaplanır. Yükseklik genişlikle (parça sayısıyla) büyümez, §3e-2;
+ * yalnız mekanik SATIR sayısıyla büyür.
  */
-export function windowFrameHeight(baseBoxDp: number): number {
-  return baseBoxDp / WINDOW_BOX_ASPECT_RATIO + LETTER_ROW_HEIGHT;
+export function windowFrameHeight(win: { productLayers: readonly { type: string }[] }, baseBoxDp: number): number {
+  const rows = mechanicalRows(win.productLayers).length;
+  const extra = (bodyHeightFactor(rows) - 1) * baseBodyHeight(baseBoxDp);
+  return baseBoxDp / WINDOW_BOX_ASPECT_RATIO + LETTER_ROW_HEIGHT + Math.max(extra, 0);
 }
 
 /** Çipin alt sınır genişliği (tasarım satır 116: `min-width:52px`). */
@@ -134,11 +169,6 @@ export function segmentDrawWidths(weights: readonly number[], drawWidth: number,
   return widths.map((width, index) => (pinned[index] ? minWidth : width));
 }
 
-/** Pencerede kendi tuval dilimi isteyen katman sayısı: stor / jaluzi / plise. */
-export function mechanicalCount(layers: readonly { type: string }[]): number {
-  return layers.filter((layer) => layer.type === 'stor' || layer.type === 'jaluzi' || layer.type === 'plise').length;
-}
-
 /**
  * İlk camın solundan son camın sağına olan genişlik (§3g: mekaniklerin
  * yerleşebileceği alan); cam yoksa çizim genişliğinin tamamı.
@@ -160,7 +190,7 @@ const MAX_DRAW_GROWTH = 6;
 /**
  * Pencerenin ihtiyaç duyduğu ÇİZİM genişliği (§3e-2 + §3g-4/2): her parça en
  * az `SLOT_DP`, **ve** cam aralığı (ilk camın solundan son camın sağına; cam
- * yoksa tümü) en az `mekanik sayısı × MECH_SLOT_DP`. Mekanik yoksa sonuç
+ * yoksa tümü) en az `en kalabalık satırın mekanik sayısı × MECH_SLOT_DP`. Mekanik yoksa sonuç
  * eskisiyle aynı: `parça sayısı × SLOT_DP`.
  *
  * Cam aralığı orantı kuralına (`segmentDrawWidths`) bağlı olduğundan çizim
@@ -168,6 +198,7 @@ const MAX_DRAW_GROWTH = 6;
  * bulunur — `segmentDrawWidths`le tutarlı, ona bakan tek doğru kaynak.
  */
 export function requiredDrawWidth(segments: readonly WidthSegment[], mechanicalSlots: number): number {
+  // `mechanicalSlots`: EN KALABALIK mekanik satırın sayısı (§3g-5/3), toplam değil.
   const base = segments.length * SLOT_DP;
   if (mechanicalSlots <= 0) return base;
 
@@ -211,6 +242,6 @@ export function windowWidthUnits(
   baseBoxDp: number
 ): number {
   if (baseBoxDp <= 0) return 1; // taban henüz ölçülmedi: kutu büyütülmez
-  const draw = requiredDrawWidth(win.widthSegments, mechanicalCount(win.productLayers));
+  const draw = requiredDrawWidth(win.widthSegments, widestMechanicalRow(win.productLayers));
   return Math.max(1, (2 * HEIGHT_COLUMN_WIDTH + draw) / baseBoxDp);
 }

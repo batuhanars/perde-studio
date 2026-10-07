@@ -7,7 +7,7 @@ import { segmentLabel } from '../../../domain/measurement';
 import type { Measurement, Window } from '../../../domain/types';
 import { useMeasurementStore } from '../../../store/measurementStore';
 import { CANVAS_PADDING, clampWidth, LAYOUT } from '../../../theme/layout';
-import { windowWidthUnits } from '../../../theme/windowWidth';
+import { windowFrameHeight, windowWidthUnits } from '../../../theme/windowWidth';
 import { useCanvasViewport } from '../hooks/useCanvasViewport';
 import { CanvasGrid } from './CanvasGrid';
 import { type FieldTarget, WindowFrame } from './WindowFrame';
@@ -31,12 +31,13 @@ interface ActiveField {
   currentValue: Measurement;
 }
 
-/** Pencereye geometrinin ihtiyaç duyduğu kutu genişliğini (taban kutu biriminde) ekler. */
-function withWidthUnits(win: Window, baseBoxDp: number) {
+/** Pencereye geometrinin ihtiyaç duyduğu kutu genişliğini ve yüksekliğini (taban kutu biriminde) ekler. */
+function withBoxUnits(win: Window, baseBoxDp: number) {
   return {
     id: win.id,
     canvasPosition: win.canvasPosition,
     widthUnits: windowWidthUnits(win, baseBoxDp),
+    heightUnits: baseBoxDp > 0 ? windowFrameHeight(win, baseBoxDp) / baseBoxDp : 0,
   };
 }
 
@@ -133,7 +134,7 @@ export function CanvasContent({ addWindowSignal, closeKeypadSignal }: CanvasCont
 
   // Geometri hesapları pencerenin KENDİ genişliğini (parça sayısıyla büyür,
   // §3e-2) `widthUnits` olarak alır.
-  const positionedWindows = (selectedRoom?.windows ?? []).map((win) => withWidthUnits(win, boxWidth));
+  const positionedWindows = (selectedRoom?.windows ?? []).map((win) => withBoxUnits(win, boxWidth));
 
   const viewport = useCanvasViewport({
     windows: positionedWindows,
@@ -160,7 +161,7 @@ export function CanvasContent({ addWindowSignal, closeKeypadSignal }: CanvasCont
     const state = useMeasurementStore.getState();
     const freshRoom = state.rooms.find((room) => room.id === state.selectedRoomId);
     const newWindow = freshRoom?.windows[freshRoom.windows.length - 1];
-    if (newWindow !== undefined) viewport.revealWindow(withWidthUnits(newWindow, boxWidth), wrapSize.width, wrapSize.height);
+    if (newWindow !== undefined) viewport.revealWindow(withBoxUnits(newWindow, boxWidth), wrapSize.width, wrapSize.height);
   }, [addWindowSignal]);
 
   if (!selectedRoom) return null;

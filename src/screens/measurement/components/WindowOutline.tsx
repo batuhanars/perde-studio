@@ -1,14 +1,15 @@
 import { Group, Path, Skia } from '@shopify/react-native-skia';
 
 import { SKIA_COLORS } from '../../../theme/skiaColors';
+import { EDGE_STUB_HEIGHT, OUTLINE_STROKE } from '../../../theme/windowWidth';
 import type { BodyRect } from './productLayerGeometry';
 import { edgeStubWalls } from './windowOutlineGeometry';
 
 /** Pencere hattının kalınlığı (contract §7e: "pencere hattı 2px"). */
-export const OUTLINE_STROKE = 2;
+export { OUTLINE_STROKE };
 
 /** Üst kenar parçalarının boyu (tasarım satır 120: `height:11px`). */
-export const EDGE_STUB_HEIGHT = 11;
+export { EDGE_STUB_HEIGHT };
 
 /** Üst kenar parçaları arasındaki boşluk (tasarım satır 114: `gap:2px`). */
 export const EDGE_STUB_GAP = 2;

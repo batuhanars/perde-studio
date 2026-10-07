@@ -1,10 +1,14 @@
 import type { FonLayer, MechanicalLayer, ProductLayer, WidthSegment } from '../../../domain/types';
+import { bodyHeightFactor } from '../../../theme/mechanicalRows';
+import { baseBodyHeight, MECH_SLOT_DP } from '../../../theme/windowWidth';
+import { labelRect, markerRect, productNoteMarkerCenter, rectsOverlap } from './noteMarkerGeometry';
 import {
   type BodyRect,
   equalSlice,
   fonOutline,
   fonPanelWidthRatio,
   LABEL_TOP_OFFSET,
+  LABEL_HEIGHT_DP,
   labelFits,
   labelOrientation,
   mechanicalBox,
@@ -133,15 +137,15 @@ describe('productLayerPlacements', () => {
 
   it('mekanikler cam aralığında eşit dilimde; %6 yan boşluk, %6 üst, %60 yükseklik (§3g-3); soldan sağa sıra', () => {
     const result = productLayerPlacements(
-      [mechanical('s1', 'stor'), mechanical('j1', 'jaluzi'), mechanical('p1', 'plise')],
+      [mechanical('s1', 'stor'), mechanical('s2', 'stor'), mechanical('s3', 'stor')],
       SEGMENTS,
       RANGES,
       BODY,
       240
     );
 
-    // Alan 50..350, üç dilim 100'er dp; gövde yüksekliği 200.
-    expect(result.map((placement) => placement.id)).toEqual(['s1', 'j1', 'p1']);
+    // Aynı tür = tek satır (§3g-5): alan 50..350, üç dilim 100'er dp; gövde yüksekliği 200.
+    expect(result.map((placement) => placement.id)).toEqual(['s1', 's2', 's3']);
     result.forEach((placement, index) => {
       expect(placement.x).toBeCloseTo(50 + index * 100 + 6); // %6 × 100
       expect(placement.width).toBeCloseTo(100 - 12);
@@ -173,6 +177,125 @@ describe('productLayerPlacements', () => {
 
   it('gövde ölçülmemişse (sıfır boyut) boş döner', () => {
     expect(productLayerPlacements([TUL], SEGMENTS, RANGES, { left: 0, top: 0, right: 0, bottom: 0 }, 240)).toEqual([]);
+  });
+});
+
+describe('productLayerPlacements — tür başına satır (§3g-5)', () => {
+  // r ≥ 2 satırda gövde H0 × bodyHeightFactor(r): H0 = 200 için gövde yüksekliği verilir.
+  const H0 = 200;
+  const bodyFor = (rows: number): BodyRect => ({ left: 0, top: 100, right: 400, bottom: 100 + H0 * bodyHeightFactor(rows) });
+
+  it('Stor, Jaluzi, Stor: üstte iki stor yan yana (yarım alan), altta jaluzi tam cam aralığında', () => {
+    const body = bodyFor(2);
+    const result = productLayerPlacements(
+      [mechanical('s1', 'stor'), mechanical('j', 'jaluzi'), mechanical('s2', 'stor')],
+      SEGMENTS,
+      RANGES,
+      body,
+      240
+    );
+    const byId = Object.fromEntries(result.map((placement) => [placement.id, placement]));
+
+    // Alan 50..350 (300): iki stor 150'şer dilim, jaluzi 300'lük tek dilim; yan boşluk %6.
+    expect(byId.s1.x).toBeCloseTo(50 + 9);
+    expect(byId.s1.width).toBeCloseTo(150 - 18);
+    expect(byId.s2.x).toBeCloseTo(200 + 9);
+    expect(byId.j.x).toBeCloseTo(50 + 18);
+    expect(byId.j.width).toBeCloseTo(300 - 36);
+
+    // Dikey: üst %6 H0, satır %36 H0, aralık %4 H0.
+    expect(byId.s1.y).toBeCloseTo(100 + 0.06 * H0);
+    expect(byId.s1.y).toBe(byId.s2.y);
+    expect(byId.s1.height).toBeCloseTo(0.36 * H0);
+    expect(byId.j.y).toBeCloseTo(100 + (0.06 + 0.4) * H0);
+    expect(byId.j.height).toBeCloseTo(0.36 * H0);
+    // Satırlar çakışmaz.
+    expect(byId.j.y).toBeGreaterThanOrEqual(byId.s1.y + byId.s1.height);
+  });
+
+  it('üç tür: üç satır, hiçbiri gövdeden taşmaz, altta tül şeridi kalır', () => {
+    const body = bodyFor(3);
+    const result = productLayerPlacements(
+      [mechanical('s', 'stor'), mechanical('j', 'jaluzi'), mechanical('p', 'plise')],
+      SEGMENTS,
+      RANGES,
+      body,
+      240
+    );
+
+    expect(result.map((placement) => placement.y)).toEqual([...result.map((placement) => placement.y)].sort((a, b) => a - b));
+    const last = result[2];
+    expect(body.bottom - (last.y + last.height)).toBeCloseTo(0.34 * H0);
+  });
+
+  it('tül etiketi son satırın altındaki şeridin ortasında', () => {
+    const body = bodyFor(2);
+    const [tul, , lastRow] = productLayerPlacements(
+      [TUL, mechanical('s', 'stor'), mechanical('j', 'jaluzi')],
+      SEGMENTS,
+      RANGES,
+      body,
+      240
+    ).sort((a, b) => (a.type === 'tul' ? -1 : b.type === 'tul' ? 1 : a.y - b.y));
+
+    const stripTop = lastRow.y + lastRow.height;
+    expect(tul.labelTop).toBeCloseTo((stripTop + body.bottom) / 2 - LABEL_HEIGHT_DP / 2);
+    expect(tul.labelTop).toBeGreaterThanOrEqual(stripTop);
+    expect(tul.labelTop + LABEL_HEIGHT_DP).toBeLessThanOrEqual(body.bottom);
+  });
+
+  it('tül ve fon uzayan gövdenin tamamını kaplar', () => {
+    const body = bodyFor(2);
+    const result = productLayerPlacements(
+      [TUL, fon('f', 'left'), mechanical('s', 'stor'), mechanical('j', 'jaluzi')],
+      SEGMENTS,
+      RANGES,
+      body,
+      240
+    );
+
+    for (const placement of result.filter((item) => item.shape === 'panel')) {
+      expect(placement.y).toBe(body.top);
+      expect(placement.height).toBe(body.bottom - body.top);
+    }
+  });
+
+  it('tek satırda (mekanik ya da tek tür) bugünkü yerleşim: %6 üst, %60 yükseklik', () => {
+    const [box] = productLayerPlacements([mechanical('s', 'stor')], SEGMENTS, RANGES, BODY, 240);
+
+    expect(box.y).toBeCloseTo(100 + 0.06 * 200);
+    expect(box.height).toBeCloseTo(0.6 * 200);
+  });
+});
+
+describe('en dar ekranda satır kutusu (§3g-5/5)', () => {
+  // `windowBox.min` = 270: H0 o taban kutudan türer; cam aralığı en az MECH_SLOT_DP (60) × satırdaki sayı.
+  const H0_MIN = baseBodyHeight(270);
+  const body: BodyRect = { left: 0, top: 0, right: 3 * MECH_SLOT_DP, bottom: H0_MIN * bodyHeightFactor(2) };
+  const segments: WidthSegment[] = [{ id: 'g', sortIndex: 0, kind: 'glass', width: 100, note: null }];
+  const ranges: SegmentRange[] = [{ left: 0, width: 3 * MECH_SLOT_DP }];
+
+  it('iki satır: yatay "Jaluzi" ve not işareti her satır kutusuna sığar, etiketle çakışmaz', () => {
+    // 3 stor (en kalabalık satır, dilim = MECH_SLOT_DP) + 1 jaluzi (tek dilim).
+    const result = productLayerPlacements(
+      [mechanical('a', 'stor'), mechanical('b', 'stor'), mechanical('c', 'stor'), mechanical('j', 'jaluzi')],
+      segments,
+      ranges,
+      body,
+      240
+    );
+
+    for (const box of result) {
+      expect(labelOrientation('Jaluzi', box.width, box.height)).toBe('horizontal');
+      const label = labelRect(box, 'Jaluzi');
+      expect(label).not.toBeNull();
+      const marker = markerRect(productNoteMarkerCenter(box, 'Jaluzi'));
+      expect(rectsOverlap(marker, label!)).toBe(false);
+      expect(marker.top).toBeGreaterThanOrEqual(box.y);
+      expect(marker.bottom).toBeLessThanOrEqual(box.y + box.height);
+      expect(marker.left).toBeGreaterThanOrEqual(box.x);
+      expect(marker.right).toBeLessThanOrEqual(box.x + box.width);
+    }
   });
 });
 
@@ -258,6 +381,13 @@ describe('tulLabelTop', () => {
   it('mekaniklerin bittiği hizanın altındaki boş şeridin ortası', () => {
     // Gövde 100..300 (200 yüksek): mekanik bitişi 100 + 200 × 0,66 = 232; şerit 232..300, orta 266.
     expect(tulLabelTop(BODY)).toBeCloseTo(266 - 8);
+    expect(tulLabelTop(BODY, 1)).toBeCloseTo(266 - 8);
+  });
+
+  it('iki satırda son satırın altındaki şeritte (§3g-5/4)', () => {
+    const body = { left: 0, top: 100, right: 400, bottom: 100 + 200 * bodyHeightFactor(2) };
+    // H0 = 200: son satır bitişi 100 + 200 × (0,06 + 0,40 + 0,36) = 264; şerit 264..332, orta 298.
+    expect(tulLabelTop(body, 2)).toBeCloseTo(298 - 8);
   });
 
   it('tül yerleşiminin etiket konumu bu değer, fon üst kenarın altında', () => {

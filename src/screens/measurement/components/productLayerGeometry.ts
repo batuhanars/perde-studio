@@ -1,4 +1,15 @@
 import type { CurtainSide, Measurement, ProductLayer, WidthSegment } from '../../../domain/types';
+import {
+  bodyHeightFactor,
+  MECHANICAL_HEIGHT_RATIO,
+  MECHANICAL_TOP_GAP_RATIO,
+  mechanicalEndRatio,
+  mechanicalRowBand,
+  mechanicalRows,
+} from '../../../theme/mechanicalRows';
+
+// Oranlar `theme/mechanicalRows.ts`te (çerçeve yüksekliği de okuyor); eski import yolları bozulmasın.
+export { MECHANICAL_HEIGHT_RATIO, MECHANICAL_TOP_GAP_RATIO };
 
 /** Pencere gövdesinin piksel dikdörtgeni (tuval koordinatlarında). */
 export interface BodyRect {
@@ -118,13 +129,22 @@ export const LABEL_TOP_OFFSET = 6;
 export const LABEL_HEIGHT_DP = 16;
 
 /**
- * Tül etiketinin üst kenarının y'si (§3g-3 düzeltmesi): mekaniklerin bittiği
- * hizanın (gövde üstü + %6 + %60) altında kalan boş şeridin ortası, satır
- * yüksekliği kadar yukarıya hizalı. Mekanik kutunun üstüne binmez.
+ * `H0` (§3g-5/4): satır sayısı 0 ya da 1 iken gövde yüksekliği. Çizilen gövde
+ * `H0 × bodyHeightFactor(rowCount)` olduğundan ölçülmüş gövdeden geri çıkarılır;
+ * tüm satır oranları buna uygulanır.
  */
-export function tulLabelTop(body: BodyRect): number {
-  const bodyHeight = body.bottom - body.top;
-  const mechanicalEnd = body.top + bodyHeight * (MECHANICAL_TOP_GAP_RATIO + MECHANICAL_HEIGHT_RATIO);
+function baseHeight(body: BodyRect, rowCount: number): number {
+  return (body.bottom - body.top) / bodyHeightFactor(rowCount);
+}
+
+/**
+ * Tül etiketinin üst kenarının y'si (§3g-3 düzeltmesi, §3g-5/4): SON mekanik
+ * satırın bittiği hizanın altında kalan boş şeridin ortası, satır yüksekliği
+ * kadar yukarıya hizalı. Mekanik kutunun üstüne binmez. `rowCount` 0 ya da 1
+ * iken bugünkü yer (gövde üstü + %66 ile alt arası).
+ */
+export function tulLabelTop(body: BodyRect, rowCount = 0): number {
+  const mechanicalEnd = body.top + baseHeight(body, rowCount) * mechanicalEndRatio(rowCount);
   return (mechanicalEnd + body.bottom) / 2 - LABEL_HEIGHT_DP / 2;
 }
 
@@ -169,23 +189,25 @@ export function labelFits(label: string, space: number): boolean {
 /** Yatay boşluk: her yanda dilim genişliğinin %6'sı (en az `MECHANICAL_MIN_SIDE_GAP_DP`). */
 export const MECHANICAL_SIDE_GAP_RATIO = 0.06;
 export const MECHANICAL_MIN_SIDE_GAP_DP = 4;
-/** Kutunun üstü: gövde üstü + gövde yüksekliğinin %6'sı. */
-export const MECHANICAL_TOP_GAP_RATIO = 0.06;
-/** Kutu yüksekliği: gövde yüksekliğinin %60'ı. */
-export const MECHANICAL_HEIGHT_RATIO = 0.6;
 
-/** Dilimdeki kutunun geometrisi: yatay boşlukla daralmış, gövdenin üstünden sarkan kutu. */
+/**
+ * Dilimdeki kutunun geometrisi: yatay boşlukla daralmış, gövdenin üstünden
+ * sarkan kutu. `row` (§3g-5/4) kutunun hangi satırda olduğunu ve toplam satır
+ * sayısını verir; verilmezse tek satır (bugünkü yerleşim).
+ */
 export function mechanicalBox(
   slice: { left: number; width: number },
-  body: BodyRect
+  body: BodyRect,
+  row: { index: number; count: number } = { index: 0, count: 1 }
 ): { x: number; y: number; width: number; height: number } {
-  const bodyHeight = body.bottom - body.top;
+  const base = baseHeight(body, row.count);
+  const band = mechanicalRowBand(row.count, row.index);
   const gap = Math.max(slice.width * MECHANICAL_SIDE_GAP_RATIO, MECHANICAL_MIN_SIDE_GAP_DP);
   return {
     x: slice.left + gap,
-    y: body.top + bodyHeight * MECHANICAL_TOP_GAP_RATIO,
+    y: body.top + base * band.top,
     width: Math.max(slice.width - 2 * gap, 0),
-    height: bodyHeight * MECHANICAL_HEIGHT_RATIO,
+    height: base * band.height,
   };
 }
 
@@ -232,9 +254,9 @@ export function equalSlice(
  * - Fon: tam yükseklik, `fonPanelWidthRatio` × gövde genişliği; sol fon sol
  *   kenara, sağ fon sağ kenara yaslı. Oran gövdenin dp genişliğine uygulanır
  *   (parça çizimi orantısız olsa bile).
- * - Mekanikler: `mechanicalExtent` alanı mekanik sayısı kadar eşit dilime
- *   bölünür, her biri kendi diliminde `mechanicalBox` ile yerleşir. Ürün
- *   ölçüsü çizim boyutunu değiştirmez.
+ * - Mekanikler (§3g-5): tür başına bir satır (`mechanicalRows`); her satır
+ *   `mechanicalExtent` alanını KENDİ mekanik sayısı kadar eşit dilime böler,
+ *   satırlar alt alta durur. Ürün ölçüsü çizim boyutunu değiştirmez.
  *
  * Piksel çalışır — çağıran `WindowFrame` ölçülmüş tuval koordinatlarını
  * verir. Gövde ölçülmemişse (ilk kare) boş liste döner.
@@ -254,9 +276,8 @@ export function productLayerPlacements(
   const fons: LayerPlacement[] = [];
   const mechanicals: LayerPlacement[] = [];
 
-  const mechanicalLayers = layers.filter((layer) => layer.type !== 'tul' && layer.type !== 'fon');
+  const rows = mechanicalRows(layers);
   const extent = mechanicalExtent(segments, segmentRanges, body);
-  let mechanicalIndex = 0;
 
   for (const layer of layers) {
     if (layer.type === 'tul') {
@@ -265,7 +286,7 @@ export function productLayerPlacements(
         type: 'tul',
         shape: 'panel',
         hasRustik: false,
-        labelTop: tulLabelTop(body),
+        labelTop: tulLabelTop(body, rows.length),
         x: body.left,
         y: body.top,
         width: bodyWidth,
@@ -286,15 +307,16 @@ export function productLayerPlacements(
         height: bodyHeight,
       });
     } else {
-      const slice = equalSlice(extent, mechanicalLayers.length, mechanicalIndex);
-      mechanicalIndex += 1;
+      const rowIndex = rows.findIndex((row) => row.includes(layer));
+      const row = rows[rowIndex];
+      const slice = equalSlice(extent, row.length, row.indexOf(layer));
       mechanicals.push({
         id: layer.id,
         type: layer.type,
         shape: 'box',
         hasRustik: false,
         labelTop: 0, // dikey/yatay yerleşim `ProductLayerLabels`te kutudan hesaplanır
-        ...mechanicalBox(slice, body),
+        ...mechanicalBox(slice, body, { index: rowIndex, count: rows.length }),
       });
     }
   }

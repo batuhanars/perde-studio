@@ -22,6 +22,12 @@ export interface PositionedWindow {
   canvasPosition: CanvasPoint;
   /** Kutunun `canvasPosition` birimindeki genişliği (`windowWidthUnits`, §3e-2) — pencereden pencereye değişir. */
   widthUnits: number;
+  /**
+   * Çerçevenin YÜKSEKLİĞİ, aynı birimde (`windowFrameHeight(win, baseBoxDp) /
+   * baseBoxDp`, §3g-5/4): mekanik satır sayısıyla pencereden pencereye değişir,
+   * bu yüzden ortak bir yükseklik parametresi yok.
+   */
+  heightUnits: number;
 }
 
 /**
@@ -57,7 +63,6 @@ export function pageToViewPoint(pagePoint: CanvasPoint, viewOrigin: CanvasPoint)
 export function windowsContentSize(
   windows: readonly PositionedWindow[],
   boxWidth: number,
-  boxHeight: number,
   padding: { top: number; right: number; bottom: number; left: number }
 ): { width: number; height: number } {
   if (windows.length === 0) {
@@ -65,11 +70,11 @@ export function windowsContentSize(
   }
 
   const maxRightUnits = Math.max(...windows.map((win) => win.canvasPosition.x + win.widthUnits));
-  const maxBottomUnits = Math.max(...windows.map((win) => win.canvasPosition.y));
+  const maxBottomUnits = Math.max(...windows.map((win) => win.canvasPosition.y + win.heightUnits));
 
   return {
     width: padding.left + Math.max(maxRightUnits, 0) * boxWidth + padding.right,
-    height: padding.top + Math.max(maxBottomUnits, 0) * boxWidth + boxHeight + padding.bottom,
+    height: padding.top + Math.max(maxBottomUnits, 0) * boxWidth + padding.bottom,
   };
 }
 
@@ -95,7 +100,6 @@ export function hitTestWindow(
   viewport: ViewportTransform,
   padding: { top: number; left: number },
   boxWidth: number,
-  boxHeight: number,
   windows: readonly PositionedWindow[],
   selectedWindowId: string | null
 ): string | null {
@@ -106,13 +110,10 @@ export function hitTestWindow(
 
   const unitX = (worldX - padding.left) / boxWidth;
   const unitY = (worldY - padding.top) / boxWidth;
-  // Yükseklik genişlikle büyümez (§3e-2); harf şeridi dahil gerçek çerçeve yüksekliği.
-  const boxHeightUnits = boxHeight / boxWidth;
-
   let fallback: string | null = null;
   for (const win of windows) {
     const withinX = unitX >= win.canvasPosition.x && unitX <= win.canvasPosition.x + win.widthUnits;
-    const withinY = unitY >= win.canvasPosition.y && unitY <= win.canvasPosition.y + boxHeightUnits;
+    const withinY = unitY >= win.canvasPosition.y && unitY <= win.canvasPosition.y + win.heightUnits;
     if (!withinX || !withinY) continue;
 
     if (win.id === selectedWindowId) return win.id;
@@ -143,7 +144,6 @@ export interface EdgeInset {
 export function windowWorldBox(
   win: PositionedWindow,
   boxWidth: number,
-  boxHeight: number,
   padding: { top: number; left: number },
   selectionInset: EdgeInset
 ): { left: number; top: number; right: number; bottom: number } {
@@ -154,7 +154,7 @@ export function windowWorldBox(
     left: left - selectionInset.left,
     top: top - selectionInset.top,
     right: left + win.widthUnits * boxWidth + selectionInset.right,
-    bottom: top + boxHeight + selectionInset.bottom,
+    bottom: top + win.heightUnits * boxWidth + selectionInset.bottom,
   };
 }
 

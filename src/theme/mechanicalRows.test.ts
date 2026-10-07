@@ -1,0 +1,84 @@
+import {
+  bodyHeightFactor,
+  mechanicalEndRatio,
+  mechanicalRowBand,
+  mechanicalRows,
+  widestMechanicalRow,
+} from './mechanicalRows';
+
+const layer = (id: string, type: string) => ({ id, type });
+const ids = (rows: { id: string }[][]) => rows.map((row) => row.map((item) => item.id));
+
+describe('mechanicalRows (§3g-5/2)', () => {
+  it('boş liste ve mekaniksiz liste: boş dizi', () => {
+    expect(mechanicalRows([])).toEqual([]);
+    expect(mechanicalRows([layer('t', 'tul'), layer('f', 'fon')])).toEqual([]);
+  });
+
+  it('tek tür: tek satır, eklenme sırasıyla', () => {
+    expect(ids(mechanicalRows([layer('a', 'stor'), layer('b', 'stor')]))).toEqual([['a', 'b']]);
+  });
+
+  it('karışık sıra: Stor, Jaluzi, Stor → [Stor1, Stor2], [Jaluzi]', () => {
+    const rows = mechanicalRows([layer('s1', 'stor'), layer('j', 'jaluzi'), layer('s2', 'stor')]);
+    expect(ids(rows)).toEqual([['s1', 's2'], ['j']]);
+  });
+
+  it('satır sırası türün İLK görünme sırası; tül ve fon atlanır', () => {
+    const rows = mechanicalRows([
+      layer('t', 'tul'),
+      layer('j1', 'jaluzi'),
+      layer('f', 'fon'),
+      layer('s', 'stor'),
+      layer('j2', 'jaluzi'),
+      layer('p', 'plise'),
+    ]);
+    expect(ids(rows)).toEqual([['j1', 'j2'], ['s'], ['p']]);
+  });
+
+  it('girdi dizisini değiştirmez', () => {
+    const input = [layer('s1', 'stor'), layer('j', 'jaluzi'), layer('s2', 'stor')];
+    mechanicalRows(input);
+    expect(input.map((item) => item.id)).toEqual(['s1', 'j', 's2']);
+  });
+});
+
+describe('widestMechanicalRow', () => {
+  it('mekanik yoksa 0, aksi halde en kalabalık satır', () => {
+    expect(widestMechanicalRow([])).toBe(0);
+    expect(widestMechanicalRow([layer('a', 'stor'), layer('b', 'jaluzi'), layer('c', 'plise')])).toBe(1);
+    expect(widestMechanicalRow([layer('a', 'stor'), layer('b', 'jaluzi'), layer('c', 'stor')])).toBe(2);
+  });
+});
+
+describe('bodyHeightFactor (§3g-5/4)', () => {
+  it('0 ve 1 satır: 1', () => {
+    expect(bodyHeightFactor(0)).toBe(1);
+    expect(bodyHeightFactor(1)).toBe(1);
+  });
+
+  it('2 satır 1,16; 3 satır 1,56', () => {
+    expect(bodyHeightFactor(2)).toBeCloseTo(1.16);
+    expect(bodyHeightFactor(3)).toBeCloseTo(1.56);
+  });
+});
+
+describe('mechanicalRowBand', () => {
+  it('0 ve 1 satırda tek kutu %6 / %60 (§3g-3)', () => {
+    expect(mechanicalRowBand(1, 0)).toEqual({ top: 0.06, height: 0.6 });
+    expect(mechanicalRowBand(0, 0)).toEqual({ top: 0.06, height: 0.6 });
+    expect(mechanicalEndRatio(0)).toBeCloseTo(0.66);
+    expect(mechanicalEndRatio(1)).toBeCloseTo(0.66);
+  });
+
+  it('2 satır: üst %6, her satır %36, aralık %4; son satırın altında %34 şerit', () => {
+    expect(mechanicalRowBand(2, 0).top).toBeCloseTo(0.06);
+    expect(mechanicalRowBand(2, 1).top).toBeCloseTo(0.46);
+    expect(mechanicalRowBand(2, 1).height).toBeCloseTo(0.36);
+    expect(bodyHeightFactor(2) - mechanicalEndRatio(2)).toBeCloseTo(0.34);
+  });
+
+  it('3 satırda da son satırın altında %34 şerit kalır', () => {
+    expect(bodyHeightFactor(3) - mechanicalEndRatio(3)).toBeCloseTo(0.34);
+  });
+});
