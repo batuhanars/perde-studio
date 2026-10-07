@@ -740,7 +740,7 @@ temiz.
 
 ### Tur C-f — Tül ölçüsü + pencere mekanik sayısıyla genişler (contract §3g-4)
 
-- [ ] `TulLayer.width/height` (null doğar), panelde tül G × Y çipleri (nötr boş görünüm), eksik sayımına girmez — veri modeli + store tamam; panel çipleri nötr boş görünüm kararı bekliyor (PM sorusu)
+- [x] `TulLayer.width/height` (null doğar), panelde tül G × Y çipleri (nötr boş görünüm), eksik sayımına girmez
 - [x] Tülün geçerli genişliği `tul.width ?? totalWidth` saf + testli
 - [x] `MECH_SLOT_DP` ("JALUZİ" yatay sığar), cam aralığı ≥ m × slot, pencere genişler; saf + testli
 - [x] tsc temiz · jest geçiyor · emülatörde denendi

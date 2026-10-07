@@ -95,8 +95,21 @@ const EMPTY_NUMBER_CLASSES = {
   md: 'font-num-bold text-[22px] text-eksik-text',
 } as const;
 
+/** Nötr boş çipin `?` yazısı: normal sayı boyutu, `text-muted` (eksik değil, isteğe bağlı). */
+const NEUTRAL_EMPTY_NUMBER_CLASSES = {
+  lg: 'font-num-semibold text-[28px] text-text-muted',
+  md: 'font-num-semibold text-[22px] text-text-muted',
+} as const;
+
 interface MeasurementChipProps {
   value: Measurement;
+  /**
+   * Boş (`null`) çipin tonu (§3g-4/1). `amber` (varsayılan): eksik ölçü
+   * kehribarı. `neutral`: isteğe bağlı ölçü — boşken `?` gösterir (kural 1)
+   * ama dolu çip stilinde (beyaz zemin, `chip-border`, vurgu şeridi) ve
+   * `text-muted` yazıyla; eksik sayımına girmeyen alanlar için (tül).
+   */
+  tone?: 'amber' | 'neutral';
   /**
    * Vurgu şeridinin hangi kenarda olduğu. Tasarım genişlikte ALTA, yükseklikte
    * SOLA koyuyor — şerit her iki durumda da ölçünün hangi eksende okunacağını
@@ -128,22 +141,30 @@ interface MeasurementChipProps {
  * `measureInWindow` ölçümü (tuş takımının konumu için, contract §7f) çağıran
  * taraftadır. Dokunma hedefi (F0-10) kutunun kendi en az 52x44 ölçüsünden gelir.
  */
-export function MeasurementChip({ value, accent, numberSize, selected }: MeasurementChipProps) {
+export function MeasurementChip({ value, tone = 'amber', accent, numberSize, selected }: MeasurementChipProps) {
   const empty = value === null;
+  // Kehribar boş görünüm yalnız `amber` tonda; nötr boş çip dolu çip kalıbını kullanır.
+  const amberEmpty = empty && tone === 'amber';
 
   return (
     <View className={selected ? 'rounded-lg border-2 border-primary p-0.5' : 'rounded-lg border-2 border-transparent p-0.5'}>
       <View
         className={
-          empty
+          amberEmpty
             ? 'items-center justify-center rounded-[10px] bg-eksik-bg px-2'
             : 'items-center justify-center rounded-lg bg-white px-2'
         }
-        style={getChipStyle(empty, accent)}
+        style={getChipStyle(amberEmpty, accent)}
       >
         <AppText
           variant="measurement"
-          className={empty ? EMPTY_NUMBER_CLASSES[numberSize] : NUMBER_CLASSES[numberSize]}
+          className={
+            amberEmpty
+              ? EMPTY_NUMBER_CLASSES[numberSize]
+              : empty
+                ? NEUTRAL_EMPTY_NUMBER_CLASSES[numberSize]
+                : NUMBER_CLASSES[numberSize]
+          }
         >
           {formatMeasurement(value)}
         </AppText>

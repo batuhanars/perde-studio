@@ -3,7 +3,7 @@ import { ScrollView, View } from 'react-native';
 
 import { NumericKeypad } from '../../../components/shared/NumericKeypad';
 import type { Rect } from '../../../components/shared/keypadPosition';
-import { isMeasuredProduct, productLayerLabels } from '../../../domain/product';
+import { productLayerLabels } from '../../../domain/product';
 import type { Measurement } from '../../../domain/types';
 import { useMeasurementStore } from '../../../store/measurementStore';
 import { initialSegmentsOpen } from './panelSections';
@@ -108,7 +108,7 @@ export function PropertiesPanel() {
           onSelectProductSize={(layerId, axis, rect) => {
             const index = selectedWindow.productLayers.findIndex((candidate) => candidate.id === layerId);
             const layer = selectedWindow.productLayers[index];
-            if (layer === undefined || !isMeasuredProduct(layer)) return;
+            if (layer === undefined) return;
             // Tuş takımı açma açık oda adı düzenlemesini kapatır (G10l-2).
             commitEditingRoomName();
             setProductField({

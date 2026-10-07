@@ -4,7 +4,6 @@ import { Pressable, View } from 'react-native';
 import type { Rect } from '../../../components/shared/keypadPosition';
 import { AppText } from '../../../components/ui/AppText';
 import { MaterialIcons } from '../../../components/ui/Icon';
-import { isMeasuredProduct } from '../../../domain/product';
 import type { ProductLayer, ProductType } from '../../../domain/types';
 import { TOUCH } from '../../../theme/layout';
 import { MeasurementChip } from './MeasurementChip';
@@ -54,6 +53,8 @@ interface ProductRowProps {
  */
 export function ProductRow({ layer, label, editingAxis, onSelectSize, onToggleRustik, onRemove }: ProductRowProps) {
   // `measureInWindow` çipin KENDİ ekran konumunu verir; tuş takımı oradan konumlanır.
+  // Tülün ölçüsü isteğe bağlı: boşken kehribar değil nötr (§3g-4/1).
+  const tone = layer.type === 'tul' ? 'neutral' : 'amber';
   const widthChipRef = useRef<View>(null);
   const heightChipRef = useRef<View>(null);
 
@@ -73,27 +74,25 @@ export function ProductRow({ layer, label, editingAxis, onSelectSize, onToggleRu
         </AppText>
 
         <View className="flex-1 flex-row items-center justify-end gap-1">
-          {isMeasuredProduct(layer) && (
-            <>
-              <Pressable
-                ref={widthChipRef}
-                onPress={() => handleChipPress('width')}
-                accessibilityLabel={`${label}, genişlik`}
-              >
-                <MeasurementChip value={layer.width} accent="bottom" numberSize="md" selected={editingAxis === 'width'} />
-              </Pressable>
-              <AppText variant="body" className="text-[16px] font-sans-bold text-text-label">
-                ×
-              </AppText>
-              <Pressable
-                ref={heightChipRef}
-                onPress={() => handleChipPress('height')}
-                accessibilityLabel={`${label}, yükseklik`}
-              >
-                <MeasurementChip value={layer.height} accent="left" numberSize="md" selected={editingAxis === 'height'} />
-              </Pressable>
-            </>
-          )}
+          <>
+          <Pressable
+            ref={widthChipRef}
+            onPress={() => handleChipPress('width')}
+            accessibilityLabel={`${label}, genişlik`}
+          >
+            <MeasurementChip value={layer.width} tone={tone} accent="bottom" numberSize="md" selected={editingAxis === 'width'} />
+          </Pressable>
+          <AppText variant="body" className="text-[16px] font-sans-bold text-text-label">
+            ×
+          </AppText>
+          <Pressable
+            ref={heightChipRef}
+            onPress={() => handleChipPress('height')}
+            accessibilityLabel={`${label}, yükseklik`}
+          >
+            <MeasurementChip value={layer.height} tone={tone} accent="left" numberSize="md" selected={editingAxis === 'height'} />
+          </Pressable>
+          </>
         </View>
 
         <Pressable
