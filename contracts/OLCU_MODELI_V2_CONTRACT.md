@@ -497,6 +497,18 @@ Kâğıtta jaluzi camın içini büyük ölçüde dolduran, yatay çizgili bir k
      gerekçesi: "kâğıtta mekanik camın içini dolduruyor".
    - Çizilen boyut gerçek ölçüyü yansıtmaz, ölçü panelde.
 
+**3g-3 düzeltmesi (PM, SM-X210'da görüldü, `221ab2e` sonrası):**
+
+- **Tül etiketi** gövdenin **alt** kısmına iner, yatayda ortalı. Konumu:
+  mekaniklerin bittiği hizanın (gövde üstü + %6 + %60) altında kalan boş
+  şeridin ortası. Mekanik kutunun üstüne binmez.
+- **Mekanik etiketi** yatayda sığmıyorsa **dikey** yazılır: −90° döndürülmüş,
+  kutunun içinde ortalı, aşağıdan yukarı okunur. Dikeyde de sığmıyorsa
+  (kutu yüksekliği metinden kısa) gösterilmez.
+  - Sığma kuralı saf fonksiyon olur: `'horizontal' | 'vertical' | 'hidden'`
+    döner, testli.
+- Fon etiketi aynı kalır.
+
 **Bitiş şartı:** tsc + jest (mekanik yerleşim yeni oranlarla, etiket metni) +
 emülatör. PM tablette D·C·D + 2 fon + stor + jaluzi + plise kurar:
 - Her şeklin üstünde adı var.
