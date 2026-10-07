@@ -844,6 +844,8 @@ beri kullandığım duman testi yolu bu değildi; bundan sonra cihaz doğrulamas
 
 ## 10. Tur 2 — Mod seçimi + Hızlı Ölçü (PM, 2026-09-17)
 
+> **GEÇERSİZ — 2026-10-07.** Hızlı Ölçü ve mod seçimi sahibi kararıyla kalktı (dükkân görüşmesi). Kod `contracts/OLCU_MODELI_V2_CONTRACT.md` Tur A'da silinir. Bu bölüm "ne anlaşmıştık?" kaydı olarak duruyor. §11b'nin sırası da orada §8'de güncellendi: önce ölçü modeli v2, sonra SQLite.
+
 > Sahibi 2026-09-17'de "önce Tur 2, perdeci demosu sonra" dedi. §3'ün Tur 2
 > maddesi ve §9-6 bu bölümle açılıyor. Tasarım değerleri `Perde Sipariş
 > Akışı.dc.html`in `isMode` ve `isQuick` bloklarından PM tarafından okundu

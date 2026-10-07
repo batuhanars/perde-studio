@@ -1,0 +1,375 @@
+# Ölçü Modeli v2 Contract — Duvar/Cam parçaları, ürün başına ölçü
+
+> **Açıldı:** 2026-10-07 · **Statü:** aktif
+> **Kaynak:** sahibinin 2026-10-07 dükkân görüşmesi (perdeciyle ölçü ekranı
+> konuşuldu) + aynı gün sahibinin soru-cevabı. Kâğıt fotoğrafları:
+> `knowledge/projects/perde-app/gorseller/2026-10-07-*.jpg`.
+> **Kaynak sırası (çelişkide üstteki kazanır):**
+> 1. Bu contract (isterler belgesi aynı gün buna göre güncellendi: F0-2, F0-3,
+>    F0-4, F0-8, F0-9, F1-3, §5)
+> 2. `contracts/FAZ0_CONTRACT.md` §7b…§7n — **bu contract'ın değiştirmediği**
+>    her ölçü ekranı kararı geçerli (tuş takımı, `parseNum`, `?`, zoom, geri al,
+>    pencere sürükleme, oda listesi, 44pt dokunma hedefi …)
+> 3. `contracts/SIPARIS_AKISI_CONTRACT.md` — §10 (Tur 2, Hızlı Ölçü) bu
+>    contract'la **geçersiz**; geri kalanı geçerli.
+>
+> Dev session bu belgeyi tek doğruluk kaynağı kabul eder. Burada yazmayan bir
+> karar gerekiyorsa **durur, PM'e döner** — kendisi seçmez.
+
+---
+
+## 1. Neden — ne değişti
+
+Perdeci kâğıtta pencereyi **Duvar–Cam–Duvar** dizisi olarak ölçüyor (D-C-D,
+D-C-C-D, D-C-D-C-D … sırayı her evde kendisi kurar), her parçanın yalnız
+genişliğini yazıyor. Yükseklik pencere başına **tek**, ama sol ve sağ kenar
+farklı çıkabildiği için iki değer. Perdelerin ölçüsü pencereden türetilmiyor:
+perdeci her fonun, storun ölçüsünü **kendisi yazıyor**.
+
+Bugünkü kod buna üç yerde uymuyor:
+
+| Bugün (Faz 0) | Olması gereken |
+|---|---|
+| Parçanın tipi yok, adı serbest ("Parça 1") | Her parça `wall` ya da `glass` |
+| Her parçanın kendi yüksekliği (`HeightPoint`) | Pencerenin `leftHeight` + `rightHeight`i |
+| Ürünün ölçüsü yok, konumu `fullWidth` / `segment` | Ürünün kendi `width` + `height`i; fon sol/sağ, mekanikler soldan sağa dizi |
+
+Ayrıca **kalkanlar** (sahibi kararı 2026-10-07):
+
+- **Hızlı Ölçü ve mod seçimi.** Sipariş oluşunca soru sorulmadan ölçü ekranı açılır.
+- **Pencere şablonları** (`straight`, `balconyDoor`, `stepped`, `corner`, `blank`).
+  Balkon kapısı perdecinin gözünde de bir cam; ayrı tip yok.
+- **İşaretler** (`curve`, `notch`, `radiatorGap`, `sill`). Görüşmede hiç geçmedi.
+- **`kornis` ve `toplama`** ürün tipleri.
+
+Veri RAM'de duruyor, **göç (migration) yok**: eski tipler silinir, uyumluluk
+katmanı yazılmaz.
+
+**Neden SQLite'tan önce:** şema bu modelle yazılmalı. Eski modelle yazılsaydı
+`yukseklik_noktasi`, `isaret`, `sablon_tipi` diske dondurulurdu.
+
+---
+
+## 2. Veri tipleri — MİMARİ, KİLİTLİ
+
+`src/domain/types.ts` bu hâle gelir. Önce tip, sonra ekran.
+
+```ts
+export type Measurement = number | null;            // değişmedi
+
+/** Parçanın tipi. Kapı ayrı tip DEĞİL — perdeci için o da bir cam. */
+export type SegmentKind = 'wall' | 'glass';
+
+export interface WidthSegment {
+  id: string;
+  sortIndex: number;
+  kind: SegmentKind;
+  width: Measurement;
+}
+// `name` alanı KALKAR. Etiket tipten türer (§3c).
+
+/** Ustanın esnaf terimi — çevrilmez (CLAUDE.md §2b). */
+export type ProductType = 'tul' | 'fon' | 'stor' | 'jaluzi' | 'plise';
+export type MechanicalProductType = 'stor' | 'jaluzi' | 'plise';
+export type CurtainSide = 'left' | 'right';
+
+/** Tülün kendi ölçüsü YOK: genişliği pencerenin toplamı, yüksekliği tavan-taban. */
+export interface TulLayer {
+  id: string;
+  type: 'tul';
+}
+
+export interface FonLayer {
+  id: string;
+  type: 'fon';
+  side: CurtainSide;
+  width: Measurement;
+  height: Measurement;
+  /** Rüstik bir ölçü değil, var/yok. `false` doğar. */
+  hasRustik: boolean;
+}
+
+/** Stor, jaluzi, plise. Soldan sağa sıra = `productLayers` içindeki sıraları. */
+export interface MechanicalLayer {
+  id: string;
+  type: MechanicalProductType;
+  width: Measurement;
+  height: Measurement;
+}
+
+export type ProductLayer = TulLayer | FonLayer | MechanicalLayer;
+
+export interface Window {
+  id: string;
+  sortIndex: number;
+  widthSegments: WidthSegment[];
+  leftHeight: Measurement;
+  rightHeight: Measurement;
+  productLayers: ProductLayer[];
+  canvasPosition: CanvasPosition;   // değişmedi
+}
+// `templateType`, `heightPoints`, `marks` KALKAR.
+// `Room` değişmedi.
+```
+
+Silinen tipler: `TemplateType`, `MarkType`, `Mark`, `HeightPoint`,
+`ProductPosition`.
+
+### 2a. Değişmez kurallar (invariant) — domain'de, saf fonksiyonla, testli
+
+1. **Yeni pencere** `Duvar · Cam · Duvar` doğar: üç parça, genişlikler `null`,
+   iki yükseklik `null`, `productLayers = [tül]`. Tek fonksiyon:
+   `createWindow(...)` (`src/domain/window.ts`).
+2. **Pencere başına en fazla bir tül.** Silinebilir (sadece jaluzili pencere
+   var, kâğıtta görülüyor), "Ürün Ekle"den geri eklenebilir.
+3. **Pencere başına her taraftan en fazla bir fon.** Saf fonksiyon
+   `availableFonSides(layers): CurtainSide[]`. Boş dizi dönerse "Fon" seçeneği
+   pasif olur.
+4. **Mekanikler sona eklenir**, aralarındaki sıra soldan sağa çizim sırasıdır.
+   Stor, jaluzi ve plise **aynı sırayı paylaşır**: tipe göre gruplanmaz,
+   eklenme sırası korunur.
+5. Ürün ölçüleri **pencereden türetilmez, elle girilir** (CLAUDE.md kural 4).
+   Fonun genişliği camdan hesaplanmaz, tül genişliği dışında hiçbir değer
+   otomatik dolmaz.
+6. **Tülün genişliği = `totalWidth(widthSegments)`.** Ayrı saklanmaz. Zaten
+   tuvalin üstünde parantez içinde görünen toplam budur (F0-3). Ek sayı
+   çizilmez.
+7. `null` = `?`, "Sil" tuşu `null` yapar, `0` değil. Değişmedi, yeni ölçülerin
+   hepsi için geçerli.
+8. Parça silinince ürün **etkilenmez**. Artık ürün parçaya bağlı değil,
+   `reconcileProductLayers` ve `reconcileHeightPoints` silinir.
+
+### 2b. Eksik ölçü sayımı (F0-11)
+
+`windowMissing` sayar: her `width === null` parça, `leftHeight` ve
+`rightHeight` (ayrı ayrı), her fon ve mekaniğin `width` ve `height`i. **Tül
+sayılmaz** (kendi ölçüsü yok). Rüstik sayılmaz. Bu sayım bilinçli: iki
+yükseklik eşit olsa da perdeci ikisini de yazar. "Sağ = sol" kısayolu bu
+turda **yok**, usta testinde ihtiyaç çıkarsa açılır.
+
+---
+
+## 3. Ekran davranışı
+
+### 3a. Sipariş açılışı (Tur A)
+
+- Müşteri detaydaki **"Yeni Sipariş"** → `createOrder(customerId)` →
+  `router.push('/measurement')`. Arada ekran yok.
+- Çift dokunma tek sipariş oluşturur. Bugünkü `NewOrderScreen`deki `useRef`
+  bayrağı butona taşınır. Gerekçesi aynı, o ekranın JSDoc'unda yazılı.
+- Sipariş tablosundan bir siparişe dokunmak her zaman `/measurement` açar.
+  `OrderTable`ın Oda sütunu her zaman `order.rooms.length` gösterir.
+
+### 3b. "Pencere Ekle"
+
+Buton adı **"Pencere Ekle"** kalır. Şablon seçici açılmaz, dokununca §2a/1'in
+penceresi tuvale düşer. Pencerenin tuvaldeki konumu yine `nextWindowPosition`ten
+gelir.
+
+### 3c. Parçalar (sağ panel)
+
+- Satır etiketi tipten gelir: **"Duvar"**, **"Cam"**. Numara yok, perdeci
+  kâğıtta da D / C yazıyor. `segmentLabel(segment)` bu metni döner, tuş
+  takımının alan etiketi de bunu kullanır.
+- Ekleme iki buton: **"+ Duvar"** ve **"+ Cam"**, ikisi de parçayı **sona**
+  ekler.
+- Satırda tip değiştirme: satırın tip etiketine dokunmak `wall ↔ glass`
+  çevirir (`setSegmentKind`). Yanlış eklenen parçayı silip yeniden eklemek
+  zorunda kalınmasın. Genişlik korunur.
+- Sil ve yukarı/aşağı taşıma **bugünkü gibi** kalır.
+- Panel sayı kutusu tutmaz (F0-10): satır değeri salt okunur, düzenleme tuvalde.
+
+### 3d. Yükseklik
+
+- Tuvalde iki ölçü çipi: **sol** kenarın yanında `leftHeight`, **sağ** kenarın
+  yanında `rightHeight`. Bugünkü `HeightColumn`ın görünümü korunur, parça
+  başına sütun yerine pencerenin iki yanında birer tane.
+- Tuş takımı alan etiketleri: **"Sol Yükseklik"**, **"Sağ Yükseklik"**.
+- Sağ paneldeki `HeightPointsSection` **kalkar**.
+- Çizim dikdörtgen kalır. İki yükseklik farklı olsa da eğik çizilmez
+  (birkaç santim farkı ölçekte görünmez, eğim yanlış bir kesinlik izlenimi
+  verir).
+
+### 3e. Duvar ve cam nasıl çizilir
+
+- **Cam** parçası bugünkü ⊓ bölme gibi çizilir (`edgeStubWalls`, değişmedi).
+- **Duvar** parçası aynı kutunun içinde **dolgulu** çizilir, zemin
+  `surface-alt` `#F1F4F4`. Bu, bugünkü `SKIA_COLORS.markGapFill` değeri;
+  işaretler silinince token `wallFill` adıyla yaşar. Yeni ton uydurulmaz.
+- Genişlik oranı bugünkü gibi `segmentDisplayWeights` (F0-5).
+
+### 3f. Ürün ekleme
+
+"Ürün Ekle" seçici sırası: **Tül · Fon · Stor · Jaluzi · Plise**.
+
+| Seçim | Davranış |
+|---|---|
+| Tül | Pencerede tül varsa pasif. Yoksa ekler. |
+| Fon | **Sol / Sağ** sorulur. Dolu taraf pasif, iki taraf da doluysa "Fon" pasif. |
+| Stor / Jaluzi / Plise | Doğrudan sona eklenir. |
+
+Konum şeması (`PositionScheme`) **kalkar**.
+
+Sağ panel ürün satırı: etiket + salt okunur ölçüler + sil.
+
+- Etiketler: **"Tül"**, **"Sol Fon"** / **"Sağ Fon"**, **"Stor 1"**,
+  **"Jaluzi 1"**, **"Plise 1"**. Numara aynı tipin kendi içindeki sırasıdır
+  (`Stor 1, Jaluzi 1, Stor 2`).
+- Fon satırında **"Rüstik"** anahtarı (`toggleRustik`). Rüstik **yalnız fonda**
+  var, tülde yok (sahibi kararı: perdeci fon üzerinden anlattı).
+
+### 3g. Ürünler tuvalde nasıl çizilir — ve ölçüleri nerede girilir
+
+Ürün ölçüsünün düzenleme yeri **tuval** (F0-10'un ilkesi: sayı çizimin
+üstünde, panel sayı kutusu tutmaz). Her fon ve mekanik şeklin içinde, ortada,
+üstte genişlik altta yükseklik olmak üzere iki ölçü çipi durur. Mevcut
+`MeasurementChip` kullanılır, 44pt hedef korunur. Şekil çipten darsa çip
+taşar; çözüm zoom, çip küçültülmez.
+
+Çizim sırası (alttan üste): pencere → tül → fon → mekanikler → rüstik → çipler.
+
+- **Tül:** bugünkü dokusuz panel, pencere gövdesinin **tam genişliği** (duvarlar
+  dahil, çünkü tül duvara taşabilir). Çipi yok.
+- **Fon:** bugünkü taralı panel, gövdenin tam yüksekliği, sol fon sol kenara,
+  sağ fon sağ kenara yaslı. Panel genişliği:
+  - fon genişliği ve toplam genişlik biliniyorsa `fon.width / totalWidth` oranı,
+    **0.5 ile sınırlı** (iki fon üst üste binmesin);
+  - bilinmiyorsa **0.25** (PM değeri, tasarımda karşılığı yok).
+- **Rüstik:** fon panelinin **sol üst ve sağ üst köşesinde** dolu siyah daire,
+  renk `SKIA_COLORS.frame`, yarıçap = çerçeve hattı kalınlığı × 3.
+- **Mekanikler:** pencerenin içinde (perdeci: "stor, fon, jaluzi pencerenin
+  içinde"). Yerleşim alanı ilk `glass` parçanın solundan son `glass` parçanın
+  sağına kadardır. Hiç cam yoksa gövdenin tamamı. Bu alan mekanik sayısı kadar
+  **eşit dilime** bölünür, her mekanik kendi diliminde, bugünkü kutu oranlarıyla
+  ortalanır.
+  - `stor`: bugünkü stor kutusu (`150/320`, `96/250`, `storBorder`/`storFill`).
+  - `plise`: bugünkü plise kutusu (`140/240`, `112/214`, 45° tarama).
+  - `jaluzi`: stor kutusunun ölçüsü ve renkleri + kutu yüksekliğinin **%10'u**
+    aralıkla yatay çizgiler, renk `panelEdge`. Kâğıtta jaluzi böyle çiziliyor.
+- Ürün ölçüsü çizim boyutunu **değiştirmez** (fon genişliği hariç, yukarıda).
+  Mekanik kutular oranla değil dilimle çizilir.
+
+---
+
+## 4. Store eylemleri
+
+| Kalkan | Yerine |
+|---|---|
+| `createOrder(customerId, mode)` | `createOrder(customerId)` |
+| `addWindow(templateType)` | `addWindow()` |
+| `addSegment(windowId)` | `addSegment(windowId, kind)` |
+| `setSegmentHeight` | `setWindowHeight(windowId, side: CurtainSide, value)` |
+| `addProductLayer(windowId, type, position)` | `addTul(windowId)` · `addFon(windowId, side)` · `addMechanical(windowId, type)` |
+| `toggleMark` | — |
+| `addQuickGroup` … `removeQuickPane` (8 eylem) | — |
+| — | `setSegmentKind(windowId, segmentId, kind)` |
+| — | `setProductSize(windowId, layerId, axis: 'width' \| 'height', value)` |
+| — | `toggleRustik(windowId, layerId)` |
+
+`removeProductLayer`, `setSegmentWidth`, `removeSegment`, `moveSegmentUp/Down`,
+`moveWindow`, `removeWindow` aynen kalır.
+
+**Her yeni eylem geri al / ileri al geçmişine girer** (bugünkü desen). Kural
+ihlali çağrısı (dolu tarafa fon, ikinci tül) store'da **sessizce yok sayılır**
+ve geçmişe girmez (`preserveIdentity` deseni). Arayüz zaten pasif gösterir.
+
+`Order` ayrımlı birleşimi kalkar: tek `Order` tipi, `rooms: Room[]` ile.
+`OrderMode`, `DetailedOrder`, `QuickOrder`, `QuickGroup`, `QuickPane`,
+`canOpenMeasurementScreen` silinir. `mode` daraltması yapan her yer sadeleşir.
+
+---
+
+## 5. Silinecek dosyalar
+
+Dev bunları siler, kopyası, yorum satırı ya da "ileride lazım olur" diye
+bırakılmış parçası kalmaz (git geçmişi zaten saklıyor):
+
+- `app/quick-measurement/`, `app/new-order/`
+- `src/screens/quickMeasurement/` (tamamı), `src/screens/newOrder/` (tamamı)
+- `src/domain/quickMeasurement.ts`, `template.ts`, `mark.ts`, `heightPoint.ts`
+  + testleri
+- `src/screens/measurement/components/`: `TemplateCard`, `TemplatePicker`,
+  `TemplatePreview`, `MarkLabels`, `MarkShapes`, `MarksSection`,
+  `HeightPointsSection`, `PositionScheme`
+- `SKIA_COLORS` içinde `markCurve`, `markNotchFill`, `markSill` (`markGapFill`
+  → `wallFill`, §3e)
+
+Bir dosyanın silinmesi başka bir yerde beklenmedik kırılma çıkarırsa (ör. bir
+bileşen başka ekranda da kullanılıyorsa) dev durur, PM'e yazar.
+
+---
+
+## 6. Turlar ve bitiş şartı
+
+Her tur ayrı commit, sırayla. Bir tur bitmeden sonraki açılmaz.
+
+- **Tur A — Hızlı Ölçü ve mod seçimi kalkar** (§3a, §4'ün sipariş satırları,
+  §5'in ilk iki maddesi). En küçük ve bağımsız tur.
+- **Tur B — pencere modeli** (§2'nin `WidthSegment`/`Window` kısmı, §2a/1'in
+  parça ve yükseklik yarısı, §2b'nin pencere kısmı, §3b–§3e). Şablon, işaret, `HeightPoint` silinir.
+  Ürünlere bu turda **dokunulmaz**. `ProductPosition` ve
+  `reconcileProductLayers` Tur C'ye kadar olduğu gibi çalışır, parça kimlikleri
+  değişmediği için köprü gerekmez. §2a/8'in ürün yarısı Tur C'nin işi.
+- **Tur C — ürünler** (§2'nin ürün tipleri, §2a/2–7, §2b'nin ürün kısmı, §3f–§3g).
+
+**Her turun bitiş şartı (üçü birden, CLAUDE.md "doğrulandı" tanımı):**
+
+1. `npx tsc --noEmit` temiz
+2. `npx jest` tamamı geçiyor. Yeni saf fonksiyonların hepsi testli:
+   `createWindow`, `availableFonSides`, `segmentLabel`, `windowMissing`,
+   ürün etiket numaralama, fon panel oranı, mekanik dilim yerleşimi.
+3. Dev emülatörde elle denedi. Push **etmez**, cihaz doğrulaması PM'in.
+
+### 6a. PM cihaz doğrulaması (Tur C'den sonra, Samsung SM-X210, `uiautomator` ile ölçülerek)
+
+1. Müşteri → "Yeni Sipariş" → **doğrudan** ölçü ekranı. Çift dokunma tek sipariş.
+2. Oda → "Pencere Ekle" → D·C·D, tül çizili, 3 genişlik + 2 yükseklik `?`,
+   özet "5 ölçü eksik".
+3. "+ Cam" → D·C·D·C. Bir parçanın tipini çevir, genişlik korunuyor mu?
+4. `40 · 100 · 40` gir → parantez içinde `(180)`, duvarlar dolgulu.
+5. Sol 260 / sağ 263 → iki yanda doğru çipte.
+6. Sol Fon ekle → sol kenarda, 2 `?` çip. Fon seçici "Sol"u pasif gösteriyor.
+   Sağ Fon ekle → "Fon" pasif.
+7. Sol Fona rüstik → iki üst köşede nokta. Kapat → noktalar gider.
+8. Stor + Jaluzi + Stor → soldan sağa "Stor 1, Jaluzi 1, Stor 2", camın
+   içinde, eşit dilimde.
+9. Tülü sil → "Ürün Ekle"de Tül yeniden etkin, eklenince geri geliyor.
+10. Ortadaki camı sil → ürünler duruyor, mekanikler kalan cam aralığına yeniden
+    yerleşiyor.
+11. Her adımı geri al / ileri al ile bir kez geri çevir.
+12. 23 camlık bir dizi (kış bahçesi işi) gir. Ekleme ve giriş akıcı mı? Bu madde
+    Hızlı Ölçü kalkarken isterler F1-3'ün gerekçesiydi, burada ölçülüyor.
+
+---
+
+## 7. Bu contract boyunca OLMAYACAK
+
+- Pile seçimi (tül/fon kıvrım çeşidi). Not alındı, fiyat turunda gelir.
+- Fiyat, kumaş, miktar, birim: fiyat turu ayrı. Bilinen tek ipucu: mekanik →
+  m², kumaş → metre, pileye bağlı (isterler §9'a not düşüldü). **Kural yazılmaz.**
+- Tülde rüstik.
+- Ürün yeniden sıralama, sürükleyerek konumlama.
+- "Sağ yükseklik = sol" kısayolu.
+- Eğimli pencere çizimi.
+- Yeni mekanik tip (Wodyfab, zebra, dikey …): perdeci sorunca açılır.
+- SQLite. Bu contract bitince sıradaki iş o (§8).
+
+---
+
+## 8. Sonraki işlerin sırası (SIPARIS_AKISI §11b güncellemesi)
+
+1. **Bu contract** (Tur A → B → C)
+2. Kalıcılık: SQLite. Şema **bu modelle** yazılır.
+3. Fiyat turu: pileyi, m²/metre ayrımını ve sipariş özetini içerir. Sahibi
+   kuralı perdeciden öğrenince açılır.
+4. F1-4 · F1-6 · F1-11 · F1-8 · F1-9 · F1-10 (sıra §11b'deki gibi)
+
+---
+
+## 9. Açık sorular — dev karar VERMEZ
+
+1. **Sipariş düzeyindeki korniş/aksesuar kalemi** (isterler F1-7, §5
+   `siparis_kalemi`). Kalkan şey tuvaldeki korniş katmanı. Siparişin fiyat
+   özetinde "korniş/aksesuar" satırının kalıp kalmadığı fiyat turunda sorulur.
+   Bu contract ona dokunmaz.
+2. Kilitli siparişten vazgeçilirse ne olur (SIPARIS_AKISI §13b). Hâlâ açık.

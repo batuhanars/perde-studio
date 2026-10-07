@@ -56,14 +56,16 @@ Faz 0'da mağaza yok, geliştirme derlemesi cihaza doğrudan kurulur. **iOS'ta b
 **Tek istisna — ustanın ürün terimleri.** `ProductType` değerleri Türkçe ASCII kalır:
 
 ```ts
-type ProductType = 'tul' | 'fon' | 'stor' | 'plise' | 'kornis' | 'toplama';
+type ProductType = 'tul' | 'fon' | 'stor' | 'jaluzi' | 'plise';
 ```
 
-Bunlar genel kelime değil esnaf terimi; `fon` için "drape" mi "curtain" mı belirsiz, `toplama`nın yerleşik karşılığı yok. Çeviri burada olmayan bir terminoloji uydurmak olur (isterler §7.5: tasarım aracı iki kez sektör kuralı uydurdu). Şablon ve işaret değerlerinin karşılığı net olduğu için onlar çevrilir (`straight`, `stepped`, `corner`, `curve`, `notch`, `radiatorGap`, `sill`).
+Bunlar genel kelime değil esnaf terimi; `fon` için "drape" mi "curtain" mı belirsiz. Çeviri burada olmayan bir terminoloji uydurmak olur (isterler §7.5: tasarım aracı iki kez sektör kuralı uydurdu). Karşılığı net olan değerler çevrilir (parça tipi `wall`/`glass`, fon tarafı `left`/`right`).
+
+**2026-10-07 değişti** (`contracts/OLCU_MODELI_V2_CONTRACT.md`): `kornis` ve `toplama` tuvalden kalktı, `jaluzi` geldi. **Plise kıvrım değil, mekanik perde.** Tül/fona verilen kıvrımın adı **pile**, ayrı bir kavram, fiyat turunda gelecek; ikisini karıştırma. Şablonlar (`straight`, `stepped` …) ve işaretler (`curve`, `notch` …) kalktı.
 
 **Diğer kurallar:**
 
-- Türkçe karakter kullanma — zaten kod İngilizce, ama `tul`/`kornis` gibi istisna değerlerde de ASCII (`kornis`, `korniş` değil).
+- Türkçe karakter kullanma — zaten kod İngilizce, ama `tul`/`jaluzi` gibi istisna değerlerde de ASCII (`tul`, `tül` değil).
 - **Kullanıcıya görünen metinler tam Türkçe** ve Türkçe karakterli. Bu değişmedi: arayüzde "Oda Ekle", "Odayı Sil", "Ölçü alınıyor" yazar.
 - Aynı kavram iki isimle dolaşmasın. Kod `Room` diyorsa her yerde `Room` der.
 - **Belge ↔ kod eşlemesi:** isterler §5 ve `perde-app-veri-modeli-rls.md` alanları Türkçe tanımlıyor. Faz 1'de SQLite şeması yazılırken karşılık tablosu `contracts/FAZ0_CONTRACT.md` §2b'dedir; oradan bak, kafadan çevirme.
@@ -98,10 +100,14 @@ Kaynak Claude Design projesi `iPad Oda Tasarımı` (id `0cfcd5e1-4fa0-48b5-a43a-
 
 Kod PM/Dev/Contract pattern'i ile yazılıyor (vault: `stack/claude-code/multi-session-pm-dev-contract.md`). PM (Opus) plan yapar ve contract yazar, kod yazmaz; dev session (Sonnet) contract'ı tek doğruluk kaynağı kabul eder.
 
-- **`contracts/`** — faz/sprint contract'ları. Aktif olan: `contracts/FAZ0_CONTRACT.md`. Biten contract silinmez, `contracts/archive/` altına taşınır ("ne anlaşmıştık?" sorusunun cevabı orada durur).
+- **`contracts/`** — faz/sprint contract'ları. Aktif olan: `contracts/OLCU_MODELI_V2_CONTRACT.md` (üstüne bina ettiği `FAZ0_CONTRACT.md` ve `SIPARIS_AKISI_CONTRACT.md` de yürürlükte, §10 hariç). Biten contract silinmez, `contracts/archive/` altına taşınır ("ne anlaşmıştık?" sorusunun cevabı orada durur).
 - **`TASK.md`** — canlı ilerleme, kökte kalır. Dev kutu işaretler, **yeni madde açmaz** (o scope creep, PM'in işi).
 
 Dev session contract dışına çıkma ihtiyacı duyarsa durur, PM'e döner. Mimari karar dev session'da verilmez.
+
+## Şu an: Ölçü Modeli v2 (2026-10-07)
+
+Dükkân görüşmesinden sonra Hızlı Ölçü, şablonlar ve işaretler kalktı. Pencere Duvar/Cam parçalarından oluşuyor, sol/sağ yükseklik var, her ürünün kendi ölçüsü var. Aktif contract: **`contracts/OLCU_MODELI_V2_CONTRACT.md`** (Tur A → B → C). SQLite bundan **sonra** gelir, şema bu modelle yazılır.
 
 ## Çalışma sırası (Faz 0)
 

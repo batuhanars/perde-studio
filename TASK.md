@@ -668,3 +668,44 @@ temiz.
 - [x] `null` ortak yükseklik ve `null` göz hücresindeki `?` eksik ölçü tonunda
 - [x] Seri girişte tuş takımı sağ kenara yaslı, üstü üst barın altında, seri boyunca sabit — konum saf fonksiyon + test; tek göz/yükseklik düzenlemesi değişmez
 - [x] Seri girişte güncel "+ Genişlik" hücresi vurgulu stilde
+
+---
+
+# Ölçü Modeli v2 — 2026-10-07
+
+> Contract: `contracts/OLCU_MODELI_V2_CONTRACT.md`. Dükkân görüşmesinden sonra
+> Hızlı Ölçü, şablonlar, işaretler, korniş/toplama kalkıyor. Pencere Duvar/Cam
+> parçaları, sol/sağ yükseklik, ürün başına ölçü. Turlar sırayla, her biri ayrı
+> commit. **SQLite bundan sonra.**
+
+## Tur A — Hızlı Ölçü ve mod seçimi kalkar (contract §3a, §4, §5)
+
+- [ ] "Yeni Sipariş" → `createOrder(customerId)` → doğrudan `/measurement`, çift dokunma tek sipariş
+- [ ] `Order` tek tip; `OrderMode`/`QuickOrder`/`QuickGroup`/`QuickPane` ve Hızlı Ölçü eylemleri silindi
+- [ ] `app/new-order`, `app/quick-measurement`, `src/screens/newOrder`, `src/screens/quickMeasurement`, `quickMeasurement.ts` silindi
+- [ ] tsc temiz · jest geçiyor · emülatörde denendi
+
+## Tur B — Pencere modeli (contract §2, §2a/1, §2b, §3b–§3e)
+
+- [ ] `WidthSegment.kind: 'wall' | 'glass'`, `name` kalktı; etiket "Duvar"/"Cam"
+- [ ] `Window.leftHeight` + `rightHeight`; `HeightPoint` ve `HeightPointsSection` silindi
+- [ ] "Pencere Ekle" şablonsuz → D·C·D (`createWindow`); şablon dosyaları silindi
+- [ ] İşaretler silindi (`mark.ts`, `Mark*`, `toggleMark`); `markGapFill` → `wallFill`
+- [ ] Panelde "+ Duvar" / "+ Cam", tip etiketine dokununca çevirme (`setSegmentKind`)
+- [ ] Tuvalde sol/sağ yükseklik çipi; duvar dolgulu, cam ⊓
+- [ ] `windowMissing` yeni sayım (pencere kısmı)
+- [ ] tsc temiz · jest geçiyor · emülatörde denendi
+
+## Tur C — Ürünler (contract §2, §2a/2–8, §3f–§3g)
+
+- [ ] `ProductLayer` ayrımlı birleşimi (tül / fon / mekanik); `kornis`, `toplama`, `ProductPosition`, `PositionScheme` silindi
+- [ ] Pencere tülle doğar; tül sil / yeniden ekle
+- [ ] Fon sol/sağ seçimi, `availableFonSides`, rüstik anahtarı + köşe noktaları
+- [ ] Stor / Jaluzi / Plise sona eklenir, cam aralığında eşit dilim; jaluzi yatay çizgili
+- [ ] Ürün ölçü çipleri tuvalde (`setProductSize`), panelde salt okunur
+- [ ] `windowMissing` ürün kısmı (tül sayılmaz)
+- [ ] tsc temiz · jest geçiyor · emülatörde denendi
+
+## Bitiş — PM cihazda (contract §6a, 12 adım)
+
+- [ ] SM-X210'da `uiautomator` ile ölçülerek 12/12
