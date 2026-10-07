@@ -5,20 +5,22 @@ import { type LayoutChangeEvent, Pressable, View } from 'react-native';
 import type { Rect } from '../../../components/shared/keypadPosition';
 import { AppText } from '../../../components/ui/AppText';
 import { formatMeasurement, segmentDisplayWeights, totalWidth } from '../../../domain/measurement';
-import type { Window } from '../../../domain/types';
+import type { CurtainSide, Window } from '../../../domain/types';
 import { SELECTION_INSET_RATIO, TOUCH, WINDOW_BOX_ASPECT_RATIO } from '../../../theme/layout';
 import { SKIA_COLORS } from '../../../theme/skiaColors';
 import { HEIGHT_COLUMN_WIDTH, HeightColumn } from './HeightColumn';
-import { MarkLabels } from './MarkLabels';
-import { MarkShapes } from './MarkShapes';
 import { MeasurementChip } from './MeasurementChip';
 import { EDGE_STUB_HEIGHT, OUTLINE_STROKE, WindowOutline } from './WindowOutline';
 import { productLayerPlacements } from './productLayerGeometry';
 import { ProductLayerLabels } from './ProductLayerLabels';
 import { ProductLayerShapes } from './ProductLayerShapes';
+import { WallFills } from './WallFills';
 
-/** Tuvalde düzenlenebilir alanın hangi eksende olduğu (F0-3 genişlik, F0-4 yükseklik). */
-export type MeasurementAxis = 'width' | 'height';
+/**
+ * Tuvalde düzenlenebilir bir ölçü alanı (F0-3, F0-4): bir parçanın genişliği
+ * ya da pencerenin sol/sağ yüksekliği.
+ */
+export type FieldTarget = { kind: 'width'; segmentId: string } | { kind: 'height'; side: CurtainSide };
 
 interface WindowFrameProps {
   win: Window;
@@ -29,13 +31,13 @@ interface WindowFrameProps {
   /** Kutunun boş alanına (çerçeve, boşluk) dokununca — pencereyi seçer. */
   onSelectWindow: () => void;
   /** Tuş takımıyla şu an düzenlenen alan; başka pencerede ya da hiç yoksa `null`. */
-  editingField: { segmentId: string; axis: MeasurementAxis } | null;
+  editingField: FieldTarget | null;
   /**
    * Bir ölçü kutusuna dokununca çağrılır — `rect` kutunun `measureInWindow`
    * ile ölçülen ekran dikdörtgeni (G4, contract §7f: tuş takımının konumu bu
    * ölçümden hesaplanır, elle eşleştirilmez).
    */
-  onSelectField: (segmentId: string, axis: MeasurementAxis, rect: Rect) => void;
+  onSelectField: (target: FieldTarget, rect: Rect) => void;
 }
 
 /**
@@ -56,12 +58,14 @@ const NUMBER_ROW_HEIGHT = 56;
  *
  * **Çizim anatomisi (G5b'de tasarıma göre düzeltildi, contract §7e):**
  * Bu dosya **compose eder**; çizen taraflar kendi dosyalarında:
- * `WindowOutline` (pencere hattı ve üst kenar parçaları), `ProductLayerShapes`
- * + `ProductLayerLabels` (G6), `MarkShapes` + `MarkLabels` (G7),
- * `MeasurementChip` (dolu/boş ölçü kutusu), `HeightColumn` (F0-4).
+ * `WindowOutline` (pencere hattı ve üst kenar parçaları), `WallFills` (duvar
+ * parçalarının dolgusu, Ölçü Modeli v2 §3e), `ProductLayerShapes` +
+ * `ProductLayerLabels` (G6), `MeasurementChip` (dolu/boş ölçü kutusu),
+ * `HeightColumn` (F0-4, sol ve sağ).
  *
- * Şablona özel geometri (kademeli basamak, köşe L şekli) hâlâ YOK — hepsi düz
- * dikdörtgen (contract §7e "G3'te OLMAYACAK"; G5b de bunu açmıyor).
+ * Çizim hep düz dikdörtgen: sol ve sağ yükseklik farklı olsa da eğik
+ * çizilmez (§3d — birkaç santim fark ölçekte görünmez, eğim yanlış bir
+ * kesinlik izlenimi verir).
  *
  * Pencere seçimi (G5a, contract §7g): kutunun boş alanına ya da bir ölçü
  * kutusuna dokunmak pencereyi seçer. Seçim göstergesi tasarımdan: `2px solid
@@ -87,7 +91,7 @@ export function WindowFrame({
   function handleChipPress(segmentId: string) {
     const node = chipRefs.current[segmentId];
     node?.measureInWindow((x, y, width, height) => {
-      onSelectField(segmentId, 'width', { x, y, width, height });
+      onSelectField({ kind: 'width', segmentId }, { x, y, width, height });
     });
   }
 
@@ -100,9 +104,9 @@ export function WindowFrame({
   const totalWeight = weights.reduce((sum, weight) => sum + weight, 0) || 1;
   const total = totalWidth(win.widthSegments);
 
-  // Kutu genişliği = çizim + sabit dp yükseklik sütunu. Sütun oranla
-  // bölünmüyor: içinde 44dp'lik dokunma hedefi var (bkz. HEIGHT_COLUMN_WIDTH).
-  const drawWidth = Math.max(boxWidth - HEIGHT_COLUMN_WIDTH, 0);
+  // Kutu genişliği = sol sütun + çizim + sağ sütun. Sütunlar oranla
+  // bölünmüyor: içlerinde 44dp'lik dokunma hedefi var (bkz. HEIGHT_COLUMN_WIDTH).
+  const drawWidth = Math.max(boxWidth - 2 * HEIGHT_COLUMN_WIDTH, 0);
 
   // Her parçanın piksel aralığı (sol kenar + genişlik) — Canvas'ın
   // `onLayout`'tan ölçülen gerçek genişliğine göre (contract: "Skia Canvas
@@ -129,8 +133,7 @@ export function WindowFrame({
   // Parça sınırları: ilk değer gövdenin sol kenarı, son değer sağ kenarı,
   // aradakiler parça geçişleri. `WindowOutline` ⊓ parçalarını bundan üretiyor
   // — boşluk payını yalnız İÇ sınırlara uyguluyor, dış kenarlar gövdeye
-  // yapışıyor. Parçasız pencerede (blank şablonu) liste boş kalır ve üst
-  // kenar hiç çizilmez.
+  // yapışıyor. Parçasız pencerede liste boş kalır ve üst kenar hiç çizilmez.
   const segmentBoundaries =
     segmentRanges.length === 0
       ? []
@@ -157,7 +160,7 @@ export function WindowFrame({
           konumda (çizimin üstünde, ortalanmış). `totalWidth()` kullanılıyor,
           elle toplama yazılmıyor. Parçalardan biri boşsa toplam `?`
           (mevcut davranış, değiştirilmedi — contract §8 açık sorusu). */}
-      <View style={{ width: drawWidth }}>
+      <View style={{ width: drawWidth, marginLeft: HEIGHT_COLUMN_WIDTH }}>
         <AppText
           variant="measurement"
           className={
@@ -171,16 +174,25 @@ export function WindowFrame({
       </View>
 
       <View className="flex-1 flex-row">
+        {/* Sol yükseklik sütunu — gövdenin solunda, gövdeyle aynı hizada (F0-4). */}
+        <View style={{ paddingTop: bodyTop }}>
+          <HeightColumn
+            side="left"
+            value={win.leftHeight}
+            bodyHeight={bodyHeight}
+            editing={editingField?.kind === 'height' && editingField.side === 'left'}
+            onSelect={(rect) => onSelectField({ kind: 'height', side: 'left' }, rect)}
+          />
+        </View>
+
         <View style={{ width: drawWidth }} onLayout={handleCanvasLayout}>
           <Canvas style={{ flex: 1 }}>
+            {/* Duvar dolgusu en altta: ürünler ve hat üstüne çizilir. */}
+            <WallFills segments={win.widthSegments} segmentBoundaries={segmentBoundaries} body={body} />
+
             {/* Ürün katmanları en altta — pencere hattı üstlerine çizilsin ki
                 çerçeve her durumda okunur kalsın (G6, contract §7i). */}
             <ProductLayerShapes placements={layerPlacements} />
-
-            {/* İşaretler ürün katmanının üstünde: kalorifer payı ve çentik
-                alt kenarın şeklini değiştiriyor, perdenin altında kalırsa
-                görünmez olurlar (G7, contract §7j). */}
-            <MarkShapes marks={win.marks} body={body} />
 
             <WindowOutline body={body} segmentBoundaries={segmentBoundaries} stubTop={stubTop} />
           </Canvas>
@@ -189,7 +201,6 @@ export function WindowFrame({
               dokunuşu geçirir, yalnız Pressable'lar yakalar. */}
           <View pointerEvents="box-none" style={{ position: 'absolute', inset: 0 }}>
             <ProductLayerLabels placements={layerPlacements} />
-            <MarkLabels marks={win.marks} body={body} />
 
             {win.widthSegments.map((segment, index) => {
               const range = segmentRanges[index];
@@ -220,7 +231,7 @@ export function WindowFrame({
                     value={segment.width}
                     accent="bottom"
                     numberSize="lg"
-                    selected={editingField?.axis === 'width' && editingField.segmentId === segment.id}
+                    selected={editingField?.kind === 'width' && editingField.segmentId === segment.id}
                   />
                 </Pressable>
               );
@@ -228,13 +239,14 @@ export function WindowFrame({
           </View>
         </View>
 
-        {/* Yükseklik sütunu — gövdenin sağında, gövdeyle aynı hizada (F0-4). */}
+        {/* Sağ yükseklik sütunu — gövdenin sağında, gövdeyle aynı hizada (F0-4). */}
         <View style={{ paddingTop: bodyTop }}>
           <HeightColumn
-            heightPoints={win.heightPoints}
+            side="right"
+            value={win.rightHeight}
             bodyHeight={bodyHeight}
-            editingSegmentId={editingField?.axis === 'height' ? editingField.segmentId : null}
-            onSelectHeight={(segmentId, rect) => onSelectField(segmentId, 'height', rect)}
+            editing={editingField?.kind === 'height' && editingField.side === 'right'}
+            onSelect={(rect) => onSelectField({ kind: 'height', side: 'right' }, rect)}
           />
         </View>
       </View>
@@ -243,8 +255,8 @@ export function WindowFrame({
         // Seçim göstergesi tasarımdan (satır 234): 2px solid primary çerçeve,
         // köşe 8, %5 opaklıkta primary zemin, kutu kenarından asimetrik pay ile
         // taşar (`SELECTION_INSET_RATIO`, contract §7l-3) — bizim kutumuz
-        // sağdaki yükseklik sütununu zaten içerdiği için (`windowBox` G5b'de
-        // 320→390 oldu) çerçeve onu da kapsıyor, ayrı bir sütun payı gerekmiyor.
+        // iki yükseklik sütununu da zaten içerdiği için (`windowBox` G5b'de
+        // 320→390 oldu) çerçeve onları da kapsıyor, ayrı bir sütun payı gerekmiyor.
         // NativeWind'in opaklık-değiştiricisi (`bg-primary/5`) tuş takımının
         // arka perdesinde cihazda render olmadığı görüldüğü için (G4b) burada
         // da düz `rgba(...)` inline style kullanıldı.

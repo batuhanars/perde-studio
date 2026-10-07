@@ -33,7 +33,7 @@ interface WindowOutlineProps {
  *
  * Gerekçe (contract §7e): genişlik parçası bir **ölçüm aralığı**, mutlaka
  * fiziksel ayrı kanat değil. Bölünmemiş gövde ayrıca ürün katmanına (G6) ve
- * alt kenar işaretlerine (G7) temiz bir zemin bırakıyor.
+ * duvar dolgusuna temiz bir zemin bırakıyor.
  *
  * **Her şekil TEK `Path`.** Önce her kenar ayrı `Line`dı; iki sorun çıkardı
  * (sahibi 2026-09-11'de "çizgilerde bozukluk" diye işaret etti):

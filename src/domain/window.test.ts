@@ -1,4 +1,4 @@
-import { nextWindowPosition } from './window';
+import { createSegment, createWindow, nextWindowPosition } from './window';
 
 describe('nextWindowPosition', () => {
   it('boş odada ilk pencere (0, 0) alır', () => {
@@ -27,5 +27,42 @@ describe('nextWindowPosition', () => {
     const existing = [{ canvasPosition: { x: 5, y: 7.25 } }];
 
     expect(nextWindowPosition(existing).y).toBe(0);
+  });
+});
+
+describe('createWindow', () => {
+  it('Duvar · Cam · Duvar doğar, genişlikler ve iki yükseklik null', () => {
+    const win = createWindow([]);
+
+    expect(win.widthSegments.map((segment) => segment.kind)).toEqual(['wall', 'glass', 'wall']);
+    expect(win.widthSegments.map((segment) => segment.width)).toEqual([null, null, null]);
+    expect(win.widthSegments.map((segment) => segment.sortIndex)).toEqual([0, 1, 2]);
+    expect(win.leftHeight).toBeNull();
+    expect(win.rightHeight).toBeNull();
+  });
+
+  it('Tur B: ürün katmanı olmadan doğar', () => {
+    expect(createWindow([]).productLayers).toEqual([]);
+  });
+
+  it('sıra numarası mevcut pencere sayısından, konum nextWindowPosition ten gelir', () => {
+    const existing = [{ canvasPosition: { x: 0, y: 0 } }];
+    const win = createWindow(existing);
+
+    expect(win.sortIndex).toBe(1);
+    expect(win.canvasPosition).toEqual(nextWindowPosition(existing));
+  });
+
+  it('parça ve pencere kimlikleri benzersiz', () => {
+    const win = createWindow([]);
+    const ids = [win.id, ...win.widthSegments.map((segment) => segment.id)];
+
+    expect(new Set(ids).size).toBe(4);
+  });
+});
+
+describe('createSegment', () => {
+  it('verilen tipte ve width null doğar', () => {
+    expect(createSegment('glass', 3)).toMatchObject({ kind: 'glass', sortIndex: 3, width: null });
   });
 });

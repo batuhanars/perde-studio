@@ -2,18 +2,15 @@ import { useState } from 'react';
 import { ScrollView, View } from 'react-native';
 
 import { useMeasurementStore } from '../../../store/measurementStore';
-import { HeightPointsSection } from './HeightPointsSection';
-import { MarksSection } from './MarksSection';
 import { ProductPicker } from './ProductPicker';
 import { ProductsSection } from './ProductsSection';
 import { PropertiesPanelHeader } from './PropertiesPanelHeader';
 import { WidthSegmentsSection } from './WidthSegmentsSection';
 
 /**
- * Sağ özellik paneli (F0-3, F0-4, F0-8, F0-9, F0-11 —
- * contract §7e/§7g/§7i/§7j).
- * "Genişlik Parçaları", "Yükseklikler", "Perdeler" ve "İşaretler"
- * bölümlerini gösteriyor — Faz 0'ın panel tarafı burada tamamlanıyor.
+ * Sağ özellik paneli (F0-3, F0-8, F0-9 — contract §7e/§7g/§7i).
+ * "Genişlik Parçaları" ve "Perdeler" bölümlerini gösteriyor. Yükseklikler
+ * panelde değil tuvalde düzenlenir ve gösterilir (Ölçü Modeli v2 §3d).
  *
  * "Perde Ekle" penceresinin açık/kapalı durumu yalnız bu component'e ait
  * geçici UI durumu — domain'e yazılmaz (contract §1).
@@ -31,7 +28,7 @@ export function PropertiesPanel() {
   const moveSegmentDown = useMeasurementStore((state) => state.moveSegmentDown);
   const addProductLayer = useMeasurementStore((state) => state.addProductLayer);
   const removeProductLayer = useMeasurementStore((state) => state.removeProductLayer);
-  const toggleMark = useMeasurementStore((state) => state.toggleMark);
+  const setSegmentKind = useMeasurementStore((state) => state.setSegmentKind);
 
   const [pickerOpen, setPickerOpen] = useState(false);
 
@@ -49,21 +46,18 @@ export function PropertiesPanel() {
       >
         <WidthSegmentsSection
           win={selectedWindow}
-          onAddSegment={() => addSegment(selectedWindow.id)}
+          onAddSegment={(kind) => addSegment(selectedWindow.id, kind)}
+          onToggleSegmentKind={(segmentId, kind) => setSegmentKind(selectedWindow.id, segmentId, kind)}
           onRemoveSegment={(segmentId) => removeSegment(selectedWindow.id, segmentId)}
           onMoveSegmentUp={(segmentId) => moveSegmentUp(selectedWindow.id, segmentId)}
           onMoveSegmentDown={(segmentId) => moveSegmentDown(selectedWindow.id, segmentId)}
         />
-
-        <HeightPointsSection win={selectedWindow} />
 
         <ProductsSection
           win={selectedWindow}
           onOpenPicker={() => setPickerOpen(true)}
           onRemoveLayer={(layerId) => removeProductLayer(selectedWindow.id, layerId)}
         />
-
-        <MarksSection win={selectedWindow} onToggle={(type) => toggleMark(selectedWindow.id, type)} />
 
         <ProductPicker
           visible={pickerOpen}

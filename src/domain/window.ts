@@ -1,4 +1,5 @@
-import type { CanvasPosition, Window } from './types';
+import { newId } from '../lib/id';
+import type { CanvasPosition, SegmentKind, WidthSegment, Window } from './types';
 
 /**
  * Pencereler arası aralık, **pencere kutusu genişliği biriminde** (contract
@@ -19,11 +20,43 @@ const BOX_WIDTH_UNITS = 1;
  * satır kaydırma/otomatik grid yok, serbest tuval).
  *
  * Saf fonksiyon — Skia/RN'den habersiz, `Window[]`in yalnız `canvasPosition`
- * alanını okur. `addWindow` (store) çağırır.
+ * alanını okur. `createWindow` çağırır.
  */
 export function nextWindowPosition(existingWindows: readonly Pick<Window, 'canvasPosition'>[]): CanvasPosition {
   if (existingWindows.length === 0) return { x: 0, y: 0 };
 
   const maxRight = Math.max(...existingWindows.map((win) => win.canvasPosition.x + BOX_WIDTH_UNITS));
   return { x: maxRight + GAP_UNITS, y: 0 };
+}
+
+/**
+ * Yeni genişlik parçası. `width: null` doğar (F0-6) — ekranda `?` görünür.
+ * `sortIndex` çağıranın verdiği sıra; store ekleme sonrası `reindex` ile de
+ * kesintisiz numaralar, bu yalnız ilk değeri.
+ */
+export function createSegment(kind: SegmentKind, sortIndex: number): WidthSegment {
+  return { id: newId(), sortIndex, kind, width: null };
+}
+
+/**
+ * Yeni pencere (Ölçü Modeli v2 §2a/1): **Duvar · Cam · Duvar** doğar, üç
+ * genişlik ve iki yükseklik `null` (yani 5 eksik ölçü). Perdecinin en sık
+ * kurduğu dizi bu; farklısını "+ Duvar" / "+ Cam" ile kendisi kurar.
+ *
+ * `existingWindows` odanın mevcut pencereleri: sıra numarası sayıdan,
+ * tuval konumu `nextWindowPosition`ten gelir — ikisi de tek yerde hesaplansın
+ * diye çağıran taraf (store) bunları ayrıca bilmez. Ürün katmanı yok; tül
+ * Tur C'de doğuşa eklenir.
+ */
+export function createWindow(existingWindows: readonly Pick<Window, 'canvasPosition'>[]): Window {
+  const kinds: SegmentKind[] = ['wall', 'glass', 'wall'];
+  return {
+    id: newId(),
+    sortIndex: existingWindows.length,
+    widthSegments: kinds.map((kind, index) => createSegment(kind, index)),
+    leftHeight: null,
+    rightHeight: null,
+    productLayers: [],
+    canvasPosition: nextWindowPosition(existingWindows),
+  };
 }

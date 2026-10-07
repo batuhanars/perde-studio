@@ -123,7 +123,7 @@ interface MeasurementChipProps {
 }
 
 /**
- * Tuvaldeki tek ölçü kutusu — hem genişlik parçası hem yükseklik noktası
+ * Tuvaldeki tek ölçü kutusu — hem genişlik parçası hem pencere yüksekliği
  * bunu kullanır (contract §7e "sayı kutusu stili").
  *
  * İki durum var ve ikisi farklı görsel dil konuşuyor:

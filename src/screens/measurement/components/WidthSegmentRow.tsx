@@ -11,6 +11,8 @@ interface WidthSegmentRowProps {
   label: string;
   isFirst: boolean;
   isLast: boolean;
+  /** Tip etiketine dokunma: `wall` ↔ `glass`, genişlik korunur (§3c). */
+  onToggleKind: () => void;
   onMoveUp: () => void;
   onMoveDown: () => void;
   onRemove: () => void;
@@ -41,6 +43,7 @@ export function WidthSegmentRow({
   label,
   isFirst,
   isLast,
+  onToggleKind,
   onMoveUp,
   onMoveDown,
   onRemove,
@@ -71,9 +74,13 @@ export function WidthSegmentRow({
         </Pressable>
       </View>
 
-      <AppText variant="body" className="flex-1 font-sans-semibold text-[15px] text-text-secondary" numberOfLines={1}>
-        {label}
-      </AppText>
+      {/* Tip etiketi aynı zamanda çevirme düğmesi (§3c): satırın geri kalanı
+          salt okunur, yalnız bu alan dokunmaya cevap verir. */}
+      <Pressable onPress={onToggleKind} accessibilityLabel={`${label}, tipi değiştir`} className="flex-1 justify-center" style={{ minHeight: TOUCH.rowMin }}>
+        <AppText variant="body" className="font-sans-semibold text-[15px] text-text-secondary" numberOfLines={1}>
+          {label}
+        </AppText>
+      </Pressable>
 
       <AppText variant="measurement" className="font-num-semibold text-[21px]">
         {formatMeasurement(segment.width)}

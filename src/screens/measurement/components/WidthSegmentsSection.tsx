@@ -2,12 +2,18 @@ import { Pressable, View } from 'react-native';
 
 import { AppText } from '../../../components/ui/AppText';
 import { formatMeasurement, segmentLabel, totalWidth } from '../../../domain/measurement';
-import type { Window } from '../../../domain/types';
+import type { SegmentKind, Window } from '../../../domain/types';
 import { WidthSegmentRow } from './WidthSegmentRow';
+
+const ADD_BUTTONS: readonly { kind: SegmentKind; label: string }[] = [
+  { kind: 'wall', label: '+ Duvar' },
+  { kind: 'glass', label: '+ Cam' },
+];
 
 interface WidthSegmentsSectionProps {
   win: Window;
-  onAddSegment: () => void;
+  onAddSegment: (kind: SegmentKind) => void;
+  onToggleSegmentKind: (segmentId: string, kind: SegmentKind) => void;
   onRemoveSegment: (segmentId: string) => void;
   onMoveSegmentUp: (segmentId: string) => void;
   onMoveSegmentDown: (segmentId: string) => void;
@@ -15,17 +21,17 @@ interface WidthSegmentsSectionProps {
 
 /**
  * Sağ panelin "Genişlik Parçaları" bölümü (F0-3, G5a, contract §7g):
- * bölüm etiketi + "tuvalden düzenle" ipucu, parça satırları, "+ Parça
- * Ekle", "Toplam". Ölçüler tasarımdan (`Perde Olcu Ekrani.dc.html`
+ * bölüm etiketi + "tuvalden düzenle" ipucu, parça satırları, "+ Duvar" ve
+ * "+ Cam" (ikisi de sona ekler, §3c), "Toplam". Ölçüler tasarımdan (`Perde Olcu Ekrani.dc.html`
  * satır 368-388).
  *
- * Son parça da silinebilir — parçasız pencere geçerli bir durum (`blank`
- * şablonu zaten öyle doğuyor), bu yüzden liste boşken bile "+ Parça Ekle"
- * ve "Toplam" satırları gösterilmeye devam eder.
+ * Son parça da silinebilir — parçasız pencere geçerli bir durum, bu yüzden
+ * liste boşken bile ekleme düğmeleri ve "Toplam" satırı gösterilmeye devam eder.
  */
 export function WidthSegmentsSection({
   win,
   onAddSegment,
+  onToggleSegmentKind,
   onRemoveSegment,
   onMoveSegmentUp,
   onMoveSegmentDown,
@@ -47,24 +53,30 @@ export function WidthSegmentsSection({
         <WidthSegmentRow
           key={segment.id}
           segment={segment}
-          label={segmentLabel(segment, index)}
+          label={segmentLabel(segment)}
           isFirst={index === 0}
           isLast={index === win.widthSegments.length - 1}
+          onToggleKind={() => onToggleSegmentKind(segment.id, segment.kind === 'wall' ? 'glass' : 'wall')}
           onMoveUp={() => onMoveSegmentUp(segment.id)}
           onMoveDown={() => onMoveSegmentDown(segment.id)}
           onRemove={() => onRemoveSegment(segment.id)}
         />
       ))}
 
-      <Pressable
-        onPress={onAddSegment}
-        className="items-center justify-center rounded-[10px] border-[1.5px] border-dashed border-dashed-line bg-white"
-        style={{ height: 40 }}
-      >
-        <AppText variant="body" className="font-sans-semibold text-[15px] text-text-secondary">
-          + Parça Ekle
-        </AppText>
-      </Pressable>
+      <View className="flex-row gap-2">
+        {ADD_BUTTONS.map(({ kind, label }) => (
+          <Pressable
+            key={kind}
+            onPress={() => onAddSegment(kind)}
+            className="flex-1 items-center justify-center rounded-[10px] border-[1.5px] border-dashed border-dashed-line bg-white"
+            style={{ height: 40 }}
+          >
+            <AppText variant="body" className="font-sans-semibold text-[15px] text-text-secondary">
+              {label}
+            </AppText>
+          </Pressable>
+        ))}
+      </View>
 
       <View
         className="flex-row items-center justify-between rounded-[10px] border border-primary-border bg-primary-light px-3.5"

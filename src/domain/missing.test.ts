@@ -1,14 +1,14 @@
 import { missingSummaryText, roomMissing, windowMissing } from './missing';
 import type { Room, Window } from './types';
+import { createWindow } from './window';
 
 function win(overrides: Partial<Window> = {}): Window {
   return {
     id: 'w1',
     sortIndex: 0,
-    templateType: 'straight',
     widthSegments: [],
-    heightPoints: [],
-    marks: [],
+    leftHeight: 255,
+    rightHeight: 255,
     productLayers: [],
     canvasPosition: { x: 0, y: 0 },
     ...overrides,
@@ -24,22 +24,29 @@ describe('windowMissing', () => {
     const result = windowMissing(
       win({
         widthSegments: [
-          { id: 's1', sortIndex: 0, name: null, width: 96 },
-          { id: 's2', sortIndex: 1, name: null, width: null },
+          { id: 's1', sortIndex: 0, kind: 'glass', width: 96 },
+          { id: 's2', sortIndex: 1, kind: 'glass', width: null },
         ],
-        heightPoints: [
-          { id: 'h1', segmentId: 's1', height: null },
-          { id: 'h2', segmentId: 's2', height: null },
-        ],
+        leftHeight: null,
+        rightHeight: null,
       })
     );
 
     expect(result.measurements).toBe(3);
   });
 
+  it('sol ve sağ yükseklik ayrı ayrı sayılır, eşit olsalar da', () => {
+    expect(windowMissing(win({ leftHeight: null, rightHeight: 260 })).measurements).toBe(1);
+    expect(windowMissing(win({ leftHeight: null, rightHeight: null })).measurements).toBe(2);
+  });
+
+  it('yeni D·C·D pencere 5 ölçü eksik (3 genişlik + 2 yükseklik)', () => {
+    expect(windowMissing(createWindow([])).measurements).toBe(5);
+  });
+
   it('`0` girilmiş bir ölçüdür, eksik sayılmaz (F0-6 semantiği)', () => {
     const result = windowMissing(
-      win({ widthSegments: [{ id: 's1', sortIndex: 0, name: null, width: 0 }] })
+      win({ widthSegments: [{ id: 's1', sortIndex: 0, kind: 'glass', width: 0 }] })
     );
 
     expect(result.measurements).toBe(0);
@@ -48,8 +55,7 @@ describe('windowMissing', () => {
   it('konumu boşalmış ürün katmanı ölçü sayısına KATILMAZ, ayrı sayılır', () => {
     const result = windowMissing(
       win({
-        widthSegments: [{ id: 's1', sortIndex: 0, name: null, width: 96 }],
-        heightPoints: [{ id: 'h1', segmentId: 's1', height: 255 }],
+        widthSegments: [{ id: 's1', sortIndex: 0, kind: 'glass', width: 96 }],
         productLayers: [
           { id: 'l1', type: 'stor', position: null },
           { id: 'l2', type: 'fon', position: { kind: 'fullWidth' } },
@@ -66,11 +72,11 @@ describe('roomMissing', () => {
   it('odadaki bütün pencerelerin eksiklerini toplar', () => {
     const result = roomMissing(
       room([
-        win({ widthSegments: [{ id: 's1', sortIndex: 0, name: null, width: null }] }),
+        win({ widthSegments: [{ id: 's1', sortIndex: 0, kind: 'glass', width: null }] }),
         win({
           id: 'w2',
-          widthSegments: [{ id: 's2', sortIndex: 0, name: null, width: null }],
-          heightPoints: [{ id: 'h2', segmentId: 's2', height: null }],
+          widthSegments: [{ id: 's2', sortIndex: 0, kind: 'glass', width: null }],
+          leftHeight: null,
         }),
       ])
     );

@@ -2,7 +2,7 @@ import { PRODUCT_TYPES, positionLabel, productTypeLabel, reconcileProductLayers 
 import type { ProductLayer, WidthSegment } from './types';
 
 function segment(id: string, sortIndex: number, width: number | null): WidthSegment {
-  return { id, sortIndex, name: null, width };
+  return { id, sortIndex, kind: 'glass', width };
 }
 
 function layer(id: string, segmentId: string | null): ProductLayer {
@@ -44,11 +44,11 @@ describe('positionLabel', () => {
   });
 
   it('parça gerçek veriyle etiketlenir — jenerik "sol kanat" yok (F0-9)', () => {
-    expect(positionLabel({ kind: 'segment', segmentId: 's1' }, segments)).toBe('Parça 1 · 96');
+    expect(positionLabel({ kind: 'segment', segmentId: 's1' }, segments)).toBe('Cam · 96');
   });
 
   it('ölçüsü girilmemiş parça `?` ile etiketlenir (F0-6)', () => {
-    expect(positionLabel({ kind: 'segment', segmentId: 's2' }, segments)).toBe('Parça 2 · ?');
+    expect(positionLabel({ kind: 'segment', segmentId: 's2' }, segments)).toBe('Cam · ?');
   });
 
   it('konum null ise `?` — tahmin edilmez', () => {

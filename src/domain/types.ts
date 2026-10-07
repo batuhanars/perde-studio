@@ -22,45 +22,27 @@
  */
 export type Measurement = number | null;
 
-/** Pencere şablonu (F0-2). "Kavisli" burada yok — o bir şablon değil, işaret. */
-export type TemplateType =
-  | 'straight'
-  | 'balconyDoor'
-  | 'stepped'
-  | 'corner'
-  | 'blank';
-
-/** Pencereye düşen işaretler (isterler §5). */
-export type MarkType = 'curve' | 'notch' | 'radiatorGap' | 'sill';
-
 /** Ürün katmanı tipi (F0-8). ustanın esnaf terimi — çevrilmez (contract §2b). */
 export type ProductType = 'tul' | 'fon' | 'stor' | 'plise' | 'kornis' | 'toplama';
+
+/** Parçanın tipi. Kapı ayrı tip DEĞİL — perdeci için o da bir cam (Ölçü Modeli v2, §2). */
+export type SegmentKind = 'wall' | 'glass';
+
+/** Pencerenin hangi kenarı — yükseklik (sol/sağ) ve fon tarafı için ortak. */
+export type CurtainSide = 'left' | 'right';
 
 /**
  * Genişlik parçası (F0-3). Toplam genişlik **saklanmaz**, parçalardan türetilir —
  * kağıttaki parantez içi sayı hesaplanan değerdir.
+ *
+ * Perdeci pencereyi kağıtta Duvar–Cam–Duvar dizisi olarak ölçer; etiket tipten
+ * türer (`segmentLabel`), serbest ad yoktur.
  */
 export interface WidthSegment {
   id: string;
   sortIndex: number;
-  /** Ustanın verdiği isim; yoksa arayüz "Parça 1" diye sıradan üretir. */
-  name: string | null;
+  kind: SegmentKind;
   width: Measurement;
-}
-
-/**
- * Yükseklik, **parça başına ayrı** girilir (F0-4) — zemin düz olmadığı için tek
- * "boy" alanı yok. Her nokta bir genişlik parçasına bağlıdır.
- */
-export interface HeightPoint {
-  id: string;
-  segmentId: WidthSegment['id'];
-  height: Measurement;
-}
-
-export interface Mark {
-  id: string;
-  type: MarkType;
 }
 
 /**
@@ -107,10 +89,10 @@ export interface CanvasPosition {
 export interface Window {
   id: string;
   sortIndex: number;
-  templateType: TemplateType;
   widthSegments: WidthSegment[];
-  heightPoints: HeightPoint[];
-  marks: Mark[];
+  /** Sol kenarın yüksekliği. Zemin/tavan düz olmadığı için sağdan ayrı girilir (F0-4). */
+  leftHeight: Measurement;
+  rightHeight: Measurement;
   productLayers: ProductLayer[];
   canvasPosition: CanvasPosition;
 }

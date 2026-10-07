@@ -12,8 +12,8 @@ import {
 import type { WidthSegment } from './types';
 
 /** Test kısalsın diye: sıra ve id testin konusu değil. */
-function segment(width: WidthSegment['width'], sortIndex = 0, name: WidthSegment['name'] = null): WidthSegment {
-  return { id: `p${sortIndex}`, sortIndex, name, width };
+function segment(width: WidthSegment['width'], sortIndex = 0, kind: WidthSegment['kind'] = 'glass'): WidthSegment {
+  return { id: `p${sortIndex}`, sortIndex, kind, width };
 }
 
 describe('parseNum', () => {
@@ -192,13 +192,13 @@ describe('isEmptyKeypadInput (F0-7, contract §7f — G4b: boş girişte Tamam s
 });
 
 describe('segmentLabel', () => {
-  it('ustanın verdiği isim varsa onu döner', () => {
-    expect(segmentLabel(segment(96, 0, 'Sol kanat'), 0)).toBe('Sol kanat');
+  it('duvar parçası "Duvar" döner', () => {
+    expect(segmentLabel(segment(96, 0, 'wall'))).toBe('Duvar');
   });
 
-  it('isim yoksa "Parça N" üretir (1 tabanlı)', () => {
-    expect(segmentLabel(segment(96, 0), 0)).toBe('Parça 1');
-    expect(segmentLabel(segment(180, 2), 2)).toBe('Parça 3');
+  it('cam parçası "Cam" döner — numara yok', () => {
+    expect(segmentLabel(segment(96, 0, 'glass'))).toBe('Cam');
+    expect(segmentLabel(segment(180, 2, 'glass'))).toBe('Cam');
   });
 });
 

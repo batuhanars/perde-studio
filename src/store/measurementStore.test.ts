@@ -1,5 +1,6 @@
 import { Keyboard } from 'react-native';
 
+import { totalWidth } from '../domain/measurement';
 import { useMeasurementStore } from './measurementStore';
 
 /** Her testten önce depoyu temiz duruma döndürür — Zustand store'u modül tekil (singleton). */
@@ -24,6 +25,15 @@ function resetStore() {
   // (izolasyon, geçmiş karışmaması) kendi `describe` bloğunda kendi
   // siparişlerini açıyor, aşağıda.
   useMeasurementStore.getState().createOrder('test-customer');
+}
+
+/** Seçili odaya parçasız bir pencere ekler — parça eylemlerini sıfırdan sınamak için. */
+function addBlankWindow(): void {
+  const store = useMeasurementStore.getState();
+  store.addWindow();
+  const room = useMeasurementStore.getState().rooms.find((r) => r.id === useMeasurementStore.getState().selectedRoomId)!;
+  const win = room.windows[room.windows.length - 1];
+  for (const segment of win.widthSegments) store.removeSegment(win.id, segment.id);
 }
 
 describe('measurementStore', () => {
@@ -278,24 +288,26 @@ describe('measurementStore', () => {
     expect(useMeasurementStore.getState().selectedRoomId).toBeNull();
   });
 
-  it('addWindow seçili odaya şablondan bir pencere ekler', () => {
+  it('addWindow seçili odaya Duvar · Cam · Duvar bir pencere ekler, hepsi null', () => {
     const { addRoom, addWindow } = useMeasurementStore.getState();
 
     const id = addRoom()!;
-    addWindow('balconyDoor');
+    addWindow();
 
     const room = useMeasurementStore.getState().rooms.find((r) => r.id === id)!;
     expect(room.windows).toHaveLength(1);
-    expect(room.windows[0].templateType).toBe('balconyDoor');
-    expect(room.windows[0].widthSegments).toHaveLength(2);
-    for (const segment of room.windows[0].widthSegments) {
+    const win = room.windows[0];
+    expect(win.widthSegments.map((segment) => segment.kind)).toEqual(['wall', 'glass', 'wall']);
+    for (const segment of win.widthSegments) {
       expect(segment.width).toBeNull();
     }
+    expect(win.leftHeight).toBeNull();
+    expect(win.rightHeight).toBeNull();
   });
 
   it('addWindow seçili oda yokken hiçbir şey yapmaz (F0-2, contract §7d)', () => {
     // Hiç oda eklenmedi, selectedRoomId null.
-    useMeasurementStore.getState().addWindow('straight');
+    useMeasurementStore.getState().addWindow();
 
     expect(useMeasurementStore.getState().rooms).toEqual([]);
   });
@@ -307,7 +319,7 @@ describe('measurementStore', () => {
     const secondId = addRoom()!;
     selectRoom(firstId);
 
-    addWindow('straight');
+    addWindow();
 
     const rooms = useMeasurementStore.getState().rooms;
     const first = rooms.find((r) => r.id === firstId)!;
@@ -320,7 +332,7 @@ describe('measurementStore', () => {
     const { addRoom, addWindow, setSegmentWidth } = useMeasurementStore.getState();
 
     const roomId = addRoom()!;
-    addWindow('balconyDoor');
+    addWindow();
     const win = useMeasurementStore.getState().rooms.find((r) => r.id === roomId)!.windows[0];
     const segmentId = win.widthSegments[0].id;
 
@@ -337,7 +349,7 @@ describe('measurementStore', () => {
     const { addRoom, addWindow, setSegmentWidth } = useMeasurementStore.getState();
 
     const roomId = addRoom()!;
-    addWindow('balconyDoor');
+    addWindow();
     const win = useMeasurementStore.getState().rooms.find((r) => r.id === roomId)!.windows[0];
     const segmentId = win.widthSegments[0].id;
 
@@ -355,7 +367,7 @@ describe('measurementStore', () => {
     const { addRoom, addWindow, setSegmentWidth } = useMeasurementStore.getState();
 
     const roomId = addRoom()!;
-    addWindow('balconyDoor'); // 2 parça
+    addWindow(); // 2 parça
     const win = useMeasurementStore.getState().rooms.find((r) => r.id === roomId)!.windows[0];
     const [firstSegment, secondSegment] = win.widthSegments;
 
@@ -370,7 +382,7 @@ describe('measurementStore', () => {
     const { addRoom, addWindow, setSegmentWidth } = useMeasurementStore.getState();
 
     addRoom();
-    addWindow('straight');
+    addWindow();
     const before = useMeasurementStore.getState().rooms;
 
     setSegmentWidth('olmayan-pencere', 'olmayan-parca', 200);
@@ -382,7 +394,7 @@ describe('measurementStore', () => {
     const { addRoom, addWindow } = useMeasurementStore.getState();
 
     addRoom();
-    addWindow('straight');
+    addWindow();
 
     const win = useMeasurementStore.getState().rooms[0].windows[0];
     expect(useMeasurementStore.getState().selectedWindowId).toBe(win.id);
@@ -401,8 +413,8 @@ describe('measurementStore', () => {
     const { addRoom, addWindow, removeWindow } = useMeasurementStore.getState();
 
     addRoom();
-    addWindow('straight');
-    addWindow('balconyDoor');
+    addWindow();
+    addWindow();
     const [first, second] = useMeasurementStore.getState().rooms[0].windows;
 
     removeWindow(first.id);
@@ -416,9 +428,9 @@ describe('measurementStore', () => {
     const { addRoom, addWindow, removeWindow } = useMeasurementStore.getState();
 
     addRoom();
-    addWindow('straight');
-    addWindow('straight');
-    addWindow('straight');
+    addWindow();
+    addWindow();
+    addWindow();
     const [first, , third] = useMeasurementStore.getState().rooms[0].windows;
 
     removeWindow(first.id);
@@ -432,7 +444,7 @@ describe('measurementStore', () => {
     const { addRoom, addWindow, removeWindow } = useMeasurementStore.getState();
 
     addRoom();
-    addWindow('straight');
+    addWindow();
     const win = useMeasurementStore.getState().rooms[0].windows[0];
     expect(useMeasurementStore.getState().selectedWindowId).toBe(win.id); // addWindow secili yapar
 
@@ -445,8 +457,8 @@ describe('measurementStore', () => {
     const { addRoom, addWindow, selectWindow, removeWindow } = useMeasurementStore.getState();
 
     addRoom();
-    addWindow('straight');
-    addWindow('straight');
+    addWindow();
+    addWindow();
     const [first, second] = useMeasurementStore.getState().rooms[0].windows;
     selectWindow(second.id);
 
@@ -459,7 +471,7 @@ describe('measurementStore', () => {
     const { addRoom, addWindow, removeWindow } = useMeasurementStore.getState();
 
     addRoom();
-    addWindow('straight');
+    addWindow();
     const before = useMeasurementStore.getState().rooms;
 
     removeWindow('olmayan-pencere');
@@ -471,7 +483,7 @@ describe('measurementStore', () => {
     const { addRoom, addWindow, removeWindow } = useMeasurementStore.getState();
 
     addRoom();
-    addWindow('straight');
+    addWindow();
     const win = useMeasurementStore.getState().rooms[0].windows[0];
 
     removeWindow(win.id);
@@ -491,8 +503,8 @@ describe('measurementStore', () => {
     const { addRoom, addWindow } = useMeasurementStore.getState();
 
     addRoom();
-    addWindow('straight');
-    addWindow('straight');
+    addWindow();
+    addWindow();
 
     const windows = useMeasurementStore.getState().rooms[0].windows;
     expect(windows[0].canvasPosition).toEqual({ x: 0, y: 0 });
@@ -503,7 +515,7 @@ describe('measurementStore', () => {
     const { addRoom, addWindow, moveWindow } = useMeasurementStore.getState();
 
     addRoom();
-    addWindow('straight');
+    addWindow();
     const win = useMeasurementStore.getState().rooms[0].windows[0];
 
     moveWindow(win.id, { x: 2.5, y: -1.25 });
@@ -515,7 +527,7 @@ describe('measurementStore', () => {
     const { addRoom, addWindow, moveWindow } = useMeasurementStore.getState();
 
     const roomId = addRoom()!;
-    addWindow('straight');
+    addWindow();
     const win = useMeasurementStore.getState().rooms[0].windows[0];
     const depth = useMeasurementStore.getState().historyByRoom[roomId]?.past.length ?? 0;
 
@@ -528,7 +540,7 @@ describe('measurementStore', () => {
     const { addRoom, addWindow, moveWindow } = useMeasurementStore.getState();
 
     addRoom();
-    addWindow('straight');
+    addWindow();
     const before = useMeasurementStore.getState().rooms;
 
     moveWindow('olmayan-pencere', { x: 5, y: 5 });
@@ -540,7 +552,7 @@ describe('measurementStore', () => {
     const { addRoom, addWindow, moveWindow } = useMeasurementStore.getState();
 
     addRoom();
-    addWindow('straight');
+    addWindow();
     const win = useMeasurementStore.getState().rooms[0].windows[0];
     const original = win.canvasPosition;
 
@@ -554,10 +566,10 @@ describe('measurementStore', () => {
     const { addRoom, addWindow, addSegment } = useMeasurementStore.getState();
 
     addRoom();
-    addWindow('blank'); // parçasız doğar
+    addBlankWindow(); // parçasız doğar
 
     const winId = useMeasurementStore.getState().rooms[0].windows[0].id;
-    addSegment(winId);
+    addSegment(winId, 'glass');
 
     const segments = useMeasurementStore.getState().rooms[0].windows[0].widthSegments;
     expect(segments).toHaveLength(1);
@@ -569,9 +581,9 @@ describe('measurementStore', () => {
     const { addRoom, addWindow, addSegment, removeSegment } = useMeasurementStore.getState();
 
     addRoom();
-    addWindow('blank');
+    addBlankWindow();
     const winId = useMeasurementStore.getState().rooms[0].windows[0].id;
-    addSegment(winId);
+    addSegment(winId, 'glass');
     const segmentId = useMeasurementStore.getState().rooms[0].windows[0].widthSegments[0].id;
 
     removeSegment(winId, segmentId);
@@ -583,13 +595,13 @@ describe('measurementStore', () => {
     const { addRoom, addWindow, addSegment, removeSegment, setSegmentWidth } = useMeasurementStore.getState();
 
     addRoom();
-    addWindow('blank');
+    addBlankWindow();
     const winId = useMeasurementStore.getState().rooms[0].windows[0].id;
 
     // Üç parça ekle, kimliklerini width değeriyle etiketle: A=10, B=20, C=30.
-    addSegment(winId);
-    addSegment(winId);
-    addSegment(winId);
+    addSegment(winId, 'glass');
+    addSegment(winId, 'glass');
+    addSegment(winId, 'glass');
     const initial = useMeasurementStore.getState().rooms[0].windows[0].widthSegments;
     setSegmentWidth(winId, initial[0].id, 10);
     setSegmentWidth(winId, initial[1].id, 20);
@@ -600,7 +612,7 @@ describe('measurementStore', () => {
       .getState()
       .rooms[0].windows[0].widthSegments.find((s) => s.width === 20)!;
     removeSegment(winId, middle.id);
-    addSegment(winId);
+    addSegment(winId, 'glass');
 
     const finalSegments = useMeasurementStore.getState().rooms[0].windows[0].widthSegments;
     const sortIndexes = finalSegments.map((s) => s.sortIndex);
@@ -620,10 +632,10 @@ describe('measurementStore', () => {
     const { addRoom, addWindow, addSegment, setSegmentWidth, moveSegmentUp } = useMeasurementStore.getState();
 
     addRoom();
-    addWindow('blank');
+    addBlankWindow();
     const winId = useMeasurementStore.getState().rooms[0].windows[0].id;
-    addSegment(winId);
-    addSegment(winId);
+    addSegment(winId, 'glass');
+    addSegment(winId, 'glass');
     const [first, second] = useMeasurementStore.getState().rooms[0].windows[0].widthSegments;
     setSegmentWidth(winId, first.id, 10);
     setSegmentWidth(winId, second.id, 20);
@@ -639,10 +651,10 @@ describe('measurementStore', () => {
     const { addRoom, addWindow, addSegment, setSegmentWidth, moveSegmentUp } = useMeasurementStore.getState();
 
     addRoom();
-    addWindow('blank');
+    addBlankWindow();
     const winId = useMeasurementStore.getState().rooms[0].windows[0].id;
-    addSegment(winId);
-    addSegment(winId);
+    addSegment(winId, 'glass');
+    addSegment(winId, 'glass');
     const [first, second] = useMeasurementStore.getState().rooms[0].windows[0].widthSegments;
     setSegmentWidth(winId, first.id, 10);
     setSegmentWidth(winId, second.id, 20);
@@ -657,10 +669,10 @@ describe('measurementStore', () => {
     const { addRoom, addWindow, addSegment, setSegmentWidth, moveSegmentDown } = useMeasurementStore.getState();
 
     addRoom();
-    addWindow('blank');
+    addBlankWindow();
     const winId = useMeasurementStore.getState().rooms[0].windows[0].id;
-    addSegment(winId);
-    addSegment(winId);
+    addSegment(winId, 'glass');
+    addSegment(winId, 'glass');
     const [first, second] = useMeasurementStore.getState().rooms[0].windows[0].widthSegments;
     setSegmentWidth(winId, first.id, 10);
     setSegmentWidth(winId, second.id, 20);
@@ -675,10 +687,10 @@ describe('measurementStore', () => {
     const { addRoom, addWindow, addSegment, setSegmentWidth, moveSegmentDown } = useMeasurementStore.getState();
 
     addRoom();
-    addWindow('blank');
+    addBlankWindow();
     const winId = useMeasurementStore.getState().rooms[0].windows[0].id;
-    addSegment(winId);
-    addSegment(winId);
+    addSegment(winId, 'glass');
+    addSegment(winId, 'glass');
     const [first, second] = useMeasurementStore.getState().rooms[0].windows[0].widthSegments;
     setSegmentWidth(winId, first.id, 10);
     setSegmentWidth(winId, second.id, 20);
@@ -694,153 +706,176 @@ describe('measurementStore', () => {
       useMeasurementStore.getState();
 
     addRoom();
-    addWindow('straight');
+    addWindow();
     const before = useMeasurementStore.getState().rooms;
 
-    addSegment('olmayan-pencere');
+    addSegment('olmayan-pencere', 'glass');
     removeSegment('olmayan-pencere', 'olmayan-parca');
     moveSegmentUp('olmayan-pencere', 'olmayan-parca');
     moveSegmentDown('olmayan-pencere', 'olmayan-parca');
 
     expect(useMeasurementStore.getState().rooms).toEqual(before);
   });
-  // --- G5b: yükseklik noktaları (F0-4) ---
-  // Değişmez kural: her genişlik parçası için tam olarak bir yükseklik
-  // noktası; sırası parçaların sırası; yetim nokta yok. Kural store'un
-  // `updateWindowSegments` sınırında uygulanıyor, aşağıdaki testler onu
-  // parçalara dokunan HER eylem üzerinden doğruluyor.
+  // --- Ölçü Modeli v2 Tur B: sol/sağ yükseklik (F0-4, §3d) ---
 
-  it('addWindow her parça için bir yükseklik noktası doğurur, hepsi null (F0-4, F0-6)', () => {
-    const { addRoom, addWindow } = useMeasurementStore.getState();
+  it('setWindowHeight sol ve sağ yüksekliği ayrı ayrı yazar', () => {
+    const { addRoom, addWindow, setWindowHeight } = useMeasurementStore.getState();
 
     addRoom();
-    addWindow('balconyDoor'); // iki parçayla doğar
+    addWindow();
+    const winId = useMeasurementStore.getState().rooms[0].windows[0].id;
+
+    setWindowHeight(winId, 'left', 260);
+    setWindowHeight(winId, 'right', 263);
 
     const win = useMeasurementStore.getState().rooms[0].windows[0];
-    expect(win.heightPoints).toHaveLength(win.widthSegments.length);
-    expect(win.heightPoints.map((point) => point.segmentId)).toEqual(
-      win.widthSegments.map((segment) => segment.id)
-    );
-    expect(win.heightPoints.every((point) => point.height === null)).toBe(true);
+    expect(win.leftHeight).toBe(260);
+    expect(win.rightHeight).toBe(263);
   });
 
-  it('addSegment eklenen parçaya bir yükseklik noktası açar', () => {
+  it('setWindowHeight null yazarak alanı boşaltır (F0-6 — "Sil" sıfırlamaz, boşaltır)', () => {
+    const { addRoom, addWindow, setWindowHeight } = useMeasurementStore.getState();
+
+    addRoom();
+    addWindow();
+    const winId = useMeasurementStore.getState().rooms[0].windows[0].id;
+
+    setWindowHeight(winId, 'left', 255);
+    setWindowHeight(winId, 'left', null);
+
+    expect(useMeasurementStore.getState().rooms[0].windows[0].leftHeight).toBeNull();
+  });
+
+  it('setWindowHeight yalnız hedef pencereyi ve kenarı değiştirir, eşleşmeyen id hiçbir şeye dokunmaz', () => {
+    const { addRoom, addWindow, setWindowHeight } = useMeasurementStore.getState();
+
+    addRoom();
+    addWindow();
+    addWindow();
+    const [first, second] = useMeasurementStore.getState().rooms[0].windows;
+
+    setWindowHeight(first.id, 'right', 240);
+    const afterWrite = useMeasurementStore.getState().rooms;
+    setWindowHeight('olmayan-pencere', 'left', 999);
+
+    expect(useMeasurementStore.getState().rooms).toBe(afterWrite);
+    const [a, b] = afterWrite[0].windows;
+    expect(a.id).toBe(first.id);
+    expect(a.rightHeight).toBe(240);
+    expect(a.leftHeight).toBeNull();
+    expect(b.id).toBe(second.id);
+    expect(b.rightHeight).toBeNull();
+  });
+
+  it('setWindowHeight geri alınır; aynı değeri tekrar yazmak geçmişe girmez', () => {
+    const { addRoom, addWindow, setWindowHeight, undo, redo } = useMeasurementStore.getState();
+
+    const roomId = addRoom()!;
+    addWindow();
+    const winId = useMeasurementStore.getState().rooms[0].windows[0].id;
+
+    setWindowHeight(winId, 'left', 255);
+    const depth = useMeasurementStore.getState().historyByRoom[roomId].past.length;
+    setWindowHeight(winId, 'left', 255);
+    expect(useMeasurementStore.getState().historyByRoom[roomId].past.length).toBe(depth);
+
+    undo();
+    expect(useMeasurementStore.getState().rooms[0].windows[0].leftHeight).toBeNull();
+    redo();
+    expect(useMeasurementStore.getState().rooms[0].windows[0].leftHeight).toBe(255);
+  });
+
+  it('parça eklemek, silmek ve taşımak yükseklikleri etkilemez', () => {
+    const { addRoom, addWindow, addSegment, removeSegment, moveSegmentDown, setWindowHeight } =
+      useMeasurementStore.getState();
+
+    addRoom();
+    addWindow();
+    const winId = useMeasurementStore.getState().rooms[0].windows[0].id;
+    setWindowHeight(winId, 'left', 255);
+    setWindowHeight(winId, 'right', 258);
+
+    addSegment(winId, 'wall');
+    const segments = useMeasurementStore.getState().rooms[0].windows[0].widthSegments;
+    moveSegmentDown(winId, segments[0].id);
+    removeSegment(winId, segments[1].id);
+
+    const win = useMeasurementStore.getState().rooms[0].windows[0];
+    expect(win.leftHeight).toBe(255);
+    expect(win.rightHeight).toBe(258);
+  });
+
+  // --- Ölçü Modeli v2 Tur B: parça tipi (§3c) ---
+
+  it('addSegment verilen tipte, sona ve width null ile ekler', () => {
     const { addRoom, addWindow, addSegment } = useMeasurementStore.getState();
 
     addRoom();
-    addWindow('blank'); // parçasız doğar
+    addWindow();
     const winId = useMeasurementStore.getState().rooms[0].windows[0].id;
-    expect(useMeasurementStore.getState().rooms[0].windows[0].heightPoints).toEqual([]);
 
-    addSegment(winId);
+    addSegment(winId, 'glass');
 
-    const win = useMeasurementStore.getState().rooms[0].windows[0];
-    expect(win.heightPoints).toHaveLength(1);
-    expect(win.heightPoints[0].segmentId).toBe(win.widthSegments[0].id);
-    expect(win.heightPoints[0].height).toBeNull();
-  });
-
-  it('removeSegment o parçanın yükseklik noktasını da düşürür — yetim nokta kalmaz', () => {
-    const { addRoom, addWindow, addSegment, removeSegment, setSegmentHeight } = useMeasurementStore.getState();
-
-    addRoom();
-    addWindow('blank');
-    const winId = useMeasurementStore.getState().rooms[0].windows[0].id;
-    addSegment(winId);
-    addSegment(winId);
     const segments = useMeasurementStore.getState().rooms[0].windows[0].widthSegments;
-    setSegmentHeight(winId, segments[0].id, 255);
-    setSegmentHeight(winId, segments[1].id, 258);
-
-    removeSegment(winId, segments[0].id);
-
-    const win = useMeasurementStore.getState().rooms[0].windows[0];
-    expect(win.heightPoints).toHaveLength(1);
-    expect(win.heightPoints[0].segmentId).toBe(segments[1].id);
-    // Kalan parçanın ölçüsü komşusunun silinmesinden etkilenmez.
-    expect(win.heightPoints[0].height).toBe(258);
+    expect(segments.map((segment) => segment.kind)).toEqual(['wall', 'glass', 'wall', 'glass']);
+    expect(segments[3].width).toBeNull();
+    expect(segments.map((segment) => segment.sortIndex)).toEqual([0, 1, 2, 3]);
   });
 
-  it('moveSegmentUp/Down yükseklikleri parçalarıyla birlikte taşır', () => {
-    const { addRoom, addWindow, addSegment, moveSegmentDown, setSegmentHeight } = useMeasurementStore.getState();
+  it('setSegmentKind tipi çevirir, genişliği korur', () => {
+    const { addRoom, addWindow, setSegmentWidth, setSegmentKind } = useMeasurementStore.getState();
 
     addRoom();
-    addWindow('blank');
-    const winId = useMeasurementStore.getState().rooms[0].windows[0].id;
-    addSegment(winId);
-    addSegment(winId);
+    addWindow();
+    const win = useMeasurementStore.getState().rooms[0].windows[0];
+    const glass = win.widthSegments[1];
+    setSegmentWidth(win.id, glass.id, 100);
+
+    setSegmentKind(win.id, glass.id, 'wall');
+
+    const flipped = useMeasurementStore.getState().rooms[0].windows[0].widthSegments[1];
+    expect(flipped.id).toBe(glass.id);
+    expect(flipped.kind).toBe('wall');
+    expect(flipped.width).toBe(100);
+  });
+
+  it('setSegmentKind geri alınır; aynı tip ve eşleşmeyen id geçmişe girmez', () => {
+    const { addRoom, addWindow, setSegmentKind, undo } = useMeasurementStore.getState();
+
+    const roomId = addRoom()!;
+    addWindow();
+    const win = useMeasurementStore.getState().rooms[0].windows[0];
+    const depth = useMeasurementStore.getState().historyByRoom[roomId].past.length;
+
+    setSegmentKind(win.id, win.widthSegments[1].id, 'glass'); // zaten cam
+    setSegmentKind('olmayan-pencere', win.widthSegments[1].id, 'wall');
+    setSegmentKind(win.id, 'olmayan-parca', 'wall');
+    expect(useMeasurementStore.getState().historyByRoom[roomId].past.length).toBe(depth);
+
+    setSegmentKind(win.id, win.widthSegments[1].id, 'wall');
+    undo();
+    expect(useMeasurementStore.getState().rooms[0].windows[0].widthSegments[1].kind).toBe('glass');
+  });
+
+  it('toplam genişlik 40 · 100 · 40 girilince 180', () => {
+    const { addRoom, addWindow, setSegmentWidth } = useMeasurementStore.getState();
+
+    addRoom();
+    addWindow();
+    const win = useMeasurementStore.getState().rooms[0].windows[0];
+    [40, 100, 40].forEach((width, index) => setSegmentWidth(win.id, win.widthSegments[index].id, width));
+
     const segments = useMeasurementStore.getState().rooms[0].windows[0].widthSegments;
-    setSegmentHeight(winId, segments[0].id, 255);
-    setSegmentHeight(winId, segments[1].id, 258);
-
-    moveSegmentDown(winId, segments[0].id);
-
-    const win = useMeasurementStore.getState().rooms[0].windows[0];
-    expect(win.widthSegments.map((segment) => segment.id)).toEqual([segments[1].id, segments[0].id]);
-    // Nokta sırası parça sırasını izler; ölçüler parçalarıyla gitti.
-    expect(win.heightPoints.map((point) => point.segmentId)).toEqual([segments[1].id, segments[0].id]);
-    expect(win.heightPoints.map((point) => point.height)).toEqual([258, 255]);
+    expect(totalWidth(segments)).toBe(180);
   });
 
-  it('setSegmentWidth yükseklikleri bozmaz (parça listesi değişmediği için nokta da değişmez)', () => {
-    const { addRoom, addWindow, setSegmentWidth, setSegmentHeight } = useMeasurementStore.getState();
-
-    addRoom();
-    addWindow('straight');
-    const winId = useMeasurementStore.getState().rooms[0].windows[0].id;
-    const segmentId = useMeasurementStore.getState().rooms[0].windows[0].widthSegments[0].id;
-    setSegmentHeight(winId, segmentId, 255);
-
-    setSegmentWidth(winId, segmentId, 96);
-
-    const win = useMeasurementStore.getState().rooms[0].windows[0];
-    expect(win.heightPoints).toHaveLength(1);
-    expect(win.heightPoints[0].height).toBe(255);
-  });
-
-  it('setSegmentHeight null yazarak alanı boşaltır (F0-6 — "Sil" sıfırlamaz, boşaltır)', () => {
-    const { addRoom, addWindow, setSegmentHeight } = useMeasurementStore.getState();
-
-    addRoom();
-    addWindow('straight');
-    const winId = useMeasurementStore.getState().rooms[0].windows[0].id;
-    const segmentId = useMeasurementStore.getState().rooms[0].windows[0].widthSegments[0].id;
-    setSegmentHeight(winId, segmentId, 255);
-
-    setSegmentHeight(winId, segmentId, null);
-
-    const height = useMeasurementStore.getState().rooms[0].windows[0].heightPoints[0].height;
-    expect(height).toBeNull();
-    expect(height).not.toBe(0);
-  });
-
-  it('setSegmentHeight yalnız hedef noktayı değiştirir, eşleşmeyen id hiçbir şeye dokunmaz', () => {
-    const { addRoom, addWindow, addSegment, setSegmentHeight } = useMeasurementStore.getState();
-
-    addRoom();
-    addWindow('blank');
-    const winId = useMeasurementStore.getState().rooms[0].windows[0].id;
-    addSegment(winId);
-    addSegment(winId);
-    const segments = useMeasurementStore.getState().rooms[0].windows[0].widthSegments;
-
-    setSegmentHeight(winId, segments[0].id, 255);
-    const before = useMeasurementStore.getState().rooms;
-
-    setSegmentHeight('olmayan-pencere', segments[0].id, 999);
-    setSegmentHeight(winId, 'olmayan-parca', 999);
-
-    expect(useMeasurementStore.getState().rooms).toEqual(before);
-    const points = useMeasurementStore.getState().rooms[0].windows[0].heightPoints;
-    expect(points.map((point) => point.height)).toEqual([255, null]);
-  });
   // --- G6: urun katmanlari (F0-8, F0-9) ---
 
   it('addProductLayer katmani tip ve konumuyla ekler (F0-8)', () => {
     const { addRoom, addWindow, addProductLayer } = useMeasurementStore.getState();
 
     addRoom();
-    addWindow('straight');
+    addWindow();
     const win = useMeasurementStore.getState().rooms[0].windows[0];
     addProductLayer(win.id, 'stor', { kind: 'segment', segmentId: win.widthSegments[0].id });
 
@@ -854,7 +889,7 @@ describe('measurementStore', () => {
     const { addRoom, addWindow, addProductLayer, removeProductLayer } = useMeasurementStore.getState();
 
     addRoom();
-    addWindow('straight');
+    addWindow();
     const winId = useMeasurementStore.getState().rooms[0].windows[0].id;
     addProductLayer(winId, 'stor', { kind: 'fullWidth' });
     addProductLayer(winId, 'tul', { kind: 'fullWidth' });
@@ -871,10 +906,10 @@ describe('measurementStore', () => {
     const { addRoom, addWindow, addSegment, removeSegment, addProductLayer } = useMeasurementStore.getState();
 
     addRoom();
-    addWindow('blank');
+    addBlankWindow();
     const winId = useMeasurementStore.getState().rooms[0].windows[0].id;
-    addSegment(winId);
-    addSegment(winId);
+    addSegment(winId, 'glass');
+    addSegment(winId, 'glass');
     const segments = useMeasurementStore.getState().rooms[0].windows[0].widthSegments;
     addProductLayer(winId, 'stor', { kind: 'segment', segmentId: segments[0].id });
     addProductLayer(winId, 'fon', { kind: 'segment', segmentId: segments[1].id });
@@ -894,9 +929,9 @@ describe('measurementStore', () => {
     const { addRoom, addWindow, addSegment, removeSegment, addProductLayer } = useMeasurementStore.getState();
 
     addRoom();
-    addWindow('blank');
+    addBlankWindow();
     const winId = useMeasurementStore.getState().rooms[0].windows[0].id;
-    addSegment(winId);
+    addSegment(winId, 'glass');
     const segmentId = useMeasurementStore.getState().rooms[0].windows[0].widthSegments[0].id;
     addProductLayer(winId, 'kornis', { kind: 'fullWidth' });
 
@@ -910,68 +945,11 @@ describe('measurementStore', () => {
     const { addRoom, addWindow, addProductLayer, removeProductLayer } = useMeasurementStore.getState();
 
     addRoom();
-    addWindow('straight');
+    addWindow();
     const before = useMeasurementStore.getState().rooms;
 
     addProductLayer('olmayan-pencere', 'stor', { kind: 'fullWidth' });
     removeProductLayer('olmayan-pencere', 'olmayan-katman');
-
-    expect(useMeasurementStore.getState().rooms).toEqual(before);
-  });
-  // --- G7: isaretler (F0-11) ---
-
-  it('toggleMark isareti acar ve kapatir', () => {
-    const { addRoom, addWindow, toggleMark } = useMeasurementStore.getState();
-
-    addRoom();
-    addWindow('straight');
-    const winId = useMeasurementStore.getState().rooms[0].windows[0].id;
-
-    toggleMark(winId, 'curve');
-    expect(useMeasurementStore.getState().rooms[0].windows[0].marks.map((m) => m.type)).toEqual(['curve']);
-
-    toggleMark(winId, 'curve');
-    expect(useMeasurementStore.getState().rooms[0].windows[0].marks).toEqual([]);
-  });
-
-  it('isaretler pencereye aittir — parca silinmesi onlara dokunmaz', () => {
-    const { addRoom, addWindow, addSegment, removeSegment, toggleMark } = useMeasurementStore.getState();
-
-    addRoom();
-    addWindow('blank');
-    const winId = useMeasurementStore.getState().rooms[0].windows[0].id;
-    addSegment(winId);
-    const segmentId = useMeasurementStore.getState().rooms[0].windows[0].widthSegments[0].id;
-    toggleMark(winId, 'sill');
-
-    removeSegment(winId, segmentId);
-
-    expect(useMeasurementStore.getState().rooms[0].windows[0].marks.map((m) => m.type)).toEqual(['sill']);
-  });
-
-  it('toggleMark yalnız hedef pencereyi degistirir', () => {
-    const { addRoom, addWindow, toggleMark } = useMeasurementStore.getState();
-
-    addRoom();
-    addWindow('straight');
-    addWindow('straight');
-    const windows = useMeasurementStore.getState().rooms[0].windows;
-
-    toggleMark(windows[0].id, 'notch');
-
-    const after = useMeasurementStore.getState().rooms[0].windows;
-    expect(after[0].marks).toHaveLength(1);
-    expect(after[1].marks).toEqual([]);
-  });
-
-  it('toggleMark eslesmeyen pencere id ile sessizce hicbir sey yapmaz', () => {
-    const { addRoom, addWindow, toggleMark } = useMeasurementStore.getState();
-
-    addRoom();
-    addWindow('straight');
-    const before = useMeasurementStore.getState().rooms;
-
-    toggleMark('olmayan-pencere', 'curve');
 
     expect(useMeasurementStore.getState().rooms).toEqual(before);
   });
@@ -985,7 +963,7 @@ describe('measurementStore', () => {
     const { addRoom, addWindow, setSegmentWidth } = useMeasurementStore.getState();
 
     addRoom();
-    addWindow('straight');
+    addWindow();
     const win = useMeasurementStore.getState().rooms[0].windows[0];
     setSegmentWidth(win.id, win.widthSegments[0].id, 96);
 
@@ -998,7 +976,7 @@ describe('measurementStore', () => {
     const { addRoom, addWindow, setSegmentWidth } = useMeasurementStore.getState();
 
     addRoom();
-    addWindow('straight');
+    addWindow();
     const win = useMeasurementStore.getState().rooms[0].windows[0];
     setSegmentWidth(win.id, win.widthSegments[0].id, 96);
     useMeasurementStore.getState().undo();
@@ -1042,7 +1020,7 @@ describe('measurementStore', () => {
     const { addRoom, addWindow, setSegmentWidth, removeRoom } = useMeasurementStore.getState();
 
     const roomId = addRoom()!;
-    addWindow('straight');
+    addWindow();
     const win = useMeasurementStore.getState().rooms[0].windows[0];
     setSegmentWidth(win.id, win.widthSegments[0].id, 96);
     expect(useMeasurementStore.getState().historyByRoom[roomId]).toBeDefined();
@@ -1056,12 +1034,12 @@ describe('measurementStore', () => {
     const { addRoom, addWindow, setSegmentWidth, selectRoom } = useMeasurementStore.getState();
 
     const roomA = addRoom()!;
-    addWindow('straight');
+    addWindow();
     const winA = useMeasurementStore.getState().rooms.find((room) => room.id === roomA)!.windows[0];
     setSegmentWidth(winA.id, winA.widthSegments[0].id, 96);
 
     const roomB = addRoom()!; // otomatik secili olur
-    addWindow('straight');
+    addWindow();
     const winB = useMeasurementStore.getState().rooms.find((room) => room.id === roomB)!.windows[0];
     setSegmentWidth(winB.id, winB.widthSegments[0].id, 200);
 
@@ -1085,7 +1063,7 @@ describe('measurementStore', () => {
     const { addRoom, addWindow, setSegmentWidth } = useMeasurementStore.getState();
 
     addRoom();
-    addWindow('straight');
+    addWindow();
     const winId = useMeasurementStore.getState().rooms[0].windows[0].id;
     const segmentId = useMeasurementStore.getState().rooms[0].windows[0].widthSegments[0].id;
     setSegmentWidth(winId, segmentId, 96);
@@ -1096,32 +1074,13 @@ describe('measurementStore', () => {
     expect(useMeasurementStore.getState().rooms[0].windows[0].widthSegments[0].width).toBe(96);
   });
 
-  it('parca silmeyi geri almak yuksekligini de geri getirir (esitleme zinciri bozulmaz)', () => {
-    const { addRoom, addWindow, addSegment, setSegmentHeight, removeSegment } = useMeasurementStore.getState();
-
-    addRoom();
-    addWindow('blank');
-    const winId = useMeasurementStore.getState().rooms[0].windows[0].id;
-    addSegment(winId);
-    const segmentId = useMeasurementStore.getState().rooms[0].windows[0].widthSegments[0].id;
-    setSegmentHeight(winId, segmentId, 255);
-    removeSegment(winId, segmentId);
-    expect(useMeasurementStore.getState().rooms[0].windows[0].heightPoints).toEqual([]);
-
-    useMeasurementStore.getState().undo();
-
-    const win = useMeasurementStore.getState().rooms[0].windows[0];
-    expect(win.widthSegments).toHaveLength(1);
-    expect(win.heightPoints[0].height).toBe(255);
-  });
-
   it('hicbir sey degistirmeyen eylem gecmise YAZILMAZ', () => {
     const { addRoom, addWindow, addSegment, moveSegmentUp, setSegmentWidth } = useMeasurementStore.getState();
 
     const roomId = addRoom()!;
-    addWindow('blank');
+    addBlankWindow();
     const winId = useMeasurementStore.getState().rooms[0].windows[0].id;
-    addSegment(winId);
+    addSegment(winId, 'glass');
     const segmentId = useMeasurementStore.getState().rooms[0].windows[0].widthSegments[0].id;
     const depth = useMeasurementStore.getState().historyByRoom[roomId]?.past.length ?? 0;
 
@@ -1137,7 +1096,7 @@ describe('measurementStore', () => {
     const { addRoom, addWindow, setSegmentWidth } = useMeasurementStore.getState();
 
     const roomId = addRoom()!;
-    addWindow('straight');
+    addWindow();
     const win = useMeasurementStore.getState().rooms[0].windows[0];
     setSegmentWidth(win.id, win.widthSegments[0].id, 96);
     useMeasurementStore.getState().undo();
@@ -1152,7 +1111,7 @@ describe('measurementStore', () => {
     const { addRoom, addWindow, setSegmentWidth, selectRoom, selectWindow } = useMeasurementStore.getState();
 
     const roomId = addRoom()!;
-    addWindow('straight'); // gecmise giren tek eylem — depth 1 olsun
+    addWindow(); // gecmise giren tek eylem — depth 1 olsun
     const win = useMeasurementStore.getState().rooms[0].windows[0];
     setSegmentWidth(win.id, win.widthSegments[0].id, 96);
     const depth = useMeasurementStore.getState().historyByRoom[roomId]?.past.length ?? 0;
@@ -1173,7 +1132,7 @@ describe('measurementStore', () => {
     expect(useMeasurementStore.getState().rooms).toEqual([]);
 
     addRoom(); // gecmise girmez
-    addWindow('straight'); // gecmise giren tek eylem, future hala bos
+    addWindow(); // gecmise giren tek eylem, future hala bos
     useMeasurementStore.getState().redo();
 
     expect(useMeasurementStore.getState().rooms[0].windows).toHaveLength(1);
@@ -1183,10 +1142,10 @@ describe('measurementStore', () => {
     const { addRoom, addWindow, addSegment } = useMeasurementStore.getState();
 
     const roomId = addRoom()!;
-    addWindow('blank');
+    addBlankWindow();
     const winId = useMeasurementStore.getState().rooms[0].windows[0].id;
 
-    for (let index = 0; index < 60; index += 1) addSegment(winId);
+    for (let index = 0; index < 60; index += 1) addSegment(winId, 'glass');
 
     expect(useMeasurementStore.getState().historyByRoom[roomId].past.length).toBeLessThanOrEqual(50);
   });
@@ -1284,12 +1243,12 @@ describe('measurementStore — sipariş bağlamı (Sipariş Akışı Tur 1c)', (
 
     const orderAId = useMeasurementStore.getState().selectedOrderId!;
     const roomAId = addRoom()!;
-    addWindow('straight'); // A'nın odasında 1 pencere, geçmişe 1 adım yazıldı
+    addWindow(); // A'nın odasında 1 pencere, geçmişe 1 adım yazıldı
 
     const orderBId = createOrder('customer-2');
     const roomBId = addRoom()!;
-    addWindow('straight');
-    addWindow('corner'); // B'nin odasında 2 pencere, geçmişe 2 adım yazıldı
+    addWindow();
+    addWindow(); // B'nin odasında 2 pencere, geçmişe 2 adım yazıldı
 
     // B'de bir geri al: yalnız B'nin son eylemini etkiler.
     undo();
@@ -1358,7 +1317,7 @@ describe('measurementStore — Tur 1c-3 (contract §6b, §7c-2/3)', () => {
     const { addRoom, addWindow, setSegmentWidth, renameRoom, undo } = useMeasurementStore.getState();
 
     const roomId = addRoom()!;
-    addWindow('straight');
+    addWindow();
     const winId = useMeasurementStore.getState().rooms[0].windows[0].id;
     setSegmentWidth(winId, useMeasurementStore.getState().rooms[0].windows[0].widthSegments[0].id, 96);
     renameRoom(roomId, 'Salon');

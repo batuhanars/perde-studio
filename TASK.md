@@ -687,14 +687,14 @@ temiz.
 
 ## Tur B — Pencere modeli (contract §2, §2a/1, §2b, §3b–§3e)
 
-- [ ] `WidthSegment.kind: 'wall' | 'glass'`, `name` kalktı; etiket "Duvar"/"Cam"
-- [ ] `Window.leftHeight` + `rightHeight`; `HeightPoint` ve `HeightPointsSection` silindi
-- [ ] "Pencere Ekle" şablonsuz → D·C·D (`createWindow`); şablon dosyaları silindi
-- [ ] İşaretler silindi (`mark.ts`, `Mark*`, `toggleMark`); `markGapFill` → `wallFill`
-- [ ] Panelde "+ Duvar" / "+ Cam", tip etiketine dokununca çevirme (`setSegmentKind`)
-- [ ] Tuvalde sol/sağ yükseklik çipi; duvar dolgulu, cam ⊓
-- [ ] `windowMissing` yeni sayım (pencere kısmı)
-- [ ] tsc temiz · jest geçiyor · emülatörde denendi
+- [x] `WidthSegment.kind: 'wall' | 'glass'`, `name` kalktı; etiket "Duvar"/"Cam"
+- [x] `Window.leftHeight` + `rightHeight`; `HeightPoint` ve `HeightPointsSection` silindi
+- [x] "Pencere Ekle" şablonsuz → D·C·D (`createWindow`); şablon dosyaları silindi
+- [x] İşaretler silindi (`mark.ts`, `Mark*`, `toggleMark`); `markGapFill` → `wallFill`
+- [x] Panelde "+ Duvar" / "+ Cam", tip etiketine dokununca çevirme (`setSegmentKind`)
+- [x] Tuvalde sol/sağ yükseklik çipi; duvar dolgulu, cam ⊓
+- [x] `windowMissing` yeni sayım (pencere kısmı)
+- [x] tsc temiz · jest geçiyor · emülatörde denendi
 
 ## Tur C — Ürünler (contract §2, §2a/2–8, §3f–§3g)
 

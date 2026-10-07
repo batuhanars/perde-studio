@@ -26,13 +26,13 @@ function isSame(a: ProductPosition, b: ProductPosition): boolean {
  * Şema seçili pencerenin **gerçek parçalarından** üretilir: bölge sayısı
  * `segments.length`, bölge genişlikleri tuvaldekiyle aynı oran
  * (`segmentDisplayWeights` — ikinci bir oran hesabı yazılmadı, çizim ile şema
- * ayrışamasın diye), etiket gerçek veri (`Parça 2 · 180`, ölçü yoksa `?`).
+ * ayrışamasın diye), etiket gerçek veri (`Cam · 180`, ölçü yoksa `?`).
  *
  * Tasarımın jenerik `Sol kanat / Orta / Sağ kanat` şeridi ve ona paralel duran
  * sabit üç elemanlı `posParts` listesi **alınmadı** — F0-9 bu çift modeli
  * kapatıyor: *"Jenerik 'sol kanat / sağ kanat' isimleri kullanılmaz."*
  *
- * Parçasız pencerede (`blank` şablonu) yalnız "Tam genişlik" kalır; şerit
+ * Parçasız pencerede yalnız "Tam genişlik" kalır; şerit
  * çizilmez, çünkü bölünecek bir şey yok.
  */
 export function PositionScheme({ segments, selected, onSelect }: PositionSchemeProps) {
@@ -69,7 +69,7 @@ export function PositionScheme({ segments, selected, onSelect }: PositionSchemeP
                   }
                   numberOfLines={2}
                 >
-                  {segmentLabel(segment, index)}
+                  {segmentLabel(segment)}
                 </AppText>
                 <AppText
                   variant="measurement"

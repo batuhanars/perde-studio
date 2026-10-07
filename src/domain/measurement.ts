@@ -1,13 +1,12 @@
 import type { Measurement, WidthSegment } from './types';
 
 /**
- * Genişlik parçasının gösterim adı — ustanın verdiği isim varsa o, yoksa
- * "Parça N" (bkz. `types.ts`teki `WidthSegment.name` JSDoc'u: "yoksa arayüz
- * 'Parça 1' diye sıradan üretir"). Tuş takımının alan etiketi ve sağ panelin
- * satır adı aynı kuralı kullanır — tek yerde dursun diye buraya alındı.
+ * Genişlik parçasının gösterim adı: tipten türer, numara yok — perdeci
+ * kâğıtta da D / C yazıyor (Ölçü Modeli v2 §3c). Tuş takımının alan etiketi
+ * ve sağ panelin satır adı aynı metni kullanır, tek yerde dursun diye burada.
  */
-export function segmentLabel(segment: WidthSegment, index: number): string {
-  return segment.name ?? `Parça ${index + 1}`;
+export function segmentLabel(segment: Pick<WidthSegment, 'kind'>): string {
+  return segment.kind === 'wall' ? 'Duvar' : 'Cam';
 }
 
 /**

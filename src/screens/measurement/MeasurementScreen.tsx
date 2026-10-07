@@ -87,8 +87,8 @@ export function MeasurementScreen() {
   const router = useRouter();
   const [containerWidth, setContainerWidth] = useState(0);
   const [focusRoomId, setFocusRoomId] = useState<string | null>(null);
-  // Şablon seçicinin durumu: başlık şeridi açar, tuval içeriği gösterir.
-  const [pickerOpen, setPickerOpen] = useState(false);
+  // "Pencere Ekle" sinyali: başlık şeridi artırır, tuval içeriği pencereyi ekleyip görüntüye getirir.
+  const [addWindowSignal, setAddWindowSignal] = useState(0);
   const [roomListOpen, setRoomListOpen] = useState(true);
   const [propertiesPanelOpen, setPropertiesPanelOpen] = useState(true);
   // G10k: bir oda satırının ⋮ menüsü açılmadan önce artırılır; `CanvasContent`
@@ -147,19 +147,17 @@ export function MeasurementScreen() {
 
           <View className="flex-1 bg-canvas">
             <CanvasHeader
-              onAddWindow={() => setPickerOpen(true)}
+              onAddWindow={() => setAddWindowSignal((signal) => signal + 1)}
               roomListOpen={roomListOpen}
               propertiesPanelOpen={propertiesPanelOpen}
             />
             <CanvasContent
-              pickerOpen={pickerOpen}
-              onClosePicker={() => setPickerOpen(false)}
+              addWindowSignal={addWindowSignal}
               closeKeypadSignal={overlayCloseSignal}
             />
           </View>
 
-          {/* Sağ özellik paneli: genişlik parçaları · yükseklikler · perdeler ·
-              işaretler (F0-3, F0-4, F0-8, F0-9, F0-11). */}
+          {/* Sağ özellik paneli: genişlik parçaları · perdeler (F0-3, F0-8, F0-9). */}
           <View
             className="border-l border-line bg-surface"
             style={{ width: propertiesPanelWidth, overflow: 'hidden' }}

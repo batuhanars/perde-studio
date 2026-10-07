@@ -1,26 +1,21 @@
 import { Keyboard } from 'react-native';
 import { create } from 'zustand';
 
-import { reconcileHeightPoints } from '../domain/heightPoint';
-import { toggleMark as toggleMarkInList } from '../domain/mark';
 import { nextOrderNumber, type Order } from '../domain/order';
 import { createProductLayer, reconcileProductLayers } from '../domain/product';
-import { createSegmentsForTemplate } from '../domain/template';
 import type {
   CanvasPosition,
-  HeightPoint,
-  Mark,
-  MarkType,
+  CurtainSide,
   ProductLayer,
   Measurement,
   ProductPosition,
   ProductType,
   Room,
-  TemplateType,
+  SegmentKind,
   Window,
   WidthSegment,
 } from '../domain/types';
-import { nextWindowPosition } from '../domain/window';
+import { createSegment, createWindow } from '../domain/window';
 import { preserveIdentity, reindex } from '../lib/arrays';
 import { newId } from '../lib/id';
 import { nextNumberedName } from '../lib/numberedName';
@@ -184,17 +179,18 @@ interface MeasurementStore {
    */
   commitEditingRoomName: () => void;
   /**
-   * Seçili odaya şablondan bir pencere ekler (F0-2, contract §7d) ve yeni
-   * pencereyi seçili yapar (G5a: sağ panel hemen onu göstersin). Seçili
-   * oda yoksa hiçbir şey yapmaz — akış seçili oda olmadan başlamaz. UI zaten
-   * bu girişi seçili oda yokken göstermez; burada da savunma amaçlı korunur.
+   * Seçili odaya Duvar · Cam · Duvar bir pencere ekler (`createWindow`,
+   * Ölçü Modeli v2 §2a/1, §3b — şablon seçici yok) ve yeni pencereyi seçili
+   * yapar (G5a: sağ panel hemen onu göstersin). Seçili oda yoksa hiçbir şey
+   * yapmaz — akış seçili oda olmadan başlamaz. UI zaten bu girişi seçili oda
+   * yokken göstermez; burada da savunma amaçlı korunur.
    */
-  addWindow: (templateType: TemplateType) => void;
+  addWindow: () => void;
   /** Tuvalde bir pencereye dokununca onu seçer (G5a, contract §7g). */
   selectWindow: (id: string | null) => void;
   /**
-   * Pencereyi siler — içindeki tüm genişlik parçaları, yükseklikler, ürün
-   * katmanları ve işaretler onunla birlikte gider (G10c, contract §7m).
+   * Pencereyi siler — içindeki tüm genişlik parçaları, yükseklikler ve ürün
+   * katmanları onunla birlikte gider (G10c, contract §7m).
    * Önceki Faz 0'da pencere silme hiç yoktu; sağ panelin başlık satırındaki
    * çöp kutusu düğmesi çağırır, tek adımlı `Alert` onayından sonra.
    *
@@ -224,19 +220,22 @@ interface MeasurementStore {
    */
   setSegmentWidth: (windowId: string, segmentId: string, width: Measurement) => void;
   /**
-   * Bir parçanın YÜKSEKLİĞİNİ yazar (F0-4, F0-7). `setSegmentWidth`'in
-   * yükseklik ikizi; aynı şekilde `null` alanı boşaltmak için kullanılır.
-   * Yükseklik noktası parçaya `segmentId` üzerinden bağlıdır ve
-   * `reconcileHeightPoints` sayesinde her parça için zaten vardır —
-   * bu yüzden burada nokta oluşturulmaz, yalnız değeri yazılır.
+   * Pencerenin sol ya da sağ YÜKSEKLİĞİNİ yazar (F0-4, F0-7, Ölçü Modeli v2
+   * §3d). `setSegmentWidth`'in yükseklik ikizi; aynı şekilde `null` alanı
+   * boşaltmak için kullanılır. Aynı değeri tekrar yazmak geçmişe girmez.
    */
-  setSegmentHeight: (windowId: string, segmentId: string, height: Measurement) => void;
+  setWindowHeight: (windowId: string, side: CurtainSide, height: Measurement) => void;
   /**
-   * Pencereye yeni bir genişlik parçası ekler (F0-3, contract §7g). Parça
-   * `width: null` doğar (F0-6) — sağ panelin "+ Parça Ekle" düğmesi çağırır.
+   * Pencerenin SONUNA yeni bir genişlik parçası ekler (F0-3, §3c) — sağ
+   * panelin "+ Duvar" / "+ Cam" düğmeleri çağırır. Parça `width: null` doğar (F0-6).
    */
-  addSegment: (windowId: string) => void;
-  /** Bir genişlik parçasını siler. Son parça da silinebilir — parçasız pencere geçerlidir (`blank` şablonu zaten öyle doğuyor). */
+  addSegment: (windowId: string, kind: SegmentKind) => void;
+  /**
+   * Parçanın tipini çevirir (`wall` ↔ `glass`, §3c) — yanlış eklenen parçayı
+   * silip yeniden eklemek gerekmesin. Genişlik korunur; aynı tip verilirse no-op.
+   */
+  setSegmentKind: (windowId: string, segmentId: string, kind: SegmentKind) => void;
+  /** Bir genişlik parçasını siler. Son parça da silinebilir — parçasız pencere geçerlidir. */
   removeSegment: (windowId: string, segmentId: string) => void;
   /** Parçayı bir yukarı taşır. İlk parçadaysa hiçbir şey yapmaz. */
   moveSegmentUp: (windowId: string, segmentId: string) => void;
@@ -249,13 +248,6 @@ interface MeasurementStore {
   addProductLayer: (windowId: string, type: ProductType, position: ProductPosition) => void;
   /** Ürün katmanını siler. */
   removeProductLayer: (windowId: string, layerId: string) => void;
-  /**
-   * Pencerenin bir işaretini açar/kapatır (F0-11, contract §7j). Tasarımın
-   * çipleri aç/kapa davrandığı için ayrı `add`/`remove` yok; bir tip listede
-   * en fazla bir kez bulunur.
-   */
-  toggleMark: (windowId: string, type: MarkType) => void;
-
   /**
    * Oda id'sine göre geri/ileri yığınları (G10b). UI düğmelerin etkinliğini
    * **seçili odanın** yığınından okur: `historyByRoom[selectedRoomId]?.past.length > 0`
@@ -368,12 +360,10 @@ function nextRoomName(existingNames: readonly string[]): string {
  * pencere yoksa odalar aynen döner (sessizce hiçbir şey yapmaz).
  *
  * **Parçaya bağlı her şey burada eşitlenir:** `updater` parçalara ne yaparsa
- * yapsın, sonrasında `reconcileHeightPoints` (G5b) ve `reconcileProductLayers`
- * (G6) çalışır. Böylece "her parça için tam olarak bir yükseklik noktası" ve
- * "konum referansı ya geçerlidir ya `null`dur" kuralları korunur. Kurallar bu
- * tek sınırda uygulandığı için çağıran eylemlerin hiçbiri bunları düşünmez —
- * parça silen bir eylemin yetim nokta ya da hayalet konum bırakması yapısal
- * olarak mümkün değil.
+ * yapsın, sonrasında `reconcileProductLayers` (G6) çalışır. Böylece "konum
+ * referansı ya geçerlidir ya `null`dur" kuralı korunur ve çağıran eylemlerin
+ * hiçbiri bunu düşünmez — parça silen bir eylemin hayalet konum bırakması
+ * yapısal olarak mümkün değil.
  */
 function updateWindowSegments(
   rooms: Room[],
@@ -386,21 +376,16 @@ function updateWindowSegments(
 
     const targetWindow = room.windows[windowIndex];
     const widthSegments = preserveIdentity(targetWindow.widthSegments, updater(targetWindow.widthSegments));
-    const heightPoints = reconcileHeightPoints(widthSegments, targetWindow.heightPoints);
     const productLayers = reconcileProductLayers(widthSegments, targetWindow.productLayers);
 
     // Hiçbiri değişmediyse odayı olduğu gibi geri ver — yoksa hiçbir şey
     // yapmayan bir eylem (ör. ilk parçayı yukarı taşıma denemesi) yeni
     // referans üretir ve geçmiş yığınına boş bir adım yazılır (G8).
-    if (
-      widthSegments === targetWindow.widthSegments &&
-      heightPoints === targetWindow.heightPoints &&
-      productLayers === targetWindow.productLayers
-    ) {
+    if (widthSegments === targetWindow.widthSegments && productLayers === targetWindow.productLayers) {
       return room;
     }
 
-    const updatedWindow: Window = { ...targetWindow, widthSegments, heightPoints, productLayers };
+    const updatedWindow: Window = { ...targetWindow, widthSegments, productLayers };
     const windows = [...room.windows];
     windows[windowIndex] = updatedWindow;
     return { ...room, windows };
@@ -410,7 +395,7 @@ function updateWindowSegments(
 /**
  * Bir pencerenin ürün katmanlarını günceller. Parça listesine dokunmadığı için
  * eşitleme gerekmez — `updateWindowSegments`in ikizi, yükseklik tarafındaki
- * `updateWindowHeightPoints` ile aynı desen.
+ * `updateWindow` ile aynı desen.
  */
 function updateWindowProductLayers(
   rooms: Room[],
@@ -433,35 +418,10 @@ function updateWindowProductLayers(
 }
 
 /**
- * Bir pencerenin işaretlerini günceller. Parça listesine dokunmadığı için
- * eşitleme gerekmez — işaret pencereye aittir, parçaya değil (isterler §5:
- * `isaret` pencerenin altında, `parca_ref` taşımıyor).
- */
-function updateWindowMarks(
-  rooms: Room[],
-  windowId: string,
-  updater: (marks: Mark[]) => Mark[]
-): Room[] {
-  return preserveIdentity(rooms, rooms.map((room) => {
-    const windowIndex = room.windows.findIndex((win) => win.id === windowId);
-    if (windowIndex === -1) return room;
-
-    const targetWindow = room.windows[windowIndex];
-    const next = preserveIdentity(targetWindow.marks, updater(targetWindow.marks));
-    if (next === targetWindow.marks) return room;
-
-    const updatedWindow: Window = { ...targetWindow, marks: next };
-    const windows = [...room.windows];
-    windows[windowIndex] = updatedWindow;
-    return { ...room, windows };
-  }));
-}
-
-/**
  * Bir pencereyi odalar arasında id'ye göre bulup siler (G10c, contract §7m —
  * `updateWindowSegments`teki "hangi odada olduğunu bilmeye gerek yok" deseni).
- * Pencereyle birlikte içindeki genişlik parçaları, yükseklik noktaları, ürün
- * katmanları ve işaretler de gider — hepsi zaten pencerenin kendi alt ağacında,
+ * Pencereyle birlikte içindeki genişlik parçaları, yükseklikler ve ürün
+ * katmanları da gider — hepsi zaten pencerenin kendi alt ağacında,
  * ayrı bir eşitleme gerekmez (parça silmedeki yetim nokta riski burada yok).
  * Silinen pencerenin sıradaki kardeşleri `reindex` ile yeniden numaralanır.
  */
@@ -495,24 +455,19 @@ function moveWindowInRooms(rooms: Room[], windowId: string, position: Window['ca
 }
 
 /**
- * Bir pencerenin yükseklik noktalarını günceller. `updateWindowSegments`in
- * yükseklik ikizi; parça listesine dokunmadığı için eşitleme (reconcile)
- * gerekmez — nokta kümesi zaten parçalardan türemiş durumda.
+ * Pencerenin kendi alanlarını (yükseklikler) günceller — `updateWindowSegments`in
+ * pencere-düzeyi ikizi. `updater` aynı pencere nesnesini dönerse oda olduğu
+ * gibi kalır, geçmişe adım yazılmaz.
  */
-function updateWindowHeightPoints(
-  rooms: Room[],
-  windowId: string,
-  updater: (heightPoints: HeightPoint[]) => HeightPoint[]
-): Room[] {
+function updateWindow(rooms: Room[], windowId: string, updater: (win: Window) => Window): Room[] {
   return preserveIdentity(rooms, rooms.map((room) => {
     const windowIndex = room.windows.findIndex((win) => win.id === windowId);
     if (windowIndex === -1) return room;
 
     const targetWindow = room.windows[windowIndex];
-    const next = preserveIdentity(targetWindow.heightPoints, updater(targetWindow.heightPoints));
-    if (next === targetWindow.heightPoints) return room;
+    const updatedWindow = updater(targetWindow);
+    if (updatedWindow === targetWindow) return room;
 
-    const updatedWindow: Window = { ...targetWindow, heightPoints: next };
     const windows = [...room.windows];
     windows[windowIndex] = updatedWindow;
     return { ...room, windows };
@@ -764,8 +719,8 @@ export const useMeasurementStore = create<MeasurementStore>((set, get) => {
     Keyboard.dismiss();
   },
 
-  addWindow: (templateType) => {
-    const id = newId();
+  addWindow: () => {
+    let newWindowId: string | null = null;
     mutate((state) => {
       if (!hasSelectedOrder(state)) return {}; // seçili sipariş listede yoksa no-op
       const selectedId = state.selectedRoomId;
@@ -774,26 +729,12 @@ export const useMeasurementStore = create<MeasurementStore>((set, get) => {
         orders: updateSelectedOrderRooms(state.orders, state.selectedOrderId, (rooms) =>
           rooms.map((room) => {
             if (room.id !== selectedId) return room;
-            const widthSegments = createSegmentsForTemplate(templateType);
-            const newWindow: Window = {
-              id,
-              sortIndex: room.windows.length,
-              templateType,
-              widthSegments,
-              // Sifirdan pencerede de ayni kural: her parcaya bir yukseklik
-              // noktasi (F0-4), hepsi `height: null` dogar (F0-6).
-              heightPoints: reconcileHeightPoints(widthSegments, []),
-              marks: [],
-              productLayers: [],
-              // En sagdaki pencerenin sagina, tasarimin araligiyla (G10f,
-              // contract SS7m) — sablon secicinin ekledigi pencere de bu
-              // fonksiyonu kullanir, ayri bir yerlesim hesabi yazilmaz.
-              canvasPosition: nextWindowPosition(room.windows),
-            };
+            const newWindow = createWindow(room.windows);
+            newWindowId = newWindow.id;
             return { ...room, windows: [...room.windows, newWindow] };
           })
         ),
-        selectedWindowId: id,
+        selectedWindowId: newWindowId,
       };
     });
   },
@@ -829,22 +770,32 @@ export const useMeasurementStore = create<MeasurementStore>((set, get) => {
       ),
     })),
 
-  setSegmentHeight: (windowId, segmentId, height) =>
+  setWindowHeight: (windowId, side, height) =>
     mutate((state) => ({
       orders: updateSelectedOrderRooms(state.orders, state.selectedOrderId, (rooms) =>
-        updateWindowHeightPoints(rooms, windowId, (heightPoints) =>
-          heightPoints.map((point) =>
-            point.segmentId === segmentId && point.height !== height ? { ...point, height } : point
-          )
+        updateWindow(rooms, windowId, (win) => {
+          const key = side === 'left' ? 'leftHeight' : 'rightHeight';
+          return win[key] === height ? win : { ...win, [key]: height };
+        })
+      ),
+    })),
+
+  addSegment: (windowId, kind) =>
+    mutate((state) => ({
+      orders: updateSelectedOrderRooms(state.orders, state.selectedOrderId, (rooms) =>
+        updateWindowSegments(rooms, windowId, (segments) =>
+          reindex([...segments, createSegment(kind, segments.length)])
         )
       ),
     })),
 
-  addSegment: (windowId) =>
+  setSegmentKind: (windowId, segmentId, kind) =>
     mutate((state) => ({
       orders: updateSelectedOrderRooms(state.orders, state.selectedOrderId, (rooms) =>
         updateWindowSegments(rooms, windowId, (segments) =>
-          reindex([...segments, { id: newId(), sortIndex: segments.length, name: null, width: null }])
+          segments.map((segment) =>
+            segment.id === segmentId && segment.kind !== kind ? { ...segment, kind } : segment
+          )
         )
       ),
     })),
@@ -891,13 +842,6 @@ export const useMeasurementStore = create<MeasurementStore>((set, get) => {
     mutate((state) => ({
       orders: updateSelectedOrderRooms(state.orders, state.selectedOrderId, (rooms) =>
         updateWindowProductLayers(rooms, windowId, (layers) => layers.filter((layer) => layer.id !== layerId))
-      ),
-    })),
-
-  toggleMark: (windowId, type) =>
-    mutate((state) => ({
-      orders: updateSelectedOrderRooms(state.orders, state.selectedOrderId, (rooms) =>
-        updateWindowMarks(rooms, windowId, (marks) => toggleMarkInList(marks, type))
       ),
     })),
 

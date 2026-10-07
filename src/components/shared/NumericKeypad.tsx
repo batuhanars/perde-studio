@@ -14,7 +14,7 @@ import { clampWidth, LAYOUT, TOUCH } from '../../theme/layout';
 import { computeKeypadPosition, type Rect } from './keypadPosition';
 
 interface NumericKeypadProps {
-  /** Alan etiketi — örn. "Parça 1". */
+  /** Alan etiketi — örn. "Cam", "Sol Yükseklik". */
   fieldLabel: string;
   /**
    * Alanın DÜZENLEME ÖNCESİ (saklı) değeri. Girişe ÖN-DOLDURULMAZ (G4b

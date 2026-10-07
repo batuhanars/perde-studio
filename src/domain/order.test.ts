@@ -13,10 +13,9 @@ function makeWindow(productTypes: Window['productLayers'][number]['type'][]): Wi
   return {
     id: `win-${Math.random()}`,
     sortIndex: 0,
-    templateType: 'blank',
     widthSegments: [],
-    heightPoints: [],
-    marks: [],
+    leftHeight: null,
+    rightHeight: null,
     productLayers: productTypes.map((type) => ({ id: `layer-${Math.random()}`, type, position: { kind: 'fullWidth' } })),
     canvasPosition: { x: 0, y: 0 },
   };

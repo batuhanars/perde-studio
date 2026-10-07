@@ -10,7 +10,7 @@ const RANGES: SegmentRange[] = [
 ];
 
 function segment(id: string, sortIndex: number): WidthSegment {
-  return { id, sortIndex, name: null, width: 100 };
+  return { id, sortIndex, kind: 'glass', width: 100 };
 }
 
 const SEGMENTS = [segment('s1', 0), segment('s2', 1), segment('s3', 2)];

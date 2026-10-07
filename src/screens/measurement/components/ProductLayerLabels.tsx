@@ -8,13 +8,8 @@ import type { LayerPlacement } from './productLayerGeometry';
 const RAIL_LABEL_OFFSET = 6;
 
 /**
- * Dikey panel etiketinin panelin ÜSTÜNDEN oranı.
- *
- * Ortada değil, çünkü kavis işaretinin "KAVİS" etiketi gövdenin ~%38
- * yüksekliğinde duruyor ve panel etiketi ortada olduğunda ikisi üst üste
- * biniyordu (sahibi 2026-09-11'de "göze batan bozukluk" olarak işaret etti,
- * cihazda doğrulandı). Kutu etiketleri (stor/plise) ortada kalıyor — onlar
- * kutunun içinde ve yatayda kavis etiketiyle çakışmıyorlar.
+ * Dikey panel etiketinin panelin ÜSTÜNDEN oranı. Kutu etiketleri
+ * (stor/plise) ortada kalıyor — onlar kutunun içinde duruyor.
  */
 const PANEL_LABEL_TOP_RATIO = 0.18;
 

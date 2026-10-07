@@ -39,7 +39,7 @@ export function productTypeLabel(type: ProductType): string {
  * Konumun kullanıcıya görünen adı (F0-9).
  *
  * Jenerik "sol kanat / sağ kanat" **kullanılmaz** — bölge gerçek veriyle
- * etiketlenir: `Parça 2 · 180`. Ölçü girilmemişse `Parça 2 · ?` (F0-6).
+ * etiketlenir: `Cam · 180`. Ölçü girilmemişse `Cam · ?` (F0-6).
  *
  * `null` konum = referansı kaybolmuş katman (parçası silindi, contract §7i).
  * Cevap tahmin değil `?`'dir.
@@ -53,7 +53,7 @@ export function positionLabel(
 
   const index = segments.findIndex((segment) => segment.id === position.segmentId);
   if (index === -1) return '?'; // reconcile henüz çalışmadıysa; yine tahmin yok
-  return `${segmentLabel(segments[index], index)} · ${formatMeasurement(segments[index].width)}`;
+  return `${segmentLabel(segments[index])} · ${formatMeasurement(segments[index].width)}`;
 }
 
 /** Yeni ürün katmanı üretir. Faz 0'da kumaş, miktar, birim ve fiyat YOK (contract §7i). */
@@ -62,8 +62,9 @@ export function createProductLayer(type: ProductType, position: ProductPosition)
 }
 
 /**
- * Ürün katmanlarını genişlik parçalarıyla **eşitler** — `reconcileHeightPoints`in
- * konum tarafındaki ikizi, aynı sınırda (store'un `updateWindowSegments`i) çalışır.
+ * Ürün katmanlarını genişlik parçalarıyla **eşitler** — store'un
+ * `updateWindowSegments` sınırında çalışır. Ürünler parçadan bağımsızlaşınca
+ * (Tur C) bu fonksiyon kalkar.
  *
  * Kural: bir katman artık var olmayan bir parçaya bağlıysa **konumu `null`
  * olur**; katmanın kendisi SİLİNMEZ.

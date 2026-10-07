@@ -18,7 +18,9 @@ export interface MissingSummary {
 /** Tek pencerenin eksikleri. */
 export function windowMissing(win: Window): MissingSummary {
   const missingWidths = win.widthSegments.filter((segment) => segment.width === null).length;
-  const missingHeights = win.heightPoints.filter((point) => point.height === null).length;
+  // İki yükseklik ayrı ayrı sayılır: eşit olsalar da perdeci ikisini de yazar
+  // (Ölçü Modeli v2 §2b, "sağ = sol" kısayolu yok).
+  const missingHeights = [win.leftHeight, win.rightHeight].filter((height) => height === null).length;
   const unplacedLayers = win.productLayers.filter((layer) => layer.position === null).length;
 
   return { measurements: missingWidths + missingHeights, unplacedLayers };

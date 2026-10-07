@@ -3,15 +3,13 @@ import { Animated, type LayoutChangeEvent, useWindowDimensions, View } from 'rea
 
 import type { Rect } from '../../../components/shared/keypadPosition';
 import { NumericKeypad } from '../../../components/shared/NumericKeypad';
-import { heightPointLabel } from '../../../domain/heightPoint';
 import { segmentLabel } from '../../../domain/measurement';
-import type { Measurement, TemplateType } from '../../../domain/types';
+import type { Measurement } from '../../../domain/types';
 import { useMeasurementStore } from '../../../store/measurementStore';
 import { CANVAS_PADDING, clampWidth, LAYOUT } from '../../../theme/layout';
 import { useCanvasViewport } from '../hooks/useCanvasViewport';
 import { CanvasGrid } from './CanvasGrid';
-import { TemplatePicker } from './TemplatePicker';
-import { type MeasurementAxis, WindowFrame } from './WindowFrame';
+import { type FieldTarget, WindowFrame } from './WindowFrame';
 import type { CanvasPoint } from './windowLayoutGeometry';
 import { ZoomControls } from './ZoomControls';
 
@@ -20,23 +18,25 @@ import { ZoomControls } from './ZoomControls';
  * `rect`, kutunun `measureInWindow` ile ölçülen ekran dikdörtgeni — tuş
  * takımının konumu buradan hesaplanır (elle eşleştirilmez).
  *
- * Alan hem parçanın GENİŞLİĞİ hem de o parçanın YÜKSEKLİĞİ olabilir (F0-3,
- * F0-4); ikisi de aynı `segmentId`ye bağlı olduğu için ayırt eden `axis`.
- * Tuş takımı, biçimlendirme ve `?` davranışı iki eksende birebir aynı —
- * tek fark değerin nereye yazıldığı.
+ * Alan bir parçanın GENİŞLİĞİ ya da pencerenin sol/sağ YÜKSEKLİĞİ olabilir
+ * (F0-3, F0-4); `target` hangisi olduğunu söyler. Tuş takımı, biçimlendirme
+ * ve `?` davranışı hepsinde birebir aynı — tek fark değerin nereye yazıldığı.
  */
 interface ActiveField {
   windowId: string;
-  segmentId: string;
-  axis: MeasurementAxis;
+  target: FieldTarget;
   rect: Rect;
   label: string;
   currentValue: Measurement;
 }
 
+/** Tuş takımının `key`i: alan değişince takım sıfırdan açılsın. */
+function fieldKey(target: FieldTarget): string {
+  return target.kind === 'width' ? `width-${target.segmentId}` : `height-${target.side}`;
+}
+
 /**
- * Orta tuval alanının içeriği: "Pencere Ekle" tetikleyicisi, şablon seçici,
- * seçili odanın pencerelerinin **ölçekli render**i (F0-5, F0-6, F0-10 —
+ * Orta tuval alanının içeriği: "Pencere Ekle" tetikleyicisi, seçili odanın pencerelerinin **ölçekli render**i (F0-5, F0-6, F0-10 —
  * contract §7e), genişlik girişi için sayısal tuş takımı (F0-7 — contract
  * §7f), pencere seçimi (F0-3, G5a — contract §7g) ve seçili pencereyi
  * sürükleyip taşıma (G10f — contract §7m).
@@ -48,8 +48,7 @@ interface ActiveField {
  * `useCanvasViewport` bunun için `windows`/`selectedWindowId`/`boxWidth`/
  * `padding` alıyor ve jest ayrımını (kaydır mı, sürükle mi) kendisi yapıyor.
  *
- * Şablon seçicinin açık/kapalı durumu ve düzenlenmekte olan alan
- * (`activeField`) yalnız bu component'e ait geçici UI durumu; başka hiçbir
+ * Düzenlenmekte olan alan (`activeField`) yalnız bu component'e ait geçici UI durumu; başka hiçbir
  * component bunu bilmesi gerekmediği için `MeasurementScreen`'e
  * taşınmıyor (contract §1: domain dışı state ekranın üstüne taşınmaz,
  * yalnız gerektiği yerde tutulur). Pencere seçimi ise sağ panelle
@@ -57,9 +56,13 @@ interface ActiveField {
  * `selectedRoomId`ile aynı mantık.
  */
 interface CanvasContentProps {
-  /** Başlık şeridindeki "Pencere Ekle" şablon seçiciyi açar; durum burada tutulur. */
-  pickerOpen: boolean;
-  onClosePicker: () => void;
+  /**
+   * Başlık şeridindeki "Pencere Ekle" bu sayacı artırır; değişimde pencere
+   * eklenir ve görüntüye getirilir (görüntü alanını bilen yer burası, bu
+   * yüzden eylem store'dan değil buradan çağrılıyor). Sayacın değeri
+   * önemsiz, yalnız değişimi izleniyor — `closeKeypadSignal`la aynı desen.
+   */
+  addWindowSignal: number;
   /**
    * Bir oda satırının ⋮ menüsü açılmadan önce artırılan sayaç (G10k,
    * contract §7m: "iki geçici katman üst üste binmez") — `MeasurementScreen`
@@ -69,11 +72,11 @@ interface CanvasContentProps {
   closeKeypadSignal: number;
 }
 
-export function CanvasContent({ pickerOpen, onClosePicker, closeKeypadSignal }: CanvasContentProps) {
+export function CanvasContent({ addWindowSignal, closeKeypadSignal }: CanvasContentProps) {
   const selectedRoom = useMeasurementStore((state) => state.rooms.find((room) => room.id === state.selectedRoomId) ?? null);
   const addWindow = useMeasurementStore((state) => state.addWindow);
   const setSegmentWidth = useMeasurementStore((state) => state.setSegmentWidth);
-  const setSegmentHeight = useMeasurementStore((state) => state.setSegmentHeight);
+  const setWindowHeight = useMeasurementStore((state) => state.setWindowHeight);
   const selectedWindowId = useMeasurementStore((state) => state.selectedWindowId);
   const selectWindow = useMeasurementStore((state) => state.selectWindow);
   const commitEditingRoomName = useMeasurementStore((state) => state.commitEditingRoomName);
@@ -125,21 +128,26 @@ export function CanvasContent({ pickerOpen, onClosePicker, closeKeypadSignal }: 
     onMoveWindow: moveWindow,
   });
 
-  if (!selectedRoom) return null;
+  // "Pencere Ekle" sinyali: ilk render'daki değer işlenmiş sayılır, yalnız
+  // sonraki artışlar pencere ekler.
+  const handledAddSignalRef = useRef(addWindowSignal);
+  useEffect(() => {
+    if (handledAddSignalRef.current === addWindowSignal) return;
+    handledAddSignalRef.current = addWindowSignal;
 
-  const selectedRoomId = selectedRoom.id;
-
-  function handleTemplateSelect(type: TemplateType) {
-    addWindow(type);
+    addWindow();
     // Yeni pencere görüntü alanının dışında kalabilir (G10g-3, contract §7m)
     // — `addWindow` store'u SENKRON günceller (`set` içi), bu yüzden hemen
     // arkasından `getState()` ile TAZE odayı okuyup son (yeni eklenen)
     // pencereyi görüntüye getiriyoruz. Yalnız BURADA, ekleme anında —
     // seçim değişikliğinin genel bir yan etkisi değil (geri al vb. tetiklemez).
-    const freshRoom = useMeasurementStore.getState().rooms.find((room) => room.id === selectedRoomId);
+    const state = useMeasurementStore.getState();
+    const freshRoom = state.rooms.find((room) => room.id === state.selectedRoomId);
     const newWindow = freshRoom?.windows[freshRoom.windows.length - 1];
     if (newWindow !== undefined) viewport.revealWindow(newWindow, wrapSize.width, wrapSize.height);
-  }
+  }, [addWindowSignal]);
+
+  if (!selectedRoom) return null;
 
   function handleWrapLayout(event: LayoutChangeEvent) {
     const { width, height } = event.nativeEvent.layout;
@@ -208,33 +216,26 @@ export function CanvasContent({ pickerOpen, onClosePicker, closeKeypadSignal }: 
                   commitEditingRoomName();
                   selectWindow(win.id);
                 }}
-                editingField={
-                  activeField?.windowId === win.id
-                    ? { segmentId: activeField.segmentId, axis: activeField.axis }
-                    : null
-                }
-                onSelectField={(segmentId, axis, rect) => {
-                  const index = win.widthSegments.findIndex((segment) => segment.id === segmentId);
-                  if (index === -1) return;
-                  const segment = win.widthSegments[index];
-                  // Yükseklik noktası parçaya `segmentId` ile bağlı ve store her
-                  // parça için birini garanti ediyor (`reconcileHeightPoints`);
-                  // yine de bulunamazsa alan açılmaz — sessiz yanlış veri yerine
-                  // hiçbir şey yapmamak doğrusu.
-                  const heightPoint = win.heightPoints.find((point) => point.segmentId === segmentId);
-                  if (axis === 'height' && heightPoint === undefined) return;
+                editingField={activeField?.windowId === win.id ? activeField.target : null}
+                onSelectField={(target, rect) => {
+                  let label: string;
+                  let currentValue: Measurement;
+                  if (target.kind === 'width') {
+                    const segment = win.widthSegments.find((candidate) => candidate.id === target.segmentId);
+                    // Bulunamazsa alan açılmaz — sessiz yanlış veri yerine
+                    // hiçbir şey yapmamak doğrusu.
+                    if (segment === undefined) return;
+                    label = segmentLabel(segment);
+                    currentValue = segment.width;
+                  } else {
+                    label = target.side === 'left' ? 'Sol Yükseklik' : 'Sağ Yükseklik';
+                    currentValue = target.side === 'left' ? win.leftHeight : win.rightHeight;
+                  }
                   // Tuş takımı açma da kapatan olaylardan biri (G10l-2,
                   // contract §7m: "kapatan olaylar ... tuş takımı açma").
                   commitEditingRoomName();
                   selectWindow(win.id);
-                  setActiveField({
-                    windowId: win.id,
-                    segmentId,
-                    axis,
-                    rect,
-                    label: axis === 'width' ? segmentLabel(segment, index) : heightPointLabel(index),
-                    currentValue: axis === 'width' ? segment.width : (heightPoint?.height ?? null),
-                  });
+                  setActiveField({ windowId: win.id, target, rect, label, currentValue });
                 }}
               />
             </Animated.View>
@@ -248,18 +249,16 @@ export function CanvasContent({ pickerOpen, onClosePicker, closeKeypadSignal }: 
         onFit={() => viewport.fit(wrapSize.width, wrapSize.height)}
       />
 
-      <TemplatePicker visible={pickerOpen} onClose={onClosePicker} onSelect={handleTemplateSelect} />
-
       {activeField && (
         <NumericKeypad
-          key={`${activeField.windowId}-${activeField.segmentId}-${activeField.axis}`}
+          key={`${activeField.windowId}-${fieldKey(activeField.target)}`}
           fieldLabel={activeField.label}
           currentValue={activeField.currentValue}
           fieldRect={activeField.rect}
           onSubmit={(value) =>
-            activeField.axis === 'width'
-              ? setSegmentWidth(activeField.windowId, activeField.segmentId, value)
-              : setSegmentHeight(activeField.windowId, activeField.segmentId, value)
+            activeField.target.kind === 'width'
+              ? setSegmentWidth(activeField.windowId, activeField.target.segmentId, value)
+              : setWindowHeight(activeField.windowId, activeField.target.side, value)
           }
           onClose={() => setActiveField(null)}
         />
