@@ -1,10 +1,7 @@
 import { View } from 'react-native';
 
 import { AppText } from '../../../components/ui/AppText';
-import { labelFits, type LayerPlacement } from './productLayerGeometry';
-
-/** Etiketin şeklin üst kenarından uzaklığı (dp) — ölçü çipleri ortada durur, etiketle çakışmasın. */
-const LABEL_TOP_OFFSET = 6;
+import { LABEL_HEIGHT_DP, LABEL_TOP_OFFSET, labelFits, labelOrientation, type LayerPlacement } from './productLayerGeometry';
 
 interface ProductLayerLabelsProps {
   placements: readonly LayerPlacement[];
@@ -30,29 +27,72 @@ export function ProductLayerLabels({ placements, labels }: ProductLayerLabelsPro
     <>
       {placements.map((placement) => {
         const label = labels.get(placement.id) ?? '';
-        // Etiket kendi alanına (panelde şekil, mekanikte dilim) sığmıyorsa hiç
-        // gösterilmez: kesik ya da komşuya taşan metin olmaz (§3g-2).
-        if (!labelFits(label, placement.labelSpace)) return null;
-        // Etiket şeklin yatay ortasında; mekanikte dilim kutudan geniş olduğu için
-        // alan dilimin genişliği kadar, kutunun ortasına hizalı.
-        const left = placement.x + placement.width / 2 - placement.labelSpace / 2;
+        const textClass = 'px-0.5 text-[12px] font-sans-bold tracking-[0.1em] text-text-secondary';
+
+        if (placement.shape === 'box') {
+          // Mekanik: yatay sığıyorsa yatay; sığmıyorsa −90° dikey, kutunun içinde
+          // ortalı (aşağıdan yukarı okunur); o da sığmıyorsa gizli (§3g-3 düzeltmesi).
+          const orientation = labelOrientation(label, placement.width, placement.height);
+          if (orientation === 'hidden') return null;
+          const centerX = placement.x + placement.width / 2;
+          if (orientation === 'horizontal') {
+            return (
+              <View
+                key={placement.id}
+                pointerEvents="none"
+                style={{
+                  position: 'absolute',
+                  left: placement.x,
+                  top: placement.y + LABEL_TOP_OFFSET,
+                  width: placement.width,
+                  alignItems: 'center',
+                }}
+              >
+                <AppText variant="label" className={textClass} numberOfLines={1}>
+                  {label}
+                </AppText>
+              </View>
+            );
+          }
+          // Dikey: kutu yüksekliği kadar geniş bir satır, ortasından −90° döndürülür.
+          const centerY = placement.y + placement.height / 2;
+          return (
+            <View
+              key={placement.id}
+              pointerEvents="none"
+              style={{
+                position: 'absolute',
+                left: centerX - placement.height / 2,
+                top: centerY - LABEL_HEIGHT_DP / 2,
+                width: placement.height,
+                height: LABEL_HEIGHT_DP,
+                alignItems: 'center',
+                justifyContent: 'center',
+                transform: [{ rotate: '-90deg' }],
+              }}
+            >
+              <AppText variant="label" className={textClass} numberOfLines={1}>
+                {label}
+              </AppText>
+            </View>
+          );
+        }
+
+        // Panel (tül, fon): şekle yatay sığıyorsa gösterilir, sığmıyorsa gizli.
+        if (!labelFits(label, placement.width)) return null;
         return (
           <View
             key={placement.id}
             pointerEvents="none"
             style={{
               position: 'absolute',
-              left,
-              top: placement.y + LABEL_TOP_OFFSET,
-              width: placement.labelSpace,
+              left: placement.x,
+              top: placement.labelTop,
+              width: placement.width,
               alignItems: 'center',
             }}
           >
-            <AppText
-              variant="label"
-              className="px-0.5 text-[12px] font-sans-bold tracking-[0.1em] text-text-secondary"
-              numberOfLines={1}
-            >
+            <AppText variant="label" className={textClass} numberOfLines={1}>
               {label}
             </AppText>
           </View>

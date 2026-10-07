@@ -4,12 +4,15 @@ import {
   equalSlice,
   fonOutline,
   fonPanelWidthRatio,
+  LABEL_TOP_OFFSET,
   labelFits,
+  labelOrientation,
   mechanicalBox,
   mechanicalExtent,
   productLayerPlacements,
   rustikCenters,
   type SegmentRange,
+  tulLabelTop,
 } from './productLayerGeometry';
 
 const BODY: BodyRect = { left: 0, top: 100, right: 400, bottom: 300 };
@@ -233,18 +236,38 @@ describe('mechanicalBox yan boşluk', () => {
   });
 });
 
-describe('labelSpace', () => {
-  it('panelde şeklin genişliği, mekanikte dilimin genişliği (kutudan geniş)', () => {
-    const [fonPanel, box] = productLayerPlacements(
-      [fon('f', 'left', 60), mechanical('m', 'stor')],
-      SEGMENTS,
-      RANGES,
-      BODY,
-      240
-    );
+describe('labelOrientation (§3g-3 düzeltmesi)', () => {
+  it('kutu genişliğine sığıyorsa yatay', () => {
+    expect(labelOrientation('Stor', 80, 120)).toBe('horizontal');
+  });
 
-    expect(fonPanel.labelSpace).toBe(fonPanel.width);
-    expect(box.labelSpace).toBe(300); // tek mekanik: cam aralığının tamamı (50..350)
-    expect(box.labelSpace).toBeGreaterThan(box.width);
+  it('yatay sığmıyor, yükseklik yetiyorsa dikey', () => {
+    expect(labelOrientation('Jaluzi', 30, 120)).toBe('vertical');
+  });
+
+  it('dikeyde de sığmıyorsa gizli', () => {
+    expect(labelOrientation('Jaluzi', 30, 40)).toBe('hidden');
+  });
+
+  it('kutu etiket satırından dar ise (okunmaz) gizli', () => {
+    expect(labelOrientation('Stor', 10, 200)).toBe('hidden');
   });
 });
+
+describe('tulLabelTop', () => {
+  it('mekaniklerin bittiği hizanın altındaki boş şeridin ortası', () => {
+    // Gövde 100..300 (200 yüksek): mekanik bitişi 100 + 200 × 0,66 = 232; şerit 232..300, orta 266.
+    expect(tulLabelTop(BODY)).toBeCloseTo(266 - 8);
+  });
+
+  it('tül yerleşiminin etiket konumu bu değer, fon üst kenarın altında', () => {
+    const [tul, fon] = productLayerPlacements([TUL, { ...mechanicalFon() }], SEGMENTS, RANGES, BODY, 240);
+
+    expect(tul.labelTop).toBe(tulLabelTop(BODY));
+    expect(fon.labelTop).toBe(BODY.top + LABEL_TOP_OFFSET);
+  });
+});
+
+function mechanicalFon() {
+  return fon('f', 'left');
+}

@@ -736,6 +736,7 @@ temiz.
 - [x] Tuvalde kısa tip adı (Tül, Fon, Stor, Jaluzi, Plise); fonda üst kenar altında ortalı
 - [x] Mekanik kutu: yan boşluk %6 (≥4dp), üst %6, yükseklik gövdenin %60'ı; adlandırılmış sabitler
 - [x] tsc temiz · jest geçiyor · emülatörde denendi
+- [x] Tül etiketi altta, mekanik etiketi sığmazsa dikey (§3g-3 düzeltmesi)
 
 ## Tur D — Not (contract §3h, §4 `setNote`)
 

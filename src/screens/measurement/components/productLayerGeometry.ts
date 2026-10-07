@@ -26,11 +26,11 @@ export interface LayerPlacement {
   /** Yalnız fonda: köşelerde rüstik noktaları çizilsin mi. */
   hasRustik: boolean;
   /**
-   * Şekil etiketinin yayılabileceği genişlik: panelde şeklin kendisi,
-   * mekanikte KENDİ DİLİMİ (kutudan geniş). Etiket buna sığmıyorsa
-   * gösterilmez (`labelFits`).
+   * Etiketin üst kenarının y'si (§3g-3): şeklin üst kenarının hemen altı;
+   * tülde mekanik kutuların bittiği hizanın altındaki boş şeridin ortası
+   * (mekanik kutunun üstüne binmesin, §3g-3 düzeltmesi).
    */
-  labelSpace: number;
+  labelTop: number;
   x: number;
   y: number;
   width: number;
@@ -112,13 +112,50 @@ const LABEL_CHAR_WIDTH_DP = 9;
 /** Etiketin iki yanında bırakılan toplam boşluk. */
 const LABEL_PADDING_DP = 8;
 
+/** Etiketin şeklin üst kenarından uzaklığı (dp) — fon ve mekanikte. */
+export const LABEL_TOP_OFFSET = 6;
+/** Etiket satırının yüksekliği (12dp küçük etiket yazısı). */
+export const LABEL_HEIGHT_DP = 16;
+
+/**
+ * Tül etiketinin üst kenarının y'si (§3g-3 düzeltmesi): mekaniklerin bittiği
+ * hizanın (gövde üstü + %6 + %60) altında kalan boş şeridin ortası, satır
+ * yüksekliği kadar yukarıya hizalı. Mekanik kutunun üstüne binmez.
+ */
+export function tulLabelTop(body: BodyRect): number {
+  const bodyHeight = body.bottom - body.top;
+  const mechanicalEnd = body.top + bodyHeight * (MECHANICAL_TOP_GAP_RATIO + MECHANICAL_HEIGHT_RATIO);
+  return (mechanicalEnd + body.bottom) / 2 - LABEL_HEIGHT_DP / 2;
+}
+
+/** Etiket metninin tahmini uzunluğu (dp): harf sayısı × harf genişliği + boşluk. */
+export function labelLength(label: string): number {
+  return label.length * LABEL_CHAR_WIDTH_DP + LABEL_PADDING_DP;
+}
+
+/**
+ * Mekanik etiketinin yönü (§3g-3 düzeltmesi): kutunun GENİŞLİĞİNE yatay
+ * sığıyorsa `'horizontal'`; sığmıyorsa −90° döndürülüp kutunun içinde
+ * ortalanır (`'vertical'`, aşağıdan yukarı okunur) — yeter ki kutu
+ * YÜKSEKLİĞİ metne yetsin; dikeyde de sığmıyorsa `'hidden'` (kesik ya da
+ * taşan metin olmaz).
+ */
+export type LabelOrientation = 'horizontal' | 'vertical' | 'hidden';
+
+export function labelOrientation(label: string, boxWidth: number, boxHeight: number): LabelOrientation {
+  const length = labelLength(label);
+  if (length <= boxWidth) return 'horizontal';
+  if (length <= boxHeight && LABEL_HEIGHT_DP <= boxWidth) return 'vertical';
+  return 'hidden';
+}
+
 /**
  * Şekil etiketi `space` genişliğe sığar mı (§3g-2, "şekil etiketleri"): sığmıyorsa
  * ETİKET GÖSTERİLMEZ — kesilmiş ya da komşuya taşan metin olmaz. Ölçü yazı
  * tipinden değil harf sayısından tahmin edilir (saf, test edilebilir).
  */
 export function labelFits(label: string, space: number): boolean {
-  return label.length * LABEL_CHAR_WIDTH_DP + LABEL_PADDING_DP <= space;
+  return labelLength(label) <= space;
 }
 
 /**
@@ -228,7 +265,7 @@ export function productLayerPlacements(
         type: 'tul',
         shape: 'panel',
         hasRustik: false,
-        labelSpace: bodyWidth,
+        labelTop: tulLabelTop(body),
         x: body.left,
         y: body.top,
         width: bodyWidth,
@@ -242,7 +279,7 @@ export function productLayerPlacements(
         shape: 'panel',
         side: layer.side,
         hasRustik: layer.hasRustik,
-        labelSpace: width,
+        labelTop: body.top + LABEL_TOP_OFFSET,
         x: layer.side === 'left' ? body.left : body.right - width,
         y: body.top,
         width,
@@ -256,7 +293,7 @@ export function productLayerPlacements(
         type: layer.type,
         shape: 'box',
         hasRustik: false,
-        labelSpace: slice.width,
+        labelTop: 0, // dikey/yatay yerleşim `ProductLayerLabels`te kutudan hesaplanır
         ...mechanicalBox(slice, body),
       });
     }
