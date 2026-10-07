@@ -246,6 +246,23 @@ Her parça, ölçü çipinin sığacağı bir en küçük çizim genişliği al�
 6. Seçim çerçevesi payı (`SELECTION_INSET_RATIO`) taban kutu genişliğinden
    hesaplanır, kutu büyüdükçe kalınlaşmaz.
 
+**3e-2 düzeltmesi (PM, cihazda ölçüldü, `69ba9b9` sonrası).** Madde 1'in
+`MIN_BOX_DP = 270` tabanı yanlıştı. SM-X210'da taban kutu ~412dp olduğu için
+pencere gereğinden ~1,5 kat geniş çıktı: 3 parça 1,63×, 5 parçalı D·C·D·C·D
+tuvale sığmadı (sağı ekran dışında, parça başı ~215px, çip ~70px). Yeni kural:
+
+- `windowWidthUnits(segmentCount, baseBoxDp) = max(1, (2 × HEIGHT_COLUMN_WIDTH + n × SLOT_DP) / baseBoxDp)`.
+  `baseBoxDp` o ekranın **gerçek** taban kutu genişliği (`clampWidth(screenWidth, LAYOUT.windowBox)`).
+  Fonksiyon saf kalır, ekran değeri parametre olarak girer. `MIN_BOX_DP` sabiti gider.
+- Bu fonksiyonu kullanan her yer (`nextWindowPosition`'a giden genişlikler,
+  geometri, `WindowFrame`) aynı `baseBoxDp`yi kullanır. Store'a gerekiyorsa
+  ekran değeri eylem parametresiyle girer, store dp sabiti tutmaz.
+- Beklenen (SM-X210, ~412dp taban): 3 parça → 1 (kutu değişmez), 5 parça →
+  ~1,53, tuvale sığar. Kaydedilen `canvasPosition` birimi değişmedi. Başka
+  çözünürlükte pencere genişliği biraz farklı çıkabilir, komşuya binerse
+  sürüklenir (madde 5'le aynı kabul).
+- `SLOT_DP = 95` değişmedi.
+
 **Bitiş şartı:** tsc + jest (yeni fonksiyonlar `windowWidthUnits`,
 `segmentDrawWidths`, `nextWindowPosition` geniş pencereyle testli) + emülatörde
 3 parça (kutu değişmedi), 5 parça (çipler çakışmıyor), 23 parça (şerit, tuval
