@@ -643,6 +643,13 @@ geometrisinden hesaplanır. Ek kural yok. Satır kutusu yüksekliğinde dikey
 "JALUZİ" ve not işareti sığıyor mu, bunu dev testte gösterir: `H0` en dar
 ekrandaki değerle, yani `windowBox.min` 270'ten hesaplanır.
 
+**5 — PM kararı (`9ffc5a9` sonrası).** En dar ekranda satır kutusu ≈ 49,5dp,
+dikey "JALUZİ" 52dp istiyor, sığmıyor. **Kabul, sabitler değişmez.** Satırlı
+düzende dikey etikete hiç düşülmüyor: cam aralığı en kalabalık satır ×
+`MECH_SLOT_DP` kadar genişlediği için yatay etiket her zaman sığıyor (testli).
+Dikey kural yalnızca güvenlik ağı olarak kalıyor. `TOTAL_ROW_HEIGHT = 30`
+dev tahmini, SM-X210'da ölçülecek. Yalnızca r ≥ 2 iken eklenen payı etkiliyor.
+
 **6. OLMAYACAK.** Satır sırasını elle değiştirme, satırlar için ayrı ölçü,
 mekaniği tuvalde sürükleme. Ustaya gidecek soru (aynı camda stor ve jaluzi
 birlikte mi takılıyor, yoksa ikisinden biri mi seçiliyor) bu turu **bloklamaz**.
