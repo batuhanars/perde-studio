@@ -9,11 +9,11 @@ import {
 
 const PADDING = { top: 10, right: 20, bottom: 15, left: 25 };
 const BOX_WIDTH = 100;
-const ASPECT_RATIO = 390 / 340; // gerçek LAYOUT.WINDOW_BOX_ASPECT_RATIO ile aynı oran
+const BOX_HEIGHT = 120; // harf şeridi dahil gerçek çerçeve yüksekliği (`windowFrameHeight`)
 
 describe('windowsContentSize', () => {
   it('pencere yokken yalnız iç boşluk kadar', () => {
-    expect(windowsContentSize([], BOX_WIDTH, ASPECT_RATIO, PADDING)).toEqual({
+    expect(windowsContentSize([], BOX_WIDTH, BOX_HEIGHT, PADDING)).toEqual({
       width: PADDING.left + PADDING.right,
       height: PADDING.top + PADDING.bottom,
     });
@@ -21,11 +21,10 @@ describe('windowsContentSize', () => {
 
   it('tek pencere (0,0) — kutu + iç boşluk', () => {
     const windows = [{ id: 'w1', canvasPosition: { x: 0, y: 0 }, widthUnits: 1 }];
-    const boxHeight = BOX_WIDTH / ASPECT_RATIO;
 
-    expect(windowsContentSize(windows, BOX_WIDTH, ASPECT_RATIO, PADDING)).toEqual({
+    expect(windowsContentSize(windows, BOX_WIDTH, BOX_HEIGHT, PADDING)).toEqual({
       width: PADDING.left + BOX_WIDTH + PADDING.right,
-      height: PADDING.top + boxHeight + PADDING.bottom,
+      height: PADDING.top + BOX_HEIGHT + PADDING.bottom,
     });
   });
 
@@ -35,11 +34,10 @@ describe('windowsContentSize', () => {
       { id: 'w2', canvasPosition: { x: 2, y: 1.5 }, widthUnits: 1 }, // en sağda VE en altta
       { id: 'w3', canvasPosition: { x: 1, y: 0.5 }, widthUnits: 1 },
     ];
-    const boxHeight = BOX_WIDTH / ASPECT_RATIO;
 
-    expect(windowsContentSize(windows, BOX_WIDTH, ASPECT_RATIO, PADDING)).toEqual({
+    expect(windowsContentSize(windows, BOX_WIDTH, BOX_HEIGHT, PADDING)).toEqual({
       width: PADDING.left + 3 * BOX_WIDTH + PADDING.right, // w2: x=2 + kutu genişliği 1 = 3
-      height: PADDING.top + 1.5 * BOX_WIDTH + boxHeight + PADDING.bottom,
+      height: PADDING.top + 1.5 * BOX_WIDTH + BOX_HEIGHT + PADDING.bottom,
     });
   });
 });
@@ -67,13 +65,13 @@ describe('hitTestWindow', () => {
   it('kutunun içindeki nokta pencere id\'sini döner', () => {
     const insidePoint = { x: PADDING.left + 10, y: PADDING.top + 10 };
 
-    expect(hitTestWindow(insidePoint, identityViewport, padding, BOX_WIDTH, ASPECT_RATIO, windows, null)).toBe('w1');
+    expect(hitTestWindow(insidePoint, identityViewport, padding, BOX_WIDTH, BOX_HEIGHT, windows, null)).toBe('w1');
   });
 
   it('boş alandaki nokta null döner', () => {
     const outsidePoint = { x: PADDING.left + BOX_WIDTH + 500, y: PADDING.top + 10 };
 
-    expect(hitTestWindow(outsidePoint, identityViewport, padding, BOX_WIDTH, ASPECT_RATIO, windows, null)).toBeNull();
+    expect(hitTestWindow(outsidePoint, identityViewport, padding, BOX_WIDTH, BOX_HEIGHT, windows, null)).toBeNull();
   });
 
   it('zoom/kaydırma dönüşümü tersine çevrilerek doğru pencere bulunur', () => {
@@ -83,7 +81,7 @@ describe('hitTestWindow', () => {
     const worldPoint = { x: PADDING.left + 10, y: PADDING.top + 10 }; // pencerenin içinde
     const screenPoint = { x: viewport.x + viewport.scale * worldPoint.x, y: viewport.y + viewport.scale * worldPoint.y };
 
-    expect(hitTestWindow(screenPoint, viewport, padding, BOX_WIDTH, ASPECT_RATIO, windows, null)).toBe('w1');
+    expect(hitTestWindow(screenPoint, viewport, padding, BOX_WIDTH, BOX_HEIGHT, windows, null)).toBe('w1');
   });
 
   it('çakışan pencerelerde SEÇİLİ olan kazanır', () => {
@@ -93,7 +91,7 @@ describe('hitTestWindow', () => {
     ];
     const insidePoint = { x: PADDING.left + 10, y: PADDING.top + 10 };
 
-    expect(hitTestWindow(insidePoint, identityViewport, padding, BOX_WIDTH, ASPECT_RATIO, overlapping, 'w2')).toBe(
+    expect(hitTestWindow(insidePoint, identityViewport, padding, BOX_WIDTH, BOX_HEIGHT, overlapping, 'w2')).toBe(
       'w2'
     );
   });
@@ -105,7 +103,7 @@ describe('hitTestWindow', () => {
     ];
     const insidePoint = { x: PADDING.left + 10, y: PADDING.top + 10 };
 
-    expect(hitTestWindow(insidePoint, identityViewport, padding, BOX_WIDTH, ASPECT_RATIO, overlapping, null)).toBe(
+    expect(hitTestWindow(insidePoint, identityViewport, padding, BOX_WIDTH, BOX_HEIGHT, overlapping, null)).toBe(
       'w1'
     );
   });
@@ -113,7 +111,7 @@ describe('hitTestWindow', () => {
   it('pencere yokken her zaman null', () => {
     const insidePoint = { x: PADDING.left + 10, y: PADDING.top + 10 };
 
-    expect(hitTestWindow(insidePoint, identityViewport, padding, BOX_WIDTH, ASPECT_RATIO, [], null)).toBeNull();
+    expect(hitTestWindow(insidePoint, identityViewport, padding, BOX_WIDTH, BOX_HEIGHT, [], null)).toBeNull();
   });
 });
 
@@ -123,13 +121,12 @@ describe('windowWorldBox', () => {
 
   it('seçim payını dört yöne de ekler', () => {
     const win = { id: 'w1', canvasPosition: { x: 1, y: 2 }, widthUnits: 1 };
-    const boxHeight = BOX_WIDTH / ASPECT_RATIO;
 
-    expect(windowWorldBox(win, BOX_WIDTH, ASPECT_RATIO, padding, inset)).toEqual({
+    expect(windowWorldBox(win, BOX_WIDTH, BOX_HEIGHT, padding, inset)).toEqual({
       left: padding.left + BOX_WIDTH - inset.left,
       top: padding.top + 2 * BOX_WIDTH - inset.top,
       right: padding.left + BOX_WIDTH + BOX_WIDTH + inset.right,
-      bottom: padding.top + 2 * BOX_WIDTH + boxHeight + inset.bottom,
+      bottom: padding.top + 2 * BOX_WIDTH + BOX_HEIGHT + inset.bottom,
     });
   });
 });
@@ -214,25 +211,36 @@ describe('geniş pencere (§3e-2) — kutu genişliği pencereye göre', () => {
   const wide = { id: 'w', canvasPosition: { x: 1, y: 0 }, widthUnits: 3 };
 
   it('windowsContentSize en sağ kenarı pencerenin kendi genişliğiyle hesaplar, yükseklik taban kutunun', () => {
-    const size = windowsContentSize([wide], BOX_WIDTH, ASPECT_RATIO, PADDING);
+    const size = windowsContentSize([wide], BOX_WIDTH, BOX_HEIGHT, PADDING);
 
     expect(size.width).toBe(PADDING.left + 4 * BOX_WIDTH + PADDING.right);
-    expect(size.height).toBe(PADDING.top + BOX_WIDTH / ASPECT_RATIO + PADDING.bottom);
+    expect(size.height).toBe(PADDING.top + BOX_HEIGHT + PADDING.bottom);
   });
 
   it('hitTestWindow kutunun geniş kısmında da isabet eder, ötesinde etmez', () => {
     const viewport = { scale: 1, x: 0, y: 0 };
     const at = (unitX: number) => ({ x: PADDING.left + unitX * BOX_WIDTH, y: PADDING.top + 10 });
 
-    expect(hitTestWindow(at(3.9), viewport, PADDING, BOX_WIDTH, ASPECT_RATIO, [wide], null)).toBe('w');
-    expect(hitTestWindow(at(4.1), viewport, PADDING, BOX_WIDTH, ASPECT_RATIO, [wide], null)).toBeNull();
+    expect(hitTestWindow(at(3.9), viewport, PADDING, BOX_WIDTH, BOX_HEIGHT, [wide], null)).toBe('w');
+    expect(hitTestWindow(at(4.1), viewport, PADDING, BOX_WIDTH, BOX_HEIGHT, [wide], null)).toBeNull();
   });
 
   it('windowWorldBox sağ kenarı pencerenin genişliğiyle verir', () => {
-    const box = windowWorldBox(wide, BOX_WIDTH, ASPECT_RATIO, PADDING, { top: 0, right: 5, bottom: 0, left: 0 });
+    const box = windowWorldBox(wide, BOX_WIDTH, BOX_HEIGHT, PADDING, { top: 0, right: 5, bottom: 0, left: 0 });
 
     expect(box.left).toBe(PADDING.left + BOX_WIDTH);
     expect(box.right).toBe(PADDING.left + BOX_WIDTH + 3 * BOX_WIDTH + 5);
+  });
+});
+
+describe('pencerenin gerçek yüksekliği (harf şeridi dahil)', () => {
+  it('hitTestWindow alt kenardan 8dp içerideki noktada pencereyi bulur, alt kenarın dışında bulmaz', () => {
+    const viewport = { scale: 1, x: 0, y: 0 };
+    const win = [{ id: 'w', canvasPosition: { x: 0, y: 0 }, widthUnits: 1 }];
+    const x = PADDING.left + 10;
+
+    expect(hitTestWindow({ x, y: PADDING.top + BOX_HEIGHT - 8 }, viewport, PADDING, BOX_WIDTH, BOX_HEIGHT, win, null)).toBe('w');
+    expect(hitTestWindow({ x, y: PADDING.top + BOX_HEIGHT + 8 }, viewport, PADDING, BOX_WIDTH, BOX_HEIGHT, win, null)).toBeNull();
   });
 });
 

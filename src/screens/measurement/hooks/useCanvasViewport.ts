@@ -1,7 +1,8 @@
 import { type MutableRefObject, useCallback, useMemo, useRef } from 'react';
 import { Animated, PanResponder } from 'react-native';
 
-import { SELECTION_INSET_RATIO, WINDOW_BOX_ASPECT_RATIO } from '../../../theme/layout';
+import { SELECTION_INSET_RATIO } from '../../../theme/layout';
+import { windowFrameHeight } from '../../../theme/windowWidth';
 import {
   type CanvasPoint,
   hitTestWindow,
@@ -246,7 +247,7 @@ export function useCanvasViewport({
                   viewport.current,
                   paddingRef.current,
                   boxWidthRef.current,
-                  WINDOW_BOX_ASPECT_RATIO,
+                  windowFrameHeight(boxWidthRef.current),
                   windowsRef.current,
                   selectedId
                 )
@@ -363,7 +364,7 @@ export function useCanvasViewport({
     const { width: contentWidth, height: contentHeight } = windowsContentSize(
       windowsRef.current,
       boxWidthRef.current,
-      WINDOW_BOX_ASPECT_RATIO,
+      windowFrameHeight(boxWidthRef.current),
       paddingRef.current
     );
     if (contentWidth <= 0 || contentHeight <= 0) {
@@ -396,7 +397,7 @@ export function useCanvasViewport({
     const worldBox = windowWorldBox(
       win,
       boxWidthRef.current,
-      WINDOW_BOX_ASPECT_RATIO,
+      windowFrameHeight(boxWidthRef.current),
       paddingRef.current,
       selectionInset
     );

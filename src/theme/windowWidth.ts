@@ -8,6 +8,25 @@
  * "çip ne kadar yer kaplar" bilgisi tek yerde dursun.
  */
 
+import { WINDOW_BOX_ASPECT_RATIO } from './layout';
+
+/**
+ * Parça çipinin üstündeki "D" / "C" harfi için ayrılan şerit (§3g-2/3), küçük
+ * etiket yazısının (12dp) satır yüksekliği. Şerit çerçeve yüksekliğine EKLENİR
+ * (gövde küçülmesin) — `windowFrameHeight` bunu içerir.
+ */
+export const LETTER_ROW_HEIGHT = 16;
+
+/**
+ * Pencere çerçevesinin GERÇEK yüksekliği (dp): taban kutu genişliğinin oranı +
+ * harf şeridi. `WindowFrame` çizimi ve tuval geometrisi (hit test, içerik
+ * boyutu, görünüme getirme) AYNI fonksiyonu kullanır — yükseklik iki yerde ayrı
+ * hesaplanmaz. Yükseklik genişlikle (parça sayısıyla) büyümez, §3e-2.
+ */
+export function windowFrameHeight(baseBoxDp: number): number {
+  return baseBoxDp / WINDOW_BOX_ASPECT_RATIO + LETTER_ROW_HEIGHT;
+}
+
 /** Çipin alt sınır genişliği (tasarım satır 116: `min-width:52px`). */
 export const CHIP_MIN_WIDTH = 52;
 

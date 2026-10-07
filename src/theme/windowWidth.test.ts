@@ -1,4 +1,5 @@
-import { HEIGHT_COLUMN_WIDTH, SLOT_DP, windowWidthUnits } from './windowWidth';
+import { WINDOW_BOX_ASPECT_RATIO } from './layout';
+import { HEIGHT_COLUMN_WIDTH, LETTER_ROW_HEIGHT, SLOT_DP, windowFrameHeight, windowWidthUnits } from './windowWidth';
 
 const BASE = 412; // SM-X210 taban kutusu
 
@@ -39,5 +40,11 @@ describe('windowWidthUnits (§3e-2 düzeltmesi: gerçek taban kutuya göre)', ()
   it('negatif sayı ve ölçülmemiş (0) taban güvenli', () => {
     expect(windowWidthUnits(-2, BASE)).toBe(1);
     expect(windowWidthUnits(5, 0)).toBe(1);
+  });
+});
+
+describe('windowFrameHeight', () => {
+  it('taban kutu oranı + harf şeridi; parça sayısına bağlı değil', () => {
+    expect(windowFrameHeight(390)).toBeCloseTo(390 / WINDOW_BOX_ASPECT_RATIO + LETTER_ROW_HEIGHT);
   });
 });

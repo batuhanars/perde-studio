@@ -7,8 +7,8 @@ import { AppText } from '../../../components/ui/AppText';
 import { formatMeasurement, segmentDisplayWeights, segmentLabel, segmentLetter, totalWidth } from '../../../domain/measurement';
 import { productLayerLabels } from '../../../domain/product';
 import type { CurtainSide, Window } from '../../../domain/types';
-import { SELECTION_INSET_RATIO, TOUCH, WINDOW_BOX_ASPECT_RATIO } from '../../../theme/layout';
-import { HEIGHT_COLUMN_WIDTH, SLOT_DP, windowWidthUnits } from '../../../theme/windowWidth';
+import { SELECTION_INSET_RATIO, TOUCH } from '../../../theme/layout';
+import { HEIGHT_COLUMN_WIDTH, LETTER_ROW_HEIGHT, SLOT_DP, windowFrameHeight, windowWidthUnits } from '../../../theme/windowWidth';
 import { SKIA_COLORS } from '../../../theme/skiaColors';
 import { HeightColumn } from './HeightColumn';
 import { MeasurementChip } from './MeasurementChip';
@@ -56,12 +56,6 @@ interface WindowFrameProps {
  */
 const NUMBER_ROW_HEIGHT = 56;
 
-/**
- * Parça çipinin üstündeki "D" / "C" harfi için ayrılan şerit (§3g-2/3). Şerit
- * sayı satırına EKLENİR ve çerçeve yüksekliği de aynı kadar artar — pencere
- * gövdesi küçülmez. Küçük etiket yazısının (12dp) satır yüksekliği.
- */
-const LETTER_ROW_HEIGHT = 16;
 
 /**
  * Tek pencerenin ölçekli çizimi (F0-4, F0-5, F0-6, F0-10 — contract §7e).
@@ -123,7 +117,7 @@ export function WindowFrame({
   // (§3e-2). Sütunlar oranla bölünmüyor: içlerinde 44dp'lik dokunma hedefi
   // var (bkz. HEIGHT_COLUMN_WIDTH).
   const frameWidth = boxWidth * windowWidthUnits(win.widthSegments.length, boxWidth);
-  const frameHeight = boxWidth / WINDOW_BOX_ASPECT_RATIO + LETTER_ROW_HEIGHT;
+  const frameHeight = windowFrameHeight(boxWidth);
   const drawWidth = Math.max(frameWidth - 2 * HEIGHT_COLUMN_WIDTH, 0);
 
   // Her parçanın piksel aralığı (sol kenar + genişlik) — Canvas'ın

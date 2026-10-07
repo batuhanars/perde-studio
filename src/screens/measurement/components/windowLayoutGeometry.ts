@@ -57,14 +57,13 @@ export function pageToViewPoint(pagePoint: CanvasPoint, viewOrigin: CanvasPoint)
 export function windowsContentSize(
   windows: readonly PositionedWindow[],
   boxWidth: number,
-  boxAspectRatio: number,
+  boxHeight: number,
   padding: { top: number; right: number; bottom: number; left: number }
 ): { width: number; height: number } {
   if (windows.length === 0) {
     return { width: padding.left + padding.right, height: padding.top + padding.bottom };
   }
 
-  const boxHeight = boxWidth / boxAspectRatio;
   const maxRightUnits = Math.max(...windows.map((win) => win.canvasPosition.x + win.widthUnits));
   const maxBottomUnits = Math.max(...windows.map((win) => win.canvasPosition.y));
 
@@ -96,7 +95,7 @@ export function hitTestWindow(
   viewport: ViewportTransform,
   padding: { top: number; left: number },
   boxWidth: number,
-  boxAspectRatio: number,
+  boxHeight: number,
   windows: readonly PositionedWindow[],
   selectedWindowId: string | null
 ): string | null {
@@ -107,8 +106,8 @@ export function hitTestWindow(
 
   const unitX = (worldX - padding.left) / boxWidth;
   const unitY = (worldY - padding.top) / boxWidth;
-  // Yükseklik genişlikle büyümez: taban kutununki (§3e-2).
-  const boxHeightUnits = 1 / boxAspectRatio;
+  // Yükseklik genişlikle büyümez (§3e-2); harf şeridi dahil gerçek çerçeve yüksekliği.
+  const boxHeightUnits = boxHeight / boxWidth;
 
   let fallback: string | null = null;
   for (const win of windows) {
@@ -144,11 +143,10 @@ export interface EdgeInset {
 export function windowWorldBox(
   win: PositionedWindow,
   boxWidth: number,
-  boxAspectRatio: number,
+  boxHeight: number,
   padding: { top: number; left: number },
   selectionInset: EdgeInset
 ): { left: number; top: number; right: number; bottom: number } {
-  const boxHeight = boxWidth / boxAspectRatio;
   const left = padding.left + win.canvasPosition.x * boxWidth;
   const top = padding.top + win.canvasPosition.y * boxWidth;
 
