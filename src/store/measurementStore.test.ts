@@ -1,6 +1,7 @@
 import { Keyboard } from 'react-native';
 
 import { totalWidth } from '../domain/measurement';
+import { windowWidthUnits } from '../theme/windowWidth';
 import { useMeasurementStore } from './measurementStore';
 
 /** Her testten önce depoyu temiz duruma döndürür — Zustand store'u modül tekil (singleton). */
@@ -508,7 +509,8 @@ describe('measurementStore', () => {
 
     const windows = useMeasurementStore.getState().rooms[0].windows;
     expect(windows[0].canvasPosition).toEqual({ x: 0, y: 0 });
-    expect(windows[1].canvasPosition).toEqual({ x: 1 + 96 / 390, y: 0 });
+    // 3 parçalı pencere taban kutudan geniş (§3e-2): komşu onun KENDİ genişliğinin sağına düşer.
+    expect(windows[1].canvasPosition).toEqual({ x: windowWidthUnits(3) + 96 / 390, y: 0 });
   });
 
   it('moveWindow konumu yazar', () => {

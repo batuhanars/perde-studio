@@ -5,20 +5,7 @@ import { formatMeasurement } from '../../../domain/measurement';
 import type { Measurement } from '../../../domain/types';
 import { CHIP_COLORS } from '../../../theme/chipColors';
 import { TOUCH } from '../../../theme/layout';
-
-/** Kutunun alt sınır genişliği (tasarım satır 116: `min-width:52px`). */
-export const CHIP_MIN_WIDTH = 52;
-
-/**
- * Seçim halkasının kutunun her iki yanında kapladığı ek genişlik: 2px kenar +
- * 2px iç boşluk (`border-2 p-0.5`), iki yan için toplam 8. Halka seçili
- * olmayan kutuda da SAYDAM olarak çizilir (yer değiştirmesin diye), bu yüzden
- * her zaman yer kaplar — yerleşim hesabı yapan taraf bunu eklemek zorunda.
- */
-export const CHIP_RING_WIDTH = 8;
-
-/** Kutunun halkasıyla birlikte kapladığı en küçük genişlik. */
-export const CHIP_MIN_OUTER_WIDTH = CHIP_MIN_WIDTH + CHIP_RING_WIDTH;
+import { CHIP_MIN_WIDTH } from '../../../theme/windowWidth';
 
 /** Vurgu şeridinin kalınlığı (tasarım satır 116/149: `3px solid #7FB6B0`). */
 const ACCENT_THICKNESS = 3;

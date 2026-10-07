@@ -4,25 +4,8 @@ import { Pressable, View } from 'react-native';
 import type { Rect } from '../../../components/shared/keypadPosition';
 import type { CurtainSide, Measurement } from '../../../domain/types';
 import { TOUCH } from '../../../theme/layout';
-import { CHIP_MIN_OUTER_WIDTH, MeasurementChip } from './MeasurementChip';
-
-/** Pencere gövdesinin kenarıyla cetvel çizgisi arası (tasarım satır 148: `right:-62px` → +11). */
-const EDGE_GAP = 11;
-/** Cetvel çizgisi kalınlığı (tasarım satır 149: `width:1px`). */
-const RULER_WIDTH = 1;
-/** Cetvel çizgisiyle kutu arası (tasarım satır 148: `gap:6px`). */
-const RULER_GAP = 6;
-
-/**
- * Tek bir yükseklik sütununun toplam genişliği — `WindowFrame` çizim alanını
- * buna göre ayırır (sol ve sağ için birer tane).
- *
- * **Oran değil sabit dp:** içinde F0-10'un en az 44dp'lik dokunma hedefi var;
- * parmak ucu boyutu ekran genişliğiyle küçülmez. `TOUCH` sabitleriyle aynı
- * sınıf. Kutuyu çizen `MeasurementChip` olduğu için genişliği de oradan
- * geliyor, burada ikinci kez yazılmıyor.
- */
-export const HEIGHT_COLUMN_WIDTH = EDGE_GAP + RULER_WIDTH + RULER_GAP + CHIP_MIN_OUTER_WIDTH;
+import { HEIGHT_EDGE_GAP, HEIGHT_RULER_GAP, HEIGHT_RULER_WIDTH } from '../../../theme/windowWidth';
+import { MeasurementChip } from './MeasurementChip';
 
 interface HeightColumnProps {
   /** Pencerenin hangi kenarında durduğu; cetvel çizgisi gövdeye bakan yanda. */
@@ -71,7 +54,7 @@ export function HeightColumn({ side, value, bodyHeight, editing, onSelect }: Hei
     });
   }
 
-  const ruler = <View style={{ width: RULER_WIDTH, height: bodyHeight }} className="bg-dashed-line" />;
+  const ruler = <View style={{ width: HEIGHT_RULER_WIDTH, height: bodyHeight }} className="bg-dashed-line" />;
   const chip = (
     <Pressable
       ref={chipRef}
@@ -83,13 +66,13 @@ export function HeightColumn({ side, value, bodyHeight, editing, onSelect }: Hei
   );
 
   return side === 'right' ? (
-    <View style={{ height: bodyHeight, flexDirection: 'row', marginLeft: EDGE_GAP }}>
+    <View style={{ height: bodyHeight, flexDirection: 'row', marginLeft: HEIGHT_EDGE_GAP }}>
       {ruler}
-      <View style={{ marginLeft: RULER_GAP, height: bodyHeight }}>{chip}</View>
+      <View style={{ marginLeft: HEIGHT_RULER_GAP, height: bodyHeight }}>{chip}</View>
     </View>
   ) : (
-    <View style={{ height: bodyHeight, flexDirection: 'row', marginRight: EDGE_GAP }}>
-      <View style={{ marginRight: RULER_GAP, height: bodyHeight }}>{chip}</View>
+    <View style={{ height: bodyHeight, flexDirection: 'row', marginRight: HEIGHT_EDGE_GAP }}>
+      <View style={{ marginRight: HEIGHT_RULER_GAP, height: bodyHeight }}>{chip}</View>
       {ruler}
     </View>
   );

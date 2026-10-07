@@ -20,6 +20,8 @@ export interface ViewportTransform {
 export interface PositionedWindow {
   id: string;
   canvasPosition: CanvasPoint;
+  /** Kutunun `canvasPosition` birimindeki genişliği (`windowWidthUnits`, §3e-2) — pencereden pencereye değişir. */
+  widthUnits: number;
 }
 
 /**
@@ -35,9 +37,6 @@ export interface PositionedWindow {
 export function pageToViewPoint(pagePoint: CanvasPoint, viewOrigin: CanvasPoint): CanvasPoint {
   return { x: pagePoint.x - viewOrigin.x, y: pagePoint.y - viewOrigin.y };
 }
-
-/** Bir pencere kutusunun genişliği, `canvasPosition` biriminde — her zaman `1` (kutular ölçeklenmiyor). */
-const BOX_WIDTH_UNITS = 1;
 
 /**
  * Seçili pencerenin/boş tuvalin gerçek piksel boyutunu hesaplar — "SIĞDIR"
@@ -66,7 +65,7 @@ export function windowsContentSize(
   }
 
   const boxHeight = boxWidth / boxAspectRatio;
-  const maxRightUnits = Math.max(...windows.map((win) => win.canvasPosition.x + BOX_WIDTH_UNITS));
+  const maxRightUnits = Math.max(...windows.map((win) => win.canvasPosition.x + win.widthUnits));
   const maxBottomUnits = Math.max(...windows.map((win) => win.canvasPosition.y));
 
   return {
@@ -108,11 +107,12 @@ export function hitTestWindow(
 
   const unitX = (worldX - padding.left) / boxWidth;
   const unitY = (worldY - padding.top) / boxWidth;
-  const boxHeightUnits = BOX_WIDTH_UNITS / boxAspectRatio;
+  // Yükseklik genişlikle büyümez: taban kutununki (§3e-2).
+  const boxHeightUnits = 1 / boxAspectRatio;
 
   let fallback: string | null = null;
   for (const win of windows) {
-    const withinX = unitX >= win.canvasPosition.x && unitX <= win.canvasPosition.x + BOX_WIDTH_UNITS;
+    const withinX = unitX >= win.canvasPosition.x && unitX <= win.canvasPosition.x + win.widthUnits;
     const withinY = unitY >= win.canvasPosition.y && unitY <= win.canvasPosition.y + boxHeightUnits;
     if (!withinX || !withinY) continue;
 
@@ -155,7 +155,7 @@ export function windowWorldBox(
   return {
     left: left - selectionInset.left,
     top: top - selectionInset.top,
-    right: left + BOX_WIDTH_UNITS * boxWidth + selectionInset.right,
+    right: left + win.widthUnits * boxWidth + selectionInset.right,
     bottom: top + boxHeight + selectionInset.bottom,
   };
 }
@@ -200,4 +200,45 @@ export function scrollToRevealWindow(
     x: axis(worldBox.left, worldBox.right, view.width, viewport.x),
     y: axis(worldBox.top, worldBox.bottom, view.height, viewport.y),
   };
+}
+
+/**
+ * Parçaların tuvaldeki çizim genişlikleri (§3e-2): önce `weights` oranında
+ * dağıtılır; `minWidth`in altında kalan parça `minWidth`e çekilir, kalan
+ * genişlik diğer parçalara yine orantılı dağıtılır — gerekirse tekrarlanır.
+ * Toplam `drawWidth`e eşittir. Oran yalnız çok dar parçada bozulur (F0-5'in
+ * sapması bu kadar).
+ *
+ * Sınır durumları: `minWidth × n > drawWidth` ise hepsi eşit bölünür (en
+ * küçük genişlik sağlanamaz); toplam ağırlık `0` ise (hepsi `0`) eşit bölünür;
+ * boş liste boş döner.
+ */
+export function segmentDrawWidths(weights: readonly number[], drawWidth: number, minWidth: number): number[] {
+  const count = weights.length;
+  if (count === 0) return [];
+  if (drawWidth <= 0) return weights.map(() => 0);
+  if (minWidth * count >= drawWidth) return weights.map(() => drawWidth / count);
+
+  const widths = new Array<number>(count).fill(0);
+  const pinned = new Array<boolean>(count).fill(false);
+
+  // Her turda en az bir parça sabitlenir, en fazla `count` tur.
+  for (let round = 0; round <= count; round += 1) {
+    const free = weights.map((_, index) => index).filter((index) => !pinned[index]);
+    const pinnedCount = count - free.length;
+    const available = drawWidth - pinnedCount * minWidth;
+    const freeWeight = free.reduce((sum, index) => sum + weights[index], 0);
+
+    let changed = false;
+    for (const index of free) {
+      widths[index] = freeWeight > 0 ? (weights[index] / freeWeight) * available : available / free.length;
+      if (widths[index] < minWidth) {
+        pinned[index] = true;
+        changed = true;
+      }
+    }
+    if (!changed) break;
+  }
+
+  return widths.map((width, index) => (pinned[index] ? minWidth : width));
 }

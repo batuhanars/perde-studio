@@ -2,6 +2,7 @@ import {
   hitTestWindow,
   pageToViewPoint,
   scrollToRevealWindow,
+  segmentDrawWidths,
   windowsContentSize,
   windowWorldBox,
 } from './windowLayoutGeometry';
@@ -19,7 +20,7 @@ describe('windowsContentSize', () => {
   });
 
   it('tek pencere (0,0) — kutu + iç boşluk', () => {
-    const windows = [{ id: 'w1', canvasPosition: { x: 0, y: 0 } }];
+    const windows = [{ id: 'w1', canvasPosition: { x: 0, y: 0 }, widthUnits: 1 }];
     const boxHeight = BOX_WIDTH / ASPECT_RATIO;
 
     expect(windowsContentSize(windows, BOX_WIDTH, ASPECT_RATIO, PADDING)).toEqual({
@@ -30,9 +31,9 @@ describe('windowsContentSize', () => {
 
   it('birden çok pencere — en sağdaki/en alttaki genişliği/yüksekliği belirler', () => {
     const windows = [
-      { id: 'w1', canvasPosition: { x: 0, y: 0 } },
-      { id: 'w2', canvasPosition: { x: 2, y: 1.5 } }, // en sağda VE en altta
-      { id: 'w3', canvasPosition: { x: 1, y: 0.5 } },
+      { id: 'w1', canvasPosition: { x: 0, y: 0 }, widthUnits: 1 },
+      { id: 'w2', canvasPosition: { x: 2, y: 1.5 }, widthUnits: 1 }, // en sağda VE en altta
+      { id: 'w3', canvasPosition: { x: 1, y: 0.5 }, widthUnits: 1 },
     ];
     const boxHeight = BOX_WIDTH / ASPECT_RATIO;
 
@@ -59,7 +60,7 @@ describe('pageToViewPoint', () => {
 });
 
 describe('hitTestWindow', () => {
-  const windows = [{ id: 'w1', canvasPosition: { x: 0, y: 0 } }];
+  const windows = [{ id: 'w1', canvasPosition: { x: 0, y: 0 }, widthUnits: 1 }];
   const identityViewport = { scale: 1, x: 0, y: 0 };
   const padding = { top: PADDING.top, left: PADDING.left };
 
@@ -87,8 +88,8 @@ describe('hitTestWindow', () => {
 
   it('çakışan pencerelerde SEÇİLİ olan kazanır', () => {
     const overlapping = [
-      { id: 'w1', canvasPosition: { x: 0, y: 0 } },
-      { id: 'w2', canvasPosition: { x: 0, y: 0 } }, // aynı konumda, sürükleyip üst üste bindirilmiş
+      { id: 'w1', canvasPosition: { x: 0, y: 0 }, widthUnits: 1 },
+      { id: 'w2', canvasPosition: { x: 0, y: 0 }, widthUnits: 1 }, // aynı konumda, sürükleyip üst üste bindirilmiş
     ];
     const insidePoint = { x: PADDING.left + 10, y: PADDING.top + 10 };
 
@@ -99,8 +100,8 @@ describe('hitTestWindow', () => {
 
   it('çakışma var ama seçili yoksa dizideki İLK eşleşen döner', () => {
     const overlapping = [
-      { id: 'w1', canvasPosition: { x: 0, y: 0 } },
-      { id: 'w2', canvasPosition: { x: 0, y: 0 } },
+      { id: 'w1', canvasPosition: { x: 0, y: 0 }, widthUnits: 1 },
+      { id: 'w2', canvasPosition: { x: 0, y: 0 }, widthUnits: 1 },
     ];
     const insidePoint = { x: PADDING.left + 10, y: PADDING.top + 10 };
 
@@ -121,7 +122,7 @@ describe('windowWorldBox', () => {
   const inset = { top: 40, right: 20, bottom: 30, left: 20 };
 
   it('seçim payını dört yöne de ekler', () => {
-    const win = { id: 'w1', canvasPosition: { x: 1, y: 2 } };
+    const win = { id: 'w1', canvasPosition: { x: 1, y: 2 }, widthUnits: 1 };
     const boxHeight = BOX_WIDTH / ASPECT_RATIO;
 
     expect(windowWorldBox(win, BOX_WIDTH, ASPECT_RATIO, padding, inset)).toEqual({
@@ -206,5 +207,77 @@ describe('scrollToRevealWindow', () => {
     const result = scrollToRevealWindow(box, viewport, VIEW);
 
     expect(result.scale).toBe(1.5);
+  });
+});
+
+describe('geniş pencere (§3e-2) — kutu genişliği pencereye göre', () => {
+  const wide = { id: 'w', canvasPosition: { x: 1, y: 0 }, widthUnits: 3 };
+
+  it('windowsContentSize en sağ kenarı pencerenin kendi genişliğiyle hesaplar, yükseklik taban kutunun', () => {
+    const size = windowsContentSize([wide], BOX_WIDTH, ASPECT_RATIO, PADDING);
+
+    expect(size.width).toBe(PADDING.left + 4 * BOX_WIDTH + PADDING.right);
+    expect(size.height).toBe(PADDING.top + BOX_WIDTH / ASPECT_RATIO + PADDING.bottom);
+  });
+
+  it('hitTestWindow kutunun geniş kısmında da isabet eder, ötesinde etmez', () => {
+    const viewport = { scale: 1, x: 0, y: 0 };
+    const at = (unitX: number) => ({ x: PADDING.left + unitX * BOX_WIDTH, y: PADDING.top + 10 });
+
+    expect(hitTestWindow(at(3.9), viewport, PADDING, BOX_WIDTH, ASPECT_RATIO, [wide], null)).toBe('w');
+    expect(hitTestWindow(at(4.1), viewport, PADDING, BOX_WIDTH, ASPECT_RATIO, [wide], null)).toBeNull();
+  });
+
+  it('windowWorldBox sağ kenarı pencerenin genişliğiyle verir', () => {
+    const box = windowWorldBox(wide, BOX_WIDTH, ASPECT_RATIO, PADDING, { top: 0, right: 5, bottom: 0, left: 0 });
+
+    expect(box.left).toBe(PADDING.left + BOX_WIDTH);
+    expect(box.right).toBe(PADDING.left + BOX_WIDTH + 3 * BOX_WIDTH + 5);
+  });
+});
+
+describe('segmentDrawWidths', () => {
+  const sum = (values: number[]) => values.reduce((a, b) => a + b, 0);
+
+  it('en küçük genişlik sorun değilse orantılı dağıtır', () => {
+    expect(segmentDrawWidths([40, 100, 40], 360, 10)).toEqual([80, 200, 80]);
+  });
+
+  it('en küçük genişliğin altındaki parçayı çeker, kalanı yine orantılı dağıtır', () => {
+    const widths = segmentDrawWidths([10, 100, 100], 300, 50);
+
+    expect(widths[0]).toBe(50);
+    expect(widths[1]).toBeCloseTo(125);
+    expect(widths[2]).toBeCloseTo(125);
+    expect(sum(widths)).toBeCloseTo(300);
+  });
+
+  it('çekme zinciri: yeniden dağıtım başka bir parçayı da altına düşürürse onu da çeker', () => {
+    const widths = segmentDrawWidths([1, 6, 100], 200, 60);
+
+    expect(widths[0]).toBe(60);
+    expect(widths[1]).toBe(60);
+    expect(widths[2]).toBeCloseTo(80);
+    expect(sum(widths)).toBeCloseTo(200);
+  });
+
+  it('toplam her zaman drawWidth', () => {
+    const widths = segmentDrawWidths([1, 2, 3, 50, 4, 5, 6], 700, 95);
+
+    expect(sum(widths)).toBeCloseTo(700);
+    expect(Math.min(...widths)).toBeGreaterThanOrEqual(95 - 1e-9);
+  });
+
+  it('en küçük genişlik sağlanamıyorsa eşit böler', () => {
+    expect(segmentDrawWidths([1, 10, 100], 90, 50)).toEqual([30, 30, 30]);
+  });
+
+  it('boş liste ve sıfır genişlik güvenli', () => {
+    expect(segmentDrawWidths([], 100, 10)).toEqual([]);
+    expect(segmentDrawWidths([1, 2], 0, 10)).toEqual([0, 0]);
+  });
+
+  it('tüm ağırlıklar 0 ise eşit böler', () => {
+    expect(segmentDrawWidths([0, 0], 100, 10)).toEqual([50, 50]);
   });
 });

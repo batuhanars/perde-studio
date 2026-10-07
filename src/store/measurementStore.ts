@@ -16,6 +16,7 @@ import type {
   WidthSegment,
 } from '../domain/types';
 import { createSegment, createWindow } from '../domain/window';
+import { windowWidthUnits } from '../theme/windowWidth';
 import { preserveIdentity, reindex } from '../lib/arrays';
 import { newId } from '../lib/id';
 import { nextNumberedName } from '../lib/numberedName';
@@ -729,7 +730,12 @@ export const useMeasurementStore = create<MeasurementStore>((set, get) => {
         orders: updateSelectedOrderRooms(state.orders, state.selectedOrderId, (rooms) =>
           rooms.map((room) => {
             if (room.id !== selectedId) return room;
-            const newWindow = createWindow(room.windows);
+            const newWindow = createWindow(
+              room.windows.map((win) => ({
+                canvasPosition: win.canvasPosition,
+                widthUnits: windowWidthUnits(win.widthSegments.length),
+              }))
+            );
             newWindowId = newWindow.id;
             return { ...room, windows: [...room.windows, newWindow] };
           })

@@ -6,7 +6,7 @@ describe('nextWindowPosition', () => {
   });
 
   it('tek pencereden sonra en sağına, tasarımın aralığıyla yerleşir', () => {
-    const existing = [{ canvasPosition: { x: 0, y: 0 } }];
+    const existing = [{ canvasPosition: { x: 0, y: 0 }, widthUnits: 1 }];
 
     expect(nextWindowPosition(existing)).toEqual({ x: 1 + 96 / 390, y: 0 });
   });
@@ -16,17 +16,29 @@ describe('nextWindowPosition', () => {
     // (G10f: sınır yok, çakışma engeli yok) — yeni pencere yine de en sağdaki
     // pencerenin sağına gitmeli, dizinin ikinci ögesinin değil.
     const existing = [
-      { canvasPosition: { x: 3, y: 0.5 } }, // dizide ilk ama en sağda
-      { canvasPosition: { x: -1, y: 2 } }, // dizide ikinci ama solda
+      { canvasPosition: { x: 3, y: 0.5 }, widthUnits: 1 }, // dizide ilk ama en sağda
+      { canvasPosition: { x: -1, y: 2 }, widthUnits: 1 }, // dizide ikinci ama solda
     ];
 
     expect(nextWindowPosition(existing)).toEqual({ x: 3 + 1 + 96 / 390, y: 0 });
   });
 
   it('y her zaman 0 — otomatik yerleşim yalnız yatay', () => {
-    const existing = [{ canvasPosition: { x: 5, y: 7.25 } }];
+    const existing = [{ canvasPosition: { x: 5, y: 7.25 }, widthUnits: 1 }];
 
     expect(nextWindowPosition(existing).y).toBe(0);
+  });
+});
+
+describe('nextWindowPosition — geniş pencere (§3e-2)', () => {
+  it('en sağdaki pencerenin KENDİ genişliğinin sağına yerleşir', () => {
+    const existing = [
+      { canvasPosition: { x: 0, y: 0 }, widthUnits: 3.5 },
+      { canvasPosition: { x: 1, y: 0 }, widthUnits: 1 },
+    ];
+
+    // sağ kenarlar: 3.5 ve 2 -> en sağı 3.5
+    expect(nextWindowPosition(existing)).toEqual({ x: 3.5 + 96 / 390, y: 0 });
   });
 });
 
@@ -46,7 +58,7 @@ describe('createWindow', () => {
   });
 
   it('sıra numarası mevcut pencere sayısından, konum nextWindowPosition ten gelir', () => {
-    const existing = [{ canvasPosition: { x: 0, y: 0 } }];
+    const existing = [{ canvasPosition: { x: 0, y: 0 }, widthUnits: 1 }];
     const win = createWindow(existing);
 
     expect(win.sortIndex).toBe(1);

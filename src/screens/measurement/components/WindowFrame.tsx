@@ -7,11 +7,13 @@ import { AppText } from '../../../components/ui/AppText';
 import { formatMeasurement, segmentDisplayWeights, totalWidth } from '../../../domain/measurement';
 import type { CurtainSide, Window } from '../../../domain/types';
 import { SELECTION_INSET_RATIO, TOUCH, WINDOW_BOX_ASPECT_RATIO } from '../../../theme/layout';
+import { HEIGHT_COLUMN_WIDTH, SLOT_DP, windowWidthUnits } from '../../../theme/windowWidth';
 import { SKIA_COLORS } from '../../../theme/skiaColors';
-import { HEIGHT_COLUMN_WIDTH, HeightColumn } from './HeightColumn';
+import { HeightColumn } from './HeightColumn';
 import { MeasurementChip } from './MeasurementChip';
 import { EDGE_STUB_HEIGHT, OUTLINE_STROKE, WindowOutline } from './WindowOutline';
 import { productLayerPlacements } from './productLayerGeometry';
+import { segmentDrawWidths } from './windowLayoutGeometry';
 import { ProductLayerLabels } from './ProductLayerLabels';
 import { ProductLayerShapes } from './ProductLayerShapes';
 import { WallFills } from './WallFills';
@@ -24,7 +26,12 @@ export type FieldTarget = { kind: 'width'; segmentId: string } | { kind: 'height
 
 interface WindowFrameProps {
   win: Window;
-  /** Kutunun hedef genişliği — `CanvasContent` `LAYOUT.windowBox` ile hesaplayıp geçirir. */
+  /**
+   * TABAN kutunun genişliği — `CanvasContent` `LAYOUT.windowBox` ile
+   * hesaplayıp geçirir. Pencerenin gerçek genişliği bunun `windowWidthUnits`
+   * katıdır (parça sayısıyla büyür, §3e-2); yükseklik ve seçim payı taban
+   * kutudan hesaplanır, genişlikle büyümez.
+   */
   boxWidth: number;
   /** Bu pencere sağ panelde gösterilmek üzere seçili mi (G5a, contract §7g). */
   selected: boolean;
@@ -101,24 +108,24 @@ export function WindowFrame({
   }
 
   const weights = segmentDisplayWeights(win.widthSegments);
-  const totalWeight = weights.reduce((sum, weight) => sum + weight, 0) || 1;
   const total = totalWidth(win.widthSegments);
 
-  // Kutu genişliği = sol sütun + çizim + sağ sütun. Sütunlar oranla
-  // bölünmüyor: içlerinde 44dp'lik dokunma hedefi var (bkz. HEIGHT_COLUMN_WIDTH).
-  const drawWidth = Math.max(boxWidth - 2 * HEIGHT_COLUMN_WIDTH, 0);
+  // Kutu genişliği = sol sütun + çizim + sağ sütun, parça sayısıyla büyür
+  // (§3e-2). Sütunlar oranla bölünmüyor: içlerinde 44dp'lik dokunma hedefi
+  // var (bkz. HEIGHT_COLUMN_WIDTH).
+  const frameWidth = boxWidth * windowWidthUnits(win.widthSegments.length);
+  const frameHeight = boxWidth / WINDOW_BOX_ASPECT_RATIO;
+  const drawWidth = Math.max(frameWidth - 2 * HEIGHT_COLUMN_WIDTH, 0);
 
   // Her parçanın piksel aralığı (sol kenar + genişlik) — Canvas'ın
   // `onLayout`'tan ölçülen gerçek genişliğine göre (contract: "Skia Canvas
   // ölçüsünü onLayout'tan al; sabit piksel yazma"). Hem üst kenar
   // parçalarının hem dokunma hedeflerinin konumu buradan türetilir.
   const segmentRanges: Array<{ left: number; width: number }> = [];
-  let cumulativeWeight = 0;
-  for (const weight of weights) {
-    const left = (cumulativeWeight / totalWeight) * canvasSize.width;
-    const width = (weight / totalWeight) * canvasSize.width;
-    segmentRanges.push({ left, width });
-    cumulativeWeight += weight;
+  let cumulativeLeft = 0;
+  for (const width of segmentDrawWidths(weights, canvasSize.width, SLOT_DP)) {
+    segmentRanges.push({ left: cumulativeLeft, width });
+    cumulativeLeft += width;
   }
 
   // Hat kalınlığının yarısı kadar içeri alınır ki 2px'lik çizgi kutunun
@@ -155,7 +162,7 @@ export function WindowFrame({
   };
 
   return (
-    <Pressable onPress={onSelectWindow} style={{ width: boxWidth, aspectRatio: WINDOW_BOX_ASPECT_RATIO }}>
+    <Pressable onPress={onSelectWindow} style={{ width: frameWidth, height: frameHeight }}>
       {/* Toplam genişlik — F0-3: otomatik, parantez içinde, kağıttaki
           konumda (çizimin üstünde, ortalanmış). `totalWidth()` kullanılıyor,
           elle toplama yazılmıyor. Parçalardan biri boşsa toplam `?`

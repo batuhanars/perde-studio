@@ -9,12 +9,20 @@ import type { CanvasPosition, SegmentKind, WidthSegment, Window } from './types'
  */
 const GAP_UNITS = 96 / 390;
 
-/** Bir pencere kutusunun genişliği, `canvasPosition` biriminde — kutular birbirine göre ölçeklenmediği için her zaman `1`. */
-const BOX_WIDTH_UNITS = 1;
+/**
+ * Konumlanmış bir pencere: `widthUnits` kutunun `canvasPosition` birimindeki
+ * genişliği. Kutu genişliği parça sayısıyla büyüdüğü için (§3e-2,
+ * `windowWidthUnits`) pencereden pencereye değişir; dp sabitlerini bilen
+ * katman bunu hesaplayıp verir, domain dp bilmez.
+ */
+export interface PlacedWindow {
+  canvasPosition: CanvasPosition;
+  widthUnits: number;
+}
 
 /**
  * Yeni eklenecek pencerenin tuval konumunu üretir (F0-2 + G10f, contract
- * §7m). Oda boşsa `(0, 0)`; değilse en sağdaki pencerenin sağına, tasarımın
+ * §7m). Oda boşsa `(0, 0)`; değilse en sağdaki pencerenin (KENDİ genişliğinin) sağına, tasarımın
  * aralığıyla yerleşir. **Yalnız yatayda otomatik** — `y` her zaman `0`;
  * dikey yerleşim yalnız kullanıcının sürüklemesiyle değişir (G10f'te
  * satır kaydırma/otomatik grid yok, serbest tuval).
@@ -22,10 +30,10 @@ const BOX_WIDTH_UNITS = 1;
  * Saf fonksiyon — Skia/RN'den habersiz, `Window[]`in yalnız `canvasPosition`
  * alanını okur. `createWindow` çağırır.
  */
-export function nextWindowPosition(existingWindows: readonly Pick<Window, 'canvasPosition'>[]): CanvasPosition {
+export function nextWindowPosition(existingWindows: readonly PlacedWindow[]): CanvasPosition {
   if (existingWindows.length === 0) return { x: 0, y: 0 };
 
-  const maxRight = Math.max(...existingWindows.map((win) => win.canvasPosition.x + BOX_WIDTH_UNITS));
+  const maxRight = Math.max(...existingWindows.map((win) => win.canvasPosition.x + win.widthUnits));
   return { x: maxRight + GAP_UNITS, y: 0 };
 }
 
@@ -48,7 +56,7 @@ export function createSegment(kind: SegmentKind, sortIndex: number): WidthSegmen
  * diye çağıran taraf (store) bunları ayrıca bilmez. Ürün katmanı yok; tül
  * Tur C'de doğuşa eklenir.
  */
-export function createWindow(existingWindows: readonly Pick<Window, 'canvasPosition'>[]): Window {
+export function createWindow(existingWindows: readonly PlacedWindow[]): Window {
   const kinds: SegmentKind[] = ['wall', 'glass', 'wall'];
   return {
     id: newId(),
