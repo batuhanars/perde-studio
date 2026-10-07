@@ -1,16 +1,21 @@
 import { useRef, useState } from 'react';
 import { ScrollView, View } from 'react-native';
+import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
 import { NumericKeypad } from '../../../components/shared/NumericKeypad';
 import type { Rect } from '../../../components/shared/keypadPosition';
 import { productLayerLabels } from '../../../domain/product';
 import type { Measurement } from '../../../domain/types';
 import { useMeasurementStore } from '../../../store/measurementStore';
+import { withBottomInset } from '../../../theme/layout';
 import { initialSegmentsOpen } from './panelSections';
 import { ProductPicker } from './ProductPicker';
 import { ProductsSection } from './ProductsSection';
 import { PropertiesPanelHeader } from './PropertiesPanelHeader';
 import { WidthSegmentsSection } from './WidthSegmentsSection';
+
+/** Kaydırma içeriğinin tasarım alt boşluğu (eski `pb-3`); sistem gezinme çubuğu payı `withBottomInset` ile eklenir (Sipariş Akışı §12a). */
+const BASE_BOTTOM_PADDING = 12;
 
 /**
  * Sağ özellik paneli (F0-3, F0-8, F0-9 — contract §7e/§7g/§7i).
@@ -47,6 +52,7 @@ export function PropertiesPanel() {
   const removeProductLayer = useMeasurementStore((state) => state.removeProductLayer);
   const setSegmentKind = useMeasurementStore((state) => state.setSegmentKind);
 
+  const insetBottom = useSafeAreaInsets().bottom;
   const [pickerOpen, setPickerOpen] = useState(false);
   // Panelden açılan ürün ölçüsü tuş takımı (§3g-2/1): tuvaldeki pencere/parça
   // ölçülerinin tuş takımından ayrı, yalnız bu component'e ait geçici UI durumu.
@@ -89,7 +95,8 @@ export function PropertiesPanel() {
 
       <ScrollView
         className="flex-1"
-        contentContainerClassName="gap-2.5 pb-3 pl-[30px] pr-3.5 pt-2.5"
+        contentContainerClassName="gap-2.5 pl-[30px] pr-3.5 pt-2.5"
+        contentContainerStyle={{ paddingBottom: withBottomInset(BASE_BOTTOM_PADDING, insetBottom) }}
       >
         <WidthSegmentsSection
           win={selectedWindow}
