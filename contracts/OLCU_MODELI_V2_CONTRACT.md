@@ -67,6 +67,7 @@ export interface WidthSegment {
   width: Measurement;
 }
 // `name` alanı KALKAR. Etiket tipten türer (§3c).
+// `note: string | null` Tur D'de eklenir (§3h).
 
 /** Ustanın esnaf terimi — çevrilmez (CLAUDE.md §2b). */
 export type ProductType = 'tul' | 'fon' | 'stor' | 'jaluzi' | 'plise';
@@ -109,6 +110,8 @@ export interface Window {
   canvasPosition: CanvasPosition;   // değişmedi
 }
 // `templateType`, `heightPoints`, `marks` KALKAR.
+// Tur D: `Window`, `WidthSegment` ve üç ürün tipinin HEPSİ `note: string | null`
+// alır (§3h). Tur A–C'de bu alan YOK, erken eklenmez.
 // `Room` değişmedi.
 ```
 
@@ -249,6 +252,49 @@ taşar; çözüm zoom, çip küçültülmez.
 - Ürün ölçüsü çizim boyutunu **değiştirmez** (fon genişliği hariç, yukarıda).
   Mekanik kutular oranla değil dilimle çizilir.
 
+### 3h. Not (Tur D — sahibi kararı 2026-10-07)
+
+Perdeci ölçüye not düşmek istiyor ("burası kavisli", "fon yere değsin" gibi).
+Not **pencereye, parçaya ya da ürüne** bağlanır. Sipariş başlığındaki genel
+`note` (F1-4) ayrı bir alan, ona dokunulmaz.
+
+**Veri.** `note: string | null`. Kaydederken `normalizeOptionalText`
+(`src/lib/text.ts`) uygulanır: boş ya da yalnız boşluk varsa `null` olur,
+`""` saklanmaz (CLAUDE.md kural 1'in metin karşılığı). Uzunluk sınırı yok.
+Not eksik ölçü sayımına (§2b) **girmez**.
+
+**Giriş: sağ panel.**
+- Parça satırı, ürün satırı ve panel başlığı (seçili pencere) birer **⋮**
+  menüsü alır. Mevcut `ActionMenu` kullanılır, `RoomRow`daki desen.
+- Menü maddesi not yoksa **"Not Ekle"**, varsa **"Notu Düzenle"**.
+- Satırlarda bugün olan sil / taşı butonları yerinde kalır, menüye taşınmaz.
+
+**Not penceresi.** Tek ortak bileşen (`NoteSheet`), üç hedef de bunu açar.
+- Başlık hedefin mevcut etiketi + " · Not": "Cam · Not", "Sol Fon · Not",
+  pencere için panel başlığının metni.
+- Çok satırlı metin kutusu, açılınca odaklı.
+- Butonlar: **"Kaydet"**, **"Vazgeç"**, not varsa ayrıca **"Notu Sil"**.
+  "Notu Sil" `null` yazar. Kutuyu boşaltıp "Kaydet"e basmak da aynı sonucu verir.
+- Klavye açılış/kapanış davranışında bugünkü oda adı düzenlemesinin
+  (`useInlineTextEdit`, G10l-1 `requestAnimationFrame` çözümü) dersleri geçerli,
+  yeniden icat edilmez.
+
+**İşaret: tuval.**
+- Notu olan her hedefte **ünlem işareti**: dolu daire, zemin `primary`
+  `#0E7C73`, içinde beyaz "!". Görünen çap 22dp, **dokunma hedefi 44pt**
+  (F0-10). Renk sahibi kararı: eksik ölçünün kehribar `?`ından ayrışsın, yeni
+  ton eklenmesin.
+- Yerleşim:
+  - **Pencere:** çerçevenin sağ üst köşesinin dışında.
+  - **Parça:** parçanın genişlik çipinin hemen sağında.
+  - **Ürün:** şeklin içinde, üst kenara yakın, yatayda ortalı. Rüstik noktaları
+    köşelerde olduğu için çakışmaz. Ölçü çiplerinin üstünde kalır.
+- İşarete dokununca aynı `NoteSheet` açılır (okuma + düzenleme tek ekran).
+- Çizim sırasında işaretler en üstte, çiplerden de sonra.
+
+**Geçmiş.** Not ekleme, değiştirme ve silme geri al / ileri al geçmişine girer.
+Değişmeyen metinle "Kaydet" geçmişe girmez (`preserveIdentity` deseni).
+
 ---
 
 ## 4. Store eylemleri
@@ -265,6 +311,7 @@ taşar; çözüm zoom, çip küçültülmez.
 | — | `setSegmentKind(windowId, segmentId, kind)` |
 | — | `setProductSize(windowId, layerId, axis: 'width' \| 'height', value)` |
 | — | `toggleRustik(windowId, layerId)` |
+| — | Tur D: `setNote(windowId, target, text)`. `target`: `{ kind: 'window' }` · `{ kind: 'segment'; segmentId }` · `{ kind: 'product'; layerId }`. Normalizasyonu `setNote` yapar, çağıran değil. |
 
 `removeProductLayer`, `setSegmentWidth`, `removeSegment`, `moveSegmentUp/Down`,
 `moveWindow`, `removeWindow` aynen kalır.
@@ -311,16 +358,19 @@ Her tur ayrı commit, sırayla. Bir tur bitmeden sonraki açılmaz.
   `reconcileProductLayers` Tur C'ye kadar olduğu gibi çalışır, parça kimlikleri
   değişmediği için köprü gerekmez. §2a/8'in ürün yarısı Tur C'nin işi.
 - **Tur C — ürünler** (§2'nin ürün tipleri, §2a/2–7, §2b'nin ürün kısmı, §3f–§3g).
+- **Tur D — not** (§3h, §4'ün `setNote` satırı). Tur C bitmeden açılmaz, çünkü
+  ürün tipleri Tur C'de oluşuyor.
 
 **Her turun bitiş şartı (üçü birden, CLAUDE.md "doğrulandı" tanımı):**
 
 1. `npx tsc --noEmit` temiz
 2. `npx jest` tamamı geçiyor. Yeni saf fonksiyonların hepsi testli:
    `createWindow`, `availableFonSides`, `segmentLabel`, `windowMissing`,
-   ürün etiket numaralama, fon panel oranı, mekanik dilim yerleşimi.
+   ürün etiket numaralama, fon panel oranı, mekanik dilim yerleşimi, `setNote`
+   normalizasyonu ve not işareti yerleşimi.
 3. Dev emülatörde elle denedi. Push **etmez**, cihaz doğrulaması PM'in.
 
-### 6a. PM cihaz doğrulaması (Tur C'den sonra, Samsung SM-X210, `uiautomator` ile ölçülerek)
+### 6a. PM cihaz doğrulaması (Tur D'den sonra, Samsung SM-X210, `uiautomator` ile ölçülerek)
 
 1. Müşteri → "Yeni Sipariş" → **doğrudan** ölçü ekranı. Çift dokunma tek sipariş.
 2. Oda → "Pencere Ekle" → D·C·D, tül çizili, 3 genişlik + 2 yükseklik `?`,
@@ -337,7 +387,11 @@ Her tur ayrı commit, sırayla. Bir tur bitmeden sonraki açılmaz.
 10. Ortadaki camı sil → ürünler duruyor, mekanikler kalan cam aralığına yeniden
     yerleşiyor.
 11. Her adımı geri al / ileri al ile bir kez geri çevir.
-12. 23 camlık bir dizi (kış bahçesi işi) gir. Ekleme ve giriş akıcı mı? Bu madde
+12. Not: pencereye, bir cama ve Sol Fona not ekle. Üç işaret doğru yerde, ana
+    renkte. İşarete dokun → not açılıyor, düzenle, kaydet. Kutuyu boşaltıp
+    kaydet → işaret gidiyor. "Notu Sil" → işaret gidiyor. Geri al → geri geliyor.
+13. Notlu bir parçayı sil → notu da gider, başka hedefte işaret kalmaz.
+14. 23 camlık bir dizi (kış bahçesi işi) gir. Ekleme ve giriş akıcı mı? Bu madde
     Hızlı Ölçü kalkarken isterler F1-3'ün gerekçesiydi, burada ölçülüyor.
 
 ---
@@ -352,13 +406,21 @@ Her tur ayrı commit, sırayla. Bir tur bitmeden sonraki açılmaz.
 - "Sağ yükseklik = sol" kısayolu.
 - Eğimli pencere çizimi.
 - Yeni mekanik tip (Wodyfab, zebra, dikey …): perdeci sorunca açılır.
+- **Serbest (elle) çizim modu** (2026-10-07). Gerekçe: elle çizilen şekilden
+  ölçü çıkmaz, eksik sayımına, fiyata ve imalat föyüne katılamaz (isterler
+  §7.1 kırmızı çizgisi). Kavisli/köşe pencere zaten D/C dizisiyle kuruluyor.
+  Kurulamayan bir şey olursa en yakın dizi + not (§3h). Usta testinde gerçek
+  bir "çizemedim" örneği gelirse yeniden konuşulur.
+- Fotoğraf ekleme. Serbest çizime göre daha ucuz bir alternatif, ama ayrı karar.
+- Notların PDF'te basılması: F1-9'un işi. Not orada ilgili satırın altına
+  düşecek, veri modeli buna hazır.
 - SQLite. Bu contract bitince sıradaki iş o (§8).
 
 ---
 
 ## 8. Sonraki işlerin sırası (SIPARIS_AKISI §11b güncellemesi)
 
-1. **Bu contract** (Tur A → B → C)
+1. **Bu contract** (Tur A → B → C → D)
 2. Kalıcılık: SQLite. Şema **bu modelle** yazılır.
 3. Fiyat turu: pileyi, m²/metre ayrımını ve sipariş özetini içerir. Sahibi
    kuralı perdeciden öğrenince açılır.

@@ -107,7 +107,7 @@ Dev session contract dışına çıkma ihtiyacı duyarsa durur, PM'e döner. Mim
 
 ## Şu an: Ölçü Modeli v2 (2026-10-07)
 
-Dükkân görüşmesinden sonra Hızlı Ölçü, şablonlar ve işaretler kalktı. Pencere Duvar/Cam parçalarından oluşuyor, sol/sağ yükseklik var, her ürünün kendi ölçüsü var. Aktif contract: **`contracts/OLCU_MODELI_V2_CONTRACT.md`** (Tur A → B → C). SQLite bundan **sonra** gelir, şema bu modelle yazılır.
+Dükkân görüşmesinden sonra Hızlı Ölçü, şablonlar ve işaretler kalktı. Pencere Duvar/Cam parçalarından oluşuyor, sol/sağ yükseklik var, her ürünün kendi ölçüsü var. Aktif contract: **`contracts/OLCU_MODELI_V2_CONTRACT.md`** (Tur A → B → C → D). SQLite bundan **sonra** gelir, şema bu modelle yazılır.
 
 ## Çalışma sırası (Faz 0)
 

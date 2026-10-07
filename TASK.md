@@ -706,6 +706,15 @@ temiz.
 - [ ] `windowMissing` ürün kısmı (tül sayılmaz)
 - [ ] tsc temiz · jest geçiyor · emülatörde denendi
 
-## Bitiş — PM cihazda (contract §6a, 12 adım)
+## Tur D — Not (contract §3h, §4 `setNote`)
 
-- [ ] SM-X210'da `uiautomator` ile ölçülerek 12/12
+- [ ] `note: string | null` → `Window`, `WidthSegment`, üç ürün tipi; `setNote` + `normalizeOptionalText`
+- [ ] Parça / ürün satırı ve panel başlığında ⋮ menü: "Not Ekle" / "Notu Düzenle"
+- [ ] Ortak `NoteSheet`: Kaydet / Vazgeç / Notu Sil
+- [ ] Tuvalde ana renk "!" işareti (22dp görünen, 44pt hedef), dokununca `NoteSheet`
+- [ ] Geri al / ileri al; değişmeyen kayıt geçmişe girmez
+- [ ] tsc temiz · jest geçiyor · emülatörde denendi
+
+## Bitiş — PM cihazda (contract §6a, 14 adım)
+
+- [ ] SM-X210'da `uiautomator` ile ölçülerek 14/14
