@@ -846,4 +846,4 @@ temiz.
 - [x] `PropertiesPanel` pencere başına önceki parça sayısını izliyor; elle seçim varsa dokunmuyor
 - [x] `SEGMENTS_OPEN_MAX` (eski SEGMENTS_INITIALLY_OPEN_MAX) adı/JSDoc'u yeni anlamı kapsıyor
 - [x] tsc temiz · jest geçiyor · emülatörde denendi
-- [ ] PM: SM-X210'da 3 parçalı pencereye 22 "+ Cam" → 6. parçada kapanıyor, "+ Perde Ekle" kaydırmadan görünür
+- [x] PM: SM-X210'da 3 parçalı pencereye 22 "+ Cam" → 6. parçada kapanıyor, "+ Perde Ekle" kaydırmadan görünür (2026-10-08, `e1290c4`; elle açılınca açık kalıyor)
