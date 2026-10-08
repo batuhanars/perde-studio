@@ -847,3 +847,48 @@ temiz.
 - [x] `SEGMENTS_OPEN_MAX` (eski SEGMENTS_INITIALLY_OPEN_MAX) adı/JSDoc'u yeni anlamı kapsıyor
 - [x] tsc temiz · jest geçiyor · emülatörde denendi
 - [x] PM: SM-X210'da 3 parçalı pencereye 22 "+ Cam" → 6. parçada kapanıyor, "+ Perde Ekle" kaydırmadan görünür (2026-10-08, `e1290c4`; elle açılınca açık kalıyor)
+
+---
+
+# Kalıcılık — SQLite — 2026-10-08
+
+Contract: `contracts/KALICILIK_SQLITE_CONTRACT.md`. Her turda: tsc temiz · jest geçiyor · emülatörde denendi.
+
+## Tur S0 — Altyapı (contract §2/K3, K8, K9 · §3 · §7)
+
+- [ ] `expo-sqlite` Metro kapalıyken `npx expo install` ile kuruldu, geliştirme derlemesi yeniden kuruldu
+- [ ] `db.ts` (`Db`, `SqlValue`) · `expoDb.ts` (expo-sqlite'ı import eden TEK dosya; `foreign_keys=ON`, WAL; varsayılan dizin) · `testing/nodeDb.ts` (`node:sqlite`, `@types/node` yok)
+- [ ] `migrations.ts`: `user_version` + v1 şema (§3 birebir)
+- [ ] Testler: migrate → v1, ikinci migrate no-op, dört `CHECK` reddi, FK reddi, ölçü `NULL` gidiş-dönüş
+
+## Tur S1 — Satır eşlemesi, yükleme, fark (contract §4, §5, §7)
+
+- [ ] `Customer.archivedAt` / `Order.archivedAt` (`null` doğar) + saf süzme yardımcıları, testli
+- [ ] `rows.ts` · `loadAll.ts` · `diff.ts` · `applyRowOps.ts` · `persister.ts`
+- [ ] Gidiş-dönüş: tül (ölçüsüz), fon (rüstikli/rüstiksiz), mekanik (camlı / `null`)
+- [ ] `diffOrders`: aynı referans → `[]`, tek ölçü → tek upsert, silme → torunlarla tombstone, geri gelen → dirilir, ebeveyn önce
+- [ ] Ana invariant: gerçek store senaryosu, her adımdan sonra flush → `loadAll` store ile derin eşit
+- [ ] Persister: hata → son yazılmış durum ilerlemez, sonraki flush bekleyeni de yazar
+
+## Tur S2 — Bağlama (contract §4, §6a, K10)
+
+- [ ] `hydrate` eylemleri (geçmişe girmez, seçimi sıfırlar) · `startPersistence` (idempotent) · `usePersistenceGate`
+- [ ] UI-only değişiklikte SQL'e dokunulmuyor (referans kontrolü), testli
+- [ ] `_layout` kapısı; "Kaydedilemedi" uyarısı (bir kez); "Kayıtlar açılamadı." ekranı
+- [ ] Emülatör: veri gir → `am force-stop` → aç → yerinde
+
+## Tur S3 — Route (contract §6b)
+
+- [ ] `app/measurement.tsx` silindi → `app/orders/[id]/measurement.tsx`; yok/arşivli → `/customers`
+- [ ] `CustomerDetailScreen` id ile push ediyor; derin bağlantı doğru siparişi açıyor
+
+## Tur S4 — Arşivleme + zorunlu alanlar (contract §6c, §6d)
+
+- [ ] Müşteri ⋮ "Arşivle" + iki adımlı onay (sayılı metin, "Geri alınamaz" yok); müşteri + aktif siparişlere aynı `archived_at`, tek yerden
+- [ ] Sipariş satırı ⋮ (44pt, `orderTableLayout`) "Arşivle" + onay; ⋮ satırın `onPress`ini tetiklemiyor
+- [ ] Arşivliler liste/arama/"Bu ay"/sayı/son tarih/tabloda yok; `nextOrderNumber` sayıyor
+- [ ] Ad + telefon + adres boşken Kaydet pasif (yeni ve düzenleme); store da reddediyor
+
+## Bitiş — PM cihazda (contract §8, 12 adım + soğuk açılış ölçümü)
+
+- [ ] SM-X210, release APK

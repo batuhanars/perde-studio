@@ -61,7 +61,7 @@ type ProductType = 'tul' | 'fon' | 'stor' | 'jaluzi' | 'plise';
 
 Bunlar genel kelime değil esnaf terimi; `fon` için "drape" mi "curtain" mı belirsiz. Çeviri burada olmayan bir terminoloji uydurmak olur (isterler §7.5: tasarım aracı iki kez sektör kuralı uydurdu). Karşılığı net olan değerler çevrilir (parça tipi `wall`/`glass`, fon tarafı `left`/`right`).
 
-**2026-10-07 değişti** (`contracts/OLCU_MODELI_V2_CONTRACT.md`): `kornis` ve `toplama` tuvalden kalktı, `jaluzi` geldi. **Plise kıvrım değil, mekanik perde.** Tül/fona verilen kıvrımın adı **pile**, ayrı bir kavram, fiyat turunda gelecek; ikisini karıştırma. Şablonlar (`straight`, `stepped` …) ve işaretler (`curve`, `notch` …) kalktı.
+**2026-10-07 değişti** (`contracts/archive/OLCU_MODELI_V2_CONTRACT.md`): `kornis` ve `toplama` tuvalden kalktı, `jaluzi` geldi. **Plise kıvrım değil, mekanik perde.** Tül/fona verilen kıvrımın adı **pile**, ayrı bir kavram, fiyat turunda gelecek; ikisini karıştırma. Şablonlar (`straight`, `stepped` …) ve işaretler (`curve`, `notch` …) kalktı.
 
 **Diğer kurallar:**
 
@@ -100,14 +100,16 @@ Kaynak Claude Design projesi `iPad Oda Tasarımı` (id `0cfcd5e1-4fa0-48b5-a43a-
 
 Kod PM/Dev/Contract pattern'i ile yazılıyor (vault: `stack/claude-code/multi-session-pm-dev-contract.md`). PM (Opus) plan yapar ve contract yazar, kod yazmaz; dev session (Sonnet) contract'ı tek doğruluk kaynağı kabul eder.
 
-- **`contracts/`** — faz/sprint contract'ları. Aktif olan: `contracts/OLCU_MODELI_V2_CONTRACT.md` (üstüne bina ettiği `FAZ0_CONTRACT.md` ve `SIPARIS_AKISI_CONTRACT.md` de yürürlükte, §10 hariç). Biten contract silinmez, `contracts/archive/` altına taşınır ("ne anlaşmıştık?" sorusunun cevabı orada durur).
+- **`contracts/`** — faz/sprint contract'ları. Aktif olan: `contracts/KALICILIK_SQLITE_CONTRACT.md`. Yürürlükte kalanlar: `FAZ0_CONTRACT.md`, `SIPARIS_AKISI_CONTRACT.md` (§10 hariç) ve arşivdeki `archive/OLCU_MODELI_V2_CONTRACT.md` (iş bitti, kararları geçerli). Biten contract silinmez, `contracts/archive/` altına taşınır ("ne anlaşmıştık?" sorusunun cevabı orada durur).
 - **`TASK.md`** — canlı ilerleme, kökte kalır. Dev kutu işaretler, **yeni madde açmaz** (o scope creep, PM'in işi).
 
 Dev session contract dışına çıkma ihtiyacı duyarsa durur, PM'e döner. Mimari karar dev session'da verilmez.
 
-## Şu an: Ölçü Modeli v2 (2026-10-07)
+## Şu an: Kalıcılık — SQLite (2026-10-08)
 
-Dükkân görüşmesinden sonra Hızlı Ölçü, şablonlar ve işaretler kalktı. Pencere Duvar/Cam parçalarından oluşuyor, sol/sağ yükseklik var, her ürünün kendi ölçüsü var. Aktif contract: **`contracts/OLCU_MODELI_V2_CONTRACT.md`** (Tur A → B → C → D). SQLite bundan **sonra** gelir, şema bu modelle yazılır.
+Ölçü Modeli v2 bitti (A–F2, `4642bc3`), contract'ı `contracts/archive/`de. Pencere Duvar/Cam parçalarından oluşuyor, sol/sağ yükseklik var, her ürünün kendi ölçüsü var. Aktif contract: **`contracts/KALICILIK_SQLITE_CONTRACT.md`** (Tur S0 → S1 → S2, sonra S3/S4). Normalize tablolar, tek yazım yolu store farkı, arşiv = `archived_at` (silme ≠ arşiv).
+
+**Kapı:** bu tur bitince sıradaki iş F1-11 yedekleme. O gelmeden perdeciye gerçek müşteri girdirilmez (contract §9).
 
 ## Çalışma sırası (Faz 0)
 

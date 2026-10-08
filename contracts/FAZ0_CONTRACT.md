@@ -84,6 +84,7 @@ bu tabloya eklenir.
 | `konum_ref` | `position` |
 | *(Faz 1)* `musteri` · `siparis` · `kumas` · `siparis_kalemi` | `Customer` · `Order` · `Fabric` · `OrderItem` |
 | *(Faz 1, Sipariş Akışı §10b)* Hızlı Ölçü: `grup` · `goz` · `ortak_yukseklik` | `QuickGroup` · `QuickPane` · `commonHeight` |
+| *(SQLite, 2026-10-08)* tablo ve kolon adları | **`contracts/KALICILIK_SQLITE_CONTRACT.md` §3 ve §3a** (snake_case, çoğul tablo; `siparis` → `orders`) |
 
 ### Enum değerleri
 

@@ -784,6 +784,8 @@ Ayna kalktıktan sonra bu davranışın bozulmaması bu turun asıl sınavıydı
 
 ### 8c. Bilinçli sapma — `/measurement` route'u parametresiz (PM, 2026-09-16)
 
+> **2026-10-08:** borç `KALICILIK_SQLITE_CONTRACT.md` §6b'de ödeniyor (`app/orders/[id]/measurement.tsx`).
+
 Dev bunu kendi bildirdi, uydurma yapmadı; kayda geçiriyorum çünkü **vault'un
 ZORUNLU bir kuralına** değiyor (`stack/frontend/component-organization.md`,
 Routing & View Mimarisi): *"Her screen kendi param'ını okur"*, *"deep-link-safe:
@@ -1623,6 +1625,10 @@ sonraki `since`-based çekişte satırı geri doğurur.
 5. **Ne zaman:** Faz 0'da kalıcılık yok, RAM'de arşivlemenin anlamı yok.
    Bu iş **§11b/1 SQLite turunun** içinde yapılır — `deleted` kolonu zaten o
    turda şemaya giriyor. Karar şimdi verildi, kod o turda yazılır.
+
+> **2026-10-08 güncellemesi:** arşivleme `deleted` kolonuna değil ayrı bir
+> `archived_at` kolonuna oturuyor. §13a'daki cascade sorusu da orada kapandı
+> (`KALICILIK_SQLITE_CONTRACT.md` §2/K5).
 
 ### 13a. Şemada boşluk — `siparis` tablosunda tombstone yok
 

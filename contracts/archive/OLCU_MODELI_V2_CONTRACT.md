@@ -1,6 +1,8 @@
 # Ölçü Modeli v2 Contract — Duvar/Cam parçaları, ürün başına ölçü
 
-> **Açıldı:** 2026-10-07 · **Statü:** aktif · **Tur E eklendi:** 2026-10-08 (§3i)
+> **Açıldı:** 2026-10-07 · **Statü:** KAPANDI, arşivde (2026-10-08, son tur F2 `4642bc3`) · **Tur E eklendi:** 2026-10-08 (§3i)
+> **Arşivde ama kararları yürürlükte** (veri tipleri, invariant'lar, ekran davranışı).
+> Sonraki iş: `contracts/KALICILIK_SQLITE_CONTRACT.md`.
 > **Kaynak:** sahibinin 2026-10-07 dükkân görüşmesi (perdeciyle ölçü ekranı
 > konuşuldu) + aynı gün sahibinin soru-cevabı. Kâğıt fotoğrafları:
 > `knowledge/projects/perde-app/gorseller/2026-10-07-*.jpg`.
@@ -1301,7 +1303,10 @@ itiliyor (bölüm açık/kapalı kararı pencere ilk görüldüğünde veriliyor
 ## 8. Sonraki işlerin sırası (SIPARIS_AKISI §11b güncellemesi)
 
 1. **Bu contract** (Tur A → B → C → D, sonra Tur E)
-2. Kalıcılık: SQLite. Şema **bu modelle** yazılır.
+2. Kalıcılık: SQLite. Şema **bu modelle** yazılır. → `contracts/KALICILIK_SQLITE_CONTRACT.md`
+2b. **F1-11 yedekleme** (2026-10-08 PM: fiyat turunun önüne alındı. Kalıcılık
+   gelince veri tek dosyada durur, yedeksiz gerçek kayıt girilmez. Gerekçe
+   KALICILIK_SQLITE §9)
 3. Fiyat turu: pileyi, m²/metre ayrımını ve sipariş özetini içerir. Sahibi
    kuralı perdeciden öğrenince açılır.
 4. F1-4 · F1-6 · F1-11 · F1-8 · F1-9 · F1-10 (sıra §11b'deki gibi)
