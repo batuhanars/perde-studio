@@ -171,7 +171,7 @@ describe('segmentDrawWidths', () => {
 });
 
 describe('windowFrameHeight (§3g-5/4: pencere başına)', () => {
-  const win = (types: string[]) => ({ productLayers: types.map((type) => ({ type })) });
+  const win = (types: string[]) => ({ widthSegments: DCD, productLayers: types.map((type) => ({ type })) });
   const nominal = (base: number) => base / WINDOW_BOX_ASPECT_RATIO + LETTER_ROW_HEIGHT;
 
   it('0 ve 1 satırda taban kutu oranı + harf şeridi; parça sayısına bağlı değil', () => {

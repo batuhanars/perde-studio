@@ -2,6 +2,8 @@ import { isMechanicalLayer } from '../../../domain/product';
 import type { CurtainSide, MechanicalLayer, Measurement, ProductLayer, WidthSegment } from '../../../domain/types';
 import {
   bodyHeightFactor,
+  countGlasses,
+  isScopeSplit,
   MECHANICAL_HEIGHT_RATIO,
   MECHANICAL_TOP_GAP_RATIO,
   mechanicalEndRatio,
@@ -43,6 +45,13 @@ export interface LayerPlacement {
    * (mekanik kutunun üstüne binmesin, §3g-3 düzeltmesi).
    */
   labelTop: number;
+  /**
+   * Panel etiketinin yatay alanı (§3i-E3/3): tülde panelin kendisi, fonda
+   * etiketin bulunduğu hizadaki genişlik (fon aşağı incelir). Etiketin
+   * ortalandığı ve `labelFits`in sınadığı aralık budur. Mekanikte `x`/`width`.
+   */
+  labelX: number;
+  labelWidth: number;
   x: number;
   y: number;
   width: number;
@@ -117,6 +126,48 @@ export function rustikCenters(
     { x: placement.x + radius, y: placement.y + radius },
     { x: placement.x + placement.width - radius, y: placement.y + radius },
   ];
+}
+
+/** İkinci derece Bézier'in `t`deki noktası. */
+function quadPoint(p0: Point, p1: Point, p2: Point, t: number): Point {
+  const u = 1 - t;
+  return {
+    x: u * u * p0.x + 2 * u * t * p1.x + t * t * p2.x,
+    y: u * u * p0.y + 2 * u * t * p1.y + t * t * p2.y,
+  };
+}
+
+/**
+ * Fonun `y` hizasındaki yatay aralığı (§3i-E3/3), fon yolunun kendi geometrisinden:
+ * dış kenar dik iner, iç kenar `outline`ın Bézier'i. İç kenarın `y`deki x'i
+ * ikili aramayla bulunur (Bézier `y`de tekdüze, kontrol noktası üst iç köşenin
+ * altında). `y` panelin dışındaysa en yakın uca kıstırılır.
+ */
+export function fonSpanAtY(outline: FonOutline, y: number): { left: number; width: number } {
+  const { topInner, control, bottomInner, topOuter } = outline;
+  const clamped = Math.min(Math.max(y, topInner.y), bottomInner.y);
+  let lo = 0;
+  let hi = 1;
+  for (let step = 0; step < 40; step += 1) {
+    const mid = (lo + hi) / 2;
+    if (quadPoint(topInner, control, bottomInner, mid).y < clamped) lo = mid;
+    else hi = mid;
+  }
+  const innerX = quadPoint(topInner, control, bottomInner, (lo + hi) / 2).x;
+  return { left: Math.min(topOuter.x, innerX), width: Math.abs(innerX - topOuter.x) };
+}
+
+/**
+ * Fon etiketinin yatay alanı (§3i-E3/3): etiket `labelTop`tan `LABEL_HEIGHT_DP`
+ * aşağı iner; fon aşağı daraldığından en dar hiza etiketin ALT kenarıdır. Hem
+ * ortalama hem sığma o hizadaki genişlikle yapılır — etiketin hiçbir satırı
+ * fonun dışına taşmaz.
+ */
+export function fonLabelSpan(
+  placement: { x: number; y: number; width: number; height: number; side?: CurtainSide },
+  labelTop: number
+): { left: number; width: number } {
+  return fonSpanAtY(fonOutline(placement), labelTop + LABEL_HEIGHT_DP);
 }
 
 /** Şekil etiketindeki bir harfin tahmini genişliği: 12dp büyük harf + harf aralığı ≈ 7,75dp ("JALUZİ" ölçümü), yukarı yuvarlak. */
@@ -263,6 +314,9 @@ function mechanicalSlice(
   body: BodyRect,
   extent: { left: number; right: number }
 ): { left: number; width: number } {
+  // 0–1 camda kapsam ayrımı yok (§3i-E3/5): satırdaki herkes `mechanicalExtent`i eşit bölüşür.
+  if (!isScopeSplit(countGlasses(segments))) return equalSlice(extent, row.length, row.indexOf(layer));
+
   const glassRange = (candidate: MechanicalLayer): SegmentRange | undefined => {
     if (candidate.segmentId === null) return undefined;
     const index = segments.findIndex((segment) => segment.id === candidate.segmentId);
@@ -281,7 +335,8 @@ function mechanicalSlice(
 
 /**
  * Ürün katmanlarının tuvaldeki yerleşimini hesaplar (Ölçü Modeli v2 §3g).
- * Sonuç **çizim sırasında**: tül → fon → mekanikler (alttan üste).
+ * Sonuç **çizim sırasında** (§3i-E3/1): tül → mekanikler → fon (alttan üste);
+ * rüstik noktaları, çipler ve not işaretleri bunların üstünde ayrıca çizilir.
  *
  * - Tül: gövdenin tam genişliği (duvar dahil, tül duvara taşabilir), tam yükseklik.
  * - Fon: tam yükseklik, `fonPanelWidthRatio` × gövde genişliği; sol fon sol
@@ -309,7 +364,7 @@ export function productLayerPlacements(
   const fons: LayerPlacement[] = [];
   const mechanicals: LayerPlacement[] = [];
 
-  const rows = mechanicalRows(layers.filter(isMechanicalLayer));
+  const rows = mechanicalRows(layers.filter(isMechanicalLayer), countGlasses(segments));
   const extent = mechanicalExtent(segments, segmentRanges, body);
 
   for (const layer of layers) {
@@ -320,6 +375,8 @@ export function productLayerPlacements(
         shape: 'panel',
         hasRustik: false,
         labelTop: tulLabelTop(body, rows.length),
+        labelX: body.left,
+        labelWidth: bodyWidth,
         x: body.left,
         y: body.top,
         width: bodyWidth,
@@ -327,14 +384,20 @@ export function productLayerPlacements(
       });
     } else if (layer.type === 'fon') {
       const width = bodyWidth * fonPanelWidthRatio(layer.width, total);
+      const x = layer.side === 'left' ? body.left : body.right - width;
+      // "FON" tül şeridinde, tül etiketiyle aynı hizada (§3i-E3/3).
+      const labelTop = tulLabelTop(body, rows.length);
+      const labelSpan = fonLabelSpan({ x, y: body.top, width, height: bodyHeight, side: layer.side }, labelTop);
       fons.push({
         id: layer.id,
         type: 'fon',
         shape: 'panel',
         side: layer.side,
         hasRustik: layer.hasRustik,
-        labelTop: body.top + LABEL_TOP_OFFSET,
-        x: layer.side === 'left' ? body.left : body.right - width,
+        labelTop,
+        labelX: labelSpan.left,
+        labelWidth: labelSpan.width,
+        x,
         y: body.top,
         width,
         height: bodyHeight,
@@ -343,16 +406,19 @@ export function productLayerPlacements(
       const rowIndex = rows.findIndex((row) => row.includes(layer));
       const row = rows[rowIndex];
       const slice = mechanicalSlice(layer, row, segments, segmentRanges, body, extent);
+      const box = mechanicalBox(slice, body, { index: rowIndex, count: rows.length });
       mechanicals.push({
         id: layer.id,
         type: layer.type,
         shape: 'box',
         hasRustik: false,
         labelTop: 0, // dikey/yatay yerleşim `ProductLayerLabels`te kutudan hesaplanır
-        ...mechanicalBox(slice, body, { index: rowIndex, count: rows.length }),
+        ...box,
+        labelX: box.x,
+        labelWidth: box.width,
       });
     }
   }
 
-  return [...tuls, ...fons, ...mechanicals];
+  return [...tuls, ...mechanicals, ...fons];
 }

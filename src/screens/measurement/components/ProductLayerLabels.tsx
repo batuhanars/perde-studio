@@ -78,17 +78,18 @@ export function ProductLayerLabels({ placements, labels }: ProductLayerLabelsPro
           );
         }
 
-        // Panel (tül, fon): şekle yatay sığıyorsa gösterilir, sığmıyorsa gizli.
-        if (!labelFits(label, placement.width)) return null;
+        // Panel (tül, fon): etiket alanına (fonda etiket hizasındaki genişlik, §3i-E3/3)
+        // yatay sığıyorsa gösterilir, sığmıyorsa gizli.
+        if (!labelFits(label, placement.labelWidth)) return null;
         return (
           <View
             key={placement.id}
             pointerEvents="none"
             style={{
               position: 'absolute',
-              left: placement.x,
+              left: placement.labelX,
               top: placement.labelTop,
-              width: placement.width,
+              width: placement.labelWidth,
               alignItems: 'center',
             }}
           >

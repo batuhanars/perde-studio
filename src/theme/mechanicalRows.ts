@@ -19,18 +19,34 @@ export interface MechanicalLike {
   segmentId?: string | null;
 }
 
+/** Penceredeki cam parçası sayısı: kapsam ayrımının geçerli olup olmadığını bu belirler (§3i-E3/5). */
+export function countGlasses(segments: readonly { kind: string }[]): number {
+  return segments.filter((segment) => segment.kind === 'glass').length;
+}
+
+/**
+ * Kapsam ayrımı yalnız 2+ camda vardır (§3i-E3/5): 0 ya da 1 camda "Tüm camlar"
+ * ile o cam aynı alandır, ayrı satıra düşmesi iki ayrı yükseklik izlenimi verir.
+ */
+export function isScopeSplit(glassCount: number): boolean {
+  return glassCount >= 2;
+}
+
 /**
  * Mekanikleri (tür, kapsam) anahtarıyla satırlara böler (§3g-5/2, §3i-E2/2):
  * kapsam `cam` (`segmentId` dolu) ya da `tümü` (`null`). Satır sırası anahtarın
  * `layers` içindeki İLK görünme sırasıdır; satır içinde sıra eklenme sırasıdır.
  * Mekanik yoksa boş dizi (en fazla 6 satır: 3 tür × 2 kapsam). Hepsi `null`
- * iken sonuç tür başına bir satırdır (E2 öncesiyle aynı).
+ * iken sonuç tür başına bir satırdır (E2 öncesiyle aynı). `glassCount` 0 ya da
+ * 1 iken kapsam ayrımı yapılmaz, tür başına tek satır (§3i-E3/5); veri
+ * (`segmentId`) değişmez.
  */
-export function mechanicalRows<T extends MechanicalLike>(layers: readonly T[]): T[][] {
+export function mechanicalRows<T extends MechanicalLike>(layers: readonly T[], glassCount: number): T[][] {
+  const split = isScopeSplit(glassCount);
   const rows = new Map<string, T[]>();
   for (const layer of layers) {
     if (!isMechanicalType(layer.type)) continue;
-    const key = `${layer.type}|${layer.segmentId == null ? 'all' : 'glass'}`;
+    const key = `${layer.type}|${split && layer.segmentId != null ? 'glass' : 'all'}`;
     const row = rows.get(key);
     if (row === undefined) rows.set(key, [layer]);
     else row.push(layer);
@@ -42,16 +58,23 @@ export function mechanicalRows<T extends MechanicalLike>(layers: readonly T[]): 
  * Pencerenin mekanik genişlik ihtiyacı, dilim sayısı cinsinden (§3i-E2/4):
  * `perGlass[camId]` = o camdaki `cam` kapsamlı satırlardan en kalabalığının
  * sayısı; `all` = `tümü` kapsamlı satırlardan en kalabalığının sayısı. Mekanik
- * yoksa `all` 0 ve `perGlass` boş.
+ * yoksa `all` 0 ve `perGlass` boş. 0–1 camda (§3i-E3/5) bütün mekanikler tek
+ * kapsamdadır: `all` = en kalabalık satırın sayısı, `perGlass` boş (tek camın
+ * genişliği `mechanicalExtent` ile aynı).
  */
 export interface MechanicalSlotNeeds {
   perGlass: Record<string, number>;
   all: number;
 }
 
-export function mechanicalSlotNeeds(layers: readonly MechanicalLike[]): MechanicalSlotNeeds {
+export function mechanicalSlotNeeds(layers: readonly MechanicalLike[], glassCount: number): MechanicalSlotNeeds {
   const needs: MechanicalSlotNeeds = { perGlass: {}, all: 0 };
-  for (const row of mechanicalRows(layers)) {
+  const split = isScopeSplit(glassCount);
+  for (const row of mechanicalRows(layers, glassCount)) {
+    if (!split) {
+      needs.all = Math.max(needs.all, row.length);
+      continue;
+    }
     const counts = new Map<string | null, number>();
     for (const layer of row) {
       const key = layer.segmentId ?? null;

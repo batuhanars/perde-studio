@@ -789,6 +789,32 @@ temiz.
 - [x] `mechanicalRows` (tür, kapsam) anahtarıyla; cam başına yerleşim; `bodyHeightFactor` her r için; cam başına genişlik ihtiyacı — hepsi testli
 - [x] tsc temiz · jest geçiyor · emülatörde denendi
 
+## Bitiş — PM cihazda (contract §6a, 14 adım)
+
+- [x] SM-X210'da `uiautomator` ile ölçülerek 14/14 (2026-10-08, `6d5e802`; bulgular → Tur E)
+
+## Tur E0 — Tül varsayılan değil (contract §3i-E0)
+
+- [x] `createWindow` `productLayers = []`; testi güncel
+- [x] Tül "Perde Ekle"den ekleniyor, pencere başına en fazla bir; tül yokken tuval/eksik sayımı değişmiyor
+- [x] tsc temiz · jest geçiyor · emülatörde denendi
+
+## Tur E1 — Parça oranı geri gelir (contract §3i-E1)
+
+- [x] `cappedWeights(weights, maxRatio)` + `MAX_SEGMENT_RATIO = 3`, saf + testli (eşit, tavan, `0` ağırlık, hepsi `0`)
+- [x] `requiredDrawWidth` tabanı orantılı (`SLOT_DP × Σ cw / min cw`); eşit ağırlıkta bugünkü `n × SLOT_DP`, testli
+- [x] `WindowFrame` ve `requiredDrawWidth` aynı tavanlı ağırlıktan besleniyor
+- [x] tsc temiz · jest geçiyor · emülatörde denendi
+
+## Tur E2 — Mekanik bir cama bağlanır (contract §3i-E2)
+
+- [x] `MechanicalLayer.segmentId: string | null`; `nextMechanicalSegmentId`, `glassOrdinal`, `releaseMechanicals` saf + testli
+- [x] `addMechanical(windowId, type)` camı `nextMechanicalSegmentId` ile yazıyor (ek adım yok) + `setMechanicalSegment`; geçersiz/değişmeyen değer geçmişe girmez
+- [x] `removeSegment` ve `setSegmentKind(→ wall)` bağlı mekanikleri tek adımda "Tüm camlar"a düşürüyor
+- [x] Panel: konum metni (2+ camda) ve ⋮ "Camı Değiştir" seçicisi: "Cam N" + genişlik, "Tüm camlar", kaydırılabilir, 44pt
+- [x] `mechanicalRows` (tür, kapsam) anahtarıyla; cam başına yerleşim; `bodyHeightFactor` her r için; cam başına genişlik ihtiyacı — hepsi testli
+- [x] tsc temiz · jest geçiyor · emülatörde denendi
+
 ## Tur E3 — Fon önde, "FON" aşağıda (contract §3i-E3)
 
 - [ ] Çizim sırası: mekanikler → fon; fon grubu 0,5 opak (`TUL_OPACITY` → `CURTAIN_OPACITY`), rüstik tam opak

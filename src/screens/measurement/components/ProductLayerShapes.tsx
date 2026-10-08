@@ -19,8 +19,11 @@ const EDGE_STROKE = 1;
 /** Rüstik noktasının yarıçapı = çerçeve hattı kalınlığı × 3 (Ölçü Modeli v2 §3g). */
 const RUSTIK_RADIUS = OUTLINE_STROKE * 3;
 
-/** Tülün opaklığı (§3g-2/4): duvar dolgusu altından seçilsin. */
-const TUL_OPACITY = 0.5;
+/**
+ * Tül ve fonun opaklığı (§3g-2/4, §3i-E3/2): tek sabit, iki katman. Duvar
+ * dolgusu tülün, mekanik kutu fonun altından seçilsin.
+ */
+const CURTAIN_OPACITY = 0.5;
 
 /** Jaluzi çizgilerinin aralığı: kutu yüksekliğinin %10'u (§3g — kâğıtta jaluzi böyle çiziliyor). */
 const JALUZI_LINE_SPACING_RATIO = 0.1;
@@ -41,9 +44,8 @@ interface ProductLayerShapesProps {
  * `Line`larla çiziliyor. Dikey şeritler kutunun içine kırpılarak üretildiği
  * için orada clip'e gerek yok.
  *
- * Çizim sırası listedeki sıradır: sonra eklenen katman üste gelir. Faz 0'da
- * z-sıra kontrolü yok (isterlerde de yok) — usta tül'ü fon'dan önce ekliyor,
- * doğal sıra zaten bu.
+ * Çizim sırası `productLayerPlacements`in verdiği sıradır (§3i-E3/1): tül →
+ * mekanikler → fon; rüstik noktaları bunların üstünde.
  */
 export function ProductLayerShapes({ placements }: ProductLayerShapesProps) {
   return (
@@ -55,8 +57,8 @@ export function ProductLayerShapes({ placements }: ProductLayerShapesProps) {
           <PanelShape key={placement.id} placement={placement} />
         )
       )}
-      {/* Rüstik noktaları fon panellerinin ÜSTÜNE (§3g çizim sırası: fon →
-          mekanikler → rüstik → çipler), mekanik kutuların da üstünde. */}
+      {/* Rüstik noktaları fonun ÜSTÜNE, tam opak (§3i-E3/1-2: mekanikler → fon →
+          rüstik → çipler). */}
       {placements
         .filter((placement) => placement.type === 'fon' && placement.hasRustik)
         .map((placement) => (
@@ -80,7 +82,7 @@ function PanelShape({ placement }: { placement: LayerPlacement }) {
 
 function TulShape({ placement }: { placement: LayerPlacement }) {
   return (
-    <Group opacity={TUL_OPACITY}>
+    <Group opacity={CURTAIN_OPACITY}>
       <Rect
         x={placement.x}
         y={placement.y}
@@ -109,8 +111,9 @@ function FonShape({ placement }: { placement: LayerPlacement }) {
   const stripes: number[] = [];
   for (let offset = 0; offset < placement.width; offset += PANEL_STRIPE_PERIOD) stripes.push(offset);
 
+  // Dolgu + tarama + kenar tek grup, tek opaklık (§3i-E3/2); rüstik noktaları dışarıda, tam opak.
   return (
-    <Group>
+    <Group opacity={CURTAIN_OPACITY}>
       <Group clip={path}>
         <Rect x={placement.x} y={placement.y} width={placement.width} height={placement.height} color={SKIA_COLORS.fonBase} />
         {stripes.map((offset) => (

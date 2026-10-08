@@ -1,5 +1,5 @@
 import { labelRect, markerRect, productNoteMarkerCenter, rectsOverlap, segmentChipOuterWidth, segmentNoteMarkerCenter } from './noteMarkerGeometry';
-import { type BodyRect, LABEL_HEIGHT_DP, productLayerPlacements, rustikCenters, type SegmentRange } from './productLayerGeometry';
+import { type BodyRect, LABEL_HEIGHT_DP, LABEL_TOP_OFFSET, productLayerPlacements, rustikCenters, type SegmentRange } from './productLayerGeometry';
 import type { FonLayer, MechanicalLayer, ProductLayer, WidthSegment } from '../../../domain/types';
 
 const BODY: BodyRect = { left: 0, top: 100, right: 400, bottom: 300 };
@@ -27,7 +27,7 @@ function place(layers: ProductLayer[]) {
 }
 
 describe('productNoteMarkerCenter — etiketle ve rüstikle çakışmaz (§3h)', () => {
-  it('fon: etiketin altında, yatayda ortalı; etiket ve rüstik noktalarıyla çakışmaz', () => {
+  it('fon (§3i-E3/4): üst kenarın hemen altında, yatayda ortalı; rüstik noktalarıyla ve alt şerit etiketiyle çakışmaz', () => {
     const [panel] = place([fon('left', true)]);
     const center = productNoteMarkerCenter(panel, LABELS['fon-left']);
     const marker = markerRect(center);
@@ -36,7 +36,8 @@ describe('productNoteMarkerCenter — etiketle ve rüstikle çakışmaz (§3h)',
     expect(center.cx).toBeCloseTo(panel.x + panel.width / 2);
     expect(label).not.toBeNull();
     expect(rectsOverlap(marker, label!)).toBe(false);
-    expect(marker.top).toBeGreaterThanOrEqual(label!.bottom);
+    expect(marker.top).toBeCloseTo(panel.y + LABEL_TOP_OFFSET);
+    expect(label!.top).toBeGreaterThan(marker.bottom);
     for (const dot of rustikCenters(panel, 6)) {
       expect(rectsOverlap(marker, { left: dot.x - 6, top: dot.y - 6, right: dot.x + 6, bottom: dot.y + 6 })).toBe(false);
     }

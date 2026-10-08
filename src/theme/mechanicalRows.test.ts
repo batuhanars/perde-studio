@@ -1,13 +1,18 @@
 import {
   bodyHeightFactor,
+  countGlasses,
+  type MechanicalLike,
   mechanicalEndRatio,
   mechanicalRowBand,
-  mechanicalRows,
-  mechanicalSlotNeeds,
+  mechanicalRows as rowsOf,
+  mechanicalSlotNeeds as needsOf,
 } from './mechanicalRows';
 
 const layer = (id: string, type: string, segmentId: string | null = null) => ({ id, type, segmentId });
-const ids = (rows: { id: string }[][]) => rows.map((row) => row.map((item) => item.id));
+/** Varsayılan: 2+ cam (E2 kapsamlı düzeni); 0–1 cam testleri `glassCount`u açıkça verir. */
+const mechanicalRows = <T extends MechanicalLike>(layers: readonly T[], glassCount = 2) => rowsOf(layers, glassCount);
+const mechanicalSlotNeeds = (layers: Parameters<typeof needsOf>[0], glassCount = 2) => needsOf(layers, glassCount);
+const ids = (rows: { id?: string }[][]) => rows.map((row) => row.map((item) => item.id));
 
 describe('mechanicalRows (§3g-5/2)', () => {
   it('boş liste ve mekaniksiz liste: boş dizi', () => {
@@ -130,5 +135,38 @@ describe('mechanicalRowBand', () => {
 
   it('3 satırda da son satırın altında %34 şerit kalır', () => {
     expect(bodyHeightFactor(3) - mechanicalEndRatio(3)).toBeCloseTo(0.34);
+  });
+});
+
+describe('0–1 camda kapsam ayrımı yok (§3i-E3/5)', () => {
+  it('tek camda [Stor→Cam 1, Stor→null]: tek satır, iki dilim, eklenme sırasıyla', () => {
+    expect(ids(mechanicalRows([layer('a', 'stor', 'g1'), layer('b', 'stor', null)], 1))).toEqual([['a', 'b']]);
+    expect(ids(mechanicalRows([layer('b', 'stor', null), layer('a', 'stor', 'g1')], 1))).toEqual([['b', 'a']]);
+  });
+
+  it('cam yokken iki null stor: tek satır', () => {
+    expect(ids(mechanicalRows([layer('a', 'stor'), layer('b', 'stor')], 0))).toEqual([['a', 'b']]);
+  });
+
+  it('iki camda aynı girdi iki satır (E2 davranışı değişmedi)', () => {
+    expect(ids(mechanicalRows([layer('a', 'stor', 'g1'), layer('b', 'stor', null)], 2))).toEqual([['a'], ['b']]);
+  });
+
+  it('tek camda tür başına yine ayrı satır (jaluzi ayrı)', () => {
+    expect(ids(mechanicalRows([layer('a', 'stor', 'g1'), layer('j', 'jaluzi', null), layer('b', 'stor', null)], 1))).toEqual([['a', 'b'], ['j']]);
+  });
+
+  it('mechanicalSlotNeeds: tek camda null mekanikler o camın sayımına eklenir', () => {
+    const layers = [layer('a', 'stor', 'g1'), layer('b', 'stor', null)];
+    expect(needsOf(layers, 1)).toEqual({ perGlass: {}, all: 2 });
+    expect(needsOf(layers, 0)).toEqual({ perGlass: {}, all: 2 });
+    expect(needsOf(layers, 2)).toEqual({ perGlass: { g1: 1 }, all: 1 });
+  });
+});
+
+describe('countGlasses', () => {
+  it('yalnız glass parçaları sayar', () => {
+    expect(countGlasses([{ kind: 'wall' }, { kind: 'glass' }, { kind: 'wall' }, { kind: 'glass' }])).toBe(2);
+    expect(countGlasses([])).toBe(0);
   });
 });

@@ -41,7 +41,8 @@ export function rectsOverlap(a: MarkerRect, b: MarkerRect): boolean {
 /**
  * Şekil etiketinin kapladığı dikdörtgen (`ProductLayerLabels`in çizdiğiyle aynı
  * kural); etiket gösterilmiyorsa (`hidden`/sığmıyor) `null`. Tül için etiket
- * `placement.labelTop`ta (alt şerit), fon ve mekanikte üst kenarın hemen altında,
+ * `placement.labelTop`ta (alt şerit); fon etiketi de orada, fonun o hizadaki
+ * genişliğinin ortasında (§3i-E3/3); mekanikte üst kenarın hemen altında,
  * dikey mekanik etiketi kutunun ortasında −90° döner.
  */
 export function labelRect(placement: LayerPlacement, label: string): MarkerRect | null {
@@ -49,8 +50,9 @@ export function labelRect(placement: LayerPlacement, label: string): MarkerRect 
   const cx = placement.x + placement.width / 2;
 
   if (placement.shape === 'panel') {
-    if (length > placement.width) return null;
-    return { left: cx - length / 2, top: placement.labelTop, right: cx + length / 2, bottom: placement.labelTop + LABEL_HEIGHT_DP };
+    if (length > placement.labelWidth) return null;
+    const labelCx = placement.labelX + placement.labelWidth / 2;
+    return { left: labelCx - length / 2, top: placement.labelTop, right: labelCx + length / 2, bottom: placement.labelTop + LABEL_HEIGHT_DP };
   }
 
   const orientation = labelOrientation(label, placement.width, placement.height);
@@ -67,8 +69,9 @@ export function labelRect(placement: LayerPlacement, label: string): MarkerRect 
  * Ürün not işaretinin merkezi (§3h güncellemesi): şeklin içinde, yatayda
  * ortalı; **etiketle ve rüstik noktalarıyla çakışmaz**.
  *
- * - Üstte yatay etiket (fon, geniş mekanik): etiketin hemen ALTINDA. Rüstik
- *   noktaları üst köşelerde ve etiketten yukarıda bittiği için çakışmaz.
+ * - Fon (§3i-E3/4): etiket alt şeride indiği için işaret üst kenarın hemen
+ *   altında, yatayda ortalı (etiketin eski yeri); rüstik noktaları köşelerde.
+ * - Üstte yatay etiket (geniş mekanik): etiketin hemen ALTINDA.
  * - Dikey etiketli mekanik: kutunun üst kenarına yakın, etiketin ÜSTÜNDE;
  *   kutu o kadar kısaysa etiketin altına düşer.
  * - Tül (etiket altta): etiketin hemen ÜSTÜNDE.
@@ -83,8 +86,7 @@ export function productNoteMarkerCenter(placement: LayerPlacement, label: string
   }
 
   if (placement.shape === 'panel') {
-    const labelBottom = (rect?.bottom ?? placement.labelTop + LABEL_HEIGHT_DP);
-    return { cx, cy: labelBottom + GAP + RADIUS };
+    return { cx, cy: placement.y + LABEL_TOP_OFFSET + RADIUS };
   }
 
   const vertical = rect !== null && rect.bottom - rect.top > LABEL_HEIGHT_DP + 1;

@@ -13,6 +13,7 @@ import type { SegmentKind, WidthSegment } from '../domain/types';
 import { WINDOW_BOX_ASPECT_RATIO } from './layout';
 import {
   bodyHeightFactor,
+  countGlasses,
   type MechanicalLike,
   type MechanicalSlotNeeds,
   mechanicalRows,
@@ -64,8 +65,11 @@ export function baseBodyHeight(baseBoxDp: number): number {
  * yerde hesaplanır. Yükseklik genişlikle (parça sayısıyla) büyümez, §3e-2;
  * yalnız mekanik SATIR sayısıyla büyür.
  */
-export function windowFrameHeight(win: { productLayers: readonly MechanicalLike[] }, baseBoxDp: number): number {
-  const rows = mechanicalRows(win.productLayers).length;
+export function windowFrameHeight(
+  win: { widthSegments: readonly WidthSegment[]; productLayers: readonly MechanicalLike[] },
+  baseBoxDp: number
+): number {
+  const rows = mechanicalRows(win.productLayers, countGlasses(win.widthSegments)).length;
   const extra = (bodyHeightFactor(rows) - 1) * baseBodyHeight(baseBoxDp);
   return baseBoxDp / WINDOW_BOX_ASPECT_RATIO + LETTER_ROW_HEIGHT + Math.max(extra, 0);
 }
@@ -288,6 +292,6 @@ export function windowWidthUnits(
   baseBoxDp: number
 ): number {
   if (baseBoxDp <= 0) return 1; // taban henüz ölçülmedi: kutu büyütülmez
-  const draw = requiredDrawWidth(win.widthSegments, mechanicalSlotNeeds(win.productLayers));
+  const draw = requiredDrawWidth(win.widthSegments, mechanicalSlotNeeds(win.productLayers, countGlasses(win.widthSegments)));
   return Math.max(1, (2 * HEIGHT_COLUMN_WIDTH + draw) / baseBoxDp);
 }
