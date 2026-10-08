@@ -825,4 +825,4 @@ temiz.
 
 ## Bitiş — PM cihazda (contract §6b, 13 adım: 0–11 + 10b)
 
-- [ ] SM-X210'da `uiautomator` ile ölçülerek 13/13
+- [x] SM-X210'da `uiautomator` ile ölçülerek 13/13 (2026-10-08, E0–E3 kendi derlemelerinde)

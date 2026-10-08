@@ -1112,6 +1112,18 @@ Her tur ayrı commit, sırayla. Bir tur bitmeden sonraki açılmaz.
    Stor 2 yeniden ayrı satırda bütün alanda.
 11. Her adımı geri al / ileri al ile bir kez geri çevir.
 
+**Sonuç (PM, 2026-10-08, SM-X210): 13/13 geçti.** Her alt tur kendi
+derlemesinde ölçüldü: E0 `c1fb7e8`, E1 `24159f8`, E2 `a6bbb54`, E3 `d330396`
+(487 test).
+
+- E1: `40 · 100 · 40 · 50` → parça sınırları 126 / 316 / 127 / 158 px (2,51 ve
+  1,25), toplam ≈ 546dp.
+- E2: 23 camda "Camı Değiştir" seçicisi tek ekrana sığıyor, düğme ≈ 125×80dp.
+- E3: jaluzi sağ fonun altından görünüyor; "FON" alt şeritte, "JALUZİ" ile
+  çakışmıyor; rüstik (20,36,35) tam opak.
+- Görülen, karar bekleyen: 2+ camda "Tüm camlar" storu aradaki duvarın
+  üstünden tek stor olarak geçiyor (§9/5b, usta sorusu).
+
 ---
 
 ## 7. Bu contract boyunca OLMAYACAK
