@@ -9,6 +9,7 @@ import type {
   ProductLayer,
   ProductType,
   TulLayer,
+  WidthSegment,
 } from './types';
 
 /**
@@ -75,9 +76,66 @@ export function createFon(side: CurtainSide): FonLayer {
   return { id: newId(), type: 'fon', side, width: null, height: null, hasRustik: false, note: null };
 }
 
-/** Yeni stor / jaluzi / plise: ölçüleri `null`. */
-export function createMechanical(type: MechanicalProductType): MechanicalLayer {
-  return { id: newId(), type, width: null, height: null, note: null };
+/** Yeni stor / jaluzi / plise: ölçüleri `null`, `segmentId` verilmezse "Tüm camlar". */
+export function createMechanical(type: MechanicalProductType, segmentId: string | null = null): MechanicalLayer {
+  return { id: newId(), type, width: null, height: null, note: null, segmentId };
+}
+
+/** Pencerede 2'den az cam varsa cam seçimi gürültüdür: konum metni ve "Camı Değiştir" gösterilmez (§3i-E2). */
+export function hasMultipleGlasses(segments: readonly WidthSegment[]): boolean {
+  return segments.filter((segment) => segment.kind === 'glass').length >= 2;
+}
+
+/**
+ * Yeni mekaniğin takılacağı cam (§3i-E2): cam yoksa `null`; varsa AYNI TÜRDEN
+ * bağlı mekaniği en az olan cam, eşitlikte en soldaki. `segmentId: null`
+ * ("Tüm camlar") mekanikler sayıma girmez. Soru sorulmaz; tahmin yanlışsa
+ * ustanın "Camı Değiştir"i var.
+ */
+export function nextMechanicalSegmentId(
+  segments: readonly WidthSegment[],
+  layers: readonly ProductLayer[],
+  type: MechanicalProductType
+): string | null {
+  let best: string | null = null;
+  let bestCount = Infinity;
+  for (const segment of segments) {
+    if (segment.kind !== 'glass') continue;
+    const count = layers.filter((layer) => isMechanicalLayer(layer) && layer.type === type && layer.segmentId === segment.id).length;
+    if (count < bestCount) {
+      best = segment.id;
+      bestCount = count;
+    }
+  }
+  return best;
+}
+
+/**
+ * Camın "Cam N" numarası (§3i-E2): yalnız camlar arasında soldan sağa, 1'den.
+ * `segmentId` bu pencerede bir cam değilse `null`. Parça satırında numara
+ * yoktur (§3c); numara yalnız "Camı Değiştir"de ve ürün satırındaki konum
+ * metninde görünür.
+ */
+export function glassOrdinal(segments: readonly WidthSegment[], segmentId: string): number | null {
+  const glasses = segments.filter((segment) => segment.kind === 'glass');
+  const index = glasses.findIndex((segment) => segment.id === segmentId);
+  return index === -1 ? null : index + 1;
+}
+
+/**
+ * `segmentId` cama bağlı mekanikleri "Tüm camlar"a (`null`) düşürür (§2a/9).
+ * Silmek ölçüyü ve notu kaybettirir, başka cama taşımak ölçüyü yanlış yere
+ * yazdırır; bu yüzden ürün ustanın gözü önünde kalır. Etkilenen yoksa AYNI
+ * dizi döner (geçmişe adım yazılmasın).
+ */
+export function releaseMechanicals(layers: readonly ProductLayer[], segmentId: string): ProductLayer[] {
+  const bound = (layer: ProductLayer) => isMechanicalLayer(layer) && layer.segmentId === segmentId;
+  if (!layers.some(bound)) return layers as ProductLayer[];
+  return layers.map((layer) => (bound(layer) ? { ...layer, segmentId: null } : layer));
+}
+
+export function isMechanicalLayer(layer: ProductLayer): layer is MechanicalLayer {
+  return layer.type === 'stor' || layer.type === 'jaluzi' || layer.type === 'plise';
 }
 
 /**

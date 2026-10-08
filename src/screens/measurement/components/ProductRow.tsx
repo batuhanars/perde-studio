@@ -43,6 +43,10 @@ interface ProductRowProps {
   onToggleRustik: () => void;
   /** ⋮ menüsünden "Not Ekle" / "Notu Düzenle" (§3h). */
   onOpenNote: () => void;
+  /** Mekanikte, 2+ camlı pencerede: etiketin yanındaki konum metni ("Cam 2" / "Tüm camlar", §3i-E2). Diğer durumlarda `null`. */
+  positionText: string | null;
+  /** Mekanikte, 2+ camlı pencerede ⋮ menüsündeki "Camı Değiştir"; diğer durumlarda `null`. */
+  onChangeGlass: (() => void) | null;
   onRemove: () => void;
 }
 
@@ -54,7 +58,7 @@ interface ProductRowProps {
  * kehribar `?`. Tülün ölçüsü yok, çipi de yok. Fon satırında "Rüstik" anahtarı
  * (rüstik yalnız fonda, tülde yok).
  */
-export function ProductRow({ layer, label, editingAxis, onSelectSize, onToggleRustik, onOpenNote, onRemove }: ProductRowProps) {
+export function ProductRow({ layer, label, editingAxis, onSelectSize, onToggleRustik, onOpenNote, positionText, onChangeGlass, onRemove }: ProductRowProps) {
   // `measureInWindow` çipin KENDİ ekran konumunu verir; tuş takımı oradan konumlanır.
   // Tülün ölçüsü isteğe bağlı: boşken kehribar değil nötr (§3g-4/1).
   const tone = layer.type === 'tul' ? 'neutral' : 'amber';
@@ -76,9 +80,20 @@ export function ProductRow({ layer, label, editingAxis, onSelectSize, onToggleRu
           {label}
         </AppText>
 
+        {positionText !== null && (
+          <AppText variant="body" className="shrink font-sans-semibold text-[14px] text-text-secondary" numberOfLines={1}>
+            {positionText}
+          </AppText>
+        )}
+
         <View className="flex-1" />
 
-        <NoteMenuButton note={layer.note} onOpenNote={onOpenNote} accessibilityLabel={`${label} seçenekleri`} />
+        <NoteMenuButton
+          note={layer.note}
+          onOpenNote={onOpenNote}
+          accessibilityLabel={`${label} seçenekleri`}
+          extraRows={onChangeGlass ? [{ label: 'Camı Değiştir', icon: 'swap-horiz', onPress: onChangeGlass }] : undefined}
+        />
 
         <Pressable
           onPress={onRemove}

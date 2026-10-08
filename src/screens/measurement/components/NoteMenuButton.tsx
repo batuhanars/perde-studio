@@ -1,7 +1,7 @@
 import { useRef, useState } from 'react';
 import { Pressable, View } from 'react-native';
 
-import { ActionMenu } from '../../../components/shared/ActionMenu';
+import { ActionMenu, type ActionMenuRow } from '../../../components/shared/ActionMenu';
 import type { Rect } from '../../../components/shared/keypadPosition';
 import { MaterialIcons } from '../../../components/ui/Icon';
 import { noteMenuLabel } from '../../../domain/note';
@@ -14,6 +14,8 @@ interface NoteMenuButtonProps {
   /** Maddeye dokununca; menü kapandıktan bir çerçeve sonra çağrılır. */
   onOpenNote: () => void;
   accessibilityLabel: string;
+  /** Nottan sonra gelen ek maddeler (ör. mekanik satırında "Camı Değiştir", §3i-E2); her biri menü kapandıktan bir çerçeve sonra çalışır. */
+  extraRows?: ActionMenuRow[];
 }
 
 /**
@@ -24,7 +26,7 @@ interface NoteMenuButtonProps {
  * açılır — G10l-1'in anlattığı pencere odağı yarışı (klavye açılmaması) bu
  * yüzden önce menünün kapanmasını bekler.
  */
-export function NoteMenuButton({ note, onOpenNote, accessibilityLabel }: NoteMenuButtonProps) {
+export function NoteMenuButton({ note, onOpenNote, accessibilityLabel, extraRows = [] }: NoteMenuButtonProps) {
   const commitEditingRoomName = useMeasurementStore((state) => state.commitEditingRoomName);
   const buttonRef = useRef<View>(null);
   const [anchor, setAnchor] = useState<Rect | null>(null);
@@ -56,7 +58,16 @@ export function NoteMenuButton({ note, onOpenNote, accessibilityLabel }: NoteMen
       {anchor && (
         <ActionMenu
           anchorRect={anchor}
-          rows={[{ label: noteMenuLabel(note), icon: 'edit', onPress: handleMenuPress }]}
+          rows={[
+            { label: noteMenuLabel(note), icon: 'edit', onPress: handleMenuPress },
+            ...extraRows.map((row) => ({
+              ...row,
+              onPress: () => {
+                setAnchor(null);
+                requestAnimationFrame(row.onPress);
+              },
+            })),
+          ]}
           onClose={() => setAnchor(null)}
         />
       )}

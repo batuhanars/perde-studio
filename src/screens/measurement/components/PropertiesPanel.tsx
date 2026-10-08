@@ -4,11 +4,12 @@ import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
 import { NumericKeypad } from '../../../components/shared/NumericKeypad';
 import type { Rect } from '../../../components/shared/keypadPosition';
-import { productLayerLabels } from '../../../domain/product';
+import { isMechanicalLayer, productLayerLabels } from '../../../domain/product';
 import type { Measurement } from '../../../domain/types';
 import { useMeasurementStore } from '../../../store/measurementStore';
 import { withBottomInset } from '../../../theme/layout';
 import { initialSegmentsOpen } from './panelSections';
+import { GlassPicker } from './GlassPicker';
 import { ProductPicker } from './ProductPicker';
 import { ProductsSection } from './ProductsSection';
 import { PropertiesPanelHeader } from './PropertiesPanelHeader';
@@ -45,6 +46,7 @@ export function PropertiesPanel() {
   const addTul = useMeasurementStore((state) => state.addTul);
   const addFon = useMeasurementStore((state) => state.addFon);
   const addMechanical = useMeasurementStore((state) => state.addMechanical);
+  const setMechanicalSegment = useMeasurementStore((state) => state.setMechanicalSegment);
   const toggleRustik = useMeasurementStore((state) => state.toggleRustik);
   const setProductSize = useMeasurementStore((state) => state.setProductSize);
   const openNote = useMeasurementStore((state) => state.openNote);
@@ -54,6 +56,8 @@ export function PropertiesPanel() {
 
   const insetBottom = useSafeAreaInsets().bottom;
   const [pickerOpen, setPickerOpen] = useState(false);
+  // "Camı Değiştir" penceresi (§3i-E2): hangi pencerenin hangi mekaniği; geçici UI durumu.
+  const [glassPickerFor, setGlassPickerFor] = useState<{ windowId: string; layerId: string } | null>(null);
   // Panelden açılan ürün ölçüsü tuş takımı (§3g-2/1): tuvaldeki pencere/parça
   // ölçülerinin tuş takımından ayrı, yalnız bu component'e ait geçici UI durumu.
   const [productField, setProductField] = useState<{
@@ -77,6 +81,13 @@ export function PropertiesPanel() {
     initialSegmentsOpenRef.current[selectedWindow.id] = initialSegmentsOpen(selectedWindow.widthSegments.length);
   }
   const windowId = selectedWindow.id;
+  const glassPickerIndex =
+    glassPickerFor?.windowId === windowId
+      ? selectedWindow.productLayers.findIndex((layer) => layer.id === glassPickerFor.layerId)
+      : -1;
+  const glassPickerCandidate = glassPickerIndex === -1 ? null : selectedWindow.productLayers[glassPickerIndex];
+  const glassPickerLayer = glassPickerCandidate && isMechanicalLayer(glassPickerCandidate) ? glassPickerCandidate : null;
+  const glassPickerLabel = glassPickerIndex === -1 ? '' : productLayerLabels(selectedWindow.productLayers)[glassPickerIndex];
   const choice = sectionChoices[windowId];
   const segmentsOpen = choice?.segments ?? initialSegmentsOpenRef.current[windowId];
   const productsOpen = choice?.products ?? true; // Perdeler her zaman açık başlar
@@ -135,6 +146,7 @@ export function PropertiesPanel() {
           }}
           onToggleRustik={(layerId) => toggleRustik(selectedWindow.id, layerId)}
           onOpenProductNote={(layerId) => openNote(selectedWindow.id, { kind: 'product', layerId })}
+          onChangeGlass={(layerId) => setGlassPickerFor({ windowId: selectedWindow.id, layerId })}
           onRemoveLayer={(layerId) => removeProductLayer(selectedWindow.id, layerId)}
         />
 
@@ -146,6 +158,20 @@ export function PropertiesPanel() {
           onAddFon={(side) => addFon(selectedWindow.id, side)}
           onAddMechanical={(type) => addMechanical(selectedWindow.id, type)}
         />
+
+        {glassPickerLayer !== null && glassPickerFor !== null && (
+          <GlassPicker
+            visible
+            layerLabel={glassPickerLabel}
+            segments={selectedWindow.widthSegments}
+            selectedSegmentId={glassPickerLayer.segmentId}
+            onSelect={(segmentId) => {
+              setMechanicalSegment(glassPickerFor.windowId, glassPickerFor.layerId, segmentId);
+              setGlassPickerFor(null);
+            }}
+            onClose={() => setGlassPickerFor(null)}
+          />
+        )}
       </ScrollView>
 
       {productField && (

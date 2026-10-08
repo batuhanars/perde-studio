@@ -1,4 +1,5 @@
 import { WINDOW_BOX_ASPECT_RATIO } from './layout';
+import type { MechanicalSlotNeeds } from './mechanicalRows';
 import type { SegmentKind, WidthSegment } from '../domain/types';
 import {
   baseBodyHeight,
@@ -16,6 +17,9 @@ import {
 } from './windowWidth';
 
 const BASE = 412; // SM-X210 taban kutusu
+
+/** Hepsi "Tüm camlar" (`segmentId: null`) mekanik ihtiyacı: en kalabalık satır `slots`. */
+const allGlasses = (slots: number): MechanicalSlotNeeds => ({ perGlass: {}, all: slots });
 
 function segs(kinds: SegmentKind[], width: number | null = 100): WidthSegment[] {
   return kinds.map((kind, index) => ({ id: `s${index}`, sortIndex: index, kind, width, note: null }));
@@ -87,19 +91,19 @@ describe('requiredDrawWidth (§3g-4/2)', () => {
   };
 
   it('0 mekanikte sonuç değişmez: parça sayısı × SLOT_DP', () => {
-    expect(requiredDrawWidth(DCD, 0)).toBe(3 * SLOT_DP);
+    expect(requiredDrawWidth(DCD, allGlasses(0))).toBe(3 * SLOT_DP);
   });
 
   it('2 ve 3 mekanikte cam aralığı ≥ m × MECH_SLOT_DP', () => {
     for (const m of [2, 3]) {
-      const draw = requiredDrawWidth(DCD, m);
+      const draw = requiredDrawWidth(DCD, allGlasses(m));
       expect(glassExtent(DCD, draw)).toBeGreaterThanOrEqual(m * MECH_SLOT_DP - 1e-6);
     }
   });
 
   it('mekanik az ise (cam zaten yetiyorsa) genişlik değişmez', () => {
     const wide = segs(['wall', 'glass', 'glass', 'glass', 'wall']);
-    expect(requiredDrawWidth(wide, 1)).toBe(5 * SLOT_DP);
+    expect(requiredDrawWidth(wide, allGlasses(1))).toBe(5 * SLOT_DP);
   });
 
   it('gerçek orantılı genişlikle: 40·100·40, 3 mekanik', () => {
@@ -108,7 +112,7 @@ describe('requiredDrawWidth (§3g-4/2)', () => {
       { id: 'b', sortIndex: 1, kind: 'glass' as const, width: 100, note: null },
       { id: 'c', sortIndex: 2, kind: 'wall' as const, width: 40, note: null },
     ];
-    const draw = requiredDrawWidth(real, 3);
+    const draw = requiredDrawWidth(real, allGlasses(3));
 
     expect(glassExtent(real, draw)).toBeGreaterThanOrEqual(3 * MECH_SLOT_DP - 1e-6);
     expect(draw).toBeLessThanOrEqual(6 * Math.max(3 * SLOT_DP, 3 * MECH_SLOT_DP));
@@ -116,7 +120,7 @@ describe('requiredDrawWidth (§3g-4/2)', () => {
 
   it('cam yoksa tüm genişlik cam aralığıdır', () => {
     const walls = segs(['wall']);
-    expect(requiredDrawWidth(walls, 3)).toBeGreaterThanOrEqual(3 * MECH_SLOT_DP);
+    expect(requiredDrawWidth(walls, allGlasses(3))).toBeGreaterThanOrEqual(3 * MECH_SLOT_DP);
   });
 });
 
@@ -216,25 +220,57 @@ describe('requiredDrawWidth orantılı taban (§3i-E1)', () => {
     widths.map((width, i) => ({ id: `s${i}`, sortIndex: i, kind: i % 2 === 0 ? ('wall' as const) : ('glass' as const), width, note: null }));
 
   it('40·100·40·50 → 5,75 × SLOT_DP', () => {
-    expect(requiredDrawWidth(mk(40, 100, 40, 50), 0)).toBeCloseTo(5.75 * SLOT_DP, 6);
+    expect(requiredDrawWidth(mk(40, 100, 40, 50), allGlasses(0))).toBeCloseTo(5.75 * SLOT_DP, 6);
   });
   it('10·300·10 → tavan, 5 × SLOT_DP', () => {
-    expect(requiredDrawWidth(mk(10, 300, 10), 0)).toBeCloseTo(5 * SLOT_DP, 6);
+    expect(requiredDrawWidth(mk(10, 300, 10), allGlasses(0))).toBeCloseTo(5 * SLOT_DP, 6);
   });
   it('ölçüsüz 3 parça → 285', () => {
-    expect(requiredDrawWidth(mk(null, null, null), 0)).toBe(285);
+    expect(requiredDrawWidth(mk(null, null, null), allGlasses(0))).toBe(285);
   });
   it('0·100 → eşit; hepsi 0 → eşit', () => {
-    expect(requiredDrawWidth(mk(0, 100), 0)).toBeCloseTo(2 * SLOT_DP, 6);
-    expect(requiredDrawWidth(mk(0, 0, 0), 0)).toBeCloseTo(3 * SLOT_DP, 6);
+    expect(requiredDrawWidth(mk(0, 100), allGlasses(0))).toBeCloseTo(2 * SLOT_DP, 6);
+    expect(requiredDrawWidth(mk(0, 0, 0), allGlasses(0))).toBeCloseTo(3 * SLOT_DP, 6);
   });
   it('çizilen genişlikler orantılı: cam duvarın 2,5 katı', () => {
     const segments = mk(40, 100, 40, 50);
-    const widths = segmentDrawWidths(segmentDrawWeights(segments), requiredDrawWidth(segments, 0), SLOT_DP);
+    const widths = segmentDrawWidths(segmentDrawWeights(segments), requiredDrawWidth(segments, allGlasses(0)), SLOT_DP);
     expect(widths[1] / widths[0]).toBeCloseTo(2.5, 6);
     expect(widths[0]).toBeCloseTo(SLOT_DP, 6);
   });
   it('MAX_SEGMENT_RATIO 3', () => {
     expect(MAX_SEGMENT_RATIO).toBe(3);
+  });
+});
+
+describe('requiredDrawWidth — cam başına ihtiyaç (§3i-E2/4)', () => {
+  // D · C · D · C, hepsi 100 cm
+  const DCDC = segs(['wall', 'glass', 'wall', 'glass']);
+  const widthsAt = (segments: WidthSegment[], draw: number) => segmentDrawWidths(segmentDrawWeights(segments), draw, SLOT_DP);
+
+  it('hepsi null iken eski yapıyla aynı sonuç', () => {
+    expect(requiredDrawWidth(DCDC, { perGlass: {}, all: 2 })).toBe(requiredDrawWidth(DCDC, allGlasses(2)));
+    expect(requiredDrawWidth(DCDC, { perGlass: {}, all: 0 })).toBe(4 * SLOT_DP);
+  });
+
+  it('bir camda 2 mekanik: o camın çizilen genişliği ≥ 2 × MECH_SLOT_DP', () => {
+    const draw = requiredDrawWidth(DCDC, { perGlass: { s3: 2 }, all: 0 });
+    expect(widthsAt(DCDC, draw)[3]).toBeGreaterThanOrEqual(2 * MECH_SLOT_DP - 1e-6);
+  });
+
+  it('cam başına ihtiyaç zaten karşılanıyorsa taban değişmez', () => {
+    expect(requiredDrawWidth(DCDC, { perGlass: { s1: 1, s3: 1 }, all: 0 })).toBe(4 * SLOT_DP);
+  });
+
+  it('cam ve tümü birlikte: ikisi de sağlanır', () => {
+    const needs = { perGlass: { s1: 2 }, all: 3 };
+    const draw = requiredDrawWidth(DCDC, needs);
+    const widths = widthsAt(DCDC, draw);
+    expect(widths[1]).toBeGreaterThanOrEqual(2 * MECH_SLOT_DP - 1e-6);
+    expect(widths[1] + widths[2] + widths[3]).toBeGreaterThanOrEqual(3 * MECH_SLOT_DP - 1e-6);
+  });
+
+  it('pencerede olmayan ya da duvar olan id ihtiyaç yaratmaz', () => {
+    expect(requiredDrawWidth(DCDC, { perGlass: { ghost: 5, s0: 5 }, all: 0 })).toBe(4 * SLOT_DP);
   });
 });

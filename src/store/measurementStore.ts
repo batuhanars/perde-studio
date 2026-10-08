@@ -8,6 +8,9 @@ import {
   createMechanical,
   createTul,
   hasTul,
+  isMechanicalLayer,
+  nextMechanicalSegmentId,
+  releaseMechanicals,
 } from '../domain/product';
 import type {
   CanvasPosition,
@@ -264,8 +267,17 @@ interface MeasurementStore {
    * rüstiksiz doğar.
    */
   addFon: (windowId: string, side: CurtainSide) => void;
-  /** Stor / jaluzi / plise ekler; her zaman sona (§2a/4), eklenme sırası çizim sırasıdır. */
+  /**
+   * Stor / jaluzi / plise ekler; her zaman sona (§2a/4), eklenme sırası çizim
+   * sırasıdır. Camı store seçer (`nextMechanicalSegmentId`, §3i-E2): arayüz cam bilmez.
+   */
   addMechanical: (windowId: string, type: MechanicalProductType) => void;
+  /**
+   * Mekaniği bir cama bağlar; `null` = "Tüm camlar" (§3i-E2). Mekanik olmayan
+   * katman, bu penceredeki `glass` olmayan parça ya da değişmeyen değer
+   * sessizce yok sayılır, geçmişe girmez.
+   */
+  setMechanicalSegment: (windowId: string, layerId: string, segmentId: string | null) => void;
   /**
    * Bir ürünün (fon, mekanik, tül) genişlik/yüksekliğini yazar (§3g-2/1 — sağ
    * paneldeki çip çağırır). `null` alanı boşaltır. Tülün ölçüsü isteğe bağlı
@@ -837,20 +849,33 @@ export const useMeasurementStore = create<MeasurementStore>((set, get) => {
   setSegmentKind: (windowId, segmentId, kind) =>
     mutate((state) => ({
       orders: updateSelectedOrderRooms(state.orders, state.selectedOrderId, (rooms) =>
-        updateWindowSegments(rooms, windowId, (segments) =>
-          segments.map((segment) =>
-            segment.id === segmentId && segment.kind !== kind ? { ...segment, kind } : segment
-          )
-        )
+        // Cam duvara dönerse ona bağlı mekanikler aynı adımda "Tüm camlar"a düşer (§3i-E2).
+        updateWindow(rooms, windowId, (win) => {
+          const widthSegments = preserveIdentity(
+            win.widthSegments,
+            win.widthSegments.map((segment) =>
+              segment.id === segmentId && segment.kind !== kind ? { ...segment, kind } : segment
+            )
+          );
+          if (widthSegments === win.widthSegments) return win;
+          const productLayers = kind === 'glass' ? win.productLayers : releaseMechanicals(win.productLayers, segmentId);
+          return { ...win, widthSegments, productLayers };
+        })
       ),
     })),
 
   removeSegment: (windowId, segmentId) =>
     mutate((state) => ({
       orders: updateSelectedOrderRooms(state.orders, state.selectedOrderId, (rooms) =>
-        updateWindowSegments(rooms, windowId, (segments) =>
-          reindex(segments.filter((segment) => segment.id !== segmentId))
-        )
+        // Bağlı mekanikler aynı adımda "Tüm camlar"a düşer; geri al ikisini birlikte döndürür (§3i-E2).
+        updateWindow(rooms, windowId, (win) => {
+          const widthSegments = preserveIdentity(
+            win.widthSegments,
+            reindex(win.widthSegments.filter((segment) => segment.id !== segmentId))
+          );
+          if (widthSegments === win.widthSegments) return win;
+          return { ...win, widthSegments, productLayers: releaseMechanicals(win.productLayers, segmentId) };
+        })
       ),
     })),
 
@@ -895,7 +920,32 @@ export const useMeasurementStore = create<MeasurementStore>((set, get) => {
   addMechanical: (windowId, type) =>
     mutate((state) => ({
       orders: updateSelectedOrderRooms(state.orders, state.selectedOrderId, (rooms) =>
-        updateWindowProductLayers(rooms, windowId, (layers) => [...layers, createMechanical(type)])
+        updateWindow(rooms, windowId, (win) => ({
+          ...win,
+          productLayers: [
+            ...win.productLayers,
+            createMechanical(type, nextMechanicalSegmentId(win.widthSegments, win.productLayers, type)),
+          ],
+        }))
+      ),
+    })),
+
+  setMechanicalSegment: (windowId, layerId, segmentId) =>
+    mutate((state) => ({
+      orders: updateSelectedOrderRooms(state.orders, state.selectedOrderId, (rooms) =>
+        updateWindow(rooms, windowId, (win) => {
+          // `null` her zaman geçerli; dolu id bu penceredeki bir cam olmalı (§2a/9).
+          if (segmentId !== null && !win.widthSegments.some((s) => s.id === segmentId && s.kind === 'glass')) return win;
+          const productLayers = preserveIdentity(
+            win.productLayers,
+            win.productLayers.map((layer) =>
+              layer.id === layerId && isMechanicalLayer(layer) && layer.segmentId !== segmentId
+                ? { ...layer, segmentId }
+                : layer
+            )
+          );
+          return productLayers === win.productLayers ? win : { ...win, productLayers };
+        })
       ),
     })),
 

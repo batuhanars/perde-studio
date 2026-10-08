@@ -13,25 +13,56 @@ export function isMechanicalType(type: string): boolean {
   return type === 'stor' || type === 'jaluzi' || type === 'plise';
 }
 
+/** Satır anahtarının mekanik alanı taşıyan alt kümesi: `segmentId` yok ya da `null` = "Tüm camlar" (§3i-E2). */
+export interface MechanicalLike {
+  type: string;
+  segmentId?: string | null;
+}
+
 /**
- * Mekanikleri tür başına bir satıra böler (§3g-5/2). Satır sırası o türün
- * `layers` içindeki İLK görünme sırasıdır; satır içinde soldan sağa sıra o
- * türün kendi eklenme sırasıdır. Mekanik yoksa boş dizi (en fazla 3 satır).
+ * Mekanikleri (tür, kapsam) anahtarıyla satırlara böler (§3g-5/2, §3i-E2/2):
+ * kapsam `cam` (`segmentId` dolu) ya da `tümü` (`null`). Satır sırası anahtarın
+ * `layers` içindeki İLK görünme sırasıdır; satır içinde sıra eklenme sırasıdır.
+ * Mekanik yoksa boş dizi (en fazla 6 satır: 3 tür × 2 kapsam). Hepsi `null`
+ * iken sonuç tür başına bir satırdır (E2 öncesiyle aynı).
  */
-export function mechanicalRows<T extends { type: string }>(layers: readonly T[]): T[][] {
+export function mechanicalRows<T extends MechanicalLike>(layers: readonly T[]): T[][] {
   const rows = new Map<string, T[]>();
   for (const layer of layers) {
     if (!isMechanicalType(layer.type)) continue;
-    const row = rows.get(layer.type);
-    if (row === undefined) rows.set(layer.type, [layer]);
+    const key = `${layer.type}|${layer.segmentId == null ? 'all' : 'glass'}`;
+    const row = rows.get(key);
+    if (row === undefined) rows.set(key, [layer]);
     else row.push(layer);
   }
   return [...rows.values()];
 }
 
-/** En kalabalık satırdaki mekanik sayısı; pencere genişliği buna göre büyür (§3g-5/3). Mekanik yoksa 0. */
-export function widestMechanicalRow(layers: readonly { type: string }[]): number {
-  return mechanicalRows(layers).reduce((max, row) => Math.max(max, row.length), 0);
+/**
+ * Pencerenin mekanik genişlik ihtiyacı, dilim sayısı cinsinden (§3i-E2/4):
+ * `perGlass[camId]` = o camdaki `cam` kapsamlı satırlardan en kalabalığının
+ * sayısı; `all` = `tümü` kapsamlı satırlardan en kalabalığının sayısı. Mekanik
+ * yoksa `all` 0 ve `perGlass` boş.
+ */
+export interface MechanicalSlotNeeds {
+  perGlass: Record<string, number>;
+  all: number;
+}
+
+export function mechanicalSlotNeeds(layers: readonly MechanicalLike[]): MechanicalSlotNeeds {
+  const needs: MechanicalSlotNeeds = { perGlass: {}, all: 0 };
+  for (const row of mechanicalRows(layers)) {
+    const counts = new Map<string | null, number>();
+    for (const layer of row) {
+      const key = layer.segmentId ?? null;
+      counts.set(key, (counts.get(key) ?? 0) + 1);
+    }
+    for (const [key, count] of counts) {
+      if (key === null) needs.all = Math.max(needs.all, count);
+      else needs.perGlass[key] = Math.max(needs.perGlass[key] ?? 0, count);
+    }
+  }
+  return needs;
 }
 
 /**
@@ -65,9 +96,9 @@ export const MECHANICAL_ROW_GAP_RATIO = 0.04;
 export const TUL_STRIP_RATIO = 0.34;
 
 /**
- * Gövde yüksekliğinin taban yüksekliğe (`H0`) oranı (§3g-5/4): 0 ve 1 satırda
- * `1` (bugünkü davranış), r ≥ 2 satırda `0,06 + r × 0,36 + (r − 1) × 0,04 +
- * 0,34` (r = 2 → 1,16; r = 3 → 1,56).
+ * Gövde yüksekliğinin taban yüksekliğe (`H0`) oranı (§3g-5/4, §3i-E2/3): 0 ve
+ * 1 satırda `1` (bugünkü davranış), r ≥ 2 satırda `0,06 + r × 0,36 + (r − 1) ×
+ * 0,04 + 0,34` (r = 2 → 1,16; r = 3 → 1,56; r = 4 → 1,96), her r için.
  */
 export function bodyHeightFactor(rowCount: number): number {
   if (rowCount <= 1) return 1;

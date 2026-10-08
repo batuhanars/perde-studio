@@ -782,12 +782,12 @@ temiz.
 
 ## Tur E2 — Mekanik bir cama bağlanır (contract §3i-E2)
 
-- [ ] `MechanicalLayer.segmentId: string | null`; `nextMechanicalSegmentId`, `glassOrdinal`, `releaseMechanicals` saf + testli
-- [ ] `addMechanical(windowId, type)` camı `nextMechanicalSegmentId` ile yazıyor (ek adım yok) + `setMechanicalSegment`; geçersiz/değişmeyen değer geçmişe girmez
-- [ ] `removeSegment` ve `setSegmentKind(→ wall)` bağlı mekanikleri tek adımda "Tüm camlar"a düşürüyor
-- [ ] Panel: konum metni (2+ camda) ve ⋮ "Camı Değiştir" seçicisi: "Cam N" + genişlik, "Tüm camlar", kaydırılabilir, 44pt
-- [ ] `mechanicalRows` (tür, kapsam) anahtarıyla; cam başına yerleşim; `bodyHeightFactor` her r için; cam başına genişlik ihtiyacı — hepsi testli
-- [ ] tsc temiz · jest geçiyor · emülatörde denendi
+- [x] `MechanicalLayer.segmentId: string | null`; `nextMechanicalSegmentId`, `glassOrdinal`, `releaseMechanicals` saf + testli
+- [x] `addMechanical(windowId, type)` camı `nextMechanicalSegmentId` ile yazıyor (ek adım yok) + `setMechanicalSegment`; geçersiz/değişmeyen değer geçmişe girmez
+- [x] `removeSegment` ve `setSegmentKind(→ wall)` bağlı mekanikleri tek adımda "Tüm camlar"a düşürüyor
+- [x] Panel: konum metni (2+ camda) ve ⋮ "Camı Değiştir" seçicisi: "Cam N" + genişlik, "Tüm camlar", kaydırılabilir, 44pt
+- [x] `mechanicalRows` (tür, kapsam) anahtarıyla; cam başına yerleşim; `bodyHeightFactor` her r için; cam başına genişlik ihtiyacı — hepsi testli
+- [x] tsc temiz · jest geçiyor · emülatörde denendi
 
 ## Tur E3 — Fon önde, "FON" aşağıda (contract §3i-E3)
 

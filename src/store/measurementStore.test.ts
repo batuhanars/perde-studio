@@ -1524,3 +1524,124 @@ describe('measurementStore — Tur 1c-3 (contract §6b, §7c-2/3)', () => {
     expect(snapshot.rooms).toBe(snapshot.orderRooms);
   });
 });
+
+describe('measurementStore — mekanik bir cama bağlanır (Tur E2, contract §3i-E2)', () => {
+  beforeEach(resetStore);
+
+  /** D·C·D·C pencere (varsayılan D·C·D'ye bir cam eklenir): cam id'leri `glasses`. */
+  function setupDcdc() {
+    const roomId = useMeasurementStore.getState().addRoom()!;
+    useMeasurementStore.getState().addWindow(BASE_BOX_DP);
+    const winId = useMeasurementStore.getState().rooms[0].windows[0].id;
+    useMeasurementStore.getState().addSegment(winId, 'glass');
+    const win = () => useMeasurementStore.getState().rooms[0].windows[0];
+    const depth = () => useMeasurementStore.getState().historyByRoom[roomId].past.length;
+    const glasses = win().widthSegments.filter((segment) => segment.kind === 'glass').map((segment) => segment.id);
+    return { winId, win, depth, glasses };
+  }
+  const store = () => useMeasurementStore.getState();
+  const bound = (layers: Array<{ segmentId?: string | null }>) => layers.map((layer) => layer.segmentId);
+
+  it('addMechanical camı otomatik seçer: Stor→Cam 1, Stor→Cam 2, Jaluzi→Cam 1', () => {
+    const { winId, win, glasses } = setupDcdc();
+    store().addMechanical(winId, 'stor');
+    store().addMechanical(winId, 'stor');
+    store().addMechanical(winId, 'jaluzi');
+    expect(bound(win().productLayers as never)).toEqual([glasses[0], glasses[1], glasses[0]]);
+  });
+
+  it('cam yoksa addMechanical "Tüm camlar" (null) ile ekler', () => {
+    store().addRoom();
+    addBlankWindow();
+    const winId = store().rooms[0].windows[0].id;
+    store().addMechanical(winId, 'stor');
+    expect(store().rooms[0].windows[0].productLayers[0]).toMatchObject({ segmentId: null });
+  });
+
+  it('setMechanicalSegment: cam seçer, Tüm camlar (null) seçer, geri alınır', () => {
+    const { winId, win, glasses, depth } = setupDcdc();
+    store().addMechanical(winId, 'stor');
+    const layerId = win().productLayers[0].id;
+    const base = depth();
+
+    store().setMechanicalSegment(winId, layerId, glasses[1]);
+    expect(bound(win().productLayers as never)).toEqual([glasses[1]]);
+    store().setMechanicalSegment(winId, layerId, null);
+    expect(bound(win().productLayers as never)).toEqual([null]);
+    expect(depth()).toBe(base + 2);
+
+    store().undo();
+    expect(bound(win().productLayers as never)).toEqual([glasses[1]]);
+  });
+
+  it('setMechanicalSegment: geçersiz (yok, duvar, mekanik olmayan katman) ve değişmeyen değer geçmişe girmez', () => {
+    const { winId, win, glasses, depth } = setupDcdc();
+    store().addTul(winId);
+    store().addMechanical(winId, 'stor');
+    const [tul, mech] = win().productLayers;
+    const wallId = win().widthSegments.find((segment) => segment.kind === 'wall')!.id;
+    const base = depth();
+
+    store().setMechanicalSegment(winId, mech.id, glasses[0]); // zaten Cam 1
+    store().setMechanicalSegment(winId, mech.id, 'yok');
+    store().setMechanicalSegment(winId, mech.id, wallId);
+    store().setMechanicalSegment(winId, tul.id, glasses[1]);
+    store().setMechanicalSegment(winId, 'olmayan-katman', glasses[1]);
+    store().setMechanicalSegment('olmayan-pencere', mech.id, glasses[1]);
+    expect(depth()).toBe(base);
+    expect(win().productLayers[1]).toMatchObject({ segmentId: glasses[0] });
+  });
+
+  it("removeSegment: bağlı mekanikler aynı adımda Tüm camlar'a düşer, geri al tek adımda ikisini getirir", () => {
+    const { winId, win, glasses, depth } = setupDcdc();
+    store().addMechanical(winId, 'stor'); // Cam 1
+    store().addMechanical(winId, 'stor'); // Cam 2
+    const segmentCount = win().widthSegments.length;
+    const base = depth();
+
+    store().removeSegment(winId, glasses[1]);
+    expect(win().widthSegments).toHaveLength(segmentCount - 1);
+    expect(bound(win().productLayers as never)).toEqual([glasses[0], null]);
+    expect(depth()).toBe(base + 1);
+
+    store().undo();
+    expect(win().widthSegments).toHaveLength(segmentCount);
+    expect(bound(win().productLayers as never)).toEqual([glasses[0], glasses[1]]);
+  });
+
+  it('removeSegment: olmayan parça geçmişe girmez; bağsız cam silinince mekanikler yerinde kalır', () => {
+    const { winId, win, glasses, depth } = setupDcdc();
+    store().addMechanical(winId, 'stor'); // Cam 1
+    const base = depth();
+    store().removeSegment(winId, 'yok');
+    expect(depth()).toBe(base);
+    store().removeSegment(winId, glasses[1]);
+    expect(bound(win().productLayers as never)).toEqual([glasses[0]]);
+    expect(depth()).toBe(base + 1);
+  });
+
+  it("setSegmentKind cam→duvar: bağlı mekanikler tek adımda Tüm camlar'a düşer; değişmeyen çağrı geçmişe girmez", () => {
+    const { winId, win, glasses, depth } = setupDcdc();
+    store().addMechanical(winId, 'stor'); // Cam 1
+    const base = depth();
+
+    store().setSegmentKind(winId, glasses[0], 'wall');
+    expect(win().widthSegments.find((segment) => segment.id === glasses[0])!.kind).toBe('wall');
+    expect(bound(win().productLayers as never)).toEqual([null]);
+    expect(depth()).toBe(base + 1);
+
+    store().undo();
+    expect(win().widthSegments.find((segment) => segment.id === glasses[0])!.kind).toBe('glass');
+    expect(bound(win().productLayers as never)).toEqual([glasses[0]]);
+
+    store().setSegmentKind(winId, glasses[0], 'glass'); // zaten cam
+    expect(depth()).toBe(base);
+  });
+
+  it("moveSegmentDown segmentId'ye dokunmaz", () => {
+    const { winId, win, glasses } = setupDcdc();
+    store().addMechanical(winId, 'stor');
+    store().moveSegmentDown(winId, glasses[0]);
+    expect(bound(win().productLayers as never)).toEqual([glasses[0]]);
+  });
+});

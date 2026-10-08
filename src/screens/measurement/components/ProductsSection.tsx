@@ -3,7 +3,7 @@ import { Pressable, View } from 'react-native';
 import type { Rect } from '../../../components/shared/keypadPosition';
 import { AppText } from '../../../components/ui/AppText';
 import type { Window } from '../../../domain/types';
-import { productLayerLabels } from '../../../domain/product';
+import { glassOrdinal, hasMultipleGlasses, isMechanicalLayer, productLayerLabels } from '../../../domain/product';
 import { PanelSectionHeader } from './PanelSectionHeader';
 import { ProductRow } from './ProductRow';
 
@@ -21,6 +21,7 @@ interface ProductsSectionProps {
   onSelectProductSize: (layerId: string, axis: 'width' | 'height', rect: Rect) => void;
   onToggleRustik: (layerId: string) => void;
   onOpenProductNote: (layerId: string) => void;
+  onChangeGlass: (layerId: string) => void;
   onRemoveLayer: (layerId: string) => void;
 }
 
@@ -45,8 +46,11 @@ export function ProductsSection({
   onSelectProductSize,
   onToggleRustik,
   onOpenProductNote,
+  onChangeGlass,
   onRemoveLayer,
 }: ProductsSectionProps) {
+  const multipleGlasses = hasMultipleGlasses(win.widthSegments);
+  const labels = productLayerLabels(win.productLayers);
   return (
     <View className="gap-1.5">
       <PanelSectionHeader
@@ -72,14 +76,22 @@ export function ProductsSection({
           <ProductRow
             key={layer.id}
             layer={layer}
-            label={productLayerLabels(win.productLayers)[index]}
+            label={labels[index]}
             editingAxis={editingProductField?.layerId === layer.id ? editingProductField.axis : null}
             onSelectSize={(axis, rect) => onSelectProductSize(layer.id, axis, rect)}
             onToggleRustik={() => onToggleRustik(layer.id)}
             onOpenNote={() => onOpenProductNote(layer.id)}
+            positionText={multipleGlasses && isMechanicalLayer(layer) ? glassPositionText(win, layer.segmentId) : null}
+            onChangeGlass={multipleGlasses && isMechanicalLayer(layer) ? () => onChangeGlass(layer.id) : null}
             onRemove={() => onRemoveLayer(layer.id)}
           />
         ))}
     </View>
   );
+}
+
+/** "Cam 2" ya da "Tüm camlar" (§3i-E2); camı bulunamayan bağ da "Tüm camlar" gibi okunur. */
+function glassPositionText(win: Window, segmentId: string | null): string {
+  const ordinal = segmentId === null ? null : glassOrdinal(win.widthSegments, segmentId);
+  return ordinal === null ? 'Tüm camlar' : `Cam ${ordinal}`;
 }

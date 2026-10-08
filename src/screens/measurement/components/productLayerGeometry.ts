@@ -1,4 +1,5 @@
-import type { CurtainSide, Measurement, ProductLayer, WidthSegment } from '../../../domain/types';
+import { isMechanicalLayer } from '../../../domain/product';
+import type { CurtainSide, MechanicalLayer, Measurement, ProductLayer, WidthSegment } from '../../../domain/types';
 import {
   bodyHeightFactor,
   MECHANICAL_HEIGHT_RATIO,
@@ -247,6 +248,38 @@ export function equalSlice(
 }
 
 /**
+ * Bir mekaniğin dilimi (§3i-E2/1-2). `cam` kapsamlı satırda (`segmentId` dolu)
+ * mekanik kendi camının çizilen aralığında durur; AYNI camdaki mekanikler o
+ * camı eşit böler (eklenme sırasıyla soldan sağa), başka camdakiler sayıma
+ * girmez. `tümü` satırı (`segmentId` `null`) `mechanicalExtent` alanını
+ * satırın sayısı kadar böler. Camı bulunamayan ya da `glass` olmayan
+ * `segmentId` (olmamalı, §2a/9) "Tüm camlar" gibi davranır.
+ */
+function mechanicalSlice(
+  layer: MechanicalLayer,
+  row: readonly MechanicalLayer[],
+  segments: readonly WidthSegment[],
+  segmentRanges: readonly SegmentRange[],
+  body: BodyRect,
+  extent: { left: number; right: number }
+): { left: number; width: number } {
+  const glassRange = (candidate: MechanicalLayer): SegmentRange | undefined => {
+    if (candidate.segmentId === null) return undefined;
+    const index = segments.findIndex((segment) => segment.id === candidate.segmentId);
+    return index === -1 || segments[index].kind !== 'glass' ? undefined : segmentRanges[index];
+  };
+
+  const range = glassRange(layer);
+  if (range === undefined) {
+    const peers = row.filter((peer) => glassRange(peer) === undefined);
+    return equalSlice(extent, peers.length, peers.indexOf(layer));
+  }
+  const peers = row.filter((peer) => peer.segmentId === layer.segmentId);
+  const glassExtent = { left: Math.max(range.left, body.left), right: Math.min(range.left + range.width, body.right) };
+  return equalSlice(glassExtent, peers.length, peers.indexOf(layer));
+}
+
+/**
  * Ürün katmanlarının tuvaldeki yerleşimini hesaplar (Ölçü Modeli v2 §3g).
  * Sonuç **çizim sırasında**: tül → fon → mekanikler (alttan üste).
  *
@@ -254,9 +287,9 @@ export function equalSlice(
  * - Fon: tam yükseklik, `fonPanelWidthRatio` × gövde genişliği; sol fon sol
  *   kenara, sağ fon sağ kenara yaslı. Oran gövdenin dp genişliğine uygulanır
  *   (parça çizimi orantısız olsa bile).
- * - Mekanikler (§3g-5): tür başına bir satır (`mechanicalRows`); her satır
- *   `mechanicalExtent` alanını KENDİ mekanik sayısı kadar eşit dilime böler,
- *   satırlar alt alta durur. Ürün ölçüsü çizim boyutunu değiştirmez.
+ * - Mekanikler (§3g-5, §3i-E2): (tür, kapsam) başına bir satır
+ *   (`mechanicalRows`); `cam` satırında her mekanik kendi camında, `tümü`
+ *   satırında `mechanicalExtent` alanında eşit dilimlenir, satırlar alt alta durur. Ürün ölçüsü çizim boyutunu değiştirmez.
  *
  * Piksel çalışır — çağıran `WindowFrame` ölçülmüş tuval koordinatlarını
  * verir. Gövde ölçülmemişse (ilk kare) boş liste döner.
@@ -276,7 +309,7 @@ export function productLayerPlacements(
   const fons: LayerPlacement[] = [];
   const mechanicals: LayerPlacement[] = [];
 
-  const rows = mechanicalRows(layers);
+  const rows = mechanicalRows(layers.filter(isMechanicalLayer));
   const extent = mechanicalExtent(segments, segmentRanges, body);
 
   for (const layer of layers) {
@@ -309,7 +342,7 @@ export function productLayerPlacements(
     } else {
       const rowIndex = rows.findIndex((row) => row.includes(layer));
       const row = rows[rowIndex];
-      const slice = equalSlice(extent, row.length, row.indexOf(layer));
+      const slice = mechanicalSlice(layer, row, segments, segmentRanges, body, extent);
       mechanicals.push({
         id: layer.id,
         type: layer.type,

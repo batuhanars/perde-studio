@@ -40,8 +40,8 @@ function fon(id: string, side: FonLayer['side'], width: FonLayer['width'] = null
   return { id, type: 'fon', side, width, height: null, hasRustik, note: null };
 }
 
-function mechanical(id: string, type: MechanicalLayer['type']): MechanicalLayer {
-  return { id, type, width: null, height: null, note: null };
+function mechanical(id: string, type: MechanicalLayer['type'], segmentId: string | null = null): MechanicalLayer {
+  return { id, type, width: null, height: null, note: null, segmentId };
 }
 
 describe('fonPanelWidthRatio (§3g)', () => {
@@ -401,3 +401,57 @@ describe('tulLabelTop', () => {
 function mechanicalFon() {
   return fon('f', 'left');
 }
+
+describe('productLayerPlacements — mekanik cama bağlı (§3i-E2)', () => {
+  // SEGMENTS: a(duvar 0-50) · b(cam 50-150) · c(cam 150-350) · d(duvar 350-400)
+  const place = (layers: MechanicalLayer[]) => productLayerPlacements(layers, SEGMENTS, RANGES, BODY, 240);
+  const within = (box: { x: number; width: number }, left: number, right: number) => {
+    expect(box.x).toBeGreaterThanOrEqual(left);
+    expect(box.x + box.width).toBeLessThanOrEqual(right);
+  };
+
+  it('farklı camlardaki aynı tür mekanikler tek satırda, her biri kendi camında', () => {
+    const [m1, m2] = place([mechanical('m1', 'stor', 'b'), mechanical('m2', 'stor', 'c')]);
+    expect(m1.y).toBe(m2.y);
+    expect(m1.height).toBe(m2.height);
+    within(m1, 50, 150);
+    within(m2, 150, 350);
+  });
+
+  it('aynı camdaki mekanikler o camı eşit böler', () => {
+    const [m1, m2] = place([mechanical('m1', 'stor', 'c'), mechanical('m2', 'stor', 'c')]);
+    within(m1, 150, 250);
+    within(m2, 250, 350);
+    expect(m1.width).toBeCloseTo(m2.width);
+  });
+
+  it('cam ve tümü aynı türde iki ayrı satır olur; tümü satırı mechanicalExtent\'i böler', () => {
+    const [onGlass, all] = place([mechanical('g', 'stor', 'b'), mechanical('a', 'stor', null)]);
+    expect(all.y).toBeGreaterThan(onGlass.y);
+    within(onGlass, 50, 150);
+    within(all, 50, 350);
+    expect(all.width).toBeGreaterThan(onGlass.width);
+  });
+
+  it('D·C·D·C örneği: Stor→Cam 1, Jaluzi→Cam 2, Stor→Cam 2', () => {
+    const [s1, j1, s2] = place([mechanical('s1', 'stor', 'b'), mechanical('j1', 'jaluzi', 'c'), mechanical('s2', 'stor', 'c')]);
+    // 1. satır (stor, cam): Stor 1 Cam 1'de, Stor 2 Cam 2'de; 2. satır (jaluzi, cam): Jaluzi Cam 2'de.
+    expect(s1.y).toBe(s2.y);
+    expect(j1.y).toBeGreaterThan(s1.y);
+    within(s1, 50, 150);
+    within(s2, 150, 350);
+    within(j1, 150, 350);
+  });
+
+  it('hepsi null iken eski yerleşimle aynı', () => {
+    const [a, b] = place([mechanical('a', 'stor'), mechanical('b', 'stor')]);
+    within(a, 50, 200);
+    within(b, 200, 350);
+  });
+
+  it('cam olmayan segmentId "Tüm camlar" gibi yerleşir', () => {
+    const [m] = place([mechanical('m', 'stor', 'a')]);
+    within(m, 50, 350);
+    expect(m.width).toBeGreaterThan(200);
+  });
+});

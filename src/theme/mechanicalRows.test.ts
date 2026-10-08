@@ -3,10 +3,10 @@ import {
   mechanicalEndRatio,
   mechanicalRowBand,
   mechanicalRows,
-  widestMechanicalRow,
+  mechanicalSlotNeeds,
 } from './mechanicalRows';
 
-const layer = (id: string, type: string) => ({ id, type });
+const layer = (id: string, type: string, segmentId: string | null = null) => ({ id, type, segmentId });
 const ids = (rows: { id: string }[][]) => rows.map((row) => row.map((item) => item.id));
 
 describe('mechanicalRows (§3g-5/2)', () => {
@@ -43,15 +43,65 @@ describe('mechanicalRows (§3g-5/2)', () => {
   });
 });
 
-describe('widestMechanicalRow', () => {
-  it('mekanik yoksa 0, aksi halde en kalabalık satır', () => {
-    expect(widestMechanicalRow([])).toBe(0);
-    expect(widestMechanicalRow([layer('a', 'stor'), layer('b', 'jaluzi'), layer('c', 'plise')])).toBe(1);
-    expect(widestMechanicalRow([layer('a', 'stor'), layer('b', 'jaluzi'), layer('c', 'stor')])).toBe(2);
+describe('mechanicalRows — (tür, kapsam) anahtarı (§3i-E2/2)', () => {
+  it('cam ve tümü aynı türde ayrı satır olur', () => {
+    const rows = mechanicalRows([layer('a', 'stor', null), layer('b', 'stor', 'g1'), layer('c', 'stor', null)]);
+    expect(ids(rows)).toEqual([['a', 'c'], ['b']]);
+  });
+
+  it('farklı camlardaki aynı tür mekanikler tek `cam` satırında', () => {
+    const rows = mechanicalRows([layer('a', 'stor', 'g1'), layer('b', 'stor', 'g2'), layer('c', 'jaluzi', 'g2'), layer('d', 'stor', 'g2')]);
+    expect(ids(rows)).toEqual([['a', 'b', 'd'], ['c']]);
+  });
+
+  it('D·C·D·C örneği: Stor→Cam 1, Jaluzi→Cam 2, Stor→Cam 2', () => {
+    const rows = mechanicalRows([layer('s1', 'stor', 'g1'), layer('j1', 'jaluzi', 'g2'), layer('s2', 'stor', 'g2')]);
+    expect(ids(rows)).toEqual([['s1', 's2'], ['j1']]);
+  });
+
+  it('satır sırası anahtarın ilk görünme sırası', () => {
+    const rows = mechanicalRows([layer('a', 'stor', null), layer('b', 'jaluzi', 'g1'), layer('c', 'stor', 'g1'), layer('d', 'jaluzi', null)]);
+    expect(ids(rows)).toEqual([['a'], ['b'], ['c'], ['d']]);
+  });
+
+  it('en çok 6 satır: 3 tür × 2 kapsam', () => {
+    const layers = ['stor', 'jaluzi', 'plise'].flatMap((type) => [layer(`${type}-all`, type, null), layer(`${type}-g`, type, 'g1')]);
+    expect(mechanicalRows(layers)).toHaveLength(6);
+  });
+
+  it('segmentId alanı olmayan nesne "tümü" sayılır', () => {
+    expect(ids(mechanicalRows([{ id: 'x', type: 'stor' }, { id: 'y', type: 'stor' }]))).toEqual([['x', 'y']]);
+  });
+});
+
+describe('mechanicalSlotNeeds (§3i-E2/4)', () => {
+  it('mekanik yoksa boş ihtiyaç', () => {
+    expect(mechanicalSlotNeeds([])).toEqual({ perGlass: {}, all: 0 });
+  });
+
+  it('hepsi null: all = en kalabalık satır (eski widestMechanicalRow)', () => {
+    expect(mechanicalSlotNeeds([layer('a', 'stor'), layer('b', 'jaluzi'), layer('c', 'plise')]).all).toBe(1);
+    expect(mechanicalSlotNeeds([layer('a', 'stor'), layer('b', 'jaluzi'), layer('c', 'stor')]).all).toBe(2);
+  });
+
+  it('cam başına: o camdaki en kalabalık tür satırı', () => {
+    const needs = mechanicalSlotNeeds([
+      layer('a', 'stor', 'g1'),
+      layer('b', 'stor', 'g1'),
+      layer('c', 'jaluzi', 'g1'),
+      layer('d', 'stor', 'g2'),
+      layer('e', 'stor', null),
+    ]);
+    expect(needs).toEqual({ perGlass: { g1: 2, g2: 1 }, all: 1 });
   });
 });
 
 describe('bodyHeightFactor (§3g-5/4)', () => {
+  it('r = 4 → 1,96; r = 6 her r için aynı formül', () => {
+    expect(bodyHeightFactor(4)).toBeCloseTo(1.96);
+    expect(bodyHeightFactor(6)).toBeCloseTo(0.06 + 6 * 0.36 + 5 * 0.04 + 0.34);
+  });
+
   it('0 ve 1 satır: 1', () => {
     expect(bodyHeightFactor(0)).toBe(1);
     expect(bodyHeightFactor(1)).toBe(1);

@@ -18,7 +18,7 @@ const TUL: ProductLayer = { id: 'tul', type: 'tul', width: null, height: null, n
 const fon = (side: FonLayer['side'], hasRustik = false): FonLayer => ({
   id: `fon-${side}`, type: 'fon', side, width: null, height: null, hasRustik, note: null,
 });
-const mech = (id: string, type: MechanicalLayer['type']): MechanicalLayer => ({ id, type, width: null, height: null, note: null });
+const mech = (id: string, type: MechanicalLayer['type']): MechanicalLayer => ({ id, type, width: null, height: null, note: null, segmentId: null });
 
 const LABELS: Record<string, string> = { tul: 'Tül', 'fon-left': 'Fon', 'fon-right': 'Fon', m1: 'Stor', m2: 'Jaluzi', m3: 'Plise' };
 
