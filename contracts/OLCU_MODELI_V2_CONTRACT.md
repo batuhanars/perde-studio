@@ -931,6 +931,27 @@ okunmalı.
    etiket üstteyse etiketin hemen altında" kuralı fon için bu cümleyle
    değişir. Mekanik için değişmez.
 
+5. **Tek camlı pencerede "Tüm camlar" ayrı satıra düşmez** (sahibi onayı
+   2026-10-08, E2'den sonra tablette görüldü). Pencerede 2+ cam varken bir
+   cama bağlı stor bağlandığı camda çizilir; aynı türden "Tüm camlar"daki
+   stor ise ayrı satırda, bütün alana yayılır (E2/Çizim/2). Bağlı cam silinip
+   tek cam kalınca iki stor **aynı camda üst üste** görünüyor. Usta bunu "iki
+   ayrı yükseklikte stor" sanar. Oysa tek camda "Tüm camlar" ile o cam aynı
+   alan.
+   - **Kural:** pencerede **0 ya da 1 cam** varken `mechanicalRows` satır
+     anahtarındaki kapsam ayrımını yapmaz. `null` mekanikler o türün tek
+     satırına, eklenme sırasıyla girer. Satır alanı `mechanicalExtent` (tek
+     camda o cam, cam yoksa gövde), satır içi eşit dilim. Pencere bugünkü
+     tek-kapsam düzeniyle çizilir.
+   - Genişlik ihtiyacı (`mechanicalSlotNeeds`) aynı kurala uyar: 0–1 camda
+     `null` mekanikler o camın sayımına eklenir.
+   - **Veri değişmez.** `segmentId` `null` kalır, panel "Tüm camlar" yazmaz
+     (zaten 2'den az camda konum metni gizli). Pencereye yeniden cam
+     eklenince E2'nin kapsamlı düzenine dönülür.
+   - Testli: tek camda `[Stor→Cam 1, Stor→null]` tek satır iki dilim; cam
+     yokken iki `null` stor tek satır; iki camda aynı girdi iki satır
+     (E2 davranışı değişmedi).
+
 **Tur E bitiş şartı:** her alt tur için tsc + jest + emülatör (§6). Testli
 olacak yeni saf fonksiyonlar: `cappedWeights`, orantılı taban,
 `nextMechanicalSegmentId`, `glassOrdinal`, `releaseMechanicals`, yeni
@@ -1086,6 +1107,9 @@ Her tur ayrı commit, sırayla. Bir tur bitmeden sonraki açılmaz.
 9. **E3:** D·C·D·C + sağ fon + jaluzi Cam 2'de → jaluzi fonun **altından**
    görünüyor, "FON" alt şeritte, "JALUZİ" ile çakışmıyor (bounds).
 10. **E3:** Fon not işareti üst kenarın altında, rüstik noktalarının arasında.
+10b. **E3/5:** D·C·D·C'de Stor (Cam 1) + Stor (Cam 2), Cam 2'yi sil → iki stor
+   tek camda **yan yana**, tek satır, pencere dikeyde uzamıyor. "+ Cam" →
+   Stor 2 yeniden ayrı satırda bütün alanda.
 11. Her adımı geri al / ileri al ile bir kez geri çevir.
 
 ---
@@ -1138,6 +1162,13 @@ Her tur ayrı commit, sırayla. Bir tur bitmeden sonraki açılmaz.
 4. **Aynı camda iki mekanik** (§3g-5/6'dan): stor ve jaluzi aynı cama birlikte
    mi takılıyor, yoksa ikisinden biri mi seçiliyor? E2 ikisine de izin veriyor.
    Bloklamaz, fiyat turundan önce sorulur.
+5b. **"Tüm camlar" ne demek?** (2026-10-08, sahibi tablette gördü): C·D·C'de
+   "Tüm camlar" storu ortadaki duvarın üstünden geçen **tek** stor olarak
+   çiziliyor. Ustaya: arada duvar varken iki camı tek stor kaplıyor mu? Yan
+   yana iki camda (C·C) tek stor oluyor mu? Cevap "her cama ayrı" ise "Tüm
+   camlar" konumu kalkar, yerine "her cama ayrı ekle" toplu eylemi gelir
+   (kış bahçesinde 23 cama tek dokunuşla 23 stor). Veri kararı, cevap
+   gelmeden yazılmaz.
 5. **Tül ve mekanik aynı pencerede** (§3i-E0): tül varken stor/jaluzi/plise
    takılıyor mu? Ali Zengi föyünde birlikte geçmiyor. Kısıt yazılmadı. Usta
    "olmaz" derse bile seçici serbest kalır, karar sahibinin.

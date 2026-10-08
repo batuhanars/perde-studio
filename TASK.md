@@ -794,8 +794,9 @@ temiz.
 - [ ] Çizim sırası: mekanikler → fon; fon grubu 0,5 opak (`TUL_OPACITY` → `CURTAIN_OPACITY`), rüstik tam opak
 - [ ] "FON" etiketi tül şeridinde, fonun o hizadaki genişliğinde ortalı; sığmazsa gizli; tül etiketiyle kesişmiyor (test)
 - [ ] Fon not işareti üst kenarın altında, rüstik noktalarının arasında
+- [ ] 0–1 camlı pencerede `null` mekanikler kapsam ayrımı olmadan aynı satırda (`mechanicalRows` + `mechanicalSlotNeeds`), testli; veri değişmez
 - [ ] tsc temiz · jest geçiyor · emülatörde denendi
 
-## Bitiş — PM cihazda (contract §6b, 12 adım: 0–11)
+## Bitiş — PM cihazda (contract §6b, 13 adım: 0–11 + 10b)
 
-- [ ] SM-X210'da `uiautomator` ile ölçülerek 12/12
+- [ ] SM-X210'da `uiautomator` ile ölçülerek 13/13
