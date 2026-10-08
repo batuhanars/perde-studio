@@ -782,11 +782,10 @@ temiz.
 
 ## Tur E2 — Mekanik bir cama bağlanır (contract §3i-E2)
 
-- [ ] `MechanicalLayer.segmentId: string | null`; `defaultMechanicalSegmentId`, `glassOrdinal`, `releaseMechanicals` saf + testli
-- [ ] `addMechanical(windowId, type, segmentId)` + `setMechanicalSegment`; geçersiz/değişmeyen değer geçmişe girmez
+- [ ] `MechanicalLayer.segmentId: string | null`; `nextMechanicalSegmentId`, `glassOrdinal`, `releaseMechanicals` saf + testli
+- [ ] `addMechanical(windowId, type)` camı `nextMechanicalSegmentId` ile yazıyor (ek adım yok) + `setMechanicalSegment`; geçersiz/değişmeyen değer geçmişe girmez
 - [ ] `removeSegment` ve `setSegmentKind(→ wall)` bağlı mekanikleri tek adımda "Tüm camlar"a düşürüyor
-- [ ] Seçicide cam adımı (2+ cam): "Cam N" + genişlik, "Tüm camlar", kaydırılabilir, 44pt
-- [ ] Panel: konum metni (2+ camda) ve ⋮ "Camı Değiştir"
+- [ ] Panel: konum metni (2+ camda) ve ⋮ "Camı Değiştir" seçicisi: "Cam N" + genişlik, "Tüm camlar", kaydırılabilir, 44pt
 - [ ] `mechanicalRows` (tür, kapsam) anahtarıyla; cam başına yerleşim; `bodyHeightFactor` her r için; cam başına genişlik ihtiyacı — hepsi testli
 - [ ] tsc temiz · jest geçiyor · emülatörde denendi
 

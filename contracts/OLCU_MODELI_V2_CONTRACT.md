@@ -334,7 +334,7 @@ kaydırılıyor, yeni pencere sağına düşüyor). PM tablette ölçer: **çip 
 |---|---|
 | Tül | Pencerede tül varsa pasif. Yoksa ekler. |
 | Fon | **Sol / Sağ** sorulur. Dolu taraf pasif, iki taraf da doluysa "Fon" pasif. |
-| Stor / Jaluzi / Plise | Sona eklenir. **Tur E2:** 2+ camlı pencerede önce cam sorulur ("Cam 1 … Tüm camlar"), 0–1 camda sorulmaz (§3i-E2). |
+| Stor / Jaluzi / Plise | Sona eklenir. **Tur E2:** soru sorulmaz, store camı otomatik seçer (o türden mekaniği en az olan cam, eşitlikte en soldaki); "Camı Değiştir" ile değişir (§3i-E2). |
 
 Konum şeması (`PositionScheme`) **kalkar**.
 
@@ -811,43 +811,57 @@ idsidir. Bunu koruyan yerler:
 - `addSegment` dokunmaz. Yeni cam eklenince "Tüm camlar"daki mekanikler daha
   geniş alana yayılır, bu beklenen.
 
-**Ekleme (§3f'nin Stor/Jaluzi/Plise satırı değişir).**
+**Ekleme: soru yok, otomatik yerleşir (sahibi kararı 2026-10-08).** İlk
+yazımda 2+ camlı pencerede bir cam seçici adımı vardı. Sahibi kod yazılmadan
+önce otomatik yerleştirmeyi seçti. Gerekçe: usta testinde hız ölçülecek, her
+ek dokunuş sayılır. Kış bahçesinde (23 cam) 24 seçenekli liste her storda
+açılırdı. Tahmin yanlışsa tuvalde hemen görünür (mekanik o camın içinde
+çizilir), "Camı Değiştir" ile düzeltilir.
 
-- Pencerede **0 ya da 1 cam** varsa seçim sorulmaz. 1 camda o camın idsi,
-  0 camda `null` yazılır. Saf fonksiyon `defaultMechanicalSegmentId(segments)`:
-  tam bir `glass` varsa onun idsi, yoksa `null`. Testli. En yaygın düzen D·C·D
-  hiç ek adım görmez.
-- **2 ve daha fazla cam** varsa, fon seçicideki "Sol / Sağ" adımıyla **aynı
-  desende** ikinci bir adım açılır:
-  - Başlık "Stor · Cam" (tip adına göre).
-  - Seçenekler soldan sağa: **"Cam 1"**, **"Cam 2"**, … ve en sonda **"Tüm
-    camlar"**. Önceden seçili seçenek yok.
-  - Her cam seçeneğinin altında, küçük ikincil metinle o camın genişliği
-    (`formatMeasurement`; boşsa `?`). Usta "Cam 2"yi çizimdeki C ile bu sayıdan
-    eşler.
-  - Çok camda (23) seçenekler satır kırar. Seçici kaydırılabilir olur, ekrandan
-    taşmaz. 44pt hedef korunur.
-  - Kapat (✕) hiçbir şey eklemez.
+- "Perde Ekle" → Stor/Jaluzi/Plise **bugünkü gibi tek dokunuşla** eklenir, ek
+  adım açılmaz.
+- Camı store seçer. Saf fonksiyon
+  `nextMechanicalSegmentId(segments, layers, type)`:
+  - Pencerede cam yoksa `null`.
+  - Varsa, **o türden** (`type`) bağlı mekaniği **en az olan** cam. Eşitlikte
+    **en soldaki**. `null` (Tüm camlar) mekanikler bu sayıma girmez.
+  - Sonuç: 1. stor Cam 1'e, 2. stor Cam 2'ye … her camda bir stor olunca
+    sonraki stor yine Cam 1'e (yan yana iki stor). Jaluzi kendi sayımıyla
+    Cam 1'den başlar, yani bir camda stor + jaluzi olabilir. Tek camda her
+    şey o cama gider. En yaygın D·C·D'de davranış bugünküyle aynı görünür.
+  - Testli: cam yok, tek cam, iki camda sırayla stor/stor/stor, stor + jaluzi
+    karışık, `null` mekanik sayıma girmiyor, ortadan cam silinmiş dizi.
+- **"Tüm camlar" ekleme sırasında seçilmez**, yalnız "Camı Değiştir"den
+  seçilir ya da bağlı cam silinince düşülür.
 - "Cam N" numarası **yalnız camlar arasında** soldan sağa sıradır. Saf
   fonksiyon `glassOrdinal(segments, segmentId)`, testli. §3c'nin "parça
-  satırında numara yok" kuralı değişmez. Numara yalnız bu seçicide ve ürün
-  satırındaki konum metninde görünür.
+  satırında numara yok" kuralı değişmez. Numara yalnız "Camı Değiştir"
+  seçicisinde ve ürün satırındaki konum metninde görünür.
 
 **Panel.**
 
 - Mekanik satırında, etiketin yanında ikincil metin: **"Cam 2"** ya da **"Tüm
   camlar"**. Pencerede 2'den az cam varsa gösterilmez (tek camda gürültü).
 - Mekaniğin ⋮ menüsüne **"Camı Değiştir"** gelir. Pencerede 2'den az cam varsa
-  görünmez. Dokununca ekleme adımındaki seçici açılır, şu anki seçenek seçili
-  görünür.
+  görünmez. Dokununca fon seçicideki "Sol / Sağ" adımıyla **aynı desende** bir
+  seçici açılır:
+  - Başlık "Stor 1 · Cam" (ürünün panel etiketi + " · Cam").
+  - Seçenekler soldan sağa **"Cam 1"**, **"Cam 2"**, … ve en sonda **"Tüm
+    camlar"**. Şu anki seçenek seçili görünür.
+  - Her cam seçeneğinin altında, küçük ikincil metinle o camın genişliği
+    (`formatMeasurement`; boşsa `?`). Usta "Cam 2"yi çizimdeki C ile bu
+    sayıdan eşler.
+  - Çok camda (23) seçenekler satır kırar. Seçici kaydırılabilir, ekrandan
+    taşmaz, 44pt hedef korunur.
+  - Kapat (✕) hiçbir şey değiştirmez.
 
 **Store (§4'e eklenir).**
 
-- `addMechanical(windowId, type, segmentId: string | null)`. Geçersiz
-  `segmentId` (yok ya da `wall`) sessizce yok sayılır, geçmişe girmez
-  (`preserveIdentity`).
+- `addMechanical(windowId, type)` imzası **değişmez**. Store yeni katmanın
+  `segmentId`sini `nextMechanicalSegmentId` ile yazar. Arayüz cam bilmez.
 - Yeni: `setMechanicalSegment(windowId, layerId, segmentId: string | null)`.
-  Geçersiz ya da değişmeyen değer geçmişe girmez.
+  Geçersiz (yok ya da `wall`) ya da değişmeyen değer sessizce yok sayılır,
+  geçmişe girmez (`preserveIdentity`).
 
 **Çizim (§3g ve §3g-5'in yerleşimi değişir).**
 
@@ -919,7 +933,7 @@ okunmalı.
 
 **Tur E bitiş şartı:** her alt tur için tsc + jest + emülatör (§6). Testli
 olacak yeni saf fonksiyonlar: `cappedWeights`, orantılı taban,
-`defaultMechanicalSegmentId`, `glassOrdinal`, `releaseMechanicals`, yeni
+`nextMechanicalSegmentId`, `glassOrdinal`, `releaseMechanicals`, yeni
 anahtarlı `mechanicalRows`, cam başına genişlik ihtiyacı, genelleşen
 `bodyHeightFactor`, fon etiketi yerleşimi ve tül etiketiyle kesişmeme. PM
 cihaz doğrulaması §6b'de.
@@ -941,7 +955,6 @@ cihaz doğrulaması §6b'de.
 | — | `setProductSize(windowId, layerId, axis: 'width' \| 'height', value)` |
 | — | `toggleRustik(windowId, layerId)` |
 | — | Tur D: `setNote(windowId, target, text)`. `target`: `{ kind: 'window' }` · `{ kind: 'segment'; segmentId }` · `{ kind: 'product'; layerId }`. Normalizasyonu `setNote` yapar, çağıran değil. |
-| `addMechanical(windowId, type)` | Tur E2: `addMechanical(windowId, type, segmentId: string \| null)` |
 | — | Tur E2: `setMechanicalSegment(windowId, layerId, segmentId: string \| null)` |
 
 Tur E2: `removeSegment` ve `setSegmentKind(→ wall)` bağlı mekanikleri aynı
@@ -1059,16 +1072,17 @@ Her tur ayrı commit, sırayla. Bir tur bitmeden sonraki açılmaz.
 1. **E1:** D·C·D·C, `40 · 100 · 40 · 50` → cam 1'in çizilen genişliği
    duvarınkinin ~2,5 katı (bounds'tan ölçülür). Çip sınırları kesişmiyor.
 2. **E1:** `10 · 300 · 10` → cam en fazla 3 kat. Ölçüsüz D·C·D bugünkü boyda.
-3. **E2:** D·C·D'de Stor ekle → cam sorulmuyor, stor camda.
-4. **E2:** D·C·D·C'de Stor → seçici "Cam 1 · Cam 2 · Tüm camlar", altlarında
-   genişlikler. Cam 1 → stor yalnız Cam 1'de. Jaluzi → Cam 2.
-5. **E2:** Panelde "Cam 1" / "Cam 2" metni. ⋮ → "Camı Değiştir" → Tüm camlar
-   → stor bütün alana yayılıyor.
-6. **E2:** Cam 2'yi sil → jaluzi silinmedi, "Tüm camlar"da. Geri al → jaluzi
+3. **E2:** D·C·D'de Stor ekle → ek adım yok, stor camda.
+4. **E2:** D·C·D·C'de Stor, Stor, Jaluzi → ek adım yok; Stor 1 Cam 1'de,
+   Stor 2 Cam 2'de, Jaluzi 1 Cam 1'de (storun altında).
+5. **E2:** Panelde "Cam 1" / "Cam 2" metni. Jaluzi ⋮ → "Camı Değiştir" →
+   seçici "Cam 1 · Cam 2 · Tüm camlar", altlarında genişlikler, şu anki
+   seçili. Cam 2 → jaluzi Cam 2'de. Tüm camlar → bütün alana yayılıyor.
+6. **E2:** Cam 2'yi sil → Stor 2 silinmedi, "Tüm camlar"da. Geri al → Stor 2
    yeniden Cam 2'de, tek adımda.
-7. **E2:** Cam 1'i duvara çevir → stor "Tüm camlar"a düştü.
-8. **E2:** 23 camlık dizide Stor → seçici ekrandan taşmıyor, kaydırılıyor,
-   hedefler 44pt.
+7. **E2:** Cam 1'i duvara çevir → Cam 1'deki mekanikler "Tüm camlar"a düştü.
+8. **E2:** 23 camlık dizide 3 Stor → Cam 1, 2, 3'e dağıldı. "Camı Değiştir"
+   seçicisi ekrandan taşmıyor, kaydırılıyor, hedefler 44pt.
 9. **E3:** D·C·D·C + sağ fon + jaluzi Cam 2'de → jaluzi fonun **altından**
    görünüyor, "FON" alt şeritte, "JALUZİ" ile çakışmıyor (bounds).
 10. **E3:** Fon not işareti üst kenarın altında, rüstik noktalarının arasında.
