@@ -1,11 +1,11 @@
 import { noteMenuLabel, noteTargetInfo } from './note';
-import { createFon, createMechanical } from './product';
+import { createFon, createMechanical, createTul } from './product';
 import type { Window } from './types';
 import { createWindow } from './window';
 
 function windowWithProducts(): Window {
   const win = createWindow([]);
-  return { ...win, productLayers: [...win.productLayers, createFon('left'), createMechanical('stor'), createMechanical('stor')] };
+  return { ...win, productLayers: [createTul(), createFon('left'), createMechanical('stor'), createMechanical('stor')] };
 }
 
 describe('noteTargetInfo (§3h)', () => {

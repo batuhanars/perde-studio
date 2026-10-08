@@ -53,10 +53,10 @@ describe('createWindow', () => {
     expect(win.rightHeight).toBeNull();
   });
 
-  it('tülle doğar, başka ürün yok (§2a/1)', () => {
+  it('ürünsüz doğar, tül varsayılan değil (§2a/1, Tur E0)', () => {
     const layers = createWindow([]).productLayers;
 
-    expect(layers.map((layer) => layer.type)).toEqual(['tul']);
+    expect(layers).toEqual([]);
   });
 
   it('sıra numarası mevcut pencere sayısından, konum nextWindowPosition ten gelir', () => {

@@ -769,9 +769,9 @@ temiz.
 
 ## Tur E0 — Tül varsayılan değil (contract §3i-E0)
 
-- [ ] `createWindow` `productLayers = []`; testi güncel
-- [ ] Tül "Perde Ekle"den ekleniyor, pencere başına en fazla bir; tül yokken tuval/eksik sayımı değişmiyor
-- [ ] tsc temiz · jest geçiyor · emülatörde denendi
+- [x] `createWindow` `productLayers = []`; testi güncel
+- [x] Tül "Perde Ekle"den ekleniyor, pencere başına en fazla bir; tül yokken tuval/eksik sayımı değişmiyor
+- [x] tsc temiz · jest geçiyor · emülatörde denendi
 
 ## Tur E1 — Parça oranı geri gelir (contract §3i-E1)
 

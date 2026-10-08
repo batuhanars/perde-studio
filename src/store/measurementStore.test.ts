@@ -876,14 +876,14 @@ describe('measurementStore', () => {
 
   // --- G6: urun katmanlari (F0-8, F0-9) ---
 
-  it('yeni pencere tülle doğar', () => {
+  it('yeni pencere ürünsüz doğar (Tur E0)', () => {
     const { addRoom, addWindow } = useMeasurementStore.getState();
 
     addRoom();
     addWindow(BASE_BOX_DP);
 
     const layers = useMeasurementStore.getState().rooms[0].windows[0].productLayers;
-    expect(layers.map((layer) => layer.type)).toEqual(['tul']);
+    expect(layers).toEqual([]);
   });
 
   it('addTul: tül varken sessizce yok sayılır, geçmişe girmez; silince geri eklenebilir', () => {
@@ -892,13 +892,16 @@ describe('measurementStore', () => {
     const roomId = addRoom()!;
     addWindow(BASE_BOX_DP);
     const win = useMeasurementStore.getState().rooms[0].windows[0];
+    addTul(win.id);
+    expect(useMeasurementStore.getState().rooms[0].windows[0].productLayers.map((layer) => layer.type)).toEqual(['tul']);
+    const tulId = useMeasurementStore.getState().rooms[0].windows[0].productLayers[0].id;
     const depth = useMeasurementStore.getState().historyByRoom[roomId].past.length;
 
     addTul(win.id);
     expect(useMeasurementStore.getState().rooms[0].windows[0].productLayers).toHaveLength(1);
     expect(useMeasurementStore.getState().historyByRoom[roomId].past.length).toBe(depth);
 
-    removeProductLayer(win.id, win.productLayers[0].id);
+    removeProductLayer(win.id, tulId);
     expect(useMeasurementStore.getState().rooms[0].windows[0].productLayers).toEqual([]);
     addTul(win.id);
     expect(useMeasurementStore.getState().rooms[0].windows[0].productLayers.map((layer) => layer.type)).toEqual(['tul']);
@@ -923,11 +926,12 @@ describe('measurementStore', () => {
   });
 
   it('addMechanical sona eklenir, eklenme sırası korunur', () => {
-    const { addRoom, addWindow, addMechanical } = useMeasurementStore.getState();
+    const { addTul, addRoom, addWindow, addMechanical } = useMeasurementStore.getState();
 
     addRoom();
     addWindow(BASE_BOX_DP);
     const winId = useMeasurementStore.getState().rooms[0].windows[0].id;
+    addTul(winId);
 
     addMechanical(winId, 'stor');
     addMechanical(winId, 'jaluzi');
@@ -938,11 +942,12 @@ describe('measurementStore', () => {
   });
 
   it('setProductSize fon/mekanik/tüle yazar, null boşaltır; aynı değer geçmişe girmez', () => {
-    const { addRoom, addWindow, addFon, setProductSize } = useMeasurementStore.getState();
+    const { addTul, addRoom, addWindow, addFon, setProductSize } = useMeasurementStore.getState();
 
     const roomId = addRoom()!;
     addWindow(BASE_BOX_DP);
     const winId = useMeasurementStore.getState().rooms[0].windows[0].id;
+    addTul(winId);
     addFon(winId, 'left');
     const [tul, fon] = useMeasurementStore.getState().rooms[0].windows[0].productLayers;
 
@@ -964,11 +969,12 @@ describe('measurementStore', () => {
   });
 
   it('toggleRustik yalnız fonda çalışır, geri alınır', () => {
-    const { addRoom, addWindow, addFon, toggleRustik, undo } = useMeasurementStore.getState();
+    const { addTul, addRoom, addWindow, addFon, toggleRustik, undo } = useMeasurementStore.getState();
 
     addRoom();
     addWindow(BASE_BOX_DP);
     const winId = useMeasurementStore.getState().rooms[0].windows[0].id;
+    addTul(winId);
     addFon(winId, 'left');
     const [tul, fon] = useMeasurementStore.getState().rooms[0].windows[0].productLayers;
 
@@ -982,11 +988,12 @@ describe('measurementStore', () => {
   });
 
   it('ürün eylemleri geri alınır / ileri alınır', () => {
-    const { addRoom, addWindow, addMechanical, undo, redo } = useMeasurementStore.getState();
+    const { addTul, addRoom, addWindow, addMechanical, undo, redo } = useMeasurementStore.getState();
 
     addRoom();
     addWindow(BASE_BOX_DP);
     const winId = useMeasurementStore.getState().rooms[0].windows[0].id;
+    addTul(winId);
     addMechanical(winId, 'plise');
 
     undo();
@@ -996,11 +1003,12 @@ describe('measurementStore', () => {
   });
 
   it('removeProductLayer yalnız hedef katmanı siler', () => {
-    const { addRoom, addWindow, addMechanical, removeProductLayer } = useMeasurementStore.getState();
+    const { addTul, addRoom, addWindow, addMechanical, removeProductLayer } = useMeasurementStore.getState();
 
     addRoom();
     addWindow(BASE_BOX_DP);
     const winId = useMeasurementStore.getState().rooms[0].windows[0].id;
+    addTul(winId);
     addMechanical(winId, 'stor');
     const [tul, stor] = useMeasurementStore.getState().rooms[0].windows[0].productLayers;
 
@@ -1046,11 +1054,12 @@ describe('measurementStore', () => {
   // --- Ölçü Modeli v2 Tur D: not (§3h) ---
 
   it('setNote pencereye, parçaya ve ürüne not yazar (normalize edilir: boş → null)', () => {
-    const { addRoom, addWindow, addMechanical, setNote } = useMeasurementStore.getState();
+    const { addTul, addRoom, addWindow, addMechanical, setNote } = useMeasurementStore.getState();
 
     addRoom();
     addWindow(BASE_BOX_DP);
     const winId = useMeasurementStore.getState().rooms[0].windows[0].id;
+    addTul(winId);
     addMechanical(winId, 'stor');
     const win = useMeasurementStore.getState().rooms[0].windows[0];
 
