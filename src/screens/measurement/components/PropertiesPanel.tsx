@@ -8,7 +8,7 @@ import { isMechanicalLayer, productLayerLabels } from '../../../domain/product';
 import type { Measurement } from '../../../domain/types';
 import { useMeasurementStore } from '../../../store/measurementStore';
 import { withBottomInset } from '../../../theme/layout';
-import { initialSegmentsOpen } from './panelSections';
+import { initialSegmentsOpen, nextSegmentsOpen } from './panelSections';
 import { GlassPicker } from './GlassPicker';
 import { ProductPicker } from './ProductPicker';
 import { ProductsSection } from './ProductsSection';
@@ -26,8 +26,8 @@ const BASE_BOTTOM_PADDING = 12;
  * Bölümlerin (Genişlik Parçaları, Perdeler) açık/kapalı durumu pencere başına,
  * yalnız arayüzde tutulur (§3c-2): store'a ve geri al geçmişine girmez.
  * Parça listesinin başlangıç değeri pencere panelde İLK gösterildiğinde bir
- * kez belirlenir (`initialSegmentsOpen`); sonradan parça sayısı değişse de
- * kendiliğinden kapanmaz.
+ * kez belirlenir (`initialSegmentsOpen`). Parça sayısı eşiği yukarı geçerse
+ * ve elle seçim yoksa liste bir kez kapanır (`nextSegmentsOpen`, Tur F2).
  *
  * "Perde Ekle" penceresinin açık/kapalı durumu yalnız bu component'e ait
  * geçici UI durumu — domain'e yazılmaz (contract §1).
@@ -69,19 +69,24 @@ export function PropertiesPanel() {
     label: string;
     currentValue: Measurement;
   } | null>(null);
-  // Kullanıcının açıkça yaptığı seçimler (state) ve ilk gösterimde sabitlenen
-  // başlangıç değerleri (ref): başlangıç bir kez yazılır, yeniden hesaplanmaz.
+  // Kullanıcının açıkça yaptığı seçimler (state) ve kendiliğinden belirlenen
+  // parça listesi açıklığı + son görülen parça sayısı (ref, pencere başına).
   const [sectionChoices, setSectionChoices] = useState<Record<string, { segments?: boolean; products?: boolean }>>({});
-  const initialSegmentsOpenRef = useRef<Record<string, boolean>>({});
+  const autoSegmentsRef = useRef<Record<string, { count: number; open: boolean }>>({});
 
   const selectedWindow = selectedRoom?.windows.find((win) => win.id === selectedWindowId) ?? null;
 
   if (!selectedWindow) return null;
 
-  if (initialSegmentsOpenRef.current[selectedWindow.id] === undefined) {
-    initialSegmentsOpenRef.current[selectedWindow.id] = initialSegmentsOpen(selectedWindow.widthSegments.length);
-  }
   const windowId = selectedWindow.id;
+  const segmentCount = selectedWindow.widthSegments.length;
+  const auto = autoSegmentsRef.current[windowId];
+  if (auto === undefined) {
+    autoSegmentsRef.current[windowId] = { count: segmentCount, open: initialSegmentsOpen(segmentCount) };
+  } else if (auto.count !== segmentCount) {
+    const manual = sectionChoices[windowId]?.segments !== undefined;
+    autoSegmentsRef.current[windowId] = { count: segmentCount, open: nextSegmentsOpen(auto.count, segmentCount, manual, auto.open) };
+  }
   const glassPickerIndex =
     glassPickerFor?.windowId === windowId
       ? selectedWindow.productLayers.findIndex((layer) => layer.id === glassPickerFor.layerId)
@@ -90,7 +95,7 @@ export function PropertiesPanel() {
   const glassPickerLayer = glassPickerCandidate && isMechanicalLayer(glassPickerCandidate) ? glassPickerCandidate : null;
   const glassPickerLabel = glassPickerIndex === -1 ? '' : productLayerLabels(selectedWindow.productLayers)[glassPickerIndex];
   const choice = sectionChoices[windowId];
-  const segmentsOpen = choice?.segments ?? initialSegmentsOpenRef.current[windowId];
+  const segmentsOpen = choice?.segments ?? autoSegmentsRef.current[windowId].open;
   const productsOpen = choice?.products ?? true; // Perdeler her zaman açık başlar
 
   function toggleSection(section: 'segments' | 'products', currentlyOpen: boolean) {
