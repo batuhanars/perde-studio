@@ -11,17 +11,16 @@ interface GlassPickerProps {
   /** Başlık için ürünün panel etiketi ("Stor 1"); başlık "<etiket> · Cam". */
   layerLabel: string;
   segments: readonly WidthSegment[];
-  /** Şu anki seçim: cam `id`si ya da "Tüm camlar" için `null`. */
+  /** Şu anki seçim: camın `id`si. */
   selectedSegmentId: string | null;
-  /** `null` = "Tüm camlar". */
-  onSelect: (segmentId: string | null) => void;
+  onSelect: (segmentId: string) => void;
   onClose: () => void;
 }
 
 /**
  * "Camı Değiştir" penceresi (§3i-E2). `ProductPicker`ın fon "Sol / Sağ"
  * adımıyla aynı kabuk: başlık, ✕ ve seçenek düğmeleri. Seçenekler soldan sağa
- * "Cam 1", "Cam 2" … ve en sonda "Tüm camlar"; her camın altında genişliği
+ * "Cam 1", "Cam 2" … (§3j/4: "Tüm camlar" yok); her camın altında genişliği
  * (boşsa `?`) durur, usta çizimdeki C'yi bu sayıdan eşler. Çok camda (kış
  * bahçesi, 23 cam) liste kaydırılır, pencere ekrandan taşmaz. ✕ hiçbir şeyi
  * değiştirmez; seçimde pencere kapanır.
@@ -57,12 +56,6 @@ export function GlassPicker({ visible, layerLabel, segments, selectedSegmentId, 
                 onPress={() => onSelect(glass.id)}
               />
             ))}
-            <GlassChoice
-              label="Tüm camlar"
-              detail={null}
-              selected={selectedSegmentId === null}
-              onPress={() => onSelect(null)}
-            />
           </ScrollView>
         </View>
       </View>
@@ -77,7 +70,7 @@ function GlassChoice({
   onPress,
 }: {
   label: string;
-  detail: string | null;
+  detail: string;
   selected: boolean;
   onPress: () => void;
 }) {
@@ -95,11 +88,9 @@ function GlassChoice({
       <AppText variant="body" className="font-sans-bold text-[19px] text-text">
         {label}
       </AppText>
-      {detail !== null && (
-        <AppText variant="body" className="font-sans-semibold text-[13px] text-text-secondary">
-          {detail}
-        </AppText>
-      )}
+      <AppText variant="body" className="font-sans-semibold text-[13px] text-text-secondary">
+        {detail}
+      </AppText>
     </Pressable>
   );
 }

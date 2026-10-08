@@ -8,6 +8,7 @@ import type { ProductLayer, ProductType } from '../../../domain/types';
 import { TOUCH } from '../../../theme/layout';
 import { MeasurementChip } from './MeasurementChip';
 import { NoteMenuButton } from './NoteMenuButton';
+import { ToggleSwitch } from './ToggleSwitch';
 
 /** Silme düğmesinin görsel boyutu (contract §7g: "34x34 çizilebilir"). */
 const BUTTON_SIZE = 34;
@@ -43,7 +44,7 @@ interface ProductRowProps {
   onToggleRustik: () => void;
   /** ⋮ menüsünden "Not Ekle" / "Notu Düzenle" (§3h). */
   onOpenNote: () => void;
-  /** Mekanikte, 2+ camlı pencerede: etiketin yanındaki konum metni ("Cam 2" / "Tüm camlar", §3i-E2). Diğer durumlarda `null`. */
+  /** Mekanikte, 2+ camlı pencerede: etiketin yanındaki konum metni ("Cam 2", §3j/4). Diğer durumlarda `null`. */
   positionText: string | null;
   /** Mekanikte, 2+ camlı pencerede ⋮ menüsündeki "Camı Değiştir"; diğer durumlarda `null`. */
   onChangeGlass: (() => void) | null;
@@ -138,17 +139,7 @@ export function ProductRow({ layer, label, editingAxis, onSelectSize, onToggleRu
           <AppText variant="body" className="font-sans-semibold text-[14px] text-text-secondary">
             Rüstik
           </AppText>
-          <View
-            className={
-              layer.hasRustik
-                ? 'h-6 w-11 justify-center rounded-full bg-primary px-0.5'
-                : 'h-6 w-11 justify-center rounded-full bg-line px-0.5'
-            }
-          >
-            <View
-              className={layer.hasRustik ? 'h-5 w-5 self-end rounded-full bg-white' : 'h-5 w-5 self-start rounded-full bg-white'}
-            />
-          </View>
+          <ToggleSwitch on={layer.hasRustik} />
         </Pressable>
       )}
     </View>

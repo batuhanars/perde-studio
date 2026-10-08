@@ -9,11 +9,10 @@
  */
 
 import { segmentDisplayWeights } from '../domain/measurement';
-import type { SegmentKind, WidthSegment } from '../domain/types';
+import type { WidthSegment } from '../domain/types';
 import { WINDOW_BOX_ASPECT_RATIO } from './layout';
 import {
   bodyHeightFactor,
-  countGlasses,
   type MechanicalLike,
   type MechanicalSlotNeeds,
   mechanicalRows,
@@ -69,7 +68,7 @@ export function windowFrameHeight(
   win: { widthSegments: readonly WidthSegment[]; productLayers: readonly MechanicalLike[] },
   baseBoxDp: number
 ): number {
-  const rows = mechanicalRows(win.productLayers, countGlasses(win.widthSegments)).length;
+  const rows = mechanicalRows(win.productLayers).length;
   const extra = (bodyHeightFactor(rows) - 1) * baseBodyHeight(baseBoxDp);
   return baseBoxDp / WINDOW_BOX_ASPECT_RATIO + LETTER_ROW_HEIGHT + Math.max(extra, 0);
 }
@@ -209,17 +208,6 @@ export function segmentDrawWeights(segments: readonly WidthSegment[]): number[] 
 }
 
 /**
- * İlk camın solundan son camın sağına olan genişlik (§3g: "Tüm camlar"
- * mekaniklerinin alanı); cam yoksa çizim genişliğinin tamamı.
- */
-function glassExtentWidth(widths: readonly number[], kinds: readonly SegmentKind[], drawWidth: number): number {
-  const first = kinds.indexOf('glass');
-  const last = kinds.lastIndexOf('glass');
-  if (first === -1) return drawWidth;
-  return widths.slice(first, last + 1).reduce((sum, width) => sum + width, 0);
-}
-
-/**
  * Üst sınır: parça sayısına göre gereken genişliğin bu kadar katı. Cam çok
  * dar (ör. 5cm'lik cam, 300cm'lik duvarlar) olunca orantı yüzünden cam
  * aralığı hiç yetişmeyebilir; pencere sonsuza büyümesin.
@@ -227,11 +215,10 @@ function glassExtentWidth(widths: readonly number[], kinds: readonly SegmentKind
 const MAX_DRAW_GROWTH = 6;
 
 /**
- * Pencerenin ihtiyaç duyduğu ÇİZİM genişliği (§3e-2 + §3g-4/2 + §3i-E2/4):
+ * Pencerenin ihtiyaç duyduğu ÇİZİM genişliği (§3e-2 + §3g-4/2 + §3j/5):
  * her parça en az `SLOT_DP` (orantılı taban, §3i-E1), **ve** her cama bağlı
  * mekanikler için o camın çizilen genişliği ≥ `perGlass × MECH_SLOT_DP`, **ve**
- * "Tüm camlar" alanı (ilk camın solundan son camın sağına; cam yoksa tümü) ≥
- * `all × MECH_SLOT_DP`. Mekanik yoksa sonuç orantılı tabandır; eşit
+ * cam yokken gövde alanı ≥ `all × MECH_SLOT_DP`. Mekanik yoksa sonuç orantılı tabandır; eşit
  * ağırlıkta `parça sayısı × SLOT_DP`.
  *
  * Her koşul çizim genişliğiyle tekdüze artar (`segmentDrawWidths` her parçayı
@@ -254,7 +241,7 @@ export function requiredDrawWidth(segments: readonly WidthSegment[], needs: Mech
 
   const satisfiedAt = (drawWidth: number) => {
     const widths = segmentDrawWidths(weights, drawWidth, SLOT_DP);
-    if (needs.all > 0 && glassExtentWidth(widths, kinds, drawWidth) < needs.all * MECH_SLOT_DP) return false;
+    if (needs.all > 0 && drawWidth < needs.all * MECH_SLOT_DP) return false;
     return glassNeeds.every((glass) => widths[glass.index] >= glass.slots * MECH_SLOT_DP);
   };
 
@@ -279,7 +266,7 @@ export function requiredDrawWidth(segments: readonly WidthSegment[], needs: Mech
  *
  * `max(1, (2 × COLUMN_DP + requiredDrawWidth) / baseBoxDp)`: iki yükseklik
  * sütunu + gereken çizim genişliği (parça başına `SLOT_DP`, mekanikler için
- * cam başına ve "Tüm camlar" alanı için `m × MECH_SLOT_DP`). `baseBoxDp` o ekranın GERÇEK taban
+ * cam başına ve (cam yokken) gövde için `m × MECH_SLOT_DP`). `baseBoxDp` o ekranın GERÇEK taban
  * kutu genişliği (`clampWidth(screenWidth, LAYOUT.windowBox)`) — en dar ekrana
  * göre sabit bir taban kullanmak geniş ekranda pencereyi gereğinden ~1,5 kat
  * geniş yapıyordu (cihazda ölçüldü). Birim (`canvasPosition`'daki 1) aynı taban
@@ -292,6 +279,6 @@ export function windowWidthUnits(
   baseBoxDp: number
 ): number {
   if (baseBoxDp <= 0) return 1; // taban henüz ölçülmedi: kutu büyütülmez
-  const draw = requiredDrawWidth(win.widthSegments, mechanicalSlotNeeds(win.productLayers, countGlasses(win.widthSegments)));
+  const draw = requiredDrawWidth(win.widthSegments, mechanicalSlotNeeds(win.productLayers));
   return Math.max(1, (2 * HEIGHT_COLUMN_WIDTH + draw) / baseBoxDp);
 }

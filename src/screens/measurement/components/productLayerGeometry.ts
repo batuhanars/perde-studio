@@ -2,8 +2,6 @@ import { isMechanicalLayer } from '../../../domain/product';
 import type { CurtainSide, MechanicalLayer, Measurement, ProductLayer, WidthSegment } from '../../../domain/types';
 import {
   bodyHeightFactor,
-  countGlasses,
-  isScopeSplit,
   MECHANICAL_HEIGHT_RATIO,
   MECHANICAL_TOP_GAP_RATIO,
   mechanicalEndRatio,
@@ -299,12 +297,12 @@ export function equalSlice(
 }
 
 /**
- * Bir mekaniğin dilimi (§3i-E2/1-2). `cam` kapsamlı satırda (`segmentId` dolu)
- * mekanik kendi camının çizilen aralığında durur; AYNI camdaki mekanikler o
- * camı eşit böler (eklenme sırasıyla soldan sağa), başka camdakiler sayıma
- * girmez. `tümü` satırı (`segmentId` `null`) `mechanicalExtent` alanını
- * satırın sayısı kadar böler. Camı bulunamayan ya da `glass` olmayan
- * `segmentId` (olmamalı, §2a/9) "Tüm camlar" gibi davranır.
+ * Bir mekaniğin dilimi (§3j/5). Mekanik kendi camının çizilen aralığında
+ * durur; AYNI camdaki mekanikler o camı eşit böler (eklenme sırasıyla soldan
+ * sağa), başka camdakiler sayıma girmez. Cam yokken (`segmentId` `null`)
+ * gövdedeki `mechanicalExtent` alanını satırdaki camsız mekaniklerle böler.
+ * Camı bulunamayan ya da `glass` olmayan `segmentId` (olmamalı, §3j/1) camsız
+ * gibi davranır.
  */
 function mechanicalSlice(
   layer: MechanicalLayer,
@@ -314,9 +312,6 @@ function mechanicalSlice(
   body: BodyRect,
   extent: { left: number; right: number }
 ): { left: number; width: number } {
-  // 0–1 camda kapsam ayrımı yok (§3i-E3/5): satırdaki herkes `mechanicalExtent`i eşit bölüşür.
-  if (!isScopeSplit(countGlasses(segments))) return equalSlice(extent, row.length, row.indexOf(layer));
-
   const glassRange = (candidate: MechanicalLayer): SegmentRange | undefined => {
     if (candidate.segmentId === null) return undefined;
     const index = segments.findIndex((segment) => segment.id === candidate.segmentId);
@@ -342,9 +337,8 @@ function mechanicalSlice(
  * - Fon: tam yükseklik, `fonPanelWidthRatio` × gövde genişliği; sol fon sol
  *   kenara, sağ fon sağ kenara yaslı. Oran gövdenin dp genişliğine uygulanır
  *   (parça çizimi orantısız olsa bile).
- * - Mekanikler (§3g-5, §3i-E2): (tür, kapsam) başına bir satır
- *   (`mechanicalRows`); `cam` satırında her mekanik kendi camında, `tümü`
- *   satırında `mechanicalExtent` alanında eşit dilimlenir, satırlar alt alta durur. Ürün ölçüsü çizim boyutunu değiştirmez.
+ * - Mekanikler (§3g-5, §3j/5): tür başına bir satır (`mechanicalRows`); her
+ *   mekanik kendi camında (cam yoksa gövdede) eşit dilimlenir, satırlar alt alta durur. Ürün ölçüsü çizim boyutunu değiştirmez.
  *
  * Piksel çalışır — çağıran `WindowFrame` ölçülmüş tuval koordinatlarını
  * verir. Gövde ölçülmemişse (ilk kare) boş liste döner.
@@ -364,7 +358,7 @@ export function productLayerPlacements(
   const fons: LayerPlacement[] = [];
   const mechanicals: LayerPlacement[] = [];
 
-  const rows = mechanicalRows(layers.filter(isMechanicalLayer), countGlasses(segments));
+  const rows = mechanicalRows(layers.filter(isMechanicalLayer));
   const extent = mechanicalExtent(segments, segmentRanges, body);
 
   for (const layer of layers) {

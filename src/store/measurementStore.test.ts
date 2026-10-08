@@ -1550,7 +1550,7 @@ describe('measurementStore — mekanik bir cama bağlanır (Tur E2, contract §3
     expect(bound(win().productLayers as never)).toEqual([glasses[0], glasses[1], glasses[0]]);
   });
 
-  it('cam yoksa addMechanical "Tüm camlar" (null) ile ekler', () => {
+  it('cam yoksa addMechanical camsız (null) ekler', () => {
     store().addRoom();
     addBlankWindow();
     const winId = store().rooms[0].windows[0].id;
@@ -1558,7 +1558,7 @@ describe('measurementStore — mekanik bir cama bağlanır (Tur E2, contract §3
     expect(store().rooms[0].windows[0].productLayers[0]).toMatchObject({ segmentId: null });
   });
 
-  it('setMechanicalSegment: cam seçer, Tüm camlar (null) seçer, geri alınır', () => {
+  it('setMechanicalSegment: cam seçer, cam varken null kabul etmez, geri alınır', () => {
     const { winId, win, glasses, depth } = setupDcdc();
     store().addMechanical(winId, 'stor');
     const layerId = win().productLayers[0].id;
@@ -1566,12 +1566,12 @@ describe('measurementStore — mekanik bir cama bağlanır (Tur E2, contract §3
 
     store().setMechanicalSegment(winId, layerId, glasses[1]);
     expect(bound(win().productLayers as never)).toEqual([glasses[1]]);
-    store().setMechanicalSegment(winId, layerId, null);
-    expect(bound(win().productLayers as never)).toEqual([null]);
-    expect(depth()).toBe(base + 2);
+    store().setMechanicalSegment(winId, layerId, null); // cam varken sessizce yok sayılır (§3j/4)
+    expect(bound(win().productLayers as never)).toEqual([glasses[1]]);
+    expect(depth()).toBe(base + 1);
 
     store().undo();
-    expect(bound(win().productLayers as never)).toEqual([glasses[1]]);
+    expect(bound(win().productLayers as never)).toEqual([glasses[0]]);
   });
 
   it('setMechanicalSegment: geçersiz (yok, duvar, mekanik olmayan katman) ve değişmeyen değer geçmişe girmez', () => {
@@ -1592,7 +1592,7 @@ describe('measurementStore — mekanik bir cama bağlanır (Tur E2, contract §3
     expect(win().productLayers[1]).toMatchObject({ segmentId: glasses[0] });
   });
 
-  it("removeSegment: bağlı mekanikler aynı adımda Tüm camlar'a düşer, geri al tek adımda ikisini getirir", () => {
+  it('removeSegment: hedefte aynı tür varsa bağlı mekanik silinir, geri al tek adımda cam ve mekaniği getirir', () => {
     const { winId, win, glasses, depth } = setupDcdc();
     store().addMechanical(winId, 'stor'); // Cam 1
     store().addMechanical(winId, 'stor'); // Cam 2
@@ -1601,12 +1601,73 @@ describe('measurementStore — mekanik bir cama bağlanır (Tur E2, contract §3
 
     store().removeSegment(winId, glasses[1]);
     expect(win().widthSegments).toHaveLength(segmentCount - 1);
-    expect(bound(win().productLayers as never)).toEqual([glasses[0], null]);
+    expect(bound(win().productLayers as never)).toEqual([glasses[0]]);
     expect(depth()).toBe(base + 1);
 
     store().undo();
     expect(win().widthSegments).toHaveLength(segmentCount);
     expect(bound(win().productLayers as never)).toEqual([glasses[0], glasses[1]]);
+  });
+
+  it('removeSegment: farklı tür sol komşu cama taşınır (Cam 1: stor, Cam 2: jaluzi)', () => {
+    const { winId, win, glasses, depth } = setupDcdc();
+    store().addMechanical(winId, 'stor'); // Cam 1
+    store().addMechanical(winId, 'jaluzi'); // Cam 1 (jaluzi sayımı ayrı)
+    const jaluziId = win().productLayers[1].id;
+    store().setMechanicalSegment(winId, jaluziId, glasses[1]);
+    const base = depth();
+
+    store().removeSegment(winId, glasses[1]);
+    expect(bound(win().productLayers as never)).toEqual([glasses[0], glasses[0]]);
+    expect(depth()).toBe(base + 1);
+    store().undo();
+    expect(bound(win().productLayers as never)).toEqual([glasses[0], glasses[1]]);
+  });
+
+  it('removeSegment: solda cam yoksa sağdaki cama taşınır; son cam silinince null olur, ilk cam gelince geri bağlanır', () => {
+    const { winId, win, glasses } = setupDcdc();
+    store().addMechanical(winId, 'stor'); // Cam 1
+    store().removeSegment(winId, glasses[0]);
+    expect(bound(win().productLayers as never)).toEqual([glasses[1]]);
+
+    store().removeSegment(winId, glasses[1]);
+    expect(bound(win().productLayers as never)).toEqual([null]);
+    expect(win().productLayers).toHaveLength(1);
+
+    store().addSegment(winId, 'glass');
+    const newGlass = win().widthSegments.find((segment) => segment.kind === 'glass')!.id;
+    expect(bound(win().productLayers as never)).toEqual([newGlass]);
+  });
+
+  it('addSegment(glass) cam yokken: null mekanikler aynı geçmiş adımında bağlanır; undo ikisini geri alır', () => {
+    store().addRoom();
+    addBlankWindow();
+    const winId = store().rooms[0].windows[0].id;
+    store().addMechanical(winId, 'stor');
+    const roomId = store().selectedRoomId!;
+    const depth = () => store().historyByRoom[roomId].past.length;
+    const base = depth();
+
+    store().addSegment(winId, 'glass');
+    const glassId = store().rooms[0].windows[0].widthSegments[0].id;
+    expect(bound(store().rooms[0].windows[0].productLayers as never)).toEqual([glassId]);
+    expect(depth()).toBe(base + 1);
+
+    store().undo();
+    expect(store().rooms[0].windows[0].widthSegments).toHaveLength(0);
+    expect(bound(store().rooms[0].windows[0].productLayers as never)).toEqual([null]);
+  });
+
+  it('setSegmentKind duvar→cam, cam yokken: null mekanikler bağlanır', () => {
+    store().addRoom();
+    addBlankWindow();
+    const winId = store().rooms[0].windows[0].id;
+    store().addSegment(winId, 'wall');
+    store().addMechanical(winId, 'jaluzi');
+    const wallId = store().rooms[0].windows[0].widthSegments[0].id;
+
+    store().setSegmentKind(winId, wallId, 'glass');
+    expect(bound(store().rooms[0].windows[0].productLayers as never)).toEqual([wallId]);
   });
 
   it('removeSegment: olmayan parça geçmişe girmez; bağsız cam silinince mekanikler yerinde kalır', () => {
@@ -1620,14 +1681,14 @@ describe('measurementStore — mekanik bir cama bağlanır (Tur E2, contract §3
     expect(depth()).toBe(base + 1);
   });
 
-  it("setSegmentKind cam→duvar: bağlı mekanikler tek adımda Tüm camlar'a düşer; değişmeyen çağrı geçmişe girmez", () => {
+  it('setSegmentKind cam→duvar: bağlı mekanikler tek adımda sağ komşu cama taşınır (solda cam yok); değişmeyen çağrı geçmişe girmez', () => {
     const { winId, win, glasses, depth } = setupDcdc();
     store().addMechanical(winId, 'stor'); // Cam 1
     const base = depth();
 
     store().setSegmentKind(winId, glasses[0], 'wall');
     expect(win().widthSegments.find((segment) => segment.id === glasses[0])!.kind).toBe('wall');
-    expect(bound(win().productLayers as never)).toEqual([null]);
+    expect(bound(win().productLayers as never)).toEqual([glasses[1]]);
     expect(depth()).toBe(base + 1);
 
     store().undo();
@@ -1636,6 +1697,63 @@ describe('measurementStore — mekanik bir cama bağlanır (Tur E2, contract §3
 
     store().setSegmentKind(winId, glasses[0], 'glass'); // zaten cam
     expect(depth()).toBe(base);
+  });
+
+  it('setSegmentKind: son cam duvara dönünce mekanikler null olur', () => {
+    const { winId, win, glasses } = setupDcdc();
+    store().removeSegment(winId, glasses[1]);
+    store().addMechanical(winId, 'stor');
+    store().setSegmentKind(winId, glasses[0], 'wall');
+    expect(bound(win().productLayers as never)).toEqual([null]);
+  });
+
+  it('addMechanicalToEmptyGlasses: boş her cama soldan sağa birer mekanik, tek geçmiş adımı, tek geri al', () => {
+    const { winId, win, glasses, depth } = setupDcdc();
+    store().addMechanical(winId, 'stor'); // Cam 1
+    const base = depth();
+
+    store().addMechanicalToEmptyGlasses(winId, 'stor');
+    expect(bound(win().productLayers as never)).toEqual([glasses[0], glasses[1]]);
+    expect(depth()).toBe(base + 1);
+
+    store().undo();
+    expect(bound(win().productLayers as never)).toEqual([glasses[0]]);
+  });
+
+  it('addMechanicalToEmptyGlasses: boş cam yoksa geçmişe girmez; başka tür sayılmaz', () => {
+    const { winId, win, glasses, depth } = setupDcdc();
+    store().addMechanicalToEmptyGlasses(winId, 'stor');
+    const base = depth();
+    store().addMechanicalToEmptyGlasses(winId, 'stor');
+    expect(depth()).toBe(base);
+    expect(win().productLayers).toHaveLength(2);
+
+    store().addMechanicalToEmptyGlasses(winId, 'jaluzi');
+    expect(bound(win().productLayers as never)).toEqual([glasses[0], glasses[1], glasses[0], glasses[1]]);
+    expect(depth()).toBe(base + 1);
+  });
+
+  it('addMechanicalToEmptyGlasses: cam yokken yok sayılır', () => {
+    store().addRoom();
+    addBlankWindow();
+    const winId = store().rooms[0].windows[0].id;
+    store().addMechanicalToEmptyGlasses(winId, 'stor');
+    expect(store().rooms[0].windows[0].productLayers).toHaveLength(0);
+  });
+
+  it('23 camda tek dokunuş 23 stor, tek geri al', () => {
+    const roomId = store().addRoom()!;
+    store().addWindow(BASE_BOX_DP);
+    const winId = store().rooms[0].windows[0].id;
+    for (let i = 0; i < 22; i += 1) store().addSegment(winId, 'glass');
+    const glassCount = store().rooms[0].windows[0].widthSegments.filter((segment) => segment.kind === 'glass').length;
+    const base = store().historyByRoom[roomId].past.length;
+
+    store().addMechanicalToEmptyGlasses(winId, 'stor');
+    expect(store().rooms[0].windows[0].productLayers).toHaveLength(glassCount);
+    expect(store().historyByRoom[roomId].past.length).toBe(base + 1);
+    store().undo();
+    expect(store().rooms[0].windows[0].productLayers).toHaveLength(0);
   });
 
   it("moveSegmentDown segmentId'ye dokunmaz", () => {

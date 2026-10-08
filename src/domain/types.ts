@@ -84,8 +84,8 @@ export interface MechanicalLayer {
   /** Perdecinin ölçüye düştüğü not (§3h); boşsa `null`, `""` saklanmaz. Eksik ölçü sayımına girmez. */
   note: string | null;
   /**
-   * Takıldığı cam (§2a/9): aynı penceredeki bir `glass` parçanın `id`si.
-   * `null` = "Tüm camlar" (ilk camın solundan son camın sağına, §3g'nin alanı).
+   * Takıldığı cam (§2a/9, §3j/1): aynı penceredeki bir `glass` parçanın `id`si.
+   * `null` YALNIZ pencerede hiç cam yokken (mekanik gövdeye çizilir).
    */
   segmentId: string | null;
 }

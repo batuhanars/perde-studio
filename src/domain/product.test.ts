@@ -7,8 +7,12 @@ import {
   hasMultipleGlasses,
   isMeasuredProduct,
   nextMechanicalSegmentId,
-  releaseMechanicals,
+  attachMechanicalsToFirstGlass,
+  emptyGlassIds,
+  hasGlass,
   hasTul,
+  mechanicalBindingsValid,
+  relocateMechanicals,
   PRODUCT_TYPES,
   productLayerLabels,
   productSizeText,
@@ -131,7 +135,7 @@ const jaluzi = (segmentId: string | null) => createMechanical('jaluzi', segmentI
 const boundTo = (layers: ProductLayer[]) => layers.map((layer) => (layer.type === 'stor' ? layer.segmentId : undefined));
 
 describe('createMechanical segmentId (§3i-E2)', () => {
-  it('verilmezse "Tüm camlar" (null), verilirse o cam', () => {
+  it('verilmezse camsız (null), verilirse o cam', () => {
     expect(createMechanical('stor').segmentId).toBeNull();
     expect(createMechanical('stor', 's1').segmentId).toBe('s1');
   });
@@ -207,19 +211,121 @@ describe('hasMultipleGlasses', () => {
   });
 });
 
-describe('releaseMechanicals (§3i-E2)', () => {
-  it('o cama bağlı mekanikleri null yapar, ölçü ve notu korur; diğerleri aynı nesne', () => {
-    const a = { ...stor('s1'), width: 90, note: 'not' };
-    const b = stor('s3');
+describe('mechanicalBindingsValid (§3j/1)', () => {
+  it('cam yokken hepsi null olmalı', () => {
+    const segments = segmentsOf('wall', 'wall');
+    expect(hasGlass(segments)).toBe(false);
+    expect(mechanicalBindingsValid(segments, [stor(null), createTul()])).toBe(true);
+    expect(mechanicalBindingsValid(segments, [stor('s0')])).toBe(false);
+  });
+
+  it('cam varken her mekanik bir camda olmalı, null ve duvar/yabancı id geçersiz', () => {
+    const segments = segmentsOf('wall', 'glass');
+    expect(mechanicalBindingsValid(segments, [stor('s1'), jaluzi('s1')])).toBe(true);
+    expect(mechanicalBindingsValid(segments, [stor(null)])).toBe(false);
+    expect(mechanicalBindingsValid(segments, [stor('s0')])).toBe(false);
+    expect(mechanicalBindingsValid(segments, [stor('yok')])).toBe(false);
+  });
+});
+
+describe('attachMechanicalsToFirstGlass (§3j/1)', () => {
+  it('null mekanikleri ilk cama bağlar, ölçü ve notu korur', () => {
+    const a = { ...stor(null), width: 90, note: 'not' };
+    const result = attachMechanicalsToFirstGlass(segmentsOf('wall', 'glass'), [a, createTul()]);
+    expect(result[0]).toMatchObject({ id: a.id, segmentId: 's1', width: 90, note: 'not' });
+  });
+
+  it('cam yoksa ya da bağlanacak yoksa AYNI dizi döner', () => {
+    const layers = [stor(null)];
+    expect(attachMechanicalsToFirstGlass(segmentsOf('wall'), layers)).toBe(layers);
+    const bound = [stor('s0')];
+    expect(attachMechanicalsToFirstGlass(segmentsOf('glass'), bound)).toBe(bound);
+  });
+});
+
+describe('relocateMechanicals (§3j/2)', () => {
+  // D0 C1 D2 C3 D4 C5
+  const segments = segmentsOf('wall', 'glass', 'wall', 'glass', 'wall', 'glass');
+  const typesAt = (layers: ProductLayer[]) => layers.map((layer) => `${layer.type}@${(layer as { segmentId: string | null }).segmentId}`);
+
+  it('hedef solundaki en yakın cam: hedefte o tür yoksa taşınır, ölçü ve not korunur', () => {
+    const moving = { ...stor('s3'), width: 90, note: 'not' };
+    const result = relocateMechanicals(segments, [moving], 's3');
+    expect(result).toHaveLength(1);
+    expect(result[0]).toMatchObject({ id: moving.id, segmentId: 's1', width: 90, note: 'not' });
+  });
+
+  it('hedefte aynı tür varsa silinir', () => {
+    const result = relocateMechanicals(segments, [stor('s1'), stor('s3')], 's3');
+    expect(typesAt(result)).toEqual(['stor@s1']);
+  });
+
+  it('farklı tür sayılmaz: jaluzi, storu olan cama taşınır', () => {
+    const result = relocateMechanicals(segments, [stor('s1'), jaluzi('s3')], 's3');
+    expect(typesAt(result)).toEqual(['stor@s1', 'jaluzi@s1']);
+  });
+
+  it('silinen camda iki stor: hedefte stor yoksa ikisi de taşınır', () => {
+    const result = relocateMechanicals(segments, [stor('s3'), stor('s3')], 's3');
+    expect(typesAt(result)).toEqual(['stor@s1', 'stor@s1']);
+  });
+
+  it('silinen camda iki stor: hedefte stor varsa ikisi de silinir', () => {
+    const keep = stor('s1');
+    const result = relocateMechanicals(segments, [keep, stor('s3'), stor('s3')], 's3');
+    expect(result).toEqual([keep]);
+  });
+
+  it('solda cam yoksa sağdaki en yakın cama taşınır', () => {
+    const result = relocateMechanicals(segments, [stor('s1')], 's1');
+    expect(typesAt(result)).toEqual(['stor@s3']);
+  });
+
+  it('solda cam yoksa ve sağda aynı tür varsa silinir', () => {
+    const result = relocateMechanicals(segments, [stor('s1'), stor('s3')], 's1');
+    expect(typesAt(result)).toEqual(['stor@s3']);
+  });
+
+  it('ortadaki cam: SOLDAKİ cama gider, sağdakine değil', () => {
+    const result = relocateMechanicals(segments, [stor('s3')], 's3');
+    expect(typesAt(result)).toEqual(['stor@s1']);
+  });
+
+  it('son cam silinince mekanikler silinmez, null olur', () => {
+    const only = segmentsOf('wall', 'glass');
+    const result = relocateMechanicals(only, [stor('s1'), jaluzi('s1')], 's1');
+    expect(typesAt(result)).toEqual(['stor@null', 'jaluzi@null']);
+  });
+
+  it('başka cama bağlı olanlar ve tül/fon dokunulmaz (aynı nesne)', () => {
     const tul = createTul();
-    const result = releaseMechanicals([tul, a, b], 's1');
+    const other = stor('s5');
+    const result = relocateMechanicals(segments, [tul, other, stor('s3')], 's3');
     expect(result[0]).toBe(tul);
-    expect(result[1]).toMatchObject({ id: a.id, segmentId: null, width: 90, note: 'not' });
-    expect(result[2]).toBe(b);
+    expect(result[1]).toBe(other);
   });
 
   it('etkilenen yoksa AYNI dizi döner', () => {
-    const layers = [stor('s3'), stor(null), createTul()];
-    expect(releaseMechanicals(layers, 's1')).toBe(layers);
+    const layers = [stor('s3'), createTul()];
+    expect(relocateMechanicals(segments, layers, 's1')).toBe(layers);
+    expect(relocateMechanicals(segments, layers, 's0')).toBe(layers);
+  });
+});
+
+describe('emptyGlassIds (§3j/3)', () => {
+  const segments = segmentsOf('glass', 'wall', 'glass', 'glass');
+
+  it('o türden mekaniği olmayan camlar soldan sağa', () => {
+    expect(emptyGlassIds(segments, [], 'stor')).toEqual(['s0', 's2', 's3']);
+    expect(emptyGlassIds(segments, [stor('s2')], 'stor')).toEqual(['s0', 's3']);
+  });
+
+  it('başka tür sayılmaz', () => {
+    expect(emptyGlassIds(segments, [jaluzi('s0'), jaluzi('s2')], 'stor')).toEqual(['s0', 's2', 's3']);
+  });
+
+  it('hepsinde varsa ya da cam yoksa boş', () => {
+    expect(emptyGlassIds(segments, [stor('s0'), stor('s2'), stor('s3')], 'stor')).toEqual([]);
+    expect(emptyGlassIds(segmentsOf('wall'), [], 'stor')).toEqual([]);
   });
 });

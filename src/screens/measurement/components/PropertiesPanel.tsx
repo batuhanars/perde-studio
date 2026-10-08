@@ -46,6 +46,7 @@ export function PropertiesPanel() {
   const addTul = useMeasurementStore((state) => state.addTul);
   const addFon = useMeasurementStore((state) => state.addFon);
   const addMechanical = useMeasurementStore((state) => state.addMechanical);
+  const addMechanicalToEmptyGlasses = useMeasurementStore((state) => state.addMechanicalToEmptyGlasses);
   const setMechanicalSegment = useMeasurementStore((state) => state.setMechanicalSegment);
   const toggleRustik = useMeasurementStore((state) => state.toggleRustik);
   const setProductSize = useMeasurementStore((state) => state.setProductSize);
@@ -157,6 +158,7 @@ export function PropertiesPanel() {
           onAddTul={() => addTul(selectedWindow.id)}
           onAddFon={(side) => addFon(selectedWindow.id, side)}
           onAddMechanical={(type) => addMechanical(selectedWindow.id, type)}
+          onAddMechanicalToEmptyGlasses={(type) => addMechanicalToEmptyGlasses(selectedWindow.id, type)}
         />
 
         {glassPickerLayer !== null && glassPickerFor !== null && (

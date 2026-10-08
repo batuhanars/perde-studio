@@ -426,14 +426,6 @@ describe('productLayerPlacements — mekanik cama bağlı (§3i-E2)', () => {
     expect(m1.width).toBeCloseTo(m2.width);
   });
 
-  it('cam ve tümü aynı türde iki ayrı satır olur; tümü satırı mechanicalExtent\'i böler', () => {
-    const [onGlass, all] = place([mechanical('g', 'stor', 'b'), mechanical('a', 'stor', null)]);
-    expect(all.y).toBeGreaterThan(onGlass.y);
-    within(onGlass, 50, 150);
-    within(all, 50, 350);
-    expect(all.width).toBeGreaterThan(onGlass.width);
-  });
-
   it('D·C·D·C örneği: Stor→Cam 1, Jaluzi→Cam 2, Stor→Cam 2', () => {
     const [s1, j1, s2] = place([mechanical('s1', 'stor', 'b'), mechanical('j1', 'jaluzi', 'c'), mechanical('s2', 'stor', 'c')]);
     // 1. satır (stor, cam): Stor 1 Cam 1'de, Stor 2 Cam 2'de; 2. satır (jaluzi, cam): Jaluzi Cam 2'de.
@@ -444,16 +436,11 @@ describe('productLayerPlacements — mekanik cama bağlı (§3i-E2)', () => {
     within(j1, 150, 350);
   });
 
-  it('hepsi null iken eski yerleşimle aynı', () => {
-    const [a, b] = place([mechanical('a', 'stor'), mechanical('b', 'stor')]);
-    within(a, 50, 200);
-    within(b, 200, 350);
-  });
-
-  it('cam olmayan segmentId "Tüm camlar" gibi yerleşir', () => {
-    const [m] = place([mechanical('m', 'stor', 'a')]);
-    within(m, 50, 350);
-    expect(m.width).toBeGreaterThan(200);
+  it('cam yokken (null) mekanikler gövdeyi eşit böler', () => {
+    const [a, b] = productLayerPlacements([mechanical('a', 'stor'), mechanical('b', 'stor')], [], [], BODY, 100);
+    within(a, BODY.left, (BODY.left + BODY.right) / 2);
+    within(b, (BODY.left + BODY.right) / 2, BODY.right);
+    expect(a.width).toBeCloseTo(b.width);
   });
 });
 
@@ -534,10 +521,10 @@ describe('fon etiketi yerleşimi (§3i-E3/3)', () => {
   });
 });
 
-describe('0–1 camlı pencerede mekanik yerleşimi (§3i-E3/5)', () => {
-  it('tek camda [Stor→Cam 1, Stor→null]: tek satır, camı iki eşit dilim', () => {
+describe('tek camlı pencerede mekanik yerleşimi (§3j/5)', () => {
+  it('tek camda iki stor: tek satır, camı iki eşit dilim, eklenme sırasıyla', () => {
     const result = productLayerPlacements(
-      [mechanical('a', 'stor', 'g1'), mechanical('b', 'stor', null)],
+      [mechanical('a', 'stor', 'g1'), mechanical('b', 'stor', 'g1')],
       [{ id: 'g1', sortIndex: 0, kind: 'glass', width: 100, note: null }],
       [{ left: 0, width: 400 }],
       BODY,

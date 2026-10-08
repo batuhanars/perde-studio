@@ -829,12 +829,12 @@ temiz.
 
 ## Tur F — "Tüm camlar" toplu ekleme olur (contract §3j)
 
-- [ ] `segmentId === null` ⇔ pencerede cam yok; denetim saf + testli; ilk cam gelince `null` mekanikler ona bağlanır
-- [ ] `relocateMechanicals` (sol komşu cam, yoksa sağ; aynı tür varsa sil, yoksa taşı; cam kalmazsa `null`) saf + testli; `removeSegment` ve `setSegmentKind(→ wall)` tek adım
-- [ ] `addMechanicalToEmptyGlasses` + `emptyGlassIds` saf + testli; "Perde Ekle"de "Boş camların hepsine" anahtarı (2+ camda, kapalı doğar, boş cam yoksa pasif)
-- [ ] "Camı Değiştir"de "Tüm camlar" yok; `setMechanicalSegment` cam varken `null` kabul etmiyor
-- [ ] Kapsam kavramı kalktı: `mechanicalRows` tür başına, `mechanicalSlotNeeds` cam başına; `isScopeSplit` ve "tümü" kapsamı silindi
-- [ ] tsc temiz · jest geçiyor · emülatörde denendi
+- [x] `segmentId === null` ⇔ pencerede cam yok; denetim saf + testli; ilk cam gelince `null` mekanikler ona bağlanır
+- [x] `relocateMechanicals` (sol komşu cam, yoksa sağ; aynı tür varsa sil, yoksa taşı; cam kalmazsa `null`) saf + testli; `removeSegment` ve `setSegmentKind(→ wall)` tek adım
+- [x] `addMechanicalToEmptyGlasses` + `emptyGlassIds` saf + testli; "Perde Ekle"de "Boş camların hepsine" anahtarı (2+ camda, kapalı doğar, boş cam yoksa pasif)
+- [x] "Camı Değiştir"de "Tüm camlar" yok; `setMechanicalSegment` cam varken `null` kabul etmiyor
+- [x] Kapsam kavramı kalktı: `mechanicalRows` tür başına, `mechanicalSlotNeeds` cam başına; `isScopeSplit` ve "tümü" kapsamı silindi
+- [x] tsc temiz · jest geçiyor · emülatörde denendi
 
 ## Bitiş — PM cihazda (contract §6c, 10 adım)
 

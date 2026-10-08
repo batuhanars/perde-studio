@@ -76,7 +76,7 @@ export function createFon(side: CurtainSide): FonLayer {
   return { id: newId(), type: 'fon', side, width: null, height: null, hasRustik: false, note: null };
 }
 
-/** Yeni stor / jaluzi / plise: ölçüleri `null`, `segmentId` verilmezse "Tüm camlar". */
+/** Yeni stor / jaluzi / plise: ölçüleri `null`, `segmentId` verilmezse camsız (`null`, §3j/1). */
 export function createMechanical(type: MechanicalProductType, segmentId: string | null = null): MechanicalLayer {
   return { id: newId(), type, width: null, height: null, note: null, segmentId };
 }
@@ -88,8 +88,7 @@ export function hasMultipleGlasses(segments: readonly WidthSegment[]): boolean {
 
 /**
  * Yeni mekaniğin takılacağı cam (§3i-E2): cam yoksa `null`; varsa AYNI TÜRDEN
- * bağlı mekaniği en az olan cam, eşitlikte en soldaki. `segmentId: null`
- * ("Tüm camlar") mekanikler sayıma girmez. Soru sorulmaz; tahmin yanlışsa
+ * bağlı mekaniği en az olan cam, eşitlikte en soldaki. Soru sorulmaz; tahmin yanlışsa
  * ustanın "Camı Değiştir"i var.
  */
 export function nextMechanicalSegmentId(
@@ -122,16 +121,89 @@ export function glassOrdinal(segments: readonly WidthSegment[], segmentId: strin
   return index === -1 ? null : index + 1;
 }
 
+/** Pencerede en az bir `glass` parça var mı (§3j/1). */
+export function hasGlass(segments: readonly WidthSegment[]): boolean {
+  return segments.some((segment) => segment.kind === 'glass');
+}
+
 /**
- * `segmentId` cama bağlı mekanikleri "Tüm camlar"a (`null`) düşürür (§2a/9).
- * Silmek ölçüyü ve notu kaybettirir, başka cama taşımak ölçüyü yanlış yere
- * yazdırır; bu yüzden ürün ustanın gözü önünde kalır. Etkilenen yoksa AYNI
- * dizi döner (geçmişe adım yazılmasın).
+ * Değişmez kural (§3j/1, §2a/9): `segmentId === null` ⇔ pencerede cam yok.
+ * Cam varken her mekaniğin `segmentId`si bu penceredeki bir `glass` parçanın
+ * idsi; cam yokken hepsi `null`. Mekanik olmayan katman denetime girmez.
  */
-export function releaseMechanicals(layers: readonly ProductLayer[], segmentId: string): ProductLayer[] {
-  const bound = (layer: ProductLayer) => isMechanicalLayer(layer) && layer.segmentId === segmentId;
+export function mechanicalBindingsValid(segments: readonly WidthSegment[], layers: readonly ProductLayer[]): boolean {
+  const glassIds = new Set(segments.filter((segment) => segment.kind === 'glass').map((segment) => segment.id));
+  return layers.every((layer) => {
+    if (!isMechanicalLayer(layer)) return true;
+    return glassIds.size === 0 ? layer.segmentId === null : layer.segmentId !== null && glassIds.has(layer.segmentId);
+  });
+}
+
+/**
+ * Pencereye ilk cam geldiğinde (§3j/1: `addSegment(glass)` ya da
+ * `setSegmentKind(→ glass)`, cam sayısı 0 → 1) camsız (`null`) mekanikleri o
+ * cama bağlar. `segments` değişiklikten SONRAKİ parçalar. Bağlanacak mekanik
+ * yoksa ya da cam yoksa AYNI dizi döner (geçmişe adım yazılmasın).
+ */
+export function attachMechanicalsToFirstGlass(segments: readonly WidthSegment[], layers: readonly ProductLayer[]): ProductLayer[] {
+  const first = segments.find((segment) => segment.kind === 'glass');
+  const orphan = (layer: ProductLayer) => isMechanicalLayer(layer) && layer.segmentId === null;
+  if (first === undefined || !layers.some(orphan)) return layers as ProductLayer[];
+  return layers.map((layer) => (orphan(layer) ? { ...layer, segmentId: first.id } : layer));
+}
+
+/**
+ * Cam silinince ya da duvara çevrilince ona bağlı mekanikleri yerleştirir
+ * (§3j/2). `segments` değişiklikten ÖNCEKİ parçalar (silinenin yeri buradan
+ * bulunur). Hedef: silinenin solundaki en yakın cam, yoksa sağındaki en yakın
+ * cam. Silinen camdaki her mekanik için hedefte AYNI TÜRDEN mekanik yoksa o
+ * cama taşınır, varsa silinir (ölçüsü ve notuyla; farklı tür sayılmaz). Hiç
+ * cam kalmazsa mekanikler silinmez, `null` olur. Silinen parça cam değilse ya
+ * da ona bağlı mekanik yoksa AYNI dizi döner.
+ */
+export function relocateMechanicals(
+  segments: readonly WidthSegment[],
+  layers: readonly ProductLayer[],
+  removedSegmentId: string
+): ProductLayer[] {
+  const bound = (layer: ProductLayer) => isMechanicalLayer(layer) && layer.segmentId === removedSegmentId;
   if (!layers.some(bound)) return layers as ProductLayer[];
-  return layers.map((layer) => (bound(layer) ? { ...layer, segmentId: null } : layer));
+
+  const removedIndex = segments.findIndex((segment) => segment.id === removedSegmentId);
+  const glassAt = (index: number) => segments[index]?.kind === 'glass';
+  let targetIndex = -1;
+  for (let i = removedIndex - 1; i >= 0 && targetIndex === -1; i -= 1) if (glassAt(i)) targetIndex = i;
+  for (let i = removedIndex + 1; i < segments.length && targetIndex === -1; i += 1) if (glassAt(i)) targetIndex = i;
+
+  if (removedIndex === -1 || targetIndex === -1) {
+    return layers.map((layer) => (bound(layer) ? { ...layer, segmentId: null } : layer));
+  }
+
+  const targetId = segments[targetIndex].id;
+  const takenTypes = new Set(
+    layers.filter((layer) => isMechanicalLayer(layer) && layer.segmentId === targetId).map((layer) => layer.type)
+  );
+  return layers.flatMap((layer) => {
+    if (!bound(layer)) return [layer];
+    if (takenTypes.has(layer.type)) return [];
+    return [{ ...layer, segmentId: targetId }];
+  });
+}
+
+/**
+ * O türden mekaniği olmayan camların idleri, soldan sağa (§3j/3). "Boş
+ * camların hepsine" eklemenin hedefi ve anahtarın pasif olup olmayacağının
+ * ölçüsü.
+ */
+export function emptyGlassIds(
+  segments: readonly WidthSegment[],
+  layers: readonly ProductLayer[],
+  type: MechanicalProductType
+): string[] {
+  const taken = new Set(
+    layers.filter((layer) => isMechanicalLayer(layer) && layer.type === type).map((layer) => (layer as MechanicalLayer).segmentId)
+  );
+  return segments.filter((segment) => segment.kind === 'glass' && !taken.has(segment.id)).map((segment) => segment.id);
 }
 
 export function isMechanicalLayer(layer: ProductLayer): layer is MechanicalLayer {

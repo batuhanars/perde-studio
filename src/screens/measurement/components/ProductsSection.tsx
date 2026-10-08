@@ -90,8 +90,8 @@ export function ProductsSection({
   );
 }
 
-/** "Cam 2" ya da "Tüm camlar" (§3i-E2); camı bulunamayan bağ da "Tüm camlar" gibi okunur. */
+/** Her zaman "Cam N" (§3j/4); 2+ camda `segmentId` bir cam olmak zorunda (§3j/1). */
 function glassPositionText(win: Window, segmentId: string | null): string {
   const ordinal = segmentId === null ? null : glassOrdinal(win.widthSegments, segmentId);
-  return ordinal === null ? 'Tüm camlar' : `Cam ${ordinal}`;
+  return ordinal === null ? '' : `Cam ${ordinal}`;
 }

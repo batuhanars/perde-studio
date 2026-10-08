@@ -3,9 +3,11 @@ import { Modal, Pressable, useWindowDimensions, View } from 'react-native';
 
 import { AppText } from '../../../components/ui/AppText';
 import { MaterialIcons } from '../../../components/ui/Icon';
-import { availableFonSides, hasTul, PRODUCT_TYPES } from '../../../domain/product';
+import { availableFonSides, emptyGlassIds, hasTul, PRODUCT_TYPES } from '../../../domain/product';
 import type { CurtainSide, MechanicalProductType, ProductType, Window } from '../../../domain/types';
 import { clampWidth, LAYOUT, TOUCH } from '../../../theme/layout';
+import { countGlasses, isMechanicalType } from '../../../theme/mechanicalRows';
+import { ToggleSwitch } from './ToggleSwitch';
 
 interface ProductPickerProps {
   visible: boolean;
@@ -14,6 +16,8 @@ interface ProductPickerProps {
   onAddTul: () => void;
   onAddFon: (side: CurtainSide) => void;
   onAddMechanical: (type: MechanicalProductType) => void;
+  /** "Boş camların hepsine" açıkken (§3j/3): o türden mekaniği olmayan her cama birer mekanik. */
+  onAddMechanicalToEmptyGlasses: (type: MechanicalProductType) => void;
 }
 
 const SIDE_LABELS: Record<CurtainSide, string> = { left: 'Sol', right: 'Sağ' };
@@ -32,22 +36,38 @@ const SIDE_LABELS: Record<CurtainSide, string> = { left: 'Sol', right: 'Sağ' };
  * tarafa ya da ikinci tüle çağrı sessizce yok sayılır). Ekleme sonrası
  * pencere kapanır; tasarımın kumaş/miktar/fiyat adımları Faz 0 dışı.
  */
-export function ProductPicker({ visible, win, onClose, onAddTul, onAddFon, onAddMechanical }: ProductPickerProps) {
+export function ProductPicker({
+  visible,
+  win,
+  onClose,
+  onAddTul,
+  onAddFon,
+  onAddMechanical,
+  onAddMechanicalToEmptyGlasses,
+}: ProductPickerProps) {
   const { width: screenWidth } = useWindowDimensions();
   const pickerWidth = clampWidth(screenWidth, LAYOUT.templatePicker);
   const [choosingFonSide, setChoosingFonSide] = useState(false);
+  const [allEmptyGlasses, setAllEmptyGlasses] = useState(false);
 
   const fonSides = availableFonSides(win.productLayers);
   const tulTaken = hasTul(win.productLayers);
+  // Anahtar yalnız 2+ camda görünür (§3j/3); hiçbir tür için boş cam yoksa pasif.
+  const showBulkSwitch = countGlasses(win.widthSegments) >= 2;
+  const mechanicalTypes: MechanicalProductType[] = ['stor', 'jaluzi', 'plise'];
+  const bulkAvailable = mechanicalTypes.some((type) => emptyGlassIds(win.widthSegments, win.productLayers, type).length > 0);
+  const bulkOn = showBulkSwitch && bulkAvailable && allEmptyGlasses;
 
   function handleClose() {
     setChoosingFonSide(false); // her açılış temiz başlasın
+    setAllEmptyGlasses(false);
     onClose();
   }
 
   function isDisabled(type: ProductType): boolean {
     if (type === 'tul') return tulTaken;
     if (type === 'fon') return fonSides.length === 0;
+    if (bulkOn && isMechanicalType(type)) return emptyGlassIds(win.widthSegments, win.productLayers, type).length === 0;
     return false;
   }
 
@@ -58,6 +78,7 @@ export function ProductPicker({ visible, win, onClose, onAddTul, onAddFon, onAdd
       return;
     }
     if (type === 'tul') onAddTul();
+    else if (bulkOn) onAddMechanicalToEmptyGlasses(type);
     else onAddMechanical(type);
     handleClose();
   }
@@ -85,6 +106,21 @@ export function ProductPicker({ visible, win, onClose, onAddTul, onAddFon, onAdd
           </View>
 
           <View className="flex-row flex-wrap gap-3 p-6">
+            {!choosingFonSide && showBulkSwitch && (
+              <Pressable
+                onPress={() => bulkAvailable && setAllEmptyGlasses((on) => !on)}
+                disabled={!bulkAvailable}
+                accessibilityRole="switch"
+                accessibilityState={{ checked: bulkOn, disabled: !bulkAvailable }}
+                className={bulkAvailable ? 'w-full flex-row items-center justify-between' : 'w-full flex-row items-center justify-between opacity-40'}
+                style={{ minHeight: TOUCH.rowMin }}
+              >
+                <AppText variant="body" className="font-sans-semibold text-[14px] text-text-secondary">
+                  Boş camların hepsine
+                </AppText>
+                <ToggleSwitch on={bulkOn} />
+              </Pressable>
+            )}
             {choosingFonSide
               ? (['left', 'right'] as const).map((side) => (
                   <ChoiceButton
