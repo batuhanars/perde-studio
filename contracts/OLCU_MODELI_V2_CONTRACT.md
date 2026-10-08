@@ -228,6 +228,7 @@ için var. Bu yüzden gizlemek bilgi kaybettirmez.
   parça sayısı **≤ 5 ise açık, ≥ 6 ise kapalı**. Perdeler her zaman açık başlar.
 - Çalışırken parça sayısı 6'yı geçse bile liste kendiliğinden **kapanmaz**
   (kullanıcının gözünün önünde kaybolmasın). Kural yalnız başlangıçta uygulanır.
+  **Tur F2 ile değişti (2026-10-08, sahibi onayı):** bkz. aşağıdaki düzeltme.
 - Eşik (5) adlandırılmış bir sabit olur, JSDoc'ta gerekçesiyle yazılır.
 
 **Değişmeyen:** panelin kendisi yine kaydırılabilir. Satır davranışları ve
@@ -238,6 +239,41 @@ fonksiyon + test) + emülatör: 3 parça açık başlar; 23 parçalı pencere se
 kapalı başlar; kapalıyken "+ Cam" kaydırmadan art arda çalışır ve başlıktaki
 sayılar artar; aç/kapat geri al geçmişine girmez. PM tablette 23 cam ekler, bir
 kez bile panel kaydırılmamalı.
+
+**§3c-2 düzeltmesi — Tur F2 (sahibi onayı 2026-10-08).**
+
+*Cihazda bulunan (SM-X210, Tur F doğrulaması).* Pencere 3 parçayla açılınca
+liste açık başlıyor. Usta "+ Cam" ile 25 parçaya çıkınca liste açık kalıyor,
+"+ Perde Ekle" ekranın altına itiliyor. Kış bahçesinde perde eklemek için
+panel kaydırmak ya da listeyi elle kapatmak gerekiyor. Yukarıdaki "kendiliğinden
+kapanmaz" kuralı tam bu akışı yavaşlatıyor: kış bahçesi 3 parçalı yeni bir
+pencereden başlayıp büyüyor, yani başlangıç kuralı hiç devreye girmiyor.
+
+*Kural.*
+- Parça sayısı eşiği **yukarı doğru geçtiğinde** (`≤ 5` iken `≥ 6` olunca),
+  o pencerede liste için **kullanıcının elle yaptığı bir seçim yoksa** liste
+  **bir kez** kendiliğinden kapanır.
+- Usta o pencerede listeyi elle açtıysa ya da kapattıysa (başlığa dokunduysa)
+  hiçbir otomatik değişiklik olmaz. Elle seçim her zaman kazanır.
+- Sayı eşiğin altına düşünce liste kendiliğinden **açılmaz**.
+- Geri al ile eşiğin altına inip ileri al ile yeniden geçmek "yukarı geçiş"
+  sayılır. Elle seçim yoksa yine kapanır, sorun değil.
+- Kaybolan bilgi yok: "+ Duvar / + Cam", Toplam satırı ve başlıktaki "· 23 ·
+  18 eksik" kapalıyken de görünür (yukarıdaki madde 2–3).
+- Açık/kapalı durumu yine yalnız arayüz durumu: store'a, geçmişe, sipariş
+  verisine girmez.
+- Saf fonksiyon: önceki parça sayısı, yeni sayı, elle seçim var mı, şu anki
+  açıklık → yeni açıklık. Testli: 5→6 elle seçim yok → kapanır; 5→6 elle açık
+  → açık kalır; 6→7 → değişmez; 6→5 → değişmez; 3→25 (tek adımda, ör. ileri
+  al) → kapanır.
+- `SEGMENTS_INITIALLY_OPEN_MAX` aynı eşik olarak kullanılır, adı ve JSDoc'u
+  yeni anlamı da kapsayacak şekilde güncellenir (aynı kavram iki sabitle
+  dolaşmaz).
+
+*Bitiş şartı:* tsc + jest + emülatör: yeni pencerede (3 parça) "+ Cam"a art
+arda bas → 6. parçada liste kapanıyor, "+ Perde Ekle" görünür kalıyor; başlığa
+dokunup aç, "+ Cam"a devam et → açık kalıyor. PM tablette 23 cam ekler, sonra
+"+ Perde Ekle"ye kaydırmadan dokunabilmeli.
 
 ### 3d. Yükseklik
 
@@ -1120,6 +1156,8 @@ Her tur ayrı commit, sırayla. Bir tur bitmeden sonraki açılmaz.
 - **Tur F — "Tüm camlar" toplu ekleme olur** (§3j). §6b'den sonra açıldı
   (sahibi kararı 2026-10-08). Tek commit. SQLite'tan önce, çünkü `null`un
   anlamını değiştiriyor.
+- **Tur F2 — parça listesi eşiği geçince kapanır** (§3c-2 düzeltmesi). §6c'den
+  sonra (sahibi onayı 2026-10-08). Yalnız arayüz, veri değişmez.
 
 **Her turun bitiş şartı (üçü birden, CLAUDE.md "doğrulandı" tanımı):**
 

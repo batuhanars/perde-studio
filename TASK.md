@@ -839,3 +839,11 @@ temiz.
 ## Bitiş — PM cihazda (contract §6c, 10 adım)
 
 - [x] SM-X210'da `uiautomator` ile ölçülerek 10/10 (2026-10-08, `ea3f10c`)
+
+## Tur F2 — Parça listesi eşiği geçince kapanır (contract §3c-2 düzeltmesi)
+
+- [ ] Saf fonksiyon (önceki sayı, yeni sayı, elle seçim, şu anki açıklık → yeni açıklık) + testler (5→6, elle açık, 6→7, 6→5, 3→25)
+- [ ] `PropertiesPanel` pencere başına önceki parça sayısını izliyor; elle seçim varsa dokunmuyor
+- [ ] `SEGMENTS_INITIALLY_OPEN_MAX` adı/JSDoc'u yeni anlamı kapsıyor
+- [ ] tsc temiz · jest geçiyor · emülatörde denendi
+- [ ] PM: SM-X210'da 3 parçalı pencereye 22 "+ Cam" → 6. parçada kapanıyor, "+ Perde Ekle" kaydırmadan görünür
