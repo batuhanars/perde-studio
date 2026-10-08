@@ -767,6 +767,12 @@ temiz.
 
 - [x] SM-X210'da `uiautomator` ile ölçülerek 14/14 (2026-10-08, `6d5e802`; bulgular → Tur E)
 
+## Tur E0 — Tül varsayılan değil (contract §3i-E0)
+
+- [ ] `createWindow` `productLayers = []`; testi güncel
+- [ ] Tül "Perde Ekle"den ekleniyor, pencere başına en fazla bir; tül yokken tuval/eksik sayımı değişmiyor
+- [ ] tsc temiz · jest geçiyor · emülatörde denendi
+
 ## Tur E1 — Parça oranı geri gelir (contract §3i-E1)
 
 - [ ] `cappedWeights(weights, maxRatio)` + `MAX_SEGMENT_RATIO = 3`, saf + testli (eşit, tavan, `0` ağırlık, hepsi `0`)
@@ -791,6 +797,6 @@ temiz.
 - [ ] Fon not işareti üst kenarın altında, rüstik noktalarının arasında
 - [ ] tsc temiz · jest geçiyor · emülatörde denendi
 
-## Bitiş — PM cihazda (contract §6b, 11 adım)
+## Bitiş — PM cihazda (contract §6b, 12 adım: 0–11)
 
-- [ ] SM-X210'da `uiautomator` ile ölçülerek 11/11
+- [ ] SM-X210'da `uiautomator` ile ölçülerek 12/12

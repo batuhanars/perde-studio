@@ -124,6 +124,8 @@ Silinen tipler: `TemplateType`, `MarkType`, `Mark`, `HeightPoint`,
 1. **Yeni pencere** `Duvar · Cam · Duvar` doğar: üç parça, genişlikler `null`,
    iki yükseklik `null`, `productLayers = [tül]`. Tek fonksiyon:
    `createWindow(...)` (`src/domain/window.ts`).
+   **Tur E0 ile değişti (2026-10-08):** `productLayers = []`. Tül varsayılan
+   değil, "Perde Ekle"den eklenir (§3i-E0).
 2. **Pencere başına en fazla bir tül.** Silinebilir (sadece jaluzili pencere
    var, kâğıtta görülüyor), "Ürün Ekle"den geri eklenebilir.
 3. **Pencere başına her taraftan en fazla bir fon.** Saf fonksiyon
@@ -701,13 +703,34 @@ tül etiketi) + emülatör. PM tablette şunları kurar ve ölçer:
   imalat föyüne ve fiyata da lazım.
 
 **Karar (sahibi, 2026-10-08).** Bu üç düzeltme SQLite'tan önce yapılır, çünkü
-E2 veri modelini değiştiriyor. Sıra **E1 → E2 → E3**. Her biri ayrı commit,
+E0 ve E2 veri modelini değiştiriyor. Sıra **E0 → E1 → E2 → E3**. Her biri ayrı commit,
 bir tur bitmeden sonraki açılmaz.
 
 **Kapsam dışı.** Kenarda cam olan diziler (D·C·D·C, C·D·C·D, C·C·C) **yasak
 değil**. Köşedeki balkon kapısı ve kış bahçesi gerçek işler. "Kenarda cam
 olmaz" diye kural yazmak kural uydurmak olur (isterler §7.5). Ustaya
 sorulacak soru §9'da.
+
+#### E0. Tül varsayılan değil (sahibi kararı 2026-10-08)
+
+**Neden.** Yeni pencere tülle doğuyordu (§2a/1, isterler F0-8). Sahibi
+"çoğu pencerede tül yok" dedi. Kâğıt da bunu gösteriyor: Ali Zengi föyündeki
+14 pencere grubunun 3'ünde tül var, kalanı jaluzi, plise, fon, wodyfab. Bugünkü
+varsayılanla usta çoğu pencerede tülü siliyor.
+
+1. `createWindow` `productLayers = []` döner. Testi buna göre değişir.
+2. Tül "Perde Ekle"den eklenir, davranış §3f'deki gibi: pencerede tül varsa
+   "Tül" pasif. **Pencere başına en fazla bir tül** (§2a/2) aynen kalır.
+3. Tuval geometrisi değişmez. Tül şeridi (`TUL_STRIP_RATIO`) tül olmasa da
+   gövdenin altında kalır, E3'te "FON" etiketi orada durur. Tül yoksa tül
+   etiketi çizilmez (bugünkü davranış, tül silinmiş pencereyle aynı).
+4. Eksik sayımı değişmez: tül zaten sayılmıyor (§3g-4/1).
+5. Yeni pencere sonrası panel "Perdeler · 0" gösterir. "+ Perde Ekle" butonu
+   yerinde, ek boş durum metni yazılmaz.
+
+**Kural yazılmaz:** "tül varsa stor olmaz" gibi bir kısıt **yok**. Ali Zengi
+föyünde tül ile mekanik aynı pencerede geçmiyor, ama bu tek müşterinin tek
+föyü. Seçici her iki ürünü de serbest bırakır. Soru §9'da.
 
 #### E1. Parça oranı geri gelir
 
@@ -976,8 +999,8 @@ Her tur ayrı commit, sırayla. Bir tur bitmeden sonraki açılmaz.
 - **Tur C-g — mekanikler tür başına satır** (§3g-5). Tur D'den sonra açıldı
   (sahibi onayı 2026-10-07), §6a cihaz doğrulamasından önce biter.
 - **Tur E — oranlı parça, mekaniğin camı, fon önde** (§3i). §6a'dan sonra
-  açıldı (sahibi onayı 2026-10-08). Sıra **E1 → E2 → E3**, her biri ayrı
-  commit. SQLite'tan önce biter, çünkü E2 veri modelini değiştiriyor.
+  açıldı (sahibi onayı 2026-10-08). Sıra **E0 → E1 → E2 → E3**, her biri ayrı
+  commit. SQLite'tan önce biter, çünkü E0 ve E2 veri modelini değiştiriyor.
 
 **Her turun bitiş şartı (üçü birden, CLAUDE.md "doğrulandı" tanımı):**
 
@@ -991,7 +1014,7 @@ Her tur ayrı commit, sırayla. Bir tur bitmeden sonraki açılmaz.
 ### 6a. PM cihaz doğrulaması (Tur D'den sonra, Samsung SM-X210, `uiautomator` ile ölçülerek)
 
 1. Müşteri → "Yeni Sipariş" → **doğrudan** ölçü ekranı. Çift dokunma tek sipariş.
-2. Oda → "Pencere Ekle" → D·C·D, tül çizili, 3 genişlik + 2 yükseklik `?`,
+2. Oda → "Pencere Ekle" → D·C·D, tül çizili (Tur E0'dan sonra: tül yok), 3 genişlik + 2 yükseklik `?`,
    özet "5 ölçü eksik".
 3. "+ Cam" → D·C·D·C. Bir parçanın tipini çevir, genişlik korunuyor mu?
 4. `40 · 100 · 40` gir → parantez içinde `(180)`, duvarlar dolgulu.
@@ -1031,6 +1054,8 @@ Her tur ayrı commit, sırayla. Bir tur bitmeden sonraki açılmaz.
 
 ### 6b. PM cihaz doğrulaması (Tur E sonrası, SM-X210, `uiautomator` ile ölçülerek)
 
+0. **E0:** "Pencere Ekle" → tuvalde tül yok, panel "Perdeler · 0". "Perde
+   Ekle" → Tül etkin, eklenince tuvalde; ikinci kez pasif.
 1. **E1:** D·C·D·C, `40 · 100 · 40 · 50` → cam 1'in çizilen genişliği
    duvarınkinin ~2,5 katı (bounds'tan ölçülür). Çip sınırları kesişmiyor.
 2. **E1:** `10 · 300 · 10` → cam en fazla 3 kat. Ölçüsüz D·C·D bugünkü boyda.
@@ -1099,3 +1124,6 @@ Her tur ayrı commit, sırayla. Bir tur bitmeden sonraki açılmaz.
 4. **Aynı camda iki mekanik** (§3g-5/6'dan): stor ve jaluzi aynı cama birlikte
    mi takılıyor, yoksa ikisinden biri mi seçiliyor? E2 ikisine de izin veriyor.
    Bloklamaz, fiyat turundan önce sorulur.
+5. **Tül ve mekanik aynı pencerede** (§3i-E0): tül varken stor/jaluzi/plise
+   takılıyor mu? Ali Zengi föyünde birlikte geçmiyor. Kısıt yazılmadı. Usta
+   "olmaz" derse bile seçici serbest kalır, karar sahibinin.
