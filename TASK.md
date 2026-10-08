@@ -838,4 +838,4 @@ temiz.
 
 ## Bitiş — PM cihazda (contract §6c, 10 adım)
 
-- [ ] SM-X210'da `uiautomator` ile ölçülerek 10/10
+- [x] SM-X210'da `uiautomator` ile ölçülerek 10/10 (2026-10-08, `ea3f10c`)

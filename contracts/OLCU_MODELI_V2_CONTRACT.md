@@ -1228,6 +1228,14 @@ derlemesinde ölçüldü: E0 `c1fb7e8`, E1 `24159f8`, E2 `a6bbb54`, E3 `d330396`
 9. 23 camda "Boş camların hepsine" + Stor → 23 stor, tek dokunuş, tek geri al.
 10. Her adımı geri al / ileri al ile bir kez geri çevir.
 
+**Sonuç (PM, 2026-10-08, SM-X210, `ea3f10c`, 504 test): 10/10 geçti.**
+23 camda toplu ekleme 23 stor, tek geri al 23 → 0. Cam 2 silinince Cam 1'de
+aynı tür olanlar silindi, farklı tür (jaluzi) taşındı. Son cam silinince
+mekanikler gövdede, "+ Cam" ile yeni cama bağlandı.
+Gözlem (kapsam dışı): 3 parçayla açılıp sonra 25 parçaya çıkan pencerede
+"Genişlik Parçaları" bölümü açık kalıyor, "+ Perde Ekle" ekranın altına
+itiliyor (bölüm açık/kapalı kararı pencere ilk görüldüğünde veriliyor, §3c-2).
+
 ---
 
 ## 7. Bu contract boyunca OLMAYACAK
