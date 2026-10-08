@@ -4,7 +4,7 @@ import { type LayoutChangeEvent, Pressable, View } from 'react-native';
 
 import type { Rect } from '../../../components/shared/keypadPosition';
 import { AppText } from '../../../components/ui/AppText';
-import { formatMeasurement, segmentDisplayWeights, segmentLabel, segmentLetter, totalWidth } from '../../../domain/measurement';
+import { formatMeasurement, segmentLabel, segmentLetter, totalWidth } from '../../../domain/measurement';
 import { productTypeLabel } from '../../../domain/product';
 import type { CurtainSide, NoteTarget, Window } from '../../../domain/types';
 import { SELECTION_INSET_RATIO, TOUCH } from '../../../theme/layout';
@@ -14,6 +14,7 @@ import {
   LETTER_ROW_HEIGHT,
   NUMBER_ROW_HEIGHT,
   OUTLINE_STROKE,
+  segmentDrawWeights,
   segmentDrawWidths,
   SLOT_DP,
   windowFrameHeight,
@@ -117,7 +118,7 @@ export function WindowFrame({
     setCanvasSize({ width, height });
   }
 
-  const weights = segmentDisplayWeights(win.widthSegments);
+  const weights = segmentDrawWeights(win.widthSegments);
   const total = totalWidth(win.widthSegments);
 
   // Kutu genişliği = sol sütun + çizim + sağ sütun, parça sayısıyla büyür

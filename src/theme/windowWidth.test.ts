@@ -1,5 +1,4 @@
 import { WINDOW_BOX_ASPECT_RATIO } from './layout';
-import { segmentDisplayWeights } from '../domain/measurement';
 import type { SegmentKind, WidthSegment } from '../domain/types';
 import {
   baseBodyHeight,
@@ -7,6 +6,9 @@ import {
   LETTER_ROW_HEIGHT,
   MECH_SLOT_DP,
   requiredDrawWidth,
+  segmentDrawWeights,
+  cappedWeights,
+  MAX_SEGMENT_RATIO,
   segmentDrawWidths,
   SLOT_DP,
   windowFrameHeight,
@@ -75,7 +77,7 @@ describe('windowWidthUnits — en kalabalık satıra göre (§3g-5/3)', () => {
 });
 
 describe('requiredDrawWidth (§3g-4/2)', () => {
-  const ranges = (segments: WidthSegment[], draw: number) => segmentDrawWidths(segmentDisplayWeights(segments), draw, SLOT_DP);
+  const ranges = (segments: WidthSegment[], draw: number) => segmentDrawWidths(segmentDrawWeights(segments), draw, SLOT_DP);
   const glassExtent = (segments: WidthSegment[], draw: number) => {
     const widths = ranges(segments, draw);
     const kinds = segments.map((segment) => segment.kind);
@@ -190,5 +192,49 @@ describe('windowFrameHeight (§3g-5/4: pencere başına)', () => {
 
   it('H0 pozitif (en dar ekran dahil)', () => {
     expect(baseBodyHeight(270)).toBeGreaterThan(0);
+  });
+});
+
+describe('cappedWeights (§3i-E1)', () => {
+  it('eşit ağırlık değişmez', () => {
+    expect(cappedWeights([5, 5, 5], 3)).toEqual([5, 5, 5]);
+  });
+  it('tavan: en küçüğün maxRatio katını aşmaz', () => {
+    expect(cappedWeights([10, 300, 10], 3)).toEqual([10, 30, 10]);
+  });
+  it('0 ağırlık en küçük pozitife çekilir', () => {
+    expect(cappedWeights([0, 100], 3)).toEqual([100, 100]);
+  });
+  it('hepsi 0 ise hepsi eşit', () => {
+    expect(cappedWeights([0, 0, 0], 3)).toEqual([1, 1, 1]);
+    expect(cappedWeights([], 3)).toEqual([]);
+  });
+});
+
+describe('requiredDrawWidth orantılı taban (§3i-E1)', () => {
+  const mk = (...widths: Array<number | null>): WidthSegment[] =>
+    widths.map((width, i) => ({ id: `s${i}`, sortIndex: i, kind: i % 2 === 0 ? ('wall' as const) : ('glass' as const), width, note: null }));
+
+  it('40·100·40·50 → 5,75 × SLOT_DP', () => {
+    expect(requiredDrawWidth(mk(40, 100, 40, 50), 0)).toBeCloseTo(5.75 * SLOT_DP, 6);
+  });
+  it('10·300·10 → tavan, 5 × SLOT_DP', () => {
+    expect(requiredDrawWidth(mk(10, 300, 10), 0)).toBeCloseTo(5 * SLOT_DP, 6);
+  });
+  it('ölçüsüz 3 parça → 285', () => {
+    expect(requiredDrawWidth(mk(null, null, null), 0)).toBe(285);
+  });
+  it('0·100 → eşit; hepsi 0 → eşit', () => {
+    expect(requiredDrawWidth(mk(0, 100), 0)).toBeCloseTo(2 * SLOT_DP, 6);
+    expect(requiredDrawWidth(mk(0, 0, 0), 0)).toBeCloseTo(3 * SLOT_DP, 6);
+  });
+  it('çizilen genişlikler orantılı: cam duvarın 2,5 katı', () => {
+    const segments = mk(40, 100, 40, 50);
+    const widths = segmentDrawWidths(segmentDrawWeights(segments), requiredDrawWidth(segments, 0), SLOT_DP);
+    expect(widths[1] / widths[0]).toBeCloseTo(2.5, 6);
+    expect(widths[0]).toBeCloseTo(SLOT_DP, 6);
+  });
+  it('MAX_SEGMENT_RATIO 3', () => {
+    expect(MAX_SEGMENT_RATIO).toBe(3);
   });
 });

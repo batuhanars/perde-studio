@@ -775,10 +775,10 @@ temiz.
 
 ## Tur E1 — Parça oranı geri gelir (contract §3i-E1)
 
-- [ ] `cappedWeights(weights, maxRatio)` + `MAX_SEGMENT_RATIO = 3`, saf + testli (eşit, tavan, `0` ağırlık, hepsi `0`)
-- [ ] `requiredDrawWidth` tabanı orantılı (`SLOT_DP × Σ cw / min cw`); eşit ağırlıkta bugünkü `n × SLOT_DP`, testli
-- [ ] `WindowFrame` ve `requiredDrawWidth` aynı tavanlı ağırlıktan besleniyor
-- [ ] tsc temiz · jest geçiyor · emülatörde denendi
+- [x] `cappedWeights(weights, maxRatio)` + `MAX_SEGMENT_RATIO = 3`, saf + testli (eşit, tavan, `0` ağırlık, hepsi `0`)
+- [x] `requiredDrawWidth` tabanı orantılı (`SLOT_DP × Σ cw / min cw`); eşit ağırlıkta bugünkü `n × SLOT_DP`, testli
+- [x] `WindowFrame` ve `requiredDrawWidth` aynı tavanlı ağırlıktan besleniyor
+- [x] tsc temiz · jest geçiyor · emülatörde denendi
 
 ## Tur E2 — Mekanik bir cama bağlanır (contract §3i-E2)
 

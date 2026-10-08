@@ -170,6 +170,35 @@ export function segmentDrawWidths(weights: readonly number[], drawWidth: number,
 }
 
 /**
+ * Bir parçanın çizimde en küçük parçanın en fazla kaç katı genişlik alacağı
+ * (§3i-E1). Kâğıtta da oran kabaca doğru, ölçekli değil; 10 cm duvarın yanındaki
+ * 300 cm cam pencereyi 30 kat uzatmasın. PM değeri, tasarımda yok.
+ */
+export const MAX_SEGMENT_RATIO = 3;
+
+/**
+ * Gösterim ağırlıklarına tavan uygular (§3i-E1): `wMin` pozitif ağırlıkların
+ * en küçüğü; `0` ağırlık `wMin`e çekilir (0 cm'lik parça da çip kadar yer
+ * ister), her ağırlık en fazla `maxRatio × wMin` olur. Pozitif ağırlık yoksa
+ * hepsi `1` (eşit). Domain'deki `segmentDisplayWeights` değişmez; tavan
+ * gösterim katmanının işi.
+ */
+export function cappedWeights(weights: readonly number[], maxRatio: number): number[] {
+  const positive = weights.filter((weight) => weight > 0);
+  if (positive.length === 0) return weights.map(() => 1);
+  const wMin = Math.min(...positive);
+  return weights.map((weight) => Math.min(weight > 0 ? weight : wMin, maxRatio * wMin));
+}
+
+/**
+ * Parçaların çizim ağırlığı: gösterim ağırlığı + tavan. `WindowFrame` ve
+ * `requiredDrawWidth` ikisi de buradan besleniyor — tek kaynak.
+ */
+export function segmentDrawWeights(segments: readonly WidthSegment[]): number[] {
+  return cappedWeights(segmentDisplayWeights(segments), MAX_SEGMENT_RATIO);
+}
+
+/**
  * İlk camın solundan son camın sağına olan genişlik (§3g: mekaniklerin
  * yerleşebileceği alan); cam yoksa çizim genişliğinin tamamı.
  */
@@ -191,7 +220,7 @@ const MAX_DRAW_GROWTH = 6;
  * Pencerenin ihtiyaç duyduğu ÇİZİM genişliği (§3e-2 + §3g-4/2): her parça en
  * az `SLOT_DP`, **ve** cam aralığı (ilk camın solundan son camın sağına; cam
  * yoksa tümü) en az `en kalabalık satırın mekanik sayısı × MECH_SLOT_DP`. Mekanik yoksa sonuç
- * eskisiyle aynı: `parça sayısı × SLOT_DP`.
+ * orantılı tabandır (§3i-E1); eşit ağırlıkta `parça sayısı × SLOT_DP`.
  *
  * Cam aralığı orantı kuralına (`segmentDrawWidths`) bağlı olduğundan çizim
  * genişliğiyle tekdüze artar; gereken en küçük genişlik ikiye bölme ile
@@ -199,11 +228,14 @@ const MAX_DRAW_GROWTH = 6;
  */
 export function requiredDrawWidth(segments: readonly WidthSegment[], mechanicalSlots: number): number {
   // `mechanicalSlots`: EN KALABALIK mekanik satırın sayısı (§3g-5/3), toplam değil.
-  const base = segments.length * SLOT_DP;
+  // Taban (§3i-E1): en dar parça SLOT_DP, diğerleri tavanlı oranla. Eşit
+  // ağırlıkta `n × SLOT_DP`.
+  const weights = segmentDrawWeights(segments);
+  const smallest = weights.length > 0 ? Math.min(...weights) : 1;
+  const base = SLOT_DP * weights.reduce((sum, weight) => sum + weight / smallest, 0);
   if (mechanicalSlots <= 0) return base;
 
   const need = mechanicalSlots * MECH_SLOT_DP;
-  const weights = segmentDisplayWeights(segments);
   const kinds = segments.map((segment) => segment.kind);
   const extentAt = (drawWidth: number) =>
     glassExtentWidth(segmentDrawWidths(weights, drawWidth, SLOT_DP), kinds, drawWidth);
