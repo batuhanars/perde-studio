@@ -1,6 +1,6 @@
 # Ölçü Modeli v2 Contract — Duvar/Cam parçaları, ürün başına ölçü
 
-> **Açıldı:** 2026-10-07 · **Statü:** aktif
+> **Açıldı:** 2026-10-07 · **Statü:** aktif · **Tur E eklendi:** 2026-10-08 (§3i)
 > **Kaynak:** sahibinin 2026-10-07 dükkân görüşmesi (perdeciyle ölçü ekranı
 > konuşuldu) + aynı gün sahibinin soru-cevabı. Kâğıt fotoğrafları:
 > `knowledge/projects/perde-app/gorseller/2026-10-07-*.jpg`.
@@ -112,6 +112,7 @@ export interface Window {
 // `templateType`, `heightPoints`, `marks` KALKAR.
 // Tur D: `Window`, `WidthSegment` ve üç ürün tipinin HEPSİ `note: string | null`
 // alır (§3h). Tur A–C'de bu alan YOK, erken eklenmez.
+// Tur E2: `MechanicalLayer` `segmentId: string | null` alır (§3i-E2).
 // `Room` değişmedi.
 ```
 
@@ -141,6 +142,11 @@ Silinen tipler: `TemplateType`, `MarkType`, `Mark`, `HeightPoint`,
    hepsi için geçerli.
 8. Parça silinince ürün **etkilenmez**. Artık ürün parçaya bağlı değil,
    `reconcileProductLayers` ve `reconcileHeightPoints` silinir.
+   **Tur E2 ile değişti:** mekanik bir cama bağlanabilir. Bağlı olduğu cam
+   silinirse ya da duvara çevrilirse ürün silinmez, "Tüm camlar"a düşer
+   (§3i-E2). Fon ve tül parçaya bağlı değil, değişmedi.
+9. **Tur E2:** mekaniğin `segmentId`si ya `null`dır ya da aynı penceredeki bir
+   `glass` parçanın idsidir (§3i-E2, `releaseMechanicals`).
 
 ### 2b. Eksik ölçü sayımı (F0-11)
 
@@ -326,7 +332,7 @@ kaydırılıyor, yeni pencere sağına düşüyor). PM tablette ölçer: **çip 
 |---|---|
 | Tül | Pencerede tül varsa pasif. Yoksa ekler. |
 | Fon | **Sol / Sağ** sorulur. Dolu taraf pasif, iki taraf da doluysa "Fon" pasif. |
-| Stor / Jaluzi / Plise | Doğrudan sona eklenir. |
+| Stor / Jaluzi / Plise | Sona eklenir. **Tur E2:** 2+ camlı pencerede önce cam sorulur ("Cam 1 … Tüm camlar"), 0–1 camda sorulmaz (§3i-E2). |
 
 Konum şeması (`PositionScheme`) **kalkar**.
 
@@ -347,6 +353,8 @@ Sağ panel ürün satırı: etiket + salt okunur ölçüler + sil.
 taşar; çözüm zoom, çip küçültülmez.
 
 Çizim sırası (alttan üste): pencere → tül → fon → mekanikler → rüstik → çipler.
+**Tur E3 ile değişti:** pencere → tül → mekanikler → fon (0,5 opak) → rüstik →
+çipler (§3i-E3).
 
 - **Tül:** bugünkü dokusuz panel, pencere gövdesinin **tam genişliği** (duvarlar
   dahil, çünkü tül duvara taşabilir). Çipi yok.
@@ -667,6 +675,232 @@ tül etiketi) + emülatör. PM tablette şunları kurar ve ölçer:
 - Jaluziyi silince pencere 1 satıra, tek satırda bugünkü boyuna dönüyor.
 - Panel sırası ve etiketleri değişmedi, geri al / ileri al çalışıyor.
 
+### 3i. Tur E: oranlı parça, mekaniğin camı, fon önde (sahibi onayı 2026-10-08)
+
+**Nereden çıktı.** §6a cihaz doğrulaması (2026-10-08, SM-X210, `6d5e802`)
+14/14 geçti. Sahibi aynı gün tablette üç şey gördü:
+
+1. **Parçalar oranını kaybetmiş.** `40 · 100 · 40 · 50` dört eşit sütun
+   çizildi. Faz 0'da büyük ölçülü parça geniş görünüyordu.
+2. **Mekanikler fonun üstüne kayıyor.** D·C·D·C'de mekanikler sağ fonun,
+   C·D·C·D'de sol fonun üstüne çıkıyor. D·C·C·D'de çıkmıyor.
+3. **"FON" yazısı "STOR" yazısıyla çakışıyor** (2'nin sonucu).
+
+**Kök nedenler (PM, kodda doğrulandı).**
+
+- **1:** `requiredDrawWidth`in tabanı `parça sayısı × SLOT_DP`, en küçük
+  parça genişliği de `SLOT_DP`. Toplam genişlik tam alt sınırların toplamı
+  olunca `segmentDrawWidths` her parçayı alt sınıra çeker, oran sıfırlanır.
+  SM-X210'da 3 parça bile böyle: 2 × 78 + 3 × 95 = 441dp > taban kutu 412dp.
+  §3e-2/3'ün "oran yalnız çok dar parçada bozulur" varsayımı tutmadı.
+- **2:** mekanik alanı ilk camın solundan son camın sağına (§3g), fon
+  pencerenin dış kenarına yaslı. Kenardaki parça cam olunca ikisi aynı yere
+  düşer. Kod contract'a uygun. Eksik olan şu: §2a/8 ürünü parçadan ayırınca
+  "bu stor hangi camda" bilgisi de silindi. D·C·D·C'de (pencere + köşedeki
+  balkon kapısı) "stor pencereye, jaluzi kapıya" demenin yolu yok. Bu bilgi
+  imalat föyüne ve fiyata da lazım.
+
+**Karar (sahibi, 2026-10-08).** Bu üç düzeltme SQLite'tan önce yapılır, çünkü
+E2 veri modelini değiştiriyor. Sıra **E1 → E2 → E3**. Her biri ayrı commit,
+bir tur bitmeden sonraki açılmaz.
+
+**Kapsam dışı.** Kenarda cam olan diziler (D·C·D·C, C·D·C·D, C·C·C) **yasak
+değil**. Köşedeki balkon kapısı ve kış bahçesi gerçek işler. "Kenarda cam
+olmaz" diye kural yazmak kural uydurmak olur (isterler §7.5). Ustaya
+sorulacak soru §9'da.
+
+#### E1. Parça oranı geri gelir
+
+**Kural.** En dar parça `SLOT_DP` (95dp) alır. Diğerleri ölçüleriyle orantılı
+genişler, pencere de buna göre uzar. Oranın bir tavanı vardır.
+
+1. **Ağırlık tavanı.** Yeni saf fonksiyon `cappedWeights(weights, maxRatio)`
+   (`src/theme/windowWidth.ts`). `segmentDisplayWeights`in çıktısı girer:
+   - `wMin` = pozitif ağırlıkların en küçüğü. Hiç pozitif ağırlık yoksa
+     (hepsi `0`) hepsi `1` döner, yani eşit.
+   - `0` ağırlık `wMin`e çekilir. `0` cm'lik bir parça da çip kadar yer ister.
+   - Her ağırlık en fazla `maxRatio × wMin` olur.
+   - `MAX_SEGMENT_RATIO = 3` (PM değeri, tasarımda yok). Adlandırılmış sabit,
+     JSDoc'ta gerekçesi: "kâğıtta da oran kabaca doğru, ölçekli değil; 10 cm
+     duvarın yanındaki 300 cm cam pencereyi 30 kat uzatmasın".
+   - `segmentDisplayWeights` (domain) **değişmez**. Tavan gösterim katmanının
+     işi.
+2. **Orantılı taban.** `requiredDrawWidth`in tabanı `parça sayısı × SLOT_DP`
+   olmaktan çıkar:
+   `taban = SLOT_DP × Σ (cw_i / min(cw))`, `cw` = tavanlı ağırlıklar.
+   - Bütün ağırlıklar eşitse (hiçbir ölçü girilmemiş ya da hepsi aynı) taban
+     bugünküyle **aynı** çıkar: `n × SLOT_DP`. Testli.
+   - Mekanik ihtiyacı (E2'de yeniden tanımlanıyor) bu tabanın üstüne gelir,
+     ikiye bölme deseni aynen kalır. `MAX_DRAW_GROWTH` kalır.
+3. **Çizim.** `WindowFrame` ve `requiredDrawWidth`, `segmentDrawWidths`e
+   **tavanlı** ağırlıkları verir. İkisi aynı fonksiyondan beslenir, iki yerde
+   ayrı hesap olmaz.
+4. **Yükseklik değişmez.** Pencere yalnızca yatayda uzar.
+5. **Kabul edilen yan etki.** Ölçü girildikçe pencere genişler, sağdaki
+   komşusuna binebilir (§3e-2/5 ile aynı). Değer yazıldıkça pencerenin
+   yeniden boyutlanması da beklenen davranış.
+
+**Beklenen değerler (testte ve cihazda).**
+- `40 · 100 · 40 · 50` → oranlar 1 · 2,5 · 1 · 1,25 → çizim `5,75 × 95 ≈ 546dp`.
+  100'lük cam, 40'lık duvarın 2,5 katı.
+- `10 · 300 · 10` → 300 tavana takılır (3 kat) → çizim `5 × 95 = 475dp`.
+- Hiç ölçü yok, 3 parça → `285dp` (bugünkü gibi).
+- `0 · 100` → `0`, en küçük pozitif ağırlığa (100) çekilir → iki parça eşit.
+  Testli.
+
+#### E2. Mekanik bir cama bağlanır
+
+**Veri (§2'ye eklenir).**
+
+```ts
+export interface MechanicalLayer {
+  id: string;
+  type: MechanicalProductType;
+  width: Measurement;
+  height: Measurement;
+  note: string | null;
+  /**
+   * Takıldığı cam: aynı penceredeki bir `glass` parçanın `id`si.
+   * `null` = "Tüm camlar" (ilk camın solundan son camın sağına, §3g'nin alanı).
+   */
+  segmentId: string | null;
+}
+```
+
+Alanın adı `segmentId`. Aynı kavram başka adla dolaşmaz (`glassId`,
+`placement` yok). Fon ve tül değişmez: fon pencerenin sol/sağ dış kenarında,
+tül tam gövdede.
+
+**Değişmez kural (§2a/9, domain'de, saf, testli).** Bir mekaniğin
+`segmentId`si ya `null`dır ya da **aynı penceredeki bir `glass` parçanın**
+idsidir. Bunu koruyan yerler:
+
+- `removeSegment`: silinen parçaya bağlı mekaniklerin `segmentId`si `null`
+  olur. Geçmişte **tek adım**dır, geri al ikisini birlikte geri getirir.
+- `setSegmentKind` → `wall`: aynı kural.
+- Saf fonksiyon `releaseMechanicals(layers, segmentId)`, ikisi de bunu
+  kullanır. Testli.
+- **Neden "Tüm camlar"a düşer:** silmek ölçüyü ve notu kaybettirir. Başka
+  bir cama taşımak ölçüyü yanlış yere yazdırır. "Tüm camlar"da ürün ustanın
+  gözü önünde kalır, istersen yeniden cam seçer.
+- `moveSegmentUp/Down` `segmentId`ye dokunmaz. Mekanik camıyla birlikte
+  yer değiştirir.
+- `addSegment` dokunmaz. Yeni cam eklenince "Tüm camlar"daki mekanikler daha
+  geniş alana yayılır, bu beklenen.
+
+**Ekleme (§3f'nin Stor/Jaluzi/Plise satırı değişir).**
+
+- Pencerede **0 ya da 1 cam** varsa seçim sorulmaz. 1 camda o camın idsi,
+  0 camda `null` yazılır. Saf fonksiyon `defaultMechanicalSegmentId(segments)`:
+  tam bir `glass` varsa onun idsi, yoksa `null`. Testli. En yaygın düzen D·C·D
+  hiç ek adım görmez.
+- **2 ve daha fazla cam** varsa, fon seçicideki "Sol / Sağ" adımıyla **aynı
+  desende** ikinci bir adım açılır:
+  - Başlık "Stor · Cam" (tip adına göre).
+  - Seçenekler soldan sağa: **"Cam 1"**, **"Cam 2"**, … ve en sonda **"Tüm
+    camlar"**. Önceden seçili seçenek yok.
+  - Her cam seçeneğinin altında, küçük ikincil metinle o camın genişliği
+    (`formatMeasurement`; boşsa `?`). Usta "Cam 2"yi çizimdeki C ile bu sayıdan
+    eşler.
+  - Çok camda (23) seçenekler satır kırar. Seçici kaydırılabilir olur, ekrandan
+    taşmaz. 44pt hedef korunur.
+  - Kapat (✕) hiçbir şey eklemez.
+- "Cam N" numarası **yalnız camlar arasında** soldan sağa sıradır. Saf
+  fonksiyon `glassOrdinal(segments, segmentId)`, testli. §3c'nin "parça
+  satırında numara yok" kuralı değişmez. Numara yalnız bu seçicide ve ürün
+  satırındaki konum metninde görünür.
+
+**Panel.**
+
+- Mekanik satırında, etiketin yanında ikincil metin: **"Cam 2"** ya da **"Tüm
+  camlar"**. Pencerede 2'den az cam varsa gösterilmez (tek camda gürültü).
+- Mekaniğin ⋮ menüsüne **"Camı Değiştir"** gelir. Pencerede 2'den az cam varsa
+  görünmez. Dokununca ekleme adımındaki seçici açılır, şu anki seçenek seçili
+  görünür.
+
+**Store (§4'e eklenir).**
+
+- `addMechanical(windowId, type, segmentId: string | null)`. Geçersiz
+  `segmentId` (yok ya da `wall`) sessizce yok sayılır, geçmişe girmez
+  (`preserveIdentity`).
+- Yeni: `setMechanicalSegment(windowId, layerId, segmentId: string | null)`.
+  Geçersiz ya da değişmeyen değer geçmişe girmez.
+
+**Çizim (§3g ve §3g-5'in yerleşimi değişir).**
+
+1. **Alan.** `segmentId` dolu mekaniğin alanı **o camın çizilen aralığıdır**.
+   `null` mekaniğin alanı bugünkü `mechanicalExtent`tir (ilk camdan son cama,
+   cam yoksa gövde).
+2. **Satırlar.** §3g-5'in "tür başına satır" ilkesi kalır. Satır anahtarı
+   artık **(tür, kapsam)**: kapsam `cam` (`segmentId` dolu) ya da `tümü`
+   (`null`).
+   - Satır sırası, anahtarın `productLayers` içinde **ilk göründüğü** sıra.
+   - `cam` kapsamlı bir satırda her mekanik kendi camında durur. Aynı satırda
+     **aynı camdaki** mekanikler o camın aralığını eşit dilimlere böler
+     (eklenme sırası soldan sağa). Farklı camlardakiler yan yana, kendi
+     camlarında durur.
+   - `tümü` kapsamlı satır bütün alanı kendi sayısı kadar eşit dilime böler
+     (bugünkü davranış).
+   - Örnek: D·C·D·C, Stor→Cam 1, Jaluzi→Cam 2, Stor→Cam 2. 1. satır (stor,
+     cam): Cam 1'de Stor 1, Cam 2'de Stor 2. 2. satır (jaluzi, cam): Cam 2'de
+     Jaluzi 1.
+   - `mechanicalRows` bu anahtarla yeniden yazılır, adı aynı kalır. Testli:
+     boş, tek tür, karışık camlar, `cam` ve `tümü` aynı türde, hepsi `tümü`
+     (bugünkü sonuçla aynı).
+3. **Satır sayısı.** En fazla 6 olabilir (3 tür × 2 kapsam). `bodyHeightFactor`
+   §3g-5/4'teki formülü **her r için** uygular, 3'te durmaz:
+   `0,06 + r × 0,36 + (r − 1) × 0,04 + 0,34`. Testli (r = 4 → 1,96). 4+
+   satır pratikte nadir. Pencere uzarsa kabul, §3g-5/4'ün son maddesi gibi.
+4. **Genişlik ihtiyacı.** `requiredDrawWidth` iki koşulu birlikte sağlar:
+   - Her cam için o camın çizilen genişliği ≥ (o camdaki, `cam` kapsamlı
+     satırlardan en kalabalığının sayısı) × `MECH_SLOT_DP`.
+   - `mechanicalExtent` ≥ (`tümü` kapsamlı satırlardan en kalabalığının
+     sayısı) × `MECH_SLOT_DP`.
+   - İkisi de çizim genişliğiyle tekdüze büyür, ikiye bölme deseni yeterli.
+     Bugünkü `mechanicalSlots` parametresi bu ihtiyaç yapısıyla değişir. Aynı
+     kavram iki isimle dolaşmaz. Hepsi `null` iken sonuç bugünküyle aynı.
+     Testli.
+5. Etiket (`labelOrientation`), not işareti (§3h) ve dilim içi boşluk (%6, en
+   az 4dp) **kutu başına** bugünkü gibi.
+
+#### E3. Fon mekaniğin önünde, "FON" yazısı aşağıda
+
+E2'den sonra çakışma yalnızca usta bir mekaniği **kenardaki** cama bağlarsa
+olur. Gerçekte de fon storun önüne sarkar. Çizim bunu doğru göstermeli ve
+okunmalı.
+
+1. **Çizim sırası** (§3g'nin sırası değişir, alttan üste):
+   pencere → tül → **mekanikler → fon** → rüstik → çipler → not işaretleri.
+2. **Fon yarı saydam.** Fonun bütün çizimi (dolgu + tarama + kenar) tek bir
+   grup olarak **0,5 opaklıkla** çizilir. Tülün değeriyle aynı (§3g-2/4),
+   yeni ton ya da değer yok. `ProductLayerShapes.tsx`teki `TUL_OPACITY`
+   artık iki katman için geçerli olduğundan `CURTAIN_OPACITY` adını alır, tek
+   sabit kalır. Altındaki
+   mekanik kutu ve duvar dolgusu görünür kalır. Rüstik noktaları gruptan
+   ayrı, tam opak.
+3. **"FON" etiketi aşağı iner.** Mekanik satırlarının bittiği hizanın altındaki
+   tül şeridinde, tül etiketiyle **aynı dikey hizada** (`tulLabelTop`
+   hesabı) durur.
+   - Yatayda, fonun **o hizadaki** genişliğinin ortasında. Fon aşağı doğru
+     incelir (§3g-2/2). Dev genişliği fon yolunun kendi geometrisinden alır,
+     ayrı bir yaklaşık hesap yazmaz.
+   - Sığma kuralı (`labelFits`) o hizadaki genişlikle uygulanır. Sığmazsa
+     gösterilmez (bugünkü kural).
+   - Tül etiketi ortada kalır. Fon etiketleriyle **kesişmez**: saf test, en
+     dar ekranda (`windowBox.min` 270) ve fon oranı en büyükken (0,5). Kesişme
+     çıkarsa dev durur, PM'e sorar. Kendi başına bir etiketi gizlemez.
+4. **Fonun not işareti yerinde kalır:** üst kenarın hemen altında, yatayda
+   ortalı, rüstik noktalarının arasında (etiketin eski yeri). §3h'deki "yatay
+   etiket üstteyse etiketin hemen altında" kuralı fon için bu cümleyle
+   değişir. Mekanik için değişmez.
+
+**Tur E bitiş şartı:** her alt tur için tsc + jest + emülatör (§6). Testli
+olacak yeni saf fonksiyonlar: `cappedWeights`, orantılı taban,
+`defaultMechanicalSegmentId`, `glassOrdinal`, `releaseMechanicals`, yeni
+anahtarlı `mechanicalRows`, cam başına genişlik ihtiyacı, genelleşen
+`bodyHeightFactor`, fon etiketi yerleşimi ve tül etiketiyle kesişmeme. PM
+cihaz doğrulaması §6b'de.
+
 ---
 
 ## 4. Store eylemleri
@@ -684,6 +918,11 @@ tül etiketi) + emülatör. PM tablette şunları kurar ve ölçer:
 | — | `setProductSize(windowId, layerId, axis: 'width' \| 'height', value)` |
 | — | `toggleRustik(windowId, layerId)` |
 | — | Tur D: `setNote(windowId, target, text)`. `target`: `{ kind: 'window' }` · `{ kind: 'segment'; segmentId }` · `{ kind: 'product'; layerId }`. Normalizasyonu `setNote` yapar, çağıran değil. |
+| `addMechanical(windowId, type)` | Tur E2: `addMechanical(windowId, type, segmentId: string \| null)` |
+| — | Tur E2: `setMechanicalSegment(windowId, layerId, segmentId: string \| null)` |
+
+Tur E2: `removeSegment` ve `setSegmentKind(→ wall)` bağlı mekanikleri aynı
+adımda "Tüm camlar"a düşürür (`releaseMechanicals`, §3i-E2).
 
 `removeProductLayer`, `setSegmentWidth`, `removeSegment`, `moveSegmentUp/Down`,
 `moveWindow`, `removeWindow` aynen kalır.
@@ -736,6 +975,9 @@ Her tur ayrı commit, sırayla. Bir tur bitmeden sonraki açılmaz.
   ürün tipleri Tur C'de oluşuyor.
 - **Tur C-g — mekanikler tür başına satır** (§3g-5). Tur D'den sonra açıldı
   (sahibi onayı 2026-10-07), §6a cihaz doğrulamasından önce biter.
+- **Tur E — oranlı parça, mekaniğin camı, fon önde** (§3i). §6a'dan sonra
+  açıldı (sahibi onayı 2026-10-08). Sıra **E1 → E2 → E3**, her biri ayrı
+  commit. SQLite'tan önce biter, çünkü E2 veri modelini değiştiriyor.
 
 **Her turun bitiş şartı (üçü birden, CLAUDE.md "doğrulandı" tanımı):**
 
@@ -770,6 +1012,43 @@ Her tur ayrı commit, sırayla. Bir tur bitmeden sonraki açılmaz.
 14. 23 camlık bir dizi (kış bahçesi işi) gir. Ekleme ve giriş akıcı mı? Bu madde
     Hızlı Ölçü kalkarken isterler F1-3'ün gerekçesiydi, burada ölçülüyor.
 
+**Sonuç (PM, 2026-10-08, SM-X210, `6d5e802`): 14/14 geçti.** Notlar:
+
+- Adım 3–4 D·C·D·C ile yapıldı (`40 · 100 · 40 · 50` → `(230)`). Adım 8'in
+  "eşit dilim" ifadesi §3g-5'ten önce yazılmıştı, satır düzeni doğru çıktı.
+- 22 "+ Cam" dokunuşunun hepsi kaydedildi (2,7 sn). Tuş takımı 0,6 sn içinde
+  açılıyor. 24 parçalı pencerede kaydırma: medyan 12ms, p95 34ms, %8,5 jank.
+  "Sığdır" `MIN_SCALE` 0,5'te durur, pencere ekrana sığmaz, yatay kaydırılır
+  (bilinçli, 44dp hedefi).
+- Geri al ×20 / ileri al ×20 işlem sırasıyla birebir örtüştü.
+- **Bulgular → Tur E (§3i):** parça oranı kaybolmuş; mekanikler kenardaki
+  camda fonun üstüne kayıyor; "FON" ve "STOR" etiketleri çakışıyor.
+- **Bilinen, kapsam dışı:** duvar dolgusu tül altında ΔRGB 3 (232/235), gözle
+  zor seçiliyor (D/C harfi telafi ediyor; E3'teki yarı saydam fon fonun
+  altındaki duvarı da gösterecek). Silinip yeniden eklenen tül panelin
+  sonuna düşüyor, görünür alana kaydırılmıyor. Ölçülü fonu olmayan geniş
+  pencerede fon 0,25 × gövde olduğu için çok geniş çiziliyor.
+
+### 6b. PM cihaz doğrulaması (Tur E sonrası, SM-X210, `uiautomator` ile ölçülerek)
+
+1. **E1:** D·C·D·C, `40 · 100 · 40 · 50` → cam 1'in çizilen genişliği
+   duvarınkinin ~2,5 katı (bounds'tan ölçülür). Çip sınırları kesişmiyor.
+2. **E1:** `10 · 300 · 10` → cam en fazla 3 kat. Ölçüsüz D·C·D bugünkü boyda.
+3. **E2:** D·C·D'de Stor ekle → cam sorulmuyor, stor camda.
+4. **E2:** D·C·D·C'de Stor → seçici "Cam 1 · Cam 2 · Tüm camlar", altlarında
+   genişlikler. Cam 1 → stor yalnız Cam 1'de. Jaluzi → Cam 2.
+5. **E2:** Panelde "Cam 1" / "Cam 2" metni. ⋮ → "Camı Değiştir" → Tüm camlar
+   → stor bütün alana yayılıyor.
+6. **E2:** Cam 2'yi sil → jaluzi silinmedi, "Tüm camlar"da. Geri al → jaluzi
+   yeniden Cam 2'de, tek adımda.
+7. **E2:** Cam 1'i duvara çevir → stor "Tüm camlar"a düştü.
+8. **E2:** 23 camlık dizide Stor → seçici ekrandan taşmıyor, kaydırılıyor,
+   hedefler 44pt.
+9. **E3:** D·C·D·C + sağ fon + jaluzi Cam 2'de → jaluzi fonun **altından**
+   görünüyor, "FON" alt şeritte, "JALUZİ" ile çakışmıyor (bounds).
+10. **E3:** Fon not işareti üst kenarın altında, rüstik noktalarının arasında.
+11. Her adımı geri al / ileri al ile bir kez geri çevir.
+
 ---
 
 ## 7. Bu contract boyunca OLMAYACAK
@@ -796,7 +1075,7 @@ Her tur ayrı commit, sırayla. Bir tur bitmeden sonraki açılmaz.
 
 ## 8. Sonraki işlerin sırası (SIPARIS_AKISI §11b güncellemesi)
 
-1. **Bu contract** (Tur A → B → C → D)
+1. **Bu contract** (Tur A → B → C → D, sonra Tur E)
 2. Kalıcılık: SQLite. Şema **bu modelle** yazılır.
 3. Fiyat turu: pileyi, m²/metre ayrımını ve sipariş özetini içerir. Sahibi
    kuralı perdeciden öğrenince açılır.
@@ -813,3 +1092,10 @@ Her tur ayrı commit, sırayla. Bir tur bitmeden sonraki açılmaz.
    özetinde "korniş/aksesuar" satırının kalıp kalmadığı fiyat turunda sorulur.
    Bu contract ona dokunmaz.
 2. Kilitli siparişten vazgeçilirse ne olur (SIPARIS_AKISI §13b). Hâlâ açık.
+3. **Kenarda duvar yokken fon** (§3i, usta testinde sorulur): pencere bir
+   kenarda doğrudan camla başlıyorsa (köşedeki balkon kapısı, kış bahçesi) o
+   tarafa fon asılıyor mu, asılıyorsa storun önüne mi sarkıyor? E3 "önüne
+   sarkar" varsayımıyla çiziyor. Cevap farklıysa çizim değişir, veri değişmez.
+4. **Aynı camda iki mekanik** (§3g-5/6'dan): stor ve jaluzi aynı cama birlikte
+   mi takılıyor, yoksa ikisinden biri mi seçiliyor? E2 ikisine de izin veriyor.
+   Bloklamaz, fiyat turundan önce sorulur.

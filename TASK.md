@@ -765,4 +765,32 @@ temiz.
 
 ## Bitiş — PM cihazda (contract §6a, 14 adım)
 
-- [ ] SM-X210'da `uiautomator` ile ölçülerek 14/14
+- [x] SM-X210'da `uiautomator` ile ölçülerek 14/14 (2026-10-08, `6d5e802`; bulgular → Tur E)
+
+## Tur E1 — Parça oranı geri gelir (contract §3i-E1)
+
+- [ ] `cappedWeights(weights, maxRatio)` + `MAX_SEGMENT_RATIO = 3`, saf + testli (eşit, tavan, `0` ağırlık, hepsi `0`)
+- [ ] `requiredDrawWidth` tabanı orantılı (`SLOT_DP × Σ cw / min cw`); eşit ağırlıkta bugünkü `n × SLOT_DP`, testli
+- [ ] `WindowFrame` ve `requiredDrawWidth` aynı tavanlı ağırlıktan besleniyor
+- [ ] tsc temiz · jest geçiyor · emülatörde denendi
+
+## Tur E2 — Mekanik bir cama bağlanır (contract §3i-E2)
+
+- [ ] `MechanicalLayer.segmentId: string | null`; `defaultMechanicalSegmentId`, `glassOrdinal`, `releaseMechanicals` saf + testli
+- [ ] `addMechanical(windowId, type, segmentId)` + `setMechanicalSegment`; geçersiz/değişmeyen değer geçmişe girmez
+- [ ] `removeSegment` ve `setSegmentKind(→ wall)` bağlı mekanikleri tek adımda "Tüm camlar"a düşürüyor
+- [ ] Seçicide cam adımı (2+ cam): "Cam N" + genişlik, "Tüm camlar", kaydırılabilir, 44pt
+- [ ] Panel: konum metni (2+ camda) ve ⋮ "Camı Değiştir"
+- [ ] `mechanicalRows` (tür, kapsam) anahtarıyla; cam başına yerleşim; `bodyHeightFactor` her r için; cam başına genişlik ihtiyacı — hepsi testli
+- [ ] tsc temiz · jest geçiyor · emülatörde denendi
+
+## Tur E3 — Fon önde, "FON" aşağıda (contract §3i-E3)
+
+- [ ] Çizim sırası: mekanikler → fon; fon grubu 0,5 opak (`TUL_OPACITY` → `CURTAIN_OPACITY`), rüstik tam opak
+- [ ] "FON" etiketi tül şeridinde, fonun o hizadaki genişliğinde ortalı; sığmazsa gizli; tül etiketiyle kesişmiyor (test)
+- [ ] Fon not işareti üst kenarın altında, rüstik noktalarının arasında
+- [ ] tsc temiz · jest geçiyor · emülatörde denendi
+
+## Bitiş — PM cihazda (contract §6b, 11 adım)
+
+- [ ] SM-X210'da `uiautomator` ile ölçülerek 11/11
