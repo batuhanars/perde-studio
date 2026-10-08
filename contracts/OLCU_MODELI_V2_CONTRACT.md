@@ -959,6 +959,87 @@ anahtarlı `mechanicalRows`, cam başına genişlik ihtiyacı, genelleşen
 `bodyHeightFactor`, fon etiketi yerleşimi ve tül etiketiyle kesişmeme. PM
 cihaz doğrulaması §6b'de.
 
+### 3j. Tur F: "Tüm camlar" konum değil, toplu ekleme (sahibi kararı 2026-10-08)
+
+**Nereden çıktı.** §6b'den sonra sahibi tablette gördü: D·C·D·C'de Stor 1
+Cam 1'de, Stor 2 "Tüm camlar"da. Stor 2 hem Cam 1'i hem Cam 2'yi kaplıyor
+ama Cam 1'de zaten stor var. Bir cama hem tek başına hem "hepsinin parçası"
+olarak stor takılamaz, kayıt kendi içinde çelişkili. Ayrıca "Tüm camlar"
+storu aradaki duvarın üstünden tek stor olarak çiziliyor (§9/5b).
+
+**Karar.** "Tüm camlar" bir **konum** olmaktan çıkar, bir **ekleme eylemi**
+olur: o türden perdesi olmayan her cama ayrı bir mekanik eklenir, her biri
+kendi ölçüsüyle. Bir mekanik her zaman tek bir camdadır.
+
+**1. Veri ve değişmez kural** (§2a/9 değişir).
+
+- `MechanicalLayer.segmentId: string | null` tipi aynı kalır, **anlamı
+  değişir**: `null` artık yalnız **pencerede hiç cam yokken** geçerlidir
+  ("camsız pencere", mekanik gövdeye çizilir). Pencerede en az bir cam varsa
+  her mekaniğin `segmentId`si o pencerede bir `glass` parçanın idsidir.
+- Kural: `segmentId === null` ⇔ pencerede `glass` yok. Saf denetim
+  fonksiyonu, testli. Store'daki her eylem bu kuralı korur.
+- Pencereye **ilk cam** gelince (`addSegment(glass)` ya da
+  `setSegmentKind(→ glass)` ile cam sayısı 0'dan 1'e çıkınca) `null`
+  mekaniklerin hepsi o cama bağlanır, aynı geçmiş adımında.
+
+**2. Cam silinince ya da duvara çevrilince** (`releaseMechanicals` yerine
+saf `relocateMechanicals(segments, layers, removedSegmentId)`; `removeSegment`
+ve `setSegmentKind(→ wall)` ikisi de bunu kullanır, tek geçmiş adımı):
+
+- Hedef cam: silinen parçanın **solundaki en yakın cam**; solda cam yoksa
+  **sağındaki en yakın cam**.
+- Silinen cama bağlı her mekanik için: hedef camda **aynı türden** mekanik
+  **yoksa** o cama taşınır; **varsa** mekanik silinir (ölçüsü ve notuyla).
+  Farklı tür sayılmaz: Cam 2'deki jaluzi, storu olan Cam 1'e taşınır.
+  Kaynak: sahibi, "diğerinde zaten stor var, taşımaya gerek yok".
+- Aynı türden birden çok mekanik silinen camdaysa (yan yana iki stor) hedefte
+  o tür yoksa hepsi taşınır, varsa hepsi silinir.
+- Pencerede hiç cam kalmazsa mekanikler silinmez, `null` olur (kural 1).
+- Geri al hepsini tek adımda geri getirir: cam, bağlar, silinen mekanikler.
+- Testli: solda cam var/yok, hedefte aynı tür var/yok, farklı tür taşınıyor,
+  iki stor birlikte, son cam silinince `null`, duvara çevirme aynı sonuç.
+
+**3. Ekleme.**
+
+- Tek ekleme bugünkü gibi kalır: `addMechanical(windowId, type)`, cam
+  `nextMechanicalSegmentId` ile, ek adım yok. Cam yoksa `null`.
+- **Toplu ekleme:** "Perde Ekle" penceresinde, pencerede **2+ cam** varken
+  Stor/Jaluzi/Plise düğmelerinin üstünde bir anahtar: **"Boş camların
+  hepsine"**.
+  - Kapalı doğar, pencere her açıldığında kapalı. Kapalıyken davranış
+    bugünkü.
+  - Açıkken Stor/Jaluzi/Plise'ye dokunmak, **o türden mekaniği olmayan her
+    cama** soldan sağa birer mekanik ekler. Tek geçmiş adımıdır.
+  - Anahtar açıkken, boş camı kalmayan türün düğmesi pasif görünür. Hiçbir
+    tür için boş cam yoksa anahtar pasif.
+  - 0–1 camda anahtar görünmez.
+  - Yeni store eylemi: `addMechanicalToEmptyGlasses(windowId, type)`. Boş cam
+    yoksa sessizce yok sayılır, geçmişe girmez. Saf yardımcı
+    `emptyGlassIds(segments, layers, type)`, testli.
+  - Mevcut anahtar bileşeni kullanılır (fon satırındaki "Rüstik" anahtarıyla
+    aynı), 44pt hedef. Yeni bileşen ya da ton yok.
+
+**4. "Camı Değiştir".** Seçicideki **"Tüm camlar" seçeneği kalkar**, yalnız
+"Cam 1 … Cam N" kalır. `setMechanicalSegment` cam varken `null` kabul etmez;
+geçersiz değer sessizce yok sayılır. Panelde konum metni her zaman "Cam N"
+(2+ camda).
+
+**5. Çizim.** Kapsam kavramı kalkar: her mekanik kendi camında çizilir, cam
+yoksa gövdede. `mechanicalRows` tür başına bir satıra döner. Satır içinde her
+cam kendi mekaniklerini eşit böler. `mechanicalSlotNeeds` yalnız cam başına
+ihtiyaç tutar (cam yoksa gövde için tek sayı). E3/5'in "0–1 camda kapsam
+ayrımı yok" kuralı kendiliğinden gereksizleşir; `isScopeSplit` ve "tümü"
+kapsamı kaldırılır, aynı kavram ölü kodla dolaşmaz. Satır en fazla 3 (stor,
+jaluzi, plise).
+
+**6. Kapsam dışı.** Duvarı da örten tek büyük (tavandan) stor bu modelle
+çizilemez. Usta "böyle iş oluyor" derse yeni bir durum olarak konuşulur
+(§9/5b).
+
+**Bitiş şartı:** tsc + jest (yukarıdaki saf fonksiyonlar + store eylemleri
+tek adım/geri al) + emülatör. PM cihaz doğrulaması §6c.
+
 ---
 
 ## 4. Store eylemleri
@@ -976,7 +1057,8 @@ cihaz doğrulaması §6b'de.
 | — | `setProductSize(windowId, layerId, axis: 'width' \| 'height', value)` |
 | — | `toggleRustik(windowId, layerId)` |
 | — | Tur D: `setNote(windowId, target, text)`. `target`: `{ kind: 'window' }` · `{ kind: 'segment'; segmentId }` · `{ kind: 'product'; layerId }`. Normalizasyonu `setNote` yapar, çağıran değil. |
-| — | Tur E2: `setMechanicalSegment(windowId, layerId, segmentId: string \| null)` |
+| — | Tur E2: `setMechanicalSegment(windowId, layerId, segmentId: string \| null)`. **Tur F:** cam varken `null` kabul etmez |
+| — | Tur F: `addMechanicalToEmptyGlasses(windowId, type)` (§3j/3) |
 
 Tur E2: `removeSegment` ve `setSegmentKind(→ wall)` bağlı mekanikleri aynı
 adımda "Tüm camlar"a düşürür (`releaseMechanicals`, §3i-E2).
@@ -1035,6 +1117,9 @@ Her tur ayrı commit, sırayla. Bir tur bitmeden sonraki açılmaz.
 - **Tur E — oranlı parça, mekaniğin camı, fon önde** (§3i). §6a'dan sonra
   açıldı (sahibi onayı 2026-10-08). Sıra **E0 → E1 → E2 → E3**, her biri ayrı
   commit. SQLite'tan önce biter, çünkü E0 ve E2 veri modelini değiştiriyor.
+- **Tur F — "Tüm camlar" toplu ekleme olur** (§3j). §6b'den sonra açıldı
+  (sahibi kararı 2026-10-08). Tek commit. SQLite'tan önce, çünkü `null`un
+  anlamını değiştiriyor.
 
 **Her turun bitiş şartı (üçü birden, CLAUDE.md "doğrulandı" tanımı):**
 
@@ -1122,7 +1207,26 @@ derlemesinde ölçüldü: E0 `c1fb7e8`, E1 `24159f8`, E2 `a6bbb54`, E3 `d330396`
 - E3: jaluzi sağ fonun altından görünüyor; "FON" alt şeritte, "JALUZİ" ile
   çakışmıyor; rüstik (20,36,35) tam opak.
 - Görülen, karar bekleyen: 2+ camda "Tüm camlar" storu aradaki duvarın
-  üstünden tek stor olarak geçiyor (§9/5b, usta sorusu).
+  üstünden tek stor olarak geçiyor (§9/5b, usta sorusu). → Tur F (§3j).
+
+### 6c. PM cihaz doğrulaması (Tur F sonrası, SM-X210)
+
+1. D·C·D·C, Stor ekle → Cam 1. "Perde Ekle"de "Boş camların hepsine" açık,
+   Stor → yalnız Cam 2'ye eklendi (Cam 1'de zaten var). Tek geri al yalnız
+   toplu eklemeyi geri alır.
+2. Anahtar açıkken Stor pasif (boş cam yok), Jaluzi etkin → iki cama birer
+   jaluzi.
+3. D·C·D'de anahtar görünmüyor.
+4. Cam 2'yi sil → Cam 2'deki stor ve jaluzi silindi (Cam 1'de ikisi de var).
+   Geri al → hepsi geri.
+5. Cam 1'de yalnız stor, Cam 2'de yalnız jaluzi; Cam 2'yi sil → jaluzi
+   Cam 1'e taşındı, stor ile aynı camda.
+6. Cam 1'i duvara çevir → aynı kural (solda cam yok, sağdaki cama).
+7. Son camı sil → mekanikler duruyor, gövdede çiziliyor; "+ Cam" → yeni cama
+   bağlandı.
+8. "Camı Değiştir"de "Tüm camlar" yok.
+9. 23 camda "Boş camların hepsine" + Stor → 23 stor, tek dokunuş, tek geri al.
+10. Her adımı geri al / ileri al ile bir kez geri çevir.
 
 ---
 
@@ -1181,6 +1285,9 @@ derlemesinde ölçüldü: E0 `c1fb7e8`, E1 `24159f8`, E2 `a6bbb54`, E3 `d330396`
    camlar" konumu kalkar, yerine "her cama ayrı ekle" toplu eylemi gelir
    (kış bahçesinde 23 cama tek dokunuşla 23 stor). Veri kararı, cevap
    gelmeden yazılmaz.
+   **Güncelleme:** sahibi kayıttaki çelişki yüzünden (bir camda hem tek stor
+   hem "Tüm camlar" storu) kararı ustayı beklemeden verdi → Tur F (§3j). Ustaya
+   kalan tek soru: duvarı da örten tek büyük (tavandan) stor oluyor mu?
 5. **Tül ve mekanik aynı pencerede** (§3i-E0): tül varken stor/jaluzi/plise
    takılıyor mu? Ali Zengi föyünde birlikte geçmiyor. Kısıt yazılmadı. Usta
    "olmaz" derse bile seçici serbest kalır, karar sahibinin.

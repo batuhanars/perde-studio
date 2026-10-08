@@ -826,3 +826,16 @@ temiz.
 ## Bitiş — PM cihazda (contract §6b, 13 adım: 0–11 + 10b)
 
 - [x] SM-X210'da `uiautomator` ile ölçülerek 13/13 (2026-10-08, E0–E3 kendi derlemelerinde)
+
+## Tur F — "Tüm camlar" toplu ekleme olur (contract §3j)
+
+- [ ] `segmentId === null` ⇔ pencerede cam yok; denetim saf + testli; ilk cam gelince `null` mekanikler ona bağlanır
+- [ ] `relocateMechanicals` (sol komşu cam, yoksa sağ; aynı tür varsa sil, yoksa taşı; cam kalmazsa `null`) saf + testli; `removeSegment` ve `setSegmentKind(→ wall)` tek adım
+- [ ] `addMechanicalToEmptyGlasses` + `emptyGlassIds` saf + testli; "Perde Ekle"de "Boş camların hepsine" anahtarı (2+ camda, kapalı doğar, boş cam yoksa pasif)
+- [ ] "Camı Değiştir"de "Tüm camlar" yok; `setMechanicalSegment` cam varken `null` kabul etmiyor
+- [ ] Kapsam kavramı kalktı: `mechanicalRows` tür başına, `mechanicalSlotNeeds` cam başına; `isScopeSplit` ve "tümü" kapsamı silindi
+- [ ] tsc temiz · jest geçiyor · emülatörde denendi
+
+## Bitiş — PM cihazda (contract §6c, 10 adım)
+
+- [ ] SM-X210'da `uiautomator` ile ölçülerek 10/10
