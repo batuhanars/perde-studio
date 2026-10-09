@@ -879,8 +879,8 @@ Contract: `contracts/KALICILIK_SQLITE_CONTRACT.md`. Her turda: tsc temiz · jest
 
 ## Tur S3 — Route (contract §6b)
 
-- [ ] `app/measurement.tsx` silindi → `app/orders/[id]/measurement.tsx`; yok/arşivli → `/customers`
-- [ ] `CustomerDetailScreen` id ile push ediyor; derin bağlantı doğru siparişi açıyor
+- [x] `app/measurement.tsx` silindi → `app/orders/[id]/measurement.tsx`; yok/arşivli → `/customers`
+- [x] `CustomerDetailScreen` id ile push ediyor; derin bağlantı doğru siparişi açıyor
 
 ## Tur S4 — Arşivleme + zorunlu alanlar (contract §6c, §6d)
 

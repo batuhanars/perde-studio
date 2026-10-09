@@ -73,7 +73,7 @@ import { TopBar } from './components/TopBar';
  *
  * **Sipariş bağlamı artık GERÇEK** (Sipariş Akışı Tur 1c-3, contract §8).
  * Geçici köprü (`demoOrderContext.ts`, `useEnsureDemoOrderSelected`) tamamen
- * kalktı — ekran her zaman müşteri detayından `router.push('/measurement')`
+ * kalktı — ekran her zaman müşteri detayından `router.push(`/orders/${id}/measurement`)`
  * ile açılıyor, seçili sipariş zaten `createOrder`/`selectOrder` tarafından
  * kuruluyor. Seçili sipariş yokken ekran hiç render edilmiyor (`app/
  * measurement.tsx`in `selectedOrder` koruması, contract §8) —

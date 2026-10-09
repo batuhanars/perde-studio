@@ -36,7 +36,7 @@ interface TopBarProps {
  * promosyonu — contract §8: "§7b ile aynı", `CustomerDetailTopBar`la
  * birebir aynı görsel dil, artık aynı bileşen). §5b: iPad'de donanım geri
  * tuşu YOK, bu düğme TEK çıkış yolu; route `gestureEnabled` KAPATMAZ
- * (`app/measurement.tsx`), kenardan kaydırma bu düğmenin yanında durur.
+ * (`app/orders/[id]/measurement.tsx`), kenardan kaydırma bu düğmenin yanında durur.
  *
  * **Sağ blok yalnız "N ölçü eksik" hapı** (`MissingSummary`, seçili oda
  * varken görünür). "Siparişi Tamamla" için boş bırakılan yer HÂLÂ boş

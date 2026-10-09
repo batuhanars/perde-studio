@@ -26,7 +26,7 @@ interface CustomerDetailScreenProps {
  *
  * **"+ Yeni Sipariş" siparişi anında oluşturur ve ölçü ekranını açar**
  * (Ölçü Modeli v2 Tur A, contract §3a — mod seçimi ekranı kalktı): `createOrder`
- * sipariş seçili yapar, ardından `router.push('/measurement')`. Aynı davranış
+ * siparişi oluşturur, ardından `router.push(`/orders/${id}/measurement`)`. Aynı davranış
  * hem üst şeritten hem sipariş bölümünün boş durumundan tetiklenir — ikisi de
  * `handleAddOrder`.
  *
@@ -40,8 +40,8 @@ interface CustomerDetailScreenProps {
  * geri dönünce bir sonraki "Yeni Sipariş" çalışsın diye ekran odağa her
  * dönüşünde bayrak sıfırlanır (`useFocusEffect`).
  *
- * **Var olan bir siparişe dokunmak** (`goToOrder`) her zaman `selectOrder` +
- * ölçü ekranıdır.
+ * **Var olan bir siparişe dokunmak** (`goToOrder`) her zaman ölçü ekranı
+ * route'una id ile gitmektir; seçimi route kendisi kurar (Kalıcılık §6b).
  *
  * **Müşteri bulunamazsa** (deep link'le rastgele bir id, ya da Faz 0'ın
  * RAM-only gerçeği: uygulama yeniden açılınca müşteri gider) sınır durumu —
@@ -59,7 +59,6 @@ export function CustomerDetailScreen({ customerId }: CustomerDetailScreenProps) 
   // React "Maximum update depth exceeded" ile sonsuz render döngüsüne
   // giriyor (cihazda görüldü, bu dosyanın ilk sürümünde) — kök neden bu.
   const orders = useMeasurementStore((state) => state.orders).filter((order) => order.customerId === customerId);
-  const selectOrder = useMeasurementStore((state) => state.selectOrder);
   const createOrder = useMeasurementStore((state) => state.createOrder);
   const [editOpen, setEditOpen] = useState(false);
   const hasCreatedOrderRef = useRef(false);
@@ -78,13 +77,12 @@ export function CustomerDetailScreen({ customerId }: CustomerDetailScreenProps) 
     if (hasCreatedOrderRef.current) return; // çift dokunma: ikinci çağrı yok sayılır
     hasCreatedOrderRef.current = true;
 
-    createOrder(customerId);
-    router.push('/measurement');
+    const orderId = createOrder(customerId);
+    router.push(`/orders/${orderId}/measurement`);
   }
 
   function goToOrder(orderId: string) {
-    selectOrder(orderId);
-    router.push('/measurement');
+    router.push(`/orders/${orderId}/measurement`);
   }
 
   if (customer === null) {

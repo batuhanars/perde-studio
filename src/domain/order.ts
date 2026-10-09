@@ -54,6 +54,21 @@ export function activeOrders<T extends { archivedAt: string | null }>(orders: re
 }
 
 /**
+ * Ölçü ekranı route kararı (Kalıcılık contract §6b): route'tan gelen `id`
+ * store'a verilmeden önce doğrulanır. `'open'` = sipariş var ve aktif;
+ * `'missing'` = böyle bir sipariş yok; `'archived'` = var ama arşivli.
+ * İkisi de ekranda `/customers`e yönlendirir.
+ */
+export function measurementRouteDecision(
+  orders: readonly { id: string; archivedAt: string | null }[],
+  id: string | undefined
+): 'open' | 'missing' | 'archived' {
+  const order = orders.find((candidate) => candidate.id === id);
+  if (order === undefined) return 'missing';
+  return isArchived(order) ? 'archived' : 'open';
+}
+
+/**
  * Sıradaki sipariş numarasını üretir — `Oda N` kuralının aynısı
  * (`measurementStore.ts`teki `nextRoomName`, FAZ0 §7b, contract §6: "sayıdan
  * değil, var olan en büyük numaradan türetilir"). Araya silinmiş bir

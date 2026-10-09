@@ -3,7 +3,7 @@ import { Redirect } from 'expo-router';
 /**
  * Kök route artık müşteri listesine yönlendiriyor (Sipariş Akışı Tur 1b,
  * contract §3: "açılış ekranı müşteri listesi olur"). Ölçü Ekranı kendi
- * route'una taşındı (`app/measurement.tsx`).
+ * route'una taşındı (`app/orders/[id]/measurement.tsx`).
  *
  * `Redirect` `router.replace()` kullanır — index geçmişte YER TUTMAZ, bu
  * yüzden müşteri listesindeyken donanım geri tuşu doğrudan uygulamadan

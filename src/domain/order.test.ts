@@ -1,6 +1,7 @@
 import {
   activeOrders,
   formatOrderDate,
+  measurementRouteDecision,
   mostRecentOrderDate,
   nextOrderNumber,
   orderStatusLabel,
@@ -183,5 +184,25 @@ describe('activeOrders', () => {
   it('nextOrderNumber arşivlileri de sayar (numara tekrar kullanılmaz)', () => {
     const archived = { ...base, number: 7, archivedAt: '2026-10-02T00:00:00.000Z' };
     expect(nextOrderNumber([base, archived])).toBe(8);
+  });
+});
+
+describe('measurementRouteDecision', () => {
+  const orders = [
+    { id: 'a', archivedAt: null },
+    { id: 'b', archivedAt: '2026-10-02T00:00:00.000Z' },
+  ];
+
+  it('aktif sipariş: open', () => {
+    expect(measurementRouteDecision(orders, 'a')).toBe('open');
+  });
+
+  it('olmayan id ya da id yok: missing', () => {
+    expect(measurementRouteDecision(orders, 'x')).toBe('missing');
+    expect(measurementRouteDecision(orders, undefined)).toBe('missing');
+  });
+
+  it('arşivli sipariş: archived', () => {
+    expect(measurementRouteDecision(orders, 'b')).toBe('archived');
   });
 });
