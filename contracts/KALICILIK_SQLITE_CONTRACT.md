@@ -556,7 +556,7 @@ Adım notları:
   öldü) → açılış: "9 ölçü eksik".
 - 12: `adb install -r` → sipariş #1, #3 ve "9 ölçü eksik" yerinde.
 
-Gözlemler (kapsam dışı, kalıcılık hatası değil):
+Gözlemler (kapsam dışı, kalıcılık hatası değil; F1-11'den sonraki **tasarım uyumu turuna** girer, sahibi onayı 2026-10-09; aynı tura oda listesinin `design/dc` kart görünümüne uyumu da girer):
 - Yeniden açılışta tuval kamerası sıfırdan başlıyor, pencere kısmen ekran
   dışında kalabiliyor (konum doğru; "Sığdır" gerekiyor).
 - Aramada eşleşme yokken "Eşleşen müşteri bulunamadı." çiziliyor ama dikey
@@ -578,7 +578,7 @@ Sıradaki contract F1-11'dir. Fiyat turu ondan sonra gelir (Ölçü Modeli v2
 §8'in sırası buna göre güncellendi: SQLite → F1-11 → fiyat → …).
 
 **2026-10-09 eklendi (sahibi onayı): SQLite ile F1-11 arasına bir store
-refactor turu girer.** Sıra: SQLite → **store refactor** → F1-11 → fiyat → …
+refactor turu girer.** Sıra: SQLite → **store refactor** → F1-11 → **tasarım uyumu** → fiyat → …
 
 Gerekçe: `src/store/measurementStore.ts` 1119 satır, ~40 eylem (sipariş, oda,
 pencere, parça, ürün, not, geçmiş). Fonksiyonlar tek tek kısa, ama her tur bu
