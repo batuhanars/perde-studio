@@ -852,7 +852,7 @@ temiz.
 
 # Kalıcılık — SQLite — 2026-10-08
 
-Contract: `contracts/KALICILIK_SQLITE_CONTRACT.md`. Her turda: tsc temiz · jest geçiyor · emülatörde denendi.
+Contract: `contracts/archive/KALICILIK_SQLITE_CONTRACT.md`. Her turda: tsc temiz · jest geçiyor · emülatörde denendi.
 
 ## Tur S0 — Altyapı (contract §2/K3, K8, K9 · §3 · §7)
 
@@ -892,3 +892,21 @@ Contract: `contracts/KALICILIK_SQLITE_CONTRACT.md`. Her turda: tsc temiz · jest
 ## Bitiş — PM cihazda (contract §8, 12 adım + soğuk açılış ölçümü)
 
 - [x] SM-X210, release APK `946fc11`: 12/12, soğuk açılış farkı yok (2026-10-09; sonuç ve gözlemler contract §8)
+
+---
+
+# Store Refactor — 2026-10-09
+
+Contract: `contracts/STORE_REFACTOR_CONTRACT.md`. Davranış değişmez; test dosyalarına dokunulmaz.
+
+## Tur R — `measurementStore.ts` bölünmesi (contract §2–§5)
+
+- [ ] `measurement/types.ts` (arayüz, geçmiş tipleri, `HISTORY_LIMIT`, `StoreContext`) · `measurement/roomTree.ts` (saf yardımcılar)
+- [ ] `orderActions` · `roomActions` · `windowActions` · `productActions` · `historyActions`; dönüş tipleri `Pick<…>`, kökte `satisfies MeasurementStore`
+- [ ] Kök `measurementStore.ts` ≤150 satır, yeni dosyalar ≤300 satır (`wc -l` raporda)
+- [ ] tsc temiz · jest 579/579 · `*.test.ts` diff boş · diff yalnız `src/store/` + TASK.md
+- [ ] Emülatör duman testi (contract §5)
+
+## Bitiş — PM (contract §6)
+
+- [ ] Diff incelemesi (`--color-moved`) + SM-X210 release APK duman testi
