@@ -548,6 +548,14 @@ Ayrıntı (bölme biçimi, kapsama `useCanvasViewport.ts` 419 ve
 S2–S4 bitmeden başlanmaz: S2 bu dosyaya hydrate ekliyor, eşzamanlı bölme
 çakışır.
 
+**F1-11 contract'ına taşınacak bulgu (2026-10-09, S2 PM doğrulaması):** WAL
+açık olduğu için veri önce `perde.db-wal`a yazılır. Emülatörde `perde.db` 4 KB,
+verinin tamamı 177 KB'lık `-wal` dosyasındaydı. Yedek yalnız `.db` dosyasını
+kopyalarsa **boş yedek** çıkar ve bu sessizdir. Yedek almadan önce
+`PRAGMA wal_checkpoint(TRUNCATE)` çalıştırılmalı ya da `VACUUM INTO` / backup
+API ile tek dosya üretilmeli; geri yüklemenin testi dolu bir veritabanıyla
+yapılmalı.
+
 ---
 
 ## 10. Açık sorular: dev karar VERMEZ
