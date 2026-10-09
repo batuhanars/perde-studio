@@ -521,6 +521,49 @@ veriyle) ölçülür, sayılar §8'e yazılır.
     son onaylanan değişiklik yerinde.
 12. `adb install -r` ile aynı APK'nın üstüne kurulum → veri yerinde.
 
+**Sonuç (PM, 2026-10-09, SM-X210, release APK `946fc11`, 579 test): 12/12 geçti.**
+`uiautomator` + `adb` ile sürüldü, değerler ekran ağacından okundu.
+
+| Ölçüm (`am start -W`, TotalTime, 6 tekrar) | ms |
+|---|---|
+| Önceki APK (`4642bc3`, kalıcılık yok) | 228–272, ortanca ~235 |
+| Yeni APK, boş veritabanı | 227–265, ortanca ~236 |
+| Yeni APK, §8/3 verisiyle | 225–246, ortanca ~231 |
+
+Fark ölçülemeyecek kadar küçük. Not: TotalTime ilk kareye kadar ölçer; kapı
+(`'loading'`) o karede boş zemin çizer, yükleme süresi bu sayıya girmez. Gözle
+bekleme fark edilmedi.
+
+Adım notları:
+- 2: Kaydet ad tek başına ve ad+telefonla pasif, üçü dolunca etkin. Klavye
+  açıkken üç alan da görünüyor (S1'deki emülatör gözlemi tablette yok).
+- 3–4: D·C·C·D, 92,5 / 120 / 80 / `?`, sol 210, sağ `?`; tül, sol fon +
+  rüstik, Cam 2'de stor, "Boş camların hepsine" jaluzi → Cam 1 ve Cam 2 (Cam
+  2'de stor var ama jaluzi yok; v2 §3 kuralı "o türden mekaniği olmayan").
+  Pencere/cam/stor notları. Yeniden açılışta hepsi, "10 ölçü eksik", sipariş
+  özeti "Tül, Fon, Stor, Jaluzi · 1 pencere", pencerenin ızgaraya göre konumu
+  aynı.
+- 6: S.O'da sil → Geri Al → force-stop → var. Oda 1'de pencere sil →
+  force-stop → yok.
+- 8: #2 onay metni "Sipariş #2 arşivlenir. Listeden kalkar, kaydı durur.";
+  yeniden açılışta yok; yeni sipariş #3.
+- 9: "Selin ve 2 siparişi arşivlenir. Listeden kalkar, kaydı durur." (aktif
+  #1, #3); yeniden açılışta yok.
+- 10: release APK debuggable değil, gerçek sipariş id'si okunamadı. Uydurma
+  id ile sıcak ve soğuk açılış → müşteri listesi. Gerçek id dalı S3'te
+  emülatörde PM tarafından görüldü.
+- 11: sağ yükseklik 175 girildi, kart son uygulamalardan kaydırıldı (süreç
+  öldü) → açılış: "9 ölçü eksik".
+- 12: `adb install -r` → sipariş #1, #3 ve "9 ölçü eksik" yerinde.
+
+Gözlemler (kapsam dışı, kalıcılık hatası değil):
+- Yeniden açılışta tuval kamerası sıfırdan başlıyor, pencere kısmen ekran
+  dışında kalabiliyor (konum doğru; "Sığdır" gerekiyor).
+- Aramada eşleşme yokken "Eşleşen müşteri bulunamadı." çiziliyor ama dikey
+  ortada, klavye açıkken klavyenin altında kalıyor.
+- Tek müşteri arşivlenince liste "Henüz müşteri eklenmedi." diyor; arşivde
+  kayıt varken yanıltıcı. F1-10 arşiv aramasıyla birlikte ele alınmalı (§10).
+
 ---
 
 ## 9. Bu turdan sonra: F1-11 bir KAPIDIR

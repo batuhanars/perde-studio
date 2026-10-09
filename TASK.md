@@ -891,4 +891,4 @@ Contract: `contracts/KALICILIK_SQLITE_CONTRACT.md`. Her turda: tsc temiz · jest
 
 ## Bitiş — PM cihazda (contract §8, 12 adım + soğuk açılış ölçümü)
 
-- [ ] SM-X210, release APK
+- [x] SM-X210, release APK `946fc11`: 12/12, soğuk açılış farkı yok (2026-10-09; sonuç ve gözlemler contract §8)
