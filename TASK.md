@@ -901,11 +901,11 @@ Contract: `contracts/STORE_REFACTOR_CONTRACT.md`. Davranış değişmez; test do
 
 ## Tur R — `measurementStore.ts` bölünmesi (contract §2–§5)
 
-- [ ] `measurement/types.ts` (arayüz, geçmiş tipleri, `HISTORY_LIMIT`, `StoreContext`) · `measurement/roomTree.ts` (saf yardımcılar)
-- [ ] `orderActions` · `roomActions` · `windowActions` · `productActions` · `historyActions`; dönüş tipleri `Pick<…>`, kökte `satisfies MeasurementStore`
-- [ ] Kök `measurementStore.ts` ≤150 satır, yeni dosyalar ≤300 satır (`wc -l` raporda)
-- [ ] tsc temiz · jest 579/579 · `*.test.ts` diff boş · diff yalnız `src/store/` + TASK.md
-- [ ] Emülatör duman testi (contract §5)
+- [x] `measurement/types.ts` (arayüz, geçmiş tipleri, `HISTORY_LIMIT`, `StoreContext`) · `measurement/roomTree.ts` (saf yardımcılar)
+- [x] `orderActions` · `roomActions` · `windowActions` · `productActions` · `historyActions`; dönüş tipleri `Pick<…>`, kökte `satisfies MeasurementStore`
+- [x] Kök `measurementStore.ts` ≤150 satır, yeni dosyalar ≤300 satır (`wc -l` raporda)
+- [x] tsc temiz · jest 579/579 · `*.test.ts` diff boş · diff yalnız `src/store/` + TASK.md
+- [x] Emülatör duman testi (contract §5)
 
 ## Bitiş — PM (contract §6)
 

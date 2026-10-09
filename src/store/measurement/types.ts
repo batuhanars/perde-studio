@@ -1,0 +1,324 @@
+import type { StoreApi } from 'zustand';
+
+import type { Order } from '../../domain/order';
+import type {
+  CanvasPosition,
+  CurtainSide,
+  Measurement,
+  MechanicalProductType,
+  NoteTarget,
+  Room,
+  SegmentKind,
+} from '../../domain/types';
+
+/**
+ * Geri alma için tutulan anlık görüntü — **oda başına** (G10b, contract §7m,
+ * §7k'yi ezer). Sahibi 2026-09-14: "oda ekleme çıkarmayı etkilemesin, oda
+ * içindeki pencere, perde, ölçüler etkilensin, tamamen tuval özelinde
+ * çalışsın."
+ *
+ * Anlık görüntü tek bir odanın `Room` nesnesi + o andaki `selectedWindowId`.
+ * Seçim de saklanıyor çünkü "pencereyi sil"i geri almak (G10c) o pencereyi
+ * yeniden SEÇMELİ — yoksa usta geri aldığı şeyi ekranda bulamaz.
+ *
+ * **Oda düzeyi eylemler bu yapıya hiç girmez** (`addRoom`, `removeRoom`,
+ * `renameRoom`, `selectRoom`, G10d'nin dosya adı): bunlar `mutate()`
+ * sarmalayıcısından değil ham `set`ten geçer. Oda silme artık geri
+ * alınamıyor — bu yüzden G1c'nin iki adımlı onayı korunuyor (G10c).
+ */
+export interface RoomHistorySnapshot {
+  room: Room;
+  selectedWindowId: string | null;
+}
+
+/** Bir odanın geri/ileri yığınları. */
+export interface RoomHistory {
+  past: RoomHistorySnapshot[];
+  future: RoomHistorySnapshot[];
+}
+
+/**
+ * Geçmiş yığınının üst sınırı — **oda başına**. Faz 0'da veri RAM'de ve
+ * küçük; yine de sınırsız büyüme uzun bir saha oturumunda belleği şişirir.
+ * En eski adım düşer — ustanın 50 adım geriye gitmesi gerçekçi değil.
+ */
+export const HISTORY_LIMIT = 50;
+
+export interface MeasurementStore {
+  /**
+   * Siparişler (Sipariş Akışı Tur 1c, contract §6) — odaların TEK kalıcı yeri
+   * ve tek doğruluk kaynağı. `rooms` alanı (aşağıda) buradan TÜRETİLİR, ayrı
+   * bir kopya olarak yazılmaz (contract §6b borç ödemesi, Tur 1c-3 — bkz. o
+   * alanın kendi JSDoc'u).
+   */
+  orders: Order[];
+  /** Hangi siparişin ölçü ekranında açık olduğu. `null` = hiçbiri (contract §8: ekran açılmaz). */
+  selectedOrderId: string | null;
+  /**
+   * SEÇİLİ siparişin oda listesi — `deriveRooms(orders, selectedOrderId)`nin
+   * SONUCU, ayrı bir kopya DEĞİL. Hiçbir eylem bu alanı bağımsız yazmaz; her
+   * eylem `orders`ı değiştirir, `rooms` o değişikliğin yan ürünü olarak TEK
+   * yerde (`mutate()` ve raw-`set` eylemleri, hepsi `deriveRooms` çağırır)
+   * yeniden hesaplanır. Bu, Tur 1c-1'de açılan borcu kapatıyor: o turda
+   * `rooms` "kaynak", `orders` "ayna" idi (`syncOrderRooms` iki alanı ayrı ayrı
+   * yazıyordu) — kaynak/aynadan biri unutulursa sessizce kayardı. Artık kayacak
+   * ikinci bir yazım yolu yok; `rooms` her zaman `orders`ın o anki hâlinden
+   * hesaplanıyor.
+   *
+   * Alan adı ve şekli Faz 0'dan bilerek DEĞİŞMEDİ (PM kararı §6b):
+   * `MeasurementScreen`, `RoomList`, `CanvasContent` gibi ekran dosyaları
+   * bunu doğrudan okuyor, imza aynı kaldığı için değişmelerine gerek yok.
+   * Sipariş değişince (`selectOrder`) yeniden türetilir — başka siparişin
+   * odası asla sızmaz (contract §8: "sipariş A'nın odası sipariş B'de
+   * görünmez").
+   */
+  rooms: Room[];
+  selectedRoomId: string | null;
+  /** Tuvalde hangi pencerenin seçili olduğu (G5a, contract §7g). Sağ panel bunu gösterir. */
+  selectedWindowId: string | null;
+  /**
+   * Yeni sipariş oluşturur (contract §7c, §10i: numara mevcut en büyük + 1,
+   * durum `'draft'`, `orderDate` bugün, F1-4 alanları `null` doğar) ve
+   * **seçili yapar** (`selectedOrderId` kurulur) — "Yeni Sipariş"ten
+   * doğrudan ölçü ekranına geçilir (Ölçü Modeli v2 Tur A, §3a: mod seçimi
+   * kalktı). `rooms: []` ile doğar. Yeni siparişin id'sini döndürür.
+   */
+  createOrder: (customerId: string) => string;
+  /**
+   * Ölçü ekranının bağlamını başka bir siparişe çevirir: `rooms` aynası o
+   * siparişin kendi odalarına, `selectedRoomId` o siparişin ilk odasına (yoksa
+   * `null`) döner, `selectedWindowId` sıfırlanır (başka siparişin penceresi
+   * seçili kalmasın). Açık satır içi ad düzenlemesi varsa önce commit edilir
+   * (`selectRoom`deki tek çıkış noktası kuralıyla aynı). Eşleşen sipariş
+   * yoksa sessizce hiçbir şey yapmaz.
+   */
+  selectOrder: (id: string) => void;
+  /**
+   * Yeni oda ekler, adını kendisi üretir (`Oda N`) ve seçili yapar. Yeni odanın
+   * id'sini döndürür — ekran bunu isim alanını odaklamak için kullanır (contract
+   * §7b: ekleme sonrası isim alanı otomatik odaklanır). Odaklanma sinyali
+   * store'da tutulmaz, bu yalnız çağırana bir dönüş değeri.
+   *
+   * **Seçili sipariş yoksa no-op, `null` döner** (contract §8: "seçili
+   * sipariş yokken ekran açılmaz" — ekranın kendisi bu kuralı henüz
+   * uygulamıyor olsa da, data katmanı odanın nereye ait olacağını bilmeden
+   * oda oluşturmaz). `MeasurementScreen`in tek çağıranı `focusRoomId`i zaten
+   * `string | null` tutuyor, bu yüzden dönüş tipi genişlemesi ekran
+   * tarafında bir değişiklik gerektirmiyor.
+   */
+  addRoom: () => string | null;
+  /** Odayı siler. Silinen oda seçiliyse, kalan ilk oda seçilir; kalan yoksa seçim boşalır. */
+  removeRoom: (id: string) => void;
+  selectRoom: (id: string) => void;
+  /**
+   * Odayı yeniden adlandırır. Boş/yalnız-boşluk ad kabul edilmez — bu
+   * durumda oda mevcut adını korur, hiçbir değişiklik uygulanmaz (contract
+   * §7b: "ad boş bırakılırsa Oda N geri gelir, boş adlı oda oluşmaz"; yeni
+   * oluşan odanın adı zaten `Oda N` biçiminde olduğundan, boş girişte o adı
+   * korumak bu kuralı karşılar).
+   */
+  renameRoom: (id: string, name: string) => void;
+
+  /**
+   * Satır içi oda adı düzenlemesinin AÇIK/KAPALI durumu (G10l-2, contract
+   * §7m). `RoomRow`un kendi local `useState`i yerine store'da tutulur —
+   * kapanış tetikleyicilerinden en az biri (`selectRoom`, başka bir satıra
+   * dokunma) düzenlenen satırdan TAMAMEN AYRI bir component örneğinde
+   * gerçekleşiyor; iki ayrı satırın local state'i birbirinden habersiz
+   * olduğu için önceki tasarımda (RoomRow içi `useState`) satırın DIŞINDAN
+   * "düzenlemeyi kapat" çağrısı yapılamıyordu — bu da G10l-2'nin kök nedeniydi
+   * (Oda 2 düzenlenirken Oda 5'e dokununca yazı hâlâ Oda 2'ye gidiyordu).
+   * `null` iken hiçbir oda düzenlenmiyor.
+   */
+  editingRoomId: string | null;
+  /** Düzenlenmekte olan odanın taslak adı — `commitEditingRoomName` çağrılana kadar `rooms`a yazılmaz. */
+  editingRoomDraft: string;
+  /**
+   * Düzenleme metni seçili mi başladı. `true`: "Oda Ekle" sonrası otomatik
+   * odaklanma (G1b — ilk tuş vuruşu eski adın üstüne yazsın). `false`: ⋮ →
+   * "Adı Değiştir" (G1b'nin ayrımı, metin seçili GELMEZ — imleç normal).
+   */
+  editingRoomSelectAll: boolean;
+  /** Bir odayı satır içi ad düzenlemesine alır. Eşleşen oda yoksa hiçbir şey yapmaz. */
+  beginEditingRoomName: (id: string, selectAll: boolean) => void;
+  /** Düzenleme taslağını günceller — her tuş vuruşunda çağrılır. Düzenleme kapalıyken çağrılırsa yok sayılır. */
+  setEditingRoomDraft: (value: string) => void;
+  /**
+   * Açık satır içi ad düzenlemesini KAPATIR: taslağı `renameRoom` ile commit
+   * eder (normalize kuralları aynen uygulanır — boş ad reddedilir, §7b) ve
+   * düzenleme durumunu temizler.
+   *
+   * **Tek çıkış noktası** (G10l-2, contract §7m: "tek çıkış noktası olsun;
+   * her çağıran yer kendi kopyasını yazmasın"). Odak kaybının HER yolu bunu
+   * çağırır: başka satıra dokunma/başka odayı seçme (`selectRoom`), yeni oda
+   * ekleme (`addRoom`), ⋮ menüsü açma, tuş takımı açma, tuvale dokunma,
+   * klavyenin kapanması (`useBlurOnKeyboardHide`). Düzenleme zaten kapalıysa
+   * no-op — çağıran taraf "açık mı" diye önceden sormaz.
+   *
+   * **Gerçekten commit ederken yumuşak klavyeyi de kapatır** (G10m-2,
+   * contract §7m: "tersi yazılmamıştı, bu yüzden gerileme değil eksik
+   * yarım — commit olduğunda klavye de kapanır"). Bu da AYNI tek çıkış
+   * noktasına bağlı — çağıran taraflar (`RoomRow`'un ⋮ menüsü,
+   * `CanvasContent`'in pencere/alan seçimi) kendi `Keyboard.dismiss()`
+   * kopyasını YAZMAZ, hepsi bunun üstünden gelir.
+   */
+  commitEditingRoomName: () => void;
+  /**
+   * Seçili odaya Duvar · Cam · Duvar bir pencere ekler (`createWindow`,
+   * Ölçü Modeli v2 §2a/1, §3b — şablon seçici yok) ve yeni pencereyi seçili
+   * yapar (G5a: sağ panel hemen onu göstersin). Seçili oda yoksa hiçbir şey
+   * yapmaz — akış seçili oda olmadan başlamaz. UI zaten bu girişi seçili oda
+   * yokken göstermez; burada da savunma amaçlı korunur.
+   *
+   * `baseBoxDp`: ekranın gerçek taban kutu genişliği — komşu pencerelerin
+   * parça sayısına göre genişliğini (`windowWidthUnits`) hesaplayıp yeni
+   * pencerenin konumunu bulmak için. Store dp sabiti tutmaz, çağıran verir.
+   */
+  addWindow: (baseBoxDp: number) => void;
+  /** Tuvalde bir pencereye dokununca onu seçer (G5a, contract §7g). */
+  selectWindow: (id: string | null) => void;
+  /**
+   * Pencereyi siler — içindeki tüm genişlik parçaları, yükseklikler ve ürün
+   * katmanları onunla birlikte gider (G10c, contract §7m).
+   * Önceki Faz 0'da pencere silme hiç yoktu; sağ panelin başlık satırındaki
+   * çöp kutusu düğmesi çağırır, tek adımlı `Alert` onayından sonra.
+   *
+   * **Geri alınabilir** — oda içi bir eylem, `mutate()`den geçer (G10b).
+   * Bu yüzden oda silmenin aksine (artık geri alınamıyor, G10c) tek onay
+   * yeterli: yanlış dokunuş "Geri Al" ile telafi edilebiliyor.
+   *
+   * Silinen pencere seçiliyse seçim boşalır. Eşleşen pencere yoksa
+   * sessizce hiçbir şey yapmaz.
+   */
+  removeWindow: (windowId: string) => void;
+  /**
+   * Pencerenin tuvaldeki konumunu yazar (G10f, contract §7m). Sürükleme
+   * sırasında ÇAĞRILMAZ — parmak hareketi yerel `Animated` değerde tutulur;
+   * parmak kalkınca **tek** çağrı yapılır (bkz. `useCanvasViewport`).
+   * Aynı konuma "taşımak" no-op'tur (`mutate()`in referans kontrolü zaten
+   * bunu sağlıyor, ekstra kontrol gerekmez). Eşleşen pencere yoksa sessizce
+   * hiçbir şey yapmaz.
+   */
+  moveWindow: (windowId: string, position: CanvasPosition) => void;
+  /**
+   * Bir genişlik parçasının değerini yazar (F0-7, contract §7f — tuş
+   * takımının `Tamam`/`Sil` tuşları çağırır). `width: null` alan
+   * boşaltmak için de kullanılır (`Sil`); `0` bir ölçü değildir, bu yol
+   * `Measurement` tipini korur, ham sıfır yazmaz. Eşleşen pencere/parça
+   * yoksa sessizce hiçbir şey yapmaz.
+   */
+  setSegmentWidth: (windowId: string, segmentId: string, width: Measurement) => void;
+  /**
+   * Pencerenin sol ya da sağ YÜKSEKLİĞİNİ yazar (F0-4, F0-7, Ölçü Modeli v2
+   * §3d). `setSegmentWidth`'in yükseklik ikizi; aynı şekilde `null` alanı
+   * boşaltmak için kullanılır. Aynı değeri tekrar yazmak geçmişe girmez.
+   */
+  setWindowHeight: (windowId: string, side: CurtainSide, height: Measurement) => void;
+  /**
+   * Pencerenin SONUNA yeni bir genişlik parçası ekler (F0-3, §3c) — sağ
+   * panelin "+ Duvar" / "+ Cam" düğmeleri çağırır. Parça `width: null` doğar (F0-6).
+   */
+  addSegment: (windowId: string, kind: SegmentKind) => void;
+  /**
+   * Parçanın tipini çevirir (`wall` ↔ `glass`, §3c) — yanlış eklenen parçayı
+   * silip yeniden eklemek gerekmesin. Genişlik korunur; aynı tip verilirse no-op.
+   */
+  setSegmentKind: (windowId: string, segmentId: string, kind: SegmentKind) => void;
+  /** Bir genişlik parçasını siler. Son parça da silinebilir — parçasız pencere geçerlidir. */
+  removeSegment: (windowId: string, segmentId: string) => void;
+  /** Parçayı bir yukarı taşır. İlk parçadaysa hiçbir şey yapmaz. */
+  moveSegmentUp: (windowId: string, segmentId: string) => void;
+  /** Parçayı bir aşağı taşır. Son parçadaysa hiçbir şey yapmaz. */
+  moveSegmentDown: (windowId: string, segmentId: string) => void;
+  /**
+   * Pencereye tül ekler (§2a/2): pencere başına en fazla bir. Zaten varsa
+   * SESSİZCE yok sayılır ve geçmişe girmez (arayüz zaten pasif gösterir).
+   */
+  addTul: (windowId: string) => void;
+  /**
+   * Pencereye fon ekler (§2a/3): her taraftan en fazla bir. Dolu tarafa
+   * çağrı sessizce yok sayılır, geçmişe girmez. Fon `null` ölçülerle ve
+   * rüstiksiz doğar.
+   */
+  addFon: (windowId: string, side: CurtainSide) => void;
+  /**
+   * Stor / jaluzi / plise ekler; her zaman sona (§2a/4), eklenme sırası çizim
+   * sırasıdır. Camı store seçer (`nextMechanicalSegmentId`, §3i-E2): arayüz cam bilmez.
+   */
+  addMechanical: (windowId: string, type: MechanicalProductType) => void;
+  /**
+   * "Boş camların hepsine" (§3j/3): o türden mekaniği olmayan her cama soldan
+   * sağa birer mekanik, tek geçmiş adımı. Boş cam yoksa (cam yokken de)
+   * sessizce yok sayılır, geçmişe girmez.
+   */
+  addMechanicalToEmptyGlasses: (windowId: string, type: MechanicalProductType) => void;
+  /**
+   * Mekaniği bir cama bağlar (§3i-E2, §3j/4). Mekanik olmayan katman, bu
+   * penceredeki `glass` olmayan parça, `null` (cam yokken zaten `null`; cam
+   * varken geçersiz) ya da değişmeyen değer sessizce yok sayılır, geçmişe girmez.
+   */
+  setMechanicalSegment: (windowId: string, layerId: string, segmentId: string | null) => void;
+  /**
+   * Bir ürünün (fon, mekanik, tül) genişlik/yüksekliğini yazar (§3g-2/1 — sağ
+   * paneldeki çip çağırır). `null` alanı boşaltır. Tülün ölçüsü isteğe bağlı
+   * (§3g-4/1); eksik sayımına girmez.
+   */
+  setProductSize: (windowId: string, layerId: string, axis: 'width' | 'height', value: Measurement) => void;
+  /**
+   * Pencereye, parçaya ya da ürüne not yazar (§3h). Normalizasyon BURADA
+   * (`normalizeOptionalText`): boş ya da yalnız boşluk `null` olur, `""`
+   * saklanmaz — çağıran taraf düşünmez. Değişmeyen metin (ya da hedef
+   * bulunamazsa) hiçbir şey yapmaz ve geçmişe girmez; ekleme, değiştirme ve
+   * silme geri al / ileri al'a girer.
+   */
+  setNote: (windowId: string, target: NoteTarget, text: string) => void;
+  /**
+   * Açık not penceresinin hedefi (§3h) — yalnız arayüz durumu: geri al
+   * geçmişine ve sipariş verisine girmez. Tuvaldeki "!" işareti ve sağ
+   * paneldeki ⋮ menüsü ikisi de bunu açar; `NoteSheet` tek yerde (ekran
+   * kökünde) render edilir.
+   */
+  editingNote: { windowId: string; target: NoteTarget } | null;
+  openNote: (windowId: string, target: NoteTarget) => void;
+  closeNote: () => void;
+  /** Fonun rüstiğini açar/kapatır (§3f). Yalnız fonda anlamlı; diğer katmanlarda yok sayılır. */
+  toggleRustik: (windowId: string, layerId: string) => void;
+  /** Ürün katmanını siler. */
+  removeProductLayer: (windowId: string, layerId: string) => void;
+  /**
+   * Oda id'sine göre geri/ileri yığınları (G10b). UI düğmelerin etkinliğini
+   * **seçili odanın** yığınından okur: `historyByRoom[selectedRoomId]?.past.length > 0`
+   * — oda seçili değilse ikisi de pasif (`CanvasHeader`).
+   */
+  historyByRoom: Record<string, RoomHistory>;
+  /**
+   * Seçili odadaki son değişikliği geri alır. Oda seçili değilse ya da o
+   * odanın geçmişi boşsa hiçbir şey yapmaz. Başka bir odanın geçmişine
+   * dokunmaz (contract §7m: "A odasında geri al, B odasındaki değişikliği
+   * asla geri almaz").
+   */
+  undo: () => void;
+  /** Seçili odada geri alınan son değişikliği tekrar uygular. İleri yığını boşsa hiçbir şey yapmaz. */
+  redo: () => void;
+  /**
+   * Açılışta veritabanından yüklenen siparişleri store'a koyar (Kalıcılık
+   * contract §4). Geçmiş yığınına GİRMEZ; seçimleri (`selectedOrderId`,
+   * `selectedRoomId`, `selectedWindowId`) ve bütün oda geçmişlerini (K6)
+   * sıfırlar, açık satır içi/not düzenlemelerini kapatır. Yazım üretmez.
+   */
+  hydrateOrders: (orders: Order[]) => void;
+  /**
+   * Verilen siparişleri arşivler: `archivedAt = at` (Kalıcılık K5, silme
+   * DEĞİL). Zaten arşivli siparişin damgası değişmez; bilinmeyen id yok
+   * sayılır. Ekranlar müşteri arşivi için bunu değil `archiveCustomer`i
+   * çağırır (müşteri + siparişler tek yerden).
+   */
+  archiveOrders: (ids: readonly string[], at: string) => void;
+}
+
+/** Slice fabrikalarına verilen ortak bağlam: ham `set`/`get` ve geçmişe yazan `mutate` (kökte tanımlı). */
+export interface StoreContext {
+  set: StoreApi<MeasurementStore>['setState'];
+  get: StoreApi<MeasurementStore>['getState'];
+  mutate: (updater: (state: MeasurementStore) => Partial<MeasurementStore>) => void;
+}
