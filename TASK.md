@@ -872,10 +872,10 @@ Contract: `contracts/KALICILIK_SQLITE_CONTRACT.md`. Her turda: tsc temiz · jest
 
 ## Tur S2 — Bağlama (contract §4, §6a, K10)
 
-- [ ] `hydrate` eylemleri (geçmişe girmez, seçimi sıfırlar) · `startPersistence` (idempotent) · `usePersistenceGate`
-- [ ] UI-only değişiklikte SQL'e dokunulmuyor (referans kontrolü), testli
-- [ ] `_layout` kapısı; "Kaydedilemedi" uyarısı (bir kez); "Kayıtlar açılamadı." ekranı
-- [ ] Emülatör: veri gir → `am force-stop` → aç → yerinde
+- [x] `hydrate` eylemleri (geçmişe girmez, seçimi sıfırlar) · `startPersistence` (idempotent) · `usePersistenceGate`
+- [x] UI-only değişiklikte SQL'e dokunulmuyor (referans kontrolü), testli
+- [x] `_layout` kapısı; "Kaydedilemedi" uyarısı (bir kez); "Kayıtlar açılamadı." ekranı
+- [x] Emülatör: veri gir → `am force-stop` → aç → yerinde
 
 ## Tur S3 — Route (contract §6b)
 

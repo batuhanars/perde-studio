@@ -17,6 +17,9 @@ import { StatusBar } from 'expo-status-bar';
 import { View } from 'react-native';
 import { SafeAreaProvider } from 'react-native-safe-area-context';
 
+import { AppText } from '../src/components/ui/AppText';
+import { usePersistenceGate } from '../src/persistence/usePersistenceGate';
+
 /**
  * Kök layout — Tur 0'da `App.tsx`'ten taşındı (contract §5, Sipariş Akışı).
  * `expo-router/entry` artık `package.json`'daki `main`; bu dosya her route'un
@@ -26,6 +29,9 @@ import { SafeAreaProvider } from 'react-native-safe-area-context';
  * render edilmez (FAZ0 §4). `useFonts` false döndürdüğü sürece boş bir zemin
  * gösterilir, `<Stack>` hiç mount olmaz — Tur 1b'den beri birden çok route
  * (müşteri listesi/detayı, ölçü ekranı) var, kural hepsi için aynı.
+ *
+ * Kalıcılık kapısı (`usePersistenceGate`) da aynı kuralla: veri yüklenip
+ * hydrate edilene kadar `<Stack>` mount edilmez (Kalıcılık contract §6a).
  *
  * `headerShown: false`: Faz 0'da navigator yoktu, dolayısıyla varsayılan
  * başlık çubuğu da yoktu. Ölçü Ekranı'nın kendi `TopBar`'ı var; router'ın
@@ -52,8 +58,25 @@ export default function RootLayout() {
     BarlowSemiCondensed_600SemiBold,
     BarlowSemiCondensed_700Bold,
   });
+  const gate = usePersistenceGate();
 
-  if (!fontsLoaded) {
+  if (typeof gate === 'object') {
+    // Kalıcılık kapısı (Kalıcılık contract K10, §6a): veritabanı açılamazsa
+    // store'lar BOŞ başlatılmaz — boş liste gören usta "her şey silindi" sanır.
+    // Fontlar henüz yüklenmemiş olabilir: yazı sistem fontuyla çıkar, sorun değil.
+    return (
+      <SafeAreaProvider>
+        <View className="flex-1 items-center justify-center bg-page px-8">
+          <AppText variant="title">Kayıtlar açılamadı.</AppText>
+          <AppText variant="subtitle" className="mt-3 text-center text-xs">
+            {gate.error instanceof Error ? gate.error.message : String(gate.error)}
+          </AppText>
+        </View>
+      </SafeAreaProvider>
+    );
+  }
+
+  if (!fontsLoaded || gate !== 'ready') {
     return (
       <SafeAreaProvider>
         <View className="flex-1 bg-page" />

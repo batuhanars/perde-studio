@@ -328,6 +328,13 @@ interface MeasurementStore {
   undo: () => void;
   /** Seçili odada geri alınan son değişikliği tekrar uygular. İleri yığını boşsa hiçbir şey yapmaz. */
   redo: () => void;
+  /**
+   * Açılışta veritabanından yüklenen siparişleri store'a koyar (Kalıcılık
+   * contract §4). Geçmiş yığınına GİRMEZ; seçimleri (`selectedOrderId`,
+   * `selectedRoomId`, `selectedWindowId`) ve bütün oda geçmişlerini (K6)
+   * sıfırlar, açık satır içi/not düzenlemelerini kapatır. Yazım üretmez.
+   */
+  hydrateOrders: (orders: Order[]) => void;
 }
 
 /**
@@ -1094,5 +1101,19 @@ export const useMeasurementStore = create<MeasurementStore>((set, get) => {
         },
       };
     }),
+
+    hydrateOrders: (orders) =>
+      set({
+        orders,
+        selectedOrderId: null,
+        rooms: [],
+        selectedRoomId: null,
+        selectedWindowId: null,
+        historyByRoom: {},
+        editingNote: null,
+        editingRoomId: null,
+        editingRoomDraft: '',
+        editingRoomSelectAll: false,
+      }),
   };
 });

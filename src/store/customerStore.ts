@@ -30,6 +30,12 @@ interface CustomerStore {
    * (sınır durumu: silinmiş/hiç var olmamış müşteri).
    */
   updateCustomer: (id: string, input: NewCustomerInput) => boolean;
+  /**
+   * Açılışta veritabanından yüklenen müşterileri store'a koyar (Kalıcılık
+   * contract §4). Kullanıcı eylemi değil: yazım üretmez (kalıcılık katmanı
+   * son yazılmış durumu aynı diziye kurar, abonelik hydrate'ten SONRA açılır).
+   */
+  hydrateCustomers: (customers: Customer[]) => void;
 }
 
 export const useCustomerStore = create<CustomerStore>((set, get) => ({
@@ -73,4 +79,6 @@ export const useCustomerStore = create<CustomerStore>((set, get) => ({
     }));
     return true;
   },
+
+  hydrateCustomers: (customers) => set({ customers }),
 }));
