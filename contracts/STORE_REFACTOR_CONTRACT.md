@@ -94,7 +94,11 @@ export function createWindowActions(ctx: StoreContext): Pick<MeasurementStore, '
   gibi store üzerinden çağırır, dosyayı import ederek değil.
 
 **Eşikler:** Yeni dosyaların hiçbiri 300 satırı geçmez (`wc -l`). Kök dosya
-150 satırı geçmez. Geçen olursa dur, PM'e dön; dosyayı bölmek için yeni bir
+150 satırı geçmez. **İstisna (PM, 2026-10-09, dev'in durup sorduğu nokta):**
+`types.ts` 360 satıra kadar. Arayüzün JSDoc'lu hâli tek başına ~304 satır;
+JSDoc kısaltılmaz (§1), arayüz de bölünmez. Gerekçe: vault eşiği "sezgi
+tetikleyici", karışık sorumluluk sinyali. `types.ts` tek sorumluluklu bir
+bildirim dosyası, uzunluğu davranış sözleşmesi yorumlarından geliyor. Geçen olursa dur, PM'e dön; dosyayı bölmek için yeni bir
 bölüm uydurma.
 
 ## 3. İzin verilen tek sadeleştirme
