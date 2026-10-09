@@ -39,6 +39,12 @@ export const ORDER_ROOM_COLUMN_WIDTH = 130;
 export const ORDER_STATUS_COLUMN_WIDTH = 190;
 
 /**
+ * ⋮ (Arşivle) sütunu — FAZ0'ın dokunma hedefi kuralı: 44pt (`TOUCH.rowMin`
+ * ile aynı değer; Kalıcılık contract §6c). Elle piksel verilmez, buradan gelir.
+ */
+export const ORDER_MORE_COLUMN_WIDTH = 44;
+
+/**
  * Özet sütununun altına inemeyeceği genişlik — contract'ta sayı yok, DEV
  * kararı. Kısa bir özet metninin ("— " ya da "N pencere") en azından tek
  * satırda okunabilir kalması için taban.
@@ -54,7 +60,11 @@ export const ORDER_SUMMARY_MIN_WIDTH = 160;
 export const ORDER_ROW_HORIZONTAL_PADDING = 18;
 
 const FIXED_COLUMNS_WIDTH =
-  ORDER_NUMBER_COLUMN_WIDTH + ORDER_DATE_COLUMN_WIDTH + ORDER_ROOM_COLUMN_WIDTH + ORDER_STATUS_COLUMN_WIDTH;
+  ORDER_NUMBER_COLUMN_WIDTH +
+  ORDER_DATE_COLUMN_WIDTH +
+  ORDER_ROOM_COLUMN_WIDTH +
+  ORDER_STATUS_COLUMN_WIDTH +
+  ORDER_MORE_COLUMN_WIDTH;
 
 /**
  * "Özet" sütununun genişliğini kapsayıcının ÖLÇÜLEN genişliğinden hesaplar.

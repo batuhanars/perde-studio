@@ -3,7 +3,6 @@ import { Keyboard, Modal, Pressable, ScrollView, TextInput, useWindowDimensions,
 
 import { AppText } from '../../../components/ui/AppText';
 import { MaterialIcons } from '../../../components/ui/Icon';
-import { normalizeOptionalText } from '../../../lib/text';
 // Ölçü ekranının odak mekaniği (G10i-2/G10l-1, contract §7m) — aynen
 // yeniden kullanılıyor, kopyası yazılmadı (contract §7a-4 madde 4: "o turda
 // bulunan çözümü kullan"). Ekran-klasörleri arası bu import bilinçli: hook
@@ -12,6 +11,7 @@ import { normalizeOptionalText } from '../../../lib/text';
 // çıkarsa `src/hooks/`e taşınması PM'in kararı.
 import { useInlineTextEdit } from '../../measurement/hooks/useInlineTextEdit';
 import type { Customer } from '../../../domain/customer';
+import { isCustomerInputComplete } from '../../../domain/customer';
 import { useCustomerStore } from '../../../store/customerStore';
 import { clampWidth, LAYOUT, TOUCH } from '../../../theme/layout';
 
@@ -200,7 +200,8 @@ export function NewCustomerBox({ visible, onClose, customer = null, onSaved }: N
     };
   }, []);
 
-  const canSave = normalizeOptionalText(name) !== null;
+  // Ad + telefon + adres zorunlu (Sipariş Akışı §14, contract §6d).
+  const canSave = isCustomerInputComplete({ name, phone, address });
 
   function resetAndClose() {
     setName('');

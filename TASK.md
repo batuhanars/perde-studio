@@ -884,10 +884,10 @@ Contract: `contracts/KALICILIK_SQLITE_CONTRACT.md`. Her turda: tsc temiz · jest
 
 ## Tur S4 — Arşivleme + zorunlu alanlar (contract §6c, §6d)
 
-- [ ] Müşteri ⋮ "Arşivle" + iki adımlı onay (sayılı metin, "Geri alınamaz" yok); müşteri + aktif siparişlere aynı `archived_at`, tek yerden
-- [ ] Sipariş satırı ⋮ (44pt, `orderTableLayout`) "Arşivle" + onay; ⋮ satırın `onPress`ini tetiklemiyor
-- [ ] Arşivliler liste/arama/"Bu ay"/sayı/son tarih/tabloda yok; `nextOrderNumber` sayıyor
-- [ ] Ad + telefon + adres boşken Kaydet pasif (yeni ve düzenleme); store da reddediyor
+- [x] Müşteri ⋮ "Arşivle" + iki adımlı onay (sayılı metin, "Geri alınamaz" yok); müşteri + aktif siparişlere aynı `archived_at`, tek yerden
+- [x] Sipariş satırı ⋮ (44pt, `orderTableLayout`) "Arşivle" + onay; ⋮ satırın `onPress`ini tetiklemiyor
+- [x] Arşivliler liste/arama/"Bu ay"/sayı/son tarih/tabloda yok; `nextOrderNumber` sayıyor
+- [x] Ad + telefon + adres boşken Kaydet pasif (yeni ve düzenleme); store da reddediyor
 
 ## Bitiş — PM cihazda (contract §8, 12 adım + soğuk açılış ölçümü)
 

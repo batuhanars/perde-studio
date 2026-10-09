@@ -1,12 +1,16 @@
-import { useState } from 'react';
+import { useRef, useState } from 'react';
 import { type LayoutChangeEvent, Pressable, View } from 'react-native';
 
+import { ActionMenu } from '../../../components/shared/ActionMenu';
+import type { Rect } from '../../../components/shared/keypadPosition';
 import { AppText } from '../../../components/ui/AppText';
+import { MaterialIcons } from '../../../components/ui/Icon';
 import { formatOrderDate, formatOrderNumber, orderSummary } from '../../../domain/order';
 import type { Order } from '../../../domain/order';
 import { OrderStatusBadge } from './OrderStatusBadge';
 import {
   computeOrderSummaryColumnWidth,
+  ORDER_MORE_COLUMN_WIDTH,
   ORDER_DATE_COLUMN_WIDTH,
   ORDER_NUMBER_COLUMN_WIDTH,
   ORDER_ROOM_COLUMN_WIDTH,
@@ -17,6 +21,32 @@ interface OrderTableProps {
   orders: Order[];
   /** Bir satıra dokununca (contract §7b: "tamamı dokunulabilir → o siparişin ölçü ekranını açar"). */
   onPressOrder: (orderId: string) => void;
+  /** ⋮ → "Arşivle" (Kalıcılık contract §6c); onay çağıranda. */
+  onArchiveOrder: (orderId: string) => void;
+}
+
+interface OrderMoreButtonProps {
+  orderLabel: string;
+  onOpen: (anchor: Rect) => void;
+}
+
+/**
+ * Satır sonundaki ⋮ (44pt, `ORDER_MORE_COLUMN_WIDTH`). İç içe `Pressable`:
+ * dokunuşu bu düğme yutar, satırın `onPress`i (ölçüye git) TETİKLENMEZ.
+ */
+function OrderMoreButton({ orderLabel, onOpen }: OrderMoreButtonProps) {
+  const ref = useRef<View>(null);
+  return (
+    <Pressable
+      ref={ref}
+      onPress={() => ref.current?.measureInWindow((x, y, width, height) => onOpen({ x, y, width, height }))}
+      accessibilityLabel={`${orderLabel} seçenekleri`}
+      className="items-center justify-center rounded-full"
+      style={{ width: ORDER_MORE_COLUMN_WIDTH, height: ORDER_MORE_COLUMN_WIDTH }}
+    >
+      <MaterialIcons name="more-vert" size={20} className="text-text-muted" />
+    </Pressable>
+  );
 }
 
 /**
@@ -30,8 +60,9 @@ interface OrderTableProps {
  * **"Tutar" sütunu YOK** (contract §2/1) — tasarımın altı sütunu beşe indi.
  * **Özet metni saf `orderSummary`den gelir**, burada elle birleştirilmez.
  */
-export function OrderTable({ orders, onPressOrder }: OrderTableProps) {
+export function OrderTable({ orders, onPressOrder, onArchiveOrder }: OrderTableProps) {
   const [containerWidth, setContainerWidth] = useState(0);
+  const [menu, setMenu] = useState<{ orderId: string; anchor: Rect } | null>(null);
   const summaryWidth = computeOrderSummaryColumnWidth(containerWidth);
 
   function handleLayout(event: LayoutChangeEvent) {
@@ -56,6 +87,7 @@ export function OrderTable({ orders, onPressOrder }: OrderTableProps) {
         <AppText variant="label" className="font-sans-bold" style={{ width: ORDER_STATUS_COLUMN_WIDTH }}>
           Durum
         </AppText>
+        <View style={{ width: ORDER_MORE_COLUMN_WIDTH }} />
       </View>
 
       {orders.map((order) => (
@@ -98,8 +130,30 @@ export function OrderTable({ orders, onPressOrder }: OrderTableProps) {
           <View style={{ width: ORDER_STATUS_COLUMN_WIDTH }}>
             <OrderStatusBadge status={order.status} />
           </View>
+          <OrderMoreButton
+            orderLabel={`Sipariş ${formatOrderNumber(order.number)}`}
+            onOpen={(anchor) => setMenu({ orderId: order.id, anchor })}
+          />
         </Pressable>
       ))}
+
+      {menu && (
+        <ActionMenu
+          anchorRect={menu.anchor}
+          rows={[
+            {
+              label: 'Arşivle',
+              icon: 'archive',
+              onPress: () => {
+                const orderId = menu.orderId;
+                setMenu(null);
+                onArchiveOrder(orderId);
+              },
+            },
+          ]}
+          onClose={() => setMenu(null)}
+        />
+      )}
     </View>
   );
 }

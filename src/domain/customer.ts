@@ -7,17 +7,17 @@
  * diğer domain dosyaları (`template.ts`, `product.ts`, `mark.ts`) gibi.
  */
 
-import { toTurkishUpperCase } from '../lib/text';
+import { normalizeOptionalText, toTurkishUpperCase } from '../lib/text';
 
 /**
  * Müşteri (F1-1). `id` kimlik — RAM'de üretilir, kalıcılık gelince
  * (Faz 1'in başka bir turu) aynı kalır.
  *
  * `phone`/`address` `null` olabilir: CLAUDE.md kural 1'in aynısı — boş alan
- * `null`dur, `""` değil. Tur 1a'da adres app seviyesinde zorunlu tutulmaz
- * (contract §7a-3: "usta sahada müşteriyi hızlı açıp adresi sonra
- * yazabilmeli"). NOT: Kalıcılık turunda (S4, contract §6d) ad + telefon +
- * adres uygulamada zorunlu olacak; bu not o tur güncellenir.
+ * `null`dur, `""` değil. Ad + telefon + adres YENİ GİRİŞTE uygulamada
+ * zorunludur (Sipariş Akışı §14, Kalıcılık contract §6d: `isCustomerInputComplete`,
+ * store da reddeder). Veri modelinde nullable kalır: eski/yüklenen kayıtta
+ * boş alan reddedilmez, ekranda "—" ve pasif Ara/Konum olarak görünür.
  */
 export interface Customer {
   id: string;
@@ -32,6 +32,20 @@ export interface Customer {
    * arşivlenince aktif siparişlerine aynı değer yazılır (§6c).
    */
   archivedAt: string | null;
+}
+
+/**
+ * Müşteri girişi tamam mı (Sipariş Akışı §14, Kalıcılık contract §6d): ad,
+ * telefon ve adres — üçü de kırpma sonrası dolu olmalı. "Yeni Müşteri" /
+ * düzenleme kutusunun `Kaydet` durumu ve store'un reddi bu tek kuralı
+ * kullanır. Telefon biçimi doğrulanmaz (§14/4), yalnız boş olamaz.
+ */
+export function isCustomerInputComplete(input: { name: string; phone: string; address: string }): boolean {
+  return (
+    normalizeOptionalText(input.name) !== null &&
+    normalizeOptionalText(input.phone) !== null &&
+    normalizeOptionalText(input.address) !== null
+  );
 }
 
 /** Kayıt arşivli mi (Kalıcılık contract §5). Müşteri ve sipariş için ortak. */

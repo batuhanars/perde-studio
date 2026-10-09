@@ -15,6 +15,8 @@ interface CustomerOrdersSectionProps {
   onPressOrder: (orderId: string) => void;
   /** "+ Yeni Sipariş" — hem boş durumdaki kesikli düğme hem (Tur 1c'de) üst şeritteki düğmeyle aynı davranış (contract §7c). */
   onAddOrder: () => void;
+  /** Sipariş satırı ⋮ → "Arşivle" (Kalıcılık contract §6c); onay çağıranda. */
+  onArchiveOrder: (orderId: string) => void;
 }
 
 /**
@@ -33,7 +35,7 @@ interface CustomerOrdersSectionProps {
  * Sipariş" — `EmptyCustomersState`in aynı görsel dili (kesikli kenarlık,
  * `MaterialIcons` `add`).
  */
-export function CustomerOrdersSection({ orders, onPressOrder, onAddOrder }: CustomerOrdersSectionProps) {
+export function CustomerOrdersSection({ orders, onPressOrder, onAddOrder, onArchiveOrder }: CustomerOrdersSectionProps) {
   const lastOrderDate = mostRecentOrderDate(orders);
 
   return (
@@ -69,7 +71,7 @@ export function CustomerOrdersSection({ orders, onPressOrder, onAddOrder }: Cust
           </Pressable>
         </View>
       ) : (
-        <OrderTable orders={orders} onPressOrder={onPressOrder} />
+        <OrderTable orders={orders} onPressOrder={onPressOrder} onArchiveOrder={onArchiveOrder} />
       )}
     </View>
   );

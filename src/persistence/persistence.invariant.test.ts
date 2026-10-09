@@ -123,7 +123,7 @@ describe('ana invariant: her store eyleminden sonra loadAll(flush) === store', (
       { name: 'geri al (yine dirilir)', run: () => { ms().undo(); } },
       { name: 'pencere taşı (geri alınmış pencere)', run: () => { ms().moveWindow(w1, { x: 0.5, y: 2 }); } },
       { name: 'oda 2 seç, pencere ekle', run: () => { ms().selectRoom(room2); ms().addWindow(BOX); } },
-      { name: 'müşteri bilgisi düzenle', run: () => { cs().updateCustomer(customerId, { name: 'Ayşe Yıldız', phone: '0533', address: '' }); } },
+      { name: 'müşteri bilgisi düzenle', run: () => { cs().updateCustomer(customerId, { name: 'Ayşe Yıldız', phone: '0533', address: 'Moda' }); } },
       { name: 'oda 1 SİL (altındaki her şey)', run: () => { ms().removeRoom(room1); } },
       { name: 'ikinci sipariş', run: () => { ms().createOrder(customerId); } },
       { name: 'ikinci siparişe oda', run: () => { ms().addRoom(); } },

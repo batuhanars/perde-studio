@@ -1,8 +1,10 @@
 import { useFocusEffect, useRouter } from 'expo-router';
 import { useCallback, useRef, useState } from 'react';
-import { ScrollView, View } from 'react-native';
+import { Alert, ScrollView, View } from 'react-native';
 
 import { AppText } from '../../components/ui/AppText';
+import { activeOrders, formatOrderNumber } from '../../domain/order';
+import { archiveCustomer } from '../../store/archiveCustomer';
 import { useCustomerStore } from '../../store/customerStore';
 import { useMeasurementStore } from '../../store/measurementStore';
 import { CustomerDetailTopBar } from './components/CustomerDetailTopBar';
@@ -50,7 +52,10 @@ interface CustomerDetailScreenProps {
  */
 export function CustomerDetailScreen({ customerId }: CustomerDetailScreenProps) {
   const router = useRouter();
-  const customer = useCustomerStore((state) => state.customers.find((item) => item.id === customerId) ?? null);
+  const foundCustomer = useCustomerStore((state) => state.customers.find((item) => item.id === customerId) ?? null);
+  // Arşivli müşteri "yok" gibi davranır (Kalıcılık contract §5): derin
+  // bağlantı ya da arşivleme sonrası kısa bir kare için aynı mesaj.
+  const customer = foundCustomer !== null && foundCustomer.archivedAt === null ? foundCustomer : null;
   // Selector'ın kendisi YENİ bir dizi ÜRETMEZ (`state.orders`, stabil
   // referans) — filtreleme render gövdesinde yapılıyor. Aksi hâlde
   // (`state.orders.filter(...)` doğrudan selector içinde) her çağrıda yeni
@@ -58,8 +63,11 @@ export function CustomerDetailScreen({ customerId }: CustomerDetailScreenProps) 
   // olduğu için `getSnapshot` her seferinde farklı bir referans görünce
   // React "Maximum update depth exceeded" ile sonsuz render döngüsüne
   // giriyor (cihazda görüldü, bu dosyanın ilk sürümünde) — kök neden bu.
-  const orders = useMeasurementStore((state) => state.orders).filter((order) => order.customerId === customerId);
+  const orders = activeOrders(
+    useMeasurementStore((state) => state.orders).filter((order) => order.customerId === customerId)
+  );
   const createOrder = useMeasurementStore((state) => state.createOrder);
+  const archiveOrders = useMeasurementStore((state) => state.archiveOrders);
   const [editOpen, setEditOpen] = useState(false);
   const hasCreatedOrderRef = useRef(false);
 
@@ -85,6 +93,32 @@ export function CustomerDetailScreen({ customerId }: CustomerDetailScreenProps) 
     router.push(`/orders/${orderId}/measurement`);
   }
 
+  function handleArchiveCustomer() {
+    if (customer === null) return;
+    // İki adımlı onay (Kalıcılık contract §6c); "Geri alınamaz" YAZILMAZ —
+    // arşivleme geri alınabilir (§13/4).
+    const subject = orders.length > 0 ? `${customer.name} ve ${orders.length} siparişi` : customer.name;
+    Alert.alert('Müşteri arşivlensin mi?', `${subject} arşivlenir. Listeden kalkar, kaydı durur.`, [
+      { text: 'Vazgeç', style: 'cancel' },
+      {
+        text: 'Arşivle',
+        onPress: () => {
+          archiveCustomer(customer.id);
+          router.back();
+        },
+      },
+    ]);
+  }
+
+  function handleArchiveOrder(orderId: string) {
+    const order = orders.find((candidate) => candidate.id === orderId);
+    if (order === undefined) return;
+    Alert.alert('Sipariş arşivlensin mi?', `Sipariş ${formatOrderNumber(order.number)} arşivlenir. Listeden kalkar, kaydı durur.`, [
+      { text: 'Vazgeç', style: 'cancel' },
+      { text: 'Arşivle', onPress: () => archiveOrders([order.id], new Date().toISOString()) },
+    ]);
+  }
+
   if (customer === null) {
     return (
       <View className="flex-1">
@@ -103,8 +137,13 @@ export function CustomerDetailScreen({ customerId }: CustomerDetailScreenProps) 
       <CustomerDetailTopBar customerName={customer.name} onBack={goBack} onAddOrder={handleAddOrder} />
 
       <ScrollView className="flex-1">
-        <CustomerInfoCard customer={customer} onEdit={() => setEditOpen(true)} />
-        <CustomerOrdersSection orders={orders} onPressOrder={goToOrder} onAddOrder={handleAddOrder} />
+        <CustomerInfoCard customer={customer} onEdit={() => setEditOpen(true)} onArchive={handleArchiveCustomer} />
+        <CustomerOrdersSection
+          orders={orders}
+          onPressOrder={goToOrder}
+          onAddOrder={handleAddOrder}
+          onArchiveOrder={handleArchiveOrder}
+        />
       </ScrollView>
 
       <NewCustomerBox visible={editOpen} onClose={() => setEditOpen(false)} customer={customer} />

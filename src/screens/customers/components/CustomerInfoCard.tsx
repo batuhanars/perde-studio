@@ -20,6 +20,8 @@ interface CustomerInfoCardProps {
   customer: Customer;
   /** ⋮ menüsünden "Bilgileri Düzenle"ye dokununca (contract §7b). */
   onEdit: () => void;
+  /** ⋮ menüsünden "Arşivle"ye dokununca (Kalıcılık contract §6c); onay çağıranda. */
+  onArchive: () => void;
 }
 
 /**
@@ -52,7 +54,7 @@ interface CustomerInfoCardProps {
  * kullanılıyor. Sağ üst köşede, contract bunun tam konumunu tarif etmiyor —
  * dev kararı, PM cihaz doğrulamasında bu konuma bir düzeltme istemedi.
  */
-export function CustomerInfoCard({ customer, onEdit }: CustomerInfoCardProps) {
+export function CustomerInfoCard({ customer, onEdit, onArchive }: CustomerInfoCardProps) {
   const moreButtonRef = useRef<View>(null);
   const [menuAnchor, setMenuAnchor] = useState<Rect | null>(null);
   const [rowWidth, setRowWidth] = useState(0);
@@ -72,6 +74,11 @@ export function CustomerInfoCard({ customer, onEdit }: CustomerInfoCardProps) {
   function handleEditFromMenu() {
     setMenuAnchor(null);
     onEdit();
+  }
+
+  function handleArchiveFromMenu() {
+    setMenuAnchor(null);
+    onArchive();
   }
 
   return (
@@ -138,7 +145,10 @@ export function CustomerInfoCard({ customer, onEdit }: CustomerInfoCardProps) {
       {menuAnchor && (
         <ActionMenu
           anchorRect={menuAnchor}
-          rows={[{ label: 'Bilgileri Düzenle', icon: 'edit', onPress: handleEditFromMenu }]}
+          rows={[
+            { label: 'Bilgileri Düzenle', icon: 'edit', onPress: handleEditFromMenu },
+            { label: 'Arşivle', icon: 'archive', onPress: handleArchiveFromMenu },
+          ]}
           onClose={() => setMenuAnchor(null)}
         />
       )}

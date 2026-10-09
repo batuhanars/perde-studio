@@ -3,7 +3,8 @@ import { useState } from 'react';
 import { View } from 'react-native';
 
 import type { CustomerFilter } from '../../domain/customer';
-import { filterCustomers } from '../../domain/customer';
+import { activeCustomers, filterCustomers } from '../../domain/customer';
+import { activeOrders } from '../../domain/order';
 import { useCustomerStore } from '../../store/customerStore';
 import { useMeasurementStore } from '../../store/measurementStore';
 import { CustomerGrid } from './components/CustomerGrid';
@@ -37,10 +38,12 @@ export function CustomersScreen() {
   const [filter, setFilter] = useState<CustomerFilter>('all');
   const [newCustomerOpen, setNewCustomerOpen] = useState(false);
 
-  const customers = useCustomerStore((state) => state.customers);
+  // Arşivliler store'da durur, ekran süzer (Kalıcılık contract §5). Süzme
+  // selector içinde değil, render gövdesinde (§7c-4 dersi).
+  const customers = activeCustomers(useCustomerStore((state) => state.customers));
   // Stabil selector — `state.orders` doğrudan (contract §7c-4: filtreleme
   // burada değil, `CustomerGrid`in render gövdesinde müşteri başına yapılır).
-  const orders = useMeasurementStore((state) => state.orders);
+  const orders = activeOrders(useMeasurementStore((state) => state.orders));
   const isEmpty = customers.length === 0;
 
   const filteredCustomers = filterCustomers(customers, { query: searchQuery, filter });

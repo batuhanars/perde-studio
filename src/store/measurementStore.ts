@@ -335,6 +335,13 @@ interface MeasurementStore {
    * sıfırlar, açık satır içi/not düzenlemelerini kapatır. Yazım üretmez.
    */
   hydrateOrders: (orders: Order[]) => void;
+  /**
+   * Verilen siparişleri arşivler: `archivedAt = at` (Kalıcılık K5, silme
+   * DEĞİL). Zaten arşivli siparişin damgası değişmez; bilinmeyen id yok
+   * sayılır. Ekranlar müşteri arşivi için bunu değil `archiveCustomer`i
+   * çağırır (müşteri + siparişler tek yerden).
+   */
+  archiveOrders: (ids: readonly string[], at: string) => void;
 }
 
 /**
@@ -1101,6 +1108,16 @@ export const useMeasurementStore = create<MeasurementStore>((set, get) => {
         },
       };
     }),
+
+    archiveOrders: (ids, at) =>
+      set((state) => {
+        const targets = new Set(ids);
+        const shouldChange = (order: Order) => targets.has(order.id) && order.archivedAt === null;
+        if (!state.orders.some(shouldChange)) return {};
+        return {
+          orders: state.orders.map((order) => (shouldChange(order) ? { ...order, archivedAt: at } : order)),
+        };
+      }),
 
     hydrateOrders: (orders) =>
       set({

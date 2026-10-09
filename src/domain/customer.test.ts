@@ -8,6 +8,7 @@ import {
   initialsFromName,
   isArchived,
   isCreatedThisMonth,
+  isCustomerInputComplete,
   matchesCustomerSearch,
   phoneCallUrl,
 } from './customer';
@@ -163,5 +164,22 @@ describe('isArchived / activeCustomers', () => {
     const result = activeCustomers([a, b, c]);
     expect(result).toEqual([a, c]);
     expect(result[0]).toBe(a);
+  });
+});
+
+describe('isCustomerInputComplete', () => {
+  const full = { name: 'Ayşe', phone: '0532', address: 'Moda' };
+
+  it('üç alan da doluysa true', () => {
+    expect(isCustomerInputComplete(full)).toBe(true);
+  });
+
+  it.each(['name', 'phone', 'address'] as const)('%s boşken ya da yalnız boşluksa false', (field) => {
+    expect(isCustomerInputComplete({ ...full, [field]: '' })).toBe(false);
+    expect(isCustomerInputComplete({ ...full, [field]: '   ' })).toBe(false);
+  });
+
+  it('telefon biçimi doğrulanmaz (§14/4)', () => {
+    expect(isCustomerInputComplete({ ...full, phone: 'abc' })).toBe(true);
   });
 });
