@@ -1,0 +1,135 @@
+import type { Customer } from '../domain/customer';
+import type { Order } from '../domain/order';
+import type { Room } from '../domain/types';
+import {
+  customerToRow,
+  flattenOrder,
+  flattenRoom,
+  type TableName,
+  type TableRowEntry,
+  type TableRowMap,
+} from './rows';
+
+export type { TableName };
+
+export type RowOp =
+  | { [T in TableName]: { kind: 'upsert'; table: T; row: TableRowMap[T] } }[TableName]
+  | { kind: 'tombstone'; table: TableName; id: string };
+
+/** Upsert'lerin tablo sırası: ebeveyn önce (FK). Parçalar katmanlardan önce (`segment_id`). */
+const TABLE_ORDER: readonly TableName[] = [
+  'customers',
+  'orders',
+  'rooms',
+  'windows',
+  'width_segments',
+  'product_layers',
+];
+
+function rowsEqual(a: object, b: object): boolean {
+  const left = a as Record<string, unknown>;
+  const right = b as Record<string, unknown>;
+  const keys = Object.keys(left);
+  if (keys.length !== Object.keys(right).length) return false;
+  return keys.every((key) => left[key] === right[key]);
+}
+
+function keyOf(entry: Pick<TableRowEntry, 'table' | 'id'>): string {
+  return `${entry.table}:${entry.id}`;
+}
+
+/**
+ * Önceki ve sonraki satır kümelerinden işlemleri çıkarır: yeni ya da
+ * değişmiş satır -> upsert (tablo sırasıyla, ebeveyn önce); öncekinde olup
+ * sonrakinde olmayan -> tombstone. Kimlik GLOBAL eşleşir (tablo + id): başka
+ * odaya taşınan bir pencere tombstone değil upsert olur.
+ */
+function diffEntries(prev: readonly TableRowEntry[], next: readonly TableRowEntry[]): RowOp[] {
+  const prevByKey = new Map<string, TableRowEntry>();
+  for (const entry of prev) prevByKey.set(keyOf(entry), entry);
+  const nextKeys = new Set<string>();
+
+  const upserts: RowOp[] = [];
+  for (const entry of next) {
+    const key = keyOf(entry);
+    nextKeys.add(key);
+    const before = prevByKey.get(key);
+    if (before === undefined || !rowsEqual(before.row, entry.row)) {
+      upserts.push({ kind: 'upsert', table: entry.table, row: entry.row } as RowOp);
+    }
+  }
+  // Dizi sıralaması kararlı (Node >= 11): tablo içi göreli sıra korunur.
+  upserts.sort((a, b) => TABLE_ORDER.indexOf(a.table) - TABLE_ORDER.indexOf(b.table));
+
+  const tombstones: RowOp[] = [];
+  for (const entry of prev) {
+    if (!nextKeys.has(keyOf(entry))) tombstones.push({ kind: 'tombstone', table: entry.table, id: entry.id });
+  }
+  return [...upserts, ...tombstones];
+}
+
+export function diffCustomers(prev: readonly Customer[], next: readonly Customer[]): RowOp[] {
+  if (prev === next) return [];
+  const toEntries = (customers: readonly Customer[]): TableRowEntry[] =>
+    customers.map((customer) => ({ table: 'customers', id: customer.id, row: customerToRow(customer) }));
+  return diffEntries(toEntries(prev), toEntries(next));
+}
+
+/**
+ * Sipariş ağacı farkı (contract §4). Referans eşitliği yalnız HIZ içindir:
+ * aynı referanslı sipariş ve oda alt ağacına inilmez; doğruluk satır
+ * alanlarının karşılaştırılmasından gelir.
+ *
+ * Aynı referanslı oda iki tarafta da atlanır. Bu güvenli: o odanın
+ * pencereleri iki tarafta da aynı odada, yani başka bir odadan o odaya
+ * "taşınan" bir düğüm olamaz.
+ */
+export function diffOrders(prev: readonly Order[], next: readonly Order[]): RowOp[] {
+  if (prev === next) return [];
+
+  const prevById = new Map(prev.map((order) => [order.id, order]));
+  const nextIds = new Set(next.map((order) => order.id));
+
+  const prevEntries: TableRowEntry[] = [];
+  const nextEntries: TableRowEntry[] = [];
+
+  for (const order of next) {
+    const before = prevById.get(order.id);
+    if (before === order) continue;
+    flattenChangedOrder(before, order, prevEntries, nextEntries);
+  }
+  // Silinen sipariş: kendisi ve bütün torunları (hiçbiri `next`te yok).
+  for (const order of prev) {
+    if (!nextIds.has(order.id)) flattenOrder(order, prevEntries);
+  }
+
+  return diffEntries(prevEntries, nextEntries);
+}
+
+function flattenChangedOrder(
+  before: Order | undefined,
+  order: Order,
+  prevEntries: TableRowEntry[],
+  nextEntries: TableRowEntry[],
+): void {
+  if (before === undefined) {
+    flattenOrder(order, nextEntries);
+    return;
+  }
+
+  const beforeRooms = new Map<string, Room>(before.rooms.map((room) => [room.id, room]));
+  const unchangedRoomIds = new Set<string>();
+  for (const room of order.rooms) {
+    if (beforeRooms.get(room.id) === room) unchangedRoomIds.add(room.id);
+  }
+
+  // Sipariş satırının kendisi, sonra değişen odalar (alt ağaçlarıyla).
+  flattenOrder({ ...before, rooms: [] }, prevEntries);
+  flattenOrder({ ...order, rooms: [] }, nextEntries);
+  for (const room of before.rooms) {
+    if (!unchangedRoomIds.has(room.id)) flattenRoom(room, before.id, prevEntries);
+  }
+  for (const room of order.rooms) {
+    if (!unchangedRoomIds.has(room.id)) flattenRoom(room, order.id, nextEntries);
+  }
+}

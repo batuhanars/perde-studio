@@ -8,6 +8,7 @@
  * hiyerarşisi, kendi dosyasında yaşıyor.
  */
 
+import { isArchived } from './customer';
 import { PRODUCT_TYPES } from './product';
 import type { Room } from './types';
 
@@ -38,7 +39,18 @@ export interface Order {
   deliveryDate: string | null;
   modelNo: string | null;
   note: string | null;
+  /** Arşivlendiği an (ISO), `null` = aktif (Kalıcılık contract §2/K5, §5). Silme değil. */
+  archivedAt: string | null;
   rooms: Room[];
+}
+
+/**
+ * Arşivlenmemiş siparişler (Kalıcılık contract §5). Selector içinde
+ * ÇAĞRILMAZ — bkz. `activeCustomers`. `nextOrderNumber` bunu KULLANMAZ:
+ * numara arşivliler dahil sayılır (K4).
+ */
+export function activeOrders<T extends { archivedAt: string | null }>(orders: readonly T[]): T[] {
+  return orders.filter((order) => !isArchived(order));
 }
 
 /**

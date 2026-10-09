@@ -1,0 +1,102 @@
+import type { Customer } from '../domain/customer';
+import type { Order } from '../domain/order';
+import type { Db } from './db';
+import {
+  rowToCustomer,
+  rowToLayer,
+  rowToOrder,
+  rowToRoom,
+  rowToSegment,
+  rowToWindow,
+  TABLE_COLUMNS,
+  type TableName,
+  type TableRowMap,
+} from './rows';
+
+export interface PersistedState {
+  customers: Customer[];
+  orders: Order[]; // arşivliler dahil
+}
+
+/** Yalnız `deleted = 0` satırlar; `sort_index`i olan tablolar onunla, diğerleri ekleniş sırasıyla. */
+function selectLive<T extends TableName>(db: Db, table: T): TableRowMap[T][] {
+  const columns = TABLE_COLUMNS[table] as readonly string[];
+  const order = columns.includes('sort_index') ? 'sort_index, rowid' : 'rowid';
+  return db.all<TableRowMap[T]>(`SELECT ${columns.join(', ')} FROM ${table} WHERE deleted = 0 ORDER BY ${order}`);
+}
+
+function groupBy<T>(rows: readonly T[], key: (row: T) => string): Map<string, T[]> {
+  const groups = new Map<string, T[]>();
+  for (const row of rows) {
+    const bucket = groups.get(key(row));
+    if (bucket === undefined) groups.set(key(row), [row]);
+    else bucket.push(row);
+  }
+  return groups;
+}
+
+/**
+ * Bütün kayıtları yükler, arşivliler dahil (K4). Ağacı YUKARIDAN AŞAĞI kurar:
+ * ebeveyni yüklenmemiş satır ağaca girmez, sessizce de düşmez; sayısı
+ * `console.warn` ile basılır.
+ */
+export function loadAll(db: Db): PersistedState {
+  const customerRows = selectLive(db, 'customers');
+  const orderRows = selectLive(db, 'orders');
+  const roomRows = selectLive(db, 'rooms');
+  const windowRows = selectLive(db, 'windows');
+  const segmentRows = selectLive(db, 'width_segments');
+  const layerRows = selectLive(db, 'product_layers');
+
+  const customers = customerRows.map(rowToCustomer);
+  const customerIds = new Set(customers.map((customer) => customer.id));
+
+  const roomsByOrder = groupBy(roomRows, (row) => row.order_id);
+  const windowsByRoom = groupBy(windowRows, (row) => row.room_id);
+  const segmentsByWindow = groupBy(segmentRows, (row) => row.window_id);
+  const layersByWindow = groupBy(layerRows, (row) => row.window_id);
+
+  const attached = { orders: 0, rooms: 0, windows: 0, width_segments: 0, product_layers: 0 };
+
+  const orders: Order[] = [];
+  for (const orderRow of orderRows) {
+    if (!customerIds.has(orderRow.customer_id)) continue;
+    attached.orders += 1;
+
+    const rooms = (roomsByOrder.get(orderRow.id) ?? []).map((roomRow) => {
+      attached.rooms += 1;
+      const windows = (windowsByRoom.get(roomRow.id) ?? []).map((windowRow) => {
+        attached.windows += 1;
+        const segments = (segmentsByWindow.get(windowRow.id) ?? []).map((row) => {
+          attached.width_segments += 1;
+          return rowToSegment(row);
+        });
+        const layers = (layersByWindow.get(windowRow.id) ?? []).map((row) => {
+          attached.product_layers += 1;
+          return rowToLayer(row);
+        });
+        return rowToWindow(windowRow, segments, layers);
+      });
+      return rowToRoom(roomRow, windows);
+    });
+    orders.push(rowToOrder(orderRow, rooms));
+  }
+
+  const orphans: [string, number][] = [
+    ['orders', orderRows.length - attached.orders],
+    ['rooms', roomRows.length - attached.rooms],
+    ['windows', windowRows.length - attached.windows],
+    ['width_segments', segmentRows.length - attached.width_segments],
+    ['product_layers', layerRows.length - attached.product_layers],
+  ];
+  const orphanSummary = orphans.filter(([, count]) => count > 0);
+  if (orphanSummary.length > 0) {
+    console.warn(
+      `loadAll: ebeveyni yüklenmeyen satırlar ağaca alınmadı — ${orphanSummary
+        .map(([table, count]) => `${table}: ${count}`)
+        .join(', ')}`,
+    );
+  }
+
+  return { customers, orders };
+}

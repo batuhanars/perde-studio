@@ -1,10 +1,12 @@
 import type { Customer } from './customer';
 import {
+  activeCustomers,
   addressMapUrl,
   canCallCustomer,
   canLocateCustomer,
   filterCustomers,
   initialsFromName,
+  isArchived,
   isCreatedThisMonth,
   matchesCustomerSearch,
   phoneCallUrl,
@@ -17,6 +19,7 @@ function makeCustomer(overrides: Partial<Customer>): Customer {
     phone: null,
     address: null,
     createdAt: '2026-09-01T00:00:00.000Z',
+    archivedAt: null,
     ...overrides,
   };
 }
@@ -144,5 +147,21 @@ describe('canLocateCustomer', () => {
 
   it('adres null ise false döner', () => {
     expect(canLocateCustomer(null)).toBe(false);
+  });
+});
+
+describe('isArchived / activeCustomers', () => {
+  it('archivedAt null ise aktif, dolu ise arşivli', () => {
+    expect(isArchived(makeCustomer({}))).toBe(false);
+    expect(isArchived(makeCustomer({ archivedAt: '2026-10-01T00:00:00.000Z' }))).toBe(true);
+  });
+
+  it('activeCustomers arşivlileri süzer, sırayı ve referansları korur', () => {
+    const a = makeCustomer({ id: 'a' });
+    const b = makeCustomer({ id: 'b', archivedAt: '2026-10-01T00:00:00.000Z' });
+    const c = makeCustomer({ id: 'c' });
+    const result = activeCustomers([a, b, c]);
+    expect(result).toEqual([a, c]);
+    expect(result[0]).toBe(a);
   });
 });

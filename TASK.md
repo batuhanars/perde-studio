@@ -863,12 +863,12 @@ Contract: `contracts/KALICILIK_SQLITE_CONTRACT.md`. Her turda: tsc temiz · jest
 
 ## Tur S1 — Satır eşlemesi, yükleme, fark (contract §4, §5, §7)
 
-- [ ] `Customer.archivedAt` / `Order.archivedAt` (`null` doğar) + saf süzme yardımcıları, testli
-- [ ] `rows.ts` · `loadAll.ts` · `diff.ts` · `applyRowOps.ts` · `persister.ts`
-- [ ] Gidiş-dönüş: tül (ölçüsüz), fon (rüstikli/rüstiksiz), mekanik (camlı / `null`)
-- [ ] `diffOrders`: aynı referans → `[]`, tek ölçü → tek upsert, silme → torunlarla tombstone, geri gelen → dirilir, ebeveyn önce
-- [ ] Ana invariant: gerçek store senaryosu, her adımdan sonra flush → `loadAll` store ile derin eşit
-- [ ] Persister: hata → son yazılmış durum ilerlemez, sonraki flush bekleyeni de yazar
+- [x] `Customer.archivedAt` / `Order.archivedAt` (`null` doğar) + saf süzme yardımcıları, testli
+- [x] `rows.ts` · `loadAll.ts` · `diff.ts` · `applyRowOps.ts` · `persister.ts`
+- [x] Gidiş-dönüş: tül (ölçüsüz), fon (rüstikli/rüstiksiz), mekanik (camlı / `null`)
+- [x] `diffOrders`: aynı referans → `[]`, tek ölçü → tek upsert, silme → torunlarla tombstone, geri gelen → dirilir, ebeveyn önce
+- [x] Ana invariant: gerçek store senaryosu, her adımdan sonra flush → `loadAll` store ile derin eşit
+- [x] Persister: hata → son yazılmış durum ilerlemez, sonraki flush bekleyeni de yazar
 
 ## Tur S2 — Bağlama (contract §4, §6a, K10)
 

@@ -638,6 +638,7 @@ export const useMeasurementStore = create<MeasurementStore>((set, get) => {
         deliveryDate: null,
         modelNo: null,
         note: null,
+        archivedAt: null,
         rooms: [],
       };
 

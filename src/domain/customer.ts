@@ -16,7 +16,8 @@ import { toTurkishUpperCase } from '../lib/text';
  * `phone`/`address` `null` olabilir: CLAUDE.md kural 1'in aynısı — boş alan
  * `null`dur, `""` değil. Tur 1a'da adres app seviyesinde zorunlu tutulmaz
  * (contract §7a-3: "usta sahada müşteriyi hızlı açıp adresi sonra
- * yazabilmeli").
+ * yazabilmeli"). NOT: Kalıcılık turunda (S4, contract §6d) ad + telefon +
+ * adres uygulamada zorunlu olacak; bu not o tur güncellenir.
  */
 export interface Customer {
   id: string;
@@ -25,6 +26,26 @@ export interface Customer {
   address: string | null;
   /** ISO tarih — oluşturulduğu an. */
   createdAt: string;
+  /**
+   * Arşivlendiği an (ISO), `null` = aktif (Kalıcılık contract §2/K5, §5).
+   * Silme değil: kayıt durur, yalnız listelerden süzülür. Müşteri
+   * arşivlenince aktif siparişlerine aynı değer yazılır (§6c).
+   */
+  archivedAt: string | null;
+}
+
+/** Kayıt arşivli mi (Kalıcılık contract §5). Müşteri ve sipariş için ortak. */
+export function isArchived(record: { archivedAt: string | null }): boolean {
+  return record.archivedAt !== null;
+}
+
+/**
+ * Arşivlenmemiş müşteriler (contract §5). Selector içinde ÇAĞRILMAZ
+ * (§7c-4 dersi: her çağrıda yeni dizi dönen selector Zustand'ı sonsuz
+ * render'a sokar); render gövdesinde ya da `useMemo`da kullanılır.
+ */
+export function activeCustomers<T extends { archivedAt: string | null }>(customers: readonly T[]): T[] {
+  return customers.filter((customer) => !isArchived(customer));
 }
 
 /** Müşteri listesi filtre çipleri (contract §7a: yalnız "Tümü"/"Bu ay", "Eksik ölçü" çizilmez). */

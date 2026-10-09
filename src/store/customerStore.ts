@@ -46,6 +46,7 @@ export const useCustomerStore = create<CustomerStore>((set, get) => ({
       phone: normalizeOptionalText(input.phone),
       address: normalizeOptionalText(input.address),
       createdAt: new Date().toISOString(),
+      archivedAt: null,
     };
     set((state) => ({ customers: [...state.customers, customer] }));
     return id;

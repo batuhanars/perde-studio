@@ -1,4 +1,5 @@
 import {
+  activeOrders,
   formatOrderDate,
   mostRecentOrderDate,
   nextOrderNumber,
@@ -68,6 +69,7 @@ describe('Order tipi', () => {
       deliveryDate: null,
       modelNo: null,
       note: null,
+      archivedAt: null,
       rooms: [],
     };
 
@@ -154,5 +156,32 @@ describe('orderSummary', () => {
   it('aynı tip birden fazla pencerede geçse bile TEKİL listelenir', () => {
     const order = { rooms: [makeRoom([makeWindow(['tul']), makeWindow(['tul'])])] };
     expect(orderSummary(order)).toBe('Tül · 2 pencere');
+  });
+});
+
+describe('activeOrders', () => {
+  const base: Order = {
+    id: 'o',
+    customerId: 'c',
+    number: 1,
+    status: 'draft',
+    orderDate: '2026-10-01T00:00:00.000Z',
+    deliveryDate: null,
+    modelNo: null,
+    note: null,
+    archivedAt: null,
+    rooms: [],
+  };
+
+  it('arşivli siparişleri süzer, sırayı korur', () => {
+    const a = { ...base, id: 'a' };
+    const b = { ...base, id: 'b', archivedAt: '2026-10-02T00:00:00.000Z' };
+    const c = { ...base, id: 'c' };
+    expect(activeOrders([a, b, c])).toEqual([a, c]);
+  });
+
+  it('nextOrderNumber arşivlileri de sayar (numara tekrar kullanılmaz)', () => {
+    const archived = { ...base, number: 7, archivedAt: '2026-10-02T00:00:00.000Z' };
+    expect(nextOrderNumber([base, archived])).toBe(8);
   });
 });
