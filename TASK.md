@@ -856,10 +856,10 @@ Contract: `contracts/KALICILIK_SQLITE_CONTRACT.md`. Her turda: tsc temiz · jest
 
 ## Tur S0 — Altyapı (contract §2/K3, K8, K9 · §3 · §7)
 
-- [ ] `expo-sqlite` Metro kapalıyken `npx expo install` ile kuruldu, geliştirme derlemesi yeniden kuruldu
-- [ ] `db.ts` (`Db`, `SqlValue`) · `expoDb.ts` (expo-sqlite'ı import eden TEK dosya; `foreign_keys=ON`, WAL; varsayılan dizin) · `testing/nodeDb.ts` (`node:sqlite`, `@types/node` yok)
-- [ ] `migrations.ts`: `user_version` + v1 şema (§3 birebir)
-- [ ] Testler: migrate → v1, ikinci migrate no-op, dört `CHECK` reddi, FK reddi, ölçü `NULL` gidiş-dönüş
+- [x] `expo-sqlite` Metro kapalıyken `npx expo install` ile kuruldu, geliştirme derlemesi yeniden kuruldu
+- [x] `db.ts` (`Db`, `SqlValue`) · `expoDb.ts` (expo-sqlite'ı import eden TEK dosya; `foreign_keys=ON`, WAL; varsayılan dizin) · `testing/nodeDb.ts` (`node:sqlite`, `@types/node` yok)
+- [x] `migrations.ts`: `user_version` + v1 şema (§3 birebir)
+- [x] Testler: migrate → v1, ikinci migrate no-op, dört `CHECK` reddi, FK reddi, ölçü `NULL` gidiş-dönüş
 
 ## Tur S1 — Satır eşlemesi, yükleme, fark (contract §4, §5, §7)
 
