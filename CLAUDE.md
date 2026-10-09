@@ -100,14 +100,14 @@ Kaynak Claude Design projesi `iPad Oda Tasarımı` (id `0cfcd5e1-4fa0-48b5-a43a-
 
 Kod PM/Dev/Contract pattern'i ile yazılıyor (vault: `stack/claude-code/multi-session-pm-dev-contract.md`). PM (Opus) plan yapar ve contract yazar, kod yazmaz; dev session (Sonnet) contract'ı tek doğruluk kaynağı kabul eder.
 
-- **`contracts/`** — faz/sprint contract'ları. Aktif olan: `contracts/STORE_REFACTOR_CONTRACT.md`. Yürürlükte kalanlar: `FAZ0_CONTRACT.md`, `SIPARIS_AKISI_CONTRACT.md` (§10 hariç) ve arşivdeki `archive/OLCU_MODELI_V2_CONTRACT.md` ile `archive/KALICILIK_SQLITE_CONTRACT.md` (iş bitti, kararları geçerli; F1-11 için WAL bulgusu ve §8 gözlemleri orada). Biten contract silinmez, `contracts/archive/` altına taşınır ("ne anlaşmıştık?" sorusunun cevabı orada durur).
+- **`contracts/`** — faz/sprint contract'ları. Aktif olan: yok (sıradaki F1-11, PM yazacak). Yürürlükte kalanlar: `FAZ0_CONTRACT.md`, `SIPARIS_AKISI_CONTRACT.md` (§10 hariç) ve arşivdeki `archive/OLCU_MODELI_V2_CONTRACT.md` , `archive/KALICILIK_SQLITE_CONTRACT.md` ve `archive/STORE_REFACTOR_CONTRACT.md` (iş bitti, kararları geçerli; F1-11 için WAL bulgusu ve §8 gözlemleri orada). Biten contract silinmez, `contracts/archive/` altına taşınır ("ne anlaşmıştık?" sorusunun cevabı orada durur).
 - **`TASK.md`** — canlı ilerleme, kökte kalır. Dev kutu işaretler, **yeni madde açmaz** (o scope creep, PM'in işi).
 
 Dev session contract dışına çıkma ihtiyacı duyarsa durur, PM'e döner. Mimari karar dev session'da verilmez.
 
-## Şu an: Store refactor (2026-10-09)
+## Şu an: F1-11 yedekleme sırada (2026-10-09)
 
-Kalıcılık bitti (S0–S4, tablette 12/12, `6789c8b`); contract'ı `contracts/archive/`de. Veri SQLite'ta, normalize tablolar, tek yazım yolu store farkı, arşiv = `archived_at` (silme ≠ arşiv). Aktif contract: **`contracts/STORE_REFACTOR_CONTRACT.md`** — `measurementStore.ts` (1136 satır) konulara bölünür, **davranış ve testler değişmez**.
+Kalıcılık bitti (S0–S4, tablette 12/12, `6789c8b`); contract'ı `contracts/archive/`de. Veri SQLite'ta, normalize tablolar, tek yazım yolu store farkı, arşiv = `archived_at` (silme ≠ arşiv). Store refactor de bitti (`e72caa7`, tablette doğrulandı): `measurementStore.ts` kök + `src/store/measurement/` altında konu dosyaları. Sıradaki: **F1-11 yedekleme contract'ı** (PM yazar; WAL bulgusu arşivdeki Kalıcılık contract §9).
 
 **Sıra (2026-10-09):** ~~SQLite~~ (bitti, tablette 12/12) → store refactor turu (davranış değişmez, contract §9) → F1-11 yedekleme → tasarım uyumu turu (oda listesi kart, `design/dc`'ye uyum + §8 gözlemleri) → fiyat.
 

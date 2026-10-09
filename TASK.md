@@ -897,7 +897,7 @@ Contract: `contracts/archive/KALICILIK_SQLITE_CONTRACT.md`. Her turda: tsc temiz
 
 # Store Refactor — 2026-10-09
 
-Contract: `contracts/STORE_REFACTOR_CONTRACT.md`. Davranış değişmez; test dosyalarına dokunulmaz.
+Contract: `contracts/archive/STORE_REFACTOR_CONTRACT.md`. Davranış değişmez; test dosyalarına dokunulmaz.
 
 ## Tur R — `measurementStore.ts` bölünmesi (contract §2–§5)
 
@@ -909,4 +909,4 @@ Contract: `contracts/STORE_REFACTOR_CONTRACT.md`. Davranış değişmez; test do
 
 ## Bitiş — PM (contract §6)
 
-- [ ] Diff incelemesi (`--color-moved`) + SM-X210 release APK duman testi
+- [x] Diff incelemesi + SM-X210 release APK duman testi (2026-10-09, `e72caa7`; sonuç contract §6)

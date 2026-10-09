@@ -134,6 +134,22 @@ yeniden adlandırma, "daha iyi" yazma **yok**.
 - Diff incelemesi: taşınan gövdelerin değişmediği (`git diff -M --color-moved`).
 - SM-X210 release APK'da §5'teki duman testi.
 
+**Sonuç (PM, 2026-10-09, `e72caa7`): geçti.**
+- Diff: eski dosya ile yeni dosyalar girintiden bağımsız satır satır
+  karşılaştırıldı. Taşınan gövdelerin tamamı birebir; farklar yalnız import,
+  `export`, slice iskeleti ve §3'teki `stepHistory` birleşimi (okundu, eşdeğer).
+  `*.test.ts` diff boş, tsc temiz, jest 579/579. Boylar: kök 100, `types.ts`
+  324, diğerleri 44–224.
+- SM-X210: yeni müşteri (zorunlu alanlar) → sipariş #4 (arşivli #1–#3
+  sayıldı) → oda → pencere → tül + stor → geri al ×2 / ileri al tek tek doğru
+  → genişlik 150 ("5 → 4 ölçü eksik") → Oda 2'de Geri Al pasif, Oda 1'de etkin
+  → force-stop → aç: 2 oda, "4 ölçü eksik", Geri Al pasif.
+- Dev'in emülatör gözlemi ("ilk geri al görünür bir şey değiştirmedi")
+  tablette tekrarlanmadı: stor ekle → tek geri al kaldırdı; pencereye dokunma
+  ve 2 px sürükleme İleri Al'ı temizlemedi (görünmez geçmiş adımı yok). Kod
+  refaktörde birebir taşındığı için kaynağı refaktör olamaz; adb dokunma
+  zamanlaması sayıldı, kapatıldı.
+
 ## 7. Açık sorular
 
 Yok.
