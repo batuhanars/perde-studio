@@ -109,7 +109,9 @@ Dev session contract dışına çıkma ihtiyacı duyarsa durur, PM'e döner. Mim
 
 Ölçü Modeli v2 bitti (A–F2, `4642bc3`), contract'ı `contracts/archive/`de. Pencere Duvar/Cam parçalarından oluşuyor, sol/sağ yükseklik var, her ürünün kendi ölçüsü var. Aktif contract: **`contracts/KALICILIK_SQLITE_CONTRACT.md`** (Tur S0 → S1 → S2, sonra S3/S4). Normalize tablolar, tek yazım yolu store farkı, arşiv = `archived_at` (silme ≠ arşiv).
 
-**Kapı:** bu tur bitince sıradaki iş F1-11 yedekleme. O gelmeden perdeciye gerçek müşteri girdirilmez (contract §9).
+**Sıra (2026-10-09):** SQLite → store refactor turu (davranış değişmez, contract §9) → F1-11 yedekleme → fiyat.
+
+**Kapı:** F1-11 yedekleme bitmeden perdeciye gerçek müşteri girdirilmez (contract §9).
 
 ## Çalışma sırası (Faz 0)
 

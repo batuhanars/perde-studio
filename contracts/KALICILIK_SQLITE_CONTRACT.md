@@ -534,6 +534,20 @@ bitmeden perdeciye "gerçek müşterini gir" denmez.** Demo ve test serbest.
 Sıradaki contract F1-11'dir. Fiyat turu ondan sonra gelir (Ölçü Modeli v2
 §8'in sırası buna göre güncellendi: SQLite → F1-11 → fiyat → …).
 
+**2026-10-09 eklendi (sahibi onayı): SQLite ile F1-11 arasına bir store
+refactor turu girer.** Sıra: SQLite → **store refactor** → F1-11 → fiyat → …
+
+Gerekçe: `src/store/measurementStore.ts` 1119 satır, ~40 eylem (sipariş, oda,
+pencere, parça, ürün, not, geçmiş). Fonksiyonlar tek tek kısa, ama her tur bu
+dosyayı büyütüyor; vault kod standardının 300 satır eşiğinin neredeyse dört
+katı. Tur **davranış değiştirmez**: eylem adları, imzaları ve store'un dış
+yüzü aynı kalır, yalnız iç düzen konulara bölünür. Güvencesi S1'in ana
+invariant testi ve mevcut store testleri; ikisi de değişmeden geçmeli.
+Ayrıntı (bölme biçimi, kapsama `useCanvasViewport.ts` 419 ve
+`productLayerGeometry.ts` 418 satır girer mi) ayrı contract'ta, PM yazar.
+S2–S4 bitmeden başlanmaz: S2 bu dosyaya hydrate ekliyor, eşzamanlı bölme
+çakışır.
+
 ---
 
 ## 10. Açık sorular: dev karar VERMEZ
