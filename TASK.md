@@ -910,3 +910,29 @@ Contract: `contracts/archive/STORE_REFACTOR_CONTRACT.md`. Davranış değişmez;
 ## Bitiş — PM (contract §6)
 
 - [x] Diff incelemesi + SM-X210 release APK duman testi (2026-10-09, `e72caa7`; sonuç contract §6)
+
+---
+
+# Yedekleme (F1-11) — 2026-10-10
+
+Contract: `contracts/YEDEKLEME_CONTRACT.md`. Her turda: tsc temiz · jest geçiyor · emülatörde denendi. Dev push etmez, tablete dokunmaz.
+
+## Tur B1 — Veritabanı katmanı, UI yok (contract §2–§5, §7/B1)
+
+- [ ] `Db.close` · `openDbFile` · `openNodeDb(path?)`
+- [ ] Migration v2 (`app_meta`) · `CURRENT_SCHEMA_VERSION`
+- [ ] `src/persistence/backup.ts` · `src/domain/backup.ts`
+- [ ] `startPersistence`: `getAppDb`, `reloadFromDb`; `backupStore` + açılışta `last_backup_at`
+- [ ] Testler §7/B1 1–8 (WAL tuzağı, gidiş-dönüş, atomiklik, doğrulama, `last_backup_at`, migration, domain, `reloadFromDb`)
+- [ ] Emülatör: mevcut veriyle açılış, v1 → v2, müşteriler yerinde
+
+## Tur B2 — Platform + ekran (contract §4, §6, §7/B2)
+
+- [ ] Paketler · `backupFiles.ts` · `useBackupActions`
+- [ ] `BackupPanel` · rail öğesi · hatırlatma şeridi
+- [ ] `useBackupActions` akış testleri (§7/B2)
+- [ ] Emülatör: Yedek Al → paylaşım → teyit → "Son yedek: bugün"; Geri Yükle `not-backup` yolu
+
+## Bitiş — PM cihazda (contract §8)
+
+- [ ] SM-X210 release APK, §8 adım 1–7

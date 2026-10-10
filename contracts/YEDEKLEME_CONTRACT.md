@@ -1,6 +1,6 @@
 # Yedekleme Contract — F1-11 (Yedek Al / Geri Yükle)
 
-> **Açıldı:** 2026-10-09 · **Statü:** taslak, sahibi onayı bekliyor (§9)
+> **Açıldı:** 2026-10-09 · **Statü:** aktif (§9 sahibi onayı 2026-10-10, beşi de öneri hâliyle)
 > **Kaynak sırası (çelişkide üstteki kazanır):**
 > 1. Bu contract
 > 2. `contracts/archive/KALICILIK_SQLITE_CONTRACT.md`: iş bitti, **kararları
@@ -523,7 +523,10 @@ diskine kaydetmek **çözüm sayılmaz** (tablet kaybında yedek de gider).
 
 ---
 
-## 9. Sahibine sorular (onay bekleyen PM kararları)
+## 9. Sahibine sorular: ONAYLANDI 2026-10-10
+
+Sahibi beş maddeyi de önerilen hâliyle onayladı. Aşağıdakiler artık kilitli
+karar; dev değiştirmez.
 
 1. **Y5 teyit sorusu** ("Yedek dosyası kaydedildi mi?"). Öneri: evet. Haftada
    bir dokunuş, karşılığında uygulama "yedek var" diye yalan söylemez.

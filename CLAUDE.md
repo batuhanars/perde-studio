@@ -100,14 +100,14 @@ Kaynak Claude Design projesi `iPad Oda Tasarımı` (id `0cfcd5e1-4fa0-48b5-a43a-
 
 Kod PM/Dev/Contract pattern'i ile yazılıyor (vault: `stack/claude-code/multi-session-pm-dev-contract.md`). PM (Opus) plan yapar ve contract yazar, kod yazmaz; dev session (Sonnet) contract'ı tek doğruluk kaynağı kabul eder.
 
-- **`contracts/`** — faz/sprint contract'ları. Aktif olan: `YEDEKLEME_CONTRACT.md` (F1-11, TASLAK: §9'daki 5 karar sahibi onayı bekliyor, onaysız dev'e verilmez). Yürürlükte kalanlar: `FAZ0_CONTRACT.md`, `SIPARIS_AKISI_CONTRACT.md` (§10 hariç) ve arşivdeki `archive/OLCU_MODELI_V2_CONTRACT.md` , `archive/KALICILIK_SQLITE_CONTRACT.md` ve `archive/STORE_REFACTOR_CONTRACT.md` (iş bitti, kararları geçerli; F1-11 için WAL bulgusu ve §8 gözlemleri orada). Biten contract silinmez, `contracts/archive/` altına taşınır ("ne anlaşmıştık?" sorusunun cevabı orada durur).
+- **`contracts/`** — faz/sprint contract'ları. Aktif olan: `YEDEKLEME_CONTRACT.md` (F1-11, §9 sahibi onayladı 2026-10-10, B1 dev'de). Yürürlükte kalanlar: `FAZ0_CONTRACT.md`, `SIPARIS_AKISI_CONTRACT.md` (§10 hariç) ve arşivdeki `archive/OLCU_MODELI_V2_CONTRACT.md` , `archive/KALICILIK_SQLITE_CONTRACT.md` ve `archive/STORE_REFACTOR_CONTRACT.md` (iş bitti, kararları geçerli; F1-11 için WAL bulgusu ve §8 gözlemleri orada). Biten contract silinmez, `contracts/archive/` altına taşınır ("ne anlaşmıştık?" sorusunun cevabı orada durur).
 - **`TASK.md`** — canlı ilerleme, kökte kalır. Dev kutu işaretler, **yeni madde açmaz** (o scope creep, PM'in işi).
 
 Dev session contract dışına çıkma ihtiyacı duyarsa durur, PM'e döner. Mimari karar dev session'da verilmez.
 
 ## Şu an: F1-11 yedekleme sırada (2026-10-09)
 
-Kalıcılık bitti (S0–S4, tablette 12/12, `6789c8b`); contract'ı `contracts/archive/`de. Veri SQLite'ta, normalize tablolar, tek yazım yolu store farkı, arşiv = `archived_at` (silme ≠ arşiv). Store refactor de bitti (`e72caa7`, tablette doğrulandı): `measurementStore.ts` kök + `src/store/measurement/` altında konu dosyaları. F1-11 contract'ı yazıldı (`contracts/YEDEKLEME_CONTRACT.md`, 2026-10-09 gece). **Sıradaki: sahibi §9'daki 5 kararı onaylar → B1 Sonnet dev'e.**
+Kalıcılık bitti (S0–S4, tablette 12/12, `6789c8b`); contract'ı `contracts/archive/`de. Veri SQLite'ta, normalize tablolar, tek yazım yolu store farkı, arşiv = `archived_at` (silme ≠ arşiv). Store refactor de bitti (`e72caa7`, tablette doğrulandı): `measurementStore.ts` kök + `src/store/measurement/` altında konu dosyaları. F1-11 contract'ı yazıldı (`contracts/YEDEKLEME_CONTRACT.md`, 2026-10-09 gece). **2026-10-10: §9 onaylandı, B1 Sonnet dev'de.**
 
 **Sıra (2026-10-09):** ~~SQLite~~ (bitti, tablette 12/12) → store refactor turu (davranış değişmez, contract §9) → F1-11 yedekleme → tasarım uyumu turu (oda listesi kart, `design/dc`'ye uyum + §8 gözlemleri) → fiyat.
 
