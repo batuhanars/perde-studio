@@ -1,9 +1,13 @@
-import { View } from 'react-native';
+import { useState } from 'react';
+import { Pressable, View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
 import { AppText } from '../../../components/ui/AppText';
+import { formatBackupAge } from '../../../domain/backup';
 import { initialsFromName } from '../../../domain/customer';
 import { TOUCH, withBottomInset } from '../../../theme/layout';
+import { BackupPanel } from '../../backup/BackupPanel';
+import { useBackupStatus } from '../../backup/useBackupStatus';
 
 /** Demo firma adı (contract §12b, sahibi kararı 2026-10-01). */
 const COMPANY_NAME = 'Diamond Perde';
@@ -36,6 +40,9 @@ const LOGO_SIZE = 44;
  * inline renk gerekmiyor. Logo yuvasının `rgba(255,255,255,.14)` zemini de
  * aynı gerekçeyle inline (`bg-` değil `backgroundColor`, opaklıklı ton).
  */
+/** `eksik-border` (#E79B23): hatırlatma gerekiyorsa yedek satırı (contract §6a). Inline, rail'in opaklık dersi. */
+const BACKUP_DUE_COLOR = '#E79B23';
+
 const RAIL_WHITE = {
   /** Kullanıcı rolü ("Saha ekibi") — tasarım: beyazın %60'ı. */
   role: 'rgba(255,255,255,0.6)',
@@ -78,6 +85,9 @@ const RAIL_WHITE = {
  */
 export function CustomerRail() {
   const insetBottom = useSafeAreaInsets().bottom;
+  const [backupOpen, setBackupOpen] = useState(false);
+  const backup = useBackupStatus();
+  const backupLine = backup.kind === 'taken' ? `Son yedek: ${formatBackupAge(backup.days)}` : 'Henüz yedek alınmadı';
 
   return (
     <View
@@ -107,9 +117,29 @@ export function CustomerRail() {
             Müşteriler
           </AppText>
         </View>
+
+        <Pressable
+          onPress={() => setBackupOpen(true)}
+          accessibilityLabel="Yedekleme"
+          className="items-start justify-center rounded-[10px] px-3.5"
+          style={{ minHeight: TOUCH.buttonMin }}
+        >
+          <AppText variant="body" className="font-sans-bold text-[16.5px] text-white">
+            Yedekleme
+          </AppText>
+          <AppText
+            variant="body"
+            className="font-sans-medium text-[12.5px]"
+            style={{ color: backup.due ? BACKUP_DUE_COLOR : RAIL_WHITE.role }}
+          >
+            {backupLine}
+          </AppText>
+        </Pressable>
       </View>
 
       <View className="flex-1" />
+
+      <BackupPanel visible={backupOpen} onClose={() => setBackupOpen(false)} />
 
       <View className="gap-0.5 pt-3" style={{ borderTopWidth: 1, borderTopColor: RAIL_WHITE.divider }}>
         <AppText variant="body" className="font-sans-bold text-sm text-white">

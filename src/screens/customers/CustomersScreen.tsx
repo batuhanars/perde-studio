@@ -9,6 +9,7 @@ import { useCustomerStore } from '../../store/customerStore';
 import { useMeasurementStore } from '../../store/measurementStore';
 import { CustomerGrid } from './components/CustomerGrid';
 import { CustomerSearchBar } from './components/CustomerSearchBar';
+import { BackupReminderBar } from './components/BackupReminderBar';
 import { CustomersTopBar } from './components/CustomersTopBar';
 import { EmptyCustomersState } from './components/EmptyCustomersState';
 import { NewCustomerBox } from './components/NewCustomerBox';
@@ -59,6 +60,7 @@ export function CustomersScreen() {
   return (
     <View className="flex-1">
       <CustomersTopBar onAddCustomer={openNewCustomer} />
+      <BackupReminderBar />
 
       {isEmpty ? (
         <EmptyCustomersState onAddCustomer={openNewCustomer} />

@@ -1,4 +1,4 @@
-import { backupFileName, backupStatus, BACKUP_REMINDER_DAYS, daysSince, formatBackupAge } from './backup';
+import { backupFileName, backupStatus, BACKUP_REMINDER_DAYS, daysSince, formatBackupAge, formatBackupDate } from './backup';
 
 /** Yerel saatle (Date bileşenleriyle) kurulan an: testler saat dilimine bağlı değil. */
 const local = (y: number, mo: number, d: number, h = 0, mi = 0) => new Date(y, mo - 1, d, h, mi);
@@ -71,5 +71,12 @@ describe('backupFileName', () => {
     expect(backupFileName(local(2026, 10, 9, 14, 30))).toBe('Perde-Yedek-2026-10-09-1430.db');
     expect(backupFileName(local(2026, 1, 2, 3, 4))).toBe('Perde-Yedek-2026-01-02-0304.db');
     expect(backupFileName(local(2026, 12, 31, 23, 59))).toBe('Perde-Yedek-2026-12-31-2359.db');
+  });
+});
+
+describe('formatBackupDate', () => {
+  it('GG.AA.YYYY SS:DD, yerel saat, sıfır dolgulu', () => {
+    const local = new Date(2026, 9, 9, 4, 5);
+    expect(formatBackupDate(local.toISOString())).toBe('09.10.2026 04:05');
   });
 });

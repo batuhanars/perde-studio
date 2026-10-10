@@ -44,3 +44,9 @@ export function backupFileName(now: Date): string {
   const date = `${now.getFullYear()}-${pad(now.getMonth() + 1)}-${pad(now.getDate())}`;
   return `Perde-Yedek-${date}-${pad(now.getHours())}${pad(now.getMinutes())}.db`;
 }
+
+/** `GG.AA.YYYY SS:DD`, yerel saat (§5c onay metni, §6b panel). */
+export function formatBackupDate(isoDate: string): string {
+  const date = new Date(isoDate);
+  return `${pad(date.getDate())}.${pad(date.getMonth() + 1)}.${date.getFullYear()} ${pad(date.getHours())}:${pad(date.getMinutes())}`;
+}

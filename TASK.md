@@ -928,10 +928,10 @@ Contract: `contracts/YEDEKLEME_CONTRACT.md`. Her turda: tsc temiz · jest geçiy
 
 ## Tur B2 — Platform + ekran (contract §4, §6, §7/B2)
 
-- [ ] Paketler · `backupFiles.ts` · `useBackupActions`
-- [ ] `BackupPanel` · rail öğesi · hatırlatma şeridi
-- [ ] `useBackupActions` akış testleri (§7/B2)
-- [ ] Emülatör: Yedek Al → paylaşım → teyit → "Son yedek: bugün"; Geri Yükle `not-backup` yolu
+- [x] Paketler · `backupFiles.ts` · `useBackupActions`
+- [x] `BackupPanel` · rail öğesi · hatırlatma şeridi
+- [x] `useBackupActions` akış testleri (§7/B2)
+- [x] Emülatör: Yedek Al → paylaşım → teyit → "Son yedek: bugün"; Geri Yükle `not-backup` yolu
 
 ## Bitiş — PM cihazda (contract §8)
 
