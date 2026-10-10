@@ -915,7 +915,7 @@ Contract: `contracts/archive/STORE_REFACTOR_CONTRACT.md`. Davranış değişmez;
 
 # Yedekleme (F1-11) — 2026-10-10
 
-Contract: `contracts/YEDEKLEME_CONTRACT.md`. Her turda: tsc temiz · jest geçiyor · emülatörde denendi. Dev push etmez, tablete dokunmaz.
+Contract: `contracts/archive/YEDEKLEME_CONTRACT.md`. Her turda: tsc temiz · jest geçiyor · emülatörde denendi. Dev push etmez, tablete dokunmaz.
 
 ## Tur B1 — Veritabanı katmanı, UI yok (contract §2–§5, §7/B1)
 
@@ -935,4 +935,4 @@ Contract: `contracts/YEDEKLEME_CONTRACT.md`. Her turda: tsc temiz · jest geçiy
 
 ## Bitiş — PM cihazda (contract §8)
 
-- [ ] SM-X210 release APK, §8 adım 1–7
+- [x] SM-X210 release APK `13e4961`, §8: 6/6 + adım 7 birim testiyle (2026-10-10; sonuç contract §8)

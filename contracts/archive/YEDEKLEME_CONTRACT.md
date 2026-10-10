@@ -1,6 +1,6 @@
 # Yedekleme Contract — F1-11 (Yedek Al / Geri Yükle)
 
-> **Açıldı:** 2026-10-09 · **Statü:** aktif (§9 sahibi onayı 2026-10-10, beşi de öneri hâliyle)
+> **Açıldı:** 2026-10-09 · **Statü:** BİTTİ 2026-10-10 (B1 `e2ade77`, B2 `13e4961`; tablette 6/6 + eşik birim testiyle, sonuç §8)
 > **Kaynak sırası (çelişkide üstteki kazanır):**
 > 1. Bu contract
 > 2. `contracts/archive/KALICILIK_SQLITE_CONTRACT.md`: iş bitti, **kararları
@@ -530,6 +530,34 @@ Test verisi silinebilir (sahibinin gerçek müşterisi henüz yok, kapı bu tur)
 7. Hatırlatma eşiği (7 gün) tablette denenmez: cihaz saatini ileri almak
    tabletin ayarını bozar. Eşik birim testiyle (B1/7) kapanır, raporda böyle
    yazılır.
+
+**Sonuç (2026-10-10, SM-X210, release APK `13e4961`): 6/6 + adım 7 birim
+testiyle.**
+1. ✅ `946fc11` APK'sının üstüne kurulum: Deniz + siparişi yerinde; rail
+   "Henüz yedek alınmadı" kehribar, dar rail'e sığıyor; şerit var.
+2. ✅ Paylaşım sayfası hedefleri: Quick Share, Gmail, **Drive**, Outlook,
+   Bluetooth, Windows Bağlantısı, Bilgisayara gönder, **OneDrive**, … Cihaza
+   kaydeden ("Dosyalarım") hedef YOK (zaten çözüm sayılmıyordu). Drive'a
+   yüklendi → "Hayır" → tarih yok; tekrar → "Evet" → "Son yedek: bugün",
+   şerit kalktı. **Bilinen risk kapandı.**
+3. ✅ (dolaylı) Release APK debuggable değil, Drive'daki dosya adb ile
+   çekilemedi. Kanıt: geri yükleme onayında "Yedekte: 2 müşteri, 4 sipariş"
+   sayıları `inspectBackup`ın Drive'dan gelen dosyayı ayrı bağlantıyla
+   okumasından geliyor; `-wal`sız dosya veri taşıyor.
+4. ✅ Müşteri eklendi + oda silindi → Geri Yükle → onay "Yedek tarihi:
+   10.10.2026 14:45 / Yedekte: 2 müşteri, 4 sipariş / Tablette şu an: 3
+   müşteri, 4 sipariş" (arşivliler dahil) → Vazgeç: değişmedi → Geri Yükle:
+   eklenen müşteri gitti, oda geri geldi; force-stop → aç → aynı.
+5. ✅ Kaldır → kur → boş liste, şerit yok (kayıt yok) → Geri Yükle (onayda
+   "Tablette şu an: kayıt yok") → Deniz, #4, iki oda, "4 ölçü eksik"
+   (`?`'ler) geri geldi; Yeni Sipariş → **#5** (arşivliler sayılıyor); rail
+   "Son yedek: bugün" (yedek de bugün). force-stop sonrası yerinde.
+6. ✅ `ui.xml` seçildi → "Bu dosya bir Perde yedeği değil.", veri aynı.
+7. Tablette denenmedi, `src/domain/backup.test.ts` kapsıyor.
+
+Notlar: Dosya seçici son klasörü (Drive'ım) hatırlıyor; ilk açılışta "Son"
+dosyalardan başlıyor, Drive'a iki dokunuş. Tabletteki test verisi: Deniz'e
+#5 siparişi eklendi. Drive'da iki test yedeği kaldı (14:44, 14:45).
 
 **Bilinen risk:** Android paylaşım sayfasında tabletin dışına kaydeden bir
 hedef çıkmazsa (Google hesabı yok, Drive kurulu değil) yedek pratikte
