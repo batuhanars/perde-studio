@@ -980,10 +980,10 @@ Contract: `contracts/FIYAT_CONTRACT.md`. Her turda: tsc temiz · jest geçiyor �
 
 ## Tur P3: Ölçü ekranı (contract §5d, §5e)
 
-- [ ] Güneşlik: seçici, tuval, panel, numaralama
+- [x] Güneşlik: seçici, tuval, panel, numaralama
 - [x] Ürün satırında fiyat satırı
 - [x] "Kumaş ve Fiyat" penceresi (katalog, pile, miktar, birim fiyat)
-- [ ] Emülatör §7/P3
+- [x] Emülatör §7/P3
 
 ## Bitiş — PM cihazda (contract §8)
 

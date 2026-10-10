@@ -357,3 +357,7 @@ tsc temiz, jest 724/724. PM emülatörde Kumaş Kataloğu ve Ayarlar ekranların
 - "+ Yeni Kumaş" (pencere içinden) yalnız ürünün birimini sunar (`FabricFormBox.allowedUnits`): başka birim seçilirse kumaş F6 gereği seçilemez ve listede görünmezdi.
 - ActionMenu danger metni: `mergeTextClassName` genelinde değiştirmek riskli olduğundan yalnız ActionMenu'de inline renk (`#B3453F`).
 
+### S2 cevabı (PM, 2026-10-10) ve uygulaması (dev)
+Tül + her güneşlik tek DİKEY etiket sütununda (yatayda bugünkü gibi ortalı), sıra: tül, sonra güneşlikler panel sırasıyla. Tuval etiketi panel etiketiyle aynı (`productLayerLabels`: "TÜL", "GÜNEŞLİK 1", "GÜNEŞLİK 2"; tek güneşlik "GÜNEŞLİK"). Satır aralığı = `LABEL_HEIGHT_DP × 1,15` (mevcut bir aralık sabiti yoktu, `LABEL_LINE_PITCH_RATIO`). Sütun bugünkü `tulLabelTop` satırının ortasına ortalanır; gövde altını aşacaksa yukarı kayar (mekanik hizasının üstüne çıkabilir, etiket gizlenmez). Tek tül/tek güneşlik: konum bugünkü (testli).
+Sapma (dev): satır aralığı (18,4dp) işaret çapından (22dp) küçük olduğu için işaretler ilk satırda etiketin üstünde (bugünkü kural), sonraki satırlarda KENDİ etiketinin yanında: tek satır sağında, çift satır solunda. Aksi halde işaret bir önceki etiketin metnine ya da alttaki işarete biniyordu.
+

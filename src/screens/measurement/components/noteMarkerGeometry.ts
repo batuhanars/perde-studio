@@ -82,6 +82,17 @@ export function productNoteMarkerCenter(placement: LayerPlacement, label: string
   const rect = labelRect(placement, label);
 
   if (placement.shape === 'panel' && (placement.type === 'tul' || placement.type === 'guneslik')) {
+    // Etiket sütununun ilk satırında etiketin üstü (bugünkü kural); sonraki
+    // satırlarda üstü bir önceki etiketin metnine bineceği için KENDİ etiketinin
+    // yanı: tek satırlar sağda, çift satırlar solda (satır aralığı işaret çapından
+    // küçük, alt alta iki işaret birbirine değmesin).
+    const line = placement.labelLine ?? 0;
+    if (line > 0 && rect !== null) {
+      const cy = (rect.top + rect.bottom) / 2;
+      return line % 2 === 1
+        ? { cx: rect.right + GAP + RADIUS, cy }
+        : { cx: rect.left - GAP - RADIUS, cy };
+    }
     return { cx, cy: placement.labelTop - GAP - RADIUS };
   }
 

@@ -44,6 +44,12 @@ export interface LayerPlacement {
    */
   labelTop: number;
   /**
+   * Tam genişlikli panellerde (tül, güneşlik) etiket sütunundaki satır sırası
+   * (0 = ilk satır); diğer şekillerde yok. Not işareti ilk satırda etiketin
+   * üstünde, sonraki satırlarda etiketin yanında (tek satır sağ, çift satır sol) durur (Fiyat contract §10 S2).
+   */
+  labelLine?: number;
+  /**
    * Panel etiketinin yatay alanı (§3i-E3/3): tülde panelin kendisi, fonda
    * etiketin bulunduğu hizadaki genişlik (fon aşağı incelir). Etiketin
    * ortalandığı ve `labelFits`in sınadığı aralık budur. Mekanikte `x`/`width`.
@@ -196,6 +202,30 @@ function baseHeight(body: BodyRect, rowCount: number): number {
 export function tulLabelTop(body: BodyRect, rowCount = 0): number {
   const mechanicalEnd = body.top + baseHeight(body, rowCount) * mechanicalEndRatio(rowCount);
   return (mechanicalEnd + body.bottom) / 2 - LABEL_HEIGHT_DP / 2;
+}
+
+/**
+ * Aynı pencerede birden çok tam genişlikli katman (tül + güneşlikler) olunca
+ * etiketleri tek dikey sütunda dizilir (Fiyat contract §10 S2 cevabı): satır
+ * aralığı `LABEL_HEIGHT_DP × LABEL_LINE_PITCH_RATIO` (mevcut bir aralık sabiti
+ * yok, %15 boşluk).
+ */
+export const LABEL_LINE_PITCH_RATIO = 1.15;
+
+/**
+ * `count` satırlık etiket sütununun satır üst kenarları (y). Sütun, tek
+ * etiketin bugünkü (`tulLabelTop`) satırının ortasına ortalanır; son satır
+ * `body.bottom`u aşacaksa sütun yukarı kayar. Mekanik bitiş hizasının üstüne
+ * çıkması kabul (etiket gizlenmez). `count` 1 iken sonuç `tulLabelTop` ile aynı.
+ */
+export function fullWidthLabelTops(body: BodyRect, mechanicalRowCount: number, count: number): number[] {
+  if (count <= 0) return [];
+  const pitch = LABEL_HEIGHT_DP * LABEL_LINE_PITCH_RATIO;
+  const columnHeight = (count - 1) * pitch + LABEL_HEIGHT_DP;
+  const centre = tulLabelTop(body, mechanicalRowCount) + LABEL_HEIGHT_DP / 2;
+  let top = centre - columnHeight / 2;
+  if (top + columnHeight > body.bottom) top = body.bottom - columnHeight;
+  return Array.from({ length: count }, (_, index) => top + index * pitch);
 }
 
 /** Etiket metninin tahmini uzunluğu (dp): harf sayısı × harf genişliği + boşluk. */
@@ -361,15 +391,24 @@ export function productLayerPlacements(
   const rows = mechanicalRows(layers.filter(isMechanicalLayer));
   const extent = mechanicalExtent(segments, segmentRanges, body);
 
+  // Tam genişlikli katmanların etiket sırası: tül önce, sonra güneşlikler panel sırasıyla.
+  const fullWidth = [
+    ...layers.filter((layer) => layer.type === 'tul'),
+    ...layers.filter((layer) => layer.type === 'guneslik'),
+  ];
+  const fullWidthTops = fullWidthLabelTops(body, rows.length, fullWidth.length);
+
   for (const layer of layers) {
     if (layer.type === 'tul' || layer.type === 'guneslik') {
-      // Güneşlik tül gibi çizilir (Fiyat contract F8); çoklu güneşlik yerleşimi P3'te.
+      // Güneşlik tül gibi çizilir (Fiyat contract F8); etiketleri tek sütunda (§10 S2).
+      const line = fullWidth.indexOf(layer);
       tuls.push({
         id: layer.id,
         type: layer.type,
         shape: 'panel',
         hasRustik: false,
-        labelTop: tulLabelTop(body, rows.length),
+        labelTop: fullWidthTops[line],
+        labelLine: line,
         labelX: body.left,
         labelWidth: bodyWidth,
         x: body.left,

@@ -6,6 +6,8 @@ import { labelRect, markerRect, productNoteMarkerCenter, rectsOverlap } from './
 import {
   type BodyRect,
   equalSlice,
+  fullWidthLabelTops,
+  LABEL_LINE_PITCH_RATIO,
   fonOutline,
   fonPanelWidthRatio,
   fonSpanAtY,
@@ -537,5 +539,50 @@ describe('tek camlı pencerede mekanik yerleşimi (§3j/5)', () => {
     expect(second.x).toBeGreaterThan(first.x + first.width - 1);
     expect(first.width).toBeCloseTo(second.width);
     expect(second.x + second.width).toBeLessThanOrEqual(BODY.right);
+  });
+});
+
+describe('tam genişlikli etiket sütunu (Fiyat contract §10 S2)', () => {
+  const guneslik = (id: string): ProductLayer => ({ id, type: 'guneslik', pricing: emptyPricing(), width: null, height: null, note: null });
+  const place = (layers: ProductLayer[], body: BodyRect = BODY) =>
+    productLayerPlacements(layers, SEGMENTS, RANGES, body, 400);
+
+  it('tek tül ve tek güneşlik bugünkü yerinde (regresyon yok)', () => {
+    expect(place([TUL])[0].labelTop).toBe(tulLabelTop(BODY, 0));
+    expect(place([guneslik('g1')])[0].labelTop).toBe(tulLabelTop(BODY, 0));
+    expect(fullWidthLabelTops(BODY, 0, 1)).toEqual([tulLabelTop(BODY, 0)]);
+  });
+
+  it('tül + 2 güneşlik: üç ayrı, üst üste binmeyen satır; tül önce, sütun bugünkü satırın etrafında', () => {
+    const placements = place([guneslik('g1'), TUL, guneslik('g2')]);
+    const byId = (id: string) => placements.find((p) => p.id === id)!;
+    const tops = [byId('tul'), byId('g1'), byId('g2')].map((p) => p.labelTop);
+    expect(new Set(tops).size).toBe(3);
+    expect(tops[1] - tops[0]).toBeCloseTo(LABEL_HEIGHT_DP * LABEL_LINE_PITCH_RATIO);
+    expect(tops[2] - tops[1]).toBeGreaterThanOrEqual(LABEL_HEIGHT_DP);
+    // Sütunun ortası tek etiketin bugünkü satır ortası
+    const centre = (tops[0] + tops[2] + LABEL_HEIGHT_DP) / 2;
+    expect(centre).toBeCloseTo(tulLabelTop(BODY, 0) + LABEL_HEIGHT_DP / 2);
+  });
+
+  it('etiket kutuları çakışmaz, işaretler ayrı noktalarda ve etiket metnine binmez', () => {
+    const placements = place([TUL, guneslik('g1'), guneslik('g2')]);
+    const labels = ['Tül', 'Güneşlik 1', 'Güneşlik 2'];
+    const rects = placements.map((p, i) => labelRect(p, labels[i])!);
+    const markers = placements.map((p, i) => markerRect(productNoteMarkerCenter(p, labels[i])));
+    for (let i = 0; i < 3; i += 1) {
+      for (let j = i + 1; j < 3; j += 1) {
+        expect(rectsOverlap(rects[i], rects[j])).toBe(false);
+        expect(rectsOverlap(markers[i], markers[j])).toBe(false);
+      }
+      for (let j = 0; j < 3; j += 1) expect(rectsOverlap(markers[i], rects[j])).toBe(false);
+    }
+  });
+
+  it('sütun gövde altını aşacaksa yukarı kayar, son satır gövde içinde biter', () => {
+    const shortBody: BodyRect = { left: 0, top: 100, right: 400, bottom: 118 };
+    const tops = fullWidthLabelTops(shortBody, 0, 3);
+    expect(tops[2] + LABEL_HEIGHT_DP).toBeLessThanOrEqual(shortBody.bottom + 1e-9);
+    expect(tops[2] + LABEL_HEIGHT_DP).toBeCloseTo(shortBody.bottom);
   });
 });

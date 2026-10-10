@@ -5,7 +5,7 @@ import { type LayoutChangeEvent, Pressable, View } from 'react-native';
 import type { Rect } from '../../../components/shared/keypadPosition';
 import { AppText } from '../../../components/ui/AppText';
 import { formatMeasurement, segmentLabel, segmentLetter, totalWidth } from '../../../domain/measurement';
-import { productTypeLabel } from '../../../domain/product';
+import { productLayerLabels, productTypeLabel } from '../../../domain/product';
 import type { CurtainSide, NoteTarget, Window } from '../../../domain/types';
 import { SELECTION_INSET_RATIO, TOUCH } from '../../../theme/layout';
 import {
@@ -164,7 +164,15 @@ export function WindowFrame({
   const layerPlacements = productLayerPlacements(win.productLayers, win.widthSegments, segmentRanges, body, total);
   // Tuvalde KISA tip adı (Tül, Fon, Stor ...): sıra soldan sağa panelle aynı
   // olduğu için numara ve taraf gerekmez (§3g-3/1); panel tam etiketi gösterir.
-  const layerLabels = new Map(win.productLayers.map((layer) => [layer.id, productTypeLabel(layer.type)] as const));
+  // Tül ve güneşlikte panelle AYNI numaralı etiket (`productLayerLabels`, Fiyat contract §10 S2);
+  // diğerlerinde kısa tip adı.
+  const panelLabels = productLayerLabels(win.productLayers);
+  const layerLabels = new Map(
+    win.productLayers.map(
+      (layer, index) =>
+        [layer.id, layer.type === 'tul' || layer.type === 'guneslik' ? panelLabels[index] : productTypeLabel(layer.type)] as const
+    )
+  );
 
   // Seçim çerçevesinin dp payı — oran × kutunun GERÇEK genişliği (`boxWidth`,
   // ölçekli, sabit değil), Kural 7'ye uygun.
