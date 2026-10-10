@@ -1,0 +1,174 @@
+import type { PleatType, ShopSettings } from './catalog';
+import { createFon, createGuneslik, createMechanical, createTul, emptyPricing } from './product';
+import {
+  formatMoney,
+  formatQuantity,
+  lineTotal,
+  quantityUnit,
+  recomputeAutoQuantities,
+  suggestedQuantity,
+  suggestedQuantityMissing,
+} from './pricing';
+import type { Window, WidthSegment } from './types';
+
+const PLEAT_3: PleatType = { id: 'p3', sortIndex: 0, name: "3'lü", ratio: 3, archivedAt: null };
+const PLEATS = [PLEAT_3];
+const ALLOWANCE_20: ShopSettings = { fabricAllowanceCm: 20 };
+const NO_ALLOWANCE: ShopSettings = { fabricAllowanceCm: null };
+
+function segments(...widths: (number | null)[]): WidthSegment[] {
+  return widths.map((width, index) => ({ id: `s${index}`, sortIndex: index, kind: 'wall', width, note: null }));
+}
+
+function windowOf(widths: (number | null)[], layers: Window['productLayers'] = []): Window {
+  return {
+    id: 'w1',
+    sortIndex: 0,
+    widthSegments: segments(...widths),
+    leftHeight: null,
+    rightHeight: null,
+    productLayers: layers,
+    canvasPosition: { x: 0, y: 0 },
+    note: null,
+  };
+}
+
+function tulWith(width: number | null, pleatTypeId: string | null) {
+  return { ...createTul(), width, pricing: { ...emptyPricing(), pleatTypeId } };
+}
+
+describe('quantityUnit (F6)', () => {
+  it('tül, fon, güneşlik mt; mekanikler m2', () => {
+    expect(['tul', 'fon', 'guneslik'].map((t) => quantityUnit(t as 'tul'))).toEqual(['mt', 'mt', 'mt']);
+    expect(['stor', 'jaluzi', 'plise'].map((t) => quantityUnit(t as 'stor'))).toEqual(['m2', 'm2', 'm2']);
+  });
+});
+
+describe('suggestedQuantity (F2) — perdecinin kağıdından örnekler, pay 20', () => {
+  it('tül 317 × 3 -> 9,71', () => {
+    const win = windowOf([317]);
+    expect(suggestedQuantity(tulWith(null, 'p3'), win, PLEATS, ALLOWANCE_20)).toBeCloseTo(9.71, 10);
+  });
+
+  it('tül 246 × 3 -> 7,58 (pencere toplamından)', () => {
+    const win = windowOf([100, 46, 100]);
+    expect(suggestedQuantity(tulWith(null, 'p3'), win, PLEATS, ALLOWANCE_20)).toBeCloseTo(7.58, 10);
+  });
+
+  it('tülün kendi genişliği pencere toplamının önüne geçer', () => {
+    const win = windowOf([317]);
+    expect(suggestedQuantity(tulWith(246, 'p3'), win, PLEATS, ALLOWANCE_20)).toBeCloseTo(7.58, 10);
+  });
+
+  it('fon: katmanın kendi genişliği (pencere toplamı DEĞİL)', () => {
+    const fon = { ...createFon('left'), width: 100, pricing: { ...emptyPricing(), pleatTypeId: 'p3' } };
+    expect(suggestedQuantity(fon, windowOf([317]), PLEATS, ALLOWANCE_20)).toBeCloseTo(3.2, 10);
+    expect(suggestedQuantity({ ...fon, width: null }, windowOf([317]), PLEATS, ALLOWANCE_20)).toBeNull();
+  });
+
+  it('güneşlik 250 -> 2,70 ve 350 -> 3,70 (katsayı 1, pile yok)', () => {
+    expect(suggestedQuantity(createGuneslik(), windowOf([250]), PLEATS, ALLOWANCE_20)).toBeCloseTo(2.7, 10);
+    expect(suggestedQuantity(createGuneslik(), windowOf([350]), PLEATS, ALLOWANCE_20)).toBeCloseTo(3.7, 10);
+    expect(suggestedQuantity({ ...createGuneslik(), width: 370 }, windowOf([100]), [], ALLOWANCE_20)).toBeCloseTo(3.9, 10);
+  });
+
+  it('stor 120 × 150 -> 1,80 m2 (pay ve pile işe karışmaz)', () => {
+    const stor = { ...createMechanical('stor'), width: 120, height: 150 };
+    expect(suggestedQuantity(stor, windowOf([]), [], NO_ALLOWANCE)).toBeCloseTo(1.8, 10);
+  });
+
+  it('her null girdi için null: genişlik, yükseklik, pile, pay', () => {
+    const win = windowOf([317]);
+    // tül: pile seçilmemiş / pay yok / genişlik yok
+    expect(suggestedQuantity(tulWith(null, null), win, PLEATS, ALLOWANCE_20)).toBeNull();
+    expect(suggestedQuantity(tulWith(null, 'p3'), win, PLEATS, NO_ALLOWANCE)).toBeNull();
+    expect(suggestedQuantity(tulWith(null, 'p3'), windowOf([317, null]), PLEATS, ALLOWANCE_20)).toBeNull();
+    expect(suggestedQuantity(tulWith(null, 'yok'), win, PLEATS, ALLOWANCE_20)).toBeNull(); // bilinmeyen pile
+    // güneşlik: pay yok / genişlik yok
+    expect(suggestedQuantity(createGuneslik(), windowOf([250]), PLEATS, NO_ALLOWANCE)).toBeNull();
+    expect(suggestedQuantity(createGuneslik(), windowOf([null]), PLEATS, ALLOWANCE_20)).toBeNull();
+    // mekanik: genişlik ya da yükseklik yok
+    expect(suggestedQuantity({ ...createMechanical('stor'), width: 120 }, win, PLEATS, ALLOWANCE_20)).toBeNull();
+    expect(suggestedQuantity({ ...createMechanical('plise'), height: 150 }, win, PLEATS, ALLOWANCE_20)).toBeNull();
+  });
+
+  it('pay 0 geçerlidir (null değil)', () => {
+    expect(suggestedQuantity(tulWith(null, 'p3'), windowOf([100]), PLEATS, { fabricAllowanceCm: 0 })).toBeCloseTo(3, 10);
+    expect(suggestedQuantity(createGuneslik(), windowOf([250]), PLEATS, { fabricAllowanceCm: 0 })).toBeCloseTo(2.5, 10);
+  });
+
+  it('arşivli pile türü seçili katmanda hâlâ hesaplanır (F7)', () => {
+    const archived: PleatType = { ...PLEAT_3, archivedAt: '2026-10-10T00:00:00.000Z' };
+    expect(suggestedQuantity(tulWith(null, 'p3'), windowOf([317]), [archived], ALLOWANCE_20)).toBeCloseTo(9.71, 10);
+  });
+});
+
+describe('suggestedQuantityMissing', () => {
+  it('ilk eksik girdiyi söyler; hesaplanabiliyorsa null', () => {
+    expect(suggestedQuantityMissing(tulWith(null, 'p3'), windowOf([317]), PLEATS, ALLOWANCE_20)).toBeNull();
+    expect(suggestedQuantityMissing(tulWith(null, 'p3'), windowOf([null]), PLEATS, ALLOWANCE_20)).toBe('width');
+    expect(suggestedQuantityMissing(tulWith(null, null), windowOf([317]), PLEATS, ALLOWANCE_20)).toBe('pleat');
+    expect(suggestedQuantityMissing(tulWith(null, 'p3'), windowOf([317]), PLEATS, NO_ALLOWANCE)).toBe('allowance');
+    expect(suggestedQuantityMissing(createGuneslik(), windowOf([250]), PLEATS, NO_ALLOWANCE)).toBe('allowance');
+    expect(suggestedQuantityMissing({ ...createMechanical('stor'), width: 5 }, windowOf([]), PLEATS, ALLOWANCE_20)).toBe('height');
+    expect(suggestedQuantityMissing(createMechanical('stor'), windowOf([]), PLEATS, ALLOWANCE_20)).toBe('width');
+  });
+});
+
+describe('recomputeAutoQuantities (F4)', () => {
+  it('otomatik katmanın miktarı yazılır; elle katmana dokunulmaz', () => {
+    const auto = tulWith(null, 'p3');
+    const manual = { ...createGuneslik(), pricing: { ...emptyPricing(), quantity: 9.7, quantityManual: true } };
+    const win = windowOf([317], [auto, manual]);
+
+    const next = recomputeAutoQuantities(win, PLEATS, ALLOWANCE_20);
+
+    expect(next.productLayers[0].pricing.quantity).toBeCloseTo(9.71, 10);
+    expect(next.productLayers[1]).toBe(manual);
+  });
+
+  it('değişen bir şey yoksa aynı pencere nesnesi döner', () => {
+    const win = windowOf([317], [createTul()]); // pile yok -> null, zaten null
+    expect(recomputeAutoQuantities(win, PLEATS, ALLOWANCE_20)).toBe(win);
+  });
+
+  it('girdi eksikleşince otomatik miktar null olur', () => {
+    const layer = { ...tulWith(null, 'p3'), pricing: { ...emptyPricing(), pleatTypeId: 'p3', quantity: 9.71 } };
+    const next = recomputeAutoQuantities(windowOf([null], [layer]), PLEATS, ALLOWANCE_20);
+    expect(next.productLayers[0].pricing.quantity).toBeNull();
+  });
+});
+
+describe('lineTotal', () => {
+  it('miktar × birim fiyat; biri null ise null (0 değil)', () => {
+    expect(lineTotal({ quantity: 9.7, unitPrice: 670 })).toBeCloseTo(6499, 6);
+    expect(lineTotal({ quantity: null, unitPrice: 670 })).toBeNull();
+    expect(lineTotal({ quantity: 9.7, unitPrice: null })).toBeNull();
+  });
+});
+
+describe('formatQuantity', () => {
+  it('2 ondalık, virgül, birim; null -> —', () => {
+    expect(formatQuantity(9.71, 'mt')).toBe('9,71 mt');
+    expect(formatQuantity(10.5, 'm2')).toBe('10,50 m²');
+    expect(formatQuantity(3, 'mt')).toBe('3,00 mt');
+    expect(formatQuantity(null, 'mt')).toBe('—');
+  });
+});
+
+describe('formatMoney (F11)', () => {
+  it('tam sayı ondalıksız, binlik nokta', () => {
+    expect(formatMoney(6499)).toBe('6.499 TL');
+    expect(formatMoney(110669)).toBe('110.669 TL');
+    expect(formatMoney(670)).toBe('670 TL');
+    expect(formatMoney(0)).toBe('0 TL');
+    expect(formatMoney(1234567)).toBe('1.234.567 TL');
+  });
+
+  it('kesirliyse 2 ondalık virgüllü, kuruşa yuvarlanır', () => {
+    expect(formatMoney(6498.7)).toBe('6.498,70 TL');
+    expect(formatMoney(9.71 * 670)).toBe('6.505,70 TL');
+    expect(formatMoney(0.5)).toBe('0,50 TL');
+    expect(formatMoney(1999.999)).toBe('2.000 TL');
+  });
+});

@@ -17,14 +17,14 @@ import {
   productLayerLabels,
   productSizeText,
   productTypeLabel,
-  tulEffectiveWidth,
+  effectiveWidth,
 } from './product';
 import type { ProductLayer, SegmentKind, WidthSegment } from './types';
 
 describe('PRODUCT_TYPES', () => {
-  it('beş tip, seçici sırasıyla: Tül · Fon · Stor · Jaluzi · Plise (§3f)', () => {
-    expect(PRODUCT_TYPES.map((definition) => definition.type)).toEqual(['tul', 'fon', 'stor', 'jaluzi', 'plise']);
-    expect(PRODUCT_TYPES.map((definition) => definition.label)).toEqual(['Tül', 'Fon', 'Stor', 'Jaluzi', 'Plise']);
+  it('altı tip, seçici sırasıyla: Tül · Fon · Güneşlik · Stor · Jaluzi · Plise (§3f, Fiyat F8)', () => {
+    expect(PRODUCT_TYPES.map((definition) => definition.type)).toEqual(['tul', 'fon', 'guneslik', 'stor', 'jaluzi', 'plise']);
+    expect(PRODUCT_TYPES.map((definition) => definition.label)).toEqual(['Tül', 'Fon', 'Güneşlik', 'Stor', 'Jaluzi', 'Plise']);
   });
 });
 
@@ -50,19 +50,19 @@ describe('create*', () => {
   });
 });
 
-describe('tulEffectiveWidth (§3g-4/1)', () => {
+describe('effectiveWidth (§3g-4/1)', () => {
   const segments = [{ width: 40 }, { width: 100 }, { width: 40 }];
 
   it('elle girilmemişse pencere toplamı', () => {
-    expect(tulEffectiveWidth(createTul(), segments)).toBe(180);
+    expect(effectiveWidth(createTul(), segments)).toBe(180);
   });
 
   it('elle girilmişse o (toplamdan farklı olabilir)', () => {
-    expect(tulEffectiveWidth({ ...createTul(), width: 250 }, segments)).toBe(250);
+    expect(effectiveWidth({ ...createTul(), width: 250 }, segments)).toBe(250);
   });
 
   it('girilmemiş ve toplam da bilinmiyorsa null', () => {
-    expect(tulEffectiveWidth(createTul(), [{ width: 40 }, { width: null }])).toBeNull();
+    expect(effectiveWidth(createTul(), [{ width: 40 }, { width: null }])).toBeNull();
   });
 });
 

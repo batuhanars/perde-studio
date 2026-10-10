@@ -8,13 +8,14 @@ import {
   orderSummary,
   type Order,
 } from './order';
-import { createFon, createMechanical, createTul } from './product';
+import { createFon, createGuneslik, createMechanical, createTul } from './product';
 import type { ProductLayer, ProductType, Room, Window } from './types';
 
 /** Test yardımcısı: verilen tipte, ölçüsüz bir katman. */
 function makeLayer(type: ProductType): ProductLayer {
   if (type === 'tul') return createTul();
   if (type === 'fon') return createFon('left');
+  if (type === 'guneslik') return createGuneslik();
   return createMechanical(type);
 }
 

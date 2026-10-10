@@ -1,0 +1,174 @@
+import { create } from 'zustand';
+
+import {
+  defaultShopSettings,
+  validatePleatType,
+  type Fabric,
+  type PleatType,
+  type ShopSettings,
+} from '../domain/catalog';
+import type { FabricUnit } from '../domain/types';
+import { newId } from '../lib/id';
+import { normalizeOptionalText } from '../lib/text';
+
+/** Kumaş formunun işlenmiş girdisi: metinler ham, birim fiyat `parseNum`dan geçmiş (`null` = girilmedi). */
+export interface FabricInput {
+  brand: string;
+  model: string;
+  color: string;
+  unit: FabricUnit;
+  unitPrice: number | null;
+}
+
+interface CatalogStore {
+  fabrics: Fabric[];
+  pleatTypes: PleatType[];
+  settings: ShopSettings;
+
+  /**
+   * Kumaş ekler (Fiyat contract §4c). Marka ve model zorunlu: kırpma sonrası
+   * biri boşsa kumaş OLUŞTURULMAZ, `null` döner. Renk boşsa `null`. Birim
+   * fiyat girildiyse `priceUpdatedAt` damgalanır. Yeni kumaşın id'sini döner.
+   */
+  addFabric: (input: FabricInput, at?: string) => string | null;
+  /**
+   * Kumaşı günceller. Birim fiyat değiştiyse `priceUpdatedAt` yenilenir; fiyat
+   * dışı alanlar değişirse yenilenmez. Katalogdaki değişiklik mevcut katmanların
+   * kopyalanmış birim fiyatına dokunmaz (F5), ad düzeltmesi ise referansla
+   * okunduğu için hepsine yansır. Marka/model boşsa ya da kumaş yoksa `false`.
+   */
+  updateFabric: (id: string, input: FabricInput, at?: string) => boolean;
+  /** Arşive alır (F7, silme değil). Zaten arşivliyse damga değişmez. Kumaş yoksa `false`. */
+  archiveFabric: (id: string, at?: string) => boolean;
+  /** Kumaşın "son kullanıldı" damgasını yazar (`recentFabrics` bundan sıralanır). */
+  markFabricUsed: (id: string, at?: string) => void;
+
+  /** Pile türü ekler (F9); geçersizse (`validatePleatType`) `null`. Sıra ekleme sırası. */
+  addPleatType: (name: string, ratioInput: string) => string | null;
+  /** Pile türünü günceller; geçersizse ya da yoksa `false`. Sıra değişmez. */
+  updatePleatType: (id: string, name: string, ratioInput: string) => boolean;
+  archivePleatType: (id: string, at?: string) => boolean;
+
+  /** Kumaş payı, santim (F10). `null` = girilmedi; negatif reddedilir (`false`). Mevcut katmanlara dokunmaz (F4). */
+  setFabricAllowance: (cm: number | null) => boolean;
+
+  /** Açılışta ve geri yüklemeden sonra veritabanından yüklenen katalog. Kullanıcı eylemi değil: yazım üretmez. */
+  hydrateCatalog: (catalog: { fabrics: Fabric[]; pleatTypes: PleatType[]; settings: ShopSettings }) => void;
+}
+
+const now = () => new Date().toISOString();
+
+export const useCatalogStore = create<CatalogStore>((set, get) => ({
+  fabrics: [],
+  pleatTypes: [],
+  settings: defaultShopSettings(),
+
+  addFabric: (input, at = now()) => {
+    const brand = input.brand.trim();
+    const model = input.model.trim();
+    if (brand === '' || model === '') return null;
+
+    const id = newId();
+    const fabric: Fabric = {
+      id,
+      brand,
+      model,
+      color: normalizeOptionalText(input.color),
+      unit: input.unit,
+      unitPrice: input.unitPrice,
+      priceUpdatedAt: input.unitPrice === null ? null : at,
+      lastUsedAt: null,
+      createdAt: at,
+      archivedAt: null,
+    };
+    set((state) => ({ fabrics: [...state.fabrics, fabric] }));
+    return id;
+  },
+
+  updateFabric: (id, input, at = now()) => {
+    const brand = input.brand.trim();
+    const model = input.model.trim();
+    if (brand === '' || model === '') return false;
+    if (!get().fabrics.some((fabric) => fabric.id === id)) return false;
+
+    set((state) => ({
+      fabrics: state.fabrics.map((fabric) =>
+        fabric.id === id
+          ? {
+              ...fabric,
+              brand,
+              model,
+              color: normalizeOptionalText(input.color),
+              unit: input.unit,
+              unitPrice: input.unitPrice,
+              priceUpdatedAt: input.unitPrice === fabric.unitPrice ? fabric.priceUpdatedAt : at,
+            }
+          : fabric
+      ),
+    }));
+    return true;
+  },
+
+  archiveFabric: (id, at = now()) => {
+    const target = get().fabrics.find((fabric) => fabric.id === id);
+    if (target === undefined) return false;
+    if (target.archivedAt !== null) return true;
+    set((state) => ({
+      fabrics: state.fabrics.map((fabric) => (fabric.id === id ? { ...fabric, archivedAt: at } : fabric)),
+    }));
+    return true;
+  },
+
+  markFabricUsed: (id, at = now()) => {
+    if (!get().fabrics.some((fabric) => fabric.id === id)) return;
+    set((state) => ({
+      fabrics: state.fabrics.map((fabric) => (fabric.id === id ? { ...fabric, lastUsedAt: at } : fabric)),
+    }));
+  },
+
+  addPleatType: (name, ratioInput) => {
+    const result = validatePleatType(name, ratioInput, get().pleatTypes);
+    if (!result.ok) return null;
+
+    const id = newId();
+    set((state) => {
+      // Sıra, en büyük mevcut sıra + 1: arşivliler dahil, boşluk doldurulmaz (`nextOrderNumber` deseni).
+      const sortIndex = state.pleatTypes.reduce((highest, pleat) => Math.max(highest, pleat.sortIndex), -1) + 1;
+      const pleat: PleatType = { id, sortIndex, name: result.name, ratio: result.ratio, archivedAt: null };
+      return { pleatTypes: [...state.pleatTypes, pleat] };
+    });
+    return id;
+  },
+
+  updatePleatType: (id, name, ratioInput) => {
+    if (!get().pleatTypes.some((pleat) => pleat.id === id)) return false;
+    const result = validatePleatType(name, ratioInput, get().pleatTypes, id);
+    if (!result.ok) return false;
+
+    set((state) => ({
+      pleatTypes: state.pleatTypes.map((pleat) =>
+        pleat.id === id ? { ...pleat, name: result.name, ratio: result.ratio } : pleat
+      ),
+    }));
+    return true;
+  },
+
+  archivePleatType: (id, at = now()) => {
+    const target = get().pleatTypes.find((pleat) => pleat.id === id);
+    if (target === undefined) return false;
+    if (target.archivedAt !== null) return true;
+    set((state) => ({
+      pleatTypes: state.pleatTypes.map((pleat) => (pleat.id === id ? { ...pleat, archivedAt: at } : pleat)),
+    }));
+    return true;
+  },
+
+  setFabricAllowance: (cm) => {
+    if (cm !== null && (!Number.isFinite(cm) || cm < 0)) return false;
+    if (get().settings.fabricAllowanceCm === cm) return true;
+    set({ settings: { ...get().settings, fabricAllowanceCm: cm } });
+    return true;
+  },
+
+  hydrateCatalog: ({ fabrics, pleatTypes, settings }) => set({ fabrics, pleatTypes, settings }),
+}));

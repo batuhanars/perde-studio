@@ -362,10 +362,11 @@ export function productLayerPlacements(
   const extent = mechanicalExtent(segments, segmentRanges, body);
 
   for (const layer of layers) {
-    if (layer.type === 'tul') {
+    if (layer.type === 'tul' || layer.type === 'guneslik') {
+      // Güneşlik tül gibi çizilir (Fiyat contract F8); çoklu güneşlik yerleşimi P3'te.
       tuls.push({
         id: layer.id,
-        type: 'tul',
+        type: layer.type,
         shape: 'panel',
         hasRustik: false,
         labelTop: tulLabelTop(body, rows.length),

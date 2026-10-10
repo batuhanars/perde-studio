@@ -1,4 +1,5 @@
 import { useBackupStore } from '../store/backupStore';
+import { useCatalogStore } from '../store/catalogStore';
 import { useCustomerStore } from '../store/customerStore';
 import { useMeasurementStore } from '../store/measurementStore';
 import type { Db } from './db';
@@ -25,13 +26,16 @@ let liveDb: Db | null = null;
 let persister: Persister | null = null;
 let warned = false;
 let failedAttempt: PersistedState | null = null;
-/** `reloadFromDb` iki store'u sırayla hydrate eder; arada abone flush'ı yarım durumu yazmasın. */
+/** `reloadFromDb` üç store'u sırayla hydrate eder; arada abone flush'ı yarım durumu yazmasın. */
 let suspended = false;
 
 function currentState(): PersistedState {
   return {
     customers: useCustomerStore.getState().customers,
     orders: useMeasurementStore.getState().orders,
+    fabrics: useCatalogStore.getState().fabrics,
+    pleatTypes: useCatalogStore.getState().pleatTypes,
+    settings: useCatalogStore.getState().settings,
   };
 }
 
@@ -77,6 +81,7 @@ export function startPersistence(options: PersistenceOptions = {}): PersistenceS
   }
 
   useCustomerStore.getState().hydrateCustomers(loaded.customers);
+  useCatalogStore.getState().hydrateCatalog(loaded);
   useMeasurementStore.getState().hydrateOrders(loaded.orders);
   useBackupStore.getState().setLastBackupAt(lastBackupAt);
 
@@ -86,7 +91,10 @@ export function startPersistence(options: PersistenceOptions = {}): PersistenceS
     if (
       failedAttempt !== null &&
       failedAttempt.customers === state.customers &&
-      failedAttempt.orders === state.orders
+      failedAttempt.orders === state.orders &&
+      failedAttempt.fabrics === state.fabrics &&
+      failedAttempt.pleatTypes === state.pleatTypes &&
+      failedAttempt.settings === state.settings
     ) {
       return; // aynı başarısız durum: yalnız UI değişti, yeniden deneme bir sonraki gerçek değişiklikte
     }
@@ -104,7 +112,11 @@ export function startPersistence(options: PersistenceOptions = {}): PersistenceS
     }
   };
 
-  unsubscribers = [useCustomerStore.subscribe(flush), useMeasurementStore.subscribe(flush)];
+  unsubscribers = [
+    useCustomerStore.subscribe(flush),
+    useMeasurementStore.subscribe(flush),
+    useCatalogStore.subscribe(flush),
+  ];
 
   started = { ok: true };
   return started;
@@ -132,6 +144,7 @@ export function reloadFromDb(): void {
   suspended = true;
   try {
     useCustomerStore.getState().hydrateCustomers(loaded.customers);
+    useCatalogStore.getState().hydrateCatalog(loaded);
     useMeasurementStore.getState().hydrateOrders(loaded.orders);
   } finally {
     suspended = false;

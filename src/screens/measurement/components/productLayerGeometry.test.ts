@@ -1,3 +1,4 @@
+import { emptyPricing } from '../../../domain/product';
 import type { FonLayer, MechanicalLayer, ProductLayer, WidthSegment } from '../../../domain/types';
 import { bodyHeightFactor } from '../../../theme/mechanicalRows';
 import { baseBodyHeight, MECH_SLOT_DP } from '../../../theme/windowWidth';
@@ -35,14 +36,14 @@ function segment(id: string, kind: WidthSegment['kind']): WidthSegment {
 
 const SEGMENTS = [segment('a', 'wall'), segment('b', 'glass'), segment('c', 'glass'), segment('d', 'wall')];
 
-const TUL: ProductLayer = { id: 'tul', type: 'tul', width: null, height: null, note: null };
+const TUL: ProductLayer = { id: 'tul', type: 'tul', pricing: emptyPricing(), width: null, height: null, note: null };
 
 function fon(id: string, side: FonLayer['side'], width: FonLayer['width'] = null, hasRustik = false): FonLayer {
-  return { id, type: 'fon', side, width, height: null, hasRustik, note: null };
+  return { id, type: 'fon', pricing: emptyPricing(), side, width, height: null, hasRustik, note: null };
 }
 
 function mechanical(id: string, type: MechanicalLayer['type'], segmentId: string | null = null): MechanicalLayer {
-  return { id, type, width: null, height: null, note: null, segmentId };
+  return { id, type, width: null, height: null, pricing: emptyPricing(), note: null, segmentId };
 }
 
 describe('fonPanelWidthRatio (§3g)', () => {

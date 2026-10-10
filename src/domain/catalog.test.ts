@@ -1,0 +1,137 @@
+import {
+  brandsOf,
+  fabricLabel,
+  recentFabrics,
+  searchFabrics,
+  validatePleatType,
+  type Fabric,
+  type PleatType,
+} from './catalog';
+
+function fabric(overrides: Partial<Fabric> & { id: string }): Fabric {
+  return {
+    brand: 'Taç',
+    model: 'Gold',
+    color: 'V2',
+    unit: 'mt',
+    unitPrice: 670,
+    priceUpdatedAt: null,
+    lastUsedAt: null,
+    createdAt: '2026-10-10T08:00:00.000Z',
+    archivedAt: null,
+    ...overrides,
+  };
+}
+
+function pleat(overrides: Partial<PleatType> & { id: string }): PleatType {
+  return { sortIndex: 0, name: "3'lü", ratio: 3, archivedAt: null, ...overrides };
+}
+
+describe('searchFabrics', () => {
+  const fabrics = [
+    fabric({ id: 'a', brand: 'Taç', model: 'Gold', color: 'V2' }),
+    fabric({ id: 'b', brand: 'Işık', model: 'Ipek', color: null }),
+    fabric({ id: 'c', brand: 'Zorlu', model: 'İpek', color: 'Krem', unit: 'm2' }),
+    fabric({ id: 'd', brand: 'Taç', model: 'Eski', color: null, archivedAt: '2026-10-11T00:00:00.000Z' }),
+  ];
+
+  it('boş sorgu arşivlileri hariç hepsini marka, model sırasıyla verir', () => {
+    expect(searchFabrics(fabrics, '').map((f) => f.id)).toEqual(['b', 'a', 'c']);
+  });
+
+  it('marka, model ve renk içinde arar', () => {
+    expect(searchFabrics(fabrics, 'gold').map((f) => f.id)).toEqual(['a']);
+    expect(searchFabrics(fabrics, 'krem').map((f) => f.id)).toEqual(['c']);
+    expect(searchFabrics(fabrics, 'v2').map((f) => f.id)).toEqual(['a']);
+  });
+
+  it('Türkçe harf duyarsız: İpek/ipek ve Işık/ışık', () => {
+    expect(searchFabrics(fabrics, 'ipek').map((f) => f.id)).toEqual(['c']); // "İpek" -> "ipek"
+    expect(searchFabrics(fabrics, 'İPEK').map((f) => f.id)).toEqual(['c']);
+    expect(searchFabrics(fabrics, 'ışık').map((f) => f.id)).toEqual(['b']);
+    expect(searchFabrics(fabrics, 'IŞIK').map((f) => f.id)).toEqual(['b']);
+    expect(searchFabrics(fabrics, 'ıpek').map((f) => f.id)).toEqual(['b']); // "Ipek" -> "ıpek"
+  });
+
+  it('birim süzgeci: yalnız o birimdeki kayıtlar', () => {
+    expect(searchFabrics(fabrics, '', 'm2').map((f) => f.id)).toEqual(['c']);
+    expect(searchFabrics(fabrics, '', 'adet')).toEqual([]);
+  });
+
+  it('arşivli kumaş aramada çıkmaz', () => {
+    expect(searchFabrics(fabrics, 'eski')).toEqual([]);
+  });
+});
+
+describe('recentFabrics', () => {
+  it('lastUsedAt azalan, birime uyan, arşivsiz, kullanılmışlar; limit uygulanır', () => {
+    const fabrics = [
+      fabric({ id: 'a', lastUsedAt: '2026-10-01T00:00:00.000Z' }),
+      fabric({ id: 'b', lastUsedAt: '2026-10-03T00:00:00.000Z' }),
+      fabric({ id: 'c', lastUsedAt: '2026-10-02T00:00:00.000Z' }),
+      fabric({ id: 'd', lastUsedAt: null }),
+      fabric({ id: 'e', lastUsedAt: '2026-10-09T00:00:00.000Z', unit: 'm2' }),
+      fabric({ id: 'f', lastUsedAt: '2026-10-08T00:00:00.000Z', archivedAt: '2026-10-09T00:00:00.000Z' }),
+    ];
+    expect(recentFabrics(fabrics, 'mt').map((f) => f.id)).toEqual(['b', 'c', 'a']);
+    expect(recentFabrics(fabrics, 'mt', 2).map((f) => f.id)).toEqual(['b', 'c']);
+    expect(recentFabrics(fabrics, 'm2').map((f) => f.id)).toEqual(['e']);
+  });
+
+  it('varsayılan limit 6', () => {
+    const many = Array.from({ length: 9 }, (_, i) =>
+      fabric({ id: `f${i}`, lastUsedAt: `2026-10-0${i + 1}T00:00:00.000Z` })
+    );
+    expect(recentFabrics(many, 'mt')).toHaveLength(6);
+  });
+});
+
+describe('fabricLabel / brandsOf', () => {
+  it('"Taç – Gold – V2"; renk yoksa "Taç – Gold"', () => {
+    expect(fabricLabel(fabric({ id: 'a' }))).toBe('Taç – Gold – V2');
+    expect(fabricLabel(fabric({ id: 'a', color: null }))).toBe('Taç – Gold');
+  });
+
+  it('tekil markalar, Türkçe alfabetik, arşivlilerin markası hariç', () => {
+    const fabrics = [
+      fabric({ id: 'a', brand: 'Zorlu' }),
+      fabric({ id: 'b', brand: 'Işık' }),
+      fabric({ id: 'c', brand: 'Taç' }),
+      fabric({ id: 'd', brand: 'Taç' }),
+      fabric({ id: 'e', brand: 'Arşiv', archivedAt: '2026-10-09T00:00:00.000Z' }),
+    ];
+    expect(brandsOf(fabrics)).toEqual(['Işık', 'Taç', 'Zorlu']);
+  });
+});
+
+describe('validatePleatType (F9)', () => {
+  const existing = [pleat({ id: 'p1', name: "3'lü" }), pleat({ id: 'p2', name: 'Amerikan', archivedAt: 'x' })];
+
+  it('geçerli girdi: ad kırpılır, katsayı virgülle ayrıştırılır', () => {
+    expect(validatePleatType('  S pile ', '2,5', existing)).toEqual({ ok: true, name: 'S pile', ratio: 2.5 });
+  });
+
+  it('boş ad reddedilir', () => {
+    expect(validatePleatType('   ', '3', existing)).toEqual({ ok: false, error: 'Pile adı boş olamaz.' });
+  });
+
+  it('katsayı boş, sıfır ya da ayrıştırılamıyorsa reddedilir', () => {
+    const error = { ok: false, error: 'Katsayı sıfırdan büyük olmalı.' };
+    expect(validatePleatType('A', '', existing)).toEqual(error);
+    expect(validatePleatType('A', '0', existing)).toEqual(error);
+    expect(validatePleatType('A', 'abc', existing)).toEqual(error);
+    expect(validatePleatType('A', '-1', existing)).toEqual(error);
+  });
+
+  it('aynı ad Türkçe büyük/küçük harf duyarsız reddedilir', () => {
+    const dup = { ok: false, error: 'Bu adla bir pile türü zaten var.' };
+    expect(validatePleatType("3'LÜ", '3', existing)).toEqual(dup);
+    expect(validatePleatType('ışık', '2', [pleat({ id: 'x', name: 'Işık' })])).toEqual(dup);
+  });
+
+  it('arşivli adla çakışma sayılmaz; düzenlemede kendi adı çakışma değil', () => {
+    expect(validatePleatType('Amerikan', '3', existing).ok).toBe(true);
+    expect(validatePleatType("3'lü", '3,5', existing, 'p1').ok).toBe(true);
+    expect(validatePleatType("3'lü", '3', existing, 'p2').ok).toBe(false);
+  });
+});

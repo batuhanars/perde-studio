@@ -1,12 +1,16 @@
+import { defaultShopSettings, type Fabric, type PleatType, type ShopSettings } from '../domain/catalog';
 import type { Customer } from '../domain/customer';
 import type { Order } from '../domain/order';
 import type { Db } from './db';
 import {
   rowToCustomer,
+  rowToFabric,
   rowToLayer,
   rowToOrder,
+  rowToPleatType,
   rowToRoom,
   rowToSegment,
+  rowToSettings,
   rowToWindow,
   TABLE_COLUMNS,
   type TableName,
@@ -16,6 +20,11 @@ import {
 export interface PersistedState {
   customers: Customer[];
   orders: Order[]; // arşivliler dahil
+  /** Katalog (Fiyat contract §4c); arşivliler dahil. */
+  fabrics: Fabric[];
+  pleatTypes: PleatType[];
+  /** Satır yoksa varsayılan (pay `null`). */
+  settings: ShopSettings;
 }
 
 /** Yalnız `deleted = 0` satırlar; `sort_index`i olan tablolar onunla, diğerleri ekleniş sırasıyla. */
@@ -98,5 +107,10 @@ export function loadAll(db: Db): PersistedState {
     );
   }
 
-  return { customers, orders };
+  const fabrics = selectLive(db, 'fabrics').map(rowToFabric);
+  const pleatTypes = selectLive(db, 'pleat_types').map(rowToPleatType);
+  const settingsRow = selectLive(db, 'shop_settings')[0];
+  const settings = settingsRow === undefined ? defaultShopSettings() : rowToSettings(settingsRow);
+
+  return { customers, orders, fabrics, pleatTypes, settings };
 }

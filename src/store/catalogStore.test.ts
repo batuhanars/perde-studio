@@ -1,0 +1,123 @@
+import { defaultShopSettings } from '../domain/catalog';
+import { useCatalogStore } from './catalogStore';
+
+const T0 = '2026-10-10T08:00:00.000Z';
+const T1 = '2026-10-10T09:00:00.000Z';
+
+const cat = () => useCatalogStore.getState();
+
+beforeEach(() => {
+  useCatalogStore.setState({ fabrics: [], pleatTypes: [], settings: defaultShopSettings() });
+});
+
+const GOLD = { brand: 'Taç', model: 'Gold', color: 'V2', unit: 'mt' as const, unitPrice: 670 };
+
+describe('kumaş', () => {
+  it('ekler: renk boşsa null, fiyat girildiyse priceUpdatedAt damgalanır', () => {
+    const id = cat().addFabric({ ...GOLD, brand: '  Taç ', color: '  ' }, T0)!;
+    expect(cat().fabrics).toEqual([
+      {
+        id,
+        brand: 'Taç',
+        model: 'Gold',
+        color: null,
+        unit: 'mt',
+        unitPrice: 670,
+        priceUpdatedAt: T0,
+        lastUsedAt: null,
+        createdAt: T0,
+        archivedAt: null,
+      },
+    ]);
+  });
+
+  it('fiyat girilmediyse null kalır (0 değil) ve priceUpdatedAt null', () => {
+    cat().addFabric({ ...GOLD, unitPrice: null }, T0);
+    expect(cat().fabrics[0].unitPrice).toBeNull();
+    expect(cat().fabrics[0].priceUpdatedAt).toBeNull();
+  });
+
+  it('marka ya da model boşsa oluşturulmaz', () => {
+    expect(cat().addFabric({ ...GOLD, brand: ' ' })).toBeNull();
+    expect(cat().addFabric({ ...GOLD, model: '' })).toBeNull();
+    expect(cat().fabrics).toEqual([]);
+  });
+
+  it('priceUpdatedAt yalnız fiyat değişince yenilenir', () => {
+    const id = cat().addFabric(GOLD, T0)!;
+    cat().updateFabric(id, { ...GOLD, color: 'V3' }, T1);
+    expect(cat().fabrics[0]).toMatchObject({ color: 'V3', priceUpdatedAt: T0 });
+
+    cat().updateFabric(id, { ...GOLD, color: 'V3', unitPrice: 700 }, T1);
+    expect(cat().fabrics[0]).toMatchObject({ unitPrice: 700, priceUpdatedAt: T1 });
+  });
+
+  it('updateFabric: yok ya da boş marka/model reddedilir', () => {
+    const id = cat().addFabric(GOLD, T0)!;
+    expect(cat().updateFabric('yok', GOLD)).toBe(false);
+    expect(cat().updateFabric(id, { ...GOLD, brand: '' })).toBe(false);
+  });
+
+  it('arşiv: silmez, damgalar; ikinci çağrı damgayı değiştirmez', () => {
+    const id = cat().addFabric(GOLD, T0)!;
+    expect(cat().archiveFabric(id, T1)).toBe(true);
+    expect(cat().archiveFabric(id, '2030-01-01T00:00:00.000Z')).toBe(true);
+    expect(cat().fabrics).toHaveLength(1);
+    expect(cat().fabrics[0].archivedAt).toBe(T1);
+    expect(cat().archiveFabric('yok')).toBe(false);
+  });
+
+  it('markFabricUsed lastUsedAt yazar; bilinmeyen id sessiz', () => {
+    const id = cat().addFabric(GOLD, T0)!;
+    cat().markFabricUsed(id, T1);
+    cat().markFabricUsed('yok', T1);
+    expect(cat().fabrics[0].lastUsedAt).toBe(T1);
+  });
+});
+
+describe('pile türü', () => {
+  it("ekleme sırasıyla sortIndex alır; geçersiz girdi eklenmez", () => {
+    cat().addPleatType("3'lü", '3');
+    cat().addPleatType('Amerikan', '2,5');
+    expect(cat().addPleatType('', '3')).toBeNull();
+    expect(cat().addPleatType('X', '0')).toBeNull();
+    expect(cat().addPleatType("3'LÜ", '4')).toBeNull(); // aynı ad
+    expect(cat().pleatTypes.map((p) => [p.name, p.ratio, p.sortIndex])).toEqual([
+      ["3'lü", 3, 0],
+      ['Amerikan', 2.5, 1],
+    ]);
+  });
+
+  it('günceller (kendi adı çakışma değil), arşivler; arşivli ad yeniden kullanılabilir', () => {
+    const id = cat().addPleatType("3'lü", '3')!;
+    expect(cat().updatePleatType(id, "3'lü", '3,2')).toBe(true);
+    expect(cat().pleatTypes[0].ratio).toBe(3.2);
+    expect(cat().updatePleatType(id, '', '3')).toBe(false);
+
+    expect(cat().archivePleatType(id, T1)).toBe(true);
+    expect(cat().pleatTypes).toHaveLength(1);
+    expect(cat().pleatTypes[0].archivedAt).toBe(T1);
+    expect(cat().addPleatType("3'lü", '3')).not.toBeNull();
+  });
+});
+
+describe('kumaş payı (F10)', () => {
+  it('santim, 0 geçerli, null girilmedi, negatif reddedilir', () => {
+    expect(cat().settings.fabricAllowanceCm).toBeNull();
+    expect(cat().setFabricAllowance(20)).toBe(true);
+    expect(cat().settings.fabricAllowanceCm).toBe(20);
+    expect(cat().setFabricAllowance(0)).toBe(true);
+    expect(cat().settings.fabricAllowanceCm).toBe(0);
+    expect(cat().setFabricAllowance(-1)).toBe(false);
+    expect(cat().settings.fabricAllowanceCm).toBe(0);
+    expect(cat().setFabricAllowance(null)).toBe(true);
+    expect(cat().settings.fabricAllowanceCm).toBeNull();
+  });
+
+  it('aynı değer yeni referans üretmez (gereksiz yazım yok)', () => {
+    cat().setFabricAllowance(20);
+    const before = cat().settings;
+    cat().setFabricAllowance(20);
+    expect(cat().settings).toBe(before);
+  });
+});

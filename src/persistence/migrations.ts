@@ -108,11 +108,92 @@ CREATE TABLE app_meta (
 `;
 
 /**
+ * v3 (Fiyat contract §3): kumaş kataloğu, pile türleri, dükkân ayarı ve
+ * `product_layers`ın fiyat kolonları + `guneslik` tipi. SQLite `CHECK`'i
+ * `ALTER` ile değiştiremez: `product_layers` yeniden kurulur (yeni tablo →
+ * eski satırlar kopyalanır → eskisi düşer → yeni adlandırılır → index). Hiçbir
+ * tablo `product_layers`a referans vermez, `foreign_keys` açık kalabilir. Eski
+ * kolonlar ve sırası aynen; yeni kolonlar sona eklenir, eski satırlarda
+ * `NULL`/`0`. Boş fiyat `NULL`dur (kural 1).
+ */
+const SCHEMA_V3 = `
+CREATE TABLE fabrics (
+  id               TEXT PRIMARY KEY NOT NULL,
+  firm_id          TEXT,
+  brand            TEXT NOT NULL,
+  model            TEXT NOT NULL,
+  color            TEXT,
+  unit             TEXT NOT NULL CHECK (unit IN ('mt', 'm2', 'adet')),
+  unit_price       REAL,
+  price_updated_at TEXT,
+  last_used_at     TEXT,
+  created_at       TEXT NOT NULL,
+  archived_at      TEXT,
+  updated_at       TEXT NOT NULL,
+  deleted          INTEGER NOT NULL DEFAULT 0 CHECK (deleted IN (0, 1))
+);
+
+CREATE TABLE pleat_types (
+  id          TEXT PRIMARY KEY NOT NULL,
+  firm_id     TEXT,
+  sort_index  INTEGER NOT NULL,
+  name        TEXT NOT NULL,
+  ratio       REAL NOT NULL CHECK (ratio > 0),
+  archived_at TEXT,
+  updated_at  TEXT NOT NULL,
+  deleted     INTEGER NOT NULL DEFAULT 0 CHECK (deleted IN (0, 1))
+);
+
+-- Tek satır, id = 'shop'.
+CREATE TABLE shop_settings (
+  id                  TEXT PRIMARY KEY NOT NULL,
+  firm_id             TEXT,
+  fabric_allowance_cm REAL CHECK (fabric_allowance_cm >= 0),
+  updated_at          TEXT NOT NULL,
+  deleted             INTEGER NOT NULL DEFAULT 0 CHECK (deleted IN (0, 1))
+);
+
+CREATE TABLE product_layers_new (
+  id         TEXT PRIMARY KEY NOT NULL,
+  firm_id    TEXT,
+  window_id  TEXT NOT NULL REFERENCES windows(id),
+  sort_index INTEGER NOT NULL,
+  type       TEXT NOT NULL CHECK (type IN ('tul', 'fon', 'guneslik', 'stor', 'jaluzi', 'plise')),
+  side       TEXT CHECK (side IN ('left', 'right')),
+  has_rustik INTEGER CHECK (has_rustik IN (0, 1)),
+  segment_id TEXT REFERENCES width_segments(id),
+  width      REAL,
+  height     REAL,
+  note       TEXT,
+  updated_at TEXT NOT NULL,
+  deleted    INTEGER NOT NULL DEFAULT 0 CHECK (deleted IN (0, 1)),
+  fabric_id       TEXT REFERENCES fabrics(id),
+  pleat_type_id   TEXT REFERENCES pleat_types(id),
+  quantity        REAL,
+  quantity_manual INTEGER NOT NULL DEFAULT 0 CHECK (quantity_manual IN (0, 1)),
+  unit_price      REAL,
+  CHECK ((type = 'fon') = (side IS NOT NULL)),
+  CHECK ((type = 'fon') = (has_rustik IS NOT NULL)),
+  CHECK (type IN ('stor', 'jaluzi', 'plise') OR segment_id IS NULL)
+);
+
+INSERT INTO product_layers_new
+  (id, firm_id, window_id, sort_index, type, side, has_rustik, segment_id, width, height, note, updated_at, deleted)
+SELECT
+  id, firm_id, window_id, sort_index, type, side, has_rustik, segment_id, width, height, note, updated_at, deleted
+FROM product_layers;
+
+DROP TABLE product_layers;
+ALTER TABLE product_layers_new RENAME TO product_layers;
+CREATE INDEX idx_product_layers_window ON product_layers(window_id);
+`;
+
+/**
  * `MIGRATIONS[i]`, `user_version = i` iken uygulanır; sonra `user_version`
  * `i + 1` olur (K9). Yayınlanmış bir migration bir daha düzenlenmez:
  * değişiklik yeni eleman olarak eklenir.
  */
-export const MIGRATIONS: readonly string[] = [SCHEMA_V1, SCHEMA_V2];
+export const MIGRATIONS: readonly string[] = [SCHEMA_V1, SCHEMA_V2, SCHEMA_V3];
 
 export const CURRENT_SCHEMA_VERSION = MIGRATIONS.length;
 

@@ -1,0 +1,300 @@
+import { defaultShopSettings } from '../domain/catalog';
+import type { ProductLayer } from '../domain/types';
+import { useCatalogStore } from './catalogStore';
+import { useMeasurementStore } from './measurementStore';
+
+const BOX = 412;
+const ms = () => useMeasurementStore.getState();
+const cat = () => useCatalogStore.getState();
+
+function resetStores() {
+  useMeasurementStore.setState({
+    orders: [],
+    selectedOrderId: null,
+    rooms: [],
+    selectedRoomId: null,
+    selectedWindowId: null,
+    historyByRoom: {},
+    editingRoomId: null,
+    editingRoomDraft: '',
+    editingRoomSelectAll: false,
+  });
+  useCatalogStore.setState({ fabrics: [], pleatTypes: [], settings: defaultShopSettings() });
+  ms().createOrder('test-customer');
+  ms().addRoom();
+}
+
+function win() {
+  const room = ms().rooms.find((r) => r.id === ms().selectedRoomId)!;
+  return room.windows[room.windows.length - 1];
+}
+
+function layerAt(index: number): ProductLayer {
+  return win().productLayers[index];
+}
+
+/** Tek duvar parçalı (genişlik `width`) pencere. */
+function windowOfWidth(width: number | null): string {
+  ms().addWindow(BOX);
+  const w = win();
+  for (const segment of w.widthSegments.slice(1)) ms().removeSegment(w.id, segment.id);
+  ms().setSegmentWidth(w.id, win().widthSegments[0].id, width);
+  return w.id;
+}
+
+const GOLD = { brand: 'Taç', model: 'Gold', color: 'V2', unit: 'mt' as const, unitPrice: 670 };
+
+beforeEach(() => {
+  resetStores();
+  cat().addPleatType("3'lü", '3');
+  cat().setFabricAllowance(20);
+});
+
+describe('F4: otomatik / elle miktar', () => {
+  function tulWithPleat(width: number | null) {
+    const wid = windowOfWidth(width);
+    ms().addTul(wid);
+    ms().setLayerPleat(wid, layerAt(0).id, cat().pleatTypes[0].id);
+    return wid;
+  }
+
+  it('pile seçilince otomatik miktar yazılır (317 × 3 + 20 -> 9,71)', () => {
+    tulWithPleat(317);
+    expect(layerAt(0).pricing.quantity).toBeCloseTo(9.71, 10);
+    expect(layerAt(0).pricing.quantityManual).toBe(false);
+  });
+
+  it('otomatik modda pencere toplamı değişince miktar değişir', () => {
+    const wid = tulWithPleat(317);
+    ms().setSegmentWidth(wid, win().widthSegments[0].id, 246);
+    expect(layerAt(0).pricing.quantity).toBeCloseTo(7.58, 10);
+  });
+
+  it('otomatik modda tülün kendi genişliği değişince miktar değişir', () => {
+    const wid = tulWithPleat(317);
+    ms().setProductSize(wid, layerAt(0).id, 'width', 100);
+    expect(layerAt(0).pricing.quantity).toBeCloseTo(3.2, 10);
+  });
+
+  it('girdi eksikleşince (parça eklenir -> toplam null) otomatik miktar null olur', () => {
+    const wid = tulWithPleat(317);
+    ms().addSegment(wid, 'wall');
+    expect(layerAt(0).pricing.quantity).toBeNull();
+    ms().removeSegment(wid, win().widthSegments[1].id);
+    expect(layerAt(0).pricing.quantity).toBeCloseTo(9.71, 10);
+  });
+
+  it('elle yazılan miktar elle moda alır; genişlik değişse de dokunulmaz', () => {
+    const wid = tulWithPleat(317);
+    ms().setLayerQuantity(wid, layerAt(0).id, 9.7);
+    expect(layerAt(0).pricing).toMatchObject({ quantity: 9.7, quantityManual: true });
+
+    ms().setSegmentWidth(wid, win().widthSegments[0].id, 246);
+    ms().setProductSize(wid, layerAt(0).id, 'width', 100);
+    expect(layerAt(0).pricing.quantity).toBe(9.7);
+  });
+
+  it('"önerilene dön" otomatiğe geçirir ve yeniden hesaplar', () => {
+    const wid = tulWithPleat(317);
+    ms().setLayerQuantity(wid, layerAt(0).id, 9.7);
+    ms().setSegmentWidth(wid, win().widthSegments[0].id, 246);
+
+    ms().resetLayerQuantity(wid, layerAt(0).id);
+
+    expect(layerAt(0).pricing.quantityManual).toBe(false);
+    expect(layerAt(0).pricing.quantity).toBeCloseTo(7.58, 10);
+    ms().setSegmentWidth(wid, win().widthSegments[0].id, 317);
+    expect(layerAt(0).pricing.quantity).toBeCloseTo(9.71, 10);
+  });
+
+  it('ayar değişince mevcut katmanlar yeniden hesaplanmaz; katman girdisi sonra değişirse yeni ayarla', () => {
+    const wid = tulWithPleat(317);
+    cat().setFabricAllowance(50);
+    cat().updatePleatType(cat().pleatTypes[0].id, "3'lü", '4');
+    expect(layerAt(0).pricing.quantity).toBeCloseTo(9.71, 10);
+
+    ms().setSegmentWidth(wid, win().widthSegments[0].id, 100);
+    expect(layerAt(0).pricing.quantity).toBeCloseTo(4.5, 10); // (100 × 4 + 50) / 100
+  });
+
+  it('mekanik: genişlik × yükseklik / 10000; yükseklik girilmeden null', () => {
+    const wid = windowOfWidth(200);
+    ms().addMechanical(wid, 'stor');
+    ms().setProductSize(wid, layerAt(0).id, 'width', 120);
+    expect(layerAt(0).pricing.quantity).toBeNull();
+    ms().setProductSize(wid, layerAt(0).id, 'height', 150);
+    expect(layerAt(0).pricing.quantity).toBeCloseTo(1.8, 10);
+  });
+
+  it('elle miktar boşaltılabilir (null) ve negatif reddedilir', () => {
+    const wid = tulWithPleat(317);
+    ms().setLayerQuantity(wid, layerAt(0).id, null);
+    expect(layerAt(0).pricing).toMatchObject({ quantity: null, quantityManual: true });
+    ms().setLayerQuantity(wid, layerAt(0).id, -3);
+    expect(layerAt(0).pricing.quantity).toBeNull();
+  });
+
+  it('geri al / ileri al fiyat eylemlerini kapsar', () => {
+    const wid = tulWithPleat(317);
+    ms().setLayerQuantity(wid, layerAt(0).id, 9.7);
+    ms().setLayerUnitPrice(wid, layerAt(0).id, 670);
+
+    ms().undo();
+    expect(layerAt(0).pricing.unitPrice).toBeNull();
+    ms().undo();
+    expect(layerAt(0).pricing.quantityManual).toBe(false);
+    expect(layerAt(0).pricing.quantity).toBeCloseTo(9.71, 10);
+    ms().redo();
+    expect(layerAt(0).pricing).toMatchObject({ quantity: 9.7, quantityManual: true });
+    ms().redo();
+    expect(layerAt(0).pricing.unitPrice).toBe(670);
+  });
+
+  it('değişmeyen değer geçmişe adım yazmaz', () => {
+    const wid = tulWithPleat(317);
+    const id = layerAt(0).id;
+    ms().setLayerUnitPrice(wid, id, 670);
+    const pastLength = () => ms().historyByRoom[ms().selectedRoomId!].past.length;
+    const before = pastLength();
+    ms().setLayerUnitPrice(wid, id, 670);
+    ms().setLayerPleat(wid, id, cat().pleatTypes[0].id);
+    ms().resetLayerQuantity(wid, id);
+    expect(pastLength()).toBe(before);
+  });
+});
+
+describe('pile', () => {
+  it('güneşlikte ve mekanikte pile seçilmez; bilinmeyen/arşivli pile yok sayılır', () => {
+    const wid = windowOfWidth(250);
+    ms().addGuneslik(wid);
+    ms().addMechanical(wid, 'stor');
+    const pleatId = cat().pleatTypes[0].id;
+    ms().setLayerPleat(wid, layerAt(0).id, pleatId);
+    ms().setLayerPleat(wid, layerAt(1).id, pleatId);
+    expect(layerAt(0).pricing.pleatTypeId).toBeNull();
+    expect(layerAt(1).pricing.pleatTypeId).toBeNull();
+
+    ms().addTul(wid);
+    ms().setLayerPleat(wid, layerAt(2).id, 'yok');
+    expect(layerAt(2).pricing.pleatTypeId).toBeNull();
+    cat().archivePleatType(pleatId);
+    ms().setLayerPleat(wid, layerAt(2).id, pleatId);
+    expect(layerAt(2).pricing.pleatTypeId).toBeNull();
+  });
+
+  it('seçili pile arşivlenince katman pile kimliğini ve miktarını korur (F7)', () => {
+    const wid = windowOfWidth(317);
+    ms().addTul(wid);
+    const pleatId = cat().pleatTypes[0].id;
+    ms().setLayerPleat(wid, layerAt(0).id, pleatId);
+    cat().archivePleatType(pleatId);
+    expect(layerAt(0).pricing.pleatTypeId).toBe(pleatId);
+    expect(layerAt(0).pricing.quantity).toBeCloseTo(9.71, 10);
+  });
+});
+
+describe('F5/F6/F7: kumaş seçimi', () => {
+  it('fiyatı kopyalar, lastUsedAt günceller; katalog fiyatı sonradan değişince katman değişmez', () => {
+    const wid = windowOfWidth(317);
+    ms().addTul(wid);
+    const fabricId = cat().addFabric(GOLD)!;
+
+    ms().setLayerFabric(wid, layerAt(0).id, fabricId);
+
+    expect(layerAt(0).pricing).toMatchObject({ fabricId, unitPrice: 670 });
+    expect(cat().fabrics[0].lastUsedAt).not.toBeNull();
+
+    cat().updateFabric(fabricId, { ...GOLD, unitPrice: 999 });
+    expect(layerAt(0).pricing.unitPrice).toBe(670);
+  });
+
+  it('birim fiyat elle değiştirilebilir', () => {
+    const wid = windowOfWidth(317);
+    ms().addTul(wid);
+    ms().setLayerFabric(wid, layerAt(0).id, cat().addFabric(GOLD)!);
+    ms().setLayerUnitPrice(wid, layerAt(0).id, 650);
+    expect(layerAt(0).pricing.unitPrice).toBe(650);
+    ms().setLayerUnitPrice(wid, layerAt(0).id, null);
+    expect(layerAt(0).pricing.unitPrice).toBeNull();
+  });
+
+  it('birimi uyuşmayan kumaş seçilmez (tül mt, stor m2); lastUsedAt de yazılmaz', () => {
+    const wid = windowOfWidth(317);
+    ms().addTul(wid);
+    ms().addMechanical(wid, 'stor');
+    const m2Fabric = cat().addFabric({ ...GOLD, unit: 'm2' })!;
+    const mtFabric = cat().addFabric(GOLD)!;
+
+    ms().setLayerFabric(wid, layerAt(0).id, m2Fabric);
+    ms().setLayerFabric(wid, layerAt(1).id, mtFabric);
+
+    expect(layerAt(0).pricing.fabricId).toBeNull();
+    expect(layerAt(1).pricing.fabricId).toBeNull();
+    expect(cat().fabrics.every((fabric) => fabric.lastUsedAt === null)).toBe(true);
+
+    ms().setLayerFabric(wid, layerAt(1).id, m2Fabric);
+    expect(layerAt(1).pricing.fabricId).toBe(m2Fabric);
+  });
+
+  it('arşivli kumaş seçilemez; kullanan katman kumaş referansını korur', () => {
+    const wid = windowOfWidth(317);
+    ms().addTul(wid);
+    ms().addGuneslik(wid);
+    const fabricId = cat().addFabric(GOLD)!;
+    ms().setLayerFabric(wid, layerAt(0).id, fabricId);
+
+    cat().archiveFabric(fabricId);
+
+    expect(layerAt(0).pricing.fabricId).toBe(fabricId);
+    expect(cat().fabrics.find((f) => f.id === fabricId)).toBeDefined(); // adı okunmaya devam eder
+    ms().setLayerFabric(wid, layerAt(1).id, fabricId);
+    expect(layerAt(1).pricing.fabricId).toBeNull();
+  });
+
+  it('kumaş null ile kaldırılır, fiyata dokunulmaz; olmayan kumaş yok sayılır', () => {
+    const wid = windowOfWidth(317);
+    ms().addTul(wid);
+    ms().setLayerFabric(wid, layerAt(0).id, cat().addFabric(GOLD)!);
+    ms().setLayerFabric(wid, layerAt(0).id, 'yok');
+    expect(layerAt(0).pricing.fabricId).not.toBeNull();
+    ms().setLayerFabric(wid, layerAt(0).id, null);
+    expect(layerAt(0).pricing).toMatchObject({ fabricId: null, unitPrice: 670 });
+  });
+});
+
+describe('güneşlik (F8)', () => {
+  it('birden çok eklenir, tülle aynı pencerede durur', () => {
+    const wid = windowOfWidth(250);
+    ms().addTul(wid);
+    ms().addGuneslik(wid);
+    ms().addGuneslik(wid);
+    expect(win().productLayers.map((l) => l.type)).toEqual(['tul', 'guneslik', 'guneslik']);
+  });
+
+  it('önerilen miktar eklenirken yazılır (250 + 20 -> 2,70); pay yoksa null', () => {
+    const wid = windowOfWidth(250);
+    ms().addGuneslik(wid);
+    expect(layerAt(0).pricing.quantity).toBeCloseTo(2.7, 10);
+
+    cat().setFabricAllowance(null);
+    ms().addGuneslik(wid);
+    expect(layerAt(1).pricing.quantity).toBeNull();
+  });
+
+  it('kendi genişliği 370 -> 3,90; ikincisi 325 -> 3,45', () => {
+    const wid = windowOfWidth(250);
+    ms().addGuneslik(wid);
+    ms().addGuneslik(wid);
+    ms().setProductSize(wid, layerAt(0).id, 'width', 370);
+    ms().setProductSize(wid, layerAt(1).id, 'width', 325);
+    expect(layerAt(0).pricing.quantity).toBeCloseTo(3.9, 10);
+    expect(layerAt(1).pricing.quantity).toBeCloseTo(3.45, 10);
+  });
+
+  it('removeProductLayer güneşliği siler', () => {
+    const wid = windowOfWidth(250);
+    ms().addGuneslik(wid);
+    ms().removeProductLayer(wid, layerAt(0).id);
+    expect(win().productLayers).toEqual([]);
+  });
+});

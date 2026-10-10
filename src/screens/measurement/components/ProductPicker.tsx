@@ -65,6 +65,7 @@ export function ProductPicker({
   }
 
   function isDisabled(type: ProductType): boolean {
+    if (type === 'guneslik') return true; // güneşlik girişi P3'te
     if (type === 'tul') return tulTaken;
     if (type === 'fon') return fonSides.length === 0;
     if (bulkOn && isMechanicalType(type)) return emptyGlassIds(win.widthSegments, win.productLayers, type).length === 0;
@@ -72,7 +73,7 @@ export function ProductPicker({
   }
 
   function handleTypePress(type: ProductType) {
-    if (isDisabled(type)) return;
+    if (type === 'guneslik' || isDisabled(type)) return; // güneşlik P3'te
     if (type === 'fon') {
       setChoosingFonSide(true);
       return;
@@ -130,7 +131,8 @@ export function ProductPicker({
                     onPress={() => handleSidePress(side)}
                   />
                 ))
-              : PRODUCT_TYPES.map((definition) => (
+              : // Güneşlik girişi P3'te (Fiyat contract §5d); şimdilik seçicide yok.
+                PRODUCT_TYPES.filter((definition) => definition.type !== 'guneslik').map((definition) => (
                   <ChoiceButton
                     key={definition.type}
                     label={definition.label}

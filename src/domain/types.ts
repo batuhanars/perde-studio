@@ -23,8 +23,30 @@
 export type Measurement = number | null;
 
 /** Ustanın esnaf terimi — çevrilmez (CLAUDE.md §2b). */
-export type ProductType = 'tul' | 'fon' | 'stor' | 'jaluzi' | 'plise';
+export type ProductType = 'tul' | 'fon' | 'guneslik' | 'stor' | 'jaluzi' | 'plise';
 export type MechanicalProductType = 'stor' | 'jaluzi' | 'plise';
+
+/** Ürünün miktar birimi: tül/fon/güneşlik metre, mekanikler m² (Fiyat contract F6). Türer, saklanmaz. */
+export type QuantityUnit = 'mt' | 'm2';
+/** Katalog kaydının birimi; `adet` korniş/aksesuar turu için ayrıldı. */
+export type FabricUnit = 'mt' | 'm2' | 'adet';
+
+/**
+ * Her ürün katmanının fiyat alanları (Fiyat contract §4a). Hepsi `null` doğar,
+ * `quantityManual` `false`. Fiyat = miktar × birim fiyat (F1); tutar saklanmaz,
+ * `lineTotal`dan türer. `quantity` otomatik modda (`quantityManual = false`)
+ * store tarafından önerilen miktarla yeniden yazılır (F4).
+ */
+export interface Pricing {
+  fabricId: string | null;
+  /** Yalnız tül ve fonda anlamlı; diğerlerinde hep `null`. */
+  pleatTypeId: string | null;
+  /** Metre ya da m². */
+  quantity: number | null;
+  quantityManual: boolean;
+  /** TL. Kumaş seçilince katalogdan kopyalanır (F5). */
+  unitPrice: number | null;
+}
 
 /** Parçanın tipi. Kapı ayrı tip DEĞİL — perdeci için o da bir cam (Ölçü Modeli v2, §2). */
 export type SegmentKind = 'wall' | 'glass';
@@ -51,7 +73,7 @@ export interface WidthSegment {
 /**
  * Tülün ölçüsü İSTEĞE BAĞLI (§3g-4/1): perdeci tülü ölçmediğini söylemişti
  * (genişlik = pencere toplamı, yükseklik = tavan-taban), ama sahibi ölçü
- * alanı istedi. İkisi de `null` doğar; geçerli genişlik `tulEffectiveWidth`
+ * alanı istedi. İkisi de `null` doğar; geçerli genişlik `effectiveWidth`
  * (`width ?? totalWidth`). **Eksik ölçü sayımına girmez** (§2b).
  */
 export interface TulLayer {
@@ -59,6 +81,7 @@ export interface TulLayer {
   type: 'tul';
   width: Measurement;
   height: Measurement;
+  pricing: Pricing;
   /** Perdecinin ölçüye düştüğü not (§3h); boşsa `null`, `""` saklanmaz. Eksik ölçü sayımına girmez. */
   note: string | null;
 }
@@ -71,6 +94,22 @@ export interface FonLayer {
   height: Measurement;
   /** Rüstik bir ölçü değil, var/yok. `false` doğar. */
   hasRustik: boolean;
+  pricing: Pricing;
+  /** Perdecinin ölçüye düştüğü not (§3h); boşsa `null`, `""` saklanmaz. Eksik ölçü sayımına girmez. */
+  note: string | null;
+}
+
+/**
+ * Güneşlik (Fiyat contract F8): tül gibi bütün pencere genişliğinde, ölçüsü
+ * isteğe bağlı (eksik sayımına girmez), pilesizdir. Tülden farkı: bir
+ * pencerede birden çok olabilir.
+ */
+export interface GuneslikLayer {
+  id: string;
+  type: 'guneslik';
+  width: Measurement;
+  height: Measurement;
+  pricing: Pricing;
   /** Perdecinin ölçüye düştüğü not (§3h); boşsa `null`, `""` saklanmaz. Eksik ölçü sayımına girmez. */
   note: string | null;
 }
@@ -81,6 +120,7 @@ export interface MechanicalLayer {
   type: MechanicalProductType;
   width: Measurement;
   height: Measurement;
+  pricing: Pricing;
   /** Perdecinin ölçüye düştüğü not (§3h); boşsa `null`, `""` saklanmaz. Eksik ölçü sayımına girmez. */
   note: string | null;
   /**
@@ -93,9 +133,9 @@ export interface MechanicalLayer {
 /**
  * Ürün katmanı (F0-8, Ölçü Modeli v2 §2). Ürünün ölçüsü pencereden
  * türetilmez, elle girilir (CLAUDE.md kural 4); parçaya bağlı değildir,
- * parça silmek ürünü etkilemez. Faz 0'da fiyat, kumaş, miktar ve birim YOK.
+ * parça silmek ürünü etkilemez. Fiyat alanları `pricing`te (Fiyat contract §4a).
  */
-export type ProductLayer = TulLayer | FonLayer | MechanicalLayer;
+export type ProductLayer = TulLayer | FonLayer | GuneslikLayer | MechanicalLayer;
 
 /**
  * Notun bağlandığı hedef (§3h): pencerenin kendisi, bir genişlik parçası ya da

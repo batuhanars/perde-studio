@@ -1,10 +1,15 @@
+import type { Fabric, PleatType, ShopSettings } from '../domain/catalog';
+import { SHOP_SETTINGS_ID } from '../domain/catalog';
 import type { Customer } from '../domain/customer';
 import type { Order } from '../domain/order';
 import type { Room } from '../domain/types';
 import {
   customerToRow,
+  fabricToRow,
   flattenOrder,
   flattenRoom,
+  pleatTypeToRow,
+  settingsToRow,
   type TableName,
   type TableRowEntry,
   type TableRowMap,
@@ -16,9 +21,15 @@ export type RowOp =
   | { [T in TableName]: { kind: 'upsert'; table: T; row: TableRowMap[T] } }[TableName]
   | { kind: 'tombstone'; table: TableName; id: string };
 
-/** Upsert'lerin tablo sırası: ebeveyn önce (FK). Parçalar katmanlardan önce (`segment_id`). */
+/**
+ * Upsert'lerin tablo sırası: ebeveyn önce (FK). Parçalar katmanlardan önce
+ * (`segment_id`); kumaş ve pile türü katmanlardan önce (`fabric_id`, `pleat_type_id`).
+ */
 const TABLE_ORDER: readonly TableName[] = [
   'customers',
+  'fabrics',
+  'pleat_types',
+  'shop_settings',
   'orders',
   'rooms',
   'windows',
@@ -72,6 +83,29 @@ export function diffCustomers(prev: readonly Customer[], next: readonly Customer
   if (prev === next) return [];
   const toEntries = (customers: readonly Customer[]): TableRowEntry[] =>
     customers.map((customer) => ({ table: 'customers', id: customer.id, row: customerToRow(customer) }));
+  return diffEntries(toEntries(prev), toEntries(next));
+}
+
+/**
+ * Katalog farkı (Fiyat contract §4c): kumaşlar, pile türleri ve tek satırlık
+ * ayar. Silme yok (arşiv), yani tombstone üretilmez; ayar satırı her iki
+ * tarafta da vardır. Persister bunu sipariş farkından ÖNCE yazar: katmanın
+ * `fabric_id`si henüz yazılmamış bir kumaşa FK ile bağlanmasın.
+ */
+export function diffCatalog(
+  prev: { fabrics: readonly Fabric[]; pleatTypes: readonly PleatType[]; settings: ShopSettings },
+  next: { fabrics: readonly Fabric[]; pleatTypes: readonly PleatType[]; settings: ShopSettings }
+): RowOp[] {
+  const toEntries = (catalog: typeof prev): TableRowEntry[] => [
+    ...catalog.fabrics.map((fabric): TableRowEntry => ({ table: 'fabrics', id: fabric.id, row: fabricToRow(fabric) })),
+    ...catalog.pleatTypes.map(
+      (pleat): TableRowEntry => ({ table: 'pleat_types', id: pleat.id, row: pleatTypeToRow(pleat) })
+    ),
+    { table: 'shop_settings', id: SHOP_SETTINGS_ID, row: settingsToRow(catalog.settings) },
+  ];
+  if (prev.fabrics === next.fabrics && prev.pleatTypes === next.pleatTypes && prev.settings === next.settings) {
+    return [];
+  }
   return diffEntries(toEntries(prev), toEntries(next));
 }
 

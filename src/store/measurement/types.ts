@@ -242,6 +242,31 @@ export interface MeasurementStore {
    */
   addFon: (windowId: string, side: CurtainSide) => void;
   /**
+   * Pencereye güneşlik ekler (Fiyat contract F8): tül gibi ama pencere başına
+   * sınır yok. Ölçüsüz doğar; önerilen miktar hesaplanabiliyorsa (pencere
+   * toplamı ve pay biliniyorsa) miktar da aynı adımda yazılır.
+   */
+  addGuneslik: (windowId: string) => void;
+  /**
+   * Katmana kumaş bağlar (Fiyat contract F5): katalogdaki birim fiyat katmana
+   * KOPYALANIR (katalog fiyatı sonradan değişirse katman değişmez) ve kumaşın
+   * "son kullanıldı" damgası yazılır. Kumaş yoksa, arşivliyse ya da birimi
+   * ürünün birimiyle (F6) eşleşmiyorsa yok sayılır. `null` kumaşı kaldırır,
+   * birim fiyata dokunmaz.
+   */
+  setLayerFabric: (windowId: string, layerId: string, fabricId: string | null) => void;
+  /**
+   * Tül/fonun pile türünü yazar ve otomatik moddaysa miktarı yeniden hesaplar.
+   * Diğer katmanlarda (güneşlik pilesiz) ve yok/arşivli pile türünde yok sayılır.
+   */
+  setLayerPleat: (windowId: string, layerId: string, pleatTypeId: string | null) => void;
+  /** Miktarı elle yazar ve katmanı ELLE moda alır (F4): girdiler değişse de miktar dokunulmaz. Negatif yok sayılır. */
+  setLayerQuantity: (windowId: string, layerId: string, quantity: number | null) => void;
+  /** "Önerilene dön" (F4): otomatik moda geçer ve miktarı önerilenle yeniden yazar. */
+  resetLayerQuantity: (windowId: string, layerId: string) => void;
+  /** Birim fiyatı elle yazar (`null` boşaltır); negatif yok sayılır. */
+  setLayerUnitPrice: (windowId: string, layerId: string, unitPrice: number | null) => void;
+  /**
    * Stor / jaluzi / plise ekler; her zaman sona (§2a/4), eklenme sırası çizim
    * sırasıdır. Camı store seçer (`nextMechanicalSegmentId`, §3i-E2): arayüz cam bilmez.
    */

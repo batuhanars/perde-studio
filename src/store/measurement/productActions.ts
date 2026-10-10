@@ -1,6 +1,7 @@
 import {
   availableFonSides,
   createFon,
+  createGuneslik,
   createMechanical,
   createTul,
   emptyGlassIds,
@@ -8,15 +9,48 @@ import {
   isMechanicalLayer,
   nextMechanicalSegmentId,
 } from '../../domain/product';
+import { quantityUnit, suggestedQuantity } from '../../domain/pricing';
+import type { Pricing, ProductLayer, Room } from '../../domain/types';
 import { preserveIdentity } from '../../lib/arrays';
 import { normalizeOptionalText } from '../../lib/text';
+import { useCatalogStore } from '../catalogStore';
+import { recomputeWindowQuantities } from './quantity';
 import { updateSelectedOrderRooms, updateWindow, updateWindowProductLayers } from './roomTree';
 import type { MeasurementStore, StoreContext } from './types';
+
+/**
+ * Bir katmanın fiyat alanlarını günceller: `updater` aynı `Pricing`i döndürürse
+ * katman olduğu gibi kalır (no-op, geçmişe girmez). Sonra otomatik miktarlar
+ * yeniden hesaplanır (F4) — ör. pile değişince ya da "önerilene dön"de.
+ */
+function updatePricing(
+  rooms: Room[],
+  windowId: string,
+  layerId: string,
+  updater: (pricing: Pricing, layer: ProductLayer) => Pricing
+): Room[] {
+  return recomputeWindowQuantities(
+    updateWindowProductLayers(rooms, windowId, (layers) =>
+      layers.map((layer) => {
+        if (layer.id !== layerId) return layer;
+        const pricing = updater(layer.pricing, layer);
+        return pricing === layer.pricing ? layer : ({ ...layer, pricing } as ProductLayer);
+      })
+    ),
+    windowId
+  );
+}
 
 export function createProductActions({ set, mutate }: StoreContext): Pick<
   MeasurementStore,
   | 'addTul'
   | 'addFon'
+  | 'addGuneslik'
+  | 'setLayerFabric'
+  | 'setLayerPleat'
+  | 'setLayerQuantity'
+  | 'resetLayerQuantity'
+  | 'setLayerUnitPrice'
   | 'addMechanical'
   | 'addMechanicalToEmptyGlasses'
   | 'setMechanicalSegment'
@@ -43,6 +77,94 @@ export function createProductActions({ set, mutate }: StoreContext): Pick<
           )
         ),
       })),
+
+    addGuneslik: (windowId) =>
+      mutate((state) => ({
+        orders: updateSelectedOrderRooms(state.orders, state.selectedOrderId, (rooms) =>
+          recomputeWindowQuantities(
+            updateWindowProductLayers(rooms, windowId, (layers) => [...layers, createGuneslik()]),
+            windowId
+          )
+        ),
+      })),
+
+    setLayerFabric: (windowId, layerId, fabricId) => {
+      const fabric =
+        fabricId === null ? null : useCatalogStore.getState().fabrics.find((candidate) => candidate.id === fabricId);
+      if (fabric === undefined) return; // katalogda yok
+      if (fabric !== null && fabric.archivedAt !== null) return; // arşivli kumaş seçilemez (F7)
+
+      let applied = false;
+      mutate((state) => ({
+        orders: updateSelectedOrderRooms(state.orders, state.selectedOrderId, (rooms) =>
+          updatePricing(rooms, windowId, layerId, (pricing, layer) => {
+            if (fabric === null) return pricing.fabricId === null ? pricing : { ...pricing, fabricId: null };
+            if (fabric.unit !== quantityUnit(layer.type)) return pricing; // yalnız ürünün birimiyle eşleşen kumaş (F6)
+            applied = true;
+            // F5: birim fiyat katmana kopyalanır; kumaşın fiyatı `null` ise o da `null` yazılır.
+            if (pricing.fabricId === fabric.id && pricing.unitPrice === fabric.unitPrice) return pricing;
+            return { ...pricing, fabricId: fabric.id, unitPrice: fabric.unitPrice };
+          })
+        ),
+      }));
+      if (applied && fabric !== null) useCatalogStore.getState().markFabricUsed(fabric.id);
+    },
+
+    setLayerPleat: (windowId, layerId, pleatTypeId) => {
+      const pleatTypes = useCatalogStore.getState().pleatTypes;
+      const known = pleatTypeId === null || pleatTypes.some((p) => p.id === pleatTypeId && p.archivedAt === null);
+      if (!known) return;
+      mutate((state) => ({
+        orders: updateSelectedOrderRooms(state.orders, state.selectedOrderId, (rooms) =>
+          updatePricing(rooms, windowId, layerId, (pricing, layer) =>
+            (layer.type === 'tul' || layer.type === 'fon') && pricing.pleatTypeId !== pleatTypeId
+              ? { ...pricing, pleatTypeId }
+              : pricing
+          )
+        ),
+      }));
+    },
+
+    setLayerQuantity: (windowId, layerId, quantity) => {
+      if (quantity !== null && (!Number.isFinite(quantity) || quantity < 0)) return;
+      mutate((state) => ({
+        orders: updateSelectedOrderRooms(state.orders, state.selectedOrderId, (rooms) =>
+          updatePricing(rooms, windowId, layerId, (pricing) =>
+            pricing.quantityManual && pricing.quantity === quantity
+              ? pricing
+              : { ...pricing, quantity, quantityManual: true }
+          )
+        ),
+      }));
+    },
+
+    resetLayerQuantity: (windowId, layerId) =>
+      mutate((state) => ({
+        orders: updateSelectedOrderRooms(state.orders, state.selectedOrderId, (rooms) =>
+          updateWindow(rooms, windowId, (win) => {
+            const { pleatTypes, settings } = useCatalogStore.getState();
+            const productLayers = win.productLayers.map((layer) => {
+              if (layer.id !== layerId) return layer;
+              const quantity = suggestedQuantity(layer, win, pleatTypes, settings);
+              if (!layer.pricing.quantityManual && layer.pricing.quantity === quantity) return layer;
+              return { ...layer, pricing: { ...layer.pricing, quantity, quantityManual: false } } as ProductLayer;
+            });
+            const next = preserveIdentity(win.productLayers, productLayers);
+            return next === win.productLayers ? win : { ...win, productLayers: next };
+          })
+        ),
+      })),
+
+    setLayerUnitPrice: (windowId, layerId, unitPrice) => {
+      if (unitPrice !== null && (!Number.isFinite(unitPrice) || unitPrice < 0)) return;
+      mutate((state) => ({
+        orders: updateSelectedOrderRooms(state.orders, state.selectedOrderId, (rooms) =>
+          updatePricing(rooms, windowId, layerId, (pricing) =>
+            pricing.unitPrice === unitPrice ? pricing : { ...pricing, unitPrice }
+          )
+        ),
+      }));
+    },
 
     addMechanical: (windowId, type) =>
       mutate((state) => ({
@@ -90,10 +212,13 @@ export function createProductActions({ set, mutate }: StoreContext): Pick<
     setProductSize: (windowId, layerId, axis, value) =>
       mutate((state) => ({
         orders: updateSelectedOrderRooms(state.orders, state.selectedOrderId, (rooms) =>
-          updateWindowProductLayers(rooms, windowId, (layers) =>
-            layers.map((layer) =>
-              layer.id === layerId && layer[axis] !== value ? { ...layer, [axis]: value } : layer
-            )
+          recomputeWindowQuantities(
+            updateWindowProductLayers(rooms, windowId, (layers) =>
+              layers.map((layer) =>
+                layer.id === layerId && layer[axis] !== value ? { ...layer, [axis]: value } : layer
+              )
+            ),
+            windowId
           )
         ),
       })),

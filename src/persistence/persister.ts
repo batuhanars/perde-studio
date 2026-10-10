@@ -1,6 +1,7 @@
 import { applyRowOps } from './applyRowOps';
 import type { Db } from './db';
-import { diffCustomers, diffOrders } from './diff';
+import { defaultShopSettings } from '../domain/catalog';
+import { diffCatalog, diffCustomers, diffOrders } from './diff';
 import type { PersistedState } from './loadAll';
 
 export type FlushResult =
@@ -13,7 +14,13 @@ export interface Persister {
   flush(state: PersistedState): FlushResult;
 }
 
-const EMPTY_STATE: PersistedState = { customers: [], orders: [] };
+const EMPTY_STATE: PersistedState = {
+  customers: [],
+  orders: [],
+  fabrics: [],
+  pleatTypes: [],
+  settings: defaultShopSettings(),
+};
 
 /**
  * Flush'ın hata/ilerleme mantığı (contract §4, K10). Son başarıyla yazılmış
@@ -22,8 +29,8 @@ const EMPTY_STATE: PersistedState = { customers: [], orders: [] };
  * bekleyen farkı da yazar.
  *
  * `initial`: veritabanından yüklenen durum (S2'de hydrate'ten ÖNCE verilir).
- * Müşteri ve sipariş farkları tek işlemde yazılır: sipariş satırı müşteriye
- * FK ile bağlı, ikisi ayrı denense müşteri başarısızken FK hatası alınırdı.
+ * Müşteri, katalog ve sipariş farkları tek işlemde yazılır: sipariş satırı müşteriye,
+ * katman kumaşa FK ile bağlı, ikisi ayrı denense müşteri başarısızken FK hatası alınırdı.
  */
 export function createPersister(
   db: Db,
@@ -34,13 +41,20 @@ export function createPersister(
 
   return {
     flush(state) {
-      if (state.orders === lastPersisted.orders && state.customers === lastPersisted.customers) {
+      if (
+        state.orders === lastPersisted.orders &&
+        state.customers === lastPersisted.customers &&
+        state.fabrics === lastPersisted.fabrics &&
+        state.pleatTypes === lastPersisted.pleatTypes &&
+        state.settings === lastPersisted.settings
+      ) {
         return { status: 'unchanged' };
       }
 
       try {
         const ops = [
           ...diffCustomers(lastPersisted.customers, state.customers),
+          ...diffCatalog(lastPersisted, state),
           ...diffOrders(lastPersisted.orders, state.orders),
         ];
         applyRowOps(db, ops, now());
@@ -48,7 +62,7 @@ export function createPersister(
         return { status: 'failed', error };
       }
 
-      lastPersisted = { customers: state.customers, orders: state.orders };
+      lastPersisted = { ...state };
       return { status: 'written' };
     },
   };

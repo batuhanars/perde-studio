@@ -28,6 +28,7 @@ const BUTTON_HIT_SLOP = 5;
 const BADGE_CLASSES: Record<ProductType, string> = {
   tul: 'bg-tul-bg text-tul-fg',
   fon: 'bg-fon-bg text-fon-fg',
+  guneslik: 'bg-surface-alt text-text-secondary',
   stor: 'bg-stor-bg text-stor-fg',
   jaluzi: 'bg-surface-alt text-text-secondary',
   plise: 'bg-plise-bg text-plise-fg',
@@ -62,7 +63,7 @@ interface ProductRowProps {
 export function ProductRow({ layer, label, editingAxis, onSelectSize, onToggleRustik, onOpenNote, positionText, onChangeGlass, onRemove }: ProductRowProps) {
   // `measureInWindow` çipin KENDİ ekran konumunu verir; tuş takımı oradan konumlanır.
   // Tülün ölçüsü isteğe bağlı: boşken kehribar değil nötr (§3g-4/1).
-  const tone = layer.type === 'tul' ? 'neutral' : 'amber';
+  const tone = layer.type === 'tul' || layer.type === 'guneslik' ? 'neutral' : 'amber';
   const widthChipRef = useRef<View>(null);
   const heightChipRef = useRef<View>(null);
 

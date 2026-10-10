@@ -963,12 +963,12 @@ Contract: `contracts/FIYAT_CONTRACT.md`. Her turda: tsc temiz · jest geçiyor �
 
 ## Tur P1: Veri katmanı, UI yok (contract §3, §4, §6)
 
-- [ ] Migration v3: `fabrics`, `pleat_types`, `shop_settings`, `product_layers` yeniden kurulumu (`guneslik` + fiyat kolonları)
-- [ ] `rows.ts` / `loadAll` / persister / `COPY_ORDER`: yeni tablolar, yedek ve geri yükleme dahil
-- [ ] Tipler: `guneslik`, `GuneslikLayer`, `Pricing`, `catalog.ts` tipleri
-- [ ] `domain/pricing.ts`, `domain/catalog.ts` saf fonksiyonlar
-- [ ] `catalogStore` + ürün fiyat eylemleri + otomatik miktar (F4) + `reloadFromDb`
-- [ ] Testler §6/1–8 (UI dışı)
+- [x] Migration v3: `fabrics`, `pleat_types`, `shop_settings`, `product_layers` yeniden kurulumu (`guneslik` + fiyat kolonları)
+- [x] `rows.ts` / `loadAll` / persister / `COPY_ORDER`: yeni tablolar, yedek ve geri yükleme dahil
+- [x] Tipler: `guneslik`, `GuneslikLayer`, `Pricing`, `catalog.ts` tipleri
+- [x] `domain/pricing.ts`, `domain/catalog.ts` saf fonksiyonlar
+- [x] `catalogStore` + ürün fiyat eylemleri + otomatik miktar (F4) + `reloadFromDb`
+- [x] Testler §6/1–8 (UI dışı)
 - [ ] Emülatör: verili v2 veritabanı v3'e açılır, kayıtlar yerinde
 
 ## Tur P2: Kabuk, katalog, ayarlar (contract §5a–§5c)

@@ -1,10 +1,15 @@
+import type { Fabric, PleatType, ShopSettings } from '../domain/catalog';
+import { SHOP_SETTINGS_ID } from '../domain/catalog';
 import type { Customer } from '../domain/customer';
 import type { Order, OrderStatus } from '../domain/order';
 import type {
   CurtainSide,
+  FabricUnit,
   FonLayer,
+  GuneslikLayer,
   MechanicalLayer,
   MechanicalProductType,
+  Pricing,
   ProductLayer,
   ProductType,
   Room,
@@ -23,7 +28,16 @@ import type {
  * Ölçü kolonları `number | null`: boş ölçü `NULL`dur, `0` değil.
  */
 
-export type TableName = 'customers' | 'orders' | 'rooms' | 'windows' | 'width_segments' | 'product_layers';
+export type TableName =
+  | 'customers'
+  | 'orders'
+  | 'rooms'
+  | 'windows'
+  | 'width_segments'
+  | 'product_layers'
+  | 'fabrics'
+  | 'pleat_types'
+  | 'shop_settings';
 
 export interface CustomerRow {
   id: string;
@@ -84,6 +98,37 @@ export interface ProductLayerRow {
   width: number | null;
   height: number | null;
   note: string | null;
+  fabric_id: string | null;
+  pleat_type_id: string | null;
+  quantity: number | null;
+  quantity_manual: 0 | 1;
+  unit_price: number | null;
+}
+
+export interface FabricRow {
+  id: string;
+  brand: string;
+  model: string;
+  color: string | null;
+  unit: FabricUnit;
+  unit_price: number | null;
+  price_updated_at: string | null;
+  last_used_at: string | null;
+  created_at: string;
+  archived_at: string | null;
+}
+
+export interface PleatTypeRow {
+  id: string;
+  sort_index: number;
+  name: string;
+  ratio: number;
+  archived_at: string | null;
+}
+
+export interface ShopSettingsRow {
+  id: string;
+  fabric_allowance_cm: number | null;
 }
 
 /** Tablo adından satır tipine. */
@@ -94,6 +139,9 @@ export interface TableRowMap {
   windows: WindowRow;
   width_segments: WidthSegmentRow;
   product_layers: ProductLayerRow;
+  fabrics: FabricRow;
+  pleat_types: PleatTypeRow;
+  shop_settings: ShopSettingsRow;
 }
 
 /** Bir satırın tablosu ve kimliğiyle birlikte hali: fark hesabının birimi. */
@@ -129,7 +177,26 @@ export const TABLE_COLUMNS: { [T in TableName]: readonly (keyof TableRowMap[T] &
     'width',
     'height',
     'note',
+    'fabric_id',
+    'pleat_type_id',
+    'quantity',
+    'quantity_manual',
+    'unit_price',
   ],
+  fabrics: [
+    'id',
+    'brand',
+    'model',
+    'color',
+    'unit',
+    'unit_price',
+    'price_updated_at',
+    'last_used_at',
+    'created_at',
+    'archived_at',
+  ],
+  pleat_types: ['id', 'sort_index', 'name', 'ratio', 'archived_at'],
+  shop_settings: ['id', 'fabric_allowance_cm'],
 };
 
 // ---------------------------------------------------------------------------
@@ -198,15 +265,51 @@ export function layerToRow(layer: ProductLayer, windowId: string, sortIndex: num
     width: layer.width,
     height: layer.height,
     note: layer.note,
+    fabric_id: layer.pricing.fabricId,
+    pleat_type_id: layer.pricing.pleatTypeId,
+    quantity: layer.pricing.quantity,
+    quantity_manual: layer.pricing.quantityManual ? (1 as const) : (0 as const),
+    unit_price: layer.pricing.unitPrice,
   };
   switch (layer.type) {
     case 'tul':
+    case 'guneslik':
       return { ...base, side: null, has_rustik: null, segment_id: null };
     case 'fon':
       return { ...base, side: layer.side, has_rustik: layer.hasRustik ? 1 : 0, segment_id: null };
     default:
       return { ...base, side: null, has_rustik: null, segment_id: layer.segmentId };
   }
+}
+
+export function fabricToRow(fabric: Fabric): FabricRow {
+  return {
+    id: fabric.id,
+    brand: fabric.brand,
+    model: fabric.model,
+    color: fabric.color,
+    unit: fabric.unit,
+    unit_price: fabric.unitPrice,
+    price_updated_at: fabric.priceUpdatedAt,
+    last_used_at: fabric.lastUsedAt,
+    created_at: fabric.createdAt,
+    archived_at: fabric.archivedAt,
+  };
+}
+
+export function pleatTypeToRow(pleat: PleatType): PleatTypeRow {
+  return {
+    id: pleat.id,
+    sort_index: pleat.sortIndex,
+    name: pleat.name,
+    ratio: pleat.ratio,
+    archived_at: pleat.archivedAt,
+  };
+}
+
+/** Ayar tek satırdır, kimliği sabit (`shop`). */
+export function settingsToRow(settings: ShopSettings): ShopSettingsRow {
+  return { id: SHOP_SETTINGS_ID, fabric_allowance_cm: settings.fabricAllowanceCm };
 }
 
 /**
@@ -250,10 +353,58 @@ export function rowToSegment(row: WidthSegmentRow): WidthSegment {
   return { id: row.id, sortIndex: row.sort_index, kind: row.kind, width: row.width, note: row.note };
 }
 
+export function rowToFabric(row: FabricRow): Fabric {
+  return {
+    id: row.id,
+    brand: row.brand,
+    model: row.model,
+    color: row.color,
+    unit: row.unit,
+    unitPrice: row.unit_price,
+    priceUpdatedAt: row.price_updated_at,
+    lastUsedAt: row.last_used_at,
+    createdAt: row.created_at,
+    archivedAt: row.archived_at,
+  };
+}
+
+export function rowToPleatType(row: PleatTypeRow): PleatType {
+  return { id: row.id, sortIndex: row.sort_index, name: row.name, ratio: row.ratio, archivedAt: row.archived_at };
+}
+
+export function rowToSettings(row: ShopSettingsRow): ShopSettings {
+  return { fabricAllowanceCm: row.fabric_allowance_cm };
+}
+
 export function rowToLayer(row: ProductLayerRow): ProductLayer {
+  const pricing: Pricing = {
+    fabricId: row.fabric_id,
+    pleatTypeId: row.pleat_type_id,
+    quantity: row.quantity,
+    quantityManual: row.quantity_manual === 1,
+    unitPrice: row.unit_price,
+  };
   switch (row.type) {
     case 'tul': {
-      const layer: TulLayer = { id: row.id, type: 'tul', width: row.width, height: row.height, note: row.note };
+      const layer: TulLayer = {
+        id: row.id,
+        type: 'tul',
+        width: row.width,
+        height: row.height,
+        pricing,
+        note: row.note,
+      };
+      return layer;
+    }
+    case 'guneslik': {
+      const layer: GuneslikLayer = {
+        id: row.id,
+        type: 'guneslik',
+        width: row.width,
+        height: row.height,
+        pricing,
+        note: row.note,
+      };
       return layer;
     }
     case 'fon': {
@@ -265,6 +416,7 @@ export function rowToLayer(row: ProductLayerRow): ProductLayer {
         width: row.width,
         height: row.height,
         hasRustik: row.has_rustik !== 0,
+        pricing,
         note: row.note,
       };
       return layer;
@@ -275,6 +427,7 @@ export function rowToLayer(row: ProductLayerRow): ProductLayer {
         type: row.type as MechanicalProductType,
         width: row.width,
         height: row.height,
+        pricing,
         note: row.note,
         segmentId: row.segment_id,
       };

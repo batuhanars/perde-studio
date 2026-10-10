@@ -1,0 +1,400 @@
+import fs from 'node:fs';
+import os from 'node:os';
+import path from 'node:path';
+
+import { defaultShopSettings, type Fabric } from '../domain/catalog';
+import { emptyPricing } from '../domain/product';
+import type { ProductLayer, Window } from '../domain/types';
+import { useBackupStore } from '../store/backupStore';
+import { useCatalogStore } from '../store/catalogStore';
+import { useCustomerStore } from '../store/customerStore';
+import { useMeasurementStore } from '../store/measurementStore';
+import { inspectBackup, restoreFromFile, writeBackupFile } from './backup';
+import type { Db } from './db';
+import { diffCatalog } from './diff';
+import { loadAll } from './loadAll';
+import { MIGRATIONS, migrate } from './migrations';
+import { createPersister } from './persister';
+import { getAppDb, reloadFromDb, resetPersistenceForTests, startPersistence } from './startPersistence';
+import { openNodeDb } from './testing/nodeDb';
+
+// Bkz. startPersistence.test.ts: `expoDb` jest ortamında çözülmez, `openDb` hep verilir.
+jest.mock('./expoDb', () => ({ openAppDb: () => { throw new Error('testte kullanılmaz'); } }));
+
+const BOX = 412;
+const T0 = '2026-10-10T08:00:00.000Z';
+const T1 = '2026-10-10T09:00:00.000Z';
+
+const ms = () => useMeasurementStore.getState();
+const cs = () => useCustomerStore.getState();
+const cat = () => useCatalogStore.getState();
+
+let tmpDir: string;
+let opened: Db[];
+
+function resetStores() {
+  useCustomerStore.setState({ customers: [] });
+  useCatalogStore.setState({ fabrics: [], pleatTypes: [], settings: defaultShopSettings() });
+  useBackupStore.setState({ lastBackupAt: null });
+  useMeasurementStore.setState({
+    orders: [],
+    selectedOrderId: null,
+    rooms: [],
+    selectedRoomId: null,
+    selectedWindowId: null,
+    historyByRoom: {},
+    editingNote: null,
+    editingRoomId: null,
+    editingRoomDraft: '',
+    editingRoomSelectAll: false,
+  });
+}
+
+function openFile(name: string): Db {
+  const db = openNodeDb(path.join(tmpDir, name));
+  opened.push(db);
+  return db;
+}
+
+function startOn(db: Db): void {
+  expect(startPersistence({ openDb: () => db, onSaveFailed: jest.fn() })).toEqual({ ok: true });
+}
+
+function lastWindow(): Window {
+  const windows = ms().rooms.find((room) => room.id === ms().selectedRoomId)!.windows;
+  return windows[windows.length - 1];
+}
+
+/**
+ * Fiyatlı ağaç: katalog (iki kumaş, iki pile, pay) + tül (pile, elle miktar),
+ * fon, iki güneşlik, stor (m2 kumaş).
+ */
+function buildPricedTree(): void {
+  cat().setFabricAllowance(20);
+  cat().addPleatType("3'lü", '3');
+  cat().addPleatType('Amerikan', '2,5');
+  const mt = cat().addFabric({ brand: 'Taç', model: 'Gold', color: 'V2', unit: 'mt', unitPrice: 670 }, T0)!;
+  const m2 = cat().addFabric({ brand: 'Işık', model: 'Stor', color: '', unit: 'm2', unitPrice: null }, T0)!;
+
+  const customerId = cs().addCustomer({ name: 'Ayşe', phone: '1', address: 'x' })!;
+  ms().createOrder(customerId);
+  ms().addRoom();
+  ms().addWindow(BOX);
+  const wid = lastWindow().id;
+  for (const segment of lastWindow().widthSegments.slice(1)) ms().removeSegment(wid, segment.id);
+  ms().setSegmentWidth(wid, lastWindow().widthSegments[0].id, 317);
+
+  ms().addTul(wid);
+  ms().setLayerFabric(wid, lastWindow().productLayers[0].id, mt);
+  ms().setLayerPleat(wid, lastWindow().productLayers[0].id, cat().pleatTypes[0].id);
+  ms().setLayerQuantity(wid, lastWindow().productLayers[0].id, 9.7); // elle mod
+
+  ms().addFon(wid, 'left');
+  ms().addGuneslik(wid);
+  ms().addGuneslik(wid);
+  ms().setProductSize(wid, lastWindow().productLayers[3].id, 'width', 325);
+
+  ms().addMechanical(wid, 'stor');
+  const stor = lastWindow().productLayers[4];
+  ms().setProductSize(wid, stor.id, 'width', 120);
+  ms().setProductSize(wid, stor.id, 'height', 150);
+  ms().setLayerFabric(wid, stor.id, m2);
+  ms().setLayerUnitPrice(wid, stor.id, 410);
+}
+
+beforeEach(() => {
+  tmpDir = fs.mkdtempSync(path.join(os.tmpdir(), 'perde-catalog-'));
+  opened = [];
+  resetPersistenceForTests();
+  resetStores();
+});
+
+afterEach(() => {
+  resetPersistenceForTests();
+  for (const db of opened) {
+    try {
+      db.close();
+    } catch {
+      // zaten kapalı
+    }
+  }
+  fs.rmSync(tmpDir, { recursive: true, force: true });
+});
+
+describe('katman fiyatı gidiş-dönüşü', () => {
+  it('her tipin pricing alanı yazılır ve aynen okunur (null/false dahil)', () => {
+    const pricing = { ...emptyPricing(), quantity: 9.7, quantityManual: true, unitPrice: 670 };
+    const layers: ProductLayer[] = [
+      { id: 'p1', type: 'tul', width: null, height: null, pricing, note: null },
+      { id: 'p2', type: 'guneslik', width: 250, height: null, pricing: emptyPricing(), note: 'n' },
+      { id: 'p3', type: 'fon', side: 'left', width: 1, height: 2, hasRustik: false, pricing, note: null },
+      { id: 'p4', type: 'jaluzi', width: 1, height: 2, pricing: { ...pricing, quantityManual: false }, note: null, segmentId: null },
+    ];
+    const db = openNodeDb();
+    migrate(db);
+    // FK: kumaş/pile referansı olmayan satırlar, bu yüzden pricing\'te fabricId null
+    const win: Window = {
+      id: 'w1',
+      sortIndex: 0,
+      widthSegments: [{ id: 's1', sortIndex: 0, kind: 'wall', width: 1, note: null }],
+      leftHeight: null,
+      rightHeight: null,
+      productLayers: layers,
+      canvasPosition: { x: 0, y: 0 },
+      note: null,
+    };
+    const state = {
+      customers: [{ id: 'c1', name: 'A', phone: '1', address: 'x', createdAt: T0, archivedAt: null }],
+      orders: [
+        {
+          id: 'o1',
+          customerId: 'c1',
+          number: 1,
+          status: 'measuring' as const,
+          orderDate: T0,
+          deliveryDate: null,
+          modelNo: null,
+          note: null,
+          archivedAt: null,
+          rooms: [{ id: 'r1', sortIndex: 0, name: 'Oda 1', windows: [win] }],
+        },
+      ],
+      fabrics: [],
+      pleatTypes: [],
+      settings: defaultShopSettings(),
+    };
+
+    expect(createPersister(db, undefined, () => T0).flush(state)).toEqual({ status: 'written' });
+
+    expect(loadAll(db)).toStrictEqual(state);
+  });
+});
+
+describe('katalog yazımı', () => {
+  it('kumaş, pile ve ayar gidiş-dönüşü; ayar satırı yokken varsayılan (pay null)', () => {
+    const db = openNodeDb();
+    migrate(db);
+    expect(loadAll(db).settings).toEqual({ fabricAllowanceCm: null });
+
+    const fabrics: Fabric[] = [
+      {
+        id: 'f1',
+        brand: 'Taç',
+        model: 'Gold',
+        color: null,
+        unit: 'mt',
+        unitPrice: null,
+        priceUpdatedAt: null,
+        lastUsedAt: T1,
+        createdAt: T0,
+        archivedAt: T1,
+      },
+    ];
+    const state = {
+      customers: [],
+      orders: [],
+      fabrics,
+      pleatTypes: [{ id: 'pl1', sortIndex: 0, name: "3'lü", ratio: 3, archivedAt: null }],
+      settings: { fabricAllowanceCm: 0 },
+    };
+    createPersister(db, undefined, () => T0).flush(state);
+
+    expect(loadAll(db)).toStrictEqual(state);
+    expect(db.all('SELECT id FROM shop_settings')).toHaveLength(1);
+  });
+
+  it('diffCatalog: referanslar aynıysa boş; ayar tek satırdır (aynı id\'ye upsert)', () => {
+    const base = { fabrics: [], pleatTypes: [], settings: defaultShopSettings() };
+    expect(diffCatalog(base, base)).toEqual([]);
+
+    const ops = diffCatalog(base, { ...base, settings: { fabricAllowanceCm: 20 } });
+    expect(ops).toEqual([
+      { kind: 'upsert', table: 'shop_settings', row: { id: 'shop', fabric_allowance_cm: 20 } },
+    ]);
+  });
+
+  it('tek flush içinde yeni kumaş + pile + ona bağlı katman: katalog önce yazılır (FK)', () => {
+    const db = openNodeDb();
+    migrate(db);
+    const fabric: Fabric = {
+      id: 'f1',
+      brand: 'Taç',
+      model: 'Gold',
+      color: null,
+      unit: 'mt',
+      unitPrice: 670,
+      priceUpdatedAt: T0,
+      lastUsedAt: T0,
+      createdAt: T0,
+      archivedAt: null,
+    };
+    const layer: ProductLayer = {
+      id: 'p1',
+      type: 'tul',
+      width: null,
+      height: null,
+      pricing: { ...emptyPricing(), fabricId: 'f1', pleatTypeId: 'pl1', unitPrice: 670 },
+      note: null,
+    };
+    const win: Window = {
+      id: 'w1',
+      sortIndex: 0,
+      widthSegments: [],
+      leftHeight: null,
+      rightHeight: null,
+      productLayers: [layer],
+      canvasPosition: { x: 0, y: 0 },
+      note: null,
+    };
+    const state = {
+      customers: [{ id: 'c1', name: 'A', phone: '1', address: 'x', createdAt: T0, archivedAt: null }],
+      orders: [
+        {
+          id: 'o1',
+          customerId: 'c1',
+          number: 1,
+          status: 'draft' as const,
+          orderDate: T0,
+          deliveryDate: null,
+          modelNo: null,
+          note: null,
+          archivedAt: null,
+          rooms: [{ id: 'r1', sortIndex: 0, name: 'Oda 1', windows: [win] }],
+        },
+      ],
+      fabrics: [fabric],
+      pleatTypes: [{ id: 'pl1', sortIndex: 0, name: "3'lü", ratio: 3, archivedAt: null }],
+      settings: defaultShopSettings(),
+    };
+
+    expect(createPersister(db, undefined, () => T0).flush(state)).toEqual({ status: 'written' });
+    expect(loadAll(db)).toStrictEqual(state);
+  });
+
+  it('store eylemleriyle kurulan fiyatlı ağaç veritabanıyla birebir eşit', () => {
+    const db = openNodeDb();
+    migrate(db);
+    startOn(db);
+    buildPricedTree();
+
+    expect(db.all('SELECT id FROM product_layers WHERE fabric_id IS NOT NULL')).toHaveLength(2);
+    expect(loadAll(db).fabrics).toStrictEqual(cat().fabrics);
+    expect(loadAll(db).pleatTypes).toStrictEqual(cat().pleatTypes);
+    expect(loadAll(db).settings).toStrictEqual(cat().settings);
+    expect(loadAll(db).orders).toStrictEqual(ms().orders);
+  });
+
+  it('catalogStore eylemleri tek yazım yoluyla yazılır: yalnız-UI değişikliği yazım üretmez', () => {
+    const inner = openNodeDb();
+    migrate(inner);
+    let writes = 0;
+    const db: Db = { ...inner, run: (sql, params) => { writes += 1; inner.run(sql, params); } };
+    startOn(db);
+
+    cat().setFabricAllowance(20);
+    expect(writes).toBe(1);
+    cat().setFabricAllowance(20); // aynı değer
+    expect(writes).toBe(1);
+
+    cat().addPleatType("3'lü", '3');
+    expect(writes).toBe(2);
+    cat().archivePleatType(cat().pleatTypes[0].id, T1);
+    expect(loadAll(inner).pleatTypes[0].archivedAt).toBe(T1);
+    expect(inner.all('SELECT id FROM pleat_types WHERE deleted = 1')).toEqual([]); // arşiv, silme değil
+  });
+
+  it('yeniden açılışta catalogStore veritabanından dolar', () => {
+    const db = openNodeDb();
+    migrate(db);
+    startOn(db);
+    buildPricedTree();
+    const fabrics = cat().fabrics;
+    const pleats = cat().pleatTypes;
+    const orders = ms().orders;
+
+    resetPersistenceForTests();
+    resetStores();
+    startOn(db);
+
+    expect(cat().fabrics).toStrictEqual(fabrics);
+    expect(cat().pleatTypes).toStrictEqual(pleats);
+    expect(cat().settings).toStrictEqual({ fabricAllowanceCm: 20 });
+    expect(ms().orders).toStrictEqual(orders);
+  });
+});
+
+describe('yedek + katalog', () => {
+  it('v3 veritabanı: kumaş + pile + ayar + fiyatlı katman -> yedek -> değiştir -> geri yükle = aynısı', () => {
+    const db = openFile('live.db');
+    migrate(db);
+    startOn(db);
+    buildPricedTree();
+    const before = loadAll(db);
+    const target = path.join(tmpDir, 'yedek.db');
+    writeBackupFile(db, target, T0);
+
+    // sonradan: kumaşı arşivle, pay değiştir, fiyatı değiştir
+    cat().archiveFabric(cat().fabrics[0].id, T1);
+    cat().setFabricAllowance(99);
+    ms().selectOrder(ms().orders[0].id);
+    ms().selectRoom(ms().orders[0].rooms[0].id);
+    ms().setLayerUnitPrice(lastWindow().id, lastWindow().productLayers[0].id, 1);
+    expect(loadAll(db)).not.toStrictEqual(before);
+
+    const candidate = openFile('yedek.db');
+    expect(inspectBackup(candidate)).toMatchObject({ ok: true, snapshotAt: T0 });
+    candidate.close();
+    restoreFromFile(db, target, T0);
+    expect(loadAll(db)).toStrictEqual(before);
+
+    reloadFromDb();
+    expect(cat().fabrics).toStrictEqual(before.fabrics);
+    expect(cat().pleatTypes).toStrictEqual(before.pleatTypes);
+    expect(cat().settings).toStrictEqual({ fabricAllowanceCm: 20 });
+    expect(ms().orders).toStrictEqual(before.orders);
+    // geri yüklemeden sonra yeni katalog değişikliği doğru yazılır
+    cat().setFabricAllowance(25);
+    expect(loadAll(getAppDb()).settings).toEqual({ fabricAllowanceCm: 25 });
+  });
+
+  it('v2 yedeği v3 uygulamaya geri yüklenir: ağaç yerinde, katalog boş', () => {
+    // v2 aday: yalnız ilk iki migration
+    const v2 = openFile('eski.db');
+    v2.exec(MIGRATIONS[0]);
+    v2.exec(MIGRATIONS[1]);
+    v2.exec('PRAGMA user_version = 2');
+    v2.run("INSERT INTO app_meta (key, value) VALUES ('snapshot_at', ?)", [T0]);
+    v2.run("INSERT INTO customers (id, name, phone, address, created_at, updated_at) VALUES ('c1', 'Ayşe', '1', 'x', ?, ?)", [T0, T0]);
+    v2.run("INSERT INTO orders (id, customer_id, number, status, order_date, updated_at) VALUES ('o1', 'c1', 1, 'measuring', ?, ?)", [T0, T0]);
+    v2.run("INSERT INTO rooms (id, order_id, sort_index, name, updated_at) VALUES ('r1', 'o1', 0, 'Salon', ?)", [T0]);
+    v2.run("INSERT INTO windows (id, room_id, sort_index, canvas_x, canvas_y, updated_at) VALUES ('w1', 'r1', 0, 0, 0, ?)", [T0]);
+    v2.run("INSERT INTO product_layers (id, window_id, sort_index, type, width, note, updated_at) VALUES ('p1', 'w1', 0, 'tul', 250, 'eski tül', ?)", [T0]);
+    v2.close();
+
+    const live = openFile('live.db');
+    migrate(live);
+    startOn(live);
+    buildPricedTree(); // canlıda katalog dolu
+    expect(cat().fabrics).toHaveLength(2);
+
+    const candidate = openFile('eski.db');
+    expect(inspectBackup(candidate)).toMatchObject({ ok: true, snapshotAt: T0, customerCount: 1, orderCount: 1 });
+    candidate.close();
+    restoreFromFile(live, path.join(tmpDir, 'eski.db'), T0);
+    reloadFromDb();
+
+    expect(cs().customers.map((c) => c.name)).toEqual(['Ayşe']);
+    const layer = ms().orders[0].rooms[0].windows[0].productLayers[0];
+    expect(layer).toStrictEqual({
+      id: 'p1',
+      type: 'tul',
+      width: 250,
+      height: null,
+      pricing: emptyPricing(),
+      note: 'eski tül',
+    });
+    expect(cat().fabrics).toEqual([]);
+    expect(cat().pleatTypes).toEqual([]);
+    expect(cat().settings).toEqual({ fabricAllowanceCm: null });
+  });
+});

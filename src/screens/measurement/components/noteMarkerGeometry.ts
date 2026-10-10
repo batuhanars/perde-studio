@@ -81,7 +81,7 @@ export function productNoteMarkerCenter(placement: LayerPlacement, label: string
   const cx = placement.x + placement.width / 2;
   const rect = labelRect(placement, label);
 
-  if (placement.shape === 'panel' && placement.type === 'tul') {
+  if (placement.shape === 'panel' && (placement.type === 'tul' || placement.type === 'guneslik')) {
     return { cx, cy: placement.labelTop - GAP - RADIUS };
   }
 

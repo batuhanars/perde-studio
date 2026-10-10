@@ -1,0 +1,130 @@
+import { parseNum } from './measurement';
+import type { FabricUnit } from './types';
+
+/**
+ * Kumaş kataloğu, pile türleri ve dükkân ayarı (Fiyat contract §4a, §4b).
+ *
+ * Silme yok, arşiv var (F7): kumaş ve pile türü siparişte kullanılmış olabilir.
+ * Arşivli kayıt seçicide ve katalog listesinde görünmez; onu kullanan katman
+ * adını göstermeye devam eder (kayıt `fabrics`/`pleatTypes` dizisinde durur).
+ */
+
+/** Katalog kaydı. Birim fiyat `null` olabilir (girilmedi); `0` bunun yerine geçmez. */
+export interface Fabric {
+  id: string;
+  brand: string;
+  model: string;
+  /** Renk/varyant; boşsa `null`, `""` saklanmaz. */
+  color: string | null;
+  unit: FabricUnit;
+  unitPrice: number | null;
+  /** Birim fiyatın son değiştiği an (ISO); fiyat hiç girilmediyse `null`. */
+  priceUpdatedAt: string | null;
+  /** Bir katmana en son seçildiği an (ISO); "Son Kullanılanlar" bundan sıralanır. */
+  lastUsedAt: string | null;
+  createdAt: string;
+  archivedAt: string | null;
+}
+
+/** Pile türü = ad + katsayı (F9). Sıra ekleme sırası (`sortIndex`). */
+export interface PleatType {
+  id: string;
+  sortIndex: number;
+  name: string;
+  /** Genişlik çarpanı; her zaman > 0. */
+  ratio: number;
+  archivedAt: string | null;
+}
+
+/** Dükkân ayarı. Pay `null` = girilmedi (F10); `0` geçerli bir paydır. */
+export interface ShopSettings {
+  fabricAllowanceCm: number | null;
+}
+
+/** Tek satırlık `shop_settings` tablosunun sabit kimliği. */
+export const SHOP_SETTINGS_ID = 'shop';
+
+export function defaultShopSettings(): ShopSettings {
+  return { fabricAllowanceCm: null };
+}
+
+/** Türkçe büyük/küçük harf duyarsız karşılaştırma anahtarı ("İpek" = "ipek", "Işık" = "ışık"). */
+function foldTr(text: string): string {
+  return text.toLocaleLowerCase('tr');
+}
+
+/** Arşivlenmemiş kumaşlar. */
+export function activeFabrics(fabrics: readonly Fabric[]): Fabric[] {
+  return fabrics.filter((fabric) => fabric.archivedAt === null);
+}
+
+/**
+ * Marka/model/renk içinde arama; arşivliler hariç. `unit` verilirse yalnız o
+ * birimdeki kayıtlar (F6). Boş sorgu hepsini döner. Sıra: marka, model, renk
+ * (Türkçe alfabetik, katalog listesinin sırası).
+ */
+export function searchFabrics(fabrics: readonly Fabric[], query: string, unit?: FabricUnit): Fabric[] {
+  const needle = foldTr(query.trim());
+  return activeFabrics(fabrics)
+    .filter((fabric) => unit === undefined || fabric.unit === unit)
+    .filter(
+      (fabric) =>
+        needle === '' || [fabric.brand, fabric.model, fabric.color ?? ''].some((field) => foldTr(field).includes(needle))
+    )
+    .sort(
+      (a, b) =>
+        a.brand.localeCompare(b.brand, 'tr') ||
+        a.model.localeCompare(b.model, 'tr') ||
+        (a.color ?? '').localeCompare(b.color ?? '', 'tr')
+    );
+}
+
+/** Son kullanılan kumaşlar (`lastUsedAt` azalan), verilen birimde, arşivliler hariç; hiç kullanılmamışlar girmez. */
+export function recentFabrics(fabrics: readonly Fabric[], unit: FabricUnit, limit = 6): Fabric[] {
+  return activeFabrics(fabrics)
+    .filter((fabric) => fabric.unit === unit && fabric.lastUsedAt !== null)
+    .sort((a, b) => (b.lastUsedAt as string).localeCompare(a.lastUsedAt as string))
+    .slice(0, limit);
+}
+
+/** "Taç – Gold – V2"; renk yoksa "Taç – Gold". */
+export function fabricLabel(fabric: Pick<Fabric, 'brand' | 'model' | 'color'>): string {
+  return [fabric.brand, fabric.model, fabric.color]
+    .filter((part): part is string => part !== null && part !== '')
+    .join(' – ');
+}
+
+/** Tekil markalar, Türkçe alfabetik; arşivli kumaşların markası girmez. */
+export function brandsOf(fabrics: readonly Fabric[]): string[] {
+  const brands = new Set(activeFabrics(fabrics).map((fabric) => fabric.brand));
+  return [...brands].sort((a, b) => a.localeCompare(b, 'tr'));
+}
+
+export type PleatTypeValidation = { ok: true; name: string; ratio: number } | { ok: false; error: string };
+
+/**
+ * Pile türü girdisini doğrular (F9): ad boş olamaz, katsayı > 0 (virgül
+ * kabul, `parseNum`), aynı ad iki kez olamaz (Türkçe harf duyarsız).
+ * `existing` içinde arşivliler çakışma sayılmaz; düzenlemede kendi kaydı
+ * `editingId` ile dışarıda bırakılır. Hata metinleri kullanıcıya görünür.
+ */
+export function validatePleatType(
+  name: string,
+  ratioInput: string,
+  existing: readonly PleatType[],
+  editingId?: string
+): PleatTypeValidation {
+  const trimmed = name.trim();
+  if (trimmed === '') return { ok: false, error: 'Pile adı boş olamaz.' };
+
+  const ratio = parseNum(ratioInput);
+  if (ratio === null || ratio <= 0) return { ok: false, error: 'Katsayı sıfırdan büyük olmalı.' };
+
+  const key = foldTr(trimmed);
+  const duplicate = existing.some(
+    (pleat) => pleat.archivedAt === null && pleat.id !== editingId && foldTr(pleat.name) === key
+  );
+  if (duplicate) return { ok: false, error: 'Bu adla bir pile türü zaten var.' };
+
+  return { ok: true, name: trimmed, ratio };
+}

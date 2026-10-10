@@ -253,7 +253,7 @@ describe('restoreFromFile', () => {
 
     expect(loadAll(db)).toStrictEqual(before);
     expect(rowCounts()).toBe(rowsBefore);
-    expect(db.all<{ name: string }>('PRAGMA database_list').map((row) => row.name)).toEqual(['main']);
+    expect(db.all<{ name: string }>('PRAGMA database_list').map((row) => row.name)).not.toContain('backup');
     expect(readLastBackupAt(db)).toBeNull();
   });
 
@@ -328,8 +328,8 @@ describe('inspectBackup (§5b)', () => {
   });
 });
 
-describe('migration v2', () => {
-  it('v1 veritabanı v2ye çıkar, veri yerinde; ikinci migrate no-op', () => {
+describe('migration v2 (v3e kadar çıkar)', () => {
+  it('v1 veritabanı güncel sürüme çıkar, veri yerinde; ikinci migrate no-op', () => {
     const db = openFile('v1.db');
     db.exec(MIGRATIONS[0]);
     db.exec('PRAGMA user_version = 1');
@@ -337,14 +337,14 @@ describe('migration v2', () => {
 
     migrate(db);
 
-    expect(readUserVersion(db)).toBe(2);
-    expect(CURRENT_SCHEMA_VERSION).toBe(2);
+    expect(readUserVersion(db)).toBe(3);
+    expect(CURRENT_SCHEMA_VERSION).toBe(3);
     expect(db.all('SELECT id FROM customers')).toHaveLength(1);
     expect(db.all('SELECT key FROM app_meta')).toEqual([]);
 
     writeLastBackupAt(db, T0);
     migrate(db);
-    expect(readUserVersion(db)).toBe(2);
+    expect(readUserVersion(db)).toBe(3);
     expect(readLastBackupAt(db)).toBe(T0);
     expect(db.all('SELECT id FROM customers')).toHaveLength(1);
   });

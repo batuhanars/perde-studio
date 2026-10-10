@@ -5,6 +5,7 @@ import {
 import { createSegment, createWindow } from '../../domain/window';
 import { preserveIdentity, reindex } from '../../lib/arrays';
 import { windowWidthUnits } from '../../theme/windowWidth';
+import { recomputeWindowQuantities } from './quantity';
 import {
   hasSelectedOrder,
   moveWindowInRooms,
@@ -79,10 +80,14 @@ export function createWindowActions({ set, mutate }: StoreContext): Pick<
     setSegmentWidth: (windowId, segmentId, width) =>
       mutate((state) => ({
         orders: updateSelectedOrderRooms(state.orders, state.selectedOrderId, (rooms) =>
-          updateWindowSegments(rooms, windowId, (segments) =>
-            segments.map((segment) =>
-              segment.id === segmentId && segment.width !== width ? { ...segment, width } : segment
-            )
+          // Pencere toplamı değişir: genişliği boş tül/güneşliğin otomatik miktarı yenilenir (Fiyat F4).
+          recomputeWindowQuantities(
+            updateWindowSegments(rooms, windowId, (segments) =>
+              segments.map((segment) =>
+                segment.id === segmentId && segment.width !== width ? { ...segment, width } : segment
+              )
+            ),
+            windowId
           )
         ),
       })),
@@ -101,10 +106,14 @@ export function createWindowActions({ set, mutate }: StoreContext): Pick<
       mutate((state) => ({
         orders: updateSelectedOrderRooms(state.orders, state.selectedOrderId, (rooms) =>
           // İlk cam gelince camsız mekanikler aynı adımda ona bağlanır (§3j/1).
-          updateWindow(rooms, windowId, (win) => {
-            const widthSegments = reindex([...win.widthSegments, createSegment(kind, win.widthSegments.length)]);
-            return { ...win, widthSegments, productLayers: attachMechanicalsToFirstGlass(widthSegments, win.productLayers) };
-          })
+          // Yeni parça toplamı `null` yapar (genişliği boş), otomatik miktarlar buna göre yenilenir (Fiyat F4).
+          recomputeWindowQuantities(
+            updateWindow(rooms, windowId, (win) => {
+              const widthSegments = reindex([...win.widthSegments, createSegment(kind, win.widthSegments.length)]);
+              return { ...win, widthSegments, productLayers: attachMechanicalsToFirstGlass(widthSegments, win.productLayers) };
+            }),
+            windowId
+          )
         ),
       })),
 
@@ -134,14 +143,18 @@ export function createWindowActions({ set, mutate }: StoreContext): Pick<
       mutate((state) => ({
         orders: updateSelectedOrderRooms(state.orders, state.selectedOrderId, (rooms) =>
           // Bağlı mekanikler aynı adımda komşu cama taşınır/silinir; geri al hepsini birlikte döndürür (§3j/2).
-          updateWindow(rooms, windowId, (win) => {
-            const widthSegments = preserveIdentity(
-              win.widthSegments,
-              reindex(win.widthSegments.filter((segment) => segment.id !== segmentId))
-            );
-            if (widthSegments === win.widthSegments) return win;
-            return { ...win, widthSegments, productLayers: relocateMechanicals(win.widthSegments, win.productLayers, segmentId) };
-          })
+          // Toplam değişir: otomatik miktarlar yenilenir (Fiyat F4).
+          recomputeWindowQuantities(
+            updateWindow(rooms, windowId, (win) => {
+              const widthSegments = preserveIdentity(
+                win.widthSegments,
+                reindex(win.widthSegments.filter((segment) => segment.id !== segmentId))
+              );
+              if (widthSegments === win.widthSegments) return win;
+              return { ...win, widthSegments, productLayers: relocateMechanicals(win.widthSegments, win.productLayers, segmentId) };
+            }),
+            windowId
+          )
         ),
       })),
 

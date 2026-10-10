@@ -3,9 +3,11 @@ import { formatMeasurement, totalWidth } from './measurement';
 import type {
   CurtainSide,
   FonLayer,
+  GuneslikLayer,
   MechanicalLayer,
   Measurement,
   MechanicalProductType,
+  Pricing,
   ProductLayer,
   ProductType,
   TulLayer,
@@ -15,7 +17,7 @@ import type {
 /**
  * Ürün tipi tanımı — değer ve kullanıcıya görünen etiket **tek yerde**
  * (contract §7i). Sıra "Ürün Ekle" seçicisinin sırası (Ölçü Modeli v2 §3f):
- * Tül · Fon · Stor · Jaluzi · Plise.
+ * Tül · Fon · Güneşlik · Stor · Jaluzi · Plise (Fiyat contract F8).
  *
  * `type` değerleri Türkçe ASCII kalır (CLAUDE.md §2b: ustanın esnaf terimi,
  * çevrilmez). `label` kullanıcıya görünen metin, Türkçe karakterli.
@@ -28,6 +30,7 @@ export interface ProductTypeDefinition {
 export const PRODUCT_TYPES: readonly ProductTypeDefinition[] = [
   { type: 'tul', label: 'Tül' },
   { type: 'fon', label: 'Fon' },
+  { type: 'guneslik', label: 'Güneşlik' },
   { type: 'stor', label: 'Stor' },
   { type: 'jaluzi', label: 'Jaluzi' },
   { type: 'plise', label: 'Plise' },
@@ -38,9 +41,17 @@ export function productTypeLabel(type: ProductType): string {
   return PRODUCT_TYPES.find((definition) => definition.type === type)?.label ?? type;
 }
 
-/** Ölçüsü eksik ölçü sayımına (§2b) giren katman: fon ve mekanikler. Tülün ölçüsü isteğe bağlı, sayıma girmez. */
+/** Fiyat alanları boş doğan katman: kumaş yok, miktar yok, otomatik mod (Fiyat contract §4a). */
+export function emptyPricing(): Pricing {
+  return { fabricId: null, pleatTypeId: null, quantity: null, quantityManual: false, unitPrice: null };
+}
+
+/**
+ * Ölçüsü eksik ölçü sayımına (§2b) giren katman: fon ve mekanikler. Tülün ve
+ * güneşliğin ölçüsü isteğe bağlı, sayıma girmez (Fiyat contract F8).
+ */
 export function isMeasuredProduct(layer: ProductLayer): layer is FonLayer | MechanicalLayer {
-  return layer.type !== 'tul';
+  return layer.type !== 'tul' && layer.type !== 'guneslik';
 }
 
 /** Pencerede tül var mı — en fazla bir tül olabilir (§2a/2). */
@@ -59,26 +70,43 @@ export function availableFonSides(layers: readonly ProductLayer[]): CurtainSide[
 
 /** Yeni tül — ölçüler `null` (isteğe bağlı, §3g-4/1). */
 export function createTul(): TulLayer {
-  return { id: newId(), type: 'tul', width: null, height: null, note: null };
+  return { id: newId(), type: 'tul', width: null, height: null, pricing: emptyPricing(), note: null };
 }
 
 /**
- * Tülün geçerli genişliği (§3g-4/1, §2a/6): elle girilmişse o, değilse
- * pencerenin toplam genişliği (`totalWidth`). Toplam da bilinmiyorsa `null`.
- * İleride fiyat bunu okuyacak.
+ * Tülün ve güneşliğin geçerli genişliği (§3g-4/1, §2a/6, Fiyat contract F2):
+ * elle girilmişse o, değilse pencerenin toplam genişliği (`totalWidth`).
+ * Toplam da bilinmiyorsa `null`. Önerilen miktar bunu okur.
  */
-export function tulEffectiveWidth(tul: TulLayer, segments: readonly { width: Measurement }[]): Measurement {
-  return tul.width ?? totalWidth(segments);
+export function effectiveWidth(
+  layer: TulLayer | GuneslikLayer,
+  segments: readonly { width: Measurement }[]
+): Measurement {
+  return layer.width ?? totalWidth(segments);
 }
 
 /** Yeni fon: ölçüleri `null` (F0-6), rüstik kapalı. */
 export function createFon(side: CurtainSide): FonLayer {
-  return { id: newId(), type: 'fon', side, width: null, height: null, hasRustik: false, note: null };
+  return {
+    id: newId(),
+    type: 'fon',
+    side,
+    width: null,
+    height: null,
+    hasRustik: false,
+    pricing: emptyPricing(),
+    note: null,
+  };
+}
+
+/** Yeni güneşlik — tül gibi ölçüler `null` (isteğe bağlı), pencere başına sınır yok (F8). */
+export function createGuneslik(): GuneslikLayer {
+  return { id: newId(), type: 'guneslik', width: null, height: null, pricing: emptyPricing(), note: null };
 }
 
 /** Yeni stor / jaluzi / plise: ölçüleri `null`, `segmentId` verilmezse camsız (`null`, §3j/1). */
 export function createMechanical(type: MechanicalProductType, segmentId: string | null = null): MechanicalLayer {
-  return { id: newId(), type, width: null, height: null, note: null, segmentId };
+  return { id: newId(), type, width: null, height: null, pricing: emptyPricing(), note: null, segmentId };
 }
 
 /** Pencerede 2'den az cam varsa cam seçimi gürültüdür: konum metni ve "Camı Değiştir" gösterilmez (§3i-E2). */
@@ -214,12 +242,15 @@ export function isMechanicalLayer(layer: ProductLayer): layer is MechanicalLayer
  * Katmanların panel etiketleri, `layers` ile aynı sırada (§3f): "Tül",
  * "Sol Fon" / "Sağ Fon", "Stor 1", "Jaluzi 1", "Plise 1". Mekanik
  * numaralar aynı tipin KENDİ içindeki sırasıdır (`Stor 1, Jaluzi 1, Stor 2`).
+ * Güneşlik tekse "Güneşlik", birden fazlaysa "Güneşlik 1", "Güneşlik 2" (F8).
  */
 export function productLayerLabels(layers: readonly ProductLayer[]): string[] {
   const counts: Record<string, number> = {};
+  const guneslikTotal = layers.filter((layer) => layer.type === 'guneslik').length;
   return layers.map((layer) => {
     if (layer.type === 'tul') return 'Tül';
     if (layer.type === 'fon') return layer.side === 'left' ? 'Sol Fon' : 'Sağ Fon';
+    if (layer.type === 'guneslik' && guneslikTotal === 1) return 'Güneşlik';
     counts[layer.type] = (counts[layer.type] ?? 0) + 1;
     return `${productTypeLabel(layer.type)} ${counts[layer.type]}`;
   });

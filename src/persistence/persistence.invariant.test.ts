@@ -1,3 +1,4 @@
+import { defaultShopSettings } from '../domain/catalog';
 import { useCustomerStore } from '../store/customerStore';
 import { useMeasurementStore } from '../store/measurementStore';
 import type { Db } from './db';
@@ -14,6 +15,7 @@ import { openNodeDb } from './testing/nodeDb';
  */
 
 const BOX = 412;
+const CATALOG = { fabrics: [], pleatTypes: [], settings: defaultShopSettings() };
 
 const ms = () => useMeasurementStore.getState();
 const cs = () => useCustomerStore.getState();
@@ -64,7 +66,7 @@ describe('ana invariant: her store eyleminden sonra loadAll(flush) === store', (
   });
 
   it('müşteri -> sipariş -> odalar -> pencere -> parçalar -> ölçü -> not -> ürünler -> cam sil -> pencere sil/geri al/taşı -> oda sil', () => {
-    const persister = createPersister(db, { customers: [], orders: [] });
+    const persister = createPersister(db, { customers: [], orders: [], fabrics: [], pleatTypes: [], settings: defaultShopSettings() });
     let customerId = '';
     let room1 = '';
     let room2 = '';
@@ -137,10 +139,10 @@ describe('ana invariant: her store eyleminden sonra loadAll(flush) === store', (
       for (const order of ms().orders) {
         for (const layer of order.rooms.flatMap((room) => room.windows.flatMap((win) => win.productLayers))) {
           seenTypes.add(layer.type);
-          if (layer.type !== 'tul' && layer.type !== 'fon' && layer.segmentId === null) sawGlasslessMechanical = true;
+          if (layer.type !== 'tul' && layer.type !== 'fon' && layer.type !== 'guneslik' && layer.segmentId === null) sawGlasslessMechanical = true;
         }
       }
-      const state = { customers: cs().customers, orders: ms().orders };
+      const state = { customers: cs().customers, orders: ms().orders, ...CATALOG };
       const result = persister.flush(state);
       expect({ step: step.name, result: result.status === 'failed' ? String(result.error) : 'ok' }).toEqual({
         step: step.name,

@@ -10,6 +10,10 @@ import { TABLE_COLUMNS, type TableName } from './rows';
 /** Ebeveynden çocuğa. Silme bunun tersi (FK: `product_layers.segment_id` → `width_segments`). */
 const COPY_ORDER: readonly TableName[] = [
   'customers',
+  // Katalog `product_layers`tan önce (FK: `fabric_id`, `pleat_type_id`).
+  'fabrics',
+  'pleat_types',
+  'shop_settings',
   'orders',
   'rooms',
   'windows',
