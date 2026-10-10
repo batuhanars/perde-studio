@@ -969,7 +969,7 @@ Contract: `contracts/FIYAT_CONTRACT.md`. Her turda: tsc temiz · jest geçiyor �
 - [x] `domain/pricing.ts`, `domain/catalog.ts` saf fonksiyonlar
 - [x] `catalogStore` + ürün fiyat eylemleri + otomatik miktar (F4) + `reloadFromDb`
 - [x] Testler §6/1–8 (UI dışı)
-- [ ] Emülatör: verili v2 veritabanı v3'e açılır, kayıtlar yerinde
+- [x] Emülatör: verili v2 veritabanı v3'e açılır, kayıtlar yerinde (PM 2026-10-10, release APK, contract §10)
 
 ## Tur P2: Kabuk, katalog, ayarlar (contract §5a–§5c)
 

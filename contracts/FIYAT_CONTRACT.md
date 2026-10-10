@@ -324,4 +324,12 @@ PM'in verdiği, sahibinin görünce değiştirebileceği kararlar:
 
 ## 10. Açık sorular: dev karar VERMEZ
 
-(Boş. Dev'in sorusu buraya yazılır, PM cevaplar.)
+**S1 (P1 dev'i sordu): fiyatı boş katalog kaydı seçilince elle yazılmış birim fiyat silinsin mi?**
+PM cevabı: **Hayır.** Katalogda fiyat varsa `unit_price`'a kopyalanır (F5); katalog fiyatı `null` ise katmandaki birim fiyat olduğu gibi kalır. P2'de düzeltilir (`setLayerFabric` + testi).
+
+**S2: birden çok güneşlik + tül etiketleri tuvalde.** P3'te: üst üste binerse dev durur, PM'e döner (§5d).
+
+### P1 sonucu (PM denetimi, 2026-10-10, `d019d5a`)
+tsc temiz, jest 712/712 (önce 622). Migration v3 tablo yeniden kurulumuyla, v1→v3 ve v2→v3 testli. Dev'in küçük kararları kabul: `validatePleatType`'a `editingId`, arşivli pile adı çakışma sayılmaz; `setLayerQuantity(null)` elle modda boş; negatif miktar/fiyat yok sayılır; `setLayerFabric` arşivli ve birimi uymayan kumaşı reddeder. Auto miktar pencere girdisi değişince o penceredeki bütün otomatik katmanlarda yeniden hesaplanır (F4 ile uyumlu).
+
+**Emülatör (PM):** dev client'ı başka projenin Metro'su (8081) tuttuğu için release APK (`d019d5a`) dev build'in üstüne veri silinmeden kuruldu. v2 veritabanı (2 arşivli müşteri) açıldı, "Aktif müşteri yok." doğru. Yeni müşteri → sipariş → oda → pencere → tül + stor, stor genişliği 120 → kapat-aç → tül + stor ve 120 yerinde (eksik 6). Emülatörde artık release build var; dev build gerekirse yeniden kurulur.
