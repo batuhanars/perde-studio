@@ -954,3 +954,37 @@ Contract: `contracts/archive/TASARIM_UYUMU_CONTRACT.md`. tsc temiz · jest geçi
 ## Bitiş — PM cihazda (contract §6)
 
 - [x] SM-X210 release APK `b8cd2b1`, 5/5 (2026-10-10; sonuç contract §6)
+
+---
+
+# Fiyat — 2026-10-10
+
+Contract: `contracts/FIYAT_CONTRACT.md`. Her turda: tsc temiz · jest geçiyor · emülatörde denendi. Dev push etmez, tablete dokunmaz.
+
+## Tur P1: Veri katmanı, UI yok (contract §3, §4, §6)
+
+- [ ] Migration v3: `fabrics`, `pleat_types`, `shop_settings`, `product_layers` yeniden kurulumu (`guneslik` + fiyat kolonları)
+- [ ] `rows.ts` / `loadAll` / persister / `COPY_ORDER`: yeni tablolar, yedek ve geri yükleme dahil
+- [ ] Tipler: `guneslik`, `GuneslikLayer`, `Pricing`, `catalog.ts` tipleri
+- [ ] `domain/pricing.ts`, `domain/catalog.ts` saf fonksiyonlar
+- [ ] `catalogStore` + ürün fiyat eylemleri + otomatik miktar (F4) + `reloadFromDb`
+- [ ] Testler §6/1–8 (UI dışı)
+- [ ] Emülatör: verili v2 veritabanı v3'e açılır, kayıtlar yerinde
+
+## Tur P2: Kabuk, katalog, ayarlar (contract §5a–§5c)
+
+- [ ] Route grubu `(shell)`, `AppShell` / `AppRail`, üç menü öğesi, URL'ler aynı
+- [ ] Kumaş Kataloğu ekranı + form + arşiv
+- [ ] Ayarlar: Pile Türleri kartı + Kumaş Payı kartı
+- [ ] Emülatör §7/P2
+
+## Tur P3: Ölçü ekranı (contract §5d, §5e)
+
+- [ ] Güneşlik: seçici, tuval, panel, numaralama
+- [ ] Ürün satırında fiyat satırı
+- [ ] "Kumaş ve Fiyat" penceresi (katalog, pile, miktar, birim fiyat)
+- [ ] Emülatör §7/P3
+
+## Bitiş — PM cihazda (contract §8)
+
+- [ ] SM-X210 release APK, §8 1–7

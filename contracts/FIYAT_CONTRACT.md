@@ -1,0 +1,327 @@
+# Fiyat Contract — Kumaş kataloğu, pile ayarı, ürün satırında miktar × fiyat, güneşlik
+
+> **Açıldı:** 2026-10-10 · **Statü:** AKTİF (Tur P1 sırada)
+> **Kaynak sırası (çelişkide üstteki kazanır):**
+> 1. Bu contract
+> 2. İsterler §5 (veri modeli), §7.2 (2026-10-10 değişikliği), F1-6
+> 3. `design/dc/Perde Olcu Ekrani.dc.html` "Perde Ekle" varyantı (`productOpen`: bölüm 2 Kumaş Kataloğu, bölüm 4 Miktar ve Fiyat)
+> 4. `design/dc/Perde Cikti Ekranlari.dc.html` `catalog` ve `settings` ekranları
+> 5. Yürürlükteki contract'lar: `FAZ0_CONTRACT.md`, `SIPARIS_AKISI_CONTRACT.md`, `archive/OLCU_MODELI_V2_CONTRACT.md`, `archive/KALICILIK_SQLITE_CONTRACT.md`, `archive/YEDEKLEME_CONTRACT.md`
+>
+> Dev session bu belgeyi tek doğruluk kaynağı kabul eder. Burada yazmayan bir
+> karar gerekiyorsa **durur, PM'e döner**, kendisi seçmez.
+
+---
+
+## 1. Bu iş ne, ne değil
+
+Perdecinin kağıttaki satırı uygulamaya geliyor:
+
+> `O.O. TÜL – TAÇ GOLD V2 – 9,70 mt × 670 = 6.499 TL`
+> oda · ürün tipi · marka–model–renk · miktar × birim fiyat = tutar
+
+| İçerik | Dayanak |
+|---|---|
+| Kumaş Kataloğu ekranı (F1-6), sol menüde | isterler F1-6, sahibi kararı 10-10 |
+| Ayarlar ekranı: yalnız **Pile Türleri ve Kumaş Payı** kartı | sahibi kararı 10-10 |
+| Ürün satırında kumaş seçimi, pile seçimi, **önerilen miktar**, birim fiyat, tutar | isterler §7.2 (10-10), perdecinin notu |
+| **Güneşlik** yeni ürün tipi | sahibi kararı + perdeci teyidi 10-10 |
+
+**Kapsam dışı (bu contract'ta YOK):** Sipariş Özeti (F1-7: liste toplamı,
+iskonto, anlaşılan tutar, kapora, kalan), korniş/aksesuar kalemi
+(`siparis_kalemi`), katalogda toplu seçim ve "% zam", firma bilgisi /
+personel / sözleşme / logo kartları, PDF, sipariş kilidi, sipariş toplamı.
+Ayrı turda gelir; şimdiden yer tutucu, boş kart, pasif düğme çizilmez.
+
+---
+
+## 2. Kararlar: KİLİTLİ
+
+**F1. Fiyat = miktar × birim fiyat.** Başka formül yok. İskonto, KDV, yuvarlama yok.
+
+**F2. Önerilen miktar (sahibi onayı 10-10, CLAUDE.md kural 4):**
+
+| Ürün | Birim | Önerilen miktar |
+|---|---|---|
+| tül, fon | `mt` | (genişlik × pile katsayısı + pay) / 100 |
+| güneşlik | `mt` | (genişlik × 1 + pay) / 100. Güneşlik pilesizdir, pile seçimi YOK |
+| stor, jaluzi, plise | `m2` | genişlik × yükseklik / 10000 |
+
+- "genişlik": tülde ve güneşlikte `effectiveWidth` (girilmişse kendi genişliği, yoksa pencere toplamı); fonda ve mekanikte katmanın kendi `width`'i.
+- pay ve katsayı **santim** üstünden hesaplanır, sonuç metre. Ara yuvarlama yok.
+- Girdilerden biri `null` ise (genişlik yok, pile seçilmemiş, pay girilmemiş, mekanikte yükseklik yok) önerilen miktar **`null`**. `0` ya da varsayılan sayı yerine geçmez.
+- **Yuvarlama kuralı yok.** Gösterimde 2 ondalık (`9,71 mt`, `10,50 m²`). Kağıttaki 9,70 / 7,40 farkını usta elle düzeltir (F4).
+- Minimum m², fire, kanat başına ek pay gibi kurallar **uydurulmaz**.
+
+**F3. Uygulama hazır sayı getirmez.** Pile türleri listesi boş başlar, pay
+`null` başlar. Sitelerdeki (dnzhome, ahiloji) katsayılar varsayılan olarak
+GİRİLMEZ. Perdeci Ayarlar'da kendisi girer.
+
+**F4. Miktar katmanda saklanır, iki modu var** (`quantity_manual`):
+- **Otomatik (`0`):** store, katmanın girdisi değiştiğinde (genişlik, yükseklik, pile, tür) `quantity`'yi önerilen miktarla yeniden yazar. Önerilen `null` ise `quantity` de `null`.
+- **Elle (`1`):** usta miktara yazdığında. Girdiler değişse de `quantity` dokunulmaz. Ekranda "önerilen" etiketi görünmez; "Önerilene dön" ile otomatiğe geçer.
+- **Ayar değişikliği geriye işlemez:** pay ya da katsayı değişince mevcut katmanlar yeniden hesaplanmaz. Katmanın kendi girdisi sonradan değişirse o anki ayarla hesaplanır. *Gerekçe:* eski siparişin rakamı ayar değişti diye sessizce değişmesin.
+
+**F5. Birim fiyat katmana kopyalanır.** Kumaş seçilince katalogdaki birim
+fiyat `unit_price`'a yazılır; usta değiştirebilir. Katalogda fiyat değişince
+mevcut katmanlar **değişmez** (F4 ile aynı gerekçe). Kumaş adı (marka–model–renk)
+kopyalanmaz, referansla okunur: katalogda ad düzeltmesi bütün siparişlere yansır (yazım düzeltmesi bunun için).
+
+**F6. Birim ürün tipinden türer, saklanmaz:** tül/fon/güneşlik `mt`, stor/jaluzi/plise `m2`. Katalog kaydının kendi birimi var (`mt` | `m2` | `adet`, `adet` korniş/aksesuar turu için). Kumaş seçicisi yalnız **ürünün birimiyle eşleşen** kayıtları listeler.
+
+**F7. Silme yok, arşiv var** (Kalıcılık kararı: silme ≠ arşiv). Kumaş ve pile türü
+siparişte kullanılmış olabilir; "Sil" arşive alır (`archived_at`). Arşivli kayıt
+seçicide ve katalog listesinde görünmez, ama onu kullanan katman adını göstermeye devam eder.
+
+**F8. Güneşlik (sahibi kararı 10-10: "tül gibi, birden çok"):**
+- `ProductType`'a `guneslik` (ASCII). Etiket "Güneşlik". Seçici sırası: **Tül · Fon · Güneşlik · Stor · Jaluzi · Plise**.
+- Tül gibi bütün pencere genişliğinde çizilir. Ölçüsü **isteğe bağlı** (tül gibi nötr, kehribar değil, eksik ölçü sayımına girmez). Genişlik boşsa pencere toplamı.
+- Tülden farkı: **bir pencerede birden çok güneşlik olabilir.** Panel etiketleri birden fazlaysa "Güneşlik 1", "Güneşlik 2" (mekaniklerin numaralama yolu); tekse "Güneşlik".
+- Rozet rengi: tasarımda yok; jaluzideki gibi nötr çift (`bg-surface-alt text-text-secondary`).
+
+**F9. Pile türü = ad + katsayı.** Ad serbest metin (perdecinin kendi adı: "3'lü", "Amerikan", "S pile"…), katsayı ondalık (`parseNum`, virgül). Katsayı > 0 zorunlu, ad boş olamaz. Aynı ad iki kez olabilir mi: olamaz (Türkçe büyük/küçük harf duyarsız karşılaştırma). Sıra ekleme sırası.
+
+**F10. Pay** tek ayar: `fabric_allowance_cm`, santim, `≥ 0`, `null` = girilmedi. Bütün kumaş ürünlerine aynı pay.
+
+**F11. Para gösterimi:** `formatMoney(n)`: binlik nokta, tam sayıysa ondalıksız
+(`6.499 TL`), değilse 2 ondalık virgüllü (`6.498,70 TL`). Tutar ekranda
+kuruşa yuvarlanır, saklanmaz (her zaman `quantity × unit_price`'tan türer).
+
+**F12. Navigasyon:** sol menü bir route grubunun layout'una taşınır, Müşteriler · Kumaş Kataloğu · Ayarlar aynı kabuğun içinde gezilir, rail unmount olmaz (§5a).
+
+---
+
+## 3. Şema: migration v3
+
+Yayınlanmış migration düzenlenmez; v3 yeni eleman olarak eklenir (`MIGRATIONS[2]`).
+
+```sql
+CREATE TABLE fabrics (
+  id               TEXT PRIMARY KEY NOT NULL,
+  firm_id          TEXT,
+  brand            TEXT NOT NULL,
+  model            TEXT NOT NULL,
+  color            TEXT,
+  unit             TEXT NOT NULL CHECK (unit IN ('mt', 'm2', 'adet')),
+  unit_price       REAL,
+  price_updated_at TEXT,
+  last_used_at     TEXT,
+  created_at       TEXT NOT NULL,
+  archived_at      TEXT,
+  updated_at       TEXT NOT NULL,
+  deleted          INTEGER NOT NULL DEFAULT 0 CHECK (deleted IN (0, 1))
+);
+
+CREATE TABLE pleat_types (
+  id          TEXT PRIMARY KEY NOT NULL,
+  firm_id     TEXT,
+  sort_index  INTEGER NOT NULL,
+  name        TEXT NOT NULL,
+  ratio       REAL NOT NULL CHECK (ratio > 0),
+  archived_at TEXT,
+  updated_at  TEXT NOT NULL,
+  deleted     INTEGER NOT NULL DEFAULT 0 CHECK (deleted IN (0, 1))
+);
+
+-- Tek satır, id = 'shop'.
+CREATE TABLE shop_settings (
+  id                  TEXT PRIMARY KEY NOT NULL,
+  firm_id             TEXT,
+  fabric_allowance_cm REAL CHECK (fabric_allowance_cm >= 0),
+  updated_at          TEXT NOT NULL,
+  deleted             INTEGER NOT NULL DEFAULT 0 CHECK (deleted IN (0, 1))
+);
+```
+
+**`product_layers` yeniden kurulur** (SQLite `CHECK`'i `ALTER` ile değiştiremez):
+yeni tablo oluştur → eski satırları kopyala → eskiyi düşür → yeniyi yeniden adlandır → index'i yeniden kur. `product_layers`'a başka tablo referans vermiyor, `foreign_keys` açık kalabilir. Yeni tablo:
+
+- `type` CHECK: `('tul', 'fon', 'guneslik', 'stor', 'jaluzi', 'plise')`
+- yeni kolonlar (hepsi nullable, eski satırlarda `NULL`/`0`):
+  - `fabric_id TEXT REFERENCES fabrics(id)`
+  - `pleat_type_id TEXT REFERENCES pleat_types(id)`
+  - `quantity REAL`
+  - `quantity_manual INTEGER NOT NULL DEFAULT 0 CHECK (quantity_manual IN (0, 1))`
+  - `unit_price REAL`
+- eski kolonlar ve sırası aynen.
+
+Migration v3, v1 → v3 ve v2 → v3 yollarında test edilir; eski satırların
+bütün kolonları (`note`, `segment_id`, `has_rustik`…) korunmalı.
+
+**Yedek:** `fabrics`, `pleat_types`, `shop_settings` `TableName`'e girer, böylece
+yedek ve geri yüklemeye otomatik dahil olur. `COPY_ORDER`: `fabrics` ve
+`pleat_types` `product_layers`'tan **önce** (FK). v2 yedeği geri yüklenince
+`inspectBackup` adayı zaten migrate ediyor (v3'e çıkar, yeni tablolar boş gelir); bunun testi yazılır.
+
+---
+
+## 4. Domain ve store
+
+### 4a. Tipler (`src/domain/types.ts`)
+
+```ts
+export type ProductType = 'tul' | 'fon' | 'guneslik' | 'stor' | 'jaluzi' | 'plise';
+export type QuantityUnit = 'mt' | 'm2';            // ürün birimi
+export type FabricUnit = 'mt' | 'm2' | 'adet';     // katalog birimi
+
+/** Her ürün katmanının fiyat alanları. Hepsi null doğar, quantityManual false. */
+export interface Pricing {
+  fabricId: string | null;
+  pleatTypeId: string | null;   // yalnız tül ve fonda anlamlı; diğerlerinde hep null
+  quantity: number | null;      // metre ya da m²
+  quantityManual: boolean;
+  unitPrice: number | null;     // TL
+}
+
+export interface GuneslikLayer { id; type: 'guneslik'; width: Measurement; height: Measurement; note: string | null; }
+```
+
+`TulLayer`, `FonLayer`, `GuneslikLayer`, `MechanicalLayer` hepsi `pricing: Pricing` alanı alır.
+`ProductLayer = TulLayer | FonLayer | GuneslikLayer | MechanicalLayer`.
+
+Katalog tipleri `src/domain/catalog.ts`'te: `Fabric`, `PleatType`, `ShopSettings`.
+
+### 4b. Saf fonksiyonlar (`src/domain/pricing.ts`), hepsi testli
+
+- `quantityUnit(type): QuantityUnit`
+- `suggestedQuantity(layer, window, pleatTypes, settings): number | null` (F2)
+- `lineTotal(pricing): number | null`: ikisinden biri `null` ise `null`
+- `formatQuantity(n | null, unit)`: `"9,71 mt"`, `"10,50 m²"`, `null` → `"—"`
+- `formatMoney(n)` (F11)
+- `guneslikEffectiveWidth` ya da tülünkü genelleştirilir (`effectiveWidth`, tül + güneşlik); kopyası yazılmaz.
+
+`src/domain/catalog.ts`:
+- `searchFabrics(fabrics, query, unit?)`: marka/model/renk içinde, Türkçe büyük/küçük harf duyarsız (`toLocaleLowerCase('tr')`; "İ"/"ı" testi), arşivliler hariç
+- `recentFabrics(fabrics, unit, limit = 6)`: `lastUsedAt` azalan
+- `fabricLabel(fabric)`: `"Taç – Gold – V2"`, renk yoksa `"Taç – Gold"`
+- `brandsOf(fabrics)`: tekil markalar, alfabetik (tr)
+- `validatePleatType(name, ratioInput, existing)`: F9
+
+### 4c. Store
+
+- **`catalogStore`** (yeni): `fabrics`, `pleatTypes`, `settings`. Eylemler: `addFabric`, `updateFabric` (fiyat değişince `priceUpdatedAt`), `archiveFabric`, `markFabricUsed`, `addPleatType`, `updatePleatType`, `archivePleatType`, `setFabricAllowance`.
+- **measurement store** (`productActions.ts`): `addGuneslik(windowId)`, `setLayerFabric(windowId, layerId, fabricId)` (birim fiyatı kopyalar, `markFabricUsed`), `setLayerPleat`, `setLayerQuantity(value)` (elle moda geçer), `resetLayerQuantity` (otomatiğe döner, yeniden hesaplar), `setLayerUnitPrice`. Genişlik/yükseklik değiştiren mevcut eylemler, otomatik moddaki katmanın `quantity`'sini yeniden hesaplar (F4). Bu eylemler geri al/ileri al geçmişine girer (mevcut ürün eylemleri gibi).
+- Kalıcılık: **tek yazım yolu store farkı** kuralı aynen. `catalogStore` persister'a üçüncü store olarak bağlanır; `loadAll` ve `reloadFromDb` (geri yüklemeden sonra) onu da hydrate eder.
+- Store hesaplama için ayarı okur ama ayar değişince katmanlara dokunmaz (F4 son madde).
+
+---
+
+## 5. Ekranlar
+
+### 5a. Kabuk ve sol menü
+
+- `app/customers/_layout.tsx`'teki kabuk bir route grubuna taşınır: `app/(shell)/_layout.tsx` (`CustomersShell` → adı `AppShell` olur, rail `AppRail`). Altında `customers/`, `catalog/`, `settings/`. **URL'ler değişmez** (`/customers`, `/customers/[id]`, yeni `/catalog`, `/settings`). Ölçü ekranı (`/orders/[id]/measurement`) kabuğun dışında kalır.
+- Rail öğeleri sırası: **Müşteriler · Kumaş Kataloğu · Ayarlar**, sonra mevcut Yedekleme satırı yerinde. Aktif öğe bugünkü "Müşteriler" görünümü (teal zemin), diğerleri rail'in mevcut pasif stili. Aktiflik `usePathname` ile.
+- Rail'deki "Müşteriler" açıklama yorumu ("tek gezinme öğesi") güncellenir.
+
+### 5b. Kumaş Kataloğu (`/catalog`), tasarım: Çıktı Ekranları `catalog`
+
+- Üst şerit başlık "Kumaş Kataloğu", alt metin `"N kumaş · M marka"` (arşivliler hariç).
+- Arama kutusu "Marka, model veya renk ara" + sağda **"+ Yeni Kumaş"**.
+- Marka çipleri: "Tümü" + `brandsOf`. Yatay kaydırılır.
+- Tablo sütunları: Marka · Model · Renk · Birim (rozet: tasarımın `unitBadge` renkleri) · Birim Fiyat · Güncelleme (`priceUpdatedAt`, `GG.AA.YYYY`). Tasarımdaki **seçim kutusu sütunu ve "% zam" şeridi YOK** (kapsam dışı).
+- Satıra dokununca düzenleme formu. Sıra: marka, model, renk (tr alfabetik).
+- Boş durum: "Henüz kumaş eklenmedi." Aramada sonuç yoksa "Eşleşen kumaş bulunamadı." (müşteri listesindeki konumlar ve stil).
+- **Form** (yeni/düzenle, `NewCustomerBox`'ın modal kalıbı): Marka*, Model*, Renk, Birim (üç çip: mt · m² · adet), Birim Fiyat (TL, `parseNum`, boş olabilir). Düzenlemede altta **"Kataloğdan Kaldır"** → onay → arşiv (F7). Yıldızlılar boşken Kaydet pasif.
+- Dar ekran: tablo sütunları oranla küçülür; Renk ve Güncelleme taşarsa kısaltılır (`numberOfLines={1}`), yatay sayfa kaydırması yok.
+
+### 5c. Ayarlar (`/settings`), tasarım: Çıktı Ekranları `settings` kart stili
+
+Tek kart: **"Pile Türleri"**
+- Satır: ad · `×3` (katsayı, Semi Condensed rakam) · ⋮ (Düzenle / Kaldır). Satır stili tasarımdaki personel satırı.
+- Altta **"+ Pile Türü Ekle"** (tasarımdaki "+ Personel Ekle" düğmesi).
+- Ekle/düzenle: küçük form, Ad + Katsayı. Hata metinleri: "Pile adı boş olamaz.", "Katsayı sıfırdan büyük olmalı.", "Bu adla bir pile türü zaten var."
+- Liste boşken: "Henüz pile türü eklenmedi. Tül ve fonda önerilen miktar için gerekli."
+
+İkinci kart: **"Kumaş Payı"**
+- Tek alan: "Kesimde eklenen pay" · değer · `cm`. Dokununca mevcut `NumericKeypad` (cm). Boşken "—" ve alt metin "Girilmezse kumaşta önerilen miktar hesaplanmaz."
+- Alt metin (her zaman): "Önerilen miktar = genişlik × pile katsayısı + pay. Usta siparişte düzeltebilir."
+
+Firma / personel / sözleşme kartları **çizilmez**.
+
+### 5d. Ölçü ekranı: güneşlik
+
+- `ProductPicker`'a "Güneşlik" (F8 sırası). Pencere başına sınır yok.
+- Tuvalde tül gibi çizilir (tülün çizim yolu, `productLayerGeometry`'deki tül yerleşimi genelleştirilir). Birden çok güneşlik ve tül aynı pencerede ise etiketler üst üste binmez; binerse dev **durur, PM'e döner** (yeni çizim kararı gerekir).
+- Panelde satır: tülün satırı gibi (ölçü çipleri nötr). Rüstik yok.
+- `missing.ts`: güneşlik eksik ölçü sayımına girmez (tül gibi). `order.ts`'deki tip sırası güncellenir.
+
+### 5e. Ölçü ekranı: ürün satırında fiyat
+
+**Satırın altına tek "fiyat satırı"** (`ProductRow` içinde, ölçü çiplerinin altında):
+- Kumaş seçilmemişse: **"Kumaş ve fiyat"** düğmesi (satır içi, ikincil stil).
+- Seçilmişse iki satır metin:
+  `Taç – Gold – V2` (kumaş adı, tek satır, kısaltılır)
+  `9,71 mt × 670 = 6.505,70 TL` (rakamlar Semi Condensed; eksik parça `—`; pile seçiliyse başta `3'lü · `)
+- Satıra dokununca **"Kumaş ve Fiyat" penceresi** açılır.
+
+**"Kumaş ve Fiyat" penceresi** (tasarım: "Perde Ekle" modalı; bölüm 1 Ürün Tipi ve bölüm 3 Konum **yok**, Ölçü Modeli v2 bunları kaldırdı):
+- Başlık: `"<satır etiketi> · <oda adı> · Pencere N"`, sağda kapat.
+- **Sol, "1 · Kumaş Kataloğu":** arama kutusu, "Son Kullanılanlar" kartları (`recentFabrics`, marka / model / fiyat), altında Marka · Model · Renk/Varyant üç sütun (tasarımdaki gibi). Yalnız ürün birimine uyan kayıtlar (F6). Altta **"+ Yeni Kumaş"** (5b formu; kaydedince seçili gelir). Katalog boşsa: "Katalogda bu birimde kumaş yok." + aynı düğme.
+- **Sağ:**
+  - **"2 · Pile"** (yalnız tül ve fon): pile türleri çip ızgarası (tasarımdaki Birim çiplerinin stili). Pile türü yoksa: "Ayarlar'da pile türü yok." metni, düğme yok.
+  - **"3 · Miktar ve Fiyat":** Miktar kutusu (tasarım: 56 yükseklik, 30 Semi Condensed rakam, sağda "önerilen" etiketi yalnız otomatik modda). Alt metin otomatik modda "Pencere ölçüsünden hesaplandı · üstüne yazabilirsin"; önerilen `null` ise nedeni: "Genişlik girilmemiş" / "Pile seçilmemiş" / "Ayarlar'da pay girilmemiş" / "Yükseklik girilmemiş" (ilk eksik olan). Elle modda **"Önerilene dön"** bağlantısı. Birim çipleri tasarımda seçilebilir, bizde **seçilemez** (F6): birim metin olarak kutunun içinde. Birim Fiyat kutusu (TL).
+- Miktar ve birim fiyat girişi mevcut `NumericKeypad` ile; cm/mt geçişi bu alanlarda **gösterilmez** (düz ondalık). Gerekirse keypad'e "birimsiz mod" prop'u eklenir; ayrı keypad yazılmaz.
+- Alt şerit: solda özet `"9,71 mt × 670 TL = 6.505,70 TL"`, sağda **"Tamam"**. Değişiklikler anında store'a yazılır (Vazgeç yok; geri al zaten var). Bu, tasarımdaki "Vazgeç / Pencereye Ekle"den bilinçli sapma: ürün artık seçicide ekleniyor, pencere kumaşı sonradan bağlıyor.
+- Modal boyutu oranla: ekranın en çok %85 genişliği / %90 yüksekliği; dar ekranda sağ sütun altına iner.
+
+---
+
+## 6. Testler (zorunlu)
+
+1. Migration v1 → v3 ve v2 → v3: eski `product_layers` satırları bütün kolonlarıyla korunur, yeni kolonlar `NULL`/`0`; `guneslik` satırı yazılabilir; geçersiz tip reddedilir.
+2. Yedek: v3 veritabanında kumaş + pile + ayar + fiyatlı katman → yedek → geri yükle → aynısı. v2 yedeği v3 uygulamaya geri yüklenir (yeni tablolar boş).
+3. `suggestedQuantity`: perdecinin kağıdından örnekler, pay 20 ile: tül 317 × 3 → 9,71 · tül 246 × 3 → 7,58 · güneşlik 250 → 2,70 · güneşlik 350 → 3,70 · stor 120 × 150 → 1,80 m². Her `null` girdisi için `null`. Pay `0` geçerli (null değil).
+4. F4: otomatik modda genişlik değişince miktar değişir; elle modda değişmez; "önerilene dön" hesaplar; ayar değişimi mevcut katmana dokunmaz; geri al/ileri al fiyat eylemlerini kapsar.
+5. F5: kumaş seçimi fiyatı kopyalar; katalog fiyatı değişince katman değişmez; `lastUsedAt` güncellenir.
+6. `searchFabrics` (Türkçe harf: "İpek"/"ipek", "Işık"/"ışık"), `recentFabrics`, `validatePleatType`, `formatMoney` (6499 → "6.499 TL", 6498.7 → "6.498,70 TL", 110669 → "110.669 TL"), `formatQuantity`.
+7. Güneşlik: birden çok eklenir, etiket numaralanır, eksik sayımına girmez, tülle aynı pencerede durur.
+8. Arşiv: arşivli kumaş seçicide yok, kullanan katman adını gösterir.
+
+---
+
+## 7. Turlar
+
+Her turda: `npx tsc --noEmit` temiz · `npx jest` tamamı geçiyor · emülatörde denendi. **Dev push etmez, tablete dokunmaz.**
+
+### Tur P1: Veri katmanı (UI yok)
+§3 migration v3 · §4a tipler · §4b saf fonksiyonlar · §4c store eylemleri + persister/loadAll/reloadFromDb · güneşlik domain (picker/çizim P3'te) · §6 testleri 1–8'in UI dışı kısımları.
+Emülatör: mevcut verili v2 veritabanı v3'e açılır, müşteriler ve ölçüler yerinde.
+
+### Tur P2: Kabuk, katalog, ayarlar
+§5a route grubu + rail · §5b Kumaş Kataloğu + form · §5c Ayarlar.
+Emülatör: üç menü arasında gezinme (rail kıpırdamaz), müşteri detayına giriş-çıkış bozulmadı, kumaş ekle/düzenle/kaldır, pile ekle/düzenle/kaldır, pay gir. Uygulamayı kapat-aç: hepsi yerinde.
+
+### Tur P3: Ölçü ekranı
+§5d güneşlik · §5e fiyat satırı + "Kumaş ve Fiyat" penceresi.
+Emülatör: tül + pile + kumaş → önerilen miktar ve tutar doğru; miktarı elle değiştir, genişliği değiştir → miktar sabit; "Önerilene dön"; güneşlik ×2.
+
+---
+
+## 8. PM cihaz doğrulaması (P3 sonrası, SM-X210, release APK)
+
+1. Güncelleme kurulumu: mevcut verili tablete yeni APK (kaldırmadan). Müşteriler, ölçüler, notlar yerinde; yeni menüler görünür.
+2. Ayarlar: pile türleri "3'lü ×3", "Pilesiz ×1" ve pay 20 girilir. Kapat-aç sonrası yerinde.
+3. Katalog: 3 kumaş (biri `m²`). Arama Türkçe harfle; marka çipi süzer.
+4. Kağıttan satır: 317 cm tül, "3'lü", Taç Gold V2 670 TL → `9,71 mt × 670 = 6.505,70 TL`. Miktarı 9,70 yap → 6.499 TL. Genişliği değiştir → miktar 9,70 kalır. "Önerilene dön".
+5. Güneşlik iki adet, 370 ve 325 → 3,90 ve 3,45 mt. Tuvalde ikisi de okunur.
+6. Stor 120 × 150 + m² kumaş → 1,80 m².
+7. Yedek Al → kaldır-kur → Geri Yükle: katalog, pile, pay, fiyatlı satırlar geri gelir.
+
+Sonuç bu bölüme yazılır; geçerse push, contract arşive.
+
+---
+
+## 9. PM kararları: sahibi itiraz edebilir (2026-10-10)
+
+Sahibi kararları (onaylı): güneşlik tül gibi ve çoklu · Ayarlar menüsü şimdi, yalnız pile + pay · Sipariş Özeti ayrı tur · kural 4 değişikliği.
+
+PM'in verdiği, sahibinin görünce değiştirebileceği kararlar:
+- Ayar değişikliği eski siparişleri değiştirmez (F4), katalog fiyatı da (F5).
+- Katalogdaki ad düzeltmesi eski siparişlere yansır (F5).
+- Pay bütün kumaş ürünlerine tek değer (F10). Perdeci tül/fon için ayrı pay derse ayar ikiye bölünür.
+- Güneşlikte pile seçimi yok, katsayı 1 sabit (F2).
+
+## 10. Açık sorular: dev karar VERMEZ
+
+(Boş. Dev'in sorusu buraya yazılır, PM cevaplar.)

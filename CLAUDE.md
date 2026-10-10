@@ -29,7 +29,7 @@ Kapsam isterler belgesi §2'de (F0-1 … F0-11). Listede olmayan hiçbir şey ek
 1. **Boş ölçü `NULL`'dur, `0` değil.** Uygulama boş alana otomatik `?` basar. `not null default 0` yazma, "Sil" tuşu alanı boşaltır, sıfırlamaz.
 2. **Ham `Number()` yok.** Türkçe ondalık ayracı virgül, `Number("5,60")` = `NaN`. Tek bir `parseNum(str)` yaz (virgül → nokta, boş → `null`), her yerde onu kullan, testini geç.
 3. **Çizimden VERİ çıkar, resim değil.** Serbest vektör editörü değil, **parametrik pencere kurucusu**: şablon kütüphanesi + sayı girişi + otomatik ölçekli render. Usta elle çizmez.
-4. **Fiyat motoru yok.** Fiyat = `miktar × birim fiyat`, elle giriş. Kumaş miktarını pileden türetme. Bilinmeyen kural varsa elle giriş bırak, **kural uydurma**.
+4. **Fiyat motoru yok.** Fiyat = `miktar × birim fiyat`. **2026-10-10 değişti (sahibi onayı):** kumaş miktarı pileden **önerilir** (genişlik × pile katsayısı + pay), mekanik m² ölçüden (genişlik × yükseklik) önerilir; usta öneriyi satırda düzeltebilir. Pile türleri (ad + katsayı) ve pay **perdecinin ayarıdır**, uygulama hazır sayı getirmez. Bilinmeyen kural varsa elle giriş bırak, **kural uydurma** (yuvarlama, minimum m² gibi).
 5. **`supabase-js` sadece senkron modülünde** (Faz 2'de). Başka hiçbir dosyada import edilmez. Ekranlar yerel depoyla konuşur.
 6. **Uygulamada ödeme yok.** Satın alma, fiyat, abonelik satın alma ekranı veya ödeme linki yazılmaz (App Store 3.1.3, gerekçe isterler §4b). Kayıt ekranı da yok, kayıt web'de; tablette yalnız giriş. Süre dolunca tek ekran: "Hesabınız aktif değil. Sistem yöneticinizle görüşün." Web sitesi, numara, "tam kullanım için" gibi yönlendirme yok (2026-09-15 kararı, isterler §4b).
 7. **Piksel sabitli yerleşim yok.** Tasarım iPad ölçüsünde çizildi, hedef Android tablet. Ölçüler oran olarak alınır.
@@ -56,8 +56,10 @@ Faz 0'da mağaza yok, geliştirme derlemesi cihaza doğrudan kurulur. **iOS'ta b
 **Tek istisna — ustanın ürün terimleri.** `ProductType` değerleri Türkçe ASCII kalır:
 
 ```ts
-type ProductType = 'tul' | 'fon' | 'stor' | 'jaluzi' | 'plise';
+type ProductType = 'tul' | 'fon' | 'guneslik' | 'stor' | 'jaluzi' | 'plise';
 ```
+
+**2026-10-10:** `guneslik` eklendi (sahibi kararı, perdeci teyidi: sipariş kağıdında "GÜN"). Güneşlik pilesiz düz perde, ayrı ürün tipi; fon değil. Fiyat turu contract'ında koda girer.
 
 Bunlar genel kelime değil esnaf terimi; `fon` için "drape" mi "curtain" mı belirsiz. Çeviri burada olmayan bir terminoloji uydurmak olur (isterler §7.5: tasarım aracı iki kez sektör kuralı uydurdu). Karşılığı net olan değerler çevrilir (parça tipi `wall`/`glass`, fon tarafı `left`/`right`).
 
@@ -100,14 +102,14 @@ Kaynak Claude Design projesi `iPad Oda Tasarımı` (id `0cfcd5e1-4fa0-48b5-a43a-
 
 Kod PM/Dev/Contract pattern'i ile yazılıyor (vault: `stack/claude-code/multi-session-pm-dev-contract.md`). PM (Opus) plan yapar ve contract yazar, kod yazmaz; dev session (Sonnet) contract'ı tek doğruluk kaynağı kabul eder.
 
-- **`contracts/`** — faz/sprint contract'ları. Aktif contract yok (sıradaki: fiyat turu, sahibi ile görüşülüyor). Yürürlükte kalanlar: `FAZ0_CONTRACT.md`, `SIPARIS_AKISI_CONTRACT.md` (§10 hariç) ve arşivdeki `archive/OLCU_MODELI_V2_CONTRACT.md` , `archive/KALICILIK_SQLITE_CONTRACT.md`, `archive/STORE_REFACTOR_CONTRACT.md` `archive/YEDEKLEME_CONTRACT.md` ve `archive/TASARIM_UYUMU_CONTRACT.md` (iş bitti, kararları geçerli; F1-11 için WAL bulgusu ve §8 gözlemleri orada). Biten contract silinmez, `contracts/archive/` altına taşınır ("ne anlaşmıştık?" sorusunun cevabı orada durur).
+- **`contracts/`** — faz/sprint contract'ları. **Aktif: `FIYAT_CONTRACT.md`** (2026-10-10: katalog, pile ayarı, ürün satırında miktar × fiyat, güneşlik; Sipariş Özeti ayrı tur). Yürürlükte kalanlar: `FAZ0_CONTRACT.md`, `SIPARIS_AKISI_CONTRACT.md` (§10 hariç) ve arşivdeki `archive/OLCU_MODELI_V2_CONTRACT.md` , `archive/KALICILIK_SQLITE_CONTRACT.md`, `archive/STORE_REFACTOR_CONTRACT.md` `archive/YEDEKLEME_CONTRACT.md` ve `archive/TASARIM_UYUMU_CONTRACT.md` (iş bitti, kararları geçerli; F1-11 için WAL bulgusu ve §8 gözlemleri orada). Biten contract silinmez, `contracts/archive/` altına taşınır ("ne anlaşmıştık?" sorusunun cevabı orada durur).
 - **`TASK.md`** — canlı ilerleme, kökte kalır. Dev kutu işaretler, **yeni madde açmaz** (o scope creep, PM'in işi).
 
 Dev session contract dışına çıkma ihtiyacı duyarsa durur, PM'e döner. Mimari karar dev session'da verilmez.
 
 ## Şu an: F1-11 yedekleme bitti, sırada tasarım uyumu (2026-10-10)
 
-Kalıcılık bitti (S0–S4, tablette 12/12, `6789c8b`); contract'ı `contracts/archive/`de. Veri SQLite'ta, normalize tablolar, tek yazım yolu store farkı, arşiv = `archived_at` (silme ≠ arşiv). Store refactor de bitti (`e72caa7`, tablette doğrulandı): `measurementStore.ts` kök + `src/store/measurement/` altında konu dosyaları. **F1-11 yedekleme bitti (2026-10-10):** B1 `e2ade77` + B2 `13e4961`, SM-X210'da 6/6 (yedek Drive'a, kaldır-kur-geri yükle tam döngü). Contract arşivde. **Tasarım uyumu da bitti (2026-10-10, `b8cd2b1`, tablette 5/5).** Sıradaki: fiyat turu — sahibi perdecinin hesap notlarını getirdi, kural netleşince contract.
+Kalıcılık bitti (S0–S4, tablette 12/12, `6789c8b`); contract'ı `contracts/archive/`de. Veri SQLite'ta, normalize tablolar, tek yazım yolu store farkı, arşiv = `archived_at` (silme ≠ arşiv). Store refactor de bitti (`e72caa7`, tablette doğrulandı): `measurementStore.ts` kök + `src/store/measurement/` altında konu dosyaları. **F1-11 yedekleme bitti (2026-10-10):** B1 `e2ade77` + B2 `13e4961`, SM-X210'da 6/6 (yedek Drive'a, kaldır-kur-geri yükle tam döngü). Contract arşivde. **Tasarım uyumu da bitti (2026-10-10, `b8cd2b1`, tablette 5/5).** Sıradaki: fiyat turu, contract yazıldı (`contracts/FIYAT_CONTRACT.md`, P1 → P2 → P3). Sonra Sipariş Özeti (F1-7).
 
 **Sıra (2026-10-09):** ~~SQLite~~ → ~~store refactor~~ → ~~F1-11 yedekleme~~ → ~~tasarım uyumu turu~~ (oda listesi kart, `design/dc`'ye uyum + §8 gözlemleri) → fiyat.
 
