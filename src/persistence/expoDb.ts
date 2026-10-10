@@ -1,4 +1,4 @@
-import { openDatabaseSync } from 'expo-sqlite';
+import { openDatabaseSync, type SQLiteDatabase } from 'expo-sqlite';
 
 import type { Db } from './db';
 
@@ -8,6 +8,19 @@ import type { Db } from './db';
  * şartıdır. Yedekten hariç tutma bayrağı da konmaz (contract §7 S0).
  */
 const DATABASE_NAME = 'perde.db';
+
+function wrap(database: SQLiteDatabase): Db {
+  return {
+    exec: (sql) => database.execSync(sql),
+    run: (sql, params) => {
+      database.runSync(sql, [...params]);
+    },
+    all: <T>(sql: string, params: readonly (string | number | null)[] = []) =>
+      database.getAllSync<T>(sql, [...params]),
+    transaction: (work) => database.withTransactionSync(work),
+    close: () => database.closeSync(),
+  };
+}
 
 /**
  * Uygulama veritabanını açar. `expo-sqlite`'ı import eden TEK dosya
@@ -20,14 +33,16 @@ export function openAppDb(): Db {
   const database = openDatabaseSync(DATABASE_NAME);
   database.execSync('PRAGMA foreign_keys = ON;');
   database.execSync('PRAGMA journal_mode = WAL;');
+  return wrap(database);
+}
 
-  return {
-    exec: (sql) => database.execSync(sql),
-    run: (sql, params) => {
-      database.runSync(sql, [...params]);
-    },
-    all: <T>(sql: string, params: readonly (string | number | null)[] = []) =>
-      database.getAllSync<T>(sql, [...params]),
-    transaction: (work) => database.withTransactionSync(work),
-  };
+/**
+ * Verilen dizindeki bir dosyayı açar (F1-11 aday yedek dosyası). `foreign_keys`
+ * açık, WAL AÇILMAZ: aday dosyanın journal moduna dokunulmaz. `directory` düz
+ * dosya yoludur (`file://` değil).
+ */
+export function openDbFile(directory: string, name: string): Db {
+  const database = openDatabaseSync(name, undefined, directory);
+  database.execSync('PRAGMA foreign_keys = ON;');
+  return wrap(database);
 }

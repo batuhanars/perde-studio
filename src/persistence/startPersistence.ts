@@ -1,10 +1,12 @@
+import { useBackupStore } from '../store/backupStore';
 import { useCustomerStore } from '../store/customerStore';
 import { useMeasurementStore } from '../store/measurementStore';
 import type { Db } from './db';
 import { openAppDb } from './expoDb';
+import { readLastBackupAt } from './backup';
 import { loadAll, type PersistedState } from './loadAll';
 import { migrate } from './migrations';
-import { createPersister } from './persister';
+import { createPersister, type Persister } from './persister';
 
 export type PersistenceStart = { ok: true } | { ok: false; error: unknown };
 
@@ -17,6 +19,14 @@ export interface PersistenceOptions {
 
 let started: PersistenceStart | null = null;
 let unsubscribers: (() => void)[] = [];
+
+// Açık canlı bağlantı ve persister modülde durur (F1-11: yedek modülü buradan alır).
+let liveDb: Db | null = null;
+let persister: Persister | null = null;
+let warned = false;
+let failedAttempt: PersistedState | null = null;
+/** `reloadFromDb` iki store'u sırayla hydrate eder; arada abone flush'ı yarım durumu yazmasın. */
+let suspended = false;
 
 function currentState(): PersistedState {
   return {
@@ -51,24 +61,27 @@ export function startPersistence(options: PersistenceOptions = {}): PersistenceS
   const { openDb = openAppDb, onSaveFailed = defaultSaveFailedAlert } = options;
 
   let loaded: PersistedState;
-  let persister: ReturnType<typeof createPersister>;
+  let lastBackupAt: string | null;
   try {
     const db = openDb();
     migrate(db);
     loaded = loadAll(db);
+    lastBackupAt = readLastBackupAt(db);
     persister = createPersister(db, loaded);
+    liveDb = db;
   } catch (error) {
+    liveDb = null;
+    persister = null;
     started = { ok: false, error };
     return started;
   }
 
   useCustomerStore.getState().hydrateCustomers(loaded.customers);
   useMeasurementStore.getState().hydrateOrders(loaded.orders);
-
-  let warned = false;
-  let failedAttempt: PersistedState | null = null;
+  useBackupStore.getState().setLastBackupAt(lastBackupAt);
 
   const flush = () => {
+    if (suspended || persister === null) return;
     const state = currentState();
     if (
       failedAttempt !== null &&
@@ -97,9 +110,42 @@ export function startPersistence(options: PersistenceOptions = {}): PersistenceS
   return started;
 }
 
+/** Kalıcılık başlamadıysa hata atar. Yedek modülü canlı bağlantıyı buradan alır (F1-11). */
+export function getAppDb(): Db {
+  if (liveDb === null) throw new Error('Kalıcılık başlatılmadı.');
+  return liveDb;
+}
+
+/**
+ * Y3: veritabanından yeniden kurar. Sıra `startPersistence`la aynı:
+ * `loadAll` → persister tabanı yüklenene çekilir → SONRA store'lar hydrate
+ * edilir (yoksa abone flush eski/yeni farkını yazmaya kalkar). Bekleyen
+ * başarısız yazım ve uyarı durumu sıfırlanır.
+ */
+export function reloadFromDb(): void {
+  const db = getAppDb();
+  const loaded = loadAll(db);
+  persister = createPersister(db, loaded);
+  warned = false;
+  failedAttempt = null;
+
+  suspended = true;
+  try {
+    useCustomerStore.getState().hydrateCustomers(loaded.customers);
+    useMeasurementStore.getState().hydrateOrders(loaded.orders);
+  } finally {
+    suspended = false;
+  }
+}
+
 /** YALNIZ testler: aboneliği söker ve idempotentlik durumunu sıfırlar. */
 export function resetPersistenceForTests(): void {
   for (const unsubscribe of unsubscribers) unsubscribe();
   unsubscribers = [];
   started = null;
+  liveDb = null;
+  persister = null;
+  warned = false;
+  failedAttempt = null;
+  suspended = false;
 }

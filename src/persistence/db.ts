@@ -14,4 +14,6 @@ export interface Db {
   all<T>(sql: string, params?: readonly SqlValue[]): T[];
   /** Hata atarsa geri sarar ve hatayı yeniden atar (K3). */
   transaction(work: () => void): void;
+  /** Bağlantıyı kapatır (F1-11: aday yedek dosyası açılıp kapatılır). */
+  close(): void;
 }

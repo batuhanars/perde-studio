@@ -919,11 +919,11 @@ Contract: `contracts/YEDEKLEME_CONTRACT.md`. Her turda: tsc temiz · jest geçiy
 
 ## Tur B1 — Veritabanı katmanı, UI yok (contract §2–§5, §7/B1)
 
-- [ ] `Db.close` · `openDbFile` · `openNodeDb(path?)`
-- [ ] Migration v2 (`app_meta`) · `CURRENT_SCHEMA_VERSION`
-- [ ] `src/persistence/backup.ts` · `src/domain/backup.ts`
-- [ ] `startPersistence`: `getAppDb`, `reloadFromDb`; `backupStore` + açılışta `last_backup_at`
-- [ ] Testler §7/B1 1–8 (WAL tuzağı, gidiş-dönüş, atomiklik, doğrulama, `last_backup_at`, migration, domain, `reloadFromDb`)
+- [x] `Db.close` · `openDbFile` · `openNodeDb(path?)`
+- [x] Migration v2 (`app_meta`) · `CURRENT_SCHEMA_VERSION`
+- [x] `src/persistence/backup.ts` · `src/domain/backup.ts`
+- [x] `startPersistence`: `getAppDb`, `reloadFromDb`; `backupStore` + açılışta `last_backup_at`
+- [x] Testler §7/B1 1–8 (WAL tuzağı, gidiş-dönüş, atomiklik, doğrulama, `last_backup_at`, migration, domain, `reloadFromDb`)
 - [ ] Emülatör: mevcut veriyle açılış, v1 → v2, müşteriler yerinde
 
 ## Tur B2 — Platform + ekran (contract §4, §6, §7/B2)

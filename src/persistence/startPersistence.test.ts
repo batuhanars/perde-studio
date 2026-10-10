@@ -45,6 +45,7 @@ function countingDb(inner: Db): { db: Db; writes: () => number; failWrites: (on:
       inner.run(sql, params);
     },
     transaction: (work) => inner.transaction(work),
+    close: () => inner.close(),
   };
   return { db, writes: () => writes, failWrites: (on) => (fail = on) };
 }

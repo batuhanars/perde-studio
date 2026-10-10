@@ -3,12 +3,12 @@ import { DatabaseSync } from 'node:sqlite';
 import type { Db } from '../db';
 
 /**
- * Testler için `Db` adaptörü: Node'un yerleşik `node:sqlite`'ı, bellekte
+ * Testler için `Db` adaptörü: Node'un yerleşik `node:sqlite`'ı; yol verilmezse bellekte, verilirse dosyada
  * (contract K8). YALNIZ testler import eder. Gerçek SQL çalışır: `CHECK`'ler
  * ve FK'ler mock'lanmaz. `expoDb` ile aynı PRAGMA (`foreign_keys = ON`).
  */
-export function openNodeDb(): Db {
-  const database = new DatabaseSync(':memory:');
+export function openNodeDb(path?: string): Db {
+  const database = new DatabaseSync(path ?? ':memory:');
   database.exec('PRAGMA foreign_keys = ON;');
 
   return {
@@ -28,5 +28,6 @@ export function openNodeDb(): Db {
         throw error;
       }
     },
+    close: () => database.close(),
   };
 }

@@ -96,13 +96,27 @@ CREATE INDEX idx_product_layers_window ON product_layers(window_id);
 `;
 
 /**
+ * v2 (F1-11 contract §3): `app_meta`. Domain DEĞİL: store'da durmaz, fark
+ * üzerinden yazılmaz, `firm_id`/`updated_at`/`deleted` yok. Yalnız
+ * `persistence/backup.ts` okur ve yazar.
+ */
+const SCHEMA_V2 = `
+CREATE TABLE app_meta (
+  key   TEXT PRIMARY KEY NOT NULL,
+  value TEXT NOT NULL
+);
+`;
+
+/**
  * `MIGRATIONS[i]`, `user_version = i` iken uygulanır; sonra `user_version`
  * `i + 1` olur (K9). Yayınlanmış bir migration bir daha düzenlenmez:
  * değişiklik yeni eleman olarak eklenir.
  */
-export const MIGRATIONS: readonly string[] = [SCHEMA_V1];
+export const MIGRATIONS: readonly string[] = [SCHEMA_V1, SCHEMA_V2];
 
-function readUserVersion(db: Db): number {
+export const CURRENT_SCHEMA_VERSION = MIGRATIONS.length;
+
+export function readUserVersion(db: Db): number {
   const rows = db.all<{ user_version: number }>('PRAGMA user_version');
   return rows[0]?.user_version ?? 0;
 }
