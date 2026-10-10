@@ -936,3 +936,21 @@ Contract: `contracts/archive/YEDEKLEME_CONTRACT.md`. Her turda: tsc temiz · jes
 ## Bitiş — PM cihazda (contract §8)
 
 - [x] SM-X210 release APK `13e4961`, §8: 6/6 + adım 7 birim testiyle (2026-10-10; sonuç contract §8)
+
+---
+
+# Tasarım Uyumu — 2026-10-10
+
+Contract: `contracts/TASARIM_UYUMU_CONTRACT.md`. tsc temiz · jest geçiyor · emülatörde denendi. Dev push etmez, tablete dokunmaz.
+
+## Tur U (contract §2–§5)
+
+- [ ] U1 oda listesi kartı: panel beyaz, başlık etiket stili, kart (seçili teal / değil açık + kenar), "N pencere", ⋮ renkleri, düzenleme beyaz metin
+- [ ] U2 tuval açılışta ve oda değişince bir kez Sığdır (K3)
+- [ ] U3 "Eşleşen müşteri bulunamadı." üstte
+- [ ] U4 hepsi arşivliyken "Aktif müşteri yok." (K4)
+- [ ] Testler §4 · emülatör §5/1–5
+
+## Bitiş — PM cihazda (contract §6)
+
+- [ ] SM-X210 release APK, §5/1–5 + kart ölçüleri
