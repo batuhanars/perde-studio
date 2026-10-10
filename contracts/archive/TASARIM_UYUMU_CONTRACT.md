@@ -1,6 +1,6 @@
 # Tasarım Uyumu Contract — Oda listesi kartı + üç gözlem
 
-> **Açıldı:** 2026-10-10 · **Statü:** aktif (sahibi "yaz, dev'e devret" dedi, 2026-10-10)
+> **Açıldı:** 2026-10-10 · **Statü:** BİTTİ 2026-10-10 (Tur U `b8cd2b1`; tablette 5/5, sonuç §6)
 > **Kaynak sırası (çelişkide üstteki kazanır):**
 > 1. Bu contract
 > 2. `design/dc/Perde Olcu Ekrani.dc.html` (oda listesi değerleri, satır 56–75 ve 692–703)
@@ -139,3 +139,29 @@ görüntüsü; renk/ölçü için ekran görüntüsünden piksel ölçümü):
 §5'teki 1–5 tablette tekrarlanır; kart ölçüleri ekran görüntüsünden ölçülür
 (52 min yükseklik × yoğunluk, 6 aralık). Sonuç bu bölüme yazılır, contract
 arşive taşınır.
+
+**Sonuç (2026-10-10, SM-X210, release APK `b8cd2b1`): 5/5.** Yoğunluk 213
+(1 dp ≈ 1,33 px).
+1. ✅ Panel #FFFFFF; seçili kart #0E7C73, değil #F8FAFA + kenar #EDF1F1;
+   "ODALAR · 2", "1 pencere" / "0 pencere". Kart 75–76 px ≈ **56 dp**
+   (min 52; ⋮'nin 44'lük dokunma hedefi + 2×6 boşluk, dev sapması kabul),
+   kart arası ≈ 6 dp.
+2. ✅ Seçili kartta ad düzenleme: metin ve imleç beyaz, alt satır görünüyor.
+3. ✅ Pencere ekran dışına kaydırıldı → geri → yeniden aç: ortada, tamamı
+   görünür. Kaydırılmış tuvalde Oda 2 → Oda 1: aynı sığdırılmış görünüm.
+   Seçili pencereye dokunmak kamerayı oynatmadı (ızgara şeridi piksel
+   farkı yok). Seçimsiz → seçili geçişi tablette üretilemedi, emülatörde
+   dev doğruladı.
+4. ✅ "zzz" + klavye açık: mesaj filtrelerin altında, görünür.
+5. ✅ Deniz arşivlendi ("Deniz ve 2 siparişi arşivlenir…") → "Aktif müşteri
+   yok." + Yeni Müşteri. Sonra Drive 14:45 yedeğinden geri yüklendi (Deniz +
+   #4 yerinde, #5 test siparişi gitti). "Henüz müşteri eklenmedi." Yedekleme
+   §8/5'teki temiz kurulumda görülmüştü + birim testi.
+
+Dev sapmaları (kabul): 150 ms yerleşme beklemesi (ilk ölçü 820 → panel
+yerleşince 755), `gap` style ile, seçili alt satır rengi satır içi stil,
+seçili kartta şeffaf kenar (boyut oynamasın), `#EDF1F1` = `line-faint`.
+
+**Yeni gözlem (kapsam dışı, sonraki uyum listesine):** pencere seçili değilken
+tuvalin sağında boş beyaz alan kalıyor (sağ panelin yeri). Muhtemelen bu
+turdan önce de vardı.

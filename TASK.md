@@ -941,7 +941,7 @@ Contract: `contracts/archive/YEDEKLEME_CONTRACT.md`. Her turda: tsc temiz · jes
 
 # Tasarım Uyumu — 2026-10-10
 
-Contract: `contracts/TASARIM_UYUMU_CONTRACT.md`. tsc temiz · jest geçiyor · emülatörde denendi. Dev push etmez, tablete dokunmaz.
+Contract: `contracts/archive/TASARIM_UYUMU_CONTRACT.md`. tsc temiz · jest geçiyor · emülatörde denendi. Dev push etmez, tablete dokunmaz.
 
 ## Tur U (contract §2–§5)
 
@@ -953,4 +953,4 @@ Contract: `contracts/TASARIM_UYUMU_CONTRACT.md`. tsc temiz · jest geçiyor · e
 
 ## Bitiş — PM cihazda (contract §6)
 
-- [ ] SM-X210 release APK, §5/1–5 + kart ölçüleri
+- [x] SM-X210 release APK `b8cd2b1`, 5/5 (2026-10-10; sonuç contract §6)
