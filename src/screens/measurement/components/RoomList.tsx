@@ -39,9 +39,12 @@ export function RoomList({ onAddRoom, focusRoomId, onFocusHandled, onRequestClos
   const selectRoom = useMeasurementStore((state) => state.selectRoom);
 
   return (
-    <View className="h-full border-r border-line bg-surface">
-      <View className="border-b border-line px-3 py-3">
-        <AppText variant="title">Odalar · {rooms.length}</AppText>
+    <View className="h-full border-r border-line bg-white">
+      {/* U1: tasarımın etiket stili (büyük harf, 12/700, .1em), alt çizgi yok. */}
+      <View className="px-4 pb-1.5 pt-3">
+        <AppText variant="label" className="text-[12px] font-sans-bold leading-none tracking-[0.1em] text-text-label">
+          {`Odalar · ${rooms.length}`}
+        </AppText>
       </View>
 
       {/*
@@ -58,9 +61,9 @@ export function RoomList({ onAddRoom, focusRoomId, onFocusHandled, onRequestClos
         (G10l-2'den beri `commitEditingRoomName`i kendi içinde çağırıyor)
         commit'i zaten yapıyor. Tek dokunuşta hem commit hem seçim.
       */}
-      <ScrollView className="flex-1" contentContainerClassName="py-1" keyboardShouldPersistTaps="handled">
+      <ScrollView className="flex-1" contentContainerClassName="px-2.5 pb-2.5 pt-1.5" contentContainerStyle={{ gap: 6 }} keyboardShouldPersistTaps="handled">
         {rooms.length === 0 ? (
-          <View className="px-3 py-4">
+          <View className="px-0.5 py-3.5">
             <AppText variant="subtitle">Henüz oda eklenmedi.</AppText>
           </View>
         ) : (

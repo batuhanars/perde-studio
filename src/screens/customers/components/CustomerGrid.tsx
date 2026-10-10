@@ -55,7 +55,9 @@ export function CustomerGrid({ customers, totalCustomerCount, orders, onPressCus
 
   if (customers.length === 0 && totalCustomerCount > 0) {
     return (
-      <View className="flex-1 items-center justify-center px-6">
+      // U3: ızgaranın ilk kartının başlayacağı yer (px-6, üstten 24) — dikey
+      // ortada klavye açıkken mesaj klavyenin arkasında kalıyordu.
+      <View className="flex-1 items-center px-6 pt-6">
         <AppText variant="body" className="font-sans-medium text-[15px] text-text-muted">
           Eşleşen müşteri bulunamadı.
         </AppText>

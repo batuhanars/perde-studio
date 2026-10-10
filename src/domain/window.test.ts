@@ -1,4 +1,4 @@
-import { createSegment, createWindow, nextWindowPosition } from './window';
+import { createSegment, createWindow, nextWindowPosition, windowCountLabel } from './window';
 
 describe('nextWindowPosition', () => {
   it('boş odada ilk pencere (0, 0) alır', () => {
@@ -78,5 +78,13 @@ describe('createWindow', () => {
 describe('createSegment', () => {
   it('verilen tipte ve width null doğar', () => {
     expect(createSegment('glass', 3)).toMatchObject({ kind: 'glass', sortIndex: 3, width: null });
+  });
+});
+
+describe('windowCountLabel', () => {
+  it('0, 1 ve 2 pencere için aynı kalıp', () => {
+    expect(windowCountLabel(0)).toBe('0 pencere');
+    expect(windowCountLabel(1)).toBe('1 pencere');
+    expect(windowCountLabel(2)).toBe('2 pencere');
   });
 });

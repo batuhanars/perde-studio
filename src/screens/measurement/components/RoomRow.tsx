@@ -6,6 +6,7 @@ import type { Rect } from '../../../components/shared/keypadPosition';
 import { AppText } from '../../../components/ui/AppText';
 import { MaterialIcons } from '../../../components/ui/Icon';
 import type { Room } from '../../../domain/types';
+import { windowCountLabel } from '../../../domain/window';
 import { useMeasurementStore } from '../../../store/measurementStore';
 import { TOUCH } from '../../../theme/layout';
 import { useInlineTextEdit } from '../hooks/useInlineTextEdit';
@@ -164,30 +165,49 @@ export function RoomRow({ room, selected, onSelect, focusRoomId, onFocusHandled,
     <View
       className={
         selected
-          ? 'flex-row items-center justify-between border-l-4 border-primary bg-primary-light px-3'
-          : 'flex-row items-center justify-between border-l-4 border-transparent px-3'
+          ? 'flex-row items-center justify-between rounded-[10px] border border-transparent bg-primary px-3 py-1.5'
+          : 'flex-row items-center justify-between rounded-[10px] border border-line-faint bg-surface px-3 py-1.5'
       }
-      style={{ minHeight: TOUCH.rowMin, maxHeight: TOUCH.rowMax }}
+      style={{ minHeight: TOUCH.rowMax }}
     >
-      {editing ? (
-        <TextInput
-          ref={inputRef}
-          value={editingRoomDraft}
-          onChangeText={setEditingRoomDraft}
-          onBlur={commitEditingRoomName}
-          onSubmitEditing={commitEditingRoomName}
-          onLayout={handleInputLayout}
-          returnKeyType="done"
-          selectTextOnFocus={editingRoomSelectAll}
-          className="flex-1 font-sans-semibold text-base text-text"
-        />
-      ) : (
-        <Pressable onPress={() => onSelect(room.id)} className="h-full flex-1 justify-center" hitSlop={4}>
-          <AppText variant="body" className={selected ? 'font-sans-semibold text-primary-dark' : undefined}>
-            {room.name}
-          </AppText>
-        </Pressable>
-      )}
+      {/* Tasarım: ad + alt satır (U1, K2) — ikisi aynı sütunda, aralarında 1. */}
+      <View className="min-w-0 flex-1 self-stretch justify-center" style={{ gap: 1 }}>
+        {editing ? (
+          <TextInput
+            ref={inputRef}
+            value={editingRoomDraft}
+            onChangeText={setEditingRoomDraft}
+            onBlur={commitEditingRoomName}
+            onSubmitEditing={commitEditingRoomName}
+            onLayout={handleInputLayout}
+            returnKeyType="done"
+            selectTextOnFocus={editingRoomSelectAll}
+            // Düzenleme seçili (teal) kartta açılır: metin, imleç ve seçim açık.
+            cursorColor="#FFFFFF"
+            selectionColor="rgba(255,255,255,0.45)"
+            className="p-0 font-sans-bold text-base text-white"
+          />
+        ) : (
+          <Pressable onPress={() => onSelect(room.id)} className="justify-center" hitSlop={4}>
+            <AppText
+              variant="body"
+              numberOfLines={1}
+              className={selected ? 'font-sans-bold text-white' : 'font-sans-semibold text-text'}
+            >
+              {room.name}
+            </AppText>
+          </Pressable>
+        )}
+        <AppText
+          variant="body"
+          // Seçiliyken rgba(255,255,255,.78): `text-[rgba(...)]` sınıfı `text-text`i
+          // ezmedi (cihazda ölçüldü, metin koyu kaldı) — satır içi stil kesin kazanır.
+          className={selected ? 'font-sans-medium text-[12.5px]' : 'font-sans-medium text-[12.5px] text-text-label'}
+          style={selected ? { color: 'rgba(255,255,255,0.78)' } : undefined}
+        >
+          {windowCountLabel(room.windows.length)}
+        </AppText>
+      </View>
 
       {!editing && (
         <Pressable
@@ -200,7 +220,11 @@ export function RoomRow({ room, selected, onSelect, focusRoomId, onFocusHandled,
           {/* `size` ikonun görsel glif boyutu — dokunma hedefi yukarıdaki
               Pressable'ın minWidth/minHeight'i ile ayrı garanti ediliyor
               (contract §4b: ikon boyutu ile dokunma hedefi karıştırılmaz). */}
-          <MaterialIcons name="more-vert" size={18} className="text-text-muted" />
+          <MaterialIcons
+            name="more-vert"
+            size={18}
+            className={selected ? 'text-[#8FD0C9]' : 'text-dashed-line'}
+          />
         </Pressable>
       )}
 

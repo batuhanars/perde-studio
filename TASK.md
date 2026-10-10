@@ -945,11 +945,11 @@ Contract: `contracts/TASARIM_UYUMU_CONTRACT.md`. tsc temiz · jest geçiyor · e
 
 ## Tur U (contract §2–§5)
 
-- [ ] U1 oda listesi kartı: panel beyaz, başlık etiket stili, kart (seçili teal / değil açık + kenar), "N pencere", ⋮ renkleri, düzenleme beyaz metin
-- [ ] U2 tuval açılışta ve oda değişince bir kez Sığdır (K3)
-- [ ] U3 "Eşleşen müşteri bulunamadı." üstte
-- [ ] U4 hepsi arşivliyken "Aktif müşteri yok." (K4)
-- [ ] Testler §4 · emülatör §5/1–5
+- [x] U1 oda listesi kartı: panel beyaz, başlık etiket stili, kart (seçili teal / değil açık + kenar), "N pencere", ⋮ renkleri, düzenleme beyaz metin
+- [x] U2 tuval açılışta ve oda değişince bir kez Sığdır (K3)
+- [x] U3 "Eşleşen müşteri bulunamadı." üstte
+- [x] U4 hepsi arşivliyken "Aktif müşteri yok." (K4)
+- [x] Testler §4 · emülatör §5/1–5
 
 ## Bitiş — PM cihazda (contract §6)
 

@@ -177,3 +177,13 @@ export function canCallCustomer(phone: string | null): boolean {
 export function canLocateCustomer(address: string | null): boolean {
   return address !== null;
 }
+
+/**
+ * Müşteri listesi boş durumunun metni (Tasarım Uyumu K4). `null` = boş durum
+ * yok (en az bir aktif müşteri var). Hiç kayıt yoksa "Henüz müşteri
+ * eklenmedi."; kayıt var ama hepsi arşivliyse "Aktif müşteri yok.".
+ */
+export function emptyCustomersMessage(totalCount: number, activeCount: number): string | null {
+  if (activeCount > 0) return null;
+  return totalCount === 0 ? 'Henüz müşteri eklenmedi.' : 'Aktif müşteri yok.';
+}

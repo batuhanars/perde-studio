@@ -8,6 +8,8 @@ const ADD_CUSTOMER_BUTTON_HEIGHT = 54;
 const TEXT_BUTTON_GAP = 12;
 
 interface EmptyCustomersStateProps {
+  /** Boş durum metni (`emptyCustomersMessage`, Tasarım Uyumu K4). */
+  message: string;
   onAddCustomer: () => void;
 }
 
@@ -19,11 +21,11 @@ interface EmptyCustomersStateProps {
  * ediyor (contract: "rail ve üst şerit durur, arama/filtre çizilmez") —
  * burası yalnız arama/filtre/ızgaranın YERİNE geçen içerik alanı.
  */
-export function EmptyCustomersState({ onAddCustomer }: EmptyCustomersStateProps) {
+export function EmptyCustomersState({ message, onAddCustomer }: EmptyCustomersStateProps) {
   return (
     <View className="flex-1 items-center justify-center bg-surface">
       <AppText variant="body" className="font-sans-medium text-[15px] text-text-muted">
-        Henüz müşteri eklenmedi.
+        {message}
       </AppText>
 
       <View style={{ height: TEXT_BUTTON_GAP }} />

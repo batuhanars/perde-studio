@@ -3,7 +3,7 @@ import { useState } from 'react';
 import { View } from 'react-native';
 
 import type { CustomerFilter } from '../../domain/customer';
-import { activeCustomers, filterCustomers } from '../../domain/customer';
+import { activeCustomers, emptyCustomersMessage, filterCustomers } from '../../domain/customer';
 import { activeOrders } from '../../domain/order';
 import { useCustomerStore } from '../../store/customerStore';
 import { useMeasurementStore } from '../../store/measurementStore';
@@ -41,11 +41,13 @@ export function CustomersScreen() {
 
   // Arşivliler store'da durur, ekran süzer (Kalıcılık contract §5). Süzme
   // selector içinde değil, render gövdesinde (§7c-4 dersi).
-  const customers = activeCustomers(useCustomerStore((state) => state.customers));
+  const allCustomers = useCustomerStore((state) => state.customers);
+  const customers = activeCustomers(allCustomers);
   // Stabil selector — `state.orders` doğrudan (contract §7c-4: filtreleme
   // burada değil, `CustomerGrid`in render gövdesinde müşteri başına yapılır).
   const orders = activeOrders(useMeasurementStore((state) => state.orders));
-  const isEmpty = customers.length === 0;
+  // K4: kayıt hiç yok ↔ hepsi arşivli iki ayrı metin.
+  const emptyMessage = emptyCustomersMessage(allCustomers.length, customers.length);
 
   const filteredCustomers = filterCustomers(customers, { query: searchQuery, filter });
 
@@ -62,8 +64,8 @@ export function CustomersScreen() {
       <CustomersTopBar onAddCustomer={openNewCustomer} />
       <BackupReminderBar />
 
-      {isEmpty ? (
-        <EmptyCustomersState onAddCustomer={openNewCustomer} />
+      {emptyMessage !== null ? (
+        <EmptyCustomersState message={emptyMessage} onAddCustomer={openNewCustomer} />
       ) : (
         <>
           <CustomerSearchBar query={searchQuery} onQueryChange={setSearchQuery} filter={filter} onFilterChange={setFilter} />

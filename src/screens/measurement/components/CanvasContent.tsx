@@ -8,6 +8,7 @@ import type { Measurement, Window } from '../../../domain/types';
 import { useMeasurementStore } from '../../../store/measurementStore';
 import { CANVAS_PADDING, clampWidth, LAYOUT } from '../../../theme/layout';
 import { windowFrameHeight, windowWidthUnits } from '../../../theme/windowWidth';
+import { shouldAutoFit } from '../hooks/autoFitRule';
 import { useCanvasViewport } from '../hooks/useCanvasViewport';
 import { CanvasGrid } from './CanvasGrid';
 import { type FieldTarget, WindowFrame } from './WindowFrame';
@@ -40,6 +41,9 @@ function withBoxUnits(win: Window, baseBoxDp: number) {
     heightUnits: baseBoxDp > 0 ? windowFrameHeight(win, baseBoxDp) / baseBoxDp : 0,
   };
 }
+
+/** Ölçü bu süre değişmeyince tuval yerleşmiş sayılır ve otomatik Sığdır uygulanır (K3). */
+const AUTO_FIT_SETTLE_MS = 150;
 
 /** Tuş takımının `key`i: alan değişince takım sıfırdan açılsın. */
 function fieldKey(target: FieldTarget): string {
@@ -163,6 +167,28 @@ export function CanvasContent({ addWindowSignal, closeKeypadSignal }: CanvasCont
     const newWindow = freshRoom?.windows[freshRoom.windows.length - 1];
     if (newWindow !== undefined) viewport.revealWindow(withBoxUnits(newWindow, boxWidth), wrapSize.width, wrapSize.height);
   }, [addWindowSignal]);
+
+  // Otomatik "Sığdır" (Tasarım Uyumu K3/U2): yalnız bir oda için BİR kez —
+  // ölçü ekranı açıldığında ya da seçili oda değiştiğinde, odanın pencereleri
+  // varsa. İlk geçerli ölçü SON ölçü değil (cihazda ölçüldü: 820 → 755, sağ panel
+  // pencere seçiliyken sonradan yerleşiyor), bu yüzden ölçü AUTO_FIT_SETTLE_MS
+  // boyunca değişmeyene dek beklenir; her yeni ölçü zamanlayıcıyı sıfırlar.
+  // Çalıştıktan sonra oda "işlenmiş" sayılır (`shouldAutoFit` false): pencere
+  // seçimi, geri al, ölçü girişi, taşıma, zoom ve panel aç/kapa bir daha
+  // tetiklemez. Penceresiz oda da işlenmiş sayılır: sonradan "Pencere Ekle" ile
+  // gelen pencereyi `revealWindow` ele alır, ezilmez.
+  const selectedRoomId = selectedRoom?.id ?? null;
+  const fittedRoomIdRef = useRef<string | null>(null);
+  useEffect(() => {
+    if (!shouldAutoFit({ fittedRoomId: fittedRoomIdRef.current, roomId: selectedRoomId, viewWidth: wrapSize.width, viewHeight: wrapSize.height })) {
+      return;
+    }
+    const timer = setTimeout(() => {
+      fittedRoomIdRef.current = selectedRoomId;
+      if (positionedWindows.length > 0) viewport.fit(wrapSize.width, wrapSize.height);
+    }, AUTO_FIT_SETTLE_MS);
+    return () => clearTimeout(timer);
+  }, [selectedRoomId, wrapSize.width, wrapSize.height]);
 
   if (!selectedRoom) return null;
 

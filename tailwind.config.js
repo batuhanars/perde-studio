@@ -13,7 +13,7 @@ module.exports = {
         text: { DEFAULT: '#14201F', secondary: '#3A4C4D', muted: '#6C7B7D', label: '#8B999B' },
         // Yüzeyler ve kenarlar
         surface: { DEFAULT: '#F8FAFA', alt: '#F1F4F4', raised: '#F6F8F8' },
-        line: { DEFAULT: '#D6DCDE', strong: '#CFD8D9', soft: '#DFE5E6', softer: '#E3E9E9' },
+        line: { DEFAULT: '#D6DCDE', strong: '#CFD8D9', soft: '#DFE5E6', softer: '#E3E9E9', faint: '#EDF1F1' },
         canvas: '#EEF1F2',
         page: '#DFE4E6',
         // Eksik ölçü (NULL = "?") kehribar seti — bilinçli olarak hata kırmızısı DEĞİL

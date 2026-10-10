@@ -4,6 +4,7 @@ import {
   addressMapUrl,
   canCallCustomer,
   canLocateCustomer,
+  emptyCustomersMessage,
   filterCustomers,
   initialsFromName,
   isArchived,
@@ -181,5 +182,18 @@ describe('isCustomerInputComplete', () => {
 
   it('telefon biçimi doğrulanmaz (§14/4)', () => {
     expect(isCustomerInputComplete({ ...full, phone: 'abc' })).toBe(true);
+  });
+});
+
+describe('emptyCustomersMessage', () => {
+  it('hiç kayıt yok: "Henüz müşteri eklenmedi."', () => {
+    expect(emptyCustomersMessage(0, 0)).toBe('Henüz müşteri eklenmedi.');
+  });
+  it('kayıt var ama hepsi arşivli: "Aktif müşteri yok."', () => {
+    expect(emptyCustomersMessage(3, 0)).toBe('Aktif müşteri yok.');
+  });
+  it('aktif müşteri var: boş durum yok', () => {
+    expect(emptyCustomersMessage(3, 1)).toBeNull();
+    expect(emptyCustomersMessage(1, 1)).toBeNull();
   });
 });

@@ -69,3 +69,11 @@ export function createWindow(existingWindows: readonly PlacedWindow[]): Window {
     canvasPosition: nextWindowPosition(existingWindows),
   };
 }
+
+/**
+ * Oda kartının alt satırı (Tasarım Uyumu K2): "N pencere". Tekil/çoğul ayrımı
+ * yok (Türkçe: "1 pencere", "2 pencere"); sıfır da "0 pencere".
+ */
+export function windowCountLabel(count: number): string {
+  return `${count} pencere`;
+}
