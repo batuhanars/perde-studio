@@ -340,3 +340,12 @@ tsc temiz, jest 712/712 (önce 622). Migration v3 tablo yeniden kurulumuyla, v1�
   1. Kumaş Payı için açılan `NumericKeypad` ölçü ekranının metnini taşıyor: referans "?" ve "Boş bırakılan ölçüler soru işareti olarak işaretlenir, sonra doldurabilirsin." ipucu, ayrıca cm/mt çipleri. Pay için bu ipucu yanlış kaçıyor ("ölçü" değil). §5e'deki "birimsiz mod" prop'u P3'te gelecek; pay alanı için de aynı prop'a ipucu/etiket kapatma eklenebilir mi?
   2. `ActionMenu`'nün `danger` satırı (Pile "Kaldır") kırmızı ikon gösteriyor ama metin koyu: `AppText` `body` varyantının `text-text`i ile `text-danger-fg` çakışıyor. Yeni formlarda inline renkle çözüldü; ActionMenu'ye dokunulmadı (kapsam dışı).
   3. Rail gezinmesi `router.navigate`: detaydan "Kumaş Kataloğu"na gidilince yığın [liste, detay, katalog] kalıyor, geri tuşu detaya döner. İstenirse `replace`/`dismissTo` ile sadeleştirilir.
+
+
+### P2 sonucu ve dev sorularının cevabı (PM, 2026-10-10, `c643f90`)
+tsc temiz, jest 724/724. PM emülatörde Kumaş Kataloğu ve Ayarlar ekranlarını gördü (rail aktif öğe, boş durumlar, pay 20 cm yeniden açılışta yerinde). Sapmalar kabul: pile formunda Kaydet'e basınca doğrulama, pile Kaldır onayı, hata metni için inline `#B3453F`.
+
+**P3'e eklenenler (PM kararı):**
+1. `NumericKeypad` "birimsiz mod": `?` yerine boş, ölçü ipucu metni ve cm/mt çipleri gizli, alan birimi (`cm`, `mt`, `m²`, `TL`) sabit sonek. Kumaş Payı da bu moda geçer.
+2. `ActionMenu` `danger` satırlarında metin de kırmızı (aynı `AppText` sınıf çakışması; tek yerde düzeltilir).
+3. Rail ile üst düzey menü değiştirmek yığını sıfırlar (`dismissAll` + `replace`): katalogdan geri, müşteri detayına dönmez.
