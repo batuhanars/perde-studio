@@ -19,8 +19,8 @@ import { NewCustomerBox } from './components/NewCustomerBox';
  * Sadece compose eder — domain state `customerStore`da, geçici UI durumu
  * (arama metni, filtre, kutu açık/kapalı) burada.
  *
- * **Rail artık burada DEĞİL** (Tur 1b) — `app/customers/_layout.tsx`'in
- * `CustomersShell`i tarafından besleniyor, bkz. o dosyanın JSDoc'u. Bu ekran
+ * **Rail artık burada DEĞİL** (Tur 1b) — `app/(shell)/_layout.tsx`'in
+ * `AppShell`i tarafından besleniyor, bkz. o dosyanın JSDoc'u. Bu ekran
  * yalnız rail'in SAĞINDAKİ değişen içeriği render ediyor.
  *
  * **Boş durum** (contract §7a): rail ve üst şerit her zaman render edilir

@@ -1,6 +1,6 @@
 import { useLocalSearchParams } from 'expo-router';
 
-import { CustomerDetailScreen } from '../../src/screens/customers/CustomerDetailScreen';
+import { CustomerDetailScreen } from '../../../src/screens/customers/CustomerDetailScreen';
 
 /**
  * Müşteri detay route'u (Sipariş Akışı Tur 1b, contract §7b). `id`

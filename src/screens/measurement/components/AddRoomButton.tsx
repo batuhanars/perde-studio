@@ -30,7 +30,7 @@ interface AddRoomButtonProps {
  * buton sol panelin dibinde, ~27 px'i sistem gezinme çubuğunun altında
  * kalıyor ve dokunuş kısmen uygulamaya ulaşmıyordu). Kök neden ve tek
  * düzeltme `theme/layout.ts`teki `withBottomInset` — `ZoomControls` ve
- * `CustomerRail`in kullanıcı bloğu da aynı fonksiyonu çağırıyor.
+ * `AppRail`in kullanıcı bloğu da aynı fonksiyonu çağırıyor.
  */
 export function AddRoomButton({ onPress }: AddRoomButtonProps) {
   const insetBottom = useSafeAreaInsets().bottom;

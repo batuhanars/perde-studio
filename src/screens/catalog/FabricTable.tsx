@@ -1,0 +1,104 @@
+import { Pressable, ScrollView, View } from 'react-native';
+
+import { AppText } from '../../components/ui/AppText';
+import { fabricUnitLabel, type Fabric } from '../../domain/catalog';
+import { formatOrderDate } from '../../domain/order';
+import { formatMoney } from '../../domain/pricing';
+import type { FabricUnit } from '../../domain/types';
+
+/**
+ * Sütun ağırlıkları (flex). Tasarımın grid'i `150 1fr 170 110 160 150`
+ * (Marka · Model · Renk · Birim · Birim Fiyat · Güncelleme); sabit piksel
+ * yerine oran olarak alındı (CLAUDE.md kural 7). Seçim kutusu sütunu yok
+ * (contract §5b: kapsam dışı).
+ */
+const COLUMNS = {
+  brand: 1.15,
+  model: 1.6,
+  color: 1.3,
+  unit: 0.8,
+  price: 1.15,
+  updated: 1.25,
+} as const;
+
+/** Birim rozeti renkleri: tasarımın `unitBadge` haritası (bg, fg). */
+const UNIT_BADGE: Record<FabricUnit, { bg: string; fg: string }> = {
+  mt: { bg: '#EAF4F3', fg: '#0B5D56' },
+  m2: { bg: '#EEF0F9', fg: '#3E4A8A' },
+  adet: { bg: '#F1F4F4', fg: '#5A6A6B' },
+};
+
+interface FabricTableProps {
+  fabrics: Fabric[];
+  onPressFabric: (fabric: Fabric) => void;
+}
+
+/**
+ * Kumaş tablosu (Fiyat contract §5b). Sütunlar `flex` oranıyla küçülür, uzun
+ * metin `numberOfLines={1}` ile kısalır; yatay sayfa kaydırması yok. Satıra
+ * dokununca düzenleme formu açılır (çağıran).
+ */
+export function FabricTable({ fabrics, onPressFabric }: FabricTableProps) {
+  return (
+    <View className="mx-6 mb-5 flex-1 overflow-hidden rounded-[14px] border border-line-softer bg-white">
+      <View className="flex-row items-center gap-3 border-b border-line-softer bg-surface-raised px-[18px] py-3">
+        <AppText variant="label" className="font-sans-bold" style={{ flex: COLUMNS.brand }} numberOfLines={1}>
+          Marka
+        </AppText>
+        <AppText variant="label" className="font-sans-bold" style={{ flex: COLUMNS.model }} numberOfLines={1}>
+          Model
+        </AppText>
+        <AppText variant="label" className="font-sans-bold" style={{ flex: COLUMNS.color }} numberOfLines={1}>
+          Renk
+        </AppText>
+        <AppText variant="label" className="font-sans-bold" style={{ flex: COLUMNS.unit }} numberOfLines={1}>
+          Birim
+        </AppText>
+        <AppText variant="label" className="text-right font-sans-bold" style={{ flex: COLUMNS.price }} numberOfLines={1}>
+          Birim Fiyat
+        </AppText>
+        <AppText variant="label" className="text-right font-sans-bold" style={{ flex: COLUMNS.updated }} numberOfLines={1}>
+          Güncelleme
+        </AppText>
+      </View>
+
+      <ScrollView>
+        {fabrics.map((fabric) => {
+          const badge = UNIT_BADGE[fabric.unit];
+          return (
+            <Pressable
+              key={fabric.id}
+              onPress={() => onPressFabric(fabric)}
+              accessibilityLabel={`${fabric.brand} ${fabric.model}`}
+              className="flex-row items-center gap-3 border-b border-line-softer px-[18px]"
+              style={{ minHeight: 64 }}
+            >
+              <AppText variant="body" className="font-sans-bold text-[16.5px]" style={{ flex: COLUMNS.brand }} numberOfLines={1}>
+                {fabric.brand}
+              </AppText>
+              <AppText variant="body" className="font-sans-medium text-base text-text-secondary" style={{ flex: COLUMNS.model }} numberOfLines={1}>
+                {fabric.model}
+              </AppText>
+              <AppText variant="body" className="font-sans-medium text-base text-text-muted" style={{ flex: COLUMNS.color }} numberOfLines={1}>
+                {fabric.color ?? ''}
+              </AppText>
+              <View style={{ flex: COLUMNS.unit }}>
+                <View className="self-start rounded-md px-2.5 py-1" style={{ backgroundColor: badge.bg }}>
+                  <AppText variant="body" className="font-sans-bold text-[13px]" style={{ color: badge.fg }}>
+                    {fabricUnitLabel(fabric.unit)}
+                  </AppText>
+                </View>
+              </View>
+              <AppText variant="measurement" className="text-right font-num-bold text-[22px]" style={{ flex: COLUMNS.price }} numberOfLines={1}>
+                {fabric.unitPrice === null ? '—' : formatMoney(fabric.unitPrice)}
+              </AppText>
+              <AppText variant="measurement" className="text-right font-num-medium text-[18px] text-text-label" style={{ flex: COLUMNS.updated }} numberOfLines={1}>
+                {fabric.priceUpdatedAt === null ? '—' : formatOrderDate(fabric.priceUpdatedAt)}
+              </AppText>
+            </Pressable>
+          );
+        })}
+      </ScrollView>
+    </View>
+  );
+}

@@ -973,10 +973,10 @@ Contract: `contracts/FIYAT_CONTRACT.md`. Her turda: tsc temiz · jest geçiyor �
 
 ## Tur P2: Kabuk, katalog, ayarlar (contract §5a–§5c)
 
-- [ ] Route grubu `(shell)`, `AppShell` / `AppRail`, üç menü öğesi, URL'ler aynı
-- [ ] Kumaş Kataloğu ekranı + form + arşiv
-- [ ] Ayarlar: Pile Türleri kartı + Kumaş Payı kartı
-- [ ] Emülatör §7/P2
+- [x] Route grubu `(shell)`, `AppShell` / `AppRail`, üç menü öğesi, URL'ler aynı
+- [x] Kumaş Kataloğu ekranı + form + arşiv
+- [x] Ayarlar: Pile Türleri kartı + Kumaş Payı kartı
+- [x] Emülatör §7/P2
 
 ## Tur P3: Ölçü ekranı (contract §5d, §5e)
 

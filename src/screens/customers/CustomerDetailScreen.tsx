@@ -22,8 +22,8 @@ interface CustomerDetailScreenProps {
  * `measurementStore`da (sipariş, contract §6b — ayrı bir `orderStore`
  * açılmadı), geçici UI durumu (düzenleme kutusu açık/kapalı) burada.
  *
- * **Rail artık burada DEĞİL** — `app/customers/_layout.tsx`'in
- * `CustomersShell`i besliyor (bkz. o dosyanın JSDoc'u), `CustomersScreen`le
+ * **Rail artık burada DEĞİL** — `app/(shell)/_layout.tsx`'in
+ * `AppShell`i besliyor (bkz. o dosyanın JSDoc'u), `CustomersScreen`le
  * aynı gerekçe.
  *
  * **"+ Yeni Sipariş" siparişi anında oluşturur ve ölçü ekranını açar**

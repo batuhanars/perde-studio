@@ -1,13 +1,15 @@
+import { usePathname, useRouter } from 'expo-router';
 import { useState } from 'react';
 import { Pressable, View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
-import { AppText } from '../../../components/ui/AppText';
-import { formatBackupAge } from '../../../domain/backup';
-import { initialsFromName } from '../../../domain/customer';
-import { TOUCH, withBottomInset } from '../../../theme/layout';
-import { BackupPanel } from '../../backup/BackupPanel';
-import { useBackupStatus } from '../../backup/useBackupStatus';
+import { AppText } from '../../components/ui/AppText';
+import { formatBackupAge } from '../../domain/backup';
+import { initialsFromName } from '../../domain/customer';
+import { TOUCH, withBottomInset } from '../../theme/layout';
+import { BackupPanel } from '../backup/BackupPanel';
+import { useBackupStatus } from '../backup/useBackupStatus';
+import { activeRailItem, RAIL_ITEMS } from './railItems';
 
 /** Demo firma adı (contract §12b, sahibi kararı 2026-10-01). */
 const COMPANY_NAME = 'Diamond Perde';
@@ -53,37 +55,37 @@ const RAIL_WHITE = {
 } as const;
 
 /**
- * Sol menü (contract §7a). Tek gezinme öğesi "Müşteriler" — Kumaş Kataloğu ·
- * Ayarlar · Profil sahibi kararıyla çizilmez (contract §2/4: "çalışmayan
- * düğme ustada 'bozuk' hissi yaratır").
+ * Sol menü (Sipariş Akışı contract §7a; Fiyat Tur P2'de `CustomerRail`den
+ * `AppRail`e dönüştü, Fiyat contract §5a). Gezinme öğeleri `railItems.ts`te:
+ * Müşteriler · Kumaş Kataloğu · Ayarlar, sonra Yedekleme satırı. Aktif öğe
+ * teal zeminli (eski tek "Müşteriler" görünümü), diğerleri zeminsiz. Aktiflik
+ * `usePathname`den; müşteri detayı "Müşteriler"i aktif tutar.
+ *
+ * Gezinme `router.navigate`: hedef zaten yığındaysa ona geri döner (detaydan
+ * "Müşteriler"e basınca liste), değilse ekler. Zaten o adresteyken no-op.
  *
  * **Rail tepesi Tur 1b'de değişti** (contract §2 madde 5, sahibi kararı
  * 2026-09-15): "Ölçüm" başlığı KALKTI. Tek satırda logo yuvası (44x44,
  * `rgba(255,255,255,.14)` zemin) + firma adı, yan yana. Logo verisi henüz
- * yok (Ayarlar ekranı ve logo saklama Faz 2) — yuvanın içinde firma adının
- * baş harfleri: `initialsFromName` (Tur 1a) yeniden kullanılıyor, kopyası
- * yazılmadı. Logo gelince yuva aynı kalacak, içi görsel olacak.
+ * yok — yuvanın içinde firma adının baş harfleri: `initialsFromName` (Tur 1a)
+ * yeniden kullanılıyor, kopyası yazılmadı.
  *
- * Bu component artık `CustomersScreen` VE `CustomerDetailScreen`in İKİSİNDE
- * de kullanılıyor — `app/customers/_layout.tsx`'in `CustomersShell`i
- * üzerinden, tek bir yerde mount edilip iki ekran arasında geçişte unmount
- * OLMUYOR (contract §7a: "Rail yalnız müşteri listesi ve müşteri detayında
- * görünür"; vault Routing & View Mimarisi kuralı: kalıcı UI layout'ta yaşar).
+ * Bu component `app/(shell)/_layout.tsx`in `AppShell`i üzerinden BİR KEZ
+ * mount edilir; menü öğeleri arasında gezinirken unmount OLMAZ (vault Routing
+ * & View Mimarisi kuralı: kalıcı UI layout'ta yaşar).
  *
  * Alttaki kullanıcı bloğu **temsilidir** (contract: "Temsili") — gerçek bir
- * hesap/oturum kaydı Faz 1'in bu turunda yok (giriş ekranı ve roller bu
- * contract'ın dışında, §3 "OLMAYACAK"). İsimler contract §12b (sahibi kararı
- * 2026-10-01): "Usta" unvansız ("Usta yaz usta diye yazma"), "Saha ekibi"
- * şimdilik duruyor.
+ * hesap/oturum kaydı yok. İsimler contract §12b (sahibi kararı 2026-10-01):
+ * "Usta" unvansız, "Saha ekibi" şimdilik duruyor.
  *
- * **Alt boşluk cihazın güvenli alanını hesaba katar** (contract §12a: alt
- * gezinme çubuğu `edgeToEdgeEnabled` yüzünden bu bloğun altını örtüyordu —
- * "Saha ekibi" tamamen çubuğun altında kalıyordu). Kök neden ve tek düzeltme
- * `theme/layout.ts`teki `withBottomInset` — rail'in zemini (`bg-primary-dark`)
- * hâlâ `h-full` ile tam boyda, yalnız kullanıcı bloğunun ALTI inset kadar
- * yukarı çekiliyor.
+ * **Alt boşluk cihazın güvenli alanını hesaba katar** (contract §12a):
+ * `theme/layout.ts`teki `withBottomInset` — rail'in zemini hâlâ `h-full`
+ * tam boyda, yalnız kullanıcı bloğunun ALTI inset kadar yukarı çekiliyor.
  */
-export function CustomerRail() {
+export function AppRail() {
+  const router = useRouter();
+  const pathname = usePathname();
+  const activeKey = activeRailItem(pathname);
   const insetBottom = useSafeAreaInsets().bottom;
   const [backupOpen, setBackupOpen] = useState(false);
   const backup = useBackupStatus();
@@ -109,14 +111,25 @@ export function CustomerRail() {
       </View>
 
       <View className="mt-6 gap-1.5">
-        <View
-          className="items-start justify-center rounded-[10px] bg-primary px-3.5"
-          style={{ minHeight: TOUCH.buttonMin }}
-        >
-          <AppText variant="body" className="font-sans-bold text-[16.5px] text-white">
-            Müşteriler
-          </AppText>
-        </View>
+        {RAIL_ITEMS.map((item) => {
+          const active = item.key === activeKey;
+          return (
+            <Pressable
+              key={item.key}
+              onPress={() => {
+                // Zaten o adreste: no-op. Müşteri detayındayken "Müşteriler" listeye döner.
+                if (pathname !== item.href) router.navigate(item.href);
+              }}
+              accessibilityLabel={item.label}
+              className={active ? 'items-start justify-center rounded-[10px] bg-primary px-3.5' : 'items-start justify-center rounded-[10px] px-3.5'}
+              style={{ minHeight: TOUCH.buttonMin }}
+            >
+              <AppText variant="body" className="font-sans-bold text-[16.5px] text-white">
+                {item.label}
+              </AppText>
+            </Pressable>
+          );
+        })}
 
         <Pressable
           onPress={() => setBackupOpen(true)}

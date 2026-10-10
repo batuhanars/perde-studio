@@ -12,7 +12,7 @@ describe('withBottomInset', () => {
 
   it('her çağıran kendi TASARIM boşluğunu korur — ortak değil', () => {
     expect(withBottomInset(16, 30)).toBe(46); // AddRoomButton (pb-4)
-    expect(withBottomInset(20, 30)).toBe(50); // ZoomControls (EDGE_OFFSET) / CustomerRail (py-5)
+    expect(withBottomInset(20, 30)).toBe(50); // ZoomControls (EDGE_OFFSET) / AppRail (py-5)
   });
 
   it('negatif inset (savunma — cihazda olmamalı) tasarım boşluğunun ALTINA düşürmez', () => {

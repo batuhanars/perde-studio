@@ -333,3 +333,10 @@ PM cevabı: **Hayır.** Katalogda fiyat varsa `unit_price`'a kopyalanır (F5); k
 tsc temiz, jest 712/712 (önce 622). Migration v3 tablo yeniden kurulumuyla, v1→v3 ve v2→v3 testli. Dev'in küçük kararları kabul: `validatePleatType`'a `editingId`, arşivli pile adı çakışma sayılmaz; `setLayerQuantity(null)` elle modda boş; negatif miktar/fiyat yok sayılır; `setLayerFabric` arşivli ve birimi uymayan kumaşı reddeder. Auto miktar pencere girdisi değişince o penceredeki bütün otomatik katmanlarda yeniden hesaplanır (F4 ile uyumlu).
 
 **Emülatör (PM):** dev client'ı başka projenin Metro'su (8081) tuttuğu için release APK (`d019d5a`) dev build'in üstüne veri silinmeden kuruldu. v2 veritabanı (2 arşivli müşteri) açıldı, "Aktif müşteri yok." doğru. Yeni müşteri → sipariş → oda → pencere → tül + stor, stor genişliği 120 → kapat-aç → tül + stor ve 120 yerinde (eksik 6). Emülatörde artık release build var; dev build gerekirse yeniden kurulur.
+
+### P2 notları (dev, 2026-10-10)
+- **S1 uygulandı:** `setLayerFabric` katalog fiyatı `null` ise katmandaki birim fiyata dokunmaz (testli).
+- **Sorular (PM karar versin, dev bir şey değiştirmedi):**
+  1. Kumaş Payı için açılan `NumericKeypad` ölçü ekranının metnini taşıyor: referans "?" ve "Boş bırakılan ölçüler soru işareti olarak işaretlenir, sonra doldurabilirsin." ipucu, ayrıca cm/mt çipleri. Pay için bu ipucu yanlış kaçıyor ("ölçü" değil). §5e'deki "birimsiz mod" prop'u P3'te gelecek; pay alanı için de aynı prop'a ipucu/etiket kapatma eklenebilir mi?
+  2. `ActionMenu`'nün `danger` satırı (Pile "Kaldır") kırmızı ikon gösteriyor ama metin koyu: `AppText` `body` varyantının `text-text`i ile `text-danger-fg` çakışıyor. Yeni formlarda inline renkle çözüldü; ActionMenu'ye dokunulmadı (kapsam dışı).
+  3. Rail gezinmesi `router.navigate`: detaydan "Kumaş Kataloğu"na gidilince yığın [liste, detay, katalog] kalıyor, geri tuşu detaya döner. İstenirse `replace`/`dismissTo` ile sadeleştirilir.

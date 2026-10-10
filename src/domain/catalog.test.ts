@@ -1,6 +1,13 @@
 import {
   brandsOf,
+  buildFabricInput,
+  catalogSummary,
+  emptyCatalogMessage,
   fabricLabel,
+  fabricUnitLabel,
+  filterFabricsByBrand,
+  formatPleatRatio,
+  priceToText,
   recentFabrics,
   searchFabrics,
   validatePleatType,
@@ -133,5 +140,64 @@ describe('validatePleatType (F9)', () => {
     expect(validatePleatType('Amerikan', '3', existing).ok).toBe(true);
     expect(validatePleatType("3'lü", '3,5', existing, 'p1').ok).toBe(true);
     expect(validatePleatType("3'lü", '3', existing, 'p2').ok).toBe(false);
+  });
+});
+
+describe('katalog ekranı yardımcıları (Fiyat Tur P2)', () => {
+  const make = (over: Partial<Fabric>): Fabric => ({
+    id: Math.random().toString(),
+    brand: 'Taç',
+    model: 'Gold',
+    color: null,
+    unit: 'mt',
+    unitPrice: null,
+    priceUpdatedAt: null,
+    lastUsedAt: null,
+    createdAt: '2026-10-10T00:00:00.000Z',
+    archivedAt: null,
+    ...over,
+  });
+
+  it('fabricUnitLabel: m2 -> m²', () => {
+    expect(fabricUnitLabel('m2')).toBe('m²');
+    expect(fabricUnitLabel('mt')).toBe('mt');
+    expect(fabricUnitLabel('adet')).toBe('adet');
+  });
+
+  it('filterFabricsByBrand: null hepsi, marka süzer', () => {
+    const list = [make({ brand: 'Taç' }), make({ brand: 'DNZ' })];
+    expect(filterFabricsByBrand(list, null)).toHaveLength(2);
+    expect(filterFabricsByBrand(list, 'DNZ').map((f) => f.brand)).toEqual(['DNZ']);
+    expect(filterFabricsByBrand(list, 'Yok')).toEqual([]);
+  });
+
+  it('catalogSummary: arşivliler sayılmaz', () => {
+    const list = [make({ brand: 'Taç' }), make({ brand: 'Taç', model: 'B' }), make({ brand: 'DNZ' }), make({ brand: 'Eski', archivedAt: 'x' })];
+    expect(catalogSummary(list)).toBe('3 kumaş · 2 marka');
+    expect(catalogSummary([])).toBe('0 kumaş · 0 marka');
+  });
+
+  it('emptyCatalogMessage: iki ayrı metin', () => {
+    expect(emptyCatalogMessage(0, 0)).toBe('Henüz kumaş eklenmedi.');
+    expect(emptyCatalogMessage(3, 0)).toBe('Eşleşen kumaş bulunamadı.');
+    expect(emptyCatalogMessage(3, 2)).toBeNull();
+  });
+
+  it('formatPleatRatio: virgüllü', () => {
+    expect(formatPleatRatio(3)).toBe('×3');
+    expect(formatPleatRatio(2.5)).toBe('×2,5');
+  });
+
+  it('priceToText / buildFabricInput: virgül, boş fiyat, geçersiz fiyat', () => {
+    expect(priceToText(null)).toBe('');
+    expect(priceToText(670)).toBe('670');
+    expect(priceToText(6.5)).toBe('6,5');
+
+    const base = { brand: ' Taç ', model: 'Gold', color: '', unit: 'mt' as const };
+    expect(buildFabricInput({ ...base, priceText: '670,50' })).toMatchObject({ ok: true, input: { unitPrice: 670.5 } });
+    expect(buildFabricInput({ ...base, priceText: '  ' })).toMatchObject({ ok: true, input: { unitPrice: null } });
+    expect(buildFabricInput({ ...base, priceText: 'abc' })).toEqual({ ok: false });
+    expect(buildFabricInput({ ...base, brand: ' ', priceText: '' })).toEqual({ ok: false });
+    expect(buildFabricInput({ ...base, model: '', priceText: '' })).toEqual({ ok: false });
   });
 });

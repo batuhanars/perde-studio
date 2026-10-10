@@ -128,3 +128,66 @@ export function validatePleatType(
 
   return { ok: true, name: trimmed, ratio };
 }
+
+/** Katalog birimlerinin ekran etiketi (`m2` → "m²"). */
+export function fabricUnitLabel(unit: FabricUnit): string {
+  return unit === 'm2' ? 'm²' : unit;
+}
+
+/** Marka çipi süzgeci: `brand` `null` ise hepsi ("Tümü"); sıra korunur. */
+export function filterFabricsByBrand(fabrics: readonly Fabric[], brand: string | null): Fabric[] {
+  return brand === null ? [...fabrics] : fabrics.filter((fabric) => fabric.brand === brand);
+}
+
+/** Katalog ekranı alt metni: "N kumaş · M marka" (arşivliler hariç). */
+export function catalogSummary(fabrics: readonly Fabric[]): string {
+  return `${activeFabrics(fabrics).length} kumaş · ${brandsOf(fabrics).length} marka`;
+}
+
+/**
+ * Katalog listesinin boş durum metni (müşteri listesindeki iki ayrı metin
+ * kalıbı): hiç kumaş yoksa "Henüz kumaş eklenmedi.", kumaş var ama arama/marka
+ * süzgeci hiçbirini bırakmadıysa "Eşleşen kumaş bulunamadı.", aksi hâlde `null`.
+ */
+export function emptyCatalogMessage(activeCount: number, shownCount: number): string | null {
+  if (activeCount === 0) return 'Henüz kumaş eklenmedi.';
+  if (shownCount === 0) return 'Eşleşen kumaş bulunamadı.';
+  return null;
+}
+
+/** Pile katsayısının gösterimi: `3` → "×3", `2.5` → "×2,5". */
+export function formatPleatRatio(ratio: number): string {
+  return `×${String(ratio).replace('.', ',')}`;
+}
+
+/** Kumaş formunun ham alanları (hepsi metin; birim çipten). */
+export interface FabricFormValues {
+  brand: string;
+  model: string;
+  color: string;
+  unit: FabricUnit;
+  priceText: string;
+}
+
+/** Forma yazılacak birim fiyat metni: `null` → boş, `670` → "670", `6.5` → "6,5". */
+export function priceToText(price: number | null): string {
+  return price === null ? '' : String(price).replace('.', ',');
+}
+
+/**
+ * Kumaş formunu kayıt girdisine çevirir. Marka ve model zorunlu (kırpılmış).
+ * Birim fiyat boş olabilir (`null`); doluysa `parseNum`dan geçmek zorunda,
+ * ayrıştırılamayan metin sessizce `null`a düşmez, form geçersiz sayılır.
+ */
+export function buildFabricInput(
+  values: FabricFormValues
+): { ok: true; input: { brand: string; model: string; color: string; unit: FabricUnit; unitPrice: number | null } } | { ok: false } {
+  if (values.brand.trim() === '' || values.model.trim() === '') return { ok: false };
+  const priceBlank = values.priceText.trim() === '';
+  const unitPrice = priceBlank ? null : parseNum(values.priceText);
+  if (!priceBlank && unitPrice === null) return { ok: false };
+  return {
+    ok: true,
+    input: { brand: values.brand, model: values.model, color: values.color, unit: values.unit, unitPrice },
+  };
+}

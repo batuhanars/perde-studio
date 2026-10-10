@@ -218,6 +218,19 @@ describe('F5/F6/F7: kumaş seçimi', () => {
     expect(layerAt(0).pricing.unitPrice).toBeNull();
   });
 
+  it('S1: fiyatı boş kumaş seçilince elle yazılmış birim fiyat silinmez; fiyatlı kumaş üzerine yazar', () => {
+    const wid = windowOfWidth(317);
+    ms().addTul(wid);
+    const noPrice = cat().addFabric({ ...GOLD, model: 'Nova', unitPrice: null })!;
+    ms().setLayerUnitPrice(wid, layerAt(0).id, 650);
+
+    ms().setLayerFabric(wid, layerAt(0).id, noPrice);
+    expect(layerAt(0).pricing).toMatchObject({ fabricId: noPrice, unitPrice: 650 });
+
+    ms().setLayerFabric(wid, layerAt(0).id, cat().addFabric(GOLD)!);
+    expect(layerAt(0).pricing.unitPrice).toBe(670);
+  });
+
   it('birimi uyuşmayan kumaş seçilmez (tül mt, stor m2); lastUsedAt de yazılmaz', () => {
     const wid = windowOfWidth(317);
     ms().addTul(wid);

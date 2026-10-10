@@ -101,9 +101,11 @@ export function createProductActions({ set, mutate }: StoreContext): Pick<
             if (fabric === null) return pricing.fabricId === null ? pricing : { ...pricing, fabricId: null };
             if (fabric.unit !== quantityUnit(layer.type)) return pricing; // yalnız ürünün birimiyle eşleşen kumaş (F6)
             applied = true;
-            // F5: birim fiyat katmana kopyalanır; kumaşın fiyatı `null` ise o da `null` yazılır.
-            if (pricing.fabricId === fabric.id && pricing.unitPrice === fabric.unitPrice) return pricing;
-            return { ...pricing, fabricId: fabric.id, unitPrice: fabric.unitPrice };
+            // F5: birim fiyat katmana kopyalanır. Katalog fiyatı `null` ise katmandaki (elle
+            // yazılmış olabilir) birim fiyat OLDUĞU GİBİ kalır (Fiyat contract §10 S1).
+            const nextPrice = fabric.unitPrice ?? pricing.unitPrice;
+            if (pricing.fabricId === fabric.id && pricing.unitPrice === nextPrice) return pricing;
+            return { ...pricing, fabricId: fabric.id, unitPrice: nextPrice };
           })
         ),
       }));
