@@ -924,7 +924,7 @@ Contract: `contracts/YEDEKLEME_CONTRACT.md`. Her turda: tsc temiz · jest geçiy
 - [x] `src/persistence/backup.ts` · `src/domain/backup.ts`
 - [x] `startPersistence`: `getAppDb`, `reloadFromDb`; `backupStore` + açılışta `last_backup_at`
 - [x] Testler §7/B1 1–8 (WAL tuzağı, gidiş-dönüş, atomiklik, doğrulama, `last_backup_at`, migration, domain, `reloadFromDb`)
-- [ ] Emülatör: mevcut veriyle açılış, v1 → v2, müşteriler yerinde
+- [x] Emülatör: mevcut veriyle açılış, v1 → v2, müşteriler yerinde (PM 2026-10-10: B1 öncesi kodla v1 DB + müşteri, B1 koduyla açılış → `user_version` 2, `app_meta` boş, müşteri yerinde)
 
 ## Tur B2 — Platform + ekran (contract §4, §6, §7/B2)
 

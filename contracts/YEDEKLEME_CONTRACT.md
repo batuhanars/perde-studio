@@ -474,6 +474,21 @@ kontrolü raporda. Tablete dokunulmaz (cihaz PM'in işi).
 - Emülatör: uygulama mevcut veriyle açılır (v1 → v2 migration cihazda),
   müşteriler yerinde. Ekran değişikliği yok.
 
+**B1 sonucu (2026-10-10, `e2ade77`, PM kabul etti):** 603 test. Dev
+kararları, B2 bunlara göre yazılır:
+- Kopya kolonları `TABLE_COLUMNS` + `firm_id`, `updated_at`, `deleted`
+  (`SYNC_COLUMNS`). Y2'deki "yalnız `TABLE_COLUMNS`" eksikti: tombstone ve
+  `updated_at NOT NULL` kaybolurdu.
+- `backupStatus`: `due = hasRecords && days >= 7`. Kayıt yoksa hiçbir durumda
+  şerit yok (Y6'nın son maddesi genel kural sayıldı).
+- `daysSince` gelecekteki tarihe 0 döner (cihaz saati geri alınmışsa).
+- `reloadFromDb` `backupStore`a dokunmaz (§5c/5: `useBackupActions` yapar).
+  İki hydrate arasında abone flush'ı askıya alınır (`suspended`); yoksa
+  müşteriler yeni, siparişler eskiyken eski siparişler geri yazılırdı.
+- `Db.close` arayüze girince iki eski teste 4 satırlık zorunlu dokunuş.
+- PM emülatörde gerçek v1 → v2: B1 öncesi kodla müşteri girildi, B1
+  koduyla açıldı → `user_version` 2, `app_meta` boş, müşteri yerinde.
+
 ### Tur B2 — Platform + ekran
 
 - Paketler (§4), `backupFiles.ts`, `useBackupActions`, `BackupPanel`, rail
