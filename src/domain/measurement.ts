@@ -246,3 +246,33 @@ export function computeKeypadDisplay(input: KeypadInput, referenceValue: Measure
     hint: "Yeni bir değer yazın — hiçbir şey yazmadan Tamam'a basarsanız mevcut değer korunur.",
   };
 }
+
+/**
+ * Birimsiz tuş takımı kipinin gösterge kararı (Fiyat contract P2 sonucu, P3
+ * madde 1): kumaş payı (cm), miktar (mt, m²), birim fiyat (TL). Bunlar ölçü
+ * değil: boş alan `?` değil BOŞ gösterilir, "ölçü soru işareti olarak
+ * işaretlenir" ipucu çıkmaz. Birim ekranda sabit sonek (kararı çağıran verir).
+ * Yazılmış giriş ve dolu alan davranışı `computeKeypadDisplay` ile aynı.
+ */
+export function computeUnitlessKeypadDisplay(input: KeypadInput, referenceValue: Measurement): KeypadDisplayState {
+  if (!isEmptyKeypadInput(input)) {
+    const liveSum = input.op !== null && input.b !== '' ? evaluateKeypadInput(input) : null;
+    return {
+      text: input.op !== null ? `${input.a} + ${input.b}${liveSum !== null ? ` = ${liveSum}` : ''}` : input.a,
+      isReference: false,
+      isMissing: false,
+      hint: input.op !== null ? 'Toplama işlemi · Tamam deyince sonuç yazılır.' : '',
+    };
+  }
+
+  if (referenceValue === null) {
+    return { text: '', isReference: true, isMissing: false, hint: '' };
+  }
+
+  return {
+    text: String(referenceValue).replace('.', ','),
+    isReference: true,
+    isMissing: false,
+    hint: "Yeni bir değer yazın — hiçbir şey yazmadan Tamam'a basarsanız mevcut değer korunur.",
+  };
+}

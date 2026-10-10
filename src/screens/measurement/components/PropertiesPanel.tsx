@@ -12,6 +12,7 @@ import { initialSegmentsOpen, nextSegmentsOpen } from './panelSections';
 import { GlassPicker } from './GlassPicker';
 import { ProductPicker } from './ProductPicker';
 import { ProductsSection } from './ProductsSection';
+import { PricingModal } from './PricingModal';
 import { PropertiesPanelHeader } from './PropertiesPanelHeader';
 import { WidthSegmentsSection } from './WidthSegmentsSection';
 
@@ -44,6 +45,7 @@ export function PropertiesPanel() {
   const moveSegmentUp = useMeasurementStore((state) => state.moveSegmentUp);
   const moveSegmentDown = useMeasurementStore((state) => state.moveSegmentDown);
   const addTul = useMeasurementStore((state) => state.addTul);
+  const addGuneslik = useMeasurementStore((state) => state.addGuneslik);
   const addFon = useMeasurementStore((state) => state.addFon);
   const addMechanical = useMeasurementStore((state) => state.addMechanical);
   const addMechanicalToEmptyGlasses = useMeasurementStore((state) => state.addMechanicalToEmptyGlasses);
@@ -57,6 +59,8 @@ export function PropertiesPanel() {
 
   const insetBottom = useSafeAreaInsets().bottom;
   const [pickerOpen, setPickerOpen] = useState(false);
+  // "Kumaş ve Fiyat" penceresi (§5e): hangi katman; geçici UI durumu.
+  const [pricingLayerId, setPricingLayerId] = useState<string | null>(null);
   // "Camı Değiştir" penceresi (§3i-E2): hangi pencerenin hangi mekaniği; geçici UI durumu.
   const [glassPickerFor, setGlassPickerFor] = useState<{ windowId: string; layerId: string } | null>(null);
   // Panelden açılan ürün ölçüsü tuş takımı (§3g-2/1): tuvaldeki pencere/parça
@@ -94,6 +98,8 @@ export function PropertiesPanel() {
   const glassPickerCandidate = glassPickerIndex === -1 ? null : selectedWindow.productLayers[glassPickerIndex];
   const glassPickerLayer = glassPickerCandidate && isMechanicalLayer(glassPickerCandidate) ? glassPickerCandidate : null;
   const glassPickerLabel = glassPickerIndex === -1 ? '' : productLayerLabels(selectedWindow.productLayers)[glassPickerIndex];
+  const pricingIndex = selectedWindow.productLayers.findIndex((layer) => layer.id === pricingLayerId);
+  const pricingLayerLabel = pricingIndex === -1 ? '' : productLayerLabels(selectedWindow.productLayers)[pricingIndex];
   const choice = sectionChoices[windowId];
   const segmentsOpen = choice?.segments ?? autoSegmentsRef.current[windowId].open;
   const productsOpen = choice?.products ?? true; // Perdeler her zaman açık başlar
@@ -154,6 +160,15 @@ export function PropertiesPanel() {
           onOpenProductNote={(layerId) => openNote(selectedWindow.id, { kind: 'product', layerId })}
           onChangeGlass={(layerId) => setGlassPickerFor({ windowId: selectedWindow.id, layerId })}
           onRemoveLayer={(layerId) => removeProductLayer(selectedWindow.id, layerId)}
+          onOpenPricing={setPricingLayerId}
+        />
+
+        <PricingModal
+          win={selectedWindow}
+          layerId={pricingLayerId}
+          layerLabel={pricingLayerLabel}
+          roomName={selectedRoom?.name ?? ''}
+          onClose={() => setPricingLayerId(null)}
         />
 
         <ProductPicker
@@ -161,6 +176,7 @@ export function PropertiesPanel() {
           win={selectedWindow}
           onClose={() => setPickerOpen(false)}
           onAddTul={() => addTul(selectedWindow.id)}
+          onAddGuneslik={() => addGuneslik(selectedWindow.id)}
           onAddFon={(side) => addFon(selectedWindow.id, side)}
           onAddMechanical={(type) => addMechanical(selectedWindow.id, type)}
           onAddMechanicalToEmptyGlasses={(type) => addMechanicalToEmptyGlasses(selectedWindow.id, type)}

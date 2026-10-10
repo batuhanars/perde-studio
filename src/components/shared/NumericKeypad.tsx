@@ -4,6 +4,8 @@ import { type LayoutChangeEvent, Modal, Pressable, useWindowDimensions, View } f
 import { AppText } from '../ui/AppText';
 import {
   computeKeypadDisplay,
+  computeUnitlessKeypadDisplay,
+  evaluateKeypadInput,
   evaluateKeypadInputInUnit,
   isEmptyKeypadInput,
   type KeypadInput,
@@ -28,6 +30,14 @@ interface NumericKeypadProps {
   onSubmit: (value: Measurement) => void;
   /** Arka perdeye dokununca — değişiklik yapmadan kapat. */
   onClose: () => void;
+  /**
+   * Birimsiz kip (Fiyat contract P3 madde 1): ölçü olmayan alanlar için (kumaş
+   * payı `cm`, miktar `mt`/`m²`, birim fiyat `TL`). Verilirse cm/mt çipleri ve
+   * ölçü ipucu gizlenir, boş alan `?` yerine boş görünür, girilen değer
+   * OLDUĞU GİBİ döner (×100 dönüşümü yok) ve metin değeri sabit sonek olarak
+   * gösterilir. Verilmezse ölçü kipi (bugünkü davranış).
+   */
+  unitSuffix?: string;
 }
 
 type KeyKind = 'num' | 'alt' | 'ok';
@@ -100,7 +110,8 @@ const EDGE_MARGIN = 16;
  * kendi state'i olan `referenceValue`'yu da `null` yapıyor, `computeKeypadDisplay`
  * her zaman bu GÜNCEL değeri okuyor.
  */
-export function NumericKeypad({ fieldLabel, currentValue, fieldRect, onSubmit, onClose }: NumericKeypadProps) {
+export function NumericKeypad({ fieldLabel, currentValue, fieldRect, onSubmit, onClose, unitSuffix }: NumericKeypadProps) {
+  const unitless = unitSuffix !== undefined;
   const { width: screenWidth, height: screenHeight } = useWindowDimensions();
 
   const [a, setA] = useState('');
@@ -149,7 +160,7 @@ export function NumericKeypad({ fieldLabel, currentValue, fieldRect, onSubmit, o
       // G4b: hiçbir şey yazılmadan Tamam'a basılırsa saklı değer KORUNUR —
       // "açtım, bir şey yazmadım" veri silmemeli.
       if (!isEmptyKeypadInput({ a, op, b })) {
-        const value = evaluateKeypadInputInUnit({ a, op, b }, unit);
+        const value = unitless ? evaluateKeypadInput({ a, op, b }) : evaluateKeypadInputInUnit({ a, op, b }, unit);
         onSubmit(value);
       }
       onClose();
@@ -164,7 +175,9 @@ export function NumericKeypad({ fieldLabel, currentValue, fieldRect, onSubmit, o
   // testli: dolu alan + boş giriş, "Sil" sonrası (referans null), yazılmış
   // giriş. `referenceValue` CANLI tutulur (bkz. `pressKey('Sil')`), `currentValue`
   // prop'u yalnız başlangıç değeridir.
-  const displayState = computeKeypadDisplay({ a, op, b }, referenceValue);
+  const displayState = unitless
+    ? computeUnitlessKeypadDisplay({ a, op, b }, referenceValue)
+    : computeKeypadDisplay({ a, op, b }, referenceValue);
 
   const position = boxSize
     ? computeKeypadPosition(
@@ -215,22 +228,29 @@ export function NumericKeypad({ fieldLabel, currentValue, fieldRect, onSubmit, o
               <AppText variant="label" className="text-[13px] tracking-[0.08em] text-text-label">
                 {fieldLabel}
               </AppText>
-              <AppText
-                variant="measurement"
-                className={
-                  // Bos: SAKLI degerin soluk/referans gorunumu — kucuk
-                  // punto + %60 opaklik, aktif yazidan gorsel olarak
-                  // acikca ayrissin (G4b: "usta neyin yerine yazdigini
-                  // gorsun"). Referans EKSIKSE ("Sil" sonrasi ya da hic
-                  // deger girilmemisse) kehribar renk (G10j-1).
-                  displayState.isReference
-                    ? `font-num-bold text-[28px] opacity-60 ${displayState.isMissing ? 'text-eksik-text' : 'text-text-muted'}`
-                    : `font-num-bold text-text ${op !== null ? 'text-[34px]' : 'text-[44px]'}`
-                }
-              >
-                {displayState.text}
-              </AppText>
-              <AppText
+              <View className="flex-row items-baseline gap-2">
+                <AppText
+                  variant="measurement"
+                  className={
+                    // Bos: SAKLI degerin soluk/referans gorunumu — kucuk
+                    // punto + %60 opaklik, aktif yazidan gorsel olarak
+                    // acikca ayrissin (G4b: "usta neyin yerine yazdigini
+                    // gorsun"). Referans EKSIKSE ("Sil" sonrasi ya da hic
+                    // deger girilmemisse) kehribar renk (G10j-1).
+                    displayState.isReference
+                      ? `font-num-bold text-[28px] opacity-60 ${displayState.isMissing ? 'text-eksik-text' : 'text-text-muted'}`
+                      : `font-num-bold text-text ${op !== null ? 'text-[34px]' : 'text-[44px]'}`
+                  }
+                >
+                  {displayState.text}
+                </AppText>
+                {unitless && (
+                  <AppText variant="body" className="font-sans-semibold text-[18px] text-text-muted">
+                    {unitSuffix}
+                  </AppText>
+                )}
+              </View>
+              {displayState.hint !== '' && <AppText
                 variant="subtitle"
                 className={
                   displayState.isReference && displayState.isMissing
@@ -239,10 +259,10 @@ export function NumericKeypad({ fieldLabel, currentValue, fieldRect, onSubmit, o
                 }
               >
                 {displayState.hint}
-              </AppText>
+              </AppText>}
             </View>
 
-            <View className="flex-row gap-2">
+            {!unitless && <View className="flex-row gap-2">
               <Pressable
                 onPress={() => setUnit('cm')}
                 className={
@@ -267,7 +287,7 @@ export function NumericKeypad({ fieldLabel, currentValue, fieldRect, onSubmit, o
                   mt
                 </AppText>
               </Pressable>
-            </View>
+            </View>}
           </View>
 
           <View className="gap-2.5 px-4 pb-4 pt-3.5">

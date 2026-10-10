@@ -14,6 +14,7 @@ interface ProductPickerProps {
   win: Window;
   onClose: () => void;
   onAddTul: () => void;
+  onAddGuneslik: () => void;
   onAddFon: (side: CurtainSide) => void;
   onAddMechanical: (type: MechanicalProductType) => void;
   /** "Boş camların hepsine" açıkken (§3j/3): o türden mekaniği olmayan her cama birer mekanik. */
@@ -23,12 +24,13 @@ interface ProductPickerProps {
 const SIDE_LABELS: Record<CurtainSide, string> = { left: 'Sol', right: 'Sağ' };
 
 /**
- * "Perde Ekle" penceresi (Ölçü Modeli v2 §3f). Sıra: Tül · Fon · Stor ·
- * Jaluzi · Plise. Konum seçimi YOK (ürün parçaya bağlı değil).
+ * "Perde Ekle" penceresi (Ölçü Modeli v2 §3f). Sıra: Tül · Fon · Güneşlik ·
+ * Stor · Jaluzi · Plise. Konum seçimi YOK (ürün parçaya bağlı değil).
  *
  * | Seçim | Davranış |
  * |---|---|
  * | Tül | Pencerede tül varsa pasif. Yoksa ekler. |
+ * | Güneşlik | Pencere başına sınır yok, doğrudan eklenir (Fiyat contract F8). |
  * | Fon | Önce Sol / Sağ sorulur. Dolu taraf pasif, iki taraf da doluysa "Fon" pasif. |
  * | Stor / Jaluzi / Plise | Doğrudan sona eklenir. |
  *
@@ -41,6 +43,7 @@ export function ProductPicker({
   win,
   onClose,
   onAddTul,
+  onAddGuneslik,
   onAddFon,
   onAddMechanical,
   onAddMechanicalToEmptyGlasses,
@@ -65,20 +68,21 @@ export function ProductPicker({
   }
 
   function isDisabled(type: ProductType): boolean {
-    if (type === 'guneslik') return true; // güneşlik girişi P3'te
     if (type === 'tul') return tulTaken;
     if (type === 'fon') return fonSides.length === 0;
+    if (type === 'guneslik') return false; // pencere başına sınır yok (F8)
     if (bulkOn && isMechanicalType(type)) return emptyGlassIds(win.widthSegments, win.productLayers, type).length === 0;
     return false;
   }
 
   function handleTypePress(type: ProductType) {
-    if (type === 'guneslik' || isDisabled(type)) return; // güneşlik P3'te
+    if (isDisabled(type)) return;
     if (type === 'fon') {
       setChoosingFonSide(true);
       return;
     }
     if (type === 'tul') onAddTul();
+    else if (type === 'guneslik') onAddGuneslik(); // pencere başına sınır yok (F8)
     else if (bulkOn) onAddMechanicalToEmptyGlasses(type);
     else onAddMechanical(type);
     handleClose();
@@ -131,8 +135,7 @@ export function ProductPicker({
                     onPress={() => handleSidePress(side)}
                   />
                 ))
-              : // Güneşlik girişi P3'te (Fiyat contract §5d); şimdilik seçicide yok.
-                PRODUCT_TYPES.filter((definition) => definition.type !== 'guneslik').map((definition) => (
+              : PRODUCT_TYPES.map((definition) => (
                   <ChoiceButton
                     key={definition.type}
                     label={definition.label}

@@ -112,14 +112,78 @@ export function formatQuantity(quantity: number | null, unit: QuantityUnit): str
 }
 
 /**
- * Para gösterimi (F11): binlik nokta; tam sayıysa ondalıksız ("6.499 TL"),
- * değilse 2 ondalık virgüllü ("6.498,70 TL"). Kuruşa yuvarlanır, saklanmaz.
+ * Para tutarının sayı kısmı (F11): binlik nokta; tam sayıysa ondalıksız
+ * ("6.499"), değilse 2 ondalık virgüllü ("6.498,70"). Kuruşa yuvarlanır,
+ * saklanmaz. Birim fiyat satırında "TL" ayrı yazıldığında bu kullanılır.
  */
-export function formatMoney(amount: number): string {
+export function formatMoneyAmount(amount: number): string {
   const cents = Math.round(Math.abs(amount) * 100);
   const sign = amount < 0 && cents > 0 ? '-' : '';
   const whole = String(Math.floor(cents / 100)).replace(/\B(?=(\d{3})+(?!\d))/g, '.');
   const fraction = cents % 100;
   const body = fraction === 0 ? whole : `${whole},${String(fraction).padStart(2, '0')}`;
-  return `${sign}${body} TL`;
+  return `${sign}${body}`;
+}
+
+/** Para gösterimi (F11): `formatMoneyAmount` + " TL" ("6.499 TL", "6.498,70 TL"). */
+export function formatMoney(amount: number): string {
+  return `${formatMoneyAmount(amount)} TL`;
+}
+
+/** Miktarın birimsiz gösterimi (Miktar kutusu): 2 ondalık, virgül; `null` → "—". */
+export function formatQuantityNumber(quantity: number | null): string {
+  return quantity === null ? '—' : quantity.toFixed(2).replace('.', ',');
+}
+
+/** Ürün satırındaki ikinci metin satırı (§5e): `3'lü · 9,71 mt × 670 = 6.505,70 TL`; eksik parça "—". */
+export function pricingAmountLine(pricing: Pricing, unit: QuantityUnit, pleatName: string | null): string {
+  const quantity = formatQuantity(pricing.quantity, unit);
+  const price = pricing.unitPrice === null ? '—' : formatMoneyAmount(pricing.unitPrice);
+  const total = lineTotal(pricing);
+  const line = `${quantity} × ${price} = ${total === null ? '—' : formatMoney(total)}`;
+  return pleatName === null ? line : `${pleatName} · ${line}`;
+}
+
+/** "Kumaş ve Fiyat" penceresinin alt özeti (§5e): `9,71 mt × 670 TL = 6.505,70 TL`; eksik parça "—". */
+export function pricingSummaryLine(pricing: Pricing, unit: QuantityUnit): string {
+  const price = pricing.unitPrice === null ? '—' : formatMoney(pricing.unitPrice);
+  const total = lineTotal(pricing);
+  return `${formatQuantity(pricing.quantity, unit)} × ${price} = ${total === null ? '—' : formatMoney(total)}`;
+}
+
+/** Önerilen miktar hesaplanamadığında modalın alt metni (§5e): ilk eksik girdinin adı. */
+export function missingReasonText(reason: MissingReason): string {
+  switch (reason) {
+    case 'width':
+      return 'Genişlik girilmemiş';
+    case 'pleat':
+      return 'Pile seçilmemiş';
+    case 'allowance':
+      return "Ayarlar'da pay girilmemiş";
+    case 'height':
+      return 'Yükseklik girilmemiş';
+  }
+}
+
+/**
+ * Miktar kutusunun durumu (§5e, F4): otomatik modda "önerilen" etiketi (miktar
+ * varsa) ve alt metin — hesaplanabiliyorsa "Pencere ölçüsünden hesaplandı…",
+ * değilse eksik girdinin nedeni; elle modda etiket yok, alt metin yok ve
+ * "Önerilene dön" bağlantısı.
+ */
+export function quantityBoxState(
+  pricing: Pick<Pricing, 'quantity' | 'quantityManual'>,
+  missing: MissingReason | null
+): { showSuggestedTag: boolean; hint: string | null; showReset: boolean } {
+  if (pricing.quantityManual) return { showSuggestedTag: false, hint: null, showReset: true };
+  return {
+    showSuggestedTag: pricing.quantity !== null,
+    hint: missing === null ? 'Pencere ölçüsünden hesaplandı · üstüne yazabilirsin' : missingReasonText(missing),
+    showReset: false,
+  };
+}
+
+/** "Kumaş ve Fiyat" penceresinin başlığı (§5e): `<satır etiketi> · <oda adı> · Pencere N`. */
+export function pricingModalTitle(layerLabel: string, roomName: string, windowNumber: number): string {
+  return `${layerLabel} · ${roomName} · Pencere ${windowNumber}`;
 }

@@ -1,4 +1,4 @@
-import { activeRailItem, RAIL_ITEMS } from './railItems';
+import { activeRailItem, railNavigationTarget, RAIL_ITEMS } from './railItems';
 
 describe('activeRailItem', () => {
   it('üç menü bölümünü adresten bulur', () => {
@@ -24,5 +24,24 @@ describe('activeRailItem', () => {
 
   it('sıra: Müşteriler · Kumaş Kataloğu · Ayarlar', () => {
     expect(RAIL_ITEMS.map((item) => item.label)).toEqual(['Müşteriler', 'Kumaş Kataloğu', 'Ayarlar']);
+  });
+});
+
+describe('railNavigationTarget', () => {
+  const catalog = RAIL_ITEMS[1];
+  const customers = RAIL_ITEMS[0];
+
+  it('zaten o adresteyse no-op', () => {
+    expect(railNavigationTarget('/catalog', catalog)).toBeNull();
+    expect(railNavigationTarget('/catalog/', catalog)).toBeNull();
+  });
+
+  it('başka menüden ya da müşteri detayından hedef adresi verir', () => {
+    expect(railNavigationTarget('/customers', catalog)).toBe('/catalog');
+    expect(railNavigationTarget('/customers/abc', catalog)).toBe('/catalog');
+  });
+
+  it('müşteri detayındayken Müşteriler listeye döndürür (detay "zaten orada" sayılmaz)', () => {
+    expect(railNavigationTarget('/customers/abc', customers)).toBe('/customers');
   });
 });

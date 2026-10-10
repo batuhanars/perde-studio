@@ -191,3 +191,37 @@ export function buildFabricInput(
     input: { brand: values.brand, model: values.model, color: values.color, unit: values.unit, unitPrice },
   };
 }
+
+/** Kumaş seçicisinin üç sütunu (§5e): markalar, seçili markanın modelleri, seçili marka+modelin renk/varyantları. */
+export interface FabricColumns {
+  brands: string[];
+  models: string[];
+  variants: Fabric[];
+}
+
+/**
+ * `fabrics` (arama ve birim süzgecinden geçmiş, `searchFabrics` sırasında)
+ * listesinden sütunları kurar. Marka seçili değilse model sütunu boş; model
+ * seçili değilse renk/varyant sütunu boş. Sıra girdinin sırasıdır (marka,
+ * model, renk — Türkçe alfabetik).
+ */
+export function fabricColumns(fabrics: readonly Fabric[], brand: string | null, model: string | null): FabricColumns {
+  const unique = (values: string[]) => [...new Set(values)];
+  const brands = unique(fabrics.map((fabric) => fabric.brand));
+  const models = brand === null ? [] : unique(fabrics.filter((fabric) => fabric.brand === brand).map((fabric) => fabric.model));
+  const variants =
+    brand === null || model === null
+      ? []
+      : fabrics.filter((fabric) => fabric.brand === brand && fabric.model === model);
+  return { brands, models, variants };
+}
+
+/** Renk/varyant sütunundaki satır metni: renk yoksa "—" (renksiz kayıt yine seçilebilir). */
+export function variantLabel(fabric: Pick<Fabric, 'color'>): string {
+  return fabric.color ?? '—';
+}
+
+/** "Son Kullanılanlar" kartının model satırı: "Gold – V2" gibi model ve renk; renk yoksa yalnız model. */
+export function recentModelLine(fabric: Pick<Fabric, 'model' | 'color'>): string {
+  return [fabric.model, fabric.color].filter((part): part is string => part !== null && part !== '').join(' – ');
+}

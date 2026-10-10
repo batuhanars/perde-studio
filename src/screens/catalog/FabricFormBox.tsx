@@ -28,6 +28,12 @@ interface FabricFormBoxProps {
   onClose: () => void;
   /** Kaydedilince yeni/güncellenen kumaşın id'si (Kumaş ve Fiyat penceresi P3'te seçili getirmek için kullanır). */
   onSaved?: (fabricId: string) => void;
+  /**
+   * Birim çiplerinin gösterilen alt kümesi (verilmezse üçü). "Kumaş ve Fiyat"
+   * penceresinden açılan yeni kumaş yalnız ürünün birimiyle eşleşebilir (F6);
+   * başka birim seçilirse kumaş seçilemez ve listede görünmezdi.
+   */
+  allowedUnits?: readonly FabricUnit[];
 }
 
 /**
@@ -36,7 +42,7 @@ interface FabricFormBoxProps {
  * da fiyat ayrıştırılamıyorsa) Kaydet pasif. Düzenlemede "Kataloğdan Kaldır"
  * → onay → arşiv (F7, silme değil).
  */
-export function FabricFormBox({ visible, fabric, onClose, onSaved }: FabricFormBoxProps) {
+export function FabricFormBox({ visible, fabric, onClose, onSaved, allowedUnits = UNITS }: FabricFormBoxProps) {
   const addFabric = useCatalogStore((state) => state.addFabric);
   const updateFabric = useCatalogStore((state) => state.updateFabric);
   const archiveFabric = useCatalogStore((state) => state.archiveFabric);
@@ -54,7 +60,7 @@ export function FabricFormBox({ visible, fabric, onClose, onSaved }: FabricFormB
     setBrand(fabric?.brand ?? '');
     setModel(fabric?.model ?? '');
     setColor(fabric?.color ?? '');
-    setUnit(fabric?.unit ?? 'mt');
+    setUnit(fabric?.unit ?? allowedUnits[0] ?? 'mt');
     setPriceText(priceToText(fabric?.unitPrice ?? null));
   }, [visible, fabric?.id]);
 
@@ -132,7 +138,7 @@ export function FabricFormBox({ visible, fabric, onClose, onSaved }: FabricFormB
       <View className="gap-1.5">
         <AppText variant="label">Birim</AppText>
         <View className="flex-row gap-3">
-          {UNITS.map((option) => {
+          {allowedUnits.map((option) => {
             const selected = option === unit;
             return (
               <Pressable

@@ -9,7 +9,7 @@ import { initialsFromName } from '../../domain/customer';
 import { TOUCH, withBottomInset } from '../../theme/layout';
 import { BackupPanel } from '../backup/BackupPanel';
 import { useBackupStatus } from '../backup/useBackupStatus';
-import { activeRailItem, RAIL_ITEMS } from './railItems';
+import { activeRailItem, railNavigationTarget, RAIL_ITEMS } from './railItems';
 
 /** Demo firma adı (contract §12b, sahibi kararı 2026-10-01). */
 const COMPANY_NAME = 'Diamond Perde';
@@ -61,8 +61,9 @@ const RAIL_WHITE = {
  * teal zeminli (eski tek "Müşteriler" görünümü), diğerleri zeminsiz. Aktiflik
  * `usePathname`den; müşteri detayı "Müşteriler"i aktif tutar.
  *
- * Gezinme `router.navigate`: hedef zaten yığındaysa ona geri döner (detaydan
- * "Müşteriler"e basınca liste), değilse ekler. Zaten o adresteyken no-op.
+ * Gezinme: yığın sıfırlanır (`dismissAll` + `replace`, Fiyat contract P3
+ * madde 3); detaydan "Müşteriler"e basınca liste, "Kumaş Kataloğu"na basınca
+ * katalog tek ekran olarak durur. Zaten o adresteyken no-op.
  *
  * **Rail tepesi Tur 1b'de değişti** (contract §2 madde 5, sahibi kararı
  * 2026-09-15): "Ölçüm" başlığı KALKTI. Tek satırda logo yuvası (44x44,
@@ -117,8 +118,12 @@ export function AppRail() {
             <Pressable
               key={item.key}
               onPress={() => {
-                // Zaten o adreste: no-op. Müşteri detayındayken "Müşteriler" listeye döner.
-                if (pathname !== item.href) router.navigate(item.href);
+                // Üst düzey menü değişimi yığını sıfırlar (Fiyat contract P3 madde 3):
+                // geri tuşu önceki menünün ekranlarına değil çıkışa gider.
+                const target = railNavigationTarget(pathname, item);
+                if (target === null) return;
+                if (router.canDismiss()) router.dismissAll();
+                router.replace(target);
               }}
               accessibilityLabel={item.label}
               className={active ? 'items-start justify-center rounded-[10px] bg-primary px-3.5' : 'items-start justify-center rounded-[10px] px-3.5'}

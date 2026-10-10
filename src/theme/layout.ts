@@ -57,7 +57,21 @@ export const LAYOUT = {
    * `min`/`max` aynı oranda büyütüldü.
    */
   windowBox: { ratio: 390 / 1366, min: 270, max: 510 } satisfies RegionRule,
+  /**
+   * "Kumaş ve Fiyat" penceresi (Fiyat contract §5e): tasarımda 1060/1366
+   * (`Perde Olcu Ekrani.dc.html` satır 506); ekranın %85'ini aşmaz.
+   */
+  pricingModal: { ratio: 1060 / 1366, max: 1060 } satisfies RegionRule,
+  /** Penceredeki sağ sütun (Pile · Miktar ve Fiyat): tasarımda 330/1060. */
+  pricingModalSide: { ratio: 330 / 1060, min: 280, max: 330 } satisfies RegionRule,
 } as const;
+
+/** "Kumaş ve Fiyat" penceresi ekranın en çok bu kadarını kaplar (contract §5e). */
+export const PRICING_MODAL_MAX_WIDTH_RATIO = 0.85;
+/** Pencere yüksekliği: tasarımda 876/1024; contract tavanı %90. */
+export const PRICING_MODAL_HEIGHT_RATIO = 876 / 1024;
+/** Pencere bu genişliğin (dp) altına düşerse sağ sütun kumaş kataloğunun ALTINA iner (contract §5e: "dar ekranda"). */
+export const PRICING_MODAL_STACK_BELOW = 720;
 
 /**
  * Tuval iç boşluğu (G3, contract §7e — tasarımdan: `Perde Olcu Ekrani.dc.html`

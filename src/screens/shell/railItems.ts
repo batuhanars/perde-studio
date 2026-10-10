@@ -27,3 +27,15 @@ export function activeRailItem(pathname: string): RailItemKey | null {
   const match = RAIL_ITEMS.find((item) => item.href === `/${segment}`);
   return match === undefined ? null : match.key;
 }
+
+/**
+ * Rail öğesine basınca ne yapılır (Fiyat contract P3 madde 3): üst düzey menü
+ * değiştirmek yığını SIFIRLAR — kataloğa detaydan geçip geri basınca müşteri
+ * detayına dönülmesin. Zaten o adresteyse `null` (no-op). Aksi halde önce
+ * yığın boşaltılır (`dismissAll`), sonra hedef ilk ekranın yerine yazılır
+ * (`replace`); çağıran `canDismiss` ise yalnız yığında geri gidilecek ekran varken `dismissAll` çağırır.
+ */
+export function railNavigationTarget(pathname: string, item: Pick<RailItem, 'href'>): RailItem['href'] | null {
+  const normalized = pathname.length > 1 ? pathname.replace(/\/+$/, '') : pathname;
+  return normalized === item.href ? null : item.href;
+}

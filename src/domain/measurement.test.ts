@@ -1,5 +1,6 @@
 import {
   computeKeypadDisplay,
+  computeUnitlessKeypadDisplay,
   evaluateKeypadInput,
   evaluateKeypadInputInUnit,
   formatMeasurement,
@@ -268,5 +269,24 @@ describe('formatMeasurement', () => {
   it('ondalığı virgülle gösterir — parseNum ile ters işlem', () => {
     expect(formatMeasurement(96.5)).toBe('96,5');
     expect(parseNum(formatMeasurement(96.5))).toBe(96.5);
+  });
+});
+
+describe('computeUnitlessKeypadDisplay (birimsiz tuş takımı kipi)', () => {
+  it('boş alan "?" değil boş gösterilir, ölçü ipucu çıkmaz', () => {
+    const state = computeUnitlessKeypadDisplay({ a: '', op: null, b: '' }, null);
+    expect(state).toEqual({ text: '', isReference: true, isMissing: false, hint: '' });
+  });
+
+  it('dolu alan + boş giriş: değer virgüllü referans olarak, korunur ipucuyla', () => {
+    const state = computeUnitlessKeypadDisplay({ a: '', op: null, b: '' }, 9.7);
+    expect(state.text).toBe('9,7');
+    expect(state.isReference).toBe(true);
+    expect(state.isMissing).toBe(false);
+  });
+
+  it('yazılmış giriş gösterilir, "ölçü" ifadesi geçmez', () => {
+    expect(computeUnitlessKeypadDisplay({ a: '670', op: null, b: '' }, null).hint).toBe('');
+    expect(computeUnitlessKeypadDisplay({ a: '9', op: '+', b: '1' }, null).text).toBe('9 + 1 = 10');
   });
 });

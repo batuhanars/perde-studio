@@ -2,7 +2,10 @@ import { Pressable, View } from 'react-native';
 
 import type { Rect } from '../../../components/shared/keypadPosition';
 import { AppText } from '../../../components/ui/AppText';
-import type { Window } from '../../../domain/types';
+import { fabricLabel, type Fabric, type PleatType } from '../../../domain/catalog';
+import { pricingAmountLine, quantityUnit } from '../../../domain/pricing';
+import type { ProductLayer, Window } from '../../../domain/types';
+import { useCatalogStore } from '../../../store/catalogStore';
 import { glassOrdinal, hasMultipleGlasses, isMechanicalLayer, productLayerLabels } from '../../../domain/product';
 import { PanelSectionHeader } from './PanelSectionHeader';
 import { ProductRow } from './ProductRow';
@@ -23,6 +26,8 @@ interface ProductsSectionProps {
   onOpenProductNote: (layerId: string) => void;
   onChangeGlass: (layerId: string) => void;
   onRemoveLayer: (layerId: string) => void;
+  /** Satırdaki fiyat satırına dokununca "Kumaş ve Fiyat" penceresi (§5e). */
+  onOpenPricing: (layerId: string) => void;
 }
 
 /**
@@ -48,7 +53,10 @@ export function ProductsSection({
   onOpenProductNote,
   onChangeGlass,
   onRemoveLayer,
+  onOpenPricing,
 }: ProductsSectionProps) {
+  const fabrics = useCatalogStore((state) => state.fabrics);
+  const pleatTypes = useCatalogStore((state) => state.pleatTypes);
   const multipleGlasses = hasMultipleGlasses(win.widthSegments);
   const labels = productLayerLabels(win.productLayers);
   return (
@@ -84,6 +92,8 @@ export function ProductsSection({
             positionText={multipleGlasses && isMechanicalLayer(layer) ? glassPositionText(win, layer.segmentId) : null}
             onChangeGlass={multipleGlasses && isMechanicalLayer(layer) ? () => onChangeGlass(layer.id) : null}
             onRemove={() => onRemoveLayer(layer.id)}
+            pricing={pricingRowModel(layer, fabrics, pleatTypes)}
+            onOpenPricing={() => onOpenPricing(layer.id)}
           />
         ))}
     </View>
@@ -94,4 +104,18 @@ export function ProductsSection({
 function glassPositionText(win: Window, segmentId: string | null): string {
   const ordinal = segmentId === null ? null : glassOrdinal(win.widthSegments, segmentId);
   return ordinal === null ? '' : `Cam ${ordinal}`;
+}
+
+/** Satırın kumaş adı ve tutar satırı. Arşivli kumaş/pile de adını gösterir (F7: `fabrics`/`pleatTypes` arşivlileri de tutar). */
+function pricingRowModel(
+  layer: ProductLayer,
+  fabrics: readonly Fabric[],
+  pleatTypes: readonly PleatType[]
+): { fabricName: string | null; amountLine: string } {
+  const fabric = fabrics.find((candidate) => candidate.id === layer.pricing.fabricId);
+  const pleat = pleatTypes.find((candidate) => candidate.id === layer.pricing.pleatTypeId);
+  return {
+    fabricName: fabric === undefined ? null : fabricLabel(fabric),
+    amountLine: pricingAmountLine(layer.pricing, quantityUnit(layer.type), pleat?.name ?? null),
+  };
 }

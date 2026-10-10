@@ -66,6 +66,7 @@ export function AllowanceCard() {
           fieldRect={fieldRect}
           onSubmit={(value) => setFabricAllowance(value)}
           onClose={() => setFieldRect(null)}
+          unitSuffix="cm"
         />
       )}
     </View>

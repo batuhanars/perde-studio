@@ -3,14 +3,17 @@ import {
   buildFabricInput,
   catalogSummary,
   emptyCatalogMessage,
+  fabricColumns,
   fabricLabel,
   fabricUnitLabel,
   filterFabricsByBrand,
   formatPleatRatio,
   priceToText,
+  recentModelLine,
   recentFabrics,
   searchFabrics,
   validatePleatType,
+  variantLabel,
   type Fabric,
   type PleatType,
 } from './catalog';
@@ -199,5 +202,32 @@ describe('katalog ekranı yardımcıları (Fiyat Tur P2)', () => {
     expect(buildFabricInput({ ...base, priceText: 'abc' })).toEqual({ ok: false });
     expect(buildFabricInput({ ...base, brand: ' ', priceText: '' })).toEqual({ ok: false });
     expect(buildFabricInput({ ...base, model: '', priceText: '' })).toEqual({ ok: false });
+  });
+});
+
+describe('fabricColumns (kumaş seçicisi sütunları)', () => {
+  const list = [
+    fabric({ id: '1', brand: 'Perdino', model: 'Orix', color: 'V1' }),
+    fabric({ id: '2', brand: 'Taç', model: 'Gold', color: 'V1' }),
+    fabric({ id: '3', brand: 'Taç', model: 'Gold', color: 'V2' }),
+    fabric({ id: '4', brand: 'Taç', model: 'Linen', color: null }),
+  ];
+
+  it('marka seçili değilse yalnız markalar', () => {
+    expect(fabricColumns(list, null, null)).toEqual({ brands: ['Perdino', 'Taç'], models: [], variants: [] });
+  });
+
+  it('marka seçilince modelleri, model seçilince varyantları', () => {
+    const byBrand = fabricColumns(list, 'Taç', null);
+    expect(byBrand.models).toEqual(['Gold', 'Linen']);
+    expect(byBrand.variants).toEqual([]);
+    const byModel = fabricColumns(list, 'Taç', 'Gold');
+    expect(byModel.variants.map((f) => f.id)).toEqual(['2', '3']);
+  });
+
+  it('renksiz kayıt "—" olarak listelenir; son kullanılan kartı yalnız modeli yazar', () => {
+    expect(variantLabel(list[3])).toBe('—');
+    expect(recentModelLine(list[2])).toBe('Gold – V2');
+    expect(recentModelLine(list[3])).toBe('Linen');
   });
 });

@@ -349,3 +349,11 @@ tsc temiz, jest 724/724. PM emülatörde Kumaş Kataloğu ve Ayarlar ekranların
 1. `NumericKeypad` "birimsiz mod": `?` yerine boş, ölçü ipucu metni ve cm/mt çipleri gizli, alan birimi (`cm`, `mt`, `m²`, `TL`) sabit sonek. Kumaş Payı da bu moda geçer.
 2. `ActionMenu` `danger` satırlarında metin de kırmızı (aynı `AppText` sınıf çakışması; tek yerde düzeltilir).
 3. Rail ile üst düzey menü değiştirmek yığını sıfırlar (`dismissAll` + `replace`): katalogdan geri, müşteri detayına dönmez.
+
+### P3 notları (dev, 2026-10-10)
+- **DURDUM, S2 gerçekleşti: tuvalde güneşlik + tül etiketleri üst üste biniyor.** Tül ve her güneşlik tam genişlikte panel, etiketleri aynı `labelTop`ta ve aynı ortada ("TÜL", "GÜNEŞLİK", "GÜNEŞLİK" üst üste, okunmuyor; emülatörde tül + 2 güneşlik görüldü). Not işaretleri (`noteMarkerGeometry`, tül/güneşlik için `labelTop - GAP`) de aynı noktaya biner. Yeni çizim kararı gerektiği için dokunmadım. Karar bekleyen: etiketler dikey istiflensin mi, tuvalde numara ("GÜNEŞLİK 1/2") mı, yoksa tek etiket mi? Not: tuval etiketi `productTypeLabel` ile numarasız, panel etiketi numaralı ("Güneşlik 1").
+- Renksiz kumaş (renk `null`) renk/varyant sütununda "—" olarak listelenir (contract metni vermedi; küçük karar, PM değiştirebilir).
+- Pile çipine ikinci dokunuş seçimi kaldırır (`setLayerPleat(null)`), aksi halde pile temizlenemezdi.
+- "+ Yeni Kumaş" (pencere içinden) yalnız ürünün birimini sunar (`FabricFormBox.allowedUnits`): başka birim seçilirse kumaş F6 gereği seçilemez ve listede görünmezdi.
+- ActionMenu danger metni: `mergeTextClassName` genelinde değiştirmek riskli olduğundan yalnız ActionMenu'de inline renk (`#B3453F`).
+

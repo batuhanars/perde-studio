@@ -50,6 +50,9 @@ interface ProductRowProps {
   /** Mekanikte, 2+ camlı pencerede ⋮ menüsündeki "Camı Değiştir"; diğer durumlarda `null`. */
   onChangeGlass: (() => void) | null;
   onRemove: () => void;
+  /** Kumaş adı (seçiliyse) ve ikinci satır metni (`pricingAmountLine`); "Kumaş ve Fiyat" penceresini açar (§5e). */
+  pricing: { fabricName: string | null; amountLine: string };
+  onOpenPricing: () => void;
 }
 
 /**
@@ -60,7 +63,7 @@ interface ProductRowProps {
  * kehribar `?`. Tülün ölçüsü yok, çipi de yok. Fon satırında "Rüstik" anahtarı
  * (rüstik yalnız fonda, tülde yok).
  */
-export function ProductRow({ layer, label, editingAxis, onSelectSize, onToggleRustik, onOpenNote, positionText, onChangeGlass, onRemove }: ProductRowProps) {
+export function ProductRow({ layer, label, editingAxis, onSelectSize, onToggleRustik, onOpenNote, positionText, onChangeGlass, onRemove, pricing, onOpenPricing }: ProductRowProps) {
   // `measureInWindow` çipin KENDİ ekran konumunu verir; tuş takımı oradan konumlanır.
   // Tülün ölçüsü isteğe bağlı: boşken kehribar değil nötr (§3g-4/1).
   const tone = layer.type === 'tul' || layer.type === 'guneslik' ? 'neutral' : 'amber';
@@ -128,6 +131,33 @@ export function ProductRow({ layer, label, editingAxis, onSelectSize, onToggleRu
         </Pressable>
       </View>
 
+
+      {pricing.fabricName === null ? (
+        <Pressable
+          onPress={onOpenPricing}
+          accessibilityLabel={`${label}, kumaş ve fiyat`}
+          className="items-center justify-center rounded-[10px] border border-primary-border bg-primary-light"
+          style={{ minHeight: TOUCH.rowMin }}
+        >
+          <AppText variant="body" className="font-sans-bold text-[14.5px] text-primary">
+            Kumaş ve fiyat
+          </AppText>
+        </Pressable>
+      ) : (
+        <Pressable
+          onPress={onOpenPricing}
+          accessibilityLabel={`${label}, kumaş ve fiyat`}
+          className="justify-center rounded-[10px] border border-line-soft bg-white px-2.5 py-1"
+          style={{ minHeight: TOUCH.rowMin }}
+        >
+          <AppText variant="body" className="font-sans-semibold text-[14px] text-text-secondary" numberOfLines={1}>
+            {pricing.fabricName}
+          </AppText>
+          <AppText variant="measurement" className="font-num-semibold text-[16px] text-text" numberOfLines={1}>
+            {pricing.amountLine}
+          </AppText>
+        </Pressable>
+      )}
 
       {layer.type === 'fon' && (
         <Pressable

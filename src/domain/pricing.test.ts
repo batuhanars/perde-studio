@@ -2,6 +2,13 @@ import type { PleatType, ShopSettings } from './catalog';
 import { createFon, createGuneslik, createMechanical, createTul, emptyPricing } from './product';
 import {
   formatMoney,
+  formatMoneyAmount,
+  formatQuantityNumber,
+  missingReasonText,
+  pricingAmountLine,
+  pricingModalTitle,
+  pricingSummaryLine,
+  quantityBoxState,
   formatQuantity,
   lineTotal,
   quantityUnit,
@@ -170,5 +177,70 @@ describe('formatMoney (F11)', () => {
     expect(formatMoney(9.71 * 670)).toBe('6.505,70 TL');
     expect(formatMoney(0.5)).toBe('0,50 TL');
     expect(formatMoney(1999.999)).toBe('2.000 TL');
+  });
+});
+
+describe('formatMoneyAmount ve formatQuantityNumber', () => {
+  it('TL soneki olmadan aynı sayı biçimi', () => {
+    expect(formatMoneyAmount(670)).toBe('670');
+    expect(formatMoneyAmount(6505.7)).toBe('6.505,70');
+    expect(formatQuantityNumber(9.7)).toBe('9,70');
+    expect(formatQuantityNumber(null)).toBe('—');
+  });
+});
+
+describe('ürün satırı ve pencere özet metinleri (§5e)', () => {
+  const full = { fabricId: 'f', pleatTypeId: 'p', quantity: 9.71, quantityManual: false, unitPrice: 670 };
+
+  it('satır: pile adı başta, miktar × fiyat = tutar', () => {
+    expect(pricingAmountLine(full, 'mt', "3'lü")).toBe("3'lü · 9,71 mt × 670 = 6.505,70 TL");
+    expect(pricingAmountLine({ ...full, quantity: 9.7, quantityManual: true }, 'mt', null)).toBe('9,70 mt × 670 = 6.499 TL');
+  });
+
+  it('eksik parça "—" olur, tutar hesaplanmaz', () => {
+    expect(pricingAmountLine({ ...full, unitPrice: null }, 'm2', null)).toBe('9,71 m² × — = —');
+    expect(pricingAmountLine({ ...full, quantity: null }, 'mt', null)).toBe('— × 670 = —');
+  });
+
+  it('alt özet birim fiyatın yanında TL yazar', () => {
+    expect(pricingSummaryLine(full, 'mt')).toBe('9,71 mt × 670 TL = 6.505,70 TL');
+    expect(pricingSummaryLine({ ...full, quantity: null, unitPrice: null }, 'mt')).toBe('— × — = —');
+  });
+
+  it('başlık: etiket · oda · Pencere N', () => {
+    expect(pricingModalTitle('Güneşlik 2', 'Salon', 3)).toBe('Güneşlik 2 · Salon · Pencere 3');
+  });
+
+  it('eksik neden metinleri', () => {
+    expect(missingReasonText('width')).toBe('Genişlik girilmemiş');
+    expect(missingReasonText('pleat')).toBe('Pile seçilmemiş');
+    expect(missingReasonText('allowance')).toBe("Ayarlar'da pay girilmemiş");
+    expect(missingReasonText('height')).toBe('Yükseklik girilmemiş');
+  });
+});
+
+describe('quantityBoxState (F4)', () => {
+  it('otomatik + hesaplandı: etiket ve açıklama, sıfırlama yok', () => {
+    expect(quantityBoxState({ quantity: 9.71, quantityManual: false }, null)).toEqual({
+      showSuggestedTag: true,
+      hint: 'Pencere ölçüsünden hesaplandı · üstüne yazabilirsin',
+      showReset: false,
+    });
+  });
+
+  it('otomatik + hesaplanamadı: etiket yok, neden yazılır', () => {
+    expect(quantityBoxState({ quantity: null, quantityManual: false }, 'pleat')).toEqual({
+      showSuggestedTag: false,
+      hint: 'Pile seçilmemiş',
+      showReset: false,
+    });
+  });
+
+  it('elle: etiket ve açıklama yok, "Önerilene dön" var', () => {
+    expect(quantityBoxState({ quantity: 9.7, quantityManual: true }, null)).toEqual({
+      showSuggestedTag: false,
+      hint: null,
+      showReset: true,
+    });
   });
 });

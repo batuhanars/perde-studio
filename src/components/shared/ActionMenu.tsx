@@ -13,6 +13,8 @@ const EDGE_MARGIN = 16;
 const MENU_MIN_WIDTH = 200;
 /** Menü satırı yüksekliği (contract §7m: "her biri ≥48"). */
 const MENU_ROW_HEIGHT = 48;
+/** `danger.fg` token'ının değeri (`tailwind.config.js`). */
+const DANGER_FG = '#B3453F';
 
 export interface ActionMenuRow {
   /** Satır metni ve — ayrıca belirtilmezse — erişilebilirlik etiketi. */
@@ -113,7 +115,13 @@ export function ActionMenu({ anchorRect, rows, onClose }: ActionMenuProps) {
               style={{ minHeight: MENU_ROW_HEIGHT }}
             >
               <MaterialIcons name={row.icon} size={20} className={row.danger ? 'text-danger-fg' : 'text-text-secondary'} />
-              <AppText variant="body" className={row.danger ? 'font-sans-semibold text-danger-fg' : 'font-sans-semibold'}>
+              <AppText
+                variant="body"
+                className="font-sans-semibold"
+                // `danger` metni inline: `AppText` body varyantının `text-text`i `text-danger-fg` sınıfını eziyordu
+                // (Fiyat contract P2 notu 2). Renk `tailwind.config.js` `danger.fg` ile aynı değer.
+                style={row.danger ? { color: DANGER_FG } : undefined}
+              >
                 {row.label}
               </AppText>
             </Pressable>
