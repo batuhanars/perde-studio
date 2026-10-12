@@ -1,10 +1,14 @@
+import { useRef } from 'react';
 import { Pressable, ScrollView, View } from 'react-native';
 
+import type { Rect } from '../../components/shared/keypadPosition';
 import { AppText } from '../../components/ui/AppText';
+import { MaterialIcons } from '../../components/ui/Icon';
 import { fabricUnitLabel, type Fabric } from '../../domain/catalog';
 import { formatOrderDate } from '../../domain/order';
 import { formatMoney } from '../../domain/pricing';
 import type { FabricUnit } from '../../domain/types';
+import { TOUCH } from '../../theme/layout';
 
 /**
  * Sütun ağırlıkları (flex). Tasarımın grid'i `150 1fr 170 110 160 150`
@@ -31,6 +35,60 @@ const UNIT_BADGE: Record<FabricUnit, { bg: string; fg: string }> = {
 interface FabricTableProps {
   fabrics: Fabric[];
   onPressFabric: (fabric: Fabric) => void;
+  /** ⋮ düğmesine dokununca; menüyü çağıran açar. */
+  onOpenMenu: (fabric: Fabric, anchor: Rect) => void;
+}
+
+interface FabricRowProps {
+  fabric: Fabric;
+  onPress: () => void;
+  onOpenMenu: (anchor: Rect) => void;
+}
+
+/** Tek kumaş satırı; sonda ⋮ sütunu (başlıkta aynı genişlikte boş yer tutucu). */
+function FabricRow({ fabric, onPress, onOpenMenu }: FabricRowProps) {
+  const moreRef = useRef<View>(null);
+  const badge = UNIT_BADGE[fabric.unit];
+  return (
+    <Pressable
+      onPress={onPress}
+      accessibilityLabel={`${fabric.brand} ${fabric.model}`}
+      className="flex-row items-center gap-3 border-b border-line-softer px-[18px]"
+      style={{ minHeight: 64 }}
+    >
+      <AppText variant="body" className="font-sans-bold text-[16.5px]" style={{ flex: COLUMNS.brand }} numberOfLines={1}>
+        {fabric.brand}
+      </AppText>
+      <AppText variant="body" className="font-sans-medium text-base text-text-secondary" style={{ flex: COLUMNS.model }} numberOfLines={1}>
+        {fabric.model}
+      </AppText>
+      <AppText variant="body" className="font-sans-medium text-base text-text-muted" style={{ flex: COLUMNS.color }} numberOfLines={1}>
+        {fabric.color ?? ''}
+      </AppText>
+      <View style={{ flex: COLUMNS.unit }}>
+        <View className="self-start rounded-md px-2.5 py-1" style={{ backgroundColor: badge.bg }}>
+          <AppText variant="body" className="font-sans-bold text-[13px]" style={{ color: badge.fg }}>
+            {fabricUnitLabel(fabric.unit)}
+          </AppText>
+        </View>
+      </View>
+      <AppText variant="measurement" className="text-right font-num-bold text-[22px]" style={{ flex: COLUMNS.price }} numberOfLines={1}>
+        {fabric.unitPrice === null ? '—' : formatMoney(fabric.unitPrice)}
+      </AppText>
+      <AppText variant="measurement" className="text-right font-num-medium text-[18px] text-text-label" style={{ flex: COLUMNS.updated }} numberOfLines={1}>
+        {fabric.priceUpdatedAt === null ? '—' : formatOrderDate(fabric.priceUpdatedAt)}
+      </AppText>
+      <Pressable
+        ref={moreRef}
+        onPress={() => moreRef.current?.measureInWindow((x, y, width, height) => onOpenMenu({ x, y, width, height }))}
+        accessibilityLabel={`${fabric.brand} ${fabric.model} seçenekleri`}
+        className="items-center justify-center rounded-full"
+        style={{ width: TOUCH.rowMin, height: TOUCH.rowMin }}
+      >
+        <MaterialIcons name="more-vert" size={20} className="text-text-muted" />
+      </Pressable>
+    </Pressable>
+  );
 }
 
 /**
@@ -38,7 +96,7 @@ interface FabricTableProps {
  * metin `numberOfLines={1}` ile kısalır; yatay sayfa kaydırması yok. Satıra
  * dokununca düzenleme formu açılır (çağıran).
  */
-export function FabricTable({ fabrics, onPressFabric }: FabricTableProps) {
+export function FabricTable({ fabrics, onPressFabric, onOpenMenu }: FabricTableProps) {
   return (
     <View className="mx-6 mb-5 shrink overflow-hidden rounded-[14px] border border-line-softer bg-white">
       <View className="flex-row items-center gap-3 border-b border-line-softer bg-surface-raised px-[18px] py-3">
@@ -60,44 +118,18 @@ export function FabricTable({ fabrics, onPressFabric }: FabricTableProps) {
         <AppText variant="label" className="text-right font-sans-bold" style={{ flex: COLUMNS.updated }} numberOfLines={1}>
           Güncelleme
         </AppText>
+        <View style={{ width: TOUCH.rowMin }} />
       </View>
 
       <ScrollView style={{ flexGrow: 0 }}>
-        {fabrics.map((fabric) => {
-          const badge = UNIT_BADGE[fabric.unit];
-          return (
-            <Pressable
-              key={fabric.id}
-              onPress={() => onPressFabric(fabric)}
-              accessibilityLabel={`${fabric.brand} ${fabric.model}`}
-              className="flex-row items-center gap-3 border-b border-line-softer px-[18px]"
-              style={{ minHeight: 64 }}
-            >
-              <AppText variant="body" className="font-sans-bold text-[16.5px]" style={{ flex: COLUMNS.brand }} numberOfLines={1}>
-                {fabric.brand}
-              </AppText>
-              <AppText variant="body" className="font-sans-medium text-base text-text-secondary" style={{ flex: COLUMNS.model }} numberOfLines={1}>
-                {fabric.model}
-              </AppText>
-              <AppText variant="body" className="font-sans-medium text-base text-text-muted" style={{ flex: COLUMNS.color }} numberOfLines={1}>
-                {fabric.color ?? ''}
-              </AppText>
-              <View style={{ flex: COLUMNS.unit }}>
-                <View className="self-start rounded-md px-2.5 py-1" style={{ backgroundColor: badge.bg }}>
-                  <AppText variant="body" className="font-sans-bold text-[13px]" style={{ color: badge.fg }}>
-                    {fabricUnitLabel(fabric.unit)}
-                  </AppText>
-                </View>
-              </View>
-              <AppText variant="measurement" className="text-right font-num-bold text-[22px]" style={{ flex: COLUMNS.price }} numberOfLines={1}>
-                {fabric.unitPrice === null ? '—' : formatMoney(fabric.unitPrice)}
-              </AppText>
-              <AppText variant="measurement" className="text-right font-num-medium text-[18px] text-text-label" style={{ flex: COLUMNS.updated }} numberOfLines={1}>
-                {fabric.priceUpdatedAt === null ? '—' : formatOrderDate(fabric.priceUpdatedAt)}
-              </AppText>
-            </Pressable>
-          );
-        })}
+        {fabrics.map((fabric) => (
+          <FabricRow
+            key={fabric.id}
+            fabric={fabric}
+            onPress={() => onPressFabric(fabric)}
+            onOpenMenu={(anchor) => onOpenMenu(fabric, anchor)}
+          />
+        ))}
       </ScrollView>
     </View>
   );

@@ -35,3 +35,8 @@ Kaldırmadan kurulum; ⋮ → Düzenle / Kaldır (Vazgeç ile, kayıt silinmeden
 
 ## 5. Açık sorular: dev karar VERMEZ
 (Dev buraya yazar.)
+
+### M notları (dev, 2026-10-12)
+- Onay tek yerde: `src/screens/catalog/confirmRemoveFabric.ts` (Alert + `archiveFabric`); form `onClose` geçirerek, menü doğrudan çağırır.
+- Menü durumu `CatalogScreen`de (`menu` state, `ActionMenu`); `FabricTable` yalnız `onOpenMenu(fabric, anchor)` çağırır. Satır `FabricRow` bileşenine ayrıldı (satır başına ref gerekti).
+- ⋮ sütunu `TOUCH.rowMin` genişliğinde sabit sütun (flex sütunlar kalanı paylaşır); başlıkta aynı genişlikte boş View.

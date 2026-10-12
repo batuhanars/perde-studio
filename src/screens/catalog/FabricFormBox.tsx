@@ -1,5 +1,5 @@
 import { useEffect, useState } from 'react';
-import { Alert, Pressable, TextInput, View } from 'react-native';
+import { Pressable, TextInput, View } from 'react-native';
 
 import { FormModal } from '../../components/shared/FormModal';
 import { AppText } from '../../components/ui/AppText';
@@ -7,7 +7,6 @@ import {
   buildFabricInput,
   DUPLICATE_FABRIC_ERROR,
   findDuplicateFabric,
-  fabricLabel,
   fabricUnitLabel,
   priceToText,
   type Fabric,
@@ -16,6 +15,7 @@ import type { FabricUnit } from '../../domain/types';
 import { useCatalogStore } from '../../store/catalogStore';
 import { normalizeOptionalText } from '../../lib/text';
 import { TOUCH } from '../../theme/layout';
+import { confirmRemoveFabric } from './confirmRemoveFabric';
 
 const UNITS: readonly FabricUnit[] = ['mt', 'm2', 'adet'];
 
@@ -45,7 +45,6 @@ interface FabricFormBoxProps {
 export function FabricFormBox({ visible, fabric, onClose, onSaved, allowedUnits = UNITS }: FabricFormBoxProps) {
   const addFabric = useCatalogStore((state) => state.addFabric);
   const updateFabric = useCatalogStore((state) => state.updateFabric);
-  const archiveFabric = useCatalogStore((state) => state.archiveFabric);
 
   const [brand, setBrand] = useState('');
   const [model, setModel] = useState('');
@@ -92,21 +91,7 @@ export function FabricFormBox({ visible, fabric, onClose, onSaved, allowedUnits 
 
   function handleRemove() {
     if (fabric === null) return;
-    Alert.alert(
-      'Kumaş kataloğdan kaldırılsın mı?',
-      `${fabricLabel(fabric)} kataloğdan kalkar. Önceki siparişlerde adı görünmeye devam eder.`,
-      [
-        { text: 'Vazgeç', style: 'cancel' },
-        {
-          text: 'Kaldır',
-          style: 'destructive',
-          onPress: () => {
-            archiveFabric(fabric.id);
-            onClose();
-          },
-        },
-      ]
-    );
+    confirmRemoveFabric(fabric, onClose);
   }
 
   return (

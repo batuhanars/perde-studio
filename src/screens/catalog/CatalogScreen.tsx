@@ -1,6 +1,8 @@
 import { useState } from 'react';
 import { Pressable, ScrollView, TextInput, View } from 'react-native';
 
+import { ActionMenu } from '../../components/shared/ActionMenu';
+import type { Rect } from '../../components/shared/keypadPosition';
 import { AppText } from '../../components/ui/AppText';
 import { MaterialIcons } from '../../components/ui/Icon';
 import {
@@ -15,6 +17,7 @@ import {
 import { useCatalogStore } from '../../store/catalogStore';
 import { TOUCH } from '../../theme/layout';
 import { ScreenTopBar } from '../shell/ScreenTopBar';
+import { confirmRemoveFabric } from './confirmRemoveFabric';
 import { FabricFormBox } from './FabricFormBox';
 import { FabricTable } from './FabricTable';
 
@@ -33,6 +36,7 @@ export function CatalogScreen() {
   const [query, setQuery] = useState('');
   const [selectedBrand, setSelectedBrand] = useState<string | null>(null);
   const [form, setForm] = useState<FormState>({ kind: 'closed' });
+  const [menu, setMenu] = useState<{ fabric: Fabric; anchor: Rect } | null>(null);
 
   const activeCount = activeFabrics(allFabrics).length;
   const brands = brandsOf(allFabrics);
@@ -115,7 +119,37 @@ export function CatalogScreen() {
           </AppText>
         </View>
       ) : (
-        <FabricTable fabrics={shown} onPressFabric={(fabric) => setForm({ kind: 'edit', fabric })} />
+        <FabricTable
+          fabrics={shown}
+          onPressFabric={(fabric) => setForm({ kind: 'edit', fabric })}
+          onOpenMenu={(fabric, anchor) => setMenu({ fabric, anchor })}
+        />
+      )}
+
+      {menu !== null && (
+        <ActionMenu
+          anchorRect={menu.anchor}
+          rows={[
+            {
+              label: 'Düzenle',
+              icon: 'edit',
+              onPress: () => {
+                setMenu(null);
+                setForm({ kind: 'edit', fabric: menu.fabric });
+              },
+            },
+            {
+              label: 'Kaldır',
+              icon: 'archive',
+              danger: true,
+              onPress: () => {
+                setMenu(null);
+                confirmRemoveFabric(menu.fabric);
+              },
+            },
+          ]}
+          onClose={() => setMenu(null)}
+        />
       )}
 
       <FabricFormBox

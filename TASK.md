@@ -1030,6 +1030,6 @@ Contract: `contracts/archive/KATALOG_TABLO_CONTRACT.md`. Dev push etmez, tablete
 
 Contract: `contracts/KATALOG_MENU_CONTRACT.md`. Dev push etmez, tablete dokunmaz.
 
-- [ ] M1 kumaş satırında ⋮ (Düzenle / Kaldır), pile türleri deseniyle
-- [ ] tsc · jest · emülatör §3
+- [x] M1 kumaş satırında ⋮ (Düzenle / Kaldır), pile türleri deseniyle
+- [x] tsc · jest · emülatör §3
 - [ ] PM: SM-X210 (§4)
