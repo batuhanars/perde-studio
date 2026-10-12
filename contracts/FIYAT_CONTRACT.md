@@ -419,3 +419,17 @@ Sahibi P3'ü kağıttaki satırlarla denedi, perdecinin sonuçlarını aynen bul
 - **Küçük karar:** otomatik modda önerilen `null` iken kayıtlı miktar dolu olsa bile (örn. pay sonradan boşaltılsa) "önerilen" etiketi gösterilmez ve "Önerilene dön" yoktur (tablo 2. satır aynen). Elle modda eksik neden yoksa yalnız `Önerilen hesaplanamıyor` yazılır.
 - **C4 kısmen yapıldı, kalan için PM kararı gerek.** (1) "Son Kullanılanlar" kart genişliği: tasarımda altı kart sol sütunu eşit bölüyor (`flex:1`, aralık 10; sol sütun 1060-48-16-330 = 666) -> `PRICING_RECENT_CARD_WIDTH_RATIO` = (666-50)/6/1060 ≈ 0,097 (eski kod 0,17 idi, yani tasarımdan geniş ve yatay kaydırmalıydı; şimdi tasarım oranında, 6'dan fazla kart yine yatay kayar). (2) Kart yüksekliği: tasarımda 74 -> `PRICING_RECENT_CARD_HEIGHT_RATIO` = 74/876 (modal yüksekliğine oran, alt sınır). (3) **Dar ekranda sütun yüksekliği `screenHeight * 0.3` DEĞİŞMEDİ:** tasarımda dar/yığılmış (stacked) varyant yok, karşılığı bulunamadı; değer uydurmadım. Karar bekleyen: bu yükseklik için oran önerisi (örn. modal yüksekliğinin belli bir payı) PM'den. → PM kararı: 0,3 korundu, adlı sabit `PRICING_STACKED_COLUMNS_HEIGHT_RATIO`.
 - Emülatör: çalışan emülatör yok, `adb` yalnız fiziksel tableti (R92X70CN2AY) listeledi; tablete dokunma yasağı nedeniyle denenmedi. PM emülatörde §7/P3c adımlarını kendisi bakar.
+
+### P3c sonucu (PM denetimi + emülatör, 2026-10-12, `4c1d79a` + `e4446dc`)
+tsc temiz, jest 758/758. C1–C3 contract'a uygun; C4 kabul (kart oranları tasarımdan hesaplı, dar ekran 0,3 PM kararı). Dev'in iki küçük kararı kabul.
+**Emülatör (Perde_Tablet, release APK `e4446dc`, boş veritabanı):** pile "3-lu ×3" (adb Türkçe karakter yazamıyor), pay 20, kumaş Tac–Gold–V2 670 TL, pencere 10+297+10 = 317, tül:
+- Otomatik: `317 cm × 3 (3-lu) + 20 cm pay = 9,71 mt`, "ÖNERİLEN" etiketi, alt şerit `9,71 mt × 670 TL = 6.505,70 TL`, satır `3-lu · 9,71 mt × 670 = 6.505,70 TL`. ✓
+- Elle 9,70: `Önerilen: 317 cm × 3 (3-lu) + 20 cm pay = 9,71 mt` + "Önerilene dön", `6.499 TL`. ✓ Önerilene dön → 9,71. ✓
+- Pay 30 → satır 9,71 kaldı; pencerede `Ayarlar değişmiş · şimdiki ayarla: 317 cm × 3 (3-lu) + 30 cm pay = 9,81 mt` (2 satıra sığdı), etiket yok, "Önerilene dön" → 9,81, `6.572,70 TL`. ✓
+- Güneşlik (pay 30): pile bölümü yok, `317 cm + 30 cm pay = 3,47 mt`. ✓ Stor 120×150: `120 × 150 cm = 1,80 m²`. ✓ Pay 20'ye geri alındı.
+
+**Gözlemler (P3c'yi bloklamaz, sonraki tura aday):**
+1. "Önerilene dön" bağlantısı koyu renkte, teal değil: `AppText variant="body"` + `text-primary` sınıf çakışması (P2 notu 2'deki ActionMenu sorununun aynısı, `PricingModal.tsx` ~350). Kalıcı çözüm `AppText`'te; tek tek inline renk yamamak yerine ayrı küçük iş.
+2. Katalog aynı marka–model–renk–birimden birden çok kayda izin veriyor (emülatörde 3 adet "Tac Gold V2", ikisi fiyatsız; yarım kalan form denemelerinden). Seçicide üç ayırt edilemez "V2" satırı çıkıyor. Kural uydurmadan önce sahibine sorulur: aynı kumaş iki kez girilebilmeli mi?
+
+Sıradaki: §8 SM-X210.
