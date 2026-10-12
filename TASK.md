@@ -1023,3 +1023,13 @@ Contract: `contracts/archive/KATALOG_TABLO_CONTRACT.md`. Dev push etmez, tablete
 - [x] K1 kumaş tablosu kartı içerik kadar, dolunca içinde kayar
 - [x] tsc · jest · emülatör §2
 - [x] PM: SM-X210 (§3) (2026-10-12)
+
+---
+
+# Katalog Satır Menüsü — 2026-10-12
+
+Contract: `contracts/KATALOG_MENU_CONTRACT.md`. Dev push etmez, tablete dokunmaz.
+
+- [ ] M1 kumaş satırında ⋮ (Düzenle / Kaldır), pile türleri deseniyle
+- [ ] tsc · jest · emülatör §3
+- [ ] PM: SM-X210 (§4)
