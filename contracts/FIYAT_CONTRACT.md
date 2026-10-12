@@ -296,14 +296,60 @@ Emülatör: üç menü arasında gezinme (rail kıpırdamaz), müşteri detayın
 §5d güneşlik · §5e fiyat satırı + "Kumaş ve Fiyat" penceresi.
 Emülatör: tül + pile + kumaş → önerilen miktar ve tutar doğru; miktarı elle değiştir, genişliği değiştir → miktar sabit; "Önerilene dön"; güneşlik ×2.
 
+### Tur P3c: Miktarın formülü (sahibi isteği, 2026-10-12)
+
+**Neden:** sahibi kağıttaki satırları uygulamaya girip perdecinin sonucunu aynen buldu, ama miktardaki 20 cm'nin nereden geldiğini (Ayarlar'daki pay) bir an hatırlamadı. "Pencere ölçüsünden hesaplandı" cümlesi hesabın girdilerini göstermiyor. Usta da aynı soruyu sorar.
+
+**C1. Formül metni: yeni saf fonksiyon** (`src/domain/pricing.ts`, testli):
+
+```ts
+quantityFormula(layer, win, pleatTypes, settings): string | null
+```
+
+`suggestedQuantity` ile AYNI girdilerden kurulur; önerilen `null` ise `null`. Biçim:
+
+| Ürün | Metin |
+|---|---|
+| tül, fon | `317 cm × 3 (3'lü) + 20 cm pay = 9,71 mt` |
+| güneşlik | `370 cm + 20 cm pay = 3,90 mt` (×1 yazılmaz, pile yok) |
+| stor, jaluzi, plise | `120 × 150 cm = 1,80 m²` |
+
+- Genişlik, yükseklik ve pay `formatMeasurement` ile (virgüllü, gereksiz sıfır yok: `317`, `317,5`); katsayı aynı kuralla (`3`, `3,2`, `2,5`). Pile adı parantezde, katsayının hemen arkasında. Sonuç `formatQuantity` ile.
+- Pay `0` ise yine yazılır: `+ 0 cm pay`. (Gizlemek "pay yok" ile "pay 0" arasındaki farkı siler.)
+- Genişlik tülde ve güneşlikte `effectiveWidth` (F2): pencere toplamından geliyorsa yine tek sayı yazılır, parçalar açılmaz.
+
+**C2. Miktar kutusunun alt metni** (`quantityBoxState` genişler, testli). "Pencere ölçüsünden hesaplandı · üstüne yazabilirsin" cümlesi KALKAR:
+
+| Durum | Alt metin | "önerilen" etiketi | "Önerilene dön" |
+|---|---|---|---|
+| otomatik, önerilen = kayıtlı miktar | formül (C1) | var | yok |
+| otomatik, önerilen `null` | bugünkü neden metni ("Pile seçilmemiş" …) | yok | yok |
+| otomatik, önerilen ≠ kayıtlı miktar | `Ayarlar değişmiş · şimdiki ayarla: <formül>` | **yok** | **var** |
+| elle, önerilen var | `Önerilen: <formül>` | yok | var |
+| elle, önerilen `null` | `Önerilen hesaplanamıyor · <neden metni>` | yok | var |
+
+- **Üçüncü satır neden var:** F4 gereği pay ya da katsayı değişince otomatik katman yeniden hesaplanmaz. Formül bugünkü ayardan kurulursa kayıtlı 9,71'in altına `+ 30 cm pay = 9,81` yazıp yalan söyler. Bu durumda formül yalnız "şimdiki ayar" olarak gösterilir, kayıtlı miktar değişmez (F4 bozulmaz), usta isterse "Önerilene dön" ile alır.
+- Karşılaştırma: `Math.abs(önerilen − kayıtlı) < 1e-9` (aynı hesaptan gelir, SQLite REAL gidiş-dönüşü kayıpsız; yine de doğrudan `===` yazılmaz).
+- "Önerilene dön" otomatik modda da aynı eylem: `resetLayerQuantity` (otomatiğe yazar, yeniden hesaplar). Yeni eylem yazılmaz.
+- Alt metin en çok 2 satır, sığmazsa kısaltılır; pencere yüksekliği büyümez.
+
+**C3. Ürün satırına formül KONMAZ.** `3'lü · 9,71 mt × 670 = 6.505,70 TL` olduğu gibi kalır (dar panelde zaten sınırda).
+
+**C4. Denetim bulgusu (Kural 7/8):** `PricingModal.tsx`'teki kaynaksız sayılar: "Son Kullanılanlar" kart genişliği `boxWidth * 0.17`, kart yüksekliği `TOUCH.rowMax + 22`, dar ekranda sütun yüksekliği `screenHeight * 0.3`. Değer `design/dc/Perde Olcu Ekrani.dc.html` "Perde Ekle" modalından ORAN olarak alınır, `theme/layout.ts`'e adlı sabit + kaynak yorumu olarak taşınır. Tasarımda karşılığı yoksa dev değer uydurmaz: durur, bu bölüme yazar, PM'e döner.
+
+**Testler:** C1 için üç ürün tipi + pay `0` + ondalıklı katsayı + `null` girdiler; C2 tablosunun beş satırı (üçüncü satır: katman pay 20 ile otomatik hesaplanmış, ayar 30 → metin "Ayarlar değişmiş", kayıtlı miktar 9,71 kalır, reset sonrası 9,81).
+
+**Emülatör:** pay 20 ile 317 cm tül + 3'lü → alt metin `317 cm × 3 (3'lü) + 20 cm pay = 9,71 mt`. Miktarı 9,70 yap → `Önerilen: …` + "Önerilene dön". Önerilene dön → Ayarlar'da payı 30 yap → pencereye dön → "Ayarlar değişmiş · şimdiki ayarla: … = 9,81 mt", satırda hâlâ 9,71 → "Önerilene dön" → 9,81. Payı 20'ye geri al. Güneşlik ve stor formülü birer kez.
+
 ---
 
-## 8. PM cihaz doğrulaması (P3 sonrası, SM-X210, release APK)
+## 8. PM cihaz doğrulaması (P3c sonrası, SM-X210, release APK)
 
 1. Güncelleme kurulumu: mevcut verili tablete yeni APK (kaldırmadan). Müşteriler, ölçüler, notlar yerinde; yeni menüler görünür.
 2. Ayarlar: pile türleri "3'lü ×3", "Pilesiz ×1" ve pay 20 girilir. Kapat-aç sonrası yerinde.
 3. Katalog: 3 kumaş (biri `m²`). Arama Türkçe harfle; marka çipi süzer.
-4. Kağıttan satır: 317 cm tül, "3'lü", Taç Gold V2 670 TL → `9,71 mt × 670 = 6.505,70 TL`. Miktarı 9,70 yap → 6.499 TL. Genişliği değiştir → miktar 9,70 kalır. "Önerilene dön".
+4. Kağıttan satır: 317 cm tül, "3'lü", Taç Gold V2 670 TL → `9,71 mt × 670 = 6.505,70 TL`. Miktar kutusunun altında `317 cm × 3 (3'lü) + 20 cm pay = 9,71 mt` (P3c). Miktarı 9,70 yap → 6.499 TL, altında `Önerilen: …`. Genişliği değiştir → miktar 9,70 kalır. "Önerilene dön".
+4b. Ayar değişikliği (P3c, F4): pay 30 → aynı satır 9,71 kalır, pencerede "Ayarlar değişmiş · şimdiki ayarla: … = 9,81 mt" → "Önerilene dön" → 9,81. Pay 20'ye geri.
 5. Güneşlik iki adet, 370 ve 325 → 3,90 ve 3,45 mt. Tuvalde ikisi de okunur.
 6. Stor 120 × 150 + m² kumaş → 1,80 m².
 7. Yedek Al → kaldır-kur → Geri Yükle: katalog, pile, pay, fiyatlı satırlar geri gelir.
@@ -360,4 +406,10 @@ tsc temiz, jest 724/724. PM emülatörde Kumaş Kataloğu ve Ayarlar ekranların
 ### S2 cevabı (PM, 2026-10-10) ve uygulaması (dev)
 Tül + her güneşlik tek DİKEY etiket sütununda (yatayda bugünkü gibi ortalı), sıra: tül, sonra güneşlikler panel sırasıyla. Tuval etiketi panel etiketiyle aynı (`productLayerLabels`: "TÜL", "GÜNEŞLİK 1", "GÜNEŞLİK 2"; tek güneşlik "GÜNEŞLİK"). Satır aralığı = `LABEL_HEIGHT_DP × 1,15` (mevcut bir aralık sabiti yoktu, `LABEL_LINE_PITCH_RATIO`). Sütun bugünkü `tulLabelTop` satırının ortasına ortalanır; gövde altını aşacaksa yukarı kayar (mekanik hizasının üstüne çıkabilir, etiket gizlenmez). Tek tül/tek güneşlik: konum bugünkü (testli).
 Sapma (dev): satır aralığı (18,4dp) işaret çapından (22dp) küçük olduğu için işaretler ilk satırda etiketin üstünde (bugünkü kural), sonraki satırlarda KENDİ etiketinin yanında: tek satır sağında, çift satır solunda. Aksi halde işaret bir önceki etiketin metnine ya da alttaki işarete biniyordu.
+
+### P3 / P3b sonucu (PM denetimi, 2026-10-12, `9e84bf4` + `29ae1cc`)
+tsc temiz, jest 746/746 (P2 sonunda 724). Fiyat = miktar × birim fiyat, ara yuvarlama yok; boş girdi `null`; pay ve katsayı yalnız ayardan. P2'den gelen üç madde (birimsiz keypad + Kumaş Payı, ActionMenu danger metni, rail yığın sıfırlama) tamam, `railNavigationTarget` testli.
+Kabul edilen dev kararları: S2 işaret sapması (satır 2+ etiket yanında); renksiz kumaş "—"; pile çipine ikinci dokunuş seçimi kaldırır; pencereden "+ Yeni Kumaş" yalnız ürünün birimi; ActionMenu'de inline `#B3453F`.
+Bulgu: `PricingModal.tsx`'te üç kaynaksız sayı → P3c/C4.
+Sahibi P3'ü kağıttaki satırlarla denedi, perdecinin sonuçlarını aynen buldu; payın görünmemesi üzerine P3c açıldı (§7). Cihaz doğrulaması (§8) P3c'den sonra.
 
