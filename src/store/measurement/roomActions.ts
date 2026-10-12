@@ -127,6 +127,12 @@ export function createRoomActions({ set, get }: StoreContext): Pick<
     commitEditingRoomName: () => {
       const { editingRoomId, editingRoomDraft } = get();
       if (editingRoomId === null) return; // zaten kapalı: no-op — klavyeyi de indirmeye gerek yok
+      // Kilitliyse (L-b) ad yazılmaz; açık düzenleme yine de kapanır, taslak atılır.
+      if (isSelectedOrderLocked(get())) {
+        set({ editingRoomId: null, editingRoomDraft: '', editingRoomSelectAll: false });
+        Keyboard.dismiss();
+        return;
+      }
       // `renameRoom` zaten normalize + boş-ad reddi kuralını uyguluyor (§7b) —
       // burada tekrarlanmıyor (DRY), tek kaynak `renameRoom`.
       get().renameRoom(editingRoomId, editingRoomDraft);

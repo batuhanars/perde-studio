@@ -2,9 +2,10 @@ import { useRef, useState } from 'react';
 import { Pressable, View } from 'react-native';
 
 import type { Rect } from '../../components/shared/keypadPosition';
+import { confirmLockOrder, confirmUnlockOrder } from '../../components/shared/confirmOrderLock';
 import { NumericKeypad } from '../../components/shared/NumericKeypad';
 import { AppText } from '../../components/ui/AppText';
-import type { Order } from '../../domain/order';
+import { isOrderLocked, type Order } from '../../domain/order';
 import { orderMoney } from '../../domain/orderSummary';
 import { formatMoney } from '../../domain/pricing';
 import { useMeasurementStore } from '../../store/measurementStore';
@@ -79,8 +80,14 @@ function EditRow({
  * (`unitSuffix="TL"`) açar; "Sil" alanı boşaltır (`null`, `0` değil).
  * `null` iskonto/kapora `—` gösterilir, hesapta 0 sayılır. Negatif sonuçlar
  * olduğu gibi gösterilir.
+ *
+ * **Kilit (Sipariş Kilit L-c/L-d/L-e):** Kalan'ın altında "Siparişi Kilitle"
+ * (birincil; eksik varsa onaylı) ya da kilitliyken "Siparişi Düzenlemeye Aç"
+ * (ikincil; onaylı). Kilitliyken İskonto düzenlenemez (değer görünür), Alınan
+ * Kapora açık kalır (sahibi kararı).
  */
 export function MoneyCard({ order }: { order: Order }) {
+  const locked = isOrderLocked(order);
   const setOrderDiscount = useMeasurementStore((state) => state.setOrderDiscount);
   const setOrderDeposit = useMeasurementStore((state) => state.setOrderDeposit);
   const money = orderMoney(order);
@@ -105,7 +112,11 @@ export function MoneyCard({ order }: { order: Order }) {
       </AppText>
 
       <ReadRow label="Liste Toplamı" value={formatMoney(money.listTotal)} tone="plain" />
-      <EditRow label="İskonto" value={discountText} onPress={() => openKeypad('discount')} rowRef={discountRef} />
+      {locked ? (
+        <ReadRow label="İskonto" value={discountText} tone="plain" />
+      ) : (
+        <EditRow label="İskonto" value={discountText} onPress={() => openKeypad('discount')} rowRef={discountRef} />
+      )}
       <ReadRow label="Anlaşılan Tutar" value={formatMoney(money.agreed)} tone="accent" />
       <ReadRow label="Aksesuar (iskonto dışı)" value={formatMoney(money.accessories)} tone="plain" />
       <ReadRow label="Genel Toplam" value={formatMoney(money.grandTotal)} tone="accent" />
@@ -124,6 +135,30 @@ export function MoneyCard({ order }: { order: Order }) {
           {formatMoney(money.remaining)}
         </AppText>
       </View>
+
+      {locked ? (
+        <Pressable
+          onPress={() => confirmUnlockOrder(order.id)}
+          accessibilityLabel="Siparişi Düzenlemeye Aç"
+          className="mt-3 items-center justify-center rounded-xl border border-line-strong bg-white"
+          style={{ minHeight: TOUCH.buttonMin }}
+        >
+          <AppText variant="body" className="font-sans-bold text-base text-text-secondary">
+            Siparişi Düzenlemeye Aç
+          </AppText>
+        </Pressable>
+      ) : (
+        <Pressable
+          onPress={() => confirmLockOrder(order)}
+          accessibilityLabel="Siparişi Kilitle"
+          className="mt-3 items-center justify-center rounded-xl bg-primary"
+          style={{ minHeight: TOUCH.buttonMin }}
+        >
+          <AppText variant="body" className="font-sans-bold text-base text-white">
+            Siparişi Kilitle
+          </AppText>
+        </Pressable>
+      )}
 
       {keypad !== null && (
         <NumericKeypad

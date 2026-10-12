@@ -181,6 +181,25 @@ describe('kilitliyken store koruması (L-b)', () => {
   });
 });
 
+describe('oda adı düzenleme taslağı kilitten sonra (PM L2 maddesi 1)', () => {
+  it('commitEditingRoomName kilitliyken adı yazmaz, düzenlemeyi kapatır', () => {
+    const roomId = room().id;
+    const originalName = room().name;
+    ms().beginEditingRoomName(roomId, false);
+    ms().setEditingRoomDraft('Yeni Ad');
+    expect(ms().editingRoomId).toBe(roomId);
+
+    ms().lockOrder(orderId, T0);
+    const before = snapshot();
+    ms().commitEditingRoomName();
+
+    expect(room().name).toBe(originalName);
+    expect(ms().editingRoomId).toBeNull();
+    expect(ms().editingRoomDraft).toBe('');
+    expect(snapshot()).toEqual(before);
+  });
+});
+
 describe('kilit açılınca eylemler geri gelir', () => {
   it('aynı eylemler yeniden çalışır', () => {
     ms().lockOrder(orderId, T0);

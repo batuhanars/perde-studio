@@ -128,7 +128,7 @@ export function OrderTable({ orders, onPressOrder, onArchiveOrder }: OrderTableP
             {orderSummary(order)}
           </AppText>
           <View style={{ width: ORDER_STATUS_COLUMN_WIDTH }}>
-            <OrderStatusBadge status={order.status} />
+            <OrderStatusBadge order={order} />
           </View>
           <OrderMoreButton
             orderLabel={`Sipariş ${formatOrderNumber(order.number)}`}

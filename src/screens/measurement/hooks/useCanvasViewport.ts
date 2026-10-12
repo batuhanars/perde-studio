@@ -72,6 +72,8 @@ interface UseCanvasViewportOptions {
   viewOriginRef: MutableRefObject<CanvasPoint>;
   /** Sürükleme bitince (eşik aşıldıysa) çağrılır — `measurementStore.moveWindow`. */
   onMoveWindow: (windowId: string, position: CanvasPoint) => void;
+  /** Salt okunur (kilitli sipariş): seçili pencereyi sürükleme kapalı, yalnız kaydırma/zoom (L2). */
+  windowDragDisabled?: boolean;
 }
 
 /**
@@ -131,6 +133,7 @@ export function useCanvasViewport({
   padding,
   viewOriginRef,
   onMoveWindow,
+  windowDragDisabled = false,
 }: UseCanvasViewportOptions) {
   // Gerçek değerler ref'te: `Animated.Value`den senkron okuma yok, ama
   // hesaplar (odaklı zoom, sığdır, jest ayrımı) anlık değere ihtiyaç duyuyor.
@@ -170,6 +173,8 @@ export function useCanvasViewport({
   selectedWindowIdRef.current = selectedWindowId;
   const boxWidthRef = useRef(boxWidth);
   boxWidthRef.current = boxWidth;
+  const windowDragDisabledRef = useRef(windowDragDisabled);
+  windowDragDisabledRef.current = windowDragDisabled;
   const paddingRef = useRef(padding);
   paddingRef.current = padding;
 
@@ -250,7 +255,7 @@ export function useCanvasViewport({
                   selectedId
                 )
               : null;
-          modeRef.current = hitId !== null && hitId === selectedId ? 'windowDrag' : 'pan';
+          modeRef.current = hitId !== null && hitId === selectedId && !windowDragDisabledRef.current ? 'windowDrag' : 'pan';
           return true;
         },
         onPanResponderGrant: (event) => {

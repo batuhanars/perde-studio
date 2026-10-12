@@ -1468,11 +1468,11 @@ Contract: `contracts/SIPARIS_KILIT_CONTRACT.md`. Her turda: tsc temiz · jest ge
 
 ## Tur L2: Ekran (contract L-c, L-d, L-e)
 
-- [ ] Özet: Siparişi Kilitle (eksik onayı) / Siparişi Düzenlemeye Aç (onaylı), yeşil şerit
-- [ ] Özet kilitliyken iskonto + aksesuar kilitli, kapora + teslim tarihi açık
-- [ ] Ölçü ekranı salt okunur + şerit + üst düğme "Sipariş Özeti"
-- [ ] Rozet "Tamamlandı"
-- [ ] Emülatör §6/L2
+- [x] Özet: Siparişi Kilitle (eksik onayı) / Siparişi Düzenlemeye Aç (onaylı), yeşil şerit
+- [x] Özet kilitliyken iskonto + aksesuar kilitli, kapora + teslim tarihi açık
+- [x] Ölçü ekranı salt okunur + şerit + üst düğme "Sipariş Özeti"
+- [x] Rozet "Tamamlandı"
+- [x] Emülatör §6/L2
 
 ## Bitiş — PM cihazda (contract §7)
 

@@ -4,6 +4,7 @@ import { AppText } from '../../../components/ui/AppText';
 import { MaterialIcons } from '../../../components/ui/Icon';
 import { useMeasurementStore } from '../../../store/measurementStore';
 import { CANVAS_HEADER_HANDLE_CLEARANCE } from '../../../theme/layout';
+import { useReadOnly } from '../readOnlyContext';
 
 /** Şerit yüksekliği (tasarım satır 81: `height:64px`). */
 const HEADER_HEIGHT = 64;
@@ -37,6 +38,7 @@ interface CanvasHeaderProps {
  * kullanıcıya söylüyor.
  */
 export function CanvasHeader({ onAddWindow, roomListOpen, propertiesPanelOpen }: CanvasHeaderProps) {
+  const readOnly = useReadOnly();
   const undo = useMeasurementStore((state) => state.undo);
   const redo = useMeasurementStore((state) => state.redo);
   // Düğmelerin etkinliği SEÇİLİ ODANIN yığınından okunur (G10b, contract
@@ -62,22 +64,31 @@ export function CanvasHeader({ onAddWindow, roomListOpen, propertiesPanelOpen }:
       className="flex-row items-center justify-between border-b border-line-soft bg-surface-raised"
       style={{ height: HEADER_HEIGHT, paddingLeft, paddingRight }}
     >
-      <Pressable
-        onPress={onAddWindow}
-        className="flex-row items-center gap-2 rounded-xl bg-primary px-[22px]"
-        style={{ height: BUTTON_SIZE }}
-      >
-        <MaterialIcons name="add" size={23} className="text-white" />
-        <AppText variant="body" className="font-sans-bold text-[17px] text-white">
-          Pencere Ekle
-        </AppText>
-      </Pressable>
+      {/* Salt okunur (kilitli sipariş): ekleme ve geri/ileri al yok, yalnız "Ölçüler cm" kalır (L2). */}
+      {readOnly ? (
+        <View />
+      ) : (
+        <Pressable
+          onPress={onAddWindow}
+          className="flex-row items-center gap-2 rounded-xl bg-primary px-[22px]"
+          style={{ height: BUTTON_SIZE }}
+        >
+          <MaterialIcons name="add" size={23} className="text-white" />
+          <AppText variant="body" className="font-sans-bold text-[17px] text-white">
+            Pencere Ekle
+          </AppText>
+        </Pressable>
+      )}
 
       <View className="flex-row items-center gap-2.5">
-        <HistoryButton icon="undo" label="Geri Al" enabled={canUndo} onPress={undo} />
-        <HistoryButton icon="redo" label="İleri Al" enabled={canRedo} onPress={redo} />
+        {!readOnly && (
+          <>
+            <HistoryButton icon="undo" label="Geri Al" enabled={canUndo} onPress={undo} />
+            <HistoryButton icon="redo" label="İleri Al" enabled={canRedo} onPress={redo} />
 
-        <View className="mx-1 bg-line" style={{ width: 1, height: DIVIDER_HEIGHT }} />
+            <View className="mx-1 bg-line" style={{ width: 1, height: DIVIDER_HEIGHT }} />
+          </>
+        )}
 
         <AppText variant="body" className="font-sans-semibold text-sm text-text-muted">
           Ölçüler cm

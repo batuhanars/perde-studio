@@ -6,6 +6,7 @@ import { formatOrderNumber } from '../../../domain/order';
 import { useCustomerStore } from '../../../store/customerStore';
 import { useMeasurementStore } from '../../../store/measurementStore';
 import { TOUCH } from '../../../theme/layout';
+import { useReadOnly } from '../readOnlyContext';
 import { MissingSummary } from './MissingSummary';
 
 /** Şerit yüksekliği (tasarım satır 35-52: `height:68px`, contract §7m G10d). */
@@ -43,10 +44,12 @@ interface TopBarProps {
  *
  * **Sağ blok:** "N ölçü eksik" hapı (`MissingSummary`, seçili oda varken
  * görünür) + birincil "Siparişi Tamamla" düğmesi (Sipariş Özeti Ö6; siparişte
- * hiç oda yokken de görünür). Düğme bu turda yalnız özeti açar, sipariş
- * durumunu değiştirmez (kilitleme ayrı tur).
+ * hiç oda yokken de görünür). Düğme yalnız özeti açar, sipariş durumunu
+ * değiştirmez (kilitleme özette). Kilitliyken (L2) aynı yere "Sipariş Özeti".
  */
 export function TopBar({ onBack, onComplete }: TopBarProps) {
+  const readOnly = useReadOnly();
+  const completeLabel = readOnly ? 'Sipariş Özeti' : 'Siparişi Tamamla';
   // `.find()` eşleşen öğenin kendi referansını döner (ya da `null`) — yeni
   // dizi/obje üretmiyor, contract §7c-4'ün sonsuz render dersi burada da geçerli.
   const order = useMeasurementStore(
@@ -86,7 +89,7 @@ export function TopBar({ onBack, onComplete }: TopBarProps) {
         {selectedRoom !== null && <MissingSummary />}
         <Pressable
           onPress={onComplete}
-          accessibilityLabel="Siparişi Tamamla"
+          accessibilityLabel={completeLabel}
           className="items-center justify-center rounded-xl bg-primary px-5"
           style={{
             minHeight: TOUCH.buttonMin,
@@ -98,7 +101,7 @@ export function TopBar({ onBack, onComplete }: TopBarProps) {
           }}
         >
           <AppText variant="body" className="font-sans-bold text-[16px] text-white">
-            Siparişi Tamamla
+            {completeLabel}
           </AppText>
         </Pressable>
       </View>

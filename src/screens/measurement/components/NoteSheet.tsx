@@ -7,6 +7,7 @@ import type { NoteTarget } from '../../../domain/types';
 import { useMeasurementStore } from '../../../store/measurementStore';
 import { clampWidth, LAYOUT, TOUCH } from '../../../theme/layout';
 import { useInlineTextEdit } from '../hooks/useInlineTextEdit';
+import { useReadOnly } from '../readOnlyContext';
 
 /**
  * Not penceresi (Ölçü Modeli v2 §3h) — pencere, parça ve ürün notları için TEK
@@ -52,6 +53,7 @@ interface NoteSheetContentProps {
 }
 
 function NoteSheetContent({ windowId, target, label, note }: NoteSheetContentProps) {
+  const readOnly = useReadOnly();
   const setNote = useMeasurementStore((state) => state.setNote);
   const closeNote = useMeasurementStore((state) => state.closeNote);
   const { width: screenWidth } = useWindowDimensions();
@@ -59,7 +61,7 @@ function NoteSheetContent({ windowId, target, label, note }: NoteSheetContentPro
   const [draft, setDraft] = useState(note ?? '');
   // Odak mekaniği oda adı düzenlemesinin (G10i-2/G10l-1) aynısı: native
   // `EditText` gerçek boyutuna kavuşunca, bir çerçeve sonra `focus()`.
-  const { inputRef, handleInputLayout } = useInlineTextEdit({ editing: true });
+  const { inputRef, handleInputLayout } = useInlineTextEdit({ editing: !readOnly });
 
   function handleSave() {
     // Normalizasyon (boş → null) ve "değişmedi → geçmişe girmez" `setNote`te.
@@ -83,20 +85,29 @@ function NoteSheetContent({ windowId, target, label, note }: NoteSheetContentPro
           </View>
 
           <View className="gap-4 p-5">
-            <TextInput
-              ref={inputRef}
-              value={draft}
-              onChangeText={setDraft}
-              onLayout={handleInputLayout}
-              multiline
-              textAlignVertical="top"
-              placeholder="Not yaz"
-              className="rounded-xl border border-line-soft bg-white px-3.5 py-3 font-sans-medium text-base text-text"
-              style={{ minHeight: 120, maxHeight: 220 }}
-            />
+            {readOnly ? (
+              // Salt okunur (kilitli sipariş): not yalnız gösterilir, düzenleme alanı açılmaz (L2).
+              <View className="rounded-xl border border-line-soft bg-white px-3.5 py-3" style={{ minHeight: 120 }}>
+                <AppText variant="body" className="font-sans-medium text-base text-text">
+                  {note ?? ''}
+                </AppText>
+              </View>
+            ) : (
+              <TextInput
+                ref={inputRef}
+                value={draft}
+                onChangeText={setDraft}
+                onLayout={handleInputLayout}
+                multiline
+                textAlignVertical="top"
+                placeholder="Not yaz"
+                className="rounded-xl border border-line-soft bg-white px-3.5 py-3 font-sans-medium text-base text-text"
+                style={{ minHeight: 120, maxHeight: 220 }}
+              />
+            )}
 
             <View className="flex-row gap-3">
-              {note !== null && (
+              {!readOnly && note !== null && (
                 <Pressable
                   onPress={handleDelete}
                   accessibilityLabel="Notu Sil"
@@ -114,18 +125,20 @@ function NoteSheetContent({ windowId, target, label, note }: NoteSheetContentPro
                 style={{ minHeight: TOUCH.buttonMin }}
               >
                 <AppText variant="body" className="font-sans-bold text-base text-text-secondary">
-                  Vazgeç
+                  {readOnly ? 'Kapat' : 'Vazgeç'}
                 </AppText>
               </Pressable>
-              <Pressable
-                onPress={handleSave}
-                className="flex-1 items-center justify-center rounded-[10px] bg-primary"
-                style={{ minHeight: TOUCH.buttonMin }}
-              >
-                <AppText variant="body" className="font-sans-bold text-base text-white">
-                  Kaydet
-                </AppText>
-              </Pressable>
+              {!readOnly && (
+                <Pressable
+                  onPress={handleSave}
+                  className="flex-1 items-center justify-center rounded-[10px] bg-primary"
+                  style={{ minHeight: TOUCH.buttonMin }}
+                >
+                  <AppText variant="body" className="font-sans-bold text-base text-white">
+                    Kaydet
+                  </AppText>
+                </Pressable>
+              )}
             </View>
           </View>
         </View>

@@ -10,6 +10,7 @@ import { windowCountLabel } from '../../../domain/window';
 import { useMeasurementStore } from '../../../store/measurementStore';
 import { TOUCH } from '../../../theme/layout';
 import { useInlineTextEdit } from '../hooks/useInlineTextEdit';
+import { useReadOnly } from '../readOnlyContext';
 
 interface RoomRowProps {
   room: Room;
@@ -65,6 +66,7 @@ interface RoomRowProps {
  * İkon `@expo/vector-icons`'ın `MaterialIcons` ailesinden (contract §4b).
  */
 export function RoomRow({ room, selected, onSelect, focusRoomId, onFocusHandled, onRequestCloseOverlays }: RoomRowProps) {
+  const readOnly = useReadOnly();
   const removeRoom = useMeasurementStore((state) => state.removeRoom);
   const editingRoomId = useMeasurementStore((state) => state.editingRoomId);
   const editingRoomDraft = useMeasurementStore((state) => state.editingRoomDraft);
@@ -209,7 +211,7 @@ export function RoomRow({ room, selected, onSelect, focusRoomId, onFocusHandled,
         </AppText>
       </View>
 
-      {!editing && (
+      {!editing && !readOnly && (
         <Pressable
           ref={moreButtonRef}
           onPress={handleMorePress}

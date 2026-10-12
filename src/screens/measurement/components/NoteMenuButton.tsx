@@ -7,6 +7,7 @@ import { MaterialIcons } from '../../../components/ui/Icon';
 import { noteMenuLabel } from '../../../domain/note';
 import { useMeasurementStore } from '../../../store/measurementStore';
 import { TOUCH } from '../../../theme/layout';
+import { useReadOnly } from '../readOnlyContext';
 
 interface NoteMenuButtonProps {
   /** Hedefin mevcut notu — madde "Not Ekle" / "Notu Düzenle" olsun diye. */
@@ -27,6 +28,7 @@ interface NoteMenuButtonProps {
  * yüzden önce menünün kapanmasını bekler.
  */
 export function NoteMenuButton({ note, onOpenNote, accessibilityLabel, extraRows = [] }: NoteMenuButtonProps) {
+  const readOnly = useReadOnly();
   const commitEditingRoomName = useMeasurementStore((state) => state.commitEditingRoomName);
   const buttonRef = useRef<View>(null);
   const [anchor, setAnchor] = useState<Rect | null>(null);
@@ -34,6 +36,11 @@ export function NoteMenuButton({ note, onOpenNote, accessibilityLabel, extraRows
   function handlePress() {
     // Açık oda adı düzenlemesi kapanır (G10l-2, tek çıkış noktası).
     commitEditingRoomName();
+    // Salt okunur (kilitli sipariş): menü yok, not varsa doğrudan gösterilir (L2).
+    if (readOnly) {
+      onOpenNote();
+      return;
+    }
     buttonRef.current?.measureInWindow((x, y, width, height) => setAnchor({ x, y, width, height }));
   }
 
@@ -41,6 +48,9 @@ export function NoteMenuButton({ note, onOpenNote, accessibilityLabel, extraRows
     setAnchor(null);
     requestAnimationFrame(onOpenNote);
   }
+
+  // Salt okunur ve not yok: gösterecek bir şey yok, düğme hiç çizilmez (L2).
+  if (readOnly && note === null) return null;
 
   return (
     <>

@@ -3,6 +3,7 @@ import { Pressable, View } from 'react-native';
 import { AppText } from '../../../components/ui/AppText';
 import { formatMeasurement, segmentLabel, totalWidth } from '../../../domain/measurement';
 import type { SegmentKind, Window } from '../../../domain/types';
+import { useReadOnly } from '../readOnlyContext';
 import { missingWidthCount, missingWidthText } from './panelSections';
 import { PanelSectionHeader } from './PanelSectionHeader';
 import { WidthSegmentRow } from './WidthSegmentRow';
@@ -47,6 +48,7 @@ export function WidthSegmentsSection({
   onMoveSegmentUp,
   onMoveSegmentDown,
 }: WidthSegmentsSectionProps) {
+  const readOnly = useReadOnly();
   const total = totalWidth(win.widthSegments);
 
   return (
@@ -61,20 +63,22 @@ export function WidthSegmentsSection({
         accessibilityLabels={{ open: 'Parçaları gizle', closed: 'Parçaları göster' }}
       />
 
-      <View className="flex-row gap-2">
-        {ADD_BUTTONS.map(({ kind, label }) => (
-          <Pressable
-            key={kind}
-            onPress={() => onAddSegment(kind)}
-            className="flex-1 items-center justify-center rounded-[10px] border-[1.5px] border-dashed border-dashed-line bg-white"
-            style={{ height: 40 }}
-          >
-            <AppText variant="body" className="font-sans-semibold text-[15px] text-text-secondary">
-              {label}
-            </AppText>
-          </Pressable>
-        ))}
-      </View>
+      {!readOnly && (
+        <View className="flex-row gap-2">
+          {ADD_BUTTONS.map(({ kind, label }) => (
+            <Pressable
+              key={kind}
+              onPress={() => onAddSegment(kind)}
+              className="flex-1 items-center justify-center rounded-[10px] border-[1.5px] border-dashed border-dashed-line bg-white"
+              style={{ height: 40 }}
+            >
+              <AppText variant="body" className="font-sans-semibold text-[15px] text-text-secondary">
+                {label}
+              </AppText>
+            </Pressable>
+          ))}
+        </View>
+      )}
 
       <View
         className="flex-row items-center justify-between rounded-[10px] border border-primary-border bg-primary-light px-3.5"

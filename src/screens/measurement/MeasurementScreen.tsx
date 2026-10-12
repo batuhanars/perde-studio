@@ -2,7 +2,11 @@ import { useRouter } from 'expo-router';
 import { useEffect, useRef, useState } from 'react';
 import { type LayoutChangeEvent, View } from 'react-native';
 
+import { confirmUnlockOrder } from '../../components/shared/confirmOrderLock';
+import { LockedStrip } from '../../components/shared/LockedStrip';
+import { lockedLabel } from '../../domain/order';
 import { useMeasurementStore } from '../../store/measurementStore';
+import { isSelectedOrderLocked } from '../../store/measurement/roomTree';
 import { clampWidth, LAYOUT } from '../../theme/layout';
 import { CanvasContent } from './components/CanvasContent';
 import { CanvasHeader } from './components/CanvasHeader';
@@ -11,6 +15,7 @@ import { EmptyCanvasState } from './components/EmptyCanvasState';
 import { PanelHandle } from './components/PanelHandle';
 import { PropertiesPanel } from './components/PropertiesPanel';
 import { RoomList } from './components/RoomList';
+import { ReadOnlyContext } from './readOnlyContext';
 import { TopBar } from './components/TopBar';
 
 /**
@@ -79,6 +84,13 @@ import { TopBar } from './components/TopBar';
  * measurement.tsx`in `selectedOrder` koruması, contract §8) —
  * bu yüzden burada ayrıca bir "sipariş yoksa aç" savunması yok.
  *
+ * **Salt okunur (Sipariş Kilit L2, contract L-e).** Seçili sipariş kilitliyse
+ * `readOnly` (`isSelectedOrderLocked`, TEK yerde burada türer) `ReadOnlyContext`
+ * ile ağaca bir kez verilir; tuval, oda listesi, panel ve not penceresi buna
+ * bakıp ekleme/silme/⋮/geri al düğmelerini gizler, ölçü kutularını ve pencere
+ * sürüklemeyi etkisizleştirir. Seçim, Sığdır ve yakınlaştırma serbest. Üstte
+ * yeşil `LockedStrip` ("Düzenlemek için aç") ve üst düğme "Sipariş Özeti".
+ *
  * **Geri düğmesi** (§5b: iPad'de TEK çıkış yolu). Bu ekrana her zaman
  * müşteri detayından `push` ile gelinir, bu yüzden `router.back()` doğru
  * hedefe (o siparişin ait olduğu müşteri detayına) döner — ayrıca bir
@@ -99,6 +111,11 @@ export function MeasurementScreen() {
   const addRoom = useMeasurementStore((state) => state.addRoom);
   const roomCount = useMeasurementStore((state) => state.rooms.length);
   const selectedOrderId = useMeasurementStore((state) => state.selectedOrderId);
+  const readOnly = useMeasurementStore(isSelectedOrderLocked);
+  const lockedText = useMeasurementStore((state) => {
+    const order = state.orders.find((candidate) => candidate.id === state.selectedOrderId);
+    return order === undefined ? null : lockedLabel(order);
+  });
   const isEmpty = roomCount === 0;
 
   const previousRoomCountRef = useRef(roomCount);
@@ -127,70 +144,76 @@ export function MeasurementScreen() {
   const propertiesPanelWidth = propertiesPanelOpen ? clampWidth(containerWidth, LAYOUT.propertiesPanel) : 0;
 
   return (
-    <View className="flex-1 bg-page">
-      <TopBar
-        onBack={() => router.back()}
-        onComplete={() => {
-          // Satır içi oda adı düzenlemesi açıksa özete geçmeden kaydedilir.
-          useMeasurementStore.getState().commitEditingRoomName();
-          if (selectedOrderId !== null) router.push(`/orders/${selectedOrderId}/summary`);
-        }}
-      />
-
-      {isEmpty ? (
-        <EmptyCanvasState
-          buttonWidth={clampWidth(containerWidth, LAYOUT.roomList)}
-          onLayout={handleLayout}
-          onAddRoom={addRoomAndFocus}
+    <ReadOnlyContext.Provider value={readOnly}>
+      <View className="flex-1 bg-page">
+        <TopBar
+          onBack={() => router.back()}
+          onComplete={() => {
+            // Satır içi oda adı düzenlemesi açıksa özete geçmeden kaydedilir.
+            useMeasurementStore.getState().commitEditingRoomName();
+            if (selectedOrderId !== null) router.push(`/orders/${selectedOrderId}/summary`);
+          }}
         />
-      ) : (
-        <View className="flex-1 flex-row" onLayout={handleLayout}>
-          <View style={{ width: roomListWidth, overflow: 'hidden' }}>
-            <RoomList
-              onAddRoom={addRoomAndFocus}
-              focusRoomId={focusRoomId}
-              onFocusHandled={() => setFocusRoomId(null)}
-              onRequestCloseOverlays={requestCloseOverlays}
-            />
-          </View>
 
-          <View className="flex-1 bg-canvas">
-            <CanvasHeader
-              onAddWindow={() => setAddWindowSignal((signal) => signal + 1)}
-              roomListOpen={roomListOpen}
-              propertiesPanelOpen={propertiesPanelOpen}
-            />
-            <CanvasContent
-              addWindowSignal={addWindowSignal}
-              closeKeypadSignal={overlayCloseSignal}
-            />
-          </View>
+        {readOnly && lockedText !== null && selectedOrderId !== null && (
+          <LockedStrip label={lockedText} onUnlock={() => confirmUnlockOrder(selectedOrderId)} />
+        )}
 
-          {/* Sağ özellik paneli: genişlik parçaları · perdeler (F0-3, F0-8, F0-9). */}
-          <View
-            className="border-l border-line bg-surface"
-            style={{ width: propertiesPanelWidth, overflow: 'hidden' }}
-          >
-            <PropertiesPanel />
-          </View>
-
-          <PanelHandle
-            side="left"
-            open={roomListOpen}
-            edgeX={roomListWidth}
-            onPress={() => setRoomListOpen((open) => !open)}
+        {isEmpty ? (
+          <EmptyCanvasState
+            buttonWidth={clampWidth(containerWidth, LAYOUT.roomList)}
+            onLayout={handleLayout}
+            onAddRoom={addRoomAndFocus}
           />
-          <PanelHandle
-            side="right"
-            open={propertiesPanelOpen}
-            edgeX={containerWidth - propertiesPanelWidth}
-            onPress={() => setPropertiesPanelOpen((open) => !open)}
-          />
-        </View>
-      )}
+        ) : (
+          <View className="flex-1 flex-row" onLayout={handleLayout}>
+            <View style={{ width: roomListWidth, overflow: 'hidden' }}>
+              <RoomList
+                onAddRoom={addRoomAndFocus}
+                focusRoomId={focusRoomId}
+                onFocusHandled={() => setFocusRoomId(null)}
+                onRequestCloseOverlays={requestCloseOverlays}
+              />
+            </View>
 
-      {/* Not penceresi (§3h): tek yerde, `editingNote` durumundan açılır. */}
-      <NoteSheet />
-    </View>
+            <View className="flex-1 bg-canvas">
+              <CanvasHeader
+                onAddWindow={() => setAddWindowSignal((signal) => signal + 1)}
+                roomListOpen={roomListOpen}
+                propertiesPanelOpen={propertiesPanelOpen}
+              />
+              <CanvasContent
+                addWindowSignal={addWindowSignal}
+                closeKeypadSignal={overlayCloseSignal}
+              />
+            </View>
+
+            {/* Sağ özellik paneli: genişlik parçaları · perdeler (F0-3, F0-8, F0-9). */}
+            <View
+              className="border-l border-line bg-surface"
+              style={{ width: propertiesPanelWidth, overflow: 'hidden' }}
+            >
+              <PropertiesPanel />
+            </View>
+
+            <PanelHandle
+              side="left"
+              open={roomListOpen}
+              edgeX={roomListWidth}
+              onPress={() => setRoomListOpen((open) => !open)}
+            />
+            <PanelHandle
+              side="right"
+              open={propertiesPanelOpen}
+              edgeX={containerWidth - propertiesPanelWidth}
+              onPress={() => setPropertiesPanelOpen((open) => !open)}
+            />
+          </View>
+        )}
+
+        {/* Not penceresi (§3h): tek yerde, `editingNote` durumundan açılır. */}
+        <NoteSheet />
+      </View>
+    </ReadOnlyContext.Provider>
   );
 }

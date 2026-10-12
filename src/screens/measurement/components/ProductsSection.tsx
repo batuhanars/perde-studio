@@ -7,6 +7,7 @@ import { pricingAmountLine, quantityUnit } from '../../../domain/pricing';
 import type { ProductLayer, Window } from '../../../domain/types';
 import { useCatalogStore } from '../../../store/catalogStore';
 import { glassOrdinal, hasMultipleGlasses, isMechanicalLayer, productLayerLabels } from '../../../domain/product';
+import { useReadOnly } from '../readOnlyContext';
 import { PanelSectionHeader } from './PanelSectionHeader';
 import { ProductRow } from './ProductRow';
 
@@ -55,6 +56,7 @@ export function ProductsSection({
   onRemoveLayer,
   onOpenPricing,
 }: ProductsSectionProps) {
+  const readOnly = useReadOnly();
   const fabrics = useCatalogStore((state) => state.fabrics);
   const pleatTypes = useCatalogStore((state) => state.pleatTypes);
   const multipleGlasses = hasMultipleGlasses(win.widthSegments);
@@ -69,15 +71,17 @@ export function ProductsSection({
         accessibilityLabels={{ open: 'Perdeleri gizle', closed: 'Perdeleri göster' }}
       />
 
-      <Pressable
-        onPress={onOpenPicker}
-        style={{ height: ADD_BUTTON_HEIGHT }}
-        className="items-center justify-center rounded-[10px] bg-primary"
-      >
-        <AppText variant="body" className="font-sans-bold text-base text-white">
-          + Perde Ekle
-        </AppText>
-      </Pressable>
+      {!readOnly && (
+        <Pressable
+          onPress={onOpenPicker}
+          style={{ height: ADD_BUTTON_HEIGHT }}
+          className="items-center justify-center rounded-[10px] bg-primary"
+        >
+          <AppText variant="body" className="font-sans-bold text-base text-white">
+            + Perde Ekle
+          </AppText>
+        </Pressable>
+      )}
 
       {open &&
         win.productLayers.map((layer, index) => (

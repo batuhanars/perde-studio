@@ -5,6 +5,7 @@ import { MaterialIcons } from '../../../components/ui/Icon';
 import { formatMeasurement } from '../../../domain/measurement';
 import type { WidthSegment } from '../../../domain/types';
 import { TOUCH } from '../../../theme/layout';
+import { useReadOnly } from '../readOnlyContext';
 import { NoteMenuButton } from './NoteMenuButton';
 
 interface WidthSegmentRowProps {
@@ -52,35 +53,38 @@ export function WidthSegmentRow({
   onMoveDown,
   onRemove,
 }: WidthSegmentRowProps) {
+  const readOnly = useReadOnly();
   return (
     <View
       className="flex-row items-center gap-2 rounded-[10px] border border-row-border bg-row-bg pl-1.5 pr-2"
       style={{ minHeight: TOUCH.rowMin }}
     >
-      <View className="flex-row items-center">
-        <Pressable
-          onPress={onMoveUp}
-          disabled={isFirst}
-          hitSlop={BUTTON_HIT_SLOP}
-          style={{ width: BUTTON_SIZE, height: BUTTON_SIZE }}
-          className="items-center justify-center rounded-lg"
-        >
-          <MaterialIcons name="arrow-upward" size={18} className={isFirst ? 'text-line-strong' : 'text-text-label'} />
-        </Pressable>
-        <Pressable
-          onPress={onMoveDown}
-          disabled={isLast}
-          hitSlop={BUTTON_HIT_SLOP}
-          style={{ width: BUTTON_SIZE, height: BUTTON_SIZE }}
-          className="items-center justify-center rounded-lg"
-        >
-          <MaterialIcons name="arrow-downward" size={18} className={isLast ? 'text-line-strong' : 'text-text-label'} />
-        </Pressable>
-      </View>
+      {!readOnly && (
+        <View className="flex-row items-center">
+          <Pressable
+            onPress={onMoveUp}
+            disabled={isFirst}
+            hitSlop={BUTTON_HIT_SLOP}
+            style={{ width: BUTTON_SIZE, height: BUTTON_SIZE }}
+            className="items-center justify-center rounded-lg"
+          >
+            <MaterialIcons name="arrow-upward" size={18} className={isFirst ? 'text-line-strong' : 'text-text-label'} />
+          </Pressable>
+          <Pressable
+            onPress={onMoveDown}
+            disabled={isLast}
+            hitSlop={BUTTON_HIT_SLOP}
+            style={{ width: BUTTON_SIZE, height: BUTTON_SIZE }}
+            className="items-center justify-center rounded-lg"
+          >
+            <MaterialIcons name="arrow-downward" size={18} className={isLast ? 'text-line-strong' : 'text-text-label'} />
+          </Pressable>
+        </View>
+      )}
 
       {/* Tip etiketi aynı zamanda çevirme düğmesi (§3c): satırın geri kalanı
           salt okunur, yalnız bu alan dokunmaya cevap verir. */}
-      <Pressable onPress={onToggleKind} accessibilityLabel={`${label}, tipi değiştir`} className="flex-1 justify-center" style={{ minHeight: TOUCH.rowMin }}>
+      <Pressable onPress={onToggleKind} disabled={readOnly} accessibilityLabel={`${label}, tipi değiştir`} className="flex-1 justify-center" style={{ minHeight: TOUCH.rowMin }}>
         <AppText variant="body" className="font-sans-semibold text-[15px] text-text-secondary" numberOfLines={1}>
           {label}
         </AppText>
@@ -92,14 +96,16 @@ export function WidthSegmentRow({
 
       <NoteMenuButton note={segment.note} onOpenNote={onOpenNote} accessibilityLabel={`${label} seçenekleri`} />
 
-      <Pressable
-        onPress={onRemove}
-        hitSlop={BUTTON_HIT_SLOP}
-        style={{ width: BUTTON_SIZE, height: BUTTON_SIZE }}
-        className="items-center justify-center rounded-lg"
-      >
-        <MaterialIcons name="remove" size={18} className="text-text-label" />
-      </Pressable>
+      {!readOnly && (
+        <Pressable
+          onPress={onRemove}
+          hitSlop={BUTTON_HIT_SLOP}
+          style={{ width: BUTTON_SIZE, height: BUTTON_SIZE }}
+          className="items-center justify-center rounded-lg"
+        >
+          <MaterialIcons name="remove" size={18} className="text-text-label" />
+        </Pressable>
+      )}
     </View>
   );
 }

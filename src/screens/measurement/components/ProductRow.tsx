@@ -6,6 +6,7 @@ import { AppText } from '../../../components/ui/AppText';
 import { MaterialIcons } from '../../../components/ui/Icon';
 import type { ProductLayer, ProductType } from '../../../domain/types';
 import { TOUCH } from '../../../theme/layout';
+import { useReadOnly } from '../readOnlyContext';
 import { MeasurementChip } from './MeasurementChip';
 import { NoteMenuButton } from './NoteMenuButton';
 import { ToggleSwitch } from './ToggleSwitch';
@@ -66,6 +67,7 @@ interface ProductRowProps {
 export function ProductRow({ layer, label, editingAxis, onSelectSize, onToggleRustik, onOpenNote, positionText, onChangeGlass, onRemove, pricing, onOpenPricing }: ProductRowProps) {
   // `measureInWindow` çipin KENDİ ekran konumunu verir; tuş takımı oradan konumlanır.
   // Tülün ölçüsü isteğe bağlı: boşken kehribar değil nötr (§3g-4/1).
+  const readOnly = useReadOnly();
   const tone = layer.type === 'tul' || layer.type === 'guneslik' ? 'neutral' : 'amber';
   const widthChipRef = useRef<View>(null);
   const heightChipRef = useRef<View>(null);
@@ -100,21 +102,24 @@ export function ProductRow({ layer, label, editingAxis, onSelectSize, onToggleRu
           extraRows={onChangeGlass ? [{ label: 'Camı Değiştir', icon: 'swap-horiz', onPress: onChangeGlass }] : undefined}
         />
 
-        <Pressable
-          onPress={onRemove}
-          accessibilityLabel={`${label} sil`}
-          hitSlop={BUTTON_HIT_SLOP}
-          style={{ width: BUTTON_SIZE, height: BUTTON_SIZE }}
-          className="items-center justify-center rounded-lg"
-        >
-          <MaterialIcons name="remove" size={18} className="text-text-label" />
-        </Pressable>
+        {!readOnly && (
+          <Pressable
+            onPress={onRemove}
+            accessibilityLabel={`${label} sil`}
+            hitSlop={BUTTON_HIT_SLOP}
+            style={{ width: BUTTON_SIZE, height: BUTTON_SIZE }}
+            className="items-center justify-center rounded-lg"
+          >
+            <MaterialIcons name="remove" size={18} className="text-text-label" />
+          </Pressable>
+        )}
       </View>
 
       <View className="flex-row items-center gap-1">
         <Pressable
           ref={widthChipRef}
           onPress={() => handleChipPress('width')}
+          disabled={readOnly}
           accessibilityLabel={`${label}, genişlik`}
         >
           <MeasurementChip value={layer.width} tone={tone} accent="bottom" numberSize="md" selected={editingAxis === 'width'} />
@@ -125,6 +130,7 @@ export function ProductRow({ layer, label, editingAxis, onSelectSize, onToggleRu
         <Pressable
           ref={heightChipRef}
           onPress={() => handleChipPress('height')}
+          disabled={readOnly}
           accessibilityLabel={`${label}, yükseklik`}
         >
           <MeasurementChip value={layer.height} tone={tone} accent="left" numberSize="md" selected={editingAxis === 'height'} />
@@ -132,20 +138,25 @@ export function ProductRow({ layer, label, editingAxis, onSelectSize, onToggleRu
       </View>
 
 
+      {/* Salt okunur (kilitli sipariş): "Kumaş ve fiyat" penceresi hiç açılmaz (daha az kod, L2 kararı).
+          Seçili kumaş satırı yalnız gösterilir, boş düğme hiç çizilmez. */}
       {pricing.fabricName === null ? (
-        <Pressable
-          onPress={onOpenPricing}
-          accessibilityLabel={`${label}, kumaş ve fiyat`}
-          className="items-center justify-center rounded-[10px] border border-primary-border bg-primary-light"
-          style={{ minHeight: TOUCH.rowMin }}
-        >
-          <AppText variant="body" className="font-sans-bold text-[14.5px] text-primary">
-            Kumaş ve fiyat
-          </AppText>
-        </Pressable>
+        !readOnly && (
+          <Pressable
+            onPress={onOpenPricing}
+            accessibilityLabel={`${label}, kumaş ve fiyat`}
+            className="items-center justify-center rounded-[10px] border border-primary-border bg-primary-light"
+            style={{ minHeight: TOUCH.rowMin }}
+          >
+            <AppText variant="body" className="font-sans-bold text-[14.5px] text-primary">
+              Kumaş ve fiyat
+            </AppText>
+          </Pressable>
+        )
       ) : (
         <Pressable
           onPress={onOpenPricing}
+          disabled={readOnly}
           accessibilityLabel={`${label}, kumaş ve fiyat`}
           className="justify-center rounded-[10px] border border-line-soft bg-white px-2.5 py-1"
           style={{ minHeight: TOUCH.rowMin }}
@@ -162,6 +173,7 @@ export function ProductRow({ layer, label, editingAxis, onSelectSize, onToggleRu
       {layer.type === 'fon' && (
         <Pressable
           onPress={onToggleRustik}
+          disabled={readOnly}
           accessibilityRole="switch"
           accessibilityState={{ checked: layer.hasRustik }}
           className="flex-row items-center justify-between pr-1.5"

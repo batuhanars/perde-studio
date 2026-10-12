@@ -1,11 +1,11 @@
 import { View } from 'react-native';
 
 import { AppText } from '../../../components/ui/AppText';
-import { orderStatusLabel } from '../../../domain/order';
-import type { OrderStatus } from '../../../domain/order';
+import { isOrderLocked, orderBadgeLabel } from '../../../domain/order';
+import type { Order } from '../../../domain/order';
 
 interface OrderStatusBadgeProps {
-  status: OrderStatus;
+  order: Pick<Order, 'status' | 'lockedAt'>;
 }
 
 /**
@@ -16,13 +16,18 @@ interface OrderStatusBadgeProps {
  *
  * Renk/kenar tokenları contract'tan birebir: `draft` → zemin `surface.alt`,
  * 1px `line.soft`; `measuring` → zemin `primary.light`, 1px `primary.border`.
+ * **Kilitli sipariş (Sipariş Kilit L2): "Tamamlandı".** Rengi tasarım s.2'deki
+ * Tamamlandı rozeti: açık yeşil zemin + yeşil kenar + koyu yeşil metin, yani
+ * `primary-light` / `primary-border` / `primary-dark`; `measuring` ile aynı
+ * token ailesi (yeni renk uydurulmadı), ayrım metinle.
+ *
  * `draft`in metin rengi (`#5A6A6B`) mevcut palette'te adlı bir karşılığı
  * olmayan bir değer — `tailwind.config.js`nin kendi kuralı gereği (yeni
  * token yalnız gerçekten karşılığı olmayan değer için) burada ham hex
  * kullanılıyor, yeni bir token açmaya değecek ikinci bir kullanım yeri yok.
  */
-export function OrderStatusBadge({ status }: OrderStatusBadgeProps) {
-  const isMeasuring = status === 'measuring';
+export function OrderStatusBadge({ order }: OrderStatusBadgeProps) {
+  const isMeasuring = isOrderLocked(order) || order.status === 'measuring';
 
   return (
     <View
@@ -36,7 +41,7 @@ export function OrderStatusBadge({ status }: OrderStatusBadgeProps) {
         variant="body"
         className={isMeasuring ? 'font-sans-bold text-sm text-primary-dark' : 'font-sans-bold text-sm text-[#5A6A6B]'}
       >
-        {orderStatusLabel(status)}
+        {orderBadgeLabel(order)}
       </AppText>
     </View>
   );

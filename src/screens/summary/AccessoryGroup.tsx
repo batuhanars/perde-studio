@@ -18,14 +18,18 @@ interface AccessoryGroupProps {
   onAdd: () => void;
   onEdit: (item: OrderItem) => void;
   onOpenMenu: (item: OrderItem, anchor: Rect) => void;
+  /** Kilitli sipariş (L-e): kalem satırında ⋮ ve düzenleme yok, "+ Kalem Ekle" gizli. */
+  locked: boolean;
 }
 
 function ItemRow({
   item,
+  locked,
   onEdit,
   onOpenMenu,
 }: {
   item: OrderItem;
+  locked: boolean;
   onEdit: () => void;
   onOpenMenu: (anchor: Rect) => void;
 }) {
@@ -34,8 +38,9 @@ function ItemRow({
   return (
     <Pressable
       onPress={onEdit}
+      disabled={locked}
       accessibilityLabel={item.name}
-      className="flex-row items-center gap-3 border-b border-line-faint pl-4"
+      className={`flex-row items-center gap-3 border-b border-line-faint ${locked ? 'pr-4' : ''} pl-4`}
       style={{ minHeight: TOUCH.rowMax + 8 }}
     >
       <AppText
@@ -60,15 +65,17 @@ function ItemRow({
       <AppText variant="measurement" className="text-right font-num-bold text-[19px]" style={{ flex: SUMMARY_COLUMNS.total }} numberOfLines={1}>
         {total === null ? '—' : formatMoney(total)}
       </AppText>
-      <Pressable
-        ref={moreRef}
-        onPress={() => moreRef.current?.measureInWindow((x, y, width, height) => onOpenMenu({ x, y, width, height }))}
-        accessibilityLabel={`${item.name} seçenekleri`}
-        className="items-center justify-center rounded-full"
-        style={{ width: TOUCH.rowMin, height: TOUCH.rowMin }}
-      >
-        <MaterialIcons name="more-vert" size={20} className="text-text-muted" />
-      </Pressable>
+      {!locked && (
+        <Pressable
+          ref={moreRef}
+          onPress={() => moreRef.current?.measureInWindow((x, y, width, height) => onOpenMenu({ x, y, width, height }))}
+          accessibilityLabel={`${item.name} seçenekleri`}
+          className="items-center justify-center rounded-full"
+          style={{ width: TOUCH.rowMin, height: TOUCH.rowMin }}
+        >
+          <MaterialIcons name="more-vert" size={20} className="text-text-muted" />
+        </Pressable>
+      )}
     </Pressable>
   );
 }
@@ -78,7 +85,7 @@ function ItemRow({
  * "+ Kalem Ekle". Kalem satırında ⋮ → Düzenle / Sil (katalog menü deseni).
  * Kalem yokken yalnız ekle düğmesi görünür.
  */
-export function AccessoryGroup({ items, subtotal, onAdd, onEdit, onOpenMenu }: AccessoryGroupProps) {
+export function AccessoryGroup({ items, subtotal, onAdd, onEdit, onOpenMenu, locked }: AccessoryGroupProps) {
   return (
     <View className="overflow-hidden rounded-[14px] border border-line-softer bg-white">
       <View className="flex-row items-center justify-between gap-3 border-b border-line-softer bg-surface-alt px-4 py-2.5">
@@ -90,20 +97,22 @@ export function AccessoryGroup({ items, subtotal, onAdd, onEdit, onOpenMenu }: A
         </AppText>
       </View>
       {items.map((item) => (
-        <ItemRow key={item.id} item={item} onEdit={() => onEdit(item)} onOpenMenu={(anchor) => onOpenMenu(item, anchor)} />
+        <ItemRow key={item.id} item={item} locked={locked} onEdit={() => onEdit(item)} onOpenMenu={(anchor) => onOpenMenu(item, anchor)} />
       ))}
-      <View className="p-3">
-        <Pressable
-          onPress={onAdd}
-          accessibilityLabel="Kalem Ekle"
-          className="items-center justify-center rounded-xl border-[1.5px] border-dashed border-add-border bg-add-bg"
-          style={{ height: TOUCH.buttonMin }}
-        >
-          <AppText variant="body" className="font-sans-bold text-base text-primary">
-            + Kalem Ekle
-          </AppText>
-        </Pressable>
-      </View>
+      {!locked && (
+        <View className="p-3">
+          <Pressable
+            onPress={onAdd}
+            accessibilityLabel="Kalem Ekle"
+            className="items-center justify-center rounded-xl border-[1.5px] border-dashed border-add-border bg-add-bg"
+            style={{ height: TOUCH.buttonMin }}
+          >
+            <AppText variant="body" className="font-sans-bold text-base text-primary">
+              + Kalem Ekle
+            </AppText>
+          </Pressable>
+        </View>
+      )}
     </View>
   );
 }

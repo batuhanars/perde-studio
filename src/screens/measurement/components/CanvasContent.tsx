@@ -8,6 +8,7 @@ import type { Measurement, Window } from '../../../domain/types';
 import { useMeasurementStore } from '../../../store/measurementStore';
 import { CANVAS_PADDING, clampWidth, LAYOUT } from '../../../theme/layout';
 import { windowFrameHeight, windowWidthUnits } from '../../../theme/windowWidth';
+import { useReadOnly } from '../readOnlyContext';
 import { shouldAutoFit } from '../hooks/autoFitRule';
 import { useCanvasViewport } from '../hooks/useCanvasViewport';
 import { CanvasGrid } from './CanvasGrid';
@@ -98,6 +99,7 @@ export function CanvasContent({ addWindowSignal, closeKeypadSignal }: CanvasCont
   const commitEditingRoomName = useMeasurementStore((state) => state.commitEditingRoomName);
   const moveWindow = useMeasurementStore((state) => state.moveWindow);
   const openNote = useMeasurementStore((state) => state.openNote);
+  const readOnly = useReadOnly();
 
   const [activeField, setActiveField] = useState<ActiveField | null>(null);
   const [wrapSize, setWrapSize] = useState({ width: 0, height: 0 });
@@ -147,6 +149,7 @@ export function CanvasContent({ addWindowSignal, closeKeypadSignal }: CanvasCont
     padding: paddingPx,
     viewOriginRef,
     onMoveWindow: moveWindow,
+    windowDragDisabled: readOnly,
   });
 
   // "Pencere Ekle" sinyali: ilk render'daki değer işlenmiş sayılır, yalnız
@@ -267,6 +270,12 @@ export function CanvasContent({ addWindowSignal, closeKeypadSignal }: CanvasCont
                   openNote(win.id, target);
                 }}
                 onSelectField={(target, rect) => {
+                  // Salt okunur (kilitli sipariş): ölçü kutusu tuş takımı açmaz, yalnız pencere seçilir (L2).
+                  if (readOnly) {
+                    commitEditingRoomName();
+                    selectWindow(win.id);
+                    return;
+                  }
                   let label: string;
                   let currentValue: Measurement;
                   if (target.kind === 'width') {

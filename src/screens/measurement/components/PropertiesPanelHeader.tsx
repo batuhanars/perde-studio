@@ -2,6 +2,7 @@ import { Alert, Pressable, View } from 'react-native';
 
 import { AppText } from '../../../components/ui/AppText';
 import { MaterialIcons } from '../../../components/ui/Icon';
+import { useReadOnly } from '../readOnlyContext';
 import { NoteMenuButton } from './NoteMenuButton';
 import type { Window } from '../../../domain/types';
 
@@ -34,6 +35,7 @@ interface PropertiesPanelHeaderProps {
  * adımı gerekmiyor.
  */
 export function PropertiesPanelHeader({ win, onDelete, onOpenNote }: PropertiesPanelHeaderProps) {
+  const readOnly = useReadOnly();
   function handleDeletePress() {
     Alert.alert(
       'Pencereyi Sil',
@@ -57,14 +59,16 @@ export function PropertiesPanelHeader({ win, onDelete, onOpenNote }: PropertiesP
       <View className="flex-row items-center gap-1">
       <NoteMenuButton note={win.note} onOpenNote={onOpenNote} accessibilityLabel="Pencere seçenekleri" />
 
-      <Pressable
-        onPress={handleDeletePress}
-        accessibilityLabel="Pencereyi Sil"
-        className="items-center justify-center rounded-[10px] border border-danger-border bg-danger-bg"
-        style={{ width: DELETE_BUTTON_SIZE, height: DELETE_BUTTON_SIZE }}
-      >
-        <MaterialIcons name="delete" size={20} className="text-danger-fg" />
-      </Pressable>
+      {!readOnly && (
+        <Pressable
+          onPress={handleDeletePress}
+          accessibilityLabel="Pencereyi Sil"
+          className="items-center justify-center rounded-[10px] border border-danger-border bg-danger-bg"
+          style={{ width: DELETE_BUTTON_SIZE, height: DELETE_BUTTON_SIZE }}
+        >
+          <MaterialIcons name="delete" size={20} className="text-danger-fg" />
+        </Pressable>
+      )}
       </View>
     </View>
   );

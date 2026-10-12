@@ -2,6 +2,7 @@ import { type LayoutChangeEvent, Pressable, View } from 'react-native';
 
 import { AppText } from '../../../components/ui/AppText';
 import { MaterialIcons } from '../../../components/ui/Icon';
+import { useReadOnly } from '../readOnlyContext';
 
 /** Buton yüksekliği (contract §7m "G10h": sol paneldeki "Oda Ekle" ile aynı — 54). */
 const ADD_ROOM_BUTTON_HEIGHT = 54;
@@ -46,25 +47,31 @@ interface EmptyCanvasStateProps {
  * hâlâ `+` kullanıyor, o G10h'nin kapsamı dışında, PM'e ayrıca not düşüldü).
  */
 export function EmptyCanvasState({ buttonWidth, onLayout, onAddRoom }: EmptyCanvasStateProps) {
+  const readOnly = useReadOnly();
   return (
     <View className="flex-1 items-center justify-center bg-surface" onLayout={onLayout}>
       <AppText variant="body" className="font-sans-medium text-[15px] text-text-muted">
         Henüz oda eklenmedi.
       </AppText>
 
-      <View style={{ height: TEXT_BUTTON_GAP }} />
+      {/* Salt okunur (kilitli sipariş): oda eklenmez (L2). */}
+      {!readOnly && (
+        <>
+          <View style={{ height: TEXT_BUTTON_GAP }} />
 
-      <Pressable
-        onPress={onAddRoom}
-        accessibilityLabel="Oda Ekle"
-        className="flex-row items-center justify-center gap-2 rounded-xl border-2 border-dashed border-add-border bg-add-bg"
-        style={{ height: ADD_ROOM_BUTTON_HEIGHT, width: buttonWidth }}
-      >
-        <MaterialIcons name="add" size={20} className="text-primary-dark" />
-        <AppText variant="body" className="font-sans-bold text-[17px] text-primary-dark">
-          Oda Ekle
-        </AppText>
-      </Pressable>
+          <Pressable
+            onPress={onAddRoom}
+            accessibilityLabel="Oda Ekle"
+            className="flex-row items-center justify-center gap-2 rounded-xl border-2 border-dashed border-add-border bg-add-bg"
+            style={{ height: ADD_ROOM_BUTTON_HEIGHT, width: buttonWidth }}
+          >
+            <MaterialIcons name="add" size={20} className="text-primary-dark" />
+            <AppText variant="body" className="font-sans-bold text-[17px] text-primary-dark">
+              Oda Ekle
+            </AppText>
+          </Pressable>
+        </>
+      )}
     </View>
   );
 }

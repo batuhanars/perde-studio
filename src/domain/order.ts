@@ -147,6 +147,11 @@ export function orderStatusLabel(status: OrderStatus): string {
   return status === 'draft' ? 'Taslak' : 'Ölçü alınıyor';
 }
 
+/** Durum rozetinin metni: kilitli sipariş "Tamamlandı" (Sipariş Kilit L-e), değilse durumdan. */
+export function orderBadgeLabel(order: Pick<Order, 'status' | 'lockedAt'>): string {
+  return order.lockedAt === null ? orderStatusLabel(order.status) : 'Tamamlandı';
+}
+
 /**
  * Sipariş listesi tablosundaki özet metni (contract §7b, §7c-2/1) — ELLE
  * YAZILMAZ, saf fonksiyondan türer.

@@ -3,10 +3,12 @@ import { useMemo, useState } from 'react';
 import { Alert, ScrollView, useWindowDimensions, View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
+import { confirmUnlockOrder } from '../../components/shared/confirmOrderLock';
+import { LockedStrip } from '../../components/shared/LockedStrip';
 import { ActionMenu } from '../../components/shared/ActionMenu';
 import type { Rect } from '../../components/shared/keypadPosition';
 import { AppText } from '../../components/ui/AppText';
-import type { Order, OrderItem } from '../../domain/order';
+import { isOrderLocked, lockedLabel, type Order, type OrderItem } from '../../domain/order';
 import { orderMoney, orderSummaryRows, orderWarningText, summarySubtitle } from '../../domain/orderSummary';
 import { useCatalogStore } from '../../store/catalogStore';
 import { useCustomerStore } from '../../store/customerStore';
@@ -32,8 +34,10 @@ type FormState = { kind: 'closed' } | { kind: 'new' } | { kind: 'edit'; item: Or
  * kaydırılan) "TUTAR ÖZETİ" kartı. Ekran genişliği `SUMMARY_STACK_BELOW`
  * altına düşerse kart oda listesinin altına iner ve tek kaydırma alanı olur.
  *
- * Üretilen durum yok: "Siparişi Kilitle", PDF/Sözleşme düğmeleri ve "Yine de
- * Tamamla" bu turda YOK (contract §1).
+ * Kilit (Sipariş Kilit L2): tutar kartında "Siparişi Kilitle" / "Siparişi
+ * Düzenlemeye Aç" (`MoneyCard`). Kilitliyken kehribar şerit yerine yeşil
+ * `LockedStrip`, iskonto ve aksesuar düzenleme kapalı. PDF/Sözleşme düğmeleri
+ * YOK (F1-9).
  */
 export function OrderSummaryScreen({ order }: { order: Order }) {
   const router = useRouter();
@@ -52,6 +56,8 @@ export function OrderSummaryScreen({ order }: { order: Order }) {
 
   const groups = useMemo(() => orderSummaryRows(order, fabrics, pleatTypes), [order, fabrics, pleatTypes]);
   const money = orderMoney(order);
+  const locked = isOrderLocked(order);
+  const lockedText = lockedLabel(order);
   const warning = orderWarningText(order);
   const stacked = screenWidth < SUMMARY_STACK_BELOW;
   const cardWidth = clampWidth(screenWidth, LAYOUT.summaryCard);
@@ -87,6 +93,7 @@ export function OrderSummaryScreen({ order }: { order: Order }) {
         onAdd={() => setForm({ kind: 'new' })}
         onEdit={(item) => setForm({ kind: 'edit', item })}
         onOpenMenu={(item, anchor) => setMenu({ item, anchor })}
+        locked={locked}
       />
     </View>
   );
@@ -100,7 +107,11 @@ export function OrderSummaryScreen({ order }: { order: Order }) {
         onDeliveryDateChange={(stored) => setDeliveryDate(order.id, stored)}
       />
 
-      {warning !== null && <WarningStrip text={warning} onSeeMissing={goBack} />}
+      {lockedText !== null ? (
+        <LockedStrip label={lockedText} onUnlock={() => confirmUnlockOrder(order.id)} />
+      ) : (
+        warning !== null && <WarningStrip text={warning} onSeeMissing={goBack} />
+      )}
 
       {stacked ? (
         <ScrollView className="flex-1" contentContainerClassName="gap-4 px-5 pt-4" contentContainerStyle={{ paddingBottom: bottomPadding }}>

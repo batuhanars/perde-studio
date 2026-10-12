@@ -4,6 +4,7 @@ import {
   measurementRouteDecision,
   mostRecentOrderDate,
   nextOrderNumber,
+  orderBadgeLabel,
   orderStatusLabel,
   orderSummary,
   type Order,
@@ -124,6 +125,19 @@ describe('orderStatusLabel', () => {
 
   it('measuring için "Ölçü alınıyor" döner', () => {
     expect(orderStatusLabel('measuring')).toBe('Ölçü alınıyor');
+  });
+});
+
+describe('orderBadgeLabel (Sipariş Kilit L-e)', () => {
+  it('açık siparişte bugünkü metin: draft Taslak, measuring Ölçü alınıyor', () => {
+    expect(orderBadgeLabel({ status: 'draft', lockedAt: null })).toBe('Taslak');
+    expect(orderBadgeLabel({ status: 'measuring', lockedAt: null })).toBe('Ölçü alınıyor');
+  });
+
+  it('kilitli siparişte durumdan bağımsız "Tamamlandı"', () => {
+    const lockedAt = '2026-10-12T10:00:00.000Z';
+    expect(orderBadgeLabel({ status: 'draft', lockedAt })).toBe('Tamamlandı');
+    expect(orderBadgeLabel({ status: 'measuring', lockedAt })).toBe('Tamamlandı');
   });
 });
 

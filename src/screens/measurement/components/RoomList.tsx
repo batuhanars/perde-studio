@@ -2,6 +2,7 @@ import { ScrollView, View } from 'react-native';
 
 import { AppText } from '../../../components/ui/AppText';
 import { useMeasurementStore } from '../../../store/measurementStore';
+import { useReadOnly } from '../readOnlyContext';
 import { AddRoomButton } from './AddRoomButton';
 import { RoomRow } from './RoomRow';
 
@@ -34,6 +35,7 @@ interface RoomListProps {
  * (görüşme notu), sabit yükseklikli liste değil.
  */
 export function RoomList({ onAddRoom, focusRoomId, onFocusHandled, onRequestCloseOverlays }: RoomListProps) {
+  const readOnly = useReadOnly();
   const rooms = useMeasurementStore((state) => state.rooms);
   const selectedRoomId = useMeasurementStore((state) => state.selectedRoomId);
   const selectRoom = useMeasurementStore((state) => state.selectRoom);
@@ -81,7 +83,8 @@ export function RoomList({ onAddRoom, focusRoomId, onFocusHandled, onRequestClos
         )}
       </ScrollView>
 
-      <AddRoomButton onPress={onAddRoom} />
+      {/* Salt okunur (kilitli sipariş): oda eklenmez (L2). */}
+      {!readOnly && <AddRoomButton onPress={onAddRoom} />}
     </View>
   );
 }
