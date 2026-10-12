@@ -2,6 +2,7 @@ import { useEffect, useState } from 'react';
 import { TextInput, View } from 'react-native';
 
 import { FormModal } from '../../components/shared/FormModal';
+import { useFieldChain } from '../../components/shared/useFieldChain';
 import { AppText } from '../../components/ui/AppText';
 import { validatePleatType, type PleatType } from '../../domain/catalog';
 import { useCatalogStore } from '../../store/catalogStore';
@@ -30,6 +31,7 @@ export function PleatTypeFormBox({ visible, pleat, onClose }: PleatTypeFormBoxPr
   const [name, setName] = useState('');
   const [ratioText, setRatioText] = useState('');
   const [error, setError] = useState<string | null>(null);
+  const chain = useFieldChain(2);
 
   useEffect(() => {
     if (!visible) return;
@@ -60,6 +62,7 @@ export function PleatTypeFormBox({ visible, pleat, onClose }: PleatTypeFormBoxPr
       <View className="gap-1.5">
         <AppText variant="label">Ad</AppText>
         <TextInput
+          {...chain.field(0)}
           value={name}
           onChangeText={(text) => {
             setName(text);
@@ -73,6 +76,7 @@ export function PleatTypeFormBox({ visible, pleat, onClose }: PleatTypeFormBoxPr
       <View className="gap-1.5">
         <AppText variant="label">Katsayı</AppText>
         <TextInput
+          {...chain.field(1)}
           value={ratioText}
           onChangeText={(text) => {
             setRatioText(text);

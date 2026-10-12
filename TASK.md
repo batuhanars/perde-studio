@@ -1448,6 +1448,6 @@ Contract: `contracts/archive/FORM_KLAVYE_CONTRACT.md`. Dev push etmez, tablete d
 
 Contract: `contracts/FORM_ILERI_CONTRACT.md`. Dev push etmez, tablete dokunmaz.
 
-- [ ] İ1 üç formda dönüş tuşu sonraki alana geçer, son alan klavyeyi kapatır
-- [ ] tsc · jest · emülatör
+- [x] İ1 üç formda dönüş tuşu sonraki alana geçer, son alan klavyeyi kapatır
+- [x] tsc · jest · emülatör
 - [ ] PM: SM-X210

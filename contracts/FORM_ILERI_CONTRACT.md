@@ -24,3 +24,9 @@ Son alan dışındakiler `returnKeyType="next"`; dönüş tuşu sonraki alana od
 Samsung klavyesinde İleri tuşu görünüyor ve sonraki alana geçiyor; son alanda Tamam klavyeyi kapatıyor, kaydetmiyor. Üç form. Geçerse push, arşiv.
 
 ## Notlar (dev)
+
+- **Desen:** `src/components/shared/useFieldChain.ts`, `useFieldChain(count)` -> `field(i)` döner: `ref`, `returnKeyType` (`next`/son alanda `done`), `submitBehavior` (`submit` / son alanda `blurAndSubmit`), `onSubmitEditing` (sonraki alanın `focus()`'u; sonda yok). Her `TextInput`'a `{...chain.field(i)}` yayılır; çipler zincire girmez. Kumaş 4, pile 2, aksesuar 3 alan. RN 0.81.5 `submitBehavior` destekliyor.
+- **FormModal'a yeni tetik EKLENMEDİ:** programatik `focus()` sonrası K1 kaydırması emülatörde çalışıyor (gövde yeniden ölçülünce/klavye geçişinde `onLayout`); sonraki alan her geçişte görünür kaldı. Ortak yol gerekmedi.
+- **Emülatör (yazılım klavyesi, dokunmayla):** kumaş Renk -> Birim Fiyat, aksesuar Ad -> Miktar -> Birim Fiyat geçişleri IME'nin eylem tuşuna dokunarak denendi: klavye açık kaldı, alan görünür, yazı o alanda; Tamam klavyeyi kapattı, form açık, kayıt oluşmadı. Pile Ad -> Katsayı ve Tamam `adb keyevent 66` ile denendi (aynı sonuç).
+- **Emülatör tuzağı:** `adb shell input keyevent 66` dokunma kipinden çıkarır; sonraki `focus()` farklı klavye türüne (metin -> decimal-pad) geçerken klavyeyi göstermez (alan odakta, yazı gidiyor, klavye gizli). Gerçek dokunuşta olmaz; test için IME'nin kendi eylem tuşuna dokun.
+- **iOS notu (iPad turu):** `decimal-pad`ta dönüş tuşu yok; Birim Fiyat/Katsayı/Miktar alanından ileri geçmek için `inputAccessoryView` araç çubuğu gerekir, bu turda yazılmadı.

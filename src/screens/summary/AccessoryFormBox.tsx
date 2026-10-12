@@ -2,6 +2,7 @@ import { useEffect, useState } from 'react';
 import { Pressable, TextInput, View } from 'react-native';
 
 import { FormModal } from '../../components/shared/FormModal';
+import { useFieldChain } from '../../components/shared/useFieldChain';
 import { AppText } from '../../components/ui/AppText';
 import { fabricUnitLabel, priceToText } from '../../domain/catalog';
 import type { OrderItem } from '../../domain/order';
@@ -36,6 +37,7 @@ export function AccessoryFormBox({ visible, orderId, item, onClose }: AccessoryF
   const [unit, setUnit] = useState<FabricUnit>('mt');
   const [quantityText, setQuantityText] = useState('');
   const [priceText, setPriceText] = useState('');
+  const chain = useFieldChain(3);
 
   // Kutu her açıldığında alanlar kipe göre doldurulur (açıkken store güncellenirse taslağın üstüne yazılmaz).
   useEffect(() => {
@@ -66,6 +68,7 @@ export function AccessoryFormBox({ visible, orderId, item, onClose }: AccessoryF
       <View className="gap-1.5">
         <AppText variant="label">Ad *</AppText>
         <TextInput
+          {...chain.field(0)}
           value={name}
           onChangeText={setName}
           placeholder="ör. Korniş"
@@ -105,6 +108,7 @@ export function AccessoryFormBox({ visible, orderId, item, onClose }: AccessoryF
       <View className="gap-1.5">
         <AppText variant="label">{`Miktar (${fabricUnitLabel(unit)})`}</AppText>
         <TextInput
+          {...chain.field(1)}
           value={quantityText}
           onChangeText={setQuantityText}
           keyboardType="decimal-pad"
@@ -116,6 +120,7 @@ export function AccessoryFormBox({ visible, orderId, item, onClose }: AccessoryF
       <View className="gap-1.5">
         <AppText variant="label">Birim Fiyat (TL)</AppText>
         <TextInput
+          {...chain.field(2)}
           value={priceText}
           onChangeText={setPriceText}
           keyboardType="decimal-pad"

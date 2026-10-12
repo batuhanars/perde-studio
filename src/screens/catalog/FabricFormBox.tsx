@@ -2,6 +2,7 @@ import { useEffect, useState } from 'react';
 import { Pressable, TextInput, View } from 'react-native';
 
 import { FormModal } from '../../components/shared/FormModal';
+import { useFieldChain } from '../../components/shared/useFieldChain';
 import { AppText } from '../../components/ui/AppText';
 import {
   buildFabricInput,
@@ -50,6 +51,7 @@ export function FabricFormBox({ visible, fabric, onClose, onSaved, allowedUnits 
   const [unit, setUnit] = useState<FabricUnit>('mt');
   const [priceText, setPriceText] = useState('');
   const [error, setError] = useState<string | null>(null);
+  const chain = useFieldChain(4);
 
   // Kutu her açıldığında alanlar kipe göre doldurulur; bağımlılık bilerek
   // `fabric?.id` (açıkken store güncellenirse taslağın üstüne yazılmaz).
@@ -97,7 +99,7 @@ export function FabricFormBox({ visible, fabric, onClose, onSaved, allowedUnits 
     >
       <View className="gap-1.5">
         <AppText variant="label">Marka *</AppText>
-        <TextInput value={brand} onChangeText={(text) => {
+        <TextInput {...chain.field(0)} value={brand} onChangeText={(text) => {
             setBrand(text);
             setError(null);
           }} className={FIELD_CLASS} style={{ height: TOUCH.fieldHeight }} />
@@ -105,7 +107,7 @@ export function FabricFormBox({ visible, fabric, onClose, onSaved, allowedUnits 
 
       <View className="gap-1.5">
         <AppText variant="label">Model *</AppText>
-        <TextInput value={model} onChangeText={(text) => {
+        <TextInput {...chain.field(1)} value={model} onChangeText={(text) => {
             setModel(text);
             setError(null);
           }} className={FIELD_CLASS} style={{ height: TOUCH.fieldHeight }} />
@@ -113,7 +115,7 @@ export function FabricFormBox({ visible, fabric, onClose, onSaved, allowedUnits 
 
       <View className="gap-1.5">
         <AppText variant="label">Renk</AppText>
-        <TextInput value={color} onChangeText={(text) => {
+        <TextInput {...chain.field(2)} value={color} onChangeText={(text) => {
             setColor(text);
             setError(null);
           }} className={FIELD_CLASS} style={{ height: TOUCH.fieldHeight }} />
@@ -151,6 +153,7 @@ export function FabricFormBox({ visible, fabric, onClose, onSaved, allowedUnits 
       <View className="gap-1.5">
         <AppText variant="label">Birim Fiyat (TL)</AppText>
         <TextInput
+          {...chain.field(3)}
           value={priceText}
           onChangeText={setPriceText}
           keyboardType="decimal-pad"
