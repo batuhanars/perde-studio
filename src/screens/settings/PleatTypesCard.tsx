@@ -102,7 +102,7 @@ export function PleatTypesCard() {
             },
             {
               label: 'Kaldır',
-              icon: 'archive',
+              icon: 'delete',
               danger: true,
               onPress: () => {
                 setMenu(null);

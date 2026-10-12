@@ -1062,6 +1062,6 @@ Contract: `contracts/archive/KUCUK_TUR_CONTRACT.md`. Dev push etmez, tablete dok
 
 Contract: `contracts/KALDIR_IKON_CONTRACT.md`. Dev push etmez, tablete dokunmaz.
 
-- [ ] I1 "Kaldır" menü satırları `delete` ikonu (katalog, pile türleri)
-- [ ] tsc · jest
+- [x] I1 "Kaldır" menü satırları `delete` ikonu (katalog, pile türleri)
+- [x] tsc · jest
 - [ ] PM: SM-X210
