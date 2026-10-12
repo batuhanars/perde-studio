@@ -15,3 +15,6 @@ Etiket ("Kaldır"), `danger` rengi, onay ve davranış (arşiv) **değişmez**. 
 
 ## PM cihaz doğrulaması (SM-X210)
 Katalog ⋮ ve Ayarlar pile ⋮: "Kaldır" yanında kırmızı çöp kutusu. Geçerse push, arşiv.
+
+### Sonuç (PM, 2026-10-12, `9a56af2`)
+Diff yalnız iki `icon` satırı; tsc temiz, jest 782/782. SM-X210: katalog ⋮ ve Ayarlar pile ⋮'da "Kaldır" yanında kırmızı çöp kutusu, "Düzenle" kalem. Geçti; push, arşiv.

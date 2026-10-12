@@ -1060,8 +1060,8 @@ Contract: `contracts/archive/KUCUK_TUR_CONTRACT.md`. Dev push etmez, tablete dok
 
 # Kaldır İkonu — 2026-10-12
 
-Contract: `contracts/KALDIR_IKON_CONTRACT.md`. Dev push etmez, tablete dokunmaz.
+Contract: `contracts/archive/KALDIR_IKON_CONTRACT.md`. Dev push etmez, tablete dokunmaz.
 
 - [x] I1 "Kaldır" menü satırları `delete` ikonu (katalog, pile türleri)
 - [x] tsc · jest
-- [ ] PM: SM-X210
+- [x] PM: SM-X210 (2026-10-12)
