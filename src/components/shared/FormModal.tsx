@@ -1,5 +1,5 @@
-import { useEffect, useState, type ReactNode } from 'react';
-import { Keyboard, Modal, Pressable, ScrollView, useWindowDimensions, View } from 'react-native';
+import { useCallback, useEffect, useRef, useState, type ReactNode } from 'react';
+import { Keyboard, Modal, Pressable, ScrollView, TextInput, useWindowDimensions, View } from 'react-native';
 
 import { clampWidth, LAYOUT, TOUCH } from '../../theme/layout';
 import { AppText } from '../ui/AppText';
@@ -33,11 +33,59 @@ interface FormModalProps {
  * çalışmıyor (bkz. `NewCustomerBox`), klavye yüksekliği dış kapsayıcının alt
  * iç boşluğuna yazılır. İçerik yalnız `visible` iken mount edilir (her açılışta
  * taze `TextInput`).
+ *
+ * **Odaklanan alan görünür kalır** (Form Klavye K1): yatay tablette klavye
+ * ekranın yarısından fazlasını kaplar, gövde küçülür ve alttaki alanlar
+ * görünür alanın dışında kalırdı. Gövde yeniden ölçülünce (klavye açıldı/kapandı)
+ * ve gövdeye dokunulunca `revealFocusedInput` odaklı alanı ekran koordinatında
+ * ölçüp `ScrollView`i gerektiği kadar kaydırır; çağıranlar ref/onFocus taşımaz.
  */
+
+/** Odaklı alanın üstünde bırakılan pay: alanın etiketi (`gap-1.5` + etiket satırı) bu payın içinde kalır. */
+const LABEL_ALLOWANCE = TOUCH.rowMax;
+/** Odaklı alanın altında bırakılan pay. */
+const BOTTOM_ALLOWANCE = TOUCH.rowMin / 2;
+/** Dokunuştan sonra odağın yerleşmesini bekleme (ms). */
+const FOCUS_SETTLE_MS = 80;
+
 export function FormModal({ visible, title, onClose, onSave, canSave, children }: FormModalProps) {
   const { width: screenWidth } = useWindowDimensions();
   const boxWidth = clampWidth(screenWidth, LAYOUT.customerFormBox);
   const [keyboardHeight, setKeyboardHeight] = useState(0);
+  const scrollRef = useRef<ScrollView>(null);
+  const scrollY = useRef(0);
+  const settleTimer = useRef<ReturnType<typeof setTimeout> | null>(null);
+
+  const revealFocusedInput = useCallback(() => {
+    const scroll = scrollRef.current;
+    const input = TextInput.State.currentlyFocusedInput();
+    if (scroll === null || input === null || input === undefined) return;
+    input.measureInWindow((_x, inputY, _w, inputH) => {
+      // ScrollView örneği çalışma anında NativeMethods taşır; tipi bunu açmıyor.
+      (scroll as unknown as View).measureInWindow((_sx, viewTop, _sw, viewH) => {
+        const needTop = inputY - LABEL_ALLOWANCE;
+        const needBottom = inputY + inputH + BOTTOM_ALLOWANCE;
+        const viewBottom = viewTop + viewH;
+        let delta = 0;
+        if (needBottom > viewBottom) delta = needBottom - viewBottom;
+        // Görünür alan etiket + alandan küçükse üst (etiket) öncelikli.
+        if (needTop - delta < viewTop) delta = needTop - viewTop;
+        if (delta !== 0) scroll.scrollTo({ y: Math.max(0, scrollY.current + delta), animated: true });
+      });
+    });
+  }, []);
+
+  const revealSoon = useCallback(() => {
+    if (settleTimer.current !== null) clearTimeout(settleTimer.current);
+    settleTimer.current = setTimeout(revealFocusedInput, FOCUS_SETTLE_MS);
+  }, [revealFocusedInput]);
+
+  useEffect(
+    () => () => {
+      if (settleTimer.current !== null) clearTimeout(settleTimer.current);
+    },
+    [],
+  );
 
   useEffect(() => {
     const show = Keyboard.addListener('keyboardDidShow', (event) => setKeyboardHeight(event.endCoordinates.height));
@@ -68,7 +116,18 @@ export function FormModal({ visible, title, onClose, onSave, canSave, children }
               </Pressable>
             </View>
 
-            <ScrollView style={{ flexShrink: 1 }} contentContainerClassName="gap-4 p-6" keyboardShouldPersistTaps="handled">
+            <ScrollView
+              ref={scrollRef}
+              style={{ flexShrink: 1 }}
+              contentContainerClassName="gap-4 p-6"
+              keyboardShouldPersistTaps="handled"
+              scrollEventThrottle={16}
+              onScroll={(event) => {
+                scrollY.current = event.nativeEvent.contentOffset.y;
+              }}
+              onLayout={revealSoon}
+              onTouchEnd={revealSoon}
+            >
               {children}
             </ScrollView>
 
