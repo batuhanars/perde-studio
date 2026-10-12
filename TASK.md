@@ -1072,6 +1072,6 @@ Contract: `contracts/archive/KALDIR_IKON_CONTRACT.md`. Dev push etmez, tablete d
 
 Contract: `contracts/GUNCELLEME_BASLIK_CONTRACT.md`. Dev push etmez, tablete dokunmaz.
 
-- [ ] G1 başlık "Güncelleme Tarihi", tek satır sığıyor
-- [ ] tsc · jest
+- [x] G1 başlık "Güncelleme Tarihi", tek satır sığıyor
+- [x] tsc · jest
 - [ ] PM: SM-X210

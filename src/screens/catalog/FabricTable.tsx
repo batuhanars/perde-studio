@@ -12,7 +12,7 @@ import { TOUCH } from '../../theme/layout';
 
 /**
  * Sütun ağırlıkları (flex). Tasarımın grid'i `150 1fr 170 110 160 150`
- * (Marka · Model · Renk · Birim · Birim Fiyat · Güncelleme); sabit piksel
+ * (Marka · Model · Renk · Birim · Birim Fiyat · Güncelleme Tarihi); sabit piksel
  * yerine oran olarak alındı (CLAUDE.md kural 7). Seçim kutusu sütunu yok
  * (contract §5b: kapsam dışı).
  */
@@ -116,7 +116,7 @@ export function FabricTable({ fabrics, onPressFabric, onOpenMenu }: FabricTableP
           Birim Fiyat
         </AppText>
         <AppText variant="label" className="text-right font-sans-bold" style={{ flex: COLUMNS.updated }} numberOfLines={1}>
-          Güncelleme
+          Güncelleme Tarihi
         </AppText>
         <View style={{ width: TOUCH.rowMin }} />
       </View>
