@@ -4,9 +4,8 @@ import { fabricLabel, type Fabric } from '../../domain/catalog';
 import { useCatalogStore } from '../../store/catalogStore';
 
 /**
- * "Kataloğdan kaldır" onayı + arşiv (F7: silme değil). Form ve ⋮ menüsü AYNI
- * fonksiyonu çağırır (Katalog Menü contract §2: kopya `Alert` yok).
- * `onRemoved` onaylanıp arşivlenince çalışır (form kendini kapatır).
+ * "Kataloğdan kaldır" onayı + arşiv (F7: silme değil). Satırdaki ⋮ menüsü
+ * çağırır (kaldırmanın tek yolu). `onRemoved` onaylanıp arşivlenince çalışır.
  */
 export function confirmRemoveFabric(fabric: Fabric, onRemoved?: () => void) {
   Alert.alert(

@@ -15,7 +15,6 @@ import type { FabricUnit } from '../../domain/types';
 import { useCatalogStore } from '../../store/catalogStore';
 import { normalizeOptionalText } from '../../lib/text';
 import { TOUCH } from '../../theme/layout';
-import { confirmRemoveFabric } from './confirmRemoveFabric';
 
 const UNITS: readonly FabricUnit[] = ['mt', 'm2', 'adet'];
 
@@ -23,7 +22,7 @@ const FIELD_CLASS = 'rounded-xl border-[1.5px] border-line-strong bg-white px-4 
 
 interface FabricFormBoxProps {
   visible: boolean;
-  /** Verilirse düzenleme kipi (alanlar dolu, altta "Kataloğdan Kaldır"); yoksa yeni kumaş. */
+  /** Verilirse düzenleme kipi (alanlar dolu); yoksa yeni kumaş. */
   fabric: Fabric | null;
   onClose: () => void;
   /** Kaydedilince yeni/güncellenen kumaşın id'si (Kumaş ve Fiyat penceresi P3'te seçili getirmek için kullanır). */
@@ -39,8 +38,7 @@ interface FabricFormBoxProps {
 /**
  * Kumaş ekle/düzenle formu (Fiyat contract §5b): Marka*, Model*, Renk, Birim
  * (üç çip), Birim Fiyat (TL, `parseNum`, boş olabilir). Yıldızlılar boşken (ya
- * da fiyat ayrıştırılamıyorsa) Kaydet pasif. Düzenlemede "Kataloğdan Kaldır"
- * → onay → arşiv (F7, silme değil).
+ * da fiyat ayrıştırılamıyorsa) Kaydet pasif. Kaldırma burada yok; tek yol satırdaki ⋮ menüsü.
  */
 export function FabricFormBox({ visible, fabric, onClose, onSaved, allowedUnits = UNITS }: FabricFormBoxProps) {
   const addFabric = useCatalogStore((state) => state.addFabric);
@@ -89,11 +87,6 @@ export function FabricFormBox({ visible, fabric, onClose, onSaved, allowedUnits 
     onClose();
   }
 
-  function handleRemove() {
-    if (fabric === null) return;
-    confirmRemoveFabric(fabric, onClose);
-  }
-
   return (
     <FormModal
       visible={visible}
@@ -101,20 +94,6 @@ export function FabricFormBox({ visible, fabric, onClose, onSaved, allowedUnits 
       onClose={onClose}
       onSave={handleSave}
       canSave={built.ok}
-      footerExtra={
-        fabric !== null ? (
-          <Pressable
-            onPress={handleRemove}
-            accessibilityLabel="Kataloğdan Kaldır"
-            className="items-center justify-center rounded-xl border border-danger-border bg-danger-bg"
-            style={{ minHeight: TOUCH.buttonMin, maxHeight: TOUCH.buttonMax }}
-          >
-            <AppText variant="body" className="font-sans-bold text-[16px] text-danger-fg">
-              Kataloğdan Kaldır
-            </AppText>
-          </Pressable>
-        ) : undefined
-      }
     >
       <View className="gap-1.5">
         <AppText variant="label">Marka *</AppText>

@@ -1040,6 +1040,6 @@ Contract: `contracts/archive/KATALOG_MENU_CONTRACT.md`. Dev push etmez, tablete 
 
 Contract: `contracts/KATALOG_FORM_CONTRACT.md`. Dev push etmez, tablete dokunmaz.
 
-- [ ] F1 düzenleme formundan "Kataloğdan Kaldır" kalkar
+- [x] F1 düzenleme formundan "Kataloğdan Kaldır" kalkar
 - [ ] tsc · jest · emülatör §2
 - [ ] PM: SM-X210 (§3)
