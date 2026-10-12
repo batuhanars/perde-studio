@@ -1431,3 +1431,13 @@ Contract: `contracts/archive/SIPARIS_OZETI_CONTRACT.md`. Her turda: tsc temiz ·
 ## Bitiş — PM cihazda (contract §7)
 
 - [x] SM-X210 release APK, §7 1–6 — 6/6 (PM, 2026-10-12)
+
+---
+
+# Form Klavye — 2026-10-12
+
+Contract: `contracts/FORM_KLAVYE_CONTRACT.md`. Dev push etmez, tablete dokunmaz.
+
+- [ ] K1 `FormModal`: odaklanan alan klavye açıkken görünür
+- [ ] tsc · jest · emülatör (aksesuar, kumaş, pile formları)
+- [ ] PM: SM-X210
