@@ -1013,3 +1013,13 @@ Contract: `contracts/archive/FIYAT_DUZELTME_CONTRACT.md`. tsc temiz · jest geç
 ## Bitiş — PM cihazda (contract §3)
 
 - [x] SM-X210 release APK (PM, 2026-10-12)
+
+---
+
+# Katalog Tablosu — 2026-10-12
+
+Contract: `contracts/KATALOG_TABLO_CONTRACT.md`. Dev push etmez, tablete dokunmaz.
+
+- [ ] K1 kumaş tablosu kartı içerik kadar, dolunca içinde kayar
+- [ ] tsc · jest · emülatör §2
+- [ ] PM: SM-X210 (§3)
