@@ -1441,3 +1441,13 @@ Contract: `contracts/archive/FORM_KLAVYE_CONTRACT.md`. Dev push etmez, tablete d
 - [x] K1 `FormModal`: odaklanan alan klavye açıkken görünür
 - [x] tsc · jest · emülatör (aksesuar, kumaş, pile formları)
 - [x] PM: SM-X210 (2026-10-12)
+
+---
+
+# Form İleri Tuşu — 2026-10-12
+
+Contract: `contracts/FORM_ILERI_CONTRACT.md`. Dev push etmez, tablete dokunmaz.
+
+- [ ] İ1 üç formda dönüş tuşu sonraki alana geçer, son alan klavyeyi kapatır
+- [ ] tsc · jest · emülatör
+- [ ] PM: SM-X210
