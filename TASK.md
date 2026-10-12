@@ -995,3 +995,21 @@ Contract: `contracts/archive/FIYAT_CONTRACT.md`. Her turda: tsc temiz · jest ge
 ## Bitiş — PM cihazda (contract §8)
 
 - [x] SM-X210 release APK, §8 1–7 (4b dahil) — 7/7 (PM, 2026-10-12)
+
+---
+
+# Fiyat Düzeltme — 2026-10-12
+
+Contract: `contracts/FIYAT_DUZELTME_CONTRACT.md`. tsc temiz · jest geçiyor · emülatörde denendi. Dev push etmez, tablete dokunmaz.
+
+## Tur R (contract §1, §2)
+
+- [ ] D1 yedek onay metni (çevrimdışı uyarısı) + test
+- [ ] D2 otomatik miktar yalnız girdisi değişen katmanda, testler 1–7
+- [ ] D3 katalogda aynı marka+model+renk+birim engeli, saf fonksiyon + test + form hatası
+- [ ] D4 `mergeTextClassName` renk ezme, üç inline yama kalkar, yan etki listesi
+- [ ] Emülatör §2/1–4
+
+## Bitiş — PM cihazda (contract §3)
+
+- [ ] SM-X210 release APK
