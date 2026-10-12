@@ -16,3 +16,6 @@ Başlık "GÜNCELLEME TARİHİ" tek satır, kesilmiyor; sütunlar hizalı. Geçe
 
 ## Notlar (dev)
 - G1 uygulandı: başlık "Güncelleme Tarihi", doc yorumundaki sütun listesi de güncellendi. `COLUMNS.updated` oranı DEĞİŞMEDİ (1.25). Emülatörde release derlemesi alınmadı; hesapla karar verildi: "GÜNCELLEME TARİHİ" 17 karakter, text-xs (12) bold büyük harf ≈ 8,2 dp/karakter ≈ 140 dp. Sütun genişliği = 1.25/7.25 × tablo genişliği (≈ 1100 dp'de ≈ 190 dp; 900 dp'ye düşse bile ≈ 155 dp), yani pay var. Cihazda kesilirse (numberOfLines=1 "…") PM bildirir, o zaman updated artırılıp model azaltılır.
+
+### Sonuç (PM, 2026-10-12, `95e9cc3`)
+Diff yalnız başlık metni + doc yorumu, oran değişmedi; tsc temiz, jest 782/782. SM-X210: "GÜNCELLEME TARİHİ" tek satır, kesilmiyor, tarih değerleriyle sağa hizalı. Geçti; push, arşiv.

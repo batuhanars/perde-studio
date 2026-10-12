@@ -1070,8 +1070,8 @@ Contract: `contracts/archive/KALDIR_IKON_CONTRACT.md`. Dev push etmez, tablete d
 
 # Güncelleme Başlığı — 2026-10-12
 
-Contract: `contracts/GUNCELLEME_BASLIK_CONTRACT.md`. Dev push etmez, tablete dokunmaz.
+Contract: `contracts/archive/GUNCELLEME_BASLIK_CONTRACT.md`. Dev push etmez, tablete dokunmaz.
 
 - [x] G1 başlık "Güncelleme Tarihi", tek satır sığıyor
 - [x] tsc · jest
-- [ ] PM: SM-X210
+- [x] PM: SM-X210 (2026-10-12)
