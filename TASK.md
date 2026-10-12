@@ -1436,8 +1436,8 @@ Contract: `contracts/archive/SIPARIS_OZETI_CONTRACT.md`. Her turda: tsc temiz ·
 
 # Form Klavye — 2026-10-12
 
-Contract: `contracts/FORM_KLAVYE_CONTRACT.md`. Dev push etmez, tablete dokunmaz.
+Contract: `contracts/archive/FORM_KLAVYE_CONTRACT.md`. Dev push etmez, tablete dokunmaz.
 
 - [x] K1 `FormModal`: odaklanan alan klavye açıkken görünür
 - [x] tsc · jest · emülatör (aksesuar, kumaş, pile formları)
-- [ ] PM: SM-X210
+- [x] PM: SM-X210 (2026-10-12)
