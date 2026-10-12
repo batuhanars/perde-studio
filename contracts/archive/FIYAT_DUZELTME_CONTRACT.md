@@ -217,3 +217,8 @@ tsc temiz, jest 771/771. D1–D4 contract'a uygun. Denetimde bulunan: `catalog.t
 4. ✓ "Önerilene dön" teal; pile "Kaldır" kırmızı; form hatası kırmızı. Şüpheliler tasarımla karşılaştırıldı: Toplam değeri teal (`design/dc` `#0E7C73`), "tuvalden düzenle" soluk (`#A5B1B2`), tuş takımı eksik ipucu kehribar (`#C97708`), tuval `(317)` teal, yan `?` kutuları kehribar: hepsi tasarıma DÖNDÜ (önceden çakışma yüzünden siyahtı). Müşteri listesi/detayı, katalog, ayarlar, ölçü ekranı, fiyat penceresi, tuş takımı gözle tarandı; bozulan yok.
 
 **Yeni gözlem (bloklamaz):** marka çipleri ve "N marka" sayısı büyük/küçük harfe duyarlı: "Tac" ile "tac" iki marka sayılıyor (D3 yalnız birebir tekrar kaydı engelliyor, aynı markanın farklı yazımını değil). Sahibine sorulacak.
+
+### §3 sonucu (PM, 2026-10-12, SM-X210, release APK `6e276ed`): geçti
+1. ✓ Kaldırmadan kuruldu; Deniz, Fiyat Test ve siparişler yerinde.
+2. ✓ §2/1 yeni onay metni (HAYIR dendi, yedek kaydı oluşmadı). §2/2 pay 30 → tül Önerilene dön 9,30 → pay 20 → güneşlik eklendi → tül **9,30 kaldı**, pencerede "Ayarlar değişmiş · … + 20 cm pay = 9,20 mt". §2/3 "tac / gold / V2" mt → "Bu kumaş katalogda zaten var.", katalog 3 kumaşta kaldı. §2/4 "Kaldır" kırmızı, "Önerilene dön" teal, Son Kullanılanlar fiyatı ve Toplam teal (tasarım).
+Push edildi, contract arşive.

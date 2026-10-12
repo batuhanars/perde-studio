@@ -1000,7 +1000,7 @@ Contract: `contracts/archive/FIYAT_CONTRACT.md`. Her turda: tsc temiz · jest ge
 
 # Fiyat Düzeltme — 2026-10-12
 
-Contract: `contracts/FIYAT_DUZELTME_CONTRACT.md`. tsc temiz · jest geçiyor · emülatörde denendi. Dev push etmez, tablete dokunmaz.
+Contract: `contracts/archive/FIYAT_DUZELTME_CONTRACT.md`. tsc temiz · jest geçiyor · emülatörde denendi. Dev push etmez, tablete dokunmaz.
 
 ## Tur R (contract §1, §2)
 
@@ -1012,4 +1012,4 @@ Contract: `contracts/FIYAT_DUZELTME_CONTRACT.md`. tsc temiz · jest geçiyor · 
 
 ## Bitiş — PM cihazda (contract §3)
 
-- [ ] SM-X210 release APK
+- [x] SM-X210 release APK (PM, 2026-10-12)
