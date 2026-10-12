@@ -153,6 +153,17 @@ export function orderBadgeLabel(order: Pick<Order, 'status' | 'lockedAt'>): stri
 }
 
 /**
+ * Ölçü ekranı üst çubuğunun alt satırı: "Sipariş #N · <durum> · <oda adı>".
+ * Durum metni rozetle aynı (`orderBadgeLabel`: kilitliyse "Tamamlandı"); sipariş
+ * yoksa yalnız "Ölçü alınıyor", oda seçili değilse oda adı eki düşer.
+ */
+export function measurementSubtitle(order: Order | null, roomName: string | null): string {
+  if (order === null) return 'Ölçü alınıyor';
+  const base = `Sipariş ${formatOrderNumber(order.number)} · ${orderBadgeLabel(order)}`;
+  return roomName === null ? base : `${base} · ${roomName}`;
+}
+
+/**
  * Sipariş listesi tablosundaki özet metni (contract §7b, §7c-2/1) — ELLE
  * YAZILMAZ, saf fonksiyondan türer.
  *

@@ -2,6 +2,7 @@ import {
   activeOrders,
   formatOrderDate,
   measurementRouteDecision,
+  measurementSubtitle,
   mostRecentOrderDate,
   nextOrderNumber,
   orderBadgeLabel,
@@ -138,6 +139,24 @@ describe('orderBadgeLabel (Sipariş Kilit L-e)', () => {
     const lockedAt = '2026-10-12T10:00:00.000Z';
     expect(orderBadgeLabel({ status: 'draft', lockedAt })).toBe('Tamamlandı');
     expect(orderBadgeLabel({ status: 'measuring', lockedAt })).toBe('Tamamlandı');
+  });
+});
+
+describe('measurementSubtitle (üst çubuk alt satırı)', () => {
+  const base = { number: 6, status: 'measuring' as const, lockedAt: null } as Order;
+  const locked = { ...base, lockedAt: '2026-10-12T10:00:00.000Z' } as Order;
+
+  it('açık sipariş: durum metni + oda adı', () => {
+    expect(measurementSubtitle(base, 'Oda 1')).toBe('Sipariş #6 · Ölçü alınıyor · Oda 1');
+    expect(measurementSubtitle(base, null)).toBe('Sipariş #6 · Ölçü alınıyor');
+  });
+
+  it('kilitli sipariş: rozetle aynı "Tamamlandı"', () => {
+    expect(measurementSubtitle(locked, 'Oda 1')).toBe('Sipariş #6 · Tamamlandı · Oda 1');
+  });
+
+  it('sipariş yoksa "Ölçü alınıyor"', () => {
+    expect(measurementSubtitle(null, null)).toBe('Ölçü alınıyor');
   });
 });
 

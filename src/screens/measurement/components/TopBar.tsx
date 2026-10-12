@@ -2,7 +2,7 @@ import { Pressable, View } from 'react-native';
 
 import { BackButton } from '../../../components/shared/BackButton';
 import { AppText } from '../../../components/ui/AppText';
-import { formatOrderNumber } from '../../../domain/order';
+import { measurementSubtitle } from '../../../domain/order';
 import { useCustomerStore } from '../../../store/customerStore';
 import { useMeasurementStore } from '../../../store/measurementStore';
 import { TOUCH } from '../../../theme/layout';
@@ -62,12 +62,7 @@ export function TopBar({ onBack, onComplete }: TopBarProps) {
     (state) => state.rooms.find((room) => room.id === state.selectedRoomId) ?? null
   );
 
-  const subtitle =
-    order === null
-      ? 'Ölçü alınıyor'
-      : selectedRoom === null
-        ? `Sipariş ${formatOrderNumber(order.number)} · Ölçü alınıyor`
-        : `Sipariş ${formatOrderNumber(order.number)} · Ölçü alınıyor · ${selectedRoom.name}`;
+  const subtitle = measurementSubtitle(order, selectedRoom?.name ?? null);
 
   return (
     <View
