@@ -1456,7 +1456,7 @@ Contract: `contracts/archive/FORM_ILERI_CONTRACT.md`. Dev push etmez, tablete do
 
 # Siparişi Kilitle (F1-8) — 2026-10-12
 
-Contract: `contracts/SIPARIS_KILIT_CONTRACT.md`. Her turda: tsc temiz · jest geçiyor · emülatörde denendi. Dev push etmez, tablete dokunmaz.
+Contract: `contracts/archive/SIPARIS_KILIT_CONTRACT.md`. Her turda: tsc temiz · jest geçiyor · emülatörde denendi. Dev push etmez, tablete dokunmaz.
 
 ## Tur L1: Veri + store koruması (contract §3–§5)
 
@@ -1476,4 +1476,4 @@ Contract: `contracts/SIPARIS_KILIT_CONTRACT.md`. Her turda: tsc temiz · jest ge
 
 ## Bitiş — PM cihazda (contract §7)
 
-- [ ] SM-X210 release APK, §7 1–6
+- [x] SM-X210 release APK, §7 1–6 — 6/6 (PM, 2026-10-12)
