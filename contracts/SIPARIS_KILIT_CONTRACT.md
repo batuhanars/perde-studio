@@ -1,0 +1,70 @@
+# Siparişi Kilitle (F1-8) — Contract
+
+**Tarih:** 2026-10-12 · **PM:** Opus · **Dev:** Sonnet
+**Kaynaklar:** isterler §3 F1-8 ("Tamamlanan sipariş kilitlenir, düzenleme için açıkça kilit açılır. Belge üretimi kilitli sipariş üzerinden."), §5 `siparis (… durum, kilitli)`, tasarım `design/perde-siparis-ekranlari.pdf` s.5 (Sipariş Özeti, "Siparişi Kilitle") ve s.6 "Kilitlenmiş Sipariş" (yeşil şerit "Sipariş tamamlandı · 12.07.2026 · düzenlemek için aç", sağ üst "Düzenlemek için aç", kartta "Siparişi Düzenlemeye Aç"), tasarım promptu madde 5 ("Sipariş nasıl Tamamlandı oluyor? Akış boşluğu"). Render: `%USERPROFILE%\AppData\Local\Temp\pdfr\out\p5.png`, `p6.png`.
+
+**Sahibi kararları (2026-10-12):** eksik ölçü / fiyatı eksik satır varken **uyarılır, yine de kilitlenebilir** · kilitliyken **alınan kapora ve teslim tarihi değiştirilebilir**, gerisi kilitli · kilit açarken **onay sorulur**.
+
+İki tur: **L1** veri + store koruması (UI yok) → **L2** ekran. Her turda `npx tsc --noEmit` temiz · `npx jest` tamamı geçiyor · emülatörde denendi. **Dev push etmez, tablete dokunmaz.** Satır sonlarını koru; ham kontrol karakteri yazma.
+
+---
+
+## 1. Bu iş ne, ne değil
+**Var:** kilitle / kilidi aç, kilitliyken salt okunur ölçü ekranı ve özet, durum rozeti "Tamamlandı", kilit tarihi.
+**Yok:** PDF / Teklif / İmalat Föyü / Sözleşme (F1-9, Faz 3) · ödeme geçmişi · kilit geçmişi/denetim kaydı · kilitli siparişi arşivleme kısıtı (arşiv bugünkü gibi).
+
+## 2. Kararlar: KİLİTLİ
+
+**L-a. Veri:** `orders.locked_at TEXT` (null = açık; dolu = kilitli, değer kilitlendiği an ISO). `OrderStatus` (`draft` | `measuring`) **değişmez**; "Tamamlandı" görüntüsü `lockedAt !== null`'dan türer. Kilit açılınca `locked_at = NULL`; yeniden kilitlenince yeni an yazılır.
+
+**L-b. Kilitliyken izin verilenler:** yalnız `setOrderDeposit` ve `setDeliveryDate`. **Engellenenler (store'da no-op):** oda / pencere / genişlik parçası / yükseklik / ürün katmanı ekleme-silme-değiştirme, fiyat (kumaş, pile, miktar, birim fiyat, önerilene dön), notlar, oda adı, iskonto, aksesuar ekle/düzenle/sil, geri al / ileri al. Koruma **store eylemlerinde tek yerde** (ör. siparişin kilitli olup olmadığını soran tek yardımcı + eylem başında erken dönüş ya da ortak sarmalayıcı); UI'nın düğmeleri gizlemesi ek güvencedir, asıl koruma store'dadır. Kilitli siparişte engellenen eylem hiçbir şey yazmaz, geçmişe adım eklemez.
+- Katalog ve ayar değişiklikleri kilitli siparişi zaten değiştirmiyor (F4, D2); ek iş yok.
+- Arşivleme kilitliyken de serbest (bugünkü gibi).
+
+**L-c. Kilitleme akışı (özet ekranı):** tutar kartının altında **"Siparişi Kilitle"** (birincil). Eksik ölçü ya da fiyatı eksik satır varsa onay: başlık "Sipariş eksiklerle kilitlensin mi?", metin şeritteki metnin aynısı ("2 ölçü eksik · 1 satırın fiyatı eksik"), düğmeler "Vazgeç" / "Yine de Kilitle". Eksik yoksa onaysız kilitler. Mevcut onay deseni (`Alert`, katalog kaldırma gibi).
+
+**L-d. Kilit açma:** onaylı. Başlık "Sipariş düzenlemeye açılsın mı?", metin "Kilit kalkar; ölçüler ve fiyatlar yeniden değiştirilebilir.", düğmeler "Vazgeç" / "Düzenlemeye Aç". Eylem iki yerden: özet kartında "Siparişi Düzenlemeye Aç" (ikincil stil, "Siparişi Kilitle"nin yerinde) ve şeritteki "Düzenlemek için aç" düğmesi (özet ve ölçü ekranında). İkisi aynı fonksiyonu çağırır.
+
+**L-e. Kilitliyken görünüm:**
+- **Özet:** turuncu eksik şeridi yerine yeşil şerit: onay işareti + "Sipariş tamamlandı · GG.AA.YYYY" + sağda "Düzenlemek için aç". İskonto satırı ve aksesuar ⋮ / "+ Kalem Ekle" dokunulamaz (iskonto değeri görünür, düzenleme açılmaz; "+ Kalem Ekle" gizli; kalem satırında ⋮ yok). Kapora ve teslim tarihi düzenlenebilir kalır.
+- **Ölçü ekranı:** aynı yeşil şerit üstte. Tuval ve panel **salt okunur**: ölçü kutularına dokunmak tuş takımını açmaz, "+ Pencere Ekle", "+ Oda Ekle", "+ Perde Ekle", "+ Duvar/+ Cam", ⋮ menüleri, sil düğmeleri, geri al/ileri al gizli ya da pasif; "Kumaş ve fiyat" penceresi açılmaz (ya da salt okunur açılır; dev hangisi daha az kod ise onu seçer, notlara yazar). Oda seçmek, pencere seçmek, Sığdır/yakınlaştırma serbest (bakmak serbest).
+- **Üst çubuk düğmesi:** kilitliyken "Siparişi Tamamla" yerine **"Sipariş Özeti"** (aynı yere gider).
+- **Durum rozeti** (müşteri detayındaki sipariş tablosu, `OrderStatusBadge`): kilitliyse "Tamamlandı". Rengi: tasarımda (s.2 müşteri detayı ya da s.6) "Tamamlandı" rozeti varsa onun değeri; yoksa mevcut başarı/yeşil token'ı (`primary` ailesi); yeni renk uydurulmaz, dev seçtiğini notlara yazar.
+- Yeşil şeridin renkleri tasarım s.6'dan, mevcut token'larla.
+
+**L-f. Kopya kod yok:** "siparişin eksik metni" (şerit) ve onay metni aynı saf fonksiyondan (`orderWarningText` mevcut). Kilit/aç eylemleri tek yerde.
+
+## 3. Şema: migration v5
+`ALTER TABLE orders ADD COLUMN locked_at TEXT;` Var olan siparişler `NULL` (açık). `rows.ts` / `loadAll` / persister diff / yedek: yeni kolon. v4 yedeği v5'e geri yüklenir (kilit NULL).
+
+## 4. Domain ve store
+- `Order.lockedAt: string | null`. Saf: `isOrderLocked(order)`, `lockedLabel(order)` → "Sipariş tamamlandı · GG.AA.YYYY" (`formatOrderDate`).
+- Store: `lockOrder(orderId, now)`, `unlockOrder(orderId)`; L-b koruması.
+
+## 5. Testler (zorunlu)
+1. Migration v4 → v5 (ve v1 → v5 zinciri): siparişler, ölçüler, fiyatlar, iskonto/kapora/aksesuar yerinde; `locked_at` NULL.
+2. Yedek round-trip: kilitli sipariş kilitli geri gelir; v4 yedeği v5'e açık geri gelir.
+3. Kilitliyken L-b'deki engellenen eylemlerin her biri (en az: genişlik parçası değer, ürün ekle, kumaş seç, miktar elle, iskonto, aksesuar ekle, oda ekle, geri al) state'i değiştirmez ve kalıcı yazım üretmez; `setOrderDeposit` ve `setDeliveryDate` çalışır.
+4. Kilit aç → aynı eylemler yeniden çalışır. Yeniden kilitle → yeni `lockedAt`.
+5. `lockedLabel` biçimi; rozet metni "Tamamlandı" kilitliyken, değilse bugünkü.
+
+## 6. Turlar
+
+### Tur L1: Veri + store koruması (UI yok)
+§3 · §4 · §5 testleri 1–5. Emülatör: v4 verili uygulama v5'e açılır, veri yerinde.
+
+### Tur L2: Ekran
+L-c, L-d, L-e. Emülatör: Test #1 özetinde Siparişi Kilitle → (eksik var) onay → Yine de Kilitle → yeşil şerit + tarih, iskonto ve aksesuar kilitli, kapora ve teslim tarihi değişiyor; ölçü ekranında şerit, kutulara dokunmak tuş takımı açmıyor, ekleme düğmeleri yok, üst düğme "Sipariş Özeti"; müşteri detayında rozet "Tamamlandı"; kapat-aç sonrası kilitli; Düzenlemek için aç → onay → açılır, düzenleme geri gelir.
+
+## 7. PM cihaz doğrulaması (L2 sonrası, SM-X210, release APK)
+1. Kaldırmadan kurulum; veriler yerinde, hiçbir sipariş kilitli değil.
+2. Fiyat Test #6: Kilitle → eksik onayı metni şeritle aynı → Yine de Kilitle → yeşil şerit "Sipariş tamamlandı · 12.10.2026".
+3. Kilitliyken: iskonto açılmıyor, + Kalem Ekle yok; kapora 3.000 → 4.000 değişiyor, KALAN güncelleniyor; teslim tarihi değişiyor.
+4. Ölçü ekranı salt okunur (kutu, + düğmeleri, ⋮, Kumaş ve fiyat); üst düğme "Sipariş Özeti"; bakmak/oda seçmek serbest.
+5. Müşteri detayında rozet "Tamamlandı". Kapat-aç → kilitli. Yedek → kaldır-kur → geri yükle → kilitli geri gelir.
+6. Düzenlemek için aç → onay → açıldı; iskonto ve ölçü yeniden düzenlenebiliyor; rozet eski hâline döndü.
+
+Sonuç bu bölüme yazılır; geçerse push, contract arşive.
+
+## 8. Açık sorular: dev karar VERMEZ
+(Dev buraya yazar.)

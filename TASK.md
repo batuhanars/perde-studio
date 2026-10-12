@@ -1451,3 +1451,29 @@ Contract: `contracts/archive/FORM_ILERI_CONTRACT.md`. Dev push etmez, tablete do
 - [x] İ1 üç formda dönüş tuşu sonraki alana geçer, son alan klavyeyi kapatır
 - [x] tsc · jest · emülatör
 - [x] PM: SM-X210 (2026-10-12)
+
+---
+
+# Siparişi Kilitle (F1-8) — 2026-10-12
+
+Contract: `contracts/SIPARIS_KILIT_CONTRACT.md`. Her turda: tsc temiz · jest geçiyor · emülatörde denendi. Dev push etmez, tablete dokunmaz.
+
+## Tur L1: Veri + store koruması (contract §3–§5)
+
+- [ ] Migration v5 `orders.locked_at` + rows/loadAll/persister/yedek
+- [ ] `isOrderLocked`, `lockedLabel`, `lockOrder`, `unlockOrder`
+- [ ] Kilitliyken store koruması (L-b), kapora ve teslim tarihi serbest
+- [ ] Testler §5/1–5
+- [ ] Emülatör: v4 → v5 açılır, veri yerinde
+
+## Tur L2: Ekran (contract L-c, L-d, L-e)
+
+- [ ] Özet: Siparişi Kilitle (eksik onayı) / Siparişi Düzenlemeye Aç (onaylı), yeşil şerit
+- [ ] Özet kilitliyken iskonto + aksesuar kilitli, kapora + teslim tarihi açık
+- [ ] Ölçü ekranı salt okunur + şerit + üst düğme "Sipariş Özeti"
+- [ ] Rozet "Tamamlandı"
+- [ ] Emülatör §6/L2
+
+## Bitiş — PM cihazda (contract §7)
+
+- [ ] SM-X210 release APK, §7 1–6
