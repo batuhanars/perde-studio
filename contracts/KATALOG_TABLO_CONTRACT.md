@@ -24,3 +24,8 @@ Kaldırmadan kurulum, katalogda 3 kumaş → kart içerik kadar. Geçerse push, 
 
 ## 4. Açık sorular: dev karar VERMEZ
 (Dev buraya yazar.)
+
+### K notları (dev, 2026-10-12)
+- `FabricTable.tsx`: dış kart `flex-1` yerine `shrink` (flexShrink: 1, büyümez); içteki `ScrollView` `style={{ flexGrow: 0 }}`. Başka değişiklik yok.
+- `CatalogScreen.tsx` değişmedi: tablo zaten `flex-1` ekran kolonunun doğrudan çocuğu, ayrı bir `flex-1` sarmalayıcı yok; kart kalan yüksekliğe kadar küçülebiliyor, sarmalayıcı gerekmedi.
+- Emülatör (release APK): 4 kumaş, kart son satırda bitiyor; marka çipiyle 1 sonuca inince kart küçülüyor. Çok satır (kayma) emülatörde denenmedi, PM bakar.

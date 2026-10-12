@@ -1020,6 +1020,6 @@ Contract: `contracts/archive/FIYAT_DUZELTME_CONTRACT.md`. tsc temiz · jest geç
 
 Contract: `contracts/KATALOG_TABLO_CONTRACT.md`. Dev push etmez, tablete dokunmaz.
 
-- [ ] K1 kumaş tablosu kartı içerik kadar, dolunca içinde kayar
-- [ ] tsc · jest · emülatör §2
+- [x] K1 kumaş tablosu kartı içerik kadar, dolunca içinde kayar
+- [x] tsc · jest · emülatör §2
 - [ ] PM: SM-X210 (§3)

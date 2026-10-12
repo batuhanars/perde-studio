@@ -40,7 +40,7 @@ interface FabricTableProps {
  */
 export function FabricTable({ fabrics, onPressFabric }: FabricTableProps) {
   return (
-    <View className="mx-6 mb-5 flex-1 overflow-hidden rounded-[14px] border border-line-softer bg-white">
+    <View className="mx-6 mb-5 shrink overflow-hidden rounded-[14px] border border-line-softer bg-white">
       <View className="flex-row items-center gap-3 border-b border-line-softer bg-surface-raised px-[18px] py-3">
         <AppText variant="label" className="font-sans-bold" style={{ flex: COLUMNS.brand }} numberOfLines={1}>
           Marka
@@ -62,7 +62,7 @@ export function FabricTable({ fabrics, onPressFabric }: FabricTableProps) {
         </AppText>
       </View>
 
-      <ScrollView>
+      <ScrollView style={{ flexGrow: 0 }}>
         {fabrics.map((fabric) => {
           const badge = UNIT_BADGE[fabric.unit];
           return (
