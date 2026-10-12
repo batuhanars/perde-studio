@@ -23,3 +23,7 @@ Kaldırmadan kurulum; düzenleme formunda kaldırma düğmesi yok; ⋮ → Kald�
 
 ## 4. Açık sorular: dev karar VERMEZ
 (Dev buraya yazar.)
+
+### Sonuç (PM, 2026-10-12, `d2381e4`)
+tsc temiz, jest 771/771. Diff yalnız düğme, `handleRemove`, import ve doc yorumları. Emülatör dev'de denenmedi; PM doğrudan SM-X210'da baktı (kaldırmadan kurulum, veri yerinde): "Kumaşı Düzenle" formunda yalnız alanlar + Kaydet, kaldırma düğmesi yok; Kaydet formu kapattı, kayıt aynı (670 TL); ⋮ → Kaldır → onay → Vazgeç → 3 kumaş yerinde. Geçti; push, arşiv.
+Not: `FormModal.tsx`'teki `footerExtra` prop'u artık hiçbir çağıranda kullanılmıyor (doc yorumu "ör. Kataloğdan Kaldır" diyor). Kaldırılması küçük bir temizlik; bir sonraki turda.

@@ -1038,8 +1038,8 @@ Contract: `contracts/archive/KATALOG_MENU_CONTRACT.md`. Dev push etmez, tablete 
 
 # Kumaş Formu — 2026-10-12
 
-Contract: `contracts/KATALOG_FORM_CONTRACT.md`. Dev push etmez, tablete dokunmaz.
+Contract: `contracts/archive/KATALOG_FORM_CONTRACT.md`. Dev push etmez, tablete dokunmaz.
 
 - [x] F1 düzenleme formundan "Kataloğdan Kaldır" kalkar
-- [ ] tsc · jest · emülatör §2
-- [ ] PM: SM-X210 (§3)
+- [x] tsc · jest · cihaz §2 (PM tablette, 2026-10-12)
+- [x] PM: SM-X210 (§3) (2026-10-12)
