@@ -118,6 +118,21 @@ describe('F4: otomatik / elle miktar', () => {
     expect(layerAt(0).pricing.quantity).toBeCloseTo(4.5, 10); // (100 × 4 + 50) / 100
   });
 
+  it('D2: pay 30 -> 20 sonrası aynı pencereye güneşlik eklemek tülün 9,30 miktarını değiştirmez', () => {
+    cat().setFabricAllowance(30);
+    const wid = tulWithPleat(300);
+    expect(layerAt(0).pricing.quantity).toBeCloseTo(9.3, 10);
+
+    cat().setFabricAllowance(20);
+    ms().addGuneslik(wid);
+
+    expect(layerAt(0).pricing.quantity).toBeCloseTo(9.3, 10);
+    expect(layerAt(1).pricing.quantity).toBeCloseTo(3.2, 10); // 300 + 20
+    ms().setProductSize(wid, layerAt(0).id, 'width', 310);
+    expect(layerAt(0).pricing.quantity).toBeCloseTo(9.5, 10); // kendi girdisi değişti: yeni ayar
+    expect(layerAt(1).pricing.quantity).toBeCloseTo(3.2, 10);
+  });
+
   it('P3c/C2: ayar değişince kutu "Ayarlar değişmiş" der, kayıtlı miktar kalır, "önerilene dön" yeni ayarla yazar', () => {
     const wid = tulWithPleat(317);
     const state = () => {

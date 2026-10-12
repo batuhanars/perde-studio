@@ -83,4 +83,127 @@ Emülatör (dev ya da PM):
 3. Geçerse push, contract arşive.
 
 ## 4. Açık sorular: dev karar VERMEZ
-(Dev buraya yazar.)
+Açık soru yok. Contract'ın cevaplamadığı karar çıkmadı.
+
+### R notları (dev, 2026-10-12)
+
+**D1.** `useBackupActions.ts` gövde metni contract'taki gibi; `useBackupActions.test.ts` "Yedek dosyası kaydedildi mi?" beklentisi güncellendi.
+
+**D2.** Uygulama contract'ın önerisi: `recomputeAutoQuantities(before, after, pleatTypes, settings)` (`domain/pricing.ts`). Girdi karşılaştırması `sameQuantityInputs`: tül/güneşlik `effectiveWidth`, fon `width`, mekanik `width`+`height`, tül/fon ayrıca `pleatTypeId`. `quantity.ts` `recomputeWindowQuantities(before, after, windowId)` oldu (eylem öncesi oda dizisi ilk parametre); altı çağıran (`updatePricing`, `addGuneslik`, `setProductSize`, `setSegmentWidth`, `addSegment`, `removeSegment`) `rooms`u `before` olarak geçirir. Yeni store eylemi yok. `addTul`/`addFon` bugünkü gibi hesaplamaz (tül/fon pile seçilene kadar `null`, pile seçimi `updatePricing` ile hesaplatır). Eylem öncesi pencere bulunamazsa (`before`da yok) `after` aynen döner.
+- Güncellenen mevcut testler: `domain/pricing.test.ts` `describe('recomputeAutoQuantities (F4)')` yeniden yazıldı (imza değişti): "otomatik katmanın miktarı yazılır; elle katmana dokunulmaz" → "yeni (öncesinde olmayan) otomatik katmanın miktarı yazılır; …", "değişen bir şey yoksa aynı pencere nesnesi döner", "girdi eksikleşince otomatik miktar null olur" (before/after ile). Üstüne D2/1–5 testleri eklendi. `store/measurementPricing.test.ts`'te mevcut hiçbir test değişmedi (hepsi geçiyor: geri al/ileri al, "ayar değişince mevcut katmanlar yeniden hesaplanmaz", girdi eksikleşme dahil); cihaz senaryosu için "D2: pay 30 -> 20 …" testi eklendi.
+- D2 test 6 (geri al/ileri al) için yeni test yazılmadı; mevcut "geri al / ileri al fiyat eylemlerini kapsar" geçiyor.
+
+**D3.** `domain/catalog.ts`: `findDuplicateFabric(existing, candidate, editingId?)`, `DUPLICATE_FABRIC_ERROR`, tip `FabricIdentity`; normalizasyon mevcut `foldTr` (`toLocaleLowerCase('tr')`; contract 'tr-TR' diyor, `searchFabrics` ile aynı kalsın diye ikincisi yazılmadı). Savunma olarak `catalogStore.addFabric` (`null`) ve `updateFabric` (`false`) de çakışmada reddeder; form hata metnini kendi gösterir (`FabricFormBox`: Kaydet'e basınca, alanlara yazınca/birim değişince kalkar, form açık kalır). Testler: `catalog.test.ts` `findDuplicateFabric` (büyük/küçük + "İpek"/"ipek", "IPEK"≠"İpek", renk boş/null, birim, birim fiyat, arşivli, editingId), `catalogStore.test.ts` D3 testi. Mevcut çift kayıtlara dokunulmadı.
+
+**D4.** `mergeTextClassName` renk ezmeyi yapıyor. Not: eski `TEXT_SIZE_CLASS` her `text-[...]` değerini boyut sayıyordu, yani `text-[#5A6A6B]` gibi rastgele RENK değeri yanlışlıkla boyut sanılıyordu; regex `[#`, `[rgb`, `[hsl` ile başlayanları boyut saymayacak şekilde daraltıldı (bu, `OrderStatusBadge.tsx:35` ve benzeri tek yeri etkiler; orada zaten `text-sm` var). Hizalama (`text-left|center|right|justify|start|end`) renk değil. Projede başka `text-` ile başlayan boyut/renk/hizalama dışı sınıf yok (taradım; `text-transform` yalnız yorum metninde). Üç inline `DANGER_FG` yaması (`ActionMenu`, `FabricFormBox`, `PleatTypeFormBox`) kalktı, `text-danger-fg` sınıfına döndü. Yeni testler `textClassName.test.ts`'te; eski "renk sınıfı text- ile başlasa da elenmez" testi yeni kurala göre yeniden yazıldı (iki mevcut test güncellendi: "className boyut taşımıyorsa …" → "yalnız font ağırlığı taşıyorsa …", "className RASTGELE boyut taşıyorsa …" beklenen çıktısı renk sınıfı çıkarılarak).
+- Kalan inline renkler (bu tur kapsamı dışı, dokunulmadı): `RoomRow.tsx` `rgba(255,255,255,0.78)` ve `AppRail.tsx` `text-white/62` yamaları; artık gereksiz olabilirler, PM kararı.
+
+**D4 yan etki listesi.** `AppText` çağrılarında `className`'de varyant renginden FARKLI yazı rengi sınıfı olan yerler (script taraması: `<AppText ...>` açılış etiketi + `className` içindeki `text-*` renk sınıfları; koşullu/üçlü ifadelerde birden çok renk görünür, o zaman hepsi yazıldı). Bu yerlerde bugünkü derlemede çakışan iki sınıftan hangisinin kazandığı belirsizdi; artık className rengi kesin kazanır. Ekranda değişen: yalnız bugün varyant rengiyle (çoğunlukla `text-text` koyu) çizilen yerler. `text-white` beyaz üstü koyu zemin yerlerinde zaten çalıştığı görülüyor (rail, butonlar); asıl risk `text-primary`, `text-primary-dark`, `text-danger-fg` ve `text-text-muted/label` yerleri. 106 yer; ilk üçü (ActionMenu, FabricFormBox, PleatTypeFormBox) bu turda yamadan sınıfa dönenlerdir.
+Şüpheli (tasarımla karşılaştırılmalı, dokunulmadı): `OrderStatusBadge.tsx:35` (`text-[#5A6A6B]` ilk kez renk sayılıyor), `PricingModal.tsx:195` ve `WidthSegmentsSection.tsx:86` ve `WindowFrame.tsx:193` (measurement varyantı `text-primary`), `WindowFrame.tsx:256` (label varyantı `text-text-secondary`, `text-text-label` yerine), `NumericKeypad.tsx:232/253` (çok renkli koşullu ifadeler).
+
+- `src/components/shared/ActionMenu.tsx:116` body text-text → text-danger-fg
+- `src/components/shared/FormModal.tsx:85` body text-text → text-white
+- `src/components/shared/MissingPill.tsx:35` measurement text-text → text-white
+- `src/components/shared/MissingPill.tsx:39` body text-text → text-eksik-dark
+- `src/components/shared/NumericKeypad.tsx:232` measurement text-text → text-eksik-text / text-text-muted / text-text
+- `src/components/shared/NumericKeypad.tsx:248` body text-text → text-text-muted
+- `src/components/shared/NumericKeypad.tsx:253` subtitle text-text-secondary → text-eksik-hint / text-text-label
+- `src/components/shared/NumericKeypad.tsx:274` body text-text → text-white / text-text-secondary
+- `src/components/shared/NumericKeypad.tsx:286` body text-text → text-white / text-text-secondary
+- `src/components/shared/NumericKeypad.tsx:309` body text-text → text-white / text-text-secondary / text-text
+- `src/screens/backup/components/BackupPanelContent.tsx:34` body text-text → text-eksik-text
+- `src/screens/backup/components/BackupPanelContent.tsx:38` body text-text → text-text-muted
+- `src/screens/backup/components/BackupPanelContent.tsx:44` body text-text → text-text-secondary
+- `src/screens/backup/components/BackupPanelContent.tsx:63` body text-text → text-white
+- `src/screens/catalog/CatalogScreen.tsx:113` body text-text → text-text-muted
+- `src/screens/catalog/CatalogScreen.tsx:75` body text-text → text-white
+- `src/screens/catalog/CatalogScreen.tsx:98` body text-text → text-white / text-text-secondary
+- `src/screens/catalog/FabricFormBox.tsx:127` body text-text → text-danger-fg
+- `src/screens/catalog/FabricFormBox.tsx:178` body text-text → text-white / text-text
+- `src/screens/catalog/FabricFormBox.tsx:199` body text-text → text-danger-fg
+- `src/screens/catalog/FabricTable.tsx:79` body text-text → text-text-secondary
+- `src/screens/catalog/FabricTable.tsx:82` body text-text → text-text-muted
+- `src/screens/catalog/FabricTable.tsx:95` measurement text-text → text-text-label
+- `src/screens/customers/CustomerDetailScreen.tsx:127` body text-text → text-text-muted
+- `src/screens/customers/components/BackupReminderBar.tsx:20` body text-text → text-eksik-dark
+- `src/screens/customers/components/BackupReminderBar.tsx:30` body text-text → text-white
+- `src/screens/customers/components/CustomerActionButtons.tsx:48` body text-text → text-text-label
+- `src/screens/customers/components/CustomerCard.tsx:48` body text-text → text-primary-dark
+- `src/screens/customers/components/CustomerCard.tsx:57` measurement text-text → text-text-muted
+- `src/screens/customers/components/CustomerCard.tsx:63` measurement text-text → text-text-secondary
+- `src/screens/customers/components/CustomerCard.tsx:67` body text-text → text-primary-dark
+- `src/screens/customers/components/CustomerDetailTopBar.tsx:67` body text-text → text-white
+- `src/screens/customers/components/CustomerGrid.tsx:61` body text-text → text-text-muted
+- `src/screens/customers/components/CustomerInfoCard.tsx:112` body text-text → text-text-secondary
+- `src/screens/customers/components/CustomerInfoCard.tsx:93` body text-text → text-primary-dark
+- `src/screens/customers/components/CustomerOrdersSection.tsx:49` body text-text → text-text-label
+- `src/screens/customers/components/CustomerOrdersSection.tsx:57` body text-text → text-text-muted
+- `src/screens/customers/components/CustomerOrdersSection.tsx:68` body text-text → text-primary-dark
+- `src/screens/customers/components/CustomerSearchBar.tsx:67` body text-text → text-white / text-text
+- `src/screens/customers/components/EmptyCustomersState.tsx:27` body text-text → text-text-muted
+- `src/screens/customers/components/EmptyCustomersState.tsx:40` body text-text → text-primary-dark
+- `src/screens/customers/components/NewCustomerBox.tsx:329` body text-text → text-white
+- `src/screens/customers/components/OrderStatusBadge.tsx:35` body text-text → text-primary-dark / text-[#5A6A6B]
+- `src/screens/customers/components/OrderTable.tsx:108` measurement text-text → text-text-secondary
+- `src/screens/customers/components/OrderTable.tsx:115` measurement text-text → text-text-secondary
+- `src/screens/customers/components/OrderTable.tsx:122` body text-text → text-text-muted
+- `src/screens/measurement/components/AddRoomButton.tsx:48` body text-text → text-primary-dark
+- `src/screens/measurement/components/AddRoomButton.tsx:51` body text-text → text-primary-dark
+- `src/screens/measurement/components/CanvasHeader.tsx:71` body text-text → text-white
+- `src/screens/measurement/components/CanvasHeader.tsx:82` body text-text → text-text-muted
+- `src/screens/measurement/components/EmptyCanvasState.tsx:51` body text-text → text-text-muted
+- `src/screens/measurement/components/EmptyCanvasState.tsx:64` body text-text → text-primary-dark
+- `src/screens/measurement/components/GlassPicker.tsx:91` body text-text → text-text-secondary
+- `src/screens/measurement/components/NoteMarker.tsx:40` body text-text → text-white
+- `src/screens/measurement/components/NoteSheet.tsx:106` body text-text → text-danger-fg
+- `src/screens/measurement/components/NoteSheet.tsx:116` body text-text → text-text-secondary
+- `src/screens/measurement/components/NoteSheet.tsx:125` body text-text → text-white
+- `src/screens/measurement/components/PanelSectionHeader.tsx:53` body text-text → text-eksik-text
+- `src/screens/measurement/components/PanelSectionHeader.tsx:59` body text-text → text-hint-muted
+- `src/screens/measurement/components/PricingModal.tsx:171` body text-text → text-text-muted
+- `src/screens/measurement/components/PricingModal.tsx:189` body text-text → text-text-secondary
+- `src/screens/measurement/components/PricingModal.tsx:192` body text-text → text-text-muted
+- `src/screens/measurement/components/PricingModal.tsx:195` measurement text-text → text-primary
+- `src/screens/measurement/components/PricingModal.tsx:253` body text-text → text-primary
+- `src/screens/measurement/components/PricingModal.tsx:289` body text-text → text-white / text-text-secondary
+- `src/screens/measurement/components/PricingModal.tsx:310` body text-text → text-text-muted
+- `src/screens/measurement/components/PricingModal.tsx:324` body text-text → text-text-label
+- `src/screens/measurement/components/PricingModal.tsx:338` subtitle text-text-secondary → text-text-label
+- `src/screens/measurement/components/PricingModal.tsx:350` body text-text → text-primary
+- `src/screens/measurement/components/PricingModal.tsx:358` body text-text → text-text-muted
+- `src/screens/measurement/components/PricingModal.tsx:371` body text-text → text-text-label
+- `src/screens/measurement/components/PricingModal.tsx:412` body text-text → text-text-muted
+- `src/screens/measurement/components/PricingModal.tsx:421` body text-text → text-white
+- `src/screens/measurement/components/PricingModal.tsx:468` body text-text → text-text-muted
+- `src/screens/measurement/components/ProductPicker.tsx:123` body text-text → text-text-secondary
+- `src/screens/measurement/components/ProductPicker.tsx:166` body text-text → text-text-label / text-text
+- `src/screens/measurement/components/ProductRow.tsx:122` body text-text → text-text-label
+- `src/screens/measurement/components/ProductRow.tsx:142` body text-text → text-primary
+- `src/screens/measurement/components/ProductRow.tsx:153` body text-text → text-text-secondary
+- `src/screens/measurement/components/ProductRow.tsx:170` body text-text → text-text-secondary
+- `src/screens/measurement/components/ProductRow.tsx:89` body text-text → text-text-secondary
+- `src/screens/measurement/components/ProductsSection.tsx:77` body text-text → text-white
+- `src/screens/measurement/components/RoomRow.tsx:192` body text-text → text-white / text-text
+- `src/screens/measurement/components/RoomRow.tsx:201` body text-text → text-text-label
+- `src/screens/measurement/components/TopBar.tsx:76` body text-text → text-text-muted
+- `src/screens/measurement/components/WidthSegmentRow.tsx:84` body text-text → text-text-secondary
+- `src/screens/measurement/components/WidthSegmentsSection.tsx:72` body text-text → text-text-secondary
+- `src/screens/measurement/components/WidthSegmentsSection.tsx:83` body text-text → text-primary-dark
+- `src/screens/measurement/components/WidthSegmentsSection.tsx:86` measurement text-text → text-primary
+- `src/screens/measurement/components/WindowFrame.tsx:193` measurement text-text → text-eksik-text / text-primary
+- `src/screens/measurement/components/WindowFrame.tsx:256` label text-text-label → text-text-secondary
+- `src/screens/measurement/components/ZoomControls.tsx:48` body text-text → text-text-secondary
+- `src/screens/measurement/components/ZoomControls.tsx:53` body text-text → text-text-secondary
+- `src/screens/measurement/components/ZoomControls.tsx:58` body text-text → text-text-secondary
+- `src/screens/settings/AllowanceCard.tsx:34` subtitle text-text-secondary → text-text-muted
+- `src/screens/settings/AllowanceCard.tsx:47` body text-text → text-text-muted
+- `src/screens/settings/PleatTypeFormBox.tsx:88` body text-text → text-danger-fg
+- `src/screens/settings/PleatTypesCard.tsx:28` measurement text-text → text-primary-dark
+- `src/screens/settings/PleatTypesCard.tsx:71` body text-text → text-text-muted
+- `src/screens/settings/PleatTypesCard.tsx:86` body text-text → text-primary-dark
+- `src/screens/shell/AppRail.tsx:105` body text-text → text-white
+- `src/screens/shell/AppRail.tsx:109` body text-text → text-white
+- `src/screens/shell/AppRail.tsx:132` body text-text → text-white
+- `src/screens/shell/AppRail.tsx:145` body text-text → text-white
+- `src/screens/shell/AppRail.tsx:163` body text-text → text-white
+- `src/screens/shell/ScreenTopBar.tsx:59` body text-text → text-white

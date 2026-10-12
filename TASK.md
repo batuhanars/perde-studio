@@ -1004,11 +1004,11 @@ Contract: `contracts/FIYAT_DUZELTME_CONTRACT.md`. tsc temiz · jest geçiyor · 
 
 ## Tur R (contract §1, §2)
 
-- [ ] D1 yedek onay metni (çevrimdışı uyarısı) + test
-- [ ] D2 otomatik miktar yalnız girdisi değişen katmanda, testler 1–7
-- [ ] D3 katalogda aynı marka+model+renk+birim engeli, saf fonksiyon + test + form hatası
-- [ ] D4 `mergeTextClassName` renk ezme, üç inline yama kalkar, yan etki listesi
-- [ ] Emülatör §2/1–4
+- [x] D1 yedek onay metni (çevrimdışı uyarısı) + test
+- [x] D2 otomatik miktar yalnız girdisi değişen katmanda, testler 1–7
+- [x] D3 katalogda aynı marka+model+renk+birim engeli, saf fonksiyon + test + form hatası
+- [x] D4 `mergeTextClassName` renk ezme, üç inline yama kalkar, yan etki listesi
+- [ ] Emülatör §2/1–4 (dev yalnız 1'i denedi, 2–4 PM'e kaldı)
 
 ## Bitiş — PM cihazda (contract §3)
 

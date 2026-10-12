@@ -30,6 +30,7 @@ function updatePricing(
   updater: (pricing: Pricing, layer: ProductLayer) => Pricing
 ): Room[] {
   return recomputeWindowQuantities(
+    rooms,
     updateWindowProductLayers(rooms, windowId, (layers) =>
       layers.map((layer) => {
         if (layer.id !== layerId) return layer;
@@ -82,6 +83,7 @@ export function createProductActions({ set, mutate }: StoreContext): Pick<
       mutate((state) => ({
         orders: updateSelectedOrderRooms(state.orders, state.selectedOrderId, (rooms) =>
           recomputeWindowQuantities(
+            rooms,
             updateWindowProductLayers(rooms, windowId, (layers) => [...layers, createGuneslik()]),
             windowId
           )
@@ -215,6 +217,7 @@ export function createProductActions({ set, mutate }: StoreContext): Pick<
       mutate((state) => ({
         orders: updateSelectedOrderRooms(state.orders, state.selectedOrderId, (rooms) =>
           recomputeWindowQuantities(
+            rooms,
             updateWindowProductLayers(rooms, windowId, (layers) =>
               layers.map((layer) =>
                 layer.id === layerId && layer[axis] !== value ? { ...layer, [axis]: value } : layer

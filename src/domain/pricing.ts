@@ -84,20 +84,64 @@ export function suggestedQuantityMissing(
 }
 
 /**
- * Otomatik moddaki (`quantityManual = false`) katmanların miktarını önerilenle
- * yeniden yazar (F4). Elle moddaki katmana dokunmaz. Hiçbir şey değişmediyse
- * AYNI pencere nesnesi döner (geçmişe boş adım yazılmasın).
+ * Katmanın miktar girdileri aynı mı (Fiyat Düzeltme D2). Girdi: tül/güneşlik
+ * `effectiveWidth`, fon `width`, mekanik `width` + `height`; tül/fon için ayrıca
+ * pile türünün KİMLİĞİ. Pay ve pile katsayısı girdi değil, ayardır (F4).
  */
-export function recomputeAutoQuantities(win: Window, pleatTypes: readonly PleatType[], settings: ShopSettings): Window {
+function sameQuantityInputs(
+  before: ProductLayer,
+  beforeWin: Pick<Window, 'widthSegments'>,
+  after: ProductLayer,
+  afterWin: Pick<Window, 'widthSegments'>
+): boolean {
+  switch (after.type) {
+    case 'stor':
+    case 'jaluzi':
+    case 'plise':
+      return before.type === after.type && before.width === after.width && before.height === after.height;
+    case 'guneslik':
+      return (
+        before.type === 'guneslik' &&
+        effectiveWidth(before, beforeWin.widthSegments) === effectiveWidth(after, afterWin.widthSegments)
+      );
+    case 'tul':
+      return (
+        before.type === 'tul' &&
+        effectiveWidth(before, beforeWin.widthSegments) === effectiveWidth(after, afterWin.widthSegments) &&
+        before.pricing.pleatTypeId === after.pricing.pleatTypeId
+      );
+    case 'fon':
+      return (
+        before.type === 'fon' && before.width === after.width && before.pricing.pleatTypeId === after.pricing.pleatTypeId
+      );
+  }
+}
+
+/**
+ * Otomatik moddaki (`quantityManual = false`) katmanların miktarını önerilenle
+ * yeniden yazar (F4) AMA yalnız miktar girdisi `before`a göre değişen katmanda
+ * (Fiyat Düzeltme D2): ayar değişikliği geriye işlemez, pencerede başka bir
+ * eylem eski katmanın miktarını sessizce yenilemez. `before`da olmayan (yeni)
+ * katman her zaman hesaplanır. Elle moddaki katmana dokunmaz. Hiçbir şey
+ * değişmediyse AYNI pencere nesnesi (`after`) döner (geçmişe boş adım yazılmasın).
+ */
+export function recomputeAutoQuantities(
+  before: Window,
+  after: Window,
+  pleatTypes: readonly PleatType[],
+  settings: ShopSettings
+): Window {
   let changed = false;
-  const productLayers = win.productLayers.map((layer) => {
+  const productLayers = after.productLayers.map((layer) => {
     if (layer.pricing.quantityManual) return layer;
-    const quantity = suggestedQuantity(layer, win, pleatTypes, settings);
+    const previous = before.productLayers.find((candidate) => candidate.id === layer.id);
+    if (previous !== undefined && sameQuantityInputs(previous, before, layer, after)) return layer;
+    const quantity = suggestedQuantity(layer, after, pleatTypes, settings);
     if (quantity === layer.pricing.quantity) return layer;
     changed = true;
     return { ...layer, pricing: { ...layer.pricing, quantity } } as ProductLayer;
   });
-  return changed ? { ...win, productLayers } : win;
+  return changed ? { ...after, productLayers } : after;
 }
 
 /** Satır tutarı: miktar × birim fiyat; ikisinden biri `null` ise `null`. Saklanmaz (F11). */

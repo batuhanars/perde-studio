@@ -82,6 +82,7 @@ export function createWindowActions({ set, mutate }: StoreContext): Pick<
         orders: updateSelectedOrderRooms(state.orders, state.selectedOrderId, (rooms) =>
           // Pencere toplamı değişir: genişliği boş tül/güneşliğin otomatik miktarı yenilenir (Fiyat F4).
           recomputeWindowQuantities(
+            rooms,
             updateWindowSegments(rooms, windowId, (segments) =>
               segments.map((segment) =>
                 segment.id === segmentId && segment.width !== width ? { ...segment, width } : segment
@@ -108,6 +109,7 @@ export function createWindowActions({ set, mutate }: StoreContext): Pick<
           // İlk cam gelince camsız mekanikler aynı adımda ona bağlanır (§3j/1).
           // Yeni parça toplamı `null` yapar (genişliği boş), otomatik miktarlar buna göre yenilenir (Fiyat F4).
           recomputeWindowQuantities(
+            rooms,
             updateWindow(rooms, windowId, (win) => {
               const widthSegments = reindex([...win.widthSegments, createSegment(kind, win.widthSegments.length)]);
               return { ...win, widthSegments, productLayers: attachMechanicalsToFirstGlass(widthSegments, win.productLayers) };
@@ -145,6 +147,7 @@ export function createWindowActions({ set, mutate }: StoreContext): Pick<
           // Bağlı mekanikler aynı adımda komşu cama taşınır/silinir; geri al hepsini birlikte döndürür (§3j/2).
           // Toplam değişir: otomatik miktarlar yenilenir (Fiyat F4).
           recomputeWindowQuantities(
+            rooms,
             updateWindow(rooms, windowId, (win) => {
               const widthSegments = preserveIdentity(
                 win.widthSegments,

@@ -7,9 +7,6 @@ import { validatePleatType, type PleatType } from '../../domain/catalog';
 import { useCatalogStore } from '../../store/catalogStore';
 import { TOUCH } from '../../theme/layout';
 
-/** `danger.fg` token'ının kopyası: `AppText` varyantının `text-text`i ile sınıf çakışması olduğundan inline (rail'deki aynı gerekçe). */
-const DANGER_FG = '#B3453F';
-
 const FIELD_CLASS = 'rounded-xl border-[1.5px] border-line-strong bg-white px-4 font-sans text-base text-text';
 
 interface PleatTypeFormBoxProps {
@@ -88,7 +85,7 @@ export function PleatTypeFormBox({ visible, pleat, onClose }: PleatTypeFormBoxPr
       </View>
 
       {error !== null && (
-        <AppText variant="body" className="font-sans-semibold text-[14.5px]" style={{ color: DANGER_FG }}>
+        <AppText variant="body" className="font-sans-semibold text-[14.5px] text-danger-fg">
           {error}
         </AppText>
       )}

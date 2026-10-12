@@ -123,13 +123,15 @@ describe('suggestedQuantityMissing', () => {
   });
 });
 
-describe('recomputeAutoQuantities (F4)', () => {
-  it('otomatik katmanın miktarı yazılır; elle katmana dokunulmaz', () => {
+describe('recomputeAutoQuantities (F4, D2)', () => {
+  const EMPTY = windowOf([317]);
+
+  it('yeni (öncesinde olmayan) otomatik katmanın miktarı yazılır; elle katmana dokunulmaz', () => {
     const auto = tulWith(null, 'p3');
     const manual = { ...createGuneslik(), pricing: { ...emptyPricing(), quantity: 9.7, quantityManual: true } };
     const win = windowOf([317], [auto, manual]);
 
-    const next = recomputeAutoQuantities(win, PLEATS, ALLOWANCE_20);
+    const next = recomputeAutoQuantities(EMPTY, win, PLEATS, ALLOWANCE_20);
 
     expect(next.productLayers[0].pricing.quantity).toBeCloseTo(9.71, 10);
     expect(next.productLayers[1]).toBe(manual);
@@ -137,13 +139,65 @@ describe('recomputeAutoQuantities (F4)', () => {
 
   it('değişen bir şey yoksa aynı pencere nesnesi döner', () => {
     const win = windowOf([317], [createTul()]); // pile yok -> null, zaten null
-    expect(recomputeAutoQuantities(win, PLEATS, ALLOWANCE_20)).toBe(win);
+    expect(recomputeAutoQuantities(win, win, PLEATS, ALLOWANCE_20)).toBe(win);
   });
 
   it('girdi eksikleşince otomatik miktar null olur', () => {
     const layer = { ...tulWith(null, 'p3'), pricing: { ...emptyPricing(), pleatTypeId: 'p3', quantity: 9.71 } };
-    const next = recomputeAutoQuantities(windowOf([null], [layer]), PLEATS, ALLOWANCE_20);
+    const before = windowOf([317], [layer]);
+    const next = recomputeAutoQuantities(before, windowOf([null], [layer]), PLEATS, ALLOWANCE_20);
     expect(next.productLayers[0].pricing.quantity).toBeNull();
+  });
+
+  it('D2/1: girdisi değişmeyen katman ayar değişse de dokunulmaz; yeni katman yeni ayarla hesaplanır', () => {
+    const tul = { ...tulWith(300, 'p3'), pricing: { ...emptyPricing(), pleatTypeId: 'p3', quantity: 9.3 } };
+    const before = windowOf([300], [tul]);
+    const guneslik = createGuneslik();
+    const after = windowOf([300], [tul, guneslik]);
+
+    const next = recomputeAutoQuantities(before, after, PLEATS, ALLOWANCE_20); // ayar pay 20; tülün 9,30'u pay 30'dan kalma
+
+    expect(next.productLayers[0]).toBe(tul);
+    expect(next.productLayers[0].pricing.quantity).toBe(9.3);
+    expect(next.productLayers[1].pricing.quantity).toBeCloseTo(3.2, 10);
+  });
+
+  it('D2/2: kendi girdisi (genişlik) değişen katman yeni ayarla hesaplanır', () => {
+    const tul = { ...tulWith(300, 'p3'), pricing: { ...emptyPricing(), pleatTypeId: 'p3', quantity: 9.3 } };
+    const before = windowOf([300], [tul]);
+    const after = windowOf([300], [{ ...tul, width: 310 }]);
+    const next = recomputeAutoQuantities(before, after, PLEATS, ALLOWANCE_20);
+    expect(next.productLayers[0].pricing.quantity).toBeCloseTo(9.5, 10);
+  });
+
+  it('D2/3: kendi genişliği boş tül pencere parçası değişince hesaplanır; genişliği dolu güneşlik hesaplanmaz', () => {
+    const tul = { ...tulWith(null, 'p3'), pricing: { ...emptyPricing(), pleatTypeId: 'p3', quantity: 9.3 } };
+    const guneslik = { ...createGuneslik(), width: 200, pricing: { ...emptyPricing(), quantity: 2.5 } };
+    const before = windowOf([300], [tul, guneslik]);
+    const after = windowOf([310], [tul, guneslik]);
+    const next = recomputeAutoQuantities(before, after, PLEATS, ALLOWANCE_20);
+    expect(next.productLayers[0].pricing.quantity).toBeCloseTo(9.5, 10);
+    expect(next.productLayers[1]).toBe(guneslik);
+  });
+
+  it('D2/4: stor yüksekliği değişince yalnız stor hesaplanır', () => {
+    const stor = { ...createMechanical('stor'), width: 100, height: 100, pricing: { ...emptyPricing(), quantity: 1 } };
+    const jaluzi = { ...createMechanical('jaluzi'), width: 100, height: 100, pricing: { ...emptyPricing(), quantity: 9 } };
+    const before = windowOf([], [stor, jaluzi]);
+    const after = windowOf([], [{ ...stor, height: 150 }, jaluzi]);
+    const next = recomputeAutoQuantities(before, after, PLEATS, ALLOWANCE_20);
+    expect(next.productLayers[0].pricing.quantity).toBeCloseTo(1.5, 10);
+    expect(next.productLayers[1]).toBe(jaluzi);
+  });
+
+  it('D2/5: pile seçimi değişince yalnız o katman hesaplanır', () => {
+    const tul = { ...tulWith(300, 'p3'), pricing: { ...emptyPricing(), pleatTypeId: 'p3', quantity: 9.3 } };
+    const fon = { ...createFon('left'), width: 100, pricing: { ...emptyPricing(), pleatTypeId: null, quantity: 4 } };
+    const before = windowOf([300], [tul, fon]);
+    const after = windowOf([300], [tul, { ...fon, pricing: { ...fon.pricing, pleatTypeId: 'p3' } }]);
+    const next = recomputeAutoQuantities(before, after, PLEATS, ALLOWANCE_20);
+    expect(next.productLayers[0]).toBe(tul);
+    expect(next.productLayers[1].pricing.quantity).toBeCloseTo(3.2, 10);
   });
 });
 

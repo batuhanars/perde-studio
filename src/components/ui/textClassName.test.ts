@@ -7,32 +7,42 @@ describe('mergeTextClassName', () => {
     expect(mergeTextClassName(BODY, undefined)).toBe(BODY);
   });
 
-  it('className boyut taşımıyorsa (yalnız renk/ağırlık) varyantın boyutu korunur', () => {
-    expect(mergeTextClassName(BODY, 'font-sans-bold text-white')).toBe(
-      'font-sans text-base text-text font-sans-bold text-white'
-    );
+  it('className yalnız font ağırlığı taşıyorsa varyantın boyutu ve rengi korunur', () => {
+    expect(mergeTextClassName(BODY, 'font-sans-bold')).toBe('font-sans text-base text-text font-sans-bold');
   });
 
-  it('className RASTGELE boyut taşıyorsa (G10g-4 kök neden) varyantın text-base\'i elenir', () => {
-    const result = mergeTextClassName(BODY, 'font-sans-bold text-[22px] text-text');
+  it('className RASTGELE boyut taşıyorsa (G10g-4 kök neden) varyantın text-base boyutu elenir, rengi kalır', () => {
+    const result = mergeTextClassName(BODY, 'font-sans-bold text-[22px]');
 
     expect(result).not.toContain('text-base');
-    expect(result).toBe('font-sans text-text font-sans-bold text-[22px] text-text');
+    expect(result).toBe('font-sans text-text font-sans-bold text-[22px]');
   });
 
-  it('className ADLI boyut taşıyorsa (text-xl) varyantın text-base\'i yine elenir', () => {
+  it('className ADLI boyut taşıyorsa (text-xl) varyantın text-base boyutu yine elenir', () => {
     const result = mergeTextClassName(BODY, 'text-xl');
 
     expect(result).not.toContain('text-base');
     expect(result).toBe('font-sans text-text text-xl');
   });
 
-  it('renk sınıfı "text-" ile başlasa da boyut sanılıp elenmez (text-primary, text-text-muted)', () => {
-    const withColorOverride = mergeTextClassName(BODY, 'text-primary');
-    expect(withColorOverride).toBe('font-sans text-base text-text text-primary');
+  it('D4: className yazı rengi verirse varyantın rengi elenir, boyutu kalır', () => {
+    expect(mergeTextClassName(BODY, 'text-primary')).toBe('font-sans text-base text-primary');
+    expect(mergeTextClassName(BODY, 'text-text-muted')).toBe('font-sans text-base text-text-muted');
+    expect(mergeTextClassName('font-sans-medium text-sm text-text-secondary', 'text-danger-fg')).toBe(
+      'font-sans-medium text-sm text-danger-fg'
+    );
+    expect(mergeTextClassName(BODY, 'text-[#5A6A6B]')).toBe('font-sans text-base text-[#5A6A6B]');
+  });
 
-    const withMutedColor = mergeTextClassName(BODY, 'text-text-muted');
-    expect(withMutedColor).toBe('font-sans text-base text-text text-text-muted');
+  it('D4: boyut + renk birlikte verilince ikisi de elenir', () => {
+    expect(mergeTextClassName(BODY, 'font-sans-bold text-[16px] text-white')).toBe(
+      'font-sans font-sans-bold text-[16px] text-white'
+    );
+  });
+
+  it('D4: hizalama sınıfı rengi elemez', () => {
+    expect(mergeTextClassName(BODY, 'text-center')).toBe('font-sans text-base text-text text-center');
+    expect(mergeTextClassName(BODY, 'text-right text-white')).toBe('font-sans text-base text-right text-white');
   });
 
   it('geniş ölçek adları da (2xl, 9xl) boyut sayılır', () => {

@@ -38,7 +38,7 @@ export async function runTakeBackup(now: Date = new Date()): Promise<void> {
   try {
     const db = getAppDb();
     await shareBackup(db, now);
-    const saved = await ask('Yedek dosyası kaydedildi mi?', "Dosyayı Drive'a, iCloud'a ya da bilgisayara kaydettiysen Evet'e dokun.", [
+    const saved = await ask('Yedek dosyası kaydedildi mi?', "Dosyayı Drive'a, iCloud'a ya da bilgisayara kaydettiysen Evet'e dokun. Drive'a yüklediysen önce dosyayı Drive'da gör: internet yoksa yükleme bekler, yedek henüz tabletin dışında değildir.", [
       { text: 'Hayır', value: false },
       { text: 'Evet', value: true },
     ]);

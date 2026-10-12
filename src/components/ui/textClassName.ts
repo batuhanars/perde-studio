@@ -19,23 +19,41 @@
  * ya da rastgele değer (`text-[22px]`). Renk sınıfları da `text-` ile
  * başlıyor (`text-primary`, `text-text-muted`) ama bunlarla ÇAKIŞMAZ; ölçek
  * adları (`xs/sm/base/lg/xl/2xl…`) ve `[...]` biçimi bu adlarla üretilemez.
+ * İstisna: rastgele RENK değeri (`text-[#5A6A6B]`, `text-[rgba(…)]`) boyut
+ * değil renktir; `[#`, `[rgb`, `[hsl` ile başlayanlar boyut sayılmaz.
  */
-const TEXT_SIZE_CLASS = /^text-(\[[^\]]+\]|xs|sm|base|lg|\d*xl)$/;
+const TEXT_SIZE_CLASS = /^text-(\[(?!#|rgb|hsl)[^\]]+\]|xs|sm|base|lg|\d*xl)$/;
 
-function hasTextSizeOverride(className: string | undefined): boolean {
+/** Hizalama sınıfları `text-` ile başlar ama renk değildir (`text-center`). */
+const TEXT_ALIGN_CLASS = /^text-(left|center|right|justify|start|end)$/;
+
+/**
+ * Yazı rengi sınıfı: `text-` ile başlayan, boyut ya da hizalama olmayan.
+ * (Projede `text-` ile başlayan başka sınıf yok; `text-ellipsis` gibi biri
+ * eklenirse buraya istisna yazılır.)
+ */
+function isTextColorClass(token: string): boolean {
+  return token.startsWith('text-') && !TEXT_SIZE_CLASS.test(token) && !TEXT_ALIGN_CLASS.test(token);
+}
+
+function hasTokenMatching(className: string | undefined, test: (token: string) => boolean): boolean {
   if (className === undefined) return false;
-  return className.split(/\s+/).some((token) => TEXT_SIZE_CLASS.test(token));
+  return className.split(/\s+/).some(test);
 }
 
 /**
- * Varyantın sınıf dizgisiyle çağıranın `className`ini birleştirir. Çağıran
- * bir boyut sınıfı veriyorsa (adlı ya da rastgele), varyantın KENDİ boyut
- * sınıfı elenir — geri kalan (font ailesi, renk) korunur.
+ * Varyantın sınıf dizgisiyle çağıranın `className`ini birleştirir. İki rakip
+ * sınıf aynı anda hiç YAZILMASIN: çağıran bir boyut sınıfı veriyorsa
+ * varyantın boyut sınıfı, bir yazı rengi sınıfı veriyorsa varyantın renk
+ * sınıfı elenir (Fiyat Düzeltme D4: `text-text` ile `text-primary`
+ * çakışınca hangisinin kazanacağı belirsizdi). Geri kalan (font ailesi)
+ * korunur.
  */
 export function mergeTextClassName(variantClassName: string, className: string | undefined): string {
-  const variantTokens = variantClassName.split(' ');
-  const tokens = hasTextSizeOverride(className)
-    ? variantTokens.filter((token) => !TEXT_SIZE_CLASS.test(token))
-    : variantTokens;
+  const dropSize = hasTokenMatching(className, (token) => TEXT_SIZE_CLASS.test(token));
+  const dropColor = hasTokenMatching(className, isTextColorClass);
+  const tokens = variantClassName
+    .split(' ')
+    .filter((token) => !(dropSize && TEXT_SIZE_CLASS.test(token)) && !(dropColor && isTextColorClass(token)));
   return className !== undefined ? [...tokens, className].join(' ') : tokens.join(' ');
 }

@@ -7,6 +7,7 @@ import {
   fabricLabel,
   fabricUnitLabel,
   filterFabricsByBrand,
+  findDuplicateFabric,
   formatPleatRatio,
   priceToText,
   recentModelLine,
@@ -111,6 +112,40 @@ describe('fabricLabel / brandsOf', () => {
       fabric({ id: 'e', brand: 'Arşiv', archivedAt: '2026-10-09T00:00:00.000Z' }),
     ];
     expect(brandsOf(fabrics)).toEqual(['Işık', 'Taç', 'Zorlu']);
+  });
+});
+
+describe('findDuplicateFabric (Fiyat Düzeltme D3)', () => {
+  const existing = [fabric({ id: 'a', brand: 'Taç', model: 'İpek', color: 'V2', unit: 'mt' })];
+  const same = { brand: 'Taç', model: 'İpek', color: 'V2' as string | null, unit: 'mt' as const };
+
+  it('aynı marka+model+renk+birim çakışır; kırpma ve Türkçe büyük/küçük harf duyarsız', () => {
+    expect(findDuplicateFabric(existing, same)?.id).toBe('a');
+    // Türkçe: "İ" küçüğü "i"dir, "I" küçüğü "ı"dır; "ipek" ile "İpek" aynı, "IPEK" ise "ıpek" (farklı)
+    expect(findDuplicateFabric(existing, { brand: ' TAÇ ', model: 'İPEK', color: ' v2 ', unit: 'mt' })?.id).toBe('a');
+    expect(findDuplicateFabric(existing, { brand: 'taç', model: 'ipek', color: 'V2', unit: 'mt' })?.id).toBe('a');
+    expect(findDuplicateFabric(existing, { brand: 'Taç', model: 'IPEK', color: 'V2', unit: 'mt' })).toBeUndefined();
+  });
+
+  it('renk boş ile null aynı sayılır', () => {
+    const noColor = [fabric({ id: 'b', color: null })];
+    expect(findDuplicateFabric(noColor, { brand: 'Taç', model: 'Gold', color: null, unit: 'mt' })?.id).toBe('b');
+    expect(findDuplicateFabric(noColor, { brand: 'Taç', model: 'Gold', color: '  ', unit: 'mt' })?.id).toBe('b');
+    expect(findDuplicateFabric(noColor, { brand: 'Taç', model: 'Gold', color: 'V2', unit: 'mt' })).toBeUndefined();
+  });
+
+  it('farklı birim çakışmaz; birim fiyat anahtarın parçası değil', () => {
+    expect(findDuplicateFabric(existing, { ...same, unit: 'm2' })).toBeUndefined();
+    const priced = [fabric({ id: 'c', unitPrice: 999 })];
+    expect(findDuplicateFabric(priced, { brand: 'Taç', model: 'Gold', color: 'V2', unit: 'mt' })?.id).toBe('c');
+  });
+
+  it('arşivli kayıt çakışma sayılmaz; düzenlemede kaydın kendisi sayılmaz', () => {
+    const archived = [fabric({ id: 'd', archivedAt: '2026-10-11T00:00:00.000Z' })];
+    expect(findDuplicateFabric(archived, { brand: 'Taç', model: 'Gold', color: 'V2', unit: 'mt' })).toBeUndefined();
+    expect(findDuplicateFabric(existing, same, 'a')).toBeUndefined();
+    const two = [...existing, fabric({ id: 'e', brand: 'Taç', model: 'İpek', color: 'V2', unit: 'mt' })];
+    expect(findDuplicateFabric(two, same, 'a')?.id).toBe('e');
   });
 });
 

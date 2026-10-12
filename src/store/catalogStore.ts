@@ -2,6 +2,7 @@ import { create } from 'zustand';
 
 import {
   defaultShopSettings,
+  findDuplicateFabric,
   validatePleatType,
   type Fabric,
   type PleatType,
@@ -67,6 +68,9 @@ export const useCatalogStore = create<CatalogStore>((set, get) => ({
     const brand = input.brand.trim();
     const model = input.model.trim();
     if (brand === '' || model === '') return null;
+    if (findDuplicateFabric(get().fabrics, { brand, model, color: normalizeOptionalText(input.color), unit: input.unit }) !== undefined) {
+      return null; // aynı kumaş zaten var (Fiyat Düzeltme D3)
+    }
 
     const id = newId();
     const fabric: Fabric = {
@@ -90,6 +94,9 @@ export const useCatalogStore = create<CatalogStore>((set, get) => ({
     const model = input.model.trim();
     if (brand === '' || model === '') return false;
     if (!get().fabrics.some((fabric) => fabric.id === id)) return false;
+    if (findDuplicateFabric(get().fabrics, { brand, model, color: normalizeOptionalText(input.color), unit: input.unit }, id) !== undefined) {
+      return false; // aynı kumaş zaten var (Fiyat Düzeltme D3)
+    }
 
     set((state) => ({
       fabrics: state.fabrics.map((fabric) =>

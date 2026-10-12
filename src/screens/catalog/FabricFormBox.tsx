@@ -5,6 +5,8 @@ import { FormModal } from '../../components/shared/FormModal';
 import { AppText } from '../../components/ui/AppText';
 import {
   buildFabricInput,
+  DUPLICATE_FABRIC_ERROR,
+  findDuplicateFabric,
   fabricLabel,
   fabricUnitLabel,
   priceToText,
@@ -12,12 +14,10 @@ import {
 } from '../../domain/catalog';
 import type { FabricUnit } from '../../domain/types';
 import { useCatalogStore } from '../../store/catalogStore';
+import { normalizeOptionalText } from '../../lib/text';
 import { TOUCH } from '../../theme/layout';
 
 const UNITS: readonly FabricUnit[] = ['mt', 'm2', 'adet'];
-
-/** `danger.fg` token'ının kopyası: `AppText` varyantının `text-text`i ile sınıf çakışması olduğundan inline. */
-const DANGER_FG = '#B3453F';
 
 const FIELD_CLASS = 'rounded-xl border-[1.5px] border-line-strong bg-white px-4 font-sans text-base text-text';
 
@@ -52,6 +52,7 @@ export function FabricFormBox({ visible, fabric, onClose, onSaved, allowedUnits 
   const [color, setColor] = useState('');
   const [unit, setUnit] = useState<FabricUnit>('mt');
   const [priceText, setPriceText] = useState('');
+  const [error, setError] = useState<string | null>(null);
 
   // Kutu her açıldığında alanlar kipe göre doldurulur; bağımlılık bilerek
   // `fabric?.id` (açıkken store güncellenirse taslağın üstüne yazılmaz).
@@ -62,12 +63,22 @@ export function FabricFormBox({ visible, fabric, onClose, onSaved, allowedUnits 
     setColor(fabric?.color ?? '');
     setUnit(fabric?.unit ?? allowedUnits[0] ?? 'mt');
     setPriceText(priceToText(fabric?.unitPrice ?? null));
+    setError(null);
   }, [visible, fabric?.id]);
 
   const built = buildFabricInput({ brand, model, color, unit, priceText });
 
   function handleSave() {
     if (!built.ok) return;
+    const duplicate = findDuplicateFabric(
+      useCatalogStore.getState().fabrics,
+      { brand: built.input.brand, model: built.input.model, color: normalizeOptionalText(built.input.color), unit: built.input.unit },
+      fabric?.id
+    );
+    if (duplicate !== undefined) {
+      setError(DUPLICATE_FABRIC_ERROR); // form açık kalır, kayıt oluşmaz (Fiyat Düzeltme D3)
+      return;
+    }
     if (fabric !== null) {
       if (!updateFabric(fabric.id, built.input)) return;
       onSaved?.(fabric.id);
@@ -113,7 +124,7 @@ export function FabricFormBox({ visible, fabric, onClose, onSaved, allowedUnits 
             className="items-center justify-center rounded-xl border border-danger-border bg-danger-bg"
             style={{ minHeight: TOUCH.buttonMin, maxHeight: TOUCH.buttonMax }}
           >
-            <AppText variant="body" className="font-sans-bold text-[16px]" style={{ color: DANGER_FG }}>
+            <AppText variant="body" className="font-sans-bold text-[16px] text-danger-fg">
               Kataloğdan Kaldır
             </AppText>
           </Pressable>
@@ -122,17 +133,26 @@ export function FabricFormBox({ visible, fabric, onClose, onSaved, allowedUnits 
     >
       <View className="gap-1.5">
         <AppText variant="label">Marka *</AppText>
-        <TextInput value={brand} onChangeText={setBrand} className={FIELD_CLASS} style={{ height: TOUCH.fieldHeight }} />
+        <TextInput value={brand} onChangeText={(text) => {
+            setBrand(text);
+            setError(null);
+          }} className={FIELD_CLASS} style={{ height: TOUCH.fieldHeight }} />
       </View>
 
       <View className="gap-1.5">
         <AppText variant="label">Model *</AppText>
-        <TextInput value={model} onChangeText={setModel} className={FIELD_CLASS} style={{ height: TOUCH.fieldHeight }} />
+        <TextInput value={model} onChangeText={(text) => {
+            setModel(text);
+            setError(null);
+          }} className={FIELD_CLASS} style={{ height: TOUCH.fieldHeight }} />
       </View>
 
       <View className="gap-1.5">
         <AppText variant="label">Renk</AppText>
-        <TextInput value={color} onChangeText={setColor} className={FIELD_CLASS} style={{ height: TOUCH.fieldHeight }} />
+        <TextInput value={color} onChangeText={(text) => {
+            setColor(text);
+            setError(null);
+          }} className={FIELD_CLASS} style={{ height: TOUCH.fieldHeight }} />
       </View>
 
       <View className="gap-1.5">
@@ -143,7 +163,10 @@ export function FabricFormBox({ visible, fabric, onClose, onSaved, allowedUnits 
             return (
               <Pressable
                 key={option}
-                onPress={() => setUnit(option)}
+                onPress={() => {
+                  setUnit(option);
+                  setError(null);
+                }}
                 accessibilityLabel={fabricUnitLabel(option)}
                 className={
                   selected
@@ -171,6 +194,12 @@ export function FabricFormBox({ visible, fabric, onClose, onSaved, allowedUnits 
           style={{ height: TOUCH.fieldHeight }}
         />
       </View>
+
+      {error !== null && (
+        <AppText variant="body" className="font-sans-semibold text-[14.5px] text-danger-fg">
+          {error}
+        </AppText>
+      )}
     </FormModal>
   );
 }

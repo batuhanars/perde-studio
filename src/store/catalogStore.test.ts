@@ -43,6 +43,20 @@ describe('kumaş', () => {
     expect(cat().fabrics).toEqual([]);
   });
 
+  it('D3: aynı marka+model+renk+birim ikinci kez eklenmez; başka birimle eklenir; düzenleme çakışmaya düşemez', () => {
+    cat().addFabric(GOLD, T0);
+    expect(cat().addFabric({ ...GOLD, brand: 'taç', model: 'GOLD', color: ' v2 ', unitPrice: 1 })).toBeNull();
+    expect(cat().fabrics).toHaveLength(1);
+
+    const m2 = cat().addFabric({ ...GOLD, unit: 'm2' as const }, T0)!;
+    expect(m2).not.toBeNull();
+    const other = cat().addFabric({ ...GOLD, model: 'Silver' }, T0)!;
+
+    expect(cat().updateFabric(other, { ...GOLD, model: 'gold' })).toBe(false);
+    expect(cat().fabrics.find((f) => f.id === other)!.model).toBe('Silver');
+    expect(cat().updateFabric(other, { ...GOLD, model: 'Silver', unitPrice: 5 })).toBe(true); // kendisiyle çakışmaz
+  });
+
   it('priceUpdatedAt yalnız fiyat değişince yenilenir', () => {
     const id = cat().addFabric(GOLD, T0)!;
     cat().updateFabric(id, { ...GOLD, color: 'V3' }, T1);
