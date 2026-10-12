@@ -43,4 +43,11 @@
 Kaldırmadan kurulum; Fiyat Test #6 tuvali (tül 300, güneşlikler 370/325, stor 120×150): ölçüler etiket yanında, üst üste binme yok; küçük pencerede sığmayan ölçü düşüyor; katalog sayımı. Geçerse push, arşiv.
 
 ## Açık sorular: dev karar VERMEZ
-(Dev buraya yazar.)
+(Dev buraya yazar.) Açık soru yok.
+
+### T notları (dev, 2026-10-12)
+- T1 metin üretimi: `productLayerGeometry.ts` `productCanvasMeasure(layer)` ("G × Y", `formatMeasurement`, ikisi null -> null) ve `productCanvasLabel(placement, name, measure)` -> `{name, measure, text}`. Sığma önce tam metinle (panel: `labelFits(text, labelWidth)`, kutu: `labelOrientation(text, w, h) !== 'hidden'`), olmazsa yalnız ad. `WindowFrame` bu haritayı tek kez kurar; `ProductLayerLabels` sığma/yön, `labelRect` ve `productNoteMarkerCenter` hep `CanvasLabel.text` kullanır (ikinci uzunluk hesabı yok). Not işaretinin erişilebilirlik etiketi yalnız ad.
+- Renk: ad mevcut `text-text-secondary`, ölçü kısmı mevcut `text-text-muted` token'ı; boyut/aralık aynı (12px, 0.1em). İç içe AppText, dokunulmaz.
+- Kutuda tam metin yatayda sığmayıp dikeyde sığıyorsa dikey tam metin (contract'a uygun).
+- T2: "ilk eklenen" = `createdAt` en küçük olan kayıt (eşitlikte girdideki ilk). `catalog.ts`'e `sameName(a, b)` (trim + `foldTr`) eklendi ve dışa açıldı; `CatalogScreen` ve `PricingModal` seçili/çip eşleştirmesinde bunu kullanır. `fabricColumns` marka ve model sütunlarını Türkçe alfabetik sıralar (gruplanınca ham yazılış sırası anlamsızlaştığı için); varyantlar girdi sırasında.
+- T3: `footerExtra` ve doc yorumu kaldırıldı.

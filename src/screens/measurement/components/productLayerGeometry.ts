@@ -1,3 +1,4 @@
+import { formatMeasurement } from '../../../domain/measurement';
 import { isMechanicalLayer } from '../../../domain/product';
 import type { CurtainSide, MechanicalLayer, Measurement, ProductLayer, WidthSegment } from '../../../domain/types';
 import {
@@ -231,6 +232,48 @@ export function fullWidthLabelTops(body: BodyRect, mechanicalRowCount: number, c
 /** Etiket metninin tahmini uzunluğu (dp): harf sayısı × harf genişliği + boşluk. */
 export function labelLength(label: string): number {
   return label.length * LABEL_CHAR_WIDTH_DP + LABEL_PADDING_DP;
+}
+
+/** Tuval etiketinde ad ile katmanın ölçüsü arasındaki ayraç (Küçük Tur T1). */
+export const CANVAS_LABEL_SEPARATOR = ' · ';
+
+/**
+ * Katmanın KENDİ ölçüsü tuval için: "G × Y", boş ölçü `?` (Küçük Tur T1).
+ * İkisi de `null` ise `null` (yalnız ad yazılır). Tül/güneşlikte pencere
+ * toplamı YAZILMAZ (`effectiveWidth` değil, katmanın kendi alanı). Birim yok.
+ */
+export function productCanvasMeasure(layer: ProductLayer): string | null {
+  if (layer.width === null && layer.height === null) return null;
+  return `${formatMeasurement(layer.width)} × ${formatMeasurement(layer.height)}`;
+}
+
+/** Tuval etiketinin gösterilen metni: ad + (sığıyorsa) ayraç + ölçü. */
+export interface CanvasLabel {
+  /** Ad (büyük harfe çevrilmemiş). */
+  name: string;
+  /** Gösterilen ölçü kısmı; yoksa ya da sığmadığı için düştüyse `null`. */
+  measure: string | null;
+  /** Yerleşim, sığma ve not işareti hesaplarının ortak metni: ad ya da ad + ayraç + ölçü. */
+  text: string;
+}
+
+/**
+ * Önce tam metin (ad + ölçü) şekle sığar mı denenir; sığmazsa yalnız ad
+ * (Küçük Tur T1). Sığma, şeklin bugünkü kuralıyla: panelde `labelFits`
+ * (`labelWidth`), kutuda `labelOrientation` (yatay ya da dikey, gizli değil).
+ * `text` hem çizimde hem `labelRect` / `productNoteMarkerCenter`da kullanılır —
+ * etiket uzunluğu için ikinci bir hesap yok.
+ */
+export function productCanvasLabel(placement: LayerPlacement, name: string, measure: string | null): CanvasLabel {
+  if (measure !== null) {
+    const full = `${name}${CANVAS_LABEL_SEPARATOR}${measure}`;
+    const fits =
+      placement.shape === 'panel'
+        ? labelFits(full, placement.labelWidth)
+        : labelOrientation(full, placement.width, placement.height) !== 'hidden';
+    if (fits) return { name, measure, text: full };
+  }
+  return { name, measure: null, text: name };
 }
 
 /**

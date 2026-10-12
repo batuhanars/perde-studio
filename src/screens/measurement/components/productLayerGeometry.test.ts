@@ -17,6 +17,8 @@ import {
   labelOrientation,
   mechanicalBox,
   mechanicalExtent,
+  productCanvasLabel,
+  productCanvasMeasure,
   productLayerPlacements,
   rustikCenters,
   type SegmentRange,
@@ -584,5 +586,59 @@ describe('tam genişlikli etiket sütunu (Fiyat contract §10 S2)', () => {
     const tops = fullWidthLabelTops(shortBody, 0, 3);
     expect(tops[2] + LABEL_HEIGHT_DP).toBeLessThanOrEqual(shortBody.bottom + 1e-9);
     expect(tops[2] + LABEL_HEIGHT_DP).toBeCloseTo(shortBody.bottom);
+  });
+});
+
+describe('tuvalde perde ölçüsü (Küçük Tur T1)', () => {
+  const sized = (layer: ProductLayer, width: number | null, height: number | null): ProductLayer =>
+    ({ ...layer, width, height }) as ProductLayer;
+  const guneslik: ProductLayer = { id: 'g', type: 'guneslik', pricing: emptyPricing(), width: null, height: null, note: null };
+
+  it('productCanvasMeasure: dört ürün tipi, null kombinasyonları, virgül', () => {
+    expect(productCanvasMeasure(sized(mechanical('s', 'stor'), 120, 150))).toBe('120 × 150');
+    expect(productCanvasMeasure(sized(TUL, 300, null))).toBe('300 × ?');
+    expect(productCanvasMeasure(sized(guneslik, null, 95))).toBe('? × 95');
+    expect(productCanvasMeasure(sized(fon('f', 'left'), 140.5, 260))).toBe('140,5 × 260');
+    expect(productCanvasMeasure(sized(mechanical('j', 'jaluzi'), null, null))).toBeNull();
+  });
+
+  it('tülde kendi genişlik boşsa pencere toplamı yazılmaz', () => {
+    expect(productCanvasMeasure(TUL)).toBeNull();
+    expect(productCanvasMeasure(sized(TUL, null, 250))).toBe('? × 250');
+  });
+
+  it('panelde sığıyorsa ad + ölçü, sığmıyorsa yalnız ad', () => {
+    const [tul] = productLayerPlacements([TUL], SEGMENTS, RANGES, BODY, 400);
+    const full = productCanvasLabel(tul, 'Tül', '300 × ?');
+    expect(full).toEqual({ name: 'Tül', measure: '300 × ?', text: 'Tül · 300 × ?' });
+    expect(labelFits(full.text, tul.labelWidth)).toBe(true);
+
+    const narrow = productCanvasLabel({ ...tul, labelWidth: 60 }, 'Tül', '300 × ?');
+    expect(narrow).toEqual({ name: 'Tül', measure: null, text: 'Tül' });
+  });
+
+  it('ölçü yoksa yalnız ad', () => {
+    const [tul] = productLayerPlacements([TUL], SEGMENTS, RANGES, BODY, 400);
+    expect(productCanvasLabel(tul, 'Tül', null).text).toBe('Tül');
+  });
+
+  it('kutuda tam metin yatay sığmazsa dikey, o da olmazsa ad', () => {
+    const [box] = productLayerPlacements([mechanical('s', 'stor')], SEGMENTS, RANGES, BODY, 400);
+    const placement = { ...box, width: 40, height: 200 };
+    const vertical = productCanvasLabel(placement, 'Stor', '120 × 150');
+    expect(vertical.measure).toBe('120 × 150');
+    expect(labelOrientation(vertical.text, placement.width, placement.height)).toBe('vertical');
+
+    const short = productCanvasLabel({ ...box, width: 40, height: 60 }, 'Stor', '120 × 150');
+    expect(short).toEqual({ name: 'Stor', measure: null, text: 'Stor' });
+  });
+
+  it('not işareti etiket dikdörtgeni ile aynı metni kullanır', () => {
+    const [tul] = productLayerPlacements([TUL], SEGMENTS, RANGES, BODY, 400);
+    const label = productCanvasLabel(tul, 'Tül', '300 × ?');
+    const rect = labelRect(tul, label.text)!;
+    expect(rect.right - rect.left).toBeCloseTo(label.text.length * 8 + 4);
+    const marker = markerRect(productNoteMarkerCenter(tul, label.text));
+    expect(rectsOverlap(marker, rect)).toBe(false);
   });
 });

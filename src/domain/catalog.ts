@@ -94,10 +94,32 @@ export function fabricLabel(fabric: Pick<Fabric, 'brand' | 'model' | 'color'>): 
     .join(' – ');
 }
 
-/** Tekil markalar, Türkçe alfabetik; arşivli kumaşların markası girmez. */
+/** İki marka/model adı aynı grupta mı: kırpılmış, Türkçe büyük/küçük harf duyarsız ("Tac" = "tac" = "TAC"). */
+export function sameName(a: string, b: string): boolean {
+  return foldTr(a.trim()) === foldTr(b.trim());
+}
+
+/**
+ * Adları büyük/küçük harf duyarsız gruplar; her grubun görünen yazılışı
+ * grupta İLK EKLENEN kaydın (en eski `createdAt`) yazılışıdır. Eşitlikte
+ * girdi sırasındaki ilk kayıt kazanır. Sıra: ilk görülen grup sırası.
+ */
+function groupNames(items: ReadonlyArray<{ name: string; createdAt: string }>): string[] {
+  const groups = new Map<string, { name: string; createdAt: string }>();
+  for (const item of items) {
+    const key = foldTr(item.name.trim());
+    const current = groups.get(key);
+    if (current === undefined || item.createdAt < current.createdAt) {
+      groups.set(key, { name: item.name.trim(), createdAt: item.createdAt });
+    }
+  }
+  return [...groups.values()].map((group) => group.name);
+}
+
+/** Tekil markalar (büyük/küçük harf duyarsız gruplu), Türkçe alfabetik; arşivli kumaşların markası girmez. */
 export function brandsOf(fabrics: readonly Fabric[]): string[] {
-  const brands = new Set(activeFabrics(fabrics).map((fabric) => fabric.brand));
-  return [...brands].sort((a, b) => a.localeCompare(b, 'tr'));
+  const brands = groupNames(activeFabrics(fabrics).map((fabric) => ({ name: fabric.brand, createdAt: fabric.createdAt })));
+  return brands.sort((a, b) => a.localeCompare(b, 'tr'));
 }
 
 export type PleatTypeValidation = { ok: true; name: string; ratio: number } | { ok: false; error: string };
@@ -136,7 +158,7 @@ export function fabricUnitLabel(unit: FabricUnit): string {
 
 /** Marka çipi süzgeci: `brand` `null` ise hepsi ("Tümü"); sıra korunur. */
 export function filterFabricsByBrand(fabrics: readonly Fabric[], brand: string | null): Fabric[] {
-  return brand === null ? [...fabrics] : fabrics.filter((fabric) => fabric.brand === brand);
+  return brand === null ? [...fabrics] : fabrics.filter((fabric) => sameName(fabric.brand, brand));
 }
 
 /** Katalog ekranı alt metni: "N kumaş · M marka" (arşivliler hariç). */
@@ -232,17 +254,18 @@ export interface FabricColumns {
 /**
  * `fabrics` (arama ve birim süzgecinden geçmiş, `searchFabrics` sırasında)
  * listesinden sütunları kurar. Marka seçili değilse model sütunu boş; model
- * seçili değilse renk/varyant sütunu boş. Sıra girdinin sırasıdır (marka,
- * model, renk — Türkçe alfabetik).
+ * seçili değilse renk/varyant sütunu boş. Marka ve model büyük/küçük harf duyarsız
+ * gruplanır (Küçük Tur T2), görünen yazılış gruptaki ilk eklenenin; sütunlar Türkçe
+ * alfabetik, varyantlar girdinin sırasında.
  */
 export function fabricColumns(fabrics: readonly Fabric[], brand: string | null, model: string | null): FabricColumns {
-  const unique = (values: string[]) => [...new Set(values)];
-  const brands = unique(fabrics.map((fabric) => fabric.brand));
-  const models = brand === null ? [] : unique(fabrics.filter((fabric) => fabric.brand === brand).map((fabric) => fabric.model));
-  const variants =
-    brand === null || model === null
-      ? []
-      : fabrics.filter((fabric) => fabric.brand === brand && fabric.model === model);
+  const toItems = (list: readonly Fabric[], pick: (fabric: Fabric) => string) =>
+    list.map((fabric) => ({ name: pick(fabric), createdAt: fabric.createdAt }));
+  const alphabetical = (names: string[]) => names.sort((x, y) => x.localeCompare(y, 'tr'));
+  const brands = alphabetical(groupNames(toItems(fabrics, (fabric) => fabric.brand)));
+  const ofBrand = brand === null ? [] : fabrics.filter((fabric) => sameName(fabric.brand, brand));
+  const models = alphabetical(groupNames(toItems(ofBrand, (fabric) => fabric.model)));
+  const variants = model === null ? [] : ofBrand.filter((fabric) => sameName(fabric.model, model));
   return { brands, models, variants };
 }
 

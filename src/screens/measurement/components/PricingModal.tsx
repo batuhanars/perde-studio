@@ -7,6 +7,7 @@ import { AppText } from '../../../components/ui/AppText';
 import { MaterialIcons } from '../../../components/ui/Icon';
 import {
   fabricColumns,
+  sameName,
   fabricUnitLabel,
   recentFabrics,
   recentModelLine,
@@ -218,7 +219,7 @@ function PricingModalBody({
         <View className="flex-row gap-3" style={stacked ? { height: screenHeight * PRICING_STACKED_COLUMNS_HEIGHT_RATIO } : { flex: 1, minHeight: 0 }}>
           <FabricColumn
             title="Marka"
-            items={columns.brands.map((name) => ({ key: name, label: name, on: name === brand }))}
+            items={columns.brands.map((name) => ({ key: name, label: name, on: brand !== null && sameName(name, brand) }))}
             onPress={(name) => {
               setBrand(name);
               setModel(null);
@@ -226,7 +227,7 @@ function PricingModalBody({
           />
           <FabricColumn
             title="Model"
-            items={columns.models.map((name) => ({ key: name, label: name, on: name === model }))}
+            items={columns.models.map((name) => ({ key: name, label: name, on: model !== null && sameName(name, model) }))}
             onPress={(name) => setModel(name)}
           />
           <FabricColumn

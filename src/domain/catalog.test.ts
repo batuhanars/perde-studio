@@ -7,6 +7,7 @@ import {
   fabricLabel,
   fabricUnitLabel,
   filterFabricsByBrand,
+  sameName,
   findDuplicateFabric,
   formatPleatRatio,
   priceToText,
@@ -264,5 +265,41 @@ describe('fabricColumns (kumaş seçicisi sütunları)', () => {
     expect(variantLabel(list[3])).toBe('—');
     expect(recentModelLine(list[2])).toBe('Gold – V2');
     expect(recentModelLine(list[3])).toBe('Linen');
+  });
+});
+
+describe('marka/model gruplaması büyük/küçük harf duyarsız (Küçük Tur T2)', () => {
+  const list = [
+    fabric({ id: '1', brand: 'tac', model: 'ipek', color: 'A', createdAt: '2026-10-11T00:00:00.000Z' }),
+    fabric({ id: '2', brand: 'Tac', model: 'İpek', color: 'B', createdAt: '2026-10-09T00:00:00.000Z' }),
+    fabric({ id: '3', brand: 'TAC', model: 'Gold', color: 'C', createdAt: '2026-10-12T00:00:00.000Z' }),
+    fabric({ id: '4', brand: 'Zorlu', model: 'Linen', color: null }),
+    fabric({ id: '5', brand: 'Eski', archivedAt: '2026-10-11T00:00:00.000Z' }),
+  ];
+
+  it('Tac/tac/TAC tek çip; görünen yazılış ilk eklenenin', () => {
+    expect(brandsOf(list)).toEqual(['Tac', 'Zorlu']);
+  });
+
+  it('sayım: tek marka sayılır', () => {
+    expect(catalogSummary(list)).toBe('4 kumaş · 2 marka');
+  });
+
+  it('süzme her yazılışı getirir', () => {
+    expect(filterFabricsByBrand(list, 'Tac').map((f) => f.id)).toEqual(['1', '2', '3']);
+    expect(filterFabricsByBrand(list, 'tac')).toHaveLength(3);
+  });
+
+  it('model sütununda İpek/ipek tek; yazılış ilk eklenenin', () => {
+    const columns = fabricColumns(searchFabrics(list, ''), 'TAC', null);
+    expect(columns.brands).toEqual(['Tac', 'Zorlu']);
+    expect(columns.models).toEqual(['Gold', 'İpek']);
+    expect(fabricColumns(searchFabrics(list, ''), 'tac', 'ipek').variants.map((f) => f.id)).toEqual(['1', '2']);
+  });
+
+  it('sameName: kırpılmış, Türkçe harf duyarsız', () => {
+    expect(sameName(' Tac', 'TAC ')).toBe(true);
+    expect(sameName('İpek', 'ipek')).toBe(true);
+    expect(sameName('Tac', 'Taç')).toBe(false);
   });
 });

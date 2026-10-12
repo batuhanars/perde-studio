@@ -11,6 +11,7 @@ import {
   catalogSummary,
   emptyCatalogMessage,
   filterFabricsByBrand,
+  sameName,
   searchFabrics,
   type Fabric,
 } from '../../domain/catalog';
@@ -41,7 +42,7 @@ export function CatalogScreen() {
   const activeCount = activeFabrics(allFabrics).length;
   const brands = brandsOf(allFabrics);
   // Seçili marka son kumaşıyla birlikte kalktıysa "Tümü"ne düşer.
-  const brand = selectedBrand !== null && brands.includes(selectedBrand) ? selectedBrand : null;
+  const brand = selectedBrand === null ? null : (brands.find((name) => sameName(name, selectedBrand)) ?? null);
   const shown = filterFabricsByBrand(searchFabrics(allFabrics, query), brand);
   const emptyMessage = emptyCatalogMessage(activeCount, shown.length);
 

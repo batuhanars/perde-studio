@@ -27,7 +27,7 @@ import { WindowOutline } from './WindowOutline';
 import { NoteMarker } from './NoteMarker';
 import { NOTE_MARKER_HIT_DP } from './noteMarkerGeometry';
 import { productNoteMarkerCenter, segmentNoteMarkerCenter } from './noteMarkerGeometry';
-import { productLayerPlacements } from './productLayerGeometry';
+import { productCanvasLabel, productCanvasMeasure, productLayerPlacements } from './productLayerGeometry';
 import { ProductLayerLabels } from './ProductLayerLabels';
 import { ProductLayerShapes } from './ProductLayerShapes';
 import { WallFills } from './WallFills';
@@ -167,11 +167,20 @@ export function WindowFrame({
   // Tül ve güneşlikte panelle AYNI numaralı etiket (`productLayerLabels`, Fiyat contract §10 S2);
   // diğerlerinde kısa tip adı.
   const panelLabels = productLayerLabels(win.productLayers);
-  const layerLabels = new Map(
+  const layerNames = new Map(
     win.productLayers.map(
       (layer, index) =>
         [layer.id, layer.type === 'tul' || layer.type === 'guneslik' ? panelLabels[index] : productTypeLabel(layer.type)] as const
     )
+  );
+  // Etiket = ad + katmanın KENDİ ölçüsü (Küçük Tur T1); sığmazsa ölçü düşer.
+  // Çizim, sığma ve not işareti bu tek metni kullanır (`CanvasLabel.text`).
+  const layerLabels = new Map(
+    layerPlacements.map((placement) => {
+      const layer = win.productLayers.find((candidate) => candidate.id === placement.id);
+      const measure = layer === undefined ? null : productCanvasMeasure(layer);
+      return [placement.id, productCanvasLabel(placement, layerNames.get(placement.id) ?? '', measure)] as const;
+    })
   );
 
   // Seçim çerçevesinin dp payı — oran × kutunun GERÇEK genişliği (`boxWidth`,
@@ -307,14 +316,14 @@ export function WindowFrame({
             {layerPlacements.map((placement) => {
               const layer = win.productLayers.find((candidate) => candidate.id === placement.id);
               if (layer === undefined || layer.note === null) return null;
-              const label = layerLabels.get(placement.id) ?? '';
+              const label = layerLabels.get(placement.id)?.text ?? '';
               const center = productNoteMarkerCenter(placement, label);
               return (
                 <NoteMarker
                   key={`note-${placement.id}`}
                   cx={center.cx}
                   cy={center.cy}
-                  accessibilityLabel={`${label}, notu aç`}
+                  accessibilityLabel={`${layerNames.get(placement.id) ?? ''}, notu aç`}
                   onPress={() => onOpenNote({ kind: 'product', layerId: placement.id })}
                 />
               );

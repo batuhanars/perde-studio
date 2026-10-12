@@ -14,8 +14,6 @@ interface FormModalProps {
   canSave: boolean;
   /** Alanlar; kaydırılabilir gövdeye girer. */
   children: ReactNode;
-  /** "Kaydet"in altında ek alan (ör. "Kataloğdan Kaldır"). */
-  footerExtra?: ReactNode;
 }
 
 /**
@@ -36,7 +34,7 @@ interface FormModalProps {
  * iç boşluğuna yazılır. İçerik yalnız `visible` iken mount edilir (her açılışta
  * taze `TextInput`).
  */
-export function FormModal({ visible, title, onClose, onSave, canSave, children, footerExtra }: FormModalProps) {
+export function FormModal({ visible, title, onClose, onSave, canSave, children }: FormModalProps) {
   const { width: screenWidth } = useWindowDimensions();
   const boxWidth = clampWidth(screenWidth, LAYOUT.customerFormBox);
   const [keyboardHeight, setKeyboardHeight] = useState(0);
@@ -86,7 +84,6 @@ export function FormModal({ visible, title, onClose, onSave, canSave, children, 
                   Kaydet
                 </AppText>
               </Pressable>
-              {footerExtra}
             </View>
           </View>
         </View>
