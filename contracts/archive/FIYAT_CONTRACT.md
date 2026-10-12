@@ -356,6 +356,20 @@ quantityFormula(layer, win, pleatTypes, settings): string | null
 
 Sonuç bu bölüme yazılır; geçerse push, contract arşive.
 
+### §8 sonucu (PM, 2026-10-12, SM-X210, release APK `e4446dc`): 7/7 + 4b
+1. ✓ Güncelleme kaldırmadan kuruldu: Deniz, Fiyat Test, siparişler ve ölçüler yerinde; Kumaş Kataloğu, Ayarlar menüleri görünür.
+2. ✓ "3lü ×3" (önceden vardı) + "Pilesiz ×1", pay 20; force-stop + açılış sonrası yerinde.
+3. ✓ 3 kumaş: Tac Gold V2 670 mt, Woodaluxe Stor Beyaz 450 **m²**, DNZ İpek Gri 300 mt ("İ" tabletin Türkçe klavyesiyle). "ipek" araması yalnız "İpek"i getirdi; "Woodaluxe" çipi süzdü.
+4. ✓ 317 cm tül + 3lü + Tac V2: `317 cm × 3 (3lü) + 20 cm pay = 9,71 mt`, `9,71 mt × 670 TL = 6.505,70 TL`. 9,70 → `6.499 TL`, `Önerilen: …9,71 mt`. Genişlik 300 → miktar 9,70 kaldı. Önerilene dön → `300 cm × 3 (3lü) + 20 cm pay = 9,20 mt`, 6.164 TL.
+4b. ✓ Pay 30 → satır 9,20 kaldı; pencerede `Ayarlar değişmiş · şimdiki ayarla: 300 cm × 3 (3lü) + 30 cm pay = 9,30 mt`; Önerilene dön → 9,30 (6.231 TL). Pay 20'ye geri.
+5. ✓ Güneşlik 370 → `370 cm + 20 cm pay = 3,90 mt` (DNZ İpek: 1.170 TL), 325 → `3,45 mt`. Tuvalde TÜL / GÜNEŞLİK 1 / GÜNEŞLİK 2 alt alta, okunur.
+6. ✓ Stor 120 × 150: seçicide yalnız m² kumaş; `120 × 150 cm = 1,80 m²`, `1,80 m² × 450 = 810 TL`.
+7. ✓ Yedek Al → Drive → kaldır → kur (boş) → Geri Yükle (Drive'da arama ile `Perde-Yedek-2026-10-12-1239.db`; onay: 3 müşteri, 6 sipariş) → katalog 3 kumaş, pile ×3/×1, pay 20, fiyatlı satırlar (6.164 / 1.170 / 810 TL) yedekten önceki gibi.
+
+**Gözlemler (bloklamaz):**
+3. **Yedek "alındı" sayılıyor ama Drive'a çıkmamış olabilir.** Tablet Wi-Fi'a bağlı değilken Drive yüklemeyi "Bağlantı yok" ile duraklattı; uygulama "Yedek dosyası kaydedildi mi?" sorusuna Evet denince "Son yedek: 12:39" yazdı. Bağlantı gelince "3 yükleme tamamlandı": 10-10'daki F1-11 testinin iki yedeği de o güne kadar tablette bekliyormuş (YEDEKLEME contract §8'deki "yedek Drive'a" sonucu yükleme kuyruğu anlamındaydı, dosya buluta 10-12'de çıktı). Uygulama Drive'ın yüklemeyi bitirip bitirmediğini bilemez; en az önlem onay metninde "Drive'da dosyayı görmeden Evet deme" uyarısı. Sahibine sorulacak.
+4. **F4'ün dolaylı delinmesi.** Pay 30 iken 9,30'a döndürülen tül, pay 20'ye geri alındıktan sonra aynı pencereye güneşlik eklenince kendiliğinden 9,20 oldu: pencere girdisi değişince penceredeki BÜTÜN otomatik katmanlar o anki ayarla yeniden hesaplanıyor (P1'de kabul edildi). Yani "ayar değişikliği eski siparişi değiştirmez" yalnız siparişe dokunulmadıkça geçerli. Sahibine sorulacak: başka katmanın değişmesi bu katmanı yeniden hesaplatmalı mı?
+
 ---
 
 ## 9. PM kararları: sahibi itiraz edebilir (2026-10-10)
