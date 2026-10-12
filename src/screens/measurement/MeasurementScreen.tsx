@@ -98,6 +98,7 @@ export function MeasurementScreen() {
 
   const addRoom = useMeasurementStore((state) => state.addRoom);
   const roomCount = useMeasurementStore((state) => state.rooms.length);
+  const selectedOrderId = useMeasurementStore((state) => state.selectedOrderId);
   const isEmpty = roomCount === 0;
 
   const previousRoomCountRef = useRef(roomCount);
@@ -127,7 +128,14 @@ export function MeasurementScreen() {
 
   return (
     <View className="flex-1 bg-page">
-      <TopBar onBack={() => router.back()} />
+      <TopBar
+        onBack={() => router.back()}
+        onComplete={() => {
+          // Satır içi oda adı düzenlemesi açıksa özete geçmeden kaydedilir.
+          useMeasurementStore.getState().commitEditingRoomName();
+          if (selectedOrderId !== null) router.push(`/orders/${selectedOrderId}/summary`);
+        }}
+      />
 
       {isEmpty ? (
         <EmptyCanvasState

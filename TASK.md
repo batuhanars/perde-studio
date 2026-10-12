@@ -1091,6 +1091,334 @@ Contract: `contracts/SIPARIS_OZETI_CONTRACT.md`. Her turda: tsc temiz · jest ge
 - [x] Testler §5/1–9
 - [x] Emülatör: v3 veritabanı v4'e açılır, veri yerinde (release APK `install -r`, müşteri Test + sipariş #1 tül/güneşlik/stor ölçü ekranında yerinde; fiyat tutarları ekranda tek tek bakılmadı, migration testli)
 
+## Bitiş — PM cihazda (contract §6a, 14 adım)
+
+- [x] SM-X210'da `uiautomator` ile ölçülerek 14/14 (2026-10-08, `6d5e802`; bulgular → Tur E)
+
+## Tur E0 — Tül varsayılan değil (contract §3i-E0)
+
+- [x] `createWindow` `productLayers = []`; testi güncel
+- [x] Tül "Perde Ekle"den ekleniyor, pencere başına en fazla bir; tül yokken tuval/eksik sayımı değişmiyor
+- [x] tsc temiz · jest geçiyor · emülatörde denendi
+
+## Tur E1 — Parça oranı geri gelir (contract §3i-E1)
+
+- [x] `cappedWeights(weights, maxRatio)` + `MAX_SEGMENT_RATIO = 3`, saf + testli (eşit, tavan, `0` ağırlık, hepsi `0`)
+- [x] `requiredDrawWidth` tabanı orantılı (`SLOT_DP × Σ cw / min cw`); eşit ağırlıkta bugünkü `n × SLOT_DP`, testli
+- [x] `WindowFrame` ve `requiredDrawWidth` aynı tavanlı ağırlıktan besleniyor
+- [x] tsc temiz · jest geçiyor · emülatörde denendi
+
+## Tur E2 — Mekanik bir cama bağlanır (contract §3i-E2)
+
+- [x] `MechanicalLayer.segmentId: string | null`; `nextMechanicalSegmentId`, `glassOrdinal`, `releaseMechanicals` saf + testli
+- [x] `addMechanical(windowId, type)` camı `nextMechanicalSegmentId` ile yazıyor (ek adım yok) + `setMechanicalSegment`; geçersiz/değişmeyen değer geçmişe girmez
+- [x] `removeSegment` ve `setSegmentKind(→ wall)` bağlı mekanikleri tek adımda "Tüm camlar"a düşürüyor
+- [x] Panel: konum metni (2+ camda) ve ⋮ "Camı Değiştir" seçicisi: "Cam N" + genişlik, "Tüm camlar", kaydırılabilir, 44pt
+- [x] `mechanicalRows` (tür, kapsam) anahtarıyla; cam başına yerleşim; `bodyHeightFactor` her r için; cam başına genişlik ihtiyacı — hepsi testli
+- [x] tsc temiz · jest geçiyor · emülatörde denendi
+
+## Bitiş — PM cihazda (contract §6a, 14 adım)
+
+- [x] SM-X210'da `uiautomator` ile ölçülerek 14/14 (2026-10-08, `6d5e802`; bulgular → Tur E)
+
+## Tur E0 — Tül varsayılan değil (contract §3i-E0)
+
+- [x] `createWindow` `productLayers = []`; testi güncel
+- [x] Tül "Perde Ekle"den ekleniyor, pencere başına en fazla bir; tül yokken tuval/eksik sayımı değişmiyor
+- [x] tsc temiz · jest geçiyor · emülatörde denendi
+
+## Tur E1 — Parça oranı geri gelir (contract §3i-E1)
+
+- [x] `cappedWeights(weights, maxRatio)` + `MAX_SEGMENT_RATIO = 3`, saf + testli (eşit, tavan, `0` ağırlık, hepsi `0`)
+- [x] `requiredDrawWidth` tabanı orantılı (`SLOT_DP × Σ cw / min cw`); eşit ağırlıkta bugünkü `n × SLOT_DP`, testli
+- [x] `WindowFrame` ve `requiredDrawWidth` aynı tavanlı ağırlıktan besleniyor
+- [x] tsc temiz · jest geçiyor · emülatörde denendi
+
+## Tur E2 — Mekanik bir cama bağlanır (contract §3i-E2)
+
+- [x] `MechanicalLayer.segmentId: string | null`; `nextMechanicalSegmentId`, `glassOrdinal`, `releaseMechanicals` saf + testli
+- [x] `addMechanical(windowId, type)` camı `nextMechanicalSegmentId` ile yazıyor (ek adım yok) + `setMechanicalSegment`; geçersiz/değişmeyen değer geçmişe girmez
+- [x] `removeSegment` ve `setSegmentKind(→ wall)` bağlı mekanikleri tek adımda "Tüm camlar"a düşürüyor
+- [x] Panel: konum metni (2+ camda) ve ⋮ "Camı Değiştir" seçicisi: "Cam N" + genişlik, "Tüm camlar", kaydırılabilir, 44pt
+- [x] `mechanicalRows` (tür, kapsam) anahtarıyla; cam başına yerleşim; `bodyHeightFactor` her r için; cam başına genişlik ihtiyacı — hepsi testli
+- [x] tsc temiz · jest geçiyor · emülatörde denendi
+
+## Tur E3 — Fon önde, "FON" aşağıda (contract §3i-E3)
+
+- [ ] Çizim sırası: mekanikler → fon; fon grubu 0,5 opak (`TUL_OPACITY` → `CURTAIN_OPACITY`), rüstik tam opak
+- [ ] "FON" etiketi tül şeridinde, fonun o hizadaki genişliğinde ortalı; sığmazsa gizli; tül etiketiyle kesişmiyor (test)
+- [ ] Fon not işareti üst kenarın altında, rüstik noktalarının arasında
+- [ ] 0–1 camlı pencerede `null` mekanikler kapsam ayrımı olmadan aynı satırda (`mechanicalRows` + `mechanicalSlotNeeds`), testli; veri değişmez
+- [ ] tsc temiz · jest geçiyor · emülatörde denendi
+
+## Bitiş — PM cihazda (contract §6b, 13 adım: 0–11 + 10b)
+
+- [x] SM-X210'da `uiautomator` ile ölçülerek 13/13 (2026-10-08, E0–E3 kendi derlemelerinde)
+
+## Tur F — "Tüm camlar" toplu ekleme olur (contract §3j)
+
+- [x] `segmentId === null` ⇔ pencerede cam yok; denetim saf + testli; ilk cam gelince `null` mekanikler ona bağlanır
+- [x] `relocateMechanicals` (sol komşu cam, yoksa sağ; aynı tür varsa sil, yoksa taşı; cam kalmazsa `null`) saf + testli; `removeSegment` ve `setSegmentKind(→ wall)` tek adım
+- [x] `addMechanicalToEmptyGlasses` + `emptyGlassIds` saf + testli; "Perde Ekle"de "Boş camların hepsine" anahtarı (2+ camda, kapalı doğar, boş cam yoksa pasif)
+- [x] "Camı Değiştir"de "Tüm camlar" yok; `setMechanicalSegment` cam varken `null` kabul etmiyor
+- [x] Kapsam kavramı kalktı: `mechanicalRows` tür başına, `mechanicalSlotNeeds` cam başına; `isScopeSplit` ve "tümü" kapsamı silindi
+- [x] tsc temiz · jest geçiyor · emülatörde denendi
+
+## Bitiş — PM cihazda (contract §6c, 10 adım)
+
+- [x] SM-X210'da `uiautomator` ile ölçülerek 10/10 (2026-10-08, `ea3f10c`)
+
+## Tur F2 — Parça listesi eşiği geçince kapanır (contract §3c-2 düzeltmesi)
+
+- [x] Saf fonksiyon (önceki sayı, yeni sayı, elle seçim, şu anki açıklık → yeni açıklık) + testler (5→6, elle açık, 6→7, 6→5, 3→25)
+- [x] `PropertiesPanel` pencere başına önceki parça sayısını izliyor; elle seçim varsa dokunmuyor
+- [x] `SEGMENTS_OPEN_MAX` (eski SEGMENTS_INITIALLY_OPEN_MAX) adı/JSDoc'u yeni anlamı kapsıyor
+- [x] tsc temiz · jest geçiyor · emülatörde denendi
+- [x] PM: SM-X210'da 3 parçalı pencereye 22 "+ Cam" → 6. parçada kapanıyor, "+ Perde Ekle" kaydırmadan görünür (2026-10-08, `e1290c4`; elle açılınca açık kalıyor)
+
+---
+
+# Kalıcılık — SQLite — 2026-10-08
+
+Contract: `contracts/archive/KALICILIK_SQLITE_CONTRACT.md`. Her turda: tsc temiz · jest geçiyor · emülatörde denendi.
+
+## Tur S0 — Altyapı (contract §2/K3, K8, K9 · §3 · §7)
+
+- [x] `expo-sqlite` Metro kapalıyken `npx expo install` ile kuruldu, geliştirme derlemesi yeniden kuruldu
+- [x] `db.ts` (`Db`, `SqlValue`) · `expoDb.ts` (expo-sqlite'ı import eden TEK dosya; `foreign_keys=ON`, WAL; varsayılan dizin) · `testing/nodeDb.ts` (`node:sqlite`, `@types/node` yok)
+- [x] `migrations.ts`: `user_version` + v1 şema (§3 birebir)
+- [x] Testler: migrate → v1, ikinci migrate no-op, dört `CHECK` reddi, FK reddi, ölçü `NULL` gidiş-dönüş
+
+## Tur S1 — Satır eşlemesi, yükleme, fark (contract §4, §5, §7)
+
+- [x] `Customer.archivedAt` / `Order.archivedAt` (`null` doğar) + saf süzme yardımcıları, testli
+- [x] `rows.ts` · `loadAll.ts` · `diff.ts` · `applyRowOps.ts` · `persister.ts`
+- [x] Gidiş-dönüş: tül (ölçüsüz), fon (rüstikli/rüstiksiz), mekanik (camlı / `null`)
+- [x] `diffOrders`: aynı referans → `[]`, tek ölçü → tek upsert, silme → torunlarla tombstone, geri gelen → dirilir, ebeveyn önce
+- [x] Ana invariant: gerçek store senaryosu, her adımdan sonra flush → `loadAll` store ile derin eşit
+- [x] Persister: hata → son yazılmış durum ilerlemez, sonraki flush bekleyeni de yazar
+
+## Tur S2 — Bağlama (contract §4, §6a, K10)
+
+- [x] `hydrate` eylemleri (geçmişe girmez, seçimi sıfırlar) · `startPersistence` (idempotent) · `usePersistenceGate`
+- [x] UI-only değişiklikte SQL'e dokunulmuyor (referans kontrolü), testli
+- [x] `_layout` kapısı; "Kaydedilemedi" uyarısı (bir kez); "Kayıtlar açılamadı." ekranı
+- [x] Emülatör: veri gir → `am force-stop` → aç → yerinde
+
+## Tur S3 — Route (contract §6b)
+
+- [x] `app/measurement.tsx` silindi → `app/orders/[id]/measurement.tsx`; yok/arşivli → `/customers`
+- [x] `CustomerDetailScreen` id ile push ediyor; derin bağlantı doğru siparişi açıyor
+
+## Tur S4 — Arşivleme + zorunlu alanlar (contract §6c, §6d)
+
+- [x] Müşteri ⋮ "Arşivle" + iki adımlı onay (sayılı metin, "Geri alınamaz" yok); müşteri + aktif siparişlere aynı `archived_at`, tek yerden
+- [x] Sipariş satırı ⋮ (44pt, `orderTableLayout`) "Arşivle" + onay; ⋮ satırın `onPress`ini tetiklemiyor
+- [x] Arşivliler liste/arama/"Bu ay"/sayı/son tarih/tabloda yok; `nextOrderNumber` sayıyor
+- [x] Ad + telefon + adres boşken Kaydet pasif (yeni ve düzenleme); store da reddediyor
+
+## Bitiş — PM cihazda (contract §8, 12 adım + soğuk açılış ölçümü)
+
+- [x] SM-X210, release APK `946fc11`: 12/12, soğuk açılış farkı yok (2026-10-09; sonuç ve gözlemler contract §8)
+
+---
+
+# Store Refactor — 2026-10-09
+
+Contract: `contracts/archive/STORE_REFACTOR_CONTRACT.md`. Davranış değişmez; test dosyalarına dokunulmaz.
+
+## Tur R — `measurementStore.ts` bölünmesi (contract §2–§5)
+
+- [x] `measurement/types.ts` (arayüz, geçmiş tipleri, `HISTORY_LIMIT`, `StoreContext`) · `measurement/roomTree.ts` (saf yardımcılar)
+- [x] `orderActions` · `roomActions` · `windowActions` · `productActions` · `historyActions`; dönüş tipleri `Pick<…>`, kökte `satisfies MeasurementStore`
+- [x] Kök `measurementStore.ts` ≤150 satır, yeni dosyalar ≤300 satır (`wc -l` raporda)
+- [x] tsc temiz · jest 579/579 · `*.test.ts` diff boş · diff yalnız `src/store/` + TASK.md
+- [x] Emülatör duman testi (contract §5)
+
+## Bitiş — PM (contract §6)
+
+- [x] Diff incelemesi + SM-X210 release APK duman testi (2026-10-09, `e72caa7`; sonuç contract §6)
+
+---
+
+# Yedekleme (F1-11) — 2026-10-10
+
+Contract: `contracts/archive/YEDEKLEME_CONTRACT.md`. Her turda: tsc temiz · jest geçiyor · emülatörde denendi. Dev push etmez, tablete dokunmaz.
+
+## Tur B1 — Veritabanı katmanı, UI yok (contract §2–§5, §7/B1)
+
+- [x] `Db.close` · `openDbFile` · `openNodeDb(path?)`
+- [x] Migration v2 (`app_meta`) · `CURRENT_SCHEMA_VERSION`
+- [x] `src/persistence/backup.ts` · `src/domain/backup.ts`
+- [x] `startPersistence`: `getAppDb`, `reloadFromDb`; `backupStore` + açılışta `last_backup_at`
+- [x] Testler §7/B1 1–8 (WAL tuzağı, gidiş-dönüş, atomiklik, doğrulama, `last_backup_at`, migration, domain, `reloadFromDb`)
+- [x] Emülatör: mevcut veriyle açılış, v1 → v2, müşteriler yerinde (PM 2026-10-10: B1 öncesi kodla v1 DB + müşteri, B1 koduyla açılış → `user_version` 2, `app_meta` boş, müşteri yerinde)
+
+## Tur B2 — Platform + ekran (contract §4, §6, §7/B2)
+
+- [x] Paketler · `backupFiles.ts` · `useBackupActions`
+- [x] `BackupPanel` · rail öğesi · hatırlatma şeridi
+- [x] `useBackupActions` akış testleri (§7/B2)
+- [x] Emülatör: Yedek Al → paylaşım → teyit → "Son yedek: bugün"; Geri Yükle `not-backup` yolu
+
+## Bitiş — PM cihazda (contract §8)
+
+- [x] SM-X210 release APK `13e4961`, §8: 6/6 + adım 7 birim testiyle (2026-10-10; sonuç contract §8)
+
+---
+
+# Tasarım Uyumu — 2026-10-10
+
+Contract: `contracts/archive/TASARIM_UYUMU_CONTRACT.md`. tsc temiz · jest geçiyor · emülatörde denendi. Dev push etmez, tablete dokunmaz.
+
+## Tur U (contract §2–§5)
+
+- [x] U1 oda listesi kartı: panel beyaz, başlık etiket stili, kart (seçili teal / değil açık + kenar), "N pencere", ⋮ renkleri, düzenleme beyaz metin
+- [x] U2 tuval açılışta ve oda değişince bir kez Sığdır (K3)
+- [x] U3 "Eşleşen müşteri bulunamadı." üstte
+- [x] U4 hepsi arşivliyken "Aktif müşteri yok." (K4)
+- [x] Testler §4 · emülatör §5/1–5
+
+## Bitiş — PM cihazda (contract §6)
+
+- [x] SM-X210 release APK `b8cd2b1`, 5/5 (2026-10-10; sonuç contract §6)
+
+---
+
+# Fiyat — 2026-10-10
+
+Contract: `contracts/archive/FIYAT_CONTRACT.md`. Her turda: tsc temiz · jest geçiyor · emülatörde denendi. Dev push etmez, tablete dokunmaz.
+
+## Tur P1: Veri katmanı, UI yok (contract §3, §4, §6)
+
+- [x] Migration v3: `fabrics`, `pleat_types`, `shop_settings`, `product_layers` yeniden kurulumu (`guneslik` + fiyat kolonları)
+- [x] `rows.ts` / `loadAll` / persister / `COPY_ORDER`: yeni tablolar, yedek ve geri yükleme dahil
+- [x] Tipler: `guneslik`, `GuneslikLayer`, `Pricing`, `catalog.ts` tipleri
+- [x] `domain/pricing.ts`, `domain/catalog.ts` saf fonksiyonlar
+- [x] `catalogStore` + ürün fiyat eylemleri + otomatik miktar (F4) + `reloadFromDb`
+- [x] Testler §6/1–8 (UI dışı)
+- [x] Emülatör: verili v2 veritabanı v3'e açılır, kayıtlar yerinde (PM 2026-10-10, release APK, contract §10)
+
+## Tur P2: Kabuk, katalog, ayarlar (contract §5a–§5c)
+
+- [x] Route grubu `(shell)`, `AppShell` / `AppRail`, üç menü öğesi, URL'ler aynı
+- [x] Kumaş Kataloğu ekranı + form + arşiv
+- [x] Ayarlar: Pile Türleri kartı + Kumaş Payı kartı
+- [x] Emülatör §7/P2
+
+## Tur P3: Ölçü ekranı (contract §5d, §5e)
+
+- [x] Güneşlik: seçici, tuval, panel, numaralama
+- [x] Ürün satırında fiyat satırı
+- [x] "Kumaş ve Fiyat" penceresi (katalog, pile, miktar, birim fiyat)
+- [x] Emülatör §7/P3
+
+## Tur P3c: Miktarın formülü (contract §7 P3c)
+
+- [x] C1 `quantityFormula` (tül/fon, güneşlik, mekanik; pay 0; ondalıklı katsayı; `null`)
+- [x] C2 miktar kutusu alt metni, beş durum (otomatik eşit / null / ayar değişmiş · elle var / null)
+- [x] C4 `PricingModal` kaynaksız üç sayı → `theme/layout.ts` adlı sabit (tasarımdan oran)
+- [x] Testler · emülatör §7/P3c (PM, 2026-10-12)
+
+## Bitiş — PM cihazda (contract §8)
+
+- [x] SM-X210 release APK, §8 1–7 (4b dahil) — 7/7 (PM, 2026-10-12)
+
+---
+
+# Fiyat Düzeltme — 2026-10-12
+
+Contract: `contracts/archive/FIYAT_DUZELTME_CONTRACT.md`. tsc temiz · jest geçiyor · emülatörde denendi. Dev push etmez, tablete dokunmaz.
+
+## Tur R (contract §1, §2)
+
+- [x] D1 yedek onay metni (çevrimdışı uyarısı) + test
+- [x] D2 otomatik miktar yalnız girdisi değişen katmanda, testler 1–7
+- [x] D3 katalogda aynı marka+model+renk+birim engeli, saf fonksiyon + test + form hatası
+- [x] D4 `mergeTextClassName` renk ezme, üç inline yama kalkar, yan etki listesi
+- [x] Emülatör §2/1–4 (dev 1, PM 2–4, 2026-10-12)
+
+## Bitiş — PM cihazda (contract §3)
+
+- [x] SM-X210 release APK (PM, 2026-10-12)
+
+---
+
+# Katalog Tablosu — 2026-10-12
+
+Contract: `contracts/archive/KATALOG_TABLO_CONTRACT.md`. Dev push etmez, tablete dokunmaz.
+
+- [x] K1 kumaş tablosu kartı içerik kadar, dolunca içinde kayar
+- [x] tsc · jest · emülatör §2
+- [x] PM: SM-X210 (§3) (2026-10-12)
+
+---
+
+# Katalog Satır Menüsü — 2026-10-12
+
+Contract: `contracts/archive/KATALOG_MENU_CONTRACT.md`. Dev push etmez, tablete dokunmaz.
+
+- [x] M1 kumaş satırında ⋮ (Düzenle / Kaldır), pile türleri deseniyle
+- [x] tsc · jest · emülatör §3
+- [x] PM: SM-X210 (§4) (2026-10-12)
+
+---
+
+# Kumaş Formu — 2026-10-12
+
+Contract: `contracts/archive/KATALOG_FORM_CONTRACT.md`. Dev push etmez, tablete dokunmaz.
+
+- [x] F1 düzenleme formundan "Kataloğdan Kaldır" kalkar
+- [x] tsc · jest · cihaz §2 (PM tablette, 2026-10-12)
+- [x] PM: SM-X210 (§3) (2026-10-12)
+
+---
+
+# Küçük Tur — 2026-10-12
+
+Contract: `contracts/archive/KUCUK_TUR_CONTRACT.md`. Dev push etmez, tablete dokunmaz.
+
+- [x] T1 tuvalde perde ölçüsü etiketin yanında (sığmazsa düşer)
+- [x] T2 marka/model gruplaması büyük/küçük harf duyarsız
+- [x] T3 `FormModal.footerExtra` kalkar
+- [x] tsc · jest · emülatör (katalog Tac/tac emülatörde denenmedi, birim testli)
+- [x] PM: SM-X210 (2026-10-12)
+
+---
+
+# Kaldır İkonu — 2026-10-12
+
+Contract: `contracts/archive/KALDIR_IKON_CONTRACT.md`. Dev push etmez, tablete dokunmaz.
+
+- [x] I1 "Kaldır" menü satırları `delete` ikonu (katalog, pile türleri)
+- [x] tsc · jest
+- [x] PM: SM-X210 (2026-10-12)
+
+---
+
+# Güncelleme Başlığı — 2026-10-12
+
+Contract: `contracts/archive/GUNCELLEME_BASLIK_CONTRACT.md`. Dev push etmez, tablete dokunmaz.
+
+- [x] G1 başlık "Güncelleme Tarihi", tek satır sığıyor
+- [x] tsc · jest
+- [x] PM: SM-X210 (2026-10-12)
+
+---
+
+# Sipariş Özeti (F1-7) — 2026-10-12
+
+Contract: `contracts/SIPARIS_OZETI_CONTRACT.md`. Her turda: tsc temiz · jest geçiyor · emülatörde denendi. Dev push etmez, tablete dokunmaz.
+
+## Tur O1: Veri + domain (contract §3, §4, §5)
+
+- [x] Migration v4: `orders.discount`, `orders.deposit`, `order_items` tablosu
+- [x] `loadAll` / persister / `reloadFromDb` / yedek `COPY_ORDER`
+- [x] Tipler + `orderSummary.ts` saf fonksiyonlar (Ö1, Ö3, Ö4)
+- [x] Store eylemleri (iskonto, kapora, teslim tarihi, aksesuar ekle/düzenle/sil)
+- [x] Testler §5/1–9
+- [x] Emülatör: v3 veritabanı v4'e açılır, veri yerinde (release APK `install -r`, müşteri Test + sipariş #1 tül/güneşlik/stor ölçü ekranında yerinde; fiyat tutarları ekranda tek tek bakılmadı, migration testli)
+
 ## Tur O2: Ekran (contract Ö5–Ö7)
 
 - [ ] Ölçü ekranında "Siparişi Tamamla" → `app/orders/[id]/summary.tsx`

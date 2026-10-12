@@ -1,0 +1,158 @@
+import { useRouter } from 'expo-router';
+import { useMemo, useState } from 'react';
+import { Alert, ScrollView, useWindowDimensions, View } from 'react-native';
+import { useSafeAreaInsets } from 'react-native-safe-area-context';
+
+import { ActionMenu } from '../../components/shared/ActionMenu';
+import type { Rect } from '../../components/shared/keypadPosition';
+import { AppText } from '../../components/ui/AppText';
+import type { Order, OrderItem } from '../../domain/order';
+import { orderMoney, orderSummaryRows, orderWarningText, summarySubtitle } from '../../domain/orderSummary';
+import { useCatalogStore } from '../../store/catalogStore';
+import { useCustomerStore } from '../../store/customerStore';
+import { useMeasurementStore } from '../../store/measurementStore';
+import { clampWidth, LAYOUT, SUMMARY_STACK_BELOW, withBottomInset } from '../../theme/layout';
+import { AccessoryFormBox } from './AccessoryFormBox';
+import { AccessoryGroup } from './AccessoryGroup';
+import { MoneyCard } from './MoneyCard';
+import { RoomGroupCard } from './RoomGroupCard';
+import { SummaryTopBar } from './SummaryTopBar';
+import { WarningStrip } from './WarningStrip';
+
+/** Aksesuar formu durumu: kapalı / yeni kalem / mevcut kalemi düzenle. */
+type FormState = { kind: 'closed' } | { kind: 'new' } | { kind: 'edit'; item: OrderItem };
+
+/**
+ * Sipariş Özeti ekranı (F1-7, Sipariş Özeti contract Ö5-Ö7). Domain state
+ * `measurementStore`da; bu dosya compose eder. Satırlar ve toplamlar saf
+ * fonksiyonlardan türer (`orderSummaryRows`, `orderMoney`), hiçbiri saklanmaz.
+ *
+ * Düzen: üstte başlık + (varsa) uyarı şeridi; gövde iki sütun: solda
+ * kaydırılabilir oda grupları + aksesuar grubu, sağda sabit (kendi içinde
+ * kaydırılan) "TUTAR ÖZETİ" kartı. Ekran genişliği `SUMMARY_STACK_BELOW`
+ * altına düşerse kart oda listesinin altına iner ve tek kaydırma alanı olur.
+ *
+ * Üretilen durum yok: "Siparişi Kilitle", PDF/Sözleşme düğmeleri ve "Yine de
+ * Tamamla" bu turda YOK (contract §1).
+ */
+export function OrderSummaryScreen({ order }: { order: Order }) {
+  const router = useRouter();
+  const { width: screenWidth } = useWindowDimensions();
+  const insets = useSafeAreaInsets();
+  const fabrics = useCatalogStore((state) => state.fabrics);
+  const pleatTypes = useCatalogStore((state) => state.pleatTypes);
+  const customerName = useCustomerStore(
+    (state) => state.customers.find((candidate) => candidate.id === order.customerId)?.name ?? null
+  );
+  const setDeliveryDate = useMeasurementStore((state) => state.setDeliveryDate);
+  const removeOrderItem = useMeasurementStore((state) => state.removeOrderItem);
+
+  const [form, setForm] = useState<FormState>({ kind: 'closed' });
+  const [menu, setMenu] = useState<{ item: OrderItem; anchor: Rect } | null>(null);
+
+  const groups = useMemo(() => orderSummaryRows(order, fabrics, pleatTypes), [order, fabrics, pleatTypes]);
+  const money = orderMoney(order);
+  const warning = orderWarningText(order);
+  const stacked = screenWidth < SUMMARY_STACK_BELOW;
+  const cardWidth = clampWidth(screenWidth, LAYOUT.summaryCard);
+  const bottomPadding = withBottomInset(24, insets.bottom);
+
+  function goBack() {
+    // Özet her zaman ölçü ekranından açılır; derin bağlantıyla doğrudan açıldıysa geri yığını boştur.
+    if (router.canGoBack()) router.back();
+    else router.replace(`/orders/${order.id}/measurement`);
+  }
+
+  function confirmRemove(item: OrderItem) {
+    Alert.alert('Kalem silinsin mi?', `${item.name} siparişten kalkar.`, [
+      { text: 'Vazgeç', style: 'cancel' },
+      { text: 'Sil', style: 'destructive', onPress: () => removeOrderItem(order.id, item.id) },
+    ]);
+  }
+
+  const listSection = (
+    <View className="gap-4">
+      {groups.length === 0 ? (
+        <View className="items-center justify-center rounded-[14px] border border-line-softer bg-white p-6">
+          <AppText variant="subtitle" className="text-center text-[15px]">
+            Bu siparişte henüz perde yok.
+          </AppText>
+        </View>
+      ) : (
+        groups.map((group) => <RoomGroupCard key={group.roomId} group={group} />)
+      )}
+      <AccessoryGroup
+        items={order.items}
+        subtotal={money.accessories}
+        onAdd={() => setForm({ kind: 'new' })}
+        onEdit={(item) => setForm({ kind: 'edit', item })}
+        onOpenMenu={(item, anchor) => setMenu({ item, anchor })}
+      />
+    </View>
+  );
+
+  return (
+    <View className="flex-1 bg-page">
+      <SummaryTopBar
+        order={order}
+        subtitle={summarySubtitle(customerName, order)}
+        onBack={goBack}
+        onDeliveryDateChange={(stored) => setDeliveryDate(order.id, stored)}
+      />
+
+      {warning !== null && <WarningStrip text={warning} onSeeMissing={goBack} />}
+
+      {stacked ? (
+        <ScrollView className="flex-1" contentContainerClassName="gap-4 px-5 pt-4" contentContainerStyle={{ paddingBottom: bottomPadding }}>
+          {listSection}
+          <MoneyCard order={order} />
+        </ScrollView>
+      ) : (
+        <View className="min-h-0 flex-1 flex-row gap-4 px-5 pt-4">
+          <ScrollView className="min-w-0 flex-1" contentContainerStyle={{ paddingBottom: bottomPadding }}>
+            {listSection}
+          </ScrollView>
+          <ScrollView
+            style={{ width: cardWidth, flexGrow: 0, flexShrink: 0 }}
+            contentContainerStyle={{ paddingBottom: bottomPadding }}
+          >
+            <MoneyCard order={order} />
+          </ScrollView>
+        </View>
+      )}
+
+      {menu !== null && (
+        <ActionMenu
+          anchorRect={menu.anchor}
+          rows={[
+            {
+              label: 'Düzenle',
+              icon: 'edit',
+              onPress: () => {
+                setMenu(null);
+                setForm({ kind: 'edit', item: menu.item });
+              },
+            },
+            {
+              label: 'Sil',
+              icon: 'delete',
+              danger: true,
+              onPress: () => {
+                setMenu(null);
+                confirmRemove(menu.item);
+              },
+            },
+          ]}
+          onClose={() => setMenu(null)}
+        />
+      )}
+
+      <AccessoryFormBox
+        visible={form.kind !== 'closed'}
+        orderId={order.id}
+        item={form.kind === 'edit' ? form.item : null}
+        onClose={() => setForm({ kind: 'closed' })}
+      />
+    </View>
+  );
+}

@@ -1,0 +1,128 @@
+import { useEffect, useState } from 'react';
+import { Pressable, TextInput, View } from 'react-native';
+
+import { FormModal } from '../../components/shared/FormModal';
+import { AppText } from '../../components/ui/AppText';
+import { fabricUnitLabel, priceToText } from '../../domain/catalog';
+import type { OrderItem } from '../../domain/order';
+import { buildOrderItemInput } from '../../domain/orderSummary';
+import type { FabricUnit } from '../../domain/types';
+import { useMeasurementStore } from '../../store/measurementStore';
+import { TOUCH } from '../../theme/layout';
+
+const UNITS: readonly FabricUnit[] = ['mt', 'm2', 'adet'];
+
+const FIELD_CLASS = 'rounded-xl border-[1.5px] border-line-strong bg-white px-4 font-sans text-base text-text';
+
+interface AccessoryFormBoxProps {
+  visible: boolean;
+  orderId: string;
+  /** Verilirse düzenleme kipi (alanlar dolu); yoksa yeni kalem. */
+  item: OrderItem | null;
+  onClose: () => void;
+}
+
+/**
+ * Aksesuar kalemi ekle/düzenle formu (Ö2, Ö7): Ad* (serbest metin, hazır liste
+ * yok), Birim (mt / m² / adet çipleri), Miktar, Birim Fiyat (TL). Sayı alanları
+ * kumaş formundaki fiyat alanının kalıbında: metin, `parseNum` (virgül), boş =
+ * `null`. Ad boşken ya da sayı ayrıştırılamıyorsa Kaydet pasif.
+ */
+export function AccessoryFormBox({ visible, orderId, item, onClose }: AccessoryFormBoxProps) {
+  const addOrderItem = useMeasurementStore((state) => state.addOrderItem);
+  const updateOrderItem = useMeasurementStore((state) => state.updateOrderItem);
+
+  const [name, setName] = useState('');
+  const [unit, setUnit] = useState<FabricUnit>('mt');
+  const [quantityText, setQuantityText] = useState('');
+  const [priceText, setPriceText] = useState('');
+
+  // Kutu her açıldığında alanlar kipe göre doldurulur (açıkken store güncellenirse taslağın üstüne yazılmaz).
+  useEffect(() => {
+    if (!visible) return;
+    setName(item?.name ?? '');
+    setUnit(item?.unit ?? 'mt');
+    setQuantityText(priceToText(item?.quantity ?? null));
+    setPriceText(priceToText(item?.unitPrice ?? null));
+  }, [visible, item?.id]);
+
+  const built = buildOrderItemInput({ name, unit, quantityText, priceText });
+
+  function handleSave() {
+    if (!built.ok) return;
+    if (item !== null) updateOrderItem(orderId, item.id, built.input);
+    else addOrderItem(orderId, built.input);
+    onClose();
+  }
+
+  return (
+    <FormModal
+      visible={visible}
+      title={item !== null ? 'Kalemi Düzenle' : 'Yeni Kalem'}
+      onClose={onClose}
+      onSave={handleSave}
+      canSave={built.ok}
+    >
+      <View className="gap-1.5">
+        <AppText variant="label">Ad *</AppText>
+        <TextInput
+          value={name}
+          onChangeText={setName}
+          placeholder="ör. Korniş"
+          placeholderTextColor="#8B999B"
+          className={FIELD_CLASS}
+          style={{ height: TOUCH.fieldHeight }}
+        />
+      </View>
+
+      <View className="gap-1.5">
+        <AppText variant="label">Birim</AppText>
+        <View className="flex-row gap-3">
+          {UNITS.map((option) => {
+            const selected = option === unit;
+            return (
+              <Pressable
+                key={option}
+                onPress={() => setUnit(option)}
+                accessibilityLabel={fabricUnitLabel(option)}
+                accessibilityState={{ selected }}
+                className={
+                  selected
+                    ? 'flex-1 items-center justify-center rounded-xl bg-primary'
+                    : 'flex-1 items-center justify-center rounded-xl border-[1.5px] border-line-strong bg-white'
+                }
+                style={{ height: TOUCH.fieldHeight }}
+              >
+                <AppText variant="body" className={selected ? 'font-sans-bold text-base text-white' : 'font-sans-bold text-base text-text'}>
+                  {fabricUnitLabel(option)}
+                </AppText>
+              </Pressable>
+            );
+          })}
+        </View>
+      </View>
+
+      <View className="gap-1.5">
+        <AppText variant="label">{`Miktar (${fabricUnitLabel(unit)})`}</AppText>
+        <TextInput
+          value={quantityText}
+          onChangeText={setQuantityText}
+          keyboardType="decimal-pad"
+          className={FIELD_CLASS}
+          style={{ height: TOUCH.fieldHeight }}
+        />
+      </View>
+
+      <View className="gap-1.5">
+        <AppText variant="label">Birim Fiyat (TL)</AppText>
+        <TextInput
+          value={priceText}
+          onChangeText={setPriceText}
+          keyboardType="decimal-pad"
+          className={FIELD_CLASS}
+          style={{ height: TOUCH.fieldHeight }}
+        />
+      </View>
+    </FormModal>
+  );
+}

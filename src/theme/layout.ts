@@ -64,6 +64,18 @@ export const LAYOUT = {
   pricingModal: { ratio: 1060 / 1366, max: 1060 } satisfies RegionRule,
   /** Penceredeki sağ sütun (Pile · Miktar ve Fiyat): tasarımda 330/1060. */
   pricingModalSide: { ratio: 330 / 1060, min: 280, max: 330 } satisfies RegionRule,
+  /**
+   * Sipariş Özeti sağ "TUTAR ÖZETİ" kartı (Sipariş Özeti contract Ö7: "~ 0,3").
+   * Tasarımda kart ~165/626 ama o çerçeve küçültülmüş render; contract oranı
+   * 0,3 verdi. Alt sınır: "Aksesuar (iskonto dışı)" etiketi ile "142.500 TL"
+   * değeri yan yana sığsın; üst sınır: geniş ekranda kart şişmesin. DEV kararı.
+   */
+  summaryCard: { ratio: 0.3, min: 300, max: 440 } satisfies RegionRule,
+  /**
+   * Sipariş Özeti başlığındaki iki tarih kutusu (tasarım: ~80/626 çerçeve ≈ 0,128).
+   * Alt sınır "GG.AA.YYYY" + silme düğmesi sığsın diye, üst sınır şişmesin diye. DEV kararı.
+   */
+  summaryDateBox: { ratio: 0.128, min: 140, max: 190 } satisfies RegionRule,
 } as const;
 
 /** "Kumaş ve Fiyat" penceresi ekranın en çok bu kadarını kaplar (contract §5e). */
@@ -88,6 +100,16 @@ export const PRICING_RECENT_CARD_HEIGHT_RATIO = 74 / 876;
 export const PRICING_STACKED_COLUMNS_HEIGHT_RATIO = 0.3;
 /** Pencere bu genişliğin (dp) altına düşerse sağ sütun kumaş kataloğunun ALTINA iner (contract §5e: "dar ekranda"). */
 export const PRICING_MODAL_STACK_BELOW = 720;
+
+/**
+ * Sipariş Özeti: ekran genişliği (dp) bu değerin altına düşerse "TUTAR ÖZETİ"
+ * kartı oda listesinin ALTINA iner, tek kaydırma alanı olur (contract Ö7).
+ * 860: kart min 300 + iki sütun arası 16 + yan boşluklar 48 düşünce sol sütun
+ * ~500 dp'ye iner; ürün satırı (çip · kumaş adı · miktar · fiyat · tutar) altında
+ * sıkışır. `PRICING_MODAL_STACK_BELOW` (720) modal içindi, bu tam ekran.
+ * Tasarımda yığılmış varyant yok, DEV kararı.
+ */
+export const SUMMARY_STACK_BELOW = 860;
 
 /**
  * Tuval iç boşluğu (G3, contract §7e — tasarımdan: `Perde Olcu Ekrani.dc.html`

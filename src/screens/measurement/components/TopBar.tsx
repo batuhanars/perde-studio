@@ -1,10 +1,11 @@
-import { View } from 'react-native';
+import { Pressable, View } from 'react-native';
 
 import { BackButton } from '../../../components/shared/BackButton';
 import { AppText } from '../../../components/ui/AppText';
 import { formatOrderNumber } from '../../../domain/order';
 import { useCustomerStore } from '../../../store/customerStore';
 import { useMeasurementStore } from '../../../store/measurementStore';
+import { TOUCH } from '../../../theme/layout';
 import { MissingSummary } from './MissingSummary';
 
 /** Şerit yüksekliği (tasarım satır 35-52: `height:68px`, contract §7m G10d). */
@@ -18,6 +19,8 @@ interface TopBarProps {
    * detayından `router.push` ile gelinir.
    */
   onBack: () => void;
+  /** "Siparişi Tamamla": Sipariş Özeti ekranını açar (Sipariş Özeti Ö6). Durum değiştirmez. */
+  onComplete: () => void;
 }
 
 /**
@@ -38,11 +41,12 @@ interface TopBarProps {
  * tuşu YOK, bu düğme TEK çıkış yolu; route `gestureEnabled` KAPATMAZ
  * (`app/orders/[id]/measurement.tsx`), kenardan kaydırma bu düğmenin yanında durur.
  *
- * **Sağ blok yalnız "N ölçü eksik" hapı** (`MissingSummary`, seçili oda
- * varken görünür). "Siparişi Tamamla" için boş bırakılan yer HÂLÂ boş
- * (contract §8: kilitleme/özet turuna ait, yer tutucu konmaz).
+ * **Sağ blok:** "N ölçü eksik" hapı (`MissingSummary`, seçili oda varken
+ * görünür) + birincil "Siparişi Tamamla" düğmesi (Sipariş Özeti Ö6; siparişte
+ * hiç oda yokken de görünür). Düğme bu turda yalnız özeti açar, sipariş
+ * durumunu değiştirmez (kilitleme ayrı tur).
  */
-export function TopBar({ onBack }: TopBarProps) {
+export function TopBar({ onBack, onComplete }: TopBarProps) {
   // `.find()` eşleşen öğenin kendi referansını döner (ya da `null`) — yeni
   // dizi/obje üretmiyor, contract §7c-4'ün sonsuz render dersi burada da geçerli.
   const order = useMeasurementStore(
@@ -78,11 +82,26 @@ export function TopBar({ onBack }: TopBarProps) {
         </AppText>
       </View>
 
-      {selectedRoom !== null && (
-        <View className="flex-row items-center gap-3">
-          <MissingSummary />
-        </View>
-      )}
+      <View className="flex-row items-center gap-3">
+        {selectedRoom !== null && <MissingSummary />}
+        <Pressable
+          onPress={onComplete}
+          accessibilityLabel="Siparişi Tamamla"
+          className="items-center justify-center rounded-xl bg-primary px-5"
+          style={{
+            minHeight: TOUCH.buttonMin,
+            shadowColor: '#0B5D56',
+            shadowOffset: { width: 0, height: 2 },
+            shadowOpacity: 1,
+            shadowRadius: 0,
+            elevation: 2,
+          }}
+        >
+          <AppText variant="body" className="font-sans-bold text-[16px] text-white">
+            Siparişi Tamamla
+          </AppText>
+        </Pressable>
+      </View>
     </View>
   );
 }

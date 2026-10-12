@@ -6,6 +6,7 @@
     "@expo-google-fonts/barlow": "^0.4.1",
     "@expo-google-fonts/barlow-semi-condensed": "^0.4.1",
     "@expo/vector-icons": "^15.0.3",
+    "@react-native-community/datetimepicker": "8.4.4",
     "@shopify/react-native-skia": "2.2.12",
     "expo": "~54.0.37",
     "expo-crypto": "~15.0.9",

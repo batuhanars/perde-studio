@@ -1,0 +1,109 @@
+import { useRef } from 'react';
+import { Pressable, View } from 'react-native';
+
+import type { Rect } from '../../components/shared/keypadPosition';
+import { AppText } from '../../components/ui/AppText';
+import { MaterialIcons } from '../../components/ui/Icon';
+import { fabricUnitLabel } from '../../domain/catalog';
+import type { OrderItem } from '../../domain/order';
+import { itemTotal } from '../../domain/orderSummary';
+import { formatMoney, formatMoneyAmount, formatQuantityNumber } from '../../domain/pricing';
+import { TOUCH } from '../../theme/layout';
+import { SUMMARY_COLUMNS } from './RoomGroupCard';
+
+interface AccessoryGroupProps {
+  items: readonly OrderItem[];
+  /** Aksesuar toplamı (başlıkta; fiyatı eksik kalemler katılmaz). */
+  subtotal: number;
+  onAdd: () => void;
+  onEdit: (item: OrderItem) => void;
+  onOpenMenu: (item: OrderItem, anchor: Rect) => void;
+}
+
+function ItemRow({
+  item,
+  onEdit,
+  onOpenMenu,
+}: {
+  item: OrderItem;
+  onEdit: () => void;
+  onOpenMenu: (anchor: Rect) => void;
+}) {
+  const moreRef = useRef<View>(null);
+  const total = itemTotal(item);
+  return (
+    <Pressable
+      onPress={onEdit}
+      accessibilityLabel={item.name}
+      className="flex-row items-center gap-3 border-b border-line-faint pl-4"
+      style={{ minHeight: TOUCH.rowMax + 8 }}
+    >
+      <AppText
+        variant="body"
+        className="font-sans-semibold text-[15px] text-text-secondary"
+        style={{ flex: SUMMARY_COLUMNS.chip + SUMMARY_COLUMNS.name }}
+        numberOfLines={1}
+      >
+        {item.name}
+      </AppText>
+      <AppText variant="measurement" className="text-right font-num-bold text-[18px]" style={{ flex: SUMMARY_COLUMNS.quantity }} numberOfLines={1}>
+        {`${formatQuantityNumber(item.quantity)} ${fabricUnitLabel(item.unit)}`}
+      </AppText>
+      <AppText
+        variant="measurement"
+        className="text-right font-num-medium text-[16px] text-text-label"
+        style={{ flex: SUMMARY_COLUMNS.price }}
+        numberOfLines={1}
+      >
+        {`× ${item.unitPrice === null ? '—' : formatMoneyAmount(item.unitPrice)}`}
+      </AppText>
+      <AppText variant="measurement" className="text-right font-num-bold text-[19px]" style={{ flex: SUMMARY_COLUMNS.total }} numberOfLines={1}>
+        {total === null ? '—' : formatMoney(total)}
+      </AppText>
+      <Pressable
+        ref={moreRef}
+        onPress={() => moreRef.current?.measureInWindow((x, y, width, height) => onOpenMenu({ x, y, width, height }))}
+        accessibilityLabel={`${item.name} seçenekleri`}
+        className="items-center justify-center rounded-full"
+        style={{ width: TOUCH.rowMin, height: TOUCH.rowMin }}
+      >
+        <MaterialIcons name="more-vert" size={20} className="text-text-muted" />
+      </Pressable>
+    </Pressable>
+  );
+}
+
+/**
+ * "AKSESUAR (İSKONTO DIŞI)" grubu (Ö7): oda dışı kalemler (korniş vb.) ve
+ * "+ Kalem Ekle". Kalem satırında ⋮ → Düzenle / Sil (katalog menü deseni).
+ * Kalem yokken yalnız ekle düğmesi görünür.
+ */
+export function AccessoryGroup({ items, subtotal, onAdd, onEdit, onOpenMenu }: AccessoryGroupProps) {
+  return (
+    <View className="overflow-hidden rounded-[14px] border border-line-softer bg-white">
+      <View className="flex-row items-center justify-between gap-3 border-b border-line-softer bg-surface-alt px-4 py-2.5">
+        <AppText variant="label" className="flex-1 font-sans-bold text-[13px] tracking-[0.06em] text-text-secondary" numberOfLines={1}>
+          Aksesuar (iskonto dışı)
+        </AppText>
+        <AppText variant="measurement" className="font-num-bold text-[17px] text-text-secondary">
+          {formatMoney(subtotal)}
+        </AppText>
+      </View>
+      {items.map((item) => (
+        <ItemRow key={item.id} item={item} onEdit={() => onEdit(item)} onOpenMenu={(anchor) => onOpenMenu(item, anchor)} />
+      ))}
+      <View className="p-3">
+        <Pressable
+          onPress={onAdd}
+          accessibilityLabel="Kalem Ekle"
+          className="items-center justify-center rounded-xl border-[1.5px] border-dashed border-add-border bg-add-bg"
+          style={{ height: TOUCH.buttonMin }}
+        >
+          <AppText variant="body" className="font-sans-bold text-base text-primary">
+            + Kalem Ekle
+          </AppText>
+        </Pressable>
+      </View>
+    </View>
+  );
+}

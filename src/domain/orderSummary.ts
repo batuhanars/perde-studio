@@ -1,9 +1,11 @@
 import type { Fabric, PleatType } from './catalog';
 import { fabricLabel } from './catalog';
+import { parseNum } from './measurement';
 import type { Order, OrderItem } from './order';
+import { missingSummaryText, roomMissing } from './missing';
 import { lineTotal, quantityUnit } from './pricing';
 import { productLayerLabels } from './product';
-import type { ProductType, QuantityUnit } from './types';
+import type { FabricUnit, ProductType, QuantityUnit } from './types';
 
 /**
  * Sipariş Özeti saf fonksiyonları (Sipariş Özeti contract Ö1, Ö3, Ö4).
@@ -162,4 +164,69 @@ export function deliveryDateFromPicker(date: Date): string {
   const month = String(date.getMonth() + 1).padStart(2, '0');
   const day = String(date.getDate()).padStart(2, '0');
   return `${year}-${month}-${day}`;
+}
+
+/**
+ * Saklanan `YYYY-MM-DD` → seçicinin başlangıç `Date`i (YEREL gün, Ö3). `null`
+ * ya da biçimi/günü bozuk değer (ör. `2026-02-31`) `null`: çağıran bugünü verir.
+ */
+export function deliveryDateToPickerValue(stored: string | null): Date | null {
+  if (stored === null) return null;
+  const match = STORED_DATE.exec(stored);
+  if (match === null) return null;
+  const year = Number(match[1]);
+  const month = Number(match[2]);
+  const day = Number(match[3]);
+  const date = new Date(year, month - 1, day);
+  if (date.getFullYear() !== year || date.getMonth() !== month - 1 || date.getDate() !== day) return null;
+  return date;
+}
+
+/**
+ * Özet ekranı uyarı şeridinin metni (Ö5 + PM kararı, O1 sonucu): "N ölçü eksik"
+ * (bütün odalar, mevcut `roomMissing`) ve "N satırın fiyatı eksik" (ürün
+ * satırı + aksesuar kalemi), " · " ile. İkisi de yoksa `null` (şerit yok).
+ */
+export function orderWarningText(order: Pick<Order, 'rooms' | 'discount' | 'deposit' | 'items'>): string | null {
+  const measurements = order.rooms.reduce((sum, room) => sum + roomMissing(room).measurements, 0);
+  const money = orderMoney(order);
+  const missingPrices = money.missingPriceCount + money.missingItemPriceCount;
+  const parts: string[] = [];
+  const measurementText = missingSummaryText({ measurements });
+  if (measurementText !== null) parts.push(measurementText);
+  if (missingPrices > 0) parts.push(`${missingPrices} satırın fiyatı eksik`);
+  return parts.length === 0 ? null : parts.join(' · ');
+}
+
+/** Başlığın alt satırı: "<müşteri> · N oda · N pencere" (Ö7). Müşteri adı yoksa o parça düşer. */
+export function summarySubtitle(customerName: string | null, order: Pick<Order, 'rooms'>): string {
+  const windowCount = order.rooms.reduce((sum, room) => sum + room.windows.length, 0);
+  const parts = [`${order.rooms.length} oda`, `${windowCount} pencere`];
+  return customerName === null || customerName === '' ? parts.join(' · ') : [customerName, ...parts].join(' · ');
+}
+
+export interface OrderItemFormValues {
+  name: string;
+  unit: FabricUnit;
+  quantityText: string;
+  priceText: string;
+}
+
+/**
+ * Aksesuar formunu kalem girdisine çevirir (Ö2). Ad zorunlu (kırpılmış).
+ * Miktar ve birim fiyat boş olabilir (`null`, `0` değil); doluysa `parseNum`dan
+ * geçmek zorunda, ayrıştırılamayan metin sessizce `null`a düşmez, form geçersiz
+ * sayılır (kumaş formuyla aynı kural).
+ */
+export function buildOrderItemInput(
+  values: OrderItemFormValues
+): { ok: true; input: Omit<OrderItem, 'id'> } | { ok: false } {
+  const name = values.name.trim();
+  if (name === '') return { ok: false };
+  const quantityBlank = values.quantityText.trim() === '';
+  const priceBlank = values.priceText.trim() === '';
+  const quantity = quantityBlank ? null : parseNum(values.quantityText);
+  const unitPrice = priceBlank ? null : parseNum(values.priceText);
+  if ((!quantityBlank && quantity === null) || (!priceBlank && unitPrice === null)) return { ok: false };
+  return { ok: true, input: { name, quantity, unit: values.unit, unitPrice } };
 }

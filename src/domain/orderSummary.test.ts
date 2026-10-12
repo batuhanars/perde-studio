@@ -1,11 +1,15 @@
 import type { Fabric, PleatType } from './catalog';
 import type { Order, OrderItem } from './order';
 import {
+  buildOrderItemInput,
   deliveryDateFromPicker,
+  deliveryDateToPickerValue,
   formatDeliveryDate,
   itemTotal,
   orderMoney,
   orderSummaryRows,
+  orderWarningText,
+  summarySubtitle,
 } from './orderSummary';
 import type { ProductLayer, Room, Window } from './types';
 
@@ -255,5 +259,85 @@ describe('orderSummaryRows (Ö4)', () => {
     ];
     const groups = orderSummaryRows({ rooms }, [], []);
     expect(groups.reduce((sum, group) => sum + group.subtotal, 0)).toBe(orderMoney(order({ rooms })).listTotal);
+  });
+});
+
+describe('deliveryDateToPickerValue', () => {
+  it('saklanan günü yerel Date olarak verir ve geri çevrilince aynı gün (saat dilimi kaymaz)', () => {
+    const date = deliveryDateToPickerValue('2026-03-01');
+    expect(date).not.toBeNull();
+    expect(date!.getFullYear()).toBe(2026);
+    expect(date!.getMonth()).toBe(2);
+    expect(date!.getDate()).toBe(1);
+    expect(deliveryDateFromPicker(date!)).toBe('2026-03-01');
+  });
+
+  it('null, bozuk biçim ve olmayan gün null döner', () => {
+    expect(deliveryDateToPickerValue(null)).toBeNull();
+    expect(deliveryDateToPickerValue('01.03.2026')).toBeNull();
+    expect(deliveryDateToPickerValue('2026-02-31')).toBeNull();
+  });
+});
+
+describe('orderWarningText: Ö5 şerit metni', () => {
+  /** Yükseklikleri dolu pencere: eksik ölçü yalnız verilen genişlik parçasından gelir. */
+  function measured(id: string, layers: ProductLayer[], missingWidth = false): Window {
+    return {
+      ...win(id, layers),
+      widthSegments: missingWidth ? [{ id: `${id}s`, sortIndex: 0, kind: 'glass', width: null, note: null }] : [],
+      leftHeight: 200,
+      rightHeight: 200,
+    };
+  }
+
+  it('eksik yoksa null', () => {
+    const rooms = [room('r1', 'Salon', [measured('w1', [tul('a', 1, 100)])])];
+    expect(orderWarningText(order({ rooms }))).toBeNull();
+  });
+
+  it('yalnız eksik fiyat: ürün satırı + aksesuar kalemi birlikte sayılır', () => {
+    const items: OrderItem[] = [{ id: 'i1', name: 'Korniş', quantity: 3, unit: 'mt', unitPrice: null }];
+    const rooms = [room('r1', 'Salon', [measured('w1', [tul('a', null, 5), tul('b', 1, 5)])])];
+    expect(orderWarningText(order({ rooms, items }))).toBe('2 satırın fiyatı eksik');
+  });
+
+  it('ikisi de varsa tek şeritte " · " ile; ölçü sayısı bütün odalardan toplanır', () => {
+    const rooms = [
+      room('r1', 'A', [measured('w1', [], true), measured('w2', [tul('a', null, 5)])]),
+      room('r2', 'B', [measured('w3', [], true)]),
+    ];
+    expect(orderWarningText(order({ rooms }))).toBe('2 ölçü eksik · 1 satırın fiyatı eksik');
+  });
+});
+
+describe('summarySubtitle', () => {
+  it('müşteri · oda · pencere', () => {
+    const rooms = [room('r1', 'A', [win('w1', []), win('w2', [])]), room('r2', 'B', [win('w3', [])])];
+    expect(summarySubtitle('Test', order({ rooms }))).toBe('Test · 2 oda · 3 pencere');
+    expect(summarySubtitle(null, order())).toBe('0 oda · 0 pencere');
+  });
+});
+
+describe('buildOrderItemInput', () => {
+  const base = { name: ' Korniş ', unit: 'mt' as const, quantityText: '18', priceText: '250,5' };
+
+  it('adı kırpar, virgüllü sayıyı parseNum ile okur', () => {
+    expect(buildOrderItemInput(base)).toEqual({
+      ok: true,
+      input: { name: 'Korniş', quantity: 18, unit: 'mt', unitPrice: 250.5 },
+    });
+  });
+
+  it('boş miktar/fiyat null olur (0 değil)', () => {
+    expect(buildOrderItemInput({ ...base, quantityText: '', priceText: '  ' })).toEqual({
+      ok: true,
+      input: { name: 'Korniş', quantity: null, unit: 'mt', unitPrice: null },
+    });
+  });
+
+  it('boş ad ya da ayrıştırılamayan sayı geçersiz', () => {
+    expect(buildOrderItemInput({ ...base, name: '  ' }).ok).toBe(false);
+    expect(buildOrderItemInput({ ...base, quantityText: '1e3' }).ok).toBe(false);
+    expect(buildOrderItemInput({ ...base, priceText: 'abc' }).ok).toBe(false);
   });
 });
