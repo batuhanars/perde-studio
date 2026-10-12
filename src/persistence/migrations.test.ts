@@ -76,11 +76,12 @@ describe('migrate', () => {
     migrate(db);
 
     expect(userVersion(db)).toBe(MIGRATIONS.length);
-    expect(userVersion(db)).toBe(3);
+    expect(userVersion(db)).toBe(4);
     expect(tableNames(db)).toEqual([
       'app_meta',
       'customers',
       'fabrics',
+      'order_items',
       'orders',
       'pleat_types',
       'product_layers',
@@ -97,7 +98,7 @@ describe('migrate', () => {
 
     expect(() => migrate(db)).not.toThrow();
 
-    expect(userVersion(db)).toBe(3);
+    expect(userVersion(db)).toBe(4);
     expect(db.all('SELECT id FROM customers')).toHaveLength(1);
   });
 

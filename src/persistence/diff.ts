@@ -31,6 +31,7 @@ const TABLE_ORDER: readonly TableName[] = [
   'pleat_types',
   'shop_settings',
   'orders',
+  'order_items',
   'rooms',
   'windows',
   'width_segments',

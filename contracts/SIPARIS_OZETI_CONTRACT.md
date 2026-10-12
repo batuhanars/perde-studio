@@ -124,3 +124,14 @@ Sonuç bu bölüme yazılır; geçerse push, contract arşive.
 
 ## 8. Açık sorular: dev karar VERMEZ
 (Dev buraya yazar.)
+
+### O1 notları (dev, 2026-10-12)
+
+- **`Order` alanları:** `discount: number | null`, `deposit: number | null`, `items: OrderItem[]` doğrudan `Order`'da (`src/domain/order.ts`); üçü de zorunlu alan, yeni sipariş `null / null / []` doğar. `OrderItem = { id, name, quantity, unit: FabricUnit, unitPrice }`; sıra `items` dizisindeki sıradır, `sort_index` satıra yazılırken indeksten gelir (katmanlarla aynı kalıp).
+- **`order_items` silme semantiği:** mevcut kalıba uyuldu: persister fark üzerinden tombstone yazar (`deleted = 1`), satır DB'den silinmez; `loadAll` `deleted = 0` süzer. Siparişin silinmesi (ya da kalemin dizide kalmaması) kalemi tombstone yapar.
+- **Store eylemleri `measurementStore`da** (`src/store/measurement/orderActions.ts`, sipariş düzeyi eylemler zaten orada): `setOrderDiscount`, `setOrderDeposit`, `setDeliveryDate`, `addOrderItem` (id döner, boş ad `null`), `updateOrderItem`, `removeOrderItem`. Ham `set` kullanır, oda geçmişine (undo) girmez; no-op'ta `orders` referansı değişmez. `NaN`/sonsuz tutar reddedilir (no-op).
+- **`orderMoney` iki fark:** (1) `discount`/`deposit` sonuçta hesapta kullanılan değerdir (`null` -> 0); siparişteki `null` ekranda `—` için `order.discount` üzerinden okunur. (2) Contract'taki alanlara ek olarak `missingItemPriceCount` (fiyatı eksik aksesuar kalemi sayısı) döner; `missingPriceCount` yalnız ÜRÜN satırlarını sayar (Ö5 "N satırın fiyatı eksik" bununla). Aksesuarın fiyatı eksikse şeritte gösterilip gösterilmeyeceği O2 için PM kararı (şimdilik yalnız veri var).
+- **`orderSummaryRows`** satır alanlarına `pleatName` ve `layerType` eklendi (tasarım Ö4'te pile adı yok, ekran kullanmak zorunda değil); `pleatTypes` parametresi bunun için.
+- **Migration v4** mevcut v3 tablo adlarıyla birebir (`orders` `ALTER ADD COLUMN`, `order_items` yeni tablo + `idx_order_items_order`). Eski testlerdeki sürüm sayıları (3 -> 4) güncellendi.
+- **Teslim tarihi:** `formatDeliveryDate(stored | null)` ve `deliveryDateFromPicker(Date)`; seçici `Date`ten stored değere geri dönüş (`Date` kurma, seçicinin başlangıç değeri) O2'de, paketle birlikte.
+

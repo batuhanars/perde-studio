@@ -1,0 +1,259 @@
+import type { Fabric, PleatType } from './catalog';
+import type { Order, OrderItem } from './order';
+import {
+  deliveryDateFromPicker,
+  formatDeliveryDate,
+  itemTotal,
+  orderMoney,
+  orderSummaryRows,
+} from './orderSummary';
+import type { ProductLayer, Room, Window } from './types';
+
+function priced(quantity: number | null, unitPrice: number | null, extra: Partial<ProductLayer['pricing']> = {}) {
+  return { fabricId: null, pleatTypeId: null, quantity, quantityManual: false, unitPrice, ...extra };
+}
+
+function tul(id: string, quantity: number | null, unitPrice: number | null, fabricId: string | null = null): ProductLayer {
+  return { id, type: 'tul', width: null, height: null, pricing: priced(quantity, unitPrice, { fabricId }), note: null };
+}
+
+function guneslik(id: string, quantity: number | null, unitPrice: number | null): ProductLayer {
+  return { id, type: 'guneslik', width: null, height: null, pricing: priced(quantity, unitPrice), note: null };
+}
+
+function stor(id: string, quantity: number | null, unitPrice: number | null): ProductLayer {
+  return {
+    id,
+    type: 'stor',
+    width: 100,
+    height: 150,
+    pricing: priced(quantity, unitPrice),
+    note: null,
+    segmentId: null,
+  };
+}
+
+function win(id: string, layers: ProductLayer[]): Window {
+  return {
+    id,
+    sortIndex: 0,
+    widthSegments: [],
+    leftHeight: null,
+    rightHeight: null,
+    productLayers: layers,
+    canvasPosition: { x: 0, y: 0 },
+    note: null,
+  };
+}
+
+function room(id: string, name: string, windows: Window[]): Room {
+  return { id, sortIndex: 0, name, windows };
+}
+
+function order(overrides: Partial<Order> = {}): Order {
+  return {
+    id: 'o1',
+    customerId: 'c1',
+    number: 1,
+    status: 'measuring',
+    orderDate: '2026-10-12T10:00:00.000Z',
+    deliveryDate: null,
+    modelNo: null,
+    note: null,
+    archivedAt: null,
+    discount: null,
+    deposit: null,
+    items: [],
+    rooms: [],
+    ...overrides,
+  };
+}
+
+/** Tek satırda `total` TL tutan sipariş gövdesi: miktar 1 × birim fiyat. */
+function listOf(total: number): Room[] {
+  return [room('r1', 'Salon', [win('w1', [tul('l1', 1, total)])])];
+}
+
+describe('orderMoney: Ö1 para zinciri', () => {
+  it('tasarım örneği: 160.348 - 22.348 = 138.000; + 4.500 = 142.500; kapora 73.500 -> kalan 69.000', () => {
+    const items: OrderItem[] = [{ id: 'i1', name: 'Korniş', quantity: 18, unit: 'mt', unitPrice: 250 }];
+    const money = orderMoney(order({ rooms: listOf(160348), discount: 22348, deposit: 73500, items }));
+    expect(money.listTotal).toBe(160348);
+    expect(money.discount).toBe(22348);
+    expect(money.agreed).toBe(138000);
+    expect(money.accessories).toBe(4500);
+    expect(money.grandTotal).toBe(142500);
+    expect(money.deposit).toBe(73500);
+    expect(money.remaining).toBe(69000);
+    expect(money.missingPriceCount).toBe(0);
+  });
+
+  it('perdecinin kağıdı: 110.669 - 22.669 = 88.000; aksesuar yok; kapora 70.000 -> kalan 18.000', () => {
+    const money = orderMoney(order({ rooms: listOf(110669), discount: 22669, deposit: 70000 }));
+    expect(money.agreed).toBe(88000);
+    expect(money.accessories).toBe(0);
+    expect(money.grandTotal).toBe(88000);
+    expect(money.remaining).toBe(18000);
+  });
+
+  it('null iskonto/kapora hesapta 0 sayılır ve siparişte null kalır; 0 yazılırsa 0', () => {
+    const base = order({ rooms: listOf(1000) });
+    const money = orderMoney(base);
+    expect(money.discount).toBe(0);
+    expect(money.deposit).toBe(0);
+    expect(money.agreed).toBe(1000);
+    expect(money.remaining).toBe(1000);
+    expect(base.discount).toBeNull();
+    expect(base.deposit).toBeNull();
+
+    const zero = order({ rooms: listOf(1000), discount: 0, deposit: 0 });
+    expect(orderMoney(zero)).toMatchObject({ discount: 0, deposit: 0, remaining: 1000 });
+    expect(zero.discount).toBe(0);
+  });
+
+  it('fiyatı eksik satır toplama katılmaz, missingPriceCount sayar (miktar null, fiyat null, ikisi null)', () => {
+    const rooms = [
+      room('r1', 'Salon', [win('w1', [tul('a', 2, 100), tul('b', null, 100), guneslik('c', 3, null), stor('d', null, null)])]),
+    ];
+    const money = orderMoney(order({ rooms }));
+    expect(money.listTotal).toBe(200);
+    expect(money.missingPriceCount).toBe(3);
+  });
+
+  it('fiyatı eksik aksesuar kalemi toplama katılmaz ve ayrı sayılır', () => {
+    const items: OrderItem[] = [
+      { id: 'i1', name: 'Korniş', quantity: 2, unit: 'mt', unitPrice: 50 },
+      { id: 'i2', name: 'Halka', quantity: null, unit: 'adet', unitPrice: 5 },
+    ];
+    const money = orderMoney(order({ items }));
+    expect(money.accessories).toBe(100);
+    expect(money.missingItemPriceCount).toBe(1);
+    expect(money.missingPriceCount).toBe(0);
+  });
+
+  it('negatif anlaşılan tutar ve negatif kalan olduğu gibi döner', () => {
+    const money = orderMoney(order({ rooms: listOf(1000), discount: 1500, deposit: 200 }));
+    expect(money.agreed).toBe(-500);
+    expect(money.remaining).toBe(-700);
+
+    const over = orderMoney(order({ rooms: listOf(1000), deposit: 1250 }));
+    expect(over.remaining).toBe(-250);
+  });
+
+  it('ürün yokken hepsi 0', () => {
+    expect(orderMoney(order())).toEqual({
+      listTotal: 0,
+      discount: 0,
+      agreed: 0,
+      accessories: 0,
+      grandTotal: 0,
+      deposit: 0,
+      remaining: 0,
+      missingPriceCount: 0,
+      missingItemPriceCount: 0,
+    });
+  });
+});
+
+describe('itemTotal', () => {
+  it('miktar × birim fiyat; biri null ise null; ara yuvarlama yok', () => {
+    expect(itemTotal({ quantity: 18, unitPrice: 250 })).toBe(4500);
+    expect(itemTotal({ quantity: null, unitPrice: 250 })).toBeNull();
+    expect(itemTotal({ quantity: 2, unitPrice: null })).toBeNull();
+    expect(itemTotal({ quantity: 0, unitPrice: 250 })).toBe(0);
+    expect(itemTotal({ quantity: 1.5, unitPrice: 0.1 })).toBeCloseTo(0.15, 10);
+  });
+});
+
+describe('teslim tarihi (Ö3)', () => {
+  it('YYYY-MM-DD saklanır, GG.AA.YYYY gösterilir; null ve bozuk değer —', () => {
+    expect(formatDeliveryDate('2026-10-05')).toBe('05.10.2026');
+    expect(formatDeliveryDate('2026-12-31')).toBe('31.12.2026');
+    expect(formatDeliveryDate(null)).toBe('—');
+    expect(formatDeliveryDate('bozuk')).toBe('—');
+  });
+
+  it('seçiciden gelen yerel Date günü kaymadan yazılır (gün sınırı)', () => {
+    // Yerel saatle kurulan Date: yerel yıl/ay/gün okunur, UTC'ye çevrilmez.
+    expect(deliveryDateFromPicker(new Date(2026, 9, 12, 0, 0, 0))).toBe('2026-10-12');
+    expect(deliveryDateFromPicker(new Date(2026, 9, 12, 23, 59, 59))).toBe('2026-10-12');
+    expect(deliveryDateFromPicker(new Date(2026, 0, 1, 0, 30))).toBe('2026-01-01');
+    expect(deliveryDateFromPicker(new Date(2025, 11, 31, 23, 59))).toBe('2025-12-31');
+  });
+
+  it('gidiş-dönüş: seçici -> saklama -> gösterim', () => {
+    expect(formatDeliveryDate(deliveryDateFromPicker(new Date(2026, 2, 9, 23, 30)))).toBe('09.03.2026');
+  });
+});
+
+describe('orderSummaryRows (Ö4)', () => {
+  const fabrics: Fabric[] = [
+    {
+      id: 'f1',
+      brand: 'Taç',
+      model: 'Gold',
+      color: 'V2',
+      unit: 'mt',
+      unitPrice: 670,
+      priceUpdatedAt: null,
+      lastUsedAt: null,
+      createdAt: '2026-10-01T00:00:00.000Z',
+      archivedAt: '2026-10-02T00:00:00.000Z', // arşivli kumaş da bulunur
+    },
+  ];
+  const pleatTypes: PleatType[] = [{ id: 'p1', sortIndex: 0, name: "3'lü", ratio: 3, archivedAt: null }];
+
+  it('ölçü ekranıyla aynı sıra; ürünsüz oda listelenmez; numaralı etiketler', () => {
+    const rooms = [
+      room('r1', 'Salon', [
+        win('w1', [tul('a', 10, 100, 'f1'), guneslik('b', 2, 50)]),
+        win('w2', [stor('c', 3, 10), stor('d', null, 10)]),
+      ]),
+      room('r2', 'Boş Oda', [win('w3', [])]),
+      room('r3', 'Yatak', []),
+      room('r4', 'Mutfak', [win('w4', [guneslik('e', 1, 10), guneslik('f', 1, 10)])]),
+    ];
+    const groups = orderSummaryRows({ rooms }, fabrics, pleatTypes);
+
+    expect(groups.map((group) => group.roomName)).toEqual(['Salon', 'Mutfak']);
+    expect(groups[0].rows.map((row) => row.layerId)).toEqual(['a', 'b', 'c', 'd']);
+    expect(groups[0].rows.map((row) => row.label)).toEqual(['Tül', 'Güneşlik', 'Stor 1', 'Stor 2']);
+    expect(groups[1].rows.map((row) => row.label)).toEqual(['Güneşlik 1', 'Güneşlik 2']);
+  });
+
+  it('satır alanları ve oda ara toplamı yalnız fiyatı tam satırlar', () => {
+    const rooms = [
+      room('r1', 'Salon', [win('w1', [tul('a', 10, 100, 'f1'), guneslik('b', 2, null), stor('c', 3, 10)])]),
+    ];
+    const [group] = orderSummaryRows({ rooms }, fabrics, pleatTypes);
+
+    expect(group.subtotal).toBe(1030);
+    const [first, second, third] = group.rows;
+    expect(first).toMatchObject({
+      layerType: 'tul',
+      fabricName: 'Taç – Gold – V2',
+      pleatName: null,
+      quantity: 10,
+      unit: 'mt',
+      unitPrice: 100,
+      total: 1000,
+    });
+    expect(second).toMatchObject({ layerType: 'guneslik', fabricName: null, unit: 'mt', unitPrice: null, total: null });
+    expect(third).toMatchObject({ layerType: 'stor', unit: 'm2', total: 30 });
+  });
+
+  it('pile adı seçili pile türünden gelir', () => {
+    const layer = { ...tul('a', 1, 1), pricing: priced(1, 1, { pleatTypeId: 'p1' }) };
+    const [group] = orderSummaryRows({ rooms: [room('r1', 'S', [win('w', [layer])])] }, [], pleatTypes);
+    expect(group.rows[0].pleatName).toBe("3'lü");
+  });
+
+  it('oda ara toplamlarının toplamı Liste Toplamı ile aynı', () => {
+    const rooms = [
+      room('r1', 'A', [win('w1', [tul('a', 2, 100), guneslik('b', null, 1)])]),
+      room('r2', 'B', [win('w2', [stor('c', 3, 10)])]),
+    ];
+    const groups = orderSummaryRows({ rooms }, [], []);
+    expect(groups.reduce((sum, group) => sum + group.subtotal, 0)).toBe(orderMoney(order({ rooms })).listTotal);
+  });
+});

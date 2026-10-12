@@ -1084,12 +1084,12 @@ Contract: `contracts/SIPARIS_OZETI_CONTRACT.md`. Her turda: tsc temiz · jest ge
 
 ## Tur O1: Veri + domain (contract §3, §4, §5)
 
-- [ ] Migration v4: `orders.discount`, `orders.deposit`, `order_items` tablosu
-- [ ] `loadAll` / persister / `reloadFromDb` / yedek `COPY_ORDER`
-- [ ] Tipler + `orderSummary.ts` saf fonksiyonlar (Ö1, Ö3, Ö4)
-- [ ] Store eylemleri (iskonto, kapora, teslim tarihi, aksesuar ekle/düzenle/sil)
-- [ ] Testler §5/1–9
-- [ ] Emülatör: v3 veritabanı v4'e açılır, veri yerinde
+- [x] Migration v4: `orders.discount`, `orders.deposit`, `order_items` tablosu
+- [x] `loadAll` / persister / `reloadFromDb` / yedek `COPY_ORDER`
+- [x] Tipler + `orderSummary.ts` saf fonksiyonlar (Ö1, Ö3, Ö4)
+- [x] Store eylemleri (iskonto, kapora, teslim tarihi, aksesuar ekle/düzenle/sil)
+- [x] Testler §5/1–9
+- [x] Emülatör: v3 veritabanı v4'e açılır, veri yerinde (release APK `install -r`, müşteri Test + sipariş #1 tül/güneşlik/stor ölçü ekranında yerinde; fiyat tutarları ekranda tek tek bakılmadı, migration testli)
 
 ## Tur O2: Ekran (contract Ö5–Ö7)
 

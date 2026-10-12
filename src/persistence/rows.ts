@@ -1,7 +1,7 @@
 import type { Fabric, PleatType, ShopSettings } from '../domain/catalog';
 import { SHOP_SETTINGS_ID } from '../domain/catalog';
 import type { Customer } from '../domain/customer';
-import type { Order, OrderStatus } from '../domain/order';
+import type { Order, OrderItem, OrderStatus } from '../domain/order';
 import type {
   CurtainSide,
   FabricUnit,
@@ -31,6 +31,7 @@ import type {
 export type TableName =
   | 'customers'
   | 'orders'
+  | 'order_items'
   | 'rooms'
   | 'windows'
   | 'width_segments'
@@ -58,6 +59,18 @@ export interface OrderRow {
   model_no: string | null;
   note: string | null;
   archived_at: string | null;
+  discount: number | null;
+  deposit: number | null;
+}
+
+export interface OrderItemRow {
+  id: string;
+  order_id: string;
+  sort_index: number;
+  name: string;
+  quantity: number | null;
+  unit: FabricUnit;
+  unit_price: number | null;
 }
 
 export interface RoomRow {
@@ -135,6 +148,7 @@ export interface ShopSettingsRow {
 export interface TableRowMap {
   customers: CustomerRow;
   orders: OrderRow;
+  order_items: OrderItemRow;
   rooms: RoomRow;
   windows: WindowRow;
   width_segments: WidthSegmentRow;
@@ -162,7 +176,10 @@ export const TABLE_COLUMNS: { [T in TableName]: readonly (keyof TableRowMap[T] &
     'model_no',
     'note',
     'archived_at',
+    'discount',
+    'deposit',
   ],
+  order_items: ['id', 'order_id', 'sort_index', 'name', 'quantity', 'unit', 'unit_price'],
   rooms: ['id', 'order_id', 'sort_index', 'name'],
   windows: ['id', 'room_id', 'sort_index', 'left_height', 'right_height', 'canvas_x', 'canvas_y', 'note'],
   width_segments: ['id', 'window_id', 'sort_index', 'kind', 'width', 'note'],
@@ -224,6 +241,21 @@ export function orderToRow(order: Order): OrderRow {
     model_no: order.modelNo,
     note: order.note,
     archived_at: order.archivedAt,
+    discount: order.discount,
+    deposit: order.deposit,
+  };
+}
+
+/** `sortIndex` domain'de yok: `items` dizisindeki indeks (katmanlarla aynı kalıp). */
+export function itemToRow(item: OrderItem, orderId: string, sortIndex: number): OrderItemRow {
+  return {
+    id: item.id,
+    order_id: orderId,
+    sort_index: sortIndex,
+    name: item.name,
+    quantity: item.quantity,
+    unit: item.unit,
+    unit_price: item.unitPrice,
   };
 }
 
@@ -332,6 +364,9 @@ export function flattenRoom(room: Room, orderId: string, into: TableRowEntry[]):
 /** Siparişin kendisi + bütün torunları. */
 export function flattenOrder(order: Order, into: TableRowEntry[]): void {
   into.push({ table: 'orders', id: order.id, row: orderToRow(order) });
+  order.items.forEach((item, index) => {
+    into.push({ table: 'order_items', id: item.id, row: itemToRow(item, order.id, index) });
+  });
   for (const room of order.rooms) flattenRoom(room, order.id, into);
 }
 
@@ -457,7 +492,11 @@ export function rowToRoom(row: RoomRow, windows: Window[]): Room {
   return { id: row.id, sortIndex: row.sort_index, name: row.name, windows };
 }
 
-export function rowToOrder(row: OrderRow, rooms: Room[]): Order {
+export function rowToItem(row: OrderItemRow): OrderItem {
+  return { id: row.id, name: row.name, quantity: row.quantity, unit: row.unit, unitPrice: row.unit_price };
+}
+
+export function rowToOrder(row: OrderRow, rooms: Room[], items: OrderItem[]): Order {
   return {
     id: row.id,
     customerId: row.customer_id,
@@ -468,6 +507,9 @@ export function rowToOrder(row: OrderRow, rooms: Room[]): Order {
     modelNo: row.model_no,
     note: row.note,
     archivedAt: row.archived_at,
+    discount: row.discount,
+    deposit: row.deposit,
+    items,
     rooms,
   };
 }

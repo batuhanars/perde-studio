@@ -1,6 +1,6 @@
 import type { StoreApi } from 'zustand';
 
-import type { Order } from '../../domain/order';
+import type { Order, OrderItem } from '../../domain/order';
 import type {
   CanvasPosition,
   CurtainSide,
@@ -339,7 +339,25 @@ export interface MeasurementStore {
    * çağırır (müşteri + siparişler tek yerden).
    */
   archiveOrders: (ids: readonly string[], at: string) => void;
+  /**
+   * Sipariş Özeti eylemleri (contract §4). Oda geçmişine (undo) GİRMEZ:
+   * sipariş düzeyi, ham `set`. Bilinmeyen sipariş/kalem id'si ve değişmeyen
+   * değer no-op'tur (referans aynı kalır, yazım üretmez). Tutar `null` =
+   * girilmedi (kural 1); `NaN`/sonsuz reddedilir (no-op).
+   */
+  setOrderDiscount: (orderId: string, amount: number | null) => void;
+  setOrderDeposit: (orderId: string, amount: number | null) => void;
+  /** `YYYY-MM-DD` (`deliveryDateFromPicker`) ya da `null` (temizle). */
+  setDeliveryDate: (orderId: string, date: string | null) => void;
+  /** Aksesuar kalemi ekler (sona). Ad kırpılır; boş ad kabul edilmez: `null` döner. Yeni kalemin id'sini döndürür. */
+  addOrderItem: (orderId: string, input: OrderItemInput) => string | null;
+  /** Kalemi günceller; boş ad ya da bilinmeyen id no-op. */
+  updateOrderItem: (orderId: string, itemId: string, input: OrderItemInput) => void;
+  removeOrderItem: (orderId: string, itemId: string) => void;
 }
+
+/** Aksesuar kalemi giriş alanları (kimliği store üretir). */
+export type OrderItemInput = Omit<OrderItem, 'id'>;
 
 /** Slice fabrikalarına verilen ortak bağlam: ham `set`/`get` ve geçmişe yazan `mutate` (kökte tanımlı). */
 export interface StoreContext {

@@ -10,10 +10,24 @@
 
 import { isArchived } from './customer';
 import { PRODUCT_TYPES } from './product';
-import type { Room } from './types';
+import type { FabricUnit, Room } from './types';
 
 /** Tur 1'in tanıdığı iki durum (contract §6). "Tamamlandı" ve "Eksik ölçü var" bu turda yok. */
 export type OrderStatus = 'draft' | 'measuring';
+
+/**
+ * Oda dışı sipariş kalemi (Sipariş Özeti Ö2; isterler §5 `siparis_kalemi`):
+ * korniş, aksesuar. Katalogla bağlantısı yok, serbest ad. Tutar = miktar ×
+ * birim fiyat (ikisi doluysa); iskonto DIŞI. Sırası `Order.items` dizisindeki
+ * sıradır (`sort_index` satıra yazılırken indeksten gelir).
+ */
+export interface OrderItem {
+  id: string;
+  name: string;
+  quantity: number | null;
+  unit: FabricUnit;
+  unitPrice: number | null;
+}
 
 /**
  * Sipariş (Sipariş Akışı Tur 1c, contract §6; Ölçü Modeli v2 Tur A, §4 —
@@ -21,7 +35,7 @@ export type OrderStatus = 'draft' | 'measuring';
  * başka bir turu) aynı kalır. `number` yalnız GÖRÜNTÜ içindir, kimlik değildir
  * (contract §9-2) — "#143" gibi ustanın konuştuğu numara.
  *
- * `deliveryDate`/`modelNo`/`note` `null` olabilir: CLAUDE.md kural 1 —
+ * `deliveryDate` (`YYYY-MM-DD`, Sipariş Özeti Ö3)/`modelNo`/`note` `null` olabilir: CLAUDE.md kural 1 —
  * boş alan `null`dur, `""` değil. Tur 1'de bu üçü **boş doğar ve
  * düzenlenmez** (contract §6) — F1-4'ün alanları, düzenleme ekranı sonraki
  * tur.
@@ -41,6 +55,12 @@ export interface Order {
   note: string | null;
   /** Arşivlendiği an (ISO), `null` = aktif (Kalıcılık contract §2/K5, §5). Silme değil. */
   archivedAt: string | null;
+  /** İskonto (TL, pozitif saklanır); `null` = girilmedi, hesapta 0 (Sipariş Özeti Ö1). */
+  discount: number | null;
+  /** Alınan kapora (TL); `null` = girilmedi, hesapta 0. */
+  deposit: number | null;
+  /** Oda dışı kalemler (aksesuar), iskonto dışı. */
+  items: OrderItem[];
   rooms: Room[];
 }
 

@@ -328,7 +328,7 @@ describe('inspectBackup (§5b)', () => {
   });
 });
 
-describe('migration v2 (v3e kadar çıkar)', () => {
+describe('migration v2 (v4e kadar çıkar)', () => {
   it('v1 veritabanı güncel sürüme çıkar, veri yerinde; ikinci migrate no-op', () => {
     const db = openFile('v1.db');
     db.exec(MIGRATIONS[0]);
@@ -337,14 +337,14 @@ describe('migration v2 (v3e kadar çıkar)', () => {
 
     migrate(db);
 
-    expect(readUserVersion(db)).toBe(3);
-    expect(CURRENT_SCHEMA_VERSION).toBe(3);
+    expect(readUserVersion(db)).toBe(4);
+    expect(CURRENT_SCHEMA_VERSION).toBe(4);
     expect(db.all('SELECT id FROM customers')).toHaveLength(1);
     expect(db.all('SELECT key FROM app_meta')).toEqual([]);
 
     writeLastBackupAt(db, T0);
     migrate(db);
-    expect(readUserVersion(db)).toBe(3);
+    expect(readUserVersion(db)).toBe(4);
     expect(readLastBackupAt(db)).toBe(T0);
     expect(db.all('SELECT id FROM customers')).toHaveLength(1);
   });

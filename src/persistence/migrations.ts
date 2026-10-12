@@ -189,11 +189,36 @@ CREATE INDEX idx_product_layers_window ON product_layers(window_id);
 `;
 
 /**
+ * v4 (Sipariş Özeti contract §3): `orders.discount` / `orders.deposit` (TL,
+ * `NULL` = girilmedi, kural 1) ve oda dışı kalemler için `order_items`
+ * (aksesuar, korniş). Mevcut siparişler iki yeni kolonda `NULL` alır.
+ */
+const SCHEMA_V4 = `
+ALTER TABLE orders ADD COLUMN discount REAL;
+ALTER TABLE orders ADD COLUMN deposit REAL;
+
+CREATE TABLE order_items (
+  id         TEXT PRIMARY KEY NOT NULL,
+  firm_id    TEXT,
+  order_id   TEXT NOT NULL REFERENCES orders(id),
+  sort_index INTEGER NOT NULL,
+  name       TEXT NOT NULL,
+  quantity   REAL,
+  unit       TEXT NOT NULL CHECK (unit IN ('mt', 'm2', 'adet')),
+  unit_price REAL,
+  updated_at TEXT NOT NULL,
+  deleted    INTEGER NOT NULL DEFAULT 0 CHECK (deleted IN (0, 1))
+);
+
+CREATE INDEX idx_order_items_order ON order_items(order_id);
+`;
+
+/**
  * `MIGRATIONS[i]`, `user_version = i` iken uygulanır; sonra `user_version`
  * `i + 1` olur (K9). Yayınlanmış bir migration bir daha düzenlenmez:
  * değişiklik yeni eleman olarak eklenir.
  */
-export const MIGRATIONS: readonly string[] = [SCHEMA_V1, SCHEMA_V2, SCHEMA_V3];
+export const MIGRATIONS: readonly string[] = [SCHEMA_V1, SCHEMA_V2, SCHEMA_V3, SCHEMA_V4];
 
 export const CURRENT_SCHEMA_VERSION = MIGRATIONS.length;
 

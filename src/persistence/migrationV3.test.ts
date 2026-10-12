@@ -78,7 +78,7 @@ describe.each([1, 2] as const)('migration v3: v%i -> v3', (from) => {
 
     migrate(db);
 
-    expect(readUserVersion(db)).toBe(3);
+    expect(readUserVersion(db)).toBe(4);
     const after = layers(db);
     expect(after).toHaveLength(3);
     for (const [index, row] of after.entries()) {
