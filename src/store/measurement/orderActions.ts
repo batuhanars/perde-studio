@@ -1,6 +1,6 @@
-import { nextOrderNumber, type Order, type OrderItem } from '../../domain/order';
+import { isOrderLocked, nextOrderNumber, type Order, type OrderItem } from '../../domain/order';
 import { newId } from '../../lib/id';
-import { deriveRooms } from './roomTree';
+import { deriveRooms, isOrderIdLocked } from './roomTree';
 import type { MeasurementStore, StoreContext } from './types';
 
 function isValidAmount(amount: number | null): boolean {
@@ -19,16 +19,22 @@ export function createOrderActions({ set, get }: StoreContext): Pick<
   | 'addOrderItem'
   | 'updateOrderItem'
   | 'removeOrderItem'
+  | 'lockOrder'
+  | 'unlockOrder'
 > {
   /**
    * Tek siparişi günceller. `change` aynı nesneyi döndürürse (no-op) `orders`
    * referansı değişmez. Sipariş düzeyi alanlar `rooms`u etkilemez, `rooms`
    * yeniden türetilmez.
+   *
+   * **Kilit koruması (Siparişi Kilitle L-b) burada:** kilitli siparişte
+   * `allowLocked` verilmedikçe no-op. Yalnız kapora ve teslim tarihi verir.
    */
-  function patchOrder(orderId: string, change: (order: Order) => Order): void {
+  function patchOrder(orderId: string, change: (order: Order) => Order, allowLocked = false): void {
     set((state) => {
       const target = state.orders.find((order) => order.id === orderId);
       if (target === undefined) return {};
+      if (!allowLocked && isOrderLocked(target)) return {};
       const next = change(target);
       if (next === target) return {};
       return { orders: state.orders.map((order) => (order === target ? next : order)) };
@@ -58,6 +64,7 @@ export function createOrderActions({ set, get }: StoreContext): Pick<
           archivedAt: null,
           discount: null,
           deposit: null,
+          lockedAt: null,
           items: [],
           rooms: [],
         };
@@ -107,15 +114,23 @@ export function createOrderActions({ set, get }: StoreContext): Pick<
 
     setOrderDeposit: (orderId, amount) => {
       if (!isValidAmount(amount)) return;
-      patchOrder(orderId, (order) => (order.deposit === amount ? order : { ...order, deposit: amount }));
+      patchOrder(orderId, (order) => (order.deposit === amount ? order : { ...order, deposit: amount }), true);
     },
 
     setDeliveryDate: (orderId, date) =>
-      patchOrder(orderId, (order) => (order.deliveryDate === date ? order : { ...order, deliveryDate: date })),
+      patchOrder(orderId, (order) => (order.deliveryDate === date ? order : { ...order, deliveryDate: date }), true),
+
+    lockOrder: (orderId, now) =>
+      // Zaten kilitliyse tarih değişmez (no-op); kilit açılıp yeniden kilitlenince yeni an yazılır.
+      patchOrder(orderId, (order) => (order.lockedAt === null ? { ...order, lockedAt: now } : order), true),
+
+    unlockOrder: (orderId) =>
+      patchOrder(orderId, (order) => (order.lockedAt === null ? order : { ...order, lockedAt: null }), true),
 
     addOrderItem: (orderId, input) => {
       const fields = normalizeItem(input);
       if (fields === null || !get().orders.some((order) => order.id === orderId)) return null;
+      if (isOrderIdLocked(get(), orderId)) return null; // kilitli siparişe kalem eklenmez (L-b)
       const id = newId();
       patchOrder(orderId, (order) => ({ ...order, items: [...order.items, { id, ...fields }] }));
       return id;

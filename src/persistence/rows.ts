@@ -61,6 +61,7 @@ export interface OrderRow {
   archived_at: string | null;
   discount: number | null;
   deposit: number | null;
+  locked_at: string | null;
 }
 
 export interface OrderItemRow {
@@ -178,6 +179,7 @@ export const TABLE_COLUMNS: { [T in TableName]: readonly (keyof TableRowMap[T] &
     'archived_at',
     'discount',
     'deposit',
+    'locked_at',
   ],
   order_items: ['id', 'order_id', 'sort_index', 'name', 'quantity', 'unit', 'unit_price'],
   rooms: ['id', 'order_id', 'sort_index', 'name'],
@@ -243,6 +245,7 @@ export function orderToRow(order: Order): OrderRow {
     archived_at: order.archivedAt,
     discount: order.discount,
     deposit: order.deposit,
+    locked_at: order.lockedAt,
   };
 }
 
@@ -509,6 +512,7 @@ export function rowToOrder(row: OrderRow, rooms: Room[], items: OrderItem[]): Or
     archivedAt: row.archived_at,
     discount: row.discount,
     deposit: row.deposit,
+    lockedAt: row.locked_at,
     items,
     rooms,
   };

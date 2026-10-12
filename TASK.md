@@ -1460,11 +1460,11 @@ Contract: `contracts/SIPARIS_KILIT_CONTRACT.md`. Her turda: tsc temiz · jest ge
 
 ## Tur L1: Veri + store koruması (contract §3–§5)
 
-- [ ] Migration v5 `orders.locked_at` + rows/loadAll/persister/yedek
-- [ ] `isOrderLocked`, `lockedLabel`, `lockOrder`, `unlockOrder`
-- [ ] Kilitliyken store koruması (L-b), kapora ve teslim tarihi serbest
-- [ ] Testler §5/1–5
-- [ ] Emülatör: v4 → v5 açılır, veri yerinde
+- [x] Migration v5 `orders.locked_at` + rows/loadAll/persister/yedek
+- [x] `isOrderLocked`, `lockedLabel`, `lockOrder`, `unlockOrder`
+- [x] Kilitliyken store koruması (L-b), kapora ve teslim tarihi serbest
+- [x] Testler §5/1–5
+- [x] Emülatör: v4 → v5 açılır, veri yerinde
 
 ## Tur L2: Ekran (contract L-c, L-d, L-e)
 

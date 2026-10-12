@@ -354,6 +354,16 @@ export interface MeasurementStore {
   /** Kalemi günceller; boş ad ya da bilinmeyen id no-op. */
   updateOrderItem: (orderId: string, itemId: string, input: OrderItemInput) => void;
   removeOrderItem: (orderId: string, itemId: string) => void;
+  /**
+   * Siparişi kilitler (`lockedAt = now`, ISO). Zaten kilitliyse no-op (tarih
+   * değişmez). Kilitliyken yalnız `setOrderDeposit` ve `setDeliveryDate`
+   * çalışır; ölçü/fiyat/not/oda/iskonto/aksesuar/geri al-ileri al no-op'tur
+   * (Siparişi Kilitle L-b). Koruma: `mutate()` (oda içi), `patchOrder()`
+   * (sipariş düzeyi), oda ve geçmiş eylemlerinin başı.
+   */
+  lockOrder: (orderId: string, now: string) => void;
+  /** Kilidi kaldırır (`lockedAt = null`). Onay sorusu ekranın işi. Kilitli değilse no-op. */
+  unlockOrder: (orderId: string) => void;
 }
 
 /** Aksesuar kalemi giriş alanları (kimliği store üretir). */

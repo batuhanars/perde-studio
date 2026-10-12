@@ -59,6 +59,8 @@ export interface Order {
   discount: number | null;
   /** Alınan kapora (TL); `null` = girilmedi, hesapta 0. */
   deposit: number | null;
+  /** Kilitlendiği an (ISO), `null` = açık (Siparişi Kilitle contract L-a). Durum `OrderStatus`ta değil, buradan türer. */
+  lockedAt: string | null;
   /** Oda dışı kalemler (aksesuar), iskonto dışı. */
   items: OrderItem[];
   rooms: Room[];
@@ -169,4 +171,14 @@ export function orderSummary(order: Pick<Order, 'rooms'>): string {
 
   const windowCountLabel = `${windows.length} pencere`;
   return typeLabels.length === 0 ? windowCountLabel : `${typeLabels.join(', ')} · ${windowCountLabel}`;
+}
+
+/** Sipariş kilitli mi (contract L-a): `lockedAt` doluysa. Tek kaynak. */
+export function isOrderLocked(order: Pick<Order, 'lockedAt'> | undefined | null): boolean {
+  return order !== undefined && order !== null && order.lockedAt !== null;
+}
+
+/** Kilitli sipariş şeridi metni (contract §4): "Sipariş tamamlandı · GG.AA.YYYY". Açıksa `null`. */
+export function lockedLabel(order: Pick<Order, 'lockedAt'>): string | null {
+  return order.lockedAt === null ? null : `Sipariş tamamlandı · ${formatOrderDate(order.lockedAt)}`;
 }

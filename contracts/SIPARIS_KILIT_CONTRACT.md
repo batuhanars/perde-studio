@@ -68,3 +68,21 @@ Sonuç bu bölüme yazılır; geçerse push, contract arşive.
 
 ## 8. Açık sorular: dev karar VERMEZ
 (Dev buraya yazar.)
+
+### L1 notları (dev, 2026-10-12)
+
+**Koruma tek yerde değil, üç dar noktada; hepsi `roomTree.ts`teki tek soru `isOrderIdLocked` / `isSelectedOrderLocked`'a bakar (ikisi de `isOrderLocked` domain fonksiyonundan türer):**
+1. `measurementStore.ts` `mutate()` başı: oda içi HER eylem (pencere, parça, yükseklik, ürün katmanı, kumaş/pile/miktar/birim fiyat/önerilene dön, not, ekle/sil) buradan geçer; kilitli siparişte `{}` döner, `orders` referansı ve geçmiş değişmez.
+2. `orderActions.ts` `patchOrder(orderId, change, allowLocked = false)`: sipariş düzeyi eylemler. Yalnız `setOrderDeposit`, `setDeliveryDate`, `lockOrder`, `unlockOrder` `allowLocked = true` verir. `addOrderItem` ayrıca id üretmeden önce `null` döner.
+3. Ham `set` kullanan oda/geçmiş eylemleri kendi başında sorar: `addRoom` (null döner), `removeRoom`, `renameRoom`, `beginEditingRoomName` (ad düzenleme hiç açılmaz; `commitEditingRoomName` zaten `renameRoom`dan geçer), `undo`/`redo` (`stepHistory` başı).
+
+**Engellenenler:** `addWindow`, `removeWindow`, `moveWindow`, `setWindowHeight`, `setSegmentWidth`, `addSegment`, `setSegmentKind`, `removeSegment`, `moveSegmentUp/Down`, `addTul`, `addFon`, `toggleRustik`, `addMechanical`, `addMechanicalToEmptyGlasses`, `setLayerFabric`, `setLayerPleat`, `setLayerQuantity`, `resetLayerQuantity`, `setLayerUnitPrice`, kaldırma eylemleri, `setNote`, `addRoom`, `removeRoom`, `renameRoom`, `beginEditingRoomName`, `setOrderDiscount`, `addOrderItem`, `updateOrderItem`, `removeOrderItem`, `undo`, `redo`. **İzin verilen:** `setOrderDeposit`, `setDeliveryDate` (+ `lockOrder`/`unlockOrder`, `archiveOrders`, `createOrder`).
+
+**`set(` taraması (`src/store`):** `measurementStore.ts` (`mutate`: korumalı), `orderActions` (`patchOrder` korumalı; `createOrder`/`selectOrder`/`archiveOrders`/`hydrateOrders` yeni sipariş, seçim, arşiv, yükleme: bilerek serbest), `roomActions` (yukarıdaki dört korumalı; `selectRoom`, `setEditingRoomDraft`, `commitEditingRoomName` seçim/UI durumu: serbest), `windowActions` (`selectWindow` seçim: serbest, gerisi `mutate`), `productActions` (`openNote`/`closeNote` UI durumu: serbest; gerisi `mutate`), `historyActions` (korumalı). `catalogStore`, `customerStore`, `backupStore`, `archiveCustomer` siparişi değiştirmez (katalog/müşteri/yedek zamanı; müşteri arşivi `archiveOrders` yoluyla, kilitten bağımsız serbest). Eksik eylem yok.
+
+**Notlar / sorular:**
+- `openNote` kilitliyken açılabilir (yalnız UI taslağı); `setNote` yazımı engelli. L2'de ölçü ekranında not düğmesi salt okunur olmalı ya da açılmamalı, L2 kararı.
+- Kilitli sipariş seçili iken `beginEditingRoomName` no-op olduğu için L2'de oda adı uzun basma/düzenleme kendiliğinden kapanır; ek UI işi gerekmez ama gizlemek yine de iyi.
+- Test 5'in "rozet metni" yarısı L2'ye kaldı: `OrderStatusBadge` kilidi bu turda görmüyor (UI yok, contract L1 kapsamı). `lockedLabel` testi yazıldı.
+- `restoreFromFile` adayın güncel şemaya `inspectBackup` ile migrate edilmiş olmasını varsayıyor (mevcut tasarım, gerçek akışta hep önce inspect); v4 yedeği testi bunu izliyor.
+- Test sayısı 825 -> 867 (migrationV5, orderLockPersistence, orderLock + mevcut test fixture'larına `lockedAt`).

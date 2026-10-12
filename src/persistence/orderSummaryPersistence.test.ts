@@ -62,6 +62,7 @@ function summaryOrder(overrides: Partial<Order> = {}): Order {
     archivedAt: null,
     discount: 22348,
     deposit: 73500,
+    lockedAt: null,
     items: [
       { id: 'i1', name: 'Korniş', quantity: 18, unit: 'mt', unitPrice: 250 },
       { id: 'i2', name: 'Halka', quantity: null, unit: 'adet', unitPrice: null },

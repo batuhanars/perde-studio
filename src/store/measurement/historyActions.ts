@@ -1,5 +1,5 @@
 import { preserveIdentity } from '../../lib/arrays';
-import { deriveRooms, updateSelectedOrderRooms } from './roomTree';
+import { deriveRooms, isSelectedOrderLocked, updateSelectedOrderRooms } from './roomTree';
 import type { MeasurementStore, RoomHistorySnapshot, StoreContext } from './types';
 
 /**
@@ -9,6 +9,7 @@ import type { MeasurementStore, RoomHistorySnapshot, StoreContext } from './type
  * contract §3).
  */
 function stepHistory(state: MeasurementStore, direction: 'undo' | 'redo'): Partial<MeasurementStore> {
+  if (isSelectedOrderLocked(state)) return {}; // kilitliyken geri al / ileri al yok (L-b)
   const roomId = state.selectedRoomId;
   if (roomId === null) return {};
   const history = state.historyByRoom[roomId];

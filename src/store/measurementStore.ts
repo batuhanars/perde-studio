@@ -4,7 +4,7 @@ import { createHistoryActions } from './measurement/historyActions';
 import { createOrderActions } from './measurement/orderActions';
 import { createProductActions } from './measurement/productActions';
 import { createRoomActions } from './measurement/roomActions';
-import { deriveRooms } from './measurement/roomTree';
+import { deriveRooms, isSelectedOrderLocked } from './measurement/roomTree';
 import { HISTORY_LIMIT, type MeasurementStore, type RoomHistorySnapshot, type StoreContext } from './measurement/types';
 import { createWindowActions } from './measurement/windowActions';
 
@@ -46,6 +46,9 @@ export const useMeasurementStore = create<MeasurementStore>((set, get) => {
    */
   function mutate(updater: (state: MeasurementStore) => Partial<MeasurementStore>) {
     set((state) => {
+      // Kilit koruması (Siparişi Kilitle L-b): kilitli siparişte oda içi hiçbir
+      // eylem state'i değiştirmez, geçmişe adım yazmaz. Tek yer burası.
+      if (isSelectedOrderLocked(state)) return {};
       const patch = updater(state);
       const nextOrders = patch.orders ?? state.orders;
       if (nextOrders === state.orders) return patch;

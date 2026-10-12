@@ -1,4 +1,4 @@
-import type { Order } from '../../domain/order';
+import { isOrderLocked, type Order } from '../../domain/order';
 import type { ProductLayer, Room, Window, WidthSegment } from '../../domain/types';
 import { preserveIdentity, reindex } from '../../lib/arrays';
 import { nextNumberedName } from '../../lib/numberedName';
@@ -29,6 +29,22 @@ export function deriveRooms(orders: Order[], selectedOrderId: string | null): Ro
  */
 export function hasSelectedOrder(state: Pick<MeasurementStore, 'orders' | 'selectedOrderId'>): boolean {
   return state.orders.some((candidate) => candidate.id === state.selectedOrderId);
+}
+
+/**
+ * Kilit koruması için TEK soru (Siparişi Kilitle contract L-b): `orderId`
+ * kilitli bir siparişe mi işaret ediyor? Ölçü/fiyat/not/oda/geçmiş eylemleri
+ * seçili siparişi, sipariş düzeyi eylemler hedef siparişi sorar. Bilinmeyen id
+ * kilitli sayılmaz (eylem zaten kendi no-op yolundan çıkar).
+ */
+export function isOrderIdLocked(state: Pick<MeasurementStore, 'orders'>, orderId: string | null): boolean {
+  if (orderId === null) return false;
+  return isOrderLocked(state.orders.find((candidate) => candidate.id === orderId));
+}
+
+/** Seçili sipariş kilitli mi — oda içi ve oda düzeyi eylemlerin erken dönüşü. */
+export function isSelectedOrderLocked(state: Pick<MeasurementStore, 'orders' | 'selectedOrderId'>): boolean {
+  return isOrderIdLocked(state, state.selectedOrderId);
 }
 
 /**

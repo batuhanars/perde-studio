@@ -214,11 +214,19 @@ CREATE INDEX idx_order_items_order ON order_items(order_id);
 `;
 
 /**
+ * v5 (Siparişi Kilitle contract §3): `orders.locked_at` (`NULL` = açık, dolu =
+ * kilitlendiği an, ISO). Mevcut siparişler açık kalır.
+ */
+const SCHEMA_V5 = `
+ALTER TABLE orders ADD COLUMN locked_at TEXT;
+`;
+
+/**
  * `MIGRATIONS[i]`, `user_version = i` iken uygulanır; sonra `user_version`
  * `i + 1` olur (K9). Yayınlanmış bir migration bir daha düzenlenmez:
  * değişiklik yeni eleman olarak eklenir.
  */
-export const MIGRATIONS: readonly string[] = [SCHEMA_V1, SCHEMA_V2, SCHEMA_V3, SCHEMA_V4];
+export const MIGRATIONS: readonly string[] = [SCHEMA_V1, SCHEMA_V2, SCHEMA_V3, SCHEMA_V4, SCHEMA_V5];
 
 export const CURRENT_SCHEMA_VERSION = MIGRATIONS.length;
 

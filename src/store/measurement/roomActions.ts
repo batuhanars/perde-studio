@@ -7,6 +7,7 @@ import { normalizeRoomName } from '../../lib/roomName';
 import {
   deriveRooms,
   hasSelectedOrder,
+  isSelectedOrderLocked,
   markOrderMeasuring,
   nextRoomName,
   updateSelectedOrderRooms,
@@ -28,6 +29,7 @@ export function createRoomActions({ set, get }: StoreContext): Pick<
       const selectedOrderId = get().selectedOrderId;
       if (selectedOrderId === null) return null; // contract §8: sipariş seçili değilken oda oluşmaz
       if (!hasSelectedOrder(get())) return null; // seçili sipariş listede yoksa oda oluşmaz
+      if (isSelectedOrderLocked(get())) return null; // kilitli siparişe oda eklenmez (L-b)
       // Başka bir odanın satır içi ad düzenlemesi açıksa önce commit edilir
       // (G10l-2, contract §7m: "başka odayı seçme" kapatan olaylardan biri —
       // yeni oda ekleme de seçimi değiştirir, `selectRoom`la aynı kural).
@@ -61,6 +63,7 @@ export function createRoomActions({ set, get }: StoreContext): Pick<
       // kullanılsa (pratikte olmaz, `newId()` çakışmaz) hayalet geçmiş kalırdı.
       set((state) => {
         if (!hasSelectedOrder(state)) return {}; // seçili sipariş listede yoksa no-op
+        if (isSelectedOrderLocked(state)) return {}; // kilitli siparişte oda silinmez (L-b)
         const currentRooms = deriveRooms(state.orders, state.selectedOrderId);
         const remaining = reindex(currentRooms.filter((room) => room.id !== id));
         const orders = updateSelectedOrderRooms(state.orders, state.selectedOrderId, () => remaining);
@@ -98,6 +101,7 @@ export function createRoomActions({ set, get }: StoreContext): Pick<
       // Ham `set` — yeniden adlandırma geçmişe girmez (G10b).
       set((state) => {
         if (!hasSelectedOrder(state)) return {}; // seçili sipariş listede yoksa no-op
+        if (isSelectedOrderLocked(state)) return {}; // kilitli siparişte oda adı değişmez (L-b)
         const orders = updateSelectedOrderRooms(state.orders, state.selectedOrderId, (rooms) =>
           preserveIdentity(
             rooms,
@@ -111,6 +115,7 @@ export function createRoomActions({ set, get }: StoreContext): Pick<
     beginEditingRoomName: (id, selectAll) => {
       const room = get().rooms.find((r) => r.id === id);
       if (room === undefined) return; // savunma: id eşleşmiyor
+      if (isSelectedOrderLocked(get())) return; // kilitliyken ad düzenleme açılmaz (L-b)
       set({ editingRoomId: id, editingRoomDraft: room.name, editingRoomSelectAll: selectAll });
     },
 
