@@ -135,3 +135,9 @@ Sonuç bu bölüme yazılır; geçerse push, contract arşive.
 - **Migration v4** mevcut v3 tablo adlarıyla birebir (`orders` `ALTER ADD COLUMN`, `order_items` yeni tablo + `idx_order_items_order`). Eski testlerdeki sürüm sayıları (3 -> 4) güncellendi.
 - **Teslim tarihi:** `formatDeliveryDate(stored | null)` ve `deliveryDateFromPicker(Date)`; seçici `Date`ten stored değere geri dönüş (`Date` kurma, seçicinin başlangıç değeri) O2'de, paketle birlikte.
 
+
+### O1 sonucu (PM denetimi, 2026-10-12, `7664342`)
+tsc temiz, jest 816/816 (+34). Binary/ham kontrol karakteri yok. `orderMoney` Ö1 formülünün birebir karşılığı; iki örnek (tasarım, perdeci kağıdı) testli. Migration v4 `ALTER TABLE` + yeni tablo; v1/v2/v3 → v4 ve yedek round-trip testli. Emülatör (PM): v3 verili uygulama v4'e açıldı, Test #1'in fiyatlı satırları yerinde (`3-lu · 9,81 mt × 670 = 6.572,70 TL`).
+Dev kararları kabul: `order_items` tombstone (`deleted=1`, `loadAll` süzer); store eylemleri `measurementStore`/`orderActions.ts`, undo geçmişine girmez; `pleatName`/`layerType` satırda; seçici başlangıç değeri O2'de.
+**O2 için PM kararı (dev notu 2):** şeritteki eksik fiyat sayısı = `missingPriceCount + missingItemPriceCount`, metin "N satırın fiyatı eksik" (aksesuar kalemi de bir satır). Aksesuar grubunda fiyatı eksik kalemin tutarı `—`.
+O1 emülatörde doğrulandığı için push edildi; cihaz doğrulaması (§7) O2 sonrası.
