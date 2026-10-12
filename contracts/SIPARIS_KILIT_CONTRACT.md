@@ -86,3 +86,8 @@ Sonuç bu bölüme yazılır; geçerse push, contract arşive.
 - Test 5'in "rozet metni" yarısı L2'ye kaldı: `OrderStatusBadge` kilidi bu turda görmüyor (UI yok, contract L1 kapsamı). `lockedLabel` testi yazıldı.
 - `restoreFromFile` adayın güncel şemaya `inspectBackup` ile migrate edilmiş olmasını varsayıyor (mevcut tasarım, gerçek akışta hep önce inspect); v4 yedeği testi bunu izliyor.
 - Test sayısı 825 -> 867 (migrationV5, orderLockPersistence, orderLock + mevcut test fixture'larına `lockedAt`).
+
+### L1 sonucu (PM denetimi, 2026-10-12, `584b1a8`)
+tsc temiz, jest 867/867 (+42). Binary yok. Koruma tek soru (`isOrderIdLocked` / `isSelectedOrderLocked`) üç noktada: `mutate()` başı, `patchOrder(…, allowLocked)`, ham `set` kullanan oda eylemleri ve `stepHistory`. 21 engellenen eylem testli; kapora ve teslim tarihi serbest. Emülatör (dev): v4 → v5 açıldı, Test #1 ölçü ve özet verisi yerinde (iskonto −1.000, kapora 2.000, KALAN 3.572,70).
+**L2'ye eklenen (PM):** (1) `commitEditingRoomName` de L-b korumasına girsin (bugün korumasız; açık bir ad taslağı kilitten sonra commit edilirse oda adı değişebilir; özete geçiş taslağı zaten commit ettiği için pratikte oluşmuyor ama tek kural "kilitliyse yazma" olsun). (2) Ölçü ekranında not düğmeleri kilitliyken notu yalnız gösterir, düzenleme alanı açılmaz (`openNote` UI durumu, `setNote` zaten engelli). (3) Rozet testi (§5/5'in kalan yarısı) L2'de.
+L1 emülatörde doğrulandı; push edildi.
