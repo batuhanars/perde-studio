@@ -1065,3 +1065,13 @@ Contract: `contracts/archive/KALDIR_IKON_CONTRACT.md`. Dev push etmez, tablete d
 - [x] I1 "Kaldır" menü satırları `delete` ikonu (katalog, pile türleri)
 - [x] tsc · jest
 - [x] PM: SM-X210 (2026-10-12)
+
+---
+
+# Güncelleme Başlığı — 2026-10-12
+
+Contract: `contracts/GUNCELLEME_BASLIK_CONTRACT.md`. Dev push etmez, tablete dokunmaz.
+
+- [ ] G1 başlık "Güncelleme Tarihi", tek satır sığıyor
+- [ ] tsc · jest
+- [ ] PM: SM-X210
