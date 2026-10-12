@@ -1080,7 +1080,7 @@ Contract: `contracts/archive/GUNCELLEME_BASLIK_CONTRACT.md`. Dev push etmez, tab
 
 # Sipariş Özeti (F1-7) — 2026-10-12
 
-Contract: `contracts/SIPARIS_OZETI_CONTRACT.md`. Her turda: tsc temiz · jest geçiyor · emülatörde denendi. Dev push etmez, tablete dokunmaz.
+Contract: `contracts/archive/SIPARIS_OZETI_CONTRACT.md`. Her turda: tsc temiz · jest geçiyor · emülatörde denendi. Dev push etmez, tablete dokunmaz.
 
 ## Tur O1: Veri + domain (contract §3, §4, §5)
 
@@ -1408,7 +1408,7 @@ Contract: `contracts/archive/GUNCELLEME_BASLIK_CONTRACT.md`. Dev push etmez, tab
 
 # Sipariş Özeti (F1-7) — 2026-10-12
 
-Contract: `contracts/SIPARIS_OZETI_CONTRACT.md`. Her turda: tsc temiz · jest geçiyor · emülatörde denendi. Dev push etmez, tablete dokunmaz.
+Contract: `contracts/archive/SIPARIS_OZETI_CONTRACT.md`. Her turda: tsc temiz · jest geçiyor · emülatörde denendi. Dev push etmez, tablete dokunmaz.
 
 ## Tur O1: Veri + domain (contract §3, §4, §5)
 
@@ -1430,4 +1430,4 @@ Contract: `contracts/SIPARIS_OZETI_CONTRACT.md`. Her turda: tsc temiz · jest ge
 
 ## Bitiş — PM cihazda (contract §7)
 
-- [ ] SM-X210 release APK, §7 1–6
+- [x] SM-X210 release APK, §7 1–6 — 6/6 (PM, 2026-10-12)

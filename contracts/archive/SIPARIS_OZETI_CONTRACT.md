@@ -157,3 +157,15 @@ O1 emülatörde doğrulandığı için push edildi; cihaz doğrulaması (§7) O2
 ### O2 emülatör (dev, 2026-10-12, Perde_Tablet 1280x800 dp)
 Test #1: Siparişi Tamamla -> özet; TÜL `Tac - Gold - V2` 9,81 mt x 670 = 6.572,70 TL (ölçü ekranıyla aynı), güneşlik/stor satırları `—`, şerit "2 ölçü eksik · 3 satırın fiyatı eksik", Liste 6.572,70. İskonto 1000 -> anlaşılan 5.572,70; kapora 2000; Korniş 18 mt x 250 -> aksesuar 4.500, genel 10.072,70, KALAN 8.072,70; düzenle 20 mt -> 5.000 / 10.572,70 / 8.572,70; Sil + onay -> aksesuar 0, KALAN 3.572,70. Teslim tarihi 28.10.2026 seçildi, uygulama force-stop + yeniden açılış sonrası iskonto/kapora/kalem/tarih yerinde; × ile temizlenince `—`. Eksikleri Gör ölçü ekranına döndü. `wm size 1200x1920` (600 dp) iken kart oda listesinin altına indi.
 
+
+### O2 sonucu ve §7 cihaz doğrulaması (PM, 2026-10-12, `d0a6ff7`, SM-X210 release APK): 6/6
+tsc temiz, jest 825/825. `package-lock.json` farkı yalnız ekleme (datetimepicker 8.4.4), silinen paket yok. Binary yok.
+1. ✓ Kaldırmadan kurulum; Deniz, Fiyat Test, siparişler, fiyatlar yerinde. Ölçü ekranında sağ üstte "Siparişi Tamamla".
+2. ✓ Fiyat Test #6 özeti: TÜL 9,30 mt × 670 = 6.231 · GÜNEŞLİK 1 3,90 × 300 = 1.170 · STOR 1 1,80 m² × 450 = 810 · GÜNEŞLİK 2/3 "Kumaş seçilmedi", `—`. Oda ve Liste Toplamı 8.211 (elle tutuyor). Şerit "2 ölçü eksik · 2 satırın fiyatı eksik"; ölçü ekranı da "2 ölçü eksik".
+3. ✓ İskonto 211 → Anlaşılan 8.000; Korniş 18 mt × 250 = 4.500 → Genel 12.500; Kapora 3.000 → **KALAN 9.500** (elle tutuyor). İskonto `−211 TL` gösterimi.
+4. ✓ Teslim tarihi: Android seçici Türkçe ("12 Eki Pzt", İPTAL/TAMAM), 24 Ekim → `24.10.2026`; × ile `—`; yeniden seçildi.
+5. ✓ Force-stop + açılış: hepsi yerinde. Yedek Al → Drive ("1 yükleme tamamlandı" Drive'da görüldükten sonra Evet) → kaldır → kur (boş) → Geri Yükle ("3 müşteri, 6 sipariş") → teslim tarihi, iskonto, korniş, kapora, KALAN 9.500 geri geldi.
+6. ✓ "Eksikleri Gör" ve geri düğmesi ölçü ekranına döndü.
+
+**Gözlem (bloklamaz, sonraki küçük iş):** aksesuar formunda (ve kumaş formunda, aynı `FormModal`) yatay ekranda klavye açıkken Miktar/Birim Fiyat alanları formun görünmeyen kısmında kalıyor; alana dokununca yazılan rakam görünmeyen alana gidiyor. Cihazda PM bu yüzden yanlış miktar girdi ("1825018") ve düzeltti. Perdeci için gerçek bir tuzak: form klavyeye göre kaymalı ya da odaklanan alanı görünür yapmalı.
+Geçti; push, arşiv.
