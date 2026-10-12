@@ -36,6 +36,7 @@ import {
   PRICING_MODAL_MAX_WIDTH_RATIO,
   PRICING_MODAL_STACK_BELOW,
   PRICING_RECENT_CARD_HEIGHT_RATIO,
+  PRICING_STACKED_COLUMNS_HEIGHT_RATIO,
   PRICING_RECENT_CARD_WIDTH_RATIO,
   TOUCH,
 } from '../../../theme/layout';
@@ -214,7 +215,7 @@ function PricingModalBody({
           </AppText>
         </View>
       ) : (
-        <View className="flex-row gap-3" style={stacked ? { height: screenHeight * 0.3 } : { flex: 1, minHeight: 0 }}>
+        <View className="flex-row gap-3" style={stacked ? { height: screenHeight * PRICING_STACKED_COLUMNS_HEIGHT_RATIO } : { flex: 1, minHeight: 0 }}>
           <FabricColumn
             title="Marka"
             items={columns.brands.map((name) => ({ key: name, label: name, on: name === brand }))}

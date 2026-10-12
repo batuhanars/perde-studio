@@ -80,6 +80,12 @@ export const PRICING_MODAL_HEIGHT_RATIO = 876 / 1024;
 export const PRICING_RECENT_CARD_WIDTH_RATIO = (1060 - 2 * 24 - 16 - 330 - 5 * 10) / 6 / 1060;
 /** "Son Kullanılanlar" kartı yüksekliği: tasarımda 74 / 876 (modal yüksekliği). Alt sınır, içerik büyütebilir. */
 export const PRICING_RECENT_CARD_HEIGHT_RATIO = 74 / 876;
+/**
+ * Dar ekranda (yığılmış düzen) Marka/Model/Renk sütunlarının yüksekliği, ekran
+ * yüksekliğine oran. Tasarımda yığılmış varyant yok; P3 değeri korundu (PM
+ * kararı, Fiyat contract §10 P3c, 2026-10-12).
+ */
+export const PRICING_STACKED_COLUMNS_HEIGHT_RATIO = 0.3;
 /** Pencere bu genişliğin (dp) altına düşerse sağ sütun kumaş kataloğunun ALTINA iner (contract §5e: "dar ekranda"). */
 export const PRICING_MODAL_STACK_BELOW = 720;
 
