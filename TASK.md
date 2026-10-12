@@ -1048,10 +1048,10 @@ Contract: `contracts/archive/KATALOG_FORM_CONTRACT.md`. Dev push etmez, tablete 
 
 # Küçük Tur — 2026-10-12
 
-Contract: `contracts/KUCUK_TUR_CONTRACT.md`. Dev push etmez, tablete dokunmaz.
+Contract: `contracts/archive/KUCUK_TUR_CONTRACT.md`. Dev push etmez, tablete dokunmaz.
 
 - [x] T1 tuvalde perde ölçüsü etiketin yanında (sığmazsa düşer)
 - [x] T2 marka/model gruplaması büyük/küçük harf duyarsız
 - [x] T3 `FormModal.footerExtra` kalkar
 - [x] tsc · jest · emülatör (katalog Tac/tac emülatörde denenmedi, birim testli)
-- [ ] PM: SM-X210
+- [x] PM: SM-X210 (2026-10-12)

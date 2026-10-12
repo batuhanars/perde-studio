@@ -51,3 +51,7 @@ Kaldırmadan kurulum; Fiyat Test #6 tuvali (tül 300, güneşlikler 370/325, sto
 - Kutuda tam metin yatayda sığmayıp dikeyde sığıyorsa dikey tam metin (contract'a uygun).
 - T2: "ilk eklenen" = `createdAt` en küçük olan kayıt (eşitlikte girdideki ilk). `catalog.ts`'e `sameName(a, b)` (trim + `foldTr`) eklendi ve dışa açıldı; `CatalogScreen` ve `PricingModal` seçili/çip eşleştirmesinde bunu kullanır. `fabricColumns` marka ve model sütunlarını Türkçe alfabetik sıralar (gruplanınca ham yazılış sırası anlamsızlaştığı için); varyantlar girdi sırasında.
 - T3: `footerExtra` ve doc yorumu kaldırıldı.
+
+### Sonuç (PM, 2026-10-12, `6e90815`)
+tsc temiz, jest 782/782 (+11). Etiket metni tek yerde (`CanvasLabel.text`), yerleşim/sığma/not işareti aynı metni kullanıyor; ölçü `text-text-muted`, ad `text-text-secondary` (mevcut token'lar). Dev kararı kabul: `fabricColumns` marka/model sütunlarını Türkçe alfabetik sıralıyor.
+**SM-X210** (kaldırmadan kurulum, Fiyat Test #6): stor kutusunda `STOR · 120 × 150`; alt sütunda `TÜL · 300 × ?`, `GÜNEŞLİK 1 · 370 × ?`, `GÜNEŞLİK 2 · 325 × ?`, ölçüsüz `GÜNEŞLİK 3` yalnız ad; ölçü soluk, binme yok. **Emülatör:** katalog "15 kumaş · 12 marka" ("Tac"/"tac" tek; önce 13). Küçük pencerede ölçünün düşmesi birim testli, cihazda ayrıca denenmedi. Geçti; push, arşiv.
