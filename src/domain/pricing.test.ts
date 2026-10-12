@@ -9,6 +9,7 @@ import {
   pricingModalTitle,
   pricingSummaryLine,
   quantityBoxState,
+  quantityFormula,
   formatQuantity,
   lineTotal,
   quantityUnit,
@@ -219,28 +220,103 @@ describe('ürün satırı ve pencere özet metinleri (§5e)', () => {
   });
 });
 
-describe('quantityBoxState (F4)', () => {
-  it('otomatik + hesaplandı: etiket ve açıklama, sıfırlama yok', () => {
-    expect(quantityBoxState({ quantity: 9.71, quantityManual: false }, null)).toEqual({
+describe('quantityFormula (P3c/C1)', () => {
+  it('tül: genişlik × katsayı (pile adı) + pay = sonuç', () => {
+    expect(quantityFormula(tulWith(null, 'p3'), windowOf([317]), PLEATS, ALLOWANCE_20)).toBe(
+      "317 cm × 3 (3'lü) + 20 cm pay = 9,71 mt"
+    );
+  });
+
+  it('tül: pencere toplamı parçalanmaz, tek sayı yazılır', () => {
+    expect(quantityFormula(tulWith(null, 'p3'), windowOf([100, 46, 100]), PLEATS, ALLOWANCE_20)).toBe(
+      "246 cm × 3 (3'lü) + 20 cm pay = 7,58 mt"
+    );
+  });
+
+  it('fon: katmanın kendi genişliği', () => {
+    const fon = { ...createFon('left'), width: 100, pricing: { ...emptyPricing(), pleatTypeId: 'p3' } };
+    expect(quantityFormula(fon, windowOf([317]), PLEATS, ALLOWANCE_20)).toBe("100 cm × 3 (3'lü) + 20 cm pay = 3,20 mt");
+  });
+
+  it('ondalıklı katsayı ve genişlik virgüllü, gereksiz sıfır yok', () => {
+    const pleats: PleatType[] = [{ ...PLEAT_3, ratio: 2.5, name: 'Amerikan' }];
+    expect(quantityFormula(tulWith(317.5, 'p3'), windowOf([100]), pleats, ALLOWANCE_20)).toBe(
+      '317,5 cm × 2,5 (Amerikan) + 20 cm pay = 8,14 mt'
+    );
+  });
+
+  it('pay 0 yine yazılır', () => {
+    expect(quantityFormula(tulWith(null, 'p3'), windowOf([100]), PLEATS, { fabricAllowanceCm: 0 })).toBe(
+      "100 cm × 3 (3'lü) + 0 cm pay = 3,00 mt"
+    );
+  });
+
+  it('güneşlik: ×1 ve pile yazılmaz', () => {
+    expect(quantityFormula({ ...createGuneslik(), width: 370 }, windowOf([100]), PLEATS, ALLOWANCE_20)).toBe(
+      '370 cm + 20 cm pay = 3,90 mt'
+    );
+  });
+
+  it('mekanik: genişlik × yükseklik cm = m²', () => {
+    const stor = { ...createMechanical('stor'), width: 120, height: 150 };
+    expect(quantityFormula(stor, windowOf([]), [], NO_ALLOWANCE)).toBe('120 × 150 cm = 1,80 m²');
+  });
+
+  it('önerilen null ise null: genişlik, pile, pay, yükseklik', () => {
+    const win = windowOf([317]);
+    expect(quantityFormula(tulWith(null, null), win, PLEATS, ALLOWANCE_20)).toBeNull();
+    expect(quantityFormula(tulWith(null, 'p3'), win, PLEATS, NO_ALLOWANCE)).toBeNull();
+    expect(quantityFormula(tulWith(null, 'p3'), windowOf([null]), PLEATS, ALLOWANCE_20)).toBeNull();
+    expect(quantityFormula(createGuneslik(), windowOf([250]), PLEATS, NO_ALLOWANCE)).toBeNull();
+    expect(quantityFormula({ ...createMechanical('stor'), width: 120 }, win, PLEATS, ALLOWANCE_20)).toBeNull();
+  });
+});
+
+describe('quantityBoxState (F4, P3c/C2)', () => {
+  const FORMULA = "317 cm × 3 (3'lü) + 20 cm pay = 9,71 mt";
+
+  it('otomatik, önerilen = kayıtlı: formül ve "önerilen", sıfırlama yok', () => {
+    expect(quantityBoxState({ quantity: 9.71, quantityManual: false }, null, 9.71, FORMULA)).toEqual({
       showSuggestedTag: true,
-      hint: 'Pencere ölçüsünden hesaplandı · üstüne yazabilirsin',
+      hint: FORMULA,
       showReset: false,
     });
   });
 
-  it('otomatik + hesaplanamadı: etiket yok, neden yazılır', () => {
-    expect(quantityBoxState({ quantity: null, quantityManual: false }, 'pleat')).toEqual({
+  it('otomatik, önerilen null: neden metni, etiket ve sıfırlama yok', () => {
+    expect(quantityBoxState({ quantity: null, quantityManual: false }, 'pleat', null, null)).toEqual({
       showSuggestedTag: false,
       hint: 'Pile seçilmemiş',
       showReset: false,
     });
   });
 
-  it('elle: etiket ve açıklama yok, "Önerilene dön" var', () => {
-    expect(quantityBoxState({ quantity: 9.7, quantityManual: true }, null)).toEqual({
+  it('otomatik, önerilen ≠ kayıtlı: "Ayarlar değişmiş", etiket yok, "Önerilene dön" var', () => {
+    const next = "317 cm × 3 (3'lü) + 30 cm pay = 9,81 mt";
+    expect(quantityBoxState({ quantity: 9.71, quantityManual: false }, null, 9.81, next)).toEqual({
       showSuggestedTag: false,
-      hint: null,
+      hint: `Ayarlar değişmiş · şimdiki ayarla: ${next}`,
       showReset: true,
     });
+  });
+
+  it('elle, önerilen var: "Önerilen: formül" ve "Önerilene dön"', () => {
+    expect(quantityBoxState({ quantity: 9.7, quantityManual: true }, null, 9.71, FORMULA)).toEqual({
+      showSuggestedTag: false,
+      hint: `Önerilen: ${FORMULA}`,
+      showReset: true,
+    });
+  });
+
+  it('elle, önerilen null: "Önerilen hesaplanamıyor · neden"', () => {
+    expect(quantityBoxState({ quantity: 9.7, quantityManual: true }, 'allowance', null, null)).toEqual({
+      showSuggestedTag: false,
+      hint: "Önerilen hesaplanamıyor · Ayarlar'da pay girilmemiş",
+      showReset: true,
+    });
+  });
+
+  it('kayıtlı miktar SQLite gidiş-dönüşünde 1e-12 kayarsa yine "eşit" sayılır', () => {
+    expect(quantityBoxState({ quantity: 9.71 + 1e-12, quantityManual: false }, null, 9.71, FORMULA).hint).toBe(FORMULA);
   });
 });

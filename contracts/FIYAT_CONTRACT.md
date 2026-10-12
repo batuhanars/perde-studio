@@ -413,3 +413,9 @@ Kabul edilen dev kararları: S2 işaret sapması (satır 2+ etiket yanında); re
 Bulgu: `PricingModal.tsx`'te üç kaynaksız sayı → P3c/C4.
 Sahibi P3'ü kağıttaki satırlarla denedi, perdecinin sonuçlarını aynen buldu; payın görünmemesi üzerine P3c açıldı (§7). Cihaz doğrulaması (§8) P3c'den sonra.
 
+
+### P3c notları (dev, 2026-10-12)
+- **C1/C2 uygulandı.** `quantityFormula` (`pricing.ts`) ve genişleyen `quantityBoxState(pricing, missing, suggested, formula)`; beş durum testli, üçüncü satır (ayar değişmiş) hem saf fonksiyonda hem store ile (pay 30 -> kayıtlı 9,71 kalır, `resetLayerQuantity` sonrası 9,81). Alt metne `numberOfLines={2}` konuldu. Yeni eylem yazılmadı.
+- **Küçük karar:** otomatik modda önerilen `null` iken kayıtlı miktar dolu olsa bile (örn. pay sonradan boşaltılsa) "önerilen" etiketi gösterilmez ve "Önerilene dön" yoktur (tablo 2. satır aynen). Elle modda eksik neden yoksa yalnız `Önerilen hesaplanamıyor` yazılır.
+- **C4 kısmen yapıldı, kalan için PM kararı gerek.** (1) "Son Kullanılanlar" kart genişliği: tasarımda altı kart sol sütunu eşit bölüyor (`flex:1`, aralık 10; sol sütun 1060-48-16-330 = 666) -> `PRICING_RECENT_CARD_WIDTH_RATIO` = (666-50)/6/1060 ≈ 0,097 (eski kod 0,17 idi, yani tasarımdan geniş ve yatay kaydırmalıydı; şimdi tasarım oranında, 6'dan fazla kart yine yatay kayar). (2) Kart yüksekliği: tasarımda 74 -> `PRICING_RECENT_CARD_HEIGHT_RATIO` = 74/876 (modal yüksekliğine oran, alt sınır). (3) **Dar ekranda sütun yüksekliği `screenHeight * 0.3` DEĞİŞMEDİ:** tasarımda dar/yığılmış (stacked) varyant yok, karşılığı bulunamadı; değer uydurmadım. Karar bekleyen: bu yükseklik için oran önerisi (örn. modal yüksekliğinin belli bir payı) PM'den.
+- Emülatör: çalışan emülatör yok, `adb` yalnız fiziksel tableti (R92X70CN2AY) listeledi; tablete dokunma yasağı nedeniyle denenmedi. PM emülatörde §7/P3c adımlarını kendisi bakar.

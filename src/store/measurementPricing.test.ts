@@ -1,4 +1,5 @@
 import { defaultShopSettings } from '../domain/catalog';
+import { quantityBoxState, quantityFormula, suggestedQuantity, suggestedQuantityMissing } from '../domain/pricing';
 import type { ProductLayer } from '../domain/types';
 import { useCatalogStore } from './catalogStore';
 import { useMeasurementStore } from './measurementStore';
@@ -115,6 +116,31 @@ describe('F4: otomatik / elle miktar', () => {
 
     ms().setSegmentWidth(wid, win().widthSegments[0].id, 100);
     expect(layerAt(0).pricing.quantity).toBeCloseTo(4.5, 10); // (100 × 4 + 50) / 100
+  });
+
+  it('P3c/C2: ayar değişince kutu "Ayarlar değişmiş" der, kayıtlı miktar kalır, "önerilene dön" yeni ayarla yazar', () => {
+    const wid = tulWithPleat(317);
+    const state = () => {
+      const { pleatTypes, settings } = cat();
+      const layer = layerAt(0);
+      return quantityBoxState(
+        layer.pricing,
+        suggestedQuantityMissing(layer, win(), pleatTypes, settings),
+        suggestedQuantity(layer, win(), pleatTypes, settings),
+        quantityFormula(layer, win(), pleatTypes, settings)
+      );
+    };
+    expect(state().showSuggestedTag).toBe(true);
+
+    cat().setFabricAllowance(30);
+    expect(layerAt(0).pricing.quantity).toBeCloseTo(9.71, 10);
+    expect(state().hint).toBe("Ayarlar değişmiş · şimdiki ayarla: 317 cm × 3 (3'lü) + 30 cm pay = 9,81 mt");
+    expect(state().showReset).toBe(true);
+
+    ms().resetLayerQuantity(wid, layerAt(0).id);
+    expect(layerAt(0).pricing.quantity).toBeCloseTo(9.81, 10);
+    expect(state().showSuggestedTag).toBe(true);
+    expect(state().showReset).toBe(false);
   });
 
   it('mekanik: genişlik × yükseklik / 10000; yükseklik girilmeden null', () => {

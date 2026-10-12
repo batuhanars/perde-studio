@@ -21,7 +21,9 @@ import {
   pricingModalTitle,
   pricingSummaryLine,
   quantityBoxState,
+  quantityFormula,
   quantityUnit,
+  suggestedQuantity,
   suggestedQuantityMissing,
 } from '../../../domain/pricing';
 import type { FabricUnit, ProductLayer, Window } from '../../../domain/types';
@@ -33,6 +35,8 @@ import {
   PRICING_MODAL_HEIGHT_RATIO,
   PRICING_MODAL_MAX_WIDTH_RATIO,
   PRICING_MODAL_STACK_BELOW,
+  PRICING_RECENT_CARD_HEIGHT_RATIO,
+  PRICING_RECENT_CARD_WIDTH_RATIO,
   TOUCH,
 } from '../../../theme/layout';
 import { FabricFormBox } from '../../catalog/FabricFormBox';
@@ -125,7 +129,9 @@ function PricingModalBody({
   const recents = recentFabrics(fabrics, fabricUnit);
 
   const missing = suggestedQuantityMissing(layer, win, pleatTypes, settings);
-  const boxState = quantityBoxState(layer.pricing, missing);
+  const suggested = suggestedQuantity(layer, win, pleatTypes, settings);
+  const formula = quantityFormula(layer, win, pleatTypes, settings);
+  const boxState = quantityBoxState(layer.pricing, missing, suggested, formula);
   const unitText = fabricUnitLabel(unit);
 
   function selectFabric(fabric: Fabric) {
@@ -177,7 +183,7 @@ function PricingModalBody({
                       ? 'justify-center rounded-xl border-[1.5px] border-primary bg-primary-light px-2.5'
                       : 'justify-center rounded-xl border border-line-soft bg-white px-2.5'
                   }
-                  style={{ width: boxWidth * 0.17, minHeight: TOUCH.rowMax + 22 }}
+                  style={{ width: boxWidth * PRICING_RECENT_CARD_WIDTH_RATIO, minHeight: boxHeight * PRICING_RECENT_CARD_HEIGHT_RATIO }}
                 >
                   <AppText variant="body" className="font-sans-bold text-[13px] text-text-secondary" numberOfLines={1}>
                     {recent.brand}
@@ -328,7 +334,7 @@ function PricingModalBody({
             )}
           </Pressable>
           {boxState.hint !== null && (
-            <AppText variant="subtitle" className="text-[12.5px] leading-[1.3] text-text-label">
+            <AppText variant="subtitle" className="text-[12.5px] leading-[1.3] text-text-label" numberOfLines={2}>
               {boxState.hint}
             </AppText>
           )}

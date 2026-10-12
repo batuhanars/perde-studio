@@ -987,9 +987,9 @@ Contract: `contracts/FIYAT_CONTRACT.md`. Her turda: tsc temiz · jest geçiyor �
 
 ## Tur P3c: Miktarın formülü (contract §7 P3c)
 
-- [ ] C1 `quantityFormula` (tül/fon, güneşlik, mekanik; pay 0; ondalıklı katsayı; `null`)
-- [ ] C2 miktar kutusu alt metni, beş durum (otomatik eşit / null / ayar değişmiş · elle var / null)
-- [ ] C4 `PricingModal` kaynaksız üç sayı → `theme/layout.ts` adlı sabit (tasarımdan oran)
+- [x] C1 `quantityFormula` (tül/fon, güneşlik, mekanik; pay 0; ondalıklı katsayı; `null`)
+- [x] C2 miktar kutusu alt metni, beş durum (otomatik eşit / null / ayar değişmiş · elle var / null)
+- [x] C4 `PricingModal` kaynaksız üç sayı → `theme/layout.ts` adlı sabit (tasarımdan oran)
 - [ ] Testler · emülatör §7/P3c
 
 ## Bitiş — PM cihazda (contract §8)

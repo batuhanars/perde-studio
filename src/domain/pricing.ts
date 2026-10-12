@@ -1,4 +1,5 @@
 import type { PleatType, ShopSettings } from './catalog';
+import { formatMeasurement } from './measurement';
 import { effectiveWidth } from './product';
 import type { Measurement, Pricing, ProductLayer, ProductType, QuantityUnit, Window } from './types';
 
@@ -166,21 +167,90 @@ export function missingReasonText(reason: MissingReason): string {
 }
 
 /**
- * Miktar kutusunun durumu (§5e, F4): otomatik modda "önerilen" etiketi (miktar
- * varsa) ve alt metin — hesaplanabiliyorsa "Pencere ölçüsünden hesaplandı…",
- * değilse eksik girdinin nedeni; elle modda etiket yok, alt metin yok ve
- * "Önerilene dön" bağlantısı.
+ * Önerilen miktarın hesap metni (Fiyat contract §7 P3c/C1): `suggestedQuantity`
+ * ile AYNI girdilerden kurulur, önerilen `null` ise `null`.
+ *
+ * - tül, fon: `317 cm × 3 (3'lü) + 20 cm pay = 9,71 mt`
+ * - güneşlik: `370 cm + 20 cm pay = 3,90 mt` (×1 yazılmaz, pile yok)
+ * - stor, jaluzi, plise: `120 × 150 cm = 1,80 m²`
+ *
+ * Sayılar `formatMeasurement` ile (virgüllü, gereksiz sıfır yok). Pay `0` ise
+ * yine yazılır (gizlemek "pay yok" ile "pay 0" farkını siler). Pencere
+ * toplamından gelen genişlik parçalanmadan tek sayı yazılır.
+ */
+export function quantityFormula(
+  layer: ProductLayer,
+  win: Pick<Window, 'widthSegments'>,
+  pleatTypes: readonly PleatType[],
+  settings: ShopSettings
+): string | null {
+  const quantity = suggestedQuantity(layer, win, pleatTypes, settings);
+  if (quantity === null) return null;
+  const result = formatQuantity(quantity, quantityUnit(layer.type));
+  const allowance = formatMeasurement(settings.fabricAllowanceCm);
+  switch (layer.type) {
+    case 'stor':
+    case 'jaluzi':
+    case 'plise':
+      return `${formatMeasurement(layer.width)} × ${formatMeasurement(layer.height)} cm = ${result}`;
+    case 'guneslik':
+      return `${formatMeasurement(effectiveWidth(layer, win.widthSegments))} cm + ${allowance} cm pay = ${result}`;
+    case 'tul':
+    case 'fon': {
+      const width = layer.type === 'tul' ? effectiveWidth(layer, win.widthSegments) : layer.width;
+      const pleat = pleatTypes.find((candidate) => candidate.id === layer.pricing.pleatTypeId);
+      if (pleat === undefined) return null;
+      return `${formatMeasurement(width)} cm × ${formatMeasurement(pleat.ratio)} (${pleat.name}) + ${allowance} cm pay = ${result}`;
+    }
+  }
+}
+
+/** Kayıtlı miktar ile önerilen aynı mı: aynı hesaptan gelir, yine de doğrudan `===` yazılmaz (§7 P3c/C2). */
+function sameQuantity(saved: number | null, suggested: number | null): boolean {
+  if (saved === null || suggested === null) return saved === suggested;
+  return Math.abs(saved - suggested) < 1e-9;
+}
+
+/**
+ * Miktar kutusunun durumu (§5e, F4, P3c/C2). Beş durum:
+ *
+ * | durum | alt metin | "önerilen" | "Önerilene dön" |
+ * |---|---|---|---|
+ * | otomatik, önerilen = kayıtlı | formül | var | yok |
+ * | otomatik, önerilen `null` | eksik girdinin nedeni | yok | yok |
+ * | otomatik, önerilen ≠ kayıtlı | `Ayarlar değişmiş · şimdiki ayarla: <formül>` | yok | var |
+ * | elle, önerilen var | `Önerilen: <formül>` | yok | var |
+ * | elle, önerilen `null` | `Önerilen hesaplanamıyor · <neden>` | yok | var |
+ *
+ * Üçüncü satır: F4 gereği ayar değişince otomatik katman yeniden hesaplanmaz;
+ * formül bugünkü ayardan kurulursa kayıtlı miktarın altında yalan söylerdi,
+ * bu yüzden "şimdiki ayarla" diye ayrılır. `suggested` `suggestedQuantity`,
+ * `formula` `quantityFormula` çıktısıdır.
  */
 export function quantityBoxState(
   pricing: Pick<Pricing, 'quantity' | 'quantityManual'>,
-  missing: MissingReason | null
+  missing: MissingReason | null,
+  suggested: number | null,
+  formula: string | null
 ): { showSuggestedTag: boolean; hint: string | null; showReset: boolean } {
-  if (pricing.quantityManual) return { showSuggestedTag: false, hint: null, showReset: true };
-  return {
-    showSuggestedTag: pricing.quantity !== null,
-    hint: missing === null ? 'Pencere ölçüsünden hesaplandı · üstüne yazabilirsin' : missingReasonText(missing),
-    showReset: false,
-  };
+  const reason = missing === null ? null : missingReasonText(missing);
+  if (pricing.quantityManual) {
+    return {
+      showSuggestedTag: false,
+      hint:
+        suggested !== null && formula !== null
+          ? `Önerilen: ${formula}`
+          : `Önerilen hesaplanamıyor${reason === null ? '' : ` · ${reason}`}`,
+      showReset: true,
+    };
+  }
+  if (suggested === null || formula === null) {
+    return { showSuggestedTag: false, hint: reason, showReset: false };
+  }
+  if (sameQuantity(pricing.quantity, suggested)) {
+    return { showSuggestedTag: true, hint: formula, showReset: false };
+  }
+  return { showSuggestedTag: false, hint: `Ayarlar değişmiş · şimdiki ayarla: ${formula}`, showReset: true };
 }
 
 /** "Kumaş ve Fiyat" penceresinin başlığı (§5e): `<satır etiketi> · <oda adı> · Pencere N`. */
