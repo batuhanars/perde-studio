@@ -1075,3 +1075,31 @@ Contract: `contracts/archive/GUNCELLEME_BASLIK_CONTRACT.md`. Dev push etmez, tab
 - [x] G1 başlık "Güncelleme Tarihi", tek satır sığıyor
 - [x] tsc · jest
 - [x] PM: SM-X210 (2026-10-12)
+
+---
+
+# Sipariş Özeti (F1-7) — 2026-10-12
+
+Contract: `contracts/SIPARIS_OZETI_CONTRACT.md`. Her turda: tsc temiz · jest geçiyor · emülatörde denendi. Dev push etmez, tablete dokunmaz.
+
+## Tur O1: Veri + domain (contract §3, §4, §5)
+
+- [ ] Migration v4: `orders.discount`, `orders.deposit`, `order_items` tablosu
+- [ ] `loadAll` / persister / `reloadFromDb` / yedek `COPY_ORDER`
+- [ ] Tipler + `orderSummary.ts` saf fonksiyonlar (Ö1, Ö3, Ö4)
+- [ ] Store eylemleri (iskonto, kapora, teslim tarihi, aksesuar ekle/düzenle/sil)
+- [ ] Testler §5/1–9
+- [ ] Emülatör: v3 veritabanı v4'e açılır, veri yerinde
+
+## Tur O2: Ekran (contract Ö5–Ö7)
+
+- [ ] Ölçü ekranında "Siparişi Tamamla" → `app/orders/[id]/summary.tsx`
+- [ ] Oda grupları + satırlar, aksesuar grubu, tutar kartı
+- [ ] Şerit (eksik ölçü / eksik fiyat) + "Eksikleri Gör"
+- [ ] İskonto / kapora keypad, teslim tarihi seçici (paket kurulumu Ö3)
+- [ ] Aksesuar formu + ⋮ Düzenle / Sil
+- [ ] Emülatör §6/O2
+
+## Bitiş — PM cihazda (contract §7)
+
+- [ ] SM-X210 release APK, §7 1–6
