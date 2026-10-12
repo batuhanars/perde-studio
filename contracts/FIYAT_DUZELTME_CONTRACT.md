@@ -207,3 +207,13 @@ Açık soru yok. Contract'ın cevaplamadığı karar çıkmadı.
 - `src/screens/shell/AppRail.tsx:145` body text-text → text-white
 - `src/screens/shell/AppRail.tsx:163` body text-text → text-white
 - `src/screens/shell/ScreenTopBar.tsx:59` body text-text → text-white
+
+### R sonucu (PM denetimi + emülatör, 2026-10-12, `21924fd` + `6e276ed`)
+tsc temiz, jest 771/771. D1–D4 contract'a uygun. Denetimde bulunan: `catalog.ts`'te ham NUL ayırıcı + dosyanın CRLF'e dönmesi (git binary sayıyordu) → dev düzeltti (`6e276ed`, `'\u0000'`, LF). Dev kararları kabul: `foldTr` (`'tr'`) normalizasyonu, store'da savunma reddi, `TEXT_SIZE_CLASS`'ın `[#…]`/`[rgb…]`/`[hsl…]` renk değerlerini boyut saymaması.
+**Emülatör (release APK `6e276ed`):**
+1. ✓ (dev) Yedek onayında yeni metin.
+2. ✓ Tül pay 30 ile 9,81 iken pay 20 → aynı pencereye güneşlik → tül **9,81 kaldı**; pencerede `Ayarlar değişmiş · şimdiki ayarla: … + 20 cm pay = 9,71 mt`.
+3. ✓ "tac / GOLD / v2" mt → "Bu kumaş katalogda zaten var." (kırmızı, form açık); aynısı m² → kaydedildi.
+4. ✓ "Önerilene dön" teal; pile "Kaldır" kırmızı; form hatası kırmızı. Şüpheliler tasarımla karşılaştırıldı: Toplam değeri teal (`design/dc` `#0E7C73`), "tuvalden düzenle" soluk (`#A5B1B2`), tuş takımı eksik ipucu kehribar (`#C97708`), tuval `(317)` teal, yan `?` kutuları kehribar: hepsi tasarıma DÖNDÜ (önceden çakışma yüzünden siyahtı). Müşteri listesi/detayı, katalog, ayarlar, ölçü ekranı, fiyat penceresi, tuş takımı gözle tarandı; bozulan yok.
+
+**Yeni gözlem (bloklamaz):** marka çipleri ve "N marka" sayısı büyük/küçük harfe duyarlı: "Tac" ile "tac" iki marka sayılıyor (D3 yalnız birebir tekrar kaydı engelliyor, aynı markanın farklı yazımını değil). Sahibine sorulacak.
