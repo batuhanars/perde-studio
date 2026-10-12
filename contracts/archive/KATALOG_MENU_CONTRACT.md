@@ -40,3 +40,6 @@ Kaldırmadan kurulum; ⋮ → Düzenle / Kaldır (Vazgeç ile, kayıt silinmeden
 - Onay tek yerde: `src/screens/catalog/confirmRemoveFabric.ts` (Alert + `archiveFabric`); form `onClose` geçirerek, menü doğrudan çağırır.
 - Menü durumu `CatalogScreen`de (`menu` state, `ActionMenu`); `FabricTable` yalnız `onOpenMenu(fabric, anchor)` çağırır. Satır `FabricRow` bileşenine ayrıldı (satır başına ref gerekti).
 - ⋮ sütunu `TOUCH.rowMin` genişliğinde sabit sütun (flex sütunlar kalanı paylaşır); başlıkta aynı genişlikte boş View.
+
+### Sonuç (PM, 2026-10-12, `62b84b9`)
+tsc temiz, jest 771/771. Onay tek yerde (`confirmRemoveFabric.ts`), form ve menü aynı fonksiyonu çağırıyor. Emülatör (dev): ⋮ satırı tetiklemiyor, Düzenle/Kaldır, onaylı kaldırma 16 → 15. SM-X210 (kaldırmadan kurulum, veri yerinde): ⋮ menüsü satırın altında açıldı, başlık ve sütunlar hizalı, "Kaldır" kırmızı; Düzenle → "Kumaşı Düzenle" formu; Kaldır → "Kumaş kataloğdan kaldırılsın mı?" → Vazgeç → 3 kumaş yerinde; satıra dokunmak formu açıyor. Geçti; push, arşiv.
