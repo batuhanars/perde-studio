@@ -1043,3 +1043,15 @@ Contract: `contracts/archive/KATALOG_FORM_CONTRACT.md`. Dev push etmez, tablete 
 - [x] F1 düzenleme formundan "Kataloğdan Kaldır" kalkar
 - [x] tsc · jest · cihaz §2 (PM tablette, 2026-10-12)
 - [x] PM: SM-X210 (§3) (2026-10-12)
+
+---
+
+# Küçük Tur — 2026-10-12
+
+Contract: `contracts/KUCUK_TUR_CONTRACT.md`. Dev push etmez, tablete dokunmaz.
+
+- [ ] T1 tuvalde perde ölçüsü etiketin yanında (sığmazsa düşer)
+- [ ] T2 marka/model gruplaması büyük/küçük harf duyarsız
+- [ ] T3 `FormModal.footerExtra` kalkar
+- [ ] tsc · jest · emülatör
+- [ ] PM: SM-X210

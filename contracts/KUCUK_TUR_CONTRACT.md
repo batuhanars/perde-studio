@@ -1,0 +1,46 @@
+# Küçük Tur: Tuvalde Perde Ölçüsü, Marka Gruplama, Temizlik — Contract
+
+**Tarih:** 2026-10-12 · **PM:** Opus · **Dev:** Sonnet
+**Kaynak:** sahibi kararları (2026-10-12). Tek tur (T), üç madde.
+
+---
+
+## T1. Tuvalde perde ölçüsü etiketin yanında (sahibi fikri, PM onaylı)
+
+**Neden:** ürün ölçüleri yalnız sağ panelde; ustanın gözü ölçüyü çizimde arar (CLAUDE.md kural 3, kağıtta stor ölçüsü çizimin yanına yazılır). Giriş **panelden kalır**; tuvalde yeni dokunma alanı YOK.
+
+**Kural:**
+- Her ürün katmanının tuval etiketi, katmanın **kendi** `width` / `height` alanlarıyla genişler: `STOR · 120 × 150`, `TÜL · 300 × ?`, `GÜNEŞLİK 1 · 370 × ?`, `FON · 140 × 260`.
+  - Biçim: etiket + `" · "` + genişlik + `" × "` + yükseklik. Sayılar `formatMeasurement` (virgüllü; `null` → `?`). Birim yazılmaz (tuval "Ölçüler cm" diyor).
+  - İkisi de `null` → yalnız etiket (bugünkü gibi).
+  - Tül/güneşlikte kendi genişliği boşsa **pencere toplamı yazılmaz** (`effectiveWidth` DEĞİL, katmanın kendi alanı); toplam zaten tuvalin üstünde.
+- **Aynı satırda**, yeni satır açılmaz (tül + güneşlik etiket sütunu satır sayısı değişmez).
+- **Sığmazsa ölçü kısmı düşer, etiket kalır.** Bugünkü `labelFits` / `labelOrientation` mantığı: önce tam metin (etiket + ölçü) denenir; sığmazsa yalnız etiket; o da sığmazsa bugünkü kural (gizle / dikey). Mekanik kutularda dikey yönlenme bugün nasılsa öyle; tam metin dikeyde sığıyorsa dikey tam metin.
+- **Görünüş:** ölçü kısmı kutusuz, mevcut tuval etiket stiliyle (aynı font ailesi ve boyut); rengi etiketten bir ton soluk olabilir **ama yalnız mevcut bir token** kullanılır (ör. etiketin bugünkü rengi ya da `text-label`/`text-muted` karşılığı), yeni renk/boyut değeri uydurulmaz (kural 8). Pencere ölçü kutularıyla (çerçeveli, dokunulabilir) karışmamalı; ölçü metni dokunulabilir değil.
+- Not işaretlerinin (`noteMarkerGeometry`) etiket genişliğine bağlı konumları yeni metin uzunluğuyla doğru kalmalı (etiket uzunluğunu kullanan her hesap aynı metni kullanır; iki ayrı uzunluk hesabı olmasın).
+- Saf fonksiyon (ör. `productCanvasLabel(layer, label)` ya da mevcut etiket üretimine ek), testli: dört ürün tipi, `null` kombinasyonları, tülde kendi genişlik boş → toplam yazılmaz, sığma/sığmama → ölçü düşer.
+
+## T2. Marka gruplaması büyük/küçük harf duyarsız (sahibi: "tek marka sayılsın")
+
+- `src/domain/catalog.ts`: `brandsOf`, "N kumaş · N marka" sayımı, `filterFabricsByBrand`, `fabricColumns` (marka ve model sütunları) karşılaştırmayı `foldTr(trim(...))` ile yapar (D3'teki normalizasyonun aynısı; ikinci normalizasyon yazılmaz).
+- Çipte / sütunda görünen yazılış: o gruptaki **ilk eklenen** kaydın yazılışı (oluşturma zamanı alanı varsa en eskisi; yoksa dev mevcut sırayı kullanır ve notlara yazar).
+- Çipe basınca o gruptaki bütün yazılışlar listelenir ("Tac" çipi "tac" kaydını da getirir). Seçicide marka → model → renk zinciri de aynı şekilde gruplanır.
+- Kayıtların kendisi değiştirilmez (migration yok, yazılış korunur).
+- Testler: "Tac"/"tac"/"TAC" tek çip ve tek sayım; "İpek"/"ipek" model sütununda tek; süzme her yazılışı getirir; görünen yazılış ilk eklenenin.
+
+## T3. Temizlik
+
+- `src/components/shared/FormModal.tsx` `footerExtra` prop'u ve doc yorumu kalkar (artık çağıran yok; KATALOG_FORM sonucu). Davranış değişmez.
+
+---
+
+## Tur T
+- `npx tsc --noEmit` temiz · `npx jest` tamamı geçiyor (şu an 771).
+- Emülatör (Perde_Tablet, release APK; dev deneyebilirse): Test siparişinde stor `120 × 150` tuvalde "STOR · 120 × 150"; tül etiket satırında "TÜL" (kendi ölçüsü boş) ve güneşlik satırlarında girilen ölçüler; katalogda "Tac"/"tac" tek çip, sayım düşer.
+- **Dev push etmez, tablete dokunmaz.** Satır sonlarını koru, ham kontrol karakteri yazma.
+
+## PM cihaz doğrulaması (SM-X210)
+Kaldırmadan kurulum; Fiyat Test #6 tuvali (tül 300, güneşlikler 370/325, stor 120×150): ölçüler etiket yanında, üst üste binme yok; küçük pencerede sığmayan ölçü düşüyor; katalog sayımı. Geçerse push, arşiv.
+
+## Açık sorular: dev karar VERMEZ
+(Dev buraya yazar.)
