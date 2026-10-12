@@ -1446,8 +1446,8 @@ Contract: `contracts/archive/FORM_KLAVYE_CONTRACT.md`. Dev push etmez, tablete d
 
 # Form İleri Tuşu — 2026-10-12
 
-Contract: `contracts/FORM_ILERI_CONTRACT.md`. Dev push etmez, tablete dokunmaz.
+Contract: `contracts/archive/FORM_ILERI_CONTRACT.md`. Dev push etmez, tablete dokunmaz.
 
 - [x] İ1 üç formda dönüş tuşu sonraki alana geçer, son alan klavyeyi kapatır
 - [x] tsc · jest · emülatör
-- [ ] PM: SM-X210
+- [x] PM: SM-X210 (2026-10-12)
