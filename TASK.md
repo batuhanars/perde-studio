@@ -1008,7 +1008,7 @@ Contract: `contracts/FIYAT_DUZELTME_CONTRACT.md`. tsc temiz · jest geçiyor · 
 - [x] D2 otomatik miktar yalnız girdisi değişen katmanda, testler 1–7
 - [x] D3 katalogda aynı marka+model+renk+birim engeli, saf fonksiyon + test + form hatası
 - [x] D4 `mergeTextClassName` renk ezme, üç inline yama kalkar, yan etki listesi
-- [ ] Emülatör §2/1–4 (dev yalnız 1'i denedi, 2–4 PM'e kaldı)
+- [x] Emülatör §2/1–4 (dev 1, PM 2–4, 2026-10-12)
 
 ## Bitiş — PM cihazda (contract §3)
 
