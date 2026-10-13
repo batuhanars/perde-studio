@@ -31,3 +31,19 @@ export function computeCardWidth(containerWidth: number, minCardWidth: number, g
   // kapsayıcının tam genişliğini alır.
   return containerWidth;
 }
+
+/**
+ * Bir kart satırındaki kart sayısı (Arama Hızı H2-c): `computeCardWidth`in
+ * aynı eşiği — iki sütun sığıyorsa 2, sığmıyorsa ya da genişlik henüz
+ * ölçülmediyse (`0`) 1. Liste satırlara bölündüğü için sütun sayısı açıkça gerekir.
+ */
+export function computeCardColumns(containerWidth: number, minCardWidth: number, gap: number): 1 | 2 {
+  if (containerWidth <= 0) return 1;
+  return (containerWidth - gap) / 2 >= minCardWidth ? 2 : 1;
+}
+
+/**
+ * Bir kartın altına inemeyeceği genişlik (contract'ta sayı yok, DEV kararı —
+ * `CustomerCard`in eski `CARD_BASIS`inin taşınmış hâli).
+ */
+export const MIN_CARD_WIDTH = 320;

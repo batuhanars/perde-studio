@@ -143,6 +143,35 @@ export function mostRecentOrderDate(orders: readonly Pick<Order, 'orderDate'>[])
   );
 }
 
+/** Müşteri kartı sayaçları: sipariş sayısı ve en son sipariş tarihi (Arama Hızı H2-d). */
+export interface CustomerOrderStats {
+  orderCount: number;
+  lastOrderDate: string | null;
+}
+
+/**
+ * Müşteri başına sayaçları TEK geçişte kurar (kart başına `orders.filter` yerine).
+ * Sipariş olmayan müşteri haritada yoktur; okuyan `{ 0, null }` varsayar.
+ * `lastOrderDate` kuralı `mostRecentOrderDate`inkiyle aynı: en büyük `orderDate`.
+ */
+export function orderStatsByCustomer(
+  orders: readonly Pick<Order, 'customerId' | 'orderDate'>[]
+): Map<string, CustomerOrderStats> {
+  const stats = new Map<string, CustomerOrderStats>();
+  for (const order of orders) {
+    const current = stats.get(order.customerId);
+    if (current === undefined) {
+      stats.set(order.customerId, { orderCount: 1, lastOrderDate: order.orderDate });
+    } else {
+      current.orderCount += 1;
+      if (current.lastOrderDate === null || order.orderDate > current.lastOrderDate) {
+        current.lastOrderDate = order.orderDate;
+      }
+    }
+  }
+  return stats;
+}
+
 /** Rozet görünüm türü (Rozet Rail R1): dört durum, dört görünüm. */
 export type OrderBadgeTone = 'completed' | 'missing' | 'measuring' | 'draft';
 

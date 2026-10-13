@@ -6,6 +6,7 @@ import {
   mostRecentOrderDate,
   nextOrderNumber,
   orderBadge,
+  orderStatsByCustomer,
   orderSummary,
   type Order,
 } from './order';
@@ -273,5 +274,39 @@ describe('measurementRouteDecision', () => {
 
   it('arşivli sipariş: archived', () => {
     expect(measurementRouteDecision(orders, 'b')).toBe('archived');
+  });
+});
+
+describe('orderStatsByCustomer (Arama Hızı H2-d)', () => {
+  const orders = [
+    { customerId: 'a', orderDate: '2026-09-10T10:00:00Z', archivedAt: null },
+    { customerId: 'b', orderDate: '2026-09-01T10:00:00Z', archivedAt: '2026-10-01T00:00:00Z' },
+    { customerId: 'a', orderDate: '2026-09-16T10:00:00Z', archivedAt: '2026-10-01T00:00:00Z' },
+    { customerId: 'a', orderDate: '2026-09-12T10:00:00Z', archivedAt: null },
+  ];
+
+  it('müşteri başına sayı ve en son tarih (dizi sırasından bağımsız)', () => {
+    const stats = orderStatsByCustomer(orders);
+    expect(stats.get('a')).toEqual({ orderCount: 3, lastOrderDate: '2026-09-16T10:00:00Z' });
+    expect(stats.get('b')).toEqual({ orderCount: 1, lastOrderDate: '2026-09-01T10:00:00Z' });
+    expect(stats.get('yok')).toBeUndefined();
+  });
+
+  it('aktif görünüm: yalnız aktif siparişler verilince arşivli sayılmaz', () => {
+    const stats = orderStatsByCustomer(activeOrders(orders));
+    expect(stats.get('a')).toEqual({ orderCount: 2, lastOrderDate: '2026-09-12T10:00:00Z' });
+    expect(stats.get('b')).toBeUndefined();
+  });
+
+  it('mostRecentOrderDate ve filter ile aynı sonuç', () => {
+    const stats = orderStatsByCustomer(orders);
+    for (const id of ['a', 'b']) {
+      const own = orders.filter((order) => order.customerId === id);
+      expect(stats.get(id)).toEqual({ orderCount: own.length, lastOrderDate: mostRecentOrderDate(own) });
+    }
+  });
+
+  it('arşiv görünümü: tüm siparişler sayılır', () => {
+    expect(orderStatsByCustomer(orders).get('a')?.orderCount).toBe(3);
   });
 });

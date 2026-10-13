@@ -1,3 +1,4 @@
+import { memo } from 'react';
 import { Pressable, View } from 'react-native';
 
 import { AppText } from '../../../components/ui/AppText';
@@ -9,33 +10,33 @@ import { RestoreMenuButton } from './RestoreMenuButton';
 interface CustomerCardProps {
   customer: Customer;
   /**
-   * Kartın SABİT genişliği, `CustomerGrid`in `computeCardWidth`iyle
+   * Kartın SABİT genişliği, `CustomerCardRow`un `computeCardWidth`iyle
    * hesaplanır (contract §7a-4 "Tur 1a-d" madde 2). Bilerek `flexGrow`a
    * bırakılmadı — tek kartken satırın tamamını kaplama hatası oradan
    * geliyordu, bkz. `customerGridLayout.ts`in JSDoc'u.
    */
   width: number;
-  /** Bu müşterinin sipariş sayısı — `CustomerGrid` hesaplar (contract §7a). */
+  /** Bu müşterinin sipariş sayısı — `CustomersScreen` hesaplar (contract §7a). */
   orderCount: number;
   /**
-   * En son siparişin ISO tarihi, hiç siparişi yoksa `null` — `CustomerGrid`
+   * En son siparişin ISO tarihi, hiç siparişi yoksa `null` — `CustomerCardRow`
    * `mostRecentOrderDate`den geçirir (`CustomerOrdersSection`in kullandığı
    * aynı saf fonksiyon, DRY). `null` iken kart "—" basar (contract §7a:
    * "Müşterinin hiç siparişi yoksa tarih yerine '—'").
    */
   lastOrderDate: string | null;
   /** Karta dokununca (Tur 1b, contract §3: "Müşteri kartına dokunma detayı açar"). */
-  onPress: () => void;
+  onPress: (id: string) => void;
   /**
    * Arşiv görünümü (Arşiv Arama A-e): kart açılmaz (`onPress` yok sayılır),
    * altında soluk "Arşivlendi · GG.AA.YYYY", sağda ⋮ → "Arşivden Çıkar".
    */
-  onRestore?: () => void;
+  onRestore?: (id: string) => void;
 }
 
 /**
  * Tek müşteri kartı (contract §7a). Tamamı dokunulabilir — Tur 1b'de
- * `onPress` müşteri detayına yönlendiriyor (`CustomerGrid` → `CustomersScreen`
+ * `onPress` müşteri detayına yönlendiriyor (`CustomerCardRow` → `CustomersScreen`
  * → `router.push`), yönlendirme kararının kendisi bu component'in işi değil.
  *
  * **Son sipariş / sipariş sayısı gerçek veriden** (contract §7a, 1c-2d —
@@ -43,11 +44,18 @@ interface CustomerCardProps {
  * müşterinin hâli, varsayılan değil). `orderCount`/`lastOrderDate` prop
  * olarak gelir, bu component hesap yapmaz.
  */
-export function CustomerCard({ customer, width, orderCount, lastOrderDate, onPress, onRestore }: CustomerCardProps) {
+export const CustomerCard = memo(function CustomerCard({
+  customer,
+  width,
+  orderCount,
+  lastOrderDate,
+  onPress,
+  onRestore,
+}: CustomerCardProps) {
   const archived = onRestore !== undefined && customer.archivedAt !== null;
   return (
     <Pressable
-      onPress={archived ? undefined : onPress}
+      onPress={archived ? undefined : () => onPress(customer.id)}
       disabled={archived}
       className="flex-row items-center gap-3.5 rounded-[14px] border border-line-softer bg-white p-3.5"
       style={{ minHeight: 88, width }}
@@ -83,7 +91,7 @@ export function CustomerCard({ customer, width, orderCount, lastOrderDate, onPre
         </View>
       </View>
 
-      {archived && onRestore !== undefined && <RestoreMenuButton label={customer.name} onRestore={onRestore} />}
+      {archived && onRestore !== undefined && <RestoreMenuButton label={customer.name} onRestore={() => onRestore(customer.id)} />}
     </Pressable>
   );
-}
+});

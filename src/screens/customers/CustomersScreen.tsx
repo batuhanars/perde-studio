@@ -1,23 +1,30 @@
 import { useRouter } from 'expo-router';
-import { useDeferredValue, useMemo, useState } from 'react';
-import { ScrollView, View } from 'react-native';
+import { useCallback, useDeferredValue, useMemo, useState } from 'react';
+import { FlatList, type LayoutChangeEvent, type ListRenderItem, View } from 'react-native';
 
 import type { ArchiveView, DateRange } from '../../domain/archiveSearch';
 import { buildFabricLabelMap, searchArchive } from '../../domain/archiveSearch';
 import { activeCustomers, emptyCustomersMessage, isArchived } from '../../domain/customer';
-import { activeOrders } from '../../domain/order';
+import { activeOrders, orderStatsByCustomer } from '../../domain/order';
 import { useCatalogStore } from '../../store/catalogStore';
 import { useCustomerStore } from '../../store/customerStore';
 import { useMeasurementStore } from '../../store/measurementStore';
 import { unarchiveCustomer, unarchiveOrder } from '../../store/restoreFromArchive';
 import { AppText } from '../../components/ui/AppText';
-import { CustomerGrid } from './components/CustomerGrid';
+import { CustomerCardRow } from './components/CustomerCardRow';
+import { computeCardColumns, computeCardWidth, MIN_CARD_WIDTH } from './components/customerGridLayout';
 import { CustomerSearchBar } from './components/CustomerSearchBar';
 import { BackupReminderBar } from './components/BackupReminderBar';
 import { CustomersTopBar } from './components/CustomersTopBar';
 import { EmptyCustomersState } from './components/EmptyCustomersState';
 import { NewCustomerBox } from './components/NewCustomerBox';
-import { OrderResultsSection } from './components/OrderResultsSection';
+import { OrderResultRow } from './components/OrderResultRow';
+import { OrderResultsTableHeader } from './components/OrderResultsTableHeader';
+import { computeResultColumnWidths } from './components/orderTableLayout';
+import { buildCustomersListItems, CARD_GAP, type CustomersListItem, type ItemGap } from './customersListItems';
+
+/** `ItemGap` → üst boşluk sınıfı (eski `gap-3` / `gap-6`). */
+const GAP_CLASS: Record<ItemGap, string> = { none: '', item: 'pt-3', section: 'pt-6' };
 
 /**
  * Müşteri listesi ekranı (Sipariş Akışı Tur 1a/1b, contract §7a, §7a-3, §3).
@@ -38,6 +45,10 @@ import { OrderResultsSection } from './components/OrderResultsSection';
  * `CustomerGrid`in `onPressCustomer`iyle aynı imzayı (`(id: string) => void`)
  * paylaşıyor, ikinci bir yönlendirme fonksiyonu yazılmadı.
  */
+function keyOfItem(item: CustomersListItem): string {
+  return item.key;
+}
+
 export function CustomersScreen() {
   const router = useRouter();
   const [searchQuery, setSearchQuery] = useState('');
@@ -77,6 +88,21 @@ export function CustomersScreen() {
   // Kart sayacı: arşiv görünümünde müşterinin tüm siparişleri, aksi halde aktif olanlar.
   const cardOrders = useMemo(() => (archiveView ? allOrders : activeOrders(allOrders)), [archiveView, allOrders]);
 
+  // H2-d: müşteri başına sayaçlar tek geçişte; kart başına filtre yok.
+  const stats = useMemo(() => orderStatsByCustomer(cardOrders), [cardOrders]);
+
+  // H2-c: liste genişliği bir kez ölçülür; kart genişliği, sütun sayısı ve tablo sütunları ondan türer.
+  const [listWidth, setListWidth] = useState(0);
+  const contentWidth = listWidth;
+  const cardWidth = computeCardWidth(contentWidth, MIN_CARD_WIDTH, CARD_GAP);
+  const columns = computeCardColumns(contentWidth, MIN_CARD_WIDTH, CARD_GAP);
+  const resultWidths = computeResultColumnWidths(contentWidth, archiveView);
+  // İlk frame'de genişlik 0 iken hiçbir öğe çizilmez (tek sütun "sıçraması" olmaz).
+  const listItems = useMemo(
+    () => (contentWidth > 0 ? buildCustomersListItems(result, columns) : []),
+    [result, columns, contentWidth]
+  );
+
   const noFilters = deferredQuery.trim() === '' && dateRange === null;
   // Boş sonuç metni (A2b): arama/tarih varsa tek metin; arşiv/aktif müşteri yok metinleri yerinde.
   const resultEmptyMessage =
@@ -90,13 +116,67 @@ export function CustomersScreen() {
     setNewCustomerOpen(true);
   }
 
-  function goToCustomer(id: string) {
-    router.push(`/customers/${id}`);
+  const goToCustomer = useCallback((id: string) => router.push(`/customers/${id}`), [router]);
+  const goToOrder = useCallback((orderId: string) => router.push(`/orders/${orderId}/measurement`), [router]);
+  const restoreCustomer = archiveView ? unarchiveCustomer : undefined;
+  const restoreOrder = archiveView ? unarchiveOrder : undefined;
+
+  function handleListLayout(event: LayoutChangeEvent) {
+    setListWidth(event.nativeEvent.layout.width);
   }
 
-  function goToOrder(orderId: string) {
-    router.push(`/orders/${orderId}/measurement`);
-  }
+  const renderItem: ListRenderItem<CustomersListItem> = ({ item }) => {
+    switch (item.kind) {
+      case 'title':
+        return (
+          <View className={GAP_CLASS[item.gapBefore]}>
+            <AppText variant="label" className="font-sans-bold">
+              {item.text}
+            </AppText>
+          </View>
+        );
+      case 'cards':
+        return (
+          <View className={GAP_CLASS[item.gapBefore]}>
+            <CustomerCardRow
+              customers={item.customers}
+              cardWidth={cardWidth}
+              stats={stats}
+              onPressCustomer={goToCustomer}
+              onRestoreCustomer={restoreCustomer}
+            />
+          </View>
+        );
+      case 'tableHeader':
+        return (
+          <View className={GAP_CLASS[item.gapBefore]}>
+            <OrderResultsTableHeader
+              customerWidth={resultWidths.customer}
+              matchWidth={resultWidths.match}
+              archiveView={archiveView}
+              hasRows={item.hasRows}
+            />
+          </View>
+        );
+      case 'orderRow':
+        return (
+          <OrderResultRow
+            entry={item.result}
+            customerWidth={resultWidths.customer}
+            matchWidth={resultWidths.match}
+            last={item.last}
+            onPressOrder={goToOrder}
+            onRestoreOrder={restoreOrder}
+          />
+        );
+      case 'empty':
+        return (
+          <AppText variant="body" className="font-sans-medium text-[15px] text-text-muted">
+            {resultEmptyMessage}
+          </AppText>
+        );
+    }
+  };
 
   return (
     <View className="flex-1">
@@ -115,28 +195,16 @@ export function CustomersScreen() {
             dateRange={dateRange}
             onDateRangeChange={setDateRange}
           />
-          <ScrollView className="flex-1" contentContainerClassName="gap-6 px-6 pb-6 pt-1.5" keyboardShouldPersistTaps="handled">
-            {result.showCustomers && (
-              <CustomerGrid
-                customers={result.customers}
-                orders={cardOrders}
-                onPressCustomer={goToCustomer}
-                onRestoreCustomer={archiveView ? unarchiveCustomer : undefined}
-              />
-            )}
-            {result.showOrders && !result.isEmpty && (
-              <OrderResultsSection
-                results={result.orders}
-                onPressOrder={goToOrder}
-                onRestoreOrder={archiveView ? unarchiveOrder : undefined}
-              />
-            )}
-            {result.isEmpty && (
-              <AppText variant="body" className="font-sans-medium text-[15px] text-text-muted">
-                {resultEmptyMessage}
-              </AppText>
-            )}
-          </ScrollView>
+          <View className="flex-1 px-6">
+            <FlatList
+              data={listItems}
+              keyExtractor={keyOfItem}
+              renderItem={renderItem}
+              onLayout={handleListLayout}
+              contentContainerClassName="pb-6 pt-1.5"
+              keyboardShouldPersistTaps="handled"
+            />
+          </View>
         </>
       )}
 

@@ -1,4 +1,4 @@
-import { computeCardWidth } from './customerGridLayout';
+import { computeCardColumns, computeCardWidth } from './customerGridLayout';
 
 describe('computeCardWidth', () => {
   const MIN = 320;
@@ -27,5 +27,15 @@ describe('computeCardWidth', () => {
 
   it('negatif genişlikte (savunma) minCardWidth döner', () => {
     expect(computeCardWidth(-10, MIN, GAP)).toBe(MIN);
+  });
+});
+
+describe('computeCardColumns', () => {
+  it('geniş: 2, dar: 1, ölçülmemiş: 1, tam sınırda 2', () => {
+    expect(computeCardColumns(1000, 320, 12)).toBe(2);
+    expect(computeCardColumns(500, 320, 12)).toBe(1);
+    expect(computeCardColumns(0, 320, 12)).toBe(1);
+    expect(computeCardColumns(320 * 2 + 12, 320, 12)).toBe(2);
+    expect(computeCardColumns(320 * 2 + 11, 320, 12)).toBe(1);
   });
 });
