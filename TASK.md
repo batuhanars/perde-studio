@@ -2255,11 +2255,11 @@ Contract: `contracts/archive/PDF_BELGE_CONTRACT.md`. Her turda: tsc temiz · jes
 
 # Rozet düzeni + çizim kırpılması + sol menüde firma — 2026-10-13
 
-Contract: `contracts/ROZET_RAIL_CONTRACT.md`. tsc temiz · jest geçiyor · emülatörde denendi. Dev push etmez, tablete dokunmaz.
+Contract: `contracts/archive/ROZET_RAIL_CONTRACT.md`. tsc temiz · jest geçiyor · emülatörde denendi. Dev push etmez, tablete dokunmaz.
 
 - [x] R1 dört durumlu rozet (Tamamlandı · Eksik ölçü var · Ölçü alınıyor · Taslak), tek fonksiyon, üst çubuk alt satırı
 - [x] R2 pencere çiziminde viewBox kırpılması, viewBox testi
 - [x] R3 sol menü firma adı + baş harf ayardan, `shopInitials` `domain/catalog.ts`e
 - [x] Testler §3
 - [x] Emülatör §4
-- [ ] PM: SM-X210 §5
+- [x] PM: SM-X210 §5 — 4/4 (2026-10-13)

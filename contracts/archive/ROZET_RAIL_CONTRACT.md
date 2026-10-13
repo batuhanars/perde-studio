@@ -52,3 +52,11 @@ Müşteri detayında dört rozet yan yana görülebilecek veri (taslak, eksiksiz
 - R2 kök neden yalnız alt kutu değildi: üst ölçü satırındaki 11 punto `?` kutusunun da çizgisi üstten ~0,9 birim taşıyordu (`LABEL_H` 16, gereken 16,9). İkisi de türetilen ölçüye bağlandı (`LABEL_H` 17, `TOTAL_H` 17).
 - R3: "Firma adı girilmedi" metni 15 punto ile rail genişliğinde "…" ile kesiliyordu; 13 puntoya indirildi, sığıyor.
 - Emülatörde Android print yolundan (Yazdır, PDF olarak kaydet) 200 dpi raster alındı, 3 pencerelik hepsi `?` föyde kutular tam.
+
+### PM denetimi + §5 cihaz doğrulaması (2026-10-13, `7dbc724` + `b892532`, SM-X210 release APK): 4/4
+tsc temiz, jest 923/923. `orderStatusLabel`/`orderBadgeLabel`/`COMPANY_NAME` kodda kalmadı. Emülatör görüntüsü `rz-badges.png`: dört rozet ayırt ediliyor. R2'de dev üst ölçü satırındaki ikinci taşmayı da (LABEL_H 16 → türetilen 17) buldu, kabul.
+1. ✓ Kaldırmadan kurulum; veri yerinde.
+2. ✓ Fiyat Test: #5 "Eksik ölçü var" (kehribar), #6 ve #7 "Tamamlandı" (açık yeşil dolgu); Deniz #4 "Eksik ölçü var". Tablette eksiksiz açık sipariş olmadığından "Ölçü alınıyor" emülatörde görüldü (beyaz zemin, teal çerçeve).
+3. ✓ Sol menü "DP · Diamond Perde Dekorasyon" ayardan; ad "Mavi Zeytin Perde" yapılınca menü anında "MZ · Mavi Zeytin Perde"; geri alındı.
+4. ✓ #7 föyü (9 pencere, hepsi `?`) yazdırma yolundan çekildi, 200 dpi: üst, yan ve "Toplam ? cm" kutularının hiçbiri kırpık değil (pencere 3–6 bakıldı).
+Geçti; push, arşiv.
