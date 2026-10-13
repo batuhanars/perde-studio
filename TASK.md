@@ -2263,3 +2263,27 @@ Contract: `contracts/archive/ROZET_RAIL_CONTRACT.md`. tsc temiz · jest geçiyor
 - [x] Testler §3
 - [x] Emülatör §4
 - [x] PM: SM-X210 §5 — 4/4 (2026-10-13)
+
+---
+
+# Arşiv Arama (F1-10) — 2026-10-13
+
+Contract: `contracts/ARSIV_ARAMA_CONTRACT.md`. Her turda: tsc temiz · jest geçiyor · emülatörde denendi. Dev push etmez, tablete dokunmaz.
+
+## Tur A1: Saf arama + arşivden çıkarma (contract A-a, A-b, A-c, A-d, A-f, A-g)
+
+- [ ] Eşleşme (ad, telefon rakam, no tam, oda, ürün tipi, kumaş), bölüm kuralı, eşleşme metni, tarih aralığı, sıralama
+- [ ] Arşivden çıkarma: müşteri (+ aynı damgalı siparişler), sipariş (+ arşivli müşterisi)
+- [ ] Testler §3/1–7
+- [ ] Emülatör: mevcut veri açılıyor, davranış değişmedi
+
+## Tur A2: Ekran (contract A-b … A-e)
+
+- [ ] Müşteriler + Siparişler bölümleri, sipariş satırı, eşleşme metni
+- [ ] Tarih çipi (aralık, ×), Arşivdekiler çipi, ⋮ Arşivden Çıkar
+- [ ] Boş durumda arama çubuğu arşivli kayıt varken görünür
+- [ ] Emülatör §4/A2
+
+## Bitiş — PM cihazda (contract §5)
+
+- [ ] SM-X210 release APK, §5 1–6
