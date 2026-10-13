@@ -42,3 +42,9 @@ Açık siparişte Model No gir → kutuda görünür; Sipariş Notu ekle (çok s
 
 ## 6. Açık sorular: dev karar VERMEZ
 (Dev buraya yazar.)
+
+**Notlar (dev, 2026-10-13):**
+- Karar gerektiren bir şey çıkmadı.
+- Üst çubuk dar ekran çözümü: üç kutu da `clampWidth` genişliğiyle başlar, `flexShrink: 1` + `minWidth: 0` ile oranla küçülür; sağ kutu grubu `shrink`; değer `numberOfLines={1}` + "…". 1280x1600 dikey emülatör penceresinde taşma yok, ama başlık metni "Sipariş…" diye kısalıyor (kutular öncelikli). Yeni sabit eklenmedi.
+- Model No formunda Enter kaydeder (`onSubmitEditing`), tek satır alan; not formunda Enter satır ekler.
+- Emülatörde belge (PDF) yazdırma yolu denenmedi; "HTML'de yok" iddiası jest testiyle kapalı (§3/3).

@@ -5,6 +5,7 @@ import { AppText } from '../../components/ui/AppText';
 import { formatOrderDate, formatOrderNumber, type Order } from '../../domain/order';
 import { clampWidth, LAYOUT, TOUCH } from '../../theme/layout';
 import { DeliveryDateBox } from './DeliveryDateBox';
+import { ModelNoBox } from './ModelNoBox';
 
 /** Şerit yüksekliği: ölçü ekranı `TopBar`ıyla aynı (68, tasarım şeridi); tarih kutuları büyütürse uzar. */
 const TOP_BAR_HEIGHT = 68;
@@ -14,14 +15,18 @@ interface SummaryTopBarProps {
   subtitle: string;
   onBack: () => void;
   onDeliveryDateChange: (stored: string | null) => void;
+  /** Kilitli sipariş: Model No kutusu salt okunur. */
+  locked: boolean;
+  onModelNoChange: (text: string) => void;
 }
 
 /**
  * Sipariş Özeti başlığı (Ö7): geri, "Sipariş Özeti · #N", alt satır; sağda
- * Sipariş Tarihi (yalnız gösterilir, düzenlenmez) ve Teslim Tarihi (seçici).
+ * Sipariş Tarihi (yalnız gösterilir), Teslim Tarihi (seçici) ve Model No
+ * (serbest metin; kilitliyken salt okunur). Dar ekranda kutular oranla küçülür (`flexShrink`).
  * §5b: iPad'de donanım geri tuşu yok, geri düğmesi tek çıkış.
  */
-export function SummaryTopBar({ order, subtitle, onBack, onDeliveryDateChange }: SummaryTopBarProps) {
+export function SummaryTopBar({ order, subtitle, onBack, onDeliveryDateChange, locked, onModelNoChange }: SummaryTopBarProps) {
   const { width: screenWidth } = useWindowDimensions();
   const dateBoxWidth = clampWidth(screenWidth, LAYOUT.summaryDateBox);
   return (
@@ -40,8 +45,8 @@ export function SummaryTopBar({ order, subtitle, onBack, onDeliveryDateChange }:
         </AppText>
       </View>
 
-      <View className="flex-row items-end gap-3">
-        <View style={{ width: dateBoxWidth }}>
+      <View className="shrink flex-row items-end gap-3">
+        <View style={{ width: dateBoxWidth, flexShrink: 1, minWidth: 0 }}>
           <AppText variant="label" className="font-sans-bold text-[11px] tracking-[0.08em]">
             Sipariş Tarihi
           </AppText>
@@ -55,6 +60,7 @@ export function SummaryTopBar({ order, subtitle, onBack, onDeliveryDateChange }:
           </View>
         </View>
         <DeliveryDateBox value={order.deliveryDate} onChange={onDeliveryDateChange} />
+        <ModelNoBox value={order.modelNo} locked={locked} onChange={onModelNoChange} />
       </View>
     </View>
   );

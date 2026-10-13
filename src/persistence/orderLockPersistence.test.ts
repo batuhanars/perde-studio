@@ -89,6 +89,34 @@ describe('kilit kalıcılığı', () => {
   });
 });
 
+describe('model no ve sipariş notu kalıcılığı', () => {
+  it('model_no / note DB kolonlarına yazılır, yüklenir, boşalınca NULL olur', () => {
+    const db = openFile('b.db');
+    migrate(db);
+    const persister = createPersister(db, undefined, () => T0);
+    persister.flush(stateWith(order({ modelNo: 'A-12', note: 'satir1\nsatir2' })));
+    const row = db.all<{ model_no: string | null; note: string | null }>('SELECT model_no, note FROM orders')[0];
+    expect(row).toEqual({ model_no: 'A-12', note: 'satir1\nsatir2' });
+    expect(loadAll(db).orders[0]).toMatchObject({ modelNo: 'A-12', note: 'satir1\nsatir2' });
+
+    persister.flush(stateWith(order({ modelNo: null, note: null })));
+    expect(loadAll(db).orders[0]).toMatchObject({ modelNo: null, note: null });
+  });
+
+  it('yedek round-trip: model no ve not yerinde gelir', () => {
+    const live = openFile('live2.db');
+    migrate(live);
+    const state = stateWith(order({ modelNo: 'A-12', note: 'iki\nsatir' }));
+    createPersister(live, undefined, () => T0).flush(state);
+    const backupPath = path.join(tmpDir, 'yedek2.db');
+    writeBackupFile(live, backupPath, T1);
+    const target = openFile('hedef2.db');
+    migrate(target);
+    restoreFromFile(target, backupPath, T1);
+    expect(loadAll(target)).toStrictEqual(state);
+  });
+});
+
 describe('yedek: kilit', () => {
   it('kilitli sipariş yedek -> geri yükle sonrası kilitli gelir', () => {
     const live = openFile('live.db');

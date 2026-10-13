@@ -44,7 +44,7 @@ export function DeliveryDateBox({ value, onChange }: DeliveryDateBoxProps) {
   }
 
   return (
-    <View style={{ width: boxWidth }}>
+    <View style={{ width: boxWidth, flexShrink: 1, minWidth: 0 }}>
       <AppText variant="label" className="font-sans-bold text-[11px] tracking-[0.08em]">
         Teslim Tarihi
       </AppText>

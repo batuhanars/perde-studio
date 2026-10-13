@@ -2294,9 +2294,9 @@ Contract: `contracts/archive/ARSIV_ARAMA_CONTRACT.md`. Her turda: tsc temiz · j
 
 Contract: `contracts/SIPARIS_BASLIGI_CONTRACT.md`. tsc temiz · jest geçiyor · emülatörde denendi. Dev push etmez, tablete dokunmaz.
 
-- [ ] H-a `setOrderModelNo` / `setOrderNote` (kilit korumalı), kalıcılık eşlemesi doğrulandı
-- [ ] H-b üst çubukta MODEL NO kutusu + form
-- [ ] H-c SİPARİŞ NOTU kartı (+ Not Ekle / Düzenle, kilitliyken salt okunur)
-- [ ] H-d belgede yok testi
-- [ ] Testler §3, emülatör §4
+- [x] H-a `setOrderModelNo` / `setOrderNote` (kilit korumalı), kalıcılık eşlemesi doğrulandı
+- [x] H-b üst çubukta MODEL NO kutusu + form
+- [x] H-c SİPARİŞ NOTU kartı (+ Not Ekle / Düzenle, kilitliyken salt okunur)
+- [x] H-d belgede yok testi
+- [x] Testler §3, emülatör §4
 - [ ] PM: SM-X210 §5

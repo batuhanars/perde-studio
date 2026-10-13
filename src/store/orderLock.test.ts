@@ -218,3 +218,46 @@ describe('kilit açılınca eylemler geri gelir', () => {
     expect(ms().rooms).toHaveLength(roomCount + 1);
   });
 });
+
+describe('setOrderModelNo / setOrderNote (Sipariş Başlığı H-a)', () => {
+  it('kırpar, boşu null yapar, çok satırlı notu korur', () => {
+    ms().setOrderModelNo(orderId, '  A-12  ');
+    expect(order().modelNo).toBe('A-12');
+    ms().setOrderNote(orderId, ' satir1\nsatir2 ');
+    expect(order().note).toBe('satir1\nsatir2');
+
+    ms().setOrderModelNo(orderId, '   ');
+    ms().setOrderNote(orderId, '');
+    expect(order().modelNo).toBeNull();
+    expect(order().note).toBeNull();
+  });
+
+  it('değişmeyen değer no-op: sipariş referansı aynı kalır', () => {
+    ms().setOrderModelNo(orderId, 'A-12');
+    ms().setOrderNote(orderId, 'not');
+    const before = snapshot();
+    ms().setOrderModelNo(orderId, ' A-12 ');
+    ms().setOrderNote(orderId, 'not');
+    expect(snapshot()).toStrictEqual(before);
+    expect(ms().orders).toBe(before.orders);
+  });
+
+  it('kilitliyken yazmaz (state referansı aynı), kilit açılınca yazar', () => {
+    ms().setOrderModelNo(orderId, 'A-12');
+    ms().setOrderNote(orderId, 'not');
+    ms().lockOrder(orderId, T0);
+    const before = snapshot();
+    ms().setOrderModelNo(orderId, 'B-99');
+    ms().setOrderNote(orderId, 'baska');
+    ms().setOrderNote(orderId, '');
+    expect(ms().orders).toBe(before.orders);
+    expect(order().modelNo).toBe('A-12');
+    expect(order().note).toBe('not');
+
+    ms().unlockOrder(orderId);
+    ms().setOrderModelNo(orderId, 'B-99');
+    ms().setOrderNote(orderId, 'baska');
+    expect(order().modelNo).toBe('B-99');
+    expect(order().note).toBe('baska');
+  });
+});

@@ -124,6 +124,17 @@ describe('renderDocumentHtml', () => {
     expect(html).toContain('<span class="miss">?</span>');
     expect(html).not.toContain('GIZLI NOT');
   });
+
+  it('model no ve sipariş notu HTML içinde yok (teklif ve föy)', () => {
+    const data = input();
+    data.order.modelNo = 'MODEL-A12';
+    data.order.note = 'SIPARIS-NOTU-XYZ';
+    for (const kind of ['quote', 'production'] as const) {
+      const html = renderDocumentHtml(buildOrderDocument(data, kind), '');
+      expect(html).not.toContain('MODEL-A12');
+      expect(html).not.toContain('SIPARIS-NOTU-XYZ');
+    }
+  });
 });
 
 describe('escapeHtml', () => {

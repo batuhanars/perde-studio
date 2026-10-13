@@ -17,6 +17,7 @@ import { clampWidth, LAYOUT, SUMMARY_STACK_BELOW, withBottomInset } from '../../
 import { AccessoryFormBox } from './AccessoryFormBox';
 import { AccessoryGroup } from './AccessoryGroup';
 import { MoneyCard } from './MoneyCard';
+import { OrderNoteCard } from './OrderNoteCard';
 import { RoomGroupCard } from './RoomGroupCard';
 import { SummaryTopBar } from './SummaryTopBar';
 import { WarningStrip } from './WarningStrip';
@@ -49,6 +50,8 @@ export function OrderSummaryScreen({ order }: { order: Order }) {
     (state) => state.customers.find((candidate) => candidate.id === order.customerId)?.name ?? null
   );
   const setDeliveryDate = useMeasurementStore((state) => state.setDeliveryDate);
+  const setOrderModelNo = useMeasurementStore((state) => state.setOrderModelNo);
+  const setOrderNote = useMeasurementStore((state) => state.setOrderNote);
   const removeOrderItem = useMeasurementStore((state) => state.removeOrderItem);
 
   const [form, setForm] = useState<FormState>({ kind: 'closed' });
@@ -95,6 +98,7 @@ export function OrderSummaryScreen({ order }: { order: Order }) {
         onOpenMenu={(item, anchor) => setMenu({ item, anchor })}
         locked={locked}
       />
+      <OrderNoteCard note={order.note} locked={locked} onChange={(text) => setOrderNote(order.id, text)} />
     </View>
   );
 
@@ -105,6 +109,8 @@ export function OrderSummaryScreen({ order }: { order: Order }) {
         subtitle={summarySubtitle(customerName, order)}
         onBack={goBack}
         onDeliveryDateChange={(stored) => setDeliveryDate(order.id, stored)}
+        locked={locked}
+        onModelNoChange={(text) => setOrderModelNo(order.id, text)}
       />
 
       {lockedText !== null ? (

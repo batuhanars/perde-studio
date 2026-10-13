@@ -1,5 +1,6 @@
 import { isOrderLocked, nextOrderNumber, type Order, type OrderItem } from '../../domain/order';
 import { newId } from '../../lib/id';
+import { normalizeOptionalText } from '../../lib/text';
 import { deriveRooms, isOrderIdLocked } from './roomTree';
 import type { MeasurementStore, StoreContext } from './types';
 
@@ -17,6 +18,8 @@ export function createOrderActions({ set, get }: StoreContext): Pick<
   | 'setOrderDiscount'
   | 'setOrderDeposit'
   | 'setDeliveryDate'
+  | 'setOrderModelNo'
+  | 'setOrderNote'
   | 'addOrderItem'
   | 'updateOrderItem'
   | 'removeOrderItem'
@@ -130,6 +133,16 @@ export function createOrderActions({ set, get }: StoreContext): Pick<
 
     setDeliveryDate: (orderId, date) =>
       patchOrder(orderId, (order) => (order.deliveryDate === date ? order : { ...order, deliveryDate: date }), true),
+
+    setOrderModelNo: (orderId, text) => {
+      const modelNo = normalizeOptionalText(text);
+      patchOrder(orderId, (order) => (order.modelNo === modelNo ? order : { ...order, modelNo }));
+    },
+
+    setOrderNote: (orderId, text) => {
+      const note = normalizeOptionalText(text);
+      patchOrder(orderId, (order) => (order.note === note ? order : { ...order, note }));
+    },
 
     lockOrder: (orderId, now) =>
       // Zaten kilitliyse tarih değişmez (no-op); kilit açılıp yeniden kilitlenince yeni an yazılır.
