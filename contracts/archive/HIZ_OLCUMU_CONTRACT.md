@@ -103,3 +103,7 @@ Hızlı yazımda (`input text salon`, 5 tuş ardışık) Y3'te UI >80 sn dondu (
 ### 6.5 Geride kalanlar
 - Emülatörde **ölçüm satırlı (geçici) release APK** kurulu ve `base` veri seti yüklü; temiz derleme gerekirse PM ister. İndirilenler'de `perf-base.db`, `perf-y1.db`, `perf-y3.db` (+ önceki turların `ar-*.db`) duruyor. Fiziksel tablete dokunulmadı.
 - Ham loglar, ekran görüntüleri ve JSON'lar scratchpad'de `perf-` önekiyle (`perf-cold-*.json`, `perf-search-*.json`, `perf-restore-*.json`).
+
+
+## 7. PM: tablet
+Karşılaştırma bu turda yapılamadı: tablet bağlı değildi. Düzeltmeden sonra `archive/ARAMA_HIZI_CONTRACT.md` §8'de yapıldı (Y3 tablet sonuçları orada). Tur kapandı (2026-10-13).

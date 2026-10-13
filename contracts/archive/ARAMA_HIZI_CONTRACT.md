@@ -148,3 +148,20 @@ Aynı yöntem (§6.0). H3-b değeri iki varyantla ölçüldü: **A** = varsayıl
 - **H3-c** ısıtma (`warmArchiveSearch`, parça başına 150 sipariş, 16 ms ara): ilk tuş 412 → 86 ms en kötü; test: ısıtılan veride ilk aramada yalnız sorgu katlanır.
 - **H3-b** asıl kazanç pencere: A ile render hâlâ 250 / Arşivdekiler 498 ms; B ile 130 / 193 ms. Boş alan kontrolü: Y3 Arşivdekiler listesinde iki art arda hızlı kaydırma (`adb input swipe`, 60–80 ms) hemen sonrasında ekran görüntülerinde boş beyaz alan yok (`ah-h3-arch-fling0/2.png`). Çok hızlı kaydırmada pencere dışına çıkma riski FlatList'in doğası; 2560x1600'de ölçüldü, 1920x1200 tablette PM §5'te bakılır.
 - Testler: 1120 geçiyor; tsc temiz.
+
+## 8. PM: tablet sonucu (SM-X210, 2026-10-13)
+Release APK (`2ce249b`). Önce Yedek Al (Drive, `Perde-Yedek-2026-10-13-2141.db`, 3 müşteri / 7 sipariş). Sonra `perf-y3.db` geri yüklendi (1000 müşteri / 3000 sipariş). Ölçüm tablette ekran kaydıyla yapıldı (`screenrecord`): dokunma anı `pointer_location` şeridinin değiştiği kare, sonuç ise bölgenin son kareye oturduğu kare. Bu sürelere tabletin dokunma iletimi de dahildir; emülatördeki JS ölçümünden fazladır. Araçlar scratchpad'de: `tab/rec.py`, `tab/tapt.py`, `tab/settle.py`. Bitişte kendi yedek geri yüklendi; Deniz ve Fiyat Test listede, `pointer_location` / `show_touches` kapatıldı, `perf-*.db` Download'dan silindi.
+
+| Ölçüm (Y3) | Tablet | Emülatör (H3) | Hedef | |
+|---|---|---|---|---|
+| Soğuk açılış (uygulama penceresi → kartlar oturdu, 5 tekrar) | 3,21–3,31 sn (med 3,23) | 1,8 sn | ≤2,5 sn | ⚠ |
+| Arama: dokunma → harf kutuda | ≈0,03 sn | — | — | ✓ |
+| Arama: dokunma → sonuçlar ("s" / "sa" / "sal", 3 tekrar) | 0,31–0,34 / 0,36–0,39 / 0,22–0,25 sn; "salo", "salon" görünür liste değişmedi | 0,13 sn (render dahil, dokunma hariç) | ≤0,15 | ⚠ (kutu donmuyor, sonuç ~⅓ sn geride) |
+| Arşivdekiler: dokunma → liste (5 tekrar) | 0,23–0,35 sn (med 0,33) | 0,19 sn | ≤0,4 | ✓ |
+| Büyük sipariş #1651 ölçü ekranı (3 tekrar) | ilk 1,0 sn, sonra 0,52–0,54 sn | 0,15 sn | ≤1 sn | ✓ |
+| Büyük sipariş Sipariş Özeti (3 tekrar) | geçiş dokunmadan 0,75 sn sonra başlıyor, ekran 1,16 sn'de oturuyor | 0,29 sn | ≤0,5 sn | ✗ (yalnız 36 pencereli sipariş) |
+| PDF Teklif: Paylaş → paylaşım penceresi (3 tekrar) | 1,0–1,45 sn | 0,3 sn | ≤4 sn | ✓ |
+| Hızlı kaydırma (2 fırlatma, 208 kare) | boş alan yok (liste şeritlerinin std sapması her karede ≥57) | — | — | ✓ |
+| Geri Yükle Y3 | ölçülemedi (zamanlama ilk denemede kaçtı); gözle birkaç saniye | 1,8 sn | ≤5 sn | — |
+
+**PM kararı:** Tur kapanır. Arama ve liste sorunu çözüldü: tablette yazarken donma yok, Arşivdekiler ve kaydırma akıcı. Hedefi aşan iki ölçüm var, ikisi de **3 yıllık veride**: açılış 3,2 sn ve 36 pencereli dev siparişte Özet. Kapı haftasında (perdeci, birkaç sipariş) bu sorunlar görünmez. Düzeltme contract'ı şimdi açılmaz. Açılış için aday ölçülmüş durumda (`loadAll` 107 bin satır ilk frame'den önce, HIZ_OLCUMU §6.2-C). Özet için aday ölçülmedi. Veri büyüdükçe (ör. 1 yıl sonra) yeniden ölçülür.

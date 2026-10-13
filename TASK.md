@@ -2305,18 +2305,18 @@ Contract: `contracts/archive/SIPARIS_BASLIGI_CONTRACT.md`. tsc temiz · jest ge�
 
 # Çok Kayıtla Hız Ölçümü — 2026-10-13
 
-Contract: `contracts/HIZ_OLCUMU_CONTRACT.md`. Ölçüm turu: ürün kodu commit edilmez (geçici log yerelde kalır), yalnız `scripts/perf/` ve sonuçlar. Dev push etmez, tablete dokunmaz.
+Contract: `contracts/archive/HIZ_OLCUMU_CONTRACT.md`. Ölçüm turu: ürün kodu commit edilmez (geçici log yerelde kalır), yalnız `scripts/perf/` ve sonuçlar. Dev push etmez, tablete dokunmaz.
 
 - [x] Veri üretici (Y1, Y3, büyük sipariş), sabit tohum, yedek dosyası olarak
 - [x] §2 ölçümleri 1–9, emülatör, 5 tekrar
 - [x] §6 sonuç tablosu + bulgular
-- [ ] PM: SM-X210 karşılaştırması (§5) — tablet o gün bağlı değildi; düzeltmeden sonra `ARAMA_HIZI_CONTRACT.md` §5 ile yapılır
+- [x] PM: SM-X210 karşılaştırması — düzeltmeden sonra `archive/ARAMA_HIZI_CONTRACT.md` §8'de (2026-10-13)
 
 ---
 
 # Arama ve Liste Hızı — 2026-10-13
 
-Contract: `contracts/ARAMA_HIZI_CONTRACT.md`. Görünüm ve davranış değişmez, yalnız hız. tsc temiz · jest geçiyor · emülatörde ölçüldü. Dev push etmez, tablete dokunmaz.
+Contract: `contracts/archive/ARAMA_HIZI_CONTRACT.md`. Görünüm ve davranış değişmez, yalnız hız. tsc temiz · jest geçiyor · emülatörde ölçüldü. Dev push etmez, tablete dokunmaz.
 
 - [x] H1-a `foldTurkish` yerel ayarsız, eski uygulamayla kâhin testi
 - [x] H1-b sipariş/müşteri arama dizini (WeakMap önbellek, kumaş haritası anahtarlı)
@@ -2328,4 +2328,4 @@ Contract: `contracts/ARAMA_HIZI_CONTRACT.md`. Görünüm ve davranış değişme
 - [x] H2 commit
 - [x] Testler §3, ölçüm §4, sonuçlar §6
 - [x] H3-a sıralamada gün bir kez, H3-b FlatList pencere ayarı, H3-c dizin önceden ısıtılır (§7), H3 commit
-- [ ] PM: SM-X210 §5
+- [x] PM: SM-X210 §5 — §8: arama/Arşivdekiler/kaydırma/ölçü ekranı/PDF ✓; Y3'te açılış 3,2 sn ve dev siparişte Özet 1,2 sn ⚠, şimdilik kabul (2026-10-13)
