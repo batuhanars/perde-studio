@@ -2287,3 +2287,16 @@ Contract: `contracts/archive/ARSIV_ARAMA_CONTRACT.md`. Her turda: tsc temiz · j
 ## Bitiş — PM cihazda (contract §5)
 
 - [x] SM-X210 release APK, §5 1–6 — 6/6 (PM, 2026-10-13; A2b + A2c dahil)
+
+---
+
+# Sipariş Başlığı: Model No + Sipariş Notu (F1-4'ün kalanı) — 2026-10-13
+
+Contract: `contracts/SIPARIS_BASLIGI_CONTRACT.md`. tsc temiz · jest geçiyor · emülatörde denendi. Dev push etmez, tablete dokunmaz.
+
+- [ ] H-a `setOrderModelNo` / `setOrderNote` (kilit korumalı), kalıcılık eşlemesi doğrulandı
+- [ ] H-b üst çubukta MODEL NO kutusu + form
+- [ ] H-c SİPARİŞ NOTU kartı (+ Not Ekle / Düzenle, kilitliyken salt okunur)
+- [ ] H-d belgede yok testi
+- [ ] Testler §3, emülatör §4
+- [ ] PM: SM-X210 §5
