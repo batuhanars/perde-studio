@@ -97,5 +97,13 @@ Sonuç bu bölüme yazılır; geçerse push, contract arşive.
 4. Müşteri düzeyi eşleşen müşterinin siparişleri, Siparişler bölümü açıkken (başka siparişler oda/tip ile eşleştiği için) listede çıkar; metni özet.
 5. Yetim sipariş (müşteri kaydı yok) `customer: null` ile döner.
 
+**A2 notları (dev, 2026-10-13)**
+1. Android tarih seçicide ikinci pencere (bitiş günü) ilk pencerenin `onChange`i içinde hemen açılınca düşüyordu (emülatörde görüldü); `setTimeout(0)` ile bir kare sonra açılıyor. Gün seçimi sırası: başlangıç 13, bitiş 12 -> "12.10 – 13.10" (ters aralık düzeldi).
+2. Arama kutusunun placeholder'ı "İsim veya telefon ara" olarak kaldı (contract değiştirmiyor). Kutu artık oda/ürün/kumaş/no da arıyor; ipucu metni istenirse PM kararı.
+3. Boş sonuç metni: bugünkü "Eşleşen müşteri bulunamadı." korundu (A-b kuralı); sipariş/tarih aramasında da aynı metin çıkar. "Arşivde kayıt yok." yalnız arşiv görünümü + boş arama + boş tarih iken.
+4. Arşivde hiç kayıt kalmayınca (son kayıt çıkarıldı) "Arşivdekiler" çipi seçili kalmaz, görünüm "Tümü"ye döner (ekranda türetilir, `effectiveFilter`).
+5. Eşleşme/Müşteri sütunları kısalır, Sipariş no/Tarih/Durum kısalmaz (`computeResultColumnWidths`). Aşırı dar kapsayıcıda (~530dp) Durum sağdan kırpılır; mevcut `OrderTable` aynı eşikte daha erken taşıyor (sabit 624dp + özet 160). 960dp pencerede taşma yok, uzun metin "…".
+6. `CustomerGrid` artık kendi `ScrollView`ini taşımıyor; tek kaydırma `CustomersScreen`de (iki bölüm aynı kaydırmada). Müşteriler bölümü başlığı "Müşteriler · N" (label varyantı büyütüyor).
+
 ### A1 sonucu (PM denetimi, 2026-10-13, `020a21f`)
 tsc temiz, jest 948/948 (+25). Saf `searchArchive` tek giriş noktası (arşiv süzmesi içeride), `orderDay` yerel güne `deliveryDateFromPicker` ile (saat dilimi kaymıyor), `foldTurkish` dışa açıldı (kopya yok). Arşivden çıkarma `src/store/restoreFromArchive.ts`, kalıcı yazım + yedek testli. Dev notları 1–5 kabul (telefon kuralının yalnız telefon biçimli sorguda işlemesi "salon 1" yanlış eşleşmesini önlüyor; Siparişler bölümünde müşteri düzeyinde eşleşen müşterinin siparişleri A-b'ye uygun). Push edildi.

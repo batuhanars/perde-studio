@@ -1,5 +1,6 @@
 import {
   buildFabricLabelMap,
+  formatDateRangeLabel,
   isOrderInRange,
   matchOrderLevel,
   normalizeDateRange,
@@ -251,5 +252,12 @@ describe('eşleşme metni (A-c)', () => {
     expect(r.orders.find((o) => o.order.id === 'o1')!.matchText).toBe('Tül, Fon · 1 pencere');
     expect(r.orders.find((o) => o.order.id === 'o3')!.matchText).toBe('—');
     expect(run({ query: '#2' }).orders.map((o) => o.matchText)).toEqual(['Tül, Güneşlik · 2 pencere']);
+  });
+});
+
+describe('tarih çipi metni (A-d)', () => {
+  it('aynı yılda yılsız, farklı yılda yıllı', () => {
+    expect(formatDateRangeLabel({ from: '2026-10-12', to: '2026-10-13' })).toBe('12.10 – 13.10');
+    expect(formatDateRangeLabel({ from: '2025-12-30', to: '2026-01-02' })).toBe('30.12.2025 – 02.01.2026');
   });
 });

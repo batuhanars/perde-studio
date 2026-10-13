@@ -1,5 +1,5 @@
 import { useState } from 'react';
-import { type LayoutChangeEvent, ScrollView, View } from 'react-native';
+import { type LayoutChangeEvent, View } from 'react-native';
 
 import { AppText } from '../../../components/ui/AppText';
 import type { Customer } from '../../../domain/customer';
@@ -22,8 +22,6 @@ const CARD_GAP = 12;
 
 interface CustomerGridProps {
   customers: Customer[];
-  /** Filtre öncesi toplam müşteri sayısı — sıfır sonuç mesajını "hiç müşteri yok" (ayrı ekran) durumundan ayırmak için. */
-  totalCustomerCount: number;
   /**
    * TÜM siparişler (`measurementStore.orders`, stabil selector referansı —
    * contract §7c-4: burada FİLTRELENMEZ, çağıran `state.orders`ı olduğu gibi
@@ -32,6 +30,8 @@ interface CustomerGridProps {
   orders: Order[];
   /** Bir karta dokununca müşteri id'siyle çağrılır (Tur 1b, contract §3). */
   onPressCustomer: (id: string) => void;
+  /** Arşiv görünümünde verilir: kartlar açılmaz, ⋮ → "Arşivden Çıkar" (Arşiv Arama A-e). */
+  onRestoreCustomer?: (id: string) => void;
 }
 
 /**
@@ -43,27 +43,12 @@ interface CustomerGridProps {
  * BİLEREK kullanılmadı — tek kartken satırın tamamına yayılma hatası
  * oradan geliyordu (bkz. `customerGridLayout.ts`in JSDoc'u).
  *
- * **Arama/filtre sonucu boşsa** (müşteri var ama hiçbiri eşleşmiyor) sessiz
- * bir boşluk yerine kısa bir ipucu gösterilir — bu, "Henüz müşteri
- * eklenmedi" boş durumundan (`EmptyCustomersState`, sıfır müşteri) AYRI bir
- * durum: contract'ta yazılı değil ama arama özelliğinin kendi sınır durumu
- * (disiplin: "sınır durumu eksikse tamamla" — boş sonuç ekranı görmezden
- * gelinmez, aksi hâlde arama "bozuk" görünür, contract §2/4'ün ruhuyla aynı).
+ * **Boş sonuç mesajı artık ekranda** (`CustomersScreen`): iki bölüm tek
+ * kaydırma alanında durur ve "kayıt yok" metni bölümlerin ortak durumudur
+ * (Arşiv Arama A-b). Bu bileşen yalnız "Müşteriler · N" başlığı + kartlar.
  */
-export function CustomerGrid({ customers, totalCustomerCount, orders, onPressCustomer }: CustomerGridProps) {
+export function CustomerGrid({ customers, orders, onPressCustomer, onRestoreCustomer }: CustomerGridProps) {
   const [rowWidth, setRowWidth] = useState(0);
-
-  if (customers.length === 0 && totalCustomerCount > 0) {
-    return (
-      // U3: ızgaranın ilk kartının başlayacağı yer (px-6, üstten 24) — dikey
-      // ortada klavye açıkken mesaj klavyenin arkasında kalıyordu.
-      <View className="flex-1 items-center px-6 pt-6">
-        <AppText variant="body" className="font-sans-medium text-[15px] text-text-muted">
-          Eşleşen müşteri bulunamadı.
-        </AppText>
-      </View>
-    );
-  }
 
   function handleRowLayout(event: LayoutChangeEvent) {
     setRowWidth(event.nativeEvent.layout.width);
@@ -72,7 +57,10 @@ export function CustomerGrid({ customers, totalCustomerCount, orders, onPressCus
   const cardWidth = computeCardWidth(rowWidth, MIN_CARD_WIDTH, CARD_GAP);
 
   return (
-    <ScrollView className="flex-1" contentContainerClassName="px-6 pb-6 pt-1.5">
+    <View className="gap-3">
+      <AppText variant="label" className="font-sans-bold">
+        {`Müşteriler · ${customers.length}`}
+      </AppText>
       <View className="flex-row flex-wrap gap-3" onLayout={handleRowLayout}>
         {customers.map((customer) => {
           const customerOrders = orders.filter((order) => order.customerId === customer.id);
@@ -84,10 +72,11 @@ export function CustomerGrid({ customers, totalCustomerCount, orders, onPressCus
               orderCount={customerOrders.length}
               lastOrderDate={mostRecentOrderDate(customerOrders)}
               onPress={() => onPressCustomer(customer.id)}
+              onRestore={onRestoreCustomer === undefined ? undefined : () => onRestoreCustomer(customer.id)}
             />
           );
         })}
       </View>
-    </ScrollView>
+    </View>
   );
 }

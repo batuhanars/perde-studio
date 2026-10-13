@@ -2279,10 +2279,10 @@ Contract: `contracts/ARSIV_ARAMA_CONTRACT.md`. Her turda: tsc temiz · jest geç
 
 ## Tur A2: Ekran (contract A-b … A-e)
 
-- [ ] Müşteriler + Siparişler bölümleri, sipariş satırı, eşleşme metni
-- [ ] Tarih çipi (aralık, ×), Arşivdekiler çipi, ⋮ Arşivden Çıkar
-- [ ] Boş durumda arama çubuğu arşivli kayıt varken görünür
-- [ ] Emülatör §4/A2
+- [x] Müşteriler + Siparişler bölümleri, sipariş satırı, eşleşme metni
+- [x] Tarih çipi (aralık, ×), Arşivdekiler çipi, ⋮ Arşivden Çıkar
+- [x] Boş durumda arama çubuğu arşivli kayıt varken görünür
+- [x] Emülatör §4/A2
 
 ## Bitiş — PM cihazda (contract §5)
 

@@ -2,25 +2,30 @@ import { Pressable, TextInput, View } from 'react-native';
 
 import { AppText } from '../../../components/ui/AppText';
 import { MaterialIcons } from '../../../components/ui/Icon';
-import type { CustomerFilter } from '../../../domain/customer';
+import type { ArchiveView, DateRange } from '../../../domain/archiveSearch';
 import { TOUCH } from '../../../theme/layout';
+import { DateRangeChip } from './DateRangeChip';
 
 interface FilterOption {
-  value: CustomerFilter;
+  value: ArchiveView;
   label: string;
 }
 
-/** Tur 1a'da yalnız bu ikisi (contract §7a) — "Eksik ölçü" çipi çizilmez. */
+/** Tek seçimli grup (Arşiv Arama A-e): Tümü / Bu ay / Arşivdekiler. "Eksik ölçü" çipi çizilmez. */
 const FILTER_OPTIONS: FilterOption[] = [
   { value: 'all', label: 'Tümü' },
   { value: 'thisMonth', label: 'Bu ay' },
+  { value: 'archived', label: 'Arşivdekiler' },
 ];
 
 interface CustomerSearchBarProps {
   query: string;
   onQueryChange: (query: string) => void;
-  filter: CustomerFilter;
-  onFilterChange: (filter: CustomerFilter) => void;
+  filter: ArchiveView;
+  onFilterChange: (filter: ArchiveView) => void;
+  /** "Tarih" çipi (Arşiv Arama A-d): ayrı, seçili görünümü etkilemez. */
+  dateRange: DateRange | null;
+  onDateRangeChange: (range: DateRange | null) => void;
 }
 
 /**
@@ -29,7 +34,14 @@ interface CustomerSearchBarProps {
  * `domain/customer.ts`'teki `matchesCustomerSearch`te (saf fonksiyon,
  * testli); bu component yalnız girdiyi toplar.
  */
-export function CustomerSearchBar({ query, onQueryChange, filter, onFilterChange }: CustomerSearchBarProps) {
+export function CustomerSearchBar({
+  query,
+  onQueryChange,
+  filter,
+  onFilterChange,
+  dateRange,
+  onDateRangeChange,
+}: CustomerSearchBarProps) {
   return (
     <View className="gap-3 px-6 pb-3 pt-5">
       <View
@@ -49,7 +61,7 @@ export function CustomerSearchBar({ query, onQueryChange, filter, onFilterChange
         />
       </View>
 
-      <View className="flex-row gap-3">
+      <View className="flex-row flex-wrap gap-3">
         {FILTER_OPTIONS.map((option) => {
           const selected = option.value === filter;
           return (
@@ -73,6 +85,7 @@ export function CustomerSearchBar({ query, onQueryChange, filter, onFilterChange
             </Pressable>
           );
         })}
+        <DateRangeChip range={dateRange} onChange={onDateRangeChange} />
       </View>
     </View>
   );

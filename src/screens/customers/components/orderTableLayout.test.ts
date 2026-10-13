@@ -1,4 +1,4 @@
-import { computeOrderSummaryColumnWidth, ORDER_MORE_COLUMN_WIDTH, ORDER_SUMMARY_MIN_WIDTH } from './orderTableLayout';
+import { computeOrderSummaryColumnWidth, computeResultColumnWidths, ORDER_MORE_COLUMN_WIDTH, ORDER_SUMMARY_MIN_WIDTH } from './orderTableLayout';
 
 describe('ORDER_MORE_COLUMN_WIDTH', () => {
   it('⋮ sütunu 44pt dokunma hedefidir (Kalıcılık contract §6c)', () => {
@@ -35,5 +35,19 @@ describe('computeOrderSummaryColumnWidth', () => {
     // gerekçeyle doğruluyor.
     const withoutPaddingFix = 1280 - 624; // eski (hatalı) hesap
     expect(computeOrderSummaryColumnWidth(1280)).toBeLessThan(withoutPaddingFix);
+  });
+});
+
+describe('computeResultColumnWidths', () => {
+  it('ölçülmemiş ve çok dar kapsayıcıda tabanlara düşer', () => {
+    expect(computeResultColumnWidths(0, false)).toEqual({ customer: 100, match: 120 });
+    expect(computeResultColumnWidths(400, true)).toEqual({ customer: 100, match: 120 });
+  });
+
+  it('geniş kapsayıcıda kalanı müşteri %38 / eşleşme kalan olarak paylaşır; toplam satır iç genişliğine eşit', () => {
+    // 1000 - 36 - (100+130+190) = 544; müşteri round(544*0.38)=207, eşleşme 337
+    expect(computeResultColumnWidths(1000, false)).toEqual({ customer: 207, match: 337 });
+    // ⋮ sütunu 44 alır: kalan 500 -> 190 / 310
+    expect(computeResultColumnWidths(1000, true)).toEqual({ customer: 190, match: 310 });
   });
 });

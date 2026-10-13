@@ -4,6 +4,7 @@ import { AppText } from '../../../components/ui/AppText';
 import type { Customer } from '../../../domain/customer';
 import { initialsFromName } from '../../../domain/customer';
 import { formatOrderDate } from '../../../domain/order';
+import { RestoreMenuButton } from './RestoreMenuButton';
 
 interface CustomerCardProps {
   customer: Customer;
@@ -25,6 +26,11 @@ interface CustomerCardProps {
   lastOrderDate: string | null;
   /** Karta dokununca (Tur 1b, contract §3: "Müşteri kartına dokunma detayı açar"). */
   onPress: () => void;
+  /**
+   * Arşiv görünümü (Arşiv Arama A-e): kart açılmaz (`onPress` yok sayılır),
+   * altında soluk "Arşivlendi · GG.AA.YYYY", sağda ⋮ → "Arşivden Çıkar".
+   */
+  onRestore?: () => void;
 }
 
 /**
@@ -37,10 +43,12 @@ interface CustomerCardProps {
  * müşterinin hâli, varsayılan değil). `orderCount`/`lastOrderDate` prop
  * olarak gelir, bu component hesap yapmaz.
  */
-export function CustomerCard({ customer, width, orderCount, lastOrderDate, onPress }: CustomerCardProps) {
+export function CustomerCard({ customer, width, orderCount, lastOrderDate, onPress, onRestore }: CustomerCardProps) {
+  const archived = onRestore !== undefined && customer.archivedAt !== null;
   return (
     <Pressable
-      onPress={onPress}
+      onPress={archived ? undefined : onPress}
+      disabled={archived}
       className="flex-row items-center gap-3.5 rounded-[14px] border border-line-softer bg-white p-3.5"
       style={{ minHeight: 88, width }}
     >
@@ -57,6 +65,11 @@ export function CustomerCard({ customer, width, orderCount, lastOrderDate, onPre
         <AppText variant="measurement" className="text-[17px] text-text-muted" numberOfLines={1}>
           {customer.phone ?? '—'}
         </AppText>
+        {archived && customer.archivedAt !== null && (
+          <AppText variant="body" className="font-sans-medium text-[13px] text-text-label" numberOfLines={1}>
+            {`Arşivlendi · ${formatOrderDate(customer.archivedAt)}`}
+          </AppText>
+        )}
       </View>
 
       <View className="items-end gap-1.5">
@@ -69,6 +82,8 @@ export function CustomerCard({ customer, width, orderCount, lastOrderDate, onPre
           </AppText>
         </View>
       </View>
+
+      {archived && onRestore !== undefined && <RestoreMenuButton label={customer.name} onRestore={onRestore} />}
     </Pressable>
   );
 }

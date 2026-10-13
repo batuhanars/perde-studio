@@ -187,3 +187,14 @@ export function searchArchive(input: ArchiveSearchInput, now: Date = new Date())
 
   return { showCustomers, customers, showOrders, orders, isEmpty: customers.length === 0 && orders.length === 0 };
 }
+
+/**
+ * Tarih çipinin metni (A-d): "GG.AA – GG.AA"; uçlar farklı yıldaysa yıl da
+ * yazılır ("GG.AA.YYYY – GG.AA.YYYY"). Girdi `YYYY-MM-DD`.
+ */
+export function formatDateRangeLabel(range: DateRange): string {
+  const [fromYear, fromMonth, fromDay] = range.from.split('-');
+  const [toYear, toMonth, toDay] = range.to.split('-');
+  if (fromYear === toYear) return `${fromDay}.${fromMonth} – ${toDay}.${toMonth}`;
+  return `${fromDay}.${fromMonth}.${fromYear} – ${toDay}.${toMonth}.${toYear}`;
+}

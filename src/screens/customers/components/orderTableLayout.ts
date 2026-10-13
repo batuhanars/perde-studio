@@ -79,3 +79,34 @@ export function computeOrderSummaryColumnWidth(containerWidth: number): number {
   const remaining = availableWidth - FIXED_COLUMNS_WIDTH;
   return Math.max(remaining, ORDER_SUMMARY_MIN_WIDTH);
 }
+
+/**
+ * Arşiv arama sonuç satırı (Arşiv Arama A-c): Müşteri · Sipariş · Tarih ·
+ * Eşleşme · Durum (+ ⋮, yalnız arşiv görünümünde). Sipariş no, Tarih, Durum
+ * ve ⋮ sabit — dar ekranda KISALMAZ; kalan genişliği Müşteri ile Eşleşme
+ * paylaşır (Müşteri payı `RESULT_CUSTOMER_SHARE`, taban genişlikler altına
+ * inmez). `flexGrow` yok: sütunlar ölçülen kapsayıcıdan hesaplanır, aynı
+ * gerekçe (yukarıdaki üç tekrar).
+ */
+export const RESULT_NUMBER_COLUMN_WIDTH = 100;
+export const RESULT_DATE_COLUMN_WIDTH = 130;
+export const RESULT_CUSTOMER_SHARE = 0.38;
+export const RESULT_CUSTOMER_MIN_WIDTH = 100;
+export const RESULT_MATCH_MIN_WIDTH = 120;
+
+export interface ResultColumnWidths {
+  customer: number;
+  match: number;
+}
+
+export function computeResultColumnWidths(containerWidth: number, hasMoreColumn: boolean): ResultColumnWidths {
+  const fixed =
+    RESULT_NUMBER_COLUMN_WIDTH +
+    RESULT_DATE_COLUMN_WIDTH +
+    ORDER_STATUS_COLUMN_WIDTH +
+    (hasMoreColumn ? ORDER_MORE_COLUMN_WIDTH : 0);
+  const remaining = containerWidth <= 0 ? 0 : containerWidth - 2 * ORDER_ROW_HORIZONTAL_PADDING - fixed;
+  const customer = Math.max(Math.round(remaining * RESULT_CUSTOMER_SHARE), RESULT_CUSTOMER_MIN_WIDTH);
+  const match = Math.max(remaining - customer, RESULT_MATCH_MIN_WIDTH);
+  return { customer, match };
+}
