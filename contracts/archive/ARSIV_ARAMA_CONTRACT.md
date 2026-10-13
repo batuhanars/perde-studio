@@ -125,3 +125,8 @@ tsc temiz, jest 951/951. `ar-s-tul.png`: iki bölüm, satır dili `OrderTable` i
 
 ### Tur A2c (PM): arşiv görünümünde arşivli siparişler boş aramada da listelenir
 **A-e'ye ek kural:** "Arşivdekiler" seçiliyken Siparişler bölümü, metin ve tarih boş olsa da **bütün arşivli siparişleri** gösterir (metin/tarih varsa onlarla süzülür, A-a/A-d). Müşteriler bölümü arşivli müşterileri gösterir (bugünkü gibi). İkisi de 0 ise "Arşivde kayıt yok.". Sıralama A-b'deki gibi. Karar `searchArchive`'de, testli: arşiv görünümü + boş metin + tarih yok → `showOrders` true ve aktif müşterinin arşivli siparişi listede.
+
+### §5 tekrar (PM, 2026-10-13, A2c `d5cc958`, SM-X210 release APK): 6/6
+5. ✓ #7 ⋮ → Arşivle → Arşivdekiler **boş aramayla**: MÜŞTERİLER · 1 (Selin, arşiv 09.10.2026) + SİPARİŞLER · 4 (#7 "Arşivlendi · 13.10.2026", Selin'in #3, #2, #1) → #7 ⋮ → Arşivden Çıkar → SİPARİŞLER · 3; force-stop sonrası Fiyat Test'te #7 Tamamlandı.
+Diğer maddeler ilk geçişte ✓ (yukarıda). tsc temiz, jest 952/952. Geçti; push, arşiv.
+**Tablette kalan iz:** arşivli müşteri Selin (09.10, önceki testlerden; dokunulmadı).

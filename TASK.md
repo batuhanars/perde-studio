@@ -2268,7 +2268,7 @@ Contract: `contracts/archive/ROZET_RAIL_CONTRACT.md`. tsc temiz · jest geçiyor
 
 # Arşiv Arama (F1-10) — 2026-10-13
 
-Contract: `contracts/ARSIV_ARAMA_CONTRACT.md`. Her turda: tsc temiz · jest geçiyor · emülatörde denendi. Dev push etmez, tablete dokunmaz.
+Contract: `contracts/archive/ARSIV_ARAMA_CONTRACT.md`. Her turda: tsc temiz · jest geçiyor · emülatörde denendi. Dev push etmez, tablete dokunmaz.
 
 ## Tur A1: Saf arama + arşivden çıkarma (contract A-a, A-b, A-c, A-d, A-f, A-g)
 
@@ -2286,4 +2286,4 @@ Contract: `contracts/ARSIV_ARAMA_CONTRACT.md`. Her turda: tsc temiz · jest geç
 
 ## Bitiş — PM cihazda (contract §5)
 
-- [ ] SM-X210 release APK, §5 1–6
+- [x] SM-X210 release APK, §5 1–6 — 6/6 (PM, 2026-10-13; A2b + A2c dahil)
