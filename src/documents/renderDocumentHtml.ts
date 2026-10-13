@@ -128,7 +128,7 @@ function headRow(priced: boolean): string {
 function windowHtml(win: DocWindow<DocLine>, priced: boolean): string {
   return (
     `<div class="win">` +
-    `<div class="win-sketch">${win.number === null ? '' : `<div class="win-no">Pencere ${win.number}</div>`}${windowSketchSvg(win.sketch)}</div>` +
+    `<div class="win-sketch">${win.label === null ? '' : `<div class="win-no">${escapeHtml(win.label)}</div>`}${windowSketchSvg(win.sketch)}</div>` +
     `<div class="win-table"><div class="tbl">${headRow(priced)}${win.lines.map(lineHtml).join('')}</div></div>` +
     `</div>`
   );

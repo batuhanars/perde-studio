@@ -134,10 +134,10 @@ describe('buildOrderDocument', () => {
     expect(JSON.stringify(quote)).not.toContain('NOTU');
   });
 
-  it('(d) "Pencere N" yalnız odada birden çok basılan pencere varken', () => {
+  it('(d) "<Oda adı> · Pencere N" yalnız odada birden çok basılan pencere varken', () => {
     const quote = buildOrderDocument(build(), 'quote');
-    expect(quote.rooms[0].windows.map((window) => window.number)).toEqual([1, 2]);
-    expect(quote.rooms[1].windows.map((window) => window.number)).toEqual([null]);
+    expect(quote.rooms[0].windows.map((window) => window.label)).toEqual(['salon 1 · Pencere 1', 'salon 1 · Pencere 2']);
+    expect(quote.rooms[1].windows.map((window) => window.label)).toEqual([null]);
   });
 
   it('(e) etiketler: rüstik ve çok camlı pencerede cam numarası', () => {

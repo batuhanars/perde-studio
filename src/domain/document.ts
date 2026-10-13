@@ -88,8 +88,11 @@ export interface WindowSketch {
 }
 
 export interface DocWindow<L> {
-  /** "Pencere N" numarası; odada birden çok basılan pencere yoksa `null`. */
-  number: number | null;
+  /**
+   * "<Oda adı> · Pencere N" (PDF Belge D2b); odada birden çok basılan pencere
+   * yoksa `null`. Oda adı sayfa başında bağlamı taşır (oda sayfa arasında bölünebilir).
+   */
+  label: string | null;
   sketch: WindowSketch;
   lines: L[];
 }
@@ -271,7 +274,7 @@ export function buildOrderDocument(input: OrderDocumentInput, kind: DocumentKind
         subtotal += row.total ?? 0;
         return { ...docLine(layer, row, win), ...priceOf(row) };
       });
-      return { number: printed.length > 1 ? win.sortIndex + 1 : null, sketch: windowSketch(win), lines };
+      return { label: printed.length > 1 ? `${room.name} · Pencere ${win.sortIndex + 1}` : null, sketch: windowSketch(win), lines };
     });
     pricedRooms.push({ name: toTurkishUpperCase(room.name), windows, subtotal: formatMoney(subtotal) });
   }
