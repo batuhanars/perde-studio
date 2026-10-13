@@ -229,7 +229,12 @@ describe('arşiv görünümü (A-e)', () => {
   it('yalnız arşivliler: arşivli müşteri + aktif müşterinin arşivli siparişi', () => {
     const r = run({ view: 'archived' });
     expect(r.customers.map((c) => c.id)).toEqual(['c3']);
-    expect(r.showOrders).toBe(false);
+    // A2c: boş metin + tarih yok iken de arşivli siparişler listelenir (aktif müşterinin arşivli o5 dahil)
+    expect(r.showOrders).toBe(true);
+    expect(r.orders.map((o) => o.order.id)).toEqual(['o5', 'o4']);
+    expect(r.isEmpty).toBe(false);
+
+    expect(run({ view: 'archived', customers: [], orders: [] }).isEmpty).toBe(true);
 
     const s = run({ view: 'archived', query: 'salon' });
     expect(s.orders.map((o) => o.order.id)).toEqual(['o5', 'o4']);

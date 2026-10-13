@@ -148,8 +148,8 @@ export interface ArchiveSearchInput {
 /**
  * Bölüm kuralı (A-b): kaynak `view`e göre aktif ya da yalnız arşivli kayıtlar.
  * Müşteriler bölümü tarih aralığı yokken görünür (ad/telefon, "Bu ay" çipi);
- * Siparişler bölümü aralık varsa ya da en az bir sipariş sipariş düzeyinde
- * eşleştiyse görünür. `now` yalnız "Bu ay" için.
+ * Siparişler bölümü aralık varsa, arşiv görünümündeyse (A2c) ya da en az bir
+ * sipariş sipariş düzeyinde eşleştiyse görünür. `now` yalnız "Bu ay" için.
  */
 export function searchArchive(input: ArchiveSearchInput, now: Date = new Date()): ArchiveSearchResult {
   const { fabricLabels, range, view } = input;
@@ -170,7 +170,8 @@ export function searchArchive(input: ArchiveSearchInput, now: Date = new Date())
   const customerById = new Map(input.customers.map((customer) => [customer.id, customer]));
   const orderLevel = new Map(sourceOrders.map((order) => [order.id, matchOrderLevel(order, query, fabricLabels)]));
   const anyOrderLevelMatch = query !== '' && [...orderLevel.values()].some((match) => match.matched);
-  const showOrders = range !== null || anyOrderLevelMatch;
+  // A2c: arşiv görünümünde metin/tarih boşken de bütün arşivli siparişler listelenir.
+  const showOrders = wantArchived || range !== null || anyOrderLevelMatch;
 
   const orders: OrderResult[] = [];
   if (showOrders) {
