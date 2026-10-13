@@ -12,14 +12,36 @@ import { DOC_COLORS } from './documentColors';
 const SIDE = 26;
 const BODY_W = 132;
 const GAP = 1;
-const LABEL_H = 16;
 const TICK = 5;
 const BODY_H = 76;
-const TOTAL_H = 16;
-const VIEW_W = SIDE * 2 + BODY_W;
+const BOX_STROKE = 1;
+/** Kehribar `?` kutusunun oranları (`missingBox`): genişlik 1,5x, yükseklik 1,35x yazı boyu. */
+const BOX_H_RATIO = 1.35;
+const BOX_TEXT_LIFT = 0.36;
+/** Üst ölçü satırı: ölçü yazısı ⊓ çizgisinin `LABEL_BASE_GAP` üstünde, boyu `LABEL_FONT`. */
+const LABEL_FONT = 11;
+const LABEL_BASE_GAP = 5;
+/** Alt "Toplam" satırı: yazı gövde altından `TOTAL_BASELINE` aşağıda, kutu merkezi `TOTAL_BOX_LIFT` yukarıda. */
+const TOTAL_FONT = 12;
+const TOTAL_BASELINE = 13;
+const TOTAL_BOX_FONT = 11;
+const TOTAL_BOX_LIFT = 4.3;
+/**
+ * Üst ve alt bölüm yükseklikleri kutu ölçüsünden ve çizgi payından TÜRER (Rozet
+ * Rail R2): sabit sayı yazılırsa kutunun 1px kenar çizgisinin yarısı `viewBox`
+ * dışına taşıp kırpılıyordu.
+ */
+const LABEL_H = Math.ceil(LABEL_BASE_GAP + BOX_TEXT_LIFT * LABEL_FONT + (BOX_H_RATIO * LABEL_FONT) / 2 + BOX_STROKE / 2);
+const TOTAL_H = Math.ceil(
+  Math.max(
+    TOTAL_BASELINE - TOTAL_BOX_LIFT + (BOX_H_RATIO * TOTAL_BOX_FONT) / 2 + BOX_STROKE / 2,
+    TOTAL_BASELINE + TOTAL_FONT * 0.25
+  )
+);
 const VIEW_H = LABEL_H + TICK + BODY_H + TOTAL_H;
 const BODY_TOP = LABEL_H + TICK;
 const BODY_BOTTOM = BODY_TOP + BODY_H;
+const VIEW_W = SIDE * 2 + BODY_W;
 const FONT_NUM = "'Barlow Semi Condensed', 'Barlow', sans-serif";
 const FONT_TEXT = "'Barlow', sans-serif";
 
@@ -38,16 +60,16 @@ function text(
 /** Kehribar `?` kutusu: merkez (cx, cy), metin ve kutu. */
 function missingBox(cx: number, cy: number, size = 12): string {
   const w = size * 1.5;
-  const h = size * 1.35;
+  const h = size * BOX_H_RATIO;
   return (
-    `<rect x="${cx - w / 2}" y="${cy - h / 2}" width="${w}" height="${h}" rx="3" fill="${DOC_COLORS.amberBg}" stroke="${DOC_COLORS.amberBorder}" stroke-width="1"/>` +
-    text(cx, cy + size * 0.36, '?', { size, weight: 700, fill: DOC_COLORS.amberText })
+    `<rect x="${cx - w / 2}" y="${cy - h / 2}" width="${w}" height="${h}" rx="3" fill="${DOC_COLORS.amberBg}" stroke="${DOC_COLORS.amberBorder}" stroke-width="${BOX_STROKE}"/>` +
+    text(cx, cy + size * BOX_TEXT_LIFT, '?', { size, weight: 700, fill: DOC_COLORS.amberText })
   );
 }
 
 function measureText(measure: DocMeasure, cx: number, baseline: number, size: number): string {
   return measure.missing
-    ? missingBox(cx, baseline - size * 0.36, size)
+    ? missingBox(cx, baseline - size * BOX_TEXT_LIFT, size)
     : text(cx, baseline, measure.text, { size, weight: 600, fill: DOC_COLORS.text });
 }
 
@@ -107,7 +129,7 @@ export function windowSketchSvg(sketch: WindowSketch): string {
       parts.push(
         `<path data-piece="${piece.kind}" d="M${round(x)} ${BODY_TOP} V${LABEL_H} H${round(x + width)} V${BODY_TOP}" fill="none" stroke="${DOC_COLORS.text}" stroke-width="1.5"/>`
       );
-      parts.push(measureText(piece.width, round(cx), LABEL_H - 5, small ? 9 : 11));
+      parts.push(measureText(piece.width, round(cx), LABEL_H - LABEL_BASE_GAP, small ? 9 : LABEL_FONT));
       if (piece.labels.length > 0) parts.push(stackedLabels(piece.labels, round(cx), BODY_TOP + BODY_H / 2));
       x += width + GAP;
     }
@@ -118,11 +140,11 @@ export function windowSketchSvg(sketch: WindowSketch): string {
   parts.push(sideHeight(sketch.rightHeight, SIDE + BODY_W + SIDE / 2));
 
   // Altta "Toplam N cm".
-  const baseline = BODY_BOTTOM + 13;
+  const baseline = BODY_BOTTOM + TOTAL_BASELINE;
   const mid = VIEW_W / 2;
   if (sketch.overall.missing) {
     parts.push(text(mid - 12, baseline, 'Toplam', { size: 12, weight: 600, fill: DOC_COLORS.muted, anchor: 'end' }));
-    parts.push(missingBox(mid, baseline - 4.3, 11));
+    parts.push(missingBox(mid, baseline - TOTAL_BOX_LIFT, TOTAL_BOX_FONT));
     parts.push(text(mid + 12, baseline, 'cm', { size: 12, weight: 600, fill: DOC_COLORS.muted, anchor: 'start' }));
   } else {
     parts.push(text(mid, baseline, `Toplam ${sketch.overall.text} cm`, { size: 12, weight: 600, fill: DOC_COLORS.muted }));

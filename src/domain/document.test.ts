@@ -1,5 +1,5 @@
 import type { Fabric, PleatType, ShopSettings } from './catalog';
-import { buildOrderDocument, documentFileName, shopInitials, type OrderDocumentInput } from './document';
+import { buildOrderDocument, documentFileName, type OrderDocumentInput } from './document';
 import type { Order } from './order';
 import { orderMoney } from './orderSummary';
 import { formatMoney } from './pricing';
@@ -227,20 +227,5 @@ describe('buildOrderDocument', () => {
     expect(sketch.overall).toEqual({ text: '200', missing: false });
     expect(sketch.leftHeight.text).toBe('250');
     expect(sketch.rightHeight.missing).toBe(true);
-  });
-});
-
-describe('shopInitials', () => {
-  it('ilk iki kelimenin baş harfleri, Türkçe büyük harf', () => {
-    expect(shopInitials('Yıldırım Perde Dekorasyon')).toBe('YP');
-    expect(shopInitials('ışık perde')).toBe('IP');
-    expect(shopInitials('izmir perde')).toBe('İP');
-  });
-  it('tek kelime ilk iki harf; boş güvenli', () => {
-    expect(shopInitials('Zengi')).toBe('ZE');
-    expect(shopInitials('Z')).toBe('Z');
-    expect(shopInitials('')).toBe('');
-    expect(shopInitials('   ')).toBe('');
-    expect(shopInitials(null)).toBe('');
   });
 });

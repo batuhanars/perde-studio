@@ -2,7 +2,7 @@ import { useState, type ReactNode } from 'react';
 import { Pressable, View } from 'react-native';
 
 import { AppText } from '../../components/ui/AppText';
-import { shopInitials } from '../../domain/document';
+import { shopInitials } from '../../domain/catalog';
 import { useCatalogStore } from '../../store/catalogStore';
 import { TOUCH } from '../../theme/layout';
 import { AVATAR_SIZE } from '../customers/components/customerInfoLayout';

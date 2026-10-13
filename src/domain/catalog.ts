@@ -1,3 +1,4 @@
+import { toTurkishUpperCase } from '../lib/text';
 import { parseNum } from './measurement';
 import type { FabricUnit } from './types';
 
@@ -52,6 +53,18 @@ export const SHOP_SETTINGS_ID = 'shop';
 
 export function defaultShopSettings(): ShopSettings {
   return { fabricAllowanceCm: null, shopName: null, shopAddress: null, shopPhone: null };
+}
+
+/**
+ * Firma adının baş harfleri (B-d/1; Rozet Rail R3: sol menü, Ayarlar kartı ve PDF başlığı ortak kullanır): ilk iki kelimenin ilk harfleri, tek kelimeyse
+ * ilk iki harf; Türkçe büyük harf. Boş/`null` → "".
+ */
+export function shopInitials(name: string | null): string {
+  if (name === null) return '';
+  const words = name.trim().split(/\s+/).filter((word) => word !== '');
+  if (words.length === 0) return '';
+  const letters = words.length === 1 ? Array.from(words[0]).slice(0, 2) : words.slice(0, 2).map((word) => Array.from(word)[0]);
+  return toTurkishUpperCase(letters.join(''));
 }
 
 /** Türkçe büyük/küçük harf duyarsız karşılaştırma anahtarı ("İpek" = "ipek", "Işık" = "ışık"). */

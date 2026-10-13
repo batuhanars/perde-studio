@@ -5,14 +5,15 @@ import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
 import { AppText } from '../../components/ui/AppText';
 import { formatBackupAge } from '../../domain/backup';
-import { initialsFromName } from '../../domain/customer';
+import { shopInitials } from '../../domain/catalog';
+import { useCatalogStore } from '../../store/catalogStore';
 import { TOUCH, withBottomInset } from '../../theme/layout';
 import { BackupPanel } from '../backup/BackupPanel';
 import { useBackupStatus } from '../backup/useBackupStatus';
 import { activeRailItem, railNavigationTarget, RAIL_ITEMS } from './railItems';
 
-/** Demo firma adı (contract §12b, sahibi kararı 2026-10-01). */
-const COMPANY_NAME = 'Diamond Perde';
+/** Firma adı girilmemişken menü tepesinin metni (Rozet Rail R3). */
+const NO_COMPANY_TEXT = 'Firma adı girilmedi';
 
 /** Rail'in kendi TASARIM alt boşluğu (`py-5` = 20dp) — inset bunun ÜSTÜNE eklenir. */
 const RAIL_BASE_PADDING = 20;
@@ -68,8 +69,9 @@ const RAIL_WHITE = {
  * **Rail tepesi Tur 1b'de değişti** (contract §2 madde 5, sahibi kararı
  * 2026-09-15): "Ölçüm" başlığı KALKTI. Tek satırda logo yuvası (44x44,
  * `rgba(255,255,255,.14)` zemin) + firma adı, yan yana. Logo verisi henüz
- * yok — yuvanın içinde firma adının baş harfleri: `initialsFromName` (Tur 1a)
- * yeniden kullanılıyor, kopyası yazılmadı.
+ * yok — yuvanın içinde firma adının baş harfleri. **Rozet Rail R3:** ad ve baş
+ * harfler firma ayarından (`settings.shopName`, `shopInitials`); boşken yuva
+ * boş, yanında soluk "Firma adı girilmedi".
  *
  * Bu component `app/(shell)/_layout.tsx`in `AppShell`i üzerinden BİR KEZ
  * mount edilir; menü öğeleri arasında gezinirken unmount OLMAZ (vault Routing
@@ -88,6 +90,7 @@ export function AppRail() {
   const pathname = usePathname();
   const activeKey = activeRailItem(pathname);
   const insetBottom = useSafeAreaInsets().bottom;
+  const companyName = useCatalogStore((state) => state.settings.shopName);
   const [backupOpen, setBackupOpen] = useState(false);
   const backup = useBackupStatus();
   const backupLine = backup.kind === 'taken' ? `Son yedek: ${formatBackupAge(backup.days)}` : 'Henüz yedek alınmadı';
@@ -103,12 +106,18 @@ export function AppRail() {
           style={{ width: LOGO_SIZE, height: LOGO_SIZE, backgroundColor: RAIL_WHITE.logoBackground }}
         >
           <AppText variant="body" className="font-sans-bold text-[17px] text-white">
-            {initialsFromName(COMPANY_NAME)}
+            {shopInitials(companyName)}
           </AppText>
         </View>
-        <AppText variant="body" className="flex-1 font-sans-bold text-[17px] text-white" numberOfLines={1}>
-          {COMPANY_NAME}
-        </AppText>
+        {companyName === null ? (
+          <AppText variant="body" className="flex-1 font-sans-medium text-[15px]" style={{ color: RAIL_WHITE.role }} numberOfLines={1}>
+            {NO_COMPANY_TEXT}
+          </AppText>
+        ) : (
+          <AppText variant="body" className="flex-1 font-sans-bold text-[17px] text-white" numberOfLines={1}>
+            {companyName}
+          </AppText>
+        )}
       </View>
 
       <View className="mt-6 gap-1.5">

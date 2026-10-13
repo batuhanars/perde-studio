@@ -60,3 +60,73 @@ describe('windowSketchSvg', () => {
     expect(svg).toContain('>JALUZİ</text>');
   });
 });
+
+/** viewBox içinde kalma kontrolü (Rozet Rail R2): rect (çizgi yarı kalınlığı dahil) ve metin (yaklaşık kutu). */
+function overflows(svg: string): string[] {
+  const vb = svg.match(/viewBox="0 0 ([\d.]+) ([\d.]+)"/);
+  const vw = Number(vb?.[1]);
+  const vh = Number(vb?.[2]);
+  const eps = 0.001;
+  const out: string[] = [];
+  const check = (what: string, x0: number, y0: number, x1: number, y1: number) => {
+    if (x0 < -eps || y0 < -eps || x1 > vw + eps || y1 > vh + eps) out.push(`${what} [${x0}, ${y0}, ${x1}, ${y1}] / ${vw}x${vh}`);
+  };
+  for (const m of svg.matchAll(/<rect ([^>]*)\/>/g)) {
+    const a = (name: string) => Number(m[1].match(new RegExp(`${name}="([\\d.-]+)"`))?.[1] ?? 0);
+    const half = a('stroke-width') / 2;
+    check('rect', a('x') - half, a('y') - half, a('x') + a('width') + half, a('y') + a('height') + half);
+  }
+  for (const m of svg.matchAll(/<text ([^>]*)>([^<]*)<\/text>/g)) {
+    const attrs = m[1];
+    const num = (name: string) => Number(attrs.match(new RegExp(`${name}="([\\d.-]+)"`))?.[1] ?? 0);
+    const size = num('font-size');
+    const len = Array.from(m[2]).length * size * 0.6;
+    const rot = attrs.match(/translate\(([\d.-]+) ([\d.-]+)\) rotate\(-90\)/);
+    if (rot) {
+      const tx = Number(rot[1]);
+      const ty = Number(rot[2]);
+      check(`text ${m[2]}`, tx - size * 0.8, ty - len / 2, tx + size * 0.25, ty + len / 2);
+      continue;
+    }
+    const x = num('x');
+    const y = num('y');
+    const anchor = attrs.match(/text-anchor="(\w+)"/)?.[1] ?? 'start';
+    const x0 = anchor === 'middle' ? x - len / 2 : anchor === 'end' ? x - len : x;
+    check(`text ${m[2]}`, x0, y - size * 0.8, x0 + len, y + size * 0.25);
+  }
+  return out;
+}
+
+describe('windowSketchSvg viewBox (Rozet Rail R2)', () => {
+  it('boş ölçülü pencere: hiçbir kutu ya da yazı kırpılmaz', () => {
+    const svg = windowSketchSvg(
+      sketch({
+        pieces: [
+          { kind: 'wall', width: missing, weight: 1, labels: [] },
+          { kind: 'glass', width: missing, weight: 1, labels: ['STOR'] },
+          { kind: 'wall', width: missing, weight: 1, labels: [] },
+        ],
+        leftHeight: missing,
+        rightHeight: missing,
+        overall: missing,
+      })
+    );
+    expect(overflows(svg)).toEqual([]);
+  });
+
+  it('dolu ölçülü pencere kırpılmaz', () => {
+    expect(overflows(windowSketchSvg(sketch()))).toEqual([]);
+  });
+
+  it('parçasız pencere kırpılmaz', () => {
+    const svg = windowSketchSvg(
+      sketch({ pieces: [], bodyLabels: ['JALUZİ'], leftHeight: missing, rightHeight: missing, overall: missing })
+    );
+    expect(overflows(svg)).toEqual([]);
+  });
+
+  it('denetim gerçekten kırpmayı yakalar (eski sabit bölüm yüksekliği)', () => {
+    const svg = windowSketchSvg(sketch({ overall: missing })).replace(/viewBox="0 0 (\S+) (\S+)"/, (_m, w, h) => `viewBox="0 0 ${w} ${Number(h) - 2}"`);
+    expect(overflows(svg).length).toBeGreaterThan(0);
+  });
+});

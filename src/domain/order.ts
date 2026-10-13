@@ -9,10 +9,11 @@
  */
 
 import { isArchived } from './customer';
+import { roomMissing } from './missing';
 import { PRODUCT_TYPES } from './product';
 import type { FabricUnit, Room } from './types';
 
-/** Tur 1'in tanıdığı iki durum (contract §6). "Tamamlandı" ve "Eksik ölçü var" bu turda yok. */
+/** Saklanan iki durum (contract §6). "Tamamlandı" ve "Eksik ölçü var" saklanmaz, `orderBadge` türetir. */
 export type OrderStatus = 'draft' | 'measuring';
 
 /**
@@ -142,24 +143,38 @@ export function mostRecentOrderDate(orders: readonly Pick<Order, 'orderDate'>[])
   );
 }
 
-/** Durum rozetinin kullanıcıya görünen metni (contract §7b: Tur 1'in tanıdığı iki durum). */
-export function orderStatusLabel(status: OrderStatus): string {
-  return status === 'draft' ? 'Taslak' : 'Ölçü alınıyor';
+/** Rozet görünüm türü (Rozet Rail R1): dört durum, dört görünüm. */
+export type OrderBadgeTone = 'completed' | 'missing' | 'measuring' | 'draft';
+
+export interface OrderBadge {
+  label: string;
+  tone: OrderBadgeTone;
 }
 
-/** Durum rozetinin metni: kilitli sipariş "Tamamlandı" (Sipariş Kilit L-e), değilse durumdan. */
-export function orderBadgeLabel(order: Pick<Order, 'status' | 'lockedAt'>): string {
-  return order.lockedAt === null ? orderStatusLabel(order.status) : 'Tamamlandı';
+/**
+ * Sipariş durum rozeti (Rozet Rail R1) — metin ve görünüm TEK yerden. Öncelik
+ * yukarıdan aşağı, ilk tutan kazanır: kilitli → "Tamamlandı"; kilitsiz ve
+ * eksik ölçü > 0 → "Eksik ölçü var" (`roomMissing` toplamı, eksik ölçü
+ * şeridiyle aynı sayı); `measuring` → "Ölçü alınıyor"; `draft` → "Taslak".
+ * Fiyat eksikliği rozeti etkilemez (rozet ölçü durumudur).
+ */
+export function orderBadge(order: Pick<Order, 'status' | 'lockedAt' | 'rooms'>): OrderBadge {
+  if (isOrderLocked(order)) return { label: 'Tamamlandı', tone: 'completed' };
+  const missing = order.rooms.reduce((sum, room) => sum + roomMissing(room).measurements, 0);
+  if (missing > 0) return { label: 'Eksik ölçü var', tone: 'missing' };
+  return order.status === 'draft'
+    ? { label: 'Taslak', tone: 'draft' }
+    : { label: 'Ölçü alınıyor', tone: 'measuring' };
 }
 
 /**
  * Ölçü ekranı üst çubuğunun alt satırı: "Sipariş #N · <durum> · <oda adı>".
- * Durum metni rozetle aynı (`orderBadgeLabel`: kilitliyse "Tamamlandı"); sipariş
+ * Durum metni rozetle aynı (`orderBadge`: kilitliyse "Tamamlandı", eksik ölçüde "Eksik ölçü var"); sipariş
  * yoksa yalnız "Ölçü alınıyor", oda seçili değilse oda adı eki düşer.
  */
 export function measurementSubtitle(order: Order | null, roomName: string | null): string {
   if (order === null) return 'Ölçü alınıyor';
-  const base = `Sipariş ${formatOrderNumber(order.number)} · ${orderBadgeLabel(order)}`;
+  const base = `Sipariş ${formatOrderNumber(order.number)} · ${orderBadge(order).label}`;
   return roomName === null ? base : `${base} · ${roomName}`;
 }
 

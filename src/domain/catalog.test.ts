@@ -3,6 +3,7 @@ import {
   buildFabricInput,
   catalogSummary,
   emptyCatalogMessage,
+  shopInitials,
   fabricColumns,
   fabricLabel,
   fabricUnitLabel,
@@ -301,5 +302,20 @@ describe('marka/model gruplaması büyük/küçük harf duyarsız (Küçük Tur 
     expect(sameName(' Tac', 'TAC ')).toBe(true);
     expect(sameName('İpek', 'ipek')).toBe(true);
     expect(sameName('Tac', 'Taç')).toBe(false);
+  });
+});
+
+describe('shopInitials', () => {
+  it('ilk iki kelimenin baş harfleri, Türkçe büyük harf', () => {
+    expect(shopInitials('Yıldırım Perde Dekorasyon')).toBe('YP');
+    expect(shopInitials('ışık perde')).toBe('IP');
+    expect(shopInitials('izmir perde')).toBe('İP');
+  });
+  it('tek kelime ilk iki harf; boş güvenli', () => {
+    expect(shopInitials('Zengi')).toBe('ZE');
+    expect(shopInitials('Z')).toBe('Z');
+    expect(shopInitials('')).toBe('');
+    expect(shopInitials('   ')).toBe('');
+    expect(shopInitials(null)).toBe('');
   });
 });

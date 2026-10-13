@@ -5,8 +5,7 @@ import {
   measurementSubtitle,
   mostRecentOrderDate,
   nextOrderNumber,
-  orderBadgeLabel,
-  orderStatusLabel,
+  orderBadge,
   orderSummary,
   type Order,
 } from './order';
@@ -119,31 +118,53 @@ describe('mostRecentOrderDate', () => {
   });
 });
 
-describe('orderStatusLabel', () => {
-  it('draft için "Taslak" döner', () => {
-    expect(orderStatusLabel('draft')).toBe('Taslak');
+describe('orderBadge (Rozet Rail R1)', () => {
+  const emptyRoom = (windows: Window[]): Room => ({ id: 'r', name: 'Oda', sortIndex: 0, windows } as unknown as Room);
+  const win = (leftHeight: number | null): Window =>
+    ({ id: 'w', widthSegments: [], leftHeight, rightHeight: 250, productLayers: [] } as unknown as Window);
+  const complete = [emptyRoom([win(250)])];
+  const incomplete = [emptyRoom([win(null)])];
+  const lockedAt = '2026-10-12T10:00:00.000Z';
+
+  it('draft: Taslak (gri)', () => {
+    expect(orderBadge({ status: 'draft', lockedAt: null, rooms: complete })).toEqual({ label: 'Taslak', tone: 'draft' });
   });
 
-  it('measuring için "Ölçü alınıyor" döner', () => {
-    expect(orderStatusLabel('measuring')).toBe('Ölçü alınıyor');
-  });
-});
-
-describe('orderBadgeLabel (Sipariş Kilit L-e)', () => {
-  it('açık siparişte bugünkü metin: draft Taslak, measuring Ölçü alınıyor', () => {
-    expect(orderBadgeLabel({ status: 'draft', lockedAt: null })).toBe('Taslak');
-    expect(orderBadgeLabel({ status: 'measuring', lockedAt: null })).toBe('Ölçü alınıyor');
+  it('measuring ve eksik yok: Ölçü alınıyor', () => {
+    expect(orderBadge({ status: 'measuring', lockedAt: null, rooms: complete })).toEqual({
+      label: 'Ölçü alınıyor',
+      tone: 'measuring',
+    });
   });
 
-  it('kilitli siparişte durumdan bağımsız "Tamamlandı"', () => {
-    const lockedAt = '2026-10-12T10:00:00.000Z';
-    expect(orderBadgeLabel({ status: 'draft', lockedAt })).toBe('Tamamlandı');
-    expect(orderBadgeLabel({ status: 'measuring', lockedAt })).toBe('Tamamlandı');
+  it('kilitsiz ve eksik ölçü var: Eksik ölçü var (durumdan bağımsız)', () => {
+    expect(orderBadge({ status: 'measuring', lockedAt: null, rooms: incomplete })).toEqual({
+      label: 'Eksik ölçü var',
+      tone: 'missing',
+    });
+    expect(orderBadge({ status: 'draft', lockedAt: null, rooms: incomplete }).tone).toBe('missing');
+  });
+
+  it('kilitli her durumda Tamamlandı, eksik ölçü olsa bile', () => {
+    expect(orderBadge({ status: 'draft', lockedAt, rooms: complete })).toEqual({ label: 'Tamamlandı', tone: 'completed' });
+    expect(orderBadge({ status: 'measuring', lockedAt, rooms: incomplete }).label).toBe('Tamamlandı');
+  });
+
+  it('fiyat eksikliği rozeti etkilemez', () => {
+    const priced = [
+      emptyRoom([
+        {
+          ...win(250),
+          productLayers: [{ type: 'tul', pricing: { quantity: null, unitPrice: null } }],
+        } as unknown as Window,
+      ]),
+    ];
+    expect(orderBadge({ status: 'measuring', lockedAt: null, rooms: priced }).tone).toBe('measuring');
   });
 });
 
 describe('measurementSubtitle (üst çubuk alt satırı)', () => {
-  const base = { number: 6, status: 'measuring' as const, lockedAt: null } as Order;
+  const base = { number: 6, status: 'measuring' as const, lockedAt: null, rooms: [] } as unknown as Order;
   const locked = { ...base, lockedAt: '2026-10-12T10:00:00.000Z' } as Order;
 
   it('açık sipariş: durum metni + oda adı', () => {
@@ -153,6 +174,12 @@ describe('measurementSubtitle (üst çubuk alt satırı)', () => {
 
   it('kilitli sipariş: rozetle aynı "Tamamlandı"', () => {
     expect(measurementSubtitle(locked, 'Oda 1')).toBe('Sipariş #6 · Tamamlandı · Oda 1');
+  });
+
+  it('eksik ölçülü açık sipariş: rozetle aynı "Eksik ölçü var"', () => {
+    const room = { windows: [{ widthSegments: [], leftHeight: null, rightHeight: 250, productLayers: [] }] };
+    const missingOrder = { ...base, rooms: [room] } as unknown as Order;
+    expect(measurementSubtitle(missingOrder, 'Oda 1')).toBe('Sipariş #6 · Eksik ölçü var · Oda 1');
   });
 
   it('sipariş yoksa "Ölçü alınıyor"', () => {
