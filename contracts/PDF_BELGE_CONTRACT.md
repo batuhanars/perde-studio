@@ -1,0 +1,128 @@
+# Müşteri Teklifi + İmalat Föyü (F1-9) — Contract
+
+**Tarih:** 2026-10-13 · **PM:** Opus · **Dev:** Sonnet
+**Kaynaklar:** isterler §3 F1-8 ("Belge üretimi kilitli sipariş üzerinden") ve F1-9 ("İki PDF, aynı veriden iki şablon · Müşteri Teklifi fiyatlı, iskonto dahil · İmalat Föyü fiyat YOK · çok sayfalı belge · föyde kalem sayısı düşmeyecek, sadece fiyat sütunu kalkacak"), isterler "PDF kararı" (`expo-print`, HTML şablon → PDF, cihazda, offline; Faz 1'de mail yok, paylaşım sayfası yeter), ekran haritası 2026-09-15 (firma adı + logo tablette, PDF'e basılır), tasarım `design/dc/Perde Cikti Ekranlari.dc.html` bölüm "BELGE ÖNİZLEME" + "TEKLİF / FÖY İÇERİĞİ" (değerler oradan), tasarım promptu madde 8 (çok sayfa), 9 (föyde kalem düşmesin), 10 (eksik ölçü `?` bilinçli karar).
+
+**Sahibi kararları (2026-10-13):**
+1. **Firma bilgisi:** Ayarlar'a "Firma Bilgileri" kartı, **ad + adres + telefon**. **Logo bu turda YOK** (perdeci dosyayı verince ayrı küçük tur); başlıkta logo yerine firma adının baş harfleri.
+2. **Çıktı yolu: Paylaş + Yazdır.** Uygulama içi önizleme ekranı YOK, WebView paketi YOK.
+3. **Yalnız kilitli siparişten** belge (isterler F1-8 aynen).
+4. **Notlar hiçbir belgeye basılmaz** (pencere, parça, ürün, sipariş notu — hiçbiri).
+
+İki tur: **D1** firma bilgileri (veri + Ayarlar kartı) → **D2** belge (model + HTML + PDF + düğmeler). Her turda `npx tsc --noEmit` temiz · `npx jest` tamamı geçiyor · emülatörde denendi. **Dev push etmez, tablete dokunmaz.** Satır sonlarını koru; ham kontrol karakteri yazma.
+
+---
+
+## 1. Bu iş ne, ne değil
+**Var:** Firma Bilgileri kartı · kilitli siparişte "Müşteri Teklifi" ve "İmalat Föyü" düğmeleri · her biri için Paylaş (PDF dosyası, sistem paylaşım sayfası) ve Yazdır (sistem yazdırma penceresi) · A4 dikey, çok sayfalı, gömülü yazı tipli, internetsiz çalışan PDF.
+**Yok:** logo · uygulama içi önizleme · mail gönderimi (Faz 2) · sözleşme/imza (Faz 3) · notlar · sayfa numarası (B-i) · arşiv arama ve "eski siparişten yeniden üret" ekranı (F1-10; bu turun belgesi zaten her an aynı veriden yeniden üretilir) · model no / KDV / yuvarlama (kural 4) · personel.
+
+## 2. Kararlar: KİLİTLİ
+
+**B-a. Firma bilgisi (D1).** `ShopSettings`'e `shopName`, `shopAddress`, `shopPhone: string | null` eklenir. Saklarken `normalizeOptionalText` (kırp, boş → `null`; `""` saklanmaz). Store: `catalogStore`'da tek eylem `setShopInfo({ name, address, phone })` (pay ayarının yazıldığı yolla aynı; kalıcı yazım store farkından).
+- **Ayarlar ekranı:** mevcut iki kartın yanına üçüncü kart **"Firma Bilgileri"**. Kartta üç satır (Firma adı / Adres / Telefon), boş değer "—". "Düzenle" → mevcut `FormModal` deseniyle üç alan: Firma adı, Adres (çok satırlı), Telefon (`phone-pad`); `useFieldChain` ile "İleri"; Kaydet / Vazgeç. Ayar ekranında **hiçbir alan zorunlu değil** (zorunluluk belgede, B-f).
+- Kartlar dar ekranda alt alta iner (flex-wrap ya da `SUMMARY_STACK_BELOW` benzeri mevcut eşik; piksel sabiti yok, kural 7). Dev seçtiğini notlara yazar.
+- Karttaki kısa açıklama: "Teklif ve imalat föyünün başlığına basılır."
+
+**B-b. Kilit şartı ve düğmelerin yeri (D2).** Sipariş Özeti tutar kartında (`MoneyCard`), kilit düğmesinin bulunduğu alanda:
+- **Kilitliyken:** üstte iki düğme yan yana (dar kartta alt alta) **"Müşteri Teklifi"** ve **"İmalat Föyü"** (ikincil stil: beyaz zemin, `primary-border`, `primary-dark` yazı), altında bugünkü "Siparişi Düzenlemeye Aç".
+- **Kilitsizken:** belge düğmesi çizilmez; "Siparişi Kilitle"nin altında soluk küçük metin **"Belge için siparişi kilitleyin."** Pasif (gri) düğme çizilmez.
+- Düğmeler yeni bir bileşende (`src/screens/summary/DocumentButtons.tsx`), `MoneyCard` yalnız yerleştirir.
+
+**B-c. Paylaş / Yazdır (D2).** Belge düğmesine dokununca mevcut `ActionMenu` iki satırla açılır: **"Paylaş"**, **"Yazdır"** (ikonlar `Icon` setinde varsa onlar; yoksa mevcut desenle eklenir, dev notlara yazar).
+- **Paylaş:** `Print.printToFileAsync({ html, width: 595, height: 842 })` → üretilen dosya cache dizininde **`Teklif-<no>.pdf`** / **`Imalat-Foyu-<no>.pdf`** adına taşınır (aynı ad varsa üzerine yazılır; ASCII, müşteri adı dosya adına girmez) → `Sharing.shareAsync(uri, { mimeType: 'application/pdf', UTI: 'com.adobe.pdf', dialogTitle: <belge adı> })`.
+- **Yazdır:** `Print.printAsync({ html })` (sistem penceresi; "PDF olarak kaydet" de orada).
+- Hazırlanırken basılan düğmenin metni "Hazırlanıyor…" olur, iki belge düğmesi de dokunulamaz (çift üretim yok). Bitince ya da hata olunca geri döner.
+- Hata: `Alert` "Belge hazırlanamadı" + kısa metin. Kullanıcının paylaşım/yazdırma penceresini kapatması hata DEĞİLDİR, uyarı çıkmaz. `Sharing.isAvailableAsync()` `false` ise `Alert` "Bu cihazda paylaşım kullanılamıyor."
+
+**B-d. Belge içeriği (D2).** İki belge **aynı görünüm modelinden** çıkar; fark yalnız fiyat alanlarının varlığı. Tasarımdaki düzen (dc.html "TEKLİF / FÖY İÇERİĞİ"):
+1. **Başlık (yalnız ilk sayfa):** solda baş harf kutusu (teal zemin, beyaz) + firma adı + altında adres ve telefon (boşsa o satır yok). Sağda belge adı büyük harf ("MÜŞTERİ TEKLİFİ" / "İMALAT FÖYÜ"), "Sipariş #N" (`formatOrderNumber`), tarih = **kilit tarihi** `GG.AA.YYYY` (`lockedAt`'ten; üretim anı DEĞİL: aynı sipariş yarın yeniden üretilince aynı tarih çıksın). Alt çizgi teal 2px.
+   - **Baş harfler:** firma adının ilk iki kelimesinin ilk harfleri, Türkçe büyük harf (`toTurkishUpperCase`); tek kelimeyse ilk iki harfi. Saf fonksiyon, testli.
+2. **Müşteri satırı:** solda "MÜŞTERİ" etiketi, ad, adres, telefon (boşsa satır yok). Sağda "TESLİM" etiketi, teslim tarihi (`formatDeliveryDate`, boş "—"), altında "N oda · N pencere" (siparişin tamamı, özet ekranındaki sayımla aynı).
+3. **Oda blokları:** ölçü ekranı sırasıyla (oda → pencere → katman). **Ürünü olmayan pencere ve oda basılmaz** (özet ekranıyla aynı kural). Oda başlığı: oda adı büyük harf + ince çizgi + (yalnız teklifte) oda ara toplamı. Odada basılan pencere birden çoksa her pencerenin üstünde "Pencere N" (`sortIndex + 1`, ölçü ekranıyla aynı numara); tek pencereyse yazılmaz.
+4. **Pencere bloğu:** solda pencere çizimi (B-e), sağda ürün tablosu. Sütunlar: **Tür · Kumaş · Ölçü · Miktar** ve yalnız teklifte **Birim · Tutar**.
+   - **Tür:** `productLayerLabels` etiketi; rüstikli fon "Sol Fon · Rüstik"; pencerede birden çok cam varsa mekanik "Stor 1 · Cam 2" (`glassOrdinal`). Rozet renkleri `src/theme/chipColors.ts`'ten; yeni renk uydurulmaz.
+   - **Kumaş:** `fabricLabel`, seçilmemişse "—"; pile varsa sonuna " · <pile adı>".
+   - **Ölçü:** fon ve mekanik `G × Y`, boş değer **kehribar `?`** (eksik ölçü; tasarım promptu madde 10'un kararı: teklifte de basılır, teyit belgesidir). Tül ve güneşlik: genişlik `effectiveWidth`, yükseklik kendi değeri; boşları **"—"** (isteğe bağlı ölçü, eksik sayılmaz; kehribar değil).
+   - **Miktar:** `formatQuantity` (boş "—"). **Birim:** `formatMoneyAmount` (boş "—"). **Tutar:** `formatMoney` (boş "—").
+5. **Aksesuar bloğu:** yalnız sipariş kalemi varsa. Başlık "AKSESUAR" + (teklifte) aksesuar ara toplamı. Sütunlar: **Ürün · Miktar** (+ teklifte **Birim · Tutar**). Miktar sayı + birim (`fabricUnitLabel`), boş "—".
+6. **Tutar kutusu (yalnız teklif):** sağa yaslı, `MoneyCard`'ın satırlarıyla **birebir aynı sıra ve etiket**: Liste Toplamı · İskonto · Anlaşılan Tutar · Aksesuar (iskonto dışı) · Genel Toplam · Alınan Kapora · Kalan. Değerler `orderMoney`'den; iskonto ve kapora `null` ise "—", iskonto "−X TL" (özet ekranındaki biçim). Genel Toplam ve Kalan vurgulu. Fiyatı eksik satır (ürün + kalem) varsa kutunun altında kehribar tek satır: **"N satırın fiyatı eksik; toplama dahil değil."**
+7. **Föy:** başlık, müşteri, oda/pencere/çizim, tablo ve aksesuar **aynı**; fiyat sütunları, oda/aksesuar ara toplamları, tutar kutusu, eksik fiyat satırı **yok**. **Föydeki ürün satırı + kalem sayısı teklifinkine eşittir** (isterler F1-9). Fiyat föy HTML'ine `display:none` ile de girmez: **HTML'de hiç yoktur** (PDF'te gizli metin seçilip okunabilir).
+8. **Notlar** hiçbir belgede yok (sahibi kararı 4).
+
+**B-e. Pencere çizimi (D2).** Saf fonksiyon, pencereden **satır içi SVG** dizgesi üretir (Skia DEĞİL; tuval bileşenleri kullanılmaz). Ölçüler `viewBox` içinde; belgedeki genişliği CSS oranıyla (tasarımda çizim ≈ tablo genişliğinin %25'i).
+- Gövde dikdörtgeni; üstte her genişlik parçası için ⊓ işareti ve üstünde ölçüsü. Parça oranları **mevcut `segmentDisplayWeights`** ile (boş ölçüyü o zaten ele alıyor; ikinci bir ağırlık hesabı yazılmaz).
+- Cam parçalar açık teal zemin (`#EAF4F3`, kenar `#0E7C73`), duvar parçalar beyaz.
+- Sol yükseklik solda, sağ yükseklik sağda (dikey yazı ya da yan etiket; dev tasarıma en yakını seçer).
+- Mekanik ürünlerin kısa büyük harf adı (STOR / JALUZİ / PLİSE) bağlı oldukları camın içinde; aynı camda birden çoksa alt alta. Tül, fon, güneşlik çizilmez (tabloda var).
+- Boş ölçü: kehribar `?` (metin `#C97708`, zemin `#FDF0DA`, kenar `#E79B23`).
+- Altında "Toplam N cm" (`totalWidth`; boşsa "Toplam ? cm" kehribar).
+- Parçasız pencere patlamaz: boş gövde + "Toplam ? cm".
+
+**B-f. Firma adı boşsa (D2).** Belge düğmesine dokununca menü açılmaz, `Alert`: başlık **"Firma adı eksik"**, metin **"Belgenin başlığı için Ayarlar'dan firma adını girin."**, düğmeler "Vazgeç" / **"Ayarlar'a Git"** (`/settings`). Adres ve telefon boşsa engel yok.
+
+**B-g. Yazı tipi: gömülü, internetsiz (D2).** Barlow (400, 600, 700) ve Barlow Semi Condensed (600, 700, yalnız rakamlarda; tasarımdaki gibi) **base64 `@font-face`** olarak HTML'e gömülür. Kaynak: uygulamanın zaten paketlediği `@expo-google-fonts` modülleri (`expo-asset` ile yerel dosya → base64). **Google Fonts linki ve herhangi bir dış URL YASAK** (sahada internet yok). Base64 bir kez yüklenip modül içinde önbelleğe alınır. Yükleme başarısız olursa belge sistem sans-serif ile **yine üretilir** (`console.warn`), kullanıcı durdurulmaz.
+
+**B-h. Renkler.** Tasarım değerleri (dc.html): teal `#0E7C73`, koyu `#0B5D56`, metin `#14201F`, ikincil `#3A4C4D`, soluk `#6C7B7D`, etiket `#8B999B`, çizgi `#E3E9E9`, tablo başlık zemini dc.html'deki `headRowStyle` değeri. HTML şablonunda tek bir sabit nesnede toplanır; ekran token'larıyla aynı değerse `theme`'den okunur, kopya renk yazılmaz.
+
+**B-i. Sayfa düzeni.** A4 dikey (595 × 842 pt), kenar boşluğu `@page { margin: … }` ile (dev Android'de ölçer, notlara yazar). **Pencere bloğu sayfa arasında bölünmez** (`break-inside: avoid`); oda başlığı bir sonraki satırından ayrılmaz (`break-after: avoid`); tutar kutusu bölünmez. Firma başlığı yalnız ilk sayfada. **Sayfa numarası yok** (Android WebView / iOS WKWebView'da `@page` kenar kutuları tutarsız; cihazda 2+ sayfa görülür, gerekirse ayrı tur).
+
+**B-j. Mimari ve dosyalar.** Ekran compose eder, iş saf fonksiyonlarda:
+- `src/domain/document.ts` (saf): `buildOrderDocument(input, kind)` → `OrderDocument` görünüm modeli, `kind: 'quote' | 'production'`. Bütün metinler hazır biçimli gelir. **Föy modelinde fiyat alanı tip düzeyinde yoktur** (ayrık birleşim ya da `prices: null`; dev seçer, notlara yazar).
+  - **DRY:** ürün satırı bilgisi (etiket, kumaş, pile, miktar, birim fiyat, tutar) bugün `orderSummaryRows` içinde kuruluyor. Tek satırı kuran kısım `summaryRow(...)` olarak dışarı alınır; hem özet hem belge onu kullanır. İkinci bir kopya yazılmaz. Özet ekranının davranışı değişmez (mevcut testler geçer).
+- `src/documents/windowSketch.ts` (saf): B-e, SVG dizgesi.
+- `src/documents/renderDocumentHtml.ts` (saf): `OrderDocument` + font CSS → HTML. **Kullanıcı metninin tamamı `escapeHtml`'den geçer** (firma, müşteri adı/adres/telefon, oda adı, kumaş, pile, aksesuar adı). `escapeHtml` testli.
+- `src/documents/documentFonts.ts` (yan etkili): B-g.
+- `src/documents/exportDocument.ts` (yan etkili): `shareOrderDocument`, `printOrderDocument` (B-c).
+- `src/screens/summary/DocumentButtons.tsx`, `src/screens/settings/ShopInfoCard.tsx` (+ form kutusu).
+- Belge store'a yazmaz; hiçbir şey saklanmaz (PDF dosyası yalnız cache'te, paylaşım için).
+
+**B-k. Yeni paket: `expo-print`** (SDK 54'ün sürümü; `npx expo install expo-print`'in seçtiği). **Kurulum tuzağı:** `npx expo install` ERESOLVE ile düşerse expo'nun seçtiği sürümle `npm install expo-print@<sürüm> --force`. **`--legacy-peer-deps` YASAK** (lockfile'dan `expo-linking`'i siliyor). Kurulumdan sonra lockfile farkı kontrol edilir; yalnız beklenen paketler değişmeli. `expo-asset` doğrudan bağımlılık değilse aynı yolla eklenir. Native modül: emülatörde yeni derleme gerekir.
+
+## 3. Şema: migration v6 (D1)
+```sql
+ALTER TABLE shop_settings ADD COLUMN shop_name TEXT;
+ALTER TABLE shop_settings ADD COLUMN shop_address TEXT;
+ALTER TABLE shop_settings ADD COLUMN shop_phone TEXT;
+```
+`NOT NULL` / `DEFAULT ''` YOK. `rows.ts` (kolon listesi, `settingsToRow`, `rowToSettings`), `loadAll`, persister farkı, yedek: yeni kolonlar. v5 yedeği v6'ya geri yüklenir (firma bilgisi `NULL`). `defaultShopSettings()` üç alanı `null` döner.
+
+## 4. Testler (zorunlu)
+**D1**
+1. Migration v5 → v6 ve v1 → v6 zinciri: siparişler, ölçüler, fiyat, iskonto/kapora/kalem, kilit, pay ayarı yerinde; yeni kolonlar `NULL`.
+2. Yedek round-trip firma bilgisiyle; v5 yedeği v6'ya `null` firma bilgisiyle açılır.
+3. `setShopInfo`: kırpma, boş → `null`, pay ayarına dokunmaz, kalıcı yazım üretir.
+
+**D2**
+4. `buildOrderDocument`: (a) teklif ve föyde ürün satırı + kalem sayısı eşit; (b) föy modelinde fiyat yok; (c) ürünsüz pencere ve oda düşer; (d) "Pencere N" yalnız odada birden çok basılan pencere varken; (e) "Sol Fon · Rüstik", "Stor 1 · Cam 2" etiketleri; (f) ölçü metni: fon/mekanik boşta `?` (eksik işaretli), tül/güneşlik boşta "—"; (g) tutar satırları `orderMoney` ile aynı, iskonto/kapora `null` → "—"; (h) eksik fiyat satırı sayısı doğru, yoksa satır yok; (i) tarih `lockedAt`'ten; teslim boş → "—".
+5. `renderDocumentHtml`: föy HTML'inde "TL" geçmez ve fixture'daki hiçbir birim fiyat/tutar dizgesi geçmez; teklifte geçer. Müşteri adı `<b>&"` kaçışlı basılır. HTML'de `fonts.googleapis`, `<link` ve `src="http` yok.
+6. `windowSketch`: parça sayısı kadar ⊓; boş ölçüde `?` + kehribar renk; mekanik etiketi bağlı olduğu camda; parçasız pencere patlamaz.
+7. Baş harf fonksiyonu: "Yıldırım Perde Dekorasyon" → "YP", "ışık perde" → "IP", tek kelime "Zengi" → "ZE", boş/null güvenli.
+8. `summaryRow` çıkarıldıktan sonra mevcut özet testleri değişmeden geçer.
+
+## 5. Turlar
+
+### Tur D1: Firma bilgileri
+§3 · B-a · testler 1–3. Emülatör: v5 verili uygulama v6'ya açılır, veri yerinde; Ayarlar'da üç kart; Firma Bilgileri gir → Kaydet → force-stop → aç → yerinde; boşaltınca "—"; dar pencerede kartlar taşmıyor.
+
+### Tur D2: Belge
+B-b … B-k · testler 4–8. Emülatör: kilitsiz siparişte "Belge için siparişi kilitleyin."; firma adı boşken uyarı + Ayarlar'a Git; kilitli siparişte Müşteri Teklifi → Paylaş → PDF üretiliyor (dosya `adb pull` ile çekilir, sayfa sayısı ve metin dev notlarına); İmalat Föyü → Paylaş; Yazdır → sistem penceresi açılıyor; **uçak modunda** (emülatör ağı kapalı) üretim çalışıyor. Çekilen PDF'lerin metninde föyde "TL" yok.
+
+## 6. PM cihaz doğrulaması (D2 sonrası, SM-X210, release APK)
+1. Kaldırmadan kurulum; veriler yerinde; Ayarlar'da Firma Bilgileri boş → doldur → force-stop → yerinde.
+2. Kilitsiz siparişte belge düğmesi yok, "Belge için siparişi kilitleyin." var.
+3. Firma adı boşken belge düğmesi → "Firma adı eksik" → Ayarlar'a Git doğru ekranı açıyor.
+4. Kilitli Fiyat Test #6 → Müşteri Teklifi → Paylaş → Drive. PDF bilgisayarda açılır ve **ölçülür**: tutar kutusu özet ekranıyla birebir; eksik ölçü kehribar `?`; Türkçe karakterler doğru; yazı tipi Barlow (PDF font listesinde gömülü).
+5. İmalat Föyü → Paylaş: satır sayısı teklifle aynı; PDF metninde "TL" ve fiyat dizgesi yok (metin çıkarılarak aranır).
+6. Çok sayfa: en az 6 odalı kilitli sipariş → 2+ sayfa; hiçbir pencere bloğu sayfa arasında bölünmüyor.
+7. **Uçak modunda** iki belge de üretiliyor, yazı tipi yine gömülü.
+8. Yazdır → sistem yazdırma penceresi açılıyor, önizlemede belge görünüyor.
+
+Sonuç bu bölüme yazılır; geçerse push, contract arşive.
+
+## 7. Bekleyen (bloklamaz, sahibine)
+- "Tamamlandı" ve "Ölçü alınıyor" rozetleri aynı yeşil (kilit turundan devreden soru).
+- Logo turu: perdeci logo dosyasını verince.
+
+## 8. Açık sorular: dev karar VERMEZ
+(Dev buraya yazar.)

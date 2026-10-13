@@ -1477,3 +1477,31 @@ Contract: `contracts/archive/SIPARIS_KILIT_CONTRACT.md`. Her turda: tsc temiz ·
 ## Bitiş — PM cihazda (contract §7)
 
 - [x] SM-X210 release APK, §7 1–6 — 6/6 (PM, 2026-10-12)
+
+---
+
+# Müşteri Teklifi + İmalat Föyü (F1-9) — 2026-10-13
+
+Contract: `contracts/PDF_BELGE_CONTRACT.md`. Her turda: tsc temiz · jest geçiyor · emülatörde denendi. Dev push etmez, tablete dokunmaz.
+
+## Tur D1: Firma bilgileri (contract §3, B-a)
+
+- [ ] Migration v6 `shop_settings.shop_name/shop_address/shop_phone` + rows/loadAll/persister/yedek
+- [ ] `ShopSettings` üç alan, `setShopInfo`
+- [ ] Ayarlar: Firma Bilgileri kartı + form, dar ekranda alt alta
+- [ ] Testler §4/1–3
+- [ ] Emülatör §5/D1
+
+## Tur D2: Belge (contract B-b … B-k)
+
+- [ ] `expo-print` kurulumu (ERESOLVE tuzağı, lockfile kontrolü)
+- [ ] `summaryRow` çıkarımı, `buildOrderDocument`, baş harf fonksiyonu
+- [ ] `windowSketch` (SVG), `renderDocumentHtml` + `escapeHtml`, gömülü yazı tipi
+- [ ] Paylaş / Yazdır, firma adı uyarısı, "Hazırlanıyor…"
+- [ ] Özet: belge düğmeleri kilitliyken, kilitsizken bilgi metni
+- [ ] Testler §4/4–8
+- [ ] Emülatör §5/D2 (uçak modu dahil)
+
+## Bitiş — PM cihazda (contract §6)
+
+- [ ] SM-X210 release APK, §6 1–8
