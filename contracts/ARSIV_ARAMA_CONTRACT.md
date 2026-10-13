@@ -96,3 +96,6 @@ Sonuç bu bölüme yazılır; geçerse push, contract arşive.
 3. Sipariş düzeyinde yalnız no eşleşirse (oda eşleşmedi) eşleşme metni `orderSummary` olur.
 4. Müşteri düzeyi eşleşen müşterinin siparişleri, Siparişler bölümü açıkken (başka siparişler oda/tip ile eşleştiği için) listede çıkar; metni özet.
 5. Yetim sipariş (müşteri kaydı yok) `customer: null` ile döner.
+
+### A1 sonucu (PM denetimi, 2026-10-13, `020a21f`)
+tsc temiz, jest 948/948 (+25). Saf `searchArchive` tek giriş noktası (arşiv süzmesi içeride), `orderDay` yerel güne `deliveryDateFromPicker` ile (saat dilimi kaymıyor), `foldTurkish` dışa açıldı (kopya yok). Arşivden çıkarma `src/store/restoreFromArchive.ts`, kalıcı yazım + yedek testli. Dev notları 1–5 kabul (telefon kuralının yalnız telefon biçimli sorguda işlemesi "salon 1" yanlış eşleşmesini önlüyor; Siparişler bölümünde müşteri düzeyinde eşleşen müşterinin siparişleri A-b'ye uygun). Push edildi.
