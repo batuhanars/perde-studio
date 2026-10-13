@@ -2310,4 +2310,21 @@ Contract: `contracts/HIZ_OLCUMU_CONTRACT.md`. Ölçüm turu: ürün kodu commit 
 - [x] Veri üretici (Y1, Y3, büyük sipariş), sabit tohum, yedek dosyası olarak
 - [x] §2 ölçümleri 1–9, emülatör, 5 tekrar
 - [x] §6 sonuç tablosu + bulgular
-- [ ] PM: SM-X210 karşılaştırması (§5)
+- [ ] PM: SM-X210 karşılaştırması (§5) — tablet o gün bağlı değildi; düzeltmeden sonra `ARAMA_HIZI_CONTRACT.md` §5 ile yapılır
+
+---
+
+# Arama ve Liste Hızı — 2026-10-13
+
+Contract: `contracts/ARAMA_HIZI_CONTRACT.md`. Görünüm ve davranış değişmez, yalnız hız. tsc temiz · jest geçiyor · emülatörde ölçüldü. Dev push etmez, tablete dokunmaz.
+
+- [ ] H1-a `foldTurkish` yerel ayarsız, eski uygulamayla kâhin testi
+- [ ] H1-b sipariş/müşteri arama dizini (WeakMap önbellek, kumaş haritası anahtarlı)
+- [ ] H1-c sorgu bir kez katlanır
+- [ ] H1-d `useDeferredValue`
+- [ ] H1 commit
+- [ ] H2-a/b tek `FlatList`, görünüm aynı (önce/sonra PNG)
+- [ ] H2-c genişlik bir kez, H2-d sayaç haritası, H2-e memo
+- [ ] H2 commit
+- [ ] Testler §3, ölçüm §4, sonuçlar §6
+- [ ] PM: SM-X210 §5
