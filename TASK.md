@@ -2272,10 +2272,10 @@ Contract: `contracts/ARSIV_ARAMA_CONTRACT.md`. Her turda: tsc temiz · jest geç
 
 ## Tur A1: Saf arama + arşivden çıkarma (contract A-a, A-b, A-c, A-d, A-f, A-g)
 
-- [ ] Eşleşme (ad, telefon rakam, no tam, oda, ürün tipi, kumaş), bölüm kuralı, eşleşme metni, tarih aralığı, sıralama
-- [ ] Arşivden çıkarma: müşteri (+ aynı damgalı siparişler), sipariş (+ arşivli müşterisi)
-- [ ] Testler §3/1–7
-- [ ] Emülatör: mevcut veri açılıyor, davranış değişmedi
+- [x] Eşleşme (ad, telefon rakam, no tam, oda, ürün tipi, kumaş), bölüm kuralı, eşleşme metni, tarih aralığı, sıralama
+- [x] Arşivden çıkarma: müşteri (+ aynı damgalı siparişler), sipariş (+ arşivli müşterisi)
+- [x] Testler §3/1–7
+- [x] Emülatör: mevcut veri açılıyor, davranış değişmedi
 
 ## Tur A2: Ekran (contract A-b … A-e)
 

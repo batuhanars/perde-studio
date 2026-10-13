@@ -84,7 +84,7 @@ const TURKISH_DIACRITICS: Record<string, string> = {
  * yazan bir kullanıcıyı da bulur (contract §7a: "büyük/küçük harf ve Türkçe
  * karakter duyarsız").
  */
-function foldTurkish(text: string): string {
+export function foldTurkish(text: string): string {
   return text
     .toLocaleLowerCase('tr-TR')
     .replace(/[çğıöşü]/g, (char) => TURKISH_DIACRITICS[char] ?? char);
@@ -94,15 +94,34 @@ function foldTurkish(text: string): string {
  * Müşteri arama kutusunun eşleştirme kuralı (contract §7a: "Ad ve telefonda
  * arar; büyük/küçük harf ve Türkçe karakter duyarsız"). Boş sorgu her
  * müşteriyle eşleşir (sınır durumu: arama kutusu boşken liste tam görünür).
- * Telefon karşılaştırması ham metin üzerinden — rakamlarda büyük/küçük harf
- * veya Türkçe karakter sorunu yok.
+ * Telefon karşılaştırması `matchesPhoneQuery` (yalnız rakamlar).
  */
 export function matchesCustomerSearch(customer: Pick<Customer, 'name' | 'phone'>, rawQuery: string): boolean {
   const query = rawQuery.trim();
   if (query === '') return true;
 
   if (foldTurkish(customer.name).includes(foldTurkish(query))) return true;
-  return customer.phone !== null && customer.phone.includes(query);
+  return matchesPhoneQuery(customer.phone, query);
+}
+
+/** Telefon sorgusu sayılan metin: yalnız rakam, boşluk, `+`, `-`, parantez; en az bir rakam (Arşiv Arama A-a). */
+const PHONE_QUERY_PATTERN = /^[\d\s+\-()]+$/;
+
+function digitsOf(text: string): string {
+  return text.replace(/\D/g, '');
+}
+
+/**
+ * Telefon eşleşmesi (Arşiv Arama A-a): sorgu telefon biçimindeyse (rakam ve
+ * ayraç) yalnız RAKAMLAR karşılaştırılır — "0500 123" de "05001234567"yi
+ * bulur. Harfli sorguda kural devreye girmez. Telefon `null` ise eşleşmez.
+ */
+export function matchesPhoneQuery(phone: string | null, rawQuery: string): boolean {
+  if (phone === null) return false;
+  const query = rawQuery.trim();
+  if (!PHONE_QUERY_PATTERN.test(query)) return false;
+  const queryDigits = digitsOf(query);
+  return queryDigits !== '' && digitsOf(phone).includes(queryDigits);
 }
 
 /**

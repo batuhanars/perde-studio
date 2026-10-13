@@ -12,6 +12,7 @@ export function createOrderActions({ set, get }: StoreContext): Pick<
   | 'createOrder'
   | 'selectOrder'
   | 'archiveOrders'
+  | 'unarchiveOrders'
   | 'hydrateOrders'
   | 'setOrderDiscount'
   | 'setOrderDeposit'
@@ -104,6 +105,16 @@ export function createOrderActions({ set, get }: StoreContext): Pick<
         if (!state.orders.some(shouldChange)) return {};
         return {
           orders: state.orders.map((order) => (shouldChange(order) ? { ...order, archivedAt: at } : order)),
+        };
+      }),
+
+    unarchiveOrders: (ids) =>
+      set((state) => {
+        const targets = new Set(ids);
+        const shouldChange = (order: Order) => targets.has(order.id) && order.archivedAt !== null;
+        if (!state.orders.some(shouldChange)) return {};
+        return {
+          orders: state.orders.map((order) => (shouldChange(order) ? { ...order, archivedAt: null } : order)),
         };
       }),
 

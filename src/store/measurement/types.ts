@@ -340,6 +340,12 @@ export interface MeasurementStore {
    */
   archiveOrders: (ids: readonly string[], at: string) => void;
   /**
+   * Siparişleri arşivden çıkarır: `archivedAt = null` (Arşiv Arama A-f).
+   * Kilit, numara, içerik değişmez. Bilinmeyen/zaten aktif id yok sayılır.
+   * Ekranlar `unarchiveCustomer`/`unarchiveOrder`i çağırır (`restoreFromArchive.ts`).
+   */
+  unarchiveOrders: (ids: readonly string[]) => void;
+  /**
    * Sipariş Özeti eylemleri (contract §4). Oda geçmişine (undo) GİRMEZ:
    * sipariş düzeyi, ham `set`. Bilinmeyen sipariş/kalem id'si ve değişmeyen
    * değer no-op'tur (referans aynı kalır, yazım üretmez). Tutar `null` =

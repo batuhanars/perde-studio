@@ -42,6 +42,8 @@ interface CustomerStore {
    * doğrudan çağırmaz. Müşteri yoksa `false`.
    */
   archiveCustomerRecord: (id: string, at: string) => boolean;
+  /** Müşteriyi arşivden çıkarır (`archivedAt = null`, Arşiv Arama A-f). Yoksa `false`; zaten aktifse `true`, no-op. */
+  unarchiveCustomerRecord: (id: string) => boolean;
 }
 
 export const useCustomerStore = create<CustomerStore>((set, get) => ({
@@ -94,6 +96,16 @@ export const useCustomerStore = create<CustomerStore>((set, get) => ({
     if (target.archivedAt !== null) return true; // zaten arşivli: damga korunur
     set((state) => ({
       customers: state.customers.map((customer) => (customer.id === id ? { ...customer, archivedAt: at } : customer)),
+    }));
+    return true;
+  },
+
+  unarchiveCustomerRecord: (id) => {
+    const target = get().customers.find((customer) => customer.id === id);
+    if (target === undefined) return false;
+    if (target.archivedAt === null) return true;
+    set((state) => ({
+      customers: state.customers.map((customer) => (customer.id === id ? { ...customer, archivedAt: null } : customer)),
     }));
     return true;
   },

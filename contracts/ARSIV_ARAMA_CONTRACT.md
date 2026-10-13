@@ -89,3 +89,10 @@ Sonuç bu bölüme yazılır; geçerse push, contract arşive.
 
 ## 6. Açık sorular: dev karar VERMEZ
 (Dev buraya yazar.)
+
+**A1 notları (dev, 2026-10-13)** — karar gerektirmeyen yorumlar, PM itiraz ederse değişir:
+1. Telefon rakam kuralı (A-a "sorgu en az bir rakam içeriyorsa"): "salon 1" gibi harf+rakam sorgusunda telefonun "1" rakamıyla eşleşmesi istenmez diye kural yalnız **telefon biçimli** sorguda (yalnız rakam, boşluk, `+`, `-`, parantez) işler. Test 1'in "harfli sorguda devreye girmez" cümlesiyle uyumlu. `matchesCustomerSearch` bu kuralı kullanır (ham alt dizge kalktı; "0500 123" yine bulur).
+2. Eşleşme metninde odada ürün yoksa yalnız oda adı yazılır ("Salon 1"), iki nokta ve boş liste yok.
+3. Sipariş düzeyinde yalnız no eşleşirse (oda eşleşmedi) eşleşme metni `orderSummary` olur.
+4. Müşteri düzeyi eşleşen müşterinin siparişleri, Siparişler bölümü açıkken (başka siparişler oda/tip ile eşleştiği için) listede çıkar; metni özet.
+5. Yetim sipariş (müşteri kaydı yok) `customer: null` ile döner.
