@@ -2257,9 +2257,9 @@ Contract: `contracts/archive/PDF_BELGE_CONTRACT.md`. Her turda: tsc temiz · jes
 
 Contract: `contracts/ROZET_RAIL_CONTRACT.md`. tsc temiz · jest geçiyor · emülatörde denendi. Dev push etmez, tablete dokunmaz.
 
-- [ ] R1 dört durumlu rozet (Tamamlandı · Eksik ölçü var · Ölçü alınıyor · Taslak), tek fonksiyon, üst çubuk alt satırı
-- [ ] R2 pencere çiziminde viewBox kırpılması, viewBox testi
-- [ ] R3 sol menü firma adı + baş harf ayardan, `shopInitials` `domain/catalog.ts`e
-- [ ] Testler §3
-- [ ] Emülatör §4
+- [x] R1 dört durumlu rozet (Tamamlandı · Eksik ölçü var · Ölçü alınıyor · Taslak), tek fonksiyon, üst çubuk alt satırı
+- [x] R2 pencere çiziminde viewBox kırpılması, viewBox testi
+- [x] R3 sol menü firma adı + baş harf ayardan, `shopInitials` `domain/catalog.ts`e
+- [x] Testler §3
+- [x] Emülatör §4
 - [ ] PM: SM-X210 §5

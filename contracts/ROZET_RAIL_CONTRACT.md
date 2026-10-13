@@ -47,3 +47,8 @@ Müşteri detayında dört rozet yan yana görülebilecek veri (taslak, eksiksiz
 
 ## 6. Açık sorular: dev karar VERMEZ
 (Dev buraya yazar.)
+
+**Notlar (dev, 2026-10-13), karar gerektirmeyen, bilgi:**
+- R2 kök neden yalnız alt kutu değildi: üst ölçü satırındaki 11 punto `?` kutusunun da çizgisi üstten ~0,9 birim taşıyordu (`LABEL_H` 16, gereken 16,9). İkisi de türetilen ölçüye bağlandı (`LABEL_H` 17, `TOTAL_H` 17).
+- R3: "Firma adı girilmedi" metni 15 punto ile rail genişliğinde "…" ile kesiliyordu; 13 puntoya indirildi, sığıyor.
+- Emülatörde Android print yolundan (Yazdır, PDF olarak kaydet) 200 dpi raster alındı, 3 pencerelik hepsi `?` föyde kutular tam.

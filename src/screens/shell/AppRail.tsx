@@ -110,7 +110,7 @@ export function AppRail() {
           </AppText>
         </View>
         {companyName === null ? (
-          <AppText variant="body" className="flex-1 font-sans-medium text-[15px]" style={{ color: RAIL_WHITE.role }} numberOfLines={1}>
+          <AppText variant="body" className="flex-1 font-sans-medium text-[13px]" style={{ color: RAIL_WHITE.role }} numberOfLines={1}>
             {NO_COMPANY_TEXT}
           </AppText>
         ) : (
