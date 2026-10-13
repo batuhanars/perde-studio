@@ -168,3 +168,13 @@ tsc temiz, jest 913/913. Lockfile: yalnız `expo-print` eklendi, `expo-asset` ay
 
 ### Tur D2b: Pencere etiketi oda adını taşır (PM, cihaz öncesi)
 Odası sayfa arasında bölünen pencere yeni sayfada odasız başlıyor ("Pencere 2", `Teklif-143-p3.png`). İmalatçı föyü sayfa sayfa okur. **Karar:** odada birden çok basılan pencere varken etiket **"<Oda adı> · Pencere N"** (oda adı belgedeki gibi, kaçışlı; ör. "Salon 1 · Pencere 2"). Tek pencereli odada etiket yine yok. B-d/3 buna göre okunur. Test §4/4(d) güncellenir. CSS ile sayfa başı yakalanmaz (güvenilir değil).
+
+### D2b notları (dev, 2026-10-13)
+- Pencere etiketi modelde `label: string | null` ("<Oda adı> · Pencere N", oda adı kullanıcının yazdığı biçimde, büyük harfe çevrilmeden; HTML'de kaçışlı). Tek basılan pencereli odada `null`. #143 teklif+föy yeniden üretildi (3 sayfa); sayfa 3 başı "Oda 6 · Pencere 2" ile başlıyor: `d2b-Teklif-143-p3.png`. Test §4/4(d) güncellendi.
+
+### D1b notları (dev, 2026-10-13)
+- Ayarlar: üstte `ShopInfoCard` (müşteri bilgi kartı deseni: 66 boyutlu baş harf kutusu `AVATAR_SIZE`, firma adı 23, adres, telefon, sağda Düzenle; kartın `children`'ı ayraçtan sonra kartın içinde çizilir), içinde `SettingsTabs` (docTab görseli: `surface-alt` zemin, `line-soft` kenar, seçili beyaz + teal yazı, yükseklik `TOUCH.buttonMin - 8` + iç boşlukla 52), altında seçili sekmenin içeriği (`PleatTypesCard` / `AllowanceCard`; ikisinin kök `flex-1`i yan yana düzenden kalma olduğu için kaldırıldı, başka değişiklik yok).
+- Sekme listesi ve `resolveSettingsTab` saf: `settingsTabList.ts` (+ test). Dosya adı `settingsTabs.ts` DEĞİL: Windows'ta `SettingsTabs.tsx` ile büyük/küçük harf çakışması yaşanmasın diye.
+- `/settings?tab=allowance` Kumaş Payı'nı açıyor (`perdeapp://settings?tab=allowance` ile emülatörde denendi); `?tab=shop` ve parametresiz Pile Türleri. Sekme durumu `useState`, saklanmıyor.
+- `SETTINGS_STACK_BELOW` ve yan yana/alt alta mantığı kaldırıldı (tam genişlik tek sütun düzeninde gereksiz).
+- Emülatör: geniş (2560x1600) Pile ve Kumaş sekmeleri, sekme değişimi, Düzenle → telefon değiştir → Kaydet → force-stop → yerinde ("419" göründü, sonra eski hâline getirildi), özet "Ayarlar'a Git" yolu (`?tab=shop`) varsayılan sekmeyle Ayarlar'ı açıyor. Dar: `wm size 1800x1600` ve `1500x1600` (taşma yok, adres iki satıra sarıyor, Düzenle sağda kalıyor); `wm size reset` ile geri alındı.

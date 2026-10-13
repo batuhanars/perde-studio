@@ -1,30 +1,34 @@
-import { ScrollView, useWindowDimensions, View } from 'react-native';
+import { useLocalSearchParams } from 'expo-router';
+import { useState } from 'react';
+import { ScrollView, View } from 'react-native';
 
-import { SETTINGS_STACK_BELOW } from '../../theme/layout';
 import { ScreenTopBar } from '../shell/ScreenTopBar';
 import { AllowanceCard } from './AllowanceCard';
 import { PleatTypesCard } from './PleatTypesCard';
 import { ShopInfoCard } from './ShopInfoCard';
+import { SettingsTabs } from './SettingsTabs';
+import { resolveSettingsTab, type SettingsTabId } from './settingsTabList';
 
 /**
- * Ayarlar ekranı: "Firma Bilgileri" (PDF Belge B-a), "Pile Türleri" ve
- * "Kumaş Payı" (Fiyat contract §5c). Personel / sözleşme kartları çizilmez
- * (kapsam dışı). Geniş ekranda üç kart yan yana; ekran `SETTINGS_STACK_BELOW`
- * altına inince alt alta iner, tek kaydırma alanı olur (oran, piksel yok).
+ * Ayarlar ekranı (PDF Belge B-l): üstte tam genişlik "Firma Bilgileri" kartı,
+ * kartın içinde sekme çubuğu ("Pile Türleri" · "Kumaş Payı"), kartın altında
+ * seçili sekmenin içeriği. Varsayılan sekme Pile Türleri; `?tab=allowance`
+ * Kumaş Payı'nı açar, bilinmeyen değer (`?tab=shop` dahil) varsayılana düşer.
+ * Sekme durumu yalnız ekran durumudur, saklanmaz. Personel / sözleşme
+ * sekmeleri çizilmez (kapsam dışı).
  */
 export function SettingsScreen() {
-  const { width } = useWindowDimensions();
-  const stacked = width < SETTINGS_STACK_BELOW;
+  const { tab } = useLocalSearchParams<{ tab?: string }>();
+  const [selected, setSelected] = useState<SettingsTabId>(() => resolveSettingsTab(tab));
 
   return (
     <View className="flex-1">
       <ScreenTopBar title="Ayarlar" />
-      <ScrollView contentContainerClassName="px-6 py-[22px]">
-        <View className={stacked ? 'gap-[18px]' : 'flex-row items-start gap-[18px]'}>
-          <ShopInfoCard />
-          <PleatTypesCard />
-          <AllowanceCard />
-        </View>
+      <ScrollView contentContainerClassName="gap-[18px] px-6 py-[22px]">
+        <ShopInfoCard>
+          <SettingsTabs selected={selected} onSelect={setSelected} />
+        </ShopInfoCard>
+        {selected === 'pleat' ? <PleatTypesCard /> : <AllowanceCard />}
       </ScrollView>
     </View>
   );

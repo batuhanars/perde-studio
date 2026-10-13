@@ -1,64 +1,69 @@
-import { useState } from 'react';
+import { useState, type ReactNode } from 'react';
 import { Pressable, View } from 'react-native';
 
 import { AppText } from '../../components/ui/AppText';
+import { shopInitials } from '../../domain/document';
 import { useCatalogStore } from '../../store/catalogStore';
 import { TOUCH } from '../../theme/layout';
+import { AVATAR_SIZE } from '../customers/components/customerInfoLayout';
 import { ShopInfoFormBox } from './ShopInfoFormBox';
 
-interface InfoRowProps {
-  label: string;
-  value: string | null;
-}
-
-function InfoRow({ label, value }: InfoRowProps) {
-  return (
-    <View className="gap-0.5">
-      <AppText variant="subtitle" className="font-sans-semibold text-[14.5px] text-text-muted">
-        {label}
-      </AppText>
-      <AppText variant="body" className="font-sans-semibold text-[16.5px]">
-        {value ?? '—'}
-      </AppText>
-    </View>
-  );
-}
-
 /**
- * "Firma Bilgileri" kartı (PDF Belge B-a): Firma adı / Adres / Telefon,
- * boşken "—". "Düzenle" `ShopInfoFormBox`u açar. Teklif ve imalat föyünün
- * başlığına basılır.
+ * Ayarlar'ın üstündeki tam genişlik "Firma Bilgileri" kartı (PDF Belge B-a,
+ * B-l), müşteri detayındaki bilgi kartının (`CustomerInfoCard`) deseniyle:
+ * solda baş harf kutusu (logo turu gelince oraya logo girer; firma adı
+ * boşken boş soluk kutu), yanında firma adı (büyük), adres, telefon (boşsa
+ * "—"), sağda "Düzenle" (`ShopInfoFormBox`). `children` kartın İÇİNDE, ince
+ * ayraçtan sonra çizilir (sekme çubuğu).
  */
-export function ShopInfoCard() {
+export function ShopInfoCard({ children }: { children?: ReactNode }) {
   const name = useCatalogStore((state) => state.settings.shopName);
   const address = useCatalogStore((state) => state.settings.shopAddress);
   const phone = useCatalogStore((state) => state.settings.shopPhone);
   const [formOpen, setFormOpen] = useState(false);
 
   return (
-    <View className="flex-1 gap-3 rounded-[14px] border border-line-softer bg-white px-5 py-[18px]">
-      <AppText variant="label" className="font-sans-bold" style={{ letterSpacing: 1.2 }}>
-        Firma Bilgileri
-      </AppText>
+    <View className="rounded-[14px] border border-line-softer bg-white px-5 py-[18px]">
+      <View className="flex-row items-start gap-5">
+        <View
+          className={`items-center justify-center rounded-2xl ${name === null ? 'bg-surface-alt' : 'bg-primary-light'}`}
+          style={{ width: AVATAR_SIZE, height: AVATAR_SIZE }}
+        >
+          <AppText variant="body" className="font-sans-bold text-[23px] text-primary-dark">
+            {shopInitials(name)}
+          </AppText>
+        </View>
 
-      <InfoRow label="Firma adı" value={name} />
-      <InfoRow label="Adres" value={address} />
-      <InfoRow label="Telefon" value={phone} />
+        <View className="min-w-0 flex-1 gap-1">
+          <AppText variant="body" className="font-sans-bold text-[23px] text-text" numberOfLines={2}>
+            {name ?? '—'}
+          </AppText>
+          <AppText variant="body" className="font-sans-medium text-[17px] text-text-secondary" style={{ lineHeight: 22 }}>
+            {address ?? '—'}
+          </AppText>
+          <AppText variant="measurement" className="font-num-semibold text-[19px] text-text">
+            {phone ?? '—'}
+          </AppText>
+          <AppText variant="subtitle" className="mt-1 text-[13.5px]">
+            Teklif ve imalat föyünün başlığına basılır.
+          </AppText>
+        </View>
 
-      <AppText variant="subtitle" className="text-[13.5px]">
-        Teklif ve imalat föyünün başlığına basılır.
-      </AppText>
+        <Pressable
+          onPress={() => setFormOpen(true)}
+          accessibilityLabel="Firma bilgilerini düzenle"
+          className="items-center justify-center rounded-xl border-[1.5px] border-primary-border bg-white px-6"
+          style={{ height: TOUCH.fieldHeight }}
+        >
+          <AppText variant="body" className="font-sans-bold text-[17px] text-primary-dark">
+            Düzenle
+          </AppText>
+        </Pressable>
+      </View>
 
-      <Pressable
-        onPress={() => setFormOpen(true)}
-        accessibilityLabel="Firma bilgilerini düzenle"
-        className="items-center justify-center rounded-xl border-[1.5px] border-primary-border bg-white"
-        style={{ height: TOUCH.fieldHeight }}
-      >
-        <AppText variant="body" className="font-sans-bold text-[17px] text-primary-dark">
-          Düzenle
-        </AppText>
-      </Pressable>
+      {children !== undefined && (
+        <View className="mt-4 border-t border-line-softer pt-4">{children}</View>
+      )}
 
       <ShopInfoFormBox visible={formOpen} onClose={() => setFormOpen(false)} />
     </View>

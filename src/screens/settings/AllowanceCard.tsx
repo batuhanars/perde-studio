@@ -25,7 +25,7 @@ export function AllowanceCard() {
   }
 
   return (
-    <View className="flex-1 gap-3 rounded-[14px] border border-line-softer bg-white px-5 py-[18px]">
+    <View className="gap-3 rounded-[14px] border border-line-softer bg-white px-5 py-[18px]">
       <AppText variant="label" className="font-sans-bold" style={{ letterSpacing: 1.2 }}>
         Kumaş Payı
       </AppText>
