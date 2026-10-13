@@ -2300,3 +2300,14 @@ Contract: `contracts/archive/SIPARIS_BASLIGI_CONTRACT.md`. tsc temiz · jest ge�
 - [x] H-d belgede yok testi
 - [x] Testler §3, emülatör §4
 - [x] PM: SM-X210 §5 — 4/4 (2026-10-13)
+
+---
+
+# Çok Kayıtla Hız Ölçümü — 2026-10-13
+
+Contract: `contracts/HIZ_OLCUMU_CONTRACT.md`. Ölçüm turu: ürün kodu commit edilmez (geçici log yerelde kalır), yalnız `scripts/perf/` ve sonuçlar. Dev push etmez, tablete dokunmaz.
+
+- [ ] Veri üretici (Y1, Y3, büyük sipariş), sabit tohum, yedek dosyası olarak
+- [ ] §2 ölçümleri 1–9, emülatör, 5 tekrar
+- [ ] §6 sonuç tablosu + bulgular
+- [ ] PM: SM-X210 karşılaştırması (§5)
