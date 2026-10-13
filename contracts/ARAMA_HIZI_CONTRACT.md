@@ -120,3 +120,12 @@ Aynı veri (base), önce/sonra ekran görüntüleri `ah-before-*.png` / `ah-afte
 - Dev push etmez, tablete dokunmaz, yalnız `-s emulator-5554`.
 - Commit sonu: `Co-Authored-By: Claude Sonnet 5.5 <noreply@anthropic.com>`.
 - `TASK.md`deki kutuları işaretler, yeni madde açmaz.
+
+## 7. H3: Kalan üç ıska (PM, 2026-10-13)
+PM denetimi: H1 + H2 kabul (tsc temiz, 1119 test yeşil, görünüm farkı liste alanında sıfır). Y3'te üç hedef tutmadı, dev'in ölçtüğü sebeplerle küçük bir ek tur:
+- **H3-a Sıralama:** `searchArchive` sonuçları sıralamadan önce her sipariş için günü (`orderDay`) **bir kez** hesaplar; karşılaştırıcı hazır günü kullanır. `compareOrdersNewestFirst`in dışa açık davranışı ve testi korunur. Hedef: "tul" (Y3) `searchArchive` ≤100 ms.
+- **H3-b İlk çizim penceresi:** `FlatList`in `initialNumToRender` / `maxToRenderPerBatch` / `windowSize` değerleri ölçerek seçilir. Ekranı dolduracak kadar satır ilk çizimde olmalı (boş beyaz alan görünmemeli; 1920x1200 tablet ve 2560x1600 emülatörde). Hedef: "salon" render dahil ≤150 ms, Arşivdekiler dokun→frame ≤400 ms.
+- **H3-c İlk tuşta dizin kurulumu** ("s" en kötü 412 ms): dizin, liste ekranı açılıp ilk frame çizildikten sonra boşta (`InteractionManager.runAfterInteractions` ya da `requestIdleCallback`) önceden ısıtılır; ilk tuşta yeniden kurulmaz. Isıtma açılış süresini (≤2,5 sn) uzatmamalı; ölçülür.
+Hedef yine tutmazsa sebep ölçülür ve yazılır; daha fazlası yapılmaz (kabul edilebilir eşik farkı PM'in kararı). Sonuçlar §6'ya "H3 sonrası" sütunu. Tek commit **H3**.
+
+Not (PM): `foldTurkish` ayrışık `I` + U+0307 girdisinde eskisinden farklı katlar; Türkçe klavye birleşik `İ` üretir, kabul edildi.
