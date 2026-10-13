@@ -1482,7 +1482,7 @@ Contract: `contracts/archive/SIPARIS_KILIT_CONTRACT.md`. Her turda: tsc temiz ·
 
 # Müşteri Teklifi + İmalat Föyü (F1-9) — 2026-10-13
 
-Contract: `contracts/PDF_BELGE_CONTRACT.md`. Her turda: tsc temiz · jest geçiyor · emülatörde denendi. Dev push etmez, tablete dokunmaz.
+Contract: `contracts/archive/PDF_BELGE_CONTRACT.md`. Her turda: tsc temiz · jest geçiyor · emülatörde denendi. Dev push etmez, tablete dokunmaz.
 
 ## Tur D1: Firma bilgileri (contract §3, B-a)
 
@@ -2221,7 +2221,7 @@ Contract: `contracts/archive/SIPARIS_KILIT_CONTRACT.md`. Her turda: tsc temiz ·
 
 # Müşteri Teklifi + İmalat Föyü (F1-9) — 2026-10-13
 
-Contract: `contracts/PDF_BELGE_CONTRACT.md`. Her turda: tsc temiz · jest geçiyor · emülatörde denendi. Dev push etmez, tablete dokunmaz.
+Contract: `contracts/archive/PDF_BELGE_CONTRACT.md`. Her turda: tsc temiz · jest geçiyor · emülatörde denendi. Dev push etmez, tablete dokunmaz.
 
 ## Tur D1: Firma bilgileri (contract §3, B-a)
 
@@ -2249,4 +2249,4 @@ Contract: `contracts/PDF_BELGE_CONTRACT.md`. Her turda: tsc temiz · jest geçiy
 
 ## Bitiş — PM cihazda (contract §6)
 
-- [ ] SM-X210 release APK, §6 1–8
+- [x] SM-X210 release APK, §6 1–8 — 8/8 (PM, 2026-10-13)

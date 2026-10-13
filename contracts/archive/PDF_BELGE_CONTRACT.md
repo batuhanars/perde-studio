@@ -181,3 +181,16 @@ Odası sayfa arasında bölünen pencere yeni sayfada odasız başlıyor ("Pence
 
 ### D2b + D1b sonucu (PM denetimi, 2026-10-13, `9092506` + `0e1f929`)
 tsc temiz, jest 917/917. D2b: `d2b-Imalat-Foyu-143-p3.png` sayfa başı "Oda 6 · Pencere 2", tek pencereli odada etiket yok. D1b: `d1b-wide-pleat.png` üstte firma kartı (YP kutusu, ad/adres/telefon, Düzenle), kart içinde "Pile Türleri | Kumaş Payı", altında içerik; `?tab=allowance` deep link, dar pencerede taşma yok. `SETTINGS_STACK_BELOW` kaldırıldı (kabul). Sırada PM cihaz doğrulaması §6.
+
+### §6 cihaz doğrulaması (PM, 2026-10-13, SM-X210, release APK `5fb0e60`): 8/8
+1. ✓ Kaldırmadan kurulum; Deniz ve Fiyat Test yerinde. Ayarlar: üstte boş firma kartı ("—"), kart içinde "Pile Türleri | Kumaş Payı", varsayılan Pile Türleri, sekme geçişi çalışıyor. Firma bilgisi girildi (Enter alanlar arasında geçiyor, geri tuşu kaydetmeden kapatıyor) → force-stop → yerinde, kutu "DP".
+2. ✓ Kilitsiz Fiyat Test #6 özetinde belge düğmesi yok, "Belge için siparişi kilitleyin." var.
+3. ✓ Kilitle (onay "2 ölçü eksik · 2 satırın fiyatı eksik") → firma adı boşken Müşteri Teklifi → "Firma adı eksik" / "Belgenin başlığı için Ayarlar'dan firma adını girin." → Ayarlar'a Git → Ayarlar, firma kartı üstte.
+4. ✓ Müşteri Teklifi → Paylaş: paylaşım sayfası `Teklif-6.pdf` → Drive'a yüklendi. Paylaşımdan vazgeçmek uyarı üretmiyor, düğmeler geri geliyor. PDF (yazdırma yolundan İndirilenler'e kaydedilip çekildi) ölçüldü: tutar kutusu ekranla birebir 8.211 / −211 / 8.000 / 4.500 / 12.500 / 4.000 / 8.500 TL; "2 satırın fiyatı eksik; toplama dahil değil."; iki boş yükseklik kehribar `?`; Türkçe karakterler doğru; gömülü yazı tipleri Barlow Regular/SemiBold/Bold + Barlow Semi Condensed SemiBold/Bold.
+5. ✓ İmalat Föyü: paylaşım `Imalat-Foyu-6.pdf`; PDF metninde "TL" 0 kez, teklifteki fiyat dizgelerinin hiçbiri yok (föyde görülen "300" tülün genişliği), satır sayısı 6 = 6.
+6. ✓ Deneme siparişi #7 (Fiyat Test, 1 oda, 9 pencere × stor, kilitli): föy 2 sayfa, hiçbir pencere bloğu bölünmüyor, 2. sayfa "Oda 1 · Pencere 7" ile başlıyor (D2b).
+7. ✓ Uçak modunda (ağ erişilemez doğrulandı) teklif üretildi, yazı tipleri gömülü, dosya internetliyle aynı boyut (52.823 B); föy paylaşımı `Imalat-Foyu-6.pdf` oluştu.
+8. ✓ Yazdır → sistem yazdırma penceresi, A4, "PDF olarak kaydet" ile kayıt.
+**Küçük gözlem (bloklamaz):** 9 pencereli föyde 4. pencerenin "Toplam ? cm" kehribar kutusunun alt kenarı rasterde hafif kırpık görünüyor; diğerlerinde yok, ölçüm 110 dpi raster. Gerçek ölçülü siparişte yeniden bakılır.
+**Tablette kalan test izleri:** Fiyat Test #6 kilitli, #7 deneme siparişi (kilitli), İndirilenler'de `Document*.PDF` (4 dosya), Drive'da `Teklif-6.pdf`; firma bilgisi deneme değerleri ("Diamond Perde Dekorasyon", "Deneme Mah. …").
+Geçti; push, arşiv.
