@@ -1,0 +1,136 @@
+import type { Fabric, PleatType, ShopSettings } from '../domain/catalog';
+import { buildOrderDocument, type OrderDocumentInput } from '../domain/document';
+import type { Order } from '../domain/order';
+import type { ProductLayer } from '../domain/types';
+import { escapeHtml } from './escapeHtml';
+import { renderDocumentHtml } from './renderDocumentHtml';
+
+const fabrics: Fabric[] = [
+  {
+    id: 'f1',
+    brand: 'Taç',
+    model: 'Linen',
+    color: null,
+    unit: 'mt',
+    unitPrice: 6709,
+    priceUpdatedAt: null,
+    lastUsedAt: null,
+    createdAt: '2026-01-01T00:00:00.000Z',
+    archivedAt: null,
+  },
+];
+const pleatTypes: PleatType[] = [];
+const shop: ShopSettings = {
+  fabricAllowanceCm: null,
+  shopName: 'Yıldırım Perde',
+  shopAddress: 'Bursa\nOsmangazi',
+  shopPhone: '0224',
+};
+
+const layer: ProductLayer = {
+  id: 'l1',
+  type: 'tul',
+  width: null,
+  height: null,
+  pricing: { fabricId: 'f1', pleatTypeId: null, quantity: 3, quantityManual: true, unitPrice: 6709 },
+  note: null,
+};
+
+function input(customerName = 'Kazım'): OrderDocumentInput {
+  const order: Order = {
+    id: 'o1',
+    customerId: 'c1',
+    number: 7,
+    status: 'measuring',
+    orderDate: '2026-10-01T10:00:00.000Z',
+    deliveryDate: null,
+    modelNo: null,
+    note: null,
+    archivedAt: null,
+    discount: 123,
+    deposit: 4567,
+    lockedAt: '2026-10-12T10:00:00.000Z',
+    items: [{ id: 'i1', name: 'Korniş', quantity: 2, unit: 'adet', unitPrice: 8888 }],
+    rooms: [
+      {
+        id: 'r1',
+        sortIndex: 0,
+        name: 'Salon',
+        windows: [
+          {
+            id: 'w1',
+            sortIndex: 0,
+            widthSegments: [],
+            leftHeight: null,
+            rightHeight: null,
+            productLayers: [layer],
+            canvasPosition: { x: 0, y: 0 },
+            note: null,
+          },
+        ],
+      },
+    ],
+  };
+  return { order, customer: { name: customerName, address: null, phone: null }, shop, fabrics, pleatTypes };
+}
+
+describe('renderDocumentHtml', () => {
+  it('föy HTML içinde TL ve hiçbir fiyat dizgesi yok; teklifte var', () => {
+    const production = renderDocumentHtml(buildOrderDocument(input(), 'production'), '');
+    const quote = renderDocumentHtml(buildOrderDocument(input(), 'quote'), '');
+    for (const price of ['TL', '6.709', '20.127', '8.888', '17.776', '123', '4.567']) {
+      expect(production).not.toContain(price);
+    }
+    expect(production).not.toContain('Genel Toplam');
+    expect(production).not.toContain('İskonto');
+    for (const price of ['TL', '6.709', '20.127', '8.888', '17.776']) {
+      expect(quote).toContain(price);
+    }
+    expect(quote).toContain('Genel Toplam');
+  });
+
+  it('müşteri adı HTML kaçışlı basılır', () => {
+    const html = renderDocumentHtml(buildOrderDocument(input('<b>&"x'), 'quote'), '');
+    expect(html).toContain('&lt;b&gt;&amp;&quot;x');
+    expect(html).not.toContain('<b>&"x');
+  });
+
+  it('dış kaynak yok; yazı tipi CSS gömülür; firma adresi satır kırar', () => {
+    const html = renderDocumentHtml(buildOrderDocument(input(), 'quote'), "@font-face{font-family:'Barlow';}");
+    expect(html).not.toContain('fonts.googleapis');
+    expect(html).not.toContain('<link');
+    expect(html).not.toContain('src="http');
+    expect(html).not.toContain('http://');
+    expect(html).not.toContain('https://');
+    expect(html).toContain("@font-face{font-family:'Barlow';}");
+    expect(html).toContain('Bursa<br>Osmangazi');
+    expect(html).toContain('>YP<');
+  });
+
+  it('eksik ölçü kehribar kutuda, notlar yok', () => {
+    const fon: ProductLayer = {
+      id: 'l2',
+      type: 'fon',
+      side: 'right',
+      width: null,
+      height: null,
+      hasRustik: false,
+      pricing: layer.pricing,
+      note: 'GIZLI NOT',
+    };
+    const data = input();
+    data.order.rooms[0].windows[0].productLayers.push(fon);
+    const html = renderDocumentHtml(buildOrderDocument(data, 'production'), '');
+    expect(html).toContain('<span class="miss">?</span>');
+    expect(html).not.toContain('GIZLI NOT');
+  });
+});
+
+describe('escapeHtml', () => {
+  it('beş özel karakteri kaçırır', () => {
+    expect(escapeHtml(`<a href="x">Tom & 'Jerry'</a>`)).toBe(
+      '&lt;a href=&quot;x&quot;&gt;Tom &amp; &#39;Jerry&#39;&lt;/a&gt;'
+    );
+    expect(escapeHtml('düz metin')).toBe('düz metin');
+  });
+});

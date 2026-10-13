@@ -3,9 +3,9 @@ import { fabricLabel } from './catalog';
 import { parseNum } from './measurement';
 import type { Order, OrderItem } from './order';
 import { missingSummaryText, roomMissing } from './missing';
-import { lineTotal, quantityUnit } from './pricing';
+import { formatMoney, lineTotal, quantityUnit } from './pricing';
 import { productLayerLabels } from './product';
-import type { FabricUnit, ProductType, QuantityUnit } from './types';
+import type { FabricUnit, ProductLayer, ProductType, QuantityUnit } from './types';
 
 /**
  * Sipariş Özeti saf fonksiyonları (Sipariş Özeti contract Ö1, Ö3, Ö4).
@@ -43,6 +43,32 @@ export interface SummaryRoomGroup {
 }
 
 /**
+ * Tek ürün katmanının özet satırı (Özet ekranı ve PDF belge aynı satırı kullanır,
+ * PDF Belge B-j DRY). `label` `productLayerLabels` çıktısıdır; kumaş ve pile
+ * türü arşivli olsa da bulunur.
+ */
+export function summaryRow(
+  layer: ProductLayer,
+  label: string,
+  fabrics: readonly Fabric[],
+  pleatTypes: readonly PleatType[]
+): SummaryRow {
+  const fabric = fabrics.find((candidate) => candidate.id === layer.pricing.fabricId);
+  const pleat = pleatTypes.find((candidate) => candidate.id === layer.pricing.pleatTypeId);
+  return {
+    layerId: layer.id,
+    layerType: layer.type,
+    label,
+    fabricName: fabric === undefined ? null : fabricLabel(fabric),
+    pleatName: pleat === undefined ? null : pleat.name,
+    quantity: layer.pricing.quantity,
+    unit: quantityUnit(layer.type),
+    unitPrice: layer.pricing.unitPrice,
+    total: lineTotal(layer.pricing),
+  };
+}
+
+/**
  * Oda grupları + ürün satırları, ölçü ekranındaki sırayla (odalar → pencereler
  * → katmanlar). Ürünü olmayan oda listelenmez. Kumaş ve pile türü arşivli olsa
  * da bulunur (arşiv kullanan satırı bozmaz).
@@ -58,19 +84,7 @@ export function orderSummaryRows(
     for (const win of room.windows) {
       const labels = productLayerLabels(win.productLayers);
       win.productLayers.forEach((layer, index) => {
-        const fabric = fabrics.find((candidate) => candidate.id === layer.pricing.fabricId);
-        const pleat = pleatTypes.find((candidate) => candidate.id === layer.pricing.pleatTypeId);
-        rows.push({
-          layerId: layer.id,
-          layerType: layer.type,
-          label: labels[index],
-          fabricName: fabric === undefined ? null : fabricLabel(fabric),
-          pleatName: pleat === undefined ? null : pleat.name,
-          quantity: layer.pricing.quantity,
-          unit: quantityUnit(layer.type),
-          unitPrice: layer.pricing.unitPrice,
-          total: lineTotal(layer.pricing),
-        });
+        rows.push(summaryRow(layer, labels[index], fabrics, pleatTypes));
       });
     }
     if (rows.length === 0) continue;
@@ -138,6 +152,26 @@ export function orderMoney(order: Pick<Order, 'rooms' | 'discount' | 'deposit' |
     missingPriceCount,
     missingItemPriceCount,
   };
+}
+
+/**
+ * Tutar özetinin satır etiketleri (Özet ekranının `MoneyCard`ı ve PDF teklifin
+ * tutar kutusu AYNI metni kullanır, sıra da bu sıradır).
+ */
+export const MONEY_LABELS = {
+  listTotal: 'Liste Toplamı',
+  discount: 'İskonto',
+  agreed: 'Anlaşılan Tutar',
+  accessories: 'Aksesuar (iskonto dışı)',
+  grandTotal: 'Genel Toplam',
+  deposit: 'Alınan Kapora',
+  remaining: 'Kalan',
+} as const;
+
+/** İskonto pozitif saklanır, gösterimde "−" ile (Ö1). `null` → "—". */
+export function formatDiscount(discount: number | null): string {
+  if (discount === null) return '—';
+  return discount > 0 ? `−${formatMoney(discount)}` : formatMoney(discount);
 }
 
 const STORED_DATE = /^(\d{4})-(\d{2})-(\d{2})$/;

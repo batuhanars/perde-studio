@@ -1,0 +1,38 @@
+/**
+ * Belge HTML'inin renkleri (PDF Belge B-h), tek nesnede. Değerler tasarımdan
+ * (`design/dc/Perde Cikti Ekranlari.dc.html`) ve `tailwind.config.js`
+ * token'larından BİREBİR kopya: tailwind yapılandırması JS ve NativeWind preset'i
+ * çalışma zamanında paketlenmez, bu yüzden `theme/` altında tek bir TS kaynağı
+ * yok (`chipColors.ts` / `skiaColors.ts` ile aynı gerekçe). Token değişirse
+ * burası da güncellenir.
+ */
+export const DOC_COLORS = {
+  teal: '#0E7C73',
+  tealDark: '#0B5D56',
+  text: '#14201F',
+  secondary: '#3A4C4D',
+  muted: '#6C7B7D',
+  label: '#8B999B',
+  line: '#E3E9E9',
+  lineFaint: '#EDF1F1',
+  rowLine: '#F4F7F7',
+  /** Tablo başlık satırı zemini (tasarım `headRowStyle`). */
+  headBg: '#F6F8F8',
+  sketchBody: '#FCFDFD',
+  glassFill: '#EAF4F3',
+  amberText: '#C97708',
+  amberBg: '#FDF0DA',
+  amberBorder: '#E79B23',
+  amberDark: '#8A5606',
+  accentBg: '#EAF4F3',
+  accentBorder: '#BCDCD8',
+  /** Ürün tipi rozetleri: [zemin, yazı]. Jaluzi/güneşlik uygulamadaki gibi nötr. */
+  badge: {
+    tul: ['#FBF1E3', '#9A6510'],
+    fon: ['#EEF0F9', '#3E4A8A'],
+    stor: ['#EAF4F3', '#0B5D56'],
+    plise: ['#F1EEF8', '#5B4A8A'],
+    jaluzi: ['#F1F4F4', '#3A4C4D'],
+    guneslik: ['#F1F4F4', '#3A4C4D'],
+  },
+} as const;

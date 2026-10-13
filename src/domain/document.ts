@@ -1,0 +1,338 @@
+import type { Fabric, PleatType, ShopSettings } from './catalog';
+import { fabricUnitLabel } from './catalog';
+import { formatMeasurement, segmentDisplayWeights, totalWidth } from './measurement';
+import { formatOrderDate, formatOrderNumber, type Order } from './order';
+import {
+  formatDeliveryDate,
+  formatDiscount,
+  itemTotal,
+  MONEY_LABELS,
+  orderMoney,
+  summaryRow,
+  type SummaryRow,
+} from './orderSummary';
+import { formatMoney, formatMoneyAmount, formatQuantity, formatQuantityNumber } from './pricing';
+import {
+  effectiveWidth,
+  glassOrdinal,
+  hasMultipleGlasses,
+  isMeasuredProduct,
+  isMechanicalLayer,
+  productLayerLabels,
+  productTypeLabel,
+} from './product';
+import type { ProductLayer, ProductType, SegmentKind, Window } from './types';
+import { toTurkishUpperCase } from '../lib/text';
+
+/**
+ * Müşteri Teklifi ve İmalat Föyü görünüm modeli (PDF Belge contract B-d, B-j).
+ * İki belge AYNI siparişten, aynı kurucudan çıkar; fark yalnız fiyat alanlarının
+ * varlığı. Bütün metinler hazır biçimli gelir, HTML üretici hesap yapmaz.
+ *
+ * Föy modeli fiyatı TİP düzeyinde taşımaz: `ProductionDocument` satır, oda ve
+ * aksesuar tiplerinde fiyat alanı yoktur (ayrık birleşim, `kind` ayırıcı).
+ * Notlar hiçbir belgeye girmez (sahibi kararı 4).
+ */
+
+export type DocumentKind = 'quote' | 'production';
+
+/** Ölçü hücresi: `missing` kehribar `?` (eksik ölçü), "—" isteğe bağlı boş ölçü (eksik değil). */
+export interface DocMeasure {
+  text: string;
+  missing: boolean;
+}
+
+/** Ürün tablosundaki satır (fiyatsız kısım, iki belgede de var). */
+export interface DocLine {
+  type: ProductType;
+  /** "Tül", "Sol Fon · Rüstik", "Stor 1 · Cam 2". */
+  label: string;
+  /** Kumaş adı ya da "—"; pile varsa sonuna " · <pile>". */
+  fabric: string;
+  width: DocMeasure;
+  height: DocMeasure;
+  /** `formatQuantity` ("9,71 mt"), boş "—". */
+  quantity: string;
+}
+
+/** Yalnız teklifte: satır fiyatı. */
+export interface LinePrice {
+  unitPrice: string;
+  total: string;
+}
+
+export interface DocAccessoryLine {
+  name: string;
+  /** Sayı + birim ("2,00 adet"), boş "—". */
+  quantity: string;
+}
+
+export interface SketchPiece {
+  kind: SegmentKind;
+  width: DocMeasure;
+  /** `segmentDisplayWeights` değeri (boş ölçü ortalama ağırlık alır). */
+  weight: number;
+  /** Bu cama bağlı mekanik adları (STOR, JALUZİ, PLİSE), soldan sağa ürün sırası. */
+  labels: string[];
+}
+
+/** Pencere çiziminin girdisi (B-e). */
+export interface WindowSketch {
+  pieces: SketchPiece[];
+  /** Camsız pencerede gövdeye çizilen mekanik adları. */
+  bodyLabels: string[];
+  leftHeight: DocMeasure;
+  rightHeight: DocMeasure;
+  /** Pencere toplam genişliği (cm, birimsiz); boş `?` + `missing`. */
+  overall: DocMeasure;
+}
+
+export interface DocWindow<L> {
+  /** "Pencere N" numarası; odada birden çok basılan pencere yoksa `null`. */
+  number: number | null;
+  sketch: WindowSketch;
+  lines: L[];
+}
+
+export interface DocRoom<L> {
+  /** Büyük harf. */
+  name: string;
+  windows: DocWindow<L>[];
+}
+
+export interface DocHeader {
+  initials: string;
+  shopName: string;
+  shopAddress: string | null;
+  shopPhone: string | null;
+  /** "MÜŞTERİ TEKLİFİ" / "İMALAT FÖYÜ". */
+  title: string;
+  orderNumber: string;
+  /** Kilit tarihi `GG.AA.YYYY`. */
+  date: string;
+}
+
+export interface DocCustomer {
+  name: string;
+  address: string | null;
+  phone: string | null;
+}
+
+export interface MoneyLine {
+  label: string;
+  value: string;
+  tone: 'plain' | 'hero';
+}
+
+interface DocumentCommon {
+  /** Paylaşılan dosyanın adı (`documentFileName`). */
+  fileName: string;
+  header: DocHeader;
+  customer: DocCustomer;
+  /** `GG.AA.YYYY` ya da "—". */
+  delivery: string;
+  /** "N oda · N pencere" (siparişin tamamı). */
+  counts: string;
+}
+
+export interface QuoteDocument extends DocumentCommon {
+  kind: 'quote';
+  rooms: (DocRoom<DocLine & LinePrice> & { subtotal: string })[];
+  accessories: { lines: (DocAccessoryLine & LinePrice)[]; subtotal: string } | null;
+  money: MoneyLine[];
+  /** "N satırın fiyatı eksik; toplama dahil değil." ya da `null`. */
+  missingPriceNote: string | null;
+}
+
+export interface ProductionDocument extends DocumentCommon {
+  kind: 'production';
+  rooms: DocRoom<DocLine>[];
+  accessories: { lines: DocAccessoryLine[] } | null;
+}
+
+export type OrderDocument = QuoteDocument | ProductionDocument;
+
+export interface OrderDocumentInput {
+  order: Order;
+  customer: { name: string; address: string | null; phone: string | null } | null;
+  shop: ShopSettings;
+  fabrics: readonly Fabric[];
+  pleatTypes: readonly PleatType[];
+}
+
+/**
+ * Firma adının baş harfleri (B-d/1): ilk iki kelimenin ilk harfleri, tek kelimeyse
+ * ilk iki harf; Türkçe büyük harf. Boş/`null` → "".
+ */
+export function shopInitials(name: string | null): string {
+  if (name === null) return '';
+  const words = name.trim().split(/\s+/).filter((word) => word !== '');
+  if (words.length === 0) return '';
+  const letters = words.length === 1 ? Array.from(words[0]).slice(0, 2) : words.slice(0, 2).map((word) => Array.from(word)[0]);
+  return toTurkishUpperCase(letters.join(''));
+}
+
+/** Paylaşılan dosyanın adı (B-c): ASCII, müşteri adı girmez. */
+export function documentFileName(kind: DocumentKind, orderNumber: number): string {
+  return `${kind === 'quote' ? 'Teklif' : 'Imalat-Foyu'}-${orderNumber}.pdf`;
+}
+
+/** Paylaşım penceresi başlığı. */
+export function documentTitle(kind: DocumentKind): string {
+  return kind === 'quote' ? 'Müşteri Teklifi' : 'İmalat Föyü';
+}
+
+const NONE = '—';
+
+function measure(value: number | null, optional: boolean): DocMeasure {
+  if (value === null) return optional ? { text: NONE, missing: false } : { text: '?', missing: true };
+  return { text: formatMeasurement(value), missing: false };
+}
+
+/** Satırın "Tür" etiketi: rüstik ve (çok camlı pencerede) mekaniğin camı eklenir. */
+function lineLabel(layer: ProductLayer, base: string, win: Pick<Window, 'widthSegments'>): string {
+  if (layer.type === 'fon' && layer.hasRustik) return `${base} · Rüstik`;
+  if (isMechanicalLayer(layer) && layer.segmentId !== null && hasMultipleGlasses(win.widthSegments)) {
+    const ordinal = glassOrdinal(win.widthSegments, layer.segmentId);
+    if (ordinal !== null) return `${base} · Cam ${ordinal}`;
+  }
+  return base;
+}
+
+function docLine(layer: ProductLayer, row: SummaryRow, win: Pick<Window, 'widthSegments'>): DocLine {
+  const optional = !isMeasuredProduct(layer);
+  const widthValue = layer.type === 'tul' || layer.type === 'guneslik' ? effectiveWidth(layer, win.widthSegments) : layer.width;
+  const fabric = row.fabricName ?? NONE;
+  return {
+    type: layer.type,
+    label: lineLabel(layer, row.label, win),
+    fabric: row.pleatName === null ? fabric : `${fabric} · ${row.pleatName}`,
+    width: measure(widthValue, optional),
+    height: measure(layer.height, optional),
+    quantity: formatQuantity(row.quantity, row.unit),
+  };
+}
+
+function windowSketch(win: Window): WindowSketch {
+  const weights = segmentDisplayWeights(win.widthSegments);
+  const pieces: SketchPiece[] = win.widthSegments.map((segment, index) => ({
+    kind: segment.kind,
+    width: measure(segment.width, false),
+    weight: weights[index],
+    labels: win.productLayers
+      .filter((layer) => isMechanicalLayer(layer) && layer.segmentId === segment.id)
+      .map((layer) => toTurkishUpperCase(productTypeLabel(layer.type))),
+  }));
+  const bodyLabels = win.productLayers
+    .filter((layer) => isMechanicalLayer(layer) && layer.segmentId === null)
+    .map((layer) => toTurkishUpperCase(productTypeLabel(layer.type)));
+  return {
+    pieces,
+    bodyLabels,
+    leftHeight: measure(win.leftHeight, false),
+    rightHeight: measure(win.rightHeight, false),
+    overall: measure(totalWidth(win.widthSegments), false),
+  };
+}
+
+function priceOf(row: SummaryRow): LinePrice {
+  return {
+    unitPrice: row.unitPrice === null ? NONE : formatMoneyAmount(row.unitPrice),
+    total: row.total === null ? NONE : formatMoney(row.total),
+  };
+}
+
+function withoutPrice<T extends LinePrice>(line: T): Omit<T, keyof LinePrice> {
+  const { unitPrice: _unitPrice, total: _total, ...rest } = line;
+  return rest;
+}
+
+/**
+ * Siparişten belge modeli. Ürünü olmayan pencere ve oda düşer (özet ekranıyla
+ * aynı kural). Föy, fiyatlı modelden fiyat alanları ayıklanarak türer: satır
+ * sayısı teklifle aynı olmak zorunda (isterler F1-9), fiyat modelde kalmaz.
+ */
+export function buildOrderDocument(input: OrderDocumentInput, kind: 'quote'): QuoteDocument;
+export function buildOrderDocument(input: OrderDocumentInput, kind: 'production'): ProductionDocument;
+export function buildOrderDocument(input: OrderDocumentInput, kind: DocumentKind): OrderDocument;
+export function buildOrderDocument(input: OrderDocumentInput, kind: DocumentKind): OrderDocument {
+  const { order, shop, fabrics, pleatTypes } = input;
+
+  // Önce fiyatlı model; föy bundan fiyat alanları ayıklanarak türer (aynı satır sayısı garantisi).
+  const pricedRooms: (DocRoom<DocLine & LinePrice> & { subtotal: string })[] = [];
+  for (const room of order.rooms) {
+    const printed = room.windows.filter((win) => win.productLayers.length > 0);
+    if (printed.length === 0) continue;
+    let subtotal = 0;
+    const windows = printed.map((win): DocWindow<DocLine & LinePrice> => {
+      const labels = productLayerLabels(win.productLayers);
+      const lines = win.productLayers.map((layer, index) => {
+        const row = summaryRow(layer, labels[index], fabrics, pleatTypes);
+        subtotal += row.total ?? 0;
+        return { ...docLine(layer, row, win), ...priceOf(row) };
+      });
+      return { number: printed.length > 1 ? win.sortIndex + 1 : null, sketch: windowSketch(win), lines };
+    });
+    pricedRooms.push({ name: toTurkishUpperCase(room.name), windows, subtotal: formatMoney(subtotal) });
+  }
+
+  const pricedAccessories = order.items.map((item) => {
+    const total = itemTotal(item);
+    return {
+      name: item.name,
+      quantity: item.quantity === null ? NONE : `${formatQuantityNumber(item.quantity)} ${fabricUnitLabel(item.unit)}`,
+      unitPrice: item.unitPrice === null ? NONE : formatMoneyAmount(item.unitPrice),
+      total: total === null ? NONE : formatMoney(total),
+    };
+  });
+
+  const windowCount = order.rooms.reduce((sum, room) => sum + room.windows.length, 0);
+  const common: DocumentCommon = {
+    fileName: documentFileName(kind, order.number),
+    header: {
+      initials: shopInitials(shop.shopName),
+      shopName: shop.shopName ?? '',
+      shopAddress: shop.shopAddress,
+      shopPhone: shop.shopPhone,
+      title: kind === 'quote' ? 'MÜŞTERİ TEKLİFİ' : 'İMALAT FÖYÜ',
+      orderNumber: `Sipariş ${formatOrderNumber(order.number)}`,
+      date: order.lockedAt === null ? NONE : formatOrderDate(order.lockedAt),
+    },
+    customer: input.customer ?? { name: NONE, address: null, phone: null },
+    delivery: formatDeliveryDate(order.deliveryDate),
+    counts: `${order.rooms.length} oda · ${windowCount} pencere`,
+  };
+
+  if (kind === 'production') {
+    return {
+      kind: 'production',
+      ...common,
+      rooms: pricedRooms.map((room) => ({
+        name: room.name,
+        windows: room.windows.map((win) => ({ ...win, lines: win.lines.map((line) => withoutPrice(line)) })),
+      })),
+      accessories:
+        pricedAccessories.length === 0 ? null : { lines: pricedAccessories.map((line) => withoutPrice(line)) },
+    };
+  }
+
+  const money = orderMoney(order);
+  const missingPrices = money.missingPriceCount + money.missingItemPriceCount;
+  return {
+    kind: 'quote',
+    ...common,
+    rooms: pricedRooms,
+    accessories:
+      pricedAccessories.length === 0 ? null : { lines: pricedAccessories, subtotal: formatMoney(money.accessories) },
+    money: [
+      { label: MONEY_LABELS.listTotal, value: formatMoney(money.listTotal), tone: 'plain' },
+      { label: MONEY_LABELS.discount, value: formatDiscount(order.discount), tone: 'plain' },
+      { label: MONEY_LABELS.agreed, value: formatMoney(money.agreed), tone: 'plain' },
+      { label: MONEY_LABELS.accessories, value: formatMoney(money.accessories), tone: 'plain' },
+      { label: MONEY_LABELS.grandTotal, value: formatMoney(money.grandTotal), tone: 'hero' },
+      { label: MONEY_LABELS.deposit, value: order.deposit === null ? NONE : formatMoney(order.deposit), tone: 'plain' },
+      { label: MONEY_LABELS.remaining, value: formatMoney(money.remaining), tone: 'hero' },
+    ],
+    missingPriceNote: missingPrices === 0 ? null : `${missingPrices} satırın fiyatı eksik; toplama dahil değil.`,
+  };
+}
