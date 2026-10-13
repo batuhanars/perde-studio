@@ -1494,13 +1494,13 @@ Contract: `contracts/PDF_BELGE_CONTRACT.md`. Her turda: tsc temiz · jest geçiy
 
 ## Tur D2: Belge (contract B-b … B-k)
 
-- [ ] `expo-print` kurulumu (ERESOLVE tuzağı, lockfile kontrolü)
-- [ ] `summaryRow` çıkarımı, `buildOrderDocument`, baş harf fonksiyonu
-- [ ] `windowSketch` (SVG), `renderDocumentHtml` + `escapeHtml`, gömülü yazı tipi
-- [ ] Paylaş / Yazdır, firma adı uyarısı, "Hazırlanıyor…"
-- [ ] Özet: belge düğmeleri kilitliyken, kilitsizken bilgi metni
-- [ ] Testler §4/4–8
-- [ ] Emülatör §5/D2 (uçak modu dahil)
+- [x] `expo-print` kurulumu (ERESOLVE tuzağı, lockfile kontrolü)
+- [x] `summaryRow` çıkarımı, `buildOrderDocument`, baş harf fonksiyonu
+- [x] `windowSketch` (SVG), `renderDocumentHtml` + `escapeHtml`, gömülü yazı tipi
+- [x] Paylaş / Yazdır, firma adı uyarısı, "Hazırlanıyor…"
+- [x] Özet: belge düğmeleri kilitliyken, kilitsizken bilgi metni
+- [x] Testler §4/4–8
+- [x] Emülatör §5/D2 (uçak modu dahil)
 
 ## Tur D1b: Ayarlar sekmeleri (contract B-l, D2'den sonra)
 

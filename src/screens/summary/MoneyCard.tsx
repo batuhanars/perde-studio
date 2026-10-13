@@ -6,10 +6,11 @@ import { confirmLockOrder, confirmUnlockOrder } from '../../components/shared/co
 import { NumericKeypad } from '../../components/shared/NumericKeypad';
 import { AppText } from '../../components/ui/AppText';
 import { isOrderLocked, type Order } from '../../domain/order';
-import { orderMoney } from '../../domain/orderSummary';
+import { formatDiscount, MONEY_LABELS, orderMoney } from '../../domain/orderSummary';
 import { formatMoney } from '../../domain/pricing';
 import { useMeasurementStore } from '../../store/measurementStore';
 import { TOUCH } from '../../theme/layout';
+import { DocumentButtons } from './DocumentButtons';
 
 type KeypadField = { field: 'discount' | 'deposit'; rect: Rect };
 
@@ -101,9 +102,7 @@ export function MoneyCard({ order }: { order: Order }) {
     node?.measureInWindow((x, y, width, height) => setKeypad({ field, rect: { x, y, width, height } }));
   }
 
-  // İskonto pozitif saklanır, ekranda "−" ile (Ö1). `null` → "—".
-  const discountText =
-    order.discount === null ? '—' : order.discount > 0 ? `−${formatMoney(order.discount)}` : formatMoney(order.discount);
+  const discountText = formatDiscount(order.discount);
 
   return (
     <View className="gap-2.5">
@@ -111,17 +110,17 @@ export function MoneyCard({ order }: { order: Order }) {
         Tutar Özeti
       </AppText>
 
-      <ReadRow label="Liste Toplamı" value={formatMoney(money.listTotal)} tone="plain" />
+      <ReadRow label={MONEY_LABELS.listTotal} value={formatMoney(money.listTotal)} tone="plain" />
       {locked ? (
-        <ReadRow label="İskonto" value={discountText} tone="plain" />
+        <ReadRow label={MONEY_LABELS.discount} value={discountText} tone="plain" />
       ) : (
-        <EditRow label="İskonto" value={discountText} onPress={() => openKeypad('discount')} rowRef={discountRef} />
+        <EditRow label={MONEY_LABELS.discount} value={discountText} onPress={() => openKeypad('discount')} rowRef={discountRef} />
       )}
-      <ReadRow label="Anlaşılan Tutar" value={formatMoney(money.agreed)} tone="accent" />
-      <ReadRow label="Aksesuar (iskonto dışı)" value={formatMoney(money.accessories)} tone="plain" />
-      <ReadRow label="Genel Toplam" value={formatMoney(money.grandTotal)} tone="accent" />
+      <ReadRow label={MONEY_LABELS.agreed} value={formatMoney(money.agreed)} tone="accent" />
+      <ReadRow label={MONEY_LABELS.accessories} value={formatMoney(money.accessories)} tone="plain" />
+      <ReadRow label={MONEY_LABELS.grandTotal} value={formatMoney(money.grandTotal)} tone="accent" />
       <EditRow
-        label="Alınan Kapora"
+        label={MONEY_LABELS.deposit}
         value={order.deposit === null ? '—' : formatMoney(order.deposit)}
         onPress={() => openKeypad('deposit')}
         rowRef={depositRef}
@@ -136,11 +135,17 @@ export function MoneyCard({ order }: { order: Order }) {
         </AppText>
       </View>
 
+      {locked && (
+        <View className="mt-3">
+          <DocumentButtons order={order} />
+        </View>
+      )}
+
       {locked ? (
         <Pressable
           onPress={() => confirmUnlockOrder(order.id)}
           accessibilityLabel="Siparişi Düzenlemeye Aç"
-          className="mt-3 items-center justify-center rounded-xl border border-line-strong bg-white"
+          className="items-center justify-center rounded-xl border border-line-strong bg-white"
           style={{ minHeight: TOUCH.buttonMin }}
         >
           <AppText variant="body" className="font-sans-bold text-base text-text-secondary">
@@ -158,6 +163,11 @@ export function MoneyCard({ order }: { order: Order }) {
             Siparişi Kilitle
           </AppText>
         </Pressable>
+      )}
+      {!locked && (
+        <AppText variant="subtitle" className="text-center text-[13px] text-text-label">
+          Belge için siparişi kilitleyin.
+        </AppText>
       )}
 
       {keypad !== null && (
