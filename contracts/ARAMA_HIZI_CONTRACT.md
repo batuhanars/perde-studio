@@ -78,7 +78,42 @@ Kanıt (emülatör, §6.1–6.2):
 Sonuç §6'ya yazılır. HIZ_OLCUMU §5 de bununla kapanır: tablet "önce" ölçümü yapılmadı (o gün tablet bağlı değildi). Tablet sayıları yalnız düzeltmeden sonradır.
 
 ## 6. Sonuçlar
-(Dev buraya yazar.)
+(Dev, 2026-10-13. Commit'ler: **H1 `7a81bf8`**, **H2 `dee6e0d`**. Emülatör ve yöntem `HIZ_OLCUMU_CONTRACT` §6.0 ile aynı: AVD `Perde_Tablet`, release APK + geçici ölçüm satırları (geri alındı), veri `perf-base/y1/y3.db`, her ölçüm 5 tekrar, hücrelerde medyan / en kötü. Tabloda "önce" = HIZ_OLCUMU §6.1.)
+
+### 6.1 Önce / sonra
+
+| Ölçüm | Temel önce → sonra | Y1 önce → sonra | **Y3 önce → sonra** | Hedef (Y3) | Durum |
+|---|---|---|---|---|---|
+| Soğuk açılış → kartlar frame (ms) | 650/966 → 632/703 | 2331/2810 → 1106/1350 | **5503/6005 → 1737/1764** | ≤2500 | ✓ |
+| Arama "salon" son tuş, `searchArchive` (ms) | 138/148 → 0/1 | 9379/9565 → 23/26 | **29 140/29 405 → 76/79** | ≤100 | ✓ |
+| Arama "salon" son tuş, render dahil frame (ms) | 183/186 → 49/64 | 9833/10 043 → 212/265 | **30 509/31 224 → 282/283** | ≤150 | ✗ |
+| Arama "tul" son tuş, search (ms) | 74 → 0/1 | 6347 → 45/48 | **36 146 → 132/140** | ≤100 | ✗ |
+| Arama "s" ilk tuş (dizin kurulur), search (ms) | (≈135) → 0/2 | 3569 → 42/134 | **10 131 → 140/412** | ≤100 | ✗ |
+| Arama "0533 59" son tuş, search (ms) | 171/176 → 0/0 | 11 610 → 11/13 | **34 212 → 29/38** | ≤100 | ✓ |
+| Arama "142" son tuş, search / frame (ms) | 176/178 → 0/0 · 51/66 | 11 422 → 9/12 · 81/112 | **35 841 → 44/44 · 146/148** | ≤100 / ≤150 | ✓ |
+| Tarih aralığı 3 ay, dokun→frame (ms) | 101–114 → 88–142 (med 112) | 868–1134 → 267–310 (med 292) | **1076–1217 → 296–368 (med 314)** | ≤400 | ✓ |
+| Arşivdekiler, dokun→frame (ms) | 74–85 → 73–100 (med 80) | 439–500 → 303–364 (med 306) | **1336–1699 → 438–573 (med 479)** | ≤400 | ✗ |
+| Müşteri detayı, en çok siparişli (frame, ms) | 83/104 → 70/83 | 187/217 → 185/252 | **430/580 → 357/454** | (≤300, kapsam dışı) | ⚠ |
+| Geri Yükle: onay → liste kullanılabilir (sn) | ~0,1 → ~0,1 | ~2,6 → ~0,9 (701 ms yeniden yükleme + 222 ms çizim) | **~7,7 (en kötü 9,0) → ~1,8 (en kötü 2,2)**: dosya kopyası 0,4 + `loadAll` 0,9–1,1 + çizim 0,4–0,7 | ≤5 | ✓ |
+| Bellek TOTAL PSS, liste ekranı Y3 (MB, 3 çalıştırma) | — | 224–228 → ölçülmedi | **492–494 → 155–157** | — | bilgi |
+| `loadAll` Y3 (ms, kapsam dışı) | — | ~330 → ~313 | ~910 → ~883 | — | değişmedi |
+
+Y3 tuş tuş ayrıntı (search / render dahil frame, ms, medyan): "salon": s 140/552 · sa 113/515 · sal 74/327 · salo 72/278 · salon 76/282; "tul": t 142/610 · tu 135/506 · tul 132/380; "0533 59": 0: 29/112 · 05: 152/233 · 053: 110/462 · 0533: 63/572 · 0533␣: 63/145 · 0533 5: 28/130 · son: 29/81; "142": 1: 121/531 · 14: 47/382 · 142: 44/146. Yazarken artık UI donmuyor (önce: hızlı yazımda >80 sn).
+
+### 6.2 Görünüm karşılaştırması (H2-b)
+Aynı veri (base), önce/sonra ekran görüntüleri `ah-before-*.png` / `ah-after-*.png` (scratchpad): liste, "salon" araması, Arşivdekiler, tarih aralığı, dar pencere (1600x1600 → tek sütun) liste ve Arşivdekiler. Piksel farkı (`PIL ImageChops`, eşik 24) **liste ve sonuç alanında (y>432 px) sıfır**; kalan 164–732 piksellik fark yalnız arama kutusunun imleci ve "Tümü" çipinin odak durumu (üst şerit, liste değil). Köşe yuvarlaması, çerçeve, sütun genişlikleri, "…" kırpması, ⋮ düğmeleri aynı. **Dev bulgusu (düzeltildi):** ilk H2 denemesinde ekran görüntüsü farkı çıktı çünkü (1) tasarım aralıkları `rem` tabanlı (`px-6` = 21 dp, 24 değil) — piksel sabitlemek yerine `px-6`/`pt-3`/`pt-6`/`gap-3` sınıfları korundu; (2) genişlik dış `View`dan ölçülünce dolgu dahil geliyordu — `onLayout` içteki `FlatList`e taşındı.
+
+### 6.3 Hedef tutmayanlar ve ölçülmüş sebepleri
+1. **Arama "salon"/"tul" tuş başına `searchArchive` ("tul" 132 ms, "s"/"t" 140 ms).** Tek geçişin içinde süre dağılımı (Y3 "tul", 2651 eşleşen sipariş, geçici `performance.now`): müşteri bölümü 1,2 ms · sipariş düzeyi eşleşme (dizin kullanılıyor) 18 ms · sonuç döngüsü (`isOrderInRange`/`orderMatchText`) 44 ms · **sıralama 70 ms** (`compareOrdersNewestFirst` her karşılaştırmada iki `new Date` + `deliveryDateFromPicker`). Yani süre artık katlama değil, çok sonuçlu sorguda sıralama. İlk tuş ayrıca dizini kurar ("s" en kötü 412 ms; WeakMap soğuk). Dar sorgularda ("salon" 1383 sonuç) 76 ms ile hedefte. Düzeltme adayı (yapılmadı, contract dışı): sipariş gününü sıralamadan önce bir kez hesaplamak.
+2. **Render dahil frame ("salon" 282 ms, "142" Y3 146 ms ✓).** `searchArchive` (76) + liste commit'i. Deney: aynı sonuç `data.slice(0, 10)` ile verilince commit 248 → 131 ms (Y3, "salo"), yani kalan ≈110–120 ms sonuç satırlarının ilk çizim penceresi (FlatList varsayılan pencere/toplu çizim). Tahmin değil ölçüm, ama FlatList ayarı (`initialNumToRender`, `windowSize`) denenmedi; contract dışı.
+3. **Arşivdekiler Y3 (479 ms, tap gecikmesi ~100–150 ms dahil).** `searchArchive` 7–17 ms; 100 müşteri (50 kart satırı) + 187 sipariş satırı ilk çizimde commit 378–490 ms. Aynı sebep (2): ilk çizim penceresi; arama değil.
+4. **Müşteri detayı Y3 (357/454, ⚠).** Kapsam dışı (§Kapsam); yalnız yeniden ölçüldü, 430/580 → 357/454 (liste ekranı artık bellekte hafif olduğu için).
+
+### 6.4 Notlar
+- Testler: 1119 geçiyor (önce 958); `foldTurkish` kâhini (27 örnek) eski uygulamayla birebir; `searchArchive` eşdeğerlik testi 200 siparişlik sabit tohumlu veri, 20 sorgu x 3 görünüm x 2 aralık (aynı müşteri/sipariş sırası, aynı `matchText`); dizin önbelleği (spy: ikinci aramada yalnız sorgu katlanır), düzenlenen sipariş, kumaş etiketi değişimi; `orderStatsByCustomer`, `computeCardColumns`, `buildCustomersListItems` birim testleri.
+- Bilinen sınır: `foldTurkish`te `I` + birleşik nokta (U+0307) gibi çıplak birleşik işaretli girdiler kâhin derleminde yok; derlemdeki bütün Türkçe girdiler birebir.
+- Tablet (SM-X210) §5 PM'de; emülatör sayıları tablete çevrilmez.
+- Emülatörde temiz release APK (ölçüm satırsız, H2 `dee6e0d`) kurulu; `perf-y3.db` verisi yüklü.
 
 ## Kurallar
 - İki commit: **H1** (arama) ve **H2** (liste). Her biri tsc temiz, jest yeşil.
