@@ -1504,8 +1504,8 @@ Contract: `contracts/PDF_BELGE_CONTRACT.md`. Her turda: tsc temiz · jest geçiy
 
 ## Tur D1b: Ayarlar sekmeleri (contract B-l, D2'den sonra)
 
-- [ ] "Firma Bilgileri" / "Pile ve Pay" sekmeleri, varsayılan Pile ve Pay
-- [ ] `/settings?tab=shop`, "Ayarlar'a Git" Firma sekmesini açar
+- [ ] Üstte tam genişlik firma kartı (müşteri detayı deseni), kart içinde "Pile Türleri | Kumaş Payı" sekmeleri, altında içerik
+- [ ] Varsayılan Pile Türleri, `?tab=allowance`; "Ayarlar'a Git" Ayarlar'ı açar
 - [ ] tsc · jest · emülatör §5/D1b
 
 ## Bitiş — PM cihazda (contract §6)

@@ -79,12 +79,14 @@
 
 **B-k. Yeni paket: `expo-print`** (SDK 54'ün sürümü; `npx expo install expo-print`'in seçtiği). **Kurulum tuzağı:** `npx expo install` ERESOLVE ile düşerse expo'nun seçtiği sürümle `npm install expo-print@<sürüm> --force`. **`--legacy-peer-deps` YASAK** (lockfile'dan `expo-linking`'i siliyor). Kurulumdan sonra lockfile farkı kontrol edilir; yalnız beklenen paketler değişmeli. `expo-asset` doğrudan bağımlılık değilse aynı yolla eklenir. Native modül: emülatörde yeni derleme gerekir.
 
-**B-l. Ayarlar sekmeleri (Tur D1b, sahibi kararı 2026-10-13: "aynı ekranda durmasınlar, karmaşık ve sıkışık görünür").** Ayarlar tek sayfada üç kart yerine sekmeli olur:
-- İki sekme: **"Firma Bilgileri"** (Firma Bilgileri kartı) · **"Pile ve Pay"** (Pile Türleri + Kumaş Payı kartları, bugünkü yan yana düzeni; dar ekranda `SETTINGS_STACK_BELOW` kuralı sürer).
-- Görsel: yeni desen uydurulmaz; tasarımdaki Belge Önizleme üst çubuğu anahtarı (dc.html `docTab`: `#F1F4F4` zemin, `#DFE5E6` kenar, seçili sekme beyaz + teal) `ScreenTopBar`'ın sağına ya da başlığın altına (dev ekranda hangisi sığıyorsa; notlara yazar). Dokunma hedefi `TOUCH` token'larından.
-- Varsayılan sekme **"Pile ve Pay"** (bugünkü kullanım bozulmasın). Seçili sekme route parametresiyle verilebilir: `/settings?tab=shop` Firma Bilgileri'ni açar; B-f'nin "Ayarlar'a Git" düğmesi bunu kullanır.
-- Sekme durumu saklanmaz (kalıcılık yok); yalnız ekran durumu.
-- Bileşen: `src/screens/settings/SettingsTabs.tsx` (ya da paylaşılabilir ise `src/components/shared/SegmentedTabs.tsx`; ikinci kullanım yoksa ekran klasöründe kalır, Rule of Three).
+**B-l. Ayarlar düzeni: firma kartı + sekmeler (Tur D1b, sahibi kararı 2026-10-13, aynı gün ikinci hâli; ilk "iki eşit sekme" hâlinin yerine geçer).** Sahibinin sözü: "aynı ekranda durmasınlar, karmaşık ve sıkışık görünür … müşteri detay ekranı gibi … yeni modüller geldikçe o tab yapısı büyür."
+- **Üstte tam genişlik Firma Bilgileri kartı**, müşteri detayındaki bilgi kartı (`CustomerInfoCard` + `customerInfoLayout`) deseniyle: solda baş harf kutusu (logo yeri; logo turu gelince oraya logo girer, şimdi B-d'deki baş harf fonksiyonu, firma adı boşsa kutuda "?" değil boş soluk kutu), yanında firma adı (büyük), adres, telefon; boş alan "—"; sağda "Düzenle" (D1'deki `ShopInfoFormBox`). Kartın açıklama satırı "Teklif ve imalat föyünün başlığına basılır." kalır.
+- **Kartın alt kenarında, kartın İÇİNDE sekme çubuğu** (ince ayraç çizgisinin altında). Bugün iki sekme: **"Pile Türleri"** · **"Kumaş Payı"**. Sekme listesi tek bir dizi/sabitten üretilir; yeni modül (Personel, Sözleşme Metni …) bir eleman eklenerek gelir.
+- **Kartın altında seçili sekmenin içeriği**, tam genişlik: "Pile Türleri" → mevcut `PleatTypesCard`; "Kumaş Payı" → mevcut `AllowanceCard`. Kartların içi değişmez; yalnız yerleşim. Dar ekran kuralı (`SETTINGS_STACK_BELOW`) bu düzende gereksizse kaldırılır (dev notlara yazar).
+- **Görsel:** yeni desen uydurulmaz. Sekme çubuğu tasarımdaki Belge Önizleme anahtarının değerleriyle (dc.html `docTab`: `#F1F4F4` zemin, `#DFE5E6` kenar, seçili sekme beyaz + teal yazı); dokunma hedefi `TOUCH` token'larından. Kart değerleri `CustomerInfoCard` ile aynı token'lar.
+- **Varsayılan sekme "Pile Türleri".** `/settings?tab=allowance` Kumaş Payı'nı açar. Firma bilgisi sekme değil, her sekmede üstte görünür; bu yüzden B-f'nin `/settings?tab=shop` rotası Ayarlar'ı varsayılan sekmeyle açar (bilinmeyen `tab` değeri varsayılana düşer).
+- Sekme durumu saklanmaz; yalnız ekran durumu.
+- Bileşenler `src/screens/settings/` altında (`ShopInfoCard` yeniden yazılır, `SettingsTabs.tsx`). İkinci kullanım yoksa paylaşılan klasöre taşınmaz (Rule of Three).
 
 ## 3. Şema: migration v6 (D1)
 ```sql
@@ -116,12 +118,12 @@ ALTER TABLE shop_settings ADD COLUMN shop_phone TEXT;
 B-b … B-k · testler 4–8. Emülatör: kilitsiz siparişte "Belge için siparişi kilitleyin."; firma adı boşken uyarı + Ayarlar'a Git; kilitli siparişte Müşteri Teklifi → Paylaş → PDF üretiliyor (dosya `adb pull` ile çekilir, sayfa sayısı ve metin dev notlarına); İmalat Föyü → Paylaş; Yazdır → sistem penceresi açılıyor; **uçak modunda** (emülatör ağı kapalı) üretim çalışıyor. Çekilen PDF'lerin metninde föyde "TL" yok.
 
 ### Tur D1b: Ayarlar sekmeleri (D2'den sonra)
-B-l. Emülatör: Ayarlar "Pile ve Pay" sekmesinde açılır; sekme değişimi; Firma Bilgileri düzenle/kaydet çalışır; özetteki "Firma adı eksik → Ayarlar'a Git" Firma Bilgileri sekmesini açar; dar pencerede taşma yok.
+B-l. Emülatör: Ayarlar üstte firma kartı + kart içinde "Pile Türleri | Kumaş Payı" çubuğu ile açılır, varsayılan Pile Türleri; sekme değişimi içeriği değiştirir; Düzenle/Kaydet çalışır; özetteki "Firma adı eksik → Ayarlar'a Git" Ayarlar'ı firma kartı görünür açar; `?tab=allowance` Kumaş Payı'nı açar; dar pencerede taşma yok.
 
 ## 6. PM cihaz doğrulaması (D2 sonrası, SM-X210, release APK)
 1. Kaldırmadan kurulum; veriler yerinde; Ayarlar'da Firma Bilgileri boş → doldur → force-stop → yerinde.
 2. Kilitsiz siparişte belge düğmesi yok, "Belge için siparişi kilitleyin." var.
-3. Firma adı boşken belge düğmesi → "Firma adı eksik" → Ayarlar'a Git **Firma Bilgileri sekmesini** açıyor. Ayarlar normal girişte "Pile ve Pay" sekmesinde; sekmeler arası geçiş.
+3. Firma adı boşken belge düğmesi → "Firma adı eksik" → Ayarlar'a Git Ayarlar'ı açıyor, firma kartı üstte. Kart içindeki "Pile Türleri | Kumaş Payı" sekmeleri arası geçiş.
 4. Kilitli Fiyat Test #6 → Müşteri Teklifi → Paylaş → Drive. PDF bilgisayarda açılır ve **ölçülür**: tutar kutusu özet ekranıyla birebir; eksik ölçü kehribar `?`; Türkçe karakterler doğru; yazı tipi Barlow (PDF font listesinde gömülü).
 5. İmalat Föyü → Paylaş: satır sayısı teklifle aynı; PDF metninde "TL" ve fiyat dizgesi yok (metin çıkarılarak aranır).
 6. Çok sayfa: en az 6 odalı kilitli sipariş → 2+ sayfa; hiçbir pencere bloğu sayfa arasında bölünmüyor.
