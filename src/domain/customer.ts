@@ -95,10 +95,10 @@ export function foldTurkish(text: string): string {
     .replace(/[çğıöşü]/g, (char) => TURKISH_DIACRITICS[char] ?? char);
 }
 
-/** Müşteri adının katlanmış hâli, müşteri nesnesine bağlı (H1-b). Ad değişirse yeniden katlanır. */
+/** Müşteri adının katlanmış hâli, müşteri nesnesine bağlı (H1-b). Ad değişirse yeniden katlanır; `warmArchiveSearch` önceden ısıtmak için de çağırır (H3-c). */
 const foldedNameCache = new WeakMap<object, { name: string; folded: string }>();
 
-function foldedCustomerName(customer: Pick<Customer, 'name'>): string {
+export function foldedCustomerName(customer: Pick<Customer, 'name'>): string {
   const cached = foldedNameCache.get(customer);
   if (cached !== undefined && cached.name === customer.name) return cached.folded;
   const folded = foldTurkish(customer.name);

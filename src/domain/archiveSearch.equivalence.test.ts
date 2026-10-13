@@ -11,6 +11,7 @@ import {
   isOrderInRange,
   orderMatchText,
   searchArchive,
+  warmArchiveSearch,
 } from './archiveSearch';
 import type { Customer } from './customer';
 import * as customerModule from './customer';
@@ -256,5 +257,26 @@ describe('arama dizini önbelleği (H1-b)', () => {
     const renamed = buildFabricLabelMap([{ id: 'f1', brand: 'Taç', model: 'Silver', color: null }]);
     expect(run(withFabric, renamed, 'gold').orders).toHaveLength(0);
     expect(run(withFabric, renamed, 'silver').orders).toHaveLength(1);
+  });
+});
+
+describe('önceden ısıtma (H3-c)', () => {
+  it('ısıtılan sipariş/müşteri ilk aramada yeniden katlanmaz, sonuç aynı', () => {
+    const { customers, orders } = makeData(77);
+    const labels = buildFabricLabelMap(FABRICS);
+    const input = { customers, orders, fabricLabels: labels };
+    let next = 0;
+    while (next < orders.length) next = warmArchiveSearch(input, next, 64);
+    expect(next).toBe(orders.length);
+
+    const spy = jest.spyOn(customerModule, 'foldTurkish');
+    try {
+      const warm = searchArchive({ ...input, query: 'salon', range: null, view: 'all' }, NOW);
+      expect(spy).toHaveBeenCalledTimes(1); // yalnız sorgu
+      const cold = oldSearch({ ...input, query: 'salon', range: null, view: 'all' }, NOW);
+      expect(warm.orders.map((o) => o.order.id)).toEqual(cold.orders.map((o) => o.order.id));
+    } finally {
+      spy.mockRestore();
+    }
   });
 });

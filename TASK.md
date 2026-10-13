@@ -2327,5 +2327,5 @@ Contract: `contracts/ARAMA_HIZI_CONTRACT.md`. Görünüm ve davranış değişme
 - [x] H2-c genişlik bir kez, H2-d sayaç haritası, H2-e memo
 - [x] H2 commit
 - [x] Testler §3, ölçüm §4, sonuçlar §6
-- [ ] H3-a sıralamada gün bir kez, H3-b FlatList pencere ayarı, H3-c dizin önceden ısıtılır (§7), H3 commit
+- [x] H3-a sıralamada gün bir kez, H3-b FlatList pencere ayarı, H3-c dizin önceden ısıtılır (§7), H3 commit
 - [ ] PM: SM-X210 §5

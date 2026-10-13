@@ -129,3 +129,22 @@ PM denetimi: H1 + H2 kabul (tsc temiz, 1119 test yeşil, görünüm farkı liste
 Hedef yine tutmazsa sebep ölçülür ve yazılır; daha fazlası yapılmaz (kabul edilebilir eşik farkı PM'in kararı). Sonuçlar §6'ya "H3 sonrası" sütunu. Tek commit **H3**.
 
 Not (PM): `foldTurkish` ayrışık `I` + U+0307 girdisinde eskisinden farklı katlar; Türkçe klavye birleşik `İ` üretir, kabul edildi.
+
+### 6.5 H3 sonrası (Y3, emülatör, 5 tekrar, medyan / en kötü, Dev 2026-10-13)
+Aynı yöntem (§6.0). H3-b değeri iki varyantla ölçüldü: **A** = varsayılanlar (10/10/21), **B** = seçilen (`initialNumToRender` 10, `maxToRenderPerBatch` 8, `windowSize` 5).
+
+| Ölçüm | H1+H2 sonrası | **H3 sonrası (B)** | (A: yalnız H3-a + H3-c) | Hedef | Durum |
+|---|---|---|---|---|---|
+| "tul" son tuş, `searchArchive` (ms) | 132/140 | **70/99** | 75/77 | ≤100 | ✓ (en kötü sınırda) |
+| "s" ilk tuş, `searchArchive` (ms, her seferinde yeni açılış, 12 sn sonra) | 140/412 | **79/86** | 80/88 | ≤100 | ✓ |
+| "s" ilk tuş, render dahil (ms) | 552/846 | **261/262** | 550/578 | — | bilgi |
+| "salon" son tuş, `searchArchive` (ms) | 76/79 | **41/46** | 46/48 | ≤100 | ✓ |
+| "salon" son tuş, render dahil (ms) | 282/283 | **130/147** | 250/264 | ≤150 | ✓ |
+| "tul" son tuş, render dahil (ms) | 380/428 | **168/213** | 345/366 | — | bilgi |
+| Arşivdekiler dokun→frame (ms) | 438–573 (med 479) | **183–243 (med 193)** | 442–565 (med 498) | ≤400 | ✓ |
+| Soğuk açılış → kartlar frame (ms) | 1737/1764 | **1818/2480** (ilk açılış 2480, diğer dördü 1788–1891) | 1802/2508 | ≤2500 | ✓ (ısıtma açılışı uzatmadı: `runAfterInteractions` + 150'lik parçalar) |
+
+- **H3-a** sıralama günü bir kez: "tul" `searchArchive` 132 → ~75 ms (sıralama 70 ms'lik payı kalktı). Sıra aynı (eşdeğerlik testi eski karşılaştırıcıyla geçiyor).
+- **H3-c** ısıtma (`warmArchiveSearch`, parça başına 150 sipariş, 16 ms ara): ilk tuş 412 → 86 ms en kötü; test: ısıtılan veride ilk aramada yalnız sorgu katlanır.
+- **H3-b** asıl kazanç pencere: A ile render hâlâ 250 / Arşivdekiler 498 ms; B ile 130 / 193 ms. Boş alan kontrolü: Y3 Arşivdekiler listesinde iki art arda hızlı kaydırma (`adb input swipe`, 60–80 ms) hemen sonrasında ekran görüntülerinde boş beyaz alan yok (`ah-h3-arch-fling0/2.png`). Çok hızlı kaydırmada pencere dışına çıkma riski FlatList'in doğası; 2560x1600'de ölçüldü, 1920x1200 tablette PM §5'te bakılır.
+- Testler: 1120 geçiyor; tsc temiz.

@@ -7,7 +7,7 @@
 import type { Fabric } from './catalog';
 import { fabricLabel } from './catalog';
 import type { Customer, CustomerFilter } from './customer';
-import { foldTurkish, isArchived, isCreatedThisMonth, matchesFoldedCustomerSearch } from './customer';
+import { foldedCustomerName, foldTurkish, isArchived, isCreatedThisMonth, matchesFoldedCustomerSearch } from './customer';
 import type { Order } from './order';
 import { orderSummary } from './order';
 import { deliveryDateFromPicker } from './orderSummary';
@@ -238,12 +238,39 @@ export function searchArchive(input: ArchiveSearchInput, now: Date = new Date())
       if (query !== '' && !match.matched && !customerMatched) continue;
       orders.push({ order, customer, matchText: orderMatchText(order, match.rooms) });
     }
-    orders.sort((a, b) => compareOrdersNewestFirst(a.order, b.order));
+    // H3-a: gün her sipariş için BİR kez hesaplanır (karşılaştırıcı her seferinde `new Date` üretirdi).
+    // Sıra `compareOrdersNewestFirst` ile aynı: gün yeniden eskiye, aynı günde numara büyükten küçüğe.
+    const days = new Map(orders.map((entry) => [entry, orderDay(entry.order.orderDate)]));
+    orders.sort((a, b) => {
+      const dayA = days.get(a) as string;
+      const dayB = days.get(b) as string;
+      if (dayA !== dayB) return dayA < dayB ? 1 : -1;
+      return b.order.number - a.order.number;
+    });
   }
 
   // Boş "Müşteriler · 0" bölümü çizilmez (A2b): bölüm yalnız dolu müşteri listesi varken görünür.
   const showCustomers = customerSectionAllowed && customers.length > 0;
   return { showCustomers, customers, showOrders, orders, isEmpty: customers.length === 0 && orders.length === 0 };
+}
+
+/**
+ * Arama dizinini önceden ısıtır (H3-c): `orders[from, from + count)` aralığının
+ * oda dizinini ve (ilk çağrıda `from === 0`) müşteri adlarının katlanmış
+ * hâlini kurar, böylece ilk tuş kurulum bedeli ödemez. Sonraki başlangıç
+ * indeksini döndürür; `orders.length`e ulaşınca bitmiştir. Çağıran parçaları
+ * boşta aralıklarla çalıştırır (UI'ı bloklamasın diye). Sonucu etkilemez:
+ * yalnız `searchArchive`in zaten kuracağı önbelleği doldurur.
+ */
+export function warmArchiveSearch(
+  input: { customers: readonly Customer[]; orders: readonly Order[]; fabricLabels: FabricLabelMap },
+  from: number,
+  count: number
+): number {
+  if (from === 0) for (const customer of input.customers) foldedCustomerName(customer);
+  const end = Math.min(from + count, input.orders.length);
+  for (let i = from; i < end; i++) orderSearchIndex(input.orders[i], input.fabricLabels);
+  return end;
 }
 
 /**

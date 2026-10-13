@@ -1,9 +1,9 @@
 import { useRouter } from 'expo-router';
-import { useCallback, useDeferredValue, useMemo, useState } from 'react';
-import { FlatList, type LayoutChangeEvent, type ListRenderItem, View } from 'react-native';
+import { useCallback, useDeferredValue, useEffect, useMemo, useState } from 'react';
+import { FlatList, InteractionManager, type LayoutChangeEvent, type ListRenderItem, View } from 'react-native';
 
 import type { ArchiveView, DateRange } from '../../domain/archiveSearch';
-import { buildFabricLabelMap, searchArchive } from '../../domain/archiveSearch';
+import { buildFabricLabelMap, searchArchive, warmArchiveSearch } from '../../domain/archiveSearch';
 import { activeCustomers, emptyCustomersMessage, isArchived } from '../../domain/customer';
 import { activeOrders, orderStatsByCustomer } from '../../domain/order';
 import { useCatalogStore } from '../../store/catalogStore';
@@ -22,6 +22,15 @@ import { OrderResultRow } from './components/OrderResultRow';
 import { OrderResultsTableHeader } from './components/OrderResultsTableHeader';
 import { computeResultColumnWidths } from './components/orderTableLayout';
 import { buildCustomersListItems, CARD_GAP, type CustomersListItem, type ItemGap } from './customersListItems';
+
+/** Arama dizinini ısıtma: her parçada kaç sipariş, parçalar arası bekleme (ms). */
+const WARM_CHUNK = 150;
+const WARM_PAUSE_MS = 16;
+
+/** FlatList çizim penceresi (H3-b, ölçülerek). */
+const LIST_INITIAL_ROWS = 10;
+const LIST_BATCH_ROWS = 8;
+const LIST_WINDOW_SIZE = 5;
 
 /** `ItemGap` → üst boşluk sınıfı (eski `gap-3` / `gap-6`). */
 const GAP_CLASS: Record<ItemGap, string> = { none: '', item: 'pt-3', section: 'pt-6' };
@@ -64,6 +73,26 @@ export function CustomersScreen() {
   const allOrders = useMeasurementStore((state) => state.orders);
   const fabrics = useCatalogStore((state) => state.fabrics);
   const fabricLabels = useMemo(() => buildFabricLabelMap(fabrics), [fabrics]);
+
+  // H3-c: ilk frame çizildikten ve etkileşimler bittikten sonra arama dizini küçük parçalarla
+  // ısıtılır; ilk tuş kurulum bedeli ödemez, açılış uzamaz. Veri değişirse yeniden başlar
+  // (kurulmuş girdiler önbellekten gelir).
+  useEffect(() => {
+    let cancelled = false;
+    let timer: ReturnType<typeof setTimeout> | undefined;
+    const input = { customers: allCustomers, orders: allOrders, fabricLabels };
+    function step(from: number) {
+      if (cancelled) return;
+      const next = warmArchiveSearch(input, from, WARM_CHUNK);
+      if (next < allOrders.length) timer = setTimeout(() => step(next), WARM_PAUSE_MS);
+    }
+    const task = InteractionManager.runAfterInteractions(() => step(0));
+    return () => {
+      cancelled = true;
+      task.cancel();
+      if (timer !== undefined) clearTimeout(timer);
+    };
+  }, [allCustomers, allOrders, fabricLabels]);
 
   const customers = activeCustomers(allCustomers);
   // K4: kayıt hiç yok ↔ hepsi arşivli iki ayrı metin.
@@ -203,6 +232,9 @@ export function CustomersScreen() {
               onLayout={handleListLayout}
               contentContainerClassName="pb-6 pt-1.5"
               keyboardShouldPersistTaps="handled"
+              initialNumToRender={LIST_INITIAL_ROWS}
+              maxToRenderPerBatch={LIST_BATCH_ROWS}
+              windowSize={LIST_WINDOW_SIZE}
             />
           </View>
         </>
