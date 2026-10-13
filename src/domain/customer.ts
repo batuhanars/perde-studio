@@ -85,9 +85,39 @@ const TURKISH_DIACRITICS: Record<string, string> = {
  * karakter duyarsız").
  */
 export function foldTurkish(text: string): string {
+  // `toLocaleLowerCase('tr-TR')` ~700 kat yavaş (Arama Hızı H1-a): `İ`/`I`
+  // açıkça değiştirilir, kalanı yerel ayarsız küçültülür. Sonuç eski
+  // uygulamayla birebir aynıdır (kâhin testi: `customer.test.ts`).
   return text
-    .toLocaleLowerCase('tr-TR')
+    .replace(/İ/g, 'i')
+    .replace(/I/g, 'ı')
+    .toLowerCase()
     .replace(/[çğıöşü]/g, (char) => TURKISH_DIACRITICS[char] ?? char);
+}
+
+/** Müşteri adının katlanmış hâli, müşteri nesnesine bağlı (H1-b). Ad değişirse yeniden katlanır. */
+const foldedNameCache = new WeakMap<object, { name: string; folded: string }>();
+
+function foldedCustomerName(customer: Pick<Customer, 'name'>): string {
+  const cached = foldedNameCache.get(customer);
+  if (cached !== undefined && cached.name === customer.name) return cached.folded;
+  const folded = foldTurkish(customer.name);
+  foldedNameCache.set(customer, { name: customer.name, folded });
+  return folded;
+}
+
+/**
+ * `matchesCustomerSearch`in içe dönük hâli (H1-c): sorgu çağıran tarafta bir
+ * kez kırpılıp katlanır, müşteri başına yeniden katlanmaz. `query` kırpılmış
+ * ve boş değil; `foldedQuery` onun `foldTurkish`i.
+ */
+export function matchesFoldedCustomerSearch(
+  customer: Pick<Customer, 'name' | 'phone'>,
+  query: string,
+  foldedQuery: string
+): boolean {
+  if (foldedCustomerName(customer).includes(foldedQuery)) return true;
+  return matchesPhoneQuery(customer.phone, query);
 }
 
 /**
@@ -99,9 +129,7 @@ export function foldTurkish(text: string): string {
 export function matchesCustomerSearch(customer: Pick<Customer, 'name' | 'phone'>, rawQuery: string): boolean {
   const query = rawQuery.trim();
   if (query === '') return true;
-
-  if (foldTurkish(customer.name).includes(foldTurkish(query))) return true;
-  return matchesPhoneQuery(customer.phone, query);
+  return matchesFoldedCustomerSearch(customer, query, foldTurkish(query));
 }
 
 /** Telefon sorgusu sayılan metin: yalnız rakam, boşluk, `+`, `-`, parantez; en az bir rakam (Arşiv Arama A-a). */

@@ -1,5 +1,5 @@
 import { useRouter } from 'expo-router';
-import { useMemo, useState } from 'react';
+import { useDeferredValue, useMemo, useState } from 'react';
 import { ScrollView, View } from 'react-native';
 
 import type { ArchiveView, DateRange } from '../../domain/archiveSearch';
@@ -41,6 +41,8 @@ import { OrderResultsSection } from './components/OrderResultsSection';
 export function CustomersScreen() {
   const router = useRouter();
   const [searchQuery, setSearchQuery] = useState('');
+  // H1-d: kutu her tuşta hemen güncellenir, sonuç ertelenmiş sorguyla gecikmeli gelir.
+  const deferredQuery = useDeferredValue(searchQuery);
   const [filter, setFilter] = useState<ArchiveView>('all');
   const [dateRange, setDateRange] = useState<DateRange | null>(null);
   const [newCustomerOpen, setNewCustomerOpen] = useState(false);
@@ -66,16 +68,16 @@ export function CustomersScreen() {
         customers: allCustomers,
         orders: allOrders,
         fabricLabels,
-        query: searchQuery,
+        query: deferredQuery,
         range: dateRange,
         view: effectiveFilter,
       }),
-    [allCustomers, allOrders, fabricLabels, searchQuery, dateRange, effectiveFilter]
+    [allCustomers, allOrders, fabricLabels, deferredQuery, dateRange, effectiveFilter]
   );
   // Kart sayacı: arşiv görünümünde müşterinin tüm siparişleri, aksi halde aktif olanlar.
   const cardOrders = useMemo(() => (archiveView ? allOrders : activeOrders(allOrders)), [archiveView, allOrders]);
 
-  const noFilters = searchQuery.trim() === '' && dateRange === null;
+  const noFilters = deferredQuery.trim() === '' && dateRange === null;
   // Boş sonuç metni (A2b): arama/tarih varsa tek metin; arşiv/aktif müşteri yok metinleri yerinde.
   const resultEmptyMessage =
     archiveView && noFilters

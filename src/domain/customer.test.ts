@@ -6,6 +6,7 @@ import {
   canLocateCustomer,
   emptyCustomersMessage,
   filterCustomers,
+  foldTurkish,
   initialsFromName,
   isArchived,
   isCreatedThisMonth,
@@ -195,5 +196,45 @@ describe('emptyCustomersMessage', () => {
   it('aktif müşteri var: boş durum yok', () => {
     expect(emptyCustomersMessage(3, 1)).toBeNull();
     expect(emptyCustomersMessage(1, 1)).toBeNull();
+  });
+});
+
+describe('foldTurkish kâhin testi (Arama Hızı H1-a)', () => {
+  // Eski uygulama: yerel ayarlı küçültme. Yeni uygulama bununla birebir aynı olmalı.
+  const oldFold = (text: string): string =>
+    text.toLocaleLowerCase('tr-TR').replace(/[çğıöşü]/g, (char) => ({ ç: 'c', ğ: 'g', ı: 'i', ö: 'o', ş: 's', ü: 'u' })[char] ?? char);
+
+  const corpus = [
+    '',
+    ' ',
+    'İ',
+    'I',
+    'ı',
+    'i',
+    'Ç',
+    'Ş',
+    'Ğ',
+    'Ü',
+    'Ö',
+    'ç ş ğ ü ö',
+    'İSMAİL ışık',
+    'IĞDIR',
+    'ISPARTA ıspanak İzmir',
+    'Çocuk Odası',
+    'Yatak Odası 2',
+    'Salon 1',
+    'Taç Gold V2',
+    'İpek Eski',
+    'ÇİÇEK Şeffaf Tül',
+    '0500 123 45 67',
+    '#142',
+    '(+90) 533-59',
+    'Ali, Veli; Ayşe.',
+    'ŞÖFÖR ÜĞÜR',
+    'abcXYZ',
+  ];
+
+  it.each(corpus)('eski uygulamayla aynı: %j', (text) => {
+    expect(foldTurkish(text)).toBe(oldFold(text));
   });
 });

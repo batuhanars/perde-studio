@@ -7,7 +7,7 @@
 import type { Fabric } from './catalog';
 import { fabricLabel } from './catalog';
 import type { Customer, CustomerFilter } from './customer';
-import { foldTurkish, isArchived, isCreatedThisMonth, matchesCustomerSearch } from './customer';
+import { foldTurkish, isArchived, isCreatedThisMonth, matchesFoldedCustomerSearch } from './customer';
 import type { Order } from './order';
 import { orderSummary } from './order';
 import { deliveryDateFromPicker } from './orderSummary';
@@ -69,18 +69,64 @@ function roomTypeLabels(room: Room): string[] {
   return PRODUCT_TYPES.filter((definition) => present.has(definition.type)).map((definition) => definition.label);
 }
 
-/** Oda metinle eşleşiyor mu: oda adı, ürün tipi etiketi ya da kumaş etiketi (A-a). `needle` katlanmış. */
-function roomMatches(room: Room, needle: string, fabricLabels: FabricLabelMap): boolean {
-  if (foldTurkish(room.name).includes(needle)) return true;
-  return room.windows.some((win) =>
-    win.productLayers.some((layer) => {
-      if (foldTurkish(productTypeLabel(layer.type)).includes(needle)) return true;
+/** Bir odanın katlanmış arama metinleri: oda adı, ürün tipi etiketleri, kumaş etiketleri (A-a). */
+type RoomSearchIndex = readonly string[];
+
+interface OrderSearchIndex {
+  rooms: readonly Room[];
+  roomTexts: readonly RoomSearchIndex[];
+}
+
+function buildRoomIndex(room: Room, fabricLabels: FabricLabelMap): RoomSearchIndex {
+  const texts = [foldTurkish(room.name)];
+  for (const win of room.windows) {
+    for (const layer of win.productLayers) {
+      texts.push(foldTurkish(productTypeLabel(layer.type)));
       const fabricId = layer.pricing.fabricId;
-      if (fabricId === null) return false;
+      if (fabricId === null) continue;
       const label = fabricLabels.get(fabricId);
-      return label !== undefined && foldTurkish(label).includes(needle);
-    })
-  );
+      if (label !== undefined) texts.push(foldTurkish(label));
+    }
+  }
+  return texts;
+}
+
+/**
+ * Arama dizini önbelleği (Arama Hızı H1-b): kumaş etiket haritası → sipariş
+ * nesnesi → katlanmış oda metinleri. Store değişmez veri tuttuğu için
+ * düzenlenen sipariş yeni nesnedir ve kendiliğinden yeniden kurulur; harita
+ * değişince dış anahtar da değişir. `rooms` karşılaştırması mutasyona karşı ucuz sigorta.
+ */
+const searchIndexCache = new WeakMap<FabricLabelMap, WeakMap<object, OrderSearchIndex>>();
+
+function orderSearchIndex(order: Pick<Order, 'rooms'>, fabricLabels: FabricLabelMap): OrderSearchIndex {
+  let perOrder = searchIndexCache.get(fabricLabels);
+  if (perOrder === undefined) {
+    perOrder = new WeakMap();
+    searchIndexCache.set(fabricLabels, perOrder);
+  }
+  const cached = perOrder.get(order);
+  if (cached !== undefined && cached.rooms === order.rooms) return cached;
+  const index: OrderSearchIndex = {
+    rooms: order.rooms,
+    roomTexts: order.rooms.map((room) => buildRoomIndex(room, fabricLabels)),
+  };
+  perOrder.set(order, index);
+  return index;
+}
+
+/** `matchOrderLevel`in içe dönük hâli: `query` kırpılmış ve boş değil, `needle` katlanmış. */
+function matchOrderLevelFolded(
+  order: Pick<Order, 'number' | 'rooms'>,
+  query: string,
+  needle: string,
+  fabricLabels: FabricLabelMap
+): { matched: boolean; rooms: Room[] } {
+  const number = orderNumberQuery(query);
+  const numberMatched = number !== null && number === order.number;
+  const { roomTexts } = orderSearchIndex(order, fabricLabels);
+  const rooms = order.rooms.filter((_room, i) => roomTexts[i].some((text) => text.includes(needle)));
+  return { matched: numberMatched || rooms.length > 0, rooms };
 }
 
 /**
@@ -96,11 +142,7 @@ export function matchOrderLevel(
   const query = rawQuery.trim();
   if (query === '') return { matched: false, rooms: [] };
 
-  const number = orderNumberQuery(query);
-  const numberMatched = number !== null && number === order.number;
-  const needle = foldTurkish(query);
-  const rooms = order.rooms.filter((room) => roomMatches(room, needle, fabricLabels));
-  return { matched: numberMatched || rooms.length > 0, rooms };
+  return matchOrderLevelFolded(order, query, foldTurkish(query), fabricLabels);
 }
 
 /**
@@ -145,6 +187,9 @@ export interface ArchiveSearchInput {
   view: ArchiveView;
 }
 
+/** Boş sorguda paylaşılan 'eşleşmedi' sonucu (salt okunur kullanılır). */
+const EMPTY_MATCH: { matched: boolean; rooms: Room[] } = { matched: false, rooms: [] };
+
 /**
  * Bölüm kuralı (A-b): kaynak `view`e göre aktif ya da yalnız arşivli kayıtlar.
  * Müşteriler bölümü tarih aralığı yokken görünür (ad/telefon, "Bu ay" çipi);
@@ -157,6 +202,11 @@ export function searchArchive(input: ArchiveSearchInput, now: Date = new Date())
   const wantArchived = view === 'archived';
   const inSource = (record: { archivedAt: string | null }) => isArchived(record) === wantArchived;
 
+  // H1-c: sorgu bir kez katlanır; aşağıdaki hiçbir eşleştirme yeniden katlamaz.
+  const foldedQuery = query === '' ? '' : foldTurkish(query);
+  const customerMatches = (customer: Customer) =>
+    query === '' || matchesFoldedCustomerSearch(customer, query, foldedQuery);
+
   const sourceCustomers = input.customers.filter(inSource);
   const sourceOrders = input.orders.filter(inSource);
 
@@ -164,11 +214,16 @@ export function searchArchive(input: ArchiveSearchInput, now: Date = new Date())
   const customers = customerSectionAllowed
     ? sourceCustomers
         .filter((customer) => wantArchived || view === 'all' || isCreatedThisMonth(customer.createdAt, now))
-        .filter((customer) => matchesCustomerSearch(customer, query))
+        .filter(customerMatches)
     : [];
 
   const customerById = new Map(input.customers.map((customer) => [customer.id, customer]));
-  const orderLevel = new Map(sourceOrders.map((order) => [order.id, matchOrderLevel(order, query, fabricLabels)]));
+  const orderLevel = new Map(
+    sourceOrders.map((order) => [
+      order.id,
+      query === '' ? EMPTY_MATCH : matchOrderLevelFolded(order, query, foldedQuery, fabricLabels),
+    ])
+  );
   const anyOrderLevelMatch = query !== '' && [...orderLevel.values()].some((match) => match.matched);
   // A2c: arşiv görünümünde metin/tarih boşken de bütün arşivli siparişler listelenir.
   const showOrders = wantArchived || range !== null || anyOrderLevelMatch;
@@ -178,8 +233,8 @@ export function searchArchive(input: ArchiveSearchInput, now: Date = new Date())
     for (const order of sourceOrders) {
       if (range !== null && !isOrderInRange(order.orderDate, range)) continue;
       const customer = customerById.get(order.customerId) ?? null;
-      const match = orderLevel.get(order.id) ?? { matched: false, rooms: [] };
-      const customerMatched = customer !== null && matchesCustomerSearch(customer, query);
+      const match = orderLevel.get(order.id) ?? EMPTY_MATCH;
+      const customerMatched = customer !== null && customerMatches(customer);
       if (query !== '' && !match.matched && !customerMatched) continue;
       orders.push({ order, customer, matchText: orderMatchText(order, match.rooms) });
     }
