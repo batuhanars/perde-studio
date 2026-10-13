@@ -79,6 +79,13 @@
 
 **B-k. Yeni paket: `expo-print`** (SDK 54'ün sürümü; `npx expo install expo-print`'in seçtiği). **Kurulum tuzağı:** `npx expo install` ERESOLVE ile düşerse expo'nun seçtiği sürümle `npm install expo-print@<sürüm> --force`. **`--legacy-peer-deps` YASAK** (lockfile'dan `expo-linking`'i siliyor). Kurulumdan sonra lockfile farkı kontrol edilir; yalnız beklenen paketler değişmeli. `expo-asset` doğrudan bağımlılık değilse aynı yolla eklenir. Native modül: emülatörde yeni derleme gerekir.
 
+**B-l. Ayarlar sekmeleri (Tur D1b, sahibi kararı 2026-10-13: "aynı ekranda durmasınlar, karmaşık ve sıkışık görünür").** Ayarlar tek sayfada üç kart yerine sekmeli olur:
+- İki sekme: **"Firma Bilgileri"** (Firma Bilgileri kartı) · **"Pile ve Pay"** (Pile Türleri + Kumaş Payı kartları, bugünkü yan yana düzeni; dar ekranda `SETTINGS_STACK_BELOW` kuralı sürer).
+- Görsel: yeni desen uydurulmaz; tasarımdaki Belge Önizleme üst çubuğu anahtarı (dc.html `docTab`: `#F1F4F4` zemin, `#DFE5E6` kenar, seçili sekme beyaz + teal) `ScreenTopBar`'ın sağına ya da başlığın altına (dev ekranda hangisi sığıyorsa; notlara yazar). Dokunma hedefi `TOUCH` token'larından.
+- Varsayılan sekme **"Pile ve Pay"** (bugünkü kullanım bozulmasın). Seçili sekme route parametresiyle verilebilir: `/settings?tab=shop` Firma Bilgileri'ni açar; B-f'nin "Ayarlar'a Git" düğmesi bunu kullanır.
+- Sekme durumu saklanmaz (kalıcılık yok); yalnız ekran durumu.
+- Bileşen: `src/screens/settings/SettingsTabs.tsx` (ya da paylaşılabilir ise `src/components/shared/SegmentedTabs.tsx`; ikinci kullanım yoksa ekran klasöründe kalır, Rule of Three).
+
 ## 3. Şema: migration v6 (D1)
 ```sql
 ALTER TABLE shop_settings ADD COLUMN shop_name TEXT;
@@ -108,10 +115,13 @@ ALTER TABLE shop_settings ADD COLUMN shop_phone TEXT;
 ### Tur D2: Belge
 B-b … B-k · testler 4–8. Emülatör: kilitsiz siparişte "Belge için siparişi kilitleyin."; firma adı boşken uyarı + Ayarlar'a Git; kilitli siparişte Müşteri Teklifi → Paylaş → PDF üretiliyor (dosya `adb pull` ile çekilir, sayfa sayısı ve metin dev notlarına); İmalat Föyü → Paylaş; Yazdır → sistem penceresi açılıyor; **uçak modunda** (emülatör ağı kapalı) üretim çalışıyor. Çekilen PDF'lerin metninde föyde "TL" yok.
 
+### Tur D1b: Ayarlar sekmeleri (D2'den sonra)
+B-l. Emülatör: Ayarlar "Pile ve Pay" sekmesinde açılır; sekme değişimi; Firma Bilgileri düzenle/kaydet çalışır; özetteki "Firma adı eksik → Ayarlar'a Git" Firma Bilgileri sekmesini açar; dar pencerede taşma yok.
+
 ## 6. PM cihaz doğrulaması (D2 sonrası, SM-X210, release APK)
 1. Kaldırmadan kurulum; veriler yerinde; Ayarlar'da Firma Bilgileri boş → doldur → force-stop → yerinde.
 2. Kilitsiz siparişte belge düğmesi yok, "Belge için siparişi kilitleyin." var.
-3. Firma adı boşken belge düğmesi → "Firma adı eksik" → Ayarlar'a Git doğru ekranı açıyor.
+3. Firma adı boşken belge düğmesi → "Firma adı eksik" → Ayarlar'a Git **Firma Bilgileri sekmesini** açıyor. Ayarlar normal girişte "Pile ve Pay" sekmesinde; sekmeler arası geçiş.
 4. Kilitli Fiyat Test #6 → Müşteri Teklifi → Paylaş → Drive. PDF bilgisayarda açılır ve **ölçülür**: tutar kutusu özet ekranıyla birebir; eksik ölçü kehribar `?`; Türkçe karakterler doğru; yazı tipi Barlow (PDF font listesinde gömülü).
 5. İmalat Föyü → Paylaş: satır sayısı teklifle aynı; PDF metninde "TL" ve fiyat dizgesi yok (metin çıkarılarak aranır).
 6. Çok sayfa: en az 6 odalı kilitli sipariş → 2+ sayfa; hiçbir pencere bloğu sayfa arasında bölünmüyor.

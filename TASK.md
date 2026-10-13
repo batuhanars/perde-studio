@@ -1502,6 +1502,12 @@ Contract: `contracts/PDF_BELGE_CONTRACT.md`. Her turda: tsc temiz · jest geçiy
 - [ ] Testler §4/4–8
 - [ ] Emülatör §5/D2 (uçak modu dahil)
 
+## Tur D1b: Ayarlar sekmeleri (contract B-l, D2'den sonra)
+
+- [ ] "Firma Bilgileri" / "Pile ve Pay" sekmeleri, varsayılan Pile ve Pay
+- [ ] `/settings?tab=shop`, "Ayarlar'a Git" Firma sekmesini açar
+- [ ] tsc · jest · emülatör §5/D1b
+
 ## Bitiş — PM cihazda (contract §6)
 
 - [ ] SM-X210 release APK, §6 1–8
