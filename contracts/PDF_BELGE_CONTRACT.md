@@ -178,3 +178,6 @@ Odası sayfa arasında bölünen pencere yeni sayfada odasız başlıyor ("Pence
 - `/settings?tab=allowance` Kumaş Payı'nı açıyor (`perdeapp://settings?tab=allowance` ile emülatörde denendi); `?tab=shop` ve parametresiz Pile Türleri. Sekme durumu `useState`, saklanmıyor.
 - `SETTINGS_STACK_BELOW` ve yan yana/alt alta mantığı kaldırıldı (tam genişlik tek sütun düzeninde gereksiz).
 - Emülatör: geniş (2560x1600) Pile ve Kumaş sekmeleri, sekme değişimi, Düzenle → telefon değiştir → Kaydet → force-stop → yerinde ("419" göründü, sonra eski hâline getirildi), özet "Ayarlar'a Git" yolu (`?tab=shop`) varsayılan sekmeyle Ayarlar'ı açıyor. Dar: `wm size 1800x1600` ve `1500x1600` (taşma yok, adres iki satıra sarıyor, Düzenle sağda kalıyor); `wm size reset` ile geri alındı.
+
+### D2b + D1b sonucu (PM denetimi, 2026-10-13, `9092506` + `0e1f929`)
+tsc temiz, jest 917/917. D2b: `d2b-Imalat-Foyu-143-p3.png` sayfa başı "Oda 6 · Pencere 2", tek pencereli odada etiket yok. D1b: `d1b-wide-pleat.png` üstte firma kartı (YP kutusu, ad/adres/telefon, Düzenle), kart içinde "Pile Türleri | Kumaş Payı", altında içerik; `?tab=allowance` deep link, dar pencerede taşma yok. `SETTINGS_STACK_BELOW` kaldırıldı (kabul). Sırada PM cihaz doğrulaması §6.
