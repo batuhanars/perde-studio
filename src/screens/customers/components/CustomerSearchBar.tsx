@@ -52,7 +52,7 @@ export function CustomerSearchBar({
         <TextInput
           value={query}
           onChangeText={onQueryChange}
-          placeholder="İsim veya telefon ara"
+          placeholder="Ad, telefon, sipariş no, oda veya kumaş ara"
           // `placeholderTextColor` `className`den okuyamıyor (RN çekirdek
           // prop, NativeWind'in yamadığı bir yer) — `text.label` token'ının
           // (#8B999B) birebir kopyası, `chipColors.ts`teki aynı gerekçe.

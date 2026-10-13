@@ -163,8 +163,18 @@ describe('bölüm kuralı (A-b)', () => {
   it('salon sorgusu: Müşteriler (ad eşleşeni) + Siparişler (oda eşleşenler, arşivliler hariç)', () => {
     const r = run({ query: 'salon' });
     expect(r.customers.map((c) => c.id)).toEqual(['c1']);
+    expect(r.showCustomers).toBe(true);
     expect(r.showOrders).toBe(true);
     expect(r.orders.map((o) => o.order.id)).toEqual(['o2', 'o1']);
+  });
+
+  it('Siparişler sonuç gösterirken eşleşen müşteri yoksa Müşteriler bölümü çizilmez (A2b)', () => {
+    const r = run({ query: 'tul' });
+    expect(r.customers).toEqual([]);
+    expect(r.showCustomers).toBe(false);
+    expect(r.showOrders).toBe(true);
+    expect(r.orders.length).toBeGreaterThan(0);
+    expect(r.isEmpty).toBe(false);
   });
 
   it('sipariş düzeyinde eşleşme yoksa Siparişler gizli; eşleşen müşteri yoksa 0', () => {

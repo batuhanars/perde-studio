@@ -126,7 +126,7 @@ export interface OrderResult {
 }
 
 export interface ArchiveSearchResult {
-  /** Müşteriler bölümü görünür mü (tarih aralığı yokken). */
+  /** Müşteriler bölümü görünür mü: tarih aralığı yokken VE en az bir müşteri varken (boş bölüm çizilmez). */
   showCustomers: boolean;
   customers: Customer[];
   /** Siparişler bölümü görünür mü (tarih aralığı var, ya da metin sipariş düzeyinde eşleşti). */
@@ -160,8 +160,8 @@ export function searchArchive(input: ArchiveSearchInput, now: Date = new Date())
   const sourceCustomers = input.customers.filter(inSource);
   const sourceOrders = input.orders.filter(inSource);
 
-  const showCustomers = range === null;
-  const customers = showCustomers
+  const customerSectionAllowed = range === null;
+  const customers = customerSectionAllowed
     ? sourceCustomers
         .filter((customer) => wantArchived || view === 'all' || isCreatedThisMonth(customer.createdAt, now))
         .filter((customer) => matchesCustomerSearch(customer, query))
@@ -185,6 +185,8 @@ export function searchArchive(input: ArchiveSearchInput, now: Date = new Date())
     orders.sort((a, b) => compareOrdersNewestFirst(a.order, b.order));
   }
 
+  // Boş "Müşteriler · 0" bölümü çizilmez (A2b): bölüm yalnız dolu müşteri listesi varken görünür.
+  const showCustomers = customerSectionAllowed && customers.length > 0;
   return { showCustomers, customers, showOrders, orders, isEmpty: customers.length === 0 && orders.length === 0 };
 }
 

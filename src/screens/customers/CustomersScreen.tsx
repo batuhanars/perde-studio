@@ -76,13 +76,13 @@ export function CustomersScreen() {
   const cardOrders = useMemo(() => (archiveView ? allOrders : activeOrders(allOrders)), [archiveView, allOrders]);
 
   const noFilters = searchQuery.trim() === '' && dateRange === null;
-  // Bugünkü boş arama metni korunur; yenisi yalnız arşiv boşken ve aktif müşteri yokken eklenir.
+  // Boş sonuç metni (A2b): arama/tarih varsa tek metin; arşiv/aktif müşteri yok metinleri yerinde.
   const resultEmptyMessage =
     archiveView && noFilters
       ? 'Arşivde kayıt yok.'
       : emptyMessage !== null && noFilters
         ? emptyMessage
-        : 'Eşleşen müşteri bulunamadı.';
+        : 'Bu aramayla eşleşen kayıt yok.';
 
   function openNewCustomer() {
     setNewCustomerOpen(true);
@@ -114,7 +114,7 @@ export function CustomersScreen() {
             onDateRangeChange={setDateRange}
           />
           <ScrollView className="flex-1" contentContainerClassName="gap-6 px-6 pb-6 pt-1.5" keyboardShouldPersistTaps="handled">
-            {result.showCustomers && !result.isEmpty && (
+            {result.showCustomers && (
               <CustomerGrid
                 customers={result.customers}
                 orders={cardOrders}
