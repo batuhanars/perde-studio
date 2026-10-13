@@ -107,3 +107,10 @@ Sonuç bu bölüme yazılır; geçerse push, contract arşive.
 
 ### A1 sonucu (PM denetimi, 2026-10-13, `020a21f`)
 tsc temiz, jest 948/948 (+25). Saf `searchArchive` tek giriş noktası (arşiv süzmesi içeride), `orderDay` yerel güne `deliveryDateFromPicker` ile (saat dilimi kaymıyor), `foldTurkish` dışa açıldı (kopya yok). Arşivden çıkarma `src/store/restoreFromArchive.ts`, kalıcı yazım + yedek testli. Dev notları 1–5 kabul (telefon kuralının yalnız telefon biçimli sorguda işlemesi "salon 1" yanlış eşleşmesini önlüyor; Siparişler bölümünde müşteri düzeyinde eşleşen müşterinin siparişleri A-b'ye uygun). Push edildi.
+
+### A2 sonucu (PM denetimi, 2026-10-13, `4a57db3`)
+tsc temiz, jest 951/951. `ar-s-tul.png`: iki bölüm, satır dili `OrderTable` ile aynı, eşleşme metni "Salon 1: Tül, Fon · Mutfak: Tül", rozetler dört durumlu. Dev notları 1, 4, 5, 6 kabul (aşırı dar kapsayıcıda Durum kırpılması mevcut `OrderTable` ile aynı sınır; SM-X210 1442 dp'de oluşmuyor).
+**Tur A2b (PM, cihaz öncesi, dev notları 2–3 + ekran görüntüsü):**
+1. Arama kutusunun ipucu **"Ad, telefon, sipariş no, oda veya kumaş ara"** (kutu artık bunları arıyor; eski "İsim veya telefon ara" yanıltıcı).
+2. Boş sonuç metni arama/tarih/çip ne olursa olsun **"Bu aramayla eşleşen kayıt yok."** ("Eşleşen müşteri bulunamadı." sipariş aramasında yanlış şey söylüyor). "Arşivde kayıt yok." ve "Aktif müşteri yok." yerinde kalır.
+3. Siparişler bölümü sonuç gösterirken **Müşteriler bölümü 0 ise hiç çizilmez** (başlığı dahil; `ar-s-tul.png`'deki boş "MÜŞTERİLER · 0"). Müşteriler 0 ve Siparişler de 0 ise yalnız boş metin. Saf `searchArchive` sonucunda karar verilir (ekranda kural yazılmaz), testli.
