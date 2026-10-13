@@ -1486,11 +1486,11 @@ Contract: `contracts/PDF_BELGE_CONTRACT.md`. Her turda: tsc temiz · jest geçiy
 
 ## Tur D1: Firma bilgileri (contract §3, B-a)
 
-- [ ] Migration v6 `shop_settings.shop_name/shop_address/shop_phone` + rows/loadAll/persister/yedek
-- [ ] `ShopSettings` üç alan, `setShopInfo`
-- [ ] Ayarlar: Firma Bilgileri kartı + form, dar ekranda alt alta
-- [ ] Testler §4/1–3
-- [ ] Emülatör §5/D1
+- [x] Migration v6 `shop_settings.shop_name/shop_address/shop_phone` + rows/loadAll/persister/yedek
+- [x] `ShopSettings` üç alan, `setShopInfo`
+- [x] Ayarlar: Firma Bilgileri kartı + form, dar ekranda alt alta
+- [x] Testler §4/1–3
+- [x] Emülatör §5/D1
 
 ## Tur D2: Belge (contract B-b … B-k)
 

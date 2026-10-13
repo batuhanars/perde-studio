@@ -112,6 +112,14 @@ export const PRICING_MODAL_STACK_BELOW = 720;
 export const SUMMARY_STACK_BELOW = 860;
 
 /**
+ * Ayarlar: ekran genişliği (dp) bu değerin altına düşerse üç kart (Firma
+ * Bilgileri, Pile Türleri, Kumaş Payı) yan yana değil alt alta dizilir. Üç kart
+ * yan yana ~960 dp'de kart başına ~290 dp'ye iner; pile satırı (ad · katsayı · ⋮)
+ * ve telefon/adres metni altında sıkışır. Tasarımda yok, DEV kararı (PDF Belge B-a).
+ */
+export const SETTINGS_STACK_BELOW = 960;
+
+/**
  * Tuval iç boşluğu (G3, contract §7e — tasarımdan: `Perde Olcu Ekrani.dc.html`
  * satır 102, `padding:56px 92px 40px 36px`, CSS kısayolu üst/sağ/alt/sol).
  * Pencerenin konumu bu iç boşluğun bittiği köşeden ölçülür (G10f).

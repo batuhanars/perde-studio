@@ -178,7 +178,7 @@ describe('katalog yazımı', () => {
   it('kumaş, pile ve ayar gidiş-dönüşü; ayar satırı yokken varsayılan (pay null)', () => {
     const db = openNodeDb();
     migrate(db);
-    expect(loadAll(db).settings).toEqual({ fabricAllowanceCm: null });
+    expect(loadAll(db).settings).toEqual(defaultShopSettings());
 
     const fabrics: Fabric[] = [
       {
@@ -199,7 +199,7 @@ describe('katalog yazımı', () => {
       orders: [],
       fabrics,
       pleatTypes: [{ id: 'pl1', sortIndex: 0, name: "3'lü", ratio: 3, archivedAt: null }],
-      settings: { fabricAllowanceCm: 0 },
+      settings: { ...defaultShopSettings(), fabricAllowanceCm: 0 },
     };
     createPersister(db, undefined, () => T0).flush(state);
 
@@ -211,9 +211,9 @@ describe('katalog yazımı', () => {
     const base = { fabrics: [], pleatTypes: [], settings: defaultShopSettings() };
     expect(diffCatalog(base, base)).toEqual([]);
 
-    const ops = diffCatalog(base, { ...base, settings: { fabricAllowanceCm: 20 } });
+    const ops = diffCatalog(base, { ...base, settings: { ...defaultShopSettings(), fabricAllowanceCm: 20 } });
     expect(ops).toEqual([
-      { kind: 'upsert', table: 'shop_settings', row: { id: 'shop', fabric_allowance_cm: 20 } },
+      { kind: 'upsert', table: 'shop_settings', row: { id: 'shop', fabric_allowance_cm: 20, shop_name: null, shop_address: null, shop_phone: null } },
     ]);
   });
 
@@ -326,7 +326,7 @@ describe('katalog yazımı', () => {
 
     expect(cat().fabrics).toStrictEqual(fabrics);
     expect(cat().pleatTypes).toStrictEqual(pleats);
-    expect(cat().settings).toStrictEqual({ fabricAllowanceCm: 20 });
+    expect(cat().settings).toStrictEqual({ ...defaultShopSettings(), fabricAllowanceCm: 20 });
     expect(ms().orders).toStrictEqual(orders);
   });
 });
@@ -358,11 +358,11 @@ describe('yedek + katalog', () => {
     reloadFromDb();
     expect(cat().fabrics).toStrictEqual(before.fabrics);
     expect(cat().pleatTypes).toStrictEqual(before.pleatTypes);
-    expect(cat().settings).toStrictEqual({ fabricAllowanceCm: 20 });
+    expect(cat().settings).toStrictEqual({ ...defaultShopSettings(), fabricAllowanceCm: 20 });
     expect(ms().orders).toStrictEqual(before.orders);
     // geri yüklemeden sonra yeni katalog değişikliği doğru yazılır
     cat().setFabricAllowance(25);
-    expect(loadAll(getAppDb()).settings).toEqual({ fabricAllowanceCm: 25 });
+    expect(loadAll(getAppDb()).settings).toEqual({ ...defaultShopSettings(), fabricAllowanceCm: 25 });
   });
 
   it('v2 yedeği v3 uygulamaya geri yüklenir: ağaç yerinde, katalog boş', () => {
@@ -403,6 +403,81 @@ describe('yedek + katalog', () => {
     });
     expect(cat().fabrics).toEqual([]);
     expect(cat().pleatTypes).toEqual([]);
-    expect(cat().settings).toEqual({ fabricAllowanceCm: null });
+    expect(cat().settings).toEqual(defaultShopSettings());
+  });
+});
+
+describe('firma bilgisi (PDF Belge D1)', () => {
+  it('setShopInfo kalıcı yazım üretir; yeniden açılışta yerinde; boşaltınca NULL', () => {
+    const db = openFile('live.db');
+    migrate(db);
+    startOn(db);
+
+    cat().setShopInfo({ name: ' Yıldırım Perde ', address: 'Atatürk Cd. 5', phone: '0532' });
+    expect(loadAll(getAppDb()).settings).toStrictEqual({
+      fabricAllowanceCm: null,
+      shopName: 'Yıldırım Perde',
+      shopAddress: 'Atatürk Cd. 5',
+      shopPhone: '0532',
+    });
+    const row = getAppDb().all<Record<string, unknown>>('SELECT * FROM shop_settings')[0];
+    expect(row.shop_name).toBe('Yıldırım Perde');
+
+    resetPersistenceForTests();
+    resetStores();
+    startOn(db);
+    expect(cat().settings.shopName).toBe('Yıldırım Perde');
+
+    cat().setShopInfo({ name: '', address: '', phone: '' });
+    const emptied = getAppDb().all<Record<string, unknown>>('SELECT * FROM shop_settings')[0];
+    expect(emptied.shop_name).toBeNull();
+    expect(emptied.shop_address).toBeNull();
+    expect(emptied.shop_phone).toBeNull();
+  });
+
+  it('yedek gidiş-dönüşü firma bilgisiyle', () => {
+    const db = openFile('live.db');
+    migrate(db);
+    startOn(db);
+    cat().setShopInfo({ name: 'Yıldırım Perde', address: 'Atatürk Cd. 5', phone: '0532' });
+    cat().setFabricAllowance(20);
+    const target = path.join(tmpDir, 'yedek.db');
+    writeBackupFile(db, target, T0);
+
+    cat().setShopInfo({ name: 'Başka', address: '', phone: '' });
+    const candidate = openFile('yedek.db');
+    expect(inspectBackup(candidate)).toMatchObject({ ok: true, snapshotAt: T0 });
+    candidate.close();
+    restoreFromFile(db, target, T0);
+    reloadFromDb();
+
+    expect(cat().settings).toStrictEqual({
+      fabricAllowanceCm: 20,
+      shopName: 'Yıldırım Perde',
+      shopAddress: 'Atatürk Cd. 5',
+      shopPhone: '0532',
+    });
+  });
+
+  it('v5 yedeği v6 uygulamaya açılır: pay yerinde, firma bilgisi null', () => {
+    const v5 = openFile('v5.db');
+    for (let index = 0; index < 5; index += 1) v5.exec(MIGRATIONS[index]);
+    v5.exec('PRAGMA user_version = 5');
+    v5.run("INSERT INTO app_meta (key, value) VALUES ('snapshot_at', ?)", [T0]);
+    v5.run("INSERT INTO shop_settings (id, fabric_allowance_cm, updated_at) VALUES ('shop', 20, ?)", [T0]);
+    v5.close();
+
+    const live = openFile('live.db');
+    migrate(live);
+    startOn(live);
+    cat().setShopInfo({ name: 'Canlıdaki', address: 'x', phone: 'y' });
+
+    const candidate = openFile('v5.db');
+    expect(inspectBackup(candidate)).toMatchObject({ ok: true, snapshotAt: T0 });
+    candidate.close();
+    restoreFromFile(live, path.join(tmpDir, 'v5.db'), T0);
+    reloadFromDb();
+
+    expect(cat().settings).toStrictEqual({ fabricAllowanceCm: 20, shopName: null, shopAddress: null, shopPhone: null });
   });
 });

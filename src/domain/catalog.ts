@@ -36,16 +36,22 @@ export interface PleatType {
   archivedAt: string | null;
 }
 
-/** Dükkân ayarı. Pay `null` = girilmedi (F10); `0` geçerli bir paydır. */
+/**
+ * Dükkân ayarı. Pay `null` = girilmedi (F10); `0` geçerli bir paydır. Firma
+ * bilgisi (PDF Belge B-a) belge başlığına basılır; boş = `null`, `""` saklanmaz.
+ */
 export interface ShopSettings {
   fabricAllowanceCm: number | null;
+  shopName: string | null;
+  shopAddress: string | null;
+  shopPhone: string | null;
 }
 
 /** Tek satırlık `shop_settings` tablosunun sabit kimliği. */
 export const SHOP_SETTINGS_ID = 'shop';
 
 export function defaultShopSettings(): ShopSettings {
-  return { fabricAllowanceCm: null };
+  return { fabricAllowanceCm: null, shopName: null, shopAddress: null, shopPhone: null };
 }
 
 /** Türkçe büyük/küçük harf duyarsız karşılaştırma anahtarı ("İpek" = "ipek", "Işık" = "ışık"). */

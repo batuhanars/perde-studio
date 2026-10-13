@@ -126,3 +126,9 @@ Sonuç bu bölüme yazılır; geçerse push, contract arşive.
 
 ## 8. Açık sorular: dev karar VERMEZ
 (Dev buraya yazar.)
+
+### D1 notları (dev, 2026-10-13)
+- **Dar ekran çözümü:** `SettingsScreen` `useWindowDimensions` ile `SETTINGS_STACK_BELOW = 960` dp (`theme/layout.ts`) altında üç kartı alt alta dizer (`gap-[18px]` sütun), üstünde `flex-row`. flex-wrap değil: kartlar `flex-1`, wrap tetiklenmez. Mevcut iki karta dokunulmadı. Eşik dev kararı; değiştirmek isterseniz tek sabit.
+- **Adres alanı:** çok satırlı (`multiline`) ama Enter satır eklemez, sonraki alana geçer (`useFieldChain` `submitBehavior: 'submit'`); alan sarar. Sıra contract'taki gibi Firma adı, Adres, Telefon.
+- **Eski testlerde sürüm numarası:** v3/v4/v5/migrations/backup testlerindeki hard-coded `toBe(5)` güncel sürüm olarak `toBe(6)` yapıldı (önceki turlardaki desen). `ShopSettings` literal'i kullanan testler `...defaultShopSettings()` ile genişletildi.
+- **Emülatör (emulator-5554, release APK; DB sorgusu yok, release derleme `run-as`a kapalı, doğrulama ekran üzerinden):** v5 release APK (`d2f4e54` öncesi derleme) kurulu, müşteri "Ayse" eklendi; yeni APK `install -r` ile üstüne kuruldu: açılışta çökme yok, Müşteriler'de Ayse + 5551112233 yerinde. Ayarlar'da üç kart (Firma Bilgileri / Pile Türleri / Kumaş Payı), firma alanları "—". Düzenle: Yildirim / Ataturk / 5321112233 girildi (Enter ile alanlar arası geçiş, adreste satır eklenmedi), Kaydet; kart değerleri gösterdi; force-stop + yeniden açılışta yerinde. Üç alan silinip Kaydet: kart "—" ve force-stop sonrası "—". Dar pencere: `wm size 1800x1600` (900 dp) kartlar alt alta, taşma yok, "Düzenle" tam genişlik; `wm size reset` ile geri alındı. Pay ayarının v5->v6 geçişte yerinde kaldığı yalnız birim testle doğrulandı (emülatörde pay girilmedi).

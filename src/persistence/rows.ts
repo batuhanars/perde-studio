@@ -143,6 +143,9 @@ export interface PleatTypeRow {
 export interface ShopSettingsRow {
   id: string;
   fabric_allowance_cm: number | null;
+  shop_name: string | null;
+  shop_address: string | null;
+  shop_phone: string | null;
 }
 
 /** Tablo adından satır tipine. */
@@ -215,7 +218,7 @@ export const TABLE_COLUMNS: { [T in TableName]: readonly (keyof TableRowMap[T] &
     'archived_at',
   ],
   pleat_types: ['id', 'sort_index', 'name', 'ratio', 'archived_at'],
-  shop_settings: ['id', 'fabric_allowance_cm'],
+  shop_settings: ['id', 'fabric_allowance_cm', 'shop_name', 'shop_address', 'shop_phone'],
 };
 
 // ---------------------------------------------------------------------------
@@ -344,7 +347,13 @@ export function pleatTypeToRow(pleat: PleatType): PleatTypeRow {
 
 /** Ayar tek satırdır, kimliği sabit (`shop`). */
 export function settingsToRow(settings: ShopSettings): ShopSettingsRow {
-  return { id: SHOP_SETTINGS_ID, fabric_allowance_cm: settings.fabricAllowanceCm };
+  return {
+    id: SHOP_SETTINGS_ID,
+    fabric_allowance_cm: settings.fabricAllowanceCm,
+    shop_name: settings.shopName,
+    shop_address: settings.shopAddress,
+    shop_phone: settings.shopPhone,
+  };
 }
 
 /**
@@ -411,7 +420,12 @@ export function rowToPleatType(row: PleatTypeRow): PleatType {
 }
 
 export function rowToSettings(row: ShopSettingsRow): ShopSettings {
-  return { fabricAllowanceCm: row.fabric_allowance_cm };
+  return {
+    fabricAllowanceCm: row.fabric_allowance_cm,
+    shopName: row.shop_name,
+    shopAddress: row.shop_address,
+    shopPhone: row.shop_phone,
+  };
 }
 
 export function rowToLayer(row: ProductLayerRow): ProductLayer {

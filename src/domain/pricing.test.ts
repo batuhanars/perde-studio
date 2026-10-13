@@ -1,4 +1,4 @@
-import type { PleatType, ShopSettings } from './catalog';
+import { defaultShopSettings, type PleatType, type ShopSettings } from './catalog';
 import { createFon, createGuneslik, createMechanical, createTul, emptyPricing } from './product';
 import {
   formatMoney,
@@ -21,8 +21,8 @@ import type { Window, WidthSegment } from './types';
 
 const PLEAT_3: PleatType = { id: 'p3', sortIndex: 0, name: "3'lü", ratio: 3, archivedAt: null };
 const PLEATS = [PLEAT_3];
-const ALLOWANCE_20: ShopSettings = { fabricAllowanceCm: 20 };
-const NO_ALLOWANCE: ShopSettings = { fabricAllowanceCm: null };
+const ALLOWANCE_20: ShopSettings = { ...defaultShopSettings(), fabricAllowanceCm: 20 };
+const NO_ALLOWANCE: ShopSettings = { ...defaultShopSettings(), fabricAllowanceCm: null };
 
 function segments(...widths: (number | null)[]): WidthSegment[] {
   return widths.map((width, index) => ({ id: `s${index}`, sortIndex: index, kind: 'wall', width, note: null }));
@@ -101,8 +101,8 @@ describe('suggestedQuantity (F2) — perdecinin kağıdından örnekler, pay 20'
   });
 
   it('pay 0 geçerlidir (null değil)', () => {
-    expect(suggestedQuantity(tulWith(null, 'p3'), windowOf([100]), PLEATS, { fabricAllowanceCm: 0 })).toBeCloseTo(3, 10);
-    expect(suggestedQuantity(createGuneslik(), windowOf([250]), PLEATS, { fabricAllowanceCm: 0 })).toBeCloseTo(2.5, 10);
+    expect(suggestedQuantity(tulWith(null, 'p3'), windowOf([100]), PLEATS, { ...defaultShopSettings(), fabricAllowanceCm: 0 })).toBeCloseTo(3, 10);
+    expect(suggestedQuantity(createGuneslik(), windowOf([250]), PLEATS, { ...defaultShopSettings(), fabricAllowanceCm: 0 })).toBeCloseTo(2.5, 10);
   });
 
   it('arşivli pile türü seçili katmanda hâlâ hesaplanır (F7)', () => {
@@ -300,7 +300,7 @@ describe('quantityFormula (P3c/C1)', () => {
   });
 
   it('pay 0 yine yazılır', () => {
-    expect(quantityFormula(tulWith(null, 'p3'), windowOf([100]), PLEATS, { fabricAllowanceCm: 0 })).toBe(
+    expect(quantityFormula(tulWith(null, 'p3'), windowOf([100]), PLEATS, { ...defaultShopSettings(), fabricAllowanceCm: 0 })).toBe(
       "100 cm × 3 (3'lü) + 0 cm pay = 3,00 mt"
     );
   });

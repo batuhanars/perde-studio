@@ -222,11 +222,21 @@ ALTER TABLE orders ADD COLUMN locked_at TEXT;
 `;
 
 /**
+ * v6 (PDF Belge contract §3): firma bilgisi, belge başlığına basılır. `NULL` =
+ * girilmedi (kural 1); mevcut ayar satırı üç kolonda `NULL` alır.
+ */
+const SCHEMA_V6 = `
+ALTER TABLE shop_settings ADD COLUMN shop_name TEXT;
+ALTER TABLE shop_settings ADD COLUMN shop_address TEXT;
+ALTER TABLE shop_settings ADD COLUMN shop_phone TEXT;
+`;
+
+/**
  * `MIGRATIONS[i]`, `user_version = i` iken uygulanır; sonra `user_version`
  * `i + 1` olur (K9). Yayınlanmış bir migration bir daha düzenlenmez:
  * değişiklik yeni eleman olarak eklenir.
  */
-export const MIGRATIONS: readonly string[] = [SCHEMA_V1, SCHEMA_V2, SCHEMA_V3, SCHEMA_V4, SCHEMA_V5];
+export const MIGRATIONS: readonly string[] = [SCHEMA_V1, SCHEMA_V2, SCHEMA_V3, SCHEMA_V4, SCHEMA_V5, SCHEMA_V6];
 
 export const CURRENT_SCHEMA_VERSION = MIGRATIONS.length;
 

@@ -58,11 +58,11 @@ function seededDb(version: 1 | 2 | 3 | 4): Db {
 }
 
 describe.each([1, 2, 3, 4] as const)('migration v5: v%i -> v5', (from) => {
-  it('sürüm 5 olur; sipariş, oda, ürün, fiyat, iskonto/kapora/kalem yerinde; locked_at NULL', () => {
+  it('güncel sürüme çıkar; sipariş, oda, ürün, fiyat, iskonto/kapora/kalem yerinde; locked_at NULL', () => {
     const db = seededDb(from);
     migrate(db);
 
-    expect(readUserVersion(db)).toBe(5);
+    expect(readUserVersion(db)).toBe(6);
 
     const order = db.all<Record<string, SqlValue>>('SELECT * FROM orders')[0];
     expect(order.id).toBe('o1');
@@ -96,7 +96,7 @@ describe.each([1, 2, 3, 4] as const)('migration v5: v%i -> v5', (from) => {
     const db = seededDb(from);
     migrate(db);
     migrate(db);
-    expect(readUserVersion(db)).toBe(5);
+    expect(readUserVersion(db)).toBe(6);
     expect(db.all('SELECT id FROM orders')).toHaveLength(1);
   });
 });

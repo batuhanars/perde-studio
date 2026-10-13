@@ -135,3 +135,38 @@ describe('kumaş payı (F10)', () => {
     expect(cat().settings).toBe(before);
   });
 });
+
+describe('firma bilgisi (PDF Belge B-a)', () => {
+  it('varsayılan üç alan null', () => {
+    expect(cat().settings.shopName).toBeNull();
+    expect(cat().settings.shopAddress).toBeNull();
+    expect(cat().settings.shopPhone).toBeNull();
+  });
+
+  it('kırpar, boş / boşluk -> null, "" saklanmaz', () => {
+    cat().setShopInfo({ name: '  Yıldırım Perde  ', address: '   ', phone: '0532 111 22 33 ' });
+    expect(cat().settings.shopName).toBe('Yıldırım Perde');
+    expect(cat().settings.shopAddress).toBeNull();
+    expect(cat().settings.shopPhone).toBe('0532 111 22 33');
+
+    cat().setShopInfo({ name: '', address: 'Atatürk Cd. 5', phone: '' });
+    expect(cat().settings.shopName).toBeNull();
+    expect(cat().settings.shopAddress).toBe('Atatürk Cd. 5');
+    expect(cat().settings.shopPhone).toBeNull();
+  });
+
+  it('pay ayarına dokunmaz; pay da firma bilgisine dokunmaz', () => {
+    cat().setFabricAllowance(20);
+    cat().setShopInfo({ name: 'A', address: 'B', phone: 'C' });
+    expect(cat().settings.fabricAllowanceCm).toBe(20);
+    cat().setFabricAllowance(25);
+    expect(cat().settings).toEqual({ fabricAllowanceCm: 25, shopName: 'A', shopAddress: 'B', shopPhone: 'C' });
+  });
+
+  it('aynı değer yeni referans üretmez (gereksiz yazım yok)', () => {
+    cat().setShopInfo({ name: 'A', address: '', phone: '' });
+    const before = cat().settings;
+    cat().setShopInfo({ name: ' A ', address: '  ', phone: '' });
+    expect(cat().settings).toBe(before);
+  });
+});

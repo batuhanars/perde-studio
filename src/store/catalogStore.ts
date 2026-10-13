@@ -53,6 +53,12 @@ interface CatalogStore {
   /** Kumaş payı, santim (F10). `null` = girilmedi; negatif reddedilir (`false`). Mevcut katmanlara dokunmaz (F4). */
   setFabricAllowance: (cm: number | null) => boolean;
 
+  /**
+   * Firma bilgisi (PDF Belge B-a): üç alan kırpılır, boş → `null`. Pay ayarına
+   * dokunmaz. Hiçbir alan zorunlu değil (zorunluluk belgede, B-f).
+   */
+  setShopInfo: (info: { name: string; address: string; phone: string }) => void;
+
   /** Açılışta ve geri yüklemeden sonra veritabanından yüklenen katalog. Kullanıcı eylemi değil: yazım üretmez. */
   hydrateCatalog: (catalog: { fabrics: Fabric[]; pleatTypes: PleatType[]; settings: ShopSettings }) => void;
 }
@@ -175,6 +181,15 @@ export const useCatalogStore = create<CatalogStore>((set, get) => ({
     if (get().settings.fabricAllowanceCm === cm) return true;
     set({ settings: { ...get().settings, fabricAllowanceCm: cm } });
     return true;
+  },
+
+  setShopInfo: ({ name, address, phone }) => {
+    const shopName = normalizeOptionalText(name);
+    const shopAddress = normalizeOptionalText(address);
+    const shopPhone = normalizeOptionalText(phone);
+    const current = get().settings;
+    if (current.shopName === shopName && current.shopAddress === shopAddress && current.shopPhone === shopPhone) return;
+    set({ settings: { ...current, shopName, shopAddress, shopPhone } });
   },
 
   hydrateCatalog: ({ fabrics, pleatTypes, settings }) => set({ fabrics, pleatTypes, settings }),
