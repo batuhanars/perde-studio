@@ -114,3 +114,14 @@ tsc temiz, jest 951/951. `ar-s-tul.png`: iki bölüm, satır dili `OrderTable` i
 1. Arama kutusunun ipucu **"Ad, telefon, sipariş no, oda veya kumaş ara"** (kutu artık bunları arıyor; eski "İsim veya telefon ara" yanıltıcı).
 2. Boş sonuç metni arama/tarih/çip ne olursa olsun **"Bu aramayla eşleşen kayıt yok."** ("Eşleşen müşteri bulunamadı." sipariş aramasında yanlış şey söylüyor). "Arşivde kayıt yok." ve "Aktif müşteri yok." yerinde kalır.
 3. Siparişler bölümü sonuç gösterirken **Müşteriler bölümü 0 ise hiç çizilmez** (başlığı dahil; `ar-s-tul.png`'deki boş "MÜŞTERİLER · 0"). Müşteriler 0 ve Siparişler de 0 ise yalnız boş metin. Saf `searchArchive` sonucunda karar verilir (ekranda kural yazılmaz), testli.
+
+### §5 cihaz doğrulaması, ilk geçiş (PM, 2026-10-13, `4a0146b`, SM-X210 release APK)
+1. ✓ Kaldırmadan kurulum; Deniz + Fiyat Test yerinde; yeni ipucu "Ad, telefon, sipariş no, oda veya kumaş ara"; çipler Tümü · Bu ay · Arşivdekiler · Tarih.
+2. ✓ "fiyat" → MÜŞTERİLER · 1; "tul" → yalnız SİPARİŞLER · 3 (#6, #5 "Oda 1: Tül, Güneşlik, Stor", #4 Deniz "Oda 1: Tül, Fon"), boş Müşteriler bölümü yok; "6" → #6; "0555 000" → Fiyat Test.
+3. ✓ Tarih 12 → 13 Eki: çip "12.10 – 13.10", yalnız #7, #6 (yeniden eskiye), Müşteriler gizli; "×" temizliyor.
+4. ✓ "6" → satır → #6 ölçü ekranı (Tamamlandı) → Sipariş Özeti'nde Müşteri Teklifi / İmalat Föyü.
+5. ✗ **Kısmen.** #7 ⋮ → Arşivle → listeden kalktı. **Arşivdekiler'de boş aramayla #7 GÖRÜNMÜYOR**, yalnız arşivli müşteri Selin; "7" aranınca "Arşivlendi · 13.10.2026" ile çıkıyor; ⋮ → Arşivden Çıkar → Tamamlandı rozetiyle geri geldi. Kök neden PM'in A-b kuralı: Siparişler bölümü yalnız tarih ya da sipariş düzeyi eşleşmede açılıyor; arşiv görünümünde bu kural arşivli siparişleri gizliyor.
+6. ✓ Force-stop sonrası #7 aktif, Tamamlandı.
+
+### Tur A2c (PM): arşiv görünümünde arşivli siparişler boş aramada da listelenir
+**A-e'ye ek kural:** "Arşivdekiler" seçiliyken Siparişler bölümü, metin ve tarih boş olsa da **bütün arşivli siparişleri** gösterir (metin/tarih varsa onlarla süzülür, A-a/A-d). Müşteriler bölümü arşivli müşterileri gösterir (bugünkü gibi). İkisi de 0 ise "Arşivde kayıt yok.". Sıralama A-b'deki gibi. Karar `searchArchive`'de, testli: arşiv görünümü + boş metin + tarih yok → `showOrders` true ve aktif müşterinin arşivli siparişi listede.
