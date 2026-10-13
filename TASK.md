@@ -2250,3 +2250,16 @@ Contract: `contracts/archive/PDF_BELGE_CONTRACT.md`. Her turda: tsc temiz · jes
 ## Bitiş — PM cihazda (contract §6)
 
 - [x] SM-X210 release APK, §6 1–8 — 8/8 (PM, 2026-10-13)
+
+---
+
+# Rozet düzeni + çizim kırpılması + sol menüde firma — 2026-10-13
+
+Contract: `contracts/ROZET_RAIL_CONTRACT.md`. tsc temiz · jest geçiyor · emülatörde denendi. Dev push etmez, tablete dokunmaz.
+
+- [ ] R1 dört durumlu rozet (Tamamlandı · Eksik ölçü var · Ölçü alınıyor · Taslak), tek fonksiyon, üst çubuk alt satırı
+- [ ] R2 pencere çiziminde viewBox kırpılması, viewBox testi
+- [ ] R3 sol menü firma adı + baş harf ayardan, `shopInitials` `domain/catalog.ts`e
+- [ ] Testler §3
+- [ ] Emülatör §4
+- [ ] PM: SM-X210 §5
