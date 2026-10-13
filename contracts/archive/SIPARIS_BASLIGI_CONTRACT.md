@@ -48,3 +48,11 @@ Açık siparişte Model No gir → kutuda görünür; Sipariş Notu ekle (çok s
 - Üst çubuk dar ekran çözümü: üç kutu da `clampWidth` genişliğiyle başlar, `flexShrink: 1` + `minWidth: 0` ile oranla küçülür; sağ kutu grubu `shrink`; değer `numberOfLines={1}` + "…". 1280x1600 dikey emülatör penceresinde taşma yok, ama başlık metni "Sipariş…" diye kısalıyor (kutular öncelikli). Yeni sabit eklenmedi.
 - Model No formunda Enter kaydeder (`onSubmitEditing`), tek satır alan; not formunda Enter satır ekler.
 - Emülatörde belge (PDF) yazdırma yolu denenmedi; "HTML'de yok" iddiası jest testiyle kapalı (§3/3).
+
+### PM denetimi + §5 cihaz doğrulaması (2026-10-13, `3d5b087`, SM-X210 release APK): 4/4
+tsc temiz, jest 958/958 (+6). `sb-03.png`: üst çubukta SİPARİŞ TARİHİ · TESLİM TARİHİ · MODEL NO, sol sütunda SİPARİŞ NOTU kartı. `rows.ts`/yedek zaten taşıyordu (değişiklik yok, testle doğrulandı).
+1. ✓ Kaldırmadan kurulum; veri yerinde.
+2. ✓ #5: Model No "A-12" → kutuda; not "Montaj sabah 9 / Kapici ile gorusulecek" (Enter satır ekledi) → kartta tam metin + "Düzenle"; force-stop → ikisi yerinde.
+3. ✓ #5 kilitlenince Model No kutusu form açmıyor, notta "Düzenle" yok (metin görünür); kilit açılınca ikisi yeniden düzenlenebilir (#5 açık bırakıldı). #6 (kilitli, notsuz): SİPARİŞ NOTU kartı yok.
+4. ✓ #5 kilitliyken teklif yazdırma yolundan çekildi: "Sipariş #5" var; "A-12", "Montaj", "Kapici", "Model" yok.
+Geçti; push, arşiv.
