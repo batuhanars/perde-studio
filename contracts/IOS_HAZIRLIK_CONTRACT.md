@@ -81,7 +81,35 @@ Dev bu listeyi I-d bulgularıyla **tamamlar** (madde ekler, mevcut maddeyi silme
 8. Kalıcılık: veri gir, uygulamayı kapat (çoklu görevden kaydır), aç → yerinde.
 9. Hız: açılış ve arama, Android ölçümleriyle (`archive/ARAMA_HIZI_CONTRACT.md` §8) karşılaştırılır.
 10. `development` derlemesi: iPad aynı ağdaki Metro'ya bağlanıyor.
+11. (I-d 1) Tarih seçici iOS modalı: `inline` takvim iPad'de sığıyor, Türkçe (`tr-TR`) ay/gün adları, hafta başlangıcı; "Vazgeç"/"Tamam" kapatıyor (modal dışına dokunmak kapatmaz, yalnız düğmeler). Müşteri tarih aralığında İleri -> Tamam iki adım çalışıyor.
+12. (I-d 2) Klavye: iOS'ta `keyboardDidShow`/`keyboardDidHide` ile alt boşluk veriliyor (`KeyboardAvoidingView` yok). iPad'de klavye açılınca kutu kayıyor mu, kapanınca boşluk sıfırlanıyor mu; harici/yüzen/bölünmüş klavyede boşluk yanlış kalıyor mu; `revealFocusedInput` iOS'ta doğru kaydırıyor mu.
+13. (I-d 3) PDF: iOS'ta `@page { margin }` uygulanıyor mu belirsiz; `printToFileAsync` iOS'ta ayrıca `margins` seçeneği alıyor (varsayılan 0). Çıktıda kenar boşluğu yoksa ya da iki katıysa PM karar verir. `Print.printAsync({ html })` yazdırma penceresi iPad'de açılıyor, iptalde hata fırlatmıyor; fırlatırsa mesaj eşlemesi (`/cancel|did not complete|dismiss/i`) tutuyor mu.
+14. (I-d 4) Yedek paylaş: `UTI: 'public.database'` ile iOS paylaşım sayfasında "Dosyalar'a Kaydet" görünüyor mu (belirsiz: dosya uzantısı ile UTI uyuşmazlığı seçenekleri kısıtlayabilir). Geri yükleme: `getDocumentAsync({ type: '*/*' })` iOS'ta Dosyalar'daki yedeği seçtiriyor mu, iCloud'daki dosya iniyor mu.
+15. (I-d 5) `decimal-pad` alanları iPad'de: ondalık ayracı iPad klavyesinde cihaz bölgesine göre gelir, hiç gelmeyebilir. Katalog, pile, aksesuar alanlarında ayraç yazılabiliyor mu.
+16. (I-d 6) Gölge: iOS'ta `elevation` etkisiz; yalnız `shadow*` verilen yerlerde gölge çıkar (ActionMenu, NumericKeypad, TopBar'lar, chip'ler). Menü ve tuş takımı kenarlarının ayırt edildiğine bakılır.
 
 ## 5. Açık sorular: dev karar VERMEZ
 
 (Dev buraya yazar: I-a izin taraması, I-b `cli.version` kaynağı, I-c lockfile farkı, I-d bulguları 1–6, I-e çıktıları.)
+
+### Notlar (dev, 2026-10-14)
+
+**I-a.** `app.json` iOS: `isTabletOnly: true`, `requireFullScreen: true`, `config.usesNonExemptEncryption: false` eklendi; başka alan değişmedi. İzin taraması (`UsageDescription` arayan grep: expo-print, expo-sharing, expo-document-picker, expo-sqlite, expo-font, expo-file-system, datetimepicker, expo-dev-client/launcher/menu): hiçbirinde yok, `infoPlist` izin metni **gerek yok**. Not: `expo config --type public` çıktısında `ios.config.usesNonExemptEncryption` görünmez (Expo `ios.config`i public çıktıdan süzüyor); `--type introspect` çıktısında `config: { usesNonExemptEncryption: false }` görünüyor.
+
+**I-b.** `eas.json` contract'taki şekilde yazıldı. `cli.version`: `">= 12.0.0"`. Kaynak: docs.expo.dev/build-reference/app-versions: "The `remote` version source is the recommended behavior from EAS CLI version `12.0.0`". Belge kesin bir alt sınır vermiyor (eas.json şema sayfası da örnek vermiyor); `eas-cli` kurulu değil, çalıştırılmadı. PM isterse alt sınırı değiştirir.
+
+**I-c.** `expo-dev-client@~6.0.21` (kaynak: `node_modules/expo/bundledNativeModules.json`), `npm install expo-dev-client@~6.0.21 --force`. `package.json`: +1 satır. `package-lock.json`: +118 satır, **0 silinen satır**; eklenen paketler: expo-dev-client, expo-dev-launcher, expo-dev-menu, expo-dev-menu-interface, expo-json-utils, expo-manifests, expo-updates-interface, ajv, fast-uri, json-schema-traverse. Başka paketin sürümü değişmedi. Emülatör (AVD `Perde_Tablet`, emulator-5554): `npx expo run:android --device Perde_Tablet` debug derlemesi kuruldu, uygulama `perdeapp://expo-development-client/?url=http://192.168.1.50:8081` ile açıldı, Metro'ya bağlandı (2022 modül bundle), Müşteriler ekranı geldi; ilk açılışta dev-client "developer menu" bilgi sayfası çıkıyor ("Continue" ile kapanır). Ekran görüntüsü: scratchpad `ios-emulator-devclient.png`. Release APK denenmedi. Fiziksel tablet (R92X70CN2AY) USB'de bağlıydı, dokunulmadı.
+
+**I-d bulguları.**
+1. Tarih seçiciler (`DateRangeChip`, `DeliveryDateBox`): iOS dalı `DateTimePicker mode="date" display="inline" locale="tr-TR"`. `datetimepicker@8.4.4` tiplerinde `locale?: string` var, `inline` iOS için geçerli `display` değeri. `onChange(event, date)` iOS API'siyle uyumlu; `date` taslağa yazılıyor, onay "Tamam" düğmesiyle, kapatma yolu `Modal` içindeki Vazgeç/Tamam (+ `onRequestClose`). Kesin hata yok. Belirsiz: iPad'deki görünüm, Türkçe, hafta başlangıcı (§4 madde 11).
+2. `KeyboardAvoidingView`: **hiçbir yerde kullanılmıyor** (yalnız yorumlarda; Android'de Modal içinde etkisiz çıktığı için bilerek). `FormModal` ve `NewCustomerBox` `Keyboard.addListener('keyboardDidShow'/'keyboardDidHide')` ile alt boşluk veriyor; bu olaylar iOS'ta da var. Kesin hata değil; belirsiz: yüzen/harici klavye (§4 madde 12). Düzeltme yok.
+3. `expo-print`: kod `printToFileAsync({ html, width, height })`, `margins` vermiyor, `@page { margin }` CSS'ine güveniyor. expo-print 15 tipleri `margins`i `@platform ios` işaretliyor, iOS yerel kodu (`PrintOptions.swift`) varsayılanı 0 alıyor ve sayfa dikdörtgenini `margins`le daraltıyor. `@page`ın iOS'ta uygulanıp uygulanmadığı kurulu belgede yok: **belirsiz**, düzeltilmedi, `PAGE_MARGIN` dokunulmadı (§4 madde 13).
+4. Yedekleme: `shareAsync(uri, { mimeType, UTI: 'public.database', dialogTitle })`; `Sharing.d.ts`de `UTI` iOS alanı var, `mimeType` Android; iOS için UTI veriliyor. Yedek uzantısı ile `public.database` uyumu belirsiz (§4 madde 14). `getDocumentAsync({ type: '*/*' })` tüm dosyaları gösterir; kesin hata yok.
+5. `decimal-pad`: yalnız bilgi, değişiklik yok (§4 madde 15).
+6. Diğer tarama (`Platform.OS`, `BackHandler`, `ToastAndroid`, `PermissionsAndroid`, `android_ripple`, `UIManager`, `NativeModules`): yalnız iki tarih bileşeninde `Platform.OS` dalı var, diğerleri yok. `elevation` ~12 yerde: iOS'ta etkisiz, gölge yalnız `shadow*` verilen yerde çıkar (§4 madde 16). Kesin hata değil, görsel fark.
+
+**Düzeltme:** hiçbiri yapılmadı (kesin hata bulunmadı).
+
+**I-e.** `npx expo config --type public`: `ios.isTabletOnly: true`, `ios.requireFullScreen: true` görünüyor (`ios.config` süzülüyor, bkz. I-a). `npx expo-doctor` (18 kontrol): 17/18 geçti. Başarısız: "Check that required peer dependencies are installed", expo-router için `expo-constants` ve `expo-linking` `package.json`da doğrudan yok (ikisi `node_modules`ta geçişli duruyor). **Önceden var olan** (HEAD `package.json`ında ikisi de yok, bu turda dokunulmadı). Doctor "Your app may crash outside of Expo Go" diyor: ilk EAS derlemesinden önce PM karar versin (aynı `--force` yoluyla `expo-constants`/`expo-linking` SDK 54 sürümleri eklenebilir).
+
+**Doğrulama:** `npx tsc --noEmit` temiz; `npx jest` 61 suite, 1120 test geçti.

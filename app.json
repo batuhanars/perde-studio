@@ -20,6 +20,11 @@
     },
     "ios": {
       "supportsTablet": true,
+      "isTabletOnly": true,
+      "requireFullScreen": true,
+      "config": {
+        "usesNonExemptEncryption": false
+      },
       "bundleIdentifier": "com.batuhanars.perdeapp"
     },
     "plugins": [

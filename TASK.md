@@ -2336,11 +2336,11 @@ Contract: `contracts/archive/ARAMA_HIZI_CONTRACT.md`. Görünüm ve davranış d
 
 Contract: `contracts/IOS_HAZIRLIK_CONTRACT.md`. Yalnız iPad · geliştirme + dağıtım derlemesi · Apple hesabı şahıs adına. iPad'de doğrulanamaz; kabul: yapılandırma geçerli + Android bozulmadı. tsc temiz · jest geçiyor · emülatörde açıldı. Dev push etmez, tablete dokunmaz, `eas login`/`eas build` çalıştırmaz.
 
-- [ ] I-a `app.json`: `isTabletOnly`, `requireFullScreen`, `usesNonExemptEncryption: false`; izin anahtarı taraması §5'e
-- [ ] I-b `eas.json`: `development` + `preview`, `appVersionSource: remote`
-- [ ] I-c `expo-dev-client` (ERESOLVE yolu, lockfile farkı kontrol), emülatörde açılış
-- [ ] I-d iOS dalları okuma denetimi 1–6, bulgular §5'e, yalnız kesin hata düzeltilir
-- [ ] I-e `expo config` + `expo-doctor` çıktıları §5'e
-- [ ] §4 iPad test listesi I-d bulgularıyla tamamlandı
+- [x] I-a `app.json`: `isTabletOnly`, `requireFullScreen`, `usesNonExemptEncryption: false`; izin anahtarı taraması §5'e
+- [x] I-b `eas.json`: `development` + `preview`, `appVersionSource: remote`
+- [x] I-c `expo-dev-client` (ERESOLVE yolu, lockfile farkı kontrol), emülatörde açılış
+- [x] I-d iOS dalları okuma denetimi 1–6, bulgular §5'e, yalnız kesin hata düzeltilir
+- [x] I-e `expo config` + `expo-doctor` çıktıları §5'e
+- [x] §4 iPad test listesi I-d bulgularıyla tamamlandı
 - [ ] PM: denetim + Android tablette regresyon yok
 - [ ] PM (iPad gelince): §4 listesi
