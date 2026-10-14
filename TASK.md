@@ -2329,3 +2329,18 @@ Contract: `contracts/archive/ARAMA_HIZI_CONTRACT.md`. Görünüm ve davranış d
 - [x] Testler §3, ölçüm §4, sonuçlar §6
 - [x] H3-a sıralamada gün bir kez, H3-b FlatList pencere ayarı, H3-c dizin önceden ısıtılır (§7), H3 commit
 - [x] PM: SM-X210 §5 — §8: arama/Arşivdekiler/kaydırma/ölçü ekranı/PDF ✓; Y3'te açılış 3,2 sn ve dev siparişte Özet 1,2 sn ⚠, şimdilik kabul (2026-10-13)
+
+---
+
+# iOS Hazırlığı (Windows'ta yapılabilen) — 2026-10-14
+
+Contract: `contracts/IOS_HAZIRLIK_CONTRACT.md`. Yalnız iPad · geliştirme + dağıtım derlemesi · Apple hesabı şahıs adına. iPad'de doğrulanamaz; kabul: yapılandırma geçerli + Android bozulmadı. tsc temiz · jest geçiyor · emülatörde açıldı. Dev push etmez, tablete dokunmaz, `eas login`/`eas build` çalıştırmaz.
+
+- [ ] I-a `app.json`: `isTabletOnly`, `requireFullScreen`, `usesNonExemptEncryption: false`; izin anahtarı taraması §5'e
+- [ ] I-b `eas.json`: `development` + `preview`, `appVersionSource: remote`
+- [ ] I-c `expo-dev-client` (ERESOLVE yolu, lockfile farkı kontrol), emülatörde açılış
+- [ ] I-d iOS dalları okuma denetimi 1–6, bulgular §5'e, yalnız kesin hata düzeltilir
+- [ ] I-e `expo config` + `expo-doctor` çıktıları §5'e
+- [ ] §4 iPad test listesi I-d bulgularıyla tamamlandı
+- [ ] PM: denetim + Android tablette regresyon yok
+- [ ] PM (iPad gelince): §4 listesi
