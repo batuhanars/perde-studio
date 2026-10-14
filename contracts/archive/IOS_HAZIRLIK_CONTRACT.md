@@ -113,3 +113,14 @@ Dev bu listeyi I-d bulgularıyla **tamamlar** (madde ekler, mevcut maddeyi silme
 **I-e.** `npx expo config --type public`: `ios.isTabletOnly: true`, `ios.requireFullScreen: true` görünüyor (`ios.config` süzülüyor, bkz. I-a). `npx expo-doctor` (18 kontrol): 17/18 geçti. Başarısız: "Check that required peer dependencies are installed", expo-router için `expo-constants` ve `expo-linking` `package.json`da doğrudan yok (ikisi `node_modules`ta geçişli duruyor). **Önceden var olan** (HEAD `package.json`ında ikisi de yok, bu turda dokunulmadı). Doctor "Your app may crash outside of Expo Go" diyor: ilk EAS derlemesinden önce PM karar versin (aynı `--force` yoluyla `expo-constants`/`expo-linking` SDK 54 sürümleri eklenebilir).
 
 **Doğrulama:** `npx tsc --noEmit` temiz; `npx jest` 61 suite, 1120 test geçti.
+
+### PM denetimi + Android tablet regresyonu (2026-10-14, `0e695d0`, SM-X210 release APK)
+tsc temiz, jest 1120/1120. Fark denetlendi: `app.json` yalnız `ios` bölümü; `eas.json` contract'taki şekil; lockfile +118/-0, yalnız dev-client ağacı. Kod dosyası değişmedi.
+1. ✓ Release APK kaldırmadan kuruldu, soğuk açılış 1,19 sn (`am start -W`); geliştirme menüsü çıkmıyor (dev-client release'e girmiyor).
+2. ✓ Müşteriler (Deniz, Fiyat Test) ve sipariş listesi yerinde; #5 ölçü ekranı açıldı, Skia tuval + ölçü çipleri + `?` normal.
+
+**PM kararları (§5):**
+- `cli.version` `">= 12.0.0"` kabul (remote sürüm kaynağının başladığı sürüm; ilk `eas build`te CLI zaten günceli ister).
+- `expo-constants` + `expo-linking` doğrudan bağımlılığı: **ilk EAS derlemesinden önce** eklenir (aynı `--force` yolu, SDK 54 sürümleri, lockfile farkı kontrol). Bugün ikisi geçişli olarak kurulu, Android release'te sorun yok; iPad turuna kadar bekler. §4'ün başına "madde 0" olarak sayılır.
+
+Geçti; push. iPad listesi (§4, madde 0 + 1–16) Apple hesabı + iPad gelince bu contract'tan yürür.
