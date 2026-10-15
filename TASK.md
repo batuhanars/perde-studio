@@ -2349,7 +2349,7 @@ Contract: `contracts/archive/IOS_HAZIRLIK_CONTRACT.md`. Yalnız iPad · gelişti
 
 # Sözleşme + İmza — 2026-10-15
 
-Contract: `contracts/SOZLESME_IMZA_CONTRACT.md`. Sahibi kararı: Faz 3'ten Faz 1'e, teslimden önce. Metni perdeci girer, hazır madde yok; satıcı da imzalar. tsc temiz · jest geçiyor · emülatörde denendi. Dev push etmez, tablete dokunmaz.
+Contract: `contracts/archive/SOZLESME_IMZA_CONTRACT.md`. Sahibi kararı: Faz 3'ten Faz 1'e, teslimden önce. Metni perdeci girer, hazır madde yok; satıcı da imzalar. tsc temiz · jest geçiyor · emülatörde denendi. Dev push etmez, tablete dokunmaz.
 
 - [x] C1-a migration v7 `contract_clauses`, `rows.ts`/`loadAll`/persister/yedek
 - [x] C1-b `catalogStore` madde eylemleri (S-c)
@@ -2364,4 +2364,4 @@ Contract: `contracts/SOZLESME_IMZA_CONTRACT.md`. Sahibi kararı: Faz 3'ten Faz 1
 - [x] C3-a teklif gövdesinin dışarı alınması (teklif çıktısı değişmez)
 - [x] C3-b `renderContractHtml` + ek + paylaş/yazdır (S-j)
 - [x] C3 testler 10–11, emülatör, commit
-- [ ] PM: SM-X210 §6
+- [x] PM: SM-X210 §6 7/7 (2026-10-15)
