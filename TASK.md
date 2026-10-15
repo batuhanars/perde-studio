@@ -2355,12 +2355,12 @@ Contract: `contracts/SOZLESME_IMZA_CONTRACT.md`. Sahibi kararı: Faz 3'ten Faz 1
 - [x] C1-b `catalogStore` madde eylemleri (S-c)
 - [x] C1-c Ayarlar "Sözleşme Metni" sekmesi + `ContractClausesCard` + form (S-d)
 - [x] C1 testler 1–3, emülatör, commit
-- [ ] C2-a migration v8 `order_contracts`, kalıcılık
-- [ ] C2-b `signature.ts` (S-i, S-b) + `contract.ts` görünüm modeli (S-e)
-- [ ] C2-c `signContract` + anlık görüntü (S-f) + `unlockOrder` imza silme ve yeni onay metni (S-g)
-- [ ] C2-d Sözleşme düğmesi + ön koşul uyarıları + `ContractScreen` (S-e)
-- [ ] C2-e `SignaturePad` + imza modalı (S-h)
-- [ ] C2 testler 4–9, emülatör, commit
+- [x] C2-a migration v8 `order_contracts`, kalıcılık
+- [x] C2-b `signature.ts` (S-i, S-b) + `contract.ts` görünüm modeli (S-e)
+- [x] C2-c `signContract` + anlık görüntü (S-f) + `unlockOrder` imza silme ve yeni onay metni (S-g)
+- [x] C2-d Sözleşme düğmesi + ön koşul uyarıları + `ContractScreen` (S-e)
+- [x] C2-e `SignaturePad` + imza modalı (S-h)
+- [x] C2 testler 4–9, emülatör, commit
 - [ ] C3-a teklif gövdesinin dışarı alınması (teklif çıktısı değişmez)
 - [ ] C3-b `renderContractHtml` + ek + paylaş/yazdır (S-j)
 - [ ] C3 testler 10–11, emülatör, commit

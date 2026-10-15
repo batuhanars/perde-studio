@@ -50,6 +50,7 @@ function input(customerName = 'Kazım'): OrderDocumentInput {
     discount: 123,
     deposit: 4567,
     lockedAt: '2026-10-12T10:00:00.000Z',
+    contract: null,
     items: [{ id: 'i1', name: 'Korniş', quantity: 2, unit: 'adet', unitPrice: 8888 }],
     rooms: [
       {

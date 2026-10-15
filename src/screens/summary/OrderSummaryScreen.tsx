@@ -37,8 +37,8 @@ type FormState = { kind: 'closed' } | { kind: 'new' } | { kind: 'edit'; item: Or
  *
  * Kilit (Sipariş Kilit L2): tutar kartında "Siparişi Kilitle" / "Siparişi
  * Düzenlemeye Aç" (`MoneyCard`). Kilitliyken kehribar şerit yerine yeşil
- * `LockedStrip`, iskonto ve aksesuar düzenleme kapalı. PDF/Sözleşme düğmeleri
- * YOK (F1-9).
+ * `LockedStrip`, iskonto ve aksesuar düzenleme kapalı. Belge düğmeleri (Teklif, Föy,
+ * Sözleşme) kilitliyken kartta (`DocumentButtons`).
  */
 export function OrderSummaryScreen({ order }: { order: Order }) {
   const router = useRouter();

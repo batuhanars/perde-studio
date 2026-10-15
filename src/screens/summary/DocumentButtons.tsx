@@ -5,7 +5,9 @@ import { Alert, Pressable, View } from 'react-native';
 import { ActionMenu } from '../../components/shared/ActionMenu';
 import type { Rect } from '../../components/shared/keypadPosition';
 import { AppText } from '../../components/ui/AppText';
+import { hasAnySignature } from '../../domain/contract';
 import { buildOrderDocument, type DocumentKind } from '../../domain/document';
+import { liveClauses } from '../../domain/contractClause';
 import type { Order } from '../../domain/order';
 import { printOrderDocument, shareOrderDocument, ShareUnavailableError } from '../../documents/exportDocument';
 import { useCatalogStore } from '../../store/catalogStore';
@@ -18,7 +20,7 @@ const BUTTONS: { kind: DocumentKind; label: string }[] = [
 ];
 
 /**
- * Kilitli siparişin belge düğmeleri (PDF Belge B-b, B-c, B-f). Düğmeye
+ * Kilitli siparişin belge düğmeleri (PDF Belge B-b, B-c, B-f; Sözleşme + İmza S-e). Düğmeye
  * dokununca `ActionMenu` "Paylaş" / "Yazdır" ile açılır. Firma adı boşsa menü
  * açılmaz, uyarı Ayarlar'a götürür. Hazırlanırken iki düğme de kilitlenir
  * (çift üretim yok); basılan düğmenin metni "Hazırlanıyor…" olur.
@@ -28,6 +30,7 @@ export function DocumentButtons({ order }: { order: Order }) {
   const shop = useCatalogStore((state) => state.settings);
   const fabrics = useCatalogStore((state) => state.fabrics);
   const pleatTypes = useCatalogStore((state) => state.pleatTypes);
+  const clauses = useCatalogStore((state) => state.contractClauses);
   const customer = useCustomerStore((state) => state.customers.find((candidate) => candidate.id === order.customerId) ?? null);
 
   const [menu, setMenu] = useState<{ kind: DocumentKind; anchor: Rect } | null>(null);
@@ -35,15 +38,35 @@ export function DocumentButtons({ order }: { order: Order }) {
   const running = useRef(false);
   const refs = { quote: useRef<View>(null), production: useRef<View>(null) };
 
-  function open(kind: DocumentKind) {
-    if (running.current) return;
-    if (shop.shopName === null) {
-      Alert.alert('Firma adı eksik', "Belgenin başlığı için Ayarlar'dan firma adını girin.", [
+  /** Firma adı boşsa B-f uyarısı (üç belge için de aynı); `true` = devam edilebilir. */
+  function requireShopName(): boolean {
+    if (shop.shopName !== null) return true;
+    Alert.alert('Firma adı eksik', "Belgenin başlığı için Ayarlar'dan firma adını girin.", [
+      { text: 'Vazgeç', style: 'cancel' },
+      { text: "Ayarlar'a Git", onPress: () => router.push('/settings?tab=shop') },
+    ]);
+    return false;
+  }
+
+  /**
+   * "Sözleşme" (S-e): menü açmaz, ekrana gider. Önce firma adı; sonra madde yoksa
+   * uyarı (Ayarlar'ın Sözleşme Metni sekmesine götürür). İmzalı sözleşmede madde
+   * kontrolü yapılmaz: ekran anlık görüntüden çizilir.
+   */
+  function openContract() {
+    if (running.current || !requireShopName()) return;
+    if (!hasAnySignature(order.contract) && liveClauses(clauses).length === 0) {
+      Alert.alert('Sözleşme metni eksik', "Sözleşmede basılacak maddeleri Ayarlar'dan ekleyin.", [
         { text: 'Vazgeç', style: 'cancel' },
-        { text: "Ayarlar'a Git", onPress: () => router.push('/settings?tab=shop') },
+        { text: "Ayarlar'a Git", onPress: () => router.push('/settings?tab=contract') },
       ]);
       return;
     }
+    router.push(`/orders/${order.id}/contract`);
+  }
+
+  function open(kind: DocumentKind) {
+    if (running.current || !requireShopName()) return;
     refs[kind].current?.measureInWindow((x, y, width, height) => setMenu({ kind, anchor: { x, y, width, height } }));
   }
 
@@ -82,6 +105,18 @@ export function DocumentButtons({ order }: { order: Order }) {
           </AppText>
         </Pressable>
       ))}
+
+      <Pressable
+        onPress={openContract}
+        disabled={busy !== null}
+        accessibilityLabel="Sözleşme"
+        className="items-center justify-center rounded-xl border border-primary-border bg-white px-3"
+        style={{ minHeight: TOUCH.buttonMin, flexGrow: 1, flexBasis: '45%', opacity: busy !== null ? 0.5 : 1 }}
+      >
+        <AppText variant="body" className="font-sans-bold text-base text-primary-dark" numberOfLines={1}>
+          Sözleşme
+        </AppText>
+      </Pressable>
 
       {menu !== null && (
         <ActionMenu

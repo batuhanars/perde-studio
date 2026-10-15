@@ -76,6 +76,10 @@ export const LAYOUT = {
    * Alt sınır "GG.AA.YYYY" + silme düğmesi sığsın diye, üst sınır şişmesin diye. DEV kararı.
    */
   summaryDateBox: { ratio: 0.128, min: 140, max: 190 } satisfies RegionRule,
+  /** İmza modalı (Sözleşme + İmza S-h): tasarımda 1180 geniş; ekranın %94'ünü aşmaz, dar ekranda oranla küçülür. */
+  signatureModal: { ratio: 0.94, min: 300, max: 1180 } satisfies RegionRule,
+  /** Sözleşme ekranının sağ "İMZA" paneli (S-e): Sipariş Özeti kartıyla aynı mantık. */
+  contractPanel: { ratio: 0.28, min: 280, max: 400 } satisfies RegionRule,
 } as const;
 
 /** "Kumaş ve Fiyat" penceresi ekranın en çok bu kadarını kaplar (contract §5e). */
