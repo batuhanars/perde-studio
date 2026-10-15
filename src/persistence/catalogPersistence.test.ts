@@ -34,7 +34,7 @@ let opened: Db[];
 
 function resetStores() {
   useCustomerStore.setState({ customers: [] });
-  useCatalogStore.setState({ fabrics: [], pleatTypes: [], settings: defaultShopSettings() });
+  useCatalogStore.setState({ fabrics: [], pleatTypes: [], contractClauses: [], settings: defaultShopSettings() });
   useBackupStore.setState({ lastBackupAt: null });
   useMeasurementStore.setState({
     orders: [],
@@ -164,7 +164,7 @@ describe('katman fiyatı gidiş-dönüşü', () => {
         },
       ],
       fabrics: [],
-      pleatTypes: [],
+      pleatTypes: [], contractClauses: [],
       settings: defaultShopSettings(),
     };
 
@@ -199,6 +199,7 @@ describe('katalog yazımı', () => {
       orders: [],
       fabrics,
       pleatTypes: [{ id: 'pl1', sortIndex: 0, name: "3'lü", ratio: 3, archivedAt: null }],
+      contractClauses: [],
       settings: { ...defaultShopSettings(), fabricAllowanceCm: 0 },
     };
     createPersister(db, undefined, () => T0).flush(state);
@@ -208,7 +209,7 @@ describe('katalog yazımı', () => {
   });
 
   it('diffCatalog: referanslar aynıysa boş; ayar tek satırdır (aynı id\'ye upsert)', () => {
-    const base = { fabrics: [], pleatTypes: [], settings: defaultShopSettings() };
+    const base = { fabrics: [], pleatTypes: [], contractClauses: [], settings: defaultShopSettings() };
     expect(diffCatalog(base, base)).toEqual([]);
 
     const ops = diffCatalog(base, { ...base, settings: { ...defaultShopSettings(), fabricAllowanceCm: 20 } });
@@ -272,6 +273,7 @@ describe('katalog yazımı', () => {
       ],
       fabrics: [fabric],
       pleatTypes: [{ id: 'pl1', sortIndex: 0, name: "3'lü", ratio: 3, archivedAt: null }],
+      contractClauses: [],
       settings: defaultShopSettings(),
     };
 
@@ -479,5 +481,83 @@ describe('firma bilgisi (PDF Belge D1)', () => {
     reloadFromDb();
 
     expect(cat().settings).toStrictEqual({ fabricAllowanceCm: 20, shopName: null, shopAddress: null, shopPhone: null });
+  });
+});
+
+describe('sözleşme maddeleri (Sözleşme + İmza C1)', () => {
+  it('eylemler kalıcı yazım üretir; arşiv silme değil; yeniden açılışta yerinde', () => {
+    const db = openFile('live.db');
+    migrate(db);
+    startOn(db);
+
+    const a = cat().addContractClause('Teslim 20 gündür.')!;
+    const b = cat().addContractClause('Birinci satır\nİkinci satır')!;
+    cat().addContractClause('Son madde');
+    cat().updateContractClause(a, 'Teslim 25 gündür.');
+    cat().removeContractClause(b, T1);
+
+    const rows = getAppDb().all<Record<string, unknown>>(
+      'SELECT id, sort_index, text, archived_at, deleted FROM contract_clauses ORDER BY sort_index',
+    );
+    expect(rows.map((row) => [row.sort_index, row.text, row.archived_at, row.deleted])).toEqual([
+      [0, 'Teslim 25 gündür.', null, 0],
+      [1, 'Birinci satır\nİkinci satır', T1, 0],
+      [2, 'Son madde', null, 0],
+    ]);
+
+    const clauses = cat().contractClauses;
+    resetPersistenceForTests();
+    resetStores();
+    expect(cat().contractClauses).toEqual([]);
+    startOn(db);
+    expect(cat().contractClauses).toStrictEqual(clauses);
+  });
+
+  it('yedek gidiş-dönüşü: yedekten sonra eklenen/silinen madde geri yüklemede yedekteki haline döner', () => {
+    const db = openFile('live.db');
+    migrate(db);
+    startOn(db);
+    cat().addContractClause('Birinci');
+    cat().addContractClause('İkinci');
+    const saved = cat().contractClauses;
+    const target = path.join(tmpDir, 'yedek.db');
+    writeBackupFile(db, target, T0);
+
+    cat().addContractClause('Sonradan');
+    cat().removeContractClause(saved[0].id, T1);
+
+    const candidate = openFile('yedek.db');
+    expect(inspectBackup(candidate)).toMatchObject({ ok: true, snapshotAt: T0 });
+    candidate.close();
+    restoreFromFile(db, target, T0);
+    reloadFromDb();
+
+    expect(cat().contractClauses).toStrictEqual(saved);
+  });
+
+  it('v6 yedeği v7 uygulamaya açılır: maddeler boş, firma bilgisi yerinde', () => {
+    const v6 = openFile('v6.db');
+    for (let index = 0; index < 6; index += 1) v6.exec(MIGRATIONS[index]);
+    v6.exec('PRAGMA user_version = 6');
+    v6.run("INSERT INTO app_meta (key, value) VALUES ('snapshot_at', ?)", [T0]);
+    v6.run(
+      "INSERT INTO shop_settings (id, fabric_allowance_cm, shop_name, updated_at) VALUES ('shop', 20, 'Yıldırım Perde', ?)",
+      [T0],
+    );
+    v6.close();
+
+    const live = openFile('live.db');
+    migrate(live);
+    startOn(live);
+    cat().addContractClause('Canlıdaki madde');
+
+    const candidate = openFile('v6.db');
+    expect(inspectBackup(candidate)).toMatchObject({ ok: true, snapshotAt: T0 });
+    candidate.close();
+    restoreFromFile(live, path.join(tmpDir, 'v6.db'), T0);
+    reloadFromDb();
+
+    expect(cat().contractClauses).toEqual([]);
+    expect(cat().settings.shopName).toBe('Yıldırım Perde');
   });
 });

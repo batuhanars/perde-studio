@@ -4,6 +4,7 @@ import { ScrollView, View } from 'react-native';
 
 import { ScreenTopBar } from '../shell/ScreenTopBar';
 import { AllowanceCard } from './AllowanceCard';
+import { ContractClausesCard } from './ContractClausesCard';
 import { PleatTypesCard } from './PleatTypesCard';
 import { ShopInfoCard } from './ShopInfoCard';
 import { SettingsTabs } from './SettingsTabs';
@@ -11,11 +12,11 @@ import { resolveSettingsTab, type SettingsTabId } from './settingsTabList';
 
 /**
  * Ayarlar ekranı (PDF Belge B-l): üstte tam genişlik "Firma Bilgileri" kartı,
- * kartın içinde sekme çubuğu ("Pile Türleri" · "Kumaş Payı"), kartın altında
+ * kartın içinde sekme çubuğu ("Pile Türleri" · "Kumaş Payı" · "Sözleşme Metni"), kartın altında
  * seçili sekmenin içeriği. Varsayılan sekme Pile Türleri; `?tab=allowance`
  * Kumaş Payı'nı açar, bilinmeyen değer (`?tab=shop` dahil) varsayılana düşer.
- * Sekme durumu yalnız ekran durumudur, saklanmaz. Personel / sözleşme
- * sekmeleri çizilmez (kapsam dışı).
+ * Sekme durumu yalnız ekran durumudur, saklanmaz. Personel sekmesi çizilmez
+ * (kapsam dışı).
  */
 export function SettingsScreen() {
   const { tab } = useLocalSearchParams<{ tab?: string }>();
@@ -28,7 +29,9 @@ export function SettingsScreen() {
         <ShopInfoCard>
           <SettingsTabs selected={selected} onSelect={setSelected} />
         </ShopInfoCard>
-        {selected === 'pleat' ? <PleatTypesCard /> : <AllowanceCard />}
+        {selected === 'pleat' && <PleatTypesCard />}
+        {selected === 'allowance' && <AllowanceCard />}
+        {selected === 'contract' && <ContractClausesCard />}
       </ScrollView>
     </View>
   );

@@ -1,4 +1,5 @@
 import type { Fabric, PleatType, ShopSettings } from '../domain/catalog';
+import type { ContractClause } from '../domain/contractClause';
 import { SHOP_SETTINGS_ID } from '../domain/catalog';
 import type { Customer } from '../domain/customer';
 import type { Order, OrderItem, OrderStatus } from '../domain/order';
@@ -38,6 +39,7 @@ export type TableName =
   | 'product_layers'
   | 'fabrics'
   | 'pleat_types'
+  | 'contract_clauses'
   | 'shop_settings';
 
 export interface CustomerRow {
@@ -140,6 +142,13 @@ export interface PleatTypeRow {
   archived_at: string | null;
 }
 
+export interface ContractClauseRow {
+  id: string;
+  sort_index: number;
+  text: string;
+  archived_at: string | null;
+}
+
 export interface ShopSettingsRow {
   id: string;
   fabric_allowance_cm: number | null;
@@ -159,6 +168,7 @@ export interface TableRowMap {
   product_layers: ProductLayerRow;
   fabrics: FabricRow;
   pleat_types: PleatTypeRow;
+  contract_clauses: ContractClauseRow;
   shop_settings: ShopSettingsRow;
 }
 
@@ -218,6 +228,7 @@ export const TABLE_COLUMNS: { [T in TableName]: readonly (keyof TableRowMap[T] &
     'archived_at',
   ],
   pleat_types: ['id', 'sort_index', 'name', 'ratio', 'archived_at'],
+  contract_clauses: ['id', 'sort_index', 'text', 'archived_at'],
   shop_settings: ['id', 'fabric_allowance_cm', 'shop_name', 'shop_address', 'shop_phone'],
 };
 
@@ -345,6 +356,10 @@ export function pleatTypeToRow(pleat: PleatType): PleatTypeRow {
   };
 }
 
+export function contractClauseToRow(clause: ContractClause): ContractClauseRow {
+  return { id: clause.id, sort_index: clause.sortIndex, text: clause.text, archived_at: clause.archivedAt };
+}
+
 /** Ayar tek satırdır, kimliği sabit (`shop`). */
 export function settingsToRow(settings: ShopSettings): ShopSettingsRow {
   return {
@@ -417,6 +432,10 @@ export function rowToFabric(row: FabricRow): Fabric {
 
 export function rowToPleatType(row: PleatTypeRow): PleatType {
   return { id: row.id, sortIndex: row.sort_index, name: row.name, ratio: row.ratio, archivedAt: row.archived_at };
+}
+
+export function rowToContractClause(row: ContractClauseRow): ContractClause {
+  return { id: row.id, sortIndex: row.sort_index, text: row.text, archivedAt: row.archived_at };
 }
 
 export function rowToSettings(row: ShopSettingsRow): ShopSettings {

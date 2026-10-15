@@ -15,7 +15,7 @@ import { openNodeDb } from './testing/nodeDb';
  */
 
 const BOX = 412;
-const CATALOG = { fabrics: [], pleatTypes: [], settings: defaultShopSettings() };
+const CATALOG = { fabrics: [], pleatTypes: [], contractClauses: [], settings: defaultShopSettings() };
 
 const ms = () => useMeasurementStore.getState();
 const cs = () => useCustomerStore.getState();
@@ -66,7 +66,7 @@ describe('ana invariant: her store eyleminden sonra loadAll(flush) === store', (
   });
 
   it('müşteri -> sipariş -> odalar -> pencere -> parçalar -> ölçü -> not -> ürünler -> cam sil -> pencere sil/geri al/taşı -> oda sil', () => {
-    const persister = createPersister(db, { customers: [], orders: [], fabrics: [], pleatTypes: [], settings: defaultShopSettings() });
+    const persister = createPersister(db, { customers: [], orders: [], fabrics: [], pleatTypes: [], contractClauses: [], settings: defaultShopSettings() });
     let customerId = '';
     let room1 = '';
     let room2 = '';

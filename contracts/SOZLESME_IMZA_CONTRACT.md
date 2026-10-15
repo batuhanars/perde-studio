@@ -148,3 +148,12 @@ S-j · testler 10–11. Emülatör: iki imza yokken Paylaş/Yazdır yok; varken 
 
 ## 7. Açık sorular: dev karar VERMEZ
 (Dev buraya yazar.)
+
+### Notlar (dev, C1)
+- **Karar gerektiren açık soru yok.** Contract dışına çıkılmadı.
+- Yorum: `FormModal`da "Vazgeç" düğmesi yok (yalnız sağ üst kapat + Kaydet); S-d "Kaydet/Vazgeç" derken mevcut kutunun kapatma düğmesi kullanıldı, `FormModal`a dokunulmadı.
+- Silme onayı metni dev'in: başlık "Madde silinsin mi?", "Madde N sözleşme metninden kalkar. Sonraki maddelerin numarası kayar." Düğmeler Vazgeç / Sil (contract metin vermiyordu).
+- `SettingsTabs` çubuğuna `flex-wrap` eklendi: üçüncü sekmeyle ~840 dp genişlikte (1200x1600 emülatör) çubuk kart dışına taşıyordu; artık ikinci satıra iniyor. Başka değişiklik yok.
+- Migration v7'de `firm_id`, `updated_at`, `deleted` kolonları da var (mevcut tabloların sync kolonları, `applyRowOps` bunları yazar); §3'teki SQL'e bu üç kolon eklendi. `deleted` yalnız altyapı, silme yine `archived_at`.
+- Eski testlerdeki sabit sürüm numaraları (6) 7'ye çıkarıldı (migrationV3-V6, backup, migrations testleri); önceki turlardaki desen.
+- Emülatörde mevcut dev APK'da `ExpoPrint` native modülü yoktu (eski derleme); `npx expo run:android --device Perde_Tablet` ile yalnız emülatöre yeniden kuruldu. Fiziksel tablete dokunulmadı.

@@ -16,7 +16,7 @@ interface SettingsTabsProps {
  */
 export function SettingsTabs({ selected, onSelect }: SettingsTabsProps) {
   return (
-    <View className="flex-row gap-1 self-start rounded-xl border border-line-soft bg-surface-alt p-1" accessibilityRole="tablist">
+    <View className="flex-row flex-wrap gap-1 self-start rounded-xl border border-line-soft bg-surface-alt p-1" accessibilityRole="tablist">
       {SETTINGS_TABS.map((tab) => {
         const active = tab.id === selected;
         return (

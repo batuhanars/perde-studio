@@ -1,4 +1,5 @@
 import { defaultShopSettings } from '../domain/catalog';
+import { liveClauses } from '../domain/contractClause';
 import { useCatalogStore } from './catalogStore';
 
 const T0 = '2026-10-10T08:00:00.000Z';
@@ -7,7 +8,7 @@ const T1 = '2026-10-10T09:00:00.000Z';
 const cat = () => useCatalogStore.getState();
 
 beforeEach(() => {
-  useCatalogStore.setState({ fabrics: [], pleatTypes: [], settings: defaultShopSettings() });
+  useCatalogStore.setState({ fabrics: [], pleatTypes: [], contractClauses: [], settings: defaultShopSettings() });
 });
 
 const GOLD = { brand: 'Taç', model: 'Gold', color: 'V2', unit: 'mt' as const, unitPrice: 670 };
@@ -168,5 +169,59 @@ describe('firma bilgisi (PDF Belge B-a)', () => {
     const before = cat().settings;
     cat().setShopInfo({ name: ' A ', address: '  ', phone: '' });
     expect(cat().settings).toBe(before);
+  });
+});
+
+describe('sözleşme maddeleri', () => {
+  const live = () => liveClauses(cat().contractClauses);
+
+  it('ekler: metin kırpılır, boş metin saklanmaz, sona eklenir, çok satırlı metin korunur', () => {
+    expect(cat().addContractClause('   ')).toBeNull();
+    expect(cat().addContractClause('')).toBeNull();
+    expect(cat().contractClauses).toEqual([]);
+
+    const first = cat().addContractClause('  Teslim süresi 20 gündür.  ')!;
+    const second = cat().addContractClause('Birinci satır\nİkinci satır')!;
+    expect(cat().contractClauses).toEqual([
+      { id: first, sortIndex: 0, text: 'Teslim süresi 20 gündür.', archivedAt: null },
+      { id: second, sortIndex: 1, text: 'Birinci satır\nİkinci satır', archivedAt: null },
+    ]);
+  });
+
+  it('günceller: kırpar, boş metni ve bilinmeyen maddeyi reddeder, sıra değişmez', () => {
+    const a = cat().addContractClause('A')!;
+    const b = cat().addContractClause('B')!;
+
+    expect(cat().updateContractClause(a, '  A2 ')).toBe(true);
+    expect(cat().updateContractClause(a, '   ')).toBe(false);
+    expect(cat().updateContractClause('yok', 'X')).toBe(false);
+    expect(live().map((clause) => [clause.id, clause.text])).toEqual([
+      [a, 'A2'],
+      [b, 'B'],
+    ]);
+  });
+
+  it('siler = arşiv: archivedAt dolar, kayıt kalır, sonraki maddelerin numarası kayar, tekrar silmek damgayı değiştirmez', () => {
+    const a = cat().addContractClause('A')!;
+    const b = cat().addContractClause('B')!;
+    const c = cat().addContractClause('C')!;
+
+    expect(cat().removeContractClause(b, T0)).toBe(true);
+    expect(cat().contractClauses).toHaveLength(3);
+    expect(cat().contractClauses.find((clause) => clause.id === b)!.archivedAt).toBe(T0);
+    // Numara sıradan türer: 1 = A, 2 = C.
+    expect(live().map((clause) => clause.id)).toEqual([a, c]);
+
+    expect(cat().removeContractClause(b, T1)).toBe(true);
+    expect(cat().contractClauses.find((clause) => clause.id === b)!.archivedAt).toBe(T0);
+    expect(cat().removeContractClause('yok')).toBe(false);
+  });
+
+  it('yeni madde arşivlilerden sonra gelir (sıra boşluğu doldurulmaz)', () => {
+    cat().addContractClause('A');
+    const b = cat().addContractClause('B')!;
+    cat().removeContractClause(b);
+    const c = cat().addContractClause('C')!;
+    expect(cat().contractClauses.find((clause) => clause.id === c)!.sortIndex).toBe(2);
   });
 });

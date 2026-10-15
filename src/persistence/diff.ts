@@ -1,9 +1,11 @@
 import type { Fabric, PleatType, ShopSettings } from '../domain/catalog';
 import { SHOP_SETTINGS_ID } from '../domain/catalog';
+import type { ContractClause } from '../domain/contractClause';
 import type { Customer } from '../domain/customer';
 import type { Order } from '../domain/order';
 import type { Room } from '../domain/types';
 import {
+  contractClauseToRow,
   customerToRow,
   fabricToRow,
   flattenOrder,
@@ -29,6 +31,7 @@ const TABLE_ORDER: readonly TableName[] = [
   'customers',
   'fabrics',
   'pleat_types',
+  'contract_clauses',
   'shop_settings',
   'orders',
   'order_items',
@@ -93,18 +96,30 @@ export function diffCustomers(prev: readonly Customer[], next: readonly Customer
  * tarafta da vardır. Persister bunu sipariş farkından ÖNCE yazar: katmanın
  * `fabric_id`si henüz yazılmamış bir kumaşa FK ile bağlanmasın.
  */
+interface CatalogState {
+  fabrics: readonly Fabric[];
+  pleatTypes: readonly PleatType[];
+  contractClauses: readonly ContractClause[];
+  settings: ShopSettings;
+}
+
 export function diffCatalog(
-  prev: { fabrics: readonly Fabric[]; pleatTypes: readonly PleatType[]; settings: ShopSettings },
-  next: { fabrics: readonly Fabric[]; pleatTypes: readonly PleatType[]; settings: ShopSettings }
+  prev: CatalogState,
+  next: CatalogState
 ): RowOp[] {
   const toEntries = (catalog: typeof prev): TableRowEntry[] => [
     ...catalog.fabrics.map((fabric): TableRowEntry => ({ table: 'fabrics', id: fabric.id, row: fabricToRow(fabric) })),
     ...catalog.pleatTypes.map(
       (pleat): TableRowEntry => ({ table: 'pleat_types', id: pleat.id, row: pleatTypeToRow(pleat) })
     ),
+    ...catalog.contractClauses.map(
+      (clause): TableRowEntry => ({ table: 'contract_clauses', id: clause.id, row: contractClauseToRow(clause) })
+    ),
     { table: 'shop_settings', id: SHOP_SETTINGS_ID, row: settingsToRow(catalog.settings) },
   ];
-  if (prev.fabrics === next.fabrics && prev.pleatTypes === next.pleatTypes && prev.settings === next.settings) {
+  if (prev.fabrics === next.fabrics && prev.pleatTypes === next.pleatTypes &&
+    prev.contractClauses === next.contractClauses &&
+    prev.settings === next.settings) {
     return [];
   }
   return diffEntries(toEntries(prev), toEntries(next));

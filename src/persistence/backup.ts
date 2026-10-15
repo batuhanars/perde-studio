@@ -13,6 +13,7 @@ const COPY_ORDER: readonly TableName[] = [
   // Katalog `product_layers`tan önce (FK: `fabric_id`, `pleat_type_id`).
   'fabrics',
   'pleat_types',
+  'contract_clauses',
   'shop_settings',
   'orders',
   'order_items',

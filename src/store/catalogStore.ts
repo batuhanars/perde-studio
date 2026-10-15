@@ -8,6 +8,7 @@ import {
   type PleatType,
   type ShopSettings,
 } from '../domain/catalog';
+import type { ContractClause } from '../domain/contractClause';
 import type { FabricUnit } from '../domain/types';
 import { newId } from '../lib/id';
 import { normalizeOptionalText } from '../lib/text';
@@ -24,6 +25,7 @@ export interface FabricInput {
 interface CatalogStore {
   fabrics: Fabric[];
   pleatTypes: PleatType[];
+  contractClauses: ContractClause[];
   settings: ShopSettings;
 
   /**
@@ -50,6 +52,16 @@ interface CatalogStore {
   updatePleatType: (id: string, name: string, ratioInput: string) => boolean;
   archivePleatType: (id: string, at?: string) => boolean;
 
+  /**
+   * Sözleşme maddesi ekler (Sözleşme + İmza S-c). Metin kırpılır; boşsa
+   * saklanmaz, `null` döner. Sona eklenir (arşivliler dahil en büyük sıra + 1).
+   */
+  addContractClause: (text: string) => string | null;
+  /** Madde metnini günceller (kırpılır). Boş metin ya da bilinmeyen madde: `false`. Sıra değişmez. */
+  updateContractClause: (id: string, text: string) => boolean;
+  /** Arşive alır (silme değil); numaralar canlı listeden türediği için sonrakiler kayar. */
+  removeContractClause: (id: string, at?: string) => boolean;
+
   /** Kumaş payı, santim (F10). `null` = girilmedi; negatif reddedilir (`false`). Mevcut katmanlara dokunmaz (F4). */
   setFabricAllowance: (cm: number | null) => boolean;
 
@@ -60,7 +72,12 @@ interface CatalogStore {
   setShopInfo: (info: { name: string; address: string; phone: string }) => void;
 
   /** Açılışta ve geri yüklemeden sonra veritabanından yüklenen katalog. Kullanıcı eylemi değil: yazım üretmez. */
-  hydrateCatalog: (catalog: { fabrics: Fabric[]; pleatTypes: PleatType[]; settings: ShopSettings }) => void;
+  hydrateCatalog: (catalog: {
+    fabrics: Fabric[];
+    pleatTypes: PleatType[];
+    contractClauses: ContractClause[];
+    settings: ShopSettings;
+  }) => void;
 }
 
 const now = () => new Date().toISOString();
@@ -68,6 +85,7 @@ const now = () => new Date().toISOString();
 export const useCatalogStore = create<CatalogStore>((set, get) => ({
   fabrics: [],
   pleatTypes: [],
+  contractClauses: [],
   settings: defaultShopSettings(),
 
   addFabric: (input, at = now()) => {
@@ -176,6 +194,40 @@ export const useCatalogStore = create<CatalogStore>((set, get) => ({
     return true;
   },
 
+  addContractClause: (text) => {
+    const trimmed = text.trim();
+    if (trimmed === '') return null;
+
+    const id = newId();
+    set((state) => {
+      const sortIndex = state.contractClauses.reduce((highest, clause) => Math.max(highest, clause.sortIndex), -1) + 1;
+      const clause: ContractClause = { id, sortIndex, text: trimmed, archivedAt: null };
+      return { contractClauses: [...state.contractClauses, clause] };
+    });
+    return id;
+  },
+
+  updateContractClause: (id, text) => {
+    const trimmed = text.trim();
+    if (trimmed === '') return false;
+    if (!get().contractClauses.some((clause) => clause.id === id)) return false;
+
+    set((state) => ({
+      contractClauses: state.contractClauses.map((clause) => (clause.id === id ? { ...clause, text: trimmed } : clause)),
+    }));
+    return true;
+  },
+
+  removeContractClause: (id, at = now()) => {
+    const target = get().contractClauses.find((clause) => clause.id === id);
+    if (target === undefined) return false;
+    if (target.archivedAt !== null) return true;
+    set((state) => ({
+      contractClauses: state.contractClauses.map((clause) => (clause.id === id ? { ...clause, archivedAt: at } : clause)),
+    }));
+    return true;
+  },
+
   setFabricAllowance: (cm) => {
     if (cm !== null && (!Number.isFinite(cm) || cm < 0)) return false;
     if (get().settings.fabricAllowanceCm === cm) return true;
@@ -192,5 +244,6 @@ export const useCatalogStore = create<CatalogStore>((set, get) => ({
     set({ settings: { ...current, shopName, shopAddress, shopPhone } });
   },
 
-  hydrateCatalog: ({ fabrics, pleatTypes, settings }) => set({ fabrics, pleatTypes, settings }),
+  hydrateCatalog: ({ fabrics, pleatTypes, contractClauses, settings }) =>
+    set({ fabrics, pleatTypes, contractClauses, settings }),
 }));

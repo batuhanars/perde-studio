@@ -232,11 +232,27 @@ ALTER TABLE shop_settings ADD COLUMN shop_phone TEXT;
 `;
 
 /**
+ * v7 (Sözleşme + İmza contract §3): sözleşme maddeleri. Silme `archived_at`
+ * (pile türleriyle aynı desen). Mevcut veriye dokunmaz, tablo boş başlar.
+ */
+const SCHEMA_V7 = `
+CREATE TABLE contract_clauses (
+  id          TEXT PRIMARY KEY NOT NULL,
+  firm_id     TEXT,
+  sort_index  INTEGER NOT NULL,
+  text        TEXT NOT NULL,
+  archived_at TEXT,
+  updated_at  TEXT NOT NULL,
+  deleted     INTEGER NOT NULL DEFAULT 0 CHECK (deleted IN (0, 1))
+);
+`;
+
+/**
  * `MIGRATIONS[i]`, `user_version = i` iken uygulanır; sonra `user_version`
  * `i + 1` olur (K9). Yayınlanmış bir migration bir daha düzenlenmez:
  * değişiklik yeni eleman olarak eklenir.
  */
-export const MIGRATIONS: readonly string[] = [SCHEMA_V1, SCHEMA_V2, SCHEMA_V3, SCHEMA_V4, SCHEMA_V5, SCHEMA_V6];
+export const MIGRATIONS: readonly string[] = [SCHEMA_V1, SCHEMA_V2, SCHEMA_V3, SCHEMA_V4, SCHEMA_V5, SCHEMA_V6, SCHEMA_V7];
 
 export const CURRENT_SCHEMA_VERSION = MIGRATIONS.length;
 

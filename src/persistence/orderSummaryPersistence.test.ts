@@ -44,7 +44,7 @@ function stateWith(order: Order): PersistedState {
     customers: [{ id: 'c1', name: 'A', phone: null, address: null, createdAt: T0, archivedAt: null }],
     orders: [order],
     fabrics: [],
-    pleatTypes: [],
+    pleatTypes: [], contractClauses: [],
     settings: defaultShopSettings(),
   };
 }

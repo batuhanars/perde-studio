@@ -4,6 +4,7 @@ describe('resolveSettingsTab', () => {
   it('bilinen sekme kendisini açar', () => {
     expect(resolveSettingsTab('allowance')).toBe('allowance');
     expect(resolveSettingsTab('pleat')).toBe('pleat');
+    expect(resolveSettingsTab('contract')).toBe('contract');
   });
 
   it('varsayılan Pile Türleri; eksik, boş, bilinmeyen ve shop değeri varsayılana düşer', () => {

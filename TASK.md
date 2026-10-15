@@ -2351,10 +2351,10 @@ Contract: `contracts/archive/IOS_HAZIRLIK_CONTRACT.md`. Yalnız iPad · gelişti
 
 Contract: `contracts/SOZLESME_IMZA_CONTRACT.md`. Sahibi kararı: Faz 3'ten Faz 1'e, teslimden önce. Metni perdeci girer, hazır madde yok; satıcı da imzalar. tsc temiz · jest geçiyor · emülatörde denendi. Dev push etmez, tablete dokunmaz.
 
-- [ ] C1-a migration v7 `contract_clauses`, `rows.ts`/`loadAll`/persister/yedek
-- [ ] C1-b `catalogStore` madde eylemleri (S-c)
-- [ ] C1-c Ayarlar "Sözleşme Metni" sekmesi + `ContractClausesCard` + form (S-d)
-- [ ] C1 testler 1–3, emülatör, commit
+- [x] C1-a migration v7 `contract_clauses`, `rows.ts`/`loadAll`/persister/yedek
+- [x] C1-b `catalogStore` madde eylemleri (S-c)
+- [x] C1-c Ayarlar "Sözleşme Metni" sekmesi + `ContractClausesCard` + form (S-d)
+- [x] C1 testler 1–3, emülatör, commit
 - [ ] C2-a migration v8 `order_contracts`, kalıcılık
 - [ ] C2-b `signature.ts` (S-i, S-b) + `contract.ts` görünüm modeli (S-e)
 - [ ] C2-c `signContract` + anlık görüntü (S-f) + `unlockOrder` imza silme ve yeni onay metni (S-g)
