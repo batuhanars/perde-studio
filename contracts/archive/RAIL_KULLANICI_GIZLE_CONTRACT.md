@@ -24,3 +24,7 @@ Sol menüde temsili kullanıcı yok; menü öğeleri ve Yedekleme alt satırı y
 
 ## 5. Açık sorular: dev karar VERMEZ
 (Dev buraya yazar.)
+
+### PM denetimi + §4 cihaz doğrulaması (2026-10-15, `de4f34b`, SM-X210 release APK): 1/1
+tsc temiz, jest 1203/1203. Diff yalnız blok + `RAIL_WHITE.divider` + yorum. Tablette (`pm-rail`): sol menüde temsili kullanıcı yok; firma alanı, Müşteriler, Kumaş Kataloğu, Ayarlar, Yedekleme + "Henüz yedek alınmadı" yerinde. Tablet verisi sahibi isteğiyle temizlendi (`pm clear`), teslime hazır boş kurulum.
+Geçti; push, arşiv.
