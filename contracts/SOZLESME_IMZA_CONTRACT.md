@@ -1,0 +1,150 @@
+# Sözleşme + İmza — Contract
+
+**Tarih:** 2026-10-15 · **PM:** Opus · **Dev:** Sonnet
+**Kaynaklar:** isterler §3 "Faz 3 — sözleşme + imza" (bu contract'la Faz 1'e çekildi) ve hukuki sınır notu, usta görüşmesi 2026-07-24 §5.3 ("müşterinin kaçma imkanı olmasın"), tasarım `design/dc/Perde Cikti Ekranlari.dc.html` bölümleri "SÖZLEŞME İÇERİĞİ", "İMZA MODALI", Ayarlar "Sözleşme Metni" (değerler oradan), `design/dc/BULGULAR.md` "Faz 3 uyarısı — sözleşme metni", tasarım promptu madde 6 (maddeler uydurma) ve 7 (satıcı imzası hazır basılı gelmez), `contracts/archive/PDF_BELGE_CONTRACT.md` (belge altyapısı, B-b … B-k), `contracts/archive/SIPARIS_KILIT_CONTRACT.md` (kilit).
+
+**Sahibi kararları (2026-10-15):**
+1. **İmza Faz 3'ten Faz 1'e, teslimden önceye çekildi.** Perdeci tableti imzalı sözleşmeyle birlikte alır. Web beklenmez; her şey tablette, internetsiz.
+2. **Sözleşme metnini perdeci kendisi yazar**, tabletten, Ayarlar'da. Hukukçu süreci bizde değil. Uygulama **hazır madde getirmez** (tasarımdaki 5 madde uydurma, koda girmez).
+3. **Satıcı da her seferinde imzalar.** Kaydedilmiş/hazır basılı satıcı imzası yok.
+4. Web panel gelince metin ayarı orada da olacak (Faz 2); bu tur yalnız tablet.
+
+**PM kararları (sahibine sunuldu; itiraz ederse değişir):** S-c madde listesi (tek büyük metin kutusu değil) · S-f sözleşme imzalandığı anki haliyle dondurulur · S-g imzalı siparişi düzenlemeye açmak imzaları siler · S-j sözleşme PDF'ine Müşteri Teklifi ek olarak girer.
+
+Üç tur: **C1** sözleşme metni (Ayarlar) → **C2** sözleşme ekranı + imza → **C3** imzalı PDF. Her turda `npx tsc --noEmit` temiz · `npx jest` tamamı geçiyor · emülatörde denendi. **Dev push etmez, tablete dokunmaz.** Satır sonlarını koru; ham kontrol karakteri yazma.
+
+---
+
+## 1. Bu iş ne, ne değil
+**Var:** Ayarlar'da "Sözleşme Metni" sekmesi (madde ekle / düzenle / sil) · kilitli siparişte "Sözleşme" düğmesi → sözleşme ekranı · müşteri ve satıcı imzası (parmak ya da kalem, tam ekran imza alanı) · imzalı sözleşme PDF'i (Paylaş + Yazdır).
+**Yok:** varsayılan/örnek madde · madde sırasını değiştirme (sürükle) · `{teslim_tarihi}` gibi yer tutucuların çalışması (S-c) · vergi dairesi / vergi no (veri yok, alan uydurulmaz) · personel adı (personel yok; satıcı = firma) · mail gönderimi (Faz 2) · parmak izi / biyometri · nitelikli e-imza · imza zaman damgası sunucusu.
+
+## 2. Kararlar: KİLİTLİ
+
+**S-a. Hukuki dil (bütün turlar).** Arayüzde, belgede, kodda ve yorumlarda "yasal olarak bağlar", "e-imza", "elektronik imza", "noter" gibi ifade **yok**. Ekrandaki ad yalnız **"İmza"** / **"Müşteri İmzası"** / **"Satıcı İmzası"**. (Isterler: tablette atılan imza nitelikli elektronik imza değildir; delil değeri vardır, kesin bağlayıcılık vermez.)
+
+**S-b. Biyometri yok.** İmzadan **yalnız çizginin şekli** saklanır: nokta koordinatları. Zaman, hız, basınç, kalem eğimi **toplanmaz ve saklanmaz** (KVKK: dinamik imza verisi biyometriye kayar). Testle sabitlenir (S-i).
+
+**S-c. Sözleşme metni = madde listesi (C1).** Perdeci uzun bir metni tablette tek kutuda düzeltmekte zorlanır; madde madde yazmak ve tek maddeyi düzeltmek kolaydır. Tasarım da madde listesi çiziyor.
+- Veri: `ContractClause { id, sortIndex, text }`. `text` kırpılır; **boş madde saklanmaz** (Kaydet boşta pasif). Madde metni çok satırlı olabilir.
+- Numara **saklanmaz**, sıradan türer (1., 2., …). Silinen maddeden sonrakiler kayar.
+- Yeni madde sona eklenir. **Sıra değiştirme bu turda yok** (tasarımdaki sürükleme tutamacı çizilmez). İhtiyaç perdeciden gelirse ayrı tur.
+- Silme `archived_at` ile (pile türleriyle aynı desen; Faz 2 senkronu için). Silme onaylı `Alert`.
+- Metin **düz metin** saklanır. Yer tutucu (`{musteri_adi}` vb.) **çalışmaz**; perdeci süslü parantez yazarsa olduğu gibi basılır. Model buna kapalı değil: ileride çözümleme eklenirse düz metin geriye uyumludur.
+- Store: `catalogStore`'a `contractClauses` + `addContractClause(text)`, `updateContractClause(id, text)`, `removeContractClause(id)` (pile türlerinin yazıldığı yolla; kalıcı yazım store farkından).
+
+**S-d. Ayarlar sekmesi (C1).** `SETTINGS_TABS`'e üçüncü eleman **`{ id: 'contract', label: 'Sözleşme Metni' }`**. `/settings?tab=contract` bu sekmeyi açar.
+- Kart (`ContractClausesCard.tsx`, `PleatTypesCard` deseniyle): başlık "SÖZLEŞME METNİ", sağda soluk "Sözleşme belgesinde bu maddeler basılır". Her madde satırı: teal numara (Barlow Semi Condensed), metin (tamamı, kısaltılmaz), kalem (düzenle) ve çöp (sil) kutuları. Altta kesikli **"+ Madde Ekle"**. Değerler dc.html "Sözleşme Metni" kartından.
+- Madde yokken liste yerine soluk tek satır: **"Henüz madde yok. Sözleşmede basılacak maddeleri buraya ekleyin."**
+- Ekle/Düzenle: mevcut `FormModal`, tek **çok satırlı** alan (etiket "Madde N"), Enter satır ekler, Kaydet/Vazgeç. Uzun metin için alan yeterince yüksek (dev mevcut not formunun ölçüsünü kullanır).
+- Uyarı şeridi (tasarımdaki "Örnek metin…") **çizilmez**: örnek metin yok.
+
+**S-e. Sözleşme ekranı (C2).** Rota `app/orders/[id]/contract.tsx`, ekran `src/screens/contract/ContractScreen.tsx`. Uygulama içi belge önizlemesi (PDF_BELGE kararı 2'deki "önizleme yok" kuralı **bu ekran için kalkar**: müşteri imzaladığını görmeden imzalamaz). RN ile çizilir, WebView yok.
+- **Giriş:** Sipariş Özeti'nde kilitliyken `DocumentButtons`'a üçüncü düğme **"Sözleşme"** (aynı stil; menü açmaz, ekrana gider). Kilitsizken çizilmez (bugünkü "Belge için siparişi kilitleyin." metni kapsar).
+- **Ön koşullar (düğmeye basınca, ekrana gitmeden):** firma adı boşsa PDF_BELGE B-f uyarısı aynen. Madde yoksa `Alert` **"Sözleşme metni eksik"** / **"Sözleşmede basılacak maddeleri Ayarlar'dan ekleyin."** / "Vazgeç" · **"Ayarlar'a Git"** (`/settings?tab=contract`). Sözleşme zaten imzalıysa (S-f) madde kontrolü yapılmaz.
+- **Düzen:** solda belge (kaydırılır), sağda panel; dar ekranda panel belgenin altına iner (mevcut özet eşiği deseniyle, piksel sabiti yok). Üst çubuk: geri + "Sözleşme · #N".
+- **Belge içeriği** (dc.html "SÖZLEŞME İÇERİĞİ" sırası): başlık "SATIŞ SÖZLEŞMESİ" + sipariş no + tarih · **Satıcı** kutusu (firma adı, adres, telefon; boş satır yok) ve **Alıcı** kutusu (müşteri adı, adres, telefon) yan yana · **Sipariş Özeti** satırları: "Sipariş kapsamı" (N oda · N pencere, özetteki sayımla aynı), "Perde türleri" (siparişte geçen ürün tiplerinin etiketleri, `productLayerLabels` sırasıyla, tekrar yok), "Aksesuar" (kalem sayısı "N kalem"; kalem yoksa satır yok), "Teslim tarihi" (`formatDeliveryDate`, boş "—") · **Tutar / Kapora / Kalan** üç kutu (`orderMoney`'den: Genel Toplam, Alınan Kapora, Kalan; `null` "—"; Kalan vurgulu) · **Maddeler** (numaralı) · kesikli ayraç, **"Ölçüler yerinde alınmış ve taraflarca teyit edilmiştir."** · iki imza kutusu: solda **Satıcı**, sağda **Alıcı**.
+- İmza kutusu boşken kesikli zemin + "İmzalamak için dokun"; imzalıyken imza çizimi. Altında etiket: "Satıcı · <firma adı>" / "Alıcı · <müşteri adı>"; imzalıysa sonuna " · imzalandı GG.AA.YYYY SS:DD".
+- **Sağ panel:** "İMZA" başlığı, durum kutusu (**"İmza bekleniyor"** kehribar · **"Müşteri imzaladı, satıcı imzası bekleniyor"** / tersi · **"İmzalandı · GG.AA.YYYY SS:DD"** yeşil, son imzanın zamanı), "Müşteri İmzası Al" ve "Satıcı İmzası Al" düğmeleri (imzalı olanın düğmesi **"Müşteri İmzasını Yenile"** / "Satıcı İmzasını Yenile" olur), iki imza da varsa altta **"Paylaş"** ve **"Yazdır"** (C3; C2'de çizilmez).
+
+**S-f. Dondurma: sözleşme imzalandığı haliyle kalır (C2).** İmzalı belge, imza anında ekranda görünenin aynısı olmalı; sonradan değişen ayar ya da kapora imzalı belgeyi değiştirmemeli.
+- **İlk imza atıldığında** (müşteri ya da satıcı, hangisi önce) belgenin görünüm modeli (S-e içeriği + C3'teki teklif eki) JSON olarak **anlık görüntü** alınır ve saklanır. O andan sonra ekran ve PDF **bu görüntüden** çizilir.
+- İmza yokken ekran canlı veriden çizilir (madde, firma bilgisi, kapora değişince ekran güncellenir).
+- Kilitliyken kapora ve teslim tarihi hâlâ yazılabilir (L-b); imzalı sözleşmede **imza anındaki değerler** kalır. Sipariş Özeti bundan etkilenmez.
+- İmza yenilemek görüntüyü **yenilemez** (diğer imza o görüntüye atılmıştır). İki imza da silinirse (S-g) görüntü de silinir.
+
+**S-g. Kilit açma imzayı siler (C2).** İmzalı siparişin ölçü/fiyatı değişirse imzalı belge yalan olur.
+- Sözleşmesinde en az bir imza olan siparişte `confirmUnlockOrder` metni değişir: başlık "Sipariş düzenlemeye açılsın mı?", metin **"Bu siparişin imzalı sözleşmesi var. Düzenlemeye açarsanız imzalar silinir; yeniden kilitleyip yeniden imzalatmanız gerekir."**, düğme **"İmzaları Sil ve Aç"** (yıkıcı stil).
+- Store'da `unlockOrder` sözleşme kaydını (görüntü + imzalar) **aynı yazımda** siler. Kilit açılıp sözleşme kalan bir ara durum yok.
+- Sipariş arşivlenince sözleşme kaydı yerinde kalır (arşiv ≠ silme); sipariş gerçekten silinirse kayıt da gider (odalar gibi diğer alt tablolar nasıl siliniyorsa öyle; şemada `ON DELETE CASCADE` yok, silme store farkından).
+
+**S-h. İmza alanı (C2).** `src/screens/contract/components/SignaturePad.tsx` (Skia tuval + RN dokunma katmanı; ölçü tuvalindeki ayrımla aynı; **yeni paket yok**, `PanResponder` yeter). Kalem (Apple Pencil) dokunma olarak gelir, ayrım yapılmaz.
+- Tam ekran modal (dc.html "İMZA MODALI"): başlık **"Müşteri İmzası"** / **"Satıcı İmzası"**, altında soluk "<ad> · Sipariş #N · <Genel Toplam> · Ölçüler teyit edilmiştir." (Genel Toplam yoksa o parça yazılmaz), sağ üstte kapat. Geniş beyaz alan, altında ince taban çizgisi ve soluk **"Parmağınızla ya da kalemle imzalayın"**. Altta solda **"Temizle"**, sağda "Vazgeç" ve **"Onayla"** (teal).
+- Boş alanda "Onayla" pasif. **Çok kısa çizgi** (toplam uzunluk alan genişliğinin %10'undan az) imza sayılmaz: Onayla pasif kalır (yanlış dokunma). Eşik `src/domain/signature.ts`'te adlı sabit.
+- Çizgi akıcı olmalı: hareket başına bütün ağacı yeniden render eden `setState` yok; dev emülatörde hızlı imzada kopukluk olmadığını doğrular, yöntemi notlara yazar.
+- Ekran yatayda kalır; modal dar ekranda alanı oranla küçültür (piksel sabiti yok).
+
+**S-i. İmza verisi (C2).** `src/domain/signature.ts` (saf):
+- `Signature { width, height, strokes: number[][] }`: alanın imza anındaki boyutu + her çizgi için düz `[x0, y0, x1, y1, …]` (alan koordinatında, 1 ondalık yuvarlanmış). **Başka alan yok** (S-b).
+- `signatureToSvgPath(sig)`: tek `d` dizgesi (M/L). Ekran (Skia `Path.MakeFromSVGString`) ve PDF aynı fonksiyonu kullanır; ikinci çizim kodu yazılmaz.
+- `isSignatureValid(sig)`: S-h eşiği.
+- Görünür kutuya sığdırma `viewBox` ile (en-boy oranı korunur), yeniden örnekleme yok.
+
+**S-j. Sözleşme PDF'i (C3).** Yalnız **iki imza da varken**.
+- Sayfa 1: S-e belgesi (anlık görüntüden), imzalar satır içi SVG (`signatureToSvgPath`, siyah, `stroke-linecap: round`). İmza etiketlerinde imza zamanı.
+- Ardından **"EK: SİPARİŞ DETAYI"** başlığıyla Müşteri Teklifi'nin oda/pencere/çizim/ürün tablosu ve tutar kutusu. **Yeni şablon yazılmaz:** mevcut `renderDocumentHtml`'in gövde parçası yeniden kullanılır (gerekirse başlık hariç gövdeyi üreten parça dışarı alınır; teklif çıktısı değişmez, mevcut testler geçer). Ek, imza anındaki teklif modelinden çizilir (S-f görüntüsünde saklanır).
+- Ölçüler ekte olduğu için "Ölçüler … teyit edilmiştir" cümlesi gerçek bir şeye dayanır; sözleşme ölçüsüz basılmaz.
+- Her sayfanın altında küçük soluk satır: **"Sipariş #N · Satış Sözleşmesi"** (sayfa numarası değil; B-i'deki gerekçe aynen). Dev Android'de tutarsızsa yalnız son sayfaya basar, notlara yazar.
+- Paylaş / Yazdır: PDF_BELGE B-c aynen (dosya adı **`Sozlesme-<no>.pdf`**, "Hazırlanıyor…", hata metinleri, iptal hata değildir). Gömülü yazı tipi (B-g), dış URL yok, `escapeHtml` bütün kullanıcı metninde (**maddeler dahil**; madde içindeki satır sonu `<br>` olur).
+
+**S-k. Mimari ve dosyalar.**
+- `src/domain/contract.ts` (saf): `buildContractDocument(input)` → `ContractDocument` görünüm modeli (S-e). Teklif eki için mevcut `buildOrderDocument(input, 'quote')`.
+- `src/domain/signature.ts` (saf): S-i.
+- `src/documents/renderContractHtml.ts` (saf), `exportDocument.ts`'e sözleşme için paylaş/yazdır (mevcut fonksiyonlar genelleşir; kopya yazılmaz).
+- `src/screens/contract/` (ekran + `components/`), `src/screens/settings/ContractClausesCard.tsx` (+ form kutusu).
+- `OrderSummaryScreen.tsx` başındaki yorumda "PDF/Sözleşme düğmeleri YOK (F1-9)" eskidi; C2'de güncellenir.
+- Store: maddeler `catalogStore`'da (S-c). Sözleşme kaydı siparişe bağlı: `Order.contract: OrderContract | null` (`measurementStore`), eylemler `signContract(orderId, role, signature)` (kilitli sipariş şart; ilk imzada görüntüyü alır) ve S-g'nin `unlockOrder` değişikliği. Kilit koruması: imza **yalnız kilitli** siparişe atılır; kilitsizde no-op.
+
+## 3. Şema
+**C1: migration v7**
+```sql
+CREATE TABLE contract_clauses (
+  id TEXT PRIMARY KEY,
+  sort_index INTEGER NOT NULL,
+  text TEXT NOT NULL,
+  archived_at TEXT
+);
+```
+**C2: migration v8**
+```sql
+CREATE TABLE order_contracts (
+  order_id TEXT PRIMARY KEY REFERENCES orders(id),
+  snapshot TEXT NOT NULL,
+  customer_signature TEXT,
+  customer_signed_at TEXT,
+  seller_signature TEXT,
+  seller_signed_at TEXT
+);
+```
+İmza ve zamanı çift olarak ya ikisi dolu ya ikisi `NULL` (store garanti eder, testle). `snapshot` S-f JSON'u, imza sütunları S-i JSON'u. `rows.ts`, `loadAll`, persister farkı, yedek: yeni tablolar. Eski sürüm yedeği (v6/v7) yeni sürüme açılır, tablolar boş. `defaultShopSettings` değişmez. FK mevcut tablolardaki gibi `REFERENCES` ile, cascade yok (S-g).
+
+## 4. Testler (zorunlu)
+**C1**
+1. Migration v6 → v7 ve v1 → v7: mevcut veri yerinde, `contract_clauses` boş.
+2. Madde eylemleri: kırpma, boş metin saklanmaz/güncellenmez, sona ekleme, silince `archived_at` ve numaraların kayması, kalıcı yazım, yedek round-trip.
+3. `resolveSettingsTab('contract')` → `contract`.
+
+**C2**
+4. Migration v7 → v8 ve v1 → v8.
+5. `signContract`: kilitsiz siparişte no-op; ilk imzada görüntü alınır; ikinci imza ve imza yenileme görüntüyü değiştirmez; görüntü alındıktan sonra madde/firma/kapora değişince görüntü aynı kalır.
+6. `unlockOrder` imzalı siparişte sözleşme kaydını aynı yazımda siler; imzasız siparişte davranış değişmez (mevcut kilit testleri geçer).
+7. `buildContractDocument`: perde türleri tekrarsız ve sıralı; aksesuar satırı yalnız kalem varken; tutar/kapora/kalan `orderMoney` ile aynı; boş alanlar "—".
+8. `signature.ts`: SVG yolu doğru; kısa çizgi geçersiz; **`Signature` nesnesinde `width`, `height`, `strokes` dışında anahtar yok** (S-b).
+9. Kalıcılık: imza ve görüntü force-stop sonrası yerinde; yedek round-trip.
+
+**C3**
+10. `renderContractHtml`: maddeler numaralı ve kaçışlı (`<b>&"` madde metni kaçışlı, satır sonu `<br>`); imza SVG'si iki kez; ek bölümünde teklif tablosu var; HTML'de `fonts.googleapis`, `<link`, `src="http` yok; S-a'daki yasak ifadeler HTML'de yok.
+11. Teklif çıktısı gövde parçası dışarı alındıktan sonra değişmez (mevcut belge testleri geçer).
+
+## 5. Turlar
+
+### Tur C1: Sözleşme metni
+§3 v7 · S-c · S-d · testler 1–3. Emülatör: Ayarlar'da üç sekme; "Sözleşme Metni" boş durum metni; üç madde ekle (biri çok satırlı) → numaralı liste; ortadakini sil (onaylı) → numaralar kayar; düzenle → kaydet; force-stop → yerinde; dar pencere taşmıyor. Ekran görüntüleri scratchpad'e `cs-` önekiyle.
+
+### Tur C2: Sözleşme ekranı + imza
+§3 v8 · S-a, S-b, S-e … S-i, S-k · testler 4–9. Emülatör: kilitsiz siparişte Sözleşme düğmesi yok; madde yokken uyarı + Ayarlar'a Git sekmeyi açıyor; kilitli siparişte ekran açılıyor, içerik doğru; müşteri imzası (fareyle) → kutuda görünüyor, durum metni değişiyor; çok kısa çizgide Onayla pasif; satıcı imzası → "İmzalandı"; Ayarlar'da madde değiştir → imzalı ekranda eski madde; kapora değiştir → imzalı ekranda eski kapora; force-stop → imzalar yerinde; kilit aç → yeni uyarı metni → imzalar gitti, yeniden kilitle → boş imza kutuları ve güncel madde.
+
+### Tur C3: İmzalı PDF
+S-j · testler 10–11. Emülatör: iki imza yokken Paylaş/Yazdır yok; varken Paylaş → `Sozlesme-<no>.pdf` (`adb pull`, sayfa sayısı + metin dev notlarına); Yazdır → sistem penceresi; uçak modunda üretim çalışıyor; teklif ve föy PDF'leri değişmemiş.
+
+## 6. PM cihaz doğrulaması (SM-X210, release APK, C3'ten sonra tek seferde)
+1. Kaldırmadan kurulum; mevcut veri yerinde (v6 → v8).
+2. Ayarlar → Sözleşme Metni: 3 madde gir, birini düzelt, birini sil; force-stop → yerinde.
+3. Kilitli bir siparişte Sözleşme → içerik (taraflar, kapsam, tutar/kapora/kalan, maddeler) doğru.
+4. **Parmakla** müşteri ve satıcı imzası: çizgi kopuksuz, imza kutuda okunur. Kalemle de (tabletin kalemi varsa).
+5. Kapora değiştir → imzalı sözleşmede eski kapora. Kilit aç → uyarı → imzalar silindi.
+6. Yeniden kilitle + imzala → Paylaş: PDF'te iki imza, maddeler, ek sipariş detayı; WhatsApp'a gönderilebiliyor. Yazdır penceresi açılıyor.
+7. Uçak modunda 6 tekrar.
+
+## 7. Açık sorular: dev karar VERMEZ
+(Dev buraya yazar.)

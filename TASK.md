@@ -2344,3 +2344,24 @@ Contract: `contracts/archive/IOS_HAZIRLIK_CONTRACT.md`. Yalnız iPad · gelişti
 - [x] §4 iPad test listesi I-d bulgularıyla tamamlandı
 - [x] PM: denetim + Android tablette regresyon yok (2026-10-14)
 - [ ] PM (iPad gelince): §4 listesi (madde 0: expo-constants + expo-linking ilk EAS derlemesinden önce)
+
+---
+
+# Sözleşme + İmza — 2026-10-15
+
+Contract: `contracts/SOZLESME_IMZA_CONTRACT.md`. Sahibi kararı: Faz 3'ten Faz 1'e, teslimden önce. Metni perdeci girer, hazır madde yok; satıcı da imzalar. tsc temiz · jest geçiyor · emülatörde denendi. Dev push etmez, tablete dokunmaz.
+
+- [ ] C1-a migration v7 `contract_clauses`, `rows.ts`/`loadAll`/persister/yedek
+- [ ] C1-b `catalogStore` madde eylemleri (S-c)
+- [ ] C1-c Ayarlar "Sözleşme Metni" sekmesi + `ContractClausesCard` + form (S-d)
+- [ ] C1 testler 1–3, emülatör, commit
+- [ ] C2-a migration v8 `order_contracts`, kalıcılık
+- [ ] C2-b `signature.ts` (S-i, S-b) + `contract.ts` görünüm modeli (S-e)
+- [ ] C2-c `signContract` + anlık görüntü (S-f) + `unlockOrder` imza silme ve yeni onay metni (S-g)
+- [ ] C2-d Sözleşme düğmesi + ön koşul uyarıları + `ContractScreen` (S-e)
+- [ ] C2-e `SignaturePad` + imza modalı (S-h)
+- [ ] C2 testler 4–9, emülatör, commit
+- [ ] C3-a teklif gövdesinin dışarı alınması (teklif çıktısı değişmez)
+- [ ] C3-b `renderContractHtml` + ek + paylaş/yazdır (S-j)
+- [ ] C3 testler 10–11, emülatör, commit
+- [ ] PM: SM-X210 §6
