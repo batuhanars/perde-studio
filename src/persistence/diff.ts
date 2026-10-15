@@ -34,6 +34,7 @@ const TABLE_ORDER: readonly TableName[] = [
   'contract_clauses',
   'shop_settings',
   'orders',
+  'order_contracts',
   'order_items',
   'rooms',
   'windows',

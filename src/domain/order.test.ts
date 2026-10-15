@@ -77,6 +77,7 @@ describe('Order tipi', () => {
       discount: null,
       deposit: null,
       lockedAt: null,
+      contract: null,
       items: [],
       rooms: [],
     };
@@ -240,6 +241,7 @@ describe('activeOrders', () => {
     discount: null,
     deposit: null,
     lockedAt: null,
+    contract: null,
     items: [],
     rooms: [],
   };

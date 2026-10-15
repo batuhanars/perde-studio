@@ -1,6 +1,8 @@
 import type { StoreApi } from 'zustand';
 
+import type { ContractRole, ContractSnapshot } from '../../domain/contract';
 import type { Order, OrderItem } from '../../domain/order';
+import type { Signature } from '../../domain/signature';
 import type {
   CanvasPosition,
   CurtainSide,
@@ -376,6 +378,19 @@ export interface MeasurementStore {
   lockOrder: (orderId: string, now: string) => void;
   /** Kilidi kaldırır (`lockedAt = null`). Onay sorusu ekranın işi. Kilitli değilse no-op. */
   unlockOrder: (orderId: string) => void;
+  /**
+   * İmza atar ya da yeniler (Sözleşme + İmza S-f, S-k). Yalnız KİLİTLİ siparişe;
+   * kilitsizde ya da geçersiz (çok kısa) imzada no-op, `false`. İlk imzada
+   * `snapshot` anlık görüntü olarak saklanır; sonraki imzalarda ve yenilemede
+   * mevcut görüntü kalır, verilen `snapshot` yok sayılır.
+   */
+  signContract: (
+    orderId: string,
+    role: ContractRole,
+    signature: Signature,
+    snapshot: ContractSnapshot,
+    at: string,
+  ) => boolean;
 }
 
 /** Aksesuar kalemi giriş alanları (kimliği store üretir). */

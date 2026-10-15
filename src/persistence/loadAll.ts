@@ -10,6 +10,7 @@ import {
   rowToItem,
   rowToLayer,
   rowToOrder,
+  rowToOrderContract,
   rowToPleatType,
   rowToRoom,
   rowToSegment,
@@ -58,6 +59,7 @@ export function loadAll(db: Db): PersistedState {
   const customerRows = selectLive(db, 'customers');
   const orderRows = selectLive(db, 'orders');
   const itemRows = selectLive(db, 'order_items');
+  const contractRows = selectLive(db, 'order_contracts');
   const roomRows = selectLive(db, 'rooms');
   const windowRows = selectLive(db, 'windows');
   const segmentRows = selectLive(db, 'width_segments');
@@ -67,12 +69,13 @@ export function loadAll(db: Db): PersistedState {
   const customerIds = new Set(customers.map((customer) => customer.id));
 
   const itemsByOrder = groupBy(itemRows, (row) => row.order_id);
+  const contractsByOrder = new Map(contractRows.map((row) => [row.order_id, row]));
   const roomsByOrder = groupBy(roomRows, (row) => row.order_id);
   const windowsByRoom = groupBy(windowRows, (row) => row.room_id);
   const segmentsByWindow = groupBy(segmentRows, (row) => row.window_id);
   const layersByWindow = groupBy(layerRows, (row) => row.window_id);
 
-  const attached = { orders: 0, order_items: 0, rooms: 0, windows: 0, width_segments: 0, product_layers: 0 };
+  const attached = { orders: 0, order_items: 0, order_contracts: 0, rooms: 0, windows: 0, width_segments: 0, product_layers: 0 };
 
   const orders: Order[] = [];
   for (const orderRow of orderRows) {
@@ -99,12 +102,19 @@ export function loadAll(db: Db): PersistedState {
       attached.order_items += 1;
       return rowToItem(row);
     });
-    orders.push(rowToOrder(orderRow, rooms, items));
+    const contractRow = contractsByOrder.get(orderRow.id);
+    let contract: Order['contract'] = null;
+    if (contractRow !== undefined) {
+      attached.order_contracts += 1;
+      contract = rowToOrderContract(contractRow);
+    }
+    orders.push(rowToOrder(orderRow, rooms, items, contract));
   }
 
   const orphans: [string, number][] = [
     ['orders', orderRows.length - attached.orders],
     ['order_items', itemRows.length - attached.order_items],
+    ['order_contracts', contractRows.length - attached.order_contracts],
     ['rooms', roomRows.length - attached.rooms],
     ['windows', windowRows.length - attached.windows],
     ['width_segments', segmentRows.length - attached.width_segments],

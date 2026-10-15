@@ -248,11 +248,33 @@ CREATE TABLE contract_clauses (
 `;
 
 /**
+ * v8 (Sözleşme + İmza contract §3): siparişin sözleşme kaydı (anlık görüntü +
+ * iki imza). Sipariş başına en çok bir satır. `id` = sipariş kimliği (genel satır
+ * yazıcısı `id` ile eşler); `order_id` ayrıca FK + UNIQUE (cascade yok, silme
+ * store farkından). Kilit açılınca satır tombstone olur, yeniden imzada diriltilir.
+ * İmza sütunları imza JSON'u (yalnız çizgi şekli, S-b), zamanlar ISO.
+ */
+const SCHEMA_V8 = `
+CREATE TABLE order_contracts (
+  id                 TEXT PRIMARY KEY NOT NULL,
+  firm_id            TEXT,
+  order_id           TEXT NOT NULL UNIQUE REFERENCES orders(id),
+  snapshot           TEXT NOT NULL,
+  customer_signature TEXT,
+  customer_signed_at TEXT,
+  seller_signature   TEXT,
+  seller_signed_at   TEXT,
+  updated_at         TEXT NOT NULL,
+  deleted            INTEGER NOT NULL DEFAULT 0 CHECK (deleted IN (0, 1))
+);
+`;
+
+/**
  * `MIGRATIONS[i]`, `user_version = i` iken uygulanır; sonra `user_version`
  * `i + 1` olur (K9). Yayınlanmış bir migration bir daha düzenlenmez:
  * değişiklik yeni eleman olarak eklenir.
  */
-export const MIGRATIONS: readonly string[] = [SCHEMA_V1, SCHEMA_V2, SCHEMA_V3, SCHEMA_V4, SCHEMA_V5, SCHEMA_V6, SCHEMA_V7];
+export const MIGRATIONS: readonly string[] = [SCHEMA_V1, SCHEMA_V2, SCHEMA_V3, SCHEMA_V4, SCHEMA_V5, SCHEMA_V6, SCHEMA_V7, SCHEMA_V8];
 
 export const CURRENT_SCHEMA_VERSION = MIGRATIONS.length;
 

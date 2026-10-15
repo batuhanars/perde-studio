@@ -153,6 +153,7 @@ function orderOf(id: string, customerId: string, number: number, orderDate: stri
     discount: null,
     deposit: null,
     lockedAt: null,
+    contract: null,
     items: [],
     rooms,
   } as Order;

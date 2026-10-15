@@ -1,5 +1,7 @@
 import type { Fabric, PleatType, ShopSettings } from '../domain/catalog';
+import { parseContractSnapshot, type OrderContract } from '../domain/contract';
 import type { ContractClause } from '../domain/contractClause';
+import { parseSignature, type Signature } from '../domain/signature';
 import { SHOP_SETTINGS_ID } from '../domain/catalog';
 import type { Customer } from '../domain/customer';
 import type { Order, OrderItem, OrderStatus } from '../domain/order';
@@ -33,6 +35,7 @@ export type TableName =
   | 'customers'
   | 'orders'
   | 'order_items'
+  | 'order_contracts'
   | 'rooms'
   | 'windows'
   | 'width_segments'
@@ -142,6 +145,17 @@ export interface PleatTypeRow {
   archived_at: string | null;
 }
 
+/** Sözleşme kaydı (v8). `id` = sipariş kimliği; imzalar ve görüntü JSON metni. */
+export interface OrderContractRow {
+  id: string;
+  order_id: string;
+  snapshot: string;
+  customer_signature: string | null;
+  customer_signed_at: string | null;
+  seller_signature: string | null;
+  seller_signed_at: string | null;
+}
+
 export interface ContractClauseRow {
   id: string;
   sort_index: number;
@@ -162,6 +176,7 @@ export interface TableRowMap {
   customers: CustomerRow;
   orders: OrderRow;
   order_items: OrderItemRow;
+  order_contracts: OrderContractRow;
   rooms: RoomRow;
   windows: WindowRow;
   width_segments: WidthSegmentRow;
@@ -195,6 +210,15 @@ export const TABLE_COLUMNS: { [T in TableName]: readonly (keyof TableRowMap[T] &
     'locked_at',
   ],
   order_items: ['id', 'order_id', 'sort_index', 'name', 'quantity', 'unit', 'unit_price'],
+  order_contracts: [
+    'id',
+    'order_id',
+    'snapshot',
+    'customer_signature',
+    'customer_signed_at',
+    'seller_signature',
+    'seller_signed_at',
+  ],
   rooms: ['id', 'order_id', 'sort_index', 'name'],
   windows: ['id', 'room_id', 'sort_index', 'left_height', 'right_height', 'canvas_x', 'canvas_y', 'note'],
   width_segments: ['id', 'window_id', 'sort_index', 'kind', 'width', 'note'],
@@ -273,6 +297,22 @@ export function itemToRow(item: OrderItem, orderId: string, sortIndex: number): 
     quantity: item.quantity,
     unit: item.unit,
     unit_price: item.unitPrice,
+  };
+}
+
+const signatureJson = (signature: Signature | null): string | null =>
+  signature === null ? null : JSON.stringify({ width: signature.width, height: signature.height, strokes: signature.strokes });
+
+/** Sözleşme satırı: `id` sipariş kimliğidir. İmza yalnız üç alanla yazılır (S-b). */
+export function orderContractToRow(orderId: string, contract: OrderContract): OrderContractRow {
+  return {
+    id: orderId,
+    order_id: orderId,
+    snapshot: JSON.stringify(contract.snapshot),
+    customer_signature: signatureJson(contract.customerSignature),
+    customer_signed_at: contract.customerSignedAt,
+    seller_signature: signatureJson(contract.sellerSignature),
+    seller_signed_at: contract.sellerSignedAt,
   };
 }
 
@@ -394,6 +434,9 @@ export function flattenOrder(order: Order, into: TableRowEntry[]): void {
   order.items.forEach((item, index) => {
     into.push({ table: 'order_items', id: item.id, row: itemToRow(item, order.id, index) });
   });
+  if (order.contract !== null) {
+    into.push({ table: 'order_contracts', id: order.id, row: orderContractToRow(order.id, order.contract) });
+  }
   for (const room of order.rooms) flattenRoom(room, order.id, into);
 }
 
@@ -532,7 +575,22 @@ export function rowToItem(row: OrderItemRow): OrderItem {
   return { id: row.id, name: row.name, quantity: row.quantity, unit: row.unit, unitPrice: row.unit_price };
 }
 
-export function rowToOrder(row: OrderRow, rooms: Room[], items: OrderItem[]): Order {
+/** Bozuk JSON (olmamalı) sessizce düşmez: `null` döner, çağıran uyarır. */
+export function rowToOrderContract(row: OrderContractRow): OrderContract | null {
+  const snapshot = parseContractSnapshot(row.snapshot);
+  if (snapshot === null) return null;
+  const customerSignature = row.customer_signature === null ? null : parseSignature(row.customer_signature);
+  const sellerSignature = row.seller_signature === null ? null : parseSignature(row.seller_signature);
+  return {
+    snapshot,
+    customerSignature,
+    customerSignedAt: customerSignature === null ? null : row.customer_signed_at,
+    sellerSignature,
+    sellerSignedAt: sellerSignature === null ? null : row.seller_signed_at,
+  };
+}
+
+export function rowToOrder(row: OrderRow, rooms: Room[], items: OrderItem[], contract: OrderContract | null): Order {
   return {
     id: row.id,
     customerId: row.customer_id,
@@ -546,6 +604,7 @@ export function rowToOrder(row: OrderRow, rooms: Room[], items: OrderItem[]): Or
     discount: row.discount,
     deposit: row.deposit,
     lockedAt: row.locked_at,
+    contract,
     items,
     rooms,
   };

@@ -1,3 +1,4 @@
+import { signOrderContract } from '../../domain/contract';
 import { isOrderLocked, nextOrderNumber, type Order, type OrderItem } from '../../domain/order';
 import { newId } from '../../lib/id';
 import { normalizeOptionalText } from '../../lib/text';
@@ -25,6 +26,7 @@ export function createOrderActions({ set, get }: StoreContext): Pick<
   | 'removeOrderItem'
   | 'lockOrder'
   | 'unlockOrder'
+  | 'signContract'
 > {
   /**
    * Tek siparişi günceller. `change` aynı nesneyi döndürürse (no-op) `orders`
@@ -69,6 +71,7 @@ export function createOrderActions({ set, get }: StoreContext): Pick<
           discount: null,
           deposit: null,
           lockedAt: null,
+          contract: null,
           items: [],
           rooms: [],
         };
@@ -149,7 +152,29 @@ export function createOrderActions({ set, get }: StoreContext): Pick<
       patchOrder(orderId, (order) => (order.lockedAt === null ? { ...order, lockedAt: now } : order), true),
 
     unlockOrder: (orderId) =>
-      patchOrder(orderId, (order) => (order.lockedAt === null ? order : { ...order, lockedAt: null }), true),
+      // Kilit açılınca sözleşme kaydı (görüntü + imzalar) AYNI yazımda silinir (S-g).
+      patchOrder(
+        orderId,
+        (order) => (order.lockedAt === null ? order : { ...order, lockedAt: null, contract: null }),
+        true,
+      ),
+
+    signContract: (orderId, role, signature, snapshot, at) => {
+      let signed = false;
+      // Yalnız kilitli siparişe imza atılır; kilitsizde no-op (S-k).
+      patchOrder(
+        orderId,
+        (order) => {
+          if (order.lockedAt === null) return order;
+          const contract = signOrderContract(order.contract, role, signature, at, snapshot);
+          if (contract === null) return order;
+          signed = true;
+          return { ...order, contract };
+        },
+        true,
+      );
+      return signed;
+    },
 
     addOrderItem: (orderId, input) => {
       const fields = normalizeItem(input);

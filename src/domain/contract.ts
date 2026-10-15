@@ -1,0 +1,211 @@
+import type { ShopSettings } from './catalog';
+import type { ContractClause } from './contractClause';
+import { liveClauses } from './contractClause';
+import { buildOrderDocument, type OrderDocumentInput, type QuoteDocument } from './document';
+import { formatOrderDate, formatOrderDateTime, formatOrderNumber, type Order } from './order';
+import { formatDeliveryDate, MONEY_LABELS, orderMoney } from './orderSummary';
+import { formatMoney } from './pricing';
+import { PRODUCT_TYPES } from './product';
+import type { Signature } from './signature';
+import { isSignatureValid } from './signature';
+
+/**
+ * Satış sözleşmesi (Sözleşme + İmza contract S-e, S-f). Belgenin görünüm modeli
+ * saf veridir (düz metin ve diziler), JSON'a çevrilip saklanabilir. HTML/ekran
+ * hesap yapmaz. Hukuki dil yok (S-a): ekrandaki ad yalnız "İmza".
+ */
+
+const NONE = '—';
+
+/** İmza kutularının üstündeki sabit cümle (dc.html "SÖZLEŞME İÇERİĞİ"). */
+export const CONTRACT_CONFIRMATION = 'Ölçüler yerinde alınmış ve taraflarca teyit edilmiştir.';
+
+export interface ContractParty {
+  name: string;
+  address: string | null;
+  phone: string | null;
+}
+
+export interface ContractMoneyBox {
+  label: string;
+  value: string;
+  tone: 'plain' | 'hero';
+}
+
+export interface ContractDocument {
+  title: string;
+  /** "Sipariş #N". */
+  orderNumber: string;
+  /** Kilit tarihi `GG.AA.YYYY` ya da "—". */
+  date: string;
+  seller: ContractParty;
+  buyer: ContractParty;
+  /** "Sipariş Özeti" satırları (etiket, değer). */
+  summary: { label: string; value: string }[];
+  /** Tutar · Kapora · Kalan. */
+  money: ContractMoneyBox[];
+  /** Madde metinleri, sıralı. Numara sıradan türer (1., 2., ...). */
+  clauses: string[];
+  confirmation: string;
+}
+
+export interface ContractDocumentInput {
+  order: Order;
+  customer: { name: string; address: string | null; phone: string | null } | null;
+  shop: ShopSettings;
+  clauses: readonly ContractClause[];
+}
+
+/**
+ * Siparişte geçen perde türleri: tekrarsız, `PRODUCT_TYPES` sırasıyla
+ * (belirlenimci, `orderSummary` ile aynı kural). Hiç ürün yoksa boş dizi.
+ */
+export function contractProductTypeLabels(order: Pick<Order, 'rooms'>): string[] {
+  const present = new Set(
+    order.rooms.flatMap((room) => room.windows.flatMap((win) => win.productLayers.map((layer) => layer.type))),
+  );
+  return PRODUCT_TYPES.filter((definition) => present.has(definition.type)).map((definition) => definition.label);
+}
+
+export function buildContractDocument(input: ContractDocumentInput): ContractDocument {
+  const { order, shop, customer } = input;
+  const windowCount = order.rooms.reduce((sum, room) => sum + room.windows.length, 0);
+  const types = contractProductTypeLabels(order);
+  const money = orderMoney(order);
+
+  const summary = [
+    { label: 'Sipariş kapsamı', value: `${order.rooms.length} oda · ${windowCount} pencere` },
+    { label: 'Perde türleri', value: types.length === 0 ? NONE : types.join(', ') },
+  ];
+  if (order.items.length > 0) summary.push({ label: 'Aksesuar', value: `${order.items.length} kalem` });
+  summary.push({ label: 'Teslim tarihi', value: formatDeliveryDate(order.deliveryDate) });
+
+  return {
+    title: 'SATIŞ SÖZLEŞMESİ',
+    orderNumber: `Sipariş ${formatOrderNumber(order.number)}`,
+    date: order.lockedAt === null ? NONE : formatOrderDate(order.lockedAt),
+    seller: { name: shop.shopName ?? '', address: shop.shopAddress, phone: shop.shopPhone },
+    buyer: customer ?? { name: NONE, address: null, phone: null },
+    summary,
+    money: [
+      { label: 'Tutar', value: formatMoney(money.grandTotal), tone: 'plain' },
+      { label: 'Kapora', value: order.deposit === null ? NONE : formatMoney(order.deposit), tone: 'plain' },
+      { label: MONEY_LABELS.remaining, value: formatMoney(money.remaining), tone: 'hero' },
+    ],
+    clauses: liveClauses(input.clauses).map((clause) => clause.text),
+    confirmation: CONTRACT_CONFIRMATION,
+  };
+}
+
+/**
+ * İlk imza anında alınan anlık görüntü (S-f): ekranın göstereceği belge + C3'te
+ * PDF ekine girecek teklif modeli. İmzadan sonra ekran ve PDF bundan çizilir.
+ */
+export interface ContractSnapshot {
+  document: ContractDocument;
+  quote: QuoteDocument;
+}
+
+export type ContractSnapshotInput = ContractDocumentInput & Pick<OrderDocumentInput, 'fabrics' | 'pleatTypes'>;
+
+export function buildContractSnapshot(input: ContractSnapshotInput): ContractSnapshot {
+  return {
+    document: buildContractDocument(input),
+    quote: buildOrderDocument(input, 'quote'),
+  };
+}
+
+/** Saklanan JSON'u okur; temel şekil bozuksa `null`. */
+export function parseContractSnapshot(json: string): ContractSnapshot | null {
+  try {
+    const raw = JSON.parse(json) as Partial<ContractSnapshot> | null;
+    if (raw === null || typeof raw !== 'object' || typeof raw.document !== 'object' || typeof raw.quote !== 'object') {
+      return null;
+    }
+    if (raw.document === null || raw.quote === null) return null;
+    return raw as ContractSnapshot;
+  } catch {
+    return null;
+  }
+}
+
+export type ContractRole = 'customer' | 'seller';
+
+/**
+ * Siparişin sözleşme kaydı: anlık görüntü + iki imza. İmza ve zamanı çift olarak
+ * ya ikisi dolu ya ikisi `null` (`signOrderContract` garanti eder).
+ */
+export interface OrderContract {
+  snapshot: ContractSnapshot;
+  customerSignature: Signature | null;
+  customerSignedAt: string | null;
+  sellerSignature: Signature | null;
+  sellerSignedAt: string | null;
+}
+
+/**
+ * İmza ekler ya da yeniler. Kayıt yoksa `snapshot` ile oluşur (ilk imza); varsa
+ * görüntü DEĞİŞMEZ (S-f: imza yenilemek görüntüyü yenilemez). Geçersiz imza
+ * (çok kısa çizgi) reddedilir, `null` döner.
+ */
+export function signOrderContract(
+  current: OrderContract | null,
+  role: ContractRole,
+  signature: Signature,
+  at: string,
+  snapshot: ContractSnapshot,
+): OrderContract | null {
+  if (!isSignatureValid(signature)) return null;
+  const base: OrderContract = current ?? {
+    snapshot,
+    customerSignature: null,
+    customerSignedAt: null,
+    sellerSignature: null,
+    sellerSignedAt: null,
+  };
+  return role === 'customer'
+    ? { ...base, customerSignature: signature, customerSignedAt: at }
+    : { ...base, sellerSignature: signature, sellerSignedAt: at };
+}
+
+/** Sağ paneldeki durum kutusu (S-e). `signedAt`: son imzanın zamanı (yalnız tamamlandıysa). */
+export type ContractStatusKind = 'waiting' | 'customer-signed' | 'seller-signed' | 'complete';
+
+export interface ContractStatus {
+  kind: ContractStatusKind;
+  text: string;
+}
+
+export function contractStatus(contract: OrderContract | null): ContractStatus {
+  const customer = contract?.customerSignature != null;
+  const seller = contract?.sellerSignature != null;
+  if (customer && seller) {
+    const last = [contract.customerSignedAt, contract.sellerSignedAt].filter((value): value is string => value !== null).sort().pop();
+    return { kind: 'complete', text: `İmzalandı · ${last === undefined ? NONE : formatOrderDateTime(last)}` };
+  }
+  if (customer) return { kind: 'customer-signed', text: 'Müşteri imzaladı, satıcı imzası bekleniyor' };
+  if (seller) return { kind: 'seller-signed', text: 'Satıcı imzaladı, müşteri imzası bekleniyor' };
+  return { kind: 'waiting', text: 'İmza bekleniyor' };
+}
+
+/** İmza kutusunun altındaki etiket: "Satıcı · <firma>" / "Alıcı · <müşteri>", imzalıysa " · imzalandı GG.AA.YYYY SS:DD". */
+export function signatureLabel(role: ContractRole, name: string, signedAt: string | null): string {
+  const base = `${role === 'seller' ? 'Satıcı' : 'Alıcı'} · ${name}`;
+  return signedAt === null ? base : `${base} · imzalandı ${formatOrderDateTime(signedAt)}`;
+}
+
+/**
+ * İmza modalının alt başlığı (S-h): "<ad> · Sipariş #N · <Genel Toplam> · Ölçüler
+ * teyit edilmiştir." Genel Toplam yoksa (hiç fiyat girilmemiş, 0 TL) o parça yazılmaz.
+ */
+export function signaturePadSubtitle(input: { name: string; orderNumber: number; total: string }): string {
+  const parts = [input.name, `Sipariş ${formatOrderNumber(input.orderNumber)}`];
+  if (input.total !== formatMoney(0)) parts.push(input.total);
+  parts.push('Ölçüler teyit edilmiştir.');
+  return parts.join(' · ');
+}
+
+/** Sipariş kaydında en az bir imza var mı (S-g: kilit açma uyarısı). */
+export function hasAnySignature(contract: OrderContract | null | undefined): boolean {
+  return contract != null && (contract.customerSignature !== null || contract.sellerSignature !== null);
+}

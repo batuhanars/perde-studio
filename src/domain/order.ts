@@ -8,6 +8,7 @@
  * hiyerarşisi, kendi dosyasında yaşıyor.
  */
 
+import type { OrderContract } from './contract';
 import { isArchived } from './customer';
 import { roomMissing } from './missing';
 import { PRODUCT_TYPES } from './product';
@@ -62,6 +63,11 @@ export interface Order {
   deposit: number | null;
   /** Kilitlendiği an (ISO), `null` = açık (Siparişi Kilitle contract L-a). Durum `OrderStatus`ta değil, buradan türer. */
   lockedAt: string | null;
+  /**
+   * Sözleşme kaydı (anlık görüntü + imzalar; Sözleşme + İmza S-f). `null` = imza yok.
+   * Kilit açılınca silinir (S-g).
+   */
+  contract: OrderContract | null;
   /** Oda dışı kalemler (aksesuar), iskonto dışı. */
   items: OrderItem[];
   rooms: Room[];
@@ -126,6 +132,14 @@ export function formatOrderDate(isoDate: string): string {
   const day = String(date.getDate()).padStart(2, '0');
   const month = String(date.getMonth() + 1).padStart(2, '0');
   return `${day}.${month}.${date.getFullYear()}`;
+}
+
+/** ISO anı `GG.AA.YYYY SS:DD` biçimine çevirir (yerel saat; imza zamanı etiketleri). */
+export function formatOrderDateTime(isoDate: string): string {
+  const date = new Date(isoDate);
+  const hours = String(date.getHours()).padStart(2, '0');
+  const minutes = String(date.getMinutes()).padStart(2, '0');
+  return `${formatOrderDate(isoDate)} ${hours}:${minutes}`;
 }
 
 /**
