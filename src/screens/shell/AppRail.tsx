@@ -49,8 +49,6 @@ const BACKUP_DUE_COLOR = '#E79B23';
 const RAIL_WHITE = {
   /** Kullanıcı rolü ("Saha ekibi") — tasarım: beyazın %60'ı. */
   role: 'rgba(255,255,255,0.6)',
-  /** Kullanıcı bloğunun üstündeki ayırıcı çizgi. */
-  divider: 'rgba(255,255,255,0.16)',
   /** Logo yuvasının zemini — tasarım: beyazın %14'ü. */
   logoBackground: 'rgba(255,255,255,0.14)',
 } as const;
@@ -77,13 +75,12 @@ const RAIL_WHITE = {
  * mount edilir; menü öğeleri arasında gezinirken unmount OLMAZ (vault Routing
  * & View Mimarisi kuralı: kalıcı UI layout'ta yaşar).
  *
- * Alttaki kullanıcı bloğu **temsilidir** (contract: "Temsili") — gerçek bir
- * hesap/oturum kaydı yok. İsimler contract §12b (sahibi kararı 2026-10-01):
- * "Usta" unvansız, "Saha ekibi" şimdilik duruyor.
+ * Alttaki temsili kullanıcı bloğu ("Usta / Saha ekibi") 2026-10-15'te
+ * kaldırıldı (sahibi kararı); gerçek hesap/oturum Faz 2'de gelecek.
  *
  * **Alt boşluk cihazın güvenli alanını hesaba katar** (contract §12a):
  * `theme/layout.ts`teki `withBottomInset` — rail'in zemini hâlâ `h-full`
- * tam boyda, yalnız kullanıcı bloğunun ALTI inset kadar yukarı çekiliyor.
+ * tam boyda, yalnız içeriğin ALTI inset kadar yukarı çekiliyor.
  */
 export function AppRail() {
   const router = useRouter();
@@ -164,18 +161,7 @@ export function AppRail() {
         </Pressable>
       </View>
 
-      <View className="flex-1" />
-
       <BackupPanel visible={backupOpen} onClose={() => setBackupOpen(false)} />
-
-      <View className="gap-0.5 pt-3" style={{ borderTopWidth: 1, borderTopColor: RAIL_WHITE.divider }}>
-        <AppText variant="body" className="font-sans-bold text-sm text-white">
-          Usta
-        </AppText>
-        <AppText variant="body" className="font-sans-medium text-[12.5px]" style={{ color: RAIL_WHITE.role }}>
-          Saha ekibi
-        </AppText>
-      </View>
     </View>
   );
 }
