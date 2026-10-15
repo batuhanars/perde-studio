@@ -4,12 +4,13 @@ import { Alert, Pressable, View } from 'react-native';
 
 import { ActionMenu } from '../../components/shared/ActionMenu';
 import type { Rect } from '../../components/shared/keypadPosition';
+import { useExportRunner } from '../../components/shared/useExportRunner';
 import { AppText } from '../../components/ui/AppText';
 import { hasAnySignature } from '../../domain/contract';
 import { buildOrderDocument, type DocumentKind } from '../../domain/document';
 import { liveClauses } from '../../domain/contractClause';
 import type { Order } from '../../domain/order';
-import { printOrderDocument, shareOrderDocument, ShareUnavailableError } from '../../documents/exportDocument';
+import { printOrderDocument, shareOrderDocument } from '../../documents/exportDocument';
 import { useCatalogStore } from '../../store/catalogStore';
 import { useCustomerStore } from '../../store/customerStore';
 import { TOUCH } from '../../theme/layout';
@@ -34,8 +35,9 @@ export function DocumentButtons({ order }: { order: Order }) {
   const customer = useCustomerStore((state) => state.customers.find((candidate) => candidate.id === order.customerId) ?? null);
 
   const [menu, setMenu] = useState<{ kind: DocumentKind; anchor: Rect } | null>(null);
-  const [busy, setBusy] = useState<DocumentKind | null>(null);
-  const running = useRef(false);
+  const [activeKind, setActiveKind] = useState<DocumentKind | null>(null);
+  const { busy: running, run: runExport } = useExportRunner();
+  const busy = running ? activeKind : null;
   const refs = { quote: useRef<View>(null), production: useRef<View>(null) };
 
   /** Firma adı boşsa B-f uyarısı (üç belge için de aynı); `true` = devam edilebilir. */
@@ -54,7 +56,7 @@ export function DocumentButtons({ order }: { order: Order }) {
    * kontrolü yapılmaz: ekran anlık görüntüden çizilir.
    */
   function openContract() {
-    if (running.current || !requireShopName()) return;
+    if (running || !requireShopName()) return;
     if (!hasAnySignature(order.contract) && liveClauses(clauses).length === 0) {
       Alert.alert('Sözleşme metni eksik', "Sözleşmede basılacak maddeleri Ayarlar'dan ekleyin.", [
         { text: 'Vazgeç', style: 'cancel' },
@@ -66,26 +68,18 @@ export function DocumentButtons({ order }: { order: Order }) {
   }
 
   function open(kind: DocumentKind) {
-    if (running.current || !requireShopName()) return;
+    if (running || !requireShopName()) return;
     refs[kind].current?.measureInWindow((x, y, width, height) => setMenu({ kind, anchor: { x, y, width, height } }));
   }
 
   async function run(kind: DocumentKind, action: 'share' | 'print') {
     setMenu(null);
-    if (running.current) return;
-    running.current = true;
-    setBusy(kind);
-    try {
+    setActiveKind(kind);
+    await runExport(async () => {
       const doc = buildOrderDocument({ order, customer, shop, fabrics, pleatTypes }, kind);
       if (action === 'share') await shareOrderDocument(doc);
       else await printOrderDocument(doc);
-    } catch (error) {
-      if (error instanceof ShareUnavailableError) Alert.alert(error.message);
-      else Alert.alert('Belge hazırlanamadı', error instanceof Error ? error.message : String(error));
-    } finally {
-      running.current = false;
-      setBusy(null);
-    }
+    });
   }
 
   return (
@@ -95,10 +89,10 @@ export function DocumentButtons({ order }: { order: Order }) {
           key={kind}
           ref={refs[kind]}
           onPress={() => open(kind)}
-          disabled={busy !== null}
+          disabled={running}
           accessibilityLabel={label}
           className="items-center justify-center rounded-xl border border-primary-border bg-white px-3"
-          style={{ minHeight: TOUCH.buttonMin, flexGrow: 1, flexBasis: '45%', opacity: busy !== null && busy !== kind ? 0.5 : 1 }}
+          style={{ minHeight: TOUCH.buttonMin, flexGrow: 1, flexBasis: '45%', opacity: running && busy !== kind ? 0.5 : 1 }}
         >
           <AppText variant="body" className="font-sans-bold text-base text-primary-dark" numberOfLines={1}>
             {busy === kind ? 'Hazırlanıyor…' : label}
@@ -108,10 +102,10 @@ export function DocumentButtons({ order }: { order: Order }) {
 
       <Pressable
         onPress={openContract}
-        disabled={busy !== null}
+        disabled={running}
         accessibilityLabel="Sözleşme"
         className="items-center justify-center rounded-xl border border-primary-border bg-white px-3"
-        style={{ minHeight: TOUCH.buttonMin, flexGrow: 1, flexBasis: '45%', opacity: busy !== null ? 0.5 : 1 }}
+        style={{ minHeight: TOUCH.buttonMin, flexGrow: 1, flexBasis: '45%', opacity: running ? 0.5 : 1 }}
       >
         <AppText variant="body" className="font-sans-bold text-base text-primary-dark" numberOfLines={1}>
           Sözleşme

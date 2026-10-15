@@ -29,7 +29,7 @@ export const PAGE_MARGIN = '28px 32px';
 const FONT_STACK = "'Barlow', 'Helvetica Neue', Arial, sans-serif";
 const NUM_STACK = "'Barlow Semi Condensed', 'Barlow', 'Helvetica Neue', Arial, sans-serif";
 
-const CSS = `
+export const DOCUMENT_CSS = `
 @page { margin: ${PAGE_MARGIN}; }
 * { box-sizing: border-box; }
 html, body { margin: 0; padding: 0; }
@@ -175,8 +175,19 @@ function totalsHtml(doc: QuoteDocument): string {
   return `<div class="totals">${rows}${note}</div>`;
 }
 
-function headerHtml(doc: OrderDocument): string {
-  const { header } = doc;
+/** Başlık şeridinin girdisi: teklif/föy (`DocHeader`) ve sözleşme aynı şeridi kullanır. */
+export interface BrandHeader {
+  initials: string;
+  shopName: string;
+  shopAddress: string | null;
+  shopPhone: string | null;
+  title: string;
+  orderNumber: string;
+  date: string;
+}
+
+/** Logo harfleri + firma adı/adres/telefon solda, belge adı + sipariş no + tarih sağda (teklif, föy, sözleşme). */
+export function brandHeaderHtml(header: BrandHeader): string {
   const info = [header.shopAddress, header.shopPhone].filter((part): part is string => part !== null && part !== '');
   return (
     `<div class="head"><div class="brand">` +
@@ -200,8 +211,12 @@ function customerHtml(doc: OrderDocument): string {
   );
 }
 
-/** Belgenin tam HTML'i. `fontCss`: `documentFonts` çıktısı (yüklenemediyse boş, sistem yazı tipi). */
-export function renderDocumentHtml(doc: OrderDocument, fontCss: string): string {
+/**
+ * Belgenin gövdesi (başlık şeridi hariç): müşteri/teslim, odalar, aksesuar, teklifte
+ * tutar kutusu. Sözleşme PDF'inin "EK: SİPARİŞ DETAYI" bölümü teklif modelinden bunu
+ * yeniden kullanır (S-j: yeni şablon yazılmaz).
+ */
+export function documentBodyHtml(doc: OrderDocument): string {
   const priced = doc.kind === 'quote';
   const rooms = doc.rooms
     .map((room) => {
@@ -213,15 +228,17 @@ export function renderDocumentHtml(doc: OrderDocument, fontCss: string): string 
       );
     })
     .join('');
+  return customerHtml(doc) + rooms + accessoriesHtml(doc) + (doc.kind === 'quote' ? totalsHtml(doc) : '');
+}
+
+/** Belgenin tam HTML'i. `fontCss`: `documentFonts` çıktısı (yüklenemediyse boş, sistem yazı tipi). */
+export function renderDocumentHtml(doc: OrderDocument, fontCss: string): string {
   return (
     `<!doctype html><html lang="tr"><head><meta charset="utf-8">` +
     `<meta name="viewport" content="width=device-width, initial-scale=1">` +
-    `<title>${escapeHtml(doc.header.title)}</title><style>${fontCss}${CSS}</style></head><body>` +
-    headerHtml(doc) +
-    customerHtml(doc) +
-    rooms +
-    accessoriesHtml(doc) +
-    (doc.kind === 'quote' ? totalsHtml(doc) : '') +
+    `<title>${escapeHtml(doc.header.title)}</title><style>${fontCss}${DOCUMENT_CSS}</style></head><body>` +
+    brandHeaderHtml(doc.header) +
+    documentBodyHtml(doc) +
     `</body></html>`
   );
 }

@@ -3,9 +3,13 @@ import { useMemo, useState } from 'react';
 import { ScrollView, useWindowDimensions, View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
+import { useExportRunner } from '../../components/shared/useExportRunner';
+import { printContractDocument, shareContractDocument } from '../../documents/exportDocument';
+
 import {
   buildContractDocument,
   buildContractSnapshot,
+  isContractComplete,
   signaturePadSubtitle,
   type ContractRole,
 } from '../../domain/contract';
@@ -16,7 +20,7 @@ import { useCustomerStore } from '../../store/customerStore';
 import { useMeasurementStore } from '../../store/measurementStore';
 import { clampWidth, LAYOUT, SUMMARY_STACK_BELOW, withBottomInset } from '../../theme/layout';
 import { ContractDocumentView } from './components/ContractDocumentView';
-import { ContractPanel } from './components/ContractPanel';
+import { ContractPanel, type ContractExportAction } from './components/ContractPanel';
 import { ContractTopBar } from './components/ContractTopBar';
 import { SignaturePad } from './components/SignaturePad';
 
@@ -44,6 +48,8 @@ export function ContractScreen({ order }: { order: Order }) {
   const signContract = useMeasurementStore((state) => state.signContract);
 
   const [signing, setSigning] = useState<ContractRole | null>(null);
+  const [exporting, setExporting] = useState<ContractExportAction | null>(null);
+  const { busy, run: runExport } = useExportRunner();
 
   const document = useMemo(
     () => order.contract?.snapshot.document ?? buildContractDocument({ order, customer, shop, clauses }),
@@ -67,8 +73,20 @@ export function ContractScreen({ order }: { order: Order }) {
     setSigning(null);
   }
 
+  async function handleExport(action: ContractExportAction) {
+    const contract = order.contract;
+    if (!isContractComplete(contract)) return; // yalnız iki imza da varken (S-j)
+    setExporting(action);
+    await runExport(() =>
+      action === 'share' ? shareContractDocument(contract, order.number) : printContractDocument(contract),
+    );
+    setExporting(null);
+  }
+
   const documentView = <ContractDocumentView document={document} contract={order.contract} onSign={setSigning} />;
-  const panel = <ContractPanel contract={order.contract} onSign={setSigning} />;
+  const panel = (
+    <ContractPanel contract={order.contract} onSign={setSigning} exporting={exporting} busy={busy} onExport={(action) => void handleExport(action)} />
+  );
 
   return (
     <View className="flex-1 bg-page">

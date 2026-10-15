@@ -2361,7 +2361,7 @@ Contract: `contracts/SOZLESME_IMZA_CONTRACT.md`. Sahibi kararı: Faz 3'ten Faz 1
 - [x] C2-d Sözleşme düğmesi + ön koşul uyarıları + `ContractScreen` (S-e)
 - [x] C2-e `SignaturePad` + imza modalı (S-h)
 - [x] C2 testler 4–9, emülatör, commit
-- [ ] C3-a teklif gövdesinin dışarı alınması (teklif çıktısı değişmez)
-- [ ] C3-b `renderContractHtml` + ek + paylaş/yazdır (S-j)
-- [ ] C3 testler 10–11, emülatör, commit
+- [x] C3-a teklif gövdesinin dışarı alınması (teklif çıktısı değişmez)
+- [x] C3-b `renderContractHtml` + ek + paylaş/yazdır (S-j)
+- [x] C3 testler 10–11, emülatör, commit
 - [ ] PM: SM-X210 §6

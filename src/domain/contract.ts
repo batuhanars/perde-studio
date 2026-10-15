@@ -205,6 +205,16 @@ export function signaturePadSubtitle(input: { name: string; orderNumber: number;
   return parts.join(' · ');
 }
 
+/** Paylaşılan sözleşme dosyasının adı (S-j): ASCII, müşteri adı girmez. */
+export function contractFileName(orderNumber: number): string {
+  return `Sozlesme-${orderNumber}.pdf`;
+}
+
+/** İki imza da atılmış mı (S-e: yalnız o zaman Paylaş / Yazdır, S-j: yalnız o zaman PDF). */
+export function isContractComplete(contract: OrderContract | null | undefined): contract is OrderContract {
+  return contract != null && contract.customerSignature !== null && contract.sellerSignature !== null;
+}
+
 /** Sipariş kaydında en az bir imza var mı (S-g: kilit açma uyarısı). */
 export function hasAnySignature(contract: OrderContract | null | undefined): boolean {
   return contract != null && (contract.customerSignature !== null || contract.sellerSignature !== null);

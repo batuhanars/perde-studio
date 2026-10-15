@@ -1,0 +1,173 @@
+import type { ShopSettings } from '../domain/catalog';
+import {
+  buildContractSnapshot,
+  contractFileName,
+  isContractComplete,
+  type ContractSnapshotInput,
+  type OrderContract,
+} from '../domain/contract';
+import type { Order } from '../domain/order';
+import type { Signature } from '../domain/signature';
+import type { ProductLayer } from '../domain/types';
+import { buildOrderDocument, type OrderDocumentInput } from '../domain/document';
+import { documentBodyHtml, renderDocumentHtml } from './renderDocumentHtml';
+import { renderContractHtml } from './renderContractHtml';
+
+const shop: ShopSettings = { fabricAllowanceCm: null, shopName: 'Yıldırım Perde', shopAddress: 'Bursa', shopPhone: '0224' };
+
+const layer: ProductLayer = {
+  id: 'l1',
+  type: 'tul',
+  width: null,
+  height: null,
+  pricing: { fabricId: null, pleatTypeId: null, quantity: 3, quantityManual: true, unitPrice: 6709 },
+  note: null,
+};
+
+const SIG_A: Signature = { width: 1000, height: 400, strokes: [[10, 20, 300, 25.5], [40, 40, 90, 120]] };
+const SIG_B: Signature = { width: 800, height: 300, strokes: [[5, 5, 400, 200]] };
+
+function order(): Order {
+  return {
+    id: 'o1',
+    customerId: 'c1',
+    number: 142,
+    status: 'measuring',
+    orderDate: '2026-10-01T10:00:00.000Z',
+    deliveryDate: '2026-11-05',
+    modelNo: null,
+    note: null,
+    archivedAt: null,
+    discount: 123,
+    deposit: 4567,
+    lockedAt: '2026-10-12T10:00:00.000Z',
+    contract: null,
+    items: [{ id: 'i1', name: 'Korniş', quantity: 2, unit: 'adet', unitPrice: 8888 }],
+    rooms: [
+      {
+        id: 'r1',
+        sortIndex: 0,
+        name: 'Salon',
+        windows: [
+          {
+            id: 'w1',
+            sortIndex: 0,
+            widthSegments: [],
+            leftHeight: null,
+            rightHeight: null,
+            productLayers: [layer],
+            canvasPosition: { x: 0, y: 0 },
+            note: null,
+          },
+        ],
+      },
+    ],
+  };
+}
+
+function contract(clauses: string[], buyerName = 'Kazım'): OrderContract {
+  const input: ContractSnapshotInput = {
+    order: order(),
+    customer: { name: buyerName, address: 'Nilüfer', phone: '0532' },
+    shop,
+    clauses: clauses.map((text, index) => ({ id: `k${index}`, sortIndex: index, text, archivedAt: null })),
+    fabrics: [],
+    pleatTypes: [],
+  };
+  return {
+    snapshot: buildContractSnapshot(input),
+    customerSignature: SIG_A,
+    customerSignedAt: '2026-10-15T10:00:00.000Z',
+    sellerSignature: SIG_B,
+    sellerSignedAt: '2026-10-15T10:05:00.000Z',
+  };
+}
+
+const FORBIDDEN = ['e-imza', 'elektronik imza', 'yasal olarak', 'noter'];
+
+describe('renderContractHtml (test 10)', () => {
+  it('maddeler numaralı; metin kaçışlı, satır sonu <br>', () => {
+    const html = renderContractHtml(contract(['Birinci <b>&"', 'İkinci\nsatır']), '');
+    expect(html).toContain('<span class="c-clause-no">1</span><span>Birinci &lt;b&gt;&amp;&quot;</span>');
+    expect(html).toContain('<span class="c-clause-no">2</span><span>İkinci<br>satır</span>');
+    expect(html).not.toContain('<b>&"');
+  });
+
+  it('müşteri ve firma adı kaçışlı', () => {
+    const html = renderContractHtml(contract(['x'], '<i>&"Ali'), '');
+    expect(html).toContain('&lt;i&gt;&amp;&quot;Ali');
+    expect(html).not.toContain('<i>&"Ali');
+  });
+
+  it('iki imza satır içi SVG olarak var (viewBox, oran korunur) ve etiketlerde imza zamanı', () => {
+    const html = renderContractHtml(contract(['x']), '');
+    expect(html.match(/class="sig-svg"/g)).toHaveLength(2);
+    expect(html).toContain('viewBox="0 0 1000 400"');
+    expect(html).toContain('viewBox="0 0 800 300"');
+    expect(html).toContain('preserveAspectRatio="xMidYMid meet"');
+    expect(html).toContain('d="M10 20 L300 25.5 M40 40 L90 120"');
+    expect(html).toContain('stroke-linecap="round"');
+    expect(html).toMatch(/Satıcı · Yıldırım Perde · imzalandı \d{2}\.\d{2}\.\d{4} \d{2}:\d{2}/);
+    expect(html).toMatch(/Alıcı · Kazım · imzalandı \d{2}\.\d{2}\.\d{4} \d{2}:\d{2}/);
+  });
+
+  it('ek bölümünde teklif tablosu ve tutar kutusu var, görüntüdeki teklif modelinden çizilir', () => {
+    const data = contract(['x']);
+    const html = renderContractHtml(data, '');
+    expect(html).toContain('EK: SİPARİŞ DETAYI');
+    expect(html).toContain('Genel Toplam');
+    expect(html).toContain('20.127');
+    expect(html).toContain(documentBodyHtml(data.snapshot.quote));
+    expect(html.indexOf('EK: SİPARİŞ DETAYI')).toBeGreaterThan(html.indexOf('c-signs'));
+  });
+
+  it('görüntü dondurulmuş: canlı veri değişse de HTML aynı kayıttan aynı çıkar', () => {
+    const data = contract(['x']);
+    expect(renderContractHtml(data, '')).toBe(renderContractHtml(JSON.parse(JSON.stringify(data)), ''));
+  });
+
+  it('dış kaynak yok; yazı tipi CSS gömülür; her sayfada sipariş no altbilgisi', () => {
+    const html = renderContractHtml(contract(['x']), "@font-face{font-family:'Barlow';}");
+    expect(html).not.toContain('fonts.googleapis');
+    expect(html).not.toContain('<link');
+    expect(html).not.toContain('src="http');
+    expect(html).not.toContain('http://');
+    expect(html).not.toContain('https://');
+    expect(html).toContain("@font-face{font-family:'Barlow';}");
+    expect(html).toContain('<div class="c-foot">Sipariş #142 · Satış Sözleşmesi</div>');
+    expect(html).toContain('SATIŞ SÖZLEŞMESİ');
+  });
+
+  it('(S-a) yasak ifadeler HTML\'de yok', () => {
+    const html = renderContractHtml(contract(['Teslim süresi 20 gündür.']), '').toLowerCase();
+    for (const phrase of FORBIDDEN) expect(html).not.toContain(phrase);
+  });
+});
+
+describe('isContractComplete, contractFileName', () => {
+  it('yalnız iki imza da varken tamam; dosya adı Sozlesme-<no>.pdf', () => {
+    const full = contract(['x']);
+    expect(isContractComplete(full)).toBe(true);
+    expect(isContractComplete({ ...full, sellerSignature: null, sellerSignedAt: null })).toBe(false);
+    expect(isContractComplete(null)).toBe(false);
+    expect(contractFileName(142)).toBe('Sozlesme-142.pdf');
+  });
+});
+
+describe('teklif çıktısı gövde parçası dışarı alındıktan sonra değişmez (test 11)', () => {
+  it('renderDocumentHtml = başlık + documentBodyHtml; teklif ve föy gövdeleri tam metin olarak içerilir', () => {
+    const input: OrderDocumentInput = {
+      order: order(),
+      customer: { name: 'Kazım', address: null, phone: null },
+      shop,
+      fabrics: [],
+      pleatTypes: [],
+    };
+    for (const kind of ['quote', 'production'] as const) {
+      const doc = buildOrderDocument(input, kind);
+      const html = renderDocumentHtml(doc, '');
+      expect(html).toContain(documentBodyHtml(doc));
+      expect(html.endsWith(`${documentBodyHtml(doc)}</body></html>`)).toBe(true);
+    }
+  });
+});

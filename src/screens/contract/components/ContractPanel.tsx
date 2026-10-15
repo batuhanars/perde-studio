@@ -4,16 +4,23 @@ import { AppText } from '../../../components/ui/AppText';
 import { contractStatus, type ContractRole, type OrderContract } from '../../../domain/contract';
 import { TOUCH } from '../../../theme/layout';
 
+export type ContractExportAction = 'share' | 'print';
+
 interface ContractPanelProps {
   contract: OrderContract | null;
   onSign: (role: ContractRole) => void;
+  /** Hazırlanan dışa aktarım (`null` = boşta); hazırlanırken iki düğme de kilitlenir. */
+  exporting: ContractExportAction | null;
+  busy: boolean;
+  onExport: (action: ContractExportAction) => void;
 }
 
 /**
  * Sağ "İMZA" paneli (S-e): durum kutusu ve iki imza düğmesi. İmzalı tarafın
- * düğmesi "…İmzasını Yenile" olur. Paylaş / Yazdır C3'te gelir, burada çizilmez.
+ * düğmesi "…İmzasını Yenile" olur. İki imza da varken altta "Paylaş" ve "Yazdır"
+ * (S-e, S-j); hazırlanırken ikisi de kilitlenir, basılanın metni "Hazırlanıyor…" olur.
  */
-export function ContractPanel({ contract, onSign }: ContractPanelProps) {
+export function ContractPanel({ contract, onSign, exporting, busy, onExport }: ContractPanelProps) {
   const status = contractStatus(contract);
   const complete = status.kind === 'complete';
   const customerSigned = contract?.customerSignature != null;
@@ -55,6 +62,25 @@ export function ContractPanel({ contract, onSign }: ContractPanelProps) {
           {sellerSigned ? 'Satıcı İmzasını Yenile' : 'Satıcı İmzası Al'}
         </AppText>
       </Pressable>
+
+      {complete && (
+        <View className="mt-2 flex-row gap-2.5">
+          {(['share', 'print'] as const).map((action) => (
+            <Pressable
+              key={action}
+              onPress={() => onExport(action)}
+              disabled={busy}
+              accessibilityLabel={action === 'share' ? 'Paylaş' : 'Yazdır'}
+              className="flex-1 items-center justify-center rounded-xl border border-primary-border bg-white px-3"
+              style={{ minHeight: TOUCH.buttonMin, opacity: busy && exporting !== action ? 0.5 : 1 }}
+            >
+              <AppText variant="body" className="font-sans-bold text-base text-primary-dark" numberOfLines={1}>
+                {exporting === action ? 'Hazırlanıyor…' : action === 'share' ? 'Paylaş' : 'Yazdır'}
+              </AppText>
+            </Pressable>
+          ))}
+        </View>
+      )}
     </View>
   );
 }
