@@ -40,4 +40,18 @@ Gezinme yapısı, `railItems.ts`, `AppRail` `onPress` mantığı (`dismissAll` +
 
 ## 5. Sonuç
 
-(dev ve PM doldurur)
+**Dev, emülatör `Perde_Tablet` (2560x1600), 2026-10-19.** Animasyon ölçekleri `transition`/`window` 1.0 (`animator` ayarsız = varsayılan 1.0). `screenrecord` + `ffmpeg -vsync 0`; içerik alanında (rail dışı, üst şerit ve durum çubuğu hariç, çünkü emülatörde "Enable Google Play services" bildirimi kareleri kirletiyordu) ilk/son kareye göre piksel farkı. Rail bölgesi her karede ilk kareyle aynı (fark 0), yani rail sabit.
+
+| Geçiş | Beklenen | Gözlenen | Ara kare |
+| --- | --- | --- | --- |
+| Müşteriler → Kumaş Kataloğu | anında | tek karede değişti | 0 |
+| Kumaş Kataloğu → Ayarlar | anında | tek karede değişti | 0 |
+| Ayarlar → Müşteriler | anında | tek karede değişti | 0 |
+| Kumaş Kataloğu → Müşteriler | anında | tek karede değişti | 0 |
+| Müşteriler → müşteri detayı | kayma | yatay kayma + çapraz geçiş, ara kareler görüldü | ~7 (kare 49–55, ardından oturma) |
+| Detaydan geri (ekran geri tuşu) | kayma | kayma görüldü | ~6 (kare 4–9, ardından oturma) |
+| Detay → rail'den Kumaş Kataloğu | durma koşulu testi | detay kayarak geri çekilmedi; rail anında Katalog'a geçti, bir kare boş içerik zemini, sonra Katalog. İki aşamalı kayma YOK | 1 (boş zemin karesi, kayma değil) |
+
+Durma koşulu **oluşmadı**. Not: detay → Katalog geçişinde tek karelik boş zemin (içerik arka planı) görüldü; kayma/üst üste binme değil, ekran bağlanırken tek kare. Ölçülü değil, göz kararı: PM tablette bakmalı.
+
+PM tablet sonucu: (PM doldurur)

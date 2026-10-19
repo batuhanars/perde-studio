@@ -16,11 +16,22 @@ import { AppShell } from '../../src/screens/shell/AppShell';
  * `headerShown: false`: kök `_layout.tsx`deki aynı gerekçe — her ekranın
  * kendi üst şeridi var; root `Stack`in `screenOptions`ı iç navigator'a miras
  * kalmadığı için burada AYRICA tanımlı.
+ *
+ * İki tür geçiş var (`contracts/MENU_GECIS_CONTRACT.md`, sahibi kararı
+ * 2026-10-19): rail'den bölüm değişimi (Müşteriler ↔ Kumaş Kataloğu ↔ Ayarlar)
+ * sekme gibi ANİMASYONSUZ; bölüm içinde derine inme (müşteri listesi ↔ detay)
+ * kayar. native-stack'te `replace`/`push` gelen ekranın, `pop` çıkan ekranın
+ * animasyonunu kullanır; üç kök ekran `none` olunca rail geçişi anında olur,
+ * `customers/[id]` varsayılan kaymayı korur.
  */
 export default function ShellLayout() {
   return (
     <AppShell>
-      <Stack screenOptions={{ headerShown: false }} />
+      <Stack screenOptions={{ headerShown: false }}>
+        <Stack.Screen name="customers/index" options={{ animation: 'none' }} />
+        <Stack.Screen name="catalog/index" options={{ animation: 'none' }} />
+        <Stack.Screen name="settings/index" options={{ animation: 'none' }} />
+      </Stack>
     </AppShell>
   );
 }
