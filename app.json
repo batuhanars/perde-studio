@@ -1,6 +1,6 @@
 {
   "expo": {
-    "name": "Perde",
+    "name": "Perde Studio",
     "slug": "perde-app",
     "version": "0.1.0",
     "scheme": "perdeapp",
@@ -11,7 +11,7 @@
     "android": {
       "package": "com.batuhanars.perdeapp",
       "adaptiveIcon": {
-        "backgroundColor": "#EAF4F3",
+        "backgroundColor": "#F6F5F0",
         "foregroundImage": "./assets/android-icon-foreground.png",
         "backgroundImage": "./assets/android-icon-background.png",
         "monochromeImage": "./assets/android-icon-monochrome.png"
