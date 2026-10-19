@@ -1,6 +1,6 @@
 # RAIL GENİŞLİK CONTRACT — menü geçişinde sol menünün titremesi
 
-**Tarih:** 2026-10-19 · **Durum:** AKTİF · **Bildiren:** sahibi ("müşteriler ekranından katalog ekranına geçince sidebar yatayda kısalıp uzuyor", 2026-10-19).
+**Tarih:** 2026-10-19 · **Durum:** BİTTİ (`acd3470` R1 + `a6bd278` R3, tablette doğrulandı) · **Bildiren:** sahibi ("müşteriler ekranından katalog ekranına geçince sidebar yatayda kısalıp uzuyor", 2026-10-19).
 
 ## 0. Teşhis (PM, kod okuması; cihazda henüz ölçülmedi)
 
@@ -69,3 +69,19 @@ Cihaz: `Perde_Tablet` emülatörü (2560x1600). `transition_animation_scale` = 1
 | Sonra (`overflow-hidden`) | 32 | 397, tüm karelerde sabit (min 397, max 397). Ara karede gelen ekran içerik alanında kırpılıyor, rail bozulmuyor. |
 
 Native ekran kapsayıcısı `overflow-hidden` ile kırpıldı, durma koşulu oluşmadı. `Stack`/animasyon ayarına dokunulmadı. Emülatör AVD'si yeniden açılınca eski dev client'a dönüyor (`app-debug.apk` `adb install -r` ile tekrar kuruldu).
+
+### PM tablet doğrulaması (2026-10-19, SM-X210, release APK `a6bd278`, üstüne kurulum)
+
+Ekran 1920x1200 px, yoğunluk 213 → ≈1442dp; rail 298 px (≈224dp, `212/1366` oranı, sınır içinde). Düzeltme ÖNCESİ (aynı gün, eski APK) Müşteriler → Kumaş Kataloğu kaydında görünen rail kenarı 243 → 145 → 243 (1280 ölçekli kayıt) gidip geliyordu: sahibinin gördüğü titreme buydu (§2b).
+
+Düzeltme SONRASI, `screenrecord --size 1280x800` (oran korunur, 1 px = 1,5 px), her karede y = %45 ve %75 satırlarında rail sağ kenarı:
+
+| Geçiş | Kare | Rail sağ kenarı (1280 ölçek) |
+| --- | --- | --- |
+| Müşteriler → Kumaş Kataloğu | 45 | 198, 45/45 karede |
+| Kumaş Kataloğu → Ayarlar | 45 | 198, 45/45 karede |
+| Ayarlar → Müşteriler | 45 | 198 (35 kare) / 199 (10 kare), kenar yumuşatması |
+
+198,7 = 298 / 1,5. Ara karelerde geçiş animasyonu kayıtta görülüyor (iki ekran üst üste, yarı saydam) ve rail sınırında kırpılıyor. Rail içeriği (firma satırı, üç öğe, Yedekleme) değişmedi. **Ölçülemeyen:** müşteri detayı → menü geçişi; tablette müşteri yok, test verisi girilmedi. Aynı kapsayıcı, aynı kırpma; ayrı risk görülmedi.
+
+tsc temiz, jest 70 paket / 1228 test (dev).
