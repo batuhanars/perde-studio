@@ -1,6 +1,5 @@
 import type { ReactNode } from 'react';
-import { useState } from 'react';
-import { type LayoutChangeEvent, View } from 'react-native';
+import { useWindowDimensions, View } from 'react-native';
 
 import { clampWidth, LAYOUT } from '../../theme/layout';
 import { AppRail } from './AppRail';
@@ -23,17 +22,21 @@ interface AppShellProps {
  * arası geçişte rail unmount OLMUYOR (Tur 1a'da `CustomersScreen`in kendi
  * içinde render ettiği rail + `railWidth` hesaplaması buraya taşındı, ikinci
  * bir kopyası `CustomerDetailScreen`e yazılmadı).
+ *
+ * Rail genişliği `onLayout` ile ÖLÇÜLMEZ: ilk karede ölçü 0 gelir, 0 alt sınıra
+ * (180dp) sıkışır, ölçüm gelince oran değerine sıçrar ve rail bir kare kısa
+ * görünür (RAIL_GENISLIK_CONTRACT R1). Kabuk tam ekran olduğu için pencere
+ * genişliği kapsayıcı genişliğiyle aynıdır; `useWindowDimensions` değeri ilk
+ * render'da hazırdır, mount sayısından bağımsızdır. (R2 ölçümü: Perde_Tablet
+ * emülatöründe menü geçişlerinde kabuk yeniden mount OLMADI, yukarıdaki iddia
+ * doğrulandı; düzeltme yine de ilk açılıştaki tek kareyi kapatır.)
  */
 export function AppShell({ children }: AppShellProps) {
-  const [containerWidth, setContainerWidth] = useState(0);
-  const railWidth = clampWidth(containerWidth, LAYOUT.customerRail);
-
-  function handleLayout(event: LayoutChangeEvent) {
-    setContainerWidth(event.nativeEvent.layout.width);
-  }
+  const { width: screenWidth } = useWindowDimensions();
+  const railWidth = clampWidth(screenWidth, LAYOUT.customerRail);
 
   return (
-    <View className="flex-1 flex-row bg-page" onLayout={handleLayout}>
+    <View className="flex-1 flex-row bg-page">
       <View style={{ width: railWidth, overflow: 'hidden' }}>
         <AppRail />
       </View>

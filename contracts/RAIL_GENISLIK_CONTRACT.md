@@ -29,4 +29,21 @@ Bu ancak `AppShell` yeniden mount olursa görünür. Şüphe: `AppRail`deki `rou
 
 ## 4. Sonuç
 
-(dev ve PM doldurur)
+### R2 — mount teşhisi (dev, 2026-10-19)
+
+Cihaz: `Perde_Tablet` emülatörü (2560x1600, dev client yeniden derlendi: eski derlemede `expo-image-manipulator` native modülü yoktu). SM-X210'daki kurulu uygulama release APK'sı (DEBUGGABLE değil), logsuz olduğu için kullanılmadı. `AppShell`e geçici `useEffect` mount/unmount logu + render logu konuldu, `adb logcat -s ReactNativeJS` ve Metro çıktısıyla okundu; log silindi, commit edilmedi.
+
+| Geçiş | AppShell mount/unmount | Render logu |
+| --- | --- | --- |
+| Soğuk açılış (referans) | 1 mount | `containerWidth 0 → railWidth 180`, sonra `1280 → 198,65` (titremenin kaynağı: yalnız ilk açılış) |
+| Müşteriler → Kumaş Kataloğu | YOK | yok |
+| Kumaş Kataloğu → Ayarlar | YOK | yok |
+| Ayarlar → Müşteriler | YOK | yok |
+| Müşteri detayı → rail'den Kumaş Kataloğu | YOK | yok |
+| Katalog → Müşteriler → detay → Katalog (ikinci tur) | YOK | yok |
+
+Sonuç: menü geçişlerinde kabuk yeniden mount OLMUYOR (`router.replace` şüphesi doğrulanmadı), `AppShell`/`(shell)/_layout.tsx` yorumlarındaki "rail unmount OLMUYOR" iddiası doğru. Rail genişliği geçişlerde 397px (= 198,65dp) sabit, ekran görüntüsünden ölçüldü. Sahibinin gördüğü sıçrama bu emülatörde geçişte yeniden üretilemedi; `onLayout` sıçraması yalnız ilk mount'ta (soğuk açılış) var. SM-X210'da sahibinin gözlemi başka bir nedenden de olabilir, tablette PM doğrulaması (§3) belirleyici. Gezinme yapısına dokunulmadı.
+
+### R1 (dev, 2026-10-19)
+
+`AppShell`: `onLayout` + `useState(0)` kalktı, `clampWidth(useWindowDimensions().width, LAYOUT.customerRail)`. Düzeltme sonrası emülatörde aynı geçişler: rail sağ kenarı geçişten 0,4 sn ve 1,4 sn sonra 397px (değişmedi, iki ölçümde aynı).
