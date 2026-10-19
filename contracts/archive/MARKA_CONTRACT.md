@@ -1,6 +1,6 @@
 # MARKA CONTRACT — Perde Studio adı, simgesi, renkleri
 
-**Tarih:** 2026-10-19 · **Durum:** aktif · **Karar sahibi:** sahibi (2026-10-19: "Uygulamanın simgesini bizim simge ile değiştir. Adını da Perde Studio yap. Uygulama içi renkleri de logoya göre düzenleyebilirsin.")
+**Tarih:** 2026-10-19 · **Durum:** BİTTİ (M1 `109dc02`, M2 `553bdfa`) · **Karar sahibi:** sahibi (2026-10-19: "Uygulamanın simgesini bizim simge ile değiştir. Adını da Perde Studio yap. Uygulama içi renkleri de logoya göre düzenleyebilirsin.")
 
 Kaynak logo: `%USERPROFILE%\OneDrive\Belgeler\Picsart_26-10-19_13-50-30-055.png` (1024×1024 RGBA, saydam zemin, yuvarlak rozet; opak alan x 124–899, y 120–908).
 
@@ -53,3 +53,11 @@ Kaynak logo: `%USERPROFILE%\OneDrive\Belgeler\Picsart_26-10-19_13-50-30-055.png`
 - `npx tsc --noEmit` temiz, `npx jest` tamamı geçiyor (renk değeri sabitleyen test varsa yeni değere güncellenir, test silinmez).
 - PM tabletinde: başlatıcıda "Perde Studio" + rozet simgesi; mevcut müşteri/sipariş verisi duruyor; ölçü ekranı, müşteri listesi, Sipariş Özeti, Ayarlar ekranlarında teal kalmadı, eksik ölçü `?` kehribar kalıyor.
 - **Tablette kaldır-kur yapılmaz, veri temizlenmez.** Kurulum üstüne kurulumdur.
+
+## 5. Sonuç (2026-10-19, PM, SM-X210 release APK, üstüne kurulum)
+
+- tsc temiz, jest 68 paket / 1203 test geçti (dev, her iki commit öncesi).
+- Başlatıcıda "Perde Studio" + rozet simgesi. Sahibi simgeye baktı, yazıyı okunur buldu ve kabul etti.
+- Müşteriler, müşteri detayı, Kumaş Kataloğu, Ayarlar, ölçü ekranı (pencere seçili + sağ panel): teal kalmadı, `?` kehribar ayrışıyor. Sahibi renkleri onayladı.
+- Dev'in contract dışı tek değişikliği: `WindowFrame.tsx` seçim dolgusu `rgba(14,124,115,.05)` → `rgba(22,48,78,.05)`. Kabul edildi.
+- Bilinçli bırakılan: `FabricTable.tsx` "mt" birim rozeti teal (kategorik rozet, `stor` gibi), `src/documents/` (PDF).
