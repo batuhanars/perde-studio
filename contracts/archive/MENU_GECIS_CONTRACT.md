@@ -1,6 +1,6 @@
 # MENÜ GEÇİŞ CONTRACT — sol menüden bölüm değişimi animasyonsuz
 
-**Tarih:** 2026-10-19 · **Durum:** AKTİF · **Karar sahibi:** sahibi ("Olur", 2026-10-19; PM önerisi aşağıda).
+**Tarih:** 2026-10-19 · **Durum:** BİTTİ (`ff55b87`, tablette doğrulandı) · **Karar sahibi:** sahibi ("Olur", 2026-10-19; PM önerisi aşağıda).
 
 Önceki tur: `archive/RAIL_GENISLIK_CONTRACT.md`. Rail artık sabit; içerik alanı geçiş animasyonunu kendi içinde kırpıyor. Sahibi gözlemi: tasarım bir panel gibi davranıyor (sol menü + içerik), ama gezinme telefon yığını gibi: menüden bölüm seçince yeni sayfa kayarak geliyor. İkisi çakışıyor.
 
@@ -54,4 +54,19 @@ Gezinme yapısı, `railItems.ts`, `AppRail` `onPress` mantığı (`dismissAll` +
 
 Durma koşulu **oluşmadı**. Not: detay → Katalog geçişinde tek karelik boş zemin (içerik arka planı) görüldü; kayma/üst üste binme değil, ekran bağlanırken tek kare. Ölçülü değil, göz kararı: PM tablette bakmalı.
 
-PM tablet sonucu: (PM doldurur)
+**PM tablet sonucu (2026-10-19, SM-X210, release APK `ff55b87`, üstüne kurulum).** `screenrecord --size 1280x800` (yalnız ekran değişince kare yazar: animasyonsuz geçiş az kare, animasyonlu geçiş ~45 kare). İçerik alanı (rail sağı) her karede ilk ve son kareyle karşılaştırıldı; ikisinden de farklı kare = ara kare. Rail sağ kenarı y = %45/%75'te ölçüldü.
+
+| Geçiş | Kare | Ara kare | Rail kenarı (1280 ölçek) |
+| --- | --- | --- | --- |
+| Müşteriler → Kumaş Kataloğu (2 kez) | 7 / 7 | 0 / 0 | 198 |
+| Kumaş Kataloğu → Ayarlar | 7 | 0 | 198 |
+| Ayarlar → Müşteriler | 7 | 0 | 198 |
+| Kumaş Kataloğu → Müşteriler (2 kez) | 7 / 6 | 0 / 0 | 198 |
+| Müşteriler → müşteri detayı (2 kez) | 44 / 44 | 7 / 7 (kayma) | 198 |
+| Detaydan geri, ekrandaki ← | 46 | 11 (kayma) | 198 |
+| Detaydan geri, donanım geri tuşu | 45 | 10 (kayma) | 198 |
+| Detay → rail'den Kumaş Kataloğu | 7 | 0 | 198 |
+
+Rail geçişleri anında, detay geçişleri kayıyor, rail her karede sabit (198 × 1,5 = 298 px). Dev'in emülatörde gördüğü detay → Katalog tek boş karesi tablette **yok**. Test için tablete "Test" müşterisi eklendi (silme yok, yalnız arşiv; akıbeti sahibine soruldu).
+
+tsc temiz, jest 70 paket / 1228 test (dev).
