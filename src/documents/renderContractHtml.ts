@@ -31,14 +31,14 @@ const CONTRACT_CSS = `
 .c-sum-value { font-family: 'Barlow Semi Condensed', 'Barlow', Arial, sans-serif; font-size: 13px; font-weight: 600; text-align: right; }
 .c-money { display: flex; gap: 8px; margin-bottom: 12px; break-inside: avoid; page-break-inside: avoid; }
 .c-money-box { flex: 1; border: 1px solid ${C.line}; border-radius: 6px; padding: 7px 10px; }
-.c-money-hero { border-color: ${C.teal}; background: #EAF4F3; }
+.c-money-hero { border-color: ${C.accent}; background: ${C.accentBg}; }
 .c-money-label { font-size: 9px; letter-spacing: .08em; text-transform: uppercase; font-weight: 700; color: ${C.label}; }
-.c-money-hero .c-money-label { color: ${C.tealDark}; }
+.c-money-hero .c-money-label { color: ${C.accent}; }
 .c-money-value { font-family: 'Barlow Semi Condensed', 'Barlow', Arial, sans-serif; font-size: 17px; font-weight: 700; }
-.c-money-hero .c-money-value { color: ${C.tealDark}; }
+.c-money-hero .c-money-value { color: ${C.accent}; }
 .c-clauses { margin-bottom: 12px; }
 .c-clause { display: flex; gap: 7px; margin-top: 5px; font-size: 11.5px; line-height: 1.4; color: ${C.secondary}; break-inside: avoid; page-break-inside: avoid; }
-.c-clause-no { font-family: 'Barlow Semi Condensed', 'Barlow', Arial, sans-serif; font-weight: 700; color: ${C.teal}; min-width: 14px; }
+.c-clause-no { font-family: 'Barlow Semi Condensed', 'Barlow', Arial, sans-serif; font-weight: 700; color: ${C.accent}; min-width: 14px; }
 .c-confirm { margin-top: 6px; padding-top: 10px; border-top: 1px dashed ${C.line}; font-size: 11.5px; font-weight: 700; color: ${C.secondary}; break-after: avoid; page-break-after: avoid; }
 .c-signs { display: flex; gap: 16px; margin-top: 8px; break-inside: avoid; page-break-inside: avoid; }
 .c-sign { flex: 1; }
@@ -46,7 +46,7 @@ const CONTRACT_CSS = `
 .c-sign-box svg { width: 100%; height: 100%; }
 .c-sign-label { margin-top: 4px; font-size: 10px; font-weight: 600; color: ${C.muted}; }
 .c-annex { break-before: page; page-break-before: always; }
-.c-annex-title { font-size: 13px; font-weight: 700; letter-spacing: .06em; color: ${C.tealDark}; margin-bottom: 10px; }
+.c-annex-title { font-size: 13px; font-weight: 700; letter-spacing: .06em; color: ${C.accent}; margin-bottom: 10px; }
 .c-foot { position: fixed; left: 0; right: 0; bottom: 0; text-align: center; font-size: 9px; color: ${C.label}; }
 body { padding-bottom: 14px; }
 `;

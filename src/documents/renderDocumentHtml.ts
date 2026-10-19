@@ -36,14 +36,14 @@ export const DOCUMENT_CSS = `
 html, body { margin: 0; padding: 0; }
 body { font-family: ${FONT_STACK}; color: ${C.text}; font-size: 12px; line-height: 1.3; -webkit-print-color-adjust: exact; print-color-adjust: exact; }
 .num { font-family: ${NUM_STACK}; }
-.head { display: flex; justify-content: space-between; align-items: flex-start; border-bottom: 2px solid ${C.teal}; padding-bottom: 12px; margin-bottom: 14px; }
+.head { display: flex; justify-content: space-between; align-items: flex-start; border-bottom: 2px solid ${C.accent}; padding-bottom: 12px; margin-bottom: 14px; }
 .brand { display: flex; gap: 11px; align-items: center; }
 .logo-img { height: 56px; max-width: 180px; object-fit: contain; flex: none; }
-.logo { width: 46px; height: 46px; border-radius: 9px; background: ${C.teal}; color: #fff; display: flex; align-items: center; justify-content: center; font-size: 18px; font-weight: 700; flex: none; }
+.logo { width: 46px; height: 46px; border-radius: 9px; background: ${C.accent}; color: #fff; display: flex; align-items: center; justify-content: center; font-size: 18px; font-weight: 700; flex: none; }
 .shop-name { font-size: 16px; font-weight: 700; }
 .shop-info { font-size: 10.5px; color: ${C.muted}; line-height: 1.35; }
 .doc-meta { text-align: right; }
-.doc-title { font-size: 13.5px; font-weight: 700; letter-spacing: .04em; color: ${C.tealDark}; }
+.doc-title { font-size: 13.5px; font-weight: 700; letter-spacing: .04em; color: ${C.accent}; }
 .doc-no { font-family: ${NUM_STACK}; font-size: 14px; font-weight: 600; color: ${C.secondary}; }
 .doc-date { font-family: ${NUM_STACK}; font-size: 13px; color: ${C.muted}; }
 .who { display: flex; justify-content: space-between; align-items: flex-start; margin-bottom: 14px; }
@@ -54,7 +54,7 @@ body { font-family: ${FONT_STACK}; color: ${C.text}; font-size: 12px; line-heigh
 .delivery { font-family: ${NUM_STACK}; font-size: 16px; font-weight: 700; }
 .room { margin-bottom: 12px; }
 .room-head { display: flex; align-items: center; gap: 8px; margin-bottom: 7px; break-after: avoid; page-break-after: avoid; }
-.room-name { font-size: 12px; font-weight: 700; letter-spacing: .06em; color: ${C.tealDark}; }
+.room-name { font-size: 12px; font-weight: 700; letter-spacing: .06em; color: ${C.accent}; }
 .rule { flex: 1; height: 1px; background: ${C.line}; }
 .subtotal { font-family: ${NUM_STACK}; font-size: 14px; font-weight: 700; color: ${C.secondary}; }
 .win { display: flex; gap: 10px; align-items: flex-start; margin-bottom: 9px; break-inside: avoid; page-break-inside: avoid; }
@@ -81,7 +81,7 @@ body { font-family: ${FONT_STACK}; color: ${C.text}; font-size: 12px; line-heigh
 .t-row { display: flex; justify-content: space-between; align-items: center; padding: 6px 12px; border-bottom: 1px solid ${C.lineFaint}; }
 .t-label { font-size: 11px; font-weight: 600; color: ${C.muted}; }
 .t-value { font-family: ${NUM_STACK}; font-size: 15px; font-weight: 700; }
-.t-hero { background: ${C.teal}; border-radius: 7px; margin-top: 3px; padding: 9px 12px; border-bottom: none; }
+.t-hero { background: ${C.accent}; border-radius: 7px; margin-top: 3px; padding: 9px 12px; border-bottom: none; }
 .t-hero .t-label { color: rgba(255,255,255,.88); font-weight: 700; letter-spacing: .05em; }
 .t-hero .t-value { color: #fff; font-size: 20px; }
 .note-missing { margin-top: 8px; padding: 6px 10px; border-radius: 6px; background: ${C.amberBg}; border: 1px solid ${C.amberBorder}; color: ${C.amberDark}; font-size: 10.5px; font-weight: 700; }

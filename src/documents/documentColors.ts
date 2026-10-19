@@ -5,10 +5,14 @@
  * çalışma zamanında paketlenmez, bu yüzden `theme/` altında tek bir TS kaynağı
  * yok (`chipColors.ts` / `skiaColors.ts` ile aynı gerekçe). Token değişirse
  * burası da güncellenir.
+ *
+ * Vurgu rengi (`accent`, `accentBg`, `accentBorder`, `glassFill`) BİLEREK nötr:
+ * belgede tek renkli öğe perdecinin logosu olmalı, dolu bantlar siyah-beyaz
+ * yazıcıda okunur kalmalı (`contracts/PDF_NOTR_CONTRACT.md`).
  */
 export const DOC_COLORS = {
-  teal: '#0E7C73',
-  tealDark: '#0B5D56',
+  /** Vurgu: başlık çizgisi, bant, belge başlığı. Nötr, `text` ile aynı değer. */
+  accent: '#14201F',
   text: '#14201F',
   secondary: '#3A4C4D',
   muted: '#6C7B7D',
@@ -19,13 +23,13 @@ export const DOC_COLORS = {
   /** Tablo başlık satırı zemini (tasarım `headRowStyle`). */
   headBg: '#F6F8F8',
   sketchBody: '#FCFDFD',
-  glassFill: '#EAF4F3',
+  glassFill: '#F1F4F4',
   amberText: '#C97708',
   amberBg: '#FDF0DA',
   amberBorder: '#E79B23',
   amberDark: '#8A5606',
-  accentBg: '#EAF4F3',
-  accentBorder: '#BCDCD8',
+  accentBg: '#F1F4F4',
+  accentBorder: '#CFD8D9',
   /** Ürün tipi rozetleri: [zemin, yazı]. Jaluzi/güneşlik uygulamadaki gibi nötr. */
   badge: {
     tul: ['#FBF1E3', '#9A6510'],

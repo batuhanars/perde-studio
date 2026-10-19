@@ -95,7 +95,7 @@ function stackedLabels(labels: readonly string[], cx: number, cy: number): strin
   const first = cy - ((labels.length - 1) * step) / 2;
   return labels
     .map((label, index) =>
-      text(cx, round(first + index * step + 3.5), label, { size: 10, weight: 700, fill: DOC_COLORS.tealDark, family: FONT_TEXT })
+      text(cx, round(first + index * step + 3.5), label, { size: 10, weight: 700, fill: DOC_COLORS.accent, family: FONT_TEXT })
     )
     .join('');
 }
@@ -122,7 +122,7 @@ export function windowSketchSvg(sketch: WindowSketch): string {
       const small = width < 28;
       if (piece.kind === 'glass') {
         parts.push(
-          `<rect data-kind="glass" x="${round(x + 4)}" y="${BODY_TOP + 12}" width="${round(Math.max(width - 8, 2))}" height="${BODY_H - 24}" fill="${DOC_COLORS.glassFill}" stroke="${DOC_COLORS.teal}" stroke-width="1.5"/>`
+          `<rect data-kind="glass" x="${round(x + 4)}" y="${BODY_TOP + 12}" width="${round(Math.max(width - 8, 2))}" height="${BODY_H - 24}" fill="${DOC_COLORS.glassFill}" stroke="${DOC_COLORS.accent}" stroke-width="1.5"/>`
         );
       }
       // ⊓ işareti ve üstünde ölçü.
