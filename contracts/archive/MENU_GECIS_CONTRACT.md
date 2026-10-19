@@ -67,6 +67,6 @@ Durma koşulu **oluşmadı**. Not: detay → Katalog geçişinde tek karelik bo�
 | Detaydan geri, donanım geri tuşu | 45 | 10 (kayma) | 198 |
 | Detay → rail'den Kumaş Kataloğu | 7 | 0 | 198 |
 
-Rail geçişleri anında, detay geçişleri kayıyor, rail her karede sabit (198 × 1,5 = 298 px). Dev'in emülatörde gördüğü detay → Katalog tek boş karesi tablette **yok**. Test için tablete "Test" müşterisi eklendi (silme yok, yalnız arşiv; akıbeti sahibine soruldu).
+Rail geçişleri anında, detay geçişleri kayıyor, rail her karede sabit (198 × 1,5 = 298 px). Dev'in emülatörde gördüğü detay → Katalog tek boş karesi tablette **yok**. Test için tablete "Test" müşterisi eklendi (silme yok, yalnız arşiv); sahibi kararıyla uygulama verisi sıfırlandı (`pm clear`), tablet boş açılıyor.
 
 tsc temiz, jest 70 paket / 1228 test (dev).
