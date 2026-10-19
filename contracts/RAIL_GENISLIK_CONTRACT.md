@@ -21,6 +21,17 @@ Bu ancak `AppShell` yeniden mount olursa görünür. Şüphe: `AppRail`deki `rou
 - Her geçişte `AppShell` yeniden mount oluyor mu, tabloya yazılır (§4 Sonuç'a). Log commit edilmeden silinir.
 - Mount oluyorsa **düzeltilmez**: gezinme yapısı değişikliği mimari karar, PM'e döner.
 
+## 2b. R3 — Geçiş animasyonu rail'i örtmesin (PM teşhisi, tablette ölçüldü, 2026-10-19)
+
+**Asıl neden bulundu, §0'daki şüphe yanlıştı.** SM-X210'da (o anki release APK) Müşteriler → Kumaş Kataloğu geçişi `adb shell screenrecord` ile kaydedildi, 46 kare piksel ölçüldü (kayıt 1280x720'e ölçekli). Rail genişliği değişmiyor; **gelen ekranın Android geçiş animasyonu içerik alanının sol sınırını aşıp rail'in üstüne çiziliyor:** görünen rail kenarı 243 → 145 px'e geriliyor (≈0,5 sn), animasyon bitince tek karede 243'e dönüyor. Gelen ekran büyütülmüş çizilip yerine oturuyor; içerik kapsayıcısı (`AppShell`deki `flex-1 bg-surface` View) çocuklarını kırpmadığı için taşma rail'in üstünde görünüyor. Dev'in emülatör ölçümü (§4 R2) animasyon bittikten sonra alındığı için bunu yakalamadı.
+
+İş (`src/screens/shell/AppShell.tsx`):
+
+- İçerik kapsayıcısı (`{children}`ı saran View) kendi sınırında kırpar: `overflow: 'hidden'` (ya da `overflow-hidden` sınıfı). Animasyonun kendisi **değişmez**, `(shell)/_layout.tsx`teki `Stack` ayarlarına dokunulmaz.
+- AppShell JSDoc'una kısa not: neden kırpılıyor (geçiş animasyonu rail'in üstüne taşıyordu), bu contract.
+- Android'de `overflow: hidden` native ekran kapsayıcısını kırpmazsa **dur, PM'e dön** (animasyonu kapatmak ya da değiştirmek davranış kararıdır).
+- Doğrulama kaydı: emülatörde animasyon ölçekleri açıkken (`adb shell settings get global transition_animation_scale` / `window_animation_scale` 0 değil) `screenrecord` ile geçiş kaydı, `ffmpeg` ile kareler, her karede rail sağ kenarı. Düzeltme öncesi taşmanın emülatörde de göründüğü ve sonrası görünmediği tabloyla §4'e yazılır.
+
 ## 3. Kabul
 
 - `npx tsc --noEmit` temiz, `npx jest` tamamı geçer.
@@ -47,3 +58,14 @@ Sonuç: menü geçişlerinde kabuk yeniden mount OLMUYOR (`router.replace` şüp
 ### R1 (dev, 2026-10-19)
 
 `AppShell`: `onLayout` + `useState(0)` kalktı, `clampWidth(useWindowDimensions().width, LAYOUT.customerRail)`. Düzeltme sonrası emülatörde aynı geçişler: rail sağ kenarı geçişten 0,4 sn ve 1,4 sn sonra 397px (değişmedi, iki ölçümde aynı).
+
+### R3 — geçiş animasyonu taşması (dev, 2026-10-19)
+
+Cihaz: `Perde_Tablet` emülatörü (2560x1600). `transition_animation_scale` = 1.0, `window_animation_scale` = 1.0 (animasyon açık). Müşteriler → Kumaş Kataloğu, `adb shell screenrecord` (5 sn) → `ffmpeg` kareler → her karede yatay satırda (y = %62) rail koyu zemininin sağ kenarı (px, tam çözünürlük):
+
+| | Kare sayısı | Rail sağ kenarı |
+| --- | --- | --- |
+| Önce (R1 commit'i, kırpma yok) | 28 | 397 → 394 → 386 → 370 → 341 → 277 → 243 → 227 → … → 181 (≈23. kare) → tek karede 397. Taşma emülatörde de yeniden üretildi (397 → 181 → 397). |
+| Sonra (`overflow-hidden`) | 32 | 397, tüm karelerde sabit (min 397, max 397). Ara karede gelen ekran içerik alanında kırpılıyor, rail bozulmuyor. |
+
+Native ekran kapsayıcısı `overflow-hidden` ile kırpıldı, durma koşulu oluşmadı. `Stack`/animasyon ayarına dokunulmadı. Emülatör AVD'si yeniden açılınca eski dev client'a dönüyor (`app-debug.apk` `adb install -r` ile tekrar kuruldu).

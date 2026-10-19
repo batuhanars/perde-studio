@@ -30,6 +30,11 @@ interface AppShellProps {
  * render'da hazırdır, mount sayısından bağımsızdır. (R2 ölçümü: Perde_Tablet
  * emülatöründe menü geçişlerinde kabuk yeniden mount OLMADI, yukarıdaki iddia
  * doğrulandı; düzeltme yine de ilk açılıştaki tek kareyi kapatır.)
+ *
+ * İçerik kapsayıcısı kendi sınırında kırpar (`overflow-hidden`): Android'de gelen
+ * ekranın geçiş animasyonu büyütülmüş çizilip içerik alanının sol sınırını
+ * aşıyor, rail'in üstünü örtüyor ve rail ≈0,5 sn kısalıp geri uzamış görünüyordu
+ * (RAIL_GENISLIK_CONTRACT R3). Animasyonun kendisi değişmedi.
  */
 export function AppShell({ children }: AppShellProps) {
   const { width: screenWidth } = useWindowDimensions();
@@ -41,7 +46,7 @@ export function AppShell({ children }: AppShellProps) {
         <AppRail />
       </View>
 
-      <View className="flex-1 bg-surface">{children}</View>
+      <View className="flex-1 overflow-hidden bg-surface">{children}</View>
     </View>
   );
 }
