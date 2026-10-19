@@ -25,6 +25,7 @@ const shop: ShopSettings = {
   shopName: 'Yıldırım Perde',
   shopAddress: 'Bursa\nOsmangazi',
   shopPhone: '0224',
+  shopLogo: null,
 };
 
 const layer: ProductLayer = {
@@ -88,6 +89,29 @@ describe('renderDocumentHtml', () => {
       expect(quote).toContain(price);
     }
     expect(quote).toContain('Genel Toplam');
+  });
+
+  it('logo: PNG data URI varsa img basılır, baş harf kutusu yerine; yoksa baş harf', () => {
+    const png = 'data:image/png;base64,iVBORw0KGgo=';
+    const doc = buildOrderDocument(input(), 'quote');
+    const withLogo = renderDocumentHtml(doc, '', png);
+    expect(withLogo).toContain(`<img class="logo-img" src="${png}" alt="">`);
+    expect(withLogo).not.toContain('<div class="logo">');
+    expect(withLogo).toContain('Yıldırım Perde');
+
+    const without = renderDocumentHtml(doc, '');
+    expect(without).not.toContain('<img');
+    expect(without).toContain('<div class="logo">YP</div>');
+  });
+
+  it('logo: PNG önekli olmayan değer baş harfe düşer, HTML içine girmez', () => {
+    const doc = buildOrderDocument(input(), 'production');
+    for (const bad of ['data:image/jpeg;base64,AAAA', 'javascript:alert(1)', '"><script>x</script>', 'data:image/png;base64,']) {
+      const html = renderDocumentHtml(doc, '', bad);
+      expect(html).not.toContain('<img');
+      expect(html).not.toContain('<script>x');
+      expect(html).toContain('<div class="logo">YP</div>');
+    }
   });
 
   it('müşteri adı HTML kaçışlı basılır', () => {

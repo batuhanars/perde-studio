@@ -13,7 +13,7 @@ import { buildOrderDocument, type OrderDocumentInput } from '../domain/document'
 import { documentBodyHtml, renderDocumentHtml } from './renderDocumentHtml';
 import { renderContractHtml } from './renderContractHtml';
 
-const shop: ShopSettings = { fabricAllowanceCm: null, shopName: 'Yıldırım Perde', shopAddress: 'Bursa', shopPhone: '0224' };
+const shop: ShopSettings = { fabricAllowanceCm: null, shopName: 'Yıldırım Perde', shopAddress: 'Bursa', shopPhone: '0224', shopLogo: null };
 
 const layer: ProductLayer = {
   id: 'l1',
@@ -84,6 +84,16 @@ function contract(clauses: string[], buyerName = 'Kazım'): OrderContract {
 }
 
 const FORBIDDEN = ['e-imza', 'elektronik imza', 'yasal olarak', 'noter'];
+
+describe('renderContractHtml logo', () => {
+  it('sözleşme başlığı da aynı şeritten logoyu basar; logo yoksa baş harf', () => {
+    const png = 'data:image/png;base64,iVBORw0KGgo=';
+    expect(renderContractHtml(contract(['x']), '', png)).toContain(`<img class="logo-img" src="${png}" alt="">`);
+    const without = renderContractHtml(contract(['x']), '');
+    expect(without).not.toContain('<img');
+    expect(without).toContain('<div class="logo">');
+  });
+});
 
 describe('renderContractHtml (test 10)', () => {
   it('maddeler numaralı; metin kaçışlı, satır sonu <br>', () => {

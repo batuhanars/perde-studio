@@ -113,7 +113,7 @@ function contractPageHtml(doc: ContractDocument, contract: OrderContract): strin
 }
 
 /** Sözleşmenin tam HTML'i (iki imza atılmış kayıt). `fontCss`: `documentFonts` çıktısı. */
-export function renderContractHtml(contract: OrderContract, fontCss: string): string {
+export function renderContractHtml(contract: OrderContract, fontCss: string, logo: string | null = null): string {
   const { document: doc, quote } = contract.snapshot;
   const header = {
     initials: shopInitials(doc.seller.name === '' ? null : doc.seller.name),
@@ -123,6 +123,7 @@ export function renderContractHtml(contract: OrderContract, fontCss: string): st
     title: doc.title,
     orderNumber: doc.orderNumber,
     date: doc.date,
+    logo,
   };
   return (
     `<!doctype html><html lang="tr"><head><meta charset="utf-8">` +

@@ -1,11 +1,11 @@
 import { usePathname, useRouter } from 'expo-router';
 import { useState } from 'react';
-import { Pressable, View } from 'react-native';
+import { Image, Pressable, View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
 import { AppText } from '../../components/ui/AppText';
 import { formatBackupAge } from '../../domain/backup';
-import { shopInitials } from '../../domain/catalog';
+import { isLogoDataUri, shopInitials } from '../../domain/catalog';
 import { useCatalogStore } from '../../store/catalogStore';
 import { TOUCH, withBottomInset } from '../../theme/layout';
 import { BackupPanel } from '../backup/BackupPanel';
@@ -45,6 +45,9 @@ const LOGO_SIZE = 44;
  */
 /** `eksik-border` (#E79B23): hatırlatma gerekiyorsa yedek satırı (contract §6a). Inline, rail'in opaklık dersi. */
 const BACKUP_DUE_COLOR = '#E79B23';
+
+/** Logo varken yuva zemini opak beyaz: koyu logolar koyu lacivert rail üstünde kaybolmasın (Logo contract §2). */
+const LOGO_BACKGROUND = '#FFFFFF';
 
 const RAIL_WHITE = {
   /** Kullanıcı rolü ("Saha ekibi") — tasarım: beyazın %60'ı. */
@@ -88,6 +91,7 @@ export function AppRail() {
   const activeKey = activeRailItem(pathname);
   const insetBottom = useSafeAreaInsets().bottom;
   const companyName = useCatalogStore((state) => state.settings.shopName);
+  const logo = useCatalogStore((state) => state.settings.shopLogo);
   const [backupOpen, setBackupOpen] = useState(false);
   const backup = useBackupStatus();
   const backupLine = backup.kind === 'taken' ? `Son yedek: ${formatBackupAge(backup.days)}` : 'Henüz yedek alınmadı';
@@ -99,12 +103,16 @@ export function AppRail() {
     >
       <View className="flex-row items-center gap-3">
         <View
-          className="items-center justify-center rounded-[10px]"
-          style={{ width: LOGO_SIZE, height: LOGO_SIZE, backgroundColor: RAIL_WHITE.logoBackground }}
+          className="items-center justify-center overflow-hidden rounded-[10px]"
+          style={{ width: LOGO_SIZE, height: LOGO_SIZE, backgroundColor: isLogoDataUri(logo) ? LOGO_BACKGROUND : RAIL_WHITE.logoBackground }}
         >
-          <AppText variant="body" className="font-sans-bold text-[17px] text-white">
-            {shopInitials(companyName)}
-          </AppText>
+          {isLogoDataUri(logo) ? (
+            <Image source={{ uri: logo }} resizeMode="contain" accessibilityLabel="Firma logosu" style={{ width: '100%', height: '100%' }} />
+          ) : (
+            <AppText variant="body" className="font-sans-bold text-[17px] text-white">
+              {shopInitials(companyName)}
+            </AppText>
+          )}
         </View>
         {companyName === null ? (
           <AppText variant="body" className="flex-1 font-sans-medium text-[13px]" style={{ color: RAIL_WHITE.role }} numberOfLines={1}>

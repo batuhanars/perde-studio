@@ -4,6 +4,7 @@ import { isAvailableAsync, shareAsync } from 'expo-sharing';
 
 import { contractFileName, type OrderContract } from '../domain/contract';
 import { documentTitle, type OrderDocument } from '../domain/document';
+import { useCatalogStore } from '../store/catalogStore';
 import { loadDocumentFontCss } from './documentFonts';
 import { renderContractHtml } from './renderContractHtml';
 import { renderDocumentHtml } from './renderDocumentHtml';
@@ -46,12 +47,17 @@ async function printHtml(html: string): Promise<void> {
   }
 }
 
+/** Logo basım anında ayardan okunur (anlık görüntüye girmez, Logo contract). */
+function currentLogo(): string | null {
+  return useCatalogStore.getState().settings.shopLogo;
+}
+
 async function orderHtml(doc: OrderDocument): Promise<string> {
-  return renderDocumentHtml(doc, await loadDocumentFontCss());
+  return renderDocumentHtml(doc, await loadDocumentFontCss(), currentLogo());
 }
 
 async function contractHtml(contract: OrderContract): Promise<string> {
-  return renderContractHtml(contract, await loadDocumentFontCss());
+  return renderContractHtml(contract, await loadDocumentFontCss(), currentLogo());
 }
 
 async function ensureShareAvailable(): Promise<void> {

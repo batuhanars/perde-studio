@@ -1,3 +1,4 @@
+import { isLogoDataUri } from '../domain/catalog';
 import type {
   DocAccessoryLine,
   DocLine,
@@ -37,6 +38,7 @@ body { font-family: ${FONT_STACK}; color: ${C.text}; font-size: 12px; line-heigh
 .num { font-family: ${NUM_STACK}; }
 .head { display: flex; justify-content: space-between; align-items: flex-start; border-bottom: 2px solid ${C.teal}; padding-bottom: 12px; margin-bottom: 14px; }
 .brand { display: flex; gap: 11px; align-items: center; }
+.logo-img { height: 56px; max-width: 180px; object-fit: contain; flex: none; }
 .logo { width: 46px; height: 46px; border-radius: 9px; background: ${C.teal}; color: #fff; display: flex; align-items: center; justify-content: center; font-size: 18px; font-weight: 700; flex: none; }
 .shop-name { font-size: 16px; font-weight: 700; }
 .shop-info { font-size: 10.5px; color: ${C.muted}; line-height: 1.35; }
@@ -184,14 +186,18 @@ export interface BrandHeader {
   title: string;
   orderNumber: string;
   date: string;
+  /** Firma logosu (PNG data URI); `null` ya da PNG değilse baş harf kutusu. Anlık görüntüye girmez, basım anında ayardan gelir. */
+  logo: string | null;
 }
 
-/** Logo harfleri + firma adı/adres/telefon solda, belge adı + sipariş no + tarih sağda (teklif, föy, sözleşme). */
+/** Logo (yoksa harfler) + firma adı/adres/telefon solda, belge adı + sipariş no + tarih sağda (teklif, föy, sözleşme). */
 export function brandHeaderHtml(header: BrandHeader): string {
   const info = [header.shopAddress, header.shopPhone].filter((part): part is string => part !== null && part !== '');
   return (
     `<div class="head"><div class="brand">` +
-    `<div class="logo">${escapeHtml(header.initials)}</div>` +
+    (isLogoDataUri(header.logo)
+      ? `<img class="logo-img" src="${header.logo}" alt="">`
+      : `<div class="logo">${escapeHtml(header.initials)}</div>`) +
     `<div><div class="shop-name">${escapeHtml(header.shopName)}</div>` +
     (info.length === 0 ? '' : `<div class="shop-info">${info.map((part) => escapeHtml(part).replace(/\n/g, '<br>')).join('<br>')}</div>`) +
     `</div></div>` +
@@ -231,13 +237,13 @@ export function documentBodyHtml(doc: OrderDocument): string {
   return customerHtml(doc) + rooms + accessoriesHtml(doc) + (doc.kind === 'quote' ? totalsHtml(doc) : '');
 }
 
-/** Belgenin tam HTML'i. `fontCss`: `documentFonts` çıktısı (yüklenemediyse boş, sistem yazı tipi). */
-export function renderDocumentHtml(doc: OrderDocument, fontCss: string): string {
+/** Belgenin tam HTML'i. `fontCss`: `documentFonts` çıktısı (yüklenemediyse boş, sistem yazı tipi). `logo`: firma logosu, yoksa `null`. */
+export function renderDocumentHtml(doc: OrderDocument, fontCss: string, logo: string | null = null): string {
   return (
     `<!doctype html><html lang="tr"><head><meta charset="utf-8">` +
     `<meta name="viewport" content="width=device-width, initial-scale=1">` +
     `<title>${escapeHtml(doc.header.title)}</title><style>${fontCss}${DOCUMENT_CSS}</style></head><body>` +
-    brandHeaderHtml(doc.header) +
+    brandHeaderHtml({ ...doc.header, logo }) +
     documentBodyHtml(doc) +
     `</body></html>`
   );

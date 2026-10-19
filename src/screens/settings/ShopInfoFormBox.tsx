@@ -1,9 +1,11 @@
 import { useEffect, useState } from 'react';
-import { TextInput, View } from 'react-native';
+import { Alert, Image, Pressable, TextInput, View } from 'react-native';
 
 import { FormModal } from '../../components/shared/FormModal';
 import { useFieldChain } from '../../components/shared/useFieldChain';
 import { AppText } from '../../components/ui/AppText';
+import { pickLogoDataUri } from '../../documents/logoPicker';
+import { isLogoDataUri } from '../../domain/catalog';
 import { useCatalogStore } from '../../store/catalogStore';
 import { TOUCH } from '../../theme/layout';
 
@@ -20,6 +22,11 @@ interface ShopInfoFormBoxProps {
  * (`setShopInfo`). Adres çok satırlı ama Enter satır eklemez, sonraki alana
  * geçer (`useFieldChain` `submitBehavior: 'submit'`); uzun adres kendiliğinden
  * kaydırmadan sarar.
+ *
+ * Logo (Logo contract §2) bu formun yerel durumudur, alanlarla aynı yerde:
+ * seçim/kaldırma yalnız `logo` durumunu değiştirir, depoya "Kaydet"te yazılır;
+ * form kapanıp yeniden açılınca (vazgeçme dahil) `useEffect` depodaki logoyu
+ * geri yükler, yani vazgeçilen değişiklik kendiliğinden geri alınır.
  */
 export function ShopInfoFormBox({ visible, onClose }: ShopInfoFormBoxProps) {
   const setShopInfo = useCatalogStore((state) => state.setShopInfo);
@@ -27,6 +34,8 @@ export function ShopInfoFormBox({ visible, onClose }: ShopInfoFormBoxProps) {
   const [name, setName] = useState('');
   const [address, setAddress] = useState('');
   const [phone, setPhone] = useState('');
+  const [logo, setLogo] = useState<string | null>(null);
+  const [picking, setPicking] = useState(false);
   const chain = useFieldChain(3);
 
   useEffect(() => {
@@ -35,15 +44,67 @@ export function ShopInfoFormBox({ visible, onClose }: ShopInfoFormBoxProps) {
     setName(settings.shopName ?? '');
     setAddress(settings.shopAddress ?? '');
     setPhone(settings.shopPhone ?? '');
+    setLogo(settings.shopLogo);
   }, [visible]);
 
   function handleSave() {
-    setShopInfo({ name, address, phone });
+    setShopInfo({ name, address, phone, logo });
     onClose();
+  }
+
+  async function handlePickLogo() {
+    if (picking) return;
+    setPicking(true);
+    try {
+      const picked = await pickLogoDataUri();
+      if (picked !== null) setLogo(picked); // iptalde (null) hiçbir şey değişmez
+    } catch {
+      Alert.alert('Logo yüklenemedi', 'Logo yüklenemedi. Başka bir görsel deneyin.');
+    } finally {
+      setPicking(false);
+    }
+  }
+
+  function confirmRemoveLogo() {
+    Alert.alert('Logo kaldırılsın mı?', 'Belgelerin başlığında baş harfler görünür.', [
+      { text: 'Vazgeç', style: 'cancel' },
+      { text: 'Kaldır', style: 'destructive', onPress: () => setLogo(null) },
+    ]);
   }
 
   return (
     <FormModal visible={visible} title="Firma Bilgileri" onClose={onClose} onSave={handleSave} canSave>
+      <View className="flex-row items-center gap-3">
+        {isLogoDataUri(logo) && (
+          <View className="overflow-hidden rounded-xl border border-line bg-white" style={{ width: TOUCH.fieldHeight, height: TOUCH.fieldHeight }}>
+            <Image source={{ uri: logo }} resizeMode="contain" accessibilityLabel="Logo önizlemesi" style={{ width: '100%', height: '100%' }} />
+          </View>
+        )}
+        <Pressable
+          onPress={handlePickLogo}
+          disabled={picking}
+          accessibilityLabel={isLogoDataUri(logo) ? 'Logoyu Değiştir' : 'Logo Ekle'}
+          className="items-center justify-center rounded-xl border-[1.5px] border-primary-border bg-white px-5"
+          style={{ height: TOUCH.fieldHeight, opacity: picking ? 0.5 : 1 }}
+        >
+          <AppText variant="body" className="font-sans-bold text-[16px] text-primary-dark">
+            {isLogoDataUri(logo) ? 'Logoyu Değiştir' : 'Logo Ekle'}
+          </AppText>
+        </Pressable>
+        {isLogoDataUri(logo) && (
+          <Pressable
+            onPress={confirmRemoveLogo}
+            accessibilityLabel="Logoyu Kaldır"
+            className="items-center justify-center rounded-xl border-[1.5px] border-line-strong bg-white px-5"
+            style={{ height: TOUCH.fieldHeight }}
+          >
+            <AppText variant="body" className="font-sans-bold text-[16px] text-text-secondary">
+              Logoyu Kaldır
+            </AppText>
+          </Pressable>
+        )}
+      </View>
+
       <View className="gap-1.5">
         <AppText variant="label">Firma adı</AppText>
         <TextInput

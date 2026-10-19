@@ -1,8 +1,8 @@
 import { useState, type ReactNode } from 'react';
-import { Pressable, View } from 'react-native';
+import { Image, Pressable, View } from 'react-native';
 
 import { AppText } from '../../components/ui/AppText';
-import { shopInitials } from '../../domain/catalog';
+import { isLogoDataUri, shopInitials } from '../../domain/catalog';
 import { useCatalogStore } from '../../store/catalogStore';
 import { TOUCH } from '../../theme/layout';
 import { AVATAR_SIZE } from '../customers/components/customerInfoLayout';
@@ -11,7 +11,7 @@ import { ShopInfoFormBox } from './ShopInfoFormBox';
 /**
  * Ayarlar'ın üstündeki tam genişlik "Firma Bilgileri" kartı (PDF Belge B-a,
  * B-l), müşteri detayındaki bilgi kartının (`CustomerInfoCard`) deseniyle:
- * solda baş harf kutusu (logo turu gelince oraya logo girer; firma adı
+ * solda baş harf kutusu (logo varsa logo, beyaz zeminde `contain`; firma adı
  * boşken boş soluk kutu), yanında firma adı (büyük), adres, telefon (boşsa
  * "—"), sağda "Düzenle" (`ShopInfoFormBox`). `children` kartın İÇİNDE, ince
  * ayraçtan sonra çizilir (sekme çubuğu).
@@ -20,19 +20,29 @@ export function ShopInfoCard({ children }: { children?: ReactNode }) {
   const name = useCatalogStore((state) => state.settings.shopName);
   const address = useCatalogStore((state) => state.settings.shopAddress);
   const phone = useCatalogStore((state) => state.settings.shopPhone);
+  const logo = useCatalogStore((state) => state.settings.shopLogo);
   const [formOpen, setFormOpen] = useState(false);
 
   return (
     <View className="rounded-[14px] border border-line-softer bg-white px-5 py-[18px]">
       <View className="flex-row items-start gap-5">
-        <View
-          className={`items-center justify-center rounded-2xl ${name === null ? 'bg-surface-alt' : 'bg-primary-light'}`}
-          style={{ width: AVATAR_SIZE, height: AVATAR_SIZE }}
-        >
-          <AppText variant="body" className="font-sans-bold text-[23px] text-primary-dark">
-            {shopInitials(name)}
-          </AppText>
-        </View>
+        {isLogoDataUri(logo) ? (
+          <View
+            className="overflow-hidden rounded-2xl border border-line bg-white"
+            style={{ width: AVATAR_SIZE, height: AVATAR_SIZE }}
+          >
+            <Image source={{ uri: logo }} resizeMode="contain" accessibilityLabel="Firma logosu" style={{ width: '100%', height: '100%' }} />
+          </View>
+        ) : (
+          <View
+            className={`items-center justify-center rounded-2xl ${name === null ? 'bg-surface-alt' : 'bg-primary-light'}`}
+            style={{ width: AVATAR_SIZE, height: AVATAR_SIZE }}
+          >
+            <AppText variant="body" className="font-sans-bold text-[23px] text-primary-dark">
+              {shopInitials(name)}
+            </AppText>
+          </View>
+        )}
 
         <View className="min-w-0 flex-1 gap-1">
           <AppText variant="body" className="font-sans-bold text-[23px] text-text" numberOfLines={2}>
@@ -45,7 +55,7 @@ export function ShopInfoCard({ children }: { children?: ReactNode }) {
             {phone ?? '—'}
           </AppText>
           <AppText variant="subtitle" className="mt-1 text-[13.5px]">
-            Teklif ve imalat föyünün başlığına basılır.
+            Teklif, imalat föyü ve sözleşmenin başlığına basılır.
           </AppText>
         </View>
 
