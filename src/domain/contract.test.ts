@@ -24,7 +24,7 @@ const SHORT: Signature = { width: 1000, height: 400, strokes: [[0, 0, 5, 0]] };
 const T0 = '2026-10-15T10:00:00.000Z';
 const T1 = '2026-10-15T11:30:00.000Z';
 
-const shop: ShopSettings = { fabricAllowanceCm: 20, shopName: 'Yıldırım Perde', shopAddress: 'Bursa', shopPhone: '0224' };
+const shop: ShopSettings = { fabricAllowanceCm: 20, shopName: 'Yıldırım Perde', shopAddress: 'Bursa', shopPhone: '0224', shopLogo: null };
 
 function pricing(quantity: number | null, unitPrice: number | null) {
   return { fabricId: null, pleatTypeId: null, quantity, quantityManual: false, unitPrice };

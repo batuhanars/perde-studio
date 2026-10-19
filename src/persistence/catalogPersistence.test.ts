@@ -215,7 +215,7 @@ describe('katalog yazımı', () => {
 
     const ops = diffCatalog(base, { ...base, settings: { ...defaultShopSettings(), fabricAllowanceCm: 20 } });
     expect(ops).toEqual([
-      { kind: 'upsert', table: 'shop_settings', row: { id: 'shop', fabric_allowance_cm: 20, shop_name: null, shop_address: null, shop_phone: null } },
+      { kind: 'upsert', table: 'shop_settings', row: { id: 'shop', fabric_allowance_cm: 20, shop_name: null, shop_address: null, shop_phone: null, shop_logo: null } },
     ]);
   });
 
@@ -412,6 +412,24 @@ describe('yedek + katalog', () => {
 });
 
 describe('firma bilgisi (PDF Belge D1)', () => {
+  it('logo kalıcı: yazılır, yeniden açılışta yerinde, kaldırınca NULL', () => {
+    const png = 'data:image/png;base64,iVBORw0KGgo=';
+    const db = openFile('logo.db');
+    migrate(db);
+    startOn(db);
+
+    cat().setShopInfo({ name: 'Yıldırım Perde', address: '', phone: '', logo: png });
+    expect(loadAll(getAppDb()).settings.shopLogo).toBe(png);
+    expect(getAppDb().all<Record<string, unknown>>('SELECT shop_logo FROM shop_settings')[0].shop_logo).toBe(png);
+
+    resetPersistenceForTests();
+    startOn(db);
+    expect(cat().settings.shopLogo).toBe(png);
+
+    cat().setShopInfo({ name: 'Yıldırım Perde', address: '', phone: '', logo: null });
+    expect(getAppDb().all<Record<string, unknown>>('SELECT shop_logo FROM shop_settings')[0].shop_logo).toBeNull();
+  });
+
   it('setShopInfo kalıcı yazım üretir; yeniden açılışta yerinde; boşaltınca NULL', () => {
     const db = openFile('live.db');
     migrate(db);
@@ -423,6 +441,7 @@ describe('firma bilgisi (PDF Belge D1)', () => {
       shopName: 'Yıldırım Perde',
       shopAddress: 'Atatürk Cd. 5',
       shopPhone: '0532',
+      shopLogo: null,
     });
     const row = getAppDb().all<Record<string, unknown>>('SELECT * FROM shop_settings')[0];
     expect(row.shop_name).toBe('Yıldırım Perde');
@@ -460,6 +479,7 @@ describe('firma bilgisi (PDF Belge D1)', () => {
       shopName: 'Yıldırım Perde',
       shopAddress: 'Atatürk Cd. 5',
       shopPhone: '0532',
+      shopLogo: null,
     });
   });
 
@@ -482,7 +502,7 @@ describe('firma bilgisi (PDF Belge D1)', () => {
     restoreFromFile(live, path.join(tmpDir, 'v5.db'), T0);
     reloadFromDb();
 
-    expect(cat().settings).toStrictEqual({ fabricAllowanceCm: 20, shopName: null, shopAddress: null, shopPhone: null });
+    expect(cat().settings).toStrictEqual({ fabricAllowanceCm: 20, shopName: null, shopAddress: null, shopPhone: null, shopLogo: null });
   });
 });
 

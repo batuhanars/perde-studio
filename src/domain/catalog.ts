@@ -46,13 +46,25 @@ export interface ShopSettings {
   shopName: string | null;
   shopAddress: string | null;
   shopPhone: string | null;
+  /** Logo (Logo contract): `data:image/png;base64,...` ya da `null`. */
+  shopLogo: string | null;
+}
+
+const LOGO_DATA_URI_PREFIX = 'data:image/png;base64,';
+
+/**
+ * Logo yalnız PNG data URI olarak saklanır/basılır (Logo contract §3). Başka
+ * önek (ya da boş gövde) HTML'e `src` olarak girmez; baş harfe düşülür.
+ */
+export function isLogoDataUri(value: string | null): value is string {
+  return value !== null && value.startsWith(LOGO_DATA_URI_PREFIX) && value.length > LOGO_DATA_URI_PREFIX.length;
 }
 
 /** Tek satırlık `shop_settings` tablosunun sabit kimliği. */
 export const SHOP_SETTINGS_ID = 'shop';
 
 export function defaultShopSettings(): ShopSettings {
-  return { fabricAllowanceCm: null, shopName: null, shopAddress: null, shopPhone: null };
+  return { fabricAllowanceCm: null, shopName: null, shopAddress: null, shopPhone: null, shopLogo: null };
 }
 
 /**

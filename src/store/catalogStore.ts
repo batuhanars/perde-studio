@@ -3,6 +3,7 @@ import { create } from 'zustand';
 import {
   defaultShopSettings,
   findDuplicateFabric,
+  isLogoDataUri,
   validatePleatType,
   type Fabric,
   type PleatType,
@@ -67,9 +68,11 @@ interface CatalogStore {
 
   /**
    * Firma bilgisi (PDF Belge B-a): üç alan kırpılır, boş → `null`. Pay ayarına
-   * dokunmaz. Hiçbir alan zorunlu değil (zorunluluk belgede, B-f).
+   * dokunmaz. Hiçbir alan zorunlu değil (zorunluluk belgede, B-f). `logo`
+   * (Logo contract): verilmezse mevcut logo kalır; `null` kaldırır; PNG data
+   * URI değilse (`isLogoDataUri`) saklanmaz, `null` sayılır.
    */
-  setShopInfo: (info: { name: string; address: string; phone: string }) => void;
+  setShopInfo: (info: { name: string; address: string; phone: string; logo?: string | null }) => void;
 
   /** Açılışta ve geri yüklemeden sonra veritabanından yüklenen katalog. Kullanıcı eylemi değil: yazım üretmez. */
   hydrateCatalog: (catalog: {
@@ -235,13 +238,21 @@ export const useCatalogStore = create<CatalogStore>((set, get) => ({
     return true;
   },
 
-  setShopInfo: ({ name, address, phone }) => {
+  setShopInfo: ({ name, address, phone, logo }) => {
     const shopName = normalizeOptionalText(name);
     const shopAddress = normalizeOptionalText(address);
     const shopPhone = normalizeOptionalText(phone);
     const current = get().settings;
-    if (current.shopName === shopName && current.shopAddress === shopAddress && current.shopPhone === shopPhone) return;
-    set({ settings: { ...current, shopName, shopAddress, shopPhone } });
+    const shopLogo = logo === undefined ? current.shopLogo : isLogoDataUri(logo ?? null) ? logo : null;
+    if (
+      current.shopName === shopName &&
+      current.shopAddress === shopAddress &&
+      current.shopPhone === shopPhone &&
+      current.shopLogo === shopLogo
+    ) {
+      return;
+    }
+    set({ settings: { ...current, shopName, shopAddress, shopPhone, shopLogo } });
   },
 
   hydrateCatalog: ({ fabrics, pleatTypes, contractClauses, settings }) =>

@@ -39,7 +39,7 @@ describe.each([1, 2, 3, 4, 5, 6, 7] as const)('migration v8: v%i -> v8', (from) 
     const db = seededDb(from);
     migrate(db);
 
-    expect(readUserVersion(db)).toBe(8);
+    expect(readUserVersion(db)).toBe(9);
     expect(db.all('SELECT id FROM order_contracts')).toEqual([]);
     expect(db.all<Record<string, SqlValue>>('SELECT * FROM orders')[0].locked_at).toBe(from >= 5 ? NOW : null);
     expect(db.all('SELECT id FROM rooms')).toHaveLength(1);
@@ -52,7 +52,7 @@ describe.each([1, 2, 3, 4, 5, 6, 7] as const)('migration v8: v%i -> v8', (from) 
     insert(db, 'order_contracts', { id: 'o1', order_id: 'o1', snapshot: '{}', updated_at: NOW });
     expect(() => insert(db, 'order_contracts', { id: 'x', order_id: 'yok', snapshot: '{}', updated_at: NOW })).toThrow();
     migrate(db);
-    expect(readUserVersion(db)).toBe(8);
+    expect(readUserVersion(db)).toBe(9);
     expect(db.all('SELECT id FROM order_contracts')).toHaveLength(1);
   });
 });

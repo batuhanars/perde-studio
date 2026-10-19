@@ -270,11 +270,20 @@ CREATE TABLE order_contracts (
 `;
 
 /**
+ * v9 (Logo contract §1/3): firma logosu, `data:image/png;base64,...` ya da
+ * `NULL` (yok). Veritabanı içinde durur ki yedek/geri yükleme logoyu da taşısın.
+ * (Contract v8 demişti; v8 sözleşme kaydı turuna gitmişti, logo v9 oldu.)
+ */
+const SCHEMA_V9 = `
+ALTER TABLE shop_settings ADD COLUMN shop_logo TEXT;
+`;
+
+/**
  * `MIGRATIONS[i]`, `user_version = i` iken uygulanır; sonra `user_version`
  * `i + 1` olur (K9). Yayınlanmış bir migration bir daha düzenlenmez:
  * değişiklik yeni eleman olarak eklenir.
  */
-export const MIGRATIONS: readonly string[] = [SCHEMA_V1, SCHEMA_V2, SCHEMA_V3, SCHEMA_V4, SCHEMA_V5, SCHEMA_V6, SCHEMA_V7, SCHEMA_V8];
+export const MIGRATIONS: readonly string[] = [SCHEMA_V1, SCHEMA_V2, SCHEMA_V3, SCHEMA_V4, SCHEMA_V5, SCHEMA_V6, SCHEMA_V7, SCHEMA_V8, SCHEMA_V9];
 
 export const CURRENT_SCHEMA_VERSION = MIGRATIONS.length;
 

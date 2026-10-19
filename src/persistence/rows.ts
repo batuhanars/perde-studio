@@ -169,6 +169,7 @@ export interface ShopSettingsRow {
   shop_name: string | null;
   shop_address: string | null;
   shop_phone: string | null;
+  shop_logo: string | null;
 }
 
 /** Tablo adından satır tipine. */
@@ -253,7 +254,7 @@ export const TABLE_COLUMNS: { [T in TableName]: readonly (keyof TableRowMap[T] &
   ],
   pleat_types: ['id', 'sort_index', 'name', 'ratio', 'archived_at'],
   contract_clauses: ['id', 'sort_index', 'text', 'archived_at'],
-  shop_settings: ['id', 'fabric_allowance_cm', 'shop_name', 'shop_address', 'shop_phone'],
+  shop_settings: ['id', 'fabric_allowance_cm', 'shop_name', 'shop_address', 'shop_phone', 'shop_logo'],
 };
 
 // ---------------------------------------------------------------------------
@@ -408,6 +409,7 @@ export function settingsToRow(settings: ShopSettings): ShopSettingsRow {
     shop_name: settings.shopName,
     shop_address: settings.shopAddress,
     shop_phone: settings.shopPhone,
+    shop_logo: settings.shopLogo,
   };
 }
 
@@ -487,6 +489,7 @@ export function rowToSettings(row: ShopSettingsRow): ShopSettings {
     shopName: row.shop_name,
     shopAddress: row.shop_address,
     shopPhone: row.shop_phone,
+    shopLogo: row.shop_logo,
   };
 }
 

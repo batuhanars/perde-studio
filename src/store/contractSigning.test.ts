@@ -35,7 +35,7 @@ beforeEach(() => {
     fabrics: [],
     pleatTypes: [],
     contractClauses: [],
-    settings: { fabricAllowanceCm: null, shopName: 'Yıldırım Perde', shopAddress: null, shopPhone: null },
+    settings: { fabricAllowanceCm: null, shopName: 'Yıldırım Perde', shopAddress: null, shopPhone: null, shopLogo: null },
   });
   useMeasurementStore.setState({
     orders: [],

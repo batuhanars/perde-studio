@@ -161,13 +161,49 @@ describe('firma bilgisi (PDF Belge B-a)', () => {
     cat().setShopInfo({ name: 'A', address: 'B', phone: 'C' });
     expect(cat().settings.fabricAllowanceCm).toBe(20);
     cat().setFabricAllowance(25);
-    expect(cat().settings).toEqual({ fabricAllowanceCm: 25, shopName: 'A', shopAddress: 'B', shopPhone: 'C' });
+    expect(cat().settings).toEqual({ fabricAllowanceCm: 25, shopName: 'A', shopAddress: 'B', shopPhone: 'C', shopLogo: null });
   });
 
   it('aynı değer yeni referans üretmez (gereksiz yazım yok)', () => {
     cat().setShopInfo({ name: 'A', address: '', phone: '' });
     const before = cat().settings;
     cat().setShopInfo({ name: ' A ', address: '  ', phone: '' });
+    expect(cat().settings).toBe(before);
+  });
+});
+
+describe('firma logosu (Logo contract)', () => {
+  const PNG = 'data:image/png;base64,iVBORw0KGgo=';
+  const info = { name: 'A', address: 'B', phone: 'C' };
+
+  it('varsayılan null; set ve kaldırma', () => {
+    expect(cat().settings.shopLogo).toBeNull();
+    cat().setShopInfo({ ...info, logo: PNG });
+    expect(cat().settings.shopLogo).toBe(PNG);
+    cat().setShopInfo({ ...info, logo: null });
+    expect(cat().settings.shopLogo).toBeNull();
+  });
+
+  it('logo verilmezse mevcut logo kalır', () => {
+    cat().setShopInfo({ ...info, logo: PNG });
+    cat().setShopInfo({ name: 'Yeni', address: 'B', phone: 'C' });
+    expect(cat().settings.shopName).toBe('Yeni');
+    expect(cat().settings.shopLogo).toBe(PNG);
+  });
+
+  it('PNG data URI olmayan değer saklanmaz', () => {
+    cat().setShopInfo({ ...info, logo: 'data:image/jpeg;base64,AAAA' });
+    expect(cat().settings.shopLogo).toBeNull();
+    cat().setShopInfo({ ...info, logo: 'https://x.test/a.png' });
+    expect(cat().settings.shopLogo).toBeNull();
+    cat().setShopInfo({ ...info, logo: 'data:image/png;base64,' });
+    expect(cat().settings.shopLogo).toBeNull();
+  });
+
+  it('aynı logo yeni referans üretmez', () => {
+    cat().setShopInfo({ ...info, logo: PNG });
+    const before = cat().settings;
+    cat().setShopInfo({ ...info, logo: PNG });
     expect(cat().settings).toBe(before);
   });
 });
