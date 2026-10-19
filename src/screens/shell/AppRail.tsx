@@ -81,10 +81,6 @@ const RAIL_WHITE = {
  * Alttaki temsili kullanıcı bloğu ("Usta / Saha ekibi") 2026-10-15'te
  * kaldırıldı (sahibi kararı); gerçek hesap/oturum Faz 2'de gelecek.
  *
- * **Alt imza** (`RAIL_IMZA_CONTRACT`, sahibi kararı 2026-10-19): menünün en
- * altında alta yaslı soluk "Perde Studio" düz metni; tepedeki dükkân kimliği
- * değişmedi. `©`, yıl, sürüm, web adresi yok (gerekçe contract §1).
- *
  * **Alt boşluk cihazın güvenli alanını hesaba katar** (contract §12a):
  * `theme/layout.ts`teki `withBottomInset` — rail'in zemini hâlâ `h-full`
  * tam boyda, yalnız içeriğin ALTI inset kadar yukarı çekiliyor.
@@ -172,11 +168,6 @@ export function AppRail() {
           </AppText>
         </Pressable>
       </View>
-
-      {/* Alt imza (RAIL_IMZA_CONTRACT): düz metin, dokunulmaz; alta yaslı, menü öğeleriyle aynı sol kenar (öğelerin px-3.5 iç boşluğu kadar içeride). */}
-      <AppText variant="body" className="mt-auto px-3.5 font-sans-medium text-[12px]" style={{ color: RAIL_WHITE.role }}>
-        Perde Studio
-      </AppText>
 
       <BackupPanel visible={backupOpen} onClose={() => setBackupOpen(false)} />
     </View>
