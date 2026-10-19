@@ -373,9 +373,9 @@ export function WindowFrame({
             right: -selectionInset.right,
             bottom: -selectionInset.bottom,
             borderWidth: 2,
-            borderColor: '#0E7C73',
+            borderColor: '#16304E',
             borderRadius: 8,
-            backgroundColor: 'rgba(14, 124, 115, 0.05)',
+            backgroundColor: 'rgba(22, 48, 78, 0.05)',
           }}
         />
       )}

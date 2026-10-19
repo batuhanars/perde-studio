@@ -7,8 +7,8 @@ module.exports = {
   theme: {
     extend: {
       colors: {
-        // Birincil teal
-        primary: { DEFAULT: '#0E7C73', dark: '#0B5D56', light: '#EAF4F3', border: '#BCDCD8' },
+        // Birincil ailesi logodan (lacivert), MARKA_CONTRACT §3. Ara tonlar lacivertin beyazla karışımı.
+        primary: { DEFAULT: '#16304E', dark: '#11243B', light: '#ECEEF1', border: '#C5CBD3' },
         // Metin
         text: { DEFAULT: '#14201F', secondary: '#3A4C4D', muted: '#6C7B7D', label: '#8B999B' },
         // Yüzeyler ve kenarlar
@@ -38,7 +38,7 @@ module.exports = {
         // yuvarlamak bu farkı kaybederdi), bu yüzden ayrı token açıldı. Adı
         // odaya bağlanmadı (`add-*`) — aynı görsel dil başka "ekle" alanlarında
         // da kullanılabilir.
-        add: { border: '#9CBDB9', bg: '#F1F8F7' },
+        add: { border: '#A2ACB8', bg: '#F1F3F4' },
         // Tuş takımı yardımcı tuşu (Sil · ⌫ · +) zemini (contract §7f).
         // Mevcut palette'te tam karşılığı yok.
         'key-alt-bg': '#E9EEEE',
@@ -56,12 +56,12 @@ module.exports = {
         'hint-muted': '#A5B1B2',
         // Tuvaldeki DOLU ölçü kutusu (contract §7e, tasarımdan: Perde Olcu
         // Ekrani.dc.html satır 116). Beyaz zemin + soğuk gri kenar + altında
-        // (yükseklikte: solunda) teal vurgu. `line`/`primary-border`
+        // (yükseklikte: solunda) lacivert vurgu. `line`/`primary-border`
         // token'larına yuvarlanmadı: `chip-border` ikisinden de açık,
         // `chip-accent` ise `primary`nin soluk bir tonu — tasarım burada
         // kutunun kenarını değil VURGUSUNU renklendiriyor.
         'chip-border': '#D0DADB',
-        'chip-accent': '#7FB6B0',
+        'chip-accent': '#8B98A7',
         // Yükseklik sütunundaki cetvel çizgisi (tasarım satır 149: dolu değer
         // yanında `#B9C4C5`). `dashed-line` ile aynı değer ama farklı iş —
         // ayrı isim verilmedi, `dashed-line` yeniden kullanılıyor.

@@ -56,7 +56,7 @@ export function CustomerDetailTopBar({ customerName, onBack, onAddOrder }: Custo
             maxHeight: TOUCH.buttonMax,
             // Tasarımın kendi düğme dili, `CustomersTopBar`in "+ Yeni
             // Müşteri"siyle birebir aynı (contract §7b: "aynı ölçüler").
-            shadowColor: '#0B5D56',
+            shadowColor: '#11243B',
             shadowOffset: { width: 0, height: 2 },
             shadowOpacity: 1,
             shadowRadius: 0,

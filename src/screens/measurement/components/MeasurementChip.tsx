@@ -7,7 +7,7 @@ import { CHIP_COLORS } from '../../../theme/chipColors';
 import { TOUCH } from '../../../theme/layout';
 import { CHIP_MIN_WIDTH } from '../../../theme/windowWidth';
 
-/** Vurgu şeridinin kalınlığı (tasarım satır 116/149: `3px solid #7FB6B0`). */
+/** Vurgu şeridinin kalınlığı (tasarım satır 116/149: `3px solid #8B98A7`). */
 const ACCENT_THICKNESS = 3;
 
 /** Dolu kutunun vurgusuz üç kenarının kalınlığı (tasarım: `1px chip-border`). */

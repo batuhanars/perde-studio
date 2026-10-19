@@ -88,7 +88,7 @@ export function TopBar({ onBack, onComplete }: TopBarProps) {
           className="items-center justify-center rounded-xl bg-primary px-5"
           style={{
             minHeight: TOUCH.buttonMin,
-            shadowColor: '#0B5D56',
+            shadowColor: '#11243B',
             shadowOffset: { width: 0, height: 2 },
             shadowOpacity: 1,
             shadowRadius: 0,

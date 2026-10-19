@@ -70,7 +70,7 @@ export function CatalogScreen() {
           className="items-center justify-center rounded-xl bg-primary px-6"
           style={{
             height: TOUCH.fieldHeight,
-            shadowColor: '#0B5D56',
+            shadowColor: '#11243B',
             shadowOffset: { width: 0, height: 2 },
             shadowOpacity: 1,
             shadowRadius: 0,

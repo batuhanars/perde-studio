@@ -13,7 +13,7 @@ export const CHIP_COLORS = {
   /** `chip-border` — dolu kutunun soğuk gri kenarı. */
   border: '#D0DADB',
   /** `chip-accent` — dolu kutunun vurgu şeridi. */
-  accent: '#7FB6B0',
+  accent: '#8B98A7',
   /** `eksik.border` — boş (kehribar) kutunun kenarı. */
   emptyBorder: '#E79B23',
   /** `text` DEFAULT — gölgenin rengi (tasarım: `rgba(20,32,31,.06)`). */

@@ -53,7 +53,7 @@ export function BackupPanelContent({ busy, onTakeBackup, onRestoreBackup }: Back
         className={disabled ? 'items-center justify-center rounded-xl bg-primary/40' : 'items-center justify-center rounded-xl bg-primary'}
         style={{
           height: BUTTON_HEIGHT,
-          shadowColor: '#0B5D56',
+          shadowColor: '#11243B',
           shadowOffset: { width: 0, height: 2 },
           shadowOpacity: 1,
           shadowRadius: 0,

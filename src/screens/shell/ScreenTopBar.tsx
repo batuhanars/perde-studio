@@ -48,7 +48,7 @@ export function ScreenTopBar({ title, subtitle, actionLabel, onAction }: ScreenT
             maxHeight: TOUCH.buttonMax,
             // Tasarımın düğme dili: altında 2px primary-dark gölge. NativeWind
             // `className` shadow* token okuyamıyor, inline.
-            shadowColor: '#0B5D56',
+            shadowColor: '#11243B',
             shadowOffset: { width: 0, height: 2 },
             shadowOpacity: 1,
             shadowRadius: 0,
