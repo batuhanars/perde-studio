@@ -2418,8 +2418,8 @@ Contract: `contracts/TESLIM_REVIZE_D_CONTRACT.md`. Migration yok; A/B/C'den bağ
 - [x] D2-a menüde Arşiv + Arşiv ekranı (D-c)
 - [x] D2-b Müşteriler'den Arşivdekiler çipi kalkar, Arşivden Çıkar taşınır (D-d)
 - [x] D2 test 5, emülatör, commit
-- [ ] D3-a `canDeleteOrder` / `canDeleteCustomer` (D-e)
-- [ ] D3-b `Kalıcı Olarak Sil` menüsü + onay/engel + `deleteOrder` / `deleteCustomer` (D-f)
-- [ ] D3 testler 3–4, emülatör, commit
+- [x] D3-a `canDeleteOrder` / `canDeleteCustomer` (D-e)
+- [x] D3-b `Kalıcı Olarak Sil` menüsü + onay/engel + `deleteOrder` / `deleteCustomer` (D-f)
+- [x] D3 testler 3–4, emülatör, commit
 - [ ] D4 Model No arayüzden kalkar, veri korunur (D-g), emülatör, commit
 - [ ] PM: denetim + release APK emülatörde §5

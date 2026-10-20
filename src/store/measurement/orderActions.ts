@@ -1,4 +1,5 @@
-import { signOrderContract } from '../../domain/contract';
+import { hasAnySignature, signOrderContract } from '../../domain/contract';
+import { canDeleteOrder } from '../../domain/deletion';
 import { isOrderLocked, nextOrderNumber, type Order, type OrderItem } from '../../domain/order';
 import { newId } from '../../lib/id';
 import { normalizeOptionalText } from '../../lib/text';
@@ -9,12 +10,39 @@ function isValidAmount(amount: number | null): boolean {
   return amount === null || Number.isFinite(amount);
 }
 
+/**
+ * Siparişleri store'dan çıkarır (silme, Teslim D-f). Silinen sipariş seçiliyse
+ * seçim ve türetilmiş oda listesi sıfırlanır; oda geçmişi de düşer.
+ */
+function removeOrders(
+  state: MeasurementStore,
+  ids: readonly string[]
+): Partial<MeasurementStore> {
+  const gone = new Set(ids);
+  const removedRoomIds = state.orders.filter((order) => gone.has(order.id)).flatMap((order) => order.rooms.map((room) => room.id));
+  const historyByRoom = { ...state.historyByRoom };
+  for (const roomId of removedRoomIds) delete historyByRoom[roomId];
+  const patch: Partial<MeasurementStore> = {
+    orders: state.orders.filter((order) => !gone.has(order.id)),
+    historyByRoom,
+  };
+  if (state.selectedOrderId !== null && gone.has(state.selectedOrderId)) {
+    patch.selectedOrderId = null;
+    patch.rooms = [];
+    patch.selectedRoomId = null;
+    patch.selectedWindowId = null;
+  }
+  return patch;
+}
+
 export function createOrderActions({ set, get }: StoreContext): Pick<
   MeasurementStore,
   | 'createOrder'
   | 'selectOrder'
   | 'archiveOrders'
   | 'unarchiveOrders'
+  | 'deleteOrder'
+  | 'deleteOrdersOfCustomer'
   | 'hydrateOrders'
   | 'setOrderDiscount'
   | 'setOrderDiscountPercent'
@@ -127,6 +155,21 @@ export function createOrderActions({ set, get }: StoreContext): Pick<
           orders: state.orders.map((order) => (shouldChange(order) ? { ...order, archivedAt: null } : order)),
         };
       }),
+
+    deleteOrder: (orderId) => {
+      const target = get().orders.find((order) => order.id === orderId);
+      if (target === undefined || !canDeleteOrder(target, target.contract).ok) return false;
+      set((state) => removeOrders(state, [orderId]));
+      return true;
+    },
+
+    deleteOrdersOfCustomer: (customerId) => {
+      const own = get().orders.filter((order) => order.customerId === customerId);
+      if (own.some((order) => hasAnySignature(order.contract))) return false;
+      if (own.length === 0) return true;
+      set((state) => removeOrders(state, own.map((order) => order.id)));
+      return true;
+    },
 
     setOrderDiscount: (orderId, amount) => {
       if (!isValidAmount(amount)) return;

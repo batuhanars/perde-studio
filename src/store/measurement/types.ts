@@ -354,6 +354,18 @@ export interface MeasurementStore {
    */
   unarchiveOrders: (ids: readonly string[]) => void;
   /**
+   * Siparişi kalıcı siler (Teslim D-f): store'dan ÇIKARIR; persister farkı
+   * siparişi ve bütün çocuk satırlarını tombstone yazar. Kuralı kendisi denetler
+   * (`canDeleteOrder`): arşivli ve imzasız değilse no-op, `false` döner.
+   */
+  deleteOrder: (orderId: string) => boolean;
+  /**
+   * Müşterinin bütün siparişlerini siler (müşteri silmenin parçası, D-f).
+   * Müşteri adına imzalı sipariş varsa hiçbirini silmez, `false` döner. Ekran
+   * bunu doğrudan çağırmaz; `deleteCustomer` çağırır.
+   */
+  deleteOrdersOfCustomer: (customerId: string) => boolean;
+  /**
    * Sipariş Özeti eylemleri (contract §4). Oda geçmişine (undo) GİRMEZ:
    * sipariş düzeyi, ham `set`. Bilinmeyen sipariş/kalem id'si ve değişmeyen
    * değer no-op'tur (referans aynı kalır, yazım üretmez). Tutar `null` =

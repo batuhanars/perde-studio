@@ -7,20 +7,21 @@ import { CustomerSearchBar } from '../customers/components/CustomerSearchBar';
 import { SearchResultsList } from '../customers/components/SearchResultsList';
 import { useArchiveSearch } from '../customers/useArchiveSearch';
 import { ScreenTopBar } from '../shell/ScreenTopBar';
+import { requestDeleteCustomer, requestDeleteOrder } from './deleteFlow';
 
 /** Arşivdeki kayıtlar açılmaz (kart/satır dokunulmaz); liste sözleşmesi bir işlev ister. */
 function ignore(): void {}
 
 const ARCHIVE_ACTIONS = {
-  customers: { onRestore: unarchiveCustomer },
-  orders: { onRestore: unarchiveOrder },
+  customers: { onRestore: unarchiveCustomer, onDelete: requestDeleteCustomer },
+  orders: { onRestore: unarchiveOrder, onDelete: requestDeleteOrder },
 };
 
 /**
  * Arşiv ekranı (Teslim D-c): arşivlenen müşteriler ve siparişler. Müşteriler
  * ekranının "Arşivdekiler" çipinin yerini aldı; metin araması ve tarih aralığı
  * çipi aynı (`searchArchive`, `view: 'archived'`), Tümü / Bu ay çipleri yok.
- * Sıra `archivedAt` azalan. Kayıtlar açılmaz; ⋮ menüsü "Arşivden Çıkar".
+ * Sıra `archivedAt` azalan. Kayıtlar açılmaz; ⋮ menüsü "Arşivden Çıkar" ve "Kalıcı Olarak Sil" (D-f).
  */
 export function ArchiveScreen() {
   const [searchQuery, setSearchQuery] = useState('');

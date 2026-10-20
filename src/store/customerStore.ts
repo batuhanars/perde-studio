@@ -44,6 +44,12 @@ interface CustomerStore {
   archiveCustomerRecord: (id: string, at: string) => boolean;
   /** Müşteriyi arşivden çıkarır (`archivedAt = null`, Arşiv Arama A-f). Yoksa `false`; zaten aktifse `true`, no-op. */
   unarchiveCustomerRecord: (id: string) => boolean;
+  /**
+   * Müşteri kaydını store'dan çıkarır (Teslim D-f; persister farkı tombstone yazar).
+   * Yalnız arşivli müşteri çıkar; siparişlere ve imza kuralına bakmak
+   * `deleteCustomer.ts`in işi, ekran bunu doğrudan çağırmaz. Yoksa ya da arşivli değilse `false`.
+   */
+  removeCustomerRecord: (id: string) => boolean;
 }
 
 export const useCustomerStore = create<CustomerStore>((set, get) => ({
@@ -107,6 +113,13 @@ export const useCustomerStore = create<CustomerStore>((set, get) => ({
     set((state) => ({
       customers: state.customers.map((customer) => (customer.id === id ? { ...customer, archivedAt: null } : customer)),
     }));
+    return true;
+  },
+
+  removeCustomerRecord: (id) => {
+    const target = get().customers.find((customer) => customer.id === id);
+    if (target === undefined || target.archivedAt === null) return false;
+    set((state) => ({ customers: state.customers.filter((customer) => customer.id !== id) }));
     return true;
   },
 }));

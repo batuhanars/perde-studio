@@ -84,6 +84,10 @@ function diffEntries(prev: readonly TableRowEntry[], next: readonly TableRowEntr
   return [...upserts, ...tombstones];
 }
 
+/**
+ * Müşteri farkı. Store'dan çıkan müşteri tombstone olur (Teslim D-f kalıcı silme:
+ * `deleteCustomer`); arşivleme satırı silmez, yalnız `archived_at` yazar.
+ */
 export function diffCustomers(prev: readonly Customer[], next: readonly Customer[]): RowOp[] {
   if (prev === next) return [];
   const toEntries = (customers: readonly Customer[]): TableRowEntry[] =>
@@ -93,7 +97,7 @@ export function diffCustomers(prev: readonly Customer[], next: readonly Customer
 
 /**
  * Katalog farkı (Fiyat contract §4c): kumaşlar, pile türleri ve tek satırlık
- * ayar. Silme yok (arşiv), yani tombstone üretilmez; ayar satırı her iki
+ * ayar. Silme yok (arşiv; kumaş, pile ve madde silinmez), yani tombstone üretilmez; ayar satırı her iki
  * tarafta da vardır. Persister bunu sipariş farkından ÖNCE yazar: katmanın
  * `fabric_id`si henüz yazılmamış bir kumaşa FK ile bağlanmasın.
  */
@@ -149,7 +153,7 @@ export function diffOrders(prev: readonly Order[], next: readonly Order[]): RowO
     if (before === order) continue;
     flattenChangedOrder(before, order, prevEntries, nextEntries);
   }
-  // Silinen sipariş: kendisi ve bütün torunları (hiçbiri `next`te yok).
+  // Silinen sipariş (Teslim D-f kalıcı silme dahil): kendisi ve bütün torunları (hiçbiri `next`te yok).
   for (const order of prev) {
     if (!nextIds.has(order.id)) flattenOrder(order, prevEntries);
   }
