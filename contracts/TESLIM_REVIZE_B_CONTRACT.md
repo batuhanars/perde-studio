@@ -1,4 +1,4 @@
-# Teslim Revizeleri B: Çift Tül, Tül Ölçüsü, Tülde Rüstik, Zincir Yönü, Siparişe Dahil — Contract
+# Teslim Revizeleri B: Çift Tül, Tül Ölçüsü, Rüstik Ürünü, Zincir Yönü, Siparişe Dahil — Contract
 
 **Tarih:** 2026-10-20 · **PM:** Opus · **Dev:** Sonnet
 **Kaynak:** 2026-10-20 teslim revizeleri (sahibi aktardı, perdeci isteği) ve iki gerçek sipariş kağıdı (sahibinin WhatsApp görselleri, PM analizi hafızada).
@@ -8,7 +8,7 @@
 **Sahibi kararları (2026-10-20):**
 - Bir pencereye **sınırsız tül** eklenebilir. Pencere başına tek tül kuralı (`hasTul`, §2a/2) kalkar.
 - Tülün ölçüsü pencereden gelir; perdeci değiştirebilir. **Yükseklik yalnız sol ve sağ yükseklik eşitse** gelir, değilse boş kalır, elle girilir.
-- **Tülde de rüstik** olur, fondaki gibi var/yok anahtarıyla.
+- ~~Tülde de rüstik, fondaki gibi var/yok anahtarıyla.~~ **Değişti (2026-10-20, sahibi onayı): rüstik ayrı bir ürün tipi `rustik`.** Rüstik perdenin değil pencerenin kornisi: tül de fon da aynı rüstiğe asılır. Pencere başına bir tane; ölçüsü uzunluk (ön değer pencere toplamı); fiyatı katalogdan metre fiyatıyla. Perdeci teslim günü rüstiğe fiyat giremediğini sordu; kağıtta da ayrı fiyat satırı (`Rüstik = Valens-Karaca-Antrasit 2850 TL × 7 mt`). Fondaki `hasRustik` anahtarı kalkar. Toplama ve kapama aksesuar kalemi olarak kalır.
 - Stor, plise ve jaluzide **zincir yönü**: Sol / Sağ. İsteğe bağlı.
 - Ürün başına **"Siparişe dahil"** anahtarı. Kapalı ürünün fiyatı görünür ama toplama girmez. Teklifte en altta "Bilgi için fiyat" bölümünde çıkar; föye ve sözleşmeye basılmaz.
 - Sağ panelde **en yeni ürün üstte** görünür.
@@ -20,9 +20,10 @@ Turlar sırayla: **B1** (veri + migration) → **B2** (çift tül + tül ölçü
 ## 1. Ne var, ne yok
 **Var:** B-a … B-h aşağıda.
 **Yok:**
-- Rüstiğin fiyatlandırılması (kağıtta ayrı satır; sahibine soruldu, cevap gelene kadar aksesuar kalemiyle girilir).
+- Katalogda ürün kategorisi (rüstik kumaşlarla aynı katalogda, marka · model · renk olarak durur; ayrım ileride).
+- Rüstik miktarında yuvarlama ya da pay (kağıttaki "7 mt" gibi yuvarlamayı perdeci elle yapar; kural 4).
 - Güneşlikte yükseklik ön değeri (yalnız tül istendi).
-- Yeni çizim: şerit, kıvrım, zincir işareti, soluk çizim (Tur C). Bu turun tek tuval değişikliği B-d'deki rüstik noktaları.
+- Yeni çizim: şerit, kıvrım, zincir işareti, soluk çizim (Tur C). Bu turun tek tuval değişikliği B-d'deki rüstik noktalarının yeri.
 - Özet ve PDF'te ürün sırasının değişmesi (panel sırası yalnız görünüm).
 - Arşiv/silme (Tur D).
 
@@ -31,17 +32,20 @@ Turlar sırayla: **B1** (veri + migration) → **B2** (çift tül + tül ölçü
 ### B1 · Veri
 
 **B-a. Migration v11: `product_layers` yeniden kurulur.** SQLite'ta CHECK değiştirilemediği için v3'teki desen kullanılır: `_new` tablosu kurulur, veriler kopyalanır, eski tablo silinir, yenisi yeniden adlandırılır, indeks yeniden kurulur. Değişiklikler:
-- `has_rustik` artık tül ve fon için dolu olur: `CHECK ((type IN ('tul', 'fon')) = (has_rustik IS NOT NULL))`. Kopyalamada mevcut tül satırları `has_rustik = 0` alır.
+- `type` CHECK'ine `'rustik'` eklenir.
+- **Rüstik dönüşümü:** `has_rustik = 1` olan (ve `deleted = 0`) en az bir fonu bulunan her pencereye **bir** rüstik satırı eklenir: yeni `id` SQL içinde **UUID v4 biçiminde** üretilir (uygulama `randomUUID` kullanıyor; `randomblob` ile 8-4-4-4-12 küçük harf, sürüm hanesi `4`, varyant hanesi `8`–`b`; biçimi bir testle doğrula), `type 'rustik'`, `sort_index` = penceredeki en büyük `sort_index + 1`, ölçü ve fiyat alanları `NULL`, `quantity_manual 0`, `included 1`, `updated_at` = migration anı. Pencerede iki rüstikli fon olsa da tek rüstik eklenir.
+- Dönüşümden sonra **`has_rustik` sütunu yeni tabloya taşınmaz**, ilgili iki CHECK de kalkar.
 - Yeni `chain_side TEXT CHECK (chain_side IN ('left', 'right'))` ve `CHECK (type IN ('stor', 'jaluzi', 'plise') OR chain_side IS NULL)`. Mevcut satırlar `NULL` alır.
 - Yeni `included INTEGER NOT NULL DEFAULT 1 CHECK (included IN (0, 1))`. Mevcut satırlar `1` alır.
 - Fiyat sütunları ve geri kalan bütün sütunlar ile CHECK'ler aynen taşınır. `deleted` satırları da taşınır.
 
 Tiplerde:
-- `TulLayer.hasRustik: boolean`
+- `ProductType`'a `'rustik'` eklenir (CLAUDE.md'deki esnaf terimi istisnası; CLAUDE.md'ye PM işler). Yeni `RustikLayer { id, type: 'rustik', width, pricing, note, included }`: yükseklik yok, `width` = uzunluk.
+- `FonLayer.hasRustik` kalkar.
 - `MechanicalLayer.chainSide: CurtainSide | null`
 - Bütün katmanlarda `included: boolean`. Bunu `ProductLayer`'ın her üyesine ayrı ayrı ekleme; ortak bir taban tipe koy.
 
-`rows.ts`, `loadAll`, persister ve yedek de güncellenir. `createTul` ve benzerleri `hasRustik: false`, `included: true`, `chainSide: null` ile doğar.
+`rows.ts`, `loadAll`, persister ve yedek de güncellenir. Yeni katmanlar `included: true`, mekanikler `chainSide: null` ile doğar.
 
 ### B2 · Tül ve panel
 
@@ -61,10 +65,14 @@ Tiplerde:
 - Çipe dokununca tuş takımı açılış değeri olarak geçerli değeri gösterir. Kaydet elle değer yazar; Sil `null` yapar, yani ölçü yeniden pencereden gelir.
 - Belge satırı (`docLine`) ve tuvaldeki tül ölçü yazısı geçerli genişliği ve yüksekliği basar. Fiyat yalnız genişliği kullanır; bu değişmez.
 
-**B-d. Tülde rüstik.**
-- Panelde tül satırına fondaki `Rüstik` anahtarı gelir (`ProductRow`; tül için "rüstik yalnız fonda" yorumu düzeltilir). `toggleRustik` eylemi tülü de kabul eder.
-- Belge etiketi `Tül · Rüstik` (ve `Tül 2 · Rüstik`).
-- Tuval: rüstikli tülün noktaları **pencere gövdesinin üst iki köşesinde**, fondaki rüstik noktasıyla aynı çap ve renkte çizilir (`productLayerGeometry` + `ProductLayerShapes`). Kağıtta da böyle. Pencerede hem rüstikli tül hem rüstikli fon varsa noktalar kendi yerlerinde çizilir, üst üste binme kabul edilir. Dev ekran görüntüsünü §6'ya koyar.
+**B-d. Rüstik ürünü.**
+- **Ekleme:** `PRODUCT_TYPES` sırası `Tül · Fon · Güneşlik · Rüstik · Stor · Jaluzi · Plise`, etiket `Rüstik`. Pencerede rüstik varsa seçicide `Rüstik` pasif (fon taraflarıyla aynı desen, `hasRustik(layers)` yardımcısı; eski `FonLayer.hasRustik` adıyla karışmasın diye adı `hasRustikLayer`).
+- **Ölçü:** panel satırında yalnız **uzunluk** çipi, etiketi `Uzunluk`. İsteğe bağlı, eksik ölçü sayımına girmez (`isMeasuredProduct` false). Ön değer tüldeki gibi pencerenin toplam genişliği: `effectiveWidth` rüstiği de kabul eder; panelde B-c'deki `pencereden` gösterimi aynen kullanılır.
+- **Fiyat:** birim `mt` (`quantityUnit`). Önerilen miktar `geçerli uzunluk / 100`; pay ve pile **yok** (pay kumaş payıdır). Fiyat penceresinde pile bölümü yok. Kumaş seçimi bölümünün başlığı `1 · Rüstik`, düğme `+ Yeni Rüstik` (aynı `FabricFormBox`, `allowedUnits: ['mt']`). `sameQuantityInputs` rüstikte geçerli uzunluğu karşılaştırır. Dosya başındaki formül yorumu güncellenir.
+- **Fondan kalkan:** `ProductRow`'daki fon `Rüstik` anahtarı, `toggleRustik` eylemi, belge etiketindeki `Sol Fon · Rüstik` eki.
+- **Belge ve özet satırı:** etiket `Rüstik`, kumaş sütunu katalog adı, genişlik sütunu uzunluk, yükseklik `—`, miktar `mt`.
+- **Tuval:** rüstik noktaları artık rüstik ürününden çizilir: **pencere gövdesinin üst iki köşesinde**, bugünkü rüstik noktasıyla aynı çap ve renkte (`productLayerGeometry` + `ProductLayerShapes`). Kağıtta da böyle. Fonun üst köşelerine çizilen eski noktalar kalkar. Rüstik başka bir şekil çizmez; panelde ve tuval etiketinde `Rüstik` yazar.
+- `included` rüstikte de geçerlidir (B-g).
 
 **B-e. Panelde en yeni üstte.** Sağ panelin "Perdeler" listesi `productLayers`'ı **ters sırayla** çizer. Saklanan sıra, `sort_index`, numaralar (`Tül 1` eski olandır), tuvaldeki soldan sağa mekanik sırası, özet ve PDF değişmez. Yeni eklenen ürün panelin en üstünde görünür. Liste kaydırılıyorsa en üste kaydırılır.
 
@@ -97,19 +105,20 @@ Tiplerde:
 - **Pencere çizimi (PDF):** bu turda dahil olmayan mekanik çizimdeki adlardan çıkarılır (teklifte de föyde de). Tur C bunu soluk çizimle değiştirecek.
 
 ## 3. Testler (zorunlu)
-1. **Migration v11:** v10 veritabanında fon (rüstikli), tül, güneşlik ve stor satırları + fiyat sütunları dolu. v11 sonrası değerler aynı; tül `hasRustik false`, stor `chainSide null`, hepsi `included true`. CHECK'ler: tülde `has_rustik NULL` reddedilir, storda `has_rustik` dolu reddedilir, fonda `chain_side` dolu reddedilir. v9 yedeği v11'e geri yüklenir.
+1. **Migration v11:** v10 veritabanında: pencere A'da iki rüstikli fon + tül, pencere B'de rüstiksiz fon, pencere C'de silinmiş (`deleted 1`) rüstikli fon; ayrıca güneşlik ve stor, fiyat sütunları dolu. v11 sonrası: eski satırların değerleri aynı; A'da **tek** rüstik satırı (son sırada, ölçü/fiyat boş); B ve C'de rüstik yok; `has_rustik` sütunu yok; stor `chainSide null`; hepsi `included true`. CHECK: fonda `chain_side` dolu reddedilir. v9 ve v10 yedekleri v11'e geri yüklenir.
 2. **Çift tül:** iki tül eklenir → `Tül 1` / `Tül 2`. Birini silince kalan `Tül`. Her birinin fiyatı ayrı, liste toplamı ikisinin toplamı.
 3. **`effectiveTulHeight`:** sol = sağ = 250 → 250; 250 / 251 → `null`; biri `null` → `null`; elle 240 → 240. Pencere ölçüsü değişince ön değer izler; elle değer izlemez.
-4. **Rüstik:** tülde aç/kapa, kalıcılık, belge etiketi `Tül · Rüstik`.
+4. **Rüstik:** pencere başına tek (ikincisi eklenemez); uzunluk boşken pencere toplamı, elle değer izlemez; önerilen miktar `uzunluk / 100` mt, pile/pay yok; birim fiyatla toplam; eksik ölçü sayımına girmez; belge satırı `Rüstik` + uzunluk; fon etiketinde `· Rüstik` yok.
 5. **Zincir:** seç, aynı seçeneğe dokununca kaldır, kilitliyken yazmaz, belge etiketinde `Zincir Sağ`, eksik sayımı değişmez.
 6. **Dahil değil:** fiyatı dolu stor kapatılır → liste toplamı düşer, "fiyatı eksik" sayımı düşer, eksik ölçü sayımı düşer. Föy ve sözleşme görüntüsünde yok. Teklifte ana bölümde yok, bilgi bölümünde var. Özet modelinde ayrı grupta. Yalnız dahil olmayan ürünü olan pencere ve oda föyde yok. Kilitliyken anahtar yazmaz.
 7. **Panel sırası:** görünüm sırası ters, saklanan sıra ve etiket numaraları aynı.
 
 ## 4. Emülatör
 Scratchpad'e `rb-` önekli ekran görüntüleri:
-- Eski sürümle (A sonrası APK) bir sipariş kurulur: rüstikli fon, tül, fiyatlı stor. Yeni APK üstüne kurulur, değerler aynı.
+- Eski sürümle (A sonrası APK) bir sipariş kurulur: rüstikli fon, tül, fiyatlı stor. Yeni APK üstüne kurulur, değerler aynı; pencerede `Rüstik` ürünü belirmiş, noktalar pencerenin üst köşelerinde.
+- Rüstik: katalogdan `+ Yeni Rüstik` ile "Valens · Karaca · Antrasit" (mt) ekle, birim fiyat 2850 → uzunluk 364 iken önerilen 3,64 mt; elle 7 → tutar 19.950 ₺. İkinci rüstik eklenemiyor.
 - Pencere sol = sağ = 250. Tül ekle → çipte soluk `250`, altında `pencereden`. Sağ yüksekliği 251 yap → `?`. Elle 245 gir → 245, artık izlemez. Sil → yeniden pencereden.
-- İkinci tül → panelde en üstte `Tül 2`, altında `Tül 1`. Rüstik aç → tuvalde üst köşelerde noktalar.
+- İkinci tül → panelde en üstte `Tül 2`, altında `Tül 1`.
 - Stor: Zincir Sağ → teklif ve föy satırında `Zincir Sağ`.
 - Stor: Siparişe dahil kapalı → özette ayrı kart, toplam düşer. Teklifte en altta bilgi bölümü, föyde yok. Kilitle → anahtar değişmiyor.
 - Dar pencere (`wm size`): mekanik satırı ve özet kartı taşmıyor.
@@ -119,4 +128,4 @@ Tablet perdecide; doğrulama **emülatörde, release APK ile**. Eski APK + veri 
 
 ## 6. Açık sorular: dev karar VERMEZ
 (Dev buraya yazar.)
-- PM, sahibine sordu (2026-10-20): rüstik kağıtta ayrı fiyat satırı (`Rüstik = Valens-Karaca-Antrasit 2850 TL × 7 mt`). Fiyatlı bir ürün mü olmalı, aksesuar kalemi yeterli mi? Cevaba göre ayrı tur.
+- ~~Rüstik fiyatlı ürün mü?~~ Cevaplandı (2026-10-20): evet, B-d.
