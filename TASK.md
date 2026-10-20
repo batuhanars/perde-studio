@@ -2374,7 +2374,7 @@ Contract: `contracts/TESLIM_REVIZE_A_CONTRACT.md`. Tablet perdecide, gerçek ver
 
 - [ ] A1-a migration v10 `orders.discount_percent`, `rows.ts`/`loadAll`/persister/yedek (A-a)
 - [ ] A1-b `orderMoney` yüzde hesabı + `discountDisplay` (A-b, A-c)
-- [ ] A1-c `setOrderDiscountPercent` + MoneyCard keypad `%` + `max` (A-d)
+- [ ] A1-c `setOrderDiscountPercent` + MoneyCard keypad `%` + `max` + canlı TL karşılığı `hint` (A-d)
 - [ ] A1 testler 1–4, emülatör, commit
 - [ ] A2-a sipariş notu teklif + föy HTML'inde (A-e)
 - [ ] A2-b `fileNamePart` + üç belge adı + yazdır yolu `uri` ile (A-f)

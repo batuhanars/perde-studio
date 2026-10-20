@@ -40,6 +40,7 @@ Turlar sırayla: **A1** (iskonto %) → **A2** (belge: not + dosya adı + hediye
 
 **A-d. Giriş.** Store eylemi `setOrderDiscountPercent(orderId, percent | null)` olur. Yüzdeyi yazar ve `discount`'u `null` yapar. Eski tutarlı bir sipariş yüzdeye bu yoldan geçer. `null` verilirse (keypad'de Sil) iki alan da boşalır. Kilit koruması bugünkü `setOrderDiscount` ile aynı. Değer değişmiyorsa no-op. `setOrderDiscount` UI'dan kalkar; testlerde kullanılmıyorsa silinir.
 `MoneyCard` keypad'i: alan etiketi `İskonto (%)`, açılış değeri `discountPercent` (eski tutarlı siparişte boş açılır). Keypad'e isteğe bağlı bir `max` prop'u eklenir. Değer `max`'ı aşarsa Kaydet değeri yazmaz, keypad'de kehribar renkte "En fazla %100" yazar; kehribarı mevcut uyarı renginden al. Negatif değer girilemez (keypad'de eksi tuşu yok; varsa §6'ya yaz).
+Keypad, yazılan yüzdenin TL karşılığını **canlı** gösterir: alanın altında `= −1.250,00 ₺ · Anlaşılan 10.250,00 ₺` (hesap A-b ile aynı fonksiyondan; liste toplamı 0 iken gösterilmez). Keypad'e isteğe bağlı bir `hint?(value: number | null) => string | null` prop'u eklenir; kapora alanı bunu kullanmaz. *Gerekçe (2026-10-20):* kağıtta toplam pazarlıkla yuvarlanıyor (139.549 → 110.000). Sahibi "yalnız yüzde" kararını korudu; canlı karşılık, perdecinin hedef tutara yüzdeyle yaklaşmasını kolaylaştırır.
 
 ### A2 · Belgeler
 
