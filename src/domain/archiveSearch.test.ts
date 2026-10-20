@@ -17,8 +17,8 @@ const NOW = new Date(2026, 9, 13, 12, 0, 0);
 
 function layer(id: string, type: 'tul' | 'guneslik' | 'fon', fabricId: string | null = null): ProductLayer {
   const pricing = { fabricId, pleatTypeId: null, quantity: null, quantityManual: false, unitPrice: null };
-  if (type === 'fon') return { id, type, width: null, height: null, pricing, note: null, side: 'left' } as ProductLayer;
-  return { id, type, width: null, height: null, pricing, note: null } as ProductLayer;
+  if (type === 'fon') return { id, type, width: null, height: null, pricing, note: null, included: true, side: 'left' } as ProductLayer;
+  return { id, type, width: null, height: null, pricing, note: null, included: true } as ProductLayer;
 }
 
 function win(id: string, layers: ProductLayer[]): Window {
