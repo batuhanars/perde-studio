@@ -4,7 +4,7 @@ import { parseNum } from './measurement';
 import type { Order, OrderItem } from './order';
 import { missingSummaryText, roomMissing } from './missing';
 import { formatMoney, lineTotal, quantityUnit } from './pricing';
-import { productLayerLabels } from './product';
+import { chainSuffix, productLayerLabels } from './product';
 import type { FabricUnit, ProductLayer, ProductType, QuantityUnit } from './types';
 
 /**
@@ -92,7 +92,7 @@ export function orderSummaryRows(
     for (const win of room.windows) {
       const labels = productLayerLabels(win.productLayers);
       win.productLayers.forEach((layer, index) => {
-        rows.push(summaryRow(layer, labels[index], fabrics, pleatTypes));
+        rows.push(summaryRow(layer, `${labels[index]}${chainSuffix(layer)}`, fabrics, pleatTypes));
       });
     }
     if (rows.length === 0) continue;

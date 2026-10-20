@@ -4,7 +4,7 @@ import type { Rect } from '../../../components/shared/keypadPosition';
 import { AppText } from '../../../components/ui/AppText';
 import { fabricLabel, type Fabric, type PleatType } from '../../../domain/catalog';
 import { pricingAmountLine, quantityUnit } from '../../../domain/pricing';
-import type { ProductLayer, Window } from '../../../domain/types';
+import type { CurtainSide, ProductLayer, Window } from '../../../domain/types';
 import { useCatalogStore } from '../../../store/catalogStore';
 import { glassOrdinal, hasMultipleGlasses, isMechanicalLayer, productLayerLabels, productPanelOrder, productSizeChips } from '../../../domain/product';
 import { useReadOnly } from '../readOnlyContext';
@@ -26,6 +26,7 @@ interface ProductsSectionProps {
   onOpenProductNote: (layerId: string) => void;
   onChangeGlass: (layerId: string) => void;
   onRemoveLayer: (layerId: string) => void;
+  onSetChainSide: (layerId: string, side: CurtainSide | null) => void;
   /** Satırdaki fiyat satırına dokununca "Kumaş ve Fiyat" penceresi (§5e). */
   onOpenPricing: (layerId: string) => void;
 }
@@ -54,6 +55,7 @@ export function ProductsSection({
   onOpenProductNote,
   onChangeGlass,
   onRemoveLayer,
+  onSetChainSide,
   onOpenPricing,
 }: ProductsSectionProps) {
   const readOnly = useReadOnly();
@@ -98,6 +100,7 @@ export function ProductsSection({
             onRemove={() => onRemoveLayer(layer.id)}
             pricing={pricingRowModel(layer, fabrics, pleatTypes)}
             onOpenPricing={() => onOpenPricing(layer.id)}
+            onSetChainSide={(side) => onSetChainSide(layer.id, side)}
           />
         ))}
     </View>

@@ -16,6 +16,7 @@ import {
 import { pdfFileName } from '../lib/fileName';
 import { formatMoney, formatMoneyAmount, formatQuantity, formatQuantityNumber } from './pricing';
 import {
+  chainSuffix,
   effectiveTulHeight,
   effectiveWidth,
   glassOrdinal,
@@ -186,13 +187,14 @@ function measure(value: number | null, optional: boolean): DocMeasure {
   return { text: formatMeasurement(value), missing: false };
 }
 
-/** Satırın "Tür" etiketi: (çok camlı pencerede) mekaniğin camı eklenir. */
+/** Satırın "Tür" etiketi: (çok camlı pencerede) mekaniğin camı, sonra zincir yönü eklenir ("Stor 1 · Cam 2 · Zincir Sağ", B-f). */
 function lineLabel(layer: ProductLayer, base: string, win: Pick<Window, 'widthSegments'>): string {
+  let label = base;
   if (isMechanicalLayer(layer) && layer.segmentId !== null && hasMultipleGlasses(win.widthSegments)) {
     const ordinal = glassOrdinal(win.widthSegments, layer.segmentId);
-    if (ordinal !== null) return `${base} · Cam ${ordinal}`;
+    if (ordinal !== null) label = `${label} · Cam ${ordinal}`;
   }
-  return base;
+  return `${label}${chainSuffix(layer)}`;
 }
 
 function docLine(layer: ProductLayer, row: SummaryRow, win: Pick<Window, 'widthSegments' | 'leftHeight' | 'rightHeight'>): DocLine {

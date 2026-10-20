@@ -252,3 +252,37 @@ describe('setOrderNote (Sipariş Başlığı H-a; Model No eylemi Teslim D-g ile
     expect(order().note).toBe('baska');
   });
 });
+
+describe('zincir yönü (Teslim Revize B-f)', () => {
+  const stor = () => win().productLayers.find((layer) => layer.type === 'stor')!;
+
+  it('seç, aynı seçeneğe dokununca kaldır; aynı değer no-op; tülde yazmaz; eksik sayımı değişmez', () => {
+    ms().addMechanical(win().id, 'stor');
+    const roomId = room().id;
+    expect(stor()).toMatchObject({ chainSide: null });
+
+    ms().setLayerChainSide(win().id, stor().id, 'right');
+    expect(stor()).toMatchObject({ chainSide: 'right' });
+    const depth = ms().historyByRoom[roomId].past.length;
+
+    ms().setLayerChainSide(win().id, stor().id, 'right'); // aynı değer
+    expect(ms().historyByRoom[roomId].past.length).toBe(depth);
+
+    const tul = win().productLayers[0];
+    const before = ms().orders;
+    ms().setLayerChainSide(win().id, tul.id, 'left'); // mekanik değil
+    expect(ms().orders).toBe(before);
+
+    ms().setLayerChainSide(win().id, stor().id, null); // seçimi kaldır
+    expect(stor()).toMatchObject({ chainSide: null });
+  });
+
+  it('kilitliyken yazmaz', () => {
+    ms().addMechanical(win().id, 'stor');
+    ms().lockOrder(orderId, T0);
+    const before = snapshot();
+    ms().setLayerChainSide(win().id, stor().id, 'left');
+    expect(snapshot()).toEqual(before);
+    expect(stor()).toMatchObject({ chainSide: null });
+  });
+});

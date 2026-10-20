@@ -1,7 +1,8 @@
 import type { Fabric, PleatType, ShopSettings } from './catalog';
 import { buildOrderDocument, documentFileName, type OrderDocumentInput } from './document';
 import type { Order } from './order';
-import { orderMoney } from './orderSummary';
+import { orderMoney, orderSummaryRows } from './orderSummary';
+import { windowMissing } from './missing';
 import { formatMoney } from './pricing';
 import { createRustik, createTul } from './product';
 import type { ProductLayer, Room, WidthSegment, Window } from './types';
@@ -297,5 +298,31 @@ describe('rüstik ve tül ölçüsü satırları (Teslim Revize B)', () => {
     input.order.rooms[0].windows[0].rightHeight = 251;
     const line = buildOrderDocument(input, 'quote').rooms[0].windows[0].lines[0];
     expect(line.height).toEqual({ text: '—', missing: false });
+  });
+});
+
+describe('zincir yönü etiketi (Teslim Revize B-f)', () => {
+  const room = (layers: ProductLayer[], segs: WidthSegment[]): Room[] => [
+    { id: 'r1', sortIndex: 0, name: 'Salon', windows: [win('w1', 0, layers, segs)] },
+  ];
+  const glass2 = [seg('g1', 0, 'glass', 100), seg('g2', 1, 'glass', 100)];
+
+  it('teklif ve föyde "Stor 1 · Cam 2 · Zincir Sağ"; zincirsiz stor ek almaz', () => {
+    const a = { ...stor('s1', 'g1'), chainSide: 'right' as const };
+    const b = stor('s2', 'g2');
+    const input = build({ rooms: room([a, b], glass2) });
+    for (const kind of ['quote', 'production'] as const) {
+      const labels = buildOrderDocument(input, kind).rooms[0].windows[0].lines.map((line) => line.label);
+      expect(labels).toEqual(['Stor 1 · Cam 1 · Zincir Sağ', 'Stor 2 · Cam 2']);
+    }
+  });
+
+  it('özet satırında da aynı ek; eksik ölçü sayımı değişmez', () => {
+    const a = { ...stor('s1', 'g1'), chainSide: 'left' as const };
+    const input = build({ rooms: room([a], glass2) });
+    const rows = orderSummaryRows(input.order, [], []);
+    expect(rows[0].rows[0].label).toBe('Stor 1 · Zincir Sol');
+    const without = { ...a, chainSide: null };
+    expect(windowMissing(win('w1', 0, [a], glass2))).toEqual(windowMissing(win('w1', 0, [without], glass2)));
   });
 });

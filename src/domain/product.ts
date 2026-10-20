@@ -326,6 +326,17 @@ export function productPanelOrder(layers: readonly ProductLayer[]): { layer: Pro
   return layers.map((layer, index) => ({ layer, index })).reverse();
 }
 
+/** Zincir yönünün kullanıcıya görünen adı (B-f). */
+export const CHAIN_SIDE_LABELS: Record<CurtainSide, string> = { left: 'Sol', right: 'Sağ' };
+
+/**
+ * Belge ve özet satır etiketinin zincir eki (B-f): " · Zincir Sağ"; zincir
+ * yönü yoksa (ya da mekanik değilse) boş metin. Etiketin sonuna eklenir.
+ */
+export function chainSuffix(layer: ProductLayer): string {
+  return isMechanicalLayer(layer) && layer.chainSide !== null ? ` · Zincir ${CHAIN_SIDE_LABELS[layer.chainSide]}` : '';
+}
+
 /** Panel satırındaki salt okunur ölçü: "G × Y"; boş ölçü `?`. Tül, güneşlik ve rüstiğin ölçüsü ayrı çipte, `null`. */
 export function productSizeText(layer: ProductLayer): string | null {
   if (!isMeasuredProduct(layer)) return null;

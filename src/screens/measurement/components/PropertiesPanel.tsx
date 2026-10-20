@@ -52,6 +52,7 @@ export function PropertiesPanel() {
   const addMechanicalToEmptyGlasses = useMeasurementStore((state) => state.addMechanicalToEmptyGlasses);
   const setMechanicalSegment = useMeasurementStore((state) => state.setMechanicalSegment);
   const setProductSize = useMeasurementStore((state) => state.setProductSize);
+  const setLayerChainSide = useMeasurementStore((state) => state.setLayerChainSide);
   const openNote = useMeasurementStore((state) => state.openNote);
   const commitEditingRoomName = useMeasurementStore((state) => state.commitEditingRoomName);
   const removeProductLayer = useMeasurementStore((state) => state.removeProductLayer);
@@ -177,6 +178,7 @@ export function PropertiesPanel() {
           onOpenProductNote={(layerId) => openNote(selectedWindow.id, { kind: 'product', layerId })}
           onChangeGlass={(layerId) => setGlassPickerFor({ windowId: selectedWindow.id, layerId })}
           onRemoveLayer={(layerId) => removeProductLayer(selectedWindow.id, layerId)}
+          onSetChainSide={(layerId, side) => setLayerChainSide(selectedWindow.id, layerId, side)}
           onOpenPricing={setPricingLayerId}
         />
         </View>

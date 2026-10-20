@@ -304,6 +304,12 @@ export interface MeasurementStore {
    */
   setProductSize: (windowId: string, layerId: string, axis: 'width' | 'height', value: Measurement) => void;
   /**
+   * Stor / jaluzi / plise zincir yönünü yazar (Teslim Revize B-f): `left` / `right`,
+   * `null` seçimi kaldırır. Mekanik olmayan katman ve değişmeyen değer sessizce yok
+   * sayılır (geçmişe girmez); kilitli siparişte yazmaz.
+   */
+  setLayerChainSide: (windowId: string, layerId: string, side: CurtainSide | null) => void;
+  /**
    * Pencereye, parçaya ya da ürüne not yazar (§3h). Normalizasyon BURADA
    * (`normalizeOptionalText`): boş ya da yalnız boşluk `null` olur, `""`
    * saklanmaz — çağıran taraf düşünmez. Değişmeyen metin (ya da hedef

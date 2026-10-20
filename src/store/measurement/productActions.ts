@@ -11,7 +11,7 @@ import {
   nextMechanicalSegmentId,
 } from '../../domain/product';
 import { quantityUnit, suggestedQuantity } from '../../domain/pricing';
-import type { Pricing, ProductLayer, Room } from '../../domain/types';
+import type { CurtainSide, Pricing, ProductLayer, Room } from '../../domain/types';
 import { preserveIdentity } from '../../lib/arrays';
 import { normalizeOptionalText } from '../../lib/text';
 import { useCatalogStore } from '../catalogStore';
@@ -58,6 +58,7 @@ export function createProductActions({ set, mutate }: StoreContext): Pick<
   | 'addMechanicalToEmptyGlasses'
   | 'setMechanicalSegment'
   | 'setProductSize'
+  | 'setLayerChainSide'
   | 'removeProductLayer'
   | 'setNote'
   | 'openNote'
@@ -240,6 +241,21 @@ export function createProductActions({ set, mutate }: StoreContext): Pick<
               })
             ),
             windowId
+          )
+        ),
+      })),
+
+    // Zincir yönü (B-f): yalnız mekanikte; aynı değer no-op (geçmişe girmez). Kilit koruması `mutate`te.
+    setLayerChainSide: (windowId, layerId, side: CurtainSide | null) =>
+      mutate((state) => ({
+        orders: updateSelectedOrderRooms(state.orders, state.selectedOrderId, (rooms) =>
+          updateWindowProductLayers(rooms, windowId, (layers) =>
+            preserveIdentity(
+              layers,
+              layers.map((layer) =>
+                layer.id === layerId && isMechanicalLayer(layer) && layer.chainSide !== side ? { ...layer, chainSide: side } : layer
+              )
+            )
           )
         ),
       })),

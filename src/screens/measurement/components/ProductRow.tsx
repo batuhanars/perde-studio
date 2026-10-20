@@ -4,8 +4,8 @@ import { Pressable, View } from 'react-native';
 import type { Rect } from '../../../components/shared/keypadPosition';
 import { AppText } from '../../../components/ui/AppText';
 import { MaterialIcons } from '../../../components/ui/Icon';
-import type { SizeChipValue } from '../../../domain/product';
-import type { ProductLayer, ProductType } from '../../../domain/types';
+import { CHAIN_SIDE_LABELS, isMechanicalLayer, type SizeChipValue } from '../../../domain/product';
+import type { CurtainSide, ProductLayer, ProductType } from '../../../domain/types';
 import { TOUCH } from '../../../theme/layout';
 import { useReadOnly } from '../readOnlyContext';
 import { MeasurementChip } from './MeasurementChip';
@@ -59,6 +59,8 @@ interface ProductRowProps {
   /** Kumaş adı (seçiliyse) ve ikinci satır metni (`pricingAmountLine`); "Kumaş ve Fiyat" penceresini açar (§5e). */
   pricing: { fabricName: string | null; amountLine: string };
   onOpenPricing: () => void;
+  /** Mekanikte zincir yönü seçimi (B-f); seçili olana tekrar dokunmak `null` yazar. Mekanik değilse kullanılmaz. */
+  onSetChainSide: (side: CurtainSide | null) => void;
 }
 
 /**
@@ -70,7 +72,7 @@ interface ProductRowProps {
  * girilmemişse pencereden gelen değer soluk görünür (`pencereden`). Rüstikte
  * tek çip, etiketi `Uzunluk` (B-d).
  */
-export function ProductRow({ layer, label, editingAxis, onSelectSize, sizes, onOpenNote, positionText, onChangeGlass, onRemove, pricing, onOpenPricing }: ProductRowProps) {
+export function ProductRow({ layer, label, editingAxis, onSelectSize, sizes, onOpenNote, positionText, onChangeGlass, onRemove, pricing, onOpenPricing, onSetChainSide }: ProductRowProps) {
   // `measureInWindow` çipin KENDİ ekran konumunu verir; tuş takımı oradan konumlanır.
   // Tülün ölçüsü isteğe bağlı: boşken kehribar değil nötr (§3g-4/1).
   const readOnly = useReadOnly();
@@ -166,6 +168,38 @@ export function ProductRow({ layer, label, editingAxis, onSelectSize, sizes, onO
         )}
       </View>
 
+
+      {/* Zincir yönü (B-f): isteğe bağlı, eksik ölçü sayılmaz. Dar satırda sarar (flex-wrap). */}
+      {isMechanicalLayer(layer) && (
+        <View className="flex-row flex-wrap items-center gap-2 pr-1.5">
+          <AppText variant="body" className="font-sans-semibold text-[14px] text-text-secondary">
+            Zincir
+          </AppText>
+          {(['left', 'right'] as const).map((side) => {
+            const on = layer.chainSide === side;
+            return (
+              <Pressable
+                key={side}
+                onPress={() => onSetChainSide(on ? null : side)}
+                disabled={readOnly}
+                accessibilityRole="button"
+                accessibilityLabel={`${label}, zincir ${CHAIN_SIDE_LABELS[side]}`}
+                accessibilityState={{ selected: on }}
+                className={
+                  on
+                    ? 'items-center justify-center rounded-[10px] bg-primary px-4'
+                    : 'items-center justify-center rounded-[10px] border border-line-soft bg-surface-alt px-4'
+                }
+                style={{ minHeight: TOUCH.rowMin - 4, minWidth: 64 }}
+              >
+                <AppText variant="body" className={on ? 'font-sans-bold text-[14px] text-white' : 'font-sans-bold text-[14px] text-text-secondary'}>
+                  {CHAIN_SIDE_LABELS[side]}
+                </AppText>
+              </Pressable>
+            );
+          })}
+        </View>
+      )}
 
       {/* Salt okunur (kilitli sipariş): "Kumaş ve fiyat" penceresi hiç açılmaz (daha az kod, L2 kararı).
           Seçili kumaş satırı yalnız gösterilir, boş düğme hiç çizilmez. */}
