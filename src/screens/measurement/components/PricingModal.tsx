@@ -42,6 +42,7 @@ import {
   TOUCH,
 } from '../../../theme/layout';
 import { FabricFormBox } from '../../catalog/FabricFormBox';
+import { PleatTypeFormBox } from '../../settings/PleatTypeFormBox';
 
 interface PricingModalProps {
   /** `null` iken kapalı. Katman her render'da `win`den okunur: değişiklikler anında görünür. */
@@ -114,13 +115,15 @@ function PricingModalBody({
   const unit = quantityUnit(layer.type);
   const fabricUnit: FabricUnit = unit;
   const selectedFabric = fabrics.find((candidate) => candidate.id === layer.pricing.fabricId) ?? null;
-  const hasPleat = layer.type === 'tul' || layer.type === 'fon';
+  // Pile: tül, fon ve güneşlikte (A-h); güneşlikte isteğe bağlı.
+  const hasPleat = layer.type === 'tul' || layer.type === 'fon' || layer.type === 'guneslik';
   const activePleats = pleatTypes.filter((pleat) => pleat.archivedAt === null);
 
   const [query, setQuery] = useState('');
   const [brand, setBrand] = useState<string | null>(selectedFabric?.brand ?? null);
   const [model, setModel] = useState<string | null>(selectedFabric?.model ?? null);
   const [formOpen, setFormOpen] = useState(false);
+  const [pleatFormOpen, setPleatFormOpen] = useState(false);
   const [keypad, setKeypad] = useState<KeypadField | null>(null);
   const quantityRef = useRef<View>(null);
   const priceRef = useRef<View>(null);
@@ -263,14 +266,10 @@ function PricingModalBody({
       {hasPleat && (
         <>
           <AppText variant="label" className={SECTION_TITLE_CLASS}>
-            2 · Pile
+            {layer.type === 'guneslik' ? '2 · Pile (isteğe bağlı)' : '2 · Pile'}
           </AppText>
-          <View className={`${CARD_CLASS} p-3.5`}>
-            {activePleats.length === 0 ? (
-              <AppText variant="subtitle" className="text-[14.5px]">
-                Ayarlar'da pile türü yok.
-              </AppText>
-            ) : (
+          <View className={`${CARD_CLASS} gap-2.5 p-3.5`}>
+            {activePleats.length > 0 && (
               <View className="flex-row flex-wrap gap-2">
                 {activePleats.map((pleat) => {
                   const on = pleat.id === layer.pricing.pleatTypeId;
@@ -299,6 +298,16 @@ function PricingModalBody({
                 })}
               </View>
             )}
+            <Pressable
+              onPress={() => setPleatFormOpen(true)}
+              accessibilityLabel="Yeni Pile"
+              className="items-center justify-center rounded-xl border-[1.5px] border-dashed border-add-border bg-add-bg"
+              style={{ height: TOUCH.buttonMin }}
+            >
+              <AppText variant="body" className="font-sans-bold text-base text-primary">
+                + Yeni Pile
+              </AppText>
+            </Pressable>
           </View>
         </>
       )}
@@ -435,6 +444,13 @@ function PricingModalBody({
           const created = useCatalogStore.getState().fabrics.find((candidate) => candidate.id === fabricId);
           if (created !== undefined) selectFabric(created);
         }}
+      />
+
+      <PleatTypeFormBox
+        visible={pleatFormOpen}
+        pleat={null}
+        onClose={() => setPleatFormOpen(false)}
+        onSaved={(pleatTypeId) => setLayerPleat(win.id, layer.id, pleatTypeId)}
       />
 
       {keypad !== null && (

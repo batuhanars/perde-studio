@@ -274,6 +274,39 @@ describe('ürün satırı ve pencere özet metinleri (§5e)', () => {
   });
 });
 
+describe('güneşlikte pile (Teslim Revize A-h)', () => {
+  const guneslik = (pleatTypeId: string | null, extra: object = {}) => ({
+    ...createGuneslik(),
+    width: 370,
+    pricing: { ...emptyPricing(), pleatTypeId, ...extra },
+  });
+
+  it('pilesiz güneşlik miktarı eskisiyle aynı; pile seçilince katsayılı', () => {
+    expect(suggestedQuantity(guneslik(null), windowOf([100]), PLEATS, ALLOWANCE_20)).toBeCloseTo(3.9, 10);
+    expect(suggestedQuantity(guneslik('p3'), windowOf([100]), PLEATS, ALLOWANCE_20)).toBeCloseTo(11.3, 10);
+  });
+
+  it('pile hiçbir zaman eksik sayılmaz; formül metni katsayıyı gösterir', () => {
+    expect(suggestedQuantityMissing(guneslik(null), windowOf([100]), PLEATS, ALLOWANCE_20)).toBeNull();
+    expect(quantityFormula(guneslik('p3'), windowOf([100]), PLEATS, ALLOWANCE_20)).toBe(
+      "370 cm × 3 (3'lü) + 20 cm pay = 11,30 mt"
+    );
+    expect(quantityFormula(guneslik(null), windowOf([100]), PLEATS, ALLOWANCE_20)).toBe('370 cm + 20 cm pay = 3,90 mt');
+  });
+
+  it('pile değişince otomatik miktar yenilenir; elle girilmiş miktar korunur', () => {
+    const auto = guneslik(null, { quantity: 3.9 });
+    const before = windowOf([100], [auto]);
+    const after = windowOf([100], [{ ...auto, pricing: { ...auto.pricing, pleatTypeId: 'p3' } }]);
+    expect(recomputeAutoQuantities(before, after, PLEATS, ALLOWANCE_20).productLayers[0].pricing.quantity).toBeCloseTo(11.3, 10);
+
+    const manual = guneslik(null, { quantity: 5, quantityManual: true });
+    const beforeManual = windowOf([100], [manual]);
+    const afterManual = windowOf([100], [{ ...manual, pricing: { ...manual.pricing, pleatTypeId: 'p3' } }]);
+    expect(recomputeAutoQuantities(beforeManual, afterManual, PLEATS, ALLOWANCE_20).productLayers[0].pricing.quantity).toBe(5);
+  });
+});
+
 describe('quantityFormula (P3c/C1)', () => {
   it('tül: genişlik × katsayı (pile adı) + pay = sonuç', () => {
     expect(quantityFormula(tulWith(null, 'p3'), windowOf([317]), PLEATS, ALLOWANCE_20)).toBe(

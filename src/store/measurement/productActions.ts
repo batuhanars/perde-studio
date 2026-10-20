@@ -121,7 +121,7 @@ export function createProductActions({ set, mutate }: StoreContext): Pick<
       mutate((state) => ({
         orders: updateSelectedOrderRooms(state.orders, state.selectedOrderId, (rooms) =>
           updatePricing(rooms, windowId, layerId, (pricing, layer) =>
-            (layer.type === 'tul' || layer.type === 'fon') && pricing.pleatTypeId !== pleatTypeId
+            (layer.type === 'tul' || layer.type === 'fon' || layer.type === 'guneslik') && pricing.pleatTypeId !== pleatTypeId
               ? { ...pricing, pleatTypeId }
               : pricing
           )

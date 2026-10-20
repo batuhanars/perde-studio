@@ -2380,9 +2380,9 @@ Contract: `contracts/TESLIM_REVIZE_A_CONTRACT.md`. Tablet perdecide, gerçek ver
 - [x] A2-b `fileNamePart` + üç belge adı + yazdır yolu `uri` ile (A-f)
 - [x] A2-c aksesuarda Hediye, özet + teklif (A-g)
 - [x] A2 testler 5–7, emülatör, commit
-- [ ] A3-a `PricingModal` pile bölümü güneşlikte + `+ Yeni Pile` + `PleatTypeFormBox.onSaved` (A-h 1–3)
-- [ ] A3-b güneşlik pile hesabı (A-h 4–5)
-- [ ] A3 test 8, emülatör, commit
+- [x] A3-a `PricingModal` pile bölümü güneşlikte + `+ Yeni Pile` + `PleatTypeFormBox.onSaved` (A-h 1–3)
+- [x] A3-b güneşlik pile hesabı (A-h 4–5)
+- [x] A3 test 8, emülatör, commit
 - [ ] PM: denetim + release APK emülatörde §5
 
 ---

@@ -19,7 +19,8 @@ export function quantityUnit(type: ProductType): QuantityUnit {
  * ara yuvarlama yok, yuvarlama gösterimde.
  *
  * - tül, fon: (genişlik × pile katsayısı + pay) / 100
- * - güneşlik: (genişlik × 1 + pay) / 100 (pilesiz)
+ * - güneşlik: pile seçiliyse (genişlik × katsayı + pay) / 100; seçili değilse
+ *   (genişlik + pay) / 100 (Teslim Revize A-h: pile isteğe bağlı, eski kayıtlar değişmez)
  * - stor, jaluzi, plise: genişlik × yükseklik / 10000
  *
  * Genişlik: tül ve güneşlikte `effectiveWidth`, fonda ve mekanikte katmanın
@@ -43,7 +44,9 @@ export function suggestedQuantity(
     case 'guneslik': {
       const width = effectiveWidth(layer, win.widthSegments);
       if (width === null || settings.fabricAllowanceCm === null) return null;
-      return (width + settings.fabricAllowanceCm) / 100;
+      // Pile seçili değilse (ya da bulunamazsa) pilesiz formül; güneşlikte pile hiç "eksik" sayılmaz.
+      const pleat = pleatTypes.find((candidate) => candidate.id === layer.pricing.pleatTypeId);
+      return (width * (pleat === undefined ? 1 : pleat.ratio) + settings.fabricAllowanceCm) / 100;
     }
     case 'tul':
     case 'fon': {
@@ -85,7 +88,7 @@ export function suggestedQuantityMissing(
 
 /**
  * Katmanın miktar girdileri aynı mı (Fiyat Düzeltme D2). Girdi: tül/güneşlik
- * `effectiveWidth`, fon `width`, mekanik `width` + `height`; tül/fon için ayrıca
+ * `effectiveWidth`, fon `width`, mekanik `width` + `height`; tül/fon/güneşlik için ayrıca
  * pile türünün KİMLİĞİ. Pay ve pile katsayısı girdi değil, ayardır (F4).
  */
 function sameQuantityInputs(
@@ -102,7 +105,8 @@ function sameQuantityInputs(
     case 'guneslik':
       return (
         before.type === 'guneslik' &&
-        effectiveWidth(before, beforeWin.widthSegments) === effectiveWidth(after, afterWin.widthSegments)
+        effectiveWidth(before, beforeWin.widthSegments) === effectiveWidth(after, afterWin.widthSegments) &&
+        before.pricing.pleatTypeId === after.pricing.pleatTypeId
       );
     case 'tul':
       return (
@@ -215,7 +219,7 @@ export function missingReasonText(reason: MissingReason): string {
  * ile AYNI girdilerden kurulur, önerilen `null` ise `null`.
  *
  * - tül, fon: `317 cm × 3 (3'lü) + 20 cm pay = 9,71 mt`
- * - güneşlik: `370 cm + 20 cm pay = 3,90 mt` (×1 yazılmaz, pile yok)
+ * - güneşlik: `370 cm + 20 cm pay = 3,90 mt` (pilesiz, ×1 yazılmaz); pile seçiliyse tül gibi
  * - stor, jaluzi, plise: `120 × 150 cm = 1,80 m²`
  *
  * Sayılar `formatMeasurement` ile (virgüllü, gereksiz sıfır yok). Pay `0` ise
@@ -237,8 +241,12 @@ export function quantityFormula(
     case 'jaluzi':
     case 'plise':
       return `${formatMeasurement(layer.width)} × ${formatMeasurement(layer.height)} cm = ${result}`;
-    case 'guneslik':
-      return `${formatMeasurement(effectiveWidth(layer, win.widthSegments))} cm + ${allowance} cm pay = ${result}`;
+    case 'guneslik': {
+      const width = formatMeasurement(effectiveWidth(layer, win.widthSegments));
+      const pleat = pleatTypes.find((candidate) => candidate.id === layer.pricing.pleatTypeId);
+      if (pleat === undefined) return `${width} cm + ${allowance} cm pay = ${result}`;
+      return `${width} cm × ${formatMeasurement(pleat.ratio)} (${pleat.name}) + ${allowance} cm pay = ${result}`;
+    }
     case 'tul':
     case 'fon': {
       const width = layer.type === 'tul' ? effectiveWidth(layer, win.widthSegments) : layer.width;

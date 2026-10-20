@@ -15,6 +15,8 @@ interface PleatTypeFormBoxProps {
   /** Verilirse düzenleme kipi; yoksa yeni pile türü. */
   pleat: PleatType | null;
   onClose: () => void;
+  /** Kaydedilince yeni/güncellenen pile türünün id'si (Kumaş ve Fiyat penceresi seçili getirmek için kullanır; A-h). */
+  onSaved?: (pleatTypeId: string) => void;
 }
 
 /**
@@ -24,7 +26,7 @@ interface PleatTypeFormBoxProps {
  * var.") alanların altında görünür, kullanıcı yazmaya başlayınca kalkar.
  * Katsayı `parseNum`dan geçer (virgül kabul, `Number()` yok).
  */
-export function PleatTypeFormBox({ visible, pleat, onClose }: PleatTypeFormBoxProps) {
+export function PleatTypeFormBox({ visible, pleat, onClose, onSaved }: PleatTypeFormBoxProps) {
   const addPleatType = useCatalogStore((state) => state.addPleatType);
   const updatePleatType = useCatalogStore((state) => state.updatePleatType);
 
@@ -47,8 +49,12 @@ export function PleatTypeFormBox({ visible, pleat, onClose }: PleatTypeFormBoxPr
       setError(result.error);
       return;
     }
-    const saved = pleat !== null ? updatePleatType(pleat.id, name, ratioText) : addPleatType(name, ratioText) !== null;
-    if (saved) onClose();
+    let savedId: string | null;
+    if (pleat !== null) savedId = updatePleatType(pleat.id, name, ratioText) ? pleat.id : null;
+    else savedId = addPleatType(name, ratioText);
+    if (savedId === null) return;
+    onSaved?.(savedId);
+    onClose();
   }
 
   return (

@@ -205,14 +205,14 @@ describe('F4: otomatik / elle miktar', () => {
 });
 
 describe('pile', () => {
-  it('güneşlikte ve mekanikte pile seçilmez; bilinmeyen/arşivli pile yok sayılır', () => {
+  it('güneşlikte pile seçilir (A-h), mekanikte seçilmez; bilinmeyen/arşivli pile yok sayılır', () => {
     const wid = windowOfWidth(250);
     ms().addGuneslik(wid);
     ms().addMechanical(wid, 'stor');
     const pleatId = cat().pleatTypes[0].id;
     ms().setLayerPleat(wid, layerAt(0).id, pleatId);
     ms().setLayerPleat(wid, layerAt(1).id, pleatId);
-    expect(layerAt(0).pricing.pleatTypeId).toBeNull();
+    expect(layerAt(0).pricing.pleatTypeId).toBe(pleatId);
     expect(layerAt(1).pricing.pleatTypeId).toBeNull();
 
     ms().addTul(wid);

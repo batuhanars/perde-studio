@@ -110,3 +110,13 @@ Tablet perdecide; doğrulama **emülatörde, release APK ile**. Adımlar:
 ## 6. Açık sorular: dev karar VERMEZ
 (Dev buraya yazar.)
 - PM notu: iOS'ta `printAsync({ uri })` belge adını dosyadan alıyor mu, bilinmiyor. iPad gelince IOS_HAZIRLIK §4 listesine eklenecek.
+
+### Notlar (dev, 2026-10-20)
+- `setOrderDiscount` (TL) store'da bırakıldı: testlerde eski tutarlı sipariş kurmak için kullanılıyor; UI artık yalnız `setOrderDiscountPercent`i çağırır.
+- `setOrderDiscountPercent` 0–100 dışını ve NaN'ı da no-op sayar (keypad zaten engelliyor; savunma).
+- Keypad'de eksi tuşu yok; negatif yüzde girilemez.
+- Para metni kod tabanındaki biçimle (`−924 TL`) görünür; contract'taki `₺` örneği kullanılmadı (mevcut `formatMoney` TL yazıyor).
+- Sözleşme PDF'inin "EK: SİPARİŞ DETAYI" bölümüne sipariş notu basılmaz (A-e "Yok" listesi): `documentBodyHtml(doc, { note: false })`.
+- Yazdır penceresinde "Save as PDF" önerilen adı doğru; ancak Android yazdırma penceresi "Paper size: Letter" gösteriyor (içerik 1 sayfa, Paylaş çıktısıyla aynı). `uri` ile yazdırmada kağıt boyutu önerisi sistemden geliyor, değiştirilmedi.
+- `pleat_type_id` sütunu `product_layers`ta tüm tipler için var; A3 için migration gerekmedi.
+- iOS'ta `printAsync({ uri })` dosya adı davranışı doğrulanamadı (iPad yok), PM notu geçerli.
