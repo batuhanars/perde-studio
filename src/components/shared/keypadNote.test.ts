@@ -1,4 +1,4 @@
-import { KEYPAD_NOTE_LINE_HEIGHT, KEYPAD_VALUE_ROW_HEIGHT, keypadNoteText, reservesKeypadNote } from './keypadNote';
+import { KEYPAD_NOTE_HEIGHT, KEYPAD_NOTE_LINES, KEYPAD_NOTE_LINE_HEIGHT, KEYPAD_VALUE_ROW_HEIGHT, keypadNoteText, reservesKeypadNote } from './keypadNote';
 
 describe('keypad not satırı (A1-d)', () => {
   it('yalnız hint ya da max verilen keypad yer ayırır', () => {
@@ -9,6 +9,8 @@ describe('keypad not satırı (A1-d)', () => {
 
   it('ayrılan satır yükseklikleri sabit ve pozitif (içerikten bağımsız sabitler)', () => {
     expect(KEYPAD_NOTE_LINE_HEIGHT).toBeGreaterThan(0);
+    expect(KEYPAD_NOTE_LINES).toBe(2);
+    expect(KEYPAD_NOTE_HEIGHT).toBe(KEYPAD_NOTE_LINE_HEIGHT * 2);
     expect(KEYPAD_VALUE_ROW_HEIGHT).toBeGreaterThanOrEqual(44);
   });
 

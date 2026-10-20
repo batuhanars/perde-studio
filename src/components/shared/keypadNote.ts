@@ -5,8 +5,16 @@
  * ayrılmaz (ölçü, kapora, fiyat bugünkü boyunda).
  */
 
-/** Ayrılan satırın yüksekliği (dp); tek satır, `text-[13px]`. */
+/** Not satırının yüksekliği (dp); `text-[13px]`. */
 export const KEYPAD_NOTE_LINE_HEIGHT = 18;
+
+/**
+ * Ayrılan not alanı İKİ satır (A1-e): gösterge cümlesi ("Yeni bir değer yazın —
+ * hiçbir şey yazmadan Tamam'a basarsanız mevcut değer korunur.") tek satıra
+ * sığmıyor; "…" yalnız iki satırı da aşan metinde. Yükseklik içerikten bağımsız.
+ */
+export const KEYPAD_NOTE_LINES = 2;
+export const KEYPAD_NOTE_HEIGHT = KEYPAD_NOTE_LINE_HEIGHT * KEYPAD_NOTE_LINES;
 
 /**
  * Değer satırının sabit yüksekliği (dp): boş referans 28 punto, yazılmış değer

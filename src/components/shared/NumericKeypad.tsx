@@ -14,7 +14,7 @@ import {
 import type { Measurement } from '../../domain/types';
 import { clampWidth, LAYOUT, TOUCH } from '../../theme/layout';
 import { computeKeypadPosition, type Rect } from './keypadPosition';
-import { KEYPAD_NOTE_LINE_HEIGHT, KEYPAD_VALUE_ROW_HEIGHT, keypadNoteText, reservesKeypadNote } from './keypadNote';
+import { KEYPAD_NOTE_HEIGHT, KEYPAD_NOTE_LINE_HEIGHT, KEYPAD_NOTE_LINES, KEYPAD_VALUE_ROW_HEIGHT, keypadNoteText, reservesKeypadNote } from './keypadNote';
 
 interface NumericKeypadProps {
   /** Alan etiketi — örn. "Cam", "Sol Yükseklik". */
@@ -295,11 +295,11 @@ export function NumericKeypad({
                 )}
               </View>
               {reserveNote && (
-                // Tek satır, sabit yükseklik: içerik değişince kutu ve tuşlar kaymaz (A1-d).
-                <View style={{ height: KEYPAD_NOTE_LINE_HEIGHT, maxWidth: 300, overflow: 'hidden' }}>
+                // İki satır, sabit yükseklik: içerik değişince kutu ve tuşlar kaymaz (A1-d, A1-e).
+                <View style={{ height: KEYPAD_NOTE_HEIGHT, maxWidth: 300, overflow: 'hidden' }}>
                   <AppText
                     variant="subtitle"
-                    numberOfLines={1}
+                    numberOfLines={KEYPAD_NOTE_LINES}
                     ellipsizeMode="tail"
                     className={
                       overMax
