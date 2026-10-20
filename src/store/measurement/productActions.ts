@@ -3,9 +3,10 @@ import {
   createFon,
   createGuneslik,
   createMechanical,
+  createRustik,
   createTul,
   emptyGlassIds,
-  hasTul,
+  hasRustikLayer,
   isMechanicalLayer,
   nextMechanicalSegmentId,
 } from '../../domain/product';
@@ -47,6 +48,7 @@ export function createProductActions({ set, mutate }: StoreContext): Pick<
   | 'addTul'
   | 'addFon'
   | 'addGuneslik'
+  | 'addRustik'
   | 'setLayerFabric'
   | 'setLayerPleat'
   | 'setLayerQuantity'
@@ -56,7 +58,6 @@ export function createProductActions({ set, mutate }: StoreContext): Pick<
   | 'addMechanicalToEmptyGlasses'
   | 'setMechanicalSegment'
   | 'setProductSize'
-  | 'toggleRustik'
   | 'removeProductLayer'
   | 'setNote'
   | 'openNote'
@@ -66,7 +67,7 @@ export function createProductActions({ set, mutate }: StoreContext): Pick<
     addTul: (windowId) =>
       mutate((state) => ({
         orders: updateSelectedOrderRooms(state.orders, state.selectedOrderId, (rooms) =>
-          updateWindowProductLayers(rooms, windowId, (layers) => (hasTul(layers) ? layers : [...layers, createTul()]))
+          updateWindowProductLayers(rooms, windowId, (layers) => [...layers, createTul()])
         ),
       })),
 
@@ -85,6 +86,18 @@ export function createProductActions({ set, mutate }: StoreContext): Pick<
           recomputeWindowQuantities(
             rooms,
             updateWindowProductLayers(rooms, windowId, (layers) => [...layers, createGuneslik()]),
+            windowId
+          )
+        ),
+      })),
+
+    // Pencere başına en fazla bir rüstik (B-d): varsa sessizce yok sayılır, geçmişe girmez.
+    addRustik: (windowId) =>
+      mutate((state) => ({
+        orders: updateSelectedOrderRooms(state.orders, state.selectedOrderId, (rooms) =>
+          recomputeWindowQuantities(
+            rooms,
+            updateWindowProductLayers(rooms, windowId, (layers) => (hasRustikLayer(layers) ? layers : [...layers, createRustik()])),
             windowId
           )
         ),
@@ -219,9 +232,12 @@ export function createProductActions({ set, mutate }: StoreContext): Pick<
           recomputeWindowQuantities(
             rooms,
             updateWindowProductLayers(rooms, windowId, (layers) =>
-              layers.map((layer) =>
-                layer.id === layerId && layer[axis] !== value ? { ...layer, [axis]: value } : layer
-              )
+              layers.map((layer) => {
+                if (layer.id !== layerId) return layer;
+                // Rüstikte yalnız uzunluk (`width`) var, yükseklik yok (B-d).
+                if (layer.type === 'rustik') return axis === 'width' && layer.width !== value ? { ...layer, width: value } : layer;
+                return layer[axis] !== value ? { ...layer, [axis]: value } : layer;
+              })
             ),
             windowId
           )
@@ -260,17 +276,6 @@ export function createProductActions({ set, mutate }: StoreContext): Pick<
     openNote: (windowId, target) => set({ editingNote: { windowId, target } }),
 
     closeNote: () => set({ editingNote: null }),
-
-    toggleRustik: (windowId, layerId) =>
-      mutate((state) => ({
-        orders: updateSelectedOrderRooms(state.orders, state.selectedOrderId, (rooms) =>
-          updateWindowProductLayers(rooms, windowId, (layers) =>
-            layers.map((layer) =>
-              layer.id === layerId && layer.type === 'fon' ? { ...layer, hasRustik: !layer.hasRustik } : layer
-            )
-          )
-        ),
-      })),
 
     removeProductLayer: (windowId, layerId) =>
       mutate((state) => ({

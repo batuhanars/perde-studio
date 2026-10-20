@@ -1,6 +1,6 @@
 import { formatMeasurement } from '../../../domain/measurement';
-import { isMechanicalLayer } from '../../../domain/product';
-import type { CurtainSide, MechanicalLayer, Measurement, ProductLayer, WidthSegment } from '../../../domain/types';
+import { effectiveTulHeight, effectiveWidth, isMechanicalLayer } from '../../../domain/product';
+import type { CurtainSide, MechanicalLayer, Measurement, ProductLayer, WidthSegment, Window } from '../../../domain/types';
 import {
   bodyHeightFactor,
   MECHANICAL_HEIGHT_RATIO,
@@ -27,7 +27,7 @@ export interface SegmentRange {
   width: number;
 }
 
-/** Bir katmanın çizim biçimi: gövde boyunca dikey panel (tül, fon) ya da ortada kutu (mekanikler). */
+/** Bir katmanın çizim biçimi: gövde boyunca dikey panel (tül, fon; rüstik yalnız köşe noktaları) ya da ortada kutu (mekanikler). */
 export type LayerShape = 'panel' | 'box';
 
 export interface LayerPlacement {
@@ -36,8 +36,6 @@ export interface LayerPlacement {
   shape: LayerShape;
   /** Yalnız fonda: hangi kenara yaslı. */
   side?: CurtainSide;
-  /** Yalnız fonda: köşelerde rüstik noktaları çizilsin mi. */
-  hasRustik: boolean;
   /**
    * Etiketin üst kenarının y'si (§3g-3): şeklin üst kenarının hemen altı;
    * tülde mekanik kutuların bittiği hizanın altındaki boş şeridin ortası
@@ -119,9 +117,10 @@ export function fonOutline(placement: { x: number; y: number; width: number; hei
 }
 
 /**
- * Rüstik noktalarının merkezleri (§3g-2/5): fonun üst kenarının iki ucunda,
- * köşeden yatayda ve dikeyde YARIÇAP kadar içeride — nokta tam görünür,
- * çizim alanının kenarında yarım kesilmez.
+ * Rüstik noktalarının merkezleri (§3g-2/5, Teslim Revize B-d): pencere
+ * gövdesinin üst kenarının iki ucunda (rüstik ürününün yerleşimi), köşeden
+ * yatayda ve dikeyde YARIÇAP kadar içeride — nokta tam görünür, çizim
+ * alanının kenarında yarım kesilmez.
  */
 export function rustikCenters(
   placement: { x: number; y: number; width: number },
@@ -238,13 +237,21 @@ export function labelLength(label: string): number {
 export const CANVAS_LABEL_SEPARATOR = ' · ';
 
 /**
- * Katmanın KENDİ ölçüsü tuval için: "G × Y", boş ölçü `?` (Küçük Tur T1).
- * İkisi de `null` ise `null` (yalnız ad yazılır). Tül/güneşlikte pencere
- * toplamı YAZILMAZ (`effectiveWidth` değil, katmanın kendi alanı). Birim yok.
+ * Katmanın ölçüsü tuval için: "G × Y", boş ölçü `?` (Küçük Tur T1). İkisi de
+ * `null` ise `null` (yalnız ad yazılır). Tülde geçerli ölçü yazılır (B-c):
+ * genişlik `effectiveWidth`, yükseklik `effectiveTulHeight` (elle yoksa
+ * pencereden). Güneşlik ve diğerlerinde katmanın kendi alanı. Rüstik tuvalde
+ * yazı taşımaz (yalnız köşe noktaları): `null`. Birim yok.
  */
-export function productCanvasMeasure(layer: ProductLayer): string | null {
-  if (layer.width === null && layer.height === null) return null;
-  return `${formatMeasurement(layer.width)} × ${formatMeasurement(layer.height)}`;
+export function productCanvasMeasure(
+  layer: ProductLayer,
+  win: Pick<Window, 'widthSegments' | 'leftHeight' | 'rightHeight'>
+): string | null {
+  if (layer.type === 'rustik') return null;
+  const width = layer.type === 'tul' ? effectiveWidth(layer, win.widthSegments) : layer.width;
+  const height = layer.type === 'tul' ? effectiveTulHeight(layer, win) : layer.height;
+  if (width === null && height === null) return null;
+  return `${formatMeasurement(width)} × ${formatMeasurement(height)}`;
 }
 
 /** Tuval etiketinin gösterilen metni: ad + (sığıyorsa) ayraç + ölçü. */
@@ -403,8 +410,8 @@ function mechanicalSlice(
 
 /**
  * Ürün katmanlarının tuvaldeki yerleşimini hesaplar (Ölçü Modeli v2 §3g).
- * Sonuç **çizim sırasında** (§3i-E3/1): tül → mekanikler → fon (alttan üste);
- * rüstik noktaları, çipler ve not işaretleri bunların üstünde ayrıca çizilir.
+ * Sonuç **çizim sırasında** (§3i-E3/1): tül → mekanikler → fon → rüstik
+ * (yalnız köşe noktaları; alttan üste); çipler ve not işaretleri bunların üstünde ayrıca çizilir.
  *
  * - Tül: gövdenin tam genişliği (duvar dahil, tül duvara taşabilir), tam yükseklik.
  * - Fon: tam yükseklik, `fonPanelWidthRatio` × gövde genişliği; sol fon sol
@@ -430,6 +437,7 @@ export function productLayerPlacements(
   const tuls: LayerPlacement[] = [];
   const fons: LayerPlacement[] = [];
   const mechanicals: LayerPlacement[] = [];
+  const rustiks: LayerPlacement[] = [];
 
   const rows = mechanicalRows(layers.filter(isMechanicalLayer));
   const extent = mechanicalExtent(segments, segmentRanges, body);
@@ -449,7 +457,6 @@ export function productLayerPlacements(
         id: layer.id,
         type: layer.type,
         shape: 'panel',
-        hasRustik: false,
         labelTop: fullWidthTops[line],
         labelLine: line,
         labelX: body.left,
@@ -470,13 +477,27 @@ export function productLayerPlacements(
         type: 'fon',
         shape: 'panel',
         side: layer.side,
-        hasRustik: layer.hasRustik,
         labelTop,
         labelX: labelSpan.left,
         labelWidth: labelSpan.width,
         x,
         y: body.top,
         width,
+        height: bodyHeight,
+      });
+    } else if (layer.type === 'rustik') {
+      // Rüstik şekil çizmez: yalnız pencere gövdesinin üst iki köşesinde nokta (B-d).
+      // Tuvalde yazısı yok (`labelWidth` 0: etiket sığmaz, gizli); kutu gövdenin tamamı.
+      rustiks.push({
+        id: layer.id,
+        type: 'rustik',
+        shape: 'panel',
+        labelTop: body.top,
+        labelX: body.left,
+        labelWidth: 0,
+        x: body.left,
+        y: body.top,
+        width: bodyWidth,
         height: bodyHeight,
       });
     } else {
@@ -488,7 +509,6 @@ export function productLayerPlacements(
         id: layer.id,
         type: layer.type,
         shape: 'box',
-        hasRustik: false,
         labelTop: 0, // dikey/yatay yerleşim `ProductLayerLabels`te kutudan hesaplanır
         ...box,
         labelX: box.x,
@@ -497,5 +517,5 @@ export function productLayerPlacements(
     }
   }
 
-  return [...tuls, ...mechanicals, ...fons];
+  return [...tuls, ...mechanicals, ...fons, ...rustiks];
 }

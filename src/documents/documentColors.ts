@@ -30,7 +30,7 @@ export const DOC_COLORS = {
   amberDark: '#8A5606',
   accentBg: '#F1F4F4',
   accentBorder: '#CFD8D9',
-  /** Ürün tipi rozetleri: [zemin, yazı]. Jaluzi/güneşlik uygulamadaki gibi nötr. */
+  /** Ürün tipi rozetleri: [zemin, yazı]. Jaluzi/güneşlik/rüstik uygulamadaki gibi nötr. */
   badge: {
     tul: ['#FBF1E3', '#9A6510'],
     fon: ['#EEF0F9', '#3E4A8A'],
@@ -38,5 +38,6 @@ export const DOC_COLORS = {
     plise: ['#F1EEF8', '#5B4A8A'],
     jaluzi: ['#F1F4F4', '#3A4C4D'],
     guneslik: ['#F1F4F4', '#3A4C4D'],
+    rustik: ['#F1F4F4', '#3A4C4D'],
   },
 } as const;

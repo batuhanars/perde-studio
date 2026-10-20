@@ -3,6 +3,7 @@ import { buildOrderDocument, documentFileName, type OrderDocumentInput } from '.
 import type { Order } from './order';
 import { orderMoney } from './orderSummary';
 import { formatMoney } from './pricing';
+import { createRustik, createTul } from './product';
 import type { ProductLayer, Room, WidthSegment, Window } from './types';
 
 function pricing(quantity: number | null, unitPrice: number | null, extra: Partial<ProductLayer['pricing']> = {}) {
@@ -45,7 +46,7 @@ const shop: ShopSettings = { fabricAllowanceCm: 20, shopName: 'Yıldırım Perde
 
 const tul = (id: string, quantity: number | null, unitPrice: number | null): ProductLayer => ({
   id,
-  type: 'tul',
+  type: 'tul', included: true,
   width: null,
   height: null,
   pricing: pricing(quantity, unitPrice, { fabricId: 'f1', pleatTypeId: 'p1' }),
@@ -53,17 +54,16 @@ const tul = (id: string, quantity: number | null, unitPrice: number | null): Pro
 });
 const fon = (id: string, hasRustik: boolean, width: number | null): ProductLayer => ({
   id,
-  type: 'fon',
+  type: 'fon', included: true,
   side: 'left',
   width,
   height: null,
-  hasRustik,
   pricing: pricing(10, 100),
   note: null,
 });
 const stor = (id: string, segmentId: string | null): ProductLayer => ({
   id,
-  type: 'stor',
+  type: 'stor', included: true, chainSide: null,
   width: 100,
   height: 150,
   pricing: pricing(1.5, 1000),
@@ -143,9 +143,9 @@ describe('buildOrderDocument', () => {
     expect(quote.rooms[1].windows.map((window) => window.label)).toEqual([null]);
   });
 
-  it('(e) etiketler: rüstik ve çok camlı pencerede cam numarası', () => {
+  it('(e) etiketler: çok camlı pencerede cam numarası; fon etiketinde rüstik eki yok (B-d)', () => {
     const quote = buildOrderDocument(build(), 'quote');
-    expect(quote.rooms[0].windows[0].lines.map((line) => line.label)).toEqual(['Tül', 'Sol Fon · Rüstik']);
+    expect(quote.rooms[0].windows[0].lines.map((line) => line.label)).toEqual(['Tül', 'Sol Fon']);
     expect(quote.rooms[0].windows[1].lines.map((line) => line.label)).toEqual(['Stor 1 · Cam 1', 'Stor 2 · Cam 2']);
   });
 
@@ -263,5 +263,39 @@ describe('buildOrderDocument', () => {
     expect(sketch.overall).toEqual({ text: '200', missing: false });
     expect(sketch.leftHeight.text).toBe('250');
     expect(sketch.rightHeight.missing).toBe(true);
+  });
+});
+
+describe('rüstik ve tül ölçüsü satırları (Teslim Revize B)', () => {
+  const rooms = (layers: ProductLayer[]): Room[] => [
+    { id: 'r1', sortIndex: 0, name: 'Salon', windows: [{ ...win('w1', 0, layers, [seg('a', 0, 'glass', 100), seg('b', 1, 'wall', 264)]), leftHeight: 250, rightHeight: 250 }] },
+  ];
+
+  it('rüstik satırı: etiket Rüstik, genişlik sütunu uzunluk (pencere toplamı), yükseklik —, birim mt', () => {
+    const rustik: ProductLayer = { ...createRustik(), pricing: pricing(3.64, 2850, { fabricId: 'f1' }) };
+    const quote = buildOrderDocument(build({ rooms: rooms([rustik]) }), 'quote');
+    const line = quote.rooms[0].windows[0].lines[0];
+    expect(line.label).toBe('Rüstik');
+    expect(line.width).toEqual({ text: '364', missing: false });
+    expect(line.height).toEqual({ text: '—', missing: false });
+    expect(line.quantity).toBe('3,64 mt');
+    expect(line.total).toBe(formatMoney(3.64 * 2850));
+  });
+
+  it('çift tül: Tül 1 / Tül 2; yükseklik elle yoksa sol = sağ iken pencereden', () => {
+    const second: ProductLayer = { ...createTul(), height: 240 };
+    const quote = buildOrderDocument(build({ rooms: rooms([createTul(), second]) }), 'quote');
+    const lines = quote.rooms[0].windows[0].lines;
+    expect(lines.map((line) => line.label)).toEqual(['Tül 1', 'Tül 2']);
+    expect(lines[0].width.text).toBe('364');
+    expect(lines[0].height.text).toBe('250');
+    expect(lines[1].height.text).toBe('240');
+  });
+
+  it('sol ≠ sağ ise tül yüksekliği boş kalır (—), eksik sayılmaz', () => {
+    const input = build({ rooms: rooms([createTul()]) });
+    input.order.rooms[0].windows[0].rightHeight = 251;
+    const line = buildOrderDocument(input, 'quote').rooms[0].windows[0].lines[0];
+    expect(line.height).toEqual({ text: '—', missing: false });
   });
 });

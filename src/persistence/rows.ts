@@ -16,6 +16,7 @@ import type {
   ProductLayer,
   ProductType,
   Room,
+  RustikLayer,
   SegmentKind,
   TulLayer,
   WidthSegment,
@@ -113,7 +114,6 @@ export interface ProductLayerRow {
   sort_index: number;
   type: ProductType;
   side: CurtainSide | null;
-  has_rustik: 0 | 1 | null;
   segment_id: string | null;
   width: number | null;
   height: number | null;
@@ -123,6 +123,8 @@ export interface ProductLayerRow {
   quantity: number | null;
   quantity_manual: 0 | 1;
   unit_price: number | null;
+  chain_side: CurtainSide | null;
+  included: 0 | 1;
 }
 
 export interface FabricRow {
@@ -231,7 +233,6 @@ export const TABLE_COLUMNS: { [T in TableName]: readonly (keyof TableRowMap[T] &
     'sort_index',
     'type',
     'side',
-    'has_rustik',
     'segment_id',
     'width',
     'height',
@@ -241,6 +242,8 @@ export const TABLE_COLUMNS: { [T in TableName]: readonly (keyof TableRowMap[T] &
     'quantity',
     'quantity_manual',
     'unit_price',
+    'chain_side',
+    'included',
   ],
   fabrics: [
     'id',
@@ -356,22 +359,26 @@ export function layerToRow(layer: ProductLayer, windowId: string, sortIndex: num
     sort_index: sortIndex,
     type: layer.type,
     width: layer.width,
-    height: layer.height,
+    // Rüstikte yükseklik yok (B-d): `height` NULL.
+    height: layer.type === 'rustik' ? null : layer.height,
     note: layer.note,
     fabric_id: layer.pricing.fabricId,
     pleat_type_id: layer.pricing.pleatTypeId,
     quantity: layer.pricing.quantity,
     quantity_manual: layer.pricing.quantityManual ? (1 as const) : (0 as const),
     unit_price: layer.pricing.unitPrice,
+    included: layer.included ? (1 as const) : (0 as const),
   };
   switch (layer.type) {
     case 'tul':
     case 'guneslik':
-      return { ...base, side: null, has_rustik: null, segment_id: null };
+      return { ...base, side: null, segment_id: null, chain_side: null };
+    case 'rustik':
+      return { ...base, side: null, segment_id: null, chain_side: null };
     case 'fon':
-      return { ...base, side: layer.side, has_rustik: layer.hasRustik ? 1 : 0, segment_id: null };
+      return { ...base, side: layer.side, segment_id: null, chain_side: null };
     default:
-      return { ...base, side: null, has_rustik: null, segment_id: layer.segmentId };
+      return { ...base, side: null, segment_id: layer.segmentId, chain_side: layer.chainSide };
   }
 }
 
@@ -497,6 +504,7 @@ export function rowToSettings(row: ShopSettingsRow): ShopSettings {
 }
 
 export function rowToLayer(row: ProductLayerRow): ProductLayer {
+  const included = row.included === 1;
   const pricing: Pricing = {
     fabricId: row.fabric_id,
     pleatTypeId: row.pleat_type_id,
@@ -513,6 +521,7 @@ export function rowToLayer(row: ProductLayerRow): ProductLayer {
         height: row.height,
         pricing,
         note: row.note,
+        included,
       };
       return layer;
     }
@@ -524,7 +533,12 @@ export function rowToLayer(row: ProductLayerRow): ProductLayer {
         height: row.height,
         pricing,
         note: row.note,
+        included,
       };
+      return layer;
+    }
+    case 'rustik': {
+      const layer: RustikLayer = { id: row.id, type: 'rustik', width: row.width, pricing, note: row.note, included };
       return layer;
     }
     case 'fon': {
@@ -535,9 +549,9 @@ export function rowToLayer(row: ProductLayerRow): ProductLayer {
         side: row.side as CurtainSide,
         width: row.width,
         height: row.height,
-        hasRustik: row.has_rustik !== 0,
         pricing,
         note: row.note,
+        included,
       };
       return layer;
     }
@@ -550,6 +564,8 @@ export function rowToLayer(row: ProductLayerRow): ProductLayer {
         pricing,
         note: row.note,
         segmentId: row.segment_id,
+        chainSide: row.chain_side,
+        included,
       };
       return layer;
     }

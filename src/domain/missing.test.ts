@@ -1,6 +1,6 @@
 import { missingSummaryText, roomMissing, windowMissing } from './missing';
 import type { Room, Window } from './types';
-import { createFon, createMechanical, createTul } from './product';
+import { createFon, createMechanical, createRustik, createTul } from './product';
 import { createWindow } from './window';
 
 function win(overrides: Partial<Window> = {}): Window {
@@ -86,9 +86,8 @@ describe('windowMissing', () => {
   });
 
   it('rüstik ölçü değildir, sayıma girmez', () => {
-    const full = { ...createFon('left'), width: 60, height: 200 };
-
-    expect(windowMissing(win({ productLayers: [{ ...full, hasRustik: true }] })).measurements).toBe(0);
+    // Rüstik artık ayrı ürün (B-d): ölçüsü (uzunluk) boş olsa da sayıma girmez.
+    expect(windowMissing(win({ productLayers: [createRustik()] })).measurements).toBe(0);
   });
 });
 

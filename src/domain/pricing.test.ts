@@ -1,5 +1,5 @@
 import { defaultShopSettings, type PleatType, type ShopSettings } from './catalog';
-import { createFon, createGuneslik, createMechanical, createTul, emptyPricing } from './product';
+import { createFon, createGuneslik, createMechanical, createRustik, createTul, emptyPricing } from './product';
 import {
   formatMoney,
   formatMoneyAmount,
@@ -405,5 +405,44 @@ describe('quantityBoxState (F4, P3c/C2)', () => {
 
   it('kayıtlı miktar SQLite gidiş-dönüşünde 1e-12 kayarsa yine "eşit" sayılır', () => {
     expect(quantityBoxState({ quantity: 9.71 + 1e-12, quantityManual: false }, null, 9.71, FORMULA).hint).toBe(FORMULA);
+  });
+});
+
+describe('rüstik ürünü (Teslim Revize B-d)', () => {
+  it('birim mt', () => {
+    expect(quantityUnit('rustik')).toBe('mt');
+  });
+
+  it('önerilen miktar uzunluk / 100: pile ve pay yok (pay boş olsa da hesaplanır)', () => {
+    expect(suggestedQuantity({ ...createRustik(), width: 364 }, windowOf([]), PLEATS, ALLOWANCE_20)).toBeCloseTo(3.64, 10);
+    expect(suggestedQuantity({ ...createRustik(), width: 364 }, windowOf([]), PLEATS, NO_ALLOWANCE)).toBeCloseTo(3.64, 10);
+  });
+
+  it('uzunluk boşken pencere toplamı; elle girilince o', () => {
+    expect(suggestedQuantity(createRustik(), windowOf([100, 264]), PLEATS, ALLOWANCE_20)).toBeCloseTo(3.64, 10);
+    expect(suggestedQuantity({ ...createRustik(), width: 700 }, windowOf([100, 264]), PLEATS, ALLOWANCE_20)).toBe(7);
+    expect(suggestedQuantity(createRustik(), windowOf([100, null]), PLEATS, ALLOWANCE_20)).toBeNull();
+    expect(suggestedQuantityMissing(createRustik(), windowOf([100, null]), PLEATS, ALLOWANCE_20)).toBe('width');
+  });
+
+  it('formül: "364 cm = 3,64 mt"', () => {
+    expect(quantityFormula(createRustik(), windowOf([364]), PLEATS, ALLOWANCE_20)).toBe('364 cm = 3,64 mt');
+  });
+
+  it('birim fiyatla toplam: elle 7 mt × 2850 = 19.950 TL', () => {
+    const pricing = { ...emptyPricing(), quantity: 7, quantityManual: true, unitPrice: 2850 };
+    expect(lineTotal(pricing)).toBe(19950);
+    expect(formatMoney(lineTotal(pricing)!)).toBe('19.950 TL');
+  });
+
+  it('otomatik miktar yalnız girdisi değişince yeniden yazılır; pencere toplamı değişirse rüstik izler', () => {
+    const before = windowOf([100, 264], [createRustik()]);
+    const after = { ...before, widthSegments: segments(100, 300) };
+    const result = recomputeAutoQuantities(before, { ...after, productLayers: before.productLayers }, PLEATS, ALLOWANCE_20);
+    expect(result.productLayers[0].pricing.quantity).toBeCloseTo(4, 10);
+    // Elle moddaki rüstik dokunulmaz.
+    const manual = { ...createRustik(), pricing: { ...emptyPricing(), quantity: 7, quantityManual: true } };
+    const kept = recomputeAutoQuantities(windowOf([100, 264], [manual]), windowOf([100, 300], [manual]), PLEATS, ALLOWANCE_20);
+    expect(kept.productLayers[0].pricing.quantity).toBe(7);
   });
 });

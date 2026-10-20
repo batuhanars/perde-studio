@@ -78,12 +78,18 @@ describe.each([1, 2] as const)('migration v3: v%i -> v3', (from) => {
 
     migrate(db);
 
-    expect(readUserVersion(db)).toBe(10);
-    const after = layers(db);
-    expect(after).toHaveLength(3);
+    expect(readUserVersion(db)).toBe(11);
+    // v11: canlı fonun rüstiği ayrı bir satıra dönüşür (sona eklenir); eski üç satır aynı kalır.
+    const afterAll = layers(db);
+    expect(afterAll).toHaveLength(4);
+    expect(afterAll[3]).toMatchObject({ type: 'rustik', window_id: 'w1', sort_index: 3 });
+    const after = afterAll.slice(0, 3);
     for (const [index, row] of after.entries()) {
       const old = before[index];
-      for (const column of Object.keys(old)) expect(row[column]).toStrictEqual(old[column]);
+      // `has_rustik` v11'de kalktı (rustik ürününe taşındı).
+      for (const column of Object.keys(old)) {
+        if (column !== 'has_rustik') expect(row[column]).toStrictEqual(old[column]);
+      }
       expect(row.fabric_id).toBeNull();
       expect(row.pleat_type_id).toBeNull();
       expect(row.quantity).toBeNull();
@@ -91,7 +97,7 @@ describe.each([1, 2] as const)('migration v3: v%i -> v3', (from) => {
       expect(row.unit_price).toBeNull();
     }
     expect(after.map((row) => row.note)).toEqual(['tül notu', 'fon notu', null]);
-    expect(after[1]).toMatchObject({ side: 'left', has_rustik: 1, width: 180, height: 255 });
+    expect(after[1]).toMatchObject({ side: 'left', width: 180, height: 255 });
     expect(after[2]).toMatchObject({ segment_id: 's1', deleted: 1 }); // tombstone da taşındı
   });
 

@@ -15,11 +15,11 @@ const RANGES: SegmentRange[] = [
   { left: 300, width: 100 },
 ];
 
-const TUL: ProductLayer = { id: 'tul', type: 'tul', pricing: emptyPricing(), width: null, height: null, note: null };
-const fon = (side: FonLayer['side'], hasRustik = false): FonLayer => ({
-  id: `fon-${side}`, type: 'fon', pricing: emptyPricing(), side, width: null, height: null, hasRustik, note: null,
+const TUL: ProductLayer = { id: 'tul', type: 'tul', included: true, pricing: emptyPricing(), width: null, height: null, note: null };
+const fon = (side: FonLayer['side'], _rustik = false): FonLayer => ({
+  id: `fon-${side}`, type: 'fon', included: true, pricing: emptyPricing(), side, width: null, height: null, note: null,
 });
-const mech = (id: string, type: MechanicalLayer['type']): MechanicalLayer => ({ id, type, width: null, height: null, pricing: emptyPricing(), note: null, segmentId: null });
+const mech = (id: string, type: MechanicalLayer['type']): MechanicalLayer => ({ id, type, width: null, height: null, pricing: emptyPricing(), note: null, segmentId: null, chainSide: null, included: true });
 
 const LABELS: Record<string, string> = { tul: 'Tül', 'fon-left': 'Fon', 'fon-right': 'Fon', m1: 'Stor', m2: 'Jaluzi', m3: 'Plise' };
 

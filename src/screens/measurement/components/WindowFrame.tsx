@@ -178,7 +178,7 @@ export function WindowFrame({
   const layerLabels = new Map(
     layerPlacements.map((placement) => {
       const layer = win.productLayers.find((candidate) => candidate.id === placement.id);
-      const measure = layer === undefined ? null : productCanvasMeasure(layer);
+      const measure = layer === undefined ? null : productCanvasMeasure(layer, win);
       return [placement.id, productCanvasLabel(placement, layerNames.get(placement.id) ?? '', measure)] as const;
     })
   );

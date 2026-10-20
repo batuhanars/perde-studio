@@ -239,14 +239,13 @@ export interface MeasurementStore {
   /** Parçayı bir aşağı taşır. Son parçadaysa hiçbir şey yapmaz. */
   moveSegmentDown: (windowId: string, segmentId: string) => void;
   /**
-   * Pencereye tül ekler (§2a/2): pencere başına en fazla bir. Zaten varsa
-   * SESSİZCE yok sayılır ve geçmişe girmez (arayüz zaten pasif gösterir).
+   * Pencereye tül ekler (Teslim Revize B-b): pencere başına sınır yok, her
+   * çağrı yeni bir tül ekler (etiketler `Tül 1`, `Tül 2` …).
    */
   addTul: (windowId: string) => void;
   /**
    * Pencereye fon ekler (§2a/3): her taraftan en fazla bir. Dolu tarafa
-   * çağrı sessizce yok sayılır, geçmişe girmez. Fon `null` ölçülerle ve
-   * rüstiksiz doğar.
+   * çağrı sessizce yok sayılır, geçmişe girmez. Fon `null` ölçülerle doğar.
    */
   addFon: (windowId: string, side: CurtainSide) => void;
   /**
@@ -255,6 +254,12 @@ export interface MeasurementStore {
    * toplamı ve pay biliniyorsa) miktar da aynı adımda yazılır.
    */
   addGuneslik: (windowId: string) => void;
+  /**
+   * Pencereye rüstik ekler (Teslim Revize B-d): pencere başına en fazla bir.
+   * Zaten varsa SESSİZCE yok sayılır, geçmişe girmez. Uzunluk `null` doğar
+   * (ön değer pencere toplamı); miktar aynı adımda önerilenle yazılır.
+   */
+  addRustik: (windowId: string) => void;
   /**
    * Katmana kumaş bağlar (Fiyat contract F5): katalogdaki birim fiyat katmana
    * KOPYALANIR (katalog fiyatı sonradan değişirse katman değişmez) ve kumaşın
@@ -292,9 +297,10 @@ export interface MeasurementStore {
    */
   setMechanicalSegment: (windowId: string, layerId: string, segmentId: string | null) => void;
   /**
-   * Bir ürünün (fon, mekanik, tül) genişlik/yüksekliğini yazar (§3g-2/1 — sağ
-   * paneldeki çip çağırır). `null` alanı boşaltır. Tülün ölçüsü isteğe bağlı
-   * (§3g-4/1); eksik sayımına girmez.
+   * Bir ürünün (fon, mekanik, tül, rüstik) genişlik/yüksekliğini yazar (§3g-2/1 — sağ
+   * paneldeki çip çağırır). `null` alanı boşaltır. Tülün ve rüstiğin ölçüsü isteğe
+   * bağlı (§3g-4/1, B-d); eksik sayımına girmez. Rüstikte yalnız `width` (uzunluk)
+   * yazılır, `height` yok sayılır.
    */
   setProductSize: (windowId: string, layerId: string, axis: 'width' | 'height', value: Measurement) => void;
   /**
@@ -314,8 +320,6 @@ export interface MeasurementStore {
   editingNote: { windowId: string; target: NoteTarget } | null;
   openNote: (windowId: string, target: NoteTarget) => void;
   closeNote: () => void;
-  /** Fonun rüstiğini açar/kapatır (§3f). Yalnız fonda anlamlı; diğer katmanlarda yok sayılır. */
-  toggleRustik: (windowId: string, layerId: string) => void;
   /** Ürün katmanını siler. */
   removeProductLayer: (windowId: string, layerId: string) => void;
   /**

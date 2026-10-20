@@ -353,3 +353,58 @@ describe('güneşlik (F8)', () => {
     expect(win().productLayers).toEqual([]);
   });
 });
+
+describe('rüstik ürünü (Teslim Revize B-d)', () => {
+  const RUSTIK = { brand: 'Valens', model: 'Karaca', color: 'Antrasit', unit: 'mt' as const, unitPrice: 2850 };
+
+  it('eklenince miktar pencere toplamından önerilir (364 cm -> 3,64 mt); pile ve pay gerekmez', () => {
+    cat().setFabricAllowance(null);
+    const wid = windowOfWidth(364);
+    ms().addRustik(wid);
+    expect(layerAt(0)).toMatchObject({ type: 'rustik', width: null });
+    expect(layerAt(0).pricing.quantity).toBeCloseTo(3.64, 10);
+    expect(layerAt(0).pricing.quantityManual).toBe(false);
+  });
+
+  it('katalogdan mt kumaş seçilir, birim fiyat kopyalanır; elle 7 mt -> 19.950 TL', () => {
+    const wid = windowOfWidth(364);
+    ms().addRustik(wid);
+    const id = cat().addFabric(RUSTIK)!;
+    ms().setLayerFabric(wid, layerAt(0).id, id);
+    expect(layerAt(0).pricing).toMatchObject({ fabricId: id, unitPrice: 2850 });
+
+    ms().setLayerQuantity(wid, layerAt(0).id, 7);
+    expect(layerAt(0).pricing).toMatchObject({ quantity: 7, quantityManual: true });
+    expect(7 * (layerAt(0).pricing.unitPrice ?? 0)).toBe(19950);
+  });
+
+  it('uzunluk elle girilince öneri onu izler; pencere toplamı değişince elle uzunluk izlemez', () => {
+    const wid = windowOfWidth(364);
+    ms().addRustik(wid);
+    ms().setProductSize(wid, layerAt(0).id, 'height', 200); // rüstikte yükseklik yok: yok sayılır
+    expect(layerAt(0)).not.toHaveProperty('height');
+
+    ms().setProductSize(wid, layerAt(0).id, 'width', 500);
+    expect(layerAt(0)).toMatchObject({ width: 500 });
+    expect(layerAt(0).pricing.quantity).toBe(5);
+
+    ms().setSegmentWidth(wid, win().widthSegments[0].id, 400);
+    expect(layerAt(0).pricing.quantity).toBe(5);
+
+    ms().setProductSize(wid, layerAt(0).id, 'width', null); // Sil -> yeniden pencereden
+    expect(layerAt(0).width).toBeNull();
+    expect(layerAt(0).pricing.quantity).toBeCloseTo(4, 10);
+  });
+
+  it('çift tül: her biri ayrı pile ve fiyat taşır', () => {
+    const wid = windowOfWidth(317);
+    ms().addTul(wid);
+    ms().addTul(wid);
+    ms().setLayerPleat(wid, layerAt(0).id, cat().pleatTypes[0].id);
+    expect(layerAt(0).pricing.quantity).toBeCloseTo(9.71, 10);
+    expect(layerAt(1).pricing.quantity).toBeNull();
+    ms().setLayerUnitPrice(wid, layerAt(1).id, 50);
+    expect(layerAt(0).pricing.unitPrice).toBeNull();
+    expect(layerAt(1).pricing.unitPrice).toBe(50);
+  });
+});

@@ -51,7 +51,7 @@ describe.each([1, 2, 3] as const)('migration v4: v%i -> v4', (from) => {
     const db = seededDb(from);
     migrate(db);
 
-    expect(readUserVersion(db)).toBe(10);
+    expect(readUserVersion(db)).toBe(11);
 
     const order = db.all<Record<string, SqlValue>>('SELECT * FROM orders')[0];
     expect(order.id).toBe('o1');

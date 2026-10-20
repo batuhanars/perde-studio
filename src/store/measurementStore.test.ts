@@ -1,6 +1,7 @@
 import { Keyboard } from 'react-native';
 
 import { totalWidth } from '../domain/measurement';
+import { productLayerLabels } from '../domain/product';
 import { windowWidthUnits } from '../theme/windowWidth';
 import { useMeasurementStore } from './measurementStore';
 
@@ -887,7 +888,7 @@ describe('measurementStore', () => {
     expect(layers).toEqual([]);
   });
 
-  it('addTul: tül varken sessizce yok sayılır, geçmişe girmez; silince geri eklenebilir', () => {
+  it('addTul: pencere başına sınır yok, ikinci tül eklenir (B-b); etiketler Tül 1 / Tül 2, silince kalan Tül', () => {
     const { addRoom, addWindow, addTul, removeProductLayer } = useMeasurementStore.getState();
 
     const roomId = addRoom()!;
@@ -899,13 +900,14 @@ describe('measurementStore', () => {
     const depth = useMeasurementStore.getState().historyByRoom[roomId].past.length;
 
     addTul(win.id);
-    expect(useMeasurementStore.getState().rooms[0].windows[0].productLayers).toHaveLength(1);
-    expect(useMeasurementStore.getState().historyByRoom[roomId].past.length).toBe(depth);
+    const layers = useMeasurementStore.getState().rooms[0].windows[0].productLayers;
+    expect(layers.map((layer) => layer.type)).toEqual(['tul', 'tul']);
+    expect(productLayerLabels(layers)).toEqual(['Tül 1', 'Tül 2']);
+    expect(useMeasurementStore.getState().historyByRoom[roomId].past.length).toBe(depth + 1);
 
     removeProductLayer(win.id, tulId);
-    expect(useMeasurementStore.getState().rooms[0].windows[0].productLayers).toEqual([]);
-    addTul(win.id);
-    expect(useMeasurementStore.getState().rooms[0].windows[0].productLayers.map((layer) => layer.type)).toEqual(['tul']);
+    const rest = useMeasurementStore.getState().rooms[0].windows[0].productLayers;
+    expect(productLayerLabels(rest)).toEqual(['Tül']);
   });
 
   it('addFon: her taraftan bir; dolu tarafa çağrı yok sayılır, geçmişe girmez', () => {
@@ -923,7 +925,7 @@ describe('measurementStore', () => {
     addFon(winId, 'right');
     const fons = useMeasurementStore.getState().rooms[0].windows[0].productLayers.filter((layer) => layer.type === 'fon');
     expect(fons).toHaveLength(2);
-    expect(fons[0]).toMatchObject({ side: 'left', width: null, height: null, hasRustik: false });
+    expect(fons[0]).toMatchObject({ side: 'left', width: null, height: null });
   });
 
   it('addMechanical sona eklenir, eklenme sırası korunur', () => {
@@ -969,23 +971,27 @@ describe('measurementStore', () => {
     expect(useMeasurementStore.getState().rooms[0].windows[0].productLayers[1]).toMatchObject({ width: null, height: 240 });
   });
 
-  it('toggleRustik yalnız fonda çalışır, geri alınır', () => {
-    const { addTul, addRoom, addWindow, addFon, toggleRustik, undo } = useMeasurementStore.getState();
+  it('addRustik: pencere başına tek (ikincisi sessizce yok sayılır, geçmişe girmez), geri alınır (B-d)', () => {
+    const { addTul, addRoom, addWindow, addFon, addRustik, undo } = useMeasurementStore.getState();
 
-    addRoom();
+    const roomId = addRoom()!;
     addWindow(BASE_BOX_DP);
     const winId = useMeasurementStore.getState().rooms[0].windows[0].id;
     addTul(winId);
     addFon(winId, 'left');
-    const [tul, fon] = useMeasurementStore.getState().rooms[0].windows[0].productLayers;
 
-    toggleRustik(winId, tul.id); // tülde yok
-    expect(useMeasurementStore.getState().rooms[0].windows[0].productLayers[0]).toEqual(tul);
+    addRustik(winId);
+    const layersOf = () => useMeasurementStore.getState().rooms[0].windows[0].productLayers;
+    expect(layersOf().map((layer) => layer.type)).toEqual(['tul', 'fon', 'rustik']);
+    expect(layersOf()[2]).toMatchObject({ width: null, included: true });
+    const depth = useMeasurementStore.getState().historyByRoom[roomId].past.length;
 
-    toggleRustik(winId, fon.id);
-    expect(useMeasurementStore.getState().rooms[0].windows[0].productLayers[1]).toMatchObject({ hasRustik: true });
+    addRustik(winId);
+    expect(layersOf()).toHaveLength(3);
+    expect(useMeasurementStore.getState().historyByRoom[roomId].past.length).toBe(depth);
+
     undo();
-    expect(useMeasurementStore.getState().rooms[0].windows[0].productLayers[1]).toMatchObject({ hasRustik: false });
+    expect(layersOf().map((layer) => layer.type)).toEqual(['tul', 'fon']);
   });
 
   it('ürün eylemleri geri alınır / ileri alınır', () => {
@@ -1036,7 +1042,7 @@ describe('measurementStore', () => {
   });
 
   it("ürün eylemleri eşleşmeyen pencere id'sinde sessizce hiçbir şey yapmaz", () => {
-    const { addRoom, addWindow, addTul, addFon, addMechanical, toggleRustik, removeProductLayer } =
+    const { addRoom, addWindow, addTul, addFon, addMechanical, addRustik, removeProductLayer } =
       useMeasurementStore.getState();
 
     addRoom();
@@ -1046,7 +1052,7 @@ describe('measurementStore', () => {
     addTul('olmayan-pencere');
     addFon('olmayan-pencere', 'left');
     addMechanical('olmayan-pencere', 'stor');
-    toggleRustik('olmayan-pencere', 'x');
+    addRustik('olmayan-pencere');
     removeProductLayer('olmayan-pencere', 'olmayan-katman');
 
     expect(useMeasurementStore.getState().rooms).toEqual(before);

@@ -16,6 +16,7 @@ import {
 import { pdfFileName } from '../lib/fileName';
 import { formatMoney, formatMoneyAmount, formatQuantity, formatQuantityNumber } from './pricing';
 import {
+  effectiveTulHeight,
   effectiveWidth,
   glassOrdinal,
   hasMultipleGlasses,
@@ -48,7 +49,7 @@ export interface DocMeasure {
 /** Ürün tablosundaki satır (fiyatsız kısım, iki belgede de var). */
 export interface DocLine {
   type: ProductType;
-  /** "Tül", "Sol Fon · Rüstik", "Stor 1 · Cam 2". */
+  /** "Tül 1", "Sol Fon", "Rüstik", "Stor 1 · Cam 2". */
   label: string;
   /** Kumaş adı ya da "—"; pile varsa sonuna " · <pile>". */
   fabric: string;
@@ -185,9 +186,8 @@ function measure(value: number | null, optional: boolean): DocMeasure {
   return { text: formatMeasurement(value), missing: false };
 }
 
-/** Satırın "Tür" etiketi: rüstik ve (çok camlı pencerede) mekaniğin camı eklenir. */
+/** Satırın "Tür" etiketi: (çok camlı pencerede) mekaniğin camı eklenir. */
 function lineLabel(layer: ProductLayer, base: string, win: Pick<Window, 'widthSegments'>): string {
-  if (layer.type === 'fon' && layer.hasRustik) return `${base} · Rüstik`;
   if (isMechanicalLayer(layer) && layer.segmentId !== null && hasMultipleGlasses(win.widthSegments)) {
     const ordinal = glassOrdinal(win.widthSegments, layer.segmentId);
     if (ordinal !== null) return `${base} · Cam ${ordinal}`;
@@ -195,16 +195,21 @@ function lineLabel(layer: ProductLayer, base: string, win: Pick<Window, 'widthSe
   return base;
 }
 
-function docLine(layer: ProductLayer, row: SummaryRow, win: Pick<Window, 'widthSegments'>): DocLine {
+function docLine(layer: ProductLayer, row: SummaryRow, win: Pick<Window, 'widthSegments' | 'leftHeight' | 'rightHeight'>): DocLine {
   const optional = !isMeasuredProduct(layer);
-  const widthValue = layer.type === 'tul' || layer.type === 'guneslik' ? effectiveWidth(layer, win.widthSegments) : layer.width;
+  // Tül/güneşlik/rüstik: geçerli genişlik (rüstikte uzunluk). Tülün yüksekliği pencereden gelebilir (B-c); rüstikte yükseklik yok (B-d).
+  const widthValue =
+    layer.type === 'tul' || layer.type === 'guneslik' || layer.type === 'rustik'
+      ? effectiveWidth(layer, win.widthSegments)
+      : layer.width;
+  const heightValue = layer.type === 'rustik' ? null : layer.type === 'tul' ? effectiveTulHeight(layer, win) : layer.height;
   const fabric = row.fabricName ?? NONE;
   return {
     type: layer.type,
     label: lineLabel(layer, row.label, win),
     fabric: row.pleatName === null ? fabric : `${fabric} · ${row.pleatName}`,
     width: measure(widthValue, optional),
-    height: measure(layer.height, optional),
+    height: measure(heightValue, optional),
     quantity: formatQuantity(row.quantity, row.unit),
   };
 }

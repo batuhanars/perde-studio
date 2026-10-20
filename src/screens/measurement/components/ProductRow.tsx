@@ -4,12 +4,12 @@ import { Pressable, View } from 'react-native';
 import type { Rect } from '../../../components/shared/keypadPosition';
 import { AppText } from '../../../components/ui/AppText';
 import { MaterialIcons } from '../../../components/ui/Icon';
+import type { SizeChipValue } from '../../../domain/product';
 import type { ProductLayer, ProductType } from '../../../domain/types';
 import { TOUCH } from '../../../theme/layout';
 import { useReadOnly } from '../readOnlyContext';
 import { MeasurementChip } from './MeasurementChip';
 import { NoteMenuButton } from './NoteMenuButton';
-import { ToggleSwitch } from './ToggleSwitch';
 
 /** Silme düğmesinin görsel boyutu (contract §7g: "34x34 çizilebilir"). */
 const BUTTON_SIZE = 34;
@@ -30,6 +30,7 @@ const BADGE_CLASSES: Record<ProductType, string> = {
   tul: 'bg-tul-bg text-tul-fg',
   fon: 'bg-fon-bg text-fon-fg',
   guneslik: 'bg-surface-alt text-text-secondary',
+  rustik: 'bg-surface-alt text-text-secondary',
   stor: 'bg-stor-bg text-stor-fg',
   jaluzi: 'bg-surface-alt text-text-secondary',
   plise: 'bg-plise-bg text-plise-fg',
@@ -43,7 +44,11 @@ interface ProductRowProps {
   editingAxis: 'width' | 'height' | null;
   /** Ölçü çipine dokununca; `rect` çipin ekran dikdörtgeni (tuş takımı oradan konumlanır). */
   onSelectSize: (axis: 'width' | 'height', rect: Rect) => void;
-  onToggleRustik: () => void;
+  /**
+   * Çiplerin gösterilen değeri (`productSizeChips`): tülde ve rüstikte elle girilmemişse
+   * pencereden gelir. `height` rüstikte yok (`null`): tek `Uzunluk` çipi çizilir.
+   */
+  sizes: { width: SizeChipValue; height: SizeChipValue | null };
   /** ⋮ menüsünden "Not Ekle" / "Notu Düzenle" (§3h). */
   onOpenNote: () => void;
   /** Mekanikte, 2+ camlı pencerede: etiketin yanındaki konum metni ("Cam 2", §3j/4). Diğer durumlarda `null`. */
@@ -61,14 +66,15 @@ interface ProductRowProps {
  * **iki dokunulabilir ölçü çipi** (genişlik × yükseklik) ve sil. Ürün ölçüleri
  * tuvalde değil burada girilir (bir camın içine birden çok mekanik girince
  * şekil başına iki 44pt çip sığmıyor); çip dokununca tuş takımı açılır, boşsa
- * kehribar `?`. Tülün ölçüsü yok, çipi de yok. Fon satırında "Rüstik" anahtarı
- * (rüstik yalnız fonda, tülde yok).
+ * kehribar `?`. Tül ve rüstiğin ölçüsü isteğe bağlı: boşken nötr `?`, elle
+ * girilmemişse pencereden gelen değer soluk görünür (`pencereden`). Rüstikte
+ * tek çip, etiketi `Uzunluk` (B-d).
  */
-export function ProductRow({ layer, label, editingAxis, onSelectSize, onToggleRustik, onOpenNote, positionText, onChangeGlass, onRemove, pricing, onOpenPricing }: ProductRowProps) {
+export function ProductRow({ layer, label, editingAxis, onSelectSize, sizes, onOpenNote, positionText, onChangeGlass, onRemove, pricing, onOpenPricing }: ProductRowProps) {
   // `measureInWindow` çipin KENDİ ekran konumunu verir; tuş takımı oradan konumlanır.
   // Tülün ölçüsü isteğe bağlı: boşken kehribar değil nötr (§3g-4/1).
   const readOnly = useReadOnly();
-  const tone = layer.type === 'tul' || layer.type === 'guneslik' ? 'neutral' : 'amber';
+  const tone = layer.type === 'tul' || layer.type === 'guneslik' || layer.type === 'rustik' ? 'neutral' : 'amber';
   const widthChipRef = useRef<View>(null);
   const heightChipRef = useRef<View>(null);
 
@@ -116,25 +122,48 @@ export function ProductRow({ layer, label, editingAxis, onSelectSize, onToggleRu
       </View>
 
       <View className="flex-row items-center gap-1">
+        {sizes.height === null && (
+          <AppText variant="body" className="mr-1 text-[14px] font-sans-semibold text-text-secondary">
+            Uzunluk
+          </AppText>
+        )}
         <Pressable
           ref={widthChipRef}
           onPress={() => handleChipPress('width')}
           disabled={readOnly}
-          accessibilityLabel={`${label}, genişlik`}
+          accessibilityLabel={sizes.height === null ? `${label}, uzunluk` : `${label}, genişlik`}
         >
-          <MeasurementChip value={layer.width} tone={tone} accent="bottom" numberSize="md" selected={editingAxis === 'width'} />
+          <MeasurementChip
+            value={sizes.width.value}
+            fromWindow={sizes.width.fromWindow}
+            tone={tone}
+            accent="bottom"
+            numberSize="md"
+            selected={editingAxis === 'width'}
+          />
         </Pressable>
-        <AppText variant="body" className="text-[16px] font-sans-bold text-text-label">
-          ×
-        </AppText>
-        <Pressable
-          ref={heightChipRef}
-          onPress={() => handleChipPress('height')}
-          disabled={readOnly}
-          accessibilityLabel={`${label}, yükseklik`}
-        >
-          <MeasurementChip value={layer.height} tone={tone} accent="left" numberSize="md" selected={editingAxis === 'height'} />
-        </Pressable>
+        {sizes.height !== null && (
+          <>
+            <AppText variant="body" className="text-[16px] font-sans-bold text-text-label">
+              ×
+            </AppText>
+            <Pressable
+              ref={heightChipRef}
+              onPress={() => handleChipPress('height')}
+              disabled={readOnly}
+              accessibilityLabel={`${label}, yükseklik`}
+            >
+              <MeasurementChip
+                value={sizes.height.value}
+                fromWindow={sizes.height.fromWindow}
+                tone={tone}
+                accent="left"
+                numberSize="md"
+                selected={editingAxis === 'height'}
+              />
+            </Pressable>
+          </>
+        )}
       </View>
 
 
@@ -167,22 +196,6 @@ export function ProductRow({ layer, label, editingAxis, onSelectSize, onToggleRu
           <AppText variant="measurement" className="font-num-semibold text-[16px] text-text" numberOfLines={1}>
             {pricing.amountLine}
           </AppText>
-        </Pressable>
-      )}
-
-      {layer.type === 'fon' && (
-        <Pressable
-          onPress={onToggleRustik}
-          disabled={readOnly}
-          accessibilityRole="switch"
-          accessibilityState={{ checked: layer.hasRustik }}
-          className="flex-row items-center justify-between pr-1.5"
-          style={{ minHeight: TOUCH.rowMin - 12 }}
-        >
-          <AppText variant="body" className="font-sans-semibold text-[14px] text-text-secondary">
-            Rüstik
-          </AppText>
-          <ToggleSwitch on={layer.hasRustik} />
         </Pressable>
       )}
     </View>

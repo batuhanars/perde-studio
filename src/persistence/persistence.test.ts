@@ -89,7 +89,7 @@ function roundTrip(state: PersistedState): { db: Db; loaded: PersistedState } {
 
 describe('satır <-> domain gidiş-dönüşü', () => {
   it('tül (ölçüsüz): ölçüler NULL yazılır, null olarak döner', () => {
-    const tul: ProductLayer = { id: 'p1', type: 'tul', pricing: emptyPricing(), width: null, height: null, note: null };
+    const tul: ProductLayer = { id: 'p1', type: 'tul', included: true, pricing: emptyPricing(), width: null, height: null, note: null };
     const state = {
       ...CATALOG,
       customers: [makeCustomer()],
@@ -104,13 +104,14 @@ describe('satır <-> domain gidiş-dönüşü', () => {
     expect(row.width).toBeNull();
     expect(row.height).toBeNull();
     expect(row.side).toBeNull();
-    expect(row.has_rustik).toBeNull();
+    expect(row.chain_side).toBeNull();
+    expect(row.included).toBe(1);
     expect(row.segment_id).toBeNull();
   });
 
-  it('fon: rüstikli ve rüstiksiz, iki taraf', () => {
-    const left: ProductLayer = { id: 'p1', type: 'fon', pricing: emptyPricing(), side: 'left', width: 180, height: 255, hasRustik: true, note: 'dikkat' };
-    const right: ProductLayer = { id: 'p2', type: 'fon', pricing: emptyPricing(), side: 'right', width: null, height: null, hasRustik: false, note: null };
+  it('fon: iki taraf; rüstik ayrı ürün (B-d), zincir ve dahil değil kalıcı (B-f, B-g)', () => {
+    const left: ProductLayer = { id: 'p1', type: 'fon', included: true, pricing: emptyPricing(), side: 'left', width: 180, height: 255, note: 'dikkat' };
+    const right: ProductLayer = { id: 'p2', type: 'fon', included: true, pricing: emptyPricing(), side: 'right', width: null, height: null, note: null };
     const state = {
       ...CATALOG,
       customers: [makeCustomer()],
@@ -120,13 +121,28 @@ describe('satır <-> domain gidiş-dönüşü', () => {
     const { db, loaded } = roundTrip(state);
 
     expect(loaded).toStrictEqual(state);
-    const rows = db.all<{ id: string; has_rustik: number }>('SELECT id, has_rustik FROM product_layers ORDER BY sort_index');
-    expect(rows.map((row) => row.has_rustik)).toEqual([1, 0]);
+    const rows = db.all<{ id: string; side: string }>('SELECT id, side FROM product_layers ORDER BY sort_index');
+    expect(rows.map((row) => row.side)).toEqual(['left', 'right']);
+
+    const rustik: ProductLayer = { id: 'p3', type: 'rustik', included: false, pricing: emptyPricing(), width: 364, note: null };
+    const stor: ProductLayer = { id: 'p4', type: 'stor', included: false, chainSide: 'right', pricing: emptyPricing(), width: 90, height: 150, note: null, segmentId: null };
+    const second = {
+      ...CATALOG,
+      customers: [makeCustomer()],
+      orders: [makeOrder([makeRoom('r1', 0, [makeWindow('w1', 0, [rustik, stor])])])],
+    };
+    const again = roundTrip(second);
+    expect(again.loaded).toStrictEqual(second);
+    const stored = again.db.all<Record<string, unknown>>('SELECT id, type, height, chain_side, included FROM product_layers ORDER BY sort_index');
+    expect(stored).toEqual([
+      { id: 'p3', type: 'rustik', height: null, chain_side: null, included: 0 },
+      { id: 'p4', type: 'stor', height: 150, chain_side: 'right', included: 0 },
+    ]);
   });
 
   it('mekanik: camlı (segment_id dolu) ve camsız (segmentId null)', () => {
-    const glassed: ProductLayer = { id: 'p1', type: 'stor', pricing: emptyPricing(), width: 90, height: null, note: null, segmentId: 'w1-s1' };
-    const glassless: ProductLayer = { id: 'p2', type: 'plise', pricing: emptyPricing(), width: null, height: null, note: null, segmentId: null };
+    const glassed: ProductLayer = { id: 'p1', type: 'stor', included: true, chainSide: null, pricing: emptyPricing(), width: 90, height: null, note: null, segmentId: 'w1-s1' };
+    const glassless: ProductLayer = { id: 'p2', type: 'plise', included: true, chainSide: null, pricing: emptyPricing(), width: null, height: null, note: null, segmentId: null };
     const bare: Window = makeWindow('w2', 1, [glassless], {
       widthSegments: [{ id: 'w2-s0', sortIndex: 0, kind: 'wall', width: null, note: null }],
     });
@@ -200,8 +216,8 @@ function tablesOf(ops: RowOp[]): string[] {
 }
 
 describe('diffOrders', () => {
-  const layerA: ProductLayer = { id: 'p1', type: 'tul', pricing: emptyPricing(), width: null, height: null, note: null };
-  const layerB: ProductLayer = { id: 'p2', type: 'stor', pricing: emptyPricing(), width: null, height: null, note: null, segmentId: 'w1-s1' };
+  const layerA: ProductLayer = { id: 'p1', type: 'tul', included: true, pricing: emptyPricing(), width: null, height: null, note: null };
+  const layerB: ProductLayer = { id: 'p2', type: 'stor', included: true, chainSide: null, pricing: emptyPricing(), width: null, height: null, note: null, segmentId: 'w1-s1' };
   const base = [makeOrder([makeRoom('r1', 0, [makeWindow('w1', 0, [layerA, layerB]), makeWindow('w2', 1, [])])])];
 
   it('aynı referans -> []', () => {

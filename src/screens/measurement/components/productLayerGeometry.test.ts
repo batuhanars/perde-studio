@@ -1,4 +1,4 @@
-import { emptyPricing } from '../../../domain/product';
+import { createRustik, emptyPricing } from '../../../domain/product';
 import type { FonLayer, MechanicalLayer, ProductLayer, WidthSegment } from '../../../domain/types';
 import { bodyHeightFactor } from '../../../theme/mechanicalRows';
 import { baseBodyHeight, MECH_SLOT_DP } from '../../../theme/windowWidth';
@@ -38,16 +38,18 @@ function segment(id: string, kind: WidthSegment['kind']): WidthSegment {
   return { id, sortIndex: 0, kind, width: 100, note: null };
 }
 
+const NO_WIN = { widthSegments: [], leftHeight: null, rightHeight: null };
+
 const SEGMENTS = [segment('a', 'wall'), segment('b', 'glass'), segment('c', 'glass'), segment('d', 'wall')];
 
-const TUL: ProductLayer = { id: 'tul', type: 'tul', pricing: emptyPricing(), width: null, height: null, note: null };
+const TUL: ProductLayer = { id: 'tul', type: 'tul', included: true, pricing: emptyPricing(), width: null, height: null, note: null };
 
-function fon(id: string, side: FonLayer['side'], width: FonLayer['width'] = null, hasRustik = false): FonLayer {
-  return { id, type: 'fon', pricing: emptyPricing(), side, width, height: null, hasRustik, note: null };
+function fon(id: string, side: FonLayer['side'], width: FonLayer['width'] = null): FonLayer {
+  return { id, type: 'fon', included: true, pricing: emptyPricing(), side, width, height: null, note: null };
 }
 
 function mechanical(id: string, type: MechanicalLayer['type'], segmentId: string | null = null): MechanicalLayer {
-  return { id, type, width: null, height: null, pricing: emptyPricing(), note: null, segmentId };
+  return { id, type, width: null, height: null, pricing: emptyPricing(), note: null, segmentId, chainSide: null, included: true };
 }
 
 describe('fonPanelWidthRatio (§3g)', () => {
@@ -135,10 +137,15 @@ describe('productLayerPlacements', () => {
     expect(panel.width).toBe(100);
   });
 
-  it('rüstik bayrağı yerleşime taşınır', () => {
-    const [panel] = productLayerPlacements([fon('f', 'left', null, true)], SEGMENTS, RANGES, BODY, 240);
+  it('rüstik ürünü: şekil çizmez, gövdenin tamamı kutusunda en üstte (noktalar pencere üst köşelerinde, B-d); etiket gizli', () => {
+    const placements = productLayerPlacements([createRustik(), fon('f', 'left', 60)], SEGMENTS, RANGES, BODY, 240);
+    const rustik = placements.find((placement) => placement.type === 'rustik')!;
 
-    expect(panel.hasRustik).toBe(true);
+    expect(placements[placements.length - 1]).toBe(rustik); // fonun ÜSTÜNE çizilir
+    expect(rustik).toMatchObject({ x: BODY.left, y: BODY.top, width: BODY.right - BODY.left, labelWidth: 0 });
+    const [leftDot, rightDot] = rustikCenters(rustik, 6);
+    expect(leftDot.x).toBe(BODY.left + 6);
+    expect(rightDot.x).toBe(BODY.right - 6);
   });
 
   it('mekanikler cam aralığında eşit dilimde; %6 yan boşluk, %6 üst, %60 yükseklik (§3g-3); soldan sağa sıra', () => {
@@ -545,7 +552,7 @@ describe('tek camlı pencerede mekanik yerleşimi (§3j/5)', () => {
 });
 
 describe('tam genişlikli etiket sütunu (Fiyat contract §10 S2)', () => {
-  const guneslik = (id: string): ProductLayer => ({ id, type: 'guneslik', pricing: emptyPricing(), width: null, height: null, note: null });
+  const guneslik = (id: string): ProductLayer => ({ id, type: 'guneslik', included: true, pricing: emptyPricing(), width: null, height: null, note: null });
   const place = (layers: ProductLayer[], body: BodyRect = BODY) =>
     productLayerPlacements(layers, SEGMENTS, RANGES, body, 400);
 
@@ -592,19 +599,24 @@ describe('tam genişlikli etiket sütunu (Fiyat contract §10 S2)', () => {
 describe('tuvalde perde ölçüsü (Küçük Tur T1)', () => {
   const sized = (layer: ProductLayer, width: number | null, height: number | null): ProductLayer =>
     ({ ...layer, width, height }) as ProductLayer;
-  const guneslik: ProductLayer = { id: 'g', type: 'guneslik', pricing: emptyPricing(), width: null, height: null, note: null };
+  const guneslik: ProductLayer = { id: 'g', type: 'guneslik', included: true, pricing: emptyPricing(), width: null, height: null, note: null };
 
   it('productCanvasMeasure: dört ürün tipi, null kombinasyonları, virgül', () => {
-    expect(productCanvasMeasure(sized(mechanical('s', 'stor'), 120, 150))).toBe('120 × 150');
-    expect(productCanvasMeasure(sized(TUL, 300, null))).toBe('300 × ?');
-    expect(productCanvasMeasure(sized(guneslik, null, 95))).toBe('? × 95');
-    expect(productCanvasMeasure(sized(fon('f', 'left'), 140.5, 260))).toBe('140,5 × 260');
-    expect(productCanvasMeasure(sized(mechanical('j', 'jaluzi'), null, null))).toBeNull();
+    expect(productCanvasMeasure(sized(mechanical('s', 'stor'), 120, 150), NO_WIN)).toBe('120 × 150');
+    expect(productCanvasMeasure(sized(TUL, 300, null), NO_WIN)).toBe('300 × ?');
+    expect(productCanvasMeasure(sized(guneslik, null, 95), NO_WIN)).toBe('? × 95');
+    expect(productCanvasMeasure(sized(fon('f', 'left'), 140.5, 260), NO_WIN)).toBe('140,5 × 260');
+    expect(productCanvasMeasure(sized(mechanical('j', 'jaluzi'), null, null), NO_WIN)).toBeNull();
+    expect(productCanvasMeasure(createRustik(), { ...NO_WIN, widthSegments: [{ ...segment('a', 'wall'), width: 100 }] })).toBeNull(); // rüstik tuvalde yazısız
   });
 
-  it('tülde kendi genişlik boşsa pencere toplamı yazılmaz', () => {
-    expect(productCanvasMeasure(TUL)).toBeNull();
-    expect(productCanvasMeasure(sized(TUL, null, 250))).toBe('? × 250');
+  it('tülde geçerli ölçü yazılır (B-c): genişlik pencere toplamı, yükseklik yalnız sol = sağ iken', () => {
+    const win = { widthSegments: [{ ...segment('a', 'wall'), width: 100 }, { ...segment('b', 'glass'), width: 264 }], leftHeight: 250, rightHeight: 250 };
+    expect(productCanvasMeasure(TUL, NO_WIN)).toBeNull();
+    expect(productCanvasMeasure(sized(TUL, null, 240), NO_WIN)).toBe('? × 240');
+    expect(productCanvasMeasure(TUL, win)).toBe('364 × 250');
+    expect(productCanvasMeasure(TUL, { ...win, rightHeight: 251 })).toBe('364 × ?');
+    expect(productCanvasMeasure(sized(TUL, 300, 245), win)).toBe('300 × 245');
   });
 
   it('panelde sığıyorsa ad + ölçü, sığmıyorsa yalnız ad', () => {

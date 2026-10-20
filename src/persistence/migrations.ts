@@ -289,11 +289,79 @@ ALTER TABLE orders ADD COLUMN discount_percent REAL;
 `;
 
 /**
+ * v11 (Teslim Revize B, B-a): `product_layers` yeniden kurulur (v3 deseni).
+ * Değişenler: `type`'a `rustik`; `has_rustik` sütunu ve iki CHECK'i kalkar;
+ * `chain_side` (yalnız stor/jaluzi/plise) ve `included` (varsayılan 1) gelir.
+ * Fon rüstikleri dönüşür: canlı bir fonu `has_rustik = 1` olan her canlı
+ * pencereye TEK rüstik satırı (UUID v4 biçiminde id, ölçü ve fiyat `NULL`,
+ * penceredeki son sıra). Silinmiş fonun rüstiği sayılmaz. Hiçbir tablo
+ * `product_layers`a referans vermez; `foreign_keys` açık kalabilir. Bütün eski
+ * kolonlar (fiyat dahil) ve silinmiş satırlar aynen taşınır.
+ */
+const SCHEMA_V11 = `
+CREATE TABLE product_layers_new (
+  id         TEXT PRIMARY KEY NOT NULL,
+  firm_id    TEXT,
+  window_id  TEXT NOT NULL REFERENCES windows(id),
+  sort_index INTEGER NOT NULL,
+  type       TEXT NOT NULL CHECK (type IN ('tul', 'fon', 'guneslik', 'rustik', 'stor', 'jaluzi', 'plise')),
+  side       TEXT CHECK (side IN ('left', 'right')),
+  segment_id TEXT REFERENCES width_segments(id),
+  width      REAL,
+  height     REAL,
+  note       TEXT,
+  updated_at TEXT NOT NULL,
+  deleted    INTEGER NOT NULL DEFAULT 0 CHECK (deleted IN (0, 1)),
+  fabric_id       TEXT REFERENCES fabrics(id),
+  pleat_type_id   TEXT REFERENCES pleat_types(id),
+  quantity        REAL,
+  quantity_manual INTEGER NOT NULL DEFAULT 0 CHECK (quantity_manual IN (0, 1)),
+  unit_price      REAL,
+  chain_side      TEXT CHECK (chain_side IN ('left', 'right')),
+  included        INTEGER NOT NULL DEFAULT 1 CHECK (included IN (0, 1)),
+  CHECK ((type = 'fon') = (side IS NOT NULL)),
+  CHECK (type IN ('stor', 'jaluzi', 'plise') OR segment_id IS NULL),
+  CHECK (type IN ('stor', 'jaluzi', 'plise') OR chain_side IS NULL)
+);
+
+INSERT INTO product_layers_new
+  (id, firm_id, window_id, sort_index, type, side, segment_id, width, height, note, updated_at, deleted,
+   fabric_id, pleat_type_id, quantity, quantity_manual, unit_price)
+SELECT
+  id, firm_id, window_id, sort_index, type, side, segment_id, width, height, note, updated_at, deleted,
+  fabric_id, pleat_type_id, quantity, quantity_manual, unit_price
+FROM product_layers;
+
+INSERT INTO product_layers_new
+  (id, window_id, sort_index, type, quantity_manual, updated_at, deleted, included)
+SELECT
+  lower(hex(randomblob(4))) || '-' || lower(hex(randomblob(2))) || '-4' || substr(lower(hex(randomblob(2))), 2) || '-' ||
+    substr('89ab', abs(random()) % 4 + 1, 1) || substr(lower(hex(randomblob(2))), 2) || '-' || lower(hex(randomblob(6))),
+  w.id,
+  (SELECT MAX(l.sort_index) + 1 FROM product_layers l WHERE l.window_id = w.id),
+  'rustik',
+  0,
+  strftime('%Y-%m-%dT%H:%M:%fZ', 'now'),
+  0,
+  1
+FROM windows w
+WHERE w.deleted = 0
+  AND EXISTS (
+    SELECT 1 FROM product_layers f
+    WHERE f.window_id = w.id AND f.type = 'fon' AND f.has_rustik = 1 AND f.deleted = 0
+  );
+
+DROP TABLE product_layers;
+ALTER TABLE product_layers_new RENAME TO product_layers;
+CREATE INDEX idx_product_layers_window ON product_layers(window_id);
+`;
+
+/**
  * `MIGRATIONS[i]`, `user_version = i` iken uygulanır; sonra `user_version`
  * `i + 1` olur (K9). Yayınlanmış bir migration bir daha düzenlenmez:
  * değişiklik yeni eleman olarak eklenir.
  */
-export const MIGRATIONS: readonly string[] = [SCHEMA_V1, SCHEMA_V2, SCHEMA_V3, SCHEMA_V4, SCHEMA_V5, SCHEMA_V6, SCHEMA_V7, SCHEMA_V8, SCHEMA_V9, SCHEMA_V10];
+export const MIGRATIONS: readonly string[] = [SCHEMA_V1, SCHEMA_V2, SCHEMA_V3, SCHEMA_V4, SCHEMA_V5, SCHEMA_V6, SCHEMA_V7, SCHEMA_V8, SCHEMA_V9, SCHEMA_V10, SCHEMA_V11];
 
 export const CURRENT_SCHEMA_VERSION = MIGRATIONS.length;
 

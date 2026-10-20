@@ -51,16 +51,16 @@ export function ProductLayerShapes({ placements }: ProductLayerShapesProps) {
   return (
     <Group>
       {placements.map((placement) =>
-        placement.shape === 'box' ? (
+        placement.type === 'rustik' ? null : placement.shape === 'box' ? (
           <BoxShape key={placement.id} placement={placement} />
         ) : (
           <PanelShape key={placement.id} placement={placement} />
         )
       )}
       {/* Rüstik noktaları fonun ÜSTÜNE, tam opak (§3i-E3/1-2: mekanikler → fon →
-          rüstik → çipler). */}
+          rüstik → çipler); pencere gövdesinin üst iki köşesinde (B-d). */}
       {placements
-        .filter((placement) => placement.type === 'fon' && placement.hasRustik)
+        .filter((placement) => placement.type === 'rustik')
         .map((placement) => (
           <Group key={`${placement.id}-rustik`}>
             {rustikCenters(placement, RUSTIK_RADIUS).map((center, index) => (

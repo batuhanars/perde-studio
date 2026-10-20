@@ -21,9 +21,10 @@ export function quantityUnit(type: ProductType): QuantityUnit {
  * - tül, fon: (genişlik × pile katsayısı + pay) / 100
  * - güneşlik: pile seçiliyse (genişlik × katsayı + pay) / 100; seçili değilse
  *   (genişlik + pay) / 100 (Teslim Revize A-h: pile isteğe bağlı, eski kayıtlar değişmez)
+ * - rüstik: uzunluk / 100 (pile ve pay yok; pay kumaş payıdır, Teslim Revize B-d)
  * - stor, jaluzi, plise: genişlik × yükseklik / 10000
  *
- * Genişlik: tül ve güneşlikte `effectiveWidth`, fonda ve mekanikte katmanın
+ * Genişlik (rüstikte uzunluk): tül, güneşlik ve rüstikte `effectiveWidth`, fonda ve mekanikte katmanın
  * kendi `width`i. Girdilerden biri `null` ise (genişlik, pile, pay, yükseklik)
  * sonuç `null`. Pay `0` geçerlidir. Seçili pile türü arşivli olsa da bulunur
  * (F7: arşiv, kullanan katmanı bozmaz).
@@ -40,6 +41,10 @@ export function suggestedQuantity(
     case 'plise': {
       if (layer.width === null || layer.height === null) return null;
       return (layer.width * layer.height) / 10000;
+    }
+    case 'rustik': {
+      const length = effectiveWidth(layer, win.widthSegments);
+      return length === null ? null : length / 100;
     }
     case 'guneslik': {
       const width = effectiveWidth(layer, win.widthSegments);
@@ -74,6 +79,8 @@ export function suggestedQuantityMissing(
     case 'jaluzi':
     case 'plise':
       return layer.width === null ? 'width' : 'height';
+    case 'rustik':
+      return 'width';
     case 'guneslik':
       return effectiveWidth(layer, win.widthSegments) === null ? 'width' : 'allowance';
     case 'tul':
@@ -87,7 +94,7 @@ export function suggestedQuantityMissing(
 }
 
 /**
- * Katmanın miktar girdileri aynı mı (Fiyat Düzeltme D2). Girdi: tül/güneşlik
+ * Katmanın miktar girdileri aynı mı (Fiyat Düzeltme D2). Girdi: tül/güneşlik/rüstik
  * `effectiveWidth`, fon `width`, mekanik `width` + `height`; tül/fon/güneşlik için ayrıca
  * pile türünün KİMLİĞİ. Pay ve pile katsayısı girdi değil, ayardır (F4).
  */
@@ -102,6 +109,11 @@ function sameQuantityInputs(
     case 'jaluzi':
     case 'plise':
       return before.type === after.type && before.width === after.width && before.height === after.height;
+    case 'rustik':
+      return (
+        before.type === 'rustik' &&
+        effectiveWidth(before, beforeWin.widthSegments) === effectiveWidth(after, afterWin.widthSegments)
+      );
     case 'guneslik':
       return (
         before.type === 'guneslik' &&
@@ -220,6 +232,7 @@ export function missingReasonText(reason: MissingReason): string {
  *
  * - tül, fon: `317 cm × 3 (3'lü) + 20 cm pay = 9,71 mt`
  * - güneşlik: `370 cm + 20 cm pay = 3,90 mt` (pilesiz, ×1 yazılmaz); pile seçiliyse tül gibi
+ * - rüstik: `364 cm = 3,64 mt` (pile ve pay yok)
  * - stor, jaluzi, plise: `120 × 150 cm = 1,80 m²`
  *
  * Sayılar `formatMeasurement` ile (virgüllü, gereksiz sıfır yok). Pay `0` ise
@@ -241,6 +254,8 @@ export function quantityFormula(
     case 'jaluzi':
     case 'plise':
       return `${formatMeasurement(layer.width)} × ${formatMeasurement(layer.height)} cm = ${result}`;
+    case 'rustik':
+      return `${formatMeasurement(effectiveWidth(layer, win.widthSegments))} cm = ${result}`;
     case 'guneslik': {
       const width = formatMeasurement(effectiveWidth(layer, win.widthSegments));
       const pleat = pleatTypes.find((candidate) => candidate.id === layer.pricing.pleatTypeId);

@@ -96,7 +96,7 @@ describe('ana invariant: her store eyleminden sonra loadAll(flush) === store', (
       { name: 'parça notu', run: () => { ms().setNote(w1, { kind: 'segment', segmentId: windowById(w1).widthSegments[1].id }, 'kapı'); } },
       { name: 'tül ekle (ölçüsüz)', run: () => { ms().addTul(w1); } },
       { name: 'fon (sol) ekle', run: () => { ms().addFon(w1, 'left'); } },
-      { name: 'fon rüstik aç', run: () => { ms().toggleRustik(w1, windowById(w1).productLayers[1].id); } },
+      { name: 'rüstik ekle', run: () => { ms().addRustik(w1); } },
       { name: 'fon (sağ) ekle', run: () => { ms().addFon(w1, 'right'); } },
       { name: 'fon ölçüsü (genişlik)', run: () => { ms().setProductSize(w1, windowById(w1).productLayers[1].id, 'width', 180); } },
       { name: 'ürün notu', run: () => { ms().setNote(w1, { kind: 'product', layerId: windowById(w1).productLayers[1].id }, 'pile 2.5'); } },
@@ -139,7 +139,7 @@ describe('ana invariant: her store eyleminden sonra loadAll(flush) === store', (
       for (const order of ms().orders) {
         for (const layer of order.rooms.flatMap((room) => room.windows.flatMap((win) => win.productLayers))) {
           seenTypes.add(layer.type);
-          if (layer.type !== 'tul' && layer.type !== 'fon' && layer.type !== 'guneslik' && layer.segmentId === null) sawGlasslessMechanical = true;
+          if (layer.type !== 'tul' && layer.type !== 'fon' && layer.type !== 'guneslik' && layer.type !== 'rustik' && layer.segmentId === null) sawGlasslessMechanical = true;
         }
       }
       const state = { customers: cs().customers, orders: ms().orders, ...CATALOG };
@@ -155,7 +155,7 @@ describe('ana invariant: her store eyleminden sonra loadAll(flush) === store', (
     }
 
     // Senaryo gerçekten bütün ürün tiplerine ve camsız mekaniğe dokundu mu?
-    expect([...seenTypes].sort()).toEqual(['fon', 'jaluzi', 'plise', 'stor', 'tul']);
+    expect([...seenTypes].sort()).toEqual(['fon', 'jaluzi', 'plise', 'rustik', 'stor', 'tul']);
     expect(sawGlasslessMechanical).toBe(true);
     // Yalnız UI durumu (oda seçimi) SQL'e dokunmaz; geri kalan her adım gerçekten veri değiştirmeli.
     expect(unchangedSteps).toEqual(['oda 1 seç']);

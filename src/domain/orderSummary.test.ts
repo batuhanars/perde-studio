@@ -13,23 +13,24 @@ import {
   summarySubtitle,
 } from './orderSummary';
 import type { ProductLayer, Room, Window } from './types';
+import { createRustik } from './product';
 
 function priced(quantity: number | null, unitPrice: number | null, extra: Partial<ProductLayer['pricing']> = {}) {
   return { fabricId: null, pleatTypeId: null, quantity, quantityManual: false, unitPrice, ...extra };
 }
 
 function tul(id: string, quantity: number | null, unitPrice: number | null, fabricId: string | null = null): ProductLayer {
-  return { id, type: 'tul', width: null, height: null, pricing: priced(quantity, unitPrice, { fabricId }), note: null };
+  return { id, type: 'tul', included: true, width: null, height: null, pricing: priced(quantity, unitPrice, { fabricId }), note: null };
 }
 
 function guneslik(id: string, quantity: number | null, unitPrice: number | null): ProductLayer {
-  return { id, type: 'guneslik', width: null, height: null, pricing: priced(quantity, unitPrice), note: null };
+  return { id, type: 'guneslik', included: true, width: null, height: null, pricing: priced(quantity, unitPrice), note: null };
 }
 
 function stor(id: string, quantity: number | null, unitPrice: number | null): ProductLayer {
   return {
     id,
-    type: 'stor',
+    type: 'stor', included: true, chainSide: null,
     width: 100,
     height: 150,
     pricing: priced(quantity, unitPrice),
@@ -379,5 +380,21 @@ describe('buildOrderItemInput', () => {
     expect(buildOrderItemInput({ ...base, name: '  ' }).ok).toBe(false);
     expect(buildOrderItemInput({ ...base, quantityText: '1e3' }).ok).toBe(false);
     expect(buildOrderItemInput({ ...base, priceText: 'abc' }).ok).toBe(false);
+  });
+});
+
+describe('çift tül ve rüstik (Teslim Revize B)', () => {
+  it('iki tül ayrı fiyatlanır; liste toplamı ikisinin toplamı', () => {
+    const rooms = [room('r1', 'Salon', [win('w1', [tul('t1', 2, 100), tul('t2', 3, 50)])])];
+    const groups = orderSummaryRows(order({ rooms }), [], []);
+    expect(groups[0].rows.map((row) => row.label)).toEqual(['Tül 1', 'Tül 2']);
+    expect(groups[0].rows.map((row) => row.total)).toEqual([200, 150]);
+    expect(orderMoney(order({ rooms })).listTotal).toBe(350);
+  });
+
+  it('rüstik satırı: etiket Rüstik, birim mt, tutar miktar × birim fiyat', () => {
+    const rustik: ProductLayer = { ...createRustik(), pricing: priced(7, 2850) };
+    const groups = orderSummaryRows(order({ rooms: [room('r1', 'Salon', [win('w1', [rustik])])] }), [], []);
+    expect(groups[0].rows[0]).toMatchObject({ label: 'Rüstik', layerType: 'rustik', unit: 'mt', total: 19950 });
   });
 });

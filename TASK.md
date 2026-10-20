@@ -2393,13 +2393,13 @@ Contract: `contracts/TESLIM_REVIZE_A_CONTRACT.md`. Tablet perdecide, gerçek ver
 
 Contract: `contracts/TESLIM_REVIZE_B_CONTRACT.md`. Önce A biter (A v10, B v11). Tablet perdecide, gerçek veri var: migration veriyi korur. tsc temiz · jest geçiyor · emülatörde denendi. Dev push etmez, tablete dokunmaz.
 
-- [ ] B1-a migration v11 `product_layers` yeniden kurulum (`rustik` tipi + fon rüstiklerinin dönüşümü, `has_rustik` kalkar, `chain_side`, `included`), tipler, `rows.ts`/`loadAll`/persister/yedek (B-a)
-- [ ] B1 test 1, commit
-- [ ] B2-a çift tül: `hasTul` engeli kalkar, `Tül 1/2` etiketleri (B-b)
-- [ ] B2-b `effectiveTulHeight` + panelde `pencereden` çipi + belge/tuval yazısı (B-c)
-- [ ] B2-c rüstik ürünü: tip, seçici, uzunluk, fiyat (mt), fon anahtarı kalkar, tuvalde üst köşe noktaları (B-d)
-- [ ] B2-d panelde ters sıra (B-e)
-- [ ] B2 testler 2–4, 7, emülatör, commit
+- [x] B1-a migration v11 `product_layers` yeniden kurulum (`rustik` tipi + fon rüstiklerinin dönüşümü, `has_rustik` kalkar, `chain_side`, `included`), tipler, `rows.ts`/`loadAll`/persister/yedek (B-a)
+- [x] B1 test 1, commit
+- [x] B2-a çift tül: `hasTul` engeli kalkar, `Tül 1/2` etiketleri (B-b)
+- [x] B2-b `effectiveTulHeight` + panelde `pencereden` çipi + belge/tuval yazısı (B-c)
+- [x] B2-c rüstik ürünü: tip, seçici, uzunluk, fiyat (mt), fon anahtarı kalkar, tuvalde üst köşe noktaları (B-d)
+- [x] B2-d panelde ters sıra (B-e)
+- [x] B2 testler 2–4, 7, emülatör, commit
 - [ ] B3 zincir yönü: seçici, eylem, belge/özet etiketi (B-f), test 5, emülatör, commit
 - [ ] B4-a `included`: anahtar, eylem, `isIncluded` ile hesap/eksik/föy/sözleşme (B-g)
 - [ ] B4-b özet "Siparişe dahil değil" kartı + teklif bilgi bölümü + çizimden çıkarma (B-h)

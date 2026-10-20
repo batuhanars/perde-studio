@@ -6,7 +6,7 @@ import { fabricLabel, type Fabric, type PleatType } from '../../../domain/catalo
 import { pricingAmountLine, quantityUnit } from '../../../domain/pricing';
 import type { ProductLayer, Window } from '../../../domain/types';
 import { useCatalogStore } from '../../../store/catalogStore';
-import { glassOrdinal, hasMultipleGlasses, isMechanicalLayer, productLayerLabels } from '../../../domain/product';
+import { glassOrdinal, hasMultipleGlasses, isMechanicalLayer, productLayerLabels, productPanelOrder, productSizeChips } from '../../../domain/product';
 import { useReadOnly } from '../readOnlyContext';
 import { PanelSectionHeader } from './PanelSectionHeader';
 import { ProductRow } from './ProductRow';
@@ -23,7 +23,6 @@ interface ProductsSectionProps {
   /** Şu an tuş takımıyla düzenlenen ürün alanı (panel keypad'i `PropertiesPanel`de). */
   editingProductField: { layerId: string; axis: 'width' | 'height' } | null;
   onSelectProductSize: (layerId: string, axis: 'width' | 'height', rect: Rect) => void;
-  onToggleRustik: (layerId: string) => void;
   onOpenProductNote: (layerId: string) => void;
   onChangeGlass: (layerId: string) => void;
   onRemoveLayer: (layerId: string) => void;
@@ -38,7 +37,9 @@ interface ProductsSectionProps {
  * katman satırları. Tasarımdan (`Perde Olcu Ekrani.dc.html` satır 407-419):
  * "+ Perde Ekle" düğmesi 46 yüksek, köşe 10, `primary` zemin.
  *
- * Katman sırası ekleme sırasıdır — tasarımda da sıralama kontrolü yok ve
+ * Panel EN YENİ ÜSTTE çizer (Teslim Revize B-e): görünüm sırası saklanan sıranın
+ * tersi; saklanan sıra, numaralar (`Tül 1` eski olandır), özet ve PDF değişmez.
+ * Saklanan katman sırası ekleme sırasıdır — tasarımda da sıralama kontrolü yok ve
  * F0-8/F0-9 sıralama istemiyor. Genişlik parçalarındaki ↑/↓ buraya
  * kopyalanmadı (o sapmanın gerekçesi sıralamanın imalat föyünün satır sırasını
  * belirlemesiydi; ürün katmanında öyle bir tüketici yok).
@@ -50,7 +51,6 @@ export function ProductsSection({
   onOpenPicker,
   editingProductField,
   onSelectProductSize,
-  onToggleRustik,
   onOpenProductNote,
   onChangeGlass,
   onRemoveLayer,
@@ -84,14 +84,14 @@ export function ProductsSection({
       )}
 
       {open &&
-        win.productLayers.map((layer, index) => (
+        productPanelOrder(win.productLayers).map(({ layer, index }) => (
           <ProductRow
             key={layer.id}
             layer={layer}
             label={labels[index]}
+            sizes={productSizeChips(layer, win)}
             editingAxis={editingProductField?.layerId === layer.id ? editingProductField.axis : null}
             onSelectSize={(axis, rect) => onSelectProductSize(layer.id, axis, rect)}
-            onToggleRustik={() => onToggleRustik(layer.id)}
             onOpenNote={() => onOpenProductNote(layer.id)}
             positionText={multipleGlasses && isMechanicalLayer(layer) ? glassPositionText(win, layer.segmentId) : null}
             onChangeGlass={multipleGlasses && isMechanicalLayer(layer) ? () => onChangeGlass(layer.id) : null}

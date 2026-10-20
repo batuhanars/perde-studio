@@ -120,6 +120,11 @@ interface MeasurementChipProps {
   numberSize: keyof typeof NUMBER_CLASSES;
   /** Tuş takımıyla şu an bu alan mı düzenleniyor (görsel seçim halkası). */
   selected: boolean;
+  /**
+   * Değer elle girilmedi, pencereden geliyor (Teslim Revize B-c, B-d): sayı
+   * soluk metin renginde, altında küçük `pencereden` yazar.
+   */
+  fromWindow?: boolean;
 }
 
 /**
@@ -141,7 +146,7 @@ interface MeasurementChipProps {
  * `measureInWindow` ölçümü (tuş takımının konumu için, contract §7f) çağıran
  * taraftadır. Dokunma hedefi (F0-10) kutunun kendi en az 52x44 ölçüsünden gelir.
  */
-export function MeasurementChip({ value, tone = 'amber', accent, numberSize, selected }: MeasurementChipProps) {
+export function MeasurementChip({ value, tone = 'amber', accent, numberSize, selected, fromWindow = false }: MeasurementChipProps) {
   const empty = value === null;
   // Kehribar boş görünüm yalnız `amber` tonda; nötr boş çip dolu çip kalıbını kullanır.
   const amberEmpty = empty && tone === 'amber';
@@ -161,13 +166,18 @@ export function MeasurementChip({ value, tone = 'amber', accent, numberSize, sel
           className={
             amberEmpty
               ? EMPTY_NUMBER_CLASSES[numberSize]
-              : empty
+              : empty || fromWindow
                 ? NEUTRAL_EMPTY_NUMBER_CLASSES[numberSize]
                 : NUMBER_CLASSES[numberSize]
           }
         >
           {formatMeasurement(value)}
         </AppText>
+        {fromWindow && (
+          <AppText variant="body" className="text-[11px] font-sans-semibold text-text-muted">
+            pencereden
+          </AppText>
+        )}
       </View>
     </View>
   );

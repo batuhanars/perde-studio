@@ -1,10 +1,10 @@
-import { useRef, useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import { ScrollView, View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
 import { NumericKeypad } from '../../../components/shared/NumericKeypad';
 import type { Rect } from '../../../components/shared/keypadPosition';
-import { isMechanicalLayer, productLayerLabels } from '../../../domain/product';
+import { isMechanicalLayer, productLayerLabels, productSizeChips } from '../../../domain/product';
 import type { Measurement } from '../../../domain/types';
 import { useMeasurementStore } from '../../../store/measurementStore';
 import { withBottomInset } from '../../../theme/layout';
@@ -46,11 +46,11 @@ export function PropertiesPanel() {
   const moveSegmentDown = useMeasurementStore((state) => state.moveSegmentDown);
   const addTul = useMeasurementStore((state) => state.addTul);
   const addGuneslik = useMeasurementStore((state) => state.addGuneslik);
+  const addRustik = useMeasurementStore((state) => state.addRustik);
   const addFon = useMeasurementStore((state) => state.addFon);
   const addMechanical = useMeasurementStore((state) => state.addMechanical);
   const addMechanicalToEmptyGlasses = useMeasurementStore((state) => state.addMechanicalToEmptyGlasses);
   const setMechanicalSegment = useMeasurementStore((state) => state.setMechanicalSegment);
-  const toggleRustik = useMeasurementStore((state) => state.toggleRustik);
   const setProductSize = useMeasurementStore((state) => state.setProductSize);
   const openNote = useMeasurementStore((state) => state.openNote);
   const commitEditingRoomName = useMeasurementStore((state) => state.commitEditingRoomName);
@@ -77,8 +77,22 @@ export function PropertiesPanel() {
   // parça listesi açıklığı + son görülen parça sayısı (ref, pencere başına).
   const [sectionChoices, setSectionChoices] = useState<Record<string, { segments?: boolean; products?: boolean }>>({});
   const autoSegmentsRef = useRef<Record<string, { count: number; open: boolean }>>({});
+  // Yeni ürün eklenince liste başına kaydırma (B-e): ekleme sayımı pencere başına, ilk görülüşte kaydırma yok.
+  const scrollRef = useRef<ScrollView>(null);
+  const productsTopRef = useRef(0);
+  const layerCountsRef = useRef<Record<string, number>>({});
 
   const selectedWindow = selectedRoom?.windows.find((win) => win.id === selectedWindowId) ?? null;
+
+  const selectedLayerCount = selectedWindow?.productLayers.length ?? 0;
+  useEffect(() => {
+    if (selectedWindowId === null) return;
+    const previous = layerCountsRef.current[selectedWindowId];
+    layerCountsRef.current[selectedWindowId] = selectedLayerCount;
+    if (previous !== undefined && selectedLayerCount > previous) {
+      scrollRef.current?.scrollTo({ y: Math.max(productsTopRef.current - 8, 0), animated: false });
+    }
+  }, [selectedWindowId, selectedLayerCount]);
 
   if (!selectedWindow) return null;
 
@@ -117,6 +131,7 @@ export function PropertiesPanel() {
       />
 
       <ScrollView
+        ref={scrollRef}
         className="flex-1"
         contentContainerClassName="gap-2.5 pl-[30px] pr-3.5 pt-2.5"
         contentContainerStyle={{ paddingBottom: withBottomInset(BASE_BOTTOM_PADDING, insetBottom) }}
@@ -133,6 +148,7 @@ export function PropertiesPanel() {
           onMoveSegmentDown={(segmentId) => moveSegmentDown(selectedWindow.id, segmentId)}
         />
 
+        <View onLayout={(event) => (productsTopRef.current = event.nativeEvent.layout.y)}>
         <ProductsSection
           win={selectedWindow}
           open={productsOpen}
@@ -145,6 +161,7 @@ export function PropertiesPanel() {
             const index = selectedWindow.productLayers.findIndex((candidate) => candidate.id === layerId);
             const layer = selectedWindow.productLayers[index];
             if (layer === undefined) return;
+            const chips = productSizeChips(layer, selectedWindow);
             // Tuş takımı açma açık oda adı düzenlemesini kapatır (G10l-2).
             commitEditingRoomName();
             setProductField({
@@ -153,15 +170,16 @@ export function PropertiesPanel() {
               axis,
               rect,
               label: `${productLayerLabels(selectedWindow.productLayers)[index]} · ${axis === 'width' ? 'Genişlik' : 'Yükseklik'}`,
-              currentValue: layer[axis],
+              // Tuş takımı geçerli değerle açılır (tülde ve rüstikte pencereden gelen ön değer dahil, B-c).
+              currentValue: axis === 'width' ? chips.width.value : (chips.height?.value ?? null),
             });
           }}
-          onToggleRustik={(layerId) => toggleRustik(selectedWindow.id, layerId)}
           onOpenProductNote={(layerId) => openNote(selectedWindow.id, { kind: 'product', layerId })}
           onChangeGlass={(layerId) => setGlassPickerFor({ windowId: selectedWindow.id, layerId })}
           onRemoveLayer={(layerId) => removeProductLayer(selectedWindow.id, layerId)}
           onOpenPricing={setPricingLayerId}
         />
+        </View>
 
         <PricingModal
           win={selectedWindow}
@@ -177,6 +195,7 @@ export function PropertiesPanel() {
           onClose={() => setPickerOpen(false)}
           onAddTul={() => addTul(selectedWindow.id)}
           onAddGuneslik={() => addGuneslik(selectedWindow.id)}
+          onAddRustik={() => addRustik(selectedWindow.id)}
           onAddFon={(side) => addFon(selectedWindow.id, side)}
           onAddMechanical={(type) => addMechanical(selectedWindow.id, type)}
           onAddMechanicalToEmptyGlasses={(type) => addMechanicalToEmptyGlasses(selectedWindow.id, type)}

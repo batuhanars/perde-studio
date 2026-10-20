@@ -10,6 +10,7 @@ import type {
   Pricing,
   ProductLayer,
   ProductType,
+  RustikLayer,
   TulLayer,
   WidthSegment,
 } from './types';
@@ -17,7 +18,8 @@ import type {
 /**
  * Ürün tipi tanımı — değer ve kullanıcıya görünen etiket **tek yerde**
  * (contract §7i). Sıra "Ürün Ekle" seçicisinin sırası (Ölçü Modeli v2 §3f):
- * Tül · Fon · Güneşlik · Stor · Jaluzi · Plise (Fiyat contract F8).
+ * Tül · Fon · Güneşlik · Rüstik · Stor · Jaluzi · Plise (Fiyat contract F8,
+ * Teslim Revize B-d).
  *
  * `type` değerleri Türkçe ASCII kalır (CLAUDE.md §2b: ustanın esnaf terimi,
  * çevrilmez). `label` kullanıcıya görünen metin, Türkçe karakterli.
@@ -31,6 +33,7 @@ export const PRODUCT_TYPES: readonly ProductTypeDefinition[] = [
   { type: 'tul', label: 'Tül' },
   { type: 'fon', label: 'Fon' },
   { type: 'guneslik', label: 'Güneşlik' },
+  { type: 'rustik', label: 'Rüstik' },
   { type: 'stor', label: 'Stor' },
   { type: 'jaluzi', label: 'Jaluzi' },
   { type: 'plise', label: 'Plise' },
@@ -47,16 +50,22 @@ export function emptyPricing(): Pricing {
 }
 
 /**
- * Ölçüsü eksik ölçü sayımına (§2b) giren katman: fon ve mekanikler. Tülün ve
- * güneşliğin ölçüsü isteğe bağlı, sayıma girmez (Fiyat contract F8).
+ * Ölçüsü eksik ölçü sayımına (§2b) giren katman: fon ve mekanikler. Tülün,
+ * güneşliğin ve rüstiğin ölçüsü isteğe bağlı, sayıma girmez (Fiyat contract F8,
+ * Teslim Revize B-d).
  */
 export function isMeasuredProduct(layer: ProductLayer): layer is FonLayer | MechanicalLayer {
-  return layer.type !== 'tul' && layer.type !== 'guneslik';
+  return layer.type !== 'tul' && layer.type !== 'guneslik' && layer.type !== 'rustik';
 }
 
-/** Pencerede tül var mı — en fazla bir tül olabilir (§2a/2). */
-export function hasTul(layers: readonly ProductLayer[]): boolean {
-  return layers.some((layer) => layer.type === 'tul');
+/** Pencerede rüstik var mı — pencere başına en fazla bir (B-d). Eski `FonLayer.hasRustik` ile karışmasın diye bu ad. */
+export function hasRustikLayer(layers: readonly ProductLayer[]): boolean {
+  return layers.some((layer) => layer.type === 'rustik');
+}
+
+/** Siparişe dahil mi (B-g). Hesaptan çıkan her yer `included`'ı yalnız buradan okur; filtre kopyalanmaz. */
+export function isIncluded(layer: ProductLayer): boolean {
+  return layer.included;
 }
 
 /**
@@ -70,22 +79,40 @@ export function availableFonSides(layers: readonly ProductLayer[]): CurtainSide[
 
 /** Yeni tül — ölçüler `null` (isteğe bağlı, §3g-4/1). */
 export function createTul(): TulLayer {
-  return { id: newId(), type: 'tul', width: null, height: null, pricing: emptyPricing(), note: null };
+  return { id: newId(), type: 'tul', width: null, height: null, pricing: emptyPricing(), note: null, included: true };
+}
+
+/** Yeni rüstik — uzunluk `null` (isteğe bağlı, ön değer pencere toplamı), pencere başına bir (B-d). */
+export function createRustik(): RustikLayer {
+  return { id: newId(), type: 'rustik', width: null, pricing: emptyPricing(), note: null, included: true };
 }
 
 /**
- * Tülün ve güneşliğin geçerli genişliği (§3g-4/1, §2a/6, Fiyat contract F2):
- * elle girilmişse o, değilse pencerenin toplam genişliği (`totalWidth`).
- * Toplam da bilinmiyorsa `null`. Önerilen miktar bunu okur.
+ * Tülün, güneşliğin ve rüstiğin (uzunluk) geçerli genişliği (§3g-4/1, §2a/6,
+ * Fiyat contract F2, B-d): elle girilmişse o, değilse pencerenin toplam
+ * genişliği (`totalWidth`). Toplam da bilinmiyorsa `null`. Önerilen miktar
+ * bunu okur.
  */
 export function effectiveWidth(
-  layer: TulLayer | GuneslikLayer,
+  layer: TulLayer | GuneslikLayer | RustikLayer,
   segments: readonly { width: Measurement }[]
 ): Measurement {
   return layer.width ?? totalWidth(segments);
 }
 
-/** Yeni fon: ölçüleri `null` (F0-6), rüstik kapalı. */
+/**
+ * Tülün geçerli yüksekliği (B-c): elle girilmişse o; değilse yalnız sol ve sağ
+ * yükseklik EŞİTSE o değer, yoksa `null`. Saklanan değer değişmez, ön değer her
+ * seferinde hesaplanır (pencere ölçüsü düzelirse tül izler).
+ */
+export function effectiveTulHeight(
+  layer: Pick<TulLayer, 'height'>,
+  win: { leftHeight: Measurement; rightHeight: Measurement }
+): Measurement {
+  return layer.height ?? (win.leftHeight !== null && win.leftHeight === win.rightHeight ? win.leftHeight : null);
+}
+
+/** Yeni fon: ölçüleri `null` (F0-6). */
 export function createFon(side: CurtainSide): FonLayer {
   return {
     id: newId(),
@@ -93,20 +120,20 @@ export function createFon(side: CurtainSide): FonLayer {
     side,
     width: null,
     height: null,
-    hasRustik: false,
     pricing: emptyPricing(),
     note: null,
+    included: true,
   };
 }
 
 /** Yeni güneşlik — tül gibi ölçüler `null` (isteğe bağlı), pencere başına sınır yok (F8). */
 export function createGuneslik(): GuneslikLayer {
-  return { id: newId(), type: 'guneslik', width: null, height: null, pricing: emptyPricing(), note: null };
+  return { id: newId(), type: 'guneslik', width: null, height: null, pricing: emptyPricing(), note: null, included: true };
 }
 
 /** Yeni stor / jaluzi / plise: ölçüleri `null`, `segmentId` verilmezse camsız (`null`, §3j/1). */
 export function createMechanical(type: MechanicalProductType, segmentId: string | null = null): MechanicalLayer {
-  return { id: newId(), type, width: null, height: null, pricing: emptyPricing(), note: null, segmentId };
+  return { id: newId(), type, width: null, height: null, pricing: emptyPricing(), note: null, segmentId, chainSide: null, included: true };
 }
 
 /** Pencerede 2'den az cam varsa cam seçimi gürültüdür: konum metni ve "Camı Değiştir" gösterilmez (§3i-E2). */
@@ -242,21 +269,64 @@ export function isMechanicalLayer(layer: ProductLayer): layer is MechanicalLayer
  * Katmanların panel etiketleri, `layers` ile aynı sırada (§3f): "Tül",
  * "Sol Fon" / "Sağ Fon", "Stor 1", "Jaluzi 1", "Plise 1". Mekanik
  * numaralar aynı tipin KENDİ içindeki sırasıdır (`Stor 1, Jaluzi 1, Stor 2`).
- * Güneşlik tekse "Güneşlik", birden fazlaysa "Güneşlik 1", "Güneşlik 2" (F8).
+ * Güneşlik tekse "Güneşlik", birden fazlaysa "Güneşlik 1", "Güneşlik 2" (F8);
+ * tül de aynı kuralla: tekse "Tül", birden çoksa "Tül 1", "Tül 2" (B-b).
  */
 export function productLayerLabels(layers: readonly ProductLayer[]): string[] {
   const counts: Record<string, number> = {};
   const guneslikTotal = layers.filter((layer) => layer.type === 'guneslik').length;
+  const tulTotal = layers.filter((layer) => layer.type === 'tul').length;
   return layers.map((layer) => {
-    if (layer.type === 'tul') return 'Tül';
     if (layer.type === 'fon') return layer.side === 'left' ? 'Sol Fon' : 'Sağ Fon';
+    if (layer.type === 'rustik') return 'Rüstik';
     if (layer.type === 'guneslik' && guneslikTotal === 1) return 'Güneşlik';
+    if (layer.type === 'tul' && tulTotal === 1) return 'Tül';
     counts[layer.type] = (counts[layer.type] ?? 0) + 1;
     return `${productTypeLabel(layer.type)} ${counts[layer.type]}`;
   });
 }
 
-/** Panel satırındaki salt okunur ölçü: "G × Y"; boş ölçü `?`. Tülün ölçüsü yok, `null`. */
+/**
+ * Panel satırındaki ölçü çiplerinin gösterilen değeri (B-c, B-d). Tülün
+ * genişliği ve yüksekliği ile rüstiğin uzunluğu elle girilmemişse pencereden
+ * gelir (`fromWindow`): çip soluk görünür, altında `pencereden` yazar. Diğer
+ * katmanlarda değer katmanın kendisidir. `height` rüstikte yok (`null`).
+ */
+export interface SizeChipValue {
+  value: Measurement;
+  fromWindow: boolean;
+}
+
+export function productSizeChips(
+  layer: ProductLayer,
+  win: { widthSegments: readonly { width: Measurement }[]; leftHeight: Measurement; rightHeight: Measurement }
+): { width: SizeChipValue; height: SizeChipValue | null } {
+  if (layer.type === 'tul') {
+    const width = effectiveWidth(layer, win.widthSegments);
+    const height = effectiveTulHeight(layer, win);
+    return {
+      width: { value: width, fromWindow: layer.width === null && width !== null },
+      height: { value: height, fromWindow: layer.height === null && height !== null },
+    };
+  }
+  if (layer.type === 'rustik') {
+    const length = effectiveWidth(layer, win.widthSegments);
+    return { width: { value: length, fromWindow: layer.width === null && length !== null }, height: null };
+  }
+  return { width: { value: layer.width, fromWindow: false }, height: { value: layer.height, fromWindow: false } };
+}
+
+/**
+ * Sağ panelin "Perdeler" listesinin görünüm sırası (B-e): EN YENİ ÜSTTE, yani
+ * saklanan sıranın tersi. `index` saklanan sıradaki yerdir (etiket numaraları
+ * ve `productLayerLabels` buna göre kalır). Saklanan dizi, `sort_index`, özet ve
+ * PDF değişmez.
+ */
+export function productPanelOrder(layers: readonly ProductLayer[]): { layer: ProductLayer; index: number }[] {
+  return layers.map((layer, index) => ({ layer, index })).reverse();
+}
+
+/** Panel satırındaki salt okunur ölçü: "G × Y"; boş ölçü `?`. Tül, güneşlik ve rüstiğin ölçüsü ayrı çipte, `null`. */
 export function productSizeText(layer: ProductLayer): string | null {
   if (!isMeasuredProduct(layer)) return null;
   return `${formatMeasurement(layer.width)} × ${formatMeasurement(layer.height)}`;

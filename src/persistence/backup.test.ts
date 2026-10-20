@@ -115,7 +115,7 @@ function buildTree(): void {
   ms().setWindowHeight(w1, 'left', 210); // sağ yükseklik NULL kalır
   ms().addTul(w1);
   ms().addFon(w1, 'left');
-  ms().toggleRustik(w1, lastWindow().productLayers[1].id);
+  ms().addRustik(w1);
   ms().addMechanical(w1, 'stor');
   ms().addMechanical(w1, 'jaluzi');
   ms().setNote(w1, { kind: 'window' }, 'tavan eğimli');
@@ -178,7 +178,7 @@ describe('writeBackupFile: WAL tuzağı (Y1)', () => {
         ),
       ),
     );
-    expect([...types].sort()).toEqual(['fon', 'jaluzi', 'stor', 'tul']);
+    expect([...types].sort()).toEqual(['fon', 'jaluzi', 'rustik', 'stor', 'tul']);
     const window = live.orders[0].rooms[0].windows[0];
     expect(window.widthSegments.map((segment) => segment.kind)).toEqual(['wall', 'glass', 'glass', 'wall']);
     expect(window.rightHeight).toBeNull();
@@ -338,14 +338,14 @@ describe('migration v2 (v4e kadar çıkar)', () => {
 
     migrate(db);
 
-    expect(readUserVersion(db)).toBe(10);
-    expect(CURRENT_SCHEMA_VERSION).toBe(10);
+    expect(readUserVersion(db)).toBe(11);
+    expect(CURRENT_SCHEMA_VERSION).toBe(11);
     expect(db.all('SELECT id FROM customers')).toHaveLength(1);
     expect(db.all('SELECT key FROM app_meta')).toEqual([]);
 
     writeLastBackupAt(db, T0);
     migrate(db);
-    expect(readUserVersion(db)).toBe(10);
+    expect(readUserVersion(db)).toBe(11);
     expect(readLastBackupAt(db)).toBe(T0);
     expect(db.all('SELECT id FROM customers')).toHaveLength(1);
   });

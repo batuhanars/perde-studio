@@ -76,7 +76,7 @@ describe('migrate', () => {
     migrate(db);
 
     expect(userVersion(db)).toBe(MIGRATIONS.length);
-    expect(userVersion(db)).toBe(10);
+    expect(userVersion(db)).toBe(11);
     expect(tableNames(db)).toEqual([
       'app_meta',
       'contract_clauses',
@@ -100,7 +100,7 @@ describe('migrate', () => {
 
     expect(() => migrate(db)).not.toThrow();
 
-    expect(userVersion(db)).toBe(10);
+    expect(userVersion(db)).toBe(11);
     expect(db.all('SELECT id FROM customers')).toHaveLength(1);
   });
 
@@ -130,15 +130,15 @@ describe('şema CHECK kısıtları', () => {
     const db = freshDb();
     seedWindow(db);
     expect(() =>
-      insert(db, 'product_layers', layer({ type: 'fon', side: null, has_rustik: 0 })),
+      insert(db, 'product_layers', layer({ type: 'fon', side: null })),
     ).toThrow();
   });
 
-  it('fonda side ve has_rustik dolu kabul edilir', () => {
+  it('fonda side dolu kabul edilir', () => {
     const db = freshDb();
     seedWindow(db);
     expect(() =>
-      insert(db, 'product_layers', layer({ type: 'fon', side: 'left', has_rustik: 1 })),
+      insert(db, 'product_layers', layer({ type: 'fon', side: 'left' })),
     ).not.toThrow();
   });
 
