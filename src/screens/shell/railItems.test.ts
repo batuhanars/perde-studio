@@ -1,9 +1,10 @@
 import { activeRailItem, railNavigationTarget, RAIL_ITEMS } from './railItems';
 
 describe('activeRailItem', () => {
-  it('üç menü bölümünü adresten bulur', () => {
+  it('menü bölümlerini adresten bulur', () => {
     expect(activeRailItem('/customers')).toBe('customers');
     expect(activeRailItem('/catalog')).toBe('catalog');
+    expect(activeRailItem('/archive')).toBe('archive');
     expect(activeRailItem('/settings')).toBe('settings');
   });
 
@@ -22,8 +23,9 @@ describe('activeRailItem', () => {
     expect(activeRailItem('/customersX')).toBeNull();
   });
 
-  it('sıra: Müşteriler · Kumaş Kataloğu · Ayarlar', () => {
-    expect(RAIL_ITEMS.map((item) => item.label)).toEqual(['Müşteriler', 'Kumaş Kataloğu', 'Ayarlar']);
+  it('sıra: Müşteriler · Kumaş Kataloğu · Arşiv · Ayarlar (Teslim D-c)', () => {
+    expect(RAIL_ITEMS.map((item) => item.label)).toEqual(['Müşteriler', 'Kumaş Kataloğu', 'Arşiv', 'Ayarlar']);
+    expect(RAIL_ITEMS.map((item) => item.href)).toEqual(['/customers', '/catalog', '/archive', '/settings']);
   });
 });
 

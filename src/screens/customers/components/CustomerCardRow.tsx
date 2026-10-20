@@ -3,6 +3,7 @@ import { View } from 'react-native';
 
 import type { Customer } from '../../../domain/customer';
 import type { CustomerOrderStats } from '../../../domain/order';
+import type { ArchiveRecordActions } from '../../archive/ArchiveMenuButton';
 import { CustomerCard } from './CustomerCard';
 
 interface CustomerCardRowProps {
@@ -12,8 +13,8 @@ interface CustomerCardRowProps {
   /** Müşteri id → sayaçlar (H2-d); siparişi olmayan müşteri haritada yoktur. */
   stats: ReadonlyMap<string, CustomerOrderStats>;
   onPressCustomer: (id: string) => void;
-  /** Arşiv görünümünde verilir: kartlar açılmaz, ⋮ → "Arşivden Çıkar" (Arşiv Arama A-e). */
-  onRestoreCustomer?: (id: string) => void;
+  /** Arşiv ekranında verilir: kartlar açılmaz, ⋮ → "Arşivden Çıkar" / "Kalıcı Olarak Sil" (Arşiv Arama A-e, Teslim D-c). */
+  archiveActions?: ArchiveRecordActions;
 }
 
 /**
@@ -26,7 +27,7 @@ export const CustomerCardRow = memo(function CustomerCardRow({
   cardWidth,
   stats,
   onPressCustomer,
-  onRestoreCustomer,
+  archiveActions,
 }: CustomerCardRowProps) {
   return (
     <View className="flex-row gap-3">
@@ -40,7 +41,7 @@ export const CustomerCardRow = memo(function CustomerCardRow({
             orderCount={own?.orderCount ?? 0}
             lastOrderDate={own?.lastOrderDate ?? null}
             onPress={onPressCustomer}
-            onRestore={onRestoreCustomer}
+            archiveActions={archiveActions}
           />
         );
       })}

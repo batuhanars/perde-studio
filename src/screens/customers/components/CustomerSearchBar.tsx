@@ -2,27 +2,28 @@ import { Pressable, TextInput, View } from 'react-native';
 
 import { AppText } from '../../../components/ui/AppText';
 import { MaterialIcons } from '../../../components/ui/Icon';
-import type { ArchiveView, DateRange } from '../../../domain/archiveSearch';
+import type { DateRange } from '../../../domain/archiveSearch';
+import type { CustomerFilter } from '../../../domain/customer';
 import { TOUCH } from '../../../theme/layout';
 import { DateRangeChip } from './DateRangeChip';
 
 interface FilterOption {
-  value: ArchiveView;
+  value: CustomerFilter;
   label: string;
 }
 
-/** Tek seçimli grup (Arşiv Arama A-e): Tümü / Bu ay / Arşivdekiler. "Eksik ölçü" çipi çizilmez. */
+/** Tek seçimli grup: Tümü / Bu ay ("Arşivdekiler" Teslim D-d'de kalktı, arşiv ayrı ekran). "Eksik ölçü" çipi çizilmez. */
 const FILTER_OPTIONS: FilterOption[] = [
   { value: 'all', label: 'Tümü' },
   { value: 'thisMonth', label: 'Bu ay' },
-  { value: 'archived', label: 'Arşivdekiler' },
 ];
 
 interface CustomerSearchBarProps {
   query: string;
   onQueryChange: (query: string) => void;
-  filter: ArchiveView;
-  onFilterChange: (filter: ArchiveView) => void;
+  /** Verilmezse Tümü / Bu ay çipleri çizilmez (Arşiv ekranı, Teslim D-c). */
+  filter?: CustomerFilter;
+  onFilterChange?: (filter: CustomerFilter) => void;
   /** "Tarih" çipi (Arşiv Arama A-d): ayrı, seçili görünümü etkilemez. */
   dateRange: DateRange | null;
   onDateRangeChange: (range: DateRange | null) => void;
@@ -62,7 +63,7 @@ export function CustomerSearchBar({
       </View>
 
       <View className="flex-row flex-wrap gap-3">
-        {FILTER_OPTIONS.map((option) => {
+        {filter !== undefined && onFilterChange !== undefined && FILTER_OPTIONS.map((option) => {
           const selected = option.value === filter;
           return (
             <Pressable

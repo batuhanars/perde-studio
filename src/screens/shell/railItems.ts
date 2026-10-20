@@ -1,19 +1,20 @@
 /**
  * Sol menünün gezinme öğeleri (Fiyat contract §5a). Sıra: Müşteriler ·
- * Kumaş Kataloğu · Ayarlar; Yedekleme satırı gezinme değil, rail kendisi çizer.
+ * Kumaş Kataloğu · Arşiv · Ayarlar (Teslim D-c); Yedekleme satırı gezinme değil, rail kendisi çizer.
  */
-export type RailItemKey = 'customers' | 'catalog' | 'settings';
+export type RailItemKey = 'customers' | 'catalog' | 'archive' | 'settings';
 
 export interface RailItem {
   key: RailItemKey;
   label: string;
   /** Gezinilecek adres (route grubu `(shell)` URL'e girmez). */
-  href: '/customers' | '/catalog' | '/settings';
+  href: '/customers' | '/catalog' | '/archive' | '/settings';
 }
 
 export const RAIL_ITEMS: readonly RailItem[] = [
   { key: 'customers', label: 'Müşteriler', href: '/customers' },
   { key: 'catalog', label: 'Kumaş Kataloğu', href: '/catalog' },
+  { key: 'archive', label: 'Arşiv', href: '/archive' },
   { key: 'settings', label: 'Ayarlar', href: '/settings' },
 ];
 

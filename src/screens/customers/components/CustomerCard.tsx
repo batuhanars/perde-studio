@@ -5,7 +5,7 @@ import { AppText } from '../../../components/ui/AppText';
 import type { Customer } from '../../../domain/customer';
 import { initialsFromName } from '../../../domain/customer';
 import { formatOrderDate } from '../../../domain/order';
-import { RestoreMenuButton } from './RestoreMenuButton';
+import { ArchiveMenuButton, type ArchiveRecordActions } from '../../archive/ArchiveMenuButton';
 
 interface CustomerCardProps {
   customer: Customer;
@@ -28,10 +28,10 @@ interface CustomerCardProps {
   /** Karta dokununca (Tur 1b, contract §3: "Müşteri kartına dokunma detayı açar"). */
   onPress: (id: string) => void;
   /**
-   * Arşiv görünümü (Arşiv Arama A-e): kart açılmaz (`onPress` yok sayılır),
-   * altında soluk "Arşivlendi · GG.AA.YYYY", sağda ⋮ → "Arşivden Çıkar".
+   * Arşiv ekranı (Arşiv Arama A-e, Teslim D-c): kart açılmaz (`onPress` yok sayılır),
+   * altında soluk "Arşivlendi · GG.AA.YYYY", sağda ⋮ → "Arşivden Çıkar" / "Kalıcı Olarak Sil".
    */
-  onRestore?: (id: string) => void;
+  archiveActions?: ArchiveRecordActions;
 }
 
 /**
@@ -50,9 +50,9 @@ export const CustomerCard = memo(function CustomerCard({
   orderCount,
   lastOrderDate,
   onPress,
-  onRestore,
+  archiveActions,
 }: CustomerCardProps) {
-  const archived = onRestore !== undefined && customer.archivedAt !== null;
+  const archived = archiveActions !== undefined && customer.archivedAt !== null;
   return (
     <Pressable
       onPress={archived ? undefined : () => onPress(customer.id)}
@@ -91,7 +91,13 @@ export const CustomerCard = memo(function CustomerCard({
         </View>
       </View>
 
-      {archived && onRestore !== undefined && <RestoreMenuButton label={customer.name} onRestore={() => onRestore(customer.id)} />}
+      {archived && archiveActions !== undefined && (
+        <ArchiveMenuButton
+          label={customer.name}
+          onRestore={() => archiveActions.onRestore(customer.id)}
+          onDelete={archiveActions.onDelete === undefined ? undefined : () => archiveActions.onDelete?.(customer.id)}
+        />
+      )}
     </Pressable>
   );
 });
