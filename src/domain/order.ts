@@ -53,6 +53,7 @@ export interface Order {
   status: OrderStatus;
   orderDate: string;
   deliveryDate: string | null;
+  /** Arayüzde yok (Teslim D-g), veri korunur: sütun, yedek ve eski değerler durur; belgeye basılmaz, aramaya girmez. */
   modelNo: string | null;
   note: string | null;
   /** Arşivlendiği an (ISO), `null` = aktif (Kalıcılık contract §2/K5, §5). Silme değil. */

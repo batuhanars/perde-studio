@@ -5,7 +5,6 @@ import { AppText } from '../../components/ui/AppText';
 import { formatOrderDate, formatOrderNumber, type Order } from '../../domain/order';
 import { clampWidth, LAYOUT, TOUCH } from '../../theme/layout';
 import { DeliveryDateBox } from './DeliveryDateBox';
-import { ModelNoBox } from './ModelNoBox';
 
 /** Şerit yüksekliği: ölçü ekranı `TopBar`ıyla aynı (68, tasarım şeridi); tarih kutuları büyütürse uzar. */
 const TOP_BAR_HEIGHT = 68;
@@ -15,18 +14,15 @@ interface SummaryTopBarProps {
   subtitle: string;
   onBack: () => void;
   onDeliveryDateChange: (stored: string | null) => void;
-  /** Kilitli sipariş: Model No kutusu salt okunur. */
-  locked: boolean;
-  onModelNoChange: (text: string) => void;
 }
 
 /**
  * Sipariş Özeti başlığı (Ö7): geri, "Sipariş Özeti · #N", alt satır; sağda
- * Sipariş Tarihi (yalnız gösterilir), Teslim Tarihi (seçici) ve Model No
- * (serbest metin; kilitliyken salt okunur). Dar ekranda kutular oranla küçülür (`flexShrink`).
+ * Sipariş Tarihi (yalnız gösterilir) ve Teslim Tarihi (seçici). Model No kutusu
+ * Teslim D-g'de kalktı. Dar ekranda kutular oranla küçülür (`flexShrink`).
  * §5b: iPad'de donanım geri tuşu yok, geri düğmesi tek çıkış.
  */
-export function SummaryTopBar({ order, subtitle, onBack, onDeliveryDateChange, locked, onModelNoChange }: SummaryTopBarProps) {
+export function SummaryTopBar({ order, subtitle, onBack, onDeliveryDateChange }: SummaryTopBarProps) {
   const { width: screenWidth } = useWindowDimensions();
   const dateBoxWidth = clampWidth(screenWidth, LAYOUT.summaryDateBox);
   return (
@@ -60,7 +56,6 @@ export function SummaryTopBar({ order, subtitle, onBack, onDeliveryDateChange, l
           </View>
         </View>
         <DeliveryDateBox value={order.deliveryDate} onChange={onDeliveryDateChange} />
-        <ModelNoBox value={order.modelNo} locked={locked} onChange={onModelNoChange} />
       </View>
     </View>
   );

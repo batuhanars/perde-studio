@@ -381,10 +381,10 @@ export interface MeasurementStore {
   /** `YYYY-MM-DD` (`deliveryDateFromPicker`) ya da `null` (temizle). */
   setDeliveryDate: (orderId: string, date: string | null) => void;
   /**
-   * Model no ve sipariş notu (Sipariş Başlığı H-a): serbest metin, kırpılır,
-   * boş → `null`. Kilit korumalı (kilitliyken yazmaz); değişmeyen değer no-op.
+   * Sipariş notu (Sipariş Başlığı H-a): serbest metin, kırpılır, boş → `null`.
+   * Kilit korumalı (kilitliyken yazmaz); değişmeyen değer no-op. Model no eylemi
+   * Teslim D-g'de kalktı.
    */
-  setOrderModelNo: (orderId: string, text: string) => void;
   setOrderNote: (orderId: string, text: string) => void;
   /** Aksesuar kalemi ekler (sona). Ad kırpılır; boş ad kabul edilmez: `null` döner. Yeni kalemin id'sini döndürür. */
   addOrderItem: (orderId: string, input: OrderItemInput) => string | null;

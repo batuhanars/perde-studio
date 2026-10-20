@@ -48,7 +48,6 @@ export function createOrderActions({ set, get }: StoreContext): Pick<
   | 'setOrderDiscountPercent'
   | 'setOrderDeposit'
   | 'setDeliveryDate'
-  | 'setOrderModelNo'
   | 'setOrderNote'
   | 'addOrderItem'
   | 'updateOrderItem'
@@ -194,11 +193,6 @@ export function createOrderActions({ set, get }: StoreContext): Pick<
 
     setDeliveryDate: (orderId, date) =>
       patchOrder(orderId, (order) => (order.deliveryDate === date ? order : { ...order, deliveryDate: date }), true),
-
-    setOrderModelNo: (orderId, text) => {
-      const modelNo = normalizeOptionalText(text);
-      patchOrder(orderId, (order) => (order.modelNo === modelNo ? order : { ...order, modelNo }));
-    },
 
     setOrderNote: (orderId, text) => {
       const note = normalizeOptionalText(text);
