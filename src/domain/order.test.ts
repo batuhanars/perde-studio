@@ -47,6 +47,10 @@ describe('nextOrderNumber', () => {
 
   it('tek siparişte bir fazlasını döner', () => {
     expect(nextOrderNumber([{ number: 5 }])).toBe(6);
+    // Teslim D-b: silinmişler dahil görülen en büyük numara tabandır.
+    expect(nextOrderNumber([{ number: 1 }, { number: 2 }], 3)).toBe(4);
+    expect(nextOrderNumber([{ number: 9 }], 3)).toBe(10);
+    expect(nextOrderNumber([], 0)).toBe(1);
   });
 
   it('en büyük numarayı esas alır, dizi sırasını değil', () => {

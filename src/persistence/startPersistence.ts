@@ -5,7 +5,7 @@ import { useMeasurementStore } from '../store/measurementStore';
 import type { Db } from './db';
 import { openAppDb } from './expoDb';
 import { readLastBackupAt } from './backup';
-import { loadAll, type PersistedState } from './loadAll';
+import { loadAll, loadMaxOrderNumber, type PersistedState } from './loadAll';
 import { migrate } from './migrations';
 import { createPersister, type Persister } from './persister';
 
@@ -66,11 +66,13 @@ export function startPersistence(options: PersistenceOptions = {}): PersistenceS
   const { openDb = openAppDb, onSaveFailed = defaultSaveFailedAlert } = options;
 
   let loaded: PersistedState;
+  let maxOrderNumber: number;
   let lastBackupAt: string | null;
   try {
     const db = openDb();
     migrate(db);
     loaded = loadAll(db);
+    maxOrderNumber = loadMaxOrderNumber(db);
     lastBackupAt = readLastBackupAt(db);
     persister = createPersister(db, loaded);
     liveDb = db;
@@ -83,7 +85,7 @@ export function startPersistence(options: PersistenceOptions = {}): PersistenceS
 
   useCustomerStore.getState().hydrateCustomers(loaded.customers);
   useCatalogStore.getState().hydrateCatalog(loaded);
-  useMeasurementStore.getState().hydrateOrders(loaded.orders);
+  useMeasurementStore.getState().hydrateOrders(loaded.orders, maxOrderNumber);
   useBackupStore.getState().setLastBackupAt(lastBackupAt);
 
   const flush = () => {
@@ -139,6 +141,7 @@ export function getAppDb(): Db {
 export function reloadFromDb(): void {
   const db = getAppDb();
   const loaded = loadAll(db);
+  const maxOrderNumber = loadMaxOrderNumber(db);
   persister = createPersister(db, loaded);
   warned = false;
   failedAttempt = null;
@@ -147,7 +150,7 @@ export function reloadFromDb(): void {
   try {
     useCustomerStore.getState().hydrateCustomers(loaded.customers);
     useCatalogStore.getState().hydrateCatalog(loaded);
-    useMeasurementStore.getState().hydrateOrders(loaded.orders);
+    useMeasurementStore.getState().hydrateOrders(loaded.orders, maxOrderNumber);
   } finally {
     suspended = false;
   }

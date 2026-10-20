@@ -84,6 +84,7 @@ export const useMeasurementStore = create<MeasurementStore>((set, get) => {
 
   return {
     orders: [],
+    orderNumberFloor: 0,
     selectedOrderId: null,
     rooms: [],
     selectedRoomId: null,

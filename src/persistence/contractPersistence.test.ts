@@ -39,6 +39,7 @@ function resetStores() {
   useBackupStore.setState({ lastBackupAt: null });
   useMeasurementStore.setState({
     orders: [],
+    orderNumberFloor: 0,
     selectedOrderId: null,
     rooms: [],
     selectedRoomId: null,

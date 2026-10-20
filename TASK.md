@@ -2412,9 +2412,9 @@ Contract: `contracts/TESLIM_REVIZE_B_CONTRACT.md`. Önce A biter (A v10, B v11).
 
 Contract: `contracts/TESLIM_REVIZE_D_CONTRACT.md`. Migration yok; A/B/C'den bağımsız. tsc temiz · jest geçiyor · emülatörde denendi. Dev push etmez, tablete dokunmaz.
 
-- [ ] D1-a müşteriler ve pile en yeni üstte (D-a)
-- [ ] D1-b sipariş numarası geri verilmez: `orderNumberFloor` (D-b)
-- [ ] D1 testler 1–2, emülatör, commit
+- [x] D1-a müşteriler ve pile en yeni üstte (D-a)
+- [x] D1-b sipariş numarası geri verilmez: `orderNumberFloor` (D-b)
+- [x] D1 testler 1–2, emülatör, commit
 - [ ] D2-a menüde Arşiv + Arşiv ekranı (D-c)
 - [ ] D2-b Müşteriler'den Arşivdekiler çipi kalkar, Arşivden Çıkar taşınır (D-d)
 - [ ] D2 test 5, emülatör, commit

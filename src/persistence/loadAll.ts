@@ -137,3 +137,12 @@ export function loadAll(db: Db): PersistedState {
 
   return { customers, orders, fabrics, pleatTypes, contractClauses, settings };
 }
+
+/**
+ * En büyük sipariş numarası, SİLİNMİŞLER DAHİL (Teslim D-b): `deleted` filtresi
+ * yok, tombstone satırı numarasıyla veritabanında durur. `loadAll`ın yanında
+ * çağrılır; store bunu `orderNumberFloor` olarak tutar. Hiç sipariş yoksa 0.
+ */
+export function loadMaxOrderNumber(db: Db): number {
+  return db.all<{ n: number | null }>('SELECT MAX(number) AS n FROM orders')[0]?.n ?? 0;
+}

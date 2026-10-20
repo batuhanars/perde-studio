@@ -18,6 +18,7 @@ beforeEach(() => {
   useCatalogStore.setState({ fabrics: [], pleatTypes: [] });
   useMeasurementStore.setState({
     orders: [],
+    orderNumberFloor: 0,
     selectedOrderId: null,
     rooms: [],
     selectedRoomId: null,

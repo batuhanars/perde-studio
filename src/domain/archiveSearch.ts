@@ -7,7 +7,14 @@
 import type { Fabric } from './catalog';
 import { fabricLabel } from './catalog';
 import type { Customer, CustomerFilter } from './customer';
-import { foldedCustomerName, foldTurkish, isArchived, isCreatedThisMonth, matchesFoldedCustomerSearch } from './customer';
+import {
+  compareCustomersNewestFirst,
+  foldedCustomerName,
+  foldTurkish,
+  isArchived,
+  isCreatedThisMonth,
+  matchesFoldedCustomerSearch,
+} from './customer';
 import type { Order } from './order';
 import { orderSummary } from './order';
 import { deliveryDateFromPicker } from './orderSummary';
@@ -55,6 +62,16 @@ export function compareOrdersNewestFirst(a: Pick<Order, 'orderDate' | 'number'>,
   const dayB = orderDay(b.orderDate);
   if (dayA !== dayB) return dayA < dayB ? 1 : -1;
   return b.number - a.number;
+}
+
+/**
+ * Arşiv ekranı sırası (Teslim D-c): en son arşivlenen üstte, `archivedAt`
+ * azalan. Eşitlikte (müşteriyle birlikte arşivlenenler aynı damgayı taşır)
+ * müşteride `compareCustomersNewestFirst`, siparişte numara büyükten küçüğe.
+ */
+function compareArchivedFirst(a: Customer, b: Customer): number {
+  if (a.archivedAt !== b.archivedAt) return (a.archivedAt ?? '') < (b.archivedAt ?? '') ? 1 : -1;
+  return compareCustomersNewestFirst(a, b);
 }
 
 /** Sipariş numarası sorgusu: `142` ya da `#142` (yalnız rakam); aksi halde `null`. */
@@ -215,6 +232,7 @@ export function searchArchive(input: ArchiveSearchInput, now: Date = new Date())
     ? sourceCustomers
         .filter((customer) => wantArchived || view === 'all' || isCreatedThisMonth(customer.createdAt, now))
         .filter(customerMatches)
+        .sort(wantArchived ? compareArchivedFirst : compareCustomersNewestFirst) // D-a / D-c
     : [];
 
   const customerById = new Map(input.customers.map((customer) => [customer.id, customer]));
@@ -242,6 +260,9 @@ export function searchArchive(input: ArchiveSearchInput, now: Date = new Date())
     // Sıra `compareOrdersNewestFirst` ile aynı: gün yeniden eskiye, aynı günde numara büyükten küçüğe.
     const days = new Map(orders.map((entry) => [entry, orderDay(entry.order.orderDate)]));
     orders.sort((a, b) => {
+      if (wantArchived && a.order.archivedAt !== b.order.archivedAt) {
+        return (a.order.archivedAt ?? '') < (b.order.archivedAt ?? '') ? 1 : -1; // D-c: en son arşivlenen üstte
+      }
       const dayA = days.get(a) as string;
       const dayB = days.get(b) as string;
       if (dayA !== dayB) return dayA < dayB ? 1 : -1;

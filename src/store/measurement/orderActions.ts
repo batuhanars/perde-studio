@@ -59,10 +59,11 @@ export function createOrderActions({ set, get }: StoreContext): Pick<
       get().commitEditingRoomName();
       const id = newId();
       set((state) => {
+        const number = nextOrderNumber(state.orders, state.orderNumberFloor);
         const order: Order = {
           id,
           customerId,
-          number: nextOrderNumber(state.orders),
+          number,
           status: 'draft',
           orderDate: new Date().toISOString(),
           deliveryDate: null,
@@ -83,6 +84,7 @@ export function createOrderActions({ set, get }: StoreContext): Pick<
           // döneceği değer (§6b: literal `[]` burada `deriveRooms`la aynı
           // sonucu üretiyor, ekstra çağrıya gerek yok).
           orders: [...state.orders, order],
+          orderNumberFloor: number, // D-b: numara silinse bile geri verilmez
           selectedOrderId: id,
           rooms: [],
           selectedRoomId: null,
@@ -223,9 +225,10 @@ export function createOrderActions({ set, get }: StoreContext): Pick<
           : order
       ),
 
-    hydrateOrders: (orders) =>
+    hydrateOrders: (orders, orderNumberFloor = 0) =>
       set({
         orders,
+        orderNumberFloor,
         selectedOrderId: null,
         rooms: [],
         selectedRoomId: null,

@@ -9,6 +9,7 @@ import {
   fabricColumns,
   sameName,
   fabricUnitLabel,
+  pleatTypesNewestFirst,
   recentFabrics,
   recentModelLine,
   searchFabrics,
@@ -117,7 +118,8 @@ function PricingModalBody({
   const selectedFabric = fabrics.find((candidate) => candidate.id === layer.pricing.fabricId) ?? null;
   // Pile: tül, fon ve güneşlikte (A-h); güneşlikte isteğe bağlı.
   const hasPleat = layer.type === 'tul' || layer.type === 'fon' || layer.type === 'guneslik';
-  const activePleats = pleatTypes.filter((pleat) => pleat.archivedAt === null);
+  // D-a: en yeni pile ilk seçenek.
+  const activePleats = pleatTypesNewestFirst(pleatTypes.filter((pleat) => pleat.archivedAt === null));
 
   const [query, setQuery] = useState('');
   const [brand, setBrand] = useState<string | null>(selectedFabric?.brand ?? null);

@@ -11,6 +11,7 @@ const cat = () => useCatalogStore.getState();
 function resetStores() {
   useMeasurementStore.setState({
     orders: [],
+    orderNumberFloor: 0,
     selectedOrderId: null,
     rooms: [],
     selectedRoomId: null,

@@ -4,6 +4,7 @@ import {
   addressMapUrl,
   canCallCustomer,
   canLocateCustomer,
+  compareCustomersNewestFirst,
   emptyCustomersMessage,
   filterCustomers,
   foldTurkish,
@@ -236,5 +237,32 @@ describe('foldTurkish kâhin testi (Arama Hızı H1-a)', () => {
 
   it.each(corpus)('eski uygulamayla aynı: %j', (text) => {
     expect(foldTurkish(text)).toBe(oldFold(text));
+  });
+});
+
+describe('compareCustomersNewestFirst / filterCustomers sırası (Teslim D-a)', () => {
+  const make = (id: string, createdAt: string): Customer => ({
+    id,
+    name: id,
+    phone: '1',
+    address: 'x',
+    createdAt,
+    archivedAt: null,
+  });
+
+  it('createdAt azalan, eşitlikte id artan', () => {
+    const list = [
+      make('b', '2026-10-01T00:00:00.000Z'),
+      make('z', '2026-10-03T00:00:00.000Z'),
+      make('a', '2026-10-01T00:00:00.000Z'),
+    ];
+    expect([...list].sort(compareCustomersNewestFirst).map((c) => c.id)).toEqual(['z', 'a', 'b']);
+  });
+
+  it('filterCustomers sonucu da en yeni üstte; kaynak dizi değişmez', () => {
+    const list = [make('eski', '2026-10-01T00:00:00.000Z'), make('yeni', '2026-10-05T00:00:00.000Z')];
+    const result = filterCustomers(list, { query: '', filter: 'all' });
+    expect(result.map((c) => c.id)).toEqual(['yeni', 'eski']);
+    expect(list.map((c) => c.id)).toEqual(['eski', 'yeni']);
   });
 });

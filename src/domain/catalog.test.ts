@@ -7,6 +7,7 @@ import {
   fabricColumns,
   fabricLabel,
   fabricUnitLabel,
+  pleatTypesNewestFirst,
   filterFabricsByBrand,
   sameName,
   findDuplicateFabric,
@@ -317,5 +318,19 @@ describe('shopInitials', () => {
     expect(shopInitials('')).toBe('');
     expect(shopInitials('   ')).toBe('');
     expect(shopInitials(null)).toBe('');
+  });
+});
+
+describe('pleatTypesNewestFirst (Teslim D-a)', () => {
+  it('sortIndex azalan gösterir, saklanan sıra ve sortIndex değerleri değişmez', () => {
+    const stored = [
+      { id: 'a', sortIndex: 0, name: 'Düz', ratio: 2, archivedAt: null },
+      { id: 'b', sortIndex: 1, name: 'Pens', ratio: 2.5, archivedAt: null },
+      { id: 'c', sortIndex: 2, name: 'Kruvaze', ratio: 3, archivedAt: null },
+    ];
+    const shown = pleatTypesNewestFirst(stored);
+    expect(shown.map((p) => p.id)).toEqual(['c', 'b', 'a']);
+    expect(stored.map((p) => p.id)).toEqual(['a', 'b', 'c']);
+    expect(shown.map((p) => p.sortIndex)).toEqual([2, 1, 0]);
   });
 });

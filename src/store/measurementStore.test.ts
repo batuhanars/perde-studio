@@ -11,6 +11,7 @@ const BASE_BOX_DP = 412;
 function resetStore() {
   useMeasurementStore.setState({
     orders: [],
+    orderNumberFloor: 0,
     selectedOrderId: null,
     rooms: [],
     selectedRoomId: null,

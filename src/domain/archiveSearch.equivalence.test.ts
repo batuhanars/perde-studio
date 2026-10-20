@@ -63,6 +63,11 @@ interface OldInput {
   view: ArchiveView;
 }
 
+function byArchivedFirst(a: Customer, b: Customer): number {
+  if (a.archivedAt !== b.archivedAt) return (a.archivedAt ?? '') < (b.archivedAt ?? '') ? 1 : -1;
+  return customerModule.compareCustomersNewestFirst(a, b);
+}
+
 function oldSearch(input: OldInput, now: Date) {
   const { fabricLabels, range, view } = input;
   const query = input.query.trim();
@@ -75,6 +80,8 @@ function oldSearch(input: OldInput, now: Date) {
       ? sourceCustomers
           .filter((c) => wantArchived || view === 'all' || isCreatedThisMonth(c.createdAt, now))
           .filter((c) => oldMatchesCustomer(c, query))
+          // Teslim D-a / D-c: müşteri sırası (en yeni üstte; arşivde en son arşivlenen üstte).
+          .sort(wantArchived ? byArchivedFirst : customerModule.compareCustomersNewestFirst)
       : [];
   const customerById = new Map(input.customers.map((c) => [c.id, c]));
   const orderLevel = new Map(sourceOrders.map((o) => [o.id, oldOrderLevel(o, query, fabricLabels)]));
@@ -90,7 +97,10 @@ function oldSearch(input: OldInput, now: Date) {
       if (query !== '' && !match.matched && !customerMatched) continue;
       orders.push({ order, customer, matchText: orderMatchText(order, match.rooms) });
     }
-    orders.sort((a, b) => compareOrdersNewestFirst(a.order, b.order));
+    orders.sort((a, b) => {
+      if (wantArchived && a.order.archivedAt !== b.order.archivedAt) return (a.order.archivedAt ?? '') < (b.order.archivedAt ?? '') ? 1 : -1;
+      return compareOrdersNewestFirst(a.order, b.order);
+    });
   }
   return {
     showCustomers: range === null && customers.length > 0,

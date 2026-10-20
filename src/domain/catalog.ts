@@ -38,6 +38,14 @@ export interface PleatType {
 }
 
 /**
+ * Pile listesi gösterim sırası (Teslim D-a): en yeni üstte, yani `sortIndex`
+ * azalan. Saklanan `sortIndex` değişmez; yeni dizi döner.
+ */
+export function pleatTypesNewestFirst<T extends Pick<PleatType, 'sortIndex'>>(pleats: readonly T[]): T[] {
+  return [...pleats].sort((a, b) => b.sortIndex - a.sortIndex);
+}
+
+/**
  * Dükkân ayarı. Pay `null` = girilmedi (F10); `0` geçerli bir paydır. Firma
  * bilgisi (PDF Belge B-a) belge başlığına basılır; boş = `null`, `""` saklanmaz.
  */

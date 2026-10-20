@@ -214,6 +214,29 @@ describe('bölüm kuralı (A-b)', () => {
   });
 });
 
+describe('müşteri sırası (Teslim D-a, D-c)', () => {
+  it('aktif görünümde en yeni müşteri üstte, aramada da aynı sıra', () => {
+    const list = [
+      customer('k1', 'Salih Bir', '1', { createdAt: '2026-10-01T10:00:00.000Z' }),
+      customer('k2', 'Salih Iki', '2', { createdAt: '2026-10-03T10:00:00.000Z' }),
+      customer('k3', 'Salih Uc', '3', { createdAt: '2026-10-02T10:00:00.000Z' }),
+    ];
+    const all = run({ customers: list, orders: [] });
+    expect(all.customers.map((c) => c.id)).toEqual(['k2', 'k3', 'k1']);
+    const found = run({ customers: list, orders: [], query: 'salih' });
+    expect(found.customers.map((c) => c.id)).toEqual(['k2', 'k3', 'k1']);
+  });
+
+  it('arşiv görünümünde en son arşivlenen müşteri üstte', () => {
+    const list = [
+      customer('a1', 'Bir', '1', { archivedAt: '2026-10-05T00:00:00.000Z' }),
+      customer('a2', 'Iki', '2', { archivedAt: '2026-10-09T00:00:00.000Z' }),
+    ];
+    const r = run({ view: 'archived', customers: list, orders: [] });
+    expect(r.customers.map((c) => c.id)).toEqual(['a2', 'a1']);
+  });
+});
+
 describe('sıralama (A-b)', () => {
   it('tarih yeniden eskiye, aynı gün numara büyükten küçüğe', () => {
     const same = [
@@ -231,19 +254,19 @@ describe('arşiv görünümü (A-e)', () => {
   it('yalnız arşivliler: arşivli müşteri + aktif müşterinin arşivli siparişi', () => {
     const r = run({ view: 'archived' });
     expect(r.customers.map((c) => c.id)).toEqual(['c3']);
-    // A2c: boş metin + tarih yok iken de arşivli siparişler listelenir (aktif müşterinin arşivli o5 dahil)
+    // A2c: boş metin + tarih yok iken de arşivli siparişler listelenir (aktif müşterinin arşivli o5 dahil); D-c: en son arşivlenen (o4) üstte
     expect(r.showOrders).toBe(true);
-    expect(r.orders.map((o) => o.order.id)).toEqual(['o5', 'o4']);
+    expect(r.orders.map((o) => o.order.id)).toEqual(['o4', 'o5']);
     expect(r.isEmpty).toBe(false);
 
     expect(run({ view: 'archived', customers: [], orders: [] }).isEmpty).toBe(true);
 
     const s = run({ view: 'archived', query: 'salon' });
-    expect(s.orders.map((o) => o.order.id)).toEqual(['o5', 'o4']);
+    expect(s.orders.map((o) => o.order.id)).toEqual(['o4', 'o5']);
     expect(s.orders.find((o) => o.order.id === 'o5')!.customer!.id).toBe('c2');
 
     const t = run({ view: 'archived', range: { from: '2026-10-01', to: '2026-10-31' } });
-    expect(t.orders.map((o) => o.order.id)).toEqual(['o5', 'o4']);
+    expect(t.orders.map((o) => o.order.id)).toEqual(['o4', 'o5']);
   });
 });
 

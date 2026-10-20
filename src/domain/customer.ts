@@ -176,9 +176,19 @@ export function isCreatedThisMonth(createdAt: string, now: Date = new Date()): b
 }
 
 /**
+ * Müşteri sırası: en yeni üstte (Teslim D-a). `createdAt` azalan; eşitlikte
+ * `id` artan (sonuç her çağrıda aynı çıksın). ISO dizgeleri sözlük sırasıyla
+ * zaman sırasıdır.
+ */
+export function compareCustomersNewestFirst(a: Pick<Customer, 'id' | 'createdAt'>, b: Pick<Customer, 'id' | 'createdAt'>): number {
+  if (a.createdAt !== b.createdAt) return a.createdAt < b.createdAt ? 1 : -1;
+  return a.id < b.id ? -1 : a.id > b.id ? 1 : 0;
+}
+
+/**
  * Müşteri listesine arama + filtre çipini birlikte uygular (contract §7a).
- * Sıra önemsiz değil ama filtre önce çalışıyor — arama her ikisinde de saf
- * dizge işlemi, sıralama sonucu değiştirmiyor.
+ * Sonuç en yeni müşteri üstte sıralanır (Teslim D-a); filtre ve arama sırayı
+ * değiştirmez.
  */
 export function filterCustomers(
   customers: readonly Customer[],
@@ -187,7 +197,8 @@ export function filterCustomers(
 ): Customer[] {
   return customers
     .filter((customer) => options.filter === 'all' || isCreatedThisMonth(customer.createdAt, now))
-    .filter((customer) => matchesCustomerSearch(customer, options.query));
+    .filter((customer) => matchesCustomerSearch(customer, options.query))
+    .sort(compareCustomersNewestFirst);
 }
 
 /**

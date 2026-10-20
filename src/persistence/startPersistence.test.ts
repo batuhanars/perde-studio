@@ -20,6 +20,7 @@ function resetStores() {
   useCustomerStore.setState({ customers: [] });
   useMeasurementStore.setState({
     orders: [],
+    orderNumberFloor: 0,
     selectedOrderId: null,
     rooms: [],
     selectedRoomId: null,

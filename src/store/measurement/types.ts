@@ -54,6 +54,12 @@ export interface MeasurementStore {
    * alanın kendi JSDoc'u).
    */
   orders: Order[];
+  /**
+   * Görülmüş en büyük sipariş numarası, silinmişler dahil (Teslim D-b). Yeni
+   * numara `max(canlı en büyük, bu) + 1`; silinen siparişin numarası geri
+   * verilmez. Açılışta `loadAll`dan gelir, yeni sipariş açılınca güncellenir.
+   */
+  orderNumberFloor: number;
   /** Hangi siparişin ölçü ekranında açık olduğu. `null` = hiçbiri (contract §8: ekran açılmaz). */
   selectedOrderId: string | null;
   /**
@@ -333,7 +339,7 @@ export interface MeasurementStore {
    * `selectedRoomId`, `selectedWindowId`) ve bütün oda geçmişlerini (K6)
    * sıfırlar, açık satır içi/not düzenlemelerini kapatır. Yazım üretmez.
    */
-  hydrateOrders: (orders: Order[]) => void;
+  hydrateOrders: (orders: Order[], orderNumberFloor?: number) => void;
   /**
    * Verilen siparişleri arşivler: `archivedAt = at` (Kalıcılık K5, silme
    * DEĞİL). Zaten arşivli siparişin damgası değişmez; bilinmeyen id yok

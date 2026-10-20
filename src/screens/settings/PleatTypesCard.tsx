@@ -5,7 +5,7 @@ import { ActionMenu } from '../../components/shared/ActionMenu';
 import type { Rect } from '../../components/shared/keypadPosition';
 import { AppText } from '../../components/ui/AppText';
 import { MaterialIcons } from '../../components/ui/Icon';
-import { formatPleatRatio, type PleatType } from '../../domain/catalog';
+import { formatPleatRatio, pleatTypesNewestFirst, type PleatType } from '../../domain/catalog';
 import { useCatalogStore } from '../../store/catalogStore';
 import { TOUCH } from '../../theme/layout';
 import { PleatTypeFormBox } from './PleatTypeFormBox';
@@ -49,7 +49,8 @@ function PleatRow({ pleat, onOpenMenu }: PleatRowProps) {
 export function PleatTypesCard() {
   const allPleats = useCatalogStore((state) => state.pleatTypes);
   const archivePleatType = useCatalogStore((state) => state.archivePleatType);
-  const pleats = allPleats.filter((pleat) => pleat.archivedAt === null).sort((a, b) => a.sortIndex - b.sortIndex);
+  // D-a: en yeni üstte (`sortIndex` azalan).
+  const pleats = pleatTypesNewestFirst(allPleats.filter((pleat) => pleat.archivedAt === null));
 
   const [form, setForm] = useState<FormState>({ kind: 'closed' });
   const [menu, setMenu] = useState<{ pleat: PleatType; anchor: Rect } | null>(null);

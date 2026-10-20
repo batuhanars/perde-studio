@@ -108,11 +108,13 @@ export function measurementRouteDecision(
  * (`measurementStore.ts`teki `nextRoomName`, FAZ0 §7b, contract §6: "sayıdan
  * değil, var olan en büyük numaradan türetilir"). Araya silinmiş bir
  * sipariş olsa bile boşluk doldurulmaz: numara asla tekrar kullanılmaz.
+ * `floor` (Teslim D-b): silinmiş siparişler dahil görülmüş en büyük numara;
+ * canlı siparişlerden küçük kalsa da sonuç `floor`un üstüne çıkar.
  * Saf fonksiyon — sipariş nesnesinin tamamına değil yalnız `number`
  * alanına ihtiyacı var.
  */
-export function nextOrderNumber(existingOrders: readonly Pick<Order, 'number'>[]): number {
-  let highest = 0;
+export function nextOrderNumber(existingOrders: readonly Pick<Order, 'number'>[], floor = 0): number {
+  let highest = floor;
   for (const order of existingOrders) {
     if (order.number > highest) highest = order.number;
   }
