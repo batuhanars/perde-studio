@@ -333,13 +333,21 @@ SELECT
 FROM product_layers;
 
 INSERT INTO product_layers_new
-  (id, window_id, sort_index, type, quantity_manual, updated_at, deleted, included)
+  (id, window_id, sort_index, type, quantity, quantity_manual, updated_at, deleted, included)
 SELECT
   lower(hex(randomblob(4))) || '-' || lower(hex(randomblob(2))) || '-4' || substr(lower(hex(randomblob(2))), 2) || '-' ||
     substr('89ab', abs(random()) % 4 + 1, 1) || substr(lower(hex(randomblob(2))), 2) || '-' || lower(hex(randomblob(6))),
   w.id,
   (SELECT MAX(l.sort_index) + 1 FROM product_layers l WHERE l.window_id = w.id),
   'rustik',
+  -- Önerilen miktar (B1-b): uzunluk boş => pencere toplamı / 100 (suggestedQuantity, rüstik). Silinmemiş
+  -- parça en az bir ve hepsi dolu ise SUM(width) / 100, aksi halde NULL (totalWidth kuralı).
+  CASE
+    WHEN (SELECT COUNT(*) FROM width_segments s WHERE s.window_id = w.id AND s.deleted = 0) > 0
+     AND (SELECT COUNT(*) FROM width_segments s WHERE s.window_id = w.id AND s.deleted = 0 AND s.width IS NULL) = 0
+    THEN (SELECT SUM(s.width) FROM width_segments s WHERE s.window_id = w.id AND s.deleted = 0) / 100.0
+    ELSE NULL
+  END,
   0,
   strftime('%Y-%m-%dT%H:%M:%fZ', 'now'),
   0,

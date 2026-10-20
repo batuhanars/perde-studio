@@ -1,4 +1,6 @@
+import { defaultShopSettings } from '../domain/catalog';
 import { newId } from '../lib/id';
+import { quantityBoxState, quantityFormula, suggestedQuantity, suggestedQuantityMissing } from '../domain/pricing';
 import { inspectBackup } from './backup';
 import type { Db, SqlValue } from './db';
 import { loadAll } from './loadAll';
@@ -175,5 +177,61 @@ describe('migration v11: product_layers yeniden kurulur (rüstik ürünü, chain
     for (const id of ids) expect(id).toMatch(UUID_V4);
     // Uygulamanın kendi kimliği (`newId` = expo-crypto randomUUID) ile aynı biçim.
     expect(newId()).toMatch(UUID_V4);
+  });
+
+  it('rüstik miktarı önerilen: 60/244/60 -> 3,64; NULL parça -> NULL; silinmiş parça toplamaya girmez (B1-b)', () => {
+    const db = oldDb(10);
+    const seg = (id: string, windowId: string, index: number, width: number | null, deleted = 0) =>
+      insert(db, 'width_segments', { id, window_id: windowId, sort_index: index, kind: 'wall', width, updated_at: NOW, deleted });
+    const fonWindow = (id: string, index: number) => {
+      insert(db, 'windows', { id, room_id: 'r1', sort_index: index, canvas_x: index, canvas_y: 0, updated_at: NOW });
+      insert(db, 'product_layers', { id: `${id}-fon`, window_id: id, sort_index: 0, type: 'fon', side: 'left', has_rustik: 1, updated_at: NOW });
+    };
+    fonWindow('wq', 10); // 60 + 244 + 60
+    seg('q1', 'wq', 0, 60);
+    seg('q2', 'wq', 1, 244);
+    seg('q3', 'wq', 2, 60);
+    fonWindow('wn', 11); // bir parça NULL
+    seg('n1', 'wn', 0, 100);
+    seg('n2', 'wn', 1, null);
+    fonWindow('wdel', 12); // silinmiş parça (NULL) toplamaya girmez
+    seg('d1', 'wdel', 0, 200);
+    seg('d2', 'wdel', 1, null, 1);
+    fonWindow('wnone', 13); // parça yok
+
+    migrate(db);
+
+    const quantityOf = (windowId: string) =>
+      layers(db).find((row) => row.type === 'rustik' && row.window_id === windowId)!.quantity;
+    expect(quantityOf('wq')).toBe(3.64);
+    expect(quantityOf('wn')).toBeNull();
+    expect(quantityOf('wdel')).toBe(2);
+    expect(quantityOf('wnone')).toBeNull();
+    expect(quantityOf('wa')).toBeNull(); // eski senaryo penceresinde parça yok
+  });
+
+  it('eşdeğerlik: yüklenen rüstikte kayıtlı miktar = suggestedQuantity; kutu durumu "otomatik, önerilen = kayıtlı" (B1-b)', () => {
+    jest.spyOn(console, 'warn').mockImplementation(() => {});
+    const db = oldDb(10);
+    insert(db, 'width_segments', { id: 'e1', window_id: 'wa', sort_index: 0, kind: 'wall', width: 60, updated_at: NOW });
+    insert(db, 'width_segments', { id: 'e2', window_id: 'wa', sort_index: 1, kind: 'glass', width: 244, updated_at: NOW });
+    insert(db, 'width_segments', { id: 'e3', window_id: 'wa', sort_index: 2, kind: 'wall', width: 60, updated_at: NOW });
+    migrate(db);
+
+    const win = loadAll(db).orders[0].rooms[0].windows.find((candidate) => candidate.id === 'wa')!;
+    const rustik = win.productLayers.find((layer) => layer.type === 'rustik')!;
+    const settings = defaultShopSettings();
+    const suggested = suggestedQuantity(rustik, win, [], settings);
+    expect(suggested).toBe(3.64);
+    expect(rustik.pricing.quantity).toBe(suggested);
+    expect(rustik.pricing.quantityManual).toBe(false);
+
+    const state = quantityBoxState(
+      rustik.pricing,
+      suggestedQuantityMissing(rustik, win, [], settings),
+      suggested,
+      quantityFormula(rustik, win, [], settings),
+    );
+    expect(state).toEqual({ showSuggestedTag: true, hint: '364 cm = 3,64 mt', showReset: false });
   });
 });
