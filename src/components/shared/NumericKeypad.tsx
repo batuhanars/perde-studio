@@ -14,6 +14,7 @@ import {
 import type { Measurement } from '../../domain/types';
 import { clampWidth, LAYOUT, TOUCH } from '../../theme/layout';
 import { computeKeypadPosition, type Rect } from './keypadPosition';
+import { KEYPAD_NOTE_LINE_HEIGHT, KEYPAD_VALUE_ROW_HEIGHT, keypadNoteText, reservesKeypadNote } from './keypadNote';
 
 interface NumericKeypadProps {
   /** Alan etiketi — örn. "Cam", "Sol Yükseklik". */
@@ -211,6 +212,13 @@ export function NumericKeypad({
   const hintText =
     hint !== undefined && !isEmptyKeypadInput({ a, op, b }) ? hint(evaluateKeypadInput({ a, op, b })) : null;
 
+  const reserveNote = reservesKeypadNote({ hint, max });
+  const noteText = keypadNoteText({
+    overMaxText: overMax ? (maxMessage ?? `En fazla ${max}`) : null,
+    hintText,
+    displayHint: displayState.hint,
+  });
+
   const position = boxSize
     ? computeKeypadPosition(
         fieldRect,
@@ -260,7 +268,10 @@ export function NumericKeypad({
               <AppText variant="label" className="text-[13px] tracking-[0.08em] text-text-label">
                 {fieldLabel}
               </AppText>
-              <View className="flex-row items-baseline gap-2">
+              <View
+                className="flex-row items-baseline gap-2"
+                style={reserveNote ? { height: KEYPAD_VALUE_ROW_HEIGHT, alignItems: 'center' } : undefined}
+              >
                 <AppText
                   variant="measurement"
                   className={
@@ -273,6 +284,7 @@ export function NumericKeypad({
                       ? `font-num-bold text-[28px] opacity-60 ${displayState.isMissing ? 'text-eksik-text' : 'text-text-muted'}`
                       : `font-num-bold text-text ${op !== null ? 'text-[34px]' : 'text-[44px]'}`
                   }
+                  style={reserveNote ? { lineHeight: KEYPAD_VALUE_ROW_HEIGHT } : undefined}
                 >
                   {displayState.text}
                 </AppText>
@@ -282,17 +294,27 @@ export function NumericKeypad({
                   </AppText>
                 )}
               </View>
-              {overMax && (
-                <AppText variant="subtitle" className="max-w-[300px] font-sans-semibold text-[13px] text-eksik-text">
-                  {maxMessage ?? `En fazla ${max}`}
-                </AppText>
+              {reserveNote && (
+                // Tek satır, sabit yükseklik: içerik değişince kutu ve tuşlar kaymaz (A1-d).
+                <View style={{ height: KEYPAD_NOTE_LINE_HEIGHT, maxWidth: 300, overflow: 'hidden' }}>
+                  <AppText
+                    variant="subtitle"
+                    numberOfLines={1}
+                    ellipsizeMode="tail"
+                    className={
+                      overMax
+                        ? 'font-sans-semibold text-[13px] text-eksik-text'
+                        : displayState.isReference && displayState.isMissing
+                          ? 'text-[13px] text-eksik-hint'
+                          : 'text-[13px] text-text-muted'
+                    }
+                    style={{ lineHeight: KEYPAD_NOTE_LINE_HEIGHT }}
+                  >
+                    {noteText}
+                  </AppText>
+                </View>
               )}
-              {!overMax && hintText !== null && (
-                <AppText variant="subtitle" className="max-w-[300px] text-[13px] leading-[1.3] text-text-muted">
-                  {hintText}
-                </AppText>
-              )}
-              {displayState.hint !== '' && <AppText
+              {!reserveNote && displayState.hint !== '' && <AppText
                 variant="subtitle"
                 className={
                   displayState.isReference && displayState.isMissing
