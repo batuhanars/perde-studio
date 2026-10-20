@@ -99,3 +99,15 @@ Tablet perdecide; doğrulama **emülatörde, release APK ile**. Eski APK + veri 
 
 ## 6. Açık sorular: dev karar VERMEZ
 (Dev buraya yazar.)
+
+### Notlar (dev, 2026-10-21)
+Karar gerektirmeyen, en dar yoldan seçilen küçük uygulama ayrıntıları:
+1. **Sol menü ikonu yok.** D-c "ikon mevcut `archive` ikonu" diyor ama `RAIL_ITEMS`/`AppRail` bugün hiçbir öğede ikon taşımıyor (yalnız metin). Tutarlı kalması için Arşiv öğesi de ikonsuz eklendi.
+2. **`loadAll` imzası değişmedi.** D-b'deki "en büyük numara" `loadAll`ın dönüşüne eklenseydi 30+ `toStrictEqual(state)` testi kırılırdı; aynı dosyada ayrı `loadMaxOrderNumber(db)` (`SELECT MAX(number) FROM orders`, `deleted` filtresiz) var, `startPersistence` ve `reloadFromDb` ikisini de çağırıp `hydrateOrders(orders, maxOrderNumber)`a verir. Davranış contract'taki gibi.
+3. **`canDeleteCustomer(customer, orders)`** üçüncü `contracts` parametresi almıyor: sözleşme `Order.contract` alanında, `orders` zaten onu taşıyor. Kural aynı.
+4. **Sıra ayrıntıları:** müşteri eşitlikte `id` artan. Arşiv görünümü (D-c) `archivedAt` azalan: müşteri ve sipariş bölümünün ikisi için; eşitlikte müşteri `createdAt` azalan, sipariş eski sipariş sırası (gün, numara). Eski "yalnız arşivliler" test beklentisi ve eşdeğerlik testinin kâhini bu sıraya güncellendi.
+5. **Kod yapısı:** Müşteriler ve Arşiv ekranları aynı sonuç listesini kullanıyor (`SearchResultsList`, `useArchiveSearch`; eskiden `CustomersScreen` gövdesindeydi, kopyalanmadı). `RestoreMenuButton` -> `screens/archive/ArchiveMenuButton` (Arşivden Çıkar + Kalıcı Olarak Sil). `ArchiveView` tipi `archiveSearch.ts`te kaldı (arama ekseni), Müşteriler ekranı artık `CustomerFilter` kullanıyor.
+6. **Silme eylemleri:** `deleteOrder` ve `deleteOrdersOfCustomer` ölçü store'unda, `deleteCustomer` `store/deleteCustomer.ts`te (iki store'a dokunduğu için, `archiveCustomer` kalıbı). Müşteri silmede önce siparişler, sonra müşteri çıkar. Silinen siparişin oda geçmişi (`historyByRoom`) ve açıksa seçimi temizlenir.
+7. **Gözlem (düzeltilmedi, contract dışı):** çok dar pencerede (`wm size 1600x2560`, dikey) Arşiv sipariş tablosunun sağındaki ⋮ sütunu taşıyor ve kırpılıyor (sabit sütunlar + Müşteri/Eşleşme tabanları genişliği aşıyor; eski "Arşivdekiler" görünümünde de aynıydı). Yatay tablet genişliklerinde sorun yok. Menüde dört öğe dar pencerede taşmıyor.
+8. **Emülatör dışında kalan:** fiyat penceresinde (PricingModal) pile sırası cihazda görülmedi; Ayarlar'daki liste ve ortak `pleatTypesNewestFirst` yardımcısı görüldü/testlendi. Yedekten geri yüklemede numara testle doğrulandı (cihazda yedek/geri yükleme denenmedi).
+9. **Test verisi:** emülatörde kendi eklediğim kayıtlar (Dev1 arşivde imzalı #5, Dev3, PileA/PileB, bir sözleşme maddesi) duruyor. Yanlışlıkla Ayse Kilic'te açtığım boş #6 siparişi arşivlenip silindi (Ayse'nin #1/#2'sine dokunulmadı; yalnız numara sayacı 6'ya ilerledi).
