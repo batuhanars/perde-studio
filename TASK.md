@@ -2365,3 +2365,22 @@ Contract: `contracts/archive/SOZLESME_IMZA_CONTRACT.md`. Sahibi kararı: Faz 3't
 - [x] C3-b `renderContractHtml` + ek + paylaş/yazdır (S-j)
 - [x] C3 testler 10–11, emülatör, commit
 - [x] PM: SM-X210 §6 7/7 (2026-10-15)
+
+---
+
+# Teslim Revizeleri A — 2026-10-20
+
+Contract: `contracts/TESLIM_REVIZE_A_CONTRACT.md`. Tablet perdecide, gerçek veri var: migration veriyi korur. tsc temiz · jest geçiyor · emülatörde denendi. Dev push etmez, tablete dokunmaz.
+
+- [ ] A1-a migration v10 `orders.discount_percent`, `rows.ts`/`loadAll`/persister/yedek (A-a)
+- [ ] A1-b `orderMoney` yüzde hesabı + `discountDisplay` (A-b, A-c)
+- [ ] A1-c `setOrderDiscountPercent` + MoneyCard keypad `%` + `max` (A-d)
+- [ ] A1 testler 1–4, emülatör, commit
+- [ ] A2-a sipariş notu teklif + föy HTML'inde (A-e)
+- [ ] A2-b `fileNamePart` + üç belge adı + yazdır yolu `uri` ile (A-f)
+- [ ] A2-c aksesuarda Hediye, özet + teklif (A-g)
+- [ ] A2 testler 5–7, emülatör, commit
+- [ ] A3-a `PricingModal` pile bölümü güneşlikte + `+ Yeni Pile` + `PleatTypeFormBox.onSaved` (A-h 1–3)
+- [ ] A3-b güneşlik pile hesabı (A-h 4–5)
+- [ ] A3 test 8, emülatör, commit
+- [ ] PM: denetim + release APK emülatörde §5
