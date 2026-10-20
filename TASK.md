@@ -2422,4 +2422,4 @@ Contract: `contracts/TESLIM_REVIZE_D_CONTRACT.md`. Migration yok; A/B/C'den bağ
 - [x] D3-b `Kalıcı Olarak Sil` menüsü + onay/engel + `deleteOrder` / `deleteCustomer` (D-f)
 - [x] D3 testler 3–4, emülatör, commit
 - [x] D4 Model No arayüzden kalkar, veri korunur (D-g), emülatör, commit
-- [ ] PM: denetim + release APK emülatörde §5
+- [x] PM: denetim + release APK emülatörde §5 (2026-10-21, ff55b87 → 1ccae4e, arşivli sipariş taşındı, silindi, numara atladı)

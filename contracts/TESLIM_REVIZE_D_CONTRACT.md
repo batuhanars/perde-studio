@@ -111,3 +111,13 @@ Karar gerektirmeyen, en dar yoldan seçilen küçük uygulama ayrıntıları:
 7. **Gözlem (düzeltilmedi, contract dışı):** çok dar pencerede (`wm size 1600x2560`, dikey) Arşiv sipariş tablosunun sağındaki ⋮ sütunu taşıyor ve kırpılıyor (sabit sütunlar + Müşteri/Eşleşme tabanları genişliği aşıyor; eski "Arşivdekiler" görünümünde de aynıydı). Yatay tablet genişliklerinde sorun yok. Menüde dört öğe dar pencerede taşmıyor.
 8. **Emülatör dışında kalan:** fiyat penceresinde (PricingModal) pile sırası cihazda görülmedi; Ayarlar'daki liste ve ortak `pleatTypesNewestFirst` yardımcısı görüldü/testlendi. Yedekten geri yüklemede numara testle doğrulandı (cihazda yedek/geri yükleme denenmedi).
 9. **Test verisi:** emülatörde kendi eklediğim kayıtlar (Dev1 arşivde imzalı #5, Dev3, PileA/PileB, bir sözleşme maddesi) duruyor. Yanlışlıkla Ayse Kilic'te açtığım boş #6 siparişi arşivlenip silindi (Ayse'nin #1/#2'sine dokunulmadı; yalnız numara sayacı 6'ya ilerledi).
+
+### PM denetimi + doğrulama (2026-10-21, emülatör, release APK `1ccae4e`): geçti
+tsc temiz, jest 1275/1275 (+21). Kurallar saf fonksiyonda (`domain/deletion.ts`), eylemler kuralı kendileri de denetliyor; silme yalnız store farkı → tombstone. Numara: `loadMaxOrderNumber` (silinmişler dahil `MAX(number)`) → `orderNumberFloor`; dev notu 2 (loadAll yerine ayrı fonksiyon) kabul.
+- **Tablet senaryosu (ff55b87 → A+D):** eski sürüm temiz kuruldu; müşteri "Mehmet Oz", #1 ve #2; #2 eski arayüzdeki ⋮ → Arşivle ile arşivlendi. Yeni APK üstüne kuruldu → menüde `Arşiv`, Müşteriler'de `Arşivdekiler` çipi yok, müşteride 1 aktif sipariş.
+- Arşiv ekranında #2 (`Arşivlendi · 20.10.2026`) → ⋮ `Arşivden Çıkar` / `Kalıcı Olarak Sil` → onay `Sipariş #2 silinsin mi? · Bu işlem geri alınamaz.` → silindi. Force-stop + açılış → `Arşivde kayıt yok.`
+- **Numara:** sonrasında açılan sipariş **#3** (eski mantık #2 verirdi).
+- **Model No:** Sipariş Özeti üst çubuğunda yalnız Sipariş Tarihi + Teslim Tarihi.
+- İmzalı engel, müşteri sırası, pile sırası, dar menü: dev görüntüleri (`rd-d3-06/07`, `rd-d1-01/02`, `rd-d2-05`) denetlendi.
+- Kabul edilen dev notları: menüde ikon yok (hiçbir öğede yok, tutarlı); dikey 1600×2560'ta arşiv tablosunun ⋮ sütunu kırpılıyor — öncesinde de vardı, uygulama yatay kullanılıyor, ayrı iş.
+Geçti; push. A+D tek APK olarak tablete gönderilebilir.
