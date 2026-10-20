@@ -84,6 +84,8 @@ body { font-family: ${FONT_STACK}; color: ${C.text}; font-size: 12px; line-heigh
 .t-hero { background: ${C.accent}; border-radius: 7px; margin-top: 3px; padding: 9px 12px; border-bottom: none; }
 .t-hero .t-label { color: rgba(255,255,255,.88); font-weight: 700; letter-spacing: .05em; }
 .t-hero .t-value { color: #fff; font-size: 20px; }
+.note-block { margin-top: 10px; break-inside: avoid; page-break-inside: avoid; }
+.note-text { margin-top: 3px; font-size: 11.5px; white-space: pre-wrap; }
 .note-missing { margin-top: 8px; padding: 6px 10px; border-radius: 6px; background: ${C.amberBg}; border: 1px solid ${C.amberBorder}; color: ${C.amberDark}; font-size: 10.5px; font-weight: 700; }
 `;
 
@@ -166,6 +168,12 @@ function accessoriesHtml(doc: OrderDocument): string {
   );
 }
 
+/** Sipariş notu bloğu (A-e): satırlar korunur, kaçışlanır, kısaltılmaz. Boşsa hiç basılmaz. */
+function noteHtml(doc: OrderDocument): string {
+  if (doc.note === null || doc.note === undefined || doc.note === '') return '';
+  return `<div class="note-block"><div class="cap">SİPARİŞ NOTU</div><div class="note-text">${escapeHtml(doc.note)}</div></div>`;
+}
+
 function totalsHtml(doc: QuoteDocument): string {
   const rows = doc.money
     .map(
@@ -222,7 +230,7 @@ function customerHtml(doc: OrderDocument): string {
  * tutar kutusu. Sözleşme PDF'inin "EK: SİPARİŞ DETAYI" bölümü teklif modelinden bunu
  * yeniden kullanır (S-j: yeni şablon yazılmaz).
  */
-export function documentBodyHtml(doc: OrderDocument): string {
+export function documentBodyHtml(doc: OrderDocument, options: { note?: boolean } = {}): string {
   const priced = doc.kind === 'quote';
   const rooms = doc.rooms
     .map((room) => {
@@ -234,7 +242,8 @@ export function documentBodyHtml(doc: OrderDocument): string {
       );
     })
     .join('');
-  return customerHtml(doc) + rooms + accessoriesHtml(doc) + (doc.kind === 'quote' ? totalsHtml(doc) : '');
+  const note = options.note === false ? '' : noteHtml(doc);
+  return customerHtml(doc) + rooms + accessoriesHtml(doc) + note + (doc.kind === 'quote' ? totalsHtml(doc) : '');
 }
 
 /** Belgenin tam HTML'i. `fontCss`: `documentFonts` çıktısı (yüklenemediyse boş, sistem yazı tipi). `logo`: firma logosu, yoksa `null`. */

@@ -26,19 +26,30 @@ export class ShareUnavailableError extends Error {
   }
 }
 
-/** Paylaşım için PDF üretir, cache'te `fileName` adına taşır, paylaşım sayfasını açar. */
-async function sharePdf(html: string, fileName: string, dialogTitle: string): Promise<void> {
+/**
+ * PDF üretir (A4) ve cache'te `fileName` adına taşır. Paylaş ve Yazdır aynı
+ * dosyayı kullanır (Teslim Revize A-f): Android'de `printAsync({ html })` belgeye
+ * sabit "Document" adı verir, `uri` ile verilince ad dosyadan gelir.
+ */
+async function makePdf(html: string, fileName: string): Promise<File> {
   const { uri } = await Print.printToFileAsync({ html, width: PAGE.width, height: PAGE.height });
   const target = new File(Paths.cache, fileName);
   if (target.exists) target.delete();
   new File(uri).move(target);
+  return target;
+}
+
+/** Paylaşım için PDF üretir, paylaşım sayfasını açar. */
+async function sharePdf(html: string, fileName: string, dialogTitle: string): Promise<void> {
+  const target = await makePdf(html, fileName);
   await shareAsync(target.uri, { mimeType: 'application/pdf', UTI: 'com.adobe.pdf', dialogTitle });
 }
 
-/** Sistem yazdırma penceresini açar ("PDF olarak kaydet" de orada). */
-async function printHtml(html: string): Promise<void> {
+/** Sistem yazdırma penceresini açar ("PDF olarak kaydet" de orada); önerilen ad `fileName`. */
+async function printHtml(html: string, fileName: string): Promise<void> {
   try {
-    await Print.printAsync({ html });
+    const target = await makePdf(html, fileName);
+    await Print.printAsync({ uri: target.uri });
   } catch (error) {
     // Kullanıcının pencereyi kapatması hata değildir.
     const message = error instanceof Error ? error.message : String(error);
@@ -64,22 +75,30 @@ async function ensureShareAvailable(): Promise<void> {
   if (!(await isAvailableAsync())) throw new ShareUnavailableError();
 }
 
-/** Teklif / föy: `Teklif-<no>.pdf` / `Imalat-Foyu-<no>.pdf`. */
+/** Teklif / föy: `Teklif-<no>-<Ad>.pdf` / `Imalat-Foyu-<no>-<Ad>.pdf`. */
 export async function shareOrderDocument(doc: OrderDocument): Promise<void> {
   await ensureShareAvailable();
   await sharePdf(await orderHtml(doc), doc.fileName, documentTitle(doc.kind));
 }
 
 export async function printOrderDocument(doc: OrderDocument): Promise<void> {
-  await printHtml(await orderHtml(doc));
+  await printHtml(await orderHtml(doc), doc.fileName);
 }
 
-/** İmzalı sözleşme: `Sozlesme-<no>.pdf`. */
-export async function shareContractDocument(contract: OrderContract, orderNumber: number): Promise<void> {
+/** İmzalı sözleşme: `Sozlesme-<no>-<Ad>.pdf`. */
+export async function shareContractDocument(
+  contract: OrderContract,
+  orderNumber: number,
+  customerName: string | null,
+): Promise<void> {
   await ensureShareAvailable();
-  await sharePdf(await contractHtml(contract), contractFileName(orderNumber), 'Satış Sözleşmesi');
+  await sharePdf(await contractHtml(contract), contractFileName(orderNumber, customerName), 'Satış Sözleşmesi');
 }
 
-export async function printContractDocument(contract: OrderContract): Promise<void> {
-  await printHtml(await contractHtml(contract));
+export async function printContractDocument(
+  contract: OrderContract,
+  orderNumber: number,
+  customerName: string | null,
+): Promise<void> {
+  await printHtml(await contractHtml(contract), contractFileName(orderNumber, customerName));
 }

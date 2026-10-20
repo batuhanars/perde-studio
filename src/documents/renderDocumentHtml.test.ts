@@ -151,15 +151,33 @@ describe('renderDocumentHtml', () => {
     expect(html).not.toContain('GIZLI NOT');
   });
 
-  it('model no ve sipariş notu HTML içinde yok (teklif ve föy)', () => {
+  it('sipariş notu teklif ve föyde var (satırlar korunur, kaçışlanır); model no yok; not boşsa blok yok', () => {
     const data = input();
     data.order.modelNo = 'MODEL-A12';
-    data.order.note = 'SIPARIS-NOTU-XYZ';
+    data.order.note = 'ilk satır <b>\nikinci satır';
     for (const kind of ['quote', 'production'] as const) {
       const html = renderDocumentHtml(buildOrderDocument(data, kind), '');
+      expect(html).toContain('SİPARİŞ NOTU');
+      expect(html).toContain('ilk satır &lt;b&gt;\nikinci satır');
+      expect(html).not.toContain('<b>');
+      expect(html).toContain('white-space: pre-wrap');
       expect(html).not.toContain('MODEL-A12');
-      expect(html).not.toContain('SIPARIS-NOTU-XYZ');
     }
+    // Teklifte tutar kutusunun üstünde.
+    const quoteHtml = renderDocumentHtml(buildOrderDocument(data, 'quote'), '');
+    expect(quoteHtml.indexOf('class="note-block"')).toBeLessThan(quoteHtml.indexOf('class="totals"'));
+
+    data.order.note = null;
+    for (const kind of ['quote', 'production'] as const) {
+      expect(renderDocumentHtml(buildOrderDocument(data, kind), '')).not.toContain('class="note-block"');
+    }
+  });
+
+  it('teklif HTML içinde hediye kalemi "Hediye" yazar', () => {
+    const data = input();
+    data.order.items = [{ id: 'i9', name: 'Halka', quantity: 20, unit: 'adet', unitPrice: 0 }];
+    const html = renderDocumentHtml(buildOrderDocument(data, 'quote'), '');
+    expect(html.match(/Hediye/g)).toHaveLength(2);
   });
 });
 

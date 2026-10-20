@@ -2376,10 +2376,10 @@ Contract: `contracts/TESLIM_REVIZE_A_CONTRACT.md`. Tablet perdecide, gerçek ver
 - [x] A1-b `orderMoney` yüzde hesabı + `discountDisplay` (A-b, A-c)
 - [x] A1-c `setOrderDiscountPercent` + MoneyCard keypad `%` + `max` + canlı TL karşılığı `hint` (A-d)
 - [x] A1 testler 1–4, emülatör, commit
-- [ ] A2-a sipariş notu teklif + föy HTML'inde (A-e)
-- [ ] A2-b `fileNamePart` + üç belge adı + yazdır yolu `uri` ile (A-f)
-- [ ] A2-c aksesuarda Hediye, özet + teklif (A-g)
-- [ ] A2 testler 5–7, emülatör, commit
+- [x] A2-a sipariş notu teklif + föy HTML'inde (A-e)
+- [x] A2-b `fileNamePart` + üç belge adı + yazdır yolu `uri` ile (A-f)
+- [x] A2-c aksesuarda Hediye, özet + teklif (A-g)
+- [x] A2 testler 5–7, emülatör, commit
 - [ ] A3-a `PricingModal` pile bölümü güneşlikte + `+ Yeni Pile` + `PleatTypeFormBox.onSaved` (A-h 1–3)
 - [ ] A3-b güneşlik pile hesabı (A-h 4–5)
 - [ ] A3 test 8, emülatör, commit

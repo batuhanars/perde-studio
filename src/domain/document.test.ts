@@ -129,11 +129,12 @@ describe('buildOrderDocument', () => {
     expect(json).not.toContain('TL');
   });
 
-  it('(c) ürünsüz pencere ve oda düşer; notlar basılmaz', () => {
+  it('(c) ürünsüz pencere ve oda düşer; pencere/katman notları basılmaz', () => {
     const quote = buildOrderDocument(build(), 'quote');
     expect(quote.rooms.map((room) => room.name)).toEqual(['SALON 1', 'MUTFAK']);
     expect(quote.rooms[0].windows).toHaveLength(2);
-    expect(JSON.stringify(quote)).not.toContain('NOTU');
+    // Sipariş notu modelde var (A-e); başka not yok.
+    expect(JSON.stringify({ ...quote, note: null })).not.toContain('NOTU');
   });
 
   it('(d) "<Oda adı> · Pencere N" yalnız odada birden çok basılan pencere varken', () => {
@@ -224,10 +225,35 @@ describe('buildOrderDocument', () => {
     expect(quote.header.orderNumber).toBe('Sipariş #142');
   });
 
-  it('dosya adı ASCII ve müşteri adı içermez', () => {
+  it('dosya adı ASCII, müşteri adı eklenir; ad yoksa eski biçim (A-f)', () => {
     expect(documentFileName('quote', 142)).toBe('Teklif-142.pdf');
-    expect(documentFileName('production', 142)).toBe('Imalat-Foyu-142.pdf');
-    expect(buildOrderDocument(build(), 'production').fileName).toBe('Imalat-Foyu-142.pdf');
+    expect(documentFileName('quote', 142, 'Ahmet Yılmaz')).toBe('Teklif-142-Ahmet-Yilmaz.pdf');
+    expect(documentFileName('production', 142, 'Çağrı Öztürk')).toBe('Imalat-Foyu-142-Cagri-Ozturk.pdf');
+    expect(documentFileName('quote', 142, '—')).toBe('Teklif-142.pdf');
+    expect(buildOrderDocument(build(), 'production').fileName).toBe('Imalat-Foyu-142-Kazim.pdf');
+    expect(buildOrderDocument(build(), 'quote').fileName).toBe('Teklif-142-Kazim.pdf');
+  });
+
+  it('hediye: birim fiyat 0 -> "Hediye" (birim ve tutar), null -> "—"; toplama 0 girer, eksik sayılmaz', () => {
+    const input = build({
+      items: [
+        { id: 'i1', name: 'Halka', quantity: 20, unit: 'adet', unitPrice: 0 },
+        { id: 'i2', name: 'Korniş', quantity: 2, unit: 'adet', unitPrice: 100 },
+        { id: 'i3', name: 'Ray', quantity: 1, unit: 'adet', unitPrice: null },
+      ],
+    });
+    const quote = buildOrderDocument(input, 'quote');
+    expect(quote.accessories?.lines[0]).toMatchObject({ unitPrice: 'Hediye', total: 'Hediye' });
+    expect(quote.accessories?.lines[2]).toMatchObject({ unitPrice: '—', total: '—' });
+    expect(quote.accessories?.subtotal).toBe(formatMoney(200));
+    expect(orderMoney(input.order).missingItemPriceCount).toBe(1);
+  });
+
+  it('sipariş notu modele girer; model no girmez', () => {
+    const quote = buildOrderDocument(build({ note: 'satır 1\nsatır 2', modelNo: 'MODEL-A12' }), 'quote');
+    expect(quote.note).toBe('satır 1\nsatır 2');
+    expect(JSON.stringify(quote)).not.toContain('MODEL-A12');
+    expect(buildOrderDocument(build({ note: null }), 'quote').note).toBeNull();
   });
 
   it('çizim modeli: mekanik adı bağlı camda, toplam ve yükseklikler', () => {

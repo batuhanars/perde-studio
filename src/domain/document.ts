@@ -5,12 +5,15 @@ import { formatOrderDate, formatOrderNumber, type Order } from './order';
 import {
   discountDisplay,
   formatDeliveryDate,
+  GIFT_LABEL,
+  isGift,
   itemTotal,
   MONEY_LABELS,
   orderMoney,
   summaryRow,
   type SummaryRow,
 } from './orderSummary';
+import { pdfFileName } from '../lib/fileName';
 import { formatMoney, formatMoneyAmount, formatQuantity, formatQuantityNumber } from './pricing';
 import {
   effectiveWidth,
@@ -136,6 +139,8 @@ interface DocumentCommon {
   delivery: string;
   /** "N oda · N pencere" (siparişin tamamı). */
   counts: string;
+  /** Sipariş notu (A-e); boşsa `null` ve blok basılmaz. Model no basılmaz. */
+  note: string | null;
 }
 
 export interface QuoteDocument extends DocumentCommon {
@@ -163,9 +168,9 @@ export interface OrderDocumentInput {
   pleatTypes: readonly PleatType[];
 }
 
-/** Paylaşılan dosyanın adı (B-c): ASCII, müşteri adı girmez. */
-export function documentFileName(kind: DocumentKind, orderNumber: number): string {
-  return `${kind === 'quote' ? 'Teklif' : 'Imalat-Foyu'}-${orderNumber}.pdf`;
+/** Paylaşılan dosyanın adı (B-c, Teslim Revize A-f): ASCII, `Teklif-142-Ahmet-Yilmaz.pdf`; ad yoksa `Teklif-142.pdf`. */
+export function documentFileName(kind: DocumentKind, orderNumber: number, customerName: string | null = null): string {
+  return pdfFileName(kind === 'quote' ? 'Teklif' : 'Imalat-Foyu', orderNumber, customerName);
 }
 
 /** Paylaşım penceresi başlığı. */
@@ -272,14 +277,15 @@ export function buildOrderDocument(input: OrderDocumentInput, kind: DocumentKind
     return {
       name: item.name,
       quantity: item.quantity === null ? NONE : `${formatQuantityNumber(item.quantity)} ${fabricUnitLabel(item.unit)}`,
-      unitPrice: item.unitPrice === null ? NONE : formatMoneyAmount(item.unitPrice),
-      total: total === null ? NONE : formatMoney(total),
+      // Birim fiyat 0 (null değil) = Hediye (A-g); toplama 0 girer.
+      unitPrice: item.unitPrice === null ? NONE : isGift(item) ? GIFT_LABEL : formatMoneyAmount(item.unitPrice),
+      total: total === null ? NONE : isGift(item) ? GIFT_LABEL : formatMoney(total),
     };
   });
 
   const windowCount = order.rooms.reduce((sum, room) => sum + room.windows.length, 0);
   const common: DocumentCommon = {
-    fileName: documentFileName(kind, order.number),
+    fileName: documentFileName(kind, order.number, input.customer?.name ?? null),
     header: {
       initials: shopInitials(shop.shopName),
       shopName: shop.shopName ?? '',
@@ -292,6 +298,7 @@ export function buildOrderDocument(input: OrderDocumentInput, kind: DocumentKind
     customer: input.customer ?? { name: NONE, address: null, phone: null },
     delivery: formatDeliveryDate(order.deliveryDate),
     counts: `${order.rooms.length} oda · ${windowCount} pencere`,
+    note: order.note,
   };
 
   if (kind === 'production') {

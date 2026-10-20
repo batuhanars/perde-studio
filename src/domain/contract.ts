@@ -1,6 +1,7 @@
 import type { ShopSettings } from './catalog';
 import type { ContractClause } from './contractClause';
 import { liveClauses } from './contractClause';
+import { pdfFileName } from '../lib/fileName';
 import { buildOrderDocument, type OrderDocumentInput, type QuoteDocument } from './document';
 import { formatOrderDate, formatOrderDateTime, formatOrderNumber, type Order } from './order';
 import { formatDeliveryDate, MONEY_LABELS, orderMoney } from './orderSummary';
@@ -205,9 +206,9 @@ export function signaturePadSubtitle(input: { name: string; orderNumber: number;
   return parts.join(' · ');
 }
 
-/** Paylaşılan sözleşme dosyasının adı (S-j): ASCII, müşteri adı girmez. */
-export function contractFileName(orderNumber: number): string {
-  return `Sozlesme-${orderNumber}.pdf`;
+/** Paylaşılan sözleşme dosyasının adı (S-j, Teslim Revize A-f): ASCII, `Sozlesme-142-Ahmet-Yilmaz.pdf`. */
+export function contractFileName(orderNumber: number, customerName: string | null = null): string {
+  return pdfFileName('Sozlesme', orderNumber, customerName);
 }
 
 /** İki imza da atılmış mı (S-e: yalnız o zaman Paylaş / Yazdır, S-j: yalnız o zaman PDF). */

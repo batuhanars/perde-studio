@@ -19,6 +19,14 @@ export function itemTotal(item: Pick<OrderItem, 'quantity' | 'unitPrice'>): numb
   return lineTotal({ quantity: item.quantity, unitPrice: item.unitPrice });
 }
 
+/** Aksesuar kaleminde birim fiyat 0 ise tutar yerine yazılan etiket (A-g); tek yerde tanımlı. */
+export const GIFT_LABEL = 'Hediye';
+
+/** Hediye kalem: birim fiyat tam olarak 0 (`null` değil, kural 1). */
+export function isGift(item: Pick<OrderItem, 'unitPrice'>): boolean {
+  return item.unitPrice === 0;
+}
+
 /** Özet ekranındaki bir ürün satırı (Ö4). Kumaş seçilmemişse `fabricName` `null`. */
 export interface SummaryRow {
   layerId: string;

@@ -6,7 +6,7 @@ import { AppText } from '../../components/ui/AppText';
 import { MaterialIcons } from '../../components/ui/Icon';
 import { fabricUnitLabel } from '../../domain/catalog';
 import type { OrderItem } from '../../domain/order';
-import { itemTotal } from '../../domain/orderSummary';
+import { GIFT_LABEL, isGift, itemTotal } from '../../domain/orderSummary';
 import { formatMoney, formatMoneyAmount, formatQuantityNumber } from '../../domain/pricing';
 import { TOUCH } from '../../theme/layout';
 import { SUMMARY_COLUMNS } from './RoomGroupCard';
@@ -60,10 +60,15 @@ function ItemRow({
         style={{ flex: SUMMARY_COLUMNS.price }}
         numberOfLines={1}
       >
-        {`× ${item.unitPrice === null ? '—' : formatMoneyAmount(item.unitPrice)}`}
+        {`× ${item.unitPrice === null ? '—' : isGift(item) ? GIFT_LABEL : formatMoneyAmount(item.unitPrice)}`}
       </AppText>
-      <AppText variant="measurement" className="text-right font-num-bold text-[19px]" style={{ flex: SUMMARY_COLUMNS.total }} numberOfLines={1}>
-        {total === null ? '—' : formatMoney(total)}
+      <AppText
+        variant="measurement"
+        className={`text-right font-num-bold text-[19px] ${isGift(item) ? 'text-primary-dark' : ''}`}
+        style={{ flex: SUMMARY_COLUMNS.total }}
+        numberOfLines={1}
+      >
+        {total === null ? '—' : isGift(item) ? GIFT_LABEL : formatMoney(total)}
       </AppText>
       {!locked && (
         <Pressable

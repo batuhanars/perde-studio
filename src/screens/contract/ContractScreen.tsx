@@ -78,7 +78,9 @@ export function ContractScreen({ order }: { order: Order }) {
     if (!isContractComplete(contract)) return; // yalnız iki imza da varken (S-j)
     setExporting(action);
     await runExport(() =>
-      action === 'share' ? shareContractDocument(contract, order.number) : printContractDocument(contract),
+      action === 'share'
+        ? shareContractDocument(contract, order.number, customer?.name ?? null)
+        : printContractDocument(contract, order.number, customer?.name ?? null),
     );
     setExporting(null);
   }

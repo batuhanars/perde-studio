@@ -132,7 +132,7 @@ export function renderContractHtml(contract: OrderContract, fontCss: string, log
     `<div class="c-foot">${escapeHtml(doc.orderNumber)} · Satış Sözleşmesi</div>` +
     brandHeaderHtml(header) +
     contractPageHtml(doc, contract) +
-    `<div class="c-annex"><div class="c-annex-title">EK: SİPARİŞ DETAYI</div>${documentBodyHtml(quote)}</div>` +
+    `<div class="c-annex"><div class="c-annex-title">EK: SİPARİŞ DETAYI</div>${documentBodyHtml(quote, { note: false })}</div>` +
     `</body></html>`
   );
 }

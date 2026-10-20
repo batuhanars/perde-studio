@@ -162,6 +162,7 @@ describe('isContractComplete, contractFileName', () => {
     expect(isContractComplete({ ...full, sellerSignature: null, sellerSignedAt: null })).toBe(false);
     expect(isContractComplete(null)).toBe(false);
     expect(contractFileName(142)).toBe('Sozlesme-142.pdf');
+    expect(contractFileName(142, 'Çağrı Öztürk')).toBe('Sozlesme-142-Cagri-Ozturk.pdf');
   });
 });
 
