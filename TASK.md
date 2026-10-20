@@ -2401,9 +2401,9 @@ Contract: `contracts/TESLIM_REVIZE_B_CONTRACT.md`. Önce A biter (A v10, B v11).
 - [x] B2-d panelde ters sıra (B-e)
 - [x] B2 testler 2–4, 7, emülatör, commit
 - [x] B3 zincir yönü: seçici, eylem, belge/özet etiketi (B-f), test 5, emülatör, commit
-- [ ] B4-a `included`: anahtar, eylem, `isIncluded` ile hesap/eksik/föy/sözleşme (B-g)
-- [ ] B4-b özet "Siparişe dahil değil" kartı + teklif bilgi bölümü + çizimden çıkarma (B-h)
-- [ ] B4 test 6, emülatör, commit
+- [x] B4-a `included`: anahtar, eylem, `isIncluded` ile hesap/eksik/föy/sözleşme (B-g)
+- [x] B4-b özet "Siparişe dahil değil" kartı + teklif bilgi bölümü + çizimden çıkarma (B-h)
+- [x] B4 test 6, emülatör, commit
 - [ ] PM: denetim + release APK emülatörde §5
 
 ---

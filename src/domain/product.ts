@@ -68,6 +68,11 @@ export function isIncluded(layer: ProductLayer): boolean {
   return layer.included;
 }
 
+/** Katman listesinin yalnız siparişe dahil olanları (`isIncluded` ile süzer, sırayı korur). */
+export function includedLayers(layers: readonly ProductLayer[]): ProductLayer[] {
+  return layers.filter(isIncluded);
+}
+
 /**
  * Henüz fon eklenmemiş taraflar (§2a/3): pencere başına her taraftan en fazla
  * bir fon. Boş dizi dönerse seçicide "Fon" pasif olur.

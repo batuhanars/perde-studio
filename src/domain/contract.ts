@@ -6,7 +6,7 @@ import { buildOrderDocument, type OrderDocumentInput, type QuoteDocument } from 
 import { formatOrderDate, formatOrderDateTime, formatOrderNumber, type Order } from './order';
 import { formatDeliveryDate, MONEY_LABELS, orderMoney } from './orderSummary';
 import { formatMoney } from './pricing';
-import { PRODUCT_TYPES } from './product';
+import { includedLayers, PRODUCT_TYPES } from './product';
 import type { Signature } from './signature';
 import { isSignatureValid } from './signature';
 
@@ -63,7 +63,7 @@ export interface ContractDocumentInput {
  */
 export function contractProductTypeLabels(order: Pick<Order, 'rooms'>): string[] {
   const present = new Set(
-    order.rooms.flatMap((room) => room.windows.flatMap((win) => win.productLayers.map((layer) => layer.type))),
+    order.rooms.flatMap((room) => room.windows.flatMap((win) => includedLayers(win.productLayers).map((layer) => layer.type))),
   );
   return PRODUCT_TYPES.filter((definition) => present.has(definition.type)).map((definition) => definition.label);
 }

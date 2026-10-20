@@ -4,7 +4,7 @@ import { parseNum } from './measurement';
 import type { Order, OrderItem } from './order';
 import { missingSummaryText, roomMissing } from './missing';
 import { formatMoney, lineTotal, quantityUnit } from './pricing';
-import { chainSuffix, productLayerLabels } from './product';
+import { chainSuffix, isIncluded, productLayerLabels } from './product';
 import type { FabricUnit, ProductLayer, ProductType, QuantityUnit } from './types';
 
 /**
@@ -40,6 +40,11 @@ export interface SummaryRow {
   unitPrice: number | null;
   /** Miktar ya da birim fiyat `null` ise `null`. */
   total: number | null;
+}
+
+/** Siparişe dahil olmayan ürün satırı (B-h): etiketi `Oda · etiket`, toplama girmez. */
+export interface SummaryNotIncludedRow extends SummaryRow {
+  roomName: string;
 }
 
 export interface SummaryRoomGroup {
@@ -92,6 +97,8 @@ export function orderSummaryRows(
     for (const win of room.windows) {
       const labels = productLayerLabels(win.productLayers);
       win.productLayers.forEach((layer, index) => {
+        // Siparişe dahil olmayan ürün oda kartına girmez; ayrı kartta (`orderSummaryNotIncluded`).
+        if (!isIncluded(layer)) return;
         rows.push(summaryRow(layer, `${labels[index]}${chainSuffix(layer)}`, fabrics, pleatTypes));
       });
     }
@@ -100,6 +107,29 @@ export function orderSummaryRows(
     groups.push({ roomId: room.id, roomName: room.name, subtotal, rows });
   }
   return groups;
+}
+
+/**
+ * "Siparişe dahil değil" kartının satırları (B-h): oda kartındaki satır düzeni,
+ * etiket `Oda · etiket`, fiyatıyla; toplamı yok. Hiç yoksa boş dizi (kart çizilmez).
+ */
+export function orderSummaryNotIncluded(
+  order: Pick<Order, 'rooms'>,
+  fabrics: readonly Fabric[],
+  pleatTypes: readonly PleatType[]
+): SummaryNotIncludedRow[] {
+  const rows: SummaryNotIncludedRow[] = [];
+  for (const room of order.rooms) {
+    for (const win of room.windows) {
+      const labels = productLayerLabels(win.productLayers);
+      win.productLayers.forEach((layer, index) => {
+        if (isIncluded(layer)) return;
+        const row = summaryRow(layer, `${room.name} · ${labels[index]}${chainSuffix(layer)}`, fabrics, pleatTypes);
+        rows.push({ ...row, roomName: room.name });
+      });
+    }
+  }
+  return rows;
 }
 
 export interface OrderMoney {
@@ -132,6 +162,8 @@ export function orderMoney(
   for (const room of order.rooms) {
     for (const win of room.windows) {
       for (const layer of win.productLayers) {
+        // Siparişe dahil olmayan ürün liste toplamına ve "fiyatı eksik" sayımına girmez (B-g).
+        if (!isIncluded(layer)) continue;
         const total = lineTotal(layer.pricing);
         if (total === null) missingPriceCount += 1;
         else listTotal += total;

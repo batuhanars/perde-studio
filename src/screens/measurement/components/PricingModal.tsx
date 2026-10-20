@@ -31,6 +31,8 @@ import {
 import type { FabricUnit, ProductLayer, Window } from '../../../domain/types';
 import { useCatalogStore } from '../../../store/catalogStore';
 import { useMeasurementStore } from '../../../store/measurementStore';
+import { useReadOnly } from '../readOnlyContext';
+import { ToggleSwitch } from './ToggleSwitch';
 import {
   clampWidth,
   LAYOUT,
@@ -112,6 +114,8 @@ function PricingModalBody({
   const setLayerQuantity = useMeasurementStore((state) => state.setLayerQuantity);
   const resetLayerQuantity = useMeasurementStore((state) => state.resetLayerQuantity);
   const setLayerUnitPrice = useMeasurementStore((state) => state.setLayerUnitPrice);
+  const setLayerIncluded = useMeasurementStore((state) => state.setLayerIncluded);
+  const readOnly = useReadOnly();
 
   const unit = quantityUnit(layer.type);
   const fabricUnit: FabricUnit = unit;
@@ -405,6 +409,22 @@ function PricingModalBody({
             <MaterialIcons name="close" size={22} className="text-text-secondary" />
           </Pressable>
         </View>
+
+        {/* Siparişe dahil (B-g): kapalı ürünün fiyatı görünür ama toplama girmez. Kilitliyken görünür, değişmez. */}
+        <Pressable
+          onPress={() => setLayerIncluded(win.id, layer.id, !layer.included)}
+          disabled={readOnly}
+          accessibilityRole="switch"
+          accessibilityLabel="Siparişe dahil"
+          accessibilityState={{ checked: layer.included, disabled: readOnly }}
+          className={readOnly ? 'flex-row items-center justify-between border-b border-line bg-white px-6 opacity-60' : 'flex-row items-center justify-between border-b border-line bg-white px-6'}
+          style={{ minHeight: TOUCH.rowMin }}
+        >
+          <AppText variant="body" className="font-sans-semibold text-base text-text-secondary">
+            Siparişe dahil
+          </AppText>
+          <ToggleSwitch on={layer.included} />
+        </Pressable>
 
         {stacked ? (
           <ScrollView className="flex-1" contentContainerClassName="gap-4 px-5 py-4">

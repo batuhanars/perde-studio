@@ -310,6 +310,12 @@ export interface MeasurementStore {
    */
   setLayerChainSide: (windowId: string, layerId: string, side: CurtainSide | null) => void;
   /**
+   * Ürünün "Siparişe dahil" anahtarı (Teslim Revize B-g): kapalı ürünün fiyatı görünür
+   * ama toplama, eksik sayımına, föye ve sözleşmeye girmez. Değişmeyen değer no-op
+   * (geçmişe girmez); kilitli siparişte yazmaz.
+   */
+  setLayerIncluded: (windowId: string, layerId: string, included: boolean) => void;
+  /**
    * Pencereye, parçaya ya da ürüne not yazar (§3h). Normalizasyon BURADA
    * (`normalizeOptionalText`): boş ya da yalnız boşluk `null` olur, `""`
    * saklanmaz — çağıran taraf düşünmez. Değişmeyen metin (ya da hedef

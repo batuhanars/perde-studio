@@ -1,4 +1,4 @@
-import { isMeasuredProduct } from './product';
+import { includedLayers, isMeasuredProduct } from './product';
 import type { Room, Window } from './types';
 
 /**
@@ -21,7 +21,8 @@ export function windowMissing(win: Window): MissingSummary {
   // İki yükseklik ayrı ayrı sayılır: eşit olsalar da perdeci ikisini de yazar
   // (Ölçü Modeli v2 §2b, "sağ = sol" kısayolu yok).
   const missingHeights = [win.leftHeight, win.rightHeight].filter((height) => height === null).length;
-  const missingProductSizes = win.productLayers.reduce(
+  // Siparişe dahil olmayan ürün eksik ölçü sayımına girmez (B-g).
+  const missingProductSizes = includedLayers(win.productLayers).reduce(
     (sum, layer) =>
       isMeasuredProduct(layer) ? sum + (layer.width === null ? 1 : 0) + (layer.height === null ? 1 : 0) : sum,
     0

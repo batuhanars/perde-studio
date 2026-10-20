@@ -173,13 +173,17 @@ export function WindowFrame({
         [layer.id, layer.type === 'tul' || layer.type === 'guneslik' ? panelLabels[index] : productTypeLabel(layer.type)] as const
     )
   );
+  // Siparişe dahil olmayan ürünün tuval etiketinin yanında yazı (B-g; soluk çizim Tur C'de). Rüstik tuvalde yazısızdır.
+  const canvasNames = new Map(
+    win.productLayers.map((layer) => [layer.id, `${layerNames.get(layer.id) ?? ''}${layer.included ? '' : ' · Dahil değil'}`] as const)
+  );
   // Etiket = ad + katmanın KENDİ ölçüsü (Küçük Tur T1); sığmazsa ölçü düşer.
   // Çizim, sığma ve not işareti bu tek metni kullanır (`CanvasLabel.text`).
   const layerLabels = new Map(
     layerPlacements.map((placement) => {
       const layer = win.productLayers.find((candidate) => candidate.id === placement.id);
       const measure = layer === undefined ? null : productCanvasMeasure(layer, win);
-      return [placement.id, productCanvasLabel(placement, layerNames.get(placement.id) ?? '', measure)] as const;
+      return [placement.id, productCanvasLabel(placement, canvasNames.get(placement.id) ?? '', measure)] as const;
     })
   );
 

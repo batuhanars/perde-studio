@@ -95,6 +95,16 @@ export function ProductRow({ layer, label, editingAxis, onSelectSize, sizes, onO
           {label}
         </AppText>
 
+        {!layer.included && (
+          <AppText
+            variant="label"
+            className="overflow-hidden rounded bg-surface-alt px-2 py-0.5 text-[12px] font-sans-bold text-text-secondary"
+            numberOfLines={1}
+          >
+            Dahil değil
+          </AppText>
+        )}
+
         {positionText !== null && (
           <AppText variant="body" className="shrink font-sans-semibold text-[14px] text-text-secondary" numberOfLines={1}>
             {positionText}

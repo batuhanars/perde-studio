@@ -1,7 +1,7 @@
 import { View } from 'react-native';
 
 import { AppText } from '../../components/ui/AppText';
-import type { SummaryRoomGroup, SummaryRow } from '../../domain/orderSummary';
+import type { SummaryNotIncludedRow, SummaryRoomGroup, SummaryRow } from '../../domain/orderSummary';
 import { formatMoney, formatMoneyAmount, formatQuantity } from '../../domain/pricing';
 import { toTurkishUpperCase } from '../../lib/text';
 import type { ProductType } from '../../domain/types';
@@ -42,7 +42,7 @@ const BADGE_TEXT_CLASSES: Record<ProductType, string> = {
   plise: 'text-plise-fg',
 };
 
-function SummaryRowView({ row }: { row: SummaryRow }) {
+function SummaryRowView({ row, notIncluded = false }: { row: SummaryRow; notIncluded?: boolean }) {
   return (
     <View className="flex-row items-center gap-3 border-b border-line-faint px-4 py-3">
       <View style={{ flex: SUMMARY_COLUMNS.chip }}>
@@ -51,6 +51,13 @@ function SummaryRowView({ row }: { row: SummaryRow }) {
             {toTurkishUpperCase(row.label)}
           </AppText>
         </View>
+        {notIncluded && (
+          <View className="mt-1 self-start rounded-md bg-surface-alt px-2 py-0.5">
+            <AppText variant="body" className="font-sans-bold text-[11px] text-text-secondary" numberOfLines={1}>
+              Dahil değil
+            </AppText>
+          </View>
+        )}
       </View>
       <AppText
         variant="body"
@@ -84,6 +91,26 @@ function SummaryRowView({ row }: { row: SummaryRow }) {
       >
         {row.total === null ? '—' : formatMoney(row.total)}
       </AppText>
+    </View>
+  );
+}
+
+/**
+ * "Siparişe dahil değil" kartı (B-h): oda kartındaki satır düzeni, etiket `Oda · etiket`,
+ * fiyatıyla; kartın toplamı yok. Satır yoksa çizilmez.
+ */
+export function NotIncludedCard({ rows }: { rows: SummaryNotIncludedRow[] }) {
+  if (rows.length === 0) return null;
+  return (
+    <View className="overflow-hidden rounded-[14px] border border-line-softer bg-white">
+      <View className="border-b border-line-softer bg-primary-light px-4 py-2.5">
+        <AppText variant="label" className="font-sans-bold text-[13px] tracking-[0.06em] text-text-secondary" numberOfLines={1}>
+          SİPARİŞE DAHİL DEĞİL
+        </AppText>
+      </View>
+      {rows.map((row) => (
+        <SummaryRowView key={row.layerId} row={row} notIncluded />
+      ))}
     </View>
   );
 }

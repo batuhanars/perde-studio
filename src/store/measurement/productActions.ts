@@ -59,6 +59,7 @@ export function createProductActions({ set, mutate }: StoreContext): Pick<
   | 'setMechanicalSegment'
   | 'setProductSize'
   | 'setLayerChainSide'
+  | 'setLayerIncluded'
   | 'removeProductLayer'
   | 'setNote'
   | 'openNote'
@@ -255,6 +256,19 @@ export function createProductActions({ set, mutate }: StoreContext): Pick<
               layers.map((layer) =>
                 layer.id === layerId && isMechanicalLayer(layer) && layer.chainSide !== side ? { ...layer, chainSide: side } : layer
               )
+            )
+          )
+        ),
+      })),
+
+    // Siparişe dahil (B-g): aynı değer no-op; kilit koruması `mutate`te (kilitliyken yazmaz).
+    setLayerIncluded: (windowId, layerId, included) =>
+      mutate((state) => ({
+        orders: updateSelectedOrderRooms(state.orders, state.selectedOrderId, (rooms) =>
+          updateWindowProductLayers(rooms, windowId, (layers) =>
+            preserveIdentity(
+              layers,
+              layers.map((layer) => (layer.id === layerId && layer.included !== included ? { ...layer, included } : layer))
             )
           )
         ),

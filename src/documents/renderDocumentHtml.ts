@@ -185,6 +185,20 @@ function totalsHtml(doc: QuoteDocument): string {
   return `<div class="totals">${rows}${note}</div>`;
 }
 
+/**
+ * Siparişe dahil olmayan ürünlerin bilgi bölümü (B-h): tutar kutusundan ve sipariş
+ * notundan sonra en altta; satırlar ana bölümdeki biçimde (`Oda · etiket`, birim, tutar),
+ * toplam satırı yok. Boşsa hiç basılmaz.
+ */
+function informationalHtml(doc: QuoteDocument): string {
+  if (doc.informational === null || doc.informational.length === 0) return '';
+  return (
+    `<div class="room" style="break-inside:avoid;page-break-inside:avoid">` +
+    `<div class="room-head"><span class="room-name">BİLGİ İÇİN FİYAT (SİPARİŞE DAHİL DEĞİL)</span><span class="rule"></span></div>` +
+    `<div class="tbl">${headRow(true)}${doc.informational.map(lineHtml).join('')}</div></div>`
+  );
+}
+
 /** Başlık şeridinin girdisi: teklif/föy (`DocHeader`) ve sözleşme aynı şeridi kullanır. */
 export interface BrandHeader {
   initials: string;
@@ -243,7 +257,13 @@ export function documentBodyHtml(doc: OrderDocument, options: { note?: boolean }
     })
     .join('');
   const note = options.note === false ? '' : noteHtml(doc);
-  return customerHtml(doc) + rooms + accessoriesHtml(doc) + note + (doc.kind === 'quote' ? totalsHtml(doc) : '');
+  return (
+    customerHtml(doc) +
+    rooms +
+    accessoriesHtml(doc) +
+    note +
+    (doc.kind === 'quote' ? totalsHtml(doc) + informationalHtml(doc) : '')
+  );
 }
 
 /** Belgenin tam HTML'i. `fontCss`: `documentFonts` çıktısı (yüklenemediyse boş, sistem yazı tipi). `logo`: firma logosu, yoksa `null`. */

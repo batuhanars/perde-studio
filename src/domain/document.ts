@@ -21,6 +21,7 @@ import {
   effectiveWidth,
   glassOrdinal,
   hasMultipleGlasses,
+  isIncluded,
   isMeasuredProduct,
   isMechanicalLayer,
   productLayerLabels,
@@ -152,6 +153,12 @@ export interface QuoteDocument extends DocumentCommon {
   money: MoneyLine[];
   /** "N satırın fiyatı eksik; toplama dahil değil." ya da `null`. */
   missingPriceNote: string | null;
+  /**
+   * "BİLGİ İÇİN FİYAT (SİPARİŞE DAHİL DEĞİL)" bölümünün satırları (B-h): etiket
+   * `Oda · etiket`, birim fiyat, tutar; toplamı yok. Hiç yoksa `null` (bölüm basılmaz).
+   * Föyde ve sözleşmede hiç yer almaz.
+   */
+  informational: (DocLine & LinePrice)[] | null;
 }
 
 export interface ProductionDocument extends DocumentCommon {
@@ -222,12 +229,13 @@ function windowSketch(win: Window): WindowSketch {
     kind: segment.kind,
     width: measure(segment.width, false),
     weight: weights[index],
+    // Siparişe dahil olmayan mekanik çizimdeki adlardan çıkar (B-h; Tur C soluk çizimle değiştirecek).
     labels: win.productLayers
-      .filter((layer) => isMechanicalLayer(layer) && layer.segmentId === segment.id)
+      .filter((layer) => isIncluded(layer) && isMechanicalLayer(layer) && layer.segmentId === segment.id)
       .map((layer) => toTurkishUpperCase(productTypeLabel(layer.type))),
   }));
   const bodyLabels = win.productLayers
-    .filter((layer) => isMechanicalLayer(layer) && layer.segmentId === null)
+    .filter((layer) => isIncluded(layer) && isMechanicalLayer(layer) && layer.segmentId === null)
     .map((layer) => toTurkishUpperCase(productTypeLabel(layer.type)));
   return {
     pieces,
@@ -263,16 +271,30 @@ export function buildOrderDocument(input: OrderDocumentInput, kind: DocumentKind
 
   // Önce fiyatlı model; föy bundan fiyat alanları ayıklanarak türer (aynı satır sayısı garantisi).
   const pricedRooms: (DocRoom<DocLine & LinePrice> & { subtotal: string })[] = [];
+  const informational: (DocLine & LinePrice)[] = [];
   for (const room of order.rooms) {
-    const printed = room.windows.filter((win) => win.productLayers.length > 0);
+    // Siparişe dahil olmayan ürünler ana bölümden çıkar, teklifin bilgi bölümüne gider (B-g/B-h).
+    for (const win of room.windows) {
+      const labels = productLayerLabels(win.productLayers);
+      win.productLayers.forEach((layer, index) => {
+        if (isIncluded(layer)) return;
+        const row = summaryRow(layer, labels[index], fabrics, pleatTypes);
+        const line = docLine(layer, row, win);
+        informational.push({ ...line, label: `${room.name} · ${line.label}`, ...priceOf(row) });
+      });
+    }
+    // Hiç dahil ürünü olmayan pencere ve (hiç dahil ürünü kalmayan) oda belgeden düşer.
+    const printed = room.windows.filter((win) => win.productLayers.some(isIncluded));
     if (printed.length === 0) continue;
     let subtotal = 0;
     const windows = printed.map((win): DocWindow<DocLine & LinePrice> => {
+      // Etiket numaraları pencerenin TÜM katmanları üzerinden (panelle aynı: Stor 2, dahil olmasa da numara kayar).
       const labels = productLayerLabels(win.productLayers);
-      const lines = win.productLayers.map((layer, index) => {
+      const lines = win.productLayers.flatMap((layer, index) => {
+        if (!isIncluded(layer)) return [];
         const row = summaryRow(layer, labels[index], fabrics, pleatTypes);
         subtotal += row.total ?? 0;
-        return { ...docLine(layer, row, win), ...priceOf(row) };
+        return [{ ...docLine(layer, row, win), ...priceOf(row) }];
       });
       return { label: printed.length > 1 ? `${room.name} · Pencere ${win.sortIndex + 1}` : null, sketch: windowSketch(win), lines };
     });
@@ -339,5 +361,6 @@ export function buildOrderDocument(input: OrderDocumentInput, kind: DocumentKind
       { label: MONEY_LABELS.remaining, value: formatMoney(money.remaining), tone: 'hero' },
     ],
     missingPriceNote: missingPrices === 0 ? null : `${missingPrices} satırın fiyatı eksik; toplama dahil değil.`,
+    informational: informational.length === 0 ? null : informational,
   };
 }

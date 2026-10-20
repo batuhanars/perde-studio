@@ -9,7 +9,7 @@ import { ActionMenu } from '../../components/shared/ActionMenu';
 import type { Rect } from '../../components/shared/keypadPosition';
 import { AppText } from '../../components/ui/AppText';
 import { isOrderLocked, lockedLabel, type Order, type OrderItem } from '../../domain/order';
-import { orderMoney, orderSummaryRows, orderWarningText, summarySubtitle } from '../../domain/orderSummary';
+import { orderMoney, orderSummaryNotIncluded, orderSummaryRows, orderWarningText, summarySubtitle } from '../../domain/orderSummary';
 import { useCatalogStore } from '../../store/catalogStore';
 import { useCustomerStore } from '../../store/customerStore';
 import { useMeasurementStore } from '../../store/measurementStore';
@@ -18,7 +18,7 @@ import { AccessoryFormBox } from './AccessoryFormBox';
 import { AccessoryGroup } from './AccessoryGroup';
 import { MoneyCard } from './MoneyCard';
 import { OrderNoteCard } from './OrderNoteCard';
-import { RoomGroupCard } from './RoomGroupCard';
+import { NotIncludedCard, RoomGroupCard } from './RoomGroupCard';
 import { SummaryTopBar } from './SummaryTopBar';
 import { WarningStrip } from './WarningStrip';
 
@@ -57,6 +57,7 @@ export function OrderSummaryScreen({ order }: { order: Order }) {
   const [menu, setMenu] = useState<{ item: OrderItem; anchor: Rect } | null>(null);
 
   const groups = useMemo(() => orderSummaryRows(order, fabrics, pleatTypes), [order, fabrics, pleatTypes]);
+  const notIncluded = useMemo(() => orderSummaryNotIncluded(order, fabrics, pleatTypes), [order, fabrics, pleatTypes]);
   const money = orderMoney(order);
   const locked = isOrderLocked(order);
   const lockedText = lockedLabel(order);
@@ -80,7 +81,7 @@ export function OrderSummaryScreen({ order }: { order: Order }) {
 
   const listSection = (
     <View className="gap-4">
-      {groups.length === 0 ? (
+      {groups.length === 0 && notIncluded.length === 0 ? (
         <View className="items-center justify-center rounded-[14px] border border-line-softer bg-white p-6">
           <AppText variant="subtitle" className="text-center text-[15px]">
             Bu siparişte henüz perde yok.
@@ -89,6 +90,7 @@ export function OrderSummaryScreen({ order }: { order: Order }) {
       ) : (
         groups.map((group) => <RoomGroupCard key={group.roomId} group={group} />)
       )}
+      <NotIncludedCard rows={notIncluded} />
       <AccessoryGroup
         items={order.items}
         subtotal={money.accessories}

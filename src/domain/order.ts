@@ -11,7 +11,7 @@
 import type { OrderContract } from './contract';
 import { isArchived } from './customer';
 import { roomMissing } from './missing';
-import { PRODUCT_TYPES } from './product';
+import { includedLayers, PRODUCT_TYPES } from './product';
 import type { FabricUnit, Room } from './types';
 
 /** Saklanan iki durum (contract §6). "Tamamlandı" ve "Eksik ölçü var" saklanmaz, `orderBadge` türetir. */
@@ -247,7 +247,7 @@ export function orderSummary(order: Pick<Order, 'rooms'>): string {
   const windows = order.rooms.flatMap((room) => room.windows);
   if (windows.length === 0) return '—';
 
-  const presentTypes = new Set(windows.flatMap((win) => win.productLayers.map((layer) => layer.type)));
+  const presentTypes = new Set(windows.flatMap((win) => includedLayers(win.productLayers).map((layer) => layer.type)));
   const typeLabels = PRODUCT_TYPES.filter((definition) => presentTypes.has(definition.type)).map(
     (definition) => definition.label
   );
