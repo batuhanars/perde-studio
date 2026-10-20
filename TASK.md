@@ -2384,3 +2384,22 @@ Contract: `contracts/TESLIM_REVIZE_A_CONTRACT.md`. Tablet perdecide, gerçek ver
 - [ ] A3-b güneşlik pile hesabı (A-h 4–5)
 - [ ] A3 test 8, emülatör, commit
 - [ ] PM: denetim + release APK emülatörde §5
+
+---
+
+# Teslim Revizeleri B — 2026-10-20
+
+Contract: `contracts/TESLIM_REVIZE_B_CONTRACT.md`. Önce A biter (A v10, B v11). Tablet perdecide, gerçek veri var: migration veriyi korur. tsc temiz · jest geçiyor · emülatörde denendi. Dev push etmez, tablete dokunmaz.
+
+- [ ] B1-a migration v11 `product_layers` yeniden kurulum (tülde `has_rustik`, `chain_side`, `included`), tipler, `rows.ts`/`loadAll`/persister/yedek (B-a)
+- [ ] B1 test 1, commit
+- [ ] B2-a çift tül: `hasTul` engeli kalkar, `Tül 1/2` etiketleri (B-b)
+- [ ] B2-b `effectiveTulHeight` + panelde `pencereden` çipi + belge/tuval yazısı (B-c)
+- [ ] B2-c tülde rüstik: anahtar, etiket, tuvalde üst köşe noktaları (B-d)
+- [ ] B2-d panelde ters sıra (B-e)
+- [ ] B2 testler 2–4, 7, emülatör, commit
+- [ ] B3 zincir yönü: seçici, eylem, belge/özet etiketi (B-f), test 5, emülatör, commit
+- [ ] B4-a `included`: anahtar, eylem, `isIncluded` ile hesap/eksik/föy/sözleşme (B-g)
+- [ ] B4-b özet "Siparişe dahil değil" kartı + teklif bilgi bölümü + çizimden çıkarma (B-h)
+- [ ] B4 test 6, emülatör, commit
+- [ ] PM: denetim + release APK emülatörde §5
