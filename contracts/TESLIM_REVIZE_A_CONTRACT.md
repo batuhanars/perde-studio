@@ -120,3 +120,15 @@ Tablet perdecide; doğrulama **emülatörde, release APK ile**. Adımlar:
 - Yazdır penceresinde "Save as PDF" önerilen adı doğru; ancak Android yazdırma penceresi "Paper size: Letter" gösteriyor (içerik 1 sayfa, Paylaş çıktısıyla aynı). `uri` ile yazdırmada kağıt boyutu önerisi sistemden geliyor, değiştirilmedi.
 - `pleat_type_id` sütunu `product_layers`ta tüm tipler için var; A3 için migration gerekmedi.
 - iOS'ta `printAsync({ uri })` dosya adı davranışı doğrulanamadı (iPad yok), PM notu geçerli.
+
+### PM denetimi + doğrulama (2026-10-21, emülatör, release APK): geçti
+tsc temiz, jest 1254/1254 (+26). Kod contract'la uyumlu; para hesabı tek yerde (`orderMoney` + `discountDisplay`), özet ve teklif aynı yardımcıyı kullanıyor.
+- **Yükseltme (§5/1):** tabletteki sürüm (`ff55b87` release) temiz kuruldu, ekrandan veri girildi (müşteri, #1: stor 4 m² × 2.500 = 10.000 TL, **iskonto 1.500 TL**, iki satır not; #2 boş). Yeni APK üstüne kuruldu → hepsi aynen; İskonto `−1.500 TL`, Anlaşılan 8.500 TL.
+- **İskonto %:** %14,5 → keypad'de canlı `= −1.450 TL · Anlaşılan 8.550 TL`; kayıt sonrası `İskonto %14,5 / −1.450 TL`, eski tutar temizlendi.
+- **Hediye:** 4 adet × 0 TL "Halka" → özette ve teklif önizlemesinde `Hediye`, aksesuar 0 TL.
+- **Not:** teklif önizlemesinde `SİPARİŞ NOTU` bloğu, iki satır, tutar kutusunun üstünde.
+- **Dosya adı:** Yazdır → Save as PDF önerilen ad `Teklif-1-Ayse-Kilic.pdf` (tablette "document" çıkan yol buydu).
+- **Pile:** dev görüntüleri (`ra-27`, `ra-31`) denetlendi: güneşlikte 5li → 200 × 2,5 + 20 = 5,20 mt.
+- **PM bulgusu → A1-d (`ecb1004`) + A1-e (`4e22f7b`):** canlı ipucu satırı ve büyüyen değer yazısı ilk tuşta tuşları ~42–60 px kaydırıyordu (hızlı yazımda yanlış tuş; PM yaşadı). Düzeltme: `hint`/`max` keypad'inde not alanı (iki satır) ve değer satırı sabit yükseklik. Ölçüm (release): Tamam y 1383–1530, tuştan önce ve sonra aynı; gösterge cümlesi kesilmeden okunuyor.
+- Not: Android yazdırma penceresinde kağıt "Letter" varsayılan (emülatör İngilizce); PDF A4, "PDF olarak kaydet" etkilenmez.
+Geçti; push. Tablete gönderim Tur D ile birlikte tek APK.

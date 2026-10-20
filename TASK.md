@@ -2375,6 +2375,8 @@ Contract: `contracts/TESLIM_REVIZE_A_CONTRACT.md`. Tablet perdecide, gerçek ver
 - [x] A1-a migration v10 `orders.discount_percent`, `rows.ts`/`loadAll`/persister/yedek (A-a)
 - [x] A1-b `orderMoney` yüzde hesabı + `discountDisplay` (A-b, A-c)
 - [x] A1-c `setOrderDiscountPercent` + MoneyCard keypad `%` + `max` + canlı TL karşılığı `hint` (A-d)
+- [x] A1-d keypad not ve değer satırı sabit yükseklik, tuşlar kaymaz (PM denetimi bulgusu, `ecb1004`)
+- [x] A1-e keypad not alanı iki satır sabit (gösterge cümlesi kesilmez, `4e22f7b`)
 - [x] A1 testler 1–4, emülatör, commit
 - [x] A2-a sipariş notu teklif + föy HTML'inde (A-e)
 - [x] A2-b `fileNamePart` + üç belge adı + yazdır yolu `uri` ile (A-f)
@@ -2383,7 +2385,7 @@ Contract: `contracts/TESLIM_REVIZE_A_CONTRACT.md`. Tablet perdecide, gerçek ver
 - [x] A3-a `PricingModal` pile bölümü güneşlikte + `+ Yeni Pile` + `PleatTypeFormBox.onSaved` (A-h 1–3)
 - [x] A3-b güneşlik pile hesabı (A-h 4–5)
 - [x] A3 test 8, emülatör, commit
-- [ ] PM: denetim + release APK emülatörde §5
+- [x] PM: denetim + release APK emülatörde §5 (2026-10-21, yükseltme ff55b87 → 4e22f7b, veri korundu)
 
 ---
 
@@ -2419,4 +2421,5 @@ Contract: `contracts/TESLIM_REVIZE_D_CONTRACT.md`. Migration yok; A/B/C'den bağ
 - [ ] D3-a `canDeleteOrder` / `canDeleteCustomer` (D-e)
 - [ ] D3-b `Kalıcı Olarak Sil` menüsü + onay/engel + `deleteOrder` / `deleteCustomer` (D-f)
 - [ ] D3 testler 3–4, emülatör, commit
+- [ ] D4 Model No arayüzden kalkar, veri korunur (D-g), emülatör, commit
 - [ ] PM: denetim + release APK emülatörde §5

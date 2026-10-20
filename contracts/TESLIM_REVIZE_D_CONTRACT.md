@@ -9,11 +9,12 @@
 - Perdeci müşteri ve sipariş **silebilir**. Silme **yalnız Arşiv ekranından** yapılır: önce arşivle, sonra sil. Arşivleme kalır.
 - **İmzalı sipariş silinemez.** İmzasız sipariş silinebilir (test verisi, yanlış açılan sipariş).
 - **Müşteri listesinde ve pile listesinde en yeni üstte.** Kumaş kataloğu alfabetik kalır. Sipariş listesi zaten en yeni üstte.
+- **Model No alanı kalkar (2026-10-21).** Kağıttaki TAC formundan gelmişti, anlamı hiç tanımlanmadı; perdeci de "model no ne?" diye sordu, kağıtta da kullanmıyor.
 
-Turlar sırayla: **D1** (sıra + sipariş numarası) → **D2** (Arşiv ekranı) → **D3** (silme). Her turun sonunda `npx tsc --noEmit` temiz, `npx jest` tamamı geçiyor, emülatörde denenmiş ve ayrı commit atılmış olur. **Dev push etmez, tablete dokunmaz.** Satır sonlarını koru, ham kontrol karakteri yazma.
+Turlar sırayla: **D1** (sıra + sipariş numarası) → **D2** (Arşiv ekranı) → **D3** (silme) → **D4** (Model No kalkar). Her turun sonunda `npx tsc --noEmit` temiz, `npx jest` tamamı geçiyor, emülatörde denenmiş ve ayrı commit atılmış olur. **Dev push etmez, tablete dokunmaz.** Satır sonlarını koru, ham kontrol karakteri yazma.
 
 ## 1. Ne var, ne yok
-**Var:** D-a … D-f aşağıda.
+**Var:** D-a … D-g aşağıda.
 **Yok:**
 - Çöp kutusu ya da silmeyi geri alma (arşiv zaten o işi görüyor; silme kalıcıdır).
 - İmzalı siparişi silmenin bir yolu (kilit açmak imzayı siler, sipariş ancak ondan sonra imzasız sayılır; bu bilinçli bir yol, ek bir şey yapılmaz).
@@ -69,6 +70,13 @@ Turlar sırayla: **D1** (sıra + sipariş numarası) → **D2** (Arşiv ekranı)
 - Silinen müşteri ya da sipariş açık bir ekrandaysa (detay, ölçü, özet) o ekran bugünkü "kayıt bulunamadı" davranışıyla geri döner. Dev bunu dener, olmuyorsa §6'ya yazar.
 - `persistence/diff.ts`'deki "silme yok" yorumları müşteri ve sipariş için güncellenir.
 
+### D4 · Model No kalkar
+
+**D-g.** Sipariş Özeti üst çubuğundaki `MODEL NO` kutusu, formu ve `setOrderModelNo` eylemi kalkar (Sipariş Başlığı contract H-b geri alınır). Üst çubukta `SİPARİŞ TARİHİ` ve `TESLİM TARİHİ` kalır; dar ekran düzeni yeniden kontrol edilir.
+- **Veri kalır:** `orders.model_no` sütunu, `Order.modelNo` alanı, `rows.ts` eşlemesi ve yedek **değişmez** (migration yok; girilmiş değer kaybolmaz, yedek round-trip bozulmaz). Alan yalnız arayüzden kalkar; tipteki yorumuna "arayüzde yok (Teslim D-g), veri korunur" yazılır.
+- Model no zaten hiçbir belgeye basılmıyor ve aramaya girmiyor; dev bunu doğrular, değişiklik gerekmez.
+- Testler: üst çubuk testleri ve `setOrderModelNo` testleri güncellenir/kalkar; kalıcılık testinde model no round-trip'i kalır.
+
 ## 3. Testler (zorunlu)
 1. **Sıralama:** müşteriler `createdAt` azalan; arama sonucu da aynı sıra; pile `sortIndex` azalan, saklanan sıra aynı.
 2. **Numara:** 141, 142, 143 → 143 silinir → yeni sipariş 144. Uygulama yeniden açılınca (loadAll) da 144. Yedekten geri yüklemede de 144.
@@ -83,6 +91,7 @@ Scratchpad'e `rd-` önekli ekran görüntüleri:
 - Arşiv'de `Kalıcı Olarak Sil` → onay metninde `2 siparişi` → sil → arşivde de yok. Force-stop sonrası da yok. Yeni sipariş açınca numara atlamış.
 - İmzalı siparişi olan müşteriyi arşivle → `Kalıcı Olarak Sil` → engel metni, kayıt yerinde.
 - `Arşivden Çıkar` → Müşteriler'de geri.
+- Sipariş Özeti üst çubuğunda Model No yok; dar pencerede üst çubuk taşmıyor.
 - Dar pencere (`wm size`): menüde dört öğe taşmıyor (rail genişliği `RAIL_GENISLIK` kararıyla sabit).
 
 ## 5. PM doğrulaması
