@@ -57,8 +57,14 @@ export interface Order {
   note: string | null;
   /** Arşivlendiği an (ISO), `null` = aktif (Kalıcılık contract §2/K5, §5). Silme değil. */
   archivedAt: string | null;
-  /** İskonto (TL, pozitif saklanır); `null` = girilmedi, hesapta 0 (Sipariş Özeti Ö1). */
+  /**
+   * İskonto (TL, pozitif saklanır); `null` = girilmedi, hesapta 0 (Sipariş Özeti Ö1).
+   * Teslim Revize A (A-a): yeni giriş yalnız yüzde; bu alan eski kayıtların tutarıdır.
+   * `discount` ve `discountPercent`ten **en fazla biri** dolu olur.
+   */
   discount: number | null;
+  /** İskonto yüzdesi (0–100); `null` = yüzde girilmedi. Doluysa `discount` yok sayılır (A-b). */
+  discountPercent: number | null;
   /** Alınan kapora (TL); `null` = girilmedi, hesapta 0. */
   deposit: number | null;
   /** Kilitlendiği an (ISO), `null` = açık (Siparişi Kilitle contract L-a). Durum `OrderStatus`ta değil, buradan türer. */

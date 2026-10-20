@@ -39,6 +39,7 @@ function order(): Order {
     note: null,
     archivedAt: null,
     discount: 123,
+    discountPercent: null,
     deposit: 4567,
     lockedAt: '2026-10-12T10:00:00.000Z',
     contract: null,

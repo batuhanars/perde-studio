@@ -106,6 +106,7 @@ describe('kilitliyken store koruması (L-b)', () => {
     ['oda adı', () => ms().renameRoom(room().id, 'Yeni Ad')],
     ['oda adı düzenlemeyi başlat', () => ms().beginEditingRoomName(room().id, false)],
     ['iskonto', () => ms().setOrderDiscount(orderId, 500)],
+    ['iskonto yüzdesi', () => ms().setOrderDiscountPercent(orderId, 10)],
     ['aksesuar ekle', () => void ms().addOrderItem(orderId, { name: 'Korniş', quantity: 1, unit: 'mt', unitPrice: 10 })],
     ['geri al', () => ms().undo()],
     ['ileri al', () => ms().redo()],

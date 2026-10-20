@@ -279,11 +279,21 @@ ALTER TABLE shop_settings ADD COLUMN shop_logo TEXT;
 `;
 
 /**
+ * v10 (Teslim Revize A, A-a): `orders.discount_percent` (iskonto yüzdesi,
+ * `NULL` = yüzde girilmedi). Mevcut satırlarda `NULL` kalır; eski `discount`
+ * (TL) sütununa dokunulmaz — tutar olarak girilmiş iskontolar tutar olarak
+ * kalır. `discount` ile `discount_percent`ten en fazla biri dolu olur.
+ */
+const SCHEMA_V10 = `
+ALTER TABLE orders ADD COLUMN discount_percent REAL;
+`;
+
+/**
  * `MIGRATIONS[i]`, `user_version = i` iken uygulanır; sonra `user_version`
  * `i + 1` olur (K9). Yayınlanmış bir migration bir daha düzenlenmez:
  * değişiklik yeni eleman olarak eklenir.
  */
-export const MIGRATIONS: readonly string[] = [SCHEMA_V1, SCHEMA_V2, SCHEMA_V3, SCHEMA_V4, SCHEMA_V5, SCHEMA_V6, SCHEMA_V7, SCHEMA_V8, SCHEMA_V9];
+export const MIGRATIONS: readonly string[] = [SCHEMA_V1, SCHEMA_V2, SCHEMA_V3, SCHEMA_V4, SCHEMA_V5, SCHEMA_V6, SCHEMA_V7, SCHEMA_V8, SCHEMA_V9, SCHEMA_V10];
 
 export const CURRENT_SCHEMA_VERSION = MIGRATIONS.length;
 

@@ -97,6 +97,7 @@ function build(overrides: Partial<Order> = {}): OrderDocumentInput {
     note: 'SIPARIS NOTU',
     archivedAt: null,
     discount: null,
+    discountPercent: null,
     deposit: null,
     lockedAt: '2026-10-12T10:00:00.000Z',
     contract: null,
@@ -190,6 +191,14 @@ describe('buildOrderDocument', () => {
     const withBoth = buildOrderDocument(build({ discount: 1000, deposit: 500 }), 'quote');
     expect(withBoth.money.find((line) => line.label === 'İskonto')?.value).toBe('−1.000 TL');
     expect(withBoth.money.find((line) => line.label === 'Alınan Kapora')?.value).toBe('500 TL');
+  });
+
+  it('iskonto yüzdeli siparişte teklif satırı özetle aynı etiket/değeri taşır', () => {
+    const input = build({ discountPercent: 10 });
+    const money = orderMoney(input.order);
+    const line = buildOrderDocument(input, 'quote').money.find((candidate) => candidate.label.startsWith('İskonto'));
+    expect(line?.label).toBe('İskonto %10');
+    expect(line?.value).toBe(`−${formatMoney(money.listTotal * 0.1)}`);
   });
 
   it('(h) eksik fiyat satırı sayısı doğru, yoksa satır yok', () => {

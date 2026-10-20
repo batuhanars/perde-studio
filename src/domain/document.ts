@@ -3,8 +3,8 @@ import { fabricUnitLabel, shopInitials } from './catalog';
 import { formatMeasurement, segmentDisplayWeights, totalWidth } from './measurement';
 import { formatOrderDate, formatOrderNumber, type Order } from './order';
 import {
+  discountDisplay,
   formatDeliveryDate,
-  formatDiscount,
   itemTotal,
   MONEY_LABELS,
   orderMoney,
@@ -317,7 +317,7 @@ export function buildOrderDocument(input: OrderDocumentInput, kind: DocumentKind
       pricedAccessories.length === 0 ? null : { lines: pricedAccessories, subtotal: formatMoney(money.accessories) },
     money: [
       { label: MONEY_LABELS.listTotal, value: formatMoney(money.listTotal), tone: 'plain' },
-      { label: MONEY_LABELS.discount, value: formatDiscount(order.discount), tone: 'plain' },
+      { ...discountDisplay(order, money), tone: 'plain' },
       { label: MONEY_LABELS.agreed, value: formatMoney(money.agreed), tone: 'plain' },
       { label: MONEY_LABELS.accessories, value: formatMoney(money.accessories), tone: 'plain' },
       { label: MONEY_LABELS.grandTotal, value: formatMoney(money.grandTotal), tone: 'hero' },

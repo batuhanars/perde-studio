@@ -2372,10 +2372,10 @@ Contract: `contracts/archive/SOZLESME_IMZA_CONTRACT.md`. Sahibi kararı: Faz 3't
 
 Contract: `contracts/TESLIM_REVIZE_A_CONTRACT.md`. Tablet perdecide, gerçek veri var: migration veriyi korur. tsc temiz · jest geçiyor · emülatörde denendi. Dev push etmez, tablete dokunmaz.
 
-- [ ] A1-a migration v10 `orders.discount_percent`, `rows.ts`/`loadAll`/persister/yedek (A-a)
-- [ ] A1-b `orderMoney` yüzde hesabı + `discountDisplay` (A-b, A-c)
-- [ ] A1-c `setOrderDiscountPercent` + MoneyCard keypad `%` + `max` + canlı TL karşılığı `hint` (A-d)
-- [ ] A1 testler 1–4, emülatör, commit
+- [x] A1-a migration v10 `orders.discount_percent`, `rows.ts`/`loadAll`/persister/yedek (A-a)
+- [x] A1-b `orderMoney` yüzde hesabı + `discountDisplay` (A-b, A-c)
+- [x] A1-c `setOrderDiscountPercent` + MoneyCard keypad `%` + `max` + canlı TL karşılığı `hint` (A-d)
+- [x] A1 testler 1–4, emülatör, commit
 - [ ] A2-a sipariş notu teklif + föy HTML'inde (A-e)
 - [ ] A2-b `fileNamePart` + üç belge adı + yazdır yolu `uri` ile (A-f)
 - [ ] A2-c aksesuarda Hediye, özet + teklif (A-g)

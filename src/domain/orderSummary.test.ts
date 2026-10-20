@@ -4,6 +4,7 @@ import {
   buildOrderItemInput,
   deliveryDateFromPicker,
   deliveryDateToPickerValue,
+  discountDisplay,
   formatDeliveryDate,
   itemTotal,
   orderMoney,
@@ -66,6 +67,7 @@ function order(overrides: Partial<Order> = {}): Order {
     note: null,
     archivedAt: null,
     discount: null,
+    discountPercent: null,
     deposit: null,
     lockedAt: null,
     contract: null,
@@ -79,6 +81,42 @@ function order(overrides: Partial<Order> = {}): Order {
 function listOf(total: number): Room[] {
   return [room('r1', 'Salon', [win('w1', [tul('l1', 1, total)])])];
 }
+
+describe('orderMoney: iskonto yüzdesi (Teslim Revize A)', () => {
+  it('12.345,67 TL ve %7,5 -> 925,93 TL (kuruşa yuvarlı); zincir buradan akar', () => {
+    const money = orderMoney(order({ rooms: listOf(12345.67), discountPercent: 7.5 }));
+    expect(money.discount).toBe(925.93);
+    expect(money.agreed).toBeCloseTo(11419.74, 2);
+  });
+
+  it('%0 -> 0 TL; %100 -> tüm liste', () => {
+    expect(orderMoney(order({ rooms: listOf(1000), discountPercent: 0 })).discount).toBe(0);
+    expect(orderMoney(order({ rooms: listOf(1000), discountPercent: 100 })).agreed).toBe(0);
+  });
+
+  it('eski tutarlı sipariş değişmez; yüzde doluyken discount yok sayılır', () => {
+    expect(orderMoney(order({ rooms: listOf(1000), discount: 250 })).discount).toBe(250);
+    expect(orderMoney(order({ rooms: listOf(1000), discount: 250, discountPercent: 10 })).discount).toBe(100);
+  });
+});
+
+describe('discountDisplay (A-c)', () => {
+  const show = (overrides: Partial<Order>, total = 12500) => {
+    const o = order({ rooms: listOf(total), ...overrides });
+    return discountDisplay(o, orderMoney(o));
+  };
+
+  it('yüzdeli: etiket sonuna yüzde, ondalık virgülle; değer eksi TL', () => {
+    expect(show({ discountPercent: 10 })).toEqual({ label: 'İskonto %10', value: '−1.250 TL' });
+    expect(show({ discountPercent: 7.5 }).label).toBe('İskonto %7,5');
+    expect(show({ discountPercent: 0 })).toEqual({ label: 'İskonto %0', value: '0 TL' });
+  });
+
+  it('eski tutarlı: etiket yalın; ikisi de boş: "—"', () => {
+    expect(show({ discount: 500 })).toEqual({ label: 'İskonto', value: '−500 TL' });
+    expect(show({})).toEqual({ label: 'İskonto', value: '—' });
+  });
+});
 
 describe('orderMoney: Ö1 para zinciri', () => {
   it('tasarım örneği: 160.348 - 22.348 = 138.000; + 4.500 = 142.500; kapora 73.500 -> kalan 69.000', () => {

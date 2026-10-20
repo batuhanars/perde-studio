@@ -17,6 +17,7 @@ export function createOrderActions({ set, get }: StoreContext): Pick<
   | 'unarchiveOrders'
   | 'hydrateOrders'
   | 'setOrderDiscount'
+  | 'setOrderDiscountPercent'
   | 'setOrderDeposit'
   | 'setDeliveryDate'
   | 'setOrderModelNo'
@@ -69,6 +70,7 @@ export function createOrderActions({ set, get }: StoreContext): Pick<
           note: null,
           archivedAt: null,
           discount: null,
+          discountPercent: null,
           deposit: null,
           lockedAt: null,
           contract: null,
@@ -127,6 +129,17 @@ export function createOrderActions({ set, get }: StoreContext): Pick<
     setOrderDiscount: (orderId, amount) => {
       if (!isValidAmount(amount)) return;
       patchOrder(orderId, (order) => (order.discount === amount ? order : { ...order, discount: amount }));
+    },
+
+    setOrderDiscountPercent: (orderId, percent) => {
+      if (!isValidAmount(percent)) return;
+      if (percent !== null && (percent < 0 || percent > 100)) return;
+      // Yüzde yazılınca eski tutar (TL) temizlenir: ikisinden en fazla biri dolu (A-a).
+      patchOrder(orderId, (order) =>
+        order.discountPercent === percent && order.discount === null
+          ? order
+          : { ...order, discountPercent: percent, discount: null },
+      );
     },
 
     setOrderDeposit: (orderId, amount) => {

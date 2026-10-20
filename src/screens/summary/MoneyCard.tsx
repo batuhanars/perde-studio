@@ -6,7 +6,7 @@ import { confirmLockOrder, confirmUnlockOrder } from '../../components/shared/co
 import { NumericKeypad } from '../../components/shared/NumericKeypad';
 import { AppText } from '../../components/ui/AppText';
 import { isOrderLocked, type Order } from '../../domain/order';
-import { formatDiscount, MONEY_LABELS, orderMoney } from '../../domain/orderSummary';
+import { discountDisplay, formatDiscount, MONEY_LABELS, orderMoney } from '../../domain/orderSummary';
 import { formatMoney } from '../../domain/pricing';
 import { useMeasurementStore } from '../../store/measurementStore';
 import { TOUCH } from '../../theme/layout';
@@ -89,7 +89,7 @@ function EditRow({
  */
 export function MoneyCard({ order }: { order: Order }) {
   const locked = isOrderLocked(order);
-  const setOrderDiscount = useMeasurementStore((state) => state.setOrderDiscount);
+  const setOrderDiscountPercent = useMeasurementStore((state) => state.setOrderDiscountPercent);
   const setOrderDeposit = useMeasurementStore((state) => state.setOrderDeposit);
   const money = orderMoney(order);
 
@@ -102,7 +102,14 @@ export function MoneyCard({ order }: { order: Order }) {
     node?.measureInWindow((x, y, width, height) => setKeypad({ field, rect: { x, y, width, height } }));
   }
 
-  const discountText = formatDiscount(order.discount);
+  const discount = discountDisplay(order, money);
+
+  // Yazılan yüzdenin canlı TL karşılığı (A-d): hesap `orderMoney` ile aynı fonksiyondan.
+  function discountHint(value: number | null): string | null {
+    if (value === null || value < 0 || value > 100 || money.listTotal <= 0) return null;
+    const preview = orderMoney({ ...order, discountPercent: value });
+    return `= ${formatDiscount(preview.discount)} · Anlaşılan ${formatMoney(preview.agreed)}`;
+  }
 
   return (
     <View className="gap-2.5">
@@ -112,9 +119,9 @@ export function MoneyCard({ order }: { order: Order }) {
 
       <ReadRow label={MONEY_LABELS.listTotal} value={formatMoney(money.listTotal)} tone="plain" />
       {locked ? (
-        <ReadRow label={MONEY_LABELS.discount} value={discountText} tone="plain" />
+        <ReadRow label={discount.label} value={discount.value} tone="plain" />
       ) : (
-        <EditRow label={MONEY_LABELS.discount} value={discountText} onPress={() => openKeypad('discount')} rowRef={discountRef} />
+        <EditRow label={discount.label} value={discount.value} onPress={() => openKeypad('discount')} rowRef={discountRef} />
       )}
       <ReadRow label={MONEY_LABELS.agreed} value={formatMoney(money.agreed)} tone="accent" />
       <ReadRow label={MONEY_LABELS.accessories} value={formatMoney(money.accessories)} tone="plain" />
@@ -173,12 +180,16 @@ export function MoneyCard({ order }: { order: Order }) {
       {keypad !== null && (
         <NumericKeypad
           key={keypad.field}
-          fieldLabel={keypad.field === 'discount' ? 'İskonto (TL)' : 'Alınan Kapora (TL)'}
-          currentValue={keypad.field === 'discount' ? order.discount : order.deposit}
+          fieldLabel={keypad.field === 'discount' ? 'İskonto (%)' : 'Alınan Kapora (TL)'}
+          // Eski tutarlı siparişte boş açılır (A-d): `discountPercent` null.
+          currentValue={keypad.field === 'discount' ? order.discountPercent : order.deposit}
           fieldRect={keypad.rect}
-          unitSuffix="TL"
+          unitSuffix={keypad.field === 'discount' ? '%' : 'TL'}
+          max={keypad.field === 'discount' ? 100 : undefined}
+          maxMessage={keypad.field === 'discount' ? 'En fazla %100' : undefined}
+          hint={keypad.field === 'discount' ? discountHint : undefined}
           onSubmit={(value) =>
-            keypad.field === 'discount' ? setOrderDiscount(order.id, value) : setOrderDeposit(order.id, value)
+            keypad.field === 'discount' ? setOrderDiscountPercent(order.id, value) : setOrderDeposit(order.id, value)
           }
           onClose={() => setKeypad(null)}
         />

@@ -97,7 +97,7 @@ export function orderSummaryRows(
 export interface OrderMoney {
   /** Σ ürün satırı tutarı (yalnız fiyatı tam satırlar). */
   listTotal: number;
-  /** Hesapta kullanılan iskonto: `order.discount ?? 0`. Siparişteki `null` korunur. */
+  /** Hesapta kullanılan iskonto (TL): yüzde doluysa `listTotal × yüzde / 100` (kuruşa yuvarlı), değilse `order.discount ?? 0`. */
   discount: number;
   /** Liste Toplamı − İskonto (negatif olabilir, engellenmez). */
   agreed: number;
@@ -116,7 +116,9 @@ export interface OrderMoney {
 }
 
 /** Para zinciri (Ö1), tek yerde. */
-export function orderMoney(order: Pick<Order, 'rooms' | 'discount' | 'deposit' | 'items'>): OrderMoney {
+export function orderMoney(
+  order: Pick<Order, 'rooms' | 'discount' | 'discountPercent' | 'deposit' | 'items'>,
+): OrderMoney {
   let listTotal = 0;
   let missingPriceCount = 0;
   for (const room of order.rooms) {
@@ -137,7 +139,11 @@ export function orderMoney(order: Pick<Order, 'rooms' | 'discount' | 'deposit' |
     else accessories += total;
   }
 
-  const discount = order.discount ?? 0;
+  // Yüzde doluysa o kazanır (A-b); kuruşa yuvarlama para gösterimidir, sektör kuralı değil.
+  const discount =
+    order.discountPercent !== null
+      ? Math.round(((listTotal * order.discountPercent) / 100) * 100) / 100
+      : (order.discount ?? 0);
   const deposit = order.deposit ?? 0;
   const agreed = listTotal - discount;
   const grandTotal = agreed + accessories;
@@ -172,6 +178,29 @@ export const MONEY_LABELS = {
 export function formatDiscount(discount: number | null): string {
   if (discount === null) return '—';
   return discount > 0 ? `−${formatMoney(discount)}` : formatMoney(discount);
+}
+
+/** Yüzdeyi Türkçe yazar: `10` → `10`, `7.5` → `7,5`. */
+function formatPercent(percent: number): string {
+  return String(percent).replace('.', ',');
+}
+
+/**
+ * İskonto satırının etiketi ve değeri (A-c) — özet ekranı ve teklif PDF'i aynı
+ * yardımcıyı kullanır. Yüzdeli: `İskonto %10` / `−1.250,00 ₺`; eski tutarlı:
+ * `İskonto` / bugünkü gösterim; ikisi de boş: `İskonto` / `—`.
+ */
+export function discountDisplay(
+  order: Pick<Order, 'discount' | 'discountPercent'>,
+  money: Pick<OrderMoney, 'discount'>,
+): { label: string; value: string } {
+  if (order.discountPercent !== null) {
+    return {
+      label: `${MONEY_LABELS.discount} %${formatPercent(order.discountPercent)}`,
+      value: formatDiscount(money.discount),
+    };
+  }
+  return { label: MONEY_LABELS.discount, value: formatDiscount(order.discount) };
 }
 
 const STORED_DATE = /^(\d{4})-(\d{2})-(\d{2})$/;
@@ -221,7 +250,9 @@ export function deliveryDateToPickerValue(stored: string | null): Date | null {
  * (bütün odalar, mevcut `roomMissing`) ve "N satırın fiyatı eksik" (ürün
  * satırı + aksesuar kalemi), " · " ile. İkisi de yoksa `null` (şerit yok).
  */
-export function orderWarningText(order: Pick<Order, 'rooms' | 'discount' | 'deposit' | 'items'>): string | null {
+export function orderWarningText(
+  order: Pick<Order, 'rooms' | 'discount' | 'discountPercent' | 'deposit' | 'items'>,
+): string | null {
   const measurements = order.rooms.reduce((sum, room) => sum + roomMissing(room).measurements, 0);
   const money = orderMoney(order);
   const missingPrices = money.missingPriceCount + money.missingItemPriceCount;

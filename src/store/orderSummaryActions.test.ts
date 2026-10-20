@@ -48,6 +48,31 @@ describe('Sipariş Özeti store eylemleri', () => {
     expect(order().discount).toBe(100);
   });
 
+  it('iskonto yüzdesi: yazılınca eski tutarı temizler, null ikisini de boşaltır, 0 ayrı saklanır', () => {
+    expect(order().discountPercent).toBeNull();
+    ms().setOrderDiscount(orderId, 500);
+    ms().setOrderDiscountPercent(orderId, 10);
+    expect(order().discountPercent).toBe(10);
+    expect(order().discount).toBeNull();
+
+    ms().setOrderDiscountPercent(orderId, 0);
+    expect(order().discountPercent).toBe(0);
+    ms().setOrderDiscountPercent(orderId, null);
+    expect(order().discountPercent).toBeNull();
+    expect(order().discount).toBeNull();
+  });
+
+  it('iskonto yüzdesi: aynı değer, NaN, aralık dışı ve bilinmeyen sipariş no-op', () => {
+    ms().setOrderDiscountPercent(orderId, 10);
+    const before = ms().orders;
+    ms().setOrderDiscountPercent(orderId, 10);
+    ms().setOrderDiscountPercent(orderId, Number.NaN);
+    ms().setOrderDiscountPercent(orderId, 101);
+    ms().setOrderDiscountPercent(orderId, -1);
+    ms().setOrderDiscountPercent('yok', 5);
+    expect(ms().orders).toBe(before);
+  });
+
   it('teslim tarihi yazılır ve temizlenir', () => {
     ms().setDeliveryDate(orderId, '2026-11-03');
     expect(order().deliveryDate).toBe('2026-11-03');

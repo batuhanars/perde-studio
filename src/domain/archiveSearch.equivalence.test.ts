@@ -151,6 +151,7 @@ function orderOf(id: string, customerId: string, number: number, orderDate: stri
     note: null,
     archivedAt,
     discount: null,
+    discountPercent: null,
     deposit: null,
     lockedAt: null,
     contract: null,

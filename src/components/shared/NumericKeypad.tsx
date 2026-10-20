@@ -38,6 +38,18 @@ interface NumericKeypadProps {
    * gösterilir. Verilmezse ölçü kipi (bugünkü davranış).
    */
   unitSuffix?: string;
+  /**
+   * Üst sınır (Teslim Revize A, A-d; ör. iskonto yüzdesi 100). Yalnız birimsiz
+   * kipte anlamlı. Değer sınırı aşarsa Tamam değeri yazmaz, kutu açık kalır ve
+   * `maxMessage` kehribar renkte görünür.
+   */
+  max?: number;
+  maxMessage?: string;
+  /**
+   * Canlı ipucu satırı (A-d): yazılan değerin (`+` dahil hesaplanmış, boşsa
+   * `null`) bir karşılığını döndürür; `null` dönerse satır görünmez.
+   */
+  hint?: (value: number | null) => string | null;
 }
 
 type KeyKind = 'num' | 'alt' | 'ok';
@@ -110,7 +122,17 @@ const EDGE_MARGIN = 16;
  * kendi state'i olan `referenceValue`'yu da `null` yapıyor, `computeKeypadDisplay`
  * her zaman bu GÜNCEL değeri okuyor.
  */
-export function NumericKeypad({ fieldLabel, currentValue, fieldRect, onSubmit, onClose, unitSuffix }: NumericKeypadProps) {
+export function NumericKeypad({
+  fieldLabel,
+  currentValue,
+  fieldRect,
+  onSubmit,
+  onClose,
+  unitSuffix,
+  max,
+  maxMessage,
+  hint,
+}: NumericKeypadProps) {
   const unitless = unitSuffix !== undefined;
   const { width: screenWidth, height: screenHeight } = useWindowDimensions();
 
@@ -118,6 +140,7 @@ export function NumericKeypad({ fieldLabel, currentValue, fieldRect, onSubmit, o
   const [op, setOp] = useState<KeypadInput['op']>(null);
   const [b, setB] = useState('');
   const [unit, setUnit] = useState<LengthUnit>('cm');
+  const [overMax, setOverMax] = useState(false);
   const [boxSize, setBoxSize] = useState<{ width: number; height: number } | null>(null);
   // Canlı referans (G10j-1) — `currentValue` yalnız başlangıç değeri olarak
   // okunur, sonrası bu state'ten yönetilir ("Sil" bunu da null yapar).
@@ -131,6 +154,7 @@ export function NumericKeypad({ fieldLabel, currentValue, fieldRect, onSubmit, o
   }
 
   function pressKey(label: string) {
+    if (label !== 'Tamam') setOverMax(false);
     if (label === 'Sil') {
       // F0-6: alanı BOŞALTIR (null), sıfırlamaz. Giriş durumu tamamen sıfırlanır.
       onSubmit(null);
@@ -161,6 +185,11 @@ export function NumericKeypad({ fieldLabel, currentValue, fieldRect, onSubmit, o
       // "açtım, bir şey yazmadım" veri silmemeli.
       if (!isEmptyKeypadInput({ a, op, b })) {
         const value = unitless ? evaluateKeypadInput({ a, op, b }) : evaluateKeypadInputInUnit({ a, op, b }, unit);
+        if (max !== undefined && value !== null && value > max) {
+          // Sınır aşıldı: yazılmaz, kutu açık kalır (A-d).
+          setOverMax(true);
+          return;
+        }
         onSubmit(value);
       }
       onClose();
@@ -178,6 +207,9 @@ export function NumericKeypad({ fieldLabel, currentValue, fieldRect, onSubmit, o
   const displayState = unitless
     ? computeUnitlessKeypadDisplay({ a, op, b }, referenceValue)
     : computeKeypadDisplay({ a, op, b }, referenceValue);
+
+  const hintText =
+    hint !== undefined && !isEmptyKeypadInput({ a, op, b }) ? hint(evaluateKeypadInput({ a, op, b })) : null;
 
   const position = boxSize
     ? computeKeypadPosition(
@@ -250,6 +282,16 @@ export function NumericKeypad({ fieldLabel, currentValue, fieldRect, onSubmit, o
                   </AppText>
                 )}
               </View>
+              {overMax && (
+                <AppText variant="subtitle" className="max-w-[300px] font-sans-semibold text-[13px] text-eksik-text">
+                  {maxMessage ?? `En fazla ${max}`}
+                </AppText>
+              )}
+              {!overMax && hintText !== null && (
+                <AppText variant="subtitle" className="max-w-[300px] text-[13px] leading-[1.3] text-text-muted">
+                  {hintText}
+                </AppText>
+              )}
               {displayState.hint !== '' && <AppText
                 variant="subtitle"
                 className={
