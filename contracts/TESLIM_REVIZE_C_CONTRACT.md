@@ -122,6 +122,8 @@ Emülatörde release APK (`38fb0e5`). **Geçti:** C1 (tuval aynı), C2 + C2-b (t
 
 **C4-e. Zincir en üstte (sahibi, 2026-10-21).** Alt alta iki mekanik satırında üstteki kutunun zinciri alttaki kutunun altında kalıyor (her kutu kendi zinciriyle çiziliyor). Zincirler kutulardan ayrılır, rüstik noktaları gibi ayrı bir geçişte çizilir: sıra güneşlik → tül → mekanik kutular → fon → **zincirler** → rüstik. Uzunluk ve konum C-d ile aynı; dahil olmayanın zinciri soluk kalır. Tuval ve PDF aynı sıra. Test: iki mekanik satırlı pencerede zincir çizimi bütün kutulardan sonra gelir (çizim listesi sırası).
 
+**C4-f. PDF çizim sütunu büyür (sahibi, 2026-10-21).** Çizim içi veriler sıkışıyor, tabloda yer var. `.win-sketch` genişliği `26%` → **`40%`** (`renderDocumentHtml.ts`); tablo kalan alanı alır. Çizimin iç ölçeği sütun genişliğinden gelir (SVG `width=100%`), ek sabit yok; C4-d etiket sığma hesabı yeni ölçekle çalışır. Teklif ve föyde aynı. Test: belge HTML'inde sketch sütunu 40%.
+
 **Testler (zorunlu):**
 1. İki tül: `effectiveWidth`/`effectiveTulHeight` elle değer yoksa `null`; birini silince kalan tül yine pencereden alır. Tek tülde B-c testleri aynen geçer.
 2. İki tülde fiyat önerisi `null`, belge satırında genişlik `?` değil `—` (isteğe bağlı ölçü kuralı).
