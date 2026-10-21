@@ -46,3 +46,6 @@ Tarayıcıda (Chrome) 360 / 768 / 1440 genişlikte: yatay kaydırma yok (ölçü
 
 ## 6. Açık sorular: dev karar VERMEZ
 (Dev buraya yazar.)
+
+### 5a. PM doğrulaması sonucu (2026-10-21, Chrome, `1dc7778`)
+`npm run generate` hatasız. Dört sayfa 360 / 768 / 1440 genişlikte iframe'de ölçüldü: `scrollWidth` = genişlik − kaydırma çubuğu (15), yatay taşma yok. Yer tutucu kalmadı (Uşak/Merkez, `iletisim@perdestudio.com.tr`); e-posta yalnız üç hukuki sayfada `mailto`, ana sayfada yok. Ağ: bütün istekler aynı kaynaktan (font yerel), dış alan adı yok; HTML'de `<script>` yok. Kalan: ekran görüntüleri (temiz örnek veriyle, PM), sahibi onayı, Cloudflare Pages.
