@@ -30,3 +30,7 @@ Emülatörde aynı örnek sipariş (Diamond Perde Tasarım / Elif Yılmaz / Salo
 
 ### 4a. PM doğrulaması sonucu (2026-10-21, emülatör, `13fabac`)
 Geçti. tsc temiz, jest 1375/1375, release APK kuruldu (emülatör /data dolu → kullanılmayan Expo Go kaldırıldı). Tuvalde fon mor dolgu + koyu mor kenar/kıvrım, tülden ayrışıyor. Fon altındaki stor sol kenarı satır 1100'de zemin (241,242,249) → kenar (176–184 civarı), okunuyor; "STOR" etiketi okunuyor. Teklif PDF'inde (200 dpi) aynı görünüm. Dahil değil fon bu turda ayrıca çizilmedi (kod değişmedi, renk ailesi aynı).
+
+## F2 · Teklif tablosu sıkışık (sahibi, 2026-10-21: "1. seçenek, görelim")
+PM ölçümü (teklif PDF, 200 dpi): çizim sütunu %40 (C4) → tablo dar; kumaş adı 3–4 satıra bölünüyor, "2.567,50 TL" tutar sütununu dolduruyor. Seçilen: **yalnız Müşteri Teklifi'nde** çizim sütunu C4 öncesi **%26**'ya döner (`renderDocumentHtml.ts` `.win-sketch`). İmalat föyü %40 kalır (fiyat sütunu yok, sıkışma yok). PDF etiketinde ölçü yok kuralı (C4) aynen. Çizim SVG'si sütuna sığar, oranı korunur (`sketchLayout` bir sütun genişliği varsayıyorsa belge türüne göre okur). Test: teklif HTML'inde çizim sütunu %26, föyde %40. Commit `Teslim F2: teklifte cizim sutunu %26 (foy %40 kalir)`.
+Sahibi PDF'i görüp karar verir; beğenmezse seçenek 2 (çizim üstte, tablo tam genişlik) açılır.
