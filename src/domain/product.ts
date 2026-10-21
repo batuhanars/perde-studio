@@ -294,7 +294,7 @@ export function productLayerLabels(layers: readonly ProductLayer[]): string[] {
 /**
  * Panel satırındaki ölçü çiplerinin gösterilen değeri (B-c, B-d). Tülün
  * genişliği ve yüksekliği ile rüstiğin uzunluğu elle girilmemişse pencereden
- * gelir (`fromWindow`): çip soluk görünür, altında `pencereden` yazar. Diğer
+ * gelir (`fromWindow`): çip soluk görünür (ek yazı yok). Diğer
  * katmanlarda değer katmanın kendisidir. `height` rüstikte yok (`null`).
  */
 export interface SizeChipValue {

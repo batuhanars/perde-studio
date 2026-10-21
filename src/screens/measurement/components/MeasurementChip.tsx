@@ -122,7 +122,7 @@ interface MeasurementChipProps {
   selected: boolean;
   /**
    * Değer elle girilmedi, pencereden geliyor (Teslim Revize B-c, B-d): sayı
-   * soluk metin renginde, altında küçük `pencereden` yazar.
+   * soluk metin renginde (ek yazı yok).
    */
   fromWindow?: boolean;
 }
@@ -173,11 +173,6 @@ export function MeasurementChip({ value, tone = 'amber', accent, numberSize, sel
         >
           {formatMeasurement(value)}
         </AppText>
-        {fromWindow && (
-          <AppText variant="body" className="text-[11px] font-sans-semibold text-text-muted">
-            pencereden
-          </AppText>
-        )}
       </View>
     </View>
   );

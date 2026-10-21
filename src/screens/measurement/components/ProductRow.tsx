@@ -69,7 +69,7 @@ interface ProductRowProps {
  * tuvalde değil burada girilir (bir camın içine birden çok mekanik girince
  * şekil başına iki 44pt çip sığmıyor); çip dokununca tuş takımı açılır, boşsa
  * kehribar `?`. Tül ve rüstiğin ölçüsü isteğe bağlı: boşken nötr `?`, elle
- * girilmemişse pencereden gelen değer soluk görünür (`pencereden`). Rüstikte
+ * girilmemişse pencereden gelen değer soluk görünür. Rüstikte
  * tek çip, etiketi `Uzunluk` (B-d).
  */
 export function ProductRow({ layer, label, editingAxis, onSelectSize, sizes, onOpenNote, positionText, onChangeGlass, onRemove, pricing, onOpenPricing, onSetChainSide }: ProductRowProps) {
