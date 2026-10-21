@@ -1,0 +1,38 @@
+# Teslim Revizeleri E: Tuş Takımı Kayması, Hediye Emojisi, Kanat Etiketi / Zincir — Contract
+
+**Tarih:** 2026-10-21 · **PM:** Opus · **Dev:** Sonnet
+**Önce:** Tur C bitmiş (C4 dahil, `0c336e0`). **Migration yok.**
+**Sonra:** Faz 2 tasarımı.
+
+Üç küçük, birbirinden bağımsız iş. Her biri ayrı commit (`Teslim E1: ...` …). Her commit öncesi `npx tsc --noEmit` temiz, `npx jest` tamamı geçer. **Dev push etmez, emülatöre dokunmaz.** Satır sonlarını koru.
+
+## 1. Ne var, ne yok
+**Var:** E1, E2, E3.
+**Yok:** tuş takımının görünüm/düzen değişikliği (yalnız kayma giderilir) · başka yerlere emoji · zincir uzunluğu veya konumu değişikliği (C-d aynı).
+
+## 2. Kararlar: KİLİTLİ
+
+### E1 · Ölçü tuş takımı ilk tuşta kayıyor
+**PM ölçümü (emülatör, 2560×1600, release `301082d`):** Sağ yükseklik (251) çipinden tuş takımı açıldı. İlk tuştan (`1`) ÖNCE `1` tuşu `[1680,322][1703,408]`, `Tamam` `[2329,834][2459,887]`; SONRA `1` `[1680,331][1703,417]`, `Tamam` `[2329,843][2459,896]`. **Bütün tuşlar 9 px aşağı kayıyor.** Önce başlıkta soluk mevcut değer (`251`) + iki satırlık açıklama ("Yeni bir değer yazın — …"); sonra büyük yeni değer. Muhtemel kök neden: başlık alanının yüksekliği içeriğe göre değişiyor. **Dev kök nedeni bulur** (tahmin değil, ölçüyle), düzeltir.
+- Kural: tuş ızgarası, başlık içeriği ne olursa olsun (boş, mevcut değer + açıklama, yazılan değer, satır içi toplama "180+5", mt birimi) **aynı yerde durur**. Başlık alanı en büyük içeriğine göre sabit yükseklik alır ya da ızgara başlıktan bağımsız konumlanır; dev hangisini seçtiğini raporlar.
+- Aynı tuş takımı fiyat penceresinde (Miktar, Birim Fiyat) ve başka yerlerde kullanılıyorsa orada da aynı kural; Tur A'daki keypad kayması düzeltmeleri (`ecb1004`, `4e22f7b`) bozulmaz.
+- Test: başlık yüksekliğini veren saf bir fonksiyon/sabit varsa onun testi; yoksa bileşen testinde iki durumda ızgara üst konumunun eşitliği.
+
+### E2 · Hediye emojisi (sahibi, 2026-10-21)
+- `GIFT_LABEL` (`src/domain/orderSummary.ts`) `'Hediye'` → **`'Hediye 🙂'`**. Tek sabit; özet ve teklif PDF'i buradan okur. Başka yerde "Hediye" kopyası varsa bu sabite bağlanır.
+- PDF'te emoji sistemin emoji yazı tipiyle basılır (Barlow'da yok); yazı tipi eklenmez. PM yazdırma önizlemesinde ölçer.
+- Testlerde `'Hediye'` beklentisi sabitten okunur, metin kopyalanmaz.
+
+### E3 · Kanat etiketi zincirin altında kalıyor
+**PM bulgusu (C4 doğrulaması):** iki tüllü pencerede `TÜL 1` kanat etiketi, aynı taraftaki jaluzinin sol zincirinin çizgisi ve noktasıyla çakışıyor (tuvalde ve teklif PDF'inde).
+- Kural (`src/drawing/`, tuval ve PDF ortak): kanat etiketinin dikdörtgeni bir zincirin çizgisi ya da noktasıyla kesişirse etiket **kendi dilimi içinde zincirden uzağa** kaydırılır (yatay). Dilimde kesişmeyen yer yoksa etiket bir alt satıra iner. Zincir kısalmaz, yeri değişmez.
+- Tam genişlik etiket sütunu (C4-d) için de aynı kesişme kuralı geçerli.
+- Test: sol zincirli mekanik + iki tül → `TÜL 1` etiket dikdörtgeni zincir çizgisi/noktasıyla kesişmez; zincirsiz pencerede etiket yeri C4 ile aynı.
+
+## 3. PM doğrulaması (emülatör, release APK)
+- E1: aynı ölçüm; ilk tuştan önce ve sonra `1` ve `Tamam` sınırları aynı (0 px). Fiyat penceresinde de.
+- E2: Sipariş Özeti'nde ve teklif PDF'inde `Hediye 🙂`.
+- E3: iki tül + sol zincirli jaluzi: `TÜL 1` zincirle çakışmıyor, tuvalde ve teklifte.
+
+## 4. Açık sorular: dev karar VERMEZ
+(Dev buraya yazar.)
