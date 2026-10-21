@@ -5,6 +5,8 @@ usePageMeta(
   '/',
 )
 
+import { site } from '~~/site.config.mjs'
+
 const steps = [
   'Müşteriyi ve odaları ekleyin',
   'Ölçüleri girin, çizim kendiliğinden çıksın',
@@ -91,6 +93,23 @@ const shots = [
             <figcaption>{{ s.caption }}</figcaption>
           </figure>
         </div>
+      </div>
+    </section>
+
+    <section class="block alt">
+      <div class="wrap">
+        <h2>Referanslar</h2>
+        <p class="refs-sub">Perde Studio'yu kullanan dükkânlar</p>
+        <ul class="refs">
+          <li v-for="r in site.references" :key="r.name" class="ref">
+            <img v-if="r.logo" class="ref-logo" :src="r.logo" :alt="r.name" />
+            <span v-else class="ref-mark" aria-hidden="true">{{ r.name.charAt(0) }}</span>
+            <div class="ref-text">
+              <p class="ref-name">{{ r.name }}</p>
+              <p class="ref-city">{{ r.city }}</p>
+            </div>
+          </li>
+        </ul>
       </div>
     </section>
 
