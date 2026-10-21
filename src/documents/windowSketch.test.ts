@@ -1,18 +1,28 @@
-import type { WindowSketch } from '../domain/document';
+import type { SketchLayer, WindowSketch } from '../domain/document';
 import { DOC_COLORS } from './documentColors';
 import { windowSketchSvg } from './windowSketch';
 
 const ok = (text: string) => ({ text, missing: false });
 const missing = { text: '?', missing: true };
 
+const layer = (type: SketchLayer['type'], segmentId: string | null, included = true): SketchLayer => ({
+  id: `${type}-${segmentId}`,
+  type,
+  segmentId,
+  chainSide: null,
+  included,
+  name: type === 'stor' ? 'Stor' : type === 'plise' ? 'Plise' : 'Jaluzi',
+  measure: null,
+});
+
 function sketch(overrides: Partial<WindowSketch> = {}): WindowSketch {
   return {
     pieces: [
-      { kind: 'wall', width: ok('96'), weight: 96, labels: [] },
-      { kind: 'glass', width: ok('180'), weight: 180, labels: ['STOR', 'PLİSE'] },
-      { kind: 'wall', width: ok('93'), weight: 93, labels: [] },
+      { id: 'a', kind: 'wall', width: ok('96'), weight: 96 },
+      { id: 'b', kind: 'glass', width: ok('180'), weight: 180 },
+      { id: 'c', kind: 'wall', width: ok('93'), weight: 93 },
     ],
-    bodyLabels: [],
+    layers: [layer('stor', 'b'), layer('plise', 'b')],
     leftHeight: ok('255'),
     rightHeight: ok('258'),
     overall: ok('369'),
@@ -21,6 +31,12 @@ function sketch(overrides: Partial<WindowSketch> = {}): WindowSketch {
 }
 
 describe('windowSketchSvg', () => {
+  it('dahil olmayan mekaniğin adı yazılmaz (soluk çizim sonraki tur)', () => {
+    const svg = windowSketchSvg(sketch({ layers: [layer('stor', 'b'), layer('plise', 'b', false)] }));
+    expect(svg).toContain('>STOR</text>');
+    expect(svg).not.toContain('PLİSE');
+  });
+
   it('parça sayısı kadar ⊓ işareti, cam zemini, toplam', () => {
     const svg = windowSketchSvg(sketch());
     expect(svg.match(/data-piece=/g)).toHaveLength(3);
@@ -33,7 +49,7 @@ describe('windowSketchSvg', () => {
   it('boş ölçüde ? ve kehribar renk (parça, yükseklik, toplam)', () => {
     const svg = windowSketchSvg(
       sketch({
-        pieces: [{ kind: 'wall', width: missing, weight: 1, labels: [] }],
+        pieces: [{ id: 'a', kind: 'wall', width: missing, weight: 1 }],
         rightHeight: missing,
         overall: missing,
       })
@@ -53,7 +69,7 @@ describe('windowSketchSvg', () => {
 
   it('parçasız pencere patlamaz; camsız mekanik gövdeye yazılır', () => {
     const svg = windowSketchSvg(
-      sketch({ pieces: [], bodyLabels: ['JALUZİ'], leftHeight: missing, rightHeight: missing, overall: missing })
+      sketch({ pieces: [], layers: [layer('jaluzi', null)], leftHeight: missing, rightHeight: missing, overall: missing })
     );
     expect(svg).toContain('<svg');
     expect(svg.match(/data-piece=/g)).toBeNull();
@@ -102,10 +118,11 @@ describe('windowSketchSvg viewBox (Rozet Rail R2)', () => {
     const svg = windowSketchSvg(
       sketch({
         pieces: [
-          { kind: 'wall', width: missing, weight: 1, labels: [] },
-          { kind: 'glass', width: missing, weight: 1, labels: ['STOR'] },
-          { kind: 'wall', width: missing, weight: 1, labels: [] },
+          { id: 'a', kind: 'wall', width: missing, weight: 1 },
+          { id: 'b', kind: 'glass', width: missing, weight: 1 },
+          { id: 'c', kind: 'wall', width: missing, weight: 1 },
         ],
+        layers: [layer('stor', 'b')],
         leftHeight: missing,
         rightHeight: missing,
         overall: missing,
@@ -120,7 +137,7 @@ describe('windowSketchSvg viewBox (Rozet Rail R2)', () => {
 
   it('parçasız pencere kırpılmaz', () => {
     const svg = windowSketchSvg(
-      sketch({ pieces: [], bodyLabels: ['JALUZİ'], leftHeight: missing, rightHeight: missing, overall: missing })
+      sketch({ pieces: [], layers: [layer('jaluzi', null)], leftHeight: missing, rightHeight: missing, overall: missing })
     );
     expect(overflows(svg)).toEqual([]);
   });

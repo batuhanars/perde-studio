@@ -1,4 +1,5 @@
-import type { DocMeasure, WindowSketch } from '../domain/document';
+import type { DocMeasure, SketchLayer, WindowSketch } from '../domain/document';
+import { toTurkishUpperCase } from '../lib/text';
 import { escapeHtml } from './escapeHtml';
 import { DOC_COLORS } from './documentColors';
 
@@ -89,6 +90,15 @@ function round(value: number): number {
   return Math.round(value * 100) / 100;
 }
 
+const isMechanicalType = (type: SketchLayer['type']): boolean => type === 'stor' || type === 'jaluzi' || type === 'plise';
+
+/** Çizilecek mekanik adları: dahil olanlar, `segmentId` eşleşen (cam ya da camsız = `null`), ürün sırasıyla, büyük harf. */
+function mechanicalNames(sketch: WindowSketch, segmentId: string | null): string[] {
+  return sketch.layers
+    .filter((layer) => layer.included && isMechanicalType(layer.type) && layer.segmentId === segmentId)
+    .map((layer) => toTurkishUpperCase(layer.name));
+}
+
 /** Gövdeye ya da cama yığılan mekanik adları (alt alta, ortalı). */
 function stackedLabels(labels: readonly string[], cx: number, cy: number): string {
   const step = 12;
@@ -113,7 +123,7 @@ export function windowSketchSvg(sketch: WindowSketch): string {
   );
 
   if (pieces.length === 0) {
-    parts.push(stackedLabels(sketch.bodyLabels, SIDE + BODY_W / 2, BODY_TOP + BODY_H / 2));
+    parts.push(stackedLabels(mechanicalNames(sketch, null), SIDE + BODY_W / 2, BODY_TOP + BODY_H / 2));
   } else {
     let x = SIDE;
     for (const piece of pieces) {
@@ -130,10 +140,12 @@ export function windowSketchSvg(sketch: WindowSketch): string {
         `<path data-piece="${piece.kind}" d="M${round(x)} ${BODY_TOP} V${LABEL_H} H${round(x + width)} V${BODY_TOP}" fill="none" stroke="${DOC_COLORS.text}" stroke-width="1.5"/>`
       );
       parts.push(measureText(piece.width, round(cx), LABEL_H - LABEL_BASE_GAP, small ? 9 : LABEL_FONT));
-      if (piece.labels.length > 0) parts.push(stackedLabels(piece.labels, round(cx), BODY_TOP + BODY_H / 2));
+      const pieceLabels = mechanicalNames(sketch, piece.id);
+      if (pieceLabels.length > 0) parts.push(stackedLabels(pieceLabels, round(cx), BODY_TOP + BODY_H / 2));
       x += width + GAP;
     }
-    if (sketch.bodyLabels.length > 0) parts.push(stackedLabels(sketch.bodyLabels, SIDE + BODY_W / 2, BODY_TOP + BODY_H / 2));
+    const bodyLabels = mechanicalNames(sketch, null);
+    if (bodyLabels.length > 0) parts.push(stackedLabels(bodyLabels, SIDE + BODY_W / 2, BODY_TOP + BODY_H / 2));
   }
 
   parts.push(sideHeight(sketch.leftHeight, SIDE / 2));

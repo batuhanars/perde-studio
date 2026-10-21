@@ -112,8 +112,21 @@ describe('siparişe dahil: belgeler', () => {
     expect(doc.rooms.map((r) => r.name)).toEqual(['SALON']);
     expect(doc.rooms[0].windows).toHaveLength(1);
     expect(doc.rooms[0].windows[0].lines.map((l) => l.label)).toEqual(['Tül', 'Stor 1']);
-    // Pencere çizimi dahil olmayan mekaniğin adını taşımaz.
-    expect(doc.rooms[0].windows[0].sketch.pieces[0].labels).toEqual(['STOR']);
+    // Föy çizim modeli dahil olmayan katmanı hiç taşımaz (C-e).
+    const sketchLayers = doc.rooms[0].windows[0].sketch.layers;
+    expect(sketchLayers.map((layer) => layer.type)).toEqual(['tul', 'stor']);
+    expect(sketchLayers.every((layer) => layer.included)).toBe(true);
+  });
+
+  it('teklif çizim modeli dahil olmayan katmanı included: false ile taşır', () => {
+    const doc = buildOrderDocument(input(), 'quote');
+    const sketchLayers = doc.rooms[0].windows[0].sketch.layers;
+    expect(sketchLayers.map((layer) => [layer.type, layer.included])).toEqual([
+      ['tul', true],
+      ['stor', true],
+      ['stor', false],
+      ['jaluzi', false],
+    ]);
   });
 
   it('teklifte ana bölümde yok; bilgi bölümünde Oda · etiket, birim fiyat, tutar; toplamda yok', () => {

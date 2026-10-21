@@ -25,10 +25,11 @@ import {
   isMeasuredProduct,
   isMechanicalLayer,
   productLayerLabels,
-  productTypeLabel,
 } from './product';
-import type { ProductLayer, ProductType, SegmentKind, Window } from './types';
+import type { CurtainSide, ProductLayer, ProductType, SegmentKind, Window } from './types';
 import { toTurkishUpperCase } from '../lib/text';
+import { layerCanvasNames } from '../drawing/layerNames';
+import { productCanvasMeasure } from '../drawing/productLayerGeometry';
 
 /**
  * Müşteri Teklifi ve İmalat Föyü görünüm modeli (PDF Belge contract B-d, B-j).
@@ -74,19 +75,41 @@ export interface DocAccessoryLine {
 }
 
 export interface SketchPiece {
+  /** Genişlik parçasının id'si; mekaniğin `segmentId`i buna bağlanır. */
+  id: string;
   kind: SegmentKind;
   width: DocMeasure;
   /** `segmentDisplayWeights` değeri (boş ölçü ortalama ağırlık alır). */
   weight: number;
-  /** Bu cama bağlı mekanik adları (STOR, JALUZİ, PLİSE), soldan sağa ürün sırası. */
-  labels: string[];
 }
 
-/** Pencere çiziminin girdisi (B-e). */
+/**
+ * Pencerenin çizilecek bir ürün katmanı (Teslim C1): tuvaldeki şekil ve etiketin
+ * belge karşılığı. Yerleşim ve desen geometrisi `src/drawing/`den gelir; burada
+ * yalnız neyin çizileceği var.
+ */
+export interface SketchLayer {
+  id: string;
+  type: ProductType;
+  /** Yalnız fonda: hangi kenara yaslı. */
+  side?: CurtainSide;
+  /** Yalnız mekanikte: bağlı olduğu cam parçasının id'si; `null` = camsız (gövdeye). */
+  segmentId: string | null;
+  /** Yalnız mekanikte: zincir yönü; `null` = seçilmemiş. */
+  chainSide: CurtainSide | null;
+  /** `false` = siparişe dahil değil (yalnız teklif modeli taşır; föy modeli bu katmanı hiç koymaz). */
+  included: boolean;
+  /** Tuval etiketinin adı (`layerCanvasNames`; 'Dahil değil' eki yok). */
+  name: string;
+  /** Tuval etiketinin ölçüsü (`productCanvasMeasure`); yoksa `null`. */
+  measure: string | null;
+}
+
+/** Pencere çiziminin girdisi (B-e, C1). */
 export interface WindowSketch {
   pieces: SketchPiece[];
-  /** Camsız pencerede gövdeye çizilen mekanik adları. */
-  bodyLabels: string[];
+  /** Çizilecek katmanlar, pencerenin ürün sırasıyla. */
+  layers: SketchLayer[];
   leftHeight: DocMeasure;
   rightHeight: DocMeasure;
   /** Pencere toplam genişliği (cm, birimsiz); boş `?` + `missing`. */
@@ -223,27 +246,45 @@ function docLine(layer: ProductLayer, row: SummaryRow, win: Pick<Window, 'widthS
   };
 }
 
+/**
+ * Çizim modeli. Dahil olmayan katman `included: false` ile modele girer (teklifte
+ * soluk çizilir); föy için `withoutExcludedLayers` onu modelden çıkarır. Dahil
+ * olma kararı tek yerde, `isIncluded`.
+ */
 function windowSketch(win: Window): WindowSketch {
   const weights = segmentDisplayWeights(win.widthSegments);
   const pieces: SketchPiece[] = win.widthSegments.map((segment, index) => ({
+    id: segment.id,
     kind: segment.kind,
     width: measure(segment.width, false),
     weight: weights[index],
-    // Siparişe dahil olmayan mekanik çizimdeki adlardan çıkar (B-h; Tur C soluk çizimle değiştirecek).
-    labels: win.productLayers
-      .filter((layer) => isIncluded(layer) && isMechanicalLayer(layer) && layer.segmentId === segment.id)
-      .map((layer) => toTurkishUpperCase(productTypeLabel(layer.type))),
   }));
-  const bodyLabels = win.productLayers
-    .filter((layer) => isIncluded(layer) && isMechanicalLayer(layer) && layer.segmentId === null)
-    .map((layer) => toTurkishUpperCase(productTypeLabel(layer.type)));
+  const names = layerCanvasNames(win.productLayers);
+  const layers = win.productLayers.map((layer, index): SketchLayer => {
+    const mechanical = isMechanicalLayer(layer);
+    return {
+      id: layer.id,
+      type: layer.type,
+      ...(layer.type === 'fon' ? { side: layer.side } : {}),
+      segmentId: mechanical ? layer.segmentId : null,
+      chainSide: mechanical ? layer.chainSide : null,
+      included: isIncluded(layer),
+      name: names[index],
+      measure: productCanvasMeasure(layer, win),
+    };
+  });
   return {
     pieces,
-    bodyLabels,
+    layers,
     leftHeight: measure(win.leftHeight, false),
     rightHeight: measure(win.rightHeight, false),
     overall: measure(totalWidth(win.widthSegments), false),
   };
+}
+
+/** Föy: dahil olmayan katmanı modele hiç koymaz (föy imalat içindir, C-e). */
+function withoutExcludedLayers(sketch: WindowSketch): WindowSketch {
+  return { ...sketch, layers: sketch.layers.filter((layer) => layer.included) };
 }
 
 function priceOf(row: SummaryRow): LinePrice {
@@ -336,7 +377,11 @@ export function buildOrderDocument(input: OrderDocumentInput, kind: DocumentKind
       ...common,
       rooms: pricedRooms.map((room) => ({
         name: room.name,
-        windows: room.windows.map((win) => ({ ...win, lines: win.lines.map((line) => withoutPrice(line)) })),
+        windows: room.windows.map((win) => ({
+          ...win,
+          sketch: withoutExcludedLayers(win.sketch),
+          lines: win.lines.map((line) => withoutPrice(line)),
+        })),
       })),
       accessories:
         pricedAccessories.length === 0 ? null : { lines: pricedAccessories.map((line) => withoutPrice(line)) },

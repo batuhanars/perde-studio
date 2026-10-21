@@ -260,7 +260,10 @@ describe('buildOrderDocument', () => {
   it('çizim modeli: mekanik adı bağlı camda, toplam ve yükseklikler', () => {
     const quote = buildOrderDocument(build(), 'quote');
     const sketch = quote.rooms[0].windows[1].sketch;
-    expect(sketch.pieces.map((piece) => piece.labels)).toEqual([['STOR'], ['STOR']]);
+    expect(sketch.layers.map((layer) => [layer.name, layer.segmentId, layer.included])).toEqual([
+      ['Stor', 'g1', true],
+      ['Stor', 'g2', true],
+    ]);
     expect(sketch.overall).toEqual({ text: '200', missing: false });
     expect(sketch.leftHeight.text).toBe('250');
     expect(sketch.rightHeight.missing).toBe(true);
@@ -324,5 +327,22 @@ describe('zincir yönü etiketi (Teslim Revize B-f)', () => {
     expect(rows[0].rows[0].label).toBe('Stor 1 · Zincir Sol');
     const without = { ...a, chainSide: null };
     expect(windowMissing(win('w1', 0, [a], glass2))).toEqual(windowMissing(win('w1', 0, [without], glass2)));
+  });
+});
+
+describe('çizim modeli katmanları (Teslim C1)', () => {
+  it('tür, fon tarafı, cam, zincir yönü, tuval adı ve ölçüsü modele girer', () => {
+    const quote = buildOrderDocument(build(), 'quote');
+    const first = quote.rooms[0].windows[0].sketch.layers;
+    expect(first.map((layer) => [layer.type, layer.name, layer.measure])).toEqual([
+      ['tul', 'Tül', '276 × ?'],
+      ['fon', 'Fon', null],
+    ]);
+    expect(first[1].side).toBe('left');
+    const second = quote.rooms[0].windows[1].sketch.layers;
+    expect(second.map((layer) => [layer.segmentId, layer.chainSide, layer.measure])).toEqual([
+      ['g1', null, '100 × 150'],
+      ['g2', null, '100 × 150'],
+    ]);
   });
 });
