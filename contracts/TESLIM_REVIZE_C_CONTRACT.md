@@ -90,6 +90,45 @@ Emülatörde release APK (`38fb0e5`). **Geçti:** C1 (tuval aynı), C2 + C2-b (t
 - **C4-b.** Güneşliğin sık koyu çizgisi PDF ölçeğinde pencerenin tamamını griye boğuyor.
 - Sahibi önerisi (2026-10-21, karar bekliyor): güneşlik desensiz, tülün arkasında düz dolgu; iki tül yan yana (kapama/kanat) çizilsin. İkincisi perdeciye soruluyor (kanat mı, üst üste iki kat mı; kanatsa genişlik önerisi yarıya iner, fiyatı etkiler).
 
+## 7. C4 · Tül kanatları, güneşlik arkada, etiket sütunu (2026-10-21)
+
+**Sahibi kararları (2026-10-21, perdeci teyidi):**
+- **İki tül = ortadan açılan iki kanat.** Yan yana, pencereyi kaplayacak şekilde çizilir. Tül 1 solda, Tül 2 sağda (saklanan sıra; panel görünüm sırası ters olsa da çizim saklanan sıraya göre).
+- **Pencerede iki ya da daha çok tül varken ölçü pencereden gelmez.** Perdeci: "ölçüleri pencerenin durumuna göre elle gireyim." Genişlik de yükseklik de elle; boşsa nötr `?` (tül ölçüsü isteğe bağlı, eksik sayımına girmez, B kuralı aynı). Tek tül varken B-c kuralı aynen geçerli.
+- **Güneşlik desensiz, tülün arkasında:** düz dolgu, çizgi yok, tülden ÖNCE çizilir.
+- Tül ve güneşliği mekanik gibi kutu olarak çizmek: **hayır** (PM önerisi, sahibi kabul).
+
+**Yok:** migration (otomatik değer zaten `NULL` saklanıyor; ikinci tül eklenince ilk tülün boş alanı da artık `?` görünür, saklanan veri değişmez) · kanat genişliğinin ölçüye göre çizilmesi (kanatlar eşit) · tül adının "Sol Tül/Sağ Tül" olması (Tül 1 / Tül 2 kalır).
+
+**C4-a. Ön değer kuralı (veri katmanı).**
+- `effectiveWidth` ve `effectiveTulHeight` tülde pencerenin tül sayısını bilir: tül sayısı ≥ 2 ise yalnız katmanın kendi değeri (pencere ön değeri yok). Kural tek yardımcıda (örn. `tulUsesWindowDefaults(win)`); çağıranlar (panel çipi, tuval ölçüsü, fiyat önerisi, belge satırı, PricingModal "önerilen") kopyalamaz. Güneşlik ve rüstiğin ön değeri değişmez.
+- Panel çipi: iki tülde değer boşsa nötr `?`, soluk ön değer yok. Tuş takımı boş açılır.
+- Önerilen miktar: genişlik yoksa `null` (mevcut kural), "Önerilen hesaplanamıyor · Genişlik girilmemiş".
+
+**C4-b. Tül kanatları (çizim, `src/drawing/`).**
+- Tül sayısı `n ≥ 2`: gövde genişliği `n` eşit dilime bölünür, `i`inci tül `i`inci dilimde, tam yükseklik, seyrek desen (C-b) kendi dilimine kırpılı. Dilimler arasında kenar çizgisi (`panelEdge`, `EDGE_STROKE`) — kanatların birleştiği yer okunsun.
+- Her kanadın etiketi kendi diliminde, tül etiket hizasında (`tulLabelTop`), `productCanvasLabel` / `labelFits` kuralıyla (sığmazsa ad, o da sığmazsa yok). Tam genişlik etiket sütununa girmez.
+- `n = 1`: bugünkü gibi tam genişlik, etiket sütunda.
+- Dahil olmayan kanat C-e gibi soluk + kesikli, yalnız kendi dilimi.
+
+**C4-c. Güneşlik arkada, desensiz.**
+- Güneşlik çizgisi (`guneslikLine`, C2-b) kalkar; yerine opak düz dolgu `guneslikFill`. Değer: paletteki `pliseStripe` (`#E2E9E9`); SKIA_COLORS ve DOC_COLORS'ta aynı. PM emülatörde ölçer, görünmezse değeri değiştirir.
+- Çizim sırası: güneşlik → tül → mekanikler → fon → rüstik. Güneşliğin opaklığı `CURTAIN_OPACITY` değil tam (opak kumaş); tül yarı saydam olarak üstünde.
+- `guneslikLine` token'ı ve sık çizgi sabiti silinir (ölü kod kalmaz).
+
+**C4-d. Etiket sütunu mekanik kutuya binmez.**
+- Tam genişlik sütunu (tek tül + güneşlikler) yalnız **mekanik bitiş hizası ile gövde altı arasındaki boş şeride** yerleşir. Önce ad + ölçü; sütun şeride sığmıyorsa yalnız ad; o da sığmıyorsa sığmayan satırlar gösterilmez (şekil etiketlerinin mevcut kuralı: kesik ya da taşan yazı yok). Bilgi panelde ve belge satırlarında zaten var.
+- Aynı kural tuvalde ve PDF'te (ortak geometri); PDF ölçeğindeki etiket yüksekliğiyle hesaplanır.
+
+**Testler (zorunlu):**
+1. İki tül: `effectiveWidth`/`effectiveTulHeight` elle değer yoksa `null`; birini silince kalan tül yine pencereden alır. Tek tülde B-c testleri aynen geçer.
+2. İki tülde fiyat önerisi `null`, belge satırında genişlik `?` değil `—` (isteğe bağlı ölçü kuralı).
+3. Kanat dilimleri: 2 tülde iki eşit dilim, 3 tülde üç; desen çizgileri dilim dışına taşmaz; etiket kendi diliminde.
+4. Çizim sırası güneşlik → tül; güneşlikte çizgi yok.
+5. Etiket sütunu: 1 mekanik satırlı pencerede 4 etiket → hiçbir etiket mekanik kutunun alt kenarının üstüne çıkmaz; şerit dar ise önce ölçü düşer, sonra satır.
+
+**Emülatör (PM):** iki tül + iki güneşlik + jaluzi + stor: tuvalde Tül 1 sol yarıda, Tül 2 sağ yarıda, güneşlik çizgisiz arkada, hiçbir etiket jaluziyle çakışmıyor; teklif ve föy PDF'inde aynısı; iki tülün çipleri boş `?`; bir tülü silince kalan tül `364` önerilen değeri alıyor.
+
 ## 6. Açık sorular: dev karar VERMEZ
 (Dev buraya yazar.)
 
