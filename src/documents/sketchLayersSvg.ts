@@ -1,5 +1,6 @@
 import { toTurkishUpperCase } from '../lib/text';
 import {
+  type ChainShape,
   BOX_STROKE_DP,
   chainShape,
   CURTAIN_OPACITY,
@@ -22,11 +23,13 @@ import {
   LABEL_HEIGHT_DP,
   LABEL_TOP_OFFSET,
   labelFits,
+  labelLength,
   labelOrientation,
   type CanvasLabel,
   type LayerPlacement,
   rustikCenters,
 } from '../drawing/productLayerGeometry';
+import { panelLabelSpot } from '../drawing/labelPlacement';
 import { DOC_COLORS } from './documentColors';
 import { escapeHtml } from './escapeHtml';
 
@@ -163,7 +166,12 @@ export function layerChainSvg(placement: LayerPlacement, frame: LayerSvgFrame): 
  * (yatay / -90° dikey / gizli). Sığmayan ölçü `productCanvasLabel` ile zaten
  * düşmüştür; sığmayan ad yazılmaz.
  */
-export function layerLabelSvg(placement: LayerPlacement, label: CanvasLabel, frame: LayerSvgFrame): string {
+export function layerLabelSvg(
+  placement: LayerPlacement,
+  label: CanvasLabel,
+  frame: LayerSvgFrame,
+  chains: readonly ChainShape[] = []
+): string {
   const { originX, originY, scale: s } = frame;
   const X = (x: number) => r(originX + x * s);
   const Y = (y: number) => r(originY + y * s);
@@ -191,5 +199,7 @@ export function layerLabelSvg(placement: LayerPlacement, label: CanvasLabel, fra
     return attrs(` x="0" y="0" transform="translate(${X(cx)} ${Y(cy + FONT_DP * 0.35)}) rotate(-90)"`);
   }
   if (!labelFits(label.text, placement.labelWidth)) return '';
-  return attrs(` x="${X(placement.labelX + placement.labelWidth / 2)}" y="${Y(placement.labelTop + baselineOffset)}"`);
+  // Zincirle kesişen tül/güneşlik etiketi dilimi içinde kayar ya da alt satıra iner (E3).
+  const spot = panelLabelSpot(placement, labelLength(label.text), chains, { bottom: frame.bodyBottom });
+  return attrs(` x="${X(spot.cx)}" y="${Y(spot.top + baselineOffset)}"`);
 }

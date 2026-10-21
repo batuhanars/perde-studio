@@ -26,6 +26,7 @@ import { WindowOutline } from './WindowOutline';
 import { NoteMarker } from './NoteMarker';
 import { NOTE_MARKER_HIT_DP } from './noteMarkerGeometry';
 import { productNoteMarkerCenter, segmentNoteMarkerCenter } from './noteMarkerGeometry';
+import { chainObstacles } from '../../../drawing/labelPlacement';
 import { layerCanvasNames } from '../../../drawing/layerNames';
 import { productCanvasLabel, productCanvasMeasure, productLayerPlacements } from '../../../drawing/productLayerGeometry';
 import { ProductLayerLabels } from './ProductLayerLabels';
@@ -180,6 +181,8 @@ export function WindowFrame({
     })
   );
 
+  const chains = chainObstacles(layerPlacements, body);
+
   // Seçim çerçevesinin dp payı — oran × kutunun GERÇEK genişliği (`boxWidth`,
   // ölçekli, sabit değil), Kural 7'ye uygun.
   const selectionInset = {
@@ -235,7 +238,7 @@ export function WindowFrame({
           {/* RN katmanı — sayı, `?`, dokunma hedefi. `box-none`: boş alan
               dokunuşu geçirir, yalnız Pressable'lar yakalar. */}
           <View pointerEvents="box-none" style={{ position: 'absolute', inset: 0 }}>
-            <ProductLayerLabels placements={layerPlacements} labels={layerLabels} />
+            <ProductLayerLabels placements={layerPlacements} labels={layerLabels} body={body} />
 
             {win.widthSegments.map((segment, index) => {
               const range = segmentRanges[index];
@@ -314,7 +317,7 @@ export function WindowFrame({
               const layer = win.productLayers.find((candidate) => candidate.id === placement.id);
               if (layer === undefined || layer.note === null) return null;
               const label = layerLabels.get(placement.id)?.text ?? '';
-              const center = productNoteMarkerCenter(placement, label);
+              const center = productNoteMarkerCenter(placement, label, { chains, body });
               return (
                 <NoteMarker
                   key={`note-${placement.id}`}

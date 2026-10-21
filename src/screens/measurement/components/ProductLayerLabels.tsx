@@ -1,8 +1,9 @@
 import { View } from 'react-native';
 
 import { AppText } from '../../../components/ui/AppText';
+import { chainObstacles, panelLabelSpot } from '../../../drawing/labelPlacement';
 import { toTurkishUpperCase } from '../../../lib/text';
-import { CANVAS_LABEL_SEPARATOR, LABEL_HEIGHT_DP, LABEL_TOP_OFFSET, labelFits, labelOrientation, type CanvasLabel, type LayerPlacement } from '../../../drawing/productLayerGeometry';
+import { CANVAS_LABEL_SEPARATOR, LABEL_HEIGHT_DP, LABEL_TOP_OFFSET, labelFits, labelLength, labelOrientation, type BodyRect, type CanvasLabel, type LayerPlacement } from '../../../drawing/productLayerGeometry';
 
 interface ProductLayerLabelsProps {
   placements: readonly LayerPlacement[];
@@ -11,6 +12,8 @@ interface ProductLayerLabelsProps {
    * kendi ölçüsü (Küçük Tur T1). `text` sığma, yerleşim ve not işaretiyle ortak.
    */
   labels: ReadonlyMap<string, CanvasLabel>;
+  /** Zincirle kesişen tül/güneşlik etiketini kaydırmak için gövdenin alt kenarı (E3). */
+  body: Pick<BodyRect, 'bottom'>;
 }
 
 /** Etiket metni: ad `label` stilinde, ölçü kısmı aynı yazı tipinde ama `text-text-muted` (mevcut token). */
@@ -40,7 +43,8 @@ function LabelText({ label, className }: { label: CanvasLabel; className: string
  * BÜYÜK HARF, harf aralığı `.1em` — büyük harfe çevirmeyi `AppText`in `label`
  * varyantı Türkçe kuralıyla yapıyor.
  */
-export function ProductLayerLabels({ placements, labels }: ProductLayerLabelsProps) {
+export function ProductLayerLabels({ placements, labels, body }: ProductLayerLabelsProps) {
+  const chains = chainObstacles(placements, body);
   return (
     <>
       {placements.map((placement) => {
@@ -96,15 +100,18 @@ export function ProductLayerLabels({ placements, labels }: ProductLayerLabelsPro
         // Panel (tül, fon): etiket alanına (fonda etiket hizasındaki genişlik, §3i-E3/3)
         // yatay sığıyorsa gösterilir, sığmıyorsa gizli.
         if (!labelFits(label.text, placement.labelWidth)) return null;
+        // Tül/güneşlik etiketi zincirle kesişirse dilimi içinde kayar ya da alt satıra iner (E3).
+        const length = labelLength(label.text);
+        const spot = panelLabelSpot(placement, length, chains, body);
         return (
           <View
             key={placement.id}
             pointerEvents="none"
             style={{
               position: 'absolute',
-              left: placement.labelX,
-              top: placement.labelTop,
-              width: placement.labelWidth,
+              left: spot.cx - length / 2,
+              top: spot.top,
+              width: length,
               alignItems: 'center',
             }}
           >

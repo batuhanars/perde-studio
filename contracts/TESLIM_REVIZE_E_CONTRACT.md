@@ -36,3 +36,7 @@
 
 ## 4. Açık sorular: dev karar VERMEZ
 (Dev buraya yazar.)
+
+**E (dev) notlar:**
+- E1 kök neden: `NumericKeypad` yalnız `hint`/`max` verilen keypad kullanımlarında değer satırı ve not alanı için sabit yükseklik ayırıyordu (A1-d/e). Ölçü, kapora ve fiyat keypadlerinde başlık içeriğe göre uzuyordu: boş referansta 28 punto değer + iki satırlık açıklama (12,5 punto, satır aralığı 1,3), ilk tuşta 44 punto değer ve açıklama yok; iki durumun başlık yükseklik farkı PM ölçümündeki 9 px. Çözüm: başlık alanı HER kullanımda sabit (değer satırı 56 dp, not alanı 2 x 18 dp); ızgara başlıktan bağımsız aynı yerde. `reservesKeypadNote` kalktı. Bunun yan etkisi: hint/max vermeyen keypad kutuları da sabit not alanı kadar (36 dp) yüksek açılır; emülatörde göz atılmalı. Cihazda ölçmedim (dev emülatöre dokunmaz), kök neden kod + PM ölçümünden.
+- E3: kural `src/drawing/labelPlacement.ts` (`panelLabelSpot`); tuval etiketi, not işareti konumu ve PDF aynı fonksiyonu kullanır. Yalnız tül ve güneşlik etiketleri; fon etiketi değişmedi.

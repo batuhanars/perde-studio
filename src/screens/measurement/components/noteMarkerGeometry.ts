@@ -1,5 +1,8 @@
 import { CHIP_MIN_OUTER_WIDTH } from '../../../theme/windowWidth';
+import { panelLabelSpot } from '../../../drawing/labelPlacement';
+import type { ChainShape } from '../../../drawing/patternGeometry';
 import {
+  type BodyRect,
   LABEL_HEIGHT_DP,
   labelLength,
   LABEL_TOP_OFFSET,
@@ -19,6 +22,12 @@ const GAP = 2;
 export interface MarkerCenter {
   cx: number;
   cy: number;
+}
+
+/** Zincirden kaçınan etiket konumu için girdiler (E3); verilmezse etiket yerinde kalır. */
+export interface ChainAvoidance {
+  chains: readonly ChainShape[];
+  body: Pick<BodyRect, 'bottom'>;
 }
 
 /** Çizim koordinatlarında dikdörtgen: çakışma testi için. */
@@ -45,14 +54,15 @@ export function rectsOverlap(a: MarkerRect, b: MarkerRect): boolean {
  * genişliğinin ortasında (§3i-E3/3); mekanikte üst kenarın hemen altında,
  * dikey mekanik etiketi kutunun ortasında −90° döner.
  */
-export function labelRect(placement: LayerPlacement, label: string): MarkerRect | null {
+export function labelRect(placement: LayerPlacement, label: string, avoid?: ChainAvoidance): MarkerRect | null {
   const length = labelLength(label);
   const cx = placement.x + placement.width / 2;
 
   if (placement.shape === 'panel') {
     if (length > placement.labelWidth) return null;
-    const labelCx = placement.labelX + placement.labelWidth / 2;
-    return { left: labelCx - length / 2, top: placement.labelTop, right: labelCx + length / 2, bottom: placement.labelTop + LABEL_HEIGHT_DP };
+    // Zincirle kesişen tül/güneşlik etiketi kayabilir (E3): çizimle aynı fonksiyon.
+    const spot = avoid ? panelLabelSpot(placement, length, avoid.chains, avoid.body) : { cx: placement.labelX + placement.labelWidth / 2, top: placement.labelTop };
+    return { left: spot.cx - length / 2, top: spot.top, right: spot.cx + length / 2, bottom: spot.top + LABEL_HEIGHT_DP };
   }
 
   const orientation = labelOrientation(label, placement.width, placement.height);
@@ -77,9 +87,9 @@ export function labelRect(placement: LayerPlacement, label: string): MarkerRect 
  * - Tül (etiket altta): etiketin hemen ÜSTÜNDE.
  * - Etiket gösterilmiyorsa (`label` sığmadı) etiketin olacağı yerin hizası.
  */
-export function productNoteMarkerCenter(placement: LayerPlacement, label: string): MarkerCenter {
+export function productNoteMarkerCenter(placement: LayerPlacement, label: string, avoid?: ChainAvoidance): MarkerCenter {
   const cx = placement.x + placement.width / 2;
-  const rect = labelRect(placement, label);
+  const rect = labelRect(placement, label, avoid);
 
   if (placement.shape === 'panel' && (placement.type === 'tul' || placement.type === 'guneslik')) {
     // Etiket sütununun ilk satırında etiketin üstü (bugünkü kural); sonraki
@@ -93,7 +103,7 @@ export function productNoteMarkerCenter(placement: LayerPlacement, label: string
         ? { cx: rect.right + GAP + RADIUS, cy }
         : { cx: rect.left - GAP - RADIUS, cy };
     }
-    return { cx, cy: placement.labelTop - GAP - RADIUS };
+    return { cx, cy: (rect?.top ?? placement.labelTop) - GAP - RADIUS };
   }
 
   if (placement.shape === 'panel') {
