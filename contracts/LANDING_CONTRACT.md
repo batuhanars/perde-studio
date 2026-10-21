@@ -55,3 +55,8 @@ Tarayıcıda (Chrome) 360 / 768 / 1440 genişlikte: yatay kaydırma yok (ölçü
 - **Giriş bölümü (hero):** başlığın üstünde ya da yanında simge logo büyük bir marka öğesi olarak yer alabilir (uygulamanın açılış ekranındaki logo); dev düzeni önerir, tek görsel tekrar abartılmaz.
 - **Referanslar bölümü** (Gizlilik bandından önce): başlık **"Referanslar"**, alt başlık **"Perde Studio'yu kullanan dükkânlar"**. Altında dükkân kartları listesi; veri `site.config.mjs` içinde dizi (`references: [{ name, city, logo }]`). İlk kayıt: `{ name: 'Diamond Perde Tasarım', city: 'Uşak', logo: null }`. Logo yoksa kart adı yazıyla gösterir (baş harfli yuvarlak rozet + ad + şehir); logo gelince yalnız `logo` alanı dolar. Tek kartla da dengeli durur (ortalı ya da sola dayalı, boş ızgara görünmez).
 - `og.png` ve favicon değişmez.
+
+### L2b · Logo oranı (sahibi, 2026-10-21: "yazılı logo küçük, rozet büyük olsun, orantısız")
+PM ölçümü (`ee6b33b`, 1440 px): `logo.png` 56×56 ama rozet dosyada şeffaf boşlukla ~%77'si kadar çiziliyor; `wordmark.png` 147×56 kutuyu tam dolduruyor → rozet yazıdan küçük görünüyor.
+- Üst çubukta rozet için `contracts/landing/img/logo-badge.png` (boşluğu kırpılmış, 256 px kare) kullanılır; `public/logo.png` (og/favicon kaynağı) değişmez.
+- Rozet: ≥768 px'te **72 px**, telefonda **56 px**. Yazılı logo yüksekliği rozetin **~%55'i** (≥768: ~40 px, telefon: ~31 px), dikeyde ortalı; aradaki boşluk ~12 px.
