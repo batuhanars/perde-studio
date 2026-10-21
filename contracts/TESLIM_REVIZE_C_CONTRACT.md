@@ -120,6 +120,8 @@ Emülatörde release APK (`38fb0e5`). **Geçti:** C1 (tuval aynı), C2 + C2-b (t
 - Tam genişlik sütunu (tek tül + güneşlikler) yalnız **mekanik bitiş hizası ile gövde altı arasındaki boş şeride** yerleşir. Önce ad + ölçü; sütun şeride sığmıyorsa yalnız ad; o da sığmıyorsa sığmayan satırlar gösterilmez (şekil etiketlerinin mevcut kuralı: kesik ya da taşan yazı yok). Bilgi panelde ve belge satırlarında zaten var.
 - Aynı kural tuvalde ve PDF'te (ortak geometri); PDF ölçeğindeki etiket yüksekliğiyle hesaplanır.
 
+**C4-e. Zincir en üstte (sahibi, 2026-10-21).** Alt alta iki mekanik satırında üstteki kutunun zinciri alttaki kutunun altında kalıyor (her kutu kendi zinciriyle çiziliyor). Zincirler kutulardan ayrılır, rüstik noktaları gibi ayrı bir geçişte çizilir: sıra güneşlik → tül → mekanik kutular → fon → **zincirler** → rüstik. Uzunluk ve konum C-d ile aynı; dahil olmayanın zinciri soluk kalır. Tuval ve PDF aynı sıra. Test: iki mekanik satırlı pencerede zincir çizimi bütün kutulardan sonra gelir (çizim listesi sırası).
+
 **Testler (zorunlu):**
 1. İki tül: `effectiveWidth`/`effectiveTulHeight` elle değer yoksa `null`; birini silince kalan tül yine pencereden alır. Tek tülde B-c testleri aynen geçer.
 2. İki tülde fiyat önerisi `null`, belge satırında genişlik `?` değil `—` (isteğe bağlı ölçü kuralı).
