@@ -30,6 +30,7 @@
     },
     "plugins": [
       "expo-font",
+      "./plugins/withReleaseSigning",
       "expo-router",
       [
         "expo-image-picker",
