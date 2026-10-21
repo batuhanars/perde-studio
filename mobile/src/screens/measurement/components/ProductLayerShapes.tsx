@@ -7,6 +7,9 @@ import {
   CURTAIN_OPACITY,
   DIAGONAL_STRIPE_WIDTH_DP,
   EDGE_STROKE_DP,
+  FON_EDGE_STROKE_DP,
+  FON_FOLD_OPACITY,
+  FON_OPACITY,
   EXCLUDED_DASH_DP,
   EXCLUDED_GAP_DP,
   EXCLUDED_OPACITY,
@@ -188,16 +191,18 @@ function FonShape({ placement }: { placement: LayerPlacement }) {
   // Dolgu + tarama + kenar tek grup, tek opaklık (§3i-E3/2); rüstik noktaları dışarıda, tam opak.
   return (
     <Group opacity={placement.included ? 1 : EXCLUDED_OPACITY}>
-      <Group opacity={CURTAIN_OPACITY}>
+      <Group opacity={FON_OPACITY}>
         <Group clip={path}>
-          <Rect x={placement.x} y={placement.y} width={placement.width} height={placement.height} color={SKIA_COLORS.fonBase} />
+          <Rect x={placement.x} y={placement.y} width={placement.width} height={placement.height} color={SKIA_COLORS.fonFill} />
         </Group>
         {/* Kıvrım çizgileri (C-c): dış kenar ile iç Bézier kenar arasında, iç kenara uyumlu eğriler. */}
-        {folds.map((foldPath, index) => (
-          <Path key={index} path={foldPath} color={SKIA_COLORS.fonStripe} style="stroke" strokeWidth={EDGE_STROKE} />
-        ))}
-        {/* Panelin kenarı — tasarımda fon panelinin gövdeye bakan yanında `1px #C6D0D1` çizgi var. */}
-        <Path path={path} color={SKIA_COLORS.panelEdge} style="stroke" strokeWidth={EDGE_STROKE}>
+        <Group opacity={FON_FOLD_OPACITY}>
+          {folds.map((foldPath, index) => (
+            <Path key={index} path={foldPath} color={SKIA_COLORS.fonEdge} style="stroke" strokeWidth={EDGE_STROKE} />
+          ))}
+        </Group>
+        {/* Panelin kenarı (Teslim F1): fon rozetinin koyu rengi, 1,5 kat kalın. */}
+        <Path path={path} color={SKIA_COLORS.fonEdge} style="stroke" strokeWidth={FON_EDGE_STROKE_DP}>
           {excludedDash(placement.included)}
         </Path>
       </Group>

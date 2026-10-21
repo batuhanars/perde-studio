@@ -25,8 +25,9 @@ export const DOC_COLORS = {
   sketchBody: '#FCFDFD',
   glassFill: '#F1F4F4',
   /** Pencere çizimi katman renkleri (C3): `SKIA_COLORS` ile BİREBİR aynı değerler (tuvalle bire bir). */
-  fonBase: '#F2F5F5',
-  fonStripe: '#E4EAEA',
+  /** Fon (Teslim F1): `tailwind.config.js` `fon.bg` / `fon.fg`, `SKIA_COLORS.fonFill/fonEdge` ile BİREBİR. */
+  fonFill: '#EEF0F9',
+  fonEdge: '#3E4A8A',
   panelEdge: '#C6D0D1',
   plainFill: '#F6F8F8',
   storBorder: '#16304E',

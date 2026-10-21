@@ -134,6 +134,12 @@ export const BOX_STROKE_DP = 2;
 export const EDGE_STROKE_DP = 1;
 /** Tül ve fonun opaklığı (§3g-2/4, §3i-E3/2): tek sabit, iki katman. */
 export const CURTAIN_OPACITY = 0.5;
+/** Fon (Teslim F1): rozet renkleriyle belirgin; mekanik kutuların üstünde çizildiği için tülden daha opak. */
+export const FON_OPACITY = 0.75;
+/** Fon kıvrım çizgilerinin opaklığı (fon grubunun içinde, ayrıca). */
+export const FON_FOLD_OPACITY = 0.45;
+/** Fon dış hattı: `EDGE_STROKE_DP` × 1,5. */
+export const FON_EDGE_STROKE_DP = EDGE_STROKE_DP * 1.5;
 /** 45° tarama periyodu ve şerit kalınlığı (tasarım satır 205: 7px/7px). */
 export const DIAGONAL_STRIPE_PERIOD_DP = 14;
 export const DIAGONAL_STRIPE_WIDTH_DP = 7;

@@ -1,4 +1,6 @@
 import type { SketchLayer, WindowSketch } from '../domain/document';
+import { FON_EDGE_STROKE_DP, FON_FOLD_OPACITY, FON_OPACITY } from '../drawing/patternGeometry';
+import { SKIA_COLORS } from '../theme/skiaColors';
 import { DOC_COLORS } from './documentColors';
 import { windowSketchSvg } from './windowSketch';
 
@@ -179,7 +181,7 @@ describe('windowSketchSvg katmanları (Teslim C3)', () => {
     const svg = windowSketchSvg(sketch({ layers: allLayers }));
     expect(svg).toContain(DOC_COLORS.tulLine);
     expect(svg).toContain(DOC_COLORS.guneslikFill);
-    expect(svg).toContain(DOC_COLORS.fonStripe);
+    expect(svg).toContain(DOC_COLORS.fonEdge);
     expect(svg).toContain('clip-path=');
     const rustik = svg.split('data-layer="rustik"')[1] ?? '';
     expect(rustik.match(/<circle/g)).toHaveLength(2);
@@ -268,5 +270,40 @@ describe('windowSketchSvg katmanları (Teslim C3)', () => {
 
   it('tüm katmanlı pencere viewBox dışına taşmaz', () => {
     expect(overflows(windowSketchSvg(sketch({ layers: allLayers })))).toEqual([]);
+  });
+});
+
+describe('fon rozet renkleriyle (Teslim F1)', () => {
+  const fonLayer: SketchLayer = { ...layer('stor', null), id: 'fon-1', type: 'fon', name: 'Fon', side: 'left', width: 80 };
+  const tulLayer: SketchLayer = { ...layer('stor', null), id: 'tul-1', type: 'tul', name: 'Tül' };
+
+  it('fon grubu fon.bg dolgu, fon.fg kenar ve FON_OPACITY taşır', () => {
+    const svg = windowSketchSvg(sketch({ layers: [fonLayer] }));
+    const group = svg.split('data-layer="fon"')[1] ?? '';
+    expect(group).toContain(`<g opacity="${FON_OPACITY}">`);
+    expect(group).toContain(`fill="${DOC_COLORS.fonFill}"`);
+    expect(group).toContain(`stroke="${DOC_COLORS.fonEdge}"`);
+    expect(group).toContain(`stroke-opacity="${FON_FOLD_OPACITY}"`);
+    expect(FON_EDGE_STROKE_DP).toBe(1.5);
+  });
+
+  it('tül değişmedi: CURTAIN_OPACITY 0.5, fon rengi yok', () => {
+    const svg = windowSketchSvg(sketch({ layers: [tulLayer] }));
+    const group = svg.split('data-layer="tul"')[1] ?? '';
+    expect(group).toContain('<g opacity="0.5">');
+    expect(group).not.toContain(DOC_COLORS.fonFill);
+  });
+});
+
+describe('fon renkleri tailwind token bagli (Teslim F1)', () => {
+  // eslint-disable-next-line @typescript-eslint/no-require-imports
+  const tailwind = require('../../tailwind.config.js') as { theme: { extend: { colors: { fon: { bg: string; fg: string } } } } };
+  const fon = tailwind.theme.extend.colors.fon;
+
+  it('DOC_COLORS ve SKIA_COLORS fon.bg / fon.fg ile aynı', () => {
+    expect(DOC_COLORS.fonFill.toLowerCase()).toBe(fon.bg.toLowerCase());
+    expect(DOC_COLORS.fonEdge.toLowerCase()).toBe(fon.fg.toLowerCase());
+    expect(SKIA_COLORS.fonFill).toBe(DOC_COLORS.fonFill);
+    expect(SKIA_COLORS.fonEdge).toBe(DOC_COLORS.fonEdge);
   });
 });

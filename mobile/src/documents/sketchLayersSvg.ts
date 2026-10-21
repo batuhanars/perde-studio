@@ -6,6 +6,9 @@ import {
   CURTAIN_OPACITY,
   DIAGONAL_STRIPE_WIDTH_DP,
   EDGE_STROKE_DP,
+  FON_EDGE_STROKE_DP,
+  FON_FOLD_OPACITY,
+  FON_OPACITY,
   EXCLUDED_DASH_DP,
   EXCLUDED_GAP_DP,
   EXCLUDED_OPACITY,
@@ -116,10 +119,10 @@ export function layerShapeSvg(placement: LayerPlacement, frame: LayerSvgFrame): 
       .join('');
     return layerGroup(
       placement,
-      `<g opacity="${CURTAIN_OPACITY}">` +
-        `<path d="${outline}" fill="${DOC_COLORS.fonBase}"/>` +
-        `<path d="${folds}" fill="none" stroke="${DOC_COLORS.fonStripe}" stroke-width="${L(edge)}"/>` +
-        `<path d="${outline}" fill="none" stroke="${DOC_COLORS.panelEdge}" stroke-width="${L(edge)}"${dash}/>` +
+      `<g opacity="${FON_OPACITY}">` +
+        `<path d="${outline}" fill="${DOC_COLORS.fonFill}"/>` +
+        `<path d="${folds}" fill="none" stroke="${DOC_COLORS.fonEdge}" stroke-opacity="${FON_FOLD_OPACITY}" stroke-width="${L(edge)}"/>` +
+        `<path d="${outline}" fill="none" stroke="${DOC_COLORS.fonEdge}" stroke-width="${L(FON_EDGE_STROKE_DP)}"${dash}/>` +
         `</g>`
     );
   }
@@ -184,7 +187,7 @@ export function layerLabelSvg(
       : `<tspan fill="${DOC_COLORS.muted}">${escapeHtml(`${CANVAS_LABEL_SEPARATOR}${label.measure}`)}</tspan>`);
   const attrs = (extra: string) =>
     `<text data-label="${placement.type}" font-family="${frame.fontFamily}" font-size="${r(FONT_DP * s)}" font-weight="700" ` +
-    `letter-spacing="0.1em" fill="${DOC_COLORS.secondary}" text-anchor="middle"${extra}>${content}</text>`;
+    `letter-spacing="0.1em" fill="${placement.type === 'fon' ? DOC_COLORS.fonEdge : DOC_COLORS.secondary}" text-anchor="middle"${extra}>${content}</text>`;
   // Taban çizgisi: satır ortası + yazı boyunun ~%35'i.
   const baselineOffset = LABEL_HEIGHT_DP / 2 + FONT_DP * 0.35;
 

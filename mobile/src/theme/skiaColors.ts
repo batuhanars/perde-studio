@@ -20,9 +20,9 @@ export const SKIA_COLORS = {
    * Ürün katmanı renkleri (G6, contract §7i). Hepsi tasarımın kendi
    * değerlerinden (`Perde Olcu Ekrani.dc.html` satır 134-141, 205-207).
    */
-  /** Fon panelinin taban ve şerit tonları (satır 134: 90° tarama). */
-  fonBase: '#F2F5F5',
-  fonStripe: '#E4EAEA',
+  /** Fon (Teslim F1): FON rozetinin rengi, `tailwind.config.js` `fon.bg` / `fon.fg` ile BİREBİR (testle bağlı). `DOC_COLORS.fonFill/fonEdge` ile aynı. */
+  fonFill: '#EEF0F9',
+  fonEdge: '#3E4A8A',
   /** Fon panelinin yan kenarı (satır 134: `1px #C6D0D1`). */
   panelEdge: '#C6D0D1',
   /** Tül deseni (Teslim C2 C-b): seyrek ve açık çizgi, `panelEdge` ile aynı değer. `DOC_COLORS.tulLine` ile BİREBİR. */
