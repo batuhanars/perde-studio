@@ -17,6 +17,8 @@ interface ProductPickerProps {
   onAddGuneslik: () => void;
   onAddRustik: () => void;
   onAddFon: (side: CurtainSide) => void;
+  /** "Sol + Sağ" (Teslim G2): iki fon tek eylemle. */
+  onAddFonPair: () => void;
   onAddMechanical: (type: MechanicalProductType) => void;
   /** "Boş camların hepsine" açıkken (§3j/3): o türden mekaniği olmayan her cama birer mekanik. */
   onAddMechanicalToEmptyGlasses: (type: MechanicalProductType) => void;
@@ -33,7 +35,7 @@ const SIDE_LABELS: Record<CurtainSide, string> = { left: 'Sol', right: 'Sağ' };
  * | Tül | Pencere başına sınır yok, her seferinde eklenir (B-b). |
  * | Rüstik | Pencerede rüstik varsa pasif; yoksa ekler (B-d). |
  * | Güneşlik | Pencere başına sınır yok, doğrudan eklenir (Fiyat contract F8). |
- * | Fon | Önce Sol / Sağ sorulur. Dolu taraf pasif, iki taraf da doluysa "Fon" pasif. |
+ * | Fon | Önce Sol / Sağ / Sol + Sağ sorulur (ikisi birden yalnız iki taraf da boşken). Dolu taraf pasif, iki taraf da doluysa "Fon" pasif. |
  * | Stor / Jaluzi / Plise | Doğrudan sona eklenir. |
  *
  * Pasiflik yalnız arayüzün kolaylığı: kural store'da da korunuyor (dolu
@@ -48,6 +50,7 @@ export function ProductPicker({
   onAddGuneslik,
   onAddRustik,
   onAddFon,
+  onAddFonPair,
   onAddMechanical,
   onAddMechanicalToEmptyGlasses,
 }: ProductPickerProps) {
@@ -99,6 +102,12 @@ export function ProductPicker({
     handleClose();
   }
 
+  function handlePairPress() {
+    if (fonSides.length < 2) return;
+    onAddFonPair();
+    handleClose();
+  }
+
   return (
     <Modal visible={visible} transparent animationType="fade" onRequestClose={handleClose}>
       <View className="flex-1 items-center justify-center bg-black/40">
@@ -131,23 +140,28 @@ export function ProductPicker({
                 <ToggleSwitch on={bulkOn} />
               </Pressable>
             )}
-            {choosingFonSide
-              ? (['left', 'right'] as const).map((side) => (
+            {choosingFonSide ? (
+              <>
+                {(['left', 'right'] as const).map((side) => (
                   <ChoiceButton
                     key={side}
                     label={SIDE_LABELS[side]}
                     disabled={!fonSides.includes(side)}
                     onPress={() => handleSidePress(side)}
                   />
-                ))
-              : PRODUCT_TYPES.map((definition) => (
+                ))}
+                <ChoiceButton label="Sol + Sağ" disabled={fonSides.length < 2} onPress={handlePairPress} />
+              </>
+            ) : (
+              PRODUCT_TYPES.map((definition) => (
                   <ChoiceButton
                     key={definition.type}
                     label={definition.label}
                     disabled={isDisabled(definition.type)}
                     onPress={() => handleTypePress(definition.type)}
                   />
-                ))}
+                ))
+            )}
           </View>
         </View>
       </View>

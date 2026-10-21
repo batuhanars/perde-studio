@@ -48,6 +48,7 @@ export function PropertiesPanel() {
   const addGuneslik = useMeasurementStore((state) => state.addGuneslik);
   const addRustik = useMeasurementStore((state) => state.addRustik);
   const addFon = useMeasurementStore((state) => state.addFon);
+  const addFonPair = useMeasurementStore((state) => state.addFonPair);
   const addMechanical = useMeasurementStore((state) => state.addMechanical);
   const addMechanicalToEmptyGlasses = useMeasurementStore((state) => state.addMechanicalToEmptyGlasses);
   const setMechanicalSegment = useMeasurementStore((state) => state.setMechanicalSegment);
@@ -199,6 +200,7 @@ export function PropertiesPanel() {
           onAddGuneslik={() => addGuneslik(selectedWindow.id)}
           onAddRustik={() => addRustik(selectedWindow.id)}
           onAddFon={(side) => addFon(selectedWindow.id, side)}
+          onAddFonPair={() => addFonPair(selectedWindow.id)}
           onAddMechanical={(type) => addMechanical(selectedWindow.id, type)}
           onAddMechanicalToEmptyGlasses={(type) => addMechanicalToEmptyGlasses(selectedWindow.id, type)}
         />

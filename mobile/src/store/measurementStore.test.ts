@@ -928,6 +928,31 @@ describe('measurementStore', () => {
     expect(fons[0]).toMatchObject({ side: 'left', width: null, height: null });
   });
 
+  it('addFonPair (G2): Sol + Sağ tek geri alma adımıyla eklenir; dolu taraf varsa yalnız boş taraf; ikisi doluysa yok sayılır', () => {
+    const { addRoom, addWindow, addFonPair, addFon, undo } = useMeasurementStore.getState();
+
+    const roomId = addRoom()!;
+    addWindow(BASE_BOX_DP);
+    const winId = useMeasurementStore.getState().rooms[0].windows[0].id;
+    const layers = () => useMeasurementStore.getState().rooms[0].windows[0].productLayers;
+    const depth = () => useMeasurementStore.getState().historyByRoom[roomId].past.length;
+
+    const before = depth();
+    addFonPair(winId);
+    expect(layers().map((layer) => (layer.type === 'fon' ? layer.side : layer.type))).toEqual(['left', 'right']);
+    expect(depth()).toBe(before + 1);
+
+    addFonPair(winId); // ikisi dolu
+    expect(depth()).toBe(before + 1);
+
+    undo();
+    expect(layers()).toHaveLength(0);
+
+    addFon(winId, 'left');
+    addFonPair(winId);
+    expect(layers().map((layer) => (layer.type === 'fon' ? layer.side : layer.type))).toEqual(['left', 'right']);
+  });
+
   it('addMechanical sona eklenir, eklenme sırası korunur', () => {
     const { addTul, addRoom, addWindow, addMechanical } = useMeasurementStore.getState();
 

@@ -95,6 +95,7 @@ describe('kilitliyken store koruması (L-b)', () => {
     ['parça sil', () => ms().removeSegment(win().id, win().widthSegments[0].id)],
     ['ürün ekle (tül)', () => ms().addTul(win().id)],
     ['ürün ekle (fon)', () => ms().addFon(win().id, 'left')],
+    ['ürün ekle (fon sol + sağ)', () => ms().addFonPair(win().id)],
     ['mekanik ekle', () => ms().addMechanical(win().id, 'stor')],
     ['kumaş seç', () => ms().setLayerFabric(win().id, win().productLayers[0].id, fabricId)],
     ['miktar elle', () => ms().setLayerQuantity(win().id, win().productLayers[0].id, 12)],

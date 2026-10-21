@@ -249,6 +249,11 @@ export interface MeasurementStore {
    */
   addFon: (windowId: string, side: CurtainSide) => void;
   /**
+   * "Sol + Sağ" (Teslim G2): pencerede boş olan fon taraflarını (Sol, sonra Sağ)
+   * TEK eylemle ekler; tek geri alma adımı. İki taraf da doluysa yok sayılır.
+   */
+  addFonPair: (windowId: string) => void;
+  /**
    * Pencereye güneşlik ekler (Fiyat contract F8): tül gibi ama pencere başına
    * sınır yok. Ölçüsüz doğar; önerilen miktar hesaplanabiliyorsa (pencere
    * toplamı ve pay biliniyorsa) miktar da aynı adımda yazılır.

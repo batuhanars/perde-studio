@@ -47,6 +47,7 @@ export function createProductActions({ set, mutate }: StoreContext): Pick<
   MeasurementStore,
   | 'addTul'
   | 'addFon'
+  | 'addFonPair'
   | 'addGuneslik'
   | 'addRustik'
   | 'setLayerFabric'
@@ -79,6 +80,17 @@ export function createProductActions({ set, mutate }: StoreContext): Pick<
           updateWindowProductLayers(rooms, windowId, (layers) =>
             availableFonSides(layers).includes(side) ? [...layers, createFon(side)] : layers
           )
+        ),
+      })),
+
+    // "Sol + Sağ" (Teslim G2): boş olan tarafların fonu TEK mutate'te eklenir (tek geri alma adımı).
+    addFonPair: (windowId) =>
+      mutate((state) => ({
+        orders: updateSelectedOrderRooms(state.orders, state.selectedOrderId, (rooms) =>
+          updateWindowProductLayers(rooms, windowId, (layers) => {
+            const sides = availableFonSides(layers);
+            return sides.length === 0 ? layers : [...layers, ...(['left', 'right'] as const).filter((side) => sides.includes(side)).map(createFon)];
+          })
         ),
       })),
 
