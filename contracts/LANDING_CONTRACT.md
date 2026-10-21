@@ -76,3 +76,6 @@ PM emülatörde (`com.perdestudio.app`, 2560×1600) örnek veriyle aldı: firma 
 - Sahibi: görsellerde gerçek dükkân adı + gerçekçi müşteri adı "başkalarının verisini paylaşıyor" izlenimi verebilir. **Görseller yeniden alındı** (F1 fon görünümüyle): firma "Örnek Perde Atölyesi", müşteri "Örnek Müşteri", adres "Örnek Mah. Uşak". Aynı dosya adları, `contracts/landing/img/shots/` → `landing/public/shots/` üzerine yazılır. L3'teki "Diamond Perde Tasarım" görsel notu geçersiz; Diamond yalnız Referanslar'da.
 - "Ekranlardan" bölümünün altına küçük, soluk not: **"Görsellerdeki bilgiler örnektir."**
 - Referans kartı: `references[0].logo` → `contracts/landing/img/diamond-perde-tasarim.png` (sahibinin PDF'inden, şeffaf, 512 px, siyah) `landing/public/references/` altına. Logo kartta ~72–88 px kare, ad ve şehir yanında kalır. Logo siyah; lacivert sayfa bandına değil beyaz karta oturur.
+
+### 5c. PM doğrulaması L4 (2026-10-21, Chrome, `a988249`)
+Bütün görseller yükleniyor (0 hatalı), yeni görüntülerde "Örnek Perde Atölyesi / Örnek Müşteri"; sayfada "Diamond" yalnız Referanslar'da (1 geçiş); "Görsellerdeki bilgiler örnektir." notu var; Diamond logosu kartta. 360/768/1440 taşma yok. Yayın: sahibi Cloudflare Pages + nameserver.
