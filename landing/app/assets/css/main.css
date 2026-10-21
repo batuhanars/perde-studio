@@ -92,10 +92,13 @@ section.block.alt { background: #fff; border-top: 1px solid var(--line); border-
 
 /* Referanslar */
 .refs-sub { margin: -1.25rem 0 1.75rem; color: var(--text-secondary); font-size: 1.1rem; }
-.refs { list-style: none; margin: 0; padding: 0; display: grid; gap: 1rem; grid-template-columns: repeat(auto-fill, minmax(min(100%, 17rem), 20rem)); }
+.refs { list-style: none; margin: 0; padding: 0; display: flex; flex-wrap: wrap; gap: 1.5rem 2rem; align-items: center; }
+.refs > .ref { flex: 0 1 20rem; }
 .ref { display: flex; align-items: center; gap: 1rem; background: #fff; border: 1px solid var(--line); border-radius: 0.75rem; padding: 1rem 1.25rem; min-width: 0; }
 .ref-mark { flex: none; width: 3.25rem; height: 3.25rem; border-radius: 50%; background: var(--primary); color: #fff; display: grid; place-items: center; font-family: var(--font-head); font-weight: 700; font-size: 1.4rem; }
-.ref-logo { flex: none; width: 4.5rem; height: 4.5rem; object-fit: contain; }
+.ref-only { display: flex; }
+.ref-logo { width: 6rem; height: 6rem; object-fit: contain; }
+@media (min-width: 768px) { .ref-logo { width: 7.5rem; height: 7.5rem; } }
 .ref-text { min-width: 0; }
 .ref-name { margin: 0; font-family: var(--font-head); font-weight: 700; font-size: 1.2rem; color: var(--primary); line-height: 1.2; }
 .ref-city { margin: 0.15rem 0 0; color: var(--text-muted); font-size: 0.95rem; }

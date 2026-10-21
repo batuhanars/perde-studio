@@ -104,13 +104,15 @@ const hero = shots[0]
         <h2>Referanslar</h2>
         <p class="refs-sub">Perde Studio'yu kullanan dükkânlar</p>
         <ul class="refs">
-          <li v-for="r in site.references" :key="r.name" class="ref">
-            <img v-if="r.logo" class="ref-logo" :src="r.logo" :alt="r.name" />
-            <span v-else class="ref-mark" aria-hidden="true">{{ r.name.charAt(0) }}</span>
-            <div class="ref-text">
-              <p class="ref-name">{{ r.name }}</p>
-              <p class="ref-city">{{ r.city }}</p>
-            </div>
+          <li v-for="r in site.references" :key="r.name" :class="r.logo ? 'ref-only' : 'ref'">
+            <img v-if="r.logo" class="ref-logo" :src="r.logo" :alt="`${r.name}, ${r.city}`" width="120" height="120" />
+            <template v-else>
+              <span class="ref-mark" aria-hidden="true">{{ r.name.charAt(0) }}</span>
+              <div class="ref-text">
+                <p class="ref-name">{{ r.name }}</p>
+                <p class="ref-city">{{ r.city }}</p>
+              </div>
+            </template>
           </li>
         </ul>
       </div>
