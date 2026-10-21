@@ -44,7 +44,7 @@ h1, h2, h3 { font-family: var(--font-head); font-weight: 700; line-height: 1.15;
 .shot { margin: 0; min-width: 0; }
 .shot .frame { aspect-ratio: 16 / 10; width: 100%; border-radius: 0.9rem; border: 1px solid var(--line); background-color: var(--surface-alt); display: grid; place-items: center; color: var(--text-muted); font-size: 0.95rem; box-shadow: 0 10px 30px rgba(22, 48, 78, 0.12); overflow: hidden;
   background-image: repeating-linear-gradient(0deg, transparent 0 23px, var(--line) 23px 24px), repeating-linear-gradient(90deg, transparent 0 23px, var(--line) 23px 24px); }
-.shot .frame img { width: 100%; height: 100%; object-fit: cover; }
+.shot .frame img { width: 100%; height: 100%; object-fit: contain; background: #fff; }
 .shot .frame span { background: var(--surface); padding: 0.25rem 0.75rem; border-radius: 0.4rem; }
 .shot figcaption { margin-top: 0.6rem; color: var(--text-muted); font-size: 0.95rem; }
 
@@ -67,7 +67,7 @@ section.block.alt { background: #fff; border-top: 1px solid var(--line); border-
 .card p { margin: 0; color: var(--text-secondary); }
 .card code { font-family: var(--font-head); font-weight: 700; color: #8a5606; }
 
-.shots { display: grid; gap: 1.5rem; }
+.shots { display: grid; gap: 1.5rem; align-items: start; }
 @media (min-width: 700px) { .shots { grid-template-columns: repeat(2, 1fr); } }
 
 /* Gizlilik bandi */

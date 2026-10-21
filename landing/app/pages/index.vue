@@ -14,11 +14,12 @@ const steps = [
 ]
 
 const shots = [
-  { src: '', alt: 'Ölçü ekranı', caption: 'Ölçü ekranı' },
-  { src: '', alt: 'Sipariş özeti', caption: 'Sipariş özeti' },
-  { src: '', alt: 'Teklif PDF’i', caption: 'Teklif PDF’i' },
-  { src: '', alt: 'Sözleşme ve imza', caption: 'Sözleşme ve imza' },
+  { src: '/shots/olcu.webp', w: 1600, h: 1000, alt: 'Ölçü ekranı: pencere girdiğiniz ölçüyle çizilir.' },
+  { src: '/shots/ozet.webp', w: 1600, h: 1000, alt: 'Sipariş özeti: iskonto, kapora ve kalan tek bakışta.' },
+  { src: '/shots/teklif.webp', w: 1100, h: 1113, alt: 'Müşteri teklifi: çizimiyle birlikte PDF.' },
+  { src: '/shots/sozlesme.webp', w: 1600, h: 1000, alt: 'Sözleşme: müşteri ve satıcı tablette imzalar.' },
 ]
+const hero = shots[0]
 </script>
 
 <template>
@@ -34,7 +35,9 @@ const shots = [
           <span class="badge">Yakında Google Play'de</span>
         </div>
         <figure class="shot">
-          <div class="frame" role="img" aria-label="Perde Studio ölçü ekranı"><span>Ölçü ekranı</span></div>
+          <div class="frame">
+            <img :src="hero.src" :width="hero.w" :height="hero.h" :alt="hero.alt" fetchpriority="high" />
+          </div>
         </figure>
       </div>
     </section>
@@ -85,12 +88,11 @@ const shots = [
       <div class="wrap">
         <h2>Ekranlardan</h2>
         <div class="shots">
-          <figure v-for="s in shots" :key="s.caption" class="shot">
-            <div class="frame">
-              <img v-if="s.src" :src="s.src" :alt="s.alt" />
-              <span v-else role="img" :aria-label="s.alt">{{ s.alt }}</span>
+          <figure v-for="s in shots" :key="s.src" class="shot">
+            <div class="frame" :style="{ aspectRatio: s.w + ' / ' + s.h }">
+              <img :src="s.src" :width="s.w" :height="s.h" :alt="s.alt" loading="lazy" />
             </div>
-            <figcaption>{{ s.caption }}</figcaption>
+            <figcaption>{{ s.alt }}</figcaption>
           </figure>
         </div>
       </div>
