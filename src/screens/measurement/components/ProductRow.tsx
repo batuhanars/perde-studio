@@ -88,6 +88,8 @@ export function ProductRow({ layer, label, editingAxis, onSelectSize, sizes, onO
   return (
     <View className="gap-1 rounded-[10px] border border-row-border bg-row-bg py-1.5 pl-2.5 pr-1.5">
       <View className="flex-row items-center gap-2" style={{ minHeight: TOUCH.rowMin - 12 }}>
+        {/* Etiket + rozet + konum: sığmayan öğe alt satıra iner (B6); ⋮ ve Kaldır sağda sabit, kartta kalır. */}
+        <View className="min-w-0 flex-1 flex-row flex-wrap items-center gap-x-2 gap-y-1">
         <AppText
           variant="label"
           className={`overflow-hidden rounded px-2 py-0.5 text-[13px] font-sans-bold tracking-[0.1em] ${BADGE_CLASSES[layer.type]}`}
@@ -99,19 +101,18 @@ export function ProductRow({ layer, label, editingAxis, onSelectSize, sizes, onO
           <AppText
             variant="label"
             className="overflow-hidden rounded bg-surface-alt px-2 py-0.5 text-[12px] font-sans-bold text-text-secondary"
-            numberOfLines={1}
           >
             Dahil değil
           </AppText>
         )}
 
         {positionText !== null && (
-          <AppText variant="body" className="shrink font-sans-semibold text-[14px] text-text-secondary" numberOfLines={1}>
+          <AppText variant="body" className="font-sans-semibold text-[14px] text-text-secondary">
             {positionText}
           </AppText>
         )}
 
-        <View className="flex-1" />
+        </View>
 
         <NoteMenuButton
           note={layer.note}
