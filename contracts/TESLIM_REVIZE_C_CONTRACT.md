@@ -1,0 +1,86 @@
+# Teslim Revizeleri C: Çizim (Tül/Güneşlik Deseni, Fon Kıvrımı, Zincir, Dahil Değil, PDF Tuvalle Bire Bir) — Contract
+
+**Tarih:** 2026-10-21 · **PM:** Opus · **Dev:** Sonnet
+**Kaynak:** 2026-10-20 teslim revizeleri (perdeci isteği: "tül, fon, güneşlik de PDF'te bire bir görünsün", "fon ve güneşlik tuvalde çizim olsun"), iki gerçek sipariş kağıdı (PM analizi hafızada), 2026-10-21 sahibi kararları (aşağıda).
+**Önce:** `TESLIM_REVIZE_B_CONTRACT.md` bitmiş (B5 dahil). **Migration yok**, veri modeli değişmez.
+**Sonra:** Faz 2 tasarımı (web + Supabase).
+
+**Sahibi kararları:**
+- (2026-10-20) Tül ve güneşlik pencereyi kaplayan desenle çizilir (bugün düz, yarı saydam dolgu; kağıttaki "woodyfab" jaluzi kumaşıdır, desen ondan bağımsız).
+- (2026-10-20) Fon zaten kavisli; içine kıvrım çizgisi eklenir.
+- (2026-10-21) **Tül seyrek, güneşlik sık:** ikisi de dikey ince çizgi; tülde seyrek ve açık, güneşlikte sık ve bir ton koyu. Jaluzinin yatay çizgileriyle karışmaz.
+- (2026-10-21) **Dahil değil = soluk + kesikli kenar.** Tuvalde ve **teklif** PDF'inde. **İmalat föyünde hiç çizilmez** (föy imalat içindir).
+- (2026-10-21) **Zincir = kutunun yanında sarkan çizgi** ve ucunda nokta, seçilen tarafta. Yön seçilmemişse çizilmez.
+- PDF pencere çizimi ölçü ekranıyla **bire bir**: aynı şekiller, aynı desenler, aynı sıra, aynı oranlar.
+
+Turlar sırayla: **C1** (ortak geometri, davranış değişmez) → **C2** (tuval) → **C3** (PDF). Her turun sonunda `npx tsc --noEmit` temiz, `npx jest` tamamı geçiyor ve ayrı commit atılmış olur. **Dev push etmez, tablete ve emülatöre dokunmaz** (doğrulama PM'in). Satır sonlarını koru.
+
+## 1. Ne var, ne yok
+**Var:** C-a … C-g aşağıda.
+**Yok:**
+- Veri, migration, store değişikliği.
+- Yeni ürün tipi, yeni panel alanı, özet/belge **satır** değişikliği (B'de bitti).
+- Gerçek ölçüye göre ölçekli perde çizimi. Şekil boyutları bugünkü kuralla (fon oranı `fonPanelWidthRatio`, mekanik satırları `mechanicalRows`).
+- Göz kararı yeni renk. Renkler mevcut `SKIA_COLORS` / `DOC_COLORS` token'larından; yeni ton gerekiyorsa token olarak eklenir, iki dosyada aynı değerle (§2/C-b).
+- Fon yüksekliğinin panel içine dikey yazılması (kağıtta var, istenmedi; ayrı iş).
+
+## 2. Kararlar: KİLİTLİ
+
+### C1 · Ortak geometri
+**C-a. Tek geometri, iki çizer.**
+- `productLayerGeometry.ts` saf fonksiyonları (yerleşim, `fonOutline`, `rustikCenters`, mekanik kutuları, etiket kuralları) `src/screens/measurement/components/` altından ekrandan bağımsız bir yere taşınır: **`src/drawing/`** (yeni klasör). Mekanik satır oranları (`theme/mechanicalRows.ts`) olduğu yerde kalır, oradan okunur.
+- Desen geometrisi de buraya gelir (çizgi koordinatları, C2'de): Skia çizeri (`ProductLayerShapes`) ve SVG çizeri (`windowSketch.ts`) **aynı fonksiyonlardan** koordinat alır, ikinci bir hesap yazılmaz.
+- Eski import yolları kalmaz; testler de taşınır. Bu turda **ekranda hiçbir şey değişmez** (refactor), test sayısı düşmez.
+- `WindowSketch` modeli (`document.ts`) pencerenin çizilecek katmanlarını taşır: tip, fon tarafı, mekaniğin camı, `chainSide`, `included`, tuval etiketinin adı ve ölçüsü (`productCanvasMeasure`). Bugünkü `labels`/`bodyLabels` bunun yerine geçer. Föy modeli dahil olmayan katmanı **modele hiç koymaz**; teklif koyar (`included: false` ile). Filtre tek yerde, `isIncluded` ile.
+
+### C2 · Tuval
+**C-b. Tül ve güneşlik deseni.**
+- Panelin tamamını kaplayan dikey ince çizgiler, panelin dikdörtgenine kırpılı. Dolgu bugünkü gibi kalır (yarı saydam), çizgiler üstünde.
+- Tül: çizgi aralığı **16 dp**, kalınlık 1, renk açık. Güneşlik: aralık **6 dp**, kalınlık 1, renk bir ton koyu. Aralıklar PM değeri, tasarımda karşılığı yok; tek sabit olarak `src/drawing/`de durur, iki çizer okur.
+- Çift tülde paneller üst üste biner (bugünkü gibi); desen hizası aynı olduğundan çizgiler çakışır, sorun değil.
+- Renk token'ları: `tulLine`, `guneslikLine`. `SKIA_COLORS` ve `DOC_COLORS`a aynı değerle eklenir. Değer seçimi: mevcut `panelEdge` tülde, güneşlikte `fonStripe`ın tonu; dev mevcut paletten seçer ve §6'ya yazar, yeni renk uydurmaz.
+
+**C-c. Fon kıvrımı.**
+- Bugünkü dikey tarama (`PANEL_STRIPE_*`) kalkar, yerine **kıvrım çizgileri**: dış kenar ile iç Bézier kenar arasında, iç kenara uyumlu eğriler. `n = max(3, floor(üst genişlik / 12 dp))` çizgi; `i`inci çizgi `t = i / (n + 1)` ile üç noktanın (üst, kontrol, alt) dış kenar ve iç kenar arası doğrusal karışımı olan ikinci derece Bézier. Sağ fon aynalı (`fonOutline`'ın aynası).
+- Taban dolgu ve kenar çizgisi kalır. Tek grup, tek opaklık (bugünkü kural).
+
+**C-d. Zincir.**
+- `chainSide` dolu mekanikte, kutunun seçilen alt köşesinden içeri **4 dp**, kutunun alt kenarından aşağı sarkan dikey çizgi: uzunluk kutu yüksekliğinin **%35**'i, gövde altını geçmez (geçecekse kısalır). Ucunda yarıçapı **3 dp** dolu nokta. Renk çerçeve rengi (`frame`), kalınlık `EDGE_STROKE`.
+- Yön boşsa hiçbir şey çizilmez. Etiket değişmez (zincir yazısı tuvalde yok; satırlarda var).
+
+**C-e. Dahil değil.**
+- Katmanın bütün şekli (dolgu, desen, kenar, zincir; rüstikte noktalar) **0,35** ek opaklıkla çizilir (mevcut opaklıkla çarpılır).
+- Kenarı kesikli: kesik **4 dp**, boşluk **3 dp**. Kenarı olmayan şekilde (tül, güneşlik) dikdörtgen kenarı yalnız bu durumda kesikli çizilir.
+- Etiketteki `DAHİL DEĞİL` (B) kalır.
+
+### C3 · PDF
+**C-f. Pencere çizimi tuvalle bire bir.**
+- `windowSketchSvg` gövdeyi ve parçaları bugünkü gibi çizer (⊓, ölçüler, yan yükseklikler, "Toplam"), **katmanları C-a'nın yerleşimi ve C-b…C-e'nin desenleriyle** ekler: tül, güneşlik, fon, mekanik kutular (stor düz, plise çapraz, jaluzi yatay çizgiler), rüstik noktaları, zincir. Çizim sırası tuvaldeki gibi: tül → mekanikler → fon → rüstik.
+- Gövdenin en-boy oranı tuvaldeki kuraldan gelir (mekanik satır sayısıyla uzama, `bodyHeightFactor`), sabit 76 değil. `viewBox` yüksekliği bundan türer; mevcut kırpılma koruması (R2: bölüm yükseklikleri kutu ve çizgi payından türer) korunur.
+- Dp değerleri PDF'te tuval-PDF ölçek oranıyla çarpılır (tek ölçek sabiti), ayrı sayı yazılmaz.
+- **Etiketler:** tuvaldeki etiket metni ve sığma kuralı (`productCanvasLabel`, `labelFits`, `labelOrientation`) PDF ölçeğinde uygulanır: sığarsa ad + ölçü, değilse ad, o da sığmazsa yok. Bugünkü `stackedLabels` kalkar.
+- Teklifte dahil olmayan katman C-e gibi soluk + kesikli; föyde yok (model koymaz, C-a).
+
+**C-g. Belge sığması.**
+- Çizim sütununun genişliği ve sayfa düzeni değişmez. Çok mekanikli pencerede gövde uzar; sayfa kırılması bugünkü kuralla.
+
+## 3. Testler (zorunlu)
+1. **C1 eşdeğerlik:** taşınan fonksiyonların mevcut testleri yeni yerde aynen geçer; tuval yerleşimi refactor öncesiyle aynı (mevcut yerleşim testleri).
+2. **Desen geometrisi:** tül 320 dp panelde 16 dp aralık → 19 iç çizgi (kenarlar hariç; dev kuralı yazar ve testler); güneşlikte 6 dp. Çizgiler panel dışına taşmaz.
+3. **Fon kıvrımı:** dar fonda en az 3 çizgi; her çizginin üst ve alt ucu panel içinde; sağ fon sol fonun aynası.
+4. **Zincir:** `right` → çizgi kutunun sağ alt köşesinden 4 dp içeride; `null` → çizgi yok; gövde altına sığmıyorsa kısalır.
+5. **Model:** teklif modeli dahil olmayanı `included: false` ile taşır, föy modeli taşımaz; yalnız dahil olmayan ürünü olan pencere föyde yok (B-g kuralı bozulmaz).
+6. **SVG:** tül, güneşlik, fon, stor, plise, jaluzi, rüstik ve zincirli stor olan pencerede her şeklin `data-layer` işareti SVG'de var; dahil olmayanın grubunda opaklık ve `stroke-dasharray` var; föy SVG'sinde dahil olmayan yok. Parçasız pencere patlamaz.
+
+## 4. Emülatör (PM)
+Scratchpad'e `rc-` önekli ekran görüntüleri, release APK, B verisinin üstüne kurulum:
+- Bir pencerede tül, güneşlik, sol fon, rüstik, stor (Zincir Sağ), jaluzi (dahil değil). Tuvalde: tül seyrek, güneşlik sık çizgili; fon içinde kıvrım çizgileri; storun sağ altından sarkan zincir; jaluzi soluk ve kesikli kenarlı.
+- Teklif PDF'inde aynı pencere tuvalle yan yana karşılaştırılır: aynı şekiller, aynı sıra, jaluzi soluk. Föyde jaluzi yok.
+- Çift tül ve sağ fon: aynalık ve çakışma.
+- Dar pencere (`wm size 2048x1536`): tuval ve PDF çizimi taşmıyor.
+
+## 5. PM doğrulaması
+Emülatörde release APK ile, B APK'sının verisi üstüne kurulum → veri aynı → §4 ölçülerek. Geçerse push. B+C ikinci APK olarak sahibi tarafından WhatsApp'tan gönderilir (öncesinde perdeciye Drive yedeği aldırılır).
+
+## 6. Açık sorular: dev karar VERMEZ
+(Dev buraya yazar.)
