@@ -49,3 +49,9 @@ Tarayıcıda (Chrome) 360 / 768 / 1440 genişlikte: yatay kaydırma yok (ölçü
 
 ### 5a. PM doğrulaması sonucu (2026-10-21, Chrome, `1dc7778`)
 `npm run generate` hatasız. Dört sayfa 360 / 768 / 1440 genişlikte iframe'de ölçüldü: `scrollWidth` = genişlik − kaydırma çubuğu (15), yatay taşma yok. Yer tutucu kalmadı (Uşak/Merkez, `iletisim@perdestudio.com.tr`); e-posta yalnız üç hukuki sayfada `mailto`, ana sayfada yok. Ağ: bütün istekler aynı kaynaktan (font yerel), dış alan adı yok; HTML'de `<script>` yok. Kalan: ekran görüntüleri (temiz örnek veriyle, PM), sahibi onayı, Cloudflare Pages.
+
+## L2 · Marka ve Referanslar (sahibi, 2026-10-21)
+- **Üst çubuk:** düz "Perde Studio" yazısı kalkar; yerine **simge logo (büyütülmüş) + yazılı logo** (`contracts/landing/img/wordmark-navy.png`, sahibinin yazılı logosu, zemin şeffaf, `primary #16304E`'e boyandı; siyah aslı `wordmark-black.png`). Simge bugünkünden belirgin büyük (masaüstünde ~56–64 px, telefonda ~44 px), yazılı logo simgenin yüksekliğine oturur; dar ekranda ikisi de görünür, taşmaz. `alt="Perde Studio"` (görseller birlikte tek erişilebilir ad).
+- **Giriş bölümü (hero):** başlığın üstünde ya da yanında simge logo büyük bir marka öğesi olarak yer alabilir (uygulamanın açılış ekranındaki logo); dev düzeni önerir, tek görsel tekrar abartılmaz.
+- **Referanslar bölümü** (Gizlilik bandından önce): başlık **"Referanslar"**, alt başlık **"Perde Studio'yu kullanan dükkânlar"**. Altında dükkân kartları listesi; veri `site.config.mjs` içinde dizi (`references: [{ name, city, logo }]`). İlk kayıt: `{ name: 'Diamond Perde Tasarım', city: 'Uşak', logo: null }`. Logo yoksa kart adı yazıyla gösterir (baş harfli yuvarlak rozet + ad + şehir); logo gelince yalnız `logo` alanı dolar. Tek kartla da dengeli durur (ortalı ya da sola dayalı, boş ızgara görünmez).
+- `og.png` ve favicon değişmez.
