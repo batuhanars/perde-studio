@@ -135,6 +135,9 @@ Ek bulgu B1-b (`d7b8de2`): v11'de eklenen rüstik satırının miktarı önerile
 - **B5-a.** Özetteki `SİPARİŞE DAHİL DEĞİL` kartında etiket çipi kırpılıyor: `S1 · STOR 1 · ZİNCİR ...` (2560 genişlikte), dar ekranda `S1 · STOR 1 · Zİ...`. Zincir yönü bilgisi kayboluyor. Etiket tam görünmeli: çip satıra sığmazsa alt satıra kayar, `…` ile kesilmez. Oda kartındaki satırlar da aynı kurala uyar.
 - **B5-b.** (sahibi, 2026-10-21) Pencereden gelen ön değerin altındaki `pencereden` yazısı kalkar. Gerekçe: tül eklenince ölçü zaten otomatik geliyor, usta isterse değiştiriyor; ek yazı gereksiz. Soluk sayı rengi kalır (elle girilenden ayırt etmek için). Bileşen tek: `MeasurementChip`. Rüstik uzunluğunda da kalkar (sahibi, §6).
 
+### 5c. Düzeltme B6 (dev, 2026-10-21, sahibi emülatörde buldu)
+- **B6.** Panel ürün satırının başlığında (`ProductRow.tsx`) etiket + `Dahil değil` rozeti + (mekanikte) konum yazısı + ⋮ + Kaldır tek satırda ve hiçbiri küçülmüyor: `GÜNEŞLİK 2` + `DAHİL DEĞİL` olunca Kaldır düğmesi kartın dışına taşıyor (2560 genişlikte ölçüldü). Çözüm: etiket, rozet ve konum yazısı `flex-1` + `flex-wrap` bir kapsayıcıda; ⋮ ve Kaldır sağda sabit, her zaman kartın içinde. Sığmayan öğe alt satıra iner, kesilmez. Dar ekranda (`wm size 2048x1536`) ve çok camlı pencerede `STOR 1 · DAHİL DEĞİL · Cam 2` durumunda da düğmeler kartta kalır.
+
 ## 6. Açık sorular: dev karar VERMEZ
 (Dev buraya yazar.)
 - ~~Rüstik fiyatlı ürün mü?~~ Cevaplandı (2026-10-20): evet, B-d.
