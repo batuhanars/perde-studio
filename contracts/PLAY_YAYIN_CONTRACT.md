@@ -1,0 +1,53 @@
+# Play Yayını: Paket Adı, Release İmzası, AAB — Contract
+
+**Tarih:** 2026-10-21 · **PM:** Opus · **Dev:** Sonnet
+**Önce:** Revize turları A–E bitti (`1f076ba`). Perdeciye son WhatsApp APK'sı (`tur-e4-483bf0a`, eski paket adı) sahibi tarafından gönderilir.
+**Sonra:** Play Console kapalı test (sahibi yürütür; kişisel hesap, 12 test kullanıcısı × 14 gün, sahibi biliyor). Faz 2 tasarımı.
+
+Her commit öncesi `npx tsc --noEmit` temiz, `npx jest` tamamı geçer. **Dev push etmez, emülatöre dokunmaz.** Satır sonlarını koru. Commit başlıkları `Play P1: ...`, `Play P2: ...`.
+
+## 1. Ne var, ne yok
+**Var:** P1 kimlik (paket adı, slug, scheme, sürüm), P2 release imzası config plugin ile + AAB derlemesi.
+**Yok:** EAS Build / EAS hesabı bağlama · uygulama içi güncelleme ekranı · ödeme / abonelik (CLAUDE.md kural 6) · mağaza metinleri ve görseller (PM işi, §4) · anahtar dosyası üretimi (sahibi yapar, §3) · sürüm numarasını otomatik artıran araç.
+
+## 2. Kararlar: KİLİTLİ
+
+### P1 · Kimlik (sahibi, 2026-10-21)
+Uygulamanın adı Perde Studio; "perdeapp" iç kimlikte kalmıştı ve Play'de mağaza adresinde görünür, ilk yüklemeden sonra değişmez.
+- `app.json`: `android.package` ve `ios.bundleIdentifier` → **`com.batuhanars.perdestudio`** · `slug` → `perde-studio` · `scheme` → `perdestudio` · `version` → `1.0.0` · `android.versionCode` → `1` (açıkça yazılır; her Play yüklemesinde PM elle artırır).
+- Kodda eski kimliğe (`perdeapp`, `perde-app`, `com.batuhanars.perdeapp`) başka bağımlılık varsa (deep link, dosya sağlayıcı, test) aynı commit'te güncellenir; yoksa raporda "yok" yazılır. `package.json` `name` alanı değişmez (yalnız npm).
+- Görünen ad (`name: "Perde Studio"`) ve ikonlar değişmez.
+- Veri: yedek dosyası (`Perde-Yedek-*.db`) paket adına bağlı değil; yeni paketli uygulamaya Yedekleme ekranından geri yüklenir. Migration yok.
+
+### P2 · Release imzası + AAB
+`android/` git'te değil (`expo prebuild` üretir); `build.gradle`'a elle yazılan her şey silinir. Bu yüzden:
+- Yerel bir config plugin (`plugins/withReleaseSigning.js`, `app.json` `plugins` listesine eklenir): `android/app/build.gradle`'a `signingConfigs.release` ekler ve `buildTypes.release.signingConfig`'i ona bağlar.
+- Değerler Gradle özelliklerinden okunur, depoya hiçbir sır yazılmaz: `PERDE_UPLOAD_STORE_FILE`, `PERDE_UPLOAD_STORE_PASSWORD`, `PERDE_UPLOAD_KEY_ALIAS`, `PERDE_UPLOAD_KEY_PASSWORD` (sahibinin kullanıcı düzeyi `~/.gradle/gradle.properties` dosyasında durur).
+- **Özellikler yoksa release eskisi gibi debug anahtarıyla imzalanır** (PM'in emülatör doğrulaması ve dev makinesi bozulmaz). Varsa upload anahtarı kullanılır. Derleme ikisinde de hata vermez.
+- AAB: `cd android && ./gradlew bundleRelease` → `android/app/build/outputs/bundle/release/app-release.aab`. `package.json`'a kısa script'ler eklenebilir (dev karar verir, raporlar); `prebuild` sonrası plugin'in uygulandığı doğrulanır.
+- Test: plugin'in ürettiği gradle metnini kontrol eden küçük jest testi (plugin saf bir dönüştürme fonksiyonu dışa açar: gradle metni girer, imzalı metin çıkar; iki kez uygulanınca ikinci kez eklemez).
+- `.gitignore`: `*.jks` zaten var; `*.keystore` (debug.keystore hariç gerekmez, `android/` zaten yok sayılıyor) ve `gradle.properties` içinde sır yazılmaz notu contract'ta kalır.
+
+## 3. Sahibinin işi (dev değil)
+Upload anahtarı bir kez üretilir, depo dışında durur, **yedeği sahibinde** (parola yöneticisi + ayrı bir disk). Play App Signing açık olacağı için kaybolursa Google'dan sıfırlatılabilir ama gün sürer.
+```
+keytool -genkeypair -v -storetype PKCS12 -keystore %USERPROFILE%\.perde-studio\upload.jks -alias perde-studio-upload -keyalg RSA -keysize 2048 -validity 10000
+```
+`%USERPROFILE%\.gradle\gradle.properties`:
+```
+PERDE_UPLOAD_STORE_FILE=%USERPROFILE%/.perde-studio/upload.jks
+PERDE_UPLOAD_STORE_PASSWORD=...
+PERDE_UPLOAD_KEY_ALIAS=perde-studio-upload
+PERDE_UPLOAD_KEY_PASSWORD=...
+```
+
+## 4. PM'in işi (kod değil)
+Mağaza girdileri taslağı: kısa/uzun açıklama, gizlilik politikası metni (yayın adresi sahibiyle netleşir), veri güvenliği formu cevapları (veri cihazda; Drive yedeği kullanıcının kendi paylaşımı; logo için fotoğraf seçici), içerik derecelendirmesi, 512×512 ikon ve 1024×500 tanıtım görseli (mevcut logodan), tablet ekran görüntüleri (emülatör, 2560×1600).
+
+## 5. PM doğrulaması
+- Özellikler yokken `assembleRelease` debug imzalı APK verir; emülatöre **eski uygulamanın yanına** ayrı uygulama olarak kurulur (`com.batuhanars.perdestudio`), adı ve ikonu Perde Studio.
+- Geçiş provası: eski uygulamada yedek al → yeni uygulamada geri yükle → müşteri, sipariş, katalog, pile, firma ayarları, logo, imzalar tam.
+- Özellikler varken `bundleRelease` AAB verir; `keytool -printcert -jarfile app-release.aab` sertifikası upload anahtarı (CN Android Debug DEĞİL); `aapt2`/bundletool ile paket adı, `versionCode 1`, `targetSdk` okunur.
+
+## 6. Açık sorular: dev karar VERMEZ
+(Dev buraya yazar.)
