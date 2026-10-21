@@ -9,5 +9,5 @@ export const site = {
   il: 'Uşak',
   iletisim: 'iletisim@perdestudio.com.tr',
   // Referanslar: logo gelince yalniz `logo` alani dolar (public/ altindaki yol, ornek '/refs/diamond.png').
-  references: [{ name: 'Diamond Perde Tasarım', city: 'Uşak', logo: null }],
+  references: [{ name: 'Diamond Perde Tasarım', city: 'Uşak', logo: '/references/diamond-perde-tasarim.png' }],
 }

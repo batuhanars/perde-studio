@@ -95,6 +95,7 @@ const hero = shots[0]
             <figcaption>{{ s.alt }}</figcaption>
           </figure>
         </div>
+        <p class="note">Görsellerdeki bilgiler örnektir.</p>
       </div>
     </section>
 
