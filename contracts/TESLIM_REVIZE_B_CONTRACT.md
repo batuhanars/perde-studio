@@ -133,9 +133,9 @@ Ek bulgu B1-b (`d7b8de2`): v11'de eklenen rüstik satırının miktarı önerile
 
 ### 5b. Düzeltme turu B5 (dev)
 - **B5-a.** Özetteki `SİPARİŞE DAHİL DEĞİL` kartında etiket çipi kırpılıyor: `S1 · STOR 1 · ZİNCİR ...` (2560 genişlikte), dar ekranda `S1 · STOR 1 · Zİ...`. Zincir yönü bilgisi kayboluyor. Etiket tam görünmeli: çip satıra sığmazsa alt satıra kayar, `…` ile kesilmez. Oda kartındaki satırlar da aynı kurala uyar.
-- **B5-b.** (sahibi, 2026-10-21) Pencereden gelen ön değerin altındaki `pencereden` yazısı kalkar. Gerekçe: tül eklenince ölçü zaten otomatik geliyor, usta isterse değiştiriyor; ek yazı gereksiz. Soluk sayı rengi kalır (elle girilenden ayırt etmek için). Bileşen tek: `MeasurementChip`. Rüstik uzunluğu için karar: §6'ya bak.
+- **B5-b.** (sahibi, 2026-10-21) Pencereden gelen ön değerin altındaki `pencereden` yazısı kalkar. Gerekçe: tül eklenince ölçü zaten otomatik geliyor, usta isterse değiştiriyor; ek yazı gereksiz. Soluk sayı rengi kalır (elle girilenden ayırt etmek için). Bileşen tek: `MeasurementChip`. Rüstik uzunluğunda da kalkar (sahibi, §6).
 
 ## 6. Açık sorular: dev karar VERMEZ
 (Dev buraya yazar.)
 - ~~Rüstik fiyatlı ürün mü?~~ Cevaplandı (2026-10-20): evet, B-d.
-- B5-b rüstik uzunluğunda da `pencereden` kalkar mı? (Sahibine soruldu, 2026-10-21.)
+- ~~B5-b rüstik uzunluğunda da `pencereden` kalkar mı?~~ Cevaplandı (2026-10-21, sahibi): evet, rüstikte de kalkar.
