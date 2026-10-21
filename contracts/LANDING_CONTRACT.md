@@ -79,3 +79,6 @@ PM emülatörde (`com.perdestudio.app`, 2560×1600) örnek veriyle aldı: firma 
 
 ### 5c. PM doğrulaması L4 (2026-10-21, Chrome, `a988249`)
 Bütün görseller yükleniyor (0 hatalı), yeni görüntülerde "Örnek Perde Atölyesi / Örnek Müşteri"; sayfada "Diamond" yalnız Referanslar'da (1 geçiş); "Görsellerdeki bilgiler örnektir." notu var; Diamond logosu kartta. 360/768/1440 taşma yok. Yayın: sahibi Cloudflare Pages + nameserver.
+
+### L5 · Referans yalnız logo (sahibi, 2026-10-21)
+Logo zaten dükkânın adını taşıyor; kartta ad + şehir tekrar. Logosu olan referans **yalnız logo** olarak gösterilir: kart çerçevesi/zemin yok, sade logo sırası (masaüstünde logo ~120 px, telefonda ~96 px; birden çok logo yan yana sarar). Ad ve şehir görselin `alt` metninde: `"Diamond Perde Tasarım, Uşak"`. Logosu olmayan referansta bugünkü ad + şehir gösterimi (baş harf rozeti) kalır. `site.config.mjs` veri yapısı değişmez.
