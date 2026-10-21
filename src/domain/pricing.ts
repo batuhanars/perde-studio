@@ -31,7 +31,7 @@ export function quantityUnit(type: ProductType): QuantityUnit {
  */
 export function suggestedQuantity(
   layer: ProductLayer,
-  win: Pick<Window, 'widthSegments'>,
+  win: Pick<Window, 'widthSegments' | 'productLayers'>,
   pleatTypes: readonly PleatType[],
   settings: ShopSettings
 ): number | null {
@@ -43,11 +43,11 @@ export function suggestedQuantity(
       return (layer.width * layer.height) / 10000;
     }
     case 'rustik': {
-      const length = effectiveWidth(layer, win.widthSegments);
+      const length = effectiveWidth(layer, win);
       return length === null ? null : length / 100;
     }
     case 'guneslik': {
-      const width = effectiveWidth(layer, win.widthSegments);
+      const width = effectiveWidth(layer, win);
       if (width === null || settings.fabricAllowanceCm === null) return null;
       // Pile seçili değilse (ya da bulunamazsa) pilesiz formül; güneşlikte pile hiç "eksik" sayılmaz.
       const pleat = pleatTypes.find((candidate) => candidate.id === layer.pricing.pleatTypeId);
@@ -55,7 +55,7 @@ export function suggestedQuantity(
     }
     case 'tul':
     case 'fon': {
-      const width = layer.type === 'tul' ? effectiveWidth(layer, win.widthSegments) : layer.width;
+      const width = layer.type === 'tul' ? effectiveWidth(layer, win) : layer.width;
       const pleat = pleatTypes.find((candidate) => candidate.id === layer.pricing.pleatTypeId);
       if (width === null || pleat === undefined || settings.fabricAllowanceCm === null) return null;
       return (width * pleat.ratio + settings.fabricAllowanceCm) / 100;
@@ -69,7 +69,7 @@ export type MissingReason = 'width' | 'pleat' | 'allowance' | 'height';
 /** Önerilen miktar hesaplanabiliyorsa `null`; değilse ilk eksik girdi. */
 export function suggestedQuantityMissing(
   layer: ProductLayer,
-  win: Pick<Window, 'widthSegments'>,
+  win: Pick<Window, 'widthSegments' | 'productLayers'>,
   pleatTypes: readonly PleatType[],
   settings: ShopSettings
 ): MissingReason | null {
@@ -82,10 +82,10 @@ export function suggestedQuantityMissing(
     case 'rustik':
       return 'width';
     case 'guneslik':
-      return effectiveWidth(layer, win.widthSegments) === null ? 'width' : 'allowance';
+      return effectiveWidth(layer, win) === null ? 'width' : 'allowance';
     case 'tul':
     case 'fon': {
-      const width: Measurement = layer.type === 'tul' ? effectiveWidth(layer, win.widthSegments) : layer.width;
+      const width: Measurement = layer.type === 'tul' ? effectiveWidth(layer, win) : layer.width;
       if (width === null) return 'width';
       if (!pleatTypes.some((pleat) => pleat.id === layer.pricing.pleatTypeId)) return 'pleat';
       return 'allowance';
@@ -100,9 +100,9 @@ export function suggestedQuantityMissing(
  */
 function sameQuantityInputs(
   before: ProductLayer,
-  beforeWin: Pick<Window, 'widthSegments'>,
+  beforeWin: Pick<Window, 'widthSegments' | 'productLayers'>,
   after: ProductLayer,
-  afterWin: Pick<Window, 'widthSegments'>
+  afterWin: Pick<Window, 'widthSegments' | 'productLayers'>
 ): boolean {
   switch (after.type) {
     case 'stor':
@@ -112,18 +112,18 @@ function sameQuantityInputs(
     case 'rustik':
       return (
         before.type === 'rustik' &&
-        effectiveWidth(before, beforeWin.widthSegments) === effectiveWidth(after, afterWin.widthSegments)
+        effectiveWidth(before, beforeWin) === effectiveWidth(after, afterWin)
       );
     case 'guneslik':
       return (
         before.type === 'guneslik' &&
-        effectiveWidth(before, beforeWin.widthSegments) === effectiveWidth(after, afterWin.widthSegments) &&
+        effectiveWidth(before, beforeWin) === effectiveWidth(after, afterWin) &&
         before.pricing.pleatTypeId === after.pricing.pleatTypeId
       );
     case 'tul':
       return (
         before.type === 'tul' &&
-        effectiveWidth(before, beforeWin.widthSegments) === effectiveWidth(after, afterWin.widthSegments) &&
+        effectiveWidth(before, beforeWin) === effectiveWidth(after, afterWin) &&
         before.pricing.pleatTypeId === after.pricing.pleatTypeId
       );
     case 'fon':
@@ -241,7 +241,7 @@ export function missingReasonText(reason: MissingReason): string {
  */
 export function quantityFormula(
   layer: ProductLayer,
-  win: Pick<Window, 'widthSegments'>,
+  win: Pick<Window, 'widthSegments' | 'productLayers'>,
   pleatTypes: readonly PleatType[],
   settings: ShopSettings
 ): string | null {
@@ -255,16 +255,16 @@ export function quantityFormula(
     case 'plise':
       return `${formatMeasurement(layer.width)} × ${formatMeasurement(layer.height)} cm = ${result}`;
     case 'rustik':
-      return `${formatMeasurement(effectiveWidth(layer, win.widthSegments))} cm = ${result}`;
+      return `${formatMeasurement(effectiveWidth(layer, win))} cm = ${result}`;
     case 'guneslik': {
-      const width = formatMeasurement(effectiveWidth(layer, win.widthSegments));
+      const width = formatMeasurement(effectiveWidth(layer, win));
       const pleat = pleatTypes.find((candidate) => candidate.id === layer.pricing.pleatTypeId);
       if (pleat === undefined) return `${width} cm + ${allowance} cm pay = ${result}`;
       return `${width} cm × ${formatMeasurement(pleat.ratio)} (${pleat.name}) + ${allowance} cm pay = ${result}`;
     }
     case 'tul':
     case 'fon': {
-      const width = layer.type === 'tul' ? effectiveWidth(layer, win.widthSegments) : layer.width;
+      const width = layer.type === 'tul' ? effectiveWidth(layer, win) : layer.width;
       const pleat = pleatTypes.find((candidate) => candidate.id === layer.pricing.pleatTypeId);
       if (pleat === undefined) return null;
       return `${formatMeasurement(width)} cm × ${formatMeasurement(pleat.ratio)} (${pleat.name}) + ${allowance} cm pay = ${result}`;

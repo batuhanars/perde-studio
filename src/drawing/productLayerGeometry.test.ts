@@ -38,7 +38,7 @@ function segment(id: string, kind: WidthSegment['kind']): WidthSegment {
   return { id, sortIndex: 0, kind, width: 100, note: null };
 }
 
-const NO_WIN = { widthSegments: [], leftHeight: null, rightHeight: null };
+const NO_WIN = { widthSegments: [], leftHeight: null, rightHeight: null, productLayers: [] };
 
 const SEGMENTS = [segment('a', 'wall'), segment('b', 'glass'), segment('c', 'glass'), segment('d', 'wall')];
 
@@ -611,7 +611,7 @@ describe('tuvalde perde ölçüsü (Küçük Tur T1)', () => {
   });
 
   it('tülde geçerli ölçü yazılır (B-c): genişlik pencere toplamı, yükseklik yalnız sol = sağ iken', () => {
-    const win = { widthSegments: [{ ...segment('a', 'wall'), width: 100 }, { ...segment('b', 'glass'), width: 264 }], leftHeight: 250, rightHeight: 250 };
+    const win = { widthSegments: [{ ...segment('a', 'wall'), width: 100 }, { ...segment('b', 'glass'), width: 264 }], leftHeight: 250, rightHeight: 250, productLayers: [] };
     expect(productCanvasMeasure(TUL, NO_WIN)).toBeNull();
     expect(productCanvasMeasure(sized(TUL, null, 240), NO_WIN)).toBe('? × 240');
     expect(productCanvasMeasure(TUL, win)).toBe('364 × 250');

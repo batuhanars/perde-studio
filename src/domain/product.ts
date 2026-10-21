@@ -100,9 +100,21 @@ export function createRustik(): RustikLayer {
  */
 export function effectiveWidth(
   layer: TulLayer | GuneslikLayer | RustikLayer,
-  segments: readonly { width: Measurement }[]
+  win: { widthSegments: readonly { width: Measurement }[]; productLayers: readonly { type: string }[] }
 ): Measurement {
-  return layer.width ?? totalWidth(segments);
+  if (layer.type === 'tul' && !tulUsesWindowDefaults(win)) return layer.width;
+  return layer.width ?? totalWidth(win.widthSegments);
+}
+
+/**
+ * Tülün ölçü ön değeri pencereden gelir mi (Teslim C4-a)? Pencerede iki ya da
+ * daha çok tül varsa (ortadan açılan kanatlar) HAYIR: genişlik de yükseklik de
+ * elle girilir, boşsa `null` (nötr `?`). Tek tülde B-c kuralı geçerli. Kural
+ * burada tek yerde; panel çipi, tuval ölçüsü, fiyat önerisi, belge satırı
+ * `effectiveWidth` / `effectiveTulHeight` üstünden bunu okur, kopyalamaz.
+ */
+export function tulUsesWindowDefaults(win: { productLayers: readonly { type: string }[] }): boolean {
+  return win.productLayers.filter((layer) => layer.type === 'tul').length <= 1;
 }
 
 /**
@@ -112,8 +124,9 @@ export function effectiveWidth(
  */
 export function effectiveTulHeight(
   layer: Pick<TulLayer, 'height'>,
-  win: { leftHeight: Measurement; rightHeight: Measurement }
+  win: { leftHeight: Measurement; rightHeight: Measurement; productLayers: readonly { type: string }[] }
 ): Measurement {
+  if (!tulUsesWindowDefaults(win)) return layer.height;
   return layer.height ?? (win.leftHeight !== null && win.leftHeight === win.rightHeight ? win.leftHeight : null);
 }
 
@@ -304,10 +317,15 @@ export interface SizeChipValue {
 
 export function productSizeChips(
   layer: ProductLayer,
-  win: { widthSegments: readonly { width: Measurement }[]; leftHeight: Measurement; rightHeight: Measurement }
+  win: {
+    widthSegments: readonly { width: Measurement }[];
+    leftHeight: Measurement;
+    rightHeight: Measurement;
+    productLayers: readonly { type: string }[];
+  }
 ): { width: SizeChipValue; height: SizeChipValue | null } {
   if (layer.type === 'tul') {
-    const width = effectiveWidth(layer, win.widthSegments);
+    const width = effectiveWidth(layer, win);
     const height = effectiveTulHeight(layer, win);
     return {
       width: { value: width, fromWindow: layer.width === null && width !== null },
@@ -315,7 +333,7 @@ export function productSizeChips(
     };
   }
   if (layer.type === 'rustik') {
-    const length = effectiveWidth(layer, win.widthSegments);
+    const length = effectiveWidth(layer, win);
     return { width: { value: length, fromWindow: layer.width === null && length !== null }, height: null };
   }
   return { width: { value: layer.width, fromWindow: false }, height: { value: layer.height, fromWindow: false } };

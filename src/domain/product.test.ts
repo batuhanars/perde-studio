@@ -23,6 +23,7 @@ import {
   productSizeText,
   productTypeLabel,
   effectiveWidth,
+  tulUsesWindowDefaults,
 } from './product';
 import type { ProductLayer, SegmentKind, WidthSegment } from './types';
 
@@ -59,15 +60,15 @@ describe('effectiveWidth (§3g-4/1)', () => {
   const segments = [{ width: 40 }, { width: 100 }, { width: 40 }];
 
   it('elle girilmemişse pencere toplamı', () => {
-    expect(effectiveWidth(createTul(), segments)).toBe(180);
+    expect(effectiveWidth(createTul(), { widthSegments: segments, productLayers: [] })).toBe(180);
   });
 
   it('elle girilmişse o (toplamdan farklı olabilir)', () => {
-    expect(effectiveWidth({ ...createTul(), width: 250 }, segments)).toBe(250);
+    expect(effectiveWidth({ ...createTul(), width: 250 }, { widthSegments: segments, productLayers: [] })).toBe(250);
   });
 
   it('girilmemiş ve toplam da bilinmiyorsa null', () => {
-    expect(effectiveWidth(createTul(), [{ width: 40 }, { width: null }])).toBeNull();
+    expect(effectiveWidth(createTul(), { widthSegments: [{ width: 40 }, { width: null }], productLayers: [] })).toBeNull();
   });
 });
 
@@ -102,9 +103,9 @@ describe('rüstik ürünü (B-d)', () => {
   const segments = [{ width: 40 }, { width: 100 }, { width: 224 }];
 
   it('uzunluk boşken pencere toplamı, elle girilince o', () => {
-    expect(effectiveWidth(createRustik(), segments)).toBe(364);
-    expect(effectiveWidth({ ...createRustik(), width: 700 }, segments)).toBe(700);
-    expect(effectiveWidth(createRustik(), [{ width: 40 }, { width: null }])).toBeNull();
+    expect(effectiveWidth(createRustik(), { widthSegments: segments, productLayers: [] })).toBe(364);
+    expect(effectiveWidth({ ...createRustik(), width: 700 }, { widthSegments: segments, productLayers: [] })).toBe(700);
+    expect(effectiveWidth(createRustik(), { widthSegments: [{ width: 40 }, { width: null }], productLayers: [] })).toBeNull();
   });
 
   it('ölçüsü isteğe bağlı: eksik ölçü sayımına girmez', () => {
@@ -112,7 +113,7 @@ describe('rüstik ürünü (B-d)', () => {
   });
 
   it('panel çipi: tek çip (yükseklik yok), değer pencereden geliyorsa fromWindow', () => {
-    const win = { widthSegments: segments, leftHeight: 250, rightHeight: 250 };
+    const win = { widthSegments: segments, leftHeight: 250, rightHeight: 250, productLayers: [] };
     expect(productSizeChips(createRustik(), win)).toEqual({ width: { value: 364, fromWindow: true }, height: null });
     expect(productSizeChips({ ...createRustik(), width: 700 }, win)).toEqual({ width: { value: 700, fromWindow: false }, height: null });
   });
@@ -122,27 +123,27 @@ describe('effectiveTulHeight (B-c)', () => {
   const tul = createTul();
 
   it('sol = sağ ise o yükseklik', () => {
-    expect(effectiveTulHeight(tul, { leftHeight: 250, rightHeight: 250 })).toBe(250);
+    expect(effectiveTulHeight(tul, { leftHeight: 250, rightHeight: 250, productLayers: [] })).toBe(250);
   });
 
   it('sol ≠ sağ ise null, biri null ise null', () => {
-    expect(effectiveTulHeight(tul, { leftHeight: 250, rightHeight: 251 })).toBeNull();
-    expect(effectiveTulHeight(tul, { leftHeight: 250, rightHeight: null })).toBeNull();
-    expect(effectiveTulHeight(tul, { leftHeight: null, rightHeight: null })).toBeNull();
+    expect(effectiveTulHeight(tul, { leftHeight: 250, rightHeight: 251, productLayers: [] })).toBeNull();
+    expect(effectiveTulHeight(tul, { leftHeight: 250, rightHeight: null, productLayers: [] })).toBeNull();
+    expect(effectiveTulHeight(tul, { leftHeight: null, rightHeight: null, productLayers: [] })).toBeNull();
   });
 
   it('elle girilmişse o; pencere ölçüsü değişince ön değer izler, elle değer izlemez', () => {
     const manual = { ...tul, height: 240 };
-    expect(effectiveTulHeight(manual, { leftHeight: 250, rightHeight: 250 })).toBe(240);
-    expect(effectiveTulHeight(manual, { leftHeight: 260, rightHeight: 260 })).toBe(240);
-    expect(effectiveTulHeight(tul, { leftHeight: 250, rightHeight: 250 })).toBe(250);
-    expect(effectiveTulHeight(tul, { leftHeight: 260, rightHeight: 260 })).toBe(260);
+    expect(effectiveTulHeight(manual, { leftHeight: 250, rightHeight: 250, productLayers: [] })).toBe(240);
+    expect(effectiveTulHeight(manual, { leftHeight: 260, rightHeight: 260, productLayers: [] })).toBe(240);
+    expect(effectiveTulHeight(tul, { leftHeight: 250, rightHeight: 250, productLayers: [] })).toBe(250);
+    expect(effectiveTulHeight(tul, { leftHeight: 260, rightHeight: 260, productLayers: [] })).toBe(260);
     // Saklanan değer değişmez: boş alan null kalır.
     expect(tul.height).toBeNull();
   });
 
   it('panel çipi: tülde genişlik ve yükseklik pencereden gelirse fromWindow', () => {
-    const win = { widthSegments: [{ width: 100 }, { width: 264 }], leftHeight: 250, rightHeight: 250 };
+    const win = { widthSegments: [{ width: 100 }, { width: 264 }], leftHeight: 250, rightHeight: 250, productLayers: [] };
     expect(productSizeChips(tul, win)).toEqual({
       width: { value: 364, fromWindow: true },
       height: { value: 250, fromWindow: true },
@@ -152,7 +153,7 @@ describe('effectiveTulHeight (B-c)', () => {
       height: { value: 245, fromWindow: false },
     });
     // Hiçbiri yoksa nötr "?" (fromWindow false)
-    expect(productSizeChips(tul, { widthSegments: [], leftHeight: null, rightHeight: null })).toEqual({
+    expect(productSizeChips(tul, { widthSegments: [], leftHeight: null, rightHeight: null, productLayers: [] })).toEqual({
       width: { value: null, fromWindow: false },
       height: { value: null, fromWindow: false },
     });
@@ -415,5 +416,37 @@ describe('productPanelOrder (B-e)', () => {
     expect(shown.map((row) => row.layer)).toEqual([layers[2], layers[1], layers[0]]);
     expect(shown.map((row) => labels[row.index])).toEqual(['Tül 2', 'Sol Fon', 'Tül 1']);
     expect(layers.map((layer) => layer.type)).toEqual(['tul', 'fon', 'tul']); // girdi değişmedi
+  });
+});
+
+describe('iki ve daha çok tülde ön değer yok (Teslim C4-a)', () => {
+  const segs = [{ width: 100 }, { width: 264 }];
+  const two = { widthSegments: segs, leftHeight: 250, rightHeight: 250, productLayers: [createTul(), createTul()] };
+  const one = { ...two, productLayers: [createTul()] };
+
+  it('tulUsesWindowDefaults: 0 ve 1 tülde evet, 2+ tülde hayır', () => {
+    expect(tulUsesWindowDefaults({ productLayers: [] })).toBe(true);
+    expect(tulUsesWindowDefaults(one)).toBe(true);
+    expect(tulUsesWindowDefaults(two)).toBe(false);
+    expect(tulUsesWindowDefaults({ productLayers: [{ type: 'tul' }, { type: 'tul' }, { type: 'guneslik' }] })).toBe(false);
+  });
+
+  it('iki tülde elle değer yoksa genişlik ve yükseklik null; elle değer korunur', () => {
+    expect(effectiveWidth(createTul(), two)).toBeNull();
+    expect(effectiveTulHeight(createTul(), two)).toBeNull();
+    expect(effectiveWidth({ ...createTul(), width: 180 }, two)).toBe(180);
+    expect(effectiveTulHeight({ height: 240 }, two)).toBe(240);
+  });
+
+  it('bir tül kalınca yine pencereden alır; güneşlik ve rüstik etkilenmez', () => {
+    expect(effectiveWidth(createTul(), one)).toBe(364);
+    expect(effectiveTulHeight(createTul(), one)).toBe(250);
+    expect(effectiveWidth(createRustik(), two)).toBe(364);
+  });
+
+  it('panel çipi: iki tülde boş değer soluk ön değer değil', () => {
+    const chips = productSizeChips(createTul(), two);
+    expect(chips.width).toEqual({ value: null, fromWindow: false });
+    expect(chips.height).toEqual({ value: null, fromWindow: false });
   });
 });

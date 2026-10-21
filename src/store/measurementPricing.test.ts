@@ -396,11 +396,14 @@ describe('rüstik ürünü (Teslim Revize B-d)', () => {
     expect(layerAt(0).pricing.quantity).toBeCloseTo(4, 10);
   });
 
-  it('çift tül: her biri ayrı pile ve fiyat taşır', () => {
+  it('çift tül (C4-a): ön değer yok; her biri kendi genişliği, pilesi ve fiyatıyla', () => {
     const wid = windowOfWidth(317);
     ms().addTul(wid);
     ms().addTul(wid);
     ms().setLayerPleat(wid, layerAt(0).id, cat().pleatTypes[0].id);
+    // İki tülde pencere genişliği ön değer değil: genişlik girilmeden öneri yok.
+    expect(layerAt(0).pricing.quantity).toBeNull();
+    ms().setProductSize(wid, layerAt(0).id, 'width', 317);
     expect(layerAt(0).pricing.quantity).toBeCloseTo(9.71, 10);
     expect(layerAt(1).pricing.quantity).toBeNull();
     ms().setLayerUnitPrice(wid, layerAt(1).id, 50);

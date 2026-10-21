@@ -222,7 +222,7 @@ function measure(value: number | null, optional: boolean): DocMeasure {
 }
 
 /** Satırın "Tür" etiketi: (çok camlı pencerede) mekaniğin camı, sonra zincir yönü eklenir ("Stor 1 · Cam 2 · Zincir Sağ", B-f). */
-function lineLabel(layer: ProductLayer, base: string, win: Pick<Window, 'widthSegments'>): string {
+function lineLabel(layer: ProductLayer, base: string, win: Pick<Window, 'widthSegments' | 'productLayers'>): string {
   let label = base;
   if (isMechanicalLayer(layer) && layer.segmentId !== null && hasMultipleGlasses(win.widthSegments)) {
     const ordinal = glassOrdinal(win.widthSegments, layer.segmentId);
@@ -231,12 +231,12 @@ function lineLabel(layer: ProductLayer, base: string, win: Pick<Window, 'widthSe
   return `${label}${chainSuffix(layer)}`;
 }
 
-function docLine(layer: ProductLayer, row: SummaryRow, win: Pick<Window, 'widthSegments' | 'leftHeight' | 'rightHeight'>): DocLine {
+function docLine(layer: ProductLayer, row: SummaryRow, win: Pick<Window, 'widthSegments' | 'leftHeight' | 'rightHeight' | 'productLayers'>): DocLine {
   const optional = !isMeasuredProduct(layer);
   // Tül/güneşlik/rüstik: geçerli genişlik (rüstikte uzunluk). Tülün yüksekliği pencereden gelebilir (B-c); rüstikte yükseklik yok (B-d).
   const widthValue =
     layer.type === 'tul' || layer.type === 'guneslik' || layer.type === 'rustik'
-      ? effectiveWidth(layer, win.widthSegments)
+      ? effectiveWidth(layer, win)
       : layer.width;
   const heightValue = layer.type === 'rustik' ? null : layer.type === 'tul' ? effectiveTulHeight(layer, win) : layer.height;
   const fabric = row.fabricName ?? NONE;

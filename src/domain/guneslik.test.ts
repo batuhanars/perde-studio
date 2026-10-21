@@ -57,8 +57,8 @@ describe('güneşlik (Fiyat F8)', () => {
 
   it('geçerli genişlik: kendi genişliği, yoksa pencere toplamı (tülle aynı kural)', () => {
     const win = windowWith([]);
-    expect(effectiveWidth(createGuneslik(), win.widthSegments)).toBe(100);
-    expect(effectiveWidth({ ...createGuneslik(), width: 370 }, win.widthSegments)).toBe(370);
+    expect(effectiveWidth(createGuneslik(), win)).toBe(100);
+    expect(effectiveWidth({ ...createGuneslik(), width: 370 }, win)).toBe(370);
   });
 
   it('sipariş özetinde Fon ile Stor arasında durur', () => {

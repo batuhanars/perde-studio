@@ -244,10 +244,10 @@ export const CANVAS_LABEL_SEPARATOR = ' · ';
  */
 export function productCanvasMeasure(
   layer: ProductLayer,
-  win: Pick<Window, 'widthSegments' | 'leftHeight' | 'rightHeight'>
+  win: Pick<Window, 'widthSegments' | 'leftHeight' | 'rightHeight' | 'productLayers'>
 ): string | null {
   if (layer.type === 'rustik') return null;
-  const width = layer.type === 'tul' ? effectiveWidth(layer, win.widthSegments) : layer.width;
+  const width = layer.type === 'tul' ? effectiveWidth(layer, win) : layer.width;
   const height = layer.type === 'tul' ? effectiveTulHeight(layer, win) : layer.height;
   if (width === null && height === null) return null;
   return `${formatMeasurement(width)} × ${formatMeasurement(height)}`;

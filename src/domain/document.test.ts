@@ -286,14 +286,17 @@ describe('rüstik ve tül ölçüsü satırları (Teslim Revize B)', () => {
     expect(line.total).toBe(formatMoney(3.64 * 2850));
   });
 
-  it('çift tül: Tül 1 / Tül 2; yükseklik elle yoksa sol = sağ iken pencereden', () => {
-    const second: ProductLayer = { ...createTul(), height: 240 };
+  it('çift tül (C4-a): Tül 1 / Tül 2; ön değer yok, boş ölçü — (isteğe bağlı), elle değer görünür', () => {
+    const second: ProductLayer = { ...createTul(), height: 240, width: 180 };
     const quote = buildOrderDocument(build({ rooms: rooms([createTul(), second]) }), 'quote');
     const lines = quote.rooms[0].windows[0].lines;
     expect(lines.map((line) => line.label)).toEqual(['Tül 1', 'Tül 2']);
-    expect(lines[0].width.text).toBe('364');
-    expect(lines[0].height.text).toBe('250');
+    expect(lines[0].width).toEqual({ text: '—', missing: false });
+    expect(lines[0].height).toEqual({ text: '—', missing: false });
+    expect(lines[1].width.text).toBe('180');
     expect(lines[1].height.text).toBe('240');
+    // Öneri için genişlik yok: miktar boş.
+    expect(lines[0].quantity).toBe('—');
   });
 
   it('sol ≠ sağ ise tül yüksekliği boş kalır (—), eksik sayılmaz', () => {
