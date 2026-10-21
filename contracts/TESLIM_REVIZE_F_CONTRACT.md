@@ -27,3 +27,6 @@ Emülatörde aynı örnek sipariş (Diamond Perde Tasarım / Elif Yılmaz / Salo
 
 ## 5. Açık sorular: dev karar VERMEZ
 (Dev buraya yazar.)
+
+### 4a. PM doğrulaması sonucu (2026-10-21, emülatör, `13fabac`)
+Geçti. tsc temiz, jest 1375/1375, release APK kuruldu (emülatör /data dolu → kullanılmayan Expo Go kaldırıldı). Tuvalde fon mor dolgu + koyu mor kenar/kıvrım, tülden ayrışıyor. Fon altındaki stor sol kenarı satır 1100'de zemin (241,242,249) → kenar (176–184 civarı), okunuyor; "STOR" etiketi okunuyor. Teklif PDF'inde (200 dpi) aynı görünüm. Dahil değil fon bu turda ayrıca çizilmedi (kod değişmedi, renk ailesi aynı).

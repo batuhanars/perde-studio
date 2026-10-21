@@ -71,3 +71,8 @@ PM emülatörde (`com.perdestudio.app`, 2560×1600) örnek veriyle aldı: firma 
 
 ### 5b. PM doğrulaması L2–L3 (2026-10-21, Chrome, `337678e`)
 Üst çubuk: rozet 72×72 + yazılı logo 105×40 (1440), 56 + 82×31 (360). Altı görsel yükleniyor (rozet, yazılı logo, 4 ekran; hero `olcu.webp`). 360 / 768 / 1440'ta `scrollWidth` = genişlik − 15, taşma yok. Ekranlardan ızgarası 2×2, teklif dikey oranıyla kırpılmadan. Referanslar: "Diamond Perde Tasarım · Uşak" baş harf rozetiyle. Alt bilgi "© 2026 Perde Studio". Kalan: sahibi onayı, Cloudflare Pages + DNS, Diamond logosu gelince `references[0].logo`.
+
+### L4 · Örnek veri, Diamond logosu (sahibi, 2026-10-21)
+- Sahibi: görsellerde gerçek dükkân adı + gerçekçi müşteri adı "başkalarının verisini paylaşıyor" izlenimi verebilir. **Görseller yeniden alındı** (F1 fon görünümüyle): firma "Örnek Perde Atölyesi", müşteri "Örnek Müşteri", adres "Örnek Mah. Uşak". Aynı dosya adları, `contracts/landing/img/shots/` → `landing/public/shots/` üzerine yazılır. L3'teki "Diamond Perde Tasarım" görsel notu geçersiz; Diamond yalnız Referanslar'da.
+- "Ekranlardan" bölümünün altına küçük, soluk not: **"Görsellerdeki bilgiler örnektir."**
+- Referans kartı: `references[0].logo` → `contracts/landing/img/diamond-perde-tasarim.png` (sahibinin PDF'inden, şeffaf, 512 px, siyah) `landing/public/references/` altına. Logo kartta ~72–88 px kare, ad ve şehir yanında kalır. Logo siyah; lacivert sayfa bandına değil beyaz karta oturur.
