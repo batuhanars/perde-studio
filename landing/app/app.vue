@@ -3,8 +3,8 @@
     <header class="topbar">
       <div class="wrap">
         <NuxtLink to="/" class="brand">
-          <img class="brand-icon" src="/logo.png" alt="Perde Studio" width="56" height="56" />
-          <img class="brand-word" src="/wordmark.png" alt="" width="147" height="56" />
+          <img class="brand-icon" src="/logo-badge.png" alt="Perde Studio" width="72" height="72" />
+          <img class="brand-word" src="/wordmark.png" alt="" width="105" height="40" />
         </NuxtLink>
       </div>
     </header>
