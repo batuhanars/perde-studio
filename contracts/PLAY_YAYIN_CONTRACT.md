@@ -58,3 +58,9 @@ Kod: diff temiz, tsc temiz, jest 1372/1372. Özellikler yokken release APK (debu
 
 ### P1b · Paket adı düzeltmesi (sahibi, 2026-10-21)
 `android.package` ve `ios.bundleIdentifier` → `com.perdestudio.app` (kankaverse `com.kankaverse.app` kalıbı). Play'e henüz yükleme yok, bedeli yok. `mobile/` içinde prebuild ile android yeniden üretilir; tsc, jest, assembleRelease geçer.
+
+### P3 · Kullanılmayan izinler kalkar (PM bulgusu, 2026-10-21)
+Release manifest'inde uygulamanın kullanmadığı izinler var: `CAMERA`, `RECORD_AUDIO`, `SYSTEM_ALERT_WINDOW`, `READ_EXTERNAL_STORAGE`, `WRITE_EXTERNAL_STORAGE` (paket varsayılanları; `expo-image-picker` `cameraPermission: false` olsa da). Play veri güvenliği formunda gerekçe ister, gizlilik politikası "kamera, mikrofon kullanmaz" diyor.
+- `mobile/app.json` → `android.blockedPermissions` ile bu beşi engellenir. `INTERNET` ve `VIBRATE` kalır (RN/Expo gereği).
+- Logo seçimi (fotoğraf seçici) ve yedek geri yükleme (dosya seçici) sistem seçicileriyle çalıştığı için izin gerektirmez; dev bunu kodda doğrular, raporlar.
+- Kabul: prebuild sonrası `mobile/android/app/src/main/AndroidManifest.xml` içinde bu beş izin yok (ya da `tools:node="remove"`); tsc, jest, assembleRelease geçer. PM emülatörde logo seçimi + yedek geri yükleme dosya seçicisini dener, `dumpsys package` ile izin listesini okur.

@@ -1,0 +1,48 @@
+# Landing: Tanıtım Sitesi + Hukuki Metinler — Contract
+
+**Tarih:** 2026-10-21 · **PM:** Opus · **Dev:** Sonnet
+**Önce:** Monorepo (`0dc7475`), tablet `mobile/` altında.
+**Sonra:** Cloudflare Pages + DNS (sahibi + PM), Play mağaza girişi (politika adresleri buradan).
+
+## 1. Ne var, ne yok (sahibi kararları, 2026-10-21)
+**Var:** `landing/` altında statik tanıtım sitesi; dört sayfa: Ana sayfa, Gizlilik Politikası, KVKK Aydınlatma Metni, Kullanım Koşulları.
+**Yok:** fiyat · iletişim bilgisi (e-posta/telefon; ileride `@perdestudio.com.tr` adresi açılırsa eklenir) · kayıt/giriş · form · çerez · analiz/izleme aracı · indirme düğmesi (kapalı test bitince Play linki eklenir; şimdilik "Yakında Google Play'de" metni, link yok) · blog · İngilizce.
+
+## 2. Teknik — KİLİTLİ
+- **Nuxt 4** (son kararlı sürüm, en az iki haftalık; sahibinin kankaverse/landing'i Nuxt 3, aynı yol; Nuxt 3 bakımı bittiği için 4). Statik üretim: `nuxt generate` → `landing/.output/public`. SSR sunucusu yok.
+- Kendi `package.json` + `package-lock.json` (workspaces yok). Node sürümü `.nvmrc` ya da `engines` ile yazılır (Cloudflare Pages derlemesi için).
+- Stil: Tailwind (`@nuxtjs/tailwindcss`) ya da düz CSS; dev seçer, raporlar. **Renkler tablet uygulamasının token'larından** (`mobile/tailwind.config.js`): `primary #16304E`, `primary-dark #11243B`, `primary-light #ECEEF1`, `text #14201F`, `text-secondary #3A4C4D`, `text-muted #6C7B7D`, `surface #F8FAFA`, `surface-alt #F1F4F4`, `line #D6DCDE`, vurgu `amber #E79B23` (az, yalnız küçük vurgu). Değerler `landing` içinde tek bir tema dosyasında durur.
+- Yazı tipi **Barlow** (+ başlıkta Barlow Semi Condensed, uygulamadaki gibi) **yerel olarak** gömülür (`@fontsource` paketleri ya da `public/fonts`); Google Fonts'a istek yok (çerez/izleme yok sözü + KVKK metni).
+- Logo: `mobile/assets/brand/logo.png` → `landing/public/`. Favicon ve `apple-touch-icon` logodan. OG görseli (1200×630) logo + ad, sade.
+- Hukuki metinler `contracts/landing/*.md` dosyalarından gelir; **metin değiştirilmez**. Nuxt Content ya da derleme anında markdown → HTML (dev seçer). Yer tutucular: `{{TARIH}}` → `21 Ekim 2026`; `{{IL_ILCE}}`, `{{IL}}`, `{{ILETISIM}}` tek bir yapılandırma dosyasında sabit olarak durur, sahibinden değer gelene kadar `{{...}}` görünür kalmasın diye **derleme hata verir değil, PM'e raporlanır**: geçici değerler `IL_ILCE = "[il/ilçe]"` vb. ve sayfada görünür; PM yayından önce doldurur.
+- Adresler: `/`, `/gizlilik`, `/kvkk`, `/kullanim-kosullari`. Sondaki eğik çizgi tutarlı (Cloudflare Pages ile uyumlu). `sitemap.xml` + `robots.txt` (her şey açık). `<html lang="tr">`, sayfa başına başlık ve açıklama meta'sı.
+- Esnek yerleşim: 360 px telefon genişliğinden geniş masaüstüne kadar yatay kaydırma yok. Erişilebilirlik: başlık hiyerarşisi, görsellerde `alt`, kontrast AA.
+- JS gerekmez; sayfa JS kapalıyken de okunur (statik HTML).
+
+## 3. Ana sayfa içeriği (metin PM'in; dev kelime değiştirmez, düzen dev'in)
+1. **Üst çubuk:** logo + "Perde Studio". Sağda bağlantı yok (tek sayfa); dar ekranda da aynı.
+2. **Giriş:** başlık **"Ölçüden siparişe, perdecinin tableti."** Alt metin: "Perde Studio, pencere ölçüsünü kağıt yerine tablette almanızı sağlar. Ölçüyü girersiniz, pencere çizimi kendiliğinden oluşur; teklif, imalat föyü ve sözleşme tek dokunuşla hazır." Altında rozet metni: "Yakında Google Play'de". Yanında/altında tablet ekran görüntüsü (ölçü ekranı).
+3. **Nasıl çalışır (üç adım):** "Müşteriyi ve odaları ekleyin" · "Ölçüleri girin, çizim kendiliğinden çıksın" · "Teklifi paylaşın, sözleşmeyi tablette imzalatın".
+4. **Özellikler (kart ızgarası, altı kart):**
+   - **Parametrik pencere çizimi** — "Elle çizim yok. Duvar ve cam parçalarını girersiniz, pencere ölçekli çizilir; eksik ölçü `?` ile işaretlenir."
+   - **Tül, fon, stor, jaluzi, plise** — "Her ürün pencerenin üzerinde katman olarak görünür; zincir yönü, çift tül, rüstik dahil."
+   - **Kumaş kataloğu ve pile** — "Kendi kumaşlarınızı ve pile katsayılarınızı girin; miktar ölçüden önerilir, isterseniz düzeltirsiniz."
+   - **Teklif ve imalat föyü** — "Müşteriye teklif, atölyeye imalat föyü: çizimiyle birlikte PDF olarak paylaşın ya da yazdırın."
+   - **Sözleşme ve imza** — "Kendi sözleşme maddelerinizi yazın; müşteri ve siz tablette imzalayın."
+   - **İnternetsiz çalışır, veri sizde** — "Bütün bilgiler tabletinizde durur. Yedeği tek dosya olarak Drive'a alırsınız."
+5. **Ekran görüntüleri:** 3–4 tablet görüntüsü (PM verir: ölçü ekranı, sipariş özeti, teklif PDF'i, sözleşme/imza). PM görselleri `contracts/landing/img/` altına koyar; dev o ana kadar aynı oranlı (16:10) yer tutucu kullanır.
+6. **Gizlilik vurgusu (kısa bant):** "Müşteri bilgileriniz bize gelmez. Hesap yok, reklam yok, izleme yok." + "Gizlilik Politikası" bağlantısı.
+7. **Alt bilgi:** "© 2026 Perde Studio" · Gizlilik Politikası · KVKK Aydınlatma Metni · Kullanım Koşulları.
+
+Görsel yön: sade, ferah, uygulamayla aynı lacivert/açık zemin; kağıt-ölçü dünyasına küçük bir gönderme (ince ölçü çizgisi / kesikli çizgi süsü) serbest ama abartısız. Stok fotoğraf yok. Emoji yok.
+
+## 4. Kabul
+`landing/` içinde `npm run generate` hatasız; `.output/public` içinde dört sayfanın HTML'i, `sitemap.xml`, `robots.txt`. `npx nuxi typecheck` (varsa) temiz. Dev yerelde `npx serve .output/public` (ya da `nuxt preview`) ile açıp bağlantıları kontrol eder. Dış alan adına giden tek istek yok (font, analiz, CDN). Tek ya da birkaç commit, başlıklar `Landing L1: ...`.
+
+**Dev push etmez.** Mobil uygulamaya (`mobile/`) dokunmaz. Satır sonlarını koru.
+
+## 5. PM doğrulaması
+Tarayıcıda (Chrome) 360 / 768 / 1440 genişlikte: yatay kaydırma yok (ölçülerek: `document.documentElement.scrollWidth <= innerWidth`), dört sayfa açılıyor, ağ sekmesinde dış istek yok, yasal metinler kaynakla aynı. Sonra sahibine taslak gösterimi.
+
+## 6. Açık sorular: dev karar VERMEZ
+(Dev buraya yazar.)
