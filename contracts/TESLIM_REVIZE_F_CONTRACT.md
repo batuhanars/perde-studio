@@ -34,3 +34,9 @@ Geçti. tsc temiz, jest 1375/1375, release APK kuruldu (emülatör /data dolu �
 ## F2 · Teklif tablosu sıkışık (sahibi, 2026-10-21: "1. seçenek, görelim")
 PM ölçümü (teklif PDF, 200 dpi): çizim sütunu %40 (C4) → tablo dar; kumaş adı 3–4 satıra bölünüyor, "2.567,50 TL" tutar sütununu dolduruyor. Seçilen: **yalnız Müşteri Teklifi'nde** çizim sütunu C4 öncesi **%26**'ya döner (`renderDocumentHtml.ts` `.win-sketch`). İmalat föyü %40 kalır (fiyat sütunu yok, sıkışma yok). PDF etiketinde ölçü yok kuralı (C4) aynen. Çizim SVG'si sütuna sığar, oranı korunur (`sketchLayout` bir sütun genişliği varsayıyorsa belge türüne göre okur). Test: teklif HTML'inde çizim sütunu %26, föyde %40. Commit `Teslim F2: teklifte cizim sutunu %26 (foy %40 kalir)`.
 Sahibi PDF'i görüp karar verir; beğenmezse seçenek 2 (çizim üstte, tablo tam genişlik) açılır.
+
+### F2 sonucu (PM, emülatör, `8c88add`)
+Çalışıyor: tutar sütunu rahatladı; kumaş adı 3–4 → 2–3 satır; çizim küçüldü, etiketler zor okunuyor. Sahibi 2. seçeneği de görmek istedi; F2 push edilmedi.
+
+## F3 · Teklifte çizim üstte, tablo altta (sahibi, 2026-10-21: "ikinci seçeneği görelim")
+F2'nin üstüne, **yalnız Müşteri Teklifi**: pencere bloğunda çizim üstte, tablo altında **sayfanın tam genişliğinde**. Çizim sola dayalı, genişliği sayfanın ~%50'si (C4'teki %40'tan biraz büyük; etiketler okunur), yüksekliği oranından; çizim + tablo başlığı aynı sayfada kalır (`break-inside: avoid` çizim bloğunda). Föy (%40 yan yana) değişmez. F2'nin `win-sketch-quote` sınıfı bu düzene dönüşür (ayrı ikinci düzen bırakılmaz). Test: teklif HTML'inde dikey düzen sınıfı + tam genişlik tablo; föyde yan yana. Commit `Teslim F3: teklifte cizim ustte, tablo tam genislik`. Sahibi F2 ile karşılaştırıp seçer; seçilmeyen geri alınır.
