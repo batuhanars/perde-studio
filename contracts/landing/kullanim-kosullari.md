@@ -2,7 +2,7 @@
 
 **Son güncelleme:** {{TARIH}}
 
-Bu koşullar, **Batuhan Arslan** ({{IL_ILCE}}) tarafından sunulan Perde Studio tablet uygulamasının ("Uygulama") kullanımını düzenler. Uygulamayı kuran ve kullanan herkes bu koşulları kabul etmiş sayılır.
+Bu koşullar, **Batuhan Arslan** ("Perde Studio", {{IL_ILCE}}) tarafından sunulan Perde Studio tablet uygulamasının ("Uygulama") kullanımını düzenler. Uygulamayı kuran ve kullanan herkes bu koşulları kabul etmiş sayılır.
 
 ## 1. Uygulama ne yapar?
 

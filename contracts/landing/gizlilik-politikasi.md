@@ -2,7 +2,7 @@
 
 **Son güncelleme:** {{TARIH}}
 
-Bu politika, Perde Studio tablet uygulamasının ("Uygulama") ve perdestudio.com.tr web sitesinin ("Site") kişisel verilerle nasıl ilgilendiğini açıklar. Uygulamayı ve Siteyi sunan: **Batuhan Arslan**, {{IL_ILCE}} ("biz").
+Bu politika, Perde Studio tablet uygulamasının ("Uygulama") ve perdestudio.com.tr web sitesinin ("Site") kişisel verilerle nasıl ilgilendiğini açıklar. Uygulamayı ve Siteyi sunan: **Batuhan Arslan** ("Perde Studio"), {{IL_ILCE}} ("biz").
 
 ## 1. Kısaca
 

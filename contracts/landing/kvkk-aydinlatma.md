@@ -6,7 +6,7 @@
 
 ## 1. Veri sorumlusu
 
-**Batuhan Arslan**, {{IL_ILCE}}.
+**Batuhan Arslan** ("Perde Studio"), {{IL_ILCE}}.
 
 ## 2. Hangi verileri işliyoruz?
 

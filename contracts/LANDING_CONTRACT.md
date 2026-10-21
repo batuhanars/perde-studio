@@ -85,3 +85,7 @@ Logo zaten dükkânın adını taşıyor; kartta ad + şehir tekrar. Logosu olan
 
 ### 5d. PM doğrulaması L5 (2026-10-21, Chrome, `3f57c80`)
 Referanslar'da yalnız logo (1440: 120 px, 360: 96 px), görünür ad/şehir yok, `alt="Diamond Perde Tasarım, Uşak"`. Taşma yok.
+
+### L6 · Yayın öncesi: veri sorumlusu + iletişim adresi (sahibi, 2026-10-21)
+- Hukuki metinlerde veri sorumlusu: **Batuhan Arslan ("Perde Studio")** (PM, `contracts/landing/*.md` güncellendi). Marka tek başına kişi değil; şirket kurulursa ticaret unvanı yazılır.
+- `site.config.mjs` `iletisim` → **`iletisim@perdestudio.com.tr`** (Cloudflare Email Routing ile sahibinin kutusuna yönlenir, ücretsiz). Yahoo adresi sitede görünmez. Hukuki sayfalarda mailto aynen.
