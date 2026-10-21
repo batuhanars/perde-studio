@@ -45,6 +45,7 @@ export function ProductLayerLabels({ placements, labels }: ProductLayerLabelsPro
     <>
       {placements.map((placement) => {
         const label = labels.get(placement.id) ?? { name: '', measure: null, text: '' };
+        if (label.name === '') return null; // etiket sütununda yeri olmayan satır (C4-d)
         const textClass = 'px-0.5 text-[12px] font-sans-bold tracking-[0.1em] text-text-secondary';
 
         if (placement.shape === 'box') {

@@ -14,6 +14,7 @@ import {
   pliseStripeLines,
   RUSTIK_RADIUS_DP,
   verticalPatternLines,
+  wingDivider,
 } from '../drawing/patternGeometry';
 import {
   CANVAS_LABEL_SEPARATOR,
@@ -77,10 +78,20 @@ export function layerShapeSvg(placement: LayerPlacement, frame: LayerSvgFrame): 
     return layerGroup(placement, dots);
   }
 
-  if (placement.type === 'tul' || placement.type === 'guneslik') {
+  if (placement.type === 'guneslik') {
+    // Güneşlik (C4-c): desensiz, opak düz kumaş, tülün arkasında.
+    const box = `x="${X(placement.x)}" y="${Y(placement.y)}" width="${L(placement.width)}" height="${L(placement.height)}"`;
+    const border = placement.included
+      ? ''
+      : `<rect ${box} fill="none" stroke="${DOC_COLORS.panelEdge}" stroke-width="${L(edge)}"${dash}/>`;
+    return layerGroup(placement, `<rect ${box} fill="${DOC_COLORS.guneslikFill}"/>${border}`);
+  }
+
+  if (placement.type === 'tul') {
     const spacing = panelLineSpacing(placement.type);
     const lines = spacing === null ? [] : verticalPatternLines(placement, spacing);
-    const color = placement.type === 'guneslik' ? DOC_COLORS.guneslikLine : DOC_COLORS.tulLine;
+    const color = DOC_COLORS.tulLine;
+    const divider = wingDivider(placement);
     const box = `x="${X(placement.x)}" y="${Y(placement.y)}" width="${L(placement.width)}" height="${L(placement.height)}"`;
     const pattern =
       lines.length === 0
@@ -89,7 +100,8 @@ export function layerShapeSvg(placement: LayerPlacement, frame: LayerSvgFrame): 
     const border = placement.included
       ? ''
       : `<rect ${box} fill="none" stroke="${DOC_COLORS.panelEdge}" stroke-width="${L(edge)}"${dash}/>`;
-    return layerGroup(placement, `<g opacity="${CURTAIN_OPACITY}"><rect ${box} fill="${DOC_COLORS.plainFill}"/>${pattern}${border}</g>`);
+    const wing = divider === null ? '' : line({ x: divider.x, y: divider.y1 }, { x: divider.x, y: divider.y2 }, DOC_COLORS.panelEdge, edge);
+    return layerGroup(placement, `<g opacity="${CURTAIN_OPACITY}"><rect ${box} fill="${DOC_COLORS.plainFill}"/>${pattern}${wing}${border}</g>`);
   }
 
   if (placement.type === 'fon') {
@@ -127,13 +139,23 @@ export function layerShapeSvg(placement: LayerPlacement, frame: LayerSvgFrame): 
       .join('');
   }
   inner += `<rect ${box} fill="none" stroke="${isPlise ? DOC_COLORS.pliseBorder : DOC_COLORS.storBorder}" stroke-width="${L(BOX_STROKE_DP)}"${dash}/>`;
-  const chain = chainShape(placement, { bottom: frame.bodyBottom });
-  if (chain !== null) {
-    inner +=
-      line({ x: chain.x, y: chain.y1 }, { x: chain.x, y: chain.y2 }, DOC_COLORS.accent, edge) +
-      `<circle cx="${X(chain.dot.x)}" cy="${Y(chain.dot.y)}" r="${L(chain.radius)}" fill="${DOC_COLORS.accent}"/>`;
-  }
   return layerGroup(placement, inner);
+}
+
+/** Zincir (C4-e): kutudan ayrı geçişte, bütün kutulardan sonra; dahil olmayanınki soluk. */
+export function layerChainSvg(placement: LayerPlacement, frame: LayerSvgFrame): string {
+  const chain = chainShape(placement, { bottom: frame.bodyBottom });
+  if (chain === null) return '';
+  const { originX, originY, scale: s } = frame;
+  const X = (x: number) => r(originX + x * s);
+  const Y = (y: number) => r(originY + y * s);
+  const dim = placement.included ? '' : ` opacity="${EXCLUDED_OPACITY}"`;
+  return (
+    `<g data-chain="${placement.type}"${dim}>` +
+    `<line x1="${X(chain.x)}" y1="${Y(chain.y1)}" x2="${X(chain.x)}" y2="${Y(chain.y2)}" stroke="${DOC_COLORS.accent}" stroke-width="${r(EDGE_STROKE_DP * s)}"/>` +
+    `<circle cx="${X(chain.dot.x)}" cy="${Y(chain.dot.y)}" r="${r(chain.radius * s)}" fill="${DOC_COLORS.accent}"/>` +
+    '</g>'
+  );
 }
 
 /**

@@ -44,6 +44,15 @@ export interface LayerPlacement {
    */
   labelLine?: number;
   /**
+   * Yalnız tül kanatlarında (C4-b, pencerede ≥ 2 tül): kaçıncı kanat ve toplam.
+   * Kanat gövdeyi `count` eşit dilime böler; etiket kendi diliminde.
+   */
+  wing?: { index: number; count: number };
+  /** Etiket sütunu şeride sığmadı (C4-d): ölçü düşer, yalnız ad yazılır. */
+  labelNameOnly?: boolean;
+  /** Etiket sütununda bu satıra yer yok (C4-d): etiket gösterilmez. */
+  labelHidden?: boolean;
+  /**
    * Panel etiketinin yatay alanı (§3i-E3/3): tülde panelin kendisi, fonda
    * etiketin bulunduğu hizadaki genişlik (fon aşağı incelir). Etiketin
    * ortalandığı ve `labelFits`in sınadığı aralık budur. Mekanikte `x`/`width`.
@@ -212,19 +221,37 @@ export function tulLabelTop(body: BodyRect, rowCount = 0): number {
 export const LABEL_LINE_PITCH_RATIO = 1.15;
 
 /**
- * `count` satırlık etiket sütununun satır üst kenarları (y). Sütun, tek
- * etiketin bugünkü (`tulLabelTop`) satırının ortasına ortalanır; son satır
- * `body.bottom`u aşacaksa sütun yukarı kayar. Mekanik bitiş hizasının üstüne
- * çıkması kabul (etiket gizlenmez). `count` 1 iken sonuç `tulLabelTop` ile aynı.
+ * Tam genişlikli etiket sütununun yerleşimi (C4-d). Sütun YALNIZ mekanik bitiş
+ * hizası ile gövde altı arasındaki boş şeride girer, mekanik kutuya binmez.
+ * Önce ad + ölçü, satır aralığı `LABEL_HEIGHT_DP × LABEL_LINE_PITCH_RATIO`;
+ * şeride sığmıyorsa yalnız ad (`nameOnly`) ve sıkı aralık (`LABEL_HEIGHT_DP`);
+ * o da sığmıyorsa sığmayan son satırlar gösterilmez (`visibleCount`). Sütun
+ * şeridin ortasına ortalanır; `count` 1 iken tek etiketin bugünkü yeri (`tulLabelTop`).
  */
-export function fullWidthLabelTops(body: BodyRect, mechanicalRowCount: number, count: number): number[] {
-  if (count <= 0) return [];
-  const pitch = LABEL_HEIGHT_DP * LABEL_LINE_PITCH_RATIO;
-  const columnHeight = (count - 1) * pitch + LABEL_HEIGHT_DP;
-  const centre = tulLabelTop(body, mechanicalRowCount) + LABEL_HEIGHT_DP / 2;
-  let top = centre - columnHeight / 2;
-  if (top + columnHeight > body.bottom) top = body.bottom - columnHeight;
-  return Array.from({ length: count }, (_, index) => top + index * pitch);
+export interface FullWidthLabelLayout {
+  tops: number[];
+  nameOnly: boolean;
+  visibleCount: number;
+}
+
+export function fullWidthLabelLayout(body: BodyRect, mechanicalRowCount: number, count: number): FullWidthLabelLayout {
+  if (count <= 0) return { tops: [], nameOnly: false, visibleCount: 0 };
+  const stripTop = body.top + baseHeight(body, mechanicalRowCount) * mechanicalEndRatio(mechanicalRowCount);
+  const stripHeight = Math.max(body.bottom - stripTop, 0);
+  const linesFitting = (pitch: number) => (stripHeight < LABEL_HEIGHT_DP ? 0 : Math.floor((stripHeight - LABEL_HEIGHT_DP) / pitch + 1e-9) + 1);
+  const loosePitch = LABEL_HEIGHT_DP * LABEL_LINE_PITCH_RATIO;
+  let pitch = loosePitch;
+  let nameOnly = false;
+  let visibleCount = count;
+  if (linesFitting(loosePitch) < count) {
+    pitch = LABEL_HEIGHT_DP;
+    nameOnly = true;
+    visibleCount = Math.min(count, linesFitting(pitch));
+  }
+  const shown = Math.max(visibleCount, 1);
+  const columnHeight = (shown - 1) * pitch + LABEL_HEIGHT_DP;
+  const first = stripTop + (stripHeight - columnHeight) / 2;
+  return { tops: Array.from({ length: count }, (_, index) => first + index * pitch), nameOnly, visibleCount };
 }
 
 /** Etiket metninin tahmini uzunluğu (dp): harf sayısı × harf genişliği + boşluk. */
@@ -271,7 +298,8 @@ export interface CanvasLabel {
  * etiket uzunluğu için ikinci bir hesap yok.
  */
 export function productCanvasLabel(placement: LayerPlacement, name: string, measure: string | null): CanvasLabel {
-  if (measure !== null) {
+  if (placement.labelHidden) return { name: '', measure: null, text: '' };
+  if (measure !== null && !placement.labelNameOnly) {
     const full = `${name}${CANVAS_LABEL_SEPARATOR}${measure}`;
     const fits =
       placement.shape === 'panel'
@@ -433,6 +461,7 @@ export function productLayerPlacements(
   const bodyHeight = body.bottom - body.top;
   if (bodyWidth <= 0 || bodyHeight <= 0) return [];
 
+  const guneslikler: LayerPlacement[] = [];
   const tuls: LayerPlacement[] = [];
   const fons: LayerPlacement[] = [];
   const mechanicals: LayerPlacement[] = [];
@@ -441,29 +470,52 @@ export function productLayerPlacements(
   const rows = mechanicalRows(layers.filter(isMechanicalLayer));
   const extent = mechanicalExtent(segments, segmentRanges, body);
 
-  // Tam genişlikli katmanların etiket sırası: tül önce, sonra güneşlikler panel sırasıyla.
-  const fullWidth = [
-    ...layers.filter((layer) => layer.type === 'tul'),
-    ...layers.filter((layer) => layer.type === 'guneslik'),
-  ];
-  const fullWidthTops = fullWidthLabelTops(body, rows.length, fullWidth.length);
+  // Etiket sütunu (C4-d): tek tül ya da tül kanatları (tek satır, kanatlar yan yana) + güneşlikler.
+  const tulLayers = layers.filter((layer) => layer.type === 'tul');
+  const guneslikLayers = layers.filter((layer) => layer.type === 'guneslik');
+  const columnRows = (tulLayers.length > 0 ? 1 : 0) + guneslikLayers.length;
+  const column = fullWidthLabelLayout(body, rows.length, columnRows);
+  const columnLine = (line: number) => ({
+    labelTop: column.tops[line],
+    labelLine: line,
+    ...(column.nameOnly ? { labelNameOnly: true } : {}),
+    ...(line >= column.visibleCount ? { labelHidden: true } : {}),
+  });
 
   for (const layer of layers) {
-    if (layer.type === 'tul' || layer.type === 'guneslik') {
-      // Güneşlik tül gibi çizilir (Fiyat contract F8); etiketleri tek sütunda (§10 S2).
-      const line = fullWidth.indexOf(layer);
-      tuls.push({
+    if (layer.type === 'guneslik') {
+      // Güneşlik pencereyi kaplayan desensiz düz kumaş, tülün ARKASINDA (C4-c).
+      guneslikler.push({
         id: layer.id,
         type: layer.type,
         shape: 'panel',
-        labelTop: fullWidthTops[line],
-        labelLine: line,
+        ...columnLine((tulLayers.length > 0 ? 1 : 0) + guneslikLayers.indexOf(layer)),
         labelX: body.left,
         labelWidth: bodyWidth,
         included: layer.included,
         x: body.left,
         y: body.top,
         width: bodyWidth,
+        height: bodyHeight,
+      });
+    } else if (layer.type === 'tul') {
+      // Tek tül tam genişlik; iki ve daha çok tül ortadan açılan eşit kanatlar (C4-b).
+      const index = tulLayers.indexOf(layer);
+      const count = tulLayers.length;
+      const width = bodyWidth / count;
+      const x = body.left + index * width;
+      tuls.push({
+        id: layer.id,
+        type: layer.type,
+        shape: 'panel',
+        ...columnLine(0),
+        ...(count >= 2 ? { wing: { index, count } } : {}),
+        labelX: x,
+        labelWidth: width,
+        included: layer.included,
+        x,
+        y: body.top,
+        width,
         height: bodyHeight,
       });
     } else if (layer.type === 'fon') {
@@ -521,5 +573,5 @@ export function productLayerPlacements(
     }
   }
 
-  return [...tuls, ...mechanicals, ...fons, ...rustiks];
+  return [...guneslikler, ...tuls, ...mechanicals, ...fons, ...rustiks];
 }

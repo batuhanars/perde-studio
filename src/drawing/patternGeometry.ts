@@ -10,8 +10,6 @@ import { type BodyRect, fonOutline, type LayerPlacement, type Point } from './pr
 
 /** Tül dikey çizgi aralığı (dp): seyrek. */
 export const TUL_LINE_SPACING_DP = 16;
-/** Güneşlik dikey çizgi aralığı (dp): sık. */
-export const GUNESLIK_LINE_SPACING_DP = 6;
 /** Fon kıvrım çizgisi: üst genişlik bu değere bölünür, en az `FON_FOLD_MIN_COUNT`. */
 export const FON_FOLD_SPACING_DP = 12;
 export const FON_FOLD_MIN_COUNT = 3;
@@ -30,11 +28,38 @@ export interface VerticalLine {
   y2: number;
 }
 
-/** Tül ve güneşlik çizgi aralığı (dp); diğer tiplerde desen yok (`null`). */
+/** Tül çizgi aralığı (dp); diğer tiplerde desen yok (`null`). Güneşlik desensiz düz dolgu (C4-c). */
 export function panelLineSpacing(type: LayerPlacement['type']): number | null {
-  if (type === 'tul') return TUL_LINE_SPACING_DP;
-  if (type === 'guneslik') return GUNESLIK_LINE_SPACING_DP;
-  return null;
+  return type === 'tul' ? TUL_LINE_SPACING_DP : null;
+}
+
+/**
+ * Tül kanatlarını ayıran kenar çizgisi (C4-b): ikinci ve sonraki kanatların sol
+ * kenarında, tam yükseklikte. Tek tülde ve ilk kanatta yok.
+ */
+export function wingDivider(placement: Pick<LayerPlacement, 'wing' | 'x' | 'y' | 'height'>): VerticalLine | null {
+  if (placement.wing === undefined || placement.wing.index === 0) return null;
+  return { x: placement.x, y1: placement.y, y2: placement.y + placement.height };
+}
+
+/** `layerDrawList` öğesi: şekil, zincir ya da rüstik noktaları. */
+export interface DrawItem {
+  kind: 'shape' | 'chain' | 'rustik';
+  placement: LayerPlacement;
+}
+
+/**
+ * Çizim sırası (C4-e), Skia ve SVG çizerinin ortak listesi: güneşlik -> tül ->
+ * mekanik kutular -> fon (şekiller, `productLayerPlacements` sırasıyla) ->
+ * zincirler (bütün kutulardan sonra, alt alta satırlarda üsttekinin zinciri
+ * alttaki kutunun altında kalmasın) -> rüstik noktaları.
+ */
+export function layerDrawList(placements: readonly LayerPlacement[], body: Pick<BodyRect, 'bottom'>): DrawItem[] {
+  return [
+    ...placements.filter((p) => p.type !== 'rustik').map((placement): DrawItem => ({ kind: 'shape', placement })),
+    ...placements.filter((p) => chainShape(p, body) !== null).map((placement): DrawItem => ({ kind: 'chain', placement })),
+    ...placements.filter((p) => p.type === 'rustik').map((placement): DrawItem => ({ kind: 'rustik', placement })),
+  ];
 }
 
 /**

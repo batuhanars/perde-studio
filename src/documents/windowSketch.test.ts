@@ -162,10 +162,10 @@ describe('windowSketchSvg katmanları (Teslim C3)', () => {
     full('rustik', null),
   ];
 
-  it('her şeklin data-layer işareti var, çizim sırası tul -> mekanikler -> fon -> rüstik', () => {
+  it('her şeklin data-layer işareti var, çizim sırası güneşlik -> tül -> mekanikler -> fon -> rüstik', () => {
     const svg = windowSketchSvg(sketch({ layers: allLayers }));
     const order = [...svg.matchAll(/data-layer="([a-z]+)"/g)].map((m) => m[1]);
-    expect(order).toEqual(['tul', 'guneslik', 'stor', 'plise', 'jaluzi', 'fon', 'rustik']);
+    expect(order).toEqual(['guneslik', 'tul', 'stor', 'plise', 'jaluzi', 'fon', 'rustik']);
   });
 
   it('stor zincirli: zincir çizgisi ve noktası var; zincirsiz stor için yok', () => {
@@ -175,10 +175,10 @@ describe('windowSketchSvg katmanları (Teslim C3)', () => {
     expect(without.match(/<circle/g)).toBeNull();
   });
 
-  it('tül ve güneşlik deseni, fon kıvrımı, plise taraması, jaluzi çizgileri', () => {
+  it('tül deseni, güneşlik düz dolgu, fon kıvrımı, plise taraması, jaluzi çizgileri', () => {
     const svg = windowSketchSvg(sketch({ layers: allLayers }));
     expect(svg).toContain(DOC_COLORS.tulLine);
-    expect(svg).toContain(DOC_COLORS.guneslikLine);
+    expect(svg).toContain(DOC_COLORS.guneslikFill);
     expect(svg).toContain(DOC_COLORS.fonStripe);
     expect(svg).toContain('clip-path=');
     const rustik = svg.split('data-layer="rustik"')[1] ?? '';
@@ -203,10 +203,10 @@ describe('windowSketchSvg katmanları (Teslim C3)', () => {
     expect(svg.match(/stroke-dasharray/g)!.length).toBeGreaterThanOrEqual(2);
   });
 
-  it('etiket tuvaldeki kuralla: sığarsa ad + ölçü, sığmazsa ad', () => {
+  it('PDF şekil etiketi yalnız ad, ölçü yok (C4-g); sığmazsa ad da yok', () => {
     const wide = windowSketchSvg(sketch({ layers: [full('tul', null, { name: 'Tül', measure: '100 × 250' })] }));
     expect(wide).toContain('TÜL');
-    expect(wide).toContain('100 × 250');
+    expect(wide).not.toContain(' × ');
     const narrow = windowSketchSvg(
       sketch({
         pieces: [
@@ -218,6 +218,38 @@ describe('windowSketchSvg katmanları (Teslim C3)', () => {
       })
     );
     expect(narrow).not.toContain('100 × 150');
+    expect(narrow).not.toContain('STOR');
+  });
+
+  it('güneşlik düz opak dolgu, desensiz, tülden önce; iki tül kanat', () => {
+    const svg = windowSketchSvg(
+      sketch({ layers: [full('tul', null, { id: 't1' }), full('tul', null, { id: 't2' }), full('guneslik', null)] })
+    );
+    expect(svg.indexOf('data-layer="guneslik"')).toBeLessThan(svg.indexOf('data-layer="tul"'));
+    const guneslik = svg.split('data-layer="guneslik"')[1].split('</g>')[0];
+    expect(guneslik).toContain(DOC_COLORS.guneslikFill);
+    expect(guneslik).not.toContain('<path');
+    expect(guneslik).not.toContain('opacity');
+    expect(svg.match(/data-layer="tul"/g)).toHaveLength(2);
+    expect(svg.match(/>TUL</g)).toHaveLength(2);
+  });
+
+  it('zincirler bütün kutulardan ve fondan sonra, rüstikten önce', () => {
+    const svg = windowSketchSvg(
+      sketch({
+        layers: [
+          full('stor', 'b', { chainSide: 'right' }),
+          full('jaluzi', 'b', { chainSide: 'left' }),
+          full('fon', null, { side: 'left' }),
+          full('rustik', null),
+        ],
+      })
+    );
+    const fon = svg.indexOf('data-layer="fon"');
+    expect(fon).toBeGreaterThan(svg.indexOf('data-layer="jaluzi"'));
+    expect(svg.indexOf('data-chain=')).toBeGreaterThan(fon);
+    expect(svg.match(/data-chain=/g)).toHaveLength(2);
+    expect(svg.indexOf('data-layer="rustik"')).toBeGreaterThan(svg.lastIndexOf('data-chain='));
   });
 
   it('gövde mekanik satır sayısıyla uzar (viewBox yüksekliği türer)', () => {

@@ -12,10 +12,12 @@ import {
   EXCLUDED_OPACITY,
   fonFoldLines,
   jaluziLines,
+  layerDrawList,
   RUSTIK_RADIUS_DP,
   panelLineSpacing,
   pliseStripeLines,
   verticalPatternLines,
+  wingDivider,
 } from '../../../drawing/patternGeometry';
 import { fonOutline, type BodyRect, type LayerPlacement, rustikCenters } from '../../../drawing/productLayerGeometry';
 
@@ -55,26 +57,39 @@ function excludedDash(included: boolean) {
  * mekanikler → fon; rüstik noktaları bunların üstünde.
  */
 export function ProductLayerShapes({ placements, body }: ProductLayerShapesProps) {
+  // Sıra `layerDrawList`te (C4-e): güneşlik → tül → mekanik kutular → fon → zincirler → rüstik.
   return (
     <Group>
-      {placements.map((placement) =>
-        placement.type === 'rustik' ? null : placement.shape === 'box' ? (
-          <BoxShape key={placement.id} placement={placement} body={body} />
+      {layerDrawList(placements, body).map((item) => {
+        const { placement } = item;
+        if (item.kind === 'chain') return <ChainView key={`${placement.id}-chain`} placement={placement} body={body} />;
+        if (item.kind === 'rustik') {
+          return (
+            <Group key={`${placement.id}-rustik`} opacity={placement.included ? 1 : EXCLUDED_OPACITY}>
+              {rustikCenters(placement, RUSTIK_RADIUS).map((center, index) => (
+                <Circle key={index} cx={center.x} cy={center.y} r={RUSTIK_RADIUS} color={SKIA_COLORS.frame} />
+              ))}
+            </Group>
+          );
+        }
+        return placement.shape === 'box' ? (
+          <BoxShape key={placement.id} placement={placement} />
         ) : (
           <PanelShape key={placement.id} placement={placement} />
-        )
-      )}
-      {/* Rüstik noktaları fonun ÜSTÜNE, tam opak (§3i-E3/1-2: mekanikler → fon →
-          rüstik → çipler); pencere gövdesinin üst iki köşesinde (B-d). */}
-      {placements
-        .filter((placement) => placement.type === 'rustik')
-        .map((placement) => (
-          <Group key={`${placement.id}-rustik`} opacity={placement.included ? 1 : EXCLUDED_OPACITY}>
-            {rustikCenters(placement, RUSTIK_RADIUS).map((center, index) => (
-              <Circle key={index} cx={center.x} cy={center.y} r={RUSTIK_RADIUS} color={SKIA_COLORS.frame} />
-            ))}
-          </Group>
-        ))}
+        );
+      })}
+    </Group>
+  );
+}
+
+/** Zincir: kutudan ayrı geçişte çizilir (C4-e); dahil olmayanınki soluk. */
+function ChainView({ placement, body }: { placement: LayerPlacement; body: Pick<BodyRect, 'bottom'> }) {
+  const chain = chainShape(placement, body);
+  if (chain === null) return null;
+  return (
+    <Group opacity={placement.included ? 1 : EXCLUDED_OPACITY}>
+      <Line p1={{ x: chain.x, y: chain.y1 }} p2={{ x: chain.x, y: chain.y2 }} color={SKIA_COLORS.frame} strokeWidth={EDGE_STROKE} />
+      <Circle cx={chain.dot.x} cy={chain.dot.y} r={chain.radius} color={SKIA_COLORS.frame} />
     </Group>
   );
 }
@@ -88,10 +103,11 @@ function PanelShape({ placement }: { placement: LayerPlacement }) {
 }
 
 function TulShape({ placement }: { placement: LayerPlacement }) {
+  if (placement.type === 'guneslik') return <GuneslikShape placement={placement} />;
   const spacing = panelLineSpacing(placement.type);
   const lines = spacing === null ? [] : verticalPatternLines(placement, spacing);
-  const lineColor = placement.type === 'guneslik' ? SKIA_COLORS.guneslikLine : SKIA_COLORS.tulLine;
-  // Dolgu yarı saydam, çizgiler üstünde; dahil olmayanda tüm şekil ek opaklıkla ve kenarı kesikli.
+  const divider = wingDivider(placement);
+  // Dolgu yarı saydam, çizgiler üstünde (kanatta kendi diliminde, kanat ayracı kenar çizgisi); dahil olmayanda tüm şekil ek opaklıkla ve kenarı kesikli.
   return (
     <Group opacity={placement.included ? 1 : EXCLUDED_OPACITY}>
       <Group opacity={CURTAIN_OPACITY}>
@@ -103,8 +119,11 @@ function TulShape({ placement }: { placement: LayerPlacement }) {
           color={SKIA_COLORS.plainFill}
         />
         {lines.map((line) => (
-          <Line key={line.x} p1={{ x: line.x, y: line.y1 }} p2={{ x: line.x, y: line.y2 }} color={lineColor} strokeWidth={EDGE_STROKE} />
+          <Line key={line.x} p1={{ x: line.x, y: line.y1 }} p2={{ x: line.x, y: line.y2 }} color={SKIA_COLORS.tulLine} strokeWidth={EDGE_STROKE} />
         ))}
+        {divider !== null && (
+          <Line p1={{ x: divider.x, y: divider.y1 }} p2={{ x: divider.x, y: divider.y2 }} color={SKIA_COLORS.panelEdge} strokeWidth={EDGE_STROKE} />
+        )}
         {!placement.included && (
           <Rect
             x={placement.x}
@@ -119,6 +138,28 @@ function TulShape({ placement }: { placement: LayerPlacement }) {
           </Rect>
         )}
       </Group>
+    </Group>
+  );
+}
+
+/** Güneşlik (C4-c): desensiz, OPAK düz kumaş, tülden önce (arkada) çizilir; dahil olmayanda ek opaklık + kesikli kenar. */
+function GuneslikShape({ placement }: { placement: LayerPlacement }) {
+  return (
+    <Group opacity={placement.included ? 1 : EXCLUDED_OPACITY}>
+      <Rect x={placement.x} y={placement.y} width={placement.width} height={placement.height} color={SKIA_COLORS.guneslikFill} />
+      {!placement.included && (
+        <Rect
+          x={placement.x}
+          y={placement.y}
+          width={placement.width}
+          height={placement.height}
+          color={SKIA_COLORS.panelEdge}
+          style="stroke"
+          strokeWidth={EDGE_STROKE}
+        >
+          {excludedDash(false)}
+        </Rect>
+      )}
     </Group>
   );
 }
@@ -165,8 +206,7 @@ function FonShape({ placement }: { placement: LayerPlacement }) {
 }
 
 /** Ortadaki kutu — stor düz zeminli, plise 45° taralı, jaluzi stor kutusu + yatay çizgiler. */
-function BoxShape({ placement, body }: { placement: LayerPlacement; body: Pick<BodyRect, 'bottom'> }) {
-  const chain = chainShape(placement, body);
+function BoxShape({ placement }: { placement: LayerPlacement }) {
   const isPlise = placement.type === 'plise';
   // 45° şeritler (`pliseStripeLines`): kutunun dışına taşanları `Group clip` kırpıyor.
   const diagonals = isPlise ? pliseStripeLines(placement) : [];
@@ -208,12 +248,6 @@ function BoxShape({ placement, body }: { placement: LayerPlacement; body: Pick<B
       >
         {excludedDash(placement.included)}
       </Rect>
-      {chain !== null && (
-        <>
-          <Line p1={{ x: chain.x, y: chain.y1 }} p2={{ x: chain.x, y: chain.y2 }} color={SKIA_COLORS.frame} strokeWidth={EDGE_STROKE} />
-          <Circle cx={chain.dot.x} cy={chain.dot.y} r={chain.radius} color={SKIA_COLORS.frame} />
-        </>
-      )}
     </Group>
   );
 }

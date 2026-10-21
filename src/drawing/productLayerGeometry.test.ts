@@ -1,12 +1,12 @@
 import { createRustik, emptyPricing } from '../domain/product';
 import type { FonLayer, MechanicalLayer, ProductLayer, WidthSegment } from '../domain/types';
-import { bodyHeightFactor } from '../theme/mechanicalRows';
+import { bodyHeightFactor, mechanicalEndRatio } from '../theme/mechanicalRows';
 import { baseBodyHeight, MECH_SLOT_DP } from '../theme/windowWidth';
 import { labelRect, markerRect, productNoteMarkerCenter, rectsOverlap } from '../screens/measurement/components/noteMarkerGeometry';
 import {
   type BodyRect,
   equalSlice,
-  fullWidthLabelTops,
+  fullWidthLabelLayout,
   LABEL_LINE_PITCH_RATIO,
   fonOutline,
   fonPanelWidthRatio,
@@ -559,7 +559,7 @@ describe('tam genişlikli etiket sütunu (Fiyat contract §10 S2)', () => {
   it('tek tül ve tek güneşlik bugünkü yerinde (regresyon yok)', () => {
     expect(place([TUL])[0].labelTop).toBe(tulLabelTop(BODY, 0));
     expect(place([guneslik('g1')])[0].labelTop).toBe(tulLabelTop(BODY, 0));
-    expect(fullWidthLabelTops(BODY, 0, 1)).toEqual([tulLabelTop(BODY, 0)]);
+    expect(fullWidthLabelLayout(BODY, 0, 1).tops).toEqual([tulLabelTop(BODY, 0)]);
   });
 
   it('tül + 2 güneşlik: üç ayrı, üst üste binmeyen satır; tül önce, sütun bugünkü satırın etrafında', () => {
@@ -575,7 +575,8 @@ describe('tam genişlikli etiket sütunu (Fiyat contract §10 S2)', () => {
   });
 
   it('etiket kutuları çakışmaz, işaretler ayrı noktalarda ve etiket metnine binmez', () => {
-    const placements = place([TUL, guneslik('g1'), guneslik('g2')]);
+    const all = place([TUL, guneslik('g1'), guneslik('g2')]);
+    const placements = ['tul', 'g1', 'g2'].map((id) => all.find((p) => p.id === id)!);
     const labels = ['Tül', 'Güneşlik 1', 'Güneşlik 2'];
     const rects = placements.map((p, i) => labelRect(p, labels[i])!);
     const markers = placements.map((p, i) => markerRect(productNoteMarkerCenter(p, labels[i])));
@@ -588,11 +589,48 @@ describe('tam genişlikli etiket sütunu (Fiyat contract §10 S2)', () => {
     }
   });
 
-  it('sütun gövde altını aşacaksa yukarı kayar, son satır gövde içinde biter', () => {
-    const shortBody: BodyRect = { left: 0, top: 100, right: 400, bottom: 118 };
-    const tops = fullWidthLabelTops(shortBody, 0, 3);
-    expect(tops[2] + LABEL_HEIGHT_DP).toBeLessThanOrEqual(shortBody.bottom + 1e-9);
-    expect(tops[2] + LABEL_HEIGHT_DP).toBeCloseTo(shortBody.bottom);
+  const stripOf = (body: BodyRect, rows: number) =>
+    ({ top: body.top + ((body.bottom - body.top) / bodyHeightFactor(rows)) * mechanicalEndRatio(rows), bottom: body.bottom });
+
+  it('sütun yalnız mekanik bitiş hizası ile gövde altı arasına girer (C4-d)', () => {
+    for (const rows of [0, 1, 2, 3]) {
+      const body: BodyRect = { left: 0, top: 0, right: 400, bottom: 300 * bodyHeightFactor(rows) };
+      const strip = stripOf(body, rows);
+      for (const count of [1, 2, 3, 4]) {
+        const layout = fullWidthLabelLayout(body, rows, count);
+        for (let i = 0; i < layout.visibleCount; i += 1) {
+          expect(layout.tops[i]).toBeGreaterThanOrEqual(strip.top - 1e-9);
+          expect(layout.tops[i] + LABEL_HEIGHT_DP).toBeLessThanOrEqual(strip.bottom + 1e-9);
+        }
+      }
+    }
+  });
+
+  it('1 mekanik satırlı pencerede 4 etiket: hiçbiri mekanik kutunun alt kenarının üstüne çıkmaz', () => {
+    const rows = 1;
+    const jaluzi = mechanical('j', 'jaluzi');
+    const placements = productLayerPlacements([TUL, guneslik('g1'), guneslik('g2'), guneslik('g3'), jaluzi], SEGMENTS, RANGES, BODY, 400);
+    const box = placements.find((p) => p.id === 'j')!;
+    for (const p of placements.filter((q) => q.shape === 'panel' && !q.labelHidden)) {
+      expect(p.labelTop).toBeGreaterThanOrEqual(box.y + box.height - 1e-9);
+    }
+    expect(rows).toBe(1);
+  });
+
+  it('şerit dar: önce ölçü düşer (yalnız ad, sıkı aralık), sonra sığmayan satırlar gizlenir', () => {
+    // Şerit yüksekliği ~ 2 satır (ölçülü aralıkla 1 satır).
+    const body: BodyRect = { left: 0, top: 0, right: 400, bottom: LABEL_HEIGHT_DP * 2 / 0.34 };
+    const two = fullWidthLabelLayout(body, 0, 2);
+    expect(two.nameOnly).toBe(true);
+    expect(two.visibleCount).toBe(2);
+    const four = fullWidthLabelLayout(body, 0, 4);
+    expect(four.nameOnly).toBe(true);
+    expect(four.visibleCount).toBe(2);
+    const placements = productLayerPlacements([TUL, guneslik('g1'), guneslik('g2'), guneslik('g3')], SEGMENTS, RANGES, body, 400);
+    const hidden = placements.filter((p) => p.labelHidden).map((p) => p.id);
+    expect(hidden).toEqual(['g2', 'g3']);
+    expect(productCanvasLabel(placements.find((p) => p.id === 'g3')!, 'Güneşlik 3', '1 × 1').text).toBe('');
+    expect(productCanvasLabel(placements.find((p) => p.id === 'tul')!, 'Tül', '1 × 1').measure).toBeNull();
   });
 });
 

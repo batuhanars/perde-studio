@@ -1,9 +1,10 @@
 import type { DocMeasure, WindowSketch } from '../domain/document';
+import { layerDrawList } from '../drawing/patternGeometry';
 import { productCanvasLabel } from '../drawing/productLayerGeometry';
 import { SKETCH_SCALE, type SketchPieceRange, sketchLayout } from '../drawing/sketchLayout';
 import { escapeHtml } from './escapeHtml';
 import { DOC_COLORS } from './documentColors';
-import { type LayerSvgFrame, layerLabelSvg, layerShapeSvg } from './sketchLayersSvg';
+import { type LayerSvgFrame, layerChainSvg, layerLabelSvg, layerShapeSvg } from './sketchLayersSvg';
 
 /**
  * Pencere çizimi (PDF Belge B-e): `WindowSketch` modelinden satır içi SVG
@@ -125,13 +126,17 @@ export function windowSketchSvg(sketch: WindowSketch): string {
     );
   }
 
-  // Katmanlar tuvaldeki sırayla (tül -> mekanikler -> fon -> rüstik), sonra etiketleri.
-  for (const placement of layout.placements) parts.push(layerShapeSvg(placement, frame));
+  // Katmanlar tuvaldeki sırayla (güneşlik -> tül -> mekanikler -> fon -> zincirler -> rüstik), sonra etiketleri.
+  // PDF'te etiket yalnız ad (C4-g); ölçü tuvalde kalır.
+  for (const item of layerDrawList(layout.placements, layout.body)) {
+    if (item.kind === 'chain') parts.push(layerChainSvg(item.placement, frame));
+    else parts.push(layerShapeSvg(item.placement, frame));
+  }
   const byId = new Map(sketch.layers.map((layer) => [layer.id, layer] as const));
   for (const placement of layout.placements) {
     const layer = byId.get(placement.id);
     if (layer === undefined) continue;
-    parts.push(layerLabelSvg(placement, productCanvasLabel(placement, layer.name, layer.measure), frame));
+    parts.push(layerLabelSvg(placement, productCanvasLabel(placement, layer.name, null), frame));
   }
 
   // ⊓ işareti ve üstünde ölçü.

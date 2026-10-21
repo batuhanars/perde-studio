@@ -27,8 +27,8 @@ export const SKIA_COLORS = {
   panelEdge: '#C6D0D1',
   /** Tül deseni (Teslim C2 C-b): seyrek ve açık çizgi, `panelEdge` ile aynı değer. `DOC_COLORS.tulLine` ile BİREBİR. */
   tulLine: '#C6D0D1',
-  /** Güneşlik deseni (C-b): sık çizgi, `pliseBorder` ile aynı değer (PM kararı). `DOC_COLORS.guneslikLine` ile BİREBİR. */
-  guneslikLine: '#8A9A9B',
+  /** Güneşlik (Teslim C4-c): desensiz opak düz kumaş, tülün arkasında; `pliseStripe` ile aynı değer, `DOC_COLORS.guneslikFill` ile BİREBİR. */
+  guneslikFill: '#E2E9E9',
   /** Stor kutusu (satır 139): `2px solid primary`, zemin `primary-light`. */
   storBorder: '#16304E',
   storFill: '#ECEEF1',

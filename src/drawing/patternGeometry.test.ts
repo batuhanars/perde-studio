@@ -3,10 +3,11 @@ import {
   CHAIN_INSET_DP,
   chainShape,
   fonFoldLines,
-  GUNESLIK_LINE_SPACING_DP,
+  layerDrawList,
   panelLineSpacing,
   TUL_LINE_SPACING_DP,
   verticalPatternLines,
+  wingDivider,
 } from './patternGeometry';
 import { fonOutline } from './productLayerGeometry';
 
@@ -20,12 +21,8 @@ describe('verticalPatternLines', () => {
     expect(lines[18].x).toBe(404);
   });
 
-  it('güneşlik 6 dp aralıkla çizgi sayısı (320/6 -> 53)', () => {
-    expect(verticalPatternLines(rect, GUNESLIK_LINE_SPACING_DP)).toHaveLength(53);
-  });
-
   it('çizgiler panel dışına taşmaz, tam yükseklikte', () => {
-    for (const spacing of [TUL_LINE_SPACING_DP, GUNESLIK_LINE_SPACING_DP]) {
+    for (const spacing of [TUL_LINE_SPACING_DP, 6]) {
       for (const line of verticalPatternLines(rect, spacing)) {
         expect(line.x).toBeGreaterThan(rect.x);
         expect(line.x).toBeLessThan(rect.x + rect.width);
@@ -34,9 +31,9 @@ describe('verticalPatternLines', () => {
     }
   });
 
-  it('aralık tipten: tül 16, güneşlik 6, diğerleri yok', () => {
+  it('aralık tipten: yalnız tül 16; güneşlik desensiz (C4-c)', () => {
     expect(panelLineSpacing('tul')).toBe(16);
-    expect(panelLineSpacing('guneslik')).toBe(6);
+    expect(panelLineSpacing('guneslik')).toBeNull();
     expect(panelLineSpacing('fon')).toBeNull();
   });
 
@@ -131,5 +128,72 @@ describe('yerleşim -> desen alanları', () => {
     const placements = productLayerPlacements([createTul(), stor], [], [], { left: 0, top: 0, right: 400, bottom: 300 }, null);
     expect(placements.map((p) => [p.type, p.included])).toEqual([['tul', true], ['stor', false]]);
     expect(placements[1].chainSide).toBe('right');
+  });
+});
+
+describe('tül kanatları, çizim sırası (Teslim C4)', () => {
+  const { productLayerPlacements } = require('./productLayerGeometry') as typeof import('./productLayerGeometry');
+  const { createMechanical, createTul, emptyPricing } = require('../domain/product') as typeof import('../domain/product');
+  type PL = import('../domain/types').ProductLayer;
+  const body = { left: 0, top: 0, right: 400, bottom: 300 };
+  const guneslik = (id: string) =>
+    ({ id, type: 'guneslik', included: true, pricing: emptyPricing(), width: null, height: null, note: null }) as PL;
+  const tul = (id: string) => ({ ...createTul(), id });
+  const place = (layers: PL[]) => productLayerPlacements(layers, [], [], body, 400);
+
+  it('iki tül: iki eşit dilim, soldan sağa saklanan sırayla; üç tülde üç dilim', () => {
+    const two = place([tul('t1'), tul('t2')]);
+    expect(two.map((p) => [p.id, p.x, p.width, p.wing])).toEqual([
+      ['t1', 0, 200, { index: 0, count: 2 }],
+      ['t2', 200, 200, { index: 1, count: 2 }],
+    ]);
+    const three = place([tul('a'), tul('b'), tul('c')]);
+    expect(three.map((p) => p.width)).toEqual([400 / 3, 400 / 3, 400 / 3]);
+    expect(three.map((p) => p.x)).toEqual([0, 400 / 3, 800 / 3]);
+  });
+
+  it('etiket kendi diliminde; kanatlar aynı satırda', () => {
+    const [first, second] = place([tul('t1'), tul('t2')]);
+    expect([first.labelX, first.labelWidth]).toEqual([0, 200]);
+    expect([second.labelX, second.labelWidth]).toEqual([200, 200]);
+    expect(first.labelTop).toBe(second.labelTop);
+  });
+
+  it('desen çizgileri dilim dışına taşmaz; ayraç yalnız ikinci ve sonraki kanatta', () => {
+    for (const p of place([tul('t1'), tul('t2')])) {
+      for (const line of verticalPatternLines(p, TUL_LINE_SPACING_DP)) {
+        expect(line.x).toBeGreaterThan(p.x);
+        expect(line.x).toBeLessThan(p.x + p.width);
+      }
+    }
+    const [a, b] = place([tul('t1'), tul('t2')]);
+    expect(wingDivider(a)).toBeNull();
+    expect(wingDivider(b)).toEqual({ x: 200, y1: 0, y2: 300 });
+    expect(wingDivider(place([tul('solo')])[0])).toBeNull();
+  });
+
+  it('güneşlik tülden ÖNCE; tek tül tam genişlik', () => {
+    const placements = place([tul('t'), guneslik('g')]);
+    expect(placements.map((p) => p.id)).toEqual(['g', 't']);
+    expect(placements[1].width).toBe(400);
+    expect(placements[1].wing).toBeUndefined();
+  });
+
+  it('iki tül + güneşlik: kanat etiketleri tek satırda, güneşlik altında ayrı satır', () => {
+    const placements = place([tul('t1'), tul('t2'), guneslik('g')]);
+    const byId = (id: string) => placements.find((p) => p.id === id)!;
+    expect(byId('t1').labelLine).toBe(0);
+    expect(byId('g').labelLine).toBe(1);
+    expect(byId('g').labelTop).toBeGreaterThan(byId('t1').labelTop);
+  });
+
+  it('çizim listesi: güneşlik, tül, kutular, fon, zincirler (bütün kutulardan sonra), rüstik', () => {
+    const stor = (id: string) => ({ ...createMechanical('stor', null), id, chainSide: 'right' as const });
+    const jaluzi = (id: string) => ({ ...createMechanical('jaluzi', null), id, chainSide: 'left' as const });
+    const rustik = { id: 'r', type: 'rustik', included: true, width: null, pricing: emptyPricing(), note: null } as PL;
+    const fon = { id: 'f', type: 'fon', side: 'left', included: true, width: null, height: null, pricing: emptyPricing(), note: null } as PL;
+    const placements = place([rustik, fon, stor('s'), jaluzi('j'), tul('t'), guneslik('g')]);
+    const list = layerDrawList(placements, body).map((item) => item.kind + ':' + item.placement.id);
+    expect(list).toEqual(['shape:g', 'shape:t', 'shape:s', 'shape:j', 'shape:f', 'chain:s', 'chain:j', 'rustik:r']);
   });
 });
