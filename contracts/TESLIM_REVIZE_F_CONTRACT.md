@@ -40,3 +40,6 @@ Sahibi PDF'i görüp karar verir; beğenmezse seçenek 2 (çizim üstte, tablo t
 
 ## F3 · Teklifte çizim üstte, tablo altta (sahibi, 2026-10-21: "ikinci seçeneği görelim")
 F2'nin üstüne, **yalnız Müşteri Teklifi**: pencere bloğunda çizim üstte, tablo altında **sayfanın tam genişliğinde**. Çizim sola dayalı, genişliği sayfanın ~%50'si (C4'teki %40'tan biraz büyük; etiketler okunur), yüksekliği oranından; çizim + tablo başlığı aynı sayfada kalır (`break-inside: avoid` çizim bloğunda). Föy (%40 yan yana) değişmez. F2'nin `win-sketch-quote` sınıfı bu düzene dönüşür (ayrı ikinci düzen bırakılmaz). Test: teklif HTML'inde dikey düzen sınıfı + tam genişlik tablo; föyde yan yana. Commit `Teslim F3: teklifte cizim ustte, tablo tam genislik`. Sahibi F2 ile karşılaştırıp seçer; seçilmeyen geri alınır.
+
+### F3 sonucu (PM, emülatör, `0ac53c6`) — SEÇİLDİ
+Teklif tek sayfa; çizim ~%50 üstte, etiketler okunuyor; tablo tam genişlik, tutarlar rahat. Kumaş adı 2 satıra bölünüyor (sütun oranları aynı); sahibi: "böyle iyi, talep çıkarsa bakarız" → kumaş sütunu ayarı yapılmadı. F2 (%26) F3 içinde kalktı. Föy %40 yan yana.
