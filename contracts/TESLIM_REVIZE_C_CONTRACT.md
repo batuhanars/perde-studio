@@ -135,6 +135,8 @@ Emülatörde release APK (`38fb0e5`). **Geçti:** C1 (tuval aynı), C2 + C2-b (t
 
 **Emülatör (PM):** iki tül + iki güneşlik + jaluzi + stor: tuvalde Tül 1 sol yarıda, Tül 2 sağ yarıda, güneşlik çizgisiz arkada, hiçbir etiket jaluziyle çakışmıyor; teklif ve föy PDF'inde aynısı; iki tülün çipleri boş `?`; bir tülü silince kalan tül `364` önerilen değeri alıyor.
 
+**C4 PM doğrulaması (2026-10-21, emülatör, `301082d`):** geçti. İki tülde çipler `?`, tabloda `—`; kanatlar yarı yarıya, birleşim çizgisi ortada (225→207, tül çizgisi 225→220); güneşlik düz dolgu arkada; etiketler jaluziyle çakışmıyor (tuval + teklif); zincirler kutuların üstünde, dahil olmayan storun zinciri jaluzi üstünde soluk; teklif çizimi %40, etiket yalnız ad; tül silinince kalan tül `364` pencereden. **Açık küçük bulgu:** kanat etiketi (`TÜL 1`) aynı taraftaki mekanik zincirinin altında kalabiliyor (zincir noktası etiketin üstüne düşüyor); okunuyor, ayrı iş.
+
 ## 6. Açık sorular: dev karar VERMEZ
 (Dev buraya yazar.)
 
