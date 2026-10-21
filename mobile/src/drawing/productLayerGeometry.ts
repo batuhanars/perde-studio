@@ -1,5 +1,5 @@
 import { formatMeasurement } from '../domain/measurement';
-import { effectiveTulHeight, effectiveWidth, isMechanicalLayer } from '../domain/product';
+import { effectiveFonHeight, effectiveFonWidth, effectiveTulHeight, effectiveWidth, isMechanicalLayer } from '../domain/product';
 import type { CurtainSide, MechanicalLayer, Measurement, ProductLayer, WidthSegment, Window } from '../domain/types';
 import {
   bodyHeightFactor,
@@ -274,8 +274,8 @@ export function productCanvasMeasure(
   win: Pick<Window, 'widthSegments' | 'leftHeight' | 'rightHeight' | 'productLayers'>
 ): string | null {
   if (layer.type === 'rustik') return null;
-  const width = layer.type === 'tul' ? effectiveWidth(layer, win) : layer.width;
-  const height = layer.type === 'tul' ? effectiveTulHeight(layer, win) : layer.height;
+  const width = layer.type === 'tul' ? effectiveWidth(layer, win) : layer.type === 'fon' ? effectiveFonWidth(layer, win.productLayers) : layer.width;
+  const height = layer.type === 'tul' ? effectiveTulHeight(layer, win) : layer.type === 'fon' ? effectiveFonHeight(layer, win.productLayers) : layer.height;
   if (width === null && height === null) return null;
   return `${formatMeasurement(width)} × ${formatMeasurement(height)}`;
 }
@@ -519,7 +519,7 @@ export function productLayerPlacements(
         height: bodyHeight,
       });
     } else if (layer.type === 'fon') {
-      const width = bodyWidth * fonPanelWidthRatio(layer.width, total);
+      const width = bodyWidth * fonPanelWidthRatio(effectiveFonWidth(layer, layers), total);
       const x = layer.side === 'left' ? body.left : body.right - width;
       // "FON" tül şeridinde, tül etiketiyle aynı hizada (§3i-E3/3).
       const labelTop = tulLabelTop(body, rows.length);

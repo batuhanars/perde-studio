@@ -1,6 +1,6 @@
 import type { PleatType, ShopSettings } from './catalog';
 import { formatMeasurement } from './measurement';
-import { effectiveWidth } from './product';
+import { effectiveFonWidth, effectiveWidth } from './product';
 import type { Measurement, Pricing, ProductLayer, ProductType, QuantityUnit, Window } from './types';
 
 /**
@@ -24,7 +24,7 @@ export function quantityUnit(type: ProductType): QuantityUnit {
  * - rüstik: uzunluk / 100 (pile ve pay yok; pay kumaş payıdır, Teslim Revize B-d)
  * - stor, jaluzi, plise: genişlik × yükseklik / 10000
  *
- * Genişlik (rüstikte uzunluk): tül, güneşlik ve rüstikte `effectiveWidth`, fonda ve mekanikte katmanın
+ * Genişlik (rüstikte uzunluk): tül, güneşlik ve rüstikte `effectiveWidth`, fonda `effectiveFonWidth` (eşinden ön değer, G3), mekanikte katmanın
  * kendi `width`i. Girdilerden biri `null` ise (genişlik, pile, pay, yükseklik)
  * sonuç `null`. Pay `0` geçerlidir. Seçili pile türü arşivli olsa da bulunur
  * (F7: arşiv, kullanan katmanı bozmaz).
@@ -55,7 +55,7 @@ export function suggestedQuantity(
     }
     case 'tul':
     case 'fon': {
-      const width = layer.type === 'tul' ? effectiveWidth(layer, win) : layer.width;
+      const width = layer.type === 'tul' ? effectiveWidth(layer, win) : effectiveFonWidth(layer, win.productLayers);
       const pleat = pleatTypes.find((candidate) => candidate.id === layer.pricing.pleatTypeId);
       if (width === null || pleat === undefined || settings.fabricAllowanceCm === null) return null;
       return (width * pleat.ratio + settings.fabricAllowanceCm) / 100;
@@ -85,7 +85,7 @@ export function suggestedQuantityMissing(
       return effectiveWidth(layer, win) === null ? 'width' : 'allowance';
     case 'tul':
     case 'fon': {
-      const width: Measurement = layer.type === 'tul' ? effectiveWidth(layer, win) : layer.width;
+      const width: Measurement = layer.type === 'tul' ? effectiveWidth(layer, win) : effectiveFonWidth(layer, win.productLayers);
       if (width === null) return 'width';
       if (!pleatTypes.some((pleat) => pleat.id === layer.pricing.pleatTypeId)) return 'pleat';
       return 'allowance';
@@ -128,7 +128,9 @@ function sameQuantityInputs(
       );
     case 'fon':
       return (
-        before.type === 'fon' && before.width === after.width && before.pricing.pleatTypeId === after.pricing.pleatTypeId
+        before.type === 'fon' &&
+        effectiveFonWidth(before, beforeWin.productLayers) === effectiveFonWidth(after, afterWin.productLayers) &&
+        before.pricing.pleatTypeId === after.pricing.pleatTypeId
       );
   }
 }
@@ -264,7 +266,7 @@ export function quantityFormula(
     }
     case 'tul':
     case 'fon': {
-      const width = layer.type === 'tul' ? effectiveWidth(layer, win) : layer.width;
+      const width = layer.type === 'tul' ? effectiveWidth(layer, win) : effectiveFonWidth(layer, win.productLayers);
       const pleat = pleatTypes.find((candidate) => candidate.id === layer.pricing.pleatTypeId);
       if (pleat === undefined) return null;
       return `${formatMeasurement(width)} cm × ${formatMeasurement(pleat.ratio)} (${pleat.name}) + ${allowance} cm pay = ${result}`;

@@ -130,6 +130,40 @@ export function effectiveTulHeight(
   return layer.height ?? (win.leftHeight !== null && win.leftHeight === win.rightHeight ? win.leftHeight : null);
 }
 
+/**
+ * Eş fon (Teslim G3): pencerede TAM BİR sol ve TAM BİR sağ fon varsa birbirinin
+ * eşidir; başka durumda (tek fon, aynı tarafta iki fon) eş yoktur.
+ */
+interface FonPeerSource {
+  type: string;
+  side?: CurtainSide;
+  width?: Measurement;
+  height?: Measurement;
+}
+
+function fonPeer(layer: { side?: CurtainSide }, layers: readonly FonPeerSource[]): FonPeerSource | null {
+  const fons = layers.filter((candidate) => candidate.type === 'fon');
+  const lefts = fons.filter((candidate) => candidate.side === 'left');
+  const rights = fons.filter((candidate) => candidate.side === 'right');
+  if (fons.length !== 2 || lefts.length !== 1 || rights.length !== 1) return null;
+  return layer.side === 'left' ? rights[0] : layer.side === 'right' ? lefts[0] : null;
+}
+
+/**
+ * Fonun geçerli genişliği (G3): elle girilmişse o; değilse eşinin KENDİ girilmiş
+ * genişliği (zincir yok: eşin türetilmiş değeri kullanılmaz). Saklanan değer `null`
+ * kalır, ön değer her seferinde hesaplanır. `layers` fonun içinde bulunduğu pencerenin
+ * katmanları.
+ */
+export function effectiveFonWidth(layer: { side?: CurtainSide; width: Measurement }, layers: readonly FonPeerSource[]): Measurement {
+  return layer.width ?? fonPeer(layer, layers)?.width ?? null;
+}
+
+/** Fonun geçerli yüksekliği (G3): `effectiveFonWidth` ile aynı kural, eksenler bağımsız. */
+export function effectiveFonHeight(layer: { side?: CurtainSide; height: Measurement }, layers: readonly FonPeerSource[]): Measurement {
+  return layer.height ?? fonPeer(layer, layers)?.height ?? null;
+}
+
 /** Yeni fon: ölçüleri `null` (F0-6). */
 export function createFon(side: CurtainSide): FonLayer {
   return {
@@ -321,7 +355,7 @@ export function productSizeChips(
     widthSegments: readonly { width: Measurement }[];
     leftHeight: Measurement;
     rightHeight: Measurement;
-    productLayers: readonly { type: string }[];
+    productLayers: readonly FonPeerSource[];
   }
 ): { width: SizeChipValue; height: SizeChipValue | null } {
   if (layer.type === 'tul') {
@@ -335,6 +369,14 @@ export function productSizeChips(
   if (layer.type === 'rustik') {
     const length = effectiveWidth(layer, win);
     return { width: { value: length, fromWindow: layer.width === null && length !== null }, height: null };
+  }
+  if (layer.type === 'fon') {
+    const width = effectiveFonWidth(layer, win.productLayers);
+    const height = effectiveFonHeight(layer, win.productLayers);
+    return {
+      width: { value: width, fromWindow: layer.width === null && width !== null },
+      height: { value: height, fromWindow: layer.height === null && height !== null },
+    };
   }
   return { width: { value: layer.width, fromWindow: false }, height: { value: layer.height, fromWindow: false } };
 }

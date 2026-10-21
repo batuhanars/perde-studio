@@ -17,6 +17,8 @@ import { pdfFileName } from '../lib/fileName';
 import { formatMoney, formatMoneyAmount, formatQuantity, formatQuantityNumber } from './pricing';
 import {
   chainSuffix,
+  effectiveFonHeight,
+  effectiveFonWidth,
   effectiveTulHeight,
   effectiveWidth,
   glassOrdinal,
@@ -237,8 +239,17 @@ function docLine(layer: ProductLayer, row: SummaryRow, win: Pick<Window, 'widthS
   const widthValue =
     layer.type === 'tul' || layer.type === 'guneslik' || layer.type === 'rustik'
       ? effectiveWidth(layer, win)
-      : layer.width;
-  const heightValue = layer.type === 'rustik' ? null : layer.type === 'tul' ? effectiveTulHeight(layer, win) : layer.height;
+      : layer.type === 'fon'
+        ? effectiveFonWidth(layer, win.productLayers)
+        : layer.width;
+  const heightValue =
+    layer.type === 'rustik'
+      ? null
+      : layer.type === 'tul'
+        ? effectiveTulHeight(layer, win)
+        : layer.type === 'fon'
+          ? effectiveFonHeight(layer, win.productLayers)
+          : layer.height;
   const fabric = row.fabricName ?? NONE;
   return {
     type: layer.type,
