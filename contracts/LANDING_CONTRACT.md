@@ -60,3 +60,11 @@ Tarayıcıda (Chrome) 360 / 768 / 1440 genişlikte: yatay kaydırma yok (ölçü
 PM ölçümü (`ee6b33b`, 1440 px): `logo.png` 56×56 ama rozet dosyada şeffaf boşlukla ~%77'si kadar çiziliyor; `wordmark.png` 147×56 kutuyu tam dolduruyor → rozet yazıdan küçük görünüyor.
 - Üst çubukta rozet için `contracts/landing/img/logo-badge.png` (boşluğu kırpılmış, 256 px kare) kullanılır; `public/logo.png` (og/favicon kaynağı) değişmez.
 - Rozet: ≥768 px'te **72 px**, telefonda **56 px**. Yazılı logo yüksekliği rozetin **~%55'i** (≥768: ~40 px, telefon: ~31 px), dikeyde ortalı; aradaki boşluk ~12 px.
+
+### L3 · Ekran görüntüleri (PM, 2026-10-21)
+PM emülatörde (`com.perdestudio.app`, 2560×1600) örnek veriyle aldı: firma **Diamond Perde Tasarım** (sahibi onayı; ilk kullanıcı dükkân), müşteri "Elif Yılmaz" ve telefon `0532 000 00 00` uydurma, katalog "Örnek Tekstil". Dosyalar `contracts/landing/img/shots/` (WebP, q85):
+- `olcu.webp` 1600×1000 — ölçü ekranı (Salon, 60/244/60, tül + iki fon + stor, sağ panel) → **hero görseli** ve "Ekranlardan" 1. sıra. Alt yazı: "Ölçü ekranı: pencere girdiğiniz ölçüyle çizilir."
+- `ozet.webp` 1600×1000 — Sipariş Özeti. Alt yazı: "Sipariş özeti: iskonto, kapora ve kalan tek bakışta."
+- `teklif.webp` 1100×1113 (dikey sayfa) — müşteri teklifi PDF'i. Alt yazı: "Müşteri teklifi: çizimiyle birlikte PDF."
+- `sozlesme.webp` 1600×1000 — imzalı sözleşme. Alt yazı: "Sözleşme: müşteri ve satıcı tablette imzalar."
+- Kurallar: 16:10 yer tutucular kalkar; teklif görseli dikey olduğu için kutuda kırpılmaz (`object-fit: contain`, açık zemin) ya da ızgarada kendi oranıyla durur, dev seçer. `loading="lazy"` (hero hariç), `width`/`height` öznitelikleri (yerleşim kayması yok), anlamlı `alt`. Görseller `landing/public/shots/` altına kopyalanır.
