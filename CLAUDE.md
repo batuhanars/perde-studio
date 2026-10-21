@@ -80,6 +80,13 @@ Bunlar genel kelime değil esnaf terimi; `fon` için "drape" mi "curtain" mı be
 
 Private GitHub repo: `batuhanars/perde-app`, dal `main`.
 
+**Yapı — 2026-10-21 (sahibi onayı, `contracts/MONOREPO_CONTRACT.md`):** klasör monorepo, workspaces yok; her uygulama kendi `package.json` + `package-lock.json`'ıyla.
+
+- `mobile/` — tablet uygulaması (bu belgedeki kod kuralları bunun için). Komutlar buradan: `npx tsc --noEmit`, `npx jest`, `cd android && ./gradlew assembleRelease`. Paket adı `com.perdestudio.app` (Play, `contracts/PLAY_YAYIN_CONTRACT.md`).
+- `landing/` — tanıtım sitesi (Nuxt, `perdestudio.com.tr`, Cloudflare Pages). Gizlilik politikası ve KVKK metni burada; mağaza başvurusundan önce yayında olmalı.
+- `panel/`, `supabase/` — Faz 2.
+- Kökte: `CLAUDE.md`, `TASK.md`, `contracts/`. Eski contract'lardaki yollar (`src/...`) taşıma öncesine aittir, `mobile/` altında okunur.
+
 **KURAL DEĞİŞTİ — 2026-09-16 (sahibi kararı).** Eski kural "sahibi söyleyene kadar push yapma"ydı; 44 commit birikince kaldırıldı. Yeni kural:
 
 > **Commit biriktirme. Bir özellik cihazda doğrulandıysa push et. Çalışmayan, bozuk bir şey push edilmez.**
