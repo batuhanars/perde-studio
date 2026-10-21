@@ -1,0 +1,29 @@
+# Teslim Revize F: Fon Belirginliği — Contract
+
+**Tarih:** 2026-10-21 · **PM:** Opus · **Dev:** Sonnet
+**Önce:** Revize E (`1f076ba`), Play P1b/P3, monorepo. **Migration yok.** Kod `mobile/` altında.
+
+## 1. Sorun (perdeci isteği, sahibi aktardı)
+Fon tuvalde neredeyse görünmüyor. PM ölçümü (emülatör, örnek sipariş Salon 60/244/60, tül + iki fon + stor): fon tülle aynı nötr dolgu ve aynı `CURTAIN_OPACITY = 0.5` ile çiziliyor, kıvrım çizgileri tülün dikey çizgilerine karışıyor; iki katman ayırt edilmiyor.
+
+## 2. Karar — KİLİTLİ (sahibi, 2026-10-21: "fon rengiyle")
+Fon, uygulamada FON rozetinin kullandığı renk çiftiyle çizilir (`mobile/tailwind.config.js` → `fon: { bg: '#EEF0F9', fg: '#3E4A8A' }`). Renk değerleri tek kaynaktan okunur (E4'teki gibi: token'dan ya da token'a testle bağlı tek sabit), kodda ikinci kez yazılmaz.
+- **Dolgu:** `fon.bg`.
+- **Kenar (dış hat):** `fon.fg`, kalınlık `EDGE_STROKE_DP` × 1,5.
+- **Kıvrım çizgileri** (`fonFoldLines`, sayı/geometri aynı): `fon.fg`, opaklık ~0,45, ince (bugünkü kalınlık).
+- **Opaklık:** fona ayrı sabit `FON_OPACITY = 0.75` (tül `CURTAIN_OPACITY = 0.5` kalır). Fon mekanik kutuların üstünde çizildiği için (C4-e sırası) alttaki stor/jaluzi kenarı ve etiketi okunur kalmalı; PM ölçer, yetmezse değer burada değişir.
+- **Etiket** ("FON", "SOL FON" vb. tuval etiketi): `fon.fg`.
+- **Dahil değil** fonda bugünkü kural aynen: soluk (0,35) + kesikli kenar, renk aynı aile.
+- Tül, güneşlik, mekanikler, zincir, rüstik: **değişmez**.
+- **PDF** (teklif ve föy çizimi) aynı geometri ve aynı sabitlerden okur (`sketchLayersSvg.ts`), tuvalle bire bir (C3 kuralı).
+
+## 3. Test
+Sabitlerin token'a bağlı olduğu test; SVG çıktısında fon grubunun `fon.bg` dolgu, `fon.fg` kenar ve `FON_OPACITY` taşıdığı test; tülün değişmediği test. `npx tsc --noEmit` temiz, `npx jest` tamamı geçer (`mobile/` içinden).
+
+Tek commit `Teslim F1: fon rozet renkleriyle belirgin (tuval + PDF)`. **Dev push etmez, emülatöre dokunmaz.** Satır sonlarını koru.
+
+## 4. PM doğrulaması
+Emülatörde aynı örnek sipariş (Diamond Perde Tasarım / Elif Yılmaz / Salon): fon dolgu piksel değeri `fon.bg`'ye yakın (saydamlık hesabıyla), tülden ayırt ediliyor; stor kutusu kenarı ve "STOR" etiketi fon altında okunuyor; teklif PDF'inde aynı görünüm. Dahil değil fonu kesikli ve soluk.
+
+## 5. Açık sorular: dev karar VERMEZ
+(Dev buraya yazar.)
