@@ -235,10 +235,10 @@ export function ProductRow({ layer, label, editingAxis, onSelectSize, sizes, onO
           className="justify-center rounded-[10px] border border-line-soft bg-white px-2.5 py-1"
           style={{ minHeight: TOUCH.rowMin }}
         >
-          <AppText variant="body" className="font-sans-semibold text-[14px] text-text-secondary" numberOfLines={1}>
+          <AppText variant="body" className="font-sans-semibold text-[14px] text-text-secondary">
             {pricing.fabricName}
           </AppText>
-          <AppText variant="measurement" className="font-num-semibold text-[16px] text-text" numberOfLines={1}>
+          <AppText variant="measurement" className="font-num-semibold text-[16px] text-text">
             {pricing.amountLine}
           </AppText>
         </Pressable>
