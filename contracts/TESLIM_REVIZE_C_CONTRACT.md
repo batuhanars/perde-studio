@@ -82,6 +82,14 @@ Scratchpad'e `rc-` önekli ekran görüntüleri, release APK, B verisinin üstü
 ## 5. PM doğrulaması
 Emülatörde release APK ile, B APK'sının verisi üstüne kurulum → veri aynı → §4 ölçülerek. Geçerse push. B+C ikinci APK olarak sahibi tarafından WhatsApp'tan gönderilir (öncesinde perdeciye Drive yedeği aldırılır).
 
+### 5a. PM doğrulaması (2026-10-21)
+Emülatörde release APK (`38fb0e5`). **Geçti:** C1 (tuval aynı), C2 + C2-b (tül seyrek, güneşlik sık koyu, fon kıvrımı, sağ fon aynalı, zincir sol/sağ, dahil değil soluk + kesikli, dar ekran), C3 (teklif ve föy çizimi tuvaldeki şekillerle aynı; teklifte dahil değil soluk + kesikli, föyde yok; gövde mekanik satır sayısıyla uzuyor), B6.
+
+**Açık bulgular (C4'e):**
+- **C4-a.** Tam genişlikli etiket sütunu (tül + güneşlik) kalabalık pencerede mekanik kutuyla çakışıyor: tuvalde 4 etiket jaluzinin alt kenarına değiyor; PDF'te `TÜL 1` jaluzi kutusunun içine düşüyor. Sütun kuralı (`fullWidthLabelTops`) mekanik bitiş hizasının üstüne çıkmayı "kabul" sayıyordu; PDF ölçeğinde bu kabul edilemez.
+- **C4-b.** Güneşliğin sık koyu çizgisi PDF ölçeğinde pencerenin tamamını griye boğuyor.
+- Sahibi önerisi (2026-10-21, karar bekliyor): güneşlik desensiz, tülün arkasında düz dolgu; iki tül yan yana (kapama/kanat) çizilsin. İkincisi perdeciye soruluyor (kanat mı, üst üste iki kat mı; kanatsa genişlik önerisi yarıya iner, fiyatı etkiler).
+
 ## 6. Açık sorular: dev karar VERMEZ
 (Dev buraya yazar.)
 
