@@ -68,3 +68,6 @@ PM emülatörde (`com.perdestudio.app`, 2560×1600) örnek veriyle aldı: firma 
 - `teklif.webp` 1100×1113 (dikey sayfa) — müşteri teklifi PDF'i. Alt yazı: "Müşteri teklifi: çizimiyle birlikte PDF."
 - `sozlesme.webp` 1600×1000 — imzalı sözleşme. Alt yazı: "Sözleşme: müşteri ve satıcı tablette imzalar."
 - Kurallar: 16:10 yer tutucular kalkar; teklif görseli dikey olduğu için kutuda kırpılmaz (`object-fit: contain`, açık zemin) ya da ızgarada kendi oranıyla durur, dev seçer. `loading="lazy"` (hero hariç), `width`/`height` öznitelikleri (yerleşim kayması yok), anlamlı `alt`. Görseller `landing/public/shots/` altına kopyalanır.
+
+### 5b. PM doğrulaması L2–L3 (2026-10-21, Chrome, `337678e`)
+Üst çubuk: rozet 72×72 + yazılı logo 105×40 (1440), 56 + 82×31 (360). Altı görsel yükleniyor (rozet, yazılı logo, 4 ekran; hero `olcu.webp`). 360 / 768 / 1440'ta `scrollWidth` = genişlik − 15, taşma yok. Ekranlardan ızgarası 2×2, teklif dikey oranıyla kırpılmadan. Referanslar: "Diamond Perde Tasarım · Uşak" baş harf rozetiyle. Alt bilgi "© 2026 Perde Studio". Kalan: sahibi onayı, Cloudflare Pages + DNS, Diamond logosu gelince `references[0].logo`.
