@@ -1,0 +1,173 @@
+import { toTurkishUpperCase } from '../lib/text';
+import {
+  BOX_STROKE_DP,
+  chainShape,
+  CURTAIN_OPACITY,
+  DIAGONAL_STRIPE_WIDTH_DP,
+  EDGE_STROKE_DP,
+  EXCLUDED_DASH_DP,
+  EXCLUDED_GAP_DP,
+  EXCLUDED_OPACITY,
+  fonFoldLines,
+  jaluziLines,
+  panelLineSpacing,
+  pliseStripeLines,
+  RUSTIK_RADIUS_DP,
+  verticalPatternLines,
+} from '../drawing/patternGeometry';
+import {
+  CANVAS_LABEL_SEPARATOR,
+  fonOutline,
+  LABEL_HEIGHT_DP,
+  LABEL_TOP_OFFSET,
+  labelFits,
+  labelOrientation,
+  type CanvasLabel,
+  type LayerPlacement,
+  rustikCenters,
+} from '../drawing/productLayerGeometry';
+import { DOC_COLORS } from './documentColors';
+import { escapeHtml } from './escapeHtml';
+
+/**
+ * Pencere çizimi katmanları (Teslim C3): tuvaldeki Skia çiziminin SVG karşılığı.
+ * Koordinatlar `placements` (dp) ile `src/drawing/` fonksiyonlarından gelir, burada
+ * yalnız dp -> viewBox birimine çeviri (`scale`) ve SVG dizgesi var; ikinci
+ * geometri hesabı yok. Her şekil grubu `data-layer="<type>"` taşır.
+ */
+
+export interface LayerSvgFrame {
+  /** Gövdenin (0, 0) noktasının viewBox'taki yeri. */
+  originX: number;
+  originY: number;
+  /** dp -> viewBox birimi (`SKETCH_SCALE`). */
+  scale: number;
+  /** Gövdenin alt kenarı (dp), zincir sınırı. */
+  bodyBottom: number;
+  fontFamily: string;
+}
+
+const FONT_DP = 12;
+
+function r(value: number): number {
+  return Math.round(value * 100) / 100;
+}
+
+/** Katman grubu: dahil olmayan, tüm şekle ek opaklık verir (C-e). */
+function layerGroup(placement: LayerPlacement, inner: string): string {
+  const dim = placement.included ? '' : ` opacity="${EXCLUDED_OPACITY}"`;
+  return `<g data-layer="${placement.type}"${dim}>${inner}</g>`;
+}
+
+export function layerShapeSvg(placement: LayerPlacement, frame: LayerSvgFrame): string {
+  const { originX, originY, scale: s } = frame;
+  const X = (x: number) => r(originX + x * s);
+  const Y = (y: number) => r(originY + y * s);
+  const L = (d: number) => r(d * s);
+  const dash = placement.included ? '' : ` stroke-dasharray="${L(EXCLUDED_DASH_DP)} ${L(EXCLUDED_GAP_DP)}"`;
+  const edge = EDGE_STROKE_DP;
+  const line = (p1: { x: number; y: number }, p2: { x: number; y: number }, color: string, width: number) =>
+    `<line x1="${X(p1.x)}" y1="${Y(p1.y)}" x2="${X(p2.x)}" y2="${Y(p2.y)}" stroke="${color}" stroke-width="${L(width)}"/>`;
+
+  if (placement.type === 'rustik') {
+    const radius = RUSTIK_RADIUS_DP;
+    const dots = rustikCenters(placement, radius)
+      .map((center) => `<circle cx="${X(center.x)}" cy="${Y(center.y)}" r="${L(radius)}" fill="${DOC_COLORS.accent}"/>`)
+      .join('');
+    return layerGroup(placement, dots);
+  }
+
+  if (placement.type === 'tul' || placement.type === 'guneslik') {
+    const spacing = panelLineSpacing(placement.type);
+    const lines = spacing === null ? [] : verticalPatternLines(placement, spacing);
+    const color = placement.type === 'guneslik' ? DOC_COLORS.guneslikLine : DOC_COLORS.tulLine;
+    const box = `x="${X(placement.x)}" y="${Y(placement.y)}" width="${L(placement.width)}" height="${L(placement.height)}"`;
+    const pattern =
+      lines.length === 0
+        ? ''
+        : `<path d="${lines.map((l) => `M${X(l.x)} ${Y(l.y1)}V${Y(l.y2)}`).join('')}" fill="none" stroke="${color}" stroke-width="${L(edge)}"/>`;
+    const border = placement.included
+      ? ''
+      : `<rect ${box} fill="none" stroke="${DOC_COLORS.panelEdge}" stroke-width="${L(edge)}"${dash}/>`;
+    return layerGroup(placement, `<g opacity="${CURTAIN_OPACITY}"><rect ${box} fill="${DOC_COLORS.plainFill}"/>${pattern}${border}</g>`);
+  }
+
+  if (placement.type === 'fon') {
+    const o = fonOutline(placement);
+    const P = (p: { x: number; y: number }) => `${X(p.x)} ${Y(p.y)}`;
+    const outline = `M${P(o.topOuter)}L${P(o.topInner)}Q${P(o.control)} ${P(o.bottomInner)}L${P(o.bottomOuter)}Z`;
+    const folds = fonFoldLines(placement)
+      .map((f) => `M${P(f.from)}Q${P(f.control)} ${P(f.to)}`)
+      .join('');
+    return layerGroup(
+      placement,
+      `<g opacity="${CURTAIN_OPACITY}">` +
+        `<path d="${outline}" fill="${DOC_COLORS.fonBase}"/>` +
+        `<path d="${folds}" fill="none" stroke="${DOC_COLORS.fonStripe}" stroke-width="${L(edge)}"/>` +
+        `<path d="${outline}" fill="none" stroke="${DOC_COLORS.panelEdge}" stroke-width="${L(edge)}"${dash}/>` +
+        `</g>`
+    );
+  }
+
+  // Mekanik kutu: stor düz, plise 45° taramalı, jaluzi yatay çizgili.
+  const isPlise = placement.type === 'plise';
+  const box = `x="${X(placement.x)}" y="${Y(placement.y)}" width="${L(placement.width)}" height="${L(placement.height)}"`;
+  const clipId = `clip-${placement.id}`;
+  let inner = `<rect ${box} fill="${isPlise ? DOC_COLORS.pliseBase : DOC_COLORS.storFill}"/>`;
+  if (isPlise) {
+    inner +=
+      `<clipPath id="${clipId}"><rect ${box}/></clipPath>` +
+      `<g clip-path="url(#${clipId})">${pliseStripeLines(placement)
+        .map((l) => line(l.p1, l.p2, DOC_COLORS.pliseStripe, DIAGONAL_STRIPE_WIDTH_DP))
+        .join('')}</g>`;
+  }
+  if (placement.type === 'jaluzi') {
+    inner += jaluziLines(placement)
+      .map((l) => line(l.p1, l.p2, DOC_COLORS.panelEdge, edge))
+      .join('');
+  }
+  inner += `<rect ${box} fill="none" stroke="${isPlise ? DOC_COLORS.pliseBorder : DOC_COLORS.storBorder}" stroke-width="${L(BOX_STROKE_DP)}"${dash}/>`;
+  const chain = chainShape(placement, { bottom: frame.bodyBottom });
+  if (chain !== null) {
+    inner +=
+      line({ x: chain.x, y: chain.y1 }, { x: chain.x, y: chain.y2 }, DOC_COLORS.accent, edge) +
+      `<circle cx="${X(chain.dot.x)}" cy="${Y(chain.dot.y)}" r="${L(chain.radius)}" fill="${DOC_COLORS.accent}"/>`;
+  }
+  return layerGroup(placement, inner);
+}
+
+/**
+ * Katman etiketi (tuvaldeki kuralla): panelde `labelFits`, kutuda `labelOrientation`
+ * (yatay / -90° dikey / gizli). Sığmayan ölçü `productCanvasLabel` ile zaten
+ * düşmüştür; sığmayan ad yazılmaz.
+ */
+export function layerLabelSvg(placement: LayerPlacement, label: CanvasLabel, frame: LayerSvgFrame): string {
+  const { originX, originY, scale: s } = frame;
+  const X = (x: number) => r(originX + x * s);
+  const Y = (y: number) => r(originY + y * s);
+  if (label.name === '') return '';
+
+  const content =
+    escapeHtml(toTurkishUpperCase(label.name)) +
+    (label.measure === null
+      ? ''
+      : `<tspan fill="${DOC_COLORS.muted}">${escapeHtml(`${CANVAS_LABEL_SEPARATOR}${label.measure}`)}</tspan>`);
+  const attrs = (extra: string) =>
+    `<text data-label="${placement.type}" font-family="${frame.fontFamily}" font-size="${r(FONT_DP * s)}" font-weight="700" ` +
+    `letter-spacing="0.1em" fill="${DOC_COLORS.secondary}" text-anchor="middle"${extra}>${content}</text>`;
+  // Taban çizgisi: satır ortası + yazı boyunun ~%35'i.
+  const baselineOffset = LABEL_HEIGHT_DP / 2 + FONT_DP * 0.35;
+
+  if (placement.shape === 'box') {
+    const orientation = labelOrientation(label.text, placement.width, placement.height);
+    if (orientation === 'hidden') return '';
+    const cx = placement.x + placement.width / 2;
+    if (orientation === 'horizontal') {
+      return attrs(` x="${X(cx)}" y="${Y(placement.y + LABEL_TOP_OFFSET + baselineOffset)}"`);
+    }
+    const cy = placement.y + placement.height / 2;
+    return attrs(` x="0" y="0" transform="translate(${X(cx)} ${Y(cy + FONT_DP * 0.35)}) rotate(-90)"`);
+  }
+  if (!labelFits(label.text, placement.labelWidth)) return '';
+  return attrs(` x="${X(placement.labelX + placement.labelWidth / 2)}" y="${Y(placement.labelTop + baselineOffset)}"`);
+}

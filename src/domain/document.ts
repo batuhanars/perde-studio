@@ -101,6 +101,8 @@ export interface SketchLayer {
   included: boolean;
   /** Tuval etiketinin adı (`layerCanvasNames`; 'Dahil değil' eki yok). */
   name: string;
+  /** Katmanın kendi genişliği (cm); fonda panel genişliği oranını belirler. */
+  width: number | null;
   /** Tuval etiketinin ölçüsü (`productCanvasMeasure`); yoksa `null`. */
   measure: string | null;
 }
@@ -110,6 +112,8 @@ export interface WindowSketch {
   pieces: SketchPiece[];
   /** Çizilecek katmanlar, pencerenin ürün sırasıyla. */
   layers: SketchLayer[];
+  /** Pencere toplam genişliği (cm, sayı); fon oranı için. Parçasızda `null`. */
+  totalCm: number | null;
   leftHeight: DocMeasure;
   rightHeight: DocMeasure;
   /** Pencere toplam genişliği (cm, birimsiz); boş `?` + `missing`. */
@@ -269,6 +273,7 @@ function windowSketch(win: Window): WindowSketch {
       segmentId: mechanical ? layer.segmentId : null,
       chainSide: mechanical ? layer.chainSide : null,
       included: isIncluded(layer),
+      width: layer.width,
       name: names[index],
       measure: productCanvasMeasure(layer, win),
     };
@@ -276,6 +281,7 @@ function windowSketch(win: Window): WindowSketch {
   return {
     pieces,
     layers,
+    totalCm: totalWidth(win.widthSegments),
     leftHeight: measure(win.leftHeight, false),
     rightHeight: measure(win.rightHeight, false),
     overall: measure(totalWidth(win.widthSegments), false),

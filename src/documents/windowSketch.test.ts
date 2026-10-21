@@ -11,6 +11,7 @@ const layer = (type: SketchLayer['type'], segmentId: string | null, included = t
   segmentId,
   chainSide: null,
   included,
+  width: null,
   name: type === 'stor' ? 'Stor' : type === 'plise' ? 'Plise' : 'Jaluzi',
   measure: null,
 });
@@ -23,6 +24,7 @@ function sketch(overrides: Partial<WindowSketch> = {}): WindowSketch {
       { id: 'c', kind: 'wall', width: ok('93'), weight: 93 },
     ],
     layers: [layer('stor', 'b'), layer('plise', 'b')],
+    totalCm: 369,
     leftHeight: ok('255'),
     rightHeight: ok('258'),
     overall: ok('369'),
@@ -31,12 +33,6 @@ function sketch(overrides: Partial<WindowSketch> = {}): WindowSketch {
 }
 
 describe('windowSketchSvg', () => {
-  it('dahil olmayan mekaniğin adı yazılmaz (soluk çizim sonraki tur)', () => {
-    const svg = windowSketchSvg(sketch({ layers: [layer('stor', 'b'), layer('plise', 'b', false)] }));
-    expect(svg).toContain('>STOR</text>');
-    expect(svg).not.toContain('PLİSE');
-  });
-
   it('parça sayısı kadar ⊓ işareti, cam zemini, toplam', () => {
     const svg = windowSketchSvg(sketch());
     expect(svg.match(/data-piece=/g)).toHaveLength(3);
@@ -145,5 +141,100 @@ describe('windowSketchSvg viewBox (Rozet Rail R2)', () => {
   it('denetim gerçekten kırpmayı yakalar (eski sabit bölüm yüksekliği)', () => {
     const svg = windowSketchSvg(sketch({ overall: missing })).replace(/viewBox="0 0 (\S+) (\S+)"/, (_m, w, h) => `viewBox="0 0 ${w} ${Number(h) - 2}"`);
     expect(overflows(svg).length).toBeGreaterThan(0);
+  });
+});
+
+describe('windowSketchSvg katmanları (Teslim C3)', () => {
+  const full = (type: SketchLayer['type'], segmentId: string | null, extra: Partial<SketchLayer> = {}): SketchLayer => ({
+    ...layer('stor', segmentId),
+    id: `${type}-${segmentId}-${extra.chainSide ?? ''}`,
+    type,
+    name: type,
+    ...extra,
+  });
+  const allLayers: SketchLayer[] = [
+    full('tul', null),
+    full('guneslik', null),
+    full('stor', 'b', { chainSide: 'right' }),
+    full('plise', 'b'),
+    full('jaluzi', 'b'),
+    full('fon', null, { side: 'left', width: 80 }),
+    full('rustik', null),
+  ];
+
+  it('her şeklin data-layer işareti var, çizim sırası tul -> mekanikler -> fon -> rüstik', () => {
+    const svg = windowSketchSvg(sketch({ layers: allLayers }));
+    const order = [...svg.matchAll(/data-layer="([a-z]+)"/g)].map((m) => m[1]);
+    expect(order).toEqual(['tul', 'guneslik', 'stor', 'plise', 'jaluzi', 'fon', 'rustik']);
+  });
+
+  it('stor zincirli: zincir çizgisi ve noktası var; zincirsiz stor için yok', () => {
+    const withChain = windowSketchSvg(sketch({ layers: [full('stor', 'b', { chainSide: 'right' })] }));
+    const without = windowSketchSvg(sketch({ layers: [full('stor', 'b')] }));
+    expect(withChain.match(/<circle/g)).toHaveLength(1);
+    expect(without.match(/<circle/g)).toBeNull();
+  });
+
+  it('tül ve güneşlik deseni, fon kıvrımı, plise taraması, jaluzi çizgileri', () => {
+    const svg = windowSketchSvg(sketch({ layers: allLayers }));
+    expect(svg).toContain(DOC_COLORS.tulLine);
+    expect(svg).toContain(DOC_COLORS.guneslikLine);
+    expect(svg).toContain(DOC_COLORS.fonStripe);
+    expect(svg).toContain('clip-path=');
+    const rustik = svg.split('data-layer="rustik"')[1] ?? '';
+    expect(rustik.match(/<circle/g)).toHaveLength(2);
+  });
+
+  it('dahil olmayan katman soluk ve kesikli; dahil olan değil', () => {
+    const out = windowSketchSvg(sketch({ layers: [full('jaluzi', 'b', { included: false })] }));
+    const group = out.split('data-layer="jaluzi"')[1] ?? '';
+    expect(group).toContain('opacity="0.35"');
+    expect(group).toContain('stroke-dasharray');
+    const inc = windowSketchSvg(sketch({ layers: [full('jaluzi', 'b')] }));
+    expect(inc).not.toContain('stroke-dasharray');
+    expect(inc).not.toContain('opacity="0.35"');
+  });
+
+  it('dahil olmayan tül/fon/rüstik de soluk, tül kenarı kesikli', () => {
+    const svg = windowSketchSvg(
+      sketch({ layers: [full('tul', null, { included: false }), full('fon', null, { side: 'right', included: false }), full('rustik', null, { included: false })] })
+    );
+    expect(svg.match(/data-layer="[a-z]+" opacity="0.35"/g)).toHaveLength(3);
+    expect(svg.match(/stroke-dasharray/g)!.length).toBeGreaterThanOrEqual(2);
+  });
+
+  it('etiket tuvaldeki kuralla: sığarsa ad + ölçü, sığmazsa ad', () => {
+    const wide = windowSketchSvg(sketch({ layers: [full('tul', null, { name: 'Tül', measure: '100 × 250' })] }));
+    expect(wide).toContain('TÜL');
+    expect(wide).toContain('100 × 250');
+    const narrow = windowSketchSvg(
+      sketch({
+        pieces: [
+          { id: 'x', kind: 'wall', width: ok('500'), weight: 100 },
+          { id: 'a', kind: 'glass', width: ok('5'), weight: 3 },
+          { id: 'y', kind: 'wall', width: ok('500'), weight: 100 },
+        ],
+        layers: [full('stor', 'a', { name: 'Stor', measure: '100 × 150' })],
+      })
+    );
+    expect(narrow).not.toContain('100 × 150');
+  });
+
+  it('gövde mekanik satır sayısıyla uzar (viewBox yüksekliği türer)', () => {
+    const h = (svg: string) => Number(svg.match(/viewBox="0 0 [0-9.]+ ([0-9.]+)"/)?.[1]);
+    const one = windowSketchSvg(sketch({ layers: [full('stor', 'b')] }));
+    const three = windowSketchSvg(sketch({ layers: [full('stor', 'b'), full('plise', 'b'), full('jaluzi', 'b')] }));
+    expect(h(three)).toBeGreaterThan(h(one));
+    expect(overflows(three)).toEqual([]);
+  });
+
+  it('parçasız pencerede katmanlar yine çizilir, patlamaz', () => {
+    const svg = windowSketchSvg(sketch({ pieces: [], totalCm: null, layers: allLayers }));
+    expect(svg.match(/data-layer=/g)!.length).toBe(7);
+    expect(overflows(svg)).toEqual([]);
+  });
+
+  it('tüm katmanlı pencere viewBox dışına taşmaz', () => {
+    expect(overflows(windowSketchSvg(sketch({ layers: allLayers })))).toEqual([]);
   });
 });

@@ -25,6 +25,16 @@ export const DOC_COLORS = {
   sketchBody: '#FCFDFD',
   glassFill: '#F1F4F4',
   /** Tül ve güneşlik deseni (Teslim C2 C-b); `SKIA_COLORS.tulLine`/`guneslikLine` ile BİREBİR. */
+  /** Pencere çizimi katman renkleri (C3): `SKIA_COLORS` ile BİREBİR aynı değerler (tuvalle bire bir). */
+  fonBase: '#F2F5F5',
+  fonStripe: '#E4EAEA',
+  panelEdge: '#C6D0D1',
+  plainFill: '#F6F8F8',
+  storBorder: '#16304E',
+  storFill: '#ECEEF1',
+  pliseBorder: '#8A9A9B',
+  pliseBase: '#F4F7F7',
+  pliseStripe: '#E2E9E9',
   tulLine: '#C6D0D1',
   guneslikLine: '#8A9A9B',
   amberText: '#C97708',

@@ -1,7 +1,9 @@
-import type { DocMeasure, SketchLayer, WindowSketch } from '../domain/document';
-import { toTurkishUpperCase } from '../lib/text';
+import type { DocMeasure, WindowSketch } from '../domain/document';
+import { productCanvasLabel } from '../drawing/productLayerGeometry';
+import { SKETCH_SCALE, type SketchPieceRange, sketchLayout } from '../drawing/sketchLayout';
 import { escapeHtml } from './escapeHtml';
 import { DOC_COLORS } from './documentColors';
+import { type LayerSvgFrame, layerLabelSvg, layerShapeSvg } from './sketchLayersSvg';
 
 /**
  * Pencere çizimi (PDF Belge B-e): `WindowSketch` modelinden satır içi SVG
@@ -39,9 +41,7 @@ const TOTAL_H = Math.ceil(
     TOTAL_BASELINE + TOTAL_FONT * 0.25
   )
 );
-const VIEW_H = LABEL_H + TICK + BODY_H + TOTAL_H;
 const BODY_TOP = LABEL_H + TICK;
-const BODY_BOTTOM = BODY_TOP + BODY_H;
 const VIEW_W = SIDE * 2 + BODY_W;
 const FONT_NUM = "'Barlow Semi Condensed', 'Barlow', sans-serif";
 const FONT_TEXT = "'Barlow', sans-serif";
@@ -75,8 +75,8 @@ function measureText(measure: DocMeasure, cx: number, baseline: number, size: nu
 }
 
 /** Yan yükseklik etiketi: dolu değer dikey yazı (döndürme), boş değer kehribar kutu. */
-function sideHeight(measure: DocMeasure, cx: number): string {
-  const cy = BODY_TOP + BODY_H / 2;
+function sideHeight(measure: DocMeasure, cx: number, bodyH: number): string {
+  const cy = BODY_TOP + bodyH / 2;
   if (measure.missing) return missingBox(cx, cy, 12);
   return text(0, 0, measure.text, {
     size: 12,
@@ -90,26 +90,6 @@ function round(value: number): number {
   return Math.round(value * 100) / 100;
 }
 
-const isMechanicalType = (type: SketchLayer['type']): boolean => type === 'stor' || type === 'jaluzi' || type === 'plise';
-
-/** Çizilecek mekanik adları: dahil olanlar, `segmentId` eşleşen (cam ya da camsız = `null`), ürün sırasıyla, büyük harf. */
-function mechanicalNames(sketch: WindowSketch, segmentId: string | null): string[] {
-  return sketch.layers
-    .filter((layer) => layer.included && isMechanicalType(layer.type) && layer.segmentId === segmentId)
-    .map((layer) => toTurkishUpperCase(layer.name));
-}
-
-/** Gövdeye ya da cama yığılan mekanik adları (alt alta, ortalı). */
-function stackedLabels(labels: readonly string[], cx: number, cy: number): string {
-  const step = 12;
-  const first = cy - ((labels.length - 1) * step) / 2;
-  return labels
-    .map((label, index) =>
-      text(cx, round(first + index * step + 3.5), label, { size: 10, weight: 700, fill: DOC_COLORS.accent, family: FONT_TEXT })
-    )
-    .join('');
-}
-
 /** Pencere çizimi SVG dizgesi. Parçasız pencere patlamaz: boş gövde + "Toplam ? cm". */
 export function windowSketchSvg(sketch: WindowSketch): string {
   const parts: string[] = [];
@@ -117,42 +97,60 @@ export function windowSketchSvg(sketch: WindowSketch): string {
   const usable = BODY_W - GAP * Math.max(pieces.length - 1, 0);
   const weightSum = pieces.reduce((sum, piece) => sum + piece.weight, 0);
 
-  // Gövde: üstü açık dikdörtgen (üst kenarı parçaların ⊓ işaretleri çizer).
-  parts.push(
-    `<path d="M${SIDE} ${BODY_TOP} V${BODY_BOTTOM} H${SIDE + BODY_W} V${BODY_TOP}" fill="${DOC_COLORS.sketchBody}" stroke="${DOC_COLORS.text}" stroke-width="1.5"/>`
-  );
-
-  if (pieces.length === 0) {
-    parts.push(stackedLabels(mechanicalNames(sketch, null), SIDE + BODY_W / 2, BODY_TOP + BODY_H / 2));
-  } else {
-    let x = SIDE;
-    for (const piece of pieces) {
-      const width = weightSum > 0 ? (usable * piece.weight) / weightSum : usable / pieces.length;
-      const cx = x + width / 2;
-      const small = width < 28;
-      if (piece.kind === 'glass') {
-        parts.push(
-          `<rect data-kind="glass" x="${round(x + 4)}" y="${BODY_TOP + 12}" width="${round(Math.max(width - 8, 2))}" height="${BODY_H - 24}" fill="${DOC_COLORS.glassFill}" stroke="${DOC_COLORS.accent}" stroke-width="1.5"/>`
-        );
-      }
-      // ⊓ işareti ve üstünde ölçü.
-      parts.push(
-        `<path data-piece="${piece.kind}" d="M${round(x)} ${BODY_TOP} V${LABEL_H} H${round(x + width)} V${BODY_TOP}" fill="none" stroke="${DOC_COLORS.text}" stroke-width="1.5"/>`
-      );
-      parts.push(measureText(piece.width, round(cx), LABEL_H - LABEL_BASE_GAP, small ? 9 : LABEL_FONT));
-      const pieceLabels = mechanicalNames(sketch, piece.id);
-      if (pieceLabels.length > 0) parts.push(stackedLabels(pieceLabels, round(cx), BODY_TOP + BODY_H / 2));
-      x += width + GAP;
-    }
-    const bodyLabels = mechanicalNames(sketch, null);
-    if (bodyLabels.length > 0) parts.push(stackedLabels(bodyLabels, SIDE + BODY_W / 2, BODY_TOP + BODY_H / 2));
+  // Parça aralıkları (gövde-yerel, viewBox birimi): yerleşim de ⊓ işaretleri de bunu okur.
+  const ranges: (SketchPieceRange & { weight: number })[] = [];
+  let cursor = 0;
+  for (const piece of pieces) {
+    const width = weightSum > 0 ? (usable * piece.weight) / weightSum : usable / pieces.length;
+    ranges.push({ id: piece.id, kind: piece.kind, left: cursor, width, weight: piece.weight });
+    cursor += width + GAP;
   }
 
-  parts.push(sideHeight(sketch.leftHeight, SIDE / 2));
-  parts.push(sideHeight(sketch.rightHeight, SIDE + BODY_W + SIDE / 2));
+  // Katman yerleşimi tuvaldeki kuralla; gövde yüksekliği mekanik satır sayısıyla uzar (C-f).
+  const layout = sketchLayout(sketch.layers, ranges, sketch.totalCm, BODY_W, BODY_H);
+  const bodyH = BODY_H * layout.heightFactor;
+  const bodyBottom = BODY_TOP + bodyH;
+  const viewH = LABEL_H + TICK + bodyH + TOTAL_H;
+  const frame: LayerSvgFrame = { originX: SIDE, originY: BODY_TOP, scale: SKETCH_SCALE, bodyBottom: layout.body.bottom, fontFamily: FONT_TEXT };
+
+  // Gövde: üstü açık dikdörtgen (üst kenarı parçaların ⊓ işaretleri çizer).
+  parts.push(
+    `<path d="M${SIDE} ${BODY_TOP} V${round(bodyBottom)} H${SIDE + BODY_W} V${BODY_TOP}" fill="${DOC_COLORS.sketchBody}" stroke="${DOC_COLORS.text}" stroke-width="1.5"/>`
+  );
+  for (const range of ranges) {
+    if (range.kind !== 'glass') continue;
+    const x = SIDE + range.left;
+    parts.push(
+      `<rect data-kind="glass" x="${round(x + 4)}" y="${BODY_TOP + 12}" width="${round(Math.max(range.width - 8, 2))}" height="${round(bodyH - 24)}" fill="${DOC_COLORS.glassFill}" stroke="${DOC_COLORS.accent}" stroke-width="1.5"/>`
+    );
+  }
+
+  // Katmanlar tuvaldeki sırayla (tül -> mekanikler -> fon -> rüstik), sonra etiketleri.
+  for (const placement of layout.placements) parts.push(layerShapeSvg(placement, frame));
+  const byId = new Map(sketch.layers.map((layer) => [layer.id, layer] as const));
+  for (const placement of layout.placements) {
+    const layer = byId.get(placement.id);
+    if (layer === undefined) continue;
+    parts.push(layerLabelSvg(placement, productCanvasLabel(placement, layer.name, layer.measure), frame));
+  }
+
+  // ⊓ işareti ve üstünde ölçü.
+  for (const range of ranges) {
+    const x = SIDE + range.left;
+    const cx = x + range.width / 2;
+    const small = range.width < 28;
+    parts.push(
+      `<path data-piece="${range.kind}" d="M${round(x)} ${BODY_TOP} V${LABEL_H} H${round(x + range.width)} V${BODY_TOP}" fill="none" stroke="${DOC_COLORS.text}" stroke-width="1.5"/>`
+    );
+    const piece = pieces[ranges.indexOf(range)];
+    parts.push(measureText(piece.width, round(cx), LABEL_H - LABEL_BASE_GAP, small ? 9 : LABEL_FONT));
+  }
+
+  parts.push(sideHeight(sketch.leftHeight, SIDE / 2, bodyH));
+  parts.push(sideHeight(sketch.rightHeight, SIDE + BODY_W + SIDE / 2, bodyH));
 
   // Altta "Toplam N cm".
-  const baseline = BODY_BOTTOM + TOTAL_BASELINE;
+  const baseline = bodyBottom + TOTAL_BASELINE;
   const mid = VIEW_W / 2;
   if (sketch.overall.missing) {
     parts.push(text(mid - 12, baseline, 'Toplam', { size: 12, weight: 600, fill: DOC_COLORS.muted, anchor: 'end' }));
@@ -162,5 +160,5 @@ export function windowSketchSvg(sketch: WindowSketch): string {
     parts.push(text(mid, baseline, `Toplam ${sketch.overall.text} cm`, { size: 12, weight: 600, fill: DOC_COLORS.muted }));
   }
 
-  return `<svg viewBox="0 0 ${VIEW_W} ${VIEW_H}" width="100%" role="img">${parts.join('')}</svg>`;
+  return `<svg viewBox="0 0 ${VIEW_W} ${round(viewH)}" width="100%" role="img">${parts.join('')}</svg>`;
 }

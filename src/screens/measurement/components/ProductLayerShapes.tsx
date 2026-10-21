@@ -2,36 +2,31 @@ import { Circle, DashPathEffect, Group, Line, Path, Rect, Skia } from '@shopify/
 
 import { SKIA_COLORS } from '../../../theme/skiaColors';
 import {
+  BOX_STROKE_DP,
   chainShape,
+  CURTAIN_OPACITY,
+  DIAGONAL_STRIPE_WIDTH_DP,
+  EDGE_STROKE_DP,
   EXCLUDED_DASH_DP,
   EXCLUDED_GAP_DP,
   EXCLUDED_OPACITY,
   fonFoldLines,
+  jaluziLines,
+  RUSTIK_RADIUS_DP,
   panelLineSpacing,
+  pliseStripeLines,
   verticalPatternLines,
 } from '../../../drawing/patternGeometry';
 import { fonOutline, type BodyRect, type LayerPlacement, rustikCenters } from '../../../drawing/productLayerGeometry';
-import { OUTLINE_STROKE } from './WindowOutline';
 
-/** 45° tarama periyodu ve şerit kalınlığı (tasarım satır 205: 7px/7px). */
-const DIAGONAL_STRIPE_PERIOD = 14;
-const DIAGONAL_STRIPE_WIDTH = 7;
-
-/** Hat kalınlıkları (tasarım: kutu kenarı 2px, panel yan kenarı 1px). */
-const BOX_STROKE = 2;
-const EDGE_STROKE = 1;
+/** Hat kalınlıkları ve desen sabitleri `drawing/patternGeometry.ts`te (PDF çizimiyle ortak). */
+const BOX_STROKE = BOX_STROKE_DP;
+const EDGE_STROKE = EDGE_STROKE_DP;
+const DIAGONAL_STRIPE_WIDTH = DIAGONAL_STRIPE_WIDTH_DP;
 
 /** Rüstik noktasının yarıçapı = çerçeve hattı kalınlığı × 3 (Ölçü Modeli v2 §3g). */
-const RUSTIK_RADIUS = OUTLINE_STROKE * 3;
+const RUSTIK_RADIUS = RUSTIK_RADIUS_DP;
 
-/**
- * Tül ve fonun opaklığı (§3g-2/4, §3i-E3/2): tek sabit, iki katman. Duvar
- * dolgusu tülün, mekanik kutu fonun altından seçilsin.
- */
-const CURTAIN_OPACITY = 0.5;
-
-/** Jaluzi çizgilerinin aralığı: kutu yüksekliğinin %10'u (§3g — kâğıtta jaluzi böyle çiziliyor). */
-const JALUZI_LINE_SPACING_RATIO = 0.1;
 
 interface ProductLayerShapesProps {
   placements: readonly LayerPlacement[];
@@ -173,16 +168,8 @@ function FonShape({ placement }: { placement: LayerPlacement }) {
 function BoxShape({ placement, body }: { placement: LayerPlacement; body: Pick<BodyRect, 'bottom'> }) {
   const chain = chainShape(placement, body);
   const isPlise = placement.type === 'plise';
-  const diagonals: number[] = [];
-
-  if (isPlise) {
-    // 45° şeritler: sol üstten sağ alta, kutunun köşegen uzunluğu kadar
-    // ilerleyerek. Kutunun dışına taşanları `Group clip` kırpıyor.
-    const span = placement.width + placement.height;
-    for (let offset = -placement.height; offset < span; offset += DIAGONAL_STRIPE_PERIOD) {
-      diagonals.push(offset);
-    }
-  }
+  // 45° şeritler (`pliseStripeLines`): kutunun dışına taşanları `Group clip` kırpıyor.
+  const diagonals = isPlise ? pliseStripeLines(placement) : [];
 
   return (
     <Group opacity={placement.included ? 1 : EXCLUDED_OPACITY}>
@@ -195,11 +182,11 @@ function BoxShape({ placement, body }: { placement: LayerPlacement; body: Pick<B
       />
       {isPlise && (
         <Group clip={{ x: placement.x, y: placement.y, width: placement.width, height: placement.height }}>
-          {diagonals.map((offset) => (
+          {diagonals.map((line) => (
             <Line
-              key={offset}
-              p1={{ x: placement.x + offset, y: placement.y }}
-              p2={{ x: placement.x + offset + placement.height, y: placement.y + placement.height }}
+              key={line.p1.x}
+              p1={line.p1}
+              p2={line.p2}
               color={SKIA_COLORS.pliseStripe}
               strokeWidth={DIAGONAL_STRIPE_WIDTH}
             />
@@ -207,18 +194,9 @@ function BoxShape({ placement, body }: { placement: LayerPlacement; body: Pick<B
         </Group>
       )}
       {placement.type === 'jaluzi' &&
-        Array.from({ length: Math.round(1 / JALUZI_LINE_SPACING_RATIO) - 1 }, (_, index) => {
-          const y = placement.y + placement.height * JALUZI_LINE_SPACING_RATIO * (index + 1);
-          return (
-            <Line
-              key={index}
-              p1={{ x: placement.x, y }}
-              p2={{ x: placement.x + placement.width, y }}
-              color={SKIA_COLORS.panelEdge}
-              strokeWidth={EDGE_STROKE}
-            />
-          );
-        })}
+        jaluziLines(placement).map((line) => (
+          <Line key={line.p1.y} p1={line.p1} p2={line.p2} color={SKIA_COLORS.panelEdge} strokeWidth={EDGE_STROKE} />
+        ))}
       <Rect
         x={placement.x}
         y={placement.y}
