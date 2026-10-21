@@ -19,6 +19,7 @@ import { SafeAreaProvider } from 'react-native-safe-area-context';
 
 import { AppText } from '../src/components/ui/AppText';
 import { usePersistenceGate } from '../src/persistence/usePersistenceGate';
+import { SCREEN_BACKGROUND } from '../src/theme/screenBackground';
 
 /**
  * Kök layout — Tur 0'da `App.tsx`'ten taşındı (contract §5, Sipariş Akışı).
@@ -87,7 +88,7 @@ export default function RootLayout() {
   return (
     <SafeAreaProvider>
       <StatusBar hidden />
-      <Stack screenOptions={{ headerShown: false }} />
+      <Stack screenOptions={{ headerShown: false, contentStyle: { backgroundColor: SCREEN_BACKGROUND } }} />
     </SafeAreaProvider>
   );
 }

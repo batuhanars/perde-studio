@@ -1,6 +1,7 @@
 import { Stack } from 'expo-router';
 
 import { AppShell } from '../../src/screens/shell/AppShell';
+import { SCREEN_BACKGROUND } from '../../src/theme/screenBackground';
 
 /**
  * Sol menülü ekranların ortak kabuğu (Fiyat contract §5a, F12): Müşteriler,
@@ -27,7 +28,7 @@ import { AppShell } from '../../src/screens/shell/AppShell';
 export default function ShellLayout() {
   return (
     <AppShell>
-      <Stack screenOptions={{ headerShown: false }}>
+      <Stack screenOptions={{ headerShown: false, contentStyle: { backgroundColor: SCREEN_BACKGROUND } }}>
         <Stack.Screen name="customers/index" options={{ animation: 'none' }} />
         <Stack.Screen name="catalog/index" options={{ animation: 'none' }} />
         <Stack.Screen name="archive/index" options={{ animation: 'none' }} />
