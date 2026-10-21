@@ -20,7 +20,7 @@ export function itemTotal(item: Pick<OrderItem, 'quantity' | 'unitPrice'>): numb
 }
 
 /** Aksesuar kaleminde birim fiyat 0 ise tutar yerine yazılan etiket (A-g); tek yerde tanımlı. */
-export const GIFT_LABEL = 'Hediye';
+export const GIFT_LABEL = 'Hediye 🙂';
 
 /** Hediye kalem: birim fiyat tam olarak 0 (`null` değil, kural 1). */
 export function isGift(item: Pick<OrderItem, 'unitPrice'>): boolean {

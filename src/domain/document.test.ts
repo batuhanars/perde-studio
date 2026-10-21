@@ -1,7 +1,7 @@
 import type { Fabric, PleatType, ShopSettings } from './catalog';
 import { buildOrderDocument, documentFileName, type OrderDocumentInput } from './document';
 import type { Order } from './order';
-import { orderMoney, orderSummaryRows } from './orderSummary';
+import { GIFT_LABEL, orderMoney, orderSummaryRows } from './orderSummary';
 import { windowMissing } from './missing';
 import { formatMoney } from './pricing';
 import { createRustik, createTul } from './product';
@@ -244,7 +244,7 @@ describe('buildOrderDocument', () => {
       ],
     });
     const quote = buildOrderDocument(input, 'quote');
-    expect(quote.accessories?.lines[0]).toMatchObject({ unitPrice: 'Hediye', total: 'Hediye' });
+    expect(quote.accessories?.lines[0]).toMatchObject({ unitPrice: GIFT_LABEL, total: GIFT_LABEL });
     expect(quote.accessories?.lines[2]).toMatchObject({ unitPrice: '—', total: '—' });
     expect(quote.accessories?.subtotal).toBe(formatMoney(200));
     expect(orderMoney(input.order).missingItemPriceCount).toBe(1);

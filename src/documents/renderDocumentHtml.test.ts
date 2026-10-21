@@ -1,6 +1,7 @@
 import type { Fabric, PleatType, ShopSettings } from '../domain/catalog';
 import { buildOrderDocument, type OrderDocumentInput } from '../domain/document';
 import type { Order } from '../domain/order';
+import { GIFT_LABEL } from '../domain/orderSummary';
 import type { ProductLayer } from '../domain/types';
 import { escapeHtml } from './escapeHtml';
 import { renderDocumentHtml } from './renderDocumentHtml';
@@ -180,11 +181,11 @@ describe('renderDocumentHtml', () => {
     }
   });
 
-  it('teklif HTML içinde hediye kalemi "Hediye" yazar', () => {
+  it('teklif HTML içinde hediye kalemi sabit GIFT_LABEL (E2) yazar', () => {
     const data = input();
     data.order.items = [{ id: 'i9', name: 'Halka', quantity: 20, unit: 'adet', unitPrice: 0 }];
     const html = renderDocumentHtml(buildOrderDocument(data, 'quote'), '');
-    expect(html.match(/Hediye/g)).toHaveLength(2);
+    expect(html.split(GIFT_LABEL)).toHaveLength(3);
   });
 });
 
