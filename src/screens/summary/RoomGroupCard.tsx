@@ -47,7 +47,8 @@ function SummaryRowView({ row, notIncluded = false }: { row: SummaryRow; notIncl
     <View className="flex-row items-center gap-3 border-b border-line-faint px-4 py-3">
       <View style={{ flex: SUMMARY_COLUMNS.chip }}>
         <View className={`self-start rounded-md px-2.5 py-1 ${BADGE_CLASSES[row.layerType]}`}>
-          <AppText variant="body" className={`font-sans-bold text-[12px] ${BADGE_TEXT_CLASSES[row.layerType]}`} numberOfLines={1}>
+          <AppText variant="body" className={`font-sans-bold text-[12px] ${BADGE_TEXT_CLASSES[row.layerType]}`}>
+            {/* Etiket kesilmez: sığmazsa alt satıra kaygıp çip büyür (B5-a). */}
             {toTurkishUpperCase(row.label)}
           </AppText>
         </View>
