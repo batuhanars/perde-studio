@@ -1,15 +1,16 @@
 {
   "expo": {
     "name": "Perde Studio",
-    "slug": "perde-app",
-    "version": "0.1.0",
-    "scheme": "perdeapp",
+    "slug": "perde-studio",
+    "version": "1.0.0",
+    "scheme": "perdestudio",
     "orientation": "landscape",
     "icon": "./assets/icon.png",
     "userInterfaceStyle": "light",
     "newArchEnabled": true,
     "android": {
-      "package": "com.batuhanars.perdeapp",
+      "package": "com.batuhanars.perdestudio",
+      "versionCode": 1,
       "adaptiveIcon": {
         "backgroundColor": "#F6F5F0",
         "foregroundImage": "./assets/android-icon-foreground.png",
@@ -25,7 +26,7 @@
       "config": {
         "usesNonExemptEncryption": false
       },
-      "bundleIdentifier": "com.batuhanars.perdeapp"
+      "bundleIdentifier": "com.batuhanars.perdestudio"
     },
     "plugins": [
       "expo-font",
