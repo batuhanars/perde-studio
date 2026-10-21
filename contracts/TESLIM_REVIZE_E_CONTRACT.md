@@ -45,6 +45,8 @@
 ### 3a. PM doğrulaması sonucu (2026-10-21, emülatör, `fddc3ef`)
 Geçti. E1: Sağ yükseklik tuş takımında ilk tuştan önce/sonra `1` `[1680,365][1703,451]`, `Tamam` `[2329,877][2459,930]`, **0 px** (önce 9 px). Fiyat penceresindeki tuş takımı ayrıca ölçülmedi (aynı `NumericKeypad` bileşeni). E2: Sipariş Özeti'nde ve teklif PDF'inde `Hediye 🙂` renkli basılıyor. E3: `TÜL 1` sol zincirin sağına kayıyor, tuvalde ve teklifte çakışma yok.
 
+E4 (`483bf0a`): Müşteriler, Kumaş Kataloğu, Arşiv, Ayarlar, müşteri detayı zemini hepsi `(248, 250, 250)` = `#F8FAFA`. Geçti.
+
 ## 4. Açık sorular: dev karar VERMEZ
 (Dev buraya yazar.)
 
