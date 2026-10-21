@@ -84,3 +84,8 @@ Emülatörde release APK ile, B APK'sının verisi üstüne kurulum → veri ayn
 
 ## 6. Açık sorular: dev karar VERMEZ
 (Dev buraya yazar.)
+
+**C2 (dev) renk seçimi ve not:**
+- `tulLine` = `#C6D0D1` (`panelEdge`), `guneslikLine` = `#E4EAEA` (`fonStripe`); `SKIA_COLORS` ve `DOC_COLORS`ta aynı değer. Contract'ın önerdiği paletten alındı, yeni renk uydurulmadı.
+- DİKKAT (PM karar versin): sahibi kararı "güneşlik bir ton koyu", ama `fonStripe` (`#E4EAEA`) `panelEdge`den (`#C6D0D1`) AÇIK. Çizgi aralığı sık (6 dp) olduğundan toplam görünüm koyu olabilir, ama tek çizgi tülünkinden soluk. Emülatörde koyu görünmezse paletten `pliseBorder` (`#8A9A9B`) ya da `pliseStripe` ara ton adayları; sadece iki dosyada `guneslikLine` değeri değişir.
+- Zincir noktası gövde altını geçmesin diye çizginin ucu `body.bottom - 3 dp`ye kısılır (yalnız çizgi değil nokta da gövde içinde).

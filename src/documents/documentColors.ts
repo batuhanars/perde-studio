@@ -24,6 +24,9 @@ export const DOC_COLORS = {
   headBg: '#F6F8F8',
   sketchBody: '#FCFDFD',
   glassFill: '#F1F4F4',
+  /** Tül ve güneşlik deseni (Teslim C2 C-b); `SKIA_COLORS.tulLine`/`guneslikLine` ile BİREBİR. */
+  tulLine: '#C6D0D1',
+  guneslikLine: '#E4EAEA',
   amberText: '#C97708',
   amberBg: '#FDF0DA',
   amberBorder: '#E79B23',

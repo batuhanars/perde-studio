@@ -1,12 +1,17 @@
-import { Circle, Group, Line, Path, Rect, Skia } from '@shopify/react-native-skia';
+import { Circle, DashPathEffect, Group, Line, Path, Rect, Skia } from '@shopify/react-native-skia';
 
 import { SKIA_COLORS } from '../../../theme/skiaColors';
-import { fonOutline, type LayerPlacement, rustikCenters } from '../../../drawing/productLayerGeometry';
+import {
+  chainShape,
+  EXCLUDED_DASH_DP,
+  EXCLUDED_GAP_DP,
+  EXCLUDED_OPACITY,
+  fonFoldLines,
+  panelLineSpacing,
+  verticalPatternLines,
+} from '../../../drawing/patternGeometry';
+import { fonOutline, type BodyRect, type LayerPlacement, rustikCenters } from '../../../drawing/productLayerGeometry';
 import { OUTLINE_STROKE } from './WindowOutline';
-
-/** Dikey tarama periyodu ve şerit kalınlığı (tasarım satır 134: 5px/5px). */
-const PANEL_STRIPE_PERIOD = 10;
-const PANEL_STRIPE_WIDTH = 5;
 
 /** 45° tarama periyodu ve şerit kalınlığı (tasarım satır 205: 7px/7px). */
 const DIAGONAL_STRIPE_PERIOD = 14;
@@ -30,6 +35,13 @@ const JALUZI_LINE_SPACING_RATIO = 0.1;
 
 interface ProductLayerShapesProps {
   placements: readonly LayerPlacement[];
+  /** Zincirin gövde altını geçmemesi için gövdenin alt kenarı (C-d). */
+  body: Pick<BodyRect, 'bottom'>;
+}
+
+/** Dahil olmayan katmanın kesik/boşluk deseni (C-e); dahil olanda çizim hiç değişmez. */
+function excludedDash(included: boolean) {
+  return included ? null : <DashPathEffect intervals={[EXCLUDED_DASH_DP, EXCLUDED_GAP_DP]} />;
 }
 
 /**
@@ -47,12 +59,12 @@ interface ProductLayerShapesProps {
  * Çizim sırası `productLayerPlacements`in verdiği sıradır (§3i-E3/1): tül →
  * mekanikler → fon; rüstik noktaları bunların üstünde.
  */
-export function ProductLayerShapes({ placements }: ProductLayerShapesProps) {
+export function ProductLayerShapes({ placements, body }: ProductLayerShapesProps) {
   return (
     <Group>
       {placements.map((placement) =>
         placement.type === 'rustik' ? null : placement.shape === 'box' ? (
-          <BoxShape key={placement.id} placement={placement} />
+          <BoxShape key={placement.id} placement={placement} body={body} />
         ) : (
           <PanelShape key={placement.id} placement={placement} />
         )
@@ -62,7 +74,7 @@ export function ProductLayerShapes({ placements }: ProductLayerShapesProps) {
       {placements
         .filter((placement) => placement.type === 'rustik')
         .map((placement) => (
-          <Group key={`${placement.id}-rustik`}>
+          <Group key={`${placement.id}-rustik`} opacity={placement.included ? 1 : EXCLUDED_OPACITY}>
             {rustikCenters(placement, RUSTIK_RADIUS).map((center, index) => (
               <Circle key={index} cx={center.x} cy={center.y} r={RUSTIK_RADIUS} color={SKIA_COLORS.frame} />
             ))}
@@ -81,15 +93,37 @@ function PanelShape({ placement }: { placement: LayerPlacement }) {
 }
 
 function TulShape({ placement }: { placement: LayerPlacement }) {
+  const spacing = panelLineSpacing(placement.type);
+  const lines = spacing === null ? [] : verticalPatternLines(placement, spacing);
+  const lineColor = placement.type === 'guneslik' ? SKIA_COLORS.guneslikLine : SKIA_COLORS.tulLine;
+  // Dolgu yarı saydam, çizgiler üstünde; dahil olmayanda tüm şekil ek opaklıkla ve kenarı kesikli.
   return (
-    <Group opacity={CURTAIN_OPACITY}>
-      <Rect
-        x={placement.x}
-        y={placement.y}
-        width={placement.width}
-        height={placement.height}
-        color={SKIA_COLORS.plainFill}
-      />
+    <Group opacity={placement.included ? 1 : EXCLUDED_OPACITY}>
+      <Group opacity={CURTAIN_OPACITY}>
+        <Rect
+          x={placement.x}
+          y={placement.y}
+          width={placement.width}
+          height={placement.height}
+          color={SKIA_COLORS.plainFill}
+        />
+        {lines.map((line) => (
+          <Line key={line.x} p1={{ x: line.x, y: line.y1 }} p2={{ x: line.x, y: line.y2 }} color={lineColor} strokeWidth={EDGE_STROKE} />
+        ))}
+        {!placement.included && (
+          <Rect
+            x={placement.x}
+            y={placement.y}
+            width={placement.width}
+            height={placement.height}
+            color={SKIA_COLORS.panelEdge}
+            style="stroke"
+            strokeWidth={EDGE_STROKE}
+          >
+            {excludedDash(false)}
+          </Rect>
+        )}
+      </Group>
     </Group>
   );
 }
@@ -108,33 +142,36 @@ function FonShape({ placement }: { placement: LayerPlacement }) {
   path.lineTo(outline.bottomOuter.x, outline.bottomOuter.y);
   path.close();
 
-  const stripes: number[] = [];
-  for (let offset = 0; offset < placement.width; offset += PANEL_STRIPE_PERIOD) stripes.push(offset);
+  const folds = fonFoldLines(placement).map((fold) => {
+    const foldPath = Skia.Path.Make();
+    foldPath.moveTo(fold.from.x, fold.from.y);
+    foldPath.quadTo(fold.control.x, fold.control.y, fold.to.x, fold.to.y);
+    return foldPath;
+  });
 
   // Dolgu + tarama + kenar tek grup, tek opaklık (§3i-E3/2); rüstik noktaları dışarıda, tam opak.
   return (
-    <Group opacity={CURTAIN_OPACITY}>
-      <Group clip={path}>
-        <Rect x={placement.x} y={placement.y} width={placement.width} height={placement.height} color={SKIA_COLORS.fonBase} />
-        {stripes.map((offset) => (
-          <Rect
-            key={offset}
-            x={placement.x + offset}
-            y={placement.y}
-            width={Math.min(PANEL_STRIPE_WIDTH, placement.width - offset)}
-            height={placement.height}
-            color={SKIA_COLORS.fonStripe}
-          />
+    <Group opacity={placement.included ? 1 : EXCLUDED_OPACITY}>
+      <Group opacity={CURTAIN_OPACITY}>
+        <Group clip={path}>
+          <Rect x={placement.x} y={placement.y} width={placement.width} height={placement.height} color={SKIA_COLORS.fonBase} />
+        </Group>
+        {/* Kıvrım çizgileri (C-c): dış kenar ile iç Bézier kenar arasında, iç kenara uyumlu eğriler. */}
+        {folds.map((foldPath, index) => (
+          <Path key={index} path={foldPath} color={SKIA_COLORS.fonStripe} style="stroke" strokeWidth={EDGE_STROKE} />
         ))}
+        {/* Panelin kenarı — tasarımda fon panelinin gövdeye bakan yanında `1px #C6D0D1` çizgi var. */}
+        <Path path={path} color={SKIA_COLORS.panelEdge} style="stroke" strokeWidth={EDGE_STROKE}>
+          {excludedDash(placement.included)}
+        </Path>
       </Group>
-      {/* Panelin kenarı — tasarımda fon panelinin gövdeye bakan yanında `1px #C6D0D1` çizgi var. */}
-      <Path path={path} color={SKIA_COLORS.panelEdge} style="stroke" strokeWidth={EDGE_STROKE} />
     </Group>
   );
 }
 
 /** Ortadaki kutu — stor düz zeminli, plise 45° taralı, jaluzi stor kutusu + yatay çizgiler. */
-function BoxShape({ placement }: { placement: LayerPlacement }) {
+function BoxShape({ placement, body }: { placement: LayerPlacement; body: Pick<BodyRect, 'bottom'> }) {
+  const chain = chainShape(placement, body);
   const isPlise = placement.type === 'plise';
   const diagonals: number[] = [];
 
@@ -148,7 +185,7 @@ function BoxShape({ placement }: { placement: LayerPlacement }) {
   }
 
   return (
-    <Group>
+    <Group opacity={placement.included ? 1 : EXCLUDED_OPACITY}>
       <Rect
         x={placement.x}
         y={placement.y}
@@ -190,7 +227,15 @@ function BoxShape({ placement }: { placement: LayerPlacement }) {
         color={isPlise ? SKIA_COLORS.pliseBorder : SKIA_COLORS.storBorder}
         style="stroke"
         strokeWidth={BOX_STROKE}
-      />
+      >
+        {excludedDash(placement.included)}
+      </Rect>
+      {chain !== null && (
+        <>
+          <Line p1={{ x: chain.x, y: chain.y1 }} p2={{ x: chain.x, y: chain.y2 }} color={SKIA_COLORS.frame} strokeWidth={EDGE_STROKE} />
+          <Circle cx={chain.dot.x} cy={chain.dot.y} r={chain.radius} color={SKIA_COLORS.frame} />
+        </>
+      )}
     </Group>
   );
 }

@@ -227,7 +227,7 @@ export function WindowFrame({
 
             {/* Ürün katmanları en altta — pencere hattı üstlerine çizilsin ki
                 çerçeve her durumda okunur kalsın (G6, contract §7i). */}
-            <ProductLayerShapes placements={layerPlacements} />
+            <ProductLayerShapes placements={layerPlacements} body={body} />
 
             <WindowOutline body={body} segmentBoundaries={segmentBoundaries} stubTop={stubTop} />
           </Canvas>

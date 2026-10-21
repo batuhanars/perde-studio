@@ -54,6 +54,10 @@ export interface LayerPlacement {
   y: number;
   width: number;
   height: number;
+  /** Siparişe dahil mi (`false` = soluk + kesikli çizilir, C-e). */
+  included: boolean;
+  /** Yalnız mekanikte: zincir yönü (`null`/yok = zincir çizilmez, C-d). */
+  chainSide?: CurtainSide | null;
 }
 
 /**
@@ -456,6 +460,7 @@ export function productLayerPlacements(
         labelLine: line,
         labelX: body.left,
         labelWidth: bodyWidth,
+        included: layer.included,
         x: body.left,
         y: body.top,
         width: bodyWidth,
@@ -472,6 +477,7 @@ export function productLayerPlacements(
         type: 'fon',
         shape: 'panel',
         side: layer.side,
+        included: layer.included,
         labelTop,
         labelX: labelSpan.left,
         labelWidth: labelSpan.width,
@@ -490,6 +496,7 @@ export function productLayerPlacements(
         labelTop: body.top,
         labelX: body.left,
         labelWidth: 0,
+        included: layer.included,
         x: body.left,
         y: body.top,
         width: bodyWidth,
@@ -504,6 +511,8 @@ export function productLayerPlacements(
         id: layer.id,
         type: layer.type,
         shape: 'box',
+        included: layer.included,
+        chainSide: layer.chainSide,
         labelTop: 0, // dikey/yatay yerleşim `ProductLayerLabels`te kutudan hesaplanır
         ...box,
         labelX: box.x,

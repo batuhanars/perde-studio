@@ -25,6 +25,10 @@ export const SKIA_COLORS = {
   fonStripe: '#E4EAEA',
   /** Fon panelinin yan kenarı (satır 134: `1px #C6D0D1`). */
   panelEdge: '#C6D0D1',
+  /** Tül deseni (Teslim C2 C-b): seyrek ve açık çizgi, `panelEdge` ile aynı değer. `DOC_COLORS.tulLine` ile BİREBİR. */
+  tulLine: '#C6D0D1',
+  /** Güneşlik deseni (C-b): sık çizgi, `fonStripe` ile aynı değer. `DOC_COLORS.guneslikLine` ile BİREBİR. */
+  guneslikLine: '#E4EAEA',
   /** Stor kutusu (satır 139): `2px solid primary`, zemin `primary-light`. */
   storBorder: '#16304E',
   storFill: '#ECEEF1',
