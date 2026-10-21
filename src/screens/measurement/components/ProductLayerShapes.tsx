@@ -1,7 +1,7 @@
 import { Circle, Group, Line, Path, Rect, Skia } from '@shopify/react-native-skia';
 
 import { SKIA_COLORS } from '../../../theme/skiaColors';
-import { fonOutline, type LayerPlacement, rustikCenters } from './productLayerGeometry';
+import { fonOutline, type LayerPlacement, rustikCenters } from '../../../drawing/productLayerGeometry';
 import { OUTLINE_STROKE } from './WindowOutline';
 
 /** Dikey tarama periyodu ve şerit kalınlığı (tasarım satır 134: 5px/5px). */

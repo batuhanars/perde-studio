@@ -5,7 +5,7 @@ import {
   LABEL_TOP_OFFSET,
   labelOrientation,
   type LayerPlacement,
-} from './productLayerGeometry';
+} from '../../../drawing/productLayerGeometry';
 
 /** Not işaretinin görünen çapı (§3h): 22dp. */
 export const NOTE_MARKER_VISIBLE_DP = 22;

@@ -1,8 +1,8 @@
-import { createRustik, emptyPricing } from '../../../domain/product';
-import type { FonLayer, MechanicalLayer, ProductLayer, WidthSegment } from '../../../domain/types';
-import { bodyHeightFactor } from '../../../theme/mechanicalRows';
-import { baseBodyHeight, MECH_SLOT_DP } from '../../../theme/windowWidth';
-import { labelRect, markerRect, productNoteMarkerCenter, rectsOverlap } from './noteMarkerGeometry';
+import { createRustik, emptyPricing } from '../domain/product';
+import type { FonLayer, MechanicalLayer, ProductLayer, WidthSegment } from '../domain/types';
+import { bodyHeightFactor } from '../theme/mechanicalRows';
+import { baseBodyHeight, MECH_SLOT_DP } from '../theme/windowWidth';
+import { labelRect, markerRect, productNoteMarkerCenter, rectsOverlap } from '../screens/measurement/components/noteMarkerGeometry';
 import {
   type BodyRect,
   equalSlice,

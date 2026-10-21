@@ -1,17 +1,12 @@
-import { formatMeasurement } from '../../../domain/measurement';
-import { effectiveTulHeight, effectiveWidth, isMechanicalLayer } from '../../../domain/product';
-import type { CurtainSide, MechanicalLayer, Measurement, ProductLayer, WidthSegment, Window } from '../../../domain/types';
+import { formatMeasurement } from '../domain/measurement';
+import { effectiveTulHeight, effectiveWidth, isMechanicalLayer } from '../domain/product';
+import type { CurtainSide, MechanicalLayer, Measurement, ProductLayer, WidthSegment, Window } from '../domain/types';
 import {
   bodyHeightFactor,
-  MECHANICAL_HEIGHT_RATIO,
-  MECHANICAL_TOP_GAP_RATIO,
   mechanicalEndRatio,
   mechanicalRowBand,
   mechanicalRows,
-} from '../../../theme/mechanicalRows';
-
-// Oranlar `theme/mechanicalRows.ts`te (çerçeve yüksekliği de okuyor); eski import yolları bozulmasın.
-export { MECHANICAL_HEIGHT_RATIO, MECHANICAL_TOP_GAP_RATIO };
+} from '../theme/mechanicalRows';
 
 /** Pencere gövdesinin piksel dikdörtgeni (tuval koordinatlarında). */
 export interface BodyRect {

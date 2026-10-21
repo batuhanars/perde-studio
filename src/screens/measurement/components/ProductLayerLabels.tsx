@@ -2,7 +2,7 @@ import { View } from 'react-native';
 
 import { AppText } from '../../../components/ui/AppText';
 import { toTurkishUpperCase } from '../../../lib/text';
-import { CANVAS_LABEL_SEPARATOR, LABEL_HEIGHT_DP, LABEL_TOP_OFFSET, labelFits, labelOrientation, type CanvasLabel, type LayerPlacement } from './productLayerGeometry';
+import { CANVAS_LABEL_SEPARATOR, LABEL_HEIGHT_DP, LABEL_TOP_OFFSET, labelFits, labelOrientation, type CanvasLabel, type LayerPlacement } from '../../../drawing/productLayerGeometry';
 
 interface ProductLayerLabelsProps {
   placements: readonly LayerPlacement[];

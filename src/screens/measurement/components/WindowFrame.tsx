@@ -5,7 +5,6 @@ import { type LayoutChangeEvent, Pressable, View } from 'react-native';
 import type { Rect } from '../../../components/shared/keypadPosition';
 import { AppText } from '../../../components/ui/AppText';
 import { formatMeasurement, segmentLabel, segmentLetter, totalWidth } from '../../../domain/measurement';
-import { productLayerLabels, productTypeLabel } from '../../../domain/product';
 import type { CurtainSide, NoteTarget, Window } from '../../../domain/types';
 import { SELECTION_INSET_RATIO, TOUCH } from '../../../theme/layout';
 import {
@@ -27,7 +26,8 @@ import { WindowOutline } from './WindowOutline';
 import { NoteMarker } from './NoteMarker';
 import { NOTE_MARKER_HIT_DP } from './noteMarkerGeometry';
 import { productNoteMarkerCenter, segmentNoteMarkerCenter } from './noteMarkerGeometry';
-import { productCanvasLabel, productCanvasMeasure, productLayerPlacements } from './productLayerGeometry';
+import { layerCanvasNames } from '../../../drawing/layerNames';
+import { productCanvasLabel, productCanvasMeasure, productLayerPlacements } from '../../../drawing/productLayerGeometry';
 import { ProductLayerLabels } from './ProductLayerLabels';
 import { ProductLayerShapes } from './ProductLayerShapes';
 import { WallFills } from './WallFills';
@@ -162,17 +162,10 @@ export function WindowFrame({
   // (contract §7i: parçası silinmiş, nereye çizileceği bilinmiyor).
   const body = { left: bodyLeft, top: bodyTop, right: bodyRight, bottom: bodyBottom };
   const layerPlacements = productLayerPlacements(win.productLayers, win.widthSegments, segmentRanges, body, total);
-  // Tuvalde KISA tip adı (Tül, Fon, Stor ...): sıra soldan sağa panelle aynı
-  // olduğu için numara ve taraf gerekmez (§3g-3/1); panel tam etiketi gösterir.
-  // Tül ve güneşlikte panelle AYNI numaralı etiket (`productLayerLabels`, Fiyat contract §10 S2);
-  // diğerlerinde kısa tip adı.
-  const panelLabels = productLayerLabels(win.productLayers);
-  const layerNames = new Map(
-    win.productLayers.map(
-      (layer, index) =>
-        [layer.id, layer.type === 'tul' || layer.type === 'guneslik' ? panelLabels[index] : productTypeLabel(layer.type)] as const
-    )
-  );
+  // Tuvalde KISA tip adı (Tül, Fon, Stor ...): tül ve güneşlikte panelle AYNI numaralı etiket.
+  // Ad kuralı `drawing/layerNames.ts`te, PDF çizimiyle ortak.
+  const baseNames = layerCanvasNames(win.productLayers);
+  const layerNames = new Map(win.productLayers.map((layer, index) => [layer.id, baseNames[index]] as const));
   // Siparişe dahil olmayan ürünün tuval etiketinin yanında yazı (B-g; soluk çizim Tur C'de). Rüstik tuvalde yazısızdır.
   const canvasNames = new Map(
     win.productLayers.map((layer) => [layer.id, `${layerNames.get(layer.id) ?? ''}${layer.included ? '' : ' · Dahil değil'}`] as const)
