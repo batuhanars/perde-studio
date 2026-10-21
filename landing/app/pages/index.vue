@@ -1,11 +1,36 @@
 <script setup lang="ts">
+import { site } from '~~/site.config.mjs'
+
 usePageMeta(
   'Perde Studio | Ölçüden siparişe, perdecinin tableti',
-  'Perde Studio, pencere ölçüsünü kağıt yerine tablette almanızı sağlar. Ölçüyü girersiniz, pencere çizimi kendiliğinden oluşur; teklif, imalat föyü ve sözleşme hazır.',
+  site.description,
   '/',
 )
 
-import { site } from '~~/site.config.mjs'
+const orgId = site.url + '/#organization'
+const jsonLd = {
+  '@context': 'https://schema.org',
+  '@graph': [
+    {
+      '@type': 'Organization',
+      '@id': orgId,
+      name: site.name,
+      url: site.url,
+      logo: site.url + '/logo-badge.png',
+      email: site.iletisim,
+    },
+    {
+      '@type': 'SoftwareApplication',
+      name: site.name,
+      applicationCategory: 'BusinessApplication',
+      operatingSystem: 'Android',
+      description: site.description,
+      publisher: { '@id': orgId },
+    },
+    { '@type': 'WebSite', name: site.name, url: site.url, inLanguage: 'tr-TR' },
+  ],
+}
+useHead({ script: [{ type: 'application/ld+json', innerHTML: JSON.stringify(jsonLd), tagPriority: 'low' }] })
 
 const steps = [
   'Müşteriyi ve odaları ekleyin',
