@@ -59,8 +59,10 @@ body { font-family: ${FONT_STACK}; color: ${C.text}; font-size: 12px; line-heigh
 .subtotal { font-family: ${NUM_STACK}; font-size: 14px; font-weight: 700; color: ${C.secondary}; }
 .win { display: flex; gap: 10px; align-items: flex-start; margin-bottom: 9px; break-inside: avoid; page-break-inside: avoid; }
 .win-sketch { flex: 0 0 40%; }
-/* Teslim F2: teklifte fiyat sütunları tabloyu sıkıştırdığı için çizim dar; föy %40 kalır. */
-.win-sketch.win-sketch-quote { flex: 0 0 26%; }
+/* Teslim F3: teklifte çizim üstte (sola dayalı, ~%50), tablo altta tam genişlikte; föy yan yana kalır. */
+.win.win-stack { flex-direction: column; align-items: stretch; gap: 6px; }
+.win-stack .win-sketch { flex: none; width: 50%; }
+.win-stack .win-table { flex: none; width: 100%; }
 .win-no { font-size: 10px; font-weight: 700; color: ${C.muted}; letter-spacing: .04em; margin-bottom: 2px; }
 .win-table { flex: 1; min-width: 0; }
 .tbl { border: 1px solid ${C.line}; border-radius: 6px; overflow: hidden; }
@@ -133,8 +135,8 @@ function headRow(priced: boolean): string {
 
 function windowHtml(win: DocWindow<DocLine>, priced: boolean): string {
   return (
-    `<div class="win">` +
-    `<div class="win-sketch${priced ? ' win-sketch-quote' : ''}">${win.label === null ? '' : `<div class="win-no">${escapeHtml(win.label)}</div>`}${windowSketchSvg(win.sketch)}</div>` +
+    `<div class="win${priced ? ' win-stack' : ''}">` +
+    `<div class="win-sketch">${win.label === null ? '' : `<div class="win-no">${escapeHtml(win.label)}</div>`}${windowSketchSvg(win.sketch)}</div>` +
     `<div class="win-table"><div class="tbl">${headRow(priced)}${win.lines.map(lineHtml).join('')}</div></div>` +
     `</div>`
   );

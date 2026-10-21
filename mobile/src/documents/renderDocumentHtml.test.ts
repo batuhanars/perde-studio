@@ -93,16 +93,17 @@ describe('renderDocumentHtml', () => {
     expect(quote).toContain('Genel Toplam');
   });
 
-  it('çizim sütunu: teklifte %26 (F2), föyde %40 (C4-f)', () => {
+  it('düzen: teklifte çizim üstte + tam genişlik tablo (F3), föyde yan yana %40 (C4-f)', () => {
     const quote = renderDocumentHtml(buildOrderDocument(input(), 'quote'), '');
     const production = renderDocumentHtml(buildOrderDocument(input(), 'production'), '');
     for (const html of [quote, production]) {
       expect(html).toContain('.win-sketch { flex: 0 0 40%; }');
-      expect(html).toContain('.win-sketch.win-sketch-quote { flex: 0 0 26%; }');
+      expect(html).toContain('.win-stack .win-sketch { flex: none; width: 50%; }');
+      expect(html).toContain('.win-stack .win-table { flex: none; width: 100%; }');
     }
-    expect(quote).toContain('<div class="win-sketch win-sketch-quote">');
-    expect(production).toContain('<div class="win-sketch">');
-    expect(production).not.toContain('win-sketch win-sketch-quote"');
+    expect(quote).toContain('<div class="win win-stack">');
+    expect(production).toContain('<div class="win">');
+    expect(production).not.toContain('win-stack"');
   });
 
   it('logo: PNG data URI varsa img basılır, baş harf kutusu yerine; yoksa baş harf', () => {
