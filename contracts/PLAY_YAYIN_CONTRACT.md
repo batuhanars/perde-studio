@@ -14,7 +14,7 @@ Her commit öncesi `npx tsc --noEmit` temiz, `npx jest` tamamı geçer. **Dev pu
 
 ### P1 · Kimlik (sahibi, 2026-10-21)
 Uygulamanın adı Perde Studio; "perdeapp" iç kimlikte kalmıştı ve Play'de mağaza adresinde görünür, ilk yüklemeden sonra değişmez.
-- `app.json`: `android.package` ve `ios.bundleIdentifier` → **`com.batuhanars.perdestudio`** · `slug` → `perde-studio` · `scheme` → `perdestudio` · `version` → `1.0.0` · `android.versionCode` → `1` (açıkça yazılır; her Play yüklemesinde PM elle artırır).
+- `app.json`: `android.package` ve `ios.bundleIdentifier` → **`com.perdestudio.app`** (P1b, 2026-10-21 sahibi: alan adı perdestudio.com bizde, kişi adı paket adında olmaz; önce `com.batuhanars.perdestudio` yazılmıştı) · `slug` → `perde-studio` · `scheme` → `perdestudio` · `version` → `1.0.0` · `android.versionCode` → `1` (açıkça yazılır; her Play yüklemesinde PM elle artırır).
 - Kodda eski kimliğe (`perdeapp`, `perde-app`, `com.batuhanars.perdeapp`) başka bağımlılık varsa (deep link, dosya sağlayıcı, test) aynı commit'te güncellenir; yoksa raporda "yok" yazılır. `package.json` `name` alanı değişmez (yalnız npm).
 - Görünen ad (`name: "Perde Studio"`) ve ikonlar değişmez.
 - Veri: yedek dosyası (`Perde-Yedek-*.db`) paket adına bağlı değil; yeni paketli uygulamaya Yedekleme ekranından geri yüklenir. Migration yok.
@@ -45,7 +45,7 @@ PERDE_UPLOAD_KEY_PASSWORD=...
 Mağaza girdileri taslağı: kısa/uzun açıklama, gizlilik politikası metni (yayın adresi sahibiyle netleşir), veri güvenliği formu cevapları (veri cihazda; Drive yedeği kullanıcının kendi paylaşımı; logo için fotoğraf seçici), içerik derecelendirmesi, 512×512 ikon ve 1024×500 tanıtım görseli (mevcut logodan), tablet ekran görüntüleri (emülatör, 2560×1600).
 
 ## 5. PM doğrulaması
-- Özellikler yokken `assembleRelease` debug imzalı APK verir; emülatöre **eski uygulamanın yanına** ayrı uygulama olarak kurulur (`com.batuhanars.perdestudio`), adı ve ikonu Perde Studio.
+- Özellikler yokken `assembleRelease` debug imzalı APK verir; emülatöre **eski uygulamanın yanına** ayrı uygulama olarak kurulur (`com.perdestudio.app`), adı ve ikonu Perde Studio.
 - Geçiş provası: eski uygulamada yedek al → yeni uygulamada geri yükle → müşteri, sipariş, katalog, pile, firma ayarları, logo, imzalar tam.
 - Özellikler varken `bundleRelease` AAB verir; `keytool -printcert -jarfile app-release.aab` sertifikası upload anahtarı (CN Android Debug DEĞİL); `aapt2`/bundletool ile paket adı, `versionCode 1`, `targetSdk` okunur.
 
@@ -55,3 +55,6 @@ Mağaza girdileri taslağı: kısa/uzun açıklama, gizlilik politikası metni (
 ### 5a. PM doğrulaması sonucu (2026-10-21, emülatör, `6a31d3a`)
 Kod: diff temiz, tsc temiz, jest 1372/1372. Özellikler yokken release APK (debug imzalı) eski uygulamanın yanına ayrı uygulama olarak kuruldu: `com.batuhanars.perdestudio`, `versionName 1.0.0`, `versionCode 1`, `targetSdk 36`, başlatıcıda "Perde Studio", boş veriyle açılıyor; eski `perdeapp` verisiyle yerinde. `bundleRelease` AAB üretti (dev, ~114 MB).
 **Kalan:** (1) geçiş provası (eski → yedek → yeni → geri yükle): emülatörde Google hesabı yok, paylaşım sayfasında cihaza kaydetme hedefi yok, release derleme debuggable değil → dosya dışarı alınamadı. Geri yükleme kodu paket adına bağlı değil (dosya seçici); prova perdeci geçişinden önce Google hesaplı emülatörde ya da sahibinin cihazında yapılır. (2) upload anahtarıyla imzalı AAB'nin sertifika kontrolü, sahibi anahtarı üretince.
+
+### P1b · Paket adı düzeltmesi (sahibi, 2026-10-21)
+`android.package` ve `ios.bundleIdentifier` → `com.perdestudio.app` (kankaverse `com.kankaverse.app` kalıbı). Play'e henüz yükleme yok, bedeli yok. `mobile/` içinde prebuild ile android yeniden üretilir; tsc, jest, assembleRelease geçer.
