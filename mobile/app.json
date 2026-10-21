@@ -9,7 +9,7 @@
     "userInterfaceStyle": "light",
     "newArchEnabled": true,
     "android": {
-      "package": "com.batuhanars.perdestudio",
+      "package": "com.perdestudio.app",
       "versionCode": 1,
       "adaptiveIcon": {
         "backgroundColor": "#F6F5F0",
@@ -26,7 +26,7 @@
       "config": {
         "usesNonExemptEncryption": false
       },
-      "bundleIdentifier": "com.batuhanars.perdestudio"
+      "bundleIdentifier": "com.perdestudio.app"
     },
     "plugins": [
       "expo-font",
