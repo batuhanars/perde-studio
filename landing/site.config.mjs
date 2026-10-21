@@ -5,7 +5,7 @@ export const site = {
   url: 'https://perdestudio.com.tr',
   tarih: '21 Ekim 2026',
   // PM yayindan once doldurur:
-  ilIlce: '[il/ilçe]',
-  il: '[il]',
-  iletisim: '[iletişim bilgisi]',
+  ilIlce: 'Uşak/Merkez',
+  il: 'Uşak',
+  iletisim: 'iletisim@perdestudio.com.tr',
 }
