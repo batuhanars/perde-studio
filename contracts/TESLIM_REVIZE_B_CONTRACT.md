@@ -126,6 +126,16 @@ Scratchpad'e `rb-` önekli ekran görüntüleri:
 ## 5. PM doğrulaması
 Tablet perdecide; doğrulama **emülatörde, release APK ile**. Eski APK + veri → yeni APK üstüne kurulur → veri aynı → §4 ölçülerek. Geçerse push. Tablete gönderim sahibi tarafından WhatsApp'tan APK ile yapılır (§ hafıza: aynı imza anahtarı, üstüne kurulum veriyi korur; öncesinde perdeciye Drive yedeği aldırılır).
 
+### 5a. PM doğrulaması sonucu (2026-10-21)
+Emülatörde release APK (`d7b8de2`), A+D verisi üstüne kurulum. **§4 geçti:** rüstik dönüşümü (fon rüstiği → `Rüstik` ürünü, 3,64 mt önerilen, noktalar üst köşelerde, ikinci rüstik pasif), çift tül (`Tül 1`/`Tül 2`, yeni üstte), tül yüksekliği 250/251 → `?`, zincir Sağ (özet, teklif ve bilgi bölümünde `Zincir Sağ`), siparişe dahil kapalı (eksik ölçü 4 → 2, liste toplamı 2.000 → 0 TL, özette ayrı kart, teklifte en altta bilgi bölümü, föyde yok, tuvalde `STOR · DAHİL DEĞİL`), kilitliyken fiyat penceresine ulaşılmıyor ve zincir yazmıyor, 4:3 dar ekranda mekanik satırı taşmıyor.
+
+Ek bulgu B1-b (`d7b8de2`): v11'de eklenen rüstik satırının miktarı önerilen değerle doldu (pencere toplamı / 100; parça yok ya da `NULL` ise `NULL`).
+
+### 5b. Düzeltme turu B5 (dev)
+- **B5-a.** Özetteki `SİPARİŞE DAHİL DEĞİL` kartında etiket çipi kırpılıyor: `S1 · STOR 1 · ZİNCİR ...` (2560 genişlikte), dar ekranda `S1 · STOR 1 · Zİ...`. Zincir yönü bilgisi kayboluyor. Etiket tam görünmeli: çip satıra sığmazsa alt satıra kayar, `…` ile kesilmez. Oda kartındaki satırlar da aynı kurala uyar.
+- **B5-b.** (sahibi, 2026-10-21) Pencereden gelen ön değerin altındaki `pencereden` yazısı kalkar. Gerekçe: tül eklenince ölçü zaten otomatik geliyor, usta isterse değiştiriyor; ek yazı gereksiz. Soluk sayı rengi kalır (elle girilenden ayırt etmek için). Bileşen tek: `MeasurementChip`. Rüstik uzunluğu için karar: §6'ya bak.
+
 ## 6. Açık sorular: dev karar VERMEZ
 (Dev buraya yazar.)
 - ~~Rüstik fiyatlı ürün mü?~~ Cevaplandı (2026-10-20): evet, B-d.
+- B5-b rüstik uzunluğunda da `pencereden` kalkar mı? (Sahibine soruldu, 2026-10-21.)
