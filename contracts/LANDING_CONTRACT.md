@@ -94,7 +94,7 @@ Referanslar'da yalnız logo (1440: 120 px, 360: 96 px), görünür ad/şehir yok
 Search Console `sc-domain:perdestudio.com.tr` doğrulandı (sahibi ekledi, Cloudflare kaydı), sitemap gönderildi, ana sayfa için dizine ekleme istendi. Cloudflare: `www` → kök 301 (Redirect Rule, yol + sorgu korunur), `perde-studio.pages.dev` → kök 301 (Bulk Redirect, önizleme alt alanları hariç). Canlıda canonical, title, description, OG zaten var (`usePageMeta`).
 
 ### L7 · Yapılandırılmış veri (JSON-LD) (sahibi onayı, 2026-10-22)
-Yalnız **ana sayfaya** (`/`) tek bir `<script type="application/ld+json">` (statik HTML'e basılır; `noScripts` JSON-LD'yi etkilemez, çalıştırılabilir script değil; etkiliyorsa dev durur, PM'e döner). Değerler `site.config.mjs`'ten okunur, ikinci kez yazılmaz. `@graph` iki düğüm:
+Yalnız **ana sayfaya** (`/`) tek bir `<script type="application/ld+json">` (statik HTML'e basılır; `noScripts` JSON-LD'yi etkilemez, çalıştırılabilir script değil; etkiliyorsa dev durur, PM'e döner). Değerler `site.config.mjs`'ten okunur, ikinci kez yazılmaz. `@graph` üç düğüm:
 - `Organization`: `name` "Perde Studio", `url` site.url, `logo` `site.url + '/logo-badge.png'`, `email` site.iletisim. `sameAs` YOK (henüz hesap yok; Play linki gelince eklenir).
 - `SoftwareApplication`: `name` "Perde Studio", `applicationCategory` "BusinessApplication", `operatingSystem` "Android", `description` ana sayfa meta açıklamasıyla aynı metin, `publisher` → Organization `@id`. **`offers`/fiyat YOK** (sitede fiyat yok kuralı), `aggregateRating` YOK (uydurma veri yok).
 - `WebSite`: `name` "Perde Studio", `url`, `inLanguage` "tr-TR".
