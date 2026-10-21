@@ -1,0 +1,16 @@
+/* Tema: renkler tablet uygulamasindan (mobile/tailwind.config.js). Tek kaynak bu dosya. */
+:root {
+  --primary: #16304e;
+  --primary-dark: #11243b;
+  --primary-light: #eceef1;
+  --text: #14201f;
+  --text-secondary: #3a4c4d;
+  --text-muted: #6c7b7d;
+  --surface: #f8fafa;
+  --surface-alt: #f1f4f4;
+  --line: #d6dcde;
+  --amber: #e79b23;
+
+  --font-sans: 'Barlow', system-ui, -apple-system, 'Segoe UI', sans-serif;
+  --font-head: 'Barlow Semi Condensed', 'Barlow', system-ui, sans-serif;
+}

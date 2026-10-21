@@ -1,0 +1,25 @@
+{
+  "name": "perde-studio-landing",
+  "private": true,
+  "type": "module",
+  "engines": {
+    "node": ">=20"
+  },
+  "scripts": {
+    "legal": "node scripts/build-legal.mjs",
+    "dev": "npm run legal && nuxt dev",
+    "generate": "npm run legal && nuxt generate",
+    "preview": "npx serve .output/public",
+    "postinstall": "nuxt prepare"
+  },
+  "dependencies": {
+    "@fontsource/barlow": "5.3.0",
+    "@fontsource/barlow-semi-condensed": "5.3.0",
+    "nuxt": "4.5.2",
+    "vue": "3.5.44",
+    "vue-router": "5.4.0"
+  },
+  "devDependencies": {
+    "marked": "18.0.14"
+  }
+}

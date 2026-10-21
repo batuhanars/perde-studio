@@ -1,0 +1,88 @@
+*, *::before, *::after { box-sizing: border-box; }
+html { -webkit-text-size-adjust: 100%; }
+body {
+  margin: 0;
+  font-family: var(--font-sans);
+  font-size: 1.0625rem;
+  line-height: 1.6;
+  color: var(--text);
+  background: var(--surface);
+  overflow-wrap: break-word;
+}
+img { max-width: 100%; height: auto; display: block; }
+a { color: var(--primary); text-underline-offset: 3px; }
+a:hover { color: var(--primary-dark); }
+a:focus-visible { outline: 3px solid var(--amber); outline-offset: 2px; border-radius: 2px; }
+h1, h2, h3 { font-family: var(--font-head); font-weight: 700; line-height: 1.15; color: var(--primary); margin: 0; letter-spacing: 0.005em; }
+
+.wrap { width: 100%; max-width: 68rem; margin: 0 auto; padding: 0 1rem; }
+@media (min-width: 640px) { .wrap { padding: 0 1.5rem; } }
+
+/* Ust cubuk */
+.topbar { background: #fff; border-bottom: 1px solid var(--line); }
+.topbar .wrap { display: flex; align-items: center; gap: 0.75rem; height: 4rem; }
+.brand { display: flex; align-items: center; gap: 0.7rem; text-decoration: none; color: var(--primary); font-family: var(--font-head); font-weight: 700; font-size: 1.35rem; }
+.brand img { width: 2.25rem; height: 2.25rem; border-radius: 0.5rem; }
+
+/* Kagit-olcu gondermesi: ince olcu cizgisi */
+.ruler { height: 10px; background:
+  repeating-linear-gradient(90deg, var(--line) 0 1px, transparent 1px 12px) bottom / 100% 6px no-repeat,
+  repeating-linear-gradient(90deg, var(--line) 0 1px, transparent 1px 60px) bottom / 100% 10px no-repeat; }
+
+/* Giris */
+.hero { padding: 3rem 0 3.5rem; }
+.hero .wrap { display: grid; gap: 2.5rem; align-items: center; }
+@media (min-width: 900px) { .hero .wrap { grid-template-columns: 1fr 1.15fr; } }
+.hero h1 { font-size: clamp(2.1rem, 6vw, 3.4rem); }
+.hero p { color: var(--text-secondary); font-size: 1.15rem; margin: 1.1rem 0 1.5rem; max-width: 34rem; }
+.badge { display: inline-block; border: 1.5px dashed var(--primary); color: var(--primary); border-radius: 999px; padding: 0.4rem 1rem; font-weight: 600; background: var(--primary-light); }
+
+/* Ekran goruntusu cercevesi (16:10) */
+.shot { margin: 0; min-width: 0; }
+.shot .frame { aspect-ratio: 16 / 10; width: 100%; border-radius: 0.9rem; border: 1px solid var(--line); background-color: var(--surface-alt); display: grid; place-items: center; color: var(--text-muted); font-size: 0.95rem; box-shadow: 0 10px 30px rgba(22, 48, 78, 0.12); overflow: hidden;
+  background-image: repeating-linear-gradient(0deg, transparent 0 23px, var(--line) 23px 24px), repeating-linear-gradient(90deg, transparent 0 23px, var(--line) 23px 24px); }
+.shot .frame img { width: 100%; height: 100%; object-fit: cover; }
+.shot .frame span { background: var(--surface); padding: 0.25rem 0.75rem; border-radius: 0.4rem; }
+.shot figcaption { margin-top: 0.6rem; color: var(--text-muted); font-size: 0.95rem; }
+
+section.block { padding: 3.5rem 0; }
+section.block.alt { background: #fff; border-top: 1px solid var(--line); border-bottom: 1px solid var(--line); }
+.block h2 { font-size: clamp(1.6rem, 4vw, 2.2rem); margin-bottom: 2rem; }
+
+/* Adimlar */
+.steps { list-style: none; margin: 0; padding: 0; display: grid; gap: 1.25rem; counter-reset: s; }
+@media (min-width: 768px) { .steps { grid-template-columns: repeat(3, 1fr); } }
+.steps li { counter-increment: s; padding-top: 1rem; border-top: 2px dashed var(--primary); font-weight: 500; font-size: 1.15rem; color: var(--text); }
+.steps li::before { content: counter(s); display: block; font-family: var(--font-head); font-weight: 700; font-size: 2rem; color: var(--amber); line-height: 1.1; margin-bottom: 0.2rem; }
+
+/* Kartlar */
+.cards { display: grid; gap: 1rem; grid-template-columns: 1fr; }
+@media (min-width: 640px) { .cards { grid-template-columns: repeat(2, 1fr); } }
+@media (min-width: 960px) { .cards { grid-template-columns: repeat(3, 1fr); } }
+.card { background: #fff; border: 1px solid var(--line); border-radius: 0.75rem; padding: 1.25rem; min-width: 0; }
+.card h3 { font-size: 1.25rem; margin-bottom: 0.5rem; }
+.card p { margin: 0; color: var(--text-secondary); }
+.card code { font-family: var(--font-head); font-weight: 700; color: #8a5606; }
+
+.shots { display: grid; gap: 1.5rem; }
+@media (min-width: 700px) { .shots { grid-template-columns: repeat(2, 1fr); } }
+
+/* Gizlilik bandi */
+.privacy { background: var(--primary); color: #fff; padding: 2.5rem 0; }
+.privacy p { margin: 0 0 0.75rem; font-family: var(--font-head); font-weight: 600; font-size: clamp(1.3rem, 3.5vw, 1.8rem); line-height: 1.25; }
+.privacy a { color: #fff; font-weight: 600; }
+.privacy a:hover { color: var(--primary-light); }
+
+/* Alt bilgi */
+.footer { background: #fff; border-top: 1px solid var(--line); padding: 1.75rem 0; font-size: 0.95rem; color: var(--text-secondary); }
+.footer .wrap { display: flex; flex-wrap: wrap; gap: 0.5rem 1.5rem; justify-content: space-between; }
+.footer nav { display: flex; flex-wrap: wrap; gap: 0.5rem 1.25rem; }
+
+/* Hukuki sayfalar */
+.legal { padding: 2.5rem 0 4rem; }
+.legal .wrap { max-width: 46rem; }
+.legal h1 { font-size: clamp(1.9rem, 5vw, 2.6rem); margin-bottom: 1.25rem; }
+.legal h2 { font-size: 1.4rem; margin: 2rem 0 0.6rem; }
+.legal ul { padding-left: 1.25rem; }
+.legal li { margin-bottom: 0.4rem; }
+.back { display: inline-block; margin-bottom: 1.25rem; font-size: 0.95rem; }
