@@ -58,7 +58,7 @@ body { font-family: ${FONT_STACK}; color: ${C.text}; font-size: 12px; line-heigh
 .rule { flex: 1; height: 1px; background: ${C.line}; }
 .subtotal { font-family: ${NUM_STACK}; font-size: 14px; font-weight: 700; color: ${C.secondary}; }
 .win { display: flex; gap: 10px; align-items: flex-start; margin-bottom: 9px; break-inside: avoid; page-break-inside: avoid; }
-.win-sketch { flex: 0 0 26%; }
+.win-sketch { flex: 0 0 40%; }
 .win-no { font-size: 10px; font-weight: 700; color: ${C.muted}; letter-spacing: .04em; margin-bottom: 2px; }
 .win-table { flex: 1; min-width: 0; }
 .tbl { border: 1px solid ${C.line}; border-radius: 6px; overflow: hidden; }

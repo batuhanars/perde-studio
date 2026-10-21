@@ -92,6 +92,14 @@ describe('renderDocumentHtml', () => {
     expect(quote).toContain('Genel Toplam');
   });
 
+  it('çizim sütunu teklif ve föyde %40 (C4-f)', () => {
+    for (const kind of ['quote', 'production'] as const) {
+      const html = renderDocumentHtml(buildOrderDocument(input(), kind), '');
+      expect(html).toContain('.win-sketch { flex: 0 0 40%; }');
+      expect(html).not.toContain('flex: 0 0 26%');
+    }
+  });
+
   it('logo: PNG data URI varsa img basılır, baş harf kutusu yerine; yoksa baş harf', () => {
     const png = 'data:image/png;base64,iVBORw0KGgo=';
     const doc = buildOrderDocument(input(), 'quote');
