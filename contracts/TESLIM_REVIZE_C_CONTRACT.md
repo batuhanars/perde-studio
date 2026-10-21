@@ -124,6 +124,8 @@ Emülatörde release APK (`38fb0e5`). **Geçti:** C1 (tuval aynı), C2 + C2-b (t
 
 **C4-f. PDF çizim sütunu büyür (sahibi, 2026-10-21).** Çizim içi veriler sıkışıyor, tabloda yer var. `.win-sketch` genişliği `26%` → **`40%`** (`renderDocumentHtml.ts`); tablo kalan alanı alır. Çizimin iç ölçeği sütun genişliğinden gelir (SVG `width=100%`), ek sabit yok; C4-d etiket sığma hesabı yeni ölçekle çalışır. Teklif ve föyde aynı. Test: belge HTML'inde sketch sütunu 40%.
 
+**C4-g. PDF çizim etiketinde ölçü yok (sahibi onayı, 2026-10-21).** PDF çiziminde şekil etiketi yalnız ad (`TÜL 1`, `STOR`, `GÜNEŞLİK`); ölçü yanındaki tabloda zaten var, tekrarı sıkışıklığın asıl sebebi. Tuvalde ölçü kalır (orada tablo yok). C-f'deki "bire bir" kuralından bilinçli sapma, yalnız etiket metninde; şekiller, sıra, desen aynı. Sığma kuralı (`labelFits` / `labelOrientation`) ad üzerinden çalışır; C4-d'nin "önce ölçü düşer" adımı PDF'te zaten boştur. Test: teklif ve föy SVG'sinde ` × ` ölçü metni yok, tuval etiketinde var.
+
 **Testler (zorunlu):**
 1. İki tül: `effectiveWidth`/`effectiveTulHeight` elle değer yoksa `null`; birini silince kalan tül yine pencereden alır. Tek tülde B-c testleri aynen geçer.
 2. İki tülde fiyat önerisi `null`, belge satırında genişlik `?` değil `—` (isteğe bağlı ölçü kuralı).
