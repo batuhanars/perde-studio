@@ -29,3 +29,10 @@ Kural (tüldeki "pencereden" ön değerin fon karşılığı): bir pencerede **t
 
 ## 4. Açık sorular: dev karar VERMEZ
 (Dev buraya yazar.)
+
+### 3a. PM doğrulaması sonucu (2026-10-22, emülatör, `7e1f758`)
+tsc temiz, jest 1385/1385, release APK kuruldu. Yeni sipariş #4:
+- G2: "Fon · Taraf"ta Sol / Sağ / Sol + Sağ; Sol + Sağ → PERDELER 2, eksik 5→9; tek geri al → 0 fon, eksik 5; ileri al → 2 fon.
+- G3: Sol fon 150 × 250 → Sağ fon soluk 150 × 250, eksik 9→5; Sağ fon önerisi "150 cm × 2,5 + 20 cm = 3,95 mt"; Sağ genişlik 140 → yalnız genişlik bağımsız, öneri 3,70 mt, yükseklik eşten.
+- G1: kumaş adı "Örnek Tekstil – Fon Kadife 310 – Antrasit" ve "Normal Pile · 3,70 mt × 650 = 2.405 TL" tam metin, iki satıra sarıyor.
+- PDF satırı emülatörde ayrıca alınmadı (sipariş kilitlenmedi); `docLine` aynı `effectiveFon*` fonksiyonundan okuyor ve jest testi (`fonPeer.test.ts` belge satırı) geçiyor.
