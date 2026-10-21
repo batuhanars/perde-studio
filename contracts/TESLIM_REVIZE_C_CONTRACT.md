@@ -143,3 +143,8 @@ Emülatörde release APK (`38fb0e5`). **Geçti:** C1 (tuval aynı), C2 + C2-b (t
 - DİKKAT (PM karar versin): sahibi kararı "güneşlik bir ton koyu", ama `fonStripe` (`#E4EAEA`) `panelEdge`den (`#C6D0D1`) AÇIK. Çizgi aralığı sık (6 dp) olduğundan toplam görünüm koyu olabilir, ama tek çizgi tülünkinden soluk. Emülatörde koyu görünmezse paletten `pliseBorder` (`#8A9A9B`) ya da `pliseStripe` ara ton adayları; sadece iki dosyada `guneslikLine` değeri değişir.
 - Zincir noktası gövde altını geçmesin diye çizginin ucu `body.bottom - 3 dp`ye kısılır (yalnız çizgi değil nokta da gövde içinde).
 - PM kararı (2026-10-21): guneslikLine = pliseBorder #8A9A9B, emülatörde fonStripe görünmedi. Tül #C6D0D1 kalır.
+
+**C4 (dev) yorum notu:**
+- C4-d "önce ölçü düşer, sonra satır gizlenir": etiket yüksekliği ölçüyle değişmediği için şöyle uyguladım: sütun şeride `LABEL_HEIGHT x 1,15` aralıkla sığıyorsa ad + ölçü; sığmıyorsa yalnız ad ve sıkı aralık (`LABEL_HEIGHT`); o da sığmıyorsa sığmayan son satırlar gizlenir. Sıkı aralık PM değeri değil benim yorumum; yanlışsa `fullWidthLabelLayout` tek yerde.
+- Tül kanatları + güneşlik birlikteyse kanat etiketleri tek satırı paylaşır (satır 0), güneşlikler altındaki satırlarda.
+- C4-f: PDF sütunu %40 olunca fiziksel yazı büyür; `SKETCH_SCALE` (dp -> birim) değişmedi, sığma hesabı viewBox birimiyle aynı kaldı (SVG `width=100%`).
