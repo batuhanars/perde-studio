@@ -29,6 +29,14 @@
 - Tam genişlik etiket sütunu (C4-d) için de aynı kesişme kuralı geçerli.
 - Test: sol zincirli mekanik + iki tül → `TÜL 1` etiket dikdörtgeni zincir çizgisi/noktasıyla kesişmez; zincirsiz pencerede etiket yeri C4 ile aynı.
 
+### E4 · Ekran zemini tek renk (sahibi onayı, 2026-10-21)
+**PM ölçümü (emülatör):** Müşteriler, Arşiv, Ayarlar ve müşteri detayı zemini `#F2F2F2` (token değil: expo-router `Stack`'in React Navigation varsayılan teması; `app/_layout.tsx` ve `app/(shell)/_layout.tsx`'te `screenOptions` zemin vermiyor). Kumaş Kataloğu `bg-surface` = `#F8FAFA`. Sahibi farkı gördü.
+- Karar: bütün ekranların varsayılan zemini **`surface` token'ı (`#F8FAFA`)**. İki `Stack`'in `screenOptions`'ına `contentStyle: { backgroundColor: <surface> }`; renk değeri `tailwind.config.js`'teki token'dan tek kaynaktan okunur ya da tek bir tema sabitinde durur, `#F8FAFA` kod içinde ikinci kez yazılmaz.
+- Kendi zeminini veren ekranlar (ölçü `bg-page`/`bg-canvas`, özet `bg-page`, sözleşme `bg-page`, Katalog `bg-surface`) değişmez.
+- Ekran geçişinde (animasyonsuz menü geçişi, 10-19 kararı) titreme ya da renk sıçraması olmaz.
+- Test: zemin sabitinin token değeriyle aynı olduğunu gösteren küçük test (varsa tema sabiti üstünde).
+- PM doğrulaması: Müşteriler, Arşiv, Ayarlar, Katalog, müşteri detayı zemini aynı piksel değeri.
+
 ## 3. PM doğrulaması (emülatör, release APK)
 - E1: aynı ölçüm; ilk tuştan önce ve sonra `1` ve `Tamam` sınırları aynı (0 px). Fiyat penceresinde de.
 - E2: Sipariş Özeti'nde ve teklif PDF'inde `Hediye 🙂`.
