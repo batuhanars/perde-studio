@@ -14,7 +14,7 @@ import {
 import type { Measurement } from '../../domain/types';
 import { clampWidth, LAYOUT, TOUCH } from '../../theme/layout';
 import { computeKeypadPosition, type Rect } from './keypadPosition';
-import { KEYPAD_NOTE_HEIGHT, KEYPAD_NOTE_LINE_HEIGHT, KEYPAD_NOTE_LINES, KEYPAD_VALUE_ROW_HEIGHT, keypadNoteText, reservesKeypadNote } from './keypadNote';
+import { KEYPAD_NOTE_HEIGHT, KEYPAD_NOTE_LINE_HEIGHT, KEYPAD_NOTE_LINES, KEYPAD_VALUE_ROW_HEIGHT, keypadNoteText } from './keypadNote';
 
 interface NumericKeypadProps {
   /** Alan etiketi — örn. "Cam", "Sol Yükseklik". */
@@ -212,7 +212,6 @@ export function NumericKeypad({
   const hintText =
     hint !== undefined && !isEmptyKeypadInput({ a, op, b }) ? hint(evaluateKeypadInput({ a, op, b })) : null;
 
-  const reserveNote = reservesKeypadNote({ hint, max });
   const noteText = keypadNoteText({
     overMaxText: overMax ? (maxMessage ?? `En fazla ${max}`) : null,
     hintText,
@@ -270,7 +269,7 @@ export function NumericKeypad({
               </AppText>
               <View
                 className="flex-row items-baseline gap-2"
-                style={reserveNote ? { height: KEYPAD_VALUE_ROW_HEIGHT, alignItems: 'center' } : undefined}
+                style={{ height: KEYPAD_VALUE_ROW_HEIGHT, alignItems: 'center' }}
               >
                 <AppText
                   variant="measurement"
@@ -284,7 +283,7 @@ export function NumericKeypad({
                       ? `font-num-bold text-[28px] opacity-60 ${displayState.isMissing ? 'text-eksik-text' : 'text-text-muted'}`
                       : `font-num-bold text-text ${op !== null ? 'text-[34px]' : 'text-[44px]'}`
                   }
-                  style={reserveNote ? { lineHeight: KEYPAD_VALUE_ROW_HEIGHT } : undefined}
+                  style={{ lineHeight: KEYPAD_VALUE_ROW_HEIGHT }}
                 >
                   {displayState.text}
                 </AppText>
@@ -294,36 +293,25 @@ export function NumericKeypad({
                   </AppText>
                 )}
               </View>
-              {reserveNote && (
-                // İki satır, sabit yükseklik: içerik değişince kutu ve tuşlar kaymaz (A1-d, A1-e).
-                <View style={{ height: KEYPAD_NOTE_HEIGHT, maxWidth: 300, overflow: 'hidden' }}>
-                  <AppText
-                    variant="subtitle"
-                    numberOfLines={KEYPAD_NOTE_LINES}
-                    ellipsizeMode="tail"
-                    className={
-                      overMax
-                        ? 'font-sans-semibold text-[13px] text-eksik-text'
-                        : displayState.isReference && displayState.isMissing
-                          ? 'text-[13px] text-eksik-hint'
-                          : 'text-[13px] text-text-muted'
-                    }
-                    style={{ lineHeight: KEYPAD_NOTE_LINE_HEIGHT }}
-                  >
-                    {noteText}
-                  </AppText>
-                </View>
-              )}
-              {!reserveNote && displayState.hint !== '' && <AppText
-                variant="subtitle"
-                className={
-                  displayState.isReference && displayState.isMissing
-                    ? 'max-w-[300px] text-[12.5px] leading-[1.3] text-eksik-hint'
-                    : 'max-w-[300px] text-[12.5px] leading-[1.3] text-text-label'
-                }
-              >
-                {displayState.hint}
-              </AppText>}
+              {/* İki satır, sabit yükseklik: başlık içeriği (boş referans + açıklama, yazılan değer,
+                  canlı ipucu, uyarı) ne olursa olsun kutu ve tuşlar kaymaz (A1-d, A1-e, E1). */}
+              <View style={{ height: KEYPAD_NOTE_HEIGHT, maxWidth: 300, overflow: 'hidden' }}>
+                <AppText
+                  variant="subtitle"
+                  numberOfLines={KEYPAD_NOTE_LINES}
+                  ellipsizeMode="tail"
+                  className={
+                    overMax
+                      ? 'font-sans-semibold text-[13px] text-eksik-text'
+                      : displayState.isReference && displayState.isMissing
+                        ? 'text-[13px] text-eksik-hint'
+                        : 'text-[13px] text-text-muted'
+                  }
+                  style={{ lineHeight: KEYPAD_NOTE_LINE_HEIGHT }}
+                >
+                  {noteText}
+                </AppText>
+              </View>
             </View>
 
             {!unitless && <View className="flex-row gap-2">

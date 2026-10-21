@@ -1,8 +1,9 @@
 /**
- * Keypad not satırı (Teslim Revize A1-d). `hint` ya da `max` verilen keypad'de
- * ipucu / uyarı satırı kutu AÇILIRKEN yer tutar (boşken görünmez): içerik
- * değişince kutunun boyu ve tuşların konumu kaymaz. Verilmeyenlerde yer
- * ayrılmaz (ölçü, kapora, fiyat bugünkü boyunda).
+ * Keypad başlık alanı (Teslim Revize A1-d, E1). Değer satırı ve not alanı HER keypad'de
+ * kutu AÇILIRKEN sabit yer tutar (boşken görünmez): içerik değişince (boş referans +
+ * açıklama -> yazılan değer, canlı ipucu, uyarı) kutunun boyu ve tuşların konumu
+ * kaymaz. E1'den önce yalnız `hint`/`max` verilenler yer ayırıyordu; ölçü, kapora ve
+ * fiyat keypad'i ilk tuşta ~9 px aşağı kayıyordu.
  */
 
 /** Not satırının yüksekliği (dp); `text-[13px]`. */
@@ -22,10 +23,6 @@ export const KEYPAD_NOTE_HEIGHT = KEYPAD_NOTE_LINE_HEIGHT * KEYPAD_NOTE_LINES;
  * Yer ayıran keypad'de satır bu yüksekliğe ve satır aralığına sabitlenir.
  */
 export const KEYPAD_VALUE_ROW_HEIGHT = 56;
-
-export function reservesKeypadNote(props: { hint?: unknown; max?: number }): boolean {
-  return props.hint !== undefined || props.max !== undefined;
-}
 
 /**
  * Satırda gösterilecek metin; öncelik: sınır uyarısı > canlı ipucu > gösterge
