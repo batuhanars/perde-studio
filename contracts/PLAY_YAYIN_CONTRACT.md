@@ -51,3 +51,7 @@ Mağaza girdileri taslağı: kısa/uzun açıklama, gizlilik politikası metni (
 
 ## 6. Açık sorular: dev karar VERMEZ
 (Dev buraya yazar.)
+
+### 5a. PM doğrulaması sonucu (2026-10-21, emülatör, `6a31d3a`)
+Kod: diff temiz, tsc temiz, jest 1372/1372. Özellikler yokken release APK (debug imzalı) eski uygulamanın yanına ayrı uygulama olarak kuruldu: `com.batuhanars.perdestudio`, `versionName 1.0.0`, `versionCode 1`, `targetSdk 36`, başlatıcıda "Perde Studio", boş veriyle açılıyor; eski `perdeapp` verisiyle yerinde. `bundleRelease` AAB üretti (dev, ~114 MB).
+**Kalan:** (1) geçiş provası (eski → yedek → yeni → geri yükle): emülatörde Google hesabı yok, paylaşım sayfasında cihaza kaydetme hedefi yok, release derleme debuggable değil → dosya dışarı alınamadı. Geri yükleme kodu paket adına bağlı değil (dosya seçici); prova perdeci geçişinden önce Google hesaplı emülatörde ya da sahibinin cihazında yapılır. (2) upload anahtarıyla imzalı AAB'nin sertifika kontrolü, sahibi anahtarı üretince.
