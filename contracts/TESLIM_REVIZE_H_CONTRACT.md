@@ -80,7 +80,7 @@ tsc temiz, jest 1419/1419. Göç: emülatörde v1 (v11 şema) kurulu, sipariş #
 Kapananlar (sahibi, 2026-10-22): "metre × adet" büyük ihtimalle birim seçimi (fiyat × mt / fiyat × adet; kağıtta rustik satırları hep "× mt", toplama "× Adet"), H4 bunu karşılıyor, görüşmede teyit · tül + fon aynı rustikte: olur · güneşliğe rustik: olur (H2/2) · çizim: atandığı perdenin üstünde (H7) · birden çok pencereye tek rustik: olmaz.
 Kağıttan okunan (PM): rustik metresi pencere ölçüsünden farklı yazılıyor (M: pencere 140, rustik 120, faturada 1,5 mt; Ç.O: 302 cm → 3 mt), yani perdeci yuvarlıyor ya da pay ekliyor; H3'ün elle uzunluk kararını destekliyor.
 Açık kalan:
-1. "Metre × adet" teyidi (yukarıda).
+1. ~~"Metre × adet" teyidi~~ KAPANDI (2026-10-22): kaç adet rustik, kaç metre; oda başına sayım + rustikte yalnız mt → `TESLIM_REVIZE_I_CONTRACT.md`.
 2. Uzunluk için gerçekten hiçbir ön değer istemiyor mu (ör. atanan fonun genişliği)? H3 şimdilik "yok".
 
 ## 6. Dev notları

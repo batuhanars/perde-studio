@@ -1,0 +1,35 @@
+# Teslim Revize I: Oda Başına Rustik Sayımı, Rustikte Yalnız mt — Contract
+
+**Tarih:** 2026-10-22 · **PM:** Opus · **Dev:** Sonnet
+**Önce:** Revize H (`fe6a31f`, versionCode 2). **Migration yok.** Kod `mobile/` altında.
+
+Her iş ayrı commit (`Teslim I1: ...` …). Her commit öncesi `mobile/` içinde `npx tsc --noEmit` temiz, `npx jest` tamamı geçer. **Dev push etmez, emülatöre dokunmaz.** Satır sonlarını koru.
+
+Kaynak: sahibi ↔ perdeci (2026-10-22, H ekran görüntüleri beğenildi). "Metre × adet" = **kaç adet rustik, toplam kaç metre**: sipariş özetinde ve belgelerde sayım. Fiyat değişmez (metre × birim fiyat). H §5/1 bununla kapanır.
+
+## 1. Ne var, ne yok
+**Var:** I1 oda başına rustik sayımı (Sipariş Özeti + teklif + imalat föyü), I2 rustik kaydında yalnız mt.
+**Yok:** fiyat formülünde değişiklik · rustik satırlarının birleştirilmesi (satırlar H2/6'daki gibi ayrı ayrı kalır) · sipariş geneli toplam satırı · migration · veri silme.
+
+## 2. Kararlar — KİLİTLİ (sahibi, 2026-10-22)
+
+### I1 · Oda başına sayım
+1. Bir odada **siparişe dahil** (B-g, `isIncluded`) en az bir rustik varsa, o odanın rustik satırlarından sonra (odanın satır listesinin sonunda) tek bilgi satırı: **"Rustik toplamı: 2 adet · 6,40 mt"**.
+2. **Adet** = odadaki dahil rustik katmanı sayısı (bütün pencereler). **Metre** = bu rustiklerin **miktarlarının** (`pricing.quantity`, fiyatlanan değer; uzunluk değil, perdeci yuvarlıyor) toplamı, yalnız birimi `mt` olanlar. Biçim mevcut `formatQuantity` çıktısı (satırdaki miktarla aynı görünüm).
+3. Miktarı `null` olan dahil rustik adetle sayılır, metreye girmez; satırın sonuna **" · 1 rustiğin metresi yok"** (sayıyla). Hiçbirinin miktarı yoksa metre kısmı yazılmaz: "Rustik toplamı: 2 adet · 2 rustiğin metresi yok".
+4. Birimi `adet` olan eski rustik (yalnız emülatör test verisi, I2 sonrası yeni oluşmaz) adetle sayılır, metreye girmez, uyarı eklenmez.
+5. Satırın tutarı yok (bilgi satırı); oda ara toplamını ve genel toplamı **etkilemez**.
+6. **Tek fonksiyon:** `src/domain/` altında `roomRustikTally(room) → { count, meters, missingMeters } | null` ve metin üreten `rustikTallyText(tally)`. Sipariş Özeti oda kartı (`RoomGroupCard`), teklif ve imalat föyü (`document.ts` → `DocRoom`'a isteğe bağlı `rustikTally: string | null`, HTML şablonu) aynı metni okur.
+7. Görünüm: Sipariş Özeti'nde odanın satırlarının altında ikincil metin (mevcut not/ikincil metin stili, yeni renk yok). PDF'te oda bloğunun sonunda, ara toplamdan önce, satır yazısından küçük/soluk (mevcut ikincil stil). Teklif ve imalat föyünde aynı.
+8. Test: iki pencereli odada 3 rustik (biri dahil değil) → 2 adet; metre toplamı; null miktar uyarısı; hiç metre yok; adet birimli eski kayıt; rustiksiz oda → satır yok; belgelerde satırın oda başına çıkması.
+
+### I2 · Rustik kaydında yalnız mt
+Kumaş ve Fiyat penceresinden rustik için açılan "+ Yeni Rustik" formunda birim çipi yalnız **mt** (H4/1'deki `allowedUnits` `['mt']`'ye döner). Rustik katalog listesi yalnız `mt` kayıtlarını gösterir. Veri alanı (`pricing.unit`, `quantity_unit`) ve `layerQuantityUnit` **kalır** (eski kayıtlar bozulmaz, gerekirse geri açılır). Var olan `adet` birimli rustik katman/kaydı değiştirilmez, silinmez; panelde ve özette olduğu gibi görünür.
+- Aynı yerde küçük düzeltme (H 4a gözlemi): rustikten açılan formun başlığı **"Yeni Rustik"** (kumaştan açılınca "Yeni Kumaş" aynen).
+
+## 3. PM doğrulaması (emülatör, release)
+- I1: emülatördeki sipariş #1 (Oda 1: Sol+Sağ Fon rustiği 3,20 mt, tül rustiği adet test kaydı) → özette "Rustik toplamı: 2 adet · 3,20 mt"; tül rustiğini mt kaydına çevirip 3,20 → "2 adet · 6,40 mt"; bir rustiği "Siparişe dahil" kapalı → "1 adet · 3,20 mt"; teklif ve imalat föyü PDF'inde aynı satır (sipariş kilitlenir, test verisi).
+- I2: "+ Yeni Rustik" başlık "Yeni Rustik", birim yalnız mt.
+
+## 4. Dev notları
+(Dev buraya yazar.)
