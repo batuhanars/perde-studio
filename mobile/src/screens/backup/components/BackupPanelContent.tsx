@@ -4,6 +4,7 @@ import { AppText } from '../../../components/ui/AppText';
 import { formatBackupAge, formatBackupDate } from '../../../domain/backup';
 import { useBackupStore } from '../../../store/backupStore';
 import { type BackupBusy } from '../useBackupActions';
+import { BACKUP_INTRO_TEXT } from '../backupTexts';
 import { useBackupStatus } from '../useBackupStatus';
 
 /** Düğme yüksekliği (contract §6b: 52). */
@@ -42,8 +43,7 @@ export function BackupPanelContent({ busy, onTakeBackup, onRestoreBackup }: Back
       </View>
 
       <AppText variant="body" className="font-sans-medium text-[15px] text-text-secondary">
-        Yedek, bütün müşteri ve siparişleri tek bir dosyaya kaydeder. Dosyayı tabletin dışında bir yere koy (Drive, iCloud ya da
-        bilgisayar); tablet bozulursa buradan geri yüklenir.
+        {BACKUP_INTRO_TEXT}
       </AppText>
 
       <Pressable
