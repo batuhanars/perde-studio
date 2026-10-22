@@ -190,7 +190,7 @@ describe('tül kanatları, çizim sırası (Teslim C4)', () => {
   it('çizim listesi: güneşlik, tül, kutular, fon, zincirler (bütün kutulardan sonra), rustik', () => {
     const stor = (id: string) => ({ ...createMechanical('stor', null), id, chainSide: 'right' as const });
     const jaluzi = (id: string) => ({ ...createMechanical('jaluzi', null), id, chainSide: 'left' as const });
-    const rustik = { id: 'r', type: 'rustik', included: true, width: null, pricing: emptyPricing(), note: null } as PL;
+    const rustik = { id: 'r', type: 'rustik', included: true, width: null, attachedLayerIds: [], pricing: emptyPricing(), note: null } as PL;
     const fon = { id: 'f', type: 'fon', side: 'left', included: true, width: null, height: null, pricing: emptyPricing(), note: null } as PL;
     const placements = place([rustik, fon, stor('s'), jaluzi('j'), tul('t'), guneslik('g')]);
     const list = layerDrawList(placements, body).map((item) => item.kind + ':' + item.placement.id);

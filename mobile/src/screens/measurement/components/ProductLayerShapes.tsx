@@ -22,7 +22,7 @@ import {
   verticalPatternLines,
   wingDivider,
 } from '../../../drawing/patternGeometry';
-import { fonOutline, type BodyRect, type LayerPlacement, rustikCenters } from '../../../drawing/productLayerGeometry';
+import { fonOutline, type BodyRect, type LayerPlacement, rustikCenters, rustikLine } from '../../../drawing/productLayerGeometry';
 
 /** Hat kalınlıkları ve desen sabitleri `drawing/patternGeometry.ts`te (PDF çizimiyle ortak). */
 const BOX_STROKE = BOX_STROKE_DP;
@@ -69,6 +69,12 @@ export function ProductLayerShapes({ placements, body }: ProductLayerShapesProps
         if (item.kind === 'rustik') {
           return (
             <Group key={`${placement.id}-rustik`} opacity={placement.included ? 1 : EXCLUDED_OPACITY}>
+              {(() => {
+                const line = rustikLine(placement, RUSTIK_RADIUS);
+                return line === null ? null : (
+                  <Line p1={line.p1} p2={line.p2} color={SKIA_COLORS.frame} strokeWidth={RUSTIK_RADIUS / 3} />
+                );
+              })()}
               {rustikCenters(placement, RUSTIK_RADIUS).map((center, index) => (
                 <Circle key={index} cx={center.x} cy={center.y} r={RUSTIK_RADIUS} color={SKIA_COLORS.frame} />
               ))}

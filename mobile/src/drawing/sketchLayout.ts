@@ -25,6 +25,8 @@ export interface PlacementSource {
   chainSide: CurtainSide | null;
   included: boolean;
   width: Measurement;
+  /** Yalnız rustikte (H7). */
+  attachedLayerIds?: string[];
 }
 
 /** Bir genişlik parçasının PDF birimleriyle gövde-yerel yatay aralığı. */

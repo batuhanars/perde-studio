@@ -67,7 +67,18 @@ export interface LayerPlacement {
   included: boolean;
   /** Yalnız mekanikte: zincir yönü (`null`/yok = zincir çizilmez, C-d). */
   chainSide?: CurtainSide | null;
+  /**
+   * Yalnız rustikte (Teslim H7): hangi kata çizildiği (0 = pencere gövdesinin üst kenarı, her kat
+   * `RUSTIK_ROW_GAP_DIAMETERS` nokta çapı aşağıda) ve iki nokta arasına çizgi çekilip çekilmediği.
+   * `x`/`width` atandığı perdelerin çizilen alanlarının birleşimidir; ataması boşsa gövdenin tamamı,
+   * kat 0, çizgisiz (eski köşe noktaları).
+   */
+  rustikRow?: number;
+  rustikLined?: boolean;
 }
+
+/** Rustik katları arasındaki mesafe, nokta çapının katı (H7: kural 7, oran). */
+export const RUSTIK_ROW_GAP_DIAMETERS = 2;
 
 /**
  * Fon panelinin gövde genişliğine oranı (Ölçü Modeli v2 §3g):
@@ -131,13 +142,28 @@ export function fonOutline(placement: { x: number; y: number; width: number; hei
  * alanının kenarında yarım kesilmez.
  */
 export function rustikCenters(
-  placement: { x: number; y: number; width: number },
+  placement: { x: number; y: number; width: number; rustikRow?: number },
   radius: number
 ): [Point, Point] {
+  // Kat aralığı = nokta çapının RUSTIK_ROW_GAP_DIAMETERS katı (H7).
+  const y = placement.y + radius + (placement.rustikRow ?? 0) * RUSTIK_ROW_GAP_DIAMETERS * 2 * radius;
   return [
-    { x: placement.x + radius, y: placement.y + radius },
-    { x: placement.x + placement.width - radius, y: placement.y + radius },
+    { x: placement.x + radius, y },
+    { x: placement.x + placement.width - radius, y },
   ];
+}
+
+/**
+ * Rustiğin iki noktası arasındaki yatay çizgi (H7); ataması boş rustikte (`rustikLined` yok) `null`.
+ * Uçlar nokta merkezleridir.
+ */
+export function rustikLine(
+  placement: { x: number; y: number; width: number; rustikRow?: number; rustikLined?: boolean },
+  radius: number
+): { p1: Point; p2: Point } | null {
+  if (placement.rustikLined !== true) return null;
+  const [p1, p2] = rustikCenters(placement, radius);
+  return { p1, p2 };
 }
 
 /** İkinci derece Bézier'in `t`deki noktası. */
@@ -539,8 +565,7 @@ export function productLayerPlacements(
         height: bodyHeight,
       });
     } else if (layer.type === 'rustik') {
-      // Rustik şekil çizmez: yalnız pencere gövdesinin üst iki köşesinde nokta (B-d).
-      // Tuvalde yazısı yok (`labelWidth` 0: etiket sığmaz, gizli); kutu gövdenin tamamı.
+      // Rustik şekil çizmez: iki nokta ve arasında çizgi (H7). Tuvalde yazısı yok (`labelWidth` 0).
       rustiks.push({
         id: layer.id,
         type: 'rustik',
@@ -553,6 +578,8 @@ export function productLayerPlacements(
         y: body.top,
         width: bodyWidth,
         height: bodyHeight,
+        rustikRow: 0,
+        rustikLined: false,
       });
     } else {
       const rowIndex = rows.findIndex((row) => row.includes(layer));
@@ -573,5 +600,32 @@ export function productLayerPlacements(
     }
   }
 
+  placeRustiks(layers, rustiks, [...guneslikler, ...tuls, ...fons]);
   return [...guneslikler, ...tuls, ...mechanicals, ...fons, ...rustiks];
+}
+
+/**
+ * Rustik yerleşimi (H7). Atandığı katmanların ÇİZİLEN dikdörtgenlerinin birleşiminin sol ve sağ kenarı
+ * rustiğin iki ucu olur (yeni ölçü uydurulmaz). Fon içeren rustik kat 0'da (gövdenin üst kenarı), fon
+ * içermeyen (yalnız tül/güneşlik) kat 1'de. Aynı katta yatayda kesişen iki rustikte sonra eklenen bir kat
+ * aşağı iner. Ataması boş rustik gövdenin üst iki köşesinde kalır, çizgisiz, çakışmaya katılmaz.
+ * `rustiks` yerinde güncellenir.
+ */
+function placeRustiks(layers: readonly ProductLayer[], rustiks: LayerPlacement[], attachable: readonly LayerPlacement[]): void {
+  const taken: { row: number; left: number; right: number }[] = [];
+  for (const placement of rustiks) {
+    const layer = layers.find((candidate) => candidate.id === placement.id);
+    if (layer === undefined || layer.type !== 'rustik') continue;
+    const attached = attachable.filter((candidate) => (layer.attachedLayerIds ?? []).includes(candidate.id));
+    if (attached.length === 0) continue;
+    const left = Math.min(...attached.map((candidate) => candidate.x));
+    const right = Math.max(...attached.map((candidate) => candidate.x + candidate.width));
+    let row = attached.some((candidate) => candidate.type === 'fon') ? 0 : 1;
+    while (taken.some((other) => other.row === row && other.left < right && left < other.right)) row += 1;
+    taken.push({ row, left, right });
+    placement.x = left;
+    placement.width = right - left;
+    placement.rustikRow = row;
+    placement.rustikLined = true;
+  }
 }

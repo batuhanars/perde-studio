@@ -254,6 +254,34 @@ describe('windowSketchSvg katmanları (Teslim C3)', () => {
     expect(svg.indexOf('data-layer="rustik"')).toBeGreaterThan(svg.lastIndexOf('data-chain='));
   });
 
+  it('rustik atandığı perdenin üstünde: iki nokta + aralarında çizgi; ataması boşsa yalnız köşe noktaları (H7)', () => {
+    const rustikSvg = (attached: string[], extra: Partial<SketchLayer> = {}) => {
+      const svg = windowSketchSvg(
+        sketch({ layers: [full('tul', null, { id: 'tul-1' }), full('rustik', null, { id: 'ru-1', attachedLayerIds: attached, ...extra })] })
+      );
+      const start = svg.indexOf('data-layer="rustik"');
+      return svg.slice(start, svg.indexOf('</g>', start));
+    };
+
+    const attached = rustikSvg(['tul-1']);
+    expect(attached.match(/<circle/g)).toHaveLength(2);
+    expect(attached.match(/<line/g)).toHaveLength(1);
+    // çizgi noktalardan önce, noktaların altında kalır
+    expect(attached.indexOf('<line')).toBeLessThan(attached.indexOf('<circle'));
+
+    const empty = rustikSvg([]);
+    expect(empty.match(/<circle/g)).toHaveLength(2);
+    expect(empty).not.toContain('<line');
+
+    // Tül rustiği fon rustiğinden bir kat aşağıda (daha büyük cy)
+    const cy = (markup: string) => Number(markup.match(/cy="([0-9.]+)"/)?.[1]);
+    const fonSvg = windowSketchSvg(sketch({ layers: [full('fon', null, { id: 'fon-1', side: 'left' }), full('rustik', null, { id: 'ru-2', attachedLayerIds: ['fon-1'] })] }));
+    const fonRustik = fonSvg.slice(fonSvg.indexOf('data-layer="rustik"'));
+    expect(cy(attached)).toBeGreaterThan(cy(fonRustik));
+
+    expect(rustikSvg(['tul-1'], { included: false })).toContain('<line');
+  });
+
   it('gövde mekanik satır sayısıyla uzar (viewBox yüksekliği türer)', () => {
     const h = (svg: string) => Number(svg.match(/viewBox="0 0 [0-9.]+ ([0-9.]+)"/)?.[1]);
     const one = windowSketchSvg(sketch({ layers: [full('stor', 'b')] }));

@@ -21,6 +21,8 @@ import {
   productCanvasMeasure,
   productLayerPlacements,
   rustikCenters,
+  rustikLine,
+  RUSTIK_ROW_GAP_DIAMETERS,
   type SegmentRange,
   tulLabelTop,
 } from './productLayerGeometry';
@@ -690,5 +692,72 @@ describe('tuvalde perde ölçüsü (Küçük Tur T1)', () => {
     expect(rect.right - rect.left).toBeCloseTo(label.text.length * 8 + 4);
     const marker = markerRect(productNoteMarkerCenter(tul, label.text));
     expect(rectsOverlap(marker, rect)).toBe(false);
+  });
+});
+
+describe('rustik yerleşimi: atandığı perdenin üstünde (Teslim H7)', () => {
+  const GUN: ProductLayer = { id: 'gun', type: 'guneslik', included: true, pricing: emptyPricing(), width: null, height: null, note: null };
+  const R = 6;
+  const place = (layers: ProductLayer[]) => productLayerPlacements(layers, SEGMENTS, RANGES, BODY, 240);
+  const rustikOf = (placements: ReturnType<typeof place>, id: string) => placements.find((placement) => placement.id === id)!;
+  const rustik = (id: string, ids: string[], extra: Partial<ProductLayer> = {}): ProductLayer =>
+    ({ ...createRustik(ids), id, ...extra }) as ProductLayer;
+
+  it('iki fon: dış köşeler (sol fonun sol kenarı - sağ fonun sağ kenarı), gövdenin üst kenarında, çizgili', () => {
+    const placements = place([fon('l', 'left', 60), fon('r', 'right', 60), rustik('ru', ['l', 'r'])]);
+    const ru = rustikOf(placements, 'ru');
+    expect(ru).toMatchObject({ x: 0, width: 400, rustikRow: 0, rustikLined: true });
+    const [a, b] = rustikCenters(ru, R);
+    expect([a.x, a.y, b.x, b.y]).toEqual([R, BODY.top + R, 400 - R, BODY.top + R]);
+    expect(rustikLine(ru, R)).toEqual({ p1: a, p2: b });
+  });
+
+  it('tek fon: yalnız o fonun çizilen alanı (sol fon 0-100)', () => {
+    const ru = rustikOf(place([fon('l', 'left', 60), fon('r', 'right', 60), rustik('ru', ['l'])]), 'ru');
+    expect(ru).toMatchObject({ x: 0, width: 100, rustikRow: 0 });
+  });
+
+  it('yalnız tül: tülün kenarları, bir kat aşağı (kat aralığı = nokta çapının 2 katı)', () => {
+    const ru = rustikOf(place([TUL, rustik('ru', ['tul'])]), 'ru');
+    expect(ru).toMatchObject({ x: BODY.left, width: 400, rustikRow: 1, rustikLined: true });
+    const [a] = rustikCenters(ru, R);
+    expect(a.y).toBe(BODY.top + R + RUSTIK_ROW_GAP_DIAMETERS * 2 * R);
+    expect(RUSTIK_ROW_GAP_DIAMETERS).toBe(2);
+  });
+
+  it('güneşlik de tül gibi bir kat aşağı; fon içeren karışık rustik üst katta', () => {
+    expect(rustikOf(place([GUN, rustik('ru', ['gun'])]), 'ru')).toMatchObject({ rustikRow: 1, width: 400 });
+    const mixed = rustikOf(place([TUL, fon('l', 'left', 60), rustik('ru', ['tul', 'l'])]), 'ru');
+    expect(mixed.rustikRow).toBe(0);
+  });
+
+  it('ataması boş rustik: bugünkü köşe noktaları, çizgisiz, kat 0', () => {
+    const ru = rustikOf(place([TUL, rustik('ru', [])]), 'ru');
+    expect(ru).toMatchObject({ x: BODY.left, width: 400, rustikRow: 0, rustikLined: false });
+    expect(rustikLine(ru, R)).toBeNull();
+    expect(rustikCenters(ru, R)[0]).toEqual({ x: R, y: BODY.top + R });
+  });
+
+  it('aynı katta çakışan iki rustik: sonra eklenen bir kat aşağı; çakışmayan aynı katta kalır', () => {
+    const both = place([fon('l', 'left', 60), fon('r', 'right', 60), rustik('a', ['l', 'r']), rustik('b', ['l'])]);
+    expect(rustikOf(both, 'a').rustikRow).toBe(0);
+    expect(rustikOf(both, 'b').rustikRow).toBe(1);
+
+    const apart = place([fon('l', 'left', 60), fon('r', 'right', 60), rustik('a', ['l']), rustik('b', ['r'])]);
+    expect(rustikOf(apart, 'a').rustikRow).toBe(0);
+    expect(rustikOf(apart, 'b').rustikRow).toBe(0);
+
+    const three = place([TUL, rustik('a', ['tul']), rustik('b', ['tul']), rustik('c', ['tul'])]);
+    expect(['a', 'b', 'c'].map((id) => rustikOf(three, id).rustikRow)).toEqual([1, 2, 3]);
+  });
+
+  it('dahil olmayan rustik yerleşimde aynı kalır, included false (soluk çizim)', () => {
+    const ru = rustikOf(place([fon('l', 'left', 60), rustik('ru', ['l'], { included: false })]), 'ru');
+    expect(ru).toMatchObject({ included: false, rustikLined: true });
+  });
+
+  it('boş atamalı rustik çakışmaya katılmaz', () => {
+    const placements = place([fon('l', 'left', 60), rustik('empty', []), rustik('ru', ['l'])]);
+    expect(rustikOf(placements, 'ru').rustikRow).toBe(0);
   });
 });

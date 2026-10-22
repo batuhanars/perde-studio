@@ -31,6 +31,7 @@ import {
   type CanvasLabel,
   type LayerPlacement,
   rustikCenters,
+  rustikLine,
 } from '../drawing/productLayerGeometry';
 import { panelLabelSpot } from '../drawing/labelPlacement';
 import { DOC_COLORS } from './documentColors';
@@ -78,10 +79,12 @@ export function layerShapeSvg(placement: LayerPlacement, frame: LayerSvgFrame): 
 
   if (placement.type === 'rustik') {
     const radius = RUSTIK_RADIUS_DP;
+    const rod = rustikLine(placement, radius);
+    const rodSvg = rod === null ? '' : line(rod.p1, rod.p2, DOC_COLORS.accent, radius / 3);
     const dots = rustikCenters(placement, radius)
       .map((center) => `<circle cx="${X(center.x)}" cy="${Y(center.y)}" r="${L(radius)}" fill="${DOC_COLORS.accent}"/>`)
       .join('');
-    return layerGroup(placement, dots);
+    return layerGroup(placement, `${rodSvg}${dots}`);
   }
 
   if (placement.type === 'guneslik') {

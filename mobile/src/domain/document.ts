@@ -107,6 +107,8 @@ export interface SketchLayer {
   width: number | null;
   /** Tuval etiketinin ölçüsü (`productCanvasMeasure`); yoksa `null`. */
   measure: string | null;
+  /** Yalnız rustikte (H7): asıldığı tül/fon/güneşlik idleri; çizim iki ucunu bunlardan alır. */
+  attachedLayerIds?: string[];
 }
 
 /** Pencere çiziminin girdisi (B-e, C1). */
@@ -287,6 +289,7 @@ function windowSketch(win: Window): WindowSketch {
       width: layer.width,
       name: names[index],
       measure: productCanvasMeasure(layer, win),
+      ...(layer.type === 'rustik' ? { attachedLayerIds: [...layer.attachedLayerIds] } : {}),
     };
   });
   return {
