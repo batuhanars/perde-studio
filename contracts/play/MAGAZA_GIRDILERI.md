@@ -28,7 +28,7 @@ Parametrik pencere çizimi
 Elle çizim yok. Duvar ve cam parçalarını girersiniz, pencere ölçekli çizilir; eksik ölçü "?" ile işaretlenir.
 
 Tül, fon, güneşlik, stor, jaluzi, plise
-Her ürün pencerenin üzerinde katman olarak görünür; zincir yönü, çift tül, rüstik dahil.
+Her ürün pencerenin üzerinde katman olarak görünür; zincir yönü, çift tül, rustik dahil.
 
 Kumaş kataloğu ve pile
 Kendi kumaşlarınızı ve pile katsayılarınızı girin; miktar ölçüden önerilir, isterseniz düzeltirsiniz.

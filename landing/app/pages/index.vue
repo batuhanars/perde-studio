@@ -87,7 +87,7 @@ const hero = shots[0]
           </div>
           <div class="card">
             <h3>Tül, fon, stor, jaluzi, plise</h3>
-            <p>Her ürün pencerenin üzerinde katman olarak görünür; zincir yönü, çift tül, rüstik dahil.</p>
+            <p>Her ürün pencerenin üzerinde katman olarak görünür; zincir yönü, çift tül, rustik dahil.</p>
           </div>
           <div class="card">
             <h3>Kumaş kataloğu ve pile</h3>
