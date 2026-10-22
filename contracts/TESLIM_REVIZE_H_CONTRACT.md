@@ -74,4 +74,10 @@ Açık kalan:
 2. Uzunluk için gerçekten hiçbir ön değer istemiyor mu (ör. atanan fonun genişliği)? H3 şimdilik "yok".
 
 ## 6. Dev notları
-(Dev buraya yazar.)
+- **Atama tablosu şeması (§3'ten sapma, geri alınabilir):** `rustik_attachments` bileşik PK yerine tek `id` sütunu kullanır; `id` = asılan katmanın kimliği (bir perde en çok bir rustikte olduğundan doğal anahtar), `rustik_layer_id` rustiği gösterir. Sebep: diff/upsert/yedek düzeni tek `id` sütunuyla çalışıyor. Soft-delete sütunları (`firm_id`, `updated_at`, `deleted`) diğer tablolar gibi; FK `ON DELETE CASCADE` yok (satırlar fiziksel silinmez).
+- **v12 H3 temizliği:** kilitsiz siparişte uzunluğu boş, otomatik miktarlı rustiğin saklı miktarı migration'da NULL yapılır (contract H3 "otomatik miktarlı olanlarda null olur"). Elle miktar, fiyat ve kilitli siparişe dokunulmaz (testli). Eski `migrationV11.test` miktar testleri yalnız v11 SQL'ini (`migrateToV11`) çalıştırır.
+- **Yedekleme onay penceresi:** H5 yalnız yedekleme panelindeki açıklamayı değiştirdi (`backupTexts.ts`). `useBackupActions.ts` içindeki "Yedek dosyası kaydedildi mi?" onay metninde hâlâ "Drive'a, iCloud'a ya da bilgisayara" geçiyor; contract "başka metne dokunulmaz" dediği için bırakıldı. İstenirse tek satırlık değişiklik.
+- **Android yerel sürüm:** H6'da `android/app/build.gradle` (`versionCode 2`, `versionName "1.0.1"`) de `app.json` ile birlikte güncellendi; yerel Gradle derlemesi onu okuyor.
+- **Adet biçimi:** adet miktarı tam sayıysa ondalıksız ("2 adet"), değilse en çok 2 ondalık ("2,5 adet"); yuvarlama yok. Aksesuar kalemlerinin eski "2,00 adet" biçimi değişmedi.
+- **H7 sınırları:** föy PDF'inde dahil olmayan katman modelden çıktığı için yalnız onlara asılı bir rustiğin atanan idleri çözülmez ve rustik köşe noktalarına (çizgisiz) düşer. Tuvaldeki not işareti geometrisi (`noteMarkerGeometry`) hâlâ yalnız köşe noktalarından kaçınır; yeni rustik uçlarıyla çakışma PM'in cihaz doğrulamasında görülmeli.
+- **Güneşlik (H2 ek kararı):** `isRustikAttachable` tül, fon ve güneşliği kabul eder (ayrı commit H2c).
