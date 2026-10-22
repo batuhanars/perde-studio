@@ -99,3 +99,6 @@ Yalnız **ana sayfaya** (`/`) tek bir `<script type="application/ld+json">` (sta
 - `SoftwareApplication`: `name` "Perde Studio", `applicationCategory` "BusinessApplication", `operatingSystem` "Android", `description` ana sayfa meta açıklamasıyla aynı metin, `publisher` → Organization `@id`. **`offers`/fiyat YOK** (sitede fiyat yok kuralı), `aggregateRating` YOK (uydurma veri yok).
 - `WebSite`: `name` "Perde Studio", `url`, `inLanguage` "tr-TR".
 Test: `npm run generate` sonrası `dist/index.html` içinde tek ld+json, geçerli JSON (dev `node -e JSON.parse` ile gösterir), hukuki sayfalarda yok. Commit `Landing L7: ana sayfaya JSON-LD (Organization, SoftwareApplication, WebSite)`. Dev push etmez.
+
+### 5f. PM doğrulaması L7 (2026-10-22, `3cdb437`)
+`npm run generate` hatasız. `dist/index.html` içinde tek ld+json, `JSON.parse` geçerli; `@graph` Organization + SoftwareApplication + WebSite, `@id` bağlantısı doğru. `description` meta açıklamasıyla birebir, `logo-badge.png` `public/`ta var. `offers`, `aggregateRating`, `sameAs` yok. Gizlilik, KVKK, kullanım koşulları, 404 sayfalarında ld+json yok; çalıştırılabilir script sıfır. Adres ve e-posta `site.config.mjs`'ten okunuyor, kodda ikinci kez yazılmamış.
