@@ -108,3 +108,27 @@ describe('rustik sayımı: özet ve belgeler', () => {
     }
   });
 });
+
+describe('belgede rustik ölçüsü (I3)', () => {
+  function html(width: number | null): string {
+    const o = order([room([win('w1', [tulLayer(), rustik(3.2, { width })])])]);
+    const input = { order: o, customer: null, shop: defaultShopSettings(), fabrics: [], pleatTypes: [] };
+    return renderDocumentHtml(buildOrderDocument(input, 'production'), '');
+  }
+
+  it('yalnız uzunluk yazar, "× —" yok', () => {
+    const out = html(320);
+    expect(out).toContain('320');
+    expect(out).not.toContain('320 × —');
+  });
+
+  it('uzunluk boşsa "—"', () => {
+    const doc = buildOrderDocument(
+      { order: order([room([win('w1', [rustik(3.2, { width: null })])])]), customer: null, shop: defaultShopSettings(), fabrics: [], pleatTypes: [] },
+      'production'
+    );
+    const line = doc.rooms[0].windows[0].lines[0];
+    expect(line.width).toEqual({ text: '—', missing: false });
+    expect(renderDocumentHtml(doc, '')).not.toContain('— × —');
+  });
+});

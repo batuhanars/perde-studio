@@ -99,6 +99,8 @@ function measureHtml(measure: DocMeasure): string {
 }
 
 function sizeHtml(line: DocLine): string {
+  // Rustik (I3): yüksekliği yok, yalnız uzunluk; boşsa "—".
+  if (line.type === 'rustik') return measureHtml(line.width);
   // İsteğe bağlı (tül, güneşlik) ve ikisi de boş: tek "—".
   if (!line.width.missing && !line.height.missing && line.width.text === '—' && line.height.text === '—') return '—';
   return `${measureHtml(line.width)} × ${measureHtml(line.height)}`;
