@@ -14,6 +14,7 @@ import {
   type SummaryRow,
 } from './orderSummary';
 import { pdfFileName } from '../lib/fileName';
+import { roomRustikTally, rustikTallyText } from './rustikTally';
 import { formatMoney, formatMoneyAmount, formatQuantity, formatQuantityNumber } from './pricing';
 import {
   chainSuffix,
@@ -138,6 +139,8 @@ export interface DocRoom<L> {
   /** Büyük harf. */
   name: string;
   windows: DocWindow<L>[];
+  /** "Rustik toplamı: 2 adet · 6,40 mt" (I1); dahil rustik yoksa `null`. Odanın sonunda, ara toplamdan önce. */
+  rustikTally?: string | null;
 }
 
 export interface DocHeader {
@@ -359,7 +362,7 @@ export function buildOrderDocument(input: OrderDocumentInput, kind: DocumentKind
       });
       return { label: printed.length > 1 ? `${room.name} · Pencere ${win.sortIndex + 1}` : null, sketch: windowSketch(win), lines };
     });
-    pricedRooms.push({ name: toTurkishUpperCase(room.name), windows, subtotal: formatMoney(subtotal) });
+    pricedRooms.push({ name: toTurkishUpperCase(room.name), windows, subtotal: formatMoney(subtotal), rustikTally: rustikTallyText(roomRustikTally(room)) });
   }
 
   const pricedAccessories = order.items.map((item) => {
@@ -397,6 +400,7 @@ export function buildOrderDocument(input: OrderDocumentInput, kind: DocumentKind
       ...common,
       rooms: pricedRooms.map((room) => ({
         name: room.name,
+        rustikTally: room.rustikTally,
         windows: room.windows.map((win) => ({
           ...win,
           sketch: withoutExcludedLayers(win.sketch),

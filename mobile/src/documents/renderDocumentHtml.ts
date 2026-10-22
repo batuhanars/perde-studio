@@ -57,6 +57,7 @@ body { font-family: ${FONT_STACK}; color: ${C.text}; font-size: 12px; line-heigh
 .room-name { font-size: 12px; font-weight: 700; letter-spacing: .06em; color: ${C.accent}; }
 .rule { flex: 1; height: 1px; background: ${C.line}; }
 .subtotal { font-family: ${NUM_STACK}; font-size: 14px; font-weight: 700; color: ${C.secondary}; }
+.rustik-tally { font-size: 10.5px; font-weight: 600; color: ${C.muted}; margin: 0 0 6px; }
 .win { display: flex; gap: 10px; align-items: flex-start; margin-bottom: 9px; break-inside: avoid; page-break-inside: avoid; }
 .win-sketch { flex: 0 0 40%; }
 /* Teslim F3: teklifte çizim üstte (sola dayalı, ~%50), tablo altta tam genişlikte; föy yan yana kalır. */
@@ -256,6 +257,7 @@ export function documentBodyHtml(doc: OrderDocument, options: { note?: boolean }
       return (
         `<div class="room"><div class="room-head"><span class="room-name">${escapeHtml(room.name)}</span><span class="rule"></span>${subtotal}</div>` +
         room.windows.map((win) => windowHtml(win, priced)).join('') +
+        (room.rustikTally ? `<div class="rustik-tally">${escapeHtml(room.rustikTally)}</div>` : '') +
         `</div>`
       );
     })

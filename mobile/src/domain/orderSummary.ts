@@ -5,6 +5,7 @@ import type { Order, OrderItem } from './order';
 import { missingSummaryText, roomMissing } from './missing';
 import { formatMoney, layerQuantityUnit, lineTotal } from './pricing';
 import { chainSuffix, isIncluded, productLayerLabels } from './product';
+import { roomRustikTally, rustikTallyText } from './rustikTally';
 import type { FabricUnit, ProductLayer, ProductType, QuantityUnit } from './types';
 
 /**
@@ -53,6 +54,8 @@ export interface SummaryRoomGroup {
   /** Yalnız fiyatı tam satırların toplamı. */
   subtotal: number;
   rows: SummaryRow[];
+  /** "Rustik toplamı: 2 adet · 6,40 mt" (I1); dahil rustik yoksa `null`. Tutarı etkilemez. */
+  rustikTally: string | null;
 }
 
 /**
@@ -104,7 +107,7 @@ export function orderSummaryRows(
     }
     if (rows.length === 0) continue;
     const subtotal = rows.reduce((sum, row) => sum + (row.total ?? 0), 0);
-    groups.push({ roomId: room.id, roomName: room.name, subtotal, rows });
+    groups.push({ roomId: room.id, roomName: room.name, subtotal, rows, rustikTally: rustikTallyText(roomRustikTally(room)) });
   }
   return groups;
 }

@@ -131,6 +131,13 @@ export function RoomGroupCard({ group }: { group: SummaryRoomGroup }) {
       {group.rows.map((row) => (
         <SummaryRowView key={row.layerId} row={row} />
       ))}
+      {group.rustikTally !== null && (
+        <View className="px-4 py-2.5">
+          <AppText variant="body" className="font-sans-semibold text-[14px] text-text-label">
+            {group.rustikTally}
+          </AppText>
+        </View>
+      )}
     </View>
   );
 }
