@@ -70,7 +70,7 @@ interface ProductRowProps {
  * **iki dokunulabilir ölçü çipi** (genişlik × yükseklik) ve sil. Ürün ölçüleri
  * tuvalde değil burada girilir (bir camın içine birden çok mekanik girince
  * şekil başına iki 44pt çip sığmıyor); çip dokununca tuş takımı açılır, boşsa
- * kehribar `?`. Tül ve rüstiğin ölçüsü isteğe bağlı: boşken nötr `?`, elle
+ * kehribar `?`. Tül ve rustiğin ölçüsü isteğe bağlı: boşken nötr `?`, elle
  * girilmemişse pencereden gelen değer soluk görünür. Rustikte
  * tek çip, etiketi `Uzunluk` (B-d).
  */

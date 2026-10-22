@@ -114,7 +114,7 @@ describe('migration v11: product_layers yeniden kurulur (rustik ürünü, chain_
     expect(after.filter((row) => ['wb', 'wc', 'wd'].includes(row.window_id as string) && row.type === 'rustik')).toEqual([]);
   });
 
-  it('indeks yeniden kuruldu; yabancı anahtar ihlali yok; uygulama yükleyicisi rüstiği ürün olarak okur', () => {
+  it('indeks yeniden kuruldu; yabancı anahtar ihlali yok; uygulama yükleyicisi rustiği ürün olarak okur', () => {
     jest.spyOn(console, 'warn').mockImplementation(() => {}); // D: silinmiş pencerenin canlı fonu (eski yetim satır), beklenen
     const db = oldDb(10);
     migrate(db);

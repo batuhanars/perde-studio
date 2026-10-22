@@ -294,7 +294,7 @@ ALTER TABLE orders ADD COLUMN discount_percent REAL;
  * `chain_side` (yalnız stor/jaluzi/plise) ve `included` (varsayılan 1) gelir.
  * Fon rustikleri dönüşür: canlı bir fonu `has_rustik = 1` olan her canlı
  * pencereye TEK rustik satırı (UUID v4 biçiminde id, ölçü ve fiyat `NULL`,
- * penceredeki son sıra). Silinmiş fonun rüstiği sayılmaz. Hiçbir tablo
+ * penceredeki son sıra). Silinmiş fonun rustiği sayılmaz. Hiçbir tablo
  * `product_layers`a referans vermez; `foreign_keys` açık kalabilir. Bütün eski
  * kolonlar (fiyat dahil) ve silinmiş satırlar aynen taşınır.
  */

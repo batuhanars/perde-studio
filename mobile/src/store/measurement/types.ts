@@ -309,7 +309,7 @@ export interface MeasurementStore {
   setMechanicalSegment: (windowId: string, layerId: string, segmentId: string | null) => void;
   /**
    * Bir ürünün (fon, mekanik, tül, rustik) genişlik/yüksekliğini yazar (§3g-2/1 — sağ
-   * paneldeki çip çağırır). `null` alanı boşaltır. Tülün ve rüstiğin ölçüsü isteğe
+   * paneldeki çip çağırır). `null` alanı boşaltır. Tülün ve rustiğin ölçüsü isteğe
    * bağlı (§3g-4/1, B-d); eksik sayımına girmez. Rustikte yalnız `width` (uzunluk)
    * yazılır, `height` yok sayılır.
    */

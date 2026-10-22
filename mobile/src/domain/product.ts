@@ -51,7 +51,7 @@ export function emptyPricing(): Pricing {
 
 /**
  * Ölçüsü eksik ölçü sayımına (§2b) giren katman: fon ve mekanikler. Tülün,
- * güneşliğin ve rüstiğin ölçüsü isteğe bağlı, sayıma girmez (Fiyat contract F8,
+ * güneşliğin ve rustiğin ölçüsü isteğe bağlı, sayıma girmez (Fiyat contract F8,
  * Teslim Revize B-d).
  */
 export function isMeasuredProduct(layer: ProductLayer): layer is FonLayer | MechanicalLayer {
@@ -147,7 +147,7 @@ export function createRustik(attachedLayerIds: readonly string[] = []): RustikLa
 }
 
 /**
- * Tülün, güneşliğin ve rüstiğin (uzunluk) geçerli genişliği (§3g-4/1, §2a/6,
+ * Tülün, güneşliğin ve rustiğin (uzunluk) geçerli genişliği (§3g-4/1, §2a/6,
  * Fiyat contract F2, B-d): elle girilmişse o, değilse pencerenin toplam
  * genişliği (`totalWidth`). Toplam da bilinmiyorsa `null`. Önerilen miktar
  * bunu okur.
@@ -407,7 +407,7 @@ export const RUSTIK_UNASSIGNED_LABEL = 'Rustik · perde seçilmemiş';
 
 /**
  * Panel satırındaki ölçü çiplerinin gösterilen değeri (B-c, B-d). Tülün
- * genişliği ve yüksekliği ile rüstiğin uzunluğu elle girilmemişse pencereden
+ * genişliği ve yüksekliği ile rustiğin uzunluğu elle girilmemişse pencereden
  * gelir (`fromWindow`): çip soluk görünür (ek yazı yok). Diğer
  * katmanlarda değer katmanın kendisidir. `height` rustikte yok (`null`).
  */
@@ -469,7 +469,7 @@ export function chainSuffix(layer: ProductLayer): string {
   return isMechanicalLayer(layer) && layer.chainSide !== null ? ` · Zincir ${CHAIN_SIDE_LABELS[layer.chainSide]}` : '';
 }
 
-/** Panel satırındaki salt okunur ölçü: "G × Y"; boş ölçü `?`. Tül, güneşlik ve rüstiğin ölçüsü ayrı çipte, `null`. */
+/** Panel satırındaki salt okunur ölçü: "G × Y"; boş ölçü `?`. Tül, güneşlik ve rustiğin ölçüsü ayrı çipte, `null`. */
 export function productSizeText(layer: ProductLayer): string | null {
   if (!isMeasuredProduct(layer)) return null;
   return `${formatMeasurement(layer.width)} × ${formatMeasurement(layer.height)}`;

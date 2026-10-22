@@ -79,7 +79,7 @@ describe.each([1, 2] as const)('migration v3: v%i -> v3', (from) => {
     migrate(db);
 
     expect(readUserVersion(db)).toBe(12);
-    // v11: canlı fonun rüstiği ayrı bir satıra dönüşür (sona eklenir); eski üç satır aynı kalır.
+    // v11: canlı fonun rustiği ayrı bir satıra dönüşür (sona eklenir); eski üç satır aynı kalır.
     const afterAll = layers(db);
     expect(afterAll).toHaveLength(4);
     expect(afterAll[3]).toMatchObject({ type: 'rustik', window_id: 'w1', sort_index: 3 });
