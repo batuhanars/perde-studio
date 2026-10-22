@@ -73,3 +73,10 @@ Sahibi: "Benim EAS hesabım var. ... EAS'tan devam edelim." "EAS yok" kararı PM
 - **`withReleaseSigning` kalır.** Yerel `assembleRelease` (PM emülatör doğrulaması) özellik yoksa debug imzasına düşmeye devam eder; EAS kendi imzasını derleme sırasında bağlar. Plugin EAS imzasını ezerse (AAB sertifikası `CN=Android Debug` çıkarsa) dev değil PM durur, karar sahibiyle verilir.
 - Kabul: `mobile/` içinde tsc temiz, jest tamamı geçer, `npx eas-cli config --platform android --profile production` hatasız. Commit `Play P4: EAS production profili (AAB, versionCode uzakta)`. Dev `eas build` çalıştırmaz.
 - **PM doğrulaması:** sahibi `npx eas-cli build -p android --profile production` (kendi terminalinde, anahtar sorusu etkileşimli) → AAB indirilir → `keytool -printcert -jarfile` sertifikası EAS anahtarı (Android Debug DEĞİL) · paket `com.perdestudio.app` · `versionCode` · `targetSdk`. Aynı derlemeden bundletool ile APK üretilip emülatörde açılış denenir.
+
+### P4b · Anahtar EAS'ta, derleme yerelde (sahibi, 2026-10-22)
+EAS bulut derlemesi (`df0a37f4`, versionCode 4, `ed263ea`) çalıştı ama AAB Expo sunucusunda kalıyor. Sahibinin alışkanlığı (Kankaverse: yerel `./gradlew bundleRelease`, AAB proje içinde) yerel derleme; P4'teki "EAS'tan devam" isteği anahtar yönetimi içindi. Karar:
+- **Anahtar EAS'ta kalır** (asıl yedek Expo hesabı `azeroth`, SHA-256 `EC:03:A2:05:…:57:15`). Bir kez `eas credentials` ile indirilir → `%USERPROFILE%\.perde-studio\upload.jks`; parolalar `~/.gradle/gradle.properties` `PERDE_UPLOAD_*` (P2 plugin'i zaten bunu okur). İndirilen `credentials.json` depoda bırakılmaz.
+- **Play derlemesi yerelde:** `mobile/android` içinde `./gradlew bundleRelease` → `mobile/android/app/build/outputs/bundle/release/app-release.aab`. EAS bulut `production` profili yedek yol olarak kalır.
+- **versionCode:** `appVersionSource: "remote"` yerel Gradle'ı etkilemez; yerel derleme `app.json` `android.versionCode`'u kullanır. Play'e versionCode 4 yüklendiyse sonraki yerel derleme ≥ 5 olmalı; PM her yüklemeden önce `app.json`'u artırır (dev işi değil, tek satır).
+- PM doğrulaması: yerel AAB'nin sertifikası EAS AAB'siyle aynı SHA-256.
