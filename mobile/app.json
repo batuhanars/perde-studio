@@ -47,6 +47,13 @@
           "microphonePermission": false
         }
       ]
-    ]
+    ],
+    "extra": {
+      "router": {},
+      "eas": {
+        "projectId": "53682dc2-eab6-4152-8e23-0798750a97fa"
+      }
+    },
+    "owner": "azeroth"
   }
 }
