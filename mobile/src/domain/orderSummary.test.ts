@@ -397,4 +397,10 @@ describe('çift tül ve rustik (Teslim Revize B)', () => {
     const groups = orderSummaryRows(order({ rooms: [room('r1', 'Salon', [win('w1', [rustik])])] }), [], []);
     expect(groups[0].rows[0]).toMatchObject({ label: 'Rustik · perde seçilmemiş', layerType: 'rustik', unit: 'mt', total: 19950 });
   });
+
+  it('H4: adet rustik satırı birimi adet, miktar "2 adet", tutar 900', () => {
+    const rustik: ProductLayer = { ...createRustik(), pricing: { ...priced(2, 450), unit: 'adet' } };
+    const groups = orderSummaryRows(order({ rooms: [room('r1', 'Salon', [win('w1', [rustik])])] }), [], []);
+    expect(groups[0].rows[0]).toMatchObject({ unit: 'adet', quantity: 2, total: 900 });
+  });
 });

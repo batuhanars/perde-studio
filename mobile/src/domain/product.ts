@@ -140,7 +140,7 @@ export function createRustik(attachedLayerIds: readonly string[] = []): RustikLa
     type: 'rustik',
     width: null,
     attachedLayerIds: [...attachedLayerIds],
-    pricing: emptyPricing(),
+    pricing: { ...emptyPricing(), unit: 'mt' },
     note: null,
     included: true,
   };

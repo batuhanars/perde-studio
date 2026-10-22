@@ -12,7 +12,7 @@ import {
   isMechanicalLayer,
   nextMechanicalSegmentId,
 } from '../../domain/product';
-import { quantityUnit, suggestedQuantity } from '../../domain/pricing';
+import { layerQuantityUnit, suggestedQuantity } from '../../domain/pricing';
 import type { CurtainSide, Pricing, ProductLayer, Room } from '../../domain/types';
 import { preserveIdentity } from '../../lib/arrays';
 import { normalizeOptionalText } from '../../lib/text';
@@ -157,13 +157,19 @@ export function createProductActions({ set, mutate }: StoreContext): Pick<
         orders: updateSelectedOrderRooms(state.orders, state.selectedOrderId, (rooms) =>
           updatePricing(rooms, windowId, layerId, (pricing, layer) => {
             if (fabric === null) return pricing.fabricId === null ? pricing : { ...pricing, fabricId: null };
-            if (fabric.unit !== quantityUnit(layer.type)) return pricing; // yalnız ürünün birimiyle eşleşen kumaş (F6)
+            // Yalnız ürünün birimiyle eşleşen kumaş (F6); rustikte mt ya da adet (H4).
+            const rustikUnit = layer.type === 'rustik' && (fabric.unit === 'mt' || fabric.unit === 'adet') ? fabric.unit : null;
+            if (rustikUnit === null && fabric.unit !== layerQuantityUnit(layer)) return pricing;
             applied = true;
             // F5: birim fiyat katmana kopyalanır. Katalog fiyatı `null` ise katmandaki (elle
             // yazılmış olabilir) birim fiyat OLDUĞU GİBİ kalır (Fiyat contract §10 S1).
             const nextPrice = fabric.unitPrice ?? pricing.unitPrice;
-            if (pricing.fabricId === fabric.id && pricing.unitPrice === nextPrice) return pricing;
-            return { ...pricing, fabricId: fabric.id, unitPrice: nextPrice };
+            // H4: rustiğin birimi de kayıttan kopyalanır (birim fiyat gibi); diğer ürünlerde alan eklenmez.
+            const unitChange = rustikUnit === null ? {} : { unit: rustikUnit };
+            if (pricing.fabricId === fabric.id && pricing.unitPrice === nextPrice && (rustikUnit === null || pricing.unit === rustikUnit)) {
+              return pricing;
+            }
+            return { ...pricing, fabricId: fabric.id, unitPrice: nextPrice, ...unitChange };
           })
         ),
       }));

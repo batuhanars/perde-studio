@@ -26,8 +26,13 @@ export type Measurement = number | null;
 export type ProductType = 'tul' | 'fon' | 'guneslik' | 'rustik' | 'stor' | 'jaluzi' | 'plise';
 export type MechanicalProductType = 'stor' | 'jaluzi' | 'plise';
 
-/** Ürünün miktar birimi: tül/fon/güneşlik metre, mekanikler m² (Fiyat contract F6). Türer, saklanmaz. */
-export type QuantityUnit = 'mt' | 'm2';
+/**
+ * Ürünün miktar birimi: tül/fon/güneşlik metre, mekanikler m² (Fiyat contract F6), türer.
+ * Rustikte `mt` ya da `adet`, katmanda saklanır (`Pricing.unit`, Teslim Revize H4).
+ */
+export type QuantityUnit = 'mt' | 'm2' | 'adet';
+/** Rustiğin seçebildiği birimler (H4). */
+export type RustikUnit = 'mt' | 'adet';
 /** Katalog kaydının birimi; `adet` korniş/aksesuar turu için ayrıldı. */
 export type FabricUnit = 'mt' | 'm2' | 'adet';
 
@@ -46,6 +51,12 @@ export interface Pricing {
   quantityManual: boolean;
   /** TL. Kumaş seçilince katalogdan kopyalanır (F5). */
   unitPrice: number | null;
+  /**
+   * Miktar birimi, YALNIZ rustikte (H4): kayıt seçilince katalogdan kopyalanır (birim fiyat gibi,
+   * sonradan katalogda değişse katman bozulmaz), kayıt yokken `'mt'`. Diğer ürünlerde alan yoktur;
+   * onların birimi tipten türer (`quantityUnit`). Okuma `layerQuantityUnit(layer)` ile.
+   */
+  unit?: RustikUnit;
 }
 
 /** Parçanın tipi. Kapı ayrı tip DEĞİL — perdeci için o da bir cam (Ölçü Modeli v2, §2). */

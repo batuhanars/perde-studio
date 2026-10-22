@@ -3,7 +3,7 @@ import { Pressable, View } from 'react-native';
 import type { Rect } from '../../../components/shared/keypadPosition';
 import { AppText } from '../../../components/ui/AppText';
 import { fabricLabel, type Fabric, type PleatType } from '../../../domain/catalog';
-import { pricingAmountLine, quantityUnit } from '../../../domain/pricing';
+import { layerQuantityUnit, pricingAmountLine } from '../../../domain/pricing';
 import type { CurtainSide, ProductLayer, Window } from '../../../domain/types';
 import { useCatalogStore } from '../../../store/catalogStore';
 import { glassOrdinal, hasMultipleGlasses, isMechanicalLayer, productLayerLabels, productPanelOrder, productSizeChips } from '../../../domain/product';
@@ -127,6 +127,6 @@ function pricingRowModel(
   const pleat = pleatTypes.find((candidate) => candidate.id === layer.pricing.pleatTypeId);
   return {
     fabricName: fabric === undefined ? null : fabricLabel(fabric),
-    amountLine: pricingAmountLine(layer.pricing, quantityUnit(layer.type), pleat?.name ?? null),
+    amountLine: pricingAmountLine(layer.pricing, layerQuantityUnit(layer), pleat?.name ?? null),
   };
 }

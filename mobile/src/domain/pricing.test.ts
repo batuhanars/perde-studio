@@ -11,6 +11,7 @@ import {
   quantityBoxState,
   quantityFormula,
   formatQuantity,
+  layerQuantityUnit,
   lineTotal,
   quantityUnit,
   recomputeAutoQuantities,
@@ -405,6 +406,54 @@ describe('quantityBoxState (F4, P3c/C2)', () => {
 
   it('kayıtlı miktar SQLite gidiş-dönüşünde 1e-12 kayarsa yine "eşit" sayılır', () => {
     expect(quantityBoxState({ quantity: 9.71 + 1e-12, quantityManual: false }, null, 9.71, FORMULA).hint).toBe(FORMULA);
+  });
+});
+
+describe('rustikte birim mt / adet (Teslim Revize H4)', () => {
+  const adet = { ...createRustik(), width: 364, pricing: { ...emptyPricing(), unit: 'adet' as const } };
+
+  it('layerQuantityUnit: rustikte katmandan (yoksa mt), diğerlerinde tipten', () => {
+    expect(layerQuantityUnit(createRustik())).toBe('mt');
+    expect(layerQuantityUnit(adet)).toBe('adet');
+    expect(layerQuantityUnit({ ...adet, pricing: { ...adet.pricing, unit: undefined } })).toBe('mt');
+    expect(layerQuantityUnit(createTul())).toBe('mt');
+    expect(layerQuantityUnit(createMechanical('stor'))).toBe('m2');
+  });
+
+  it('adette öneri yok (uzunluk dolu olsa da); eksik neden "Miktar girin"', () => {
+    expect(suggestedQuantity(adet, windowOf([364]), PLEATS, ALLOWANCE_20)).toBeNull();
+    expect(suggestedQuantityMissing(adet, windowOf([364]), PLEATS, ALLOWANCE_20)).toBe('quantity');
+    expect(quantityFormula(adet, windowOf([364]), PLEATS, ALLOWANCE_20)).toBeNull();
+  });
+
+  it('gösterim: "2 adet × 450 = 900 TL"', () => {
+    const pricing = { ...emptyPricing(), unit: 'adet' as const, quantity: 2, quantityManual: true, unitPrice: 450 };
+    expect(formatQuantity(2, 'adet')).toBe('2 adet');
+    expect(formatQuantity(2.5, 'adet')).toBe('2,5 adet');
+    expect(pricingAmountLine(pricing, 'adet', null)).toBe('2 adet × 450 = 900 TL');
+    expect(pricingSummaryLine(pricing, 'adet')).toBe('2 adet × 450 TL = 900 TL');
+  });
+
+  it('kutu: adette boşken "Miktar girin", sonra alt metin ve "Önerilene dön" yok', () => {
+    expect(quantityBoxState({ quantity: null, quantityManual: false, unit: 'adet' }, 'quantity', null, null)).toEqual({
+      showSuggestedTag: false,
+      hint: 'Miktar girin',
+      showReset: false,
+    });
+    expect(quantityBoxState({ quantity: 2, quantityManual: true, unit: 'adet' }, 'quantity', null, null)).toEqual({
+      showSuggestedTag: false,
+      hint: null,
+      showReset: false,
+    });
+  });
+
+  it('mt -> adet: otomatik miktar silinir, elle girilen korunur', () => {
+    const auto = { ...createRustik(), width: 364, pricing: { ...emptyPricing(), unit: 'mt' as const, quantity: 3.64 } };
+    const manual = { ...createRustik(), width: 364, pricing: { ...emptyPricing(), unit: 'mt' as const, quantity: 7, quantityManual: true } };
+    const toAdet = <T extends typeof auto>(layer: T) => ({ ...layer, pricing: { ...layer.pricing, unit: 'adet' as const } });
+    const result = recomputeAutoQuantities(windowOf([364], [auto, manual]), windowOf([364], [toAdet(auto), toAdet(manual)]), PLEATS, ALLOWANCE_20);
+    expect(result.productLayers[0].pricing.quantity).toBeNull();
+    expect(result.productLayers[1].pricing.quantity).toBe(7);
   });
 });
 

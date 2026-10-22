@@ -15,14 +15,23 @@ export function quantityUnit(type: ProductType): QuantityUnit {
 }
 
 /**
+ * Katmanın miktar birimi (H4): rustikte katmanda saklanan `pricing.unit` (yoksa `'mt'`), diğer
+ * ürünlerde tipten türeyen `quantityUnit`. Miktarın gösterildiği her yer (panel satırı, Kumaş ve
+ * Fiyat penceresi, Sipariş Özeti, PDF) birimi buradan okur.
+ */
+export function layerQuantityUnit(layer: ProductLayer): QuantityUnit {
+  return layer.type === 'rustik' ? (layer.pricing.unit ?? 'mt') : quantityUnit(layer.type);
+}
+
+/**
  * Önerilen miktar (F2). Santim üstünden hesaplanır, sonuç metre ya da m²;
  * ara yuvarlama yok, yuvarlama gösterimde.
  *
  * - tül, fon: (genişlik × pile katsayısı + pay) / 100
  * - güneşlik: pile seçiliyse (genişlik × katsayı + pay) / 100; seçili değilse
  *   (genişlik + pay) / 100 (Teslim Revize A-h: pile isteğe bağlı, eski kayıtlar değişmez)
- * - rustik: uzunluk / 100 (pile ve pay yok; pay kumaş payıdır, Teslim Revize B-d). Uzunluk ELLE girilir,
- *   boşsa öneri `null` (H3: pencere toplamından ön değer yok)
+ * - rustik: birim `mt` ise uzunluk / 100 (pile ve pay yok; pay kumaş payıdır, Teslim Revize B-d). Uzunluk
+ *   ELLE girilir, boşsa öneri `null` (H3). Birim `adet` ise öneri YOK, miktar elle (H4)
  * - stor, jaluzi, plise: genişlik × yükseklik / 10000
  *
  * Genişlik (rustikte uzunluk): tül ve güneşlikte `effectiveWidth`, rustikte katmanın kendi `width`i, fonda `effectiveFonWidth` (eşinden ön değer, G3), mekanikte katmanın
@@ -44,6 +53,7 @@ export function suggestedQuantity(
       return (layer.width * layer.height) / 10000;
     }
     case 'rustik': {
+      if (layer.pricing.unit === 'adet') return null;
       const length = effectiveWidth(layer, win);
       return length === null ? null : length / 100;
     }
@@ -65,7 +75,7 @@ export function suggestedQuantity(
 }
 
 /** Önerilen miktarın neden `null` olduğu: ilk eksik girdi (modalın alt metni, §5e). */
-export type MissingReason = 'width' | 'pleat' | 'allowance' | 'height' | 'length';
+export type MissingReason = 'width' | 'pleat' | 'allowance' | 'height' | 'length' | 'quantity';
 
 /** Önerilen miktar hesaplanabiliyorsa `null`; değilse ilk eksik girdi. */
 export function suggestedQuantityMissing(
@@ -81,7 +91,7 @@ export function suggestedQuantityMissing(
     case 'plise':
       return layer.width === null ? 'width' : 'height';
     case 'rustik':
-      return 'length';
+      return layer.pricing.unit === 'adet' ? 'quantity' : 'length';
     case 'guneslik':
       return effectiveWidth(layer, win) === null ? 'width' : 'allowance';
     case 'tul':
@@ -113,7 +123,8 @@ function sameQuantityInputs(
     case 'rustik':
       return (
         before.type === 'rustik' &&
-        effectiveWidth(before, beforeWin) === effectiveWidth(after, afterWin)
+        effectiveWidth(before, beforeWin) === effectiveWidth(after, afterWin) &&
+        before.pricing.unit === after.pricing.unit
       );
     case 'guneslik':
       return (
@@ -169,9 +180,18 @@ export function lineTotal(pricing: Pick<Pricing, 'quantity' | 'unitPrice'>): num
   return pricing.quantity * pricing.unitPrice;
 }
 
-/** Miktarın gösterimi: 2 ondalık, virgül; `null` → "—" (F2). Ör. "9,71 mt", "10,50 m²". */
+/**
+ * Adet sayısı: tam sayıysa ondalıksız ("2"), değilse en çok 2 ondalık virgüllü ("2,5"). Adet bölünmez
+ * ama perdeci yarım yazarsa gizlenmez (kural uydurulmaz: yuvarlama yok).
+ */
+export function formatCount(quantity: number): string {
+  return String(Number(quantity.toFixed(2))).replace('.', ',');
+}
+
+/** Miktarın gösterimi: mt/m² için 2 ondalık, virgül; adet için `formatCount`; `null` → "—" (F2). Ör. "9,71 mt", "10,50 m²", "2 adet". */
 export function formatQuantity(quantity: number | null, unit: QuantityUnit): string {
   if (quantity === null) return '—';
+  if (unit === 'adet') return `${formatCount(quantity)} adet`;
   return `${quantity.toFixed(2).replace('.', ',')} ${unit === 'mt' ? 'mt' : 'm²'}`;
 }
 
@@ -194,9 +214,10 @@ export function formatMoney(amount: number): string {
   return `${formatMoneyAmount(amount)} TL`;
 }
 
-/** Miktarın birimsiz gösterimi (Miktar kutusu): 2 ondalık, virgül; `null` → "—". */
-export function formatQuantityNumber(quantity: number | null): string {
-  return quantity === null ? '—' : quantity.toFixed(2).replace('.', ',');
+/** Miktarın birimsiz gösterimi (Miktar kutusu): 2 ondalık, virgül (adette `formatCount`); `null` → "—". */
+export function formatQuantityNumber(quantity: number | null, unit?: QuantityUnit): string {
+  if (quantity === null) return '—';
+  return unit === 'adet' ? formatCount(quantity) : quantity.toFixed(2).replace('.', ',');
 }
 
 /** Ürün satırındaki ikinci metin satırı (§5e): `3'lü · 9,71 mt × 670 = 6.505,70 TL`; eksik parça "—". */
@@ -228,6 +249,8 @@ export function missingReasonText(reason: MissingReason): string {
       return 'Yükseklik girilmemiş';
     case 'length':
       return 'Uzunluk girilmemiş';
+    case 'quantity':
+      return 'Miktar girin';
   }
 }
 
@@ -252,7 +275,7 @@ export function quantityFormula(
 ): string | null {
   const quantity = suggestedQuantity(layer, win, pleatTypes, settings);
   if (quantity === null) return null;
-  const result = formatQuantity(quantity, quantityUnit(layer.type));
+  const result = formatQuantity(quantity, layerQuantityUnit(layer));
   const allowance = formatMeasurement(settings.fabricAllowanceCm);
   switch (layer.type) {
     case 'stor':
@@ -300,11 +323,15 @@ function sameQuantity(saved: number | null, suggested: number | null): boolean {
  * `formula` `quantityFormula` çıktısıdır.
  */
 export function quantityBoxState(
-  pricing: Pick<Pricing, 'quantity' | 'quantityManual'>,
+  pricing: Pick<Pricing, 'quantity' | 'quantityManual' | 'unit'>,
   missing: MissingReason | null,
   suggested: number | null,
   formula: string | null
 ): { showSuggestedTag: boolean; hint: string | null; showReset: boolean } {
+  // Adet (H4): öneri kavramı yok. Boşken "Miktar girin", doluyken alt metin ve "Önerilene dön" yok.
+  if (pricing.unit === 'adet') {
+    return { showSuggestedTag: false, hint: pricing.quantity === null ? missingReasonText('quantity') : null, showReset: false };
+  }
   const reason = missing === null ? null : missingReasonText(missing);
   if (pricing.quantityManual) {
     return {

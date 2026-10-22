@@ -3,7 +3,7 @@ import { fabricLabel } from './catalog';
 import { parseNum } from './measurement';
 import type { Order, OrderItem } from './order';
 import { missingSummaryText, roomMissing } from './missing';
-import { formatMoney, lineTotal, quantityUnit } from './pricing';
+import { formatMoney, layerQuantityUnit, lineTotal } from './pricing';
 import { chainSuffix, isIncluded, productLayerLabels } from './product';
 import type { FabricUnit, ProductLayer, ProductType, QuantityUnit } from './types';
 
@@ -75,7 +75,7 @@ export function summaryRow(
     fabricName: fabric === undefined ? null : fabricLabel(fabric),
     pleatName: pleat === undefined ? null : pleat.name,
     quantity: layer.pricing.quantity,
-    unit: quantityUnit(layer.type),
+    unit: layerQuantityUnit(layer),
     unitPrice: layer.pricing.unitPrice,
     total: lineTotal(layer.pricing),
   };

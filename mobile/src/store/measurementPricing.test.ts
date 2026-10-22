@@ -370,6 +370,56 @@ describe('rustik ürünü (Teslim Revize B-d)', () => {
     expect(layerAt(0).pricing.quantityManual).toBe(false);
   });
 
+  it('H4: birim kayıttan kopyalanır (adet), katalogda sonradan değişse katman bozulmaz; kayıt yokken mt', () => {
+    const wid = windowOfWidth(364);
+    ms().addRustik(wid);
+    expect(layerAt(0).pricing.unit).toBe('mt');
+
+    const adetId = cat().addFabric({ brand: 'Valens', model: 'Braket', color: '', unit: 'adet', unitPrice: 450 })!;
+    ms().setLayerFabric(wid, layerAt(0).id, adetId);
+    expect(layerAt(0).pricing).toMatchObject({ fabricId: adetId, unitPrice: 450, unit: 'adet' });
+
+    ms().setLayerQuantity(wid, layerAt(0).id, 2);
+    expect(layerAt(0).pricing).toMatchObject({ quantity: 2, quantityManual: true, unit: 'adet' });
+    expect(2 * (layerAt(0).pricing.unitPrice ?? 0)).toBe(900);
+
+    cat().archiveFabric(adetId);
+    expect(layerAt(0).pricing.unit).toBe('adet');
+  });
+
+  it('H4: adet öneri üretmez; mt -> adet otomatik miktarı siler, elle girileni korur; adet -> mt uzunluktan önerir', () => {
+    const wid = windowOfWidth(364);
+    ms().addRustik(wid);
+    ms().setProductSize(wid, layerAt(0).id, 'width', 364);
+    const mtId = cat().addFabric(RUSTIK)!;
+    const adetId = cat().addFabric({ brand: 'Valens', model: 'Braket', color: '', unit: 'adet', unitPrice: 450 })!;
+    ms().setLayerFabric(wid, layerAt(0).id, mtId);
+    expect(layerAt(0).pricing.quantity).toBeCloseTo(3.64, 10);
+
+    ms().setLayerFabric(wid, layerAt(0).id, adetId); // otomatik miktar silinir
+    expect(layerAt(0).pricing).toMatchObject({ unit: 'adet', quantity: null, quantityManual: false });
+
+    ms().setLayerQuantity(wid, layerAt(0).id, 2); // elle
+    ms().setLayerFabric(wid, layerAt(0).id, mtId);
+    expect(layerAt(0).pricing).toMatchObject({ unit: 'mt', quantity: 2, quantityManual: true }); // elle korunur
+
+    ms().resetLayerQuantity(wid, layerAt(0).id);
+    expect(layerAt(0).pricing.quantity).toBeCloseTo(3.64, 10);
+  });
+
+  it('H4: diğer ürünler mt/adet kayıt seçemez, katmanlarına birim yazılmaz; rustik m² kaydı seçemez', () => {
+    const wid = windowOfWidth(364);
+    ms().addTul(wid);
+    ms().addRustik(wid);
+    const adetId = cat().addFabric({ brand: 'Valens', model: 'Braket', color: '', unit: 'adet', unitPrice: 450 })!;
+    const m2Id = cat().addFabric({ brand: 'Valens', model: 'Stor', color: '', unit: 'm2', unitPrice: 300 })!;
+    ms().setLayerFabric(wid, layerAt(0).id, adetId);
+    expect(layerAt(0).pricing.fabricId).toBeNull();
+    expect(layerAt(0).pricing).not.toHaveProperty('unit');
+    ms().setLayerFabric(wid, layerAt(1).id, m2Id);
+    expect(layerAt(1).pricing.fabricId).toBeNull();
+  });
+
   it('katalogdan mt kumaş seçilir, birim fiyat kopyalanır; elle 7 mt -> 19.950 TL', () => {
     const wid = windowOfWidth(364);
     ms().addRustik(wid);

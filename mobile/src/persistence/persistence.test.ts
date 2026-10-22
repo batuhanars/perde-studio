@@ -124,7 +124,7 @@ describe('satır <-> domain gidiş-dönüşü', () => {
     const rows = db.all<{ id: string; side: string }>('SELECT id, side FROM product_layers ORDER BY sort_index');
     expect(rows.map((row) => row.side)).toEqual(['left', 'right']);
 
-    const rustik: ProductLayer = { id: 'p3', type: 'rustik', included: false, attachedLayerIds: [], pricing: emptyPricing(), width: 364, note: null };
+    const rustik: ProductLayer = { id: 'p3', type: 'rustik', included: false, attachedLayerIds: [], pricing: { ...emptyPricing(), unit: 'mt' }, width: 364, note: null };
     const stor: ProductLayer = { id: 'p4', type: 'stor', included: false, chainSide: 'right', pricing: emptyPricing(), width: 90, height: 150, note: null, segmentId: null };
     const second = {
       ...CATALOG,
@@ -143,8 +143,8 @@ describe('satır <-> domain gidiş-dönüşü', () => {
   it('rustik ataması kalıcı: gidiş-dönüş, başka rustike taşıma, ataması düşme ve rustik silme', () => {
     const left: ProductLayer = { id: 'p1', type: 'fon', included: true, pricing: emptyPricing(), side: 'left', width: null, height: null, note: null };
     const right: ProductLayer = { id: 'p2', type: 'fon', included: true, pricing: emptyPricing(), side: 'right', width: null, height: null, note: null };
-    const rustikA: ProductLayer = { id: 'p3', type: 'rustik', included: true, attachedLayerIds: ['p1', 'p2'], pricing: emptyPricing(), width: 364, note: null };
-    const rustikB: ProductLayer = { id: 'p4', type: 'rustik', included: true, attachedLayerIds: [], pricing: emptyPricing(), width: null, note: null };
+    const rustikA: ProductLayer = { id: 'p3', type: 'rustik', included: true, attachedLayerIds: ['p1', 'p2'], pricing: { ...emptyPricing(), unit: 'adet' }, width: 364, note: null };
+    const rustikB: ProductLayer = { id: 'p4', type: 'rustik', included: true, attachedLayerIds: [], pricing: { ...emptyPricing(), unit: 'mt' }, width: null, note: null };
     const stateOf = (layers: ProductLayer[]) => ({
       ...CATALOG,
       customers: [makeCustomer()],

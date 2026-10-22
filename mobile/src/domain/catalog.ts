@@ -102,10 +102,11 @@ export function activeFabrics(fabrics: readonly Fabric[]): Fabric[] {
  * birimdeki kayıtlar (F6). Boş sorgu hepsini döner. Sıra: marka, model, renk
  * (Türkçe alfabetik, katalog listesinin sırası).
  */
-export function searchFabrics(fabrics: readonly Fabric[], query: string, unit?: FabricUnit): Fabric[] {
+export function searchFabrics(fabrics: readonly Fabric[], query: string, unit?: FabricUnit | readonly FabricUnit[]): Fabric[] {
   const needle = foldTr(query.trim());
+  const units = unit === undefined ? null : typeof unit === 'string' ? [unit] : unit;
   return activeFabrics(fabrics)
-    .filter((fabric) => unit === undefined || fabric.unit === unit)
+    .filter((fabric) => units === null || units.includes(fabric.unit))
     .filter(
       (fabric) =>
         needle === '' || [fabric.brand, fabric.model, fabric.color ?? ''].some((field) => foldTr(field).includes(needle))
@@ -119,9 +120,10 @@ export function searchFabrics(fabrics: readonly Fabric[], query: string, unit?: 
 }
 
 /** Son kullanılan kumaşlar (`lastUsedAt` azalan), verilen birimde, arşivliler hariç; hiç kullanılmamışlar girmez. */
-export function recentFabrics(fabrics: readonly Fabric[], unit: FabricUnit, limit = 6): Fabric[] {
+export function recentFabrics(fabrics: readonly Fabric[], unit: FabricUnit | readonly FabricUnit[], limit = 6): Fabric[] {
+  const units = typeof unit === 'string' ? [unit] : unit;
   return activeFabrics(fabrics)
-    .filter((fabric) => fabric.unit === unit && fabric.lastUsedAt !== null)
+    .filter((fabric) => units.includes(fabric.unit) && fabric.lastUsedAt !== null)
     .sort((a, b) => (b.lastUsedAt as string).localeCompare(a.lastUsedAt as string))
     .slice(0, limit);
 }

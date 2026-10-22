@@ -24,7 +24,7 @@ import {
   pricingSummaryLine,
   quantityBoxState,
   quantityFormula,
-  quantityUnit,
+  layerQuantityUnit,
   suggestedQuantity,
   suggestedQuantityMissing,
 } from '../../../domain/pricing';
@@ -117,8 +117,9 @@ function PricingModalBody({
   const setLayerIncluded = useMeasurementStore((state) => state.setLayerIncluded);
   const readOnly = useReadOnly();
 
-  const unit = quantityUnit(layer.type);
-  const fabricUnit: FabricUnit = unit;
+  const unit = layerQuantityUnit(layer);
+  // Katalog listesi: rustikte mt VE adet kayıtları (H4), diğer ürünlerde yalnız ürünün birimi (F6).
+  const fabricUnits: readonly FabricUnit[] = layer.type === 'rustik' ? ['mt', 'adet'] : [unit];
   const selectedFabric = fabrics.find((candidate) => candidate.id === layer.pricing.fabricId) ?? null;
   // Pile: tül, fon ve güneşlikte (A-h); güneşlikte isteğe bağlı.
   const hasPleat = layer.type === 'tul' || layer.type === 'fon' || layer.type === 'guneslik';
@@ -134,10 +135,10 @@ function PricingModalBody({
   const quantityRef = useRef<View>(null);
   const priceRef = useRef<View>(null);
 
-  const unitFabrics = searchFabrics(fabrics, '', fabricUnit);
-  const matching = searchFabrics(fabrics, query, fabricUnit);
+  const unitFabrics = searchFabrics(fabrics, '', fabricUnits);
+  const matching = searchFabrics(fabrics, query, fabricUnits);
   const columns = fabricColumns(matching, brand, model);
-  const recents = recentFabrics(fabrics, fabricUnit);
+  const recents = recentFabrics(fabrics, fabricUnits);
 
   const missing = suggestedQuantityMissing(layer, win, pleatTypes, settings);
   const suggested = suggestedQuantity(layer, win, pleatTypes, settings);
@@ -335,7 +336,7 @@ function PricingModalBody({
           >
             <View className="shrink flex-row items-baseline gap-1.5">
               <AppText variant="measurement" className="font-num-semibold text-[30px]">
-                {formatQuantityNumber(layer.pricing.quantity)}
+                {formatQuantityNumber(layer.pricing.quantity, unit)}
               </AppText>
               <AppText variant="body" className="font-sans-semibold text-[15px] text-text-label">
                 {unitText}
@@ -460,7 +461,7 @@ function PricingModalBody({
       <FabricFormBox
         visible={formOpen}
         fabric={null}
-        allowedUnits={[fabricUnit]}
+        allowedUnits={fabricUnits}
         onClose={() => setFormOpen(false)}
         onSaved={(fabricId) => {
           const created = useCatalogStore.getState().fabrics.find((candidate) => candidate.id === fabricId);

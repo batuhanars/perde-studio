@@ -391,7 +391,8 @@ export function layerToRow(layer: ProductLayer, windowId: string, sortIndex: num
     quantity_manual: layer.pricing.quantityManual ? (1 as const) : (0 as const),
     unit_price: layer.pricing.unitPrice,
     included: layer.included ? (1 as const) : (0 as const),
-    quantity_unit: layer.type === 'rustik' ? ('mt' as const) : null,
+    // Birim yalnız rustikte saklanır (H4); kayıt yokken 'mt'.
+    quantity_unit: layer.type === 'rustik' ? (layer.pricing.unit ?? ('mt' as const)) : null,
   };
   switch (layer.type) {
     case 'tul':
@@ -569,7 +570,7 @@ export function rowToLayer(row: ProductLayerRow, attachedLayerIds: readonly stri
         type: 'rustik',
         width: row.width,
         attachedLayerIds: [...attachedLayerIds],
-        pricing,
+        pricing: { ...pricing, unit: row.quantity_unit ?? 'mt' },
         note: row.note,
         included,
       };
