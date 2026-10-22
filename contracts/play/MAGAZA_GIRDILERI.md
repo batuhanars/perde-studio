@@ -48,11 +48,12 @@ Tablet için tasarlandı (yatay ekran).
 **İletişim e-postası:** iletisim@perdestudio.com.tr · **Web sitesi:** https://perdestudio.com.tr · Telefon: boş
 **Gizlilik politikası URL'si:** https://perdestudio.com.tr/gizlilik
 
-## 3. Grafikler (PM hazırlar, `contracts/play/img/`)
-- Uygulama simgesi 512×512 PNG (32 bit, alfa) — uygulama simgesinden
-- Öne çıkan grafik 1024×500 PNG/JPEG — rozet + yazılı logo, lacivert zemin, metin yok ya da tek satır
-- Tablet ekran görüntüleri (10 inç): en az 4, PNG/JPEG (webp kabul edilmez), örnek veriyle (Örnek Perde Atölyesi / Örnek Müşteri): ölçü ekranı, sipariş özeti, teklif PDF'i, sözleşme/imza
-- Telefon ekran görüntüsü: Play en az 2 ister; aynı tablet görüntüleri yüklenir (uygulama telefonda da kurulabilir, yalnız yatay)
+## 3. Grafikler (hazır, `contracts/play/img/`, 2026-10-22)
+- `icon-512.png`: uygulama simgesi 512×512 (`mobile/assets/icon.png`'den)
+- `feature-1024x500.png`: öne çıkan grafik, rozet + yazılı logo + "Ölçüden siparişe, perdecinin tableti."
+- Ekran görüntüleri 8 adet, 2560×1440 (16:9), PNG, örnek veriyle (Örnek Perde Atölyesi / Örnek Müşteri). Emülatör `wm size 2560x1440` ile çekildi; yerleşim esnek olduğu için kırpma yok. Sıra: `01-olcu` ölçü ekranı · `02-perdeler` perde + kumaş satırları · `03-ozet` sipariş özeti · `04-teklif` müşteri teklifi PDF'i · `05-tus-takimi` tuş takımı · `06-imalat-foyu` imalat föyü PDF'i (içeriğe kırpılmış) · `07-sozlesme` imzalı sözleşme · `08-katalog` kumaş kataloğu. PDF görselleri uygulamanın ürettiği PDF'ten (yazdır → PDF olarak kaydet), zemin `#E9ECEF`.
+- Aynı 8 görsel telefon ve 10 inç tablet bölümlerine yüklenir.
+- Emülatör notu: görseller için örnek sipariş #1 kilitlendi ve iki taraf imzaladı.
 
 ## 4. Uygulama içeriği (Politika > Uygulama içeriği)
 | Bölüm | Cevap |
