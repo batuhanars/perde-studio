@@ -50,3 +50,6 @@ Sol menü başlığındaki firma adı (`AppRail.tsx`, `settings.shopName`) bugü
 - Firma adı yokken ("Firma adı girilmedi") metni aynen.
 - Rozetin boş alan hesabı (R1) başlık uzayınca kendiliğinden işler; ek iş yok.
 - PM doğrulaması: Ayarlar'da firma adı "Örnek Perde ve Ev Tekstili Dekorasyon Ltd." → menüde iki satır, kesilme yok; tek kelimelik ad bugünkü gibi; rozet menü öğeleriyle çakışmıyor.
+
+### 6a. R5 PM doğrulaması (2026-10-22, emülatör, release `e60504b`)
+tsc temiz, jest 1437/1437. İlk deneme (`99626b7`, adjustsFontSizeToFit) Android'de yazıyı ~%50'ye küçülttü → R5b. Son hâl: "Ornek Perde ve Ev Tekstili Dekorasyon Ltd." → iki satır, 17 punto kalın, "Ornek Perde / ve Ev Tekstil…"; "Test Perde" tek satır, TP kutusuyla ortalı, bugünkü gibi; rozet menü öğeleriyle çakışmıyor. Sürüm 3 AAB'sine (20:06) GİRMEDİ, sonraki sürüme.
