@@ -34,6 +34,8 @@ interface FabricFormBoxProps {
    * başka birim seçilirse kumaş seçilemez ve listede görünmezdi.
    */
   allowedUnits?: readonly FabricUnit[];
+  /** Yeni kayıt kipinin başlığı (verilmezse "Yeni Kumaş"); rustikten açılınca "Yeni Rustik" (I2). */
+  newTitle?: string;
 }
 
 /**
@@ -41,7 +43,7 @@ interface FabricFormBoxProps {
  * (üç çip), Birim Fiyat (TL, `parseNum`, boş olabilir). Yıldızlılar boşken (ya
  * da fiyat ayrıştırılamıyorsa) Kaydet pasif. Kaldırma burada yok; tek yol satırdaki ⋮ menüsü.
  */
-export function FabricFormBox({ visible, fabric, onClose, onSaved, allowedUnits = UNITS }: FabricFormBoxProps) {
+export function FabricFormBox({ visible, fabric, onClose, onSaved, allowedUnits = UNITS, newTitle = 'Yeni Kumaş' }: FabricFormBoxProps) {
   const addFabric = useCatalogStore((state) => state.addFabric);
   const updateFabric = useCatalogStore((state) => state.updateFabric);
 
@@ -92,7 +94,7 @@ export function FabricFormBox({ visible, fabric, onClose, onSaved, allowedUnits 
   return (
     <FormModal
       visible={visible}
-      title={fabric !== null ? 'Kumaşı Düzenle' : 'Yeni Kumaş'}
+      title={fabric !== null ? 'Kumaşı Düzenle' : newTitle}
       onClose={onClose}
       onSave={handleSave}
       canSave={built.ok}

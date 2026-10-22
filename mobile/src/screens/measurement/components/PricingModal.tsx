@@ -118,8 +118,8 @@ function PricingModalBody({
   const readOnly = useReadOnly();
 
   const unit = layerQuantityUnit(layer);
-  // Katalog listesi: rustikte mt VE adet kayıtları (H4), diğer ürünlerde yalnız ürünün birimi (F6).
-  const fabricUnits: readonly FabricUnit[] = layer.type === 'rustik' ? ['mt', 'adet'] : [unit];
+  // Katalog listesi ve yeni kayıt formu: rustikte yalnız mt kayıtları (I2; `adet` alanı ve eski kayıtlar durur), diğer ürünlerde yalnız ürünün birimi (F6).
+  const fabricUnits: readonly FabricUnit[] = layer.type === 'rustik' ? ['mt'] : [unit];
   const selectedFabric = fabrics.find((candidate) => candidate.id === layer.pricing.fabricId) ?? null;
   // Pile: tül, fon ve güneşlikte (A-h); güneşlikte isteğe bağlı.
   const hasPleat = layer.type === 'tul' || layer.type === 'fon' || layer.type === 'guneslik';
@@ -462,6 +462,7 @@ function PricingModalBody({
         visible={formOpen}
         fabric={null}
         allowedUnits={fabricUnits}
+        newTitle={layer.type === 'rustik' ? 'Yeni Rustik' : 'Yeni Kumaş'}
         onClose={() => setFormOpen(false)}
         onSaved={(fabricId) => {
           const created = useCatalogStore.getState().fabrics.find((candidate) => candidate.id === fabricId);

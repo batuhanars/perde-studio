@@ -32,4 +32,7 @@ Kumaş ve Fiyat penceresinden rustik için açılan "+ Yeni Rustik" formunda bir
 - I2: "+ Yeni Rustik" başlık "Yeni Rustik", birim yalnız mt.
 
 ## 4. Dev notları
-(Dev buraya yazar.)
+- I1: sayım fonksiyonları `src/domain/rustikTally.ts`te (`roomRustikTally`, `rustikTallyText`); `SummaryRoomGroup.rustikTally` ve `DocRoom.rustikTally` metni taşır, ekran ve iki PDF aynı metni okur.
+- I1: PDF'te oda ara toplamı oda başlık şeridinde (sağda) durduğundan "ara toplamdan önce" yerleşimi şöyle uygulandı: sayım satırı oda bloğunun en sonunda (pencerelerin altında); şerit değiştirilmedi. Özet ekranında oda kartının satırlarının altında, kartın içinde.
+- I1: `adet` birimli rustik miktarı boş olsa da uyarı eklenmez (yalnız `mt` ve miktar `null` uyarı üretir). Hiç `mt` kaydı yoksa metre kısmı yazılmaz ("Rustik toplamı: 1 adet").
+- I2: `FabricFormBox`a isteğe bağlı `newTitle` eklendi (varsayılan "Yeni Kumaş"); rustikten "Yeni Rustik". Yeni dosya/test yok, bileşen testi altyapısı olmadığından ekran doğrulaması PM'de.
