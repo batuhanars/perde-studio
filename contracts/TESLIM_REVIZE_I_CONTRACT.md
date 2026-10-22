@@ -31,6 +31,12 @@ Kumaş ve Fiyat penceresinden rustik için açılan "+ Yeni Rustik" formunda bir
 - I1: emülatördeki sipariş #1 (Oda 1: Sol+Sağ Fon rustiği 3,20 mt, tül rustiği adet test kaydı) → özette "Rustik toplamı: 2 adet · 3,20 mt"; tül rustiğini mt kaydına çevirip 3,20 → "2 adet · 6,40 mt"; bir rustiği "Siparişe dahil" kapalı → "1 adet · 3,20 mt"; teklif ve imalat föyü PDF'inde aynı satır (sipariş kilitlenir, test verisi).
 - I2: "+ Yeni Rustik" başlık "Yeni Rustik", birim yalnız mt.
 
+### 3a. PM doğrulaması sonucu (2026-10-22, emülatör, release `0b96427` + H2d `624d6d8`)
+tsc temiz, jest 1429/1429 (H2d regresyon testleriyle). Sipariş #1, Oda 1: Rustik · Tül (3,20 mt), Rustik · Sol Fon (eski adet kaydı, 2 adet), Rustik · Sağ Fon (mt, miktar boş).
+- I1: özet "Rustik toplamı: 3 adet · 3,20 mt · 1 rustiğin metresi yok"; Sağ Fon uzunluk 320 → "3 adet · 6,40 mt"; **force-stop + yeniden açılış** → aynı satırlar, aynı sayım; Tül rustiği "Siparişe dahil" kapalı → "2 adet · 3,20 mt". Sipariş kilitlendi (test verisi, firma adı "Test Perde"): teklif PDF'inde ve imalat föyünde oda bloğunun altında "Rustik toplamı: 2 adet · 3,20 mt"; dahil olmayan tül rustiği teklifte "bilgi için fiyat" bölümünde, sayıma girmiyor. PDF çiziminde (H7) her fonun rustiği kendi fonunun kenarlarında, dahil olmayan tül rustiği bir kat aşağıda soluk.
+- I2: "+ Yeni Rustik" başlığı "Yeni Rustik", birim yalnız mt; rustik listesinde adet kaydı (Valens Uclu) yok.
+- Küçük gözlem: PDF ÖLÇÜ sütununda rustik "320 × —" (yüksekliği olmayan üründe "× —"); sahibine sorulacak, bu turda dokunulmadı.
+
 ## 4. Dev notları
 - I1: sayım fonksiyonları `src/domain/rustikTally.ts`te (`roomRustikTally`, `rustikTallyText`); `SummaryRoomGroup.rustikTally` ve `DocRoom.rustikTally` metni taşır, ekran ve iki PDF aynı metni okur.
 - I1: PDF'te oda ara toplamı oda başlık şeridinde (sağda) durduğundan "ara toplamdan önce" yerleşimi şöyle uygulandı: sayım satırı oda bloğunun en sonunda (pencerelerin altında); şerit değiştirilmedi. Özet ekranında oda kartının satırlarının altında, kartın içinde.

@@ -74,7 +74,8 @@ tsc temiz, jest 1419/1419. Göç: emülatörde v1 (v11 şema) kurulu, sipariş #
 - H4: "+ Yeni Rustik" birim çipleri mt · adet; adet 450 TL → "Miktar girin", öneri yok; 2 → "2 adet × 450 = 900 TL" panelde; Sipariş Özeti "3,20 mt" ve "2 adet".
 - H5: yedekleme penceresi "(Drive ya da bilgisayar)". Onay penceresi (H5b) jest'te.
 - Cihazda ALINMADI: teklif/föy PDF'i (sipariş kilitlenmedi; `summaryRow` ve `sketchLayersSvg` jest'te) ve kilitli siparişin göçü (jest testi). Not işareti ile yeni rustik uçlarının çakışması (§6) gözlenmedi, bu siparişte not yok.
-- Küçük gözlem (H dışı, önceden var): rustikten açılan kayıt formunun başlığı "Yeni Kumaş".
+- Küçük gözlem (H dışı, önceden var): rustikten açılan kayıt formunun başlığı "Yeni Kumaş" (I2'de düzeldi).
+- **Yanlış alarm (2026-10-22 akşam):** yeniden açılışta rustikler "çoğaldı" sanıldı; veritabanı (debuggable release ile `run-as` dökümü) gösterdi ki atamalar 17:48–17:54'te (PM doğrulamasından sonra) arayüzden değiştirilmiş, kayıtlar tutarlı. Hata yok. Yan ürün: H2d `624d6d8` kalıcılık regresyon testleri (birebir sıra + 40×60 rastgele eylem, `loadAll` = store).
 
 ## 5. Açık sorular: perdeciye (sahibi yüz yüze), dev karar VERMEZ
 Kapananlar (sahibi, 2026-10-22): "metre × adet" büyük ihtimalle birim seçimi (fiyat × mt / fiyat × adet; kağıtta rustik satırları hep "× mt", toplama "× Adet"), H4 bunu karşılıyor, görüşmede teyit · tül + fon aynı rustikte: olur · güneşliğe rustik: olur (H2/2) · çizim: atandığı perdenin üstünde (H7) · birden çok pencereye tek rustik: olmaz.
