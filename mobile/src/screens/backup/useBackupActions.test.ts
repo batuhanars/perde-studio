@@ -110,7 +110,7 @@ describe('runTakeBackup (§5a)', () => {
 
     expect(alerts[0][0]).toBe('Yedek dosyası kaydedildi mi?');
     expect(alerts[0][1]).toBe(
-      "Dosyayı Drive'a, iCloud'a ya da bilgisayara kaydettiysen Evet'e dokun. Drive'a yüklediysen önce dosyayı Drive'da gör: internet yoksa yükleme bekler, yedek henüz tabletin dışında değildir."
+      "Dosyayı Drive'a ya da bilgisayara kaydettiysen Evet'e dokun. Drive'a yüklediysen önce dosyayı Drive'da gör: internet yoksa yükleme bekler, yedek henüz tabletin dışında değildir."
     );
     expect(readLastBackupAt(live)).toBeNull();
     expect(useBackupStore.getState().lastBackupAt).toBeNull();
