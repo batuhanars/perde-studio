@@ -66,6 +66,16 @@ Yedekleme penceresindeki "Drive, iCloud ya da bilgisayar" metninden **iCloud kal
 - Göç: H öncesi APK'da (v11) rustikli + kilitli bir sipariş, üstüne H kurulumu → veri yerinde, kilitli siparişin tutarı aynı.
 - H5: yedekleme penceresi metni.
 
+### 4a. PM doğrulaması sonucu (2026-10-22, emülatör, release `3a8b021`, versionCode 2 / 1.0.1)
+tsc temiz, jest 1419/1419. Göç: emülatörde v1 (v11 şema) kurulu, sipariş #1'de rustik (uzunluk boş → pencereden 280) + Valens Babil 2.900 TL, otomatik miktar "2,80 mt × 2.900 = 8.120 TL". H APK'sı üstüne kuruldu (`install -r`, aynı imza), veri yerinde:
+- Göç: "RUSTİK · PERDE SEÇİLMEMİŞ", uzunluk boş (?), kayıt ve birim fiyat korundu, miktar "— × 2.900 = —" (kilitsiz otomatik → null, §3), eksik ölçü 11 → 11 (rustik sayılmıyor).
+- H2: Perdeler → Sol Fon + Sağ Fon → "RUSTİK · SOL FON + SAĞ FON"; uzunluk 320 → "3,20 mt × 2.900 = 9.280 TL". Tül eklendi, Perde Ekle → Rustik: fonlar "başka rustikte" pasif, Tül seçildi → "RUSTİK · TÜL". Sol Fon silindi → "RUSTİK · SAĞ FON"; tek Geri Al → "SOL FON + SAĞ FON".
+- H7: iki fonun rustiği pencere gövdesi üst kenarında dış köşelerde iki nokta + çizgi; tülün rustiği bir kat aşağıda, noktalar + çizgi.
+- H4: "+ Yeni Rustik" birim çipleri mt · adet; adet 450 TL → "Miktar girin", öneri yok; 2 → "2 adet × 450 = 900 TL" panelde; Sipariş Özeti "3,20 mt" ve "2 adet".
+- H5: yedekleme penceresi "(Drive ya da bilgisayar)". Onay penceresi (H5b) jest'te.
+- Cihazda ALINMADI: teklif/föy PDF'i (sipariş kilitlenmedi; `summaryRow` ve `sketchLayersSvg` jest'te) ve kilitli siparişin göçü (jest testi). Not işareti ile yeni rustik uçlarının çakışması (§6) gözlenmedi, bu siparişte not yok.
+- Küçük gözlem (H dışı, önceden var): rustikten açılan kayıt formunun başlığı "Yeni Kumaş".
+
 ## 5. Açık sorular: perdeciye (sahibi yüz yüze), dev karar VERMEZ
 Kapananlar (sahibi, 2026-10-22): "metre × adet" büyük ihtimalle birim seçimi (fiyat × mt / fiyat × adet; kağıtta rustik satırları hep "× mt", toplama "× Adet"), H4 bunu karşılıyor, görüşmede teyit · tül + fon aynı rustikte: olur · güneşliğe rustik: olur (H2/2) · çizim: atandığı perdenin üstünde (H7) · birden çok pencereye tek rustik: olmaz.
 Kağıttan okunan (PM): rustik metresi pencere ölçüsünden farklı yazılıyor (M: pencere 140, rustik 120, faturada 1,5 mt; Ç.O: 302 cm → 3 mt), yani perdeci yuvarlıyor ya da pay ekliyor; H3'ün elle uzunluk kararını destekliyor.
