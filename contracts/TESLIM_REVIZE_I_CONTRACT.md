@@ -8,7 +8,7 @@ Her iş ayrı commit (`Teslim I1: ...` …). Her commit öncesi `mobile/` içind
 Kaynak: sahibi ↔ perdeci (2026-10-22, H ekran görüntüleri beğenildi). "Metre × adet" = **kaç adet rustik, toplam kaç metre**: sipariş özetinde ve belgelerde sayım. Fiyat değişmez (metre × birim fiyat). H §5/1 bununla kapanır.
 
 ## 1. Ne var, ne yok
-**Var:** I1 oda başına rustik sayımı (Sipariş Özeti + teklif + imalat föyü), I2 rustik kaydında yalnız mt.
+**Var:** I1 oda başına rustik sayımı (Sipariş Özeti + teklif + imalat föyü), I2 rustik kaydında yalnız mt, I3 belgede rustik ölçüsü yalnız uzunluk.
 **Yok:** fiyat formülünde değişiklik · rustik satırlarının birleştirilmesi (satırlar H2/6'daki gibi ayrı ayrı kalır) · sipariş geneli toplam satırı · migration · veri silme.
 
 ## 2. Kararlar — KİLİTLİ (sahibi, 2026-10-22)
@@ -26,6 +26,9 @@ Kaynak: sahibi ↔ perdeci (2026-10-22, H ekran görüntüleri beğenildi). "Met
 ### I2 · Rustik kaydında yalnız mt
 Kumaş ve Fiyat penceresinden rustik için açılan "+ Yeni Rustik" formunda birim çipi yalnız **mt** (H4/1'deki `allowedUnits` `['mt']`'ye döner). Rustik katalog listesi yalnız `mt` kayıtlarını gösterir. Veri alanı (`pricing.unit`, `quantity_unit`) ve `layerQuantityUnit` **kalır** (eski kayıtlar bozulmaz, gerekirse geri açılır). Var olan `adet` birimli rustik katman/kaydı değiştirilmez, silinmez; panelde ve özette olduğu gibi görünür.
 - Aynı yerde küçük düzeltme (H 4a gözlemi): rustikten açılan formun başlığı **"Yeni Rustik"** (kumaştan açılınca "Yeni Kumaş" aynen).
+
+### I3 · Belgede rustik ölçüsü yalnız uzunluk (2026-10-22 ek, sahibi)
+Teklif ve imalat föyünün ÖLÇÜ sütununda rustik **"320"** yazar ("320 × —" değil): yüksekliği olmayan üründe "× yükseklik" kısmı basılmaz. Uzunluk boşsa "—". Yalnız rustik; diğer ürünler aynen. Tek yer `document.ts` ölçü kurulumu (`DocMeasure`) ve PDF şablonu; test.
 
 ## 3. PM doğrulaması (emülatör, release)
 - I1: emülatördeki sipariş #1 (Oda 1: Sol+Sağ Fon rustiği 3,20 mt, tül rustiği adet test kaydı) → özette "Rustik toplamı: 2 adet · 3,20 mt"; tül rustiğini mt kaydına çevirip 3,20 → "2 adet · 6,40 mt"; bir rustiği "Siparişe dahil" kapalı → "1 adet · 3,20 mt"; teklif ve imalat föyü PDF'inde aynı satır (sipariş kilitlenir, test verisi).
