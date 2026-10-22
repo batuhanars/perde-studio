@@ -1,0 +1,35 @@
+# Marka Rozeti: Sol Menü + Boş Ekranlar — Contract
+
+**Tarih:** 2026-10-22 · **PM:** Opus · **Dev:** Sonnet
+**Önce:** Revize I (`f058df6`). **Migration yok.** Kod `mobile/` altında.
+
+Her iş ayrı commit (`Rozet R1: ...`, `Rozet R2: ...`). Her commit öncesi `mobile/` içinde `npx tsc --noEmit` temiz, `npx jest` tamamı geçer. **Dev push etmez, emülatöre dokunmaz.** Satır sonlarını koru.
+
+Kaynak: sahibi kararı (2026-10-22), PM taslağı üzerinden onaylandı. Taslak görselleri: PM scratchpad `mock/taslak-liste.png`, `mock/taslak-bos-arama.png`.
+
+## 1. Ne var, ne yok
+**Var:** R1 sol menünün (`src/screens/shell/AppRail.tsx`) altında **renkli** Perde Studio rozeti · R2 boş ekranlarda soluk rozet silueti (filigran).
+**Yok:** veri olan ekranların arka planına filigran · PDF'lere rozet (belgelerde perdecinin markası kalır) · rozete dokunma eylemi · yeni renk token'ı · rozetin altında ayrı "Perde Studio" yazısı (rozetin kendi yazısı var; PM kararı, sahibi isterse eklenir).
+
+## 2. Kararlar — KİLİTLİ
+
+### R1 · Sol menü rozeti (belirgin)
+- Görsel: `assets/brand/logo.png` (1024 kare, renkli rozet, şeffaf zemin), **olduğu gibi, tam opak** (sahibi: "silik olmasın, belirgin olsun").
+- Yer: sol menünün en altı, yatayda ortalı; menü öğelerinin altında kalan boşluğa oturur, öğeleri itmez. Kısa ekranda öğelerle çakışacaksa rozet küçülür ya da gizlenir; menü öğeleri asla kesilmez/kaymaz.
+- Boyut oranla (kural 7): menü genişliğinin ~%44'ü (taslakta 396 px menüde 176 px), alt boşluk ~menü genişliğinin %8'i. Sabit piksel yok; `theme/layout.ts`'e oran sabiti.
+- Erişilebilirlik: süs görseli (`accessible={false}` / ekran okuyucuya kapalı).
+
+### R2 · Boş ekran filigranı (soluk)
+- Görsel: `assets/android-icon-monochrome.png` (tek renk rozet silueti), uygulamanın koyu metin/lacivert rengiyle boyanır (`tintColor`, mevcut token), opaklık **%7**.
+- Yer: boş ekran içeriğinin ortası; mevcut boş ekran metni silüetin **altına**, ortalı (metin değişmez). Boyut oranla: içerik alanı kısa kenarının ~%25'i.
+- Hangi ekranlar: müşteri listesi boş ve arama sonucu boş (`CustomersScreen` / `EmptyCustomersState`), Arşiv boş ve arama boş (`ArchiveScreen`), boş tuval (`EmptyCanvasState`, pencere yokken; mevcut "Pencere Ekle" çağrısı varsa o düzen bozulmaz, silüet arkasında/üstünde ortalı, dokunmayı engellemez: `pointerEvents="none"`). Kumaş kataloğu boş durumu varsa aynı bileşenle.
+- Tek bileşen: `src/components/shared/BrandWatermark.tsx` (boyut prop'u oran), boş ekranlar onu kullanır; kopya yok.
+- Veri gelince filigran kaybolur (yalnız boş durum bileşeninde yaşar).
+
+## 3. PM doğrulaması (emülatör, release)
+- R1: Müşteriler, Katalog, Arşiv, Ayarlar ekranlarında sol menünün altında renkli rozet, net; öğelerle çakışma yok. Ölçü ekranında sol menü yoksa gösterilmez (mevcut yerleşim neyse).
+- R2: arama "zzzz" → silüet + "Bu aramayla eşleşen kayıt yok." ortalı; boş Arşiv; yeni siparişte boş tuval, "Pencere Ekle" çalışıyor.
+- Ekran görüntüleri sahibine gösterilir, onaydan sonra push.
+
+## 4. Dev notları
+(Dev buraya yazar.)
