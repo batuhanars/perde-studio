@@ -2,6 +2,7 @@ import { useState } from 'react';
 import { Pressable, ScrollView, TextInput, View } from 'react-native';
 
 import { ActionMenu } from '../../components/shared/ActionMenu';
+import { BrandWatermark } from '../../components/shared/BrandWatermark';
 import type { Rect } from '../../components/shared/keypadPosition';
 import { AppText } from '../../components/ui/AppText';
 import { MaterialIcons } from '../../components/ui/Icon';
@@ -114,11 +115,11 @@ export function CatalogScreen() {
       )}
 
       {emptyMessage !== null ? (
-        <View className="flex-1 items-center justify-center bg-surface">
+        <BrandWatermark>
           <AppText variant="body" className="font-sans-medium text-[15px] text-text-muted">
             {emptyMessage}
           </AppText>
-        </View>
+        </BrandWatermark>
       ) : (
         <FabricTable
           fabrics={shown}

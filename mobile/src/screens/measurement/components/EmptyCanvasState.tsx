@@ -1,5 +1,6 @@
 import { type LayoutChangeEvent, Pressable, View } from 'react-native';
 
+import { BrandWatermark } from '../../../components/shared/BrandWatermark';
 import { AppText } from '../../../components/ui/AppText';
 import { MaterialIcons } from '../../../components/ui/Icon';
 import { useReadOnly } from '../readOnlyContext';
@@ -49,7 +50,7 @@ interface EmptyCanvasStateProps {
 export function EmptyCanvasState({ buttonWidth, onLayout, onAddRoom }: EmptyCanvasStateProps) {
   const readOnly = useReadOnly();
   return (
-    <View className="flex-1 items-center justify-center bg-surface" onLayout={onLayout}>
+    <BrandWatermark onLayout={onLayout}>
       <AppText variant="body" className="font-sans-medium text-[15px] text-text-muted">
         Henüz oda eklenmedi.
       </AppText>
@@ -72,6 +73,6 @@ export function EmptyCanvasState({ buttonWidth, onLayout, onAddRoom }: EmptyCanv
           </Pressable>
         </>
       )}
-    </View>
+    </BrandWatermark>
   );
 }

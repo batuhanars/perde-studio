@@ -32,4 +32,10 @@ Kaynak: sahibi kararı (2026-10-22), PM taslağı üzerinden onaylandı. Taslak 
 - Ekran görüntüleri sahibine gösterilir, onaydan sonra push.
 
 ## 4. Dev notları
-(Dev buraya yazar.)
+- R1 ve R2'nin ortak oran sabitleri (`BRAND_BADGE`) ve `watermarkSize` tek seferde `theme/layout.ts`'e yazıldı; bu yüzden R1 commit'i R2'nin sabitlerini de taşıyor (R2 yalnız tüketici).
+- Rail rozeti: menü kökünün genişliği ve öğelerin altındaki `flex-1` boşluğun yüksekliği `onLayout` ile ölçülür; `railBadgeSize` tam boyu (%44), yer yetmezse kalan yüksekliğe küçültülmüş boyu (alt boşluk %8 düşülerek), %24'ün altına inecekse `null` (gizli) döndürür. Rozet yalnız bu boşluğa oturur, menü öğelerini itmez. Alt boşluk rail'in mevcut alt padding'inin (20 + inset) ÜSTÜNE eklenir.
+- Silüet rengi `primary-dark` token'ının hex'i (`#11243B`) inline `tintColor`: NativeWind sınıfıyla tint verilemiyor.
+- Filigran `BrandWatermark` tek bileşen ve boş ekranın KÖK kapsayıcısı (silüet üstte, çocuklar altında ortalı); `onLayout` iletilir (EmptyCanvasState'in ölçümü bozulmadı). Silüet `pointerEvents="none"` sarmalayıcıda, `accessible={false}`.
+- Arama sonucu boş: `SearchResultsList` `result.isEmpty` iken listeyi değil filigranlı boş durumu çizer (Müşteriler ve Arşiv ikisi de bu bileşeni kullanır). FlatList içindeki eski `'empty'` öğesi artık erişilmez ama `CustomersListItem` tipinde duruyor (en az müdahale; istenirse ayrı turda kaldırılır).
+- Filigranlı ekranlar: müşteri listesi boş, müşteri araması boş, Arşiv boş + arama boş, boş tuval ("Oda Ekle" altında kalır), kumaş kataloğu boş durumu. Boş mesaj metinleri değişmedi.
+

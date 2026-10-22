@@ -1,5 +1,6 @@
 import { Pressable, View } from 'react-native';
 
+import { BrandWatermark } from '../../../components/shared/BrandWatermark';
 import { AppText } from '../../../components/ui/AppText';
 import { MaterialIcons } from '../../../components/ui/Icon';
 
@@ -23,7 +24,7 @@ interface EmptyCustomersStateProps {
  */
 export function EmptyCustomersState({ message, onAddCustomer }: EmptyCustomersStateProps) {
   return (
-    <View className="flex-1 items-center justify-center bg-surface">
+    <BrandWatermark>
       <AppText variant="body" className="font-sans-medium text-[15px] text-text-muted">
         {message}
       </AppText>
@@ -41,6 +42,6 @@ export function EmptyCustomersState({ message, onAddCustomer }: EmptyCustomersSt
           Yeni Müşteri
         </AppText>
       </Pressable>
-    </View>
+    </BrandWatermark>
   );
 }

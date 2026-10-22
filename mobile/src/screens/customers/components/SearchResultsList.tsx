@@ -1,6 +1,7 @@
 import { useCallback, useMemo, useState } from 'react';
 import { FlatList, type LayoutChangeEvent, type ListRenderItem, View } from 'react-native';
 
+import { BrandWatermark } from '../../../components/shared/BrandWatermark';
 import { AppText } from '../../../components/ui/AppText';
 import type { ArchiveSearchResult } from '../../../domain/archiveSearch';
 import type { Order } from '../../../domain/order';
@@ -121,6 +122,17 @@ export function SearchResultsList({
         );
     }
   };
+
+  // Hiç sonuç yokken liste yerine filigranlı boş durum (Rozet R2).
+  if (result.isEmpty) {
+    return (
+      <BrandWatermark>
+        <AppText variant="body" className="font-sans-medium text-[15px] text-text-muted">
+          {emptyMessage}
+        </AppText>
+      </BrandWatermark>
+    );
+  }
 
   return (
     <View className="flex-1 px-6">
