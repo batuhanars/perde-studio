@@ -58,9 +58,9 @@ export function isMeasuredProduct(layer: ProductLayer): layer is FonLayer | Mech
   return layer.type !== 'tul' && layer.type !== 'guneslik' && layer.type !== 'rustik';
 }
 
-/** Rustiğe asılabilen katman (H2/2): tül ve fon. Güneşlik ve mekanikler değil. */
-export function isRustikAttachable(layer: ProductLayer): layer is TulLayer | FonLayer {
-  return layer.type === 'tul' || layer.type === 'fon';
+/** Rustiğe asılabilen katman (H2/2): tül, fon ve güneşlik. Mekanikler değil. */
+export function isRustikAttachable(layer: ProductLayer): layer is TulLayer | FonLayer | GuneslikLayer {
+  return layer.type === 'tul' || layer.type === 'fon' || layer.type === 'guneslik';
 }
 
 /**
@@ -82,17 +82,17 @@ export function rustikAssignedIds(layers: readonly ProductLayer[], exceptRustikI
 export function rustikChoices(
   layers: readonly ProductLayer[],
   exceptRustikId?: string
-): { layer: TulLayer | FonLayer; label: string; taken: boolean }[] {
+): { layer: TulLayer | FonLayer | GuneslikLayer; label: string; taken: boolean }[] {
   const labels = productLayerLabels(layers);
   const assigned = rustikAssignedIds(layers, exceptRustikId);
-  const choices: { layer: TulLayer | FonLayer; label: string; taken: boolean }[] = [];
+  const choices: { layer: TulLayer | FonLayer | GuneslikLayer; label: string; taken: boolean }[] = [];
   layers.forEach((layer, index) => {
     if (isRustikAttachable(layer)) choices.push({ layer, label: labels[index], taken: assigned.has(layer.id) });
   });
   return choices;
 }
 
-/** Pencerede hiçbir rustike atanmamış tül/fon var mı: "Rustik" seçicide etkin olmanın koşulu (H2/3, H2/4). */
+/** Pencerede hiçbir rustike atanmamış tül/fon/güneşlik var mı: "Rustik" seçicide etkin olmanın koşulu (H2/3, H2/4). */
 export function canAddRustik(layers: readonly ProductLayer[]): boolean {
   return rustikChoices(layers).some((choice) => !choice.taken);
 }

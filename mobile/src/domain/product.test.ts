@@ -129,13 +129,16 @@ describe('rustik ataması (Teslim Revize H2)', () => {
     expect(rustikChoices(layers, first.id).find((choice) => choice.layer.id === left.id)?.taken).toBe(false);
   });
 
-  it('atanabilir (başka rustikte olmayan) tül/fon yoksa rustik eklenemez; güneşlik ve mekanik listede yok', () => {
+  it('atanabilir (başka rustikte olmayan) tül/fon/güneşlik yoksa rustik eklenemez; mekanik listede yok, güneşlik var', () => {
     expect(canAddRustik([])).toBe(false);
-    expect(canAddRustik([createGuneslik(), createMechanical('stor')])).toBe(false);
+    expect(canAddRustik([createMechanical('stor'), createMechanical('plise')])).toBe(false);
+    expect(canAddRustik([createGuneslik()])).toBe(true);
     const tul = createTul();
     expect(canAddRustik([tul])).toBe(true);
     expect(canAddRustik([tul, createRustik([tul.id])])).toBe(false);
-    expect(rustikChoices([createGuneslik(), createTul(), createMechanical('plise')])).toHaveLength(1);
+    expect(rustikChoices([createGuneslik(), createTul(), createMechanical('plise')]).map((c) => c.label)).toEqual(['Güneşlik', 'Tül']);
+    const gun = createGuneslik();
+    expect(productLayerLabels([gun, createRustik([gun.id])])[1]).toBe('Rustik · Güneşlik');
   });
 
   it('detachFromRustiks: silinen perde atamadan düşer, rustik kalır; düşecek yoksa aynı dizi', () => {

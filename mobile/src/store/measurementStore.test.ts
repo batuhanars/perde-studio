@@ -1038,15 +1038,18 @@ describe('measurementStore', () => {
       expect(labelsOf().slice(3)).toEqual(['Rustik · Sol Fon + Sağ Fon', 'Rustik · Tül']);
     });
 
-    it('penceredeki tül/fon olmayan id yok sayılır (güneşlik, uydurma)', () => {
+    it('güneşlik asılabilir; mekanik ve uydurma id yok sayılır', () => {
       const { winId, layersOf, tul } = setup();
-      const { addGuneslik, addRustik } = useMeasurementStore.getState();
+      const { addGuneslik, addMechanical, addRustik } = useMeasurementStore.getState();
       addGuneslik(winId);
+      addMechanical(winId, 'stor');
       const guneslik = layersOf()[3];
+      const stor = layersOf()[4];
 
-      addRustik(winId, [guneslik.id, 'uydurma', tul.id]);
+      addRustik(winId, [guneslik.id, stor.id, 'uydurma', tul.id]);
 
-      expect(layersOf()[4]).toMatchObject({ type: 'rustik', attachedLayerIds: [tul.id] });
+      expect(layersOf()[5]).toMatchObject({ type: 'rustik', attachedLayerIds: [tul.id, guneslik.id] });
+      expect(productLayerLabels(layersOf())[5]).toBe('Rustik · Tül + Güneşlik');
     });
 
     it('setRustikAttachments: değiştirir, başka rustikteki perdeyi almaz, aynı küme geçmişe girmez', () => {
