@@ -174,9 +174,9 @@ export function AppRail() {
         </Pressable>
       </View>
 
-      {/* Kalan boşluk: öğelerin altı. Rozet buraya oturur, öğeleri itmez; yer yoksa küçülür/gizlenir. */}
+      {/* Kalan boşluk: öğelerin altı; -mx-5 rail'in px-5 dolgusunu geri alır, rozet TAM rail genişliğinde ortalanır. Rozet buraya oturur, öğeleri itmez; yer yoksa küçülür/gizlenir. */}
       <View
-        className="flex-1 items-center justify-end"
+        className="-mx-5 flex-1 items-center justify-end"
         onLayout={(event: LayoutChangeEvent) => setFreeHeight(event.nativeEvent.layout.height)}
       >
         {badgeSize !== null && (
