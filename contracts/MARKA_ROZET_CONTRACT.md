@@ -39,3 +39,6 @@ Kaynak: sahibi kararı (2026-10-22), PM taslağı üzerinden onaylandı. Taslak 
 - Arama sonucu boş: `SearchResultsList` `result.isEmpty` iken listeyi değil filigranlı boş durumu çizer (Müşteriler ve Arşiv ikisi de bu bileşeni kullanır). FlatList içindeki eski `'empty'` öğesi artık erişilmez ama `CustomersListItem` tipinde duruyor (en az müdahale; istenirse ayrı turda kaldırılır).
 - Filigranlı ekranlar: müşteri listesi boş, müşteri araması boş, Arşiv boş + arama boş, boş tuval ("Oda Ekle" altında kalır), kumaş kataloğu boş durumu. Boş mesaj metinleri değişmedi.
 
+
+## 5. PM doğrulaması sonucu (2026-10-22, emülatör, release `b72809c`)
+tsc temiz, jest 1437/1437. R1: renkli rozet sol menünün altında, 171 px / 396 px menü (%43), yatayda tam ortalı; menü öğeleriyle çakışma yok (Müşteriler, Arşiv). R2: boş arama, boş Arşiv, boş tuval (yeni sipariş, "Oda Ekle" çalışıyor) ortada %7 silüet + mesaj altında; veri olan listede silüet yok. R3/R4 düzeltmeleri: görseller görünür sınıra kırpıldı (`badge.png` 793², PM alfa>20 eşiğiyle yeniden kırptı), boyut dış genişliğe göre. Sahibi ekran görüntülerini onayladı ("mühür gibi"), ayrı yazının kaldırılması da onaylandı. Sürüm 3 / 1.0.2 ile Play'e.
