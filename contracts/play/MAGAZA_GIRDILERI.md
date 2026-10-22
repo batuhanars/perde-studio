@@ -51,8 +51,8 @@ Tablet için tasarlandı (yatay ekran).
 ## 3. Grafikler (hazır, `contracts/play/img/`, 2026-10-22)
 - `icon-512.png`: uygulama simgesi 512×512 (`mobile/assets/icon.png`'den)
 - `feature-1024x500.png`: öne çıkan grafik, rozet + yazılı logo + "Ölçüden siparişe, perdecinin tableti."
-- Ekran görüntüleri 7 adet, 2560×1440 (16:9), PNG, örnek veriyle (Örnek Perde Atölyesi / Örnek Müşteri). Emülatör `wm size 2560x1440` ile çekildi; yerleşim esnek olduğu için kırpma yok. Sıra: `01-olcu` ölçü ekranı · `03-ozet` sipariş özeti · `04-teklif` müşteri teklifi PDF'i · `05-tus-takimi` tuş takımı · `06-imalat-foyu` imalat föyü PDF'i (içeriğe kırpılmış) · `07-sozlesme` imzalı sözleşme · `08-katalog` kumaş kataloğu. PDF görselleri uygulamanın ürettiği PDF'ten (yazdır → PDF olarak kaydet), zemin `#E9ECEF`.
-- Aynı 7 görsel telefon ve 10 inç tablet bölümlerine yüklenir.
+- Ekran görüntüleri 8 adet, 2560×1440 (16:9), PNG, örnek veriyle (Örnek Perde Atölyesi / Örnek Müşteri). Emülatör `wm size 2560x1440` ile çekildi; yerleşim esnek olduğu için kırpma yok. Sıra: `01-olcu` ölçü ekranı · `02-perdeler` perde + kumaş satırları · `03-ozet` sipariş özeti · `04-teklif` müşteri teklifi PDF'i · `05-tus-takimi` tuş takımı · `06-imalat-foyu` imalat föyü PDF'i (içeriğe kırpılmış) · `07-sozlesme` imzalı sözleşme · `08-katalog` kumaş kataloğu. PDF görselleri uygulamanın ürettiği PDF'ten (yazdır → PDF olarak kaydet), zemin `#E9ECEF`.
+- Aynı 8 görsel telefon ve 10 inç tablet bölümlerine yüklenir.
 - Emülatör notu: görseller için örnek sipariş #1 kilitlendi ve iki taraf imzaladı.
 
 ## 4. Uygulama içeriği (Politika > Uygulama içeriği)
