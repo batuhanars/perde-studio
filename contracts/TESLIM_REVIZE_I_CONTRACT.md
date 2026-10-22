@@ -38,7 +38,7 @@ Teklif ve imalat föyünün ÖLÇÜ sütununda rustik **"320"** yazar ("320 × �
 tsc temiz, jest 1429/1429 (H2d regresyon testleriyle). Sipariş #1, Oda 1: Rustik · Tül (3,20 mt), Rustik · Sol Fon (eski adet kaydı, 2 adet), Rustik · Sağ Fon (mt, miktar boş).
 - I1: özet "Rustik toplamı: 3 adet · 3,20 mt · 1 rustiğin metresi yok"; Sağ Fon uzunluk 320 → "3 adet · 6,40 mt"; **force-stop + yeniden açılış** → aynı satırlar, aynı sayım; Tül rustiği "Siparişe dahil" kapalı → "2 adet · 3,20 mt". Sipariş kilitlendi (test verisi, firma adı "Test Perde"): teklif PDF'inde ve imalat föyünde oda bloğunun altında "Rustik toplamı: 2 adet · 3,20 mt"; dahil olmayan tül rustiği teklifte "bilgi için fiyat" bölümünde, sayıma girmiyor. PDF çiziminde (H7) her fonun rustiği kendi fonunun kenarlarında, dahil olmayan tül rustiği bir kat aşağıda soluk.
 - I2: "+ Yeni Rustik" başlığı "Yeni Rustik", birim yalnız mt; rustik listesinde adet kaydı (Valens Uclu) yok.
-- Küçük gözlem: PDF ÖLÇÜ sütununda rustik "320 × —" (yüksekliği olmayan üründe "× —"); sahibine sorulacak, bu turda dokunulmadı.
+- Küçük gözlem: PDF ÖLÇÜ sütununda rustik "320 × —" → I3 ile "320" (`d543b4a`, emülatörde teklif PDF metninde doğrulandı; jest 1431/1431).
 
 ## 4. Dev notları
 - I1: sayım fonksiyonları `src/domain/rustikTally.ts`te (`roomRustikTally`, `rustikTallyText`); `SummaryRoomGroup.rustikTally` ve `DocRoom.rustikTally` metni taşır, ekran ve iki PDF aynı metni okur.
