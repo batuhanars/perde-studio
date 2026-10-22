@@ -161,8 +161,8 @@ describe('isIncluded (B-g)', () => {
 describe('rustik ürünü (B-d)', () => {
   const segments = [{ width: 40 }, { width: 100 }, { width: 224 }];
 
-  it('uzunluk boşken pencere toplamı, elle girilince o', () => {
-    expect(effectiveWidth(createRustik(), { widthSegments: segments, productLayers: [] })).toBe(364);
+  it('uzunluk elle girilir: boşken pencere toplamı DEĞİL null (H3), girilince o', () => {
+    expect(effectiveWidth(createRustik(), { widthSegments: segments, productLayers: [] })).toBeNull();
     expect(effectiveWidth({ ...createRustik(), width: 700 }, { widthSegments: segments, productLayers: [] })).toBe(700);
     expect(effectiveWidth(createRustik(), { widthSegments: [{ width: 40 }, { width: null }], productLayers: [] })).toBeNull();
   });
@@ -171,9 +171,9 @@ describe('rustik ürünü (B-d)', () => {
     expect(isMeasuredProduct(createRustik())).toBe(false);
   });
 
-  it('panel çipi: tek çip (yükseklik yok), değer pencereden geliyorsa fromWindow', () => {
+  it('panel çipi: tek çip (yükseklik yok), soluk "pencereden" değeri yok (H3)', () => {
     const win = { widthSegments: segments, leftHeight: 250, rightHeight: 250, productLayers: [] };
-    expect(productSizeChips(createRustik(), win)).toEqual({ width: { value: 364, fromWindow: true }, height: null });
+    expect(productSizeChips(createRustik(), win)).toEqual({ width: { value: null, fromWindow: false }, height: null });
     expect(productSizeChips({ ...createRustik(), width: 700 }, win)).toEqual({ width: { value: 700, fromWindow: false }, height: null });
   });
 });
@@ -500,7 +500,7 @@ describe('iki ve daha çok tülde ön değer yok (Teslim C4-a)', () => {
   it('bir tül kalınca yine pencereden alır; güneşlik ve rustik etkilenmez', () => {
     expect(effectiveWidth(createTul(), one)).toBe(364);
     expect(effectiveTulHeight(createTul(), one)).toBe(250);
-    expect(effectiveWidth(createRustik(), two)).toBe(364);
+    expect(effectiveWidth(createRustik(), two)).toBeNull(); // rustikte pencereden ön değer yok (H3)
   });
 
   it('panel çipi: iki tülde boş değer soluk ön değer değil', () => {

@@ -147,15 +147,17 @@ export function createRustik(attachedLayerIds: readonly string[] = []): RustikLa
 }
 
 /**
- * Tülün, güneşliğin ve rustiğin (uzunluk) geçerli genişliği (§3g-4/1, §2a/6,
- * Fiyat contract F2, B-d): elle girilmişse o, değilse pencerenin toplam
- * genişliği (`totalWidth`). Toplam da bilinmiyorsa `null`. Önerilen miktar
- * bunu okur.
+ * Tülün ve güneşliğin geçerli genişliği (§3g-4/1, §2a/6, Fiyat contract F2):
+ * elle girilmişse o, değilse pencerenin toplam genişliği (`totalWidth`). Toplam
+ * da bilinmiyorsa `null`. Önerilen miktar bunu okur. Rustikte ön değer YOK (H3):
+ * uzunluk `layer.width`in kendisidir, ne pencere toplamı ne atanan perdenin
+ * genişliği devreye girer (perdeci "manuel" dedi, kural uydurulmaz).
  */
 export function effectiveWidth(
   layer: TulLayer | GuneslikLayer | RustikLayer,
   win: { widthSegments: readonly { width: Measurement }[]; productLayers: readonly { type: string }[] }
 ): Measurement {
+  if (layer.type === 'rustik') return layer.width;
   if (layer.type === 'tul' && !tulUsesWindowDefaults(win)) return layer.width;
   return layer.width ?? totalWidth(win.widthSegments);
 }
@@ -407,8 +409,8 @@ export const RUSTIK_UNASSIGNED_LABEL = 'Rustik · perde seçilmemiş';
 
 /**
  * Panel satırındaki ölçü çiplerinin gösterilen değeri (B-c, B-d). Tülün
- * genişliği ve yüksekliği ile rustiğin uzunluğu elle girilmemişse pencereden
- * gelir (`fromWindow`): çip soluk görünür (ek yazı yok). Diğer
+ * genişliği ve yüksekliği elle girilmemişse pencereden gelir (`fromWindow`):
+ * çip soluk görünür (ek yazı yok). Rustiğin uzunluğunda ön değer yok (H3). Diğer
  * katmanlarda değer katmanın kendisidir. `height` rustikte yok (`null`).
  */
 export interface SizeChipValue {
@@ -434,8 +436,8 @@ export function productSizeChips(
     };
   }
   if (layer.type === 'rustik') {
-    const length = effectiveWidth(layer, win);
-    return { width: { value: length, fromWindow: layer.width === null && length !== null }, height: null };
+    // Ön değer yok (H3): uzunluk elle girilir, `fromWindow` hep `false`.
+    return { width: { value: layer.width, fromWindow: false }, height: null };
   }
   if (layer.type === 'fon') {
     const width = effectiveFonWidth(layer, win.productLayers);

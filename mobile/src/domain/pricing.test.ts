@@ -418,15 +418,23 @@ describe('rustik ürünü (Teslim Revize B-d)', () => {
     expect(suggestedQuantity({ ...createRustik(), width: 364 }, windowOf([]), PLEATS, NO_ALLOWANCE)).toBeCloseTo(3.64, 10);
   });
 
-  it('uzunluk boşken pencere toplamı; elle girilince o', () => {
-    expect(suggestedQuantity(createRustik(), windowOf([100, 264]), PLEATS, ALLOWANCE_20)).toBeCloseTo(3.64, 10);
+  it('uzunluk boşken öneri YOK (pencere toplamı ön değer değil, H3); elle girilince o', () => {
+    expect(suggestedQuantity(createRustik(), windowOf([100, 264]), PLEATS, ALLOWANCE_20)).toBeNull();
     expect(suggestedQuantity({ ...createRustik(), width: 700 }, windowOf([100, 264]), PLEATS, ALLOWANCE_20)).toBe(7);
-    expect(suggestedQuantity(createRustik(), windowOf([100, null]), PLEATS, ALLOWANCE_20)).toBeNull();
-    expect(suggestedQuantityMissing(createRustik(), windowOf([100, null]), PLEATS, ALLOWANCE_20)).toBe('width');
+    expect(suggestedQuantity({ ...createRustik(), width: 364 }, windowOf([100, null]), PLEATS, ALLOWANCE_20)).toBeCloseTo(3.64, 10);
+    expect(suggestedQuantityMissing(createRustik(), windowOf([100, 264]), PLEATS, ALLOWANCE_20)).toBe('length');
+    expect(missingReasonText('length')).toBe('Uzunluk girilmemiş');
+  });
+
+  it('atanan perdenin genişliği de ön değer vermez', () => {
+    const fon = { ...createFon('left'), width: 180 };
+    const rustik = createRustik([fon.id]);
+    expect(suggestedQuantity(rustik, windowOf([100, 264], [fon, rustik]), PLEATS, ALLOWANCE_20)).toBeNull();
   });
 
   it('formül: "364 cm = 3,64 mt"', () => {
-    expect(quantityFormula(createRustik(), windowOf([364]), PLEATS, ALLOWANCE_20)).toBe('364 cm = 3,64 mt');
+    expect(quantityFormula({ ...createRustik(), width: 364 }, windowOf([364]), PLEATS, ALLOWANCE_20)).toBe('364 cm = 3,64 mt');
+    expect(quantityFormula(createRustik(), windowOf([364]), PLEATS, ALLOWANCE_20)).toBeNull();
   });
 
   it('birim fiyatla toplam: elle 7 mt × 2850 = 19.950 TL', () => {
@@ -435,11 +443,13 @@ describe('rustik ürünü (Teslim Revize B-d)', () => {
     expect(formatMoney(lineTotal(pricing)!)).toBe('19.950 TL');
   });
 
-  it('otomatik miktar yalnız girdisi değişince yeniden yazılır; pencere toplamı değişirse rustik izler', () => {
-    const before = windowOf([100, 264], [createRustik()]);
-    const after = { ...before, widthSegments: segments(100, 300) };
-    const result = recomputeAutoQuantities(before, { ...after, productLayers: before.productLayers }, PLEATS, ALLOWANCE_20);
-    expect(result.productLayers[0].pricing.quantity).toBeCloseTo(4, 10);
+  it('otomatik miktar yalnız girdisi (uzunluk) değişince yeniden yazılır; pencere toplamı rustiği ETKİLEMEZ (H3)', () => {
+    const rustik = { ...createRustik(), width: 364 };
+    const before = windowOf([100, 264], [rustik]);
+    const widened = { ...before, widthSegments: segments(100, 300) };
+    expect(recomputeAutoQuantities(before, widened, PLEATS, ALLOWANCE_20)).toBe(widened); // girdi aynı: boş adım yok
+    const changed = recomputeAutoQuantities(before, { ...before, productLayers: [{ ...rustik, width: 400 }] }, PLEATS, ALLOWANCE_20);
+    expect(changed.productLayers[0].pricing.quantity).toBeCloseTo(4, 10);
     // Elle moddaki rustik dokunulmaz.
     const manual = { ...createRustik(), pricing: { ...emptyPricing(), quantity: 7, quantityManual: true } };
     const kept = recomputeAutoQuantities(windowOf([100, 264], [manual]), windowOf([100, 300], [manual]), PLEATS, ALLOWANCE_20);

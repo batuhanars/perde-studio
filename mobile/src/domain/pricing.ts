@@ -21,10 +21,11 @@ export function quantityUnit(type: ProductType): QuantityUnit {
  * - tül, fon: (genişlik × pile katsayısı + pay) / 100
  * - güneşlik: pile seçiliyse (genişlik × katsayı + pay) / 100; seçili değilse
  *   (genişlik + pay) / 100 (Teslim Revize A-h: pile isteğe bağlı, eski kayıtlar değişmez)
- * - rustik: uzunluk / 100 (pile ve pay yok; pay kumaş payıdır, Teslim Revize B-d)
+ * - rustik: uzunluk / 100 (pile ve pay yok; pay kumaş payıdır, Teslim Revize B-d). Uzunluk ELLE girilir,
+ *   boşsa öneri `null` (H3: pencere toplamından ön değer yok)
  * - stor, jaluzi, plise: genişlik × yükseklik / 10000
  *
- * Genişlik (rustikte uzunluk): tül, güneşlik ve rustikte `effectiveWidth`, fonda `effectiveFonWidth` (eşinden ön değer, G3), mekanikte katmanın
+ * Genişlik (rustikte uzunluk): tül ve güneşlikte `effectiveWidth`, rustikte katmanın kendi `width`i, fonda `effectiveFonWidth` (eşinden ön değer, G3), mekanikte katmanın
  * kendi `width`i. Girdilerden biri `null` ise (genişlik, pile, pay, yükseklik)
  * sonuç `null`. Pay `0` geçerlidir. Seçili pile türü arşivli olsa da bulunur
  * (F7: arşiv, kullanan katmanı bozmaz).
@@ -64,7 +65,7 @@ export function suggestedQuantity(
 }
 
 /** Önerilen miktarın neden `null` olduğu: ilk eksik girdi (modalın alt metni, §5e). */
-export type MissingReason = 'width' | 'pleat' | 'allowance' | 'height';
+export type MissingReason = 'width' | 'pleat' | 'allowance' | 'height' | 'length';
 
 /** Önerilen miktar hesaplanabiliyorsa `null`; değilse ilk eksik girdi. */
 export function suggestedQuantityMissing(
@@ -80,7 +81,7 @@ export function suggestedQuantityMissing(
     case 'plise':
       return layer.width === null ? 'width' : 'height';
     case 'rustik':
-      return 'width';
+      return 'length';
     case 'guneslik':
       return effectiveWidth(layer, win) === null ? 'width' : 'allowance';
     case 'tul':
@@ -94,8 +95,8 @@ export function suggestedQuantityMissing(
 }
 
 /**
- * Katmanın miktar girdileri aynı mı (Fiyat Düzeltme D2). Girdi: tül/güneşlik/rustik
- * `effectiveWidth`, fon `width`, mekanik `width` + `height`; tül/fon/güneşlik için ayrıca
+ * Katmanın miktar girdileri aynı mı (Fiyat Düzeltme D2). Girdi: tül/güneşlik
+ * `effectiveWidth`, rustik uzunluğun kendisi (`width`), fon `width`, mekanik `width` + `height`; tül/fon/güneşlik için ayrıca
  * pile türünün KİMLİĞİ. Pay ve pile katsayısı girdi değil, ayardır (F4).
  */
 function sameQuantityInputs(
@@ -225,6 +226,8 @@ export function missingReasonText(reason: MissingReason): string {
       return "Ayarlar'da pay girilmemiş";
     case 'height':
       return 'Yükseklik girilmemiş';
+    case 'length':
+      return 'Uzunluk girilmemiş';
   }
 }
 

@@ -22,6 +22,14 @@ function insert(db: Db, table: string, row: Record<string, SqlValue>): void {
 
 type LayerRow = Record<string, SqlValue>;
 
+/** Yalnız v11 migration'ı (sonraki sürümler uygulanmaz): v11'in kendi çıktısını sınamak için. */
+function migrateToV11(db: Db): void {
+  db.transaction(() => {
+    db.exec(MIGRATIONS[10]);
+    db.exec('PRAGMA user_version = 11');
+  });
+}
+
 function layers(db: Db): LayerRow[] {
   return db.all<LayerRow>('SELECT * FROM product_layers ORDER BY window_id, sort_index, id');
 }
@@ -199,7 +207,7 @@ describe('migration v11: product_layers yeniden kurulur (rustik ürünü, chain_
     seg('d2', 'wdel', 1, null, 1);
     fonWindow('wnone', 13); // parça yok
 
-    migrate(db);
+    migrateToV11(db);
 
     const quantityOf = (windowId: string) =>
       layers(db).find((row) => row.type === 'rustik' && row.window_id === windowId)!.quantity;
@@ -210,28 +218,16 @@ describe('migration v11: product_layers yeniden kurulur (rustik ürünü, chain_
     expect(quantityOf('wa')).toBeNull(); // eski senaryo penceresinde parça yok
   });
 
-  it('eşdeğerlik: yüklenen rustikte kayıtlı miktar = suggestedQuantity; kutu durumu "otomatik, önerilen = kayıtlı" (B1-b)', () => {
+  it('v11\'in rustik miktarı pencere toplamı / 100 idi; Teslim H3 (v12) ön değeri kaldırdı, tutarlı hâli migrationV12.test\'te', () => {
     jest.spyOn(console, 'warn').mockImplementation(() => {});
     const db = oldDb(10);
     insert(db, 'width_segments', { id: 'e1', window_id: 'wa', sort_index: 0, kind: 'wall', width: 60, updated_at: NOW });
     insert(db, 'width_segments', { id: 'e2', window_id: 'wa', sort_index: 1, kind: 'glass', width: 244, updated_at: NOW });
     insert(db, 'width_segments', { id: 'e3', window_id: 'wa', sort_index: 2, kind: 'wall', width: 60, updated_at: NOW });
-    migrate(db);
+    migrateToV11(db);
 
-    const win = loadAll(db).orders[0].rooms[0].windows.find((candidate) => candidate.id === 'wa')!;
-    const rustik = win.productLayers.find((layer) => layer.type === 'rustik')!;
-    const settings = defaultShopSettings();
-    const suggested = suggestedQuantity(rustik, win, [], settings);
-    expect(suggested).toBe(3.64);
-    expect(rustik.pricing.quantity).toBe(suggested);
-    expect(rustik.pricing.quantityManual).toBe(false);
-
-    const state = quantityBoxState(
-      rustik.pricing,
-      suggestedQuantityMissing(rustik, win, [], settings),
-      suggested,
-      quantityFormula(rustik, win, [], settings),
-    );
-    expect(state).toEqual({ showSuggestedTag: true, hint: '364 cm = 3,64 mt', showReset: false });
+    const rustik = layers(db).find((row) => row.type === 'rustik' && row.window_id === 'wa')!;
+    expect(rustik.quantity).toBe(3.64);
+    expect(rustik.quantity_manual).toBe(0);
   });
 });

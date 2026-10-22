@@ -61,11 +61,29 @@ describe('migration v12: rustik ataması tablosu ve quantity_unit (Teslim Revize
     expect(after).toHaveLength(before.length);
     for (const old of before) {
       const row = after.find((candidate) => candidate.id === old.id)!;
-      for (const column of Object.keys(old)) expect(row[column]).toStrictEqual(old[column]);
+      // Tek istisna H3: kilitsiz siparişte uzunluğu boş otomatik rustiğin miktarı NULL olur (aşağıdaki test).
+      for (const column of Object.keys(old)) {
+        if (old.id === 'a-rustik-auto' && column === 'quantity') continue;
+        expect(row[column]).toStrictEqual(old[column]);
+      }
       expect(row.quantity_unit).toBe(old.type === 'rustik' ? 'mt' : null);
     }
     expect(db.all('SELECT * FROM rustik_attachments')).toEqual([]);
     expect(db.all('PRAGMA foreign_key_check')).toEqual([]);
+  });
+
+  it('H3: uzunluğu boş otomatik rustiğin miktarı NULL olur; elle miktar, fiyat ve KİLİTLİ siparişin saklı miktarı olduğu gibi kalır', () => {
+    const db = v11Db();
+    migrate(db);
+    const byId = (id: string) => layers(db).find((row) => row.id === id)!;
+
+    expect(byId('a-rustik-auto')).toMatchObject({ quantity: null, quantity_manual: 0, unit_price: 450, fabric_id: 'f1', width: null });
+    expect(byId('a-rustik-manual')).toMatchObject({ quantity: 7.28, quantity_manual: 1, unit_price: 450 });
+    expect(byId('b-rustik')).toMatchObject({ quantity: 3.64, quantity_manual: 0, unit_price: 450 }); // kilitli
+    // Uzunluk türetilmiş değerle doldurulmaz (kural 1): width hâlâ NULL.
+    expect(layers(db).filter((row) => row.type === 'rustik').every((row) => row.width === null)).toBe(true);
+    // Tül/fon miktarlarına dokunulmaz.
+    expect(byId('a-tul')).toMatchObject({ quantity: 9.71, unit_price: 670 });
   });
 
   it('mevcut rustiklerin ataması boş yüklenir (tahmin edilmez)', () => {

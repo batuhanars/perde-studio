@@ -372,7 +372,8 @@ CREATE INDEX idx_product_layers_window ON product_layers(window_id);
  *   kime ait oldukları bilinmiyor, tahmin edilmez.
  * - `product_layers.quantity_unit` (`'mt' | 'adet'`, yalnız rustikte dolu). Mevcut
  *   rustikler `'mt'`; başka satırlara dokunulmaz, kilitli siparişlerin saklı miktarı
- *   da aynen kalır (hiçbir `quantity` yeniden yazılmaz).
+ *   da aynen kalır; kilitsiz siparişte yalnız uzunluğu boş otomatik rustiğin miktarı
+ *   NULL olur (H3, aşağıda), elle miktarlar ve fiyat değişmez.
  */
 const SCHEMA_V12 = `
 ALTER TABLE product_layers ADD COLUMN quantity_unit TEXT CHECK (quantity_unit IN ('mt', 'adet'));
@@ -386,6 +387,18 @@ CREATE TABLE rustik_attachments (
   deleted         INTEGER NOT NULL DEFAULT 0 CHECK (deleted IN (0, 1))
 );
 CREATE INDEX idx_rustik_attachments_rustik ON rustik_attachments(rustik_layer_id);
+
+-- H3: rustikte pencere toplamından ön değer kalktı. Uzunluğu boş, miktarı otomatik rustiğin saklı
+-- miktarı (v11'in pencere toplamı / 100'ü) artık hiçbir girdiden türemiyor: NULL olur. Elle girilmiş miktar
+-- ve fiyat değişmez. KİLİTLİ siparişe dokunulmaz (F1-8: kilitli siparişin saklı miktarı olduğu gibi kalır).
+UPDATE product_layers SET quantity = NULL
+WHERE type = 'rustik' AND quantity_manual = 0 AND width IS NULL AND quantity IS NOT NULL
+  AND window_id IN (
+    SELECT w.id FROM windows w
+    JOIN rooms r ON r.id = w.room_id
+    JOIN orders o ON o.id = r.order_id
+    WHERE o.locked_at IS NULL
+  );
 `;
 
 /**

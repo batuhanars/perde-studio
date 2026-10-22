@@ -357,11 +357,15 @@ describe('güneşlik (F8)', () => {
 describe('rustik ürünü (Teslim Revize B-d)', () => {
   const RUSTIK = { brand: 'Valens', model: 'Karaca', color: 'Antrasit', unit: 'mt' as const, unitPrice: 2850 };
 
-  it('eklenince miktar pencere toplamından önerilir (364 cm -> 3,64 mt); pile ve pay gerekmez', () => {
+  it('eklenince uzunluk boş, pencere toplamı ön değer değil: miktar null (H3); uzunluk girilince 364 cm -> 3,64 mt, pile ve pay gerekmez', () => {
     cat().setFabricAllowance(null);
     const wid = windowOfWidth(364);
     ms().addRustik(wid);
     expect(layerAt(0)).toMatchObject({ type: 'rustik', width: null });
+    expect(layerAt(0).pricing.quantity).toBeNull();
+    expect(layerAt(0).pricing.quantityManual).toBe(false);
+
+    ms().setProductSize(wid, layerAt(0).id, 'width', 364);
     expect(layerAt(0).pricing.quantity).toBeCloseTo(3.64, 10);
     expect(layerAt(0).pricing.quantityManual).toBe(false);
   });
@@ -391,9 +395,9 @@ describe('rustik ürünü (Teslim Revize B-d)', () => {
     ms().setSegmentWidth(wid, win().widthSegments[0].id, 400);
     expect(layerAt(0).pricing.quantity).toBe(5);
 
-    ms().setProductSize(wid, layerAt(0).id, 'width', null); // Sil -> yeniden pencereden
+    ms().setProductSize(wid, layerAt(0).id, 'width', null); // Sil -> boş, ön değer yok (H3)
     expect(layerAt(0).width).toBeNull();
-    expect(layerAt(0).pricing.quantity).toBeCloseTo(4, 10);
+    expect(layerAt(0).pricing.quantity).toBeNull();
   });
 
   it('çift tül (C4-a): ön değer yok; her biri kendi genişliği, pilesi ve fiyatıyla', () => {

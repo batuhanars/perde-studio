@@ -275,8 +275,8 @@ describe('rustik ve tül ölçüsü satırları (Teslim Revize B)', () => {
     { id: 'r1', sortIndex: 0, name: 'Salon', windows: [{ ...win('w1', 0, layers, [seg('a', 0, 'glass', 100), seg('b', 1, 'wall', 264)]), leftHeight: 250, rightHeight: 250 }] },
   ];
 
-  it('rustik satırı: etiket Rustik, genişlik sütunu uzunluk (pencere toplamı), yükseklik —, birim mt', () => {
-    const rustik: ProductLayer = { ...createRustik(), pricing: pricing(3.64, 2850, { fabricId: 'f1' }) };
+  it('rustik satırı: etiket Rustik, genişlik sütunu uzunluk (elle; pencere toplamı değil, H3), yükseklik —, birim mt', () => {
+    const rustik: ProductLayer = { ...createRustik(), width: 364, pricing: pricing(3.64, 2850, { fabricId: 'f1' }) };
     const quote = buildOrderDocument(build({ rooms: rooms([rustik]) }), 'quote');
     const line = quote.rooms[0].windows[0].lines[0];
     expect(line.label).toBe('Rustik · perde seçilmemiş');
