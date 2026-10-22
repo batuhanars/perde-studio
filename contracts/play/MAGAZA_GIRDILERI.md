@@ -74,7 +74,7 @@ Gerekçe: uygulamanın sunucusu yok, ağ isteği yok, analiz/çökme raporu SDK'
 - (Hayır seçilince şifreleme / silme soruları açılmaz.)
 - İzinler (`dumpsys` 2026-10-21): INTERNET, ACCESS_NETWORK_STATE, VIBRATE + kütüphane iç izni; kamera, mikrofon, depolama, konum yok. Logo ve yedek dosyası sistem seçicileriyle, izinsiz.
 
-**Faz 2'de değişir:** senkron + giriş gelince form yeniden doldurulur (hesap bilgisi, müşteri verisi sunucuda). O tur contract'ında madde olur.
+**Faz 2'de değişir:** senkron + giriş gelince form yeniden doldurulur (hesap bilgisi, müşteri verisi sunucuda). O tur contract'ında madde olur. Aynı turda **Uygulama erişimi** "bazı işlevler kısıtlı"ya döner: tablette kayıt yok (kayıt web'de), bu yüzden inceleme ekibine çalışan bir deneme hesabı (e-posta + parola, aboneliği aktif) verilir; verilmezse sürüm "erişilemedi" diye reddedilir.
 
 ## 6. Kapalı test
 - Kanal: **Kapalı test** (Alfa). Test kullanıcıları: e-posta listesi "Perde Studio testçileri" — sahibi + perdeci Gmail'i (+ 12 kişi koşulu sahibinin bildiği üzere).
