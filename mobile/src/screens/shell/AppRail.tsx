@@ -106,7 +106,7 @@ export function AppRail() {
       style={{ paddingBottom: withBottomInset(RAIL_BASE_PADDING, insetBottom) }}
       onLayout={(event: LayoutChangeEvent) => setRailWidth(event.nativeEvent.layout.width)}
     >
-      <View className="flex-row items-center gap-3">
+      <View className="flex-row items-start gap-3">
         <View
           className="items-center justify-center overflow-hidden rounded-[10px]"
           style={{ width: LOGO_SIZE, height: LOGO_SIZE, backgroundColor: isLogoDataUri(logo) ? LOGO_BACKGROUND : RAIL_WHITE.logoBackground }}
@@ -119,15 +119,24 @@ export function AppRail() {
             </AppText>
           )}
         </View>
-        {companyName === null ? (
-          <AppText variant="body" className="flex-1 font-sans-medium text-[13px]" style={{ color: RAIL_WHITE.role }} numberOfLines={1}>
-            {NO_COMPANY_TEXT}
-          </AppText>
-        ) : (
-          <AppText variant="body" className="flex-1 font-sans-bold text-[17px] text-white" numberOfLines={1}>
-            {companyName}
-          </AppText>
-        )}
+        {/* R5: ad en çok 2 satıra sarar, sığmazsa %80'e kadar küçülür, sonra kesilir. Kutu en az logo yuvası kadar yüksek ve ortalı: tek satır bugünkü gibi ortada, iki satır yuvayla üstten hizalı. */}
+        <View className="flex-1 justify-center" style={{ minHeight: LOGO_SIZE }}>
+          {companyName === null ? (
+            <AppText variant="body" className="font-sans-medium text-[13px]" style={{ color: RAIL_WHITE.role }} numberOfLines={1}>
+              {NO_COMPANY_TEXT}
+            </AppText>
+          ) : (
+            <AppText
+              variant="body"
+              className="font-sans-bold text-[17px] text-white"
+              numberOfLines={2}
+              adjustsFontSizeToFit
+              minimumFontScale={0.8}
+            >
+              {companyName}
+            </AppText>
+          )}
+        </View>
       </View>
 
       <View className="mt-6 gap-1.5">
