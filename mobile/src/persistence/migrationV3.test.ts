@@ -78,7 +78,7 @@ describe.each([1, 2] as const)('migration v3: v%i -> v3', (from) => {
 
     migrate(db);
 
-    expect(readUserVersion(db)).toBe(11);
+    expect(readUserVersion(db)).toBe(12);
     // v11: canlı fonun rüstiği ayrı bir satıra dönüşür (sona eklenir); eski üç satır aynı kalır.
     const afterAll = layers(db);
     expect(afterAll).toHaveLength(4);

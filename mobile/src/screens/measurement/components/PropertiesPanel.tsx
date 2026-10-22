@@ -12,6 +12,7 @@ import { initialSegmentsOpen, nextSegmentsOpen } from './panelSections';
 import { GlassPicker } from './GlassPicker';
 import { ProductPicker } from './ProductPicker';
 import { ProductsSection } from './ProductsSection';
+import { RustikAttachmentsPicker } from './RustikAttachmentsPicker';
 import { PricingModal } from './PricingModal';
 import { PropertiesPanelHeader } from './PropertiesPanelHeader';
 import { WidthSegmentsSection } from './WidthSegmentsSection';
@@ -47,6 +48,7 @@ export function PropertiesPanel() {
   const addTul = useMeasurementStore((state) => state.addTul);
   const addGuneslik = useMeasurementStore((state) => state.addGuneslik);
   const addRustik = useMeasurementStore((state) => state.addRustik);
+  const setRustikAttachments = useMeasurementStore((state) => state.setRustikAttachments);
   const addFon = useMeasurementStore((state) => state.addFon);
   const addFonPair = useMeasurementStore((state) => state.addFonPair);
   const addMechanical = useMeasurementStore((state) => state.addMechanical);
@@ -63,6 +65,8 @@ export function PropertiesPanel() {
   const [pickerOpen, setPickerOpen] = useState(false);
   // "Kumaş ve Fiyat" penceresi (§5e): hangi katman; geçici UI durumu.
   const [pricingLayerId, setPricingLayerId] = useState<string | null>(null);
+  // Rustiğin "Perdeler" penceresi (H2/5): hangi rustik; geçici UI durumu.
+  const [attachmentsLayerId, setAttachmentsLayerId] = useState<string | null>(null);
   // "Camı Değiştir" penceresi (§3i-E2): hangi pencerenin hangi mekaniği; geçici UI durumu.
   const [glassPickerFor, setGlassPickerFor] = useState<{ windowId: string; layerId: string } | null>(null);
   // Panelden açılan ürün ölçüsü tuş takımı (§3g-2/1): tuvaldeki pencere/parça
@@ -181,6 +185,7 @@ export function PropertiesPanel() {
           onRemoveLayer={(layerId) => removeProductLayer(selectedWindow.id, layerId)}
           onSetChainSide={(layerId, side) => setLayerChainSide(selectedWindow.id, layerId, side)}
           onOpenPricing={setPricingLayerId}
+          onEditAttachments={setAttachmentsLayerId}
         />
         </View>
 
@@ -192,13 +197,23 @@ export function PropertiesPanel() {
           onClose={() => setPricingLayerId(null)}
         />
 
+        <RustikAttachmentsPicker
+          rustikId={attachmentsLayerId}
+          layers={selectedWindow.productLayers}
+          onConfirm={(ids) => {
+            if (attachmentsLayerId !== null) setRustikAttachments(selectedWindow.id, attachmentsLayerId, ids);
+            setAttachmentsLayerId(null);
+          }}
+          onClose={() => setAttachmentsLayerId(null)}
+        />
+
         <ProductPicker
           visible={pickerOpen}
           win={selectedWindow}
           onClose={() => setPickerOpen(false)}
           onAddTul={() => addTul(selectedWindow.id)}
           onAddGuneslik={() => addGuneslik(selectedWindow.id)}
-          onAddRustik={() => addRustik(selectedWindow.id)}
+          onAddRustik={(ids) => addRustik(selectedWindow.id, ids)}
           onAddFon={(side) => addFon(selectedWindow.id, side)}
           onAddFonPair={() => addFonPair(selectedWindow.id)}
           onAddMechanical={(type) => addMechanical(selectedWindow.id, type)}

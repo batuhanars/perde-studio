@@ -115,7 +115,7 @@ function buildTree(): void {
   ms().setWindowHeight(w1, 'left', 210); // sağ yükseklik NULL kalır
   ms().addTul(w1);
   ms().addFon(w1, 'left');
-  ms().addRustik(w1);
+  ms().addRustik(w1, lastWindow().productLayers.map((layer) => layer.id)); // tül ve fon asılı (H2): yedek ataması da taşır
   ms().addMechanical(w1, 'stor');
   ms().addMechanical(w1, 'jaluzi');
   ms().setNote(w1, { kind: 'window' }, 'tavan eğimli');
@@ -338,14 +338,14 @@ describe('migration v2 (v4e kadar çıkar)', () => {
 
     migrate(db);
 
-    expect(readUserVersion(db)).toBe(11);
-    expect(CURRENT_SCHEMA_VERSION).toBe(11);
+    expect(readUserVersion(db)).toBe(12);
+    expect(CURRENT_SCHEMA_VERSION).toBe(12);
     expect(db.all('SELECT id FROM customers')).toHaveLength(1);
     expect(db.all('SELECT key FROM app_meta')).toEqual([]);
 
     writeLastBackupAt(db, T0);
     migrate(db);
-    expect(readUserVersion(db)).toBe(11);
+    expect(readUserVersion(db)).toBe(12);
     expect(readLastBackupAt(db)).toBe(T0);
     expect(db.all('SELECT id FROM customers')).toHaveLength(1);
   });

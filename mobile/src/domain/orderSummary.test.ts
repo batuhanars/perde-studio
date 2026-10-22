@@ -392,9 +392,9 @@ describe('çift tül ve rustik (Teslim Revize B)', () => {
     expect(orderMoney(order({ rooms })).listTotal).toBe(350);
   });
 
-  it('rustik satırı: etiket Rustik, birim mt, tutar miktar × birim fiyat', () => {
+  it('rustik satırı: etiket Rustik · perde seçilmemiş, birim mt, tutar miktar × birim fiyat', () => {
     const rustik: ProductLayer = { ...createRustik(), pricing: priced(7, 2850) };
     const groups = orderSummaryRows(order({ rooms: [room('r1', 'Salon', [win('w1', [rustik])])] }), [], []);
-    expect(groups[0].rows[0]).toMatchObject({ label: 'Rustik', layerType: 'rustik', unit: 'mt', total: 19950 });
+    expect(groups[0].rows[0]).toMatchObject({ label: 'Rustik · perde seçilmemiş', layerType: 'rustik', unit: 'mt', total: 19950 });
   });
 });

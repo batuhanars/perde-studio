@@ -279,7 +279,7 @@ describe('rustik ve tül ölçüsü satırları (Teslim Revize B)', () => {
     const rustik: ProductLayer = { ...createRustik(), pricing: pricing(3.64, 2850, { fabricId: 'f1' }) };
     const quote = buildOrderDocument(build({ rooms: rooms([rustik]) }), 'quote');
     const line = quote.rooms[0].windows[0].lines[0];
-    expect(line.label).toBe('Rustik');
+    expect(line.label).toBe('Rustik · perde seçilmemiş');
     expect(line.width).toEqual({ text: '364', missing: false });
     expect(line.height).toEqual({ text: '—', missing: false });
     expect(line.quantity).toBe('3,64 mt');

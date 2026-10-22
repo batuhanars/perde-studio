@@ -22,6 +22,7 @@ const COPY_ORDER: readonly TableName[] = [
   'windows',
   'width_segments',
   'product_layers',
+  'rustik_attachments',
 ];
 
 /**

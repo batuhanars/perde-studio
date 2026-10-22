@@ -76,7 +76,7 @@ describe('migrate', () => {
     migrate(db);
 
     expect(userVersion(db)).toBe(MIGRATIONS.length);
-    expect(userVersion(db)).toBe(11);
+    expect(userVersion(db)).toBe(12);
     expect(tableNames(db)).toEqual([
       'app_meta',
       'contract_clauses',
@@ -88,6 +88,7 @@ describe('migrate', () => {
       'pleat_types',
       'product_layers',
       'rooms',
+      'rustik_attachments',
       'shop_settings',
       'width_segments',
       'windows',
@@ -100,7 +101,7 @@ describe('migrate', () => {
 
     expect(() => migrate(db)).not.toThrow();
 
-    expect(userVersion(db)).toBe(11);
+    expect(userVersion(db)).toBe(12);
     expect(db.all('SELECT id FROM customers')).toHaveLength(1);
   });
 

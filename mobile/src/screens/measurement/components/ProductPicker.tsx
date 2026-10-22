@@ -3,10 +3,11 @@ import { Modal, Pressable, useWindowDimensions, View } from 'react-native';
 
 import { AppText } from '../../../components/ui/AppText';
 import { MaterialIcons } from '../../../components/ui/Icon';
-import { availableFonSides, emptyGlassIds, hasRustikLayer, PRODUCT_TYPES } from '../../../domain/product';
+import { availableFonSides, canAddRustik, emptyGlassIds, PRODUCT_TYPES } from '../../../domain/product';
 import type { CurtainSide, MechanicalProductType, ProductType, Window } from '../../../domain/types';
 import { clampWidth, LAYOUT, TOUCH } from '../../../theme/layout';
 import { countGlasses, isMechanicalType } from '../../../theme/mechanicalRows';
+import { RustikAttachmentsContent } from './RustikAttachmentsContent';
 import { ToggleSwitch } from './ToggleSwitch';
 
 interface ProductPickerProps {
@@ -15,7 +16,8 @@ interface ProductPickerProps {
   onClose: () => void;
   onAddTul: () => void;
   onAddGuneslik: () => void;
-  onAddRustik: () => void;
+  /** "Rustik · Perdeler" adımından (H2/4): seçilen tül/fon idleriyle tek eylem. */
+  onAddRustik: (attachedLayerIds: string[]) => void;
   onAddFon: (side: CurtainSide) => void;
   /** "Sol + Sağ" (Teslim G2): iki fon tek eylemle. */
   onAddFonPair: () => void;
@@ -33,13 +35,13 @@ const SIDE_LABELS: Record<CurtainSide, string> = { left: 'Sol', right: 'Sağ' };
  * | Seçim | Davranış |
  * |---|---|
  * | Tül | Pencere başına sınır yok, her seferinde eklenir (B-b). |
- * | Rustik | Pencerede rustik varsa pasif; yoksa ekler (B-d). |
+ * | Rustik | Önce "Rustik · Perdeler": penceredeki tül/fonlardan çoklu seçim, Ekle en az bir seçimle etkin (H2/4). Atanabilir tül/fon yoksa pasif. |
  * | Güneşlik | Pencere başına sınır yok, doğrudan eklenir (Fiyat contract F8). |
  * | Fon | Önce Sol / Sağ / Sol + Sağ sorulur (ikisi birden yalnız iki taraf da boşken). Dolu taraf pasif, iki taraf da doluysa "Fon" pasif. |
  * | Stor / Jaluzi / Plise | Doğrudan sona eklenir. |
  *
  * Pasiflik yalnız arayüzün kolaylığı: kural store'da da korunuyor (dolu
- * tarafa ya da ikinci rüstiğe çağrı sessizce yok sayılır). Ekleme sonrası
+ * tarafa çağrı sessizce yok sayılır; rustikte başka rustikteki perde düşer). Ekleme sonrası
  * pencere kapanır; tasarımın kumaş/miktar/fiyat adımları Faz 0 dışı.
  */
 export function ProductPicker({
@@ -57,10 +59,11 @@ export function ProductPicker({
   const { width: screenWidth } = useWindowDimensions();
   const pickerWidth = clampWidth(screenWidth, LAYOUT.templatePicker);
   const [choosingFonSide, setChoosingFonSide] = useState(false);
+  const [choosingRustik, setChoosingRustik] = useState(false);
   const [allEmptyGlasses, setAllEmptyGlasses] = useState(false);
 
   const fonSides = availableFonSides(win.productLayers);
-  const rustikTaken = hasRustikLayer(win.productLayers);
+  const rustikAddable = canAddRustik(win.productLayers);
   // Anahtar yalnız 2+ camda görünür (§3j/3); hiçbir tür için boş cam yoksa pasif.
   const showBulkSwitch = countGlasses(win.widthSegments) >= 2;
   const mechanicalTypes: MechanicalProductType[] = ['stor', 'jaluzi', 'plise'];
@@ -69,13 +72,14 @@ export function ProductPicker({
 
   function handleClose() {
     setChoosingFonSide(false); // her açılış temiz başlasın
+    setChoosingRustik(false);
     setAllEmptyGlasses(false);
     onClose();
   }
 
   function isDisabled(type: ProductType): boolean {
     if (type === 'tul') return false; // pencere başına sınır yok (B-b)
-    if (type === 'rustik') return rustikTaken;
+    if (type === 'rustik') return !rustikAddable; // atanabilir tül/fon kalmadı (H2/3)
     if (type === 'fon') return fonSides.length === 0;
     if (type === 'guneslik') return false; // pencere başına sınır yok (F8)
     if (bulkOn && isMechanicalType(type)) return emptyGlassIds(win.widthSegments, win.productLayers, type).length === 0;
@@ -88,9 +92,12 @@ export function ProductPicker({
       setChoosingFonSide(true);
       return;
     }
+    if (type === 'rustik') {
+      setChoosingRustik(true);
+      return;
+    }
     if (type === 'tul') onAddTul();
     else if (type === 'guneslik') onAddGuneslik(); // pencere başına sınır yok (F8)
-    else if (type === 'rustik') onAddRustik();
     else if (bulkOn) onAddMechanicalToEmptyGlasses(type);
     else onAddMechanical(type);
     handleClose();
@@ -113,7 +120,7 @@ export function ProductPicker({
       <View className="flex-1 items-center justify-center bg-black/40">
         <View className="overflow-hidden rounded-[18px] bg-surface-raised" style={{ width: pickerWidth, maxHeight: '90%' }}>
           <View className="flex-row items-center justify-between border-b border-line bg-white p-5">
-            <AppText variant="title">{choosingFonSide ? 'Fon · Taraf' : 'Perde Ekle'}</AppText>
+            <AppText variant="title">{choosingFonSide ? 'Fon · Taraf' : choosingRustik ? 'Rustik · Perdeler' : 'Perde Ekle'}</AppText>
             <Pressable
               onPress={handleClose}
               accessibilityLabel="Kapat"
@@ -124,6 +131,18 @@ export function ProductPicker({
             </Pressable>
           </View>
 
+          {choosingRustik ? (
+            <RustikAttachmentsContent
+              layers={win.productLayers}
+              initialIds={[]}
+              confirmLabel="Ekle"
+              requireSelection
+              onConfirm={(ids) => {
+                onAddRustik(ids);
+                handleClose();
+              }}
+            />
+          ) : (
           <View className="flex-row flex-wrap gap-3 p-6">
             {!choosingFonSide && showBulkSwitch && (
               <Pressable
@@ -163,6 +182,7 @@ export function ProductPicker({
                 ))
             )}
           </View>
+          )}
         </View>
       </View>
     </Modal>

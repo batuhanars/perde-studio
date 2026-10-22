@@ -29,6 +29,8 @@ interface ProductsSectionProps {
   onSetChainSide: (layerId: string, side: CurtainSide | null) => void;
   /** Satırdaki fiyat satırına dokununca "Kumaş ve Fiyat" penceresi (§5e). */
   onOpenPricing: (layerId: string) => void;
+  /** Rustikte "Perdeler" düğmesi (H2/5). */
+  onEditAttachments: (layerId: string) => void;
 }
 
 /**
@@ -57,6 +59,7 @@ export function ProductsSection({
   onRemoveLayer,
   onSetChainSide,
   onOpenPricing,
+  onEditAttachments,
 }: ProductsSectionProps) {
   const readOnly = useReadOnly();
   const fabrics = useCatalogStore((state) => state.fabrics);
@@ -101,6 +104,7 @@ export function ProductsSection({
             pricing={pricingRowModel(layer, fabrics, pleatTypes)}
             onOpenPricing={() => onOpenPricing(layer.id)}
             onSetChainSide={(side) => onSetChainSide(layer.id, side)}
+            onEditAttachments={() => onEditAttachments(layer.id)}
           />
         ))}
     </View>

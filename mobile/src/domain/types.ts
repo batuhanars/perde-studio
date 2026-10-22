@@ -123,17 +123,23 @@ export interface GuneslikLayer extends LayerBase {
 }
 
 /**
- * Rustik (Teslim Revize B, B-d): perdenin değil pencerenin kornisi, tül de fon
- * da aynı rüstiğe asılır. Pencere başına en fazla bir. `width` = uzunluk (boşsa
- * geçerli uzunluk pencere toplamı, `effectiveWidth`); yükseklik yok. Ölçüsü
- * isteğe bağlı, eksik ölçü sayımına girmez. Fiyatı katalogdan metre fiyatıyla;
- * pile ve pay yok.
+ * Rustik (Teslim Revize B, B-d; H2): perdenin değil pencerenin kornisi, aynı
+ * penceredeki tül ve fonlardan bir ya da birkaçı ona asılır (`attachedLayerIds`).
+ * Bir perde en çok bir rustikte; pencerede birden çok rustik olabilir. `width` =
+ * uzunluk, ELLE girilir (H3: pencere toplamından ön değer yok); yükseklik yok.
+ * Ölçüsü isteğe bağlı, eksik ölçü sayımına girmez. Fiyatı katalogdan
+ * (metre ya da adet fiyatı); pile ve pay yok.
  */
 export interface RustikLayer extends LayerBase {
   id: string;
   type: 'rustik';
   /** Uzunluk (cm). */
   width: Measurement;
+  /**
+   * Asılı olduğu perdelerin (aynı penceredeki tül ve fon) idleri. Sıra anlamsız:
+   * etiket pencere sırasından okunur (`productLayerLabels`). Boş = "perde seçilmemiş".
+   */
+  attachedLayerIds: string[];
   pricing: Pricing;
   /** Perdecinin ölçüye düştüğü not (§3h); boşsa `null`, `""` saklanmaz. Eksik ölçü sayımına girmez. */
   note: string | null;

@@ -133,7 +133,7 @@ describe('siparişe dahil: belgeler', () => {
     const doc = buildOrderDocument(input(), 'quote');
     expect(doc.rooms.map((r) => r.name)).toEqual(['SALON']);
     expect(doc.rooms[0].windows[0].lines.map((l) => l.label)).toEqual(['Tül', 'Stor 1']);
-    expect(doc.informational?.map((l) => l.label)).toEqual(['Salon · Stor 2', 'Salon · Jaluzi 1', 'Mutfak · Rustik']);
+    expect(doc.informational?.map((l) => l.label)).toEqual(['Salon · Stor 2', 'Salon · Jaluzi 1', 'Mutfak · Rustik · perde seçilmemiş']);
     expect(doc.informational?.[0]).toMatchObject({ unitPrice: '500', total: '1.500 TL' });
     expect(doc.informational?.[2]).toMatchObject({ unitPrice: '2.850', total: '19.950 TL', quantity: '7,00 mt' });
     expect(doc.money.find((m) => m.tone === 'hero')?.value).toBe('1.700 TL');
@@ -161,7 +161,7 @@ describe('siparişe dahil: özet', () => {
     expect(groups[0].subtotal).toBe(1700);
 
     const rows = orderSummaryNotIncluded(order(), [], []);
-    expect(rows.map((r) => r.label)).toEqual(['Salon · Stor 2', 'Salon · Jaluzi 1', 'Mutfak · Rustik']);
+    expect(rows.map((r) => r.label)).toEqual(['Salon · Stor 2', 'Salon · Jaluzi 1', 'Mutfak · Rustik · perde seçilmemiş']);
     expect(rows.map((r) => r.total)).toEqual([1500, null, 19950]);
   });
 

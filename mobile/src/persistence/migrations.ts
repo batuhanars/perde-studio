@@ -365,11 +365,35 @@ CREATE INDEX idx_product_layers_window ON product_layers(window_id);
 `;
 
 /**
+ * v12 (Teslim Revize H, H2 + H4): rustik ataması ve birimi.
+ * - `rustik_attachments`: bir rustiğe asılan tül/fon. `id` = asılan katmanın kimliği
+ *   (bir perde en çok bir rustikte, H2/3; tek `id` sütunu diff/upsert düzenini korur).
+ *   Soft-delete sütunları diğer tablolar gibi. Mevcut rustiklerin ataması BOŞ:
+ *   kime ait oldukları bilinmiyor, tahmin edilmez.
+ * - `product_layers.quantity_unit` (`'mt' | 'adet'`, yalnız rustikte dolu). Mevcut
+ *   rustikler `'mt'`; başka satırlara dokunulmaz, kilitli siparişlerin saklı miktarı
+ *   da aynen kalır (hiçbir `quantity` yeniden yazılmaz).
+ */
+const SCHEMA_V12 = `
+ALTER TABLE product_layers ADD COLUMN quantity_unit TEXT CHECK (quantity_unit IN ('mt', 'adet'));
+UPDATE product_layers SET quantity_unit = 'mt' WHERE type = 'rustik';
+
+CREATE TABLE rustik_attachments (
+  id              TEXT PRIMARY KEY NOT NULL REFERENCES product_layers(id),
+  firm_id         TEXT,
+  rustik_layer_id TEXT NOT NULL REFERENCES product_layers(id),
+  updated_at      TEXT NOT NULL,
+  deleted         INTEGER NOT NULL DEFAULT 0 CHECK (deleted IN (0, 1))
+);
+CREATE INDEX idx_rustik_attachments_rustik ON rustik_attachments(rustik_layer_id);
+`;
+
+/**
  * `MIGRATIONS[i]`, `user_version = i` iken uygulanır; sonra `user_version`
  * `i + 1` olur (K9). Yayınlanmış bir migration bir daha düzenlenmez:
  * değişiklik yeni eleman olarak eklenir.
  */
-export const MIGRATIONS: readonly string[] = [SCHEMA_V1, SCHEMA_V2, SCHEMA_V3, SCHEMA_V4, SCHEMA_V5, SCHEMA_V6, SCHEMA_V7, SCHEMA_V8, SCHEMA_V9, SCHEMA_V10, SCHEMA_V11];
+export const MIGRATIONS: readonly string[] = [SCHEMA_V1, SCHEMA_V2, SCHEMA_V3, SCHEMA_V4, SCHEMA_V5, SCHEMA_V6, SCHEMA_V7, SCHEMA_V8, SCHEMA_V9, SCHEMA_V10, SCHEMA_V11, SCHEMA_V12];
 
 export const CURRENT_SCHEMA_VERSION = MIGRATIONS.length;
 

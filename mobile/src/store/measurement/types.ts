@@ -260,11 +260,17 @@ export interface MeasurementStore {
    */
   addGuneslik: (windowId: string) => void;
   /**
-   * Pencereye rustik ekler (Teslim Revize B-d): pencere başına en fazla bir.
-   * Zaten varsa SESSİZCE yok sayılır, geçmişe girmez. Uzunluk `null` doğar
-   * (ön değer pencere toplamı); miktar aynı adımda önerilenle yazılır.
+   * Pencereye rustik ekler ve verilen tül/fonlara asar (Teslim Revize H2): pencerede
+   * birden çok rustik olabilir; bir perde en çok bir rustikte. Penceredeki tül/fon
+   * olmayan ya da başka rustike atanmış idler SESSİZCE düşer. Uzunluk `null` doğar
+   * (elle girilir, H3). Tek mutate, tek geri alma adımı.
    */
-  addRustik: (windowId: string) => void;
+  addRustik: (windowId: string, attachedLayerIds?: readonly string[]) => void;
+  /**
+   * Rustiğin atandığı perdeleri değiştirir (H2/5): aynı doğrulama (yalnız bu
+   * penceredeki tül/fon, başka rustikte olmayan); aynı küme no-op, geçmişe girmez.
+   */
+  setRustikAttachments: (windowId: string, rustikId: string, attachedLayerIds: readonly string[]) => void;
   /**
    * Katmana kumaş bağlar (Fiyat contract F5): katalogdaki birim fiyat katmana
    * KOPYALANIR (katalog fiyatı sonradan değişirse katman değişmez) ve kumaşın

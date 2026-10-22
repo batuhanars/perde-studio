@@ -69,8 +69,8 @@ describe('migration v11: product_layers yeniden kurulur (rustik ürünü, chain_
 
     migrate(db);
 
-    expect(readUserVersion(db)).toBe(11);
-    expect(CURRENT_SCHEMA_VERSION).toBe(11);
+    expect(readUserVersion(db)).toBe(12);
+    expect(CURRENT_SCHEMA_VERSION).toBe(12);
     const after = layers(db);
     const rustiks = after.filter((row) => row.type === 'rustik');
     expect(rustiks).toHaveLength(1);
@@ -158,7 +158,7 @@ describe('migration v11: product_layers yeniden kurulur (rustik ürünü, chain_
     const db = oldDb(version);
     insert(db, 'app_meta', { key: 'snapshot_at', value: NOW });
     expect(inspectBackup(db)).toMatchObject({ ok: true, orderCount: 1 });
-    expect(readUserVersion(db)).toBe(11);
+    expect(readUserVersion(db)).toBe(12);
     const after = layers(db);
     expect(after.filter((row) => row.type === 'rustik')).toHaveLength(1);
     expect(after.find((row) => row.id === 'b-stor')).toMatchObject({ unit_price: 1000, quantity: 1.5, segment_id: 'sb', included: 1, chain_side: null });

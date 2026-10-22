@@ -61,6 +61,8 @@ interface ProductRowProps {
   onOpenPricing: () => void;
   /** Mekanikte zincir yönü seçimi (B-f); seçili olana tekrar dokunmak `null` yazar. Mekanik değilse kullanılmaz. */
   onSetChainSide: (side: CurtainSide | null) => void;
+  /** Rustikte "Perdeler" düğmesi (H2/5): atandığı tül/fonları değiştirir. Rustik değilse kullanılmaz. */
+  onEditAttachments: () => void;
 }
 
 /**
@@ -72,7 +74,7 @@ interface ProductRowProps {
  * girilmemişse pencereden gelen değer soluk görünür. Rustikte
  * tek çip, etiketi `Uzunluk` (B-d).
  */
-export function ProductRow({ layer, label, editingAxis, onSelectSize, sizes, onOpenNote, positionText, onChangeGlass, onRemove, pricing, onOpenPricing, onSetChainSide }: ProductRowProps) {
+export function ProductRow({ layer, label, editingAxis, onSelectSize, sizes, onOpenNote, positionText, onChangeGlass, onRemove, pricing, onOpenPricing, onSetChainSide, onEditAttachments }: ProductRowProps) {
   // `measureInWindow` çipin KENDİ ekran konumunu verir; tuş takımı oradan konumlanır.
   // Tülün ölçüsü isteğe bağlı: boşken kehribar değil nötr (§3g-4/1).
   const readOnly = useReadOnly();
@@ -179,6 +181,20 @@ export function ProductRow({ layer, label, editingAxis, onSelectSize, sizes, onO
         )}
       </View>
 
+
+      {/* Rustiğin asıldığı perdeler (H2/5); kilitli siparişte salt okunur (düğme çizilmez). */}
+      {layer.type === 'rustik' && !readOnly && (
+        <Pressable
+          onPress={onEditAttachments}
+          accessibilityLabel={`${label}, perdeler`}
+          className="items-center justify-center rounded-[10px] border border-line-soft bg-surface-alt"
+          style={{ minHeight: TOUCH.rowMin - 4 }}
+        >
+          <AppText variant="body" className="font-sans-bold text-[14px] text-text-secondary">
+            Perdeler
+          </AppText>
+        </Pressable>
+      )}
 
       {/* Zincir yönü (B-f): isteğe bağlı, eksik ölçü sayılmaz. Dar satırda sarar (flex-wrap). */}
       {isMechanicalLayer(layer) && (

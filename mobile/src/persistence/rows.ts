@@ -41,6 +41,7 @@ export type TableName =
   | 'windows'
   | 'width_segments'
   | 'product_layers'
+  | 'rustik_attachments'
   | 'fabrics'
   | 'pleat_types'
   | 'contract_clauses'
@@ -125,6 +126,17 @@ export interface ProductLayerRow {
   unit_price: number | null;
   chain_side: CurtainSide | null;
   included: 0 | 1;
+  /** Miktar birimi: yalnız rustikte (`'mt' | 'adet'`), diğerlerinde `NULL` (H4). */
+  quantity_unit: 'mt' | 'adet' | null;
+}
+
+/**
+ * Rustiğe atanmış perde (v12, H2). `id` = atanan tül/fonun kimliği: bir perde en çok
+ * bir rustikte olduğundan doğal anahtar bu (tek `id` sütunlu diff/upsert düzeni korunur).
+ */
+export interface RustikAttachmentRow {
+  id: string;
+  rustik_layer_id: string;
 }
 
 export interface FabricRow {
@@ -185,6 +197,7 @@ export interface TableRowMap {
   windows: WindowRow;
   width_segments: WidthSegmentRow;
   product_layers: ProductLayerRow;
+  rustik_attachments: RustikAttachmentRow;
   fabrics: FabricRow;
   pleat_types: PleatTypeRow;
   contract_clauses: ContractClauseRow;
@@ -244,7 +257,9 @@ export const TABLE_COLUMNS: { [T in TableName]: readonly (keyof TableRowMap[T] &
     'unit_price',
     'chain_side',
     'included',
+    'quantity_unit',
   ],
+  rustik_attachments: ['id', 'rustik_layer_id'],
   fabrics: [
     'id',
     'brand',
@@ -351,6 +366,14 @@ export function segmentToRow(segment: WidthSegment, windowId: string): WidthSegm
   };
 }
 
+/** Rustiğin her atanan perdesi için bir satır (v12); rustik olmayan katman satır üretmez. */
+export function rustikAttachmentRows(layer: ProductLayer): TableRowEntry[] {
+  if (layer.type !== 'rustik') return [];
+  return layer.attachedLayerIds.map(
+    (id): TableRowEntry => ({ table: 'rustik_attachments', id, row: { id, rustik_layer_id: layer.id } })
+  );
+}
+
 /** `sortIndex` domain'de yok: `productLayers` dizisindeki indeks (§3a). */
 export function layerToRow(layer: ProductLayer, windowId: string, sortIndex: number): ProductLayerRow {
   const base = {
@@ -368,6 +391,7 @@ export function layerToRow(layer: ProductLayer, windowId: string, sortIndex: num
     quantity_manual: layer.pricing.quantityManual ? (1 as const) : (0 as const),
     unit_price: layer.pricing.unitPrice,
     included: layer.included ? (1 as const) : (0 as const),
+    quantity_unit: layer.type === 'rustik' ? ('mt' as const) : null,
   };
   switch (layer.type) {
     case 'tul':
@@ -437,6 +461,8 @@ export function flattenRoom(room: Room, orderId: string, into: TableRowEntry[]):
     win.productLayers.forEach((layer, index) => {
       into.push({ table: 'product_layers', id: layer.id, row: layerToRow(layer, win.id, index) });
     });
+    // Atamalar bütün katman satırlarından sonra (FK); `diff` zaten tablo sırasıyla yazar.
+    for (const layer of win.productLayers) into.push(...rustikAttachmentRows(layer));
   }
 }
 
@@ -503,7 +529,7 @@ export function rowToSettings(row: ShopSettingsRow): ShopSettings {
   };
 }
 
-export function rowToLayer(row: ProductLayerRow): ProductLayer {
+export function rowToLayer(row: ProductLayerRow, attachedLayerIds: readonly string[] = []): ProductLayer {
   const included = row.included === 1;
   const pricing: Pricing = {
     fabricId: row.fabric_id,
@@ -538,7 +564,15 @@ export function rowToLayer(row: ProductLayerRow): ProductLayer {
       return layer;
     }
     case 'rustik': {
-      const layer: RustikLayer = { id: row.id, type: 'rustik', width: row.width, pricing, note: row.note, included };
+      const layer: RustikLayer = {
+        id: row.id,
+        type: 'rustik',
+        width: row.width,
+        attachedLayerIds: [...attachedLayerIds],
+        pricing,
+        note: row.note,
+        included,
+      };
       return layer;
     }
     case 'fon': {

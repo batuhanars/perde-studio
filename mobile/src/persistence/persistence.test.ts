@@ -124,7 +124,7 @@ describe('satır <-> domain gidiş-dönüşü', () => {
     const rows = db.all<{ id: string; side: string }>('SELECT id, side FROM product_layers ORDER BY sort_index');
     expect(rows.map((row) => row.side)).toEqual(['left', 'right']);
 
-    const rustik: ProductLayer = { id: 'p3', type: 'rustik', included: false, pricing: emptyPricing(), width: 364, note: null };
+    const rustik: ProductLayer = { id: 'p3', type: 'rustik', included: false, attachedLayerIds: [], pricing: emptyPricing(), width: 364, note: null };
     const stor: ProductLayer = { id: 'p4', type: 'stor', included: false, chainSide: 'right', pricing: emptyPricing(), width: 90, height: 150, note: null, segmentId: null };
     const second = {
       ...CATALOG,
@@ -138,6 +138,53 @@ describe('satır <-> domain gidiş-dönüşü', () => {
       { id: 'p3', type: 'rustik', height: null, chain_side: null, included: 0 },
       { id: 'p4', type: 'stor', height: 150, chain_side: 'right', included: 0 },
     ]);
+  });
+
+  it('rustik ataması kalıcı: gidiş-dönüş, başka rustike taşıma, ataması düşme ve rustik silme', () => {
+    const left: ProductLayer = { id: 'p1', type: 'fon', included: true, pricing: emptyPricing(), side: 'left', width: null, height: null, note: null };
+    const right: ProductLayer = { id: 'p2', type: 'fon', included: true, pricing: emptyPricing(), side: 'right', width: null, height: null, note: null };
+    const rustikA: ProductLayer = { id: 'p3', type: 'rustik', included: true, attachedLayerIds: ['p1', 'p2'], pricing: emptyPricing(), width: 364, note: null };
+    const rustikB: ProductLayer = { id: 'p4', type: 'rustik', included: true, attachedLayerIds: [], pricing: emptyPricing(), width: null, note: null };
+    const stateOf = (layers: ProductLayer[]) => ({
+      ...CATALOG,
+      customers: [makeCustomer()],
+      orders: [makeOrder([makeRoom('r1', 0, [makeWindow('w1', 0, layers)])])],
+    });
+
+    const db = freshDb();
+    const persister = createPersister(db, { customers: [], orders: [], ...CATALOG }, () => T0);
+    const first = stateOf([left, right, rustikA, rustikB]);
+    persister.flush(first);
+    expect(loadAll(db)).toStrictEqual(first);
+    expect(db.all('SELECT id, rustik_layer_id FROM rustik_attachments ORDER BY id')).toEqual([
+      { id: 'p1', rustik_layer_id: 'p3' },
+      { id: 'p2', rustik_layer_id: 'p3' },
+    ]);
+
+    // p2 ikinci rustike taşınır (aynı satır güncellenir), p1 kalır.
+    const moved = stateOf([left, right, { ...rustikA, attachedLayerIds: ['p1'] }, { ...rustikB, attachedLayerIds: ['p2'] }]);
+    persister.flush(moved);
+    expect(loadAll(db)).toStrictEqual(moved);
+    expect(db.all('SELECT id, rustik_layer_id FROM rustik_attachments WHERE deleted = 0 ORDER BY id')).toEqual([
+      { id: 'p1', rustik_layer_id: 'p3' },
+      { id: 'p2', rustik_layer_id: 'p4' },
+    ]);
+
+    // p1 silinir, rustik kalır: atama tombstone olur, rustikte boş döner.
+    const dropped = stateOf([right, { ...rustikA, attachedLayerIds: [] }, { ...rustikB, attachedLayerIds: ['p2'] }]);
+    persister.flush(dropped);
+    expect(loadAll(db)).toStrictEqual(dropped);
+    expect(db.all("SELECT id FROM rustik_attachments WHERE deleted = 1")).toEqual([{ id: 'p1' }]);
+
+    // Geri al: p1 ve ataması dirilir.
+    persister.flush(moved);
+    expect(loadAll(db)).toStrictEqual(moved);
+
+    // Rustik silinince ataması da gider.
+    const removed = stateOf([left, right, { ...rustikA, attachedLayerIds: ['p1'] }]);
+    persister.flush(removed);
+    expect(loadAll(db)).toStrictEqual(removed);
+    expect(db.all("SELECT id FROM rustik_attachments WHERE deleted = 0")).toEqual([{ id: 'p1' }]);
   });
 
   it('mekanik: camlı (segment_id dolu) ve camsız (segmentId null)', () => {

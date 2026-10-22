@@ -1,6 +1,7 @@
 import {
   availableFonSides,
   createFon,
+  createGuneslik,
   createMechanical,
   createTul,
   glassOrdinal,
@@ -10,7 +11,11 @@ import {
   attachMechanicalsToFirstGlass,
   emptyGlassIds,
   hasGlass,
-  hasRustikLayer,
+  canAddRustik,
+  detachFromRustiks,
+  rustikAssignedIds,
+  rustikChoices,
+  RUSTIK_UNASSIGNED_LABEL,
   isIncluded,
   effectiveTulHeight,
   productSizeChips,
@@ -87,11 +92,65 @@ describe('availableFonSides (§2a/3)', () => {
   });
 });
 
-describe('hasRustikLayer / isIncluded (B-d, B-g)', () => {
-  it('rustik ürünü varsa true', () => {
-    expect(hasRustikLayer([createTul(), createRustik()])).toBe(true);
-    expect(hasRustikLayer([createTul(), createFon('left')])).toBe(false);
+describe('rustik ataması (Teslim Revize H2)', () => {
+  it('etiket atandığı perdeleri taşır, pencere sırasıyla (atama sırası değil)', () => {
+    const tul = createTul();
+    const left = createFon('left');
+    const right = createFon('right');
+    expect(productLayerLabels([tul, left, right, createRustik([right.id, left.id])])).toEqual([
+      'Tül',
+      'Sol Fon',
+      'Sağ Fon',
+      'Rustik · Sol Fon + Sağ Fon',
+    ]);
+    expect(productLayerLabels([tul, left, createRustik([tul.id])])[2]).toBe('Rustik · Tül');
+    const tul2 = createTul();
+    expect(productLayerLabels([tul, tul2, createRustik([tul2.id])])[2]).toBe('Rustik · Tül 2');
   });
+
+  it('ataması boş rustik "perde seçilmemiş" görünür; bilinmeyen id sayılmaz', () => {
+    expect(productLayerLabels([createTul(), createRustik()])[1]).toBe('Rustik · perde seçilmemiş');
+    expect(RUSTIK_UNASSIGNED_LABEL).toBe('Rustik · perde seçilmemiş');
+    expect(productLayerLabels([createRustik(['yok'])])[0]).toBe(RUSTIK_UNASSIGNED_LABEL);
+  });
+
+  it('bir perde en çok bir rustikte: seçicide başka rustikteki pasif, kendi rustiğinin seçimi pasif değil', () => {
+    const left = createFon('left');
+    const right = createFon('right');
+    const tul = createTul();
+    const first = createRustik([left.id]);
+    const layers = [tul, left, right, first];
+    expect(rustikAssignedIds(layers)).toEqual(new Set([left.id]));
+    expect(rustikChoices(layers).map((choice) => [choice.label, choice.taken])).toEqual([
+      ['Tül', false],
+      ['Sol Fon', true],
+      ['Sağ Fon', false],
+    ]);
+    expect(rustikChoices(layers, first.id).find((choice) => choice.layer.id === left.id)?.taken).toBe(false);
+  });
+
+  it('atanabilir (başka rustikte olmayan) tül/fon yoksa rustik eklenemez; güneşlik ve mekanik listede yok', () => {
+    expect(canAddRustik([])).toBe(false);
+    expect(canAddRustik([createGuneslik(), createMechanical('stor')])).toBe(false);
+    const tul = createTul();
+    expect(canAddRustik([tul])).toBe(true);
+    expect(canAddRustik([tul, createRustik([tul.id])])).toBe(false);
+    expect(rustikChoices([createGuneslik(), createTul(), createMechanical('plise')])).toHaveLength(1);
+  });
+
+  it('detachFromRustiks: silinen perde atamadan düşer, rustik kalır; düşecek yoksa aynı dizi', () => {
+    const left = createFon('left');
+    const right = createFon('right');
+    const rustik = createRustik([left.id, right.id]);
+    const layers = [left, right, rustik];
+    const next = detachFromRustiks(layers, right.id);
+    expect(next).toHaveLength(3);
+    expect((next[2] as typeof rustik).attachedLayerIds).toEqual([left.id]);
+    expect(detachFromRustiks(layers, 'başka')).toBe(layers);
+  });
+});
+
+describe('isIncluded (B-g)', () => {
 
   it('isIncluded included alanını okur', () => {
     expect(isIncluded(createTul())).toBe(true);
@@ -183,9 +242,9 @@ describe('productLayerLabels (§3f)', () => {
     ]);
   });
 
-  it('tül güneşlikle aynı kural: tekse Tül, birden çoksa Tül 1 / Tül 2 (B-b); rustik tek etiket', () => {
-    expect(productLayerLabels([createTul(), createTul(), createRustik()])).toEqual(['Tül 1', 'Tül 2', 'Rustik']);
-    expect(productLayerLabels([createTul(), createRustik()])).toEqual(['Tül', 'Rustik']);
+  it('tül güneşlikle aynı kural: tekse Tül, birden çoksa Tül 1 / Tül 2 (B-b); rustik etiketi atamadan (H2)', () => {
+    expect(productLayerLabels([createTul(), createTul(), createRustik()])).toEqual(['Tül 1', 'Tül 2', 'Rustik · perde seçilmemiş']);
+    expect(productLayerLabels([createTul(), createRustik()])).toEqual(['Tül', 'Rustik · perde seçilmemiş']);
   });
 
   it('boş liste boş döner', () => {

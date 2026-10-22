@@ -996,27 +996,100 @@ describe('measurementStore', () => {
     expect(useMeasurementStore.getState().rooms[0].windows[0].productLayers[1]).toMatchObject({ width: null, height: 240 });
   });
 
-  it('addRustik: pencere başına tek (ikincisi sessizce yok sayılır, geçmişe girmez), geri alınır (B-d)', () => {
-    const { addTul, addRoom, addWindow, addFon, addRustik, undo } = useMeasurementStore.getState();
+  describe('rustik ataması (Teslim Revize H2)', () => {
+    function setup() {
+      const store = useMeasurementStore.getState();
+      const roomId = store.addRoom()!;
+      store.addWindow(BASE_BOX_DP);
+      const winId = useMeasurementStore.getState().rooms[0].windows[0].id;
+      store.addTul(winId);
+      store.addFonPair(winId);
+      const layersOf = () => useMeasurementStore.getState().rooms[0].windows[0].productLayers;
+      const [tul, left, right] = layersOf();
+      const labelsOf = () => productLayerLabels(layersOf());
+      return { roomId, winId, layersOf, labelsOf, tul, left, right };
+    }
 
-    const roomId = addRoom()!;
-    addWindow(BASE_BOX_DP);
-    const winId = useMeasurementStore.getState().rooms[0].windows[0].id;
-    addTul(winId);
-    addFon(winId, 'left');
+    it('çoklu seçim tek adımda eklenir, etiket atandığı perdeleri taşır, geri alınır', () => {
+      const { roomId, winId, layersOf, labelsOf, left, right } = setup();
+      const depth = useMeasurementStore.getState().historyByRoom[roomId].past.length;
 
-    addRustik(winId);
-    const layersOf = () => useMeasurementStore.getState().rooms[0].windows[0].productLayers;
-    expect(layersOf().map((layer) => layer.type)).toEqual(['tul', 'fon', 'rustik']);
-    expect(layersOf()[2]).toMatchObject({ width: null, included: true });
-    const depth = useMeasurementStore.getState().historyByRoom[roomId].past.length;
+      useMeasurementStore.getState().addRustik(winId, [right.id, left.id]);
 
-    addRustik(winId);
-    expect(layersOf()).toHaveLength(3);
-    expect(useMeasurementStore.getState().historyByRoom[roomId].past.length).toBe(depth);
+      expect(layersOf().map((layer) => layer.type)).toEqual(['tul', 'fon', 'fon', 'rustik']);
+      expect(layersOf()[3]).toMatchObject({ width: null, included: true, attachedLayerIds: [left.id, right.id] });
+      expect(labelsOf()[3]).toBe('Rustik · Sol Fon + Sağ Fon');
+      expect(useMeasurementStore.getState().historyByRoom[roomId].past.length).toBe(depth + 1);
 
-    undo();
-    expect(layersOf().map((layer) => layer.type)).toEqual(['tul', 'fon']);
+      useMeasurementStore.getState().undo();
+      expect(layersOf().map((layer) => layer.type)).toEqual(['tul', 'fon', 'fon']);
+    });
+
+    it('pencerede birden çok rustik olabilir; bir perde en çok bir rustikte (başka rustikteki sessizce düşer)', () => {
+      const { winId, layersOf, labelsOf, tul, left, right } = setup();
+      const { addRustik } = useMeasurementStore.getState();
+
+      addRustik(winId, [left.id, right.id]);
+      addRustik(winId, [tul.id, left.id]); // left zaten ilk rustikte
+
+      const rustiks = layersOf().filter((layer) => layer.type === 'rustik');
+      expect(rustiks).toHaveLength(2);
+      expect(rustiks[1]).toMatchObject({ attachedLayerIds: [tul.id] });
+      expect(labelsOf().slice(3)).toEqual(['Rustik · Sol Fon + Sağ Fon', 'Rustik · Tül']);
+    });
+
+    it('penceredeki tül/fon olmayan id yok sayılır (güneşlik, uydurma)', () => {
+      const { winId, layersOf, tul } = setup();
+      const { addGuneslik, addRustik } = useMeasurementStore.getState();
+      addGuneslik(winId);
+      const guneslik = layersOf()[3];
+
+      addRustik(winId, [guneslik.id, 'uydurma', tul.id]);
+
+      expect(layersOf()[4]).toMatchObject({ type: 'rustik', attachedLayerIds: [tul.id] });
+    });
+
+    it('setRustikAttachments: değiştirir, başka rustikteki perdeyi almaz, aynı küme geçmişe girmez', () => {
+      const { roomId, winId, layersOf, tul, left, right } = setup();
+      const { addRustik, setRustikAttachments } = useMeasurementStore.getState();
+      addRustik(winId, [left.id]);
+      addRustik(winId, [tul.id]);
+      const [first, second] = layersOf().filter((layer) => layer.type === 'rustik');
+
+      setRustikAttachments(winId, first.id, [left.id, right.id, tul.id]); // tul ikincide
+      expect(layersOf().find((layer) => layer.id === first.id)).toMatchObject({ attachedLayerIds: [left.id, right.id] });
+
+      const depth = useMeasurementStore.getState().historyByRoom[roomId].past.length;
+      setRustikAttachments(winId, first.id, [right.id, left.id]);
+      expect(useMeasurementStore.getState().historyByRoom[roomId].past.length).toBe(depth);
+
+      setRustikAttachments(winId, second.id, []);
+      expect(layersOf().find((layer) => layer.id === second.id)).toMatchObject({ attachedLayerIds: [] });
+      setRustikAttachments(winId, tul.id, [left.id]); // rustik olmayan katman: etkisiz
+      expect(layersOf().find((layer) => layer.id === tul.id)).not.toHaveProperty('attachedLayerIds');
+    });
+
+    it('perde silinince atamadan düşer, rustik kalır; geri al ikisini birden geri getirir', () => {
+      const { roomId, winId, layersOf, labelsOf, left, right } = setup();
+      const { addRustik, removeProductLayer, undo } = useMeasurementStore.getState();
+      addRustik(winId, [left.id, right.id]);
+      const depth = useMeasurementStore.getState().historyByRoom[roomId].past.length;
+
+      removeProductLayer(winId, right.id);
+      expect(layersOf().map((layer) => layer.type)).toEqual(['tul', 'fon', 'rustik']);
+      expect(labelsOf()[2]).toBe('Rustik · Sol Fon');
+      expect(useMeasurementStore.getState().historyByRoom[roomId].past.length).toBe(depth + 1);
+
+      removeProductLayer(winId, left.id);
+      expect(layersOf()[1]).toMatchObject({ type: 'rustik', attachedLayerIds: [] });
+      expect(labelsOf()[1]).toBe('Rustik · perde seçilmemiş');
+
+      undo();
+      expect(labelsOf()[2]).toBe('Rustik · Sol Fon');
+      undo();
+      expect(layersOf().map((layer) => layer.type)).toEqual(['tul', 'fon', 'fon', 'rustik']);
+      expect(labelsOf()[3]).toBe('Rustik · Sol Fon + Sağ Fon');
+    });
   });
 
   it('ürün eylemleri geri alınır / ileri alınır', () => {

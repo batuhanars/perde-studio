@@ -58,9 +58,55 @@ export function isMeasuredProduct(layer: ProductLayer): layer is FonLayer | Mech
   return layer.type !== 'tul' && layer.type !== 'guneslik' && layer.type !== 'rustik';
 }
 
-/** Pencerede rustik var mı — pencere başına en fazla bir (B-d). Eski `FonLayer.hasRustik` ile karışmasın diye bu ad. */
-export function hasRustikLayer(layers: readonly ProductLayer[]): boolean {
-  return layers.some((layer) => layer.type === 'rustik');
+/** Rustiğe asılabilen katman (H2/2): tül ve fon. Güneşlik ve mekanikler değil. */
+export function isRustikAttachable(layer: ProductLayer): layer is TulLayer | FonLayer {
+  return layer.type === 'tul' || layer.type === 'fon';
+}
+
+/**
+ * Bir rustike atanmış katmanların idleri (H2/3: bir perde en çok bir rustikte).
+ * `exceptRustikId` verilirse o rustiğin ataması sayılmaz (düzenlerken kendi seçimi pasif olmasın).
+ */
+export function rustikAssignedIds(layers: readonly ProductLayer[], exceptRustikId?: string): Set<string> {
+  const ids = new Set<string>();
+  for (const layer of layers) {
+    if (layer.type === 'rustik' && layer.id !== exceptRustikId) for (const id of layer.attachedLayerIds) ids.add(id);
+  }
+  return ids;
+}
+
+/**
+ * Rustike seçilebilir tül ve fonlar, pencere sırasıyla; her biri için başka bir
+ * rustikte olup olmadığı (`taken`, seçicide pasif). `exceptRustikId` düzenlenen rustik.
+ */
+export function rustikChoices(
+  layers: readonly ProductLayer[],
+  exceptRustikId?: string
+): { layer: TulLayer | FonLayer; label: string; taken: boolean }[] {
+  const labels = productLayerLabels(layers);
+  const assigned = rustikAssignedIds(layers, exceptRustikId);
+  const choices: { layer: TulLayer | FonLayer; label: string; taken: boolean }[] = [];
+  layers.forEach((layer, index) => {
+    if (isRustikAttachable(layer)) choices.push({ layer, label: labels[index], taken: assigned.has(layer.id) });
+  });
+  return choices;
+}
+
+/** Pencerede hiçbir rustike atanmamış tül/fon var mı: "Rustik" seçicide etkin olmanın koşulu (H2/3, H2/4). */
+export function canAddRustik(layers: readonly ProductLayer[]): boolean {
+  return rustikChoices(layers).some((choice) => !choice.taken);
+}
+
+/**
+ * Katmanlardan bir perde silinince rustiklerin atamasından düşer (H2/7); rustik
+ * silinmez. Düşecek id yoksa AYNI dizi döner (geçmişe boş adım yazılmasın).
+ */
+export function detachFromRustiks(layers: readonly ProductLayer[], removedLayerId: string): ProductLayer[] {
+  const holds = (layer: ProductLayer) => layer.type === 'rustik' && layer.attachedLayerIds.includes(removedLayerId);
+  if (!layers.some(holds)) return layers as ProductLayer[];
+  return layers.map((layer) =>
+    holds(layer) ? { ...(layer as RustikLayer), attachedLayerIds: (layer as RustikLayer).attachedLayerIds.filter((id) => id !== removedLayerId) } : layer
+  );
 }
 
 /** Siparişe dahil mi (B-g). Hesaptan çıkan her yer `included`'ı yalnız buradan okur; filtre kopyalanmaz. */
@@ -87,9 +133,17 @@ export function createTul(): TulLayer {
   return { id: newId(), type: 'tul', width: null, height: null, pricing: emptyPricing(), note: null, included: true };
 }
 
-/** Yeni rustik — uzunluk `null` (isteğe bağlı, ön değer pencere toplamı), pencere başına bir (B-d). */
-export function createRustik(): RustikLayer {
-  return { id: newId(), type: 'rustik', width: null, pricing: emptyPricing(), note: null, included: true };
+/** Yeni rustik — uzunluk `null` (elle girilir, ön değer yok, H3); atanan perdeler `attachedLayerIds`. */
+export function createRustik(attachedLayerIds: readonly string[] = []): RustikLayer {
+  return {
+    id: newId(),
+    type: 'rustik',
+    width: null,
+    attachedLayerIds: [...attachedLayerIds],
+    pricing: emptyPricing(),
+    note: null,
+    included: true,
+  };
 }
 
 /**
@@ -328,15 +382,28 @@ export function productLayerLabels(layers: readonly ProductLayer[]): string[] {
   const counts: Record<string, number> = {};
   const guneslikTotal = layers.filter((layer) => layer.type === 'guneslik').length;
   const tulTotal = layers.filter((layer) => layer.type === 'tul').length;
-  return layers.map((layer) => {
+  const labels = layers.map((layer) => {
     if (layer.type === 'fon') return layer.side === 'left' ? 'Sol Fon' : 'Sağ Fon';
-    if (layer.type === 'rustik') return 'Rustik';
+    if (layer.type === 'rustik') return ''; // ikinci geçişte doldurulur (atandığı perdelerin etiketleri)
     if (layer.type === 'guneslik' && guneslikTotal === 1) return 'Güneşlik';
     if (layer.type === 'tul' && tulTotal === 1) return 'Tül';
     counts[layer.type] = (counts[layer.type] ?? 0) + 1;
     return `${productTypeLabel(layer.type)} ${counts[layer.type]}`;
   });
+  // Rustik etiketi atandığı perdeleri taşır, pencere sırasıyla (H2/6): "Rustik · Sol Fon + Sağ Fon".
+  return labels.map((label, index) => {
+    const layer = layers[index];
+    if (layer.type !== 'rustik') return label;
+    const names = labels.filter((_, other) => {
+      const candidate = layers[other];
+      return isRustikAttachable(candidate) && layer.attachedLayerIds.includes(candidate.id);
+    });
+    return names.length === 0 ? RUSTIK_UNASSIGNED_LABEL : `Rustik · ${names.join(' + ')}`;
+  });
 }
+
+/** Ataması boş rustiğin etiketi (H2/7). */
+export const RUSTIK_UNASSIGNED_LABEL = 'Rustik · perde seçilmemiş';
 
 /**
  * Panel satırındaki ölçü çiplerinin gösterilen değeri (B-c, B-d). Tülün

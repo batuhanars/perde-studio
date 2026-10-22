@@ -6,7 +6,9 @@ import {
   createRustik,
   createTul,
   emptyGlassIds,
-  hasRustikLayer,
+  detachFromRustiks,
+  rustikAssignedIds,
+  isRustikAttachable,
   isMechanicalLayer,
   nextMechanicalSegmentId,
 } from '../../domain/product';
@@ -43,6 +45,12 @@ function updatePricing(
   );
 }
 
+/** Rustiğe asılabilecek idler: bu pencerenin tül/fonu, başka rustikte olmayan, tekrarsız. Sıra pencere sırası. */
+function validRustikAttachments(layers: readonly ProductLayer[], ids: readonly string[], exceptRustikId?: string): string[] {
+  const taken = rustikAssignedIds(layers, exceptRustikId);
+  return layers.filter((layer) => isRustikAttachable(layer) && ids.includes(layer.id) && !taken.has(layer.id)).map((layer) => layer.id);
+}
+
 export function createProductActions({ set, mutate }: StoreContext): Pick<
   MeasurementStore,
   | 'addTul'
@@ -50,6 +58,7 @@ export function createProductActions({ set, mutate }: StoreContext): Pick<
   | 'addFonPair'
   | 'addGuneslik'
   | 'addRustik'
+  | 'setRustikAttachments'
   | 'setLayerFabric'
   | 'setLayerPleat'
   | 'setLayerQuantity'
@@ -105,14 +114,34 @@ export function createProductActions({ set, mutate }: StoreContext): Pick<
         ),
       })),
 
-    // Pencere başına en fazla bir rustik (B-d): varsa sessizce yok sayılır, geçmişe girmez.
-    addRustik: (windowId) =>
+    // Rustik ekle (H2): atanabilir = bu penceredeki tül/fon, başka rustikte olmayan; gerisi sessizce düşer.
+    addRustik: (windowId, attachedLayerIds = []) =>
       mutate((state) => ({
         orders: updateSelectedOrderRooms(state.orders, state.selectedOrderId, (rooms) =>
           recomputeWindowQuantities(
             rooms,
-            updateWindowProductLayers(rooms, windowId, (layers) => (hasRustikLayer(layers) ? layers : [...layers, createRustik()])),
+            updateWindowProductLayers(rooms, windowId, (layers) => [
+              ...layers,
+              createRustik(validRustikAttachments(layers, attachedLayerIds)),
+            ]),
             windowId
+          )
+        ),
+      })),
+
+    setRustikAttachments: (windowId, rustikId, attachedLayerIds) =>
+      mutate((state) => ({
+        orders: updateSelectedOrderRooms(state.orders, state.selectedOrderId, (rooms) =>
+          updateWindowProductLayers(rooms, windowId, (layers) =>
+            preserveIdentity(
+              layers,
+              layers.map((layer) => {
+                if (layer.id !== rustikId || layer.type !== 'rustik') return layer;
+                const next = validRustikAttachments(layers, attachedLayerIds, rustikId);
+                const same = next.length === layer.attachedLayerIds.length && next.every((id) => layer.attachedLayerIds.includes(id));
+                return same ? layer : { ...layer, attachedLayerIds: next };
+              })
+            )
           )
         ),
       })),
@@ -322,7 +351,8 @@ export function createProductActions({ set, mutate }: StoreContext): Pick<
     removeProductLayer: (windowId, layerId) =>
       mutate((state) => ({
         orders: updateSelectedOrderRooms(state.orders, state.selectedOrderId, (rooms) =>
-          updateWindowProductLayers(rooms, windowId, (layers) => layers.filter((layer) => layer.id !== layerId))
+          // Silinen tül/fon rustiklerin atamasından düşer, rustik kalır (H2/7); aynı adımda, tek geri alma.
+          updateWindowProductLayers(rooms, windowId, (layers) => detachFromRustiks(layers, layerId).filter((layer) => layer.id !== layerId))
         ),
       })),
   };
