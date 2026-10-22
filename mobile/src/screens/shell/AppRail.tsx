@@ -1,13 +1,13 @@
 import { usePathname, useRouter } from 'expo-router';
 import { useState } from 'react';
-import { Image, Pressable, View } from 'react-native';
+import { Image, type LayoutChangeEvent, Pressable, View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
 import { AppText } from '../../components/ui/AppText';
 import { formatBackupAge } from '../../domain/backup';
 import { isLogoDataUri, shopInitials } from '../../domain/catalog';
 import { useCatalogStore } from '../../store/catalogStore';
-import { TOUCH, withBottomInset } from '../../theme/layout';
+import { BRAND_BADGE, railBadgeSize, TOUCH, withBottomInset } from '../../theme/layout';
 import { BackupPanel } from '../backup/BackupPanel';
 import { useBackupStatus } from '../backup/useBackupStatus';
 import { activeRailItem, railNavigationTarget, RAIL_ITEMS } from './railItems';
@@ -93,6 +93,10 @@ export function AppRail() {
   const companyName = useCatalogStore((state) => state.settings.shopName);
   const logo = useCatalogStore((state) => state.settings.shopLogo);
   const [backupOpen, setBackupOpen] = useState(false);
+  // Marka rozeti (Rozet R1): menü genişliği ve öğelerin altında KALAN boşluk ölçülür.
+  const [railWidth, setRailWidth] = useState(0);
+  const [freeHeight, setFreeHeight] = useState(0);
+  const badgeSize = railBadgeSize(railWidth, freeHeight);
   const backup = useBackupStatus();
   const backupLine = backup.kind === 'taken' ? `Son yedek: ${formatBackupAge(backup.days)}` : 'Henüz yedek alınmadı';
 
@@ -100,6 +104,7 @@ export function AppRail() {
     <View
       className="h-full bg-primary-dark px-5 pt-5"
       style={{ paddingBottom: withBottomInset(RAIL_BASE_PADDING, insetBottom) }}
+      onLayout={(event: LayoutChangeEvent) => setRailWidth(event.nativeEvent.layout.width)}
     >
       <View className="flex-row items-center gap-3">
         <View
@@ -167,6 +172,21 @@ export function AppRail() {
             {backupLine}
           </AppText>
         </Pressable>
+      </View>
+
+      {/* Kalan boşluk: öğelerin altı. Rozet buraya oturur, öğeleri itmez; yer yoksa küçülür/gizlenir. */}
+      <View
+        className="flex-1 items-center justify-end"
+        onLayout={(event: LayoutChangeEvent) => setFreeHeight(event.nativeEvent.layout.height)}
+      >
+        {badgeSize !== null && (
+          <Image
+            source={require('../../../assets/brand/logo.png')}
+            accessible={false}
+            resizeMode="contain"
+            style={{ width: badgeSize, height: badgeSize, marginBottom: railWidth * BRAND_BADGE.railBottomGapRatio }}
+          />
+        )}
       </View>
 
       <BackupPanel visible={backupOpen} onClose={() => setBackupOpen(false)} />

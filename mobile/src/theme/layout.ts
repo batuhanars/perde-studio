@@ -283,3 +283,40 @@ export function clampWidth(containerWidth: number, region: RegionRule): number {
 export function withBottomInset(designPadding: number, insetBottom: number): number {
   return designPadding + Math.max(insetBottom, 0);
 }
+
+/**
+ * Marka rozeti oranları (Marka Rozeti contract §2) — sabit piksel yok (kural 7).
+ * `railWidthRatio`/`railBottomGapRatio`: sol menü genişliğine oran (taslakta
+ * 396 px menüde 176 px rozet → ~%44). `railMinWidthRatio`: bunun altına
+ * küçülecekse rozet gizlenir (okunmaz hâle gelen minik rozet göstermekten iyi).
+ * `watermarkSizeRatio`/`watermarkOpacity`: boş ekran silüeti, içerik alanının
+ * kısa kenarına oran, %7 opaklık.
+ */
+export const BRAND_BADGE = {
+  railWidthRatio: 0.44,
+  railBottomGapRatio: 0.08,
+  railMinWidthRatio: 0.24,
+  watermarkSizeRatio: 0.25,
+  watermarkOpacity: 0.07,
+} as const;
+
+/**
+ * Sol menü rozetinin kenarı. `railWidth` menünün tam genişliği, `freeHeight`
+ * menü öğelerinin altında kalan boş yükseklik. Önce tam boy denenir; yer
+ * yetmiyorsa kalan yüksekliğe (alt boşluk düşülerek) küçülür; o da asgari
+ * boyutun altındaysa `null` (rozet gizlenir). Menü öğeleri bu hesaba göre
+ * asla itilmez: rozet yalnız KALAN boşluğa oturur.
+ */
+export function railBadgeSize(railWidth: number, freeHeight: number): number | null {
+  if (railWidth <= 0 || freeHeight <= 0) return null;
+  const gap = railWidth * BRAND_BADGE.railBottomGapRatio;
+  const full = railWidth * BRAND_BADGE.railWidthRatio;
+  const fitting = Math.min(full, freeHeight - gap);
+  return fitting >= railWidth * BRAND_BADGE.railMinWidthRatio ? fitting : null;
+}
+
+/** Boş ekran silüetinin kenarı: içerik alanının kısa kenarı × oran. */
+export function watermarkSize(containerWidth: number, containerHeight: number): number {
+  if (containerWidth <= 0 || containerHeight <= 0) return 0;
+  return Math.min(containerWidth, containerHeight) * BRAND_BADGE.watermarkSizeRatio;
+}
