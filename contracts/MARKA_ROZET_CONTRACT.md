@@ -42,3 +42,11 @@ Kaynak: sahibi kararı (2026-10-22), PM taslağı üzerinden onaylandı. Taslak 
 
 ## 5. PM doğrulaması sonucu (2026-10-22, emülatör, release `b72809c`)
 tsc temiz, jest 1437/1437. R1: renkli rozet sol menünün altında, 171 px / 396 px menü (%43), yatayda tam ortalı; menü öğeleriyle çakışma yok (Müşteriler, Arşiv). R2: boş arama, boş Arşiv, boş tuval (yeni sipariş, "Oda Ekle" çalışıyor) ortada %7 silüet + mesaj altında; veri olan listede silüet yok. R3/R4 düzeltmeleri: görseller görünür sınıra kırpıldı (`badge.png` 793², PM alfa>20 eşiğiyle yeniden kırptı), boyut dış genişliğe göre. Sahibi ekran görüntülerini onayladı ("mühür gibi"), ayrı yazının kaldırılması da onaylandı. Sürüm 3 / 1.0.2 ile Play'e.
+
+## 6. R5 · Sol menüde firma adı sarsın (2026-10-22 ek, sahibi)
+Sol menü başlığındaki firma adı (`AppRail.tsx`, `settings.shopName`) bugün `numberOfLines={1}` ile "…" kesiliyor. Menü genişliği **değişmez**.
+- Ad **en çok 2 satıra** sarar; iki satıra da sığmazsa yazı Android'in sığdırma özelliğiyle küçülür (`adjustsFontSizeToFit`, `minimumFontScale` 0.8), ancak ondan sonra kesilir.
+- Baş harf kutusu ("TP") ilk satırla üstten hizalı (bugün dikey ortalı ise ilk satıra hizalanır; tek satırlık adda görünüm bugünküyle aynı).
+- Firma adı yokken ("Firma adı girilmedi") metni aynen.
+- Rozetin boş alan hesabı (R1) başlık uzayınca kendiliğinden işler; ek iş yok.
+- PM doğrulaması: Ayarlar'da firma adı "Örnek Perde ve Ev Tekstili Dekorasyon Ltd." → menüde iki satır, kesilme yok; tek kelimelik ad bugünkü gibi; rozet menü öğeleriyle çakışmıyor.
