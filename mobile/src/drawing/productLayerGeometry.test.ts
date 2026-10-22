@@ -137,7 +137,7 @@ describe('productLayerPlacements', () => {
     expect(panel.width).toBe(100);
   });
 
-  it('rüstik ürünü: şekil çizmez, gövdenin tamamı kutusunda en üstte (noktalar pencere üst köşelerinde, B-d); etiket gizli', () => {
+  it('rustik ürünü: şekil çizmez, gövdenin tamamı kutusunda en üstte (noktalar pencere üst köşelerinde, B-d); etiket gizli', () => {
     const placements = productLayerPlacements([createRustik(), fon('f', 'left', 60)], SEGMENTS, RANGES, BODY, 240);
     const rustik = placements.find((placement) => placement.type === 'rustik')!;
 
@@ -645,7 +645,7 @@ describe('tuvalde perde ölçüsü (Küçük Tur T1)', () => {
     expect(productCanvasMeasure(sized(guneslik, null, 95), NO_WIN)).toBe('? × 95');
     expect(productCanvasMeasure(sized(fon('f', 'left'), 140.5, 260), NO_WIN)).toBe('140,5 × 260');
     expect(productCanvasMeasure(sized(mechanical('j', 'jaluzi'), null, null), NO_WIN)).toBeNull();
-    expect(productCanvasMeasure(createRustik(), { ...NO_WIN, widthSegments: [{ ...segment('a', 'wall'), width: 100 }] })).toBeNull(); // rüstik tuvalde yazısız
+    expect(productCanvasMeasure(createRustik(), { ...NO_WIN, widthSegments: [{ ...segment('a', 'wall'), width: 100 }] })).toBeNull(); // rustik tuvalde yazısız
   });
 
   it('tülde geçerli ölçü yazılır (B-c): genişlik pencere toplamı, yükseklik yalnız sol = sağ iken', () => {

@@ -164,7 +164,7 @@ describe('windowSketchSvg katmanları (Teslim C3)', () => {
     full('rustik', null),
   ];
 
-  it('her şeklin data-layer işareti var, çizim sırası güneşlik -> tül -> mekanikler -> fon -> rüstik', () => {
+  it('her şeklin data-layer işareti var, çizim sırası güneşlik -> tül -> mekanikler -> fon -> rustik', () => {
     const svg = windowSketchSvg(sketch({ layers: allLayers }));
     const order = [...svg.matchAll(/data-layer="([a-z]+)"/g)].map((m) => m[1]);
     expect(order).toEqual(['guneslik', 'tul', 'stor', 'plise', 'jaluzi', 'fon', 'rustik']);
@@ -197,7 +197,7 @@ describe('windowSketchSvg katmanları (Teslim C3)', () => {
     expect(inc).not.toContain('opacity="0.35"');
   });
 
-  it('dahil olmayan tül/fon/rüstik de soluk, tül kenarı kesikli', () => {
+  it('dahil olmayan tül/fon/rustik de soluk, tül kenarı kesikli', () => {
     const svg = windowSketchSvg(
       sketch({ layers: [full('tul', null, { included: false }), full('fon', null, { side: 'right', included: false }), full('rustik', null, { included: false })] })
     );
@@ -236,7 +236,7 @@ describe('windowSketchSvg katmanları (Teslim C3)', () => {
     expect(svg.match(/>TUL</g)).toHaveLength(2);
   });
 
-  it('zincirler bütün kutulardan ve fondan sonra, rüstikten önce', () => {
+  it('zincirler bütün kutulardan ve fondan sonra, rustikten önce', () => {
     const svg = windowSketchSvg(
       sketch({
         layers: [

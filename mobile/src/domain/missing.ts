@@ -14,7 +14,7 @@ export interface MissingSummary {
 /**
  * Tek pencerenin eksikleri (§2b): her `null` parça genişliği, `leftHeight` ve
  * `rightHeight` (ayrı ayrı), her fon ve mekaniğin `width` ve `height`i.
- * **Tül sayılmaz** (kendi ölçüsü yok), rüstik de sayılmaz (ölçü değil, var/yok).
+ * **Tül sayılmaz** (kendi ölçüsü yok), rustik de sayılmaz (ölçü değil, var/yok).
  */
 export function windowMissing(win: Window): MissingSummary {
   const missingWidths = win.widthSegments.filter((segment) => segment.width === null).length;

@@ -105,7 +105,7 @@ export function createProductActions({ set, mutate }: StoreContext): Pick<
         ),
       })),
 
-    // Pencere başına en fazla bir rüstik (B-d): varsa sessizce yok sayılır, geçmişe girmez.
+    // Pencere başına en fazla bir rustik (B-d): varsa sessizce yok sayılır, geçmişe girmez.
     addRustik: (windowId) =>
       mutate((state) => ({
         orders: updateSelectedOrderRooms(state.orders, state.selectedOrderId, (rooms) =>
@@ -248,7 +248,7 @@ export function createProductActions({ set, mutate }: StoreContext): Pick<
             updateWindowProductLayers(rooms, windowId, (layers) =>
               layers.map((layer) => {
                 if (layer.id !== layerId) return layer;
-                // Rüstikte yalnız uzunluk (`width`) var, yükseklik yok (B-d).
+                // Rustikte yalnız uzunluk (`width`) var, yükseklik yok (B-d).
                 if (layer.type === 'rustik') return axis === 'width' && layer.width !== value ? { ...layer, width: value } : layer;
                 return layer[axis] !== value ? { ...layer, [axis]: value } : layer;
               })

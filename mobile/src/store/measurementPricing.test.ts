@@ -354,7 +354,7 @@ describe('güneşlik (F8)', () => {
   });
 });
 
-describe('rüstik ürünü (Teslim Revize B-d)', () => {
+describe('rustik ürünü (Teslim Revize B-d)', () => {
   const RUSTIK = { brand: 'Valens', model: 'Karaca', color: 'Antrasit', unit: 'mt' as const, unitPrice: 2850 };
 
   it('eklenince miktar pencere toplamından önerilir (364 cm -> 3,64 mt); pile ve pay gerekmez', () => {
@@ -381,7 +381,7 @@ describe('rüstik ürünü (Teslim Revize B-d)', () => {
   it('uzunluk elle girilince öneri onu izler; pencere toplamı değişince elle uzunluk izlemez', () => {
     const wid = windowOfWidth(364);
     ms().addRustik(wid);
-    ms().setProductSize(wid, layerAt(0).id, 'height', 200); // rüstikte yükseklik yok: yok sayılır
+    ms().setProductSize(wid, layerAt(0).id, 'height', 200); // rustikte yükseklik yok: yok sayılır
     expect(layerAt(0)).not.toHaveProperty('height');
 
     ms().setProductSize(wid, layerAt(0).id, 'width', 500);

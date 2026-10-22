@@ -85,8 +85,8 @@ describe('windowMissing', () => {
     expect(windowMissing(win({ note: 'pencere notu' })).measurements).toBe(0);
   });
 
-  it('rüstik ölçü değildir, sayıma girmez', () => {
-    // Rüstik artık ayrı ürün (B-d): ölçüsü (uzunluk) boş olsa da sayıma girmez.
+  it('rustik ölçü değildir, sayıma girmez', () => {
+    // Rustik artık ayrı ürün (B-d): ölçüsü (uzunluk) boş olsa da sayıma girmez.
     expect(windowMissing(win({ productLayers: [createRustik()] })).measurements).toBe(0);
   });
 });

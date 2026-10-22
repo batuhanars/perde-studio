@@ -292,8 +292,8 @@ ALTER TABLE orders ADD COLUMN discount_percent REAL;
  * v11 (Teslim Revize B, B-a): `product_layers` yeniden kurulur (v3 deseni).
  * Değişenler: `type`'a `rustik`; `has_rustik` sütunu ve iki CHECK'i kalkar;
  * `chain_side` (yalnız stor/jaluzi/plise) ve `included` (varsayılan 1) gelir.
- * Fon rüstikleri dönüşür: canlı bir fonu `has_rustik = 1` olan her canlı
- * pencereye TEK rüstik satırı (UUID v4 biçiminde id, ölçü ve fiyat `NULL`,
+ * Fon rustikleri dönüşür: canlı bir fonu `has_rustik = 1` olan her canlı
+ * pencereye TEK rustik satırı (UUID v4 biçiminde id, ölçü ve fiyat `NULL`,
  * penceredeki son sıra). Silinmiş fonun rüstiği sayılmaz. Hiçbir tablo
  * `product_layers`a referans vermez; `foreign_keys` açık kalabilir. Bütün eski
  * kolonlar (fiyat dahil) ve silinmiş satırlar aynen taşınır.
@@ -340,7 +340,7 @@ SELECT
   w.id,
   (SELECT MAX(l.sort_index) + 1 FROM product_layers l WHERE l.window_id = w.id),
   'rustik',
-  -- Önerilen miktar (B1-b): uzunluk boş => pencere toplamı / 100 (suggestedQuantity, rüstik). Silinmemiş
+  -- Önerilen miktar (B1-b): uzunluk boş => pencere toplamı / 100 (suggestedQuantity, rustik). Silinmemiş
   -- parça en az bir ve hepsi dolu ise SUM(width) / 100, aksi halde NULL (totalWidth kuralı).
   CASE
     WHEN (SELECT COUNT(*) FROM width_segments s WHERE s.window_id = w.id AND s.deleted = 0) > 0

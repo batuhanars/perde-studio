@@ -109,7 +109,7 @@ describe('satır <-> domain gidiş-dönüşü', () => {
     expect(row.segment_id).toBeNull();
   });
 
-  it('fon: iki taraf; rüstik ayrı ürün (B-d), zincir ve dahil değil kalıcı (B-f, B-g)', () => {
+  it('fon: iki taraf; rustik ayrı ürün (B-d), zincir ve dahil değil kalıcı (B-f, B-g)', () => {
     const left: ProductLayer = { id: 'p1', type: 'fon', included: true, pricing: emptyPricing(), side: 'left', width: 180, height: 255, note: 'dikkat' };
     const right: ProductLayer = { id: 'p2', type: 'fon', included: true, pricing: emptyPricing(), side: 'right', width: null, height: null, note: null };
     const state = {

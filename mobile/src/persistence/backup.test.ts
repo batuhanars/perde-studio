@@ -100,7 +100,7 @@ function lastWindow() {
 
 /**
  * Zengin ağaç: müşteri -> sipariş -> oda -> D·C·C·D pencere (bir `NULL` ölçü) ->
- * tül, fon + rüstik, stor, jaluzi; silinmiş ikinci pencere (tombstone);
+ * tül, fon + rustik, stor, jaluzi; silinmiş ikinci pencere (tombstone);
  * ikinci müşteri + arşivli sipariş.
  */
 function buildTree(): void {

@@ -260,7 +260,7 @@ export interface MeasurementStore {
    */
   addGuneslik: (windowId: string) => void;
   /**
-   * Pencereye rüstik ekler (Teslim Revize B-d): pencere başına en fazla bir.
+   * Pencereye rustik ekler (Teslim Revize B-d): pencere başına en fazla bir.
    * Zaten varsa SESSİZCE yok sayılır, geçmişe girmez. Uzunluk `null` doğar
    * (ön değer pencere toplamı); miktar aynı adımda önerilenle yazılır.
    */
@@ -302,9 +302,9 @@ export interface MeasurementStore {
    */
   setMechanicalSegment: (windowId: string, layerId: string, segmentId: string | null) => void;
   /**
-   * Bir ürünün (fon, mekanik, tül, rüstik) genişlik/yüksekliğini yazar (§3g-2/1 — sağ
+   * Bir ürünün (fon, mekanik, tül, rustik) genişlik/yüksekliğini yazar (§3g-2/1 — sağ
    * paneldeki çip çağırır). `null` alanı boşaltır. Tülün ve rüstiğin ölçüsü isteğe
-   * bağlı (§3g-4/1, B-d); eksik sayımına girmez. Rüstikte yalnız `width` (uzunluk)
+   * bağlı (§3g-4/1, B-d); eksik sayımına girmez. Rustikte yalnız `width` (uzunluk)
    * yazılır, `height` yok sayılır.
    */
   setProductSize: (windowId: string, layerId: string, axis: 'width' | 'height', value: Measurement) => void;

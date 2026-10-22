@@ -144,7 +144,7 @@ describe('buildOrderDocument', () => {
     expect(quote.rooms[1].windows.map((window) => window.label)).toEqual([null]);
   });
 
-  it('(e) etiketler: çok camlı pencerede cam numarası; fon etiketinde rüstik eki yok (B-d)', () => {
+  it('(e) etiketler: çok camlı pencerede cam numarası; fon etiketinde rustik eki yok (B-d)', () => {
     const quote = buildOrderDocument(build(), 'quote');
     expect(quote.rooms[0].windows[0].lines.map((line) => line.label)).toEqual(['Tül', 'Sol Fon']);
     expect(quote.rooms[0].windows[1].lines.map((line) => line.label)).toEqual(['Stor 1 · Cam 1', 'Stor 2 · Cam 2']);
@@ -270,16 +270,16 @@ describe('buildOrderDocument', () => {
   });
 });
 
-describe('rüstik ve tül ölçüsü satırları (Teslim Revize B)', () => {
+describe('rustik ve tül ölçüsü satırları (Teslim Revize B)', () => {
   const rooms = (layers: ProductLayer[]): Room[] => [
     { id: 'r1', sortIndex: 0, name: 'Salon', windows: [{ ...win('w1', 0, layers, [seg('a', 0, 'glass', 100), seg('b', 1, 'wall', 264)]), leftHeight: 250, rightHeight: 250 }] },
   ];
 
-  it('rüstik satırı: etiket Rüstik, genişlik sütunu uzunluk (pencere toplamı), yükseklik —, birim mt', () => {
+  it('rustik satırı: etiket Rustik, genişlik sütunu uzunluk (pencere toplamı), yükseklik —, birim mt', () => {
     const rustik: ProductLayer = { ...createRustik(), pricing: pricing(3.64, 2850, { fabricId: 'f1' }) };
     const quote = buildOrderDocument(build({ rooms: rooms([rustik]) }), 'quote');
     const line = quote.rooms[0].windows[0].lines[0];
-    expect(line.label).toBe('Rüstik');
+    expect(line.label).toBe('Rustik');
     expect(line.width).toEqual({ text: '364', missing: false });
     expect(line.height).toEqual({ text: '—', missing: false });
     expect(line.quantity).toBe('3,64 mt');

@@ -27,8 +27,8 @@ function place(layers: ProductLayer[]) {
   return productLayerPlacements(layers, SEGMENTS, RANGES, BODY, 180);
 }
 
-describe('productNoteMarkerCenter — etiketle ve rüstikle çakışmaz (§3h)', () => {
-  it('fon (§3i-E3/4): üst kenarın hemen altında, yatayda ortalı; rüstik noktalarıyla ve alt şerit etiketiyle çakışmaz', () => {
+describe('productNoteMarkerCenter — etiketle ve rustikle çakışmaz (§3h)', () => {
+  it('fon (§3i-E3/4): üst kenarın hemen altında, yatayda ortalı; rustik noktalarıyla ve alt şerit etiketiyle çakışmaz', () => {
     const [panel] = place([fon('left', true)]);
     const center = productNoteMarkerCenter(panel, LABELS['fon-left']);
     const marker = markerRect(center);

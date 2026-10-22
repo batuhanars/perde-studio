@@ -159,7 +159,7 @@ function PricingModalBody({
   const catalogSection = (
     <View className={stacked ? 'gap-2' : 'min-h-0 flex-1 gap-2'}>
       <AppText variant="label" className={SECTION_TITLE_CLASS}>
-        {layer.type === 'rustik' ? '1 · Rüstik' : '1 · Kumaş Kataloğu'}
+        {layer.type === 'rustik' ? '1 · Rustik' : '1 · Kumaş Kataloğu'}
       </AppText>
 
       <View
@@ -256,12 +256,12 @@ function PricingModalBody({
 
       <Pressable
         onPress={() => setFormOpen(true)}
-        accessibilityLabel={layer.type === 'rustik' ? 'Yeni Rüstik' : 'Yeni Kumaş'}
+        accessibilityLabel={layer.type === 'rustik' ? 'Yeni Rustik' : 'Yeni Kumaş'}
         className="items-center justify-center rounded-xl border-[1.5px] border-dashed border-add-border bg-add-bg"
         style={{ height: TOUCH.buttonMin }}
       >
         <AppText variant="body" className="font-sans-bold text-base text-primary">
-          {layer.type === 'rustik' ? '+ Yeni Rüstik' : '+ Yeni Kumaş'}
+          {layer.type === 'rustik' ? '+ Yeni Rustik' : '+ Yeni Kumaş'}
         </AppText>
       </Pressable>
     </View>

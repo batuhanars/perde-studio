@@ -21,10 +21,10 @@ export function quantityUnit(type: ProductType): QuantityUnit {
  * - tül, fon: (genişlik × pile katsayısı + pay) / 100
  * - güneşlik: pile seçiliyse (genişlik × katsayı + pay) / 100; seçili değilse
  *   (genişlik + pay) / 100 (Teslim Revize A-h: pile isteğe bağlı, eski kayıtlar değişmez)
- * - rüstik: uzunluk / 100 (pile ve pay yok; pay kumaş payıdır, Teslim Revize B-d)
+ * - rustik: uzunluk / 100 (pile ve pay yok; pay kumaş payıdır, Teslim Revize B-d)
  * - stor, jaluzi, plise: genişlik × yükseklik / 10000
  *
- * Genişlik (rüstikte uzunluk): tül, güneşlik ve rüstikte `effectiveWidth`, fonda `effectiveFonWidth` (eşinden ön değer, G3), mekanikte katmanın
+ * Genişlik (rustikte uzunluk): tül, güneşlik ve rustikte `effectiveWidth`, fonda `effectiveFonWidth` (eşinden ön değer, G3), mekanikte katmanın
  * kendi `width`i. Girdilerden biri `null` ise (genişlik, pile, pay, yükseklik)
  * sonuç `null`. Pay `0` geçerlidir. Seçili pile türü arşivli olsa da bulunur
  * (F7: arşiv, kullanan katmanı bozmaz).
@@ -94,7 +94,7 @@ export function suggestedQuantityMissing(
 }
 
 /**
- * Katmanın miktar girdileri aynı mı (Fiyat Düzeltme D2). Girdi: tül/güneşlik/rüstik
+ * Katmanın miktar girdileri aynı mı (Fiyat Düzeltme D2). Girdi: tül/güneşlik/rustik
  * `effectiveWidth`, fon `width`, mekanik `width` + `height`; tül/fon/güneşlik için ayrıca
  * pile türünün KİMLİĞİ. Pay ve pile katsayısı girdi değil, ayardır (F4).
  */
@@ -234,7 +234,7 @@ export function missingReasonText(reason: MissingReason): string {
  *
  * - tül, fon: `317 cm × 3 (3'lü) + 20 cm pay = 9,71 mt`
  * - güneşlik: `370 cm + 20 cm pay = 3,90 mt` (pilesiz, ×1 yazılmaz); pile seçiliyse tül gibi
- * - rüstik: `364 cm = 3,64 mt` (pile ve pay yok)
+ * - rustik: `364 cm = 3,64 mt` (pile ve pay yok)
  * - stor, jaluzi, plise: `120 × 150 cm = 1,80 m²`
  *
  * Sayılar `formatMeasurement` ile (virgüllü, gereksiz sıfır yok). Pay `0` ise

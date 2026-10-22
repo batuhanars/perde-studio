@@ -172,7 +172,7 @@ export function PropertiesPanel() {
               axis,
               rect,
               label: `${productLayerLabels(selectedWindow.productLayers)[index]} · ${axis === 'width' ? 'Genişlik' : 'Yükseklik'}`,
-              // Tuş takımı geçerli değerle açılır (tülde ve rüstikte pencereden gelen ön değer dahil, B-c).
+              // Tuş takımı geçerli değerle açılır (tülde ve rustikte pencereden gelen ön değer dahil, B-c).
               currentValue: axis === 'width' ? chips.width.value : (chips.height?.value ?? null),
             });
           }}

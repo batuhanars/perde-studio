@@ -187,7 +187,7 @@ describe('tül kanatları, çizim sırası (Teslim C4)', () => {
     expect(byId('g').labelTop).toBeGreaterThan(byId('t1').labelTop);
   });
 
-  it('çizim listesi: güneşlik, tül, kutular, fon, zincirler (bütün kutulardan sonra), rüstik', () => {
+  it('çizim listesi: güneşlik, tül, kutular, fon, zincirler (bütün kutulardan sonra), rustik', () => {
     const stor = (id: string) => ({ ...createMechanical('stor', null), id, chainSide: 'right' as const });
     const jaluzi = (id: string) => ({ ...createMechanical('jaluzi', null), id, chainSide: 'left' as const });
     const rustik = { id: 'r', type: 'rustik', included: true, width: null, pricing: emptyPricing(), note: null } as PL;

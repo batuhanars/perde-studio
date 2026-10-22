@@ -45,8 +45,8 @@ interface ProductRowProps {
   /** Ölçü çipine dokununca; `rect` çipin ekran dikdörtgeni (tuş takımı oradan konumlanır). */
   onSelectSize: (axis: 'width' | 'height', rect: Rect) => void;
   /**
-   * Çiplerin gösterilen değeri (`productSizeChips`): tülde ve rüstikte elle girilmemişse
-   * pencereden gelir. `height` rüstikte yok (`null`): tek `Uzunluk` çipi çizilir.
+   * Çiplerin gösterilen değeri (`productSizeChips`): tülde ve rustikte elle girilmemişse
+   * pencereden gelir. `height` rustikte yok (`null`): tek `Uzunluk` çipi çizilir.
    */
   sizes: { width: SizeChipValue; height: SizeChipValue | null };
   /** ⋮ menüsünden "Not Ekle" / "Notu Düzenle" (§3h). */
@@ -69,7 +69,7 @@ interface ProductRowProps {
  * tuvalde değil burada girilir (bir camın içine birden çok mekanik girince
  * şekil başına iki 44pt çip sığmıyor); çip dokununca tuş takımı açılır, boşsa
  * kehribar `?`. Tül ve rüstiğin ölçüsü isteğe bağlı: boşken nötr `?`, elle
- * girilmemişse pencereden gelen değer soluk görünür. Rüstikte
+ * girilmemişse pencereden gelen değer soluk görünür. Rustikte
  * tek çip, etiketi `Uzunluk` (B-d).
  */
 export function ProductRow({ layer, label, editingAxis, onSelectSize, sizes, onOpenNote, positionText, onChangeGlass, onRemove, pricing, onOpenPricing, onSetChainSide }: ProductRowProps) {

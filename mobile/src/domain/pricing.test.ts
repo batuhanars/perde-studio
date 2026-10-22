@@ -408,7 +408,7 @@ describe('quantityBoxState (F4, P3c/C2)', () => {
   });
 });
 
-describe('rüstik ürünü (Teslim Revize B-d)', () => {
+describe('rustik ürünü (Teslim Revize B-d)', () => {
   it('birim mt', () => {
     expect(quantityUnit('rustik')).toBe('mt');
   });
@@ -435,12 +435,12 @@ describe('rüstik ürünü (Teslim Revize B-d)', () => {
     expect(formatMoney(lineTotal(pricing)!)).toBe('19.950 TL');
   });
 
-  it('otomatik miktar yalnız girdisi değişince yeniden yazılır; pencere toplamı değişirse rüstik izler', () => {
+  it('otomatik miktar yalnız girdisi değişince yeniden yazılır; pencere toplamı değişirse rustik izler', () => {
     const before = windowOf([100, 264], [createRustik()]);
     const after = { ...before, widthSegments: segments(100, 300) };
     const result = recomputeAutoQuantities(before, { ...after, productLayers: before.productLayers }, PLEATS, ALLOWANCE_20);
     expect(result.productLayers[0].pricing.quantity).toBeCloseTo(4, 10);
-    // Elle moddaki rüstik dokunulmaz.
+    // Elle moddaki rustik dokunulmaz.
     const manual = { ...createRustik(), pricing: { ...emptyPricing(), quantity: 7, quantityManual: true } };
     const kept = recomputeAutoQuantities(windowOf([100, 264], [manual]), windowOf([100, 300], [manual]), PLEATS, ALLOWANCE_20);
     expect(kept.productLayers[0].pricing.quantity).toBe(7);

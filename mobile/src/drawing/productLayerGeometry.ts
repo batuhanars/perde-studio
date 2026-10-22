@@ -22,7 +22,7 @@ export interface SegmentRange {
   width: number;
 }
 
-/** Bir katmanın çizim biçimi: gövde boyunca dikey panel (tül, fon; rüstik yalnız köşe noktaları) ya da ortada kutu (mekanikler). */
+/** Bir katmanın çizim biçimi: gövde boyunca dikey panel (tül, fon; rustik yalnız köşe noktaları) ya da ortada kutu (mekanikler). */
 export type LayerShape = 'panel' | 'box';
 
 export interface LayerPlacement {
@@ -125,8 +125,8 @@ export function fonOutline(placement: { x: number; y: number; width: number; hei
 }
 
 /**
- * Rüstik noktalarının merkezleri (§3g-2/5, Teslim Revize B-d): pencere
- * gövdesinin üst kenarının iki ucunda (rüstik ürününün yerleşimi), köşeden
+ * Rustik noktalarının merkezleri (§3g-2/5, Teslim Revize B-d): pencere
+ * gövdesinin üst kenarının iki ucunda (rustik ürününün yerleşimi), köşeden
  * yatayda ve dikeyde YARIÇAP kadar içeride — nokta tam görünür, çizim
  * alanının kenarında yarım kesilmez.
  */
@@ -266,7 +266,7 @@ export const CANVAS_LABEL_SEPARATOR = ' · ';
  * Katmanın ölçüsü tuval için: "G × Y", boş ölçü `?` (Küçük Tur T1). İkisi de
  * `null` ise `null` (yalnız ad yazılır). Tülde geçerli ölçü yazılır (B-c):
  * genişlik `effectiveWidth`, yükseklik `effectiveTulHeight` (elle yoksa
- * pencereden). Güneşlik ve diğerlerinde katmanın kendi alanı. Rüstik tuvalde
+ * pencereden). Güneşlik ve diğerlerinde katmanın kendi alanı. Rustik tuvalde
  * yazı taşımaz (yalnız köşe noktaları): `null`. Birim yok.
  */
 export function productCanvasMeasure(
@@ -437,7 +437,7 @@ function mechanicalSlice(
 
 /**
  * Ürün katmanlarının tuvaldeki yerleşimini hesaplar (Ölçü Modeli v2 §3g).
- * Sonuç **çizim sırasında** (§3i-E3/1): tül → mekanikler → fon → rüstik
+ * Sonuç **çizim sırasında** (§3i-E3/1): tül → mekanikler → fon → rustik
  * (yalnız köşe noktaları; alttan üste); çipler ve not işaretleri bunların üstünde ayrıca çizilir.
  *
  * - Tül: gövdenin tam genişliği (duvar dahil, tül duvara taşabilir), tam yükseklik.
@@ -539,7 +539,7 @@ export function productLayerPlacements(
         height: bodyHeight,
       });
     } else if (layer.type === 'rustik') {
-      // Rüstik şekil çizmez: yalnız pencere gövdesinin üst iki köşesinde nokta (B-d).
+      // Rustik şekil çizmez: yalnız pencere gövdesinin üst iki köşesinde nokta (B-d).
       // Tuvalde yazısı yok (`labelWidth` 0: etiket sığmaz, gizli); kutu gövdenin tamamı.
       rustiks.push({
         id: layer.id,

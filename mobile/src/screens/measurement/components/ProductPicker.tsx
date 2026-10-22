@@ -28,12 +28,12 @@ const SIDE_LABELS: Record<CurtainSide, string> = { left: 'Sol', right: 'Sağ' };
 
 /**
  * "Perde Ekle" penceresi (Ölçü Modeli v2 §3f). Sıra: Tül · Fon · Güneşlik ·
- * Rüstik · Stor · Jaluzi · Plise. Konum seçimi YOK (ürün parçaya bağlı değil).
+ * Rustik · Stor · Jaluzi · Plise. Konum seçimi YOK (ürün parçaya bağlı değil).
  *
  * | Seçim | Davranış |
  * |---|---|
  * | Tül | Pencere başına sınır yok, her seferinde eklenir (B-b). |
- * | Rüstik | Pencerede rüstik varsa pasif; yoksa ekler (B-d). |
+ * | Rustik | Pencerede rustik varsa pasif; yoksa ekler (B-d). |
  * | Güneşlik | Pencere başına sınır yok, doğrudan eklenir (Fiyat contract F8). |
  * | Fon | Önce Sol / Sağ / Sol + Sağ sorulur (ikisi birden yalnız iki taraf da boşken). Dolu taraf pasif, iki taraf da doluysa "Fon" pasif. |
  * | Stor / Jaluzi / Plise | Doğrudan sona eklenir. |

@@ -2,7 +2,7 @@ import { View } from 'react-native';
 
 /**
  * Aç/kapa anahtarının görseli (iz + yuvarlak). Dokunma alanı ve etiket
- * çağıranın `Pressable` satırında durur: fon satırındaki "Rüstik" ve "Perde
+ * çağıranın `Pressable` satırında durur: fon satırındaki "Rustik" ve "Perde
  * Ekle"deki "Boş camların hepsine" aynı görünümü paylaşır (§3j/3).
  */
 export function ToggleSwitch({ on }: { on: boolean }) {

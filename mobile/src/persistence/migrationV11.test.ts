@@ -28,10 +28,10 @@ function layers(db: Db): LayerRow[] {
 
 /**
  * Gerçek tabletteki durumun küçük hali (contract §3 test 1), `version` sürümünde:
- * - A: iki rüstikli fon + tül (fiyatlı) + güneşlik
- * - B: rüstiksiz fon + fiyatlı stor (cama bağlı)
- * - C: silinmiş (`deleted = 1`) rüstikli fon
- * - D: silinmiş pencere, canlı rüstikli fon (yetim kalmasın: rüstik eklenmez)
+ * - A: iki rustikli fon + tül (fiyatlı) + güneşlik
+ * - B: rustiksiz fon + fiyatlı stor (cama bağlı)
+ * - C: silinmiş (`deleted = 1`) rustikli fon
+ * - D: silinmiş pencere, canlı rustikli fon (yetim kalmasın: rustik eklenmez)
  */
 function oldDb(version: 9 | 10): Db {
   const db = openNodeDb();
@@ -61,8 +61,8 @@ function oldDb(version: 9 | 10): Db {
   return db;
 }
 
-describe('migration v11: product_layers yeniden kurulur (rüstik ürünü, chain_side, included)', () => {
-  it('v10 -> v11: eski satırlar aynı, A\'da TEK rüstik (son sırada, boş), B/C/D\'de rüstik yok', () => {
+describe('migration v11: product_layers yeniden kurulur (rustik ürünü, chain_side, included)', () => {
+  it('v10 -> v11: eski satırlar aynı, A\'da TEK rustik (son sırada, boş), B/C/D\'de rustik yok', () => {
     const db = oldDb(10);
     const before = layers(db);
     expect(before).toHaveLength(8);
@@ -88,7 +88,7 @@ describe('migration v11: product_layers yeniden kurulur (rüstik ürünü, chain
     }
     expect(Object.keys(after[0])).not.toContain('has_rustik');
 
-    // A: iki rüstikli fon olsa da tek rüstik; penceredeki son sıra (en büyük 3 + 1); ölçü ve fiyat boş.
+    // A: iki rustikli fon olsa da tek rustik; penceredeki son sıra (en büyük 3 + 1); ölçü ve fiyat boş.
     const rustik = rustiks[0];
     expect(rustik).toMatchObject({
       window_id: 'wa',
@@ -110,7 +110,7 @@ describe('migration v11: product_layers yeniden kurulur (rüstik ürünü, chain
     });
     expect(typeof rustik.updated_at).toBe('string');
     expect(rustik.id).toMatch(UUID_V4);
-    // B (rüstiksiz fon), C (silinmiş fon) ve D (silinmiş pencere) rüstik almaz.
+    // B (rustiksiz fon), C (silinmiş fon) ve D (silinmiş pencere) rustik almaz.
     expect(after.filter((row) => ['wb', 'wc', 'wd'].includes(row.window_id as string) && row.type === 'rustik')).toEqual([]);
   });
 
@@ -131,7 +131,7 @@ describe('migration v11: product_layers yeniden kurulur (rüstik ürünü, chain
     expect(windowB.productLayers[1]).toMatchObject({ type: 'stor', chainSide: null, included: true });
   });
 
-  it('CHECK: zincir yalnız stor/jaluzi/plise; chain_side değeri left/right; rüstikte segment_id yok; included 0/1', () => {
+  it('CHECK: zincir yalnız stor/jaluzi/plise; chain_side değeri left/right; rustikte segment_id yok; included 0/1', () => {
     const db = oldDb(10);
     migrate(db);
     const add = (extra: Record<string, SqlValue>) =>
@@ -147,14 +147,14 @@ describe('migration v11: product_layers yeniden kurulur (rüstik ürünü, chain
     expect(() => add({ type: 'rustik', included: 0 })).not.toThrow();
   });
 
-  it('ikinci migrate no-op: ikinci rüstik eklenmez', () => {
+  it('ikinci migrate no-op: ikinci rustik eklenmez', () => {
     const db = oldDb(10);
     migrate(db);
     migrate(db);
     expect(layers(db).filter((row) => row.type === 'rustik')).toHaveLength(1);
   });
 
-  it.each([9, 10] as const)('v%i yedeği geri yükleme yolunda (inspectBackup) v11\'e çıkar, veri ve rüstik dönüşümü aynı', (version) => {
+  it.each([9, 10] as const)('v%i yedeği geri yükleme yolunda (inspectBackup) v11\'e çıkar, veri ve rustik dönüşümü aynı', (version) => {
     const db = oldDb(version);
     insert(db, 'app_meta', { key: 'snapshot_at', value: NOW });
     expect(inspectBackup(db)).toMatchObject({ ok: true, orderCount: 1 });
@@ -165,9 +165,9 @@ describe('migration v11: product_layers yeniden kurulur (rüstik ürünü, chain
     expect(after.find((row) => row.id === 'a-tul')).toMatchObject({ unit_price: 670, quantity: 9.71, width: 364 });
   });
 
-  it('rüstik kimlikleri çok pencerede benzersiz ve UUID v4 biçiminde', () => {
+  it('rustik kimlikleri çok pencerede benzersiz ve UUID v4 biçiminde', () => {
     const db = oldDb(10);
-    // İkinci canlı rüstikli pencere ekle.
+    // İkinci canlı rustikli pencere ekle.
     insert(db, 'windows', { id: 'we', room_id: 'r1', sort_index: 4, canvas_x: 4, canvas_y: 0, updated_at: NOW });
     insert(db, 'product_layers', { id: 'e-fon', window_id: 'we', sort_index: 0, type: 'fon', side: 'right', has_rustik: 1, updated_at: NOW });
     migrate(db);
@@ -179,7 +179,7 @@ describe('migration v11: product_layers yeniden kurulur (rüstik ürünü, chain
     expect(newId()).toMatch(UUID_V4);
   });
 
-  it('rüstik miktarı önerilen: 60/244/60 -> 3,64; NULL parça -> NULL; silinmiş parça toplamaya girmez (B1-b)', () => {
+  it('rustik miktarı önerilen: 60/244/60 -> 3,64; NULL parça -> NULL; silinmiş parça toplamaya girmez (B1-b)', () => {
     const db = oldDb(10);
     const seg = (id: string, windowId: string, index: number, width: number | null, deleted = 0) =>
       insert(db, 'width_segments', { id, window_id: windowId, sort_index: index, kind: 'wall', width, updated_at: NOW, deleted });
@@ -210,7 +210,7 @@ describe('migration v11: product_layers yeniden kurulur (rüstik ürünü, chain
     expect(quantityOf('wa')).toBeNull(); // eski senaryo penceresinde parça yok
   });
 
-  it('eşdeğerlik: yüklenen rüstikte kayıtlı miktar = suggestedQuantity; kutu durumu "otomatik, önerilen = kayıtlı" (B1-b)', () => {
+  it('eşdeğerlik: yüklenen rustikte kayıtlı miktar = suggestedQuantity; kutu durumu "otomatik, önerilen = kayıtlı" (B1-b)', () => {
     jest.spyOn(console, 'warn').mockImplementation(() => {});
     const db = oldDb(10);
     insert(db, 'width_segments', { id: 'e1', window_id: 'wa', sort_index: 0, kind: 'wall', width: 60, updated_at: NOW });

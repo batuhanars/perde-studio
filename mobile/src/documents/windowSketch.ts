@@ -127,7 +127,7 @@ export function windowSketchSvg(sketch: WindowSketch): string {
     );
   }
 
-  // Katmanlar tuvaldeki sırayla (güneşlik -> tül -> mekanikler -> fon -> zincirler -> rüstik), sonra etiketleri.
+  // Katmanlar tuvaldeki sırayla (güneşlik -> tül -> mekanikler -> fon -> zincirler -> rustik), sonra etiketleri.
   // PDF'te etiket yalnız ad (C4-g); ölçü tuvalde kalır.
   for (const item of layerDrawList(layout.placements, layout.body)) {
     if (item.kind === 'chain') parts.push(layerChainSvg(item.placement, frame));

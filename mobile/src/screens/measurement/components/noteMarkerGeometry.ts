@@ -77,10 +77,10 @@ export function labelRect(placement: LayerPlacement, label: string, avoid?: Chai
 
 /**
  * Ürün not işaretinin merkezi (§3h güncellemesi): şeklin içinde, yatayda
- * ortalı; **etiketle ve rüstik noktalarıyla çakışmaz**.
+ * ortalı; **etiketle ve rustik noktalarıyla çakışmaz**.
  *
  * - Fon (§3i-E3/4): etiket alt şeride indiği için işaret üst kenarın hemen
- *   altında, yatayda ortalı (etiketin eski yeri); rüstik noktaları köşelerde.
+ *   altında, yatayda ortalı (etiketin eski yeri); rustik noktaları köşelerde.
  * - Üstte yatay etiket (geniş mekanik): etiketin hemen ALTINDA.
  * - Dikey etiketli mekanik: kutunun üst kenarına yakın, etiketin ÜSTÜNDE;
  *   kutu o kadar kısaysa etiketin altına düşer.

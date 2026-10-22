@@ -123,7 +123,7 @@ export interface GuneslikLayer extends LayerBase {
 }
 
 /**
- * Rüstik (Teslim Revize B, B-d): perdenin değil pencerenin kornisi, tül de fon
+ * Rustik (Teslim Revize B, B-d): perdenin değil pencerenin kornisi, tül de fon
  * da aynı rüstiğe asılır. Pencere başına en fazla bir. `width` = uzunluk (boşsa
  * geçerli uzunluk pencere toplamı, `effectiveWidth`); yükseklik yok. Ölçüsü
  * isteğe bağlı, eksik ölçü sayımına girmez. Fiyatı katalogdan metre fiyatıyla;

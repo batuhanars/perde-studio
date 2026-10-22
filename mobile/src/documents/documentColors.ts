@@ -43,7 +43,7 @@ export const DOC_COLORS = {
   amberDark: '#8A5606',
   accentBg: '#F1F4F4',
   accentBorder: '#CFD8D9',
-  /** Ürün tipi rozetleri: [zemin, yazı]. Jaluzi/güneşlik/rüstik uygulamadaki gibi nötr. */
+  /** Ürün tipi rozetleri: [zemin, yazı]. Jaluzi/güneşlik/rustik uygulamadaki gibi nötr. */
   badge: {
     tul: ['#FBF1E3', '#9A6510'],
     fon: ['#EEF0F9', '#3E4A8A'],

@@ -96,7 +96,7 @@ describe('ana invariant: her store eyleminden sonra loadAll(flush) === store', (
       { name: 'parça notu', run: () => { ms().setNote(w1, { kind: 'segment', segmentId: windowById(w1).widthSegments[1].id }, 'kapı'); } },
       { name: 'tül ekle (ölçüsüz)', run: () => { ms().addTul(w1); } },
       { name: 'fon (sol) ekle', run: () => { ms().addFon(w1, 'left'); } },
-      { name: 'rüstik ekle', run: () => { ms().addRustik(w1); } },
+      { name: 'rustik ekle', run: () => { ms().addRustik(w1); } },
       { name: 'fon (sağ) ekle', run: () => { ms().addFon(w1, 'right'); } },
       { name: 'fon ölçüsü (genişlik)', run: () => { ms().setProductSize(w1, windowById(w1).productLayers[1].id, 'width', 180); } },
       { name: 'ürün notu', run: () => { ms().setNote(w1, { kind: 'product', layerId: windowById(w1).productLayers[1].id }, 'pile 2.5'); } },

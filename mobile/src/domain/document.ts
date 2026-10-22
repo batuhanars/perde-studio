@@ -54,7 +54,7 @@ export interface DocMeasure {
 /** Ürün tablosundaki satır (fiyatsız kısım, iki belgede de var). */
 export interface DocLine {
   type: ProductType;
-  /** "Tül 1", "Sol Fon", "Rüstik", "Stor 1 · Cam 2". */
+  /** "Tül 1", "Sol Fon", "Rustik", "Stor 1 · Cam 2". */
   label: string;
   /** Kumaş adı ya da "—"; pile varsa sonuna " · <pile>". */
   fabric: string;
@@ -235,7 +235,7 @@ function lineLabel(layer: ProductLayer, base: string, win: Pick<Window, 'widthSe
 
 function docLine(layer: ProductLayer, row: SummaryRow, win: Pick<Window, 'widthSegments' | 'leftHeight' | 'rightHeight' | 'productLayers'>): DocLine {
   const optional = !isMeasuredProduct(layer);
-  // Tül/güneşlik/rüstik: geçerli genişlik (rüstikte uzunluk). Tülün yüksekliği pencereden gelebilir (B-c); rüstikte yükseklik yok (B-d).
+  // Tül/güneşlik/rustik: geçerli genişlik (rustikte uzunluk). Tülün yüksekliği pencereden gelebilir (B-c); rustikte yükseklik yok (B-d).
   const widthValue =
     layer.type === 'tul' || layer.type === 'guneslik' || layer.type === 'rustik'
       ? effectiveWidth(layer, win)

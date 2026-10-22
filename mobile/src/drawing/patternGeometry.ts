@@ -42,7 +42,7 @@ export function wingDivider(placement: Pick<LayerPlacement, 'wing' | 'x' | 'y' |
   return { x: placement.x, y1: placement.y, y2: placement.y + placement.height };
 }
 
-/** `layerDrawList` öğesi: şekil, zincir ya da rüstik noktaları. */
+/** `layerDrawList` öğesi: şekil, zincir ya da rustik noktaları. */
 export interface DrawItem {
   kind: 'shape' | 'chain' | 'rustik';
   placement: LayerPlacement;
@@ -52,7 +52,7 @@ export interface DrawItem {
  * Çizim sırası (C4-e), Skia ve SVG çizerinin ortak listesi: güneşlik -> tül ->
  * mekanik kutular -> fon (şekiller, `productLayerPlacements` sırasıyla) ->
  * zincirler (bütün kutulardan sonra, alt alta satırlarda üsttekinin zinciri
- * alttaki kutunun altında kalmasın) -> rüstik noktaları.
+ * alttaki kutunun altında kalmasın) -> rustik noktaları.
  */
 export function layerDrawList(placements: readonly LayerPlacement[], body: Pick<BodyRect, 'bottom'>): DrawItem[] {
   return [
@@ -174,5 +174,5 @@ export function jaluziLines(box: Box): Segment2D[] {
   });
 }
 
-/** Rüstik noktasının yarıçapı = çerçeve hattı kalınlığı × 3 (Ölçü Modeli v2 §3g). */
+/** Rustik noktasının yarıçapı = çerçeve hattı kalınlığı × 3 (Ölçü Modeli v2 §3g). */
 export const RUSTIK_RADIUS_DP = OUTLINE_STROKE * 3;

@@ -383,7 +383,7 @@ describe('buildOrderItemInput', () => {
   });
 });
 
-describe('çift tül ve rüstik (Teslim Revize B)', () => {
+describe('çift tül ve rustik (Teslim Revize B)', () => {
   it('iki tül ayrı fiyatlanır; liste toplamı ikisinin toplamı', () => {
     const rooms = [room('r1', 'Salon', [win('w1', [tul('t1', 2, 100), tul('t2', 3, 50)])])];
     const groups = orderSummaryRows(order({ rooms }), [], []);
@@ -392,9 +392,9 @@ describe('çift tül ve rüstik (Teslim Revize B)', () => {
     expect(orderMoney(order({ rooms })).listTotal).toBe(350);
   });
 
-  it('rüstik satırı: etiket Rüstik, birim mt, tutar miktar × birim fiyat', () => {
+  it('rustik satırı: etiket Rustik, birim mt, tutar miktar × birim fiyat', () => {
     const rustik: ProductLayer = { ...createRustik(), pricing: priced(7, 2850) };
     const groups = orderSummaryRows(order({ rooms: [room('r1', 'Salon', [win('w1', [rustik])])] }), [], []);
-    expect(groups[0].rows[0]).toMatchObject({ label: 'Rüstik', layerType: 'rustik', unit: 'mt', total: 19950 });
+    expect(groups[0].rows[0]).toMatchObject({ label: 'Rustik', layerType: 'rustik', unit: 'mt', total: 19950 });
   });
 });

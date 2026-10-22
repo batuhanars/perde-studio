@@ -18,7 +18,7 @@ import type {
 /**
  * Ürün tipi tanımı — değer ve kullanıcıya görünen etiket **tek yerde**
  * (contract §7i). Sıra "Ürün Ekle" seçicisinin sırası (Ölçü Modeli v2 §3f):
- * Tül · Fon · Güneşlik · Rüstik · Stor · Jaluzi · Plise (Fiyat contract F8,
+ * Tül · Fon · Güneşlik · Rustik · Stor · Jaluzi · Plise (Fiyat contract F8,
  * Teslim Revize B-d).
  *
  * `type` değerleri Türkçe ASCII kalır (CLAUDE.md §2b: ustanın esnaf terimi,
@@ -33,7 +33,7 @@ export const PRODUCT_TYPES: readonly ProductTypeDefinition[] = [
   { type: 'tul', label: 'Tül' },
   { type: 'fon', label: 'Fon' },
   { type: 'guneslik', label: 'Güneşlik' },
-  { type: 'rustik', label: 'Rüstik' },
+  { type: 'rustik', label: 'Rustik' },
   { type: 'stor', label: 'Stor' },
   { type: 'jaluzi', label: 'Jaluzi' },
   { type: 'plise', label: 'Plise' },
@@ -58,7 +58,7 @@ export function isMeasuredProduct(layer: ProductLayer): layer is FonLayer | Mech
   return layer.type !== 'tul' && layer.type !== 'guneslik' && layer.type !== 'rustik';
 }
 
-/** Pencerede rüstik var mı — pencere başına en fazla bir (B-d). Eski `FonLayer.hasRustik` ile karışmasın diye bu ad. */
+/** Pencerede rustik var mı — pencere başına en fazla bir (B-d). Eski `FonLayer.hasRustik` ile karışmasın diye bu ad. */
 export function hasRustikLayer(layers: readonly ProductLayer[]): boolean {
   return layers.some((layer) => layer.type === 'rustik');
 }
@@ -87,7 +87,7 @@ export function createTul(): TulLayer {
   return { id: newId(), type: 'tul', width: null, height: null, pricing: emptyPricing(), note: null, included: true };
 }
 
-/** Yeni rüstik — uzunluk `null` (isteğe bağlı, ön değer pencere toplamı), pencere başına bir (B-d). */
+/** Yeni rustik — uzunluk `null` (isteğe bağlı, ön değer pencere toplamı), pencere başına bir (B-d). */
 export function createRustik(): RustikLayer {
   return { id: newId(), type: 'rustik', width: null, pricing: emptyPricing(), note: null, included: true };
 }
@@ -330,7 +330,7 @@ export function productLayerLabels(layers: readonly ProductLayer[]): string[] {
   const tulTotal = layers.filter((layer) => layer.type === 'tul').length;
   return layers.map((layer) => {
     if (layer.type === 'fon') return layer.side === 'left' ? 'Sol Fon' : 'Sağ Fon';
-    if (layer.type === 'rustik') return 'Rüstik';
+    if (layer.type === 'rustik') return 'Rustik';
     if (layer.type === 'guneslik' && guneslikTotal === 1) return 'Güneşlik';
     if (layer.type === 'tul' && tulTotal === 1) return 'Tül';
     counts[layer.type] = (counts[layer.type] ?? 0) + 1;
@@ -342,7 +342,7 @@ export function productLayerLabels(layers: readonly ProductLayer[]): string[] {
  * Panel satırındaki ölçü çiplerinin gösterilen değeri (B-c, B-d). Tülün
  * genişliği ve yüksekliği ile rüstiğin uzunluğu elle girilmemişse pencereden
  * gelir (`fromWindow`): çip soluk görünür (ek yazı yok). Diğer
- * katmanlarda değer katmanın kendisidir. `height` rüstikte yok (`null`).
+ * katmanlarda değer katmanın kendisidir. `height` rustikte yok (`null`).
  */
 export interface SizeChipValue {
   value: Measurement;

@@ -28,9 +28,9 @@ import {
 import type { ProductLayer, SegmentKind, WidthSegment } from './types';
 
 describe('PRODUCT_TYPES', () => {
-  it('yedi tip, seçici sırasıyla: Tül · Fon · Güneşlik · Rüstik · Stor · Jaluzi · Plise (§3f, Fiyat F8, B-d)', () => {
+  it('yedi tip, seçici sırasıyla: Tül · Fon · Güneşlik · Rustik · Stor · Jaluzi · Plise (§3f, Fiyat F8, B-d)', () => {
     expect(PRODUCT_TYPES.map((definition) => definition.type)).toEqual(['tul', 'fon', 'guneslik', 'rustik', 'stor', 'jaluzi', 'plise']);
-    expect(PRODUCT_TYPES.map((definition) => definition.label)).toEqual(['Tül', 'Fon', 'Güneşlik', 'Rüstik', 'Stor', 'Jaluzi', 'Plise']);
+    expect(PRODUCT_TYPES.map((definition) => definition.label)).toEqual(['Tül', 'Fon', 'Güneşlik', 'Rustik', 'Stor', 'Jaluzi', 'Plise']);
   });
 });
 
@@ -88,7 +88,7 @@ describe('availableFonSides (§2a/3)', () => {
 });
 
 describe('hasRustikLayer / isIncluded (B-d, B-g)', () => {
-  it('rüstik ürünü varsa true', () => {
+  it('rustik ürünü varsa true', () => {
     expect(hasRustikLayer([createTul(), createRustik()])).toBe(true);
     expect(hasRustikLayer([createTul(), createFon('left')])).toBe(false);
   });
@@ -99,7 +99,7 @@ describe('hasRustikLayer / isIncluded (B-d, B-g)', () => {
   });
 });
 
-describe('rüstik ürünü (B-d)', () => {
+describe('rustik ürünü (B-d)', () => {
   const segments = [{ width: 40 }, { width: 100 }, { width: 224 }];
 
   it('uzunluk boşken pencere toplamı, elle girilince o', () => {
@@ -183,9 +183,9 @@ describe('productLayerLabels (§3f)', () => {
     ]);
   });
 
-  it('tül güneşlikle aynı kural: tekse Tül, birden çoksa Tül 1 / Tül 2 (B-b); rüstik tek etiket', () => {
-    expect(productLayerLabels([createTul(), createTul(), createRustik()])).toEqual(['Tül 1', 'Tül 2', 'Rüstik']);
-    expect(productLayerLabels([createTul(), createRustik()])).toEqual(['Tül', 'Rüstik']);
+  it('tül güneşlikle aynı kural: tekse Tül, birden çoksa Tül 1 / Tül 2 (B-b); rustik tek etiket', () => {
+    expect(productLayerLabels([createTul(), createTul(), createRustik()])).toEqual(['Tül 1', 'Tül 2', 'Rustik']);
+    expect(productLayerLabels([createTul(), createRustik()])).toEqual(['Tül', 'Rustik']);
   });
 
   it('boş liste boş döner', () => {
@@ -438,7 +438,7 @@ describe('iki ve daha çok tülde ön değer yok (Teslim C4-a)', () => {
     expect(effectiveTulHeight({ height: 240 }, two)).toBe(240);
   });
 
-  it('bir tül kalınca yine pencereden alır; güneşlik ve rüstik etkilenmez', () => {
+  it('bir tül kalınca yine pencereden alır; güneşlik ve rustik etkilenmez', () => {
     expect(effectiveWidth(createTul(), one)).toBe(364);
     expect(effectiveTulHeight(createTul(), one)).toBe(250);
     expect(effectiveWidth(createRustik(), two)).toBe(364);

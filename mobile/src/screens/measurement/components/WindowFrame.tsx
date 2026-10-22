@@ -167,7 +167,7 @@ export function WindowFrame({
   // Ad kuralı `drawing/layerNames.ts`te, PDF çizimiyle ortak.
   const baseNames = layerCanvasNames(win.productLayers);
   const layerNames = new Map(win.productLayers.map((layer, index) => [layer.id, baseNames[index]] as const));
-  // Siparişe dahil olmayan ürünün tuval etiketinin yanında yazı (B-g; soluk çizim Tur C'de). Rüstik tuvalde yazısızdır.
+  // Siparişe dahil olmayan ürünün tuval etiketinin yanında yazı (B-g; soluk çizim Tur C'de). Rustik tuvalde yazısızdır.
   const canvasNames = new Map(
     win.productLayers.map((layer) => [layer.id, `${layerNames.get(layer.id) ?? ''}${layer.included ? '' : ' · Dahil değil'}`] as const)
   );
@@ -294,7 +294,7 @@ export function WindowFrame({
             })}
 
             {/* Not işaretleri EN ÜSTTE, çiplerden de sonra (§3h). Parça: genişlik
-                çipinin hemen sağında; ürün: şeklin içinde, etiket ve rüstikle
+                çipinin hemen sağında; ürün: şeklin içinde, etiket ve rustikle
                 çakışmayacak yerde. */}
             {win.widthSegments.map((segment, index) => {
               if (segment.note === null) return null;

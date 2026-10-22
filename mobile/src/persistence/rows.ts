@@ -359,7 +359,7 @@ export function layerToRow(layer: ProductLayer, windowId: string, sortIndex: num
     sort_index: sortIndex,
     type: layer.type,
     width: layer.width,
-    // Rüstikte yükseklik yok (B-d): `height` NULL.
+    // Rustikte yükseklik yok (B-d): `height` NULL.
     height: layer.type === 'rustik' ? null : layer.height,
     note: layer.note,
     fabric_id: layer.pricing.fabricId,

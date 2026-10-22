@@ -29,7 +29,7 @@ const BOX_STROKE = BOX_STROKE_DP;
 const EDGE_STROKE = EDGE_STROKE_DP;
 const DIAGONAL_STRIPE_WIDTH = DIAGONAL_STRIPE_WIDTH_DP;
 
-/** Rüstik noktasının yarıçapı = çerçeve hattı kalınlığı × 3 (Ölçü Modeli v2 §3g). */
+/** Rustik noktasının yarıçapı = çerçeve hattı kalınlığı × 3 (Ölçü Modeli v2 §3g). */
 const RUSTIK_RADIUS = RUSTIK_RADIUS_DP;
 
 
@@ -57,10 +57,10 @@ function excludedDash(included: boolean) {
  * için orada clip'e gerek yok.
  *
  * Çizim sırası `productLayerPlacements`in verdiği sıradır (§3i-E3/1): tül →
- * mekanikler → fon; rüstik noktaları bunların üstünde.
+ * mekanikler → fon; rustik noktaları bunların üstünde.
  */
 export function ProductLayerShapes({ placements, body }: ProductLayerShapesProps) {
-  // Sıra `layerDrawList`te (C4-e): güneşlik → tül → mekanik kutular → fon → zincirler → rüstik.
+  // Sıra `layerDrawList`te (C4-e): güneşlik → tül → mekanik kutular → fon → zincirler → rustik.
   return (
     <Group>
       {layerDrawList(placements, body).map((item) => {
@@ -188,7 +188,7 @@ function FonShape({ placement }: { placement: LayerPlacement }) {
     return foldPath;
   });
 
-  // Dolgu + tarama + kenar tek grup, tek opaklık (§3i-E3/2); rüstik noktaları dışarıda, tam opak.
+  // Dolgu + tarama + kenar tek grup, tek opaklık (§3i-E3/2); rustik noktaları dışarıda, tam opak.
   return (
     <Group opacity={placement.included ? 1 : EXCLUDED_OPACITY}>
       <Group opacity={FON_OPACITY}>
