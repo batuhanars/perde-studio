@@ -8,8 +8,8 @@ Her iş ayrı commit (`Teslim H1: ...` …). Her commit öncesi `mobile/` içind
 Kaynak: perdeci ↔ sahibi telefon görüşmesi (2026-10-22). Sahibi "perdeciye göstereyim, sonra bakarız" dedi: bu tur **gösterilecek ilk hâl**, §5'teki sorular yüz yüze netleşir.
 
 ## 1. Ne var, ne yok
-**Var:** H1 yazım (rüstik → rustik), H2 rustik ataması + pencere başına çok rustik, H3 uzunluk elle (pencereden ön değer kalkar), H4 rustikte birim mt / adet, H5 yedekleme penceresinde iCloud kalkar, H6 versionCode 2.
-**Yok:** "metre × adet" formülü (§5/1, anlaşılmadı, kural uydurulmaz) · rustiğin tuvalde ataması gösteren yeni çizimi (bugünkü köşe noktaları aynen, §2 H2/6) · mekanik perdeye rustik · fondaki eski aç-kapa anahtarının geri gelmesi.
+**Var:** H1 yazım (rüstik → rustik), H2 rustik ataması + pencere başına çok rustik, H3 uzunluk elle (pencereden ön değer kalkar), H4 rustikte birim mt / adet, H5 yedekleme penceresinde iCloud kalkar, H6 versionCode 2, H7 rustik atandığı perdenin üstünde çizilir (2026-10-22 ek).
+**Yok:** "metre × adet" formülü (§5/1, anlaşılmadı, kural uydurulmaz) · birden çok pencereyi kapatan tek rustik (sahibi: olmaz) · mekanik perdeye rustik · fondaki eski aç-kapa anahtarının geri gelmesi.
 
 ## 2. Kararlar — KİLİTLİ (sahibi, 2026-10-22)
 
@@ -18,11 +18,11 @@ Kullanıcıya görünen her metinde **"Rüstik" → "Rustik"** (ü yok; "RÜSTİ
 
 ### H2 · Rustik perdeye atanır
 1. Rustik **ayrı ürün olarak kalır** (`ProductType 'rustik'`, B-d). Eski fon anahtarı (`hasRustik`) geri gelmez.
-2. Rustik eklenirken perdeci **hangi perdelere** ait olduğunu seçer: aynı penceredeki **tül ve fon** katmanları, **çoklu seçim** (örnek: bir fon · iki fon · bir tül). Güneşlik ve mekanikler (stor, jaluzi, plise) listede yok; perdeci "mekanikte rustik olmaz" dedi, güneşlik §5/3'te sorulacak.
+2. Rustik eklenirken perdeci **hangi perdelere** ait olduğunu seçer: aynı penceredeki **tül, fon ve güneşlik** katmanları, **çoklu seçim** (örnek: bir fon · iki fon · bir tül). Mekanikler (stor, jaluzi, plise) listede yok; perdeci "mekanikte rustik olmaz" dedi. Güneşlik 2026-10-22 ek kararıyla girdi (sahibi araştırdı: oluyor). Aşağıda "tül/fon" geçen her yer güneşliği de kapsar.
 3. **Bir perde en çok bir rustikte.** Başka bir rustiğe atanmış tül/fon seçicide pasif ("başka rustikte" alt metni). Pencere başına "en fazla bir rustik" kuralı (B-d, `hasRustikLayer`) **kalkar**: atanmamış tül/fon kaldıkça yeni rustik eklenebilir.
 4. **Akış:** Perde Ekle → Rustik → "Rustik · Perdeler" adımı (G2'deki "Fon · Taraf" adımının kalıbı): penceredeki tül/fonlar panel etiketleriyle ("Tül 1", "Sol Fon" …) çip olarak, çoklu seçim, **Ekle** en az bir seçimle etkin. Pencerede atanabilir tül/fon yoksa seçicide Rustik pasif. Ekleme tek store eylemi, tek geri alma adımı.
 5. **Sonradan değiştirme:** panelde rustik satırında atama düzenlenebilir (aynı çip seçimi; satıra dokununca ya da satırdaki küçük "Perdeler" düğmesi, dev tasarım dilinden birini seçer, `design/`'da yeni öğe yok). Kilitli siparişte salt okunur.
-6. **Görünüm, "ayrı ayrı":** rustik etiketi atandığı perdeleri taşır: **"Rustik · Sol Fon"**, **"Rustik · Sol Fon + Sağ Fon"**, **"Rustik · Tül 1"**. Sıra pencerede soldan sağa (tül → sol fon → sağ fon, mevcut etiket sırası). Panel satırı, Sipariş Özeti oda kartı, teklif ve imalat föyü satırı aynı etiketi `layerNames`/`document.ts` içindeki **tek** fonksiyondan okur. Tuval çizimi bu turda değişmez (pencere üst köşelerinde noktalar, pencerede ≥1 rustik varsa bir kez).
+6. **Görünüm, "ayrı ayrı":** rustik etiketi atandığı perdeleri taşır: **"Rustik · Sol Fon"**, **"Rustik · Sol Fon + Sağ Fon"**, **"Rustik · Tül 1"**. Sıra pencerede soldan sağa (tül → sol fon → sağ fon, mevcut etiket sırası). Panel satırı, Sipariş Özeti oda kartı, teklif ve imalat föyü satırı aynı etiketi `layerNames`/`document.ts` içindeki **tek** fonksiyondan okur. Tuval ve PDF çizimi H7'de.
 7. **Perde silinince:** silinen tül/fon rustiğin atamasından düşer, rustik **silinmez**. Ataması boşalan rustik "Rustik · perde seçilmemiş" görünür, fiyatı durur. Geri al bu düşmeyi de geri getirir (tek adım).
 8. Tül ve fonun "Siparişe dahil" anahtarı (B-g) rustiği etkilemez; rustiğin kendi anahtarı aynen.
 
@@ -35,6 +35,15 @@ Rustiğin uzunluğuna **pencere toplamından ön değer gelmez** (`effectiveWidt
 2. **Birim katmanda saklanır** (birim fiyatın kopyalanması gibi, F5): rustiğin `pricing.unit: 'mt' | 'adet'`, kayıt seçilince kopyalanır; kayıt yokken `'mt'`. Sonradan katalogda kaydın birimi değişse de katman bozulmaz. Yalnız rustikte anlamlı; diğer ürünlerde birim bugünkü gibi tipten türer (`quantityUnit`), alan `null`/yok.
 3. **mt:** önerilen miktar = uzunluk / 100 (bugünkü formül, H3'e göre yalnız elle uzunluktan). **adet:** öneri **yok**, miktar elle (kutu "Miktar girin" boş durum, tuş takımı). Birim mt → adet geçince otomatik miktar `null` olur; elle girilmiş miktar korunur.
 4. Miktarın gösterildiği her yer birimi katmandan okur: panel satırı ("2 adet × 450 = 900 TL"), Kumaş ve Fiyat penceresi, Sipariş Özeti, PDF miktar sütunu. Tek fonksiyon (`layerQuantityUnit(layer)`), tip yerine.
+
+### H7 · Çizim: rustik atandığı perdenin üstünde (2026-10-22 ek, sahibi)
+Kaynak: perdecinin sipariş kağıdı (2026-06-02, Ayşegül K.): rustik iki uç noktası ve arasında çizgiyle çiziliyor; fonların rustiği pencerenin en dış köşelerinde, tülün rustiği (M penceresi "120", alttakiler "140–140", "125–125") içeride, biraz aşağıda ayrı çizgi.
+1. Her rustik **kendi** iki noktasıyla çizilir (bugünkü tek çift nokta kalkar). Noktaların yatay konumu: atandığı katmanların **tuvalde çizilen** alanlarının birleşiminin sol ve sağ kenarı (`productLayerGeometry` içindeki katman dikdörtgenlerinden; yeni ölçü uydurulmaz). İki nokta arasında çerçeve hattı kalınlığında yatay çizgi.
+2. Dikey konum: fon içeren rustik pencere gövdesinin üst kenarında (bugünkü nokta yeri). Fon içermeyen (yalnız tül ve/veya güneşlik) rustik bir kat aşağıda, içeride: kat aralığı nokta çapının 2 katı (oran, piksel değil, kural 7). Aynı katta iki rustik çakışırsa sonra ekleneni bir kat daha aşağı.
+3. Ataması boş rustik bugünkü yerde (pencere gövdesi üst iki köşesi), çizgisiz.
+4. Siparişe dahil olmayan (B-g) rustik, dahil olmayan diğer katmanlar gibi soluk.
+5. Teklif ve imalat föyü PDF çizimi tuvalle bire bir (Tur C3 kuralı, `sketchLayersSvg`). Çizim sırası aynen: rustik en üstte.
+6. Test: geometri birim testleri (iki fon → dış köşeler; yalnız tül → tülün kenarları, bir kat aşağı; boş atama → köşeler; iki rustik çakışma kuralı).
 
 ### H5 · Yedekleme metni
 Yedekleme penceresindeki "Drive, iCloud ya da bilgisayar" metninden **iCloud kalkar** ("Drive ya da bilgisayar"; uygulama yalnız Android). Başka metne dokunulmaz.
@@ -58,11 +67,11 @@ Yedekleme penceresindeki "Drive, iCloud ya da bilgisayar" metninden **iCloud kal
 - H5: yedekleme penceresi metni.
 
 ## 5. Açık sorular: perdeciye (sahibi yüz yüze), dev karar VERMEZ
-1. **"Metre × adet" ne demek?** PM'in iki okuması: (a) aynı uzunlukta birden çok rustik, miktar = uzunluk × adet (ör. 2 × 3,64 = 7,28 mt, metre fiyatıyla); (b) rustik metreyle satılıyor ama yanında adetle giden parça var (başlık, braket, top). (a) ise uzunluğun yanına "adet" alanı eklenir; (b) ise o parçalar zaten aksesuar kalemi olarak girilebiliyor. Bu turda perdeci miktar kutusuna toplamı elle yazabilir (7,28).
-2. Bir rustik **tül + fon** birlikte olabilir mi (aynı kornişte)? Bu tur izin veriyor (çoklu seçim tül ve fon karışık); "olmaz" derse kısıtlanır.
-3. Güneşliğe rustik olur mu?
-4. Tuvalde rustik atandığı perdenin üstünde mi çizilsin (bugün pencere köşelerinde nokta)?
-5. Uzunluk için gerçekten hiçbir ön değer istemiyor mu (ör. atanan fonun genişliği)? H3 şimdilik "yok".
+Kapananlar (sahibi, 2026-10-22): "metre × adet" büyük ihtimalle birim seçimi (fiyat × mt / fiyat × adet; kağıtta rustik satırları hep "× mt", toplama "× Adet"), H4 bunu karşılıyor, görüşmede teyit · tül + fon aynı rustikte: olur · güneşliğe rustik: olur (H2/2) · çizim: atandığı perdenin üstünde (H7) · birden çok pencereye tek rustik: olmaz.
+Kağıttan okunan (PM): rustik metresi pencere ölçüsünden farklı yazılıyor (M: pencere 140, rustik 120, faturada 1,5 mt; Ç.O: 302 cm → 3 mt), yani perdeci yuvarlıyor ya da pay ekliyor; H3'ün elle uzunluk kararını destekliyor.
+Açık kalan:
+1. "Metre × adet" teyidi (yukarıda).
+2. Uzunluk için gerçekten hiçbir ön değer istemiyor mu (ör. atanan fonun genişliği)? H3 şimdilik "yok".
 
 ## 6. Dev notları
 (Dev buraya yazar.)
