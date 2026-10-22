@@ -8,7 +8,7 @@ Her commit öncesi `npx tsc --noEmit` temiz, `npx jest` tamamı geçer. **Dev pu
 
 ## 1. Ne var, ne yok
 **Var:** P1 kimlik (paket adı, slug, scheme, sürüm), P2 release imzası config plugin ile + AAB derlemesi.
-**Yok:** EAS Build / EAS hesabı bağlama · uygulama içi güncelleme ekranı · ödeme / abonelik (CLAUDE.md kural 6) · mağaza metinleri ve görseller (PM işi, §4) · anahtar dosyası üretimi (sahibi yapar, §3) · sürüm numarasını otomatik artıran araç.
+**Yok:** ~~EAS Build / EAS hesabı bağlama~~ (**2026-10-22 değişti, P4**) · uygulama içi güncelleme ekranı · ödeme / abonelik (CLAUDE.md kural 6) · mağaza metinleri ve görseller (PM işi, §4) · anahtar dosyası üretimi (sahibi yapar, §3) · sürüm numarasını otomatik artıran araç.
 
 ## 2. Kararlar: KİLİTLİ
 
@@ -64,3 +64,12 @@ Release manifest'inde uygulamanın kullanmadığı izinler var: `CAMERA`, `RECOR
 - `mobile/app.json` → `android.blockedPermissions` ile bu beşi engellenir. `INTERNET` ve `VIBRATE` kalır (RN/Expo gereği).
 - Logo seçimi (fotoğraf seçici) ve yedek geri yükleme (dosya seçici) sistem seçicileriyle çalıştığı için izin gerektirmez; dev bunu kodda doğrular, raporlar.
 - Kabul: prebuild sonrası `mobile/android/app/src/main/AndroidManifest.xml` içinde bu beş izin yok (ya da `tools:node="remove"`); tsc, jest, assembleRelease geçer. PM emülatörde logo seçimi + yedek geri yükleme dosya seçicisini dener, `dumpsys package` ile izin listesini okur.
+
+### P4 · Play derlemesi EAS'ta (sahibi, 2026-10-22)
+Sahibi: "Benim EAS hesabım var. ... EAS'tan devam edelim." "EAS yok" kararı PM'in 10-21'de gerekçesiz yazdığı bir karardı, sahibi görmemişti; geri alındı. Sahibinin önceki Play uygulamaları da EAS akışıyla çıktı.
+- **Anahtar EAS'ta.** İlk `eas build` "Generate a new Android Keystore?" sorusuna evet; anahtar Expo hesabında (`azeroth`) durur, `eas credentials` ile indirilip yedeklenir. §3'teki `keytool` + `gradle.properties` adımı **yapılmaz**.
+- **Bağlama (sahibi, kendi terminalinde, `mobile/` içinde):** `npx eas-cli init` → `app.json`'a `extra.eas.projectId` + `owner` yazılır; bu değişiklik dev'in P4 commit'ine girer.
+- **`eas.json` (dev):** `build.production` eklenir: `{ "autoIncrement": true, "android": { "buildType": "app-bundle" } }`. `appVersionSource: "remote"` zaten var → `versionCode` EAS'ta tutulur, her production derlemesinde kendiliğinden artar; `app.json` `android.versionCode` artık belirleyici değil (silinmez, ilk uzak değer 1'den başlatılır). `preview` profiline `"android": { "buildType": "apk" }` eklenir (emülatör/cihaz denemesi için EAS'tan APK). `development` ve iOS alanlarına dokunulmaz. `submit` bölümü **yok** (ilk AAB Play'e elle yüklenir; servis hesabı ayrı karar).
+- **`withReleaseSigning` kalır.** Yerel `assembleRelease` (PM emülatör doğrulaması) özellik yoksa debug imzasına düşmeye devam eder; EAS kendi imzasını derleme sırasında bağlar. Plugin EAS imzasını ezerse (AAB sertifikası `CN=Android Debug` çıkarsa) dev değil PM durur, karar sahibiyle verilir.
+- Kabul: `mobile/` içinde tsc temiz, jest tamamı geçer, `npx eas-cli config --platform android --profile production` hatasız. Commit `Play P4: EAS production profili (AAB, versionCode uzakta)`. Dev `eas build` çalıştırmaz.
+- **PM doğrulaması:** sahibi `npx eas-cli build -p android --profile production` (kendi terminalinde, anahtar sorusu etkileşimli) → AAB indirilir → `keytool -printcert -jarfile` sertifikası EAS anahtarı (Android Debug DEĞİL) · paket `com.perdestudio.app` · `versionCode` · `targetSdk`. Aynı derlemeden bundletool ile APK üretilip emülatörde açılış denenir.
