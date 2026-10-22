@@ -45,7 +45,7 @@ tsc temiz, jest 1437/1437. R1: renkli rozet sol menünün altında, 171 px / 396
 
 ## 6. R5 · Sol menüde firma adı sarsın (2026-10-22 ek, sahibi)
 Sol menü başlığındaki firma adı (`AppRail.tsx`, `settings.shopName`) bugün `numberOfLines={1}` ile "…" kesiliyor. Menü genişliği **değişmez**.
-- Ad **en çok 2 satıra** sarar; iki satıra da sığmazsa yazı Android'in sığdırma özelliğiyle küçülür (`adjustsFontSizeToFit`, `minimumFontScale` 0.8), ancak ondan sonra kesilir.
+- Ad **en çok 2 satıra** sarar; yazı küçültülmez (R5b: Android `minimumFontScale`'i yok sayar, `adjustsFontSizeToFit` kutuya göre ~%50'ye düşürüyordu), font 17 bold kalır; iki satıra da sığmazsa 2. satırda "…" ile kesilir. Ad kutusu yükseklikçe sınırlı değil, `minHeight` = logo yuvası (tek satır ortalı kalır).
 - Baş harf kutusu ("TP") ilk satırla üstten hizalı (bugün dikey ortalı ise ilk satıra hizalanır; tek satırlık adda görünüm bugünküyle aynı).
 - Firma adı yokken ("Firma adı girilmedi") metni aynen.
 - Rozetin boş alan hesabı (R1) başlık uzayınca kendiliğinden işler; ek iş yok.

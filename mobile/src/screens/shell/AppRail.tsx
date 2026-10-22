@@ -119,7 +119,7 @@ export function AppRail() {
             </AppText>
           )}
         </View>
-        {/* R5: ad en çok 2 satıra sarar, sığmazsa %80'e kadar küçülür, sonra kesilir. Kutu en az logo yuvası kadar yüksek ve ortalı: tek satır bugünkü gibi ortada, iki satır yuvayla üstten hizalı. */}
+        {/* R5/R5b: ad en çok 2 satıra sarar, sığmazsa 2. satırda "…" ile kesilir (küçültme yok: Android minimumFontScale'i yok sayar). Kutu en az logo yuvası kadar yüksek (büyüyebilir) ve ortalı: tek satır bugünkü gibi ortada, iki satır yuvayla üstten hizalı. */}
         <View className="flex-1 justify-center" style={{ minHeight: LOGO_SIZE }}>
           {companyName === null ? (
             <AppText variant="body" className="font-sans-medium text-[13px]" style={{ color: RAIL_WHITE.role }} numberOfLines={1}>
@@ -130,8 +130,6 @@ export function AppRail() {
               variant="body"
               className="font-sans-bold text-[17px] text-white"
               numberOfLines={2}
-              adjustsFontSizeToFit
-              minimumFontScale={0.8}
             >
               {companyName}
             </AppText>
