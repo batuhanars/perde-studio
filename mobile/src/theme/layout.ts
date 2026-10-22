@@ -298,6 +298,8 @@ export const BRAND_BADGE = {
   railMinWidthRatio: 0.24,
   watermarkSizeRatio: 0.25,
   watermarkOpacity: 0.07,
+  /** Silüet ile boş ekran metni arası: alanın kısa kenarına oran. */
+  watermarkGapRatio: 0.04,
 } as const;
 
 /**

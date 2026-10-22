@@ -181,7 +181,7 @@ export function AppRail() {
       >
         {badgeSize !== null && (
           <Image
-            source={require('../../../assets/brand/logo.png')}
+            source={require('../../../assets/brand/badge.png')}
             accessible={false}
             resizeMode="contain"
             style={{ width: badgeSize, height: badgeSize, marginBottom: railWidth * BRAND_BADGE.railBottomGapRatio }}

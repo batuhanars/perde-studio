@@ -26,10 +26,12 @@ interface BrandWatermarkProps {
  */
 export function BrandWatermark({ children, onLayout }: BrandWatermarkProps) {
   const [size, setSize] = useState(0);
+  const [gap, setGap] = useState(0);
 
   const handleLayout = (event: LayoutChangeEvent) => {
     const { width, height } = event.nativeEvent.layout;
     setSize(watermarkSize(width, height));
+    setGap(Math.min(width, height) * BRAND_BADGE.watermarkGapRatio);
     onLayout?.(event);
   };
 
@@ -41,7 +43,7 @@ export function BrandWatermark({ children, onLayout }: BrandWatermarkProps) {
       {size > 0 && (
         <View pointerEvents="none">
           <Image
-            source={require("../../../assets/android-icon-monochrome.png")}
+            source={require("../../../assets/brand/badge-silhouette.png")}
             accessible={false}
             resizeMode="contain"
             style={{
@@ -49,7 +51,7 @@ export function BrandWatermark({ children, onLayout }: BrandWatermarkProps) {
               height: size,
               tintColor: WATERMARK_TINT,
               opacity: BRAND_BADGE.watermarkOpacity,
-              marginBottom: size * 0.1,
+              marginBottom: gap,
             }}
           />
         </View>
