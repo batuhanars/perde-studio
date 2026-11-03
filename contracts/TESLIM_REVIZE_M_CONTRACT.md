@@ -1,0 +1,90 @@
+# Teslim Revize M: Çizimler ve Orta Fon — Contract
+
+**Tarih:** 2026-11-03 · **PM:** Opus · **Dev:** Sonnet
+**Önce:** Revize L. **Migration yok** (v15 `fon.segment_id`e izin veriyor). Kod `mobile/` altında.
+
+Her iş ayrı commit (`Teslim M1: ...` …). Her commit öncesi `mobile/` içinde `npx tsc --noEmit` temiz, `npx jest` tamamı geçer. **Dev push etmez, emülatöre dokunmaz, sürüm artırmaz.** Satır sonlarını koru. Kod İngilizce, arayüz metni tam Türkçe. Kural 7: ölçüler oran ya da dp sabiti, tuval ölçeğine göre; PDF aynı kuralla (`SKETCH_SCALE`).
+
+Kaynak: vault `perde-app-gorusme-2026-11-03-usta.md` §Çizimler. Dört turun sonuncusu. **İlke:** ilk sürüm, perdeciye gösterilip revize edilecek; görünümü aşağıdaki değerlerle yap, kusursuzlaştırma.
+
+## 1. Ne var, ne yok
+**Var:** M1 ortak çizim tarifi · M2 mekanik desenleri · M3 motor, zincir, kurdele, lazer, çıta · M4 plise türleri · M5 fon rengi, süsler, toplama · M6 fon sınırı ve orta fon · M7 küçük metinler.
+**Yok:** yeni seçenek · yeni tablo · yuvarlama ya da minimum kuralı.
+
+## 2. Kararlar — KİLİTLİ
+
+### M1 · Ortak çizim tarifi
+Yirmiye yakın yeni çizim iki kez yazılmayacak.
+1. Yeni `src/drawing/layerDetails.ts` (saf, RN ve Skia import etmez): `layerDetailOps(placement, body): DrawOp[]`.
+   ```ts
+   type DetailColor = 'slat' | 'laser' | 'motor' | 'ribbon' | 'trim' | 'pattern' | 'patternFill' | 'frame';
+   type DrawOp =
+     | { op: 'line'; p1: Point; p2: Point; color: DetailColor; width: number }
+     | { op: 'polyline'; points: Point[]; color: DetailColor; width: number }
+     | { op: 'rect'; x: number; y: number; width: number; height: number; fill?: DetailColor; stroke?: DetailColor; strokeWidth?: number; radius?: number }
+     | { op: 'circle'; center: Point; radius: number; fill?: DetailColor; stroke?: DetailColor; strokeWidth?: number }
+     | { op: 'ellipse'; center: Point; rx: number; ry: number; stroke: DetailColor; strokeWidth: number };
+   ```
+2. Skia (`ProductLayerShapes`) ve SVG (`sketchLayersSvg`) birer küçük çevirici yazar (`DetailOps` / `detailOpsSvg`), katman detayını yalnız buradan çizer. Yeni çizim geometrisi bu dosyada, testi burada; çiziciye şekil yazılmaz.
+3. Renkler: `theme/skiaColors.ts` ve `documents/documentColors.ts`te aynı anahtarlar. `slat` hardal `#B7791F`; `laser` `#8B3A62`; `motor` `#16304E`; `ribbon` `#6B4F2A`; `trim` `#8B3A62`; `pattern` mevcut panel kenar rengi; `patternFill` mevcut dolgu; `frame` mevcut çerçeve.
+4. Yerleşim girdisi: `LayerPlacement`a `options` ve `pairPart`; `SketchLayer`, `PlacementSource`, `document.ts` de taşır. Çizimler `included: false`te mevcut soluk kural altında.
+
+### M2 · Mekanik desenleri
+`box` kutunun içinde, kenarlar hariç:
+- **Jaluzi:** mevcut sık çizgi (kutu yüksekliğinin %10'u).
+- **Stor:** seyrek ince yatay, %20 aralık.
+- **Zebra:** 5 eşit dolu bant (`patternFill` koyu), aralarda eşit boşluk: bant yüksekliği = kutu / (2 × 5 + 1). Üstten bir boşlukla başlar.
+- **Dikey Stor:** dikey çizgi, `TUL_LINE_SPACING_DP`; `opening: 'center'` ise ortada kalın dikey çizgi (`frame`, `BOX_STROKE_DP`).
+- **Tül Stor:** `tul` bölmesi tül deseni (dikey çizgi, açık dolgu); `stor` bölmesi dolgusuz, stor deseni + kenar. İkisi aynı kutuda, stor üstte; sonuç üst üste binmiş görünür.
+- **Duvar Kağıdı:** gövdede 16 dp aralıkla 1,5 dp yarıçaplı nokta ızgarası (`pattern`), mevcut dolgu üstünde.
+- Plise taraması aynen.
+
+### M3 · Motor, zincir, kurdele, lazer, çıta
+- **Motor silindiri:** `drive.kind` `motor` ya da `automation`, `side` dolu: kutunun üstünde, seçilen köşeye yaslı yuvarlak köşeli dikdörtgen. Genişlik kutunun %40'ı (en az 22 dp, kutudan büyük olmaz), yükseklik 9 dp, köşe 4,5 dp, `motor` dolgu; ucunda dikey ayraç çizgi. `side` boşsa çizilmez.
+- **Redüktör:** `side` dolu ise mevcut zincir şekli o tarafta. Tek kaynak `drawnChainSide(layer)`: manuel ya da seçimsiz → `chainSide`; reducer → `drive.side`; motor, otomasyon → `null`; plise → `null`. `effectiveChainSide` belgedeki "Zincir" yazısı için aynen kalır, redüktör metni `optionsSummary`de.
+- **Tül stor zincirleri:** iki bölme aynı tarafta seçiliyse `stor` zinciri 3 × `CHAIN_INSET_DP` içeride, görünür iki zincir.
+- **Kurdele:** kutunun %33 ve %67 hizasında, tam yükseklikte iki dikey çizgi, 3 dp, `ribbon`.
+- **Çıta (stor):** `slatCount` n ≥ 1: `y_k = bottom − k × height / n` (k = 0 … n − 1), `k = 0` kutunun alt kenarından 1,5 dp içeride. 3 dp, `slat`. n çok büyükse hepsi çizilir, sınır yok.
+- **Lazer (stor):** kutu boyunca yatay şerit, `X` çarpılarla dolu. Yer: en az 2 çıta varsa en alttaki iki çıtanın arası (yüksekliği aralıkla sınırlı, en çok kutunun %20'si, ortalı); yoksa altta, alt kenardan %6 yukarıda, kutunun %18'i kadar. Çarpı aralığı şerit yüksekliği kadar, `laser`, 1 dp; şeridin üst ve alt çizgisi.
+- **Lazer (dikey stor):** sağ kenarda kutunun %18'i genişlikte dikey şerit, aynı çarpılar.
+
+### M4 · Plise türleri
+Tarama üstüne, `frame` renginde:
+- **Vidalı:** dört köşede 2,5 dp yarıçaplı dolu daire, köşeden 5 dp içeride.
+- **Yapışkanlı:** üstte ve altta kutunun %10'u yüksekliğinde şerit (çerçeve), içinde tek dalgalı polyline.
+- **Slim:** üst ve alt kenarda 4 dp kalın çizgi.
+- **Çiftli Sistem:** mevcut iki yarı.
+- **Kancalı:** üst iki köşede, kutunun üstünden 6 dp yukarı taşan küçük kanca: 5 noktalı polyline, 1,5 dp. Kutu gövdeyi aşarsa kırpılır, sorun değil.
+- **Portray:** kutunun %12 içinde ikinci dikdörtgen, 1,5 dp kenar.
+Çiftli pliste tür tek, türlerin süsü yok.
+
+### M5 · Fon rengi, süsler, toplama
+1. **Renk:** `options.color` doluysa fon dolgusu ve kıvrım çizgileri o hex, opaklık aynı. Çizici `fonFill` yerine bunu kullanır. Boşsa bugünkü renk.
+2. **Kenar:** `fonEdge(outline, side, steps)`: fonun SOL ya da SAĞ kenarının nokta dizisi ve panele göre dışa bakan birim normal. Bir kenar düz, öteki Bézier; yön hangi kenar olduğundan türer. Süsün `Sol`/`Sağ`ı ekrandaki sol/sağ kenardır.
+3. **Saçak:** kenar boyunca 7 dp aralıkla dışa 6 dp kısa çizgi, 1 dp, `trim`.
+4. **Bulyon:** kenar boyunca 10 dp aralıkla, kenardan dışa 3 dp merkezli, 2,5 dp yarıçaplı dolu daire, `trim`.
+5. **Bordür:** kenardan içe 5 dp kaydırılmış polyline, 5 dp kalın, `trim`.
+6. Dış yön gövde dışına çıkıyorsa (fon gövde kenarına yaslı ve kenar o tarafta) saçak ve bulyon içe çizilir: kesilmesin.
+7. **Toplama (fon):** `gather: true`: yüksekliğin %62'sinde, `fonSpanAtY` genişliğinde, panel ortasında elips; `ry` 4 dp, 2 dp, `frame`.
+8. **Toplama (tül):** `left`, `right`, `both`: yüksekliğin %62'sinde, panelin o kenarından genişliğin %10'u içeride, `rx` genişliğin %10'u, `ry` 4 dp. Kanatlı tülde her kanat kendi kenarında.
+
+### M6 · Fon sınırı ve orta fon
+1. `FonLayer.segmentId: string | null`; `null` = pencere kenarı (bugünkü). `rows.ts` yazar ve okur.
+2. `availableFonSides` kalkar. Fon hep eklenebilir; Sol, Sağ, Sol + Sağ her zaman etkin.
+3. **Orta:** `innerWalls(segments)`: ilk ve son parça dışındaki `wall` parçalar. Yoksa düğme yok; biri varsa **"Orta"**, birden çoksa **"Orta 1"**, **"Orta 2"**. Seçilince tek eylemde iki fon: `side: 'right'` duvarın ortasına yaslı sola açılır, `side: 'left'` duvarın ortasına yaslı sağa açılır, ikisi `segmentId` duvar. Geri al tek adım. `addFonPair(windowId, segmentId?)`.
+4. **Yerleşim:** kökü `segmentId` varsa duvar parçasının çizilen orta x'i, yoksa gövde kenarı. Panel genişliği bugünkü `fonPanelWidthRatio`; gövdeyi aşarsa kırpılır. `fonOutline` değişmez.
+5. **Aynı yerde birden çok fon:** aynı (`side`, `segmentId`) grubunda k. fon içe doğru `k × 10 dp` kaydırılır. Sıra `productLayers` sırası.
+6. **Eş fon (G3):** `fonPeer` yalnız aynı `segmentId`deki fonları sayar; kural aynı (tam bir sol, tam bir sağ).
+7. **Etiket:** kenar fonları "Sol Fon", "Sağ Fon"; aynı etiket birden çoksa "Sol Fon 1", "Sol Fon 2". Orta: `side: 'right'` "Orta Fon · Sol", `side: 'left'` "Orta Fon · Sağ"; birden çok iç duvar ya da tekrar varsa numara: "Orta 2 Fon · Sol". Tuval adı (`layerCanvasNames`) mevcut kısa "Fon".
+8. **Parça değişimi:** duvar silinir ya da cama çevrilirse o fonların `segmentId`si `null` olur, fon silinmez, kenara döner. Parça sırası değişirse duvarı izler; duvar kenara geçerse (artık iç değil) yine yerinde çizilir, yeni eklemede listelenmez.
+9. Belge satır etiketi `productLayerLabels`ten, ek iş yok. `document.ts` çizim kaynağına `segmentId` fon için de geçer. Rustik ataması aynen; çizgi uçları fonun çizilen alanından.
+10. İsabet (`layersAtPoint`) kaydırılmış ve orta fonda doğru çalışır, `fonOutline` üstünden.
+- Test: `innerWalls`, seçici etiketleri, kök ve kaydırma, peer, duvar silme, geri al, kalıcılık gidiş-dönüşü.
+
+### M7 · Küçük metinler
+Mekanik ve duvar kağıdında kumaş kelimesi yanlış: `ProductRow` ve özet satırında "Kumaş ve fiyat" → **"Katalog ve fiyat"**, "Kumaş seçilmedi" → **"Kayıt seçilmedi"**. Tül, fon, güneşlikte aynen. Tek yardımcı `catalogNoun(type)` ya da eşdeğeri. PDF "—" aynen.
+
+## 3. PM doğrulaması (emülatör, release)
+Her çizim tuvalde ve teklif ile föy PDF'inde ölçülerek bakılır: stor + çıta + lazer, dikey stor üç açılma + lazer, zebra, tül stor, jaluzi + kurdele + motor iki yön, redüktör, plise altı tür, duvar kağıdı. Fon: renk, üç süs iki yönde, toplama; tül toplama. D-C-D-C-D pencerede Orta; aynı tarafa ikinci fon; duvar silme; force-stop; rustik orta fona atama. Dahil değil soluk. Eski sipariş görünümü bozulmuyor.
+
+## 4. Dev notları
