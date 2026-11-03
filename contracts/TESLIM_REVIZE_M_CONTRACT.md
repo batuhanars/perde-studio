@@ -88,3 +88,18 @@ Mekanik ve duvar kağıdında kumaş kelimesi yanlış: `ProductRow` ve özet sa
 Her çizim tuvalde ve teklif ile föy PDF'inde ölçülerek bakılır: stor + çıta + lazer, dikey stor üç açılma + lazer, zebra, tül stor, jaluzi + kurdele + motor iki yön, redüktör, plise altı tür, duvar kağıdı. Fon: renk, üç süs iki yönde, toplama; tül toplama. D-C-D-C-D pencerede Orta; aynı tarafa ikinci fon; duvar silme; force-stop; rustik orta fona atama. Dahil değil soluk. Eski sipariş görünümü bozulmuyor.
 
 ## 4. Dev notları
+
+M1–M7 bitti (commit `Teslim M1` … `Teslim M7`, `main`, push yok). Geometri `mobile/src/drawing/layerDetails.ts`te (testi `layerDetails.test.ts`), Skia çevirici `DetailOps.tsx`, SVG çevirici `documents/detailOpsSvg.ts`. Boşlukta kalan kararlar (en yakın basit seçenek):
+
+- **`patternFill` rengi:** zebra "koyu dolu bant" için mevcut `pliseBorder` tonu `#8A9A9B` (iki paletle aynı). `pattern` = `panelEdge` `#C6D0D1`.
+- **Motor silindiri yeri:** kutunun hemen üstünde (`y = kutu.y − 9`), gövde üstünü geçmez (`max(…, body.top)`); kutu üst boşluğu 9 dp'den azsa kutu kenarına biner. Ayraç çizgisi silindirin iç ucundan 6 dp içeride, rengi `pattern` (koyu dolgu üstünde okunur).
+- **Fon kıvrım çizgileri:** M5/1 "dolgu ve kıvrım çizgileri o hex" derken kıvrım çizgisi aynı hex olunca görünmez olurdu. Yalnız **dolgu** seçilen hex; kıvrım çizgisi ve dış hat `fonEdge` kaldı. Opaklık aynı.
+- **`fonEdge` dönüşü:** `{ points, normals }` (her noktada birim normal). Bézier kenarda normal noktaya göre değişir, düz kenarda sabit. Örnekleme yay uzunluğuyla, ilk örnek yarım aralıkta (uçlara yapışmaz).
+- **Süs/toplama çizim sırası:** saçak, bulyon, bordür ve toplama elipsi fon grubunun opaklığı DIŞINDA, tam opak çizilir (tül toplaması da tül opaklığı dışında). Dahil değil olanda grup solukluğu hepsini kapsar.
+- **Orta fon etiketi numarası:** `productLayerLabels` yalnız katmanları görür (parça listesi yok), bu yüzden "Orta N" duvarın penceredeki sırası değil, FON KULLANAN duvarların ilk görünme sırasıdır. Tek duvarda numara yalnız aynı taraf tekrar ediyorsa (tekrar sırası), çok duvarda duvar sırası; çok duvarda aynı duvar+taraf tekrar ederse sonuna sıra eklenir ("Orta 1 Fon · Sol 2"). Seçicideki "Orta 1/2" düğme sırası `innerWalls` sırasıdır.
+- **Tül storun stor bölmesi:** "dolgusuz" = zemin rect'i çizilmez, kenar + stor deseni çizilir (altta tül bölmesinin açık dolgusu ve dikey çizgisi görünür). Zincir kaydırması `LayerPlacement.chainInsetFactor` (=3) ile, `chainShape` okur.
+- **Kırpma:** gövdeyi aşan fon (orta, kaydırılmış) Skia'da `Group clip`, SVG'de `clipPath` ile gövdeye kırpılır; geometri (fonOutline, isabet) kırpılmamış alandan çalışır. Rustik ucu gövdeye kırpılmış alandan alınır.
+- **Kaydırma yönü:** `left` fon +x, `right` fon −x ("içe"); orta fonda da aynı.
+- **`SketchLayer.chainSide`** hâlâ `effectiveChainSide` (belge yazısı); çizilen taraf placement'ta `drawnChainSide(layer)` ile, PDF modeline eklenen `options` üzerinden çözülür.
+- **M7 kapsamı:** contract yalnız mekanik ve duvar kağıdını söylüyor; rustik "Kumaş ve fiyat"te kaldı (rustik kapsam dışı sayıldı). PricingModal başlığı ("Kumaş ve Fiyat") değişmedi (ProductRow ve özet satırı dışında istenmedi).
+- **Dokunulan eski testler:** FonLayer literal'lerine `segmentId: null` (renderDocumentHtml, contract, document, productLayerGeometry, catalogPersistence, persistence, noteMarkerGeometry); `availableFonSides` testi `innerWalls` / fon etiketi / eş fon / catalogNoun testleriyle değişti (`product.test.ts`); `measurementStore.test.ts` addFon ve addFonPair artık dolu tarafa da ekler.
