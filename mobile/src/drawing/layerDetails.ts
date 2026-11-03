@@ -1,4 +1,4 @@
-import type { DikeyStorOptions, DriveOptions, JaluziOptions, StorOptions } from '../domain/productOptions';
+import type { DikeyStorOptions, DriveOptions, JaluziOptions, PliseOptions, StorOptions } from '../domain/productOptions';
 import { BOX_STROKE_DP, EDGE_STROKE_DP, TUL_LINE_SPACING_DP, verticalPatternLines } from './patternGeometry';
 import type { BodyRect, LayerPlacement, Point } from './productLayerGeometry';
 
@@ -188,6 +188,78 @@ function verticalLaser(box: Box): DrawOp[] {
   return ops;
 }
 
+// ---------------------------------------------------------------------------
+// M4: plise türleri (taramanın üstüne, `frame` renginde)
+
+/** Vidalı: dört köşede dolu daire, köşeden içeride. */
+export const PLISE_SCREW_RADIUS_DP = 2.5;
+export const PLISE_SCREW_INSET_DP = 5;
+/** Yapışkanlı: üstte ve altta kutu yüksekliğinin %10'u şerit; şeridin içindeki dalga. */
+export const PLISE_ADHESIVE_STRIP_RATIO = 0.1;
+export const PLISE_WAVE_LENGTH_DP = 12;
+export const PLISE_WAVE_AMPLITUDE_RATIO = 0.3;
+/** Slim: üst ve alt kenarda kalın çizgi. */
+export const PLISE_SLIM_WIDTH_DP = 4;
+/** Kancalı: üst köşelerde kutunun üstünden yukarı taşan kanca (5 noktalı polyline). */
+export const PLISE_HOOK_HEIGHT_DP = 6;
+export const PLISE_HOOK_WIDTH_DP = 1.5;
+/** Portray: kutunun %12 içinde ikinci dikdörtgen. */
+export const PLISE_PORTRAY_INSET_RATIO = 0.12;
+export const PLISE_PORTRAY_WIDTH_DP = 1.5;
+
+function wavePolyline(x: number, width: number, centerY: number, amplitude: number): Point[] {
+  const steps = Math.max(Math.ceil(width / (PLISE_WAVE_LENGTH_DP / 4)), 4);
+  return Array.from({ length: steps + 1 }, (_, i) => {
+    const px = x + (width * i) / steps;
+    return { x: px, y: centerY + amplitude * Math.sin(((px - x) / PLISE_WAVE_LENGTH_DP) * 2 * Math.PI) };
+  });
+}
+
+function pliseDecoration(box: Box, options: PliseOptions | undefined, pairPart: LayerPlacement['pairPart']): DrawOp[] {
+  // Çiftli sistemde iki yarı mevcut, türlerin süsü yok.
+  if (options === undefined || options.kind === null || options.kind === 'double' || (pairPart ?? null) !== null) return [];
+  const right = box.x + box.width;
+  const bottom = box.y + box.height;
+  switch (options.kind) {
+    case 'screwed': {
+      const inset = Math.min(PLISE_SCREW_INSET_DP, box.width / 2, box.height / 2);
+      return [box.x + inset, right - inset].flatMap((cx) =>
+        [box.y + inset, bottom - inset].map((cy): DrawOp => ({ op: 'circle', center: { x: cx, y: cy }, radius: PLISE_SCREW_RADIUS_DP, fill: 'frame' }))
+      );
+    }
+    case 'adhesive': {
+      const strip = box.height * PLISE_ADHESIVE_STRIP_RATIO;
+      return [box.y, bottom - strip].flatMap((top): DrawOp[] => [
+        { op: 'rect', x: box.x, y: top, width: box.width, height: strip, stroke: 'frame', strokeWidth: EDGE_STROKE_DP },
+        { op: 'polyline', points: wavePolyline(box.x, box.width, top + strip / 2, strip * PLISE_WAVE_AMPLITUDE_RATIO), color: 'frame', width: EDGE_STROKE_DP },
+      ]);
+    }
+    case 'slim':
+      return [box.y + PLISE_SLIM_WIDTH_DP / 2, bottom - PLISE_SLIM_WIDTH_DP / 2].map((y) => lineOp(box.x, y, right, y, 'frame', PLISE_SLIM_WIDTH_DP));
+    case 'hook': {
+      const top = box.y;
+      const hook = (cx: number, dir: 1 | -1): DrawOp => ({
+        op: 'polyline',
+        points: [
+          { x: cx, y: top },
+          { x: cx, y: top - PLISE_HOOK_HEIGHT_DP },
+          { x: cx + dir * 4, y: top - PLISE_HOOK_HEIGHT_DP },
+          { x: cx + dir * 4, y: top - PLISE_HOOK_HEIGHT_DP / 2 },
+          { x: cx + dir * 2, y: top - PLISE_HOOK_HEIGHT_DP / 2 },
+        ],
+        color: 'frame',
+        width: PLISE_HOOK_WIDTH_DP,
+      });
+      return [hook(box.x + 4, 1), hook(right - 4, -1)];
+    }
+    case 'portray': {
+      const dx = box.width * PLISE_PORTRAY_INSET_RATIO;
+      const dy = box.height * PLISE_PORTRAY_INSET_RATIO;
+      return [{ op: 'rect', x: box.x + dx, y: box.y + dy, width: box.width - 2 * dx, height: box.height - 2 * dy, stroke: 'frame', strokeWidth: PLISE_PORTRAY_WIDTH_DP }];
+    }
+  }
+}
+
 /**
  * Kutunun zemini ve kenarı (iki çizici ortak): plise açık zemin, tül storun tül bölmesi açık dolgu, stor bölmesi
  * dolgusuz (altındaki tül görünür), diğer mekanikler stor zemini. Anahtarlar `SKIA_COLORS` / `DOC_COLORS` anahtarıdır.
@@ -231,6 +303,8 @@ export function layerDetailOps(placement: LayerPlacement, body: BodyRect): DrawO
       const options = placement.options as JaluziOptions | undefined;
       return [...(options?.ribbon === true ? ribbonLines(box) : []), ...motorCylinder(box, body, drive)];
     }
+    case 'plise':
+      return pliseDecoration(box, placement.options as PliseOptions | undefined, placement.pairPart);
     case 'tul_stor':
       return placement.pairPart === 'tul' ? verticalPattern(box) : storPattern(box);
     case 'duvar_kagidi':

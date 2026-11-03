@@ -1,4 +1,5 @@
 import { createFon, createMechanical, createMechanicalPair, createTul } from '../domain/product';
+import type { PliseKind } from '../domain/productOptions';
 import type { ProductLayer } from '../domain/types';
 import { detailOpsSvg } from '../documents/detailOpsSvg';
 import { DOC_COLORS } from '../documents/documentColors';
@@ -297,6 +298,73 @@ describe('M3: lazer (dikey stor)', () => {
     const crosses = laser.filter((op) => op.p1.x !== op.p2.x);
     expect(crosses).toHaveLength(2 * Math.floor(110 / size));
     expect(crosses.every((op) => Math.min(op.p1.x, op.p2.x) >= 300 - size - 1e-6 && Math.max(op.p1.x, op.p2.x) <= 300 + 1e-6)).toBe(true);
+  });
+});
+
+describe('M4: plise türleri', () => {
+  const plise = (kind: PliseKind | null, extra: Partial<LayerPlacement> = {}) =>
+    layerDetailOps(box('plise', { options: { kind, frameColor: null }, ...extra }), BODY); // kutu x 100..300, y 20..130
+
+  it('tür seçilmemiş ya da çiftli sistem: süs yok; çift bölmesinde de yok', () => {
+    expect(plise(null)).toEqual([]);
+    expect(plise('double')).toEqual([]);
+    expect(plise('screwed', { pairPart: 'upper' })).toEqual([]);
+  });
+
+  it('vidalı: dört köşede 2,5 yarıçaplı dolu frame dairesi, köşeden 5 içeride', () => {
+    const ops = plise('screwed');
+    expect(ops).toHaveLength(4);
+    expect(ops.every((op) => op.op === 'circle' && op.radius === 2.5 && op.fill === 'frame')).toBe(true);
+    expect(ops.map((op) => op.op === 'circle' && [op.center.x, op.center.y])).toEqual([
+      [105, 25],
+      [105, 125],
+      [295, 25],
+      [295, 125],
+    ]);
+  });
+
+  it('yapışkanlı: üstte ve altta %10 yüksekliğinde çerçeve şeridi, içinde tek dalgalı polyline', () => {
+    const ops = plise('adhesive');
+    const rects = ops.filter((op) => op.op === 'rect');
+    const waves = ops.filter((op) => op.op === 'polyline');
+    expect(rects).toHaveLength(2);
+    expect(waves).toHaveLength(2);
+    expect(rects[0]).toMatchObject({ x: 100, y: 20, width: 200, stroke: 'frame' });
+    expect(rects[0].op === 'rect' && rects[0].height).toBeCloseTo(11, 6);
+    expect(rects[1].op === 'rect' && rects[1].y).toBeCloseTo(130 - 11, 6);
+    const wave = waves[0];
+    expect(wave.op === 'polyline' && wave.points[0].x).toBe(100);
+    expect(wave.op === 'polyline' && wave.points[wave.points.length - 1].x).toBeCloseTo(300, 6);
+    // Dalga şeridin içinde kalır (üst şerit y 20..31).
+    expect(wave.op === 'polyline' && wave.points.every((p) => p.y >= 20 && p.y <= 31)).toBe(true);
+    expect(wave.op === 'polyline' && new Set(wave.points.map((p) => Math.round(p.y * 100))).size).toBeGreaterThan(2);
+  });
+
+  it('slim: üst ve alt kenarda 4 dp kalın frame çizgisi', () => {
+    expect(plise('slim')).toEqual([
+      { op: 'line', p1: { x: 100, y: 22 }, p2: { x: 300, y: 22 }, color: 'frame', width: 4 },
+      { op: 'line', p1: { x: 100, y: 128 }, p2: { x: 300, y: 128 }, color: 'frame', width: 4 },
+    ]);
+  });
+
+  it('kancalı: üst iki köşede kutunun üstünden 6 dp yukarı taşan 5 noktalı, 1,5 dp polyline', () => {
+    const ops = plise('hook');
+    expect(ops).toHaveLength(2);
+    for (const op of ops) {
+      expect(op.op === 'polyline' && op.points).toHaveLength(5);
+      expect(op).toMatchObject({ color: 'frame', width: 1.5 });
+      expect(op.op === 'polyline' && Math.min(...op.points.map((p) => p.y))).toBe(14);
+      expect(op.op === 'polyline' && op.points[0].y).toBe(20);
+    }
+    expect(ops[0].op === 'polyline' && ops[0].points[0].x).toBe(104);
+    expect(ops[1].op === 'polyline' && ops[1].points[0].x).toBe(296);
+  });
+
+  it('portray: kutunun %12 içinde ikinci dikdörtgen, 1,5 dp kenar', () => {
+    const [rect] = plise('portray');
+    expect(rect).toMatchObject({ op: 'rect', x: 124, width: 152, stroke: 'frame', strokeWidth: 1.5 });
+    expect(rect.op === 'rect' && rect.y).toBeCloseTo(20 + 13.2, 6);
+    expect(rect.op === 'rect' && rect.height).toBeCloseTo(110 - 26.4, 6);
   });
 });
 
