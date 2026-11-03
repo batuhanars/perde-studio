@@ -78,9 +78,20 @@ export const LAYOUT = {
   summaryDateBox: { ratio: 0.128, min: 140, max: 190 } satisfies RegionRule,
   /** İmza modalı (Sözleşme + İmza S-h): tasarımda 1180 geniş; ekranın %94'ünü aşmaz, dar ekranda oranla küçülür. */
   signatureModal: { ratio: 0.94, min: 300, max: 1180 } satisfies RegionRule,
+  /** Ölçü ekranından açılan Katalog kutusu (Teslim K4): tam ekrana yakın, aynı genişlik mantığı. */
+  catalogModal: { ratio: 0.94, min: 300, max: 1180 } satisfies RegionRule,
   /** Sözleşme ekranının sağ "İMZA" paneli (S-e): Sipariş Özeti kartıyla aynı mantık. */
   contractPanel: { ratio: 0.28, min: 280, max: 400 } satisfies RegionRule,
 } as const;
+
+/** Katalog kutusunun yüksekliği (Teslim K4): ekranın bu oranı. */
+export const CATALOG_MODAL_HEIGHT_RATIO = 0.92;
+/**
+ * Tuval başlık şeridi bu genişliğin (dp) altına düşerse "Katalog" düğmesinin yazısı kalkar,
+ * yalnız ikon kalır (Teslim K4). Şerit tuvalin genişliğidir, ekranınki değil: iki panel açıkken daralır.
+ * DEV kararı: "Pencere Ekle" + geri/ileri + "Ölçüler cm" ile yazılı düğme birlikte sığmıyor.
+ */
+export const CANVAS_HEADER_COMPACT_BELOW = 640;
 
 /** "Kumaş ve Fiyat" penceresi ekranın en çok bu kadarını kaplar (contract §5e). */
 export const PRICING_MODAL_MAX_WIDTH_RATIO = 0.85;

@@ -1,9 +1,11 @@
+import { useState } from 'react';
 import { Pressable, View } from 'react-native';
 
 import { AppText } from '../../../components/ui/AppText';
 import { MaterialIcons } from '../../../components/ui/Icon';
 import { useMeasurementStore } from '../../../store/measurementStore';
-import { CANVAS_HEADER_HANDLE_CLEARANCE } from '../../../theme/layout';
+import { CANVAS_HEADER_COMPACT_BELOW, CANVAS_HEADER_HANDLE_CLEARANCE } from '../../../theme/layout';
+import { CatalogModal } from '../../catalog/CatalogModal';
 import { useReadOnly } from '../readOnlyContext';
 
 /** Şerit yüksekliği (tasarım satır 81: `height:64px`). */
@@ -33,12 +35,18 @@ interface CanvasHeaderProps {
  * işaret etti). Tasarımda tuval alanı ile eylem şeridi ayrı katmanlar; şerit
  * kendi zemini ve alt kenarıyla tuvalden ayrılıyor.
  *
+ * Sağ grupta "Katalog" düğmesi (Teslim K4): kilitli siparişte de görünür, katalog
+ * siparişe ait değil. Şerit dar kalırsa (iki panel açık) yazı kalkar, ikon kalır.
+ *
  * "Ölçüler cm" salt bilgi — tuş takımındaki cm/mt geçişi yalnız GİRİŞ
  * kolaylığı, saklama her zaman santim (`types.ts`, `Measurement`). Şerit bunu
  * kullanıcıya söylüyor.
  */
 export function CanvasHeader({ onAddWindow, roomListOpen, propertiesPanelOpen }: CanvasHeaderProps) {
   const readOnly = useReadOnly();
+  const [catalogOpen, setCatalogOpen] = useState(false);
+  const [headerWidth, setHeaderWidth] = useState<number | null>(null);
+  const compact = headerWidth !== null && headerWidth < CANVAS_HEADER_COMPACT_BELOW;
   const undo = useMeasurementStore((state) => state.undo);
   const redo = useMeasurementStore((state) => state.redo);
   // Düğmelerin etkinliği SEÇİLİ ODANIN yığınından okunur (G10b, contract
@@ -63,6 +71,7 @@ export function CanvasHeader({ onAddWindow, roomListOpen, propertiesPanelOpen }:
     <View
       className="flex-row items-center justify-between border-b border-line-soft bg-surface-raised"
       style={{ height: HEADER_HEIGHT, paddingLeft, paddingRight }}
+      onLayout={(event) => setHeaderWidth(event.nativeEvent.layout.width)}
     >
       {/* Salt okunur (kilitli sipariş): ekleme ve geri/ileri al yok, yalnız "Ölçüler cm" kalır (L2). */}
       {readOnly ? (
@@ -90,10 +99,26 @@ export function CanvasHeader({ onAddWindow, roomListOpen, propertiesPanelOpen }:
           </>
         )}
 
+        <Pressable
+          onPress={() => setCatalogOpen(true)}
+          accessibilityLabel="Katalog"
+          className="flex-row items-center justify-center gap-2 rounded-xl border border-line-strong bg-white px-3.5"
+          style={{ height: BUTTON_SIZE, minWidth: BUTTON_SIZE }}
+        >
+          <MaterialIcons name="menu-book" size={22} className="text-text-secondary" />
+          {!compact && (
+            <AppText variant="body" className="font-sans-bold text-[16px] text-text-secondary">
+              Katalog
+            </AppText>
+          )}
+        </Pressable>
+
         <AppText variant="body" className="font-sans-semibold text-sm text-text-muted">
           Ölçüler cm
         </AppText>
       </View>
+
+      <CatalogModal visible={catalogOpen} onClose={() => setCatalogOpen(false)} />
     </View>
   );
 }

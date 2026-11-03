@@ -47,6 +47,7 @@ import {
   PRICING_RECENT_CARD_WIDTH_RATIO,
   TOUCH,
 } from '../../../theme/layout';
+import { CatalogModal } from '../../catalog/CatalogModal';
 import { FabricFormBox } from '../../catalog/FabricFormBox';
 import { PleatTypeFormBox } from '../../settings/PleatTypeFormBox';
 
@@ -140,6 +141,7 @@ function PricingModalBody({
   const [brand, setBrand] = useState<string | null>(selectedFabric?.brand ?? null);
   const [model, setModel] = useState<string | null>(selectedFabric?.model ?? null);
   const [formOpen, setFormOpen] = useState(false);
+  const [catalogOpen, setCatalogOpen] = useState(false);
   const [pleatFormOpen, setPleatFormOpen] = useState(false);
   const [keypad, setKeypad] = useState<KeypadField | null>(null);
   const quantityRef = useRef<View>(null);
@@ -268,16 +270,28 @@ function PricingModalBody({
         </View>
       )}
 
-      <Pressable
-        onPress={() => setFormOpen(true)}
-        accessibilityLabel={newLabel}
-        className="items-center justify-center rounded-xl border-[1.5px] border-dashed border-add-border bg-add-bg"
-        style={{ height: TOUCH.buttonMin }}
-      >
-        <AppText variant="body" className="font-sans-bold text-base text-primary">
-          + {newLabel}
-        </AppText>
-      </Pressable>
+      <View className="flex-row gap-2">
+        <Pressable
+          onPress={() => setFormOpen(true)}
+          accessibilityLabel={newLabel}
+          className="flex-1 items-center justify-center rounded-xl border-[1.5px] border-dashed border-add-border bg-add-bg px-2"
+          style={{ height: TOUCH.buttonMin }}
+        >
+          <AppText variant="body" className="font-sans-bold text-base text-primary" numberOfLines={1}>
+            + {newLabel}
+          </AppText>
+        </Pressable>
+        <Pressable
+          onPress={() => setCatalogOpen(true)}
+          accessibilityLabel="Kataloğu Düzenle"
+          className="flex-1 items-center justify-center rounded-xl border-[1.5px] border-line-strong bg-white px-2"
+          style={{ height: TOUCH.buttonMin }}
+        >
+          <AppText variant="body" className="font-sans-bold text-base text-text-secondary" numberOfLines={1}>
+            Kataloğu Düzenle
+          </AppText>
+        </Pressable>
+      </View>
     </View>
   );
 
@@ -493,6 +507,8 @@ function PricingModalBody({
           if (created !== undefined) selectFabric(created);
         }}
       />
+
+      <CatalogModal visible={catalogOpen} initialCategory={category} onClose={() => setCatalogOpen(false)} />
 
       <PleatTypeFormBox
         visible={pleatFormOpen}
