@@ -102,6 +102,10 @@ Güneşlik, rustik, duvar kağıdı, tül stor: seçenek yok.
 ## 3. PM doğrulaması (emülatör, release)
 Rustikli eski sipariş üstüne kurulum: atamalar duruyor. Dört yeni ürün eklenip force-stop sonrası duruyor. Çiftli plise ve tül stor: iki satır, ayrı ölçü ve fiyat, tek silme; çiftli tür kaldırma onayı. Jaluzi ağacı üç malzemede; metal blok yok. Motor seçilince fiyat satırı açılıyor, manuelde kalkıyor, tutar toplamda. Özet ve föyde seçenek metni. Kilitli sipariş.
 
+### 3a. PM doğrulaması sonucu (2026-11-03, emülatör, release)
+tsc temiz, jest 1572/1572. v14 → v15 Android'de hatasız: eski siparişte rustik atamaları ve ölçüler duruyor. Ürün Ekle üç grup. Jaluzi ağacı (Ahşap → 25 mm → Motor → Şarjlı → Sağ, Kurdele, Zıgıl), zincir motorda gizli, Ek Kalemler'de "Motor · Şarjlı". Tül stor iki satır, tek kutu. Çiftli plise iki yarı, kasa rengi ortak, alt yarıya dokununca doğrudan "Plise 1 · Alt". Force-stop sonrası hepsi duruyor. Özet: seçenek metni ve ek kalem satırı.
+Sınanmadı: PDF ve föy (Revize M sonunda), çift silme ve cam değiştirme, tür kaldırma onayı, kumaş jaluzi, duvar kağıdı (jest).
+
 ## 4. Dev notları
 
 (Dev, 2026-11-03; Sonnet) Varsayımlar ve sapmalar:
