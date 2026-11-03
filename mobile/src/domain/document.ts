@@ -3,13 +3,12 @@ import { fabricUnitLabel, shopInitials } from './catalog';
 import { formatMeasurement, segmentDisplayWeights, totalWidth } from './measurement';
 import { formatOrderDate, formatOrderNumber, type Order } from './order';
 import {
-  discountDisplay,
   formatDeliveryDate,
   GIFT_LABEL,
   isGift,
   itemTotal,
-  MONEY_LABELS,
   orderMoney,
+  orderMoneyRows,
   summaryRow,
   type SummaryRow,
 } from './orderSummary';
@@ -421,15 +420,11 @@ export function buildOrderDocument(input: OrderDocumentInput, kind: DocumentKind
     rooms: pricedRooms,
     accessories:
       pricedAccessories.length === 0 ? null : { lines: pricedAccessories, subtotal: formatMoney(money.accessories) },
-    money: [
-      { label: MONEY_LABELS.listTotal, value: formatMoney(money.listTotal), tone: 'plain' },
-      { ...discountDisplay(order, money), tone: 'plain' },
-      { label: MONEY_LABELS.agreed, value: formatMoney(money.agreed), tone: 'plain' },
-      { label: MONEY_LABELS.accessories, value: formatMoney(money.accessories), tone: 'plain' },
-      { label: MONEY_LABELS.grandTotal, value: formatMoney(money.grandTotal), tone: 'hero' },
-      { label: MONEY_LABELS.deposit, value: order.deposit === null ? NONE : formatMoney(order.deposit), tone: 'plain' },
-      { label: MONEY_LABELS.remaining, value: formatMoney(money.remaining), tone: 'hero' },
-    ],
+    money: orderMoneyRows(order, money).map(({ key, label, value }) => ({
+      label,
+      value,
+      tone: key === 'grandTotal' || key === 'remaining' ? ('hero' as const) : ('plain' as const),
+    })),
     missingPriceNote: missingPrices === 0 ? null : `${missingPrices} satırın fiyatı eksik; toplama dahil değil.`,
     informational: informational.length === 0 ? null : informational,
   };

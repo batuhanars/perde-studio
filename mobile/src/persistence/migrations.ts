@@ -402,11 +402,24 @@ WHERE type = 'rustik' AND quantity_manual = 0 AND width IS NULL AND quantity IS 
 `;
 
 /**
+ * v13 (Teslim J5 + J6):
+ * - `orders.discount_includes_items` (0/1): iskonto aksesuarı da kapsar mı. Mevcut
+ *   BÜTÜN siparişler (kilitli, imzalı dahil) `0` kalır: tutarları eski hesapla aynı.
+ *   Yalnız bundan sonra açılan siparişler `1` doğar (uygulama yazar).
+ * - `windows.canvas_y` x1,7: J6'da pencere gövdesi uzadı (kare); elle alt alta dizilmiş
+ *   pencereler üst üste binmesin. `0` kalır (çarpım zaten 0), başka satıra dokunulmaz.
+ */
+const SCHEMA_V13 = `
+ALTER TABLE orders ADD COLUMN discount_includes_items INTEGER NOT NULL DEFAULT 0 CHECK (discount_includes_items IN (0, 1));
+UPDATE windows SET canvas_y = canvas_y * 1.7 WHERE canvas_y <> 0;
+`;
+
+/**
  * `MIGRATIONS[i]`, `user_version = i` iken uygulanır; sonra `user_version`
  * `i + 1` olur (K9). Yayınlanmış bir migration bir daha düzenlenmez:
  * değişiklik yeni eleman olarak eklenir.
  */
-export const MIGRATIONS: readonly string[] = [SCHEMA_V1, SCHEMA_V2, SCHEMA_V3, SCHEMA_V4, SCHEMA_V5, SCHEMA_V6, SCHEMA_V7, SCHEMA_V8, SCHEMA_V9, SCHEMA_V10, SCHEMA_V11, SCHEMA_V12];
+export const MIGRATIONS: readonly string[] = [SCHEMA_V1, SCHEMA_V2, SCHEMA_V3, SCHEMA_V4, SCHEMA_V5, SCHEMA_V6, SCHEMA_V7, SCHEMA_V8, SCHEMA_V9, SCHEMA_V10, SCHEMA_V11, SCHEMA_V12, SCHEMA_V13];
 
 export const CURRENT_SCHEMA_VERSION = MIGRATIONS.length;
 

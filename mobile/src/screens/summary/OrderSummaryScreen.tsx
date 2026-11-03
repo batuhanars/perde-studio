@@ -99,6 +99,7 @@ export function OrderSummaryScreen({ order }: { order: Order }) {
         onEdit={(item) => setForm({ kind: 'edit', item })}
         onOpenMenu={(item, anchor) => setMenu({ item, anchor })}
         locked={locked}
+        discountIncludesItems={order.discountIncludesItems}
       />
       <OrderNoteCard note={order.note} locked={locked} onChange={(text) => setOrderNote(order.id, text)} />
     </View>

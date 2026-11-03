@@ -9,6 +9,7 @@ import {
   itemTotal,
   orderDateFromDay,
   orderMoney,
+  orderMoneyRows,
   orderSummaryRows,
   orderWarningText,
   summarySubtitle,
@@ -71,6 +72,7 @@ function order(overrides: Partial<Order> = {}): Order {
     archivedAt: null,
     discount: null,
     discountPercent: null,
+    discountIncludesItems: false,
     deposit: null,
     lockedAt: null,
     contract: null,
@@ -419,5 +421,61 @@ describe('orderDateFromDay (Teslim J4)', () => {
   it('bozuk gün null', () => {
     expect(orderDateFromDay('bozuk')).toBeNull();
     expect(orderDateFromDay('2026-02-31')).toBeNull();
+  });
+});
+
+describe('orderMoney: iskonto aksesuarı kapsıyor (Teslim J5)', () => {
+  const items: OrderItem[] = [
+    { id: 'i1', name: 'Korniş', quantity: 18, unit: 'mt', unitPrice: 250 },
+    { id: 'i2', name: 'Halka', quantity: 10, unit: 'adet', unitPrice: 0 }, // hediye
+    { id: 'i3', name: 'Bilinmeyen', quantity: 3, unit: 'mt', unitPrice: null }, // fiyatı eksik
+  ];
+
+  it('true: taban liste + aksesuar; yüzde tabana uygulanır; Genel Toplam = Anlaşılan', () => {
+    const money = orderMoney(order({ rooms: listOf(10000), items, discountPercent: 10, discountIncludesItems: true, deposit: 1000 }));
+    expect(money.listTotal).toBe(10000);
+    expect(money.accessories).toBe(4500);
+    expect(money.discount).toBe(1450);
+    expect(money.agreed).toBe(13050);
+    expect(money.grandTotal).toBe(13050);
+    expect(money.remaining).toBe(12050);
+    expect(money.missingItemPriceCount).toBe(1); // fiyatı eksik kalem toplama girmez
+  });
+
+  it('false: bugünkü hesap, aynı girdiyle iskonto yalnız listeye', () => {
+    const money = orderMoney(order({ rooms: listOf(10000), items, discountPercent: 10, discountIncludesItems: false, deposit: 1000 }));
+    expect(money.discount).toBe(1000);
+    expect(money.agreed).toBe(9000);
+    expect(money.grandTotal).toBe(13500);
+    expect(money.remaining).toBe(12500);
+  });
+
+  it('true: TL iskonto (eski) tabandan düşer', () => {
+    const money = orderMoney(order({ rooms: listOf(10000), items, discount: 500, discountIncludesItems: true }));
+    expect(money.agreed).toBe(14000);
+    expect(money.grandTotal).toBe(14000);
+  });
+
+  it('satır sırası: true "Anlaşılan Tutar" yok, false bugünkü sıra', () => {
+    const on = order({ rooms: listOf(1000), items, discountPercent: 10, discountIncludesItems: true });
+    const off = order({ rooms: listOf(1000), items, discountPercent: 10, discountIncludesItems: false });
+    expect(orderMoneyRows(on, orderMoney(on)).map((row) => [row.key, row.label])).toEqual([
+      ['listTotal', 'Liste Toplamı'],
+      ['accessories', 'Aksesuar'],
+      ['discount', 'İskonto %10'],
+      ['grandTotal', 'Genel Toplam'],
+      ['deposit', 'Alınan Kapora'],
+      ['remaining', 'Kalan'],
+    ]);
+    expect(orderMoneyRows(off, orderMoney(off)).map((row) => row.key)).toEqual([
+      'listTotal',
+      'discount',
+      'agreed',
+      'accessories',
+      'grandTotal',
+      'deposit',
+      'remaining',
+    ]);
+    expect(orderMoneyRows(off, orderMoney(off)).find((row) => row.key === 'accessories')!.label).toBe('Aksesuar (iskonto dışı)');
   });
 });

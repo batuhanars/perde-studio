@@ -158,7 +158,7 @@ export interface OrderMoney {
 
 /** Para zinciri (Ö1), tek yerde. */
 export function orderMoney(
-  order: Pick<Order, 'rooms' | 'discount' | 'discountPercent' | 'deposit' | 'items'>,
+  order: Pick<Order, 'rooms' | 'discount' | 'discountPercent' | 'discountIncludesItems' | 'deposit' | 'items'>,
 ): OrderMoney {
   let listTotal = 0;
   let missingPriceCount = 0;
@@ -183,13 +183,16 @@ export function orderMoney(
   }
 
   // Yüzde doluysa o kazanır (A-b); kuruşa yuvarlama para gösterimidir, sektör kuralı değil.
+  // Teslim J5: `discountIncludesItems` ise iskonto tabanı liste + aksesuar, Genel Toplam = Anlaşılan.
+  // Eski siparişlerde (`false`) taban yalnız liste, aksesuar iskonto dışı eklenir.
+  const base = order.discountIncludesItems ? listTotal + accessories : listTotal;
   const discount =
     order.discountPercent !== null
-      ? Math.round(((listTotal * order.discountPercent) / 100) * 100) / 100
+      ? Math.round(((base * order.discountPercent) / 100) * 100) / 100
       : (order.discount ?? 0);
   const deposit = order.deposit ?? 0;
-  const agreed = listTotal - discount;
-  const grandTotal = agreed + accessories;
+  const agreed = base - discount;
+  const grandTotal = order.discountIncludesItems ? agreed : agreed + accessories;
   return {
     listTotal,
     discount,
@@ -212,10 +215,52 @@ export const MONEY_LABELS = {
   discount: 'İskonto',
   agreed: 'Anlaşılan Tutar',
   accessories: 'Aksesuar (iskonto dışı)',
+  accessoriesIncluded: 'Aksesuar',
   grandTotal: 'Genel Toplam',
   deposit: 'Alınan Kapora',
   remaining: 'Kalan',
 } as const;
+
+/** Tutar özeti satırının anahtarı (Teslim J5): ekran ve belge sıraya ve etikete bakar, tonu kendi seçer. */
+export type MoneyRowKey = 'listTotal' | 'accessories' | 'discount' | 'agreed' | 'grandTotal' | 'deposit' | 'remaining';
+
+export interface MoneyRow {
+  key: MoneyRowKey;
+  label: string;
+  value: string;
+}
+
+/**
+ * Tutar özeti satırları, TEK yerde (Teslim J5). `MoneyCard` ve teklif belgesi bunu okur.
+ * - `discountIncludesItems`: Liste Toplamı · Aksesuar · İskonto · Genel Toplam · Alınan Kapora · Kalan
+ *   ("Anlaşılan Tutar" satırı yok, Genel Toplam zaten odur).
+ * - eski sipariş: Liste Toplamı · İskonto · Anlaşılan Tutar · Aksesuar (iskonto dışı) · Genel Toplam · Alınan Kapora · Kalan.
+ */
+export function orderMoneyRows(
+  order: Pick<Order, 'discount' | 'discountPercent' | 'discountIncludesItems' | 'deposit'>,
+  money: OrderMoney,
+): MoneyRow[] {
+  const listTotal: MoneyRow = { key: 'listTotal', label: MONEY_LABELS.listTotal, value: formatMoney(money.listTotal) };
+  const discount: MoneyRow = { key: 'discount', ...discountDisplay(order, money) };
+  const grandTotal: MoneyRow = { key: 'grandTotal', label: MONEY_LABELS.grandTotal, value: formatMoney(money.grandTotal) };
+  const deposit: MoneyRow = {
+    key: 'deposit',
+    label: MONEY_LABELS.deposit,
+    value: order.deposit === null ? '—' : formatMoney(order.deposit),
+  };
+  const remaining: MoneyRow = { key: 'remaining', label: MONEY_LABELS.remaining, value: formatMoney(money.remaining) };
+  if (order.discountIncludesItems) {
+    const accessories: MoneyRow = {
+      key: 'accessories',
+      label: MONEY_LABELS.accessoriesIncluded,
+      value: formatMoney(money.accessories),
+    };
+    return [listTotal, accessories, discount, grandTotal, deposit, remaining];
+  }
+  const agreed: MoneyRow = { key: 'agreed', label: MONEY_LABELS.agreed, value: formatMoney(money.agreed) };
+  const accessories: MoneyRow = { key: 'accessories', label: MONEY_LABELS.accessories, value: formatMoney(money.accessories) };
+  return [listTotal, discount, agreed, accessories, grandTotal, deposit, remaining];
+}
 
 /** İskonto pozitif saklanır, gösterimde "−" ile (Ö1). `null` → "—". */
 export function formatDiscount(discount: number | null): string {
@@ -305,7 +350,7 @@ export function deliveryDateToPickerValue(stored: string | null): Date | null {
  * satırı + aksesuar kalemi), " · " ile. İkisi de yoksa `null` (şerit yok).
  */
 export function orderWarningText(
-  order: Pick<Order, 'rooms' | 'discount' | 'discountPercent' | 'deposit' | 'items'>,
+  order: Pick<Order, 'rooms' | 'discount' | 'discountPercent' | 'discountIncludesItems' | 'deposit' | 'items'>,
 ): string | null {
   const measurements = order.rooms.reduce((sum, room) => sum + roomMissing(room).measurements, 0);
   const money = orderMoney(order);

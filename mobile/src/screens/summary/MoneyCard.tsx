@@ -6,7 +6,7 @@ import { confirmLockOrder, confirmUnlockOrder } from '../../components/shared/co
 import { NumericKeypad } from '../../components/shared/NumericKeypad';
 import { AppText } from '../../components/ui/AppText';
 import { isOrderLocked, type Order } from '../../domain/order';
-import { discountDisplay, formatDiscount, MONEY_LABELS, orderMoney } from '../../domain/orderSummary';
+import { formatDiscount, orderMoney, orderMoneyRows } from '../../domain/orderSummary';
 import { formatMoney } from '../../domain/pricing';
 import { useMeasurementStore } from '../../store/measurementStore';
 import { TOUCH } from '../../theme/layout';
@@ -77,7 +77,7 @@ function EditRow({
 
 /**
  * "TUTAR ÖZETİ" kartı (Ö1, Ö7). Her satır `orderMoney`den türer (saklanan
- * toplam yok). İskonto ve Alınan Kapora dokununca birimsiz tuş takımı
+ * toplam yok); sıra ve etiketler `orderMoneyRows`tan (Teslim J5). İskonto ve Alınan Kapora dokununca birimsiz tuş takımı
  * (`unitSuffix="TL"`) açar; "Sil" alanı boşaltır (`null`, `0` değil).
  * `null` iskonto/kapora `—` gösterilir, hesapta 0 sayılır. Negatif sonuçlar
  * olduğu gibi gösterilir.
@@ -102,13 +102,14 @@ export function MoneyCard({ order }: { order: Order }) {
     node?.measureInWindow((x, y, width, height) => setKeypad({ field, rect: { x, y, width, height } }));
   }
 
-  const discount = discountDisplay(order, money);
-
   // Yazılan yüzdenin canlı TL karşılığı (A-d): hesap `orderMoney` ile aynı fonksiyondan.
+  // J5: iskonto aksesuarı kapsıyorsa taban liste + aksesuar, sonuç satırı "Genel Toplam".
   function discountHint(value: number | null): string | null {
-    if (value === null || value < 0 || value > 100 || money.listTotal <= 0) return null;
+    const base = order.discountIncludesItems ? money.listTotal + money.accessories : money.listTotal;
+    if (value === null || value < 0 || value > 100 || base <= 0) return null;
     const preview = orderMoney({ ...order, discountPercent: value });
-    return `= ${formatDiscount(preview.discount)} · Anlaşılan ${formatMoney(preview.agreed)}`;
+    const label = order.discountIncludesItems ? 'Genel Toplam' : 'Anlaşılan';
+    return `= ${formatDiscount(preview.discount)} · ${label} ${formatMoney(preview.agreed)}`;
   }
 
   return (
@@ -117,30 +118,32 @@ export function MoneyCard({ order }: { order: Order }) {
         Tutar Özeti
       </AppText>
 
-      <ReadRow label={MONEY_LABELS.listTotal} value={formatMoney(money.listTotal)} tone="plain" />
-      {locked ? (
-        <ReadRow label={discount.label} value={discount.value} tone="plain" />
-      ) : (
-        <EditRow label={discount.label} value={discount.value} onPress={() => openKeypad('discount')} rowRef={discountRef} />
-      )}
-      <ReadRow label={MONEY_LABELS.agreed} value={formatMoney(money.agreed)} tone="accent" />
-      <ReadRow label={MONEY_LABELS.accessories} value={formatMoney(money.accessories)} tone="plain" />
-      <ReadRow label={MONEY_LABELS.grandTotal} value={formatMoney(money.grandTotal)} tone="accent" />
-      <EditRow
-        label={MONEY_LABELS.deposit}
-        value={order.deposit === null ? '—' : formatMoney(order.deposit)}
-        onPress={() => openKeypad('deposit')}
-        rowRef={depositRef}
-      />
-
-      <View className="flex-row items-center justify-between gap-2 rounded-xl bg-primary px-4 py-3.5" accessibilityLabel="Kalan">
-        <AppText variant="label" className="font-sans-bold text-[13px] tracking-[0.1em] text-white">
-          Kalan
-        </AppText>
-        <AppText variant="measurement" className="shrink font-num-bold text-[30px] text-white" numberOfLines={1}>
-          {formatMoney(money.remaining)}
-        </AppText>
-      </View>
+      {orderMoneyRows(order, money).map((row) => {
+        if (row.key === 'discount') {
+          return locked ? (
+            <ReadRow key={row.key} label={row.label} value={row.value} tone="plain" />
+          ) : (
+            <EditRow key={row.key} label={row.label} value={row.value} onPress={() => openKeypad('discount')} rowRef={discountRef} />
+          );
+        }
+        if (row.key === 'deposit') {
+          return <EditRow key={row.key} label={row.label} value={row.value} onPress={() => openKeypad('deposit')} rowRef={depositRef} />;
+        }
+        if (row.key === 'remaining') {
+          return (
+            <View key={row.key} className="flex-row items-center justify-between gap-2 rounded-xl bg-primary px-4 py-3.5" accessibilityLabel="Kalan">
+              <AppText variant="label" className="font-sans-bold text-[13px] tracking-[0.1em] text-white">
+                Kalan
+              </AppText>
+              <AppText variant="measurement" className="shrink font-num-bold text-[30px] text-white" numberOfLines={1}>
+                {row.value}
+              </AppText>
+            </View>
+          );
+        }
+        const accent = row.key === 'agreed' || row.key === 'grandTotal';
+        return <ReadRow key={row.key} label={row.label} value={row.value} tone={accent ? 'accent' : 'plain'} />;
+      })}
 
       {locked && (
         <View className="mt-3">

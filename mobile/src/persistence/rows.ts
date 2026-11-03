@@ -70,6 +70,7 @@ export interface OrderRow {
   discount_percent: number | null;
   deposit: number | null;
   locked_at: string | null;
+  discount_includes_items: 0 | 1;
 }
 
 export interface OrderItemRow {
@@ -226,6 +227,7 @@ export const TABLE_COLUMNS: { [T in TableName]: readonly (keyof TableRowMap[T] &
     'discount_percent',
     'deposit',
     'locked_at',
+    'discount_includes_items',
   ],
   order_items: ['id', 'order_id', 'sort_index', 'name', 'quantity', 'unit', 'unit_price'],
   order_contracts: [
@@ -306,6 +308,7 @@ export function orderToRow(order: Order): OrderRow {
     discount_percent: order.discountPercent,
     deposit: order.deposit,
     locked_at: order.lockedAt,
+    discount_includes_items: order.discountIncludesItems ? (1 as const) : (0 as const),
   };
 }
 
@@ -662,6 +665,7 @@ export function rowToOrder(row: OrderRow, rooms: Room[], items: OrderItem[], con
     discountPercent: row.discount_percent,
     deposit: row.deposit,
     lockedAt: row.locked_at,
+    discountIncludesItems: row.discount_includes_items === 1,
     contract,
     items,
     rooms,

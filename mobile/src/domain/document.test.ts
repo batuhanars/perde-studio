@@ -99,6 +99,7 @@ function build(overrides: Partial<Order> = {}): OrderDocumentInput {
     archivedAt: null,
     discount: null,
     discountPercent: null,
+    discountIncludesItems: false,
     deposit: null,
     lockedAt: '2026-10-12T10:00:00.000Z',
     contract: null,

@@ -24,7 +24,7 @@ describe.each([3, 4, 5, 6, 7, 8] as const)('migration v9: v%i -> v9', (from) => 
     const db = seededDb(from);
     migrate(db);
 
-    expect(readUserVersion(db)).toBe(12);
+    expect(readUserVersion(db)).toBe(13);
     const settings = db.all<Record<string, SqlValue>>('SELECT * FROM shop_settings');
     expect(settings).toHaveLength(1);
     expect(settings[0].fabric_allowance_cm).toBe(20);
@@ -38,7 +38,7 @@ describe.each([3, 4, 5, 6, 7, 8] as const)('migration v9: v%i -> v9', (from) => 
     db.run('UPDATE shop_settings SET shop_logo = ?', ['data:image/png;base64,AAAA']);
 
     migrate(db);
-    expect(readUserVersion(db)).toBe(12);
+    expect(readUserVersion(db)).toBe(13);
     expect(db.all<Record<string, SqlValue>>('SELECT shop_logo FROM shop_settings')[0].shop_logo).toBe('data:image/png;base64,AAAA');
   });
 });

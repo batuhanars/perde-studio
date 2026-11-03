@@ -66,6 +66,11 @@ export interface Order {
   discount: number | null;
   /** İskonto yüzdesi (0–100); `null` = yüzde girilmedi. Doluysa `discount` yok sayılır (A-b). */
   discountPercent: number | null;
+  /**
+   * İskonto aksesuar kalemlerini de kapsar mı (Teslim J5). Yeni sipariş `true`;
+   * J5'ten önce açılmış siparişler `false` kalır (tutarları değişmez).
+   */
+  discountIncludesItems: boolean;
   /** Alınan kapora (TL); `null` = girilmedi, hesapta 0. */
   deposit: number | null;
   /** Kilitlendiği an (ISO), `null` = açık (Siparişi Kilitle contract L-a). Durum `OrderStatus`ta değil, buradan türer. */
@@ -75,7 +80,7 @@ export interface Order {
    * Kilit açılınca silinir (S-g).
    */
   contract: OrderContract | null;
-  /** Oda dışı kalemler (aksesuar), iskonto dışı. */
+  /** Oda dışı kalemler (aksesuar); iskonto kapsamı `discountIncludesItems`e bağlı. */
   items: OrderItem[];
   rooms: Room[];
 }
