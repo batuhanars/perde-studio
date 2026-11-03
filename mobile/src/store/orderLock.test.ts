@@ -287,3 +287,14 @@ describe('zincir yönü (Teslim Revize B-f)', () => {
     expect(stor()).toMatchObject({ chainSide: null });
   });
 });
+
+describe('plisede zincir yok (Teslim J2)', () => {
+  it('setLayerChainSide plisede no-op', () => {
+    ms().addMechanical(win().id, 'plise');
+    const plise = () => win().productLayers.find((layer) => layer.type === 'plise')!;
+    const before = ms().orders;
+    ms().setLayerChainSide(win().id, plise().id, 'right');
+    expect(ms().orders).toBe(before);
+    expect(plise()).toMatchObject({ chainSide: null });
+  });
+});

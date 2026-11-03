@@ -1,5 +1,8 @@
 import {
   availableFonSides,
+  chainSuffix,
+  effectiveChainSide,
+  hasChain,
   createFon,
   createGuneslik,
   createMechanical,
@@ -510,5 +513,23 @@ describe('iki ve daha çok tülde ön değer yok (Teslim C4-a)', () => {
     const chips = productSizeChips(createTul(), two);
     expect(chips.width).toEqual({ value: null, fromWindow: false });
     expect(chips.height).toEqual({ value: null, fromWindow: false });
+  });
+});
+
+describe('zincir kuralı (Teslim J2)', () => {
+  it('hasChain: stor ve jaluzi evet, plise hayır', () => {
+    expect(hasChain('stor')).toBe(true);
+    expect(hasChain('jaluzi')).toBe(true);
+    expect(hasChain('plise')).toBe(false);
+  });
+
+  it('plise chainSide dolu olsa da ek yok, efektif yön null; stor aynen', () => {
+    const plise = { ...createMechanical('plise'), chainSide: 'right' as const };
+    const stor = { ...createMechanical('stor'), chainSide: 'left' as const };
+    expect(effectiveChainSide(plise)).toBeNull();
+    expect(chainSuffix(plise)).toBe('');
+    expect(effectiveChainSide(stor)).toBe('left');
+    expect(chainSuffix(stor)).toBe(' · Zincir Sol');
+    expect(effectiveChainSide(createTul())).toBeNull();
   });
 });

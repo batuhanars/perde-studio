@@ -468,7 +468,22 @@ export const CHAIN_SIDE_LABELS: Record<CurtainSide, string> = { left: 'Sol', rig
  * yönü yoksa (ya da mekanik değilse) boş metin. Etiketin sonuna eklenir.
  */
 export function chainSuffix(layer: ProductLayer): string {
-  return isMechanicalLayer(layer) && layer.chainSide !== null ? ` · Zincir ${CHAIN_SIDE_LABELS[layer.chainSide]}` : '';
+  const side = effectiveChainSide(layer);
+  return side !== null ? ` · Zincir ${CHAIN_SIDE_LABELS[side]}` : '';
+}
+
+/** Zinciri olan mekanik tip (Teslim J2): stor ve jaluzi evet, plise hayır (plisede zincir yok). */
+export function hasChain(type: ProductType): boolean {
+  return type === 'stor' || type === 'jaluzi';
+}
+
+/**
+ * Katmanın OKUNAN zincir yönü (Teslim J2): zincirli mekanik değilse `null`.
+ * Saklı `chain_side` değerine dokunulmaz, plisede yalnız okunmaz. Zincir okuyan
+ * her yer (ek, yerleşim, belge çizimi) bunu kullanır.
+ */
+export function effectiveChainSide(layer: ProductLayer): CurtainSide | null {
+  return isMechanicalLayer(layer) && hasChain(layer.type) ? layer.chainSide : null;
 }
 
 /** Panel satırındaki salt okunur ölçü: "G × Y"; boş ölçü `?`. Tül, güneşlik ve rustiğin ölçüsü ayrı çipte, `null`. */

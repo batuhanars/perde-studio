@@ -761,3 +761,13 @@ describe('rustik yerleşimi: atandığı perdenin üstünde (Teslim H7)', () => 
     expect(rustikOf(placements, 'ru').rustikRow).toBe(0);
   });
 });
+
+describe('zincir yerleşimi (Teslim J2)', () => {
+  it('plisede chainSide dolu olsa da yerleşimde null, storda kalır', () => {
+    const plise = { ...mechanical('p', 'plise', 'b'), chainSide: 'right' as const };
+    const stor = { ...mechanical('s', 'stor', 'c'), chainSide: 'left' as const };
+    const result = productLayerPlacements([plise, stor], SEGMENTS, RANGES, BODY, 240);
+    expect(result.find((p) => p.id === 'p')!.chainSide).toBeNull();
+    expect(result.find((p) => p.id === 's')!.chainSide).toBe('left');
+  });
+});

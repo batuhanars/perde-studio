@@ -10,6 +10,7 @@ import {
   rustikAssignedIds,
   isRustikAttachable,
   isMechanicalLayer,
+  hasChain,
   nextMechanicalSegmentId,
 } from '../../domain/product';
 import { layerQuantityUnit, suggestedQuantity } from '../../domain/pricing';
@@ -301,7 +302,7 @@ export function createProductActions({ set, mutate }: StoreContext): Pick<
             preserveIdentity(
               layers,
               layers.map((layer) =>
-                layer.id === layerId && isMechanicalLayer(layer) && layer.chainSide !== side ? { ...layer, chainSide: side } : layer
+                layer.id === layerId && isMechanicalLayer(layer) && hasChain(layer.type) && layer.chainSide !== side ? { ...layer, chainSide: side } : layer
               )
             )
           )

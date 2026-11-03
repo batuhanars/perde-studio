@@ -18,6 +18,7 @@ import { roomRustikTally, rustikTallyText } from './rustikTally';
 import { formatMoney, formatMoneyAmount, formatQuantity, formatQuantityNumber } from './pricing';
 import {
   chainSuffix,
+  effectiveChainSide,
   effectiveFonHeight,
   effectiveFonWidth,
   effectiveTulHeight,
@@ -287,7 +288,7 @@ function windowSketch(win: Window): WindowSketch {
       type: layer.type,
       ...(layer.type === 'fon' ? { side: layer.side } : {}),
       segmentId: mechanical ? layer.segmentId : null,
-      chainSide: mechanical ? layer.chainSide : null,
+      chainSide: effectiveChainSide(layer),
       included: isIncluded(layer),
       width: layer.width,
       name: names[index],

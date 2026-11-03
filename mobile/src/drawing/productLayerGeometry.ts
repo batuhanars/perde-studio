@@ -1,5 +1,5 @@
 import { formatMeasurement } from '../domain/measurement';
-import { effectiveFonHeight, effectiveFonWidth, effectiveTulHeight, effectiveWidth, isMechanicalLayer } from '../domain/product';
+import { effectiveChainSide, effectiveFonHeight, effectiveFonWidth, effectiveTulHeight, effectiveWidth, isMechanicalLayer } from '../domain/product';
 import type { CurtainSide, MechanicalLayer, Measurement, ProductLayer, WidthSegment, Window } from '../domain/types';
 import {
   bodyHeightFactor,
@@ -591,7 +591,7 @@ export function productLayerPlacements(
         type: layer.type,
         shape: 'box',
         included: layer.included,
-        chainSide: layer.chainSide,
+        chainSide: effectiveChainSide(layer),
         labelTop: 0, // dikey/yatay yerleşim `ProductLayerLabels`te kutudan hesaplanır
         ...box,
         labelX: box.x,

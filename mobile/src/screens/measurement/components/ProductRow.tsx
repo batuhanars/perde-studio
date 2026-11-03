@@ -4,7 +4,7 @@ import { Pressable, View } from 'react-native';
 import type { Rect } from '../../../components/shared/keypadPosition';
 import { AppText } from '../../../components/ui/AppText';
 import { MaterialIcons } from '../../../components/ui/Icon';
-import { CHAIN_SIDE_LABELS, isMechanicalLayer, type SizeChipValue } from '../../../domain/product';
+import { CHAIN_SIDE_LABELS, hasChain, isMechanicalLayer, type SizeChipValue } from '../../../domain/product';
 import type { CurtainSide, ProductLayer, ProductType } from '../../../domain/types';
 import { TOUCH } from '../../../theme/layout';
 import { useReadOnly } from '../readOnlyContext';
@@ -197,7 +197,7 @@ export function ProductRow({ layer, label, editingAxis, onSelectSize, sizes, onO
       )}
 
       {/* Zincir yönü (B-f): isteğe bağlı, eksik ölçü sayılmaz. Dar satırda sarar (flex-wrap). */}
-      {isMechanicalLayer(layer) && (
+      {isMechanicalLayer(layer) && hasChain(layer.type) && (
         <View className="flex-row flex-wrap items-center gap-2 pr-1.5">
           <AppText variant="body" className="font-sans-semibold text-[14px] text-text-secondary">
             Zincir
