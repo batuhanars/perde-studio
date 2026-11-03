@@ -7,11 +7,13 @@ import {
   discountDisplay,
   formatDeliveryDate,
   itemTotal,
+  orderDateFromDay,
   orderMoney,
   orderSummaryRows,
   orderWarningText,
   summarySubtitle,
 } from './orderSummary';
+import { orderDay } from './archiveSearch';
 import type { ProductLayer, Room, Window } from './types';
 import { createRustik } from './product';
 
@@ -402,5 +404,20 @@ describe('çift tül ve rustik (Teslim Revize B)', () => {
     const rustik: ProductLayer = { ...createRustik(), pricing: { ...priced(2, 450), unit: 'adet' } };
     const groups = orderSummaryRows(order({ rooms: [room('r1', 'Salon', [win('w1', [rustik])])] }), [], []);
     expect(groups[0].rows[0]).toMatchObject({ unit: 'adet', quantity: 2, total: 900 });
+  });
+});
+
+describe('orderDateFromDay (Teslim J4)', () => {
+  it('yerel öğlen 12:00 yazar; orderDay aynı günü geri verir (gün sınırlarında kaymaz)', () => {
+    for (const day of ['2026-01-01', '2026-10-12', '2026-12-31', '2026-03-29']) {
+      const stored = orderDateFromDay(day)!;
+      expect(new Date(stored).getHours()).toBe(12);
+      expect(orderDay(stored)).toBe(day);
+    }
+  });
+
+  it('bozuk gün null', () => {
+    expect(orderDateFromDay('bozuk')).toBeNull();
+    expect(orderDateFromDay('2026-02-31')).toBeNull();
   });
 });

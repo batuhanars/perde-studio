@@ -50,6 +50,7 @@ export function OrderSummaryScreen({ order }: { order: Order }) {
     (state) => state.customers.find((candidate) => candidate.id === order.customerId)?.name ?? null
   );
   const setDeliveryDate = useMeasurementStore((state) => state.setDeliveryDate);
+  const setOrderDate = useMeasurementStore((state) => state.setOrderDate);
   const setOrderNote = useMeasurementStore((state) => state.setOrderNote);
   const removeOrderItem = useMeasurementStore((state) => state.removeOrderItem);
 
@@ -110,6 +111,7 @@ export function OrderSummaryScreen({ order }: { order: Order }) {
         subtitle={summarySubtitle(customerName, order)}
         onBack={goBack}
         onDeliveryDateChange={(stored) => setDeliveryDate(order.id, stored)}
+        onOrderDateChange={(day) => setOrderDate(order.id, day)}
       />
 
       {lockedText !== null ? (

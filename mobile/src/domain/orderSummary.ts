@@ -273,6 +273,17 @@ export function deliveryDateFromPicker(date: Date): string {
 }
 
 /**
+ * Seçilen yerel gün (`YYYY-MM-DD`) → saklanan sipariş anı (Teslim J4): o günün
+ * YEREL öğlen 12:00'si, ISO. Öğlen seçildi ki saat dilimi farkı günü kaydırmasın
+ * (`orderDay` aynı günü geri verir). Biçimi/günü bozuk girdi `null`.
+ */
+export function orderDateFromDay(day: string): string | null {
+  const picked = deliveryDateToPickerValue(day);
+  if (picked === null) return null;
+  return new Date(picked.getFullYear(), picked.getMonth(), picked.getDate(), 12).toISOString();
+}
+
+/**
  * Saklanan `YYYY-MM-DD` → seçicinin başlangıç `Date`i (YEREL gün, Ö3). `null`
  * ya da biçimi/günü bozuk değer (ör. `2026-02-31`) `null`: çağıran bugünü verir.
  */

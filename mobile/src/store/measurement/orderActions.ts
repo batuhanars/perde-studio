@@ -1,6 +1,8 @@
 import { hasAnySignature, signOrderContract } from '../../domain/contract';
 import { canDeleteOrder } from '../../domain/deletion';
 import { isOrderLocked, nextOrderNumber, type Order, type OrderItem } from '../../domain/order';
+import { orderDay } from '../../domain/archiveSearch';
+import { orderDateFromDay } from '../../domain/orderSummary';
 import { newId } from '../../lib/id';
 import { normalizeOptionalText } from '../../lib/text';
 import { deriveRooms, isOrderIdLocked } from './roomTree';
@@ -48,6 +50,7 @@ export function createOrderActions({ set, get }: StoreContext): Pick<
   | 'setOrderDiscountPercent'
   | 'setOrderDeposit'
   | 'setDeliveryDate'
+  | 'setOrderDate'
   | 'setOrderNote'
   | 'addOrderItem'
   | 'updateOrderItem'
@@ -193,6 +196,13 @@ export function createOrderActions({ set, get }: StoreContext): Pick<
 
     setDeliveryDate: (orderId, date) =>
       patchOrder(orderId, (order) => (order.deliveryDate === date ? order : { ...order, deliveryDate: date }), true),
+
+    // Sipariş tarihi elle (Teslim J4): kilit korumalı (`allowLocked` yok), bozuk gün no-op; numara değişmez.
+    setOrderDate: (orderId, day) => {
+      const stored = orderDateFromDay(day);
+      if (stored === null) return;
+      patchOrder(orderId, (order) => (orderDay(order.orderDate) === day ? order : { ...order, orderDate: stored }));
+    },
 
     setOrderNote: (orderId, text) => {
       const note = normalizeOptionalText(text);

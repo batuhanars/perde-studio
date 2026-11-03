@@ -1,3 +1,4 @@
+import { orderDay } from '../domain/archiveSearch';
 import { isOrderLocked, lockedLabel } from '../domain/order';
 import { useCatalogStore } from './catalogStore';
 import { useMeasurementStore } from './measurementStore';
@@ -296,5 +297,29 @@ describe('plisede zincir yok (Teslim J2)', () => {
     ms().setLayerChainSide(win().id, plise().id, 'right');
     expect(ms().orders).toBe(before);
     expect(plise()).toMatchObject({ chainSide: null });
+  });
+});
+
+describe('sipariş tarihi elle (Teslim J4)', () => {
+  it('günü yazar (yerel öğlen), numara değişmez, aynı gün no-op, bozuk gün no-op', () => {
+    const number = order().number;
+    ms().setOrderDate(orderId, '2026-09-05');
+    expect(orderDay(order().orderDate)).toBe('2026-09-05');
+    expect(new Date(order().orderDate).getHours()).toBe(12);
+    expect(order().number).toBe(number);
+
+    const before = ms().orders;
+    ms().setOrderDate(orderId, '2026-09-05');
+    ms().setOrderDate(orderId, 'bozuk');
+    expect(ms().orders).toBe(before);
+  });
+
+  it('kilitliyken yazmaz', () => {
+    ms().lockOrder(orderId, T0);
+    const before = snapshot();
+    const date = order().orderDate;
+    ms().setOrderDate(orderId, '2026-09-05');
+    expect(snapshot()).toEqual(before);
+    expect(order().orderDate).toBe(date);
   });
 });

@@ -1,5 +1,6 @@
 import {
   buildFabricLabelMap,
+  compareOrdersNewestFirst,
   formatDateRangeLabel,
   isOrderInRange,
   matchOrderLevel,
@@ -11,6 +12,7 @@ import {
 import type { Customer } from './customer';
 import { matchesCustomerSearch } from './customer';
 import type { Order } from './order';
+import { orderDateFromDay } from './orderSummary';
 import type { ProductLayer, Room, Window } from './types';
 
 const NOW = new Date(2026, 9, 13, 12, 0, 0);
@@ -299,5 +301,14 @@ describe('tarih çipi metni (A-d)', () => {
   it('aynı yılda yılsız, farklı yılda yıllı', () => {
     expect(formatDateRangeLabel({ from: '2026-10-12', to: '2026-10-13' })).toBe('12.10 – 13.10');
     expect(formatDateRangeLabel({ from: '2025-12-30', to: '2026-01-02' })).toBe('30.12.2025 – 02.01.2026');
+  });
+});
+
+describe('elle girilen sipariş tarihi sırayı izler (Teslim J4)', () => {
+  it('numarası küçük sipariş tarihi ileri alınınca üste çıkar', () => {
+    const older = { orderDate: orderDateFromDay('2026-10-20')!, number: 1 };
+    const newer = { orderDate: orderDateFromDay('2026-10-10')!, number: 2 };
+    expect(compareOrdersNewestFirst(older, newer)).toBeLessThan(0);
+    expect(compareOrdersNewestFirst(newer, older)).toBeGreaterThan(0);
   });
 });

@@ -8,20 +8,37 @@ import { deliveryDateFromPicker, deliveryDateToPickerValue, formatDeliveryDate }
 import { clampWidth, LAYOUT, TOUCH } from '../../theme/layout';
 
 interface DeliveryDateBoxProps {
+  /** Kutunun üstündeki etiket ("Teslim Tarihi", "Sipariş Tarihi"). */
+  label: string;
   /** Saklanan `YYYY-MM-DD`; `null` = girilmedi. */
   value: string | null;
   onChange: (stored: string | null) => void;
+  /** `false` ise × yok, tarih temizlenemez (sipariş tarihi). Varsayılan `true`. */
+  clearable?: boolean;
+  /** `true` ise salt okunur kutu (kilitli sipariş): dokunma yok, soluk zemin. */
+  disabled?: boolean;
+  /** Erişilebilirlik etiketleri; verilmezse `label` ve `label` + " temizle". */
+  accessibilityLabel?: string;
+  clearAccessibilityLabel?: string;
 }
 
 /**
- * Teslim Tarihi kutusu (Sipariş Özeti Ö3). Dokununca seçici açılır: Android'de
+ * Tarih kutusu (Sipariş Özeti Ö3; Teslim J4'te Sipariş Tarihi için genelleştirildi). Dokununca seçici açılır: Android'de
  * sistemin tarih penceresi (`DateTimePickerAndroid`), iOS'ta `inline` takvimi
  * taşıyan uygulama içi kutu (Tamam / Vazgeç). Tarih `YYYY-MM-DD` olarak saklanır
  * (`deliveryDateFromPicker`, yerel gün, saat dilimi kayması yok), gösterim
  * `GG.AA.YYYY`. Seçili tarihin yanındaki × temizler (`null`). Sipariş tarihinden
  * önce olması engellenmez (kural uydurulmaz).
  */
-export function DeliveryDateBox({ value, onChange }: DeliveryDateBoxProps) {
+export function DeliveryDateBox({
+  label,
+  value,
+  onChange,
+  clearable = true,
+  disabled = false,
+  accessibilityLabel = label,
+  clearAccessibilityLabel = `${label} temizle`,
+}: DeliveryDateBoxProps) {
   const { width: screenWidth } = useWindowDimensions();
   const boxWidth = clampWidth(screenWidth, LAYOUT.summaryDateBox);
   const [iosOpen, setIosOpen] = useState(false);
@@ -46,22 +63,34 @@ export function DeliveryDateBox({ value, onChange }: DeliveryDateBoxProps) {
   return (
     <View style={{ width: boxWidth, flexShrink: 1, minWidth: 0 }}>
       <AppText variant="label" className="font-sans-bold text-[11px] tracking-[0.08em]">
-        Teslim Tarihi
+        {label}
       </AppText>
-      <View className="flex-row items-center rounded-[10px] border border-line-strong bg-surface" style={{ minHeight: TOUCH.rowMin }}>
+      <View
+        className={
+          disabled
+            ? 'flex-row items-center rounded-[10px] border border-line-soft bg-surface-alt'
+            : 'flex-row items-center rounded-[10px] border border-line-strong bg-surface'
+        }
+        style={{ minHeight: TOUCH.rowMin }}
+      >
         <Pressable
           onPress={open}
-          accessibilityLabel="Teslim tarihi"
+          disabled={disabled}
+          accessibilityLabel={accessibilityLabel}
           className="flex-1 justify-center self-stretch px-3"
         >
-          <AppText variant="measurement" className="font-num-bold text-[18px]" numberOfLines={1}>
+          <AppText
+            variant="measurement"
+            className={disabled ? 'font-num-bold text-[18px] text-text-secondary' : 'font-num-bold text-[18px]'}
+            numberOfLines={1}
+          >
             {formatDeliveryDate(value)}
           </AppText>
         </Pressable>
-        {value !== null && (
+        {clearable && !disabled && value !== null && (
           <Pressable
             onPress={() => onChange(null)}
-            accessibilityLabel="Teslim tarihini temizle"
+            accessibilityLabel={clearAccessibilityLabel}
             className="items-center justify-center"
             style={{ width: TOUCH.rowMin - 2, height: TOUCH.rowMin - 2 }}
           >

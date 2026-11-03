@@ -408,6 +408,11 @@ export interface MeasurementStore {
   /** `YYYY-MM-DD` (`deliveryDateFromPicker`) ya da `null` (temizle). */
   setDeliveryDate: (orderId: string, date: string | null) => void;
   /**
+   * Sipariş tarihi (Teslim J4): `YYYY-MM-DD` yerel gün; saklanan değer o günün
+   * yerel 12:00'si (ISO). Kilitliyken no-op, aynı gün no-op, bozuk gün no-op.
+   */
+  setOrderDate: (orderId: string, day: string) => void;
+  /**
    * Sipariş notu (Sipariş Başlığı H-a): serbest metin, kırpılır, boş → `null`.
    * Kilit korumalı (kilitliyken yazmaz); değişmeyen değer no-op. Model no eylemi
    * Teslim D-g'de kalktı.
