@@ -1,5 +1,6 @@
-import type { CurtainSide } from './types';
+import { fonColorName } from '../theme/fonColors';
 import type { ProductType } from './productTypes';
+import type { CurtainSide, ProductLayer } from './types';
 
 /**
  * Ürün seçenekleri (Teslim Revize L4). Saf: RN/Skia import etmez.
@@ -327,4 +328,162 @@ export function normalizeOptions(type: OptionedType, options: ProductOptions): P
     default:
       return options;
   }
+}
+
+// ---------------------------------------------------------------------------
+// Katman erişimi, birleştirme ve özet metni
+
+/** Katmanın seçeneği (seçeneği olmayan tipte `null`: güneşlik, rustik, duvar kağıdı, tül stor). */
+export function layerOptions(layer: ProductLayer): ProductOptions | null {
+  return 'options' in layer ? layer.options : null;
+}
+
+/** Çalışma şekli seçeneği olan katmanda (jaluzi, stor, zebra, dikey stor) `drive`; diğerlerinde `null`. */
+export function layerDrive(layer: ProductLayer): DriveOptions | null {
+  switch (layer.type) {
+    case 'jaluzi':
+    case 'stor':
+    case 'zebra':
+    case 'dikey_stor':
+      // PDF çizim modeli (`SketchLayer`) seçenek taşımaz, zinciri zaten çözülmüş getirir: `options` yoksa seçim yok.
+      return (layer.options as { drive: DriveOptions } | undefined)?.drive ?? null;
+    default:
+      return null;
+  }
+}
+
+/**
+ * Zincir yönü bu katmanda anlamlı mı: çalışma şekli seçilmemiş ya da manuel (L4). Motor, otomasyon
+ * ve redüktörde zincir yoktur. Seçeneği olmayan zincirli tipte (tül stor) hep evet. Saklı `chain_side`e dokunulmaz.
+ */
+export function driveAllowsChain(layer: ProductLayer): boolean {
+  const kind = layerDrive(layer)?.kind ?? null;
+  return kind === null || kind === 'manual';
+}
+
+type DrivePatch = Partial<DriveOptions>;
+type WithDrive<T extends { drive: DriveOptions }> = Partial<Omit<T, 'drive'>> & { drive?: DrivePatch };
+
+/**
+ * Seçenek yaması (L4): yalnız değişen alanlar; `drive` iç içe kısmi. Tipe göre birleşim:
+ * üst seçimi (malzeme, çalışma şekli) değiştiren yama alt seçimleri sıfırlar (`mergeOptions`).
+ */
+export type OptionsPatch =
+  | WithDrive<JaluziOptions>
+  | WithDrive<StorOptions>
+  | WithDrive<ZebraOptions>
+  | WithDrive<DikeyStorOptions>
+  | Partial<PliseOptions>
+  | Partial<TulOptions>
+  | Partial<FonOptions>;
+
+/**
+ * Yamayı birleştirir ve geçerlilik kurallarını uygular. Malzeme değişince tür (`variant`) ve çalışma şekli
+ * sıfırlanır, çalışma şekli değişince güç ve yön sıfırlanır; yama ikisini birlikte veriyorsa verilen kalır
+ * (sonra `normalizeOptions` uymayanı yine temizler).
+ */
+export function mergeOptions<T extends OptionedType>(type: T, current: OptionsByType[T], patch: OptionsPatch): OptionsByType[T];
+export function mergeOptions(type: OptionedType, current: ProductOptions, patch: OptionsPatch): ProductOptions {
+  const { drive: drivePatch, ...flat } = patch as { drive?: DrivePatch } & Record<string, unknown>;
+  const next: Record<string, unknown> = { ...current, ...flat };
+
+  if ('drive' in current) {
+    const before = current.drive;
+    let drive: DriveOptions = { ...before, ...drivePatch };
+    if (drivePatch?.kind !== undefined && drivePatch.kind !== before.kind) {
+      drive = { kind: drivePatch.kind, power: drivePatch.power ?? null, side: drivePatch.side ?? null };
+    }
+    next.drive = drive;
+  }
+
+  if (type === 'jaluzi') {
+    const before = current as JaluziOptions;
+    const materialPatch = (flat as Partial<JaluziOptions>).material;
+    if (materialPatch !== undefined && materialPatch !== before.material) {
+      next.variant = (flat as Partial<JaluziOptions>).variant ?? null;
+      next.drive = { ...emptyDrive(), ...drivePatch };
+    }
+  }
+
+  return normalizeOptions(type, next as unknown as ProductOptions);
+}
+
+/** İki seçenek aynı içerik mi (anahtar sırasından bağımsız, kayıtla aynı biçime çevrilerek). */
+export function sameOptions(type: OptionedType, a: ProductOptions, b: ProductOptions): boolean {
+  return (
+    JSON.stringify(readOptions(type, a as unknown as Record<string, unknown>)) ===
+    JSON.stringify(readOptions(type, b as unknown as Record<string, unknown>))
+  );
+}
+
+function driveParts(drive: DriveOptions): string[] {
+  const parts: string[] = [];
+  if (drive.kind !== null) parts.push(OPTION_LABELS.drive[drive.kind]);
+  if (drive.power !== null) parts.push(OPTION_LABELS.power[drive.power]);
+  if (drive.side !== null) parts.push(OPTION_LABELS.side[drive.side]);
+  return parts;
+}
+
+/** Ek kalem adı (L6): "Motor · Şarjlı", "Otomasyon · Elektrikli". Motor/otomasyon dışında `null`. */
+export function driveAddonName(drive: DriveOptions): string | null {
+  if (drive.kind !== 'motor' && drive.kind !== 'automation') return null;
+  const power = drive.power === null ? null : OPTION_LABELS.power[drive.power];
+  return power === null ? OPTION_LABELS.drive[drive.kind] : `${OPTION_LABELS.drive[drive.kind]} · ${power}`;
+}
+
+/**
+ * Seçeneklerin tek satırlık özeti: "Ahşap · 25 mm · Motor · Şarjlı · Sağ · Kurdele · Zıgıl". Hiç seçim yoksa
+ * (ya da tipin seçeneği yoksa) `null`. Belge ve özet ekranı aynı metni basar; arama dizinine girmez.
+ */
+export function optionsSummary(layer: ProductLayer): string | null {
+  const parts: string[] = [];
+  switch (layer.type) {
+    case 'jaluzi': {
+      const options = layer.options;
+      if (options.material !== null) parts.push(OPTION_LABELS.material[options.material]);
+      if (options.variant !== null) parts.push(options.variant);
+      parts.push(...driveParts(options.drive));
+      if (options.ribbon) parts.push('Kurdele');
+      if (options.zigil !== null) parts.push(options.zigil ? 'Zıgıl' : 'Zıgıl Yok');
+      break;
+    }
+    case 'stor': {
+      const options = layer.options;
+      parts.push(...driveParts(options.drive));
+      if (options.slatCount > 0) parts.push(`${options.slatCount} Çıta`);
+      if (options.laser) parts.push('Lazer Kesim');
+      break;
+    }
+    case 'zebra':
+      parts.push(...driveParts(layer.options.drive));
+      break;
+    case 'dikey_stor': {
+      const options = layer.options;
+      if (options.opening !== null) parts.push(`${OPTION_LABELS.opening[options.opening]} Açılır`);
+      parts.push(...driveParts(options.drive));
+      if (options.laser) parts.push('Lazer Kesim');
+      break;
+    }
+    case 'plise': {
+      const options = layer.options;
+      if (options.kind !== null) parts.push(OPTION_LABELS.pliseKind[options.kind]);
+      if (options.frameColor !== null) parts.push(`Kasa: ${options.frameColor}`);
+      break;
+    }
+    case 'tul':
+      if (layer.options.gather !== null) parts.push(`Toplama ${OPTION_LABELS.gather[layer.options.gather]}`);
+      break;
+    case 'fon': {
+      const options = layer.options;
+      if (options.color !== null) parts.push(fonColorName(options.color));
+      if (options.gather) parts.push('Toplama');
+      if (options.border !== null) parts.push(`Bordür ${OPTION_LABELS.side[options.border]}`);
+      if (options.fringe !== null) parts.push(`Saçak ${OPTION_LABELS.side[options.fringe]}`);
+      if (options.pompom !== null) parts.push(`Bulyon ${OPTION_LABELS.side[options.pompom]}`);
+      break;
+    }
+    default:
+      return null;
+  }
+  return parts.length === 0 ? null : parts.join(' · ');
 }

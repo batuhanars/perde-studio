@@ -16,6 +16,7 @@ import {
   nextMechanicalSegmentId,
   pairGroupIds,
 } from '../../domain/product';
+import { applyOptionsPatch } from '../../domain/layerOptions';
 import { layerQuantityUnit, suggestedQuantity } from '../../domain/pricing';
 import type { CurtainSide, MechanicalLayer, MechanicalProductType, Pricing, ProductLayer, Room } from '../../domain/types';
 import { preserveIdentity } from '../../lib/arrays';
@@ -82,6 +83,7 @@ export function createProductActions({ set, mutate }: StoreContext): Pick<
   | 'setMechanicalSegment'
   | 'setProductSize'
   | 'setLayerChainSide'
+  | 'setLayerOptions'
   | 'setLayerIncluded'
   | 'removeProductLayer'
   | 'setNote'
@@ -331,6 +333,14 @@ export function createProductActions({ set, mutate }: StoreContext): Pick<
               )
             )
           )
+        ),
+      })),
+
+    // Ürün seçenekleri (L4): kural `applyOptionsPatch`te; değişmeyen yama aynı diziyi döner (no-op, geçmişe girmez).
+    setLayerOptions: (windowId, layerId, patch) =>
+      mutate((state) => ({
+        orders: updateSelectedOrderRooms(state.orders, state.selectedOrderId, (rooms) =>
+          updateWindowProductLayers(rooms, windowId, (layers) => applyOptionsPatch(layers, layerId, patch))
         ),
       })),
 

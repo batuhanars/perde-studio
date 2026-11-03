@@ -1,0 +1,200 @@
+import { FON_COLORS } from '../theme/fonColors';
+import {
+  defaultOptions,
+  driveAddonName,
+  driveChoices,
+  jaluziVariants,
+  mergeOptions,
+  needsPower,
+  needsSide,
+  normalizeOptions,
+  optionsSummary,
+  parseProductOptions,
+  sameOptions,
+  serializeProductOptions,
+  type JaluziOptions,
+} from './productOptions';
+import { canHaveChain, createFon, createGuneslik, createMechanical, createRustik, createTul, createWallpaper, effectiveChainSide } from './product';
+import type { JaluziLayer, MechanicalLayer, PliseLayer, StorLayer } from './types';
+
+/** Teslim Revize L4: seçenek modeli kuralları. */
+const jaluzi = (options: Partial<JaluziOptions>): JaluziLayer => {
+  const layer = createMechanical('jaluzi') as JaluziLayer;
+  return { ...layer, options: { ...layer.options, ...options } };
+};
+
+describe('kural tablosu', () => {
+  it('jaluzi türleri: metal 16/25/50 mm, ahşap 16/25/50/65 mm, kumaş Fiberglas/Picasso/Silüet', () => {
+    expect(jaluziVariants('metal')).toEqual(['16 mm', '25 mm', '50 mm']);
+    expect(jaluziVariants('wood')).toEqual(['16 mm', '25 mm', '50 mm', '65 mm']);
+    expect(jaluziVariants('fabric')).toEqual(['Fiberglas', 'Picasso', 'Silüet']);
+    expect(jaluziVariants(null)).toEqual([]);
+  });
+
+  it('çalışma şekli seçenekleri: metal/seçimsiz jaluzi yok, ahşap dört, kumaş üç; stor/zebra/dikey stor manuel + motor', () => {
+    expect(driveChoices(jaluzi({ material: null }))).toEqual([]);
+    expect(driveChoices(jaluzi({ material: 'metal' }))).toEqual([]);
+    expect(driveChoices(jaluzi({ material: 'wood' }))).toEqual(['manual', 'reducer', 'automation', 'motor']);
+    expect(driveChoices(jaluzi({ material: 'fabric' }))).toEqual(['reducer', 'automation', 'motor']);
+    for (const type of ['stor', 'zebra', 'dikey_stor'] as const) expect(driveChoices(createMechanical(type))).toEqual(['manual', 'motor']);
+    for (const layer of [createTul(), createFon('left'), createGuneslik(), createRustik(), createWallpaper(), createMechanical('plise'), createMechanical('tul_stor')]) {
+      expect(driveChoices(layer)).toEqual([]);
+    }
+  });
+
+  it('güç motor/otomasyonda, yön redüktör/otomasyon/motorda gerekir', () => {
+    expect([needsPower('manual'), needsPower('reducer'), needsPower('automation'), needsPower('motor'), needsPower(null)]).toEqual([false, false, true, true, false]);
+    expect([needsSide('manual'), needsSide('reducer'), needsSide('automation'), needsSide('motor'), needsSide(null)]).toEqual([false, true, true, true, false]);
+  });
+
+  it('fon paleti: 16 renk, hex benzersiz', () => {
+    expect(FON_COLORS).toHaveLength(16);
+    expect(new Set(FON_COLORS.map((color) => color.hex)).size).toBe(16);
+    expect(FON_COLORS.map((color) => color.name)).toEqual([
+      'Beyaz', 'Krem', 'Bej', 'Gri', 'Antrasit', 'Siyah', 'Kahve', 'Hardal', 'Bordo', 'Kırmızı', 'Pudra', 'Mor', 'Lacivert', 'Mavi', 'Yeşil', 'Haki',
+    ]);
+  });
+});
+
+describe('normalizeOptions', () => {
+  it('geçersiz alt seçimleri temizler: tür malzemeye, çalışma şekli türe, güç ve yön çalışma şekline uymalı', () => {
+    const base = defaultOptions('jaluzi');
+    const wood = { ...base, material: 'wood' as const, variant: '65 mm', drive: { kind: 'motor' as const, power: 'electric' as const, side: 'left' as const } };
+    expect(normalizeOptions('jaluzi', wood)).toEqual(wood);
+    expect(normalizeOptions('jaluzi', { ...wood, material: 'metal' })).toMatchObject({ variant: null, drive: { kind: null, power: null, side: null } });
+    expect(normalizeOptions('jaluzi', { ...wood, material: 'fabric' })).toMatchObject({ variant: null, drive: { kind: 'motor', power: 'electric', side: 'left' } });
+    expect(normalizeOptions('jaluzi', { ...wood, drive: { kind: 'manual', power: 'electric', side: 'left' } })).toMatchObject({ drive: { kind: 'manual', power: null, side: null } });
+    expect(normalizeOptions('jaluzi', { ...wood, drive: { kind: 'reducer', power: 'electric', side: 'left' } })).toMatchObject({ drive: { kind: 'reducer', power: null, side: 'left' } });
+    expect(normalizeOptions('stor', { ...defaultOptions('stor'), drive: { kind: 'reducer', power: null, side: 'left' } })).toMatchObject({ drive: { kind: null, power: null, side: null } });
+  });
+});
+
+describe('mergeOptions: üst seçim değişince alt seçimler temizlenir', () => {
+  it('malzeme değişince tür ve çalışma şekli sıfırlanır; aynı malzemeye dokunmak sıfırlamaz', () => {
+    const wood = mergeOptions('jaluzi', defaultOptions('jaluzi'), { material: 'wood' });
+    const chosen = mergeOptions('jaluzi', wood, { variant: '25 mm', drive: { kind: 'motor', power: 'rechargeable', side: 'right' } });
+    expect(chosen).toMatchObject({ material: 'wood', variant: '25 mm', drive: { kind: 'motor', power: 'rechargeable', side: 'right' } });
+    expect(mergeOptions('jaluzi', chosen, { material: 'wood' })).toEqual(chosen);
+    // Ahşap -> kumaş: tür ve çalışma şekli sıfır (motor kumaşta da geçerli olsa bile).
+    expect(mergeOptions('jaluzi', chosen, { material: 'fabric' })).toMatchObject({ material: 'fabric', variant: null, drive: { kind: null, power: null, side: null } });
+    // Yama kendisi hem malzemeyi hem türü veriyorsa verilen kalır.
+    expect(mergeOptions('jaluzi', chosen, { material: 'fabric', variant: 'Picasso' })).toMatchObject({ variant: 'Picasso' });
+  });
+
+  it('çalışma şekli değişince güç ve yön sıfırlanır', () => {
+    const motor = mergeOptions('stor', defaultOptions('stor'), { drive: { kind: 'motor', power: 'electric', side: 'left' } });
+    expect(motor.drive).toEqual({ kind: 'motor', power: 'electric', side: 'left' });
+    expect(mergeOptions('stor', motor, { drive: { power: 'rechargeable' } }).drive).toEqual({ kind: 'motor', power: 'rechargeable', side: 'left' });
+    expect(mergeOptions('stor', motor, { drive: { kind: 'manual' } }).drive).toEqual({ kind: 'manual', power: null, side: null });
+    expect(mergeOptions('stor', motor, { drive: { kind: null } }).drive).toEqual({ kind: null, power: null, side: null });
+  });
+
+  it('diğer tipler yalnız verilen alanı değiştirir', () => {
+    expect(mergeOptions('fon', defaultOptions('fon'), { color: '#6D1F2F', border: 'left' })).toMatchObject({ color: '#6D1F2F', border: 'left', gather: false, fringe: null });
+    expect(mergeOptions('tul', defaultOptions('tul'), { gather: 'both' })).toEqual({ gather: 'both' });
+    expect(mergeOptions('dikey_stor', defaultOptions('dikey_stor'), { opening: 'center', laser: true })).toMatchObject({ opening: 'center', laser: true });
+    expect(mergeOptions('stor', defaultOptions('stor'), { slatCount: 7 })).toMatchObject({ slatCount: 7 });
+  });
+});
+
+describe('saklama: JSON gidiş-dönüşü, bozuk veri', () => {
+  it('kaydedilmemiş (null) ve varsayılana eşit seçenek NULL saklanır, geri varsayılan olarak okunur', () => {
+    for (const type of ['tul', 'fon', 'stor', 'dikey_stor', 'zebra', 'jaluzi', 'plise'] as const) {
+      expect(serializeProductOptions(type, defaultOptions(type))).toBeNull();
+      expect(parseProductOptions(type, null)).toEqual(defaultOptions(type));
+    }
+    expect(serializeProductOptions('guneslik', null)).toBeNull();
+    expect(parseProductOptions('guneslik', '{"a":1}')).toBeNull();
+    expect(parseProductOptions('tul_stor', null)).toBeNull();
+  });
+
+  it('dolu seçenek gidiş-dönüşte aynı; anahtar sırası sabit', () => {
+    const jaluziOptions = mergeOptions('jaluzi', defaultOptions('jaluzi'), {
+      material: 'wood', variant: '25 mm', drive: { kind: 'motor', power: 'rechargeable', side: 'right' }, ribbon: true, zigil: false,
+    });
+    const text = serializeProductOptions('jaluzi', jaluziOptions)!;
+    expect(parseProductOptions('jaluzi', text)).toEqual(jaluziOptions);
+    // Anahtarları karışık yazılmış JSON aynı seçeneğe okunur ve aynı metne yazılır.
+    const shuffled = JSON.stringify({ zigil: false, ribbon: true, drive: { side: 'right', power: 'rechargeable', kind: 'motor' }, variant: '25 mm', material: 'wood' });
+    const parsed = parseProductOptions('jaluzi', shuffled)!;
+    expect(sameOptions('jaluzi', parsed, jaluziOptions)).toBe(true);
+    expect(serializeProductOptions('jaluzi', parsed)).toBe(text);
+
+    const fon = mergeOptions('fon', defaultOptions('fon'), { color: '#3A78B5', gather: true, border: 'right', fringe: 'left', pompom: 'right' });
+    expect(parseProductOptions('fon', serializeProductOptions('fon', fon))).toEqual(fon);
+    const plise = { kind: 'double' as const, frameColor: 'Antrasit' };
+    expect(parseProductOptions('plise', serializeProductOptions('plise', plise))).toEqual(plise);
+  });
+
+  it('bozuk ya da eksik veri varsayılana düşer, patlamaz', () => {
+    for (const bad of ['', '{', 'null', '[]', '"x"', '12', 'undefined', '{"drive":5}']) {
+      expect(parseProductOptions('stor', bad)).toEqual(defaultOptions('stor'));
+    }
+    expect(parseProductOptions('stor', '{"slatCount":-3,"laser":"evet","drive":{"kind":"jet"}}')).toEqual(defaultOptions('stor'));
+    expect(parseProductOptions('stor', '{"slatCount":4.5}')).toEqual(defaultOptions('stor'));
+    // Kısmen geçerli veri geçerli kısmını korur.
+    expect(parseProductOptions('stor', '{"slatCount":12,"drive":{"kind":"motor","power":"???"}}')).toMatchObject({ slatCount: 12, drive: { kind: 'motor', power: null } });
+    // Okunurken tutarsız alt seçim temizlenir: metalde çalışma şekli olmaz.
+    expect(parseProductOptions('jaluzi', '{"material":"metal","variant":"65 mm","drive":{"kind":"motor"}}')).toMatchObject({ material: 'metal', variant: null, drive: { kind: null } });
+  });
+});
+
+describe('optionsSummary', () => {
+  it('jaluzi: "Ahşap · 25 mm · Motor · Şarjlı · Sağ · Kurdele · Zıgıl"', () => {
+    const layer = jaluzi(mergeOptions('jaluzi', defaultOptions('jaluzi'), {
+      material: 'wood', variant: '25 mm', drive: { kind: 'motor', power: 'rechargeable', side: 'right' }, ribbon: true, zigil: true,
+    }));
+    expect(optionsSummary(layer)).toBe('Ahşap · 25 mm · Motor · Şarjlı · Sağ · Kurdele · Zıgıl');
+    expect(optionsSummary(jaluzi({ material: 'metal', variant: '16 mm', zigil: false }))).toBe('Metal · 16 mm · Zıgıl Yok');
+  });
+
+  it('seçim yoksa ve seçeneği olmayan tiplerde null', () => {
+    for (const layer of [createMechanical('jaluzi'), createMechanical('stor'), createMechanical('zebra'), createMechanical('dikey_stor'), createMechanical('plise'), createTul(), createFon('left')]) {
+      expect(optionsSummary(layer)).toBeNull();
+    }
+    for (const layer of [createGuneslik(), createRustik(), createWallpaper(), createMechanical('tul_stor')]) expect(optionsSummary(layer)).toBeNull();
+  });
+
+  it('stor, zebra, dikey stor, plise, tül, fon', () => {
+    const stor = { ...(createMechanical('stor') as StorLayer), options: { drive: { kind: 'automation' as const, power: 'electric' as const, side: 'left' as const }, slatCount: 12, laser: true } };
+    expect(optionsSummary(stor)).toBe('Otomasyon · Elektrikli · Sol · 12 Çıta · Lazer Kesim');
+    const zebra = { ...createMechanical('zebra'), options: { drive: { kind: 'manual' as const, power: null, side: null } } } as MechanicalLayer;
+    expect(optionsSummary(zebra)).toBe('Manuel');
+    const dikey = { ...createMechanical('dikey_stor'), options: { opening: 'center' as const, drive: { kind: 'motor' as const, power: 'rechargeable' as const, side: 'left' as const }, laser: false } } as MechanicalLayer;
+    expect(optionsSummary(dikey)).toBe('Ortadan Açılır · Motor · Şarjlı · Sol');
+    const plise = { ...(createMechanical('plise') as PliseLayer), options: { kind: 'double' as const, frameColor: 'Beyaz' } };
+    expect(optionsSummary(plise)).toBe('Çiftli Sistem · Kasa: Beyaz');
+    expect(optionsSummary({ ...createTul(), options: { gather: 'both' } })).toBe('Toplama Sol + Sağ');
+    expect(optionsSummary({ ...createFon('left'), options: { color: '#6d1f2f', gather: true, border: 'left', fringe: 'right', pompom: null } })).toBe('Bordo · Toplama · Bordür Sol · Saçak Sağ');
+  });
+
+  it('ek kalem adı: yalnız motor ve otomasyonda', () => {
+    expect(driveAddonName({ kind: 'motor', power: 'rechargeable', side: null })).toBe('Motor · Şarjlı');
+    expect(driveAddonName({ kind: 'automation', power: 'electric', side: 'left' })).toBe('Otomasyon · Elektrikli');
+    expect(driveAddonName({ kind: 'motor', power: null, side: null })).toBe('Motor');
+    expect(driveAddonName({ kind: 'reducer', power: null, side: 'left' })).toBeNull();
+    expect(driveAddonName({ kind: 'manual', power: null, side: null })).toBeNull();
+  });
+});
+
+describe('zincir etkisi (L4)', () => {
+  it('zincir yalnız çalışma şekli seçilmemiş ya da manuelken okunur; saklı yön silinmez', () => {
+    const stor = { ...(createMechanical('stor') as StorLayer), chainSide: 'right' as const };
+    expect(effectiveChainSide(stor)).toBe('right');
+    const manual = { ...stor, options: { ...stor.options, drive: { kind: 'manual' as const, power: null, side: null } } };
+    expect(effectiveChainSide(manual)).toBe('right');
+    const motor = { ...stor, options: { ...stor.options, drive: { kind: 'motor' as const, power: null, side: null } } };
+    expect(effectiveChainSide(motor)).toBeNull();
+    expect(motor.chainSide).toBe('right'); // saklı değer dokunulmadı
+    expect(canHaveChain(motor)).toBe(false);
+  });
+
+  it('metal jaluzide çalışma şekli yok, zincir kalır; plise ve tül zincirsiz; tül stor zincirli', () => {
+    const metal = { ...jaluzi({ material: 'metal' }), chainSide: 'left' as const };
+    expect(effectiveChainSide(metal)).toBe('left');
+    expect(effectiveChainSide({ ...createMechanical('plise'), chainSide: 'left' } as MechanicalLayer)).toBeNull();
+    expect(effectiveChainSide({ ...createMechanical('tul_stor'), chainSide: 'right' } as MechanicalLayer)).toBe('right');
+    const redu = { ...jaluzi({ material: 'wood', drive: { kind: 'reducer', power: null, side: 'right' } }), chainSide: 'left' as const };
+    expect(effectiveChainSide(redu)).toBeNull();
+  });
+});

@@ -2,6 +2,7 @@ import type { StoreApi } from 'zustand';
 
 import type { ContractRole, ContractSnapshot } from '../../domain/contract';
 import type { Order, OrderItem } from '../../domain/order';
+import type { OptionsPatch } from '../../domain/productOptions';
 import type { Signature } from '../../domain/signature';
 import type {
   CanvasPosition,
@@ -331,6 +332,14 @@ export interface MeasurementStore {
    * (geçmişe girmez); kilitli siparişte yazmaz.
    */
   setLayerIncluded: (windowId: string, layerId: string, included: boolean) => void;
+  /**
+   * Ürün seçeneklerini günceller (Teslim Revize L4): yalnız değişen alanlar (`OptionsPatch`); üst seçim
+   * (malzeme, çalışma şekli) değişince geçersiz alt seçimler temizlenir (`mergeOptions`). Çiftli plise
+   * türü seçilince alt bölme doğar, başka tür seçilince alt bölme silinir; tür ve kasa rengi çiftte ortaktır
+   * (L3/8). Seçeneği olmayan katman, bilinmeyen id ve değişmeyen yama no-op (geçmişe girmez); kilitli
+   * siparişte yazmaz. Tek mutate, tek geri alma adımı.
+   */
+  setLayerOptions: (windowId: string, layerId: string, patch: OptionsPatch) => void;
   /**
    * Pencereye, parçaya ya da ürüne not yazar (§3h). Normalizasyon BURADA
    * (`normalizeOptionalText`): boş ya da yalnız boşluk `null` olur, `""`

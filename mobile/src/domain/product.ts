@@ -1,6 +1,6 @@
 import { newId } from '../lib/id';
 import { formatMeasurement, totalWidth } from './measurement';
-import { defaultOptions, OPTION_LABELS } from './productOptions';
+import { defaultOptions, driveAllowsChain, OPTION_LABELS } from './productOptions';
 import { isMechanicalType, isPairFollowerPart, type PairPart, productTypeLabel } from './productTypes';
 import type {
   CurtainSide,
@@ -577,7 +577,15 @@ export function hasChain(type: ProductType): boolean {
  * her yer (ek, yerleşim, belge çizimi) bunu kullanır.
  */
 export function effectiveChainSide(layer: ProductLayer): CurtainSide | null {
-  return isMechanicalLayer(layer) && hasChain(layer.type) ? layer.chainSide : null;
+  return isMechanicalLayer(layer) && canHaveChain(layer) ? layer.chainSide : null;
+}
+
+/**
+ * Zincir yönü bu katmanda seçilebilir/okunur mu (J2, L4): zincirli mekanik tip VE çalışma şekli
+ * seçilmemiş ya da manuel. Motor, otomasyon, redüktörde zincir yok; panel çipleri de gizlenir.
+ */
+export function canHaveChain(layer: ProductLayer): boolean {
+  return isMechanicalLayer(layer) && hasChain(layer.type) && driveAllowsChain(layer);
 }
 
 /** Panel satırındaki salt okunur ölçü: "G × Y"; boş ölçü `?`. Tül, güneşlik ve rustiğin ölçüsü ayrı çipte, `null`. */
