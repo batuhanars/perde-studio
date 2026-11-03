@@ -140,6 +140,12 @@ export interface FonLayer extends LayerBase {
   id: string;
   type: 'fon';
   side: CurtainSide;
+  /**
+   * Fonun kökünün durduğu yer (Teslim Revize M6): `null` = pencere kenarı (sol fon sol kenara, sağ fon sağ kenara
+   * yaslı); dolu = aynı penceredeki bir duvar parçasının id'si ("Orta" fon): fon o duvarın ortasına yaslı, `left`
+   * sağa, `right` sola açılır. Duvar silinir ya da cama çevrilirse `null`a döner.
+   */
+  segmentId: string | null;
   width: Measurement;
   height: Measurement;
   pricing: Pricing;

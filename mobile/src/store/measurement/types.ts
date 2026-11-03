@@ -246,15 +246,16 @@ export interface MeasurementStore {
    */
   addTul: (windowId: string) => void;
   /**
-   * Pencereye fon ekler (§2a/3): her taraftan en fazla bir. Dolu tarafa
-   * çağrı sessizce yok sayılır, geçmişe girmez. Fon `null` ölçülerle doğar.
+   * Pencereye pencere kenarına yaslı fon ekler. Fon hep eklenebilir (Teslim Revize M6: aynı
+   * tarafa ikinci fon içe kaydırılarak çizilir). Fon `null` ölçülerle doğar.
    */
   addFon: (windowId: string, side: CurtainSide) => void;
   /**
-   * "Sol + Sağ" (Teslim G2): pencerede boş olan fon taraflarını (Sol, sonra Sağ)
-   * TEK eylemle ekler; tek geri alma adımı. İki taraf da doluysa yok sayılır.
+   * İki fonu TEK eylemle ekler; tek geri alma adımı. `segmentId` yoksa "Sol + Sağ" (Teslim G2, M6): iki kenar
+   * fonu, her zaman. `segmentId` bir İÇ DUVARSA (`innerWalls`) "Orta" (M6): `right` fon duvarın ortasına yaslı
+   * sola, `left` fon duvarın ortasına yaslı sağa açılır; iç duvar olmayan `segmentId` yok sayılır, geçmişe girmez.
    */
-  addFonPair: (windowId: string) => void;
+  addFonPair: (windowId: string, segmentId?: string) => void;
   /**
    * Pencereye güneşlik ekler (Fiyat contract F8): tül gibi ama pencere başına
    * sınır yok. Ölçüsüz doğar; önerilen miktar hesaplanabiliyorsa (pencere

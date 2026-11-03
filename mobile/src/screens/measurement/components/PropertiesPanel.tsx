@@ -230,7 +230,7 @@ export function PropertiesPanel() {
           onAddWallpaper={() => addWallpaper(selectedWindow.id)}
           onAddRustik={(ids) => addRustik(selectedWindow.id, ids)}
           onAddFon={(side) => addFon(selectedWindow.id, side)}
-          onAddFonPair={() => addFonPair(selectedWindow.id)}
+          onAddFonPair={(segmentId) => addFonPair(selectedWindow.id, segmentId)}
           onAddMechanical={(type) => addMechanical(selectedWindow.id, type)}
           onAddMechanicalToEmptyGlasses={(type) => addMechanicalToEmptyGlasses(selectedWindow.id, type)}
         />

@@ -103,7 +103,10 @@ export interface SketchLayer {
   type: ProductType;
   /** Yalnız fonda: hangi kenara yaslı. */
   side?: CurtainSide;
-  /** Yalnız mekanikte: bağlı olduğu cam parçasının id'si; `null` = camsız (gövdeye). */
+  /**
+   * Mekanikte: bağlı olduğu cam parçasının id'si; `null` = camsız (gövdeye). Fonda (M6): yaslandığı duvar
+   * parçasının id'si; `null` = pencere kenarı. Diğer tiplerde `null`.
+   */
   segmentId: string | null;
   /** Yalnız mekanikte: zincir yönü; `null` = seçilmemiş. */
   chainSide: CurtainSide | null;
@@ -325,7 +328,7 @@ function windowSketch(win: Window): WindowSketch {
       id: layer.id,
       type: layer.type,
       ...(layer.type === 'fon' ? { side: layer.side } : {}),
-      segmentId: mechanical ? layer.segmentId : null,
+      segmentId: mechanical || layer.type === 'fon' ? layer.segmentId : null,
       chainSide: effectiveChainSide(layer),
       included: isIncluded(layer),
       width: layer.width,

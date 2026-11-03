@@ -32,7 +32,7 @@ function pricing(quantity: number | null, unitPrice: number | null) {
 const tul = (id: string): ProductLayer => ({ id, type: 'tul', included: true, addons: [], options: { gather: null }, width: null, height: null, pricing: pricing(10, 100), note: null });
 const fon = (id: string): ProductLayer => ({
   id,
-  type: 'fon', included: true, addons: [], options: { color: null, gather: false, border: null, fringe: null, pompom: null },
+  type: 'fon', segmentId: null, included: true, addons: [], options: { color: null, gather: false, border: null, fringe: null, pompom: null },
   side: 'left',
   width: null,
   height: null,

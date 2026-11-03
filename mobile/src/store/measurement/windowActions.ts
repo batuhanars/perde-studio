@@ -1,5 +1,6 @@
 import {
   attachMechanicalsToFirstGlass,
+  detachFonsFromSegment,
   relocateMechanicals,
 } from '../../domain/product';
 import { createSegment, createWindow } from '../../domain/window';
@@ -132,9 +133,10 @@ export function createWindowActions({ set, mutate }: StoreContext): Pick<
               )
             );
             if (widthSegments === win.widthSegments) return win;
+            // Duvar cama dönünce ona yaslı fonlar pencere kenarına döner (M6/8).
             const productLayers =
               kind === 'glass'
-                ? attachMechanicalsToFirstGlass(widthSegments, win.productLayers)
+                ? attachMechanicalsToFirstGlass(widthSegments, detachFonsFromSegment(win.productLayers, segmentId))
                 : relocateMechanicals(win.widthSegments, win.productLayers, segmentId);
             return { ...win, widthSegments, productLayers };
           })
@@ -154,7 +156,12 @@ export function createWindowActions({ set, mutate }: StoreContext): Pick<
                 reindex(win.widthSegments.filter((segment) => segment.id !== segmentId))
               );
               if (widthSegments === win.widthSegments) return win;
-              return { ...win, widthSegments, productLayers: relocateMechanicals(win.widthSegments, win.productLayers, segmentId) };
+              // Silinen duvara yaslı fonlar pencere kenarına döner, silinmez (M6/8).
+              return {
+                ...win,
+                widthSegments,
+                productLayers: relocateMechanicals(win.widthSegments, detachFonsFromSegment(win.productLayers, segmentId), segmentId),
+              };
             }),
             windowId
           )

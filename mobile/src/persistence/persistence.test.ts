@@ -111,8 +111,8 @@ describe('satır <-> domain gidiş-dönüşü', () => {
   });
 
   it('fon: iki taraf; rustik ayrı ürün (B-d), zincir ve dahil değil kalıcı (B-f, B-g)', () => {
-    const left: ProductLayer = { id: 'p1', type: 'fon', included: true, addons: [], options: { color: null, gather: false, border: null, fringe: null, pompom: null }, pricing: emptyPricing(), side: 'left', width: 180, height: 255, note: 'dikkat' };
-    const right: ProductLayer = { id: 'p2', type: 'fon', included: true, addons: [], options: { color: null, gather: false, border: null, fringe: null, pompom: null }, pricing: emptyPricing(), side: 'right', width: null, height: null, note: null };
+    const left: ProductLayer = { id: 'p1', type: 'fon', segmentId: null, included: true, addons: [], options: { color: null, gather: false, border: null, fringe: null, pompom: null }, pricing: emptyPricing(), side: 'left', width: 180, height: 255, note: 'dikkat' };
+    const right: ProductLayer = { id: 'p2', type: 'fon', segmentId: null, included: true, addons: [], options: { color: null, gather: false, border: null, fringe: null, pompom: null }, pricing: emptyPricing(), side: 'right', width: null, height: null, note: null };
     const state = {
       ...CATALOG,
       customers: [makeCustomer()],
@@ -142,8 +142,8 @@ describe('satır <-> domain gidiş-dönüşü', () => {
   });
 
   it('rustik ataması kalıcı: gidiş-dönüş, başka rustike taşıma, ataması düşme ve rustik silme', () => {
-    const left: ProductLayer = { id: 'p1', type: 'fon', included: true, addons: [], options: { color: null, gather: false, border: null, fringe: null, pompom: null }, pricing: emptyPricing(), side: 'left', width: null, height: null, note: null };
-    const right: ProductLayer = { id: 'p2', type: 'fon', included: true, addons: [], options: { color: null, gather: false, border: null, fringe: null, pompom: null }, pricing: emptyPricing(), side: 'right', width: null, height: null, note: null };
+    const left: ProductLayer = { id: 'p1', type: 'fon', segmentId: null, included: true, addons: [], options: { color: null, gather: false, border: null, fringe: null, pompom: null }, pricing: emptyPricing(), side: 'left', width: null, height: null, note: null };
+    const right: ProductLayer = { id: 'p2', type: 'fon', segmentId: null, included: true, addons: [], options: { color: null, gather: false, border: null, fringe: null, pompom: null }, pricing: emptyPricing(), side: 'right', width: null, height: null, note: null };
     const rustikA: ProductLayer = { id: 'p3', type: 'rustik', included: true, addons: [], attachedLayerIds: ['p1', 'p2'], pricing: { ...emptyPricing(), unit: 'adet' }, width: 364, note: null };
     const rustikB: ProductLayer = { id: 'p4', type: 'rustik', included: true, addons: [], attachedLayerIds: [], pricing: { ...emptyPricing(), unit: 'mt' }, width: null, note: null };
     const stateOf = (layers: ProductLayer[]) => ({

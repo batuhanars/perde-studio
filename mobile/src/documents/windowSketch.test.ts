@@ -368,3 +368,59 @@ describe('fon renkleri tailwind token bagli (Teslim F1)', () => {
     expect(SKIA_COLORS.fonEdge).toBe(DOC_COLORS.fonEdge);
   });
 });
+
+describe('PDF çizimi katman detayları (Teslim Revize M)', () => {
+  const sketchWith = (layers: SketchLayer[]) => windowSketchSvg(sketch({ layers }));
+  const detailLayer = (type: SketchLayer['type'], segmentId: string | null, extra: Partial<SketchLayer> = {}): SketchLayer => ({
+    ...layer(type === 'tul_stor' ? 'stor' : (type as 'stor'), segmentId),
+    id: `${type}-${segmentId}-${extra.pairPart ?? ''}`,
+    type,
+    ...extra,
+  });
+
+  it('stor: çıta, lazer ve motor tuvaldeki renklerle', () => {
+    const svg = sketchWith([
+      detailLayer('stor', 'b', { options: { drive: { kind: 'motor', power: null, side: 'left' }, slatCount: 3, laser: true } }),
+    ]);
+    const group = svg.split('data-layer="stor"')[1] ?? '';
+    expect(group).toContain(`stroke="${DOC_COLORS.slat}"`);
+    expect(group).toContain(`stroke="${DOC_COLORS.laser}"`);
+    expect(group).toContain(`fill="${DOC_COLORS.motor}"`);
+  });
+
+  it('zincir: redüktör seçili jaluzide zincir çizilir, motorda çizilmez', () => {
+    const jaluzi = (kind: 'reducer' | 'motor') =>
+      detailLayer('jaluzi', 'b', { options: { material: 'wood', variant: null, drive: { kind, power: null, side: 'right' }, ribbon: true, zigil: null } });
+    expect(sketchWith([jaluzi('reducer')])).toContain('data-chain="jaluzi"');
+    expect(sketchWith([jaluzi('motor')])).not.toContain('data-chain=');
+    expect(sketchWith([jaluzi('reducer')])).toContain(`stroke="${DOC_COLORS.ribbon}"`);
+  });
+
+  it('tül stor: tül bölmesi açık dolgu ve dikey çizgi, stor bölmesi dolgusuz', () => {
+    const svg = sketchWith([
+      detailLayer('tul_stor', 'b', { pairId: 'p', pairPart: 'tul' }),
+      detailLayer('tul_stor', 'b', { pairId: 'p', pairPart: 'stor' }),
+    ]);
+    const groups = svg.split('data-layer="tul_stor"').slice(1);
+    expect(groups).toHaveLength(2);
+    expect(groups[0]).toContain(`fill="${DOC_COLORS.plainFill}"`);
+    expect(groups[1]).not.toContain(`fill="${DOC_COLORS.plainFill}"`);
+    expect(groups[1].split('</g>')[0]).not.toContain(`fill="${DOC_COLORS.storFill}"`);
+  });
+
+  it('fon: seçilen renk dolguda, saçak trim renginde; orta fon gövdeye kırpılır', () => {
+    const svg = sketchWith([
+      detailLayer('fon', 'c', { side: 'right', options: { color: '#6D1F2F', gather: true, border: null, fringe: 'left', pompom: null } }),
+    ]);
+    const group = svg.split('data-layer="fon"')[1] ?? '';
+    expect(group).toContain('fill="#6D1F2F"');
+    expect(group).toContain(`stroke="${DOC_COLORS.trim}"`);
+    expect(group).toContain('<ellipse');
+    expect(group).toContain('clip-path="url(#clip-fon-');
+  });
+
+  it('duvar kağıdı noktaları pattern renginde', () => {
+    const svg = sketchWith([detailLayer('duvar_kagidi', null)]);
+    expect(svg.split('data-layer="duvar_kagidi"')[1]).toContain(`fill="${DOC_COLORS.pattern}"`);
+  });
+});

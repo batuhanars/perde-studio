@@ -1,5 +1,4 @@
 import {
-  availableFonSides,
   createFon,
   createGuneslik,
   createMechanical,
@@ -13,6 +12,7 @@ import {
   isRustikAttachable,
   isMechanicalLayer,
   hasChain,
+  innerWalls,
   nextMechanicalSegmentId,
   pairGroupIds,
 } from '../../domain/product';
@@ -102,22 +102,25 @@ export function createProductActions({ set, mutate }: StoreContext): Pick<
         ),
       })),
 
+    // Fon hep eklenebilir (M6): aynı yere ikinci fon çizimde içe kaydırılır.
     addFon: (windowId, side) =>
       mutate((state) => ({
         orders: updateSelectedOrderRooms(state.orders, state.selectedOrderId, (rooms) =>
-          updateWindowProductLayers(rooms, windowId, (layers) =>
-            availableFonSides(layers).includes(side) ? [...layers, createFon(side)] : layers
-          )
+          updateWindowProductLayers(rooms, windowId, (layers) => [...layers, createFon(side)])
         ),
       })),
 
-    // "Sol + Sağ" (Teslim G2): boş olan tarafların fonu TEK mutate'te eklenir (tek geri alma adımı).
-    addFonPair: (windowId) =>
+    // Çift fon TEK mutate'te eklenir (tek geri alma adımı): "Sol + Sağ" (G2) ya da bir iç duvarda "Orta" (M6).
+    addFonPair: (windowId, segmentId) =>
       mutate((state) => ({
         orders: updateSelectedOrderRooms(state.orders, state.selectedOrderId, (rooms) =>
-          updateWindowProductLayers(rooms, windowId, (layers) => {
-            const sides = availableFonSides(layers);
-            return sides.length === 0 ? layers : [...layers, ...(['left', 'right'] as const).filter((side) => sides.includes(side)).map(createFon)];
+          updateWindow(rooms, windowId, (win) => {
+            if (segmentId === undefined) {
+              return { ...win, productLayers: [...win.productLayers, createFon('left'), createFon('right')] };
+            }
+            // Yalnız iç duvara: soldaki fon `right` (sola açılır), sağdaki `left` (sağa açılır).
+            if (!innerWalls(win.widthSegments).some((segment) => segment.id === segmentId)) return win;
+            return { ...win, productLayers: [...win.productLayers, createFon('right', segmentId), createFon('left', segmentId)] };
           })
         ),
       })),

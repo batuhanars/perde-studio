@@ -89,12 +89,19 @@ export function includedLayers(layers: readonly ProductLayer[]): ProductLayer[] 
 }
 
 /**
- * Henüz fon eklenmemiş taraflar (§2a/3): pencere başına her taraftan en fazla
- * bir fon. Boş dizi dönerse seçicide "Fon" pasif olur.
+ * Orta fonun yaslanabileceği iç duvarlar (Teslim Revize M6): ilk ve son parça DIŞINDAKİ `wall` parçalar, soldan sağa.
+ * Boş dizi = "Orta" düğmesi yok. Parça sırası değişince liste yeniden hesaplanır; kayıtlı bir fon duvarı izler, listeden
+ * düşmesi (duvar kenara geçti) fonu etkilemez, yeni eklemede listelenmez.
  */
-export function availableFonSides(layers: readonly ProductLayer[]): CurtainSide[] {
-  const taken = new Set(layers.filter((layer): layer is FonLayer => layer.type === 'fon').map((layer) => layer.side));
-  return (['left', 'right'] as const).filter((side) => !taken.has(side));
+export function innerWalls(segments: readonly WidthSegment[]): WidthSegment[] {
+  return segments.filter((segment, index) => segment.kind === 'wall' && index > 0 && index < segments.length - 1);
+}
+
+/** Duvar parçası silinince ya da cama dönünce ona yaslı fonlar pencere kenarına döner (M6/8); fon silinmez. Değişen yoksa AYNI dizi. */
+export function detachFonsFromSegment(layers: readonly ProductLayer[], segmentId: string): ProductLayer[] {
+  const bound = (layer: ProductLayer) => layer.type === 'fon' && layer.segmentId === segmentId;
+  if (!layers.some(bound)) return layers as ProductLayer[];
+  return layers.map((layer) => (layer.type === 'fon' && layer.segmentId === segmentId ? { ...layer, segmentId: null } : layer));
 }
 
 /** Yeni tül — ölçüler `null` (isteğe bağlı, §3g-4/1). */
@@ -163,12 +170,15 @@ export function effectiveTulHeight(
 interface FonPeerSource {
   type: string;
   side?: CurtainSide;
+  /** Fonun yaslandığı duvar (M6); yok ya da `null` = pencere kenarı. Eş yalnız aynı yerdeki fonlar arasındadır. */
+  segmentId?: string | null;
   width?: Measurement;
   height?: Measurement;
 }
 
-function fonPeer(layer: { side?: CurtainSide }, layers: readonly FonPeerSource[]): FonPeerSource | null {
-  const fons = layers.filter((candidate) => candidate.type === 'fon');
+function fonPeer(layer: { side?: CurtainSide; segmentId?: string | null }, layers: readonly FonPeerSource[]): FonPeerSource | null {
+  // Yalnız aynı yerdeki fonlar sayılır (M6/6): kenar fonları kendi aralarında, her duvarın fonları kendi aralarında.
+  const fons = layers.filter((candidate) => candidate.type === 'fon' && (candidate.segmentId ?? null) === (layer.segmentId ?? null));
   const lefts = fons.filter((candidate) => candidate.side === 'left');
   const rights = fons.filter((candidate) => candidate.side === 'right');
   if (fons.length !== 2 || lefts.length !== 1 || rights.length !== 1) return null;
@@ -181,21 +191,22 @@ function fonPeer(layer: { side?: CurtainSide }, layers: readonly FonPeerSource[]
  * kalır, ön değer her seferinde hesaplanır. `layers` fonun içinde bulunduğu pencerenin
  * katmanları.
  */
-export function effectiveFonWidth(layer: { side?: CurtainSide; width: Measurement }, layers: readonly FonPeerSource[]): Measurement {
+export function effectiveFonWidth(layer: { side?: CurtainSide; segmentId?: string | null; width: Measurement }, layers: readonly FonPeerSource[]): Measurement {
   return layer.width ?? fonPeer(layer, layers)?.width ?? null;
 }
 
 /** Fonun geçerli yüksekliği (G3): `effectiveFonWidth` ile aynı kural, eksenler bağımsız. */
-export function effectiveFonHeight(layer: { side?: CurtainSide; height: Measurement }, layers: readonly FonPeerSource[]): Measurement {
+export function effectiveFonHeight(layer: { side?: CurtainSide; segmentId?: string | null; height: Measurement }, layers: readonly FonPeerSource[]): Measurement {
   return layer.height ?? fonPeer(layer, layers)?.height ?? null;
 }
 
-/** Yeni fon: ölçüleri `null` (F0-6). */
-export function createFon(side: CurtainSide): FonLayer {
+/** Yeni fon: ölçüleri `null` (F0-6). `segmentId` verilmezse pencere kenarına (M6). */
+export function createFon(side: CurtainSide, segmentId: string | null = null): FonLayer {
   return {
     id: newId(),
     type: 'fon',
     side,
+    segmentId,
     width: null,
     height: null,
     pricing: emptyPricing(),
@@ -441,6 +452,43 @@ export function createMechanicalPair(type: 'tul_stor' | 'plise', segmentId: stri
 }
 
 /**
+ * Fon etiketleri (M6/7), katman kimliğine göre. Kenar fonları "Sol Fon" / "Sağ Fon"; aynı etiket birden çoksa
+ * numaralanır ("Sol Fon 1", "Sol Fon 2"). Orta fonlar: `right` fon duvarın soluna açıldığı için "Orta Fon · Sol",
+ * `left` fon "Orta Fon · Sağ"; birden çok duvarda fon varsa duvar sırası ("Orta 2 Fon · Sol"), tek duvarda tekrar varsa
+ * tekrar sırası, aynı duvarda aynı taraf tekrar ederse sonuna sıra eklenir.
+ */
+function fonLabelsById(layers: readonly ProductLayer[]): Map<string, string> {
+  const fons = layers.filter((layer): layer is FonLayer => layer.type === 'fon');
+  const labels = new Map<string, string>();
+
+  const edge = fons.filter((fon) => fon.segmentId === null);
+  const edgeBase = (fon: FonLayer) => (fon.side === 'left' ? 'Sol Fon' : 'Sağ Fon');
+  const edgeSeen: Record<string, number> = {};
+  for (const fon of edge) {
+    const base = edgeBase(fon);
+    const total = edge.filter((other) => edgeBase(other) === base).length;
+    edgeSeen[base] = (edgeSeen[base] ?? 0) + 1;
+    labels.set(fon.id, total > 1 ? `${base} ${edgeSeen[base]}` : base);
+  }
+
+  const middle = fons.filter((fon) => fon.segmentId !== null);
+  const walls = [...new Set(middle.map((fon) => fon.segmentId))];
+  const groupKey = (fon: FonLayer) => `${fon.segmentId}|${fon.side}`;
+  const groupSeen: Record<string, number> = {};
+  const hasRepeat = middle.some((fon) => middle.filter((other) => groupKey(other) === groupKey(fon)).length > 1);
+  for (const fon of middle) {
+    const key = groupKey(fon);
+    const groupTotal = middle.filter((other) => groupKey(other) === key).length;
+    groupSeen[key] = (groupSeen[key] ?? 0) + 1;
+    const side = fon.side === 'right' ? 'Sol' : 'Sağ';
+    const number = walls.length > 1 ? walls.indexOf(fon.segmentId) + 1 : hasRepeat ? groupSeen[key] : null;
+    const base = number === null ? `Orta Fon · ${side}` : `Orta ${number} Fon · ${side}`;
+    labels.set(fon.id, walls.length > 1 && groupTotal > 1 ? `${base} ${groupSeen[key]}` : base);
+  }
+  return labels;
+}
+
+/**
  * Katmanların panel etiketleri, `layers` ile aynı sırada (§3f): "Tül",
  * "Sol Fon" / "Sağ Fon", "Stor 1", "Jaluzi 1", "Plise 1". Mekanik
  * numaralar aynı tipin KENDİ içindeki sırasıdır (`Stor 1, Jaluzi 1, Stor 2`).
@@ -455,8 +503,9 @@ export function productLayerLabels(layers: readonly ProductLayer[]): string[] {
   const guneslikTotal = layers.filter((layer) => layer.type === 'guneslik').length;
   const tulTotal = layers.filter((layer) => layer.type === 'tul').length;
   const wallpaperTotal = layers.filter((layer) => layer.type === 'duvar_kagidi').length;
+  const fonLabels = fonLabelsById(layers);
   const labels = layers.map((layer) => {
-    if (layer.type === 'fon') return layer.side === 'left' ? 'Sol Fon' : 'Sağ Fon';
+    if (layer.type === 'fon') return fonLabels.get(layer.id) ?? '';
     if (layer.type === 'rustik') return ''; // ikinci geçişte doldurulur (atandığı perdelerin etiketleri)
     if (layer.type === 'guneslik' && guneslikTotal === 1) return 'Güneşlik';
     if (layer.type === 'tul' && tulTotal === 1) return 'Tül';

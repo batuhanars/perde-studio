@@ -47,7 +47,7 @@ const SEGMENTS = [segment('a', 'wall'), segment('b', 'glass'), segment('c', 'gla
 const TUL: ProductLayer = { id: 'tul', type: 'tul', included: true, addons: [], options: { gather: null }, pricing: emptyPricing(), width: null, height: null, note: null };
 
 function fon(id: string, side: FonLayer['side'], width: FonLayer['width'] = null): FonLayer {
-  return { id, type: 'fon', included: true, addons: [], options: { color: null, gather: false, border: null, fringe: null, pompom: null }, pricing: emptyPricing(), side, width, height: null, note: null };
+  return { id, type: 'fon', segmentId: null, included: true, addons: [], options: { color: null, gather: false, border: null, fringe: null, pompom: null }, pricing: emptyPricing(), side, width, height: null, note: null };
 }
 
 function mechanical(id: string, type: MechanicalLayer['type'], segmentId: string | null = null): MechanicalLayer {

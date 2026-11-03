@@ -116,6 +116,8 @@ export const RUSTIK_ROW_GAP_DIAMETERS = 2;
  */
 export const FON_UNKNOWN_WIDTH_RATIO = 0.25;
 export const FON_MAX_WIDTH_RATIO = 0.5;
+/** Aynı yerdeki (aynı taraf, aynı duvar) fonlarda k. fon içe doğru `k × bu` dp kaydırılır (Teslim Revize M6/5). */
+export const FON_STACK_OFFSET_DP = 10;
 
 export function fonPanelWidthRatio(fonWidth: Measurement, total: Measurement): number {
   if (fonWidth === null || total === null || total <= 0) return FON_UNKNOWN_WIDTH_RATIO;
@@ -643,7 +645,16 @@ export function productLayerPlacements(
       });
     } else if (layer.type === 'fon') {
       const width = bodyWidth * fonPanelWidthRatio(effectiveFonWidth(layer, layers), total);
-      const x = layer.side === 'left' ? body.left : body.right - width;
+      // Kök (M6/4): duvara yaslı fonda o duvar parçasının ÇİZİLEN orta x'i, yoksa gövde kenarı. Aynı yerdeki
+      // k. fon içe doğru `k × 10 dp` kayar (sıra `productLayers` sırası). Gövdeyi aşan kısım çizicide kırpılır.
+      const wallIndex = layer.segmentId === null ? -1 : segments.findIndex((segment) => segment.id === layer.segmentId);
+      const wallRange = wallIndex === -1 ? undefined : segmentRanges[wallIndex];
+      const root = wallRange !== undefined ? wallRange.left + wallRange.width / 2 : layer.side === 'left' ? body.left : body.right;
+      const rank = layers.filter(
+        (other, otherIndex) => other.type === 'fon' && other.side === layer.side && (other.segmentId ?? null) === (layer.segmentId ?? null) && otherIndex < layers.indexOf(layer)
+      ).length;
+      const shift = rank * FON_STACK_OFFSET_DP;
+      const x = layer.side === 'left' ? root + shift : root - width - shift;
       // "FON" tül şeridinde, tül etiketiyle aynı hizada (§3i-E3/3).
       const labelTop = tulLabelTop(body, rows.length);
       const labelSpan = fonLabelSpan({ x, y: body.top, width, height: bodyHeight, side: layer.side }, labelTop);
@@ -717,7 +728,7 @@ export function productLayerPlacements(
     }
   }
 
-  placeRustiks(layers, rustiks, [...guneslikler, ...tuls, ...fons]);
+  placeRustiks(layers, rustiks, [...guneslikler, ...tuls, ...fons], body);
   return [...wallpapers, ...guneslikler, ...tuls, ...mechanicals, ...fons, ...rustiks];
 }
 
@@ -728,15 +739,16 @@ export function productLayerPlacements(
  * aşağı iner. Ataması boş rustik gövdenin üst iki köşesinde kalır, çizgisiz, çakışmaya katılmaz.
  * `rustiks` yerinde güncellenir.
  */
-function placeRustiks(layers: readonly ProductLayer[], rustiks: LayerPlacement[], attachable: readonly LayerPlacement[]): void {
+function placeRustiks(layers: readonly ProductLayer[], rustiks: LayerPlacement[], attachable: readonly LayerPlacement[], body: BodyRect): void {
   const taken: { row: number; left: number; right: number }[] = [];
   for (const placement of rustiks) {
     const layer = layers.find((candidate) => candidate.id === placement.id);
     if (layer === undefined || layer.type !== 'rustik') continue;
     const attached = attachable.filter((candidate) => (layer.attachedLayerIds ?? []).includes(candidate.id));
     if (attached.length === 0) continue;
-    const left = Math.min(...attached.map((candidate) => candidate.x));
-    const right = Math.max(...attached.map((candidate) => candidate.x + candidate.width));
+    // Gövdeyi aşan fon (orta fon, kaydırılmış fon) kırpılarak çizilir; rustik ucu çizilen alandan alınır (M6/9).
+    const left = Math.max(Math.min(...attached.map((candidate) => candidate.x)), body.left);
+    const right = Math.min(Math.max(...attached.map((candidate) => candidate.x + candidate.width)), body.right);
     let row = attached.some((candidate) => candidate.type === 'fon') ? 0 : 1;
     while (taken.some((other) => other.row === row && other.left < right && left < other.right)) row += 1;
     taken.push({ row, left, right });

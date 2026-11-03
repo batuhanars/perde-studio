@@ -110,7 +110,13 @@ function ChainView({ placement, body }: { placement: LayerPlacement; body: Pick<
  * §3g-2/4); fon taralı ve aşağı doğru incelir (§3g-2/2, `fonOutline`).
  */
 function PanelShape({ placement, body }: { placement: LayerPlacement; body: BodyRect }) {
-  return placement.type === 'fon' ? <FonShape placement={placement} body={body} /> : <TulShape placement={placement} body={body} />;
+  if (placement.type !== 'fon') return <TulShape placement={placement} body={body} />;
+  // Orta ve kaydırılmış fon gövdeyi aşabilir (M6/4): aşan kısım kırpılır.
+  return (
+    <Group clip={{ x: body.left, y: body.top, width: body.right - body.left, height: body.bottom - body.top }}>
+      <FonShape placement={placement} body={body} />
+    </Group>
+  );
 }
 
 /** Duvar kağıdı (Teslim Revize L2): düz panel, en altta; renk duvar dolgusu (yeni renk yok), dahil olmayanda kesikli kenar. */

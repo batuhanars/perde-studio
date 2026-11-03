@@ -3,7 +3,7 @@ import { Modal, Pressable, ScrollView, useWindowDimensions, View } from 'react-n
 
 import { AppText } from '../../../components/ui/AppText';
 import { MaterialIcons } from '../../../components/ui/Icon';
-import { availableFonSides, emptyGlassIds } from '../../../domain/product';
+import { emptyGlassIds, innerWalls } from '../../../domain/product';
 import { MECHANICAL_TYPES, PRODUCT_GROUPS, PRODUCT_TYPES } from '../../../domain/productTypes';
 import type { CurtainSide, MechanicalProductType, ProductType, Window } from '../../../domain/types';
 import { clampWidth, LAYOUT, TOUCH } from '../../../theme/layout';
@@ -22,8 +22,8 @@ interface ProductPickerProps {
   /** "Rustik · Perdeler" adımından (H2/4): seçilen tül/fon idleriyle tek eylem. */
   onAddRustik: (attachedLayerIds: string[]) => void;
   onAddFon: (side: CurtainSide) => void;
-  /** "Sol + Sağ" (Teslim G2): iki fon tek eylemle. */
-  onAddFonPair: () => void;
+  /** "Sol + Sağ" (Teslim G2) ya da bir iç duvarda "Orta" (M6): iki fon tek eylemle. */
+  onAddFonPair: (segmentId?: string) => void;
   onAddMechanical: (type: MechanicalProductType) => void;
   /** "Boş camların hepsine" açıkken (§3j/3): o türden mekaniği olmayan her cama birer mekanik. */
   onAddMechanicalToEmptyGlasses: (type: MechanicalProductType) => void;
@@ -41,12 +41,12 @@ const SIDE_LABELS: Record<CurtainSide, string> = { left: 'Sol', right: 'Sağ' };
  * | Tül | Pencere başına sınır yok, her seferinde eklenir (B-b). |
  * | Rustik | Önce "Rustik · Perdeler": penceredeki tül/fonlardan çoklu seçim; seçim zorunlu değil, Ekle hep etkin, rustik hep açık (Teslim J3). |
  * | Güneşlik | Pencere başına sınır yok, doğrudan eklenir (Fiyat contract F8). |
- * | Fon | Önce Sol / Sağ / Sol + Sağ sorulur (ikisi birden yalnız iki taraf da boşken). Dolu taraf pasif, iki taraf da doluysa "Fon" pasif. |
+ * | Fon | Önce Sol / Sağ / Sol + Sağ, iç duvar varsa Orta (birden çoksa Orta 1, Orta 2 ...) sorulur; hepsi her zaman etkin (M6). |
  * | Duvar kağıdı | Pencere başına sınır yok, doğrudan eklenir (L2). |
  * | Mekanikler | Doğrudan sona eklenir; Tül Stor iki bölmeli (tül + stor) çift doğar (L3). |
  *
- * Pasiflik yalnız arayüzün kolaylığı: kural store'da da korunuyor (dolu
- * tarafa çağrı sessizce yok sayılır; rustikte başka rustikteki perde düşer). Ekleme sonrası
+ * Pasiflik yalnız arayüzün kolaylığı: kural store'da da korunuyor (rustikte başka rustikteki perde
+ * düşer; iç duvar olmayan "Orta" yok sayılır). Ekleme sonrası
  * pencere kapanır; tasarımın kumaş/miktar/fiyat adımları Faz 0 dışı.
  */
 export function ProductPicker({
@@ -68,7 +68,7 @@ export function ProductPicker({
   const [choosingRustik, setChoosingRustik] = useState(false);
   const [allEmptyGlasses, setAllEmptyGlasses] = useState(false);
 
-  const fonSides = availableFonSides(win.productLayers);
+  const middleWalls = innerWalls(win.widthSegments);
   // Anahtar yalnız 2+ camda görünür (§3j/3); hiçbir tür için boş cam yoksa pasif.
   const showBulkSwitch = countGlasses(win.widthSegments) >= 2;
   const bulkAvailable = MECHANICAL_TYPES.some((type) => emptyGlassIds(win.widthSegments, win.productLayers, type).length > 0);
@@ -84,7 +84,7 @@ export function ProductPicker({
   function isDisabled(type: ProductType): boolean {
     if (type === 'tul') return false; // pencere başına sınır yok (B-b)
     if (type === 'rustik') return false; // Teslim J3: rustik hep açık, atamasız da eklenir
-    if (type === 'fon') return fonSides.length === 0;
+    if (type === 'fon') return false; // fon hep eklenebilir (M6)
     if (type === 'guneslik') return false; // pencere başına sınır yok (F8)
     if (type === 'duvar_kagidi') return false; // pencere başına sınır yok (L2)
     if (bulkOn && isMechanicalType(type)) return emptyGlassIds(win.widthSegments, win.productLayers, type).length === 0;
@@ -111,14 +111,12 @@ export function ProductPicker({
   }
 
   function handleSidePress(side: CurtainSide) {
-    if (!fonSides.includes(side)) return;
     onAddFon(side);
     handleClose();
   }
 
-  function handlePairPress() {
-    if (fonSides.length < 2) return;
-    onAddFonPair();
+  function handlePairPress(segmentId?: string) {
+    onAddFonPair(segmentId);
     handleClose();
   }
 
@@ -168,14 +166,18 @@ export function ProductPicker({
             {choosingFonSide ? (
               <View className="flex-row flex-wrap gap-3">
                 {(['left', 'right'] as const).map((side) => (
+                  <ChoiceButton key={side} label={SIDE_LABELS[side]} disabled={false} onPress={() => handleSidePress(side)} />
+                ))}
+                <ChoiceButton label="Sol + Sağ" disabled={false} onPress={() => handlePairPress()} />
+                {/* Orta (M6): ilk ve son parça dışındaki duvarlar; biri varsa "Orta", birden çoksa "Orta 1", "Orta 2" ... */}
+                {middleWalls.map((wall, index) => (
                   <ChoiceButton
-                    key={side}
-                    label={SIDE_LABELS[side]}
-                    disabled={!fonSides.includes(side)}
-                    onPress={() => handleSidePress(side)}
+                    key={wall.id}
+                    label={middleWalls.length === 1 ? 'Orta' : `Orta ${index + 1}`}
+                    disabled={false}
+                    onPress={() => handlePairPress(wall.id)}
                   />
                 ))}
-                <ChoiceButton label="Sol + Sağ" disabled={fonSides.length < 2} onPress={handlePairPress} />
               </View>
             ) : (
               PRODUCT_GROUPS.map(({ group, label }) => (

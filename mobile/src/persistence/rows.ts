@@ -456,7 +456,8 @@ export function layerToRow(layer: ProductLayer, windowId: string, sortIndex: num
     case 'duvar_kagidi':
       return { ...base, side: null, segment_id: null, chain_side: null, ...noPair };
     case 'fon':
-      return { ...base, side: layer.side, segment_id: null, chain_side: null, ...noPair };
+      // Fonun duvarı (M6): `NULL` = pencere kenarı.
+      return { ...base, side: layer.side, segment_id: layer.segmentId, chain_side: null, ...noPair };
     default:
       return {
         ...base,
@@ -646,6 +647,7 @@ export function rowToLayer(
         ...common,
         type: 'fon',
         side: row.side as CurtainSide,
+        segmentId: row.segment_id,
         width: row.width,
         height: row.height,
         options: parseProductOptions('fon', row.options),

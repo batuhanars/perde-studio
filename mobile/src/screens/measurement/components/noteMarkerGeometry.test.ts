@@ -17,7 +17,7 @@ const RANGES: SegmentRange[] = [
 
 const TUL: ProductLayer = { id: 'tul', type: 'tul', included: true, addons: [], options: { gather: null }, pricing: emptyPricing(), width: null, height: null, note: null };
 const fon = (side: FonLayer['side'], _rustik = false): FonLayer => ({
-  id: `fon-${side}`, type: 'fon', included: true, addons: [], options: { color: null, gather: false, border: null, fringe: null, pompom: null }, pricing: emptyPricing(), side, width: null, height: null, note: null,
+  id: `fon-${side}`, type: 'fon', segmentId: null, included: true, addons: [], options: { color: null, gather: false, border: null, fringe: null, pompom: null }, pricing: emptyPricing(), side, width: null, height: null, note: null,
 });
 const mech = (id: string, type: MechanicalLayer['type']): MechanicalLayer => ({ ...createMechanical(type), id });
 

@@ -910,7 +910,7 @@ describe('measurementStore', () => {
     expect(productLayerLabels(rest)).toEqual(['Tül']);
   });
 
-  it('addFon: her taraftan bir; dolu tarafa çağrı yok sayılır, geçmişe girmez', () => {
+  it('addFon (M6): fon hep eklenebilir, aynı tarafa ikinci fon da; kenara yaslı (segmentId null), her biri ayrı geri alma adımı', () => {
     const { addRoom, addWindow, addFon } = useMeasurementStore.getState();
 
     const roomId = addRoom()!;
@@ -919,16 +919,16 @@ describe('measurementStore', () => {
 
     addFon(winId, 'left');
     const depth = useMeasurementStore.getState().historyByRoom[roomId].past.length;
-    addFon(winId, 'left'); // dolu
-    expect(useMeasurementStore.getState().historyByRoom[roomId].past.length).toBe(depth);
+    addFon(winId, 'left'); // aynı tarafa ikinci fon
+    expect(useMeasurementStore.getState().historyByRoom[roomId].past.length).toBe(depth + 1);
 
     addFon(winId, 'right');
     const fons = useMeasurementStore.getState().rooms[0].windows[0].productLayers.filter((layer) => layer.type === 'fon');
-    expect(fons).toHaveLength(2);
-    expect(fons[0]).toMatchObject({ side: 'left', width: null, height: null });
+    expect(fons).toHaveLength(3);
+    expect(fons[0]).toMatchObject({ side: 'left', segmentId: null, width: null, height: null });
   });
 
-  it('addFonPair (G2): Sol + Sağ tek geri alma adımıyla eklenir; dolu taraf varsa yalnız boş taraf; ikisi doluysa yok sayılır', () => {
+  it('addFonPair (G2, M6): Sol + Sağ tek geri alma adımıyla eklenir; fon varken de her zaman iki yeni fon', () => {
     const { addRoom, addWindow, addFonPair, addFon, undo } = useMeasurementStore.getState();
 
     const roomId = addRoom()!;
@@ -942,15 +942,17 @@ describe('measurementStore', () => {
     expect(layers().map((layer) => (layer.type === 'fon' ? layer.side : layer.type))).toEqual(['left', 'right']);
     expect(depth()).toBe(before + 1);
 
-    addFonPair(winId); // ikisi dolu
-    expect(depth()).toBe(before + 1);
+    addFonPair(winId); // ikisi dolu olsa da eklenir
+    expect(depth()).toBe(before + 2);
+    expect(layers()).toHaveLength(4);
 
+    undo();
     undo();
     expect(layers()).toHaveLength(0);
 
     addFon(winId, 'left');
     addFonPair(winId);
-    expect(layers().map((layer) => (layer.type === 'fon' ? layer.side : layer.type))).toEqual(['left', 'right']);
+    expect(layers().map((layer) => (layer.type === 'fon' ? layer.side : layer.type))).toEqual(['left', 'left', 'right']);
   });
 
   it('addMechanical sona eklenir, eklenme sırası korunur', () => {

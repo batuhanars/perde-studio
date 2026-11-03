@@ -135,14 +135,20 @@ export function layerShapeSvg(placement: LayerPlacement, frame: LayerSvgFrame): 
     const folds = fonFoldLines(placement)
       .map((f) => `M${P(f.from)}Q${P(f.control)} ${P(f.to)}`)
       .join('');
+    // Orta ve kaydırılmış fon gövdeyi aşabilir (M6/4): aşan kısım kırpılır.
+    const fonClipId = `clip-fon-${placement.id}`;
+    const clip = `<clipPath id="${fonClipId}"><rect x="${X(frame.body.left)}" y="${Y(frame.body.top)}" width="${L(frame.body.right - frame.body.left)}" height="${L(frame.body.bottom - frame.body.top)}"/></clipPath>`;
     return layerGroup(
       placement,
-      `<g opacity="${FON_OPACITY}">` +
+      clip +
+        `<g clip-path="url(#${fonClipId})">` +
+        `<g opacity="${FON_OPACITY}">` +
         `<path d="${outline}" fill="${fonFillOverride(placement) ?? DOC_COLORS.fonFill}"/>` +
         `<path d="${folds}" fill="none" stroke="${DOC_COLORS.fonEdge}" stroke-opacity="${FON_FOLD_OPACITY}" stroke-width="${L(edge)}"/>` +
         `<path d="${outline}" fill="none" stroke="${DOC_COLORS.fonEdge}" stroke-width="${L(FON_EDGE_STROKE_DP)}"${dash}/>` +
         `</g>` +
-        details
+        details +
+        `</g>`
     );
   }
 

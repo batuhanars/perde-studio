@@ -56,7 +56,7 @@ const tul = (id: string, quantity: number | null, unitPrice: number | null): Pro
 });
 const fon = (id: string, hasRustik: boolean, width: number | null): ProductLayer => ({
   id,
-  type: 'fon', included: true, addons: [], options: { color: null, gather: false, border: null, fringe: null, pompom: null },
+  type: 'fon', segmentId: null, included: true, addons: [], options: { color: null, gather: false, border: null, fringe: null, pompom: null },
   side: 'left',
   width,
   height: null,

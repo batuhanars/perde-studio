@@ -1,5 +1,8 @@
 import {
-  availableFonSides,
+  detachFonsFromSegment,
+  effectiveFonHeight,
+  effectiveFonWidth,
+  innerWalls,
   chainSuffix,
   drawnChainSide,
   effectiveChainSide,
@@ -96,18 +99,70 @@ describe('effectiveWidth (§3g-4/1)', () => {
   });
 });
 
-describe('availableFonSides (§2a/3)', () => {
-  it('fon yoksa iki taraf da açık', () => {
-    expect(availableFonSides([createTul()])).toEqual(['left', 'right']);
+describe('innerWalls (Teslim Revize M6)', () => {
+  const seg = (id: string, kind: SegmentKind): WidthSegment => ({ id, sortIndex: 0, kind, width: 100, note: null });
+
+  it('ilk ve son parça dışındaki duvarlar, soldan sağa; cam sayılmaz', () => {
+    expect(innerWalls([seg('a', 'wall'), seg('b', 'glass'), seg('c', 'wall'), seg('d', 'glass'), seg('e', 'wall'), seg('f', 'glass')]).map((s) => s.id)).toEqual(['c', 'e']);
+    expect(innerWalls([seg('a', 'wall'), seg('b', 'glass'), seg('c', 'wall'), seg('d', 'glass'), seg('e', 'wall')]).map((s) => s.id)).toEqual(['c']);
   });
 
-  it('dolu taraf listeden düşer', () => {
-    expect(availableFonSides([createFon('left')])).toEqual(['right']);
-    expect(availableFonSides([createFon('right')])).toEqual(['left']);
+  it('iç duvar yoksa boş (Orta düğmesi yok): D-C-D, tek parça, boş liste', () => {
+    expect(innerWalls([seg('a', 'wall'), seg('b', 'glass'), seg('c', 'wall')])).toEqual([]);
+    expect(innerWalls([seg('a', 'wall')])).toEqual([]);
+    expect(innerWalls([])).toEqual([]);
+    expect(innerWalls([seg('a', 'glass'), seg('b', 'glass'), seg('c', 'glass')])).toEqual([]);
+  });
+});
+
+describe('fon etiketleri ve eş fon (Teslim Revize M6)', () => {
+  it('kenar fonları: tek ise Sol Fon / Sağ Fon; aynı etiket birden çoksa numaralı', () => {
+    expect(productLayerLabels([createFon('left'), createFon('right')])).toEqual(['Sol Fon', 'Sağ Fon']);
+    expect(productLayerLabels([createFon('left'), createFon('left'), createFon('right')])).toEqual(['Sol Fon 1', 'Sol Fon 2', 'Sağ Fon']);
   });
 
-  it('iki taraf da doluysa boş — "Fon" pasif olur', () => {
-    expect(availableFonSides([createFon('left'), createFon('right')])).toEqual([]);
+  it('orta fon: right = Orta Fon · Sol, left = Orta Fon · Sağ', () => {
+    expect(productLayerLabels([createFon('right', 'w1'), createFon('left', 'w1')])).toEqual(['Orta Fon · Sol', 'Orta Fon · Sağ']);
+    expect(productLayerLabels([createFon('left'), createFon('right', 'w1'), createFon('left', 'w1')])).toEqual(['Sol Fon', 'Orta Fon · Sol', 'Orta Fon · Sağ']);
+  });
+
+  it('birden çok duvarda numara duvar sırasıyla; tek duvarda tekrar varsa tekrar sırasıyla', () => {
+    expect(productLayerLabels([createFon('right', 'w1'), createFon('left', 'w1'), createFon('right', 'w2'), createFon('left', 'w2')])).toEqual([
+      'Orta 1 Fon · Sol',
+      'Orta 1 Fon · Sağ',
+      'Orta 2 Fon · Sol',
+      'Orta 2 Fon · Sağ',
+    ]);
+    expect(productLayerLabels([createFon('right', 'w1'), createFon('left', 'w1'), createFon('right', 'w1'), createFon('left', 'w1')])).toEqual([
+      'Orta 1 Fon · Sol',
+      'Orta 1 Fon · Sağ',
+      'Orta 2 Fon · Sol',
+      'Orta 2 Fon · Sağ',
+    ]);
+  });
+
+  it('eş fon yalnız aynı yerdeki fonlar arasında: orta çift birbirinin eşi, kenar fonlarını etkilemez', () => {
+    const edge = { ...createFon('left'), width: 100, height: 250 };
+    const midRight = createFon('right', 'w1');
+    const midLeft = { ...createFon('left', 'w1'), width: 60, height: 240 };
+    const layers = [edge, midRight, midLeft];
+    expect(effectiveFonWidth(midRight, layers)).toBe(60);
+    expect(effectiveFonHeight(midRight, layers)).toBe(240);
+    // Kenarda tek sol fon var, sağ yok: eşi yok; orta fonun ölçüsünden almaz.
+    expect(effectiveFonWidth(createFon('right'), layers)).toBeNull();
+    // Aynı yerde iki sol fon varsa eş yok.
+    const twoLeft = [midLeft, { ...createFon('left', 'w1'), width: 70 }, midRight];
+    expect(effectiveFonWidth(midRight, twoLeft)).toBeNull();
+  });
+
+  it('detachFonsFromSegment: o duvara yaslı fonlar kenara döner, diğerleri aynı kalır, değişmezse aynı dizi', () => {
+    const a = createFon('right', 'w1');
+    const b = createFon('left', 'w2');
+    const layers = [a, b, createTul()];
+    const next = detachFonsFromSegment(layers, 'w1');
+    expect(next.map((l) => (l.type === 'fon' ? l.segmentId : 'x'))).toEqual([null, 'w2', 'x']);
+    expect(next[1]).toBe(b);
+    expect(detachFonsFromSegment(layers, 'yok')).toBe(layers);
   });
 });
 

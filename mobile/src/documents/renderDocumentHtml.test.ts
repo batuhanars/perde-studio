@@ -152,7 +152,7 @@ describe('renderDocumentHtml', () => {
   it('eksik ölçü kehribar kutuda, notlar yok', () => {
     const fon: ProductLayer = {
       id: 'l2',
-      type: 'fon', included: true, addons: [], options: { color: null, gather: false, border: null, fringe: null, pompom: null },
+      type: 'fon', segmentId: null, included: true, addons: [], options: { color: null, gather: false, border: null, fringe: null, pompom: null },
       side: 'right',
       width: null,
       height: null,
