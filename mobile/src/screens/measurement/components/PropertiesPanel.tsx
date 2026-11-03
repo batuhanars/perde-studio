@@ -14,6 +14,7 @@ import { ProductPicker } from './ProductPicker';
 import { ProductsSection } from './ProductsSection';
 import { RustikAttachmentsPicker } from './RustikAttachmentsPicker';
 import { PricingModal } from './PricingModal';
+import { ProductOptionsModal } from './ProductOptionsModal';
 import { PropertiesPanelHeader } from './PropertiesPanelHeader';
 import { WidthSegmentsSection } from './WidthSegmentsSection';
 
@@ -66,6 +67,8 @@ export function PropertiesPanel() {
   const [pickerOpen, setPickerOpen] = useState(false);
   // "Kumaş ve Fiyat" penceresi (§5e): hangi katman; geçici UI durumu.
   const [pricingLayerId, setPricingLayerId] = useState<string | null>(null);
+  // "Seçenekler" penceresi (L5): hangi katman; geçici UI durumu.
+  const [optionsLayerId, setOptionsLayerId] = useState<string | null>(null);
   // Rustiğin "Perdeler" penceresi (H2/5): hangi rustik; geçici UI durumu.
   const [attachmentsLayerId, setAttachmentsLayerId] = useState<string | null>(null);
   // "Camı Değiştir" penceresi (§3i-E2): hangi pencerenin hangi mekaniği; geçici UI durumu.
@@ -119,6 +122,8 @@ export function PropertiesPanel() {
   const glassPickerCandidate = glassPickerIndex === -1 ? null : selectedWindow.productLayers[glassPickerIndex];
   const glassPickerLayer = glassPickerCandidate && isMechanicalLayer(glassPickerCandidate) ? glassPickerCandidate : null;
   const glassPickerLabel = glassPickerIndex === -1 ? '' : productLayerLabels(selectedWindow.productLayers)[glassPickerIndex];
+  const optionsIndex = selectedWindow.productLayers.findIndex((layer) => layer.id === optionsLayerId);
+  const optionsLayerLabel = optionsIndex === -1 ? '' : productLayerLabels(selectedWindow.productLayers)[optionsIndex];
   const pricingIndex = selectedWindow.productLayers.findIndex((layer) => layer.id === pricingLayerId);
   const pricingLayerLabel = pricingIndex === -1 ? '' : productLayerLabels(selectedWindow.productLayers)[pricingIndex];
   const choice = sectionChoices[windowId];
@@ -187,6 +192,7 @@ export function PropertiesPanel() {
           onSetChainSide={(layerId, side) => setLayerChainSide(selectedWindow.id, layerId, side)}
           onOpenPricing={setPricingLayerId}
           onEditAttachments={setAttachmentsLayerId}
+          onOpenOptions={setOptionsLayerId}
         />
         </View>
 
@@ -196,6 +202,13 @@ export function PropertiesPanel() {
           layerLabel={pricingLayerLabel}
           roomName={selectedRoom?.name ?? ''}
           onClose={() => setPricingLayerId(null)}
+        />
+
+        <ProductOptionsModal
+          win={selectedWindow}
+          layerId={optionsLayerId}
+          layerLabel={optionsLayerLabel}
+          onClose={() => setOptionsLayerId(null)}
         />
 
         <RustikAttachmentsPicker

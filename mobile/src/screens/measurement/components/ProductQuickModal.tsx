@@ -7,12 +7,14 @@ import { AppText } from '../../../components/ui/AppText';
 import { MaterialIcons } from '../../../components/ui/Icon';
 import { formatMeasurement } from '../../../domain/measurement';
 import { productLayerLabels, productSizeChips } from '../../../domain/product';
+import { hasOptions, optionsSummary } from '../../../domain/productOptions';
 import type { Window } from '../../../domain/types';
 import { useCatalogStore } from '../../../store/catalogStore';
 import { useMeasurementStore } from '../../../store/measurementStore';
 import { clampWidth, LAYOUT, TOUCH } from '../../../theme/layout';
 import { MeasurementChip } from './MeasurementChip';
 import { PricingModal } from './PricingModal';
+import { ProductOptionsModal } from './ProductOptionsModal';
 import { pricingRowModel } from './pricingRowModel';
 import { backQuickStep, initialQuickStep, nextSizeAxis, type QuickStep } from './quickModalSteps';
 
@@ -29,7 +31,7 @@ type Axis = 'width' | 'height';
 /**
  * Tuvalde bir perdeye dokununca açılan hızlı menü (Teslim J7): tek perdede doğrudan
  * `menu`, üst üste birden çok perdede önce "Hangi perde?" listesi. Adımlar `list` →
- * `menu` → `size` | `pricing`; durum yerel, store'a yazılmaz. Sağ panel olduğu gibi
+ * `menu` → `size` | `pricing` | `options`; durum yerel, store'a yazılmaz. Sağ panel olduğu gibi
  * kalır, bu ikinci yoldur.
  *
  * `pricing` adımında bu kutu çizilmez, mevcut `PricingModal` çizilir (modal içinde
@@ -91,6 +93,18 @@ export function ProductQuickModal({ win, layerIds, roomName, onClose }: ProductQ
         layerId={activeLayer.id}
         layerLabel={labels[activeIndex]}
         roomName={roomName}
+        onClose={onClose}
+        onBack={() => setStep({ kind: 'menu', layerId: activeLayer.id })}
+      />
+    );
+  }
+
+  if (step.kind === 'options' && activeLayer !== null) {
+    return (
+      <ProductOptionsModal
+        win={win}
+        layerId={activeLayer.id}
+        layerLabel={labels[activeIndex]}
         onClose={onClose}
         onBack={() => setStep({ kind: 'menu', layerId: activeLayer.id })}
       />
@@ -171,6 +185,13 @@ export function ProductQuickModal({ win, layerIds, roomName, onClose }: ProductQ
                   lines={pricingEmpty ? ['Girilmedi'] : [pricing.fabricName, pricing.amountLine].filter((line): line is string => line !== null)}
                   onPress={() => setStep({ kind: 'pricing', layerId: activeLayer.id })}
                 />
+                {hasOptions(activeLayer.type) && (
+                  <MenuButton
+                    title="Seçenekler"
+                    lines={[optionsSummary(activeLayer) ?? 'Seçilmedi']}
+                    onPress={() => setStep({ kind: 'options', layerId: activeLayer.id })}
+                  />
+                )}
               </View>
             );
           })()}

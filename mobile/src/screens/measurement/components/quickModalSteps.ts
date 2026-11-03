@@ -7,7 +7,8 @@ export type QuickStep =
   | { kind: 'list' }
   | { kind: 'menu'; layerId: string }
   | { kind: 'size'; layerId: string }
-  | { kind: 'pricing'; layerId: string };
+  | { kind: 'pricing'; layerId: string }
+  | { kind: 'options'; layerId: string };
 
 /** Açılış adımı: tek isabette doğrudan menü, birden çokta önce liste. */
 export function initialQuickStep(layerIds: readonly string[]): QuickStep | null {
@@ -16,11 +17,11 @@ export function initialQuickStep(layerIds: readonly string[]): QuickStep | null 
 }
 
 /**
- * Geri oku: `size` ve `pricing` menüye, listeli açılışta `menu` listeye döner. Liste yokken
+ * Geri oku: `size`, `pricing` ve `options` menüye, listeli açılışta `menu` listeye döner. Liste yokken
  * menüde ve listenin kendisinde geri yok (`null`: ok çizilmez, çıkış kapat ×).
  */
 export function backQuickStep(step: QuickStep, layerIds: readonly string[]): QuickStep | null {
-  if (step.kind === 'size' || step.kind === 'pricing') return { kind: 'menu', layerId: step.layerId };
+  if (step.kind === 'size' || step.kind === 'pricing' || step.kind === 'options') return { kind: 'menu', layerId: step.layerId };
   if (step.kind === 'menu' && layerIds.length > 1) return { kind: 'list' };
   return null;
 }

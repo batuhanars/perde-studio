@@ -5,6 +5,7 @@ import { AppText } from '../../../components/ui/AppText';
 import type { CurtainSide, Window } from '../../../domain/types';
 import { useCatalogStore } from '../../../store/catalogStore';
 import { glassOrdinal, hasMultipleGlasses, isMechanicalLayer, productLayerLabels, productPanelOrder, productSizeChips } from '../../../domain/product';
+import { hasOptions, optionsSummary } from '../../../domain/productOptions';
 import { useReadOnly } from '../readOnlyContext';
 import { PanelSectionHeader } from './PanelSectionHeader';
 import { pricingRowModel } from './pricingRowModel';
@@ -30,6 +31,8 @@ interface ProductsSectionProps {
   onOpenPricing: (layerId: string) => void;
   /** Rustikte "Perdeler" düğmesi (H2/5). */
   onEditAttachments: (layerId: string) => void;
+  /** "Seçenekler" düğmesi (Teslim Revize L5). */
+  onOpenOptions: (layerId: string) => void;
 }
 
 /**
@@ -60,6 +63,7 @@ export function ProductsSection({
   onSetChainSide,
   onOpenPricing,
   onEditAttachments,
+  onOpenOptions,
 }: ProductsSectionProps) {
   const readOnly = useReadOnly();
   const fabrics = useCatalogStore((state) => state.fabrics);
@@ -105,6 +109,8 @@ export function ProductsSection({
             onOpenPricing={() => onOpenPricing(layer.id)}
             onSetChainSide={(side) => onSetChainSide(layer.id, side)}
             onEditAttachments={() => onEditAttachments(layer.id)}
+            optionsText={optionsSummary(layer)}
+            onOpenOptions={hasOptions(layer.type) ? () => onOpenOptions(layer.id) : null}
           />
         ))}
     </View>

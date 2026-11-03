@@ -4,7 +4,7 @@ import { Pressable, View } from 'react-native';
 import type { Rect } from '../../../components/shared/keypadPosition';
 import { AppText } from '../../../components/ui/AppText';
 import { MaterialIcons } from '../../../components/ui/Icon';
-import { CHAIN_SIDE_LABELS, hasChain, isMechanicalLayer, type SizeChipValue } from '../../../domain/product';
+import { CHAIN_SIDE_LABELS, canHaveChain, isMechanicalLayer, type SizeChipValue } from '../../../domain/product';
 import type { CurtainSide, ProductLayer } from '../../../domain/types';
 import { TOUCH } from '../../../theme/layout';
 import { TYPE_BADGE } from '../../../theme/typeBadge';
@@ -44,6 +44,10 @@ interface ProductRowProps {
   onSetChainSide: (side: CurtainSide | null) => void;
   /** Rustikte "Perdeler" düğmesi (H2/5): atandığı tül/fonları değiştirir. Rustik değilse kullanılmaz. */
   onEditAttachments: () => void;
+  /** Seçeneklerin özet metni (`optionsSummary`); seçim yoksa ya da tipin seçeneği yoksa `null` (L5). */
+  optionsText: string | null;
+  /** "Seçenekler" düğmesi (L5); seçeneği olmayan üründe `null` (düğme çizilmez). Kilitliyken düğme yok, özet görünür. */
+  onOpenOptions: (() => void) | null;
 }
 
 /**
@@ -55,7 +59,7 @@ interface ProductRowProps {
  * girilmemişse pencereden gelen değer soluk görünür (rustikte ön değer yok, H3). Rustikte
  * tek çip, etiketi `Uzunluk` (B-d).
  */
-export function ProductRow({ layer, label, editingAxis, onSelectSize, sizes, onOpenNote, positionText, onChangeGlass, onRemove, pricing, onOpenPricing, onSetChainSide, onEditAttachments }: ProductRowProps) {
+export function ProductRow({ layer, label, editingAxis, onSelectSize, sizes, onOpenNote, positionText, onChangeGlass, onRemove, pricing, onOpenPricing, onSetChainSide, onEditAttachments, optionsText, onOpenOptions }: ProductRowProps) {
   // `measureInWindow` çipin KENDİ ekran konumunu verir; tuş takımı oradan konumlanır.
   // Tülün ölçüsü isteğe bağlı: boşken kehribar değil nötr (§3g-4/1).
   const readOnly = useReadOnly();
@@ -178,7 +182,7 @@ export function ProductRow({ layer, label, editingAxis, onSelectSize, sizes, onO
       )}
 
       {/* Zincir yönü (B-f): isteğe bağlı, eksik ölçü sayılmaz. Dar satırda sarar (flex-wrap). */}
-      {isMechanicalLayer(layer) && hasChain(layer.type) && (
+      {isMechanicalLayer(layer) && canHaveChain(layer) && (
         <View className="flex-row flex-wrap items-center gap-2 pr-1.5">
           <AppText variant="body" className="font-sans-semibold text-[14px] text-text-secondary">
             Zincir
@@ -207,6 +211,25 @@ export function ProductRow({ layer, label, editingAxis, onSelectSize, sizes, onO
             );
           })}
         </View>
+      )}
+
+      {/* Seçenekler (L5): düğme + altında özet; kilitliyken düğme yok, özet görünür. */}
+      {onOpenOptions !== null && !readOnly && (
+        <Pressable
+          onPress={onOpenOptions}
+          accessibilityLabel={`${label}, seçenekler`}
+          className="items-center justify-center rounded-[10px] border border-line-soft bg-surface-alt"
+          style={{ minHeight: TOUCH.rowMin - 4 }}
+        >
+          <AppText variant="body" className="font-sans-bold text-[14px] text-text-secondary">
+            Seçenekler
+          </AppText>
+        </Pressable>
+      )}
+      {optionsText !== null && (
+        <AppText variant="subtitle" className="text-[13px] text-text-secondary" accessibilityLabel={`${label}, seçenekler: ${optionsText}`}>
+          {optionsText}
+        </AppText>
       )}
 
       {/* Salt okunur (kilitli sipariş): "Kumaş ve fiyat" penceresi hiç açılmaz (daha az kod, L2 kararı).
