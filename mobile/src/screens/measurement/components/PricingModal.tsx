@@ -6,6 +6,7 @@ import { NumericKeypad } from '../../../components/shared/NumericKeypad';
 import { AppText } from '../../../components/ui/AppText';
 import { MaterialIcons } from '../../../components/ui/Icon';
 import {
+  catalogCategoryInfo,
   categoryForProduct,
   fabricColumns,
   sameName,
@@ -15,6 +16,7 @@ import {
   recentModelLine,
   searchFabrics,
   variantLabel,
+  type CatalogCategory,
   type Fabric,
 } from '../../../domain/catalog';
 import {
@@ -29,7 +31,7 @@ import {
   suggestedQuantity,
   suggestedQuantityMissing,
 } from '../../../domain/pricing';
-import type { FabricUnit, ProductLayer, Window } from '../../../domain/types';
+import type { FabricUnit, ProductLayer, ProductType, Window } from '../../../domain/types';
 import { useCatalogStore } from '../../../store/catalogStore';
 import { useMeasurementStore } from '../../../store/measurementStore';
 import { useReadOnly } from '../readOnlyContext';
@@ -143,10 +145,13 @@ function PricingModalBody({
   const quantityRef = useRef<View>(null);
   const priceRef = useRef<View>(null);
 
-  const unitFabrics = searchFabrics(fabrics, '', fabricUnits);
-  const matching = searchFabrics(fabrics, query, fabricUnits);
+  // Seçici ürünün katalog grubuna VE birim kuralına göre süzülür (K3); önceden seçilmiş başka gruptaki kayıt `id` ile okunmaya devam eder.
+  const category = categoryForProduct(layer.type);
+  const newLabel = layer.type === 'rustik' ? 'Yeni Rustik' : catalogCategoryInfo(category).newLabel;
+  const unitFabrics = searchFabrics(fabrics, '', fabricUnits, category);
+  const matching = searchFabrics(fabrics, query, fabricUnits, category);
   const columns = fabricColumns(matching, brand, model);
-  const recents = recentFabrics(fabrics, fabricUnits);
+  const recents = recentFabrics(fabrics, fabricUnits, undefined, category);
 
   const missing = suggestedQuantityMissing(layer, win, pleatTypes, settings);
   const suggested = suggestedQuantity(layer, win, pleatTypes, settings);
@@ -168,7 +173,7 @@ function PricingModalBody({
   const catalogSection = (
     <View className={stacked ? 'gap-2' : 'min-h-0 flex-1 gap-2'}>
       <AppText variant="label" className={SECTION_TITLE_CLASS}>
-        {layer.type === 'rustik' ? '1 · Rustik' : '1 · Kumaş Kataloğu'}
+        {catalogSectionTitle(layer.type, category)}
       </AppText>
 
       <View
@@ -224,13 +229,13 @@ function PricingModalBody({
       {unitFabrics.length === 0 ? (
         <View className={`${CARD_CLASS} items-center justify-center p-5`} style={stacked ? undefined : { flex: 1 }}>
           <AppText variant="subtitle" className="text-center text-[15px]">
-            Katalogda bu birimde kumaş yok.
+            Bu katalogda uygun kayıt yok.
           </AppText>
         </View>
       ) : matching.length === 0 ? (
         <View className={`${CARD_CLASS} items-center justify-center p-5`} style={stacked ? undefined : { flex: 1 }}>
           <AppText variant="subtitle" className="text-center text-[15px]">
-            Eşleşen kumaş bulunamadı.
+            Eşleşen kayıt bulunamadı.
           </AppText>
         </View>
       ) : (
@@ -265,12 +270,12 @@ function PricingModalBody({
 
       <Pressable
         onPress={() => setFormOpen(true)}
-        accessibilityLabel={layer.type === 'rustik' ? 'Yeni Rustik' : 'Yeni Kumaş'}
+        accessibilityLabel={newLabel}
         className="items-center justify-center rounded-xl border-[1.5px] border-dashed border-add-border bg-add-bg"
         style={{ height: TOUCH.buttonMin }}
       >
         <AppText variant="body" className="font-sans-bold text-base text-primary">
-          {layer.type === 'rustik' ? '+ Yeni Rustik' : '+ Yeni Kumaş'}
+          + {newLabel}
         </AppText>
       </Pressable>
     </View>
@@ -481,7 +486,7 @@ function PricingModalBody({
         fabric={null}
         lockedCategory={categoryForProduct(layer.type)}
         lockedUnit={fabricUnits[0]}
-        newLabelOverride={layer.type === 'rustik' ? 'Yeni Rustik' : undefined}
+        newLabelOverride={newLabel}
         onClose={() => setFormOpen(false)}
         onSaved={(fabricId) => {
           const created = useCatalogStore.getState().fabrics.find((candidate) => candidate.id === fabricId);
@@ -513,6 +518,12 @@ function PricingModalBody({
       )}
     </View>
   );
+}
+
+/** Katalog bölümü başlığı: tül/fon/güneşlik "Kumaş Kataloğu", mekanik "Mekanik Kataloğu", rustik "Rustik" (K3). */
+function catalogSectionTitle(type: ProductType, category: CatalogCategory): string {
+  if (type === 'rustik') return '1 · Rustik';
+  return category === 'mechanical' ? '1 · Mekanik Kataloğu' : '1 · Kumaş Kataloğu';
 }
 
 interface ColumnItem {
