@@ -28,6 +28,7 @@ import { NOTE_MARKER_HIT_DP } from './noteMarkerGeometry';
 import { productNoteMarkerCenter, segmentNoteMarkerCenter } from './noteMarkerGeometry';
 import { chainObstacles } from '../../../drawing/labelPlacement';
 import { layerCanvasNames } from '../../../drawing/layerNames';
+import { layersAtPoint } from '../../../drawing/productLayerHit';
 import { productCanvasLabel, productCanvasMeasure, productLayerPlacements } from '../../../drawing/productLayerGeometry';
 import { ProductLayerLabels } from './ProductLayerLabels';
 import { ProductLayerShapes } from './ProductLayerShapes';
@@ -63,6 +64,12 @@ interface WindowFrameProps {
    * ölçümden hesaplanır, elle eşleştirilmez).
    */
   onSelectField: (target: FieldTarget, rect: Rect) => void;
+  /**
+   * Gövdeye dokununca (ölçü kutuları ve not işaretleri dışında) çağrılır — dokunulan
+   * noktadaki perde idleri üstten alta (Teslim J7); hiç perde yoksa boş dizi. Çağıran
+   * pencereyi de seçer.
+   */
+  onPressLayers: (layerIds: string[]) => void;
 }
 
 /**
@@ -100,6 +107,7 @@ export function WindowFrame({
   onOpenNote,
   editingField,
   onSelectField,
+  onPressLayers,
 }: WindowFrameProps) {
   const [canvasSize, setCanvasSize] = useState({ width: 0, height: 0 });
   // Her çip için ayrı bir native ref lazım (measureInWindow çipin KENDİ
@@ -238,6 +246,22 @@ export function WindowFrame({
           {/* RN katmanı — sayı, `?`, dokunma hedefi. `box-none`: boş alan
               dokunuşu geçirir, yalnız Pressable'lar yakalar. */}
           <View pointerEvents="box-none" style={{ position: 'absolute', inset: 0 }}>
+            {/* Gövde dokunuşu (Teslim J7): ölçü kutularının ve not işaretlerinin ALTINDA (onlar sonra
+                çizilir, kendi dokunuşunu alır). Pressable gövdeyle aynı dikdörtgen; `locationX/Y` kendi
+                köşesine göredir, çizim alanı koordinatına (placement'larla aynı köken) gövde köşesi eklenir. */}
+            <Pressable
+              onPress={(event) =>
+                onPressLayers(
+                  layersAtPoint(layerPlacements, {
+                    x: event.nativeEvent.locationX + body.left,
+                    y: event.nativeEvent.locationY + body.top,
+                  })
+                )
+              }
+              accessibilityLabel="Pencere gövdesi"
+              style={{ position: 'absolute', left: body.left, top: body.top, width: bodyRight - bodyLeft, height: bodyHeight }}
+            />
+
             <ProductLayerLabels placements={layerPlacements} labels={layerLabels} body={body} />
 
             {win.widthSegments.map((segment, index) => {

@@ -1,0 +1,273 @@
+import { useEffect, useRef, useState } from 'react';
+import { Modal, Pressable, ScrollView, useWindowDimensions, View } from 'react-native';
+
+import { NumericKeypad } from '../../../components/shared/NumericKeypad';
+import type { Rect } from '../../../components/shared/keypadPosition';
+import { AppText } from '../../../components/ui/AppText';
+import { MaterialIcons } from '../../../components/ui/Icon';
+import { formatMeasurement } from '../../../domain/measurement';
+import { productLayerLabels, productSizeChips } from '../../../domain/product';
+import type { Window } from '../../../domain/types';
+import { useCatalogStore } from '../../../store/catalogStore';
+import { useMeasurementStore } from '../../../store/measurementStore';
+import { clampWidth, LAYOUT, TOUCH } from '../../../theme/layout';
+import { MeasurementChip } from './MeasurementChip';
+import { PricingModal } from './PricingModal';
+import { pricingRowModel } from './pricingRowModel';
+import { backQuickStep, initialQuickStep, nextSizeAxis, type QuickStep } from './quickModalSteps';
+
+interface ProductQuickModalProps {
+  win: Window;
+  /** Dokunulan noktadaki perdeler, üstten alta (`layersAtPoint`). Boş değil. */
+  layerIds: readonly string[];
+  roomName: string;
+  onClose: () => void;
+}
+
+type Axis = 'width' | 'height';
+
+/**
+ * Tuvalde bir perdeye dokununca açılan hızlı menü (Teslim J7): tek perdede doğrudan
+ * `menu`, üst üste birden çok perdede önce "Hangi perde?" listesi. Adımlar `list` →
+ * `menu` → `size` | `pricing`; durum yerel, store'a yazılmaz. Sağ panel olduğu gibi
+ * kalır, bu ikinci yoldur.
+ *
+ * `pricing` adımında bu kutu çizilmez, mevcut `PricingModal` çizilir (modal içinde
+ * modal yok); `onBack` ile menüye döner.
+ */
+export function ProductQuickModal({ win, layerIds, roomName, onClose }: ProductQuickModalProps) {
+  const { width: screenWidth } = useWindowDimensions();
+  const boxWidth = clampWidth(screenWidth, LAYOUT.templatePicker);
+  const fabrics = useCatalogStore((state) => state.fabrics);
+  const pleatTypes = useCatalogStore((state) => state.pleatTypes);
+  const setProductSize = useMeasurementStore((state) => state.setProductSize);
+
+  const [step, setStep] = useState<QuickStep | null>(() => initialQuickStep(layerIds));
+  // Ölçü adımı: sıradaki tuş takımı ekseni (ölçülüp açılmayı bekleyen) ve açık tuş takımı.
+  const [pendingAxis, setPendingAxis] = useState<Axis | null>(null);
+  const [keypad, setKeypad] = useState<{ axis: Axis; rect: Rect } | null>(null);
+  const [sizeReady, setSizeReady] = useState(false);
+  const widthChipRef = useRef<View>(null);
+  const heightChipRef = useRef<View>(null);
+
+  const layers = win.productLayers;
+  const activeLayerId = step !== null && step.kind !== 'list' ? step.layerId : null;
+  const activeIndex = activeLayerId === null ? -1 : layers.findIndex((layer) => layer.id === activeLayerId);
+  const activeLayer = activeIndex === -1 ? null : layers[activeIndex];
+  const labels = productLayerLabels(layers);
+
+  // Perde bu arada silindiyse (geri al vb.) menü kendiliğinden kapanır.
+  useEffect(() => {
+    if (step === null || (step.kind !== 'list' && activeLayer === null)) onClose();
+  }, [step, activeLayer]);
+
+  // Ölçü adımı açılınca Genişlik tuş takımı açılır (düzen oturunca çipin yeri ölçülür).
+  useEffect(() => {
+    if (step?.kind === 'size') setPendingAxis('width');
+    else {
+      setPendingAxis(null);
+      setKeypad(null);
+      setSizeReady(false);
+    }
+  }, [step?.kind]);
+
+  useEffect(() => {
+    if (pendingAxis === null || !sizeReady) return;
+    const node = pendingAxis === 'width' ? widthChipRef.current : heightChipRef.current;
+    if (node === null) return;
+    const axis = pendingAxis;
+    node.measureInWindow((x, y, width, height) => {
+      setKeypad({ axis, rect: { x, y, width, height } });
+      setPendingAxis(null);
+    });
+  }, [pendingAxis, sizeReady]);
+
+  if (step === null || (step.kind !== 'list' && activeLayer === null)) return null;
+
+  if (step.kind === 'pricing' && activeLayer !== null) {
+    return (
+      <PricingModal
+        win={win}
+        layerId={activeLayer.id}
+        layerLabel={labels[activeIndex]}
+        roomName={roomName}
+        onClose={onClose}
+        onBack={() => setStep({ kind: 'menu', layerId: activeLayer.id })}
+      />
+    );
+  }
+
+  const back = backQuickStep(step, layerIds);
+  const title = step.kind === 'list' ? 'Hangi perde?' : labels[activeIndex];
+
+  return (
+    <Modal visible transparent animationType="fade" onRequestClose={back !== null ? () => setStep(back) : onClose}>
+      <View className="flex-1 items-center justify-center bg-black/40">
+        <View className="overflow-hidden rounded-[18px] bg-surface-raised" style={{ width: boxWidth, maxHeight: '90%' }}>
+          <View className="flex-row items-center gap-3 border-b border-line bg-white p-5">
+            <AppText variant="title" numberOfLines={2} className="flex-1">
+              {title}
+            </AppText>
+            {back !== null && (
+              <Pressable
+                onPress={() => setStep(back)}
+                accessibilityLabel="Geri"
+                className="items-center justify-center rounded-xl border border-line"
+                style={{ width: TOUCH.closeButton, height: TOUCH.closeButton }}
+              >
+                <MaterialIcons name="arrow-back" size={22} className="text-text-secondary" />
+              </Pressable>
+            )}
+            <Pressable
+              onPress={onClose}
+              accessibilityLabel="Kapat"
+              className="items-center justify-center rounded-xl border border-line"
+              style={{ width: TOUCH.closeButton, height: TOUCH.closeButton }}
+            >
+              <MaterialIcons name="close" size={22} className="text-text-secondary" />
+            </Pressable>
+          </View>
+
+          {step.kind === 'list' && (
+            <ScrollView contentContainerClassName="gap-3 p-6">
+              {layerIds.map((id) => {
+                const index = layers.findIndex((layer) => layer.id === id);
+                if (index === -1) return null;
+                return (
+                  <Pressable
+                    key={id}
+                    onPress={() => setStep({ kind: 'menu', layerId: id })}
+                    accessibilityLabel={labels[index]}
+                    className="justify-center rounded-xl border-[1.5px] border-line-soft bg-white px-5"
+                    style={{ minHeight: TOUCH.productType }}
+                  >
+                    <AppText variant="body" className="font-sans-bold text-[19px] text-text">
+                      {labels[index]}
+                    </AppText>
+                  </Pressable>
+                );
+              })}
+            </ScrollView>
+          )}
+
+          {step.kind === 'menu' && activeLayer !== null && (() => {
+            const chips = productSizeChips(activeLayer, win);
+            const sizeText =
+              chips.height === null
+                ? formatMeasurement(chips.width.value)
+                : `${formatMeasurement(chips.width.value)} × ${formatMeasurement(chips.height.value)}`;
+            const pricing = pricingRowModel(activeLayer, fabrics, pleatTypes);
+            const pricingEmpty =
+              activeLayer.pricing.fabricId === null && activeLayer.pricing.unitPrice === null && activeLayer.pricing.quantity === null;
+            return (
+              <View className="flex-row flex-wrap gap-3 p-6">
+                <MenuButton
+                  title="Ölçü Gir"
+                  lines={[sizeText]}
+                  onPress={() => setStep({ kind: 'size', layerId: activeLayer.id })}
+                />
+                <MenuButton
+                  title="Fiyat Gir"
+                  lines={pricingEmpty ? ['Girilmedi'] : [pricing.fabricName, pricing.amountLine].filter((line): line is string => line !== null)}
+                  onPress={() => setStep({ kind: 'pricing', layerId: activeLayer.id })}
+                />
+              </View>
+            );
+          })()}
+
+          {step.kind === 'size' && activeLayer !== null && (() => {
+            const chips = productSizeChips(activeLayer, win);
+            const tone = activeLayer.type === 'tul' || activeLayer.type === 'guneslik' || activeLayer.type === 'rustik' ? 'neutral' : 'amber';
+            const hasHeight = chips.height !== null;
+            const label = labels[activeIndex];
+            return (
+              <View className="flex-row flex-wrap items-end justify-center gap-6 p-6" onLayout={() => setSizeReady(true)}>
+                <SizeField caption={hasHeight ? 'Genişlik' : 'Uzunluk'}>
+                  <Pressable
+                    ref={widthChipRef}
+                    onPress={() => setPendingAxis('width')}
+                    accessibilityLabel={hasHeight ? `${label}, genişlik` : `${label}, uzunluk`}
+                  >
+                    <MeasurementChip
+                      value={chips.width.value}
+                      fromWindow={chips.width.fromWindow}
+                      tone={tone}
+                      accent="bottom"
+                      numberSize="lg"
+                      selected={keypad?.axis === 'width'}
+                    />
+                  </Pressable>
+                </SizeField>
+                {chips.height !== null && (
+                  <SizeField caption="Yükseklik">
+                    <Pressable ref={heightChipRef} onPress={() => setPendingAxis('height')} accessibilityLabel={`${label}, yükseklik`}>
+                      <MeasurementChip
+                        value={chips.height.value}
+                        fromWindow={chips.height.fromWindow}
+                        tone={tone}
+                        accent="left"
+                        numberSize="lg"
+                        selected={keypad?.axis === 'height'}
+                      />
+                    </Pressable>
+                  </SizeField>
+                )}
+              </View>
+            );
+          })()}
+        </View>
+      </View>
+
+      {keypad !== null && step.kind === 'size' && activeLayer !== null && (
+        <NumericKeypad
+          key={`${activeLayer.id}-${keypad.axis}`}
+          fieldLabel={`${labels[activeIndex]} · ${keypad.axis === 'width' ? (productSizeChips(activeLayer, win).height === null ? 'Uzunluk' : 'Genişlik') : 'Yükseklik'}`}
+          // Tuş takımı geçerli değerle açılır (tülde pencereden gelen ön değer dahil); panelle aynı.
+          currentValue={
+            keypad.axis === 'width' ? productSizeChips(activeLayer, win).width.value : (productSizeChips(activeLayer, win).height?.value ?? null)
+          }
+          fieldRect={keypad.rect}
+          onSubmit={(value) => setProductSize(win.id, activeLayer.id, keypad.axis, value)}
+          onClose={() => setKeypad(null)}
+          onDone={() => {
+            // Tamam: Genişlik -> Yükseklik -> menü. Tamam'sız kapanış (arka perde) `size` adımında kalır.
+            const next = nextSizeAxis(keypad.axis, productSizeChips(activeLayer, win).height !== null);
+            if (next === null) setStep({ kind: 'menu', layerId: activeLayer.id });
+            else setPendingAxis(next);
+          }}
+        />
+      )}
+    </Modal>
+  );
+}
+
+function MenuButton({ title, lines, onPress }: { title: string; lines: string[]; onPress: () => void }) {
+  return (
+    <Pressable
+      onPress={onPress}
+      accessibilityLabel={title}
+      className="justify-center rounded-xl border-[1.5px] border-line-soft bg-white px-5 py-3"
+      style={{ minHeight: TOUCH.productType, minWidth: 140, flexGrow: 1, flexBasis: 0 }}
+    >
+      <AppText variant="body" className="font-sans-bold text-[20px] text-text">
+        {title}
+      </AppText>
+      {lines.map((line, index) => (
+        <AppText key={index} variant="subtitle" className="text-[15px]" numberOfLines={2}>
+          {line}
+        </AppText>
+      ))}
+    </Pressable>
+  );
+}
+
+function SizeField({ caption, children }: { caption: string; children: React.ReactNode }) {
+  return (
+    <View className="items-center gap-1.5">
+      <AppText variant="label" className="font-sans-bold text-[12px] tracking-[0.1em] text-text-label">
+        {caption}
+      </AppText>
+      {children}
+    </View>
+  );
+}

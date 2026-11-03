@@ -2,13 +2,12 @@ import { Pressable, View } from 'react-native';
 
 import type { Rect } from '../../../components/shared/keypadPosition';
 import { AppText } from '../../../components/ui/AppText';
-import { fabricLabel, type Fabric, type PleatType } from '../../../domain/catalog';
-import { layerQuantityUnit, pricingAmountLine } from '../../../domain/pricing';
-import type { CurtainSide, ProductLayer, Window } from '../../../domain/types';
+import type { CurtainSide, Window } from '../../../domain/types';
 import { useCatalogStore } from '../../../store/catalogStore';
 import { glassOrdinal, hasMultipleGlasses, isMechanicalLayer, productLayerLabels, productPanelOrder, productSizeChips } from '../../../domain/product';
 import { useReadOnly } from '../readOnlyContext';
 import { PanelSectionHeader } from './PanelSectionHeader';
+import { pricingRowModel } from './pricingRowModel';
 import { ProductRow } from './ProductRow';
 
 /** "+ Perde Ekle" düğmesinin yüksekliği (tasarım satır 418: `height:46px`). */
@@ -115,18 +114,4 @@ export function ProductsSection({
 function glassPositionText(win: Window, segmentId: string | null): string {
   const ordinal = segmentId === null ? null : glassOrdinal(win.widthSegments, segmentId);
   return ordinal === null ? '' : `Cam ${ordinal}`;
-}
-
-/** Satırın kumaş adı ve tutar satırı. Arşivli kumaş/pile de adını gösterir (F7: `fabrics`/`pleatTypes` arşivlileri de tutar). */
-function pricingRowModel(
-  layer: ProductLayer,
-  fabrics: readonly Fabric[],
-  pleatTypes: readonly PleatType[]
-): { fabricName: string | null; amountLine: string } {
-  const fabric = fabrics.find((candidate) => candidate.id === layer.pricing.fabricId);
-  const pleat = pleatTypes.find((candidate) => candidate.id === layer.pricing.pleatTypeId);
-  return {
-    fabricName: fabric === undefined ? null : fabricLabel(fabric),
-    amountLine: pricingAmountLine(layer.pricing, layerQuantityUnit(layer), pleat?.name ?? null),
-  };
 }

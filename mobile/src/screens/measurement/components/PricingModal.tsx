@@ -55,6 +55,11 @@ interface PricingModalProps {
   layerLabel: string;
   roomName: string;
   onClose: () => void;
+  /**
+   * Verilirse (perde hızlı menüsünden açılış, Teslim J7) başlığın sağında geri oku görünür ve
+   * "Tamam" bunu çağırır (menüye döner); verilmezse bugünkü gibi "Tamam" kapatır.
+   */
+  onBack?: () => void;
 }
 
 type KeypadField = { field: 'quantity' | 'price'; rect: Rect };
@@ -78,11 +83,11 @@ const VALUE_BOX_CLASS = 'flex-row items-center justify-between rounded-[10px] bo
  * (`PRICING_MODAL_HEIGHT_RATIO`, tavan %90). Genişlik `PRICING_MODAL_STACK_BELOW`
  * altına düşerse sağ sütun katalogun altına iner ve gövde kaydırılır.
  */
-export function PricingModal({ win, layerId, layerLabel, roomName, onClose }: PricingModalProps) {
+export function PricingModal({ win, layerId, layerLabel, roomName, onClose, onBack }: PricingModalProps) {
   const layer = layerId === null ? null : (win.productLayers.find((candidate) => candidate.id === layerId) ?? null);
   return (
     <Modal visible={layer !== null} transparent animationType="fade" onRequestClose={onClose}>
-      {layer !== null && <PricingModalBody win={win} layer={layer} layerLabel={layerLabel} roomName={roomName} onClose={onClose} />}
+      {layer !== null && <PricingModalBody win={win} layer={layer} layerLabel={layerLabel} roomName={roomName} onClose={onClose} onBack={onBack} />}
     </Modal>
   );
 }
@@ -93,12 +98,14 @@ function PricingModalBody({
   layerLabel,
   roomName,
   onClose,
+  onBack,
 }: {
   win: Window;
   layer: ProductLayer;
   layerLabel: string;
   roomName: string;
   onClose: () => void;
+  onBack?: () => void;
 }) {
   const { width: screenWidth, height: screenHeight } = useWindowDimensions();
   const boxWidth = Math.min(clampWidth(screenWidth, LAYOUT.pricingModal), screenWidth * PRICING_MODAL_MAX_WIDTH_RATIO);
@@ -401,6 +408,16 @@ function PricingModalBody({
           <AppText variant="title" className="flex-1 font-sans-bold text-[22px]" numberOfLines={1}>
             {pricingModalTitle(layerLabel, roomName, win.sortIndex + 1)}
           </AppText>
+          {onBack !== undefined && (
+            <Pressable
+              onPress={onBack}
+              accessibilityLabel="Geri"
+              className="items-center justify-center rounded-xl border border-line"
+              style={{ width: TOUCH.closeButton, height: TOUCH.closeButton }}
+            >
+              <MaterialIcons name="arrow-back" size={22} className="text-text-secondary" />
+            </Pressable>
+          )}
           <Pressable
             onPress={onClose}
             accessibilityLabel="Kapat"
@@ -446,7 +463,7 @@ function PricingModalBody({
             {pricingSummaryLine(layer.pricing, unit)}
           </AppText>
           <Pressable
-            onPress={onClose}
+            onPress={onBack ?? onClose}
             accessibilityLabel="Tamam"
             className="items-center justify-center rounded-xl bg-primary px-8"
             style={{ height: TOUCH.buttonMax }}

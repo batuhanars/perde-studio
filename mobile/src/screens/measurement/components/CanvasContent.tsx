@@ -12,6 +12,7 @@ import { useReadOnly } from '../readOnlyContext';
 import { shouldAutoFit } from '../hooks/autoFitRule';
 import { useCanvasViewport } from '../hooks/useCanvasViewport';
 import { CanvasGrid } from './CanvasGrid';
+import { ProductQuickModal } from './ProductQuickModal';
 import { type FieldTarget, WindowFrame } from './WindowFrame';
 import type { CanvasPoint } from './windowLayoutGeometry';
 import { ZoomControls } from './ZoomControls';
@@ -102,6 +103,8 @@ export function CanvasContent({ addWindowSignal, closeKeypadSignal }: CanvasCont
   const readOnly = useReadOnly();
 
   const [activeField, setActiveField] = useState<ActiveField | null>(null);
+  // Perdeye dokununca açılan hızlı menü (Teslim J7): geçici UI durumu; panel kapalıyken de çalışsın diye burada.
+  const [quickTarget, setQuickTarget] = useState<{ windowId: string; layerIds: string[] } | null>(null);
   const [wrapSize, setWrapSize] = useState({ width: 0, height: 0 });
 
   // G10k, contract §7m: bir oda satırının ⋮ menüsü açılırken tuş takımı
@@ -269,6 +272,13 @@ export function CanvasContent({ addWindowSignal, closeKeypadSignal }: CanvasCont
                   selectWindow(win.id);
                   openNote(win.id, target);
                 }}
+                onPressLayers={(layerIds) => {
+                  // Gövde dokunuşu (Teslim J7): her durumda pencere seçilir; perde varsa hızlı menü açılır.
+                  // Salt okunur (kilitli) siparişte menü açılmaz, yalnız pencere seçilir.
+                  commitEditingRoomName();
+                  selectWindow(win.id);
+                  if (layerIds.length > 0 && !readOnly) setQuickTarget({ windowId: win.id, layerIds });
+                }}
                 onSelectField={(target, rect) => {
                   // Salt okunur (kilitli sipariş): ölçü kutusu tuş takımı açmaz, yalnız pencere seçilir (L2).
                   if (readOnly) {
@@ -306,6 +316,16 @@ export function CanvasContent({ addWindowSignal, closeKeypadSignal }: CanvasCont
         onZoomOut={() => viewport.zoomOut(wrapSize.width, wrapSize.height)}
         onFit={() => viewport.fit(wrapSize.width, wrapSize.height)}
       />
+
+      {quickTarget !== null && selectedRoom.windows.some((candidate) => candidate.id === quickTarget.windowId) && (
+        <ProductQuickModal
+          key={`${quickTarget.windowId}-${quickTarget.layerIds.join('-')}`}
+          win={selectedRoom.windows.find((candidate) => candidate.id === quickTarget.windowId)!}
+          layerIds={quickTarget.layerIds}
+          roomName={selectedRoom.name}
+          onClose={() => setQuickTarget(null)}
+        />
+      )}
 
       {activeField && (
         <NumericKeypad

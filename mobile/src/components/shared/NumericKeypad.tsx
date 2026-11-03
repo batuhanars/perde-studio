@@ -32,6 +32,12 @@ interface NumericKeypadProps {
   /** Arka perdeye dokununca — değişiklik yapmadan kapat. */
   onClose: () => void;
   /**
+   * Yalnız `Tamam`a basılınca çağrılır (Teslim J7), `onClose`dan SONRA; arka perdeye
+   * dokunarak kapanışta çağrılmaz. Zincirleme alan akışında (Genişlik → Yükseklik) "bitti"
+   * ile "vazgeçildi"yi ayırır. Verilmezse davranış aynı.
+   */
+  onDone?: () => void;
+  /**
    * Birimsiz kip (Fiyat contract P3 madde 1): ölçü olmayan alanlar için (kumaş
    * payı `cm`, miktar `mt`/`m²`, birim fiyat `TL`). Verilirse cm/mt çipleri ve
    * ölçü ipucu gizlenir, boş alan `?` yerine boş görünür, girilen değer
@@ -129,6 +135,7 @@ export function NumericKeypad({
   fieldRect,
   onSubmit,
   onClose,
+  onDone,
   unitSuffix,
   max,
   maxMessage,
@@ -194,6 +201,7 @@ export function NumericKeypad({
         onSubmit(value);
       }
       onClose();
+      onDone?.();
       return;
     }
     // rakam veya virgül

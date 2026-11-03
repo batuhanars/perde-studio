@@ -1,0 +1,100 @@
+import { createFon, createGuneslik, createMechanical, createRustik, createTul } from '../domain/product';
+import type { ProductLayer, WidthSegment } from '../domain/types';
+import { layersAtPoint, RUSTIK_HIT_PAD_DP } from './productLayerHit';
+import { type BodyRect, type LayerPlacement, productLayerPlacements, type SegmentRange } from './productLayerGeometry';
+
+const BODY: BodyRect = { left: 0, top: 100, right: 400, bottom: 300 };
+// D · C · C · D
+const RANGES: SegmentRange[] = [
+  { left: 0, width: 50 },
+  { left: 50, width: 100 },
+  { left: 150, width: 200 },
+  { left: 350, width: 50 },
+];
+const SEGMENTS: WidthSegment[] = [
+  { id: 'a', sortIndex: 0, kind: 'wall', width: 100, note: null },
+  { id: 'b', sortIndex: 1, kind: 'glass', width: 100, note: null },
+  { id: 'c', sortIndex: 2, kind: 'glass', width: 100, note: null },
+  { id: 'd', sortIndex: 3, kind: 'wall', width: 100, note: null },
+];
+
+function place(layers: ProductLayer[]): LayerPlacement[] {
+  return productLayerPlacements(layers, SEGMENTS, RANGES, BODY, 400);
+}
+
+describe('layersAtPoint (Teslim J7)', () => {
+  it('boş gövde ve gövde dışı: boş liste', () => {
+    expect(layersAtPoint([], { x: 200, y: 200 })).toEqual([]);
+    const tul = createTul();
+    expect(layersAtPoint(place([tul]), { x: 200, y: 50 })).toEqual([]); // gövdenin üstü
+    expect(layersAtPoint(place([tul]), { x: 450, y: 200 })).toEqual([]); // gövdenin sağı
+  });
+
+  it('tek perde: tül gövdenin her yerinde, güneşlik de', () => {
+    const tul = createTul();
+    expect(layersAtPoint(place([tul]), { x: 200, y: 200 })).toEqual([tul.id]);
+    const guneslik = createGuneslik();
+    expect(layersAtPoint(place([guneslik]), { x: 10, y: 299 })).toEqual([guneslik.id]);
+  });
+
+  it('kanatlı tül (2 tül): her nokta yalnız kendi diliminde', () => {
+    const first = createTul();
+    const second = createTul();
+    const placements = place([first, second]);
+    expect(layersAtPoint(placements, { x: 100, y: 200 })).toEqual([first.id]);
+    expect(layersAtPoint(placements, { x: 300, y: 200 })).toEqual([second.id]);
+  });
+
+  it('üst üste perdeler üstten alta: rustik, fon, mekanik, tül, güneşlik', () => {
+    const guneslik = createGuneslik();
+    const tul = createTul();
+    const stor = createMechanical('stor', 'b');
+    const fon = createFon('left');
+    const rustik = createRustik([fon.id]);
+    const placements = place([guneslik, tul, stor, fon, rustik]);
+
+    // Rustik çizgisi gövdenin üst kenarında (kat 0, y = top + yarıçap): oradaki nokta hepsini yakalar.
+    expect(layersAtPoint(placements, { x: 10, y: 110 })).toEqual([rustik.id, fon.id, tul.id, guneslik.id]);
+
+    const storPlacement = placements.find((p) => p.id === stor.id)!;
+    const center = { x: storPlacement.x + storPlacement.width / 2, y: storPlacement.y + storPlacement.height / 2 };
+    const ids = layersAtPoint(placements, center);
+    expect(ids[0]).toBe(stor.id);
+    expect(ids.slice(-2)).toEqual([tul.id, guneslik.id]);
+  });
+
+  it('fon yalnız gerçek kıvrımının içinde: aşağıda iç kenar daraldığı için dışı isabet vermez', () => {
+    const tul = createTul();
+    const fon = createFon('left');
+    const placements = place([tul, fon]);
+    // Fon genişliği 100 (oran 0,25); alt genişlik yarıya iner. Üstte (90,110) içeride, altta (90,295) dışarıda.
+    expect(layersAtPoint(placements, { x: 90, y: 110 })).toEqual([fon.id, tul.id]);
+    expect(layersAtPoint(placements, { x: 90, y: 295 })).toEqual([tul.id]);
+  });
+
+  it('sağ fon aynalanır', () => {
+    const fon = createFon('right');
+    const placements = place([fon]);
+    expect(layersAtPoint(placements, { x: 390, y: 200 })).toEqual([fon.id]);
+    expect(layersAtPoint(placements, { x: 10, y: 200 })).toEqual([]);
+  });
+
+  it('rustik: çizgi çevresinde pay, payın dışında isabet yok', () => {
+    const tul = createTul();
+    const rustik = createRustik([tul.id]);
+    const placements = place([tul, rustik]);
+    const rustikPlacement = placements.find((p) => p.id === rustik.id)!;
+    const lineY = rustikPlacement.y + 6 + (rustikPlacement.rustikRow ?? 0) * 2 * 2 * 6;
+
+    expect(layersAtPoint(placements, { x: 200, y: lineY + RUSTIK_HIT_PAD_DP - 1 })[0]).toBe(rustik.id);
+    expect(layersAtPoint(placements, { x: 200, y: lineY + RUSTIK_HIT_PAD_DP + 1 })).toEqual([tul.id]);
+  });
+
+  it('ataması boş rustik yalnız köşe noktalarının çevresinde', () => {
+    const rustik = createRustik([]);
+    const placements = place([rustik]);
+    expect(layersAtPoint(placements, { x: 6, y: 106 + 10 })).toEqual([rustik.id]);
+    expect(layersAtPoint(placements, { x: 394, y: 106 + 10 })).toEqual([rustik.id]);
+    expect(layersAtPoint(placements, { x: 200, y: 106 })).toEqual([]);
+  });
+});
