@@ -15,6 +15,7 @@ import {
   sameName,
   findDuplicateFabric,
   formatPleatRatio,
+  orderItemDraftFromFabric,
   priceToText,
   recentModelLine,
   recentFabrics,
@@ -401,5 +402,16 @@ describe('katalog grupları (Teslim K1)', () => {
     const candidate = { category: 'fabric' as const, brand: 'Taç', model: 'Gold', color: 'V2' as string | null, unit: 'mt' as const };
     expect(findDuplicateFabric(existing, candidate)?.id).toBe('k');
     expect(findDuplicateFabric(existing, { ...candidate, category: 'accessory' })).toBeUndefined();
+  });
+});
+
+describe('orderItemDraftFromFabric (Teslim K5)', () => {
+  it('ad, birim ve birim fiyat kopyalanır; fiyat yoksa boş metin', () => {
+    expect(orderItemDraftFromFabric(fabric({ id: 'u', brand: 'Valens', model: 'Braket', color: null, unit: 'adet', unitPrice: 450.5 }))).toEqual({
+      name: 'Valens – Braket',
+      unit: 'adet',
+      priceText: '450,5',
+    });
+    expect(orderItemDraftFromFabric(fabric({ id: 'v', unitPrice: null })).priceText).toBe('');
   });
 });

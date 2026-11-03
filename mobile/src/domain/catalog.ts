@@ -333,6 +333,14 @@ function fabricIdentityKey(fabric: FabricIdentity): string {
   return [fabric.category, fabric.brand, fabric.model, fabric.color ?? '', fabric.unit].map((part) => foldTr(part.trim())).join('\u0000');
 }
 
+/**
+ * Katalog kaydının sipariş kalemi formuna KOPYASI (Teslim K5): ad `fabricLabel`, birim ve
+ * birim fiyat metni. Miktar elle kalır. Kalem sonradan katalog fiyatı değişse de aynı kalır.
+ */
+export function orderItemDraftFromFabric(fabric: Fabric): { name: string; unit: FabricUnit; priceText: string } {
+  return { name: fabricLabel(fabric), unit: fabric.unit, priceText: priceToText(fabric.unitPrice) };
+}
+
 /** Forma yazılacak birim fiyat metni: `null` → boş, `670` → "670", `6.5` → "6,5". */
 export function priceToText(price: number | null): string {
   return price === null ? '' : String(price).replace('.', ',');
