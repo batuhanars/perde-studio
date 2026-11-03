@@ -17,7 +17,7 @@ const ranges = [
 ];
 const tul = (id: string): ProductLayer => ({ ...createTul(), id });
 const guneslik = (id: string) =>
-  ({ id, type: 'guneslik', included: true, pricing: emptyPricing(), width: null, height: null, note: null }) as ProductLayer;
+  ({ id, type: 'guneslik', included: true, addons: [], pricing: emptyPricing(), width: null, height: null, note: null }) as ProductLayer;
 const jaluzi = (chainSide: 'left' | 'right' | null): ProductLayer => ({ ...createMechanical('jaluzi', 'g'), id: 'j', chainSide });
 const place = (layers: ProductLayer[]) => productLayerPlacements(layers, segments, ranges, body, 400);
 

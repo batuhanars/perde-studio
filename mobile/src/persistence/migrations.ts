@@ -435,11 +435,91 @@ UPDATE fabrics SET category = 'fabric'
 `;
 
 /**
+ * v15 (Teslim Revize L1): `product_layers` yeniden kurulur (v11 deseni).
+ * - `type`'a `dikey_stor`, `zebra`, `tul_stor`, `duvar_kagidi`; `segment_id` mekanik VE fon için serbest
+ *   (Revize M'de orta fon); `chain_side` yalnız mekanik (altısı).
+ * - Yeni sütunlar: `options` (JSON, `NULL` = seçim yok), `pair_id` + `pair_part` (bitişik bölme çifti, L3).
+ *   Mevcut satırlarda üçü de `NULL`.
+ * - Yeni tablo `layer_addons` (katmanın ek kalemleri, L6), boş başlar.
+ * `rustik_attachments` (id ve rustik_layer_id) `product_layers`a bağlıdır. `DROP TABLE` örtük `DELETE`
+ * yapar ve çocuk satır varken ertelenmiş FK sayacını artırır; yeni tablo aynı adla gelse de sayaç düşmez,
+ * COMMIT "FOREIGN KEY constraint failed" ile patlar (ölçüldü: yalnız `defer_foreign_keys` YETMİYOR).
+ * Bu yüzden atamalar önce geçici tabloya alınıp silinir, tablo yeniden kurulunca aynen geri konur
+ * (`defer_foreign_keys` yine açık: işlem içinde kalan başka bir ihlal de commit'e ertelenir).
+ * Bütün eski sütunlar (fiyat, `quantity_unit`, `included`, `chain_side` dahil) ve silinmiş satırlar aynen taşınır.
+ */
+const SCHEMA_V15 = `
+PRAGMA defer_foreign_keys = ON;
+
+CREATE TEMP TABLE rustik_attachments_keep AS SELECT * FROM rustik_attachments;
+DELETE FROM rustik_attachments;
+
+CREATE TABLE product_layers_new (
+  id         TEXT PRIMARY KEY NOT NULL,
+  firm_id    TEXT,
+  window_id  TEXT NOT NULL REFERENCES windows(id),
+  sort_index INTEGER NOT NULL,
+  type       TEXT NOT NULL CHECK (type IN ('tul', 'fon', 'guneslik', 'rustik', 'stor', 'dikey_stor', 'zebra', 'tul_stor', 'jaluzi', 'plise', 'duvar_kagidi')),
+  side       TEXT CHECK (side IN ('left', 'right')),
+  segment_id TEXT REFERENCES width_segments(id),
+  width      REAL,
+  height     REAL,
+  note       TEXT,
+  updated_at TEXT NOT NULL,
+  deleted    INTEGER NOT NULL DEFAULT 0 CHECK (deleted IN (0, 1)),
+  fabric_id       TEXT REFERENCES fabrics(id),
+  pleat_type_id   TEXT REFERENCES pleat_types(id),
+  quantity        REAL,
+  quantity_manual INTEGER NOT NULL DEFAULT 0 CHECK (quantity_manual IN (0, 1)),
+  unit_price      REAL,
+  chain_side      TEXT CHECK (chain_side IN ('left', 'right')),
+  included        INTEGER NOT NULL DEFAULT 1 CHECK (included IN (0, 1)),
+  quantity_unit   TEXT CHECK (quantity_unit IN ('mt', 'adet')),
+  options         TEXT,
+  pair_id         TEXT,
+  pair_part       TEXT CHECK (pair_part IN ('upper', 'lower', 'tul', 'stor')),
+  CHECK ((type = 'fon') = (side IS NOT NULL)),
+  CHECK (type IN ('stor', 'dikey_stor', 'zebra', 'tul_stor', 'jaluzi', 'plise', 'fon') OR segment_id IS NULL),
+  CHECK (type IN ('stor', 'dikey_stor', 'zebra', 'tul_stor', 'jaluzi', 'plise') OR chain_side IS NULL)
+);
+
+INSERT INTO product_layers_new
+  (id, firm_id, window_id, sort_index, type, side, segment_id, width, height, note, updated_at, deleted,
+   fabric_id, pleat_type_id, quantity, quantity_manual, unit_price, chain_side, included, quantity_unit)
+SELECT
+  id, firm_id, window_id, sort_index, type, side, segment_id, width, height, note, updated_at, deleted,
+  fabric_id, pleat_type_id, quantity, quantity_manual, unit_price, chain_side, included, quantity_unit
+FROM product_layers;
+
+DROP TABLE product_layers;
+ALTER TABLE product_layers_new RENAME TO product_layers;
+CREATE INDEX idx_product_layers_window ON product_layers(window_id);
+
+INSERT INTO rustik_attachments SELECT * FROM rustik_attachments_keep;
+DROP TABLE rustik_attachments_keep;
+
+CREATE TABLE layer_addons (
+  id         TEXT PRIMARY KEY NOT NULL,
+  firm_id    TEXT,
+  layer_id   TEXT NOT NULL REFERENCES product_layers(id),
+  sort_index INTEGER NOT NULL,
+  name       TEXT NOT NULL,
+  unit       TEXT NOT NULL CHECK (unit IN ('mt', 'm2', 'adet')),
+  quantity   REAL,
+  unit_price REAL,
+  source     TEXT NOT NULL CHECK (source IN ('manual', 'drive')),
+  updated_at TEXT NOT NULL,
+  deleted    INTEGER NOT NULL DEFAULT 0 CHECK (deleted IN (0, 1))
+);
+CREATE INDEX idx_layer_addons_layer ON layer_addons(layer_id);
+`;
+
+/**
  * `MIGRATIONS[i]`, `user_version = i` iken uygulanır; sonra `user_version`
  * `i + 1` olur (K9). Yayınlanmış bir migration bir daha düzenlenmez:
  * değişiklik yeni eleman olarak eklenir.
  */
-export const MIGRATIONS: readonly string[] = [SCHEMA_V1, SCHEMA_V2, SCHEMA_V3, SCHEMA_V4, SCHEMA_V5, SCHEMA_V6, SCHEMA_V7, SCHEMA_V8, SCHEMA_V9, SCHEMA_V10, SCHEMA_V11, SCHEMA_V12, SCHEMA_V13, SCHEMA_V14];
+export const MIGRATIONS: readonly string[] = [SCHEMA_V1, SCHEMA_V2, SCHEMA_V3, SCHEMA_V4, SCHEMA_V5, SCHEMA_V6, SCHEMA_V7, SCHEMA_V8, SCHEMA_V9, SCHEMA_V10, SCHEMA_V11, SCHEMA_V12, SCHEMA_V13, SCHEMA_V14, SCHEMA_V15];
 
 export const CURRENT_SCHEMA_VERSION = MIGRATIONS.length;
 

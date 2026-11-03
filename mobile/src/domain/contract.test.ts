@@ -29,10 +29,10 @@ const shop: ShopSettings = { fabricAllowanceCm: 20, shopName: 'Yıldırım Perde
 function pricing(quantity: number | null, unitPrice: number | null) {
   return { fabricId: null, pleatTypeId: null, quantity, quantityManual: false, unitPrice };
 }
-const tul = (id: string): ProductLayer => ({ id, type: 'tul', included: true, width: null, height: null, pricing: pricing(10, 100), note: null });
+const tul = (id: string): ProductLayer => ({ id, type: 'tul', included: true, addons: [], options: { gather: null }, width: null, height: null, pricing: pricing(10, 100), note: null });
 const fon = (id: string): ProductLayer => ({
   id,
-  type: 'fon', included: true,
+  type: 'fon', included: true, addons: [], options: { color: null, gather: false, border: null, fringe: null, pompom: null },
   side: 'left',
   width: null,
   height: null,
@@ -41,7 +41,7 @@ const fon = (id: string): ProductLayer => ({
 });
 const stor = (id: string): ProductLayer => ({
   id,
-  type: 'stor', included: true, chainSide: null,
+  type: 'stor', included: true, addons: [], pairId: null, pairPart: null, options: { drive: { kind: null, power: null, side: null }, slatCount: 0, laser: false }, chainSide: null,
   width: 100,
   height: 150,
   pricing: pricing(1, 500),

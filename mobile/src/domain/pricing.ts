@@ -1,6 +1,7 @@
 import type { PleatType, ShopSettings } from './catalog';
 import { formatMeasurement } from './measurement';
 import { effectiveFonWidth, effectiveWidth } from './product';
+import { isMechanicalType } from './productTypes';
 import type { Measurement, Pricing, ProductLayer, ProductType, QuantityUnit, Window } from './types';
 
 /**
@@ -9,9 +10,9 @@ import type { Measurement, Pricing, ProductLayer, ProductType, QuantityUnit, Win
  * varsayılan sayı yerine geçmez (CLAUDE.md kural 1 ve 4).
  */
 
-/** Ürünün miktar birimi (F6): tül/fon/güneşlik metre, mekanikler m². Saklanmaz, türer. */
+/** Ürünün miktar birimi (F6): tül/fon/güneşlik metre, mekanikler ve duvar kağıdı m². Saklanmaz, türer. */
 export function quantityUnit(type: ProductType): QuantityUnit {
-  return type === 'stor' || type === 'jaluzi' || type === 'plise' ? 'm2' : 'mt';
+  return isMechanicalType(type) || type === 'duvar_kagidi' ? 'm2' : 'mt';
 }
 
 /**
@@ -32,7 +33,7 @@ export function layerQuantityUnit(layer: ProductLayer): QuantityUnit {
  *   (genişlik + pay) / 100 (Teslim Revize A-h: pile isteğe bağlı, eski kayıtlar değişmez)
  * - rustik: birim `mt` ise uzunluk / 100 (pile ve pay yok; pay kumaş payıdır, Teslim Revize B-d). Uzunluk
  *   ELLE girilir, boşsa öneri `null` (H3). Birim `adet` ise öneri YOK, miktar elle (H4)
- * - stor, jaluzi, plise: genişlik × yükseklik / 10000
+ * - stor, dikey stor, zebra, tül stor, jaluzi, plise, duvar kağıdı: genişlik × yükseklik / 10000
  *
  * Genişlik (rustikte uzunluk): tül ve güneşlikte `effectiveWidth`, rustikte katmanın kendi `width`i, fonda `effectiveFonWidth` (eşinden ön değer, G3), mekanikte katmanın
  * kendi `width`i. Girdilerden biri `null` ise (genişlik, pile, pay, yükseklik)
@@ -47,8 +48,12 @@ export function suggestedQuantity(
 ): number | null {
   switch (layer.type) {
     case 'stor':
+    case 'dikey_stor':
+    case 'zebra':
+    case 'tul_stor':
     case 'jaluzi':
-    case 'plise': {
+    case 'plise':
+    case 'duvar_kagidi': {
       if (layer.width === null || layer.height === null) return null;
       return (layer.width * layer.height) / 10000;
     }
@@ -87,8 +92,12 @@ export function suggestedQuantityMissing(
   if (suggestedQuantity(layer, win, pleatTypes, settings) !== null) return null;
   switch (layer.type) {
     case 'stor':
+    case 'dikey_stor':
+    case 'zebra':
+    case 'tul_stor':
     case 'jaluzi':
     case 'plise':
+    case 'duvar_kagidi':
       return layer.width === null ? 'width' : 'height';
     case 'rustik':
       return layer.pricing.unit === 'adet' ? 'quantity' : 'length';
@@ -117,8 +126,12 @@ function sameQuantityInputs(
 ): boolean {
   switch (after.type) {
     case 'stor':
+    case 'dikey_stor':
+    case 'zebra':
+    case 'tul_stor':
     case 'jaluzi':
     case 'plise':
+    case 'duvar_kagidi':
       return before.type === after.type && before.width === after.width && before.height === after.height;
     case 'rustik':
       return (
@@ -261,7 +274,7 @@ export function missingReasonText(reason: MissingReason): string {
  * - tül, fon: `317 cm × 3 (3'lü) + 20 cm pay = 9,71 mt`
  * - güneşlik: `370 cm + 20 cm pay = 3,90 mt` (pilesiz, ×1 yazılmaz); pile seçiliyse tül gibi
  * - rustik: `364 cm = 3,64 mt` (pile ve pay yok)
- * - stor, jaluzi, plise: `120 × 150 cm = 1,80 m²`
+ * - stor, dikey stor, zebra, tül stor, jaluzi, plise, duvar kağıdı: `120 × 150 cm = 1,80 m²`
  *
  * Sayılar `formatMeasurement` ile (virgüllü, gereksiz sıfır yok). Pay `0` ise
  * yine yazılır (gizlemek "pay yok" ile "pay 0" farkını siler). Pencere
@@ -279,8 +292,12 @@ export function quantityFormula(
   const allowance = formatMeasurement(settings.fabricAllowanceCm);
   switch (layer.type) {
     case 'stor':
+    case 'dikey_stor':
+    case 'zebra':
+    case 'tul_stor':
     case 'jaluzi':
     case 'plise':
+    case 'duvar_kagidi':
       return `${formatMeasurement(layer.width)} × ${formatMeasurement(layer.height)} cm = ${result}`;
     case 'rustik':
       return `${formatMeasurement(effectiveWidth(layer, win))} cm = ${result}`;

@@ -37,20 +37,26 @@ export const DOC_COLORS = {
   pliseStripe: '#E2E9E9',
   tulLine: '#C6D0D1',
   guneslikFill: '#E2E9E9',
+  /** Duvar kağıdı (L2): `SKIA_COLORS.wallFill` ile BİREBİR (duvar dolgusu, yeni renk yok). */
+  wallFill: '#F1F4F4',
   amberText: '#C97708',
   amberBg: '#FDF0DA',
   amberBorder: '#E79B23',
   amberDark: '#8A5606',
   accentBg: '#F1F4F4',
   accentBorder: '#CFD8D9',
-  /** Ürün tipi rozetleri: [zemin, yazı]. Jaluzi/güneşlik/rustik uygulamadaki gibi nötr. */
+  /** Ürün tipi rozetleri: [zemin, yazı]. Stor ailesi (stor, dikey stor, zebra, tül stor) stor rengini, jaluzi/güneşlik/rustik/duvar kağıdı nötr tonu paylaşır. */
   badge: {
     tul: ['#FBF1E3', '#9A6510'],
     fon: ['#EEF0F9', '#3E4A8A'],
     stor: ['#EAF4F3', '#0B5D56'],
+    dikey_stor: ['#EAF4F3', '#0B5D56'],
+    zebra: ['#EAF4F3', '#0B5D56'],
+    tul_stor: ['#EAF4F3', '#0B5D56'],
     plise: ['#F1EEF8', '#5B4A8A'],
     jaluzi: ['#F1F4F4', '#3A4C4D'],
     guneslik: ['#F1F4F4', '#3A4C4D'],
     rustik: ['#F1F4F4', '#3A4C4D'],
+    duvar_kagidi: ['#F1F4F4', '#3A4C4D'],
   },
 } as const;

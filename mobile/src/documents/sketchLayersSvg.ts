@@ -87,6 +87,15 @@ export function layerShapeSvg(placement: LayerPlacement, frame: LayerSvgFrame): 
     return layerGroup(placement, `${rodSvg}${dots}`);
   }
 
+  if (placement.type === 'duvar_kagidi') {
+    // Duvar kağıdı (L2): düz panel, duvar dolgusu (yeni renk yok), en altta.
+    const box = `x="${X(placement.x)}" y="${Y(placement.y)}" width="${L(placement.width)}" height="${L(placement.height)}"`;
+    return layerGroup(
+      placement,
+      `<rect ${box} fill="${DOC_COLORS.wallFill}"/><rect ${box} fill="none" stroke="${DOC_COLORS.panelEdge}" stroke-width="${L(edge)}"${dash}/>`
+    );
+  }
+
   if (placement.type === 'guneslik') {
     // Güneşlik (C4-c): desensiz, opak düz kumaş, tülün arkasında.
     const box = `x="${X(placement.x)}" y="${Y(placement.y)}" width="${L(placement.width)}" height="${L(placement.height)}"`;

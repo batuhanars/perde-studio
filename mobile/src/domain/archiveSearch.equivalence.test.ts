@@ -17,7 +17,7 @@ import type { Customer } from './customer';
 import * as customerModule from './customer';
 import { isArchived, isCreatedThisMonth, matchesPhoneQuery } from './customer';
 import type { Order } from './order';
-import { productTypeLabel } from './product';
+import { productTypeLabel } from './productTypes';
 import type { ProductLayer, Room, Window } from './types';
 
 // ---- Eski uygulama (kâhin kopyası) ----

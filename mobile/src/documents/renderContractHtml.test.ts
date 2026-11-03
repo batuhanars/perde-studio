@@ -17,7 +17,7 @@ const shop: ShopSettings = { fabricAllowanceCm: null, shopName: 'Yıldırım Per
 
 const layer: ProductLayer = {
   id: 'l1',
-  type: 'tul', included: true,
+  type: 'tul', included: true, addons: [], options: { gather: null },
   width: null,
   height: null,
   pricing: { fabricId: null, pleatTypeId: null, quantity: 3, quantityManual: true, unitPrice: 6709 },

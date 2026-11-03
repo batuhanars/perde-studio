@@ -111,7 +111,28 @@ function PanelShape({ placement }: { placement: LayerPlacement }) {
   return placement.type === 'fon' ? <FonShape placement={placement} /> : <TulShape placement={placement} />;
 }
 
+/** Duvar kağıdı (Teslim Revize L2): düz panel, en altta; renk duvar dolgusu (yeni renk yok), dahil olmayanda kesikli kenar. */
+function WallpaperShape({ placement }: { placement: LayerPlacement }) {
+  return (
+    <Group opacity={placement.included ? 1 : EXCLUDED_OPACITY}>
+      <Rect x={placement.x} y={placement.y} width={placement.width} height={placement.height} color={SKIA_COLORS.wallFill} />
+      <Rect
+        x={placement.x}
+        y={placement.y}
+        width={placement.width}
+        height={placement.height}
+        color={SKIA_COLORS.panelEdge}
+        style="stroke"
+        strokeWidth={EDGE_STROKE}
+      >
+        {excludedDash(placement.included)}
+      </Rect>
+    </Group>
+  );
+}
+
 function TulShape({ placement }: { placement: LayerPlacement }) {
+  if (placement.type === 'duvar_kagidi') return <WallpaperShape placement={placement} />;
   if (placement.type === 'guneslik') return <GuneslikShape placement={placement} />;
   const spacing = panelLineSpacing(placement.type);
   const lines = spacing === null ? [] : verticalPatternLines(placement, spacing);

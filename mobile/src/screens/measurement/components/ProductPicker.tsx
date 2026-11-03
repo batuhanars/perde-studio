@@ -1,9 +1,10 @@
 import { useState } from 'react';
-import { Modal, Pressable, useWindowDimensions, View } from 'react-native';
+import { Modal, Pressable, ScrollView, useWindowDimensions, View } from 'react-native';
 
 import { AppText } from '../../../components/ui/AppText';
 import { MaterialIcons } from '../../../components/ui/Icon';
-import { availableFonSides, emptyGlassIds, PRODUCT_TYPES } from '../../../domain/product';
+import { availableFonSides, emptyGlassIds } from '../../../domain/product';
+import { MECHANICAL_TYPES, PRODUCT_GROUPS, PRODUCT_TYPES } from '../../../domain/productTypes';
 import type { CurtainSide, MechanicalProductType, ProductType, Window } from '../../../domain/types';
 import { clampWidth, LAYOUT, TOUCH } from '../../../theme/layout';
 import { countGlasses, isMechanicalType } from '../../../theme/mechanicalRows';
@@ -16,6 +17,8 @@ interface ProductPickerProps {
   onClose: () => void;
   onAddTul: () => void;
   onAddGuneslik: () => void;
+  /** Duvar kağıdı (Teslim Revize L2): parçaya bağlı değil, pencere başına sınır yok. */
+  onAddWallpaper: () => void;
   /** "Rustik · Perdeler" adımından (H2/4): seçilen tül/fon idleriyle tek eylem. */
   onAddRustik: (attachedLayerIds: string[]) => void;
   onAddFon: (side: CurtainSide) => void;
@@ -29,8 +32,9 @@ interface ProductPickerProps {
 const SIDE_LABELS: Record<CurtainSide, string> = { left: 'Sol', right: 'Sağ' };
 
 /**
- * "Perde Ekle" penceresi (Ölçü Modeli v2 §3f). Sıra: Tül · Fon · Güneşlik ·
- * Rustik · Stor · Jaluzi · Plise. Konum seçimi YOK (ürün parçaya bağlı değil).
+ * "Ürün Ekle" penceresi (Ölçü Modeli v2 §3f, Teslim Revize L2). Üç grup başlıklı:
+ * Kumaş (Tül, Fon, Güneşlik) · Mekanik (Stor, Dikey Stor, Zebra, Tül Stor, Jaluzi, Plise) ·
+ * Diğer (Rustik, Duvar Kağıdı); gruplar `PRODUCT_TYPES`ten gelir. Konum seçimi YOK (ürün parçaya bağlı değil).
  *
  * | Seçim | Davranış |
  * |---|---|
@@ -38,7 +42,8 @@ const SIDE_LABELS: Record<CurtainSide, string> = { left: 'Sol', right: 'Sağ' };
  * | Rustik | Önce "Rustik · Perdeler": penceredeki tül/fonlardan çoklu seçim; seçim zorunlu değil, Ekle hep etkin, rustik hep açık (Teslim J3). |
  * | Güneşlik | Pencere başına sınır yok, doğrudan eklenir (Fiyat contract F8). |
  * | Fon | Önce Sol / Sağ / Sol + Sağ sorulur (ikisi birden yalnız iki taraf da boşken). Dolu taraf pasif, iki taraf da doluysa "Fon" pasif. |
- * | Stor / Jaluzi / Plise | Doğrudan sona eklenir. |
+ * | Duvar kağıdı | Pencere başına sınır yok, doğrudan eklenir (L2). |
+ * | Mekanikler | Doğrudan sona eklenir; Tül Stor iki bölmeli (tül + stor) çift doğar (L3). |
  *
  * Pasiflik yalnız arayüzün kolaylığı: kural store'da da korunuyor (dolu
  * tarafa çağrı sessizce yok sayılır; rustikte başka rustikteki perde düşer). Ekleme sonrası
@@ -50,6 +55,7 @@ export function ProductPicker({
   onClose,
   onAddTul,
   onAddGuneslik,
+  onAddWallpaper,
   onAddRustik,
   onAddFon,
   onAddFonPair,
@@ -65,8 +71,7 @@ export function ProductPicker({
   const fonSides = availableFonSides(win.productLayers);
   // Anahtar yalnız 2+ camda görünür (§3j/3); hiçbir tür için boş cam yoksa pasif.
   const showBulkSwitch = countGlasses(win.widthSegments) >= 2;
-  const mechanicalTypes: MechanicalProductType[] = ['stor', 'jaluzi', 'plise'];
-  const bulkAvailable = mechanicalTypes.some((type) => emptyGlassIds(win.widthSegments, win.productLayers, type).length > 0);
+  const bulkAvailable = MECHANICAL_TYPES.some((type) => emptyGlassIds(win.widthSegments, win.productLayers, type).length > 0);
   const bulkOn = showBulkSwitch && bulkAvailable && allEmptyGlasses;
 
   function handleClose() {
@@ -81,6 +86,7 @@ export function ProductPicker({
     if (type === 'rustik') return false; // Teslim J3: rustik hep açık, atamasız da eklenir
     if (type === 'fon') return fonSides.length === 0;
     if (type === 'guneslik') return false; // pencere başına sınır yok (F8)
+    if (type === 'duvar_kagidi') return false; // pencere başına sınır yok (L2)
     if (bulkOn && isMechanicalType(type)) return emptyGlassIds(win.widthSegments, win.productLayers, type).length === 0;
     return false;
   }
@@ -97,6 +103,8 @@ export function ProductPicker({
     }
     if (type === 'tul') onAddTul();
     else if (type === 'guneslik') onAddGuneslik(); // pencere başına sınır yok (F8)
+    else if (type === 'duvar_kagidi') onAddWallpaper();
+    else if (!isMechanicalType(type)) return;
     else if (bulkOn) onAddMechanicalToEmptyGlasses(type);
     else onAddMechanical(type);
     handleClose();
@@ -119,7 +127,7 @@ export function ProductPicker({
       <View className="flex-1 items-center justify-center bg-black/40">
         <View className="overflow-hidden rounded-[18px] bg-surface-raised" style={{ width: pickerWidth, maxHeight: '90%' }}>
           <View className="flex-row items-center justify-between border-b border-line bg-white p-5">
-            <AppText variant="title">{choosingFonSide ? 'Fon · Taraf' : choosingRustik ? 'Rustik · Perdeler' : 'Perde Ekle'}</AppText>
+            <AppText variant="title">{choosingFonSide ? 'Fon · Taraf' : choosingRustik ? 'Rustik · Perdeler' : 'Ürün Ekle'}</AppText>
             <Pressable
               onPress={handleClose}
               accessibilityLabel="Kapat"
@@ -141,7 +149,7 @@ export function ProductPicker({
               }}
             />
           ) : (
-          <View className="flex-row flex-wrap gap-3 p-6">
+          <ScrollView contentContainerClassName="gap-3 p-6">
             {!choosingFonSide && showBulkSwitch && (
               <Pressable
                 onPress={() => bulkAvailable && setAllEmptyGlasses((on) => !on)}
@@ -158,7 +166,7 @@ export function ProductPicker({
               </Pressable>
             )}
             {choosingFonSide ? (
-              <>
+              <View className="flex-row flex-wrap gap-3">
                 {(['left', 'right'] as const).map((side) => (
                   <ChoiceButton
                     key={side}
@@ -168,18 +176,27 @@ export function ProductPicker({
                   />
                 ))}
                 <ChoiceButton label="Sol + Sağ" disabled={fonSides.length < 2} onPress={handlePairPress} />
-              </>
+              </View>
             ) : (
-              PRODUCT_TYPES.map((definition) => (
-                  <ChoiceButton
-                    key={definition.type}
-                    label={definition.label}
-                    disabled={isDisabled(definition.type)}
-                    onPress={() => handleTypePress(definition.type)}
-                  />
-                ))
+              PRODUCT_GROUPS.map(({ group, label }) => (
+                <View key={group} className="gap-2">
+                  <AppText variant="label" className="font-sans-bold text-[12px] tracking-[0.1em] text-text-label">
+                    {label}
+                  </AppText>
+                  <View className="flex-row flex-wrap gap-3">
+                    {PRODUCT_TYPES.filter((definition) => definition.group === group).map((definition) => (
+                      <ChoiceButton
+                        key={definition.type}
+                        label={definition.label}
+                        disabled={isDisabled(definition.type)}
+                        onPress={() => handleTypePress(definition.type)}
+                      />
+                    ))}
+                  </View>
+                </View>
+              ))
             )}
-          </View>
+          </ScrollView>
           )}
         </View>
       </View>

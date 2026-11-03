@@ -11,7 +11,8 @@
 import type { OrderContract } from './contract';
 import { isArchived } from './customer';
 import { roomMissing } from './missing';
-import { includedLayers, PRODUCT_TYPES } from './product';
+import { includedLayers } from './product';
+import { PRODUCT_TYPES } from './productTypes';
 import type { FabricUnit, Room } from './types';
 
 /** Saklanan iki durum (contract §6). "Tamamlandı" ve "Eksik ölçü var" saklanmaz, `orderBadge` türetir. */

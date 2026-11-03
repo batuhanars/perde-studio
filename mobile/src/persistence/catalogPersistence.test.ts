@@ -126,10 +126,10 @@ describe('katman fiyatı gidiş-dönüşü', () => {
   it('her tipin pricing alanı yazılır ve aynen okunur (null/false dahil)', () => {
     const pricing = { ...emptyPricing(), quantity: 9.7, quantityManual: true, unitPrice: 670 };
     const layers: ProductLayer[] = [
-      { id: 'p1', type: 'tul', included: true, width: null, height: null, pricing, note: null },
-      { id: 'p2', type: 'guneslik', included: true, width: 250, height: null, pricing: emptyPricing(), note: 'n' },
-      { id: 'p3', type: 'fon', included: true, side: 'left', width: 1, height: 2, pricing, note: null },
-      { id: 'p4', type: 'jaluzi', included: true, chainSide: null, width: 1, height: 2, pricing: { ...pricing, quantityManual: false }, note: null, segmentId: null },
+      { id: 'p1', type: 'tul', included: true, addons: [], options: { gather: null }, width: null, height: null, pricing, note: null },
+      { id: 'p2', type: 'guneslik', included: true, addons: [], width: 250, height: null, pricing: emptyPricing(), note: 'n' },
+      { id: 'p3', type: 'fon', included: true, addons: [], options: { color: null, gather: false, border: null, fringe: null, pompom: null }, side: 'left', width: 1, height: 2, pricing, note: null },
+      { id: 'p4', type: 'jaluzi', included: true, addons: [], pairId: null, pairPart: null, options: { material: null, variant: null, drive: { kind: null, power: null, side: null }, ribbon: false, zigil: null }, chainSide: null, width: 1, height: 2, pricing: { ...pricing, quantityManual: false }, note: null, segmentId: null },
     ];
     const db = openNodeDb();
     migrate(db);
@@ -241,7 +241,7 @@ describe('katalog yazımı', () => {
     };
     const layer: ProductLayer = {
       id: 'p1',
-      type: 'tul', included: true,
+      type: 'tul', included: true, addons: [], options: { gather: null },
       width: null,
       height: null,
       pricing: { ...emptyPricing(), fabricId: 'f1', pleatTypeId: 'pl1', unitPrice: 670 },
@@ -412,6 +412,8 @@ describe('yedek + katalog', () => {
       pricing: emptyPricing(),
       note: 'eski tül',
       included: true,
+      addons: [],
+      options: { gather: null },
     });
     expect(cat().fabrics).toEqual([]);
     expect(cat().pleatTypes).toEqual([]);

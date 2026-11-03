@@ -28,14 +28,14 @@ export const CATALOG_CATEGORIES: readonly CatalogCategoryInfo[] = [
   { category: 'mechanical', label: 'Mekanik', newLabel: 'Yeni Mekanik', allowedUnits: ['m2'] },
   { category: 'side_product', label: 'Yan Ürün', newLabel: 'Yeni Yan Ürün', allowedUnits: ['adet', 'mt', 'm2'] },
   { category: 'accessory', label: 'Aksesuar', newLabel: 'Yeni Aksesuar', allowedUnits: ['adet', 'mt', 'm2'] },
-  { category: 'wallpaper', label: 'Duvar Kağıdı', newLabel: 'Yeni Duvar Kağıdı', allowedUnits: ['m2', 'adet'] },
+  { category: 'wallpaper', label: 'Duvar Kağıdı', newLabel: 'Yeni Duvar Kağıdı', allowedUnits: ['m2'] },
 ];
 
 export function catalogCategoryInfo(category: CatalogCategory): CatalogCategoryInfo {
   return CATALOG_CATEGORIES.find((info) => info.category === category) ?? CATALOG_CATEGORIES[0];
 }
 
-/** Ürün katmanının kataloğu: tül/fon/güneşlik kumaş, stor/jaluzi/plise mekanik, rustik aksesuar. */
+/** Ürün katmanının kataloğu: tül/fon/güneşlik kumaş, mekanikler (stor, dikey stor, zebra, tül stor, jaluzi, plise) mekanik, rustik aksesuar, duvar kağıdı duvar kağıdı. */
 export function categoryForProduct(type: ProductType): CatalogCategory {
   switch (type) {
     case 'tul':
@@ -43,11 +43,16 @@ export function categoryForProduct(type: ProductType): CatalogCategory {
     case 'guneslik':
       return 'fabric';
     case 'stor':
+    case 'dikey_stor':
+    case 'zebra':
+    case 'tul_stor':
     case 'jaluzi':
     case 'plise':
       return 'mechanical';
     case 'rustik':
       return 'accessory';
+    case 'duvar_kagidi':
+      return 'wallpaper';
   }
 }
 

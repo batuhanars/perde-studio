@@ -10,7 +10,7 @@ import {
   orderSummary,
   type Order,
 } from './order';
-import { createFon, createGuneslik, createMechanical, createRustik, createTul } from './product';
+import { createFon, createGuneslik, createMechanical, createRustik, createTul, createWallpaper } from './product';
 import type { ProductLayer, ProductType, Room, Window } from './types';
 
 /** Test yardımcısı: verilen tipte, ölçüsüz bir katman. */
@@ -19,6 +19,7 @@ function makeLayer(type: ProductType): ProductLayer {
   if (type === 'fon') return createFon('left');
   if (type === 'guneslik') return createGuneslik();
   if (type === 'rustik') return createRustik();
+  if (type === 'duvar_kagidi') return createWallpaper();
   return createMechanical(type);
 }
 

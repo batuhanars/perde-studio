@@ -1,5 +1,5 @@
 /**
- * Mekaniklerin (stor / jaluzi / plise) tuvalde tür başına satıra dizilmesi ve
+ * Mekaniklerin (stor, dikey stor, zebra, tül stor, jaluzi, plise) tuvalde tür başına satıra dizilmesi ve
  * pencere gövdesinin buna göre dikeyde büyümesi (Ölçü Modeli v2 §3g-5).
  *
  * Satırlara ayırma YALNIZCA ÇİZİMDE yapılır: `productLayers` sırası, panel
@@ -8,10 +8,10 @@
  * ikisi de buradan okur, oranlar tek yerde dursun.
  */
 
-/** Bir katmanın mekanik (kendi tuval dilimini isteyen) olup olmadığı. */
-export function isMechanicalType(type: string): boolean {
-  return type === 'stor' || type === 'jaluzi' || type === 'plise';
-}
+import { isMechanicalType } from '../domain/productTypes';
+
+/** Bir katmanın mekanik (kendi tuval dilimini isteyen) olup olmadığı: tek kaynak `domain/productTypes` (Teslim Revize L1). */
+export { isMechanicalType };
 
 /** Satırlama ve ihtiyaç hesabının okuduğu alanlar: `segmentId` yok ya da `null` = pencerede cam yok, mekanik gövdede (§3j/1). */
 export interface MechanicalLike {

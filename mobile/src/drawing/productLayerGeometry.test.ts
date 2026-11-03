@@ -1,4 +1,4 @@
-import { createRustik, emptyPricing } from '../domain/product';
+import { createMechanical, createRustik, emptyPricing } from '../domain/product';
 import type { FonLayer, MechanicalLayer, ProductLayer, WidthSegment } from '../domain/types';
 import { bodyHeightFactor, mechanicalEndRatio } from '../theme/mechanicalRows';
 import { baseBodyHeight, MECH_SLOT_DP } from '../theme/windowWidth';
@@ -44,14 +44,14 @@ const NO_WIN = { widthSegments: [], leftHeight: null, rightHeight: null, product
 
 const SEGMENTS = [segment('a', 'wall'), segment('b', 'glass'), segment('c', 'glass'), segment('d', 'wall')];
 
-const TUL: ProductLayer = { id: 'tul', type: 'tul', included: true, pricing: emptyPricing(), width: null, height: null, note: null };
+const TUL: ProductLayer = { id: 'tul', type: 'tul', included: true, addons: [], options: { gather: null }, pricing: emptyPricing(), width: null, height: null, note: null };
 
 function fon(id: string, side: FonLayer['side'], width: FonLayer['width'] = null): FonLayer {
-  return { id, type: 'fon', included: true, pricing: emptyPricing(), side, width, height: null, note: null };
+  return { id, type: 'fon', included: true, addons: [], options: { color: null, gather: false, border: null, fringe: null, pompom: null }, pricing: emptyPricing(), side, width, height: null, note: null };
 }
 
 function mechanical(id: string, type: MechanicalLayer['type'], segmentId: string | null = null): MechanicalLayer {
-  return { id, type, width: null, height: null, pricing: emptyPricing(), note: null, segmentId, chainSide: null, included: true };
+  return { ...createMechanical(type, segmentId), id };
 }
 
 describe('fonPanelWidthRatio (§3g)', () => {
@@ -554,7 +554,7 @@ describe('tek camlı pencerede mekanik yerleşimi (§3j/5)', () => {
 });
 
 describe('tam genişlikli etiket sütunu (Fiyat contract §10 S2)', () => {
-  const guneslik = (id: string): ProductLayer => ({ id, type: 'guneslik', included: true, pricing: emptyPricing(), width: null, height: null, note: null });
+  const guneslik = (id: string): ProductLayer => ({ id, type: 'guneslik', included: true, addons: [], pricing: emptyPricing(), width: null, height: null, note: null });
   const place = (layers: ProductLayer[], body: BodyRect = BODY) =>
     productLayerPlacements(layers, SEGMENTS, RANGES, body, 400);
 
@@ -639,7 +639,7 @@ describe('tam genişlikli etiket sütunu (Fiyat contract §10 S2)', () => {
 describe('tuvalde perde ölçüsü (Küçük Tur T1)', () => {
   const sized = (layer: ProductLayer, width: number | null, height: number | null): ProductLayer =>
     ({ ...layer, width, height }) as ProductLayer;
-  const guneslik: ProductLayer = { id: 'g', type: 'guneslik', included: true, pricing: emptyPricing(), width: null, height: null, note: null };
+  const guneslik: ProductLayer = { id: 'g', type: 'guneslik', included: true, addons: [], pricing: emptyPricing(), width: null, height: null, note: null };
 
   it('productCanvasMeasure: dört ürün tipi, null kombinasyonları, virgül', () => {
     expect(productCanvasMeasure(sized(mechanical('s', 'stor'), 120, 150), NO_WIN)).toBe('120 × 150');
@@ -696,7 +696,7 @@ describe('tuvalde perde ölçüsü (Küçük Tur T1)', () => {
 });
 
 describe('rustik yerleşimi: atandığı perdenin üstünde (Teslim H7)', () => {
-  const GUN: ProductLayer = { id: 'gun', type: 'guneslik', included: true, pricing: emptyPricing(), width: null, height: null, note: null };
+  const GUN: ProductLayer = { id: 'gun', type: 'guneslik', included: true, addons: [], pricing: emptyPricing(), width: null, height: null, note: null };
   const R = 6;
   const place = (layers: ProductLayer[]) => productLayerPlacements(layers, SEGMENTS, RANGES, BODY, 240);
   const rustikOf = (placements: ReturnType<typeof place>, id: string) => placements.find((placement) => placement.id === id)!;

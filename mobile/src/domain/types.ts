@@ -9,6 +9,9 @@
  * değerleri hariç — onlar ustanın esnaf terimi, çevrilmez.
  */
 
+import type { DikeyStorOptions, FonOptions, JaluziOptions, PliseOptions, StorOptions, TulOptions, ZebraOptions } from './productOptions';
+import type { MechanicalProductType, PairPart, ProductType } from './productTypes';
+
 /**
  * Ölçü değeri, **santimetre** cinsinden.
  *
@@ -22,9 +25,11 @@
  */
 export type Measurement = number | null;
 
-/** Ustanın esnaf terimi — çevrilmez (CLAUDE.md §2b). */
-export type ProductType = 'tul' | 'fon' | 'guneslik' | 'rustik' | 'stor' | 'jaluzi' | 'plise';
-export type MechanicalProductType = 'stor' | 'jaluzi' | 'plise';
+/**
+ * Ustanın esnaf terimi — çevrilmez (CLAUDE.md §2b). Tip listesinin tek kaynağı
+ * `productTypes.ts` (Teslim Revize L1); burada yalnız yeniden dışa açılır.
+ */
+export type { MechanicalProductType, PairPart, ProductType };
 
 /**
  * Ürünün miktar birimi: tül/fon/güneşlik metre, mekanikler m² (Fiyat contract F6), türer.
@@ -89,6 +94,25 @@ export interface WidthSegment {
 export interface LayerBase {
   /** Siparişe dahil mi (B-g). `true` doğar. */
   included: boolean;
+  /**
+   * Ek kalemler (Teslim Revize L6): motor, ek parça gibi katmana bağlı ayrı fiyatlı satırlar.
+   * Boş dizi = yok. Tutar `layerTotal`da katmanın tutarına eklenir.
+   */
+  addons: LayerAddon[];
+}
+
+/**
+ * Katmana bağlı ek kalem (L6): ad, birim, miktar × birim fiyat. `source` `drive`
+ * ise motor/otomasyon seçiminin kurduğu satırdır (seçim kalkınca silinir),
+ * `manual` ise ustanın eklediği. Miktar/fiyat boş `null`dur.
+ */
+export interface LayerAddon {
+  id: string;
+  name: string;
+  unit: QuantityUnit;
+  quantity: number | null;
+  unitPrice: number | null;
+  source: 'manual' | 'drive';
 }
 
 /**
@@ -105,6 +129,8 @@ export interface TulLayer extends LayerBase {
   pricing: Pricing;
   /** Perdecinin ölçüye düştüğü not (§3h); boşsa `null`, `""` saklanmaz. Eksik ölçü sayımına girmez. */
   note: string | null;
+  /** Seçenekler (L4): toplama yönü. Kaydedilmemişse varsayılan. */
+  options: TulOptions;
 }
 
 export interface FonLayer extends LayerBase {
@@ -116,6 +142,8 @@ export interface FonLayer extends LayerBase {
   pricing: Pricing;
   /** Perdecinin ölçüye düştüğü not (§3h); boşsa `null`, `""` saklanmaz. Eksik ölçü sayımına girmez. */
   note: string | null;
+  /** Seçenekler (L4): renk, toplama, bordür, saçak, bulyon. */
+  options: FonOptions;
 }
 
 /**
@@ -156,10 +184,24 @@ export interface RustikLayer extends LayerBase {
   note: string | null;
 }
 
-/** Stor, jaluzi, plise. Soldan sağa sıra = `productLayers` içindeki sıraları. */
-export interface MechanicalLayer extends LayerBase {
+/**
+ * Duvar kağıdı (Teslim Revize L2): pencereye bağlı düz panel, parçaya bağlı değil,
+ * pencere başına sınır yok. Ölçüsü (genişlik × yükseklik) eksik ölçü sayımına girer.
+ * Birimi m², önerilen miktar genişlik × yükseklik / 10000.
+ */
+export interface DuvarKagidiLayer extends LayerBase {
   id: string;
-  type: MechanicalProductType;
+  type: 'duvar_kagidi';
+  width: Measurement;
+  height: Measurement;
+  pricing: Pricing;
+  /** Perdecinin ölçüye düştüğü not (§3h); boşsa `null`, `""` saklanmaz. Eksik ölçü sayımına girmez. */
+  note: string | null;
+}
+
+/** Mekaniklerin ortak alanları (stor, dikey stor, zebra, tül stor, jaluzi, plise). Soldan sağa sıra = `productLayers` içindeki sıraları. */
+interface MechanicalBase extends LayerBase {
+  id: string;
   width: Measurement;
   height: Measurement;
   pricing: Pricing;
@@ -172,14 +214,54 @@ export interface MechanicalLayer extends LayerBase {
   segmentId: string | null;
   /** Zincir yönü (B-f); isteğe bağlı, boşsa `null`. Eksik ölçü sayımına girmez. */
   chainSide: CurtainSide | null;
+  /**
+   * Bitişik bölme çifti (L3): çiftli plise ve tül stor tek karede iki katmandır, her biri
+   * kendi ölçüsü/kataloğu/fiyatı/notu/"Siparişe dahil"i ile. İkisi AYNI `pairId`yi taşır;
+   * tek katmanda ikisi de `null`. `pairPart`: `upper`/`lower` (plise), `tul`/`stor` (tül stor).
+   */
+  pairId: string | null;
+  pairPart: PairPart | null;
 }
+
+export interface StorLayer extends MechanicalBase {
+  type: 'stor';
+  options: StorOptions;
+}
+
+export interface DikeyStorLayer extends MechanicalBase {
+  type: 'dikey_stor';
+  options: DikeyStorOptions;
+}
+
+export interface ZebraLayer extends MechanicalBase {
+  type: 'zebra';
+  options: ZebraOptions;
+}
+
+/** Tül stor: seçenek yok; her zaman çift (`tul` + `stor` bölmeleri). */
+export interface TulStorLayer extends MechanicalBase {
+  type: 'tul_stor';
+}
+
+export interface JaluziLayer extends MechanicalBase {
+  type: 'jaluzi';
+  options: JaluziOptions;
+}
+
+export interface PliseLayer extends MechanicalBase {
+  type: 'plise';
+  options: PliseOptions;
+}
+
+/** Cama bağlanan, kendi kutusunu isteyen ürünler. */
+export type MechanicalLayer = StorLayer | DikeyStorLayer | ZebraLayer | TulStorLayer | JaluziLayer | PliseLayer;
 
 /**
  * Ürün katmanı (F0-8, Ölçü Modeli v2 §2). Ürünün ölçüsü pencereden
  * türetilmez, elle girilir (CLAUDE.md kural 4); parçaya bağlı değildir,
  * parça silmek ürünü etkilemez. Fiyat alanları `pricing`te (Fiyat contract §4a).
  */
-export type ProductLayer = TulLayer | FonLayer | GuneslikLayer | RustikLayer | MechanicalLayer;
+export type ProductLayer = TulLayer | FonLayer | GuneslikLayer | RustikLayer | DuvarKagidiLayer | MechanicalLayer;
 
 /**
  * Notun bağlandığı hedef (§3h): pencerenin kendisi, bir genişlik parçası ya da

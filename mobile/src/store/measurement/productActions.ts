@@ -4,6 +4,7 @@ import {
   createGuneslik,
   createMechanical,
   createRustik,
+  createWallpaper,
   createTul,
   emptyGlassIds,
   detachFromRustiks,
@@ -58,6 +59,7 @@ export function createProductActions({ set, mutate }: StoreContext): Pick<
   | 'addFon'
   | 'addFonPair'
   | 'addGuneslik'
+  | 'addWallpaper'
   | 'addRustik'
   | 'setRustikAttachments'
   | 'setLayerFabric'
@@ -110,6 +112,17 @@ export function createProductActions({ set, mutate }: StoreContext): Pick<
           recomputeWindowQuantities(
             rooms,
             updateWindowProductLayers(rooms, windowId, (layers) => [...layers, createGuneslik()]),
+            windowId
+          )
+        ),
+      })),
+
+    addWallpaper: (windowId) =>
+      mutate((state) => ({
+        orders: updateSelectedOrderRooms(state.orders, state.selectedOrderId, (rooms) =>
+          recomputeWindowQuantities(
+            rooms,
+            updateWindowProductLayers(rooms, windowId, (layers) => [...layers, createWallpaper()]),
             windowId
           )
         ),

@@ -41,6 +41,7 @@ const TABLE_ORDER: readonly TableName[] = [
   'width_segments',
   'product_layers',
   'rustik_attachments',
+  'layer_addons',
 ];
 
 function rowsEqual(a: object, b: object): boolean {

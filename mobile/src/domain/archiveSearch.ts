@@ -18,7 +18,7 @@ import {
 import type { Order } from './order';
 import { orderSummary } from './order';
 import { deliveryDateFromPicker } from './orderSummary';
-import { PRODUCT_TYPES, productTypeLabel } from './product';
+import { PRODUCT_TYPES, productTypeLabel } from './productTypes';
 import type { Room } from './types';
 
 /** Görünüm: bugünkü iki çip + "Arşivdekiler" (tek seçimli grup, A-e). */

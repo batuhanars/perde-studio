@@ -48,7 +48,7 @@ const shop: ShopSettings = { fabricAllowanceCm: 20, shopName: 'Yıldırım Perde
 
 const tul = (id: string, quantity: number | null, unitPrice: number | null): ProductLayer => ({
   id,
-  type: 'tul', included: true,
+  type: 'tul', included: true, addons: [], options: { gather: null },
   width: null,
   height: null,
   pricing: pricing(quantity, unitPrice, { fabricId: 'f1', pleatTypeId: 'p1' }),
@@ -56,7 +56,7 @@ const tul = (id: string, quantity: number | null, unitPrice: number | null): Pro
 });
 const fon = (id: string, hasRustik: boolean, width: number | null): ProductLayer => ({
   id,
-  type: 'fon', included: true,
+  type: 'fon', included: true, addons: [], options: { color: null, gather: false, border: null, fringe: null, pompom: null },
   side: 'left',
   width,
   height: null,
@@ -65,7 +65,7 @@ const fon = (id: string, hasRustik: boolean, width: number | null): ProductLayer
 });
 const stor = (id: string, segmentId: string | null): ProductLayer => ({
   id,
-  type: 'stor', included: true, chainSide: null,
+  type: 'stor', included: true, addons: [], pairId: null, pairPart: null, options: { drive: { kind: null, power: null, side: null }, slatCount: 0, laser: false }, chainSide: null,
   width: 100,
   height: 150,
   pricing: pricing(1.5, 1000),

@@ -23,17 +23,17 @@ function priced(quantity: number | null, unitPrice: number | null, extra: Partia
 }
 
 function tul(id: string, quantity: number | null, unitPrice: number | null, fabricId: string | null = null): ProductLayer {
-  return { id, type: 'tul', included: true, width: null, height: null, pricing: priced(quantity, unitPrice, { fabricId }), note: null };
+  return { id, type: 'tul', included: true, addons: [], options: { gather: null }, width: null, height: null, pricing: priced(quantity, unitPrice, { fabricId }), note: null };
 }
 
 function guneslik(id: string, quantity: number | null, unitPrice: number | null): ProductLayer {
-  return { id, type: 'guneslik', included: true, width: null, height: null, pricing: priced(quantity, unitPrice), note: null };
+  return { id, type: 'guneslik', included: true, addons: [], width: null, height: null, pricing: priced(quantity, unitPrice), note: null };
 }
 
 function stor(id: string, quantity: number | null, unitPrice: number | null): ProductLayer {
   return {
     id,
-    type: 'stor', included: true, chainSide: null,
+    type: 'stor', included: true, addons: [], pairId: null, pairPart: null, options: { drive: { kind: null, power: null, side: null }, slatCount: 0, laser: false }, chainSide: null,
     width: 100,
     height: 150,
     pricing: priced(quantity, unitPrice),

@@ -5,16 +5,20 @@ import { parseSignature, type Signature } from '../domain/signature';
 import { SHOP_SETTINGS_ID } from '../domain/catalog';
 import type { Customer } from '../domain/customer';
 import type { Order, OrderItem, OrderStatus } from '../domain/order';
+import { parseProductOptions, serializeProductOptions } from '../domain/productOptions';
 import type {
   CurtainSide,
+  DuvarKagidiLayer,
   FabricUnit,
   FonLayer,
   GuneslikLayer,
+  LayerAddon,
   MechanicalLayer,
-  MechanicalProductType,
+  PairPart,
   Pricing,
   ProductLayer,
   ProductType,
+  QuantityUnit,
   Room,
   RustikLayer,
   SegmentKind,
@@ -42,6 +46,7 @@ export type TableName =
   | 'width_segments'
   | 'product_layers'
   | 'rustik_attachments'
+  | 'layer_addons'
   | 'fabrics'
   | 'pleat_types'
   | 'contract_clauses'
@@ -129,6 +134,23 @@ export interface ProductLayerRow {
   included: 0 | 1;
   /** Miktar birimi: yalnız rustikte (`'mt' | 'adet'`), diğerlerinde `NULL` (H4). */
   quantity_unit: 'mt' | 'adet' | null;
+  /** Seçenekler JSON (v15, L4); `NULL` = seçim yok (varsayılan) ya da seçeneği olmayan tip. */
+  options: string | null;
+  /** Bitişik bölme çifti (v15, L3): ikisi de `NULL` = tek katman. */
+  pair_id: string | null;
+  pair_part: PairPart | null;
+}
+
+/** Katmanın ek kalemi (v15, L6). `layer_id` katmana bağlar; sıra `sort_index`. */
+export interface LayerAddonRow {
+  id: string;
+  layer_id: string;
+  sort_index: number;
+  name: string;
+  unit: QuantityUnit;
+  quantity: number | null;
+  unit_price: number | null;
+  source: 'manual' | 'drive';
 }
 
 /**
@@ -200,6 +222,7 @@ export interface TableRowMap {
   width_segments: WidthSegmentRow;
   product_layers: ProductLayerRow;
   rustik_attachments: RustikAttachmentRow;
+  layer_addons: LayerAddonRow;
   fabrics: FabricRow;
   pleat_types: PleatTypeRow;
   contract_clauses: ContractClauseRow;
@@ -261,8 +284,12 @@ export const TABLE_COLUMNS: { [T in TableName]: readonly (keyof TableRowMap[T] &
     'chain_side',
     'included',
     'quantity_unit',
+    'options',
+    'pair_id',
+    'pair_part',
   ],
   rustik_attachments: ['id', 'rustik_layer_id'],
+  layer_addons: ['id', 'layer_id', 'sort_index', 'name', 'unit', 'quantity', 'unit_price', 'source'],
   fabrics: [
     'id',
     'category',
@@ -379,6 +406,26 @@ export function rustikAttachmentRows(layer: ProductLayer): TableRowEntry[] {
   );
 }
 
+/** Katmanın her ek kalemi için bir satır (v15, L6); `sort_index` kalemin dizideki yeri. */
+export function layerAddonRows(layer: ProductLayer): TableRowEntry[] {
+  return layer.addons.map(
+    (addon, index): TableRowEntry => ({
+      table: 'layer_addons',
+      id: addon.id,
+      row: {
+        id: addon.id,
+        layer_id: layer.id,
+        sort_index: index,
+        name: addon.name,
+        unit: addon.unit,
+        quantity: addon.quantity,
+        unit_price: addon.unitPrice,
+        source: addon.source,
+      },
+    })
+  );
+}
+
 /** `sortIndex` domain'de yok: `productLayers` dizisindeki indeks (§3a). */
 export function layerToRow(layer: ProductLayer, windowId: string, sortIndex: number): ProductLayerRow {
   const base = {
@@ -398,17 +445,27 @@ export function layerToRow(layer: ProductLayer, windowId: string, sortIndex: num
     included: layer.included ? (1 as const) : (0 as const),
     // Birim yalnız rustikte saklanır (H4); kayıt yokken 'mt'.
     quantity_unit: layer.type === 'rustik' ? (layer.pricing.unit ?? ('mt' as const)) : null,
+    // Seçenek yalnız seçeneği olan tipte; varsayılana eşitse `NULL` (satır temiz kalır).
+    options: serializeProductOptions(layer.type, 'options' in layer ? layer.options : null),
   };
+  const noPair = { pair_id: null, pair_part: null };
   switch (layer.type) {
     case 'tul':
     case 'guneslik':
-      return { ...base, side: null, segment_id: null, chain_side: null };
     case 'rustik':
-      return { ...base, side: null, segment_id: null, chain_side: null };
+    case 'duvar_kagidi':
+      return { ...base, side: null, segment_id: null, chain_side: null, ...noPair };
     case 'fon':
-      return { ...base, side: layer.side, segment_id: null, chain_side: null };
+      return { ...base, side: layer.side, segment_id: null, chain_side: null, ...noPair };
     default:
-      return { ...base, side: null, segment_id: layer.segmentId, chain_side: layer.chainSide };
+      return {
+        ...base,
+        side: null,
+        segment_id: layer.segmentId,
+        chain_side: layer.chainSide,
+        pair_id: layer.pairId,
+        pair_part: layer.pairPart,
+      };
   }
 }
 
@@ -468,8 +525,8 @@ export function flattenRoom(room: Room, orderId: string, into: TableRowEntry[]):
     win.productLayers.forEach((layer, index) => {
       into.push({ table: 'product_layers', id: layer.id, row: layerToRow(layer, win.id, index) });
     });
-    // Atamalar bütün katman satırlarından sonra (FK); `diff` zaten tablo sırasıyla yazar.
-    for (const layer of win.productLayers) into.push(...rustikAttachmentRows(layer));
+    // Atamalar ve ek kalemler bütün katman satırlarından sonra (FK); `diff` zaten tablo sırasıyla yazar.
+    for (const layer of win.productLayers) into.push(...rustikAttachmentRows(layer), ...layerAddonRows(layer));
   }
 }
 
@@ -537,7 +594,22 @@ export function rowToSettings(row: ShopSettingsRow): ShopSettings {
   };
 }
 
-export function rowToLayer(row: ProductLayerRow, attachedLayerIds: readonly string[] = []): ProductLayer {
+export function rowToAddon(row: LayerAddonRow): LayerAddon {
+  return {
+    id: row.id,
+    name: row.name,
+    unit: row.unit,
+    quantity: row.quantity,
+    unitPrice: row.unit_price,
+    source: row.source,
+  };
+}
+
+export function rowToLayer(
+  row: ProductLayerRow,
+  attachedLayerIds: readonly string[] = [],
+  addons: readonly LayerAddon[] = []
+): ProductLayer {
   const included = row.included === 1;
   const pricing: Pricing = {
     fabricId: row.fabric_id,
@@ -546,70 +618,62 @@ export function rowToLayer(row: ProductLayerRow, attachedLayerIds: readonly stri
     quantityManual: row.quantity_manual === 1,
     unitPrice: row.unit_price,
   };
+  const common = { id: row.id, pricing, note: row.note, included, addons: [...addons] };
   switch (row.type) {
-    case 'tul': {
-      const layer: TulLayer = {
-        id: row.id,
+    case 'tul':
+      return {
+        ...common,
         type: 'tul',
         width: row.width,
         height: row.height,
-        pricing,
-        note: row.note,
-        included,
-      };
-      return layer;
-    }
-    case 'guneslik': {
-      const layer: GuneslikLayer = {
-        id: row.id,
-        type: 'guneslik',
-        width: row.width,
-        height: row.height,
-        pricing,
-        note: row.note,
-        included,
-      };
-      return layer;
-    }
-    case 'rustik': {
-      const layer: RustikLayer = {
-        id: row.id,
+        options: parseProductOptions('tul', row.options),
+      } satisfies TulLayer;
+    case 'guneslik':
+      return { ...common, type: 'guneslik', width: row.width, height: row.height } satisfies GuneslikLayer;
+    case 'duvar_kagidi':
+      return { ...common, type: 'duvar_kagidi', width: row.width, height: row.height } satisfies DuvarKagidiLayer;
+    case 'rustik':
+      return {
+        ...common,
         type: 'rustik',
         width: row.width,
         attachedLayerIds: [...attachedLayerIds],
         pricing: { ...pricing, unit: row.quantity_unit ?? 'mt' },
-        note: row.note,
-        included,
-      };
-      return layer;
-    }
-    case 'fon': {
+      } satisfies RustikLayer;
+    case 'fon':
       // CHECK (type = 'fon') = (side IS NOT NULL): fonda `side` her zaman dolu.
-      const layer: FonLayer = {
-        id: row.id,
+      return {
+        ...common,
         type: 'fon',
         side: row.side as CurtainSide,
         width: row.width,
         height: row.height,
-        pricing,
-        note: row.note,
-        included,
-      };
-      return layer;
-    }
+        options: parseProductOptions('fon', row.options),
+      } satisfies FonLayer;
     default: {
-      const layer: MechanicalLayer = {
-        id: row.id,
-        type: row.type as MechanicalProductType,
+      const mechanical = {
+        ...common,
         width: row.width,
         height: row.height,
-        pricing,
-        note: row.note,
         segmentId: row.segment_id,
         chainSide: row.chain_side,
-        included,
+        pairId: row.pair_id,
+        pairPart: row.pair_part,
       };
-      return layer;
+      switch (row.type) {
+        case 'stor':
+          return { ...mechanical, type: 'stor', options: parseProductOptions('stor', row.options) };
+        case 'dikey_stor':
+          return { ...mechanical, type: 'dikey_stor', options: parseProductOptions('dikey_stor', row.options) };
+        case 'zebra':
+          return { ...mechanical, type: 'zebra', options: parseProductOptions('zebra', row.options) };
+        case 'jaluzi':
+          return { ...mechanical, type: 'jaluzi', options: parseProductOptions('jaluzi', row.options) };
+        case 'plise':
+          return { ...mechanical, type: 'plise', options: parseProductOptions('plise', row.options) };
+        default:
+          return { ...mechanical, type: 'tul_stor' } satisfies MechanicalLayer;
+      }
     }
   }
 }

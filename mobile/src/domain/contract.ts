@@ -6,7 +6,8 @@ import { buildOrderDocument, type OrderDocumentInput, type QuoteDocument } from 
 import { formatOrderDate, formatOrderDateTime, formatOrderNumber, type Order } from './order';
 import { formatDeliveryDate, MONEY_LABELS, orderMoney } from './orderSummary';
 import { formatMoney } from './pricing';
-import { includedLayers, PRODUCT_TYPES } from './product';
+import { includedLayers } from './product';
+import { PRODUCT_TYPES } from './productTypes';
 import type { Signature } from './signature';
 import { isSignatureValid } from './signature';
 

@@ -25,19 +25,35 @@ import {
   createRustik,
   mechanicalBindingsValid,
   relocateMechanicals,
-  PRODUCT_TYPES,
   productLayerLabels,
   productSizeText,
-  productTypeLabel,
   effectiveWidth,
   tulUsesWindowDefaults,
 } from './product';
+import { isMechanicalType, MECHANICAL_TYPES, PRODUCT_TYPES, productTypeLabel } from './productTypes';
 import type { ProductLayer, SegmentKind, WidthSegment } from './types';
 
 describe('PRODUCT_TYPES', () => {
-  it('yedi tip, seçici sırasıyla: Tül · Fon · Güneşlik · Rustik · Stor · Jaluzi · Plise (§3f, Fiyat F8, B-d)', () => {
-    expect(PRODUCT_TYPES.map((definition) => definition.type)).toEqual(['tul', 'fon', 'guneslik', 'rustik', 'stor', 'jaluzi', 'plise']);
-    expect(PRODUCT_TYPES.map((definition) => definition.label)).toEqual(['Tül', 'Fon', 'Güneşlik', 'Rustik', 'Stor', 'Jaluzi', 'Plise']);
+  it('on bir tip: Tül · Fon · Güneşlik · Rustik · Stor · Dikey Stor · Zebra · Tül Stor · Jaluzi · Plise · Duvar Kağıdı (L1)', () => {
+    expect(PRODUCT_TYPES.map((definition) => definition.type)).toEqual([
+      'tul', 'fon', 'guneslik', 'rustik', 'stor', 'dikey_stor', 'zebra', 'tul_stor', 'jaluzi', 'plise', 'duvar_kagidi',
+    ]);
+    expect(PRODUCT_TYPES.map((definition) => definition.label)).toEqual([
+      'Tül', 'Fon', 'Güneşlik', 'Rustik', 'Stor', 'Dikey Stor', 'Zebra', 'Tül Stor', 'Jaluzi', 'Plise', 'Duvar Kağıdı',
+    ]);
+  });
+
+  it('seçici grupları: Kumaş (Tül, Fon, Güneşlik) · Mekanik (altı) · Diğer (Rustik, Duvar Kağıdı)', () => {
+    const labels = (group: string) => PRODUCT_TYPES.filter((definition) => definition.group === group).map((definition) => definition.label);
+    expect(labels('fabric')).toEqual(['Tül', 'Fon', 'Güneşlik']);
+    expect(labels('mechanical')).toEqual(['Stor', 'Dikey Stor', 'Zebra', 'Tül Stor', 'Jaluzi', 'Plise']);
+    expect(labels('other')).toEqual(['Rustik', 'Duvar Kağıdı']);
+  });
+
+  it('MECHANICAL_TYPES gruptan türer; isMechanicalType yalnız onlara evet der', () => {
+    expect([...MECHANICAL_TYPES]).toEqual(['stor', 'dikey_stor', 'zebra', 'tul_stor', 'jaluzi', 'plise']);
+    for (const definition of PRODUCT_TYPES) expect(isMechanicalType(definition.type)).toBe(definition.group === 'mechanical');
+    expect(isMechanicalType('kornis')).toBe(false);
   });
 });
 

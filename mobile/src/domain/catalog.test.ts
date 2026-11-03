@@ -351,15 +351,15 @@ describe('pleatTypesNewestFirst (Teslim D-a)', () => {
 describe('katalog grupları (Teslim K1)', () => {
   it('CATALOG_CATEGORIES: sekme sırası ve izinli birimler', () => {
     expect(CATALOG_CATEGORIES.map((info) => info.category)).toEqual(['fabric', 'mechanical', 'side_product', 'accessory', 'wallpaper']);
-    expect(CATALOG_CATEGORIES.map((info) => info.allowedUnits)).toEqual([['mt'], ['m2'], ['adet', 'mt', 'm2'], ['adet', 'mt', 'm2'], ['m2', 'adet']]);
+    expect(CATALOG_CATEGORIES.map((info) => info.allowedUnits)).toEqual([['mt'], ['m2'], ['adet', 'mt', 'm2'], ['adet', 'mt', 'm2'], ['m2']]);
     expect(CATALOG_CATEGORIES.map((info) => info.newLabel)).toEqual(['Yeni Kumaş', 'Yeni Mekanik', 'Yeni Yan Ürün', 'Yeni Aksesuar', 'Yeni Duvar Kağıdı']);
   });
 
   it('categoryForProduct: her ürün tipi bir gruba düşer', () => {
     const expected: Record<ProductType, string> = {
       tul: 'fabric', fon: 'fabric', guneslik: 'fabric',
-      stor: 'mechanical', jaluzi: 'mechanical', plise: 'mechanical',
-      rustik: 'accessory',
+      stor: 'mechanical', dikey_stor: 'mechanical', zebra: 'mechanical', tul_stor: 'mechanical', jaluzi: 'mechanical', plise: 'mechanical',
+      rustik: 'accessory', duvar_kagidi: 'wallpaper',
     };
     for (const [type, category] of Object.entries(expected)) {
       expect(categoryForProduct(type as ProductType)).toBe(category);

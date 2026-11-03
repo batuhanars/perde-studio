@@ -32,7 +32,7 @@ const shop: ShopSettings = {
 
 const layer: ProductLayer = {
   id: 'l1',
-  type: 'tul', included: true,
+  type: 'tul', included: true, addons: [], options: { gather: null },
   width: null,
   height: null,
   pricing: { fabricId: 'f1', pleatTypeId: null, quantity: 3, quantityManual: true, unitPrice: 6709 },
@@ -152,7 +152,7 @@ describe('renderDocumentHtml', () => {
   it('eksik ölçü kehribar kutuda, notlar yok', () => {
     const fon: ProductLayer = {
       id: 'l2',
-      type: 'fon', included: true,
+      type: 'fon', included: true, addons: [], options: { color: null, gather: false, border: null, fringe: null, pompom: null },
       side: 'right',
       width: null,
       height: null,

@@ -15,7 +15,7 @@ const ADD_BUTTON_HEIGHT = 46;
 
 interface ProductsSectionProps {
   win: Window;
-  /** Perde listesi açık mı (§3c-2); başlık ve "+ Perde Ekle" her zaman görünür. */
+  /** Ürün listesi açık mı (§3c-2); başlık ve "+ Ürün Ekle" her zaman görünür. */
   open: boolean;
   onToggleOpen: () => void;
   onOpenPicker: () => void;
@@ -33,11 +33,12 @@ interface ProductsSectionProps {
 }
 
 /**
- * Sağ panelin "Perdeler" bölümü (F0-8, F0-9 — contract §7i).
+ * Sağ panelin "Ürünler" bölümü (F0-8, F0-9 — contract §7i; Teslim Revize L2: "Perdeler"
+ * artık "Ürünler", tül ve mekanikten başka duvar kağıdı da var).
  *
- * Açılıp kapanan başlık (§3c-2), her zaman görünen "+ Perde Ekle" ve açıksa
+ * Açılıp kapanan başlık (§3c-2), her zaman görünen "+ Ürün Ekle" ve açıksa
  * katman satırları. Tasarımdan (`Perde Olcu Ekrani.dc.html` satır 407-419):
- * "+ Perde Ekle" düğmesi 46 yüksek, köşe 10, `primary` zemin.
+ * "+ Ürün Ekle" düğmesi 46 yüksek, köşe 10, `primary` zemin.
  *
  * Panel EN YENİ ÜSTTE çizer (Teslim Revize B-e): görünüm sırası saklanan sıranın
  * tersi; saklanan sıra, numaralar (`Tül 1` eski olandır), özet ve PDF değişmez.
@@ -68,11 +69,11 @@ export function ProductsSection({
   return (
     <View className="gap-1.5">
       <PanelSectionHeader
-        title="Perdeler"
+        title="Ürünler"
         count={win.productLayers.length}
         open={open}
         onToggle={onToggleOpen}
-        accessibilityLabels={{ open: 'Perdeleri gizle', closed: 'Perdeleri göster' }}
+        accessibilityLabels={{ open: 'Ürünleri gizle', closed: 'Ürünleri göster' }}
       />
 
       {!readOnly && (
@@ -82,7 +83,7 @@ export function ProductsSection({
           className="items-center justify-center rounded-[10px] bg-primary"
         >
           <AppText variant="body" className="font-sans-bold text-base text-white">
-            + Perde Ekle
+            + Ürün Ekle
           </AppText>
         </Pressable>
       )}

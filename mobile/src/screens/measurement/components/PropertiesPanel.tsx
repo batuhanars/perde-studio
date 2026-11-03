@@ -47,6 +47,7 @@ export function PropertiesPanel() {
   const moveSegmentDown = useMeasurementStore((state) => state.moveSegmentDown);
   const addTul = useMeasurementStore((state) => state.addTul);
   const addGuneslik = useMeasurementStore((state) => state.addGuneslik);
+  const addWallpaper = useMeasurementStore((state) => state.addWallpaper);
   const addRustik = useMeasurementStore((state) => state.addRustik);
   const setRustikAttachments = useMeasurementStore((state) => state.setRustikAttachments);
   const addFon = useMeasurementStore((state) => state.addFon);
@@ -213,6 +214,7 @@ export function PropertiesPanel() {
           onClose={() => setPickerOpen(false)}
           onAddTul={() => addTul(selectedWindow.id)}
           onAddGuneslik={() => addGuneslik(selectedWindow.id)}
+          onAddWallpaper={() => addWallpaper(selectedWindow.id)}
           onAddRustik={(ids) => addRustik(selectedWindow.id, ids)}
           onAddFon={(side) => addFon(selectedWindow.id, side)}
           onAddFonPair={() => addFonPair(selectedWindow.id)}

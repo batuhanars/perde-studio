@@ -137,7 +137,7 @@ describe('tül kanatları, çizim sırası (Teslim C4)', () => {
   type PL = import('../domain/types').ProductLayer;
   const body = { left: 0, top: 0, right: 400, bottom: 300 };
   const guneslik = (id: string) =>
-    ({ id, type: 'guneslik', included: true, pricing: emptyPricing(), width: null, height: null, note: null }) as PL;
+    ({ id, type: 'guneslik', included: true, addons: [], pricing: emptyPricing(), width: null, height: null, note: null }) as PL;
   const tul = (id: string) => ({ ...createTul(), id });
   const place = (layers: PL[]) => productLayerPlacements(layers, [], [], body, 400);
 
@@ -190,7 +190,7 @@ describe('tül kanatları, çizim sırası (Teslim C4)', () => {
   it('çizim listesi: güneşlik, tül, kutular, fon, zincirler (bütün kutulardan sonra), rustik', () => {
     const stor = (id: string) => ({ ...createMechanical('stor', null), id, chainSide: 'right' as const });
     const jaluzi = (id: string) => ({ ...createMechanical('jaluzi', null), id, chainSide: 'left' as const });
-    const rustik = { id: 'r', type: 'rustik', included: true, width: null, attachedLayerIds: [], pricing: emptyPricing(), note: null } as PL;
+    const rustik = { id: 'r', type: 'rustik', included: true, addons: [], width: null, attachedLayerIds: [], pricing: emptyPricing(), note: null } as PL;
     const fon = { id: 'f', type: 'fon', side: 'left', included: true, width: null, height: null, pricing: emptyPricing(), note: null } as PL;
     const placements = place([rustik, fon, stor('s'), jaluzi('j'), tul('t'), guneslik('g')]);
     const list = layerDrawList(placements, body).map((item) => item.kind + ':' + item.placement.id);

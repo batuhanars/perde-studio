@@ -5,8 +5,9 @@ import type { Rect } from '../../../components/shared/keypadPosition';
 import { AppText } from '../../../components/ui/AppText';
 import { MaterialIcons } from '../../../components/ui/Icon';
 import { CHAIN_SIDE_LABELS, hasChain, isMechanicalLayer, type SizeChipValue } from '../../../domain/product';
-import type { CurtainSide, ProductLayer, ProductType } from '../../../domain/types';
+import type { CurtainSide, ProductLayer } from '../../../domain/types';
 import { TOUCH } from '../../../theme/layout';
+import { TYPE_BADGE } from '../../../theme/typeBadge';
 import { useReadOnly } from '../readOnlyContext';
 import { MeasurementChip } from './MeasurementChip';
 import { NoteMenuButton } from './NoteMenuButton';
@@ -15,26 +16,6 @@ import { NoteMenuButton } from './NoteMenuButton';
 const BUTTON_SIZE = 34;
 /** `hitSlop` payı — 34'ü F0-10'un en az 44dp etkin hedefine büyütür: (44-34)/2. */
 const BUTTON_HIT_SLOP = 5;
-
-/**
- * Tip rozetinin renkleri (tasarımın kendi rozet setleri, `BULGULAR.md`).
- *
- * **`jaluzi` için tasarımda rozet YOK** — tasarım bu tipi çizmedi. Yeni bir ton
- * uydurmak yerine palette'in nötr çifti kullanıldı (aynı yolu eskiden
- * `toplama` izlemişti). PM isterse tek satır değişir.
- *
- * Sınıf adları tam metin olarak yazılı: NativeWind derleme anında kaynakta
- * gördüğü sınıfları üretir, `bg-${type}-bg` gibi birleştirilmiş adlar boş çıkar.
- */
-const BADGE_CLASSES: Record<ProductType, string> = {
-  tul: 'bg-tul-bg text-tul-fg',
-  fon: 'bg-fon-bg text-fon-fg',
-  guneslik: 'bg-surface-alt text-text-secondary',
-  rustik: 'bg-surface-alt text-text-secondary',
-  stor: 'bg-stor-bg text-stor-fg',
-  jaluzi: 'bg-surface-alt text-text-secondary',
-  plise: 'bg-plise-bg text-plise-fg',
-};
 
 interface ProductRowProps {
   layer: ProductLayer;
@@ -94,7 +75,7 @@ export function ProductRow({ layer, label, editingAxis, onSelectSize, sizes, onO
         <View className="min-w-0 flex-1 flex-row flex-wrap items-center gap-x-2 gap-y-1">
         <AppText
           variant="label"
-          className={`overflow-hidden rounded px-2 py-0.5 text-[13px] font-sans-bold tracking-[0.1em] ${BADGE_CLASSES[layer.type]}`}
+          className={`overflow-hidden rounded px-2 py-0.5 text-[13px] font-sans-bold tracking-[0.1em] ${TYPE_BADGE[layer.type].bg} ${TYPE_BADGE[layer.type].fg}`}
         >
           {label}
         </AppText>

@@ -1,7 +1,10 @@
 import { newId } from '../lib/id';
 import { formatMeasurement, totalWidth } from './measurement';
+import { defaultOptions, OPTION_LABELS } from './productOptions';
+import { isMechanicalType, productTypeLabel } from './productTypes';
 import type {
   CurtainSide,
+  DuvarKagidiLayer,
   FonLayer,
   GuneslikLayer,
   MechanicalLayer,
@@ -15,46 +18,17 @@ import type {
   WidthSegment,
 } from './types';
 
-/**
- * Ürün tipi tanımı — değer ve kullanıcıya görünen etiket **tek yerde**
- * (contract §7i). Sıra "Ürün Ekle" seçicisinin sırası (Ölçü Modeli v2 §3f):
- * Tül · Fon · Güneşlik · Rustik · Stor · Jaluzi · Plise (Fiyat contract F8,
- * Teslim Revize B-d).
- *
- * `type` değerleri Türkçe ASCII kalır (CLAUDE.md §2b: ustanın esnaf terimi,
- * çevrilmez). `label` kullanıcıya görünen metin, Türkçe karakterli.
- */
-export interface ProductTypeDefinition {
-  type: ProductType;
-  label: string;
-}
-
-export const PRODUCT_TYPES: readonly ProductTypeDefinition[] = [
-  { type: 'tul', label: 'Tül' },
-  { type: 'fon', label: 'Fon' },
-  { type: 'guneslik', label: 'Güneşlik' },
-  { type: 'rustik', label: 'Rustik' },
-  { type: 'stor', label: 'Stor' },
-  { type: 'jaluzi', label: 'Jaluzi' },
-  { type: 'plise', label: 'Plise' },
-];
-
-/** Ürün tipinin kullanıcıya görünen adı. Bilinmeyen tip gelirse (olmamalı) değerin kendisi. */
-export function productTypeLabel(type: ProductType): string {
-  return PRODUCT_TYPES.find((definition) => definition.type === type)?.label ?? type;
-}
-
 /** Fiyat alanları boş doğan katman: kumaş yok, miktar yok, otomatik mod (Fiyat contract §4a). */
 export function emptyPricing(): Pricing {
   return { fabricId: null, pleatTypeId: null, quantity: null, quantityManual: false, unitPrice: null };
 }
 
 /**
- * Ölçüsü eksik ölçü sayımına (§2b) giren katman: fon ve mekanikler. Tülün,
+ * Ölçüsü eksik ölçü sayımına (§2b) giren katman: fon, mekanikler ve duvar kağıdı (L2). Tülün,
  * güneşliğin ve rustiğin ölçüsü isteğe bağlı, sayıma girmez (Fiyat contract F8,
  * Teslim Revize B-d).
  */
-export function isMeasuredProduct(layer: ProductLayer): layer is FonLayer | MechanicalLayer {
+export function isMeasuredProduct(layer: ProductLayer): layer is FonLayer | MechanicalLayer | DuvarKagidiLayer {
   return layer.type !== 'tul' && layer.type !== 'guneslik' && layer.type !== 'rustik';
 }
 
@@ -125,7 +99,7 @@ export function availableFonSides(layers: readonly ProductLayer[]): CurtainSide[
 
 /** Yeni tül — ölçüler `null` (isteğe bağlı, §3g-4/1). */
 export function createTul(): TulLayer {
-  return { id: newId(), type: 'tul', width: null, height: null, pricing: emptyPricing(), note: null, included: true };
+  return { id: newId(), type: 'tul', width: null, height: null, pricing: emptyPricing(), note: null, included: true, addons: [], options: defaultOptions('tul') };
 }
 
 /** Yeni rustik — uzunluk `null` (elle girilir, ön değer yok, H3); atanan perdeler `attachedLayerIds`. */
@@ -138,6 +112,7 @@ export function createRustik(attachedLayerIds: readonly string[] = []): RustikLa
     pricing: { ...emptyPricing(), unit: 'mt' },
     note: null,
     included: true,
+    addons: [],
   };
 }
 
@@ -226,17 +201,58 @@ export function createFon(side: CurtainSide): FonLayer {
     pricing: emptyPricing(),
     note: null,
     included: true,
+    addons: [],
+    options: defaultOptions('fon'),
   };
 }
 
 /** Yeni güneşlik — tül gibi ölçüler `null` (isteğe bağlı), pencere başına sınır yok (F8). */
 export function createGuneslik(): GuneslikLayer {
-  return { id: newId(), type: 'guneslik', width: null, height: null, pricing: emptyPricing(), note: null, included: true };
+  return { id: newId(), type: 'guneslik', width: null, height: null, pricing: emptyPricing(), note: null, included: true, addons: [] };
 }
 
-/** Yeni stor / jaluzi / plise: ölçüleri `null`, `segmentId` verilmezse camsız (`null`, §3j/1). */
-export function createMechanical(type: MechanicalProductType, segmentId: string | null = null): MechanicalLayer {
-  return { id: newId(), type, width: null, height: null, pricing: emptyPricing(), note: null, segmentId, chainSide: null, included: true };
+/** Yeni duvar kağıdı (L2): ölçüler `null`, parçaya bağlı değil, pencere başına sınır yok. */
+export function createWallpaper(): DuvarKagidiLayer {
+  return { id: newId(), type: 'duvar_kagidi', width: null, height: null, pricing: emptyPricing(), note: null, included: true, addons: [] };
+}
+
+/**
+ * Yeni mekanik: ölçüleri `null`, `segmentId` verilmezse camsız (`null`, §3j/1). Bitişik
+ * bölme çifti için `pair` verilir (L3): `createMechanical` tek katman döndürür, çifti
+ * `createMechanicalPair` kurar.
+ */
+export function createMechanical(
+  type: MechanicalProductType,
+  segmentId: string | null = null,
+  pair: { pairId: string; pairPart: NonNullable<MechanicalLayer['pairPart']> } | null = null
+): MechanicalLayer {
+  const base = {
+    id: newId(),
+    width: null,
+    height: null,
+    pricing: emptyPricing(),
+    note: null,
+    segmentId,
+    chainSide: null,
+    included: true,
+    addons: [],
+    pairId: pair?.pairId ?? null,
+    pairPart: pair?.pairPart ?? null,
+  };
+  switch (type) {
+    case 'stor':
+      return { ...base, type, options: defaultOptions('stor') };
+    case 'dikey_stor':
+      return { ...base, type, options: defaultOptions('dikey_stor') };
+    case 'zebra':
+      return { ...base, type, options: defaultOptions('zebra') };
+    case 'jaluzi':
+      return { ...base, type, options: defaultOptions('jaluzi') };
+    case 'plise':
+      return { ...base, type, options: defaultOptions('plise') };
+    case 'tul_stor':
+      return { ...base, type };
+  }
 }
 
 /** Pencerede 2'den az cam varsa cam seçimi gürültüdür: konum metni ve "Camı Değiştir" gösterilmez (§3i-E2). */
@@ -365,7 +381,7 @@ export function emptyGlassIds(
 }
 
 export function isMechanicalLayer(layer: ProductLayer): layer is MechanicalLayer {
-  return layer.type === 'stor' || layer.type === 'jaluzi' || layer.type === 'plise';
+  return isMechanicalType(layer.type);
 }
 
 /**
@@ -373,17 +389,19 @@ export function isMechanicalLayer(layer: ProductLayer): layer is MechanicalLayer
  * "Sol Fon" / "Sağ Fon", "Stor 1", "Jaluzi 1", "Plise 1". Mekanik
  * numaralar aynı tipin KENDİ içindeki sırasıdır (`Stor 1, Jaluzi 1, Stor 2`).
  * Güneşlik tekse "Güneşlik", birden fazlaysa "Güneşlik 1", "Güneşlik 2" (F8);
- * tül de aynı kuralla: tekse "Tül", birden çoksa "Tül 1", "Tül 2" (B-b).
+ * tül de aynı kuralla: tekse "Tül", birden çoksa "Tül 1", "Tül 2" (B-b); duvar kağıdı da (L2).
  */
 export function productLayerLabels(layers: readonly ProductLayer[]): string[] {
   const counts: Record<string, number> = {};
   const guneslikTotal = layers.filter((layer) => layer.type === 'guneslik').length;
   const tulTotal = layers.filter((layer) => layer.type === 'tul').length;
+  const wallpaperTotal = layers.filter((layer) => layer.type === 'duvar_kagidi').length;
   const labels = layers.map((layer) => {
     if (layer.type === 'fon') return layer.side === 'left' ? 'Sol Fon' : 'Sağ Fon';
     if (layer.type === 'rustik') return ''; // ikinci geçişte doldurulur (atandığı perdelerin etiketleri)
     if (layer.type === 'guneslik' && guneslikTotal === 1) return 'Güneşlik';
     if (layer.type === 'tul' && tulTotal === 1) return 'Tül';
+    if (layer.type === 'duvar_kagidi' && wallpaperTotal === 1) return 'Duvar Kağıdı';
     counts[layer.type] = (counts[layer.type] ?? 0) + 1;
     return `${productTypeLabel(layer.type)} ${counts[layer.type]}`;
   });
@@ -456,7 +474,7 @@ export function productPanelOrder(layers: readonly ProductLayer[]): { layer: Pro
 }
 
 /** Zincir yönünün kullanıcıya görünen adı (B-f). */
-export const CHAIN_SIDE_LABELS: Record<CurtainSide, string> = { left: 'Sol', right: 'Sağ' };
+export const CHAIN_SIDE_LABELS: Record<CurtainSide, string> = OPTION_LABELS.side;
 
 /**
  * Belge ve özet satır etiketinin zincir eki (B-f): " · Zincir Sağ"; zincir
@@ -467,9 +485,9 @@ export function chainSuffix(layer: ProductLayer): string {
   return side !== null ? ` · Zincir ${CHAIN_SIDE_LABELS[side]}` : '';
 }
 
-/** Zinciri olan mekanik tip (Teslim J2): stor ve jaluzi evet, plise hayır (plisede zincir yok). */
+/** Zinciri olan mekanik tip (Teslim J2, L2): stor, dikey stor, zebra, jaluzi, tül stor evet; plise hayır (plisede zincir yok). */
 export function hasChain(type: ProductType): boolean {
-  return type === 'stor' || type === 'jaluzi';
+  return type === 'stor' || type === 'dikey_stor' || type === 'zebra' || type === 'jaluzi' || type === 'tul_stor';
 }
 
 /**

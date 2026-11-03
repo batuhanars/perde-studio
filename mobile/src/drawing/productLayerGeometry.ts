@@ -25,6 +25,14 @@ export interface SegmentRange {
 /** Bir katmanın çizim biçimi: gövde boyunca dikey panel (tül, fon; rustik yalnız köşe noktaları) ya da ortada kutu (mekanikler). */
 export type LayerShape = 'panel' | 'box';
 
+/**
+ * Etiketi tam genişlikli etiket sütununa giren tipler (tül, güneşlik, duvar kağıdı): bütün gövdeyi
+ * kaplayan paneller (tül kanatlı olabilir). Etiket yerleşimi, zincirden kaçınma ve not işareti buna bakar.
+ */
+export function isFullWidthPanelType(type: LayerPlacement['type']): boolean {
+  return type === 'tul' || type === 'guneslik' || type === 'duvar_kagidi';
+}
+
 export interface LayerPlacement {
   id: string;
   type: ProductLayer['type'];
@@ -463,7 +471,7 @@ function mechanicalSlice(
 
 /**
  * Ürün katmanlarının tuvaldeki yerleşimini hesaplar (Ölçü Modeli v2 §3g).
- * Sonuç **çizim sırasında** (§3i-E3/1): tül → mekanikler → fon → rustik
+ * Sonuç **çizim sırasında** (§3i-E3/1): duvar kağıdı → güneşlik → tül → mekanikler → fon → rustik
  * (yalnız köşe noktaları; alttan üste); çipler ve not işaretleri bunların üstünde ayrıca çizilir.
  *
  * - Tül: gövdenin tam genişliği (duvar dahil, tül duvara taşabilir), tam yükseklik.
@@ -487,6 +495,7 @@ export function productLayerPlacements(
   const bodyHeight = body.bottom - body.top;
   if (bodyWidth <= 0 || bodyHeight <= 0) return [];
 
+  const wallpapers: LayerPlacement[] = [];
   const guneslikler: LayerPlacement[] = [];
   const tuls: LayerPlacement[] = [];
   const fons: LayerPlacement[] = [];
@@ -499,7 +508,8 @@ export function productLayerPlacements(
   // Etiket sütunu (C4-d): tek tül ya da tül kanatları (tek satır, kanatlar yan yana) + güneşlikler.
   const tulLayers = layers.filter((layer) => layer.type === 'tul');
   const guneslikLayers = layers.filter((layer) => layer.type === 'guneslik');
-  const columnRows = (tulLayers.length > 0 ? 1 : 0) + guneslikLayers.length;
+  const wallpaperLayers = layers.filter((layer) => layer.type === 'duvar_kagidi');
+  const columnRows = (tulLayers.length > 0 ? 1 : 0) + guneslikLayers.length + wallpaperLayers.length;
   const column = fullWidthLabelLayout(body, rows.length, columnRows);
   const columnLine = (line: number) => ({
     labelTop: column.tops[line],
@@ -509,7 +519,23 @@ export function productLayerPlacements(
   });
 
   for (const layer of layers) {
-    if (layer.type === 'guneslik') {
+    if (layer.type === 'duvar_kagidi') {
+      // Duvar kağıdı (Teslim Revize L2): güneşlik gibi tam gövde düz panel, güneşliğin de ARKASINDA
+      // (en altta) çizilir; etiketi tül/güneşliklerden sonra aynı sütuna girer.
+      wallpapers.push({
+        id: layer.id,
+        type: layer.type,
+        shape: 'panel',
+        ...columnLine((tulLayers.length > 0 ? 1 : 0) + guneslikLayers.length + wallpaperLayers.indexOf(layer)),
+        labelX: body.left,
+        labelWidth: bodyWidth,
+        included: layer.included,
+        x: body.left,
+        y: body.top,
+        width: bodyWidth,
+        height: bodyHeight,
+      });
+    } else if (layer.type === 'guneslik') {
       // Güneşlik pencereyi kaplayan desensiz düz kumaş, tülün ARKASINDA (C4-c).
       guneslikler.push({
         id: layer.id,
@@ -601,7 +627,7 @@ export function productLayerPlacements(
   }
 
   placeRustiks(layers, rustiks, [...guneslikler, ...tuls, ...fons]);
-  return [...guneslikler, ...tuls, ...mechanicals, ...fons, ...rustiks];
+  return [...wallpapers, ...guneslikler, ...tuls, ...mechanicals, ...fons, ...rustiks];
 }
 
 /**

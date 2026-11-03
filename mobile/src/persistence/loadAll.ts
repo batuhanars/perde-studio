@@ -10,6 +10,7 @@ import {
   rowToItem,
   rowToLayer,
   rowToOrder,
+  rowToAddon,
   rowToOrderContract,
   rowToPleatType,
   rowToRoom,
@@ -65,6 +66,7 @@ export function loadAll(db: Db): PersistedState {
   const segmentRows = selectLive(db, 'width_segments');
   const layerRows = selectLive(db, 'product_layers');
   const attachmentRows = selectLive(db, 'rustik_attachments');
+  const addonRows = selectLive(db, 'layer_addons');
 
   const customers = customerRows.map(rowToCustomer);
   const customerIds = new Set(customers.map((customer) => customer.id));
@@ -76,6 +78,7 @@ export function loadAll(db: Db): PersistedState {
   const segmentsByWindow = groupBy(segmentRows, (row) => row.window_id);
   const layersByWindow = groupBy(layerRows, (row) => row.window_id);
   const attachmentsByRustik = groupBy(attachmentRows, (row) => row.rustik_layer_id);
+  const addonsByLayer = groupBy(addonRows, (row) => row.layer_id);
 
   const attached = { orders: 0, order_items: 0, order_contracts: 0, rooms: 0, windows: 0, width_segments: 0, product_layers: 0 };
 
@@ -97,6 +100,7 @@ export function loadAll(db: Db): PersistedState {
           return rowToLayer(
             row,
             (attachmentsByRustik.get(row.id) ?? []).map((attachment) => attachment.id),
+            (addonsByLayer.get(row.id) ?? []).map(rowToAddon),
           );
         });
         // Atama sırası saklanmaz (H2): pencere katman sırasına dizilir, store'daki biçimle aynı.

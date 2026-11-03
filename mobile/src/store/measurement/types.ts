@@ -260,6 +260,11 @@ export interface MeasurementStore {
    */
   addGuneslik: (windowId: string) => void;
   /**
+   * Pencereye duvar kağıdı ekler (Teslim Revize L2): güneşlik gibi parçaya bağlı değil, pencere
+   * başına sınır yok. Ölçüsüz doğar; ölçüsü eksik ölçü sayımına girer (fon/mekanik gibi).
+   */
+  addWallpaper: (windowId: string) => void;
+  /**
    * Pencereye rustik ekler ve verilen tül/fonlara asar (Teslim Revize H2): pencerede
    * birden çok rustik olabilir; bir perde en çok bir rustikte. Penceredeki tül/fon
    * olmayan ya da başka rustike atanmış idler SESSİZCE düşer. Uzunluk `null` doğar

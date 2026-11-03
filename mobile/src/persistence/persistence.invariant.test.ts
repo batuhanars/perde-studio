@@ -1,4 +1,5 @@
 import { defaultShopSettings } from '../domain/catalog';
+import { isMechanicalLayer } from '../domain/product';
 import { useCustomerStore } from '../store/customerStore';
 import { useMeasurementStore } from '../store/measurementStore';
 import type { Db } from './db';
@@ -139,7 +140,7 @@ describe('ana invariant: her store eyleminden sonra loadAll(flush) === store', (
       for (const order of ms().orders) {
         for (const layer of order.rooms.flatMap((room) => room.windows.flatMap((win) => win.productLayers))) {
           seenTypes.add(layer.type);
-          if (layer.type !== 'tul' && layer.type !== 'fon' && layer.type !== 'guneslik' && layer.type !== 'rustik' && layer.segmentId === null) sawGlasslessMechanical = true;
+          if (isMechanicalLayer(layer) && layer.segmentId === null) sawGlasslessMechanical = true;
         }
       }
       const state = { customers: cs().customers, orders: ms().orders, ...CATALOG };

@@ -3,6 +3,7 @@ import { panelLabelSpot } from '../../../drawing/labelPlacement';
 import type { ChainShape } from '../../../drawing/patternGeometry';
 import {
   type BodyRect,
+  isFullWidthPanelType,
   LABEL_HEIGHT_DP,
   labelLength,
   LABEL_TOP_OFFSET,
@@ -91,7 +92,7 @@ export function productNoteMarkerCenter(placement: LayerPlacement, label: string
   const cx = placement.x + placement.width / 2;
   const rect = labelRect(placement, label, avoid);
 
-  if (placement.shape === 'panel' && (placement.type === 'tul' || placement.type === 'guneslik')) {
+  if (placement.shape === 'panel' && isFullWidthPanelType(placement.type)) {
     // Etiket sütununun ilk satırında etiketin üstü (bugünkü kural); sonraki
     // satırlarda üstü bir önceki etiketin metnine bineceği için KENDİ etiketinin
     // yanı: tek satırlar sağda, çift satırlar solda (satır aralığı işaret çapından

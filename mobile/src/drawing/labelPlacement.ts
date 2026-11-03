@@ -1,5 +1,5 @@
 import { chainShape, type ChainShape } from './patternGeometry';
-import { type BodyRect, LABEL_HEIGHT_DP, LABEL_LINE_PITCH_RATIO, type LayerPlacement } from './productLayerGeometry';
+import { type BodyRect, isFullWidthPanelType, LABEL_HEIGHT_DP, LABEL_LINE_PITCH_RATIO, type LayerPlacement } from './productLayerGeometry';
 
 /**
  * Panel etiketinin zincirden kaçınması (Teslim E3). Tül kanadı etiketi ve tam
@@ -27,9 +27,9 @@ export function chainObstacles(placements: readonly LayerPlacement[], body: Pick
   });
 }
 
-/** Etiketin yalnız tül ve güneşlik panelleri için geçerli olduğu yer (fon etiketi ayrı kural). */
+/** Etiketin yalnız tam genişlikli paneller (tül, güneşlik, duvar kağıdı) için geçerli olduğu yer (fon etiketi ayrı kural). */
 function avoidsChains(placement: LayerPlacement): boolean {
-  return placement.shape === 'panel' && (placement.type === 'tul' || placement.type === 'guneslik');
+  return placement.shape === 'panel' && isFullWidthPanelType(placement.type);
 }
 
 export function panelLabelSpot(
