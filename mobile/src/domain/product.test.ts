@@ -34,7 +34,7 @@ import {
   effectiveWidth,
   tulUsesWindowDefaults,
 } from './product';
-import { isMechanicalType, MECHANICAL_TYPES, PRODUCT_TYPES, productTypeLabel } from './productTypes';
+import { catalogNoun, isMechanicalType, MECHANICAL_TYPES, PRODUCT_TYPES, productTypeLabel } from './productTypes';
 import type { MechanicalLayer, ProductLayer, SegmentKind, WidthSegment } from './types';
 
 describe('PRODUCT_TYPES', () => {
@@ -96,6 +96,20 @@ describe('effectiveWidth (§3g-4/1)', () => {
 
   it('girilmemiş ve toplam da bilinmiyorsa null', () => {
     expect(effectiveWidth(createTul(), { widthSegments: [{ width: 40 }, { width: null }], productLayers: [] })).toBeNull();
+  });
+});
+
+describe('catalogNoun (Teslim Revize M7)', () => {
+  it('tül, fon, güneşlik ve rustik: kumaş kelimesi aynen', () => {
+    for (const type of ['tul', 'fon', 'guneslik', 'rustik'] as const) {
+      expect(catalogNoun(type)).toEqual({ pricingButton: 'Kumaş ve fiyat', noneSelected: 'Kumaş seçilmedi' });
+    }
+  });
+
+  it('mekanikler ve duvar kağıdı: Katalog ve fiyat / Kayıt seçilmedi', () => {
+    for (const type of ['stor', 'dikey_stor', 'zebra', 'tul_stor', 'jaluzi', 'plise', 'duvar_kagidi'] as const) {
+      expect(catalogNoun(type)).toEqual({ pricingButton: 'Katalog ve fiyat', noneSelected: 'Kayıt seçilmedi' });
+    }
   });
 });
 

@@ -5,6 +5,7 @@ import type { Rect } from '../../../components/shared/keypadPosition';
 import { AppText } from '../../../components/ui/AppText';
 import { MaterialIcons } from '../../../components/ui/Icon';
 import { CHAIN_SIDE_LABELS, canHaveChain, isMechanicalLayer, type SizeChipValue } from '../../../domain/product';
+import { catalogNoun } from '../../../domain/productTypes';
 import type { CurtainSide, ProductLayer } from '../../../domain/types';
 import { TOUCH } from '../../../theme/layout';
 import { TYPE_BADGE } from '../../../theme/typeBadge';
@@ -232,18 +233,19 @@ export function ProductRow({ layer, label, editingAxis, onSelectSize, sizes, onO
         </AppText>
       )}
 
-      {/* Salt okunur (kilitli sipariş): "Kumaş ve fiyat" penceresi hiç açılmaz (daha az kod, L2 kararı).
+      {/* Salt okunur (kilitli sipariş): katalog ve fiyat penceresi hiç açılmaz (daha az kod, L2 kararı).
+          Düğme metni tipe göre (M7): tül, fon, güneşlik "Kumaş ve fiyat", mekanik ve duvar kağıdı "Katalog ve fiyat".
           Seçili kumaş satırı yalnız gösterilir, boş düğme hiç çizilmez. */}
       {pricing.fabricName === null ? (
         !readOnly && (
           <Pressable
             onPress={onOpenPricing}
-            accessibilityLabel={`${label}, kumaş ve fiyat`}
+            accessibilityLabel={`${label}, ${catalogNoun(layer.type).pricingButton.toLowerCase()}`}
             className="items-center justify-center rounded-[10px] border border-primary-border bg-primary-light"
             style={{ minHeight: TOUCH.rowMin }}
           >
             <AppText variant="body" className="font-sans-bold text-[14.5px] text-primary">
-              Kumaş ve fiyat
+              {catalogNoun(layer.type).pricingButton}
             </AppText>
           </Pressable>
         )
@@ -251,7 +253,7 @@ export function ProductRow({ layer, label, editingAxis, onSelectSize, sizes, onO
         <Pressable
           onPress={onOpenPricing}
           disabled={readOnly}
-          accessibilityLabel={`${label}, kumaş ve fiyat`}
+          accessibilityLabel={`${label}, ${catalogNoun(layer.type).pricingButton.toLowerCase()}`}
           className="justify-center rounded-[10px] border border-line-soft bg-white px-2.5 py-1"
           style={{ minHeight: TOUCH.rowMin }}
         >

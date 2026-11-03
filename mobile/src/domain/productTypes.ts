@@ -62,6 +62,24 @@ export function productTypeLabel(type: ProductType): string {
 }
 
 /**
+ * Katalogdan seçim metinleri (Teslim Revize M7): kumaşla yapılan ürünlerde (tül, fon, güneşlik) ve rustikte
+ * "Kumaş ve fiyat" / "Kumaş seçilmedi"; mekanik ve duvar kağıdında kumaş kelimesi yanlış, "Katalog ve fiyat" /
+ * "Kayıt seçilmedi". Panel satırı düğmesi ve özet satırı bu tek yardımcıdan okur.
+ */
+export interface CatalogWording {
+  /** Satırdaki katalog + fiyat düğmesinin metni. */
+  pricingButton: string;
+  /** Katalogdan hiçbir şey seçilmemişken özet satırında görünen metin. */
+  noneSelected: string;
+}
+
+export function catalogNoun(type: ProductType): CatalogWording {
+  return isMechanicalType(type) || type === 'duvar_kagidi'
+    ? { pricingButton: 'Katalog ve fiyat', noneSelected: 'Kayıt seçilmedi' }
+    : { pricingButton: 'Kumaş ve fiyat', noneSelected: 'Kumaş seçilmedi' };
+}
+
+/**
  * Bitişik bölme çiftindeki yer (L3): çiftli plisede `upper` (üst yarı) + `lower`
  * (alt yarı), tül storda `tul` + `stor`. Çiftin ilk bölmesi (`upper`, `tul`) "başlangıç",
  * ikincisi "izleyici"dir.

@@ -3,6 +3,7 @@ import { View } from 'react-native';
 import { AppText } from '../../components/ui/AppText';
 import type { SummaryNotIncludedRow, SummaryRoomGroup, SummaryRow } from '../../domain/orderSummary';
 import { formatMoney, formatMoneyAmount, formatQuantity } from '../../domain/pricing';
+import { catalogNoun } from '../../domain/productTypes';
 import { toTurkishUpperCase } from '../../lib/text';
 import { TYPE_BADGE } from '../../theme/typeBadge';
 
@@ -44,7 +45,7 @@ function SummaryRowView({ row, notIncluded = false }: { row: SummaryRow; notIncl
           numberOfLines={1}
         >
           {/* Ek kalem satırında kumaş yok (L6): "Ek kalem". */}
-          {row.addonId !== null ? 'Ek kalem' : (row.fabricName ?? 'Kumaş seçilmedi')}
+          {row.addonId !== null ? 'Ek kalem' : (row.fabricName ?? catalogNoun(row.layerType).noneSelected)}
         </AppText>
         {/* Seçenek özeti etikete eklenmez, kumaş adının altında ikincil metin (L7). */}
         {row.options !== null && (
