@@ -1,6 +1,7 @@
 import { Circle, DashPathEffect, Group, Line, Path, Rect, Skia } from '@shopify/react-native-skia';
 
 import { SKIA_COLORS } from '../../../theme/skiaColors';
+import { layerDetailOps } from '../../../drawing/layerDetails';
 import {
   BOX_STROKE_DP,
   chainShape,
@@ -23,6 +24,7 @@ import {
   wingDivider,
 } from '../../../drawing/patternGeometry';
 import { fonOutline, type BodyRect, type LayerPlacement, rustikCenters, rustikLine } from '../../../drawing/productLayerGeometry';
+import { DetailOps } from './DetailOps';
 
 /** Hat kalınlıkları ve desen sabitleri `drawing/patternGeometry.ts`te (PDF çizimiyle ortak). */
 const BOX_STROKE = BOX_STROKE_DP;
@@ -35,8 +37,8 @@ const RUSTIK_RADIUS = RUSTIK_RADIUS_DP;
 
 interface ProductLayerShapesProps {
   placements: readonly LayerPlacement[];
-  /** Zincirin gövde altını geçmemesi için gövdenin alt kenarı (C-d). */
-  body: Pick<BodyRect, 'bottom'>;
+  /** Gövde: zincirin altını geçmemesi (C-d) ve katman detaylarının sınırı (Teslim Revize M1). */
+  body: BodyRect;
 }
 
 /** Dahil olmayan katmanın kesik/boşluk deseni (C-e); dahil olanda çizim hiç değişmez. */
@@ -82,9 +84,9 @@ export function ProductLayerShapes({ placements, body }: ProductLayerShapesProps
           );
         }
         return placement.shape === 'box' ? (
-          <BoxShape key={placement.id} placement={placement} />
+          <BoxShape key={placement.id} placement={placement} body={body} />
         ) : (
-          <PanelShape key={placement.id} placement={placement} />
+          <PanelShape key={placement.id} placement={placement} body={body} />
         );
       })}
     </Group>
@@ -107,15 +109,16 @@ function ChainView({ placement, body }: { placement: LayerPlacement; body: Pick<
  * Dikey panel: tül dokusuz ve YARI SAYDAM (duvar dolgusu altından görünsün,
  * §3g-2/4); fon taralı ve aşağı doğru incelir (§3g-2/2, `fonOutline`).
  */
-function PanelShape({ placement }: { placement: LayerPlacement }) {
-  return placement.type === 'fon' ? <FonShape placement={placement} /> : <TulShape placement={placement} />;
+function PanelShape({ placement, body }: { placement: LayerPlacement; body: BodyRect }) {
+  return placement.type === 'fon' ? <FonShape placement={placement} body={body} /> : <TulShape placement={placement} body={body} />;
 }
 
 /** Duvar kağıdı (Teslim Revize L2): düz panel, en altta; renk duvar dolgusu (yeni renk yok), dahil olmayanda kesikli kenar. */
-function WallpaperShape({ placement }: { placement: LayerPlacement }) {
+function WallpaperShape({ placement, body }: { placement: LayerPlacement; body: BodyRect }) {
   return (
     <Group opacity={placement.included ? 1 : EXCLUDED_OPACITY}>
       <Rect x={placement.x} y={placement.y} width={placement.width} height={placement.height} color={SKIA_COLORS.wallFill} />
+      <DetailOps ops={layerDetailOps(placement, body)} />
       <Rect
         x={placement.x}
         y={placement.y}
@@ -131,8 +134,8 @@ function WallpaperShape({ placement }: { placement: LayerPlacement }) {
   );
 }
 
-function TulShape({ placement }: { placement: LayerPlacement }) {
-  if (placement.type === 'duvar_kagidi') return <WallpaperShape placement={placement} />;
+function TulShape({ placement, body }: { placement: LayerPlacement; body: BodyRect }) {
+  if (placement.type === 'duvar_kagidi') return <WallpaperShape placement={placement} body={body} />;
   if (placement.type === 'guneslik') return <GuneslikShape placement={placement} />;
   const spacing = panelLineSpacing(placement.type);
   const lines = spacing === null ? [] : verticalPatternLines(placement, spacing);
@@ -168,6 +171,7 @@ function TulShape({ placement }: { placement: LayerPlacement }) {
           </Rect>
         )}
       </Group>
+      <DetailOps ops={layerDetailOps(placement, body)} />
     </Group>
   );
 }
@@ -199,7 +203,7 @@ function GuneslikShape({ placement }: { placement: LayerPlacement }) {
  * (alt genişlik = üst × `FON_BOTTOM_WIDTH_RATIO`). Tarama bu yola KIRPILIR:
  * şeritler panelin dikdörtgeninde üretilir, `Group clip` dışına taşanı keser.
  */
-function FonShape({ placement }: { placement: LayerPlacement }) {
+function FonShape({ placement, body }: { placement: LayerPlacement; body: BodyRect }) {
   const outline = fonOutline(placement);
   const path = Skia.Path.Make();
   path.moveTo(outline.topOuter.x, outline.topOuter.y);
@@ -233,12 +237,13 @@ function FonShape({ placement }: { placement: LayerPlacement }) {
           {excludedDash(placement.included)}
         </Path>
       </Group>
+      <DetailOps ops={layerDetailOps(placement, body)} />
     </Group>
   );
 }
 
 /** Ortadaki kutu — stor düz zeminli, plise 45° taralı, jaluzi stor kutusu + yatay çizgiler. */
-function BoxShape({ placement }: { placement: LayerPlacement }) {
+function BoxShape({ placement, body }: { placement: LayerPlacement; body: BodyRect }) {
   const isPlise = placement.type === 'plise';
   // 45° şeritler (`pliseStripeLines`): kutunun dışına taşanları `Group clip` kırpıyor.
   const diagonals = isPlise ? pliseStripeLines(placement) : [];
@@ -269,6 +274,7 @@ function BoxShape({ placement }: { placement: LayerPlacement }) {
         jaluziLines(placement).map((line) => (
           <Line key={line.p1.y} p1={line.p1} p2={line.p2} color={SKIA_COLORS.panelEdge} strokeWidth={EDGE_STROKE} />
         ))}
+      <DetailOps ops={layerDetailOps(placement, body)} />
       <Rect
         x={placement.x}
         y={placement.y}

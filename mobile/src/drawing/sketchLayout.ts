@@ -1,3 +1,4 @@
+import type { ProductOptions } from '../domain/productOptions';
 import type { CurtainSide, Measurement, PairPart, ProductLayer, WidthSegment } from '../domain/types';
 import { bodyHeightFactor, isMechanicalType, mechanicalRows } from '../theme/mechanicalRows';
 import { type BodyRect, type LayerPlacement, productLayerPlacements } from './productLayerGeometry';
@@ -30,6 +31,8 @@ export interface PlacementSource {
   /** Yalnız mekanikte: bitişik bölme çifti (L3). */
   pairId?: string | null;
   pairPart?: PairPart | null;
+  /** Seçenekler (Teslim Revize M1); çizim detayları okur. */
+  options?: ProductOptions;
 }
 
 /** Bir genişlik parçasının PDF birimleriyle gövde-yerel yatay aralığı. */

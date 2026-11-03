@@ -51,6 +51,18 @@ export const SKIA_COLORS = {
   wallFill: '#F1F4F4',
 
   /**
+   * Katman detayı renkleri (Teslim Revize M1, `drawing/layerDetails.ts` `DetailColor`). `frame` yukarıda.
+   * `pattern` = `panelEdge`; `patternFill` = `pliseBorder` tonu (zebra bantları, koyu dolgu). `DOC_COLORS` ile BİREBİR (testle bağlı).
+   */
+  slat: '#B7791F',
+  laser: '#8B3A62',
+  motor: '#16304E',
+  ribbon: '#6B4F2A',
+  trim: '#8B3A62',
+  pattern: '#C6D0D1',
+  patternFill: '#8A9A9B',
+
+  /**
    * Tuvalin kılavuz ızgarası (G8, contract §7k) — tasarım satır 97'nin dört
    * `linear-gradient`inden: ince 20px `#EDF2F2`, kalın 100px `#E3EAEA`.
    * Palette'te tam karşılıkları yok, tasarımın kendi tonları.

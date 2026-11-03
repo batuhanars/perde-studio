@@ -28,13 +28,16 @@ import {
   labelFits,
   labelLength,
   labelOrientation,
+  type BodyRect,
   type CanvasLabel,
   type LayerPlacement,
   rustikCenters,
   rustikLine,
 } from '../drawing/productLayerGeometry';
 import { panelLabelSpot } from '../drawing/labelPlacement';
+import { layerDetailOps } from '../drawing/layerDetails';
 import { DOC_COLORS } from './documentColors';
+import { detailOpsSvg } from './detailOpsSvg';
 import { escapeHtml } from './escapeHtml';
 
 /**
@@ -52,6 +55,8 @@ export interface LayerSvgFrame {
   scale: number;
   /** Gövdenin alt kenarı (dp), zincir sınırı. */
   bodyBottom: number;
+  /** Gövde dikdörtgeni (dp): katman detaylarının sınırı (Teslim Revize M1). */
+  body: BodyRect;
   fontFamily: string;
 }
 
@@ -74,6 +79,7 @@ export function layerShapeSvg(placement: LayerPlacement, frame: LayerSvgFrame): 
   const L = (d: number) => r(d * s);
   const dash = placement.included ? '' : ` stroke-dasharray="${L(EXCLUDED_DASH_DP)} ${L(EXCLUDED_GAP_DP)}"`;
   const edge = EDGE_STROKE_DP;
+  const details = detailOpsSvg(layerDetailOps(placement, frame.body), frame);
   const line = (p1: { x: number; y: number }, p2: { x: number; y: number }, color: string, width: number) =>
     `<line x1="${X(p1.x)}" y1="${Y(p1.y)}" x2="${X(p2.x)}" y2="${Y(p2.y)}" stroke="${color}" stroke-width="${L(width)}"/>`;
 
@@ -92,7 +98,7 @@ export function layerShapeSvg(placement: LayerPlacement, frame: LayerSvgFrame): 
     const box = `x="${X(placement.x)}" y="${Y(placement.y)}" width="${L(placement.width)}" height="${L(placement.height)}"`;
     return layerGroup(
       placement,
-      `<rect ${box} fill="${DOC_COLORS.wallFill}"/><rect ${box} fill="none" stroke="${DOC_COLORS.panelEdge}" stroke-width="${L(edge)}"${dash}/>`
+      `<rect ${box} fill="${DOC_COLORS.wallFill}"/>${details}<rect ${box} fill="none" stroke="${DOC_COLORS.panelEdge}" stroke-width="${L(edge)}"${dash}/>`
     );
   }
 
@@ -119,7 +125,7 @@ export function layerShapeSvg(placement: LayerPlacement, frame: LayerSvgFrame): 
       ? ''
       : `<rect ${box} fill="none" stroke="${DOC_COLORS.panelEdge}" stroke-width="${L(edge)}"${dash}/>`;
     const wing = divider === null ? '' : line({ x: divider.x, y: divider.y1 }, { x: divider.x, y: divider.y2 }, DOC_COLORS.panelEdge, edge);
-    return layerGroup(placement, `<g opacity="${CURTAIN_OPACITY}"><rect ${box} fill="${DOC_COLORS.plainFill}"/>${pattern}${wing}${border}</g>`);
+    return layerGroup(placement, `<g opacity="${CURTAIN_OPACITY}"><rect ${box} fill="${DOC_COLORS.plainFill}"/>${pattern}${wing}${border}</g>${details}`);
   }
 
   if (placement.type === 'fon') {
@@ -135,7 +141,8 @@ export function layerShapeSvg(placement: LayerPlacement, frame: LayerSvgFrame): 
         `<path d="${outline}" fill="${DOC_COLORS.fonFill}"/>` +
         `<path d="${folds}" fill="none" stroke="${DOC_COLORS.fonEdge}" stroke-opacity="${FON_FOLD_OPACITY}" stroke-width="${L(edge)}"/>` +
         `<path d="${outline}" fill="none" stroke="${DOC_COLORS.fonEdge}" stroke-width="${L(FON_EDGE_STROKE_DP)}"${dash}/>` +
-        `</g>`
+        `</g>` +
+        details
     );
   }
 
@@ -156,6 +163,7 @@ export function layerShapeSvg(placement: LayerPlacement, frame: LayerSvgFrame): 
       .map((l) => line(l.p1, l.p2, DOC_COLORS.panelEdge, edge))
       .join('');
   }
+  inner += details;
   inner += `<rect ${box} fill="none" stroke="${isPlise ? DOC_COLORS.pliseBorder : DOC_COLORS.storBorder}" stroke-width="${L(BOX_STROKE_DP)}"${dash}/>`;
   return layerGroup(placement, inner);
 }

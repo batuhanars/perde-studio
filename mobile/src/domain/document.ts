@@ -16,6 +16,7 @@ import {
 import { pdfFileName } from '../lib/fileName';
 import { roomRustikTally, rustikTallyText } from './rustikTally';
 import { formatMoney, formatMoneyAmount, formatQuantity, formatQuantityNumber, layerTotal } from './pricing';
+import { layerOptions, type ProductOptions } from './productOptions';
 import {
   chainSuffix,
   effectiveChainSide,
@@ -119,6 +120,8 @@ export interface SketchLayer {
   /** Yalnız mekanikte: bitişik bölme çifti (L3); çiftli plise iki yarı, tül stor iki üst üste kutu çizer. */
   pairId?: string | null;
   pairPart?: PairPart | null;
+  /** Katmanın seçenekleri (Teslim Revize M1): çizim detayları (renk, çıta, motor, süs ...) buradan okunur. Seçeneksiz tipte yok. */
+  options?: ProductOptions;
 }
 
 /** Pencere çiziminin girdisi (B-e, C1). */
@@ -296,6 +299,12 @@ function addonLines(layer: ProductLayer, layerLabel: string): (DocLine & LinePri
   });
 }
 
+/** Seçenekli tipte katmanın seçenekleri (kopya değil, aynı nesne: belge modeli salt okunur). */
+function optionsField(layer: ProductLayer): { options: ProductOptions } | Record<string, never> {
+  const options = layerOptions(layer);
+  return options === null ? {} : { options };
+}
+
 /**
  * Çizim modeli. Dahil olmayan katman `included: false` ile modele girer (teklifte
  * soluk çizilir); föy için `withoutExcludedLayers` onu modelden çıkarır. Dahil
@@ -324,6 +333,7 @@ function windowSketch(win: Window): WindowSketch {
       measure: productCanvasMeasure(layer, win),
       ...(layer.type === 'rustik' ? { attachedLayerIds: [...layer.attachedLayerIds] } : {}),
       ...(mechanical ? { pairId: layer.pairId, pairPart: layer.pairPart } : {}),
+      ...optionsField(layer),
     };
   });
   return {

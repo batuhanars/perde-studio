@@ -113,7 +113,7 @@ export function windowSketchSvg(sketch: WindowSketch): string {
   const bodyH = BODY_H * layout.heightFactor;
   const bodyBottom = BODY_TOP + bodyH;
   const viewH = LABEL_H + TICK + bodyH + TOTAL_H;
-  const frame: LayerSvgFrame = { originX: SIDE, originY: BODY_TOP, scale: SKETCH_SCALE, bodyBottom: layout.body.bottom, fontFamily: FONT_TEXT };
+  const frame: LayerSvgFrame = { originX: SIDE, originY: BODY_TOP, scale: SKETCH_SCALE, bodyBottom: layout.body.bottom, body: layout.body, fontFamily: FONT_TEXT };
 
   // Gövde: üstü açık dikdörtgen (üst kenarı parçaların ⊓ işaretleri çizer).
   parts.push(

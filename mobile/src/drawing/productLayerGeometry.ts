@@ -1,5 +1,6 @@
 import { formatMeasurement } from '../domain/measurement';
 import { effectiveChainSide, effectiveFonHeight, effectiveFonWidth, effectiveTulHeight, effectiveWidth, isMechanicalLayer } from '../domain/product';
+import type { ProductOptions } from '../domain/productOptions';
 import { isPairFollowerPart, type PairPart } from '../domain/productTypes';
 import type { CurtainSide, MechanicalLayer, Measurement, ProductLayer, WidthSegment, Window } from '../domain/types';
 import {
@@ -84,6 +85,18 @@ export interface LayerPlacement {
    */
   rustikRow?: number;
   rustikLined?: boolean;
+  /**
+   * Katmanın seçenekleri (Teslim Revize M1): detay çizimleri (`layerDetailOps`) okur. Seçeneği olmayan
+   * tipte (güneşlik, rustik, duvar kağıdı, tül stor) yok. PDF çizim modeli (`SketchLayer`) de taşır.
+   */
+  options?: ProductOptions | null;
+  /** Yalnız mekanikte: bitişik bölme çifti içindeki yer (L3); tül storda bölme deseni, pliseda süs kuralı buna bakar. */
+  pairPart?: PairPart | null;
+}
+
+/** Katmanın seçenekleri placement'a taşınır (yalnız seçenekli tipte alan vardır). */
+function optionsOf(layer: ProductLayer): { options: ProductOptions } | Record<string, never> {
+  return 'options' in layer && layer.options !== undefined && layer.options !== null ? { options: layer.options } : {};
 }
 
 /** Rustik katları arasındaki mesafe, nokta çapının katı (H7: kural 7, oran). */
@@ -577,6 +590,7 @@ export function productLayerPlacements(
         shape: 'panel',
         ...columnLine(0),
         ...(count >= 2 ? { wing: { index, count } } : {}),
+        ...optionsOf(layer),
         labelX: x,
         labelWidth: width,
         included: layer.included,
@@ -597,6 +611,7 @@ export function productLayerPlacements(
         shape: 'panel',
         side: layer.side,
         included: layer.included,
+        ...optionsOf(layer),
         labelTop,
         labelX: labelSpan.left,
         labelWidth: labelSpan.width,
@@ -644,6 +659,8 @@ export function productLayerPlacements(
         shape: 'box',
         included: layer.included,
         chainSide: effectiveChainSide(layer),
+        pairPart: layer.pairPart,
+        ...optionsOf(layer),
         labelTop: 0, // dikey/yatay yerleşim `ProductLayerLabels`te kutudan hesaplanır
         ...box,
         labelX: box.x,

@@ -270,6 +270,12 @@ describe('buildOrderDocument', () => {
     expect(sketch.leftHeight.text).toBe('250');
     expect(sketch.rightHeight.missing).toBe(true);
   });
+
+  it('çizim modeli seçenekleri taşır (çıta, renk, süs çizimi için)', () => {
+    const quote = buildOrderDocument(build(), 'quote');
+    const layers = quote.rooms[0].windows[1].sketch.layers;
+    expect(layers[0].options).toEqual({ drive: { kind: null, power: null, side: null }, slatCount: 0, laser: false });
+  });
 });
 
 describe('rustik ve tül ölçüsü satırları (Teslim Revize B)', () => {

@@ -39,6 +39,15 @@ export const DOC_COLORS = {
   guneslikFill: '#E2E9E9',
   /** Duvar kağıdı (L2): `SKIA_COLORS.wallFill` ile BİREBİR (duvar dolgusu, yeni renk yok). */
   wallFill: '#F1F4F4',
+  /** Katman detayı renkleri (Teslim Revize M1): `SKIA_COLORS` ile BİREBİR (testle bağlı). */
+  frame: '#14201F',
+  slat: '#B7791F',
+  laser: '#8B3A62',
+  motor: '#16304E',
+  ribbon: '#6B4F2A',
+  trim: '#8B3A62',
+  pattern: '#C6D0D1',
+  patternFill: '#8A9A9B',
   amberText: '#C97708',
   amberBg: '#FDF0DA',
   amberBorder: '#E79B23',
