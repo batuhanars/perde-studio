@@ -91,6 +91,18 @@ Sağ panel olduğu gibi kalır; bu ikinci yol.
 - **J6:** gövde oranı ölçülerek; alt alta iki eski pencere binmiyor; 3 mekanik satırlı pencere bozulmuyor; PDF sayfa düzeni.
 - **J7:** tek perde, üst üste perde, boş gövde, ölçü kutusu ayrı çalışıyor, sürükleme ve pan bozulmuyor, kilitli sipariş, panel kapalıyken.
 
+### 3a. PM doğrulaması sonucu (2026-11-03, emülatör, release, sürüm 4 üstüne kurulum)
+tsc temiz, jest 1472/1472. Eski veri korundu (v12→v13).
+- J1: yazı boyutu uygulama açıkken 1.3: metin kesilmiyor, boyut değişmiyor; 450 + 183 tam. Perdecinin tabletinde teyit bekliyor.
+- J2: yeni plisede zincir satırı ve çizimi yok, storda var. Saklı zinciri olan eski plise emülatörde yoktu, yalnız jest.
+- J3: boş pencereye rustik, metin doğru, force-stop sonrası duruyor.
+- J4: 03.11 → 17.11; force-stop sonrası liste ve "Son sipariş" izliyor, teklif tarihi yeni; kilitliyken seçici açılmıyor.
+- J5: eski sipariş #1 eski satırlarla ("Aksesuar (iskonto dışı)"). Yeni sipariş: 2.400 + 500, %10 = −290, Genel Toplam 2.610; teklif PDF'i aynı satırlar, "Anlaşılan Tutar" yok.
+- J6: boş D-C-D çizimde kare; 450/183 gövde ≈ 480 × 362 dp (tavan). İki mekanik satırı bozulmuyor. Teklif tek sayfa. PDF'te cam çerçevesi eskisi gibi storun altından görünüyor (regresyon değil).
+- J7: tek perde doğrudan menü, üst üste liste (üstten alta), boş gövde yalnız seçer, kilitli siparişte modal yok; zoom'da stor kenarının iki yanı doğru ayrılıyor; sürükleme modal açmıyor; Genişlik → Yükseklik → menü; fiyat adımı geri oku ve Tamam menüye dönüyor; panel kapalıyken ve rustikte (yalnız Uzunluk) çalışıyor.
+- Sınanmadı: iki parmak zoom (adb ile yok), imalat föyü PDF'i (teklifle aynı çizim kodu).
+- Gözlem: eski sipariş #1'de SIĞDIR ilk pencerenin solunu kırpıyor; yeni iki pencerede kırpılma yok. Sebep ölçülmedi, olası: elle sola sürüklenmiş pencere (`windowsContentSize` negatif konumu saymaz, eski bilinen sınır). Storun zinciri alt satırdaki plisenin üstünden geçiyor (eski davranış).
+
 ## 4. Dev notları
 - **J1:** `allowFontScaling={false}` `AppText`te ve her `TextInput`ta (ortak sarmalayıcı yok, 22 yerde tek tek). `chipMinWidth` karakter sayısı `formatMeasurement` çıktısından; `numberOfLines={1}` yalnız ölçü sayısında.
 - **J3:** "perdesiz pencere" metni `RustikAttachmentsContent`te yalnız penceredeki tül/fon/güneşlik HİÇ yokken (`choices.length === 0`) görünür; hepsi başka rustikteyse çipler pasif ("başka rustikte") görünmeye devam eder, metin çıkmaz. `canAddRustik` ve testi kaldırıldı (kullanılmıyordu).
