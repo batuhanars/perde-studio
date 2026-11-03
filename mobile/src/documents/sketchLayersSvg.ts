@@ -35,7 +35,7 @@ import {
   rustikLine,
 } from '../drawing/productLayerGeometry';
 import { panelLabelSpot } from '../drawing/labelPlacement';
-import { boxBase, layerDetailOps } from '../drawing/layerDetails';
+import { boxBase, fonFillOverride, layerDetailOps } from '../drawing/layerDetails';
 import { DOC_COLORS } from './documentColors';
 import { detailOpsSvg } from './detailOpsSvg';
 import { escapeHtml } from './escapeHtml';
@@ -138,7 +138,7 @@ export function layerShapeSvg(placement: LayerPlacement, frame: LayerSvgFrame): 
     return layerGroup(
       placement,
       `<g opacity="${FON_OPACITY}">` +
-        `<path d="${outline}" fill="${DOC_COLORS.fonFill}"/>` +
+        `<path d="${outline}" fill="${fonFillOverride(placement) ?? DOC_COLORS.fonFill}"/>` +
         `<path d="${folds}" fill="none" stroke="${DOC_COLORS.fonEdge}" stroke-opacity="${FON_FOLD_OPACITY}" stroke-width="${L(edge)}"/>` +
         `<path d="${outline}" fill="none" stroke="${DOC_COLORS.fonEdge}" stroke-width="${L(FON_EDGE_STROKE_DP)}"${dash}/>` +
         `</g>` +

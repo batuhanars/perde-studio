@@ -1,5 +1,5 @@
 import { createFon, createMechanical, createMechanicalPair, createTul } from '../domain/product';
-import type { PliseKind } from '../domain/productOptions';
+import type { FonOptions, PliseKind, TulGather } from '../domain/productOptions';
 import type { ProductLayer } from '../domain/types';
 import { detailOpsSvg } from '../documents/detailOpsSvg';
 import { DOC_COLORS } from '../documents/documentColors';
@@ -8,6 +8,7 @@ import {
   batchDrawOps,
   boxBase,
   type DetailColor,
+  fonFillOverride,
   type DrawOp,
   layerDetailOps,
   STOR_LINE_SPACING_RATIO,
@@ -16,7 +17,7 @@ import {
   ZEBRA_BAND_COUNT,
 } from './layerDetails';
 import { CHAIN_INSET_DP, chainShape } from './patternGeometry';
-import { type BodyRect, type LayerPlacement, productLayerPlacements } from './productLayerGeometry';
+import { type BodyRect, fonEdge, fonOutline, fonSpanAtY, type LayerPlacement, productLayerPlacements } from './productLayerGeometry';
 
 const BODY: BodyRect = { left: 0, top: 0, right: 400, bottom: 200 };
 
@@ -365,6 +366,113 @@ describe('M4: plise türleri', () => {
     expect(rect).toMatchObject({ op: 'rect', x: 124, width: 152, stroke: 'frame', strokeWidth: 1.5 });
     expect(rect.op === 'rect' && rect.y).toBeCloseTo(20 + 13.2, 6);
     expect(rect.op === 'rect' && rect.height).toBeCloseTo(110 - 26.4, 6);
+  });
+});
+
+describe('M5: fon kenarı, rengi, süsler, toplama', () => {
+  const trims = (over: Partial<FonOptions>) => ({ color: null, gather: false, border: null, fringe: null, pompom: null, ...over }) satisfies FonOptions;
+  const fonPlacement = (side: 'left' | 'right', options: FonOptions, rect = { x: side === 'left' ? 0 : 300, y: 0, width: 100, height: 200 }) =>
+    box('fon', { shape: 'panel', side, options }, rect);
+
+  it('fonEdge: sol fonda sol kenar düz ve normali sola; sağ kenar Bézier, normali sağa ve aşağı eğik', () => {
+    const outline = fonOutline({ x: 0, y: 0, width: 100, height: 200, side: 'left' });
+    const left = fonEdge(outline, 'left', 10);
+    expect(left.points).toHaveLength(11);
+    expect(left.points.every((p) => p.x === 0)).toBe(true);
+    expect(left.points[10]).toEqual({ x: 0, y: 200 });
+    expect(left.normals.every((n) => n.x === -1 && n.y === 0)).toBe(true);
+    const right = fonEdge(outline, 'right', 10);
+    expect(right.points[0]).toEqual({ x: 100, y: 0 });
+    expect(right.points[10].x).toBeCloseTo(50, 6);
+    expect(right.normals[0]).toEqual({ x: 1, y: 0 });
+    expect(right.normals[10].x).toBeCloseTo(200 / Math.hypot(100, 200), 6);
+    expect(right.normals[10].y).toBeGreaterThan(0);
+    for (const n of right.normals) expect(Math.hypot(n.x, n.y)).toBeCloseTo(1, 6);
+  });
+
+  it('fonEdge: sağ fon aynalıdır, sağ kenar düz ve normali sağa; sol kenar Bézier ve normali sola', () => {
+    const outline = fonOutline({ x: 300, y: 0, width: 100, height: 200, side: 'right' });
+    const right = fonEdge(outline, 'right', 10);
+    expect(right.points.every((p) => p.x === 400)).toBe(true);
+    expect(right.normals.every((n) => n.x === 1 && n.y === 0)).toBe(true);
+    const left = fonEdge(outline, 'left', 10);
+    expect(left.points[0].x).toBe(300);
+    expect(left.points[10].x).toBeCloseTo(350, 6);
+    expect(left.normals.every((n) => n.x < 0)).toBe(true);
+  });
+
+  it('renk: seçilmişse dolgu o hex, boşsa null (çizici bugünkü rengi kullanır); fon dışında hep null', () => {
+    expect(fonFillOverride(fonPlacement('left', trims({ color: '#6D1F2F' })))).toBe('#6D1F2F');
+    expect(fonFillOverride(fonPlacement('left', trims({})))).toBeNull();
+    expect(fonFillOverride(box('stor', { options: storOptions() }))).toBeNull();
+  });
+
+  it('süs yoksa detay da yok', () => {
+    expect(layerDetailOps(fonPlacement('left', trims({})), BODY)).toEqual([]);
+  });
+
+  it('saçak: kenar boyunca 7 dp aralıkla 6 dp, 1 dp trim; gövde kenarına yaslı sol kenarda İÇE çizilir', () => {
+    const ops = layerDetailOps(fonPlacement('left', trims({ fringe: 'left' })), BODY); // fon x 0..100, gövde sol = 0
+    expect(ops).toHaveLength(29); // yarım aralıktan başlar: 3,5 + 7 × 28 = 199,5 ≤ 200
+    expect(ops[0]).toEqual({ op: 'line', p1: { x: 0, y: 3.5 }, p2: { x: 6, y: 3.5 }, color: 'trim', width: 1 });
+    expect(ops.every((op) => op.op === 'line' && op.p2.x === 6 && op.p1.x === 0)).toBe(true);
+  });
+
+  it('saçak: kenar gövdeden uzaktaysa dışa (kenara dik, uzaklaşan yön) çizilir', () => {
+    const ops = layerDetailOps(fonPlacement('left', trims({ fringe: 'left' }), { x: 100, y: 0, width: 100, height: 200 }), BODY);
+    expect(ops[0]).toMatchObject({ op: 'line', p1: { x: 100, y: 3.5 }, p2: { x: 94, y: 3.5 } });
+  });
+
+  it('saçak: sağ fonun sağ kenarı gövdeye yaslıysa içe; Bézier iç kenarda uzunluk hep 6 dp ve dışa', () => {
+    const flush = layerDetailOps(fonPlacement('right', trims({ fringe: 'right' })), BODY); // fon 300..400, gövde sağ 400
+    expect(flush[0]).toMatchObject({ p1: { x: 400 }, p2: { x: 394 } });
+    const inner = layerDetailOps(fonPlacement('left', trims({ fringe: 'right' })), BODY); // sol fonun sağ (eğri) kenarı
+    for (const op of inner) {
+      if (op.op !== 'line') throw new Error('çizgi bekleniyordu');
+      expect(Math.hypot(op.p2.x - op.p1.x, op.p2.y - op.p1.y)).toBeCloseTo(6, 6);
+      expect(op.p2.x).toBeGreaterThan(op.p1.x); // dışa = sağa
+    }
+  });
+
+  it('bulyon: 10 dp aralıkla kenardan dışa 3 dp merkezli 2,5 yarıçaplı dolu trim dairesi', () => {
+    const ops = layerDetailOps(fonPlacement('left', trims({ pompom: 'left' }), { x: 100, y: 0, width: 100, height: 200 }), BODY);
+    expect(ops).toHaveLength(20); // 5 + 10 × 19 = 195 ≤ 200
+    expect(ops[0]).toEqual({ op: 'circle', center: { x: 97, y: 5 }, radius: 2.5, fill: 'trim' });
+    // Gövdeye yaslıysa içe.
+    const flush = layerDetailOps(fonPlacement('left', trims({ pompom: 'left' })), BODY);
+    expect(flush[0]).toMatchObject({ center: { x: 3, y: 5 } });
+  });
+
+  it('bordür: kenardan içe 5 dp kaydırılmış 5 dp kalın trim polyline (gövdeye yaslı olsa da içe)', () => {
+    const [border] = layerDetailOps(fonPlacement('left', trims({ border: 'left' })), BODY);
+    expect(border).toMatchObject({ op: 'polyline', color: 'trim', width: 5 });
+    expect(border.op === 'polyline' && border.points.every((p) => p.x === 5)).toBe(true);
+    const [rightBorder] = layerDetailOps(fonPlacement('right', trims({ border: 'right' })), BODY);
+    expect(rightBorder.op === 'polyline' && rightBorder.points.every((p) => p.x === 395)).toBe(true);
+  });
+
+  it('süs ekrandaki sol/sağ kenara göre: sağ fonun sol kenarı Bézier', () => {
+    const ops = layerDetailOps(fonPlacement('right', trims({ border: 'left' })), BODY);
+    const border = ops[0];
+    expect(border.op === 'polyline' && border.points[0].x).toBeCloseTo(305, 6); // üst iç köşe 300 + 5 içeri
+    expect(border.op === 'polyline' && border.points[border.points.length - 1].x).toBeGreaterThan(340); // alt uç 350'ye yakın
+  });
+
+  it('toplama (fon): yüksekliğin %62sinde, fonSpanAtY genişliğinde panel ortasında elips, ry 4, 2 dp frame', () => {
+    const placement = fonPlacement('left', trims({ gather: true }));
+    const [ellipse] = layerDetailOps(placement, BODY);
+    const span = fonSpanAtY(fonOutline(placement), 124);
+    expect(ellipse).toEqual({ op: 'ellipse', center: { x: span.left + span.width / 2, y: 124 }, rx: span.width / 2, ry: 4, stroke: 'frame', strokeWidth: 2 });
+  });
+
+  it('toplama (tül): sol / sağ / ikisi; %62 yükseklikte, kenardan %10 içeride, rx %10, ry 4; kanatta kendi kenarında', () => {
+    const tul = (gather: TulGather | null, rect = { x: 0, y: 0, width: 400, height: 200 }) => box('tul', { shape: 'panel', options: { gather } }, rect);
+    expect(layerDetailOps(tul(null), BODY)).toEqual([]);
+    expect(layerDetailOps(tul('left'), BODY)).toEqual([{ op: 'ellipse', center: { x: 40, y: 124 }, rx: 40, ry: 4, stroke: 'frame', strokeWidth: 2 }]);
+    expect(layerDetailOps(tul('right'), BODY)).toEqual([{ op: 'ellipse', center: { x: 360, y: 124 }, rx: 40, ry: 4, stroke: 'frame', strokeWidth: 2 }]);
+    expect(layerDetailOps(tul('both'), BODY)).toHaveLength(2);
+    // Kanat: ikinci kanat x 200..400 → kendi sol kenarı 200.
+    expect(layerDetailOps(tul('left', { x: 200, y: 0, width: 200, height: 200 }), BODY)[0]).toMatchObject({ center: { x: 220, y: 124 }, rx: 20 });
   });
 });
 

@@ -223,6 +223,43 @@ export function fonSpanAtY(outline: FonOutline, y: number): { left: number; widt
 }
 
 /**
+ * Fonun SOL ya da SAĞ (ekrandaki) kenarı (Teslim Revize M5): kenar boyunca `steps + 1` nokta ve her noktada panele göre
+ * DIŞA bakan birim normal. Bir kenar düz iner (pencere kenarı tarafı), öteki iç Bézier'dir; hangisinin düz olduğu
+ * `outline`dan türer (sol fonda sol kenar düz, sağ fonda sağ kenar düz). Süslerin (saçak, bulyon, bordür) tek geometrisi.
+ */
+export interface FonEdge {
+  points: Point[];
+  normals: Point[];
+}
+
+export function fonEdge(outline: FonOutline, side: CurtainSide, steps = 24): FonEdge {
+  const outward = side === 'left' ? -1 : 1;
+  const outerIsLeft = outline.topOuter.x < outline.topInner.x;
+  const count = Math.max(Math.floor(steps), 1);
+  const points: Point[] = [];
+  const normals: Point[] = [];
+  if ((side === 'left') === outerIsLeft) {
+    for (let i = 0; i <= count; i += 1) {
+      const t = i / count;
+      points.push({ x: outline.topOuter.x, y: outline.topOuter.y + (outline.bottomOuter.y - outline.topOuter.y) * t });
+      normals.push({ x: outward, y: 0 });
+    }
+    return { points, normals };
+  }
+  const { topInner: p0, control: p1, bottomInner: p2 } = outline;
+  for (let i = 0; i <= count; i += 1) {
+    const t = i / count;
+    points.push(quadPoint(p0, p1, p2, t));
+    const tx = 2 * (1 - t) * (p1.x - p0.x) + 2 * t * (p2.x - p1.x);
+    const ty = 2 * (1 - t) * (p1.y - p0.y) + 2 * t * (p2.y - p1.y);
+    const length = Math.hypot(tx, ty);
+    // Teğetin dikmesi; yatay bileşeni `outward` yönünde olacak şekilde seçilir (kenar aşağı doğru iner, ty > 0).
+    normals.push(length === 0 ? { x: outward, y: 0 } : { x: (outward * ty) / length, y: (-outward * tx) / length || 0 });
+  }
+  return { points, normals };
+}
+
+/**
  * Fon etiketinin yatay alanı (§3i-E3/3): etiket `labelTop`tan `LABEL_HEIGHT_DP`
  * aşağı iner; fon aşağı daraldığından en dar hiza etiketin ALT kenarıdır. Hem
  * ortalama hem sığma o hizadaki genişlikle yapılır — etiketin hiçbir satırı

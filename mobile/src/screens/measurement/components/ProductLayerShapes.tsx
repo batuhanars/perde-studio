@@ -1,7 +1,7 @@
 import { Circle, DashPathEffect, Group, Line, Path, Rect, Skia } from '@shopify/react-native-skia';
 
 import { SKIA_COLORS } from '../../../theme/skiaColors';
-import { boxBase, layerDetailOps } from '../../../drawing/layerDetails';
+import { boxBase, fonFillOverride, layerDetailOps } from '../../../drawing/layerDetails';
 import {
   BOX_STROKE_DP,
   chainShape,
@@ -224,7 +224,7 @@ function FonShape({ placement, body }: { placement: LayerPlacement; body: BodyRe
     <Group opacity={placement.included ? 1 : EXCLUDED_OPACITY}>
       <Group opacity={FON_OPACITY}>
         <Group clip={path}>
-          <Rect x={placement.x} y={placement.y} width={placement.width} height={placement.height} color={SKIA_COLORS.fonFill} />
+          <Rect x={placement.x} y={placement.y} width={placement.width} height={placement.height} color={fonFillOverride(placement) ?? SKIA_COLORS.fonFill} />
         </Group>
         {/* Kıvrım çizgileri (C-c): dış kenar ile iç Bézier kenar arasında, iç kenara uyumlu eğriler. */}
         <Group opacity={FON_FOLD_OPACITY}>

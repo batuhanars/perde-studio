@@ -1,6 +1,6 @@
-import type { DikeyStorOptions, DriveOptions, JaluziOptions, PliseOptions, StorOptions } from '../domain/productOptions';
+import type { DikeyStorOptions, DriveOptions, FonOptions, JaluziOptions, PliseOptions, StorOptions, TulOptions } from '../domain/productOptions';
 import { BOX_STROKE_DP, EDGE_STROKE_DP, TUL_LINE_SPACING_DP, verticalPatternLines } from './patternGeometry';
-import type { BodyRect, LayerPlacement, Point } from './productLayerGeometry';
+import { type BodyRect, fonEdge, fonOutline, fonSpanAtY, type LayerPlacement, type Point } from './productLayerGeometry';
 
 /**
  * Katman detaylarının ortak çizim tarifi (Teslim Revize M1). Saf: RN ve Skia import etmez.
@@ -260,6 +260,131 @@ function pliseDecoration(box: Box, options: PliseOptions | undefined, pairPart: 
   }
 }
 
+// ---------------------------------------------------------------------------
+// M5: fon rengi, süsler, toplama
+
+/** Saçak: kenar boyunca 7 dp aralıkla dışa 6 dp kısa çizgi, 1 dp. */
+export const FRINGE_SPACING_DP = 7;
+export const FRINGE_LENGTH_DP = 6;
+export const FRINGE_WIDTH_DP = 1;
+/** Bulyon: 10 dp aralıkla, kenardan dışa 3 dp merkezli 2,5 yarıçaplı dolu daire. */
+export const POMPOM_SPACING_DP = 10;
+export const POMPOM_OFFSET_DP = 3;
+export const POMPOM_RADIUS_DP = 2.5;
+/** Bordür: kenardan içe 5 dp kaydırılmış, 5 dp kalın polyline. */
+export const BORDER_OFFSET_DP = 5;
+export const BORDER_WIDTH_DP = 5;
+/** Toplama: yüksekliğin %62'sinde elips, `ry` 4 dp, 2 dp çizgi. Tülde panelin kenarından ve `rx` genişliğin %10'u. */
+export const GATHER_HEIGHT_RATIO = 0.62;
+export const GATHER_RY_DP = 4;
+export const GATHER_STROKE_DP = 2;
+export const TUL_GATHER_WIDTH_RATIO = 0.1;
+/** Kenar nokta sayısı (eğri kenar için ince örnekleme). */
+const FON_EDGE_STEPS = 48;
+/** Dış yönü gövdenin dışına çıkan kenar için pay (dp). */
+const BODY_EDGE_TOLERANCE_DP = 0.5;
+
+/** Fonun seçilmiş dolgu rengi (hex); seçilmemişse `null` ve çizici bugünkü `fonFill`i kullanır. */
+export function fonFillOverride(placement: Pick<LayerPlacement, 'type' | 'options'>): string | null {
+  return placement.type === 'fon' ? ((placement.options as FonOptions | undefined)?.color ?? null) : null;
+}
+
+interface EdgeSample {
+  point: Point;
+  normal: Point;
+}
+
+/** Kenar boyunca eşit yay uzunluğu aralığıyla örnekler (ilk örnek yarım aralıkta, uçlara yapışmaz). */
+function sampleEdge(edge: { points: Point[]; normals: Point[] }, spacing: number): EdgeSample[] {
+  const cumulative = [0];
+  for (let i = 1; i < edge.points.length; i += 1) {
+    cumulative.push(cumulative[i - 1] + Math.hypot(edge.points[i].x - edge.points[i - 1].x, edge.points[i].y - edge.points[i - 1].y));
+  }
+  const total = cumulative[cumulative.length - 1];
+  const samples: EdgeSample[] = [];
+  let segment = 0;
+  for (let at = spacing / 2; at <= total + 1e-9; at += spacing) {
+    while (segment < cumulative.length - 2 && cumulative[segment + 1] < at) segment += 1;
+    const span = cumulative[segment + 1] - cumulative[segment];
+    const t = span === 0 ? 0 : Math.min((at - cumulative[segment]) / span, 1);
+    const a = edge.points[segment];
+    const b = edge.points[segment + 1];
+    const na = edge.normals[segment];
+    const nb = edge.normals[segment + 1];
+    const nx = na.x + (nb.x - na.x) * t;
+    const ny = na.y + (nb.y - na.y) * t;
+    const length = Math.hypot(nx, ny) || 1;
+    samples.push({ point: { x: a.x + (b.x - a.x) * t, y: a.y + (b.y - a.y) * t }, normal: { x: nx / length, y: ny / length } });
+  }
+  return samples;
+}
+
+/** Fon süsleri (saçak, bulyon, bordür): seçilen ekran kenarı boyunca; gövde kenarına yaslı kenarda dış yön içe çevrilir. */
+function fonTrims(placement: LayerPlacement, body: BodyRect, options: FonOptions): DrawOp[] {
+  const outline = fonOutline(placement);
+  const ops: DrawOp[] = [];
+  const edgeOf = (side: 'left' | 'right') => {
+    const edge = fonEdge(outline, side, FON_EDGE_STEPS);
+    const xs = edge.points.map((p) => p.x);
+    // Dış yön gövdenin dışına çıkıyorsa (kenar gövde kenarında ya da ötesinde) saçak ve bulyon içe çizilir.
+    const flush = side === 'left' ? Math.min(...xs) <= body.left + BODY_EDGE_TOLERANCE_DP : Math.max(...xs) >= body.right - BODY_EDGE_TOLERANCE_DP;
+    return { edge, direction: flush ? -1 : 1 };
+  };
+  if (options.border !== null) {
+    const { edge } = edgeOf(options.border);
+    ops.push({
+      op: 'polyline',
+      points: edge.points.map((p, i) => ({ x: p.x - edge.normals[i].x * BORDER_OFFSET_DP, y: p.y - edge.normals[i].y * BORDER_OFFSET_DP })),
+      color: 'trim',
+      width: BORDER_WIDTH_DP,
+    });
+  }
+  if (options.fringe !== null) {
+    const { edge, direction } = edgeOf(options.fringe);
+    for (const { point, normal } of sampleEdge(edge, FRINGE_SPACING_DP)) {
+      ops.push(
+        lineOp(point.x, point.y, point.x + normal.x * direction * FRINGE_LENGTH_DP, point.y + normal.y * direction * FRINGE_LENGTH_DP, 'trim', FRINGE_WIDTH_DP)
+      );
+    }
+  }
+  if (options.pompom !== null) {
+    const { edge, direction } = edgeOf(options.pompom);
+    for (const { point, normal } of sampleEdge(edge, POMPOM_SPACING_DP)) {
+      ops.push({
+        op: 'circle',
+        center: { x: point.x + normal.x * direction * POMPOM_OFFSET_DP, y: point.y + normal.y * direction * POMPOM_OFFSET_DP },
+        radius: POMPOM_RADIUS_DP,
+        fill: 'trim',
+      });
+    }
+  }
+  return ops;
+}
+
+function fonDetails(placement: LayerPlacement, body: BodyRect): DrawOp[] {
+  const options = placement.options as FonOptions | undefined;
+  if (options === undefined) return [];
+  const ops = fonTrims(placement, body, options);
+  if (options.gather) {
+    const y = placement.y + placement.height * GATHER_HEIGHT_RATIO;
+    const span = fonSpanAtY(fonOutline(placement), y);
+    ops.push({ op: 'ellipse', center: { x: span.left + span.width / 2, y }, rx: span.width / 2, ry: GATHER_RY_DP, stroke: 'frame', strokeWidth: GATHER_STROKE_DP });
+  }
+  return ops;
+}
+
+function tulGather(placement: LayerPlacement): DrawOp[] {
+  const gather = (placement.options as TulOptions | undefined)?.gather ?? null;
+  if (gather === null) return [];
+  const y = placement.y + placement.height * GATHER_HEIGHT_RATIO;
+  const rx = placement.width * TUL_GATHER_WIDTH_RATIO;
+  const ellipse = (cx: number): DrawOp => ({ op: 'ellipse', center: { x: cx, y }, rx, ry: GATHER_RY_DP, stroke: 'frame', strokeWidth: GATHER_STROKE_DP });
+  const ops: DrawOp[] = [];
+  if (gather === 'left' || gather === 'both') ops.push(ellipse(placement.x + rx));
+  if (gather === 'right' || gather === 'both') ops.push(ellipse(placement.x + placement.width - rx));
+  return ops;
+}
+
 /**
  * Kutunun zemini ve kenarı (iki çizici ortak): plise açık zemin, tül storun tül bölmesi açık dolgu, stor bölmesi
  * dolgusuz (altındaki tül görünür), diğer mekanikler stor zemini. Anahtarlar `SKIA_COLORS` / `DOC_COLORS` anahtarıdır.
@@ -303,6 +428,10 @@ export function layerDetailOps(placement: LayerPlacement, body: BodyRect): DrawO
       const options = placement.options as JaluziOptions | undefined;
       return [...(options?.ribbon === true ? ribbonLines(box) : []), ...motorCylinder(box, body, drive)];
     }
+    case 'fon':
+      return fonDetails(placement, body);
+    case 'tul':
+      return tulGather(placement);
     case 'plise':
       return pliseDecoration(box, placement.options as PliseOptions | undefined, placement.pairPart);
     case 'tul_stor':
