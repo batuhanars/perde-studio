@@ -35,7 +35,7 @@ import {
   rustikLine,
 } from '../drawing/productLayerGeometry';
 import { panelLabelSpot } from '../drawing/labelPlacement';
-import { layerDetailOps } from '../drawing/layerDetails';
+import { boxBase, layerDetailOps } from '../drawing/layerDetails';
 import { DOC_COLORS } from './documentColors';
 import { detailOpsSvg } from './detailOpsSvg';
 import { escapeHtml } from './escapeHtml';
@@ -150,7 +150,8 @@ export function layerShapeSvg(placement: LayerPlacement, frame: LayerSvgFrame): 
   const isPlise = placement.type === 'plise';
   const box = `x="${X(placement.x)}" y="${Y(placement.y)}" width="${L(placement.width)}" height="${L(placement.height)}"`;
   const clipId = `clip-${placement.id}`;
-  let inner = `<rect ${box} fill="${isPlise ? DOC_COLORS.pliseBase : DOC_COLORS.storFill}"/>`;
+  const base = boxBase(placement);
+  let inner = base.fill === null ? '' : `<rect ${box} fill="${DOC_COLORS[base.fill]}"/>`;
   if (isPlise) {
     inner +=
       `<clipPath id="${clipId}"><rect ${box}/></clipPath>` +
@@ -164,7 +165,7 @@ export function layerShapeSvg(placement: LayerPlacement, frame: LayerSvgFrame): 
       .join('');
   }
   inner += details;
-  inner += `<rect ${box} fill="none" stroke="${isPlise ? DOC_COLORS.pliseBorder : DOC_COLORS.storBorder}" stroke-width="${L(BOX_STROKE_DP)}"${dash}/>`;
+  inner += `<rect ${box} fill="none" stroke="${DOC_COLORS[base.border]}" stroke-width="${L(BOX_STROKE_DP)}"${dash}/>`;
   return layerGroup(placement, inner);
 }
 

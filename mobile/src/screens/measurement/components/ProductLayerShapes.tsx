@@ -1,7 +1,7 @@
 import { Circle, DashPathEffect, Group, Line, Path, Rect, Skia } from '@shopify/react-native-skia';
 
 import { SKIA_COLORS } from '../../../theme/skiaColors';
-import { layerDetailOps } from '../../../drawing/layerDetails';
+import { boxBase, layerDetailOps } from '../../../drawing/layerDetails';
 import {
   BOX_STROKE_DP,
   chainShape,
@@ -245,18 +245,15 @@ function FonShape({ placement, body }: { placement: LayerPlacement; body: BodyRe
 /** Ortadaki kutu — stor düz zeminli, plise 45° taralı, jaluzi stor kutusu + yatay çizgiler. */
 function BoxShape({ placement, body }: { placement: LayerPlacement; body: BodyRect }) {
   const isPlise = placement.type === 'plise';
+  const base = boxBase(placement);
   // 45° şeritler (`pliseStripeLines`): kutunun dışına taşanları `Group clip` kırpıyor.
   const diagonals = isPlise ? pliseStripeLines(placement) : [];
 
   return (
     <Group opacity={placement.included ? 1 : EXCLUDED_OPACITY}>
-      <Rect
-        x={placement.x}
-        y={placement.y}
-        width={placement.width}
-        height={placement.height}
-        color={isPlise ? SKIA_COLORS.pliseBase : SKIA_COLORS.storFill}
-      />
+      {base.fill !== null && (
+        <Rect x={placement.x} y={placement.y} width={placement.width} height={placement.height} color={SKIA_COLORS[base.fill]} />
+      )}
       {isPlise && (
         <Group clip={{ x: placement.x, y: placement.y, width: placement.width, height: placement.height }}>
           {diagonals.map((line) => (
@@ -280,7 +277,7 @@ function BoxShape({ placement, body }: { placement: LayerPlacement; body: BodyRe
         y={placement.y}
         width={placement.width}
         height={placement.height}
-        color={isPlise ? SKIA_COLORS.pliseBorder : SKIA_COLORS.storBorder}
+        color={SKIA_COLORS[base.border]}
         style="stroke"
         strokeWidth={BOX_STROKE}
       >
