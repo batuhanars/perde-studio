@@ -87,6 +87,11 @@ Mekanik ve duvar kağıdında kumaş kelimesi yanlış: `ProductRow` ve özet sa
 ## 3. PM doğrulaması (emülatör, release)
 Her çizim tuvalde ve teklif ile föy PDF'inde ölçülerek bakılır: stor + çıta + lazer, dikey stor üç açılma + lazer, zebra, tül stor, jaluzi + kurdele + motor iki yön, redüktör, plise altı tür, duvar kağıdı. Fon: renk, üç süs iki yönde, toplama; tül toplama. D-C-D-C-D pencerede Orta; aynı tarafa ikinci fon; duvar silme; force-stop; rustik orta fona atama. Dahil değil soluk. Eski sipariş görünümü bozulmuyor.
 
+### 3a. PM doğrulaması sonucu (2026-11-04, emülatör, release + çizim paftası)
+tsc temiz, jest 1642/1642. Bütün varyantlar `windowSketchSvg` ile tek paftada incelendi (25 çizim): stor çıta + lazer, dikey stor + lazer + orta açılma, zebra, tül stor iki zincir, jaluzi kurdele + motor, redüktör, plise altı tür, duvar kağıdı, fon rengi, saçak, bordür, bulyon, fon ve tül toplama, orta fon, aynı yere ikinci fon. Tuvalde (Skia) jaluzi + motor + kurdele, tül stor, çiftli plise PDF ile aynı. D-C-D-C-D: Fon adımında Orta; orta fon duvarda buluşuyor; bordo + toplama + bulyon; duvar silinince fonlar kenara, geri al eski hali. İmalat föyü: seçenek metni ve ek kalem basılıyor, fiyat yok, tek sayfa.
+Bilinen kusurlar, ilk sürümde bırakıldı: aynı yere ikinci fonda "FON" etiketleri üst üste; kurdele, zebra bandı ve portray çerçevesi etiketin üstünden geçiyor; üç ve daha çok mekanik satırda pencere dikey uzuyor (mevcut satır kuralı).
+Sınanmadı: "Orta 1/2", rustiğin orta fona atanması, dar ekran, force-stop sonrası orta fon (jest gidiş-dönüş var).
+
 ## 4. Dev notları
 
 M1–M7 bitti (commit `Teslim M1` … `Teslim M7`, `main`, push yok). Geometri `mobile/src/drawing/layerDetails.ts`te (testi `layerDetails.test.ts`), Skia çevirici `DetailOps.tsx`, SVG çevirici `documents/detailOpsSvg.ts`. Boşlukta kalan kararlar (en yakın basit seçenek):
