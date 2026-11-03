@@ -8,7 +8,7 @@
  * ikisi de buradan okur, oranlar tek yerde dursun.
  */
 
-import { isMechanicalType } from '../domain/productTypes';
+import { isMechanicalType, isPairFollowerPart, type PairPart } from '../domain/productTypes';
 
 /** Bir katmanın mekanik (kendi tuval dilimini isteyen) olup olmadığı: tek kaynak `domain/productTypes` (Teslim Revize L1). */
 export { isMechanicalType };
@@ -17,6 +17,8 @@ export { isMechanicalType };
 export interface MechanicalLike {
   type: string;
   segmentId?: string | null;
+  /** Bitişik bölme çifti (L3): izleyici bölme (`lower`, `stor`) ayrı dilim/satır yeri istemez. */
+  pairPart?: PairPart | null;
 }
 
 /** Penceredeki cam parçası sayısı (§3j/3: 2+ camda "Boş camların hepsine" anahtarı görünür). */
@@ -34,6 +36,8 @@ export function mechanicalRows<T extends MechanicalLike>(layers: readonly T[]): 
   const rows = new Map<string, T[]>();
   for (const layer of layers) {
     if (!isMechanicalType(layer.type)) continue;
+    // Çiftin izleyici bölmesi (L3) başlangıç bölmesiyle AYNI dilimi paylaşır: ayrıca sayılmaz.
+    if (isPairFollowerPart(layer.pairPart)) continue;
     const row = rows.get(layer.type);
     if (row === undefined) rows.set(layer.type, [layer]);
     else row.push(layer);
@@ -45,7 +49,7 @@ export function mechanicalRows<T extends MechanicalLike>(layers: readonly T[]): 
  * Pencerenin mekanik genişlik ihtiyacı, dilim sayısı cinsinden (§3j/5):
  * `perGlass[camId]` = o camdaki satırlardan en kalabalığının sayısı; `all` =
  * cam yokken (`segmentId` `null`) gövdedeki satırlardan en kalabalığının
- * sayısı. Mekanik yoksa `all` 0 ve `perGlass` boş.
+ * sayısı. Çiftli plise ve tül stor TEK dilim sayılır (L3). Mekanik yoksa `all` 0 ve `perGlass` boş.
  */
 export interface MechanicalSlotNeeds {
   perGlass: Record<string, number>;

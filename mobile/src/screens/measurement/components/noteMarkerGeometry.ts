@@ -90,6 +90,9 @@ export function labelRect(placement: LayerPlacement, label: string, avoid?: Chai
  */
 export function productNoteMarkerCenter(placement: LayerPlacement, label: string, avoid?: ChainAvoidance): MarkerCenter {
   const cx = placement.x + placement.width / 2;
+  // Çiftin etiketsiz izleyici bölmesi (L3): işareti başlangıç bölmesinin işaretinden (etiketin altı) ayrı,
+  // etiketin olacağı satırın hizasında; tül storda iki bölme aynı kutuda olduğundan üst üste binmez.
+  if (placement.shape === 'box' && placement.labelHidden) return { cx, cy: placement.y + LABEL_TOP_OFFSET + RADIUS };
   const rect = labelRect(placement, label, avoid);
 
   if (placement.shape === 'panel' && isFullWidthPanelType(placement.type)) {

@@ -1,4 +1,4 @@
-import type { CurtainSide, Measurement, ProductLayer, WidthSegment } from '../domain/types';
+import type { CurtainSide, Measurement, PairPart, ProductLayer, WidthSegment } from '../domain/types';
 import { bodyHeightFactor, isMechanicalType, mechanicalRows } from '../theme/mechanicalRows';
 import { type BodyRect, type LayerPlacement, productLayerPlacements } from './productLayerGeometry';
 
@@ -27,6 +27,9 @@ export interface PlacementSource {
   width: Measurement;
   /** Yalnız rustikte (H7). */
   attachedLayerIds?: string[];
+  /** Yalnız mekanikte: bitişik bölme çifti (L3). */
+  pairId?: string | null;
+  pairPart?: PairPart | null;
 }
 
 /** Bir genişlik parçasının PDF birimleriyle gövde-yerel yatay aralığı. */
@@ -48,7 +51,7 @@ export interface SketchLayout {
 }
 
 /** Mekanik satır sayısı (tür başına bir satır). */
-export function sketchRowCount(layers: readonly Pick<PlacementSource, 'type' | 'segmentId'>[]): number {
+export function sketchRowCount(layers: readonly Pick<PlacementSource, 'type' | 'segmentId' | 'pairPart'>[]): number {
   return mechanicalRows(layers.filter((layer) => isMechanicalType(layer.type))).length;
 }
 

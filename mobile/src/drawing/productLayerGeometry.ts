@@ -1,5 +1,6 @@
 import { formatMeasurement } from '../domain/measurement';
 import { effectiveChainSide, effectiveFonHeight, effectiveFonWidth, effectiveTulHeight, effectiveWidth, isMechanicalLayer } from '../domain/product';
+import { isPairFollowerPart, type PairPart } from '../domain/productTypes';
 import type { CurtainSide, MechanicalLayer, Measurement, ProductLayer, WidthSegment, Window } from '../domain/types';
 import {
   bodyHeightFactor,
@@ -427,6 +428,20 @@ export function mechanicalExtent(
   return { left: Math.max(left, body.left), right: Math.min(right, body.right) };
 }
 
+/**
+ * Bitişik bölme çiftinin kutusu (Teslim Revize L3): çiftli pliseyi (`upper` / `lower`) satır kutusunun üst ve alt
+ * yarısına böler, aralarında boşluk yoktur (iki yarı tek kutu gibi okunur); tül storda (`tul` / `stor`) ve çiftsiz
+ * katmanda kutunun kendisi. `full` satırın tam kutusudur (`mechanicalBox`).
+ */
+export function pairPartBox(
+  full: { x: number; y: number; width: number; height: number },
+  pairPart: PairPart | null | undefined
+): { x: number; y: number; width: number; height: number } {
+  if (pairPart === 'upper') return { ...full, height: full.height / 2 };
+  if (pairPart === 'lower') return { ...full, y: full.y + full.height / 2, height: full.height / 2 };
+  return full;
+}
+
 /** `count` eşit dilimin `index`inci aralığı. */
 export function equalSlice(
   extent: { left: number; right: number },
@@ -608,10 +623,21 @@ export function productLayerPlacements(
         rustikLined: false,
       });
     } else {
-      const rowIndex = rows.findIndex((row) => row.includes(layer));
-      const row = rows[rowIndex];
-      const slice = mechanicalSlice(layer, row, segments, segmentRanges, body, extent);
-      const box = mechanicalBox(slice, body, { index: rowIndex, count: rows.length });
+      // Çiftin izleyici bölmesi (L3) başlangıç bölmesiyle aynı dilimi/satırı paylaşır: yeri başlangıçtan okunur.
+      const follower = isPairFollowerPart(layer.pairPart);
+      const owner = follower
+        ? layers.find(
+            (candidate): candidate is MechanicalLayer =>
+              isMechanicalLayer(candidate) &&
+              candidate.pairId !== null &&
+              candidate.pairId === layer.pairId &&
+              !isPairFollowerPart(candidate.pairPart)
+          )
+        : layer;
+      const rowIndex = owner === undefined ? -1 : rows.findIndex((row) => row.includes(owner));
+      if (owner === undefined || rowIndex === -1) continue; // yetim izleyici (olmamalı): çizilmez
+      const slice = mechanicalSlice(owner, rows[rowIndex], segments, segmentRanges, body, extent);
+      const box = pairPartBox(mechanicalBox(slice, body, { index: rowIndex, count: rows.length }), layer.pairPart);
       mechanicals.push({
         id: layer.id,
         type: layer.type,
@@ -622,6 +648,8 @@ export function productLayerPlacements(
         ...box,
         labelX: box.x,
         labelWidth: box.width,
+        // İzleyici bölmenin etiketi yok: çift tek etiketle (başlangıç bölmesi) anılır (L3).
+        ...(follower ? { labelHidden: true } : {}),
       });
     }
   }

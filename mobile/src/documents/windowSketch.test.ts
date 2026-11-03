@@ -237,6 +237,24 @@ describe('windowSketchSvg katmanları (Teslim C3)', () => {
     expect(svg.split('data-layer="zebra"')[1].split('</g>')[0]).toContain(DOC_COLORS.storFill);
   });
 
+  it('bitişik bölme çifti (L3): çiftli plise iki yarı kutu, tül stor iki üst üste kutu; etiket yalnız başlangıç bölmesinde', () => {
+    const pliseUpper = full('plise', 'b', { id: 'pu', name: 'Plise', pairId: 'p1', pairPart: 'upper' });
+    const pliseLower = full('plise', 'b', { id: 'pl', name: 'Plise', pairId: 'p1', pairPart: 'lower' });
+    const svg = windowSketchSvg(sketch({ layers: [pliseUpper, pliseLower] }));
+    expect(svg.match(/data-layer="plise"/g)).toHaveLength(2);
+    expect(svg.match(/data-label="plise"/g)).toHaveLength(1);
+
+    const tul = full('tul_stor', 'b', { id: 'ts1', name: 'Tül Stor', pairId: 't1', pairPart: 'tul' });
+    const stor = full('tul_stor', 'b', { id: 'ts2', name: 'Tül Stor', pairId: 't1', pairPart: 'stor' });
+    const tulStorSvg = windowSketchSvg(sketch({ layers: [tul, stor] }));
+    expect(tulStorSvg.match(/data-layer="tul_stor"/g)).toHaveLength(2);
+    expect(tulStorSvg.match(/data-label="tul_stor"/g)).toHaveLength(1);
+    // Çift tek dilim: çiftsiz tek tül stor ile aynı yükseklik (iki satır olsa gövde uzardı).
+    const viewBox = (svg: string) => svg.match(/viewBox="([^"]+)"/)![1];
+    const single = windowSketchSvg(sketch({ layers: [full('tul_stor', 'b', { id: 'ts3', name: 'Tül Stor' })] }));
+    expect(viewBox(tulStorSvg)).toBe(viewBox(single));
+  });
+
   it('güneşlik düz opak dolgu, desensiz, tülden önce; iki tül kanat', () => {
     const svg = windowSketchSvg(
       sketch({ layers: [full('tul', null, { id: 't1' }), full('tul', null, { id: 't2' }), full('guneslik', null)] })

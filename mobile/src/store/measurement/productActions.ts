@@ -3,6 +3,7 @@ import {
   createFon,
   createGuneslik,
   createMechanical,
+  createMechanicalPair,
   createRustik,
   createWallpaper,
   createTul,
@@ -13,9 +14,10 @@ import {
   isMechanicalLayer,
   hasChain,
   nextMechanicalSegmentId,
+  pairGroupIds,
 } from '../../domain/product';
 import { layerQuantityUnit, suggestedQuantity } from '../../domain/pricing';
-import type { CurtainSide, Pricing, ProductLayer, Room } from '../../domain/types';
+import type { CurtainSide, MechanicalLayer, MechanicalProductType, Pricing, ProductLayer, Room } from '../../domain/types';
 import { preserveIdentity } from '../../lib/arrays';
 import { normalizeOptionalText } from '../../lib/text';
 import { useCatalogStore } from '../catalogStore';
@@ -28,6 +30,14 @@ import type { MeasurementStore, StoreContext } from './types';
  * katman olduğu gibi kalır (no-op, geçmişe girmez). Sonra otomatik miktarlar
  * yeniden hesaplanır (F4) — ör. pile değişince ya da "önerilene dön"de.
  */
+/**
+ * Yeni mekanik katmanlar (L3): tül stor her zaman çift (`tul` + `stor`, aynı cam, bitişik), diğer
+ * tipler tek katman. Çiftli plise ayrıdır: tür "Çiftli Sistem" seçilince oluşur (`setLayerOptions`).
+ */
+function newMechanicals(type: MechanicalProductType, segmentId: string | null): MechanicalLayer[] {
+  return type === 'tul_stor' ? createMechanicalPair('tul_stor', segmentId) : [createMechanical(type, segmentId)];
+}
+
 function updatePricing(
   rooms: Room[],
   windowId: string,
@@ -253,7 +263,7 @@ export function createProductActions({ set, mutate }: StoreContext): Pick<
             ...win,
             productLayers: [
               ...win.productLayers,
-              createMechanical(type, nextMechanicalSegmentId(win.widthSegments, win.productLayers, type)),
+              ...newMechanicals(type, nextMechanicalSegmentId(win.widthSegments, win.productLayers, type)),
             ],
           }))
         ),
@@ -265,7 +275,7 @@ export function createProductActions({ set, mutate }: StoreContext): Pick<
           updateWindow(rooms, windowId, (win) => {
             const glassIds = emptyGlassIds(win.widthSegments, win.productLayers, type);
             if (glassIds.length === 0) return win;
-            return { ...win, productLayers: [...win.productLayers, ...glassIds.map((id) => createMechanical(type, id))] };
+            return { ...win, productLayers: [...win.productLayers, ...glassIds.flatMap((id) => newMechanicals(type, id))] };
           })
         ),
       })),
@@ -276,10 +286,12 @@ export function createProductActions({ set, mutate }: StoreContext): Pick<
           updateWindow(rooms, windowId, (win) => {
             // Cam varken `null` geçersiz, dolu id bu penceredeki bir cam olmalı (§3j/1, §3j/4).
             if (segmentId === null || !win.widthSegments.some((s) => s.id === segmentId && s.kind === 'glass')) return win;
+            // Çift (L3) cama birlikte taşınır: iki bölme aynı camda kalır.
+            const moving = pairGroupIds(win.productLayers, layerId);
             const productLayers = preserveIdentity(
               win.productLayers,
               win.productLayers.map((layer) =>
-                layer.id === layerId && isMechanicalLayer(layer) && layer.segmentId !== segmentId
+                moving.has(layer.id) && isMechanicalLayer(layer) && layer.segmentId !== segmentId
                   ? { ...layer, segmentId }
                   : layer
               )
@@ -372,7 +384,11 @@ export function createProductActions({ set, mutate }: StoreContext): Pick<
       mutate((state) => ({
         orders: updateSelectedOrderRooms(state.orders, state.selectedOrderId, (rooms) =>
           // Silinen tül/fon rustiklerin atamasından düşer, rustik kalır (H2/7); aynı adımda, tek geri alma.
-          updateWindowProductLayers(rooms, windowId, (layers) => detachFromRustiks(layers, layerId).filter((layer) => layer.id !== layerId))
+          // Çifte ait bölme tek başına silinemez: silme iki bölmeyi (ek kalemleriyle) birlikte götürür (L3).
+          updateWindowProductLayers(rooms, windowId, (layers) => {
+            const removed = pairGroupIds(layers, layerId);
+            return detachFromRustiks(layers, layerId).filter((layer) => !removed.has(layer.id));
+          })
         ),
       })),
   };

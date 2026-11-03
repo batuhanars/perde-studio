@@ -29,7 +29,7 @@ import {
   isMechanicalLayer,
   productLayerLabels,
 } from './product';
-import type { CurtainSide, ProductLayer, ProductType, SegmentKind, Window } from './types';
+import type { CurtainSide, PairPart, ProductLayer, ProductType, SegmentKind, Window } from './types';
 import { toTurkishUpperCase } from '../lib/text';
 import { layerCanvasNames } from '../drawing/layerNames';
 import { productCanvasMeasure } from '../drawing/productLayerGeometry';
@@ -110,6 +110,9 @@ export interface SketchLayer {
   measure: string | null;
   /** Yalnız rustikte (H7): asıldığı tül/fon/güneşlik idleri; çizim iki ucunu bunlardan alır. */
   attachedLayerIds?: string[];
+  /** Yalnız mekanikte: bitişik bölme çifti (L3); çiftli plise iki yarı, tül stor iki üst üste kutu çizer. */
+  pairId?: string | null;
+  pairPart?: PairPart | null;
 }
 
 /** Pencere çiziminin girdisi (B-e, C1). */
@@ -293,6 +296,7 @@ function windowSketch(win: Window): WindowSketch {
       name: names[index],
       measure: productCanvasMeasure(layer, win),
       ...(layer.type === 'rustik' ? { attachedLayerIds: [...layer.attachedLayerIds] } : {}),
+      ...(mechanical ? { pairId: layer.pairId, pairPart: layer.pairPart } : {}),
     };
   });
   return {

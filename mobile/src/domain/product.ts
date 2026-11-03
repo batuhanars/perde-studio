@@ -1,7 +1,7 @@
 import { newId } from '../lib/id';
 import { formatMeasurement, totalWidth } from './measurement';
 import { defaultOptions, OPTION_LABELS } from './productOptions';
-import { isMechanicalType, productTypeLabel } from './productTypes';
+import { isMechanicalType, isPairFollowerPart, type PairPart, productTypeLabel } from './productTypes';
 import type {
   CurtainSide,
   DuvarKagidiLayer,
@@ -274,7 +274,10 @@ export function nextMechanicalSegmentId(
   let bestCount = Infinity;
   for (const segment of segments) {
     if (segment.kind !== 'glass') continue;
-    const count = layers.filter((layer) => isMechanicalLayer(layer) && layer.type === type && layer.segmentId === segment.id).length;
+    // Çift (L3) tek sayılır: izleyici bölme (`lower`, `stor`) ayrıca sayıma girmez.
+    const count = layers.filter(
+      (layer) => isMechanicalLayer(layer) && layer.type === type && layer.segmentId === segment.id && !isPairFollower(layer)
+    ).length;
     if (count < bestCount) {
       best = segment.id;
       bestCount = count;
@@ -384,15 +387,71 @@ export function isMechanicalLayer(layer: ProductLayer): layer is MechanicalLayer
   return isMechanicalType(layer.type);
 }
 
+// ---------------------------------------------------------------------------
+// Bitişik bölme çifti (Teslim Revize L3): çiftli plise (`upper` + `lower`) ve tül stor (`tul` + `stor`).
+// Tek karede iki katman; her bölmenin kendi ölçüsü, kataloğu, fiyatı, notu ve "Siparişe dahil"i var.
+// Ekleme, silme, cam değiştirme ve cam taşıma çifte birlikte uygulanır.
+
+/** Bölmenin kullanıcıya görünen adı ("Plise 1 · Üst"). */
+export const PAIR_PART_LABELS: Record<PairPart, string> = { upper: 'Üst', lower: 'Alt', tul: 'Tül', stor: 'Stor' };
+
+/** Çifte ait mi (`pairId` dolu). */
+export function isPaired(layer: ProductLayer): layer is MechanicalLayer & { pairId: string; pairPart: PairPart } {
+  return isMechanicalLayer(layer) && layer.pairId !== null && layer.pairPart !== null;
+}
+
+/** Çiftin ilk bölmesi (`upper`, `tul`). Çiftsiz katman için `false`. */
+export function isPairStart(layer: ProductLayer): boolean {
+  return isPaired(layer) && !isPairFollowerPart(layer.pairPart);
+}
+
+/** Çiftin ikinci bölmesi (`lower`, `stor`): tuvalde ayrı dilim ve etiket almaz. Çiftsiz katman için `false`. */
+export function isPairFollower(layer: ProductLayer): boolean {
+  return isPaired(layer) && isPairFollowerPart(layer.pairPart);
+}
+
+/** Katmanın çift eşi (aynı `pairId`, başka katman); çiftsizse ya da eş yoksa `null`. */
+export function pairedLayer(layers: readonly ProductLayer[], layer: ProductLayer): MechanicalLayer | null {
+  if (!isPaired(layer)) return null;
+  const partner = layers.find((candidate) => candidate.id !== layer.id && isPaired(candidate) && candidate.pairId === layer.pairId);
+  return partner !== undefined && isMechanicalLayer(partner) ? partner : null;
+}
+
+/** Katmanın ve (varsa) çift eşinin idleri: silme, cam değiştirme gibi çifte birlikte uygulanan eylemlerin hedefi. */
+export function pairGroupIds(layers: readonly ProductLayer[], layerId: string): Set<string> {
+  const layer = layers.find((candidate) => candidate.id === layerId);
+  const ids = new Set<string>();
+  if (layer === undefined) return ids;
+  ids.add(layer.id);
+  if (isPaired(layer)) for (const candidate of layers) if (isPaired(candidate) && candidate.pairId === layer.pairId) ids.add(candidate.id);
+  return ids;
+}
+
+/**
+ * Yeni çift: tül stor için `tul` + `stor`, plise için `upper` + `lower` (aynı `pairId`, aynı cam,
+ * başlangıç bölmesi önce). Diğer tiplerde çift yoktur.
+ */
+export function createMechanicalPair(type: 'tul_stor' | 'plise', segmentId: string | null): [MechanicalLayer, MechanicalLayer] {
+  const pairId = newId();
+  const parts: [PairPart, PairPart] = type === 'tul_stor' ? ['tul', 'stor'] : ['upper', 'lower'];
+  return [
+    createMechanical(type, segmentId, { pairId, pairPart: parts[0] }),
+    createMechanical(type, segmentId, { pairId, pairPart: parts[1] }),
+  ];
+}
+
 /**
  * Katmanların panel etiketleri, `layers` ile aynı sırada (§3f): "Tül",
  * "Sol Fon" / "Sağ Fon", "Stor 1", "Jaluzi 1", "Plise 1". Mekanik
  * numaralar aynı tipin KENDİ içindeki sırasıdır (`Stor 1, Jaluzi 1, Stor 2`).
  * Güneşlik tekse "Güneşlik", birden fazlaysa "Güneşlik 1", "Güneşlik 2" (F8);
  * tül de aynı kuralla: tekse "Tül", birden çoksa "Tül 1", "Tül 2" (B-b); duvar kağıdı da (L2).
+ * Çifte ait bölmeler ortak numarayı bir kez artırır ve bölme adını taşır (L3): "Plise 1 · Üst",
+ * "Plise 1 · Alt", "Tül Stor 1 · Tül", "Tül Stor 1 · Stor".
  */
 export function productLayerLabels(layers: readonly ProductLayer[]): string[] {
   const counts: Record<string, number> = {};
+  const pairNumbers = new Map<string, number>();
   const guneslikTotal = layers.filter((layer) => layer.type === 'guneslik').length;
   const tulTotal = layers.filter((layer) => layer.type === 'tul').length;
   const wallpaperTotal = layers.filter((layer) => layer.type === 'duvar_kagidi').length;
@@ -402,6 +461,16 @@ export function productLayerLabels(layers: readonly ProductLayer[]): string[] {
     if (layer.type === 'guneslik' && guneslikTotal === 1) return 'Güneşlik';
     if (layer.type === 'tul' && tulTotal === 1) return 'Tül';
     if (layer.type === 'duvar_kagidi' && wallpaperTotal === 1) return 'Duvar Kağıdı';
+    if (isPaired(layer)) {
+      // Çift tek numara alır (hangi bölme önce görülürse görülsün); bölme adı eklenir.
+      let number = pairNumbers.get(layer.pairId);
+      if (number === undefined) {
+        counts[layer.type] = (counts[layer.type] ?? 0) + 1;
+        number = counts[layer.type];
+        pairNumbers.set(layer.pairId, number);
+      }
+      return `${productTypeLabel(layer.type)} ${number} · ${PAIR_PART_LABELS[layer.pairPart]}`;
+    }
     counts[layer.type] = (counts[layer.type] ?? 0) + 1;
     return `${productTypeLabel(layer.type)} ${counts[layer.type]}`;
   });
@@ -467,10 +536,22 @@ export function productSizeChips(
  * Sağ panelin "Perdeler" listesinin görünüm sırası (B-e): EN YENİ ÜSTTE, yani
  * saklanan sıranın tersi. `index` saklanan sıradaki yerdir (etiket numaraları
  * ve `productLayerLabels` buna göre kalır). Saklanan dizi, `sort_index`, özet ve
- * PDF değişmez.
+ * PDF değişmez. Çifte ait bölmeler birlikte hareket eder ve kendi sırasını korur (L3): en yeni çift
+ * üstte, içinde ilk bölme (Üst / Tül) önce.
  */
 export function productPanelOrder(layers: readonly ProductLayer[]): { layer: ProductLayer; index: number }[] {
-  return layers.map((layer, index) => ({ layer, index })).reverse();
+  const units: { layer: ProductLayer; index: number }[][] = [];
+  layers.forEach((layer, index) => {
+    const previous = units[units.length - 1];
+    const head = previous?.[0];
+    // İzleyici bölme hemen önündeki başlangıç bölmesiyle aynı birimde (çift bitişik doğar ve bitişik kalır).
+    if (head !== undefined && isPairFollower(layer) && isPairStart(head.layer) && pairedLayer([head.layer], layer) !== null) {
+      previous.push({ layer, index });
+    } else {
+      units.push([{ layer, index }]);
+    }
+  });
+  return units.reverse().flat();
 }
 
 /** Zincir yönünün kullanıcıya görünen adı (B-f). */
