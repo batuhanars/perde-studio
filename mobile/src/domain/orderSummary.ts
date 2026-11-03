@@ -3,10 +3,11 @@ import { fabricLabel } from './catalog';
 import { parseNum } from './measurement';
 import type { Order, OrderItem } from './order';
 import { missingSummaryText, roomMissing } from './missing';
-import { formatMoney, layerQuantityUnit, lineTotal } from './pricing';
+import { addonTotal, formatMoney, layerMissingPriceCount, layerQuantityUnit, layerTotal, lineTotal } from './pricing';
 import { chainSuffix, isIncluded, productLayerLabels } from './product';
+import { optionsSummary } from './productOptions';
 import { roomRustikTally, rustikTallyText } from './rustikTally';
-import type { FabricUnit, ProductLayer, ProductType, QuantityUnit } from './types';
+import type { FabricUnit, LayerAddon, ProductLayer, ProductType, QuantityUnit } from './types';
 
 /**
  * Sipariş Özeti saf fonksiyonları (Sipariş Özeti contract Ö1, Ö3, Ö4).
@@ -41,6 +42,13 @@ export interface SummaryRow {
   unitPrice: number | null;
   /** Miktar ya da birim fiyat `null` ise `null`. */
   total: number | null;
+  /**
+   * Katmanın seçenek özeti (`optionsSummary`, L7): etikete EKLENMEZ, ayrı alan; ekran kumaş adının altında
+   * ikincil metin olarak basar. Seçim yoksa, seçeneği olmayan tipte ve ek kalem satırında `null`.
+   */
+  options: string | null;
+  /** Ek kalem satırında kalemin kimliği (L6), katman satırında `null`. */
+  addonId: string | null;
 }
 
 /** Siparişe dahil olmayan ürün satırı (B-h): etiketi `Oda · etiket`, toplama girmez. */
@@ -81,6 +89,28 @@ export function summaryRow(
     unit: layerQuantityUnit(layer),
     unitPrice: layer.pricing.unitPrice,
     total: lineTotal(layer.pricing),
+    options: optionsSummary(layer),
+    addonId: null,
+  };
+}
+
+/**
+ * Katmanın ek kalem satırı (L6): etiket "Stor 1 · Motor · Şarjlı", kumaş/pile yok, tutar miktar × birim fiyat.
+ * Katman satırının hemen altına dizilir (özet ekranı ve belge aynı satırı kullanır).
+ */
+export function summaryAddonRow(layer: ProductLayer, layerLabel: string, addon: LayerAddon): SummaryRow {
+  return {
+    layerId: layer.id,
+    layerType: layer.type,
+    label: `${layerLabel} · ${addon.name}`,
+    fabricName: null,
+    pleatName: null,
+    quantity: addon.quantity,
+    unit: addon.unit,
+    unitPrice: addon.unitPrice,
+    total: addonTotal(addon),
+    options: null,
+    addonId: addon.id,
   };
 }
 
@@ -103,6 +133,7 @@ export function orderSummaryRows(
         // Siparişe dahil olmayan ürün oda kartına girmez; ayrı kartta (`orderSummaryNotIncluded`).
         if (!isIncluded(layer)) return;
         rows.push(summaryRow(layer, `${labels[index]}${chainSuffix(layer)}`, fabrics, pleatTypes));
+        for (const addon of layer.addons) rows.push(summaryAddonRow(layer, labels[index], addon));
       });
     }
     if (rows.length === 0) continue;
@@ -129,6 +160,7 @@ export function orderSummaryNotIncluded(
         if (isIncluded(layer)) return;
         const row = summaryRow(layer, `${room.name} · ${labels[index]}${chainSuffix(layer)}`, fabrics, pleatTypes);
         rows.push({ ...row, roomName: room.name });
+        for (const addon of layer.addons) rows.push({ ...summaryAddonRow(layer, `${room.name} · ${labels[index]}`, addon), roomName: room.name });
       });
     }
   }
@@ -167,9 +199,9 @@ export function orderMoney(
       for (const layer of win.productLayers) {
         // Siparişe dahil olmayan ürün liste toplamına ve "fiyatı eksik" sayımına girmez (B-g).
         if (!isIncluded(layer)) continue;
-        const total = lineTotal(layer.pricing);
-        if (total === null) missingPriceCount += 1;
-        else listTotal += total;
+        // Katmanın kendi satırı + ek kalemleri (L6); tutarı `null` satır toplama girmez, "fiyatı eksik" sayılır.
+        listTotal += layerTotal(layer);
+        missingPriceCount += layerMissingPriceCount(layer);
       }
     }
   }

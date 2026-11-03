@@ -16,6 +16,7 @@ import {
   nextMechanicalSegmentId,
   pairGroupIds,
 } from '../../domain/product';
+import { withAddonAdded, withAddonRemoved, withAddonUpdated } from '../../domain/layerAddons';
 import { applyOptionsPatch } from '../../domain/layerOptions';
 import { layerQuantityUnit, suggestedQuantity } from '../../domain/pricing';
 import type { CurtainSide, MechanicalLayer, MechanicalProductType, Pricing, ProductLayer, Room } from '../../domain/types';
@@ -84,6 +85,9 @@ export function createProductActions({ set, mutate }: StoreContext): Pick<
   | 'setProductSize'
   | 'setLayerChainSide'
   | 'setLayerOptions'
+  | 'addLayerAddon'
+  | 'updateLayerAddon'
+  | 'removeLayerAddon'
   | 'setLayerIncluded'
   | 'removeProductLayer'
   | 'setNote'
@@ -341,6 +345,34 @@ export function createProductActions({ set, mutate }: StoreContext): Pick<
       mutate((state) => ({
         orders: updateSelectedOrderRooms(state.orders, state.selectedOrderId, (rooms) =>
           updateWindowProductLayers(rooms, windowId, (layers) => applyOptionsPatch(layers, layerId, patch))
+        ),
+      })),
+
+    // Ek kalemler (L6): kural `layerAddons`ta; değişmeyen katman aynı referanstır (no-op, geçmişe girmez).
+    addLayerAddon: (windowId, layerId, input) =>
+      mutate((state) => ({
+        orders: updateSelectedOrderRooms(state.orders, state.selectedOrderId, (rooms) =>
+          updateWindowProductLayers(rooms, windowId, (layers) =>
+            layers.map((layer) => (layer.id === layerId ? withAddonAdded(layer, input) : layer))
+          )
+        ),
+      })),
+
+    updateLayerAddon: (windowId, layerId, addonId, input) =>
+      mutate((state) => ({
+        orders: updateSelectedOrderRooms(state.orders, state.selectedOrderId, (rooms) =>
+          updateWindowProductLayers(rooms, windowId, (layers) =>
+            layers.map((layer) => (layer.id === layerId ? withAddonUpdated(layer, addonId, input) : layer))
+          )
+        ),
+      })),
+
+    removeLayerAddon: (windowId, layerId, addonId) =>
+      mutate((state) => ({
+        orders: updateSelectedOrderRooms(state.orders, state.selectedOrderId, (rooms) =>
+          updateWindowProductLayers(rooms, windowId, (layers) =>
+            layers.map((layer) => (layer.id === layerId ? withAddonRemoved(layer, addonId) : layer))
+          )
         ),
       })),
 

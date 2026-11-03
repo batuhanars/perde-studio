@@ -77,6 +77,7 @@ body { font-family: ${FONT_STACK}; color: ${C.text}; font-size: 12px; line-heigh
 .r { text-align: right; }
 .badge { display: inline-block; font-size: 8.5px; font-weight: 700; letter-spacing: .04em; text-transform: uppercase; padding: 2px 5px; border-radius: 4px; }
 .fabric { font-size: 10.5px; font-weight: 600; color: ${C.secondary}; }
+.opt { display: block; font-size: 9px; font-weight: 600; color: ${C.muted}; margin-top: 1px; }
 .size { font-family: ${NUM_STACK}; font-size: 11.5px; font-weight: 600; }
 .qty { font-family: ${NUM_STACK}; font-size: 12px; font-weight: 600; }
 .unit { font-family: ${NUM_STACK}; font-size: 12px; color: ${C.muted}; }
@@ -120,7 +121,8 @@ function lineHtml(line: DocLine): string {
   return (
     `<div class="tr ${priced ? 'cols-quote' : 'cols-prod'}">` +
     `<span>${badgeHtml(line.type, line.label)}</span>` +
-    `<span class="fabric">${escapeHtml(line.fabric)}</span>` +
+    // Seçenek özeti (Teslim Revize L7): kumaş adının altında, iki belgede de; imalat föyü için şart (kasa rengi, zıgıl, toplama).
+    `<span class="fabric">${escapeHtml(line.fabric)}${line.options === null ? '' : `<span class="opt">${escapeHtml(line.options)}</span>`}</span>` +
     `<span class="size r">${sizeHtml(line)}</span>` +
     `<span class="qty r">${escapeHtml(line.quantity)}</span>` +
     (priced

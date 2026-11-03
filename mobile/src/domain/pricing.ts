@@ -2,7 +2,7 @@ import type { PleatType, ShopSettings } from './catalog';
 import { formatMeasurement } from './measurement';
 import { effectiveFonWidth, effectiveWidth } from './product';
 import { isMechanicalType } from './productTypes';
-import type { Measurement, Pricing, ProductLayer, ProductType, QuantityUnit, Window } from './types';
+import type { LayerAddon, Measurement, Pricing, ProductLayer, ProductType, QuantityUnit, Window } from './types';
 
 /**
  * Fiyat hesabı (Fiyat contract §4b). Fiyat = miktar × birim fiyat (F1); başka
@@ -191,6 +191,30 @@ export function recomputeAutoQuantities(
 export function lineTotal(pricing: Pick<Pricing, 'quantity' | 'unitPrice'>): number | null {
   if (pricing.quantity === null || pricing.unitPrice === null) return null;
   return pricing.quantity * pricing.unitPrice;
+}
+
+/** Ek kalemin tutarı (L6): miktar × birim fiyat, biri `null` ise `null`. */
+export function addonTotal(addon: Pick<LayerAddon, 'quantity' | 'unitPrice'>): number | null {
+  return lineTotal({ quantity: addon.quantity, unitPrice: addon.unitPrice });
+}
+
+/**
+ * Katmanın toplam tutarı (L6): katmanın kendi satırı + ek kalemleri. Tutarı `null` olan (miktar ya da
+ * birim fiyat boş) satır toplama GİRMEZ, `0` da saymaz; hiçbiri doluysa `0`. Ek kalemsiz katmanda
+ * `lineTotal` ile aynıdır (`null` yerine `0`).
+ */
+export function layerTotal(layer: Pick<ProductLayer, 'pricing' | 'addons'>): number {
+  let total = lineTotal(layer.pricing) ?? 0;
+  for (const addon of layer.addons) total += addonTotal(addon) ?? 0;
+  return total;
+}
+
+/**
+ * Katmanın "fiyatı eksik" satır sayısı (L6): kendi satırı ve her ek kalemi için tutarı `null` olan satır başına
+ * bir. Birim fiyatı boş motor kalemi (`source: 'drive'`) de sayılır.
+ */
+export function layerMissingPriceCount(layer: Pick<ProductLayer, 'pricing' | 'addons'>): number {
+  return (lineTotal(layer.pricing) === null ? 1 : 0) + layer.addons.filter((addon) => addonTotal(addon) === null).length;
 }
 
 /**

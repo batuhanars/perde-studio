@@ -9,12 +9,13 @@ import {
   itemTotal,
   orderMoney,
   orderMoneyRows,
+  summaryAddonRow,
   summaryRow,
   type SummaryRow,
 } from './orderSummary';
 import { pdfFileName } from '../lib/fileName';
 import { roomRustikTally, rustikTallyText } from './rustikTally';
-import { formatMoney, formatMoneyAmount, formatQuantity, formatQuantityNumber } from './pricing';
+import { formatMoney, formatMoneyAmount, formatQuantity, formatQuantityNumber, layerTotal } from './pricing';
 import {
   chainSuffix,
   effectiveChainSide,
@@ -63,6 +64,11 @@ export interface DocLine {
   height: DocMeasure;
   /** `formatQuantity` ("9,71 mt"), boş "—". */
   quantity: string;
+  /**
+   * Seçenek özeti (`optionsSummary`, Teslim Revize L7): iki belgede de basılır (kasa rengi, zıgıl, toplama
+   * imalata böyle gider). Seçim yoksa, seçeneği olmayan tipte ve ek kalem satırında `null`.
+   */
+  options: string | null;
 }
 
 /** Yalnız teklifte: satır fiyatı. */
@@ -266,7 +272,28 @@ function docLine(layer: ProductLayer, row: SummaryRow, win: Pick<Window, 'widthS
     width: measure(widthValue, optional),
     height: measure(heightValue, optional),
     quantity: formatQuantity(row.quantity, row.unit),
+    options: row.options,
   };
+}
+
+/**
+ * Katmanın ek kalem satırları (L6/L7): katman satırının altında AYRI satır, ölçü "—" (isteğe bağlı boş, eksik
+ * değil), kumaş "—". Fiyat alanları `priceOf` ile gelir; föy modeli bunları `withoutPrice` ile ayıklar.
+ */
+function addonLines(layer: ProductLayer, layerLabel: string): (DocLine & LinePrice)[] {
+  return layer.addons.map((addon) => {
+    const row = summaryAddonRow(layer, layerLabel, addon);
+    return {
+      type: layer.type,
+      label: row.label,
+      fabric: NONE,
+      width: measure(null, true),
+      height: measure(null, true),
+      quantity: formatQuantity(row.quantity, row.unit),
+      options: null,
+      ...priceOf(row),
+    };
+  });
 }
 
 /**
@@ -349,6 +376,7 @@ export function buildOrderDocument(input: OrderDocumentInput, kind: DocumentKind
         const row = summaryRow(layer, labels[index], fabrics, pleatTypes);
         const line = docLine(layer, row, win);
         informational.push({ ...line, label: `${room.name} · ${line.label}`, ...priceOf(row) });
+        for (const addon of addonLines(layer, `${room.name} · ${labels[index]}`)) informational.push(addon);
       });
     }
     // Hiç dahil ürünü olmayan pencere ve (hiç dahil ürünü kalmayan) oda belgeden düşer.
@@ -361,8 +389,8 @@ export function buildOrderDocument(input: OrderDocumentInput, kind: DocumentKind
       const lines = win.productLayers.flatMap((layer, index) => {
         if (!isIncluded(layer)) return [];
         const row = summaryRow(layer, labels[index], fabrics, pleatTypes);
-        subtotal += row.total ?? 0;
-        return [{ ...docLine(layer, row, win), ...priceOf(row) }];
+        subtotal += layerTotal(layer);
+        return [{ ...docLine(layer, row, win), ...priceOf(row) }, ...addonLines(layer, labels[index])];
       });
       return { label: printed.length > 1 ? `${room.name} · Pencere ${win.sortIndex + 1}` : null, sketch: windowSketch(win), lines };
     });

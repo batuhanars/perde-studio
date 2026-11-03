@@ -35,6 +35,7 @@ import type { FabricUnit, ProductLayer, ProductType, Window } from '../../../dom
 import { useCatalogStore } from '../../../store/catalogStore';
 import { useMeasurementStore } from '../../../store/measurementStore';
 import { useReadOnly } from '../readOnlyContext';
+import { LayerAddonsSection } from './LayerAddonsSection';
 import { ToggleSwitch } from './ToggleSwitch';
 import {
   clampWidth,
@@ -80,7 +81,7 @@ const VALUE_BOX_CLASS = 'flex-row items-center justify-between rounded-[10px] bo
  * modalından: bölüm 1 Ürün Tipi ve bölüm 3 Konum YOK (Ölçü Modeli v2 kaldırdı).
  * Sol: kumaş kataloğu (arama, son kullanılanlar, marka · model · renk
  * sütunları, "+ Yeni Kumaş"). Sağ: pile (yalnız tül ve fon), miktar ve birim
- * fiyat. Değişiklikler ANINDA store'a yazılır, "Vazgeç" yok; "Tamam" yalnız
+ * fiyat; altında "Ek Kalemler" (Teslim Revize L6: motor, ek parça). Değişiklikler ANINDA store'a yazılır, "Vazgeç" yok; "Tamam" yalnız
  * kapatır (geri al zaten var).
  *
  * Boyut oranla: ekranın en çok %85 genişliği, yüksekliği tasarım oranı
@@ -418,6 +419,14 @@ function PricingModalBody({
           </Pressable>
         </View>
       </View>
+
+      <LayerAddonsSection
+        windowId={win.id}
+        layer={layer}
+        title={`${hasPleat ? '4' : '3'} · Ek Kalemler`}
+        cardClassName={CARD_CLASS}
+        titleClassName={SECTION_TITLE_CLASS}
+      />
     </View>
   );
 

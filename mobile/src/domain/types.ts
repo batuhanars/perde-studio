@@ -115,6 +115,9 @@ export interface LayerAddon {
   source: 'manual' | 'drive';
 }
 
+/** Ek kalem formunun girdisi (L6): kimlik ve kaynağı store verir (elle eklenen `manual`). */
+export type LayerAddonInput = Omit<LayerAddon, 'id' | 'source'>;
+
 /**
  * Tülün ölçüsü İSTEĞE BAĞLI (§3g-4/1): perdeci tülü ölçmediğini söylemişti
  * (genişlik = pencere toplamı, yükseklik = tavan-taban), ama sahibi ölçü

@@ -37,14 +37,22 @@ function SummaryRowView({ row, notIncluded = false }: { row: SummaryRow; notIncl
           </View>
         )}
       </View>
-      <AppText
-        variant="body"
-        className={row.fabricName === null ? 'font-sans-medium text-[15px] text-text-label' : 'font-sans-semibold text-[15px] text-text-secondary'}
-        style={{ flex: SUMMARY_COLUMNS.name }}
-        numberOfLines={1}
-      >
-        {row.fabricName ?? 'Kumaş seçilmedi'}
-      </AppText>
+      <View style={{ flex: SUMMARY_COLUMNS.name }}>
+        <AppText
+          variant="body"
+          className={row.fabricName === null ? 'font-sans-medium text-[15px] text-text-label' : 'font-sans-semibold text-[15px] text-text-secondary'}
+          numberOfLines={1}
+        >
+          {/* Ek kalem satırında kumaş yok (L6): "Ek kalem". */}
+          {row.addonId !== null ? 'Ek kalem' : (row.fabricName ?? 'Kumaş seçilmedi')}
+        </AppText>
+        {/* Seçenek özeti etikete eklenmez, kumaş adının altında ikincil metin (L7). */}
+        {row.options !== null && (
+          <AppText variant="subtitle" className="text-[13px] text-text-muted" numberOfLines={2}>
+            {row.options}
+          </AppText>
+        )}
+      </View>
       <AppText
         variant="measurement"
         className="text-right font-num-bold text-[18px]"
@@ -87,7 +95,7 @@ export function NotIncludedCard({ rows }: { rows: SummaryNotIncludedRow[] }) {
         </AppText>
       </View>
       {rows.map((row) => (
-        <SummaryRowView key={row.layerId} row={row} notIncluded />
+        <SummaryRowView key={`${row.layerId}-${row.addonId ?? 'layer'}`} row={row} notIncluded />
       ))}
     </View>
   );
@@ -106,7 +114,7 @@ export function RoomGroupCard({ group }: { group: SummaryRoomGroup }) {
         </AppText>
       </View>
       {group.rows.map((row) => (
-        <SummaryRowView key={row.layerId} row={row} />
+        <SummaryRowView key={`${row.layerId}-${row.addonId ?? 'layer'}`} row={row} />
       ))}
       {group.rustikTally !== null && (
         <View className="px-4 py-2.5">

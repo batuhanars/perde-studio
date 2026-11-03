@@ -7,6 +7,7 @@ import type { Signature } from '../../domain/signature';
 import type {
   CanvasPosition,
   CurtainSide,
+  LayerAddonInput,
   Measurement,
   MechanicalProductType,
   NoteTarget,
@@ -340,6 +341,15 @@ export interface MeasurementStore {
    * siparişte yazmaz. Tek mutate, tek geri alma adımı.
    */
   setLayerOptions: (windowId: string, layerId: string, patch: OptionsPatch) => void;
+  /**
+   * Katmana ek kalem ekler (Teslim Revize L6): ad, birim, miktar × birim fiyat (`source: 'manual'`). Boş ad ve
+   * geçersiz sayı no-op; kilitli siparişte yazmaz; geri al çalışır.
+   */
+  addLayerAddon: (windowId: string, layerId: string, input: LayerAddonInput) => void;
+  /** Ek kalemi günceller (kaynağı değişmez); bilinmeyen kalem, geçersiz girdi ve değişmeyen değer no-op. */
+  updateLayerAddon: (windowId: string, layerId: string, addonId: string, input: LayerAddonInput) => void;
+  /** Ek kalemi kaldırır (motor kalemi dahil); bilinmeyen kalem no-op. */
+  removeLayerAddon: (windowId: string, layerId: string, addonId: string) => void;
   /**
    * Pencereye, parçaya ya da ürüne not yazar (§3h). Normalizasyon BURADA
    * (`normalizeOptionalText`): boş ya da yalnız boşluk `null` olur, `""`
