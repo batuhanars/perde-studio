@@ -57,20 +57,34 @@ export function baseBodyHeight(baseBoxDp: number): number {
 }
 
 /**
- * Pencere çerçevesinin GERÇEK yüksekliği (dp): taban kutu genişliğinin oranı +
- * harf şeridi + mekanik satırların gövdeye kattığı pay (`(bodyHeightFactor(r) −
- * 1) × H0`, §3g-5/4). Çizim (`WindowFrame`), isabet testi, içerik boyutu ve
- * görünüme getirme AYNI fonksiyonu PENCERE BAŞINA çağırır — yükseklik tek
- * yerde hesaplanır. Yükseklik genişlikle (parça sayısıyla) büyümez, §3e-2;
- * yalnız mekanik SATIR sayısıyla büyür.
+ * Pencerenin GERÇEK `H0`ı (Teslim J6): satır sayısı 0 ya da 1 iken çizilen gövde
+ * yüksekliği. Gövde genişliği izler (kare pencere), tavanı taban kutu genişliği:
+ * `max(baseBodyHeight, min(çizim genişliği, baseBoxDp))`. Çizim genişliği =
+ * `baseBoxDp × windowWidthUnits − 2 × HEIGHT_COLUMN_WIDTH`. Çok parçalı pencere
+ * taban kutu kadar uzar, sonra yalnız genişler. Yükseklik ölçü girildikçe değişir.
+ */
+export function windowBodyBaseHeight(
+  win: { widthSegments: readonly WidthSegment[]; productLayers: readonly MechanicalLike[] },
+  baseBoxDp: number
+): number {
+  const drawWidth = baseBoxDp * windowWidthUnits(win, baseBoxDp) - 2 * HEIGHT_COLUMN_WIDTH;
+  return Math.max(baseBodyHeight(baseBoxDp), Math.min(drawWidth, baseBoxDp));
+}
+
+/**
+ * Pencere çerçevesinin GERÇEK yüksekliği (dp): gövde (`windowBodyBaseHeight ×
+ * bodyHeightFactor(satır)`, §3g-5/4, Teslim J6) + toplam satırı + harf şeridi +
+ * sayı şeridi + üst çıkıntı + hat payı. Çizim (`WindowFrame`), isabet testi,
+ * içerik boyutu ve görünüme getirme AYNI fonksiyonu PENCERE BAŞINA çağırır —
+ * yükseklik tek yerde hesaplanır, ikinci hesap yazılmaz.
  */
 export function windowFrameHeight(
   win: { widthSegments: readonly WidthSegment[]; productLayers: readonly MechanicalLike[] },
   baseBoxDp: number
 ): number {
   const rows = mechanicalRows(win.productLayers).length;
-  const extra = (bodyHeightFactor(rows) - 1) * baseBodyHeight(baseBoxDp);
-  return baseBoxDp / WINDOW_BOX_ASPECT_RATIO + LETTER_ROW_HEIGHT + Math.max(extra, 0);
+  const body = windowBodyBaseHeight(win, baseBoxDp) * bodyHeightFactor(rows);
+  return body + TOTAL_ROW_HEIGHT + LETTER_ROW_HEIGHT + NUMBER_ROW_HEIGHT + EDGE_STUB_HEIGHT + OUTLINE_STROKE / 2;
 }
 
 /** Çipin alt sınır genişliği (tasarım satır 116: `min-width:52px`). */

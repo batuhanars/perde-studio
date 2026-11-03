@@ -3,6 +3,11 @@ import type { MechanicalSlotNeeds } from './mechanicalRows';
 import type { SegmentKind, WidthSegment } from '../domain/types';
 import {
   baseBodyHeight,
+  EDGE_STUB_HEIGHT,
+  NUMBER_ROW_HEIGHT,
+  OUTLINE_STROKE,
+  TOTAL_ROW_HEIGHT,
+  windowBodyBaseHeight,
   CHIP_MIN_WIDTH,
   chipMinWidth,
   HEIGHT_COLUMN_WIDTH,
@@ -176,28 +181,55 @@ describe('segmentDrawWidths', () => {
   });
 });
 
-describe('windowFrameHeight (§3g-5/4: pencere başına)', () => {
-  const win = (types: string[]) => ({ widthSegments: DCD, productLayers: types.map((type) => ({ type })) });
-  const nominal = (base: number) => base / WINDOW_BOX_ASPECT_RATIO + LETTER_ROW_HEIGHT;
+describe('windowFrameHeight (§3g-5/4 + Teslim J6: gövde genişliği izler)', () => {
+  const win = (types: string[], widthSegments: WidthSegment[] = DCD) => ({
+    widthSegments,
+    productLayers: types.map((type) => ({ type })),
+  });
+  const chrome = TOTAL_ROW_HEIGHT + LETTER_ROW_HEIGHT + NUMBER_ROW_HEIGHT + EDGE_STUB_HEIGHT + OUTLINE_STROKE / 2;
+  const measured = (widths: number[]): WidthSegment[] =>
+    widths.map((width, index) => ({ id: `s${index}`, sortIndex: index, kind: index % 2 === 0 ? 'wall' : 'glass', width, note: null }));
 
-  it('0 ve 1 satırda taban kutu oranı + harf şeridi; parça sayısına bağlı değil', () => {
-    expect(windowFrameHeight(win([]), 390)).toBeCloseTo(nominal(390));
-    expect(windowFrameHeight(win(['stor', 'stor', 'stor']), 390)).toBeCloseTo(nominal(390));
-    expect(windowFrameHeight(win(['tul', 'fon', 'jaluzi']), 390)).toBeCloseTo(nominal(390));
+  it('boş D-C-D: çizim genişliği 3 x SLOT_DP = 285 -> gövde 285 (kare)', () => {
+    expect(windowBodyBaseHeight(win([]), 412)).toBeCloseTo(3 * SLOT_DP);
+    expect(windowFrameHeight(win([]), 412)).toBeCloseTo(3 * SLOT_DP + chrome);
   });
 
-  it('2 satırda gövde 1,16 H0, 3 satırda 1,56 H0 büyür', () => {
-    const h0 = baseBodyHeight(412);
-    expect(windowFrameHeight(win(['stor', 'jaluzi']), 412)).toBeCloseTo(nominal(412) + 0.16 * h0);
-    expect(windowFrameHeight(win(['stor', 'jaluzi', 'plise']), 412)).toBeCloseTo(nominal(412) + 0.56 * h0);
+  it('96/180/93: oranlı çizim genişliği ~377 -> gövde 377', () => {
+    const segments = measured([96, 180, 93]);
+    const draw = requiredDrawWidth(segments, { perGlass: {}, all: 0 });
+    expect(draw).toBeCloseTo(SLOT_DP * (96 + 180 + 93) / 93);
+    expect(windowBodyBaseHeight(win([], segments), 412)).toBeCloseTo(draw);
+    expect(windowFrameHeight(win([], segments), 412)).toBeCloseTo(draw + chrome);
   });
 
-  it('satır sayısı türe göre: aynı türden çok mekanik yüksekliği artırmaz', () => {
+  it('tavan: çok parçalı pencerede gövde taban kutu genişliğini aşmaz', () => {
+    const many = segs(['wall', 'glass', 'wall', 'glass', 'wall', 'glass', 'wall', 'glass']);
+    expect(requiredDrawWidth(many, { perGlass: {}, all: 0 })).toBeGreaterThan(412);
+    expect(windowBodyBaseHeight(win([], many), 412)).toBeCloseTo(412);
+  });
+
+  it('taban: dar pencerede gövde bugünkü taban yüksekliğinin altına inmez', () => {
+    const single = segs(['glass']);
+    expect(windowBodyBaseHeight(win([], single), 412)).toBeCloseTo(baseBodyHeight(412));
+  });
+
+  it('mekanik satırlı pencere: gövde = H0 x bodyHeightFactor (2 satır 1,16; 3 satır 1,56)', () => {
+    const h0 = windowBodyBaseHeight(win([]), 412);
+    expect(windowFrameHeight(win(['stor']), 412)).toBeCloseTo(h0 + chrome);
+    expect(windowFrameHeight(win(['stor', 'jaluzi']), 412)).toBeCloseTo(1.16 * h0 + chrome);
+    expect(windowFrameHeight(win(['stor', 'jaluzi', 'plise']), 412)).toBeCloseTo(1.56 * h0 + chrome);
+  });
+
+  it('satır sayısı türe göre: aynı türden çok mekanik yüksekliği artırmaz; jaluzi silinince bir satıra döner', () => {
     expect(windowFrameHeight(win(['stor', 'jaluzi', 'stor']), 412)).toBeCloseTo(windowFrameHeight(win(['stor', 'jaluzi']), 412));
+    expect(windowFrameHeight(win(['stor', 'stor']), 412)).toBeCloseTo(windowFrameHeight(win(['stor']), 412));
   });
 
-  it('jaluzi silinince (iki satır → bir satır) bugünkü yüksekliğe döner', () => {
-    expect(windowFrameHeight(win(['stor', 'stor']), 412)).toBeCloseTo(nominal(412));
+  it('heightUnits uyumu: CanvasContent windowFrameHeight / baseBoxDp kullanır, gövde + şerit toplamı çerçeveye eşit', () => {
+    const w = win(['stor', 'jaluzi']);
+    const frame = windowFrameHeight(w, 412);
+    expect(frame / 412).toBeCloseTo((windowBodyBaseHeight(w, 412) * 1.16 + chrome) / 412);
   });
 
   it('H0 pozitif (en dar ekran dahil)', () => {

@@ -49,7 +49,7 @@ function input(customerName = 'Kazım'): OrderDocumentInput {
     modelNo: null,
     note: null,
     archivedAt: null,
-    discount: 123,
+    discount: 9876,
     discountPercent: null,
     discountIncludesItems: false,
     deposit: 4567,
@@ -83,7 +83,7 @@ describe('renderDocumentHtml', () => {
   it('föy HTML içinde TL ve hiçbir fiyat dizgesi yok; teklifte var', () => {
     const production = renderDocumentHtml(buildOrderDocument(input(), 'production'), '');
     const quote = renderDocumentHtml(buildOrderDocument(input(), 'quote'), '');
-    for (const price of ['TL', '6.709', '20.127', '8.888', '17.776', '123', '4.567']) {
+    for (const price of ['TL', '6.709', '20.127', '8.888', '17.776', '9876', '4.567']) {
       expect(production).not.toContain(price);
     }
     expect(production).not.toContain('Genel Toplam');

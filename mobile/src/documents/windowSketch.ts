@@ -18,7 +18,7 @@ const SIDE = 26;
 const BODY_W = 132;
 const GAP = 1;
 const TICK = 5;
-const BODY_H = 76;
+const BODY_H = 120;
 const BOX_STROKE = 1;
 /** Kehribar `?` kutusunun oranları (`missingBox`): genişlik 1,5x, yükseklik 1,35x yazı boyu. */
 const BOX_H_RATIO = 1.35;
