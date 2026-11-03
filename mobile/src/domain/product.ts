@@ -92,11 +92,6 @@ export function rustikChoices(
   return choices;
 }
 
-/** Pencerede hiçbir rustike atanmamış tül/fon/güneşlik var mı: "Rustik" seçicide etkin olmanın koşulu (H2/3, H2/4). */
-export function canAddRustik(layers: readonly ProductLayer[]): boolean {
-  return rustikChoices(layers).some((choice) => !choice.taken);
-}
-
 /**
  * Katmanlardan bir perde silinince rustiklerin atamasından düşer (H2/7); rustik
  * silinmez. Düşecek id yoksa AYNI dizi döner (geçmişe boş adım yazılmasın).

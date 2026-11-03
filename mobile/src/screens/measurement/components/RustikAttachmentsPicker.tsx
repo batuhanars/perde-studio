@@ -48,7 +48,6 @@ export function RustikAttachmentsPicker({ rustikId, layers, onConfirm, onClose }
               rustikId={rustik.id}
               initialIds={rustik.attachedLayerIds}
               confirmLabel="Tamam"
-              requireSelection={false}
               onConfirm={onConfirm}
             />
           )}

@@ -14,15 +14,14 @@ interface RustikAttachmentsContentProps {
   /** Açılışta seçili idler. */
   initialIds: readonly string[];
   confirmLabel: string;
-  /** `true` ise en az bir seçim olmadan onay pasif (yeni ekleme, H2/4). */
-  requireSelection: boolean;
   onConfirm: (ids: string[]) => void;
 }
 
 /**
  * Rustiğin asıldığı perdeleri seçtiren çoklu seçim (Teslim Revize H2/4, H2/5):
  * penceredeki tül ve fonlar panel etiketleriyle çip olarak, pencere sırasıyla. Başka
- * rustikte olan çip pasif ve altında "başka rustikte" yazar. Hem "Perde Ekle"nin
+ * rustikte olan çip pasif ve altında "başka rustikte" yazar. Seçim zorunlu değil
+ * (Teslim J3): rustik atamasız da eklenir. Hem "Perde Ekle"nin
  * "Rustik · Perdeler" adımı hem de panelden sonradan değiştirme bunu kullanır.
  */
 export function RustikAttachmentsContent({
@@ -30,14 +29,12 @@ export function RustikAttachmentsContent({
   rustikId,
   initialIds,
   confirmLabel,
-  requireSelection,
   onConfirm,
 }: RustikAttachmentsContentProps) {
   const choices = rustikChoices(layers, rustikId);
   const [selected, setSelected] = useState<string[]>(() =>
     initialIds.filter((id) => choices.some((choice) => choice.layer.id === id && !choice.taken))
   );
-  const canConfirm = !requireSelection || selected.length > 0;
 
   function toggle(id: string) {
     setSelected((current) => (current.includes(id) ? current.filter((candidate) => candidate !== id) : [...current, id]));
@@ -45,6 +42,9 @@ export function RustikAttachmentsContent({
 
   return (
     <View className="gap-4 p-6">
+      {choices.length === 0 && (
+        <AppText variant="subtitle">Bu pencerede henüz perde yok. Rustiği sonra perdelere bağlayabilirsin.</AppText>
+      )}
       <ScrollView style={{ maxHeight: 360 }} contentContainerClassName="flex-row flex-wrap gap-3">
         {choices.map((choice) => {
           const on = selected.includes(choice.layer.id);
@@ -81,14 +81,12 @@ export function RustikAttachmentsContent({
       </ScrollView>
 
       <Pressable
-        onPress={() => canConfirm && onConfirm(selected)}
-        disabled={!canConfirm}
+        onPress={() => onConfirm(selected)}
         accessibilityLabel={confirmLabel}
-        accessibilityState={{ disabled: !canConfirm }}
-        className={canConfirm ? 'items-center justify-center rounded-xl bg-primary' : 'items-center justify-center rounded-xl bg-line'}
+        className="items-center justify-center rounded-xl bg-primary"
         style={{ height: TOUCH.buttonMax }}
       >
-        <AppText variant="body" className={canConfirm ? 'font-sans-bold text-lg text-white' : 'font-sans-bold text-lg text-text-label'}>
+        <AppText variant="body" className="font-sans-bold text-lg text-white">
           {confirmLabel}
         </AppText>
       </Pressable>

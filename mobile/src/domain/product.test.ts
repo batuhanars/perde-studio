@@ -14,7 +14,6 @@ import {
   attachMechanicalsToFirstGlass,
   emptyGlassIds,
   hasGlass,
-  canAddRustik,
   detachFromRustiks,
   rustikAssignedIds,
   rustikChoices,
@@ -132,13 +131,7 @@ describe('rustik ataması (Teslim Revize H2)', () => {
     expect(rustikChoices(layers, first.id).find((choice) => choice.layer.id === left.id)?.taken).toBe(false);
   });
 
-  it('atanabilir (başka rustikte olmayan) tül/fon/güneşlik yoksa rustik eklenemez; mekanik listede yok, güneşlik var', () => {
-    expect(canAddRustik([])).toBe(false);
-    expect(canAddRustik([createMechanical('stor'), createMechanical('plise')])).toBe(false);
-    expect(canAddRustik([createGuneslik()])).toBe(true);
-    const tul = createTul();
-    expect(canAddRustik([tul])).toBe(true);
-    expect(canAddRustik([tul, createRustik([tul.id])])).toBe(false);
+  it('rustik seçiminde yalnız tül/fon/güneşlik çıkar; mekanik listede yok', () => {
     expect(rustikChoices([createGuneslik(), createTul(), createMechanical('plise')]).map((c) => c.label)).toEqual(['Güneşlik', 'Tül']);
     const gun = createGuneslik();
     expect(productLayerLabels([gun, createRustik([gun.id])])[1]).toBe('Rustik · Güneşlik');

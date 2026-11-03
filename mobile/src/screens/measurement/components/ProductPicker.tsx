@@ -3,7 +3,7 @@ import { Modal, Pressable, useWindowDimensions, View } from 'react-native';
 
 import { AppText } from '../../../components/ui/AppText';
 import { MaterialIcons } from '../../../components/ui/Icon';
-import { availableFonSides, canAddRustik, emptyGlassIds, PRODUCT_TYPES } from '../../../domain/product';
+import { availableFonSides, emptyGlassIds, PRODUCT_TYPES } from '../../../domain/product';
 import type { CurtainSide, MechanicalProductType, ProductType, Window } from '../../../domain/types';
 import { clampWidth, LAYOUT, TOUCH } from '../../../theme/layout';
 import { countGlasses, isMechanicalType } from '../../../theme/mechanicalRows';
@@ -35,7 +35,7 @@ const SIDE_LABELS: Record<CurtainSide, string> = { left: 'Sol', right: 'Sağ' };
  * | Seçim | Davranış |
  * |---|---|
  * | Tül | Pencere başına sınır yok, her seferinde eklenir (B-b). |
- * | Rustik | Önce "Rustik · Perdeler": penceredeki tül/fonlardan çoklu seçim, Ekle en az bir seçimle etkin (H2/4). Atanabilir tül/fon yoksa pasif. |
+ * | Rustik | Önce "Rustik · Perdeler": penceredeki tül/fonlardan çoklu seçim; seçim zorunlu değil, Ekle hep etkin, rustik hep açık (Teslim J3). |
  * | Güneşlik | Pencere başına sınır yok, doğrudan eklenir (Fiyat contract F8). |
  * | Fon | Önce Sol / Sağ / Sol + Sağ sorulur (ikisi birden yalnız iki taraf da boşken). Dolu taraf pasif, iki taraf da doluysa "Fon" pasif. |
  * | Stor / Jaluzi / Plise | Doğrudan sona eklenir. |
@@ -63,7 +63,6 @@ export function ProductPicker({
   const [allEmptyGlasses, setAllEmptyGlasses] = useState(false);
 
   const fonSides = availableFonSides(win.productLayers);
-  const rustikAddable = canAddRustik(win.productLayers);
   // Anahtar yalnız 2+ camda görünür (§3j/3); hiçbir tür için boş cam yoksa pasif.
   const showBulkSwitch = countGlasses(win.widthSegments) >= 2;
   const mechanicalTypes: MechanicalProductType[] = ['stor', 'jaluzi', 'plise'];
@@ -79,7 +78,7 @@ export function ProductPicker({
 
   function isDisabled(type: ProductType): boolean {
     if (type === 'tul') return false; // pencere başına sınır yok (B-b)
-    if (type === 'rustik') return !rustikAddable; // atanabilir tül/fon kalmadı (H2/3)
+    if (type === 'rustik') return false; // Teslim J3: rustik hep açık, atamasız da eklenir
     if (type === 'fon') return fonSides.length === 0;
     if (type === 'guneslik') return false; // pencere başına sınır yok (F8)
     if (bulkOn && isMechanicalType(type)) return emptyGlassIds(win.widthSegments, win.productLayers, type).length === 0;
@@ -136,7 +135,6 @@ export function ProductPicker({
               layers={win.productLayers}
               initialIds={[]}
               confirmLabel="Ekle"
-              requireSelection
               onConfirm={(ids) => {
                 onAddRustik(ids);
                 handleClose();

@@ -1025,6 +1025,23 @@ describe('measurementStore', () => {
       expect(layersOf().map((layer) => layer.type)).toEqual(['tul', 'fon', 'fon']);
     });
 
+    it('perdesiz pencereye de, perdelerin hepsi atanmışken de rustik eklenir (Teslim J3)', () => {
+      const { winId, layersOf, left, right, tul } = setup();
+      const { addRustik } = useMeasurementStore.getState();
+
+      addRustik(winId, [tul.id, left.id, right.id]); // hepsi atandı
+      addRustik(winId, []); // atanabilir perde kalmadı
+      const rustiks = layersOf().filter((layer) => layer.type === 'rustik');
+      expect(rustiks).toHaveLength(2);
+      expect(rustiks[1]).toMatchObject({ attachedLayerIds: [] });
+
+      // Hiç perdesi olmayan pencere
+      useMeasurementStore.getState().addWindow(BASE_BOX_DP);
+      const bareWin = useMeasurementStore.getState().rooms[0].windows[1];
+      addRustik(bareWin.id, []);
+      expect(useMeasurementStore.getState().rooms[0].windows[1].productLayers.map((layer) => layer.type)).toEqual(['rustik']);
+    });
+
     it('pencerede birden çok rustik olabilir; bir perde en çok bir rustikte (başka rustikteki sessizce düşer)', () => {
       const { winId, layersOf, labelsOf, tul, left, right } = setup();
       const { addRustik } = useMeasurementStore.getState();
