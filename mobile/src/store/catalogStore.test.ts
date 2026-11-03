@@ -11,7 +11,7 @@ beforeEach(() => {
   useCatalogStore.setState({ fabrics: [], pleatTypes: [], contractClauses: [], settings: defaultShopSettings() });
 });
 
-const GOLD = { brand: 'Taç', model: 'Gold', color: 'V2', unit: 'mt' as const, unitPrice: 670 };
+const GOLD = { category: 'fabric' as const, brand: 'Taç', model: 'Gold', color: 'V2', unit: 'mt' as const, unitPrice: 670 };
 
 describe('kumaş', () => {
   it('ekler: renk boşsa null, fiyat girildiyse priceUpdatedAt damgalanır', () => {
@@ -19,6 +19,7 @@ describe('kumaş', () => {
     expect(cat().fabrics).toEqual([
       {
         id,
+        category: 'fabric',
         brand: 'Taç',
         model: 'Gold',
         color: null,

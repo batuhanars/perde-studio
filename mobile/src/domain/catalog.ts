@@ -1,6 +1,6 @@
 import { toTurkishUpperCase } from '../lib/text';
 import { parseNum } from './measurement';
-import type { FabricUnit } from './types';
+import type { FabricUnit, ProductType } from './types';
 
 /**
  * Kumaş kataloğu, pile türleri ve dükkân ayarı (Fiyat contract §4a, §4b).
@@ -10,9 +10,55 @@ import type { FabricUnit } from './types';
  * adını göstermeye devam eder (kayıt `fabrics`/`pleatTypes` dizisinde durur).
  */
 
-/** Katalog kaydı. Birim fiyat `null` olabilir (girilmedi); `0` bunun yerine geçmez. */
+/** Katalog grubu (Teslim K1). Sekme sırası `CATALOG_CATEGORIES` sırasıdır. */
+export type CatalogCategory = 'fabric' | 'mechanical' | 'side_product' | 'accessory' | 'wallpaper';
+
+export interface CatalogCategoryInfo {
+  category: CatalogCategory;
+  label: string;
+  /** "+ Yeni ..." düğmesi ve yeni kayıt formunun başlığı. */
+  newLabel: string;
+  /** Grupta seçilebilir birimler; ilki varsayılan. */
+  allowedUnits: readonly FabricUnit[];
+}
+
+/** Tek tablo, tek yer: sekme sırası, etiketler ve izinli birimler (Teslim K1). */
+export const CATALOG_CATEGORIES: readonly CatalogCategoryInfo[] = [
+  { category: 'fabric', label: 'Kumaş', newLabel: 'Yeni Kumaş', allowedUnits: ['mt'] },
+  { category: 'mechanical', label: 'Mekanik', newLabel: 'Yeni Mekanik', allowedUnits: ['m2'] },
+  { category: 'side_product', label: 'Yan Ürün', newLabel: 'Yeni Yan Ürün', allowedUnits: ['adet', 'mt', 'm2'] },
+  { category: 'accessory', label: 'Aksesuar', newLabel: 'Yeni Aksesuar', allowedUnits: ['adet', 'mt', 'm2'] },
+  { category: 'wallpaper', label: 'Duvar Kağıdı', newLabel: 'Yeni Duvar Kağıdı', allowedUnits: ['m2', 'adet'] },
+];
+
+export function catalogCategoryInfo(category: CatalogCategory): CatalogCategoryInfo {
+  return CATALOG_CATEGORIES.find((info) => info.category === category) ?? CATALOG_CATEGORIES[0];
+}
+
+/** Ürün katmanının kataloğu: tül/fon/güneşlik kumaş, stor/jaluzi/plise mekanik, rustik aksesuar. */
+export function categoryForProduct(type: ProductType): CatalogCategory {
+  switch (type) {
+    case 'tul':
+    case 'fon':
+    case 'guneslik':
+      return 'fabric';
+    case 'stor':
+    case 'jaluzi':
+    case 'plise':
+      return 'mechanical';
+    case 'rustik':
+      return 'accessory';
+  }
+}
+
+/**
+ * Katalog kaydı (Teslim K1: yalnız kumaş değil, beş gruptan biri). `Fabric` adı
+ * büyük yeniden adlandırma olmasın diye kaldı; artık "katalog kaydı" demektir.
+ * Birim fiyat `null` olabilir (girilmedi); `0` bunun yerine geçmez.
+ */
 export interface Fabric {
   id: string;
+  category: CatalogCategory;
   brand: string;
   model: string;
   /** Renk/varyant; boşsa `null`, `""` saklanmaz. */
@@ -98,15 +144,33 @@ export function activeFabrics(fabrics: readonly Fabric[]): Fabric[] {
 }
 
 /**
+ * Seçici kapsamı (Teslim K3): `unit` ve `category` verilmişse ikisi de tutmalı.
+ * Birim ve grup süzgeci tek yerde; `searchFabrics` ve `recentFabrics` bunu kullanır.
+ */
+function inScope(fabric: Fabric, unit: FabricUnit | readonly FabricUnit[] | undefined, category: CatalogCategory | undefined): boolean {
+  const units = unit === undefined ? null : typeof unit === 'string' ? [unit] : unit;
+  return (units === null || units.includes(fabric.unit)) && (category === undefined || fabric.category === category);
+}
+
+/** Bir gruptaki aktif kayıtlar (katalog sekmesi), `searchFabrics` sırasında. */
+export function fabricsInCategory(fabrics: readonly Fabric[], category: CatalogCategory): Fabric[] {
+  return searchFabrics(fabrics, '', undefined, category);
+}
+
+/**
  * Marka/model/renk içinde arama; arşivliler hariç. `unit` verilirse yalnız o
- * birimdeki kayıtlar (F6). Boş sorgu hepsini döner. Sıra: marka, model, renk
+ * birimdeki kayıtlar (F6), `category` verilirse yalnız o gruptakiler (K3). Boş sorgu hepsini döner. Sıra: marka, model, renk
  * (Türkçe alfabetik, katalog listesinin sırası).
  */
-export function searchFabrics(fabrics: readonly Fabric[], query: string, unit?: FabricUnit | readonly FabricUnit[]): Fabric[] {
+export function searchFabrics(
+  fabrics: readonly Fabric[],
+  query: string,
+  unit?: FabricUnit | readonly FabricUnit[],
+  category?: CatalogCategory
+): Fabric[] {
   const needle = foldTr(query.trim());
-  const units = unit === undefined ? null : typeof unit === 'string' ? [unit] : unit;
   return activeFabrics(fabrics)
-    .filter((fabric) => units === null || units.includes(fabric.unit))
+    .filter((fabric) => inScope(fabric, unit, category))
     .filter(
       (fabric) =>
         needle === '' || [fabric.brand, fabric.model, fabric.color ?? ''].some((field) => foldTr(field).includes(needle))
@@ -120,10 +184,14 @@ export function searchFabrics(fabrics: readonly Fabric[], query: string, unit?: 
 }
 
 /** Son kullanılan kumaşlar (`lastUsedAt` azalan), verilen birimde, arşivliler hariç; hiç kullanılmamışlar girmez. */
-export function recentFabrics(fabrics: readonly Fabric[], unit: FabricUnit | readonly FabricUnit[], limit = 6): Fabric[] {
-  const units = typeof unit === 'string' ? [unit] : unit;
+export function recentFabrics(
+  fabrics: readonly Fabric[],
+  unit: FabricUnit | readonly FabricUnit[],
+  limit = 6,
+  category?: CatalogCategory
+): Fabric[] {
   return activeFabrics(fabrics)
-    .filter((fabric) => units.includes(fabric.unit) && fabric.lastUsedAt !== null)
+    .filter((fabric) => inScope(fabric, unit, category) && fabric.lastUsedAt !== null)
     .sort((a, b) => (b.lastUsedAt as string).localeCompare(a.lastUsedAt as string))
     .slice(0, limit);
 }
@@ -202,19 +270,20 @@ export function filterFabricsByBrand(fabrics: readonly Fabric[], brand: string |
   return brand === null ? [...fabrics] : fabrics.filter((fabric) => sameName(fabric.brand, brand));
 }
 
-/** Katalog ekranı alt metni: "N kumaş · M marka" (arşivliler hariç). */
-export function catalogSummary(fabrics: readonly Fabric[]): string {
-  return `${activeFabrics(fabrics).length} kumaş · ${brandsOf(fabrics).length} marka`;
+/** Katalog ekranı alt metni: seçili grup için "N kayıt · M marka" (arşivliler hariç). */
+export function catalogSummary(fabrics: readonly Fabric[], category: CatalogCategory): string {
+  const inGroup = fabricsInCategory(fabrics, category);
+  return `${inGroup.length} kayıt · ${brandsOf(inGroup).length} marka`;
 }
 
 /**
  * Katalog listesinin boş durum metni (müşteri listesindeki iki ayrı metin
- * kalıbı): hiç kumaş yoksa "Henüz kumaş eklenmedi.", kumaş var ama arama/marka
- * süzgeci hiçbirini bırakmadıysa "Eşleşen kumaş bulunamadı.", aksi hâlde `null`.
+ * kalıbı): hiç kayıt yoksa "Henüz kayıt eklenmedi.", kayıt var ama arama/marka
+ * süzgeci hiçbirini bırakmadıysa "Eşleşen kayıt bulunamadı.", aksi hâlde `null`.
  */
 export function emptyCatalogMessage(activeCount: number, shownCount: number): string | null {
-  if (activeCount === 0) return 'Henüz kumaş eklenmedi.';
-  if (shownCount === 0) return 'Eşleşen kumaş bulunamadı.';
+  if (activeCount === 0) return 'Henüz kayıt eklenmedi.';
+  if (shownCount === 0) return 'Eşleşen kayıt bulunamadı.';
   return null;
 }
 
@@ -225,6 +294,7 @@ export function formatPleatRatio(ratio: number): string {
 
 /** Kumaş formunun ham alanları (hepsi metin; birim çipten). */
 export interface FabricFormValues {
+  category: CatalogCategory;
   brand: string;
   model: string;
   color: string;
@@ -232,8 +302,9 @@ export interface FabricFormValues {
   priceText: string;
 }
 
-/** Kayıt öncesi kumaş kimliği: marka + model + renk + birim (birim fiyat anahtarın parçası değil). */
+/** Kayıt öncesi kumaş kimliği: grup + marka + model + renk + birim (birim fiyat anahtarın parçası değil). */
 export interface FabricIdentity {
+  category: CatalogCategory;
   brand: string;
   model: string;
   color: string | null;
@@ -241,13 +312,13 @@ export interface FabricIdentity {
 }
 
 /** Hata metni: aynı kumaş zaten katalogda (Fiyat Düzeltme D3). */
-export const DUPLICATE_FABRIC_ERROR = 'Bu kumaş katalogda zaten var.';
+export const DUPLICATE_FABRIC_ERROR = 'Bu kayıt katalogda zaten var.';
 
 /**
  * Aktif (arşivsiz) kayıtlar arasında marka + model + renk + birim aynı olan
  * kumaşı bulur (Fiyat Düzeltme D3). Karşılaştırma kırpılmış, Türkçe küçük
  * harfe çevrilmiş metinle (`foldTr`, `searchFabrics` ile aynı); boş renk ile
- * `null` aynı sayılır. Düzenlemede kaydın kendisi (`editingId`) çakışma değildir.
+ * `null` aynı sayılır; grup da kimliğe girer (aynı ad iki ayrı grupta olabilir, K1). Düzenlemede kaydın kendisi (`editingId`) çakışma değildir.
  */
 export function findDuplicateFabric(
   existing: readonly Fabric[],
@@ -259,7 +330,7 @@ export function findDuplicateFabric(
 }
 
 function fabricIdentityKey(fabric: FabricIdentity): string {
-  return [fabric.brand, fabric.model, fabric.color ?? '', fabric.unit].map((part) => foldTr(part.trim())).join('\u0000');
+  return [fabric.category, fabric.brand, fabric.model, fabric.color ?? '', fabric.unit].map((part) => foldTr(part.trim())).join('\u0000');
 }
 
 /** Forma yazılacak birim fiyat metni: `null` → boş, `670` → "670", `6.5` → "6,5". */
@@ -274,14 +345,14 @@ export function priceToText(price: number | null): string {
  */
 export function buildFabricInput(
   values: FabricFormValues
-): { ok: true; input: { brand: string; model: string; color: string; unit: FabricUnit; unitPrice: number | null } } | { ok: false } {
+): { ok: true; input: { category: CatalogCategory; brand: string; model: string; color: string; unit: FabricUnit; unitPrice: number | null } } | { ok: false } {
   if (values.brand.trim() === '' || values.model.trim() === '') return { ok: false };
   const priceBlank = values.priceText.trim() === '';
   const unitPrice = priceBlank ? null : parseNum(values.priceText);
   if (!priceBlank && unitPrice === null) return { ok: false };
   return {
     ok: true,
-    input: { brand: values.brand, model: values.model, color: values.color, unit: values.unit, unitPrice },
+    input: { category: values.category, brand: values.brand, model: values.model, color: values.color, unit: values.unit, unitPrice },
   };
 }
 

@@ -44,7 +44,7 @@ function windowOfWidth(width: number | null): string {
   return w.id;
 }
 
-const GOLD = { brand: 'Taç', model: 'Gold', color: 'V2', unit: 'mt' as const, unitPrice: 670 };
+const GOLD = { category: 'fabric' as const, brand: 'Taç', model: 'Gold', color: 'V2', unit: 'mt' as const, unitPrice: 670 };
 
 beforeEach(() => {
   resetStores();
@@ -355,7 +355,7 @@ describe('güneşlik (F8)', () => {
 });
 
 describe('rustik ürünü (Teslim Revize B-d)', () => {
-  const RUSTIK = { brand: 'Valens', model: 'Karaca', color: 'Antrasit', unit: 'mt' as const, unitPrice: 2850 };
+  const RUSTIK = { category: 'accessory' as const, brand: 'Valens', model: 'Karaca', color: 'Antrasit', unit: 'mt' as const, unitPrice: 2850 };
 
   it('eklenince uzunluk boş, pencere toplamı ön değer değil: miktar null (H3); uzunluk girilince 364 cm -> 3,64 mt, pile ve pay gerekmez', () => {
     cat().setFabricAllowance(null);
@@ -375,7 +375,7 @@ describe('rustik ürünü (Teslim Revize B-d)', () => {
     ms().addRustik(wid);
     expect(layerAt(0).pricing.unit).toBe('mt');
 
-    const adetId = cat().addFabric({ brand: 'Valens', model: 'Braket', color: '', unit: 'adet', unitPrice: 450 })!;
+    const adetId = cat().addFabric({ category: 'fabric', brand: 'Valens', model: 'Braket', color: '', unit: 'adet', unitPrice: 450 })!;
     ms().setLayerFabric(wid, layerAt(0).id, adetId);
     expect(layerAt(0).pricing).toMatchObject({ fabricId: adetId, unitPrice: 450, unit: 'adet' });
 
@@ -392,7 +392,7 @@ describe('rustik ürünü (Teslim Revize B-d)', () => {
     ms().addRustik(wid);
     ms().setProductSize(wid, layerAt(0).id, 'width', 364);
     const mtId = cat().addFabric(RUSTIK)!;
-    const adetId = cat().addFabric({ brand: 'Valens', model: 'Braket', color: '', unit: 'adet', unitPrice: 450 })!;
+    const adetId = cat().addFabric({ category: 'fabric', brand: 'Valens', model: 'Braket', color: '', unit: 'adet', unitPrice: 450 })!;
     ms().setLayerFabric(wid, layerAt(0).id, mtId);
     expect(layerAt(0).pricing.quantity).toBeCloseTo(3.64, 10);
 
@@ -411,8 +411,8 @@ describe('rustik ürünü (Teslim Revize B-d)', () => {
     const wid = windowOfWidth(364);
     ms().addTul(wid);
     ms().addRustik(wid);
-    const adetId = cat().addFabric({ brand: 'Valens', model: 'Braket', color: '', unit: 'adet', unitPrice: 450 })!;
-    const m2Id = cat().addFabric({ brand: 'Valens', model: 'Stor', color: '', unit: 'm2', unitPrice: 300 })!;
+    const adetId = cat().addFabric({ category: 'fabric', brand: 'Valens', model: 'Braket', color: '', unit: 'adet', unitPrice: 450 })!;
+    const m2Id = cat().addFabric({ category: 'fabric', brand: 'Valens', model: 'Stor', color: '', unit: 'm2', unitPrice: 300 })!;
     ms().setLayerFabric(wid, layerAt(0).id, adetId);
     expect(layerAt(0).pricing.fabricId).toBeNull();
     expect(layerAt(0).pricing).not.toHaveProperty('unit');

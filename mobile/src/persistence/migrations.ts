@@ -415,11 +415,31 @@ UPDATE windows SET canvas_y = canvas_y * 1.7 WHERE canvas_y <> 0;
 `;
 
 /**
+ * v14 (Teslim K1): katalog kaydı grubu (`fabrics.category`). Önce birimden tahmin
+ * (adet -> aksesuar, m2 -> mekanik), sonra katmanlarda kullanıldığı yere göre
+ * (rustik -> aksesuar, stor/jaluzi/plise -> mekanik, tul/fon/guneslik -> kumaş);
+ * iki yerde kullanılan kayıtta kumaş kazanır (en son çalışan UPDATE). Arşivliler
+ * de aynı işlemi görür. Hiçbiri eşleşmezse varsayılan `fabric` kalır.
+ */
+const SCHEMA_V14 = `
+ALTER TABLE fabrics ADD COLUMN category TEXT NOT NULL DEFAULT 'fabric'
+  CHECK (category IN ('fabric','mechanical','side_product','accessory','wallpaper'));
+UPDATE fabrics SET category = 'accessory' WHERE unit = 'adet';
+UPDATE fabrics SET category = 'mechanical' WHERE unit = 'm2';
+UPDATE fabrics SET category = 'accessory'
+  WHERE id IN (SELECT fabric_id FROM product_layers WHERE type = 'rustik' AND fabric_id IS NOT NULL);
+UPDATE fabrics SET category = 'mechanical'
+  WHERE id IN (SELECT fabric_id FROM product_layers WHERE type IN ('stor','jaluzi','plise') AND fabric_id IS NOT NULL);
+UPDATE fabrics SET category = 'fabric'
+  WHERE id IN (SELECT fabric_id FROM product_layers WHERE type IN ('tul','fon','guneslik') AND fabric_id IS NOT NULL);
+`;
+
+/**
  * `MIGRATIONS[i]`, `user_version = i` iken uygulanır; sonra `user_version`
  * `i + 1` olur (K9). Yayınlanmış bir migration bir daha düzenlenmez:
  * değişiklik yeni eleman olarak eklenir.
  */
-export const MIGRATIONS: readonly string[] = [SCHEMA_V1, SCHEMA_V2, SCHEMA_V3, SCHEMA_V4, SCHEMA_V5, SCHEMA_V6, SCHEMA_V7, SCHEMA_V8, SCHEMA_V9, SCHEMA_V10, SCHEMA_V11, SCHEMA_V12, SCHEMA_V13];
+export const MIGRATIONS: readonly string[] = [SCHEMA_V1, SCHEMA_V2, SCHEMA_V3, SCHEMA_V4, SCHEMA_V5, SCHEMA_V6, SCHEMA_V7, SCHEMA_V8, SCHEMA_V9, SCHEMA_V10, SCHEMA_V11, SCHEMA_V12, SCHEMA_V13, SCHEMA_V14];
 
 export const CURRENT_SCHEMA_VERSION = MIGRATIONS.length;
 

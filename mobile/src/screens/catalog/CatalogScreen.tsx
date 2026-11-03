@@ -49,7 +49,7 @@ export function CatalogScreen() {
 
   return (
     <View className="flex-1">
-      <ScreenTopBar title="Kumaş Kataloğu" subtitle={catalogSummary(allFabrics)} />
+      <ScreenTopBar title="Kumaş Kataloğu" subtitle={catalogSummary(allFabrics, 'fabric')} />
 
       <View className="flex-row gap-3 px-6 pb-3 pt-5">
         <View

@@ -52,8 +52,8 @@ describe('migration v10: orders.discount_percent', () => {
     const db = v9Db();
     migrate(db);
 
-    expect(readUserVersion(db)).toBe(13);
-    expect(CURRENT_SCHEMA_VERSION).toBe(13);
+    expect(readUserVersion(db)).toBe(14);
+    expect(CURRENT_SCHEMA_VERSION).toBe(14);
     const order = loadOrder(db);
     expect(order.discount).toBe(500);
     expect(order.discountPercent).toBeNull();
@@ -65,7 +65,7 @@ describe('migration v10: orders.discount_percent', () => {
     const db = v9Db();
     insert(db, 'app_meta', { key: 'snapshot_at', value: NOW });
     expect(inspectBackup(db)).toMatchObject({ ok: true, orderCount: 1 });
-    expect(readUserVersion(db)).toBe(13);
+    expect(readUserVersion(db)).toBe(14);
     expect(loadOrder(db)).toMatchObject({ discount: 500, discountPercent: null });
   });
 

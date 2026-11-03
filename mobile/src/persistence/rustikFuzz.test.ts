@@ -19,8 +19,8 @@ it('rastgele eylem dizisi (rustik atama, geri al/ileri al, kumaş, pencere sil):
     const state = () => ({ customers: useCustomerStore.getState().customers, orders: ms().orders, fabrics: cat().fabrics, pleatTypes: cat().pleatTypes, contractClauses: cat().contractClauses, settings: cat().settings });
     const persister = createPersister(db, { customers: [], orders: [], fabrics: [], pleatTypes: [], contractClauses: [], settings: defaultShopSettings() });
     const cid = useCustomerStore.getState().addCustomer({ name: 'A', phone: '1', address: 'x' })!;
-    const mt = cat().addFabric({ brand: 'V', model: 'M', color: '', unit: 'mt', unitPrice: 2900 })!;
-    const ad = cat().addFabric({ brand: 'V', model: 'A', color: '', unit: 'adet', unitPrice: 450 })!;
+    const mt = cat().addFabric({ category: 'fabric', brand: 'V', model: 'M', color: '', unit: 'mt', unitPrice: 2900 })!;
+    const ad = cat().addFabric({ category: 'fabric', brand: 'V', model: 'A', color: '', unit: 'adet', unitPrice: 450 })!;
     ms().createOrder(cid); ms().addRoom(); ms().addWindow(412); ms().addWindow(412);
     const log: number[] = [];
     for (let i = 0; i < 60; i++) {

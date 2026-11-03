@@ -239,6 +239,7 @@ describe('orderSummaryRows (Ö4)', () => {
   const fabrics: Fabric[] = [
     {
       id: 'f1',
+      category: 'fabric',
       brand: 'Taç',
       model: 'Gold',
       color: 'V2',

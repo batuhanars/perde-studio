@@ -31,6 +31,7 @@ function win(id: string, sortIndex: number, layers: ProductLayer[], segments: Wi
 const fabrics: Fabric[] = [
   {
     id: 'f1',
+    category: 'fabric',
     brand: 'Taç',
     model: 'Linen',
     color: 'Gold',

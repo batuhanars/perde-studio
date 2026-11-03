@@ -1,4 +1,4 @@
-import type { Fabric, PleatType, ShopSettings } from '../domain/catalog';
+import type { CatalogCategory, Fabric, PleatType, ShopSettings } from '../domain/catalog';
 import { parseContractSnapshot, type OrderContract } from '../domain/contract';
 import type { ContractClause } from '../domain/contractClause';
 import { parseSignature, type Signature } from '../domain/signature';
@@ -142,6 +142,7 @@ export interface RustikAttachmentRow {
 
 export interface FabricRow {
   id: string;
+  category: CatalogCategory;
   brand: string;
   model: string;
   color: string | null;
@@ -264,6 +265,7 @@ export const TABLE_COLUMNS: { [T in TableName]: readonly (keyof TableRowMap[T] &
   rustik_attachments: ['id', 'rustik_layer_id'],
   fabrics: [
     'id',
+    'category',
     'brand',
     'model',
     'color',
@@ -413,6 +415,7 @@ export function layerToRow(layer: ProductLayer, windowId: string, sortIndex: num
 export function fabricToRow(fabric: Fabric): FabricRow {
   return {
     id: fabric.id,
+    category: fabric.category,
     brand: fabric.brand,
     model: fabric.model,
     color: fabric.color,
@@ -503,6 +506,7 @@ export function rowToSegment(row: WidthSegmentRow): WidthSegment {
 export function rowToFabric(row: FabricRow): Fabric {
   return {
     id: row.id,
+    category: row.category,
     brand: row.brand,
     model: row.model,
     color: row.color,

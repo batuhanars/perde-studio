@@ -67,13 +67,13 @@ export function FabricFormBox({ visible, fabric, onClose, onSaved, allowedUnits 
     setError(null);
   }, [visible, fabric?.id]);
 
-  const built = buildFabricInput({ brand, model, color, unit, priceText });
+  const built = buildFabricInput({ category: fabric?.category ?? 'fabric', brand, model, color, unit, priceText });
 
   function handleSave() {
     if (!built.ok) return;
     const duplicate = findDuplicateFabric(
       useCatalogStore.getState().fabrics,
-      { brand: built.input.brand, model: built.input.model, color: normalizeOptionalText(built.input.color), unit: built.input.unit },
+      { category: built.input.category, brand: built.input.brand, model: built.input.model, color: normalizeOptionalText(built.input.color), unit: built.input.unit },
       fabric?.id
     );
     if (duplicate !== undefined) {

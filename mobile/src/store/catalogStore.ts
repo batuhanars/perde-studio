@@ -5,6 +5,7 @@ import {
   findDuplicateFabric,
   isLogoDataUri,
   validatePleatType,
+  type CatalogCategory,
   type Fabric,
   type PleatType,
   type ShopSettings,
@@ -16,6 +17,7 @@ import { normalizeOptionalText } from '../lib/text';
 
 /** Kumaş formunun işlenmiş girdisi: metinler ham, birim fiyat `parseNum`dan geçmiş (`null` = girilmedi). */
 export interface FabricInput {
+  category: CatalogCategory;
   brand: string;
   model: string;
   color: string;
@@ -95,13 +97,14 @@ export const useCatalogStore = create<CatalogStore>((set, get) => ({
     const brand = input.brand.trim();
     const model = input.model.trim();
     if (brand === '' || model === '') return null;
-    if (findDuplicateFabric(get().fabrics, { brand, model, color: normalizeOptionalText(input.color), unit: input.unit }) !== undefined) {
+    if (findDuplicateFabric(get().fabrics, { category: input.category, brand, model, color: normalizeOptionalText(input.color), unit: input.unit }) !== undefined) {
       return null; // aynı kumaş zaten var (Fiyat Düzeltme D3)
     }
 
     const id = newId();
     const fabric: Fabric = {
       id,
+      category: input.category,
       brand,
       model,
       color: normalizeOptionalText(input.color),
@@ -121,7 +124,7 @@ export const useCatalogStore = create<CatalogStore>((set, get) => ({
     const model = input.model.trim();
     if (brand === '' || model === '') return false;
     if (!get().fabrics.some((fabric) => fabric.id === id)) return false;
-    if (findDuplicateFabric(get().fabrics, { brand, model, color: normalizeOptionalText(input.color), unit: input.unit }, id) !== undefined) {
+    if (findDuplicateFabric(get().fabrics, { category: input.category, brand, model, color: normalizeOptionalText(input.color), unit: input.unit }, id) !== undefined) {
       return false; // aynı kumaş zaten var (Fiyat Düzeltme D3)
     }
 
@@ -130,6 +133,7 @@ export const useCatalogStore = create<CatalogStore>((set, get) => ({
         fabric.id === id
           ? {
               ...fabric,
+              category: input.category,
               brand,
               model,
               color: normalizeOptionalText(input.color),

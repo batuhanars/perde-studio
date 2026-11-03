@@ -9,6 +9,7 @@ import { renderDocumentHtml } from './renderDocumentHtml';
 const fabrics: Fabric[] = [
   {
     id: 'f1',
+    category: 'fabric',
     brand: 'Taç',
     model: 'Linen',
     color: null,

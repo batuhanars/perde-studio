@@ -338,14 +338,14 @@ describe('migration v2 (v4e kadar çıkar)', () => {
 
     migrate(db);
 
-    expect(readUserVersion(db)).toBe(13);
-    expect(CURRENT_SCHEMA_VERSION).toBe(13);
+    expect(readUserVersion(db)).toBe(14);
+    expect(CURRENT_SCHEMA_VERSION).toBe(14);
     expect(db.all('SELECT id FROM customers')).toHaveLength(1);
     expect(db.all('SELECT key FROM app_meta')).toEqual([]);
 
     writeLastBackupAt(db, T0);
     migrate(db);
-    expect(readUserVersion(db)).toBe(13);
+    expect(readUserVersion(db)).toBe(14);
     expect(readLastBackupAt(db)).toBe(T0);
     expect(db.all('SELECT id FROM customers')).toHaveLength(1);
   });

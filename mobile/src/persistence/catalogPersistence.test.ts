@@ -74,8 +74,8 @@ function buildPricedTree(): void {
   cat().setFabricAllowance(20);
   cat().addPleatType("3'lü", '3');
   cat().addPleatType('Amerikan', '2,5');
-  const mt = cat().addFabric({ brand: 'Taç', model: 'Gold', color: 'V2', unit: 'mt', unitPrice: 670 }, T0)!;
-  const m2 = cat().addFabric({ brand: 'Işık', model: 'Stor', color: '', unit: 'm2', unitPrice: null }, T0)!;
+  const mt = cat().addFabric({ category: 'fabric', brand: 'Taç', model: 'Gold', color: 'V2', unit: 'mt', unitPrice: 670 }, T0)!;
+  const m2 = cat().addFabric({ category: 'fabric', brand: 'Işık', model: 'Stor', color: '', unit: 'm2', unitPrice: null }, T0)!;
 
   const customerId = cs().addCustomer({ name: 'Ayşe', phone: '1', address: 'x' })!;
   ms().createOrder(customerId);
@@ -187,6 +187,7 @@ describe('katalog yazımı', () => {
     const fabrics: Fabric[] = [
       {
         id: 'f1',
+        category: 'fabric',
         brand: 'Taç',
         model: 'Gold',
         color: null,
@@ -227,6 +228,7 @@ describe('katalog yazımı', () => {
     migrate(db);
     const fabric: Fabric = {
       id: 'f1',
+      category: 'fabric',
       brand: 'Taç',
       model: 'Gold',
       color: null,

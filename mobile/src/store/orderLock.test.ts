@@ -30,7 +30,7 @@ beforeEach(() => {
     editingRoomDraft: '',
     editingRoomSelectAll: false,
   });
-  fabricId = useCatalogStore.getState().addFabric({ brand: 'A', model: 'B', color: '', unit: 'mt', unitPrice: 100 })!;
+  fabricId = useCatalogStore.getState().addFabric({ category: 'fabric', brand: 'A', model: 'B', color: '', unit: 'mt', unitPrice: 100 })!;
   orderId = ms().createOrder('c1');
   ms().addRoom();
   ms().addWindow(BOX);

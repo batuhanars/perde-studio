@@ -1,5 +1,8 @@
 import {
   brandsOf,
+  categoryForProduct,
+  CATALOG_CATEGORIES,
+  fabricsInCategory,
   buildFabricInput,
   catalogSummary,
   emptyCatalogMessage,
@@ -21,9 +24,11 @@ import {
   type Fabric,
   type PleatType,
 } from './catalog';
+import type { ProductType } from './types';
 
 function fabric(overrides: Partial<Fabric> & { id: string }): Fabric {
   return {
+    category: 'fabric',
     brand: 'Taç',
     model: 'Gold',
     color: 'V2',
@@ -120,32 +125,32 @@ describe('fabricLabel / brandsOf', () => {
 
 describe('findDuplicateFabric (Fiyat Düzeltme D3)', () => {
   const existing = [fabric({ id: 'a', brand: 'Taç', model: 'İpek', color: 'V2', unit: 'mt' })];
-  const same = { brand: 'Taç', model: 'İpek', color: 'V2' as string | null, unit: 'mt' as const };
+  const same = { category: 'fabric' as const, brand: 'Taç', model: 'İpek', color: 'V2' as string | null, unit: 'mt' as const };
 
   it('aynı marka+model+renk+birim çakışır; kırpma ve Türkçe büyük/küçük harf duyarsız', () => {
     expect(findDuplicateFabric(existing, same)?.id).toBe('a');
     // Türkçe: "İ" küçüğü "i"dir, "I" küçüğü "ı"dır; "ipek" ile "İpek" aynı, "IPEK" ise "ıpek" (farklı)
-    expect(findDuplicateFabric(existing, { brand: ' TAÇ ', model: 'İPEK', color: ' v2 ', unit: 'mt' })?.id).toBe('a');
-    expect(findDuplicateFabric(existing, { brand: 'taç', model: 'ipek', color: 'V2', unit: 'mt' })?.id).toBe('a');
-    expect(findDuplicateFabric(existing, { brand: 'Taç', model: 'IPEK', color: 'V2', unit: 'mt' })).toBeUndefined();
+    expect(findDuplicateFabric(existing, { category: 'fabric', brand: ' TAÇ ', model: 'İPEK', color: ' v2 ', unit: 'mt' })?.id).toBe('a');
+    expect(findDuplicateFabric(existing, { category: 'fabric', brand: 'taç', model: 'ipek', color: 'V2', unit: 'mt' })?.id).toBe('a');
+    expect(findDuplicateFabric(existing, { category: 'fabric', brand: 'Taç', model: 'IPEK', color: 'V2', unit: 'mt' })).toBeUndefined();
   });
 
   it('renk boş ile null aynı sayılır', () => {
     const noColor = [fabric({ id: 'b', color: null })];
-    expect(findDuplicateFabric(noColor, { brand: 'Taç', model: 'Gold', color: null, unit: 'mt' })?.id).toBe('b');
-    expect(findDuplicateFabric(noColor, { brand: 'Taç', model: 'Gold', color: '  ', unit: 'mt' })?.id).toBe('b');
-    expect(findDuplicateFabric(noColor, { brand: 'Taç', model: 'Gold', color: 'V2', unit: 'mt' })).toBeUndefined();
+    expect(findDuplicateFabric(noColor, { category: 'fabric', brand: 'Taç', model: 'Gold', color: null, unit: 'mt' })?.id).toBe('b');
+    expect(findDuplicateFabric(noColor, { category: 'fabric', brand: 'Taç', model: 'Gold', color: '  ', unit: 'mt' })?.id).toBe('b');
+    expect(findDuplicateFabric(noColor, { category: 'fabric', brand: 'Taç', model: 'Gold', color: 'V2', unit: 'mt' })).toBeUndefined();
   });
 
   it('farklı birim çakışmaz; birim fiyat anahtarın parçası değil', () => {
     expect(findDuplicateFabric(existing, { ...same, unit: 'm2' })).toBeUndefined();
     const priced = [fabric({ id: 'c', unitPrice: 999 })];
-    expect(findDuplicateFabric(priced, { brand: 'Taç', model: 'Gold', color: 'V2', unit: 'mt' })?.id).toBe('c');
+    expect(findDuplicateFabric(priced, { category: 'fabric', brand: 'Taç', model: 'Gold', color: 'V2', unit: 'mt' })?.id).toBe('c');
   });
 
   it('arşivli kayıt çakışma sayılmaz; düzenlemede kaydın kendisi sayılmaz', () => {
     const archived = [fabric({ id: 'd', archivedAt: '2026-10-11T00:00:00.000Z' })];
-    expect(findDuplicateFabric(archived, { brand: 'Taç', model: 'Gold', color: 'V2', unit: 'mt' })).toBeUndefined();
+    expect(findDuplicateFabric(archived, { category: 'fabric', brand: 'Taç', model: 'Gold', color: 'V2', unit: 'mt' })).toBeUndefined();
     expect(findDuplicateFabric(existing, same, 'a')).toBeUndefined();
     const two = [...existing, fabric({ id: 'e', brand: 'Taç', model: 'İpek', color: 'V2', unit: 'mt' })];
     expect(findDuplicateFabric(two, same, 'a')?.id).toBe('e');
@@ -187,6 +192,7 @@ describe('validatePleatType (F9)', () => {
 describe('katalog ekranı yardımcıları (Fiyat Tur P2)', () => {
   const make = (over: Partial<Fabric>): Fabric => ({
     id: Math.random().toString(),
+    category: 'fabric',
     brand: 'Taç',
     model: 'Gold',
     color: null,
@@ -214,13 +220,19 @@ describe('katalog ekranı yardımcıları (Fiyat Tur P2)', () => {
 
   it('catalogSummary: arşivliler sayılmaz', () => {
     const list = [make({ brand: 'Taç' }), make({ brand: 'Taç', model: 'B' }), make({ brand: 'DNZ' }), make({ brand: 'Eski', archivedAt: 'x' })];
-    expect(catalogSummary(list)).toBe('3 kumaş · 2 marka');
-    expect(catalogSummary([])).toBe('0 kumaş · 0 marka');
+    expect(catalogSummary(list, 'fabric')).toBe('3 kayıt · 2 marka');
+    expect(catalogSummary([], 'fabric')).toBe('0 kayıt · 0 marka');
+  });
+
+  it('catalogSummary: yalnız seçili grubu sayar', () => {
+    const list = [make({ brand: 'Taç' }), make({ brand: 'Somfy', category: 'mechanical' }), make({ brand: 'Somfy', model: 'B', category: 'mechanical' })];
+    expect(catalogSummary(list, 'mechanical')).toBe('2 kayıt · 1 marka');
+    expect(catalogSummary(list, 'wallpaper')).toBe('0 kayıt · 0 marka');
   });
 
   it('emptyCatalogMessage: iki ayrı metin', () => {
-    expect(emptyCatalogMessage(0, 0)).toBe('Henüz kumaş eklenmedi.');
-    expect(emptyCatalogMessage(3, 0)).toBe('Eşleşen kumaş bulunamadı.');
+    expect(emptyCatalogMessage(0, 0)).toBe('Henüz kayıt eklenmedi.');
+    expect(emptyCatalogMessage(3, 0)).toBe('Eşleşen kayıt bulunamadı.');
     expect(emptyCatalogMessage(3, 2)).toBeNull();
   });
 
@@ -234,7 +246,7 @@ describe('katalog ekranı yardımcıları (Fiyat Tur P2)', () => {
     expect(priceToText(670)).toBe('670');
     expect(priceToText(6.5)).toBe('6,5');
 
-    const base = { brand: ' Taç ', model: 'Gold', color: '', unit: 'mt' as const };
+    const base = { category: 'fabric' as const, brand: ' Taç ', model: 'Gold', color: '', unit: 'mt' as const };
     expect(buildFabricInput({ ...base, priceText: '670,50' })).toMatchObject({ ok: true, input: { unitPrice: 670.5 } });
     expect(buildFabricInput({ ...base, priceText: '  ' })).toMatchObject({ ok: true, input: { unitPrice: null } });
     expect(buildFabricInput({ ...base, priceText: 'abc' })).toEqual({ ok: false });
@@ -284,7 +296,7 @@ describe('marka/model gruplaması büyük/küçük harf duyarsız (Küçük Tur 
   });
 
   it('sayım: tek marka sayılır', () => {
-    expect(catalogSummary(list)).toBe('4 kumaş · 2 marka');
+    expect(catalogSummary(list, 'fabric')).toBe('4 kayıt · 2 marka');
   });
 
   it('süzme her yazılışı getirir', () => {
@@ -332,5 +344,62 @@ describe('pleatTypesNewestFirst (Teslim D-a)', () => {
     expect(shown.map((p) => p.id)).toEqual(['c', 'b', 'a']);
     expect(stored.map((p) => p.id)).toEqual(['a', 'b', 'c']);
     expect(shown.map((p) => p.sortIndex)).toEqual([2, 1, 0]);
+  });
+});
+
+describe('katalog grupları (Teslim K1)', () => {
+  it('CATALOG_CATEGORIES: sekme sırası ve izinli birimler', () => {
+    expect(CATALOG_CATEGORIES.map((info) => info.category)).toEqual(['fabric', 'mechanical', 'side_product', 'accessory', 'wallpaper']);
+    expect(CATALOG_CATEGORIES.map((info) => info.allowedUnits)).toEqual([['mt'], ['m2'], ['adet', 'mt', 'm2'], ['adet', 'mt', 'm2'], ['m2', 'adet']]);
+    expect(CATALOG_CATEGORIES.map((info) => info.newLabel)).toEqual(['Yeni Kumaş', 'Yeni Mekanik', 'Yeni Yan Ürün', 'Yeni Aksesuar', 'Yeni Duvar Kağıdı']);
+  });
+
+  it('categoryForProduct: her ürün tipi bir gruba düşer', () => {
+    const expected: Record<ProductType, string> = {
+      tul: 'fabric', fon: 'fabric', guneslik: 'fabric',
+      stor: 'mechanical', jaluzi: 'mechanical', plise: 'mechanical',
+      rustik: 'accessory',
+    };
+    for (const [type, category] of Object.entries(expected)) {
+      expect(categoryForProduct(type as ProductType)).toBe(category);
+    }
+  });
+
+  const mixed = [
+    fabric({ id: 'k', brand: 'Taç', category: 'fabric', lastUsedAt: '2026-10-12T00:00:00.000Z' }),
+    fabric({ id: 'm', brand: 'Somfy', category: 'mechanical', unit: 'm2', lastUsedAt: '2026-10-13T00:00:00.000Z' }),
+    fabric({ id: 'a', brand: 'Valens', category: 'accessory', unit: 'mt', lastUsedAt: '2026-10-14T00:00:00.000Z' }),
+    fabric({ id: 'a2', brand: 'Valens', model: 'Braket', category: 'accessory', unit: 'adet' }),
+    fabric({ id: 'x', brand: 'Eski', category: 'fabric', archivedAt: '2026-10-15T00:00:00.000Z' }),
+  ];
+
+  it('fabricsInCategory: yalnız grup, arşivliler hariç', () => {
+    expect(fabricsInCategory(mixed, 'fabric').map((f) => f.id)).toEqual(['k']);
+    expect(fabricsInCategory(mixed, 'accessory').map((f) => f.id)).toEqual(['a2', 'a']);
+    expect(fabricsInCategory(mixed, 'wallpaper')).toEqual([]);
+  });
+
+  it('seçici: mekanik kaydı kumaş seçicisinde yok ve tersi', () => {
+    expect(searchFabrics(mixed, '', 'mt', 'fabric').map((f) => f.id)).toEqual(['k']);
+    expect(searchFabrics(mixed, '', 'm2', 'mechanical').map((f) => f.id)).toEqual(['m']);
+    expect(searchFabrics(mixed, '', 'm2', 'fabric')).toEqual([]);
+  });
+
+  it('seçici: rustik yalnız aksesuar + mt', () => {
+    expect(searchFabrics(mixed, '', ['mt'], categoryForProduct('rustik')).map((f) => f.id)).toEqual(['a']);
+  });
+
+  it('son kullanılanlar gruba göre süzülür', () => {
+    expect(recentFabrics(mixed, 'mt', 6, 'fabric').map((f) => f.id)).toEqual(['k']);
+    expect(recentFabrics(mixed, 'mt', 6, 'accessory').map((f) => f.id)).toEqual(['a']);
+    expect(recentFabrics(mixed, 'm2', 6, 'mechanical').map((f) => f.id)).toEqual(['m']);
+    expect(recentFabrics(mixed, 'mt').map((f) => f.id)).toEqual(['a', 'k']); // grup verilmezse bugünkü davranış
+  });
+
+  it('aynı kayıt kontrolü grubu içerir: aynı ad iki ayrı grupta olabilir', () => {
+    const existing = [fabric({ id: 'k', category: 'fabric' })];
+    const candidate = { category: 'fabric' as const, brand: 'Taç', model: 'Gold', color: 'V2' as string | null, unit: 'mt' as const };
+    expect(findDuplicateFabric(existing, candidate)?.id).toBe('k');
+    expect(findDuplicateFabric(existing, { ...candidate, category: 'accessory' })).toBeUndefined();
   });
 });
