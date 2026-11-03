@@ -6,18 +6,19 @@ import { useFieldChain } from '../../components/shared/useFieldChain';
 import { AppText } from '../../components/ui/AppText';
 import {
   buildFabricInput,
+  CATALOG_CATEGORIES,
+  catalogCategoryInfo,
   DUPLICATE_FABRIC_ERROR,
   findDuplicateFabric,
   fabricUnitLabel,
   priceToText,
+  type CatalogCategory,
   type Fabric,
 } from '../../domain/catalog';
 import type { FabricUnit } from '../../domain/types';
 import { useCatalogStore } from '../../store/catalogStore';
 import { normalizeOptionalText } from '../../lib/text';
 import { TOUCH } from '../../theme/layout';
-
-const UNITS: readonly FabricUnit[] = ['mt', 'm2', 'adet'];
 
 const FIELD_CLASS = 'rounded-xl border-[1.5px] border-line-strong bg-white px-4 font-sans text-base text-text';
 
@@ -28,25 +29,43 @@ interface FabricFormBoxProps {
   onClose: () => void;
   /** Kaydedilince yeni/güncellenen kumaşın id'si (Kumaş ve Fiyat penceresi P3'te seçili getirmek için kullanır). */
   onSaved?: (fabricId: string) => void;
+  /** Yeni kayıtta açılışta seçili grup (katalogda seçili sekme); düzenlemede kaydın grubu kazanır. Verilmezse Kumaş. */
+  initialCategory?: CatalogCategory;
   /**
-   * Birim çiplerinin gösterilen alt kümesi (verilmezse üçü). "Kumaş ve Fiyat"
-   * penceresinden açılan yeni kumaş yalnız ürünün birimiyle eşleşebilir (F6);
-   * başka birim seçilirse kumaş seçilemez ve listede görünmezdi.
+   * Verilirse grup çipleri görünmez, grup sabit (Teslim K3): fiyat penceresinden açılan
+   * kayıt ürünün katalogunda kalır, böylece eklenir eklenmez seçilebilir.
    */
-  allowedUnits?: readonly FabricUnit[];
-  /** Yeni kayıt kipinin başlığı (verilmezse "Yeni Kumaş"); rustikten açılınca "Yeni Rustik" (I2). */
-  newTitle?: string;
+  lockedCategory?: CatalogCategory;
+  /**
+   * Verilirse birim çipi yalnız bu birimi gösterir ve o seçilidir. "Kumaş ve Fiyat"
+   * penceresinden açılan yeni kayıt yalnız ürünün birimiyle eşleşebilir (F6);
+   * başka birim seçilirse kayıt seçilemez ve listede görünmezdi.
+   */
+  lockedUnit?: FabricUnit;
+  /** Yeni kayıt başlığı grubun `newLabel`ı yerine bunu kullanır (rustikten açılınca "Yeni Rustik", I2). */
+  newLabelOverride?: string;
 }
 
 /**
- * Kumaş ekle/düzenle formu (Fiyat contract §5b): Marka*, Model*, Renk, Birim
- * (üç çip), Birim Fiyat (TL, `parseNum`, boş olabilir). Yıldızlılar boşken (ya
+ * Katalog kaydı ekle/düzenle formu (Fiyat contract §5b; Teslim K2): Katalog
+ * (beş grup çipi), Marka*, Model*, Renk, Birim (gruba göre çipler), Birim Fiyat
+ * (TL, `parseNum`, boş olabilir). Yıldızlılar boşken (ya
  * da fiyat ayrıştırılamıyorsa) Kaydet pasif. Kaldırma burada yok; tek yol satırdaki ⋮ menüsü.
  */
-export function FabricFormBox({ visible, fabric, onClose, onSaved, allowedUnits = UNITS, newTitle = 'Yeni Kumaş' }: FabricFormBoxProps) {
+export function FabricFormBox({
+  visible,
+  fabric,
+  initialCategory = 'fabric',
+  lockedCategory,
+  lockedUnit,
+  newLabelOverride,
+  onClose,
+  onSaved,
+}: FabricFormBoxProps) {
   const addFabric = useCatalogStore((state) => state.addFabric);
   const updateFabric = useCatalogStore((state) => state.updateFabric);
 
+  const [category, setCategory] = useState<CatalogCategory>(lockedCategory ?? fabric?.category ?? initialCategory);
   const [brand, setBrand] = useState('');
   const [model, setModel] = useState('');
   const [color, setColor] = useState('');
@@ -59,15 +78,34 @@ export function FabricFormBox({ visible, fabric, onClose, onSaved, allowedUnits 
   // `fabric?.id` (açıkken store güncellenirse taslağın üstüne yazılmaz).
   useEffect(() => {
     if (!visible) return;
+    const openCategory = lockedCategory ?? fabric?.category ?? initialCategory;
+    setCategory(openCategory);
     setBrand(fabric?.brand ?? '');
     setModel(fabric?.model ?? '');
     setColor(fabric?.color ?? '');
-    setUnit(fabric?.unit ?? allowedUnits[0] ?? 'mt');
+    setUnit(lockedUnit ?? fabric?.unit ?? catalogCategoryInfo(openCategory).allowedUnits[0]);
     setPriceText(priceToText(fabric?.unitPrice ?? null));
     setError(null);
   }, [visible, fabric?.id]);
 
-  const built = buildFabricInput({ category: fabric?.category ?? 'fabric', brand, model, color, unit, priceText });
+  const info = catalogCategoryInfo(category);
+  // Düzenlenen kaydın birimi grupta izinli değilse çiplere eklenir, kayıt bozulmaz.
+  const unitOptions: readonly FabricUnit[] =
+    lockedUnit !== undefined
+      ? [lockedUnit]
+      : fabric !== null && !info.allowedUnits.includes(fabric.unit)
+        ? [...info.allowedUnits, fabric.unit]
+        : info.allowedUnits;
+
+  function selectCategory(next: CatalogCategory) {
+    setCategory(next);
+    // Grup değişince birim izinli değilse izinlinin ilkine düşer (düzenlenen kaydın kendi birimi hariç).
+    const allowed = catalogCategoryInfo(next).allowedUnits;
+    if (lockedUnit === undefined && !allowed.includes(unit) && !(fabric !== null && unit === fabric.unit)) setUnit(allowed[0]);
+    setError(null);
+  }
+
+  const built = buildFabricInput({ category, brand, model, color, unit, priceText });
 
   function handleSave() {
     if (!built.ok) return;
@@ -94,11 +132,40 @@ export function FabricFormBox({ visible, fabric, onClose, onSaved, allowedUnits 
   return (
     <FormModal
       visible={visible}
-      title={fabric !== null ? 'Kumaşı Düzenle' : newTitle}
+      title={fabric !== null ? 'Kaydı Düzenle' : (newLabelOverride ?? info.newLabel)}
       onClose={onClose}
       onSave={handleSave}
       canSave={built.ok}
     >
+      {lockedCategory === undefined && (
+        <View className="gap-1.5">
+          <AppText variant="label">Katalog</AppText>
+          <View className="flex-row flex-wrap gap-2">
+            {CATALOG_CATEGORIES.map((option) => {
+              const selected = option.category === category;
+              return (
+                <Pressable
+                  key={option.category}
+                  onPress={() => selectCategory(option.category)}
+                  accessibilityLabel={option.label}
+                  accessibilityState={{ selected }}
+                  className={
+                    selected
+                      ? 'flex-grow items-center justify-center rounded-xl bg-primary px-3'
+                      : 'flex-grow items-center justify-center rounded-xl border-[1.5px] border-line-strong bg-white px-3'
+                  }
+                  style={{ height: TOUCH.fieldHeight }}
+                >
+                  <AppText variant="body" className={selected ? 'font-sans-bold text-[15.5px] text-white' : 'font-sans-bold text-[15.5px] text-text'}>
+                    {option.label}
+                  </AppText>
+                </Pressable>
+              );
+            })}
+          </View>
+        </View>
+      )}
+
       <View className="gap-1.5">
         <AppText variant="label">Marka *</AppText>
         <TextInput allowFontScaling={false} {...chain.field(0)} value={brand} onChangeText={(text) => {
@@ -126,7 +193,7 @@ export function FabricFormBox({ visible, fabric, onClose, onSaved, allowedUnits 
       <View className="gap-1.5">
         <AppText variant="label">Birim</AppText>
         <View className="flex-row gap-3">
-          {allowedUnits.map((option) => {
+          {unitOptions.map((option) => {
             const selected = option === unit;
             return (
               <Pressable

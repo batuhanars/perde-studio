@@ -23,8 +23,8 @@ describe('activeRailItem', () => {
     expect(activeRailItem('/customersX')).toBeNull();
   });
 
-  it('sıra: Müşteriler · Kumaş Kataloğu · Arşiv · Ayarlar (Teslim D-c)', () => {
-    expect(RAIL_ITEMS.map((item) => item.label)).toEqual(['Müşteriler', 'Kumaş Kataloğu', 'Arşiv', 'Ayarlar']);
+  it('sıra: Müşteriler · Katalog · Arşiv · Ayarlar (Teslim D-c)', () => {
+    expect(RAIL_ITEMS.map((item) => item.label)).toEqual(['Müşteriler', 'Katalog', 'Arşiv', 'Ayarlar']);
     expect(RAIL_ITEMS.map((item) => item.href)).toEqual(['/customers', '/catalog', '/archive', '/settings']);
   });
 });

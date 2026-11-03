@@ -9,8 +9,8 @@ import { useCatalogStore } from '../../store/catalogStore';
  */
 export function confirmRemoveFabric(fabric: Fabric, onRemoved?: () => void) {
   Alert.alert(
-    'Kumaş kataloğdan kaldırılsın mı?',
-    `${fabricLabel(fabric)} kataloğdan kalkar. Önceki siparişlerde adı görünmeye devam eder.`,
+    'Kayıt katalogdan kaldırılsın mı?',
+    `${fabricLabel(fabric)} katalogdan kalkar. Önceki siparişlerde adı görünmeye devam eder.`,
     [
       { text: 'Vazgeç', style: 'cancel' },
       {

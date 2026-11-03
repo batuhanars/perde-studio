@@ -6,6 +6,7 @@ import { NumericKeypad } from '../../../components/shared/NumericKeypad';
 import { AppText } from '../../../components/ui/AppText';
 import { MaterialIcons } from '../../../components/ui/Icon';
 import {
+  categoryForProduct,
   fabricColumns,
   sameName,
   fabricUnitLabel,
@@ -478,8 +479,9 @@ function PricingModalBody({
       <FabricFormBox
         visible={formOpen}
         fabric={null}
-        allowedUnits={fabricUnits}
-        newTitle={layer.type === 'rustik' ? 'Yeni Rustik' : 'Yeni Kumaş'}
+        lockedCategory={categoryForProduct(layer.type)}
+        lockedUnit={fabricUnits[0]}
+        newLabelOverride={layer.type === 'rustik' ? 'Yeni Rustik' : undefined}
         onClose={() => setFormOpen(false)}
         onSaved={(fabricId) => {
           const created = useCatalogStore.getState().fabrics.find((candidate) => candidate.id === fabricId);
