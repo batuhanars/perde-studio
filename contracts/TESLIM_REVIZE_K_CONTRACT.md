@@ -84,6 +84,10 @@ Sürüm 5 üstüne kurulum; önce sürüm 5'te grupları farklı örnek kayıtla
 - K4: başlık düğmesinden ve fiyat penceresinden ekle, düzenle, kaldır; panele gitmeden; seçici güncel.
 - K5: aksesuar kataloğundan kalem; fiyat kopyalanmış; sonra katalog fiyatı değişince kalem aynı.
 
+### 3a. PM doğrulaması sonucu (2026-11-03, emülatör, release)
+tsc temiz, jest 1486/1486. Veri v14'e geçti. Babil yalnız rustikte kullanıldığı için kurala göre Aksesuar'a düştü (§3'teki "Babil Kumaş" beklentisi yanlıştı, kural doğru). Beş sekme, seçili sekmede yeni kayıt, gruba göre birim çipi, Stor seçicisinde yalnız Mekanik; "Kataloğu Düzenle" ve ⋮ menüsü iç içe pencerede açılıyor; aksesuar formu Uclu'yu seçince ad, adet ve 450 TL doldu. Başlık düğmesi 1280 dp'de yazılı.
+Sınanmadı: kaydı başka gruba taşıma, Kaldır onayı iç içe pencerede, dar ekranda ikon kipi, sonradan fiyat değişiminde kalemin sabit kalması (kopya, jest).
+
 ## 4. Dev notları
 - **K1:** `searchFabrics(fabrics, query, unit?, category?)` ve `recentFabrics(fabrics, unit, limit = 6, category?)`: kategori sona eklendi (eski çağrılar bozulmadı); iki fonksiyon tek özel `inScope` yardımcısını kullanır. `catalogSummary(fabrics, category)` ve `emptyCatalogMessage` metinleri "kayıt" oldu; `DUPLICATE_FABRIC_ERROR` "Bu kayıt katalogda zaten var." Ek yardımcılar: `catalogCategoryInfo`, `orderItemDraftFromFabric` (K5). Migration v14'ten sonra `toBe(13)` yapan eski migration/yedek testleri 14'e çekildi; test fixture'larına `category` eklendi. Yeni test: `migrationV14.test.ts`.
 - **K2:** `FabricFormBox` üç değil iki yerden açılıyordu (CatalogScreen→CatalogPanel, PricingModal); K5 ile `CatalogPickModal` üçüncü oldu. `allowedUnits` ve `newTitle` kalktı. Rustik başlığı "Yeni Rustik" (I2) ve fiyat penceresindeki tek birim zorunluluğu (F6) için iki isteğe bağlı prop eklendi: `lockedUnit` (birim çipi yalnız o birim) ve `newLabelOverride` (yeni kayıt başlığı). Contract bunları saymıyordu; olmadan rustikte "adet" seçilip kayıt seçilemez kalırdı. Sol menü etiketi de "Katalog" oldu (`railItems.ts`).
