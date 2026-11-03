@@ -223,6 +223,20 @@ describe('windowSketchSvg katmanları (Teslim C3)', () => {
     expect(narrow).not.toContain('STOR');
   });
 
+  it('duvar kağıdı düz panel, duvar dolgusu, güneşlikten ve tülden önce (en altta); yeni mekanikler stor kutusu gibi (L2)', () => {
+    const svg = windowSketchSvg(
+      sketch({
+        layers: [full('tul', null), full('guneslik', null), full('duvar_kagidi', null, { name: 'Duvar Kağıdı' }), full('dikey_stor', 'b'), full('zebra', 'b'), full('tul_stor', 'b')],
+      })
+    );
+    const order = [...svg.matchAll(/data-layer="([a-z_]+)"/g)].map((m) => m[1]);
+    expect(order).toEqual(['duvar_kagidi', 'guneslik', 'tul', 'dikey_stor', 'zebra', 'tul_stor']);
+    const wallpaper = svg.split('data-layer="duvar_kagidi"')[1].split('</g>')[0];
+    expect(wallpaper).toContain(DOC_COLORS.wallFill);
+    expect(wallpaper).not.toContain('opacity');
+    expect(svg.split('data-layer="zebra"')[1].split('</g>')[0]).toContain(DOC_COLORS.storFill);
+  });
+
   it('güneşlik düz opak dolgu, desensiz, tülden önce; iki tül kanat', () => {
     const svg = windowSketchSvg(
       sketch({ layers: [full('tul', null, { id: 't1' }), full('tul', null, { id: 't2' }), full('guneslik', null)] })
@@ -331,6 +345,7 @@ describe('fon renkleri tailwind token bagli (Teslim F1)', () => {
   it('DOC_COLORS ve SKIA_COLORS fon.bg / fon.fg ile aynı', () => {
     expect(DOC_COLORS.fonFill.toLowerCase()).toBe(fon.bg.toLowerCase());
     expect(DOC_COLORS.fonEdge.toLowerCase()).toBe(fon.fg.toLowerCase());
+    expect(SKIA_COLORS.wallFill).toBe(DOC_COLORS.wallFill); // duvar kağıdı (L2): duvar dolgusu, yeni renk yok
     expect(SKIA_COLORS.fonFill).toBe(DOC_COLORS.fonFill);
     expect(SKIA_COLORS.fonEdge).toBe(DOC_COLORS.fonEdge);
   });
