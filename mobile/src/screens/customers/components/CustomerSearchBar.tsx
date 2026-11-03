@@ -50,7 +50,7 @@ export function CustomerSearchBar({
         style={{ height: TOUCH.fieldHeight }}
       >
         <MaterialIcons name="search" size={21} className="text-text-label" />
-        <TextInput
+        <TextInput allowFontScaling={false}
           value={query}
           onChangeText={onQueryChange}
           placeholder="Ad, telefon, sipariş no, oda veya kumaş ara"

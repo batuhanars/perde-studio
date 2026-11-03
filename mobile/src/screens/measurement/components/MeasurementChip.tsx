@@ -5,7 +5,7 @@ import { formatMeasurement } from '../../../domain/measurement';
 import type { Measurement } from '../../../domain/types';
 import { CHIP_COLORS } from '../../../theme/chipColors';
 import { TOUCH } from '../../../theme/layout';
-import { CHIP_MIN_WIDTH } from '../../../theme/windowWidth';
+import { chipMinWidth } from '../../../theme/windowWidth';
 
 /** Vurgu şeridinin kalınlığı (tasarım satır 116/149: `3px solid #8B98A7`). */
 const ACCENT_THICKNESS = 3;
@@ -35,8 +35,8 @@ const EMPTY_BORDER_WIDTH = 2;
  * aynı özelliği iki yerden vermek (className + inline) az önceki gerilemenin
  * bir başka biçimi olurdu.
  */
-function getChipStyle(empty: boolean, accent: 'bottom' | 'left'): ViewStyle {
-  const base: ViewStyle = { minWidth: CHIP_MIN_WIDTH, minHeight: TOUCH.rowMin };
+function getChipStyle(empty: boolean, accent: 'bottom' | 'left', minWidth: number): ViewStyle {
+  const base: ViewStyle = { minWidth, minHeight: TOUCH.rowMin };
 
   if (empty) {
     return {
@@ -150,6 +150,7 @@ export function MeasurementChip({ value, tone = 'amber', accent, numberSize, sel
   const empty = value === null;
   // Kehribar boş görünüm yalnız `amber` tonda; nötr boş çip dolu çip kalıbını kullanır.
   const amberEmpty = empty && tone === 'amber';
+  const text = formatMeasurement(value);
 
   return (
     <View className={selected ? 'rounded-lg border-2 border-primary p-0.5' : 'rounded-lg border-2 border-transparent p-0.5'}>
@@ -159,10 +160,11 @@ export function MeasurementChip({ value, tone = 'amber', accent, numberSize, sel
             ? 'items-center justify-center rounded-[10px] bg-eksik-bg px-2'
             : 'items-center justify-center rounded-lg bg-white px-2'
         }
-        style={getChipStyle(amberEmpty, accent)}
+        style={getChipStyle(amberEmpty, accent, chipMinWidth(text, numberSize))}
       >
         <AppText
           variant="measurement"
+          numberOfLines={1}
           className={
             amberEmpty
               ? EMPTY_NUMBER_CLASSES[numberSize]
@@ -171,7 +173,7 @@ export function MeasurementChip({ value, tone = 'amber', accent, numberSize, sel
                 : NUMBER_CLASSES[numberSize]
           }
         >
-          {formatMeasurement(value)}
+          {text}
         </AppText>
       </View>
     </View>

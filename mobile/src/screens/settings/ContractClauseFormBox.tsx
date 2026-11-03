@@ -52,7 +52,7 @@ export function ContractClauseFormBox({ visible, clause, number, onClose }: Cont
     >
       <View className="gap-1.5">
         <AppText variant="label">{`Madde ${number}`}</AppText>
-        <TextInput
+        <TextInput allowFontScaling={false}
           value={text}
           onChangeText={setText}
           multiline

@@ -3,6 +3,8 @@ import type { MechanicalSlotNeeds } from './mechanicalRows';
 import type { SegmentKind, WidthSegment } from '../domain/types';
 import {
   baseBodyHeight,
+  CHIP_MIN_WIDTH,
+  chipMinWidth,
   HEIGHT_COLUMN_WIDTH,
   LETTER_ROW_HEIGHT,
   MECH_SLOT_DP,
@@ -276,5 +278,22 @@ describe('requiredDrawWidth — cam başına ihtiyaç (§3i-E2/4)', () => {
 
   it('pencerede olmayan ya da duvar olan id ihtiyaç yaratmaz', () => {
     expect(requiredDrawWidth(DCDC, { perGlass: { ghost: 5, s0: 5 }, all: 0 })).toBe(4 * SLOT_DP);
+  });
+});
+
+describe('chipMinWidth (Teslim J1)', () => {
+  it('kısa metinde taban genişlik kalır', () => {
+    expect(chipMinWidth('?', 'lg')).toBe(CHIP_MIN_WIDTH);
+    expect(chipMinWidth('?', 'md')).toBe(CHIP_MIN_WIDTH);
+  });
+
+  it('metin uzadıkça karakter × dp + 18 olur', () => {
+    expect(chipMinWidth('183', 'lg')).toBe(3 * 14 + 18);
+    expect(chipMinWidth('888,5', 'lg')).toBe(5 * 14 + 18);
+    expect(chipMinWidth('888,5', 'md')).toBe(5 * 11 + 18);
+  });
+
+  it('md boyutu lg boyutundan dar ya da eşit', () => {
+    expect(chipMinWidth('183', 'md')).toBeLessThanOrEqual(chipMinWidth('183', 'lg'));
   });
 });

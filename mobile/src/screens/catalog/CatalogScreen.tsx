@@ -57,7 +57,7 @@ export function CatalogScreen() {
           style={{ height: TOUCH.fieldHeight }}
         >
           <MaterialIcons name="search" size={21} className="text-text-label" />
-          <TextInput
+          <TextInput allowFontScaling={false}
             value={query}
             onChangeText={setQuery}
             placeholder="Marka, model veya renk ara"

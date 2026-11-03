@@ -67,7 +67,7 @@ export function PleatTypeFormBox({ visible, pleat, onClose, onSaved }: PleatType
     >
       <View className="gap-1.5">
         <AppText variant="label">Ad</AppText>
-        <TextInput
+        <TextInput allowFontScaling={false}
           {...chain.field(0)}
           value={name}
           onChangeText={(text) => {
@@ -81,7 +81,7 @@ export function PleatTypeFormBox({ visible, pleat, onClose, onSaved }: PleatType
 
       <View className="gap-1.5">
         <AppText variant="label">Katsayı</AppText>
-        <TextInput
+        <TextInput allowFontScaling={false}
           {...chain.field(1)}
           value={ratioText}
           onChangeText={(text) => {

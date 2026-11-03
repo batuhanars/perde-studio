@@ -76,6 +76,23 @@ export function windowFrameHeight(
 /** Çipin alt sınır genişliği (tasarım satır 116: `min-width:52px`). */
 export const CHIP_MIN_WIDTH = 52;
 
+/** Sayı boyutuna göre bir karakterin çipteki dp genişliği (Barlow Semi Condensed 28/22dp, rakamlar tabular; JSDoc `SLOT_DP`). */
+const CHIP_CHAR_DP = { lg: 14, md: 11 } as const;
+
+/** Çip iç boşluğu `px-2` (2×8) + kenar (2×1): metin dışında kalan genişlik. */
+const CHIP_PADDING_AND_BORDER = 18;
+
+/**
+ * Çipin metne göre en küçük genişliği (Teslim J1): `max(CHIP_MIN_WIDTH, karakter
+ * sayısı × karakter dp + 18)`. Sayı satıra bölünmesin diye (`numberOfLines={1}`)
+ * kutu metinden geniş çizilir; sistem yazı ölçeği artık uygulamayı etkilemiyor
+ * ama ölçülen genişlik ile çizilen yazı ayrışırsa son harf ikinci satıra
+ * düşüp kayboluyordu.
+ */
+export function chipMinWidth(text: string, numberSize: keyof typeof CHIP_CHAR_DP): number {
+  return Math.max(CHIP_MIN_WIDTH, text.length * CHIP_CHAR_DP[numberSize] + CHIP_PADDING_AND_BORDER);
+}
+
 /**
  * Seçim halkasının çipin her iki yanında kapladığı ek genişlik: 2px kenar +
  * 2px iç boşluk (`border-2 p-0.5`), iki yan için toplam 8. Halka seçili

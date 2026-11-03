@@ -168,7 +168,7 @@ function PricingModalBody({
         style={{ height: TOUCH.buttonMin }}
       >
         <MaterialIcons name="search" size={20} className="text-text-label" />
-        <TextInput
+        <TextInput allowFontScaling={false}
           value={query}
           onChangeText={setQuery}
           placeholder="Marka, model veya renk ara"

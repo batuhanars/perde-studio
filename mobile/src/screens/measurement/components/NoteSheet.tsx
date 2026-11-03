@@ -93,7 +93,7 @@ function NoteSheetContent({ windowId, target, label, note }: NoteSheetContentPro
                 </AppText>
               </View>
             ) : (
-              <TextInput
+              <TextInput allowFontScaling={false}
                 ref={inputRef}
                 value={draft}
                 onChangeText={setDraft}

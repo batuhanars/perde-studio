@@ -81,7 +81,7 @@ export function OrderNoteCard({ note, locked, onChange }: OrderNoteCardProps) {
       <FormModal visible={open} title="Sipariş Notu" onClose={() => setOpen(false)} onSave={save} canSave>
         <View className="gap-1.5">
           <AppText variant="label">Not</AppText>
-          <TextInput
+          <TextInput allowFontScaling={false}
             value={draft}
             onChangeText={setDraft}
             multiline

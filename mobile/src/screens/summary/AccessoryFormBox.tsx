@@ -67,7 +67,7 @@ export function AccessoryFormBox({ visible, orderId, item, onClose }: AccessoryF
     >
       <View className="gap-1.5">
         <AppText variant="label">Ad *</AppText>
-        <TextInput
+        <TextInput allowFontScaling={false}
           {...chain.field(0)}
           value={name}
           onChangeText={setName}
@@ -107,7 +107,7 @@ export function AccessoryFormBox({ visible, orderId, item, onClose }: AccessoryF
 
       <View className="gap-1.5">
         <AppText variant="label">{`Miktar (${fabricUnitLabel(unit)})`}</AppText>
-        <TextInput
+        <TextInput allowFontScaling={false}
           {...chain.field(1)}
           value={quantityText}
           onChangeText={setQuantityText}
@@ -119,7 +119,7 @@ export function AccessoryFormBox({ visible, orderId, item, onClose }: AccessoryF
 
       <View className="gap-1.5">
         <AppText variant="label">Birim Fiyat (TL)</AppText>
-        <TextInput
+        <TextInput allowFontScaling={false}
           {...chain.field(2)}
           value={priceText}
           onChangeText={setPriceText}

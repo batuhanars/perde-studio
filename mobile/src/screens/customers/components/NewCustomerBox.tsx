@@ -281,7 +281,7 @@ export function NewCustomerBox({ visible, onClose, customer = null, onSaved }: N
             >
               <View className="gap-1.5">
                 <AppText variant="label">Ad</AppText>
-                <TextInput
+                <TextInput allowFontScaling={false}
                   ref={nameInputRef}
                   value={name}
                   onChangeText={setName}
@@ -293,7 +293,7 @@ export function NewCustomerBox({ visible, onClose, customer = null, onSaved }: N
 
               <View className="gap-1.5">
                 <AppText variant="label">Telefon</AppText>
-                <TextInput
+                <TextInput allowFontScaling={false}
                   value={phone}
                   onChangeText={setPhone}
                   onFocus={handleFieldFocus}
@@ -305,7 +305,7 @@ export function NewCustomerBox({ visible, onClose, customer = null, onSaved }: N
 
               <View className="gap-1.5">
                 <AppText variant="label">Adres</AppText>
-                <TextInput
+                <TextInput allowFontScaling={false}
                   value={address}
                   onChangeText={setAddress}
                   onFocus={handleFieldFocus}

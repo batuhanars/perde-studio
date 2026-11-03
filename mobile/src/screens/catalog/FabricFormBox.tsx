@@ -101,7 +101,7 @@ export function FabricFormBox({ visible, fabric, onClose, onSaved, allowedUnits 
     >
       <View className="gap-1.5">
         <AppText variant="label">Marka *</AppText>
-        <TextInput {...chain.field(0)} value={brand} onChangeText={(text) => {
+        <TextInput allowFontScaling={false} {...chain.field(0)} value={brand} onChangeText={(text) => {
             setBrand(text);
             setError(null);
           }} className={FIELD_CLASS} style={{ height: TOUCH.fieldHeight }} />
@@ -109,7 +109,7 @@ export function FabricFormBox({ visible, fabric, onClose, onSaved, allowedUnits 
 
       <View className="gap-1.5">
         <AppText variant="label">Model *</AppText>
-        <TextInput {...chain.field(1)} value={model} onChangeText={(text) => {
+        <TextInput allowFontScaling={false} {...chain.field(1)} value={model} onChangeText={(text) => {
             setModel(text);
             setError(null);
           }} className={FIELD_CLASS} style={{ height: TOUCH.fieldHeight }} />
@@ -117,7 +117,7 @@ export function FabricFormBox({ visible, fabric, onClose, onSaved, allowedUnits 
 
       <View className="gap-1.5">
         <AppText variant="label">Renk</AppText>
-        <TextInput {...chain.field(2)} value={color} onChangeText={(text) => {
+        <TextInput allowFontScaling={false} {...chain.field(2)} value={color} onChangeText={(text) => {
             setColor(text);
             setError(null);
           }} className={FIELD_CLASS} style={{ height: TOUCH.fieldHeight }} />
@@ -154,7 +154,7 @@ export function FabricFormBox({ visible, fabric, onClose, onSaved, allowedUnits 
 
       <View className="gap-1.5">
         <AppText variant="label">Birim Fiyat (TL)</AppText>
-        <TextInput
+        <TextInput allowFontScaling={false}
           {...chain.field(3)}
           value={priceText}
           onChangeText={setPriceText}

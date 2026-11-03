@@ -55,7 +55,7 @@ export function AppText({ variant = 'body', className, children, ...rest }: AppT
   const combinedClassName = mergeTextClassName(VARIANT_CLASSES[variant], className);
   const content = variant === 'label' && typeof children === 'string' ? toTurkishUpperCase(children) : children;
   return (
-    <Text className={combinedClassName} {...rest}>
+    <Text allowFontScaling={false} className={combinedClassName} {...rest}>
       {content}
     </Text>
   );

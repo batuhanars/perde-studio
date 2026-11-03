@@ -175,7 +175,7 @@ export function RoomRow({ room, selected, onSelect, focusRoomId, onFocusHandled,
       {/* Tasarım: ad + alt satır (U1, K2) — ikisi aynı sütunda, aralarında 1. */}
       <View className="min-w-0 flex-1 self-stretch justify-center" style={{ gap: 1 }}>
         {editing ? (
-          <TextInput
+          <TextInput allowFontScaling={false}
             ref={inputRef}
             value={editingRoomDraft}
             onChangeText={setEditingRoomDraft}

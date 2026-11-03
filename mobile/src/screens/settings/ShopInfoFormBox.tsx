@@ -107,7 +107,7 @@ export function ShopInfoFormBox({ visible, onClose }: ShopInfoFormBoxProps) {
 
       <View className="gap-1.5">
         <AppText variant="label">Firma adı</AppText>
-        <TextInput
+        <TextInput allowFontScaling={false}
           {...chain.field(0)}
           value={name}
           onChangeText={setName}
@@ -120,7 +120,7 @@ export function ShopInfoFormBox({ visible, onClose }: ShopInfoFormBoxProps) {
 
       <View className="gap-1.5">
         <AppText variant="label">Adres</AppText>
-        <TextInput
+        <TextInput allowFontScaling={false}
           {...chain.field(1)}
           value={address}
           onChangeText={setAddress}
@@ -134,7 +134,7 @@ export function ShopInfoFormBox({ visible, onClose }: ShopInfoFormBoxProps) {
 
       <View className="gap-1.5">
         <AppText variant="label">Telefon</AppText>
-        <TextInput
+        <TextInput allowFontScaling={false}
           {...chain.field(2)}
           value={phone}
           onChangeText={setPhone}
