@@ -1,4 +1,4 @@
-import { createMechanical, createFon, createTul } from '../domain/product';
+import { createFon, createMechanical, createMechanicalPair, createTul } from '../domain/product';
 import type { ProductLayer } from '../domain/types';
 import { detailOpsSvg } from '../documents/detailOpsSvg';
 import { DOC_COLORS } from '../documents/documentColors';
@@ -14,6 +14,7 @@ import {
   WALLPAPER_DOT_SPACING_DP,
   ZEBRA_BAND_COUNT,
 } from './layerDetails';
+import { CHAIN_INSET_DP, chainShape } from './patternGeometry';
 import { type BodyRect, type LayerPlacement, productLayerPlacements } from './productLayerGeometry';
 
 const BODY: BodyRect = { left: 0, top: 0, right: 400, bottom: 200 };
@@ -166,5 +167,180 @@ describe('M2: mekanik desenleri', () => {
     expect(layerDetailOps(box('jaluzi'), BODY)).toEqual([]);
     expect(layerDetailOps(box('guneslik', { shape: 'panel' }), BODY)).toEqual([]);
     expect(layerDetailOps(box('rustik', { shape: 'panel' }), BODY)).toEqual([]);
+  });
+});
+
+// ---------------------------------------------------------------------------
+// M3: motor, zincir, kurdele, lazer, çıta
+
+const none = { kind: null, power: null, side: null } as const;
+type DriveInput = { kind: 'motor' | 'automation' | 'manual' | 'reducer' | null; power: null; side: 'left' | 'right' | null };
+const storOptions = (over: Partial<{ drive: DriveInput; slatCount: number; laser: boolean }> = {}) => ({
+  drive: none,
+  slatCount: 0,
+  laser: false,
+  ...over,
+});
+
+describe('M3: motor silindiri', () => {
+  const rect = { x: 100, y: 40, width: 200, height: 110 };
+  const motor = (side: 'left' | 'right' | null, kind: 'motor' | 'automation' | 'reducer' | 'manual' = 'motor') =>
+    layerDetailOps(box('zebra', { options: { drive: { kind, power: null, side } } }, rect), BODY);
+  const cylinder = (ops: DrawOp[]) => ops.find((op) => op.op === 'rect' && op.fill === 'motor');
+
+  it('motor sol köşeye yaslı: genişlik %40, yükseklik 9, köşe 4,5, kutunun hemen üstünde, ucunda ayraç', () => {
+    const ops = motor('left');
+    expect(cylinder(ops)).toEqual({ op: 'rect', x: 100, y: 31, width: 80, height: 9, fill: 'motor', radius: 4.5 });
+    expect(ops[ops.length - 1]).toMatchObject({ op: 'line', color: 'pattern', p1: { x: 174, y: 31 }, p2: { x: 174, y: 40 } });
+  });
+
+  it('sağ köşede sağa yaslı; otomasyon da motor gibi', () => {
+    expect(cylinder(motor('right'))).toMatchObject({ x: 220, width: 80 });
+    expect(cylinder(motor('left', 'automation'))).toBeDefined();
+  });
+
+  it('en az 22 dp, kutudan büyük olmaz; gövde üstüne taşmaz', () => {
+    const narrow = layerDetailOps(box('zebra', { options: { drive: { kind: 'motor', power: null, side: 'left' } } }, { x: 10, y: 3, width: 40, height: 60 }), BODY);
+    expect(cylinder(narrow)).toMatchObject({ width: 22, y: 0 }); // 40 × 0,4 = 16 < 22; gövde üstü 0
+    const tiny = layerDetailOps(box('zebra', { options: { drive: { kind: 'motor', power: null, side: 'right' } } }, { x: 10, y: 30, width: 15, height: 60 }), BODY);
+    expect(cylinder(tiny)).toMatchObject({ x: 10, width: 15 });
+  });
+
+  it('yön boşsa, manuel ya da redüktörde silindir yok', () => {
+    expect(cylinder(motor(null))).toBeUndefined();
+    expect(cylinder(motor('left', 'reducer'))).toBeUndefined();
+    expect(cylinder(motor('left', 'manual'))).toBeUndefined();
+  });
+
+  it('stor, dikey stor ve jaluzide de çizilir', () => {
+    const drive = { kind: 'motor' as const, power: null, side: 'left' as const };
+    const cases: [LayerPlacement['type'], unknown][] = [
+      ['stor', storOptions({ drive })],
+      ['dikey_stor', { opening: null, drive, laser: false }],
+      ['jaluzi', { material: 'wood', variant: null, drive, ribbon: false, zigil: null }],
+    ];
+    for (const [type, options] of cases) {
+      expect(cylinder(layerDetailOps(box(type, { options: options as never }, rect), BODY))).toBeDefined();
+    }
+  });
+});
+
+describe('M3: kurdele', () => {
+  it('jaluzi: %33 ve %67 hizasında tam yükseklikte iki dikey çizgi, 3 dp ribbon', () => {
+    const ops = layerDetailOps(box('jaluzi', { options: { material: null, variant: null, drive: none, ribbon: true, zigil: null } }), BODY);
+    expect(ops).toEqual([
+      { op: 'line', p1: { x: 166, y: 20 }, p2: { x: 166, y: 130 }, color: 'ribbon', width: 3 },
+      { op: 'line', p1: { x: 234, y: 20 }, p2: { x: 234, y: 130 }, color: 'ribbon', width: 3 },
+    ]);
+    expect(layerDetailOps(box('jaluzi', { options: { material: null, variant: null, drive: none, ribbon: false, zigil: null } }), BODY)).toEqual([]);
+  });
+});
+
+describe('M3: çıta ve lazer (stor)', () => {
+  const slatOps = (ops: DrawOp[]) => lines(ops).filter((op) => op.color === 'slat');
+  const laserHorizontals = (ops: DrawOp[]) => lines(ops).filter((op) => op.color === 'laser' && op.p1.y === op.p2.y);
+
+  it('n çıta: ilki alt kenardan 1,5 içeride, sonrakiler yükseklik / n aralıkla, 3 dp slat', () => {
+    const ops = layerDetailOps(box('stor', { options: storOptions({ slatCount: 3 }) }), BODY); // kutu 20..130
+    expect(slatOps(ops).map((op) => [op.p1.y, op.width])).toEqual([
+      [128.5, 3],
+      [expect.closeTo(130 - 110 / 3, 6), 3],
+      [expect.closeTo(130 - 220 / 3, 6), 3],
+    ]);
+    expect(slatOps(layerDetailOps(box('stor', { options: storOptions({ slatCount: 1 }) }), BODY))).toHaveLength(1);
+    expect(slatOps(layerDetailOps(box('stor', { options: storOptions({ slatCount: 0 }) }), BODY))).toHaveLength(0);
+  });
+
+  it('çok büyük n hepsini çizer, sınır yok', () => {
+    expect(slatOps(layerDetailOps(box('stor', { options: storOptions({ slatCount: 500 }) }), BODY))).toHaveLength(500);
+  });
+
+  it('lazer, çıtasızda altta: alt kenardan %6 yukarıda, kutunun %18i; üst ve alt çizgi + çarpılar', () => {
+    const ops = layerDetailOps(box('stor', { options: storOptions({ laser: true }) }), BODY);
+    const laser = lines(ops).filter((op) => op.color === 'laser');
+    const size = 110 * 0.18;
+    const bottom = 20 + 110 * 0.94;
+    expect(laserHorizontals(ops).map((op) => op.p1.y)).toEqual([expect.closeTo(bottom - size, 6), expect.closeTo(bottom, 6)]);
+    // Her hücre iki çapraz; hücre sayısı = floor(200 / size).
+    const crosses = laser.filter((op) => op.p1.y !== op.p2.y);
+    expect(crosses).toHaveLength(2 * Math.floor(200 / size));
+    expect(laser.every((op) => op.width === 1)).toBe(true);
+    // Çarpılar şeridin içinde kalır.
+    expect(crosses.every((op) => Math.min(op.p1.y, op.p2.y) >= bottom - size - 1e-6 && Math.max(op.p1.y, op.p2.y) <= bottom + 1e-6)).toBe(true);
+  });
+
+  it('lazer, en az 2 çıtada en alttaki iki çıtanın arasında; yükseklik aralık ve %20 ile sınırlı', () => {
+    // 4 çıta: aralık 110/4 − 1,5 = 26 > %20 (22) → 22.
+    const wide = laserHorizontals(layerDetailOps(box('stor', { options: storOptions({ slatCount: 4, laser: true }) }), BODY));
+    expect(wide[1].p1.y - wide[0].p1.y).toBeCloseTo(22, 6);
+    expect((wide[0].p1.y + wide[1].p1.y) / 2).toBeCloseTo((128.5 + (130 - 110 / 4)) / 2, 6);
+    // 8 çıta: aralık 110/8 − 1,5 = 12,25 < 22 → aralığın kendisi.
+    const tight = laserHorizontals(layerDetailOps(box('stor', { options: storOptions({ slatCount: 8, laser: true }) }), BODY));
+    expect(tight[1].p1.y - tight[0].p1.y).toBeCloseTo(110 / 8 - 1.5, 6);
+    // Tek çıtada çıtasız kuralı (altta).
+    const one = laserHorizontals(layerDetailOps(box('stor', { options: storOptions({ slatCount: 1, laser: true }) }), BODY));
+    expect(one[1].p1.y).toBeCloseTo(20 + 110 * 0.94, 6);
+  });
+
+  it('lazer kapalıysa şerit yok', () => {
+    expect(lines(layerDetailOps(box('stor', { options: storOptions({ slatCount: 3 }) }), BODY)).some((op) => op.color === 'laser')).toBe(false);
+  });
+});
+
+describe('M3: lazer (dikey stor)', () => {
+  it('sağ kenarda kutunun %18i genişlikte dikey şerit, iki dikey kenar çizgisi ve çarpılar', () => {
+    const ops = layerDetailOps(box('dikey_stor', { options: { opening: null, drive: none, laser: true } }), BODY);
+    const laser = lines(ops).filter((op) => op.color === 'laser');
+    const size = 200 * 0.18;
+    const verticals = laser.filter((op) => op.p1.x === op.p2.x);
+    expect(verticals.map((op) => op.p1.x)).toEqual([expect.closeTo(300 - size, 6), 300]);
+    const crosses = laser.filter((op) => op.p1.x !== op.p2.x);
+    expect(crosses).toHaveLength(2 * Math.floor(110 / size));
+    expect(crosses.every((op) => Math.min(op.p1.x, op.p2.x) >= 300 - size - 1e-6 && Math.max(op.p1.x, op.p2.x) <= 300 + 1e-6)).toBe(true);
+  });
+});
+
+describe('M3: zincir / redüktör tarafı ve tül stor içerideki zincir', () => {
+  const win = (layers: ProductLayer[]) => productLayerPlacements(layers, [], [], BODY, 300);
+  const jaluzi = (id: string, drive: DriveInput, chainSide: 'left' | 'right' | null): ProductLayer =>
+    ({ ...createMechanical('jaluzi'), id, chainSide, options: { material: 'wood', variant: null, drive, ribbon: false, zigil: null } }) as ProductLayer;
+
+  it('placement.chainSide çizilen tarafı verir: redüktör drive.side, motor null, manuel chainSide', () => {
+    const placements = win([
+      jaluzi('r', { kind: 'reducer', power: null, side: 'right' }, 'left'),
+      jaluzi('m', { kind: 'motor', power: null, side: 'left' }, 'left'),
+      jaluzi('c', { kind: 'manual', power: null, side: null }, 'left'),
+    ]);
+    const by = (id: string) => placements.find((p) => p.id === id)!;
+    expect(by('r').chainSide).toBe('right');
+    expect(by('m').chainSide).toBeNull();
+    expect(by('c').chainSide).toBe('left');
+    expect(chainShape(by('r'), BODY)).not.toBeNull();
+    expect(chainShape(by('m'), BODY)).toBeNull();
+  });
+
+  it('tül stor: iki bölme aynı tarafta ise stor zinciri 3 × CHAIN_INSET içeride, iki zincir görünür', () => {
+    const [tul, stor] = createMechanicalPair('tul_stor', null);
+    const same = win([
+      { ...tul, id: 'tul', chainSide: 'left' } as ProductLayer,
+      { ...stor, id: 'stor', chainSide: 'left' } as ProductLayer,
+    ]);
+    const tulChain = chainShape(same.find((p) => p.id === 'tul')!, BODY)!;
+    const storChain = chainShape(same.find((p) => p.id === 'stor')!, BODY)!;
+    expect(storChain.x - tulChain.x).toBeCloseTo(2 * CHAIN_INSET_DP, 6); // 4 → 12
+    const different = win([
+      { ...tul, id: 'tul', chainSide: 'left' } as ProductLayer,
+      { ...stor, id: 'stor', chainSide: 'right' } as ProductLayer,
+    ]);
+    expect(different.find((p) => p.id === 'stor')!.chainInsetFactor).toBeUndefined();
+    const onlyStor = win([{ ...tul, id: 'tul', chainSide: null } as ProductLayer, { ...stor, id: 'stor', chainSide: 'left' } as ProductLayer]);
+    expect(onlyStor.find((p) => p.id === 'stor')!.chainInsetFactor).toBeUndefined();
+    const right = win([
+      { ...tul, id: 'tul', chainSide: 'right' } as ProductLayer,
+      { ...stor, id: 'stor', chainSide: 'right' } as ProductLayer,
+    ]);
+    const a = chainShape(right.find((p) => p.id === 'tul')!, BODY)!;
+    const b = chainShape(right.find((p) => p.id === 'stor')!, BODY)!;
+    expect(a.x - b.x).toBeCloseTo(2 * CHAIN_INSET_DP, 6);
   });
 });

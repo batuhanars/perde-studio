@@ -1,6 +1,7 @@
 import {
   availableFonSides,
   chainSuffix,
+  drawnChainSide,
   effectiveChainSide,
   hasChain,
   createFon,
@@ -31,7 +32,7 @@ import {
   tulUsesWindowDefaults,
 } from './product';
 import { isMechanicalType, MECHANICAL_TYPES, PRODUCT_TYPES, productTypeLabel } from './productTypes';
-import type { ProductLayer, SegmentKind, WidthSegment } from './types';
+import type { MechanicalLayer, ProductLayer, SegmentKind, WidthSegment } from './types';
 
 describe('PRODUCT_TYPES', () => {
   it('on bir tip: Tül · Fon · Güneşlik · Rustik · Stor · Dikey Stor · Zebra · Tül Stor · Jaluzi · Plise · Duvar Kağıdı (L1)', () => {
@@ -540,5 +541,31 @@ describe('zincir kuralı (Teslim J2)', () => {
     expect(effectiveChainSide(stor)).toBe('left');
     expect(chainSuffix(stor)).toBe(' · Zincir Sol');
     expect(effectiveChainSide(createTul())).toBeNull();
+  });
+});
+
+describe('drawnChainSide (Teslim Revize M3)', () => {
+  type DriveKind = 'manual' | 'reducer' | 'motor' | 'automation' | null;
+  const jaluzi = (kind: DriveKind, side: 'left' | 'right' | null, chainSide: 'left' | 'right' | null) =>
+    ({
+      ...createMechanical('jaluzi'),
+      chainSide,
+      options: { material: 'wood', variant: null, drive: { kind, power: null, side }, ribbon: false, zigil: null },
+    }) as MechanicalLayer;
+
+  it('manuel ya da seçimsiz: chainSide; redüktör: drive.side; motor ve otomasyon: null', () => {
+    expect(drawnChainSide(jaluzi(null, null, 'left'))).toBe('left');
+    expect(drawnChainSide(jaluzi('manual', null, 'right'))).toBe('right');
+    expect(drawnChainSide(jaluzi('reducer', 'right', 'left'))).toBe('right');
+    expect(drawnChainSide(jaluzi('reducer', null, 'left'))).toBeNull();
+    expect(drawnChainSide(jaluzi('motor', 'left', 'left'))).toBeNull();
+    expect(drawnChainSide(jaluzi('automation', 'left', 'left'))).toBeNull();
+  });
+
+  it('plise ve mekanik olmayan katman null; tül stor chainSide; belgedeki zincir yazısı redüktörde değişmez', () => {
+    expect(drawnChainSide({ ...createMechanical('plise'), chainSide: 'left' } as MechanicalLayer)).toBeNull();
+    expect(drawnChainSide(createTul())).toBeNull();
+    expect(drawnChainSide({ ...createMechanical('tul_stor'), chainSide: 'right' } as MechanicalLayer)).toBe('right');
+    expect(effectiveChainSide(jaluzi('reducer', 'right', 'left'))).toBeNull();
   });
 });

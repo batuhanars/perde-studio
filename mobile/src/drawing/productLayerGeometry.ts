@@ -1,5 +1,5 @@
 import { formatMeasurement } from '../domain/measurement';
-import { effectiveChainSide, effectiveFonHeight, effectiveFonWidth, effectiveTulHeight, effectiveWidth, isMechanicalLayer } from '../domain/product';
+import { drawnChainSide, effectiveFonHeight, effectiveFonWidth, effectiveTulHeight, effectiveWidth, isMechanicalLayer } from '../domain/product';
 import type { ProductOptions } from '../domain/productOptions';
 import { isPairFollowerPart, type PairPart } from '../domain/productTypes';
 import type { CurtainSide, MechanicalLayer, Measurement, ProductLayer, WidthSegment, Window } from '../domain/types';
@@ -90,6 +90,8 @@ export interface LayerPlacement {
    * tipte (güneşlik, rustik, duvar kağıdı, tül stor) yok. PDF çizim modeli (`SketchLayer`) de taşır.
    */
   options?: ProductOptions | null;
+  /** Yalnız tül storun stor bölmesinde, tül bölmesiyle aynı tarafta zincir varken (M3): zincirin kutu köşesinden uzaklığı bu çarpanla `CHAIN_INSET_DP`dir. */
+  chainInsetFactor?: number;
   /** Yalnız mekanikte: bitişik bölme çifti içindeki yer (L3); tül storda bölme deseni, pliseda süs kuralı buna bakar. */
   pairPart?: PairPart | null;
 }
@@ -98,6 +100,9 @@ export interface LayerPlacement {
 function optionsOf(layer: ProductLayer): { options: ProductOptions } | Record<string, never> {
   return 'options' in layer && layer.options !== undefined && layer.options !== null ? { options: layer.options } : {};
 }
+
+/** İçerideki stor zincirinin kutu köşesinden uzaklığı, `CHAIN_INSET_DP` katı (M3). */
+export const TUL_STOR_CHAIN_INSET_FACTOR = 3;
 
 /** Rustik katları arasındaki mesafe, nokta çapının katı (H7: kural 7, oran). */
 export const RUSTIK_ROW_GAP_DIAMETERS = 2;
@@ -658,7 +663,11 @@ export function productLayerPlacements(
         type: layer.type,
         shape: 'box',
         included: layer.included,
-        chainSide: effectiveChainSide(layer),
+        chainSide: drawnChainSide(layer),
+        // Tül storda iki bölme aynı tarafta zincirliyse stor bölmesinin zinciri içeride durur, iki zincir görünür (M3).
+        ...(layer.type === 'tul_stor' && layer.pairPart === 'stor' && owner !== layer && drawnChainSide(layer) !== null && drawnChainSide(owner) === drawnChainSide(layer)
+          ? { chainInsetFactor: TUL_STOR_CHAIN_INSET_FACTOR }
+          : {}),
         pairPart: layer.pairPart,
         ...optionsOf(layer),
         labelTop: 0, // dikey/yatay yerleşim `ProductLayerLabels`te kutudan hesaplanır

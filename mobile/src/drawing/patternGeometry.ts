@@ -118,9 +118,13 @@ export interface ChainShape {
  * Gövde altını (nokta dahil) geçmez, geçecekse kısalır. Yön yoksa ya da kutu
  * değilse `null`.
  */
-export function chainShape(placement: Pick<LayerPlacement, 'shape' | 'x' | 'y' | 'width' | 'height' | 'chainSide'>, body: Pick<BodyRect, 'bottom'>): ChainShape | null {
+export function chainShape(
+  placement: Pick<LayerPlacement, 'shape' | 'x' | 'y' | 'width' | 'height' | 'chainSide' | 'chainInsetFactor'>,
+  body: Pick<BodyRect, 'bottom'>
+): ChainShape | null {
   if (placement.shape !== 'box' || !placement.chainSide) return null;
-  const x = placement.chainSide === 'right' ? placement.x + placement.width - CHAIN_INSET_DP : placement.x + CHAIN_INSET_DP;
+  const inset = CHAIN_INSET_DP * (placement.chainInsetFactor ?? 1);
+  const x = placement.chainSide === 'right' ? placement.x + placement.width - inset : placement.x + inset;
   const y1 = placement.y + placement.height;
   const y2 = Math.max(y1, Math.min(y1 + placement.height * CHAIN_LENGTH_RATIO, body.bottom - CHAIN_DOT_RADIUS_DP));
   return { x, y1, y2, dot: { x, y: y2 }, radius: CHAIN_DOT_RADIUS_DP };

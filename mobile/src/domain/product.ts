@@ -1,6 +1,6 @@
 import { newId } from '../lib/id';
 import { formatMeasurement, totalWidth } from './measurement';
-import { defaultOptions, driveAllowsChain, OPTION_LABELS } from './productOptions';
+import { defaultOptions, driveAllowsChain, layerDrive, OPTION_LABELS } from './productOptions';
 import { isMechanicalType, isPairFollowerPart, type PairPart, productTypeLabel } from './productTypes';
 import type {
   CurtainSide,
@@ -578,6 +578,18 @@ export function hasChain(type: ProductType): boolean {
  */
 export function effectiveChainSide(layer: ProductLayer): CurtainSide | null {
   return isMechanicalLayer(layer) && canHaveChain(layer) ? layer.chainSide : null;
+}
+
+/**
+ * Tuvalde ve PDF çiziminde ÇİZİLEN zincir/redüktör tarafı (Teslim Revize M3): manuel ya da çalışma şekli seçilmemiş
+ * mekanik `chainSide`; redüktör `drive.side` (aynı zincir şekli o tarafta); motor ve otomasyon `null`; zincirsiz tip
+ * (plise) `null`. `effectiveChainSide` belgedeki "Zincir" yazısı için olduğu gibi kalır (redüktörde `null`).
+ */
+export function drawnChainSide(layer: ProductLayer): CurtainSide | null {
+  if (!isMechanicalLayer(layer) || !hasChain(layer.type)) return null;
+  const drive = layerDrive(layer);
+  if (drive?.kind === 'reducer') return drive.side;
+  return driveAllowsChain(layer) ? layer.chainSide : null;
 }
 
 /**
