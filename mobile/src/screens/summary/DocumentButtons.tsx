@@ -3,14 +3,15 @@ import { useRef, useState } from 'react';
 import { Alert, Pressable, View } from 'react-native';
 
 import { ActionMenu } from '../../components/shared/ActionMenu';
+import { DocumentPreviewModal } from '../../components/shared/DocumentPreviewModal';
 import type { Rect } from '../../components/shared/keypadPosition';
 import { useExportRunner } from '../../components/shared/useExportRunner';
 import { AppText } from '../../components/ui/AppText';
 import { hasAnySignature } from '../../domain/contract';
-import { buildOrderDocument, type DocumentKind } from '../../domain/document';
+import { buildOrderDocument, documentTitle, type DocumentKind } from '../../domain/document';
 import { liveClauses } from '../../domain/contractClause';
 import { customerOrderSequence, type Order } from '../../domain/order';
-import { printOrderDocument, shareOrderDocument } from '../../documents/exportDocument';
+import { previewOrderDocument, printOrderDocument, shareOrderDocument } from '../../documents/exportDocument';
 import { useCatalogStore } from '../../store/catalogStore';
 import { useCustomerStore } from '../../store/customerStore';
 import { useMeasurementStore } from '../../store/measurementStore';
@@ -39,6 +40,7 @@ export function DocumentButtons({ order }: { order: Order }) {
   const sequence = useMeasurementStore((state) => customerOrderSequence(state.orders, order));
 
   const [menu, setMenu] = useState<{ kind: DocumentKind; anchor: Rect } | null>(null);
+  const [preview, setPreview] = useState<{ kind: DocumentKind; uri: string } | null>(null);
   const [activeKind, setActiveKind] = useState<DocumentKind | null>(null);
   const { busy: running, run: runExport } = useExportRunner();
   const busy = running ? activeKind : null;
@@ -76,12 +78,13 @@ export function DocumentButtons({ order }: { order: Order }) {
     refs[kind].current?.measureInWindow((x, y, width, height) => setMenu({ kind, anchor: { x, y, width, height } }));
   }
 
-  async function run(kind: DocumentKind, action: 'share' | 'print') {
+  async function run(kind: DocumentKind, action: 'preview' | 'share' | 'print') {
     setMenu(null);
     setActiveKind(kind);
     await runExport(async () => {
       const doc = buildOrderDocument({ order, customer, shop, fabrics, pleatTypes, variants, sequence }, kind);
-      if (action === 'share') await shareOrderDocument(doc);
+      if (action === 'preview') setPreview({ kind, uri: await previewOrderDocument(doc) });
+      else if (action === 'share') await shareOrderDocument(doc);
       else await printOrderDocument(doc);
     });
   }
@@ -120,10 +123,21 @@ export function DocumentButtons({ order }: { order: Order }) {
         <ActionMenu
           anchorRect={menu.anchor}
           rows={[
+            { label: 'Önizle', icon: 'visibility', onPress: () => void run(menu.kind, 'preview') },
             { label: 'Paylaş', icon: 'share', onPress: () => void run(menu.kind, 'share') },
             { label: 'Yazdır', icon: 'print', onPress: () => void run(menu.kind, 'print') },
           ]}
           onClose={() => setMenu(null)}
+        />
+      )}
+
+      {preview !== null && (
+        <DocumentPreviewModal
+          uri={preview.uri}
+          title={documentTitle(preview.kind)}
+          onShare={() => void run(preview.kind, 'share')}
+          onPrint={() => void run(preview.kind, 'print')}
+          onClose={() => setPreview(null)}
         />
       )}
     </View>

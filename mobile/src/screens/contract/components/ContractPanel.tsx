@@ -5,7 +5,9 @@ import { AppText } from '../../../components/ui/AppText';
 import { contractReopenNotice, contractStatus, type ContractRole, type OrderContract } from '../../../domain/contract';
 import { TOUCH } from '../../../theme/layout';
 
-export type ContractExportAction = 'share' | 'print';
+export type ContractExportAction = 'preview' | 'share' | 'print';
+
+const EXPORT_LABEL: Record<ContractExportAction, string> = { preview: 'Önizle', share: 'Paylaş', print: 'Yazdır' };
 
 interface ContractPanelProps {
   contract: OrderContract | null;
@@ -23,7 +25,7 @@ interface ContractPanelProps {
 
 /**
  * Sağ "İMZA" paneli (S-e): durum kutusu ve iki imza düğmesi. İmzalı tarafın
- * düğmesi "…İmzasını Yenile" olur. İki imza da varken altta "Paylaş" ve "Yazdır"
+ * düğmesi "…İmzasını Yenile" olur. İki imza da varken altta "Önizle", "Paylaş" ve "Yazdır"
  * (S-e, S-j); hazırlanırken ikisi de kilitlenir, basılanın metni "Hazırlanıyor…" olur.
  */
 export function ContractPanel({
@@ -101,18 +103,18 @@ export function ContractPanel({
       </Pressable>
 
       {complete && (
-        <View className="mt-2 flex-row gap-2.5">
-          {(['share', 'print'] as const).map((action) => (
+        <View className="mt-2 flex-row flex-wrap gap-2.5">
+          {(['preview', 'share', 'print'] as const).map((action) => (
             <Pressable
               key={action}
               onPress={() => onExport(action)}
               disabled={busy}
-              accessibilityLabel={action === 'share' ? 'Paylaş' : 'Yazdır'}
-              className="flex-1 items-center justify-center rounded-xl border border-primary-border bg-white px-3"
-              style={{ minHeight: TOUCH.buttonMin, opacity: busy && exporting !== action ? 0.5 : 1 }}
+              accessibilityLabel={EXPORT_LABEL[action]}
+              className="items-center justify-center rounded-xl border border-primary-border bg-white px-3"
+              style={{ minHeight: TOUCH.buttonMin, flexGrow: 1, flexBasis: '30%', opacity: busy && exporting !== action ? 0.5 : 1 }}
             >
               <AppText variant="body" className="font-sans-bold text-base text-primary-dark" numberOfLines={1}>
-                {exporting === action ? 'Hazırlanıyor…' : action === 'share' ? 'Paylaş' : 'Yazdır'}
+                {exporting === action ? 'Hazırlanıyor…' : EXPORT_LABEL[action]}
               </AppText>
             </Pressable>
           ))}

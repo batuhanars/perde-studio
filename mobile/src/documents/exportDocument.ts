@@ -102,3 +102,17 @@ export async function printContractDocument(
 ): Promise<void> {
   await printHtml(await contractHtml(contract), contractFileName(customerName, sequence));
 }
+
+/** Önizleme (Teslim Revize W): Paylaş/Yazdır'la aynı PDF'i üretir, dosya `uri`'sini döner; paylaşım açılmaz. */
+export async function previewOrderDocument(doc: OrderDocument): Promise<string> {
+  return (await makePdf(await orderHtml(doc), doc.fileName)).uri;
+}
+
+export async function previewContractDocument(
+  contract: OrderContract,
+  customerName: string | null,
+  sequence = 1,
+): Promise<string> {
+  return (await makePdf(await contractHtml(contract), contractFileName(customerName, sequence))).uri;
+}
+

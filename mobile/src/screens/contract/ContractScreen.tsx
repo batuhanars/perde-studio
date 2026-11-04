@@ -3,8 +3,9 @@ import { useMemo, useState } from 'react';
 import { ScrollView, useWindowDimensions, View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
+import { DocumentPreviewModal } from '../../components/shared/DocumentPreviewModal';
 import { useExportRunner } from '../../components/shared/useExportRunner';
-import { printContractDocument, shareContractDocument } from '../../documents/exportDocument';
+import { previewContractDocument, printContractDocument, shareContractDocument } from '../../documents/exportDocument';
 
 import {
   buildContractDocument,
@@ -58,6 +59,7 @@ export function ContractScreen({ order }: { order: Order }) {
   const [termsDraft, setTermsDraft] = useState(order.paymentTerms ?? '');
   const termsLocked = hasAnySignature(order.contract);
   const [exporting, setExporting] = useState<ContractExportAction | null>(null);
+  const [previewUri, setPreviewUri] = useState<string | null>(null);
   const { busy, run: runExport } = useExportRunner();
 
   const document = useMemo(
@@ -98,11 +100,12 @@ export function ContractScreen({ order }: { order: Order }) {
     const contract = order.contract;
     if (!isContractComplete(contract)) return; // yalnız iki imza da varken (S-j)
     setExporting(action);
-    await runExport(() =>
-      action === 'share'
-        ? shareContractDocument(contract, customer?.name ?? null, sequence)
-        : printContractDocument(contract, customer?.name ?? null, sequence),
-    );
+    await runExport(async () => {
+      const name = customer?.name ?? null;
+      if (action === 'preview') setPreviewUri(await previewContractDocument(contract, name, sequence));
+      else if (action === 'share') await shareContractDocument(contract, name, sequence);
+      else await printContractDocument(contract, name, sequence);
+    });
     setExporting(null);
   }
 
@@ -150,6 +153,16 @@ export function ContractScreen({ order }: { order: Order }) {
         onCancel={() => setSigning(null)}
         onConfirm={handleConfirm}
       />
+
+      {previewUri !== null && (
+        <DocumentPreviewModal
+          uri={previewUri}
+          title="Satış Sözleşmesi"
+          onShare={() => void handleExport('share')}
+          onPrint={() => void handleExport('print')}
+          onClose={() => setPreviewUri(null)}
+        />
+      )}
     </View>
   );
 }
