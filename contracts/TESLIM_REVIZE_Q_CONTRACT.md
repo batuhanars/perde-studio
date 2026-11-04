@@ -51,4 +51,8 @@ Yön, çalışma şekli, zıgıl, bordür: bu pencereye özel, **ölçü ekranı
 Release APK. Yeni jaluzi: Malzeme, Ölçü, Motor Gücü yok; Motor, yön, silindir, ek kalem "Motor"; Manuel zincir yönü. Stor ve dikey storda Motor Gücü yok. #4 eski jaluzi bozulmuyor. #1 etiketi "Aksesuar"; yeni siparişte de aksesuar + iskonto. İkinci siparişin dosya adı `-2`. Föy PDF'ine bakılır (Revize P'de açılmamıştı). Force-stop.
 
 ## 5. Dev notları
-(Dev buraya yazar: contract'tan sapma, karşılaşılan durum, açık gözlem.)
+- Q1 ve Q2 tek commit'te (`Teslim Q1`): Q2 yalnız `DriveRows`tan Motor Gücü bölümünü kaldırdığı için ayrıştırılmadı. Yarım kalmış çalışma ağacı değişiklikleri contract'a uyuyordu; yalnız "Revize O" yorumları "Revize Q" yapıldı.
+- Q2: `needsPower` ve `driveAddonName` değişmedi; ek kalem testi `syncDriveAddon` üzerinden `productOptions.test.ts`te.
+- Q3: `OrderDocumentInput.sequence?` (varsayılan 1); `contractFileName`, `documentFileName`, `shareContractDocument`/`printContractDocument` sona `sequence` alır. `DocumentButtons` ve `ContractScreen` sırayı `measurementStore.orders`tan (arşivliler dahil) `customerOrderSequence` ile hesaplar.
+- Q4: `accessoriesLabel(order)` (`orderSummary.ts`) tek kaynak; `orderMoneyRows` (özet tablosu, tutar kartı, teklif, föy) ve `AccessoryGroup` (prop `discountIncludesItems` yerine `label`) buradan okur. Kaydedilmiş sözleşme anlık görüntüleri değişmez.
+- Cihazda doğrulanmadı (PM işi).
