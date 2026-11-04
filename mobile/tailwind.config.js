@@ -26,7 +26,7 @@ module.exports = {
           dark: '#8A5606',
         },
         // Ürün tipi rozetleri
-        tul: { bg: '#FBF1E3', fg: '#9A6510' },
+        tul: { bg: '#FAEEF2', fg: '#9A3A5E' },
         fon: { bg: '#EEF0F9', fg: '#3E4A8A' },
         stor: { bg: '#EAF4F3', fg: '#0B5D56' },
         plise: { bg: '#F1EEF8', fg: '#5B4A8A' },

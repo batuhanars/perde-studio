@@ -56,7 +56,7 @@ export const DOC_COLORS = {
   accentBorder: '#CFD8D9',
   /** Ürün tipi rozetleri: [zemin, yazı]. Stor ailesi (stor, dikey stor, zebra, tül stor) stor rengini, jaluzi/güneşlik/rustik/duvar kağıdı nötr tonu paylaşır. */
   badge: {
-    tul: ['#FBF1E3', '#9A6510'],
+    tul: ['#FAEEF2', '#9A3A5E'],
     fon: ['#EEF0F9', '#3E4A8A'],
     stor: ['#EAF4F3', '#0B5D56'],
     dikey_stor: ['#EAF4F3', '#0B5D56'],
