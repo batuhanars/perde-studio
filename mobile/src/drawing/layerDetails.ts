@@ -386,8 +386,8 @@ function tulGather(placement: LayerPlacement): DrawOp[] {
 }
 
 /**
- * Kutunun zemini ve kenarı (iki çizici ortak): plise açık zemin, tül storun tül bölmesi açık dolgu, stor bölmesi
- * dolgusuz (altındaki tül görünür), diğer mekanikler stor zemini. Anahtarlar `SKIA_COLORS` / `DOC_COLORS` anahtarıdır.
+ * Kutunun zemini ve kenarı (iki çizici ortak): plise açık zemin, tül storun tül bölmesi açık dolgu, stor bölmesi stor zemini (N1:
+ * artık dolgusuz değil), diğer mekanikler stor zemini. Anahtarlar `SKIA_COLORS` / `DOC_COLORS` anahtarıdır.
  */
 export interface BoxBase {
   fill: 'pliseBase' | 'storFill' | 'plainFill' | null;
@@ -396,7 +396,7 @@ export interface BoxBase {
 
 export function boxBase(placement: Pick<LayerPlacement, 'type' | 'pairPart'>): BoxBase {
   if (placement.type === 'plise') return { fill: 'pliseBase', border: 'pliseBorder' };
-  if (placement.type === 'tul_stor') return { fill: placement.pairPart === 'tul' ? 'plainFill' : null, border: 'storBorder' };
+  if (placement.type === 'tul_stor') return { fill: placement.pairPart === 'tul' ? 'plainFill' : 'storFill', border: 'storBorder' };
   return { fill: 'storFill', border: 'storBorder' };
 }
 

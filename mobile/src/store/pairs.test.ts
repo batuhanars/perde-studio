@@ -247,11 +247,13 @@ describe('yerleşim: çift tek dilim (L3/4)', () => {
     expect(pu.height + pl.height).toBeCloseTo(0.6 * 200, 10);
   });
 
-  it('tül stor: iki katman AYNI kutuda, stor üstte (sonra çizilir); izleyicinin etiketi yok', () => {
+  it('tül stor (N1): iki ayrı bölme, üst yarı tül, alt yarı stor, aralarında boşluk yok; izleyicinin etiketi yok', () => {
     const [tul, stor] = createMechanicalPair('tul_stor', 'g');
     const [pt, ps] = productLayerPlacements([tul, stor], glass, range, body, null);
     expect([pt.id, ps.id]).toEqual([tul.id, stor.id]);
-    expect({ x: pt.x, y: pt.y, width: pt.width, height: pt.height }).toEqual({ x: ps.x, y: ps.y, width: ps.width, height: ps.height });
+    expect({ x: pt.x, width: pt.width, height: pt.height }).toEqual({ x: ps.x, width: ps.width, height: ps.height });
+    expect(pt.y + pt.height).toBeCloseTo(ps.y, 10);
+    expect(pt.height + ps.height).toBeCloseTo(0.6 * 200, 10);
     expect(ps.labelHidden).toBe(true);
     expect(pt.labelHidden).toBeUndefined();
   });
@@ -270,7 +272,7 @@ describe('yerleşim: çift tek dilim (L3/4)', () => {
     expect(bodyHeightFactor(mechanicalRows(createMechanicalPair('plise', 'g')).length)).toBe(bodyHeightFactor(1));
   });
 
-  it('J7 isabet: plise yarılarında dokunulan yarı doğrudan; tül storda iki bölme de isabet eder', () => {
+  it('J7 isabet: plise yarılarında dokunulan yarı doğrudan; tül storda her bölme kendi yarısında isabet eder (N1)', () => {
     const [upper, lower] = createMechanicalPair('plise', 'g');
     const plise = productLayerPlacements([upper, lower], glass, range, body, null);
     const [pu, pl] = plise;
@@ -279,7 +281,8 @@ describe('yerleşim: çift tek dilim (L3/4)', () => {
 
     const [tul, stor] = createMechanicalPair('tul_stor', 'g');
     const both = productLayerPlacements([tul, stor], glass, range, body, null);
-    expect(layersAtPoint(both, { x: both[0].x + 5, y: both[0].y + 5 })).toEqual([stor.id, tul.id]);
+    expect(layersAtPoint(both, { x: both[0].x + 5, y: both[0].y + 5 })).toEqual([tul.id]);
+    expect(layersAtPoint(both, { x: both[1].x + 5, y: both[1].y + 5 })).toEqual([stor.id]);
   });
 
   it('izleyici bölmenin not işareti başlangıcınkiyle çakışmaz', () => {

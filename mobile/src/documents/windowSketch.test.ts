@@ -237,7 +237,7 @@ describe('windowSketchSvg katmanları (Teslim C3)', () => {
     expect(svg.split('data-layer="zebra"')[1].split('</g>')[0]).toContain(DOC_COLORS.storFill);
   });
 
-  it('bitişik bölme çifti (L3): çiftli plise iki yarı kutu, tül stor iki üst üste kutu; etiket yalnız başlangıç bölmesinde', () => {
+  it('bitişik bölme çifti (L3): çiftli plise iki yarı kutu, tül stor üst tül + alt stor kutu; etiket yalnız başlangıç bölmesinde', () => {
     const pliseUpper = full('plise', 'b', { id: 'pu', name: 'Plise', pairId: 'p1', pairPart: 'upper' });
     const pliseLower = full('plise', 'b', { id: 'pl', name: 'Plise', pairId: 'p1', pairPart: 'lower' });
     const svg = windowSketchSvg(sketch({ layers: [pliseUpper, pliseLower] }));
@@ -396,7 +396,7 @@ describe('PDF çizimi katman detayları (Teslim Revize M)', () => {
     expect(sketchWith([jaluzi('reducer')])).toContain(`stroke="${DOC_COLORS.ribbon}"`);
   });
 
-  it('tül stor: tül bölmesi açık dolgu ve dikey çizgi, stor bölmesi dolgusuz', () => {
+  it('tül stor: tül bölmesi açık dolgu ve dikey çizgi, stor bölmesi stor dolgusu; iki ayrı dikdörtgen (N1)', () => {
     const svg = sketchWith([
       detailLayer('tul_stor', 'b', { pairId: 'p', pairPart: 'tul' }),
       detailLayer('tul_stor', 'b', { pairId: 'p', pairPart: 'stor' }),
@@ -405,7 +405,14 @@ describe('PDF çizimi katman detayları (Teslim Revize M)', () => {
     expect(groups).toHaveLength(2);
     expect(groups[0]).toContain(`fill="${DOC_COLORS.plainFill}"`);
     expect(groups[1]).not.toContain(`fill="${DOC_COLORS.plainFill}"`);
-    expect(groups[1].split('</g>')[0]).not.toContain(`fill="${DOC_COLORS.storFill}"`);
+    expect(groups[1]).toContain(`fill="${DOC_COLORS.storFill}"`);
+    const rect = (group: string) => {
+      const match = group.match(/<rect x="([^"]+)" y="([^"]+)" width="([^"]+)" height="([^"]+)"/)!;
+      return { y: Number(match[2]), height: Number(match[4]) };
+    };
+    const upper = rect(groups[0]);
+    const lower = rect(groups[1]);
+    expect(upper.y + upper.height).toBeCloseTo(lower.y, 1);
   });
 
   it('fon: seçilen renk dolguda, saçak trim renginde; orta fon gövdeye kırpılır', () => {

@@ -90,8 +90,6 @@ export interface LayerPlacement {
    * tipte (güneşlik, rustik, duvar kağıdı, tül stor) yok. PDF çizim modeli (`SketchLayer`) de taşır.
    */
   options?: ProductOptions | null;
-  /** Yalnız tül storun stor bölmesinde, tül bölmesiyle aynı tarafta zincir varken (M3): zincirin kutu köşesinden uzaklığı bu çarpanla `CHAIN_INSET_DP`dir. */
-  chainInsetFactor?: number;
   /** Yalnız mekanikte: bitişik bölme çifti içindeki yer (L3); tül storda bölme deseni, pliseda süs kuralı buna bakar. */
   pairPart?: PairPart | null;
 }
@@ -100,9 +98,6 @@ export interface LayerPlacement {
 function optionsOf(layer: ProductLayer): { options: ProductOptions } | Record<string, never> {
   return 'options' in layer && layer.options !== undefined && layer.options !== null ? { options: layer.options } : {};
 }
-
-/** İçerideki stor zincirinin kutu köşesinden uzaklığı, `CHAIN_INSET_DP` katı (M3). */
-export const TUL_STOR_CHAIN_INSET_FACTOR = 3;
 
 /** Rustik katları arasındaki mesafe, nokta çapının katı (H7: kural 7, oran). */
 export const RUSTIK_ROW_GAP_DIAMETERS = 2;
@@ -486,16 +481,16 @@ export function mechanicalExtent(
 }
 
 /**
- * Bitişik bölme çiftinin kutusu (Teslim Revize L3): çiftli pliseyi (`upper` / `lower`) satır kutusunun üst ve alt
- * yarısına böler, aralarında boşluk yoktur (iki yarı tek kutu gibi okunur); tül storda (`tul` / `stor`) ve çiftsiz
- * katmanda kutunun kendisi. `full` satırın tam kutusudur (`mechanicalBox`).
+ * Bitişik bölme çiftinin kutusu (Teslim Revize L3, N1): satır kutusunu üst ve alt yarıya böler, aralarında boşluk
+ * yoktur. Çiftli plisede `upper` / `lower`, tül storda `tul` (üst yarı, tül gibi) / `stor` (alt yarı, stor gibi);
+ * çiftsiz katmanda kutunun kendisi. `full` satırın tam kutusudur (`mechanicalBox`).
  */
 export function pairPartBox(
   full: { x: number; y: number; width: number; height: number },
   pairPart: PairPart | null | undefined
 ): { x: number; y: number; width: number; height: number } {
-  if (pairPart === 'upper') return { ...full, height: full.height / 2 };
-  if (pairPart === 'lower') return { ...full, y: full.y + full.height / 2, height: full.height / 2 };
+  if (pairPart === 'upper' || pairPart === 'tul') return { ...full, height: full.height / 2 };
+  if (pairPart === 'lower' || pairPart === 'stor') return { ...full, y: full.y + full.height / 2, height: full.height / 2 };
   return full;
 }
 
@@ -712,10 +707,6 @@ export function productLayerPlacements(
         shape: 'box',
         included: layer.included,
         chainSide: drawnChainSide(layer),
-        // Tül storda iki bölme aynı tarafta zincirliyse stor bölmesinin zinciri içeride durur, iki zincir görünür (M3).
-        ...(layer.type === 'tul_stor' && layer.pairPart === 'stor' && owner !== layer && drawnChainSide(layer) !== null && drawnChainSide(owner) === drawnChainSide(layer)
-          ? { chainInsetFactor: TUL_STOR_CHAIN_INSET_FACTOR }
-          : {}),
         pairPart: layer.pairPart,
         ...optionsOf(layer),
         labelTop: 0, // dikey/yatay yerleşim `ProductLayerLabels`te kutudan hesaplanır

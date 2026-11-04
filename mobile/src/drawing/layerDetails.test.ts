@@ -17,7 +17,7 @@ import {
   ZEBRA_BAND_COUNT,
 } from './layerDetails';
 import { CHAIN_INSET_DP, chainShape } from './patternGeometry';
-import { type BodyRect, fonEdge, fonOutline, fonSpanAtY, type LayerPlacement, productLayerPlacements } from './productLayerGeometry';
+import { type BodyRect, fonEdge, fonOutline, fonSpanAtY, type LayerPlacement, pairPartBox, productLayerPlacements } from './productLayerGeometry';
 
 const BODY: BodyRect = { left: 0, top: 0, right: 400, bottom: 200 };
 
@@ -150,7 +150,7 @@ describe('M2: mekanik desenleri', () => {
     expect(lines(tul).every((op) => op.p1.x === op.p2.x)).toBe(true);
     expect(lines(stor).every((op) => op.p1.y === op.p2.y)).toBe(true);
     expect(boxBase({ type: 'tul_stor', pairPart: 'tul' })).toEqual({ fill: 'plainFill', border: 'storBorder' });
-    expect(boxBase({ type: 'tul_stor', pairPart: 'stor' })).toEqual({ fill: null, border: 'storBorder' });
+    expect(boxBase({ type: 'tul_stor', pairPart: 'stor' })).toEqual({ fill: 'storFill', border: 'storBorder' });
     expect(boxBase({ type: 'plise', pairPart: null })).toEqual({ fill: 'pliseBase', border: 'pliseBorder' });
     expect(boxBase({ type: 'jaluzi', pairPart: null })).toEqual({ fill: 'storFill', border: 'storBorder' });
   });
@@ -476,7 +476,7 @@ describe('M5: fon kenarı, rengi, süsler, toplama', () => {
   });
 });
 
-describe('M3: zincir / redüktör tarafı ve tül stor içerideki zincir', () => {
+describe('M3: zincir / redüktör tarafı ve N1 tül stor bölmeleri', () => {
   const win = (layers: ProductLayer[]) => productLayerPlacements(layers, [], [], BODY, 300);
   const jaluzi = (id: string, drive: DriveInput, chainSide: 'left' | 'right' | null): ProductLayer =>
     ({ ...createMechanical('jaluzi'), id, chainSide, options: { material: 'wood', variant: null, drive, ribbon: false, zigil: null } }) as ProductLayer;
@@ -495,28 +495,42 @@ describe('M3: zincir / redüktör tarafı ve tül stor içerideki zincir', () =>
     expect(chainShape(by('m'), BODY)).toBeNull();
   });
 
-  it('tül stor: iki bölme aynı tarafta ise stor zinciri 3 × CHAIN_INSET içeride, iki zincir görünür', () => {
+  it('N1 tül stor: iki ayrı bölme (üst tül, alt stor), çakışmaz, birleşimi satır kutusu; her bölmenin zinciri kendi kutusundan', () => {
     const [tul, stor] = createMechanicalPair('tul_stor', null);
-    const same = win([
+    const placements = win([
       { ...tul, id: 'tul', chainSide: 'left' } as ProductLayer,
       { ...stor, id: 'stor', chainSide: 'left' } as ProductLayer,
     ]);
-    const tulChain = chainShape(same.find((p) => p.id === 'tul')!, BODY)!;
-    const storChain = chainShape(same.find((p) => p.id === 'stor')!, BODY)!;
-    expect(storChain.x - tulChain.x).toBeCloseTo(2 * CHAIN_INSET_DP, 6); // 4 → 12
-    const different = win([
-      { ...tul, id: 'tul', chainSide: 'left' } as ProductLayer,
-      { ...stor, id: 'stor', chainSide: 'right' } as ProductLayer,
-    ]);
-    expect(different.find((p) => p.id === 'stor')!.chainInsetFactor).toBeUndefined();
-    const onlyStor = win([{ ...tul, id: 'tul', chainSide: null } as ProductLayer, { ...stor, id: 'stor', chainSide: 'left' } as ProductLayer]);
-    expect(onlyStor.find((p) => p.id === 'stor')!.chainInsetFactor).toBeUndefined();
-    const right = win([
-      { ...tul, id: 'tul', chainSide: 'right' } as ProductLayer,
-      { ...stor, id: 'stor', chainSide: 'right' } as ProductLayer,
-    ]);
-    const a = chainShape(right.find((p) => p.id === 'tul')!, BODY)!;
-    const b = chainShape(right.find((p) => p.id === 'stor')!, BODY)!;
-    expect(a.x - b.x).toBeCloseTo(2 * CHAIN_INSET_DP, 6);
+    const t = placements.find((p) => p.id === 'tul')!;
+    const s = placements.find((p) => p.id === 'stor')!;
+    expect(t.x).toBe(s.x);
+    expect(t.width).toBe(s.width);
+    expect(t.y + t.height).toBeCloseTo(s.y, 6);
+    expect(t.height).toBeCloseTo(s.height, 6);
+    const tulChain = chainShape(t, BODY)!;
+    const storChain = chainShape(s, BODY)!;
+    expect(tulChain.x).toBeCloseTo(t.x + CHAIN_INSET_DP, 6);
+    expect(storChain.x).toBeCloseTo(s.x + CHAIN_INSET_DP, 6);
+    expect(tulChain.y1).toBeCloseTo(t.y + t.height, 6);
+    expect(storChain.y1).toBeCloseTo(s.y + s.height, 6);
+    expect(tulChain.y1).not.toBeCloseTo(storChain.y1, 3); // aynı tarafta bile farklı noktalarda
+  });
+});
+
+describe('N1: pairPartBox', () => {
+  const full = { x: 10, y: 20, width: 100, height: 60 };
+  it('tül üst yarı, stor alt yarı; upper/lower aynı; çiftsiz kutunun kendisi', () => {
+    expect(pairPartBox(full, 'tul')).toEqual({ x: 10, y: 20, width: 100, height: 30 });
+    expect(pairPartBox(full, 'stor')).toEqual({ x: 10, y: 50, width: 100, height: 30 });
+    expect(pairPartBox(full, 'upper')).toEqual(pairPartBox(full, 'tul'));
+    expect(pairPartBox(full, 'lower')).toEqual(pairPartBox(full, 'stor'));
+    expect(pairPartBox(full, null)).toEqual(full);
+    expect(pairPartBox(full, undefined)).toEqual(full);
+  });
+  it('eski tül stor kaydı (options yok, pairPart dolu) hatasız çizilir', () => {
+    const [tul, stor] = createMechanicalPair('tul_stor', null);
+    const placements = productLayerPlacements([tul, stor] as ProductLayer[], [], [], BODY, 300);
+    expect(placements).toHaveLength(2);
+    for (const p of placements) expect(() => layerDetailOps(p, BODY)).not.toThrow();
   });
 });

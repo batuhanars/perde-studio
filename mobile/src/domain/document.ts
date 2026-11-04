@@ -120,7 +120,7 @@ export interface SketchLayer {
   measure: string | null;
   /** Yalnız rustikte (H7): asıldığı tül/fon/güneşlik idleri; çizim iki ucunu bunlardan alır. */
   attachedLayerIds?: string[];
-  /** Yalnız mekanikte: bitişik bölme çifti (L3); çiftli plise iki yarı, tül stor iki üst üste kutu çizer. */
+  /** Yalnız mekanikte: bitişik bölme çifti (L3); çiftli plise iki yarı, tül stor üst (tül) ve alt (stor) yarı kutu çizer. */
   pairId?: string | null;
   pairPart?: PairPart | null;
   /** Katmanın seçenekleri (Teslim Revize M1): çizim detayları (renk, çıta, motor, süs ...) buradan okunur. Seçeneksiz tipte yok. */
