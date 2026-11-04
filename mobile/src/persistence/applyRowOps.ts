@@ -19,6 +19,10 @@ function upsertSql(table: TableName): string {
  * silinme bilgisini taşır; TC, imza, sözleşme görüntüsü, müşteri adı/telefonu satırda ve `VACUUM INTO`
  * yedeğinde kalmaz. `NULL` yazılamayan `NOT NULL` sütunlar boş metne çekilir. Listede olmayan tablolar
  * bugünkü gibi yalnız `deleted = 1` olur. Migration v18 aynı eşlemeyi elle yazar (yayınlanmış migration kodu import etmez).
+ *
+ * Teslim Revize V5: serbest metin sütunları da eklendi (oda adı, pencere / parça / perde notu, aksesuar adı, model no).
+ * Migration v19 aynı eşlemeyi bir kez eski silinmiş satırlara uygular. Canlı satıra dokunulmaz; geri alınan (dirilen)
+ * satırı upsert bütün sütunlarıyla yeniden yazdığı için metin geri gelir.
  */
 export const TOMBSTONE_PURGE: Partial<Record<TableName, Readonly<Record<string, '' | null>>>> = {
   order_contracts: {
@@ -31,7 +35,12 @@ export const TOMBSTONE_PURGE: Partial<Record<TableName, Readonly<Record<string, 
     reopened_at: null,
   },
   customers: { name: '', phone: null, address: null },
-  orders: { note: null, payment_terms: null },
+  orders: { note: null, payment_terms: null, model_no: null },
+  rooms: { name: '' },
+  windows: { note: null },
+  width_segments: { note: null },
+  product_layers: { note: null },
+  order_items: { name: '' },
 };
 
 function tombstoneSql(table: TableName): { sql: string; values: SqlValue[] } {
