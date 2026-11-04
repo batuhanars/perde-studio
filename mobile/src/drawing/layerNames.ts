@@ -1,4 +1,4 @@
-import { productLayerLabels } from '../domain/product';
+import { isPaired, PAIR_PART_LABELS, productLayerLabels } from '../domain/product';
 import { productTypeLabel } from '../domain/productTypes';
 import type { ProductLayer } from '../domain/types';
 
@@ -11,7 +11,10 @@ import type { ProductLayer } from '../domain/types';
  */
 export function layerCanvasNames(layers: readonly ProductLayer[]): string[] {
   const panelLabels = productLayerLabels(layers);
-  return layers.map((layer, index) =>
-    layer.type === 'tul' || layer.type === 'guneslik' || layer.type === 'duvar_kagidi' ? panelLabels[index] : productTypeLabel(layer.type)
-  );
+  return layers.map((layer, index) => {
+    if (layer.type === 'tul' || layer.type === 'guneslik' || layer.type === 'duvar_kagidi') return panelLabels[index];
+    // Bitişik bölme çiftinde her bölmenin kendi başlığı (Revize T3): tül stor "Tül" / "Stor", çiftli plise "Plise Üst" / "Plise Alt".
+    if (isPaired(layer)) return layer.type === 'tul_stor' ? PAIR_PART_LABELS[layer.pairPart] : `${productTypeLabel(layer.type)} ${PAIR_PART_LABELS[layer.pairPart]}`;
+    return productTypeLabel(layer.type);
+  });
 }

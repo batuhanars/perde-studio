@@ -1,4 +1,5 @@
 import { defaultShopSettings } from '../domain/catalog';
+import { layerCanvasNames } from '../drawing/layerNames';
 import { roomMissing } from '../domain/missing';
 import {
   createMechanical,
@@ -217,6 +218,14 @@ describe('cam silinince çift birlikte taşınır / silinir (relocateMechanicals
   });
 });
 
+describe('tuval adları: çift bölmeleri (Revize T3)', () => {
+  it('tül stor Tül / Stor, çiftli plise Plise Üst / Plise Alt, çiftsiz plise Plise', () => {
+    expect(layerCanvasNames(createMechanicalPair('tul_stor', null))).toEqual(['Tül', 'Stor']);
+    expect(layerCanvasNames(createMechanicalPair('plise', null))).toEqual(['Plise Üst', 'Plise Alt']);
+    expect(layerCanvasNames([createMechanical('plise', null)])).toEqual(['Plise']);
+  });
+});
+
 describe('yerleşim: çift tek dilim (L3/4)', () => {
   const body = { left: 0, top: 0, right: 300, bottom: 200 };
   const glass = [{ id: 'g', kind: 'glass' as const, sortIndex: 0, width: 100, note: null }];
@@ -232,7 +241,7 @@ describe('yerleşim: çift tek dilim (L3/4)', () => {
     expect(mechanicalSlotNeeds([upper, lower, ...second])).toEqual({ perGlass: { g: 2 }, all: 0 });
   });
 
-  it('çiftli plise: aynı dilimde üst yarı ve alt yarı kutu; etiket yalnız üst yarıda', () => {
+  it('çiftli plise: aynı dilimde üst yarı ve alt yarı kutu; ikisinin de kendi etiketi var (Revize T3)', () => {
     const [upper, lower] = createMechanicalPair('plise', 'g');
     const [pu, pl] = productLayerPlacements([upper, lower], glass, range, body, null);
     expect(pu.id).toBe(upper.id);
@@ -242,19 +251,19 @@ describe('yerleşim: çift tek dilim (L3/4)', () => {
     expect(pu.height).toBeCloseTo(pl.height, 10);
     expect(pl.y).toBeCloseTo(pu.y + pu.height, 10);
     expect(pu.labelHidden).toBeUndefined();
-    expect(pl.labelHidden).toBe(true);
+    expect(pl.labelHidden).toBeUndefined();
     // Tek satır: tam kutu 0,60 H0, iki yarı toplamı ona eşit.
     expect(pu.height + pl.height).toBeCloseTo(0.6 * 200, 10);
   });
 
-  it('tül stor (N1): iki ayrı bölme, üst yarı tül, alt yarı stor, aralarında boşluk yok; izleyicinin etiketi yok', () => {
+  it('tül stor (N1): iki ayrı bölme, üst yarı tül, alt yarı stor, aralarında boşluk yok; her bölmenin kendi etiketi var (Revize T3)', () => {
     const [tul, stor] = createMechanicalPair('tul_stor', 'g');
     const [pt, ps] = productLayerPlacements([tul, stor], glass, range, body, null);
     expect([pt.id, ps.id]).toEqual([tul.id, stor.id]);
     expect({ x: pt.x, width: pt.width, height: pt.height }).toEqual({ x: ps.x, width: ps.width, height: ps.height });
     expect(pt.y + pt.height).toBeCloseTo(ps.y, 10);
     expect(pt.height + ps.height).toBeCloseTo(0.6 * 200, 10);
-    expect(ps.labelHidden).toBe(true);
+    expect(ps.labelHidden).toBeUndefined();
     expect(pt.labelHidden).toBeUndefined();
   });
 

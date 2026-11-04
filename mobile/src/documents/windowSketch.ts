@@ -138,7 +138,7 @@ export function windowSketchSvg(sketch: WindowSketch): string {
   for (const placement of layout.placements) {
     const layer = byId.get(placement.id);
     if (layer === undefined) continue;
-    parts.push(layerLabelSvg(placement, productCanvasLabel(placement, layer.name, null), frame, chains));
+    parts.push(layerLabelSvg(placement, productCanvasLabel(placement, layer.name, layer.measure), frame, chains));
   }
 
   // ⊓ işareti ve üstünde ölçü.

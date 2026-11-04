@@ -207,9 +207,10 @@ export function layerLabelSvg(
   const Y = (y: number) => r(originY + y * s);
   if (label.name === '') return '';
 
+  const stacked = label.stacked === true && label.measure !== null;
   const content =
     escapeHtml(toTurkishUpperCase(label.name)) +
-    (label.measure === null
+    (label.measure === null || stacked
       ? ''
       : `<tspan fill="${DOC_COLORS.muted}">${escapeHtml(`${CANVAS_LABEL_SEPARATOR}${label.measure}`)}</tspan>`);
   const attrs = (extra: string) =>
@@ -218,10 +219,17 @@ export function layerLabelSvg(
   // Taban çizgisi: satır ortası + yazı boyunun ~%35'i.
   const baselineOffset = LABEL_HEIGHT_DP / 2 + FONT_DP * 0.35;
 
+  // İki satırlı etiket (Revize T4): ad, altında muted ölçü; iki ayrı <text>, ikisi de `data-label`.
+  const stackedSvg = (cx: number, top: number) =>
+    attrs(` x="${X(cx)}" y="${Y(top + baselineOffset)}"`) +
+    `<text data-label="${placement.type}" data-label-part="measure" font-family="${frame.fontFamily}" font-size="${r(FONT_DP * s)}" font-weight="700" ` +
+    `letter-spacing="0.1em" fill="${DOC_COLORS.muted}" text-anchor="middle" x="${X(cx)}" y="${Y(top + LABEL_HEIGHT_DP + baselineOffset)}">${escapeHtml(label.measure ?? '')}</text>`;
+
   if (placement.shape === 'box') {
     const orientation = labelOrientation(label.text, placement.width, placement.height);
     if (orientation === 'hidden') return '';
     const cx = placement.x + placement.width / 2;
+    if (stacked) return stackedSvg(cx, placement.y + LABEL_TOP_OFFSET);
     if (orientation === 'horizontal') {
       return attrs(` x="${X(cx)}" y="${Y(placement.y + LABEL_TOP_OFFSET + baselineOffset)}"`);
     }
@@ -230,6 +238,7 @@ export function layerLabelSvg(
   }
   if (!labelFits(label.text, placement.labelWidth)) return '';
   // Zincirle kesişen tül/güneşlik etiketi dilimi içinde kayar ya da alt satıra iner (E3).
-  const spot = panelLabelSpot(placement, labelLength(label.text), chains, { bottom: frame.bodyBottom });
+  const spot = panelLabelSpot(placement, labelLength(label.text), chains, { bottom: frame.bodyBottom }, stacked ? 2 : 1);
+  if (stacked) return stackedSvg(spot.cx, spot.top);
   return attrs(` x="${X(spot.cx)}" y="${Y(spot.top + baselineOffset)}"`);
 }

@@ -340,8 +340,8 @@ export function WindowFrame({
             {layerPlacements.map((placement) => {
               const layer = win.productLayers.find((candidate) => candidate.id === placement.id);
               if (layer === undefined || layer.note === null) return null;
-              const label = layerLabels.get(placement.id)?.text ?? '';
-              const center = productNoteMarkerCenter(placement, label, { chains, body });
+              const canvasLabel = layerLabels.get(placement.id);
+              const center = productNoteMarkerCenter(placement, canvasLabel?.text ?? '', { chains, body }, canvasLabel?.stacked === true ? 2 : 1);
               return (
                 <NoteMarker
                   key={`note-${placement.id}`}

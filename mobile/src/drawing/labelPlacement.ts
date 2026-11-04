@@ -36,7 +36,9 @@ export function panelLabelSpot(
   placement: LayerPlacement,
   textLength: number,
   chains: readonly ChainShape[],
-  body: Pick<BodyRect, 'bottom'>
+  body: Pick<BodyRect, 'bottom'>,
+  /** Etiketin satır sayısı (iki satırlı ad + ölçü, Revize T4); yer kontrolü ve zincir kesişimi bu yükseklikle yapılır. */
+  lines = 1
 ): LabelSpot {
   const base: LabelSpot = { cx: placement.labelX + placement.labelWidth / 2, top: placement.labelTop };
   if (!avoidsChains(placement) || chains.length === 0) return base;
@@ -46,11 +48,12 @@ export function panelLabelSpot(
   const highest = placement.labelX + placement.labelWidth - half;
   if (highest < lowest) return base;
   const pitch = LABEL_HEIGHT_DP * LABEL_LINE_PITCH_RATIO;
+  const height = LABEL_HEIGHT_DP * lines;
 
-  for (let top = placement.labelTop; top + LABEL_HEIGHT_DP <= body.bottom + 1e-9; top += pitch) {
+  for (let top = placement.labelTop; top + height <= body.bottom + 1e-9; top += pitch) {
     // Bu satırın yüksekliğine değen zincirlerin etiket merkezi için yasak aralıkları.
     const forbidden = chains
-      .filter((chain) => chain.y1 < top + LABEL_HEIGHT_DP && chain.y2 + chain.radius > top)
+      .filter((chain) => chain.y1 < top + height && chain.y2 + chain.radius > top)
       .map((chain) => {
         const reach = chain.radius + LABEL_CHAIN_GAP_DP + half;
         return { from: chain.x - reach, to: chain.x + reach };

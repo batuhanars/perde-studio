@@ -144,10 +144,11 @@ describe('M2: mekanik desenleri', () => {
     expect(layerDetailOps(box('dikey_stor'), BODY)).toHaveLength(left.length);
   });
 
-  it('tül stor: tül bölmesi dikey çizgiler, stor bölmesi seyrek yatay çizgiler; ikisi için taban farklı', () => {
+  it('tül stor: tül bölmesi desensiz (Revize T3), stor bölmesi seyrek yatay çizgiler; ikisi için taban farklı', () => {
     const tul = layerDetailOps(box('tul_stor', { pairPart: 'tul' }), BODY);
     const stor = layerDetailOps(box('tul_stor', { pairPart: 'stor' }), BODY);
-    expect(lines(tul).every((op) => op.p1.x === op.p2.x)).toBe(true);
+    expect(tul).toEqual([]);
+    expect(lines(stor).length).toBeGreaterThan(0);
     expect(lines(stor).every((op) => op.p1.y === op.p2.y)).toBe(true);
     expect(boxBase({ type: 'tul_stor', pairPart: 'tul' })).toEqual({ fill: 'plainFill', border: 'storBorder' });
     expect(boxBase({ type: 'tul_stor', pairPart: 'stor' })).toEqual({ fill: 'storFill', border: 'storBorder' });
@@ -380,11 +381,11 @@ describe('M4: plise türleri', () => {
     expect(ops[1].op === 'polyline' && ops[1].points[0].x).toBe(296);
   });
 
-  it('portray: kutunun %12 içinde ikinci dikdörtgen, 1,5 dp kenar', () => {
+  it('portray: kutunun %6 içinde ikinci dikdörtgen, 1,5 dp kenar (Revize T5)', () => {
     const [rect] = plise('portray');
-    expect(rect).toMatchObject({ op: 'rect', x: 124, width: 152, stroke: 'frame', strokeWidth: 1.5 });
-    expect(rect.op === 'rect' && rect.y).toBeCloseTo(20 + 13.2, 6);
-    expect(rect.op === 'rect' && rect.height).toBeCloseTo(110 - 26.4, 6);
+    expect(rect).toMatchObject({ op: 'rect', x: 112, width: 176, stroke: 'frame', strokeWidth: 1.5 });
+    expect(rect.op === 'rect' && rect.y).toBeCloseTo(20 + 6.6, 6);
+    expect(rect.op === 'rect' && rect.height).toBeCloseTo(110 - 13.2, 6);
   });
 });
 

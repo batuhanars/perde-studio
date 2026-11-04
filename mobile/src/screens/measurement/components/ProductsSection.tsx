@@ -2,14 +2,14 @@ import { Pressable, View } from 'react-native';
 
 import type { Rect } from '../../../components/shared/keypadPosition';
 import { AppText } from '../../../components/ui/AppText';
-import type { CurtainSide, Window } from '../../../domain/types';
+import type { CurtainSide, ProductLayer, Window } from '../../../domain/types';
 import { useCatalogStore } from '../../../store/catalogStore';
-import { glassOrdinal, hasMultipleGlasses, isMechanicalLayer, productLayerLabels, productPanelOrder, productSizeChips } from '../../../domain/product';
+import { glassOrdinal, hasMultipleGlasses, isMechanicalLayer, isPairStart, isPaired, PAIR_PART_LABELS, productLayerLabels, productPanelOrder, productSizeChips } from '../../../domain/product';
 import { hasOptions, optionsSummary } from '../../../domain/productOptions';
 import { useReadOnly } from '../readOnlyContext';
 import { PanelSectionHeader } from './PanelSectionHeader';
 import { pricingRowModel } from './pricingRowModel';
-import { ProductRow } from './ProductRow';
+import { ProductPairRow, ProductRow } from './ProductRow';
 
 /** "+ Perde Ekle" düğmesinin yüksekliği (tasarım satır 418: `height:46px`). */
 const ADD_BUTTON_HEIGHT = 46;
@@ -93,26 +93,56 @@ export function ProductsSection({
       )}
 
       {open &&
-        productPanelOrder(win.productLayers).map(({ layer, index }) => (
-          <ProductRow
-            key={layer.id}
-            layer={layer}
-            label={labels[index]}
-            sizes={productSizeChips(layer, win)}
-            editingAxis={editingProductField?.layerId === layer.id ? editingProductField.axis : null}
-            onSelectSize={(axis, rect) => onSelectProductSize(layer.id, axis, rect)}
-            onOpenNote={() => onOpenProductNote(layer.id)}
-            positionText={multipleGlasses && isMechanicalLayer(layer) ? glassPositionText(win, layer.segmentId) : null}
-            onChangeGlass={multipleGlasses && isMechanicalLayer(layer) ? () => onChangeGlass(layer.id) : null}
-            onRemove={() => onRemoveLayer(layer.id)}
-            pricing={pricingRowModel(layer, fabrics, pleatTypes)}
-            onOpenPricing={() => onOpenPricing(layer.id)}
-            onSetChainSide={(side) => onSetChainSide(layer.id, side)}
-            onEditAttachments={() => onEditAttachments(layer.id)}
-            optionsText={optionsSummary(layer)}
-            onOpenOptions={hasOptions(layer.type) ? () => onOpenOptions(layer.id) : null}
-          />
-        ))}
+        panelUnits(win.productLayers).map((unit) => {
+          const modelOf = (item: { layer: ProductLayer; index: number }) => ({
+            layer: item.layer,
+            label: labels[item.index],
+            sizes: productSizeChips(item.layer, win),
+            editingAxis: editingProductField?.layerId === item.layer.id ? editingProductField.axis : null,
+            onSelectSize: (axis: 'width' | 'height', rect: Rect) => onSelectProductSize(item.layer.id, axis, rect),
+            onOpenNote: () => onOpenProductNote(item.layer.id),
+            onChangeGlass: multipleGlasses && isMechanicalLayer(item.layer) ? () => onChangeGlass(item.layer.id) : null,
+            pricing: pricingRowModel(item.layer, fabrics, pleatTypes),
+            onOpenPricing: () => onOpenPricing(item.layer.id),
+          });
+          const head = unit[0];
+          const headLayer = head.layer;
+          if (unit.length === 2 && isPaired(headLayer)) {
+            // Bitişik bölme çifti tek kart (Revize T3/3): başlık, seçenekler, silme tek.
+            return (
+              <ProductPairRow
+                key={headLayer.pairId}
+                title={labels[head.index].replace(` · ${PAIR_PART_LABELS[headLayer.pairPart]}`, '')}
+                parts={unit.map((item) => ({ ...modelOf(item), partName: isPaired(item.layer) ? PAIR_PART_LABELS[item.layer.pairPart] : '' }))}
+                positionText={multipleGlasses ? glassPositionText(win, headLayer.segmentId) : null}
+                onRemove={() => onRemoveLayer(headLayer.id)}
+                optionsText={optionsSummary(headLayer)}
+                onOpenOptions={hasOptions(headLayer.type) ? () => onOpenOptions(headLayer.id) : null}
+              />
+            );
+          }
+          const model = modelOf(head);
+          return (
+            <ProductRow
+              key={headLayer.id}
+              layer={headLayer}
+              label={model.label}
+              sizes={model.sizes}
+              editingAxis={model.editingAxis}
+              onSelectSize={model.onSelectSize}
+              onOpenNote={model.onOpenNote}
+              positionText={multipleGlasses && isMechanicalLayer(headLayer) ? glassPositionText(win, headLayer.segmentId) : null}
+              onChangeGlass={model.onChangeGlass}
+              onRemove={() => onRemoveLayer(headLayer.id)}
+              pricing={model.pricing}
+              onOpenPricing={model.onOpenPricing}
+              onSetChainSide={(side) => onSetChainSide(headLayer.id, side)}
+              onEditAttachments={() => onEditAttachments(headLayer.id)}
+              optionsText={optionsSummary(headLayer)}
+              onOpenOptions={hasOptions(headLayer.type) ? () => onOpenOptions(headLayer.id) : null}
+            />
+          );
+        })}
     </View>
   );
 }
@@ -121,4 +151,21 @@ export function ProductsSection({
 function glassPositionText(win: Window, segmentId: string | null): string {
   const ordinal = segmentId === null ? null : glassOrdinal(win.widthSegments, segmentId);
   return ordinal === null ? '' : `Cam ${ordinal}`;
+}
+
+/** Panel sırasını (`productPanelOrder`) kart birimlerine böler: başlangıç bölmesi ve hemen ardındaki eşi tek birim, diğerleri tek başına (Revize T3/3). */
+function panelUnits(layers: readonly ProductLayer[]): { layer: ProductLayer; index: number }[][] {
+  const ordered = productPanelOrder(layers);
+  const units: { layer: ProductLayer; index: number }[][] = [];
+  for (let i = 0; i < ordered.length; i += 1) {
+    const item = ordered[i];
+    const next = ordered[i + 1];
+    if (isPairStart(item.layer) && next !== undefined && isPaired(item.layer) && isPaired(next.layer) && next.layer.pairId === item.layer.pairId) {
+      units.push([item, next]);
+      i += 1;
+    } else {
+      units.push([item]);
+    }
+  }
+  return units;
 }

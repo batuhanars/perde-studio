@@ -18,6 +18,23 @@ interface ProductLayerLabelsProps {
 
 /** Etiket metni: ad `label` stilinde, ölçü kısmı aynı yazı tipinde ama `text-text-muted` (mevcut token). */
 function LabelText({ label, className }: { label: CanvasLabel; className: string }) {
+  if (label.stacked === true && label.measure !== null) {
+    // İki satır (Revize T4): ad, altında ölçü; her satır `LABEL_HEIGHT_DP` yüksekliğinde.
+    return (
+      <View style={{ alignItems: 'center' }}>
+        <View style={{ height: LABEL_HEIGHT_DP, justifyContent: 'center' }}>
+          <AppText variant="label" className={className} numberOfLines={1}>
+            {toTurkishUpperCase(label.name)}
+          </AppText>
+        </View>
+        <View style={{ height: LABEL_HEIGHT_DP, justifyContent: 'center' }}>
+          <AppText variant="label" className="text-[12px] font-sans-bold tracking-[0.1em] text-text-muted" numberOfLines={1}>
+            {label.measure}
+          </AppText>
+        </View>
+      </View>
+    );
+  }
   return (
     <AppText variant="label" className={className} numberOfLines={1}>
       {toTurkishUpperCase(label.name)}
@@ -102,7 +119,7 @@ export function ProductLayerLabels({ placements, labels, body }: ProductLayerLab
         if (!labelFits(label.text, placement.labelWidth)) return null;
         // Tül/güneşlik etiketi zincirle kesişirse dilimi içinde kayar ya da alt satıra iner (E3).
         const length = labelLength(label.text);
-        const spot = panelLabelSpot(placement, length, chains, body);
+        const spot = panelLabelSpot(placement, length, chains, body, label.stacked === true ? 2 : 1);
         return (
           <View
             key={placement.id}

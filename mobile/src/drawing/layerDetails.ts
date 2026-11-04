@@ -215,7 +215,7 @@ export const PLISE_SLIM_WIDTH_DP = 4;
 export const PLISE_HOOK_HEIGHT_DP = 6;
 export const PLISE_HOOK_WIDTH_DP = 1.5;
 /** Portray: kutunun %12 içinde ikinci dikdörtgen. */
-export const PLISE_PORTRAY_INSET_RATIO = 0.12;
+export const PLISE_PORTRAY_INSET_RATIO = 0.06;
 export const PLISE_PORTRAY_WIDTH_DP = 1.5;
 
 function wavePolyline(x: number, width: number, centerY: number, amplitude: number): Point[] {
@@ -446,7 +446,8 @@ export function layerDetailOps(placement: LayerPlacement, body: BodyRect): DrawO
     case 'plise':
       return pliseDecoration(box, placement.options as PliseOptions | undefined, placement.pairPart);
     case 'tul_stor':
-      return placement.pairPart === 'tul' ? verticalPattern(box) : storPattern(box);
+      // Tül bölmesi desensiz düz açık dolgu (Revize T3); stor bölmesi yatay çizgili.
+      return placement.pairPart === 'tul' ? [] : storPattern(box);
     case 'duvar_kagidi':
       return wallpaperDots(box);
     default:

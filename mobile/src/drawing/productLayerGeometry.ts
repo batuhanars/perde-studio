@@ -63,6 +63,11 @@ export interface LayerPlacement {
   /** Etiket sütununda bu satıra yer yok (C4-d): etiket gösterilmez. */
   labelHidden?: boolean;
   /**
+   * Yalnız panellerde (tül, güneşlik, duvar kağıdı, fon): etiketin üst kenarından aşağıda kullanılabilir dikey
+   * yer (dp). İki satırlı etiket (ad + altında ölçü) en az `2 × LABEL_HEIGHT_DP` ister (Revize T4).
+   */
+  labelRoom?: number;
+  /**
    * Panel etiketinin yatay alanı (§3i-E3/3): tülde panelin kendisi, fonda
    * etiketin bulunduğu hizadaki genişlik (fon aşağı incelir). Etiketin
    * ortalandığı ve `labelFits`in sınadığı aralık budur. Mekanikte `x`/`width`.
@@ -373,26 +378,37 @@ export interface CanvasLabel {
   name: string;
   /** Gösterilen ölçü kısmı; yoksa ya da sığmadığı için düştüyse `null`. */
   measure: string | null;
-  /** Yerleşim, sığma ve not işareti hesaplarının ortak metni: ad ya da ad + ayraç + ölçü. */
+  /**
+   * Yerleşim, sığma ve not işareti hesaplarının ortak metni: ad ya da ad + ayraç + ölçü. İki satırlı etiketde
+   * (`stacked`) iki satırdan UZUN olanı (genişlik hesabı için).
+   */
   text: string;
+  /** İki satır: ad, altında `en × boy` (Revize T4). Tek satıra sığmayan ölçü için; yoksa tek satır. */
+  stacked?: boolean;
 }
 
 /**
- * Önce tam metin (ad + ölçü) şekle sığar mı denenir; sığmazsa yalnız ad
- * (Küçük Tur T1). Sığma, şeklin bugünkü kuralıyla: panelde `labelFits`
- * (`labelWidth`), kutuda `labelOrientation` (yatay ya da dikey, gizli değil).
- * `text` hem çizimde hem `labelRect` / `productNoteMarkerCenter`da kullanılır —
- * etiket uzunluğu için ikinci bir hesap yok.
+ * Etiket kararı, tuval ve PDF için TEK yer (Revize T4). Sırayla: (1) ad + ölçü tek satıra sığar (panelde `labelFits`,
+ * kutuda yatay); (2) sığmıyorsa iki satır, ad ve altında `en × boy`, uzun satır genişliğe sığar ve iki satırlık
+ * yükseklik vardır (kutuda `LABEL_TOP_OFFSET + 2 × LABEL_HEIGHT_DP`, panelde `labelRoom`); (3) kutuda tek satır
+ * dikey (−90°) sığar; (4) yalnız ad (Küçük Tur T1). Ölçü yalnızca kutu gerçekten küçükse düşer.
+ * `text` hem çizimde hem `labelRect` / `productNoteMarkerCenter`da kullanılır — etiket uzunluğu için ikinci hesap yok.
  */
 export function productCanvasLabel(placement: LayerPlacement, name: string, measure: string | null): CanvasLabel {
   if (placement.labelHidden) return { name: '', measure: null, text: '' };
   if (measure !== null && !placement.labelNameOnly) {
     const full = `${name}${CANVAS_LABEL_SEPARATOR}${measure}`;
-    const fits =
-      placement.shape === 'panel'
-        ? labelFits(full, placement.labelWidth)
-        : labelOrientation(full, placement.width, placement.height) !== 'hidden';
-    if (fits) return { name, measure, text: full };
+    const widest = measure.length > name.length ? measure : name;
+    const stacked: CanvasLabel = { name, measure, text: widest, stacked: true };
+    if (placement.shape === 'panel') {
+      if (labelFits(full, placement.labelWidth)) return { name, measure, text: full };
+      if ((placement.labelRoom ?? 0) >= 2 * LABEL_HEIGHT_DP && labelFits(widest, placement.labelWidth)) return stacked;
+    } else {
+      const orientation = labelOrientation(full, placement.width, placement.height);
+      if (orientation === 'horizontal') return { name, measure, text: full };
+      if (LABEL_TOP_OFFSET + 2 * LABEL_HEIGHT_DP <= placement.height && labelLength(widest) <= placement.width) return stacked;
+      if (orientation === 'vertical') return { name, measure, text: full };
+    }
   }
   return { name, measure: null, text: name };
 }
@@ -581,6 +597,8 @@ export function productLayerPlacements(
   const columnLine = (line: number) => ({
     labelTop: column.tops[line],
     labelLine: line,
+    // Bu satırın altındaki yer: sonraki GÖRÜNEN etiketin üstüne kadar, sonuncuysa gövde altına kadar (T4).
+    labelRoom: (line + 1 < column.visibleCount ? column.tops[line + 1] : body.bottom) - column.tops[line],
     ...(column.nameOnly ? { labelNameOnly: true } : {}),
     ...(line >= column.visibleCount ? { labelHidden: true } : {}),
   });
@@ -661,6 +679,7 @@ export function productLayerPlacements(
         included: layer.included,
         ...optionsOf(layer),
         labelTop,
+        labelRoom: body.bottom - labelTop,
         labelX: labelSpan.left,
         labelWidth: labelSpan.width,
         x,
@@ -713,8 +732,6 @@ export function productLayerPlacements(
         ...box,
         labelX: box.x,
         labelWidth: box.width,
-        // İzleyici bölmenin etiketi yok: çift tek etiketle (başlangıç bölmesi) anılır (L3).
-        ...(follower ? { labelHidden: true } : {}),
       });
     }
   }

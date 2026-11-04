@@ -665,8 +665,31 @@ describe('tuvalde perde ölçüsü (Küçük Tur T1)', () => {
     expect(full).toEqual({ name: 'Tül', measure: '300 × ?', text: 'Tül · 300 × ?' });
     expect(labelFits(full.text, tul.labelWidth)).toBe(true);
 
-    const narrow = productCanvasLabel({ ...tul, labelWidth: 60 }, 'Tül', '300 × ?');
-    expect(narrow).toEqual({ name: 'Tül', measure: null, text: 'Tül' });
+    // Tek satıra sığmıyor ama iki satıra sığıyorsa ve alt yer varsa iki satır (Revize T4).
+    const stacked = productCanvasLabel({ ...tul, labelWidth: 60, labelRoom: 40 }, 'Tül', '300 × ?');
+    expect(stacked).toEqual({ name: 'Tül', measure: '300 × ?', text: '300 × ?', stacked: true });
+    // Alt yer iki satıra yetmezse ya da ölçü genişliğe sığmazsa yalnız ad.
+    expect(productCanvasLabel({ ...tul, labelWidth: 60, labelRoom: 20 }, 'Tül', '300 × ?')).toEqual({ name: 'Tül', measure: null, text: 'Tül' });
+    expect(productCanvasLabel({ ...tul, labelWidth: 30, labelRoom: 40 }, 'Tül', '300 × ?')).toEqual({ name: 'Tül', measure: null, text: 'Tül' });
+  });
+
+  it('kutuda etiket kararı (Revize T4): tek satır, iki satır, dikey, yalnız ad; kısmi ölçü `120 × ?`; boş ölçü', () => {
+    const [box] = productLayerPlacements([mechanical('s', 'stor')], SEGMENTS, RANGES, BODY, 400);
+    const at = (width: number, height: number) => ({ ...box, width, height });
+    // Geniş kutu: tek satır.
+    expect(productCanvasLabel(at(300, 80), 'Stor', '120 × 200')).toEqual({ name: 'Stor', measure: '120 × 200', text: 'Stor · 120 × 200' });
+    // Tek satıra sığmaz, iki satıra sığar (genişlik 80, yükseklik >= 6 + 32): iki satır, dikeyden önce.
+    const two = productCanvasLabel(at(80, 80), 'Stor', '120 × 200');
+    expect(two).toEqual({ name: 'Stor', measure: '120 × 200', text: '120 × 200', stacked: true });
+    // Dar ve uzun: iki satır da sığmaz (genişlik 40), dikey tek satır.
+    const vertical = productCanvasLabel(at(40, 200), 'Stor', '120 × 200');
+    expect(vertical).toEqual({ name: 'Stor', measure: '120 × 200', text: 'Stor · 120 × 200' });
+    expect(labelOrientation(vertical.text, 40, 200)).toBe('vertical');
+    // Çok küçük kutu: ölçü düşer.
+    expect(productCanvasLabel(at(40, 30), 'Stor', '120 × 200')).toEqual({ name: 'Stor', measure: null, text: 'Stor' });
+    // Kısmi ölçü aynen taşınır, ölçü yoksa yalnız ad.
+    expect(productCanvasLabel(at(80, 80), 'Stor', '120 × ?').measure).toBe('120 × ?');
+    expect(productCanvasLabel(at(80, 80), 'Stor', null)).toEqual({ name: 'Stor', measure: null, text: 'Stor' });
   });
 
   it('ölçü yoksa yalnız ad', () => {
