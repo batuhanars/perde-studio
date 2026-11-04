@@ -26,8 +26,9 @@ export interface DriveOptions {
 export type JaluziMaterial = 'metal' | 'wood' | 'fabric';
 
 export interface JaluziOptions {
+  /** Yalnız eski kayıtlar; yeni giriş katalogda (Revize Q). */
   material: JaluziMaterial | null;
-  /** Görünen metnin kendisi ("25 mm", "Picasso"); malzemeye bağlı liste `jaluziVariants`. */
+  /** Yalnız eski kayıtlar; yeni giriş katalogda (Revize Q). Görünen metnin kendisi ("25 mm", "Picasso"); malzemeye bağlı liste `jaluziVariants`. */
   variant: string | null;
   drive: DriveOptions;
   ribbon: boolean;
@@ -274,18 +275,13 @@ export function needsSide(kind: DriveKind | null): boolean {
 }
 
 /**
- * Tipin (ve jaluzide malzemenin) çalışma şekli seçenekleri. Jaluzi: metal ya da
- * malzemesiz `[]`; ahşap manuel/redüktör/otomasyon/motor; kumaş redüktör/
- * otomasyon/motor. Stor, zebra, dikey stor: manuel, motor. Diğer tipler `[]`.
+ * Tipin çalışma şekli seçenekleri (Revize Q). Jaluzi: malzemeden bağımsız her zaman
+ * manuel/redüktör/otomasyon/motor. Stor, zebra, dikey stor: manuel, motor. Diğer tipler `[]`.
  */
 export function driveChoices(layer: { type: ProductType; options?: unknown }): readonly DriveKind[] {
   switch (layer.type) {
-    case 'jaluzi': {
-      const material = (layer.options as JaluziOptions | undefined)?.material ?? null;
-      if (material === 'wood') return ['manual', 'reducer', 'automation', 'motor'];
-      if (material === 'fabric') return ['reducer', 'automation', 'motor'];
-      return [];
-    }
+    case 'jaluzi':
+      return ['manual', 'reducer', 'automation', 'motor'];
     case 'stor':
     case 'zebra':
     case 'dikey_stor':

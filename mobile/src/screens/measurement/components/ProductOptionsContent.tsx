@@ -6,15 +6,11 @@ import { layerHasEnteredData, pliseLowerRemovedBy } from '../../../domain/layerO
 import { PAIR_PART_LABELS } from '../../../domain/product';
 import {
   driveChoices,
-  jaluziVariants,
-  needsPower,
   needsSide,
   OPTION_LABELS,
   type DikeyStorOpening,
   type DriveKind,
   type DriveOptions,
-  type JaluziMaterial,
-  type MotorPower,
   type OptionsPatch,
   type PliseKind,
   type TulGather,
@@ -39,7 +35,7 @@ const SECTION_TITLE_CLASS = 'font-sans-bold text-[12px] tracking-[0.1em] text-te
  * Seçili çipe tekrar dokunmak seçimi `null` yapar. Değişiklik ANINDA yazılır (`setLayerOptions`),
  * geri al çalışır; "Tamam" yalnız kapatır (kabuk `ProductOptionsModal`). Dokunma hedefleri en az `TOUCH.rowMin`.
  *
- * Satırlar tipe göre: jaluzi (malzeme, mm/tür, çalışma şekli, güç, yön, kurdele, zıgıl), stor (çalışma
+ * Satırlar tipe göre: jaluzi (çalışma şekli, yön, kurdele, kurdele rengi, zıgıl; malzeme ve ölçü katalogda, Revize Q), stor (çalışma
  * şekli, çıta, lazer), zebra (çalışma şekli), dikey stor (açılma, çalışma şekli, lazer), plise (tür, kasa
  * rengi), tül (toplama), fon (renk, toplama, bordür/saçak/bulyon). Seçenek kuralları `productOptions`te.
  */
@@ -73,24 +69,9 @@ type Patcher = (next: OptionsPatch) => void;
 // Tipe göre satırlar
 
 function JaluziRows({ layer, patch }: { layer: JaluziLayer; patch: Patcher }) {
-  const { material, variant, ribbon, ribbonColor, zigil } = layer.options;
-  const variants = jaluziVariants(material);
+  const { ribbon, ribbonColor, zigil } = layer.options;
   return (
     <View className="gap-4">
-      <ChipSection
-        title="Malzeme"
-        choices={(['metal', 'wood', 'fabric'] as const).map((value) => ({ value, label: OPTION_LABELS.material[value] }))}
-        selected={material}
-        onSelect={(value: JaluziMaterial | null) => patch({ material: value })}
-      />
-      {variants.length > 0 && (
-        <ChipSection
-          title={material === 'fabric' ? 'Tür' : 'Ölçü'}
-          choices={variants.map((value) => ({ value, label: value }))}
-          selected={variant}
-          onSelect={(value: string | null) => patch({ variant: value })}
-        />
-      )}
       <DriveRows layer={layer} patch={patch} />
       <SwitchRow label="Kurdele" on={ribbon} onToggle={() => patch({ ribbon: !ribbon })} />
       {ribbon && <ColorDots title="Kurdele Rengi" value={ribbonColor} onChange={(hex) => patch({ ribbonColor: hex })} />}
@@ -145,7 +126,7 @@ function DikeyStorRows({ layer, patch }: { layer: DikeyStorLayer; patch: Patcher
   );
 }
 
-/** Çalışma şekli → güç → yön: üst seçim yapılınca alt satır belirir (kural `driveChoices` / `needsPower` / `needsSide`). */
+/** Çalışma şekli → yön: üst seçim yapılınca alt satır belirir (kural `driveChoices` / `needsSide`); motor gücü seçilmez (Revize Q), eski kayıttaki değer saklı kalır. */
 function DriveRows({ layer, patch }: { layer: JaluziLayer | StorLayer | ZebraLayer | DikeyStorLayer; patch: Patcher }) {
   const drive: DriveOptions = layer.options.drive;
   const choices = driveChoices(layer);
@@ -158,14 +139,6 @@ function DriveRows({ layer, patch }: { layer: JaluziLayer | StorLayer | ZebraLay
           choices={choices.map((value) => ({ value, label: OPTION_LABELS.drive[value] }))}
           selected={drive.kind}
           onSelect={(value: DriveKind | null) => setDrive({ kind: value })}
-        />
-      )}
-      {needsPower(drive.kind) && (
-        <ChipSection
-          title="Motor Gücü"
-          choices={(['rechargeable', 'electric'] as const).map((value) => ({ value, label: OPTION_LABELS.power[value] }))}
-          selected={drive.power}
-          onSelect={(value: MotorPower | null) => setDrive({ power: value })}
         />
       )}
       {needsSide(drive.kind) && (

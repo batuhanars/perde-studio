@@ -14,6 +14,7 @@ import {
   serializeProductOptions,
   type JaluziOptions,
 } from './productOptions';
+import { syncDriveAddon } from './layerAddons';
 import { canHaveChain, createFon, createGuneslik, createMechanical, createRustik, createTul, createWallpaper, effectiveChainSide } from './product';
 import type { JaluziLayer, MechanicalLayer, PliseLayer, StorLayer } from './types';
 
@@ -31,11 +32,10 @@ describe('kural tablosu', () => {
     expect(jaluziVariants(null)).toEqual([]);
   });
 
-  it('çalışma şekli seçenekleri: metal/seçimsiz jaluzi yok, ahşap dört, kumaş üç; stor/zebra/dikey stor manuel + motor', () => {
-    expect(driveChoices(jaluzi({ material: null }))).toEqual([]);
-    expect(driveChoices(jaluzi({ material: 'metal' }))).toEqual([]);
-    expect(driveChoices(jaluzi({ material: 'wood' }))).toEqual(['manual', 'reducer', 'automation', 'motor']);
-    expect(driveChoices(jaluzi({ material: 'fabric' }))).toEqual(['reducer', 'automation', 'motor']);
+  it('çalışma şekli seçenekleri (Revize Q): jaluzi malzemeden bağımsız dört; stor/zebra/dikey stor manuel + motor', () => {
+    for (const material of [null, 'metal', 'wood', 'fabric'] as const) {
+      expect(driveChoices(jaluzi({ material }))).toEqual(['manual', 'reducer', 'automation', 'motor']);
+    }
     for (const type of ['stor', 'zebra', 'dikey_stor'] as const) expect(driveChoices(createMechanical(type))).toEqual(['manual', 'motor']);
     for (const layer of [createTul(), createFon('left'), createGuneslik(), createRustik(), createWallpaper(), createMechanical('plise'), createMechanical('tul_stor')]) {
       expect(driveChoices(layer)).toEqual([]);
@@ -61,7 +61,13 @@ describe('normalizeOptions', () => {
     const base = defaultOptions('jaluzi');
     const wood = { ...base, material: 'wood' as const, variant: '65 mm', drive: { kind: 'motor' as const, power: 'electric' as const, side: 'left' as const } };
     expect(normalizeOptions('jaluzi', wood)).toEqual(wood);
-    expect(normalizeOptions('jaluzi', { ...wood, material: 'metal' })).toMatchObject({ variant: null, drive: { kind: null, power: null, side: null } });
+    // Revize Q: metalde de çalışma şekli korunur; uymayan tür yine temizlenir.
+    expect(normalizeOptions('jaluzi', { ...wood, material: 'metal' })).toMatchObject({ variant: null, drive: { kind: 'motor', power: 'electric', side: 'left' } });
+    // Eski kayıt: ahşap + 25 mm okunur, korunur.
+    const legacy = { ...base, material: 'wood' as const, variant: '25 mm' };
+    expect(normalizeOptions('jaluzi', legacy)).toEqual(legacy);
+    expect(parseProductOptions('jaluzi', serializeProductOptions('jaluzi', legacy))).toMatchObject({ material: 'wood', variant: '25 mm' });
+    expect(optionsSummary(jaluzi(legacy))).toContain('25 mm');
     expect(normalizeOptions('jaluzi', { ...wood, material: 'fabric' })).toMatchObject({ variant: null, drive: { kind: 'motor', power: 'electric', side: 'left' } });
     expect(normalizeOptions('jaluzi', { ...wood, drive: { kind: 'manual', power: 'electric', side: 'left' } })).toMatchObject({ drive: { kind: 'manual', power: null, side: null } });
     expect(normalizeOptions('jaluzi', { ...wood, drive: { kind: 'reducer', power: 'electric', side: 'left' } })).toMatchObject({ drive: { kind: 'reducer', power: null, side: 'left' } });
@@ -134,8 +140,8 @@ describe('saklama: JSON gidiş-dönüşü, bozuk veri', () => {
     expect(parseProductOptions('stor', '{"slatCount":4.5}')).toEqual(defaultOptions('stor'));
     // Kısmen geçerli veri geçerli kısmını korur.
     expect(parseProductOptions('stor', '{"slatCount":12,"drive":{"kind":"motor","power":"???"}}')).toMatchObject({ slatCount: 12, drive: { kind: 'motor', power: null } });
-    // Okunurken tutarsız alt seçim temizlenir: metalde çalışma şekli olmaz.
-    expect(parseProductOptions('jaluzi', '{"material":"metal","variant":"65 mm","drive":{"kind":"motor"}}')).toMatchObject({ material: 'metal', variant: null, drive: { kind: null } });
+    // Okunurken uymayan tür temizlenir; çalışma şekli malzemeden bağımsız korunur (Revize Q).
+    expect(parseProductOptions('jaluzi', '{"material":"metal","variant":"65 mm","drive":{"kind":"motor"}}')).toMatchObject({ material: 'metal', variant: null, drive: { kind: 'motor' } });
   });
 });
 
@@ -201,6 +207,19 @@ describe('optionsSummary', () => {
     expect(driveAddonName({ kind: 'motor', power: null, side: null })).toBe('Motor');
     expect(driveAddonName({ kind: 'reducer', power: null, side: 'left' })).toBeNull();
     expect(driveAddonName({ kind: 'manual', power: null, side: null })).toBeNull();
+  });
+
+  it('Revize Q: malzemesiz jaluzide motor güçsüz ek kalem "Motor" açar; yön seçilebilir; eski güç özette basılır', () => {
+    const before = jaluzi({});
+    const after = { ...before, options: { ...before.options, drive: { kind: 'motor' as const, power: null, side: 'left' as const } } };
+    const synced = syncDriveAddon(before, after);
+    expect(synced.addons).toHaveLength(1);
+    expect(synced.addons[0]).toMatchObject({ name: 'Motor', source: 'drive', unitPrice: null });
+    expect(needsSide('motor')).toBe(true);
+    expect(optionsSummary(after)).toBe('Motor · Sol');
+    const legacy = jaluzi({ material: 'wood', variant: '25 mm', drive: { kind: 'motor', power: 'rechargeable', side: null } });
+    expect(optionsSummary(legacy)).toBe('Ahşap · 25 mm · Motor · Şarjlı');
+    expect(normalizeOptions('jaluzi', legacy.options)).toEqual(legacy.options);
   });
 });
 
