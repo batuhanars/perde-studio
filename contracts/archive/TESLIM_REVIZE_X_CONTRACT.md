@@ -27,3 +27,8 @@ Yeniden üretim (PM, emülatör, üç tuşlu navigasyon): müşteri detayında 9
 2. Müşteri listesi, Arşiv, Katalog tablosu, Türler, Ayarlar: tablo çubuğa bitişik değil.
 3. Özet ve Sözleşme: kaydırma ve dip aynı.
 4. Rail dibe uzanıyor, rozet yerinde.
+
+## 5. PM sonucu (2026-11-04, emülatör, release APK, kod 8 / 1.0.7)
+Görüldü: üç tuşlu (56 dp) ve hareketli navigasyonda müşteri detayında 9 siparişle kaydırma sonu: son satır tam, altında boşluk. Katalog Mekanik tablosu, Özet dibi: çubuğa bitişik değil, rail dibe uzanıyor. Özette "Ahsap 25 mm · 2,00 m² × 900" görüldü (Revize V açığı kapandı).
+Bakılmadı: Arşiv, müşteri listesi ve Sözleşme'nin dibi (uzun veri yok; aynı kapsayıcı veya aynı kod). Dar ekran kolu.
+Ek ölçüm: Play sürüm 4'ün şeması v12. v12 satırlı DB'den v19'a geçici jest zinciri: satır sayıları aynı, FK temiz, `loadAll` çalışıyor. Cihazda v12'den geçiş yapılmadı; imzalı eski sözleşme bu zincirde yoktu.
