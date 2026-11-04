@@ -292,7 +292,7 @@ export function layerTotal(layer: Pick<ProductLayer, 'pricing' | 'addons'>): num
 
 /**
  * Katmanın "fiyatı eksik" satır sayısı (L6): kendi satırı ve her ek kalemi için tutarı `null` olan satır başına
- * bir. Birim fiyatı boş motor kalemi (`source: 'drive'`) de sayılır.
+ * bir. Birim fiyatı boş motor (`source: 'drive'`) ve süs (`source: 'option'`) kalemi de sayılır.
  */
 export function layerMissingPriceCount(layer: Pick<ProductLayer, 'pricing' | 'addons'>): number {
   return (lineTotal(layer.pricing) === null ? 1 : 0) + layer.addons.filter((addon) => addonTotal(addon) === null).length;

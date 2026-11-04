@@ -448,6 +448,25 @@ export function driveAddonName(drive: DriveOptions): string | null {
 }
 
 /**
+ * Süs seçeneklerinin ek kalem adları (Revize V3): fon Bordür, Saçak, Bulyon; jaluzi Kurdele. Seçenek açılınca bu
+ * adla `source: 'option'` ek kalem kendiliğinden açılır (`syncOptionAddons`). Sıra özet metnindeki sıradır.
+ */
+export const DECORATION_ADDON_NAMES = { border: 'Bordür', fringe: 'Saçak', pompom: 'Bulyon', ribbon: 'Kurdele' } as const;
+
+/** Katmanda şu an AÇIK olan süs seçeneklerinin ek kalem adları; süs seçeneği olmayan tipte boş. */
+export function layerDecorationNames(layer: ProductLayer): string[] {
+  const names: string[] = [];
+  if (layer.type === 'fon') {
+    if (layer.options.border !== null) names.push(DECORATION_ADDON_NAMES.border);
+    if (layer.options.fringe !== null) names.push(DECORATION_ADDON_NAMES.fringe);
+    if (layer.options.pompom !== null) names.push(DECORATION_ADDON_NAMES.pompom);
+  } else if (layer.type === 'jaluzi' && layer.options.ribbon) {
+    names.push(DECORATION_ADDON_NAMES.ribbon);
+  }
+  return names;
+}
+
+/**
  * Seçeneklerin tek satırlık özeti: "Ahşap · 25 mm · Motor · Şarjlı · Sağ · Kurdele · Zıgıl". Hiç seçim yoksa
  * (ya da tipin seçeneği yoksa) `null`. Belge ve özet ekranı aynı metni basar; arama dizinine girmez.
  */

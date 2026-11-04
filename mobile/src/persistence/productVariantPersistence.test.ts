@@ -203,4 +203,39 @@ describe('perde türü kalıcılığı (V2)', () => {
     expect(legacyHtml).toContain('Taç – Picasso – Beyaz');
     expect(legacyHtml).not.toContain('undefined');
   });
+
+  it('süs ek kalemi (source option) kaydedilir, yüklenir; kapanınca tombstone olur', () => {
+    const db = openFile('live.db');
+    migrate(db);
+    startOn(db);
+    const customerId = cs().addCustomer({ name: 'Ayşe', phone: '1', address: 'x' })!;
+    ms().createOrder(customerId);
+    ms().addRoom();
+    ms().addWindow(BOX);
+    const windowId = ms().rooms[0].windows[0].id;
+    ms().addMechanical(windowId, 'jaluzi');
+    const layerId = ms().rooms[0].windows[0].productLayers[0].id;
+    ms().setLayerOptions(windowId, layerId, { ribbon: true });
+
+    const addon = ms().rooms[0].windows[0].productLayers[0].addons[0];
+    expect(addon).toMatchObject({ name: 'Kurdele', source: 'option' });
+    expect(db.all<Record<string, SqlValue>>('SELECT * FROM layer_addons WHERE id = ?', [addon.id])[0]).toMatchObject({
+      source: 'option',
+      name: 'Kurdele',
+      quantity: 1,
+      unit_price: null,
+      deleted: 0,
+    });
+
+    const ordersBefore = ms().orders;
+    resetPersistenceForTests();
+    resetStores();
+    startOn(db);
+    expect(ms().orders).toStrictEqual(ordersBefore);
+
+    ms().selectOrder(ms().orders[0].id);
+    ms().setLayerOptions(windowId, layerId, { ribbon: false });
+    expect(db.all<Record<string, SqlValue>>('SELECT deleted FROM layer_addons WHERE id = ?', [addon.id])[0].deleted).toBe(1);
+    expect(loadAll(db).orders[0].rooms[0].windows[0].productLayers[0].addons).toEqual([]);
+  });
 });

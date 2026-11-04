@@ -1,5 +1,5 @@
 import { newId } from '../lib/id';
-import { driveAddonName, layerDrive } from './productOptions';
+import { driveAddonName, layerDecorationNames, layerDrive } from './productOptions';
 import type { LayerAddon, LayerAddonInput, ProductLayer } from './types';
 
 /**
@@ -70,4 +70,31 @@ export function syncDriveAddon(before: ProductLayer, after: ProductLayer): Produ
   }
   if (existing.name === name) return after;
   return { ...after, addons: after.addons.map((addon) => (addon.id === existing.id ? { ...addon, name } : addon)) } as ProductLayer;
+}
+
+/**
+ * Süs ek kalemleri (Teslim Revize V3): fonda Bordür, Saçak, Bulyon, jaluzide Kurdele seçeneği KAPALIDAN AÇIĞA geçince
+ * katmanda o adla `source: 'option'` kalem açılır (birim `adet`, miktar 1, birim fiyat boş: elle fiyatlanır, kural 4);
+ * AÇIKTAN KAPALIYA geçince o `option` kalem silinir. Elle eklenen (`manual`) ve motor (`drive`) kalemlere dokunulmaz.
+ *
+ * Yalnız geçişe bakar (`syncDriveAddon` deseni): seçenek zaten açıkken yapılan ilgisiz değişiklik (sol/sağ yön,
+ * başka seçenek) kalemi ne yeniden açar ne ikinci kez ekler, ustanın sildiği kalem geri gelmez; eski siparişte
+ * zaten açık olan seçenek için geriye dönük kalem açılmaz. Aynı adlı `option` kalem varsa ikinci kez eklenmez.
+ */
+export function syncOptionAddons(before: ProductLayer, after: ProductLayer): ProductLayer {
+  const was = new Set(layerDecorationNames(before));
+  const now = layerDecorationNames(after);
+  const nowSet = new Set(now);
+
+  let addons = after.addons;
+  const removed = [...was].filter((name) => !nowSet.has(name));
+  if (removed.length > 0) {
+    addons = addons.filter((addon) => !(addon.source === 'option' && removed.includes(addon.name)));
+  }
+  for (const name of now) {
+    if (was.has(name) || addons.some((addon) => addon.source === 'option' && addon.name === name)) continue;
+    const created: LayerAddon = { id: newId(), name, unit: 'adet', quantity: 1, unitPrice: null, source: 'option' };
+    addons = [...addons, created];
+  }
+  return addons === after.addons ? after : ({ ...after, addons } as ProductLayer);
 }

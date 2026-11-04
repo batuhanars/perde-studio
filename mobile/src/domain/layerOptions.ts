@@ -1,5 +1,5 @@
 import { newId } from '../lib/id';
-import { syncDriveAddon } from './layerAddons';
+import { syncDriveAddon, syncOptionAddons } from './layerAddons';
 import { createMechanical, isPaired, pairedLayer } from './product';
 import {
   hasOptions,
@@ -78,8 +78,9 @@ export function applyOptionsPatch(layers: readonly ProductLayer[], layerId: stri
 
   if (sameOptions(type, current, next)) return layers as ProductLayer[];
   const result = layers.slice();
-  // Motor/otomasyon seçimi ek kalem satırı kurar, başka çalışma şekli onu siler (L6/3).
-  result[index] = syncDriveAddon(layer, { ...layer, options: next } as ProductLayer);
+  // Motor/otomasyon seçimi ek kalem satırı kurar, başka çalışma şekli onu siler (L6/3). Süs seçenekleri
+  // (Bordür, Saçak, Bulyon, Kurdele) açılınca/kapanınca kendi kalemini açar/siler (Revize V3).
+  result[index] = syncOptionAddons(layer, syncDriveAddon(layer, { ...layer, options: next } as ProductLayer));
   return result;
 }
 
