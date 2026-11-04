@@ -53,3 +53,8 @@ Kaynak: sahibi, 2026-11-04: "tül satırının rengi sarı, bu rengi eksik ölç
 4. Önizlemeden Paylaş ve Yazdır sistem penceresini açıyor, dosya adı doğru; geri dönünce önizleme duruyor.
 5. İmzalı sözleşmede Önizle; imzasızda yok.
 6. Geri tuşu önizlemeyi kapatıyor, uygulama çıkmıyor.
+
+## 6. PM sonucu (2026-11-04, emülatör, release APK, kod 7 / 1.0.6)
+Görüldü: özette tül gül, eksik ölçü kehribar; teklif, föy, imzalı sözleşme önizlemesi doğru belgeyi gösteriyor; kaydırma; çift dokunuşla yakınlaştırma, yazı net; önizlemeden Paylaş ve Yazdır sistem penceresini açıyor, dönünce önizleme duruyor; imzasız sözleşmede Önizle yok; geri tuşu önizlemeyi kapatıyor.
+Görülmedi: iki parmak hareketi (emülatörde adb ile çoklu dokunuş üretilemedi, `sendevent` izni yok; kütüphanenin aynı yakınlaştırma yolu çift dokunuşla çalıştı). Ölçü panelinde ve PDF'te tül rengi ayrıca bakılmadı, aynı token. Paylaş/Yazdır penceresinde dosya adı bu turda okunmadı, kod değişmedi.
+Test verisi: Ornek Musteri #8 kilitli ve test imzalı.
