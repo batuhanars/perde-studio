@@ -20,7 +20,7 @@ import type {
 
 /** Fiyat alanları boş doğan katman: kumaş yok, miktar yok, otomatik mod (Fiyat contract §4a). */
 export function emptyPricing(): Pricing {
-  return { fabricId: null, pleatTypeId: null, quantity: null, quantityManual: false, unitPrice: null };
+  return { fabricId: null, variantId: null, pleatTypeId: null, quantity: null, quantityManual: false, unitPrice: null };
 }
 
 /**

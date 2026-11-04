@@ -34,7 +34,7 @@ let opened: Db[];
 
 function resetStores() {
   useCustomerStore.setState({ customers: [] });
-  useCatalogStore.setState({ fabrics: [], pleatTypes: [], contractClauses: [], settings: defaultShopSettings() });
+  useCatalogStore.setState({ fabrics: [], pleatTypes: [], productVariants: [], contractClauses: [], settings: defaultShopSettings() });
   useBackupStore.setState({ lastBackupAt: null });
   useMeasurementStore.setState({
     orders: [],
@@ -169,7 +169,7 @@ describe('katman fiyatı gidiş-dönüşü', () => {
         },
       ],
       fabrics: [],
-      pleatTypes: [], contractClauses: [],
+      pleatTypes: [], productVariants: [], contractClauses: [],
       settings: defaultShopSettings(),
     };
 
@@ -205,7 +205,7 @@ describe('katalog yazımı', () => {
       orders: [],
       fabrics,
       pleatTypes: [{ id: 'pl1', sortIndex: 0, name: "3'lü", ratio: 3, archivedAt: null }],
-      contractClauses: [],
+      productVariants: [], contractClauses: [],
       settings: { ...defaultShopSettings(), fabricAllowanceCm: 0 },
     };
     createPersister(db, undefined, () => T0).flush(state);
@@ -215,12 +215,12 @@ describe('katalog yazımı', () => {
   });
 
   it('diffCatalog: referanslar aynıysa boş; ayar tek satırdır (aynı id\'ye upsert)', () => {
-    const base = { fabrics: [], pleatTypes: [], contractClauses: [], settings: defaultShopSettings() };
+    const base = { fabrics: [], pleatTypes: [], productVariants: [], contractClauses: [], settings: defaultShopSettings() };
     expect(diffCatalog(base, base)).toEqual([]);
 
     const ops = diffCatalog(base, { ...base, settings: { ...defaultShopSettings(), fabricAllowanceCm: 20 } });
     expect(ops).toEqual([
-      { kind: 'upsert', table: 'shop_settings', row: { id: 'shop', fabric_allowance_cm: 20, shop_name: null, shop_address: null, shop_phone: null, shop_logo: null, shop_tax_office: null, shop_tax_number: null } },
+      { kind: 'upsert', table: 'shop_settings', row: { id: 'shop', fabric_allowance_cm: 20, shop_name: null, shop_address: null, shop_phone: null, shop_logo: null, shop_tax_office: null, shop_tax_number: null, min_plise_m2: null, min_mechanical_m2: null, quantity_round_step: null } },
     ]);
   });
 
@@ -245,7 +245,7 @@ describe('katalog yazımı', () => {
       type: 'tul', included: true, addons: [], options: { gather: null },
       width: null,
       height: null,
-      pricing: { ...emptyPricing(), fabricId: 'f1', pleatTypeId: 'pl1', unitPrice: 670 },
+      pricing: { ...emptyPricing(), fabricId: 'f1', variantId: null, pleatTypeId: 'pl1', unitPrice: 670 },
       note: null,
     };
     const win: Window = {
@@ -284,7 +284,7 @@ describe('katalog yazımı', () => {
       ],
       fabrics: [fabric],
       pleatTypes: [{ id: 'pl1', sortIndex: 0, name: "3'lü", ratio: 3, archivedAt: null }],
-      contractClauses: [],
+      productVariants: [], contractClauses: [],
       settings: defaultShopSettings(),
     };
 
@@ -456,6 +456,9 @@ describe('firma bilgisi (PDF Belge D1)', () => {
       shopLogo: null,
       shopTaxOffice: null,
       shopTaxNumber: null,
+      minPliseM2: null,
+      minMechanicalM2: null,
+      quantityRoundStep: null,
     });
     const row = getAppDb().all<Record<string, unknown>>('SELECT * FROM shop_settings')[0];
     expect(row.shop_name).toBe('Yıldırım Perde');
@@ -496,6 +499,9 @@ describe('firma bilgisi (PDF Belge D1)', () => {
       shopLogo: null,
       shopTaxOffice: null,
       shopTaxNumber: null,
+      minPliseM2: null,
+      minMechanicalM2: null,
+      quantityRoundStep: null,
     });
   });
 
@@ -518,7 +524,7 @@ describe('firma bilgisi (PDF Belge D1)', () => {
     restoreFromFile(live, path.join(tmpDir, 'v5.db'), T0);
     reloadFromDb();
 
-    expect(cat().settings).toStrictEqual({ fabricAllowanceCm: 20, shopName: null, shopAddress: null, shopPhone: null, shopLogo: null, shopTaxOffice: null, shopTaxNumber: null });
+    expect(cat().settings).toStrictEqual({ fabricAllowanceCm: 20, shopName: null, shopAddress: null, shopPhone: null, shopLogo: null, shopTaxOffice: null, shopTaxNumber: null, minPliseM2: null, minMechanicalM2: null, quantityRoundStep: null });
   });
 });
 

@@ -19,6 +19,7 @@ const EMPTY_STATE: PersistedState = {
   orders: [],
   fabrics: [],
   pleatTypes: [],
+  productVariants: [],
   contractClauses: [],
   settings: defaultShopSettings(),
 };
@@ -47,6 +48,7 @@ export function createPersister(
         state.customers === lastPersisted.customers &&
         state.fabrics === lastPersisted.fabrics &&
         state.pleatTypes === lastPersisted.pleatTypes &&
+        state.productVariants === lastPersisted.productVariants &&
         state.contractClauses === lastPersisted.contractClauses &&
         state.settings === lastPersisted.settings
       ) {

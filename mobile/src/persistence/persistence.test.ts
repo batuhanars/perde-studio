@@ -15,7 +15,7 @@ const T0 = '2026-10-09T10:00:00.000Z';
 const T1 = '2026-10-09T11:00:00.000Z';
 
 /** Katalog referansları sabit: `persister` referans eşitliğiyle "değişmedi" der. */
-const CATALOG = { fabrics: [], pleatTypes: [], contractClauses: [], settings: defaultShopSettings() };
+const CATALOG = { fabrics: [], pleatTypes: [], productVariants: [], contractClauses: [], settings: defaultShopSettings() };
 
 function freshDb(): Db {
   const db = openNodeDb();

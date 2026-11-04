@@ -8,7 +8,7 @@ const T1 = '2026-10-10T09:00:00.000Z';
 const cat = () => useCatalogStore.getState();
 
 beforeEach(() => {
-  useCatalogStore.setState({ fabrics: [], pleatTypes: [], contractClauses: [], settings: defaultShopSettings() });
+  useCatalogStore.setState({ fabrics: [], pleatTypes: [], productVariants: [], contractClauses: [], settings: defaultShopSettings() });
 });
 
 const GOLD = { category: 'fabric' as const, brand: 'Taç', model: 'Gold', color: 'V2', unit: 'mt' as const, unitPrice: 670 };
@@ -136,7 +136,7 @@ describe('kumaş payı (F10)', () => {
     cat().setShopInfo({ name: 'B', address: '', phone: '' });
     expect(cat().settings).toMatchObject({ shopName: 'B', shopTaxOffice: 'Osmangazi', shopTaxNumber: '0123456789' });
     cat().setShopInfo({ name: 'B', address: '', phone: '', taxOffice: '', taxNumber: '  ' });
-    expect(cat().settings).toMatchObject({ shopTaxOffice: null, shopTaxNumber: null });
+    expect(cat().settings).toMatchObject({ shopTaxOffice: null, shopTaxNumber: null, minPliseM2: null, minMechanicalM2: null, quantityRoundStep: null });
   });
 
   it('aynı değer yeni referans üretmez (gereksiz yazım yok)', () => {
@@ -171,7 +171,7 @@ describe('firma bilgisi (PDF Belge B-a)', () => {
     cat().setShopInfo({ name: 'A', address: 'B', phone: 'C' });
     expect(cat().settings.fabricAllowanceCm).toBe(20);
     cat().setFabricAllowance(25);
-    expect(cat().settings).toEqual({ fabricAllowanceCm: 25, shopName: 'A', shopAddress: 'B', shopPhone: 'C', shopLogo: null, shopTaxOffice: null, shopTaxNumber: null });
+    expect(cat().settings).toEqual({ fabricAllowanceCm: 25, shopName: 'A', shopAddress: 'B', shopPhone: 'C', shopLogo: null, shopTaxOffice: null, shopTaxNumber: null, minPliseM2: null, minMechanicalM2: null, quantityRoundStep: null });
   });
 
   it('vergi bilgisi kırpılır, boş null; verilmezse dokunulmaz (P1)', () => {
@@ -180,7 +180,7 @@ describe('firma bilgisi (PDF Belge B-a)', () => {
     cat().setShopInfo({ name: 'B', address: '', phone: '' });
     expect(cat().settings).toMatchObject({ shopName: 'B', shopTaxOffice: 'Osmangazi', shopTaxNumber: '0123456789' });
     cat().setShopInfo({ name: 'B', address: '', phone: '', taxOffice: '', taxNumber: '  ' });
-    expect(cat().settings).toMatchObject({ shopTaxOffice: null, shopTaxNumber: null });
+    expect(cat().settings).toMatchObject({ shopTaxOffice: null, shopTaxNumber: null, minPliseM2: null, minMechanicalM2: null, quantityRoundStep: null });
   });
 
   it('aynı değer yeni referans üretmez (gereksiz yazım yok)', () => {
@@ -278,5 +278,37 @@ describe('sözleşme maddeleri', () => {
     cat().removeContractClause(b);
     const c = cat().addContractClause('C')!;
     expect(cat().contractClauses.find((clause) => clause.id === c)!.sortIndex).toBe(2);
+  });
+});
+
+describe('miktar kuralları (Teslim Revize V1)', () => {
+  it('boş doğar (hazır değer yok); yazılır, kaldırılır (null), sıfır ve negatif reddedilir', () => {
+    expect(cat().settings).toMatchObject({ minPliseM2: null, minMechanicalM2: null, quantityRoundStep: null });
+
+    expect(cat().setMinPliseM2(1)).toBe(true);
+    expect(cat().setMinMechanicalM2(0.8)).toBe(true);
+    expect(cat().setQuantityRoundStep(0.1)).toBe(true);
+    expect(cat().settings).toMatchObject({ minPliseM2: 1, minMechanicalM2: 0.8, quantityRoundStep: 0.1 });
+
+    // Sıfır, negatif, sonlu olmayan: reddedilir, ayar değişmez.
+    expect(cat().setMinPliseM2(0)).toBe(false);
+    expect(cat().setMinMechanicalM2(-1)).toBe(false);
+    expect(cat().setQuantityRoundStep(Number.NaN)).toBe(false);
+    expect(cat().settings).toMatchObject({ minPliseM2: 1, minMechanicalM2: 0.8, quantityRoundStep: 0.1 });
+
+    // Sil = boşalt: null, sıfır değil.
+    expect(cat().setMinPliseM2(null)).toBe(true);
+    expect(cat().settings.minPliseM2).toBeNull();
+    expect(cat().settings).toMatchObject({ minMechanicalM2: 0.8, quantityRoundStep: 0.1 });
+  });
+
+  it('aynı değer no-op (ayar nesnesi yenilenmez); diğer ayarlara dokunmaz', () => {
+    cat().setFabricAllowance(20);
+    cat().setQuantityRoundStep(0.1);
+    const before = cat().settings;
+    expect(cat().setQuantityRoundStep(0.1)).toBe(true);
+    expect(cat().settings).toBe(before);
+    cat().setMinPliseM2(1);
+    expect(cat().settings.fabricAllowanceCm).toBe(20);
   });
 });

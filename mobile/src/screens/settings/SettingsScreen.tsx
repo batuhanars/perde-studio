@@ -6,6 +6,7 @@ import { ScreenTopBar } from '../shell/ScreenTopBar';
 import { AllowanceCard } from './AllowanceCard';
 import { ContractClausesCard } from './ContractClausesCard';
 import { PleatTypesCard } from './PleatTypesCard';
+import { QuantityRulesCard } from './QuantityRulesCard';
 import { ShopInfoCard } from './ShopInfoCard';
 import { SettingsTabs } from './SettingsTabs';
 import { resolveSettingsTab, type SettingsTabId } from './settingsTabList';
@@ -31,6 +32,7 @@ export function SettingsScreen() {
         </ShopInfoCard>
         {selected === 'pleat' && <PleatTypesCard />}
         {selected === 'allowance' && <AllowanceCard />}
+        {selected === 'allowance' && <QuantityRulesCard />}
         {selected === 'contract' && <ContractClausesCard />}
       </ScrollView>
     </View>

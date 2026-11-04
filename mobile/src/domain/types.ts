@@ -49,6 +49,12 @@ export type FabricUnit = 'mt' | 'm2' | 'adet';
  */
 export interface Pricing {
   fabricId: string | null;
+  /**
+   * Seçilen perde türü (Teslim Revize V2; bu turda yalnız jaluzi). `null` = tür yok. Tür seçilince fiyatı
+   * `unitPrice`a KOPYALANIR (F5); tür sonradan değişse ya da arşivlense satır bozulmaz. Tür seçiliyken
+   * `fabricId` yalnız bilgidir, fiyatı değiştirmez.
+   */
+  variantId: string | null;
   /** Yalnız tül ve fonda anlamlı; diğerlerinde hep `null`. */
   pleatTypeId: string | null;
   /** Metre ya da m². */
@@ -104,7 +110,8 @@ export interface LayerBase {
 
 /**
  * Katmana bağlı ek kalem (L6): ad, birim, miktar × birim fiyat. `source` `drive`
- * ise motor/otomasyon seçiminin kurduğu satırdır (seçim kalkınca silinir),
+ * ise motor/otomasyon seçiminin kurduğu satırdır (seçim kalkınca silinir), `option` ise süs seçeneğinin
+ * (Bordür, Saçak, Bulyon, Kurdele; Revize V3) kurduğu satırdır (seçenek kapanınca silinir),
  * `manual` ise ustanın eklediği. Miktar/fiyat boş `null`dur.
  */
 export interface LayerAddon {
@@ -113,7 +120,7 @@ export interface LayerAddon {
   unit: QuantityUnit;
   quantity: number | null;
   unitPrice: number | null;
-  source: 'manual' | 'drive';
+  source: 'manual' | 'drive' | 'option';
 }
 
 /** Ek kalem formunun girdisi (L6): kimlik ve kaynağı store verir (elle eklenen `manual`). */

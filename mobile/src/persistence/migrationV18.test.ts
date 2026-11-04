@@ -45,7 +45,7 @@ let opened: Db[];
 
 function resetStores() {
   useCustomerStore.setState({ customers: [] });
-  useCatalogStore.setState({ fabrics: [], pleatTypes: [], contractClauses: [], settings: defaultShopSettings() });
+  useCatalogStore.setState({ fabrics: [], pleatTypes: [], productVariants: [], contractClauses: [], settings: defaultShopSettings() });
   useBackupStore.setState({ lastBackupAt: null });
   useMeasurementStore.setState({
     orders: [],
@@ -295,8 +295,8 @@ describe('migration v18 (S2)', () => {
     ];
     const liveBefore = live();
     migrate(db);
-    expect(readUserVersion(db)).toBe(18);
-    expect(CURRENT_SCHEMA_VERSION).toBe(18);
+    expect(readUserVersion(db)).toBe(19);
+    expect(CURRENT_SCHEMA_VERSION).toBe(19);
 
     expect(db.all('SELECT * FROM customers WHERE deleted = 1')[0]).toMatchObject({ name: '', phone: null, address: null });
     expect(db.all('SELECT * FROM orders WHERE deleted = 1')[0]).toMatchObject({ note: null, payment_terms: null });
@@ -314,7 +314,7 @@ describe('migration v18 (S2)', () => {
 
     const afterFirst = dump(db);
     migrate(db);
-    expect(readUserVersion(db)).toBe(18);
+    expect(readUserVersion(db)).toBe(19);
     expect(dump(db)).toBe(afterFirst);
     db.close();
   });
@@ -324,7 +324,7 @@ describe('migration v18 (S2)', () => {
     v17Db(file).close();
     const candidate = openFile('v17.db');
     expect(inspectBackup(candidate)).toMatchObject({ ok: true, customerCount: 1, orderCount: 1 });
-    expect(readUserVersion(candidate)).toBe(18);
+    expect(readUserVersion(candidate)).toBe(19);
     expect(dump(candidate)).not.toContain('Silinmis');
     expect(dump(candidate)).toContain(FAKE_ID); // canlı sözleşme
   });

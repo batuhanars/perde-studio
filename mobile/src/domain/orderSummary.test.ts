@@ -21,7 +21,7 @@ import { createRustik } from './product';
 import { formatMoney } from './pricing';
 
 function priced(quantity: number | null, unitPrice: number | null, extra: Partial<ProductLayer['pricing']> = {}) {
-  return { fabricId: null, pleatTypeId: null, quantity, quantityManual: false, unitPrice, ...extra };
+  return { fabricId: null, variantId: null, pleatTypeId: null, quantity, quantityManual: false, unitPrice, ...extra };
 }
 
 function tul(id: string, quantity: number | null, unitPrice: number | null, fabricId: string | null = null): ProductLayer {

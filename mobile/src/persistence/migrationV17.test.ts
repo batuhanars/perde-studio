@@ -80,11 +80,12 @@ describe('migration v17: katalogda serbest birim, quantity_unit CHECK (Teslim Re
 
     migrate(db);
 
-    expect(readUserVersion(db)).toBe(18);
-    expect(CURRENT_SCHEMA_VERSION).toBe(18);
+    expect(readUserVersion(db)).toBe(19);
+    expect(CURRENT_SCHEMA_VERSION).toBe(19);
     // Sütun kümesi ve sırası aynı, her satır birebir (silinmiş olanlar dahil).
-    expect(db.all<{ name: string }>('PRAGMA table_info(product_layers)').map((column) => column.name)).toEqual(columnsBefore);
-    expect(layerRows(db)).toEqual(before);
+    // `variant_id` v19'da sona eklenir (bu test tüm zinciri çalıştırır); gerisi aynı küme ve sıra, her satır birebir.
+    expect(db.all<{ name: string }>('PRAGMA table_info(product_layers)').map((column) => column.name)).toEqual([...columnsBefore, 'variant_id']);
+    expect(layerRows(db).map(({ variant_id: _variantId, ...rest }) => rest)).toEqual(before);
     expect(layerRows(db).filter((row) => row.type === 'rustik').map((row) => [row.id, row.quantity_unit])).toEqual([
       ['a-rustik-1', 'mt'],
       ['a-rustik-2', 'adet'],
@@ -163,14 +164,14 @@ describe('migration v17: katalogda serbest birim, quantity_unit CHECK (Teslim Re
     migrate(db);
     const first = layerRows(db);
     migrate(db);
-    expect(readUserVersion(db)).toBe(18);
+    expect(readUserVersion(db)).toBe(19);
     expect(layerRows(db)).toEqual(first);
   });
 
   it('boş veritabanından (v1 -> v17) kurulur', () => {
     const db = openNodeDb();
     migrate(db);
-    expect(readUserVersion(db)).toBe(18);
+    expect(readUserVersion(db)).toBe(19);
   });
 
   it('kalıcılık gidiş-dönüşü: varsayılan birim (alan yok, NULL), farklı birim (tül m², stor mt, jaluzi adet), rustik mt/adet', () => {
@@ -247,7 +248,7 @@ describe('migration v17: katalogda serbest birim, quantity_unit CHECK (Teslim Re
       insert(candidate, 'layer_addons', { id: 'ad1', layer_id: 'tul1', sort_index: 0, name: 'Ek', unit: 'mt', quantity: 1, unit_price: 5, source: 'manual', updated_at: NOW });
 
       expect(inspectBackup(candidate)).toMatchObject({ ok: true, customerCount: 1, orderCount: 1 });
-      expect(readUserVersion(candidate)).toBe(18);
+      expect(readUserVersion(candidate)).toBe(19);
       candidate.close();
 
       const live = openNodeDb();

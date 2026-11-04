@@ -52,8 +52,8 @@ describe('migration v10: orders.discount_percent', () => {
     const db = v9Db();
     migrate(db);
 
-    expect(readUserVersion(db)).toBe(18);
-    expect(CURRENT_SCHEMA_VERSION).toBe(18);
+    expect(readUserVersion(db)).toBe(19);
+    expect(CURRENT_SCHEMA_VERSION).toBe(19);
     const order = loadOrder(db);
     expect(order.discount).toBe(500);
     expect(order.discountPercent).toBeNull();
@@ -65,7 +65,7 @@ describe('migration v10: orders.discount_percent', () => {
     const db = v9Db();
     insert(db, 'app_meta', { key: 'snapshot_at', value: NOW });
     expect(inspectBackup(db)).toMatchObject({ ok: true, orderCount: 1 });
-    expect(readUserVersion(db)).toBe(18);
+    expect(readUserVersion(db)).toBe(19);
     expect(loadOrder(db)).toMatchObject({ discount: 500, discountPercent: null });
   });
 
@@ -98,7 +98,7 @@ describe('migration v10: orders.discount_percent', () => {
       orders: [order],
       fabrics: [],
       pleatTypes: [],
-      contractClauses: [],
+      productVariants: [], contractClauses: [],
       settings: defaultShopSettings(),
     });
 

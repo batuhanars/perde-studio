@@ -1,4 +1,4 @@
-import type { CatalogCategory, Fabric, PleatType, ShopSettings } from '../domain/catalog';
+import type { CatalogCategory, Fabric, PleatType, ProductVariant, ShopSettings } from '../domain/catalog';
 import { parseContractSnapshot, type OrderContract } from '../domain/contract';
 import type { ContractClause } from '../domain/contractClause';
 import { parseSignature, type Signature } from '../domain/signature';
@@ -49,6 +49,7 @@ export type TableName =
   | 'layer_addons'
   | 'fabrics'
   | 'pleat_types'
+  | 'product_variants'
   | 'contract_clauses'
   | 'shop_settings';
 
@@ -127,6 +128,8 @@ export interface ProductLayerRow {
   height: number | null;
   note: string | null;
   fabric_id: string | null;
+  /** Perde türü (v19, Revize V2); `NULL` = tür yok. */
+  variant_id: string | null;
   pleat_type_id: string | null;
   quantity: number | null;
   quantity_manual: 0 | 1;
@@ -154,7 +157,7 @@ export interface LayerAddonRow {
   unit: QuantityUnit;
   quantity: number | null;
   unit_price: number | null;
-  source: 'manual' | 'drive';
+  source: 'manual' | 'drive' | 'option';
 }
 
 /**
@@ -188,6 +191,16 @@ export interface PleatTypeRow {
   archived_at: string | null;
 }
 
+/** Perde türü (v19, Revize V2). */
+export interface ProductVariantRow {
+  id: string;
+  product_type: ProductType;
+  sort_index: number;
+  name: string;
+  unit_price: number | null;
+  archived_at: string | null;
+}
+
 /** Sözleşme kaydı (v8). `id` = sipariş kimliği; imzalar ve görüntü JSON metni. */
 export interface OrderContractRow {
   id: string;
@@ -217,6 +230,9 @@ export interface ShopSettingsRow {
   shop_logo: string | null;
   shop_tax_office: string | null;
   shop_tax_number: string | null;
+  min_plise_m2: number | null;
+  min_mechanical_m2: number | null;
+  quantity_round_step: number | null;
 }
 
 /** Tablo adından satır tipine. */
@@ -233,6 +249,7 @@ export interface TableRowMap {
   layer_addons: LayerAddonRow;
   fabrics: FabricRow;
   pleat_types: PleatTypeRow;
+  product_variants: ProductVariantRow;
   contract_clauses: ContractClauseRow;
   shop_settings: ShopSettingsRow;
 }
@@ -288,6 +305,7 @@ export const TABLE_COLUMNS: { [T in TableName]: readonly (keyof TableRowMap[T] &
     'height',
     'note',
     'fabric_id',
+    'variant_id',
     'pleat_type_id',
     'quantity',
     'quantity_manual',
@@ -315,8 +333,21 @@ export const TABLE_COLUMNS: { [T in TableName]: readonly (keyof TableRowMap[T] &
     'archived_at',
   ],
   pleat_types: ['id', 'sort_index', 'name', 'ratio', 'archived_at'],
+  product_variants: ['id', 'product_type', 'sort_index', 'name', 'unit_price', 'archived_at'],
   contract_clauses: ['id', 'sort_index', 'text', 'archived_at'],
-  shop_settings: ['id', 'fabric_allowance_cm', 'shop_name', 'shop_address', 'shop_phone', 'shop_logo', 'shop_tax_office', 'shop_tax_number'],
+  shop_settings: [
+    'id',
+    'fabric_allowance_cm',
+    'shop_name',
+    'shop_address',
+    'shop_phone',
+    'shop_logo',
+    'shop_tax_office',
+    'shop_tax_number',
+    'min_plise_m2',
+    'min_mechanical_m2',
+    'quantity_round_step',
+  ],
 };
 
 // ---------------------------------------------------------------------------
@@ -452,6 +483,7 @@ export function layerToRow(layer: ProductLayer, windowId: string, sortIndex: num
     height: layer.type === 'rustik' ? null : layer.height,
     note: layer.note,
     fabric_id: layer.pricing.fabricId,
+    variant_id: layer.pricing.variantId,
     pleat_type_id: layer.pricing.pleatTypeId,
     quantity: layer.pricing.quantity,
     quantity_manual: layer.pricing.quantityManual ? (1 as const) : (0 as const),
@@ -510,6 +542,17 @@ export function pleatTypeToRow(pleat: PleatType): PleatTypeRow {
   };
 }
 
+export function productVariantToRow(variant: ProductVariant): ProductVariantRow {
+  return {
+    id: variant.id,
+    product_type: variant.productType,
+    sort_index: variant.sortIndex,
+    name: variant.name,
+    unit_price: variant.unitPrice,
+    archived_at: variant.archivedAt,
+  };
+}
+
 export function contractClauseToRow(clause: ContractClause): ContractClauseRow {
   return { id: clause.id, sort_index: clause.sortIndex, text: clause.text, archived_at: clause.archivedAt };
 }
@@ -525,6 +568,9 @@ export function settingsToRow(settings: ShopSettings): ShopSettingsRow {
     shop_logo: settings.shopLogo,
     shop_tax_office: settings.shopTaxOffice,
     shop_tax_number: settings.shopTaxNumber,
+    min_plise_m2: settings.minPliseM2,
+    min_mechanical_m2: settings.minMechanicalM2,
+    quantity_round_step: settings.quantityRoundStep,
   };
 }
 
@@ -597,6 +643,17 @@ export function rowToPleatType(row: PleatTypeRow): PleatType {
   return { id: row.id, sortIndex: row.sort_index, name: row.name, ratio: row.ratio, archivedAt: row.archived_at };
 }
 
+export function rowToProductVariant(row: ProductVariantRow): ProductVariant {
+  return {
+    id: row.id,
+    productType: row.product_type,
+    sortIndex: row.sort_index,
+    name: row.name,
+    unitPrice: row.unit_price,
+    archivedAt: row.archived_at,
+  };
+}
+
 export function rowToContractClause(row: ContractClauseRow): ContractClause {
   return { id: row.id, sortIndex: row.sort_index, text: row.text, archivedAt: row.archived_at };
 }
@@ -610,6 +667,9 @@ export function rowToSettings(row: ShopSettingsRow): ShopSettings {
     shopLogo: row.shop_logo,
     shopTaxOffice: row.shop_tax_office,
     shopTaxNumber: row.shop_tax_number,
+    minPliseM2: row.min_plise_m2,
+    minMechanicalM2: row.min_mechanical_m2,
+    quantityRoundStep: row.quantity_round_step,
   };
 }
 
@@ -632,6 +692,7 @@ export function rowToLayer(
   const included = row.included === 1;
   const pricing: Pricing = {
     fabricId: row.fabric_id,
+    variantId: row.variant_id,
     pleatTypeId: row.pleat_type_id,
     quantity: row.quantity,
     quantityManual: row.quantity_manual === 1,

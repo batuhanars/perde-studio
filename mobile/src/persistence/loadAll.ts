@@ -1,4 +1,4 @@
-import { defaultShopSettings, type Fabric, type PleatType, type ShopSettings } from '../domain/catalog';
+import { defaultShopSettings, type Fabric, type PleatType, type ProductVariant, type ShopSettings } from '../domain/catalog';
 import type { ContractClause } from '../domain/contractClause';
 import type { Customer } from '../domain/customer';
 import type { Order } from '../domain/order';
@@ -13,6 +13,7 @@ import {
   rowToAddon,
   rowToOrderContract,
   rowToPleatType,
+  rowToProductVariant,
   rowToRoom,
   rowToSegment,
   rowToSettings,
@@ -28,6 +29,8 @@ export interface PersistedState {
   /** Katalog (Fiyat contract §4c); arşivliler dahil. */
   fabrics: Fabric[];
   pleatTypes: PleatType[];
+  /** Perde türleri (Revize V2); arşivliler dahil. */
+  productVariants: ProductVariant[];
   /** Sözleşme maddeleri (Sözleşme + İmza S-c); arşivliler dahil. */
   contractClauses: ContractClause[];
   /** Satır yoksa varsayılan (pay `null`). */
@@ -147,11 +150,12 @@ export function loadAll(db: Db): PersistedState {
 
   const fabrics = selectLive(db, 'fabrics').map(rowToFabric);
   const pleatTypes = selectLive(db, 'pleat_types').map(rowToPleatType);
+  const productVariants = selectLive(db, 'product_variants').map(rowToProductVariant);
   const contractClauses = selectLive(db, 'contract_clauses').map(rowToContractClause);
   const settingsRow = selectLive(db, 'shop_settings')[0];
   const settings = settingsRow === undefined ? defaultShopSettings() : rowToSettings(settingsRow);
 
-  return { customers, orders, fabrics, pleatTypes, contractClauses, settings };
+  return { customers, orders, fabrics, pleatTypes, productVariants, contractClauses, settings };
 }
 
 /**

@@ -115,6 +115,28 @@ export interface ShopSettings {
   /** Vergi dairesi / vergi no (Teslim Revize P1): yalnız sözleşmede basılır; boş = `null`. Vergi no metin saklanır. */
   shopTaxOffice: string | null;
   shopTaxNumber: string | null;
+  /**
+   * Miktar kuralları (Teslim Revize V1): perdecinin ayarı, hazır değer yok. `null` = kural yok; girilirse `> 0`.
+   * Plise ve diğer mekanikler için en az m²; yuvarlama adımı (ör. 0,10) metre ve m² önerisini yukarı yuvarlar.
+   */
+  minPliseM2: number | null;
+  minMechanicalM2: number | null;
+  quantityRoundStep: number | null;
+}
+
+/**
+ * Perde türü (Teslim Revize V2): bir ürün tipinin ad + birim fiyat listesi ("Metal 16 mm", "Ahşap 25 mm").
+ * Bu turda yalnız `jaluzi` için kullanılır, ama `productType` model olarak açık. Silme yok, arşiv var (pile
+ * türü deseni): arşivli tür seçicide görünmez, kullanan satır adını göstermeye devam eder. Fiyat `null` olabilir.
+ */
+export interface ProductVariant {
+  id: string;
+  productType: ProductType;
+  sortIndex: number;
+  name: string;
+  /** TL / m². */
+  unitPrice: number | null;
+  archivedAt: string | null;
 }
 
 const LOGO_DATA_URI_PREFIX = 'data:image/png;base64,';
@@ -131,7 +153,18 @@ export function isLogoDataUri(value: string | null): value is string {
 export const SHOP_SETTINGS_ID = 'shop';
 
 export function defaultShopSettings(): ShopSettings {
-  return { fabricAllowanceCm: null, shopName: null, shopAddress: null, shopPhone: null, shopLogo: null, shopTaxOffice: null, shopTaxNumber: null };
+  return {
+    fabricAllowanceCm: null,
+    shopName: null,
+    shopAddress: null,
+    shopPhone: null,
+    shopLogo: null,
+    shopTaxOffice: null,
+    shopTaxNumber: null,
+    minPliseM2: null,
+    minMechanicalM2: null,
+    quantityRoundStep: null,
+  };
 }
 
 /**

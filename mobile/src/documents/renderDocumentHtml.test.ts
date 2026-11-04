@@ -30,6 +30,9 @@ const shop: ShopSettings = {
   shopLogo: null,
   shopTaxOffice: null,
   shopTaxNumber: null,
+  minPliseM2: null,
+  minMechanicalM2: null,
+  quantityRoundStep: null,
 };
 
 const layer: ProductLayer = {
@@ -37,7 +40,7 @@ const layer: ProductLayer = {
   type: 'tul', included: true, addons: [], options: { gather: null },
   width: null,
   height: null,
-  pricing: { fabricId: 'f1', pleatTypeId: null, quantity: 3, quantityManual: true, unitPrice: 6709 },
+  pricing: { fabricId: 'f1', variantId: null, pleatTypeId: null, quantity: 3, quantityManual: true, unitPrice: 6709 },
   note: null,
 };
 

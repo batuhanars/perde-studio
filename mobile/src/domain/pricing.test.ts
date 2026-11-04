@@ -247,7 +247,7 @@ describe('formatMoneyAmount ve formatQuantityNumber', () => {
 });
 
 describe('ürün satırı ve pencere özet metinleri (§5e)', () => {
-  const full = { fabricId: 'f', pleatTypeId: 'p', quantity: 9.71, quantityManual: false, unitPrice: 670 };
+  const full = { fabricId: 'f', variantId: null, pleatTypeId: 'p', quantity: 9.71, quantityManual: false, unitPrice: 670 };
 
   it('satır: pile adı başta, miktar × fiyat = tutar', () => {
     expect(pricingAmountLine(full, 'mt', "3'lü")).toBe("3'lü · 9,71 mt × 670 = 6.505,70 TL");

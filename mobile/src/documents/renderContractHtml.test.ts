@@ -13,14 +13,14 @@ import { buildOrderDocument, type OrderDocumentInput } from '../domain/document'
 import { documentBodyHtml, renderDocumentHtml } from './renderDocumentHtml';
 import { renderContractHtml } from './renderContractHtml';
 
-const shop: ShopSettings = { fabricAllowanceCm: null, shopName: 'Yıldırım Perde', shopAddress: 'Bursa', shopPhone: '0224', shopLogo: null, shopTaxOffice: null, shopTaxNumber: null };
+const shop: ShopSettings = { fabricAllowanceCm: null, shopName: 'Yıldırım Perde', shopAddress: 'Bursa', shopPhone: '0224', shopLogo: null, shopTaxOffice: null, shopTaxNumber: null, minPliseM2: null, minMechanicalM2: null, quantityRoundStep: null };
 
 const layer: ProductLayer = {
   id: 'l1',
   type: 'tul', included: true, addons: [], options: { gather: null },
   width: null,
   height: null,
-  pricing: { fabricId: null, pleatTypeId: null, quantity: 3, quantityManual: true, unitPrice: 6709 },
+  pricing: { fabricId: null, variantId: null, pleatTypeId: null, quantity: 3, quantityManual: true, unitPrice: 6709 },
   note: null,
 };
 

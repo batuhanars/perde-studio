@@ -607,11 +607,72 @@ UPDATE orders SET note = NULL, payment_terms = NULL WHERE deleted = 1;
 `;
 
 /**
+ * v19 (Teslim Revize V): miktar kuralları, perde türü, süs ek kalemleri, silinmiş serbest metin temizliği.
+ * - `shop_settings`: üç miktar kuralı (plise minimum m², diğer mekanik minimum m², yuvarlama adımı). Üçü de
+ *   `NULL` doğar (kural yok), girilirse `> 0`. Hazır değer yok.
+ * - `product_variants` (perde türü: ad + birim fiyat), boş başlar, hazır kayıt yok. Silme `archived_at`
+ *   (`pleat_types` deseni). `product_layers.variant_id` seçilen tür (`NULL` = yok); mevcut satırlar `NULL`.
+ * - `layer_addons.source` CHECK'i `'option'` (seçenekten doğan süs kalemi) kabul eder. CHECK `ALTER` ile
+ *   değişmediği için tablo yeniden kurulur (v15/v17 deseni). Hiçbir tablo `layer_addons`a bağlı değil,
+ *   `product_layers`a yalnız bu tablo bağlı; satırlar ve indeks aynen taşınır.
+ * - Silinmiş (`deleted = 1`) satırlardaki serbest metin temizlenir (v18'in devamı; `applyRowOps`
+ *   `TOMBSTONE_PURGE` aynı eşlemeyi yazar). `NOT NULL` sütunlar boş metne çekilir. Canlı satıra dokunulmaz.
+ */
+const SCHEMA_V19 = `
+ALTER TABLE shop_settings ADD COLUMN min_plise_m2 REAL CHECK (min_plise_m2 > 0);
+ALTER TABLE shop_settings ADD COLUMN min_mechanical_m2 REAL CHECK (min_mechanical_m2 > 0);
+ALTER TABLE shop_settings ADD COLUMN quantity_round_step REAL CHECK (quantity_round_step > 0);
+
+CREATE TABLE product_variants (
+  id           TEXT PRIMARY KEY NOT NULL,
+  firm_id      TEXT,
+  product_type TEXT NOT NULL,
+  sort_index   INTEGER NOT NULL,
+  name         TEXT NOT NULL,
+  unit_price   REAL,
+  archived_at  TEXT,
+  updated_at   TEXT NOT NULL,
+  deleted      INTEGER NOT NULL DEFAULT 0 CHECK (deleted IN (0, 1))
+);
+
+ALTER TABLE product_layers ADD COLUMN variant_id TEXT REFERENCES product_variants(id);
+
+CREATE TABLE layer_addons_new (
+  id         TEXT PRIMARY KEY NOT NULL,
+  firm_id    TEXT,
+  layer_id   TEXT NOT NULL REFERENCES product_layers(id),
+  sort_index INTEGER NOT NULL,
+  name       TEXT NOT NULL,
+  unit       TEXT NOT NULL CHECK (unit IN ('mt', 'm2', 'adet')),
+  quantity   REAL,
+  unit_price REAL,
+  source     TEXT NOT NULL CHECK (source IN ('manual', 'drive', 'option')),
+  updated_at TEXT NOT NULL,
+  deleted    INTEGER NOT NULL DEFAULT 0 CHECK (deleted IN (0, 1))
+);
+
+INSERT INTO layer_addons_new (id, firm_id, layer_id, sort_index, name, unit, quantity, unit_price, source, updated_at, deleted)
+SELECT id, firm_id, layer_id, sort_index, name, unit, quantity, unit_price, source, updated_at, deleted
+FROM layer_addons;
+
+DROP TABLE layer_addons;
+ALTER TABLE layer_addons_new RENAME TO layer_addons;
+CREATE INDEX idx_layer_addons_layer ON layer_addons(layer_id);
+
+UPDATE rooms SET name = '' WHERE deleted = 1;
+UPDATE windows SET note = NULL WHERE deleted = 1;
+UPDATE width_segments SET note = NULL WHERE deleted = 1;
+UPDATE product_layers SET note = NULL WHERE deleted = 1;
+UPDATE order_items SET name = '' WHERE deleted = 1;
+UPDATE orders SET model_no = NULL WHERE deleted = 1;
+`;
+
+/**
  * `MIGRATIONS[i]`, `user_version = i` iken uygulanır; sonra `user_version`
  * `i + 1` olur (K9). Yayınlanmış bir migration bir daha düzenlenmez:
  * değişiklik yeni eleman olarak eklenir.
  */
-export const MIGRATIONS: readonly string[] = [SCHEMA_V1, SCHEMA_V2, SCHEMA_V3, SCHEMA_V4, SCHEMA_V5, SCHEMA_V6, SCHEMA_V7, SCHEMA_V8, SCHEMA_V9, SCHEMA_V10, SCHEMA_V11, SCHEMA_V12, SCHEMA_V13, SCHEMA_V14, SCHEMA_V15, SCHEMA_V16, SCHEMA_V17, SCHEMA_V18];
+export const MIGRATIONS: readonly string[] = [SCHEMA_V1, SCHEMA_V2, SCHEMA_V3, SCHEMA_V4, SCHEMA_V5, SCHEMA_V6, SCHEMA_V7, SCHEMA_V8, SCHEMA_V9, SCHEMA_V10, SCHEMA_V11, SCHEMA_V12, SCHEMA_V13, SCHEMA_V14, SCHEMA_V15, SCHEMA_V16, SCHEMA_V17, SCHEMA_V18, SCHEMA_V19];
 
 export const CURRENT_SCHEMA_VERSION = MIGRATIONS.length;
 

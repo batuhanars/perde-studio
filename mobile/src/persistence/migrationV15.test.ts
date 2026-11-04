@@ -75,12 +75,13 @@ describe('migration v15: ürün tipleri, seçenekler, çift bölme, ek kalem (Te
 
     migrate(db);
 
-    expect(readUserVersion(db)).toBe(18);
-    expect(CURRENT_SCHEMA_VERSION).toBe(18);
+    expect(readUserVersion(db)).toBe(19);
+    expect(CURRENT_SCHEMA_VERSION).toBe(19);
     const after = layerRows(db);
     expect(after).toHaveLength(before.length);
     for (let index = 0; index < before.length; index += 1) {
-      const { options, pair_id, pair_part, ...old } = after[index];
+      // `variant_id` v19'da gelir (bu test tüm zinciri çalıştırır).
+      const { options, pair_id, pair_part, variant_id: _variantId, ...old } = after[index];
       expect(old).toEqual(before[index]);
       expect([options, pair_id, pair_part]).toEqual([null, null, null]);
     }
@@ -231,7 +232,7 @@ describe('migration v15: ürün tipleri, seçenekler, çift bölme, ek kalem (Te
       insert(candidate, 'rustik_attachments', { id: 'tul1', rustik_layer_id: 'rus1', updated_at: NOW });
 
       expect(inspectBackup(candidate)).toMatchObject({ ok: true, customerCount: 1, orderCount: 1 });
-      expect(readUserVersion(candidate)).toBe(18);
+      expect(readUserVersion(candidate)).toBe(19);
       candidate.close();
 
       const live = openNodeDb();

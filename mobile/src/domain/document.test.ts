@@ -8,7 +8,7 @@ import { createRustik, createTul } from './product';
 import type { ProductLayer, Room, WidthSegment, Window } from './types';
 
 function pricing(quantity: number | null, unitPrice: number | null, extra: Partial<ProductLayer['pricing']> = {}) {
-  return { fabricId: null, pleatTypeId: null, quantity, quantityManual: false, unitPrice, ...extra };
+  return { fabricId: null, variantId: null, pleatTypeId: null, quantity, quantityManual: false, unitPrice, ...extra };
 }
 
 function seg(id: string, sortIndex: number, kind: 'wall' | 'glass', width: number | null): WidthSegment {
@@ -44,14 +44,14 @@ const fabrics: Fabric[] = [
   },
 ];
 const pleatTypes: PleatType[] = [{ id: 'p1', sortIndex: 0, name: "3'lü", ratio: 3, archivedAt: null }];
-const shop: ShopSettings = { fabricAllowanceCm: 20, shopName: 'Yıldırım Perde', shopAddress: 'Bursa', shopPhone: '0224', shopLogo: null, shopTaxOffice: null, shopTaxNumber: null };
+const shop: ShopSettings = { fabricAllowanceCm: 20, shopName: 'Yıldırım Perde', shopAddress: 'Bursa', shopPhone: '0224', shopLogo: null, shopTaxOffice: null, shopTaxNumber: null, minPliseM2: null, minMechanicalM2: null, quantityRoundStep: null };
 
 const tul = (id: string, quantity: number | null, unitPrice: number | null): ProductLayer => ({
   id,
   type: 'tul', included: true, addons: [], options: { gather: null },
   width: null,
   height: null,
-  pricing: pricing(quantity, unitPrice, { fabricId: 'f1', pleatTypeId: 'p1' }),
+  pricing: pricing(quantity, unitPrice, { fabricId: 'f1', variantId: null, pleatTypeId: 'p1' }),
   note: 'TUL NOTU',
 });
 const fon = (id: string, hasRustik: boolean, width: number | null): ProductLayer => ({

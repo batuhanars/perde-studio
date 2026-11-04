@@ -8,6 +8,7 @@ import {
   type CatalogCategory,
   type Fabric,
   type PleatType,
+  type ProductVariant,
   type ShopSettings,
 } from '../domain/catalog';
 import type { ContractClause } from '../domain/contractClause';
@@ -28,6 +29,7 @@ export interface FabricInput {
 interface CatalogStore {
   fabrics: Fabric[];
   pleatTypes: PleatType[];
+  productVariants: ProductVariant[];
   contractClauses: ContractClause[];
   settings: ShopSettings;
 
@@ -69,6 +71,14 @@ interface CatalogStore {
   setFabricAllowance: (cm: number | null) => boolean;
 
   /**
+   * Miktar kuralları (Teslim Revize V1): her biri `null` (kural yok) ya da `> 0`. Sıfır, negatif ve sonlu
+   * olmayan değer reddedilir (`false`), ayar değişmez. Mevcut katmanlara dokunmaz (F4).
+   */
+  setMinPliseM2: (value: number | null) => boolean;
+  setMinMechanicalM2: (value: number | null) => boolean;
+  setQuantityRoundStep: (value: number | null) => boolean;
+
+  /**
    * Firma bilgisi (PDF Belge B-a): üç alan kırpılır, boş → `null`. Pay ayarına
    * dokunmaz. Hiçbir alan zorunlu değil (zorunluluk belgede, B-f). `logo`
    * (Logo contract): verilmezse mevcut logo kalır; `null` kaldırır; PNG data
@@ -87,6 +97,7 @@ interface CatalogStore {
   hydrateCatalog: (catalog: {
     fabrics: Fabric[];
     pleatTypes: PleatType[];
+    productVariants: ProductVariant[];
     contractClauses: ContractClause[];
     settings: ShopSettings;
   }) => void;
@@ -94,9 +105,26 @@ interface CatalogStore {
 
 const now = () => new Date().toISOString();
 
+type QuantityRuleKey = 'minPliseM2' | 'minMechanicalM2' | 'quantityRoundStep';
+
+/** Miktar kuralı yazıcısı (V1): `null` kuralı kaldırır, sıfır/negatif/sonlu olmayan reddedilir. Aynı değer no-op. */
+function setRule(
+  set: (partial: { settings: ShopSettings }) => void,
+  get: () => CatalogStore,
+  key: QuantityRuleKey,
+  value: number | null
+): boolean {
+  if (value !== null && (!Number.isFinite(value) || value <= 0)) return false;
+  const settings = get().settings;
+  if (settings[key] === value) return true;
+  set({ settings: { ...settings, [key]: value } });
+  return true;
+}
+
 export const useCatalogStore = create<CatalogStore>((set, get) => ({
   fabrics: [],
   pleatTypes: [],
+  productVariants: [],
   contractClauses: [],
   settings: defaultShopSettings(),
 
@@ -249,6 +277,10 @@ export const useCatalogStore = create<CatalogStore>((set, get) => ({
     return true;
   },
 
+  setMinPliseM2: (value) => setRule(set, get, 'minPliseM2', value),
+  setMinMechanicalM2: (value) => setRule(set, get, 'minMechanicalM2', value),
+  setQuantityRoundStep: (value) => setRule(set, get, 'quantityRoundStep', value),
+
   setShopInfo: ({ name, address, phone, logo, taxOffice, taxNumber }) => {
     const shopName = normalizeOptionalText(name);
     const shopAddress = normalizeOptionalText(address);
@@ -270,6 +302,6 @@ export const useCatalogStore = create<CatalogStore>((set, get) => ({
     set({ settings: { ...current, shopName, shopAddress, shopPhone, shopLogo, shopTaxOffice, shopTaxNumber } });
   },
 
-  hydrateCatalog: ({ fabrics, pleatTypes, contractClauses, settings }) =>
-    set({ fabrics, pleatTypes, contractClauses, settings }),
+  hydrateCatalog: ({ fabrics, pleatTypes, productVariants, contractClauses, settings }) =>
+    set({ fabrics, pleatTypes, productVariants, contractClauses, settings }),
 }));

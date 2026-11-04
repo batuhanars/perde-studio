@@ -33,8 +33,50 @@ export function usesDefaultUnit(layer: ProductLayer): boolean {
 }
 
 /**
- * Önerilen miktar (F2). Santim üstünden hesaplanır, sonuç metre ya da m²;
- * ara yuvarlama yok, yuvarlama gösterimde.
+ * Değeri adımın bir sonraki katına yuvarlar (Teslim Revize V1): yukarı, ör. adım 0,10 iken 1,21 ve 1,28 → 1,30,
+ * 1,30 aynen kalır, 9,71 → 9,80. Adım `null` ya da sıfırdan büyük değilse değer aynen döner (kural yok).
+ * Kayan nokta hatası katın üstüne taşmasın diye (1,30 / 0,10 = 13,000000000000002) bölüm sonucu tam sayıya
+ * `1e-9` içinde yakınsa o tam sayı alınır; sonuç da kayan nokta gürültüsünden temizlenir (1,3000000000000003 değil 1,3).
+ */
+export function roundUpToStep(value: number, step: number | null): number {
+  if (step === null || !(step > 0) || !Number.isFinite(value)) return value;
+  const ratio = value / step;
+  const nearest = Math.round(ratio);
+  const count = Math.abs(ratio - nearest) < 1e-9 ? nearest : Math.ceil(ratio);
+  return Number((count * step).toFixed(9));
+}
+
+/**
+ * Mekanik m² için en az miktar (Revize V1): plise `minPliseM2`, stor / dikey stor / zebra / jaluzi / tül stor
+ * `minMechanicalM2`. Kumaşta, rustikte ve duvar kağıdında yok. `null` = kural yok. Çift bölmelerde (çiftli
+ * plise, tül stor) her bölme kendi katmanıdır, kural her birine ayrı uygulanır.
+ */
+function minimumQuantity(layer: ProductLayer, settings: ShopSettings): number | null {
+  switch (layer.type) {
+    case 'plise':
+      return typeof settings.minPliseM2 === 'number' ? settings.minPliseM2 : null;
+    case 'stor':
+    case 'dikey_stor':
+    case 'zebra':
+    case 'tul_stor':
+    case 'jaluzi':
+      return typeof settings.minMechanicalM2 === 'number' ? settings.minMechanicalM2 : null;
+    default:
+      return null;
+  }
+}
+
+/** Önerinin aşamaları (Revize V1): ham miktar → yuvarlanmış → en azla yükseltilmiş (son). */
+export interface QuantityParts {
+  raw: number;
+  rounded: number;
+  final: number;
+}
+
+/**
+ * Önerilen miktar (F2). Santim üstünden hesaplanır, sonuç metre ya da m². Ham miktar önce yukarı yuvarlanır
+ * (`quantityRoundStep`), sonra mekanikte en aza çıkarılır (`minPliseM2`, `minMechanicalM2`); ayarlar boşsa
+ * ham miktar aynen döner (Revize V1: sıra yuvarlama, sonra minimum; öneridir, elle miktar değişmez).
  *
  * - tül, fon: (genişlik × pile katsayısı + pay) / 100
  * - güneşlik: pile seçiliyse (genişlik × katsayı + pay) / 100; seçili değilse
@@ -51,6 +93,31 @@ export function usesDefaultUnit(layer: ProductLayer): boolean {
  * (F7: arşiv, kullanan katmanı bozmaz).
  */
 export function suggestedQuantity(
+  layer: ProductLayer,
+  win: Pick<Window, 'widthSegments' | 'productLayers'>,
+  pleatTypes: readonly PleatType[],
+  settings: ShopSettings
+): number | null {
+  return suggestedQuantityParts(layer, win, pleatTypes, settings)?.final ?? null;
+}
+
+/** Önerinin ham, yuvarlanmış ve son değeri; öneri hesaplanamıyorsa `null`. `quantityFormula` aynı aşamalardan metni kurar. */
+export function suggestedQuantityParts(
+  layer: ProductLayer,
+  win: Pick<Window, 'widthSegments' | 'productLayers'>,
+  pleatTypes: readonly PleatType[],
+  settings: ShopSettings
+): QuantityParts | null {
+  const raw = rawSuggestedQuantity(layer, win, pleatTypes, settings);
+  if (raw === null) return null;
+  const rounded = roundUpToStep(raw, settings.quantityRoundStep);
+  const minimum = minimumQuantity(layer, settings);
+  const final = minimum !== null && rounded < minimum - 1e-9 ? minimum : rounded;
+  return { raw, rounded, final };
+}
+
+/** Ayarsız ham öneri (yuvarlama ve minimum öncesi); eski `suggestedQuantity` gövdesi. */
+function rawSuggestedQuantity(
   layer: ProductLayer,
   win: Pick<Window, 'widthSegments' | 'productLayers'>,
   pleatTypes: readonly PleatType[],
@@ -306,6 +373,17 @@ export function missingReasonText(reason: MissingReason): string {
 }
 
 /**
+ * Hesap metninin sonucu (Revize V1): ham miktar; yuvarlama değiştirdiyse `1,21 m² → 1,30 m²`; en aza çıkarıldıysa
+ * `0,58 m² → en az 1,00 m²` (ikisi birden uygulandıysa son sonuç tek okla). Kural uygulanmadıysa yalnız ham miktar.
+ */
+function formulaResult(parts: QuantityParts, unit: QuantityUnit): string {
+  const raw = formatQuantity(parts.raw, unit);
+  const final = formatQuantity(parts.final, unit);
+  if (parts.final > parts.rounded + 1e-9) return `${raw} → en az ${final}`;
+  return final === raw ? raw : `${raw} → ${final}`;
+}
+
+/**
  * Önerilen miktarın hesap metni (Fiyat contract §7 P3c/C1): `suggestedQuantity`
  * ile AYNI girdilerden kurulur, önerilen `null` ise `null`.
  *
@@ -324,9 +402,9 @@ export function quantityFormula(
   pleatTypes: readonly PleatType[],
   settings: ShopSettings
 ): string | null {
-  const quantity = suggestedQuantity(layer, win, pleatTypes, settings);
-  if (quantity === null) return null;
-  const result = formatQuantity(quantity, layerQuantityUnit(layer));
+  const parts = suggestedQuantityParts(layer, win, pleatTypes, settings);
+  if (parts === null) return null;
+  const result = formulaResult(parts, layerQuantityUnit(layer));
   const allowance = formatMeasurement(settings.fabricAllowanceCm);
   switch (layer.type) {
     case 'stor':

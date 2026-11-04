@@ -13,7 +13,7 @@ import { createPersister } from './persister';
 import { openNodeDb } from './testing/nodeDb';
 
 const ms = () => useMeasurementStore.getState();
-const CATALOG = { fabrics: [], pleatTypes: [], contractClauses: [], settings: defaultShopSettings() };
+const CATALOG = { fabrics: [], pleatTypes: [], productVariants: [], contractClauses: [], settings: defaultShopSettings() };
 
 function reset(): void {
   useCustomerStore.setState({ customers: [] });

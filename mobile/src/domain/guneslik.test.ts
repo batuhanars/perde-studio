@@ -33,7 +33,7 @@ describe('güneşlik (Fiyat F8)', () => {
       width: null,
       height: null,
       note: null,
-      pricing: { fabricId: null, pleatTypeId: null, quantity: null, quantityManual: false, unitPrice: null },
+      pricing: { fabricId: null, variantId: null, pleatTypeId: null, quantity: null, quantityManual: false, unitPrice: null },
     });
     expect(a.id).not.toBe(b.id);
   });

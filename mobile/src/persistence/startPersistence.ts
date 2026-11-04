@@ -35,6 +35,7 @@ function currentState(): PersistedState {
     orders: useMeasurementStore.getState().orders,
     fabrics: useCatalogStore.getState().fabrics,
     pleatTypes: useCatalogStore.getState().pleatTypes,
+    productVariants: useCatalogStore.getState().productVariants,
     contractClauses: useCatalogStore.getState().contractClauses,
     settings: useCatalogStore.getState().settings,
   };
@@ -97,6 +98,7 @@ export function startPersistence(options: PersistenceOptions = {}): PersistenceS
       failedAttempt.orders === state.orders &&
       failedAttempt.fabrics === state.fabrics &&
       failedAttempt.pleatTypes === state.pleatTypes &&
+      failedAttempt.productVariants === state.productVariants &&
       failedAttempt.contractClauses === state.contractClauses &&
       failedAttempt.settings === state.settings
     ) {

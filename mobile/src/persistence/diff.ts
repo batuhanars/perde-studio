@@ -1,4 +1,4 @@
-import type { Fabric, PleatType, ShopSettings } from '../domain/catalog';
+import type { Fabric, PleatType, ProductVariant, ShopSettings } from '../domain/catalog';
 import { SHOP_SETTINGS_ID } from '../domain/catalog';
 import type { ContractClause } from '../domain/contractClause';
 import type { Customer } from '../domain/customer';
@@ -11,6 +11,7 @@ import {
   flattenOrder,
   flattenRoom,
   pleatTypeToRow,
+  productVariantToRow,
   settingsToRow,
   type TableName,
   type TableRowEntry,
@@ -25,12 +26,13 @@ export type RowOp =
 
 /**
  * Upsert'lerin tablo sırası: ebeveyn önce (FK). Parçalar katmanlardan önce
- * (`segment_id`); kumaş ve pile türü katmanlardan önce (`fabric_id`, `pleat_type_id`).
+ * (`segment_id`); kumaş, pile türü ve perde türü katmanlardan önce (`fabric_id`, `pleat_type_id`, `variant_id`).
  */
 const TABLE_ORDER: readonly TableName[] = [
   'customers',
   'fabrics',
   'pleat_types',
+  'product_variants',
   'contract_clauses',
   'shop_settings',
   'orders',
@@ -106,6 +108,7 @@ export function diffCustomers(prev: readonly Customer[], next: readonly Customer
 interface CatalogState {
   fabrics: readonly Fabric[];
   pleatTypes: readonly PleatType[];
+  productVariants: readonly ProductVariant[];
   contractClauses: readonly ContractClause[];
   settings: ShopSettings;
 }
@@ -119,12 +122,16 @@ export function diffCatalog(
     ...catalog.pleatTypes.map(
       (pleat): TableRowEntry => ({ table: 'pleat_types', id: pleat.id, row: pleatTypeToRow(pleat) })
     ),
+    ...catalog.productVariants.map(
+      (variant): TableRowEntry => ({ table: 'product_variants', id: variant.id, row: productVariantToRow(variant) })
+    ),
     ...catalog.contractClauses.map(
       (clause): TableRowEntry => ({ table: 'contract_clauses', id: clause.id, row: contractClauseToRow(clause) })
     ),
     { table: 'shop_settings', id: SHOP_SETTINGS_ID, row: settingsToRow(catalog.settings) },
   ];
   if (prev.fabrics === next.fabrics && prev.pleatTypes === next.pleatTypes &&
+    prev.productVariants === next.productVariants &&
     prev.contractClauses === next.contractClauses &&
     prev.settings === next.settings) {
     return [];

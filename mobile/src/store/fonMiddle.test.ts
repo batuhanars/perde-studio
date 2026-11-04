@@ -137,7 +137,7 @@ describe('yerleşim: kök, kaydırma, kırpma, isabet (M6/4, 5, 10)', () => {
     included: true,
     addons: [],
     options: { color: null, gather: false, border: null, fringe: null, pompom: null },
-    pricing: { fabricId: null, pleatTypeId: null, quantity: null, quantityManual: false, unitPrice: null },
+    pricing: { fabricId: null, variantId: null, pleatTypeId: null, quantity: null, quantityManual: false, unitPrice: null },
     width: null,
     height: null,
     note: null,
@@ -188,7 +188,7 @@ describe('yerleşim: kök, kaydırma, kırpma, isabet (M6/4, 5, 10)', () => {
     const mid = fon('mr', 'right', 'a'); // a parçası 0..80, orta 40: sola açılan fon x = 40 − 100 < 0
     const rustik: ProductLayer = {
       id: 'ru', type: 'rustik', included: true, addons: [], width: null, attachedLayerIds: ['mr'], note: null,
-      pricing: { fabricId: null, pleatTypeId: null, quantity: null, quantityManual: false, unitPrice: null, unit: 'mt' },
+      pricing: { fabricId: null, variantId: null, pleatTypeId: null, quantity: null, quantityManual: false, unitPrice: null, unit: 'mt' },
     };
     const placements = place([mid, rustik]);
     expect(by(placements, 'mr').x).toBeLessThan(0);
@@ -200,7 +200,7 @@ describe('kalıcılık gidiş-dönüşü (M6/1)', () => {
   it('segment_id fonda yazılır ve okunur; duvar silme ve geri al sonrası da loadAll === store', () => {
     const db = openNodeDb();
     migrate(db);
-    const catalog = { fabrics: [], pleatTypes: [], contractClauses: [], settings: defaultShopSettings() };
+    const catalog = { fabrics: [], pleatTypes: [], productVariants: [], contractClauses: [], settings: defaultShopSettings() };
     const persister = createPersister(db, { customers: [], orders: [], ...catalog });
     const customerId = useCustomerStore.getState().addCustomer({ name: 'Ayşe', phone: '0532', address: 'Kadıköy' })!;
     const flush = () => persister.flush({ customers: useCustomerStore.getState().customers, orders: ms().orders, ...catalog });
