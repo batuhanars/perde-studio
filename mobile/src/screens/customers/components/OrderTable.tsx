@@ -23,6 +23,8 @@ interface OrderTableProps {
   onPressOrder: (orderId: string) => void;
   /** ⋮ → "Arşivle" (Kalıcılık contract §6c); onay çağıranda. */
   onArchiveOrder: (orderId: string) => void;
+  /** ⋮ → "Kalıcı Olarak Sil" (Teslim S1b); onay çağıranda. */
+  onDeleteOrder: (orderId: string) => void;
 }
 
 interface OrderMoreButtonProps {
@@ -60,7 +62,7 @@ function OrderMoreButton({ orderLabel, onOpen }: OrderMoreButtonProps) {
  * **"Tutar" sütunu YOK** (contract §2/1) — tasarımın altı sütunu beşe indi.
  * **Özet metni saf `orderSummary`den gelir**, burada elle birleştirilmez.
  */
-export function OrderTable({ orders, onPressOrder, onArchiveOrder }: OrderTableProps) {
+export function OrderTable({ orders, onPressOrder, onArchiveOrder, onDeleteOrder }: OrderTableProps) {
   const [containerWidth, setContainerWidth] = useState(0);
   const [menu, setMenu] = useState<{ orderId: string; anchor: Rect } | null>(null);
   const summaryWidth = computeOrderSummaryColumnWidth(containerWidth);
@@ -148,6 +150,16 @@ export function OrderTable({ orders, onPressOrder, onArchiveOrder }: OrderTableP
                 const orderId = menu.orderId;
                 setMenu(null);
                 onArchiveOrder(orderId);
+              },
+            },
+            {
+              label: 'Kalıcı Olarak Sil',
+              icon: 'delete-forever',
+              danger: true,
+              onPress: () => {
+                const orderId = menu.orderId;
+                setMenu(null);
+                onDeleteOrder(orderId);
               },
             },
           ]}

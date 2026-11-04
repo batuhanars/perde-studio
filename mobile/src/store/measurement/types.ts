@@ -408,7 +408,7 @@ export interface MeasurementStore {
   /**
    * Siparişi kalıcı siler (Teslim D-f): store'dan ÇIKARIR; persister farkı
    * siparişi ve bütün çocuk satırlarını tombstone yazar. Kuralı kendisi denetler
-   * (`canDeleteOrder`): arşivli değilse no-op, `false` döner.
+   * kayıt yoksa no-op, `false` döner.
    */
   deleteOrder: (orderId: string) => boolean;
   /**

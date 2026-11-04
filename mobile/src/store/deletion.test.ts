@@ -105,24 +105,21 @@ afterEach(() => {
 });
 
 describe('deleteOrder', () => {
-  it('aktif sipariş silinmez; arşivli + imzasız silinir', () => {
+  it('aktif ve arşivli sipariş silinir', () => {
     const customerId = cs().addCustomer({ name: 'Ali', ...PERSON })!;
     const orderId = ms().createOrder(customerId);
-    expect(ms().deleteOrder(orderId)).toBe(false);
-    expect(ms().orders).toHaveLength(1);
-
-    ms().archiveOrders([orderId], T0.toISOString());
     expect(ms().deleteOrder(orderId)).toBe(true);
     expect(ms().orders).toHaveLength(0);
     expect(ms().deleteOrder(orderId)).toBe(false); // artık yok
+    const archivedId = ms().createOrder(customerId);
+    ms().archiveOrders([archivedId], T0.toISOString());
+    expect(ms().deleteOrder(archivedId)).toBe(true);
   });
 
-  it('arşivli + imzalı sipariş silinir (Teslim S1); arşivsiz imzalı silinmez; numara geri verilmez', () => {
+  it('imzalı sipariş arşivlemeden de silinir (Teslim S1b); numara geri verilmez', () => {
     const customerId = cs().addCustomer({ name: 'Ali', ...PERSON })!;
     const orderId = createFullOrder(customerId);
     signOrder(orderId);
-    expect(ms().deleteOrder(orderId)).toBe(false);
-    ms().archiveOrders([orderId], T0.toISOString());
     const number = ms().orders[0].number;
     expect(ms().deleteOrder(orderId)).toBe(true);
     expect(ms().orders).toHaveLength(0);
@@ -132,10 +129,13 @@ describe('deleteOrder', () => {
 });
 
 describe('deleteCustomer', () => {
-  it('aktif müşteri silinmez', () => {
+  it('aktif müşteri de silinir (Teslim S1b); olmayan id false', () => {
     const id = cs().addCustomer({ name: 'Ali', ...PERSON })!;
+    createFullOrder(id);
+    expect(deleteCustomer(id)).toBe(true);
+    expect(cs().customers).toHaveLength(0);
+    expect(ms().orders).toHaveLength(0);
     expect(deleteCustomer(id)).toBe(false);
-    expect(cs().customers).toHaveLength(1);
   });
 
   it('siparişlerinden biri imzalı olsa da silinir (Teslim S1)', () => {

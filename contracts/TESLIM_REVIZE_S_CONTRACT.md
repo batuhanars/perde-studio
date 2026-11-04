@@ -10,7 +10,8 @@ Teslim D-e'deki "imzalı sipariş silinemez" kararı bu contract ile kalkar (sah
 ## 1. Kararlar — KİLİTLİ
 
 ### S1 · İmzalı kayıt da silinir
-1. `canDeleteOrder`, `canDeleteCustomer`, `deleteOrdersOfCustomer`: imza engeli kalkar. **Arşiv şartı kalır**, silme yalnız Arşiv ekranından. `ORDER_SIGNED_REASON`, `CUSTOMER_SIGNED_REASON` kalkar.
+1. `canDeleteOrder`, `canDeleteCustomer`, `deleteOrdersOfCustomer`: imza engeli kalkar, `ORDER_SIGNED_REASON`, `CUSTOMER_SIGNED_REASON` kalkar. **Arşiv şartı da kalkar** (sahibi kararı, 2026-11-04): arşivlemek de silmek de serbest, arşivlenen yine arşivden silinir. `NOT_ARCHIVED_REASON` kalkar.
+1a. **"Kalıcı Olarak Sil" aktif kayıtlarda da görünür:** müşteri ve sipariş ⋮ menülerinde "Arşivle"nin yanında (sonda, yıkıcı stil), Arşiv ekranındakiyle aynı `requestDeleteCustomer` / `requestDeleteOrder` onayı. Silinen kayıt açık ekrandaysa kullanıcı listeye döner, boş ekranda kalmaz.
 2. **Onay metni** (`deleteFlow.ts`), düğmeler aynı "Vazgeç / Sil":
    - İmzalı sipariş: **"İmzalı sözleşmesi de silinecek. Bu işlem geri alınamaz."**
    - İmzalı siparişi olan müşteri: **"Müşteri ve N siparişi kalıcı olarak silinecek. M imzalı sözleşme de silinecek. Bu işlem geri alınamaz."** M, en az bir imzası olan sözleşme sayısı.
@@ -31,7 +32,7 @@ Teslim D-e'deki "imzalı sipariş silinemez" kararı bu contract ile kalkar (sah
 5. Yedek: geri yükleme ve eski yedek akışı bozulmaz. Yedek kopyası `VACUUM INTO` olduğu için temizlenen değer yeni yedekte de yoktur.
 
 ## 2. Testler
-1. `canDeleteOrder` ve `canDeleteCustomer`: arşivli imzalı `ok`; arşivsiz engel; yalnız tek imza da `ok`.
+1. `canDeleteOrder` ve `canDeleteCustomer`: arşivli ve arşivsiz, imzalı ve imzasız hepsi `ok`. Fonksiyonlar anlamsız kaldıysa kaldır, çağıranları ve testleri uyarla.
 2. Store: imzalı sipariş ve imzalı siparişi olan müşteri silinir; numara geri verilmez.
 3. Onay metni saf yardımcıdan: imzasız, tek imzalı sipariş, müşteride M sayımı.
 4. Kalıcılık, gerçek veritabanı: imzalı + TC'li sipariş silinince `order_contracts` satırında TC, imza ve görüntü yok, ham satır dökümünde değer aranır ve bulunmaz. Müşteri silinince ad, telefon, adres yok; sipariş notu ve ödeme şartı yok.

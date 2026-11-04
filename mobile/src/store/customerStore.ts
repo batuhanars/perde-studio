@@ -46,8 +46,8 @@ interface CustomerStore {
   unarchiveCustomerRecord: (id: string) => boolean;
   /**
    * Müşteri kaydını store'dan çıkarır (Teslim D-f; persister farkı tombstone yazar).
-   * Yalnız arşivli müşteri çıkar; siparişlere ve imza kuralına bakmak
-   * `deleteCustomer.ts`in işi, ekran bunu doğrudan çağırmaz. Yoksa ya da arşivli değilse `false`.
+   * Arşiv ve imza engel değildir (Teslim S1b); siparişlere bakmak
+   * `deleteCustomer.ts`in işi, ekran bunu doğrudan çağırmaz. Yoksa `false`.
    */
   removeCustomerRecord: (id: string) => boolean;
 }
@@ -118,7 +118,7 @@ export const useCustomerStore = create<CustomerStore>((set, get) => ({
 
   removeCustomerRecord: (id) => {
     const target = get().customers.find((customer) => customer.id === id);
-    if (target === undefined || target.archivedAt === null) return false;
+    if (target === undefined) return false;
     set((state) => ({ customers: state.customers.filter((customer) => customer.id !== id) }));
     return true;
   },

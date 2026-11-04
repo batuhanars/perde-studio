@@ -1,5 +1,4 @@
 import { hasAnySignature, signOrderContract } from '../../domain/contract';
-import { canDeleteOrder } from '../../domain/deletion';
 import { isOrderLocked, nextOrderNumber, type Order, type OrderItem } from '../../domain/order';
 import { orderDay } from '../../domain/archiveSearch';
 import { orderDateFromDay } from '../../domain/orderSummary';
@@ -163,7 +162,7 @@ export function createOrderActions({ set, get }: StoreContext): Pick<
 
     deleteOrder: (orderId) => {
       const target = get().orders.find((order) => order.id === orderId);
-      if (target === undefined || !canDeleteOrder(target, target.contract).ok) return false;
+      if (target === undefined) return false;
       set((state) => removeOrders(state, [orderId]));
       return true;
     },

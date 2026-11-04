@@ -1,40 +1,11 @@
 /**
- * Kalıcı silme kuralları (Teslim D-e). Silme yalnız Arşiv ekranından yapılır:
- * önce arşivle, sonra sil. İmzalı kayıt da silinir (Teslim S1, onay metni uyarır).
- * Saf fonksiyonlar: ekran engel metnini sonuçtan okur, store eylemleri kuralı kendileri
- * de denetler (ekran tek koruma değildir).
+ * Kalıcı silme onay metinleri (Teslim D-e, S1). Arşiv ve imza silmeyi engellemez
+ * (Teslim S1b): aktif, arşivli, imzalı, imzasız her kayıt silinir; onay metni uyarır.
  */
 
 import type { OrderContract } from './contract';
 import { hasAnySignature } from './contract';
-import type { Customer } from './customer';
-import { isArchived } from './customer';
 import type { Order } from './order';
-
-const NOT_ARCHIVED_REASON = 'Silmeden önce arşivlenmeli.';
-
-export type DeleteDecision = { ok: true } | { ok: false; reason: string };
-
-/** Sipariş silinebilir: yalnız arşivli olması yeter; imza engel değildir (Teslim S1). */
-export function canDeleteOrder(
-  order: Pick<Order, 'archivedAt'>,
-  _contract?: OrderContract | null
-): DeleteDecision {
-  if (!isArchived(order)) return { ok: false, reason: NOT_ARCHIVED_REASON };
-  return { ok: true };
-}
-
-/**
- * Müşteri silinebilir: yalnız arşivli olması yeter; imzalı sipariş engel değildir
- * (Teslim S1).
- */
-export function canDeleteCustomer(
-  customer: Pick<Customer, 'id' | 'archivedAt'>,
-  _orders?: readonly Pick<Order, 'customerId' | 'contract'>[]
-): DeleteDecision {
-  if (!isArchived(customer)) return { ok: false, reason: NOT_ARCHIVED_REASON };
-  return { ok: true };
-}
 
 /** Müşterinin silinmemiş siparişleri arasında en az bir imzası olan sözleşme sayısı. */
 export function countSignedContracts(

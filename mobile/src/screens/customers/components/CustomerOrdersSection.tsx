@@ -17,6 +17,8 @@ interface CustomerOrdersSectionProps {
   onAddOrder: () => void;
   /** Sipariş satırı ⋮ → "Arşivle" (Kalıcılık contract §6c); onay çağıranda. */
   onArchiveOrder: (orderId: string) => void;
+  /** Sipariş satırı ⋮ → "Kalıcı Olarak Sil" (Teslim S1b); onay çağıranda. */
+  onDeleteOrder: (orderId: string) => void;
 }
 
 /**
@@ -35,7 +37,7 @@ interface CustomerOrdersSectionProps {
  * Sipariş" — `EmptyCustomersState`in aynı görsel dili (kesikli kenarlık,
  * `MaterialIcons` `add`).
  */
-export function CustomerOrdersSection({ orders, onPressOrder, onAddOrder, onArchiveOrder }: CustomerOrdersSectionProps) {
+export function CustomerOrdersSection({ orders, onPressOrder, onAddOrder, onArchiveOrder, onDeleteOrder }: CustomerOrdersSectionProps) {
   const lastOrderDate = mostRecentOrderDate(orders);
 
   return (
@@ -71,7 +73,7 @@ export function CustomerOrdersSection({ orders, onPressOrder, onAddOrder, onArch
           </Pressable>
         </View>
       ) : (
-        <OrderTable orders={orders} onPressOrder={onPressOrder} onArchiveOrder={onArchiveOrder} />
+        <OrderTable orders={orders} onPressOrder={onPressOrder} onArchiveOrder={onArchiveOrder} onDeleteOrder={onDeleteOrder} />
       )}
     </View>
   );

@@ -22,6 +22,8 @@ interface CustomerInfoCardProps {
   onEdit: () => void;
   /** ⋮ menüsünden "Arşivle"ye dokununca (Kalıcılık contract §6c); onay çağıranda. */
   onArchive: () => void;
+  /** ⋮ menüsünden "Kalıcı Olarak Sil"e dokununca (Teslim S1b); onay çağıranda. */
+  onDelete: () => void;
 }
 
 /**
@@ -54,7 +56,7 @@ interface CustomerInfoCardProps {
  * kullanılıyor. Sağ üst köşede, contract bunun tam konumunu tarif etmiyor —
  * dev kararı, PM cihaz doğrulamasında bu konuma bir düzeltme istemedi.
  */
-export function CustomerInfoCard({ customer, onEdit, onArchive }: CustomerInfoCardProps) {
+export function CustomerInfoCard({ customer, onEdit, onArchive, onDelete }: CustomerInfoCardProps) {
   const moreButtonRef = useRef<View>(null);
   const [menuAnchor, setMenuAnchor] = useState<Rect | null>(null);
   const [rowWidth, setRowWidth] = useState(0);
@@ -79,6 +81,11 @@ export function CustomerInfoCard({ customer, onEdit, onArchive }: CustomerInfoCa
   function handleArchiveFromMenu() {
     setMenuAnchor(null);
     onArchive();
+  }
+
+  function handleDeleteFromMenu() {
+    setMenuAnchor(null);
+    onDelete();
   }
 
   return (
@@ -148,6 +155,7 @@ export function CustomerInfoCard({ customer, onEdit, onArchive }: CustomerInfoCa
           rows={[
             { label: 'Bilgileri Düzenle', icon: 'edit', onPress: handleEditFromMenu },
             { label: 'Arşivle', icon: 'archive', onPress: handleArchiveFromMenu },
+            { label: 'Kalıcı Olarak Sil', icon: 'delete-forever', danger: true, onPress: handleDeleteFromMenu },
           ]}
           onClose={() => setMenuAnchor(null)}
         />

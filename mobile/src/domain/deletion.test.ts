@@ -1,7 +1,5 @@
 import type { OrderContract } from './contract';
 import {
-  canDeleteCustomer,
-  canDeleteOrder,
   countSignedContracts,
   customerDeleteMessage,
   orderDeleteMessage,
@@ -20,26 +18,7 @@ function contractWith(parts: { customer?: boolean; seller?: boolean }): OrderCon
   } as OrderContract;
 }
 
-describe('canDeleteOrder (Teslim D-e)', () => {
-  it('aktif sipariş silinemez', () => {
-    expect(canDeleteOrder({ archivedAt: null }, null).ok).toBe(false);
-  });
-
-  it('arşivli + imzasız silinir (sözleşme kaydı yok ya da imzasız)', () => {
-    expect(canDeleteOrder({ archivedAt: AT }, null)).toEqual({ ok: true });
-    expect(canDeleteOrder({ archivedAt: AT }, contractWith({}))).toEqual({ ok: true });
-  });
-
-  it('arşivli + imzalı da silinir (Teslim S1), tek imza da', () => {
-    expect(canDeleteOrder({ archivedAt: AT }, contractWith({ customer: true, seller: true }))).toEqual({ ok: true });
-    expect(canDeleteOrder({ archivedAt: AT }, contractWith({ customer: true }))).toEqual({ ok: true });
-    expect(canDeleteOrder({ archivedAt: AT }, contractWith({ seller: true }))).toEqual({ ok: true });
-  });
-
-  it('arşivsiz imzalı sipariş yine engelli', () => {
-    expect(canDeleteOrder({ archivedAt: null }, contractWith({ seller: true })).ok).toBe(false);
-  });
-
+describe('orderDeleteMessage (Teslim S1)', () => {
   it('onay metni: imzasız ve imzalı', () => {
     expect(orderDeleteMessage(null)).toBe('Bu işlem geri alınamaz.');
     expect(orderDeleteMessage(contractWith({}))).toBe('Bu işlem geri alınamaz.');
@@ -47,27 +26,7 @@ describe('canDeleteOrder (Teslim D-e)', () => {
   });
 });
 
-describe('canDeleteCustomer (Teslim D-e)', () => {
-  const archived = { id: 'c1', archivedAt: AT };
-
-  it('aktif müşteri silinemez', () => {
-    expect(canDeleteCustomer({ id: 'c1', archivedAt: null }, []).ok).toBe(false);
-  });
-
-  it('arşivli müşteri, imzasız siparişlerle ya da siparişsiz silinir', () => {
-    expect(canDeleteCustomer(archived, [])).toEqual({ ok: true });
-    expect(canDeleteCustomer(archived, [{ customerId: 'c1', contract: null }])).toEqual({ ok: true });
-  });
-
-  it('arşivli müşteri imzalı siparişi olsa da silinir; arşivsiz engelli (Teslim S1)', () => {
-    const orders = [
-      { customerId: 'c1', contract: null },
-      { customerId: 'c1', contract: contractWith({ seller: true }) },
-    ];
-    expect(canDeleteCustomer(archived, orders)).toEqual({ ok: true });
-    expect(canDeleteCustomer({ id: 'c1', archivedAt: null }, orders).ok).toBe(false);
-  });
-
+describe('customerDeleteMessage (Teslim S1)', () => {
   it('onay metni: imzalı sözleşme sayısı yalnız bu müşterinin siparişlerinden', () => {
     const orders = [
       { customerId: 'c1', contract: null },

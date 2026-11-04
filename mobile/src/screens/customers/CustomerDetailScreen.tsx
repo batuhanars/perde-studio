@@ -7,6 +7,7 @@ import { activeOrders, formatOrderNumber } from '../../domain/order';
 import { archiveCustomer } from '../../store/archiveCustomer';
 import { useCustomerStore } from '../../store/customerStore';
 import { useMeasurementStore } from '../../store/measurementStore';
+import { requestDeleteCustomer, requestDeleteOrder } from '../archive/deleteFlow';
 import { CustomerDetailTopBar } from './components/CustomerDetailTopBar';
 import { CustomerInfoCard } from './components/CustomerInfoCard';
 import { CustomerOrdersSection } from './components/CustomerOrdersSection';
@@ -137,12 +138,18 @@ export function CustomerDetailScreen({ customerId }: CustomerDetailScreenProps) 
       <CustomerDetailTopBar customerName={customer.name} onBack={goBack} onAddOrder={handleAddOrder} />
 
       <ScrollView className="flex-1">
-        <CustomerInfoCard customer={customer} onEdit={() => setEditOpen(true)} onArchive={handleArchiveCustomer} />
+        <CustomerInfoCard
+          customer={customer}
+          onEdit={() => setEditOpen(true)}
+          onArchive={handleArchiveCustomer}
+          onDelete={() => requestDeleteCustomer(customer.id, goBack)}
+        />
         <CustomerOrdersSection
           orders={orders}
           onPressOrder={goToOrder}
           onAddOrder={handleAddOrder}
           onArchiveOrder={handleArchiveOrder}
+          onDeleteOrder={(orderId) => requestDeleteOrder(orderId)}
         />
       </ScrollView>
 
