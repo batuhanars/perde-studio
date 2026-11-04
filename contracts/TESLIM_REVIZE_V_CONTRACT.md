@@ -62,3 +62,38 @@ Kaynak: sahibi + perdeci, 2026-11-04. **Bu kurallar perdeciden geldi;** isterler
 
 ## 4. Dev notları
 (Dev buraya yazar: contract'tan sapma, karşılaşılan durum, açık gözlem.)
+
+**Genel.** Commit'ler: V1 `56fd2f3` (migration v19 tek parça dahil), V2 `27356be`, V3 `08bf636`, V4 `ec596f8`, V5 `a8363cc`. Her birinden önce `tsc` temiz, `jest` tamamı geçti (son: 112 suite, 1812 test). Emülatör, cihaz, adb, Gradle, push, sürüm artışı yok; **cihazda hiçbir şey doğrulanmadı**.
+
+**Migration v19.**
+- `layer_addons.source` CHECK'i vardı (v15); tablo yeniden kuruldu (yeni tablo, kopya, `DROP`, `RENAME`, indeks). Başka tablo `layer_addons`a bağlı olmadığı için v15/v17'deki geçici tablo / `defer_foreign_keys` oyunu gerekmedi. Silinmiş kalemler dahil bütün satırlar aynen taşınır (testli).
+- Silinmiş serbest metin temizliği (V5) aynı migration'a konuldu (eski silinmiş satırlar için); `layer_addons.name` listede olmadığı için dokunulmadı.
+- Şema sürümünü sabit `18` bekleyen eski testler `19`a çevrildi (`migrations.test.ts`, `migrationV3…V18.test.ts`, `backup.test.ts`); `migrations.test.ts` tablo listesine `product_variants` eklendi; `migrationV15/V17` tüm zinciri çalıştırdığı için `variant_id` sütununu ayıklayarak karşılaştırır; `catalogPersistence.test.ts` ayar satırı beklentisine üç yeni sütun eklendi. Hiçbir test gerekçesiz silinmedi ya da atlanmadı.
+
+**V1.**
+- `roundUpToStep`: bölüm sonucu tam sayıya `1e-9` içinde yakınsa o tam sayı alınır, sonuç `toFixed(9)` ile kayan nokta gürültüsünden temizlenir (1,30 -> 1,30; 0,1 katları aynen, 1..400 × 0,1 testli).
+- Minimum **yuvarlanmaz**: sıra ham -> yuvarlama -> minimum; minimum 0,95 ise sonuç 0,95 (1,0 değil). Contract "en az 1,00 m²" örneğiyle uyumlu.
+- Hesap metni: yuvarlama görünür sonucu değiştirdiyse `ham → son`; minimum yükselttiyse `ham → en az son`; ikisi birden ise tek ok ve "en az". Biçimlenmiş metinler eşitse (1,2999 -> 1,30) ok yazılmaz.
+- Kural alanında `0` ve negatif değer **sessizce** reddedilir (alan değişmez); "Sil" alanı `null` yapar. Tuş takımında alt sınır desteği olmadığı için ayrı uyarı metni yazılmadı (kart alt metni "Boş bırakılan kural uygulanmaz").
+- Ayar değişimi geriye işlemez: `recomputeAutoQuantities` girdisi değişmeyen satırı yeniden hesaplamaz (testli: ayar sonradan değişince satır aynı, girdisi değişen yeni ayarı kullanır).
+
+**V2.**
+- Tür listesi en yeni üstte (contract "düz liste" dedi, sıra söylemedi; pile türü ve müşteri listeleriyle aynı kural). Aynı ürün tipinde aynı ad (Türkçe harf duyarsız, arşivli hariç) reddedilir, negatif fiyat reddedilir: contract'ta yoktu, `validatePleatType` desenine uydum.
+- Seçilen tür birimi **m²**'ye döndürür: satır önce adet/mt birimli bir katalog kaydıyla doluysa tür seçilince birim varsayılana (m²) iner, eski miktar taşınmaz (otomatik, öneri yeniden yazılır) — `pricingForFabric` ile aynı kural. Tür seçiliyken kayıt seçmek / kaldırmak **hem fiyatı hem birimi** korur, yalnız `fabricId` yazılır ve "son kullanıldı" damgası atılır.
+- `PricingModal` jaluzide "1 · Tür" bölümü (yatay çipler, seçili vurgulu, tekrar dokununca kalkar, kesikli "+ Yeni Tür" çipi); sonraki bölüm numaraları bir kayar. Seçili tür arşivliyse çip olarak görünmeye devam eder (kaldırabilmek için). Kilitli siparişte çipler pasif, "+ Yeni Tür" gizli.
+- Katalogda yeni bir sekme olarak "Türler" (`CatalogTab`); `CatalogCategory` değişmedi. Ölçü ekranındaki `CatalogModal` aynı paneli kullandığı için orada da görünür.
+- Görünüm: özet, teklif, föy, sözleşme eki (aynı `DocLine`): `fabric` = tür adı, `fabricSub` = kayıt adı (varsa). `DocLine.fabricSub` isteğe bağlı: eski sözleşme görüntüleri alansız basılır (testli). Sağ paneldeki ürün satırı ve hızlı menü de tür adını gösterir (contract "tuvalde yok" dedi, panel satırı belirtmemişti; göstermezsem yalnız türü seçili satır "Katalog ve fiyat" düğmesi gibi boş görünürdü). Arama dizinine **eklenmedi**.
+- `summaryRow`, `orderSummaryRows`, `orderSummaryNotIncluded`, `pricingRowModel` ve `OrderDocumentInput` / `ContractSnapshotInput` `variants` parametresini **isteğe bağlı** (varsayılan `[]`) alır: mevcut yüzlerce test çağrısını bozmamak için; ekran çağrıları gerçek listeyi geçer.
+
+**V3.**
+- Süs kalemi `source: 'option'` ve **adla** eşlenir (Bordür, Saçak, Bulyon, Kurdele). Açık gözlem: usta bu kalemin adını sonradan değiştirirse seçeneği kapatınca kalem silinmez (ad eşleşmez); elle kalem gibi kalır. Kalemi `manual`a çevirmek ayrı karar olurdu, yapmadım.
+- Yeni kalem listenin **sonuna** eklenir (motor kalemi başa eklenir, o desen aynen). Sağ/sol, ribbon rengi, Zıgıl, başka seçenek değişikliği kalem açmaz; yalnız kapalı -> açık geçişi açar, açık -> kapalı geçişi kapatır. Eski siparişte zaten açık seçenek için geriye dönük kalem açılmaz (testli).
+
+**V4.**
+- Contract'taki "PLİSE ÜST/ALT" tuvaldeki gerçek etiketler "Plise Üst" / "Plise Alt" olarak okundu; kısa ad "Üst" / "Alt". Karar `productCanvasLabel`de, tam ad **yatay sığmıyorsa** (`labelLength(ad) > yer`) kısa adla devam edilir ve bütün kurallar (tek satır, iki satır, dikey, yalnız ad) onunla yürür. Tuval ve PDF aynı yardımcıyı kullanır (`layerCanvasShortName`). Tuvalde "Dahil değil" eki kısa adda da durur.
+- "Son Kullanılanlar" kartı: fiyat bir satır, birim ("/ adet") alt satır; fiyat çok uzunsa fiyat satırı sarar, kart `minHeight` ile uzar (kart genişliği oranı değişmedi). Görsel sonuç ölçülmedi, yalnız saf yardımcı (`recentCardPriceLines`) testli.
+
+**V5.**
+- `TOMBSTONE_PURGE` genişledi. `orders.model_no` için store'da hâlâ setter yok (yalnız eski kayıtta dolu olabilir), testte store durumu doğrudan set edilerek sınandı.
+
+**Cihazda PM'in bakacağı yerler.** Ayarlar > Kumaş Payı > Miktar Kuralları kartı (tuş takımı, "Sil"); jaluzide Fiyat penceresi "Tür" bölümü ve "Yeni Tür" kısa yolu; Katalog > Türler sekmesi; Bordür/Saçak/Bulyon/Kurdele açıp kapatınca Ek Kalemler; dar çiftli plisede "ÜST/ALT" başlığı (tuval ve gerçek PDF); Son Kullanılanlar kartı; eski bir yedeğin açılıp migration'ın gerçek veride çalışması (tabletteki gerçek veri için önce yedek).
