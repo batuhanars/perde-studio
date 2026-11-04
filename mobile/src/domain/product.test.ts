@@ -615,7 +615,7 @@ describe('zincir kuralı (Teslim J2)', () => {
 });
 
 describe('drawnChainSide (Teslim Revize M3)', () => {
-  type DriveKind = 'manual' | 'reducer' | 'motor' | 'automation' | null;
+  type DriveKind = 'manual' | 'reducer' | 'motor' | null;
   const jaluzi = (kind: DriveKind, side: 'left' | 'right' | null, chainSide: 'left' | 'right' | null) =>
     ({
       ...createMechanical('jaluzi'),
@@ -623,13 +623,12 @@ describe('drawnChainSide (Teslim Revize M3)', () => {
       options: { material: 'wood', variant: null, drive: { kind, power: null, side }, ribbon: false, zigil: null },
     }) as MechanicalLayer;
 
-  it('manuel ya da seçimsiz: chainSide; redüktör, motor ve otomasyon: null (redüktörün kendi çizimi var, Revize T5)', () => {
+  it('manuel ya da seçimsiz: chainSide; redüktör, motor (otomasyon dahil): null (redüktörün kendi çizimi var, Revize T5)', () => {
     expect(drawnChainSide(jaluzi(null, null, 'left'))).toBe('left');
     expect(drawnChainSide(jaluzi('manual', null, 'right'))).toBe('right');
     expect(drawnChainSide(jaluzi('reducer', 'right', 'left'))).toBeNull();
     expect(drawnChainSide(jaluzi('reducer', null, 'left'))).toBeNull();
     expect(drawnChainSide(jaluzi('motor', 'left', 'left'))).toBeNull();
-    expect(drawnChainSide(jaluzi('automation', 'left', 'left'))).toBeNull();
   });
 
   it('plise ve mekanik olmayan katman null; tül stor chainSide; belgedeki zincir yazısı redüktörde değişmez', () => {

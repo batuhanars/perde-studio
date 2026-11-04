@@ -14,8 +14,9 @@ import type { CurtainSide, ProductLayer } from './types';
  * patlamaz (`parseProductOptions`).
  */
 
-export type DriveKind = 'manual' | 'reducer' | 'automation' | 'motor';
-export type MotorPower = 'rechargeable' | 'electric';
+export type DriveKind = 'manual' | 'reducer' | 'motor';
+/** Motor tipi (Revize U1): otomasyon ayrı çalışma şekli değil, motorun alt seçeneği. */
+export type MotorPower = 'rechargeable' | 'electric' | 'automation';
 
 export interface DriveOptions {
   kind: DriveKind | null;
@@ -147,8 +148,8 @@ export function jaluziVariants(material: JaluziMaterial | null): readonly string
 /** Seçimlerin görünen adları, tek tabloda (`optionsSummary` ve arayüz buradan okur). */
 export const OPTION_LABELS = {
   material: { metal: 'Metal', wood: 'Ahşap', fabric: 'Kumaş' } satisfies Record<JaluziMaterial, string>,
-  drive: { manual: 'Manuel', reducer: 'Redüktör', automation: 'Otomasyon', motor: 'Motor' } satisfies Record<DriveKind, string>,
-  power: { rechargeable: 'Şarjlı', electric: 'Elektrikli' } satisfies Record<MotorPower, string>,
+  drive: { manual: 'Manuel', reducer: 'Redüktör', motor: 'Motor' } satisfies Record<DriveKind, string>,
+  power: { rechargeable: 'Şarjlı', electric: 'Elektrikli', automation: 'Otomasyon' } satisfies Record<MotorPower, string>,
   side: { left: 'Sol', right: 'Sağ' } satisfies Record<CurtainSide, string>,
   opening: { left: 'Sola', right: 'Sağa', center: 'Ortadan' } satisfies Record<DikeyStorOpening, string>,
   pliseKind: {
@@ -179,10 +180,13 @@ function textOrNull(value: unknown): string | null {
 
 function readDrive(value: unknown): DriveOptions {
   const source = isRecord(value) ? value : {};
+  const side = oneOf<CurtainSide>(source.side, ['left', 'right']);
+  // Eski kayıt (Revize U1): `automation` çalışma şekli artık motor + Otomasyon tipi; eski güç düşer.
+  if (source.kind === 'automation') return { kind: 'motor', power: 'automation', side };
   return {
-    kind: oneOf<DriveKind>(source.kind, ['manual', 'reducer', 'automation', 'motor']),
-    power: oneOf<MotorPower>(source.power, ['rechargeable', 'electric']),
-    side: oneOf<CurtainSide>(source.side, ['left', 'right']),
+    kind: oneOf<DriveKind>(source.kind, ['manual', 'reducer', 'motor']),
+    power: oneOf<MotorPower>(source.power, ['rechargeable', 'electric', 'automation']),
+    side,
   };
 }
 
@@ -264,35 +268,35 @@ export function serializeProductOptions(type: ProductType, options: ProductOptio
 // ---------------------------------------------------------------------------
 // Geçerlilik: üst seçime bağlı alt seçimler (L4 devamı, `normalizeOptions`)
 
-/** Güç gerektiren çalışma şekli (motor, otomasyon). */
+/** Motor tipi gerektiren çalışma şekli (yalnız motor). */
 export function needsPower(kind: DriveKind | null): boolean {
-  return kind === 'automation' || kind === 'motor';
+  return kind === 'motor';
 }
 
-/** Yön gerektiren çalışma şekli (redüktör, otomasyon, motor). */
+/** Yön gerektiren çalışma şekli (redüktör, motor). */
 export function needsSide(kind: DriveKind | null): boolean {
-  return kind === 'reducer' || kind === 'automation' || kind === 'motor';
+  return kind === 'reducer' || kind === 'motor';
 }
 
 /**
  * Yön satırının başlığı (Revize T2): çalışma şekli seçilmemiş ya da manuel "Zincir Yönü" (`chain_side`),
- * redüktör "Redüktör Yönü", motor ve otomasyon "Motor Yönü" (`drive.side`).
+ * redüktör "Redüktör Yönü", motor "Motor Yönü" (`drive.side`).
  */
 export function driveSideTitle(kind: DriveKind | null): string {
   if (kind === 'reducer') return 'Redüktör Yönü';
-  if (kind === 'motor' || kind === 'automation') return 'Motor Yönü';
+  if (kind === 'motor') return 'Motor Yönü';
   return 'Zincir Yönü';
 }
 
 /**
  * Tipin çalışma şekli seçenekleri (Revize Q). Jaluzi: malzemeden bağımsız her zaman
- * manuel/redüktör/otomasyon/motor. Stor, dikey stor: manuel, motor. Zebra: motor yok (Revize T2), `[]`;
+ * manuel/redüktör/motor (Revize U1: otomasyon motor tipi). Stor, dikey stor: manuel, motor. Zebra: motor yok (Revize T2, U1), `[]`;
  * yalnız zincir yönü seçilir. Diğer tipler `[]`.
  */
 export function driveChoices(layer: { type: ProductType; options?: unknown }): readonly DriveKind[] {
   switch (layer.type) {
     case 'jaluzi':
-      return ['manual', 'reducer', 'automation', 'motor'];
+      return ['manual', 'reducer', 'motor'];
     case 'stor':
     case 'dikey_stor':
       return ['manual', 'motor'];
@@ -363,7 +367,7 @@ export function layerDrive(layer: ProductLayer): DriveOptions | null {
 }
 
 /**
- * Zincir yönü bu katmanda anlamlı mı: çalışma şekli seçilmemiş ya da manuel (L4). Motor, otomasyon
+ * Zincir yönü bu katmanda anlamlı mı: çalışma şekli seçilmemiş ya da manuel (L4). Motor
  * ve redüktörde zincir yoktur. Seçeneği olmayan zincirli tipte (tül stor) hep evet. Saklı `chain_side`e dokunulmaz.
  */
 export function driveAllowsChain(layer: ProductLayer): boolean {
@@ -436,11 +440,11 @@ function driveParts(drive: DriveOptions, chainSide: CurtainSide | null = null): 
   return parts;
 }
 
-/** Ek kalem adı (L6): "Motor · Şarjlı", "Otomasyon · Elektrikli". Motor/otomasyon dışında `null`. */
+/** Ek kalem adı (L6, U1): "Motor · Şarjlı", "Motor · Otomasyon". Motor dışında `null`. */
 export function driveAddonName(drive: DriveOptions): string | null {
-  if (drive.kind !== 'motor' && drive.kind !== 'automation') return null;
+  if (drive.kind !== 'motor') return null;
   const power = drive.power === null ? null : OPTION_LABELS.power[drive.power];
-  return power === null ? OPTION_LABELS.drive[drive.kind] : `${OPTION_LABELS.drive[drive.kind]} · ${power}`;
+  return power === null ? OPTION_LABELS.drive.motor : `${OPTION_LABELS.drive.motor} · ${power}`;
 }
 
 /**

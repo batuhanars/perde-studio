@@ -130,8 +130,8 @@ describe('motor satırı (L6/3)', () => {
     const wid = win().id;
     ms().addMechanical(wid, 'jaluzi');
     const id = layers()[0].id;
-    ms().setLayerOptions(wid, id, { material: 'wood', drive: { kind: 'automation', power: 'electric', side: 'right' } });
-    expect(addons()[0].name).toBe('Otomasyon · Elektrikli');
+    ms().setLayerOptions(wid, id, { material: 'wood', drive: { kind: 'motor', power: 'automation', side: 'right' } });
+    expect(addons()[0].name).toBe('Motor · Otomasyon');
     ms().setLayerOptions(wid, id, { material: 'metal' });
     expect(addons()).toEqual([]);
   });

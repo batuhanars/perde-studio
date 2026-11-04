@@ -35,7 +35,7 @@ describe('kural tablosu', () => {
 
   it('çalışma şekli seçenekleri (Revize Q): jaluzi malzemeden bağımsız dört; stor/dikey stor manuel + motor, zebra yok (Revize T2)', () => {
     for (const material of [null, 'metal', 'wood', 'fabric'] as const) {
-      expect(driveChoices(jaluzi({ material }))).toEqual(['manual', 'reducer', 'automation', 'motor']);
+      expect(driveChoices(jaluzi({ material }))).toEqual(['manual', 'reducer', 'motor']);
     }
     for (const type of ['stor', 'dikey_stor'] as const) expect(driveChoices(createMechanical(type))).toEqual(['manual', 'motor']);
     expect(driveChoices(createMechanical('zebra'))).toEqual([]);
@@ -44,9 +44,9 @@ describe('kural tablosu', () => {
     }
   });
 
-  it('güç motor/otomasyonda, yön redüktör/otomasyon/motorda gerekir', () => {
-    expect([needsPower('manual'), needsPower('reducer'), needsPower('automation'), needsPower('motor'), needsPower(null)]).toEqual([false, false, true, true, false]);
-    expect([needsSide('manual'), needsSide('reducer'), needsSide('automation'), needsSide('motor'), needsSide(null)]).toEqual([false, true, true, true, false]);
+  it('motor tipi yalnız motorda, yön redüktör/motorda gerekir (Revize U1)', () => {
+    expect([needsPower('manual'), needsPower('reducer'), needsPower('motor'), needsPower(null)]).toEqual([false, false, true, false]);
+    expect([needsSide('manual'), needsSide('reducer'), needsSide('motor'), needsSide(null)]).toEqual([false, true, true, false]);
   });
 
   it('fon paleti: 16 renk, hex benzersiz', () => {
@@ -191,8 +191,11 @@ describe('optionsSummary', () => {
   });
 
   it('stor, zebra, dikey stor, plise, tül, fon', () => {
-    const stor = { ...(createMechanical('stor') as StorLayer), options: { drive: { kind: 'automation' as const, power: 'electric' as const, side: 'left' as const }, slatCount: 12, laser: true } };
-    expect(optionsSummary(stor)).toBe('Otomasyon · Elektrikli · Sol · 12 Çıta · Lazer Kesim');
+    const stor = { ...(createMechanical('stor') as StorLayer), options: { drive: { kind: 'motor' as const, power: 'automation' as const, side: 'left' as const }, slatCount: 12, laser: true } };
+    expect(optionsSummary(stor)).toBe('Motor · Otomasyon · Sol · 12 Çıta · Lazer Kesim');
+    for (const [power, text] of [['rechargeable', 'Şarjlı'], ['electric', 'Elektrikli'], ['automation', 'Otomasyon']] as const) {
+      expect(optionsSummary({ ...stor, options: { ...stor.options, drive: { kind: 'motor', power, side: 'right' } } })).toBe(`Motor · ${text} · Sağ · 12 Çıta · Lazer Kesim`);
+    }
     const zebra = { ...createMechanical('zebra'), options: { drive: { kind: 'manual' as const, power: null, side: null } } } as MechanicalLayer;
     expect(optionsSummary(zebra)).toBe('Manuel');
     const dikey = { ...createMechanical('dikey_stor'), options: { opening: 'center' as const, drive: { kind: 'motor' as const, power: 'rechargeable' as const, side: 'left' as const }, laser: false } } as MechanicalLayer;
@@ -203,9 +206,9 @@ describe('optionsSummary', () => {
     expect(optionsSummary({ ...createFon('left'), options: { color: '#6d1f2f', gather: true, border: 'left', fringe: 'right', pompom: null } })).toBe('Bordo · Toplama · Bordür Sol · Saçak Sağ');
   });
 
-  it('ek kalem adı: yalnız motor ve otomasyonda', () => {
+  it('ek kalem adı: yalnız motorda; tip adın sonuna eklenir', () => {
     expect(driveAddonName({ kind: 'motor', power: 'rechargeable', side: null })).toBe('Motor · Şarjlı');
-    expect(driveAddonName({ kind: 'automation', power: 'electric', side: 'left' })).toBe('Otomasyon · Elektrikli');
+    expect(driveAddonName({ kind: 'motor', power: 'automation', side: 'left' })).toBe('Motor · Otomasyon');
     expect(driveAddonName({ kind: 'motor', power: null, side: null })).toBe('Motor');
     expect(driveAddonName({ kind: 'reducer', power: null, side: 'left' })).toBeNull();
     expect(driveAddonName({ kind: 'manual', power: null, side: null })).toBeNull();
@@ -222,6 +225,43 @@ describe('optionsSummary', () => {
     const legacy = jaluzi({ material: 'wood', variant: '25 mm', drive: { kind: 'motor', power: 'rechargeable', side: null } });
     expect(optionsSummary(legacy)).toBe('Ahşap · 25 mm · Motor · Şarjlı');
     expect(normalizeOptions('jaluzi', legacy.options)).toEqual(legacy.options);
+  });
+});
+
+describe('motor tipi (Revize U1)', () => {
+  it('eski automation kaydı motor + Otomasyon olur, yön korunur, gidiş-dönüş sabit', () => {
+    const old = JSON.stringify({ material: 'wood', variant: '25 mm', drive: { kind: 'automation', power: 'electric', side: 'right' } });
+    const parsed = parseProductOptions('jaluzi', old)!;
+    expect(parsed.drive).toEqual({ kind: 'motor', power: 'automation', side: 'right' });
+    const text = serializeProductOptions('jaluzi', parsed);
+    expect(parseProductOptions('jaluzi', text)).toEqual(parsed);
+    expect(serializeProductOptions('jaluzi', parseProductOptions('jaluzi', text)!)).toBe(text);
+  });
+
+  it('motor tipi manuelde ve redüktörde null olur; motorda kalır; çalışma şekli değişince sıfırlanır', () => {
+    for (const kind of ['manual', 'reducer'] as const) {
+      const parsed = parseProductOptions('stor', JSON.stringify({ drive: { kind, power: 'electric', side: 'left' } }));
+      expect(parsed.drive.power).toBeNull();
+    }
+    const motor = parseProductOptions('jaluzi', JSON.stringify({ drive: { kind: 'motor', power: 'electric', side: null } }));
+    expect(motor.drive.power).toBe('electric');
+    const next = mergeOptions('jaluzi', motor, { drive: { kind: 'reducer' } });
+    expect(next.drive.power).toBeNull();
+    expect(mergeOptions('jaluzi', motor, { drive: { power: 'rechargeable' } }).drive).toMatchObject({ kind: 'motor', power: 'rechargeable' });
+  });
+
+  it('tip değişince ek kalem adı güncellenir, tutar korunur; Manuel kalemi siler', () => {
+    const before = jaluzi({});
+    const motor = { ...before, options: { ...before.options, drive: { kind: 'motor' as const, power: 'rechargeable' as const, side: null } } };
+    const a = syncDriveAddon(before, motor) as JaluziLayer;
+    expect(a.addons[0].name).toBe('Motor · Şarjlı');
+    const priced = { ...a, addons: a.addons.map((x) => ({ ...x, unitPrice: 1500 })) } as typeof a;
+    const auto = { ...priced, options: { ...priced.options, drive: { kind: 'motor' as const, power: 'automation' as const, side: null } } };
+    const b = syncDriveAddon(priced, auto) as JaluziLayer;
+    expect(b.addons).toHaveLength(1);
+    expect(b.addons[0]).toMatchObject({ name: 'Motor · Otomasyon', unitPrice: 1500 });
+    const manual = { ...b, options: { ...b.options, drive: { kind: 'manual' as const, power: null, side: null } } };
+    expect(syncDriveAddon(b, manual).addons).toEqual([]);
   });
 });
 
@@ -248,11 +288,10 @@ describe('zincir etkisi (L4)', () => {
 });
 
 describe('yön başlığı ve zincir yönü özeti (Revize T2)', () => {
-  it('driveSideTitle: manuel/seçilmemiş Zincir, motor/otomasyon Motor, redüktör Redüktör', () => {
+  it('driveSideTitle: manuel/seçilmemiş Zincir, motor Motor, redüktör Redüktör', () => {
     expect(driveSideTitle(null)).toBe('Zincir Yönü');
     expect(driveSideTitle('manual')).toBe('Zincir Yönü');
     expect(driveSideTitle('motor')).toBe('Motor Yönü');
-    expect(driveSideTitle('automation')).toBe('Motor Yönü');
     expect(driveSideTitle('reducer')).toBe('Redüktör Yönü');
   });
 

@@ -142,9 +142,9 @@ function driveOf(placement: LayerPlacement): DriveOptions | null {
   return (placement.options as { drive?: DriveOptions } | null | undefined)?.drive ?? null;
 }
 
-/** Motor ya da otomasyon, yönü (köşe) seçilmişse kutunun üstünde silindir; yön boşsa çizilmez. */
+/** Motor (otomasyon dahil), yönü (köşe) seçilmişse kutunun üstünde silindir; yön boşsa çizilmez. */
 function motorCylinder(box: Box, body: BodyRect, drive: DriveOptions | null): DrawOp[] {
-  if (drive === null || (drive.kind !== 'motor' && drive.kind !== 'automation') || drive.side === null) return [];
+  if (drive === null || drive.kind !== 'motor' || drive.side === null) return [];
   const width = Math.min(box.width, Math.max(box.width * MOTOR_WIDTH_RATIO, MOTOR_MIN_WIDTH_DP));
   const x = drive.side === 'left' ? box.x : box.x + box.width - width;
   const y = Math.max(box.y - MOTOR_HEIGHT_DP, body.top);

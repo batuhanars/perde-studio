@@ -7,11 +7,13 @@ import { PAIR_PART_LABELS } from '../../../domain/product';
 import {
   driveChoices,
   driveSideTitle,
+  needsPower,
   needsSide,
   OPTION_LABELS,
   type DikeyStorOpening,
   type DriveKind,
   type DriveOptions,
+  type MotorPower,
   type OptionsPatch,
   type PliseKind,
   type TulGather,
@@ -102,7 +104,7 @@ function StorRows({ layer, patch, onChainSide }: { layer: StorLayer; patch: Patc
         <AppText variant="label" className={SECTION_TITLE_CLASS}>
           Çıta Adedi
         </AppText>
-        <View className="flex-row items-center gap-3">
+        <View className="flex-row items-center justify-between">
           <StepperButton label="Çıtayı azalt" symbol="−" disabled={slatCount <= 0} onPress={() => patch({ slatCount: Math.max(slatCount - 1, 0) })} />
           <AppText variant="measurement" className="min-w-[56px] text-center font-num-semibold text-[26px]">
             {String(slatCount)}
@@ -131,12 +133,12 @@ function DikeyStorRows({ layer, patch, onChainSide }: { layer: DikeyStorLayer; p
   );
 }
 
-/** Çalışma şekli → yön: üst seçim yapılınca alt satır belirir (kural `driveChoices` / `needsSide`); motor gücü seçilmez (Revize Q), eski kayıttaki değer saklı kalır. */
+/** Çalışma şekli → yön: üst seçim yapılınca alt satır belirir (kural `driveChoices` / `needsSide`); motor seçiliyken "Motor Tipi" (Revize U1) çalışma şeklinin altında, yönden önce çıkar. */
 function DriveRows({ layer, patch, onChainSide }: { layer: JaluziLayer | StorLayer | ZebraLayer | DikeyStorLayer; patch: Patcher; onChainSide: (side: CurtainSide | null) => void }) {
   const drive: DriveOptions = layer.options.drive;
   const choices = driveChoices(layer);
   const setDrive = (next: Partial<DriveOptions>) => patch({ drive: next });
-  // Yön satırı (Revize T2): manuel/seçilmemiş "Zincir Yönü" `chain_side`a, redüktör/motor/otomasyon `drive.side`a yazar.
+  // Yön satırı (Revize T2): manuel/seçilmemiş "Zincir Yönü" `chain_side`a, redüktör/motor `drive.side`a yazar.
   const chainMode = !needsSide(drive.kind);
   return (
     <>
@@ -146,6 +148,14 @@ function DriveRows({ layer, patch, onChainSide }: { layer: JaluziLayer | StorLay
           choices={choices.map((value) => ({ value, label: OPTION_LABELS.drive[value] }))}
           selected={drive.kind}
           onSelect={(value: DriveKind | null) => setDrive({ kind: value })}
+        />
+      )}
+      {needsPower(drive.kind) && (
+        <ChipSection
+          title="Motor Tipi"
+          choices={(['rechargeable', 'electric', 'automation'] as const).map((value) => ({ value, label: OPTION_LABELS.power[value] }))}
+          selected={drive.power}
+          onSelect={(value: MotorPower | null) => setDrive({ power: value })}
         />
       )}
       {chainMode ? (

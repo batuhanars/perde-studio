@@ -178,7 +178,7 @@ describe('M2: mekanik desenleri', () => {
 // M3: motor, zincir, kurdele, lazer, çıta
 
 const none = { kind: null, power: null, side: null } as const;
-type DriveInput = { kind: 'motor' | 'automation' | 'manual' | 'reducer' | null; power: null; side: 'left' | 'right' | null };
+type DriveInput = { kind: 'motor' | 'manual' | 'reducer' | null; power: 'automation' | null; side: 'left' | 'right' | null };
 const storOptions = (over: Partial<{ drive: DriveInput; slatCount: number; laser: boolean }> = {}) => ({
   drive: none,
   slatCount: 0,
@@ -188,8 +188,8 @@ const storOptions = (over: Partial<{ drive: DriveInput; slatCount: number; laser
 
 describe('M3: motor silindiri', () => {
   const rect = { x: 100, y: 40, width: 200, height: 110 };
-  const motor = (side: 'left' | 'right' | null, kind: 'motor' | 'automation' | 'reducer' | 'manual' = 'motor') =>
-    layerDetailOps(box('zebra', { options: { drive: { kind, power: null, side } } }, rect), BODY);
+  const motor = (side: 'left' | 'right' | null, kind: 'motor' | 'reducer' | 'manual' = 'motor', power: 'automation' | null = null) =>
+    layerDetailOps(box('zebra', { options: { drive: { kind, power, side } } }, rect), BODY);
   const cylinder = (ops: DrawOp[]) => ops.find((op) => op.op === 'rect' && op.fill === 'motor');
 
   it('motor sol köşeye yaslı: genişlik %40, yükseklik 9, köşe 4,5, kutunun hemen üstünde, ucunda ayraç', () => {
@@ -200,7 +200,7 @@ describe('M3: motor silindiri', () => {
 
   it('sağ köşede sağa yaslı; otomasyon da motor gibi', () => {
     expect(cylinder(motor('right'))).toMatchObject({ x: 220, width: 80 });
-    expect(cylinder(motor('left', 'automation'))).toBeDefined();
+    expect(cylinder(motor('left', 'motor', 'automation'))).toBeDefined();
   });
 
   it('en az 22 dp, kutudan büyük olmaz; gövde üstüne taşmaz', () => {
