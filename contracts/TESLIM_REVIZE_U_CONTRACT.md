@@ -36,3 +36,7 @@ Emülatör bulgusu: tuvalde "JALUZİ / 100 × 200" görünürken, PDF'te aynı k
 
 ## 3. Dev notları
 (Dev buraya yazar: contract'tan sapma, karşılaşılan durum, açık gözlem.)
+
+- **U1:** `DriveKind` artık `manual | reducer | motor` (otomasyon türden kalktı); `MotorPower` + `automation`. `readDrive` eski `kind: 'automation'`ı motor + Otomasyon yapar. `layerDetails.motorCylinder` yalnız `motor`a bakar (otomasyon da motor). Eski ek kalem adı olduğu gibi kalır; yeniden eşitleme yalnız tür/güç değişince olur (mevcut davranış).
+- **U2:** Yalnız `SwitchRow` (`justify-between` -> `gap-3`). Satır Pressable'ı tam genişlikte kaldı, dokunma alanı küçülmedi. Render testi yazılmadı (projede bileşen render altyapısı yok), cihazda PM görecek.
+- **U3:** `productCanvasLabel` 4. parametre `{ shrunkMeasureScale }` aldı; yalnız PDF verir (`PDF_MEASURE_SCALE = 0.75`). Sıra: tek satır, normal iki satır, küçültülmüş iki satır (yalnız PDF), dikey, yalnız ad. `CanvasLabel.measureScale` ölçü satırının yazı boyunu taşır. `layerLabelSvg` iki satır kararını artık `label.text` ile yeniden ölçmez (küçültülmüş satır `text` ile ölçülemez). 7 hane `100 × 200` gerçek PDF kutusunda sığıyor mu, PM cihazda/PDF'te görsün.
