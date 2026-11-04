@@ -57,4 +57,7 @@ Bugünkü durum yanlış: M contract'ındaki "ikisi aynı kutuda, üst üste bin
 Release APK, mevcut sürümün üstüne kurulur, veri korunur. Tuvalde ve teklif + föy PDF'inde ölçülerek: eski #4 tül stor; yeni tül stor; iki zincir aynı ve farklı tarafta; dahil değil soluk. Jaluzi: kurdele aç, renk seç, Beyaz ve Bordo; kapat ve aç; force-stop sonrası renk duruyor; eski jaluzi siparişi bozulmuyor.
 
 ## 5. Dev notları
-(Dev buraya yazar: contract'tan sapma, karşılaşılan durum, açık gözlem.)
+- **N1:** `pairPartBox` `tul` -> üst yarı, `stor` -> alt yarı. `boxBase` stor bölmesi `storFill`. `chainInsetFactor`, `TUL_STOR_CHAIN_INSET_FACTOR` ve `chainShape`teki çarpan kaldırıldı (başka kullanan yoktu). PDF ve tuval aynı placement'tan geldiği için tül stora özel ayrı dal gerekmedi.
+- **N1 yan etki (sapma değil, davranışı değiştirme):** `layersAtPoint` isabeti geometriden okunduğu için tül storda artık her dokunuş kendi yarısındaki bölmeyi verir (eskiden iki bölme birlikte dönerdi). `pairs.test.ts`teki iki test buna göre güncellendi (gerekçeli). Izleyici (stor) bölmenin not işareti kendi kutusunun üstünde, artık tül bölmesinin alt yarısıyla çakışmıyor; yalnız yorum güncellendi.
+- **N2:** `FonRows`taki renk bloğu `ColorDots` (`ProductOptionsContent.tsx` içinde, dosyadan ayrı bileşen dosyası açılmadı) olarak çıkarıldı, fon ve jaluzi kullanıyor. Eski testlerdeki `JaluziOptions` literallerine `ribbonColor: null` eklendi (`catalogPersistence.test.ts`, `migrationV15.test.ts`).
+- Açık gözlem: renkli kurdele toplu çizimde 4 ayrı `Path` (kurdele başına 2), bilinçli, performans etkisi ihmal edilebilir. Cihazda doğrulanmadı.
