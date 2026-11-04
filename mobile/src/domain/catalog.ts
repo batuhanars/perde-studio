@@ -18,14 +18,14 @@ export interface CatalogCategoryInfo {
   label: string;
   /** "+ Yeni ..." düğmesi ve yeni kayıt formunun başlığı. */
   newLabel: string;
-  /** Grupta seçilebilir birimler; ilki varsayılan. */
+  /** Grupta seçilebilir birimler; ilki varsayılan. Kumaş ve Mekanik'te üçü de seçilir (Revize R2). */
   allowedUnits: readonly FabricUnit[];
 }
 
 /** Tek tablo, tek yer: sekme sırası, etiketler ve izinli birimler (Teslim K1). */
 export const CATALOG_CATEGORIES: readonly CatalogCategoryInfo[] = [
-  { category: 'fabric', label: 'Kumaş', newLabel: 'Yeni Kumaş', allowedUnits: ['mt'] },
-  { category: 'mechanical', label: 'Mekanik', newLabel: 'Yeni Mekanik', allowedUnits: ['m2'] },
+  { category: 'fabric', label: 'Kumaş', newLabel: 'Yeni Kumaş', allowedUnits: ['mt', 'm2', 'adet'] },
+  { category: 'mechanical', label: 'Mekanik', newLabel: 'Yeni Mekanik', allowedUnits: ['m2', 'mt', 'adet'] },
   { category: 'side_product', label: 'Yan Ürün', newLabel: 'Yeni Yan Ürün', allowedUnits: ['adet', 'mt', 'm2'] },
   { category: 'accessory', label: 'Aksesuar', newLabel: 'Yeni Aksesuar', allowedUnits: ['adet', 'mt', 'm2'] },
   { category: 'wallpaper', label: 'Duvar Kağıdı', newLabel: 'Yeni Duvar Kağıdı', allowedUnits: ['m2'] },
@@ -191,10 +191,10 @@ export function searchFabrics(
     );
 }
 
-/** Son kullanılan kumaşlar (`lastUsedAt` azalan), verilen birimde, arşivliler hariç; hiç kullanılmamışlar girmez. */
+/** Son kullanılan kumaşlar (`lastUsedAt` azalan), verilen birimde (`undefined` = her birim), arşivliler hariç; hiç kullanılmamışlar girmez. */
 export function recentFabrics(
   fabrics: readonly Fabric[],
-  unit: FabricUnit | readonly FabricUnit[],
+  unit: FabricUnit | readonly FabricUnit[] | undefined,
   limit = 6,
   category?: CatalogCategory
 ): Fabric[] {

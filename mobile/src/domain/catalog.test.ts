@@ -348,10 +348,32 @@ describe('pleatTypesNewestFirst (Teslim D-a)', () => {
   });
 });
 
+describe('seçici: birim süzmesi (Teslim Revize R2)', () => {
+  const fabrics = [
+    fabric({ id: 'mt', category: 'fabric', unit: 'mt', lastUsedAt: '2026-10-01T00:00:00.000Z' }),
+    fabric({ id: 'm2', category: 'fabric', model: 'M2', unit: 'm2', lastUsedAt: '2026-10-02T00:00:00.000Z' }),
+    fabric({ id: 'adet', category: 'fabric', model: 'Adet', unit: 'adet', lastUsedAt: '2026-10-03T00:00:00.000Z' }),
+    fabric({ id: 'mech-m2', category: 'mechanical', model: 'Jaluzi', unit: 'm2' }),
+    fabric({ id: 'mech-adet', category: 'mechanical', model: 'Motor', unit: 'adet' }),
+  ];
+
+  it('rustik dışında birim verilmez: grubun bütün kayıtları (arama ve son kullanılanlar dahil) görünür', () => {
+    expect(searchFabrics(fabrics, '', undefined, 'fabric').map((f) => f.unit).sort()).toEqual(['adet', 'm2', 'mt']);
+    expect(searchFabrics(fabrics, '', undefined, 'mechanical').map((f) => f.id).sort()).toEqual(['mech-adet', 'mech-m2']);
+    expect(searchFabrics(fabrics, 'adet', undefined, 'fabric').map((f) => f.id)).toEqual(['adet']);
+    expect(recentFabrics(fabrics, undefined, undefined, 'fabric').map((f) => f.id)).toEqual(['adet', 'm2', 'mt']);
+  });
+
+  it('rustikte yalnız mt kayıtları', () => {
+    expect(searchFabrics(fabrics, '', ['mt'], 'fabric').map((f) => f.id)).toEqual(['mt']);
+    expect(recentFabrics(fabrics, ['mt'], undefined, 'fabric').map((f) => f.id)).toEqual(['mt']);
+  });
+});
+
 describe('katalog grupları (Teslim K1)', () => {
   it('CATALOG_CATEGORIES: sekme sırası ve izinli birimler', () => {
     expect(CATALOG_CATEGORIES.map((info) => info.category)).toEqual(['fabric', 'mechanical', 'side_product', 'accessory', 'wallpaper']);
-    expect(CATALOG_CATEGORIES.map((info) => info.allowedUnits)).toEqual([['mt'], ['m2'], ['adet', 'mt', 'm2'], ['adet', 'mt', 'm2'], ['m2']]);
+    expect(CATALOG_CATEGORIES.map((info) => info.allowedUnits)).toEqual([['mt', 'm2', 'adet'], ['m2', 'mt', 'adet'], ['adet', 'mt', 'm2'], ['adet', 'mt', 'm2'], ['m2']]);
     expect(CATALOG_CATEGORIES.map((info) => info.newLabel)).toEqual(['Yeni Kumaş', 'Yeni Mekanik', 'Yeni Yan Ürün', 'Yeni Aksesuar', 'Yeni Duvar Kağıdı']);
   });
 

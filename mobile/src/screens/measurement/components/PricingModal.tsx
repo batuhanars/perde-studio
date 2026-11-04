@@ -130,8 +130,9 @@ function PricingModalBody({
   const readOnly = useReadOnly();
 
   const unit = layerQuantityUnit(layer);
-  // Katalog listesi ve yeni kayıt formu: rustikte yalnız mt kayıtları (I2; `adet` alanı ve eski kayıtlar durur), diğer ürünlerde yalnız ürünün birimi (F6).
-  const fabricUnits: readonly FabricUnit[] = layer.type === 'rustik' ? ['mt'] : [unit];
+  // Katalog listesi ve yeni kayıt formu: rustikte yalnız mt kayıtları (I2; `adet` alanı ve eski kayıtlar durur).
+  // Diğer ürünlerde birim süzmesi yok (Revize R2): grubun bütün kayıtları görünür, satırın birimi seçilen kayıttan gelir.
+  const fabricUnits: readonly FabricUnit[] | undefined = layer.type === 'rustik' ? ['mt'] : undefined;
   const selectedFabric = fabrics.find((candidate) => candidate.id === layer.pricing.fabricId) ?? null;
   // Pile: tül, fon ve güneşlikte (A-h); güneşlikte isteğe bağlı.
   const hasPleat = layer.type === 'tul' || layer.type === 'fon' || layer.type === 'guneslik';
@@ -220,7 +221,7 @@ function PricingModalBody({
                     {recentModelLine(recent)}
                   </AppText>
                   <AppText variant="measurement" className="font-num-semibold text-[18px] text-primary" numberOfLines={1}>
-                    {recent.unitPrice === null ? '—' : formatMoney(recent.unitPrice)}
+                    {fabricPriceUnitText(recent)}
                   </AppText>
                 </Pressable>
               );
@@ -261,6 +262,7 @@ function PricingModalBody({
             items={columns.variants.map((fabric) => ({
               key: fabric.id,
               label: variantLabel(fabric),
+              meta: fabricPriceUnitText(fabric),
               on: fabric.id === layer.pricing.fabricId,
             }))}
             onPress={(id) => {
@@ -508,7 +510,7 @@ function PricingModalBody({
         visible={formOpen}
         fabric={null}
         lockedCategory={categoryForProduct(layer.type)}
-        lockedUnit={fabricUnits[0]}
+        lockedUnit={layer.type === 'rustik' ? 'mt' : undefined}
         newLabelOverride={newLabel}
         onClose={() => setFormOpen(false)}
         onSaved={(fabricId) => {
@@ -554,7 +556,15 @@ function catalogSectionTitle(type: ProductType, category: CatalogCategory): stri
 interface ColumnItem {
   key: string;
   label: string;
+  /** Satırın sağında küçük metin (kaydın fiyatı ve birimi, Revize R2). */
+  meta?: string;
   on: boolean;
+}
+
+/** Kaydın fiyatı birimiyle: "670 TL / mt"; fiyat girilmemişse yalnız birim ("mt", "m²", "adet"). */
+function fabricPriceUnitText(fabric: Pick<Fabric, 'unit' | 'unitPrice'>): string {
+  const unitText = fabricUnitLabel(fabric.unit);
+  return fabric.unitPrice === null ? unitText : `${formatMoney(fabric.unitPrice)} / ${unitText}`;
 }
 
 /** Marka / Model / Renk sütunu (tasarım: beyaz kart, 13/700 başlık, 48 yüksek satırlar). */
@@ -584,6 +594,11 @@ function FabricColumn({ title, items, onPress }: { title: string; items: ColumnI
             >
               {item.label}
             </AppText>
+            {item.meta !== undefined && (
+              <AppText variant="body" className="font-sans-medium text-[12.5px] text-text-label" numberOfLines={1}>
+                {item.meta}
+              </AppText>
+            )}
           </Pressable>
         ))}
       </ScrollView>

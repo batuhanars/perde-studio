@@ -37,9 +37,9 @@ interface FabricFormBoxProps {
    */
   lockedCategory?: CatalogCategory;
   /**
-   * Verilirse birim çipi yalnız bu birimi gösterir ve o seçilidir. "Kumaş ve Fiyat"
-   * penceresinden açılan yeni kayıt yalnız ürünün birimiyle eşleşebilir (F6);
-   * başka birim seçilirse kayıt seçilemez ve listede görünmezdi.
+   * Verilirse birim çipi yalnız bu birimi gösterir ve o seçilidir. Yalnız rustik için verilir
+   * (I2: rustikte mt kaydı); diğer ürünlerde (Teslim Revize R2) verilmez, birim seçilebilir:
+   * ölçü ekranındaki form katalog ekranıyla aynıdır.
    */
   lockedUnit?: FabricUnit;
   /** Yeni kayıt başlığı grubun `newLabel`ı yerine bunu kullanır (rustikten açılınca "Yeni Rustik", I2). */
