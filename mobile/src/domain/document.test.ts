@@ -182,7 +182,7 @@ describe('buildOrderDocument', () => {
       'Liste Toplamı',
       'İskonto',
       'Anlaşılan Tutar',
-      'Aksesuar (iskonto dışı)',
+      'Aksesuar',
       'Genel Toplam',
       'Alınan Kapora',
       'Kalan',

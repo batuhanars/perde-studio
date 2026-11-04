@@ -9,7 +9,7 @@ import { ActionMenu } from '../../components/shared/ActionMenu';
 import type { Rect } from '../../components/shared/keypadPosition';
 import { AppText } from '../../components/ui/AppText';
 import { isOrderLocked, lockedLabel, type Order, type OrderItem } from '../../domain/order';
-import { orderMoney, orderSummaryNotIncluded, orderSummaryRows, orderWarningText, summarySubtitle } from '../../domain/orderSummary';
+import { accessoriesLabel, orderMoney, orderSummaryNotIncluded, orderSummaryRows, orderWarningText, summarySubtitle } from '../../domain/orderSummary';
 import { useCatalogStore } from '../../store/catalogStore';
 import { useCustomerStore } from '../../store/customerStore';
 import { useMeasurementStore } from '../../store/measurementStore';
@@ -102,7 +102,7 @@ export function OrderSummaryScreen({ order }: { order: Order }) {
         onEdit={(item) => setForm({ kind: 'edit', item })}
         onOpenMenu={(item, anchor) => setMenu({ item, anchor })}
         locked={locked}
-        discountIncludesItems={order.discountIncludesItems}
+        label={accessoriesLabel(order)}
       />
       <OrderNoteCard note={order.note} locked={locked} onChange={(text) => setOrderNote(order.id, text)} />
     </View>

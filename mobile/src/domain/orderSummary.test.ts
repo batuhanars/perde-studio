@@ -1,6 +1,7 @@
 import type { Fabric, PleatType } from './catalog';
 import type { Order, OrderItem } from './order';
 import {
+  accessoriesLabel,
   buildOrderItemInput,
   deliveryDateFromPicker,
   deliveryDateToPickerValue,
@@ -17,6 +18,7 @@ import {
 import { orderDay } from './archiveSearch';
 import type { ProductLayer, Room, Window } from './types';
 import { createRustik } from './product';
+import { formatMoney } from './pricing';
 
 function priced(quantity: number | null, unitPrice: number | null, extra: Partial<ProductLayer['pricing']> = {}) {
   return { fabricId: null, pleatTypeId: null, quantity, quantityManual: false, unitPrice, ...extra };
@@ -479,5 +481,23 @@ describe('orderMoney: iskonto aksesuarı kapsıyor (Teslim J5)', () => {
       'remaining',
     ]);
     expect(orderMoneyRows(off, orderMoney(off)).find((row) => row.key === 'accessories')!.label).toBe('Aksesuar (iskonto dışı)');
+  });
+
+  it('Revize Q4: aksesuar etiketi: yeni, eski iskontosuz, eski tutar iskontolu, eski yüzde iskontolu; tutarlar değişmez', () => {
+    const cases = [
+      { o: order({ rooms: listOf(1000), items, discountIncludesItems: true }), label: 'Aksesuar' },
+      { o: order({ rooms: listOf(1000), items, discountIncludesItems: false }), label: 'Aksesuar' },
+      { o: order({ rooms: listOf(1000), items, discount: 100, discountIncludesItems: false }), label: 'Aksesuar (iskonto dışı)' },
+      { o: order({ rooms: listOf(1000), items, discountPercent: 10, discountIncludesItems: false }), label: 'Aksesuar (iskonto dışı)' },
+    ];
+    for (const { o, label } of cases) {
+      expect(accessoriesLabel(o)).toBe(label);
+      const money = orderMoney(o);
+      const row = orderMoneyRows(o, money).find((candidate) => candidate.key === 'accessories')!;
+      expect(row.label).toBe(label);
+      expect(row.value).toBe(formatMoney(money.accessories));
+    }
+    const plain = cases[1].o;
+    expect(orderMoney(plain).accessories).toBe(orderMoney(order({ rooms: listOf(1000), items, discount: 100, discountIncludesItems: false })).accessories);
   });
 });

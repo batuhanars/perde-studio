@@ -253,6 +253,16 @@ export const MONEY_LABELS = {
   remaining: 'Kalan',
 } as const;
 
+/**
+ * Aksesuar satırının etiketi, TEK yerde (Teslim Revize Q4): özet tablosu, aksesuar grubu başlığı, tutar kartı,
+ * teklif ve föy buradan okur. Eski siparişte (`discountIncludesItems === false`) iskonto yoksa (tutar da yüzde de
+ * `null`) "(iskonto dışı)" bilgisi anlamsızdır, etiket "Aksesuar" olur; iskontosu olan eski siparişte etiket aynen kalır.
+ */
+export function accessoriesLabel(order: Pick<Order, 'discount' | 'discountPercent' | 'discountIncludesItems'>): string {
+  if (order.discountIncludesItems) return MONEY_LABELS.accessoriesIncluded;
+  return order.discount === null && order.discountPercent === null ? MONEY_LABELS.accessoriesIncluded : MONEY_LABELS.accessories;
+}
+
 /** Tutar özeti satırının anahtarı (Teslim J5): ekran ve belge sıraya ve etikete bakar, tonu kendi seçer. */
 export type MoneyRowKey = 'listTotal' | 'accessories' | 'discount' | 'agreed' | 'grandTotal' | 'deposit' | 'remaining';
 
@@ -284,13 +294,13 @@ export function orderMoneyRows(
   if (order.discountIncludesItems) {
     const accessories: MoneyRow = {
       key: 'accessories',
-      label: MONEY_LABELS.accessoriesIncluded,
+      label: accessoriesLabel(order),
       value: formatMoney(money.accessories),
     };
     return [listTotal, accessories, discount, grandTotal, deposit, remaining];
   }
   const agreed: MoneyRow = { key: 'agreed', label: MONEY_LABELS.agreed, value: formatMoney(money.agreed) };
-  const accessories: MoneyRow = { key: 'accessories', label: MONEY_LABELS.accessories, value: formatMoney(money.accessories) };
+  const accessories: MoneyRow = { key: 'accessories', label: accessoriesLabel(order), value: formatMoney(money.accessories) };
   return [listTotal, discount, agreed, accessories, grandTotal, deposit, remaining];
 }
 

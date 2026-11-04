@@ -6,7 +6,7 @@ import { AppText } from '../../components/ui/AppText';
 import { MaterialIcons } from '../../components/ui/Icon';
 import { fabricUnitLabel } from '../../domain/catalog';
 import type { OrderItem } from '../../domain/order';
-import { GIFT_LABEL, isGift, itemTotal, MONEY_LABELS } from '../../domain/orderSummary';
+import { GIFT_LABEL, isGift, itemTotal } from '../../domain/orderSummary';
 import { formatMoney, formatMoneyAmount, formatQuantityNumber } from '../../domain/pricing';
 import { TOUCH } from '../../theme/layout';
 import { SUMMARY_COLUMNS } from './RoomGroupCard';
@@ -20,8 +20,8 @@ interface AccessoryGroupProps {
   onOpenMenu: (item: OrderItem, anchor: Rect) => void;
   /** Kilitli sipariş (L-e): kalem satırında ⋮ ve düzenleme yok, "+ Kalem Ekle" gizli. */
   locked: boolean;
-  /** İskonto aksesuarı kapsıyor (Teslim J5): başlıkta "(iskonto dışı)" yazmaz. */
-  discountIncludesItems: boolean;
+  /** Başlık etiketi (`accessoriesLabel`, Teslim Revize Q4). */
+  label: string;
 }
 
 function ItemRow({
@@ -92,12 +92,12 @@ function ItemRow({
  * "+ Kalem Ekle". Kalem satırında ⋮ → Düzenle / Sil (katalog menü deseni).
  * Kalem yokken yalnız ekle düğmesi görünür.
  */
-export function AccessoryGroup({ items, subtotal, onAdd, onEdit, onOpenMenu, locked, discountIncludesItems }: AccessoryGroupProps) {
+export function AccessoryGroup({ items, subtotal, onAdd, onEdit, onOpenMenu, locked, label }: AccessoryGroupProps) {
   return (
     <View className="overflow-hidden rounded-[14px] border border-line-softer bg-white">
       <View className="flex-row items-center justify-between gap-3 border-b border-line-softer bg-surface-alt px-4 py-2.5">
         <AppText variant="label" className="flex-1 font-sans-bold text-[13px] tracking-[0.06em] text-text-secondary" numberOfLines={1}>
-          {discountIncludesItems ? MONEY_LABELS.accessoriesIncluded : MONEY_LABELS.accessories}
+          {label}
         </AppText>
         <AppText variant="measurement" className="font-num-bold text-[17px] text-text-secondary">
           {formatMoney(subtotal)}
