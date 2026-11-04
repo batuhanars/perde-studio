@@ -1,6 +1,12 @@
 import { Alert } from 'react-native';
 
-import { canDeleteCustomer, canDeleteOrder } from '../../domain/deletion';
+import {
+  canDeleteCustomer,
+  canDeleteOrder,
+  countSignedContracts,
+  customerDeleteMessage,
+  orderDeleteMessage,
+} from '../../domain/deletion';
 import { formatOrderNumber } from '../../domain/order';
 import { useCustomerStore } from '../../store/customerStore';
 import { deleteCustomer } from '../../store/deleteCustomer';
@@ -27,10 +33,7 @@ export function requestDeleteCustomer(customerId: string): void {
   }
 
   const orderCount = orders.filter((order) => order.customerId === customerId).length;
-  const message =
-    orderCount === 0
-      ? 'Müşteri kalıcı olarak silinecek. Bu işlem geri alınamaz.'
-      : `Müşteri ve ${orderCount} siparişi kalıcı olarak silinecek. Bu işlem geri alınamaz.`;
+  const message = customerDeleteMessage(orderCount, countSignedContracts(customerId, orders));
   Alert.alert(`${customer.name} silinsin mi?`, message, [
     { text: 'Vazgeç', style: 'cancel' },
     { text: 'Sil', style: 'destructive', onPress: () => deleteCustomer(customerId) },
@@ -48,7 +51,7 @@ export function requestDeleteOrder(orderId: string): void {
     return;
   }
 
-  Alert.alert(`Sipariş ${formatOrderNumber(order.number)} silinsin mi?`, 'Bu işlem geri alınamaz.', [
+  Alert.alert(`Sipariş ${formatOrderNumber(order.number)} silinsin mi?`, orderDeleteMessage(order.contract), [
     { text: 'Vazgeç', style: 'cancel' },
     { text: 'Sil', style: 'destructive', onPress: () => useMeasurementStore.getState().deleteOrder(orderId) },
   ]);

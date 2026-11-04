@@ -1,5 +1,11 @@
 import type { OrderContract } from './contract';
-import { canDeleteCustomer, canDeleteOrder, CUSTOMER_SIGNED_REASON, ORDER_SIGNED_REASON } from './deletion';
+import {
+  canDeleteCustomer,
+  canDeleteOrder,
+  countSignedContracts,
+  customerDeleteMessage,
+  orderDeleteMessage,
+} from './deletion';
 
 const SIG = { width: 1000, height: 400, strokes: [[0, 0, 300, 0]] };
 const AT = '2026-10-21T08:00:00.000Z';
@@ -24,10 +30,20 @@ describe('canDeleteOrder (Teslim D-e)', () => {
     expect(canDeleteOrder({ archivedAt: AT }, contractWith({}))).toEqual({ ok: true });
   });
 
-  it('arşivli + tek imza bile varsa silinemez, sebep metni döner', () => {
-    expect(canDeleteOrder({ archivedAt: AT }, contractWith({ customer: true }))).toEqual({ ok: false, reason: ORDER_SIGNED_REASON });
-    expect(canDeleteOrder({ archivedAt: AT }, contractWith({ seller: true }))).toEqual({ ok: false, reason: ORDER_SIGNED_REASON });
-    expect(ORDER_SIGNED_REASON).toBe('Bu siparişin imzalı sözleşmesi var, silinemez. Arşivde kalabilir.');
+  it('arşivli + imzalı da silinir (Teslim S1), tek imza da', () => {
+    expect(canDeleteOrder({ archivedAt: AT }, contractWith({ customer: true, seller: true }))).toEqual({ ok: true });
+    expect(canDeleteOrder({ archivedAt: AT }, contractWith({ customer: true }))).toEqual({ ok: true });
+    expect(canDeleteOrder({ archivedAt: AT }, contractWith({ seller: true }))).toEqual({ ok: true });
+  });
+
+  it('arşivsiz imzalı sipariş yine engelli', () => {
+    expect(canDeleteOrder({ archivedAt: null }, contractWith({ seller: true })).ok).toBe(false);
+  });
+
+  it('onay metni: imzasız ve imzalı', () => {
+    expect(orderDeleteMessage(null)).toBe('Bu işlem geri alınamaz.');
+    expect(orderDeleteMessage(contractWith({}))).toBe('Bu işlem geri alınamaz.');
+    expect(orderDeleteMessage(contractWith({ seller: true }))).toBe('İmzalı sözleşmesi de silinecek. Bu işlem geri alınamaz.');
   });
 });
 
@@ -43,16 +59,27 @@ describe('canDeleteCustomer (Teslim D-e)', () => {
     expect(canDeleteCustomer(archived, [{ customerId: 'c1', contract: null }])).toEqual({ ok: true });
   });
 
-  it('siparişlerden biri imzalıysa silinemez (sipariş aktif ya da arşivli olsun)', () => {
+  it('arşivli müşteri imzalı siparişi olsa da silinir; arşivsiz engelli (Teslim S1)', () => {
     const orders = [
       { customerId: 'c1', contract: null },
       { customerId: 'c1', contract: contractWith({ seller: true }) },
     ];
-    expect(canDeleteCustomer(archived, orders)).toEqual({ ok: false, reason: CUSTOMER_SIGNED_REASON });
-    expect(CUSTOMER_SIGNED_REASON).toBe('Bu müşterinin imzalı siparişi var, silinemez. Arşivde kalabilir.');
+    expect(canDeleteCustomer(archived, orders)).toEqual({ ok: true });
+    expect(canDeleteCustomer({ id: 'c1', archivedAt: null }, orders).ok).toBe(false);
   });
 
-  it('başka müşterinin imzalı siparişi engellemez', () => {
-    expect(canDeleteCustomer(archived, [{ customerId: 'c2', contract: contractWith({ customer: true }) }]).ok).toBe(true);
+  it('onay metni: imzalı sözleşme sayısı yalnız bu müşterinin siparişlerinden', () => {
+    const orders = [
+      { customerId: 'c1', contract: null },
+      { customerId: 'c1', contract: contractWith({ seller: true }) },
+      { customerId: 'c1', contract: contractWith({ customer: true, seller: true }) },
+      { customerId: 'c2', contract: contractWith({ customer: true }) },
+    ];
+    expect(countSignedContracts('c1', orders)).toBe(2);
+    expect(customerDeleteMessage(0, 0)).toBe('Müşteri kalıcı olarak silinecek. Bu işlem geri alınamaz.');
+    expect(customerDeleteMessage(3, 0)).toBe('Müşteri ve 3 siparişi kalıcı olarak silinecek. Bu işlem geri alınamaz.');
+    expect(customerDeleteMessage(3, 2)).toBe(
+      'Müşteri ve 3 siparişi kalıcı olarak silinecek. 2 imzalı sözleşme de silinecek. Bu işlem geri alınamaz.',
+    );
   });
 });

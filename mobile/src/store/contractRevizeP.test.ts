@@ -165,7 +165,7 @@ describe('unlockOrder keepContract (P3)', () => {
     expect(after.reopenedAt).toBe('2026-11-05T09:30:00.000Z');
   });
 
-  it('sipariş değişince sözleşme görüntüsü aynı kalır; imzalıyken ödeme şartı yazılmaz, silme engelli', () => {
+  it('sipariş değişince sözleşme görüntüsü aynı kalır; imzalıyken ödeme şartı yazılmaz', () => {
     ms().setOrderPaymentTerms(orderId, 'İlk şart');
     signedBoth();
     const frozen = JSON.stringify(order().contract!.snapshot);
@@ -177,8 +177,6 @@ describe('unlockOrder keepContract (P3)', () => {
     expect(order().discountPercent).toBe(10);
     expect(order().paymentTerms).toBe('İlk şart');
     expect(JSON.stringify(order().contract!.snapshot)).toBe(frozen);
-    ms().archiveOrders([orderId], T2);
-    expect(ms().deleteOrder(orderId)).toBe(false);
   });
 
   it('lockOrder sözleşmeye ve reopenedAt e dokunmaz; yeniden açışta son açılış yazılır', () => {

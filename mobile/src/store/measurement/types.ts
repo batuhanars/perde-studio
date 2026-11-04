@@ -408,12 +408,12 @@ export interface MeasurementStore {
   /**
    * Siparişi kalıcı siler (Teslim D-f): store'dan ÇIKARIR; persister farkı
    * siparişi ve bütün çocuk satırlarını tombstone yazar. Kuralı kendisi denetler
-   * (`canDeleteOrder`): arşivli ve imzasız değilse no-op, `false` döner.
+   * (`canDeleteOrder`): arşivli değilse no-op, `false` döner.
    */
   deleteOrder: (orderId: string) => boolean;
   /**
    * Müşterinin bütün siparişlerini siler (müşteri silmenin parçası, D-f).
-   * Müşteri adına imzalı sipariş varsa hiçbirini silmez, `false` döner. Ekran
+   * İmzalı sipariş engel değildir (Teslim S1). Ekran
    * bunu doğrudan çağırmaz; `deleteCustomer` çağırır.
    */
   deleteOrdersOfCustomer: (customerId: string) => boolean;

@@ -170,7 +170,6 @@ export function createOrderActions({ set, get }: StoreContext): Pick<
 
     deleteOrdersOfCustomer: (customerId) => {
       const own = get().orders.filter((order) => order.customerId === customerId);
-      if (own.some((order) => hasAnySignature(order.contract))) return false;
       if (own.length === 0) return true;
       set((state) => removeOrders(state, own.map((order) => order.id)));
       return true;
