@@ -1,3 +1,5 @@
+> **BEKLEMEDE (2026-11-04):** uygulanmadı. Sahibi perdeciye soruyor (malzeme ne zaman belli, metale motor takılır mı, fiyat başka neye bağlı). Yarım iş `git stash`te: "Revize O yarim is".
+
 # Teslim Revize O: Jaluzi Malzeme ve Ölçüsü Katalogda — Contract
 
 **Tarih:** 2026-11-04 · **PM:** Opus · **Dev:** Sonnet
