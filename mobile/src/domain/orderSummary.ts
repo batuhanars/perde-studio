@@ -99,15 +99,15 @@ export function summaryRow(
 }
 
 /**
- * Katmanın ek kalem satırı (L6): etiket "Stor 1 · Motor · Şarjlı", kumaş/pile yok, tutar miktar × birim fiyat.
+ * Katmanın ek kalem satırı (L6): etiket katmanın etiketi ("Stor 1"), ürün sütunu kalem adı ("Motor · Şarjlı"), pile yok, tutar miktar × birim fiyat.
  * Katman satırının hemen altına dizilir (özet ekranı ve belge aynı satırı kullanır).
  */
 export function summaryAddonRow(layer: ProductLayer, layerLabel: string, addon: LayerAddon): SummaryRow {
   return {
     layerId: layer.id,
     layerType: layer.type,
-    label: `${layerLabel} · ${addon.name}`,
-    fabricName: null,
+    label: layerLabel,
+    fabricName: addon.name,
     fabricSub: null,
     pleatName: null,
     quantity: addon.quantity,

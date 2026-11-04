@@ -64,7 +64,7 @@ export function DocumentPreviewModal({ uri, title, onShare, onPrint, onClose }: 
           <Pdf
             source={{ uri, cache: false }}
             style={{ flex: 1 }}
-            minScale={1}
+            minScale={0.5} // iki parmakla küçültme: açılış ölçeğinin altına inilebilir
             maxScale={4}
             fitPolicy={0}
             enablePaging={false}

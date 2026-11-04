@@ -203,7 +203,7 @@ describe('optionsSummary', () => {
     const plise = { ...(createMechanical('plise') as PliseLayer), options: { kind: 'double' as const, frameColor: 'Beyaz' } };
     expect(optionsSummary(plise)).toBe('Çiftli Sistem · Kasa: Beyaz');
     expect(optionsSummary({ ...createTul(), options: { gather: 'both' } })).toBe('Toplama Sol + Sağ');
-    expect(optionsSummary({ ...createFon('left'), options: { color: '#6d1f2f', gather: true, border: 'left', fringe: 'right', pompom: null } })).toBe('Bordo · Toplama · Bordür Sol · Saçak Sağ');
+    expect(optionsSummary({ ...createFon('left'), options: { color: '#6d1f2f', gather: true, border: 'left', fringe: 'right', pompom: null } })).toBe('Toplama · Bordür Sol · Saçak Sağ');
   });
 
   it('ek kalem adı: yalnız motorda; tip adın sonuna eklenir', () => {

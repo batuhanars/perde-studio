@@ -301,7 +301,7 @@ function addonLines(layer: ProductLayer, layerLabel: string): (DocLine & LinePri
     return {
       type: layer.type,
       label: row.label,
-      fabric: NONE,
+      fabric: row.fabricName ?? NONE,
       fabricSub: null,
       width: measure(null, true),
       height: measure(null, true),

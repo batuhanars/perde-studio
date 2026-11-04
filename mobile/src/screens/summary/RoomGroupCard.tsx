@@ -44,8 +44,7 @@ function SummaryRowView({ row, notIncluded = false }: { row: SummaryRow; notIncl
           className={row.fabricName === null ? 'font-sans-medium text-[15px] text-text-label' : 'font-sans-semibold text-[15px] text-text-secondary'}
           numberOfLines={1}
         >
-          {/* Ek kalem satırında kumaş yok (L6): "Ek kalem". */}
-          {row.addonId !== null ? 'Ek kalem' : (row.fabricName ?? catalogNoun(row.layerType).noneSelected)}
+          {row.fabricName ?? catalogNoun(row.layerType).noneSelected}
         </AppText>
         {/* Tür seçiliyse kayıt adı türün adının altında (Revize V2). */}
         {row.fabricSub !== null && (

@@ -510,7 +510,7 @@ export function optionsSummary(layer: ProductLayer): string | null {
       break;
     case 'fon': {
       const options = layer.options;
-      if (options.color !== null) parts.push(fonColorName(options.color));
+      // Çizim rengi ürün bilgisi değil, tuvalde görünüm içindir (Teslim Y): metne girmez.
       if (options.gather) parts.push('Toplama');
       if (options.border !== null) parts.push(`Bordür ${OPTION_LABELS.side[options.border]}`);
       if (options.fringe !== null) parts.push(`Saçak ${OPTION_LABELS.side[options.fringe]}`);

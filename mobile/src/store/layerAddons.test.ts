@@ -175,8 +175,8 @@ describe('para zinciri (L6/5)', () => {
     expect(orderMoney(order())).toMatchObject({ listTotal: 0, missingPriceCount: 0 });
     expect(orderSummaryRows(order(), [], [])).toEqual([]);
     const rows = orderSummaryNotIncluded(order(), [], []);
-    expect(rows.map((r) => r.label)).toEqual(['Oda 1 · Stor 1', 'Oda 1 · Stor 1 · A']);
-    expect(rows[1]).toMatchObject({ addonId: expect.any(String), total: 50, options: null });
+    expect(rows.map((r) => r.label)).toEqual(['Oda 1 · Stor 1', 'Oda 1 · Stor 1']);
+    expect(rows[1]).toMatchObject({ addonId: expect.any(String), fabricName: 'A', total: 50, options: null });
   });
 });
 
@@ -192,9 +192,9 @@ describe('özet ve belge (L7)', () => {
 
   it('özet: ek kalem katman satırının altında; seçenek özeti ayrı alan, etikete eklenmez', () => {
     const rows = orderSummaryRows(build(), [], [])[0].rows;
-    expect(rows.map((r) => r.label)).toEqual(['Stor 1', 'Stor 1 · Motor · Şarjlı']);
+    expect(rows.map((r) => r.label)).toEqual(['Stor 1', 'Stor 1']);
     expect(rows[0].options).toBe('Motor · Şarjlı · Sağ · 4 Çıta · Lazer Kesim');
-    expect(rows[1]).toMatchObject({ options: null, total: 2500, unit: 'adet' });
+    expect(rows[1]).toMatchObject({ fabricName: 'Motor · Şarjlı', options: null, total: 2500, unit: 'adet' });
     expect(orderSummaryRows(order(), [], [])[0].subtotal).toBe(2700);
   });
 
@@ -205,7 +205,7 @@ describe('özet ve belge (L7)', () => {
     const lines = quote.rooms[0].windows[0].lines;
     expect(lines).toHaveLength(2);
     expect(lines[0].options).toBe('Motor · Şarjlı · Sağ · 4 Çıta · Lazer Kesim');
-    expect(lines[1]).toMatchObject({ label: 'Stor 1 · Motor · Şarjlı', fabric: '—', options: null, quantity: '1 adet', total: '2.500 TL' });
+    expect(lines[1]).toMatchObject({ label: 'Stor 1', fabric: 'Motor · Şarjlı', options: null, quantity: '1 adet', total: '2.500 TL' });
     expect(lines[1].width).toEqual({ text: '—', missing: false });
     expect(quote.rooms[0].subtotal).toBe('2.700 TL');
 
@@ -228,7 +228,7 @@ describe('belge HTML, sözleşme ve arama yeni tiplerle (L7/3)', () => {
     const foy = documentBodyHtml(buildOrderDocument(input, 'production'));
     for (const html of [quote, foy]) {
       expect(html).toContain('<span class="opt">Lazer Kesim</span>');
-      expect(html).toContain('Stor 1 · Ek parça');
+      expect(html).toContain('Ek parça');
     }
     expect(quote).toContain('77');
     expect(foy).not.toContain('77 TL');
