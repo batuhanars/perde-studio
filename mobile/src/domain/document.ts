@@ -123,6 +123,8 @@ export interface SketchLayer {
   width: number | null;
   /** Tuval etiketinin ölçüsü (`productCanvasMeasure`); yoksa `null`. */
   measure: string | null;
+  /** Yalnız mekanikte (Teslim Z): katmanın kendi yüksekliği (cm); kutu boyu buradan türer. Yoksa/boşsa `null`. */
+  height?: number | null;
   /** Yalnız rustikte (H7): asıldığı tül/fon/güneşlik idleri; çizim iki ucunu bunlardan alır. */
   attachedLayerIds?: string[];
   /** Yalnız mekanikte: bitişik bölme çifti (L3); çiftli plise iki yarı, tül stor üst (tül) ve alt (stor) yarı kutu çizer. */
@@ -141,6 +143,9 @@ export interface WindowSketch {
   totalCm: number | null;
   leftHeight: DocMeasure;
   rightHeight: DocMeasure;
+  /** Pencere yükseklikleri (cm, sayı; Teslim Z): mekanik kutu boyu oranı için. Boş `null`. */
+  leftHeightCm?: number | null;
+  rightHeightCm?: number | null;
   /** Pencere toplam genişliği (cm, birimsiz); boş `?` + `missing`. */
   overall: DocMeasure;
 }
@@ -344,6 +349,7 @@ function windowSketch(win: Window): WindowSketch {
       width: layer.width,
       name: names[index],
       measure: productCanvasMeasure(layer, win),
+      ...(mechanical ? { height: layer.height } : {}),
       ...(layer.type === 'rustik' ? { attachedLayerIds: [...layer.attachedLayerIds] } : {}),
       ...(mechanical ? { pairId: layer.pairId, pairPart: layer.pairPart } : {}),
       ...optionsField(layer),
@@ -355,6 +361,8 @@ function windowSketch(win: Window): WindowSketch {
     totalCm: totalWidth(win.widthSegments),
     leftHeight: measure(win.leftHeight, false),
     rightHeight: measure(win.rightHeight, false),
+    leftHeightCm: win.leftHeight,
+    rightHeightCm: win.rightHeight,
     overall: measure(totalWidth(win.widthSegments), false),
   };
 }

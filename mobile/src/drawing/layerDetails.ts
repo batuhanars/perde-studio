@@ -239,7 +239,7 @@ export const PLISE_WAVE_LENGTH_DP = 12;
 export const PLISE_WAVE_AMPLITUDE_RATIO = 0.3;
 /** Slim: üst ve alt kenarda kalın çizgi. */
 export const PLISE_SLIM_WIDTH_DP = 4;
-/** Kancalı: üst köşelerde kutunun üstünden yukarı taşan kanca (5 noktalı polyline). */
+/** Kancalı: dört köşede kutunun dışına (üstte yukarı, altta aşağı) taşan kanca (5 noktalı polyline). */
 export const PLISE_HOOK_HEIGHT_DP = 6;
 export const PLISE_HOOK_WIDTH_DP = 1.5;
 /** Portray: kutunun %12 içinde ikinci dikdörtgen. */
@@ -276,20 +276,20 @@ function pliseDecoration(box: Box, options: PliseOptions | undefined, pairPart: 
     case 'slim':
       return [box.y + PLISE_SLIM_WIDTH_DP / 2, bottom - PLISE_SLIM_WIDTH_DP / 2].map((y) => lineOp(box.x, y, right, y, 'frame', PLISE_SLIM_WIDTH_DP));
     case 'hook': {
-      const top = box.y;
-      const hook = (cx: number, dir: 1 | -1): DrawOp => ({
+      // Dört köşe (Teslim Z): üstte yukarı, altta aşağı taşan (dikey ayna) kanca.
+      const hook = (cx: number, dir: 1 | -1, edge: number, up: 1 | -1): DrawOp => ({
         op: 'polyline',
         points: [
-          { x: cx, y: top },
-          { x: cx, y: top - PLISE_HOOK_HEIGHT_DP },
-          { x: cx + dir * 4, y: top - PLISE_HOOK_HEIGHT_DP },
-          { x: cx + dir * 4, y: top - PLISE_HOOK_HEIGHT_DP / 2 },
-          { x: cx + dir * 2, y: top - PLISE_HOOK_HEIGHT_DP / 2 },
+          { x: cx, y: edge },
+          { x: cx, y: edge - up * PLISE_HOOK_HEIGHT_DP },
+          { x: cx + dir * 4, y: edge - up * PLISE_HOOK_HEIGHT_DP },
+          { x: cx + dir * 4, y: edge - (up * PLISE_HOOK_HEIGHT_DP) / 2 },
+          { x: cx + dir * 2, y: edge - (up * PLISE_HOOK_HEIGHT_DP) / 2 },
         ],
         color: 'frame',
         width: PLISE_HOOK_WIDTH_DP,
       });
-      return [hook(box.x + 4, 1), hook(right - 4, -1)];
+      return [hook(box.x + 4, 1, box.y, 1), hook(right - 4, -1, box.y, 1), hook(box.x + 4, 1, bottom, -1), hook(right - 4, -1, bottom, -1)];
     }
     case 'portray': {
       const dx = box.width * PLISE_PORTRAY_INSET_RATIO;

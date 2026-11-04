@@ -369,17 +369,24 @@ describe('M4: plise türleri', () => {
     ]);
   });
 
-  it('kancalı: üst iki köşede kutunun üstünden 6 dp yukarı taşan 5 noktalı, 1,5 dp polyline', () => {
+  it('kancalı (Teslim Z): dört köşe; üsttekiler kutunun üstünden 6 dp yukarı, alttakiler altından 6 dp aşağı taşar', () => {
     const ops = plise('hook');
-    expect(ops).toHaveLength(2);
+    expect(ops).toHaveLength(4);
     for (const op of ops) {
       expect(op.op === 'polyline' && op.points).toHaveLength(5);
       expect(op).toMatchObject({ color: 'frame', width: 1.5 });
-      expect(op.op === 'polyline' && Math.min(...op.points.map((p) => p.y))).toBe(14);
-      expect(op.op === 'polyline' && op.points[0].y).toBe(20);
     }
-    expect(ops[0].op === 'polyline' && ops[0].points[0].x).toBe(104);
-    expect(ops[1].op === 'polyline' && ops[1].points[0].x).toBe(296);
+    const polys = ops.map((op) => (op.op === 'polyline' ? op.points : []));
+    for (const top of [polys[0], polys[1]]) {
+      expect(Math.min(...top.map((p) => p.y))).toBe(14);
+      expect(top[0].y).toBe(20);
+    }
+    // Alttakiler: kutu altı 130, dikey ayna (başlangıç noktası kenarda, uç 6 aşağıda).
+    for (const bottom of [polys[2], polys[3]]) {
+      expect(Math.max(...bottom.map((p) => p.y))).toBe(136);
+      expect(bottom[0].y).toBe(130);
+    }
+    expect(polys.map((points) => points[0].x)).toEqual([104, 296, 104, 296]);
   });
 
   it('portray: kutunun %6 içinde ikinci dikdörtgen, 1,5 dp kenar (Revize T5)', () => {

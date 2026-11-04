@@ -300,6 +300,32 @@ describe('windowSketchSvg katmanları (Teslim C3)', () => {
     for (const svg of shrunk) expect(svg).toContain('>100 × 200<');
   });
 
+  it('kutu etiketinde beyaz kontur (paint-order), panel etiketinde yok; ölçü rengi muted değil (Teslim Z)', () => {
+    const svg = windowSketchSvg(
+      sketch({
+        layers: [full('jaluzi', 'b', { name: 'Jaluzi', measure: '100 × 200' }), full('tul', null, { name: 'Tül', measure: '369 × 255' })],
+      })
+    );
+    const labels = [...svg.matchAll(/<text data-label="([a-z_]+)"[^>]*>/g)];
+    const box = labels.filter((match) => match[1] === 'jaluzi');
+    expect(box.length).toBeGreaterThan(0);
+    for (const match of box) {
+      expect(match[0]).toContain('paint-order="stroke"');
+      expect(match[0]).toContain(`stroke="${DOC_COLORS.labelHalo}"`);
+    }
+    for (const match of labels.filter((m) => m[1] === 'tul')) expect(match[0]).not.toContain('paint-order');
+    // Ölçü kısmı (tspan ya da ikinci satır) ana yazı renginde.
+    expect(svg).not.toContain(`<tspan fill="${DOC_COLORS.muted}"`);
+    expect(svg).not.toMatch(new RegExp(`data-label-part="measure"[^>]*fill="${DOC_COLORS.muted}"`));
+  });
+
+  it('kutu boyu ölçüden gelir: eşit ölçülü jaluzi, ölçüsüzden daha uzun (Teslim Z)', () => {
+    const rectHeight = (svg: string) => Number(svg.split('data-layer="jaluzi"')[1].match(/<rect [^>]*height="([0-9.]+)"/)?.[1]);
+    const unmeasured = windowSketchSvg(sketch({ layers: [full('jaluzi', 'b')], leftHeightCm: 255, rightHeightCm: 258 }));
+    const measured = windowSketchSvg(sketch({ layers: [full('jaluzi', 'b', { height: 258 })], leftHeightCm: 255, rightHeightCm: 258 }));
+    expect(rectHeight(measured)).toBeGreaterThan(rectHeight(unmeasured));
+  });
+
   it('duvar kağıdı düz panel, duvar dolgusu, güneşlikten ve tülden önce (en altta); yeni mekanikler stor kutusu gibi (L2)', () => {
     const svg = windowSketchSvg(
       sketch({

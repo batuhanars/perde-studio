@@ -170,7 +170,10 @@ export function WindowFrame({
   // geometri iki yerde hesaplanmaz. Konumu `null` olan katman listeye girmez
   // (contract §7i: parçası silinmiş, nereye çizileceği bilinmiyor).
   const body = { left: bodyLeft, top: bodyTop, right: bodyRight, bottom: bodyBottom };
-  const layerPlacements = productLayerPlacements(win.productLayers, win.widthSegments, segmentRanges, body, total);
+  const layerPlacements = productLayerPlacements(win.productLayers, win.widthSegments, segmentRanges, body, total, {
+    leftHeight: win.leftHeight,
+    rightHeight: win.rightHeight,
+  });
   // Tuvalde KISA tip adı (Tül, Fon, Stor ...): tül ve güneşlikte panelle AYNI numaralı etiket.
   // Ad kuralı `drawing/layerNames.ts`te, PDF çizimiyle ortak.
   const baseNames = layerCanvasNames(win.productLayers);

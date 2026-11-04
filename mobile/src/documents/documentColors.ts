@@ -23,6 +23,8 @@ export const DOC_COLORS = {
   /** Tablo başlık satırı zemini (tasarım `headRowStyle`). */
   headBg: '#F6F8F8',
   sketchBody: '#FCFDFD',
+  /** Mekanik kutu etiketinin beyaz konturu (Teslim Z); `theme/labelBackdrop` ile aynı beyaz. */
+  labelHalo: '#FFFFFF',
   glassFill: '#F1F4F4',
   /** Pencere çizimi katman renkleri (C3): `SKIA_COLORS` ile BİREBİR aynı değerler (tuvalle bire bir). */
   /** Fon (Teslim F1): `tailwind.config.js` `fon.bg` / `fon.fg`, `SKIA_COLORS.fonFill/fonEdge` ile BİREBİR. */

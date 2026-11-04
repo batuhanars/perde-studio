@@ -299,8 +299,8 @@ function baseHeight(body: BodyRect, rowCount: number): number {
  * kadar yukarıya hizalı. Mekanik kutunun üstüne binmez. `rowCount` 0 ya da 1
  * iken bugünkü yer (gövde üstü + %66 ile alt arası).
  */
-export function tulLabelTop(body: BodyRect, rowCount = 0): number {
-  const mechanicalEnd = body.top + baseHeight(body, rowCount) * mechanicalEndRatio(rowCount);
+export function tulLabelTop(body: BodyRect, rowCount = 0, mechanicalEndY?: number): number {
+  const mechanicalEnd = mechanicalEndY ?? body.top + baseHeight(body, rowCount) * mechanicalEndRatio(rowCount);
   return (mechanicalEnd + body.bottom) / 2 - LABEL_HEIGHT_DP / 2;
 }
 
@@ -326,9 +326,9 @@ export interface FullWidthLabelLayout {
   visibleCount: number;
 }
 
-export function fullWidthLabelLayout(body: BodyRect, mechanicalRowCount: number, count: number): FullWidthLabelLayout {
+export function fullWidthLabelLayout(body: BodyRect, mechanicalRowCount: number, count: number, mechanicalEndY?: number): FullWidthLabelLayout {
   if (count <= 0) return { tops: [], nameOnly: false, visibleCount: 0 };
-  const stripTop = body.top + baseHeight(body, mechanicalRowCount) * mechanicalEndRatio(mechanicalRowCount);
+  const stripTop = mechanicalEndY ?? body.top + baseHeight(body, mechanicalRowCount) * mechanicalEndRatio(mechanicalRowCount);
   const stripHeight = Math.max(body.bottom - stripTop, 0);
   const linesFitting = (pitch: number) => (stripHeight < LABEL_HEIGHT_DP ? 0 : Math.floor((stripHeight - LABEL_HEIGHT_DP) / pitch + 1e-9) + 1);
   const loosePitch = LABEL_HEIGHT_DP * LABEL_LINE_PITCH_RATIO;
@@ -465,8 +465,9 @@ export function labelFits(label: string, space: number): boolean {
 /**
  * Mekanik kutunun dilim içi yerleşimi (Ölçü Modeli v2 §3g-3). PM değerleri,
  * tasarımda karşılığı yok: kâğıtta mekanik (özellikle jaluzi) camın içini
- * büyük ölçüde dolduran, yukarıdan sarkan bir kutu. Çizilen boyut gerçek
- * ölçüyü yansıtmaz (ölçü panelde); amaç tipi ve sırayı okutmak. Eski tasarım
+ * büyük ölçüde dolduran, yukarıdan sarkan bir kutu. Tek satırda boy, katmanın
+ * ölçüsünün pencere yüksekliğine oranından gelir (Teslim Z); ölçü yoksa ya da
+ * ≥ 2 satırda sabit oran kalır, amaç tipi ve sırayı okutmak. Eski tasarım
  * kutu oranları (`150/320` …) cam diliminde ince ve silik kalıyordu, bu
  * yüzden mekanik yerleşimde kullanılmıyor.
  */
@@ -482,17 +483,48 @@ export const MECHANICAL_MIN_SIDE_GAP_DP = 4;
 export function mechanicalBox(
   slice: { left: number; width: number },
   body: BodyRect,
-  row: { index: number; count: number } = { index: 0, count: 1 }
+  row: { index: number; count: number } = { index: 0, count: 1 },
+  fit?: MechanicalBoxFit
 ): { x: number; y: number; width: number; height: number } {
   const base = baseHeight(body, row.count);
   const band = mechanicalRowBand(row.count, row.index);
   const gap = Math.max(slice.width * MECHANICAL_SIDE_GAP_RATIO, MECHANICAL_MIN_SIDE_GAP_DP);
+  const y = body.top + base * band.top;
+  // Orantılı boy yalnız tek satırda (Teslim Z); kullanılabilir boy kutu üstünden `bottomLimit`e kadar.
+  const height = fit !== undefined && row.count <= 1 ? Math.max(fit.bottomLimit - y, 0) * fit.ratio : base * band.height;
   return {
     x: slice.left + gap,
-    y: body.top + base * band.top,
+    y,
     width: Math.max(slice.width - 2 * gap, 0),
-    height: base * band.height,
+    height,
   };
+}
+
+/** Tek satırda kutu boyunun alt sınırı: pencere yüksekliğine oranı en az bu (Teslim Z). */
+export const MECHANICAL_MIN_HEIGHT_RATIO = 0.3;
+/** Tek satırda kutu en çok gövde altının bu kadar dp yukarısına iner (Teslim Z); kanca çerçeveden taşmasın. */
+export const MECHANICAL_BOTTOM_GAP_DP = 8;
+
+export interface MechanicalBoxFit {
+  /** Kullanılabilir boyun kesri, `[MECHANICAL_MIN_HEIGHT_RATIO, 1]`. */
+  ratio: number;
+  /** Kutu altının inebileceği en alt y. */
+  bottomLimit: number;
+}
+
+/**
+ * Tek satırlı kutunun boy oranı (Teslim Z): `katman yüksekliği / max(sol, sağ pencere yüksekliği)`,
+ * `[0,3, 1]`e sıkıştırılır. Katman boyu `null`/≤ 0 ya da iki pencere yüksekliği de `null`/≤ 0 ise `null`
+ * (ölçü yok: sabit `MECHANICAL_HEIGHT_RATIO` kalır). Dolu tek yükseklik yeter.
+ */
+export function mechanicalHeightRatio(
+  layerHeight: Measurement | undefined,
+  windowHeights: { leftHeight: Measurement; rightHeight: Measurement } | undefined
+): number | null {
+  if (layerHeight === null || layerHeight === undefined || layerHeight <= 0 || windowHeights === undefined) return null;
+  const known = [windowHeights.leftHeight, windowHeights.rightHeight].filter((height): height is number => height !== null && height > 0);
+  if (known.length === 0) return null;
+  return Math.min(Math.max(layerHeight / Math.max(...known), MECHANICAL_MIN_HEIGHT_RATIO), 1);
 }
 
 /**
@@ -596,7 +628,8 @@ export function productLayerPlacements(
   segments: readonly WidthSegment[],
   segmentRanges: readonly SegmentRange[],
   body: BodyRect,
-  total: Measurement
+  total: Measurement,
+  windowHeights?: { leftHeight: Measurement; rightHeight: Measurement }
 ): LayerPlacement[] {
   const bodyWidth = body.right - body.left;
   const bodyHeight = body.bottom - body.top;
@@ -617,7 +650,27 @@ export function productLayerPlacements(
   const guneslikLayers = layers.filter((layer) => layer.type === 'guneslik');
   const wallpaperLayers = layers.filter((layer) => layer.type === 'duvar_kagidi');
   const columnRows = (tulLayers.length > 0 ? 1 : 0) + guneslikLayers.length + wallpaperLayers.length;
-  const column = fullWidthLabelLayout(body, rows.length, columnRows);
+
+  // Tek satırda kutu boyu kendi ölçüsünden (Teslim Z). Tam genişlikli panel etiketi varsa kutu altı en çok
+  // `body.bottom - 2 × LABEL_HEIGHT_DP`; etiket şeridi GERÇEK bitiş hizasından başlar.
+  const bottomLimit = body.bottom - (columnRows > 0 ? Math.max(MECHANICAL_BOTTOM_GAP_DP, 2 * LABEL_HEIGHT_DP) : MECHANICAL_BOTTOM_GAP_DP);
+  const fitFor = (owner: MechanicalLayer): MechanicalBoxFit | undefined => {
+    if (rows.length !== 1) return undefined;
+    const ratio = mechanicalHeightRatio(owner.height, windowHeights);
+    return ratio === null ? undefined : { ratio, bottomLimit };
+  };
+  const singleRowOwners = rows.length === 1 ? rows[0] : [];
+  let measuredEnd: number | undefined;
+  if (singleRowOwners.some((owner) => fitFor(owner) !== undefined)) {
+    // En uzun kutunun bittiği hiza (ölçüsüz komşu kutu sabit oranıyla katılır).
+    measuredEnd = Math.max(
+      ...singleRowOwners.map((owner) => {
+        const box = mechanicalBox({ left: 0, width: 0 }, body, { index: 0, count: 1 }, fitFor(owner));
+        return box.y + box.height;
+      })
+    );
+  }
+  const column = fullWidthLabelLayout(body, rows.length, columnRows, measuredEnd);
   const columnLine = (line: number) => ({
     labelTop: column.tops[line],
     labelLine: line,
@@ -693,7 +746,7 @@ export function productLayerPlacements(
       const shift = rank * FON_STACK_OFFSET_DP;
       const x = layer.side === 'left' ? root + shift : root - width - shift;
       // "FON" tül şeridinde, tül etiketiyle aynı hizada (§3i-E3/3).
-      const labelTop = tulLabelTop(body, rows.length);
+      const labelTop = tulLabelTop(body, rows.length, measuredEnd);
       const labelSpan = fonLabelSpan({ x, y: body.top, width, height: bodyHeight, side: layer.side }, labelTop);
       fons.push({
         id: layer.id,
@@ -743,7 +796,7 @@ export function productLayerPlacements(
       const rowIndex = owner === undefined ? -1 : rows.findIndex((row) => row.includes(owner));
       if (owner === undefined || rowIndex === -1) continue; // yetim izleyici (olmamalı): çizilmez
       const slice = mechanicalSlice(owner, rows[rowIndex], segments, segmentRanges, body, extent);
-      const box = pairPartBox(mechanicalBox(slice, body, { index: rowIndex, count: rows.length }), layer.pairPart);
+      const box = pairPartBox(mechanicalBox(slice, body, { index: rowIndex, count: rows.length }, fitFor(owner)), layer.pairPart);
       mechanicals.push({
         id: layer.id,
         type: layer.type,

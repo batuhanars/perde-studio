@@ -191,6 +191,9 @@ export function layerChainSvg(placement: LayerPlacement, frame: LayerSvgFrame): 
   );
 }
 
+/** Kutu etiketi beyaz konturunun kalınlığı, yazı boyunun oranı (Teslim Z); `paint-order` ile yalnız dış yarısı görünür. */
+const LABEL_HALO_WIDTH_RATIO = 0.35;
+
 /**
  * Katman etiketi (tuvaldeki kuralla): panelde `labelFits`, kutuda `labelOrientation`
  * (yatay / -90° dikey / gizli). Sığmayan ölçü `productCanvasLabel` ile zaten
@@ -212,10 +215,13 @@ export function layerLabelSvg(
     escapeHtml(toTurkishUpperCase(label.name)) +
     (label.measure === null || stacked
       ? ''
-      : `<tspan fill="${DOC_COLORS.muted}">${escapeHtml(`${CANVAS_LABEL_SEPARATOR}${label.measure}`)}</tspan>`);
+      : `<tspan fill="${DOC_COLORS.text}">${escapeHtml(`${CANVAS_LABEL_SEPARATOR}${label.measure}`)}</tspan>`);
+  // Kutu etiketinde okunurluk zemini (Teslim Z): beyaz kontur yazının ALTINDA kalır (`paint-order`).
+  const halo =
+    placement.shape === 'box' ? ` stroke="${DOC_COLORS.labelHalo}" stroke-width="${r(FONT_DP * s * LABEL_HALO_WIDTH_RATIO)}" stroke-linejoin="round" paint-order="stroke"` : '';
   const attrs = (extra: string) =>
     `<text data-label="${placement.type}" font-family="${frame.fontFamily}" font-size="${r(FONT_DP * s)}" font-weight="700" ` +
-    `letter-spacing="0.1em" fill="${placement.type === 'fon' ? DOC_COLORS.fonEdge : DOC_COLORS.secondary}" text-anchor="middle"${extra}>${content}</text>`;
+    `letter-spacing="0.1em" fill="${placement.type === 'fon' ? DOC_COLORS.fonEdge : DOC_COLORS.secondary}" text-anchor="middle"${halo}${extra}>${content}</text>`;
   // Taban çizgisi: satır ortası + yazı boyunun ~%35'i.
   const baselineOffset = LABEL_HEIGHT_DP / 2 + FONT_DP * 0.35;
 
@@ -223,7 +229,7 @@ export function layerLabelSvg(
   const stackedSvg = (cx: number, top: number) =>
     attrs(` x="${X(cx)}" y="${Y(top + baselineOffset)}"`) +
     `<text data-label="${placement.type}" data-label-part="measure" font-family="${frame.fontFamily}" font-size="${r(FONT_DP * s * (label.measureScale ?? 1))}" font-weight="700" ` +
-    `letter-spacing="0.1em" fill="${DOC_COLORS.muted}" text-anchor="middle" x="${X(cx)}" y="${Y(top + LABEL_HEIGHT_DP + baselineOffset)}">${escapeHtml(label.measure ?? '')}</text>`;
+    `letter-spacing="0.1em" fill="${DOC_COLORS.text}" text-anchor="middle"${halo} x="${X(cx)}" y="${Y(top + LABEL_HEIGHT_DP + baselineOffset)}">${escapeHtml(label.measure ?? '')}</text>`;
 
   if (placement.shape === 'box') {
     const cx = placement.x + placement.width / 2;

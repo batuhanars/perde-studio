@@ -26,6 +26,8 @@ export interface PlacementSource {
   chainSide: CurtainSide | null;
   included: boolean;
   width: Measurement;
+  /** Yalnız mekanikte (Teslim Z): kutu boyu oranı için katman yüksekliği. */
+  height?: Measurement;
   /** Yalnız rustikte (H7). */
   attachedLayerIds?: string[];
   /** Yalnız mekanikte: bitişik bölme çifti (L3). */
@@ -67,7 +69,8 @@ export function sketchLayout(
   pieces: readonly SketchPieceRange[],
   total: Measurement,
   bodyWidth: number,
-  baseBodyHeight: number
+  baseBodyHeight: number,
+  windowHeights?: { leftHeight: Measurement; rightHeight: Measurement }
 ): SketchLayout {
   const rowCount = sketchRowCount(layers);
   const heightFactor = bodyHeightFactor(rowCount);
@@ -82,7 +85,7 @@ export function sketchLayout(
   const segments = pieces.map((piece, index) => ({ id: piece.id, kind: piece.kind, sortIndex: index, width: null, note: null })) as WidthSegment[];
   const ranges = pieces.map((piece) => ({ left: piece.left / SKETCH_SCALE, width: piece.width / SKETCH_SCALE }));
   return {
-    placements: productLayerPlacements(productLayers, segments, ranges, body, total),
+    placements: productLayerPlacements(productLayers, segments, ranges, body, total, windowHeights),
     body,
     rowCount,
     heightFactor,

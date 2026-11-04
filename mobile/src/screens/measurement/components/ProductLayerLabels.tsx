@@ -3,6 +3,7 @@ import { View } from 'react-native';
 import { AppText } from '../../../components/ui/AppText';
 import { chainObstacles, panelLabelSpot } from '../../../drawing/labelPlacement';
 import { toTurkishUpperCase } from '../../../lib/text';
+import { LABEL_BACKDROP_COLOR, LABEL_BACKDROP_RADIUS_DP } from '../../../theme/labelBackdrop';
 import { CANVAS_LABEL_SEPARATOR, LABEL_HEIGHT_DP, LABEL_TOP_OFFSET, labelFits, labelLength, labelOrientation, type BodyRect, type CanvasLabel, type LayerPlacement } from '../../../drawing/productLayerGeometry';
 
 interface ProductLayerLabelsProps {
@@ -16,8 +17,17 @@ interface ProductLayerLabelsProps {
   body: Pick<BodyRect, 'bottom'>;
 }
 
-/** Etiket metni: ad `label` stilinde, ölçü kısmı aynı yazı tipinde ama `text-text-muted` (mevcut token). */
-function LabelText({ label, className }: { label: CanvasLabel; className: string }) {
+/**
+ * Etiket metni: ad `label` stilinde, ölçü kısmı aynı yazı tipinde ve ana yazı rengi `text-text` (Teslim Z: soluk değil).
+ * `backdrop` (yalnız kutu etiketi) yazının arkasına yarı saydam beyaz zemin koyar.
+ */
+function LabelText({ label, className, backdrop = false }: { label: CanvasLabel; className: string; backdrop?: boolean }) {
+  const content = <LabelContent label={label} className={className} />;
+  if (!backdrop) return content;
+  return <View style={{ backgroundColor: LABEL_BACKDROP_COLOR, borderRadius: LABEL_BACKDROP_RADIUS_DP }}>{content}</View>;
+}
+
+function LabelContent({ label, className }: { label: CanvasLabel; className: string }) {
   if (label.stacked === true && label.measure !== null) {
     // İki satır (Revize T4): ad, altında ölçü; her satır `LABEL_HEIGHT_DP` yüksekliğinde.
     return (
@@ -28,7 +38,7 @@ function LabelText({ label, className }: { label: CanvasLabel; className: string
           </AppText>
         </View>
         <View style={{ height: LABEL_HEIGHT_DP, justifyContent: 'center' }}>
-          <AppText variant="label" className="text-[12px] font-sans-bold tracking-[0.1em] text-text-muted" numberOfLines={1}>
+          <AppText variant="label" className="text-[12px] font-sans-bold tracking-[0.1em] text-text" numberOfLines={1}>
             {label.measure}
           </AppText>
         </View>
@@ -39,7 +49,7 @@ function LabelText({ label, className }: { label: CanvasLabel; className: string
     <AppText variant="label" className={className} numberOfLines={1}>
       {toTurkishUpperCase(label.name)}
       {label.measure !== null && (
-        <AppText variant="label" className="text-[12px] font-sans-bold tracking-[0.1em] text-text-muted">
+        <AppText variant="label" className="text-[12px] font-sans-bold tracking-[0.1em] text-text">
           {`${CANVAS_LABEL_SEPARATOR}${label.measure}`}
         </AppText>
       )}
@@ -88,7 +98,7 @@ export function ProductLayerLabels({ placements, labels, body }: ProductLayerLab
                   alignItems: 'center',
                 }}
               >
-                <LabelText label={label} className={textClass} />
+                <LabelText label={label} className={textClass} backdrop />
               </View>
             );
           }
@@ -109,7 +119,7 @@ export function ProductLayerLabels({ placements, labels, body }: ProductLayerLab
                 transform: [{ rotate: '-90deg' }],
               }}
             >
-              <LabelText label={label} className={textClass} />
+              <LabelText label={label} className={textClass} backdrop />
             </View>
           );
         }

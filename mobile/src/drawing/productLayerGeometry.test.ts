@@ -1,4 +1,4 @@
-import { createMechanical, createRustik, emptyPricing } from '../domain/product';
+import { createMechanical, createMechanicalPair, createRustik, emptyPricing } from '../domain/product';
 import type { FonLayer, MechanicalLayer, ProductLayer, WidthSegment } from '../domain/types';
 import { bodyHeightFactor, mechanicalEndRatio } from '../theme/mechanicalRows';
 import { baseBodyHeight, MECH_SLOT_DP } from '../theme/windowWidth';
@@ -15,8 +15,10 @@ import {
   LABEL_HEIGHT_DP,
   labelFits,
   labelOrientation,
+  MECHANICAL_BOTTOM_GAP_DP,
   mechanicalBox,
   mechanicalExtent,
+  MECHANICAL_MIN_HEIGHT_RATIO,
   PDF_MEASURE_SCALE,
   productCanvasLabel,
   productCanvasMeasure,
@@ -823,5 +825,76 @@ describe('zincir yerleşimi (Teslim J2)', () => {
     const result = productLayerPlacements([plise, stor], SEGMENTS, RANGES, BODY, 240);
     expect(result.find((p) => p.id === 'p')!.chainSide).toBeNull();
     expect(result.find((p) => p.id === 's')!.chainSide).toBe('left');
+  });
+});
+
+describe('Teslim Z: tek satırda orantılı kutu boyu', () => {
+  const body: BodyRect = { left: 0, top: 0, right: 400, bottom: 200 };
+  const sized = (id: string, type: MechanicalLayer['type'], height: number | null): MechanicalLayer => ({ ...mechanical(id, type), height });
+  const win = (leftHeight: number | null, rightHeight: number | null = leftHeight) => ({ leftHeight, rightHeight });
+  const place = (layers: ProductLayer[], heights?: { leftHeight: number | null; rightHeight: number | null }) =>
+    productLayerPlacements(layers, [], [], body, 200, heights);
+  const top = 200 * 0.06;
+  const limit = 200 - MECHANICAL_BOTTOM_GAP_DP;
+
+  it('ölçü pencereye eşitse kutu pencerenin altına (8 dp yukarısına) iner', () => {
+    const [box] = place([sized('j', 'jaluzi', 260)], win(260));
+    expect(box.y).toBeCloseTo(top);
+    expect(box.y + box.height).toBeCloseTo(limit);
+  });
+
+  it('yarı ölçü yarı boy', () => {
+    const [box] = place([sized('j', 'jaluzi', 130)], win(260));
+    expect(box.height).toBeCloseTo((limit - top) * 0.5);
+  });
+
+  it('0,3 alt sınırı; ölçü pencereden büyükse 1e sıkışır', () => {
+    const [small] = place([sized('j', 'jaluzi', 10)], win(260));
+    expect(small.height).toBeCloseTo((limit - top) * MECHANICAL_MIN_HEIGHT_RATIO);
+    const [big] = place([sized('j', 'jaluzi', 400)], win(260));
+    expect(big.y + big.height).toBeCloseTo(limit);
+  });
+
+  it('ölçü yok ya da pencere yüksekliği yok: bugünkü 0,6 oranı', () => {
+    const [noMeasure] = place([sized('j', 'jaluzi', null)], win(260));
+    expect(noMeasure.height).toBeCloseTo(200 * 0.6);
+    const [noWindow] = place([sized('j', 'jaluzi', 100)], win(null));
+    expect(noWindow.height).toBeCloseTo(200 * 0.6);
+    const [noArg] = place([sized('j', 'jaluzi', 100)]);
+    expect(noArg.height).toBeCloseTo(200 * 0.6);
+  });
+
+  it('eğimli pencere: max(sol, sağ); tek dolu yükseklik de yeter', () => {
+    const [slanted] = place([sized('j', 'jaluzi', 130)], win(130, 260));
+    expect(slanted.height).toBeCloseTo((limit - top) * 0.5);
+    const [single] = place([sized('j', 'jaluzi', 130)], win(null, 260));
+    expect(single.height).toBeCloseTo((limit - top) * 0.5);
+  });
+
+  it('iki satırda kutular değişmez', () => {
+    const layers = [sized('j', 'jaluzi', 100), sized('s', 'stor', 260)];
+    const withHeights = productLayerPlacements(layers, [], [], body, 200, win(260));
+    const without = productLayerPlacements(layers, [], [], body, 200);
+    expect(withHeights).toEqual(without);
+  });
+
+  it('çift: iki yarı başlangıç bölmesinin boyunu paylaşır', () => {
+    const [upper, lower] = createMechanicalPair('plise', null);
+    const [pu, pl] = place([{ ...upper, height: 130 }, { ...lower, height: 50 }], win(260));
+    expect(pu.height + pl.height).toBeCloseTo((limit - top) * 0.5);
+    expect(pu.height).toBeCloseTo(pl.height);
+  });
+
+  it('tül etiketi: kutu uzayınca kutunun altında, gövde içinde; kutu altı body.bottom - 2 × etiket yüksekliğini aşmaz', () => {
+    const [tul, box] = place([TUL, sized('j', 'jaluzi', 260)], win(260));
+    expect(box.y + box.height).toBeLessThanOrEqual(200 - 2 * LABEL_HEIGHT_DP + 1e-9);
+    expect(tul.labelTop).toBeGreaterThanOrEqual(box.y + box.height - 1e-9);
+    expect(tul.labelTop + LABEL_HEIGHT_DP).toBeLessThanOrEqual(200 + 1e-9);
+  });
+
+  it('kısa kutuda tül etiketi gerçek bitiş hizasına göre yukarı çıkar', () => {
+    const [tul, box] = place([TUL, sized('j', 'jaluzi', 60)], win(260));
+    expect(tul.labelTop).toBeCloseTo(tulLabelTop(body, 1, box.y + box.height));
+    expect(tul.labelTop).toBeLessThan(tulLabelTop(body, 1));
   });
 });
