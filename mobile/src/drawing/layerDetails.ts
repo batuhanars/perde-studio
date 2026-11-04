@@ -14,7 +14,7 @@ import { type BodyRect, fonEdge, fonOutline, fonSpanAtY, type LayerPlacement, ty
 export type DetailColor = 'slat' | 'laser' | 'motor' | 'ribbon' | 'trim' | 'pattern' | 'patternFill' | 'frame';
 
 export type DrawOp =
-  | { op: 'line'; p1: Point; p2: Point; color: DetailColor; width: number }
+  | { op: 'line'; p1: Point; p2: Point; color: DetailColor; width: number; hex?: string }
   | { op: 'polyline'; points: Point[]; color: DetailColor; width: number }
   | {
       op: 'rect';
@@ -127,8 +127,19 @@ function motorCylinder(box: Box, body: BodyRect, drive: DriveOptions | null): Dr
   ];
 }
 
-function ribbonLines(box: Box): DrawOp[] {
-  return RIBBON_POSITIONS.map((ratio) => lineOp(box.x + box.width * ratio, box.y, box.x + box.width * ratio, box.y + box.height, 'ribbon', RIBBON_WIDTH_DP));
+/**
+ * Jaluzi kurdelesi. Renk seçilmemişse bugünkü tek çizgi; seçilmişse (N2) her kurdele iki çizgi: altta `'ribbon'` rengi
+ * iki dp daha kalın (beyaz/krem kurdele de görünsün), üstte seçilen hex.
+ */
+function ribbonLines(box: Box, hex: string | null): DrawOp[] {
+  return RIBBON_POSITIONS.flatMap((ratio): DrawOp[] => {
+    const x = box.x + box.width * ratio;
+    if (hex === null) return [lineOp(x, box.y, x, box.y + box.height, 'ribbon', RIBBON_WIDTH_DP)];
+    return [
+      lineOp(x, box.y, x, box.y + box.height, 'ribbon', RIBBON_WIDTH_DP + 2),
+      { op: 'line', p1: { x, y: box.y }, p2: { x, y: box.y + box.height }, color: 'ribbon', width: RIBBON_WIDTH_DP, hex },
+    ];
+  });
 }
 
 /** Çıtalar alttan yukarı: `y_k = alt − k × yükseklik / n` (k ≥ 1), `k = 0` alt kenardan 1,5 dp içeride. */
@@ -426,7 +437,7 @@ export function layerDetailOps(placement: LayerPlacement, body: BodyRect): DrawO
     }
     case 'jaluzi': {
       const options = placement.options as JaluziOptions | undefined;
-      return [...(options?.ribbon === true ? ribbonLines(box) : []), ...motorCylinder(box, body, drive)];
+      return [...(options?.ribbon === true ? ribbonLines(box, options.ribbonColor ?? null) : []), ...motorCylinder(box, body, drive)];
     }
     case 'fon':
       return fonDetails(placement, body);
@@ -449,7 +460,7 @@ export function layerDetailOps(placement: LayerPlacement, body: BodyRect): DrawO
  * öğe tek çizim öğesi olsun). Sıra korunur; dolu daire dışındaki şekiller kendi başına kalır. Saf.
  */
 export type DrawBatch =
-  | { kind: 'strokes'; color: DetailColor; width: number; paths: Point[][] }
+  | { kind: 'strokes'; color: DetailColor; width: number; hex?: string; paths: Point[][] }
   | { kind: 'dots'; color: DetailColor; circles: { center: Point; radius: number }[] }
   | { kind: 'shape'; op: Extract<DrawOp, { op: 'rect' | 'circle' | 'ellipse' }> };
 
@@ -460,8 +471,9 @@ export function batchDrawOps(ops: readonly DrawOp[]): DrawBatch[] {
     if (op.op === 'line' || op.op === 'polyline') {
       const path = op.op === 'line' ? [op.p1, op.p2] : op.points;
       if (path.length < 2) continue;
-      if (last?.kind === 'strokes' && last.color === op.color && last.width === op.width) last.paths.push(path);
-      else batches.push({ kind: 'strokes', color: op.color, width: op.width, paths: [path] });
+      const hex = op.op === 'line' ? op.hex : undefined;
+      if (last?.kind === 'strokes' && last.color === op.color && last.width === op.width && last.hex === hex) last.paths.push(path);
+      else batches.push({ kind: 'strokes', color: op.color, width: op.width, ...(hex === undefined ? {} : { hex }), paths: [path] });
     } else if (op.op === 'circle' && op.fill !== undefined && op.stroke === undefined) {
       if (last?.kind === 'dots' && last.color === op.fill) last.circles.push({ center: op.center, radius: op.radius });
       else batches.push({ kind: 'dots', color: op.fill, circles: [{ center: op.center, radius: op.radius }] });

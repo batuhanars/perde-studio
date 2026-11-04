@@ -173,7 +173,7 @@ describe('migration v15: ürün tipleri, seçenekler, çift bölme, ek kalem (Te
     if (jaluzi.type !== 'jaluzi') throw new Error('tip');
     const jaluziWithOptions: ProductLayer = {
       ...jaluzi,
-      options: { material: 'wood', variant: '25 mm', drive: { kind: 'motor', power: 'rechargeable', side: 'right' }, ribbon: true, zigil: false },
+      options: { material: 'wood', variant: '25 mm', drive: { kind: 'motor', power: 'rechargeable', side: 'right' }, ribbon: true, ribbonColor: null, zigil: false },
       addons: [{ id: 'ad1', name: 'Motor · Şarjlı', unit: 'adet', quantity: 1, unitPrice: null, source: 'drive' }],
     };
     const layers: ProductLayer[] = [tul, wall, tulStor, storPart, jaluziWithOptions];

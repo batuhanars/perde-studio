@@ -129,7 +129,7 @@ describe('katman fiyatı gidiş-dönüşü', () => {
       { id: 'p1', type: 'tul', included: true, addons: [], options: { gather: null }, width: null, height: null, pricing, note: null },
       { id: 'p2', type: 'guneslik', included: true, addons: [], width: 250, height: null, pricing: emptyPricing(), note: 'n' },
       { id: 'p3', type: 'fon', segmentId: null, included: true, addons: [], options: { color: null, gather: false, border: null, fringe: null, pompom: null }, side: 'left', width: 1, height: 2, pricing, note: null },
-      { id: 'p4', type: 'jaluzi', included: true, addons: [], pairId: null, pairPart: null, options: { material: null, variant: null, drive: { kind: null, power: null, side: null }, ribbon: false, zigil: null }, chainSide: null, width: 1, height: 2, pricing: { ...pricing, quantityManual: false }, note: null, segmentId: null },
+      { id: 'p4', type: 'jaluzi', included: true, addons: [], pairId: null, pairPart: null, options: { material: null, variant: null, drive: { kind: null, power: null, side: null }, ribbon: false, ribbonColor: null, zigil: null }, chainSide: null, width: 1, height: 2, pricing: { ...pricing, quantityManual: false }, note: null, segmentId: null },
     ];
     const db = openNodeDb();
     migrate(db);

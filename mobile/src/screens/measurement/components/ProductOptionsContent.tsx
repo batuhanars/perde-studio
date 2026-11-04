@@ -73,7 +73,7 @@ type Patcher = (next: OptionsPatch) => void;
 // Tipe göre satırlar
 
 function JaluziRows({ layer, patch }: { layer: JaluziLayer; patch: Patcher }) {
-  const { material, variant, ribbon, zigil } = layer.options;
+  const { material, variant, ribbon, ribbonColor, zigil } = layer.options;
   const variants = jaluziVariants(material);
   return (
     <View className="gap-4">
@@ -93,6 +93,7 @@ function JaluziRows({ layer, patch }: { layer: JaluziLayer; patch: Patcher }) {
       )}
       <DriveRows layer={layer} patch={patch} />
       <SwitchRow label="Kurdele" on={ribbon} onToggle={() => patch({ ribbon: !ribbon })} />
+      {ribbon && <ColorDots title="Kurdele Rengi" value={ribbonColor} onChange={(hex) => patch({ ribbonColor: hex })} />}
       <ChipSection
         title="Zıgıl"
         choices={[
@@ -259,29 +260,7 @@ function FonRows({ layer, patch }: { layer: FonLayer; patch: Patcher }) {
   const { color, gather, border, fringe, pompom } = layer.options;
   return (
     <View className="gap-4">
-      <View className="gap-1.5">
-        <AppText variant="label" className={SECTION_TITLE_CLASS}>
-          Renk
-        </AppText>
-        <View className="flex-row flex-wrap gap-2.5">
-          {FON_COLORS.map((fonColor) => {
-            const on = color !== null && color.toUpperCase() === fonColor.hex;
-            return (
-              <Pressable
-                key={fonColor.hex}
-                onPress={() => patch({ color: on ? null : fonColor.hex })}
-                accessibilityRole="button"
-                accessibilityLabel={fonColor.name}
-                accessibilityState={{ selected: on }}
-                className={on ? 'items-center justify-center rounded-full border-[3px] border-primary' : 'items-center justify-center rounded-full border-[3px] border-transparent'}
-                style={{ width: TOUCH.rowMax, height: TOUCH.rowMax }}
-              >
-                <View className="rounded-full border border-line-strong" style={{ width: TOUCH.rowMin - 8, height: TOUCH.rowMin - 8, backgroundColor: fonColor.hex }} />
-              </Pressable>
-            );
-          })}
-        </View>
-      </View>
+      <ColorDots title="Renk" value={color} onChange={(hex) => patch({ color: hex })} />
       <SwitchRow label="Toplama" on={gather} onToggle={() => patch({ gather: !gather })} />
       <ChipSection title="Bordür" choices={sideChoices()} selected={border} onSelect={(value: CurtainSide | null) => patch({ border: value })} />
       <ChipSection title="Saçak" choices={sideChoices()} selected={fringe} onSelect={(value: CurtainSide | null) => patch({ fringe: value })} />
@@ -292,6 +271,35 @@ function FonRows({ layer, patch }: { layer: FonLayer; patch: Patcher }) {
 
 // ---------------------------------------------------------------------------
 // Ortak parçalar
+
+/** Renk daireleri (`FON_COLORS`): fon rengi ve jaluzi kurdele rengi ortak kullanır. Seçili daireye tekrar dokunmak boşaltır. */
+function ColorDots({ title, value, onChange }: { title: string; value: string | null; onChange: (hex: string | null) => void }) {
+  return (
+    <View className="gap-1.5">
+      <AppText variant="label" className={SECTION_TITLE_CLASS}>
+        {title}
+      </AppText>
+      <View className="flex-row flex-wrap gap-2.5">
+        {FON_COLORS.map((fonColor) => {
+          const on = value !== null && value.toUpperCase() === fonColor.hex;
+          return (
+            <Pressable
+              key={fonColor.hex}
+              onPress={() => onChange(on ? null : fonColor.hex)}
+              accessibilityRole="button"
+              accessibilityLabel={fonColor.name}
+              accessibilityState={{ selected: on }}
+              className={on ? 'items-center justify-center rounded-full border-[3px] border-primary' : 'items-center justify-center rounded-full border-[3px] border-transparent'}
+              style={{ width: TOUCH.rowMax, height: TOUCH.rowMax }}
+            >
+              <View className="rounded-full border border-line-strong" style={{ width: TOUCH.rowMin - 8, height: TOUCH.rowMin - 8, backgroundColor: fonColor.hex }} />
+            </Pressable>
+          );
+        })}
+      </View>
+    </View>
+  );
+}
 
 function sideChoices(): { value: CurtainSide; label: string }[] {
   return (['left', 'right'] as const).map((value) => ({ value, label: OPTION_LABELS.side[value] }));

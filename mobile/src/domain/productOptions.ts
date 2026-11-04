@@ -31,6 +31,8 @@ export interface JaluziOptions {
   variant: string | null;
   drive: DriveOptions;
   ribbon: boolean;
+  /** Kurdele rengi (N2): saklanan hex (`FON_COLORS`); yalnız kurdele açıkken anlamlı (kapanınca `null`). */
+  ribbonColor: string | null;
   zigil: boolean | null;
 }
 
@@ -116,7 +118,7 @@ export function defaultOptions(type: ProductType): ProductOptions | null {
     case 'zebra':
       return { drive: emptyDrive() };
     case 'jaluzi':
-      return { material: null, variant: null, drive: emptyDrive(), ribbon: false, zigil: null };
+      return { material: null, variant: null, drive: emptyDrive(), ribbon: false, ribbonColor: null, zigil: null };
     case 'plise':
       return { kind: null, frameColor: null };
     default:
@@ -214,6 +216,7 @@ function readOptions(type: OptionedType, source: Record<string, unknown>): Produ
         variant: textOrNull(source.variant),
         drive: readDrive(source.drive),
         ribbon: source.ribbon === true,
+        ribbonColor: textOrNull(source.ribbonColor),
         zigil: typeof source.zigil === 'boolean' ? source.zigil : null,
       };
     case 'plise':
@@ -316,6 +319,7 @@ export function normalizeOptions(type: OptionedType, options: ProductOptions): P
       return {
         ...source,
         variant,
+        ribbonColor: source.ribbon ? source.ribbonColor : null,
         drive: normalizeDrive(source.drive, driveChoices({ type: 'jaluzi', options: source })),
       } satisfies JaluziOptions;
     }
@@ -443,7 +447,7 @@ export function optionsSummary(layer: ProductLayer): string | null {
       if (options.material !== null) parts.push(OPTION_LABELS.material[options.material]);
       if (options.variant !== null) parts.push(options.variant);
       parts.push(...driveParts(options.drive));
-      if (options.ribbon) parts.push('Kurdele');
+      if (options.ribbon) parts.push(options.ribbonColor === null ? 'Kurdele' : `Kurdele: ${fonColorName(options.ribbonColor)}`);
       if (options.zigil !== null) parts.push(options.zigil ? 'Zıgıl' : 'Zıgıl Yok');
       break;
     }

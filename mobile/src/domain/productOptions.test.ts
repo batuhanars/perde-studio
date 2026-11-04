@@ -139,6 +139,33 @@ describe('saklama: JSON gidiş-dönüşü, bozuk veri', () => {
   });
 });
 
+describe('N2: kurdele rengi', () => {
+  const withRibbon = mergeOptions('jaluzi', defaultOptions('jaluzi'), { ribbon: true, ribbonColor: FON_COLORS[0].hex });
+
+  it('varsayılan null; ribbonColor içermeyen eski JSON null okunur, diğer alanlar korunur', () => {
+    expect(defaultOptions('jaluzi')).toMatchObject({ ribbonColor: null });
+    const old = '{"material":"wood","variant":"25 mm","drive":{"kind":"manual","power":null,"side":null},"ribbon":true,"zigil":true}';
+    expect(parseProductOptions('jaluzi', old)).toMatchObject({ material: 'wood', variant: '25 mm', ribbon: true, zigil: true, ribbonColor: null });
+  });
+
+  it('gidiş-dönüş: renk korunur, anahtar ribbon hemen ardından; varsayılan jaluzi null metin', () => {
+    const text = serializeProductOptions('jaluzi', withRibbon)!;
+    expect(parseProductOptions('jaluzi', text)).toEqual(withRibbon);
+    expect(Object.keys(JSON.parse(text)).indexOf('ribbonColor')).toBe(Object.keys(JSON.parse(text)).indexOf('ribbon') + 1);
+    expect(serializeProductOptions('jaluzi', defaultOptions('jaluzi'))).toBeNull();
+  });
+
+  it('kurdele kapanınca renk gider; malzeme değişince korunur', () => {
+    expect(mergeOptions('jaluzi', withRibbon, { ribbon: false })).toMatchObject({ ribbon: false, ribbonColor: null });
+    expect(mergeOptions('jaluzi', withRibbon, { material: 'wood' })).toMatchObject({ ribbon: true, ribbonColor: FON_COLORS[0].hex });
+  });
+
+  it('özet: Kurdele / Kurdele: <renk adı>', () => {
+    expect(optionsSummary(jaluzi({ ribbon: true }))).toBe('Kurdele');
+    expect(optionsSummary(jaluzi(withRibbon))).toBe(`Kurdele: ${FON_COLORS[0].name}`);
+  });
+});
+
 describe('optionsSummary', () => {
   it('jaluzi: "Ahşap · 25 mm · Motor · Şarjlı · Sağ · Kurdele · Zıgıl"', () => {
     const layer = jaluzi(mergeOptions('jaluzi', defaultOptions('jaluzi'), {

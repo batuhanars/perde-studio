@@ -25,7 +25,7 @@ export function detailOpsSvg(ops: readonly DrawOp[], frame: DetailFrame): string
     .map((batch) => {
       if (batch.kind === 'strokes') {
         const d = batch.paths.map((points) => points.map((p, i) => `${i === 0 ? 'M' : 'L'}${X(p.x)} ${Y(p.y)}`).join('')).join('');
-        return `<path d="${d}" fill="none" stroke="${DOC_COLORS[batch.color]}" stroke-width="${L(batch.width)}"/>`;
+        return `<path d="${d}" fill="none" stroke="${batch.hex ?? DOC_COLORS[batch.color]}" stroke-width="${L(batch.width)}"/>`;
       }
       if (batch.kind === 'dots') {
         return batch.circles

@@ -229,12 +229,31 @@ describe('M3: motor silindiri', () => {
 
 describe('M3: kurdele', () => {
   it('jaluzi: %33 ve %67 hizasında tam yükseklikte iki dikey çizgi, 3 dp ribbon', () => {
-    const ops = layerDetailOps(box('jaluzi', { options: { material: null, variant: null, drive: none, ribbon: true, zigil: null } }), BODY);
+    const ops = layerDetailOps(box('jaluzi', { options: { material: null, variant: null, drive: none, ribbon: true, ribbonColor: null, zigil: null } }), BODY);
     expect(ops).toEqual([
       { op: 'line', p1: { x: 166, y: 20 }, p2: { x: 166, y: 130 }, color: 'ribbon', width: 3 },
       { op: 'line', p1: { x: 234, y: 20 }, p2: { x: 234, y: 130 }, color: 'ribbon', width: 3 },
     ]);
-    expect(layerDetailOps(box('jaluzi', { options: { material: null, variant: null, drive: none, ribbon: false, zigil: null } }), BODY)).toEqual([]);
+    expect(layerDetailOps(box('jaluzi', { options: { material: null, variant: null, drive: none, ribbon: false, ribbonColor: null, zigil: null } }), BODY)).toEqual([]);
+  });
+
+  it('N2: renkli kurdele, kurdele başına iki çizgi (alt ribbon rengi +2 kalın, üst seçilen hex)', () => {
+    const ops = layerDetailOps(box('jaluzi', { options: { material: null, variant: null, drive: none, ribbon: true, ribbonColor: '#C0392B', zigil: null } }), BODY);
+    expect(ops).toEqual([
+      { op: 'line', p1: { x: 166, y: 20 }, p2: { x: 166, y: 130 }, color: 'ribbon', width: 5 },
+      { op: 'line', p1: { x: 166, y: 20 }, p2: { x: 166, y: 130 }, color: 'ribbon', width: 3, hex: '#C0392B' },
+      { op: 'line', p1: { x: 234, y: 20 }, p2: { x: 234, y: 130 }, color: 'ribbon', width: 5 },
+      { op: 'line', p1: { x: 234, y: 20 }, p2: { x: 234, y: 130 }, color: 'ribbon', width: 3, hex: '#C0392B' },
+    ]);
+    // Farklı hex'ler (ve hex'siz) birleşmez.
+    const batches = batchDrawOps(ops);
+    expect(batches).toHaveLength(4);
+    expect(batches.map((b) => (b.kind === 'strokes' ? b.hex : 'x'))).toEqual([undefined, '#C0392B', undefined, '#C0392B']);
+    // Aynı hex art arda ise birleşir.
+    const same = batchDrawOps([ops[1], ops[1]]);
+    expect(same).toHaveLength(1);
+    // SVG'de seçilen hex var.
+    expect(detailOpsSvg(ops, { originX: 0, originY: 0, scale: 1 })).toContain('stroke="#C0392B"');
   });
 });
 

@@ -19,7 +19,7 @@ export function DetailOps({ ops }: { ops: readonly DrawOp[] }) {
             path.moveTo(points[0].x, points[0].y);
             for (let i = 1; i < points.length; i += 1) path.lineTo(points[i].x, points[i].y);
           }
-          return <Path key={index} path={path} color={SKIA_COLORS[batch.color]} style="stroke" strokeWidth={batch.width} />;
+          return <Path key={index} path={path} color={batch.hex ?? SKIA_COLORS[batch.color]} style="stroke" strokeWidth={batch.width} />;
         }
         if (batch.kind === 'dots') {
           const path = Skia.Path.Make();
