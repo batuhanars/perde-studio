@@ -9,6 +9,7 @@ import {
   CATALOG_CATEGORIES,
   catalogCategoryInfo,
   DUPLICATE_FABRIC_ERROR,
+  UNIT_DISPLAY_ORDER,
   findDuplicateFabric,
   fabricUnitLabel,
   priceToText,
@@ -83,7 +84,7 @@ export function FabricFormBox({
     setBrand(fabric?.brand ?? '');
     setModel(fabric?.model ?? '');
     setColor(fabric?.color ?? '');
-    setUnit(lockedUnit ?? fabric?.unit ?? catalogCategoryInfo(openCategory).allowedUnits[0]);
+    setUnit(lockedUnit ?? fabric?.unit ?? catalogCategoryInfo(openCategory).defaultUnit);
     setPriceText(priceToText(fabric?.unitPrice ?? null));
     setError(null);
   }, [visible, fabric?.id]);
@@ -94,14 +95,14 @@ export function FabricFormBox({
     lockedUnit !== undefined
       ? [lockedUnit]
       : fabric !== null && !info.allowedUnits.includes(fabric.unit)
-        ? [...info.allowedUnits, fabric.unit]
+        ? UNIT_DISPLAY_ORDER.filter((u) => u === fabric.unit || info.allowedUnits.includes(u))
         : info.allowedUnits;
 
   function selectCategory(next: CatalogCategory) {
     setCategory(next);
     // Grup değişince birim izinli değilse izinlinin ilkine düşer (düzenlenen kaydın kendi birimi hariç).
-    const allowed = catalogCategoryInfo(next).allowedUnits;
-    if (lockedUnit === undefined && !allowed.includes(unit) && !(fabric !== null && unit === fabric.unit)) setUnit(allowed[0]);
+    const nextInfo = catalogCategoryInfo(next);
+    if (lockedUnit === undefined && !nextInfo.allowedUnits.includes(unit) && !(fabric !== null && unit === fabric.unit)) setUnit(nextInfo.defaultUnit);
     setError(null);
   }
 

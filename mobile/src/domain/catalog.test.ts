@@ -2,6 +2,7 @@ import {
   brandsOf,
   categoryForProduct,
   CATALOG_CATEGORIES,
+  UNIT_DISPLAY_ORDER,
   fabricsInCategory,
   buildFabricInput,
   catalogSummary,
@@ -373,7 +374,9 @@ describe('seçici: birim süzmesi (Teslim Revize R2)', () => {
 describe('katalog grupları (Teslim K1)', () => {
   it('CATALOG_CATEGORIES: sekme sırası ve izinli birimler', () => {
     expect(CATALOG_CATEGORIES.map((info) => info.category)).toEqual(['fabric', 'mechanical', 'side_product', 'accessory', 'wallpaper']);
-    expect(CATALOG_CATEGORIES.map((info) => info.allowedUnits)).toEqual([['mt', 'm2', 'adet'], ['m2', 'mt', 'adet'], ['adet', 'mt', 'm2'], ['adet', 'mt', 'm2'], ['m2']]);
+    expect(CATALOG_CATEGORIES.map((info) => info.allowedUnits)).toEqual([['mt', 'm2', 'adet'], ['mt', 'm2', 'adet'], ['mt', 'm2', 'adet'], ['mt', 'm2', 'adet'], ['m2']]);
+    expect(CATALOG_CATEGORIES.map((info) => info.defaultUnit)).toEqual(['mt', 'm2', 'adet', 'adet', 'm2']);
+    for (const info of CATALOG_CATEGORIES) expect(info.allowedUnits).toEqual(UNIT_DISPLAY_ORDER.filter((u) => info.allowedUnits.includes(u)));
     expect(CATALOG_CATEGORIES.map((info) => info.newLabel)).toEqual(['Yeni Kumaş', 'Yeni Mekanik', 'Yeni Yan Ürün', 'Yeni Aksesuar', 'Yeni Duvar Kağıdı']);
   });
 

@@ -18,17 +18,22 @@ export interface CatalogCategoryInfo {
   label: string;
   /** "+ Yeni ..." düğmesi ve yeni kayıt formunun başlığı. */
   newLabel: string;
-  /** Grupta seçilebilir birimler; ilki varsayılan. Kumaş ve Mekanik'te üçü de seçilir (Revize R2). */
+  /** Grupta seçilebilir birimler, hep `UNIT_DISPLAY_ORDER` sırasında (Revize T1). Kumaş ve Mekanik'te üçü de seçilir (Revize R2). */
   allowedUnits: readonly FabricUnit[];
+  /** Yeni kayıtta seçili gelen birim. */
+  defaultUnit: FabricUnit;
 }
+
+/** Birim düğmelerinin sabit sırası: tür değişince düğmeler yer değiştirmesin (Revize T1). */
+export const UNIT_DISPLAY_ORDER: readonly FabricUnit[] = ['mt', 'm2', 'adet'];
 
 /** Tek tablo, tek yer: sekme sırası, etiketler ve izinli birimler (Teslim K1). */
 export const CATALOG_CATEGORIES: readonly CatalogCategoryInfo[] = [
-  { category: 'fabric', label: 'Kumaş', newLabel: 'Yeni Kumaş', allowedUnits: ['mt', 'm2', 'adet'] },
-  { category: 'mechanical', label: 'Mekanik', newLabel: 'Yeni Mekanik', allowedUnits: ['m2', 'mt', 'adet'] },
-  { category: 'side_product', label: 'Yan Ürün', newLabel: 'Yeni Yan Ürün', allowedUnits: ['adet', 'mt', 'm2'] },
-  { category: 'accessory', label: 'Aksesuar', newLabel: 'Yeni Aksesuar', allowedUnits: ['adet', 'mt', 'm2'] },
-  { category: 'wallpaper', label: 'Duvar Kağıdı', newLabel: 'Yeni Duvar Kağıdı', allowedUnits: ['m2'] },
+  { category: 'fabric', label: 'Kumaş', newLabel: 'Yeni Kumaş', allowedUnits: ['mt', 'm2', 'adet'], defaultUnit: 'mt' },
+  { category: 'mechanical', label: 'Mekanik', newLabel: 'Yeni Mekanik', allowedUnits: ['mt', 'm2', 'adet'], defaultUnit: 'm2' },
+  { category: 'side_product', label: 'Yan Ürün', newLabel: 'Yeni Yan Ürün', allowedUnits: ['mt', 'm2', 'adet'], defaultUnit: 'adet' },
+  { category: 'accessory', label: 'Aksesuar', newLabel: 'Yeni Aksesuar', allowedUnits: ['mt', 'm2', 'adet'], defaultUnit: 'adet' },
+  { category: 'wallpaper', label: 'Duvar Kağıdı', newLabel: 'Yeni Duvar Kağıdı', allowedUnits: ['m2'], defaultUnit: 'm2' },
 ];
 
 export function catalogCategoryInfo(category: CatalogCategory): CatalogCategoryInfo {
