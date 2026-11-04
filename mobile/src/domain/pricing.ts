@@ -56,6 +56,7 @@ export function suggestedQuantity(
   pleatTypes: readonly PleatType[],
   settings: ShopSettings
 ): number | null {
+  if (layer.type !== 'rustik' && !usesDefaultUnit(layer)) return null;
   switch (layer.type) {
     case 'stor':
     case 'dikey_stor':
@@ -100,6 +101,7 @@ export function suggestedQuantityMissing(
   settings: ShopSettings
 ): MissingReason | null {
   if (suggestedQuantity(layer, win, pleatTypes, settings) !== null) return null;
+  if (layer.type !== 'rustik' && !usesDefaultUnit(layer)) return 'quantity';
   switch (layer.type) {
     case 'stor':
     case 'dikey_stor':
@@ -134,6 +136,8 @@ function sameQuantityInputs(
   after: ProductLayer,
   afterWin: Pick<Window, 'widthSegments' | 'productLayers'>
 ): boolean {
+  // Birim değişti (Revize R): rustik dışında girdi aynı sayılmaz, miktar yeniden hesaplanır (varsayılan birimde öneri, diğerinde `null`).
+  if (after.type !== 'rustik' && layerQuantityUnit(before) !== layerQuantityUnit(after)) return false;
   switch (after.type) {
     case 'stor':
     case 'dikey_stor':
@@ -372,6 +376,10 @@ function sameQuantity(saved: number | null, suggested: number | null): boolean {
  * formül bugünkü ayardan kurulursa kayıtlı miktarın altında yalan söylerdi,
  * bu yüzden "şimdiki ayarla" diye ayrılır. `suggested` `suggestedQuantity`,
  * `formula` `quantityFormula` çıktısıdır.
+ *
+ * Altıncı durum (rustik adet H4 ve Revize R): öneri kavramı olmayan birim. Rustikte `unit: 'adet'`, diğer
+ * ürünlerde birimi ürünün varsayılanından farklı olan satır (`missing === 'quantity'`): etiket yok, "Önerilene
+ * dön" yok, boşken "Miktar girin".
  */
 export function quantityBoxState(
   pricing: Pick<Pricing, 'quantity' | 'quantityManual' | 'unit'>,
@@ -381,7 +389,7 @@ export function quantityBoxState(
 ): { showSuggestedTag: boolean; hint: string | null; showReset: boolean } {
   // Adet (H4) ve ürünün varsayılanından farklı birim (Revize R, `missing === 'quantity'`): öneri kavramı yok.
   // Boşken "Miktar girin", doluyken alt metin ve "Önerilene dön" yok.
-  if (pricing.unit === 'adet') {
+  if (pricing.unit === 'adet' || missing === 'quantity') {
     return { showSuggestedTag: false, hint: pricing.quantity === null ? missingReasonText('quantity') : null, showReset: false };
   }
   const reason = missing === null ? null : missingReasonText(missing);

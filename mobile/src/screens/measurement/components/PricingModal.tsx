@@ -30,6 +30,7 @@ import {
   layerQuantityUnit,
   suggestedQuantity,
   suggestedQuantityMissing,
+  usesDefaultUnit,
 } from '../../../domain/pricing';
 import type { FabricUnit, ProductLayer, ProductType, Window } from '../../../domain/types';
 import { useCatalogStore } from '../../../store/catalogStore';
@@ -135,7 +136,8 @@ function PricingModalBody({
   const fabricUnits: readonly FabricUnit[] | undefined = layer.type === 'rustik' ? ['mt'] : undefined;
   const selectedFabric = fabrics.find((candidate) => candidate.id === layer.pricing.fabricId) ?? null;
   // Pile: tül, fon ve güneşlikte (A-h); güneşlikte isteğe bağlı.
-  const hasPleat = layer.type === 'tul' || layer.type === 'fon' || layer.type === 'guneslik';
+  // Varsayılan dışı birimde (kayıt adet ya da m²) pile gizlenir, saklı `pleatTypeId` silinmez (Revize R3).
+  const hasPleat = (layer.type === 'tul' || layer.type === 'fon' || layer.type === 'guneslik') && usesDefaultUnit(layer);
   // D-a: en yeni pile ilk seçenek.
   const activePleats = pleatTypesNewestFirst(pleatTypes.filter((pleat) => pleat.archivedAt === null));
 

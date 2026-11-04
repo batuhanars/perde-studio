@@ -12,6 +12,7 @@ import {
   quantityFormula,
   formatQuantity,
   layerQuantityUnit,
+  usesDefaultUnit,
   lineTotal,
   quantityUnit,
   recomputeAutoQuantities,
@@ -503,5 +504,95 @@ describe('rustik ürünü (Teslim Revize B-d)', () => {
     const manual = { ...createRustik(), pricing: { ...emptyPricing(), quantity: 7, quantityManual: true } };
     const kept = recomputeAutoQuantities(windowOf([100, 264], [manual]), windowOf([100, 300], [manual]), PLEATS, ALLOWANCE_20);
     expect(kept.productLayers[0].pricing.quantity).toBe(7);
+  });
+});
+
+describe('serbest birim: satırın birimi kayıttan gelir (Teslim Revize R)', () => {
+  const jaluzi = (unit?: 'mt' | 'm2' | 'adet', quantity: number | null = null, manual = false) => ({
+    ...createMechanical('jaluzi'),
+    width: 120,
+    height: 150,
+    pricing: { ...emptyPricing(), quantity, quantityManual: manual, ...(unit === undefined ? {} : { unit }) },
+  });
+  const tul = (unit?: 'mt' | 'm2' | 'adet') => ({
+    ...tulWith(317, 'p3'),
+    pricing: { ...emptyPricing(), pleatTypeId: 'p3', ...(unit === undefined ? {} : { unit }) },
+  });
+  const win = windowOf([317]);
+
+  it('layerQuantityUnit: pricing.unit varsa o, yoksa rustikte mt, diğerlerinde tipin varsayılanı', () => {
+    expect(layerQuantityUnit(jaluzi())).toBe('m2');
+    expect(layerQuantityUnit(jaluzi('adet'))).toBe('adet');
+    expect(layerQuantityUnit(jaluzi('mt'))).toBe('mt');
+    expect(layerQuantityUnit(tul())).toBe('mt');
+    expect(layerQuantityUnit(tul('m2'))).toBe('m2');
+    expect(layerQuantityUnit(createRustik())).toBe('mt');
+    expect(layerQuantityUnit({ ...createRustik(), pricing: { ...emptyPricing(), unit: 'adet' } })).toBe('adet');
+  });
+
+  it('usesDefaultUnit: varsayılan birimde true, değilse false; rustik hiçbir zaman true sayılmaz', () => {
+    expect(usesDefaultUnit(jaluzi())).toBe(true);
+    expect(usesDefaultUnit(jaluzi('m2'))).toBe(true);
+    expect(usesDefaultUnit(jaluzi('adet'))).toBe(false);
+    expect(usesDefaultUnit(jaluzi('mt'))).toBe(false);
+    expect(usesDefaultUnit(tul())).toBe(true);
+    expect(usesDefaultUnit(tul('m2'))).toBe(false);
+    expect(usesDefaultUnit(tul('adet'))).toBe(false);
+    expect(usesDefaultUnit(createRustik())).toBe(false);
+    expect(usesDefaultUnit({ ...createRustik(), pricing: { ...emptyPricing(), unit: 'mt' } })).toBe(false);
+  });
+
+  it('varsayılan birimde öneri aynen: jaluzi 120 × 150 = 1,80 m²; tül 317 × 3 + 20 = 9,71', () => {
+    expect(suggestedQuantity(jaluzi(), win, PLEATS, ALLOWANCE_20)).toBeCloseTo(1.8, 10);
+    expect(suggestedQuantity(tul(), win, PLEATS, ALLOWANCE_20)).toBeCloseTo(9.71, 10);
+  });
+
+  it('varsayılan dışı birimde öneri YOK: jaluzi adet/mt, tül m²/adet (pile ve pay etkisiz); neden "quantity"', () => {
+    for (const layer of [jaluzi('adet'), jaluzi('mt'), tul('m2'), tul('adet')]) {
+      expect(suggestedQuantity(layer, win, PLEATS, ALLOWANCE_20)).toBeNull();
+      expect(suggestedQuantityMissing(layer, win, PLEATS, ALLOWANCE_20)).toBe('quantity');
+      expect(quantityFormula(layer, win, PLEATS, ALLOWANCE_20)).toBeNull();
+    }
+    // Pile seçili ve pay dolu olsa da, pile yok ve pay yok olsa da sonuç aynı.
+    expect(suggestedQuantity(tul('m2'), win, [], NO_ALLOWANCE)).toBeNull();
+  });
+
+  it('güneşlik ve fon da aynı kural: varsayılan dışı birimde öneri yok', () => {
+    const guneslik = { ...createGuneslik(), pricing: { ...emptyPricing(), unit: 'adet' as const } };
+    expect(suggestedQuantity(guneslik, win, PLEATS, ALLOWANCE_20)).toBeNull();
+    const fon = { ...createFon('left'), pricing: { ...emptyPricing(), pleatTypeId: 'p3', unit: 'm2' as const } };
+    expect(suggestedQuantity(fon, win, PLEATS, ALLOWANCE_20)).toBeNull();
+  });
+
+  it('rustik kendi kuralıyla: mt öneri, adet elle (değişmedi)', () => {
+    const mt = { ...createRustik(), width: 364 };
+    expect(suggestedQuantity(mt, win, PLEATS, ALLOWANCE_20)).toBeCloseTo(3.64, 10);
+    const adet = { ...mt, pricing: { ...emptyPricing(), unit: 'adet' as const } };
+    expect(suggestedQuantity(adet, win, PLEATS, ALLOWANCE_20)).toBeNull();
+    expect(suggestedQuantityMissing(adet, win, PLEATS, ALLOWANCE_20)).toBe('quantity');
+  });
+
+  it('kutu: varsayılan dışı birim adet gibi; boşken "Miktar girin", doluyken alt metin ve "Önerilene dön" yok', () => {
+    const empty = quantityBoxState({ quantity: null, quantityManual: false, unit: 'm2' }, 'quantity', null, null);
+    expect(empty).toEqual({ showSuggestedTag: false, hint: 'Miktar girin', showReset: false });
+    const filled = quantityBoxState({ quantity: 3, quantityManual: true, unit: 'mt' }, 'quantity', null, null);
+    expect(filled).toEqual({ showSuggestedTag: false, hint: null, showReset: false });
+  });
+
+  it('hesap: miktar × birim fiyat, dönüşüm yok (jaluzi 3 adet × 800 = 2.400; birim etiketi "adet")', () => {
+    const pricing = { ...emptyPricing(), unit: 'adet' as const, quantity: 3, quantityManual: true, unitPrice: 800 };
+    expect(lineTotal(pricing)).toBe(2400);
+    expect(pricingAmountLine(pricing, 'adet', null)).toBe('3 adet × 800 = 2.400 TL');
+  });
+
+  it('recompute: birim değişince girdi aynı sayılmaz (m² -> adet miktarı siler, adet -> m² öneriyi geri getirir)', () => {
+    const before = jaluzi('m2', 1.8);
+    const toAdet = { ...before, pricing: { ...before.pricing, unit: 'adet' as const } };
+    const afterAdet = recomputeAutoQuantities(windowOf([317], [before]), windowOf([317], [toAdet]), PLEATS, ALLOWANCE_20);
+    expect(afterAdet.productLayers[0].pricing.quantity).toBeNull();
+
+    const back = { ...toAdet, pricing: { ...toAdet.pricing, unit: undefined, quantity: null } };
+    const afterBack = recomputeAutoQuantities(windowOf([317], [toAdet]), windowOf([317], [back]), PLEATS, ALLOWANCE_20);
+    expect(afterBack.productLayers[0].pricing.quantity).toBeCloseTo(1.8, 10);
   });
 });

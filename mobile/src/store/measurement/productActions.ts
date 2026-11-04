@@ -18,7 +18,8 @@ import {
 } from '../../domain/product';
 import { withAddonAdded, withAddonRemoved, withAddonUpdated } from '../../domain/layerAddons';
 import { applyOptionsPatch } from '../../domain/layerOptions';
-import { layerQuantityUnit, suggestedQuantity } from '../../domain/pricing';
+import type { Fabric } from '../../domain/catalog';
+import { layerQuantityUnit, quantityUnit, suggestedQuantity } from '../../domain/pricing';
 import type { CurtainSide, MechanicalLayer, MechanicalProductType, Pricing, ProductLayer, Room } from '../../domain/types';
 import { preserveIdentity } from '../../lib/arrays';
 import { normalizeOptionalText } from '../../lib/text';
@@ -57,6 +58,30 @@ function updatePricing(
     ),
     windowId
   );
+}
+
+/**
+ * Rustik DIŞINDA bir satıra katalog kaydı seçme ya da kaldırma (Revize R3). Birim kayıttan gelir: kayıt ürünün
+ * varsayılan biriminde ise `unit` alanı yoktur, farklıysa kopyalanır (birim fiyat gibi, sonradan katalogda
+ * değişse satır bozulmaz). Kayıt kalkınca satır varsayılan birime döner.
+ *
+ * Birim DEĞİŞİYORSA eski miktar taşınmaz (2,40 m² hiçbir zaman 2,40 adet olmaz): `quantityManual = false`,
+ * miktar boşalır ve `updatePricing`in yeniden hesabı yazar (varsayılan birimde öneri, diğerinde `null`).
+ * Birim aynıysa miktar ve elle/otomatik durum olduğu gibi kalır. `onApplied` yalnız kayıt gerçekten seçilince çağrılır.
+ */
+function pricingForFabric(pricing: Pricing, layer: ProductLayer, fabric: Fabric | null, onApplied: () => void): Pricing {
+  const defaultUnit = quantityUnit(layer.type);
+  const nextUnit = fabric === null ? defaultUnit : fabric.unit;
+  const unitChanged = layerQuantityUnit(layer) !== nextUnit;
+  const storedUnit = nextUnit === defaultUnit ? undefined : nextUnit;
+  // F5: katalog fiyatı `null` ise katmandaki birim fiyat OLDUĞU GİBİ kalır (§10 S1); kayıt kalkınca da fiyat kalır.
+  const nextPrice = fabric === null ? pricing.unitPrice : (fabric.unitPrice ?? pricing.unitPrice);
+  const nextFabricId = fabric === null ? null : fabric.id;
+  if (fabric !== null) onApplied();
+  if (pricing.fabricId === nextFabricId && pricing.unitPrice === nextPrice && !unitChanged && pricing.unit === storedUnit) return pricing;
+  const { unit: _previousUnit, ...rest } = pricing;
+  const next: Pricing = { ...rest, fabricId: nextFabricId, unitPrice: nextPrice, ...(storedUnit === undefined ? {} : { unit: storedUnit }) };
+  return unitChanged ? { ...next, quantity: null, quantityManual: false } : next;
 }
 
 /** Rustiğe asılabilecek idler: bu pencerenin tül/fonu, başka rustikte olmayan, tekrarsız. Sıra pencere sırası. */
@@ -189,20 +214,18 @@ export function createProductActions({ set, mutate }: StoreContext): Pick<
       mutate((state) => ({
         orders: updateSelectedOrderRooms(state.orders, state.selectedOrderId, (rooms) =>
           updatePricing(rooms, windowId, layerId, (pricing, layer) => {
+            if (layer.type !== 'rustik') return pricingForFabric(pricing, layer, fabric, () => (applied = true));
             if (fabric === null) return pricing.fabricId === null ? pricing : { ...pricing, fabricId: null };
-            // Yalnız ürünün birimiyle eşleşen kumaş (F6); rustikte mt ya da adet (H4).
-            const rustikUnit = layer.type === 'rustik' && (fabric.unit === 'mt' || fabric.unit === 'adet') ? fabric.unit : null;
-            if (rustikUnit === null && fabric.unit !== layerQuantityUnit(layer)) return pricing;
+            // Rustikte mt ya da adet (H4); m² kayıt rustiğe seçilemez.
+            const rustikUnit = fabric.unit === 'mt' || fabric.unit === 'adet' ? fabric.unit : null;
+            if (rustikUnit === null) return pricing;
             applied = true;
             // F5: birim fiyat katmana kopyalanır. Katalog fiyatı `null` ise katmandaki (elle
             // yazılmış olabilir) birim fiyat OLDUĞU GİBİ kalır (Fiyat contract §10 S1).
             const nextPrice = fabric.unitPrice ?? pricing.unitPrice;
-            // H4: rustiğin birimi de kayıttan kopyalanır (birim fiyat gibi); diğer ürünlerde alan eklenmez.
-            const unitChange = rustikUnit === null ? {} : { unit: rustikUnit };
-            if (pricing.fabricId === fabric.id && pricing.unitPrice === nextPrice && (rustikUnit === null || pricing.unit === rustikUnit)) {
-              return pricing;
-            }
-            return { ...pricing, fabricId: fabric.id, unitPrice: nextPrice, ...unitChange };
+            // H4: rustiğin birimi de kayıttan kopyalanır (birim fiyat gibi).
+            if (pricing.fabricId === fabric.id && pricing.unitPrice === nextPrice && pricing.unit === rustikUnit) return pricing;
+            return { ...pricing, fabricId: fabric.id, unitPrice: nextPrice, unit: rustikUnit };
           })
         ),
       }));

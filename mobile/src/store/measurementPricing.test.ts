@@ -273,7 +273,7 @@ describe('F5/F6/F7: kumaş seçimi', () => {
     expect(layerAt(0).pricing.unitPrice).toBe(670);
   });
 
-  it('birimi uyuşmayan kumaş seçilmez (tül mt, stor m2); lastUsedAt de yazılmaz', () => {
+  it('birimi ürününkinden farklı kayıt seçilir (Revize R: tül m², stor mt); lastUsedAt yazılır, birim satıra kopyalanır', () => {
     const wid = windowOfWidth(317);
     ms().addTul(wid);
     ms().addMechanical(wid, 'stor');
@@ -283,12 +283,14 @@ describe('F5/F6/F7: kumaş seçimi', () => {
     ms().setLayerFabric(wid, layerAt(0).id, m2Fabric);
     ms().setLayerFabric(wid, layerAt(1).id, mtFabric);
 
-    expect(layerAt(0).pricing.fabricId).toBeNull();
-    expect(layerAt(1).pricing.fabricId).toBeNull();
-    expect(cat().fabrics.every((fabric) => fabric.lastUsedAt === null)).toBe(true);
+    expect(layerAt(0).pricing).toMatchObject({ fabricId: m2Fabric, unit: 'm2' });
+    expect(layerAt(1).pricing).toMatchObject({ fabricId: mtFabric, unit: 'mt' });
+    expect(cat().fabrics.every((fabric) => fabric.lastUsedAt !== null)).toBe(true);
 
-    ms().setLayerFabric(wid, layerAt(1).id, m2Fabric);
-    expect(layerAt(1).pricing.fabricId).toBe(m2Fabric);
+    // Varsayılan birimdeki kayıt: alan yok.
+    ms().setLayerFabric(wid, layerAt(0).id, mtFabric);
+    expect(layerAt(0).pricing.fabricId).toBe(mtFabric);
+    expect(layerAt(0).pricing).not.toHaveProperty('unit');
   });
 
   it('arşivli kumaş seçilemez; kullanan katman kumaş referansını korur', () => {
@@ -407,15 +409,14 @@ describe('rustik ürünü (Teslim Revize B-d)', () => {
     expect(layerAt(0).pricing.quantity).toBeCloseTo(3.64, 10);
   });
 
-  it('H4: diğer ürünler mt/adet kayıt seçemez, katmanlarına birim yazılmaz; rustik m² kaydı seçemez', () => {
+  it('H4 (Revize R ile güncel): rustik m² kaydı seçemez; diğer ürünler adet kaydı seçer ve birim satıra yazılır', () => {
     const wid = windowOfWidth(364);
     ms().addTul(wid);
     ms().addRustik(wid);
     const adetId = cat().addFabric({ category: 'fabric', brand: 'Valens', model: 'Braket', color: '', unit: 'adet', unitPrice: 450 })!;
     const m2Id = cat().addFabric({ category: 'fabric', brand: 'Valens', model: 'Stor', color: '', unit: 'm2', unitPrice: 300 })!;
     ms().setLayerFabric(wid, layerAt(0).id, adetId);
-    expect(layerAt(0).pricing.fabricId).toBeNull();
-    expect(layerAt(0).pricing).not.toHaveProperty('unit');
+    expect(layerAt(0).pricing).toMatchObject({ fabricId: adetId, unit: 'adet' });
     ms().setLayerFabric(wid, layerAt(1).id, m2Id);
     expect(layerAt(1).pricing.fabricId).toBeNull();
   });
