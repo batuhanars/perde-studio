@@ -416,15 +416,17 @@ describe('PDF çizimi katman detayları (Teslim Revize M)', () => {
     expect(group).toContain(`fill="${DOC_COLORS.motor}"`);
   });
 
-  it('zincir: redüktör seçili jaluzide zincir çizilir, motorda çizilmez', () => {
+  it('zincir: redüktör seçili jaluzide zincir yok, kendi kutusu ve halkası var (Revize T5); motorda ikisi de yok', () => {
     const jaluzi = (kind: 'reducer' | 'motor') =>
       detailLayer('jaluzi', 'b', { options: { material: 'wood', variant: null, drive: { kind, power: null, side: 'right' }, ribbon: true, zigil: null } });
-    expect(sketchWith([jaluzi('reducer')])).toContain('data-chain="jaluzi"');
+    expect(sketchWith([jaluzi('reducer')])).not.toContain('data-chain=');
+    expect(sketchWith([jaluzi('reducer')])).toContain(`stroke="${DOC_COLORS.motor}"`);
+    expect(sketchWith([jaluzi('reducer')])).toContain('<circle');
     expect(sketchWith([jaluzi('motor')])).not.toContain('data-chain=');
     expect(sketchWith([jaluzi('reducer')])).toContain(`stroke="${DOC_COLORS.ribbon}"`);
   });
 
-  it('tül stor: tül bölmesi açık dolgu ve dikey çizgi, stor bölmesi stor dolgusu; iki ayrı dikdörtgen (N1)', () => {
+  it('tül stor: tül bölmesi açık dolgu ve desensiz (Revize T3), stor bölmesi stor dolgusu; iki ayrı dikdörtgen (N1)', () => {
     const svg = sketchWith([
       detailLayer('tul_stor', 'b', { pairId: 'p', pairPart: 'tul' }),
       detailLayer('tul_stor', 'b', { pairId: 'p', pairPart: 'stor' }),

@@ -11,6 +11,7 @@ import {
   fonFillOverride,
   type DrawOp,
   layerDetailOps,
+  REDUCER_RING_RADIUS_DP,
   STOR_LINE_SPACING_RATIO,
   WALLPAPER_DOT_RADIUS_DP,
   WALLPAPER_DOT_SPACING_DP,
@@ -496,6 +497,51 @@ describe('M5: fon kenarı, rengi, süsler, toplama', () => {
   });
 });
 
+describe('T5: redüktör çizimi', () => {
+  const rect = { x: 100, y: 40, width: 200, height: 110 };
+  const reducer = (side: 'left' | 'right' | null, r = rect, body = BODY) =>
+    layerDetailOps(
+      box('jaluzi', { options: { material: null, variant: null, drive: { kind: 'reducer', power: null, side }, ribbon: false, ribbonColor: null, zigil: null } }, r),
+      body
+    );
+
+  it('sol yönde: motor silindirinin yerinde, %60 genişlikte kutu + dikey çubuk + boş halka; zincir çizgisi yok', () => {
+    const ops = reducer('left');
+    expect(ops).toHaveLength(3);
+    // Motor 80 dp geniş (kutunun %40'ı) -> redüktör 48 dp; aynı y ve renk.
+    expect(ops[0]).toEqual({ op: 'rect', x: 100, y: 31, width: 48, height: 9, fill: 'motor', radius: 4.5 });
+    // Çubuk dış uçtan halka yarıçapı kadar içeride, silindir altından kutu yüksekliğinin %35'i kadar iner.
+    expect(ops[1]).toMatchObject({ op: 'line', color: 'motor', p1: { x: 103, y: 40 } });
+    expect(ops[1].op === 'line' && ops[1].p2.x).toBe(103);
+    expect(ops[1].op === 'line' && ops[1].p2.y).toBeCloseTo(40 + 110 * 0.35, 6);
+    // Halka içi boş: stroke var, fill yok, çubuğun ucunda.
+    expect(ops[2]).toMatchObject({ op: 'circle', stroke: 'motor', radius: REDUCER_RING_RADIUS_DP });
+    expect(ops[2].op === 'circle' && ops[2].fill).toBeUndefined();
+    expect(ops[2].op === 'circle' && ops[2].center.y).toBeCloseTo(40 + 110 * 0.35 + REDUCER_RING_RADIUS_DP, 6);
+    expect(ops.some((op) => op.op === 'line' && op.color === 'pattern')).toBe(false);
+  });
+
+  it('sağ yönde sağa yaslı ve dış uç sağda; yön yoksa çizilmez', () => {
+    const ops = reducer('right');
+    expect(ops[0]).toMatchObject({ x: 252, width: 48 });
+    expect(ops[1]).toMatchObject({ p1: { x: 297 } });
+    expect(reducer(null)).toEqual([]);
+  });
+
+  it('dar kutuda kutudan büyük olmaz; çubuk ve halka gövde altını geçmez', () => {
+    const tiny = reducer('right', { x: 10, y: 30, width: 15, height: 60 });
+    expect(tiny[0]).toMatchObject({ x: 16, width: 9 }); // motor 15 dp -> %60 = 9
+    const short = reducer('left', { x: 10, y: 10, width: 100, height: 200 }, { left: 0, top: 0, right: 400, bottom: 40 });
+    const ring = short[2];
+    expect(ring.op === 'circle' && ring.center.y + ring.radius).toBeLessThanOrEqual(40 + 1e-9);
+  });
+
+  it('motor ve manuelde redüktör şekli yok', () => {
+    const ops = layerDetailOps(box('jaluzi', { options: { material: null, variant: null, drive: { kind: 'motor', power: null, side: 'left' }, ribbon: false, ribbonColor: null, zigil: null } as never }), BODY);
+    expect(ops.some((op) => op.op === 'circle')).toBe(false);
+  });
+});
+
 describe('M3: zincir / redüktör tarafı ve N1 tül stor bölmeleri', () => {
   const win = (layers: ProductLayer[]) => productLayerPlacements(layers, [], [], BODY, 300);
   const jaluzi = (id: string, drive: DriveInput, chainSide: 'left' | 'right' | null): ProductLayer =>
@@ -508,10 +554,11 @@ describe('M3: zincir / redüktör tarafı ve N1 tül stor bölmeleri', () => {
       jaluzi('c', { kind: 'manual', power: null, side: null }, 'left'),
     ]);
     const by = (id: string) => placements.find((p) => p.id === id)!;
-    expect(by('r').chainSide).toBe('right');
+    expect(by('r').chainSide).toBeNull(); // redüktör zincir çizmez, kendi kutusu var (Revize T5)
     expect(by('m').chainSide).toBeNull();
     expect(by('c').chainSide).toBe('left');
-    expect(chainShape(by('r'), BODY)).not.toBeNull();
+    expect(chainShape(by('r'), BODY)).toBeNull();
+    expect(chainShape(by('c'), BODY)).not.toBeNull();
     expect(chainShape(by('m'), BODY)).toBeNull();
   });
 

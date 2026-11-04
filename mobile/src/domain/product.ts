@@ -632,14 +632,12 @@ export function effectiveChainSide(layer: ProductLayer): CurtainSide | null {
 }
 
 /**
- * Tuvalde ve PDF çiziminde ÇİZİLEN zincir/redüktör tarafı (Teslim Revize M3): manuel ya da çalışma şekli seçilmemiş
- * mekanik `chainSide`; redüktör `drive.side` (aynı zincir şekli o tarafta); motor ve otomasyon `null`; zincirsiz tip
- * (plise) `null`. `effectiveChainSide` belgedeki "Zincir" yazısı için olduğu gibi kalır (redüktörde `null`).
+ * Tuvalde ve PDF çiziminde ÇİZİLEN zincir tarafı (Teslim Revize M3, T5): manuel ya da çalışma şekli seçilmemiş
+ * mekanik `chainSide`; redüktör, motor ve otomasyon `null` (redüktörün kendi kutu çizimi var, `layerDetailOps`); zincirsiz
+ * tip (plise) `null`. `effectiveChainSide` belgedeki "Zincir" yazısı için olduğu gibi kalır.
  */
 export function drawnChainSide(layer: ProductLayer): CurtainSide | null {
   if (!isMechanicalLayer(layer) || !hasChain(layer.type)) return null;
-  const drive = layerDrive(layer);
-  if (drive?.kind === 'reducer') return drive.side;
   return driveAllowsChain(layer) ? layer.chainSide : null;
 }
 

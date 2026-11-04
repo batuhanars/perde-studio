@@ -96,6 +96,34 @@ export const MOTOR_HEIGHT_DP = 9;
 export const MOTOR_RADIUS_DP = 4.5;
 /** Silindirin ucundaki dikey ayraç çizgisinin silindir ucuna uzaklığı (dp). */
 export const MOTOR_SEPARATOR_INSET_DP = 6;
+/**
+ * Redüktör (jaluzi, Revize T5): motor silindiri yerinde ve rengiyle ama motor genişliğinin %60'ı kadar kısa kutu;
+ * dış ucundan aşağı ince dikey çubuk (uzunluk kutu yüksekliğinin %35'i, gövde altını geçmez) ve çubuğun ucunda içi boş
+ * küçük halka. Zincir çizgisinin yerine geçer (`drawnChainSide` redüktörde `null`).
+ */
+export const REDUCER_WIDTH_RATIO = 0.6;
+export const REDUCER_ROD_LENGTH_RATIO = 0.35;
+export const REDUCER_ROD_WIDTH_DP = 1.5;
+export const REDUCER_RING_RADIUS_DP = 3;
+export const REDUCER_RING_STROKE_DP = 1.5;
+
+function reducerShape(box: Box, body: BodyRect, drive: DriveOptions | null): DrawOp[] {
+  if (drive === null || drive.kind !== 'reducer' || drive.side === null) return [];
+  const motorWidth = Math.min(box.width, Math.max(box.width * MOTOR_WIDTH_RATIO, MOTOR_MIN_WIDTH_DP));
+  const width = motorWidth * REDUCER_WIDTH_RATIO;
+  const x = drive.side === 'left' ? box.x : box.x + box.width - width;
+  const y = Math.max(box.y - MOTOR_HEIGHT_DP, body.top);
+  // Çubuk dış uçtan, halkanın yarıçapı kadar içeride iner; ucundaki halka gövde altına taşmaz.
+  const rodX = drive.side === 'left' ? x + REDUCER_RING_RADIUS_DP : x + width - REDUCER_RING_RADIUS_DP;
+  const rodTop = y + MOTOR_HEIGHT_DP;
+  const rodBottom = Math.max(Math.min(rodTop + box.height * REDUCER_ROD_LENGTH_RATIO, body.bottom - 2 * REDUCER_RING_RADIUS_DP), rodTop);
+  return [
+    { op: 'rect', x, y, width, height: MOTOR_HEIGHT_DP, fill: 'motor', radius: MOTOR_RADIUS_DP },
+    lineOp(rodX, rodTop, rodX, rodBottom, 'motor', REDUCER_ROD_WIDTH_DP),
+    { op: 'circle', center: { x: rodX, y: rodBottom + REDUCER_RING_RADIUS_DP }, radius: REDUCER_RING_RADIUS_DP, stroke: 'motor', strokeWidth: REDUCER_RING_STROKE_DP },
+  ];
+}
+
 /** Jaluzi kurdelesi: kutu genişliğinin %33 ve %67 hizasında, 3 dp. */
 export const RIBBON_POSITIONS: readonly number[] = [0.33, 0.67];
 export const RIBBON_WIDTH_DP = 3;
@@ -437,7 +465,7 @@ export function layerDetailOps(placement: LayerPlacement, body: BodyRect): DrawO
     }
     case 'jaluzi': {
       const options = placement.options as JaluziOptions | undefined;
-      return [...(options?.ribbon === true ? ribbonLines(box, options.ribbonColor ?? null) : []), ...motorCylinder(box, body, drive)];
+      return [...(options?.ribbon === true ? ribbonLines(box, options.ribbonColor ?? null) : []), ...motorCylinder(box, body, drive), ...reducerShape(box, body, drive)];
     }
     case 'fon':
       return fonDetails(placement, body);
