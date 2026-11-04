@@ -593,11 +593,25 @@ DROP TABLE layer_addons_keep;
 `;
 
 /**
+ * v18 (Teslim Revize S2): silinmiş (`deleted = 1`) satırlardaki kişisel veri temizlenir; tombstone yalnız kimlik
+ * ve silinme bilgisini taşır (uygulama da artık silerken aynısını yapar, `applyRowOps` `TOMBSTONE_PURGE`).
+ * Yalnız `deleted = 1` satırlara dokunur, canlı satır aynen kalır. Şema değişmez. `snapshot` ve `name`
+ * `NOT NULL` olduğu için boş metne çekilir.
+ */
+const SCHEMA_V18 = `
+UPDATE order_contracts SET snapshot = '', customer_signature = NULL, customer_signed_at = NULL,
+  seller_signature = NULL, seller_signed_at = NULL, customer_national_id = NULL, reopened_at = NULL
+WHERE deleted = 1;
+UPDATE customers SET name = '', phone = NULL, address = NULL WHERE deleted = 1;
+UPDATE orders SET note = NULL, payment_terms = NULL WHERE deleted = 1;
+`;
+
+/**
  * `MIGRATIONS[i]`, `user_version = i` iken uygulanır; sonra `user_version`
  * `i + 1` olur (K9). Yayınlanmış bir migration bir daha düzenlenmez:
  * değişiklik yeni eleman olarak eklenir.
  */
-export const MIGRATIONS: readonly string[] = [SCHEMA_V1, SCHEMA_V2, SCHEMA_V3, SCHEMA_V4, SCHEMA_V5, SCHEMA_V6, SCHEMA_V7, SCHEMA_V8, SCHEMA_V9, SCHEMA_V10, SCHEMA_V11, SCHEMA_V12, SCHEMA_V13, SCHEMA_V14, SCHEMA_V15, SCHEMA_V16, SCHEMA_V17];
+export const MIGRATIONS: readonly string[] = [SCHEMA_V1, SCHEMA_V2, SCHEMA_V3, SCHEMA_V4, SCHEMA_V5, SCHEMA_V6, SCHEMA_V7, SCHEMA_V8, SCHEMA_V9, SCHEMA_V10, SCHEMA_V11, SCHEMA_V12, SCHEMA_V13, SCHEMA_V14, SCHEMA_V15, SCHEMA_V16, SCHEMA_V17, SCHEMA_V18];
 
 export const CURRENT_SCHEMA_VERSION = MIGRATIONS.length;
 

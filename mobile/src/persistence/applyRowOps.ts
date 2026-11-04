@@ -15,9 +15,38 @@ function upsertSql(table: TableName): string {
 }
 
 /**
+ * Tombstone yazılırken aynı `UPDATE`te temizlenen kişisel alanlar (Teslim S2). Tombstone yalnız kimlik ve
+ * silinme bilgisini taşır; TC, imza, sözleşme görüntüsü, müşteri adı/telefonu satırda ve `VACUUM INTO`
+ * yedeğinde kalmaz. `NULL` yazılamayan `NOT NULL` sütunlar boş metne çekilir. Listede olmayan tablolar
+ * bugünkü gibi yalnız `deleted = 1` olur. Migration v18 aynı eşlemeyi elle yazar (yayınlanmış migration kodu import etmez).
+ */
+export const TOMBSTONE_PURGE: Partial<Record<TableName, Readonly<Record<string, '' | null>>>> = {
+  order_contracts: {
+    snapshot: '',
+    customer_signature: null,
+    customer_signed_at: null,
+    seller_signature: null,
+    seller_signed_at: null,
+    customer_national_id: null,
+    reopened_at: null,
+  },
+  customers: { name: '', phone: null, address: null },
+  orders: { note: null, payment_terms: null },
+};
+
+function tombstoneSql(table: TableName): { sql: string; values: SqlValue[] } {
+  const purge = TOMBSTONE_PURGE[table] ?? {};
+  const assignments = Object.keys(purge).map((column) => `${column} = ?`);
+  return {
+    sql: `UPDATE ${table} SET ${['deleted = 1', 'updated_at = ?', ...assignments].join(', ')} WHERE id = ?`,
+    values: Object.values(purge),
+  };
+}
+
+/**
  * Satır işlemlerini TEK işlemde yazar (contract §4). Upsert her zaman
  * `deleted = 0` ve `updated_at = now` yazar: geri alınan pencere böyle
- * dirilir. Tombstone satırı silmez, `deleted = 1` yapar (K5). `now`
+ * dirilir. Tombstone satırı silmez, `deleted = 1` yapar (K5) ve kişisel alanları temizler (S2). `now`
  * parametre, test edilebilirlik için. Hata atarsa işlem geri sarılır ve
  * hata yeniden atılır.
  */
@@ -31,7 +60,8 @@ export function applyRowOps(db: Db, ops: readonly RowOp[], now: string): void {
         const values = (TABLE_COLUMNS[op.table] as readonly string[]).map((column) => row[column]);
         db.run(upsertSql(op.table), [...values, now, 0]);
       } else {
-        db.run(`UPDATE ${op.table} SET deleted = 1, updated_at = ? WHERE id = ?`, [now, op.id]);
+        const { sql, values } = tombstoneSql(op.table);
+        db.run(sql, [now, ...values, op.id]);
       }
     }
   });

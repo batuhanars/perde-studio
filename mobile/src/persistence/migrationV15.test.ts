@@ -75,8 +75,8 @@ describe('migration v15: ürün tipleri, seçenekler, çift bölme, ek kalem (Te
 
     migrate(db);
 
-    expect(readUserVersion(db)).toBe(17);
-    expect(CURRENT_SCHEMA_VERSION).toBe(17);
+    expect(readUserVersion(db)).toBe(18);
+    expect(CURRENT_SCHEMA_VERSION).toBe(18);
     const after = layerRows(db);
     expect(after).toHaveLength(before.length);
     for (let index = 0; index < before.length; index += 1) {
@@ -231,7 +231,7 @@ describe('migration v15: ürün tipleri, seçenekler, çift bölme, ek kalem (Te
       insert(candidate, 'rustik_attachments', { id: 'tul1', rustik_layer_id: 'rus1', updated_at: NOW });
 
       expect(inspectBackup(candidate)).toMatchObject({ ok: true, customerCount: 1, orderCount: 1 });
-      expect(readUserVersion(candidate)).toBe(17);
+      expect(readUserVersion(candidate)).toBe(18);
       candidate.close();
 
       const live = openNodeDb();
