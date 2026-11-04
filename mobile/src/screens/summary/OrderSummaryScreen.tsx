@@ -13,7 +13,7 @@ import { accessoriesLabel, orderMoney, orderSummaryNotIncluded, orderSummaryRows
 import { useCatalogStore } from '../../store/catalogStore';
 import { useCustomerStore } from '../../store/customerStore';
 import { useMeasurementStore } from '../../store/measurementStore';
-import { clampWidth, LAYOUT, SUMMARY_STACK_BELOW, withBottomInset } from '../../theme/layout';
+import { clampWidth, LAYOUT, SCREEN_BOTTOM_GAP, SUMMARY_STACK_BELOW, withBottomInset } from '../../theme/layout';
 import { AccessoryFormBox } from './AccessoryFormBox';
 import { AccessoryGroup } from './AccessoryGroup';
 import { MoneyCard } from './MoneyCard';
@@ -69,7 +69,7 @@ export function OrderSummaryScreen({ order }: { order: Order }) {
   const warning = orderWarningText(order);
   const stacked = screenWidth < SUMMARY_STACK_BELOW;
   const cardWidth = clampWidth(screenWidth, LAYOUT.summaryCard);
-  const bottomPadding = withBottomInset(24, insets.bottom);
+  const bottomPadding = 24; // yalnız tasarım payı; sistem çubuğu payı kökte (Teslim X)
 
   function goBack() {
     // Özet her zaman ölçü ekranından açılır; derin bağlantıyla doğrudan açıldıysa geri yığını boştur.
@@ -110,7 +110,7 @@ export function OrderSummaryScreen({ order }: { order: Order }) {
   );
 
   return (
-    <View className="flex-1 bg-page">
+    <View className="flex-1 bg-page" style={{ paddingBottom: withBottomInset(SCREEN_BOTTOM_GAP, insets.bottom) }}>
       <SummaryTopBar
         order={order}
         subtitle={summarySubtitle(customerName, order)}

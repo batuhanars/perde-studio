@@ -1,4 +1,4 @@
-import { BRAND_BADGE, railBadgeSize, watermarkSize, withBottomInset } from './layout';
+import { BRAND_BADGE, railBadgeSize, SCREEN_BOTTOM_GAP, watermarkSize, withBottomInset } from './layout';
 
 describe('withBottomInset', () => {
   it('cihazda alt güvenli alan yokken (ör. eski Android, gezinme çubuğu yok) tasarım boşluğunu değiştirmez', () => {
@@ -17,6 +17,7 @@ describe('withBottomInset', () => {
 
   it('negatif inset (savunma — cihazda olmamalı) tasarım boşluğunun ALTINA düşürmez', () => {
     expect(withBottomInset(20, -10)).toBe(20);
+    expect(withBottomInset(SCREEN_BOTTOM_GAP, 30)).toBe(46); // Teslim X: ekran dibi boşluğu
   });
 });
 

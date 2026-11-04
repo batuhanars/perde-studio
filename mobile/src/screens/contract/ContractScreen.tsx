@@ -21,7 +21,7 @@ import { normalizeOptionalText } from '../../lib/text';
 import { useCatalogStore } from '../../store/catalogStore';
 import { useCustomerStore } from '../../store/customerStore';
 import { useMeasurementStore } from '../../store/measurementStore';
-import { clampWidth, LAYOUT, SUMMARY_STACK_BELOW, withBottomInset } from '../../theme/layout';
+import { clampWidth, LAYOUT, SCREEN_BOTTOM_GAP, SUMMARY_STACK_BELOW, withBottomInset } from '../../theme/layout';
 import { ContractDocumentView } from './components/ContractDocumentView';
 import { ContractPanel, type ContractExportAction } from './components/ContractPanel';
 import { ContractTopBar } from './components/ContractTopBar';
@@ -70,7 +70,7 @@ export function ContractScreen({ order }: { order: Order }) {
   );
   const stacked = screenWidth < SUMMARY_STACK_BELOW;
   const panelWidth = clampWidth(screenWidth, LAYOUT.contractPanel);
-  const bottomPadding = withBottomInset(24, insets.bottom);
+  const bottomPadding = 24; // yalnız tasarım payı; sistem çubuğu payı kökte (Teslim X)
 
   function goBack() {
     // Sözleşme Sipariş Özeti'nden açılır; derin bağlantıyla açıldıysa geri yığını boştur.
@@ -122,7 +122,7 @@ export function ContractScreen({ order }: { order: Order }) {
   );
 
   return (
-    <View className="flex-1 bg-page">
+    <View className="flex-1 bg-page" style={{ paddingBottom: withBottomInset(SCREEN_BOTTOM_GAP, insets.bottom) }}>
       <ContractTopBar orderNumber={order.number} onBack={goBack} />
 
       {stacked ? (

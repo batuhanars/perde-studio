@@ -296,6 +296,14 @@ export function withBottomInset(designPadding: number, insetBottom: number): num
 }
 
 /**
+ * Sistem gezinme çubuğu ile ekran içeriği arasındaki sabit boşluk (dp, Teslim X).
+ * Sol menülü ekranlarda (`AppShell`) ve Sipariş Özeti / Sözleşme kökünde
+ * `withBottomInset(SCREEN_BOTTOM_GAP, insets.bottom)` olarak uygulanır; tablo ve
+ * kartlar çubuğa bitişik görünmesin diye.
+ */
+export const SCREEN_BOTTOM_GAP = 16;
+
+/**
  * Marka rozeti oranları (Marka Rozeti contract §2) — sabit piksel yok (kural 7).
  * `railWidthRatio`/`railBottomGapRatio`: sol menü genişliğine oran (taslakta
  * 396 px menüde 176 px rozet → ~%44). `railMinWidthRatio`: bunun altına

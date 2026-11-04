@@ -1,7 +1,8 @@
 import type { ReactNode } from 'react';
 import { useWindowDimensions, View } from 'react-native';
+import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
-import { clampWidth, LAYOUT } from '../../theme/layout';
+import { clampWidth, LAYOUT, SCREEN_BOTTOM_GAP, withBottomInset } from '../../theme/layout';
 import { AppRail } from './AppRail';
 
 interface AppShellProps {
@@ -39,6 +40,7 @@ interface AppShellProps {
 export function AppShell({ children }: AppShellProps) {
   const { width: screenWidth } = useWindowDimensions();
   const railWidth = clampWidth(screenWidth, LAYOUT.customerRail);
+  const { bottom: insetBottom } = useSafeAreaInsets();
 
   return (
     <View className="flex-1 flex-row bg-page">
@@ -46,7 +48,9 @@ export function AppShell({ children }: AppShellProps) {
         <AppRail />
       </View>
 
-      <View className="flex-1 overflow-hidden bg-surface">{children}</View>
+      <View className="flex-1 overflow-hidden bg-surface" style={{ paddingBottom: withBottomInset(SCREEN_BOTTOM_GAP, insetBottom) }}>
+        {children}
+      </View>
     </View>
   );
 }
