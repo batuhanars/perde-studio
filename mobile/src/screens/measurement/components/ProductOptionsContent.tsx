@@ -351,7 +351,7 @@ function SwitchRow({ label, on, onToggle }: { label: string; on: boolean; onTogg
       accessibilityRole="switch"
       accessibilityLabel={label}
       accessibilityState={{ checked: on }}
-      className="flex-row items-center justify-between"
+      className="flex-row items-center gap-3"
       style={{ minHeight: TOUCH.rowMin }}
     >
       <AppText variant="body" className="font-sans-semibold text-[15px] text-text-secondary">
