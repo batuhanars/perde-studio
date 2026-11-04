@@ -120,8 +120,9 @@ function lineHtml(line: DocLine): string {
   return (
     `<div class="tr ${priced ? 'cols-quote' : 'cols-prod'}">` +
     `<span>${badgeHtml(line.type, line.label)}</span>` +
-    // Seçenek özeti (Teslim Revize L7): kumaş adının altında, iki belgede de; imalat föyü için şart (kasa rengi, zıgıl, toplama).
-    `<span class="fabric">${escapeHtml(line.fabric)}${line.options === null ? '' : `<span class="opt">${escapeHtml(line.options)}</span>`}</span>` +
+    // Kayıt adı (Revize V2: tür seçiliyse türün adının altında) ve seçenek özeti (Teslim Revize L7): kumaş adının altında,
+    // iki belgede de; imalat föyü için şart (kasa rengi, zıgıl, toplama). Eski görüntülerde `fabricSub` yoktur.
+    `<span class="fabric">${escapeHtml(line.fabric)}${line.fabricSub == null ? '' : `<span class="opt">${escapeHtml(line.fabricSub)}</span>`}${line.options === null ? '' : `<span class="opt">${escapeHtml(line.options)}</span>`}</span>` +
     `<span class="size r">${sizeHtml(line)}</span>` +
     `<span class="qty r">${escapeHtml(line.quantity)}</span>` +
     (priced

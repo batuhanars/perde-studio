@@ -6,9 +6,11 @@ import { NumericKeypad } from '../../../components/shared/NumericKeypad';
 import { AppText } from '../../../components/ui/AppText';
 import { MaterialIcons } from '../../../components/ui/Icon';
 import {
+  activeVariantsOf,
   catalogCategoryInfo,
   categoryForProduct,
   fabricColumns,
+  hasProductVariants,
   sameName,
   fabricUnitLabel,
   pleatTypesNewestFirst,
@@ -31,6 +33,7 @@ import {
   suggestedQuantity,
   suggestedQuantityMissing,
   usesDefaultUnit,
+  variantPriceText,
 } from '../../../domain/pricing';
 import type { FabricUnit, ProductLayer, ProductType, Window } from '../../../domain/types';
 import { useCatalogStore } from '../../../store/catalogStore';
@@ -51,6 +54,7 @@ import {
 } from '../../../theme/layout';
 import { CatalogModal } from '../../catalog/CatalogModal';
 import { FabricFormBox } from '../../catalog/FabricFormBox';
+import { ProductVariantFormBox } from '../../catalog/ProductVariantFormBox';
 import { PleatTypeFormBox } from '../../settings/PleatTypeFormBox';
 
 interface PricingModalProps {
@@ -122,7 +126,9 @@ function PricingModalBody({
   const fabrics = useCatalogStore((state) => state.fabrics);
   const pleatTypes = useCatalogStore((state) => state.pleatTypes);
   const settings = useCatalogStore((state) => state.settings);
+  const variants = useCatalogStore((state) => state.productVariants);
   const setLayerFabric = useMeasurementStore((state) => state.setLayerFabric);
+  const setLayerVariant = useMeasurementStore((state) => state.setLayerVariant);
   const setLayerPleat = useMeasurementStore((state) => state.setLayerPleat);
   const setLayerQuantity = useMeasurementStore((state) => state.setLayerQuantity);
   const resetLayerQuantity = useMeasurementStore((state) => state.resetLayerQuantity);
@@ -140,6 +146,13 @@ function PricingModalBody({
   const hasPleat = (layer.type === 'tul' || layer.type === 'fon' || layer.type === 'guneslik') && usesDefaultUnit(layer);
   // D-a: en yeni pile ilk seçenek.
   const activePleats = pleatTypesNewestFirst(pleatTypes.filter((pleat) => pleat.archivedAt === null));
+  // Perde türü (Revize V2): yalnız jaluzide, kumaş kataloğundan önce. Seçili tür arşivli olsa da çip olarak görünür
+  // (kaldırmak için); aktif türlerin yanında yeni tür kısa yolu. Bölüm numaraları bir kayar.
+  const hasVariants = hasProductVariants(layer.type);
+  const activeVariants = hasVariants ? activeVariantsOf(variants, layer.type) : [];
+  const selectedVariant = variants.find((candidate) => candidate.id === layer.pricing.variantId) ?? null;
+  const variantChips = selectedVariant !== null && !activeVariants.some((variant) => variant.id === selectedVariant.id) ? [selectedVariant, ...activeVariants] : activeVariants;
+  const sectionBase = hasVariants ? 1 : 0;
 
   const [query, setQuery] = useState('');
   const [brand, setBrand] = useState<string | null>(selectedFabric?.brand ?? null);
@@ -147,6 +160,7 @@ function PricingModalBody({
   const [formOpen, setFormOpen] = useState(false);
   const [catalogOpen, setCatalogOpen] = useState(false);
   const [pleatFormOpen, setPleatFormOpen] = useState(false);
+  const [variantFormOpen, setVariantFormOpen] = useState(false);
   const [keypad, setKeypad] = useState<KeypadField | null>(null);
   const quantityRef = useRef<View>(null);
   const priceRef = useRef<View>(null);
@@ -176,10 +190,58 @@ function PricingModalBody({
     node?.measureInWindow((x, y, width, height) => setKeypad({ field, rect: { x, y, width, height } }));
   }
 
+  const variantSection = hasVariants ? (
+    <View className="gap-2">
+      <AppText variant="label" className={SECTION_TITLE_CLASS}>
+        1 · Tür
+      </AppText>
+      <ScrollView horizontal showsHorizontalScrollIndicator={false} contentContainerClassName="gap-2.5">
+        {variantChips.map((variant) => {
+          const on = variant.id === layer.pricing.variantId;
+          return (
+            <Pressable
+              key={variant.id}
+              onPress={() => setLayerVariant(win.id, layer.id, on ? null : variant.id)}
+              disabled={readOnly}
+              accessibilityLabel={variant.name}
+              accessibilityState={{ selected: on, disabled: readOnly }}
+              className={
+                on
+                  ? 'justify-center rounded-xl border-[1.5px] border-primary bg-primary-light px-3'
+                  : 'justify-center rounded-xl border border-line-soft bg-white px-3'
+              }
+              style={{ minHeight: TOUCH.rowMin, minWidth: boxWidth * PRICING_RECENT_CARD_WIDTH_RATIO }}
+            >
+              <AppText variant="body" className="font-sans-bold text-[14.5px] text-text" numberOfLines={1}>
+                {variant.name}
+              </AppText>
+              <AppText variant="measurement" className="font-num-semibold text-[14px] text-primary" numberOfLines={1}>
+                {variantPriceText(variant)}
+              </AppText>
+            </Pressable>
+          );
+        })}
+        {!readOnly && (
+          <Pressable
+            onPress={() => setVariantFormOpen(true)}
+            accessibilityLabel="Yeni Tür"
+            className="items-center justify-center rounded-xl border-[1.5px] border-dashed border-add-border bg-add-bg px-4"
+            style={{ minHeight: TOUCH.rowMin }}
+          >
+            <AppText variant="body" className="font-sans-bold text-base text-primary" numberOfLines={1}>
+              + Yeni Tür
+            </AppText>
+          </Pressable>
+        )}
+      </ScrollView>
+    </View>
+  ) : null;
+
   const catalogSection = (
     <View className={stacked ? 'gap-2' : 'min-h-0 flex-1 gap-2'}>
+      {variantSection}
       <AppText variant="label" className={SECTION_TITLE_CLASS}>
-        {catalogSectionTitle(layer.type, category)}
+        {catalogSectionTitle(layer.type, category, sectionBase)}
       </AppText>
 
       <View
@@ -352,7 +414,7 @@ function PricingModalBody({
       )}
 
       <AppText variant="label" className={SECTION_TITLE_CLASS}>
-        {hasPleat ? '3' : '2'} · Miktar ve Fiyat
+        {(hasPleat ? 3 : 2) + sectionBase} · Miktar ve Fiyat
       </AppText>
       <View className={`${CARD_CLASS} gap-3 p-3.5`}>
         <View className="gap-1.5">
@@ -427,7 +489,7 @@ function PricingModalBody({
       <LayerAddonsSection
         windowId={win.id}
         layer={layer}
-        title={`${hasPleat ? '4' : '3'} · Ek Kalemler`}
+        title={`${(hasPleat ? 4 : 3) + sectionBase} · Ek Kalemler`}
         cardClassName={CARD_CLASS}
         titleClassName={SECTION_TITLE_CLASS}
       />
@@ -523,6 +585,14 @@ function PricingModalBody({
 
       <CatalogModal visible={catalogOpen} initialCategory={category} onClose={() => setCatalogOpen(false)} />
 
+      <ProductVariantFormBox
+        visible={variantFormOpen}
+        productType={layer.type}
+        variant={null}
+        onClose={() => setVariantFormOpen(false)}
+        onSaved={(variantId) => setLayerVariant(win.id, layer.id, variantId)}
+      />
+
       <PleatTypeFormBox
         visible={pleatFormOpen}
         pleat={null}
@@ -549,10 +619,14 @@ function PricingModalBody({
   );
 }
 
-/** Katalog bölümü başlığı: tül/fon/güneşlik "Kumaş Kataloğu", mekanik "Mekanik Kataloğu", rustik "Rustik" (K3). */
-function catalogSectionTitle(type: ProductType, category: CatalogCategory): string {
-  if (type === 'rustik') return '1 · Rustik';
-  return category === 'mechanical' ? '1 · Mekanik Kataloğu' : '1 · Kumaş Kataloğu';
+/**
+ * Katalog bölümü başlığı: tül/fon/güneşlik "Kumaş Kataloğu", mekanik "Mekanik Kataloğu", rustik "Rustik" (K3).
+ * `offset` önce gelen bölüm sayısı (jaluzide "Tür" bölümü, Revize V2): numara bir kayar.
+ */
+function catalogSectionTitle(type: ProductType, category: CatalogCategory, offset: number): string {
+  const number = 1 + offset;
+  if (type === 'rustik') return `${number} · Rustik`;
+  return category === 'mechanical' ? `${number} · Mekanik Kataloğu` : `${number} · Kumaş Kataloğu`;
 }
 
 interface ColumnItem {

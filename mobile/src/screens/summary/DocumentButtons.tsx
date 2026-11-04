@@ -32,6 +32,7 @@ export function DocumentButtons({ order }: { order: Order }) {
   const shop = useCatalogStore((state) => state.settings);
   const fabrics = useCatalogStore((state) => state.fabrics);
   const pleatTypes = useCatalogStore((state) => state.pleatTypes);
+  const variants = useCatalogStore((state) => state.productVariants);
   const clauses = useCatalogStore((state) => state.contractClauses);
   const customer = useCustomerStore((state) => state.customers.find((candidate) => candidate.id === order.customerId) ?? null);
 
@@ -79,7 +80,7 @@ export function DocumentButtons({ order }: { order: Order }) {
     setMenu(null);
     setActiveKind(kind);
     await runExport(async () => {
-      const doc = buildOrderDocument({ order, customer, shop, fabrics, pleatTypes, sequence }, kind);
+      const doc = buildOrderDocument({ order, customer, shop, fabrics, pleatTypes, variants, sequence }, kind);
       if (action === 'share') await shareOrderDocument(doc);
       else await printOrderDocument(doc);
     });

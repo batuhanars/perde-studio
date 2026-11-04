@@ -1,0 +1,109 @@
+import { useEffect, useState } from 'react';
+import { TextInput, View } from 'react-native';
+
+import { FormModal } from '../../components/shared/FormModal';
+import { useFieldChain } from '../../components/shared/useFieldChain';
+import { AppText } from '../../components/ui/AppText';
+import { priceToText, validateProductVariant, type ProductVariant } from '../../domain/catalog';
+import type { ProductType } from '../../domain/types';
+import { useCatalogStore } from '../../store/catalogStore';
+import { TOUCH } from '../../theme/layout';
+
+const FIELD_CLASS = 'rounded-xl border-[1.5px] border-line-strong bg-white px-4 font-sans text-base text-text';
+
+interface ProductVariantFormBoxProps {
+  visible: boolean;
+  /** Ürün tipi (bu turda jaluzi); düzenlemede kaydın kendi tipi kazanır. */
+  productType: ProductType;
+  /** Verilirse düzenleme kipi; yoksa yeni tür. */
+  variant: ProductVariant | null;
+  onClose: () => void;
+  /** Kaydedilince yeni/güncellenen türün id'si (Fiyat penceresi seçili getirmek için kullanır). */
+  onSaved?: (variantId: string) => void;
+}
+
+/**
+ * Perde türü ekle/düzenle formu (Teslim Revize V2): Ad (zorunlu, serbest) + Fiyat (TL / m², boş olabilir).
+ * Kaydet'e basınca `validateProductVariant` çalışır; hata metni alanların altında görünür, kullanıcı yazmaya
+ * başlayınca kalkar. Fiyat `parseNum`dan geçer (virgül kabul, `Number()` yok). Hazır tür yok, hepsini perdeci girer.
+ */
+export function ProductVariantFormBox({ visible, productType, variant, onClose, onSaved }: ProductVariantFormBoxProps) {
+  const addProductVariant = useCatalogStore((state) => state.addProductVariant);
+  const updateProductVariant = useCatalogStore((state) => state.updateProductVariant);
+
+  const [name, setName] = useState('');
+  const [priceText, setPriceText] = useState('');
+  const [error, setError] = useState<string | null>(null);
+  const chain = useFieldChain(2);
+
+  // Kutu her açıldığında alanlar kipe göre doldurulur; bağımlılık bilerek `variant?.id`.
+  useEffect(() => {
+    if (!visible) return;
+    setName(variant?.name ?? '');
+    setPriceText(priceToText(variant?.unitPrice ?? null));
+    setError(null);
+  }, [visible, variant?.id]);
+
+  function handleSave() {
+    const existing = useCatalogStore.getState().productVariants;
+    const type = variant?.productType ?? productType;
+    const result = validateProductVariant(name, priceText, type, existing, variant?.id);
+    if (!result.ok) {
+      setError(result.error);
+      return;
+    }
+    let savedId: string | null;
+    if (variant !== null) savedId = updateProductVariant(variant.id, name, priceText) ? variant.id : null;
+    else savedId = addProductVariant(type, name, priceText);
+    if (savedId === null) return;
+    onSaved?.(savedId);
+    onClose();
+  }
+
+  return (
+    <FormModal
+      visible={visible}
+      title={variant !== null ? 'Türü Düzenle' : 'Yeni Tür'}
+      onClose={onClose}
+      onSave={handleSave}
+      canSave={name.trim() !== ''}
+    >
+      <View className="gap-1.5">
+        <AppText variant="label">Ad *</AppText>
+        <TextInput
+          allowFontScaling={false}
+          {...chain.field(0)}
+          value={name}
+          onChangeText={(text) => {
+            setName(text);
+            setError(null);
+          }}
+          className={FIELD_CLASS}
+          style={{ height: TOUCH.fieldHeight }}
+        />
+      </View>
+
+      <View className="gap-1.5">
+        <AppText variant="label">Fiyat (TL / m²)</AppText>
+        <TextInput
+          allowFontScaling={false}
+          {...chain.field(1)}
+          value={priceText}
+          onChangeText={(text) => {
+            setPriceText(text);
+            setError(null);
+          }}
+          keyboardType="decimal-pad"
+          className={FIELD_CLASS}
+          style={{ height: TOUCH.fieldHeight }}
+        />
+      </View>
+
+      {error !== null && (
+        <AppText variant="body" className="font-sans-semibold text-[14.5px] text-danger-fg">
+          {error}
+        </AppText>
+      )}
+    </FormModal>
+  );
+}

@@ -18,7 +18,7 @@ import {
 } from '../../domain/product';
 import { withAddonAdded, withAddonRemoved, withAddonUpdated } from '../../domain/layerAddons';
 import { applyOptionsPatch } from '../../domain/layerOptions';
-import type { Fabric } from '../../domain/catalog';
+import { hasProductVariants, type Fabric, type ProductVariant } from '../../domain/catalog';
 import { layerQuantityUnit, quantityUnit, suggestedQuantity } from '../../domain/pricing';
 import type { CurtainSide, MechanicalLayer, MechanicalProductType, Pricing, ProductLayer, Room } from '../../domain/types';
 import { preserveIdentity } from '../../lib/arrays';
@@ -84,6 +84,24 @@ function pricingForFabric(pricing: Pricing, layer: ProductLayer, fabric: Fabric 
   return unitChanged ? { ...next, quantity: null, quantityManual: false } : next;
 }
 
+/**
+ * Perde türü seçme ya da kaldırma (Revize V2). Seçilince türün fiyatı satırın birim fiyatına KOPYALANIR (F5; tür
+ * fiyatı sonradan değişse ya da tür arşivlense satır bozulmaz); tür fiyatı boşsa (`null`) mevcut fiyat kalır.
+ * Birim türün birimidir (m²): satır başka birimdeyse (ör. katalog kaydı adetle) varsayılana döner ve eski miktar
+ * taşınmaz (`pricingForFabric` ile aynı kural: otomatik, miktar boşalır, `updatePricing` yeniden hesaplar).
+ * Tür kaldırılınca (`null`) yalnız `variantId` kalkar, fiyat ve birim kalır. Ürün tipine uymayan tür yok sayılır.
+ */
+function pricingForVariant(pricing: Pricing, layer: ProductLayer, variant: ProductVariant | null): Pricing {
+  if (variant === null) return pricing.variantId === null ? pricing : { ...pricing, variantId: null };
+  if (!hasProductVariants(layer.type) || variant.productType !== layer.type) return pricing;
+  const unitChanged = layerQuantityUnit(layer) !== quantityUnit(layer.type);
+  const nextPrice = variant.unitPrice ?? pricing.unitPrice;
+  if (pricing.variantId === variant.id && pricing.unitPrice === nextPrice && !unitChanged) return pricing;
+  const { unit: _previousUnit, ...rest } = pricing;
+  const next: Pricing = { ...rest, variantId: variant.id, unitPrice: nextPrice };
+  return unitChanged ? { ...next, quantity: null, quantityManual: false } : next;
+}
+
 /** Rustiğe asılabilecek idler: bu pencerenin tül/fonu, başka rustikte olmayan, tekrarsız. Sıra pencere sırası. */
 function validRustikAttachments(layers: readonly ProductLayer[], ids: readonly string[], exceptRustikId?: string): string[] {
   const taken = rustikAssignedIds(layers, exceptRustikId);
@@ -100,6 +118,7 @@ export function createProductActions({ set, mutate }: StoreContext): Pick<
   | 'addRustik'
   | 'setRustikAttachments'
   | 'setLayerFabric'
+  | 'setLayerVariant'
   | 'setLayerPleat'
   | 'setLayerQuantity'
   | 'resetLayerQuantity'
@@ -214,6 +233,12 @@ export function createProductActions({ set, mutate }: StoreContext): Pick<
       mutate((state) => ({
         orders: updateSelectedOrderRooms(state.orders, state.selectedOrderId, (rooms) =>
           updatePricing(rooms, windowId, layerId, (pricing, layer) => {
+            // Tür seçiliyken (Revize V2) kayıt yalnız bilgidir: fiyat ve birim türden gelir, kayıt onları değiştirmez.
+            if (pricing.variantId !== null && layer.type !== 'rustik') {
+              if (fabric !== null) applied = true;
+              const nextFabricId = fabric === null ? null : fabric.id;
+              return pricing.fabricId === nextFabricId ? pricing : { ...pricing, fabricId: nextFabricId };
+            }
             if (layer.type !== 'rustik') return pricingForFabric(pricing, layer, fabric, () => (applied = true));
             if (fabric === null) return pricing.fabricId === null ? pricing : { ...pricing, fabricId: null };
             // Rustikte mt ya da adet (H4); m² kayıt rustiğe seçilemez.
@@ -230,6 +255,18 @@ export function createProductActions({ set, mutate }: StoreContext): Pick<
         ),
       }));
       if (applied && fabric !== null) useCatalogStore.getState().markFabricUsed(fabric.id);
+    },
+
+    setLayerVariant: (windowId, layerId, variantId) => {
+      const variant =
+        variantId === null ? null : useCatalogStore.getState().productVariants.find((candidate) => candidate.id === variantId);
+      if (variant === undefined) return; // katalogda yok
+      if (variant !== null && variant.archivedAt !== null) return; // arşivli tür seçilemez (F7)
+      mutate((state) => ({
+        orders: updateSelectedOrderRooms(state.orders, state.selectedOrderId, (rooms) =>
+          updatePricing(rooms, windowId, layerId, (pricing, layer) => pricingForVariant(pricing, layer, variant))
+        ),
+      }));
     },
 
     setLayerPleat: (windowId, layerId, pleatTypeId) => {

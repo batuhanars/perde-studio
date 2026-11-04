@@ -5,6 +5,7 @@ import {
   findDuplicateFabric,
   isLogoDataUri,
   validatePleatType,
+  validateProductVariant,
   type CatalogCategory,
   type Fabric,
   type PleatType,
@@ -12,7 +13,7 @@ import {
   type ShopSettings,
 } from '../domain/catalog';
 import type { ContractClause } from '../domain/contractClause';
-import type { FabricUnit } from '../domain/types';
+import type { FabricUnit, ProductType } from '../domain/types';
 import { newId } from '../lib/id';
 import { normalizeOptionalText } from '../lib/text';
 
@@ -56,6 +57,16 @@ interface CatalogStore {
   /** Pile türünü günceller; geçersizse ya da yoksa `false`. Sıra değişmez. */
   updatePleatType: (id: string, name: string, ratioInput: string) => boolean;
   archivePleatType: (id: string, at?: string) => boolean;
+
+  /**
+   * Perde türü ekler (Teslim Revize V2): ad zorunlu, fiyat (TL / m²) metin, boş olabilir. Geçersizse
+   * (`validateProductVariant`) `null`. Sıra, arşivliler dahil en büyük sıra + 1 (aynı ürün tipinde değil, tek sıra).
+   */
+  addProductVariant: (productType: ProductType, name: string, priceText: string) => string | null;
+  /** Türü günceller; geçersizse ya da yoksa `false`. Sıra ve ürün tipi değişmez. Tür fiyatı değişse mevcut satırların kopyalanmış fiyatı değişmez (F5). */
+  updateProductVariant: (id: string, name: string, priceText: string) => boolean;
+  /** Arşive alır (silme değil; kullanan satır adını göstermeye devam eder). Zaten arşivliyse damga değişmez. Tür yoksa `false`. */
+  archiveProductVariant: (id: string, at?: string) => boolean;
 
   /**
    * Sözleşme maddesi ekler (Sözleşme + İmza S-c). Metin kırpılır; boşsa
@@ -232,6 +243,44 @@ export const useCatalogStore = create<CatalogStore>((set, get) => ({
     if (target.archivedAt !== null) return true;
     set((state) => ({
       pleatTypes: state.pleatTypes.map((pleat) => (pleat.id === id ? { ...pleat, archivedAt: at } : pleat)),
+    }));
+    return true;
+  },
+
+  addProductVariant: (productType, name, priceText) => {
+    const result = validateProductVariant(name, priceText, productType, get().productVariants);
+    if (!result.ok) return null;
+
+    const id = newId();
+    set((state) => {
+      const sortIndex = state.productVariants.reduce((highest, variant) => Math.max(highest, variant.sortIndex), -1) + 1;
+      const variant: ProductVariant = { id, productType, sortIndex, name: result.name, unitPrice: result.unitPrice, archivedAt: null };
+      return { productVariants: [...state.productVariants, variant] };
+    });
+    return id;
+  },
+
+  updateProductVariant: (id, name, priceText) => {
+    const target = get().productVariants.find((variant) => variant.id === id);
+    if (target === undefined) return false;
+    const result = validateProductVariant(name, priceText, target.productType, get().productVariants, id);
+    if (!result.ok) return false;
+    if (result.name === target.name && result.unitPrice === target.unitPrice) return true;
+
+    set((state) => ({
+      productVariants: state.productVariants.map((variant) =>
+        variant.id === id ? { ...variant, name: result.name, unitPrice: result.unitPrice } : variant
+      ),
+    }));
+    return true;
+  },
+
+  archiveProductVariant: (id, at = now()) => {
+    const target = get().productVariants.find((variant) => variant.id === id);
+    if (target === undefined) return false;
+    if (target.archivedAt !== null) return true;
+    set((state) => ({
+      productVariants: state.productVariants.map((variant) => (variant.id === id ? { ...variant, archivedAt: at } : variant)),
     }));
     return true;
   },

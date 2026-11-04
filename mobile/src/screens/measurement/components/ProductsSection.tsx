@@ -68,6 +68,7 @@ export function ProductsSection({
   const readOnly = useReadOnly();
   const fabrics = useCatalogStore((state) => state.fabrics);
   const pleatTypes = useCatalogStore((state) => state.pleatTypes);
+  const variants = useCatalogStore((state) => state.productVariants);
   const multipleGlasses = hasMultipleGlasses(win.widthSegments);
   const labels = productLayerLabels(win.productLayers);
   return (
@@ -102,7 +103,7 @@ export function ProductsSection({
             onSelectSize: (axis: 'width' | 'height', rect: Rect) => onSelectProductSize(item.layer.id, axis, rect),
             onOpenNote: () => onOpenProductNote(item.layer.id),
             onChangeGlass: multipleGlasses && isMechanicalLayer(item.layer) ? () => onChangeGlass(item.layer.id) : null,
-            pricing: pricingRowModel(item.layer, fabrics, pleatTypes),
+            pricing: pricingRowModel(item.layer, fabrics, pleatTypes, variants),
             onOpenPricing: () => onOpenPricing(item.layer.id),
           });
           const head = unit[0];

@@ -1,5 +1,5 @@
-import type { Fabric, PleatType } from './catalog';
-import { fabricLabel } from './catalog';
+import type { Fabric, PleatType, ProductVariant } from './catalog';
+import { layerFabricLines } from './catalog';
 import { parseNum } from './measurement';
 import type { Order, OrderItem } from './order';
 import { missingSummaryText, roomMissing } from './missing';
@@ -36,6 +36,8 @@ export interface SummaryRow {
   /** `productLayerLabels` çıktısı: "Tül", "Sol Fon", "Güneşlik 2", "Stor 1" ... */
   label: string;
   fabricName: string | null;
+  /** Tür seçiliyse (Revize V2) `fabricName` türün adıdır ve bu kayıt adıdır (altında ikinci satır); yoksa `null`. */
+  fabricSub: string | null;
   pleatName: string | null;
   quantity: number | null;
   unit: QuantityUnit;
@@ -75,15 +77,17 @@ export function summaryRow(
   layer: ProductLayer,
   label: string,
   fabrics: readonly Fabric[],
-  pleatTypes: readonly PleatType[]
+  pleatTypes: readonly PleatType[],
+  variants: readonly ProductVariant[] = []
 ): SummaryRow {
-  const fabric = fabrics.find((candidate) => candidate.id === layer.pricing.fabricId);
+  const fabricLines = layerFabricLines(layer.pricing, fabrics, variants);
   const pleat = pleatTypes.find((candidate) => candidate.id === layer.pricing.pleatTypeId);
   return {
     layerId: layer.id,
     layerType: layer.type,
     label,
-    fabricName: fabric === undefined ? null : fabricLabel(fabric),
+    fabricName: fabricLines.name,
+    fabricSub: fabricLines.sub,
     pleatName: pleat === undefined ? null : pleat.name,
     quantity: layer.pricing.quantity,
     unit: layerQuantityUnit(layer),
@@ -104,6 +108,7 @@ export function summaryAddonRow(layer: ProductLayer, layerLabel: string, addon: 
     layerType: layer.type,
     label: `${layerLabel} · ${addon.name}`,
     fabricName: null,
+    fabricSub: null,
     pleatName: null,
     quantity: addon.quantity,
     unit: addon.unit,
@@ -122,7 +127,8 @@ export function summaryAddonRow(layer: ProductLayer, layerLabel: string, addon: 
 export function orderSummaryRows(
   order: Pick<Order, 'rooms'>,
   fabrics: readonly Fabric[],
-  pleatTypes: readonly PleatType[]
+  pleatTypes: readonly PleatType[],
+  variants: readonly ProductVariant[] = []
 ): SummaryRoomGroup[] {
   const groups: SummaryRoomGroup[] = [];
   for (const room of order.rooms) {
@@ -132,7 +138,7 @@ export function orderSummaryRows(
       win.productLayers.forEach((layer, index) => {
         // Siparişe dahil olmayan ürün oda kartına girmez; ayrı kartta (`orderSummaryNotIncluded`).
         if (!isIncluded(layer)) return;
-        rows.push(summaryRow(layer, `${labels[index]}${chainSuffix(layer)}`, fabrics, pleatTypes));
+        rows.push(summaryRow(layer, `${labels[index]}${chainSuffix(layer)}`, fabrics, pleatTypes, variants));
         for (const addon of layer.addons) rows.push(summaryAddonRow(layer, labels[index], addon));
       });
     }
@@ -150,7 +156,8 @@ export function orderSummaryRows(
 export function orderSummaryNotIncluded(
   order: Pick<Order, 'rooms'>,
   fabrics: readonly Fabric[],
-  pleatTypes: readonly PleatType[]
+  pleatTypes: readonly PleatType[],
+  variants: readonly ProductVariant[] = []
 ): SummaryNotIncludedRow[] {
   const rows: SummaryNotIncludedRow[] = [];
   for (const room of order.rooms) {
@@ -158,7 +165,7 @@ export function orderSummaryNotIncluded(
       const labels = productLayerLabels(win.productLayers);
       win.productLayers.forEach((layer, index) => {
         if (isIncluded(layer)) return;
-        const row = summaryRow(layer, `${room.name} · ${labels[index]}${chainSuffix(layer)}`, fabrics, pleatTypes);
+        const row = summaryRow(layer, `${room.name} · ${labels[index]}${chainSuffix(layer)}`, fabrics, pleatTypes, variants);
         rows.push({ ...row, roomName: room.name });
         for (const addon of layer.addons) rows.push({ ...summaryAddonRow(layer, `${room.name} · ${labels[index]}`, addon), roomName: room.name });
       });

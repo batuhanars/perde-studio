@@ -134,7 +134,7 @@ export interface ContractSnapshot {
   quote: QuoteDocument;
 }
 
-export type ContractSnapshotInput = ContractDocumentInput & Pick<OrderDocumentInput, 'fabrics' | 'pleatTypes'>;
+export type ContractSnapshotInput = ContractDocumentInput & Pick<OrderDocumentInput, 'fabrics' | 'pleatTypes' | 'variants'>;
 
 export function buildContractSnapshot(input: ContractSnapshotInput): ContractSnapshot {
   return {

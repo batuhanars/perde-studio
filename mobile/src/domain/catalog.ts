@@ -36,6 +36,16 @@ export const CATALOG_CATEGORIES: readonly CatalogCategoryInfo[] = [
   { category: 'wallpaper', label: 'Duvar Kağıdı', newLabel: 'Yeni Duvar Kağıdı', allowedUnits: ['m2'], defaultUnit: 'm2' },
 ];
 
+/**
+ * Katalog ekranının sekmesi: beş grup ya da "Türler" (Revize V2, perde türleri). Türler bir kayıt grubu değil,
+ * ayrı bir liste olduğu için `CatalogCategory`ye eklenmez.
+ */
+export type CatalogTab = CatalogCategory | 'variants';
+
+/** "Türler" sekmesinin etiketi ve "+ Yeni ..." düğmesi. */
+export const VARIANTS_TAB_LABEL = 'Türler';
+export const NEW_VARIANT_LABEL = 'Yeni Tür';
+
 export function catalogCategoryInfo(category: CatalogCategory): CatalogCategoryInfo {
   return CATALOG_CATEGORIES.find((info) => info.category === category) ?? CATALOG_CATEGORIES[0];
 }
@@ -304,6 +314,80 @@ export function validatePleatType(
   if (duplicate) return { ok: false, error: 'Bu adla bir pile türü zaten var.' };
 
   return { ok: true, name: trimmed, ratio };
+}
+
+/** Perde türü ekleyebilen ürün tipleri (Revize V2): bu turda yalnız jaluzi. `productType` model olarak açık kalır. */
+export const VARIANT_PRODUCT_TYPES: readonly ProductType[] = ['jaluzi'];
+
+/** Ürün tipinin perde türü seçimi var mı (PricingModal "Tür" bölümü). */
+export function hasProductVariants(type: ProductType): boolean {
+  return VARIANT_PRODUCT_TYPES.includes(type);
+}
+
+/**
+ * Bir ürün tipinin aktif (arşivsiz) türleri, gösterim sırası: en yeni üstte (`sortIndex` azalan; pile türü ve
+ * müşteri listesiyle aynı kural). Saklanan `sortIndex` değişmez; yeni dizi döner.
+ */
+export function activeVariantsOf(variants: readonly ProductVariant[], productType: ProductType): ProductVariant[] {
+  return variants
+    .filter((variant) => variant.archivedAt === null && variant.productType === productType)
+    .sort((a, b) => b.sortIndex - a.sortIndex);
+}
+
+/** "Türler" sekmesinin alt metni: "N tür" (arşivliler hariç). */
+export function variantsSummary(variants: readonly ProductVariant[], productType: ProductType): string {
+  return `${activeVariantsOf(variants, productType).length} tür`;
+}
+
+/**
+ * Satırın kumaş sütunu metinleri (Revize V2): tür seçiliyse ana metin türün adı ("Ahşap 25 mm"), altındaki
+ * ikinci satır varsa kayıt adı; tür yoksa ana metin kayıt adı, ikinci satır yok. Arşivli tür ve kayıt da bulunur
+ * (F7). İkisi de yoksa ana metin `null`.
+ */
+export function layerFabricLines(
+  pricing: { fabricId: string | null; variantId: string | null },
+  fabrics: readonly Pick<Fabric, 'id' | 'brand' | 'model' | 'color'>[],
+  variants: readonly Pick<ProductVariant, 'id' | 'name'>[]
+): { name: string | null; sub: string | null } {
+  const fabric = fabrics.find((candidate) => candidate.id === pricing.fabricId);
+  const variant = pricing.variantId === null ? undefined : variants.find((candidate) => candidate.id === pricing.variantId);
+  const fabricText = fabric === undefined ? null : fabricLabel(fabric);
+  if (variant === undefined) return { name: fabricText, sub: null };
+  return { name: variant.name, sub: fabricText };
+}
+
+export type ProductVariantValidation = { ok: true; name: string; unitPrice: number | null } | { ok: false; error: string };
+
+/**
+ * Perde türü girdisini doğrular (Revize V2): ad boş olamaz, aynı ürün tipinde aynı ad iki kez olamaz (Türkçe
+ * harf duyarsız, arşivliler çakışma sayılmaz). Fiyat (TL / m²) boş olabilir (`null`); doluysa `parseNum`dan
+ * geçmek zorunda ve negatif olamaz, ayrıştırılamayan metin sessizce `null`a düşmez. Düzenlemede kendi kaydı
+ * `editingId` ile dışarıda bırakılır. Hata metinleri kullanıcıya görünür.
+ */
+export function validateProductVariant(
+  name: string,
+  priceText: string,
+  productType: ProductType,
+  existing: readonly ProductVariant[],
+  editingId?: string
+): ProductVariantValidation {
+  const trimmed = name.trim();
+  if (trimmed === '') return { ok: false, error: 'Tür adı boş olamaz.' };
+
+  let unitPrice: number | null = null;
+  if (priceText.trim() !== '') {
+    unitPrice = parseNum(priceText);
+    if (unitPrice === null || unitPrice < 0) return { ok: false, error: 'Fiyat geçerli bir sayı olmalı.' };
+  }
+
+  const key = foldTr(trimmed);
+  const duplicate = existing.some(
+    (variant) =>
+      variant.archivedAt === null && variant.productType === productType && variant.id !== editingId && foldTr(variant.name) === key
+  );
+  if (duplicate) return { ok: false, error: 'Bu adla bir tür zaten var.' };
+
+  return { ok: true, name: trimmed, unitPrice };
 }
 
 /** Katalog birimlerinin ekran etiketi (`m2` → "m²"). */

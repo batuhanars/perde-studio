@@ -48,6 +48,7 @@ export function OrderSummaryScreen({ order }: { order: Order }) {
   const insets = useSafeAreaInsets();
   const fabrics = useCatalogStore((state) => state.fabrics);
   const pleatTypes = useCatalogStore((state) => state.pleatTypes);
+  const variants = useCatalogStore((state) => state.productVariants);
   const customerName = useCustomerStore(
     (state) => state.customers.find((candidate) => candidate.id === order.customerId)?.name ?? null
   );
@@ -60,8 +61,8 @@ export function OrderSummaryScreen({ order }: { order: Order }) {
   const [form, setForm] = useState<FormState>({ kind: 'closed' });
   const [menu, setMenu] = useState<{ item: OrderItem; anchor: Rect } | null>(null);
 
-  const groups = useMemo(() => orderSummaryRows(order, fabrics, pleatTypes), [order, fabrics, pleatTypes]);
-  const notIncluded = useMemo(() => orderSummaryNotIncluded(order, fabrics, pleatTypes), [order, fabrics, pleatTypes]);
+  const groups = useMemo(() => orderSummaryRows(order, fabrics, pleatTypes, variants), [order, fabrics, pleatTypes, variants]);
+  const notIncluded = useMemo(() => orderSummaryNotIncluded(order, fabrics, pleatTypes, variants), [order, fabrics, pleatTypes, variants]);
   const money = orderMoney(order);
   const locked = isOrderLocked(order);
   const lockedText = lockedLabel(order);

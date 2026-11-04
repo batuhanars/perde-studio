@@ -288,6 +288,13 @@ export interface MeasurementStore {
    */
   setLayerFabric: (windowId: string, layerId: string, fabricId: string | null) => void;
   /**
+   * Katmana perde türü bağlar (Teslim Revize V2; yalnız jaluzi): türün fiyatı satırın birim fiyatına KOPYALANIR
+   * (F5), tür fiyatı boşsa mevcut fiyat kalır; birim türün birimi (m²). `null` türü kaldırır, fiyata dokunmaz.
+   * Yok olan, arşivli ya da ürün tipine uymayan tür yok sayılır. Tür seçiliyken `setLayerFabric` fiyatı değiştirmez,
+   * kaydı yalnız bilgi olarak yazar.
+   */
+  setLayerVariant: (windowId: string, layerId: string, variantId: string | null) => void;
+  /**
    * Tül/fonun pile türünü yazar ve otomatik moddaysa miktarı yeniden hesaplar.
    * Diğer katmanlarda (güneşlik pilesiz) ve yok/arşivli pile türünde yok sayılır.
    */

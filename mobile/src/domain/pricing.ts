@@ -332,6 +332,11 @@ export function formatMoney(amount: number): string {
   return `${formatMoneyAmount(amount)} TL`;
 }
 
+/** Türün fiyat metni (Revize V2): "950 TL / m²"; fiyat girilmemişse "Fiyat girilmedi". */
+export function variantPriceText(variant: { unitPrice: number | null }): string {
+  return variant.unitPrice === null ? 'Fiyat girilmedi' : `${formatMoney(variant.unitPrice)} / m²`;
+}
+
 /** Miktarın birimsiz gösterimi (Miktar kutusu): 2 ondalık, virgül (adette `formatCount`); `null` → "—". */
 export function formatQuantityNumber(quantity: number | null, unit?: QuantityUnit): string {
   if (quantity === null) return '—';

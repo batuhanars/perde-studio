@@ -42,6 +42,7 @@ export function ProductQuickModal({ win, layerIds, roomName, onClose }: ProductQ
   const boxWidth = clampWidth(screenWidth, LAYOUT.templatePicker);
   const fabrics = useCatalogStore((state) => state.fabrics);
   const pleatTypes = useCatalogStore((state) => state.pleatTypes);
+  const variants = useCatalogStore((state) => state.productVariants);
   const setProductSize = useMeasurementStore((state) => state.setProductSize);
 
   const [step, setStep] = useState<QuickStep | null>(() => initialQuickStep(layerIds));
@@ -170,9 +171,9 @@ export function ProductQuickModal({ win, layerIds, roomName, onClose }: ProductQ
               chips.height === null
                 ? formatMeasurement(chips.width.value)
                 : `${formatMeasurement(chips.width.value)} × ${formatMeasurement(chips.height.value)}`;
-            const pricing = pricingRowModel(activeLayer, fabrics, pleatTypes);
+            const pricing = pricingRowModel(activeLayer, fabrics, pleatTypes, variants);
             const pricingEmpty =
-              activeLayer.pricing.fabricId === null && activeLayer.pricing.unitPrice === null && activeLayer.pricing.quantity === null;
+              activeLayer.pricing.fabricId === null && activeLayer.pricing.variantId === null && activeLayer.pricing.unitPrice === null && activeLayer.pricing.quantity === null;
             return (
               <View className="flex-row flex-wrap gap-3 p-6">
                 <MenuButton

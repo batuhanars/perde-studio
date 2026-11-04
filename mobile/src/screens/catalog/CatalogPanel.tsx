@@ -15,7 +15,9 @@ import {
   filterFabricsByBrand,
   sameName,
   searchFabrics,
+  variantsSummary,
   type CatalogCategory,
+  type CatalogTab,
   type Fabric,
 } from '../../domain/catalog';
 import { useCatalogStore } from '../../store/catalogStore';
@@ -24,13 +26,14 @@ import { CatalogTabs } from './CatalogTabs';
 import { confirmRemoveFabric } from './confirmRemoveFabric';
 import { FabricFormBox } from './FabricFormBox';
 import { FabricTable } from './FabricTable';
+import { VariantsPanel } from './VariantsPanel';
 
 /** Form durumu: kapalı / yeni kayıt / mevcut kaydı düzenle. */
 type FormState = { kind: 'closed' } | { kind: 'new' } | { kind: 'edit'; fabric: Fabric };
 
 interface CatalogPanelProps {
   /** Açılışta seçili sekme (verilmezse Kumaş). */
-  initialCategory?: CatalogCategory;
+  initialCategory?: CatalogTab;
   /** Seçili sekmenin özeti ("N kayıt · M marka"); ekran başlığın altına yazar. */
   onSummaryChange?: (summary: string) => void;
 }
@@ -40,11 +43,15 @@ interface CatalogPanelProps {
  * ⋮ menüsü ve form. Katalog ekranı ve ölçü ekranındaki `CatalogModal` aynı
  * bileşeni kullanır (kopya yok). Arşivliler görünmez (F7). Domain state
  * `catalogStore`da; sekme, arama, marka süzgeci ve form durumu geçici UI durumu.
- * Sekme değişince arama ve marka süzgeci sıfırlanır.
+ * Sekme değişince arama ve marka süzgeci sıfırlanır. Son sekme "Türler" (Revize V2): kayıt grubu değil, perde
+ * türlerinin listesi (`VariantsPanel`).
  */
 export function CatalogPanel({ initialCategory = 'fabric', onSummaryChange }: CatalogPanelProps) {
   const allFabrics = useCatalogStore((state) => state.fabrics);
-  const [category, setCategory] = useState<CatalogCategory>(initialCategory);
+  const allVariants = useCatalogStore((state) => state.productVariants);
+  const [tab, setTab] = useState<CatalogTab>(initialCategory);
+  // "Türler" sekmesinde kayıt grubu yok; aşağıdaki kayıt hesapları yalnız grup sekmesinde kullanılır.
+  const category: CatalogCategory = tab === 'variants' ? 'fabric' : tab;
   const [query, setQuery] = useState('');
   const [selectedBrand, setSelectedBrand] = useState<string | null>(null);
   const [form, setForm] = useState<FormState>({ kind: 'closed' });
@@ -57,22 +64,31 @@ export function CatalogPanel({ initialCategory = 'fabric', onSummaryChange }: Ca
   const brand = selectedBrand === null ? null : (brands.find((name) => sameName(name, selectedBrand)) ?? null);
   const shown = filterFabricsByBrand(searchFabrics(allFabrics, query, undefined, category), brand);
   const emptyMessage = emptyCatalogMessage(inGroup.length, shown.length);
-  const summary = catalogSummary(allFabrics, category);
+  const summary = tab === 'variants' ? variantsSummary(allVariants, 'jaluzi') : catalogSummary(allFabrics, category);
 
   useEffect(() => {
     onSummaryChange?.(summary);
   }, [summary, onSummaryChange]);
 
-  function selectCategory(next: CatalogCategory) {
-    if (next === category) return;
-    setCategory(next);
+  function selectTab(next: CatalogTab) {
+    if (next === tab) return;
+    setTab(next);
     setQuery('');
     setSelectedBrand(null);
   }
 
+  if (tab === 'variants') {
+    return (
+      <View className="flex-1">
+        <CatalogTabs selected={tab} onSelect={selectTab} />
+        <VariantsPanel />
+      </View>
+    );
+  }
+
   return (
     <View className="flex-1">
-      <CatalogTabs selected={category} onSelect={selectCategory} />
+      <CatalogTabs selected={tab} onSelect={selectTab} />
 
       <View className="flex-row gap-3 px-6 pb-3 pt-5">
         <View

@@ -47,6 +47,12 @@ function SummaryRowView({ row, notIncluded = false }: { row: SummaryRow; notIncl
           {/* Ek kalem satırında kumaş yok (L6): "Ek kalem". */}
           {row.addonId !== null ? 'Ek kalem' : (row.fabricName ?? catalogNoun(row.layerType).noneSelected)}
         </AppText>
+        {/* Tür seçiliyse kayıt adı türün adının altında (Revize V2). */}
+        {row.fabricSub !== null && (
+          <AppText variant="subtitle" className="text-[13px] text-text-muted" numberOfLines={1}>
+            {row.fabricSub}
+          </AppText>
+        )}
         {/* Seçenek özeti etikete eklenmez, kumaş adının altında ikincil metin (L7). */}
         {row.options !== null && (
           <AppText variant="subtitle" className="text-[13px] text-text-muted" numberOfLines={2}>

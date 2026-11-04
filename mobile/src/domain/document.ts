@@ -1,4 +1,4 @@
-import type { Fabric, PleatType, ShopSettings } from './catalog';
+import type { Fabric, PleatType, ProductVariant, ShopSettings } from './catalog';
 import { fabricUnitLabel, shopInitials } from './catalog';
 import { formatMeasurement, segmentDisplayWeights, totalWidth } from './measurement';
 import { formatOrderDate, type Order } from './order';
@@ -61,6 +61,11 @@ export interface DocLine {
   label: string;
   /** Kumaş adı ya da "—"; pile varsa sonuna " · <pile>". */
   fabric: string;
+  /**
+   * Tür seçiliyse (Revize V2) `fabric` türün adıdır ve bu kayıt adıdır: kumaş adının altında ikinci satır.
+   * Tür yoksa `null`. Eski sözleşme görüntülerinde alan yoktur (`undefined` = `null`).
+   */
+  fabricSub?: string | null;
   width: DocMeasure;
   height: DocMeasure;
   /** `formatQuantity` ("9,71 mt"), boş "—". */
@@ -223,6 +228,8 @@ export interface OrderDocumentInput {
   shop: ShopSettings;
   fabrics: readonly Fabric[];
   pleatTypes: readonly PleatType[];
+  /** Perde türleri (Revize V2); verilmezse tür adı çözülmez (eski çağrılar). */
+  variants?: readonly ProductVariant[];
   /** Müşterinin kaçıncı siparişi (`customerOrderSequence`), dosya adı soneki için; yoksa 1. */
   sequence?: number;
 }
@@ -276,6 +283,7 @@ function docLine(layer: ProductLayer, row: SummaryRow, win: Pick<Window, 'widthS
     type: layer.type,
     label: lineLabel(layer, row.label, win),
     fabric: row.pleatName === null ? fabric : `${fabric} · ${row.pleatName}`,
+    fabricSub: row.fabricSub,
     width: measure(widthValue, optional),
     height: measure(heightValue, optional),
     quantity: formatQuantity(row.quantity, row.unit),
@@ -294,6 +302,7 @@ function addonLines(layer: ProductLayer, layerLabel: string): (DocLine & LinePri
       type: layer.type,
       label: row.label,
       fabric: NONE,
+      fabricSub: null,
       width: measure(null, true),
       height: measure(null, true),
       quantity: formatQuantity(row.quantity, row.unit),
@@ -377,6 +386,7 @@ export function buildOrderDocument(input: OrderDocumentInput, kind: 'production'
 export function buildOrderDocument(input: OrderDocumentInput, kind: DocumentKind): OrderDocument;
 export function buildOrderDocument(input: OrderDocumentInput, kind: DocumentKind): OrderDocument {
   const { order, shop, fabrics, pleatTypes } = input;
+  const variants = input.variants ?? [];
 
   // Önce fiyatlı model; föy bundan fiyat alanları ayıklanarak türer (aynı satır sayısı garantisi).
   const pricedRooms: (DocRoom<DocLine & LinePrice> & { subtotal: string })[] = [];
@@ -387,7 +397,7 @@ export function buildOrderDocument(input: OrderDocumentInput, kind: DocumentKind
       const labels = productLayerLabels(win.productLayers);
       win.productLayers.forEach((layer, index) => {
         if (isIncluded(layer)) return;
-        const row = summaryRow(layer, labels[index], fabrics, pleatTypes);
+        const row = summaryRow(layer, labels[index], fabrics, pleatTypes, variants);
         const line = docLine(layer, row, win);
         informational.push({ ...line, label: `${room.name} · ${line.label}`, ...priceOf(row) });
         for (const addon of addonLines(layer, `${room.name} · ${labels[index]}`)) informational.push(addon);
@@ -402,7 +412,7 @@ export function buildOrderDocument(input: OrderDocumentInput, kind: DocumentKind
       const labels = productLayerLabels(win.productLayers);
       const lines = win.productLayers.flatMap((layer, index) => {
         if (!isIncluded(layer)) return [];
-        const row = summaryRow(layer, labels[index], fabrics, pleatTypes);
+        const row = summaryRow(layer, labels[index], fabrics, pleatTypes, variants);
         subtotal += layerTotal(layer);
         return [{ ...docLine(layer, row, win), ...priceOf(row) }, ...addonLines(layer, labels[index])];
       });

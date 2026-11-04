@@ -44,6 +44,7 @@ export function ContractScreen({ order }: { order: Order }) {
   const shop = useCatalogStore((state) => state.settings);
   const fabrics = useCatalogStore((state) => state.fabrics);
   const pleatTypes = useCatalogStore((state) => state.pleatTypes);
+  const variants = useCatalogStore((state) => state.productVariants);
   const customer = useCustomerStore(
     (state) => state.customers.find((candidate) => candidate.id === order.customerId) ?? null,
   );
@@ -88,7 +89,7 @@ export function ContractScreen({ order }: { order: Order }) {
     if (signing === null) return;
     // Görüntü yalnız ilk imzada alınır; sonraki imzalarda store mevcut görüntüyü korur.
     const snapshot = order.contract?.snapshot ??
-      buildContractSnapshot({ order: { ...order, paymentTerms: normalizeOptionalText(termsDraft) }, customer, shop, clauses, fabrics, pleatTypes });
+      buildContractSnapshot({ order: { ...order, paymentTerms: normalizeOptionalText(termsDraft) }, customer, shop, clauses, fabrics, pleatTypes, variants });
     signContract(order.id, signing, signature, snapshot, new Date().toISOString(), signing === 'customer' ? nationalId : undefined);
     setSigning(null);
   }
