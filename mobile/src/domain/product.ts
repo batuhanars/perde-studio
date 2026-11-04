@@ -1,6 +1,6 @@
 import { newId } from '../lib/id';
 import { formatMeasurement, totalWidth } from './measurement';
-import { defaultOptions, driveAllowsChain, layerDrive, OPTION_LABELS } from './productOptions';
+import { defaultOptions, driveAllowsChain, hasOptions, layerDrive, OPTION_LABELS } from './productOptions';
 import { isMechanicalType, isPairFollowerPart, type PairPart, productTypeLabel } from './productTypes';
 import type {
   CurtainSide,
@@ -611,6 +611,8 @@ export const CHAIN_SIDE_LABELS: Record<CurtainSide, string> = OPTION_LABELS.side
  * yönü yoksa (ya da mekanik değilse) boş metin. Etiketin sonuna eklenir.
  */
 export function chainSuffix(layer: ProductLayer): string {
+  // Seçeneği olan tiplerde zincir yönü seçenek özetinde yazılır (Revize T2): etikette çift yazılmaz.
+  if (hasOptions(layer.type)) return '';
   const side = effectiveChainSide(layer);
   return side !== null ? ` · Zincir ${CHAIN_SIDE_LABELS[side]}` : '';
 }

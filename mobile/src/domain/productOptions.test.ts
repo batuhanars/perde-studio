@@ -3,6 +3,7 @@ import {
   defaultOptions,
   driveAddonName,
   driveChoices,
+  driveSideTitle,
   jaluziVariants,
   mergeOptions,
   needsPower,
@@ -32,11 +33,12 @@ describe('kural tablosu', () => {
     expect(jaluziVariants(null)).toEqual([]);
   });
 
-  it('çalışma şekli seçenekleri (Revize Q): jaluzi malzemeden bağımsız dört; stor/zebra/dikey stor manuel + motor', () => {
+  it('çalışma şekli seçenekleri (Revize Q): jaluzi malzemeden bağımsız dört; stor/dikey stor manuel + motor, zebra yok (Revize T2)', () => {
     for (const material of [null, 'metal', 'wood', 'fabric'] as const) {
       expect(driveChoices(jaluzi({ material }))).toEqual(['manual', 'reducer', 'automation', 'motor']);
     }
-    for (const type of ['stor', 'zebra', 'dikey_stor'] as const) expect(driveChoices(createMechanical(type))).toEqual(['manual', 'motor']);
+    for (const type of ['stor', 'dikey_stor'] as const) expect(driveChoices(createMechanical(type))).toEqual(['manual', 'motor']);
+    expect(driveChoices(createMechanical('zebra'))).toEqual([]);
     for (const layer of [createTul(), createFon('left'), createGuneslik(), createRustik(), createWallpaper(), createMechanical('plise'), createMechanical('tul_stor')]) {
       expect(driveChoices(layer)).toEqual([]);
     }
@@ -242,5 +244,30 @@ describe('zincir etkisi (L4)', () => {
     expect(effectiveChainSide({ ...createMechanical('tul_stor'), chainSide: 'right' } as MechanicalLayer)).toBe('right');
     const redu = { ...jaluzi({ material: 'wood', drive: { kind: 'reducer', power: null, side: 'right' } }), chainSide: 'left' as const };
     expect(effectiveChainSide(redu)).toBeNull();
+  });
+});
+
+describe('yön başlığı ve zincir yönü özeti (Revize T2)', () => {
+  it('driveSideTitle: manuel/seçilmemiş Zincir, motor/otomasyon Motor, redüktör Redüktör', () => {
+    expect(driveSideTitle(null)).toBe('Zincir Yönü');
+    expect(driveSideTitle('manual')).toBe('Zincir Yönü');
+    expect(driveSideTitle('motor')).toBe('Motor Yönü');
+    expect(driveSideTitle('automation')).toBe('Motor Yönü');
+    expect(driveSideTitle('reducer')).toBe('Redüktör Yönü');
+  });
+
+  it('zebrada eski motor seçimi normalize ile düşer', () => {
+    const parsed = parseProductOptions('zebra', JSON.stringify({ drive: { kind: 'motor', power: 'electric', side: 'left' } }));
+    expect(parsed.drive).toEqual({ kind: null, power: null, side: null });
+  });
+
+  it('optionsSummary: zincir yönü yalnız manuel/seçilmemişken, çalışma şeklinden sonra', () => {
+    const stor = { ...(createMechanical('stor') as StorLayer), chainSide: 'right' as const };
+    expect(optionsSummary(stor)).toBe('Zincir Sağ');
+    const manual = { ...stor, options: { ...stor.options, drive: { kind: 'manual' as const, power: null, side: null } } };
+    expect(optionsSummary(manual)).toBe('Manuel · Zincir Sağ');
+    const motor = { ...stor, options: { ...stor.options, drive: { kind: 'motor' as const, power: null, side: 'left' as const } } };
+    expect(optionsSummary(motor)).toBe('Motor · Sol');
+    expect(optionsSummary({ ...createMechanical('zebra'), chainSide: 'left' } as MechanicalLayer)).toBe('Zincir Sol');
   });
 });

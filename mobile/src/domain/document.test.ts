@@ -326,21 +326,23 @@ describe('zincir yönü etiketi (Teslim Revize B-f)', () => {
   ];
   const glass2 = [seg('g1', 0, 'glass', 100), seg('g2', 1, 'glass', 100)];
 
-  it('teklif ve föyde "Stor 1 · Cam 2 · Zincir Sağ"; zincirsiz stor ek almaz', () => {
+  it('seçenekli tipte etikete ek yok, zincir yönü seçenek özetinde tek yerde (Revize T2); zincirsiz stor özet almaz', () => {
     const a = { ...stor('s1', 'g1'), chainSide: 'right' as const };
     const b = stor('s2', 'g2');
     const input = build({ rooms: room([a, b], glass2) });
     for (const kind of ['quote', 'production'] as const) {
-      const labels = buildOrderDocument(input, kind).rooms[0].windows[0].lines.map((line) => line.label);
-      expect(labels).toEqual(['Stor 1 · Cam 1 · Zincir Sağ', 'Stor 2 · Cam 2']);
+      const lines = buildOrderDocument(input, kind).rooms[0].windows[0].lines;
+      expect(lines.map((line) => line.label)).toEqual(['Stor 1 · Cam 1', 'Stor 2 · Cam 2']);
+      expect(lines.map((line) => line.options)).toEqual(['Zincir Sağ', null]);
     }
   });
 
-  it('özet satırında da aynı ek; eksik ölçü sayımı değişmez', () => {
+  it('özet satırında ek etikette değil, seçenek özetinde; eksik ölçü sayımı değişmez', () => {
     const a = { ...stor('s1', 'g1'), chainSide: 'left' as const };
     const input = build({ rooms: room([a], glass2) });
     const rows = orderSummaryRows(input.order, [], []);
-    expect(rows[0].rows[0].label).toBe('Stor 1 · Zincir Sol');
+    expect(rows[0].rows[0].label).toBe('Stor 1');
+    expect(rows[0].rows[0].options).toBe('Zincir Sol');
     const without = { ...a, chainSide: null };
     expect(windowMissing(win('w1', 0, [a], glass2))).toEqual(windowMissing(win('w1', 0, [without], glass2)));
   });

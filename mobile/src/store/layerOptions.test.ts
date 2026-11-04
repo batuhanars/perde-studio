@@ -70,6 +70,19 @@ describe('setLayerOptions', () => {
     expect((layers()[0] as JaluziLayer).options).toMatchObject({ material: 'metal', variant: null, drive: { kind: null, power: null, side: null } });
   });
 
+  it('zincir yönü chainSide a, motor yönü drive.side a yazılır; ikisi birbirini ezmez (Revize T2)', () => {
+    const wid = newWindow();
+    ms().addMechanical(wid, 'stor');
+    const id = layers()[0].id;
+    ms().setLayerChainSide(wid, id, 'right');
+    expect((layers()[0] as StorLayer).chainSide).toBe('right');
+    expect((layers()[0] as StorLayer).options.drive.side).toBeNull();
+    ms().setLayerOptions(wid, id, { drive: { kind: 'motor' } });
+    ms().setLayerOptions(wid, id, { drive: { side: 'left' } });
+    expect((layers()[0] as StorLayer).options.drive).toMatchObject({ kind: 'motor', side: 'left' });
+    expect((layers()[0] as StorLayer).chainSide).toBe('right');
+  });
+
   it('seçeneği olmayan katman, bilinmeyen id: no-op', () => {
     const wid = newWindow();
     ms().addGuneslik(wid);

@@ -275,15 +275,25 @@ export function needsSide(kind: DriveKind | null): boolean {
 }
 
 /**
+ * Yön satırının başlığı (Revize T2): çalışma şekli seçilmemiş ya da manuel "Zincir Yönü" (`chain_side`),
+ * redüktör "Redüktör Yönü", motor ve otomasyon "Motor Yönü" (`drive.side`).
+ */
+export function driveSideTitle(kind: DriveKind | null): string {
+  if (kind === 'reducer') return 'Redüktör Yönü';
+  if (kind === 'motor' || kind === 'automation') return 'Motor Yönü';
+  return 'Zincir Yönü';
+}
+
+/**
  * Tipin çalışma şekli seçenekleri (Revize Q). Jaluzi: malzemeden bağımsız her zaman
- * manuel/redüktör/otomasyon/motor. Stor, zebra, dikey stor: manuel, motor. Diğer tipler `[]`.
+ * manuel/redüktör/otomasyon/motor. Stor, dikey stor: manuel, motor. Zebra: motor yok (Revize T2), `[]`;
+ * yalnız zincir yönü seçilir. Diğer tipler `[]`.
  */
 export function driveChoices(layer: { type: ProductType; options?: unknown }): readonly DriveKind[] {
   switch (layer.type) {
     case 'jaluzi':
       return ['manual', 'reducer', 'automation', 'motor'];
     case 'stor':
-    case 'zebra':
     case 'dikey_stor':
       return ['manual', 'motor'];
     default:
@@ -416,9 +426,11 @@ export function sameOptions(type: OptionedType, a: ProductOptions, b: ProductOpt
   );
 }
 
-function driveParts(drive: DriveOptions): string[] {
+/** `chainSide`: zincir yönü (Revize T2); verilirse çalışma şeklinden hemen sonra "Zincir Sağ" yazılır (yalnız zincir anlamlıysa). */
+function driveParts(drive: DriveOptions, chainSide: CurtainSide | null = null): string[] {
   const parts: string[] = [];
   if (drive.kind !== null) parts.push(OPTION_LABELS.drive[drive.kind]);
+  if (chainSide !== null && (drive.kind === null || drive.kind === 'manual')) parts.push(`Zincir ${OPTION_LABELS.side[chainSide]}`);
   if (drive.power !== null) parts.push(OPTION_LABELS.power[drive.power]);
   if (drive.side !== null) parts.push(OPTION_LABELS.side[drive.side]);
   return parts;
@@ -442,25 +454,25 @@ export function optionsSummary(layer: ProductLayer): string | null {
       const options = layer.options;
       if (options.material !== null) parts.push(OPTION_LABELS.material[options.material]);
       if (options.variant !== null) parts.push(options.variant);
-      parts.push(...driveParts(options.drive));
+      parts.push(...driveParts(options.drive, layer.chainSide));
       if (options.ribbon) parts.push(options.ribbonColor === null ? 'Kurdele' : `Kurdele: ${fonColorName(options.ribbonColor)}`);
       if (options.zigil !== null) parts.push(options.zigil ? 'Zıgıl' : 'Zıgıl Yok');
       break;
     }
     case 'stor': {
       const options = layer.options;
-      parts.push(...driveParts(options.drive));
+      parts.push(...driveParts(options.drive, layer.chainSide));
       if (options.slatCount > 0) parts.push(`${options.slatCount} Çıta`);
       if (options.laser) parts.push('Lazer Kesim');
       break;
     }
     case 'zebra':
-      parts.push(...driveParts(layer.options.drive));
+      parts.push(...driveParts(layer.options.drive, layer.chainSide));
       break;
     case 'dikey_stor': {
       const options = layer.options;
       if (options.opening !== null) parts.push(`${OPTION_LABELS.opening[options.opening]} Açılır`);
-      parts.push(...driveParts(options.drive));
+      parts.push(...driveParts(options.drive, layer.chainSide));
       if (options.laser) parts.push('Lazer Kesim');
       break;
     }

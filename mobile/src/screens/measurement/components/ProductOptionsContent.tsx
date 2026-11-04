@@ -6,6 +6,7 @@ import { layerHasEnteredData, pliseLowerRemovedBy } from '../../../domain/layerO
 import { PAIR_PART_LABELS } from '../../../domain/product';
 import {
   driveChoices,
+  driveSideTitle,
   needsSide,
   OPTION_LABELS,
   type DikeyStorOpening,
@@ -41,17 +42,19 @@ const SECTION_TITLE_CLASS = 'font-sans-bold text-[12px] tracking-[0.1em] text-te
  */
 export function ProductOptionsContent({ win, layer }: ProductOptionsContentProps) {
   const setLayerOptions = useMeasurementStore((state) => state.setLayerOptions);
+  const setLayerChainSide = useMeasurementStore((state) => state.setLayerChainSide);
   const patch = (next: OptionsPatch) => setLayerOptions(win.id, layer.id, next);
+  const onChainSide = (side: CurtainSide | null) => setLayerChainSide(win.id, layer.id, side);
 
   switch (layer.type) {
     case 'jaluzi':
-      return <JaluziRows layer={layer} patch={patch} />;
+      return <JaluziRows layer={layer} patch={patch} onChainSide={onChainSide} />;
     case 'stor':
-      return <StorRows layer={layer} patch={patch} />;
+      return <StorRows layer={layer} patch={patch} onChainSide={onChainSide} />;
     case 'zebra':
-      return <DriveRows layer={layer} patch={patch} />;
+      return <DriveRows layer={layer} patch={patch} onChainSide={onChainSide} />;
     case 'dikey_stor':
-      return <DikeyStorRows layer={layer} patch={patch} />;
+      return <DikeyStorRows layer={layer} patch={patch} onChainSide={onChainSide} />;
     case 'plise':
       return <PliseRows win={win} layer={layer} patch={patch} />;
     case 'tul':
@@ -68,11 +71,13 @@ type Patcher = (next: OptionsPatch) => void;
 // ---------------------------------------------------------------------------
 // Tipe göre satırlar
 
-function JaluziRows({ layer, patch }: { layer: JaluziLayer; patch: Patcher }) {
+type ChainSetter = (side: CurtainSide | null) => void;
+
+function JaluziRows({ layer, patch, onChainSide }: { layer: JaluziLayer; patch: Patcher; onChainSide: ChainSetter }) {
   const { ribbon, ribbonColor, zigil } = layer.options;
   return (
     <View className="gap-4">
-      <DriveRows layer={layer} patch={patch} />
+      <DriveRows layer={layer} patch={patch} onChainSide={onChainSide} />
       <SwitchRow label="Kurdele" on={ribbon} onToggle={() => patch({ ribbon: !ribbon })} />
       {ribbon && <ColorDots title="Kurdele Rengi" value={ribbonColor} onChange={(hex) => patch({ ribbonColor: hex })} />}
       <ChipSection
@@ -88,11 +93,11 @@ function JaluziRows({ layer, patch }: { layer: JaluziLayer; patch: Patcher }) {
   );
 }
 
-function StorRows({ layer, patch }: { layer: StorLayer; patch: Patcher }) {
+function StorRows({ layer, patch, onChainSide }: { layer: StorLayer; patch: Patcher; onChainSide: ChainSetter }) {
   const { slatCount, laser } = layer.options;
   return (
     <View className="gap-4">
-      <DriveRows layer={layer} patch={patch} />
+      <DriveRows layer={layer} patch={patch} onChainSide={onChainSide} />
       <View className="gap-1.5">
         <AppText variant="label" className={SECTION_TITLE_CLASS}>
           Çıta Adedi
@@ -110,7 +115,7 @@ function StorRows({ layer, patch }: { layer: StorLayer; patch: Patcher }) {
   );
 }
 
-function DikeyStorRows({ layer, patch }: { layer: DikeyStorLayer; patch: Patcher }) {
+function DikeyStorRows({ layer, patch, onChainSide }: { layer: DikeyStorLayer; patch: Patcher; onChainSide: ChainSetter }) {
   const { opening, laser } = layer.options;
   return (
     <View className="gap-4">
@@ -120,17 +125,19 @@ function DikeyStorRows({ layer, patch }: { layer: DikeyStorLayer; patch: Patcher
         selected={opening}
         onSelect={(value: DikeyStorOpening | null) => patch({ opening: value })}
       />
-      <DriveRows layer={layer} patch={patch} />
+      <DriveRows layer={layer} patch={patch} onChainSide={onChainSide} />
       <SwitchRow label="Lazer Kesim" on={laser} onToggle={() => patch({ laser: !laser })} />
     </View>
   );
 }
 
 /** Çalışma şekli → yön: üst seçim yapılınca alt satır belirir (kural `driveChoices` / `needsSide`); motor gücü seçilmez (Revize Q), eski kayıttaki değer saklı kalır. */
-function DriveRows({ layer, patch }: { layer: JaluziLayer | StorLayer | ZebraLayer | DikeyStorLayer; patch: Patcher }) {
+function DriveRows({ layer, patch, onChainSide }: { layer: JaluziLayer | StorLayer | ZebraLayer | DikeyStorLayer; patch: Patcher; onChainSide: (side: CurtainSide | null) => void }) {
   const drive: DriveOptions = layer.options.drive;
   const choices = driveChoices(layer);
   const setDrive = (next: Partial<DriveOptions>) => patch({ drive: next });
+  // Yön satırı (Revize T2): manuel/seçilmemiş "Zincir Yönü" `chain_side`a, redüktör/motor/otomasyon `drive.side`a yazar.
+  const chainMode = !needsSide(drive.kind);
   return (
     <>
       {choices.length > 0 && (
@@ -141,8 +148,15 @@ function DriveRows({ layer, patch }: { layer: JaluziLayer | StorLayer | ZebraLay
           onSelect={(value: DriveKind | null) => setDrive({ kind: value })}
         />
       )}
-      {needsSide(drive.kind) && (
-        <ChipSection title="Yön" choices={sideChoices()} selected={drive.side} onSelect={(value: CurtainSide | null) => setDrive({ side: value })} />
+      {chainMode ? (
+        <ChipSection
+          title={driveSideTitle(drive.kind)}
+          choices={sideChoices()}
+          selected={layer.chainSide}
+          onSelect={onChainSide}
+        />
+      ) : (
+        <ChipSection title={driveSideTitle(drive.kind)} choices={sideChoices()} selected={drive.side} onSelect={(value: CurtainSide | null) => setDrive({ side: value })} />
       )}
     </>
   );

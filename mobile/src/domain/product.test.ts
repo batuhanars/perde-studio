@@ -608,7 +608,8 @@ describe('zincir kuralı (Teslim J2)', () => {
     expect(effectiveChainSide(plise)).toBeNull();
     expect(chainSuffix(plise)).toBe('');
     expect(effectiveChainSide(stor)).toBe('left');
-    expect(chainSuffix(stor)).toBe(' · Zincir Sol');
+    expect(chainSuffix(stor)).toBe(''); // seçenekli tipte zincir yönü seçenek özetinde (Revize T2)
+    expect(chainSuffix({ ...createMechanical('tul_stor'), chainSide: 'left' as const })).toBe(' · Zincir Sol');
     expect(effectiveChainSide(createTul())).toBeNull();
   });
 });

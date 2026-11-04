@@ -5,6 +5,7 @@ import type { Rect } from '../../../components/shared/keypadPosition';
 import { AppText } from '../../../components/ui/AppText';
 import { MaterialIcons } from '../../../components/ui/Icon';
 import { CHAIN_SIDE_LABELS, canHaveChain, isMechanicalLayer, type SizeChipValue } from '../../../domain/product';
+import { hasOptions } from '../../../domain/productOptions';
 import { catalogNoun } from '../../../domain/productTypes';
 import type { CurtainSide, ProductLayer } from '../../../domain/types';
 import { TOUCH } from '../../../theme/layout';
@@ -182,8 +183,8 @@ export function ProductRow({ layer, label, editingAxis, onSelectSize, sizes, onO
         </Pressable>
       )}
 
-      {/* Zincir yönü (B-f): isteğe bağlı, eksik ölçü sayılmaz. Dar satırda sarar (flex-wrap). */}
-      {isMechanicalLayer(layer) && canHaveChain(layer) && (
+      {/* Zincir yönü (B-f): yalnız seçeneksiz zincirli tipte (tül stor); seçenekli tiplerde Seçenekler penceresinde (Revize T2). Dar satırda sarar. */}
+      {isMechanicalLayer(layer) && canHaveChain(layer) && !hasOptions(layer.type) && (
         <View className="flex-row flex-wrap items-center gap-2 pr-1.5">
           <AppText variant="body" className="font-sans-semibold text-[14px] text-text-secondary">
             Zincir
