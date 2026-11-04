@@ -249,8 +249,8 @@ export function signaturePadSubtitle(input: { name: string; orderNumber: number;
 }
 
 /** Paylaşılan sözleşme dosyasının adı (S-j, Teslim Revize A-f): ASCII küçük harf, numarasız, `sozlesme-ahmet-yilmaz.pdf`. */
-export function contractFileName(customerName: string | null = null): string {
-  return pdfFileName('sozlesme', customerName);
+export function contractFileName(customerName: string | null = null, sequence = 1): string {
+  return pdfFileName('sozlesme', customerName, sequence);
 }
 
 /** İki imza da atılmış mı (S-e: yalnız o zaman Paylaş / Yazdır, S-j: yalnız o zaman PDF). */

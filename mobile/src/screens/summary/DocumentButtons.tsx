@@ -9,10 +9,11 @@ import { AppText } from '../../components/ui/AppText';
 import { hasAnySignature } from '../../domain/contract';
 import { buildOrderDocument, type DocumentKind } from '../../domain/document';
 import { liveClauses } from '../../domain/contractClause';
-import type { Order } from '../../domain/order';
+import { customerOrderSequence, type Order } from '../../domain/order';
 import { printOrderDocument, shareOrderDocument } from '../../documents/exportDocument';
 import { useCatalogStore } from '../../store/catalogStore';
 import { useCustomerStore } from '../../store/customerStore';
+import { useMeasurementStore } from '../../store/measurementStore';
 import { TOUCH } from '../../theme/layout';
 
 const BUTTONS: { kind: DocumentKind; label: string }[] = [
@@ -33,6 +34,8 @@ export function DocumentButtons({ order }: { order: Order }) {
   const pleatTypes = useCatalogStore((state) => state.pleatTypes);
   const clauses = useCatalogStore((state) => state.contractClauses);
   const customer = useCustomerStore((state) => state.customers.find((candidate) => candidate.id === order.customerId) ?? null);
+
+  const sequence = useMeasurementStore((state) => customerOrderSequence(state.orders, order));
 
   const [menu, setMenu] = useState<{ kind: DocumentKind; anchor: Rect } | null>(null);
   const [activeKind, setActiveKind] = useState<DocumentKind | null>(null);
@@ -76,7 +79,7 @@ export function DocumentButtons({ order }: { order: Order }) {
     setMenu(null);
     setActiveKind(kind);
     await runExport(async () => {
-      const doc = buildOrderDocument({ order, customer, shop, fabrics, pleatTypes }, kind);
+      const doc = buildOrderDocument({ order, customer, shop, fabrics, pleatTypes, sequence }, kind);
       if (action === 'share') await shareOrderDocument(doc);
       else await printOrderDocument(doc);
     });

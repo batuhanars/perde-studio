@@ -131,6 +131,19 @@ export function nextOrderNumber(existingOrders: readonly Pick<Order, 'number'>[]
 }
 
 /**
+ * Siparişin müşterisinin siparişleri içindeki sırası, 1'den (Teslim Revize Q3): aynı `customerId`,
+ * `number`a göre artan, arşivliler dahil. Yalnız belge dosya adı için (`pdfFileName`). Sipariş silinirse
+ * sıra kayabilir. Sipariş listede yoksa 1.
+ */
+export function customerOrderSequence(orders: readonly Pick<Order, 'id' | 'customerId' | 'number'>[], order: Pick<Order, 'id' | 'customerId' | 'number'>): number {
+  let before = 0;
+  for (const other of orders) {
+    if (other.id !== order.id && other.customerId === order.customerId && other.number < order.number) before += 1;
+  }
+  return before + 1;
+}
+
+/**
  * Sipariş numarasının kullanıcıya görünen biçimi — ustanın konuştuğu numara
  * (contract §9-2: "142 numaralı sipariş"). Tek yerde tanımlı: sipariş
  * listesi tablosu bunu kullanır, ikinci bir `#${n}` yazılmaz.

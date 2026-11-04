@@ -275,6 +275,8 @@ describe('isContractComplete, contractFileName', () => {
     expect(isContractComplete(null)).toBe(false);
     expect(contractFileName()).toBe('sozlesme.pdf');
     expect(contractFileName('Çağrı Öztürk')).toBe('sozlesme-cagri-ozturk.pdf');
+    expect(contractFileName('Çağrı Öztürk', 2)).toBe('sozlesme-cagri-ozturk-2.pdf');
+    expect(contractFileName(null, 2)).toBe('sozlesme.pdf');
   });
 });
 

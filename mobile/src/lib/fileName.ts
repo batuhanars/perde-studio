@@ -17,10 +17,13 @@ export function fileNamePart(name: string | null): string {
 }
 
 /**
- * `<önek>[-<ad>].pdf`, küçük harf, numara yok (Teslim Revize P1). Ad boşsa ya da yalnız
- * simgeyse yalnız önek. Dosya adı biçimi tek bu noktadadır (ayırt edici sonek kararı gelirse buraya).
+ * `<önek>[-<ad>][-<sıra>].pdf`, küçük harf, sipariş numarası yok. Ad boşsa ya da yalnız
+ * simgeyse yalnız önek (sıra da eklenmez). `sequence` müşterinin kaçıncı siparişi olduğunu söyler
+ * (Teslim Revize Q3): 1 ya da verilmemişse sonek yok, 2'den başlayarak `-2`, `-3`. Dosya adı biçimi tek bu noktadadır.
  */
-export function pdfFileName(prefix: string, customerName: string | null): string {
+export function pdfFileName(prefix: string, customerName: string | null, sequence = 1): string {
   const part = fileNamePart(customerName);
-  return (part === '' ? `${prefix}.pdf` : `${prefix}-${part}.pdf`).toLowerCase();
+  if (part === '') return `${prefix}.pdf`.toLowerCase();
+  const suffix = sequence > 1 ? `-${sequence}` : '';
+  return `${prefix}-${part}${suffix}.pdf`.toLowerCase();
 }

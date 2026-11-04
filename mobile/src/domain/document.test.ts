@@ -236,6 +236,10 @@ describe('buildOrderDocument', () => {
     expect(documentFileName('quote', '—')).toBe('teklif.pdf');
     expect(buildOrderDocument(build(), 'production').fileName).toBe('imalat-foyu-kazim.pdf');
     expect(buildOrderDocument(build(), 'quote').fileName).toBe('teklif-kazim.pdf');
+    expect(documentFileName('quote', 'Ayşe Yılmaz', 2)).toBe('teklif-ayse-yilmaz-2.pdf');
+    expect(documentFileName('production', 'Ayşe Yılmaz', 3)).toBe('imalat-foyu-ayse-yilmaz-3.pdf');
+    expect(documentFileName('production', null, 2)).toBe('imalat-foyu.pdf');
+    expect(buildOrderDocument({ ...build(), sequence: 2 }, 'quote').fileName).toBe('teklif-kazim-2.pdf');
   });
 
   it('hediye: birim fiyat 0 -> "Hediye" (birim ve tutar), null -> "—"; toplama 0 girer, eksik sayılmaz', () => {

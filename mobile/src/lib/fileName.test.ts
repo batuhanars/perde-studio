@@ -33,3 +33,13 @@ describe('pdfFileName', () => {
     expect(pdfFileName('sozlesme', null)).toBe('sozlesme.pdf');
   });
 });
+
+describe('pdfFileName sıra soneki (Revize Q3)', () => {
+  it('ilk sipariş soneksiz, sonrakiler -2, -3; adsızda sonek yok', () => {
+    expect(pdfFileName('sozlesme', 'Ayşe Yılmaz', 1)).toBe('sozlesme-ayse-yilmaz.pdf');
+    expect(pdfFileName('sozlesme', 'Ayşe Yılmaz', 2)).toBe('sozlesme-ayse-yilmaz-2.pdf');
+    expect(pdfFileName('teklif', 'Ayşe Yılmaz', 3)).toBe('teklif-ayse-yilmaz-3.pdf');
+    expect(pdfFileName('teklif', null, 2)).toBe('teklif.pdf');
+    expect(pdfFileName('teklif', '—', 4)).toBe('teklif.pdf');
+  });
+});

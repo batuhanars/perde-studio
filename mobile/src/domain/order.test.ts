@@ -1,5 +1,6 @@
 import {
   activeOrders,
+  customerOrderSequence,
   formatOrderDate,
   measurementRouteDecision,
   measurementSubtitle,
@@ -322,5 +323,20 @@ describe('orderStatsByCustomer (Arama Hızı H2-d)', () => {
 
   it('arşiv görünümü: tüm siparişler sayılır', () => {
     expect(orderStatsByCustomer(orders).get('a')?.orderCount).toBe(3);
+  });
+});
+
+describe('customerOrderSequence (Revize Q3)', () => {
+  const o = (id: string, customerId: string, number: number) => ({ id, customerId, number });
+  it('tek sipariş 1; üç siparişte 1-2-3; arşivli ve başka müşteri etkilemez', () => {
+    expect(customerOrderSequence([o('a', 'c1', 5)], o('a', 'c1', 5))).toBe(1);
+    const orders = [o('a', 'c1', 3), o('x', 'c2', 4), o('b', 'c1', 7), o('c', 'c1', 9)];
+    expect(orders.filter((order) => order.customerId === 'c1').map((order) => customerOrderSequence(orders, order))).toEqual([1, 2, 3]);
+    expect(customerOrderSequence(orders, orders[1])).toBe(1);
+  });
+  it('arşivli sipariş de sayılır', () => {
+    const archived = { ...o('a', 'c1', 3), archivedAt: '2026-01-01T00:00:00.000Z' };
+    const orders = [archived, o('b', 'c1', 8)];
+    expect(customerOrderSequence(orders, orders[1])).toBe(2);
   });
 });

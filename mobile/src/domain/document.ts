@@ -223,11 +223,13 @@ export interface OrderDocumentInput {
   shop: ShopSettings;
   fabrics: readonly Fabric[];
   pleatTypes: readonly PleatType[];
+  /** Müşterinin kaçıncı siparişi (`customerOrderSequence`), dosya adı soneki için; yoksa 1. */
+  sequence?: number;
 }
 
 /** Paylaşılan dosyanın adı (B-c, Teslim Revize A-f): ASCII, `Teklif-142-Ahmet-Yilmaz.pdf`; ad yoksa `Teklif-142.pdf`. */
-export function documentFileName(kind: DocumentKind, customerName: string | null = null): string {
-  return pdfFileName(kind === 'quote' ? 'teklif' : 'imalat-foyu', customerName);
+export function documentFileName(kind: DocumentKind, customerName: string | null = null, sequence = 1): string {
+  return pdfFileName(kind === 'quote' ? 'teklif' : 'imalat-foyu', customerName, sequence);
 }
 
 /** Paylaşım penceresi başlığı. */
@@ -422,7 +424,7 @@ export function buildOrderDocument(input: OrderDocumentInput, kind: DocumentKind
 
   const windowCount = order.rooms.reduce((sum, room) => sum + room.windows.length, 0);
   const common: DocumentCommon = {
-    fileName: documentFileName(kind, input.customer?.name ?? null),
+    fileName: documentFileName(kind, input.customer?.name ?? null, input.sequence ?? 1),
     header: {
       initials: shopInitials(shop.shopName),
       shopName: shop.shopName ?? '',

@@ -89,14 +89,16 @@ export async function printOrderDocument(doc: OrderDocument): Promise<void> {
 export async function shareContractDocument(
   contract: OrderContract,
   customerName: string | null,
+  sequence = 1,
 ): Promise<void> {
   await ensureShareAvailable();
-  await sharePdf(await contractHtml(contract), contractFileName(customerName), 'Satış Sözleşmesi');
+  await sharePdf(await contractHtml(contract), contractFileName(customerName, sequence), 'Satış Sözleşmesi');
 }
 
 export async function printContractDocument(
   contract: OrderContract,
   customerName: string | null,
+  sequence = 1,
 ): Promise<void> {
-  await printHtml(await contractHtml(contract), contractFileName(customerName));
+  await printHtml(await contractHtml(contract), contractFileName(customerName, sequence));
 }

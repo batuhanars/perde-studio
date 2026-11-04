@@ -13,7 +13,7 @@ import {
   signaturePadSubtitle,
   type ContractRole,
 } from '../../domain/contract';
-import type { Order } from '../../domain/order';
+import { customerOrderSequence, type Order } from '../../domain/order';
 import type { Signature } from '../../domain/signature';
 import { hasAnySignature } from '../../domain/contract';
 import { normalizeOptionalText } from '../../lib/text';
@@ -47,6 +47,7 @@ export function ContractScreen({ order }: { order: Order }) {
   const customer = useCustomerStore(
     (state) => state.customers.find((candidate) => candidate.id === order.customerId) ?? null,
   );
+  const sequence = useMeasurementStore((state) => customerOrderSequence(state.orders, order));
   const signContract = useMeasurementStore((state) => state.signContract);
   const setOrderPaymentTerms = useMeasurementStore((state) => state.setOrderPaymentTerms);
 
@@ -98,8 +99,8 @@ export function ContractScreen({ order }: { order: Order }) {
     setExporting(action);
     await runExport(() =>
       action === 'share'
-        ? shareContractDocument(contract, customer?.name ?? null)
-        : printContractDocument(contract, customer?.name ?? null),
+        ? shareContractDocument(contract, customer?.name ?? null, sequence)
+        : printContractDocument(contract, customer?.name ?? null, sequence),
     );
     setExporting(null);
   }
