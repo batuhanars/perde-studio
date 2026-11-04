@@ -24,19 +24,22 @@ export function confirmLockOrder(order: Order) {
 }
 
 /**
- * Kilit açma (L-d): her zaman onaylı; imzalı sözleşme varsa imzaları sileceğini söyler (S-g). Özet kartındaki "Siparişi Düzenlemeye
+ * Kilit açma (L-d): her zaman onaylı; imzalı sözleşme varsa üç düğme: Vazgeç / İmzalar Kalsın, Aç / İmzaları Sil ve Aç (S-g, Teslim Revize P3). Özet kartındaki "Siparişi Düzenlemeye
  * Aç" ile iki şeritteki "Düzenlemek için aç" aynı bu fonksiyonu çağırır.
  */
 export function confirmUnlockOrder(orderId: string) {
   const unlock = () => useMeasurementStore.getState().unlockOrder(orderId);
+  const unlockKeepingContract = () =>
+    useMeasurementStore.getState().unlockOrder(orderId, { keepContract: true, at: new Date().toISOString() });
   const signed = hasAnySignature(useMeasurementStore.getState().orders.find((order) => order.id === orderId)?.contract);
   if (signed) {
-    // İmzalı sözleşme var (S-g): açmak imzaları siler, çünkü imzalı belge değişen ölçü/fiyatla uyuşmaz.
+    // İmzalı sözleşme var (S-g, P3): imzalar kalabilir (sözleşme imzalandığı haliyle durur) ya da silinip yeniden imzalatılır.
     Alert.alert(
       'Sipariş düzenlemeye açılsın mı?',
-      'Bu siparişin imzalı sözleşmesi var. Düzenlemeye açarsanız imzalar silinir; yeniden kilitleyip yeniden imzalatmanız gerekir.',
+      'Bu siparişin imzalı sözleşmesi var. İmzalar kalırsa sözleşme imzalandığı haliyle durur, yaptığınız değişiklikler sözleşmeye yansımaz. Yeni içeriği imzalatmak için imzaları silin.',
       [
         { text: 'Vazgeç', style: 'cancel' },
+        { text: 'İmzalar Kalsın, Aç', onPress: unlockKeepingContract },
         { text: 'İmzaları Sil ve Aç', style: 'destructive', onPress: unlock },
       ],
     );

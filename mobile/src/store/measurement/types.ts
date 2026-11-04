@@ -461,8 +461,13 @@ export interface MeasurementStore {
    * (sipariş düzeyi), oda ve geçmiş eylemlerinin başı.
    */
   lockOrder: (orderId: string, now: string) => void;
-  /** Kilidi kaldırır (`lockedAt = null`). Onay sorusu ekranın işi. Kilitli değilse no-op. */
-  unlockOrder: (orderId: string) => void;
+  /**
+   * Kilidi kaldırır (`lockedAt = null`). Onay sorusu ekranın işi. Kilitli değilse no-op.
+   * Varsayılan: sözleşme kaydı (görüntü + imzalar) aynı yazımda silinir (S-g). `keepContract: true`
+   * (Teslim Revize P3): sözleşme olduğu gibi kalır, `contract.reopenedAt` `at` zamanını (verilmezse şimdiyi)
+   * alır. `lockOrder` sözleşmeye ve `reopenedAt`e dokunmaz.
+   */
+  unlockOrder: (orderId: string, options?: { keepContract?: boolean; at?: string }) => void;
   /**
    * İmza atar ya da yeniler (Sözleşme + İmza S-f, S-k). Yalnız KİLİTLİ siparişe;
    * kilitsizde ya da geçersiz (çok kısa) imzada no-op, `false`. İlk imzada

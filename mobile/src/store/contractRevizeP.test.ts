@@ -1,4 +1,4 @@
-import { buildContractSnapshot, type ContractSnapshotInput } from '../domain/contract';
+import { buildContractSnapshot, contractReopenNotice, type ContractSnapshotInput } from '../domain/contract';
 import { buildOrderDocument } from '../domain/document';
 import type { Signature } from '../domain/signature';
 import { useCatalogStore } from './catalogStore';
@@ -129,5 +129,108 @@ describe('müşteri T.C. Kimlik No (P2)', () => {
     const input = { order: order(), customer: { name: 'Kazım', address: null, phone: null }, shop: cat().settings, fabrics: [], pleatTypes: [] };
     expect(JSON.stringify(buildOrderDocument(input, 'quote'))).not.toContain(ID);
     expect(JSON.stringify(buildOrderDocument(input, 'production'))).not.toContain(ID);
+  });
+});
+
+describe('unlockOrder keepContract (P3)', () => {
+  function signedBoth() {
+    ms().lockOrder(orderId, T0);
+    ms().signContract(orderId, 'customer', SIG, liveSnapshot(), T1, ID);
+    ms().signContract(orderId, 'seller', SIG, liveSnapshot(), T2);
+  }
+
+  it('keepContract verilmemiş ya da false: bugünkü davranış (sözleşme silinir)', () => {
+    signedBoth();
+    ms().unlockOrder(orderId);
+    expect(order().lockedAt).toBeNull();
+    expect(order().contract).toBeNull();
+
+    signedBoth();
+    ms().unlockOrder(orderId, { keepContract: false });
+    expect(order().contract).toBeNull();
+  });
+
+  it('keepContract true: kilit kalkar, imzalar ve görüntü aynı kalır, reopenedAt dolar', () => {
+    signedBoth();
+    const before = order().contract!;
+    ms().unlockOrder(orderId, { keepContract: true, at: '2026-11-05T09:30:00.000Z' });
+    expect(order().lockedAt).toBeNull();
+    const after = order().contract!;
+    expect(after.snapshot).toBe(before.snapshot);
+    expect(after.customerSignature).toBe(before.customerSignature);
+    expect(after.sellerSignature).toBe(before.sellerSignature);
+    expect(after.customerSignedAt).toBe(T1);
+    expect(after.sellerSignedAt).toBe(T2);
+    expect(after.customerNationalId).toBe(ID);
+    expect(after.reopenedAt).toBe('2026-11-05T09:30:00.000Z');
+  });
+
+  it('sipariş değişince sözleşme görüntüsü aynı kalır; imzalıyken ödeme şartı yazılmaz, silme engelli', () => {
+    ms().setOrderPaymentTerms(orderId, 'İlk şart');
+    signedBoth();
+    const frozen = JSON.stringify(order().contract!.snapshot);
+    ms().unlockOrder(orderId, { keepContract: true });
+    ms().setOrderNote(orderId, 'yeni not');
+    ms().setOrderDiscountPercent(orderId, 10);
+    ms().setOrderPaymentTerms(orderId, 'Değişen');
+    expect(order().note).toBe('yeni not');
+    expect(order().discountPercent).toBe(10);
+    expect(order().paymentTerms).toBe('İlk şart');
+    expect(JSON.stringify(order().contract!.snapshot)).toBe(frozen);
+    ms().archiveOrders([orderId], T2);
+    expect(ms().deleteOrder(orderId)).toBe(false);
+  });
+
+  it('lockOrder sözleşmeye ve reopenedAt e dokunmaz; yeniden açışta son açılış yazılır', () => {
+    signedBoth();
+    ms().unlockOrder(orderId, { keepContract: true, at: '2026-11-05T09:00:00.000Z' });
+    const reopened = order().contract!;
+    ms().lockOrder(orderId, T2);
+    expect(order().contract).toBe(reopened);
+    expect(order().contract!.reopenedAt).toBe('2026-11-05T09:00:00.000Z');
+    ms().unlockOrder(orderId, { keepContract: true, at: '2026-11-06T09:00:00.000Z' });
+    expect(order().contract!.reopenedAt).toBe('2026-11-06T09:00:00.000Z');
+  });
+
+  it('"İmzaları Sil ve Aç" reopenedAt ve TC yi de götürür; yeniden kilit + imza sıfırdan', () => {
+    signedBoth();
+    ms().unlockOrder(orderId, { keepContract: true });
+    ms().lockOrder(orderId, T2);
+    ms().unlockOrder(orderId);
+    expect(order().contract).toBeNull();
+    ms().lockOrder(orderId, T2);
+    ms().signContract(orderId, 'customer', SIG, liveSnapshot(), T2);
+    expect(order().contract).toMatchObject({ customerNationalId: null, reopenedAt: null });
+  });
+
+  it('sözleşmesiz siparişte keepContract kilidi açar, sözleşme oluşmaz; kilitsizde no-op', () => {
+    ms().lockOrder(orderId, T0);
+    ms().unlockOrder(orderId, { keepContract: true });
+    expect(order().lockedAt).toBeNull();
+    expect(order().contract).toBeNull();
+    const before = ms().orders;
+    ms().unlockOrder(orderId, { keepContract: true });
+    expect(ms().orders).toBe(before);
+  });
+
+  it('kilitsiz siparişte signContract hâlâ no-op (koruma aynı)', () => {
+    signedBoth();
+    ms().unlockOrder(orderId, { keepContract: true });
+    const before = ms().orders;
+    expect(ms().signContract(orderId, 'seller', SIG, liveSnapshot(), T2)).toBe(false);
+    expect(ms().orders).toBe(before);
+  });
+});
+
+describe('contractReopenNotice (P3)', () => {
+  it('reopenedAt doluysa tam metin; boş ya da sözleşmesizse null', () => {
+    ms().lockOrder(orderId, T0);
+    ms().signContract(orderId, 'seller', SIG, liveSnapshot(), T1);
+    expect(contractReopenNotice(order().contract)).toBeNull();
+    expect(contractReopenNotice(null)).toBeNull();
+    ms().unlockOrder(orderId, { keepContract: true, at: '2026-11-05T09:30:00.000Z' });
+    const text = contractReopenNotice(order().contract)!;
+    expect(text).toMatch(/^Sipariş imzadan sonra düzenlemeye açıldı · \d{2}\.\d{2}\.\d{4} \d{2}:\d{2}\. Sözleşme imzalandığı haliyle duruyor\.$/);
+    expect(text).toContain('05.11.2026');
   });
 });

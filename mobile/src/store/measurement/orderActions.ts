@@ -227,11 +227,20 @@ export function createOrderActions({ set, get }: StoreContext): Pick<
       // Zaten kilitliyse tarih değişmez (no-op); kilit açılıp yeniden kilitlenince yeni an yazılır.
       patchOrder(orderId, (order) => (order.lockedAt === null ? { ...order, lockedAt: now } : order), true),
 
-    unlockOrder: (orderId) =>
-      // Kilit açılınca sözleşme kaydı (görüntü + imzalar) AYNI yazımda silinir (S-g).
+    unlockOrder: (orderId, options) =>
+      // Varsayılan: kilit açılınca sözleşme kaydı (görüntü + imzalar) AYNI yazımda silinir (S-g).
+      // `keepContract` (Teslim Revize P3): kilit kalkar, sözleşme olduğu gibi kalır ve `reopenedAt` o anı alır
+      // (varsa önceki değerin yerine son açılış yazılır). Sözleşme yoksa iki hal de aynıdır.
       patchOrder(
         orderId,
-        (order) => (order.lockedAt === null ? order : { ...order, lockedAt: null, contract: null }),
+        (order) => {
+          if (order.lockedAt === null) return order;
+          if (options?.keepContract === true && order.contract !== null) {
+            const reopenedAt = options.at ?? new Date().toISOString();
+            return { ...order, lockedAt: null, contract: { ...order.contract, reopenedAt } };
+          }
+          return { ...order, lockedAt: null, contract: null };
+        },
         true,
       ),
 

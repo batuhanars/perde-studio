@@ -21,6 +21,8 @@ import { OrderNoteCard } from './OrderNoteCard';
 import { NotIncludedCard, RoomGroupCard } from './RoomGroupCard';
 import { SummaryTopBar } from './SummaryTopBar';
 import { WarningStrip } from './WarningStrip';
+import { ReopenedNotice } from '../../components/shared/ReopenedNotice';
+import { contractReopenNotice } from '../../domain/contract';
 
 /** Aksesuar formu durumu: kapalı / yeni kalem / mevcut kalemi düzenle. */
 type FormState = { kind: 'closed' } | { kind: 'new' } | { kind: 'edit'; item: OrderItem };
@@ -54,6 +56,7 @@ export function OrderSummaryScreen({ order }: { order: Order }) {
   const setOrderNote = useMeasurementStore((state) => state.setOrderNote);
   const removeOrderItem = useMeasurementStore((state) => state.removeOrderItem);
 
+  const reopenNotice = contractReopenNotice(order.contract);
   const [form, setForm] = useState<FormState>({ kind: 'closed' });
   const [menu, setMenu] = useState<{ item: OrderItem; anchor: Rect } | null>(null);
 
@@ -120,6 +123,8 @@ export function OrderSummaryScreen({ order }: { order: Order }) {
       ) : (
         warning !== null && <WarningStrip text={warning} onSeeMissing={goBack} />
       )}
+
+      {reopenNotice !== null && <ReopenedNotice text={reopenNotice} strip />}
 
       {stacked ? (
         <ScrollView className="flex-1" contentContainerClassName="gap-4 px-5 pt-4" contentContainerStyle={{ paddingBottom: bottomPadding }}>

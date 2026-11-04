@@ -258,6 +258,15 @@ export function isContractComplete(contract: OrderContract | null | undefined): 
   return contract != null && contract.customerSignature !== null && contract.sellerSignature !== null;
 }
 
+/**
+ * Görünen uyarı (P3): imzalar kalarak düzenlemeye açıldıysa Sipariş Özeti şeridinin ve sözleşme ekranının
+ * metni. Değişiklik olup olmadığı hesaplanmaz; metin yalnız olanı söyler. Açılmadıysa `null`.
+ */
+export function contractReopenNotice(contract: OrderContract | null | undefined): string | null {
+  if (contract == null || contract.reopenedAt === null) return null;
+  return `Sipariş imzadan sonra düzenlemeye açıldı · ${formatOrderDateTime(contract.reopenedAt)}. Sözleşme imzalandığı haliyle duruyor.`;
+}
+
 /** Sipariş kaydında en az bir imza var mı (S-g: kilit açma uyarısı). */
 export function hasAnySignature(contract: OrderContract | null | undefined): boolean {
   return contract != null && (contract.customerSignature !== null || contract.sellerSignature !== null);

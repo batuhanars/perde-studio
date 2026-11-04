@@ -1,7 +1,8 @@
 import { Pressable, TextInput, View } from 'react-native';
 
+import { ReopenedNotice } from '../../../components/shared/ReopenedNotice';
 import { AppText } from '../../../components/ui/AppText';
-import { contractStatus, type ContractRole, type OrderContract } from '../../../domain/contract';
+import { contractReopenNotice, contractStatus, type ContractRole, type OrderContract } from '../../../domain/contract';
 import { TOUCH } from '../../../theme/layout';
 
 export type ContractExportAction = 'share' | 'print';
@@ -38,6 +39,7 @@ export function ContractPanel({
 }: ContractPanelProps) {
   const status = contractStatus(contract);
   const complete = status.kind === 'complete';
+  const reopenNotice = contractReopenNotice(contract);
   const customerSigned = contract?.customerSignature != null;
   const sellerSigned = contract?.sellerSignature != null;
 
@@ -74,6 +76,7 @@ export function ContractPanel({
           {status.text}
         </AppText>
       </View>
+      {reopenNotice !== null && <ReopenedNotice text={reopenNotice} />}
 
       <Pressable
         onPress={() => onSign('customer')}

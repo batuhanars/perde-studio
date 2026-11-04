@@ -80,7 +80,7 @@ export interface Order {
   lockedAt: string | null;
   /**
    * Sözleşme kaydı (anlık görüntü + imzalar; Sözleşme + İmza S-f). `null` = imza yok.
-   * Kilit açılınca silinir (S-g).
+   * Kilit açılınca silinir (S-g) ya da "İmzalar Kalsın" ile kalır (P3, `contract.reopenedAt` dolar).
    */
   contract: OrderContract | null;
   /** Oda dışı kalemler (aksesuar); iskonto kapsamı `discountIncludesItems`e bağlı. */
