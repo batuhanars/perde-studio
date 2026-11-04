@@ -44,3 +44,8 @@ Teslim D-e'deki "imzalı sipariş silinemez" kararı bu contract ile kalkar (sah
 
 ## 3. Dev notları
 (Dev buraya yazar: contract'tan sapma, karşılaşılan durum, açık gözlem.)
+- S1: `canDeleteOrder`/`canDeleteCustomer` S1b'de tamamen kaldırıldı (arşiv ve imza şartı ggidince anlamsız kaldı); `deletion.ts` yalnız onay metni yardımcılarını taşır (`orderDeleteMessage`, `customerDeleteMessage`, `countSignedContracts`). `removeCustomerRecord` (customerStore) arşiv şartını bıraktı, aksi halde aktif müşteri silinemezdi. `requestDeleteCustomer/Order` isteğe bağlı `onDeleted` alır; müşteri detayında `goBack` verilir (silinince listeye döner). Sipariş silince ekran değişmez, satır listeden kalkar.
+- S1b menüler: müşteri kartı ⋮ ve sipariş satırı ⋮ (CustomerDetailScreen) "Kalıcı Olarak Sil" (danger). Sipariş ölçü/özet ekranlarında ⋮ sipariş silme yok, eklenmedi.
+- S2: `TOMBSTONE_PURGE` (`applyRowOps.ts`) tek sabit; migration v18 eşlemeyi elle yazar. `order_contracts` tombstone'u sipariş silinince ve "İmzaları Sil ve Aç"ta zaten yazılıyor (diff çocuk satırı), ek çözüm gerekmedi. `loadAll` `deleted = 0` süzer; boş `snapshot` hiçbir canlı yolda okunmaz. Testler `persistence/migrationV18.test.ts` (ayrıca eski sürüm testlerindeki 17 -> 18).
+- Açık gözlem: silinmiş satırlarda şu alanlar hâlâ kalıyor (contract kapsamı dışı): `rooms.name`, `windows.note`, `width_segments.note`, `product_layers.note`, `order_items.name` (serbest metin, kişi adı yazılmış olabilir); `orders.model_no`.
+- Cihazda doğrulanmadı (PM işi): menüden silme akışı, onay metinleri, silinince listeye dönüş, gerçek veriyle v18 geçişi.
