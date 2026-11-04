@@ -385,6 +385,16 @@ export interface CanvasLabel {
   text: string;
   /** İki satır: ad, altında `en × boy` (Revize T4). Tek satıra sığmayan ölçü için; yoksa tek satır. */
   stacked?: boolean;
+  /** İki satırlı etikette ölçü satırının yazı boyu oranı (Revize U3, yalnız PDF); yoksa 1. */
+  measureScale?: number;
+}
+
+/** PDF'te dar kutuda ölçü satırının küçültülmüş yazı boyu oranı (Revize U3): `100 × 200` tipik PDF kutusuna sığar, 12 dp × 0,75 × 0,55 ≈ 5 birim okunur kalır. */
+export const PDF_MEASURE_SCALE = 0.75;
+
+export interface CanvasLabelOptions {
+  /** Verilirse iki satırlı etiket normal boyda sığmadığında ölçü satırı bu oranla küçültülerek denenir (PDF). Tuval vermez. */
+  shrunkMeasureScale?: number;
 }
 
 /**
@@ -394,19 +404,25 @@ export interface CanvasLabel {
  * dikey (−90°) sığar; (4) yalnız ad (Küçük Tur T1). Ölçü yalnızca kutu gerçekten küçükse düşer.
  * `text` hem çizimde hem `labelRect` / `productNoteMarkerCenter`da kullanılır — etiket uzunluğu için ikinci hesap yok.
  */
-export function productCanvasLabel(placement: LayerPlacement, name: string, measure: string | null): CanvasLabel {
+export function productCanvasLabel(placement: LayerPlacement, name: string, measure: string | null, options: CanvasLabelOptions = {}): CanvasLabel {
   if (placement.labelHidden) return { name: '', measure: null, text: '' };
   if (measure !== null && !placement.labelNameOnly) {
     const full = `${name}${CANVAS_LABEL_SEPARATOR}${measure}`;
     const widest = measure.length > name.length ? measure : name;
     const stacked: CanvasLabel = { name, measure, text: widest, stacked: true };
+    // Ölçü satırı küçültülmüş iki satır (Revize U3): uzun satırın dp genişliği ölçü oranıyla hesaplanır.
+    const shrink = options.shrunkMeasureScale;
+    const shrunkWidth = shrink === undefined ? Infinity : Math.max(labelLength(name), measure.length * LABEL_CHAR_WIDTH_DP * shrink + LABEL_PADDING_DP);
+    const shrunk: CanvasLabel = { name, measure, text: widest, stacked: true, measureScale: shrink };
     if (placement.shape === 'panel') {
       if (labelFits(full, placement.labelWidth)) return { name, measure, text: full };
       if ((placement.labelRoom ?? 0) >= 2 * LABEL_HEIGHT_DP && labelFits(widest, placement.labelWidth)) return stacked;
+      if ((placement.labelRoom ?? 0) >= 2 * LABEL_HEIGHT_DP && shrunkWidth <= placement.labelWidth) return shrunk;
     } else {
       const orientation = labelOrientation(full, placement.width, placement.height);
       if (orientation === 'horizontal') return { name, measure, text: full };
       if (LABEL_TOP_OFFSET + 2 * LABEL_HEIGHT_DP <= placement.height && labelLength(widest) <= placement.width) return stacked;
+      if (LABEL_TOP_OFFSET + 2 * LABEL_HEIGHT_DP <= placement.height && shrunkWidth <= placement.width) return shrunk;
       if (orientation === 'vertical') return { name, measure, text: full };
     }
   }

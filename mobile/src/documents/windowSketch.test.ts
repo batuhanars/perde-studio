@@ -245,6 +245,29 @@ describe('windowSketchSvg katmanları (Teslim C3)', () => {
     }
   });
 
+  it('PDF dar kutuda ölçü düşmez, küçük yazıyla sığar (Revize U3): `100 × 200`', () => {
+    const sizes = (svg: string, part: string) => [...svg.matchAll(new RegExp(`data-label="jaluzi"${part}[^>]*font-size="([0-9.]+)"`, 'g'))].map((m) => Number(m[1]));
+    const results = [3, 4, 5, 6, 7, 8, 10, 12, 16, 20, 30].map((glass) =>
+      windowSketchSvg(
+        sketch({
+          pieces: [
+            { id: 'x', kind: 'wall', width: ok('50'), weight: 20 },
+            { id: 'a', kind: 'glass', width: ok(String(glass)), weight: glass },
+            { id: 'y', kind: 'wall', width: ok('50'), weight: 20 },
+          ],
+          layers: [full('jaluzi', 'a', { name: 'Jaluzi', measure: '100 × 200' })],
+        })
+      )
+    );
+    const shrunk = results.filter((svg) => {
+      const measure = sizes(svg, ' data-label-part="measure"');
+      const name = sizes(svg, '');
+      return measure.length === 1 && name.length > 0 && measure[0] < name[0];
+    });
+    expect(shrunk.length).toBeGreaterThan(0);
+    for (const svg of shrunk) expect(svg).toContain('>100 × 200<');
+  });
+
   it('duvar kağıdı düz panel, duvar dolgusu, güneşlikten ve tülden önce (en altta); yeni mekanikler stor kutusu gibi (L2)', () => {
     const svg = windowSketchSvg(
       sketch({

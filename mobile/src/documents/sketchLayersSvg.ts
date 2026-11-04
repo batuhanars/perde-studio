@@ -222,21 +222,22 @@ export function layerLabelSvg(
   // İki satırlı etiket (Revize T4): ad, altında muted ölçü; iki ayrı <text>, ikisi de `data-label`.
   const stackedSvg = (cx: number, top: number) =>
     attrs(` x="${X(cx)}" y="${Y(top + baselineOffset)}"`) +
-    `<text data-label="${placement.type}" data-label-part="measure" font-family="${frame.fontFamily}" font-size="${r(FONT_DP * s)}" font-weight="700" ` +
+    `<text data-label="${placement.type}" data-label-part="measure" font-family="${frame.fontFamily}" font-size="${r(FONT_DP * s * (label.measureScale ?? 1))}" font-weight="700" ` +
     `letter-spacing="0.1em" fill="${DOC_COLORS.muted}" text-anchor="middle" x="${X(cx)}" y="${Y(top + LABEL_HEIGHT_DP + baselineOffset)}">${escapeHtml(label.measure ?? '')}</text>`;
 
   if (placement.shape === 'box') {
+    const cx = placement.x + placement.width / 2;
+    // İki satır kararı `productCanvasLabel`de verilmiştir (küçültülmüş ölçü satırı `text` ile ölçülemez).
+    if (stacked) return stackedSvg(cx, placement.y + LABEL_TOP_OFFSET);
     const orientation = labelOrientation(label.text, placement.width, placement.height);
     if (orientation === 'hidden') return '';
-    const cx = placement.x + placement.width / 2;
-    if (stacked) return stackedSvg(cx, placement.y + LABEL_TOP_OFFSET);
     if (orientation === 'horizontal') {
       return attrs(` x="${X(cx)}" y="${Y(placement.y + LABEL_TOP_OFFSET + baselineOffset)}"`);
     }
     const cy = placement.y + placement.height / 2;
     return attrs(` x="0" y="0" transform="translate(${X(cx)} ${Y(cy + FONT_DP * 0.35)}) rotate(-90)"`);
   }
-  if (!labelFits(label.text, placement.labelWidth)) return '';
+  if (!stacked && !labelFits(label.text, placement.labelWidth)) return '';
   // Zincirle kesişen tül/güneşlik etiketi dilimi içinde kayar ya da alt satıra iner (E3).
   const spot = panelLabelSpot(placement, labelLength(label.text), chains, { bottom: frame.bodyBottom }, stacked ? 2 : 1);
   if (stacked) return stackedSvg(spot.cx, spot.top);

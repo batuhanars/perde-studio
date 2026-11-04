@@ -17,6 +17,7 @@ import {
   labelOrientation,
   mechanicalBox,
   mechanicalExtent,
+  PDF_MEASURE_SCALE,
   productCanvasLabel,
   productCanvasMeasure,
   productLayerPlacements,
@@ -690,6 +691,18 @@ describe('tuvalde perde ölçüsü (Küçük Tur T1)', () => {
     // Kısmi ölçü aynen taşınır, ölçü yoksa yalnız ad.
     expect(productCanvasLabel(at(80, 80), 'Stor', '120 × ?').measure).toBe('120 × ?');
     expect(productCanvasLabel(at(80, 80), 'Stor', null)).toEqual({ name: 'Stor', measure: null, text: 'Stor' });
+  });
+
+  it('PDF seçeneği (Revize U3): normal boyda sığmayan iki satır küçültülmüş ölçüyle sığar; tuval aynı kutuda yalnız ad', () => {
+    const [box] = productLayerPlacements([mechanical('s', 'stor')], SEGMENTS, RANGES, BODY, 400);
+    const at = (width: number, height: number) => ({ ...box, width, height });
+    const options = { shrunkMeasureScale: PDF_MEASURE_SCALE };
+    // 65 dp: normal iki satır 76 ister (sığmaz), küçültülmüş 58 ister (sığar).
+    expect(productCanvasLabel(at(65, 80), 'Stor', '100 × 200')).toEqual({ name: 'Stor', measure: null, text: 'Stor' });
+    expect(productCanvasLabel(at(65, 80), 'Stor', '100 × 200', options)).toMatchObject({ measure: '100 × 200', stacked: true, measureScale: PDF_MEASURE_SCALE });
+    // Normal boyda sığan etiket küçültülmez; küçültülmüş de sığmıyorsa ölçü düşer.
+    expect(productCanvasLabel(at(80, 80), 'Stor', '100 × 200', options).measureScale).toBeUndefined();
+    expect(productCanvasLabel(at(40, 30), 'Stor', '100 × 200', options).measure).toBeNull();
   });
 
   it('ölçü yoksa yalnız ad', () => {
