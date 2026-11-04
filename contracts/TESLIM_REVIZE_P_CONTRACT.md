@@ -65,3 +65,26 @@ Hepsi `NULL` doğar, boş metin saklanmaz (`null`). `rows.ts`, `loadAll`, persis
 
 ## 5. Dev notları
 (Dev buraya yazar: contract'tan sapma, karşılaşılan durum, açık gözlem.)
+
+**Durum:** P1 `18f08e1`, P2 `ae402a4`, P3 `dca665c`. tsc temiz, jest 1684/1684. Emülatör, adb, Gradle, push yok; cihaz doğrulaması PM'in.
+
+**P1**
+- Migration v16 tek, beş alan P1'de kuruldu (`shop_tax_office`, `shop_tax_number`, `payment_terms`, `customer_national_id`, `reopened_at`). Eski testlerdeki sabit sürüm 15 -> 16 (önceki turlardaki desen); `migrationV15.test.ts`teki yedek testi de 16 bekliyor. Yeni: `migrationV16.test.ts`.
+- Dosya adı tek noktada: `pdfFileName(prefix, customerName)` (`lib/fileName.ts`), küçük harf; `documentFileName(kind, customerName)`, `contractFileName(customerName)`. Ayırt edici sonek kararı gelirse yalnız burası değişir.
+- Numara modellerden kalktı: `DocHeader.orderNumber`, `ContractDocument.orderNumber`, `BrandHeader.orderNumber`. Render zaten okumuyor; eski JSON'da alan dursa da basılmıyor (test). `.doc-no` CSS'i de kalktı. Sözleşme altbilgisi yalnız "Satış Sözleşmesi". Uygulama içi numara (liste, özet başlığı, "Sözleşme · #N", imza modalı alt başlığı) aynen duruyor.
+- Vergi: `ContractParty.taxOffice/taxNumber` isteğe bağlı; `partyTaxLine` ekran ve PDF'te ortak. `setShopInfo` vergi alanlarını isteğe bağlı alır (verilmezse dokunmaz), kırpar, boş `null`. Vergi No kısıtsız metin (yalnız sayısal klavye); rakam filtresi contract'ta istenmediği için eklenmedi.
+- Firma kartında vergi satırı yalnız doluysa çizilir.
+
+**P2**
+- Ödeme şartları taslağı `ContractScreen`de yerel durum: belge önizlemesi taslaktan canlı çizilir, depoya odak kaybında ve imza açılmadan önce (`openSigning`) yazılır (her tuşta kalıcı yazım yok). İlk imzadan sonra alan `editable={false}`.
+- `setOrderPaymentTerms`: `allowLocked` ile (kilitliyken yazılır), `hasAnySignature` ise no-op.
+- TC: `domain/nationalId.ts` (filtre, geçerlilik, normalize). `signOrderContract/signContract` son parametre `nationalId?`: yalnız müşteri imzasında yazılır, verilmezse mevcut kalır, 1-10 hane reddedilir. Satıcı imzası dokunmaz. Alıcı bloğunda `contract.customerNationalId`ten basılır (anlık görüntüde değil); teklif/föy/arama/anlık görüntüde yok (testli).
+- **Madde 7, klavye ve imza alanı (yöntem):** T.C. alanı modalın başlık altında, imza alanının ÜSTÜNDE. (a) T.C. alanına odaklanınca (`onFocus`) imza alanının o anki, klavyesiz boyutu kilitlenir: klavye açılınca modal küçülüp `onLayout` yeni boyut verse de `area` değişmez (`lockedRef`); `keyboardDidHide` (ya da yazılım klavyesi yoksa `onBlur`) kilidi açıp son ölçüyü uygular. `createSignature` hep bu kilitli/klavyesiz boyutla çalışır, koordinatlar bozulmaz. (b) Klavye açıkken (ya da kilit varken) imza alanına dokunmak yalnız `Keyboard.dismiss()` yapar, çizgi başlatmaz (`strokeActiveRef`; `Move` yalnız aktif çizgide ekler). İlk dokunuş klavyeyi kapatır, ikinci dokunuş çizer. PM emülatörde bakacak: klavye açık/kapalı geçişte hem çizgi konumu hem Onayla sonrası PDF/ekrandaki imza.
+- Onayla, T.C. 1-10 hanedeyken pasif; alan altında kehribar "11 hane olmalı". İmza yenilenince alan mevcut değerle dolu açılır; satıcı modalında alan yok.
+
+**P3**
+- `unlockOrder(orderId, { keepContract?, at? })`: `at` verilmezse şimdi. Sözleşme yoksa iki hal aynı. `lockOrder` dokunmaz (testli).
+- `confirmUnlockOrder` imzalıda üç düğme: Vazgeç / "İmzalar Kalsın, Aç" / "İmzaları Sil ve Aç" (yıkıcı); metin birebir contract'taki. Android `Alert` üç düğmeyi destekler; düğme sırası Android'de yan yana dizilir, PM cihazda bakar.
+- Uyarı: `contractReopenNotice` + `components/shared/ReopenedNotice.tsx`. Sipariş Özeti'nde tam genişlik şerit (kilit/uyarı şeridinin altında, `reopenedAt` doluyken hep), sözleşme panelinde durum kutusunun altında kutu.
+- Sözleşme PDF'ine not basılmıyor, anlık görüntüden çiziliyor (değişiklik yok).
+- Açık gözlem: kilit kalkık ama imzalı sözleşme duran siparişte (`keepContract`) ödeme şartı yazılamaz (imza var); gerekirse "İmzaları Sil ve Aç". Ayrıca ölçü ekranındaki kilit şeridi aynı `confirmUnlockOrder`ı çağırdığı için yeni üç düğme orada da çıkar, ayrıca kehribar şerit yalnız Özet ve sözleşme ekranında.
