@@ -1,7 +1,7 @@
 import { useRef, useState } from 'react';
 import { Alert } from 'react-native';
 
-import { ShareUnavailableError } from '../../documents/exportDocument';
+import { exportFailureAlert } from './exportFailure';
 
 /**
  * Belge dışa aktarımını çalıştırır (PDF Belge B-c): aynı anda tek iş (çift
@@ -20,8 +20,10 @@ export function useExportRunner() {
     try {
       await task();
     } catch (error) {
-      if (error instanceof ShareUnavailableError) Alert.alert(error.message);
-      else Alert.alert('Belge hazırlanamadı', error instanceof Error ? error.message : String(error));
+      // Teknik ayrıntı kullanıcıya gösterilmez, günlüğe yazılır (Revize AA/10).
+      console.warn('Belge dışa aktarımı başarısız', error);
+      const alert = exportFailureAlert(error);
+      Alert.alert(alert.title, alert.message);
     } finally {
       running.current = false;
       setBusy(false);

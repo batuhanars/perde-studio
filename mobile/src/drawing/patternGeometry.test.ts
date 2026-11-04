@@ -45,6 +45,7 @@ describe('verticalPatternLines', () => {
 
 describe('fonFoldLines', () => {
   const left = { x: 0, y: 0, width: 120, height: 300, side: 'left' as const };
+  const tiedOptions = { color: null, gather: true, border: null, fringe: null, pompom: null };
   const insidePanel = (p: { x: number; y: number }, w: { x: number; width: number; y: number; height: number }) =>
     p.x >= w.x - 1e-9 && p.x <= w.x + w.width + 1e-9 && p.y >= w.y - 1e-9 && p.y <= w.y + w.height + 1e-9;
 
@@ -56,34 +57,66 @@ describe('fonFoldLines', () => {
 
   it('dar fonda en az 3 çizgi; üst ve alt uçları panel içinde', () => {
     for (const width of [20, 120]) {
-      const placement = { ...left, width };
-      for (const fold of fonFoldLines(placement)) {
-        expect(insidePanel(fold.from, placement)).toBe(true);
-        expect(insidePanel(fold.to, placement)).toBe(true);
-        expect(insidePanel(fold.control, placement)).toBe(true);
+      for (const options of [undefined, tiedOptions]) {
+        const placement = { ...left, width, options };
+        for (const fold of fonFoldLines(placement)) {
+          for (const piece of fold) {
+            expect(insidePanel(piece.from, placement)).toBe(true);
+            expect(insidePanel(piece.to, placement)).toBe(true);
+            expect(insidePanel(piece.control, placement)).toBe(true);
+          }
+        }
       }
     }
   });
 
+  it('her çizgi iç kenarın parça sayısı kadar eğri: düz fonda 1, bağlıda 2; parçalar uç uca birleşir', () => {
+    for (const fold of fonFoldLines(left)) expect(fold).toHaveLength(1);
+    const tiedFolds = fonFoldLines({ ...left, options: tiedOptions });
+    expect(tiedFolds).toHaveLength(10);
+    for (const fold of tiedFolds) {
+      expect(fold).toHaveLength(2);
+      expect(fold[1].from).toEqual(fold[0].to);
+    }
+  });
+
   it('çizgiler dış kenar ile iç kenar arasında soldan sağa sıralı; ilki dış kenara yakın', () => {
-    const folds = fonFoldLines(left);
-    const outline = fonOutline(left);
-    expect(folds[0].from.x).toBeGreaterThan(outline.topOuter.x);
-    expect(folds[folds.length - 1].from.x).toBeLessThan(outline.topInner.x);
-    for (let i = 1; i < folds.length; i += 1) expect(folds[i].from.x).toBeGreaterThan(folds[i - 1].from.x);
+    for (const options of [undefined, tiedOptions]) {
+      const placement = { ...left, options };
+      const folds = fonFoldLines(placement);
+      const outline = fonOutline(placement);
+      expect(folds[0][0].from.x).toBeGreaterThan(outline.topOuter.x);
+      expect(folds[folds.length - 1][0].from.x).toBeLessThan(outline.topInner.x);
+      for (let i = 1; i < folds.length; i += 1) expect(folds[i][0].from.x).toBeGreaterThan(folds[i - 1][0].from.x);
+    }
+  });
+
+  it('bağlı fonda çizgiler bağ hizasında birleşir (en dar, hepsi bağ genişliği içinde)', () => {
+    const placement = { ...left, options: tiedOptions };
+    const outline = fonOutline(placement);
+    const waist = outline.inner[0].to;
+    for (const fold of fonFoldLines(placement)) {
+      expect(fold[0].to.y).toBeCloseTo(waist.y);
+      expect(fold[0].to.x).toBeGreaterThan(outline.topOuter.x);
+      expect(fold[0].to.x).toBeLessThan(waist.x);
+    }
   });
 
   it('sağ fon sol fonun aynası', () => {
-    const right = fonFoldLines({ ...left, x: 280, side: 'right' });
-    const lefts = fonFoldLines({ ...left, x: 0, side: 'left' });
-    // Panel [280, 400] için ayna ekseni x = 280 + 60 = 340 -> 2*340 - x; sol panel [0, 120] ekseni 60.
-    expect(right).toHaveLength(lefts.length);
-    lefts.forEach((fold, i) => {
-      expect(right[i].from.x).toBeCloseTo(280 + 120 - fold.from.x, 9);
-      expect(right[i].control.x).toBeCloseTo(280 + 120 - fold.control.x, 9);
-      expect(right[i].to.x).toBeCloseTo(280 + 120 - fold.to.x, 9);
-      expect(right[i].to.y).toBeCloseTo(fold.to.y, 9);
-    });
+    for (const options of [undefined, tiedOptions]) {
+      const right = fonFoldLines({ ...left, x: 280, side: 'right', options });
+      const lefts = fonFoldLines({ ...left, x: 0, side: 'left', options });
+      // Panel [280, 400] için ayna ekseni x = 280 + 60 = 340 -> 2*340 - x; sol panel [0, 120] ekseni 60.
+      expect(right).toHaveLength(lefts.length);
+      lefts.forEach((fold, i) => {
+        fold.forEach((piece, k) => {
+          expect(right[i][k].from.x).toBeCloseTo(280 + 120 - piece.from.x, 9);
+          expect(right[i][k].control.x).toBeCloseTo(280 + 120 - piece.control.x, 9);
+          expect(right[i][k].to.x).toBeCloseTo(280 + 120 - piece.to.x, 9);
+          expect(right[i][k].to.y).toBeCloseTo(piece.to.y, 9);
+        });
+      });
+    }
   });
 });
 

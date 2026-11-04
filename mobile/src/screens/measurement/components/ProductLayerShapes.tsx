@@ -206,7 +206,7 @@ function GuneslikShape({ placement }: { placement: LayerPlacement }) {
 
 /**
  * Fon: üst kenar tam panel genişliği, dış kenar düz, iç kenar Bézier ile içe
- * (alt genişlik = üst × `FON_BOTTOM_WIDTH_RATIO`). Tarama bu yola KIRPILIR:
+ * (düz iner; toplama açıkken bağa daralıp altta genişler, `fonOutline`). Tarama bu yola KIRPILIR:
  * şeritler panelin dikdörtgeninde üretilir, `Group clip` dışına taşanı keser.
  */
 function FonShape({ placement, body }: { placement: LayerPlacement; body: BodyRect }) {
@@ -214,14 +214,14 @@ function FonShape({ placement, body }: { placement: LayerPlacement; body: BodyRe
   const path = Skia.Path.Make();
   path.moveTo(outline.topOuter.x, outline.topOuter.y);
   path.lineTo(outline.topInner.x, outline.topInner.y);
-  path.quadTo(outline.control.x, outline.control.y, outline.bottomInner.x, outline.bottomInner.y);
+  for (const piece of outline.inner) path.quadTo(piece.control.x, piece.control.y, piece.to.x, piece.to.y);
   path.lineTo(outline.bottomOuter.x, outline.bottomOuter.y);
   path.close();
 
   const folds = fonFoldLines(placement).map((fold) => {
     const foldPath = Skia.Path.Make();
-    foldPath.moveTo(fold.from.x, fold.from.y);
-    foldPath.quadTo(fold.control.x, fold.control.y, fold.to.x, fold.to.y);
+    foldPath.moveTo(fold[0].from.x, fold[0].from.y);
+    for (const piece of fold) foldPath.quadTo(piece.control.x, piece.control.y, piece.to.x, piece.to.y);
     return foldPath;
   });
 

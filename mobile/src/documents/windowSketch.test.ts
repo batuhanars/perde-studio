@@ -537,6 +537,44 @@ describe('PDF çizimi katman detayları (Teslim Revize M)', () => {
     expect(group).toContain('clip-path="url(#clip-fon-');
   });
 
+  it('fon yolu iç kenarın parça sayısı kadar eğri: toplama kapalı 1 (düz), açık 2 (bağlı); kıvrımlar da parça başına', () => {
+    const fonSvg = (gather: boolean) =>
+      (sketchWith([detailLayer('fon', null, { side: 'left', options: { color: null, gather, border: null, fringe: null, pompom: null } })]).split('data-layer="fon"')[1] ?? '');
+    const paths = (group: string) => [...group.matchAll(/<path d="([^"]+)"/g)].map((match) => match[1]);
+    const [flatOutline, flatFolds] = paths(fonSvg(false));
+    const [tiedOutline, tiedFolds] = paths(fonSvg(true));
+    expect(flatOutline.match(/Q/g)).toHaveLength(1);
+    expect(tiedOutline.match(/Q/g)).toHaveLength(2);
+    const foldCount = flatFolds.match(/M/g)!.length;
+    expect(flatFolds.match(/Q/g)).toHaveLength(foldCount);
+    expect(tiedFolds.match(/M/g)).toHaveLength(foldCount);
+    expect(tiedFolds.match(/Q/g)).toHaveLength(2 * foldCount);
+  });
+
+  it('PDF: cam kutusunun alt çizgisi tül etiketinin içinden geçmez (jaluzi + tül, farklı kutu boyları) (Revize AA/9)', () => {
+    for (const height of [100, 150, 200, 230, null]) {
+      const svg = windowSketchSvg(
+        sketch({
+          leftHeightCm: 255,
+          rightHeightCm: 258,
+          layers: [detailLayer('jaluzi', 'b', { height, chainSide: 'right' }), { ...layer('stor', null), id: 'tul-1', type: 'tul', name: 'Tül' }],
+        })
+      );
+      const glass = svg.match(/<rect data-kind="glass" x="[^"]+" y="([^"]+)" width="[^"]+" height="([^"]+)"/)!;
+      const glassBottom = Number(glass[1]) + Number(glass[2]);
+      const label = svg.match(/<text data-label="tul"[^>]*y="([^"]+)"/)!;
+      const baseline = Number(label[1]);
+      // Yazı: taban çizgisinin üstünde büyük harf boyu (~0,72 × 12 dp), altında küçük pay.
+      expect(glassBottom < baseline - 9 * 0.55 || glassBottom > baseline + 3 * 0.55).toBe(true);
+    }
+  });
+
+  it('PDF: etiketle çakışmayan durumda cam kutusu bugünkü boyunda (gövde − 24)', () => {
+    const svg = windowSketchSvg(sketch({ layers: [] }));
+    const glass = svg.match(/<rect data-kind="glass" x="[^"]+" y="([^"]+)" width="[^"]+" height="([^"]+)"/)!;
+    expect(Number(glass[2])).toBeCloseTo(120 - 24, 1);
+  });
+
   it('duvar kağıdı noktaları pattern renginde', () => {
     const svg = sketchWith([detailLayer('duvar_kagidi', null)]);
     expect(svg.split('data-layer="duvar_kagidi"')[1]).toContain(`fill="${DOC_COLORS.pattern}"`);

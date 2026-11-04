@@ -8,8 +8,12 @@ import {
   equalSlice,
   fullWidthLabelLayout,
   LABEL_LINE_PITCH_RATIO,
+  FON_TIED_BOTTOM_RATIO,
+  FON_TIED_WAIST_RATIO,
+  fonLabelSpan,
   fonOutline,
   fonPanelWidthRatio,
+  GATHER_HEIGHT_RATIO,
   fonSpanAtY,
   LABEL_TOP_OFFSET,
   LABEL_HEIGHT_DP,
@@ -317,33 +321,77 @@ describe('en dar ekranda satır kutusu (§3g-5/5)', () => {
   });
 });
 
-describe('fonOutline (§3g-2/2)', () => {
+describe('fonOutline (Revize AA)', () => {
   const panel = { x: 0, y: 100, width: 100, height: 200 };
+  const tiedOptions = { color: null, gather: true, border: null, fringe: null, pompom: null };
 
-  it('sol fon: üst kenar tam genişlik, dış kenar düz, alt genişlik = üst × 0,5', () => {
+  it('toplama kapalı sol fon: üst ve alt genişlik eşit, iç kenar tek parça ve düz', () => {
     const outline = fonOutline({ ...panel, side: 'left' });
 
     expect(outline.topOuter).toEqual({ x: 0, y: 100 });
     expect(outline.topInner).toEqual({ x: 100, y: 100 });
     expect(outline.bottomOuter).toEqual({ x: 0, y: 300 }); // dış kenar düz iner
-    expect(outline.bottomInner).toEqual({ x: 50, y: 300 }); // alt genişlik yarı
+    expect(outline.bottomInner).toEqual({ x: 100, y: 300 }); // alt genişlik = üst genişlik
+    expect(outline.inner).toHaveLength(1);
+    expect(outline.inner[0].control).toEqual({ x: 100, y: 200 });
+    for (const y of [100, 150, 200, 250, 300]) expect(fonSpanAtY(outline, y).width).toBeCloseTo(100);
   });
 
-  it('iç kenar Bézier kontrol noktası üst iç köşenin hizasında, panel ortasında', () => {
-    const outline = fonOutline({ ...panel, side: 'left' });
-
-    expect(outline.control).toEqual({ x: 100, y: 200 });
-  });
-
-  it('sağ fon sol fonun aynası (panelin ortasına göre)', () => {
+  it('toplama kapalı sağ fon sol fonun aynası (panelin ortasına göre)', () => {
     const left = fonOutline({ ...panel, side: 'left' });
     const right = fonOutline({ ...panel, side: 'right' });
     const mirrorX = (x: number) => panel.x + (panel.x + panel.width) - x;
 
     expect(right.topOuter).toEqual({ x: mirrorX(left.topOuter.x), y: left.topOuter.y });
     expect(right.bottomInner).toEqual({ x: mirrorX(left.bottomInner.x), y: left.bottomInner.y });
-    expect(right.control).toEqual({ x: mirrorX(left.control.x), y: left.control.y });
+    expect(right.inner[0].control).toEqual({ x: mirrorX(left.inner[0].control.x), y: left.inner[0].control.y });
     expect(right.bottomOuter.x).toBe(100); // dış kenar sağda, düz
+  });
+
+  it('toplama açık: iki parça; bağda üst x 0,34, altta 0,72; kontrol noktaları sözleşmedeki yerde', () => {
+    const outline = fonOutline({ ...panel, side: 'left', options: tiedOptions });
+
+    expect(outline.inner).toHaveLength(2);
+    const [upper, lower] = outline.inner;
+    expect(upper.from).toEqual({ x: 100, y: 100 });
+    expect(upper.control.x).toBeCloseTo(100);
+    expect(upper.control.y).toBeCloseTo(100 + 200 * 0.35);
+    expect(upper.to.x).toBeCloseTo(100 * FON_TIED_WAIST_RATIO);
+    expect(upper.to.y).toBeCloseTo(100 + 200 * GATHER_HEIGHT_RATIO);
+    expect(lower.from).toEqual(upper.to);
+    expect(lower.control.x).toBeCloseTo(upper.to.x); // bağ noktasının dikey altında
+    expect(lower.control.y).toBeCloseTo(100 + 200 * 0.8);
+    expect(lower.to.x).toBeCloseTo(100 * FON_TIED_BOTTOM_RATIO);
+    expect(lower.to.y).toBeCloseTo(300);
+    expect(outline.bottomInner).toEqual(lower.to);
+  });
+
+  it('toplama açık: bağ hizasında genişlik en dar, altta 0,72, dışa taşma yok', () => {
+    const outline = fonOutline({ ...panel, side: 'left', options: tiedOptions });
+    const waistY = 100 + 200 * GATHER_HEIGHT_RATIO;
+    expect(fonSpanAtY(outline, waistY).width).toBeCloseTo(34);
+    expect(fonSpanAtY(outline, 300).width).toBeCloseTo(72);
+    expect(fonSpanAtY(outline, 100).width).toBeCloseTo(100);
+    let narrowest = Infinity;
+    for (let y = 100; y <= 300; y += 2) {
+      const span = fonSpanAtY(outline, y);
+      expect(span.left).toBeGreaterThanOrEqual(0 - 1e-9);
+      expect(span.left + span.width).toBeLessThanOrEqual(100 + 1e-9);
+      narrowest = Math.min(narrowest, span.width);
+    }
+    expect(narrowest).toBeGreaterThanOrEqual(34 - 1e-6);
+    expect(fonSpanAtY(outline, waistY).width).toBeLessThanOrEqual(narrowest + 1e-6);
+  });
+
+  it('toplama açık sağ fon aynalı', () => {
+    const left = fonOutline({ ...panel, side: 'left', options: tiedOptions });
+    const right = fonOutline({ ...panel, side: 'right', options: tiedOptions });
+    const mirrorX = (x: number) => 100 - x;
+    left.inner.forEach((piece, index) => {
+      expect(right.inner[index].to.x).toBeCloseTo(mirrorX(piece.to.x));
+      expect(right.inner[index].control.x).toBeCloseTo(mirrorX(piece.control.x));
+      expect(right.inner[index].to.y).toBeCloseTo(piece.to.y);
+    });
   });
 });
 
@@ -464,21 +512,18 @@ describe('productLayerPlacements — mekanik cama bağlı (§3i-E2)', () => {
 describe('fon etiketi yerleşimi (§3i-E3/3)', () => {
   const edge = (outline: ReturnType<typeof fonOutline>) => outline;
 
-  it('fonSpanAtY: üstte tam genişlik, altta üst × 0,5, arada tekdüze incelir', () => {
-    const outline = edge(fonOutline({ x: 0, y: 100, width: 100, height: 200, side: 'left' }));
-    expect(fonSpanAtY(outline, 100).width).toBeCloseTo(100);
-    expect(fonSpanAtY(outline, 300).width).toBeCloseTo(50);
-    let previous = Infinity;
-    for (let y = 100; y <= 300; y += 10) {
-      const { width } = fonSpanAtY(outline, y);
-      expect(width).toBeLessThanOrEqual(previous + 1e-9);
-      previous = width;
-    }
+  it('fonSpanAtY: toplama kapalıyken her hizada tam genişlik; açıkken bağda daralıp altta genişler', () => {
+    const flat = edge(fonOutline({ x: 0, y: 100, width: 100, height: 200, side: 'left' }));
+    for (let y = 100; y <= 300; y += 25) expect(fonSpanAtY(flat, y).width).toBeCloseTo(100);
+    const tied = fonOutline({ x: 0, y: 100, width: 100, height: 200, side: 'left', options: { color: null, gather: true, border: null, fringe: null, pompom: null } });
+    expect(fonSpanAtY(tied, 100).width).toBeCloseTo(100);
+    expect(fonSpanAtY(tied, 224).width).toBeCloseTo(34);
+    expect(fonSpanAtY(tied, 300).width).toBeCloseTo(72);
   });
 
   it('fonSpanAtY: sağ fon aynalı, aralık gövdenin sağ kenarında biter', () => {
-    const outline = fonOutline({ x: 300, y: 100, width: 100, height: 200, side: 'right' });
-    const span = fonSpanAtY(outline, 200);
+    const outline = fonOutline({ x: 300, y: 100, width: 100, height: 200, side: 'right', options: { color: null, gather: true, border: null, fringe: null, pompom: null } });
+    const span = fonSpanAtY(outline, 224);
     expect(span.left + span.width).toBeCloseTo(400);
     expect(span.left).toBeGreaterThan(300);
   });
@@ -488,13 +533,37 @@ describe('fon etiketi yerleşimi (§3i-E3/3)', () => {
     const span = fonSpanAtY(fonOutline(fonPlacement), fonPlacement.labelTop + LABEL_HEIGHT_DP);
     expect(fonPlacement.labelX).toBeCloseTo(span.left);
     expect(fonPlacement.labelWidth).toBeCloseTo(span.width);
-    // Üst genişlikten dar: fon aşağıda inceldi.
-    expect(fonPlacement.labelWidth).toBeLessThan(fonPlacement.width);
+    // Toplama kapalı fon düz iner: etiket hizasında tam genişlik.
+    expect(fonPlacement.labelWidth).toBeCloseTo(fonPlacement.width);
+  });
+
+  it('bağlı fonda etiket alanı gerçek şekilden (options geçer): düz fondan dar olabilir, fonun içinde kalır', () => {
+    const tied: FonLayer = { ...fon('f', 'left', 100), options: { color: null, gather: true, border: null, fringe: null, pompom: null } };
+    const [placement] = productLayerPlacements([TUL, tied], SEGMENTS, RANGES, BODY, 200).filter((p) => p.type === 'fon');
+    const outline = fonOutline(placement);
+    const span = fonLabelSpan(placement, placement.labelTop);
+    expect(placement.labelX).toBeCloseTo(span.left);
+    expect(placement.labelWidth).toBeCloseTo(span.width);
+    expect(placement.labelX).toBeGreaterThanOrEqual(outline.topOuter.x - 1e-9);
+    expect(placement.labelX + placement.labelWidth).toBeLessThanOrEqual(outline.topInner.x + 1e-9);
+  });
+
+  it('fon etiketi gövde altından taşmaz: taşacaksa gizlenir (tül yokken dar şerit)', () => {
+    const ownedFon: FonLayer = fon('f', 'left', 100);
+    const jaluzi = { ...mechanical('j', 'jaluzi'), height: 200 };
+    const win = { leftHeight: 200, rightHeight: 200 };
+    for (const layers of [[jaluzi, ownedFon], [TUL, jaluzi, ownedFon], [ownedFon]]) {
+      const placement = productLayerPlacements(layers, SEGMENTS, RANGES, BODY, 200, win).find((p) => p.type === 'fon')!;
+      if (placement.labelHidden !== true) expect(placement.labelTop + LABEL_HEIGHT_DP).toBeLessThanOrEqual(BODY.bottom + 1e-9);
+    }
+    // Tülsüz, ölçülü jaluzi kutusu gövde altına 8 dp kalana kadar iner: etiket sığmaz.
+    const noTul = productLayerPlacements([jaluzi, ownedFon], SEGMENTS, RANGES, BODY, 200, win).find((p) => p.type === 'fon')!;
+    expect(noTul.labelHidden).toBe(true);
   });
 
   it('sağ fon etiketi fonun içinde (sağ kenara yaslı)', () => {
     const [fonPlacement] = productLayerPlacements([fon('f', 'right', 100)], SEGMENTS, RANGES, BODY, 200);
-    expect(fonPlacement.labelX).toBeGreaterThan(fonPlacement.x);
+    expect(fonPlacement.labelX).toBeGreaterThanOrEqual(fonPlacement.x);
     expect(fonPlacement.labelX + fonPlacement.labelWidth).toBeCloseTo(fonPlacement.x + fonPlacement.width);
   });
 

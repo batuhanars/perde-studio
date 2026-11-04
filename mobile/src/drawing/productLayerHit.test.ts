@@ -57,19 +57,33 @@ describe('layersAtPoint (Teslim J7)', () => {
     expect(layersAtPoint(placements, { x: 10, y: 110 })).toEqual([rustik.id, fon.id, tul.id, guneslik.id]);
 
     const storPlacement = placements.find((p) => p.id === stor.id)!;
-    const center = { x: storPlacement.x + storPlacement.width / 2, y: storPlacement.y + storPlacement.height / 2 };
+    // Fon artık alanı doldurur (düz iner, x 0-100): stor kutusunun fonun dışında kalan sağ ucundan bakılır.
+    const center = { x: storPlacement.x + storPlacement.width - 2, y: storPlacement.y + storPlacement.height / 2 };
     const ids = layersAtPoint(placements, center);
     expect(ids[0]).toBe(stor.id);
     expect(ids.slice(-2)).toEqual([tul.id, guneslik.id]);
   });
 
-  it('fon yalnız gerçek kıvrımının içinde: aşağıda iç kenar daraldığı için dışı isabet vermez', () => {
+  it('fon toplama kapalıyken alanı doldurur: altta da genişliğinin tamamı isabet verir', () => {
     const tul = createTul();
     const fon = createFon('left');
     const placements = place([tul, fon]);
-    // Fon genişliği 100 (oran 0,25); alt genişlik yarıya iner. Üstte (90,110) içeride, altta (90,295) dışarıda.
+    // Fon genişliği 100 (oran 0,25); düz iner.
     expect(layersAtPoint(placements, { x: 90, y: 110 })).toEqual([fon.id, tul.id]);
+    expect(layersAtPoint(placements, { x: 90, y: 295 })).toEqual([fon.id, tul.id]);
+  });
+
+  it('bağlı fon yalnız gerçek şeklinin içinde: bağın boş tarafına dokunma fonu seçmez, fonun üstü seçer', () => {
+    const tul = createTul();
+    const plain = createFon('left');
+    const fon = { ...plain, options: { ...plain.options, gather: true } };
+    const placements = place([tul, fon]);
+    // Fon genişliği 100: bağ hizası y = 100 + 200 × 0,62 = 224 genişlik 34; alt genişlik 72.
+    expect(layersAtPoint(placements, { x: 90, y: 110 })).toEqual([fon.id, tul.id]);
+    expect(layersAtPoint(placements, { x: 20, y: 224 })).toEqual([fon.id, tul.id]);
+    expect(layersAtPoint(placements, { x: 90, y: 224 })).toEqual([tul.id]);
     expect(layersAtPoint(placements, { x: 90, y: 295 })).toEqual([tul.id]);
+    expect(layersAtPoint(placements, { x: 60, y: 295 })).toEqual([fon.id, tul.id]);
   });
 
   it('sağ fon aynalanır', () => {

@@ -1,6 +1,8 @@
 import type { DikeyStorOptions, DriveOptions, FonOptions, JaluziOptions, PliseOptions, StorOptions, TulOptions } from '../domain/productOptions';
 import { BOX_STROKE_DP, EDGE_STROKE_DP, TUL_LINE_SPACING_DP, verticalPatternLines } from './patternGeometry';
-import { type BodyRect, fonEdge, fonOutline, fonSpanAtY, type LayerPlacement, type Point } from './productLayerGeometry';
+import { type BodyRect, fonEdge, fonOutline, fonSpanAtY, GATHER_HEIGHT_RATIO, type LayerPlacement, type Point } from './productLayerGeometry';
+
+export { GATHER_HEIGHT_RATIO };
 
 /**
  * Katman detaylarının ortak çizim tarifi (Teslim Revize M1). Saf: RN ve Skia import etmez.
@@ -313,8 +315,7 @@ export const POMPOM_RADIUS_DP = 2.5;
 /** Bordür: kenardan içe 5 dp kaydırılmış, 5 dp kalın polyline. */
 export const BORDER_OFFSET_DP = 5;
 export const BORDER_WIDTH_DP = 5;
-/** Toplama: yüksekliğin %62'sinde elips, `ry` 4 dp, 2 dp çizgi. Tülde panelin kenarından ve `rx` genişliğin %10'u. */
-export const GATHER_HEIGHT_RATIO = 0.62;
+/** Toplama: yüksekliğin %62'sinde (`GATHER_HEIGHT_RATIO`, geometri dosyasında) elips, `ry` 4 dp, 2 dp çizgi. Tülde panelin kenarından ve `rx` genişliğin %10'u. */
 export const GATHER_RY_DP = 4;
 export const GATHER_STROKE_DP = 2;
 export const TUL_GATHER_WIDTH_RATIO = 0.1;

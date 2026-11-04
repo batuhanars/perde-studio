@@ -171,9 +171,11 @@ describe('yerleşim: kök, kaydırma, kırpma, isabet (M6/4, 5, 10)', () => {
   });
 
   it('isabet: orta ve kaydırılmış fonda fonOutline üzerinden çalışır', () => {
-    const list = [fon('l1', 'left', null), fon('l2', 'left', null), fon('mr', 'right', 'c')];
+    const tiedMr = fon('mr', 'right', 'c');
+    if (tiedMr.type === 'fon') tiedMr.options = { ...tiedMr.options, gather: true };
+    const list = [fon('l1', 'left', null), fon('l2', 'left', null), tiedMr];
     const placements = place(list);
-    // mr: x 100..200, sağ fon sol fonun aynası: dış kenar sağda (x=200), iç kenar yukarıda 100, aşağıda 150.
+    // mr (toplama açık): x 100..200, sağ fon sol fonun aynası: dış kenar sağda (x=200), iç kenar yukarıda 100, bağda 166, altta 128.
     expect(layersAtPoint(placements, { x: 190, y: 50 })).toContain('mr');
     expect(layersAtPoint(placements, { x: 105, y: 20 })).toContain('mr');
     expect(layersAtPoint(placements, { x: 105, y: 190 })).not.toContain('mr'); // aşağıda iç kenar daraldı

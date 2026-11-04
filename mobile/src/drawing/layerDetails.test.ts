@@ -18,7 +18,7 @@ import {
   ZEBRA_BAND_COUNT,
 } from './layerDetails';
 import { CHAIN_INSET_DP, chainShape } from './patternGeometry';
-import { type BodyRect, fonEdge, fonOutline, fonSpanAtY, type LayerPlacement, pairPartBox, productLayerPlacements } from './productLayerGeometry';
+import { type BodyRect, fonEdge, fonOutline, fonSpanAtY, GATHER_HEIGHT_RATIO, type LayerPlacement, pairPartBox, productLayerPlacements } from './productLayerGeometry';
 
 const BODY: BodyRect = { left: 0, top: 0, right: 400, bottom: 200 };
 
@@ -402,7 +402,7 @@ describe('M5: fon kenarı, rengi, süsler, toplama', () => {
   const fonPlacement = (side: 'left' | 'right', options: FonOptions, rect = { x: side === 'left' ? 0 : 300, y: 0, width: 100, height: 200 }) =>
     box('fon', { shape: 'panel', side, options }, rect);
 
-  it('fonEdge: sol fonda sol kenar düz ve normali sola; sağ kenar Bézier, normali sağa ve aşağı eğik', () => {
+  it('fonEdge: toplama kapalı sol fonda iki kenar da düz; normaller dışa (sol -1, sağ +1)', () => {
     const outline = fonOutline({ x: 0, y: 0, width: 100, height: 200, side: 'left' });
     const left = fonEdge(outline, 'left', 10);
     expect(left.points).toHaveLength(11);
@@ -411,22 +411,41 @@ describe('M5: fon kenarı, rengi, süsler, toplama', () => {
     expect(left.normals.every((n) => n.x === -1 && n.y === 0)).toBe(true);
     const right = fonEdge(outline, 'right', 10);
     expect(right.points[0]).toEqual({ x: 100, y: 0 });
-    expect(right.points[10].x).toBeCloseTo(50, 6);
-    expect(right.normals[0]).toEqual({ x: 1, y: 0 });
-    expect(right.normals[10].x).toBeCloseTo(200 / Math.hypot(100, 200), 6);
-    expect(right.normals[10].y).toBeGreaterThan(0);
-    for (const n of right.normals) expect(Math.hypot(n.x, n.y)).toBeCloseTo(1, 6);
+    expect(right.points[10].x).toBeCloseTo(100, 6);
+    expect(right.points[10].y).toBeCloseTo(200, 6);
+    expect(right.normals.every((n) => Math.abs(n.x - 1) < 1e-9 && Math.abs(n.y) < 1e-9)).toBe(true);
   });
 
-  it('fonEdge: sağ fon aynalıdır, sağ kenar düz ve normali sağa; sol kenar Bézier ve normali sola', () => {
+  it('fonEdge: sağ fon aynalıdır, sağ kenar düz ve normali sağa; sol kenar (toplama kapalı) düz ve normali sola', () => {
     const outline = fonOutline({ x: 300, y: 0, width: 100, height: 200, side: 'right' });
     const right = fonEdge(outline, 'right', 10);
     expect(right.points.every((p) => p.x === 400)).toBe(true);
     expect(right.normals.every((n) => n.x === 1 && n.y === 0)).toBe(true);
     const left = fonEdge(outline, 'left', 10);
     expect(left.points[0].x).toBe(300);
-    expect(left.points[10].x).toBeCloseTo(350, 6);
+    expect(left.points[10].x).toBeCloseTo(300, 6);
     expect(left.normals.every((n) => n.x < 0)).toBe(true);
+  });
+
+  it('fonEdge (bağlı): iç kenar iki parça, bağ noktası bir kez ve süreklilik; normaller dışa; boy ve y tekdüze', () => {
+    const outline = fonOutline({ x: 0, y: 0, width: 100, height: 200, side: 'left', options: trims({ gather: true }) });
+    const edge = fonEdge(outline, 'right', 10);
+    expect(edge.points).toHaveLength(21); // 2 parça × 10 aralık + 1, bağ noktası tek
+    expect(edge.normals).toHaveLength(21);
+    expect(edge.points[10].x).toBeCloseTo(34, 6); // bağ
+    expect(edge.points[10].y).toBeCloseTo(200 * GATHER_HEIGHT_RATIO, 6);
+    expect(edge.points[20].x).toBeCloseTo(72, 6);
+    for (let i = 1; i < edge.points.length; i += 1) {
+      expect(edge.points[i].y).toBeGreaterThanOrEqual(edge.points[i - 1].y - 1e-9);
+      // Parça sınırında sıçrama yok: komşu noktalar yakın.
+      expect(Math.hypot(edge.points[i].x - edge.points[i - 1].x, edge.points[i].y - edge.points[i - 1].y)).toBeLessThan(40);
+    }
+    for (const n of edge.normals) {
+      expect(Math.hypot(n.x, n.y)).toBeCloseTo(1, 6);
+      expect(n.x).toBeGreaterThan(0); // sağ kenarda dışa = sağa
+    }
+    // Üst parça içe daralırken normal aşağı da bakar, alt parça genişlerken yukarı değil.
+    expect(edge.normals[5].y).toBeGreaterThan(0);
   });
 
   it('renk: seçilmişse dolgu o hex, boşsa null (çizici bugünkü rengi kullanır); fon dışında hep null', () => {
@@ -479,11 +498,21 @@ describe('M5: fon kenarı, rengi, süsler, toplama', () => {
     expect(rightBorder.op === 'polyline' && rightBorder.points.every((p) => p.x === 395)).toBe(true);
   });
 
-  it('süs ekrandaki sol/sağ kenara göre: sağ fonun sol kenarı Bézier', () => {
+  it('süs ekrandaki sol/sağ kenara göre: sağ fonun sol kenarı iç kenardır, toplama kapalıyken düz (dikey)', () => {
     const ops = layerDetailOps(fonPlacement('right', trims({ border: 'left' })), BODY);
     const border = ops[0];
-    expect(border.op === 'polyline' && border.points[0].x).toBeCloseTo(305, 6); // üst iç köşe 300 + 5 içeri
-    expect(border.op === 'polyline' && border.points[border.points.length - 1].x).toBeGreaterThan(340); // alt uç 350'ye yakın
+    expect(border.op === 'polyline' && border.points.every((p) => Math.abs(p.x - 305) < 1e-6)).toBe(true); // iç kenar 300 + 5 içeri
+  });
+
+  it('süs bağlı fonda iç kenarı izler: bordür bağda daralır, altta genişler', () => {
+    const ops = layerDetailOps(fonPlacement('right', trims({ border: 'left', gather: true })), BODY);
+    const border = ops[0];
+    if (border.op !== 'polyline') throw new Error('polyline bekleniyordu');
+    const xs = border.points.map((p) => p.x);
+    expect(border.points[0].x).toBeCloseTo(305, 6);
+    expect(Math.max(...xs)).toBeGreaterThan(355); // bağda iç kenar 400 − 34 = 366'ya yaklaşır
+    expect(border.points[border.points.length - 1].x).toBeGreaterThan(325); // alt iç kenar 400 − 72 = 328
+    expect(border.points[border.points.length - 1].x).toBeLessThan(345);
   });
 
   it('toplama (fon): yüksekliğin %62sinde, fonSpanAtY genişliğinde panel ortasında elips, ry 4, 2 dp frame', () => {

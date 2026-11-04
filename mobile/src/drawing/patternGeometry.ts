@@ -1,5 +1,5 @@
 import { OUTLINE_STROKE } from '../theme/windowWidth';
-import { type BodyRect, fonOutline, type LayerPlacement, type Point } from './productLayerGeometry';
+import { type BodyRect, fonOutline, type LayerPlacement, type Point, type QuadPiece } from './productLayerGeometry';
 
 /**
  * Katman desenleri, zincir ve "dahil değil" sabitleri + saf koordinat
@@ -76,31 +76,37 @@ export function verticalPatternLines(rect: { x: number; y: number; width: number
 }
 
 /** İkinci derece Bézier parçası. */
-export interface QuadCurve {
-  from: Point;
-  control: Point;
-  to: Point;
-}
+export type QuadCurve = QuadPiece;
+
+/** Bir kıvrım çizgisi: iç kenarın her parçasına karşılık gelen eğrilerin üst üste dizilmiş zinciri (üstten alta, uçlar birleşik). */
+export type FonFold = QuadCurve[];
 
 const mix = (a: Point, b: Point, t: number): Point => ({ x: a.x + (b.x - a.x) * t, y: a.y + (b.y - a.y) * t });
 
 /**
- * Fon kıvrım çizgileri (C-c): `n = max(3, floor(üst genişlik / 12))` çizgi; `i`inci
- * çizgi `t = i / (n + 1)` ile dış kenar üçlüsü (üst, kontrol, alt; dış kenar düz
- * iner) ile iç kenar üçlüsü arasındaki doğrusal karışım. Sağ fon `fonOutline`
- * aynasından gelir, ayrıca aynalama yok.
+ * Fon kıvrım çizgileri (C-c, Revize AA): `n = max(3, floor(üst genişlik / 12))` çizgi; `i`inci çizgi `t = i / (n + 1)`
+ * ile dış kenar ile iç kenar arasındaki doğrusal karışım, iç kenarın HER parçası için ayrı eğri (düz fonda bir,
+ * bağlıda iki; bağ hizasında birleşir). Dış kenar düz iner: her iç parçanın karşılığı, parçanın y aralığında dikey
+ * üçlüdür. Sağ fon `fonOutline` aynasından gelir, ayrıca aynalama yok. `placement.options` toplamayı verir.
  */
-export function fonFoldLines(placement: { x: number; y: number; width: number; height: number; side?: LayerPlacement['side'] }): QuadCurve[] {
+export function fonFoldLines(placement: {
+  x: number;
+  y: number;
+  width: number;
+  height: number;
+  side?: LayerPlacement['side'];
+  options?: LayerPlacement['options'];
+}): FonFold[] {
   const outline = fonOutline(placement);
-  const outerControl: Point = { x: outline.topOuter.x, y: outline.control.y };
+  const outerX = outline.topOuter.x;
   const count = Math.max(FON_FOLD_MIN_COUNT, Math.floor(placement.width / FON_FOLD_SPACING_DP));
   return Array.from({ length: count }, (_, index) => {
     const t = (index + 1) / (count + 1);
-    return {
-      from: mix(outline.topOuter, outline.topInner, t),
-      control: mix(outerControl, outline.control, t),
-      to: mix(outline.bottomOuter, outline.bottomInner, t),
-    };
+    return outline.inner.map((piece): QuadCurve => ({
+      from: mix({ x: outerX, y: piece.from.y }, piece.from, t),
+      control: mix({ x: outerX, y: piece.control.y }, piece.control, t),
+      to: mix({ x: outerX, y: piece.to.y }, piece.to, t),
+    }));
   });
 }
 

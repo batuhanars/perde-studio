@@ -124,44 +124,74 @@ export function fonPanelWidthRatio(fonWidth: Measurement, total: Measurement): n
   return Math.min(fonWidth / total, FON_MAX_WIDTH_RATIO);
 }
 
-/** Fon panelinin alt genişliğinin üst genişliğine oranı (§3g-2/2): PM değeri, tasarımda yok. Kâğıt çizimlerinde fon aşağı doğru inceliyor, yarıya inmesi okunur bir eğim veriyor. */
-export const FON_BOTTOM_WIDTH_RATIO = 0.5;
-
-/** İç kenar Bézier'inin kontrol noktasının yüksekliği (panel yüksekliği oranı): kenar önce dik iner, sonra içe döner. */
-const FON_CURVE_CONTROL_HEIGHT_RATIO = 0.5;
+/**
+ * Toplama (bağ) hizası: fon yüksekliğinin bu oranında (Revize AA). Bağlı fonda iç kenarın en dar noktası ve
+ * toplama elipsi bu hizadadır; `layerDetails` aynı sabiti okur.
+ */
+export const GATHER_HEIGHT_RATIO = 0.62;
+/** Bağlı fonda bağ hizasındaki genişliğin fon üst genişliğine oranı (Revize AA, PM değeri: kâğıttaki bağlı fon). */
+export const FON_TIED_WAIST_RATIO = 0.34;
+/** Bağlı fonda alt kenardaki genişliğin fon üst genişliğine oranı (Revize AA, PM değeri: bağdan sonra genişler). */
+export const FON_TIED_BOTTOM_RATIO = 0.72;
+/** Üst iç eğrinin kontrol noktası, üst iç köşenin dikey altında: fon yüksekliğinin bu oranında (kenar önce dik iner). */
+const FON_TIED_UPPER_CONTROL_RATIO = 0.35;
+/** Alt iç eğrinin kontrol noktası, bağ noktasının dikey altında: fon yüksekliğinin bu oranında. */
+const FON_TIED_LOWER_CONTROL_RATIO = 0.8;
 
 export interface Point {
   x: number;
   y: number;
 }
 
+/** İkinci derece Bézier parçası. */
+export interface QuadPiece {
+  from: Point;
+  control: Point;
+  to: Point;
+}
+
 /**
- * Fon panelinin yolu (§3g-2/2): üst kenar tam panel genişliği, DIŞ kenar
- * (pencere kenarı tarafı) düz iner, İÇ kenar üst iç köşeden alt uca ikinci
- * derece Bézier ile içe çekilir; alt genişlik = üst × `FON_BOTTOM_WIDTH_RATIO`.
- * Sağ fon sol fonun aynasıdır.
+ * Fon panelinin yolu (Revize AA): üst kenar tam panel genişliği, DIŞ kenar (pencere kenarı tarafı) düz iner.
+ * İÇ kenar `inner` quadratic parça listesidir (üstten alta): toplama kapalıyken tek parça, düz iner (alt genişlik =
+ * üst genişlik); toplama açıkken iki parça, üstten bağa daralır, bağdan alta genişler. Sağ fon sol fonun aynasıdır.
+ * Fonun bütün tüketicileri (çizim, süs, kıvrım, etiket, dokunma) iç kenarı yalnız bu listeden okur.
  *
- * Yol: `topOuter → topInner → (control) bottomInner → bottomOuter → kapat`.
+ * Yol: `topOuter -> topInner -> inner[...] -> bottomOuter -> kapat`.
  */
 export interface FonOutline {
   topOuter: Point;
   topInner: Point;
-  control: Point;
   bottomInner: Point;
   bottomOuter: Point;
+  inner: QuadPiece[];
 }
 
-export function fonOutline(placement: { x: number; y: number; width: number; height: number; side?: CurtainSide }): FonOutline {
+export function fonOutline(placement: {
+  x: number;
+  y: number;
+  width: number;
+  height: number;
+  side?: CurtainSide;
+  options?: ProductOptions | null;
+}): FonOutline {
   const { x, y, width, height } = placement;
+  const tied = (placement.options as { gather?: boolean } | null | undefined)?.gather === true;
   // Sol fon için hesapla, sağ fonda x'i panelin ortasına göre aynala.
-  const mirror = (px: number) => (placement.side === 'right' ? 2 * x + width - px : px);
-  return {
-    topOuter: { x: mirror(x), y },
-    topInner: { x: mirror(x + width), y },
-    control: { x: mirror(x + width), y: y + height * FON_CURVE_CONTROL_HEIGHT_RATIO },
-    bottomInner: { x: mirror(x + width * FON_BOTTOM_WIDTH_RATIO), y: y + height },
-    bottomOuter: { x: mirror(x), y: y + height },
-  };
+  const mirror = (px: number, py: number): Point => ({ x: placement.side === 'right' ? 2 * x + width - px : px, y: py });
+  const topInner = mirror(x + width, y);
+  const bottomInner = mirror(tied ? x + width * FON_TIED_BOTTOM_RATIO : x + width, y + height);
+  let inner: QuadPiece[];
+  if (tied) {
+    const waist = mirror(x + width * FON_TIED_WAIST_RATIO, y + height * GATHER_HEIGHT_RATIO);
+    inner = [
+      { from: topInner, control: mirror(x + width, y + height * FON_TIED_UPPER_CONTROL_RATIO), to: waist },
+      { from: waist, control: mirror(x + width * FON_TIED_WAIST_RATIO, y + height * FON_TIED_LOWER_CONTROL_RATIO), to: bottomInner },
+    ];
+  } else {
+    // Düz iniş: kontrol noktası uç noktaların ortasında (doğru parçası).
+    inner = [{ from: topInner, control: mirror(x + width, y + height / 2), to: bottomInner }];
+  }
+  return { topOuter: mirror(x, y), topInner, bottomInner, bottomOuter: mirror(x, y + height), inner };
 }
 
 /**
@@ -196,7 +226,7 @@ export function rustikLine(
 }
 
 /** İkinci derece Bézier'in `t`deki noktası. */
-function quadPoint(p0: Point, p1: Point, p2: Point, t: number): Point {
+export function quadPoint(p0: Point, p1: Point, p2: Point, t: number): Point {
   const u = 1 - t;
   return {
     x: u * u * p0.x + 2 * u * t * p1.x + t * t * p2.x,
@@ -205,29 +235,30 @@ function quadPoint(p0: Point, p1: Point, p2: Point, t: number): Point {
 }
 
 /**
- * Fonun `y` hizasındaki yatay aralığı (§3i-E3/3), fon yolunun kendi geometrisinden:
- * dış kenar dik iner, iç kenar `outline`ın Bézier'i. İç kenarın `y`deki x'i
- * ikili aramayla bulunur (Bézier `y`de tekdüze, kontrol noktası üst iç köşenin
- * altında). `y` panelin dışındaysa en yakın uca kıstırılır.
+ * Fonun `y` hizasındaki yatay aralığı (§3i-E3/3), fon yolunun kendi geometrisinden: dış kenar dik iner, iç kenar
+ * `outline.inner` parçalarından `y`yi içeren parça. Her parça `y`de tekdüzedir (kontrol noktaları uçların dikey
+ * aralığında), iç kenarın `y`deki x'i ikili aramayla bulunur. `y` panelin dışındaysa en yakın uca kıstırılır.
  */
 export function fonSpanAtY(outline: FonOutline, y: number): { left: number; width: number } {
-  const { topInner, control, bottomInner, topOuter } = outline;
-  const clamped = Math.min(Math.max(y, topInner.y), bottomInner.y);
+  const { inner, topOuter } = outline;
+  const clamped = Math.min(Math.max(y, inner[0].from.y), inner[inner.length - 1].to.y);
+  const piece = inner.find((candidate) => clamped <= candidate.to.y) ?? inner[inner.length - 1];
   let lo = 0;
   let hi = 1;
   for (let step = 0; step < 40; step += 1) {
     const mid = (lo + hi) / 2;
-    if (quadPoint(topInner, control, bottomInner, mid).y < clamped) lo = mid;
+    if (quadPoint(piece.from, piece.control, piece.to, mid).y < clamped) lo = mid;
     else hi = mid;
   }
-  const innerX = quadPoint(topInner, control, bottomInner, (lo + hi) / 2).x;
+  const innerX = quadPoint(piece.from, piece.control, piece.to, (lo + hi) / 2).x;
   return { left: Math.min(topOuter.x, innerX), width: Math.abs(innerX - topOuter.x) };
 }
 
 /**
- * Fonun SOL ya da SAĞ (ekrandaki) kenarı (Teslim Revize M5): kenar boyunca `steps + 1` nokta ve her noktada panele göre
- * DIŞA bakan birim normal. Bir kenar düz iner (pencere kenarı tarafı), öteki iç Bézier'dir; hangisinin düz olduğu
- * `outline`dan türer (sol fonda sol kenar düz, sağ fonda sağ kenar düz). Süslerin (saçak, bulyon, bordür) tek geometrisi.
+ * Fonun SOL ya da SAĞ (ekrandaki) kenarı (Teslim Revize M5): kenar boyunca nokta ve her noktada panele göre
+ * DIŞA bakan birim normal. Bir kenar düz iner (pencere kenarı tarafı), öteki iç kenardır (`outline.inner`);
+ * hangisinin düz olduğu `outline`dan türer. İç kenarda her parça `steps` aralığa bölünür; parça sınırındaki
+ * (bağ) nokta bir kez gelir, normali iki parçanın normallerinin ortalamasıdır. Süslerin (saçak, bulyon, bordür) tek geometrisi.
  */
 export interface FonEdge {
   points: Point[];
@@ -248,30 +279,45 @@ export function fonEdge(outline: FonOutline, side: CurtainSide, steps = 24): Fon
     }
     return { points, normals };
   }
-  const { topInner: p0, control: p1, bottomInner: p2 } = outline;
-  for (let i = 0; i <= count; i += 1) {
-    const t = i / count;
-    points.push(quadPoint(p0, p1, p2, t));
-    const tx = 2 * (1 - t) * (p1.x - p0.x) + 2 * t * (p2.x - p1.x);
-    const ty = 2 * (1 - t) * (p1.y - p0.y) + 2 * t * (p2.y - p1.y);
+  // Teğetin dikmesi; yatay bileşeni `outward` yönünde olacak şekilde seçilir (kenar aşağı doğru iner, ty > 0).
+  const normalAt = (piece: QuadPiece, t: number): Point => {
+    const tx = 2 * (1 - t) * (piece.control.x - piece.from.x) + 2 * t * (piece.to.x - piece.control.x);
+    const ty = 2 * (1 - t) * (piece.control.y - piece.from.y) + 2 * t * (piece.to.y - piece.control.y);
     const length = Math.hypot(tx, ty);
-    // Teğetin dikmesi; yatay bileşeni `outward` yönünde olacak şekilde seçilir (kenar aşağı doğru iner, ty > 0).
-    normals.push(length === 0 ? { x: outward, y: 0 } : { x: (outward * ty) / length, y: (-outward * tx) / length || 0 });
-  }
+    return length === 0 ? { x: outward, y: 0 } : { x: (outward * ty) / length, y: (-outward * tx) / length || 0 };
+  };
+  const pieces = outline.inner;
+  pieces.forEach((piece, pieceIndex) => {
+    for (let i = pieceIndex === 0 ? 0 : 1; i <= count; i += 1) {
+      const t = i / count;
+      points.push(quadPoint(piece.from, piece.control, piece.to, t));
+      let normal = normalAt(piece, t);
+      if ((i === 0 && pieceIndex > 0) || (i === count && pieceIndex < pieces.length - 1)) {
+        // Parça sınırı: iki komşu parçanın normali ortalanır.
+        const other = i === 0 ? normalAt(pieces[pieceIndex - 1], 1) : normalAt(pieces[pieceIndex + 1], 0);
+        const sum = { x: normal.x + other.x, y: normal.y + other.y };
+        const length = Math.hypot(sum.x, sum.y);
+        if (length > 0) normal = { x: sum.x / length, y: sum.y / length };
+      }
+      normals.push(normal);
+    }
+  });
   return { points, normals };
 }
 
 /**
- * Fon etiketinin yatay alanı (§3i-E3/3): etiket `labelTop`tan `LABEL_HEIGHT_DP`
- * aşağı iner; fon aşağı daraldığından en dar hiza etiketin ALT kenarıdır. Hem
- * ortalama hem sığma o hizadaki genişlikle yapılır — etiketin hiçbir satırı
- * fonun dışına taşmaz.
+ * Fon etiketinin yatay alanı (§3i-E3/3): etiket `labelTop`tan `LABEL_HEIGHT_DP` aşağı iner. Etiketin kapladığı
+ * dikey aralıkta fonun en dar hizası esas alınır (düz fonda alt kenar; bağlı fonda bağ bu aralıktaysa bağ), hem
+ * ortalama hem sığma o genişlikle yapılır; etiketin hiçbir satırı fonun dışına taşmaz. `options` toplamayı verir.
  */
 export function fonLabelSpan(
-  placement: { x: number; y: number; width: number; height: number; side?: CurtainSide },
+  placement: { x: number; y: number; width: number; height: number; side?: CurtainSide; options?: ProductOptions | null },
   labelTop: number
 ): { left: number; width: number } {
-  return fonSpanAtY(fonOutline(placement), labelTop + LABEL_HEIGHT_DP);
+  const outline = fonOutline(placement);
+  const labelBottom = labelTop + LABEL_HEIGHT_DP;
+  const ys = [labelTop, labelBottom, ...outline.inner.slice(1).map((piece) => piece.from.y).filter((y) => y > labelTop && y < labelBottom)];
+  return ys.map((y) => fonSpanAtY(outline, y)).reduce((narrowest, span) => (span.width < narrowest.width ? span : narrowest));
 }
 
 /** Şekil etiketindeki bir harfin tahmini genişliği: 12dp büyük harf + harf aralığı ≈ 7,75dp ("JALUZİ" ölçümü), yukarı yuvarlak. */
@@ -747,7 +793,7 @@ export function productLayerPlacements(
       const x = layer.side === 'left' ? root + shift : root - width - shift;
       // "FON" tül şeridinde, tül etiketiyle aynı hizada (§3i-E3/3).
       const labelTop = tulLabelTop(body, rows.length, measuredEnd);
-      const labelSpan = fonLabelSpan({ x, y: body.top, width, height: bodyHeight, side: layer.side }, labelTop);
+      const labelSpan = fonLabelSpan({ x, y: body.top, width, height: bodyHeight, side: layer.side, ...optionsOf(layer) }, labelTop);
       fons.push({
         id: layer.id,
         type: 'fon',
@@ -757,6 +803,8 @@ export function productLayerPlacements(
         ...optionsOf(layer),
         labelTop,
         labelRoom: body.bottom - labelTop,
+        // Etiket satırı gövde altına taşıyorsa (tül yokken kutu altı şeridi dar) gizlenir (Revize AA/7).
+        ...(labelTop + LABEL_HEIGHT_DP > body.bottom + 1e-9 ? { labelHidden: true } : {}),
         labelX: labelSpan.left,
         labelWidth: labelSpan.width,
         x,
