@@ -9,6 +9,7 @@ import { formatMoney } from './pricing';
 import { includedLayers } from './product';
 import { PRODUCT_TYPES } from './productTypes';
 import type { Signature } from './signature';
+import { normalizeNationalId } from './nationalId';
 import { isSignatureValid } from './signature';
 
 /**
@@ -29,6 +30,14 @@ export interface ContractParty {
   /** Yalnız satıcıda (Teslim Revize P1); eski anlık görüntüde yoktur. */
   taxOffice?: string | null;
   taxNumber?: string | null;
+}
+
+/** Ödeme şartları bölümünün başlığı (P2): ekranda ve PDF'te aynı. */
+export const PAYMENT_TERMS_TITLE = 'ÖDEME ŞARTLARI';
+
+/** Alıcı bloğundaki satır (P2): yalnız doluysa; sözleşme ekranı ve sözleşme PDF'i. */
+export function nationalIdLine(nationalId: string | null | undefined): string | null {
+  return nationalId == null || nationalId === '' ? null : `T.C. Kimlik No: ${nationalId}`;
 }
 
 /** Satıcı bloğundaki vergi satırı: `Vergi Dairesi: X · Vergi No: Y`; tek dolu olan da yazılır, ikisi de boşsa `null`. */
@@ -58,6 +67,8 @@ export interface ContractDocument {
   /** Madde metinleri, sıralı. Numara sıradan türer (1., 2., ...). */
   clauses: string[];
   confirmation: string;
+  /** Ödeme şartları (P2): siparişin serbest metni, anlık görüntüye girer. Boş = `null`; eski görüntüde yoktur. */
+  paymentTerms?: string | null;
 }
 
 export interface ContractDocumentInput {
@@ -110,6 +121,7 @@ export function buildContractDocument(input: ContractDocumentInput): ContractDoc
     ],
     clauses: liveClauses(input.clauses).map((clause) => clause.text),
     confirmation: CONTRACT_CONFIRMATION,
+    paymentTerms: order.paymentTerms,
   };
 }
 
@@ -174,8 +186,17 @@ export function signOrderContract(
   signature: Signature,
   at: string,
   snapshot: ContractSnapshot,
+  nationalId?: string | null,
 ): OrderContract | null {
   if (!isSignatureValid(signature)) return null;
+  // T.C. No (P2): yalnız müşteri imzasında yazılır (verilmediyse mevcut değer kalır), satıcı imzası değiştirmez.
+  // Geçersiz uzunluk (1-10 hane) reddedilir.
+  let customerNationalId = current?.customerNationalId ?? null;
+  if (role === 'customer' && nationalId !== undefined) {
+    const normalized = nationalId === null ? null : normalizeNationalId(nationalId);
+    if (normalized === undefined) return null;
+    customerNationalId = normalized;
+  }
   const base: OrderContract = current ?? {
     snapshot,
     customerSignature: null,
@@ -186,7 +207,7 @@ export function signOrderContract(
     reopenedAt: null,
   };
   return role === 'customer'
-    ? { ...base, customerSignature: signature, customerSignedAt: at }
+    ? { ...base, customerSignature: signature, customerSignedAt: at, customerNationalId }
     : { ...base, sellerSignature: signature, sellerSignedAt: at };
 }
 

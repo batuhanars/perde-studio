@@ -1,14 +1,14 @@
 import { View } from 'react-native';
 
 import { AppText } from '../../../components/ui/AppText';
-import { partyTaxLine, signatureLabel, type ContractDocument, type ContractParty, type ContractRole, type OrderContract } from '../../../domain/contract';
+import { nationalIdLine, partyTaxLine, PAYMENT_TERMS_TITLE, signatureLabel, type ContractDocument, type ContractParty, type ContractRole, type OrderContract } from '../../../domain/contract';
 import { SignatureBox } from './SignatureBox';
 
 const SECTION_LABEL = 'font-sans-bold text-[10.5px] tracking-[0.1em] text-text-label';
 
-function PartyBox({ title, party }: { title: string; party: ContractParty }) {
+function PartyBox({ title, party, extraLine = null }: { title: string; party: ContractParty; extraLine?: string | null }) {
   const tax = partyTaxLine(party);
-  const detail = [party.address, party.phone, tax].filter((line): line is string => line !== null);
+  const detail = [party.address, party.phone, tax, extraLine].filter((line): line is string => line !== null);
   return (
     <View className="flex-1 gap-[3px] rounded-lg border border-line-softer px-3 py-2.5">
       <AppText variant="label" className={SECTION_LABEL}>
@@ -54,7 +54,7 @@ export function ContractDocumentView({ document, contract, onSign }: ContractDoc
 
       <View className="flex-row gap-3">
         <PartyBox title="Satıcı" party={document.seller} />
-        <PartyBox title="Alıcı" party={document.buyer} />
+        <PartyBox title="Alıcı" party={document.buyer} extraLine={nationalIdLine(contract?.customerNationalId)} />
       </View>
 
       <View className="gap-1.5">
@@ -103,6 +103,17 @@ export function ContractDocumentView({ document, contract, onSign }: ContractDoc
           </View>
         ))}
       </View>
+
+      {document.paymentTerms != null && document.paymentTerms.trim() !== '' && (
+        <View className="gap-1 rounded-lg border border-line-softer px-3 py-2.5" accessibilityLabel={PAYMENT_TERMS_TITLE}>
+          <AppText variant="label" className={SECTION_LABEL}>
+            {PAYMENT_TERMS_TITLE}
+          </AppText>
+          <AppText variant="body" className="font-sans-bold text-[16px] leading-[22px] text-text">
+            {document.paymentTerms}
+          </AppText>
+        </View>
+      )}
 
       <View className="gap-[5px]">
         <AppText variant="label" className={SECTION_LABEL}>

@@ -15,6 +15,8 @@ import {
 } from '../../domain/contract';
 import type { Order } from '../../domain/order';
 import type { Signature } from '../../domain/signature';
+import { hasAnySignature } from '../../domain/contract';
+import { normalizeOptionalText } from '../../lib/text';
 import { useCatalogStore } from '../../store/catalogStore';
 import { useCustomerStore } from '../../store/customerStore';
 import { useMeasurementStore } from '../../store/measurementStore';
@@ -46,14 +48,21 @@ export function ContractScreen({ order }: { order: Order }) {
     (state) => state.customers.find((candidate) => candidate.id === order.customerId) ?? null,
   );
   const signContract = useMeasurementStore((state) => state.signContract);
+  const setOrderPaymentTerms = useMeasurementStore((state) => state.setOrderPaymentTerms);
 
   const [signing, setSigning] = useState<ContractRole | null>(null);
+  // Ödeme şartları taslağı (P2): yazarken yalnız burada durur ve belge önizlemesine girer; depoya odak
+  // kaybında ve imza açılmadan önce yazılır (her tuşta kalıcı yazım yok). İlk imzadan sonra salt okunur.
+  const [termsDraft, setTermsDraft] = useState(order.paymentTerms ?? '');
+  const termsLocked = hasAnySignature(order.contract);
   const [exporting, setExporting] = useState<ContractExportAction | null>(null);
   const { busy, run: runExport } = useExportRunner();
 
   const document = useMemo(
-    () => order.contract?.snapshot.document ?? buildContractDocument({ order, customer, shop, clauses }),
-    [order, customer, shop, clauses],
+    () =>
+      order.contract?.snapshot.document ??
+      buildContractDocument({ order: { ...order, paymentTerms: normalizeOptionalText(termsDraft) }, customer, shop, clauses }),
+    [order, customer, shop, clauses, termsDraft],
   );
   const stacked = screenWidth < SUMMARY_STACK_BELOW;
   const panelWidth = clampWidth(screenWidth, LAYOUT.contractPanel);
@@ -65,11 +74,21 @@ export function ContractScreen({ order }: { order: Order }) {
     else router.replace(`/orders/${order.id}/summary`);
   }
 
-  function handleConfirm(signature: Signature) {
+  function commitTerms() {
+    if (!termsLocked) setOrderPaymentTerms(order.id, termsDraft);
+  }
+
+  function openSigning(role: ContractRole) {
+    commitTerms(); // imza anındaki görüntü taslağı da içersin
+    setSigning(role);
+  }
+
+  function handleConfirm(signature: Signature, nationalId: string | null) {
     if (signing === null) return;
     // Görüntü yalnız ilk imzada alınır; sonraki imzalarda store mevcut görüntüyü korur.
-    const snapshot = order.contract?.snapshot ?? buildContractSnapshot({ order, customer, shop, clauses, fabrics, pleatTypes });
-    signContract(order.id, signing, signature, snapshot, new Date().toISOString());
+    const snapshot = order.contract?.snapshot ??
+      buildContractSnapshot({ order: { ...order, paymentTerms: normalizeOptionalText(termsDraft) }, customer, shop, clauses, fabrics, pleatTypes });
+    signContract(order.id, signing, signature, snapshot, new Date().toISOString(), signing === 'customer' ? nationalId : undefined);
     setSigning(null);
   }
 
@@ -85,9 +104,16 @@ export function ContractScreen({ order }: { order: Order }) {
     setExporting(null);
   }
 
-  const documentView = <ContractDocumentView document={document} contract={order.contract} onSign={setSigning} />;
+  const documentView = <ContractDocumentView document={document} contract={order.contract} onSign={openSigning} />;
   const panel = (
-    <ContractPanel contract={order.contract} onSign={setSigning} exporting={exporting} busy={busy} onExport={(action) => void handleExport(action)} />
+    <ContractPanel
+      contract={order.contract}
+      paymentTerms={termsLocked ? (order.paymentTerms ?? '') : termsDraft}
+      paymentTermsLocked={termsLocked}
+      onPaymentTermsChange={setTermsDraft}
+      onPaymentTermsBlur={commitTerms}
+      onSign={openSigning}
+      exporting={exporting} busy={busy} onExport={(action) => void handleExport(action)} />
   );
 
   return (
@@ -113,6 +139,7 @@ export function ContractScreen({ order }: { order: Order }) {
       <SignaturePad
         visible={signing !== null}
         title={signing === 'seller' ? 'Satıcı İmzası' : 'Müşteri İmzası'}
+        nationalId={signing === 'customer' ? (order.contract?.customerNationalId ?? '') : undefined}
         subtitle={signaturePadSubtitle({
           name: signing === 'seller' ? document.seller.name : document.buyer.name,
           orderNumber: order.number,

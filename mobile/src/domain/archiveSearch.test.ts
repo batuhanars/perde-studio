@@ -119,6 +119,24 @@ describe('eşleşme (A-a)', () => {
   });
 });
 
+describe('T.C. Kimlik No ve ödeme şartları aranmaz (Teslim Revize P2)', () => {
+  it('sözleşme kaydındaki TC ve siparişin ödeme şartları arama dizininde yok', () => {
+    const contract = {
+      snapshot: {} as never,
+      customerSignature: null,
+      customerSignedAt: null,
+      sellerSignature: null,
+      sellerSignedAt: null,
+      customerNationalId: '12345678901',
+      reopenedAt: null,
+    };
+    const o = order('a', 'c', 7, NOW, [room('r1', 'Salon', [layer('l1', 'tul')])], { contract, paymentTerms: 'üç taksit' });
+    expect(matchOrderLevel(o, '12345678901', fabricLabels).matched).toBe(false);
+    expect(matchOrderLevel(o, '123456', fabricLabels).matched).toBe(false);
+    expect(matchOrderLevel(o, 'taksit', fabricLabels).matched).toBe(false);
+  });
+});
+
 describe('tarih aralığı (A-d)', () => {
   it('iki uç dahil, gün karşılaştırması (saat kaymaz)', () => {
     const range = { from: '2026-10-12', to: '2026-10-13' };

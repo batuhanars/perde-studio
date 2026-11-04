@@ -443,6 +443,11 @@ export interface MeasurementStore {
    * Teslim D-g'de kalktı.
    */
   setOrderNote: (orderId: string, text: string) => void;
+  /**
+   * Ödeme şartları (Teslim Revize P2): kırpılır, boş → `null`. Kilit korumasının dışında
+   * (kilitliyken yazılır) ama sözleşmede en az bir imza varsa no-op.
+   */
+  setOrderPaymentTerms: (orderId: string, text: string) => void;
   /** Aksesuar kalemi ekler (sona). Ad kırpılır; boş ad kabul edilmez: `null` döner. Yeni kalemin id'sini döndürür. */
   addOrderItem: (orderId: string, input: OrderItemInput) => string | null;
   /** Kalemi günceller; boş ad ya da bilinmeyen id no-op. */
@@ -462,7 +467,9 @@ export interface MeasurementStore {
    * İmza atar ya da yeniler (Sözleşme + İmza S-f, S-k). Yalnız KİLİTLİ siparişe;
    * kilitsizde ya da geçersiz (çok kısa) imzada no-op, `false`. İlk imzada
    * `snapshot` anlık görüntü olarak saklanır; sonraki imzalarda ve yenilemede
-   * mevcut görüntü kalır, verilen `snapshot` yok sayılır.
+   * mevcut görüntü kalır, verilen `snapshot` yok sayılır. `nationalId` (P2) yalnız
+   * müşteri imzasında yazılır (verilmezse mevcut değer kalır; 1-10 hane reddedilir, `false`);
+   * satıcı imzası değeri değiştirmez.
    */
   signContract: (
     orderId: string,
@@ -470,6 +477,7 @@ export interface MeasurementStore {
     signature: Signature,
     snapshot: ContractSnapshot,
     at: string,
+    nationalId?: string | null,
   ) => boolean;
 }
 

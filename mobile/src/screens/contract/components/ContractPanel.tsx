@@ -1,4 +1,4 @@
-import { Pressable, View } from 'react-native';
+import { Pressable, TextInput, View } from 'react-native';
 
 import { AppText } from '../../../components/ui/AppText';
 import { contractStatus, type ContractRole, type OrderContract } from '../../../domain/contract';
@@ -8,6 +8,11 @@ export type ContractExportAction = 'share' | 'print';
 
 interface ContractPanelProps {
   contract: OrderContract | null;
+  /** Ödeme şartları metni (P2); `paymentTermsLocked` iken (ilk imzadan sonra) salt okunur. */
+  paymentTerms: string;
+  paymentTermsLocked: boolean;
+  onPaymentTermsChange: (text: string) => void;
+  onPaymentTermsBlur: () => void;
   onSign: (role: ContractRole) => void;
   /** Hazırlanan dışa aktarım (`null` = boşta); hazırlanırken iki düğme de kilitlenir. */
   exporting: ContractExportAction | null;
@@ -20,7 +25,17 @@ interface ContractPanelProps {
  * düğmesi "…İmzasını Yenile" olur. İki imza da varken altta "Paylaş" ve "Yazdır"
  * (S-e, S-j); hazırlanırken ikisi de kilitlenir, basılanın metni "Hazırlanıyor…" olur.
  */
-export function ContractPanel({ contract, onSign, exporting, busy, onExport }: ContractPanelProps) {
+export function ContractPanel({
+  contract,
+  paymentTerms,
+  paymentTermsLocked,
+  onPaymentTermsChange,
+  onPaymentTermsBlur,
+  onSign,
+  exporting,
+  busy,
+  onExport,
+}: ContractPanelProps) {
   const status = contractStatus(contract);
   const complete = status.kind === 'complete';
   const customerSigned = contract?.customerSignature != null;
@@ -28,7 +43,26 @@ export function ContractPanel({ contract, onSign, exporting, busy, onExport }: C
 
   return (
     <View className="gap-2.5">
-      <AppText variant="label" className="font-sans-bold text-[12px] tracking-[0.1em] text-text-label">
+      <View className="gap-1.5">
+        <AppText variant="label" className="font-sans-bold text-[12px] tracking-[0.1em] text-text-label">
+          Ödeme Şartları
+        </AppText>
+        <TextInput
+          allowFontScaling={false}
+          value={paymentTerms}
+          onChangeText={onPaymentTermsChange}
+          onBlur={onPaymentTermsBlur}
+          editable={!paymentTermsLocked}
+          multiline
+          autoCapitalize="sentences"
+          placeholder={paymentTermsLocked ? undefined : 'Örn. Kapora peşin, kalan teslimde'}
+          accessibilityLabel="Ödeme Şartları"
+          className={`rounded-xl border-[1.5px] px-3.5 font-sans text-[15px] text-text ${paymentTermsLocked ? 'border-line-softer bg-surface-alt' : 'border-line-strong bg-white'}`}
+          style={{ minHeight: TOUCH.fieldHeight * 1.8, paddingTop: 12, textAlignVertical: 'top' }}
+        />
+      </View>
+
+      <AppText variant="label" className="mt-1 font-sans-bold text-[12px] tracking-[0.1em] text-text-label">
         İmza
       </AppText>
 

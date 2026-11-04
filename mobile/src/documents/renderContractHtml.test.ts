@@ -219,6 +219,54 @@ describe('vergi bilgisi yalnız sözleşmede (P1-4/5)', () => {
   });
 });
 
+describe('ödeme şartları ve müşteri TC (P2)', () => {
+  function withOrder(extra: Partial<Order>): OrderContract {
+    const base = contract(['x']);
+    const snapshot = buildContractSnapshot({
+      order: { ...order(), ...extra },
+      customer: { name: 'Kazım', address: 'Nilüfer', phone: '0532' },
+      shop,
+      clauses: [{ id: 'k0', sortIndex: 0, text: 'x', archivedAt: null }],
+      fabrics: [],
+      pleatTypes: [],
+    });
+    return { ...base, snapshot };
+  }
+
+  it('dolu ödeme şartları kalın bölümde, para kutularından sonra ve maddelerden önce', () => {
+    const html = renderContractHtml(withOrder({ paymentTerms: 'Kapora peşin' }), '');
+    expect(html).toContain('<div class="c-terms"><div class="cap">ÖDEME ŞARTLARI</div><div class="c-terms-text">Kapora peşin</div></div>');
+    expect(html.indexOf('c-money')).toBeLessThan(html.indexOf('class="c-terms"'));
+    expect(html.indexOf('class="c-terms"')).toBeLessThan(html.indexOf('class="c-clauses"'));
+    expect(html).toContain('.c-terms-text { margin-top: 3px; font-size: 14px; font-weight: 700;');
+  });
+
+  it('boşken bölüm hiç çizilmez; satır sonu korunur; HTML kaçışlıdır', () => {
+    expect(renderContractHtml(withOrder({ paymentTerms: null }), '')).not.toContain('class="c-terms"');
+    expect(renderContractHtml(contract(['x']), '')).not.toContain('ÖDEME ŞARTLARI</div>');
+    const html = renderContractHtml(withOrder({ paymentTerms: 'a <b>&\nb' }), '');
+    expect(html).toContain('a &lt;b&gt;&amp;<br>b');
+  });
+
+  it('eski anlık görüntüde (paymentTerms alanı yok) hatasız, bölüm yok', () => {
+    const old = JSON.parse(JSON.stringify(contract(['x'])));
+    delete old.snapshot.document.paymentTerms;
+    expect(renderContractHtml(old, '')).not.toContain('class="c-terms"');
+  });
+
+  it('TC alıcı bloğunda doluysa basılır; boşsa satır yok; teklif ve föyde yok', () => {
+    const filled = { ...contract(['x']), customerNationalId: '12345678901' };
+    expect(renderContractHtml(filled, '')).toContain('T.C. Kimlik No: 12345678901');
+    expect(renderContractHtml(contract(['x']), '')).not.toContain('T.C. Kimlik No');
+    const input: OrderDocumentInput = { order: order(), customer: { name: 'Kazım', address: null, phone: null }, shop, fabrics: [], pleatTypes: [] };
+    for (const kind of ['quote', 'production'] as const) {
+      expect(renderDocumentHtml(buildOrderDocument(input, kind), '')).not.toContain('T.C.');
+    }
+    // Ekin teklifinde de yok.
+    expect(renderContractHtml(filled, '').match(/12345678901/g)).toHaveLength(1);
+  });
+});
+
 describe('isContractComplete, contractFileName', () => {
   it('yalnız iki imza da varken tamam; dosya adı sozlesme-<ad>.pdf (numarasız)', () => {
     const full = contract(['x']);

@@ -52,6 +52,7 @@ export function createOrderActions({ set, get }: StoreContext): Pick<
   | 'setDeliveryDate'
   | 'setOrderDate'
   | 'setOrderNote'
+  | 'setOrderPaymentTerms'
   | 'addOrderItem'
   | 'updateOrderItem'
   | 'removeOrderItem'
@@ -211,6 +212,17 @@ export function createOrderActions({ set, get }: StoreContext): Pick<
       patchOrder(orderId, (order) => (order.note === note ? order : { ...order, note }));
     },
 
+    // Ödeme şartları (Teslim Revize P2): kilitliyken de yazılır (sözleşme kilitli siparişte açılır), ama
+    // sözleşmede en az bir imza varsa no-op (imzalı belge değişmez). Boş metin → null.
+    setOrderPaymentTerms: (orderId, text) => {
+      const terms = normalizeOptionalText(text);
+      patchOrder(
+        orderId,
+        (order) => (hasAnySignature(order.contract) || order.paymentTerms === terms ? order : { ...order, paymentTerms: terms }),
+        true,
+      );
+    },
+
     lockOrder: (orderId, now) =>
       // Zaten kilitliyse tarih değişmez (no-op); kilit açılıp yeniden kilitlenince yeni an yazılır.
       patchOrder(orderId, (order) => (order.lockedAt === null ? { ...order, lockedAt: now } : order), true),
@@ -223,14 +235,14 @@ export function createOrderActions({ set, get }: StoreContext): Pick<
         true,
       ),
 
-    signContract: (orderId, role, signature, snapshot, at) => {
+    signContract: (orderId, role, signature, snapshot, at, nationalId) => {
       let signed = false;
       // Yalnız kilitli siparişe imza atılır; kilitsizde no-op (S-k).
       patchOrder(
         orderId,
         (order) => {
           if (order.lockedAt === null) return order;
-          const contract = signOrderContract(order.contract, role, signature, at, snapshot);
+          const contract = signOrderContract(order.contract, role, signature, at, snapshot, nationalId);
           if (contract === null) return order;
           signed = true;
           return { ...order, contract };

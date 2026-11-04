@@ -1,5 +1,5 @@
 import { shopInitials } from '../domain/catalog';
-import { partyTaxLine, signatureLabel, type ContractDocument, type ContractParty, type OrderContract } from '../domain/contract';
+import { nationalIdLine, partyTaxLine, PAYMENT_TERMS_TITLE, signatureLabel, type ContractDocument, type ContractParty, type OrderContract } from '../domain/contract';
 import { signatureToSvgPath, type Signature } from '../domain/signature';
 import { DOC_COLORS as C } from './documentColors';
 import { brandHeaderHtml, documentBodyHtml, DOCUMENT_CSS } from './renderDocumentHtml';
@@ -36,6 +36,8 @@ const CONTRACT_CSS = `
 .c-money-hero .c-money-label { color: ${C.accent}; }
 .c-money-value { font-family: 'Barlow Semi Condensed', 'Barlow', Arial, sans-serif; font-size: 17px; font-weight: 700; }
 .c-money-hero .c-money-value { color: ${C.accent}; }
+.c-terms { border: 1px solid ${C.line}; border-radius: 6px; padding: 8px 10px; margin-bottom: 12px; break-inside: avoid; page-break-inside: avoid; }
+.c-terms-text { margin-top: 3px; font-size: 14px; font-weight: 700; line-height: 1.4; color: ${C.text}; }
 .c-clauses { margin-bottom: 12px; }
 .c-clause { display: flex; gap: 7px; margin-top: 5px; font-size: 11.5px; line-height: 1.4; color: ${C.secondary}; break-inside: avoid; page-break-inside: avoid; }
 .c-clause-no { font-family: 'Barlow Semi Condensed', 'Barlow', Arial, sans-serif; font-weight: 700; color: ${C.accent}; min-width: 14px; }
@@ -51,7 +53,7 @@ const CONTRACT_CSS = `
 body { padding-bottom: 14px; }
 `;
 
-function partyHtml(title: string, party: ContractParty): string {
+function partyHtml(title: string, party: ContractParty, extraLine: string | null = null): string {
   const sub = [party.address, party.phone].filter((part): part is string => part !== null && part !== '');
   const tax = partyTaxLine(party);
   return (
@@ -59,7 +61,17 @@ function partyHtml(title: string, party: ContractParty): string {
     `<div class="c-party-name">${escapeHtml(party.name)}</div>` +
     (sub.length === 0 ? '' : `<div class="c-party-sub">${sub.map((part) => escapeHtml(part).replace(/\n/g, '<br>')).join('<br>')}</div>`) +
     (tax === null ? '' : `<div class="c-party-sub">${escapeHtml(tax)}</div>`) +
+    (extraLine === null ? '' : `<div class="c-party-sub">${escapeHtml(extraLine)}</div>`) +
     `</div>`
+  );
+}
+
+/** Ödeme şartları bölümü (P2): boşsa hiç çizilmez; satır sonları korunur, metin kaçışlıdır. */
+function termsHtml(terms: string | null | undefined): string {
+  if (terms == null || terms.trim() === '') return '';
+  return (
+    `<div class="c-terms"><div class="cap">${escapeHtml(PAYMENT_TERMS_TITLE)}</div>` +
+    `<div class="c-terms-text">${escapeHtml(terms).replace(/\r?\n/g, '<br>')}</div></div>`
   );
 }
 
@@ -102,9 +114,10 @@ function contractPageHtml(doc: ContractDocument, contract: OrderContract): strin
     .join('');
 
   return (
-    `<div class="c-parties">${partyHtml('Satıcı', doc.seller)}${partyHtml('Alıcı', doc.buyer)}</div>` +
+    `<div class="c-parties">${partyHtml('Satıcı', doc.seller)}${partyHtml('Alıcı', doc.buyer, nationalIdLine(contract.customerNationalId))}</div>` +
     `<div class="cap">Sipariş Özeti</div><div class="c-sum">${summary}</div>` +
     `<div class="c-money">${money}</div>` +
+    termsHtml(doc.paymentTerms) +
     `<div class="cap">Maddeler</div><div class="c-clauses">${clauses}</div>` +
     `<div class="c-confirm">${escapeHtml(doc.confirmation)}</div>` +
     `<div class="c-signs">` +
