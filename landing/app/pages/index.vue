@@ -127,7 +127,7 @@ const hero = shots[0]
     <section class="block alt">
       <div class="wrap">
         <h2>Referanslar</h2>
-        <p class="refs-sub">Perde Studio'yu kullanan dükkânlar</p>
+        <p class="refs-sub">Perde Studio'yu kullanan mağazalar</p>
         <ul class="refs">
           <li v-for="r in site.references" :key="r.name" :class="r.logo ? 'ref-only' : 'ref'">
             <img v-if="r.logo" class="ref-logo" :src="r.logo" :alt="`${r.name}, ${r.city}`" width="120" height="120" />
