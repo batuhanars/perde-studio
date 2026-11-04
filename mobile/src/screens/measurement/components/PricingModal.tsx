@@ -29,6 +29,7 @@ import {
   pricingSummaryLine,
   quantityBoxState,
   quantityFormula,
+  recentCardPriceLines,
   layerQuantityUnit,
   suggestedQuantity,
   suggestedQuantityMissing,
@@ -284,9 +285,15 @@ function PricingModalBody({
                   <AppText variant="body" className="font-sans-medium text-[13px] text-text-muted" numberOfLines={1}>
                     {recentModelLine(recent)}
                   </AppText>
-                  <AppText variant="measurement" className="font-num-semibold text-[18px] text-primary" numberOfLines={1}>
-                    {fabricPriceUnitText(recent)}
+                  {/* Fiyat ve birim iki satırda (Revize V4): "500 TL" / "/ adet" kesilmez; fiyat sığmazsa alt satıra sarar, kart uzar. */}
+                  <AppText variant="measurement" className="font-num-semibold text-[18px] text-primary">
+                    {recentCardPriceLines(recent).price}
                   </AppText>
+                  {recentCardPriceLines(recent).unit !== null && (
+                    <AppText variant="body" className="font-sans-medium text-[12.5px] text-text-label" numberOfLines={1}>
+                      {recentCardPriceLines(recent).unit}
+                    </AppText>
+                  )}
                 </Pressable>
               );
             })}

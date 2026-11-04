@@ -332,6 +332,15 @@ export function formatMoney(amount: number): string {
   return `${formatMoneyAmount(amount)} TL`;
 }
 
+/**
+ * "Son Kullanılanlar" kartının fiyat bölümü (Revize V4): fiyat ve birim İKİ satır ("500 TL" / "/ adet"), tek satırda
+ * kesilmesin diye. Fiyat girilmemişse yalnız birim ("adet"), ikinci satır yok.
+ */
+export function recentCardPriceLines(fabric: { unit: QuantityUnit; unitPrice: number | null }): { price: string; unit: string | null } {
+  const unitText = fabric.unit === 'm2' ? 'm²' : fabric.unit;
+  return fabric.unitPrice === null ? { price: unitText, unit: null } : { price: formatMoney(fabric.unitPrice), unit: `/ ${unitText}` };
+}
+
 /** Türün fiyat metni (Revize V2): "950 TL / m²"; fiyat girilmemişse "Fiyat girilmedi". */
 export function variantPriceText(variant: { unitPrice: number | null }): string {
   return variant.unitPrice === null ? 'Fiyat girilmedi' : `${formatMoney(variant.unitPrice)} / m²`;

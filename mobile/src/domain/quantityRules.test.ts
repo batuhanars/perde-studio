@@ -1,6 +1,6 @@
 import { defaultShopSettings, type PleatType, type ShopSettings } from './catalog';
 import { createFon, createGuneslik, createMechanical, createMechanicalPair, createRustik, createTul, createWallpaper, emptyPricing } from './product';
-import { quantityFormula, recomputeAutoQuantities, roundUpToStep, suggestedQuantity } from './pricing';
+import { quantityFormula, recentCardPriceLines, recomputeAutoQuantities, roundUpToStep, suggestedQuantity } from './pricing';
 import type { MechanicalProductType, ProductLayer, WidthSegment, Window } from './types';
 
 // Teslim Revize V1: miktar kuralları (yuvarlama yukarı, plise / diğer mekanik minimum). Sayılar perdecinin ayarıdır.
@@ -215,5 +215,16 @@ describe('ayar değişimi geriye işlemez (V1, F4)', () => {
     const rules = settings({ quantityRoundStep: 0.1, minPliseM2: 1 });
     expect(recomputeAutoQuantities(before, resized, [], rules)).toBe(resized);
     expect(resized.productLayers[0].pricing.quantity).toBe(0.5);
+  });
+});
+
+describe('Son Kullanılanlar kartı fiyat satırları (Revize V4)', () => {
+  it('fiyat ve birim iki satır; fiyat yoksa yalnız birim', () => {
+    expect(recentCardPriceLines({ unit: 'adet', unitPrice: 500 })).toEqual({ price: '500 TL', unit: '/ adet' });
+    expect(recentCardPriceLines({ unit: 'm2', unitPrice: 1250.5 })).toEqual({ price: '1.250,50 TL', unit: '/ m²' });
+    expect(recentCardPriceLines({ unit: 'mt', unitPrice: 670 })).toEqual({ price: '670 TL', unit: '/ mt' });
+    expect(recentCardPriceLines({ unit: 'adet', unitPrice: null })).toEqual({ price: 'adet', unit: null });
+    // Sıfır fiyat boş değildir (Hediye): 0 TL yazılır.
+    expect(recentCardPriceLines({ unit: 'adet', unitPrice: 0 })).toEqual({ price: '0 TL', unit: '/ adet' });
   });
 });

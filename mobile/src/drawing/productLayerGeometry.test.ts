@@ -705,6 +705,24 @@ describe('tuvalde perde ölçüsü (Küçük Tur T1)', () => {
     expect(productCanvasLabel(at(40, 30), 'Stor', '100 × 200', options).measure).toBeNull();
   });
 
+  it('kısa ad (Revize V4): tam ad yatay sığmazsa kısa adla karar verilir; sığıyorsa tam ad; kısa ad verilmezse eski davranış', () => {
+    const [box] = productLayerPlacements([mechanical('s', 'plise')], SEGMENTS, RANGES, BODY, 400);
+    const at = (width: number, height: number) => ({ ...box, width, height });
+    const options = { shortName: 'Üst' };
+    // 'Plise Üst' 76 dp: 90 dp kutuda sığar, tam ad kalır.
+    expect(productCanvasLabel(at(90, 80), 'Plise Üst', '1 × 2', options)).toEqual({ name: 'Plise Üst', measure: '1 × 2', text: 'Plise Üst', stacked: true });
+    // 70 dp: sığmaz -> 'Üst'; ölçü iki satır kuralı aynı (kısa ölçü iki satıra sığar).
+    expect(productCanvasLabel(at(70, 80), 'Plise Üst', '1 × 2', options)).toEqual({ name: 'Üst', measure: '1 × 2', text: '1 × 2', stacked: true });
+    // Uzun ölçü iki satıra da sığmaz: yalnız kısa ad, yatay.
+    const nameOnly = productCanvasLabel(at(70, 80), 'Plise Üst', '100 × 200', options);
+    expect(nameOnly).toEqual({ name: 'Üst', measure: null, text: 'Üst' });
+    expect(labelOrientation(nameOnly.text, 70, 80)).toBe('horizontal');
+    // Kısa ad verilmezse eski davranış (tam ad, ölçü düşer).
+    expect(productCanvasLabel(at(70, 80), 'Plise Üst', '100 × 200')).toEqual({ name: 'Plise Üst', measure: null, text: 'Plise Üst' });
+    // 'Dahil değil' eki tam adın parçası: kısa ad da eki taşır.
+    expect(productCanvasLabel(at(90, 80), 'Plise Üst · Dahil değil', null, { shortName: 'Üst · Dahil değil' })).toEqual({ name: 'Üst · Dahil değil', measure: null, text: 'Üst · Dahil değil' });
+  });
+
   it('ölçü yoksa yalnız ad', () => {
     const [tul] = productLayerPlacements([TUL], SEGMENTS, RANGES, BODY, 400);
     expect(productCanvasLabel(tul, 'Tül', null).text).toBe('Tül');

@@ -393,6 +393,11 @@ export interface CanvasLabel {
 export const PDF_MEASURE_SCALE = 0.75;
 
 export interface CanvasLabelOptions {
+  /**
+   * Kısa ad (Revize V4): `name` kutuya/etiket alanına YATAY sığmıyorsa ad yerine bu kullanılır ve bütün kararlar
+   * (tek satır, iki satır, dikey) onunla verilir. Çiftli plisede "Plise Üst" -> "Üst". Verilmezse ad değişmez.
+   */
+  shortName?: string;
   /** Verilirse iki satırlı etiket normal boyda sığmadığında ölçü satırı bu oranla küçültülerek denenir (PDF). Tuval vermez. */
   shrunkMeasureScale?: number;
 }
@@ -404,8 +409,11 @@ export interface CanvasLabelOptions {
  * dikey (−90°) sığar; (4) yalnız ad (Küçük Tur T1). Ölçü yalnızca kutu gerçekten küçükse düşer.
  * `text` hem çizimde hem `labelRect` / `productNoteMarkerCenter`da kullanılır — etiket uzunluğu için ikinci hesap yok.
  */
-export function productCanvasLabel(placement: LayerPlacement, name: string, measure: string | null, options: CanvasLabelOptions = {}): CanvasLabel {
+export function productCanvasLabel(placement: LayerPlacement, fullName: string, measure: string | null, options: CanvasLabelOptions = {}): CanvasLabel {
   if (placement.labelHidden) return { name: '', measure: null, text: '' };
+  // Kısa ad (V4): tam ad yatay sığmıyorsa ("PLİSE ÜST" dar kutuda), kısa adla devam edilir; ölçü kuralı aynı kalır.
+  const space = placement.shape === 'panel' ? placement.labelWidth : placement.width;
+  const name = options.shortName !== undefined && labelLength(fullName) > space ? options.shortName : fullName;
   if (measure !== null && !placement.labelNameOnly) {
     const full = `${name}${CANVAS_LABEL_SEPARATOR}${measure}`;
     const widest = measure.length > name.length ? measure : name;

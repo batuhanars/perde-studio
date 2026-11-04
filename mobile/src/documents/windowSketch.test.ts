@@ -2,6 +2,7 @@ import type { SketchLayer, WindowSketch } from '../domain/document';
 import { FON_EDGE_STROKE_DP, FON_FOLD_OPACITY, FON_OPACITY } from '../drawing/patternGeometry';
 import { SKIA_COLORS } from '../theme/skiaColors';
 import { DOC_COLORS } from './documentColors';
+import { layerCanvasShortName } from '../drawing/layerNames';
 import { windowSketchSvg } from './windowSketch';
 
 const ok = (text: string) => ({ text, missing: false });
@@ -127,6 +128,37 @@ describe('windowSketchSvg viewBox (Rozet Rail R2)', () => {
       })
     );
     expect(overflows(svg)).toEqual([]);
+  });
+
+  it('dar çiftli plise (Revize V4): "PLİSE ÜST/ALT" sığmıyorsa "ÜST/ALT"; ölçü iki satır kuralı aynı; geniş kutuda tam ad', () => {
+    const part = (extra: Partial<SketchLayer>): SketchLayer => ({ ...layer('plise', 'b'), pairId: 'p1', ...extra });
+    const pair = (glassWeight: number): WindowSketch =>
+      sketch({
+        pieces: [
+          { id: 'a', kind: 'wall', width: ok('96'), weight: 150 },
+          { id: 'b', kind: 'glass', width: ok('180'), weight: glassWeight },
+          { id: 'c', kind: 'wall', width: ok('93'), weight: 150 },
+        ],
+        layers: [
+          part({ id: 'pu', name: 'Plise Üst', pairPart: 'upper', measure: '100 × 90' }),
+          part({ id: 'pl', name: 'Plise Alt', pairPart: 'lower', measure: '100 × 60' }),
+        ],
+      });
+    const labelTexts = (svg: string) => [...svg.matchAll(/data-label="plise"[^>]*>([^<]*)</g)].map((match) => match[1]);
+
+    // Geniş: tam ad + ölçü.
+    expect(labelTexts(windowSketchSvg(pair(180)))).toEqual(['PLİSE ÜST', '100 × 90', 'PLİSE ALT', '100 × 60']);
+    // Orta: tam ad sığmaz, kısa adla iki satır kuralı sürer (ad, altında ölçü).
+    expect(labelTexts(windowSketchSvg(pair(120)))).toEqual(['ÜST', '100 × 90', 'ALT', '100 × 60']);
+    // Dar: yalnız kısa ad.
+    const narrow = windowSketchSvg(pair(60));
+    expect(labelTexts(narrow)).toEqual(['ÜST', 'ALT']);
+    expect(narrow).not.toContain('PLİSE');
+    // Çift olmayan plise ve başka tür kısa ada düşmez.
+    expect(layerCanvasShortName({ type: 'plise', pairPart: null })).toBeNull();
+    expect(layerCanvasShortName({ type: 'tul_stor', pairPart: 'tul' })).toBeNull();
+    expect(layerCanvasShortName({ type: 'plise', pairPart: 'upper' })).toBe('Üst');
+    expect(layerCanvasShortName({ type: 'plise', pairPart: 'lower' })).toBe('Alt');
   });
 
   it('dolu ölçülü pencere kırpılmaz', () => {

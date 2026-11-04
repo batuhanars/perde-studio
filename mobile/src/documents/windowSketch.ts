@@ -1,6 +1,7 @@
 import type { DocMeasure, WindowSketch } from '../domain/document';
 import { chainObstacles } from '../drawing/labelPlacement';
 import { layerDrawList } from '../drawing/patternGeometry';
+import { layerCanvasShortName } from '../drawing/layerNames';
 import { PDF_MEASURE_SCALE, productCanvasLabel } from '../drawing/productLayerGeometry';
 import { SKETCH_SCALE, type SketchPieceRange, sketchLayout } from '../drawing/sketchLayout';
 import { escapeHtml } from './escapeHtml';
@@ -138,7 +139,7 @@ export function windowSketchSvg(sketch: WindowSketch): string {
   for (const placement of layout.placements) {
     const layer = byId.get(placement.id);
     if (layer === undefined) continue;
-    parts.push(layerLabelSvg(placement, productCanvasLabel(placement, layer.name, layer.measure, { shrunkMeasureScale: PDF_MEASURE_SCALE }), frame, chains));
+    parts.push(layerLabelSvg(placement, productCanvasLabel(placement, layer.name, layer.measure, { shrunkMeasureScale: PDF_MEASURE_SCALE, shortName: layerCanvasShortName(layer) ?? undefined }), frame, chains));
   }
 
   // ⊓ işareti ve üstünde ölçü.

@@ -27,7 +27,7 @@ import { NoteMarker } from './NoteMarker';
 import { NOTE_MARKER_HIT_DP } from './noteMarkerGeometry';
 import { productNoteMarkerCenter, segmentNoteMarkerCenter } from './noteMarkerGeometry';
 import { chainObstacles } from '../../../drawing/labelPlacement';
-import { layerCanvasNames } from '../../../drawing/layerNames';
+import { layerCanvasNames, layerCanvasShortName } from '../../../drawing/layerNames';
 import { layersAtPoint } from '../../../drawing/productLayerHit';
 import { productCanvasLabel, productCanvasMeasure, productLayerPlacements } from '../../../drawing/productLayerGeometry';
 import { ProductLayerLabels } from './ProductLayerLabels';
@@ -185,7 +185,10 @@ export function WindowFrame({
     layerPlacements.map((placement) => {
       const layer = win.productLayers.find((candidate) => candidate.id === placement.id);
       const measure = layer === undefined ? null : productCanvasMeasure(layer, win);
-      return [placement.id, productCanvasLabel(placement, canvasNames.get(placement.id) ?? '', measure)] as const;
+      // Çiftli plisede dar kutuda "Plise Üst" yerine "Üst" (Revize V4).
+      const short = layer === undefined ? null : layerCanvasShortName(layer);
+      const shortName = short === null || layer === undefined ? undefined : `${short}${layer.included ? '' : ' · Dahil değil'}`;
+      return [placement.id, productCanvasLabel(placement, canvasNames.get(placement.id) ?? '', measure, { shortName })] as const;
     })
   );
 
