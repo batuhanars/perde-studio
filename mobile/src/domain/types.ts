@@ -57,11 +57,12 @@ export interface Pricing {
   /** TL. Kumaş seçilince katalogdan kopyalanır (F5). */
   unitPrice: number | null;
   /**
-   * Miktar birimi, YALNIZ rustikte (H4): kayıt seçilince katalogdan kopyalanır (birim fiyat gibi,
-   * sonradan katalogda değişse katman bozulmaz), kayıt yokken `'mt'`. Diğer ürünlerde alan yoktur;
-   * onların birimi tipten türer (`quantityUnit`). Okuma `layerQuantityUnit(layer)` ile.
+   * Miktar birimi. Rustikte (H4) kayıt seçilince katalogdan kopyalanır, kayıt yokken `'mt'`.
+   * Diğer ürünlerde (Revize R) alan YOKSA ya da `null` ise ürünün varsayılan birimi (`quantityUnit`);
+   * yalnız kayıt varsayılandan farklı birimdeyse dolu (birim fiyat gibi kopyalanır, sonradan katalogda
+   * değişse katman bozulmaz). Okuma `layerQuantityUnit(layer)` ile.
    */
-  unit?: RustikUnit;
+  unit?: QuantityUnit;
 }
 
 /** Parçanın tipi. Kapı ayrı tip DEĞİL — perdeci için o da bir cam (Ölçü Modeli v2, §2). */

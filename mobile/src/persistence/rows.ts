@@ -133,8 +133,11 @@ export interface ProductLayerRow {
   unit_price: number | null;
   chain_side: CurtainSide | null;
   included: 0 | 1;
-  /** Miktar birimi: yalnız rustikte (`'mt' | 'adet'`), diğerlerinde `NULL` (H4). */
-  quantity_unit: 'mt' | 'adet' | null;
+  /**
+   * Miktar birimi. Rustikte hep dolu (H4); diğerlerinde `NULL` = ürünün varsayılan birimi, dolu = kayıt
+   * varsayılandan farklı birimdeydi (Revize R, v17: `'mt' | 'm2' | 'adet'`).
+   */
+  quantity_unit: 'mt' | 'm2' | 'adet' | null;
   /** Seçenekler JSON (v15, L4); `NULL` = seçim yok (varsayılan) ya da seçeneği olmayan tip. */
   options: string | null;
   /** Bitişik bölme çifti (v15, L3): ikisi de `NULL` = tek katman. */
@@ -454,8 +457,8 @@ export function layerToRow(layer: ProductLayer, windowId: string, sortIndex: num
     quantity_manual: layer.pricing.quantityManual ? (1 as const) : (0 as const),
     unit_price: layer.pricing.unitPrice,
     included: layer.included ? (1 as const) : (0 as const),
-    // Birim yalnız rustikte saklanır (H4); kayıt yokken 'mt'.
-    quantity_unit: layer.type === 'rustik' ? (layer.pricing.unit ?? ('mt' as const)) : null,
+    // Birim: rustikte hep (H4, kayıt yokken 'mt'); diğerlerinde yalnız varsayılandan farklıysa (Revize R), yoksa NULL.
+    quantity_unit: layer.type === 'rustik' ? (layer.pricing.unit ?? ('mt' as const)) : (layer.pricing.unit ?? null),
     // Seçenek yalnız seçeneği olan tipte; varsayılana eşitse `NULL` (satır temiz kalır).
     options: serializeProductOptions(layer.type, 'options' in layer ? layer.options : null),
   };
@@ -633,6 +636,8 @@ export function rowToLayer(
     quantity: row.quantity,
     quantityManual: row.quantity_manual === 1,
     unitPrice: row.unit_price,
+    // Varsayılan birimde alan eklenmez (Revize R): eski kayıtlar aynen kalır.
+    ...(row.quantity_unit === null ? {} : { unit: row.quantity_unit }),
   };
   const common = { id: row.id, pricing, note: row.note, included, addons: [...addons] };
   switch (row.type) {

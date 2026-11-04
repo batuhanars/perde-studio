@@ -528,11 +528,76 @@ ALTER TABLE order_contracts ADD COLUMN reopened_at TEXT;
 `;
 
 /**
+ * v17 (Teslim Revize R1): `product_layers.quantity_unit` CHECK'i `('mt', 'm2', 'adet')` olur (katalogda serbest
+ * birim: kumaş ve mekanik kayıtta üç birim de seçilebilir). SQLite `CHECK`'i `ALTER` ile değiştiremez:
+ * tablo v15'teki gibi yeniden kurulur. `rustik_attachments` VE `layer_addons` `product_layers`a bağlıdır; ikisi de
+ * önce geçici tabloya alınıp silinir, tablo yeniden kurulunca aynen geri konur (gerekçe v15'te). Bütün sütunlar
+ * (v15'in 23'ü), indeks ve silinmiş satırlar aynen taşınır; `quantity_unit` değerleri olduğu gibi kalır
+ * (rustikte `mt`/`adet`, diğerlerinde `NULL`).
+ */
+const SCHEMA_V17 = `
+PRAGMA defer_foreign_keys = ON;
+
+CREATE TEMP TABLE rustik_attachments_keep AS SELECT * FROM rustik_attachments;
+CREATE TEMP TABLE layer_addons_keep AS SELECT * FROM layer_addons;
+DELETE FROM rustik_attachments;
+DELETE FROM layer_addons;
+
+CREATE TABLE product_layers_new (
+  id         TEXT PRIMARY KEY NOT NULL,
+  firm_id    TEXT,
+  window_id  TEXT NOT NULL REFERENCES windows(id),
+  sort_index INTEGER NOT NULL,
+  type       TEXT NOT NULL CHECK (type IN ('tul', 'fon', 'guneslik', 'rustik', 'stor', 'dikey_stor', 'zebra', 'tul_stor', 'jaluzi', 'plise', 'duvar_kagidi')),
+  side       TEXT CHECK (side IN ('left', 'right')),
+  segment_id TEXT REFERENCES width_segments(id),
+  width      REAL,
+  height     REAL,
+  note       TEXT,
+  updated_at TEXT NOT NULL,
+  deleted    INTEGER NOT NULL DEFAULT 0 CHECK (deleted IN (0, 1)),
+  fabric_id       TEXT REFERENCES fabrics(id),
+  pleat_type_id   TEXT REFERENCES pleat_types(id),
+  quantity        REAL,
+  quantity_manual INTEGER NOT NULL DEFAULT 0 CHECK (quantity_manual IN (0, 1)),
+  unit_price      REAL,
+  chain_side      TEXT CHECK (chain_side IN ('left', 'right')),
+  included        INTEGER NOT NULL DEFAULT 1 CHECK (included IN (0, 1)),
+  quantity_unit   TEXT CHECK (quantity_unit IN ('mt', 'm2', 'adet')),
+  options         TEXT,
+  pair_id         TEXT,
+  pair_part       TEXT CHECK (pair_part IN ('upper', 'lower', 'tul', 'stor')),
+  CHECK ((type = 'fon') = (side IS NOT NULL)),
+  CHECK (type IN ('stor', 'dikey_stor', 'zebra', 'tul_stor', 'jaluzi', 'plise', 'fon') OR segment_id IS NULL),
+  CHECK (type IN ('stor', 'dikey_stor', 'zebra', 'tul_stor', 'jaluzi', 'plise') OR chain_side IS NULL)
+);
+
+INSERT INTO product_layers_new
+  (id, firm_id, window_id, sort_index, type, side, segment_id, width, height, note, updated_at, deleted,
+   fabric_id, pleat_type_id, quantity, quantity_manual, unit_price, chain_side, included, quantity_unit,
+   options, pair_id, pair_part)
+SELECT
+  id, firm_id, window_id, sort_index, type, side, segment_id, width, height, note, updated_at, deleted,
+  fabric_id, pleat_type_id, quantity, quantity_manual, unit_price, chain_side, included, quantity_unit,
+  options, pair_id, pair_part
+FROM product_layers;
+
+DROP TABLE product_layers;
+ALTER TABLE product_layers_new RENAME TO product_layers;
+CREATE INDEX idx_product_layers_window ON product_layers(window_id);
+
+INSERT INTO rustik_attachments SELECT * FROM rustik_attachments_keep;
+INSERT INTO layer_addons SELECT * FROM layer_addons_keep;
+DROP TABLE rustik_attachments_keep;
+DROP TABLE layer_addons_keep;
+`;
+
+/**
  * `MIGRATIONS[i]`, `user_version = i` iken uygulanır; sonra `user_version`
  * `i + 1` olur (K9). Yayınlanmış bir migration bir daha düzenlenmez:
  * değişiklik yeni eleman olarak eklenir.
  */
-export const MIGRATIONS: readonly string[] = [SCHEMA_V1, SCHEMA_V2, SCHEMA_V3, SCHEMA_V4, SCHEMA_V5, SCHEMA_V6, SCHEMA_V7, SCHEMA_V8, SCHEMA_V9, SCHEMA_V10, SCHEMA_V11, SCHEMA_V12, SCHEMA_V13, SCHEMA_V14, SCHEMA_V15, SCHEMA_V16];
+export const MIGRATIONS: readonly string[] = [SCHEMA_V1, SCHEMA_V2, SCHEMA_V3, SCHEMA_V4, SCHEMA_V5, SCHEMA_V6, SCHEMA_V7, SCHEMA_V8, SCHEMA_V9, SCHEMA_V10, SCHEMA_V11, SCHEMA_V12, SCHEMA_V13, SCHEMA_V14, SCHEMA_V15, SCHEMA_V16, SCHEMA_V17];
 
 export const CURRENT_SCHEMA_VERSION = MIGRATIONS.length;
 

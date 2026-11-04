@@ -55,8 +55,8 @@ describe('migration v12: rustik ataması tablosu ve quantity_unit (Teslim Revize
 
     migrate(db);
 
-    expect(readUserVersion(db)).toBe(16);
-    expect(CURRENT_SCHEMA_VERSION).toBe(16);
+    expect(readUserVersion(db)).toBe(17);
+    expect(CURRENT_SCHEMA_VERSION).toBe(17);
     const after = layers(db);
     expect(after).toHaveLength(before.length);
     for (const old of before) {
@@ -95,11 +95,12 @@ describe('migration v12: rustik ataması tablosu ve quantity_unit (Teslim Revize
     for (const rustik of rustiks) expect(rustik).toMatchObject({ attachedLayerIds: [] });
   });
 
-  it('CHECK: quantity_unit yalnız mt ya da adet; atama bir katmana ve rustiğe bağlı, bir perde tek satır', () => {
+  it('CHECK: quantity_unit mt, m2 (v17) ya da adet; atama bir katmana ve rustiğe bağlı, bir perde tek satır', () => {
     const db = v11Db();
     migrate(db);
 
-    expect(() => db.run("UPDATE product_layers SET quantity_unit = 'm2' WHERE id = 'a-rustik-auto'", [])).toThrow();
+    expect(() => db.run("UPDATE product_layers SET quantity_unit = 'kg' WHERE id = 'a-rustik-auto'", [])).toThrow();
+    expect(() => db.run("UPDATE product_layers SET quantity_unit = 'm2' WHERE id = 'a-rustik-auto'", [])).not.toThrow(); // v17
     expect(() => db.run("UPDATE product_layers SET quantity_unit = 'adet' WHERE id = 'a-rustik-auto'", [])).not.toThrow();
 
     insert(db, 'rustik_attachments', { id: 'a-fon', rustik_layer_id: 'a-rustik-auto', updated_at: NOW });
@@ -112,7 +113,7 @@ describe('migration v12: rustik ataması tablosu ve quantity_unit (Teslim Revize
     const db = v11Db();
     insert(db, 'app_meta', { key: 'snapshot_at', value: NOW });
     expect(inspectBackup(db)).toMatchObject({ ok: true, orderCount: 2 });
-    expect(readUserVersion(db)).toBe(16);
+    expect(readUserVersion(db)).toBe(17);
     migrate(db);
     expect(layers(db).filter((row) => row.quantity_unit === 'mt')).toHaveLength(3);
   });

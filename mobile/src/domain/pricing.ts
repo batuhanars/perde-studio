@@ -16,12 +16,20 @@ export function quantityUnit(type: ProductType): QuantityUnit {
 }
 
 /**
- * Katmanın miktar birimi (H4): rustikte katmanda saklanan `pricing.unit` (yoksa `'mt'`), diğer
- * ürünlerde tipten türeyen `quantityUnit`. Miktarın gösterildiği her yer (panel satırı, Kumaş ve
+ * Katmanın miktar birimi (H4, Revize R): katmanda saklanan `pricing.unit`; yoksa rustikte `'mt'`, diğer
+ * ürünlerde tipten türeyen varsayılan `quantityUnit`. Miktarın gösterildiği her yer (panel satırı, Kumaş ve
  * Fiyat penceresi, Sipariş Özeti, PDF) birimi buradan okur.
  */
 export function layerQuantityUnit(layer: ProductLayer): QuantityUnit {
-  return layer.type === 'rustik' ? (layer.pricing.unit ?? 'mt') : quantityUnit(layer.type);
+  return layer.pricing.unit ?? (layer.type === 'rustik' ? 'mt' : quantityUnit(layer.type));
+}
+
+/**
+ * Satır ürünün varsayılan biriminde mi (Revize R): öneri (kumaş mt, mekanik m²) yalnız orada çalışır, başka
+ * birimde miktar elle girilir. Rustik HİÇBİR ZAMAN sayılmaz: rustik kendi kuralıyla (mt öneri, adet elle) kalır.
+ */
+export function usesDefaultUnit(layer: ProductLayer): boolean {
+  return layer.type !== 'rustik' && layerQuantityUnit(layer) === quantityUnit(layer.type);
 }
 
 /**
@@ -34,6 +42,8 @@ export function layerQuantityUnit(layer: ProductLayer): QuantityUnit {
  * - rustik: birim `mt` ise uzunluk / 100 (pile ve pay yok; pay kumaş payıdır, Teslim Revize B-d). Uzunluk
  *   ELLE girilir, boşsa öneri `null` (H3). Birim `adet` ise öneri YOK, miktar elle (H4)
  * - stor, dikey stor, zebra, tül stor, jaluzi, plise, duvar kağıdı: genişlik × yükseklik / 10000
+ * - rustik dışında satırın birimi ürünün varsayılanından farklıysa (kayıt `adet`, ya da tülde m²) öneri YOK
+ *   (`null`), miktar elle (Revize R): birim dönüşümü ya da kural uydurulmaz
  *
  * Genişlik (rustikte uzunluk): tül ve güneşlikte `effectiveWidth`, rustikte katmanın kendi `width`i, fonda `effectiveFonWidth` (eşinden ön değer, G3), mekanikte katmanın
  * kendi `width`i. Girdilerden biri `null` ise (genişlik, pile, pay, yükseklik)
@@ -369,7 +379,8 @@ export function quantityBoxState(
   suggested: number | null,
   formula: string | null
 ): { showSuggestedTag: boolean; hint: string | null; showReset: boolean } {
-  // Adet (H4): öneri kavramı yok. Boşken "Miktar girin", doluyken alt metin ve "Önerilene dön" yok.
+  // Adet (H4) ve ürünün varsayılanından farklı birim (Revize R, `missing === 'quantity'`): öneri kavramı yok.
+  // Boşken "Miktar girin", doluyken alt metin ve "Önerilene dön" yok.
   if (pricing.unit === 'adet') {
     return { showSuggestedTag: false, hint: pricing.quantity === null ? missingReasonText('quantity') : null, showReset: false };
   }
