@@ -21,10 +21,11 @@ Uygulamanın kullanım bedeli ve şartları, kullanıcıyla yapılan ayrı anla�
 - Uygulamaya girdiğiniz bütün bilgiler tabletinizde saklanır ve size aittir (bkz. Gizlilik Politikası).
 - Tabletin kaybolması, bozulması ya da uygulamanın kaldırılması hâlinde veriler kaybolabilir. **Düzenli yedek almak sizin sorumluluğunuzdadır.** Uygulama bunun için Yedekleme ekranı sunar.
 - Müşterilerinizin verilerini girerken 6698 sayılı KVKK kapsamındaki yükümlülükler (bilgilendirme, gerekirse açık rıza) size aittir.
+- Müşteri ve sipariş kayıtlarını, imzalı sözleşmesi olanlar dahil, kalıcı olarak silebilirsiniz. Silmeden önce kayıtları saklama yükümlülüğünüz olup olmadığını gözetmek size aittir.
 
 ## 5. Ölçü, fiyat ve belgeler
 
-Uygulama girdiğiniz değerlerle hesap yapar ve belge üretir. Ölçülerin, fiyatların, önerilen miktarların ve belgelerin doğruluğunu kontrol etmek size aittir. Uygulamanın önerdiği miktarlar, sizin ayarladığınız katsayı ve paylara göre hesaplanan önerilerdir; kesin değer değildir. Sözleşme metnini siz yazarsınız; içeriğinden ve hukuki geçerliliğinden siz sorumlusunuz.
+Uygulama girdiğiniz değerlerle hesap yapar ve belge üretir. Ölçülerin, fiyatların, önerilen miktarların ve belgelerin doğruluğunu kontrol etmek size aittir. Uygulamanın önerdiği miktarlar, sizin ayarladığınız katsayı, pay ve miktar kurallarına göre hesaplanan önerilerdir; kesin değer değildir. Sözleşme metnini siz yazarsınız; içeriğinden ve hukuki geçerliliğinden siz sorumlusunuz.
 
 ## 6. Sorumluluğun sınırı
 

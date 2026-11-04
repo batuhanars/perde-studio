@@ -16,10 +16,10 @@ Bu politika, Perde Studio tablet uygulamasının ("Uygulama") ve perdestudio.com
 Uygulamayı kullanırken şunları girersiniz:
 
 - **Müşteri bilgileri:** ad soyad, telefon, adres, notlar.
-- **Sipariş bilgileri:** ölçüler, pencere çizimleri, ürünler, fiyatlar, iskonto ve kapora, teslim tarihi.
-- **Sözleşme ve imzalar:** sözleşme metni, müşterinin ve satıcının ekrana attığı imza.
-- **Firma bilgileri:** firma adı, adres, telefon ve logo.
-- **Ayarlar:** kumaş kataloğu, pile türleri, kumaş payı.
+- **Sipariş bilgileri:** ölçüler, pencere çizimleri, ürünler, fiyatlar, iskonto ve kapora, teslim tarihi, ödeme şartları.
+- **Sözleşme ve imzalar:** sözleşme metni, müşterinin ve satıcının ekrana attığı imza, girilirse müşterinin T.C. kimlik numarası. T.C. kimlik numarasını girmek isteğe bağlıdır ve numara yalnız sözleşme kaydında tutulur.
+- **Firma bilgileri:** firma adı, adres, telefon, logo, vergi dairesi ve vergi numarası.
+- **Ayarlar:** katalog, perde türleri, pile türleri, kumaş payı, miktar kuralları, sözleşme maddeleri.
 
 Bu bilgiler tabletin içindeki uygulama veritabanında durur. Bizim sunucumuz yoktur; bu bilgileri göremeyiz, saklamayız, işlemeyiz.
 
@@ -41,7 +41,9 @@ Uygulamaya müşterilerinizin kişisel verilerini siz girersiniz. Bu veriler bak
 
 ## 6. Verilerin silinmesi
 
-Uygulamadaki bir kaydı Arşiv ekranından silebilirsiniz. Uygulamayı tabletten kaldırdığınızda içindeki bütün veriler de silinir. Daha önce aldığınız yedek dosyaları, onları gönderdiğiniz yerde (ör. Drive) kalır; onları siz silersiniz.
+Bir müşteriyi ya da siparişi, ilgili menüden ya da Arşiv ekranından kalıcı olarak silebilirsiniz. İmzalı sözleşmesi olan kayıtlar da silinebilir. Silinen kaydın ad, telefon, adres, T.C. kimlik numarası, imza ve not gibi bilgileri uygulamanın veritabanındaki kayıttan temizlenir.
+
+Uygulamayı tabletten kaldırdığınızda içindeki bütün veriler de silinir. Daha önce aldığınız yedek dosyaları ve paylaştığınız PDF'ler, onları gönderdiğiniz yerde (ör. Drive) kalır; silinen kayıt bu dosyalarda durmaya devam eder, onları siz silersiniz.
 
 ## 7. Web sitesi
 

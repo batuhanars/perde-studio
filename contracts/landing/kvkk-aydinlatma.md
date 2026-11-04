@@ -10,7 +10,7 @@
 
 ## 2. Hangi verileri işliyoruz?
 
-**Perde Studio uygulaması:** Uygulamaya girilen bilgiler (müşteri, sipariş, imza, firma bilgileri) yalnız kullanıcının kendi tabletinde saklanır ve bize iletilmez. Bu nedenle bu verileri **biz işlemeyiz**. Uygulamaya müşterilerinin verilerini giren perde işletmesi, bu veriler bakımından KVKK'ya göre **veri sorumlusudur**.
+**Perde Studio uygulaması:** Uygulamaya girilen bilgiler (müşteri, sipariş, imza, girilirse T.C. kimlik numarası, firma ve vergi bilgileri) yalnız kullanıcının kendi tabletinde saklanır ve bize iletilmez. Bu nedenle bu verileri **biz işlemeyiz**. Uygulamaya müşterilerinin verilerini giren perde işletmesi, bu veriler bakımından KVKK'ya göre **veri sorumlusudur**.
 
 **perdestudio.com.tr web sitesi:** Sitede form, üyelik ya da çerez yoktur. Siteyi ziyaret ettiğinizde, barındırma hizmeti sağlayıcımız Cloudflare tarafından IP adresi, tarayıcı ve cihaz bilgisi, ziyaret zamanı gibi **teknik kayıtlar** işlenebilir.
 
