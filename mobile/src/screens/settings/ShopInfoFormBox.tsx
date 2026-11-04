@@ -17,7 +17,7 @@ interface ShopInfoFormBoxProps {
 }
 
 /**
- * Firma bilgisi formu (PDF Belge B-a): Firma adı, Adres (çok satırlı), Telefon.
+ * Firma bilgisi formu (PDF Belge B-a): Firma adı, Adres (çok satırlı), Telefon, Vergi Dairesi, Vergi No (P1; yalnız sözleşmede basılır).
  * Hiçbir alan zorunlu değil (zorunluluk belgede, B-f); boş alan `null` saklanır
  * (`setShopInfo`). Adres çok satırlı ama Enter satır eklemez, sonraki alana
  * geçer (`useFieldChain` `submitBehavior: 'submit'`); uzun adres kendiliğinden
@@ -34,9 +34,11 @@ export function ShopInfoFormBox({ visible, onClose }: ShopInfoFormBoxProps) {
   const [name, setName] = useState('');
   const [address, setAddress] = useState('');
   const [phone, setPhone] = useState('');
+  const [taxOffice, setTaxOffice] = useState('');
+  const [taxNumber, setTaxNumber] = useState('');
   const [logo, setLogo] = useState<string | null>(null);
   const [picking, setPicking] = useState(false);
-  const chain = useFieldChain(3);
+  const chain = useFieldChain(5);
 
   useEffect(() => {
     if (!visible) return;
@@ -44,11 +46,13 @@ export function ShopInfoFormBox({ visible, onClose }: ShopInfoFormBoxProps) {
     setName(settings.shopName ?? '');
     setAddress(settings.shopAddress ?? '');
     setPhone(settings.shopPhone ?? '');
+    setTaxOffice(settings.shopTaxOffice ?? '');
+    setTaxNumber(settings.shopTaxNumber ?? '');
     setLogo(settings.shopLogo);
   }, [visible]);
 
   function handleSave() {
-    setShopInfo({ name, address, phone, logo });
+    setShopInfo({ name, address, phone, logo, taxOffice, taxNumber });
     onClose();
   }
 
@@ -140,6 +144,32 @@ export function ShopInfoFormBox({ visible, onClose }: ShopInfoFormBoxProps) {
           onChangeText={setPhone}
           keyboardType="phone-pad"
           accessibilityLabel="Telefon"
+          className={FIELD_CLASS}
+          style={{ height: TOUCH.fieldHeight }}
+        />
+      </View>
+
+      <View className="gap-1.5">
+        <AppText variant="label">Vergi Dairesi</AppText>
+        <TextInput allowFontScaling={false}
+          {...chain.field(3)}
+          value={taxOffice}
+          onChangeText={setTaxOffice}
+          autoCapitalize="words"
+          accessibilityLabel="Vergi Dairesi"
+          className={FIELD_CLASS}
+          style={{ height: TOUCH.fieldHeight }}
+        />
+      </View>
+
+      <View className="gap-1.5">
+        <AppText variant="label">Vergi No</AppText>
+        <TextInput allowFontScaling={false}
+          {...chain.field(4)}
+          value={taxNumber}
+          onChangeText={setTaxNumber}
+          keyboardType="number-pad"
+          accessibilityLabel="Vergi No"
           className={FIELD_CLASS}
           style={{ height: TOUCH.fieldHeight }}
         />

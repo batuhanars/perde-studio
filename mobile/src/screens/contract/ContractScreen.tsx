@@ -79,8 +79,8 @@ export function ContractScreen({ order }: { order: Order }) {
     setExporting(action);
     await runExport(() =>
       action === 'share'
-        ? shareContractDocument(contract, order.number, customer?.name ?? null)
-        : printContractDocument(contract, order.number, customer?.name ?? null),
+        ? shareContractDocument(contract, customer?.name ?? null)
+        : printContractDocument(contract, customer?.name ?? null),
     );
     setExporting(null);
   }

@@ -58,8 +58,8 @@ describe('migration v14: fabrics.category (Teslim K1)', () => {
     const db = v13Db();
     migrate(db);
 
-    expect(readUserVersion(db)).toBe(15);
-    expect(CURRENT_SCHEMA_VERSION).toBe(15);
+    expect(readUserVersion(db)).toBe(16);
+    expect(CURRENT_SCHEMA_VERSION).toBe(16);
     expect(categories(db)).toEqual({
       'mt-plain': 'fabric',
       'adet-plain': 'accessory',
@@ -85,7 +85,7 @@ describe('migration v14: fabrics.category (Teslim K1)', () => {
     for (let index = 0; index < 13; index += 1) db.exec(MIGRATIONS[index]);
     db.exec('PRAGMA user_version = 13');
     migrate(db);
-    expect(readUserVersion(db)).toBe(15);
+    expect(readUserVersion(db)).toBe(16);
     expect(loadAll(db).fabrics).toEqual([]);
   });
 
@@ -93,7 +93,7 @@ describe('migration v14: fabrics.category (Teslim K1)', () => {
     const db = v13Db();
     insert(db, 'app_meta', { key: 'snapshot_at', value: NOW });
     expect(inspectBackup(db)).toMatchObject({ ok: true });
-    expect(readUserVersion(db)).toBe(15);
+    expect(readUserVersion(db)).toBe(16);
     expect(categories(db)['rustik-mt']).toBe('accessory');
     migrate(db);
     expect(categories(db)['both']).toBe('fabric');

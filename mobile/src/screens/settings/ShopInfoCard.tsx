@@ -3,6 +3,7 @@ import { Image, Pressable, View } from 'react-native';
 
 import { AppText } from '../../components/ui/AppText';
 import { isLogoDataUri, shopInitials } from '../../domain/catalog';
+import { partyTaxLine } from '../../domain/contract';
 import { useCatalogStore } from '../../store/catalogStore';
 import { TOUCH } from '../../theme/layout';
 import { AVATAR_SIZE } from '../customers/components/customerInfoLayout';
@@ -21,6 +22,8 @@ export function ShopInfoCard({ children }: { children?: ReactNode }) {
   const address = useCatalogStore((state) => state.settings.shopAddress);
   const phone = useCatalogStore((state) => state.settings.shopPhone);
   const logo = useCatalogStore((state) => state.settings.shopLogo);
+  const taxOffice = useCatalogStore((state) => state.settings.shopTaxOffice);
+  const taxNumber = useCatalogStore((state) => state.settings.shopTaxNumber);
   const [formOpen, setFormOpen] = useState(false);
 
   return (
@@ -54,6 +57,11 @@ export function ShopInfoCard({ children }: { children?: ReactNode }) {
           <AppText variant="measurement" className="font-num-semibold text-[19px] text-text">
             {phone ?? '—'}
           </AppText>
+          {(taxOffice !== null || taxNumber !== null) && (
+            <AppText variant="body" className="font-sans-medium text-[15px] text-text-secondary">
+              {partyTaxLine({ taxOffice, taxNumber })}
+            </AppText>
+          )}
           <AppText variant="subtitle" className="mt-1 text-[13.5px]">
             Teklif, imalat föyü ve sözleşmenin başlığına basılır.
           </AppText>

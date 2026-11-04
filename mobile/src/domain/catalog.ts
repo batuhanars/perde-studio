@@ -107,6 +107,9 @@ export interface ShopSettings {
   shopPhone: string | null;
   /** Logo (Logo contract): `data:image/png;base64,...` ya da `null`. */
   shopLogo: string | null;
+  /** Vergi dairesi / vergi no (Teslim Revize P1): yalnız sözleşmede basılır; boş = `null`. Vergi no metin saklanır. */
+  shopTaxOffice: string | null;
+  shopTaxNumber: string | null;
 }
 
 const LOGO_DATA_URI_PREFIX = 'data:image/png;base64,';
@@ -123,7 +126,7 @@ export function isLogoDataUri(value: string | null): value is string {
 export const SHOP_SETTINGS_ID = 'shop';
 
 export function defaultShopSettings(): ShopSettings {
-  return { fabricAllowanceCm: null, shopName: null, shopAddress: null, shopPhone: null, shopLogo: null };
+  return { fabricAllowanceCm: null, shopName: null, shopAddress: null, shopPhone: null, shopLogo: null, shopTaxOffice: null, shopTaxNumber: null };
 }
 
 /**

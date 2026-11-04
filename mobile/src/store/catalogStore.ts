@@ -74,7 +74,14 @@ interface CatalogStore {
    * (Logo contract): verilmezse mevcut logo kalır; `null` kaldırır; PNG data
    * URI değilse (`isLogoDataUri`) saklanmaz, `null` sayılır.
    */
-  setShopInfo: (info: { name: string; address: string; phone: string; logo?: string | null }) => void;
+  setShopInfo: (info: {
+    name: string;
+    address: string;
+    phone: string;
+    logo?: string | null;
+    taxOffice?: string;
+    taxNumber?: string;
+  }) => void;
 
   /** Açılışta ve geri yüklemeden sonra veritabanından yüklenen katalog. Kullanıcı eylemi değil: yazım üretmez. */
   hydrateCatalog: (catalog: {
@@ -242,21 +249,25 @@ export const useCatalogStore = create<CatalogStore>((set, get) => ({
     return true;
   },
 
-  setShopInfo: ({ name, address, phone, logo }) => {
+  setShopInfo: ({ name, address, phone, logo, taxOffice, taxNumber }) => {
     const shopName = normalizeOptionalText(name);
     const shopAddress = normalizeOptionalText(address);
     const shopPhone = normalizeOptionalText(phone);
     const current = get().settings;
+    const shopTaxOffice = taxOffice === undefined ? current.shopTaxOffice : normalizeOptionalText(taxOffice);
+    const shopTaxNumber = taxNumber === undefined ? current.shopTaxNumber : normalizeOptionalText(taxNumber);
     const shopLogo = logo === undefined ? current.shopLogo : isLogoDataUri(logo ?? null) ? logo : null;
     if (
       current.shopName === shopName &&
       current.shopAddress === shopAddress &&
       current.shopPhone === shopPhone &&
-      current.shopLogo === shopLogo
+      current.shopLogo === shopLogo &&
+      current.shopTaxOffice === shopTaxOffice &&
+      current.shopTaxNumber === shopTaxNumber
     ) {
       return;
     }
-    set({ settings: { ...current, shopName, shopAddress, shopPhone, shopLogo } });
+    set({ settings: { ...current, shopName, shopAddress, shopPhone, shopLogo, shopTaxOffice, shopTaxNumber } });
   },
 
   hydrateCatalog: ({ fabrics, pleatTypes, contractClauses, settings }) =>

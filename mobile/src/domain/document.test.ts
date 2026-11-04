@@ -44,7 +44,7 @@ const fabrics: Fabric[] = [
   },
 ];
 const pleatTypes: PleatType[] = [{ id: 'p1', sortIndex: 0, name: "3'lü", ratio: 3, archivedAt: null }];
-const shop: ShopSettings = { fabricAllowanceCm: 20, shopName: 'Yıldırım Perde', shopAddress: 'Bursa', shopPhone: '0224', shopLogo: null };
+const shop: ShopSettings = { fabricAllowanceCm: 20, shopName: 'Yıldırım Perde', shopAddress: 'Bursa', shopPhone: '0224', shopLogo: null, shopTaxOffice: null, shopTaxNumber: null };
 
 const tul = (id: string, quantity: number | null, unitPrice: number | null): ProductLayer => ({
   id,
@@ -101,6 +101,7 @@ function build(overrides: Partial<Order> = {}): OrderDocumentInput {
     discount: null,
     discountPercent: null,
     discountIncludesItems: false,
+    paymentTerms: null,
     deposit: null,
     lockedAt: '2026-10-12T10:00:00.000Z',
     contract: null,
@@ -225,16 +226,16 @@ describe('buildOrderDocument', () => {
     expect(quote.delivery).toBe('—');
     expect(buildOrderDocument(build({ deliveryDate: '2026-11-05' }), 'quote').delivery).toBe('05.11.2026');
     expect(quote.counts).toBe('3 oda · 5 pencere');
-    expect(quote.header.orderNumber).toBe('Sipariş #142');
+    expect(quote.header).not.toHaveProperty('orderNumber');
   });
 
-  it('dosya adı ASCII, müşteri adı eklenir; ad yoksa eski biçim (A-f)', () => {
-    expect(documentFileName('quote', 142)).toBe('Teklif-142.pdf');
-    expect(documentFileName('quote', 142, 'Ahmet Yılmaz')).toBe('Teklif-142-Ahmet-Yilmaz.pdf');
-    expect(documentFileName('production', 142, 'Çağrı Öztürk')).toBe('Imalat-Foyu-142-Cagri-Ozturk.pdf');
-    expect(documentFileName('quote', 142, '—')).toBe('Teklif-142.pdf');
-    expect(buildOrderDocument(build(), 'production').fileName).toBe('Imalat-Foyu-142-Kazim.pdf');
-    expect(buildOrderDocument(build(), 'quote').fileName).toBe('Teklif-142-Kazim.pdf');
+  it('dosya adı küçük harf ASCII, müşteri adı eklenir, numara yok; ad yoksa yalnız önek (P1-1)', () => {
+    expect(documentFileName('quote')).toBe('teklif.pdf');
+    expect(documentFileName('quote', 'Ayşe Yılmaz')).toBe('teklif-ayse-yilmaz.pdf');
+    expect(documentFileName('production', 'Çağrı Öztürk')).toBe('imalat-foyu-cagri-ozturk.pdf');
+    expect(documentFileName('quote', '—')).toBe('teklif.pdf');
+    expect(buildOrderDocument(build(), 'production').fileName).toBe('imalat-foyu-kazim.pdf');
+    expect(buildOrderDocument(build(), 'quote').fileName).toBe('teklif-kazim.pdf');
   });
 
   it('hediye: birim fiyat 0 -> "Hediye" (birim ve tutar), null -> "—"; toplama 0 girer, eksik sayılmaz', () => {

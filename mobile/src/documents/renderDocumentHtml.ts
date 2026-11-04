@@ -44,7 +44,6 @@ body { font-family: ${FONT_STACK}; color: ${C.text}; font-size: 12px; line-heigh
 .shop-info { font-size: 10.5px; color: ${C.muted}; line-height: 1.35; }
 .doc-meta { text-align: right; }
 .doc-title { font-size: 13.5px; font-weight: 700; letter-spacing: .04em; color: ${C.accent}; }
-.doc-no { font-family: ${NUM_STACK}; font-size: 14px; font-weight: 600; color: ${C.secondary}; }
 .doc-date { font-family: ${NUM_STACK}; font-size: 13px; color: ${C.muted}; }
 .who { display: flex; justify-content: space-between; align-items: flex-start; margin-bottom: 14px; }
 .cap { font-size: 9.5px; letter-spacing: .1em; text-transform: uppercase; color: ${C.label}; font-weight: 700; }
@@ -215,13 +214,12 @@ export interface BrandHeader {
   shopAddress: string | null;
   shopPhone: string | null;
   title: string;
-  orderNumber: string;
   date: string;
   /** Firma logosu (PNG data URI); `null` ya da PNG değilse baş harf kutusu. Anlık görüntüye girmez, basım anında ayardan gelir. */
   logo: string | null;
 }
 
-/** Logo (yoksa harfler) + firma adı/adres/telefon solda, belge adı + sipariş no + tarih sağda (teklif, föy, sözleşme). */
+/** Logo (yoksa harfler) + firma adı/adres/telefon solda, belge adı + tarih sağda (belgede sipariş no yok, Teslim Revize P1) (teklif, föy, sözleşme). */
 export function brandHeaderHtml(header: BrandHeader): string {
   const info = [header.shopAddress, header.shopPhone].filter((part): part is string => part !== null && part !== '');
   return (
@@ -233,7 +231,7 @@ export function brandHeaderHtml(header: BrandHeader): string {
     (info.length === 0 ? '' : `<div class="shop-info">${info.map((part) => escapeHtml(part).replace(/\n/g, '<br>')).join('<br>')}</div>`) +
     `</div></div>` +
     `<div class="doc-meta"><div class="doc-title">${escapeHtml(header.title)}</div>` +
-    `<div class="doc-no">${escapeHtml(header.orderNumber)}</div><div class="doc-date">${escapeHtml(header.date)}</div></div></div>`
+    `<div class="doc-date">${escapeHtml(header.date)}</div></div></div>`
   );
 }
 

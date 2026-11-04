@@ -1,13 +1,14 @@
 import { View } from 'react-native';
 
 import { AppText } from '../../../components/ui/AppText';
-import { signatureLabel, type ContractDocument, type ContractParty, type ContractRole, type OrderContract } from '../../../domain/contract';
+import { partyTaxLine, signatureLabel, type ContractDocument, type ContractParty, type ContractRole, type OrderContract } from '../../../domain/contract';
 import { SignatureBox } from './SignatureBox';
 
 const SECTION_LABEL = 'font-sans-bold text-[10.5px] tracking-[0.1em] text-text-label';
 
 function PartyBox({ title, party }: { title: string; party: ContractParty }) {
-  const detail = [party.address, party.phone].filter((line): line is string => line !== null);
+  const tax = partyTaxLine(party);
+  const detail = [party.address, party.phone, tax].filter((line): line is string => line !== null);
   return (
     <View className="flex-1 gap-[3px] rounded-lg border border-line-softer px-3 py-2.5">
       <AppText variant="label" className={SECTION_LABEL}>
@@ -45,9 +46,6 @@ export function ContractDocumentView({ document, contract, onSign }: ContractDoc
           {document.title}
         </AppText>
         <View className="items-end gap-0.5">
-          <AppText variant="body" className="font-sans-bold text-[14px] text-text-secondary">
-            {document.orderNumber}
-          </AppText>
           <AppText variant="measurement" className="font-num-semibold text-[14px] text-text-muted">
             {document.date}
           </AppText>

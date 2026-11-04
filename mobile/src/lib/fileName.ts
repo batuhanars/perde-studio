@@ -16,8 +16,11 @@ export function fileNamePart(name: string | null): string {
   return dashed.slice(0, MAX_LENGTH).replace(/-+$/, '');
 }
 
-/** `<önek>-<no>[-<ad>].pdf`; ad boşsa ya da yalnız simgeyse bugünkü biçim. */
-export function pdfFileName(prefix: string, orderNumber: number, customerName: string | null): string {
+/**
+ * `<önek>[-<ad>].pdf`, küçük harf, numara yok (Teslim Revize P1). Ad boşsa ya da yalnız
+ * simgeyse yalnız önek. Dosya adı biçimi tek bu noktadadır (ayırt edici sonek kararı gelirse buraya).
+ */
+export function pdfFileName(prefix: string, customerName: string | null): string {
   const part = fileNamePart(customerName);
-  return part === '' ? `${prefix}-${orderNumber}.pdf` : `${prefix}-${orderNumber}-${part}.pdf`;
+  return (part === '' ? `${prefix}.pdf` : `${prefix}-${part}.pdf`).toLowerCase();
 }

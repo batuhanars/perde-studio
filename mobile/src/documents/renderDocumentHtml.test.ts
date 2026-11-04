@@ -28,6 +28,8 @@ const shop: ShopSettings = {
   shopAddress: 'Bursa\nOsmangazi',
   shopPhone: '0224',
   shopLogo: null,
+  shopTaxOffice: null,
+  shopTaxNumber: null,
 };
 
 const layer: ProductLayer = {
@@ -53,6 +55,7 @@ function input(customerName = 'Kazım'): OrderDocumentInput {
     discount: 9876,
     discountPercent: null,
     discountIncludesItems: false,
+    paymentTerms: null,
     deposit: 4567,
     lockedAt: '2026-10-12T10:00:00.000Z',
     contract: null,

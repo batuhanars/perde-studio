@@ -1,7 +1,7 @@
 import type { Fabric, PleatType, ShopSettings } from './catalog';
 import { fabricUnitLabel, shopInitials } from './catalog';
 import { formatMeasurement, segmentDisplayWeights, totalWidth } from './measurement';
-import { formatOrderDate, formatOrderNumber, type Order } from './order';
+import { formatOrderDate, type Order } from './order';
 import {
   formatDeliveryDate,
   GIFT_LABEL,
@@ -165,7 +165,6 @@ export interface DocHeader {
   shopPhone: string | null;
   /** "MÜŞTERİ TEKLİFİ" / "İMALAT FÖYÜ". */
   title: string;
-  orderNumber: string;
   /** Kilit tarihi `GG.AA.YYYY`. */
   date: string;
 }
@@ -227,8 +226,8 @@ export interface OrderDocumentInput {
 }
 
 /** Paylaşılan dosyanın adı (B-c, Teslim Revize A-f): ASCII, `Teklif-142-Ahmet-Yilmaz.pdf`; ad yoksa `Teklif-142.pdf`. */
-export function documentFileName(kind: DocumentKind, orderNumber: number, customerName: string | null = null): string {
-  return pdfFileName(kind === 'quote' ? 'Teklif' : 'Imalat-Foyu', orderNumber, customerName);
+export function documentFileName(kind: DocumentKind, customerName: string | null = null): string {
+  return pdfFileName(kind === 'quote' ? 'teklif' : 'imalat-foyu', customerName);
 }
 
 /** Paylaşım penceresi başlığı. */
@@ -423,14 +422,13 @@ export function buildOrderDocument(input: OrderDocumentInput, kind: DocumentKind
 
   const windowCount = order.rooms.reduce((sum, room) => sum + room.windows.length, 0);
   const common: DocumentCommon = {
-    fileName: documentFileName(kind, order.number, input.customer?.name ?? null),
+    fileName: documentFileName(kind, input.customer?.name ?? null),
     header: {
       initials: shopInitials(shop.shopName),
       shopName: shop.shopName ?? '',
       shopAddress: shop.shopAddress,
       shopPhone: shop.shopPhone,
       title: kind === 'quote' ? 'MÜŞTERİ TEKLİFİ' : 'İMALAT FÖYÜ',
-      orderNumber: `Sipariş ${formatOrderNumber(order.number)}`,
       date: order.lockedAt === null ? NONE : formatOrderDate(order.lockedAt),
     },
     customer: input.customer ?? { name: NONE, address: null, phone: null },

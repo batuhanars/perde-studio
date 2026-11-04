@@ -76,6 +76,7 @@ export interface OrderRow {
   deposit: number | null;
   locked_at: string | null;
   discount_includes_items: 0 | 1;
+  payment_terms: string | null;
 }
 
 export interface OrderItemRow {
@@ -193,6 +194,8 @@ export interface OrderContractRow {
   customer_signed_at: string | null;
   seller_signature: string | null;
   seller_signed_at: string | null;
+  customer_national_id: string | null;
+  reopened_at: string | null;
 }
 
 export interface ContractClauseRow {
@@ -209,6 +212,8 @@ export interface ShopSettingsRow {
   shop_address: string | null;
   shop_phone: string | null;
   shop_logo: string | null;
+  shop_tax_office: string | null;
+  shop_tax_number: string | null;
 }
 
 /** Tablo adından satır tipine. */
@@ -252,6 +257,7 @@ export const TABLE_COLUMNS: { [T in TableName]: readonly (keyof TableRowMap[T] &
     'deposit',
     'locked_at',
     'discount_includes_items',
+    'payment_terms',
   ],
   order_items: ['id', 'order_id', 'sort_index', 'name', 'quantity', 'unit', 'unit_price'],
   order_contracts: [
@@ -262,6 +268,8 @@ export const TABLE_COLUMNS: { [T in TableName]: readonly (keyof TableRowMap[T] &
     'customer_signed_at',
     'seller_signature',
     'seller_signed_at',
+    'customer_national_id',
+    'reopened_at',
   ],
   rooms: ['id', 'order_id', 'sort_index', 'name'],
   windows: ['id', 'room_id', 'sort_index', 'left_height', 'right_height', 'canvas_x', 'canvas_y', 'note'],
@@ -305,7 +313,7 @@ export const TABLE_COLUMNS: { [T in TableName]: readonly (keyof TableRowMap[T] &
   ],
   pleat_types: ['id', 'sort_index', 'name', 'ratio', 'archived_at'],
   contract_clauses: ['id', 'sort_index', 'text', 'archived_at'],
-  shop_settings: ['id', 'fabric_allowance_cm', 'shop_name', 'shop_address', 'shop_phone', 'shop_logo'],
+  shop_settings: ['id', 'fabric_allowance_cm', 'shop_name', 'shop_address', 'shop_phone', 'shop_logo', 'shop_tax_office', 'shop_tax_number'],
 };
 
 // ---------------------------------------------------------------------------
@@ -338,6 +346,7 @@ export function orderToRow(order: Order): OrderRow {
     deposit: order.deposit,
     locked_at: order.lockedAt,
     discount_includes_items: order.discountIncludesItems ? (1 as const) : (0 as const),
+    payment_terms: order.paymentTerms,
   };
 }
 
@@ -367,6 +376,8 @@ export function orderContractToRow(orderId: string, contract: OrderContract): Or
     customer_signed_at: contract.customerSignedAt,
     seller_signature: signatureJson(contract.sellerSignature),
     seller_signed_at: contract.sellerSignedAt,
+    customer_national_id: contract.customerNationalId,
+    reopened_at: contract.reopenedAt,
   };
 }
 
@@ -509,6 +520,8 @@ export function settingsToRow(settings: ShopSettings): ShopSettingsRow {
     shop_address: settings.shopAddress,
     shop_phone: settings.shopPhone,
     shop_logo: settings.shopLogo,
+    shop_tax_office: settings.shopTaxOffice,
+    shop_tax_number: settings.shopTaxNumber,
   };
 }
 
@@ -592,6 +605,8 @@ export function rowToSettings(row: ShopSettingsRow): ShopSettings {
     shopAddress: row.shop_address,
     shopPhone: row.shop_phone,
     shopLogo: row.shop_logo,
+    shopTaxOffice: row.shop_tax_office,
+    shopTaxNumber: row.shop_tax_number,
   };
 }
 
@@ -717,6 +732,8 @@ export function rowToOrderContract(row: OrderContractRow): OrderContract | null 
     customerSignedAt: customerSignature === null ? null : row.customer_signed_at,
     sellerSignature,
     sellerSignedAt: sellerSignature === null ? null : row.seller_signed_at,
+    customerNationalId: row.customer_national_id,
+    reopenedAt: row.reopened_at,
   };
 }
 
@@ -736,6 +753,7 @@ export function rowToOrder(row: OrderRow, rooms: Room[], items: OrderItem[], con
     deposit: row.deposit,
     lockedAt: row.locked_at,
     discountIncludesItems: row.discount_includes_items === 1,
+    paymentTerms: row.payment_terms,
     contract,
     items,
     rooms,

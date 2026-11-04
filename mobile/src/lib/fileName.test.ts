@@ -25,9 +25,11 @@ describe('fileNamePart (A-f)', () => {
 });
 
 describe('pdfFileName', () => {
-  it('ad varsa eklenir, yoksa eski biçim', () => {
-    expect(pdfFileName('Teklif', 142, 'Ahmet Yılmaz')).toBe('Teklif-142-Ahmet-Yilmaz.pdf');
-    expect(pdfFileName('Teklif', 142, '&')).toBe('Teklif-142.pdf');
-    expect(pdfFileName('Sozlesme', 142, null)).toBe('Sozlesme-142.pdf');
+  it('ad varsa eklenir, küçük harf, numara yok; ad yoksa yalnız önek', () => {
+    expect(pdfFileName('teklif', 'Ahmet Yılmaz')).toBe('teklif-ahmet-yilmaz.pdf');
+    expect(pdfFileName('teklif', 'İPEK IŞIK')).toBe('teklif-ipek-isik.pdf');
+    expect(pdfFileName('teklif', '&')).toBe('teklif.pdf');
+    expect(pdfFileName('sozlesme', '—')).toBe('sozlesme.pdf');
+    expect(pdfFileName('sozlesme', null)).toBe('sozlesme.pdf');
   });
 });

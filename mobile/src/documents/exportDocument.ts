@@ -75,7 +75,7 @@ async function ensureShareAvailable(): Promise<void> {
   if (!(await isAvailableAsync())) throw new ShareUnavailableError();
 }
 
-/** Teklif / föy: `Teklif-<no>-<Ad>.pdf` / `Imalat-Foyu-<no>-<Ad>.pdf`. */
+/** Teklif / föy: `teklif-<ad>.pdf` / `imalat-foyu-<ad>.pdf`. */
 export async function shareOrderDocument(doc: OrderDocument): Promise<void> {
   await ensureShareAvailable();
   await sharePdf(await orderHtml(doc), doc.fileName, documentTitle(doc.kind));
@@ -85,20 +85,18 @@ export async function printOrderDocument(doc: OrderDocument): Promise<void> {
   await printHtml(await orderHtml(doc), doc.fileName);
 }
 
-/** İmzalı sözleşme: `Sozlesme-<no>-<Ad>.pdf`. */
+/** İmzalı sözleşme: `sozlesme-<ad>.pdf`. */
 export async function shareContractDocument(
   contract: OrderContract,
-  orderNumber: number,
   customerName: string | null,
 ): Promise<void> {
   await ensureShareAvailable();
-  await sharePdf(await contractHtml(contract), contractFileName(orderNumber, customerName), 'Satış Sözleşmesi');
+  await sharePdf(await contractHtml(contract), contractFileName(customerName), 'Satış Sözleşmesi');
 }
 
 export async function printContractDocument(
   contract: OrderContract,
-  orderNumber: number,
   customerName: string | null,
 ): Promise<void> {
-  await printHtml(await contractHtml(contract), contractFileName(orderNumber, customerName));
+  await printHtml(await contractHtml(contract), contractFileName(customerName));
 }

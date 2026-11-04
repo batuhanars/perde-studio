@@ -1,5 +1,5 @@
 import { shopInitials } from '../domain/catalog';
-import { signatureLabel, type ContractDocument, type ContractParty, type OrderContract } from '../domain/contract';
+import { partyTaxLine, signatureLabel, type ContractDocument, type ContractParty, type OrderContract } from '../domain/contract';
 import { signatureToSvgPath, type Signature } from '../domain/signature';
 import { DOC_COLORS as C } from './documentColors';
 import { brandHeaderHtml, documentBodyHtml, DOCUMENT_CSS } from './renderDocumentHtml';
@@ -53,10 +53,12 @@ body { padding-bottom: 14px; }
 
 function partyHtml(title: string, party: ContractParty): string {
   const sub = [party.address, party.phone].filter((part): part is string => part !== null && part !== '');
+  const tax = partyTaxLine(party);
   return (
     `<div class="c-party"><div class="cap">${escapeHtml(title)}</div>` +
     `<div class="c-party-name">${escapeHtml(party.name)}</div>` +
     (sub.length === 0 ? '' : `<div class="c-party-sub">${sub.map((part) => escapeHtml(part).replace(/\n/g, '<br>')).join('<br>')}</div>`) +
+    (tax === null ? '' : `<div class="c-party-sub">${escapeHtml(tax)}</div>`) +
     `</div>`
   );
 }
@@ -121,7 +123,6 @@ export function renderContractHtml(contract: OrderContract, fontCss: string, log
     shopAddress: doc.seller.address,
     shopPhone: doc.seller.phone,
     title: doc.title,
-    orderNumber: doc.orderNumber,
     date: doc.date,
     logo,
   };
@@ -129,7 +130,7 @@ export function renderContractHtml(contract: OrderContract, fontCss: string, log
     `<!doctype html><html lang="tr"><head><meta charset="utf-8">` +
     `<meta name="viewport" content="width=device-width, initial-scale=1">` +
     `<title>${escapeHtml(doc.title)}</title><style>${fontCss}${DOCUMENT_CSS}${CONTRACT_CSS}</style></head><body>` +
-    `<div class="c-foot">${escapeHtml(doc.orderNumber)} · Satış Sözleşmesi</div>` +
+    `<div class="c-foot">Satış Sözleşmesi</div>` +
     brandHeaderHtml(header) +
     contractPageHtml(doc, contract) +
     `<div class="c-annex"><div class="c-annex-title">EK: SİPARİŞ DETAYI</div>${documentBodyHtml(quote, { note: false })}</div>` +

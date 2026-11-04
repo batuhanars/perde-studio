@@ -109,7 +109,7 @@ describe('eş fon ön değeri (Teslim G3)', () => {
     const input: OrderDocumentInput = {
       order,
       customer: { name: 'K', address: null, phone: null },
-      shop: { ...SETTINGS, shopName: 'S', shopAddress: null, shopPhone: null, shopLogo: null },
+      shop: { ...SETTINGS, shopName: 'S', shopAddress: null, shopPhone: null, shopLogo: null, shopTaxOffice: null, shopTaxNumber: null },
       fabrics: [],
       pleatTypes: PLEATS,
     };

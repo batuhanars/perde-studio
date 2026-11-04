@@ -13,7 +13,7 @@ import { buildOrderDocument, type OrderDocumentInput } from '../domain/document'
 import { documentBodyHtml, renderDocumentHtml } from './renderDocumentHtml';
 import { renderContractHtml } from './renderContractHtml';
 
-const shop: ShopSettings = { fabricAllowanceCm: null, shopName: 'Yıldırım Perde', shopAddress: 'Bursa', shopPhone: '0224', shopLogo: null };
+const shop: ShopSettings = { fabricAllowanceCm: null, shopName: 'Yıldırım Perde', shopAddress: 'Bursa', shopPhone: '0224', shopLogo: null, shopTaxOffice: null, shopTaxNumber: null };
 
 const layer: ProductLayer = {
   id: 'l1',
@@ -41,6 +41,7 @@ function order(): Order {
     discount: 123,
     discountPercent: null,
     discountIncludesItems: false,
+    paymentTerms: null,
     deposit: 4567,
     lockedAt: '2026-10-12T10:00:00.000Z',
     contract: null,
@@ -67,11 +68,11 @@ function order(): Order {
   };
 }
 
-function contract(clauses: string[], buyerName = 'Kazım'): OrderContract {
+function contract(clauses: string[], buyerName = 'Kazım', shopOverride: Partial<ShopSettings> = {}): OrderContract {
   const input: ContractSnapshotInput = {
     order: order(),
     customer: { name: buyerName, address: 'Nilüfer', phone: '0532' },
-    shop,
+    shop: { ...shop, ...shopOverride },
     clauses: clauses.map((text, index) => ({ id: `k${index}`, sortIndex: index, text, archivedAt: null })),
     fabrics: [],
     pleatTypes: [],
@@ -82,6 +83,8 @@ function contract(clauses: string[], buyerName = 'Kazım'): OrderContract {
     customerSignedAt: '2026-10-15T10:00:00.000Z',
     sellerSignature: SIG_B,
     sellerSignedAt: '2026-10-15T10:05:00.000Z',
+    customerNationalId: null,
+    reopenedAt: null,
   };
 }
 
@@ -138,7 +141,7 @@ describe('renderContractHtml (test 10)', () => {
     expect(renderContractHtml(data, '')).toBe(renderContractHtml(JSON.parse(JSON.stringify(data)), ''));
   });
 
-  it('dış kaynak yok; yazı tipi CSS gömülür; her sayfada sipariş no altbilgisi', () => {
+  it('dış kaynak yok; yazı tipi CSS gömülür; her sayfada altbilgi (sipariş no yok)', () => {
     const html = renderContractHtml(contract(['x']), "@font-face{font-family:'Barlow';}");
     expect(html).not.toContain('fonts.googleapis');
     expect(html).not.toContain('<link');
@@ -146,7 +149,7 @@ describe('renderContractHtml (test 10)', () => {
     expect(html).not.toContain('http://');
     expect(html).not.toContain('https://');
     expect(html).toContain("@font-face{font-family:'Barlow';}");
-    expect(html).toContain('<div class="c-foot">Sipariş #142 · Satış Sözleşmesi</div>');
+    expect(html).toContain('<div class="c-foot">Satış Sözleşmesi</div>');
     expect(html).toContain('SATIŞ SÖZLEŞMESİ');
   });
 
@@ -156,14 +159,74 @@ describe('renderContractHtml (test 10)', () => {
   });
 });
 
+describe('belgede sipariş numarası yok (P1-2)', () => {
+  it('sözleşme HTML içinde "Sipariş #" yok; eski anlık görüntüde orderNumber alanı dursa da basılmaz', () => {
+    const data = contract(['x']);
+    expect(renderContractHtml(data, '')).not.toContain('Sipariş #');
+    const old = JSON.parse(JSON.stringify(data));
+    old.snapshot.document.orderNumber = 'Sipariş #142';
+    old.snapshot.quote.header.orderNumber = 'Sipariş #142';
+    expect(renderContractHtml(old, '')).not.toContain('Sipariş #');
+    expect(renderContractHtml(old, '')).not.toContain('doc-no');
+  });
+
+  it('teklif ve föy HTML içinde "Sipariş #" yok; eski anlık görüntüyle de yok', () => {
+    const input: OrderDocumentInput = { order: order(), customer: { name: 'Kazım', address: null, phone: null }, shop, fabrics: [], pleatTypes: [] };
+    for (const kind of ['quote', 'production'] as const) {
+      const doc = buildOrderDocument(input, kind);
+      expect(renderDocumentHtml(doc, '')).not.toContain('Sipariş #');
+      const old = JSON.parse(JSON.stringify(doc));
+      old.header.orderNumber = 'Sipariş #142';
+      expect(renderDocumentHtml(old, '')).not.toContain('Sipariş #');
+    }
+  });
+});
+
+describe('vergi bilgisi yalnız sözleşmede (P1-4/5)', () => {
+  const TAX = { shopTaxOffice: 'Osmangazi', shopTaxNumber: '1234567890' };
+
+  it('dolu: satıcı bloğunda "Vergi Dairesi: X · Vergi No: Y"', () => {
+    expect(renderContractHtml(contract(['x'], 'Kazım', TAX), '')).toContain('Vergi Dairesi: Osmangazi · Vergi No: 1234567890');
+  });
+
+  it('tek dolu olan da yazılır; boşsa satır yok', () => {
+    const onlyOffice = renderContractHtml(contract(['x'], 'Kazım', { shopTaxOffice: 'Osmangazi' }), '');
+    expect(onlyOffice).toContain('Vergi Dairesi: Osmangazi');
+    expect(onlyOffice).not.toContain('Vergi No');
+    const onlyNumber = renderContractHtml(contract(['x'], 'Kazım', { shopTaxNumber: '99' }), '');
+    expect(onlyNumber).toContain('Vergi No: 99');
+    expect(onlyNumber).not.toContain('Vergi Dairesi');
+    expect(renderContractHtml(contract(['x']), '')).not.toContain('Vergi');
+  });
+
+  it('kaçışlıdır; teklif ve föyde basılmaz', () => {
+    expect(renderContractHtml(contract(['x'], 'Kazım', { shopTaxOffice: '<b>&' }), '')).toContain('Vergi Dairesi: &lt;b&gt;&amp;');
+    const input: OrderDocumentInput = { order: order(), customer: null, shop: { ...shop, ...TAX }, fabrics: [], pleatTypes: [] };
+    for (const kind of ['quote', 'production'] as const) {
+      const html = renderDocumentHtml(buildOrderDocument(input, kind), '');
+      expect(html).not.toContain('Vergi');
+      expect(html).not.toContain('1234567890');
+    }
+  });
+
+  it('eski anlık görüntü (satıcıda vergi alanı yok) hatasız basılır', () => {
+    const old = JSON.parse(JSON.stringify(contract(['x'], 'Kazım', TAX)));
+    delete old.snapshot.document.seller.taxOffice;
+    delete old.snapshot.document.seller.taxNumber;
+    const html = renderContractHtml(old, '');
+    expect(html).toContain('SATIŞ SÖZLEŞMESİ');
+    expect(html).not.toContain('Vergi');
+  });
+});
+
 describe('isContractComplete, contractFileName', () => {
-  it('yalnız iki imza da varken tamam; dosya adı Sozlesme-<no>.pdf', () => {
+  it('yalnız iki imza da varken tamam; dosya adı sozlesme-<ad>.pdf (numarasız)', () => {
     const full = contract(['x']);
     expect(isContractComplete(full)).toBe(true);
     expect(isContractComplete({ ...full, sellerSignature: null, sellerSignedAt: null })).toBe(false);
     expect(isContractComplete(null)).toBe(false);
-    expect(contractFileName(142)).toBe('Sozlesme-142.pdf');
-    expect(contractFileName(142, 'Çağrı Öztürk')).toBe('Sozlesme-142-Cagri-Ozturk.pdf');
+    expect(contractFileName()).toBe('sozlesme.pdf');
+    expect(contractFileName('Çağrı Öztürk')).toBe('sozlesme-cagri-ozturk.pdf');
   });
 });
 

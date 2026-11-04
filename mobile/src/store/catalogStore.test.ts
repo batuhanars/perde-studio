@@ -130,6 +130,15 @@ describe('kumaş payı (F10)', () => {
     expect(cat().settings.fabricAllowanceCm).toBeNull();
   });
 
+  it('vergi bilgisi kırpılır, boş null; verilmezse dokunulmaz (P1)', () => {
+    cat().setShopInfo({ name: 'A', address: '', phone: '', taxOffice: ' Osmangazi ', taxNumber: '0123456789' });
+    expect(cat().settings).toMatchObject({ shopTaxOffice: 'Osmangazi', shopTaxNumber: '0123456789' });
+    cat().setShopInfo({ name: 'B', address: '', phone: '' });
+    expect(cat().settings).toMatchObject({ shopName: 'B', shopTaxOffice: 'Osmangazi', shopTaxNumber: '0123456789' });
+    cat().setShopInfo({ name: 'B', address: '', phone: '', taxOffice: '', taxNumber: '  ' });
+    expect(cat().settings).toMatchObject({ shopTaxOffice: null, shopTaxNumber: null });
+  });
+
   it('aynı değer yeni referans üretmez (gereksiz yazım yok)', () => {
     cat().setFabricAllowance(20);
     const before = cat().settings;
@@ -162,7 +171,16 @@ describe('firma bilgisi (PDF Belge B-a)', () => {
     cat().setShopInfo({ name: 'A', address: 'B', phone: 'C' });
     expect(cat().settings.fabricAllowanceCm).toBe(20);
     cat().setFabricAllowance(25);
-    expect(cat().settings).toEqual({ fabricAllowanceCm: 25, shopName: 'A', shopAddress: 'B', shopPhone: 'C', shopLogo: null });
+    expect(cat().settings).toEqual({ fabricAllowanceCm: 25, shopName: 'A', shopAddress: 'B', shopPhone: 'C', shopLogo: null, shopTaxOffice: null, shopTaxNumber: null });
+  });
+
+  it('vergi bilgisi kırpılır, boş null; verilmezse dokunulmaz (P1)', () => {
+    cat().setShopInfo({ name: 'A', address: '', phone: '', taxOffice: ' Osmangazi ', taxNumber: '0123456789' });
+    expect(cat().settings).toMatchObject({ shopTaxOffice: 'Osmangazi', shopTaxNumber: '0123456789' });
+    cat().setShopInfo({ name: 'B', address: '', phone: '' });
+    expect(cat().settings).toMatchObject({ shopName: 'B', shopTaxOffice: 'Osmangazi', shopTaxNumber: '0123456789' });
+    cat().setShopInfo({ name: 'B', address: '', phone: '', taxOffice: '', taxNumber: '  ' });
+    expect(cat().settings).toMatchObject({ shopTaxOffice: null, shopTaxNumber: null });
   });
 
   it('aynı değer yeni referans üretmez (gereksiz yazım yok)', () => {

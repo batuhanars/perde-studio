@@ -74,6 +74,8 @@ export interface Order {
   discountIncludesItems: boolean;
   /** Alınan kapora (TL); `null` = girilmedi, hesapta 0. */
   deposit: number | null;
+  /** Ödeme şartları (Teslim Revize P2): siparişe ait serbest metin, sözleşmede basılır; boş = `null`. */
+  paymentTerms: string | null;
   /** Kilitlendiği an (ISO), `null` = açık (Siparişi Kilitle contract L-a). Durum `OrderStatus`ta değil, buradan türer. */
   lockedAt: string | null;
   /**

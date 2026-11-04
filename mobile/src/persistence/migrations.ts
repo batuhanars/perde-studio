@@ -515,11 +515,24 @@ CREATE INDEX idx_layer_addons_layer ON layer_addons(layer_id);
 `;
 
 /**
+ * v16 (Teslim Revize P): vergi bilgisi (firma ayarı), sipariş başına ödeme şartları,
+ * sözleşme kaydında müşteri TC'si ve "imzalar kalarak yeniden açıldı" zamanı.
+ * Hepsi `NULL` doğar; boş metin saklanmaz.
+ */
+const SCHEMA_V16 = `
+ALTER TABLE shop_settings ADD COLUMN shop_tax_office TEXT;
+ALTER TABLE shop_settings ADD COLUMN shop_tax_number TEXT;
+ALTER TABLE orders ADD COLUMN payment_terms TEXT;
+ALTER TABLE order_contracts ADD COLUMN customer_national_id TEXT;
+ALTER TABLE order_contracts ADD COLUMN reopened_at TEXT;
+`;
+
+/**
  * `MIGRATIONS[i]`, `user_version = i` iken uygulanır; sonra `user_version`
  * `i + 1` olur (K9). Yayınlanmış bir migration bir daha düzenlenmez:
  * değişiklik yeni eleman olarak eklenir.
  */
-export const MIGRATIONS: readonly string[] = [SCHEMA_V1, SCHEMA_V2, SCHEMA_V3, SCHEMA_V4, SCHEMA_V5, SCHEMA_V6, SCHEMA_V7, SCHEMA_V8, SCHEMA_V9, SCHEMA_V10, SCHEMA_V11, SCHEMA_V12, SCHEMA_V13, SCHEMA_V14, SCHEMA_V15];
+export const MIGRATIONS: readonly string[] = [SCHEMA_V1, SCHEMA_V2, SCHEMA_V3, SCHEMA_V4, SCHEMA_V5, SCHEMA_V6, SCHEMA_V7, SCHEMA_V8, SCHEMA_V9, SCHEMA_V10, SCHEMA_V11, SCHEMA_V12, SCHEMA_V13, SCHEMA_V14, SCHEMA_V15, SCHEMA_V16];
 
 export const CURRENT_SCHEMA_VERSION = MIGRATIONS.length;
 

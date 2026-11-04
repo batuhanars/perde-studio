@@ -26,6 +26,17 @@ export interface ContractParty {
   name: string;
   address: string | null;
   phone: string | null;
+  /** Yalnız satıcıda (Teslim Revize P1); eski anlık görüntüde yoktur. */
+  taxOffice?: string | null;
+  taxNumber?: string | null;
+}
+
+/** Satıcı bloğundaki vergi satırı: `Vergi Dairesi: X · Vergi No: Y`; tek dolu olan da yazılır, ikisi de boşsa `null`. */
+export function partyTaxLine(party: Pick<ContractParty, 'taxOffice' | 'taxNumber'>): string | null {
+  const parts: string[] = [];
+  if (party.taxOffice != null && party.taxOffice !== '') parts.push(`Vergi Dairesi: ${party.taxOffice}`);
+  if (party.taxNumber != null && party.taxNumber !== '') parts.push(`Vergi No: ${party.taxNumber}`);
+  return parts.length === 0 ? null : parts.join(' · ');
 }
 
 export interface ContractMoneyBox {
@@ -36,8 +47,6 @@ export interface ContractMoneyBox {
 
 export interface ContractDocument {
   title: string;
-  /** "Sipariş #N". */
-  orderNumber: string;
   /** Kilit tarihi `GG.AA.YYYY` ya da "—". */
   date: string;
   seller: ContractParty;
@@ -84,9 +93,14 @@ export function buildContractDocument(input: ContractDocumentInput): ContractDoc
 
   return {
     title: 'SATIŞ SÖZLEŞMESİ',
-    orderNumber: `Sipariş ${formatOrderNumber(order.number)}`,
     date: order.lockedAt === null ? NONE : formatOrderDate(order.lockedAt),
-    seller: { name: shop.shopName ?? '', address: shop.shopAddress, phone: shop.shopPhone },
+    seller: {
+      name: shop.shopName ?? '',
+      address: shop.shopAddress,
+      phone: shop.shopPhone,
+      taxOffice: shop.shopTaxOffice,
+      taxNumber: shop.shopTaxNumber,
+    },
     buyer: customer ?? { name: NONE, address: null, phone: null },
     summary,
     money: [
@@ -143,6 +157,10 @@ export interface OrderContract {
   customerSignedAt: string | null;
   sellerSignature: Signature | null;
   sellerSignedAt: string | null;
+  /** Müşteri T.C. Kimlik No (P2): yalnız sözleşme kaydında, anlık görüntüde değil; boş = `null`. */
+  customerNationalId: string | null;
+  /** İmzalar kalarak düzenlemeye açıldığı an (P3); `null` = hiç açılmadı. */
+  reopenedAt: string | null;
 }
 
 /**
@@ -164,6 +182,8 @@ export function signOrderContract(
     customerSignedAt: null,
     sellerSignature: null,
     sellerSignedAt: null,
+    customerNationalId: null,
+    reopenedAt: null,
   };
   return role === 'customer'
     ? { ...base, customerSignature: signature, customerSignedAt: at }
@@ -207,9 +227,9 @@ export function signaturePadSubtitle(input: { name: string; orderNumber: number;
   return parts.join(' · ');
 }
 
-/** Paylaşılan sözleşme dosyasının adı (S-j, Teslim Revize A-f): ASCII, `Sozlesme-142-Ahmet-Yilmaz.pdf`. */
-export function contractFileName(orderNumber: number, customerName: string | null = null): string {
-  return pdfFileName('Sozlesme', orderNumber, customerName);
+/** Paylaşılan sözleşme dosyasının adı (S-j, Teslim Revize A-f): ASCII küçük harf, numarasız, `sozlesme-ahmet-yilmaz.pdf`. */
+export function contractFileName(customerName: string | null = null): string {
+  return pdfFileName('sozlesme', customerName);
 }
 
 /** İki imza da atılmış mı (S-e: yalnız o zaman Paylaş / Yazdır, S-j: yalnız o zaman PDF). */

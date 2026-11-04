@@ -24,7 +24,7 @@ const SHORT: Signature = { width: 1000, height: 400, strokes: [[0, 0, 5, 0]] };
 const T0 = '2026-10-15T10:00:00.000Z';
 const T1 = '2026-10-15T11:30:00.000Z';
 
-const shop: ShopSettings = { fabricAllowanceCm: 20, shopName: 'Yıldırım Perde', shopAddress: 'Bursa', shopPhone: '0224', shopLogo: null };
+const shop: ShopSettings = { fabricAllowanceCm: 20, shopName: 'Yıldırım Perde', shopAddress: 'Bursa', shopPhone: '0224', shopLogo: null, shopTaxOffice: null, shopTaxNumber: null };
 
 function pricing(quantity: number | null, unitPrice: number | null) {
   return { fabricId: null, pleatTypeId: null, quantity, quantityManual: false, unitPrice };
@@ -81,6 +81,7 @@ function input(overrides: Partial<Order> = {}, clauses: ContractClause[] = [clau
     discount: 500,
     discountPercent: null,
     discountIncludesItems: false,
+    paymentTerms: null,
     deposit: 300,
     lockedAt: T0,
     contract: null,
@@ -140,9 +141,9 @@ describe('buildContractDocument', () => {
 
   it('taraflar; müşteri yoksa "—", firma adı boş dizge değil null alanlar korunur', () => {
     const doc = buildContractDocument(input());
-    expect(doc.seller).toEqual({ name: 'Yıldırım Perde', address: 'Bursa', phone: '0224' });
+    expect(doc.seller).toEqual({ name: 'Yıldırım Perde', address: 'Bursa', phone: '0224', taxOffice: null, taxNumber: null });
     expect(doc.buyer).toEqual({ name: 'Kazım', address: 'Nilüfer', phone: '0532' });
-    expect(doc.orderNumber).toBe('Sipariş #142');
+    expect(doc).not.toHaveProperty('orderNumber');
     expect(buildContractDocument({ ...input(), customer: null }).buyer.name).toBe('—');
   });
 
@@ -200,6 +201,8 @@ describe('contractStatus, signatureLabel, hasAnySignature', () => {
     customerSignedAt: null,
     sellerSignature: null,
     sellerSignedAt: null,
+    customerNationalId: null,
+    reopenedAt: null,
   };
 
   it('durum metinleri', () => {
