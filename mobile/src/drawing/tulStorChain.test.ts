@@ -134,13 +134,30 @@ describe('AE: çizim geometrisi', () => {
     expect(chainShape(by(win([...pair(null, null)]), 'tul'), BODY)).toBeNull();
   });
 
-  it('diğer tiplerde twinX yok, eski zincir değişmedi', () => {
-    const stor = { ...createMechanical('stor'), id: 's', chainSide: 'right' } as ProductLayer;
-    const p = by(win([stor]), 's');
-    const chain = chainShape(p, BODY)!;
-    expect(chain.twinX).toBeUndefined();
-    expect(chain.x).toBeCloseTo(p.x + p.width - CHAIN_INSET_DP, 6);
-    expect(chain.y1).toBeCloseTo(p.y + p.height, 6);
+  it('diğer tiplerde twinX yok; tepeden başlar (§E), x ve sarkma eski değerde', () => {
+    for (const type of ['stor', 'dikey_stor', 'zebra', 'jaluzi'] as const) {
+      const layer = { ...createMechanical(type), id: 's', chainSide: 'right' } as ProductLayer;
+      const p = by(win([layer]), 's');
+      const chain = chainShape(p, BODY)!;
+      const bottom = p.y + p.height;
+      expect(chain.twinX).toBeUndefined();
+      expect(chain.x).toBeCloseTo(p.x + p.width - CHAIN_INSET_DP, 6);
+      expect(chain.y1).toBeCloseTo(p.y, 6); // kutunun tepesi
+      expect(chain.y2).toBeCloseTo(Math.max(bottom, Math.min(bottom + p.height * CHAIN_LENGTH_RATIO, BODY.bottom - CHAIN_DOT_RADIUS_DP)), 6);
+      expect(chain.dot).toEqual({ x: chain.x, y: chain.y2 });
+    }
+  });
+
+  it('plise ve motorlu kutuda zincir yok (§E)', () => {
+    const plise = { ...createMechanical('plise'), id: 'p', chainSide: 'right' } as ProductLayer;
+    expect(chainShape(by(win([plise]), 'p'), BODY)).toBeNull();
+    const motor = {
+      ...createMechanical('zebra'),
+      id: 'z',
+      chainSide: 'right',
+      options: { drive: { kind: 'motor', power: null, side: 'left' }, jumboFrame: null },
+    } as ProductLayer;
+    expect(chainShape(by(win([motor]), 'z'), BODY)).toBeNull();
   });
 
   it('silindir yalnız başlangıç bölmesinde, kutunun tepesinde', () => {

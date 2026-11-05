@@ -148,7 +148,7 @@ export interface ChainShape {
 }
 
 /**
- * Zincir (C-d): kutunun seçilen alt köşesinden `CHAIN_INSET_DP` içeride, kutunun
+ * Zincir (C-d, Revize AE §E): kutunun seçilen köşesinden `CHAIN_INSET_DP` içeride, kutunun TEPESİNDEN başlayıp
  * altından aşağı kutu yüksekliğinin %35'i kadar sarkan çizgi, ucunda nokta.
  * Gövde altını (nokta dahil) geçmez, geçecekse kısalır. Yön yoksa ya da kutu
  * değilse `null`.
@@ -168,7 +168,7 @@ export function chainShape(
   const right = placement.chainSide === 'right';
   const x = right ? box.x + box.width - CHAIN_INSET_DP : box.x + CHAIN_INSET_DP;
   const bottom = box.y + box.height;
-  const y1 = tulStor ? box.y : bottom;
+  const y1 = box.y;
   const y2 = Math.max(bottom, Math.min(bottom + box.height * CHAIN_LENGTH_RATIO, body.bottom - CHAIN_DOT_RADIUS_DP));
   return {
     x,

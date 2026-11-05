@@ -124,9 +124,9 @@ describe('fonFoldLines', () => {
 describe('chainShape', () => {
   const box = { shape: 'box' as const, x: 100, y: 20, width: 80, height: 100 };
 
-  it('sağ: çizgi kutunun sağ alt köşesinden 4 dp içeride, altından %35 sarkar, uçta nokta', () => {
+  it('sağ: çizgi kutunun tepesinden başlar, sağ kenardan 4 dp içeride, altından %35 sarkar, uçta nokta (Revize AE §E)', () => {
     const chain = chainShape({ ...box, chainSide: 'right' }, { bottom: 400 });
-    expect(chain).toMatchObject({ x: 180 - CHAIN_INSET_DP, y1: 120, y2: 155, radius: CHAIN_DOT_RADIUS_DP });
+    expect(chain).toMatchObject({ x: 180 - CHAIN_INSET_DP, y1: 20, y2: 155, radius: CHAIN_DOT_RADIUS_DP });
     expect(chain?.dot).toEqual({ x: 176, y: 155 });
   });
 
@@ -146,9 +146,9 @@ describe('chainShape', () => {
     expect((chain?.y2 ?? 0) + CHAIN_DOT_RADIUS_DP).toBeLessThanOrEqual(130);
   });
 
-  it('kutu gövde altına dayalıysa çizgi uzunluğu sıfıra iner, negatif olmaz', () => {
+  it('kutu gövde altına dayalıysa sarkma sıfıra iner (çizgi kutu altında biter), negatif olmaz', () => {
     const chain = chainShape({ ...box, chainSide: 'right' }, { bottom: 121 });
-    expect(chain?.y2).toBe(chain?.y1);
+    expect(chain?.y2).toBe(box.y + box.height);
   });
 });
 
