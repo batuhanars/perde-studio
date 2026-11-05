@@ -64,8 +64,12 @@ export const ORDER_ROW_HORIZONTAL_PADDING = 18;
 /** Satır sonu `›` sütunu (Teslim Revize AL2); `⋮`in solunda. Genişlik `rowChevronStyle.ts`ten. */
 export const ORDER_CHEVRON_COLUMN_WIDTH = ROW_CHEVRON_WIDTH;
 
+/** Özet metni ile Durum rozeti arasındaki aralık (Teslim Revize AL3b; aralık ölçeği `gap-4` = 16). Özet sütunu bu kadar daralır. */
+export const ORDER_SUMMARY_GAP = 16;
+
 const FIXED_COLUMNS_WIDTH =
   ORDER_NUMBER_COLUMN_WIDTH +
+  ORDER_SUMMARY_GAP +
   ORDER_CHEVRON_COLUMN_WIDTH +
   ORDER_DATE_COLUMN_WIDTH +
   ORDER_ROOM_COLUMN_WIDTH +

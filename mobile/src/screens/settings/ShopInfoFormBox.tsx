@@ -7,7 +7,7 @@ import { AppText } from '../../components/ui/AppText';
 import { pickLogoDataUri } from '../../documents/logoPicker';
 import { isLogoDataUri } from '../../domain/catalog';
 import { useCatalogStore } from '../../store/catalogStore';
-import { TOUCH } from '../../theme/layout';
+import { logoInnerSize, TOUCH } from '../../theme/layout';
 
 const FIELD_CLASS = 'rounded-xl border-[1.5px] border-line-strong bg-white px-4 font-sans text-base text-text';
 
@@ -80,8 +80,8 @@ export function ShopInfoFormBox({ visible, onClose }: ShopInfoFormBoxProps) {
     <FormModal visible={visible} title="Firma Bilgileri" onClose={onClose} onSave={handleSave} canSave>
       <View className="flex-row items-center gap-3">
         {isLogoDataUri(logo) && (
-          <View className="overflow-hidden rounded-xl border border-line bg-white" style={{ width: TOUCH.fieldHeight, height: TOUCH.fieldHeight }}>
-            <Image source={{ uri: logo }} resizeMode="contain" accessibilityLabel="Logo önizlemesi" style={{ width: '100%', height: '100%' }} />
+          <View className="items-center justify-center overflow-hidden rounded-xl border border-line bg-white" style={{ width: TOUCH.fieldHeight, height: TOUCH.fieldHeight }}>
+            <Image source={{ uri: logo }} resizeMode="contain" accessibilityLabel="Logo önizlemesi" style={{ width: logoInnerSize(TOUCH.fieldHeight), height: logoInnerSize(TOUCH.fieldHeight) }} />
           </View>
         )}
         <Pressable

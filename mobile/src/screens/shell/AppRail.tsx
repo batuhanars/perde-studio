@@ -7,7 +7,7 @@ import { AppText } from '../../components/ui/AppText';
 import { formatBackupAge } from '../../domain/backup';
 import { isLogoDataUri, shopInitials } from '../../domain/catalog';
 import { useCatalogStore } from '../../store/catalogStore';
-import { BRAND_BADGE, railBadgeSize, railLogoSize, TOUCH, withBottomInset } from '../../theme/layout';
+import { BRAND_BADGE, logoInnerSize, railBadgeSize, railLogoSize, TOUCH, withBottomInset } from '../../theme/layout';
 import { BackupPanel } from '../backup/BackupPanel';
 import { useBackupStatus } from '../backup/useBackupStatus';
 import { activeRailItem, railNavigationTarget, RAIL_ITEMS } from './railItems';
@@ -110,7 +110,7 @@ export function AppRail() {
           style={{ width: logoSize, height: logoSize, borderRadius: (logoSize * 10) / 44, backgroundColor: isLogoDataUri(logo) ? LOGO_BACKGROUND : RAIL_WHITE.logoBackground }}
         >
           {isLogoDataUri(logo) ? (
-            <Image source={{ uri: logo }} resizeMode="contain" accessibilityLabel="Firma logosu" style={{ width: '100%', height: '100%' }} />
+            <Image source={{ uri: logo }} resizeMode="contain" accessibilityLabel="Firma logosu" style={{ width: logoInnerSize(logoSize), height: logoInnerSize(logoSize) }} />
           ) : (
             <AppText variant="body" className="font-sans-bold text-white" style={{ fontSize: Math.max(17, (logoSize * 17) / 44), lineHeight: Math.max(17, (logoSize * 17) / 44) * 1.25, includeFontPadding: false, textAlignVertical: 'center' }}>
               {shopInitials(companyName)}

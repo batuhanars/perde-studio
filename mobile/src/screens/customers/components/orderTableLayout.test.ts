@@ -1,5 +1,5 @@
 import { ROW_CHEVRON_WIDTH } from '../../../components/shared/rowChevronStyle';
-import { computeOrderSummaryColumnWidth, computeResultColumnWidths, ORDER_CHEVRON_COLUMN_WIDTH, ORDER_MORE_COLUMN_WIDTH, ORDER_SUMMARY_MIN_WIDTH } from './orderTableLayout';
+import { ORDER_SUMMARY_GAP, computeOrderSummaryColumnWidth, computeResultColumnWidths, ORDER_CHEVRON_COLUMN_WIDTH, ORDER_MORE_COLUMN_WIDTH, ORDER_SUMMARY_MIN_WIDTH } from './orderTableLayout';
 
 describe('ORDER_MORE_COLUMN_WIDTH', () => {
   it('⋮ sütunu 44pt dokunma hedefidir (Kalıcılık contract §6c)', () => {
@@ -16,7 +16,7 @@ describe('› sütunu (Teslim Revize AL2)', () => {
   it('Özet sütunu › kadar daralır, sütun toplamı satır iç genişliğini aşmaz', () => {
     const container = 1280;
     const summary = computeOrderSummaryColumnWidth(container);
-    const total = 130 + 130 + 130 + summary + 190 + ORDER_CHEVRON_COLUMN_WIDTH + ORDER_MORE_COLUMN_WIDTH;
+    const total = 130 + 130 + 130 + summary + ORDER_SUMMARY_GAP + 190 + ORDER_CHEVRON_COLUMN_WIDTH + ORDER_MORE_COLUMN_WIDTH;
     expect(total).toBe(container - 36);
   });
 
@@ -25,6 +25,13 @@ describe('› sütunu (Teslim Revize AL2)', () => {
     const archive = computeResultColumnWidths(1000, true);
     expect(active.customer + active.match + 100 + 130 + 190 + ORDER_CHEVRON_COLUMN_WIDTH).toBe(1000 - 36);
     expect(archive.customer + archive.match + 100 + 130 + 190 + ORDER_MORE_COLUMN_WIDTH).toBe(1000 - 36);
+  });
+});
+
+describe('Özet–Durum aralığı (AL3b)', () => {
+  it('aralık 16 ve Özet sütunundan düşülür', () => {
+    expect(ORDER_SUMMARY_GAP).toBe(16);
+    expect(computeOrderSummaryColumnWidth(1280)).toBe(1280 - 36 - (130 * 3 + 190 + 24 + 44) - ORDER_SUMMARY_GAP);
   });
 });
 
@@ -39,13 +46,13 @@ describe('computeOrderSummaryColumnWidth', () => {
 
   it('dört sabit sütuna bile yer yoksa taban genişliğe düşer', () => {
     // Sabit sütunlar toplamı 130+130+130+190+44 (⋮) = 624, artı satır iç
-    // Sabit sütunlar toplamı 130+130+130+190+24 (›)+44 (⋮) = 648, artı satır iç
+    // Sabit sütunlar toplamı 130+130+130+190+24 (›)+44 (⋮) = 664 (Özet–Durum aralığı 16 dahil), artı satır iç
     expect(computeOrderSummaryColumnWidth(500)).toBe(ORDER_SUMMARY_MIN_WIDTH);
   });
 
   it('geniş kapsayıcıda kalan genişliği verir (sabit sütunlar VE satır iç boşluğu çıkarılmış)', () => {
-    // 1280 - 2*18 (satır iç boşluğu) - 648 (sabit sütunlar, › ve ⋮ dahil) = 596
-    expect(computeOrderSummaryColumnWidth(1280)).toBe(596);
+    // 1280 - 2*18 (satır iç boşluğu) - 664 (sabit sütunlar, aralık, › ve ⋮ dahil) = 580
+    expect(computeOrderSummaryColumnWidth(1280)).toBe(580);
   });
 
   it('iç boşluk düşülmeseydi son sütun taşardı — bu regresyonun kendisi (cihazda ölçüldü)', () => {
@@ -55,7 +62,7 @@ describe('computeOrderSummaryColumnWidth', () => {
     // "Durum" sütunu 190 yerine ~171dp ölçüldü). Doğru sonuç iç boşluk kadar
     // (36dp) daha dar olmalı — üstteki testle aynı değeri farklı bir
     // gerekçeyle doğruluyor.
-    const withoutPaddingFix = 1280 - 648; // eski (hatalı) hesap
+    const withoutPaddingFix = 1280 - 664; // eski (hatalı) hesap
     expect(computeOrderSummaryColumnWidth(1280)).toBeLessThan(withoutPaddingFix);
   });
 });

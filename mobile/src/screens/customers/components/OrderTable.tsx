@@ -13,6 +13,7 @@ import { OrderStatusBadge } from './OrderStatusBadge';
 import {
   computeOrderSummaryColumnWidth,
   ORDER_MORE_COLUMN_WIDTH,
+  ORDER_SUMMARY_GAP,
   ORDER_DATE_COLUMN_WIDTH,
   ORDER_NUMBER_COLUMN_WIDTH,
   ORDER_ROOM_COLUMN_WIDTH,
@@ -88,6 +89,7 @@ export function OrderTable({ orders, onPressOrder, onArchiveOrder, onDeleteOrder
         <AppText variant="label" className="font-sans-bold" style={{ width: summaryWidth }}>
           Özet
         </AppText>
+        <View style={{ width: ORDER_SUMMARY_GAP }} />
         <AppText variant="label" className="font-sans-bold" style={{ width: ORDER_STATUS_COLUMN_WIDTH }}>
           Durum
         </AppText>
@@ -132,6 +134,7 @@ export function OrderTable({ orders, onPressOrder, onArchiveOrder, onDeleteOrder
           >
             {orderSummary(order)}
           </AppText>
+          <View style={{ width: ORDER_SUMMARY_GAP }} />
           <View style={{ width: ORDER_STATUS_COLUMN_WIDTH }}>
             <OrderStatusBadge order={order} />
           </View>

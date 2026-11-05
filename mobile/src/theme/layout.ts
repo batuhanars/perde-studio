@@ -346,6 +346,19 @@ export function railLogoSize(railWidth: number): number {
   return Math.min(RAIL_LOGO_MAX, Math.max(RAIL_LOGO_MIN, railWidth * 0.4));
 }
 
+/** Logo kutusunun iç payı: kutu kenarının %8i (Teslim Revize AL3b), her kenardan. Kırpılan logo kutuya/yuvarlak köşeye değmesin. */
+export const LOGO_INSET_RATIO = 0.08;
+
+/** Logo kutusunun her kenardan iç payı. Logo yokken (baş harf) kullanılmaz. */
+export function logoInset(boxSize: number): number {
+  return boxSize <= 0 ? 0 : boxSize * LOGO_INSET_RATIO;
+}
+
+/** Logonun çizileceği kenar: kutu eksi iki yan pay. */
+export function logoInnerSize(boxSize: number): number {
+  return Math.max(0, boxSize - 2 * logoInset(boxSize));
+}
+
 /** Boş ekran silüetinin kenarı: içerik alanının kısa kenarı × oran. */
 export function watermarkSize(containerWidth: number, containerHeight: number): number {
   if (containerWidth <= 0 || containerHeight <= 0) return 0;

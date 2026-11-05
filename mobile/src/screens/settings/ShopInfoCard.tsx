@@ -5,7 +5,7 @@ import { AppText } from '../../components/ui/AppText';
 import { isLogoDataUri, shopInitials } from '../../domain/catalog';
 import { partyTaxLine } from '../../domain/contract';
 import { useCatalogStore } from '../../store/catalogStore';
-import { TOUCH } from '../../theme/layout';
+import { logoInnerSize, TOUCH } from '../../theme/layout';
 import { AVATAR_SIZE } from '../customers/components/customerInfoLayout';
 import { ShopInfoFormBox } from './ShopInfoFormBox';
 
@@ -31,10 +31,10 @@ export function ShopInfoCard({ children }: { children?: ReactNode }) {
       <View className="flex-row items-start gap-5">
         {isLogoDataUri(logo) ? (
           <View
-            className="overflow-hidden rounded-2xl border border-line bg-white"
+            className="items-center justify-center overflow-hidden rounded-2xl border border-line bg-white"
             style={{ width: AVATAR_SIZE, height: AVATAR_SIZE }}
           >
-            <Image source={{ uri: logo }} resizeMode="contain" accessibilityLabel="Firma logosu" style={{ width: '100%', height: '100%' }} />
+            <Image source={{ uri: logo }} resizeMode="contain" accessibilityLabel="Firma logosu" style={{ width: logoInnerSize(AVATAR_SIZE), height: logoInnerSize(AVATAR_SIZE) }} />
           </View>
         ) : (
           <View
