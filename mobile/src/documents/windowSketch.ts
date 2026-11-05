@@ -117,7 +117,7 @@ export function windowSketchSvg(sketch: WindowSketch): string {
   const layout = sketchLayout(sketch.layers, ranges, sketch.totalCm, BODY_W, BODY_H, {
     leftHeight: sketch.leftHeightCm ?? null,
     rightHeight: sketch.rightHeightCm ?? null,
-  });
+  }, sketch.ribbonSpacingCm ?? null);
   const bodyH = BODY_H * layout.heightFactor;
   const bodyBottom = BODY_TOP + bodyH;
   const viewH = LABEL_H + TICK + bodyH + TOTAL_H;

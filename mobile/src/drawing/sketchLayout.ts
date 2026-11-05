@@ -70,7 +70,8 @@ export function sketchLayout(
   total: Measurement,
   bodyWidth: number,
   baseBodyHeight: number,
-  windowHeights?: { leftHeight: Measurement; rightHeight: Measurement }
+  windowHeights?: { leftHeight: Measurement; rightHeight: Measurement },
+  ribbonSpacingCm: number | null = null
 ): SketchLayout {
   const rowCount = sketchRowCount(layers);
   const heightFactor = bodyHeightFactor(rowCount);
@@ -85,7 +86,7 @@ export function sketchLayout(
   const segments = pieces.map((piece, index) => ({ id: piece.id, kind: piece.kind, sortIndex: index, width: null, note: null })) as WidthSegment[];
   const ranges = pieces.map((piece) => ({ left: piece.left / SKETCH_SCALE, width: piece.width / SKETCH_SCALE }));
   return {
-    placements: productLayerPlacements(productLayers, segments, ranges, body, total, windowHeights),
+    placements: productLayerPlacements(productLayers, segments, ranges, body, total, windowHeights, ribbonSpacingCm),
     body,
     rowCount,
     heightFactor,

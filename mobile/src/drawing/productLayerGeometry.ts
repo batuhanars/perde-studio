@@ -99,6 +99,8 @@ export interface LayerPlacement {
   options?: ProductOptions | null;
   /** Yalnız jaluzide: katmanın kendi genişliği (cm); jaluzi kurdele çizgi sayısı buradan türer (Teslim Revize AG). `null` = boş. */
   widthCm?: number | null;
+  /** Yalnız jaluzide: perdecinin kurdele aralığı ayarı (cm, Teslim Revize AI); `null` = girilmedi, 2 kurdele çizilir. */
+  ribbonSpacingCm?: number | null;
   /** Yalnız mekanikte: bitişik bölme çifti içindeki yer (L3); tül storda bölme deseni, pliseda süs kuralı buna bakar. */
   pairPart?: PairPart | null;
 }
@@ -745,7 +747,8 @@ export function productLayerPlacements(
   segmentRanges: readonly SegmentRange[],
   body: BodyRect,
   total: Measurement,
-  windowHeights?: { leftHeight: Measurement; rightHeight: Measurement }
+  windowHeights?: { leftHeight: Measurement; rightHeight: Measurement },
+  ribbonSpacingCm: number | null = null
 ): LayerPlacement[] {
   const bodyWidth = body.right - body.left;
   const bodyHeight = body.bottom - body.top;
@@ -951,7 +954,7 @@ export function productLayerPlacements(
         included: layer.included,
         chainSide: drawnChainSide(layer),
         pairPart: layer.pairPart,
-        ...(layer.type === 'jaluzi' ? { widthCm: layer.width } : {}),
+        ...(layer.type === 'jaluzi' ? { widthCm: layer.width, ribbonSpacingCm } : {}),
         ...optionsOf(layer),
         labelTop: 0, // dikey/yatay yerleşim `ProductLayerLabels`te kutudan hesaplanır
         ...box,

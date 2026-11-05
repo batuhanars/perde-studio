@@ -6,6 +6,7 @@ import type { Rect } from '../../../components/shared/keypadPosition';
 import { AppText } from '../../../components/ui/AppText';
 import { formatMeasurement, segmentLabel, segmentLetter, totalWidth } from '../../../domain/measurement';
 import type { CurtainSide, NoteTarget, Window } from '../../../domain/types';
+import { useCatalogStore } from '../../../store/catalogStore';
 import { SELECTION_INSET_RATIO, TOUCH } from '../../../theme/layout';
 import {
   EDGE_STUB_HEIGHT,
@@ -111,6 +112,8 @@ export function WindowFrame({
   onPressLayers,
 }: WindowFrameProps) {
   const [canvasSize, setCanvasSize] = useState({ width: 0, height: 0 });
+  // Jaluzi kurdele aralığı (Teslim Revize AI): Ayarlar'dan, yalnız çizimi etkiler.
+  const ribbonSpacingCm = useCatalogStore((state) => state.settings.ribbonSpacingCm);
   // Her çip için ayrı bir native ref lazım (measureInWindow çipin KENDİ
   // ekran konumunu verir) — dinamik listede tekli useRef yetmez, id'ye göre
   // haritalanan bir ref deposu kullanılıyor.
@@ -174,7 +177,7 @@ export function WindowFrame({
   const layerPlacements = productLayerPlacements(win.productLayers, win.widthSegments, segmentRanges, body, total, {
     leftHeight: win.leftHeight,
     rightHeight: win.rightHeight,
-  });
+  }, ribbonSpacingCm);
   // Tuvalde KISA tip adı (Tül, Fon, Stor ...): tül ve güneşlikte panelle AYNI numaralı etiket.
   // Ad kuralı `drawing/layerNames.ts`te, PDF çizimiyle ortak.
   const baseNames = layerCanvasNames(win.productLayers);

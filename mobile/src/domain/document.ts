@@ -146,6 +146,8 @@ export interface WindowSketch {
   /** Pencere yükseklikleri (cm, sayı; Teslim Z): mekanik kutu boyu oranı için. Boş `null`. */
   leftHeightCm?: number | null;
   rightHeightCm?: number | null;
+  /** Jaluzi kurdele aralığı ayarı (cm, Teslim Revize AI): belgeyi kuran yerdeki ayardan; `null` = girilmedi. */
+  ribbonSpacingCm?: number | null;
   /** Pencere toplam genişliği (cm, birimsiz); boş `?` + `missing`. */
   overall: DocMeasure;
 }
@@ -328,7 +330,7 @@ function optionsField(layer: ProductLayer): { options: ProductOptions } | Record
  * soluk çizilir); föy için `withoutExcludedLayers` onu modelden çıkarır. Dahil
  * olma kararı tek yerde, `isIncluded`.
  */
-function windowSketch(win: Window): WindowSketch {
+function windowSketch(win: Window, ribbonSpacingCm: number | null): WindowSketch {
   const weights = segmentDisplayWeights(win.widthSegments);
   const pieces: SketchPiece[] = win.widthSegments.map((segment, index) => ({
     id: segment.id,
@@ -363,6 +365,7 @@ function windowSketch(win: Window): WindowSketch {
     rightHeight: measure(win.rightHeight, false),
     leftHeightCm: win.leftHeight,
     rightHeightCm: win.rightHeight,
+    ribbonSpacingCm,
     overall: measure(totalWidth(win.widthSegments), false),
   };
 }
@@ -424,7 +427,7 @@ export function buildOrderDocument(input: OrderDocumentInput, kind: DocumentKind
         subtotal += layerTotal(layer);
         return [{ ...docLine(layer, row, win), ...priceOf(row) }, ...addonLines(layer, labels[index])];
       });
-      return { label: printed.length > 1 ? `${room.name} · Pencere ${win.sortIndex + 1}` : null, sketch: windowSketch(win), lines };
+      return { label: printed.length > 1 ? `${room.name} · Pencere ${win.sortIndex + 1}` : null, sketch: windowSketch(win, shop.ribbonSpacingCm), lines };
     });
     pricedRooms.push({ name: toTurkishUpperCase(room.name), windows, subtotal: formatMoney(subtotal), rustikTally: rustikTallyText(roomRustikTally(room)) });
   }

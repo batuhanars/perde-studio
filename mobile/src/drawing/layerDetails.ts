@@ -127,19 +127,37 @@ function reducerShape(box: Box, body: BodyRect, drive: DriveOptions | null): Dra
 }
 
 /**
- * Jaluzi kurdelesi (Teslim Revize AG): çizgi sayısı katman genişliğinden türer, `n = max(2, floor(genişlik / aralık))`,
- * çizgiler kutuda eşit aralıklı (`x = x0 + genişlik × (i + 1) / (n + 1)`). Aralık GEÇİCİ (perdeciden gerçek değer
- * bekleniyor); tek sabit, başka yerde yazılmaz. Katman genişliği boş/sıfırsa eski sabit konumlar (`RIBBON_POSITIONS`).
+ * Jaluzi kurdelesi (Teslim Revize AI): çizgi sayısı katman genişliği ve perdecinin kurdele aralığı ayarından türer,
+ * `n = max(2, floor(genişlik / aralık))`, çizgiler kutuda eşit aralıklı (`x = x0 + genişlik × (i + 1) / (n + 1)`).
+ * Aralık ayardan gelir (`ShopSettings.ribbonSpacingCm`), hazır değer yok. Aralık boş/pozitif değilse ya da katman
+ * genişliği boşsa eski sabit konumlar (`RIBBON_POSITIONS`).
  */
-export const RIBBON_SPACING_CM = 20;
 export const RIBBON_POSITIONS: readonly number[] = [0.33, 0.67];
 export const RIBBON_WIDTH_DP = 3;
 
 /** Kurdele çizgilerinin kutu içi oranları (0-1); tuval ve PDF aynı fonksiyondan çizer. */
-export function ribbonRatios(widthCm: number | null | undefined): readonly number[] {
+export function ribbonRatios(widthCm: number | null | undefined, spacingCm: number | null | undefined): readonly number[] {
   if (widthCm === null || widthCm === undefined || !(widthCm > 0)) return RIBBON_POSITIONS;
-  const count = Math.max(2, Math.floor(widthCm / RIBBON_SPACING_CM));
+  if (spacingCm === null || spacingCm === undefined || !(spacingCm > 0)) return RIBBON_POSITIONS;
+  return evenRatios(Math.max(2, Math.floor(widthCm / spacingCm)));
+}
+
+function evenRatios(count: number): number[] {
   return Array.from({ length: count }, (_, index) => (index + 1) / (count + 1));
+}
+
+/** Kurdele çizgisi üst sınırı: kutu genişliğinin her 2 dp'sine en çok bir çizgi (çok küçük aralık binlerce çizgi üretmesin). */
+export const RIBBON_MIN_GAP_DP = 2;
+/** Çizgi kalınlığının komşu çizgi aralığına oranı; aralık dar olunca çizgi incelir. */
+export const RIBBON_WIDTH_GAP_RATIO = 0.3;
+
+/**
+ * Sıkışma kuralı (tek yer): çizgi kalınlığı komşu çizgi aralığından türer, `clamp(aralık × 0.3, 1, RIBBON_WIDTH_DP)`.
+ * Renkli kurdelenin alt çizgisi `kalınlık + min(2, kalınlık × 2 / 3)`. Aralık 10 dp ve üstünde 3 ve 5 dp aynen.
+ */
+export function ribbonStrokeWidths(gapDp: number): { line: number; under: number } {
+  const line = Math.min(Math.max(gapDp * RIBBON_WIDTH_GAP_RATIO, 1), RIBBON_WIDTH_DP);
+  return { line, under: line + Math.min(2, (line * 2) / 3) };
 }
 /** Stor çıtası: 3 dp çizgi; en alttaki çıta alt kenardan 1,5 dp içeride. */
 export const SLAT_WIDTH_DP = 3;
@@ -171,13 +189,18 @@ function motorCylinder(box: Box, body: BodyRect, drive: DriveOptions | null): Dr
  * Jaluzi kurdelesi. Renk seçilmemişse bugünkü tek çizgi; seçilmişse (N2) her kurdele iki çizgi: altta `'ribbon'` rengi
  * iki dp daha kalın (beyaz/krem kurdele de görünsün), üstte seçilen hex.
  */
-function ribbonLines(box: Box, hex: string | null, widthCm: number | null | undefined): DrawOp[] {
-  return ribbonRatios(widthCm).flatMap((ratio): DrawOp[] => {
+function ribbonLines(box: Box, hex: string | null, widthCm: number | null | undefined, spacingCm: number | null | undefined): DrawOp[] {
+  let ratios = ribbonRatios(widthCm, spacingCm);
+  // Üst sınır yalnız çizim: sınıra takılınca da eşit dağılır.
+  const cap = Math.floor(box.width / RIBBON_MIN_GAP_DP);
+  if (ratios.length > cap) ratios = evenRatios(Math.max(cap, 0));
+  const { line, under } = ribbonStrokeWidths(box.width / (ratios.length + 1));
+  return ratios.flatMap((ratio): DrawOp[] => {
     const x = box.x + box.width * ratio;
-    if (hex === null) return [lineOp(x, box.y, x, box.y + box.height, 'ribbon', RIBBON_WIDTH_DP)];
+    if (hex === null) return [lineOp(x, box.y, x, box.y + box.height, 'ribbon', line)];
     return [
-      lineOp(x, box.y, x, box.y + box.height, 'ribbon', RIBBON_WIDTH_DP + 2),
-      { op: 'line', p1: { x, y: box.y }, p2: { x, y: box.y + box.height }, color: 'ribbon', width: RIBBON_WIDTH_DP, hex },
+      lineOp(x, box.y, x, box.y + box.height, 'ribbon', under),
+      { op: 'line', p1: { x, y: box.y }, p2: { x, y: box.y + box.height }, color: 'ribbon', width: line, hex },
     ];
   });
 }
@@ -474,7 +497,7 @@ export function layerDetailOps(placement: LayerPlacement, body: BodyRect): DrawO
     }
     case 'jaluzi': {
       const options = placement.options as JaluziOptions | undefined;
-      return [...(options?.ribbon === true ? ribbonLines(box, options.ribbonColor ?? null, placement.widthCm) : []), ...motorCylinder(box, body, drive), ...reducerShape(box, body, drive)];
+      return [...(options?.ribbon === true ? ribbonLines(box, options.ribbonColor ?? null, placement.widthCm, placement.ribbonSpacingCm) : []), ...motorCylinder(box, body, drive), ...reducerShape(box, body, drive)];
     }
     case 'fon':
       return fonDetails(placement, body);

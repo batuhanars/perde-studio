@@ -14,7 +14,7 @@ import {
   layerDetailOps,
   REDUCER_RING_RADIUS_DP,
   RIBBON_POSITIONS,
-  RIBBON_SPACING_CM,
+  ribbonStrokeWidths,
   ribbonRatios,
   STOR_LINE_SPACING_RATIO,
   WALLPAPER_DOT_RADIUS_DP,
@@ -235,25 +235,71 @@ describe('M3: motor silindiri', () => {
   });
 });
 
-describe('Teslim Revize AG: kurdele çizgi sayısı katman genişliğinden', () => {
+describe('Teslim Revize AI: kurdele çizgi sayısı katman genişliği ve aralık ayarından', () => {
   const ribbonOptions = { material: null, variant: null, drive: none, ribbon: true, ribbonColor: null, zigil: null } as never;
-  const ribbonXs = (widthCm: number | null) =>
-    lines(layerDetailOps(box('jaluzi', { options: ribbonOptions, widthCm }), BODY)).map((op) => op.p1.x);
+  const ribbonXs = (widthCm: number | null, ribbonSpacingCm: number | null = 20) =>
+    lines(layerDetailOps(box('jaluzi', { options: ribbonOptions, widthCm, ribbonSpacingCm }), BODY)).map((op) => op.p1.x);
 
-  it('250 cm -> 12 çizgi; 30 cm -> 2 (en az iki); 400 cm -> 20', () => {
-    expect(RIBBON_SPACING_CM).toBe(20);
+  it('ribbonRatios: boş aralık eski iki konum; 20 ile 250 -> 12; 50 ile 250 -> 5; 80 -> 4; küçük genişlik en az 2', () => {
+    expect(ribbonRatios(250, null)).toBe(RIBBON_POSITIONS);
+    expect(ribbonRatios(250, undefined)).toBe(RIBBON_POSITIONS);
+    expect(ribbonRatios(250, 0)).toBe(RIBBON_POSITIONS);
+    expect(ribbonRatios(250, -5)).toBe(RIBBON_POSITIONS);
+    expect(ribbonRatios(250, 20)).toHaveLength(12);
+    expect(ribbonRatios(250, 50)).toHaveLength(5);
+    expect(ribbonRatios(80, 20)).toHaveLength(4);
+    expect(ribbonRatios(30, 20)).toHaveLength(2);
+    expect(ribbonRatios(10, 20)).toHaveLength(2);
+    expect(ribbonRatios(null, 20)).toBe(RIBBON_POSITIONS);
+    expect(ribbonRatios(0, 20)).toBe(RIBBON_POSITIONS);
+    expect(ribbonRatios(undefined, 20)).toBe(RIBBON_POSITIONS);
+  });
+
+  it('ayarlı: 250 cm -> 12 çizgi; 30 cm -> 2; 400 cm -> 20; 50 aralıkla 250 -> 5', () => {
     expect(ribbonXs(250)).toHaveLength(12);
     expect(ribbonXs(30)).toHaveLength(2);
     expect(ribbonXs(80)).toHaveLength(4);
     expect(ribbonXs(400)).toHaveLength(20);
+    expect(ribbonXs(250, 50)).toHaveLength(5);
   });
 
-  it('genişlik null / sıfır / yok -> eski sabit konumlar', () => {
+  it('ayarsız (aralık null / yok): her genişlikte eski iki konum', () => {
+    expect(ribbonXs(250, null)).toEqual([166, 234]);
+    expect(ribbonXs(400, null)).toEqual([166, 234]);
+    expect(layerDetailOps(box('jaluzi', { options: ribbonOptions, widthCm: 250 }), BODY)).toHaveLength(RIBBON_POSITIONS.length);
+  });
+
+  it('genişlik null / sıfır -> eski sabit konumlar', () => {
     for (const widthCm of [null, 0]) {
       expect(ribbonXs(widthCm)).toEqual([166, 234]);
     }
-    expect(layerDetailOps(box('jaluzi', { options: ribbonOptions }), BODY)).toHaveLength(RIBBON_POSITIONS.length);
-    expect(ribbonRatios(undefined)).toBe(RIBBON_POSITIONS);
+  });
+
+  it('kalınlık aralıktan türer: geniş kutuda 3 ve 5; dar kutuda incelir, en az 1; üst sınır 3', () => {
+    expect(ribbonStrokeWidths(66)).toEqual({ line: 3, under: 5 });
+    expect(ribbonStrokeWidths(10)).toEqual({ line: 3, under: 5 });
+    const mid = ribbonStrokeWidths(5);
+    expect(mid.line).toBeCloseTo(1.5, 9);
+    expect(mid.under).toBeCloseTo(1.5 + 1, 9);
+    expect(ribbonStrokeWidths(0.5)).toEqual({ line: 1, under: 1 + 2 / 3 });
+    expect(ribbonStrokeWidths(1000).line).toBe(3);
+  });
+
+  it('dar aralıkta çizilen çizgi kalınlığı incelir (400 cm, 20 aralık, 200 dp kutu: aralık ~9,5 dp)', () => {
+    const ops = lines(layerDetailOps(box('jaluzi', { options: ribbonOptions, widthCm: 400, ribbonSpacingCm: 20 }), BODY));
+    expect(ops).toHaveLength(20);
+    expect(ops[0].width).toBeCloseTo((200 / 21) * 0.3, 9);
+    // Renkli: alt çizgi üstten kalın, üst çizgi hex taşır.
+    const colored = { ...(ribbonOptions as object), ribbonColor: '#C0392B' } as never;
+    const both = lines(layerDetailOps(box('jaluzi', { options: colored, widthCm: 400, ribbonSpacingCm: 20 }), BODY));
+    expect(both).toHaveLength(40);
+    expect(both[0].width).toBeGreaterThan(both[1].width);
+  });
+
+  it('üst sınır: çok küçük aralık en çok floor(kutu genişliği / 2) çizgi, eşit dağılır', () => {
+    const xs = ribbonXs(400, 0.5);
+    expect(xs).toHaveLength(100);
+    xs.forEach((x, index) => expect(x).toBeCloseTo(100 + (200 * (index + 1)) / 101, 9));
   });
 
   it('eşit aralıklı ve kutuya göre simetrik: x = x0 + w (i+1)/(n+1)', () => {
@@ -263,9 +309,11 @@ describe('Teslim Revize AG: kurdele çizgi sayısı katman genişliğinden', () 
   });
 
   it('PDF SVG aynı çizgi sayısı: tek path içinde çizgi başına bir M', () => {
-    const ops = layerDetailOps(box('jaluzi', { options: ribbonOptions, widthCm: 250 }), BODY);
+    const ops = layerDetailOps(box('jaluzi', { options: ribbonOptions, widthCm: 250, ribbonSpacingCm: 20 }), BODY);
     const svg = detailOpsSvg(ops, { originX: 0, originY: 0, scale: 1 });
     expect((svg.match(/M/g) ?? []).length).toBe(12);
+    const unset = layerDetailOps(box('jaluzi', { options: ribbonOptions, widthCm: 250 }), BODY);
+    expect((detailOpsSvg(unset, { originX: 0, originY: 0, scale: 1 }).match(/M/g) ?? []).length).toBe(2);
   });
 
   it('placement katman genişliğini taşır (tuval ve PDF aynı yoldan), yalnız jaluzide', () => {
@@ -273,7 +321,12 @@ describe('Teslim Revize AG: kurdele çizgi sayısı katman genişliğinden', () 
     const stor = { ...createMechanical('stor'), id: 's', width: 250, height: 100 } as ProductLayer;
     const placements = productLayerPlacements([jaluzi, stor], [], [], { left: 0, top: 0, right: 400, bottom: 300 }, 250);
     expect(placements.find((p) => p.id === 'j')?.widthCm).toBe(250);
+    expect(placements.find((p) => p.id === 'j')?.ribbonSpacingCm).toBeNull();
     expect(placements.find((p) => p.id === 's')).not.toHaveProperty('widthCm');
+    expect(placements.find((p) => p.id === 's')).not.toHaveProperty('ribbonSpacingCm');
+    const withSpacing = productLayerPlacements([jaluzi, stor], [], [], { left: 0, top: 0, right: 400, bottom: 300 }, 250, undefined, 50);
+    expect(withSpacing.find((p) => p.id === 'j')?.ribbonSpacingCm).toBe(50);
+    expect(withSpacing.find((p) => p.id === 's')).not.toHaveProperty('ribbonSpacingCm');
   });
 });
 
