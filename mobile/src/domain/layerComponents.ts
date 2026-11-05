@@ -112,10 +112,11 @@ function optionsPatchFor(layer: ProductLayer, component: LayerComponent, detail:
     case 'gather':
       if (layer.type === 'tul') return detail === 'left' || detail === 'right' || detail === 'both' ? { gather: detail } : null;
       return { gather: true };
+    // Motor ve Redüktör yönsüz eklenmez (Teslim Revize AI): yön yoksa seçenek yazılamaz.
     case 'motor':
-      return { drive: { kind: 'motor', side } } as OptionsPatch;
+      return side === null ? null : ({ drive: { kind: 'motor', side } } as OptionsPatch);
     case 'reducer':
-      return { drive: { kind: 'reducer', side } } as OptionsPatch;
+      return side === null ? null : ({ drive: { kind: 'reducer', side } } as OptionsPatch);
     case 'ribbon':
       return { ribbon: true, ribbonColor: detail !== null && detail !== 'left' && detail !== 'right' ? detail : null };
     case 'jumbo':

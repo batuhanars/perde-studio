@@ -122,7 +122,6 @@ export function ComponentAddFlow({ layers, component, onStepChange, onConfirm }:
           {SIDES.map((value) => (
             <ChoiceButton key={value} label={OPTION_LABELS.side[value]} disabled={false} onPress={() => chooseDetail(value)} />
           ))}
-          {(component === 'motor' || component === 'reducer') && <ChoiceButton label="Yönsüz Devam" disabled={false} onPress={() => chooseDetail(null)} />}
         </View>
       )}
 

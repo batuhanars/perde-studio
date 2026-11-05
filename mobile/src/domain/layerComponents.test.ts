@@ -104,8 +104,26 @@ describe('applyLayerComponent', () => {
     const motor = applyLayerComponent([stor], stor.id, 'motor', 'left', { label: 'Somfy', unit: 'adet', unitPrice: 1500 })[0] as StorLayer;
     expect(motor.options.drive).toEqual({ kind: 'motor', power: null, side: 'left' });
     expect(motor.addons.map((a) => [a.name, a.quantity, a.unitPrice, a.source])).toEqual([['Motor · Somfy', 1, 1500, 'drive']]);
-    const noPick = applyLayerComponent([stor], stor.id, 'motor', null, null)[0];
+    const noPick = applyLayerComponent([stor], stor.id, 'motor', 'right', null)[0];
     expect(noPick.addons.map((a) => [a.name, a.source])).toEqual([['Motor', 'drive']]);
+  });
+
+  it('Yönsüz Devam düğmesi akış kaynağından kalktı; yön adımı yalnız Sol, Sağ', () => {
+    // eslint-disable-next-line @typescript-eslint/no-require-imports
+    const source = (require('node:fs') as typeof import('node:fs')).readFileSync(`${__dirname}/../screens/measurement/components/ComponentAddFlow.tsx`, 'utf8');
+    expect(source).not.toContain('Yönsüz');
+    expect(source).toContain("const SIDES: readonly CurtainSide[] = ['left', 'right'];");
+  });
+
+  it('yönsüz motor ve redüktör yazılmaz: aynı dizi döner', () => {
+    const stor = createMechanical('stor');
+    const jaluzi = createMechanical('jaluzi');
+    const storLayers = [stor];
+    const jaluziLayers = [jaluzi];
+    expect(applyLayerComponent(storLayers, stor.id, 'motor', null, null)).toBe(storLayers);
+    expect(applyLayerComponent(storLayers, stor.id, 'motor', null, adetPick)).toBe(storLayers);
+    expect(applyLayerComponent(jaluziLayers, jaluzi.id, 'reducer', null, null)).toBe(jaluziLayers);
+    expect(applyLayerComponent(jaluziLayers, jaluzi.id, 'reducer', null, adetPick)).toBe(jaluziLayers);
   });
 
   it('redüktör kendiliğinden kalem açmaz, seçimle drive kalemi kurar', () => {
