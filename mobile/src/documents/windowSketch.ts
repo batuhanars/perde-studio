@@ -1,5 +1,6 @@
 import type { DocMeasure, WindowSketch } from '../domain/document';
 import { chainObstacles, panelLabelSpot } from '../drawing/labelPlacement';
+import { labelRegionPlacement } from '../drawing/layerDetails';
 import { layerDrawList } from '../drawing/patternGeometry';
 import { layerCanvasShortName } from '../drawing/layerNames';
 import { LABEL_HEIGHT_DP, labelLength, PDF_MEASURE_SCALE, productCanvasLabel } from '../drawing/productLayerGeometry';
@@ -130,7 +131,7 @@ export function windowSketchSvg(sketch: WindowSketch): string {
   // geçmesin (Revize AA/9). Tuvalde cam kutusu yok; yalnız PDF'te var.
   const chains = chainObstacles(layout.placements, layout.body);
   const byId = new Map(sketch.layers.map((layer) => [layer.id, layer] as const));
-  const labels = layout.placements.flatMap((placement) => {
+  const labels = layout.placements.map(labelRegionPlacement).flatMap((placement) => {
     const layer = byId.get(placement.id);
     if (layer === undefined) return [];
     const label = productCanvasLabel(placement, layer.name, layer.measure, { shrunkMeasureScale: PDF_MEASURE_SCALE, shortName: layerCanvasShortName(layer) ?? undefined });

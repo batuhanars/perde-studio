@@ -29,7 +29,8 @@ import { productNoteMarkerCenter, segmentNoteMarkerCenter } from './noteMarkerGe
 import { chainObstacles } from '../../../drawing/labelPlacement';
 import { layerCanvasNames, layerCanvasShortName } from '../../../drawing/layerNames';
 import { layersAtPoint } from '../../../drawing/productLayerHit';
-import { productCanvasLabel, productCanvasMeasure, productLayerPlacements } from '../../../drawing/productLayerGeometry';
+import { labelRegionPlacement } from '../../../drawing/layerDetails';
+import { productCanvasLabel,productCanvasMeasure, productLayerPlacements } from '../../../drawing/productLayerGeometry';
 import { ProductLayerLabels } from './ProductLayerLabels';
 import { ProductLayerShapes } from './ProductLayerShapes';
 import { WallFills } from './WallFills';
@@ -184,8 +185,10 @@ export function WindowFrame({
   );
   // Etiket = ad + katmanın KENDİ ölçüsü (Küçük Tur T1); sığmazsa ölçü düşer.
   // Çizim, sığma ve not işareti bu tek metni kullanır (`CanvasLabel.text`).
+  // Lazerli dikey storda etiket bölgesi lazer şeridinin üstüyle sınırlı (Revize AF/1).
+  const labelPlacements = layerPlacements.map(labelRegionPlacement);
   const layerLabels = new Map(
-    layerPlacements.map((placement) => {
+    labelPlacements.map((placement) => {
       const layer = win.productLayers.find((candidate) => candidate.id === placement.id);
       const measure = layer === undefined ? null : productCanvasMeasure(layer, win);
       // Çiftli plisede dar kutuda "Plise Üst" yerine "Üst" (Revize V4).
@@ -268,7 +271,7 @@ export function WindowFrame({
               style={{ position: 'absolute', left: body.left, top: body.top, width: bodyRight - bodyLeft, height: bodyHeight }}
             />
 
-            <ProductLayerLabels placements={layerPlacements} labels={layerLabels} body={body} />
+            <ProductLayerLabels placements={labelPlacements}labels={layerLabels} body={body} />
 
             {win.widthSegments.map((segment, index) => {
               const range = segmentRanges[index];
@@ -343,7 +346,7 @@ export function WindowFrame({
                 />
               );
             })}
-            {layerPlacements.map((placement) => {
+            {labelPlacements.map((placement) => {
               const layer = win.productLayers.find((candidate) => candidate.id === placement.id);
               if (layer === undefined || layer.note === null) return null;
               const canvasLabel = layerLabels.get(placement.id);

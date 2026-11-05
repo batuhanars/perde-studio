@@ -10,6 +10,7 @@ import {
   type DetailColor,
   fonFillOverride,
   type DrawOp,
+  labelRegionPlacement,
   layerDetailOps,
   REDUCER_RING_RADIUS_DP,
   STOR_LINE_SPACING_RATIO,
@@ -18,7 +19,8 @@ import {
   ZEBRA_BAND_COUNT,
 } from './layerDetails';
 import { CHAIN_INSET_DP, chainShape } from './patternGeometry';
-import { type BodyRect, fonEdge, fonOutline, fonSpanAtY, GATHER_HEIGHT_RATIO, type LayerPlacement, pairPartBox, productLayerPlacements } from './productLayerGeometry';
+import { labelRect } from '../screens/measurement/components/noteMarkerGeometry';
+import { type BodyRect, fonEdge, fonOutline, fonSpanAtY, GATHER_HEIGHT_RATIO, type LayerPlacement, pairPartBox, productCanvasLabel, productLayerPlacements } from './productLayerGeometry';
 
 const BODY: BodyRect = { left: 0, top: 0, right: 400, bottom: 200 };
 
@@ -336,6 +338,50 @@ describe('M3: lazer (dikey stor)', () => {
     expect(laserOf(layerDetailOps(box('dikey_stor', { options: { opening: 'center', drive: none, laser: false } }), BODY))).toEqual([]);
     const center = layerDetailOps(box('dikey_stor', { options: { opening: 'center', drive: none, laser: true } }), BODY);
     expect(lines(center).some((op) => op.color === 'frame' && op.p1.x === 200 && op.p2.x === 200)).toBe(true);
+  });
+});
+
+describe('Revize AF/1: lazerli dikey stor etiket bölgesi', () => {
+  const laserBox = (rect: { x: number; y: number; width: number; height: number }, laser = true) =>
+    box('dikey_stor', { options: { opening: null, drive: none, laser } }, rect);
+  const stripTop = (rect: { y: number; height: number }) => rect.y + rect.height * (1 - 0.06 - 0.18);
+
+  it('bölge kutunun şerit üstünde kalan kısmıdır; şeridin üst çizgisiyle aynı oranlardan okunur', () => {
+    const rect = { x: 100, y: 20, width: 200, height: 110 };
+    const region = labelRegionPlacement(laserBox(rect));
+    const topLine = Math.min(...lines(layerDetailOps(laserBox(rect), BODY)).filter((op) => op.color === 'laser').map((op) => op.p1.y));
+    expect(region).toMatchObject({ x: 100, y: 20, width: 200 });
+    expect(region.y + region.height).toBeCloseTo(topLine, 6);
+    expect(region.y + region.height).toBeCloseTo(stripTop(rect), 6);
+  });
+
+  it('lazersiz dikey stor, stor ve diğer tipler aynen döner', () => {
+    const plain = laserBox({ x: 100, y: 20, width: 200, height: 110 }, false);
+    expect(labelRegionPlacement(plain)).toBe(plain);
+    const stor = box('stor', { options: storOptions({ laser: true }) });
+    expect(labelRegionPlacement(stor)).toBe(stor);
+    const zebra = box('zebra');
+    expect(labelRegionPlacement(zebra)).toBe(zebra);
+  });
+
+  it('dikey etiket şerit üstünde ortalanır, şeride binmez', () => {
+    const rect = { x: 100, y: 20, width: 40, height: 140 };
+    const placement = laserBox(rect);
+    const region = labelRegionPlacement(placement);
+    const label = productCanvasLabel(region, 'Dikey Stor', null);
+    const spot = labelRect(region, label.text);
+    expect(spot).not.toBeNull();
+    expect(spot!.bottom).toBeLessThanOrEqual(stripTop(rect) + 1e-6);
+    expect((spot!.top + spot!.bottom) / 2).toBeCloseTo((rect.y + stripTop(rect)) / 2, 6);
+  });
+
+  it('şerit üstüne sığmayan etiket gizlenir; bütün kutuya sığsa da', () => {
+    const rect = { x: 100, y: 20, width: 40, height: 110 };
+    const placement = laserBox(rect);
+    const whole = productCanvasLabel(placement, 'Dikey Stor', null);
+    expect(labelRect(placement, whole.text)).not.toBeNull();
+    const region = labelRegionPlacement(placement);
+    expect(labelRect(region, productCanvasLabel(region, 'Dikey Stor', null).text)).toBeNull();
   });
 });
 

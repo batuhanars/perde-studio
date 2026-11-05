@@ -199,16 +199,33 @@ function horizontalLaser(box: Box, top: number, size: number): DrawOp[] {
   return ops;
 }
 
-function storLaser(box: Box, slatCount: number): DrawOp[] {
+/** Lazer şeridinin üst kenarı ve yüksekliği (tek yer: çizim ve etiket bölgesi aynı oranları okur). */
+function storLaserStrip(box: Box, slatCount: number): { top: number; size: number } {
   if (slatCount >= 2) {
     const [lowest, next] = slatYs(box, slatCount);
     const gap = lowest - next;
     const size = Math.min(gap, box.height * LASER_MAX_STRIP_RATIO);
-    return horizontalLaser(box, (lowest + next) / 2 - size / 2, size);
+    return { top: (lowest + next) / 2 - size / 2, size };
   }
   const size = box.height * LASER_STRIP_RATIO;
   const bottom = box.y + box.height * (1 - LASER_BOTTOM_GAP_RATIO);
-  return horizontalLaser(box, bottom - size, size);
+  return { top: bottom - size, size };
+}
+
+function storLaser(box: Box, slatCount: number): DrawOp[] {
+  const { top, size } = storLaserStrip(box, slatCount);
+  return horizontalLaser(box, top, size);
+}
+
+/**
+ * Etiketin yerleşeceği bölge için placement (Revize AF/1): lazerli dikey storda kutu, lazer şeridinin üstünde kalan
+ * kısma kısaltılır; etiket kararı ve yerleşimi bu kısaltılmış kutuyla yapılır (şeridin üstüne çıkılmaz). Diğer her
+ * placement aynen döner. Yalnız etiket hesaplarında kullanılır; şekil çizimi gerçek kutuyu okur.
+ */
+export function labelRegionPlacement<T extends LayerPlacement>(placement: T): T {
+  if (placement.type !== 'dikey_stor' || (placement.options as DikeyStorOptions | undefined)?.laser !== true) return placement;
+  const { top } = storLaserStrip(boxOf(placement), 0);
+  return { ...placement, height: Math.max(top - placement.y, 0) };
 }
 
 // ---------------------------------------------------------------------------
