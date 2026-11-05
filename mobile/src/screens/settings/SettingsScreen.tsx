@@ -5,6 +5,7 @@ import { ScrollView, View } from 'react-native';
 import { ScreenTopBar } from '../shell/ScreenTopBar';
 import { AllowanceCard } from './AllowanceCard';
 import { ContractClausesCard } from './ContractClausesCard';
+import { NotificationsCard } from './NotificationsCard';
 import { PleatTypesCard } from './PleatTypesCard';
 import { DrawingSettingsCard } from './DrawingSettingsCard';
 import { QuantityRulesCard } from './QuantityRulesCard';
@@ -14,7 +15,7 @@ import { resolveSettingsTab, type SettingsTabId } from './settingsTabList';
 
 /**
  * Ayarlar ekranı (PDF Belge B-l): üstte tam genişlik "Firma Bilgileri" kartı,
- * kartın içinde sekme çubuğu ("Pile Türleri" · "Kumaş Payı" · "Sözleşme Metni"), kartın altında
+ * kartın içinde sekme çubuğu ("Pile Türleri" · "Kumaş Payı" · "Sözleşme Metni" · "Bildirimler"), kartın altında
  * seçili sekmenin içeriği. Varsayılan sekme Pile Türleri; `?tab=allowance`
  * Kumaş Payı'nı açar, bilinmeyen değer (`?tab=shop` dahil) varsayılana düşer.
  * Sekme durumu yalnız ekran durumudur, saklanmaz. Personel sekmesi çizilmez
@@ -36,6 +37,7 @@ export function SettingsScreen() {
         {selected === 'allowance' && <QuantityRulesCard />}
         {selected === 'allowance' && <DrawingSettingsCard />}
         {selected === 'contract' && <ContractClausesCard />}
+        {selected === 'notifications' && <NotificationsCard />}
       </ScrollView>
     </View>
   );

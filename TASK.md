@@ -2433,5 +2433,5 @@ Contract: `contracts/TESLIM_REVIZE_AK_CONTRACT.md`. Migration v22. tsc temiz · 
 - [x] AK1 `supplyStatus` domain + v22 + satır eşlemesi + store eylemleri + testler, commit
 - [x] AK2 özet: satır çipi, aksesuar çipi (kilitte de çalışır), şerit + toplu düğme, belgelerde yok + testler, commit
 - [x] AK3-a `expo-notifications` + saf `buildDeliveryReminders` + testler, commit
-- [ ] AK3-b zamanlayıcı, tetikler, dokunma, Ayarlar → Bildirimler + testler, commit
+- [x] AK3-b zamanlayıcı, tetikler, dokunma, Ayarlar → Bildirimler + testler, commit
 - [ ] PM: denetim + release APK emülatörde §7 (1.0.9 üstüne)

@@ -5,6 +5,7 @@ describe('resolveSettingsTab', () => {
     expect(resolveSettingsTab('allowance')).toBe('allowance');
     expect(resolveSettingsTab('pleat')).toBe('pleat');
     expect(resolveSettingsTab('contract')).toBe('contract');
+    expect(resolveSettingsTab('notifications')).toBe('notifications');
   });
 
   it('varsayılan Pile Türleri; eksik, boş, bilinmeyen ve shop değeri varsayılana düşer', () => {
@@ -18,6 +19,11 @@ describe('resolveSettingsTab', () => {
   it('dizi değerde ilk eleman geçerli', () => {
     expect(resolveSettingsTab(['allowance', 'pleat'])).toBe('allowance');
     expect(resolveSettingsTab([])).toBe('pleat');
+  });
+
+  it('Bildirimler sekmesi listede, sırası sonda', () => {
+    expect(SETTINGS_TABS.map((tab) => tab.id)).toEqual(['pleat', 'allowance', 'contract', 'notifications']);
+    expect(SETTINGS_TABS[SETTINGS_TABS.length - 1].label).toBe('Bildirimler');
   });
 
   it('sekme kimlikleri benzersiz', () => {

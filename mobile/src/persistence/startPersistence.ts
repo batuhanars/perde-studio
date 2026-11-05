@@ -134,6 +134,17 @@ export function getAppDb(): Db {
   return liveDb;
 }
 
+/** `reloadFromDb` bitince çağrılanlar (Teslim Revize AK: teslim bildirimleri yeniden kurulur). Kalıcılık bunları tanımaz. */
+const reloadListeners = new Set<() => void>();
+
+/** Geri yüklemeden sonra çağrılacak dinleyici ekler; dönen fonksiyon çıkarır. Hata atan dinleyici kalıcılığı bozmaz. */
+export function onReloadedFromDb(listener: () => void): () => void {
+  reloadListeners.add(listener);
+  return () => {
+    reloadListeners.delete(listener);
+  };
+}
+
 /**
  * Y3: veritabanından yeniden kurar. Sıra `startPersistence`la aynı:
  * `loadAll` → persister tabanı yüklenene çekilir → SONRA store'lar hydrate
@@ -156,6 +167,13 @@ export function reloadFromDb(): void {
   } finally {
     suspended = false;
   }
+  for (const listener of reloadListeners) {
+    try {
+      listener();
+    } catch {
+      // Dinleyici hatası yedekten geri yüklemeyi başarısız göstermez.
+    }
+  }
 }
 
 /** YALNIZ testler: aboneliği söker ve idempotentlik durumunu sıfırlar. */
@@ -168,4 +186,5 @@ export function resetPersistenceForTests(): void {
   warned = false;
   failedAttempt = null;
   suspended = false;
+  reloadListeners.clear();
 }

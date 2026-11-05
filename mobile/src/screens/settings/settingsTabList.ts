@@ -7,6 +7,7 @@ export const SETTINGS_TABS = [
   { id: 'pleat', label: 'Pile Türleri' },
   { id: 'allowance', label: 'Kumaş Payı' },
   { id: 'contract', label: 'Sözleşme Metni' },
+  { id: 'notifications', label: 'Bildirimler' },
 ] as const;
 
 export type SettingsTabId = (typeof SETTINGS_TABS)[number]['id'];

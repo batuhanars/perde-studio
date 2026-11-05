@@ -18,6 +18,8 @@ import { View } from 'react-native';
 import { SafeAreaProvider } from 'react-native-safe-area-context';
 
 import { AppText } from '../src/components/ui/AppText';
+import { useReminderSync } from '../src/notifications/useReminderSync';
+import { useReminderTap } from '../src/notifications/useReminderTap';
 import { usePersistenceGate } from '../src/persistence/usePersistenceGate';
 import { SCREEN_BACKGROUND } from '../src/theme/screenBackground';
 
@@ -60,6 +62,10 @@ export default function RootLayout() {
     BarlowSemiCondensed_700Bold,
   });
   const gate = usePersistenceGate();
+  // Teslim bildirimleri (Teslim Revize AK): kalıcılık kapısı ve fontlar hazır olunca kurulur/dinlenir.
+  const ready = fontsLoaded && gate === 'ready';
+  useReminderSync(ready);
+  useReminderTap(ready);
 
   if (typeof gate === 'object') {
     // Kalıcılık kapısı (Kalıcılık contract K10, §6a): veritabanı açılamazsa
