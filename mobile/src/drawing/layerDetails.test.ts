@@ -13,6 +13,9 @@ import {
   labelRegionPlacement,
   layerDetailOps,
   REDUCER_RING_RADIUS_DP,
+  RIBBON_POSITIONS,
+  RIBBON_SPACING_CM,
+  ribbonRatios,
   STOR_LINE_SPACING_RATIO,
   WALLPAPER_DOT_RADIUS_DP,
   WALLPAPER_DOT_SPACING_DP,
@@ -229,6 +232,48 @@ describe('M3: motor silindiri', () => {
     for (const [type, options] of cases) {
       expect(cylinder(layerDetailOps(box(type, { options: options as never }, rect), BODY))).toBeDefined();
     }
+  });
+});
+
+describe('Teslim Revize AG: kurdele çizgi sayısı katman genişliğinden', () => {
+  const ribbonOptions = { material: null, variant: null, drive: none, ribbon: true, ribbonColor: null, zigil: null } as never;
+  const ribbonXs = (widthCm: number | null) =>
+    lines(layerDetailOps(box('jaluzi', { options: ribbonOptions, widthCm }), BODY)).map((op) => op.p1.x);
+
+  it('250 cm -> 12 çizgi; 30 cm -> 2 (en az iki); 400 cm -> 20', () => {
+    expect(RIBBON_SPACING_CM).toBe(20);
+    expect(ribbonXs(250)).toHaveLength(12);
+    expect(ribbonXs(30)).toHaveLength(2);
+    expect(ribbonXs(80)).toHaveLength(4);
+    expect(ribbonXs(400)).toHaveLength(20);
+  });
+
+  it('genişlik null / sıfır / yok -> eski sabit konumlar', () => {
+    for (const widthCm of [null, 0]) {
+      expect(ribbonXs(widthCm)).toEqual([166, 234]);
+    }
+    expect(layerDetailOps(box('jaluzi', { options: ribbonOptions }), BODY)).toHaveLength(RIBBON_POSITIONS.length);
+    expect(ribbonRatios(undefined)).toBe(RIBBON_POSITIONS);
+  });
+
+  it('eşit aralıklı ve kutuya göre simetrik: x = x0 + w (i+1)/(n+1)', () => {
+    const xs = ribbonXs(250);
+    xs.forEach((x, index) => expect(x).toBeCloseTo(100 + (200 * (index + 1)) / 13, 9));
+    xs.forEach((x, index) => expect(x - 100).toBeCloseTo(200 - (xs[xs.length - 1 - index] - 100), 9));
+  });
+
+  it('PDF SVG aynı çizgi sayısı: tek path içinde çizgi başına bir M', () => {
+    const ops = layerDetailOps(box('jaluzi', { options: ribbonOptions, widthCm: 250 }), BODY);
+    const svg = detailOpsSvg(ops, { originX: 0, originY: 0, scale: 1 });
+    expect((svg.match(/M/g) ?? []).length).toBe(12);
+  });
+
+  it('placement katman genişliğini taşır (tuval ve PDF aynı yoldan), yalnız jaluzide', () => {
+    const jaluzi = { ...createMechanical('jaluzi'), id: 'j', width: 250, height: 100 } as ProductLayer;
+    const stor = { ...createMechanical('stor'), id: 's', width: 250, height: 100 } as ProductLayer;
+    const placements = productLayerPlacements([jaluzi, stor], [], [], { left: 0, top: 0, right: 400, bottom: 300 }, 250);
+    expect(placements.find((p) => p.id === 'j')?.widthCm).toBe(250);
+    expect(placements.find((p) => p.id === 's')).not.toHaveProperty('widthCm');
   });
 });
 

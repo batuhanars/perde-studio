@@ -126,9 +126,21 @@ function reducerShape(box: Box, body: BodyRect, drive: DriveOptions | null): Dra
   ];
 }
 
-/** Jaluzi kurdelesi: kutu genişliğinin %33 ve %67 hizasında, 3 dp. */
+/**
+ * Jaluzi kurdelesi (Teslim Revize AG): çizgi sayısı katman genişliğinden türer, `n = max(2, floor(genişlik / aralık))`,
+ * çizgiler kutuda eşit aralıklı (`x = x0 + genişlik × (i + 1) / (n + 1)`). Aralık GEÇİCİ (perdeciden gerçek değer
+ * bekleniyor); tek sabit, başka yerde yazılmaz. Katman genişliği boş/sıfırsa eski sabit konumlar (`RIBBON_POSITIONS`).
+ */
+export const RIBBON_SPACING_CM = 20;
 export const RIBBON_POSITIONS: readonly number[] = [0.33, 0.67];
 export const RIBBON_WIDTH_DP = 3;
+
+/** Kurdele çizgilerinin kutu içi oranları (0-1); tuval ve PDF aynı fonksiyondan çizer. */
+export function ribbonRatios(widthCm: number | null | undefined): readonly number[] {
+  if (widthCm === null || widthCm === undefined || !(widthCm > 0)) return RIBBON_POSITIONS;
+  const count = Math.max(2, Math.floor(widthCm / RIBBON_SPACING_CM));
+  return Array.from({ length: count }, (_, index) => (index + 1) / (count + 1));
+}
 /** Stor çıtası: 3 dp çizgi; en alttaki çıta alt kenardan 1,5 dp içeride. */
 export const SLAT_WIDTH_DP = 3;
 export const SLAT_BOTTOM_INSET_DP = 1.5;
@@ -159,8 +171,8 @@ function motorCylinder(box: Box, body: BodyRect, drive: DriveOptions | null): Dr
  * Jaluzi kurdelesi. Renk seçilmemişse bugünkü tek çizgi; seçilmişse (N2) her kurdele iki çizgi: altta `'ribbon'` rengi
  * iki dp daha kalın (beyaz/krem kurdele de görünsün), üstte seçilen hex.
  */
-function ribbonLines(box: Box, hex: string | null): DrawOp[] {
-  return RIBBON_POSITIONS.flatMap((ratio): DrawOp[] => {
+function ribbonLines(box: Box, hex: string | null, widthCm: number | null | undefined): DrawOp[] {
+  return ribbonRatios(widthCm).flatMap((ratio): DrawOp[] => {
     const x = box.x + box.width * ratio;
     if (hex === null) return [lineOp(x, box.y, x, box.y + box.height, 'ribbon', RIBBON_WIDTH_DP)];
     return [
@@ -462,7 +474,7 @@ export function layerDetailOps(placement: LayerPlacement, body: BodyRect): DrawO
     }
     case 'jaluzi': {
       const options = placement.options as JaluziOptions | undefined;
-      return [...(options?.ribbon === true ? ribbonLines(box, options.ribbonColor ?? null) : []), ...motorCylinder(box, body, drive), ...reducerShape(box, body, drive)];
+      return [...(options?.ribbon === true ? ribbonLines(box, options.ribbonColor ?? null, placement.widthCm) : []), ...motorCylinder(box, body, drive), ...reducerShape(box, body, drive)];
     }
     case 'fon':
       return fonDetails(placement, body);

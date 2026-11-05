@@ -97,6 +97,8 @@ export interface LayerPlacement {
    * tipte (güneşlik, rustik, duvar kağıdı, tül stor) yok. PDF çizim modeli (`SketchLayer`) de taşır.
    */
   options?: ProductOptions | null;
+  /** Yalnız jaluzide: katmanın kendi genişliği (cm); jaluzi kurdele çizgi sayısı buradan türer (Teslim Revize AG). `null` = boş. */
+  widthCm?: number | null;
   /** Yalnız mekanikte: bitişik bölme çifti içindeki yer (L3); tül storda bölme deseni, pliseda süs kuralı buna bakar. */
   pairPart?: PairPart | null;
 }
@@ -949,6 +951,7 @@ export function productLayerPlacements(
         included: layer.included,
         chainSide: drawnChainSide(layer),
         pairPart: layer.pairPart,
+        ...(layer.type === 'jaluzi' ? { widthCm: layer.width } : {}),
         ...optionsOf(layer),
         labelTop: 0, // dikey/yatay yerleşim `ProductLayerLabels`te kutudan hesaplanır
         ...box,
