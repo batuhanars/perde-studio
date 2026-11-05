@@ -9,6 +9,7 @@ import {
   layerDrive,
   OPTION_LABELS,
 } from './productOptions';
+import { DEFAULT_SUPPLY_STATUS } from './supplyStatus';
 import type { LayerAddon, LayerAddonInput, ProductLayer } from './types';
 
 /**
@@ -31,7 +32,7 @@ export function normalizeAddonInput(input: LayerAddonInput): LayerAddonInput | n
 export function withAddonAdded(layer: ProductLayer, input: LayerAddonInput): ProductLayer {
   const normalized = normalizeAddonInput(input);
   if (normalized === null) return layer;
-  const addon: LayerAddon = { id: newId(), ...normalized, source: 'manual' };
+  const addon: LayerAddon = { id: newId(), ...normalized, source: 'manual', supplyStatus: DEFAULT_SUPPLY_STATUS };
   return { ...layer, addons: [...layer.addons, addon] } as ProductLayer;
 }
 
@@ -76,7 +77,7 @@ export function syncDriveAddon(before: ProductLayer, after: ProductLayer): Produ
   // Çalışma şekli değişti (redüktör → motor gibi): eski `drive` kalemi (redüktör) silinir, motor için taze kalem açılır.
   const kindChanged = driveBefore === null || driveBefore.kind !== driveAfter.kind;
   if (existing === undefined || kindChanged) {
-    const created: LayerAddon = { id: newId(), name, unit: 'adet', quantity: 1, unitPrice: null, source: 'drive' };
+    const created: LayerAddon = { id: newId(), name, unit: 'adet', quantity: 1, unitPrice: null, source: 'drive', supplyStatus: DEFAULT_SUPPLY_STATUS };
     return { ...after, addons: [created, ...after.addons.filter((addon) => addon.source !== 'drive')] } as ProductLayer;
   }
   // Yalnız güç değişti: ad otomatikse güncellenir; katalogdan gelmiş ada dokunulmaz, fiyat kalır (Teslim Revize AH).
@@ -113,7 +114,7 @@ export function syncOptionAddons(before: ProductLayer, after: ProductLayer): Pro
   for (const name of now) {
     if (was.has(name) || !AUTO_ADDON_BASES.includes(name)) continue;
     if (addons.some((addon) => addon.source === 'option' && isBaseAddonName(addon.name, name))) continue;
-    const created: LayerAddon = { id: newId(), name, unit: 'adet', quantity: name === GATHER_ADDON_NAME ? gatherAddonQuantity(after) : 1, unitPrice: null, source: 'option' };
+    const created: LayerAddon = { id: newId(), name, unit: 'adet', quantity: name === GATHER_ADDON_NAME ? gatherAddonQuantity(after) : 1, unitPrice: null, source: 'option', supplyStatus: DEFAULT_SUPPLY_STATUS };
     addons = [...addons, created];
   }
 

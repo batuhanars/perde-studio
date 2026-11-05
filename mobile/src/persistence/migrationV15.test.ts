@@ -75,13 +75,13 @@ describe('migration v15: ürün tipleri, seçenekler, çift bölme, ek kalem (Te
 
     migrate(db);
 
-    expect(readUserVersion(db)).toBe(21);
-    expect(CURRENT_SCHEMA_VERSION).toBe(21);
+    expect(readUserVersion(db)).toBe(22);
+    expect(CURRENT_SCHEMA_VERSION).toBe(22);
     const after = layerRows(db);
     expect(after).toHaveLength(before.length);
     for (let index = 0; index < before.length; index += 1) {
       // `variant_id` v19'da gelir (bu test tüm zinciri çalıştırır).
-      const { options, pair_id, pair_part, variant_id: _variantId, ...old } = after[index];
+      const { options, pair_id, pair_part, variant_id: _variantId, supply_status: _supply, ...old } = after[index];
       expect(old).toEqual(before[index]);
       expect([options, pair_id, pair_part]).toEqual([null, null, null]);
     }
@@ -106,7 +106,7 @@ describe('migration v15: ürün tipleri, seçenekler, çift bölme, ek kalem (Te
     const rustik2 = layers.find((layer) => layer.id === 'a-rustik-2')!;
     expect(rustik2.type === 'rustik' && rustik2.attachedLayerIds).toEqual([]);
     const stor = layers.find((layer) => layer.id === 'a-stor')!;
-    expect(stor).toMatchObject({ type: 'stor', included: false, chainSide: 'right', pairId: null, pairPart: null, addons: [] });
+    expect(stor).toMatchObject({ type: 'stor', included: false, supplyStatus: 'not_ordered' as const, chainSide: 'right', pairId: null, pairPart: null, addons: [] });
     expect(stor.type === 'stor' && stor.options).toEqual({ drive: { kind: null, power: null, side: null }, jumboFrame: null, slatCount: 0, laser: false });
 
     const locked = state.orders.find((order) => order.id === 'o-lock')!;
@@ -175,7 +175,7 @@ describe('migration v15: ürün tipleri, seçenekler, çift bölme, ek kalem (Te
     const jaluziWithOptions: ProductLayer = {
       ...jaluzi,
       options: { material: 'wood', variant: '25 mm', drive: { kind: 'motor', power: 'rechargeable', side: 'right' }, ribbon: true, ribbonColor: null, zigil: false },
-      addons: [{ id: 'ad1', name: 'Motor · Şarjlı', unit: 'adet', quantity: 1, unitPrice: null, source: 'drive' }],
+      addons: [{ id: 'ad1', name: 'Motor · Şarjlı', unit: 'adet', quantity: 1, unitPrice: null, source: 'drive', supplyStatus: 'not_ordered' }],
     };
     const layers: ProductLayer[] = [tul, wall, tulStor, storPart, jaluziWithOptions];
     const room: Room = {
@@ -232,7 +232,7 @@ describe('migration v15: ürün tipleri, seçenekler, çift bölme, ek kalem (Te
       insert(candidate, 'rustik_attachments', { id: 'tul1', rustik_layer_id: 'rus1', updated_at: NOW });
 
       expect(inspectBackup(candidate)).toMatchObject({ ok: true, customerCount: 1, orderCount: 1 });
-      expect(readUserVersion(candidate)).toBe(21);
+      expect(readUserVersion(candidate)).toBe(22);
       candidate.close();
 
       const live = openNodeDb();

@@ -11,6 +11,7 @@
 
 import type { DikeyStorOptions, FonOptions, JaluziOptions, PliseOptions, StorOptions, TulOptions, TulStorOptions, ZebraOptions } from './productOptions';
 import type { MechanicalProductType, PairPart, ProductType } from './productTypes';
+import type { SupplyStatus } from './supplyStatus';
 
 /**
  * Ölçü değeri, **santimetre** cinsinden.
@@ -101,6 +102,8 @@ export interface WidthSegment {
 export interface LayerBase {
   /** Siparişe dahil mi (B-g). `true` doğar. */
   included: boolean;
+  /** Ürün durumu (Teslim Revize AK): `not_ordered` doğar. Belgeye basılmaz, fiyatı etkilemez. */
+  supplyStatus: SupplyStatus;
   /**
    * Ek kalemler (Teslim Revize L6): motor, ek parça gibi katmana bağlı ayrı fiyatlı satırlar.
    * Boş dizi = yok. Tutar `layerTotal`da katmanın tutarına eklenir.
@@ -121,10 +124,12 @@ export interface LayerAddon {
   quantity: number | null;
   unitPrice: number | null;
   source: 'manual' | 'drive' | 'option';
+  /** Ürün durumu (Teslim Revize AK). */
+  supplyStatus: SupplyStatus;
 }
 
-/** Ek kalem formunun girdisi (L6): kimlik ve kaynağı store verir (elle eklenen `manual`). */
-export type LayerAddonInput = Omit<LayerAddon, 'id' | 'source'>;
+/** Ek kalem formunun girdisi (L6): kimlik, kaynak ve durumu store verir (elle eklenen `manual`, `not_ordered`). */
+export type LayerAddonInput = Omit<LayerAddon, 'id' | 'source' | 'supplyStatus'>;
 
 /**
  * Tülün ölçüsü İSTEĞE BAĞLI (§3g-4/1): perdeci tülü ölçmediğini söylemişti

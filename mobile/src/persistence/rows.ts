@@ -1,6 +1,7 @@
 import type { CatalogCategory, Fabric, PleatType, ProductVariant, ShopSettings } from '../domain/catalog';
 import { parseContractSnapshot, type OrderContract } from '../domain/contract';
 import type { ContractClause } from '../domain/contractClause';
+import { isSupplyStatus, type SupplyStatus } from '../domain/supplyStatus';
 import { parseSignature, type Signature } from '../domain/signature';
 import { SHOP_SETTINGS_ID } from '../domain/catalog';
 import type { Customer } from '../domain/customer';
@@ -89,6 +90,7 @@ export interface OrderItemRow {
   quantity: number | null;
   unit: FabricUnit;
   unit_price: number | null;
+  supply_status: SupplyStatus;
 }
 
 export interface RoomRow {
@@ -147,6 +149,8 @@ export interface ProductLayerRow {
   /** Bitişik bölme çifti (v15, L3): ikisi de `NULL` = tek katman. */
   pair_id: string | null;
   pair_part: PairPart | null;
+  /** Ürün durumu (v22, Revize AK). */
+  supply_status: SupplyStatus;
 }
 
 /** Katmanın ek kalemi (v15, L6). `layer_id` katmana bağlar; sıra `sort_index`. */
@@ -159,6 +163,7 @@ export interface LayerAddonRow {
   quantity: number | null;
   unit_price: number | null;
   source: 'manual' | 'drive' | 'option';
+  supply_status: SupplyStatus;
 }
 
 /**
@@ -236,6 +241,7 @@ export interface ShopSettingsRow {
   min_mechanical_m2: number | null;
   quantity_round_step: number | null;
   ribbon_spacing_cm: number | null;
+  delivery_reminder_days: number | null;
 }
 
 /** Tablo adından satır tipine. */
@@ -283,7 +289,7 @@ export const TABLE_COLUMNS: { [T in TableName]: readonly (keyof TableRowMap[T] &
     'discount_includes_items',
     'payment_terms',
   ],
-  order_items: ['id', 'order_id', 'sort_index', 'name', 'quantity', 'unit', 'unit_price'],
+  order_items: ['id', 'order_id', 'sort_index', 'name', 'quantity', 'unit', 'unit_price', 'supply_status'],
   order_contracts: [
     'id',
     'order_id',
@@ -320,9 +326,10 @@ export const TABLE_COLUMNS: { [T in TableName]: readonly (keyof TableRowMap[T] &
     'options',
     'pair_id',
     'pair_part',
+    'supply_status',
   ],
   rustik_attachments: ['id', 'rustik_layer_id'],
-  layer_addons: ['id', 'layer_id', 'sort_index', 'name', 'unit', 'quantity', 'unit_price', 'source'],
+  layer_addons: ['id', 'layer_id', 'sort_index', 'name', 'unit', 'quantity', 'unit_price', 'source', 'supply_status'],
   fabrics: [
     'id',
     'category',
@@ -352,6 +359,7 @@ export const TABLE_COLUMNS: { [T in TableName]: readonly (keyof TableRowMap[T] &
     'min_mechanical_m2',
     'quantity_round_step',
     'ribbon_spacing_cm',
+    'delivery_reminder_days',
   ],
 };
 
@@ -400,6 +408,7 @@ export function itemToRow(item: OrderItem, orderId: string, sortIndex: number): 
     quantity: item.quantity,
     unit: item.unit,
     unit_price: item.unitPrice,
+    supply_status: item.supplyStatus,
   };
 }
 
@@ -472,6 +481,7 @@ export function layerAddonRows(layer: ProductLayer): TableRowEntry[] {
         quantity: addon.quantity,
         unit_price: addon.unitPrice,
         source: addon.source,
+        supply_status: addon.supplyStatus,
       },
     })
   );
@@ -495,6 +505,7 @@ export function layerToRow(layer: ProductLayer, windowId: string, sortIndex: num
     quantity_manual: layer.pricing.quantityManual ? (1 as const) : (0 as const),
     unit_price: layer.pricing.unitPrice,
     included: layer.included ? (1 as const) : (0 as const),
+    supply_status: layer.supplyStatus,
     // Birim: rustikte hep (H4, kayıt yokken 'mt'); diğerlerinde yalnız varsayılandan farklıysa (Revize R), yoksa NULL.
     quantity_unit: layer.type === 'rustik' ? (layer.pricing.unit ?? ('mt' as const)) : (layer.pricing.unit ?? null),
     // Seçenek yalnız seçeneği olan tipte; varsayılana eşitse `NULL` (satır temiz kalır).
@@ -579,6 +590,7 @@ export function settingsToRow(settings: ShopSettings): ShopSettingsRow {
     min_mechanical_m2: settings.minMechanicalM2,
     quantity_round_step: settings.quantityRoundStep,
     ribbon_spacing_cm: settings.ribbonSpacingCm,
+    delivery_reminder_days: settings.deliveryReminderDays,
   };
 }
 
@@ -680,7 +692,13 @@ export function rowToSettings(row: ShopSettingsRow): ShopSettings {
     minMechanicalM2: row.min_mechanical_m2,
     quantityRoundStep: row.quantity_round_step,
     ribbonSpacingCm: row.ribbon_spacing_cm,
+    deliveryReminderDays: row.delivery_reminder_days,
   };
+}
+
+/** Geçersiz değer (CHECK zaten engeller) sessizce `not_ordered`a düşer. */
+function readStatus(value: unknown): SupplyStatus {
+  return isSupplyStatus(value) ? value : 'not_ordered';
 }
 
 export function rowToAddon(row: LayerAddonRow): LayerAddon {
@@ -691,6 +709,7 @@ export function rowToAddon(row: LayerAddonRow): LayerAddon {
     quantity: row.quantity,
     unitPrice: row.unit_price,
     source: row.source,
+    supplyStatus: readStatus(row.supply_status),
   };
 }
 
@@ -710,7 +729,7 @@ export function rowToLayer(
     // Varsayılan birimde alan eklenmez (Revize R): eski kayıtlar aynen kalır.
     ...(row.quantity_unit === null ? {} : { unit: row.quantity_unit }),
   };
-  const common = { id: row.id, pricing, note: row.note, included, addons: [...addons] };
+  const common = { id: row.id, pricing, note: row.note, included, supplyStatus: readStatus(row.supply_status), addons: [...addons] };
   switch (row.type) {
     case 'tul':
       return {
@@ -793,7 +812,7 @@ export function rowToRoom(row: RoomRow, windows: Window[]): Room {
 }
 
 export function rowToItem(row: OrderItemRow): OrderItem {
-  return { id: row.id, name: row.name, quantity: row.quantity, unit: row.unit, unitPrice: row.unit_price };
+  return { id: row.id, name: row.name, quantity: row.quantity, unit: row.unit, unitPrice: row.unit_price, supplyStatus: readStatus(row.supply_status) };
 }
 
 /** Bozuk JSON (olmamalı) sessizce düşmez: `null` döner, çağıran uyarır. */

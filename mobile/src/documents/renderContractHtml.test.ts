@@ -13,11 +13,11 @@ import { buildOrderDocument, type OrderDocumentInput } from '../domain/document'
 import { documentBodyHtml, renderDocumentHtml } from './renderDocumentHtml';
 import { renderContractHtml } from './renderContractHtml';
 
-const shop: ShopSettings = { fabricAllowanceCm: null, shopName: 'Yıldırım Perde', shopAddress: 'Bursa', shopPhone: '0224', shopLogo: null, shopTaxOffice: null, shopTaxNumber: null, minPliseM2: null, minMechanicalM2: null, quantityRoundStep: null, ribbonSpacingCm: null };
+const shop: ShopSettings = { fabricAllowanceCm: null, shopName: 'Yıldırım Perde', shopAddress: 'Bursa', shopPhone: '0224', shopLogo: null, shopTaxOffice: null, shopTaxNumber: null, minPliseM2: null, minMechanicalM2: null, quantityRoundStep: null, ribbonSpacingCm: null , deliveryReminderDays: null};
 
 const layer: ProductLayer = {
   id: 'l1',
-  type: 'tul', included: true, addons: [], options: { gather: null },
+  type: 'tul', included: true, supplyStatus: 'not_ordered' as const, addons: [], options: { gather: null },
   width: null,
   height: null,
   pricing: { fabricId: null, variantId: null, pleatTypeId: null, quantity: 3, quantityManual: true, unitPrice: 6709 },
@@ -46,7 +46,7 @@ function order(): Order {
     deposit: 4567,
     lockedAt: '2026-10-12T10:00:00.000Z',
     contract: null,
-    items: [{ id: 'i1', name: 'Korniş', quantity: 2, unit: 'adet', unitPrice: 8888 }],
+    items: [{ id: 'i1', name: 'Korniş', quantity: 2, unit: 'adet', unitPrice: 8888, supplyStatus: 'not_ordered' }],
     rooms: [
       {
         id: 'r1',

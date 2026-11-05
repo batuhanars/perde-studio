@@ -438,7 +438,7 @@ export interface OrderItemFormValues {
  */
 export function buildOrderItemInput(
   values: OrderItemFormValues
-): { ok: true; input: Omit<OrderItem, 'id'> } | { ok: false } {
+): { ok: true; input: Omit<OrderItem, 'id' | 'supplyStatus'> } | { ok: false } {
   const name = values.name.trim();
   if (name === '') return { ok: false };
   const quantityBlank = values.quantityText.trim() === '';

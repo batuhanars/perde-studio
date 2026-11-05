@@ -17,7 +17,7 @@ const UNITS: readonly FabricUnit[] = ['mt', 'm2', 'adet'];
 const FIELD_CLASS = 'rounded-xl border-[1.5px] border-line-strong bg-white px-4 font-sans text-base text-text';
 
 /** Satır kalemi girdisi (ad, birim, miktar, birim fiyat): sipariş aksesuarı ve katman ek kalemi AYNI şekli kullanır. */
-export type LineItemInput = Omit<OrderItem, 'id'>;
+export type LineItemInput = Omit<OrderItem, 'id' | 'supplyStatus'>;
 
 interface LineItemFormBoxProps {
   visible: boolean;

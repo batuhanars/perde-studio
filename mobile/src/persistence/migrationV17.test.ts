@@ -80,12 +80,12 @@ describe('migration v17: katalogda serbest birim, quantity_unit CHECK (Teslim Re
 
     migrate(db);
 
-    expect(readUserVersion(db)).toBe(21);
-    expect(CURRENT_SCHEMA_VERSION).toBe(21);
+    expect(readUserVersion(db)).toBe(22);
+    expect(CURRENT_SCHEMA_VERSION).toBe(22);
     // Sütun kümesi ve sırası aynı, her satır birebir (silinmiş olanlar dahil).
     // `variant_id` v19'da sona eklenir (bu test tüm zinciri çalıştırır); gerisi aynı küme ve sıra, her satır birebir.
-    expect(db.all<{ name: string }>('PRAGMA table_info(product_layers)').map((column) => column.name)).toEqual([...columnsBefore, 'variant_id']);
-    expect(layerRows(db).map(({ variant_id: _variantId, ...rest }) => rest)).toEqual(before);
+    expect(db.all<{ name: string }>('PRAGMA table_info(product_layers)').map((column) => column.name)).toEqual([...columnsBefore, 'variant_id', 'supply_status']);
+    expect(layerRows(db).map(({ variant_id: _variantId, supply_status: _supply, ...rest }) => rest)).toEqual(before);
     expect(layerRows(db).filter((row) => row.type === 'rustik').map((row) => [row.id, row.quantity_unit])).toEqual([
       ['a-rustik-1', 'mt'],
       ['a-rustik-2', 'adet'],
@@ -93,7 +93,7 @@ describe('migration v17: katalogda serbest birim, quantity_unit CHECK (Teslim Re
     ]);
     expect(layerRows(db).filter((row) => row.type !== 'rustik').every((row) => row.quantity_unit === null)).toBe(true);
     expect(db.all<Row>('SELECT * FROM rustik_attachments ORDER BY id')).toEqual(attachmentsBefore);
-    expect(db.all<Row>('SELECT * FROM layer_addons ORDER BY id')).toEqual(addonsBefore);
+    expect(db.all<Row>('SELECT * FROM layer_addons ORDER BY id').map(({ supply_status: _supply, ...rest }) => rest)).toEqual(addonsBefore);
     expect(db.all('PRAGMA foreign_key_check')).toEqual([]);
     expect(db.all<{ foreign_keys: number }>('PRAGMA foreign_keys')[0].foreign_keys).toBe(1);
     // Geçici tablolar kalmaz, indeks yerinde.
@@ -121,7 +121,7 @@ describe('migration v17: katalogda serbest birim, quantity_unit CHECK (Teslim Re
     }
     expect(layers.find((layer) => layer.id === 'a-stor')).toMatchObject({ included: false, chainSide: 'right' });
     expect(layers.find((layer) => layer.id === 'a-jaluzi')!.addons).toEqual([
-      { id: 'ad1', name: 'Motor', unit: 'adet', quantity: 1, unitPrice: 1200, source: 'drive' },
+      { id: 'ad1', name: 'Motor', unit: 'adet', quantity: 1, unitPrice: 1200, source: 'drive', supplyStatus: 'not_ordered' },
     ]);
 
     const locked = state.orders.find((order) => order.id === 'o-lock')!;
@@ -164,14 +164,14 @@ describe('migration v17: katalogda serbest birim, quantity_unit CHECK (Teslim Re
     migrate(db);
     const first = layerRows(db);
     migrate(db);
-    expect(readUserVersion(db)).toBe(21);
+    expect(readUserVersion(db)).toBe(22);
     expect(layerRows(db)).toEqual(first);
   });
 
   it('boş veritabanından (v1 -> v17) kurulur', () => {
     const db = openNodeDb();
     migrate(db);
-    expect(readUserVersion(db)).toBe(21);
+    expect(readUserVersion(db)).toBe(22);
   });
 
   it('kalıcılık gidiş-dönüşü: varsayılan birim (alan yok, NULL), farklı birim (tül m², stor mt, jaluzi adet), rustik mt/adet', () => {
@@ -248,7 +248,7 @@ describe('migration v17: katalogda serbest birim, quantity_unit CHECK (Teslim Re
       insert(candidate, 'layer_addons', { id: 'ad1', layer_id: 'tul1', sort_index: 0, name: 'Ek', unit: 'mt', quantity: 1, unit_price: 5, source: 'manual', updated_at: NOW });
 
       expect(inspectBackup(candidate)).toMatchObject({ ok: true, customerCount: 1, orderCount: 1 });
-      expect(readUserVersion(candidate)).toBe(21);
+      expect(readUserVersion(candidate)).toBe(22);
       candidate.close();
 
       const live = openNodeDb();

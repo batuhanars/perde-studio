@@ -90,6 +90,11 @@ interface CatalogStore {
   setQuantityRoundStep: (value: number | null) => boolean;
   /** Kurdele aralığı (cm, Revize AI): aynı kural, `null` boşaltır; yalnız çizimi etkiler. */
   setRibbonSpacingCm: (value: number | null) => boolean;
+  /**
+   * Teslim bildirimi günü (Teslim Revize AK): `null` ayarı kaldırır (bildirim kurulmaz); girilirse tam sayı ve `>= 0`
+   * (`0` geçerli: teslim günü). Geçersiz değer reddedilir (`false`), aynı değer no-op.
+   */
+  setDeliveryReminderDays: (value: number | null) => boolean;
 
   /**
    * Firma bilgisi (PDF Belge B-a): üç alan kırpılır, boş → `null`. Pay ayarına
@@ -332,6 +337,13 @@ export const useCatalogStore = create<CatalogStore>((set, get) => ({
   setMinMechanicalM2: (value) => setRule(set, get, 'minMechanicalM2', value),
   setQuantityRoundStep: (value) => setRule(set, get, 'quantityRoundStep', value),
   setRibbonSpacingCm: (value) => setRule(set, get, 'ribbonSpacingCm', value),
+  setDeliveryReminderDays: (value) => {
+    if (value !== null && (!Number.isInteger(value) || value < 0)) return false;
+    const settings = get().settings;
+    if (settings.deliveryReminderDays === value) return true;
+    set({ settings: { ...settings, deliveryReminderDays: value } });
+    return true;
+  },
 
   setShopInfo: ({ name, address, phone, logo, taxOffice, taxNumber }) => {
     const shopName = normalizeOptionalText(name);

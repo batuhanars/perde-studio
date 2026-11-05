@@ -32,12 +32,12 @@ const shop: ShopSettings = {
   shopTaxNumber: null,
   minPliseM2: null,
   minMechanicalM2: null,
-  quantityRoundStep: null, ribbonSpacingCm: null,
+  quantityRoundStep: null, ribbonSpacingCm: null, deliveryReminderDays: null,
 };
 
 const layer: ProductLayer = {
   id: 'l1',
-  type: 'tul', included: true, addons: [], options: { gather: null },
+  type: 'tul', included: true, supplyStatus: 'not_ordered' as const, addons: [], options: { gather: null },
   width: null,
   height: null,
   pricing: { fabricId: 'f1', variantId: null, pleatTypeId: null, quantity: 3, quantityManual: true, unitPrice: 6709 },
@@ -63,7 +63,7 @@ function input(customerName = 'Kazım'): OrderDocumentInput {
     deposit: 4567,
     lockedAt: '2026-10-12T10:00:00.000Z',
     contract: null,
-    items: [{ id: 'i1', name: 'Korniş', quantity: 2, unit: 'adet', unitPrice: 8888 }],
+    items: [{ id: 'i1', name: 'Korniş', quantity: 2, unit: 'adet', unitPrice: 8888, supplyStatus: 'not_ordered' }],
     rooms: [
       {
         id: 'r1',
@@ -159,7 +159,7 @@ describe('renderDocumentHtml', () => {
   it('eksik ölçü kehribar kutuda, notlar yok', () => {
     const fon: ProductLayer = {
       id: 'l2',
-      type: 'fon', segmentId: null, included: true, addons: [], options: { color: null, gather: false, border: null, fringe: null, pompom: null },
+      type: 'fon', segmentId: null, included: true, supplyStatus: 'not_ordered' as const, addons: [], options: { color: null, gather: false, border: null, fringe: null, pompom: null },
       side: 'right',
       width: null,
       height: null,
@@ -197,7 +197,7 @@ describe('renderDocumentHtml', () => {
 
   it('teklif HTML içinde hediye kalemi sabit GIFT_LABEL (E2) yazar', () => {
     const data = input();
-    data.order.items = [{ id: 'i9', name: 'Halka', quantity: 20, unit: 'adet', unitPrice: 0 }];
+    data.order.items = [{ id: 'i9', name: 'Halka', quantity: 20, unit: 'adet', unitPrice: 0, supplyStatus: 'not_ordered' }];
     const html = renderDocumentHtml(buildOrderDocument(data, 'quote'), '');
     expect(html.split(GIFT_LABEL)).toHaveLength(3);
   });

@@ -2,10 +2,13 @@ import { hasAnySignature, signOrderContract } from '../../domain/contract';
 import { isOrderLocked, nextOrderNumber, type Order, type OrderItem } from '../../domain/order';
 import { orderDay } from '../../domain/archiveSearch';
 import { orderDateFromDay } from '../../domain/orderSummary';
+import { DEFAULT_SUPPLY_STATUS, type SupplyStatus } from '../../domain/supplyStatus';
+import { isIncluded } from '../../domain/product';
+import type { ProductLayer, Room } from '../../domain/types';
 import { newId } from '../../lib/id';
 import { normalizeOptionalText } from '../../lib/text';
 import { deriveRooms, isOrderIdLocked } from './roomTree';
-import type { MeasurementStore, StoreContext } from './types';
+import type { MeasurementStore, OrderItemInput, StoreContext, SupplyTarget } from './types';
 
 function isValidAmount(amount: number | null): boolean {
   return amount === null || Number.isFinite(amount);
@@ -58,6 +61,8 @@ export function createOrderActions({ set, get }: StoreContext): Pick<
   | 'lockOrder'
   | 'unlockOrder'
   | 'signContract'
+  | 'setSupplyStatus'
+  | 'markAllOrdered'
 > {
   /**
    * Tek siparişi günceller. `change` aynı nesneyi döndürürse (no-op) `orders`
@@ -78,7 +83,51 @@ export function createOrderActions({ set, get }: StoreContext): Pick<
     });
   }
 
-  function normalizeItem(input: Omit<OrderItem, 'id'>): Omit<OrderItem, 'id'> | null {
+  /**
+   * Durum yazımı (Teslim Revize AK): kilit korumasının DIŞINDA (kilitli ve imzalı siparişte de değişir), ama
+   * `rooms`u da yeniden türetir; seçili siparişin odaları ayrı bir kopya taşıdığı için yoksa ölçü ekranı eski durumu görürdü.
+   * `change` aynı nesneyi döndürürse hiçbir şey yazılmaz.
+   */
+  function patchSupply(orderId: string, change: (order: Order) => Order): void {
+    set((state) => {
+      const target = state.orders.find((order) => order.id === orderId);
+      if (target === undefined) return {};
+      const next = change(target);
+      if (next === target) return {};
+      const orders = state.orders.map((order) => (order === target ? next : order));
+      return { orders, rooms: deriveRooms(orders, state.selectedOrderId) };
+    });
+  }
+
+  /** Dizideki tek elemanı `change` ile değiştirir; değişmediyse AYNI dizi. */
+  function mapOne<T>(list: readonly T[], match: (item: T) => boolean, change: (item: T) => T): readonly T[] {
+    let changed = false;
+    const next = list.map((item) => {
+      if (!match(item)) return item;
+      const result = change(item);
+      if (result !== item) changed = true;
+      return result;
+    });
+    return changed ? next : list;
+  }
+
+  function mapLayers(order: Order, change: (layer: ProductLayer) => ProductLayer): Order {
+    let changed = false;
+    const rooms = order.rooms.map((room) => {
+      const windows = room.windows.map((win) => {
+        const productLayers = win.productLayers.map((layer) => {
+          const result = change(layer);
+          if (result !== layer) changed = true;
+          return result;
+        });
+        return productLayers.some((layer, index) => layer !== win.productLayers[index]) ? { ...win, productLayers } : win;
+      });
+      return windows.some((win, index) => win !== room.windows[index]) ? { ...room, windows } : room;
+    });
+    return changed ? { ...order, rooms: rooms as Room[] } : order;
+  }
+
+  function normalizeItem(input: OrderItemInput): OrderItemInput | null {
     const name = input.name.trim();
     if (name === '' || !isValidAmount(input.quantity) || !isValidAmount(input.unitPrice)) return null;
     return { name, quantity: input.quantity, unit: input.unit, unitPrice: input.unitPrice };
@@ -266,7 +315,7 @@ export function createOrderActions({ set, get }: StoreContext): Pick<
       if (fields === null || !get().orders.some((order) => order.id === orderId)) return null;
       if (isOrderIdLocked(get(), orderId)) return null; // kilitli siparişe kalem eklenmez (L-b)
       const id = newId();
-      patchOrder(orderId, (order) => ({ ...order, items: [...order.items, { id, ...fields }] }));
+      patchOrder(orderId, (order) => ({ ...order, items: [...order.items, { id, ...fields, supplyStatus: DEFAULT_SUPPLY_STATUS }] }));
       return id;
     },
 
@@ -284,7 +333,7 @@ export function createOrderActions({ set, get }: StoreContext): Pick<
         ) {
           return order;
         }
-        return { ...order, items: order.items.map((item) => (item === current ? { id: itemId, ...fields } : item)) };
+        return { ...order, items: order.items.map((item) => (item === current ? { ...item, ...fields } : item)) };
       });
     },
 
@@ -294,6 +343,40 @@ export function createOrderActions({ set, get }: StoreContext): Pick<
           ? { ...order, items: order.items.filter((item) => item.id !== itemId) }
           : order
       ),
+
+    setSupplyStatus: (orderId, target, status) =>
+      patchSupply(orderId, (order) => {
+        switch (target.kind) {
+          case 'item': {
+            const items = mapOne(order.items, (item) => item.id === target.itemId, (item) => (item.supplyStatus === status ? item : { ...item, supplyStatus: status }));
+            return items === order.items ? order : { ...order, items: items as OrderItem[] };
+          }
+          case 'layer':
+            return mapLayers(order, (layer) => (layer.id !== target.layerId || layer.supplyStatus === status ? layer : ({ ...layer, supplyStatus: status } as ProductLayer)));
+          case 'addon':
+            return mapLayers(order, (layer) => {
+              if (layer.id !== target.layerId) return layer;
+              const addons = mapOne(layer.addons, (addon) => addon.id === target.addonId, (addon) => (addon.supplyStatus === status ? addon : { ...addon, supplyStatus: status }));
+              return addons === layer.addons ? layer : ({ ...layer, addons } as ProductLayer);
+            });
+        }
+      }),
+
+    markAllOrdered: (orderId) =>
+      patchSupply(orderId, (order) => {
+        const advance = <T extends { supplyStatus: SupplyStatus }>(row: T): T => (row.supplyStatus === DEFAULT_SUPPLY_STATUS ? { ...row, supplyStatus: 'ordered' } : row);
+        const withItems = order.items.some((item) => item.supplyStatus === DEFAULT_SUPPLY_STATUS)
+          ? { ...order, items: order.items.map(advance) }
+          : order;
+        // Yalnız dahil katmanlar ve onların ek kalemleri (`isIncluded`); dahil olmayana dokunulmaz.
+        return mapLayers(withItems, (layer) => {
+          if (!isIncluded(layer)) return layer;
+          const selfDue = layer.supplyStatus === DEFAULT_SUPPLY_STATUS;
+          const addonsDue = layer.addons.some((addon) => addon.supplyStatus === DEFAULT_SUPPLY_STATUS);
+          if (!selfDue && !addonsDue) return layer;
+          return { ...advance(layer), addons: layer.addons.map(advance) } as ProductLayer;
+        });
+      }),
 
     hydrateOrders: (orders, orderNumberFloor = 0) =>
       set({

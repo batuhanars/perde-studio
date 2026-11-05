@@ -1,5 +1,6 @@
 import { newId } from '../lib/id';
 import { applyOptionsPatch } from './layerOptions';
+import { DEFAULT_SUPPLY_STATUS } from './supplyStatus';
 import {
   driveChoices,
   GATHER_ADDON_NAME,
@@ -160,8 +161,8 @@ export function applyLayerComponent(
   const addons: LayerAddon[] =
     existing === undefined
       ? source === 'drive'
-        ? [{ id: newId(), ...fields, source }, ...after.addons]
-        : [...after.addons, { id: newId(), ...fields, source }]
+        ? [{ id: newId(), ...fields, source, supplyStatus: DEFAULT_SUPPLY_STATUS }, ...after.addons]
+        : [...after.addons, { id: newId(), ...fields, source, supplyStatus: DEFAULT_SUPPLY_STATUS }]
       : after.addons.map((addon) => (addon.id === existing.id ? { ...addon, ...fields } : addon));
   const result = patched.slice();
   result[index] = { ...after, addons } as ProductLayer;

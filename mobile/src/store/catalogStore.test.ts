@@ -171,7 +171,7 @@ describe('firma bilgisi (PDF Belge B-a)', () => {
     cat().setShopInfo({ name: 'A', address: 'B', phone: 'C' });
     expect(cat().settings.fabricAllowanceCm).toBe(20);
     cat().setFabricAllowance(25);
-    expect(cat().settings).toEqual({ fabricAllowanceCm: 25, shopName: 'A', shopAddress: 'B', shopPhone: 'C', shopLogo: null, shopTaxOffice: null, shopTaxNumber: null, minPliseM2: null, minMechanicalM2: null, quantityRoundStep: null, ribbonSpacingCm: null });
+    expect(cat().settings).toEqual({ fabricAllowanceCm: 25, shopName: 'A', shopAddress: 'B', shopPhone: 'C', shopLogo: null, shopTaxOffice: null, shopTaxNumber: null, minPliseM2: null, minMechanicalM2: null, quantityRoundStep: null, ribbonSpacingCm: null, deliveryReminderDays: null });
   });
 
   it('vergi bilgisi kırpılır, boş null; verilmezse dokunulmaz (P1)', () => {

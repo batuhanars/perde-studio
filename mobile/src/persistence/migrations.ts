@@ -690,11 +690,25 @@ ALTER TABLE shop_settings ADD COLUMN ribbon_spacing_cm REAL CHECK (ribbon_spacin
 `;
 
 /**
+ * v22 (Teslim Revize AK): ürün durumu + teslim bildirimi günü.
+ * - `product_layers`, `layer_addons`, `order_items`: `supply_status` (`not_ordered` / `ordered` / `in_production` / `in_shop`);
+ *   mevcut satırlar `not_ordered`.
+ * - `shop_settings.delivery_reminder_days`: teslim tarihinden kaç gün önce bildirim; `NULL` = ayar yok (bildirim kurulmaz).
+ */
+const SUPPLY_STATUS_COLUMN = `supply_status TEXT NOT NULL DEFAULT 'not_ordered' CHECK (supply_status IN ('not_ordered', 'ordered', 'in_production', 'in_shop'))`;
+const SCHEMA_V22 = `
+ALTER TABLE product_layers ADD COLUMN ${SUPPLY_STATUS_COLUMN};
+ALTER TABLE layer_addons ADD COLUMN ${SUPPLY_STATUS_COLUMN};
+ALTER TABLE order_items ADD COLUMN ${SUPPLY_STATUS_COLUMN};
+ALTER TABLE shop_settings ADD COLUMN delivery_reminder_days INTEGER CHECK (delivery_reminder_days >= 0);
+`;
+
+/**
  * `MIGRATIONS[i]`, `user_version = i` iken uygulanır; sonra `user_version`
  * `i + 1` olur (K9). Yayınlanmış bir migration bir daha düzenlenmez:
  * değişiklik yeni eleman olarak eklenir.
  */
-export const MIGRATIONS: readonly string[] = [SCHEMA_V1, SCHEMA_V2, SCHEMA_V3, SCHEMA_V4, SCHEMA_V5, SCHEMA_V6, SCHEMA_V7, SCHEMA_V8, SCHEMA_V9, SCHEMA_V10, SCHEMA_V11, SCHEMA_V12, SCHEMA_V13, SCHEMA_V14, SCHEMA_V15, SCHEMA_V16, SCHEMA_V17, SCHEMA_V18, SCHEMA_V19, SCHEMA_V20, SCHEMA_V21];
+export const MIGRATIONS: readonly string[] = [SCHEMA_V1, SCHEMA_V2, SCHEMA_V3, SCHEMA_V4, SCHEMA_V5, SCHEMA_V6, SCHEMA_V7, SCHEMA_V8, SCHEMA_V9, SCHEMA_V10, SCHEMA_V11, SCHEMA_V12, SCHEMA_V13, SCHEMA_V14, SCHEMA_V15, SCHEMA_V16, SCHEMA_V17, SCHEMA_V18, SCHEMA_V19, SCHEMA_V20, SCHEMA_V21, SCHEMA_V22];
 
 export const CURRENT_SCHEMA_VERSION = MIGRATIONS.length;
 

@@ -2423,3 +2423,15 @@ Contract: `contracts/TESLIM_REVIZE_D_CONTRACT.md`. Migration yok; A/B/C'den bağ
 - [x] D3 testler 3–4, emülatör, commit
 - [x] D4 Model No arayüzden kalkar, veri korunur (D-g), emülatör, commit
 - [x] PM: denetim + release APK emülatörde §5 (2026-10-21, ff55b87 → 1ccae4e, arşivli sipariş taşındı, silindi, numara atladı)
+
+---
+
+# Teslim Revize AK — 2026-11-05
+
+Contract: `contracts/TESLIM_REVIZE_AK_CONTRACT.md`. Migration v22. tsc temiz · jest geçiyor. Dev push etmez, emülatöre dokunmaz.
+
+- [x] AK1 `supplyStatus` domain + v22 + satır eşlemesi + store eylemleri + testler, commit
+- [ ] AK2 özet: satır çipi, aksesuar çipi (kilitte de çalışır), şerit + toplu düğme, belgelerde yok + testler, commit
+- [ ] AK3-a `expo-notifications` + saf `buildDeliveryReminders` + testler, commit
+- [ ] AK3-b zamanlayıcı, tetikler, dokunma, Ayarlar → Bildirimler + testler, commit
+- [ ] PM: denetim + release APK emülatörde §7 (1.0.9 üstüne)

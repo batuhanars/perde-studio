@@ -126,10 +126,10 @@ describe('katman fiyatı gidiş-dönüşü', () => {
   it('her tipin pricing alanı yazılır ve aynen okunur (null/false dahil)', () => {
     const pricing = { ...emptyPricing(), quantity: 9.7, quantityManual: true, unitPrice: 670 };
     const layers: ProductLayer[] = [
-      { id: 'p1', type: 'tul', included: true, addons: [], options: { gather: null }, width: null, height: null, pricing, note: null },
-      { id: 'p2', type: 'guneslik', included: true, addons: [], width: 250, height: null, pricing: emptyPricing(), note: 'n' },
-      { id: 'p3', type: 'fon', segmentId: null, included: true, addons: [], options: { color: null, gather: false, border: null, fringe: null, pompom: null }, side: 'left', width: 1, height: 2, pricing, note: null },
-      { id: 'p4', type: 'jaluzi', included: true, addons: [], pairId: null, pairPart: null, options: { material: null, variant: null, drive: { kind: null, power: null, side: null }, ribbon: false, ribbonColor: null, zigil: null }, chainSide: null, width: 1, height: 2, pricing: { ...pricing, quantityManual: false }, note: null, segmentId: null },
+      { id: 'p1', type: 'tul', included: true, supplyStatus: 'not_ordered' as const, addons: [], options: { gather: null }, width: null, height: null, pricing, note: null },
+      { id: 'p2', type: 'guneslik', included: true, supplyStatus: 'not_ordered' as const, addons: [], width: 250, height: null, pricing: emptyPricing(), note: 'n' },
+      { id: 'p3', type: 'fon', segmentId: null, included: true, supplyStatus: 'not_ordered' as const, addons: [], options: { color: null, gather: false, border: null, fringe: null, pompom: null }, side: 'left', width: 1, height: 2, pricing, note: null },
+      { id: 'p4', type: 'jaluzi', included: true, supplyStatus: 'not_ordered' as const, addons: [], pairId: null, pairPart: null, options: { material: null, variant: null, drive: { kind: null, power: null, side: null }, ribbon: false, ribbonColor: null, zigil: null }, chainSide: null, width: 1, height: 2, pricing: { ...pricing, quantityManual: false }, note: null, segmentId: null },
     ];
     const db = openNodeDb();
     migrate(db);
@@ -221,7 +221,7 @@ describe('katalog yazımı', () => {
 
     const ops = diffCatalog(base, { ...base, settings: { ...defaultShopSettings(), fabricAllowanceCm: 20 } });
     expect(ops).toEqual([
-      { kind: 'upsert', table: 'shop_settings', row: { id: 'shop', fabric_allowance_cm: 20, shop_name: null, shop_address: null, shop_phone: null, shop_logo: null, shop_tax_office: null, shop_tax_number: null, min_plise_m2: null, min_mechanical_m2: null, quantity_round_step: null, ribbon_spacing_cm: null } },
+      { kind: 'upsert', table: 'shop_settings', row: { id: 'shop', fabric_allowance_cm: 20, shop_name: null, shop_address: null, shop_phone: null, shop_logo: null, shop_tax_office: null, shop_tax_number: null, min_plise_m2: null, min_mechanical_m2: null, quantity_round_step: null, ribbon_spacing_cm: null, delivery_reminder_days: null } },
     ]);
   });
 
@@ -243,7 +243,7 @@ describe('katalog yazımı', () => {
     };
     const layer: ProductLayer = {
       id: 'p1',
-      type: 'tul', included: true, addons: [], options: { gather: null },
+      type: 'tul', included: true, supplyStatus: 'not_ordered' as const, addons: [], options: { gather: null },
       width: null,
       height: null,
       pricing: { ...emptyPricing(), fabricId: 'f1', variantId: null, pleatTypeId: 'pl1', unitPrice: 670 },
@@ -415,7 +415,7 @@ describe('yedek + katalog', () => {
       height: null,
       pricing: emptyPricing(),
       note: 'eski tül',
-      included: true,
+      included: true, supplyStatus: 'not_ordered' as const,
       addons: [],
       options: { gather: null },
     });
@@ -462,6 +462,7 @@ describe('firma bilgisi (PDF Belge D1)', () => {
       minMechanicalM2: null,
       quantityRoundStep: null,
       ribbonSpacingCm: null,
+      deliveryReminderDays: null,
     });
     const row = getAppDb().all<Record<string, unknown>>('SELECT * FROM shop_settings')[0];
     expect(row.shop_name).toBe('Yıldırım Perde');
@@ -506,6 +507,7 @@ describe('firma bilgisi (PDF Belge D1)', () => {
       minMechanicalM2: null,
       quantityRoundStep: null,
       ribbonSpacingCm: null,
+      deliveryReminderDays: null,
     });
   });
 
@@ -528,7 +530,7 @@ describe('firma bilgisi (PDF Belge D1)', () => {
     restoreFromFile(live, path.join(tmpDir, 'v5.db'), T0);
     reloadFromDb();
 
-    expect(cat().settings).toStrictEqual({ fabricAllowanceCm: 20, shopName: null, shopAddress: null, shopPhone: null, shopLogo: null, shopTaxOffice: null, shopTaxNumber: null, minPliseM2: null, minMechanicalM2: null, quantityRoundStep: null, ribbonSpacingCm: null });
+    expect(cat().settings).toStrictEqual({ fabricAllowanceCm: 20, shopName: null, shopAddress: null, shopPhone: null, shopLogo: null, shopTaxOffice: null, shopTaxNumber: null, minPliseM2: null, minMechanicalM2: null, quantityRoundStep: null, ribbonSpacingCm: null, deliveryReminderDays: null });
   });
 });
 

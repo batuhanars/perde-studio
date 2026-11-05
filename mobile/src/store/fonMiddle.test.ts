@@ -134,7 +134,7 @@ describe('yerleşim: kök, kaydırma, kırpma, isabet (M6/4, 5, 10)', () => {
     type: 'fon',
     segmentId,
     side,
-    included: true,
+    included: true, supplyStatus: 'not_ordered' as const,
     addons: [],
     options: { color: null, gather: false, border: null, fringe: null, pompom: null },
     pricing: { fabricId: null, variantId: null, pleatTypeId: null, quantity: null, quantityManual: false, unitPrice: null },
@@ -189,7 +189,7 @@ describe('yerleşim: kök, kaydırma, kırpma, isabet (M6/4, 5, 10)', () => {
   it('rustik ucu fonun gövdeyle kırpılmış alanından alınır', () => {
     const mid = fon('mr', 'right', 'a'); // a parçası 0..80, orta 40: sola açılan fon x = 40 − 100 < 0
     const rustik: ProductLayer = {
-      id: 'ru', type: 'rustik', included: true, addons: [], width: null, attachedLayerIds: ['mr'], note: null,
+      id: 'ru', type: 'rustik', included: true, supplyStatus: 'not_ordered' as const, addons: [], width: null, attachedLayerIds: ['mr'], note: null,
       pricing: { fabricId: null, variantId: null, pleatTypeId: null, quantity: null, quantityManual: false, unitPrice: null, unit: 'mt' },
     };
     const placements = place([mid, rustik]);

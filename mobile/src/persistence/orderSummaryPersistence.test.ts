@@ -69,8 +69,8 @@ function summaryOrder(overrides: Partial<Order> = {}): Order {
     lockedAt: null,
     contract: null,
     items: [
-      { id: 'i1', name: 'Korniş', quantity: 18, unit: 'mt', unitPrice: 250 },
-      { id: 'i2', name: 'Halka', quantity: null, unit: 'adet', unitPrice: null },
+      { id: 'i1', name: 'Korniş', quantity: 18, unit: 'mt', unitPrice: 250, supplyStatus: 'not_ordered' },
+      { id: 'i2', name: 'Halka', quantity: null, unit: 'adet', unitPrice: null, supplyStatus: 'not_ordered' },
     ],
     rooms: [],
     ...overrides,

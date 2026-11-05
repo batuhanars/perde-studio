@@ -5,6 +5,7 @@ import type { Order, OrderItem } from '../../domain/order';
 import type { ComponentDetail, ComponentPick, LayerComponent } from '../../domain/layerComponents';
 import type { OptionsPatch } from '../../domain/productOptions';
 import type { Signature } from '../../domain/signature';
+import type { SupplyStatus } from '../../domain/supplyStatus';
 import type {
   CanvasPosition,
   CurtainSide,
@@ -467,6 +468,16 @@ export interface MeasurementStore {
   updateOrderItem: (orderId: string, itemId: string, input: OrderItemInput) => void;
   removeOrderItem: (orderId: string, itemId: string) => void;
   /**
+   * Satırın ürün durumu (Teslim Revize AK): ürün katmanı, ek kalem ya da aksesuar. Kilit korumasının DIŞINDA:
+   * kilitli ve imzalı siparişte de değişir, sözleşmeye dokunmaz. Bulunamayan hedef ve aynı değer no-op.
+   */
+  setSupplyStatus: (orderId: string, target: SupplyTarget, status: SupplyStatus) => void;
+  /**
+   * Yalnız siparişe dahil olup `not_ordered` olan satırları (katman, ek kalem, aksesuar) `ordered` yapar;
+   * ileri durumları geri almaz, dahil olmayana dokunmaz. Kilitli siparişte de çalışır.
+   */
+  markAllOrdered: (orderId: string) => void;
+  /**
    * Siparişi kilitler (`lockedAt = now`, ISO). Zaten kilitliyse no-op (tarih
    * değişmez). Kilitliyken yalnız `setOrderDeposit` ve `setDeliveryDate`
    * çalışır; ölçü/fiyat/not/oda/iskonto/aksesuar/geri al-ileri al no-op'tur
@@ -499,8 +510,14 @@ export interface MeasurementStore {
   ) => boolean;
 }
 
+/** Durumu değişecek satır (Teslim Revize AK). */
+export type SupplyTarget =
+  | { kind: 'layer'; layerId: string }
+  | { kind: 'addon'; layerId: string; addonId: string }
+  | { kind: 'item'; itemId: string };
+
 /** Aksesuar kalemi giriş alanları (kimliği store üretir). */
-export type OrderItemInput = Omit<OrderItem, 'id'>;
+export type OrderItemInput = Omit<OrderItem, 'id' | 'supplyStatus'>;
 
 /** Slice fabrikalarına verilen ortak bağlam: ham `set`/`get` ve geçmişe yazan `mutate` (kökte tanımlı). */
 export interface StoreContext {

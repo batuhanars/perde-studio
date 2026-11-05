@@ -13,6 +13,7 @@ import { isArchived } from './customer';
 import { roomMissing } from './missing';
 import { includedLayers } from './product';
 import { PRODUCT_TYPES } from './productTypes';
+import type { SupplyStatus } from './supplyStatus';
 import type { FabricUnit, Room } from './types';
 
 /** Saklanan iki durum (contract §6). "Tamamlandı" ve "Eksik ölçü var" saklanmaz, `orderBadge` türetir. */
@@ -30,6 +31,8 @@ export interface OrderItem {
   quantity: number | null;
   unit: FabricUnit;
   unitPrice: number | null;
+  /** Ürün durumu (Teslim Revize AK): `not_ordered` doğar. Hediye aksesuar da sayılır. */
+  supplyStatus: SupplyStatus;
 }
 
 /**

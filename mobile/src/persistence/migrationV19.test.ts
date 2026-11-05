@@ -63,14 +63,14 @@ function v18Db(file?: string): Db {
 
 describe('migration v19 (Teslim Revize V)', () => {
   it('sürüm 19; yeni ayar alanları null, tablo boş, mevcut satırlar ve FK sağlam', () => {
-    expect(CURRENT_SCHEMA_VERSION).toBe(21);
+    expect(CURRENT_SCHEMA_VERSION).toBe(22);
     const db = v18Db();
     const layersBefore = db.all<Row>('SELECT * FROM product_layers ORDER BY id');
     const addonsBefore = db.all<Row>('SELECT * FROM layer_addons ORDER BY id');
 
     migrate(db);
 
-    expect(readUserVersion(db)).toBe(21);
+    expect(readUserVersion(db)).toBe(22);
     expect(db.all<Row>("SELECT * FROM shop_settings WHERE id = 'shop'")[0]).toMatchObject({
       fabric_allowance_cm: 20,
       shop_name: 'Perde Evi',
@@ -83,11 +83,11 @@ describe('migration v19 (Teslim Revize V)', () => {
     const layersAfter = db.all<Row>('SELECT * FROM product_layers ORDER BY id');
     expect(layersAfter.every((row) => row.variant_id === null)).toBe(true);
     // Yalnız silinmiş katmanın notu temizlenir (V5); gerisi birebir.
-    expect(layersAfter.map(({ variant_id: _variant, discount_divisor: _divisor, ...rest }) => rest)).toEqual(
+    expect(layersAfter.map(({ variant_id: _variant, discount_divisor: _divisor, supply_status: _supply, ...rest }) => rest)).toEqual(
       layersBefore.map((row) => (row.deleted === 1 ? { ...row, note: null } : row)),
     );
     // Ek kalemler (silinmiş dahil) aynen, indeks yerinde.
-    expect(db.all<Row>('SELECT * FROM layer_addons ORDER BY id')).toEqual(addonsBefore);
+    expect(db.all<Row>('SELECT * FROM layer_addons ORDER BY id').map(({ supply_status: _supply, ...rest }) => rest)).toEqual(addonsBefore);
     expect(
       db.all<{ name: string }>("SELECT name FROM sqlite_master WHERE type = 'index' AND tbl_name = 'layer_addons'").map((row) => row.name),
     ).toContain('idx_layer_addons_layer');
@@ -101,7 +101,7 @@ describe('migration v19 (Teslim Revize V)', () => {
     migrate(db);
     const first = dump(db);
     migrate(db);
-    expect(readUserVersion(db)).toBe(21);
+    expect(readUserVersion(db)).toBe(22);
     expect(dump(db)).toBe(first);
   });
 
@@ -149,8 +149,8 @@ describe('migration v19 (Teslim Revize V)', () => {
     }
     // Canlı satırlar (yeni sütun hariç) aynen.
     const liveAfter = liveTables.map((table) => db.all<Row>(`SELECT * FROM ${table} WHERE deleted = 0 ORDER BY id`));
-    expect(liveAfter.map((rows) => rows.map(({ variant_id: _variant, discount_divisor: _divisor, ...rest }) => rest))).toEqual(
-      liveBefore.map((rows) => rows.map(({ variant_id: _variant, discount_divisor: _divisor, ...rest }) => rest)),
+    expect(liveAfter.map((rows) => rows.map(({ variant_id: _variant, discount_divisor: _divisor, supply_status: _supply, ...rest }) => rest))).toEqual(
+      liveBefore.map((rows) => rows.map(({ variant_id: _variant, discount_divisor: _divisor, supply_status: _supply, ...rest }) => rest)),
     );
     expect(text).toContain('canli-model');
     expect(text).toContain('canli-katman-notu');
@@ -182,7 +182,7 @@ describe('migration v19 (Teslim Revize V)', () => {
       const candidate = openNodeDb(file);
       try {
         expect(inspectBackup(candidate)).toMatchObject({ ok: true, customerCount: 1, orderCount: 1 });
-        expect(readUserVersion(candidate)).toBe(21);
+        expect(readUserVersion(candidate)).toBe(22);
         const text = dump(candidate);
         expect(text).not.toContain('gizli-model');
         expect(text).toContain('canli-model');

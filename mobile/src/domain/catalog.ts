@@ -137,6 +137,11 @@ export interface ShopSettings {
    * girilirse `> 0`. Yalnız çizimi etkiler, fiyatı değiştirmez.
    */
   ribbonSpacingCm: number | null;
+  /**
+   * Teslim bildirimi günü (Teslim Revize AK): teslim tarihinden kaç gün önce bildirim gelsin. `null` = ayar yok,
+   * bildirim kurulmaz; girilirse tam sayı ve `>= 0` (`0` = teslim günü). Saat sabit 09:00 (yerel).
+   */
+  deliveryReminderDays: number | null;
 }
 
 /**
@@ -182,6 +187,7 @@ export function defaultShopSettings(): ShopSettings {
     minMechanicalM2: null,
     quantityRoundStep: null,
     ribbonSpacingCm: null,
+    deliveryReminderDays: null,
   };
 }
 

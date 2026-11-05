@@ -24,15 +24,15 @@ const SHORT: Signature = { width: 1000, height: 400, strokes: [[0, 0, 5, 0]] };
 const T0 = '2026-10-15T10:00:00.000Z';
 const T1 = '2026-10-15T11:30:00.000Z';
 
-const shop: ShopSettings = { fabricAllowanceCm: 20, shopName: 'Yıldırım Perde', shopAddress: 'Bursa', shopPhone: '0224', shopLogo: null, shopTaxOffice: null, shopTaxNumber: null, minPliseM2: null, minMechanicalM2: null, quantityRoundStep: null, ribbonSpacingCm: null };
+const shop: ShopSettings = { fabricAllowanceCm: 20, shopName: 'Yıldırım Perde', shopAddress: 'Bursa', shopPhone: '0224', shopLogo: null, shopTaxOffice: null, shopTaxNumber: null, minPliseM2: null, minMechanicalM2: null, quantityRoundStep: null, ribbonSpacingCm: null , deliveryReminderDays: null};
 
 function pricing(quantity: number | null, unitPrice: number | null) {
   return { fabricId: null, variantId: null, pleatTypeId: null, quantity, quantityManual: false, unitPrice };
 }
-const tul = (id: string): ProductLayer => ({ id, type: 'tul', included: true, addons: [], options: { gather: null }, width: null, height: null, pricing: pricing(10, 100), note: null });
+const tul = (id: string): ProductLayer => ({ id, type: 'tul', included: true, supplyStatus: 'not_ordered' as const, addons: [], options: { gather: null }, width: null, height: null, pricing: pricing(10, 100), note: null });
 const fon = (id: string): ProductLayer => ({
   id,
-  type: 'fon', segmentId: null, included: true, addons: [], options: { color: null, gather: false, border: null, fringe: null, pompom: null },
+  type: 'fon', segmentId: null, included: true, supplyStatus: 'not_ordered' as const, addons: [], options: { color: null, gather: false, border: null, fringe: null, pompom: null },
   side: 'left',
   width: null,
   height: null,
@@ -41,7 +41,7 @@ const fon = (id: string): ProductLayer => ({
 });
 const stor = (id: string): ProductLayer => ({
   id,
-  type: 'stor', included: true, addons: [], pairId: null, pairPart: null, options: { drive: { kind: null, power: null, side: null }, jumboFrame: null, slatCount: 0, laser: false }, chainSide: null,
+  type: 'stor', included: true, supplyStatus: 'not_ordered' as const, addons: [], pairId: null, pairPart: null, options: { drive: { kind: null, power: null, side: null }, jumboFrame: null, slatCount: 0, laser: false }, chainSide: null,
   width: 100,
   height: 150,
   pricing: pricing(1, 500),
@@ -110,8 +110,8 @@ describe('buildContractDocument', () => {
     expect(none.summary.map((row) => row.label)).toEqual(['Sipariş kapsamı', 'Perde türleri', 'Teslim tarihi']);
 
     const items = [
-      { id: 'i1', name: 'Korniş', quantity: 1, unit: 'adet' as const, unitPrice: 100 },
-      { id: 'i2', name: 'Halka', quantity: 2, unit: 'adet' as const, unitPrice: 10 },
+      { id: 'i1', name: 'Korniş', quantity: 1, unit: 'adet' as const, unitPrice: 100, supplyStatus: 'not_ordered' as const },
+      { id: 'i2', name: 'Halka', quantity: 2, unit: 'adet' as const, unitPrice: 10, supplyStatus: 'not_ordered' as const },
     ];
     const some = buildContractDocument(input({ items }));
     expect(some.summary.map((row) => row.label)).toEqual(['Sipariş kapsamı', 'Perde türleri', 'Aksesuar', 'Teslim tarihi']);
