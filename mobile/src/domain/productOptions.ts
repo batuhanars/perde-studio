@@ -40,12 +40,16 @@ export interface JaluziOptions {
 
 export interface StorOptions {
   drive: DriveOptions;
+  /** Jumbo kasa (Revize AD): `null` = seçilmedi, eski kayıtlar böyle okunur. Fiyat üretmez. */
+  jumboFrame: boolean | null;
   slatCount: number;
   laser: boolean;
 }
 
 export interface ZebraOptions {
   drive: DriveOptions;
+  /** Jumbo kasa (Revize AD): `null` = seçilmedi. Fiyat üretmez. */
+  jumboFrame: boolean | null;
 }
 
 export type DikeyStorOpening = 'left' | 'right' | 'center';
@@ -119,11 +123,11 @@ export function defaultOptions(type: ProductType): ProductOptions | null {
     case 'fon':
       return { color: null, gather: false, border: null, fringe: null, pompom: null };
     case 'stor':
-      return { drive: emptyDrive(), slatCount: 0, laser: false };
+      return { drive: emptyDrive(), jumboFrame: null, slatCount: 0, laser: false };
     case 'dikey_stor':
       return { opening: null, drive: emptyDrive(), laser: false };
     case 'zebra':
-      return { drive: emptyDrive() };
+      return { drive: emptyDrive(), jumboFrame: null };
     case 'jaluzi':
       return { material: null, variant: null, drive: emptyDrive(), ribbon: false, ribbonColor: null, zigil: null };
     case 'plise':
@@ -213,6 +217,7 @@ function readOptions(type: OptionedType, source: Record<string, unknown>): Produ
       const count = source.slatCount;
       return {
         drive: readDrive(source.drive),
+        jumboFrame: typeof source.jumboFrame === 'boolean' ? source.jumboFrame : null,
         slatCount: typeof count === 'number' && Number.isInteger(count) && count > 0 ? count : 0,
         laser: source.laser === true,
       };
@@ -220,7 +225,7 @@ function readOptions(type: OptionedType, source: Record<string, unknown>): Produ
     case 'dikey_stor':
       return { opening: oneOf<DikeyStorOpening>(source.opening, ['left', 'right', 'center']), drive: readDrive(source.drive), laser: source.laser === true };
     case 'zebra':
-      return { drive: readDrive(source.drive) };
+      return { drive: readDrive(source.drive), jumboFrame: typeof source.jumboFrame === 'boolean' ? source.jumboFrame : null };
     case 'jaluzi':
       return {
         material: oneOf<JaluziMaterial>(source.material, ['metal', 'wood', 'fabric']),
@@ -497,12 +502,14 @@ export function optionsSummary(layer: ProductLayer): string | null {
     case 'stor': {
       const options = layer.options;
       parts.push(...driveParts(options.drive, layer.chainSide));
+      if (options.jumboFrame === true) parts.push('Jumbo Kasa');
       if (options.slatCount > 0) parts.push(`${options.slatCount} Çıta`);
       if (options.laser) parts.push('Lazer Kesim');
       break;
     }
     case 'zebra':
       parts.push(...driveParts(layer.options.drive, layer.chainSide));
+      if (layer.options.jumboFrame === true) parts.push('Jumbo Kasa');
       break;
     case 'dikey_stor': {
       const options = layer.options;

@@ -127,7 +127,7 @@ describe('satır <-> domain gidiş-dönüşü', () => {
     expect(rows.map((row) => row.side)).toEqual(['left', 'right']);
 
     const rustik: ProductLayer = { id: 'p3', type: 'rustik', included: false, addons: [], attachedLayerIds: [], pricing: { ...emptyPricing(), unit: 'mt' }, width: 364, note: null };
-    const stor: ProductLayer = { id: 'p4', type: 'stor', included: false, addons: [], pairId: null, pairPart: null, options: { drive: { kind: null, power: null, side: null }, slatCount: 0, laser: false }, chainSide: 'right', pricing: emptyPricing(), width: 90, height: 150, note: null, segmentId: null };
+    const stor: ProductLayer = { id: 'p4', type: 'stor', included: false, addons: [], pairId: null, pairPart: null, options: { drive: { kind: null, power: null, side: null }, jumboFrame: null, slatCount: 0, laser: false }, chainSide: 'right', pricing: emptyPricing(), width: 90, height: 150, note: null, segmentId: null };
     const second = {
       ...CATALOG,
       customers: [makeCustomer()],
@@ -190,7 +190,7 @@ describe('satır <-> domain gidiş-dönüşü', () => {
   });
 
   it('mekanik: camlı (segment_id dolu) ve camsız (segmentId null)', () => {
-    const glassed: ProductLayer = { id: 'p1', type: 'stor', included: true, addons: [], pairId: null, pairPart: null, options: { drive: { kind: null, power: null, side: null }, slatCount: 0, laser: false }, chainSide: null, pricing: emptyPricing(), width: 90, height: null, note: null, segmentId: 'w1-s1' };
+    const glassed: ProductLayer = { id: 'p1', type: 'stor', included: true, addons: [], pairId: null, pairPart: null, options: { drive: { kind: null, power: null, side: null }, jumboFrame: null, slatCount: 0, laser: false }, chainSide: null, pricing: emptyPricing(), width: 90, height: null, note: null, segmentId: 'w1-s1' };
     const glassless: ProductLayer = { id: 'p2', type: 'plise', included: true, addons: [], pairId: null, pairPart: null, options: { kind: null, frameColor: null, pane: null }, chainSide: null, pricing: emptyPricing(), width: null, height: null, note: null, segmentId: null };
     const bare: Window = makeWindow('w2', 1, [glassless], {
       widthSegments: [{ id: 'w2-s0', sortIndex: 0, kind: 'wall', width: null, note: null }],
@@ -266,7 +266,7 @@ function tablesOf(ops: RowOp[]): string[] {
 
 describe('diffOrders', () => {
   const layerA: ProductLayer = { id: 'p1', type: 'tul', included: true, addons: [], options: { gather: null }, pricing: emptyPricing(), width: null, height: null, note: null };
-  const layerB: ProductLayer = { id: 'p2', type: 'stor', included: true, addons: [], pairId: null, pairPart: null, options: { drive: { kind: null, power: null, side: null }, slatCount: 0, laser: false }, chainSide: null, pricing: emptyPricing(), width: null, height: null, note: null, segmentId: 'w1-s1' };
+  const layerB: ProductLayer = { id: 'p2', type: 'stor', included: true, addons: [], pairId: null, pairPart: null, options: { drive: { kind: null, power: null, side: null }, jumboFrame: null, slatCount: 0, laser: false }, chainSide: null, pricing: emptyPricing(), width: null, height: null, note: null, segmentId: 'w1-s1' };
   const base = [makeOrder([makeRoom('r1', 0, [makeWindow('w1', 0, [layerA, layerB]), makeWindow('w2', 1, [])])])];
 
   it('aynı referans -> []', () => {

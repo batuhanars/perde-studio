@@ -65,7 +65,7 @@ const fon = (id: string, hasRustik: boolean, width: number | null): ProductLayer
 });
 const stor = (id: string, segmentId: string | null): ProductLayer => ({
   id,
-  type: 'stor', included: true, addons: [], pairId: null, pairPart: null, options: { drive: { kind: null, power: null, side: null }, slatCount: 0, laser: false }, chainSide: null,
+  type: 'stor', included: true, addons: [], pairId: null, pairPart: null, options: { drive: { kind: null, power: null, side: null }, jumboFrame: null, slatCount: 0, laser: false }, chainSide: null,
   width: 100,
   height: 150,
   pricing: pricing(1.5, 1000),
@@ -279,7 +279,7 @@ describe('buildOrderDocument', () => {
   it('çizim modeli seçenekleri taşır (çıta, renk, süs çizimi için)', () => {
     const quote = buildOrderDocument(build(), 'quote');
     const layers = quote.rooms[0].windows[1].sketch.layers;
-    expect(layers[0].options).toEqual({ drive: { kind: null, power: null, side: null }, slatCount: 0, laser: false });
+    expect(layers[0].options).toEqual({ drive: { kind: null, power: null, side: null }, jumboFrame: null, slatCount: 0, laser: false });
   });
 });
 

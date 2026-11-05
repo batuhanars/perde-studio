@@ -191,7 +191,7 @@ describe('optionsSummary', () => {
   });
 
   it('stor, zebra, dikey stor, plise, tül, fon', () => {
-    const stor = { ...(createMechanical('stor') as StorLayer), options: { drive: { kind: 'motor' as const, power: 'automation' as const, side: 'left' as const }, slatCount: 12, laser: true } };
+    const stor = { ...(createMechanical('stor') as StorLayer), options: { drive: { kind: 'motor' as const, power: 'automation' as const, side: 'left' as const }, jumboFrame: null, slatCount: 12, laser: true } };
     expect(optionsSummary(stor)).toBe('Motor · Otomasyon · Sol · 12 Çıta · Lazer Kesim');
     for (const [power, text] of [['rechargeable', 'Şarjlı'], ['electric', 'Elektrikli'], ['automation', 'Otomasyon']] as const) {
       expect(optionsSummary({ ...stor, options: { ...stor.options, drive: { kind: 'motor', power, side: 'right' } } })).toBe(`Motor · ${text} · Sağ · 12 Çıta · Lazer Kesim`);
@@ -331,5 +331,51 @@ describe('Revize AB: plise cam seçimi', () => {
     expect(optionsSummary({ ...base, options: { kind: 'slim', frameColor: 'Beyaz', pane: 'lower' } })).toBe('Alt Cam · Slim · Kasa: Beyaz');
     expect(optionsSummary({ ...base, options: { kind: null, frameColor: null, pane: 'upper' } })).toBe('Üst Cam');
     expect(optionsSummary({ ...base, options: { kind: 'slim', frameColor: null, pane: null } })).toBe('Slim');
+  });
+});
+
+describe('Revize AD: jumbo kasa', () => {
+  it('varsayılan stor ve zebrada null', () => {
+    expect(defaultOptions('stor').jumboFrame).toBeNull();
+    expect(defaultOptions('zebra').jumboFrame).toBeNull();
+  });
+
+  it('eski JSON null; geçersiz değer null; true/false korunur', () => {
+    for (const type of ['stor', 'zebra'] as const) {
+      expect(parseProductOptions(type, JSON.stringify({ drive: { kind: null, power: null, side: null } })).jumboFrame).toBeNull();
+      expect(parseProductOptions(type, JSON.stringify({ jumboFrame: 'evet' })).jumboFrame).toBeNull();
+      expect(parseProductOptions(type, JSON.stringify({ jumboFrame: 1 })).jumboFrame).toBeNull();
+      expect(parseProductOptions(type, JSON.stringify({ jumboFrame: true })).jumboFrame).toBe(true);
+      expect(parseProductOptions(type, JSON.stringify({ jumboFrame: false })).jumboFrame).toBe(false);
+    }
+  });
+
+  it('kaydet-oku döngüsü', () => {
+    for (const type of ['stor', 'zebra'] as const) {
+      for (const value of [true, false]) {
+        const text = serializeProductOptions(type, { ...defaultOptions(type), jumboFrame: value });
+        expect(parseProductOptions(type, text).jumboFrame).toBe(value);
+      }
+      expect(serializeProductOptions(type, defaultOptions(type))).toBeNull();
+    }
+  });
+
+  it('optionsSummary: yalnız true yazar, sürüşten sonra çıta ve lazerden önce; dikey stor etkilenmez', () => {
+    const stor = { ...(createMechanical('stor') as StorLayer), options: { drive: { kind: 'motor' as const, power: 'rechargeable' as const, side: 'left' as const }, jumboFrame: true, slatCount: 2, laser: true } };
+    expect(optionsSummary(stor)).toBe('Motor · Şarjlı · Sol · Jumbo Kasa · 2 Çıta · Lazer Kesim');
+    expect(optionsSummary({ ...stor, options: { ...stor.options, jumboFrame: false } })).toBe('Motor · Şarjlı · Sol · 2 Çıta · Lazer Kesim');
+    expect(optionsSummary({ ...stor, options: { ...stor.options, jumboFrame: null } })).toBe('Motor · Şarjlı · Sol · 2 Çıta · Lazer Kesim');
+    const zebra = { ...createMechanical('zebra'), options: { drive: { kind: 'manual' as const, power: null, side: null }, jumboFrame: true } } as MechanicalLayer;
+    expect(optionsSummary(zebra)).toBe('Manuel · Jumbo Kasa');
+    expect(optionsSummary({ ...zebra, options: { drive: { kind: 'manual' as const, power: null, side: null }, jumboFrame: false } } as MechanicalLayer)).toBe('Manuel');
+    const dikey = createMechanical('dikey_stor') as MechanicalLayer;
+    expect(optionsSummary(dikey)).toBeNull();
+  });
+
+  it('seçenek ek kalem açmaz', () => {
+    const stor = createMechanical('stor') as StorLayer;
+    const next = mergeOptions('stor', stor.options, { jumboFrame: true });
+    expect(next.jumboFrame).toBe(true);
+    expect(syncDriveAddon(stor, { ...stor, options: next }).addons).toEqual(stor.addons);
   });
 });

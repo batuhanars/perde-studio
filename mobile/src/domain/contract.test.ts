@@ -41,7 +41,7 @@ const fon = (id: string): ProductLayer => ({
 });
 const stor = (id: string): ProductLayer => ({
   id,
-  type: 'stor', included: true, addons: [], pairId: null, pairPart: null, options: { drive: { kind: null, power: null, side: null }, slatCount: 0, laser: false }, chainSide: null,
+  type: 'stor', included: true, addons: [], pairId: null, pairPart: null, options: { drive: { kind: null, power: null, side: null }, jumboFrame: null, slatCount: 0, laser: false }, chainSide: null,
   width: 100,
   height: 150,
   pricing: pricing(1, 500),

@@ -34,7 +34,7 @@ describe('M1: renkler ve placement girdisi', () => {
   });
 
   it('placement seçenekleri ve çift bölmesini taşır; seçeneksiz tipte alan yok', () => {
-    const stor = { ...createMechanical('stor'), id: 's', options: { drive: { kind: 'motor', power: null, side: 'left' }, slatCount: 2, laser: true } } as ProductLayer;
+    const stor = { ...createMechanical('stor'), id: 's', options: { drive: { kind: 'motor', power: null, side: 'left' }, jumboFrame: null, slatCount: 2, laser: true } } as ProductLayer;
     const tulStor = { ...createMechanical('tul_stor', null, { pairId: 'p', pairPart: 'tul' }), id: 'ts' } as ProductLayer;
     const fon = { ...createFon('left'), id: 'f' } as ProductLayer;
     const tul = { ...createTul(), id: 't' } as ProductLayer;
@@ -179,8 +179,9 @@ describe('M2: mekanik desenleri', () => {
 
 const none = { kind: null, power: null, side: null } as const;
 type DriveInput = { kind: 'motor' | 'manual' | 'reducer' | null; power: 'automation' | null; side: 'left' | 'right' | null };
-const storOptions = (over: Partial<{ drive: DriveInput; slatCount: number; laser: boolean }> = {}) => ({
+const storOptions = (over: Partial<{ drive: DriveInput; jumboFrame: boolean | null; slatCount: number; laser: boolean }> = {}) => ({
   drive: none,
+  jumboFrame: null,
   slatCount: 0,
   laser: false,
   ...over,
@@ -189,7 +190,7 @@ const storOptions = (over: Partial<{ drive: DriveInput; slatCount: number; laser
 describe('M3: motor silindiri', () => {
   const rect = { x: 100, y: 40, width: 200, height: 110 };
   const motor = (side: 'left' | 'right' | null, kind: 'motor' | 'reducer' | 'manual' = 'motor', power: 'automation' | null = null) =>
-    layerDetailOps(box('zebra', { options: { drive: { kind, power, side } } }, rect), BODY);
+    layerDetailOps(box('zebra', { options: { drive: { kind, power, side }, jumboFrame: null } }, rect), BODY);
   const cylinder = (ops: DrawOp[]) => ops.find((op) => op.op === 'rect' && op.fill === 'motor');
 
   it('motor sol köşeye yaslı: genişlik %40, yükseklik 9, köşe 4,5, kutunun hemen üstünde, ucunda ayraç', () => {
@@ -204,9 +205,9 @@ describe('M3: motor silindiri', () => {
   });
 
   it('en az 22 dp, kutudan büyük olmaz; gövde üstüne taşmaz', () => {
-    const narrow = layerDetailOps(box('zebra', { options: { drive: { kind: 'motor', power: null, side: 'left' } } }, { x: 10, y: 3, width: 40, height: 60 }), BODY);
+    const narrow = layerDetailOps(box('zebra', { options: { drive: { kind: 'motor', power: null, side: 'left' }, jumboFrame: null } }, { x: 10, y: 3, width: 40, height: 60 }), BODY);
     expect(cylinder(narrow)).toMatchObject({ width: 22, y: 0 }); // 40 × 0,4 = 16 < 22; gövde üstü 0
-    const tiny = layerDetailOps(box('zebra', { options: { drive: { kind: 'motor', power: null, side: 'right' } } }, { x: 10, y: 30, width: 15, height: 60 }), BODY);
+    const tiny = layerDetailOps(box('zebra', { options: { drive: { kind: 'motor', power: null, side: 'right' }, jumboFrame: null } }, { x: 10, y: 30, width: 15, height: 60 }), BODY);
     expect(cylinder(tiny)).toMatchObject({ x: 10, width: 15 });
   });
 
@@ -294,14 +295,14 @@ describe('M3: çıta ve lazer (stor)', () => {
 
   it('lazer, en az 2 çıtada en alttaki iki çıtanın arasında; yükseklik aralık ve %20 ile sınırlı', () => {
     // 4 çıta: aralık 110/4 − 1,5 = 26 > %20 (22) → 22.
-    const wide = laserHorizontals(layerDetailOps(box('stor', { options: storOptions({ slatCount: 4, laser: true }) }), BODY));
+    const wide = laserHorizontals(layerDetailOps(box('stor', { options: storOptions({ jumboFrame: null, slatCount: 4, laser: true }) }), BODY));
     expect(wide[1].p1.y - wide[0].p1.y).toBeCloseTo(22, 6);
     expect((wide[0].p1.y + wide[1].p1.y) / 2).toBeCloseTo((128.5 + (130 - 110 / 4)) / 2, 6);
     // 8 çıta: aralık 110/8 − 1,5 = 12,25 < 22 → aralığın kendisi.
-    const tight = laserHorizontals(layerDetailOps(box('stor', { options: storOptions({ slatCount: 8, laser: true }) }), BODY));
+    const tight = laserHorizontals(layerDetailOps(box('stor', { options: storOptions({ jumboFrame: null, slatCount: 8, laser: true }) }), BODY));
     expect(tight[1].p1.y - tight[0].p1.y).toBeCloseTo(110 / 8 - 1.5, 6);
     // Tek çıtada çıtasız kuralı (altta).
-    const one = laserHorizontals(layerDetailOps(box('stor', { options: storOptions({ slatCount: 1, laser: true }) }), BODY));
+    const one = laserHorizontals(layerDetailOps(box('stor', { options: storOptions({ jumboFrame: null, slatCount: 1, laser: true }) }), BODY));
     expect(one[1].p1.y).toBeCloseTo(20 + 110 * 0.94, 6);
   });
 

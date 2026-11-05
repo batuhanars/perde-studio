@@ -107,7 +107,7 @@ describe('migration v15: ürün tipleri, seçenekler, çift bölme, ek kalem (Te
     expect(rustik2.type === 'rustik' && rustik2.attachedLayerIds).toEqual([]);
     const stor = layers.find((layer) => layer.id === 'a-stor')!;
     expect(stor).toMatchObject({ type: 'stor', included: false, chainSide: 'right', pairId: null, pairPart: null, addons: [] });
-    expect(stor.type === 'stor' && stor.options).toEqual({ drive: { kind: null, power: null, side: null }, slatCount: 0, laser: false });
+    expect(stor.type === 'stor' && stor.options).toEqual({ drive: { kind: null, power: null, side: null }, jumboFrame: null, slatCount: 0, laser: false });
 
     const locked = state.orders.find((order) => order.id === 'o-lock')!;
     expect(locked.lockedAt).toBe(NOW);

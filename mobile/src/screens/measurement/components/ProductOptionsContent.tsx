@@ -55,7 +55,7 @@ export function ProductOptionsContent({ win, layer }: ProductOptionsContentProps
     case 'stor':
       return <StorRows layer={layer} patch={patch} onChainSide={onChainSide} />;
     case 'zebra':
-      return <DriveRows layer={layer} patch={patch} onChainSide={onChainSide} />;
+      return <ZebraRows layer={layer} patch={patch} onChainSide={onChainSide} />;
     case 'dikey_stor':
       return <DikeyStorRows layer={layer} patch={patch} onChainSide={onChainSide} />;
     case 'plise':
@@ -83,6 +83,12 @@ const PANE_CHOICES: { value: 'full' | PlisePane; label: string }[] = [
 
 type ChainSetter = (side: CurtainSide | null) => void;
 
+/** Evet / Hayır çipleri (zıgıl, jumbo kasa): seçili çipe yeniden dokunmak `null` verir. */
+const YES_NO_CHOICES: { value: boolean; label: string }[] = [
+  { value: true, label: 'Evet' },
+  { value: false, label: 'Hayır' },
+];
+
 function JaluziRows({ layer, patch, onChainSide }: { layer: JaluziLayer; patch: Patcher; onChainSide: ChainSetter }) {
   const { ribbon, ribbonColor, zigil } = layer.options;
   return (
@@ -92,10 +98,7 @@ function JaluziRows({ layer, patch, onChainSide }: { layer: JaluziLayer; patch: 
       {ribbon && <ColorDots title="Kurdele Rengi" value={ribbonColor} onChange={(hex) => patch({ ribbonColor: hex })} />}
       <ChipSection
         title="Zıgıl"
-        choices={[
-          { value: true, label: 'Evet' },
-          { value: false, label: 'Hayır' },
-        ]}
+        choices={YES_NO_CHOICES}
         selected={zigil}
         onSelect={(value: boolean | null) => patch({ zigil: value })}
       />
@@ -104,10 +107,11 @@ function JaluziRows({ layer, patch, onChainSide }: { layer: JaluziLayer; patch: 
 }
 
 function StorRows({ layer, patch, onChainSide }: { layer: StorLayer; patch: Patcher; onChainSide: ChainSetter }) {
-  const { slatCount, laser } = layer.options;
+  const { slatCount, laser, jumboFrame } = layer.options;
   return (
     <View className="gap-4">
       <DriveRows layer={layer} patch={patch} onChainSide={onChainSide} />
+      <JumboFrameSection value={jumboFrame} patch={patch} />
       <View className="gap-1.5">
         <AppText variant="label" className={SECTION_TITLE_CLASS}>
           Çıta Adedi
@@ -123,6 +127,19 @@ function StorRows({ layer, patch, onChainSide }: { layer: StorLayer; patch: Patc
       <SwitchRow label="Lazer Kesim" on={laser} onToggle={() => patch({ laser: !laser })} />
     </View>
   );
+}
+
+function ZebraRows({ layer, patch, onChainSide }: { layer: ZebraLayer; patch: Patcher; onChainSide: ChainSetter }) {
+  return (
+    <View className="gap-4">
+      <DriveRows layer={layer} patch={patch} onChainSide={onChainSide} />
+      <JumboFrameSection value={layer.options.jumboFrame} patch={patch} />
+    </View>
+  );
+}
+
+function JumboFrameSection({ value, patch }: { value: boolean | null; patch: Patcher }) {
+  return <ChipSection title="Jumbo Kasa" choices={YES_NO_CHOICES} selected={value} onSelect={(next: boolean | null) => patch({ jumboFrame: next })} />;
 }
 
 function DikeyStorRows({ layer, patch, onChainSide }: { layer: DikeyStorLayer; patch: Patcher; onChainSide: ChainSetter }) {

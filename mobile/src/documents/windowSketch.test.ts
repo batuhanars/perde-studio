@@ -513,7 +513,7 @@ describe('PDF çizimi katman detayları (Teslim Revize M)', () => {
 
   it('stor: çıta, lazer ve motor tuvaldeki renklerle', () => {
     const svg = sketchWith([
-      detailLayer('stor', 'b', { options: { drive: { kind: 'motor', power: null, side: 'left' }, slatCount: 3, laser: true } }),
+      detailLayer('stor', 'b', { options: { drive: { kind: 'motor', power: null, side: 'left' }, jumboFrame: null, slatCount: 3, laser: true } }),
     ]);
     const group = svg.split('data-layer="stor"')[1] ?? '';
     expect(group).toContain(`stroke="${DOC_COLORS.slat}"`);
@@ -523,7 +523,7 @@ describe('PDF çizimi katman detayları (Teslim Revize M)', () => {
 
   it('zincir: redüktör seçili jaluzide zincir yok, kendi kutusu ve halkası var (Revize T5); motorda ikisi de yok', () => {
     const jaluzi = (kind: 'reducer' | 'motor') =>
-      detailLayer('jaluzi', 'b', { options: { material: 'wood', variant: null, drive: { kind, power: null, side: 'right' }, ribbon: true, zigil: null } });
+      detailLayer('jaluzi', 'b', { options: { material: 'wood', variant: null, drive: { kind, power: null, side: 'right' }, ribbon: true, ribbonColor: null, zigil: null } });
     expect(sketchWith([jaluzi('reducer')])).not.toContain('data-chain=');
     expect(sketchWith([jaluzi('reducer')])).toContain(`stroke="${DOC_COLORS.motor}"`);
     expect(sketchWith([jaluzi('reducer')])).toContain('<circle');
