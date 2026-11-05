@@ -2434,7 +2434,7 @@ Contract: `contracts/TESLIM_REVIZE_AK_CONTRACT.md`. Migration v22. tsc temiz · 
 - [x] AK2 özet: satır çipi, aksesuar çipi (kilitte de çalışır), şerit + toplu düğme, belgelerde yok + testler, commit
 - [x] AK3-a `expo-notifications` + saf `buildDeliveryReminders` + testler, commit
 - [x] AK3-b zamanlayıcı, tetikler, dokunma, Ayarlar → Bildirimler + testler, commit
-- [ ] PM: denetim + release APK emülatörde §7 (1.0.9 üstüne)
+- [x] PM: denetim + release APK emülatörde §7 (2026-11-05, 1.0.8 üstüne; yedekten geri yükleme ve Samsung pil tasarrufu perdeci kullanımında)
 
 ---
 
@@ -2445,4 +2445,4 @@ Contract: `contracts/TESLIM_REVIZE_AL_CONTRACT.md`. Migration yok, paket yok. AK
 - [x] AL1 durum çipinde aşağı ok, commit
 - [x] AL2 `RowChevron` + basılı durum: sipariş tablosu, arama sonuçları, müşteri kartı, katalog, arşiv, aksesuar + testler, commit
 - [x] AL3 `logoTrimBounds` + `logoPicker` kırpma + testler, commit
-- [ ] PM: denetim + release APK emülatörde §6
+- [x] PM: denetim + release APK emülatörde §6 (2026-11-05, a68a73b)
