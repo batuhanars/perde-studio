@@ -2446,3 +2446,12 @@ Contract: `contracts/TESLIM_REVIZE_AL_CONTRACT.md`. Migration yok, paket yok. AK
 - [x] AL2 `RowChevron` + basılı durum: sipariş tablosu, arama sonuçları, müşteri kartı, katalog, arşiv, aksesuar + testler, commit
 - [x] AL3 `logoTrimBounds` + `logoPicker` kırpma + testler, commit
 - [x] PM: denetim + release APK emülatörde §6 (2026-11-05, a68a73b)
+
+---
+
+# Teslim Revize AM — 2026-11-05
+
+Contract: `contracts/TESLIM_REVIZE_AM_CONTRACT.md`. Migration yok, paket yok. tsc temiz · jest geçiyor. Dev push etmez, emülatöre dokunmaz.
+
+- [ ] AM1 çiftte tek ölçü: saf kural (plise + tül stor, her zaman iki bölmeye, Sil dahil), store, ikinci bölmede ölçü çipi yok + testler, commit
+- [ ] PM: denetim + release APK emülatörde §4
