@@ -33,7 +33,7 @@ export const CATALOG_CATEGORIES: readonly CatalogCategoryInfo[] = [
   { category: 'mechanical', label: 'Mekanik', newLabel: 'Yeni Mekanik', allowedUnits: ['mt', 'm2', 'adet'], defaultUnit: 'm2' },
   { category: 'side_product', label: 'Yan Ürün', newLabel: 'Yeni Yan Ürün', allowedUnits: ['mt', 'm2', 'adet'], defaultUnit: 'adet' },
   { category: 'accessory', label: 'Aksesuar', newLabel: 'Yeni Aksesuar', allowedUnits: ['mt', 'm2', 'adet'], defaultUnit: 'adet' },
-  { category: 'wallpaper', label: 'Duvar Kağıdı', newLabel: 'Yeni Duvar Kağıdı', allowedUnits: ['m2'], defaultUnit: 'm2' },
+  { category: 'wallpaper', label: 'Duvar Kağıdı', newLabel: 'Yeni Duvar Kağıdı', allowedUnits: ['m2', 'adet'], defaultUnit: 'm2' },
 ];
 
 /**

@@ -4,6 +4,7 @@ import { layerQuantityUnit, quantityFormula, suggestedQuantity } from '../domain
 import { createGuneslik, createMechanical, createTul, createWallpaper, hasChain, isMeasuredProduct, productLayerLabels } from '../domain/product';
 import type { ProductLayer, ProductType } from '../domain/types';
 import { productLayerPlacements } from '../drawing/productLayerGeometry';
+import { layerToRow, rowToLayer } from '../persistence/rows';
 import { useCatalogStore } from './catalogStore';
 import { useMeasurementStore } from './measurementStore';
 
@@ -114,5 +115,49 @@ describe('yerleşim: duvar kağıdı (L2)', () => {
     expect(wallPlacement).toMatchObject({ shape: 'panel', x: 0, y: 0, width: 300, height: 200, type: 'duvar_kagidi' });
     const lines = Object.fromEntries(placements.map((placement) => [placement.type, placement.labelLine]));
     expect(lines).toEqual({ tul: 0, guneslik: 1, duvar_kagidi: 2 });
+  });
+});
+
+describe('duvar kağıdı birimi: m² ve adet (Revize AD)', () => {
+  function setup() {
+    const m2 = useCatalogStore.getState().addFabric({ category: 'wallpaper', brand: 'Duvar', model: 'A', color: '', unit: 'm2', unitPrice: 100 }, '2026-11-05T00:00:00.000Z')!;
+    const adet = useCatalogStore.getState().addFabric({ category: 'wallpaper', brand: 'Duvar', model: 'B', color: '', unit: 'adet', unitPrice: 250 }, '2026-11-05T00:00:00.000Z')!;
+    ms().addWindow(BOX);
+    const winId = currentWindow().id;
+    ms().addWallpaper(winId);
+    const layerId = currentWindow().productLayers[0].id;
+    ms().setProductSize(winId, layerId, 'width', 200);
+    ms().setProductSize(winId, layerId, 'height', 250);
+    return { winId, layerId, m2, adet };
+  }
+  const layer = () => currentWindow().productLayers[0];
+
+  it('adet kaydı: birim adet, miktar boş, en/boy öneri yazmaz; kayıt kalkınca m² ve öneri döner', () => {
+    const { winId, layerId, adet } = setup();
+    expect(layer().pricing.quantity).toBeCloseTo(5, 10);
+    ms().setLayerFabric(winId, layerId, adet);
+    expect(layerQuantityUnit(layer())).toBe('adet');
+    expect(layer().pricing).toMatchObject({ quantity: null, quantityManual: false, unitPrice: 250 });
+    ms().setProductSize(winId, layerId, 'width', 300);
+    expect(layer().pricing.quantity).toBeNull();
+    ms().setLayerQuantity(winId, layerId, 3);
+    expect(layer().pricing).toMatchObject({ quantity: 3, quantityManual: true });
+    ms().setLayerFabric(winId, layerId, null);
+    expect(layerQuantityUnit(layer())).toBe('m2');
+    expect(layer().pricing.quantity).toBeCloseTo(7.5, 10);
+  });
+
+  it('m² kaydı ve kayıtsız satır öneriyi korur', () => {
+    const { winId, layerId, m2 } = setup();
+    ms().setLayerFabric(winId, layerId, m2);
+    expect(layerQuantityUnit(layer())).toBe('m2');
+    expect(layer().pricing.quantity).toBeCloseTo(5, 10);
+  });
+
+  it('kaydet-oku döngüsünde birim korunur', () => {
+    const { winId, layerId, adet } = setup();
+    ms().setLayerFabric(winId, layerId, adet);
+    const row = layerToRow(layer(), winId, 0);
+    expect(rowToLayer(row).pricing.unit).toBe('adet');
   });
 });
