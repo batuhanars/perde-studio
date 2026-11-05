@@ -1,4 +1,5 @@
 import type { Order } from './order';
+import type { ProductLayer, Room } from './types';
 import { isIncluded } from './product';
 
 /**
@@ -79,4 +80,38 @@ export function notInShopDetail(counts: SupplyCounts): string {
   if (counts.ordered > 0) parts.push(`${counts.ordered} sipariş verildi`);
   if (counts.in_production > 0) parts.push(`${counts.in_production} imalatta`);
   return `${missing} ürün henüz mağazada değil: ${parts.join(', ')}`;
+}
+
+/**
+ * Geri al / ileri al durumu ezmesin (Teslim Revize AK4): durum oda geçmişine ait değildir. Hedef (geçmiş anlık görüntüsü)
+ * odadaki her katman ve ek kalem, `current` odada aynı `id` varsa onun durumunu alır; yoksa (silinmiş katman geri geliyor)
+ * kendi değeri kalır. Değişen yoksa `target` AYNI nesne döner, değişmeyen alt ağaçlar da referansını korur.
+ */
+export function carrySupplyStatuses(target: Room, current: Room): Room {
+  const layers = new Map<string, ProductLayer>();
+  for (const win of current.windows) for (const layer of win.productLayers) layers.set(layer.id, layer);
+
+  let roomChanged = false;
+  const windows = target.windows.map((win) => {
+    let windowChanged = false;
+    const productLayers = win.productLayers.map((layer) => {
+      const now = layers.get(layer.id);
+      if (now === undefined) return layer;
+      const nowAddons = new Map(now.addons.map((addon) => [addon.id, addon.supplyStatus]));
+      let addonsChanged = false;
+      const addons = layer.addons.map((addon) => {
+        const status = nowAddons.get(addon.id);
+        if (status === undefined || status === addon.supplyStatus) return addon;
+        addonsChanged = true;
+        return { ...addon, supplyStatus: status };
+      });
+      if (!addonsChanged && now.supplyStatus === layer.supplyStatus) return layer;
+      windowChanged = true;
+      return { ...layer, supplyStatus: now.supplyStatus, addons: addonsChanged ? addons : layer.addons } as ProductLayer;
+    });
+    if (!windowChanged) return win;
+    roomChanged = true;
+    return { ...win, productLayers };
+  });
+  return roomChanged ? { ...target, windows } : target;
 }

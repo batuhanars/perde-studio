@@ -1,3 +1,4 @@
+import { carrySupplyStatuses } from '../../domain/supplyStatus';
 import { preserveIdentity } from '../../lib/arrays';
 import { deriveRooms, isSelectedOrderLocked, updateSelectedOrderRooms } from './roomTree';
 import type { MeasurementStore, RoomHistorySnapshot, StoreContext } from './types';
@@ -20,8 +21,10 @@ function stepHistory(state: MeasurementStore, direction: 'undo' | 'redo'): Parti
   if (currentRoom === undefined) return {}; // savunma: oda gitmis olmamali
 
   const currentSnapshot: RoomHistorySnapshot = { room: currentRoom, selectedWindowId: state.selectedWindowId };
+  // Ürün durumu geçmişe ait değil (Teslim Revize AK4): geri yüklenen odaya şimdiki durumlar taşınır.
+  const restored = carrySupplyStatuses(target.room, currentRoom);
   const orders = updateSelectedOrderRooms(state.orders, state.selectedOrderId, (rooms) =>
-    preserveIdentity(rooms, rooms.map((room) => (room.id === roomId ? target.room : room)))
+    preserveIdentity(rooms, rooms.map((room) => (room.id === roomId ? restored : room)))
   );
   return {
     orders,
