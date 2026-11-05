@@ -3,11 +3,21 @@ import { Modal, Pressable, ScrollView, useWindowDimensions, View } from 'react-n
 
 import { AppText } from '../../../components/ui/AppText';
 import { MaterialIcons } from '../../../components/ui/Icon';
+import {
+  componentTargets,
+  LAYER_COMPONENTS,
+  layerComponentLabel,
+  type ComponentDetail,
+  type ComponentPick,
+  type LayerComponent,
+} from '../../../domain/layerComponents';
 import { emptyGlassIds, innerWalls } from '../../../domain/product';
 import { MECHANICAL_TYPES, PRODUCT_GROUPS, PRODUCT_TYPES } from '../../../domain/productTypes';
 import type { CurtainSide, MechanicalProductType, ProductType, Window } from '../../../domain/types';
 import { clampWidth, LAYOUT, TOUCH } from '../../../theme/layout';
 import { countGlasses, isMechanicalType } from '../../../theme/mechanicalRows';
+import { ChoiceButton } from './ChoiceButton';
+import { COMPONENT_STEP_TITLES, ComponentAddFlow, type ComponentFlowStep } from './ComponentAddFlow';
 import { RustikAttachmentsContent } from './RustikAttachmentsContent';
 import { ToggleSwitch } from './ToggleSwitch';
 
@@ -27,6 +37,8 @@ interface ProductPickerProps {
   onAddMechanical: (type: MechanicalProductType) => void;
   /** "Boş camların hepsine" açıkken (§3j/3): o türden mekaniği olmayan her cama birer mekanik. */
   onAddMechanicalToEmptyGlasses: (type: MechanicalProductType) => void;
+  /** Bileşen grubu (Teslim Revize AH): perde, detay ve katalog seçimiyle tek eylem. */
+  onAddComponent: (layerId: string, component: LayerComponent, detail: ComponentDetail, pick: ComponentPick | null) => void;
 }
 
 const SIDE_LABELS: Record<CurtainSide, string> = { left: 'Sol', right: 'Sağ' };
@@ -44,6 +56,7 @@ const SIDE_LABELS: Record<CurtainSide, string> = { left: 'Sol', right: 'Sağ' };
  * | Fon | Önce Sol / Sağ / Sol + Sağ, iç duvar varsa Orta (birden çoksa Orta 1, Orta 2 ...) sorulur; hepsi her zaman etkin (M6). |
  * | Duvar kağıdı | Pencere başına sınır yok, doğrudan eklenir (L2). |
  * | Mekanikler | Doğrudan sona eklenir; Tül Stor iki bölmeli (tül + stor) çift doğar (L3). |
+ * | Bileşen | Dördüncü grup (Teslim Revize AH): Toplama, Motor, Redüktör, Bordür, Saçak, Bulyon, Kurdele, Jumbo Kasa, Zıgıl; `ComponentAddFlow`. Hedefi yoksa pasif; "Boş camların hepsine" anahtarı etkilemez. |
  *
  * Pasiflik yalnız arayüzün kolaylığı: kural store'da da korunuyor (rustikte başka rustikteki perde
  * düşer; iç duvar olmayan "Orta" yok sayılır). Ekleme sonrası
@@ -61,12 +74,15 @@ export function ProductPicker({
   onAddFonPair,
   onAddMechanical,
   onAddMechanicalToEmptyGlasses,
+  onAddComponent,
 }: ProductPickerProps) {
   const { width: screenWidth } = useWindowDimensions();
   const pickerWidth = clampWidth(screenWidth, LAYOUT.templatePicker);
   const [choosingFonSide, setChoosingFonSide] = useState(false);
   const [choosingRustik, setChoosingRustik] = useState(false);
   const [allEmptyGlasses, setAllEmptyGlasses] = useState(false);
+  const [component, setComponent] = useState<LayerComponent | null>(null);
+  const [componentStep, setComponentStep] = useState<ComponentFlowStep>('layer');
 
   const middleWalls = innerWalls(win.widthSegments);
   // Anahtar yalnız 2+ camda görünür (§3j/3); hiçbir tür için boş cam yoksa pasif.
@@ -78,6 +94,7 @@ export function ProductPicker({
     setChoosingFonSide(false); // her açılış temiz başlasın
     setChoosingRustik(false);
     setAllEmptyGlasses(false);
+    setComponent(null);
     onClose();
   }
 
@@ -125,7 +142,13 @@ export function ProductPicker({
       <View className="flex-1 items-center justify-center bg-black/40">
         <View className="overflow-hidden rounded-[18px] bg-surface-raised" style={{ width: pickerWidth, maxHeight: '90%' }}>
           <View className="flex-row items-center justify-between border-b border-line bg-white p-5">
-            <AppText variant="title">{choosingFonSide ? 'Fon · Taraf' : choosingRustik ? 'Rustik · Perdeler' : 'Ürün Ekle'}</AppText>
+            <AppText variant="title">{choosingFonSide
+                ? 'Fon · Taraf'
+                : choosingRustik
+                  ? 'Rustik · Perdeler'
+                  : component !== null
+                    ? `${layerComponentLabel(component)} · ${COMPONENT_STEP_TITLES[componentStep]}`
+                    : 'Ürün Ekle'}</AppText>
             <Pressable
               onPress={handleClose}
               accessibilityLabel="Kapat"
@@ -143,6 +166,16 @@ export function ProductPicker({
               confirmLabel="Ekle"
               onConfirm={(ids) => {
                 onAddRustik(ids);
+                handleClose();
+              }}
+            />
+          ) : component !== null ? (
+            <ComponentAddFlow
+              layers={win.productLayers}
+              component={component}
+              onStepChange={setComponentStep}
+              onConfirm={(layerId, detail, pick) => {
+                onAddComponent(layerId, component, detail, pick);
                 handleClose();
               }}
             />
@@ -180,51 +213,46 @@ export function ProductPicker({
                 ))}
               </View>
             ) : (
-              PRODUCT_GROUPS.map(({ group, label }) => (
-                <View key={group} className="gap-2">
+              <>
+                {PRODUCT_GROUPS.map(({ group, label }) => (
+                  <View key={group} className="gap-2">
+                    <AppText variant="label" className="font-sans-bold text-[12px] tracking-[0.1em] text-text-label">
+                      {label}
+                    </AppText>
+                    <View className="flex-row flex-wrap gap-3">
+                      {PRODUCT_TYPES.filter((definition) => definition.group === group).map((definition) => (
+                        <ChoiceButton
+                          key={definition.type}
+                          label={definition.label}
+                          disabled={isDisabled(definition.type)}
+                          onPress={() => handleTypePress(definition.type)}
+                        />
+                      ))}
+                    </View>
+                  </View>
+                ))}
+                {/* Bileşen: "Aksesuar" Özet'teki sipariş listesi ve katalog sekmesi demek, bu yüzden ayrı ad (Teslim Revize AH). */}
+                <View className="gap-2">
                   <AppText variant="label" className="font-sans-bold text-[12px] tracking-[0.1em] text-text-label">
-                    {label}
+                    Bileşen
                   </AppText>
                   <View className="flex-row flex-wrap gap-3">
-                    {PRODUCT_TYPES.filter((definition) => definition.group === group).map((definition) => (
+                    {LAYER_COMPONENTS.map((entry) => (
                       <ChoiceButton
-                        key={definition.type}
-                        label={definition.label}
-                        disabled={isDisabled(definition.type)}
-                        onPress={() => handleTypePress(definition.type)}
+                        key={entry.component}
+                        label={entry.label}
+                        disabled={componentTargets(win.productLayers, entry.component).length === 0}
+                        onPress={() => setComponent(entry.component)}
                       />
                     ))}
                   </View>
                 </View>
-              ))
+              </>
             )}
           </ScrollView>
           )}
         </View>
       </View>
     </Modal>
-  );
-}
-
-function ChoiceButton({ label, disabled, onPress }: { label: string; disabled: boolean; onPress: () => void }) {
-  return (
-    <Pressable
-      onPress={onPress}
-      disabled={disabled}
-      accessibilityState={{ disabled }}
-      style={{ height: TOUCH.productType, minWidth: 120, flexGrow: 1, flexBasis: 0 }}
-      className={
-        disabled
-          ? 'items-center justify-center rounded-xl bg-line'
-          : 'items-center justify-center rounded-xl border-[1.5px] border-line-soft bg-white'
-      }
-    >
-      <AppText
-        variant="body"
-        className={disabled ? 'font-sans-bold text-[19px] text-text-label' : 'font-sans-bold text-[19px] text-text'}
-      >
-        {label}
-      </AppText>
-    </Pressable>
   );
 }

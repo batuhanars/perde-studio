@@ -154,6 +154,8 @@ describe('applyLayerComponent', () => {
     const layers = [stor];
     expect(applyLayerComponent(layers, stor.id, 'border', 'left', null)).toBe(layers);
     expect(applyLayerComponent(layers, 'yok', 'jumbo', null, null)).toBe(layers);
+    const fonLayers = [fon];
+    expect(applyLayerComponent(fonLayers, fon.id, 'border', null, null)).toBe(fonLayers); // yönsüz bordür olmaz
   });
 
   it('tül stor: başlangıç bölmesine motor yazılır, stor bölmesi uygunsuz', () => {

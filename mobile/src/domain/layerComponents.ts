@@ -132,12 +132,13 @@ function optionsPatchFor(layer: ProductLayer, component: LayerComponent, detail:
       return { drive: { kind: 'motor', side } } as OptionsPatch;
     case 'reducer':
       return { drive: { kind: 'reducer', side } } as OptionsPatch;
+    // Bordür, Saçak, Bulyon yönsüz olmaz: yön yoksa seçenek yazılamaz.
     case 'border':
-      return { border: side };
+      return side === null ? null : { border: side };
     case 'fringe':
-      return { fringe: side };
+      return side === null ? null : { fringe: side };
     case 'pompom':
-      return { pompom: side };
+      return side === null ? null : { pompom: side };
     case 'ribbon':
       return { ribbon: true, ribbonColor: detail !== null && detail !== 'left' && detail !== 'right' ? detail : null };
     case 'jumbo':
