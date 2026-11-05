@@ -40,6 +40,12 @@
       "./plugins/withReleaseSigning",
       "expo-router",
       [
+        "expo-notifications",
+        {
+          "icon": "./assets/android-icon-monochrome.png"
+        }
+      ],
+      [
         "expo-image-picker",
         {
           "photosPermission": "Firma logonuzu seçmek için fotoğraflarınıza erişim gerekir.",
