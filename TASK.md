@@ -2435,3 +2435,14 @@ Contract: `contracts/TESLIM_REVIZE_AK_CONTRACT.md`. Migration v22. tsc temiz · 
 - [x] AK3-a `expo-notifications` + saf `buildDeliveryReminders` + testler, commit
 - [x] AK3-b zamanlayıcı, tetikler, dokunma, Ayarlar → Bildirimler + testler, commit
 - [ ] PM: denetim + release APK emülatörde §7 (1.0.9 üstüne)
+
+---
+
+# Teslim Revize AL — 2026-11-05
+
+Contract: `contracts/TESLIM_REVIZE_AL_CONTRACT.md`. Migration yok, paket yok. AK ile aynı sürüm. tsc temiz · jest geçiyor. Dev push etmez, emülatöre dokunmaz.
+
+- [x] AL1 durum çipinde aşağı ok, commit
+- [ ] AL2 `RowChevron` + basılı durum: sipariş tablosu, arama sonuçları, müşteri kartı, katalog, arşiv, aksesuar + testler, commit
+- [ ] AL3 `logoTrimBounds` + `logoPicker` kırpma + testler, commit
+- [ ] PM: denetim + release APK emülatörde §6

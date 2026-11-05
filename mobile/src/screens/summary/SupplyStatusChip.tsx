@@ -4,6 +4,7 @@ import { Pressable, View } from 'react-native';
 import { ActionMenu } from '../../components/shared/ActionMenu';
 import type { Rect } from '../../components/shared/keypadPosition';
 import { AppText } from '../../components/ui/AppText';
+import { MaterialIcons } from '../../components/ui/Icon';
 import { SUPPLY_STATUSES, supplyStatusLabel, type SupplyStatus } from '../../domain/supplyStatus';
 
 /**
@@ -33,11 +34,13 @@ export function SupplyStatusChip({ status, onSelect, label }: { status: SupplySt
         onPress={() => ref.current?.measureInWindow((x, y, width, height) => setAnchor({ x, y, width, height }))}
         accessibilityLabel={`${label}, ürün durumu: ${supplyStatusLabel(status)}`}
         hitSlop={8}
-        className={`mt-1 self-start rounded-md border px-2.5 py-1 ${tone.box}`}
+        className={`mt-1 flex-row items-center self-start rounded-md border py-1 pl-2.5 pr-1 ${tone.box}`}
       >
-        <AppText variant="body" className={`font-sans-bold text-[12px] ${tone.text}`} numberOfLines={1}>
+        <AppText variant="body" className={`shrink font-sans-bold text-[12px] ${tone.text}`} numberOfLines={1}>
           {supplyStatusLabel(status)}
         </AppText>
+        {/* Çip açılır menü açar: `›` değil `▾` (Teslim Revize AL1). İkon metin rengiyle. */}
+        <MaterialIcons name="arrow-drop-down" size={18} className={tone.text} />
       </Pressable>
       {anchor !== null && (
         <ActionMenu
