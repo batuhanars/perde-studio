@@ -1,14 +1,17 @@
+import { AlphaType, ColorType, Skia } from '@shopify/react-native-skia';
 import { ImageManipulator, SaveFormat } from 'expo-image-manipulator';
 import { launchImageLibraryAsync } from 'expo-image-picker';
 
+import { logoTrimBounds, type LogoTrimBounds } from '../lib/logoTrim';
 import { logoResizeTarget } from '../lib/logoSize';
 
 /**
  * Logo seçiminin platform katmanı (Logo contract §1, §3): `expo-image-picker`
  * ve `expo-image-manipulator`ı import eden TEK dosya (yedeğin `backupFiles.ts`
  * deseni). Galeriden bir görsel seçtirir, uzun kenarı 600 px'e indirir (büyütme
- * yok), PNG'ye çevirir (saydamlık korunur; HEIC vb. de buradan geçince PNG olur)
- * ve `data:image/png;base64,...` döner. Kırpma yok.
+ * yok), PNG'ye çevirir (saydamlık korunur; HEIC vb. de buradan geçince PNG olur),
+ * logonun içindeki boş kenarı (saydam ya da beyaz) otomatik kırpar (Teslim Revize AL3)
+ * ve `data:image/png;base64,...` döner. Kırpma başarısız olursa kırpılmamış logo döner.
  *
  * Sonuç: `string` = seçildi, `null` = kullanıcı vazgeçti (hata değil). Okuma ya
  * da küçültme başarısızsa fırlatır; çağıran "Logo yüklenemedi" der.
@@ -24,5 +27,36 @@ export async function pickLogoDataUri(): Promise<string | null> {
   const rendered = await context.renderAsync();
   const saved = await rendered.saveAsync({ format: SaveFormat.PNG, base64: true });
   if (saved.base64 === undefined || saved.base64 === '') throw new Error('Logo base64 üretilemedi.');
-  return `data:image/png;base64,${saved.base64}`;
+
+  const trimmed = await trimLogoMargins(saved.uri, saved.base64);
+  return `data:image/png;base64,${trimmed ?? saved.base64}`;
+}
+
+/** PNG'yi Skia ile çözüp RGBA pikselleri okur, kırpılacak kutuyu bulur. Çözülemezse `null`. */
+function decodeTrimBounds(base64: string): LogoTrimBounds | null {
+  const data = Skia.Data.fromBase64(base64);
+  const image = Skia.Image.MakeImageFromEncoded(data);
+  if (image === null) return null;
+  const width = image.width();
+  const height = image.height();
+  const pixels = image.readPixels(0, 0, { width, height, colorType: ColorType.RGBA_8888, alphaType: AlphaType.Unpremul });
+  if (!(pixels instanceof Uint8Array)) return null;
+  return logoTrimBounds(pixels, width, height);
+}
+
+/**
+ * Boş kenarı kırpılmış PNG'nin base64'ü; kırpılacak bir şey yoksa `null`. Her hata (Skia çözme, okuma, kırpma)
+ * yakalanır: uyarı yazılır ve `null` döner, yani kırpılmamış logo kullanılır, yükleme başarısız sayılmaz.
+ */
+async function trimLogoMargins(uri: string, base64: string): Promise<string | null> {
+  try {
+    const bounds = decodeTrimBounds(base64);
+    if (bounds === null) return null;
+    const cropped = await ImageManipulator.manipulate(uri).crop(bounds).renderAsync();
+    const result = await cropped.saveAsync({ format: SaveFormat.PNG, base64: true });
+    return result.base64 === undefined || result.base64 === '' ? null : result.base64;
+  } catch (error) {
+    console.warn('Logo kenarı kırpılamadı, kırpılmamış logo kullanılıyor', error);
+    return null;
+  }
 }
