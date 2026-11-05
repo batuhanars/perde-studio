@@ -16,6 +16,7 @@ import {
   type MotorPower,
   type OptionsPatch,
   type PliseKind,
+  type PlisePane,
   type TulGather,
 } from '../../../domain/productOptions';
 import type { CurtainSide, DikeyStorLayer, FonLayer, JaluziLayer, PliseLayer, ProductLayer, StorLayer, TulLayer, Window, ZebraLayer } from '../../../domain/types';
@@ -69,6 +70,13 @@ export function ProductOptionsContent({ win, layer }: ProductOptionsContentProps
 }
 
 type Patcher = (next: OptionsPatch) => void;
+
+/** Plise cam çipleri (Revize AB/5): Tam `null` yazar; seçili çipe yeniden dokunmak `null` verir, yani Tam kalır / Tam'a döner. */
+const PANE_CHOICES: { value: 'full' | PlisePane; label: string }[] = [
+  { value: 'full', label: 'Tam' },
+  { value: 'upper', label: OPTION_LABELS.pane.upper },
+  { value: 'lower', label: OPTION_LABELS.pane.lower },
+];
 
 // ---------------------------------------------------------------------------
 // Tipe göre satırlar
@@ -173,7 +181,7 @@ function DriveRows({ layer, patch, onChainSide }: { layer: JaluziLayer | StorLay
 }
 
 function PliseRows({ win, layer, patch }: { win: Window; layer: PliseLayer; patch: Patcher }) {
-  const { kind, frameColor } = layer.options;
+  const { kind, frameColor, pane } = layer.options;
   const [colorText, setColorText] = useState(frameColor ?? '');
   // Dışarıdan değişirse (çift eşine yazıldı, geri al) kutu güncel değeri gösterir.
   useEffect(() => setColorText(frameColor ?? ''), [frameColor]);
@@ -214,6 +222,14 @@ function PliseRows({ win, layer, patch }: { win: Window; layer: PliseLayer; patc
         <AppText variant="subtitle" className="text-[13px] text-text-muted">
           {`${PAIR_PART_LABELS[layer.pairPart]} bölme · tür ve kasa rengi iki bölmede ortaktır`}
         </AppText>
+      )}
+      {kind !== 'double' && (
+        <ChipSection
+          title="Cam"
+          choices={PANE_CHOICES}
+          selected={pane ?? 'full'}
+          onSelect={(value: 'full' | PlisePane | null) => patch({ pane: value === 'upper' || value === 'lower' ? value : null })}
+        />
       )}
       <ChipSection
         title="Tür"

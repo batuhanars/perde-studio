@@ -191,7 +191,7 @@ describe('satır <-> domain gidiş-dönüşü', () => {
 
   it('mekanik: camlı (segment_id dolu) ve camsız (segmentId null)', () => {
     const glassed: ProductLayer = { id: 'p1', type: 'stor', included: true, addons: [], pairId: null, pairPart: null, options: { drive: { kind: null, power: null, side: null }, slatCount: 0, laser: false }, chainSide: null, pricing: emptyPricing(), width: 90, height: null, note: null, segmentId: 'w1-s1' };
-    const glassless: ProductLayer = { id: 'p2', type: 'plise', included: true, addons: [], pairId: null, pairPart: null, options: { kind: null, frameColor: null }, chainSide: null, pricing: emptyPricing(), width: null, height: null, note: null, segmentId: null };
+    const glassless: ProductLayer = { id: 'p2', type: 'plise', included: true, addons: [], pairId: null, pairPart: null, options: { kind: null, frameColor: null, pane: null }, chainSide: null, pricing: emptyPricing(), width: null, height: null, note: null, segmentId: null };
     const bare: Window = makeWindow('w2', 1, [glassless], {
       widthSegments: [{ id: 'w2-s0', sortIndex: 0, kind: 'wall', width: null, note: null }],
     });

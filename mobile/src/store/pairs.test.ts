@@ -13,7 +13,7 @@ import {
   productPanelOrder,
   relocateMechanicals,
 } from '../domain/product';
-import type { MechanicalLayer, ProductLayer, WidthSegment } from '../domain/types';
+import type { MechanicalLayer, PliseLayer, ProductLayer, WidthSegment } from '../domain/types';
 import { layersAtPoint } from '../drawing/productLayerHit';
 import { productLayerPlacements } from '../drawing/productLayerGeometry';
 import { productNoteMarkerCenter } from '../screens/measurement/components/noteMarkerGeometry';
@@ -312,5 +312,79 @@ describe('panel sırası: en yeni üstte, çift birlikte ve kendi içinde sıral
     const order = productPanelOrder(all).map((entry) => entry.layer.id);
     expect(order).toEqual([last.id, pair[0].id, pair[1].id, first.id]);
     expect(productPanelOrder(all).map((entry) => entry.index)).toEqual([3, 1, 2, 0]);
+  });
+});
+
+describe('Revize AB: çiftli plisede ölçü yayılımı', () => {
+  function doublePlise() {
+    const wid = newWindow();
+    ms().addMechanical(wid, 'plise');
+    ms().setLayerOptions(wid, mech(0).id, { kind: 'double' });
+    return wid;
+  }
+
+  it('üst bölmeye yazılan en ve boy boş alt bölmeye de yazılır; tek geri al ikisini geri alır; otomatik miktar ikisinde de', () => {
+    const wid = doublePlise();
+    ms().setProductSize(wid, mech(0).id, 'width', 60);
+    expect([mech(0).width, mech(1).width]).toEqual([60, 60]);
+    ms().setProductSize(wid, mech(0).id, 'height', 140);
+    expect([mech(0).height, mech(1).height]).toEqual([140, 140]);
+    expect(mech(0).pricing.quantity).not.toBeNull();
+    expect(mech(1).pricing.quantity).toBe(mech(0).pricing.quantity);
+    ms().undo();
+    expect([mech(0).height, mech(1).height]).toEqual([null, null]);
+    expect([mech(0).width, mech(1).width]).toEqual([60, 60]);
+  });
+
+  it('alttan üste de yazılır', () => {
+    const wid = doublePlise();
+    ms().setProductSize(wid, mech(1).id, 'width', 80);
+    expect([mech(0).width, mech(1).width]).toEqual([80, 80]);
+  });
+
+  it('dolu alan ezilmez; bölmeler farklı ölçü alabilir', () => {
+    const wid = doublePlise();
+    ms().setProductSize(wid, mech(1).id, 'width', 90);
+    ms().setProductSize(wid, mech(0).id, 'width', 60);
+    expect([mech(0).width, mech(1).width]).toEqual([60, 90]);
+    ms().setProductSize(wid, mech(1).id, 'width', 95);
+    expect([mech(0).width, mech(1).width]).toEqual([60, 95]);
+  });
+
+  it('Sil (null) öbür bölmeyi değiştirmez', () => {
+    const wid = doublePlise();
+    ms().setProductSize(wid, mech(0).id, 'width', 60);
+    ms().setProductSize(wid, mech(0).id, 'width', null);
+    expect([mech(0).width, mech(1).width]).toEqual([null, 60]);
+  });
+
+  it('tül stor ve çiftsiz plise etkilenmez', () => {
+    const wid = newWindow();
+    ms().addMechanical(wid, 'tul_stor');
+    ms().setProductSize(wid, mech(0).id, 'width', 120);
+    expect([mech(0).width, mech(1).width]).toEqual([120, null]);
+    ms().addMechanical(wid, 'plise');
+    ms().setProductSize(wid, mech(2).id, 'width', 50);
+    expect(layers().map((layer) => layer.width)).toEqual([120, null, 50]);
+  });
+
+  it('kilitli siparişte yazılmaz', () => {
+    const wid = doublePlise();
+    ms().lockOrder(ms().selectedOrderId!, '2026-11-04T10:00:00.000Z');
+    ms().setProductSize(wid, mech(0).id, 'width', 60);
+    expect([mech(0).width, mech(1).width]).toEqual([null, null]);
+  });
+});
+
+describe('Revize AB: cam seçimi (pane)', () => {
+  it('Çiftli Sistem seçilince pane temizlenir; çiftte pane yazılamaz', () => {
+    const wid = newWindow();
+    ms().addMechanical(wid, 'plise');
+    ms().setLayerOptions(wid, mech(0).id, { pane: 'lower' });
+    expect((mech(0) as PliseLayer).options.pane).toBe('lower');
+    ms().setLayerOptions(wid, mech(0).id, { kind: 'double' });
+    expect((layers() as PliseLayer[]).map((layer) => layer.options.pane)).toEqual([null, null]);
+    ms().setLayerOptions(wid, mech(0).id, { pane: 'upper' });
+    expect((mech(0) as PliseLayer).options.pane).toBeNull();
   });
 });

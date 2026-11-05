@@ -20,6 +20,7 @@ import {
   labelFits,
   labelOrientation,
   MECHANICAL_BOTTOM_GAP_DP,
+  MECHANICAL_PANE_GAP_DP,
   mechanicalBox,
   mechanicalExtent,
   MECHANICAL_MIN_HEIGHT_RATIO,
@@ -965,5 +966,82 @@ describe('Teslim Z: tek satırda orantılı kutu boyu', () => {
     const [tul, box] = place([TUL, sized('j', 'jaluzi', 60)], win(260));
     expect(tul.labelTop).toBeCloseTo(tulLabelTop(body, 1, box.y + box.height));
     expect(tul.labelTop).toBeLessThan(tulLabelTop(body, 1));
+  });
+});
+
+describe('Revize AB: üst / alt cam plise yerleşimi', () => {
+  const body: BodyRect = { left: 0, top: 0, right: 400, bottom: 200 };
+  const top = 200 * 0.06;
+  const limit = 200 - MECHANICAL_BOTTOM_GAP_DP;
+  const pane = (id: string, p: 'upper' | 'lower' | null, height: number | null = null, segmentId: string | null = null): MechanicalLayer =>
+    ({ ...mechanical(id, 'plise', segmentId), height, options: { kind: null, frameColor: null, pane: p } }) as MechanicalLayer;
+  const win = (h: number) => ({ leftHeight: h, rightHeight: h });
+  const place = (layers: ProductLayer[], heights?: { leftHeight: number | null; rightHeight: number | null }) =>
+    productLayerPlacements(layers, [], [], body, 200, heights);
+  const byId = (placements: ReturnType<typeof place>, id: string) => placements.find((p) => p.id === id)!;
+
+  it('tek satır: üst kutu üstte, alt kutunun altı kullanılabilir boyun altında, aynı dilim, çakışmaz', () => {
+    const result = place([pane('u', 'upper', 100), pane('l', 'lower', 100)], win(260));
+    const u = byId(result, 'u');
+    const l = byId(result, 'l');
+    expect(u.x).toBeCloseTo(l.x);
+    expect(u.width).toBeCloseTo(l.width);
+    expect(u.y).toBeCloseTo(top);
+    expect(l.y + l.height).toBeCloseTo(limit);
+    expect(u.y + u.height).toBeLessThanOrEqual(l.y + 1e-9);
+  });
+
+  it('oranlar toplamı 1i geçerse orantılı küçülür, araya 4 dp boşluk konur', () => {
+    const result = place([pane('u', 'upper', 260), pane('l', 'lower', 130)], win(260));
+    const u = byId(result, 'u');
+    const l = byId(result, 'l');
+    expect(l.y - (u.y + u.height)).toBeCloseTo(MECHANICAL_PANE_GAP_DP);
+    expect(u.height / l.height).toBeCloseTo(2);
+    expect(l.y + l.height).toBeCloseTo(limit);
+  });
+
+  it('ölçüsüz: bugünkü 0,6 oranı, iki kutu çakışmaz', () => {
+    const result = place([pane('u', 'upper'), pane('l', 'lower')]);
+    const u = byId(result, 'u');
+    const l = byId(result, 'l');
+    expect(u.y + u.height + MECHANICAL_PANE_GAP_DP).toBeLessThanOrEqual(l.y + 1e-9);
+    expect(u.height).toBeCloseTo(l.height);
+  });
+
+  it('eşsiz alt cam tek başına alta oturur; eşsiz üst bugünkü yerinde', () => {
+    const lower = byId(place([pane('l', 'lower', 100)], win(260)), 'l');
+    expect(lower.y + lower.height).toBeCloseTo(limit);
+    const upper = byId(place([pane('u', 'upper', 100)], win(260)), 'u');
+    expect(upper.y).toBeCloseTo(top);
+  });
+
+  it('iki satırda eşli kutular bandı ikiye böler, eşsiz tam bant kalır', () => {
+    const jaluzi = mechanical('j', 'jaluzi');
+    const both = place([pane('u', 'upper'), pane('l', 'lower'), jaluzi]);
+    const u = byId(both, 'u');
+    const l = byId(both, 'l');
+    const alone = byId(place([pane('u', 'upper'), jaluzi]), 'u');
+    expect(u.y).toBeCloseTo(alone.y);
+    expect(u.height).toBeCloseTo(alone.height / 2);
+    expect(l.y).toBeCloseTo(u.y + u.height);
+    expect(l.height).toBeCloseTo(u.height);
+    expect(byId(both, 'j').y).toBeGreaterThan(l.y + l.height);
+  });
+
+  it('Tam plise (pane null) değişmez; farklı camdaki üst ve alt dilim paylaşmaz', () => {
+    const segments = [segment('a', 'wall'), segment('b', 'glass'), segment('c', 'glass'), segment('d', 'wall')];
+    const full = place([pane('p', null, 100)], win(260));
+    const plain = place([{ ...mechanical('p', 'plise'), height: 100 }], win(260));
+    expect(full).toEqual(plain);
+    const result = productLayerPlacements([pane('u', 'upper', 100, 'b'), pane('l', 'lower', 100, 'c')], segments, RANGES, BODY, 240);
+    expect(result.find((p) => p.id === 'u')!.x).toBeLessThan(150);
+    expect(result.find((p) => p.id === 'l')!.x).toBeGreaterThanOrEqual(150);
+  });
+
+  it('tül etiketi: alt cam kutusu gövde altına indiğinde etiket kutuya binmez', () => {
+    const result = place([TUL, pane('l', 'lower', 260)], win(260));
+    const tul = byId(result, 'tul');
+    const lower = byId(result, 'l');
+    expect(tul.labelTop).toBeGreaterThanOrEqual(lower.y + lower.height - 1e-9);
   });
 });

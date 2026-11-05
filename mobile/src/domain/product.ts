@@ -428,6 +428,20 @@ export function pairedLayer(layers: readonly ProductLayer[], layer: ProductLayer
   return partner !== undefined && isMechanicalLayer(partner) ? partner : null;
 }
 
+/**
+ * Çiftli plisede ölçü yayılımı (Revize AB/1-3): `layerId` bölmesine en ya da boy yazılınca öbür bölmenin AYNI alanı
+ * boşsa (`null`) aynı değer ona da yazılır. Dolu alan korunur, boşaltma (`value === null`) yaymaz. Yalnız `plise`
+ * çifti; tül stor ve çiftsiz katman değişmez. `layers` değer yazılmış halidir; değişen yoksa AYNI dizi döner.
+ */
+export function fillPairedSize(layers: readonly ProductLayer[], layerId: string, axis: 'width' | 'height', value: Measurement): ProductLayer[] {
+  if (value === null) return layers as ProductLayer[];
+  const layer = layers.find((candidate) => candidate.id === layerId);
+  if (layer === undefined || layer.type !== 'plise' || !isPaired(layer)) return layers as ProductLayer[];
+  const partner = pairedLayer(layers, layer);
+  if (partner === null || partner.type !== 'plise' || partner[axis] !== null) return layers as ProductLayer[];
+  return layers.map((candidate) => (candidate.id === partner.id ? ({ ...candidate, [axis]: value } as ProductLayer) : candidate));
+}
+
 /** Katmanın ve (varsa) çift eşinin idleri: silme, cam değiştirme gibi çifte birlikte uygulanan eylemlerin hedefi. */
 export function pairGroupIds(layers: readonly ProductLayer[], layerId: string): Set<string> {
   const layer = layers.find((candidate) => candidate.id === layerId);

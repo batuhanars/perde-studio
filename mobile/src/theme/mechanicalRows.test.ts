@@ -1,4 +1,5 @@
 import {
+  assignSlices,
   bodyHeightFactor,
   countGlasses,
   type MechanicalLike,
@@ -134,5 +135,35 @@ describe('countGlasses', () => {
   it('yalnız glass parçaları sayar', () => {
     expect(countGlasses([{ kind: 'wall' }, { kind: 'glass' }, { kind: 'wall' }, { kind: 'glass' }])).toBe(2);
     expect(countGlasses([])).toBe(0);
+  });
+});
+
+describe('assignSlices (Revize AB/9)', () => {
+  const pane = (id: string, p: 'upper' | 'lower' | null, segmentId: string | null = 'g') => ({ id, type: 'plise', segmentId, options: { pane: p } });
+
+  it('2 üst + 1 alt = 2 dilim; n. üst ile n. alt eşleşir', () => {
+    const result = assignSlices([pane('u1', 'upper'), pane('u2', 'upper'), pane('l1', 'lower')]);
+    expect(result.count).toBe(2);
+    expect(result.index).toEqual([0, 1, 0]);
+    expect(result.mate).toEqual([2, null, 0]);
+  });
+
+  it('Tam plise kendi dilimini alır; üst + alt + Tam = 2 dilim', () => {
+    expect(assignSlices([pane('t', null), pane('u', 'upper'), pane('l', 'lower')]).count).toBe(2);
+    expect(assignSlices([pane('t', null), pane('t2', null)]).count).toBe(2);
+  });
+
+  it('eşsiz alt cam kendi dilimini alır', () => {
+    expect(assignSlices([pane('l', 'lower')])).toEqual({ count: 1, index: [0], mate: [null] });
+  });
+
+  it('seçenek yoksa (eski kayıt) her katman ayrı dilim', () => {
+    expect(assignSlices([layer('a', 'plise'), layer('b', 'plise')]).count).toBe(2);
+  });
+
+  it('mechanicalSlotNeeds üst + alt çifti tek dilim sayar; farklı camlarda paylaşım yok', () => {
+    expect(mechanicalSlotNeeds([pane('u', 'upper', 'g1'), pane('l', 'lower', 'g1')])).toEqual({ perGlass: { g1: 1 }, all: 0 });
+    expect(mechanicalSlotNeeds([pane('u', 'upper', 'g1'), pane('l', 'lower', 'g2')])).toEqual({ perGlass: { g1: 1, g2: 1 }, all: 0 });
+    expect(mechanicalSlotNeeds([pane('u', 'upper', 'g1'), pane('t', null, 'g1')]).perGlass.g1).toBe(2);
   });
 });

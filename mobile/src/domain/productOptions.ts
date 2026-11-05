@@ -58,9 +58,14 @@ export interface DikeyStorOptions {
 
 export type PliseKind = 'screwed' | 'adhesive' | 'slim' | 'double' | 'hook' | 'portray';
 
+/** Plisenin hangi cama takıldığı (Revize AB): `null` = Tam (bütün cam), eski kayıtlar böyle okunur. */
+export type PlisePane = 'upper' | 'lower';
+
 export interface PliseOptions {
   kind: PliseKind | null;
   frameColor: string | null;
+  /** Üst ya da alt cam (cam balkon iki parça); `null` = Tam. Çiftli Sistem'de hep `null`. */
+  pane: PlisePane | null;
 }
 
 export type TulGather = 'left' | 'right' | 'both';
@@ -122,7 +127,7 @@ export function defaultOptions(type: ProductType): ProductOptions | null {
     case 'jaluzi':
       return { material: null, variant: null, drive: emptyDrive(), ribbon: false, ribbonColor: null, zigil: null };
     case 'plise':
-      return { kind: null, frameColor: null };
+      return { kind: null, frameColor: null, pane: null };
     default:
       return null;
   }
@@ -161,6 +166,7 @@ export const OPTION_LABELS = {
     portray: 'Portray',
   } satisfies Record<PliseKind, string>,
   gather: { left: 'Sol', right: 'Sağ', both: 'Sol + Sağ' } satisfies Record<TulGather, string>,
+  pane: { upper: 'Üst Cam', lower: 'Alt Cam' } satisfies Record<PlisePane, string>,
 } as const;
 
 // ---------------------------------------------------------------------------
@@ -228,6 +234,7 @@ function readOptions(type: OptionedType, source: Record<string, unknown>): Produ
       return {
         kind: oneOf<PliseKind>(source.kind, ['screwed', 'adhesive', 'slim', 'double', 'hook', 'portray']),
         frameColor: textOrNull(source.frameColor),
+        pane: oneOf<PlisePane>(source.pane, ['upper', 'lower']),
       };
   }
 }
@@ -338,6 +345,11 @@ export function normalizeOptions(type: OptionedType, options: ProductOptions): P
     case 'dikey_stor': {
       const source = options as StorOptions | ZebraOptions | DikeyStorOptions;
       return { ...source, drive: normalizeDrive(source.drive, driveChoices({ type })) };
+    }
+    case 'plise': {
+      // Çiftli Sistem iki bölmeyi zaten üst/alt taşır; cam seçimi anlamsız (Revize AB/6).
+      const source = options as PliseOptions;
+      return source.kind === 'double' && source.pane !== null ? { ...source, pane: null } : source;
     }
     default:
       return options;
@@ -501,6 +513,7 @@ export function optionsSummary(layer: ProductLayer): string | null {
     }
     case 'plise': {
       const options = layer.options;
+      if (options.pane !== null) parts.push(OPTION_LABELS.pane[options.pane]);
       if (options.kind !== null) parts.push(OPTION_LABELS.pliseKind[options.kind]);
       if (options.frameColor !== null) parts.push(`Kasa: ${options.frameColor}`);
       break;

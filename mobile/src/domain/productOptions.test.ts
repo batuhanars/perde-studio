@@ -130,7 +130,7 @@ describe('saklama: JSON gidiş-dönüşü, bozuk veri', () => {
 
     const fon = mergeOptions('fon', defaultOptions('fon'), { color: '#3A78B5', gather: true, border: 'right', fringe: 'left', pompom: 'right' });
     expect(parseProductOptions('fon', serializeProductOptions('fon', fon))).toEqual(fon);
-    const plise = { kind: 'double' as const, frameColor: 'Antrasit' };
+    const plise = { kind: 'double' as const, frameColor: 'Antrasit', pane: null };
     expect(parseProductOptions('plise', serializeProductOptions('plise', plise))).toEqual(plise);
   });
 
@@ -200,7 +200,7 @@ describe('optionsSummary', () => {
     expect(optionsSummary(zebra)).toBe('Manuel');
     const dikey = { ...createMechanical('dikey_stor'), options: { opening: 'center' as const, drive: { kind: 'motor' as const, power: 'rechargeable' as const, side: 'left' as const }, laser: false } } as MechanicalLayer;
     expect(optionsSummary(dikey)).toBe('Ortadan Açılır · Motor · Şarjlı · Sol');
-    const plise = { ...(createMechanical('plise') as PliseLayer), options: { kind: 'double' as const, frameColor: 'Beyaz' } };
+    const plise = { ...(createMechanical('plise') as PliseLayer), options: { kind: 'double' as const, frameColor: 'Beyaz', pane: null } };
     expect(optionsSummary(plise)).toBe('Çiftli Sistem · Kasa: Beyaz');
     expect(optionsSummary({ ...createTul(), options: { gather: 'both' } })).toBe('Toplama Sol + Sağ');
     expect(optionsSummary({ ...createFon('left'), options: { color: '#6d1f2f', gather: true, border: 'left', fringe: 'right', pompom: null } })).toBe('Toplama · Bordür Sol · Saçak Sağ');
@@ -308,5 +308,28 @@ describe('yön başlığı ve zincir yönü özeti (Revize T2)', () => {
     const motor = { ...stor, options: { ...stor.options, drive: { kind: 'motor' as const, power: null, side: 'left' as const } } };
     expect(optionsSummary(motor)).toBe('Motor · Sol');
     expect(optionsSummary({ ...createMechanical('zebra'), chainSide: 'left' } as MechanicalLayer)).toBe('Zincir Sol');
+  });
+});
+
+describe('Revize AB: plise cam seçimi', () => {
+  it('eski JSON pane null okunur; varsayılan kayıt null', () => {
+    expect(parseProductOptions('plise', JSON.stringify({ kind: 'slim', frameColor: null }))).toEqual({ kind: 'slim', frameColor: null, pane: null });
+    expect(defaultOptions('plise')).toEqual({ kind: null, frameColor: null, pane: null });
+    expect(serializeProductOptions('plise', defaultOptions('plise'))).toBeNull();
+    expect(parseProductOptions('plise', JSON.stringify({ pane: 'sol' }))).toEqual(defaultOptions('plise'));
+  });
+
+  it('pane gidiş-dönüş; Çiftli Sistem pane temizler', () => {
+    const lower = mergeOptions('plise', defaultOptions('plise'), { pane: 'lower' });
+    expect(parseProductOptions('plise', serializeProductOptions('plise', lower))).toEqual(lower);
+    expect(mergeOptions('plise', lower, { kind: 'double' })).toEqual({ kind: 'double', frameColor: null, pane: null });
+    expect(parseProductOptions('plise', JSON.stringify({ kind: 'double', pane: 'upper' })).pane).toBeNull();
+  });
+
+  it('özet: cam türden önce, Tam yazılmaz', () => {
+    const base = createMechanical('plise') as PliseLayer;
+    expect(optionsSummary({ ...base, options: { kind: 'slim', frameColor: 'Beyaz', pane: 'lower' } })).toBe('Alt Cam · Slim · Kasa: Beyaz');
+    expect(optionsSummary({ ...base, options: { kind: null, frameColor: null, pane: 'upper' } })).toBe('Üst Cam');
+    expect(optionsSummary({ ...base, options: { kind: 'slim', frameColor: null, pane: null } })).toBe('Slim');
   });
 });

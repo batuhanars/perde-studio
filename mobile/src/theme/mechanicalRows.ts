@@ -19,6 +19,52 @@ export interface MechanicalLike {
   segmentId?: string | null;
   /** Bitişik bölme çifti (L3): izleyici bölme (`lower`, `stor`) ayrı dilim/satır yeri istemez. */
   pairPart?: PairPart | null;
+  /** Plisede seçenekler (Revize AB): `pane` üst/alt cam; başka tiplerde ya da yoksa cam seçimi yok. */
+  options?: unknown;
+}
+
+/** Plisenin cam seçimi (Revize AB): `'upper'` üst cam, `'lower'` alt cam, `null` Tam. */
+export type MechanicalPane = 'upper' | 'lower';
+
+export function layerPane(layer: MechanicalLike): MechanicalPane | null {
+  if (layer.type !== 'plise') return null;
+  const pane = (layer.options as { pane?: unknown } | null | undefined)?.pane;
+  return pane === 'upper' || pane === 'lower' ? pane : null;
+}
+
+/**
+ * Aynı cam parçasındaki katmanların dilim paylaşımı (Revize AB/9). `peers` aynı satırın aynı camdaki
+ * katmanları, eklenme sırasıyla. n'inci `upper` ile n'inci `lower` tek dilimi paylaşır; eşi olmayan
+ * ve Tam (`null`) katman kendi dilimini alır. `index[i]` = i'nci katmanın dilim sırası, `mate[i]` =
+ * eşinin `peers` içindeki sırası (eşi yoksa `null`), `count` = dilim sayısı.
+ */
+export interface SliceAssignment {
+  count: number;
+  index: number[];
+  mate: (number | null)[];
+}
+
+export function assignSlices(peers: readonly MechanicalLike[]): SliceAssignment {
+  const panes = peers.map(layerPane);
+  const uppers = peers.map((_, i) => i).filter((i) => panes[i] === 'upper');
+  const lowers = peers.map((_, i) => i).filter((i) => panes[i] === 'lower');
+  const index: number[] = peers.map(() => -1);
+  const mate: (number | null)[] = peers.map(() => null);
+  let count = 0;
+  peers.forEach((_, i) => {
+    if (index[i] !== -1) return;
+    index[i] = count;
+    let other: number | undefined;
+    if (panes[i] === 'upper') other = lowers[uppers.indexOf(i)];
+    else if (panes[i] === 'lower') other = uppers[lowers.indexOf(i)];
+    if (other !== undefined) {
+      index[other] = count;
+      mate[i] = other;
+      mate[other] = i;
+    }
+    count += 1;
+  });
+  return { count, index, mate };
 }
 
 /** Penceredeki cam parçası sayısı (§3j/3: 2+ camda "Boş camların hepsine" anahtarı görünür). */
@@ -59,12 +105,15 @@ export interface MechanicalSlotNeeds {
 export function mechanicalSlotNeeds(layers: readonly MechanicalLike[]): MechanicalSlotNeeds {
   const needs: MechanicalSlotNeeds = { perGlass: {}, all: 0 };
   for (const row of mechanicalRows(layers)) {
-    const counts = new Map<string | null, number>();
+    const groups = new Map<string | null, MechanicalLike[]>();
     for (const layer of row) {
       const key = layer.segmentId ?? null;
-      counts.set(key, (counts.get(key) ?? 0) + 1);
+      const group = groups.get(key);
+      if (group === undefined) groups.set(key, [layer]);
+      else group.push(layer);
     }
-    for (const [key, count] of counts) {
+    for (const [key, group] of groups) {
+      const count = assignSlices(group).count;
       if (key === null) needs.all = Math.max(needs.all, count);
       else needs.perGlass[key] = Math.max(needs.perGlass[key] ?? 0, count);
     }

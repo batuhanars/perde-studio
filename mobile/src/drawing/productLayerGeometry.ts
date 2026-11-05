@@ -4,7 +4,9 @@ import type { ProductOptions } from '../domain/productOptions';
 import { isPairFollowerPart, type PairPart } from '../domain/productTypes';
 import type { CurtainSide, MechanicalLayer, Measurement, ProductLayer, WidthSegment, Window } from '../domain/types';
 import {
+  assignSlices,
   bodyHeightFactor,
+  layerPane,
   mechanicalEndRatio,
   mechanicalRowBand,
   mechanicalRows,
@@ -546,6 +548,9 @@ export function mechanicalBox(
   };
 }
 
+/** Aynı dilimi paylaşan üst ve alt cam kutuları arasındaki boşluk (Revize AB/10). */
+export const MECHANICAL_PANE_GAP_DP = 4;
+
 /** Tek satırda kutu boyunun alt sınırı: pencere yüksekliğine oranı en az bu (Teslim Z). */
 export const MECHANICAL_MIN_HEIGHT_RATIO = 0.3;
 /** Tek satırda kutu en çok gövde altının bu kadar dp yukarısına iner (Teslim Z); kanca çerçeveden taşmasın. */
@@ -637,21 +642,23 @@ function mechanicalSlice(
   segmentRanges: readonly SegmentRange[],
   body: BodyRect,
   extent: { left: number; right: number }
-): { left: number; width: number } {
+): { left: number; width: number; mate: MechanicalLayer | null } {
   const glassRange = (candidate: MechanicalLayer): SegmentRange | undefined => {
     if (candidate.segmentId === null) return undefined;
     const index = segments.findIndex((segment) => segment.id === candidate.segmentId);
     return index === -1 || segments[index].kind !== 'glass' ? undefined : segmentRanges[index];
   };
 
+  // Aynı camdaki üst ve alt cam plise tek dilimi paylaşır (Revize AB/9): dilim sayısı `assignSlices`te.
   const range = glassRange(layer);
-  if (range === undefined) {
-    const peers = row.filter((peer) => glassRange(peer) === undefined);
-    return equalSlice(extent, peers.length, peers.indexOf(layer));
-  }
-  const peers = row.filter((peer) => peer.segmentId === layer.segmentId);
-  const glassExtent = { left: Math.max(range.left, body.left), right: Math.min(range.left + range.width, body.right) };
-  return equalSlice(glassExtent, peers.length, peers.indexOf(layer));
+  const peers = range === undefined ? row.filter((peer) => glassRange(peer) === undefined) : row.filter((peer) => peer.segmentId === layer.segmentId);
+  const slices = assignSlices(peers);
+  const at = peers.indexOf(layer);
+  const mateAt = slices.mate[at];
+  const mate = mateAt === null ? null : peers[mateAt];
+  const area =
+    range === undefined ? extent : { left: Math.max(range.left, body.left), right: Math.min(range.left + range.width, body.right) };
+  return { ...equalSlice(area, slices.count, slices.index[at]), mate };
 }
 
 /**
@@ -705,13 +712,43 @@ export function productLayerPlacements(
     const ratio = mechanicalHeightRatio(owner.height, windowHeights);
     return ratio === null ? undefined : { ratio, bottomLimit };
   };
+  // Satırın sahibi için kutu (çiftin tam kutusu; üst/alt cam plisede kendi kutusu, Revize AB/10-11). Önbellekli.
+  const ownerBoxes = new Map<string, { x: number; y: number; width: number; height: number }>();
+  const ownerBox = (owner: MechanicalLayer) => {
+    const cached = ownerBoxes.get(owner.id);
+    if (cached !== undefined) return cached;
+    const rowIndex = rows.findIndex((row) => row.includes(owner));
+    const slice = mechanicalSlice(owner, rows[rowIndex], segments, segmentRanges, body, extent);
+    const rowInfo = { index: rowIndex, count: rows.length };
+    const pane = layerPane(owner);
+    let box: { x: number; y: number; width: number; height: number };
+    if (pane === null) {
+      box = mechanicalBox(slice, body, rowInfo, fitFor(owner));
+    } else if (rows.length > 1) {
+      // İki ve daha çok satır: eşli kutular bandı ikiye böler, eşsiz tam bant kalır.
+      const full = mechanicalBox(slice, body, rowInfo);
+      box = slice.mate === null ? full : pairPartBox(full, pane);
+    } else {
+      const own = mechanicalBox(slice, body, rowInfo, fitFor(owner));
+      let height = own.height;
+      const available = Math.max(bottomLimit - own.y, 0);
+      if (slice.mate !== null) {
+        const mateHeight = mechanicalBox(slice, body, rowInfo, fitFor(slice.mate)).height;
+        const room = available - MECHANICAL_PANE_GAP_DP;
+        if (height + mateHeight > room && room > 0) height *= room / (height + mateHeight);
+      }
+      box = { ...own, height, y: pane === 'lower' ? Math.max(bottomLimit - height, own.y) : own.y };
+    }
+    ownerBoxes.set(owner.id, box);
+    return box;
+  };
   const singleRowOwners = rows.length === 1 ? rows[0] : [];
   let measuredEnd: number | undefined;
-  if (singleRowOwners.some((owner) => fitFor(owner) !== undefined)) {
+  if (singleRowOwners.some((owner) => fitFor(owner) !== undefined || layerPane(owner) === 'lower')) {
     // En uzun kutunun bittiği hiza (ölçüsüz komşu kutu sabit oranıyla katılır).
     measuredEnd = Math.max(
       ...singleRowOwners.map((owner) => {
-        const box = mechanicalBox({ left: 0, width: 0 }, body, { index: 0, count: 1 }, fitFor(owner));
+        const box = ownerBox(owner);
         return box.y + box.height;
       })
     );
@@ -843,8 +880,7 @@ export function productLayerPlacements(
         : layer;
       const rowIndex = owner === undefined ? -1 : rows.findIndex((row) => row.includes(owner));
       if (owner === undefined || rowIndex === -1) continue; // yetim izleyici (olmamalı): çizilmez
-      const slice = mechanicalSlice(owner, rows[rowIndex], segments, segmentRanges, body, extent);
-      const box = pairPartBox(mechanicalBox(slice, body, { index: rowIndex, count: rows.length }, fitFor(owner)), layer.pairPart);
+      const box = pairPartBox(ownerBox(owner), layer.pairPart);
       mechanicals.push({
         id: layer.id,
         type: layer.type,

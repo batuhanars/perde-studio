@@ -325,7 +325,7 @@ describe('M3: lazer (dikey stor)', () => {
 
 describe('M4: plise türleri', () => {
   const plise = (kind: PliseKind | null, extra: Partial<LayerPlacement> = {}) =>
-    layerDetailOps(box('plise', { options: { kind, frameColor: null }, ...extra }), BODY); // kutu x 100..300, y 20..130
+    layerDetailOps(box('plise', { options: { kind, frameColor: null, pane: null }, ...extra }), BODY); // kutu x 100..300, y 20..130
 
   it('tür seçilmemiş ya da çiftli sistem: süs yok; çift bölmesinde de yok', () => {
     expect(plise(null)).toEqual([]);

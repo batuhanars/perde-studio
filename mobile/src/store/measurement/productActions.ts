@@ -15,6 +15,7 @@ import {
   innerWalls,
   nextMechanicalSegmentId,
   pairGroupIds,
+  fillPairedSize,
 } from '../../domain/product';
 import { withAddonAdded, withAddonRemoved, withAddonUpdated } from '../../domain/layerAddons';
 import { applyOptionsPatch } from '../../domain/layerOptions';
@@ -375,14 +376,18 @@ export function createProductActions({ set, mutate }: StoreContext): Pick<
         orders: updateSelectedOrderRooms(state.orders, state.selectedOrderId, (rooms) =>
           recomputeWindowQuantities(
             rooms,
-            updateWindowProductLayers(rooms, windowId, (layers) =>
-              layers.map((layer) => {
+            updateWindowProductLayers(rooms, windowId, (layers) => {
+              const target = layers.find((layer) => layer.id === layerId);
+              const updated = layers.map((layer) => {
                 if (layer.id !== layerId) return layer;
                 // Rustikte yalnız uzunluk (`width`) var, yükseklik yok (B-d).
                 if (layer.type === 'rustik') return axis === 'width' && layer.width !== value ? { ...layer, width: value } : layer;
                 return layer[axis] !== value ? { ...layer, [axis]: value } : layer;
-              })
-            ),
+              });
+              // Çiftli plisede boş bölmeye aynı ölçü yazılır (Revize AB/1): yalnız bu alan gerçekten değiştiyse.
+              const changed = target !== undefined && updated.find((layer) => layer.id === layerId) !== target;
+              return changed ? fillPairedSize(updated, layerId, axis, value) : updated;
+            }),
             windowId
           )
         ),
