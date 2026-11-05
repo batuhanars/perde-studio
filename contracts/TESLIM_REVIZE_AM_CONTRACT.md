@@ -27,7 +27,12 @@ Kaynak: sahibi 2026-11-05. Revize AB'deki "boş bölmeye kopyala" kuralı yerine
 - Revize AB testleri yeni kurala göre güncellenir (silinmez, beklentisi değişir).
 
 ## 3. Dev notları
-(Dev doldurur.)
+- Kural `syncPairedSize` (`domain/product.ts`, eski `fillPairedSize` yerine): bölmenin eşini `pairedLayer` ile bulur, eşin aynı alanı farklıysa (dolu, boş ya da Sil) değeri yazar; plise ve tül stor için tek kod yolu (`isPaired`), çiftsiz katman ve rüstik dokunulmaz. Eş zaten aynıysa AYNI dizi döner.
+- Store `setProductSize`: kapı ("alan değişti mi") kalktı, kural her zaman çağrılır. Bu yüzden eski, ölçüleri farklı bir çiftte ilk bölmeye AYNI değeri yazmak da öbürünü eşitler (madde 7). Eşi de aynıysa no-op kalır. Tek `mutate`, otomatik miktar `recomputeWindowQuantities` ile, elle miktar korunur (testle doğrulandı).
+- Arayüz: `showsSizeChips(layer)` ve `sizeEntryLayer(layers, layer)` saf yardımcıları (`domain/product.ts`). `ProductPairRow` ikinci bölmede (`lower`, `stor`) `SizeChips` çizmez; kumaş/fiyat, not, dahil durumu aynen. Sağ panel çiftleri yalnız bu kartla çizdiği için `PropertiesPanel`/`ProductsSection`te değişiklik gerekmedi.
+- Hızlı pencere: ikinci bölme menüye girse bile "Ölçü Gir" adımı `sizeEntryLayer` ile ilk bölmenin çip ve tuş takımını açar; Genişlik -> Yükseklik gezintisi tek katmanda döner, ikinci bölmenin ölçüsüne uğramaz. Menüdeki ölçü özeti de ilk bölmeden okunur. Fiyat ve Seçenekler adımları etkilenmez.
+- Testler: `pairs.test.ts` Revize AB bloğu AM bloğuna çevrildi (plise 3 durum + geri al, tül stor, eski farklı çift eşitleme, miktar, çiftsiz, kilit, arayüz yardımcıları); L3 testindeki ölçü beklentisi (120/130 -> 130/130) yeni kurala göre güncellendi. Yorum: contract arayüz testi istiyordu ama RN render test yapısı yok; saf yardımcı (`showsSizeChips`) testlendi, bileşen yalnız onu çağırır.
+- Sapma yok. Jest 2086 -> 2089, tsc temiz.
 
 ## 4. PM doğrulaması (emülatör, release APK)
 1. Çiftli pliseye `60 × 140` yaz: alt bölme aynı ölçüde, alt satırda ölçü çipi yok. Sonra `70` yaz: ikisi `70`.

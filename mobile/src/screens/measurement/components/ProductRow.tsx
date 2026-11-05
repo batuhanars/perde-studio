@@ -4,7 +4,7 @@ import { Pressable, View } from 'react-native';
 import type { Rect } from '../../../components/shared/keypadPosition';
 import { AppText } from '../../../components/ui/AppText';
 import { MaterialIcons } from '../../../components/ui/Icon';
-import type { SizeChipValue } from '../../../domain/product';
+import { showsSizeChips, type SizeChipValue } from '../../../domain/product';
 import { catalogNoun } from '../../../domain/productTypes';
 import type { ProductLayer } from '../../../domain/types';
 import { TOUCH } from '../../../theme/layout';
@@ -346,7 +346,10 @@ export function ProductPairRow({ title, parts, positionText, onRemove, optionsTe
               extraRows={part.onChangeGlass ? [{ label: 'Camı Değiştir', icon: 'swap-horiz', onPress: part.onChangeGlass }] : undefined}
             />
           </View>
-          <SizeChips layer={part.layer} label={part.label} editingAxis={part.editingAxis} onSelectSize={part.onSelectSize} sizes={part.sizes} />
+          {/* Çiftte ölçü tektir (Revize AM): çipler yalnız ilk bölmede, ikinci bölme aynı ölçüyü taşır. */}
+          {showsSizeChips(part.layer) && (
+            <SizeChips layer={part.layer} label={part.label} editingAxis={part.editingAxis} onSelectSize={part.onSelectSize} sizes={part.sizes} />
+          )}
           <PricingBlock layer={part.layer} label={part.label} pricing={part.pricing} onOpenPricing={part.onOpenPricing} />
         </View>
       ))}

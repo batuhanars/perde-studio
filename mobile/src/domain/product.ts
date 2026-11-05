@@ -432,17 +432,26 @@ export function pairedLayer(layers: readonly ProductLayer[], layer: ProductLayer
 }
 
 /**
- * Çiftli plisede ölçü yayılımı (Revize AB/1-3): `layerId` bölmesine en ya da boy yazılınca öbür bölmenin AYNI alanı
- * boşsa (`null`) aynı değer ona da yazılır. Dolu alan korunur, boşaltma (`value === null`) yaymaz. Yalnız `plise`
- * çifti; tül stor ve çiftsiz katman değişmez. `layers` değer yazılmış halidir; değişen yoksa AYNI dizi döner.
+ * Çiftte tek ölçü (Revize AM/1-3): `layerId` bölmesine en ya da boy yazılınca öbür bölmenin AYNI alanına da aynı
+ * değer yazılır, dolu olsa bile; `null` (Sil) de ikisini birden boşaltır. Plise çifti ve tül stor çifti için geçerli;
+ * çiftsiz katman değişmez. `layers` değer yazılmış halidir; değişen yoksa AYNI dizi döner.
  */
-export function fillPairedSize(layers: readonly ProductLayer[], layerId: string, axis: 'width' | 'height', value: Measurement): ProductLayer[] {
-  if (value === null) return layers as ProductLayer[];
+export function syncPairedSize(layers: readonly ProductLayer[], layerId: string, axis: 'width' | 'height', value: Measurement): ProductLayer[] {
   const layer = layers.find((candidate) => candidate.id === layerId);
-  if (layer === undefined || layer.type !== 'plise' || !isPaired(layer)) return layers as ProductLayer[];
+  if (layer === undefined || !isPaired(layer)) return layers as ProductLayer[];
   const partner = pairedLayer(layers, layer);
-  if (partner === null || partner.type !== 'plise' || partner[axis] !== null) return layers as ProductLayer[];
+  if (partner === null || partner[axis] === value) return layers as ProductLayer[];
   return layers.map((candidate) => (candidate.id === partner.id ? ({ ...candidate, [axis]: value } as ProductLayer) : candidate));
+}
+
+/** Ölçü çipleri bu katmanın satırında görünür mü (Revize AM/6): çiftin ikinci bölmesinde yok, ölçü ilk bölmede girilir. */
+export function showsSizeChips(layer: ProductLayer): boolean {
+  return !isPairFollower(layer);
+}
+
+/** Ölçü girişinin yapıldığı katman: çiftin ikinci bölmesi için ilk bölme, diğerleri için kendisi (Revize AM/6). */
+export function sizeEntryLayer(layers: readonly ProductLayer[], layer: ProductLayer): ProductLayer {
+  return isPairFollower(layer) ? (pairedLayer(layers, layer) ?? layer) : layer;
 }
 
 /** Katmanın ve (varsa) çift eşinin idleri: silme, cam değiştirme gibi çifte birlikte uygulanan eylemlerin hedefi. */

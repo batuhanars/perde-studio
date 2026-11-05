@@ -6,7 +6,7 @@ import type { Rect } from '../../../components/shared/keypadPosition';
 import { AppText } from '../../../components/ui/AppText';
 import { MaterialIcons } from '../../../components/ui/Icon';
 import { formatMeasurement } from '../../../domain/measurement';
-import { optionsLabel, optionsOwner, productLayerLabels, productSizeChips } from '../../../domain/product';
+import { optionsLabel, optionsOwner, productLayerLabels, productSizeChips, sizeEntryLayer } from '../../../domain/product';
 import { hasOptions, optionsSummary } from '../../../domain/productOptions';
 import type { Window } from '../../../domain/types';
 import { useCatalogStore } from '../../../store/catalogStore';
@@ -58,6 +58,8 @@ export function ProductQuickModal({ win, layerIds, roomName, onClose }: ProductQ
   const activeIndex = activeLayerId === null ? -1 : layers.findIndex((layer) => layer.id === activeLayerId);
   const activeLayer = activeIndex === -1 ? null : layers[activeIndex];
   const labels = productLayerLabels(layers);
+  // Çiftte ölçü ilk bölmede girilir (Revize AM/6): ikinci bölmeden açılsa da ölçü adımı ilk bölmeyi düzenler.
+  const sizeLayer = activeLayer === null ? null : sizeEntryLayer(layers, activeLayer);
 
   // Perde bu arada silindiyse (geri al vb.) menü kendiliğinden kapanır.
   useEffect(() => {
@@ -168,7 +170,7 @@ export function ProductQuickModal({ win, layerIds, roomName, onClose }: ProductQ
           )}
 
           {step.kind === 'menu' && activeLayer !== null && (() => {
-            const chips = productSizeChips(activeLayer, win);
+            const chips = productSizeChips(sizeLayer ?? activeLayer, win);
             const sizeText =
               chips.height === null
                 ? formatMeasurement(chips.width.value)
@@ -200,11 +202,11 @@ export function ProductQuickModal({ win, layerIds, roomName, onClose }: ProductQ
             );
           })()}
 
-          {step.kind === 'size' && activeLayer !== null && (() => {
-            const chips = productSizeChips(activeLayer, win);
-            const tone = activeLayer.type === 'tul' || activeLayer.type === 'guneslik' || activeLayer.type === 'rustik' ? 'neutral' : 'amber';
+          {step.kind === 'size' && sizeLayer !== null && (() => {
+            const chips = productSizeChips(sizeLayer, win);
+            const tone = sizeLayer.type === 'tul' || sizeLayer.type === 'guneslik' || sizeLayer.type === 'rustik' ? 'neutral' : 'amber';
             const hasHeight = chips.height !== null;
-            const label = labels[activeIndex];
+            const label = labels[layers.indexOf(sizeLayer)];
             return (
               <View className="flex-row flex-wrap items-end justify-center gap-6 p-6" onLayout={() => setSizeReady(true)}>
                 <SizeField caption={hasHeight ? 'Genişlik' : 'Uzunluk'}>
@@ -243,21 +245,21 @@ export function ProductQuickModal({ win, layerIds, roomName, onClose }: ProductQ
         </View>
       </View>
 
-      {keypad !== null && step.kind === 'size' && activeLayer !== null && (
+      {keypad !== null && step.kind === 'size' && sizeLayer !== null && (
         <NumericKeypad
-          key={`${activeLayer.id}-${keypad.axis}`}
-          fieldLabel={`${labels[activeIndex]} · ${keypad.axis === 'width' ? (productSizeChips(activeLayer, win).height === null ? 'Uzunluk' : 'Genişlik') : 'Yükseklik'}`}
+          key={`${sizeLayer.id}-${keypad.axis}`}
+          fieldLabel={`${labels[layers.indexOf(sizeLayer)]} · ${keypad.axis === 'width' ? (productSizeChips(sizeLayer, win).height === null ? 'Uzunluk' : 'Genişlik') : 'Yükseklik'}`}
           // Tuş takımı geçerli değerle açılır (tülde pencereden gelen ön değer dahil); panelle aynı.
           currentValue={
-            keypad.axis === 'width' ? productSizeChips(activeLayer, win).width.value : (productSizeChips(activeLayer, win).height?.value ?? null)
+            keypad.axis === 'width' ? productSizeChips(sizeLayer, win).width.value : (productSizeChips(sizeLayer, win).height?.value ?? null)
           }
           fieldRect={keypad.rect}
-          onSubmit={(value) => setProductSize(win.id, activeLayer.id, keypad.axis, value)}
+          onSubmit={(value) => setProductSize(win.id, sizeLayer.id, keypad.axis, value)}
           onClose={() => setKeypad(null)}
           onDone={() => {
             // Tamam: Genişlik -> Yükseklik -> menü. Tamam'sız kapanış (arka perde) `size` adımında kalır.
-            const next = nextSizeAxis(keypad.axis, productSizeChips(activeLayer, win).height !== null);
-            if (next === null) setStep({ kind: 'menu', layerId: activeLayer.id });
+            const next = nextSizeAxis(keypad.axis, productSizeChips(sizeLayer, win).height !== null);
+            if (next === null) setStep({ kind: 'menu', layerId: step.layerId });
             else setPendingAxis(next);
           }}
         />

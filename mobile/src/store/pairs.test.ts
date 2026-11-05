@@ -12,6 +12,8 @@ import {
   productLayerLabels,
   productPanelOrder,
   relocateMechanicals,
+  showsSizeChips,
+  sizeEntryLayer,
 } from '../domain/product';
 import type { MechanicalLayer, PliseLayer, ProductLayer, WidthSegment } from '../domain/types';
 import { layersAtPoint } from '../drawing/productLayerHit';
@@ -161,16 +163,16 @@ describe('silme, cam değiştirme, ölçü: çift birlikte, bölmeler bağımsı
     expect(mech(1).segmentId).toBe(glassIds[0]);
   });
 
-  it('her bölmenin kendi ölçüsü, notu ve siparişe dahil anahtarı var; eksik sayımı iki bölmeyi ayrı sayar', () => {
+  it('ölçü çiftte tek (Revize AM); not ve siparişe dahil anahtarı bölme başına ayrı; eksik sayımı iki bölmeyi ayrı sayar', () => {
     const wid = newWindow();
     const before = roomMissing(ms().rooms[0]).measurements;
     ms().addMechanical(wid, 'tul_stor');
     expect(roomMissing(ms().rooms[0]).measurements).toBe(before + 4);
     ms().setProductSize(wid, mech(0).id, 'width', 120);
-    ms().setProductSize(wid, mech(1).id, 'width', 130);
+    ms().setProductSize(wid, mech(1).id, 'width', 130); // ikisine birden yazılır
     ms().setLayerIncluded(wid, mech(1).id, false);
     ms().setNote(wid, { kind: 'product', layerId: mech(0).id }, 'tül notu');
-    expect([mech(0).width, mech(1).width]).toEqual([120, 130]);
+    expect([mech(0).width, mech(1).width]).toEqual([130, 130]);
     expect([mech(0).included, mech(1).included]).toEqual([true, false]);
     expect([mech(0).note, mech(1).note]).toEqual(['tül notu', null]);
     // Dahil olmayan bölmenin (stor) ölçüsü eksik sayımından düşer (B-g); tülün yalnız yüksekliği eksik kalır.
@@ -315,15 +317,20 @@ describe('panel sırası: en yeni üstte, çift birlikte ve kendi içinde sıral
   });
 });
 
-describe('Revize AB: çiftli plisede ölçü yayılımı', () => {
+describe('Revize AM: çiftte tek ölçü (plise + tül stor)', () => {
   function doublePlise() {
     const wid = newWindow();
     ms().addMechanical(wid, 'plise');
     ms().setLayerOptions(wid, mech(0).id, { kind: 'double' });
     return wid;
   }
+  function tulStor() {
+    const wid = newWindow();
+    ms().addMechanical(wid, 'tul_stor');
+    return wid;
+  }
 
-  it('üst bölmeye yazılan en ve boy boş alt bölmeye de yazılır; tek geri al ikisini geri alır; otomatik miktar ikisinde de', () => {
+  it('plise: üstten yazılan en ve boy alta da yazılır; tek geri al ikisini geri alır; otomatik miktar ikisinde de', () => {
     const wid = doublePlise();
     ms().setProductSize(wid, mech(0).id, 'width', 60);
     expect([mech(0).width, mech(1).width]).toEqual([60, 60]);
@@ -336,36 +343,73 @@ describe('Revize AB: çiftli plisede ölçü yayılımı', () => {
     expect([mech(0).width, mech(1).width]).toEqual([60, 60]);
   });
 
-  it('alttan üste de yazılır', () => {
-    const wid = doublePlise();
-    ms().setProductSize(wid, mech(1).id, 'width', 80);
-    expect([mech(0).width, mech(1).width]).toEqual([80, 80]);
-  });
-
-  it('dolu alan ezilmez; bölmeler farklı ölçü alabilir', () => {
+  it('plise: alt doluysa da ezilir; alttan yazınca üst değişir', () => {
     const wid = doublePlise();
     ms().setProductSize(wid, mech(1).id, 'width', 90);
     ms().setProductSize(wid, mech(0).id, 'width', 60);
-    expect([mech(0).width, mech(1).width]).toEqual([60, 90]);
+    expect([mech(0).width, mech(1).width]).toEqual([60, 60]);
     ms().setProductSize(wid, mech(1).id, 'width', 95);
-    expect([mech(0).width, mech(1).width]).toEqual([60, 95]);
+    expect([mech(0).width, mech(1).width]).toEqual([95, 95]);
+    ms().undo();
+    expect([mech(0).width, mech(1).width]).toEqual([60, 60]);
   });
 
-  it('Sil (null) öbür bölmeyi değiştirmez', () => {
+  it('plise: Sil (null) ikisini birden boşaltır; tek geri al ikisini geri alır', () => {
     const wid = doublePlise();
     ms().setProductSize(wid, mech(0).id, 'width', 60);
-    ms().setProductSize(wid, mech(0).id, 'width', null);
-    expect([mech(0).width, mech(1).width]).toEqual([null, 60]);
+    ms().setProductSize(wid, mech(1).id, 'width', null);
+    expect([mech(0).width, mech(1).width]).toEqual([null, null]);
+    ms().undo();
+    expect([mech(0).width, mech(1).width]).toEqual([60, 60]);
   });
 
-  it('tül stor ve çiftsiz plise etkilenmez', () => {
-    const wid = newWindow();
-    ms().addMechanical(wid, 'tul_stor');
+  it('tül stor: aynı üç durum (yaz, ez, Sil) ve tek geri al', () => {
+    const wid = tulStor();
     ms().setProductSize(wid, mech(0).id, 'width', 120);
-    expect([mech(0).width, mech(1).width]).toEqual([120, null]);
+    ms().setProductSize(wid, mech(0).id, 'height', 240);
+    expect([mech(0).width, mech(1).width]).toEqual([120, 120]);
+    expect([mech(0).height, mech(1).height]).toEqual([240, 240]);
+    ms().setProductSize(wid, mech(1).id, 'width', 130); // stor doluyken tül ezilir
+    expect([mech(0).width, mech(1).width]).toEqual([130, 130]);
+    ms().setProductSize(wid, mech(0).id, 'width', null);
+    expect([mech(0).width, mech(1).width]).toEqual([null, null]);
+    ms().undo();
+    expect([mech(0).width, mech(1).width]).toEqual([130, 130]);
+  });
+
+  it('eski kayıtta farklı ölçülü çift: ilk bölmeye aynı değeri yazmak da eşitler', () => {
+    const wid = doublePlise();
+    useMeasurementStore.setState((state) => ({
+      rooms: state.rooms.map((room) => ({
+        ...room,
+        windows: room.windows.map((w) => ({
+          ...w,
+          productLayers: w.productLayers.map((layer, index) => ({ ...layer, width: index === 0 ? 60 : 90 }) as ProductLayer),
+        })),
+      })),
+    }));
+    expect([mech(0).width, mech(1).width]).toEqual([60, 90]);
+    ms().setProductSize(wid, mech(0).id, 'width', 60);
+    expect([mech(0).width, mech(1).width]).toEqual([60, 60]);
+  });
+
+  it('otomatik miktar iki bölmede yeniden hesaplanır; elle düzeltilmiş miktar korunur', () => {
+    const wid = doublePlise();
+    ms().setProductSize(wid, mech(0).id, 'width', 60);
+    ms().setProductSize(wid, mech(0).id, 'height', 140);
+    ms().setLayerQuantity(wid, mech(1).id, 9.99);
+    ms().setProductSize(wid, mech(0).id, 'width', 100);
+    expect(mech(0).pricing.quantity).not.toBe(9.99);
+    expect(mech(1).pricing.quantity).toBe(9.99);
+  });
+
+  it('çiftsiz plise ve çiftsiz katmanlar etkilenmez', () => {
+    const wid = newWindow();
     ms().addMechanical(wid, 'plise');
-    ms().setProductSize(wid, mech(2).id, 'width', 50);
-    expect(layers().map((layer) => layer.width)).toEqual([120, null, 50]);
+    ms().addMechanical(wid, 'zebra');
+    ms().setProductSize(wid, mech(0).id, 'width', 50);
+    ms().setProductSize(wid, mech(1).id, 'width', 70);
+    expect(layers().map((layer) => layer.width)).toEqual([50, 70]);
   });
 
   it('kilitli siparişte yazılmaz', () => {
@@ -373,6 +417,17 @@ describe('Revize AB: çiftli plisede ölçü yayılımı', () => {
     ms().lockOrder(ms().selectedOrderId!, '2026-11-04T10:00:00.000Z');
     ms().setProductSize(wid, mech(0).id, 'width', 60);
     expect([mech(0).width, mech(1).width]).toEqual([null, null]);
+  });
+
+  it('arayüz yardımcıları: ölçü çipi yalnız ilk bölmede; ölçü girişi ikinci bölmeden ilk bölmeye yönlenir', () => {
+    const wid = tulStor();
+    expect(showsSizeChips(mech(0))).toBe(true);
+    expect(showsSizeChips(mech(1))).toBe(false);
+    expect(sizeEntryLayer(layers(), mech(1)).id).toBe(mech(0).id);
+    expect(sizeEntryLayer(layers(), mech(0)).id).toBe(mech(0).id);
+    ms().addMechanical(wid, 'zebra');
+    expect(showsSizeChips(mech(2))).toBe(true);
+    expect(sizeEntryLayer(layers(), mech(2)).id).toBe(mech(2).id);
   });
 });
 

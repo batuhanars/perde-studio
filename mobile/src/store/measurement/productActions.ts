@@ -15,7 +15,7 @@ import {
   innerWalls,
   nextMechanicalSegmentId,
   pairGroupIds,
-  fillPairedSize,
+  syncPairedSize,
 } from '../../domain/product';
 import { withAddonAdded, withAddonRemoved, withAddonUpdated } from '../../domain/layerAddons';
 import { applyLayerComponent } from '../../domain/layerComponents';
@@ -388,9 +388,9 @@ export function createProductActions({ set, mutate }: StoreContext): Pick<
                 if (layer.type === 'rustik') return axis === 'width' && layer.width !== value ? { ...layer, width: value } : layer;
                 return layer[axis] !== value ? { ...layer, [axis]: value } : layer;
               });
-              // Çiftli plisede boş bölmeye aynı ölçü yazılır (Revize AB/1): yalnız bu alan gerçekten değiştiyse.
-              const changed = target !== undefined && updated.find((layer) => layer.id === layerId) !== target;
-              return changed ? fillPairedSize(updated, layerId, axis, value) : updated;
+              // Çiftte (plise, tül stor) iki bölmenin ölçüsü tektir (Revize AM): öbür bölmeye de yazılır, Sil ikisini boşaltır.
+              // Bu alan değişmese de eşi farklıysa (eski kayıt) eşitler; hiçbiri değişmediyse AYNI dizi döner (no-op).
+              return target === undefined ? updated : syncPairedSize(updated, layerId, axis, value);
             }),
             windowId
           )

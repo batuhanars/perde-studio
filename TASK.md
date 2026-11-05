@@ -2453,5 +2453,5 @@ Contract: `contracts/TESLIM_REVIZE_AL_CONTRACT.md`. Migration yok, paket yok. AK
 
 Contract: `contracts/TESLIM_REVIZE_AM_CONTRACT.md`. Migration yok, paket yok. tsc temiz · jest geçiyor. Dev push etmez, emülatöre dokunmaz.
 
-- [ ] AM1 çiftte tek ölçü: saf kural (plise + tül stor, her zaman iki bölmeye, Sil dahil), store, ikinci bölmede ölçü çipi yok + testler, commit
+- [x] AM1 çiftte tek ölçü: saf kural (plise + tül stor, her zaman iki bölmeye, Sil dahil), store, ikinci bölmede ölçü çipi yok + testler, commit
 - [ ] PM: denetim + release APK emülatörde §4
