@@ -96,7 +96,7 @@ describe('fon: Bordür, Saçak, Bulyon', () => {
     expect(addonsOf(0)).toEqual([]);
 
     ms().setLayerOptions(windowId, layerId, { border: 'right' }); // yön değişimi
-    ms().setLayerOptions(windowId, layerId, { gather: true }); // ilgisiz seçenek
+    ms().setLayerOptions(windowId, layerId, { color: '#AABBCC' }); // ilgisiz seçenek
     expect(addonsOf(0)).toEqual([]);
 
     // Kapatıp yeniden açmak yeni bir açılış: kalem yeniden doğar.
@@ -186,7 +186,7 @@ describe('eski siparişler (V3/3)', () => {
       })),
     }));
     expect(addonsOf(0)).toEqual([]);
-    ms().setLayerOptions(windowId, layerId, { gather: true });
+    ms().setLayerOptions(windowId, layerId, { color: '#AABBCC' });
     ms().setLayerOptions(windowId, layerId, { border: 'right' });
     expect(addonsOf(0)).toEqual([]);
     // Kapatınca silinecek option kalemi yok; elle kalemlere dokunulmaz.

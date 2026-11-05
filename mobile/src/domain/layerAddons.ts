@@ -1,5 +1,14 @@
 import { newId } from '../lib/id';
-import { driveAddonName, layerDecorationNames, layerDrive } from './productOptions';
+import {
+  AUTO_ADDON_BASES,
+  driveAddonName,
+  gatherAddonQuantity,
+  GATHER_ADDON_NAME,
+  isBaseAddonName,
+  layerAddonBases,
+  layerDrive,
+  OPTION_LABELS,
+} from './productOptions';
 import type { LayerAddon, LayerAddonInput, ProductLayer } from './types';
 
 /**
@@ -64,37 +73,61 @@ export function syncDriveAddon(before: ProductLayer, after: ProductLayer): Produ
     if (existing === undefined) return after;
     return { ...after, addons: after.addons.filter((addon) => addon.source !== 'drive') } as ProductLayer;
   }
-  if (existing === undefined) {
+  // Çalışma şekli değişti (redüktör → motor gibi): eski `drive` kalemi (redüktör) silinir, motor için taze kalem açılır.
+  const kindChanged = driveBefore === null || driveBefore.kind !== driveAfter.kind;
+  if (existing === undefined || kindChanged) {
     const created: LayerAddon = { id: newId(), name, unit: 'adet', quantity: 1, unitPrice: null, source: 'drive' };
-    return { ...after, addons: [created, ...after.addons] } as ProductLayer;
+    return { ...after, addons: [created, ...after.addons.filter((addon) => addon.source !== 'drive')] } as ProductLayer;
   }
-  if (existing.name === name) return after;
+  // Yalnız güç değişti: ad otomatikse güncellenir; katalogdan gelmiş ada dokunulmaz, fiyat kalır (Teslim Revize AH).
+  if (existing.name === name || !isAutoMotorName(existing.name)) return after;
   return { ...after, addons: after.addons.map((addon) => (addon.id === existing.id ? { ...addon, name } : addon)) } as ProductLayer;
 }
 
+/** Motor kaleminin adı kendiliğinden konmuş mu: "Motor" ya da "Motor · Motor Tipi". */
+function isAutoMotorName(name: string): boolean {
+  if (name === OPTION_LABELS.drive.motor) return true;
+  return Object.values(OPTION_LABELS.power).some((power) => name === `${OPTION_LABELS.drive.motor} · ${power}`);
+}
+
 /**
- * Süs ek kalemleri (Teslim Revize V3): fonda Bordür, Saçak, Bulyon, jaluzide Kurdele seçeneği KAPALIDAN AÇIĞA geçince
+ * Ek kalem tabanları (Teslim Revize V3, AH): fon Toplama, Bordür, Saçak, Bulyon, tül Toplama KAPALIDAN AÇIĞA geçince
  * katmanda o adla `source: 'option'` kalem açılır (birim `adet`, miktar 1, birim fiyat boş: elle fiyatlanır, kural 4);
- * AÇIKTAN KAPALIYA geçince o `option` kalem silinir. Elle eklenen (`manual`) ve motor (`drive`) kalemlere dokunulmaz.
+ * AÇIKTAN KAPALIYA geçince o `option` kalem silinir (ad taban ya da "Taban · katalog etiketi"; Zıgıl ve Jumbo Kasa için de silinir ama kendiliğinden açılmaz).
+ * Toplama miktarı: fon 1, tül sol/sağ 1, sol + sağ 2; taraf değişince yalnız birim adet ve eski adede eşitse güncellenir. Elle eklenen (`manual`) ve motor (`drive`) kalemlere dokunulmaz.
  *
  * Yalnız geçişe bakar (`syncDriveAddon` deseni): seçenek zaten açıkken yapılan ilgisiz değişiklik (sol/sağ yön,
  * başka seçenek) kalemi ne yeniden açar ne ikinci kez ekler, ustanın sildiği kalem geri gelmez; eski siparişte
  * zaten açık olan seçenek için geriye dönük kalem açılmaz. Aynı adlı `option` kalem varsa ikinci kez eklenmez.
  */
 export function syncOptionAddons(before: ProductLayer, after: ProductLayer): ProductLayer {
-  const was = new Set(layerDecorationNames(before));
-  const now = layerDecorationNames(after);
+  const was = new Set(layerAddonBases(before));
+  const now = layerAddonBases(after);
   const nowSet = new Set(now);
 
   let addons = after.addons;
   const removed = [...was].filter((name) => !nowSet.has(name));
   if (removed.length > 0) {
-    addons = addons.filter((addon) => !(addon.source === 'option' && removed.includes(addon.name)));
+    addons = addons.filter((addon) => !(addon.source === 'option' && removed.some((base) => isBaseAddonName(addon.name, base))));
   }
   for (const name of now) {
-    if (was.has(name) || addons.some((addon) => addon.source === 'option' && addon.name === name)) continue;
-    const created: LayerAddon = { id: newId(), name, unit: 'adet', quantity: 1, unitPrice: null, source: 'option' };
+    if (was.has(name) || !AUTO_ADDON_BASES.includes(name)) continue;
+    if (addons.some((addon) => addon.source === 'option' && isBaseAddonName(addon.name, name))) continue;
+    const created: LayerAddon = { id: newId(), name, unit: 'adet', quantity: name === GATHER_ADDON_NAME ? gatherAddonQuantity(after) : 1, unitPrice: null, source: 'option' };
     addons = [...addons, created];
+  }
+
+  // Tülde toplama tarafı değişince (sol/sağ ↔ sol + sağ) miktar yalnız birim adet ve miktar eski adede eşitse güncellenir.
+  if (before.type === 'tul' && after.type === 'tul' && was.has(GATHER_ADDON_NAME) && nowSet.has(GATHER_ADDON_NAME)) {
+    const oldCount = gatherAddonQuantity(before);
+    const newCount = gatherAddonQuantity(after);
+    if (oldCount !== newCount) {
+      addons = addons.map((addon) =>
+        addon.source === 'option' && isBaseAddonName(addon.name, GATHER_ADDON_NAME) && addon.unit === 'adet' && addon.quantity === oldCount
+          ? { ...addon, quantity: newCount }
+          : addon
+      );
+    }
   }
   return addons === after.addons ? after : ({ ...after, addons } as ProductLayer);
 }

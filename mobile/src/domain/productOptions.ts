@@ -501,15 +501,48 @@ export function driveAddonName(drive: DriveOptions): string | null {
  */
 export const DECORATION_ADDON_NAMES = { border: 'Bordür', fringe: 'Saçak', pompom: 'Bulyon' } as const;
 
-/** Katmanda şu an AÇIK olan süs seçeneklerinin ek kalem adları; süs seçeneği olmayan tipte boş. */
-export function layerDecorationNames(layer: ProductLayer): string[] {
+/** Toplama kaleminin tabanı (fon ve tül) ve katalogsuz/katalogdan ek parça tabanları (Teslim Revize AH). */
+export const GATHER_ADDON_NAME = 'Toplama';
+export const ZIGIL_ADDON_NAME = 'Zıgıl';
+export const JUMBO_ADDON_NAME = 'Jumbo Kasa';
+
+/** Ek kalem tabanları (Teslim Revize AH): seçeneği açık olan katmanın kalem adı tabanları; "Taban" ya da "Taban · katalog etiketi". */
+export function layerAddonBases(layer: ProductLayer): string[] {
   const names: string[] = [];
-  if (layer.type === 'fon') {
-    if (layer.options.border !== null) names.push(DECORATION_ADDON_NAMES.border);
-    if (layer.options.fringe !== null) names.push(DECORATION_ADDON_NAMES.fringe);
-    if (layer.options.pompom !== null) names.push(DECORATION_ADDON_NAMES.pompom);
+  switch (layer.type) {
+    case 'fon':
+      if (layer.options.gather) names.push(GATHER_ADDON_NAME);
+      if (layer.options.border !== null) names.push(DECORATION_ADDON_NAMES.border);
+      if (layer.options.fringe !== null) names.push(DECORATION_ADDON_NAMES.fringe);
+      if (layer.options.pompom !== null) names.push(DECORATION_ADDON_NAMES.pompom);
+      break;
+    case 'tul':
+      if (layer.options.gather !== null) names.push(GATHER_ADDON_NAME);
+      break;
+    case 'jaluzi':
+      if (layer.options.zigil === true) names.push(ZIGIL_ADDON_NAME);
+      break;
+    case 'stor':
+    case 'zebra':
+      if (layer.options.jumboFrame === true) names.push(JUMBO_ADDON_NAME);
+      break;
+    default:
+      break;
   }
   return names;
+}
+
+/** Seçenek açılınca kendiliğinden kalem açan tabanlar; Zıgıl ve Jumbo Kasa açmaz (Teslim Revize AH). */
+export const AUTO_ADDON_BASES: readonly string[] = [GATHER_ADDON_NAME, ...Object.values(DECORATION_ADDON_NAMES)];
+
+/** Kalem adı bu tabanın adı mı: tabanın kendisi ya da "Taban · katalog etiketi". */
+export function isBaseAddonName(name: string, base: string): boolean {
+  return name === base || name.startsWith(`${base} · `);
+}
+
+/** Tül toplama miktarı (adet): sol ya da sağ 1, sol + sağ 2; fon toplaması 1. */
+export function gatherAddonQuantity(layer: ProductLayer): number {
+  return layer.type === 'tul' && layer.options.gather === 'both' ? 2 : 1;
 }
 
 /**
