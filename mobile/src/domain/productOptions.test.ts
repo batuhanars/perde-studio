@@ -166,9 +166,9 @@ describe('N2: kurdele rengi', () => {
     expect(mergeOptions('jaluzi', withRibbon, { material: 'wood' })).toMatchObject({ ribbon: true, ribbonColor: FON_COLORS[0].hex });
   });
 
-  it('özet: Kurdele / Kurdele: <renk adı>', () => {
+  it('özet: renkli kurdele de yalnız Kurdele (renk metne girmez)', () => {
     expect(optionsSummary(jaluzi({ ribbon: true }))).toBe('Kurdele');
-    expect(optionsSummary(jaluzi(withRibbon))).toBe(`Kurdele: ${FON_COLORS[0].name}`);
+    expect(optionsSummary(jaluzi(withRibbon))).toBe('Kurdele');
   });
 });
 
@@ -178,7 +178,8 @@ describe('optionsSummary', () => {
       material: 'wood', variant: '25 mm', drive: { kind: 'motor', power: 'rechargeable', side: 'right' }, ribbon: true, zigil: true,
     }));
     expect(optionsSummary(layer)).toBe('Ahşap · 25 mm · Motor · Şarjlı · Sağ · Kurdele · Zıgıl');
-    expect(optionsSummary(jaluzi({ material: 'metal', variant: '16 mm', zigil: false }))).toBe('Metal · 16 mm · Zıgıl Yok');
+    expect(optionsSummary(jaluzi({ material: 'metal', variant: '16 mm', zigil: false }))).toBe('Metal · 16 mm');
+    expect(optionsSummary(jaluzi({ material: 'metal', zigil: true }))).toBe('Metal · Zıgıl');
   });
 
   it('seçim yoksa ve seçeneği olmayan tiplerde null', () => {

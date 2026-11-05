@@ -26,9 +26,3 @@ export const FON_COLORS: readonly FonColor[] = [
   { hex: '#3F7D4E', name: 'Yeşil' },
   { hex: '#8A8556', name: 'Haki' },
 ];
-
-/** Hex'in palet adı; paletten olmayan (olmaması gereken) değerde hex'in kendisi. */
-export function fonColorName(hex: string): string {
-  const upper = hex.toUpperCase();
-  return FON_COLORS.find((color) => color.hex === upper)?.name ?? hex;
-}

@@ -1,4 +1,3 @@
-import { fonColorName } from '../theme/fonColors';
 import type { ProductType } from './productTypes';
 import type { CurtainSide, ProductLayer } from './types';
 
@@ -518,8 +517,9 @@ export function optionsSummary(layer: ProductLayer): string | null {
       if (options.material !== null) parts.push(OPTION_LABELS.material[options.material]);
       if (options.variant !== null) parts.push(options.variant);
       parts.push(...driveParts(options.drive, layer.chainSide));
-      if (options.ribbon) parts.push(options.ribbonColor === null ? 'Kurdele' : `Kurdele: ${fonColorName(options.ribbonColor)}`);
-      if (options.zigil !== null) parts.push(options.zigil ? 'Zıgıl' : 'Zıgıl Yok');
+      // Kurdele rengi yalnız çizimde görünür, metne girmez; Zıgıl Hayır da yazılmaz (Teslim Revize AG).
+      if (options.ribbon) parts.push('Kurdele');
+      if (options.zigil === true) parts.push('Zıgıl');
       break;
     }
     case 'stor': {
