@@ -57,6 +57,7 @@ function input(customerName = 'Kazım'): OrderDocumentInput {
     archivedAt: null,
     discount: 9876,
     discountPercent: null,
+    discountDivisor: null,
     discountIncludesItems: false,
     paymentTerms: null,
     deposit: 4567,

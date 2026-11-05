@@ -80,6 +80,7 @@ function input(overrides: Partial<Order> = {}, clauses: ContractClause[] = [clau
     archivedAt: null,
     discount: 500,
     discountPercent: null,
+    discountDivisor: null,
     discountIncludesItems: false,
     paymentTerms: null,
     deposit: 300,

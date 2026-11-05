@@ -40,6 +40,7 @@ function order(): Order {
     archivedAt: null,
     discount: 123,
     discountPercent: null,
+    discountDivisor: null,
     discountIncludesItems: false,
     paymentTerms: null,
     deposit: 4567,

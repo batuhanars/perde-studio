@@ -100,6 +100,7 @@ function build(overrides: Partial<Order> = {}): OrderDocumentInput {
     archivedAt: null,
     discount: null,
     discountPercent: null,
+    discountDivisor: null,
     discountIncludesItems: false,
     paymentTerms: null,
     deposit: null,

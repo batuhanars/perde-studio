@@ -668,11 +668,25 @@ UPDATE orders SET model_no = NULL WHERE deleted = 1;
 `;
 
 /**
+ * v20 (Teslim Revize AG): iskonto böleni, tür birimi, fiyatsız Kurdele kaleminin temizliği.
+ * - `orders.discount_divisor`: iskonto böleni (`35.000 / 1,2`); `NULL` = bölen girilmedi, mevcut satırlar `NULL`.
+ *   `discount`, `discount_percent`, `discount_divisor`tan en fazla biri dolu olur (uygulama kuralı).
+ * - `product_variants.unit`: tür birimi; mevcut türler `m2` (fiyat o zamana kadar TL / m²ydi).
+ * - Kurdele artık ek kalem değil: fiyatı girilmemiş `option` Kurdele kalemleri silinmiş (`deleted = 1`) sayılır.
+ *   Fiyatlı kalem ve başka `option` kalemleri durur.
+ */
+const SCHEMA_V20 = `
+ALTER TABLE orders ADD COLUMN discount_divisor REAL CHECK (discount_divisor > 1);
+ALTER TABLE product_variants ADD COLUMN unit TEXT NOT NULL DEFAULT 'm2' CHECK (unit IN ('mt', 'm2', 'adet'));
+UPDATE layer_addons SET deleted = 1 WHERE deleted = 0 AND source = 'option' AND name = 'Kurdele' AND unit_price IS NULL;
+`;
+
+/**
  * `MIGRATIONS[i]`, `user_version = i` iken uygulanır; sonra `user_version`
  * `i + 1` olur (K9). Yayınlanmış bir migration bir daha düzenlenmez:
  * değişiklik yeni eleman olarak eklenir.
  */
-export const MIGRATIONS: readonly string[] = [SCHEMA_V1, SCHEMA_V2, SCHEMA_V3, SCHEMA_V4, SCHEMA_V5, SCHEMA_V6, SCHEMA_V7, SCHEMA_V8, SCHEMA_V9, SCHEMA_V10, SCHEMA_V11, SCHEMA_V12, SCHEMA_V13, SCHEMA_V14, SCHEMA_V15, SCHEMA_V16, SCHEMA_V17, SCHEMA_V18, SCHEMA_V19];
+export const MIGRATIONS: readonly string[] = [SCHEMA_V1, SCHEMA_V2, SCHEMA_V3, SCHEMA_V4, SCHEMA_V5, SCHEMA_V6, SCHEMA_V7, SCHEMA_V8, SCHEMA_V9, SCHEMA_V10, SCHEMA_V11, SCHEMA_V12, SCHEMA_V13, SCHEMA_V14, SCHEMA_V15, SCHEMA_V16, SCHEMA_V17, SCHEMA_V18, SCHEMA_V19, SCHEMA_V20];
 
 export const CURRENT_SCHEMA_VERSION = MIGRATIONS.length;
 

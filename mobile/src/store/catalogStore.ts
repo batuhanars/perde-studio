@@ -254,7 +254,7 @@ export const useCatalogStore = create<CatalogStore>((set, get) => ({
     const id = newId();
     set((state) => {
       const sortIndex = state.productVariants.reduce((highest, variant) => Math.max(highest, variant.sortIndex), -1) + 1;
-      const variant: ProductVariant = { id, productType, sortIndex, name: result.name, unitPrice: result.unitPrice, archivedAt: null };
+      const variant: ProductVariant = { id, productType, sortIndex, name: result.name, unit: 'm2', unitPrice: result.unitPrice, archivedAt: null };
       return { productVariants: [...state.productVariants, variant] };
     });
     return id;

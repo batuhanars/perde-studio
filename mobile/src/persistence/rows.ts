@@ -74,6 +74,7 @@ export interface OrderRow {
   archived_at: string | null;
   discount: number | null;
   discount_percent: number | null;
+  discount_divisor: number | null;
   deposit: number | null;
   locked_at: string | null;
   discount_includes_items: 0 | 1;
@@ -197,6 +198,7 @@ export interface ProductVariantRow {
   product_type: ProductType;
   sort_index: number;
   name: string;
+  unit: FabricUnit;
   unit_price: number | null;
   archived_at: string | null;
 }
@@ -274,6 +276,7 @@ export const TABLE_COLUMNS: { [T in TableName]: readonly (keyof TableRowMap[T] &
     'archived_at',
     'discount',
     'discount_percent',
+    'discount_divisor',
     'deposit',
     'locked_at',
     'discount_includes_items',
@@ -333,7 +336,7 @@ export const TABLE_COLUMNS: { [T in TableName]: readonly (keyof TableRowMap[T] &
     'archived_at',
   ],
   pleat_types: ['id', 'sort_index', 'name', 'ratio', 'archived_at'],
-  product_variants: ['id', 'product_type', 'sort_index', 'name', 'unit_price', 'archived_at'],
+  product_variants: ['id', 'product_type', 'sort_index', 'name', 'unit', 'unit_price', 'archived_at'],
   contract_clauses: ['id', 'sort_index', 'text', 'archived_at'],
   shop_settings: [
     'id',
@@ -377,6 +380,7 @@ export function orderToRow(order: Order): OrderRow {
     archived_at: order.archivedAt,
     discount: order.discount,
     discount_percent: order.discountPercent,
+    discount_divisor: order.discountDivisor,
     deposit: order.deposit,
     locked_at: order.lockedAt,
     discount_includes_items: order.discountIncludesItems ? (1 as const) : (0 as const),
@@ -548,6 +552,7 @@ export function productVariantToRow(variant: ProductVariant): ProductVariantRow 
     product_type: variant.productType,
     sort_index: variant.sortIndex,
     name: variant.name,
+    unit: variant.unit,
     unit_price: variant.unitPrice,
     archived_at: variant.archivedAt,
   };
@@ -649,6 +654,7 @@ export function rowToProductVariant(row: ProductVariantRow): ProductVariant {
     productType: row.product_type,
     sortIndex: row.sort_index,
     name: row.name,
+    unit: row.unit,
     unitPrice: row.unit_price,
     archivedAt: row.archived_at,
   };
@@ -816,6 +822,7 @@ export function rowToOrder(row: OrderRow, rooms: Room[], items: OrderItem[], con
     archivedAt: row.archived_at,
     discount: row.discount,
     discountPercent: row.discount_percent,
+    discountDivisor: row.discount_divisor,
     deposit: row.deposit,
     lockedAt: row.locked_at,
     discountIncludesItems: row.discount_includes_items === 1,

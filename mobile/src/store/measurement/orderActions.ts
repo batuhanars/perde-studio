@@ -102,6 +102,7 @@ export function createOrderActions({ set, get }: StoreContext): Pick<
           archivedAt: null,
           discount: null,
           discountPercent: null,
+          discountDivisor: null,
           discountIncludesItems: true,
           paymentTerms: null,
           deposit: null,

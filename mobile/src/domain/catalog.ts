@@ -144,7 +144,9 @@ export interface ProductVariant {
   productType: ProductType;
   sortIndex: number;
   name: string;
-  /** TL / m². */
+  /** Fiyat birimi (Teslim Revize AG); eski türler m2. */
+  unit: FabricUnit;
+  /** TL / birim. */
   unitPrice: number | null;
   archivedAt: string | null;
 }

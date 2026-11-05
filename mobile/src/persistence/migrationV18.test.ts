@@ -290,13 +290,13 @@ describe('migration v18 (S2)', () => {
     const db = v17Db();
     const live = () => [
       db.all('SELECT * FROM customers WHERE deleted = 0'),
-      db.all('SELECT * FROM orders WHERE deleted = 0'),
+      db.all<Record<string, unknown>>('SELECT * FROM orders WHERE deleted = 0').map(({ discount_divisor: _divisor, ...rest }) => rest),
       db.all('SELECT * FROM order_contracts WHERE deleted = 0'),
     ];
     const liveBefore = live();
     migrate(db);
-    expect(readUserVersion(db)).toBe(19);
-    expect(CURRENT_SCHEMA_VERSION).toBe(19);
+    expect(readUserVersion(db)).toBe(20);
+    expect(CURRENT_SCHEMA_VERSION).toBe(20);
 
     expect(db.all('SELECT * FROM customers WHERE deleted = 1')[0]).toMatchObject({ name: '', phone: null, address: null });
     expect(db.all('SELECT * FROM orders WHERE deleted = 1')[0]).toMatchObject({ note: null, payment_terms: null });
@@ -314,7 +314,7 @@ describe('migration v18 (S2)', () => {
 
     const afterFirst = dump(db);
     migrate(db);
-    expect(readUserVersion(db)).toBe(19);
+    expect(readUserVersion(db)).toBe(20);
     expect(dump(db)).toBe(afterFirst);
     db.close();
   });
@@ -324,7 +324,7 @@ describe('migration v18 (S2)', () => {
     v17Db(file).close();
     const candidate = openFile('v17.db');
     expect(inspectBackup(candidate)).toMatchObject({ ok: true, customerCount: 1, orderCount: 1 });
-    expect(readUserVersion(candidate)).toBe(19);
+    expect(readUserVersion(candidate)).toBe(20);
     expect(dump(candidate)).not.toContain('Silinmis');
     expect(dump(candidate)).toContain(FAKE_ID); // canlı sözleşme
   });

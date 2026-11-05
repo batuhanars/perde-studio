@@ -162,6 +162,7 @@ function orderOf(id: string, customerId: string, number: number, orderDate: stri
     archivedAt,
     discount: null,
     discountPercent: null,
+    discountDivisor: null,
     discountIncludesItems: false,
     paymentTerms: null,
     deposit: null,

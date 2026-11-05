@@ -67,6 +67,7 @@ describe('katalog: tür ekle / düzenle / kaldır', () => {
       productType: 'jaluzi',
       sortIndex: 0,
       name: 'Metal 16 mm',
+      unit: 'm2',
       unitPrice: 850.5,
       archivedAt: null,
     });
@@ -224,7 +225,7 @@ describe('satırda tür: fiyat kopyası, kayıt bilgi, kaldırma', () => {
 });
 
 describe('görünüm: kumaş sütunu', () => {
-  const variants: ProductVariant[] = [{ id: 'v1', productType: 'jaluzi', sortIndex: 0, name: 'Ahşap 25 mm', unitPrice: 900, archivedAt: '2026-11-01T00:00:00.000Z' }];
+  const variants: ProductVariant[] = [{ id: 'v1', productType: 'jaluzi', sortIndex: 0, name: 'Ahşap 25 mm', unit: 'm2', unitPrice: 900, archivedAt: '2026-11-01T00:00:00.000Z' }];
   const fabrics = [
     { id: 'f1', category: 'mechanical' as const, brand: 'Taç', model: 'Picasso', color: 'Beyaz', unit: 'm2' as const, unitPrice: 555, priceUpdatedAt: null, lastUsedAt: null, createdAt: T0, archivedAt: null },
   ];

@@ -68,6 +68,11 @@ export interface Order {
   /** İskonto yüzdesi (0–100); `null` = yüzde girilmedi. Doluysa `discount` yok sayılır (A-b). */
   discountPercent: number | null;
   /**
+   * İskonto böleni (Teslim Revize AG): `35.000 / 1,2`; `1`den büyük, `null` = girilmedi. Yeni giriş yalnız bölen;
+   * `discount`, `discountPercent`, `discountDivisor`tan **en fazla biri** dolu olur.
+   */
+  discountDivisor: number | null;
+  /**
    * İskonto aksesuar kalemlerini de kapsar mı (Teslim J5). Yeni sipariş `true`;
    * J5'ten önce açılmış siparişler `false` kalır (tutarları değişmez).
    */

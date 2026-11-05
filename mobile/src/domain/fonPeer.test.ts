@@ -103,7 +103,7 @@ describe('eş fon ön değeri (Teslim G3)', () => {
     const room: Room = { id: 'r1', sortIndex: 0, name: 'Salon', windows: [windowOf([left, right])] };
     const order = {
       id: 'o1', customerId: 'c1', number: 1, status: 'measuring', orderDate: '2026-10-01T10:00:00.000Z', deliveryDate: null,
-      modelNo: null, note: null, archivedAt: null, discount: null, discountPercent: null, deposit: null, lockedAt: null,
+      modelNo: null, note: null, archivedAt: null, discount: null, discountPercent: null, discountDivisor: null, deposit: null, lockedAt: null,
       contract: null, items: [], rooms: [room],
     } as unknown as Order;
     const input: OrderDocumentInput = {

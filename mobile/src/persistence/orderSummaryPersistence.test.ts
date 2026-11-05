@@ -62,6 +62,7 @@ function summaryOrder(overrides: Partial<Order> = {}): Order {
     archivedAt: null,
     discount: 22348,
     discountPercent: null,
+    discountDivisor: null,
     discountIncludesItems: false,
     paymentTerms: null,
     deposit: 73500,
