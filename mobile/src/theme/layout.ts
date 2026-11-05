@@ -336,6 +336,16 @@ export function railBadgeSize(railWidth: number, freeHeight: number): number | n
   return fitting >= railWidth * BRAND_BADGE.railMinWidthRatio ? fitting : null;
 }
 
+/** Sol menü logo yuvasının asgari ve azami kenarı (dp). */
+export const RAIL_LOGO_MIN = 56;
+export const RAIL_LOGO_MAX = 96;
+
+/** Sol menü logo yuvasının kenarı: menü genişliğinin %40ı, [56, 96] arasına sıkıştırılmış; ölçülmediyse (0) asgari. */
+export function railLogoSize(railWidth: number): number {
+  if (railWidth <= 0) return RAIL_LOGO_MIN;
+  return Math.min(RAIL_LOGO_MAX, Math.max(RAIL_LOGO_MIN, railWidth * 0.4));
+}
+
 /** Boş ekran silüetinin kenarı: içerik alanının kısa kenarı × oran. */
 export function watermarkSize(containerWidth: number, containerHeight: number): number {
   if (containerWidth <= 0 || containerHeight <= 0) return 0;

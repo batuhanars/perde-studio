@@ -7,7 +7,7 @@ import { AppText } from '../../components/ui/AppText';
 import { formatBackupAge } from '../../domain/backup';
 import { isLogoDataUri, shopInitials } from '../../domain/catalog';
 import { useCatalogStore } from '../../store/catalogStore';
-import { BRAND_BADGE, railBadgeSize, TOUCH, withBottomInset } from '../../theme/layout';
+import { BRAND_BADGE, railBadgeSize, railLogoSize, TOUCH, withBottomInset } from '../../theme/layout';
 import { BackupPanel } from '../backup/BackupPanel';
 import { useBackupStatus } from '../backup/useBackupStatus';
 import { activeRailItem, railNavigationTarget, RAIL_ITEMS } from './railItems';
@@ -17,9 +17,6 @@ const NO_COMPANY_TEXT = 'Firma adı girilmedi';
 
 /** Rail'in kendi TASARIM alt boşluğu (`py-5` = 20dp) — inset bunun ÜSTÜNE eklenir. */
 const RAIL_BASE_PADDING = 20;
-
-/** Logo yuvasının boyutu (contract §2 madde 5: "44x44, köşe 10"). */
-const LOGO_SIZE = 44;
 
 /**
  * Rail'in koyu zemininde opaklıklı beyaz tonları (contract §7a-4 madde 6,
@@ -38,7 +35,7 @@ const LOGO_SIZE = 44;
  * değil, aynı NativeWind sınırının BURADAKİ kullanım yerleri.
  *
  * **`companyName` girişi Tur 1b'de kalktı** (contract §2 madde 5): firma adı
- * artık logo yuvasıyla tek satırda, tasarımın kendi ölçüsü TAM opak beyaz
+ * logo yuvasının altında, tasarımın kendi ölçüsü TAM opak beyaz
  * ("17/700 beyaz" — opaklık yüzdesi yok), bu yüzden `text-white` yeterli,
  * inline renk gerekmiyor. Logo yuvasının `rgba(255,255,255,.14)` zemini de
  * aynı gerekçeyle inline (`bg-` değil `backgroundColor`, opaklıklı ton).
@@ -67,9 +64,9 @@ const RAIL_WHITE = {
  * madde 3); detaydan "Müşteriler"e basınca liste, "Kumaş Kataloğu"na basınca
  * katalog tek ekran olarak durur. Zaten o adresteyken no-op.
  *
- * **Rail tepesi Tur 1b'de değişti** (contract §2 madde 5, sahibi kararı
- * 2026-09-15): "Ölçüm" başlığı KALKTI. Tek satırda logo yuvası (44x44,
- * `rgba(255,255,255,.14)` zemin) + firma adı, yan yana. Logo verisi henüz
+ * **Rail tepesi Teslim AJ'de değişti** (sahibi 2026-11-05): dikey ve ortalı;
+ * üstte kare logo yuvası (kenar `railLogoSize`: menü genişliğinin %40ı, 56-96,
+ * `rgba(255,255,255,.14)` zemin), altında firma adı. Logo verisi henüz
  * yok — yuvanın içinde firma adının baş harfleri. **Rozet Rail R3:** ad ve baş
  * harfler firma ayarından (`settings.shopName`, `shopInitials`); boşken yuva
  * boş, yanında soluk "Firma adı girilmedi".
@@ -96,6 +93,7 @@ export function AppRail() {
   // Marka rozeti (Rozet R1): menü genişliği ve öğelerin altında KALAN boşluk ölçülür.
   const [railWidth, setRailWidth] = useState(0);
   const [freeHeight, setFreeHeight] = useState(0);
+  const logoSize = railLogoSize(railWidth);
   const badgeSize = railBadgeSize(railWidth, freeHeight);
   const backup = useBackupStatus();
   const backupLine = backup.kind === 'taken' ? `Son yedek: ${formatBackupAge(backup.days)}` : 'Henüz yedek alınmadı';
@@ -106,29 +104,30 @@ export function AppRail() {
       style={{ paddingBottom: withBottomInset(RAIL_BASE_PADDING, insetBottom) }}
       onLayout={(event: LayoutChangeEvent) => setRailWidth(event.nativeEvent.layout.width)}
     >
-      <View className="flex-row items-start gap-3">
+      <View className="items-center gap-3">
         <View
-          className="items-center justify-center overflow-hidden rounded-[10px]"
-          style={{ width: LOGO_SIZE, height: LOGO_SIZE, backgroundColor: isLogoDataUri(logo) ? LOGO_BACKGROUND : RAIL_WHITE.logoBackground }}
+          className="items-center justify-center overflow-hidden"
+          style={{ width: logoSize, height: logoSize, borderRadius: (logoSize * 10) / 44, backgroundColor: isLogoDataUri(logo) ? LOGO_BACKGROUND : RAIL_WHITE.logoBackground }}
         >
           {isLogoDataUri(logo) ? (
             <Image source={{ uri: logo }} resizeMode="contain" accessibilityLabel="Firma logosu" style={{ width: '100%', height: '100%' }} />
           ) : (
-            <AppText variant="body" className="font-sans-bold text-[17px] text-white">
+            <AppText variant="body" className="font-sans-bold text-white" style={{ fontSize: Math.max(17, (logoSize * 17) / 44) }}>
               {shopInitials(companyName)}
             </AppText>
           )}
         </View>
-        {/* R5/R5b: ad en çok 2 satıra sarar, sığmazsa 2. satırda "…" ile kesilir (küçültme yok: Android minimumFontScale'i yok sayar). Kutu en az logo yuvası kadar yüksek (büyüyebilir) ve ortalı: tek satır bugünkü gibi ortada, iki satır yuvayla üstten hizalı. */}
-        <View className="flex-1 justify-center" style={{ minHeight: LOGO_SIZE }}>
+        {/* R5/R5b: ad en çok 2 satıra sarar, sığmazsa 2. satırda "…" ile kesilir (küçültme yok: Android minimumFontScale'i yok sayar). AJ: logonun altında, ortalı, tam genişlik. */}
+        <View className="self-stretch">
           {companyName === null ? (
-            <AppText variant="body" className="font-sans-medium text-[13px]" style={{ color: RAIL_WHITE.role }} numberOfLines={1}>
+            <AppText variant="body" className="text-center font-sans-medium text-[13px]" style={{ color: RAIL_WHITE.role }} numberOfLines={1}>
               {NO_COMPANY_TEXT}
             </AppText>
           ) : (
             <AppText
               variant="body"
-              className="font-sans-bold text-[17px] text-white"
+              className="text-center font-sans-bold text-[17px] text-white"
+              style={{ textAlign: 'center' }}
               numberOfLines={2}
             >
               {companyName}

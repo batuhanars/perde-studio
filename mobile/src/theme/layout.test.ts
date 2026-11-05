@@ -1,4 +1,4 @@
-import { BRAND_BADGE, railBadgeSize, SCREEN_BOTTOM_GAP, watermarkSize, withBottomInset } from './layout';
+import { BRAND_BADGE, railBadgeSize, railLogoSize, SCREEN_BOTTOM_GAP, watermarkSize, withBottomInset } from './layout';
 
 describe('withBottomInset', () => {
   it('cihazda alt güvenli alan yokken (ör. eski Android, gezinme çubuğu yok) tasarım boşluğunu değiştirmez', () => {
@@ -52,5 +52,25 @@ describe('watermarkSize', () => {
   it('ölçü yokken 0', () => {
     expect(watermarkSize(0, 500)).toBe(0);
     expect(watermarkSize(500, 0)).toBe(0);
+  });
+});
+
+describe('railLogoSize', () => {
+  it('menü genişliği ölçülmediyse asgari (56)', () => {
+    expect(railLogoSize(0)).toBe(56);
+    expect(railLogoSize(-10)).toBe(56);
+  });
+
+  it('genişliğin %40ı', () => {
+    expect(railLogoSize(180)).toBe(72);
+  });
+
+  it('azami 96ya sıkışır', () => {
+    expect(railLogoSize(240)).toBe(96);
+    expect(railLogoSize(1000)).toBe(96);
+  });
+
+  it('aşırı dar menüde asgari 56 altına inmez', () => {
+    expect(railLogoSize(50)).toBe(56);
   });
 });
