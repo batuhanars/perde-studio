@@ -340,11 +340,21 @@ export function driveChoices(layer: { type: ProductType; options?: unknown }): r
 }
 
 /**
- * Çalışma şekli ÇİPLERİ (Teslim Revize AH): "Manuel" çip değil, var/yok mantığı: hiçbiri seçili değilse manueldir.
- * `driveChoices` geçerli değerler (eski `manual` kaydı geçerli kalır), bu liste yalnız arayüzde gösterilenler.
+ * Çalışma şekli çipinde SEÇİLİ görünen değer (Teslim Revize AI): `Manuel` çipi geri geldi; motor ya da redüktör yoksa
+ * (`kind` `null` ya da `manual`) `Manuel` seçili görünür. Çipler `driveChoices`ten gelir.
  */
-export function driveChipChoices(layer: { type: ProductType; options?: unknown }): readonly DriveKind[] {
-  return driveChoices(layer).filter((kind) => kind !== 'manual');
+export function driveChipSelected(kind: DriveKind | null): DriveKind {
+  return kind ?? 'manual';
+}
+
+/**
+ * Çalışma şekli çipine dokunma (Teslim Revize AI): `tapped` dokunulan çip. Yeni `kind` döner; `null` = değişiklik yok.
+ * Seçili Motor ya da Redüktör'e yeniden dokunmak ve Manuel'e dokunmak `manual` yazar; zaten seçili Manuel'e (`null` ya
+ * da `manual`) dokunmak değişiklik yapmaz.
+ */
+export function driveChipTap(current: DriveKind | null, tapped: DriveKind): DriveKind | null {
+  if (tapped === 'manual') return current === 'manual' || current === null ? null : 'manual';
+  return current === tapped ? 'manual' : tapped;
 }
 
 function normalizeDrive(drive: DriveOptions, choices: readonly DriveKind[]): DriveOptions {

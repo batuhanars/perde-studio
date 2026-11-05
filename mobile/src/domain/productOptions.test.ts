@@ -2,7 +2,8 @@ import {
   defaultOptions,
   driveAddonName,
   driveAllowsChain,
-  driveChipChoices,
+  driveChipSelected,
+  driveChipTap,
   driveChoices,
   driveSideTitle,
   jaluziVariants,
@@ -40,9 +41,6 @@ describe('kural tablosu', () => {
       expect(driveChoices(jaluzi({ material }))).toEqual(['manual', 'reducer', 'motor']);
     }
     for (const type of ['stor', 'dikey_stor', 'zebra', 'tul_stor'] as const) expect(driveChoices(createMechanical(type))).toEqual(['manual', 'motor']);
-    // Çip listesinde Manuel yok (Teslim Revize AH); geçerli değer olarak durur.
-    expect(driveChipChoices(jaluzi({ material: 'wood' }))).toEqual(['reducer', 'motor']);
-    expect(driveChipChoices(createMechanical('stor'))).toEqual(['motor']);
     for (const layer of [createTul(), createFon('left'), createGuneslik(), createRustik(), createWallpaper(), createMechanical('plise')]) {
       expect(driveChoices(layer)).toEqual([]);
     }
@@ -59,6 +57,37 @@ describe('kural tablosu', () => {
       expect(parseProductOptions('fon', serializeProductOptions('fon', fon)).color).toBe(hex);
       expect(optionsSummary({ ...createFon('left'), options: fon })).toBeNull();
     }
+  });
+});
+
+describe('Manuel çipi (Teslim Revize AI)', () => {
+  it('çipler driveChoices (Manuel dahil); null ve manual ikisi de Manuel seçili görünür', () => {
+    expect(driveChoices(jaluzi({ material: 'wood' }))).toEqual(['manual', 'reducer', 'motor']);
+    expect(driveChoices(createMechanical('stor'))).toEqual(['manual', 'motor']);
+    expect(driveChipSelected(null)).toBe('manual');
+    expect(driveChipSelected('manual')).toBe('manual');
+    expect(driveChipSelected('motor')).toBe('motor');
+    expect(driveChipSelected('reducer')).toBe('reducer');
+  });
+
+  it('dokunma: seçili Motor / Redüktör ve Manuel manual yazar; seçili Manuele dokunmak değişiklik yapmaz', () => {
+    expect(driveChipTap('motor', 'motor')).toBe('manual');
+    expect(driveChipTap('reducer', 'reducer')).toBe('manual');
+    expect(driveChipTap('motor', 'manual')).toBe('manual');
+    expect(driveChipTap(null, 'manual')).toBeNull();
+    expect(driveChipTap('manual', 'manual')).toBeNull();
+    expect(driveChipTap(null, 'motor')).toBe('motor');
+    expect(driveChipTap('manual', 'reducer')).toBe('reducer');
+    expect(driveChipTap('motor', 'reducer')).toBe('reducer');
+  });
+
+  it('motordan manuele geçince güç ve yön sıfırlanır; özet Manuel yazmaz, Zincir Sağ yazar', () => {
+    const motor = mergeOptions('stor', defaultOptions('stor'), { drive: { kind: 'motor', power: 'electric', side: 'left' } });
+    const manual = mergeOptions('stor', motor, { drive: { kind: 'manual' } });
+    expect(manual.drive).toEqual({ kind: 'manual', power: null, side: null });
+    const layer = { ...(createMechanical('stor') as StorLayer), options: manual, chainSide: 'right' as const };
+    expect(optionsSummary(layer)).toBe('Zincir Sağ');
+    expect(optionsSummary(layer)).not.toContain('Manuel');
   });
 });
 
@@ -413,7 +442,6 @@ describe('Teslim Revize AH: var/yok seçenekler', () => {
     expect(driveAllowsChain(stor)).toBe(true);
     expect(driveAllowsChain({ ...stor, options: { ...old, drive: { kind: null, power: null, side: null } } })).toBe(true);
     expect(driveAllowsChain({ ...stor, options: { ...old, drive: { kind: 'motor', power: null, side: null } } })).toBe(false);
-    expect(driveChipChoices(stor)).not.toContain('manual');
   });
 
   it('zıgıl ve jumbo kasa null / false / true okunur; yalnız true özette', () => {

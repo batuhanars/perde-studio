@@ -6,7 +6,9 @@ import { AppText } from '../../../components/ui/AppText';
 import { layerHasEnteredData, pliseLowerRemovedBy } from '../../../domain/layerOptions';
 import { PAIR_PART_LABELS } from '../../../domain/product';
 import {
-  driveChipChoices,
+  driveChipSelected,
+  driveChipTap,
+  driveChoices,
   driveSideTitle,
   needsPower,
   needsSide,
@@ -153,7 +155,7 @@ function DikeyStorRows({ layer, patch, onChainSide }: { layer: DikeyStorLayer; p
 /** Çalışma şekli → yön: üst seçim yapılınca alt satır belirir (kural `driveChipChoices` / `needsSide`); "Manuel" çip değil, hiçbiri seçili değilse manuel (Teslim Revize AH); motor seçiliyken "Motor Tipi" (Revize U1) çalışma şeklinin altında, yönden önce çıkar. */
 function DriveRows({ layer, patch, onChainSide }: { layer: JaluziLayer | StorLayer | ZebraLayer | DikeyStorLayer | TulStorLayer; patch: Patcher; onChainSide: (side: CurtainSide | null) => void }) {
   const drive: DriveOptions = layer.options.drive;
-  const choices = driveChipChoices(layer);
+  const choices = driveChoices(layer);
   const setDrive = (next: Partial<DriveOptions>) => patch({ drive: next });
   // Yön satırı (Revize T2): manuel/seçilmemiş "Zincir Yönü" `chain_side`a, redüktör/motor `drive.side`a yazar.
   const chainMode = !needsSide(drive.kind);
@@ -163,8 +165,12 @@ function DriveRows({ layer, patch, onChainSide }: { layer: JaluziLayer | StorLay
         <ChipSection
           title="Çalışma Şekli"
           choices={choices.map((value) => ({ value, label: OPTION_LABELS.drive[value] }))}
-          selected={drive.kind}
-          onSelect={(value: DriveKind | null) => setDrive({ kind: value })}
+          selected={driveChipSelected(drive.kind)}
+          onSelect={(value: DriveKind | null) => {
+            // ChipSection seçili çipe dokunulunca `null` yollar; hangi çipe dokunulduğu seçili olandır.
+            const next = driveChipTap(drive.kind, value ?? driveChipSelected(drive.kind));
+            if (next !== null) setDrive({ kind: next });
+          }}
         />
       )}
       {needsPower(drive.kind) && (
