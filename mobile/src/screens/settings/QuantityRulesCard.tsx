@@ -18,7 +18,7 @@ interface RuleFieldProps {
 }
 
 /** Tek kural alanı: boşken "—" (kural yok), doluyken değer ve birim. Dokununca tuş takımı açılır. */
-function RuleField({ label, unitSuffix, value, onOpen }: RuleFieldProps) {
+export function RuleField({ label, unitSuffix, value, onOpen }: RuleFieldProps) {
   const fieldRef = useRef<View>(null);
   return (
     <View className="gap-1.5">

@@ -32,7 +32,7 @@ const shop: ShopSettings = {
   shopTaxNumber: null,
   minPliseM2: null,
   minMechanicalM2: null,
-  quantityRoundStep: null,
+  quantityRoundStep: null, ribbonSpacingCm: null,
 };
 
 const layer: ProductLayer = {

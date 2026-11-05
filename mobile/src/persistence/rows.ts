@@ -235,6 +235,7 @@ export interface ShopSettingsRow {
   min_plise_m2: number | null;
   min_mechanical_m2: number | null;
   quantity_round_step: number | null;
+  ribbon_spacing_cm: number | null;
 }
 
 /** Tablo adından satır tipine. */
@@ -350,6 +351,7 @@ export const TABLE_COLUMNS: { [T in TableName]: readonly (keyof TableRowMap[T] &
     'min_plise_m2',
     'min_mechanical_m2',
     'quantity_round_step',
+    'ribbon_spacing_cm',
   ],
 };
 
@@ -576,6 +578,7 @@ export function settingsToRow(settings: ShopSettings): ShopSettingsRow {
     min_plise_m2: settings.minPliseM2,
     min_mechanical_m2: settings.minMechanicalM2,
     quantity_round_step: settings.quantityRoundStep,
+    ribbon_spacing_cm: settings.ribbonSpacingCm,
   };
 }
 
@@ -676,6 +679,7 @@ export function rowToSettings(row: ShopSettingsRow): ShopSettings {
     minPliseM2: row.min_plise_m2,
     minMechanicalM2: row.min_mechanical_m2,
     quantityRoundStep: row.quantity_round_step,
+    ribbonSpacingCm: row.ribbon_spacing_cm,
   };
 }
 

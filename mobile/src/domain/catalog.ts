@@ -132,6 +132,11 @@ export interface ShopSettings {
   minPliseM2: number | null;
   minMechanicalM2: number | null;
   quantityRoundStep: number | null;
+  /**
+   * Kurdele aralığı (Teslim Revize AI, cm): jaluzide kurdele bu aralıkla çizilir. `null` = girilmedi, 2 kurdele çizilir;
+   * girilirse `> 0`. Yalnız çizimi etkiler, fiyatı değiştirmez.
+   */
+  ribbonSpacingCm: number | null;
 }
 
 /**
@@ -176,6 +181,7 @@ export function defaultShopSettings(): ShopSettings {
     minPliseM2: null,
     minMechanicalM2: null,
     quantityRoundStep: null,
+    ribbonSpacingCm: null,
   };
 }
 

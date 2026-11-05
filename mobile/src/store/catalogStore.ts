@@ -88,6 +88,8 @@ interface CatalogStore {
   setMinPliseM2: (value: number | null) => boolean;
   setMinMechanicalM2: (value: number | null) => boolean;
   setQuantityRoundStep: (value: number | null) => boolean;
+  /** Kurdele aralığı (cm, Revize AI): aynı kural, `null` boşaltır; yalnız çizimi etkiler. */
+  setRibbonSpacingCm: (value: number | null) => boolean;
 
   /**
    * Firma bilgisi (PDF Belge B-a): üç alan kırpılır, boş → `null`. Pay ayarına
@@ -116,7 +118,7 @@ interface CatalogStore {
 
 const now = () => new Date().toISOString();
 
-type QuantityRuleKey = 'minPliseM2' | 'minMechanicalM2' | 'quantityRoundStep';
+type QuantityRuleKey = 'minPliseM2' | 'minMechanicalM2' | 'quantityRoundStep' | 'ribbonSpacingCm';
 
 /** Miktar kuralı yazıcısı (V1): `null` kuralı kaldırır, sıfır/negatif/sonlu olmayan reddedilir. Aynı değer no-op. */
 function setRule(
@@ -329,6 +331,7 @@ export const useCatalogStore = create<CatalogStore>((set, get) => ({
   setMinPliseM2: (value) => setRule(set, get, 'minPliseM2', value),
   setMinMechanicalM2: (value) => setRule(set, get, 'minMechanicalM2', value),
   setQuantityRoundStep: (value) => setRule(set, get, 'quantityRoundStep', value),
+  setRibbonSpacingCm: (value) => setRule(set, get, 'ribbonSpacingCm', value),
 
   setShopInfo: ({ name, address, phone, logo, taxOffice, taxNumber }) => {
     const shopName = normalizeOptionalText(name);

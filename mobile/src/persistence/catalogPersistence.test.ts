@@ -221,7 +221,7 @@ describe('katalog yazımı', () => {
 
     const ops = diffCatalog(base, { ...base, settings: { ...defaultShopSettings(), fabricAllowanceCm: 20 } });
     expect(ops).toEqual([
-      { kind: 'upsert', table: 'shop_settings', row: { id: 'shop', fabric_allowance_cm: 20, shop_name: null, shop_address: null, shop_phone: null, shop_logo: null, shop_tax_office: null, shop_tax_number: null, min_plise_m2: null, min_mechanical_m2: null, quantity_round_step: null } },
+      { kind: 'upsert', table: 'shop_settings', row: { id: 'shop', fabric_allowance_cm: 20, shop_name: null, shop_address: null, shop_phone: null, shop_logo: null, shop_tax_office: null, shop_tax_number: null, min_plise_m2: null, min_mechanical_m2: null, quantity_round_step: null, ribbon_spacing_cm: null } },
     ]);
   });
 
@@ -461,6 +461,7 @@ describe('firma bilgisi (PDF Belge D1)', () => {
       minPliseM2: null,
       minMechanicalM2: null,
       quantityRoundStep: null,
+      ribbonSpacingCm: null,
     });
     const row = getAppDb().all<Record<string, unknown>>('SELECT * FROM shop_settings')[0];
     expect(row.shop_name).toBe('Yıldırım Perde');
@@ -504,6 +505,7 @@ describe('firma bilgisi (PDF Belge D1)', () => {
       minPliseM2: null,
       minMechanicalM2: null,
       quantityRoundStep: null,
+      ribbonSpacingCm: null,
     });
   });
 
@@ -526,7 +528,7 @@ describe('firma bilgisi (PDF Belge D1)', () => {
     restoreFromFile(live, path.join(tmpDir, 'v5.db'), T0);
     reloadFromDb();
 
-    expect(cat().settings).toStrictEqual({ fabricAllowanceCm: 20, shopName: null, shopAddress: null, shopPhone: null, shopLogo: null, shopTaxOffice: null, shopTaxNumber: null, minPliseM2: null, minMechanicalM2: null, quantityRoundStep: null });
+    expect(cat().settings).toStrictEqual({ fabricAllowanceCm: 20, shopName: null, shopAddress: null, shopPhone: null, shopLogo: null, shopTaxOffice: null, shopTaxNumber: null, minPliseM2: null, minMechanicalM2: null, quantityRoundStep: null, ribbonSpacingCm: null });
   });
 });
 
