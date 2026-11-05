@@ -8,14 +8,13 @@ import { MaterialIcons } from '../../components/ui/Icon';
 import { SUPPLY_STATUSES, supplyStatusLabel, type SupplyStatus } from '../../domain/supplyStatus';
 
 /**
- * Durum tonları (Teslim Revize AK): yeni palet yok, var olan tema setleri. `in_shop` başarı tonu (kilit şeridinin
- * `primary` ailesi), `not_ordered` kehribar (`eksik`), ara iki durum nötr. Metin her zaman yazılı, yalnız renge dayanılmaz.
+ * Durum tonları (Teslim Revize AK): yeni palet yok, var olan tema setleri. `in_shop` DOLU zeminli (`bg-primary` + beyaz metin ve ok, Teslim Revize AL1b: perdecinin aradığı durum bir bakışta ayrılsın), `not_ordered` kehribar (`eksik`), ara iki durum nötr. Metin her zaman yazılı, yalnız renge dayanılmaz.
  */
 const TONE: Record<SupplyStatus, { box: string; text: string }> = {
   not_ordered: { box: 'border-eksik-border bg-eksik-bg', text: 'text-eksik-dark' },
   ordered: { box: 'border-line-strong bg-surface-alt', text: 'text-text-secondary' },
   in_production: { box: 'border-line-strong bg-surface-alt', text: 'text-text-secondary' },
-  in_shop: { box: 'border-primary-border bg-primary-light', text: 'text-primary-dark' },
+  in_shop: { box: 'border-primary bg-primary', text: 'text-white' },
 };
 
 /**
