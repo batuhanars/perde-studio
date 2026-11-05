@@ -38,6 +38,9 @@ export const DOC_COLORS = {
   pliseBase: '#F4F7F7',
   pliseStripe: '#E2E9E9',
   tulLine: '#C6D0D1',
+  /** Toplamalı tül (Revize AF/2): `SKIA_COLORS` ile BİREBİR. */
+  tulGatherEdge: '#7C8B8D',
+  tulGatherFold: '#A9B4B6',
   guneslikFill: '#E2E9E9',
   /** Duvar kağıdı (L2): `SKIA_COLORS.wallFill` ile BİREBİR (duvar dolgusu, yeni renk yok). */
   wallFill: '#F1F4F4',

@@ -476,6 +476,13 @@ describe('fon renkleri tailwind token bagli (Teslim F1)', () => {
     expect(SKIA_COLORS.fonFill).toBe(DOC_COLORS.fonFill);
     expect(SKIA_COLORS.fonEdge).toBe(DOC_COLORS.fonEdge);
   });
+
+  it('toplamalı tül kenar ve kıvrım renkleri iki tabloda bire bir (Revize AF/2)', () => {
+    expect(SKIA_COLORS.tulGatherEdge).toBe('#7C8B8D');
+    expect(SKIA_COLORS.tulGatherFold).toBe('#A9B4B6');
+    expect(DOC_COLORS.tulGatherEdge).toBe(SKIA_COLORS.tulGatherEdge);
+    expect(DOC_COLORS.tulGatherFold).toBe(SKIA_COLORS.tulGatherFold);
+  });
 });
 
 describe('PDF çizimi katman detayları (Teslim Revize M)', () => {
@@ -489,14 +496,31 @@ describe('PDF çizimi katman detayları (Teslim Revize M)', () => {
 
   it('toplamalı tül: her parça yol dolgusu + kıvrım + kenar, dikdörtgen dolgu yok; toplamasız tül dikdörtgen kalır (Revize AC)', () => {
     const tulGroup = (gather: 'left' | 'both' | null) =>
-      (sketchWith([detailLayer('tul', null, { options: { gather } })]).split('data-layer="tul"')[1] ?? '').split('</g></g>')[0];
+      (sketchWith([detailLayer('tul', null, { options: { gather } })]).split('data-layer="tul"')[1] ?? '').split('data-label')[0];
     const left = tulGroup('left');
     expect(left).not.toContain('<rect');
     expect((left.match(/Q/g) ?? []).length).toBeGreaterThan(2);
-    expect(left).toContain(DOC_COLORS.tulLine);
-    expect(left).toContain(DOC_COLORS.panelEdge);
+    expect(left).toContain(DOC_COLORS.tulGatherFold);
+    expect(left).toContain(DOC_COLORS.tulGatherEdge);
     expect(tulGroup('both').split(`fill="${DOC_COLORS.plainFill}"`)).toHaveLength(3);
     expect(tulGroup(null)).toContain('<rect');
+  });
+
+  it('toplamalı tül: kenar ve kıvrımlar opaklık grubunun dışında, dolgu içinde; toplamasız tül aynı (Revize AF/2)', () => {
+    const gathered = (sketchWith([detailLayer('tul', null, { options: { gather: 'both' } })]).split('data-layer="tul"')[1] ?? '').split('data-label')[0];
+    const closeAt = gathered.indexOf('</g>');
+    const inside = gathered.slice(0, closeAt);
+    const outside = gathered.slice(closeAt);
+    expect(inside.startsWith('><g opacity="0.5">')).toBe(true);
+    expect(inside).toContain(`fill="${DOC_COLORS.plainFill}"`);
+    expect(inside).not.toContain('stroke=');
+    expect(outside).toContain(`stroke="${DOC_COLORS.tulGatherFold}"`);
+    expect(outside).toContain(`stroke="${DOC_COLORS.tulGatherEdge}"`);
+    // Toplamasız tül: dolgu ve çizgiler tek opaklık grubunda, eski renkler.
+    const plain = (sketchWith([detailLayer('tul', null)]).split('data-layer="tul"')[1] ?? '').split('data-label')[0];
+    expect(plain).toContain('<g opacity="0.5"><rect');
+    expect(plain).not.toContain(DOC_COLORS.tulGatherEdge);
+    expect(plain).not.toContain(DOC_COLORS.tulGatherFold);
   });
 
   it('dikey stor lazeri yatay: dikey lazer çizgisi yok, iki yatay çizgi var (Revize AC)', () => {

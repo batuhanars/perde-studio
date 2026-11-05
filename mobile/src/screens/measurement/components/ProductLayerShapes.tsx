@@ -206,28 +206,28 @@ function foldPathOf(fold: FonFold) {
 }
 
 /**
- * Toplamalı tül (Revize AC): her parça için yol dolgusu, kıvrımlar ve kenar; hepsi tül opaklığında. Dahil olmayanda
- * kenar kesikli. Dikdörtgen dolgu ve kanat ayracı yok.
+ * Toplamalı tül (Revize AC): her parça için yol dolgusu (tül opaklığında), kıvrımlar ve kenar (tam opak, AF/2). Dahil
+ * olmayanda kenar kesikli. Dikdörtgen dolgu ve kanat ayracı yok.
  */
 function GatheredTulShape({ placement, body, parts }: { placement: LayerPlacement; body: BodyRect; parts: readonly TulGatherPart[] }) {
   return (
     <Group opacity={placement.included ? 1 : EXCLUDED_OPACITY}>
       <Group opacity={CURTAIN_OPACITY}>
-        {parts.map((part, index) => {
-          const path = outlinePath(part.outline);
-          return (
-            <Group key={index}>
-              <Path path={path} color={SKIA_COLORS.plainFill} />
-              {part.folds.map((fold, foldIndex) => (
-                <Path key={foldIndex} path={foldPathOf(fold)} color={SKIA_COLORS.tulLine} style="stroke" strokeWidth={EDGE_STROKE} />
-              ))}
-              <Path path={path} color={SKIA_COLORS.panelEdge} style="stroke" strokeWidth={EDGE_STROKE}>
-                {excludedDash(placement.included)}
-              </Path>
-            </Group>
-          );
-        })}
+        {parts.map((part, index) => (
+          <Path key={index} path={outlinePath(part.outline)} color={SKIA_COLORS.plainFill} />
+        ))}
       </Group>
+      {/* Kenar ve kıvrımlar opaklık grubunun dışında, tam opak (Revize AF/2). */}
+      {parts.map((part, index) => (
+        <Group key={index}>
+          {part.folds.map((fold, foldIndex) => (
+            <Path key={foldIndex} path={foldPathOf(fold)} color={SKIA_COLORS.tulGatherFold} style="stroke" strokeWidth={EDGE_STROKE} />
+          ))}
+          <Path path={outlinePath(part.outline)} color={SKIA_COLORS.tulGatherEdge} style="stroke" strokeWidth={EDGE_STROKE}>
+            {excludedDash(placement.included)}
+          </Path>
+        </Group>
+      ))}
       <DetailOps ops={layerDetailOps(placement, body)} />
     </Group>
   );

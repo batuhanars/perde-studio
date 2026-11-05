@@ -132,17 +132,16 @@ export function layerShapeSvg(placement: LayerPlacement, frame: LayerSvgFrame): 
     const gatherParts = tulGatherParts(placement);
     if (gatherParts.length > 0) {
       // Toplamalı tül (Revize AC): her parça için yol dolgusu, kıvrımlar, kenar; kanat ayracı yok.
-      const parts = gatherParts
-        .map((part) => {
-          const d = outlineSvgPath(part.outline, X, Y);
-          return (
-            `<path d="${d}" fill="${DOC_COLORS.plainFill}"/>` +
-            `<path d="${foldsSvgPath(part.folds, X, Y)}" fill="none" stroke="${DOC_COLORS.tulLine}" stroke-width="${L(edge)}"/>` +
-            `<path d="${d}" fill="none" stroke="${DOC_COLORS.panelEdge}" stroke-width="${L(edge)}"${dash}/>`
-          );
-        })
+      const fills = gatherParts.map((part) => `<path d="${outlineSvgPath(part.outline, X, Y)}" fill="${DOC_COLORS.plainFill}"/>`).join('');
+      // Kenar ve kıvrımlar opaklık grubunun dışında, tam opak (Revize AF/2).
+      const strokes = gatherParts
+        .map(
+          (part) =>
+            `<path d="${foldsSvgPath(part.folds, X, Y)}" fill="none" stroke="${DOC_COLORS.tulGatherFold}" stroke-width="${L(edge)}"/>` +
+            `<path d="${outlineSvgPath(part.outline, X, Y)}" fill="none" stroke="${DOC_COLORS.tulGatherEdge}" stroke-width="${L(edge)}"${dash}/>`
+        )
         .join('');
-      return layerGroup(placement, `<g opacity="${CURTAIN_OPACITY}">${parts}</g>${details}`);
+      return layerGroup(placement, `<g opacity="${CURTAIN_OPACITY}">${fills}</g>${strokes}${details}`);
     }
     const spacing = panelLineSpacing(placement.type);
     const lines = spacing === null ? [] : verticalPatternLines(placement, spacing);
