@@ -136,8 +136,6 @@ export const SLAT_BOTTOM_INSET_DP = 1.5;
 export const LASER_BOTTOM_GAP_RATIO = 0.06;
 export const LASER_STRIP_RATIO = 0.18;
 export const LASER_MAX_STRIP_RATIO = 0.2;
-/** Dikey storda lazer şeridi sağ kenarda kutu genişliğinin %18'i. */
-export const LASER_VERTICAL_RATIO = 0.18;
 export const LASER_STROKE_DP = 1;
 
 function driveOf(placement: LayerPlacement): DriveOptions | null {
@@ -211,22 +209,6 @@ function storLaser(box: Box, slatCount: number): DrawOp[] {
   const size = box.height * LASER_STRIP_RATIO;
   const bottom = box.y + box.height * (1 - LASER_BOTTOM_GAP_RATIO);
   return horizontalLaser(box, bottom - size, size);
-}
-
-/** Dikey stor lazeri: sağ kenarda kutu genişliğinin %18'i genişliğinde dikey şerit. */
-function verticalLaser(box: Box): DrawOp[] {
-  const size = box.width * LASER_VERTICAL_RATIO;
-  if (size <= 0) return [];
-  const left = box.x + box.width - size;
-  const ops: DrawOp[] = [
-    lineOp(left, box.y, left, box.y + box.height, 'laser', LASER_STROKE_DP),
-    lineOp(box.x + box.width, box.y, box.x + box.width, box.y + box.height, 'laser', LASER_STROKE_DP),
-  ];
-  if (size < 1) return ops;
-  const count = Math.floor(box.height / size + 1e-9);
-  const start = box.y + (box.height - count * size) / 2;
-  for (let i = 0; i < count; i += 1) ops.push(...cross(left, start + i * size, size));
-  return ops;
 }
 
 // ---------------------------------------------------------------------------
@@ -457,7 +439,8 @@ export function layerDetailOps(placement: LayerPlacement, body: BodyRect): DrawO
       const options = placement.options as DikeyStorOptions | undefined;
       const ops = verticalPattern(box);
       if (options?.opening === 'center') ops.push(lineOp(box.x + box.width / 2, box.y, box.x + box.width / 2, box.y + box.height, 'frame', BOX_STROKE_DP));
-      if (options?.laser === true) ops.push(...verticalLaser(box));
+      // Lazer şeridi yataydır, çıtasız normal stordaki gibi (Revize AC).
+      if (options?.laser === true) ops.push(...storLaser(box, 0));
       return [...ops, ...motorCylinder(box, body, drive)];
     }
     case 'jaluzi': {

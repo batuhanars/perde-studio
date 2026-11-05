@@ -499,6 +499,18 @@ describe('PDF çizimi katman detayları (Teslim Revize M)', () => {
     expect(tulGroup(null)).toContain('<rect');
   });
 
+  it('dikey stor lazeri yatay: dikey lazer çizgisi yok, iki yatay çizgi var (Revize AC)', () => {
+    const svg = sketchWith([
+      detailLayer('dikey_stor', 'b', { options: { opening: null, drive: { kind: 'manual', power: null, side: null }, laser: true } }),
+    ]);
+    const group = svg.split('data-layer="dikey_stor"')[1] ?? '';
+    const laserPath = new RegExp(`<path d="([^"]+)" fill="none" stroke="${DOC_COLORS.laser}"`).exec(group);
+    const segments = [...(laserPath?.[1] ?? '').matchAll(/M([\d.]+) ([\d.]+)L([\d.]+) ([\d.]+)/g)];
+    const horizontal = segments.filter((m) => m[2] === m[4] && m[1] !== m[3]);
+    expect(horizontal.length).toBeGreaterThanOrEqual(2);
+    expect(segments.some((m) => m[1] === m[3] && m[2] !== m[4])).toBe(false);
+  });
+
   it('stor: çıta, lazer ve motor tuvaldeki renklerle', () => {
     const svg = sketchWith([
       detailLayer('stor', 'b', { options: { drive: { kind: 'motor', power: null, side: 'left' }, slatCount: 3, laser: true } }),

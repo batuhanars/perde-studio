@@ -311,15 +311,30 @@ describe('M3: çıta ve lazer (stor)', () => {
 });
 
 describe('M3: lazer (dikey stor)', () => {
-  it('sağ kenarda kutunun %18i genişlikte dikey şerit, iki dikey kenar çizgisi ve çarpılar', () => {
+  const laserOf = (ops: DrawOp[]) => lines(ops).filter((op) => op.color === 'laser');
+
+  it('çıtasız stordaki yatay şerit: kutu boyunca iki çizgi, alttan %6 yukarıda, kutunun %18i (Revize AC)', () => {
     const ops = layerDetailOps(box('dikey_stor', { options: { opening: null, drive: none, laser: true } }), BODY);
-    const laser = lines(ops).filter((op) => op.color === 'laser');
-    const size = 200 * 0.18;
-    const verticals = laser.filter((op) => op.p1.x === op.p2.x);
-    expect(verticals.map((op) => op.p1.x)).toEqual([expect.closeTo(300 - size, 6), 300]);
-    const crosses = laser.filter((op) => op.p1.x !== op.p2.x);
-    expect(crosses).toHaveLength(2 * Math.floor(110 / size));
-    expect(crosses.every((op) => Math.min(op.p1.x, op.p2.x) >= 300 - size - 1e-6 && Math.max(op.p1.x, op.p2.x) <= 300 + 1e-6)).toBe(true);
+    const laser = laserOf(ops);
+    const size = 110 * 0.18;
+    const bottom = 20 + 110 * 0.94;
+    const horizontals = laser.filter((op) => op.p1.y === op.p2.y);
+    expect(horizontals.map((op) => op.p1.y)).toEqual([expect.closeTo(bottom - size, 6), expect.closeTo(bottom, 6)]);
+    expect(horizontals.every((op) => op.p1.x === 100 && op.p2.x === 300)).toBe(true);
+    // Dikey lazer çizgisi yok; çarpılar şeridin içinde.
+    const crosses = laser.filter((op) => op.p1.y !== op.p2.y);
+    expect(laser.some((op) => op.p1.x === op.p2.x)).toBe(false);
+    expect(crosses).toHaveLength(2 * Math.floor(200 / size));
+    expect(crosses.every((op) => Math.min(op.p1.y, op.p2.y) >= bottom - size - 1e-6 && Math.max(op.p1.y, op.p2.y) <= bottom + 1e-6)).toBe(true);
+  });
+
+  it('dikey stor lazeri stor lazeriyle (çıtasız) aynı çizim; lazer kapalıyken op yok; orta açılım çizgisi korunur', () => {
+    const dikey = laserOf(layerDetailOps(box('dikey_stor', { options: { opening: null, drive: none, laser: true } }), BODY));
+    const stor = laserOf(layerDetailOps(box('stor', { options: storOptions({ laser: true }) }), BODY));
+    expect(dikey).toEqual(stor);
+    expect(laserOf(layerDetailOps(box('dikey_stor', { options: { opening: 'center', drive: none, laser: false } }), BODY))).toEqual([]);
+    const center = layerDetailOps(box('dikey_stor', { options: { opening: 'center', drive: none, laser: true } }), BODY);
+    expect(lines(center).some((op) => op.color === 'frame' && op.p1.x === 200 && op.p2.x === 200)).toBe(true);
   });
 });
 
