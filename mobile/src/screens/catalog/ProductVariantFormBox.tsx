@@ -74,6 +74,7 @@ export function ProductVariantFormBox({ visible, productType, variant, onClose, 
           allowFontScaling={false}
           {...chain.field(0)}
           value={name}
+          autoCapitalize="words"
           onChangeText={(text) => {
             setName(text);
             setError(null);

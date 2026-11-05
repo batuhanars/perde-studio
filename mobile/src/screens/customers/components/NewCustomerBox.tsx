@@ -285,6 +285,7 @@ export function NewCustomerBox({ visible, onClose, customer = null, onSaved }: N
                   ref={nameInputRef}
                   value={name}
                   onChangeText={setName}
+                  autoCapitalize="words"
                   onFocus={handleFieldFocus}
                   className="rounded-xl border-[1.5px] border-line-strong bg-white px-4 font-sans text-base text-text"
                   style={{ height: TOUCH.fieldHeight }}
@@ -308,6 +309,7 @@ export function NewCustomerBox({ visible, onClose, customer = null, onSaved }: N
                 <TextInput allowFontScaling={false}
                   value={address}
                   onChangeText={setAddress}
+                  autoCapitalize="words"
                   onFocus={handleFieldFocus}
                   multiline
                   numberOfLines={3}

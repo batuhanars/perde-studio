@@ -169,7 +169,7 @@ export function FabricFormBox({
 
       <View className="gap-1.5">
         <AppText variant="label">Marka *</AppText>
-        <TextInput allowFontScaling={false} {...chain.field(0)} value={brand} onChangeText={(text) => {
+        <TextInput allowFontScaling={false} {...chain.field(0)} value={brand} autoCapitalize="words" onChangeText={(text) => {
             setBrand(text);
             setError(null);
           }} className={FIELD_CLASS} style={{ height: TOUCH.fieldHeight }} />
@@ -177,7 +177,7 @@ export function FabricFormBox({
 
       <View className="gap-1.5">
         <AppText variant="label">Model *</AppText>
-        <TextInput allowFontScaling={false} {...chain.field(1)} value={model} onChangeText={(text) => {
+        <TextInput allowFontScaling={false} {...chain.field(1)} value={model} autoCapitalize="words" onChangeText={(text) => {
             setModel(text);
             setError(null);
           }} className={FIELD_CLASS} style={{ height: TOUCH.fieldHeight }} />
@@ -185,7 +185,7 @@ export function FabricFormBox({
 
       <View className="gap-1.5">
         <AppText variant="label">Renk</AppText>
-        <TextInput allowFontScaling={false} {...chain.field(2)} value={color} onChangeText={(text) => {
+        <TextInput allowFontScaling={false} {...chain.field(2)} value={color} autoCapitalize="words" onChangeText={(text) => {
             setColor(text);
             setError(null);
           }} className={FIELD_CLASS} style={{ height: TOUCH.fieldHeight }} />

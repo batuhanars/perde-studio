@@ -102,6 +102,7 @@ export function LineItemFormBox({ visible, title, initial, initialKey, category,
             {...chain.field(0)}
             value={name}
             onChangeText={setName}
+            autoCapitalize="words"
             placeholder="ör. Korniş"
             placeholderTextColor="#8B999B"
             className={FIELD_CLASS}

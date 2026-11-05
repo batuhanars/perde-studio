@@ -178,6 +178,7 @@ export function RoomRow({ room, selected, onSelect, focusRoomId, onFocusHandled,
           <TextInput allowFontScaling={false}
             ref={inputRef}
             value={editingRoomDraft}
+            autoCapitalize="words"
             onChangeText={setEditingRoomDraft}
             onBlur={commitEditingRoomName}
             onSubmitEditing={commitEditingRoomName}

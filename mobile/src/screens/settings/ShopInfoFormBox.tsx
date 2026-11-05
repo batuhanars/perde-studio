@@ -129,7 +129,7 @@ export function ShopInfoFormBox({ visible, onClose }: ShopInfoFormBoxProps) {
           value={address}
           onChangeText={setAddress}
           multiline
-          autoCapitalize="sentences"
+          autoCapitalize="words"
           accessibilityLabel="Adres"
           className={FIELD_CLASS}
           style={{ minHeight: TOUCH.fieldHeight * 1.8, paddingTop: 12, textAlignVertical: 'top' }}

@@ -70,6 +70,7 @@ export function PleatTypeFormBox({ visible, pleat, onClose, onSaved }: PleatType
         <TextInput allowFontScaling={false}
           {...chain.field(0)}
           value={name}
+          autoCapitalize="words"
           onChangeText={(text) => {
             setName(text);
             setError(null);

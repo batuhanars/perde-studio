@@ -272,6 +272,7 @@ function PliseRows({ win, layer, patch }: { win: Window; layer: PliseLayer; patc
         <TextInput
           allowFontScaling={false}
           value={colorText}
+          autoCapitalize="words"
           onChangeText={setColorText}
           onEndEditing={commitColor}
           onBlur={commitColor}
