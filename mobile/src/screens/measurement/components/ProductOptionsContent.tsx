@@ -1,6 +1,7 @@
 import { useEffect, useRef, useState, type ReactNode } from 'react';
 import { Alert, Pressable, TextInput, View } from 'react-native';
 
+import { ColorPickerModal } from '../../../components/shared/ColorPickerModal';
 import { AppText } from '../../../components/ui/AppText';
 import { layerHasEnteredData, pliseLowerRemovedBy } from '../../../domain/layerOptions';
 import { PAIR_PART_LABELS } from '../../../domain/product';
@@ -97,7 +98,7 @@ function JaluziRows({ layer, patch, onChainSide }: { layer: JaluziLayer; patch: 
     <View className="gap-4">
       <DriveRows layer={layer} patch={patch} onChainSide={onChainSide} />
       <SwitchRow label="Kurdele" on={ribbon} onToggle={() => patch({ ribbon: !ribbon })} />
-      {ribbon && <ColorDots title="Kurdele Rengi" value={ribbonColor} onChange={(hex) => patch({ ribbonColor: hex })} />}
+      {ribbon && <ColorPickRow title="Kurdele Rengi" value={ribbonColor} onChange={(hex) => patch({ ribbonColor: hex })} />}
       <ChipSection
         title="Zıgıl"
         choices={YES_NO_CHOICES}
@@ -314,7 +315,7 @@ function FonRows({ layer, patch }: { layer: FonLayer; patch: Patcher }) {
 // ---------------------------------------------------------------------------
 // Ortak parçalar
 
-/** Renk daireleri (`FON_COLORS`): fon rengi ve jaluzi kurdele rengi ortak kullanır. Seçili daireye tekrar dokunmak boşaltır. */
+/** Renk daireleri (`FON_COLORS`): fon rengi. Seçili daireye tekrar dokunmak boşaltır. (Kurdele rengi serbest seçici, `ColorPickRow`.) */
 function ColorDots({ title, value, onChange }: { title: string; value: string | null; onChange: (hex: string | null) => void }) {
   return (
     <View className="gap-1.5">
@@ -339,6 +340,50 @@ function ColorDots({ title, value, onChange }: { title: string; value: string | 
           );
         })}
       </View>
+    </View>
+  );
+}
+
+/**
+ * Serbest renk satırı (Teslim Revize AG, kurdele rengi): renk örneği + `Seç` düğmesi, `ColorPickerModal`ı açar.
+ * Palet yerine serbest renk; saklama alanı aynı (`ribbonColor`), eski palet değerleri pencerede doğru konumda açılır.
+ * Pencerede `Temizle` rengi boşaltır (`null`).
+ */
+function ColorPickRow({ title, value, onChange }: { title: string; value: string | null; onChange: (hex: string | null) => void }) {
+  const [open, setOpen] = useState(false);
+  return (
+    <View className="gap-1.5">
+      <AppText variant="label" className={SECTION_TITLE_CLASS}>
+        {title}
+      </AppText>
+      <View className="flex-row items-center gap-3">
+        <View
+          accessibilityLabel={value === null ? `${title}, seçilmedi` : `${title}, seçili`}
+          className={value === null ? 'rounded-full border-[1.5px] border-dashed border-line-strong bg-white' : 'rounded-full border border-line-strong'}
+          style={{ width: TOUCH.rowMin - 8, height: TOUCH.rowMin - 8, ...(value === null ? {} : { backgroundColor: value }) }}
+        />
+        <Pressable
+          onPress={() => setOpen(true)}
+          accessibilityRole="button"
+          accessibilityLabel={`${title} seç`}
+          className="items-center justify-center rounded-xl border border-line-strong bg-white px-5"
+          style={{ minHeight: TOUCH.rowMin }}
+        >
+          <AppText variant="body" className="font-sans-semibold text-[15px] text-text-secondary">
+            Seç
+          </AppText>
+        </Pressable>
+      </View>
+      <ColorPickerModal
+        visible={open}
+        title={title}
+        value={value}
+        onSelect={(hex) => {
+          onChange(hex);
+          setOpen(false);
+        }}
+        onClose={() => setOpen(false)}
+      />
     </View>
   );
 }
