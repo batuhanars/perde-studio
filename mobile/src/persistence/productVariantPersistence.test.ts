@@ -213,15 +213,15 @@ describe('perde türü kalıcılığı (V2)', () => {
     ms().addRoom();
     ms().addWindow(BOX);
     const windowId = ms().rooms[0].windows[0].id;
-    ms().addMechanical(windowId, 'jaluzi');
+    ms().addFon(windowId, 'left');
     const layerId = ms().rooms[0].windows[0].productLayers[0].id;
-    ms().setLayerOptions(windowId, layerId, { ribbon: true });
+    ms().setLayerOptions(windowId, layerId, { border: 'left' });
 
     const addon = ms().rooms[0].windows[0].productLayers[0].addons[0];
-    expect(addon).toMatchObject({ name: 'Kurdele', source: 'option' });
+    expect(addon).toMatchObject({ name: 'Bordür', source: 'option' });
     expect(db.all<Record<string, SqlValue>>('SELECT * FROM layer_addons WHERE id = ?', [addon.id])[0]).toMatchObject({
       source: 'option',
-      name: 'Kurdele',
+      name: 'Bordür',
       quantity: 1,
       unit_price: null,
       deleted: 0,
@@ -234,7 +234,7 @@ describe('perde türü kalıcılığı (V2)', () => {
     expect(ms().orders).toStrictEqual(ordersBefore);
 
     ms().selectOrder(ms().orders[0].id);
-    ms().setLayerOptions(windowId, layerId, { ribbon: false });
+    ms().setLayerOptions(windowId, layerId, { border: null });
     expect(db.all<Record<string, SqlValue>>('SELECT deleted FROM layer_addons WHERE id = ?', [addon.id])[0].deleted).toBe(1);
     expect(loadAll(db).orders[0].rooms[0].windows[0].productLayers[0].addons).toEqual([]);
   });

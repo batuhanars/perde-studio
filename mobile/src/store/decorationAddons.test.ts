@@ -130,10 +130,7 @@ describe('fon: Bordür, Saçak, Bulyon', () => {
     ms().setLayerOptions(windowId, layerId, { drive: { kind: 'motor', power: 'rechargeable' } });
     expect(addonsOf(0).map((addon) => addon.source)).toEqual(['drive']);
     ms().setLayerOptions(windowId, layerId, { ribbon: true });
-    expect(addonsOf(0).map((addon) => [addon.name, addon.source])).toEqual([
-      ['Motor · Şarjlı', 'drive'],
-      ['Kurdele', 'option'],
-    ]);
+    expect(addonsOf(0).map((addon) => addon.source)).toEqual(['drive']);
     ms().setLayerOptions(windowId, layerId, { ribbon: false });
     expect(addonsOf(0).map((addon) => addon.source)).toEqual(['drive']);
   });
@@ -152,13 +149,12 @@ describe('fon: Bordür, Saçak, Bulyon', () => {
 });
 
 describe('jaluzi: Kurdele', () => {
-  it('açılınca Kurdele kalemi, kapanınca silinir; renk seçimi kalemi etkilemez', () => {
+  it('açılıp kapanınca kalem üretmez (Teslim Revize AG); renk seçimi de kalem açmaz', () => {
     const { windowId, layerId } = jaluziLayer();
     ms().setLayerOptions(windowId, layerId, { ribbon: true });
-    expect(optionAddons(0)).toEqual([{ id: expect.any(String), name: 'Kurdele', unit: 'adet', quantity: 1, unitPrice: null, source: 'option' }]);
-    const id = optionAddons(0)[0].id;
+    expect(addonsOf(0)).toEqual([]);
     ms().setLayerOptions(windowId, layerId, { ribbonColor: '#A33B3B' });
-    expect(optionAddons(0).map((addon) => addon.id)).toEqual([id]);
+    expect(addonsOf(0)).toEqual([]);
     ms().setLayerOptions(windowId, layerId, { ribbon: false });
     expect(addonsOf(0)).toEqual([]);
   });

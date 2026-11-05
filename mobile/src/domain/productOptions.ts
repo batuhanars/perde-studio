@@ -487,10 +487,11 @@ export function driveAddonName(drive: DriveOptions): string | null {
 }
 
 /**
- * Süs seçeneklerinin ek kalem adları (Revize V3): fon Bordür, Saçak, Bulyon; jaluzi Kurdele. Seçenek açılınca bu
- * adla `source: 'option'` ek kalem kendiliğinden açılır (`syncOptionAddons`). Sıra özet metnindeki sıradır.
+ * Süs seçeneklerinin ek kalem adları (Revize V3): fon Bordür, Saçak, Bulyon. Seçenek açılınca bu adla
+ * `source: 'option'` ek kalem kendiliğinden açılır (`syncOptionAddons`). Sıra özet metnindeki sıradır.
+ * Jaluzi Kurdele artık ek kalem değil (Teslim Revize AG): fiyatlı eski Kurdele kalemi durur, elle silinir.
  */
-export const DECORATION_ADDON_NAMES = { border: 'Bordür', fringe: 'Saçak', pompom: 'Bulyon', ribbon: 'Kurdele' } as const;
+export const DECORATION_ADDON_NAMES = { border: 'Bordür', fringe: 'Saçak', pompom: 'Bulyon' } as const;
 
 /** Katmanda şu an AÇIK olan süs seçeneklerinin ek kalem adları; süs seçeneği olmayan tipte boş. */
 export function layerDecorationNames(layer: ProductLayer): string[] {
@@ -499,8 +500,6 @@ export function layerDecorationNames(layer: ProductLayer): string[] {
     if (layer.options.border !== null) names.push(DECORATION_ADDON_NAMES.border);
     if (layer.options.fringe !== null) names.push(DECORATION_ADDON_NAMES.fringe);
     if (layer.options.pompom !== null) names.push(DECORATION_ADDON_NAMES.pompom);
-  } else if (layer.type === 'jaluzi' && layer.options.ribbon) {
-    names.push(DECORATION_ADDON_NAMES.ribbon);
   }
   return names;
 }
