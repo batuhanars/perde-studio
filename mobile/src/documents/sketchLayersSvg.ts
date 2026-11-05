@@ -131,8 +131,8 @@ export function layerShapeSvg(placement: LayerPlacement, frame: LayerSvgFrame): 
   if (placement.type === 'tul') {
     const gatherParts = tulGatherParts(placement);
     if (gatherParts.length > 0) {
-      // Toplamalı tül (Revize AC): her parça için yol dolgusu, kıvrımlar, kenar; kanat ayracı yok.
-      const fills = gatherParts.map((part) => `<path d="${outlineSvgPath(part.outline, X, Y)}" fill="${DOC_COLORS.plainFill}"/>`).join('');
+      // Toplamalı tül (Revize AC): her parça için kıvrımlar ve kenar (PDF'te dolgu yok, AF/3); kanat ayracı yok.
+      // PDF'te dolgu çizilmez (Revize AF/3): yarı saydam dolgu altında cam kutusu çizgileri gri/siyah iki tonda görünüyordu.
       // Kenar ve kıvrımlar opaklık grubunun dışında, tam opak (Revize AF/2).
       const strokes = gatherParts
         .map(
@@ -141,7 +141,7 @@ export function layerShapeSvg(placement: LayerPlacement, frame: LayerSvgFrame): 
             `<path d="${outlineSvgPath(part.outline, X, Y)}" fill="none" stroke="${DOC_COLORS.tulGatherEdge}" stroke-width="${L(edge)}"${dash}/>`
         )
         .join('');
-      return layerGroup(placement, `<g opacity="${CURTAIN_OPACITY}">${fills}</g>${strokes}${details}`);
+      return layerGroup(placement, `${strokes}${details}`);
     }
     const spacing = panelLineSpacing(placement.type);
     const lines = spacing === null ? [] : verticalPatternLines(placement, spacing);

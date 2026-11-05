@@ -502,20 +502,16 @@ describe('PDF çizimi katman detayları (Teslim Revize M)', () => {
     expect((left.match(/Q/g) ?? []).length).toBeGreaterThan(2);
     expect(left).toContain(DOC_COLORS.tulGatherFold);
     expect(left).toContain(DOC_COLORS.tulGatherEdge);
-    expect(tulGroup('both').split(`fill="${DOC_COLORS.plainFill}"`)).toHaveLength(3);
     expect(tulGroup(null)).toContain('<rect');
   });
 
-  it('toplamalı tül: kenar ve kıvrımlar opaklık grubunun dışında, dolgu içinde; toplamasız tül aynı (Revize AF/2)', () => {
+  it('toplamalı tül SVG: dolgulu path yok, kenar ve kıvrım tam opak (opaklık grubu yok); toplamasız tül aynı (Revize AF/2-3)', () => {
     const gathered = (sketchWith([detailLayer('tul', null, { options: { gather: 'both' } })]).split('data-layer="tul"')[1] ?? '').split('data-label')[0];
-    const closeAt = gathered.indexOf('</g>');
-    const inside = gathered.slice(0, closeAt);
-    const outside = gathered.slice(closeAt);
-    expect(inside.startsWith('><g opacity="0.5">')).toBe(true);
-    expect(inside).toContain(`fill="${DOC_COLORS.plainFill}"`);
-    expect(inside).not.toContain('stroke=');
-    expect(outside).toContain(`stroke="${DOC_COLORS.tulGatherFold}"`);
-    expect(outside).toContain(`stroke="${DOC_COLORS.tulGatherEdge}"`);
+    expect(gathered).not.toContain(`fill="${DOC_COLORS.plainFill}"`);
+    expect(gathered).not.toContain('opacity="0.5"');
+    expect((gathered.match(/<path [^>]*fill="(?!none)[^"]*"/g) ?? [])).toEqual([]);
+    expect(gathered).toContain(`stroke="${DOC_COLORS.tulGatherFold}"`);
+    expect(gathered).toContain(`stroke="${DOC_COLORS.tulGatherEdge}"`);
     // Toplamasız tül: dolgu ve çizgiler tek opaklık grubunda, eski renkler.
     const plain = (sketchWith([detailLayer('tul', null)]).split('data-layer="tul"')[1] ?? '').split('data-label')[0];
     expect(plain).toContain('<g opacity="0.5"><rect');
