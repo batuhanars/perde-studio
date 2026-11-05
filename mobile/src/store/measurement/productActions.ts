@@ -88,18 +88,20 @@ function pricingForFabric(pricing: Pricing, layer: ProductLayer, fabric: Fabric 
 /**
  * Perde türü seçme ya da kaldırma (Revize V2). Seçilince türün fiyatı satırın birim fiyatına KOPYALANIR (F5; tür
  * fiyatı sonradan değişse ya da tür arşivlense satır bozulmaz); tür fiyatı boşsa (`null`) mevcut fiyat kalır.
- * Birim türün birimidir (m²): satır başka birimdeyse (ör. katalog kaydı adetle) varsayılana döner ve eski miktar
+ * Birim türün birimidir (Teslim Revize AG: mt, m² ya da adet; ürünün varsayılan birimiyle aynıysa `unit` alanı yoktur,
+ * farklıysa kopyalanır, `pricingForFabric` deseni): satır başka birimdeyse (ör. katalog kaydı adetle) türün birimine döner ve eski miktar
  * taşınmaz (`pricingForFabric` ile aynı kural: otomatik, miktar boşalır, `updatePricing` yeniden hesaplar).
  * Tür kaldırılınca (`null`) yalnız `variantId` kalkar, fiyat ve birim kalır. Ürün tipine uymayan tür yok sayılır.
  */
 function pricingForVariant(pricing: Pricing, layer: ProductLayer, variant: ProductVariant | null): Pricing {
   if (variant === null) return pricing.variantId === null ? pricing : { ...pricing, variantId: null };
   if (!hasProductVariants(layer.type) || variant.productType !== layer.type) return pricing;
-  const unitChanged = layerQuantityUnit(layer) !== quantityUnit(layer.type);
+  const unitChanged = layerQuantityUnit(layer) !== variant.unit;
+  const storedUnit = variant.unit === quantityUnit(layer.type) ? undefined : variant.unit;
   const nextPrice = variant.unitPrice ?? pricing.unitPrice;
   if (pricing.variantId === variant.id && pricing.unitPrice === nextPrice && !unitChanged) return pricing;
   const { unit: _previousUnit, ...rest } = pricing;
-  const next: Pricing = { ...rest, variantId: variant.id, unitPrice: nextPrice };
+  const next: Pricing = { ...rest, variantId: variant.id, unitPrice: nextPrice, ...(storedUnit === undefined ? {} : { unit: storedUnit }) };
   return unitChanged ? { ...next, quantity: null, quantityManual: false } : next;
 }
 

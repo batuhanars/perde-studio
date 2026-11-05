@@ -341,9 +341,10 @@ export function recentCardPriceLines(fabric: { unit: QuantityUnit; unitPrice: nu
   return fabric.unitPrice === null ? { price: unitText, unit: null } : { price: formatMoney(fabric.unitPrice), unit: `/ ${unitText}` };
 }
 
-/** Türün fiyat metni (Revize V2): "950 TL / m²"; fiyat girilmemişse "Fiyat girilmedi". */
-export function variantPriceText(variant: { unitPrice: number | null }): string {
-  return variant.unitPrice === null ? 'Fiyat girilmedi' : `${formatMoney(variant.unitPrice)} / m²`;
+/** Türün fiyat metni (Revize V2, AG): "950 TL / mt", "950 TL / adet", "950 TL / m²"; fiyat girilmemişse "Fiyat girilmedi". */
+export function variantPriceText(variant: { unit: QuantityUnit; unitPrice: number | null }): string {
+  const unitText = variant.unit === 'm2' ? 'm²' : variant.unit;
+  return variant.unitPrice === null ? 'Fiyat girilmedi' : `${formatMoney(variant.unitPrice)} / ${unitText}`;
 }
 
 /** Miktarın birimsiz gösterimi (Miktar kutusu): 2 ondalık, virgül (adette `formatCount`); `null` → "—". */

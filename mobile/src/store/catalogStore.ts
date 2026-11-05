@@ -59,12 +59,12 @@ interface CatalogStore {
   archivePleatType: (id: string, at?: string) => boolean;
 
   /**
-   * Perde türü ekler (Teslim Revize V2): ad zorunlu, fiyat (TL / m²) metin, boş olabilir. Geçersizse
+   * Perde türü ekler (Teslim Revize V2, AG): ad zorunlu, fiyat (TL / birim) metin, boş olabilir; birim verilmezse m². Geçersizse
    * (`validateProductVariant`) `null`. Sıra, arşivliler dahil en büyük sıra + 1 (aynı ürün tipinde değil, tek sıra).
    */
-  addProductVariant: (productType: ProductType, name: string, priceText: string) => string | null;
+  addProductVariant: (productType: ProductType, name: string, priceText: string, unit?: FabricUnit) => string | null;
   /** Türü günceller; geçersizse ya da yoksa `false`. Sıra ve ürün tipi değişmez. Tür fiyatı değişse mevcut satırların kopyalanmış fiyatı değişmez (F5). */
-  updateProductVariant: (id: string, name: string, priceText: string) => boolean;
+  updateProductVariant: (id: string, name: string, priceText: string, unit?: FabricUnit) => boolean;
   /** Arşive alır (silme değil; kullanan satır adını göstermeye devam eder). Zaten arşivliyse damga değişmez. Tür yoksa `false`. */
   archiveProductVariant: (id: string, at?: string) => boolean;
 
@@ -247,29 +247,29 @@ export const useCatalogStore = create<CatalogStore>((set, get) => ({
     return true;
   },
 
-  addProductVariant: (productType, name, priceText) => {
-    const result = validateProductVariant(name, priceText, productType, get().productVariants);
+  addProductVariant: (productType, name, priceText, unit = 'm2') => {
+    const result = validateProductVariant(name, priceText, productType, get().productVariants, undefined, unit);
     if (!result.ok) return null;
 
     const id = newId();
     set((state) => {
       const sortIndex = state.productVariants.reduce((highest, variant) => Math.max(highest, variant.sortIndex), -1) + 1;
-      const variant: ProductVariant = { id, productType, sortIndex, name: result.name, unit: 'm2', unitPrice: result.unitPrice, archivedAt: null };
+      const variant: ProductVariant = { id, productType, sortIndex, name: result.name, unit: result.unit, unitPrice: result.unitPrice, archivedAt: null };
       return { productVariants: [...state.productVariants, variant] };
     });
     return id;
   },
 
-  updateProductVariant: (id, name, priceText) => {
+  updateProductVariant: (id, name, priceText, unit) => {
     const target = get().productVariants.find((variant) => variant.id === id);
     if (target === undefined) return false;
-    const result = validateProductVariant(name, priceText, target.productType, get().productVariants, id);
+    const result = validateProductVariant(name, priceText, target.productType, get().productVariants, id, unit ?? target.unit);
     if (!result.ok) return false;
-    if (result.name === target.name && result.unitPrice === target.unitPrice) return true;
+    if (result.name === target.name && result.unit === target.unit && result.unitPrice === target.unitPrice) return true;
 
     set((state) => ({
       productVariants: state.productVariants.map((variant) =>
-        variant.id === id ? { ...variant, name: result.name, unitPrice: result.unitPrice } : variant
+        variant.id === id ? { ...variant, name: result.name, unit: result.unit, unitPrice: result.unitPrice } : variant
       ),
     }));
     return true;

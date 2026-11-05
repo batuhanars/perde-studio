@@ -358,11 +358,11 @@ export function layerFabricLines(
   return { name: variant.name, sub: fabricText };
 }
 
-export type ProductVariantValidation = { ok: true; name: string; unitPrice: number | null } | { ok: false; error: string };
+export type ProductVariantValidation = { ok: true; name: string; unit: FabricUnit; unitPrice: number | null } | { ok: false; error: string };
 
 /**
  * Perde türü girdisini doğrular (Revize V2): ad boş olamaz, aynı ürün tipinde aynı ad iki kez olamaz (Türkçe
- * harf duyarsız, arşivliler çakışma sayılmaz). Fiyat (TL / m²) boş olabilir (`null`); doluysa `parseNum`dan
+ * harf duyarsız, arşivliler çakışma sayılmaz; yalnız birimi farklı aynı ad da yinelemedir). Fiyat (TL / birim) boş olabilir (`null`); doluysa `parseNum`dan
  * geçmek zorunda ve negatif olamaz, ayrıştırılamayan metin sessizce `null`a düşmez. Düzenlemede kendi kaydı
  * `editingId` ile dışarıda bırakılır. Hata metinleri kullanıcıya görünür.
  */
@@ -371,7 +371,8 @@ export function validateProductVariant(
   priceText: string,
   productType: ProductType,
   existing: readonly ProductVariant[],
-  editingId?: string
+  editingId?: string,
+  unit: FabricUnit = 'm2'
 ): ProductVariantValidation {
   const trimmed = name.trim();
   if (trimmed === '') return { ok: false, error: 'Tür adı boş olamaz.' };
@@ -389,7 +390,7 @@ export function validateProductVariant(
   );
   if (duplicate) return { ok: false, error: 'Bu adla bir tür zaten var.' };
 
-  return { ok: true, name: trimmed, unitPrice };
+  return { ok: true, name: trimmed, unit, unitPrice };
 }
 
 /** Katalog birimlerinin ekran etiketi (`m2` → "m²"). */

@@ -1,11 +1,11 @@
 import { useEffect, useState } from 'react';
-import { TextInput, View } from 'react-native';
+import { Pressable, TextInput, View } from 'react-native';
 
 import { FormModal } from '../../components/shared/FormModal';
 import { useFieldChain } from '../../components/shared/useFieldChain';
 import { AppText } from '../../components/ui/AppText';
-import { priceToText, validateProductVariant, type ProductVariant } from '../../domain/catalog';
-import type { ProductType } from '../../domain/types';
+import { fabricUnitLabel, priceToText, UNIT_DISPLAY_ORDER, validateProductVariant, type ProductVariant } from '../../domain/catalog';
+import type { FabricUnit, ProductType } from '../../domain/types';
 import { useCatalogStore } from '../../store/catalogStore';
 import { TOUCH } from '../../theme/layout';
 
@@ -23,7 +23,8 @@ interface ProductVariantFormBoxProps {
 }
 
 /**
- * Perde türü ekle/düzenle formu (Teslim Revize V2): Ad (zorunlu, serbest) + Fiyat (TL / m², boş olabilir).
+ * Perde türü ekle/düzenle formu (Teslim Revize V2, AG): Ad (zorunlu, serbest) → Birim çipleri (mt, m², adet; yeni türde
+ * m² seçili) → Fiyat (TL / seçili birim, boş olabilir).
  * Kaydet'e basınca `validateProductVariant` çalışır; hata metni alanların altında görünür, kullanıcı yazmaya
  * başlayınca kalkar. Fiyat `parseNum`dan geçer (virgül kabul, `Number()` yok). Hazır tür yok, hepsini perdeci girer.
  */
@@ -32,6 +33,7 @@ export function ProductVariantFormBox({ visible, productType, variant, onClose, 
   const updateProductVariant = useCatalogStore((state) => state.updateProductVariant);
 
   const [name, setName] = useState('');
+  const [unit, setUnit] = useState<FabricUnit>('m2');
   const [priceText, setPriceText] = useState('');
   const [error, setError] = useState<string | null>(null);
   const chain = useFieldChain(2);
@@ -40,6 +42,7 @@ export function ProductVariantFormBox({ visible, productType, variant, onClose, 
   useEffect(() => {
     if (!visible) return;
     setName(variant?.name ?? '');
+    setUnit(variant?.unit ?? 'm2');
     setPriceText(priceToText(variant?.unitPrice ?? null));
     setError(null);
   }, [visible, variant?.id]);
@@ -47,14 +50,14 @@ export function ProductVariantFormBox({ visible, productType, variant, onClose, 
   function handleSave() {
     const existing = useCatalogStore.getState().productVariants;
     const type = variant?.productType ?? productType;
-    const result = validateProductVariant(name, priceText, type, existing, variant?.id);
+    const result = validateProductVariant(name, priceText, type, existing, variant?.id, unit);
     if (!result.ok) {
       setError(result.error);
       return;
     }
     let savedId: string | null;
-    if (variant !== null) savedId = updateProductVariant(variant.id, name, priceText) ? variant.id : null;
-    else savedId = addProductVariant(type, name, priceText);
+    if (variant !== null) savedId = updateProductVariant(variant.id, name, priceText, unit) ? variant.id : null;
+    else savedId = addProductVariant(type, name, priceText, unit);
     if (savedId === null) return;
     onSaved?.(savedId);
     onClose();
@@ -85,7 +88,37 @@ export function ProductVariantFormBox({ visible, productType, variant, onClose, 
       </View>
 
       <View className="gap-1.5">
-        <AppText variant="label">Fiyat (TL / m²)</AppText>
+        <AppText variant="label">Birim</AppText>
+        <View className="flex-row gap-3">
+          {UNIT_DISPLAY_ORDER.map((option) => {
+            const selected = option === unit;
+            return (
+              <Pressable
+                key={option}
+                onPress={() => {
+                  setUnit(option);
+                  setError(null);
+                }}
+                accessibilityLabel={fabricUnitLabel(option)}
+                accessibilityState={{ selected }}
+                className={
+                  selected
+                    ? 'flex-1 items-center justify-center rounded-xl bg-primary'
+                    : 'flex-1 items-center justify-center rounded-xl border-[1.5px] border-line-strong bg-white'
+                }
+                style={{ height: TOUCH.fieldHeight }}
+              >
+                <AppText variant="body" className={selected ? 'font-sans-bold text-base text-white' : 'font-sans-bold text-base text-text'}>
+                  {fabricUnitLabel(option)}
+                </AppText>
+              </Pressable>
+            );
+          })}
+        </View>
+      </View>
+
+      <View className="gap-1.5">
+        <AppText variant="label">{`Fiyat (TL / ${fabricUnitLabel(unit)})`}</AppText>
         <TextInput
           allowFontScaling={false}
           {...chain.field(1)}

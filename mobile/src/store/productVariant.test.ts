@@ -1,6 +1,7 @@
 import { activeVariantsOf, defaultShopSettings, layerFabricLines, validateProductVariant, type ProductVariant } from '../domain/catalog';
 import { buildOrderDocument, type DocLine, type QuoteDocument } from '../domain/document';
 import { orderSummaryNotIncluded, orderSummaryRows, summaryRow } from '../domain/orderSummary';
+import { variantPriceText } from '../domain/pricing';
 import { pricingRowModel } from '../screens/measurement/components/pricingRowModel';
 import type { ProductLayer } from '../domain/types';
 import { useCatalogStore } from './catalogStore';
@@ -81,7 +82,7 @@ describe('katalog: tür ekle / düzenle / kaldır', () => {
     expect(cat().addProductVariant('jaluzi', 'X', '-5')).toBeNull();
     expect(cat().addProductVariant('jaluzi', ' ahşap 25 MM ', '1')).toBeNull();
     expect(cat().productVariants).toHaveLength(1);
-    expect(validateProductVariant('Y', '', 'jaluzi', cat().productVariants)).toEqual({ ok: true, name: 'Y', unitPrice: null });
+    expect(validateProductVariant('Y', '', 'jaluzi', cat().productVariants)).toEqual({ ok: true, name: 'Y', unit: 'm2', unitPrice: null });
   });
 
   it('düzenler (ad ve fiyat); kendi adıyla kaydedebilir; yok olan için false', () => {
@@ -111,6 +112,65 @@ describe('katalog: tür ekle / düzenle / kaldır', () => {
     cat().archiveProductVariant(b);
     expect(activeVariantsOf(cat().productVariants, 'jaluzi').map((v) => v.id)).toEqual([c, a]);
     expect(activeVariantsOf(cat().productVariants, 'stor')).toEqual([]);
+  });
+});
+
+describe('tür birimi (Teslim Revize AG)', () => {
+  it('üç birim için kaydeder, okur; varsayılan m²; fiyat metni birimli', () => {
+    const mt = cat().addProductVariant('jaluzi', 'Metreli', '950', 'mt')!;
+    const adet = cat().addProductVariant('jaluzi', 'Adetli', '950', 'adet')!;
+    const m2 = cat().addProductVariant('jaluzi', 'Metrekareli', '950')!;
+    const get = (id: string) => cat().productVariants.find((v) => v.id === id)!;
+    expect([get(mt).unit, get(adet).unit, get(m2).unit]).toEqual(['mt', 'adet', 'm2']);
+    expect(variantPriceText(get(mt))).toBe('950 TL / mt');
+    expect(variantPriceText(get(adet))).toBe('950 TL / adet');
+    expect(variantPriceText(get(m2))).toBe('950 TL / m²');
+    expect(variantPriceText({ unit: 'mt', unitPrice: null })).toBe('Fiyat girilmedi');
+  });
+
+  it('birim değişikliği de değişti sayılır; yalnız birimi farklı aynı ad yine yineleme', () => {
+    const id = cat().addProductVariant('jaluzi', 'Ahşap', '900')!;
+    expect(cat().updateProductVariant(id, 'Ahşap', '900', 'mt')).toBe(true);
+    expect(cat().productVariants[0].unit).toBe('mt');
+    expect(cat().updateProductVariant(id, 'Ahşap', '900')).toBe(true);
+    expect(cat().productVariants[0].unit).toBe('mt');
+    expect(cat().addProductVariant('jaluzi', 'ahşap', '900', 'adet')).toBeNull();
+  });
+
+  it('mt türü seçilince birim satıra işlenir, miktar boşalır, öneri yok; m²e dönünce unit kalkar ve öneri gelir', () => {
+    const wid = jaluziWindow(100, 121);
+    expect(layerAt(0).pricing.quantity).toBe(1.21);
+    const mt = cat().addProductVariant('jaluzi', 'Metreli', '950', 'mt')!;
+    ms().setLayerVariant(wid, layerAt(0).id, mt);
+    expect(layerAt(0).pricing).toMatchObject({ variantId: mt, unit: 'mt', unitPrice: 950, quantity: null, quantityManual: false });
+    const m2 = cat().addProductVariant('jaluzi', 'Metrekareli', '800')!;
+    ms().setLayerVariant(wid, layerAt(0).id, m2);
+    expect(layerAt(0).pricing).not.toHaveProperty('unit');
+    expect(layerAt(0).pricing).toMatchObject({ variantId: m2, quantity: 1.21, quantityManual: false });
+  });
+
+  it('adet türü: birim adet, miktar elle', () => {
+    const wid = jaluziWindow(100, 121);
+    const adet = cat().addProductVariant('jaluzi', 'Adetli', '300', 'adet')!;
+    ms().setLayerVariant(wid, layerAt(0).id, adet);
+    expect(layerAt(0).pricing).toMatchObject({ unit: 'adet', quantity: null });
+    ms().setLayerQuantity(wid, layerAt(0).id, 2);
+    expect(layerAt(0).pricing).toMatchObject({ unit: 'adet', quantity: 2, quantityManual: true });
+  });
+
+  it('en az m² kuralı yalnız m²de; türün birimi sonradan değişse var olan satır değişmez; kaldırınca yalnız variantId kalkar', () => {
+    cat().setMinMechanicalM2(2);
+    const wid = jaluziWindow(100, 121);
+    const m2 = cat().addProductVariant('jaluzi', 'Metrekareli', '800')!;
+    ms().setLayerVariant(wid, layerAt(0).id, m2);
+    expect(layerAt(0).pricing.quantity).toBe(2);
+    const mt = cat().addProductVariant('jaluzi', 'Metreli', '950', 'mt')!;
+    ms().setLayerVariant(wid, layerAt(0).id, mt);
+    expect(layerAt(0).pricing.quantity).toBeNull();
+    cat().updateProductVariant(mt, 'Metreli', '950', 'adet');
+    expect(layerAt(0).pricing).toMatchObject({ unit: 'mt', unitPrice: 950 });
+    ms().setLayerVariant(wid, layerAt(0).id, null);
+    expect(layerAt(0).pricing).toMatchObject({ variantId: null, unit: 'mt', unitPrice: 950 });
   });
 });
 

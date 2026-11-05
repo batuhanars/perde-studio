@@ -146,6 +146,17 @@ describe('perde türü kalıcılığı (V2)', () => {
     expect(layer.pricing).toMatchObject({ variantId, unitPrice: 900.5 });
   });
 
+  it('tür birimi (AG) kaydedilir ve yüklenir; birim düzenlemesi de yazılır', () => {
+    const db = openFile('live.db');
+    migrate(db);
+    startOn(db);
+    const mt = cat().addProductVariant('jaluzi', 'Metreli', '950', 'mt')!;
+    expect(db.all<Record<string, SqlValue>>('SELECT unit FROM product_variants WHERE id = ?', [mt])[0].unit).toBe('mt');
+    cat().updateProductVariant(mt, 'Metreli', '950', 'adet');
+    expect(db.all<Record<string, SqlValue>>('SELECT unit FROM product_variants WHERE id = ?', [mt])[0].unit).toBe('adet');
+    expect(loadAll(db).productVariants.find((variant) => variant.id === mt)).toMatchObject({ unit: 'adet', unitPrice: 950 });
+  });
+
   it('yedek: tür ve variant_id yedeğe girer, aynı dosyadan geri yüklenince döner; ham dökümde yeni alanlar var', () => {
     const db = openFile('live.db');
     migrate(db);
