@@ -1,7 +1,9 @@
+import { fitTransform } from '../hooks/viewportMath';
 import {
   hitTestWindow,
   pageToViewPoint,
   scrollToRevealWindow,
+  windowsContentBounds,
   windowsContentSize,
   windowWorldBox,
 } from './windowLayoutGeometry';
@@ -39,6 +41,67 @@ describe('windowsContentSize', () => {
       width: PADDING.left + 3 * BOX_WIDTH + PADDING.right, // w2: x=2 + kutu genişliği 1 = 3
       height: PADDING.top + 1.5 * BOX_WIDTH + BOX_HEIGHT + PADDING.bottom,
     });
+  });
+});
+
+describe('SIĞDIR sınır kutusu (Revize AF/4)', () => {
+  const win = (id: string, x: number, y: number) => ({ id, canvasPosition: { x, y }, widthUnits: 1, heightUnits: HEIGHT_UNITS });
+  const VIEW = { width: 400, height: 300 };
+
+  it('(0,0) tek pencerede sınır kökten başlar ve sonuç eski formülle aynı', () => {
+    const windows = [win('w1', 0, 0)];
+    const bounds = windowsContentBounds(windows, BOX_WIDTH, PADDING);
+    expect(bounds).toEqual({ left: 0, top: 0, width: PADDING.left + BOX_WIDTH + PADDING.right, height: PADDING.top + BOX_HEIGHT + PADDING.bottom });
+    const old = { width: bounds.width, height: bounds.height };
+    for (const view of [VIEW, { width: 100, height: 80 }]) {
+      const scale = Math.min(1, view.width / old.width, view.height / old.height);
+      const expected = { scale, x: (view.width - old.width * scale) / 2, y: (view.height - old.height * scale) / 2 };
+      expect(fitTransform(bounds, view, 0.1, 3)).toEqual(expected);
+    }
+  });
+
+  it('negatif y: sınır yukarı uzar, pencere sığdırınca tamamen görünür', () => {
+    const windows = [win('w1', 0, -1)];
+    const bounds = windowsContentBounds(windows, BOX_WIDTH, PADDING);
+    expect(bounds.top).toBe(-BOX_WIDTH);
+    expect(bounds.left).toBe(0);
+    // Alt kenar: pencere y=-1 + yükseklik birimi (0,2) → pozitif; üst kenar -BOX_WIDTH.
+    expect(bounds.height).toBeCloseTo(PADDING.top + (HEIGHT_UNITS - 1) * BOX_WIDTH + PADDING.bottom + BOX_WIDTH, 6);
+    const fit = fitTransform(bounds, VIEW, 0.1, 3);
+    const topOnScreen = fit.y + bounds.top * fit.scale;
+    expect(topOnScreen).toBeGreaterThanOrEqual(-1e-6);
+    expect(topOnScreen + bounds.height * fit.scale).toBeLessThanOrEqual(VIEW.height + 1e-6);
+  });
+
+  it('negatif x: sınır sola uzar, içerik görüntü alanına ortalanır', () => {
+    const windows = [win('w1', -2, 0)];
+    const bounds = windowsContentBounds(windows, BOX_WIDTH, PADDING);
+    expect(bounds.left).toBe(-2 * BOX_WIDTH);
+    expect(bounds.width).toBe(PADDING.left + 0 + PADDING.right - -2 * BOX_WIDTH);
+    const fit = fitTransform(bounds, VIEW, 0.1, 3);
+    const leftOnScreen = fit.x + bounds.left * fit.scale;
+    const rightOnScreen = leftOnScreen + bounds.width * fit.scale;
+    expect(leftOnScreen).toBeGreaterThanOrEqual(-1e-6);
+    expect(rightOnScreen).toBeLessThanOrEqual(VIEW.width + 1e-6);
+    expect(leftOnScreen).toBeCloseTo(VIEW.width - rightOnScreen, 6);
+  });
+
+  it('iki pencere: biri negatif, öbürü pozitif; en küçük ve en büyük uçlar sınırı verir', () => {
+    const windows = [win('w1', -1, -0.5), win('w2', 2, 1)];
+    const bounds = windowsContentBounds(windows, BOX_WIDTH, PADDING);
+    expect(bounds.left).toBe(-BOX_WIDTH);
+    expect(bounds.top).toBe(-0.5 * BOX_WIDTH);
+    expect(bounds.width).toBe(PADDING.left + 3 * BOX_WIDTH + PADDING.right + BOX_WIDTH);
+    expect(bounds.height).toBe(PADDING.top + (1 + HEIGHT_UNITS) * BOX_WIDTH + PADDING.bottom + 0.5 * BOX_WIDTH);
+    const fit = fitTransform(bounds, { width: 200, height: 150 }, 0.1, 3);
+    expect(fit.scale).toBeLessThan(1);
+    expect(fit.x + bounds.left * fit.scale).toBeGreaterThanOrEqual(-1e-6);
+    expect(fit.y + bounds.top * fit.scale).toBeGreaterThanOrEqual(-1e-6);
+  });
+
+  it('ölçek tabanı MIN_SCALE ile kırpılır', () => {
+    const bounds = windowsContentBounds([win('w1', 0, 0)], BOX_WIDTH, PADDING);
+    expect(fitTransform(bounds, { width: 10, height: 10 }, 0.5, 3).scale).toBe(0.5);
   });
 });
 

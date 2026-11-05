@@ -10,6 +10,24 @@ export function clampScale(value: number, min: number, max: number): number {
   return Math.min(Math.max(value, min), max);
 }
 
+/**
+ * "SIĞDIR" dönüşümü (Revize AF/4): içerik sınır kutusunun (dünya koordinatı, negatif köken olabilir) tamamı görünecek
+ * ölçek (`Math.min(1, ...)`, büyütmez, `[min, max]`a kırpılır) ve kutuyu görüntü alanına ortalayan öteleme.
+ */
+export function fitTransform(
+  bounds: { left: number; top: number; width: number; height: number },
+  view: { width: number; height: number },
+  minScale: number,
+  maxScale: number
+): { scale: number; x: number; y: number } {
+  const scale = clampScale(Math.min(1, view.width / bounds.width, view.height / bounds.height), minScale, maxScale);
+  return {
+    scale,
+    x: (view.width - bounds.width * scale) / 2 - bounds.left * scale,
+    y: (view.height - bounds.height * scale) / 2 - bounds.top * scale,
+  };
+}
+
 /** İki parmak arası mesafe (piksel) — pinch-zoom oranını hesaplamak için. */
 export function touchDistance(event: GestureResponderEvent): number {
   const [a, b] = event.nativeEvent.touches;

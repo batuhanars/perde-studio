@@ -45,37 +45,54 @@ export function pageToViewPoint(pagePoint: CanvasPoint, viewOrigin: CanvasPoint)
 }
 
 /**
- * Seçili pencerenin/boş tuvalin gerçek piksel boyutunu hesaplar — "SIĞDIR"
+ * Pencerelerin tuval dünyasındaki GERÇEK sınır kutusu (piksel) — "SIĞDIR"
  * (`useCanvasViewport.fit`) bunu kullanır (contract §7m: "içerik sınırını
- * pencerelerin GERÇEK KONUMLARINDAN hesaplar"; eskiden `onLayout` ile
- * ölçülen, ama pencereler artık mutlak konumlandığı için (hepsi
- * `position:absolute`) ebeveynin kendi boyutuna katkı yapmayan bir
- * kapsayıcıdan doğru ölçü gelmiyordu).
+ * pencerelerin GERÇEK KONUMLARINDAN hesaplar"). Pencereler mutlak konumlandığı
+ * için (hepsi `position:absolute`) kapsayıcının `onLayout` ölçüsü anlamsız.
  *
- * **Basitleştirme (DEV kararı):** sınır `(0,0)` kökeninden itibaren
- * hesaplanır — `nextWindowPosition` yeni pencereleri hep `x ≥ 0, y = 0`e
- * yerleştirdiği için normal kullanımda bu doğru. Kullanıcı bir pencereyi
- * sürükleyip köken öncesine (negatif x/y) taşırsa "SIĞDIR" o pencereyi tam
- * ortalamayabilir — contract "sınır yok, çakışma engeli yok" diyor ama bu
- * belirli senaryo için ayrı bir hesap istemiyor; sahada nadir ve zararsız
- * bir görsel kusur (pencere hâlâ görünür kalır, yalnız merkezleme kayar).
+ * Sınır dünya kökeninden (0,0) ve pencerelerin en küçük/en büyük x,y'sinden
+ * oluşur, iç boşluk dahil (Revize AF/4): pencere yukarı ya da sola taşınmışsa
+ * (`canvasPosition` negatif) `left`/`top` negatif olur ve SIĞDIR o kadar kayar.
+ * Tüm pencereler `x ≥ 0, y ≥ 0` iken kutu bugünkü gibi (0,0)dan başlar.
  */
+export interface ContentBounds {
+  /** Sol/üst kenarın dünya koordinatı (negatif olabilir). */
+  left: number;
+  top: number;
+  width: number;
+  height: number;
+}
+
+export function windowsContentBounds(
+  windows: readonly PositionedWindow[],
+  boxWidth: number,
+  padding: { top: number; right: number; bottom: number; left: number }
+): ContentBounds {
+  if (windows.length === 0) {
+    return { left: 0, top: 0, width: padding.left + padding.right, height: padding.top + padding.bottom };
+  }
+
+  const minLeftUnits = Math.min(...windows.map((win) => win.canvasPosition.x));
+  const minTopUnits = Math.min(...windows.map((win) => win.canvasPosition.y));
+  const maxRightUnits = Math.max(...windows.map((win) => win.canvasPosition.x + win.widthUnits));
+  const maxBottomUnits = Math.max(...windows.map((win) => win.canvasPosition.y + win.heightUnits));
+
+  // Pencerenin dünya sol kenarı `padding.left + x × boxWidth`; iç boşluk dahil sınır `x × boxWidth`. Pozitif x'te kök (0,0) kalır.
+  const left = Math.min(0, minLeftUnits * boxWidth);
+  const top = Math.min(0, minTopUnits * boxWidth);
+  const right = padding.left + Math.max(maxRightUnits, 0) * boxWidth + padding.right;
+  const bottom = padding.top + Math.max(maxBottomUnits, 0) * boxWidth + padding.bottom;
+  return { left, top, width: right - left, height: bottom - top };
+}
+
+/** Sınır kutusunun boyutu (geriye dönük; `windowsContentBounds`un genişlik ve yüksekliği). */
 export function windowsContentSize(
   windows: readonly PositionedWindow[],
   boxWidth: number,
   padding: { top: number; right: number; bottom: number; left: number }
 ): { width: number; height: number } {
-  if (windows.length === 0) {
-    return { width: padding.left + padding.right, height: padding.top + padding.bottom };
-  }
-
-  const maxRightUnits = Math.max(...windows.map((win) => win.canvasPosition.x + win.widthUnits));
-  const maxBottomUnits = Math.max(...windows.map((win) => win.canvasPosition.y + win.heightUnits));
-
-  return {
-    width: padding.left + Math.max(maxRightUnits, 0) * boxWidth + padding.right,
-    height: padding.top + Math.max(maxBottomUnits, 0) * boxWidth + padding.bottom,
-  };
+  const { width, height } = windowsContentBounds(windows, boxWidth, padding);
+  return { width, height };
 }
 
 /**

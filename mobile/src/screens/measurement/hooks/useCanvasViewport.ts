@@ -8,11 +8,11 @@ import {
   pageToViewPoint,
   type PositionedWindow,
   scrollToRevealWindow,
-  windowsContentSize,
+  windowsContentBounds,
   windowWorldBox,
 } from '../components/windowLayoutGeometry';
 import { useWindowDrag } from './useWindowDrag';
-import { clampScale, touchDistance, touchMidpoint } from './viewportMath';
+import { clampScale, fitTransform, touchDistance, touchMidpoint } from './viewportMath';
 
 /** Zoom sınırları. Altına inilirse 44dp dokunma hedefi okunmaz olur, üstü de gereksiz. */
 const MIN_SCALE = 0.5;
@@ -354,7 +354,7 @@ export function useCanvasViewport({
    * boyutu artık `onLayout`tan değil, pencerelerin GERÇEK KONUMLARINDAN
    * hesaplanıyor (G10f, contract §7m) — pencereler mutlak konumlandığı
    * için (`position:absolute`) kapsayıcının kendi `onLayout` ölçüsü artık
-   * anlamsız (bkz. `windowsContentSize` JSDoc'u).
+   * anlamsız (bkz. `windowsContentBounds` JSDoc'u). Sınır kutusu negatif köke de uzanır (Revize AF/4).
    *
    * İçerik görüntü alanına zaten sığıyorsa ölçek 1'e döner (büyütmez): amaç
    * "her şeyi göster", "ekranı doldur" değil.
@@ -364,21 +364,12 @@ export function useCanvasViewport({
       apply({ scale: 1, x: 0, y: 0 });
       return;
     }
-    const { width: contentWidth, height: contentHeight } = windowsContentSize(
-      windowsRef.current,
-      boxWidthRef.current,
-      paddingRef.current
-    );
-    if (contentWidth <= 0 || contentHeight <= 0) {
+    const bounds = windowsContentBounds(windowsRef.current, boxWidthRef.current, paddingRef.current);
+    if (bounds.width <= 0 || bounds.height <= 0) {
       apply({ scale: 1, x: 0, y: 0 });
       return;
     }
-    const scale = clampScale(Math.min(1, viewWidth / contentWidth, viewHeight / contentHeight), MIN_SCALE, MAX_SCALE);
-    apply({
-      scale,
-      x: (viewWidth - contentWidth * scale) / 2,
-      y: (viewHeight - contentHeight * scale) / 2,
-    });
+    apply(fitTransform(bounds, { width: viewWidth, height: viewHeight }, MIN_SCALE, MAX_SCALE));
   }
 
   /**
