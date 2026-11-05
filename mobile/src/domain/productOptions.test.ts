@@ -2,6 +2,8 @@ import { FON_COLORS } from '../theme/fonColors';
 import {
   defaultOptions,
   driveAddonName,
+  driveAllowsChain,
+  driveChipChoices,
   driveChoices,
   driveSideTitle,
   jaluziVariants,
@@ -38,6 +40,9 @@ describe('kural tablosu', () => {
       expect(driveChoices(jaluzi({ material }))).toEqual(['manual', 'reducer', 'motor']);
     }
     for (const type of ['stor', 'dikey_stor', 'zebra', 'tul_stor'] as const) expect(driveChoices(createMechanical(type))).toEqual(['manual', 'motor']);
+    // Çip listesinde Manuel yok (Teslim Revize AH); geçerli değer olarak durur.
+    expect(driveChipChoices(jaluzi({ material: 'wood' }))).toEqual(['reducer', 'motor']);
+    expect(driveChipChoices(createMechanical('stor'))).toEqual(['motor']);
     for (const layer of [createTul(), createFon('left'), createGuneslik(), createRustik(), createWallpaper(), createMechanical('plise')]) {
       expect(driveChoices(layer)).toEqual([]);
     }
@@ -196,7 +201,7 @@ describe('optionsSummary', () => {
       expect(optionsSummary({ ...stor, options: { ...stor.options, drive: { kind: 'motor', power, side: 'right' } } })).toBe(`Motor · ${text} · Sağ · 12 Çıta · Lazer Kesim`);
     }
     const zebra = { ...createMechanical('zebra'), options: { drive: { kind: 'manual' as const, power: null, side: null } } } as MechanicalLayer;
-    expect(optionsSummary(zebra)).toBe('Manuel');
+    expect(optionsSummary(zebra)).toBeNull();
     const dikey = { ...createMechanical('dikey_stor'), options: { opening: 'center' as const, drive: { kind: 'motor' as const, power: 'rechargeable' as const, side: 'left' as const }, laser: false } } as MechanicalLayer;
     expect(optionsSummary(dikey)).toBe('Ortadan Açılır · Motor · Şarjlı · Sol');
     const plise = { ...(createMechanical('plise') as PliseLayer), options: { kind: 'double' as const, frameColor: 'Beyaz', pane: null } };
@@ -313,7 +318,7 @@ describe('yön başlığı ve zincir yönü özeti (Revize T2)', () => {
     const stor = { ...(createMechanical('stor') as StorLayer), chainSide: 'right' as const };
     expect(optionsSummary(stor)).toBe('Zincir Sağ');
     const manual = { ...stor, options: { ...stor.options, drive: { kind: 'manual' as const, power: null, side: null } } };
-    expect(optionsSummary(manual)).toBe('Manuel · Zincir Sağ');
+    expect(optionsSummary(manual)).toBe('Zincir Sağ');
     const motor = { ...stor, options: { ...stor.options, drive: { kind: 'motor' as const, power: null, side: 'left' as const } } };
     expect(optionsSummary(motor)).toBe('Motor · Sol');
     expect(optionsSummary({ ...createMechanical('zebra'), chainSide: 'left' } as MechanicalLayer)).toBe('Zincir Sol');
@@ -375,8 +380,8 @@ describe('Revize AD: jumbo kasa', () => {
     expect(optionsSummary({ ...stor, options: { ...stor.options, jumboFrame: false } })).toBe('Motor · Şarjlı · Sol · 2 Çıta · Lazer Kesim');
     expect(optionsSummary({ ...stor, options: { ...stor.options, jumboFrame: null } })).toBe('Motor · Şarjlı · Sol · 2 Çıta · Lazer Kesim');
     const zebra = { ...createMechanical('zebra'), options: { drive: { kind: 'manual' as const, power: null, side: null }, jumboFrame: true } } as MechanicalLayer;
-    expect(optionsSummary(zebra)).toBe('Manuel · Jumbo Kasa');
-    expect(optionsSummary({ ...zebra, options: { drive: { kind: 'manual' as const, power: null, side: null }, jumboFrame: false } } as MechanicalLayer)).toBe('Manuel');
+    expect(optionsSummary(zebra)).toBe('Jumbo Kasa');
+    expect(optionsSummary({ ...zebra, options: { drive: { kind: 'manual' as const, power: null, side: null }, jumboFrame: false } } as MechanicalLayer)).toBeNull();
     const dikey = createMechanical('dikey_stor') as MechanicalLayer;
     expect(optionsSummary(dikey)).toBeNull();
   });
@@ -386,5 +391,29 @@ describe('Revize AD: jumbo kasa', () => {
     const next = mergeOptions('stor', stor.options, { jumboFrame: true });
     expect(next.jumboFrame).toBe(true);
     expect(syncDriveAddon(stor, { ...stor, options: next }).addons).toEqual(stor.addons);
+  });
+});
+
+describe('Teslim Revize AH: var/yok seçenekler', () => {
+  it('eski manual kaydı korunur, metne yazılmaz, zincir yönü yazılır; zincir izni aynı', () => {
+    const old = parseProductOptions('stor', '{"drive":{"kind":"manual","power":null,"side":null},"jumboFrame":null,"slatCount":0,"laser":false}');
+    expect(old.drive.kind).toBe('manual');
+    const stor = { ...(createMechanical('stor') as StorLayer), options: old, chainSide: 'right' as const };
+    expect(optionsSummary(stor)).toBe('Zincir Sağ');
+    expect(driveAllowsChain(stor)).toBe(true);
+    expect(driveAllowsChain({ ...stor, options: { ...old, drive: { kind: null, power: null, side: null } } })).toBe(true);
+    expect(driveAllowsChain({ ...stor, options: { ...old, drive: { kind: 'motor', power: null, side: null } } })).toBe(false);
+    expect(driveChipChoices(stor)).not.toContain('manual');
+  });
+
+  it('zıgıl ve jumbo kasa null / false / true okunur; yalnız true özette', () => {
+    for (const [value, expected] of [[null, null], [false, false], [true, true]] as const) {
+      const text = JSON.stringify({ drive: { kind: null, power: null, side: null }, ribbon: false, ribbonColor: null, zigil: value });
+      expect(parseProductOptions('jaluzi', text).zigil).toBe(expected);
+    }
+    const jal = jaluzi({ zigil: true });
+    expect(optionsSummary(jal)).toBe('Zıgıl');
+    expect(optionsSummary(jaluzi({ zigil: false }))).toBeNull();
+    expect(optionsSummary(jaluzi({ zigil: null }))).toBeNull();
   });
 });

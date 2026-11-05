@@ -6,7 +6,7 @@ import { AppText } from '../../../components/ui/AppText';
 import { layerHasEnteredData, pliseLowerRemovedBy } from '../../../domain/layerOptions';
 import { PAIR_PART_LABELS } from '../../../domain/product';
 import {
-  driveChoices,
+  driveChipChoices,
   driveSideTitle,
   needsPower,
   needsSide,
@@ -86,12 +86,6 @@ const PANE_CHOICES: { value: 'full' | PlisePane; label: string }[] = [
 
 type ChainSetter = (side: CurtainSide | null) => void;
 
-/** Evet / Hayır çipleri (zıgıl, jumbo kasa): seçili çipe yeniden dokunmak `null` verir. */
-const YES_NO_CHOICES: { value: boolean; label: string }[] = [
-  { value: true, label: 'Evet' },
-  { value: false, label: 'Hayır' },
-];
-
 function JaluziRows({ layer, patch, onChainSide }: { layer: JaluziLayer; patch: Patcher; onChainSide: ChainSetter }) {
   const { ribbon, ribbonColor, zigil } = layer.options;
   return (
@@ -99,12 +93,7 @@ function JaluziRows({ layer, patch, onChainSide }: { layer: JaluziLayer; patch: 
       <DriveRows layer={layer} patch={patch} onChainSide={onChainSide} />
       <SwitchRow label="Kurdele" on={ribbon} onToggle={() => patch({ ribbon: !ribbon })} />
       {ribbon && <ColorPickRow title="Kurdele Rengi" value={ribbonColor} onChange={(hex) => patch({ ribbonColor: hex })} />}
-      <ChipSection
-        title="Zıgıl"
-        choices={YES_NO_CHOICES}
-        selected={zigil}
-        onSelect={(value: boolean | null) => patch({ zigil: value })}
-      />
+      <SwitchRow label="Zıgıl" on={zigil === true} onToggle={() => patch({ zigil: zigil === true ? null : true })} />
     </View>
   );
 }
@@ -142,7 +131,7 @@ function ZebraRows({ layer, patch, onChainSide }: { layer: ZebraLayer; patch: Pa
 }
 
 function JumboFrameSection({ value, patch }: { value: boolean | null; patch: Patcher }) {
-  return <ChipSection title="Jumbo Kasa" choices={YES_NO_CHOICES} selected={value} onSelect={(next: boolean | null) => patch({ jumboFrame: next })} />;
+  return <SwitchRow label="Jumbo Kasa" on={value === true} onToggle={() => patch({ jumboFrame: value === true ? null : true })} />;
 }
 
 function DikeyStorRows({ layer, patch, onChainSide }: { layer: DikeyStorLayer; patch: Patcher; onChainSide: ChainSetter }) {
@@ -161,10 +150,10 @@ function DikeyStorRows({ layer, patch, onChainSide }: { layer: DikeyStorLayer; p
   );
 }
 
-/** Çalışma şekli → yön: üst seçim yapılınca alt satır belirir (kural `driveChoices` / `needsSide`); motor seçiliyken "Motor Tipi" (Revize U1) çalışma şeklinin altında, yönden önce çıkar. */
+/** Çalışma şekli → yön: üst seçim yapılınca alt satır belirir (kural `driveChipChoices` / `needsSide`); "Manuel" çip değil, hiçbiri seçili değilse manuel (Teslim Revize AH); motor seçiliyken "Motor Tipi" (Revize U1) çalışma şeklinin altında, yönden önce çıkar. */
 function DriveRows({ layer, patch, onChainSide }: { layer: JaluziLayer | StorLayer | ZebraLayer | DikeyStorLayer | TulStorLayer; patch: Patcher; onChainSide: (side: CurtainSide | null) => void }) {
   const drive: DriveOptions = layer.options.drive;
-  const choices = driveChoices(layer);
+  const choices = driveChipChoices(layer);
   const setDrive = (next: Partial<DriveOptions>) => patch({ drive: next });
   // Yön satırı (Revize T2): manuel/seçilmemiş "Zincir Yönü" `chain_side`a, redüktör/motor `drive.side`a yazar.
   const chainMode = !needsSide(drive.kind);

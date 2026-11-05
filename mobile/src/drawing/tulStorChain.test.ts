@@ -65,7 +65,7 @@ describe('AE: seçenek', () => {
 
   it('stor bölmesi çalışma şeklini okumaz; özet yalnız başlangıç bölmesinde', () => {
     const [tul, stor] = pair({ drive: { kind: 'manual', power: null, side: null } }, 'left');
-    expect(optionsSummary(tul)).toBe('Manuel · Zincir Sol');
+    expect(optionsSummary(tul)).toBe('Zincir Sol');
     expect(optionsSummary(stor)).toBeNull();
     expect(layerDrive(stor)).toBeNull();
     const [motorTul] = pair(motorRight, null);

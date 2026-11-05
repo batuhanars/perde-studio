@@ -331,6 +331,14 @@ export function driveChoices(layer: { type: ProductType; options?: unknown }): r
   }
 }
 
+/**
+ * Çalışma şekli ÇİPLERİ (Teslim Revize AH): "Manuel" çip değil, var/yok mantığı: hiçbiri seçili değilse manueldir.
+ * `driveChoices` geçerli değerler (eski `manual` kaydı geçerli kalır), bu liste yalnız arayüzde gösterilenler.
+ */
+export function driveChipChoices(layer: { type: ProductType; options?: unknown }): readonly DriveKind[] {
+  return driveChoices(layer).filter((kind) => kind !== 'manual');
+}
+
 function normalizeDrive(drive: DriveOptions, choices: readonly DriveKind[]): DriveOptions {
   const kind = drive.kind !== null && choices.includes(drive.kind) ? drive.kind : null;
   return {
@@ -469,10 +477,10 @@ export function sameOptions(type: OptionedType, a: ProductOptions, b: ProductOpt
   );
 }
 
-/** `chainSide`: zincir yönü (Revize T2); verilirse çalışma şeklinden hemen sonra "Zincir Sağ" yazılır (yalnız zincir anlamlıysa). */
+/** `chainSide`: zincir yönü (Revize T2); verilirse "Zincir Sağ" yazılır (yalnız zincir anlamlıysa). "Manuel" metne yazılmaz (Teslim Revize AH): eski kayıtta da. */
 function driveParts(drive: DriveOptions, chainSide: CurtainSide | null = null): string[] {
   const parts: string[] = [];
-  if (drive.kind !== null) parts.push(OPTION_LABELS.drive[drive.kind]);
+  if (drive.kind !== null && drive.kind !== 'manual') parts.push(OPTION_LABELS.drive[drive.kind]);
   if (chainSide !== null && (drive.kind === null || drive.kind === 'manual')) parts.push(`Zincir ${OPTION_LABELS.side[chainSide]}`);
   if (drive.power !== null) parts.push(OPTION_LABELS.power[drive.power]);
   if (drive.side !== null) parts.push(OPTION_LABELS.side[drive.side]);
