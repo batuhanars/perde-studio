@@ -1,5 +1,5 @@
 import { OUTLINE_STROKE } from '../theme/windowWidth';
-import { type BodyRect, fonOutline, type LayerPlacement, type Point, type QuadPiece } from './productLayerGeometry';
+import { type BodyRect, type FonOutline, fonOutline, type LayerPlacement, type Point, type QuadPiece, tulGatherOutlines } from './productLayerGeometry';
 
 /**
  * Katman desenleri, zincir ve "dahil değil" sabitleri + saf koordinat
@@ -37,8 +37,10 @@ export function panelLineSpacing(type: LayerPlacement['type']): number | null {
  * Tül kanatlarını ayıran kenar çizgisi (C4-b): ikinci ve sonraki kanatların sol
  * kenarında, tam yükseklikte. Tek tülde ve ilk kanatta yok.
  */
-export function wingDivider(placement: Pick<LayerPlacement, 'wing' | 'x' | 'y' | 'height'>): VerticalLine | null {
+export function wingDivider(placement: Pick<LayerPlacement, 'wing' | 'x' | 'y' | 'height' | 'options'>): VerticalLine | null {
   if (placement.wing === undefined || placement.wing.index === 0) return null;
+  // Toplamalı kanatta boşlukta çizgi kalmasın (Revize AC).
+  if (typeof (placement.options as { gather?: unknown } | null | undefined)?.gather === 'string') return null;
   return { x: placement.x, y1: placement.y, y2: placement.y + placement.height };
 }
 
@@ -97,9 +99,12 @@ export function fonFoldLines(placement: {
   side?: LayerPlacement['side'];
   options?: LayerPlacement['options'];
 }): FonFold[] {
-  const outline = fonOutline(placement);
+  return outlineFoldLines(fonOutline(placement), Math.max(FON_FOLD_MIN_COUNT, Math.floor(placement.width / FON_FOLD_SPACING_DP)));
+}
+
+/** `count` kıvrım çizgisi: dış kenar ile iç kenar arasında `t = i / (count + 1)` doğrusal karışım (fon ve toplamalı tül ortak). */
+function outlineFoldLines(outline: FonOutline, count: number): FonFold[] {
   const outerX = outline.topOuter.x;
-  const count = Math.max(FON_FOLD_MIN_COUNT, Math.floor(placement.width / FON_FOLD_SPACING_DP));
   return Array.from({ length: count }, (_, index) => {
     const t = (index + 1) / (count + 1);
     return outline.inner.map((piece): QuadCurve => ({
@@ -108,6 +113,26 @@ export function fonFoldLines(placement: {
       to: mix({ x: outerX, y: piece.to.y }, piece.to, t),
     }));
   });
+}
+
+/** Toplamalı tülün bir parçası: yol ve kıvrım çizgileri (Skia ve SVG ortak). */
+export interface TulGatherPart {
+  outline: FonOutline;
+  folds: FonFold[];
+}
+
+/**
+ * Toplamalı tülün parçaları (Revize AC), `tulGatherOutlines` yollarıyla; kıvrım sayısı parça üst genişliğinin
+ * `TUL_LINE_SPACING_DP` aralığına bölümü, en az `FON_FOLD_MIN_COUNT`. Toplama yoksa boş dizi.
+ */
+export function tulGatherParts(placement: Parameters<typeof tulGatherOutlines>[0]): TulGatherPart[] {
+  return tulGatherOutlines(placement).map((outline) => ({
+    outline,
+    folds: outlineFoldLines(
+      outline,
+      Math.max(FON_FOLD_MIN_COUNT, Math.floor(Math.abs(outline.topInner.x - outline.topOuter.x) / TUL_LINE_SPACING_DP))
+    ),
+  }));
 }
 
 export interface ChainShape {

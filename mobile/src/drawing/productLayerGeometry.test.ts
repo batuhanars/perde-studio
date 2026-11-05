@@ -15,6 +15,9 @@ import {
   fonPanelWidthRatio,
   GATHER_HEIGHT_RATIO,
   fonSpanAtY,
+  TUL_TIED_BOTTOM_RATIO,
+  TUL_TIED_WAIST_RATIO,
+  tulGatherOutlines,
   LABEL_TOP_OFFSET,
   LABEL_HEIGHT_DP,
   labelFits,
@@ -1043,5 +1046,83 @@ describe('Revize AB: üst / alt cam plise yerleşimi', () => {
     const tul = byId(result, 'tul');
     const lower = byId(result, 'l');
     expect(tul.labelTop).toBeGreaterThanOrEqual(lower.y + lower.height - 1e-9);
+  });
+});
+
+describe('tulGatherOutlines (Revize AC)', () => {
+  const panel = { x: 10, y: 20, width: 200, height: 100 };
+  const outlines = (gather: 'left' | 'right' | 'both' | null, rect = panel) => tulGatherOutlines({ ...rect, options: { gather } });
+  const waistY = panel.y + panel.height * GATHER_HEIGHT_RATIO;
+  const allPoints = (outline: ReturnType<typeof fonOutline>) => [
+    outline.topOuter,
+    outline.topInner,
+    outline.bottomInner,
+    outline.bottomOuter,
+    ...outline.inner.flatMap((piece) => [piece.from, piece.control, piece.to]),
+  ];
+
+  it('toplama yok: boş dizi', () => {
+    expect(outlines(null)).toEqual([]);
+    expect(tulGatherOutlines({ ...panel })).toEqual([]);
+  });
+
+  it('sol: tek parça; üst kenar panelin tamamı, dış kenar solda; bağ %30, alt %42', () => {
+    const [o, ...rest] = outlines('left');
+    expect(rest).toHaveLength(0);
+    expect([o.topOuter.x, o.topInner.x]).toEqual([10, 210]);
+    expect(fonSpanAtY(o, waistY).width).toBeCloseTo(200 * TUL_TIED_WAIST_RATIO, 4);
+    expect(o.bottomInner.x - o.bottomOuter.x).toBeCloseTo(200 * TUL_TIED_BOTTOM_RATIO, 6);
+    expect(o.inner).toHaveLength(2);
+  });
+
+  it('sağ: sol parçanın panel ortasına göre aynası', () => {
+    const [l] = outlines('left');
+    const [r] = outlines('right');
+    const mirror = (x: number) => 2 * 10 + 200 - x;
+    expect(r.topOuter.x).toBeCloseTo(mirror(l.topOuter.x), 6);
+    expect(r.topInner.x).toBeCloseTo(mirror(l.topInner.x), 6);
+    expect(r.bottomInner.x).toBeCloseTo(mirror(l.bottomInner.x), 6);
+    expect(r.inner[0].to.x).toBeCloseTo(mirror(l.inner[0].to.x), 6);
+    expect(r.inner[0].to.y).toBeCloseTo(l.inner[0].to.y, 6);
+  });
+
+  it('ikisi: iki parça; üstte ortada birleşir, sağ parça sol parçanın aynası, genişlikler panele göre aynı', () => {
+    const [l, r] = outlines('both');
+    expect(l.topInner.x).toBeCloseTo(110, 6);
+    expect(r.topInner.x).toBeCloseTo(110, 6);
+    expect([l.topOuter.x, r.topOuter.x]).toEqual([10, 210]);
+    for (const o of [l, r]) {
+      expect(fonSpanAtY(o, waistY).width).toBeCloseTo(200 * TUL_TIED_WAIST_RATIO, 4);
+      expect(Math.abs(o.bottomInner.x - o.bottomOuter.x)).toBeCloseTo(200 * TUL_TIED_BOTTOM_RATIO, 6);
+    }
+    expect(r.bottomInner.x).toBeCloseTo(2 * 10 + 200 - l.bottomInner.x, 6);
+  });
+
+  it('bütün noktalar panelin içinde (üç değer, kanatlı dilim dahil)', () => {
+    for (const rect of [panel, { x: 100, y: 0, width: 80, height: 50 }]) {
+      for (const gather of ['left', 'right', 'both'] as const) {
+        for (const o of outlines(gather, rect)) {
+          for (const p of allPoints(o)) {
+            expect(p.x).toBeGreaterThanOrEqual(rect.x - 1e-6);
+            expect(p.x).toBeLessThanOrEqual(rect.x + rect.width + 1e-6);
+            expect(p.y).toBeGreaterThanOrEqual(rect.y - 1e-6);
+            expect(p.y).toBeLessThanOrEqual(rect.y + rect.height + 1e-6);
+          }
+        }
+      }
+    }
+  });
+
+  it('kanatlı tülde genişlikler kanat dilimine göre', () => {
+    const wing = { x: 300, y: 0, width: 120, height: 100 };
+    const [o] = outlines('left', wing);
+    expect(fonSpanAtY(o, 62).width).toBeCloseTo(120 * TUL_TIED_WAIST_RATIO, 4);
+    expect(o.bottomInner.x - o.bottomOuter.x).toBeCloseTo(120 * TUL_TIED_BOTTOM_RATIO, 6);
+  });
+
+  it('fon aynı ortak yardımcıdan: bağlı fonun yolu eski oranlarla (0,34 / 0,72) çıkar', () => {
+    const o = fonOutline({ x: 0, y: 0, width: 100, height: 100, side: 'left', options: { color: null, gather: true, border: null, fringe: null, pompom: null } });
+    expect(o.bottomInner.x).toBeCloseTo(100 * FON_TIED_BOTTOM_RATIO, 6);
+    expect(o.inner[0].to.x).toBeCloseTo(100 * FON_TIED_WAIST_RATIO, 6);
   });
 });

@@ -136,9 +136,13 @@ export const FON_TIED_WAIST_RATIO = 0.34;
 /** Bağlı fonda alt kenardaki genişliğin fon üst genişliğine oranı (Revize AA, PM değeri: bağdan sonra genişler). */
 export const FON_TIED_BOTTOM_RATIO = 0.72;
 /** Üst iç eğrinin kontrol noktası, üst iç köşenin dikey altında: fon yüksekliğinin bu oranında (kenar önce dik iner). */
-const FON_TIED_UPPER_CONTROL_RATIO = 0.35;
+export const FON_TIED_UPPER_CONTROL_RATIO = 0.35;
 /** Alt iç eğrinin kontrol noktası, bağ noktasının dikey altında: fon yüksekliğinin bu oranında. */
-const FON_TIED_LOWER_CONTROL_RATIO = 0.8;
+export const FON_TIED_LOWER_CONTROL_RATIO = 0.8;
+/** Toplamalı tülde bağ hizasındaki genişlik, tül paneli genişliğinin oranı (Revize AC, PM değeri: örnek çizim). */
+export const TUL_TIED_WAIST_RATIO = 0.3;
+/** Toplamalı tülde alt kenardaki genişlik, tül paneli genişliğinin oranı (Revize AC). */
+export const TUL_TIED_BOTTOM_RATIO = 0.42;
 
 export interface Point {
   x: number;
@@ -168,6 +172,40 @@ export interface FonOutline {
   inner: QuadPiece[];
 }
 
+/** Bağlı şeklin ölçüleri (dp): bağ hizasındaki ve alttaki iç kenar uzaklığı, dış kenardan. `null` = düz iniş. */
+export interface TiedSize {
+  waist: number;
+  bottom: number;
+}
+
+/**
+ * Fon ve toplamalı tülün ortak yol kurucusu (Revize AC): `rect` içinde dış kenar `side` tarafında düz iner; iç kenar
+ * `tied` yoksa düz, varsa üstten bağa daralıp bağdan alta genişleyen iki parçadır. Sağ taraf sol tarafın aynasıdır.
+ */
+export function tiedOutline(
+  rect: { x: number; y: number; width: number; height: number },
+  side: CurtainSide,
+  tied: TiedSize | null
+): FonOutline {
+  const { x, y, width, height } = rect;
+  // Sol için hesapla, sağda x'i dikdörtgenin ortasına göre aynala.
+  const mirror = (px: number, py: number): Point => ({ x: side === 'right' ? 2 * x + width - px : px, y: py });
+  const topInner = mirror(x + width, y);
+  const bottomInner = mirror(tied ? x + tied.bottom : x + width, y + height);
+  let inner: QuadPiece[];
+  if (tied) {
+    const waist = mirror(x + tied.waist, y + height * GATHER_HEIGHT_RATIO);
+    inner = [
+      { from: topInner, control: mirror(x + width, y + height * FON_TIED_UPPER_CONTROL_RATIO), to: waist },
+      { from: waist, control: mirror(x + tied.waist, y + height * FON_TIED_LOWER_CONTROL_RATIO), to: bottomInner },
+    ];
+  } else {
+    // Düz iniş: kontrol noktası uç noktaların ortasında (doğru parçası).
+    inner = [{ from: topInner, control: mirror(x + width, y + height / 2), to: bottomInner }];
+  }
+  return { topOuter: mirror(x, y), topInner, bottomInner, bottomOuter: mirror(x, y + height), inner };
+}
+
 export function fonOutline(placement: {
   x: number;
   y: number;
@@ -176,24 +214,34 @@ export function fonOutline(placement: {
   side?: CurtainSide;
   options?: ProductOptions | null;
 }): FonOutline {
-  const { x, y, width, height } = placement;
   const tied = (placement.options as { gather?: boolean } | null | undefined)?.gather === true;
-  // Sol fon için hesapla, sağ fonda x'i panelin ortasına göre aynala.
-  const mirror = (px: number, py: number): Point => ({ x: placement.side === 'right' ? 2 * x + width - px : px, y: py });
-  const topInner = mirror(x + width, y);
-  const bottomInner = mirror(tied ? x + width * FON_TIED_BOTTOM_RATIO : x + width, y + height);
-  let inner: QuadPiece[];
-  if (tied) {
-    const waist = mirror(x + width * FON_TIED_WAIST_RATIO, y + height * GATHER_HEIGHT_RATIO);
-    inner = [
-      { from: topInner, control: mirror(x + width, y + height * FON_TIED_UPPER_CONTROL_RATIO), to: waist },
-      { from: waist, control: mirror(x + width * FON_TIED_WAIST_RATIO, y + height * FON_TIED_LOWER_CONTROL_RATIO), to: bottomInner },
-    ];
-  } else {
-    // Düz iniş: kontrol noktası uç noktaların ortasında (doğru parçası).
-    inner = [{ from: topInner, control: mirror(x + width, y + height / 2), to: bottomInner }];
-  }
-  return { topOuter: mirror(x, y), topInner, bottomInner, bottomOuter: mirror(x, y + height), inner };
+  return tiedOutline(
+    placement,
+    placement.side === 'right' ? 'right' : 'left',
+    tied ? { waist: placement.width * FON_TIED_WAIST_RATIO, bottom: placement.width * FON_TIED_BOTTOM_RATIO } : null
+  );
+}
+
+/**
+ * Toplamalı tülün parça yolları (Revize AC): `left` tek parça (panelin tamamı, dış kenar solda), `right` onun aynası,
+ * `both` iki parça (sol yarı + sağ yarının aynası, üstte ortada birleşir). Bağ ve alt genişlik panel genişliğinin
+ * oranıdır, her parçada aynı. Toplama yoksa boş dizi. `placement` kanatlıysa kendi dilimidir.
+ */
+export function tulGatherOutlines(placement: {
+  x: number;
+  y: number;
+  width: number;
+  height: number;
+  options?: ProductOptions | null;
+}): FonOutline[] {
+  const gather = (placement.options as { gather?: unknown } | null | undefined)?.gather;
+  if (gather !== 'left' && gather !== 'right' && gather !== 'both') return [];
+  const { x, y, width, height } = placement;
+  const tied: TiedSize = { waist: width * TUL_TIED_WAIST_RATIO, bottom: width * TUL_TIED_BOTTOM_RATIO };
+  if (gather === 'left') return [tiedOutline(placement, 'left', tied)];
+  if (gather === 'right') return [tiedOutline(placement, 'right', tied)];
+  const half = width / 2;
+  return [tiedOutline({ x, y, width: half, height }, 'left', tied), tiedOutline({ x: x + half, y, width: half, height }, 'right', tied)];
 }
 
 /**

@@ -7,6 +7,7 @@ import {
   type Point,
   rustikCenters,
   rustikLine,
+  tulGatherOutlines,
 } from './productLayerGeometry';
 
 /** Rustik çizgisinin her iki yanındaki dokunma payı (dp): çizgi ince, parmak 44dp (Teslim J7). */
@@ -45,6 +46,17 @@ function hits(placement: LayerPlacement, point: Point): boolean {
     if (point.y < placement.y || point.y > placement.y + placement.height) return false;
     const span = fonSpanAtY(fonOutline(placement), point.y);
     return point.x >= span.left && point.x <= span.left + span.width;
+  }
+  if (placement.type === 'tul') {
+    // Toplamalı tül yalnız parçaların üstünde isabet verir, ortadaki boşluk seçmez (Revize AC).
+    const parts = tulGatherOutlines(placement);
+    if (parts.length > 0) {
+      if (point.y < placement.y || point.y > placement.y + placement.height) return false;
+      return parts.some((outline) => {
+        const span = fonSpanAtY(outline, point.y);
+        return point.x >= span.left && point.x <= span.left + span.width;
+      });
+    }
   }
   // Tül (kanatlıysa kendi dilimi, `x`/`width` zaten dilim), güneşlik ve mekanik kutular dikdörtgendir.
   return inRect(placement, point);

@@ -1,6 +1,6 @@
 import type { DikeyStorOptions, DriveOptions, FonOptions, JaluziOptions, PliseOptions, StorOptions, TulOptions } from '../domain/productOptions';
 import { BOX_STROKE_DP, EDGE_STROKE_DP, TUL_LINE_SPACING_DP, verticalPatternLines } from './patternGeometry';
-import { type BodyRect, fonEdge, fonOutline, fonSpanAtY, GATHER_HEIGHT_RATIO, type LayerPlacement, type Point } from './productLayerGeometry';
+import { type BodyRect, fonEdge, fonOutline, fonSpanAtY, GATHER_HEIGHT_RATIO, type LayerPlacement, type Point, tulGatherOutlines } from './productLayerGeometry';
 
 export { GATHER_HEIGHT_RATIO };
 
@@ -315,10 +315,9 @@ export const POMPOM_RADIUS_DP = 2.5;
 /** Bordür: kenardan içe 5 dp kaydırılmış, 5 dp kalın polyline. */
 export const BORDER_OFFSET_DP = 5;
 export const BORDER_WIDTH_DP = 5;
-/** Toplama: yüksekliğin %62'sinde (`GATHER_HEIGHT_RATIO`, geometri dosyasında) elips, `ry` 4 dp, 2 dp çizgi. Tülde panelin kenarından ve `rx` genişliğin %10'u. */
+/** Toplama: yüksekliğin %62'sinde (`GATHER_HEIGHT_RATIO`, geometri dosyasında) elips, `ry` 4 dp, 2 dp çizgi. Tülde her parçanın bağ hizasında, rx = bağ genişliğinin yarısı. */
 export const GATHER_RY_DP = 4;
 export const GATHER_STROKE_DP = 2;
-export const TUL_GATHER_WIDTH_RATIO = 0.1;
 /** Kenar nokta sayısı (eğri kenar için ince örnekleme). */
 const FON_EDGE_STEPS = 48;
 /** Dış yönü gövdenin dışına çıkan kenar için pay (dp). */
@@ -413,16 +412,13 @@ function fonDetails(placement: LayerPlacement, body: BodyRect): DrawOp[] {
   return ops;
 }
 
+/** Toplamalı tülün bağ elipsleri: her parçanın bağ hizasında, dış kenardan bağ genişliği kadar (Revize AC). */
 function tulGather(placement: LayerPlacement): DrawOp[] {
-  const gather = (placement.options as TulOptions | undefined)?.gather ?? null;
-  if (gather === null) return [];
   const y = placement.y + placement.height * GATHER_HEIGHT_RATIO;
-  const rx = placement.width * TUL_GATHER_WIDTH_RATIO;
-  const ellipse = (cx: number): DrawOp => ({ op: 'ellipse', center: { x: cx, y }, rx, ry: GATHER_RY_DP, stroke: 'frame', strokeWidth: GATHER_STROKE_DP });
-  const ops: DrawOp[] = [];
-  if (gather === 'left' || gather === 'both') ops.push(ellipse(placement.x + rx));
-  if (gather === 'right' || gather === 'both') ops.push(ellipse(placement.x + placement.width - rx));
-  return ops;
+  return tulGatherOutlines(placement).map((outline): DrawOp => {
+    const span = fonSpanAtY(outline, y);
+    return { op: 'ellipse', center: { x: span.left + span.width / 2, y }, rx: span.width / 2, ry: GATHER_RY_DP, stroke: 'frame', strokeWidth: GATHER_STROKE_DP };
+  });
 }
 
 /**

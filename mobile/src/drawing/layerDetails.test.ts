@@ -522,14 +522,19 @@ describe('M5: fon kenarı, rengi, süsler, toplama', () => {
     expect(ellipse).toEqual({ op: 'ellipse', center: { x: span.left + span.width / 2, y: 124 }, rx: span.width / 2, ry: 4, stroke: 'frame', strokeWidth: 2 });
   });
 
-  it('toplama (tül): sol / sağ / ikisi; %62 yükseklikte, kenardan %10 içeride, rx %10, ry 4; kanatta kendi kenarında', () => {
+  it('toplama (tül): sol / sağ / ikisi; %62 yükseklikte, bağ genişliği panelin %30u (rx %15), ry 4; kanatta kendi diliminde', () => {
     const tul = (gather: TulGather | null, rect = { x: 0, y: 0, width: 400, height: 200 }) => box('tul', { shape: 'panel', options: { gather } }, rect);
+    const ellipses = (ops: DrawOp[]) => ops.filter((op): op is Extract<DrawOp, { op: 'ellipse' }> => op.op === 'ellipse');
     expect(layerDetailOps(tul(null), BODY)).toEqual([]);
-    expect(layerDetailOps(tul('left'), BODY)).toEqual([{ op: 'ellipse', center: { x: 40, y: 124 }, rx: 40, ry: 4, stroke: 'frame', strokeWidth: 2 }]);
-    expect(layerDetailOps(tul('right'), BODY)).toEqual([{ op: 'ellipse', center: { x: 360, y: 124 }, rx: 40, ry: 4, stroke: 'frame', strokeWidth: 2 }]);
-    expect(layerDetailOps(tul('both'), BODY)).toHaveLength(2);
-    // Kanat: ikinci kanat x 200..400 → kendi sol kenarı 200.
-    expect(layerDetailOps(tul('left', { x: 200, y: 0, width: 200, height: 200 }), BODY)[0]).toMatchObject({ center: { x: 220, y: 124 }, rx: 20 });
+    const [left] = ellipses(layerDetailOps(tul('left'), BODY));
+    expect([left.center.x, left.center.y, left.rx, left.ry, left.stroke, left.strokeWidth]).toEqual([expect.closeTo(60, 6), 124, expect.closeTo(60, 6), 4, 'frame', 2]);
+    const [right] = ellipses(layerDetailOps(tul('right'), BODY));
+    expect([right.center.x, right.rx]).toEqual([expect.closeTo(340, 6), expect.closeTo(60, 6)]);
+    // İkisi: her yarıda bir elips, dış kenardan bağ genişliği (120) kadar.
+    const both = ellipses(layerDetailOps(tul('both'), BODY));
+    expect(both.map((op) => [op.center.x, op.rx])).toEqual([[expect.closeTo(60, 6), expect.closeTo(60, 6)], [expect.closeTo(340, 6), expect.closeTo(60, 6)]]);
+    // Kanat: ikinci kanat x 200..400, genişlik 200 → bağ 60, rx 30, dış kenar solda 200.
+    expect(ellipses(layerDetailOps(tul('left', { x: 200, y: 0, width: 200, height: 200 }), BODY))[0]).toMatchObject({ center: { x: expect.closeTo(230, 6) }, rx: expect.closeTo(30, 6) });
   });
 });
 

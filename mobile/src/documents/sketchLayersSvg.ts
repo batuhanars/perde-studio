@@ -12,16 +12,19 @@ import {
   EXCLUDED_DASH_DP,
   EXCLUDED_GAP_DP,
   EXCLUDED_OPACITY,
+  type FonFold,
   fonFoldLines,
   jaluziLines,
   panelLineSpacing,
   pliseStripeLines,
   RUSTIK_RADIUS_DP,
+  tulGatherParts,
   verticalPatternLines,
   wingDivider,
 } from '../drawing/patternGeometry';
 import {
   CANVAS_LABEL_SEPARATOR,
+  type FonOutline,
   fonOutline,
   LABEL_HEIGHT_DP,
   LABEL_TOP_OFFSET,
@@ -72,6 +75,20 @@ function layerGroup(placement: LayerPlacement, inner: string): string {
   return `<g data-layer="${placement.type}"${dim}>${inner}</g>`;
 }
 
+type Axis = (value: number) => number;
+
+/** Fon ve toplamalı tül yolunun SVG `d` metni (ortak). */
+function outlineSvgPath(o: FonOutline, X: Axis, Y: Axis): string {
+  const P = (p: { x: number; y: number }) => `${X(p.x)} ${Y(p.y)}`;
+  return `M${P(o.topOuter)}L${P(o.topInner)}${o.inner.map((piece) => `Q${P(piece.control)} ${P(piece.to)}`).join('')}L${P(o.bottomOuter)}Z`;
+}
+
+/** Kıvrım çizgilerinin SVG `d` metni (ortak). */
+function foldsSvgPath(folds: readonly FonFold[], X: Axis, Y: Axis): string {
+  const P = (p: { x: number; y: number }) => `${X(p.x)} ${Y(p.y)}`;
+  return folds.map((fold) => `M${P(fold[0].from)}${fold.map((piece) => `Q${P(piece.control)} ${P(piece.to)}`).join('')}`).join('');
+}
+
 export function layerShapeSvg(placement: LayerPlacement, frame: LayerSvgFrame): string {
   const { originX, originY, scale: s } = frame;
   const X = (x: number) => r(originX + x * s);
@@ -112,6 +129,21 @@ export function layerShapeSvg(placement: LayerPlacement, frame: LayerSvgFrame): 
   }
 
   if (placement.type === 'tul') {
+    const gatherParts = tulGatherParts(placement);
+    if (gatherParts.length > 0) {
+      // Toplamalı tül (Revize AC): her parça için yol dolgusu, kıvrımlar, kenar; kanat ayracı yok.
+      const parts = gatherParts
+        .map((part) => {
+          const d = outlineSvgPath(part.outline, X, Y);
+          return (
+            `<path d="${d}" fill="${DOC_COLORS.plainFill}"/>` +
+            `<path d="${foldsSvgPath(part.folds, X, Y)}" fill="none" stroke="${DOC_COLORS.tulLine}" stroke-width="${L(edge)}"/>` +
+            `<path d="${d}" fill="none" stroke="${DOC_COLORS.panelEdge}" stroke-width="${L(edge)}"${dash}/>`
+          );
+        })
+        .join('');
+      return layerGroup(placement, `<g opacity="${CURTAIN_OPACITY}">${parts}</g>${details}`);
+    }
     const spacing = panelLineSpacing(placement.type);
     const lines = spacing === null ? [] : verticalPatternLines(placement, spacing);
     const color = DOC_COLORS.tulLine;
@@ -129,12 +161,8 @@ export function layerShapeSvg(placement: LayerPlacement, frame: LayerSvgFrame): 
   }
 
   if (placement.type === 'fon') {
-    const o = fonOutline(placement);
-    const P = (p: { x: number; y: number }) => `${X(p.x)} ${Y(p.y)}`;
-    const outline = `M${P(o.topOuter)}L${P(o.topInner)}${o.inner.map((piece) => `Q${P(piece.control)} ${P(piece.to)}`).join('')}L${P(o.bottomOuter)}Z`;
-    const folds = fonFoldLines(placement)
-      .map((fold) => `M${P(fold[0].from)}${fold.map((piece) => `Q${P(piece.control)} ${P(piece.to)}`).join('')}`)
-      .join('');
+    const outline = outlineSvgPath(fonOutline(placement), X, Y);
+    const folds = foldsSvgPath(fonFoldLines(placement), X, Y);
     // Orta ve kaydırılmış fon gövdeyi aşabilir (M6/4): aşan kısım kırpılır.
     const fonClipId = `clip-fon-${placement.id}`;
     const clip = `<clipPath id="${fonClipId}"><rect x="${X(frame.body.left)}" y="${Y(frame.body.top)}" width="${L(frame.body.right - frame.body.left)}" height="${L(frame.body.bottom - frame.body.top)}"/></clipPath>`;

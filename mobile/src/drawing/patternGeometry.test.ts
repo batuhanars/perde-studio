@@ -6,6 +6,7 @@ import {
   layerDrawList,
   panelLineSpacing,
   TUL_LINE_SPACING_DP,
+  tulGatherParts,
   verticalPatternLines,
   wingDivider,
 } from './patternGeometry';
@@ -205,6 +206,12 @@ describe('tül kanatları, çizim sırası (Teslim C4)', () => {
     expect(wingDivider(place([tul('solo')])[0])).toBeNull();
   });
 
+  it('toplamalı kanatta ayraç çizilmez (Revize AC)', () => {
+    const [, b] = place([tul('t1'), tul('t2')]);
+    expect(wingDivider({ ...b, options: { gather: 'left' } })).toBeNull();
+    expect(wingDivider({ ...b, options: { gather: null } })).toEqual({ x: 200, y1: 0, y2: 300 });
+  });
+
   it('güneşlik tülden ÖNCE; tek tül tam genişlik', () => {
     const placements = place([tul('t'), guneslik('g')]);
     expect(placements.map((p) => p.id)).toEqual(['g', 't']);
@@ -228,5 +235,30 @@ describe('tül kanatları, çizim sırası (Teslim C4)', () => {
     const placements = place([rustik, fon, stor('s'), jaluzi('j'), tul('t'), guneslik('g')]);
     const list = layerDrawList(placements, body).map((item) => item.kind + ':' + item.placement.id);
     expect(list).toEqual(['shape:g', 'shape:t', 'shape:s', 'shape:j', 'shape:f', 'chain:s', 'chain:j', 'rustik:r']);
+  });
+});
+
+describe('tulGatherParts (Revize AC)', () => {
+  const rect = { x: 0, y: 0, width: 320, height: 200 };
+
+  it('parça başına kıvrım: üst genişlik / 16, en az 3; çizgiler panelin içinde', () => {
+    const [part] = tulGatherParts({ ...rect, options: { gather: 'left' } });
+    expect(part.folds).toHaveLength(Math.floor(320 / TUL_LINE_SPACING_DP));
+    const both = tulGatherParts({ ...rect, options: { gather: 'both' } });
+    expect(both).toHaveLength(2);
+    expect(both.every((p) => p.folds.length === Math.floor(160 / TUL_LINE_SPACING_DP))).toBe(true);
+    expect(tulGatherParts({ ...rect, width: 20, options: { gather: 'left' } })[0].folds).toHaveLength(3);
+    for (const fold of part.folds) {
+      for (const curve of fold) {
+        for (const p of [curve.from, curve.control, curve.to]) {
+          expect(p.x).toBeGreaterThanOrEqual(-1e-6);
+          expect(p.x).toBeLessThanOrEqual(320 + 1e-6);
+        }
+      }
+    }
+  });
+
+  it('toplama yoksa boş', () => {
+    expect(tulGatherParts({ ...rect, options: { gather: null } })).toEqual([]);
   });
 });

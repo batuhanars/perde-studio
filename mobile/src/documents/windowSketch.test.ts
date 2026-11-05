@@ -487,6 +487,18 @@ describe('PDF çizimi katman detayları (Teslim Revize M)', () => {
     ...extra,
   });
 
+  it('toplamalı tül: her parça yol dolgusu + kıvrım + kenar, dikdörtgen dolgu yok; toplamasız tül dikdörtgen kalır (Revize AC)', () => {
+    const tulGroup = (gather: 'left' | 'both' | null) =>
+      (sketchWith([detailLayer('tul', null, { options: { gather } })]).split('data-layer="tul"')[1] ?? '').split('</g></g>')[0];
+    const left = tulGroup('left');
+    expect(left).not.toContain('<rect');
+    expect((left.match(/Q/g) ?? []).length).toBeGreaterThan(2);
+    expect(left).toContain(DOC_COLORS.tulLine);
+    expect(left).toContain(DOC_COLORS.panelEdge);
+    expect(tulGroup('both').split(`fill="${DOC_COLORS.plainFill}"`)).toHaveLength(3);
+    expect(tulGroup(null)).toContain('<rect');
+  });
+
   it('stor: çıta, lazer ve motor tuvaldeki renklerle', () => {
     const svg = sketchWith([
       detailLayer('stor', 'b', { options: { drive: { kind: 'motor', power: null, side: 'left' }, slatCount: 3, laser: true } }),

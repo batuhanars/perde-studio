@@ -20,10 +20,13 @@ import {
   RUSTIK_RADIUS_DP,
   panelLineSpacing,
   pliseStripeLines,
+  type FonFold,
+  type TulGatherPart,
+  tulGatherParts,
   verticalPatternLines,
   wingDivider,
 } from '../../../drawing/patternGeometry';
-import { fonOutline, type BodyRect, type LayerPlacement, rustikCenters, rustikLine } from '../../../drawing/productLayerGeometry';
+import { type FonOutline, fonOutline, type BodyRect, type LayerPlacement, rustikCenters, rustikLine } from '../../../drawing/productLayerGeometry';
 import { DetailOps } from './DetailOps';
 
 /** Hat kalınlıkları ve desen sabitleri `drawing/patternGeometry.ts`te (PDF çizimiyle ortak). */
@@ -146,6 +149,8 @@ function TulShape({ placement, body }: { placement: LayerPlacement; body: BodyRe
   const spacing = panelLineSpacing(placement.type);
   const lines = spacing === null ? [] : verticalPatternLines(placement, spacing);
   const divider = wingDivider(placement);
+  const gatherParts = tulGatherParts(placement);
+  if (gatherParts.length > 0) return <GatheredTulShape placement={placement} body={body} parts={gatherParts} />;
   // Dolgu yarı saydam, çizgiler üstünde (kanatta kendi diliminde, kanat ayracı kenar çizgisi); dahil olmayanda tüm şekil ek opaklıkla ve kenarı kesikli.
   return (
     <Group opacity={placement.included ? 1 : EXCLUDED_OPACITY}>
@@ -182,6 +187,52 @@ function TulShape({ placement, body }: { placement: LayerPlacement; body: BodyRe
   );
 }
 
+/** Quadratic parçalardan Skia yolu (fon ve toplamalı tül ortak). */
+function outlinePath(outline: FonOutline) {
+  const path = Skia.Path.Make();
+  path.moveTo(outline.topOuter.x, outline.topOuter.y);
+  path.lineTo(outline.topInner.x, outline.topInner.y);
+  for (const piece of outline.inner) path.quadTo(piece.control.x, piece.control.y, piece.to.x, piece.to.y);
+  path.lineTo(outline.bottomOuter.x, outline.bottomOuter.y);
+  path.close();
+  return path;
+}
+
+function foldPathOf(fold: FonFold) {
+  const foldPath = Skia.Path.Make();
+  foldPath.moveTo(fold[0].from.x, fold[0].from.y);
+  for (const piece of fold) foldPath.quadTo(piece.control.x, piece.control.y, piece.to.x, piece.to.y);
+  return foldPath;
+}
+
+/**
+ * Toplamalı tül (Revize AC): her parça için yol dolgusu, kıvrımlar ve kenar; hepsi tül opaklığında. Dahil olmayanda
+ * kenar kesikli. Dikdörtgen dolgu ve kanat ayracı yok.
+ */
+function GatheredTulShape({ placement, body, parts }: { placement: LayerPlacement; body: BodyRect; parts: readonly TulGatherPart[] }) {
+  return (
+    <Group opacity={placement.included ? 1 : EXCLUDED_OPACITY}>
+      <Group opacity={CURTAIN_OPACITY}>
+        {parts.map((part, index) => {
+          const path = outlinePath(part.outline);
+          return (
+            <Group key={index}>
+              <Path path={path} color={SKIA_COLORS.plainFill} />
+              {part.folds.map((fold, foldIndex) => (
+                <Path key={foldIndex} path={foldPathOf(fold)} color={SKIA_COLORS.tulLine} style="stroke" strokeWidth={EDGE_STROKE} />
+              ))}
+              <Path path={path} color={SKIA_COLORS.panelEdge} style="stroke" strokeWidth={EDGE_STROKE}>
+                {excludedDash(placement.included)}
+              </Path>
+            </Group>
+          );
+        })}
+      </Group>
+      <DetailOps ops={layerDetailOps(placement, body)} />
+    </Group>
+  );
+}
+
 /** Güneşlik (C4-c): desensiz, OPAK düz kumaş, tülden önce (arkada) çizilir; dahil olmayanda ek opaklık + kesikli kenar. */
 function GuneslikShape({ placement }: { placement: LayerPlacement }) {
   return (
@@ -210,20 +261,8 @@ function GuneslikShape({ placement }: { placement: LayerPlacement }) {
  * şeritler panelin dikdörtgeninde üretilir, `Group clip` dışına taşanı keser.
  */
 function FonShape({ placement, body }: { placement: LayerPlacement; body: BodyRect }) {
-  const outline = fonOutline(placement);
-  const path = Skia.Path.Make();
-  path.moveTo(outline.topOuter.x, outline.topOuter.y);
-  path.lineTo(outline.topInner.x, outline.topInner.y);
-  for (const piece of outline.inner) path.quadTo(piece.control.x, piece.control.y, piece.to.x, piece.to.y);
-  path.lineTo(outline.bottomOuter.x, outline.bottomOuter.y);
-  path.close();
-
-  const folds = fonFoldLines(placement).map((fold) => {
-    const foldPath = Skia.Path.Make();
-    foldPath.moveTo(fold[0].from.x, fold[0].from.y);
-    for (const piece of fold) foldPath.quadTo(piece.control.x, piece.control.y, piece.to.x, piece.to.y);
-    return foldPath;
-  });
+  const path = outlinePath(fonOutline(placement));
+  const folds = fonFoldLines(placement).map(foldPathOf);
 
   // Dolgu + tarama + kenar tek grup, tek opaklık (§3i-E3/2); rustik noktaları dışarıda, tam opak.
   return (

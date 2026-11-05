@@ -112,3 +112,31 @@ describe('layersAtPoint (Teslim J7)', () => {
     expect(layersAtPoint(placements, { x: 200, y: 106 })).toEqual([]);
   });
 });
+
+describe('toplamalı tül dokunma (Revize AC)', () => {
+  const gathered = (gather: 'left' | 'right' | 'both' | null) => ({ ...createTul(), options: { gather } }) as ProductLayer;
+
+  it('both: orta boşluk tülü vermez, kumaş verir; gather null orta verir', () => {
+    const tul = gathered('both');
+    const placements = place([tul]);
+    // Bağ hizası: y = 100 + 200 * 0.62 = 224. Ortadaki boşluk x = 200, dış kenara yakın x = 5 kumaş.
+    expect(layersAtPoint(placements, { x: 200, y: 224 })).toEqual([]);
+    expect(layersAtPoint(placements, { x: 5, y: 224 })).toEqual([tul.id]);
+    expect(layersAtPoint(placements, { x: 395, y: 224 })).toEqual([tul.id]);
+    // Üstte parçalar ortada birleşir (bağa doğru ayrılırlar).
+    expect(layersAtPoint(placements, { x: 195, y: 105 })).toEqual([tul.id]);
+    expect(layersAtPoint(placements, { x: 205, y: 105 })).toEqual([tul.id]);
+    const plain = gathered(null);
+    expect(layersAtPoint(place([plain]), { x: 200, y: 224 })).toEqual([plain.id]);
+  });
+
+  it('left: bağdan sonraki boş taraf seçmez; fonla üst üsteyken sıra korunur', () => {
+    const tul = gathered('left');
+    const fon = createFon('left');
+    const placements = place([tul, fon]);
+    expect(layersAtPoint(placements, { x: 390, y: 224 })).toEqual([]);
+    const overlap = layersAtPoint(placements, { x: 5, y: 224 });
+    expect(overlap[overlap.length - 1]).toBe(tul.id);
+    expect(overlap.indexOf(fon.id)).toBeLessThan(overlap.indexOf(tul.id));
+  });
+});
