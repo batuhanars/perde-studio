@@ -1,6 +1,7 @@
 import { memo } from 'react';
 import { View } from 'react-native';
 
+import { RowChevronSpacer } from '../../../components/shared/RowChevron';
 import { AppText } from '../../../components/ui/AppText';
 import { ORDER_MORE_COLUMN_WIDTH, ORDER_STATUS_COLUMN_WIDTH, RESULT_DATE_COLUMN_WIDTH, RESULT_NUMBER_COLUMN_WIDTH } from './orderTableLayout';
 
@@ -44,7 +45,7 @@ export const OrderResultsTableHeader = memo(function OrderResultsTableHeader({
         <AppText variant="label" className="font-sans-bold" style={{ width: ORDER_STATUS_COLUMN_WIDTH }}>
           Durum
         </AppText>
-        {archiveView && <View style={{ width: ORDER_MORE_COLUMN_WIDTH }} />}
+        {archiveView ? <View style={{ width: ORDER_MORE_COLUMN_WIDTH }} /> : <RowChevronSpacer />}
       </View>
     </View>
   );

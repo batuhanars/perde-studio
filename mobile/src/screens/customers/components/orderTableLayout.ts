@@ -1,3 +1,5 @@
+import { ROW_CHEVRON_WIDTH } from '../../../components/shared/rowChevronStyle';
+
 /**
  * Sipariş listesi tablosunun sütun genişlikleri (Sipariş Akışı Tur 1c-2,
  * contract §7b, §7c-2). Saf fonksiyon — `customerGridLayout.ts` /
@@ -59,8 +61,12 @@ export const ORDER_SUMMARY_MIN_WIDTH = 160;
  */
 export const ORDER_ROW_HORIZONTAL_PADDING = 18;
 
+/** Satır sonu `›` sütunu (Teslim Revize AL2); `⋮`in solunda. Genişlik `rowChevronStyle.ts`ten. */
+export const ORDER_CHEVRON_COLUMN_WIDTH = ROW_CHEVRON_WIDTH;
+
 const FIXED_COLUMNS_WIDTH =
   ORDER_NUMBER_COLUMN_WIDTH +
+  ORDER_CHEVRON_COLUMN_WIDTH +
   ORDER_DATE_COLUMN_WIDTH +
   ORDER_ROOM_COLUMN_WIDTH +
   ORDER_STATUS_COLUMN_WIDTH +
@@ -104,7 +110,8 @@ export function computeResultColumnWidths(containerWidth: number, hasMoreColumn:
     RESULT_NUMBER_COLUMN_WIDTH +
     RESULT_DATE_COLUMN_WIDTH +
     ORDER_STATUS_COLUMN_WIDTH +
-    (hasMoreColumn ? ORDER_MORE_COLUMN_WIDTH : 0);
+    // Arşiv görünümünde satır dokunulmaz: `⋮` var, `›` yok. Aktif görünümde `›` var, `⋮` yok.
+    (hasMoreColumn ? ORDER_MORE_COLUMN_WIDTH : ORDER_CHEVRON_COLUMN_WIDTH);
   const remaining = containerWidth <= 0 ? 0 : containerWidth - 2 * ORDER_ROW_HORIZONTAL_PADDING - fixed;
   const customer = Math.max(Math.round(remaining * RESULT_CUSTOMER_SHARE), RESULT_CUSTOMER_MIN_WIDTH);
   const match = Math.max(remaining - customer, RESULT_MATCH_MIN_WIDTH);

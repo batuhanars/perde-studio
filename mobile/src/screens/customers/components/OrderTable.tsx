@@ -3,6 +3,8 @@ import { type LayoutChangeEvent, Pressable, View } from 'react-native';
 
 import { ActionMenu } from '../../../components/shared/ActionMenu';
 import type { Rect } from '../../../components/shared/keypadPosition';
+import { RowChevron, RowChevronSpacer } from '../../../components/shared/RowChevron';
+import { ROW_PRESSED_CLASS } from '../../../components/shared/rowChevronStyle';
 import { AppText } from '../../../components/ui/AppText';
 import { MaterialIcons } from '../../../components/ui/Icon';
 import { formatOrderDate, formatOrderNumber, orderSummary } from '../../../domain/order';
@@ -89,6 +91,7 @@ export function OrderTable({ orders, onPressOrder, onArchiveOrder, onDeleteOrder
         <AppText variant="label" className="font-sans-bold" style={{ width: ORDER_STATUS_COLUMN_WIDTH }}>
           Durum
         </AppText>
+        <RowChevronSpacer />
         <View style={{ width: ORDER_MORE_COLUMN_WIDTH }} />
       </View>
 
@@ -97,7 +100,7 @@ export function OrderTable({ orders, onPressOrder, onArchiveOrder, onDeleteOrder
           key={order.id}
           onPress={() => onPressOrder(order.id)}
           accessibilityLabel={`Sipariş ${formatOrderNumber(order.number)}`}
-          className="flex-row items-center border-b border-surface-alt px-[18px]"
+          className={`flex-row items-center border-b border-surface-alt px-[18px] ${ROW_PRESSED_CLASS}`}
           style={{ minHeight: 72, paddingVertical: 16 }}
         >
           <AppText
@@ -132,6 +135,7 @@ export function OrderTable({ orders, onPressOrder, onArchiveOrder, onDeleteOrder
           <View style={{ width: ORDER_STATUS_COLUMN_WIDTH }}>
             <OrderStatusBadge order={order} />
           </View>
+          <RowChevron />
           <OrderMoreButton
             orderLabel={`Sipariş ${formatOrderNumber(order.number)}`}
             onOpen={(anchor) => setMenu({ orderId: order.id, anchor })}

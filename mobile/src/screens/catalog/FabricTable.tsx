@@ -2,6 +2,8 @@ import { useRef } from 'react';
 import { Pressable, ScrollView, View } from 'react-native';
 
 import type { Rect } from '../../components/shared/keypadPosition';
+import { RowChevron, RowChevronSpacer } from '../../components/shared/RowChevron';
+import { ROW_PRESSED_CLASS } from '../../components/shared/rowChevronStyle';
 import { AppText } from '../../components/ui/AppText';
 import { MaterialIcons } from '../../components/ui/Icon';
 import { fabricUnitLabel, type Fabric } from '../../domain/catalog';
@@ -53,7 +55,7 @@ function FabricRow({ fabric, onPress, onOpenMenu }: FabricRowProps) {
     <Pressable
       onPress={onPress}
       accessibilityLabel={`${fabric.brand} ${fabric.model}`}
-      className="flex-row items-center gap-3 border-b border-line-softer px-[18px]"
+      className={`flex-row items-center gap-3 border-b border-line-softer px-[18px] ${ROW_PRESSED_CLASS}`}
       style={{ minHeight: 64 }}
     >
       <AppText variant="body" className="font-sans-bold text-[16.5px]" style={{ flex: COLUMNS.brand }} numberOfLines={1}>
@@ -78,6 +80,7 @@ function FabricRow({ fabric, onPress, onOpenMenu }: FabricRowProps) {
       <AppText variant="measurement" className="text-right font-num-medium text-[18px] text-text-label" style={{ flex: COLUMNS.updated }} numberOfLines={1}>
         {fabric.priceUpdatedAt === null ? '—' : formatOrderDate(fabric.priceUpdatedAt)}
       </AppText>
+      <RowChevron />
       <Pressable
         ref={moreRef}
         onPress={() => moreRef.current?.measureInWindow((x, y, width, height) => onOpenMenu({ x, y, width, height }))}
@@ -118,6 +121,7 @@ export function FabricTable({ fabrics, onPressFabric, onOpenMenu }: FabricTableP
         <AppText variant="label" className="text-right font-sans-bold" style={{ flex: COLUMNS.updated }} numberOfLines={1}>
           Güncelleme Tarihi
         </AppText>
+        <RowChevronSpacer />
         <View style={{ width: TOUCH.rowMin }} />
       </View>
 

@@ -2,6 +2,8 @@ import { useRef } from 'react';
 import { Pressable, View } from 'react-native';
 
 import type { Rect } from '../../components/shared/keypadPosition';
+import { RowChevron } from '../../components/shared/RowChevron';
+import { ROW_PRESSED_CLASS } from '../../components/shared/rowChevronStyle';
 import { AppText } from '../../components/ui/AppText';
 import { MaterialIcons } from '../../components/ui/Icon';
 import { fabricUnitLabel } from '../../domain/catalog';
@@ -48,7 +50,7 @@ function ItemRow({
       onPress={onEdit}
       disabled={locked}
       accessibilityLabel={item.name}
-      className={`flex-row items-center gap-3 border-b border-line-faint ${locked ? 'pr-4' : ''} pl-4`}
+      className={`flex-row items-center gap-3 border-b border-line-faint ${locked ? 'pr-4' : ROW_PRESSED_CLASS} pl-4`}
       style={{ minHeight: TOUCH.rowMax + 8 }}
     >
       <View className="py-2" style={{ flex: SUMMARY_COLUMNS.chip + SUMMARY_COLUMNS.name }}>
@@ -77,6 +79,7 @@ function ItemRow({
       >
         {total === null ? '—' : isGift(item) ? GIFT_LABEL : formatMoney(total)}
       </AppText>
+      {!locked && <RowChevron />}
       {!locked && (
         <Pressable
           ref={moreRef}

@@ -1,6 +1,8 @@
 import { memo } from 'react';
 import { Pressable, View } from 'react-native';
 
+import { RowChevron } from '../../../components/shared/RowChevron';
+import { ROW_PRESSED_CLASS } from '../../../components/shared/rowChevronStyle';
 import { AppText } from '../../../components/ui/AppText';
 import type { Customer } from '../../../domain/customer';
 import { initialsFromName } from '../../../domain/customer';
@@ -57,7 +59,7 @@ export const CustomerCard = memo(function CustomerCard({
     <Pressable
       onPress={archived ? undefined : () => onPress(customer.id)}
       disabled={archived}
-      className="flex-row items-center gap-3.5 rounded-[14px] border border-line-softer bg-white p-3.5"
+      className={`flex-row items-center gap-3.5 rounded-[14px] border border-line-softer bg-white p-3.5 ${archived ? "" : ROW_PRESSED_CLASS}`}
       style={{ minHeight: 88, width }}
     >
       <View className="items-center justify-center rounded-xl bg-primary-light" style={{ width: 52, height: 52 }}>
@@ -90,6 +92,8 @@ export const CustomerCard = memo(function CustomerCard({
           </AppText>
         </View>
       </View>
+
+      {!archived && <RowChevron />}
 
       {archived && archiveActions !== undefined && (
         <ArchiveMenuButton

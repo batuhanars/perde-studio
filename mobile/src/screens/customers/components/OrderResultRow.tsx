@@ -1,6 +1,8 @@
 import { memo } from 'react';
 import { Pressable, View } from 'react-native';
 
+import { RowChevron } from '../../../components/shared/RowChevron';
+import { ROW_PRESSED_CLASS } from '../../../components/shared/rowChevronStyle';
 import { AppText } from '../../../components/ui/AppText';
 import type { OrderResult } from '../../../domain/archiveSearch';
 import { formatOrderDate, formatOrderNumber } from '../../../domain/order';
@@ -92,10 +94,11 @@ export const OrderResultRow = memo(function OrderResultRow({
         <Pressable
           onPress={() => onPressOrder(order.id)}
           accessibilityLabel={label}
-          className="flex-row items-center border-b border-surface-alt px-[18px]"
+          className={`flex-row items-center border-b border-surface-alt px-[18px] ${ROW_PRESSED_CLASS}`}
           style={{ minHeight: 72, paddingVertical: 16 }}
         >
           {cells}
+          <RowChevron />
         </Pressable>
       )}
     </View>
