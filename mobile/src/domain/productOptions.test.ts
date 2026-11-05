@@ -11,6 +11,7 @@ import {
   needsSide,
   normalizeOptions,
   optionsSummary,
+  trimSwitchOn,
   parseProductOptions,
   sameOptions,
   serializeProductOptions,
@@ -58,6 +59,16 @@ describe('kural tablosu', () => {
       expect(parseProductOptions('fon', serializeProductOptions('fon', fon)).color).toBe(hex);
       expect(optionsSummary({ ...createFon('left'), options: fon })).toBeNull();
     }
+  });
+});
+
+describe('trimSwitchOn (Teslim Revize AI)', () => {
+  it('kayıtlı yön açık görünür; yönsüz yalnız bekleme durumunda açık; varsayılan fonda üç süs kapalı ve veri yazılmamış', () => {
+    expect(trimSwitchOn('left', false)).toBe(true);
+    expect(trimSwitchOn('right', false)).toBe(true);
+    expect(trimSwitchOn(null, true)).toBe(true);
+    expect(trimSwitchOn(null, false)).toBe(false);
+    expect(defaultOptions('fon')).toMatchObject({ border: null, fringe: null, pompom: null });
   });
 });
 

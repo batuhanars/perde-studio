@@ -1,7 +1,6 @@
 import { newId } from '../lib/id';
 import { applyOptionsPatch } from './layerOptions';
 import {
-  DECORATION_ADDON_NAMES,
   driveChoices,
   GATHER_ADDON_NAME,
   gatherAddonQuantity,
@@ -21,16 +20,13 @@ import type { CurtainSide, LayerAddon, ProductLayer, QuantityUnit } from './type
  * Düzenleme ve kaldırma perdenin Seçenekler penceresinde kalır. RN/Skia import etmez.
  */
 
-export type LayerComponent = 'gather' | 'motor' | 'reducer' | 'border' | 'fringe' | 'pompom' | 'ribbon' | 'jumbo' | 'zigil';
+export type LayerComponent = 'gather' | 'motor' | 'reducer' | 'ribbon' | 'jumbo' | 'zigil';
 
-/** Etiketler tek yerde, grup içindeki sıra: Toplama, Motor, Redüktör, Bordür, Saçak, Bulyon, Kurdele, Jumbo Kasa, Zıgıl. */
+/** Etiketler tek yerde, grup içindeki sıra: Toplama, Motor, Redüktör, Kurdele, Jumbo Kasa, Zıgıl. Bordür, Saçak, Bulyon yalnız fon seçeneklerinde (Teslim Revize AI). */
 export const LAYER_COMPONENTS: readonly { component: LayerComponent; label: string }[] = [
   { component: 'gather', label: GATHER_ADDON_NAME },
   { component: 'motor', label: OPTION_LABELS.drive.motor },
   { component: 'reducer', label: OPTION_LABELS.drive.reducer },
-  { component: 'border', label: DECORATION_ADDON_NAMES.border },
-  { component: 'fringe', label: DECORATION_ADDON_NAMES.fringe },
-  { component: 'pompom', label: DECORATION_ADDON_NAMES.pompom },
   { component: 'ribbon', label: 'Kurdele' },
   { component: 'jumbo', label: JUMBO_ADDON_NAME },
   { component: 'zigil', label: ZIGIL_ADDON_NAME },
@@ -58,9 +54,6 @@ const BASE_NAMES: Record<Exclude<LayerComponent, 'ribbon'>, string> = {
   gather: GATHER_ADDON_NAME,
   motor: OPTION_LABELS.drive.motor,
   reducer: OPTION_LABELS.drive.reducer,
-  border: DECORATION_ADDON_NAMES.border,
-  fringe: DECORATION_ADDON_NAMES.fringe,
-  pompom: DECORATION_ADDON_NAMES.pompom,
   jumbo: JUMBO_ADDON_NAME,
   zigil: ZIGIL_ADDON_NAME,
 };
@@ -76,12 +69,6 @@ function canTake(layer: ProductLayer, component: LayerComponent): boolean {
       if (layer.type === 'tul_stor' && layer.pairPart === 'stor') return false;
       return driveChoices(layer).includes(kind) && layerDrive(layer)?.kind !== kind;
     }
-    case 'border':
-      return layer.type === 'fon' && layer.options.border === null;
-    case 'fringe':
-      return layer.type === 'fon' && layer.options.fringe === null;
-    case 'pompom':
-      return layer.type === 'fon' && layer.options.pompom === null;
     case 'ribbon':
       return layer.type === 'jaluzi' && !layer.options.ribbon;
     case 'zigil':
@@ -105,9 +92,6 @@ export function componentDetailKind(component: LayerComponent, layer: ProductLay
       return layer.type === 'tul' ? 'gatherSide' : 'none';
     case 'motor':
     case 'reducer':
-    case 'border':
-    case 'fringe':
-    case 'pompom':
       return 'side';
     case 'ribbon':
       return 'color';
@@ -132,13 +116,6 @@ function optionsPatchFor(layer: ProductLayer, component: LayerComponent, detail:
       return { drive: { kind: 'motor', side } } as OptionsPatch;
     case 'reducer':
       return { drive: { kind: 'reducer', side } } as OptionsPatch;
-    // Bordür, Saçak, Bulyon yönsüz olmaz: yön yoksa seçenek yazılamaz.
-    case 'border':
-      return side === null ? null : { border: side };
-    case 'fringe':
-      return side === null ? null : { fringe: side };
-    case 'pompom':
-      return side === null ? null : { pompom: side };
     case 'ribbon':
       return { ribbon: true, ribbonColor: detail !== null && detail !== 'left' && detail !== 'right' ? detail : null };
     case 'jumbo':

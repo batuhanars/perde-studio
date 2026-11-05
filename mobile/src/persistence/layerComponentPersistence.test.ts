@@ -101,7 +101,7 @@ describe('addLayerComponent', () => {
     const windowId = newWindow();
     ms().addMechanical(windowId, 'stor');
     const before = ms().orders;
-    ms().addLayerComponent(windowId, layers()[0].id, 'border', 'left', null);
+    ms().addLayerComponent(windowId, layers()[0].id, 'ribbon', null, null);
     expect(ms().orders).toBe(before);
   });
 

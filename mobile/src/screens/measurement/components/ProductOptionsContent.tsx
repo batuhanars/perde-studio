@@ -11,6 +11,7 @@ import {
   needsPower,
   needsSide,
   OPTION_LABELS,
+  trimSwitchOn,
   type DikeyStorOpening,
   type DriveKind,
   type DriveOptions,
@@ -293,9 +294,43 @@ function FonRows({ layer, patch }: { layer: FonLayer; patch: Patcher }) {
     <View className="gap-4">
       <ColorPickRow title="Renk" dialogTitle="Fon Rengi" value={color} onChange={(hex) => patch({ color: hex })} />
       <SwitchRow label="Toplama" on={gather} onToggle={() => patch({ gather: !gather })} />
-      <ChipSection title="Bordür" choices={sideChoices()} selected={border} onSelect={(value: CurtainSide | null) => patch({ border: value })} />
-      <ChipSection title="Saçak" choices={sideChoices()} selected={fringe} onSelect={(value: CurtainSide | null) => patch({ fringe: value })} />
-      <ChipSection title="Bulyon" choices={sideChoices()} selected={pompom} onSelect={(value: CurtainSide | null) => patch({ pompom: value })} />
+      <TrimSideRow label="Bordür" value={border} onChange={(side) => patch({ border: side })} />
+      <TrimSideRow label="Saçak" value={fringe} onChange={(side) => patch({ fringe: side })} />
+      <TrimSideRow label="Bulyon" value={pompom} onChange={(side) => patch({ pompom: side })} />
+    </View>
+  );
+}
+
+/**
+ * Fon süsü (Bordür, Saçak, Bulyon; Teslim Revize AI): anahtar + açılınca altında `Yön` çipleri (Sol, Sağ). Hazır yön yok:
+ * anahtar açılıp yön seçilene kadar veri yazılmaz (anahtarın "açık" hali satır içi yerel durum). Yön seçilince yazılır,
+ * çizim ve kalem o anda doğar. Yön seçilmeden kapanırsa süs eklenmemiş olur. Kayıtlı yönlü süs açık görünür. Seçili
+ * yöne yeniden dokunmak yönü silmez; kapatma anahtarladır (`null` yazar, kalem `syncOptionAddons` ile silinir).
+ */
+function TrimSideRow({ label, value, onChange }: { label: string; value: CurtainSide | null; onChange: (side: CurtainSide | null) => void }) {
+  const [pending, setPending] = useState(false);
+  const on = trimSwitchOn(value, pending);
+  function toggle() {
+    if (on) {
+      setPending(false);
+      if (value !== null) onChange(null);
+    } else {
+      setPending(true);
+    }
+  }
+  return (
+    <View className="gap-1.5">
+      <SwitchRow label={label} on={on} onToggle={toggle} />
+      {on && (
+        <ChipSection
+          title="Yön"
+          choices={sideChoices()}
+          selected={value}
+          onSelect={(side: CurtainSide | null) => {
+            if (side !== null) onChange(side);
+          }}
+        />
+      )}
     </View>
   );
 }

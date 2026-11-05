@@ -9,8 +9,8 @@ const adetPick = { label: 'Pensli', unit: 'adet' as const, unitPrice: 120 };
 const mtPick = { label: 'Kadife', unit: 'mt' as const, unitPrice: 45 };
 
 describe('LAYER_COMPONENTS', () => {
-  it('sıra: Toplama, Motor, Redüktör, Bordür, Saçak, Bulyon, Kurdele, Jumbo Kasa, Zıgıl', () => {
-    expect(LAYER_COMPONENTS.map((entry) => entry.label)).toEqual(['Toplama', 'Motor', 'Redüktör', 'Bordür', 'Saçak', 'Bulyon', 'Kurdele', 'Jumbo Kasa', 'Zıgıl']);
+  it('sıra: Toplama, Motor, Redüktör, Kurdele, Jumbo Kasa, Zıgıl (Bordür, Saçak, Bulyon hedef listesinde yok)', () => {
+    expect(LAYER_COMPONENTS.map((entry) => entry.label)).toEqual(['Toplama', 'Motor', 'Redüktör', 'Kurdele', 'Jumbo Kasa', 'Zıgıl']);
   });
 });
 
@@ -29,9 +29,6 @@ describe('componentTargets', () => {
       gather: [tul.id, fon.id],
       motor: [stor.id, zebra.id, jaluzi.id, tulPart.id],
       reducer: [jaluzi.id],
-      border: [fon.id],
-      fringe: [fon.id],
-      pompom: [fon.id],
       ribbon: [jaluzi.id],
       jumbo: [stor.id, zebra.id],
       zigil: [jaluzi.id],
@@ -53,8 +50,6 @@ describe('componentTargets', () => {
     const motorStor = { ...stor, options: { ...(stor as StorLayer).options, drive: { kind: 'motor' as const, power: null, side: null }, jumboFrame: true } } as StorLayer;
     const set = [readyFon, readyTul, motorStor];
     expect(componentTargets(set, 'gather')).toEqual([]);
-    expect(componentTargets(set, 'border')).toEqual([]);
-    expect(ids(componentTargets(set, 'fringe'))).toEqual([fon.id]);
     expect(componentTargets(set, 'motor')).toEqual([]);
     expect(componentTargets(set, 'jumbo')).toEqual([]);
   });
@@ -64,7 +59,7 @@ describe('detay türü ve katalog', () => {
   it('tül toplaması taraf, fon toplaması adımsız, yönlü bileşenler yön, kurdele renk', () => {
     expect(componentDetailKind('gather', createTul())).toBe('gatherSide');
     expect(componentDetailKind('gather', createFon('left'))).toBe('none');
-    for (const component of ['motor', 'reducer', 'border', 'fringe', 'pompom'] as const) expect(componentDetailKind(component, createFon('left'))).toBe('side');
+    for (const component of ['motor', 'reducer'] as const) expect(componentDetailKind(component, createFon('left'))).toBe('side');
     expect(componentDetailKind('ribbon', createMechanical('jaluzi'))).toBe('color');
     expect(componentDetailKind('jumbo', createMechanical('stor'))).toBe('none');
     expect(componentDetailKind('zigil', createMechanical('jaluzi'))).toBe('none');
@@ -96,11 +91,11 @@ describe('applyLayerComponent', () => {
   });
 
   it('metre birimli katalog kaydı miktarı boş bırakır; fiyatı boş katalog fiyatı null', () => {
-    const fon = createFon('right');
-    const border = applyLayerComponent([fon], fon.id, 'border', 'right', mtPick)[0] as FonLayer;
-    expect(border.options.border).toBe('right');
-    expect(border.addons.map((a) => [a.name, a.unit, a.quantity, a.unitPrice])).toEqual([['Bordür · Kadife', 'mt', null, 45]]);
-    const free = applyLayerComponent([fon], fon.id, 'fringe', 'left', { label: 'Saçaklı', unit: 'm2', unitPrice: null })[0];
+    const zebra = createMechanical('zebra');
+    const jumbo = applyLayerComponent([zebra], zebra.id, 'jumbo', null, mtPick)[0];
+    expect(jumbo.addons.map((a) => [a.name, a.unit, a.quantity, a.unitPrice])).toEqual([['Jumbo Kasa · Kadife', 'mt', null, 45]]);
+    const jaluzi = createMechanical('jaluzi');
+    const free = applyLayerComponent([jaluzi], jaluzi.id, 'zigil', null, { label: 'Özel', unit: 'm2', unitPrice: null })[0];
     expect(free.addons.map((a) => [a.unit, a.quantity, a.unitPrice])).toEqual([['m2', null, null]]);
   });
 
@@ -152,10 +147,10 @@ describe('applyLayerComponent', () => {
     expect(applyLayerComponent(once, fon.id, 'gather', null, adetPick)).toBe(once);
     const stor = createMechanical('stor');
     const layers = [stor];
-    expect(applyLayerComponent(layers, stor.id, 'border', 'left', null)).toBe(layers);
+    expect(applyLayerComponent(layers, stor.id, 'ribbon', null, null)).toBe(layers);
     expect(applyLayerComponent(layers, 'yok', 'jumbo', null, null)).toBe(layers);
-    const fonLayers = [fon];
-    expect(applyLayerComponent(fonLayers, fon.id, 'border', null, null)).toBe(fonLayers); // yönsüz bordür olmaz
+    const tulLayers = [createTul()];
+    expect(applyLayerComponent(tulLayers, tulLayers[0].id, 'gather', null, null)).toBe(tulLayers); // taraf seçilmeden tül toplaması olmaz
   });
 
   it('tül stor: başlangıç bölmesine motor yazılır, stor bölmesi uygunsuz', () => {

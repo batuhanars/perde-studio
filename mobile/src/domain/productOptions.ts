@@ -293,6 +293,14 @@ export function serializeProductOptions(type: ProductType, options: ProductOptio
 // Geçerlilik: üst seçime bağlı alt seçimler (L4 devamı, `normalizeOptions`)
 
 /** Motor tipi gerektiren çalışma şekli (yalnız motor). */
+/**
+ * Fon süsü anahtarı açık görünür mü (Teslim Revize AI): kayıtlı yön varsa açık; yoksa yalnız satır içi "açıldı, yön
+ * bekleniyor" durumunda (`pending`). Yön seçilene kadar veri yazılmaz, yönsüz kapanış süs eklemez.
+ */
+export function trimSwitchOn(side: CurtainSide | null, pending: boolean): boolean {
+  return side !== null || pending;
+}
+
 export function needsPower(kind: DriveKind | null): boolean {
   return kind === 'motor';
 }
