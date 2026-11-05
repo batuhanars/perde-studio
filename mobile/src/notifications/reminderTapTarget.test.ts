@@ -1,4 +1,4 @@
-import { orderIdFromReminderData, reminderTapRoute } from './reminderTapTarget';
+import { canOpenReminderRoute, orderIdFromReminderData, reminderTapRoute } from './reminderTapTarget';
 
 const orders = [
   { id: 'o1', archivedAt: null },
@@ -20,5 +20,26 @@ describe('reminderTapRoute', () => {
       expect(orderIdFromReminderData(data)).toBeNull();
       expect(reminderTapRoute(orders, data)).toBeNull();
     }
+  });
+});
+
+describe('canOpenReminderRoute', () => {
+  const route = '/orders/o1/summary';
+
+  it('bekleyen hedef yoksa açılmaz', () => {
+    expect(canOpenReminderRoute(null, true, '/customers')).toBe(false);
+  });
+
+  it('yönlendirici hazır değilse bekler', () => {
+    expect(canOpenReminderRoute(route, false, '/customers')).toBe(false);
+  });
+
+  it('kök yönlendirme bitmemişse (yol "/", boş ya da yok) bekler', () => {
+    for (const pathname of ['/', '', null, undefined]) expect(canOpenReminderRoute(route, true, pathname)).toBe(false);
+  });
+
+  it('yol kökten ayrılınca (müşteriler ya da başka ekran) açılır', () => {
+    expect(canOpenReminderRoute(route, true, '/customers')).toBe(true);
+    expect(canOpenReminderRoute(route, true, '/orders/o9/measurement')).toBe(true);
   });
 });
