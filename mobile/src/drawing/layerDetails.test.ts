@@ -610,6 +610,8 @@ describe('M5: fon kenarı, rengi, süsler, toplama', () => {
 
   it('renk: seçilmişse dolgu o hex, boşsa null (çizici bugünkü rengi kullanır); fon dışında hep null', () => {
     expect(fonFillOverride(fonPlacement('left', trims({ color: '#6D1F2F' })))).toBe('#6D1F2F');
+    // Serbest seçici (Revize AI): paletin dışında bir hex de aynen döner.
+    expect(fonFillOverride(fonPlacement('left', trims({ color: '#12AB9C' })))).toBe('#12AB9C');
     expect(fonFillOverride(fonPlacement('left', trims({})))).toBeNull();
     expect(fonFillOverride(box('stor', { options: storOptions() }))).toBeNull();
   });

@@ -32,7 +32,7 @@ export interface JaluziOptions {
   variant: string | null;
   drive: DriveOptions;
   ribbon: boolean;
-  /** Kurdele rengi (N2): saklanan hex (`FON_COLORS`); yalnız kurdele açıkken anlamlı (kapanınca `null`). */
+  /** Kurdele rengi (N2): saklanan hex (serbest renk seçici); yalnız kurdele açıkken anlamlı (kapanınca `null`). */
   ribbonColor: string | null;
   zigil: boolean | null;
 }
@@ -86,7 +86,7 @@ export interface TulOptions {
 }
 
 export interface FonOptions {
-  /** Saklanan hex (`FON_COLORS`); paletteki bir renk. */
+  /** Saklanan hex (serbest renk seçici, Teslim Revize AI); eski kayıtlarda eski paletten bir hex olabilir, aynı alan. */
   color: string | null;
   gather: boolean;
   border: CurtainSide | null;

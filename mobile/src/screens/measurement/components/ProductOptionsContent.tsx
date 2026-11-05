@@ -23,7 +23,6 @@ import {
 import type { CurtainSide, DikeyStorLayer, FonLayer, JaluziLayer, PliseLayer, ProductLayer, StorLayer, TulLayer, TulStorLayer, Window, ZebraLayer } from '../../../domain/types';
 import { normalizeOptionalText } from '../../../lib/text';
 import { useMeasurementStore } from '../../../store/measurementStore';
-import { FON_COLORS } from '../../../theme/fonColors';
 import { TOUCH } from '../../../theme/layout';
 import { ToggleSwitch } from './ToggleSwitch';
 
@@ -292,7 +291,7 @@ function FonRows({ layer, patch }: { layer: FonLayer; patch: Patcher }) {
   const { color, gather, border, fringe, pompom } = layer.options;
   return (
     <View className="gap-4">
-      <ColorDots title="Renk" value={color} onChange={(hex) => patch({ color: hex })} />
+      <ColorPickRow title="Renk" dialogTitle="Fon Rengi" value={color} onChange={(hex) => patch({ color: hex })} />
       <SwitchRow label="Toplama" on={gather} onToggle={() => patch({ gather: !gather })} />
       <ChipSection title="Bordür" choices={sideChoices()} selected={border} onSelect={(value: CurtainSide | null) => patch({ border: value })} />
       <ChipSection title="Saçak" choices={sideChoices()} selected={fringe} onSelect={(value: CurtainSide | null) => patch({ fringe: value })} />
@@ -304,41 +303,12 @@ function FonRows({ layer, patch }: { layer: FonLayer; patch: Patcher }) {
 // ---------------------------------------------------------------------------
 // Ortak parçalar
 
-/** Renk daireleri (`FON_COLORS`): fon rengi. Seçili daireye tekrar dokunmak boşaltır. (Kurdele rengi serbest seçici, `ColorPickRow`.) */
-function ColorDots({ title, value, onChange }: { title: string; value: string | null; onChange: (hex: string | null) => void }) {
-  return (
-    <View className="gap-1.5">
-      <AppText variant="label" className={SECTION_TITLE_CLASS}>
-        {title}
-      </AppText>
-      <View className="flex-row flex-wrap gap-2.5">
-        {FON_COLORS.map((fonColor) => {
-          const on = value !== null && value.toUpperCase() === fonColor.hex;
-          return (
-            <Pressable
-              key={fonColor.hex}
-              onPress={() => onChange(on ? null : fonColor.hex)}
-              accessibilityRole="button"
-              accessibilityLabel={fonColor.name}
-              accessibilityState={{ selected: on }}
-              className={on ? 'items-center justify-center rounded-full border-[3px] border-primary' : 'items-center justify-center rounded-full border-[3px] border-transparent'}
-              style={{ width: TOUCH.rowMax, height: TOUCH.rowMax }}
-            >
-              <View className="rounded-full border border-line-strong" style={{ width: TOUCH.rowMin - 8, height: TOUCH.rowMin - 8, backgroundColor: fonColor.hex }} />
-            </Pressable>
-          );
-        })}
-      </View>
-    </View>
-  );
-}
-
 /**
- * Serbest renk satırı (Teslim Revize AG, kurdele rengi): renk örneği + `Seç` düğmesi, `ColorPickerModal`ı açar.
- * Palet yerine serbest renk; saklama alanı aynı (`ribbonColor`), eski palet değerleri pencerede doğru konumda açılır.
- * Pencerede `Temizle` rengi boşaltır (`null`).
+ * Serbest renk satırı (kurdele rengi Teslim Revize AG, fon rengi AI): renk örneği + `Seç` düğmesi, `ColorPickerModal`ı açar.
+ * Palet yerine serbest renk; saklama alanı aynı (`ribbonColor`, `FonOptions.color`), eski palet değerleri pencerede doğru
+ * konumda açılır. Pencerede `Temizle` rengi boşaltır (`null`). `dialogTitle` pencere başlığıdır, verilmezse satır başlığı.
  */
-function ColorPickRow({ title, value, onChange }: { title: string; value: string | null; onChange: (hex: string | null) => void }) {
+function ColorPickRow({ title, dialogTitle, value, onChange }: { title: string; dialogTitle?: string; value: string | null; onChange: (hex: string | null) => void }) {
   const [open, setOpen] = useState(false);
   return (
     <View className="gap-1.5">
@@ -365,7 +335,7 @@ function ColorPickRow({ title, value, onChange }: { title: string; value: string
       </View>
       <ColorPickerModal
         visible={open}
-        title={title}
+        title={dialogTitle ?? title}
         value={value}
         onSelect={(hex) => {
           onChange(hex);

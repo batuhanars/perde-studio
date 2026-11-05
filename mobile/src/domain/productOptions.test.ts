@@ -1,4 +1,3 @@
-import { FON_COLORS } from '../theme/fonColors';
 import {
   defaultOptions,
   driveAddonName,
@@ -53,12 +52,12 @@ describe('kural tablosu', () => {
     expect([needsSide('manual'), needsSide('reducer'), needsSide('motor'), needsSide(null)]).toEqual([false, true, true, false]);
   });
 
-  it('fon paleti: 16 renk, hex benzersiz', () => {
-    expect(FON_COLORS).toHaveLength(16);
-    expect(new Set(FON_COLORS.map((color) => color.hex)).size).toBe(16);
-    expect(FON_COLORS.map((color) => color.name)).toEqual([
-      'Beyaz', 'Krem', 'Bej', 'Gri', 'Antrasit', 'Siyah', 'Kahve', 'Hardal', 'Bordo', 'Kırmızı', 'Pudra', 'Mor', 'Lacivert', 'Mavi', 'Yeşil', 'Haki',
-    ]);
+  it('fon rengi serbest hex: yazılır, okunur, eski palet değeri de aynı alanda; özet metninde yok', () => {
+    for (const hex of ['#12AB9C', '#6D1F2F']) {
+      const fon = mergeOptions('fon', defaultOptions('fon'), { color: hex });
+      expect(parseProductOptions('fon', serializeProductOptions('fon', fon)).color).toBe(hex);
+      expect(optionsSummary({ ...createFon('left'), options: fon })).toBeNull();
+    }
   });
 });
 
@@ -151,7 +150,7 @@ describe('saklama: JSON gidiş-dönüşü, bozuk veri', () => {
 });
 
 describe('N2: kurdele rengi', () => {
-  const withRibbon = mergeOptions('jaluzi', defaultOptions('jaluzi'), { ribbon: true, ribbonColor: FON_COLORS[0].hex });
+  const withRibbon = mergeOptions('jaluzi', defaultOptions('jaluzi'), { ribbon: true, ribbonColor: '#FFFFFF' });
 
   it('varsayılan null; ribbonColor içermeyen eski JSON null okunur, diğer alanlar korunur', () => {
     expect(defaultOptions('jaluzi')).toMatchObject({ ribbonColor: null });
@@ -168,7 +167,7 @@ describe('N2: kurdele rengi', () => {
 
   it('kurdele kapanınca renk gider; malzeme değişince korunur', () => {
     expect(mergeOptions('jaluzi', withRibbon, { ribbon: false })).toMatchObject({ ribbon: false, ribbonColor: null });
-    expect(mergeOptions('jaluzi', withRibbon, { material: 'wood' })).toMatchObject({ ribbon: true, ribbonColor: FON_COLORS[0].hex });
+    expect(mergeOptions('jaluzi', withRibbon, { material: 'wood' })).toMatchObject({ ribbon: true, ribbonColor: '#FFFFFF' });
   });
 
   it('özet: renkli kurdele de yalnız Kurdele (renk metne girmez)', () => {
