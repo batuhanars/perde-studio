@@ -112,7 +112,7 @@ export function AppRail() {
           {isLogoDataUri(logo) ? (
             <Image source={{ uri: logo }} resizeMode="contain" accessibilityLabel="Firma logosu" style={{ width: '100%', height: '100%' }} />
           ) : (
-            <AppText variant="body" className="font-sans-bold text-white" style={{ fontSize: Math.max(17, (logoSize * 17) / 44) }}>
+            <AppText variant="body" className="font-sans-bold text-white" style={{ fontSize: Math.max(17, (logoSize * 17) / 44), lineHeight: Math.max(17, (logoSize * 17) / 44) * 1.25, includeFontPadding: false, textAlignVertical: 'center' }}>
               {shopInitials(companyName)}
             </AppText>
           )}
