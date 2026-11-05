@@ -2,6 +2,7 @@ import type { StoreApi } from 'zustand';
 
 import type { ContractRole, ContractSnapshot } from '../../domain/contract';
 import type { Order, OrderItem } from '../../domain/order';
+import type { ComponentDetail, ComponentPick, LayerComponent } from '../../domain/layerComponents';
 import type { OptionsPatch } from '../../domain/productOptions';
 import type { Signature } from '../../domain/signature';
 import type {
@@ -349,6 +350,11 @@ export interface MeasurementStore {
    * siparişte yazmaz. Tek mutate, tek geri alma adımı.
    */
   setLayerOptions: (windowId: string, layerId: string, patch: OptionsPatch) => void;
+  /**
+   * Ürün Ekle'nin Bileşen grubu (Teslim Revize AH): seçeneği yazar, `pick` varsa katalog kalemini kurar
+   * (`applyLayerComponent`). Uygunsuz hedef no-op (geçmişe girmez); kilitli siparişte yazmaz; tek geri al adımı.
+   */
+  addLayerComponent: (windowId: string, layerId: string, component: LayerComponent, detail: ComponentDetail, pick: ComponentPick | null) => void;
   /**
    * Katmana ek kalem ekler (Teslim Revize L6): ad, birim, miktar × birim fiyat (`source: 'manual'`). Boş ad ve
    * geçersiz sayı no-op; kilitli siparişte yazmaz; geri al çalışır.

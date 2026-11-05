@@ -18,6 +18,7 @@ import {
   fillPairedSize,
 } from '../../domain/product';
 import { withAddonAdded, withAddonRemoved, withAddonUpdated } from '../../domain/layerAddons';
+import { applyLayerComponent } from '../../domain/layerComponents';
 import { applyOptionsPatch } from '../../domain/layerOptions';
 import { hasProductVariants, type Fabric, type ProductVariant } from '../../domain/catalog';
 import { layerQuantityUnit, quantityUnit, suggestedQuantity } from '../../domain/pricing';
@@ -132,6 +133,7 @@ export function createProductActions({ set, mutate }: StoreContext): Pick<
   | 'setProductSize'
   | 'setLayerChainSide'
   | 'setLayerOptions'
+  | 'addLayerComponent'
   | 'addLayerAddon'
   | 'updateLayerAddon'
   | 'removeLayerAddon'
@@ -415,6 +417,14 @@ export function createProductActions({ set, mutate }: StoreContext): Pick<
       mutate((state) => ({
         orders: updateSelectedOrderRooms(state.orders, state.selectedOrderId, (rooms) =>
           updateWindowProductLayers(rooms, windowId, (layers) => applyOptionsPatch(layers, layerId, patch))
+        ),
+      })),
+
+    // Bileşen ekle (Teslim Revize AH): kural `applyLayerComponent`te; uygunsuz hedef aynı diziyi döner (no-op), tek mutate = tek geri al adımı.
+    addLayerComponent: (windowId, layerId, component, detail, pick) =>
+      mutate((state) => ({
+        orders: updateSelectedOrderRooms(state.orders, state.selectedOrderId, (rooms) =>
+          updateWindowProductLayers(rooms, windowId, (layers) => applyLayerComponent(layers, layerId, component, detail, pick))
         ),
       })),
 
