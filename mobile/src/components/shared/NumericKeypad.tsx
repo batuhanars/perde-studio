@@ -14,7 +14,7 @@ import {
 import type { Measurement } from '../../domain/types';
 import { clampWidth, LAYOUT, TOUCH } from '../../theme/layout';
 import { computeKeypadPosition, type Rect } from './keypadPosition';
-import { KEYPAD_NOTE_HEIGHT, KEYPAD_NOTE_LINE_HEIGHT, KEYPAD_NOTE_LINES, KEYPAD_VALUE_ROW_HEIGHT, keypadNoteText } from './keypadNote';
+import { KEYPAD_NOTE_HEIGHT, KEYPAD_NOTE_LINE_HEIGHT, KEYPAD_NOTE_LINES, KEYPAD_VALUE_ROW_HEIGHT, keypadLimitViolation, keypadNoteText } from './keypadNote';
 
 interface NumericKeypadProps {
   /** Alan etiketi — örn. "Cam", "Sol Yükseklik". */
@@ -52,6 +52,12 @@ interface NumericKeypadProps {
    */
   max?: number;
   maxMessage?: string;
+  /**
+   * Alt sınır (Teslim Revize AG; iskonto böleni 1). `max` deseni, ama sınırın KENDİSİ de geçersiz: değer `min`den
+   * büyük olmalı. Aşağıdaysa Tamam değeri yazmaz, kutu açık kalır ve `minMessage` görünür. Yalnız birimsiz kipte.
+   */
+  min?: number;
+  minMessage?: string;
   /**
    * Canlı ipucu satırı (A-d): yazılan değerin (`+` dahil hesaplanmış, boşsa
    * `null`) bir karşılığını döndürür; `null` dönerse satır görünmez.
@@ -139,6 +145,8 @@ export function NumericKeypad({
   unitSuffix,
   max,
   maxMessage,
+  min,
+  minMessage,
   hint,
 }: NumericKeypadProps) {
   const unitless = unitSuffix !== undefined;
@@ -149,6 +157,7 @@ export function NumericKeypad({
   const [b, setB] = useState('');
   const [unit, setUnit] = useState<LengthUnit>('cm');
   const [overMax, setOverMax] = useState(false);
+  const [underMin, setUnderMin] = useState(false);
   const [boxSize, setBoxSize] = useState<{ width: number; height: number } | null>(null);
   // Canlı referans (G10j-1) — `currentValue` yalnız başlangıç değeri olarak
   // okunur, sonrası bu state'ten yönetilir ("Sil" bunu da null yapar).
@@ -162,7 +171,10 @@ export function NumericKeypad({
   }
 
   function pressKey(label: string) {
-    if (label !== 'Tamam') setOverMax(false);
+    if (label !== 'Tamam') {
+      setOverMax(false);
+      setUnderMin(false);
+    }
     if (label === 'Sil') {
       // F0-6: alanı BOŞALTIR (null), sıfırlamaz. Giriş durumu tamamen sıfırlanır.
       onSubmit(null);
@@ -193,9 +205,15 @@ export function NumericKeypad({
       // "açtım, bir şey yazmadım" veri silmemeli.
       if (!isEmptyKeypadInput({ a, op, b })) {
         const value = unitless ? evaluateKeypadInput({ a, op, b }) : evaluateKeypadInputInUnit({ a, op, b }, unit);
-        if (max !== undefined && value !== null && value > max) {
+        const violation = keypadLimitViolation(value, { min, max });
+        if (violation === 'max') {
           // Sınır aşıldı: yazılmaz, kutu açık kalır (A-d).
           setOverMax(true);
+          return;
+        }
+        if (violation === 'min') {
+          // Alt sınırın kendisi dahil geçersiz: yazılmaz, kutu açık kalır (Teslim Revize AG).
+          setUnderMin(true);
           return;
         }
         onSubmit(value);
@@ -221,7 +239,7 @@ export function NumericKeypad({
     hint !== undefined && !isEmptyKeypadInput({ a, op, b }) ? hint(evaluateKeypadInput({ a, op, b })) : null;
 
   const noteText = keypadNoteText({
-    overMaxText: overMax ? (maxMessage ?? `En fazla ${max}`) : null,
+    overMaxText: overMax ? (maxMessage ?? `En fazla ${max}`) : underMin ? (minMessage ?? `${min}'den büyük olmalı`) : null,
     hintText,
     displayHint: displayState.hint,
   });
@@ -309,7 +327,7 @@ export function NumericKeypad({
                   numberOfLines={KEYPAD_NOTE_LINES}
                   ellipsizeMode="tail"
                   className={
-                    overMax
+                    overMax || underMin
                       ? 'font-sans-semibold text-[13px] text-eksik-text'
                       : displayState.isReference && displayState.isMissing
                         ? 'text-[13px] text-eksik-hint'

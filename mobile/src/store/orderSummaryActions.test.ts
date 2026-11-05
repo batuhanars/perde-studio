@@ -49,28 +49,32 @@ describe('Sipariş Özeti store eylemleri', () => {
     expect(order().discount).toBe(100);
   });
 
-  it('iskonto yüzdesi: yazılınca eski tutarı temizler, null ikisini de boşaltır, 0 ayrı saklanır', () => {
-    expect(order().discountPercent).toBeNull();
+  it('iskonto böleni: yazılınca eski tutarı ve yüzdeyi temizler, null üçünü de boşaltır', () => {
+    expect(order().discountDivisor).toBeNull();
     ms().setOrderDiscount(orderId, 500);
-    ms().setOrderDiscountPercent(orderId, 10);
-    expect(order().discountPercent).toBe(10);
+    ms().setOrderDiscountDivisor(orderId, 1.2);
+    expect(order().discountDivisor).toBe(1.2);
     expect(order().discount).toBeNull();
-
-    ms().setOrderDiscountPercent(orderId, 0);
-    expect(order().discountPercent).toBe(0);
-    ms().setOrderDiscountPercent(orderId, null);
     expect(order().discountPercent).toBeNull();
-    expect(order().discount).toBeNull();
+
+    // Eski yüzdeli sipariş: bölen yazılınca yüzde gider.
+    useMeasurementStore.setState((state) => ({ orders: state.orders.map((o) => ({ ...o, discountDivisor: null, discountPercent: 10 })) }));
+    ms().setOrderDiscountDivisor(orderId, 1.5);
+    expect(order()).toMatchObject({ discountDivisor: 1.5, discountPercent: null, discount: null });
+
+    ms().setOrderDiscountDivisor(orderId, null);
+    expect(order()).toMatchObject({ discountDivisor: null, discountPercent: null, discount: null });
   });
 
-  it('iskonto yüzdesi: aynı değer, NaN, aralık dışı ve bilinmeyen sipariş no-op', () => {
-    ms().setOrderDiscountPercent(orderId, 10);
+  it('iskonto böleni: aynı değer, NaN, 1 ve altı, bilinmeyen sipariş no-op', () => {
+    ms().setOrderDiscountDivisor(orderId, 1.2);
     const before = ms().orders;
-    ms().setOrderDiscountPercent(orderId, 10);
-    ms().setOrderDiscountPercent(orderId, Number.NaN);
-    ms().setOrderDiscountPercent(orderId, 101);
-    ms().setOrderDiscountPercent(orderId, -1);
-    ms().setOrderDiscountPercent('yok', 5);
+    ms().setOrderDiscountDivisor(orderId, 1.2);
+    ms().setOrderDiscountDivisor(orderId, Number.NaN);
+    ms().setOrderDiscountDivisor(orderId, 1);
+    ms().setOrderDiscountDivisor(orderId, 0.5);
+    ms().setOrderDiscountDivisor(orderId, -3);
+    ms().setOrderDiscountDivisor('yok', 2);
     expect(ms().orders).toBe(before);
   });
 

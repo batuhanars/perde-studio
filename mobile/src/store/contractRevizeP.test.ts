@@ -171,10 +171,10 @@ describe('unlockOrder keepContract (P3)', () => {
     const frozen = JSON.stringify(order().contract!.snapshot);
     ms().unlockOrder(orderId, { keepContract: true });
     ms().setOrderNote(orderId, 'yeni not');
-    ms().setOrderDiscountPercent(orderId, 10);
+    ms().setOrderDiscountDivisor(orderId, 1.2);
     ms().setOrderPaymentTerms(orderId, 'Değişen');
     expect(order().note).toBe('yeni not');
-    expect(order().discountPercent).toBe(10);
+    expect(order().discountDivisor).toBe(1.2);
     expect(order().paymentTerms).toBe('İlk şart');
     expect(JSON.stringify(order().contract!.snapshot)).toBe(frozen);
   });

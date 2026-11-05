@@ -109,6 +109,31 @@ describe('orderMoney: iskonto yüzdesi (Teslim Revize A)', () => {
   });
 });
 
+describe('orderMoney: iskonto böleni (Teslim Revize AG)', () => {
+  it('35.000 / 1,2 -> iskonto 5.833,33, sonuç 29.166,67', () => {
+    const money = orderMoney(order({ rooms: listOf(35000), discountDivisor: 1.2 }));
+    expect(money.discount).toBe(5833.33);
+    expect(money.agreed).toBeCloseTo(29166.67, 2);
+    expect(money.grandTotal).toBeCloseTo(29166.67, 2);
+  });
+
+  it('kapsam kuralı: aksesuar dahilse taban liste + aksesuar; değilse yalnız liste, aksesuar eklenir', () => {
+    const items = [{ id: 'i1', name: 'Korniş', quantity: 1, unit: 'adet' as const, unitPrice: 12000 }];
+    const included = orderMoney(order({ rooms: listOf(24000), items, discountDivisor: 1.2, discountIncludesItems: true }));
+    expect(included.discount).toBe(6000);
+    expect(included.grandTotal).toBeCloseTo(30000, 2);
+    const apart = orderMoney(order({ rooms: listOf(35000), items, discountDivisor: 1.2, discountIncludesItems: false }));
+    expect(apart.discount).toBe(5833.33);
+    expect(apart.grandTotal).toBeCloseTo(29166.67 + 12000, 2);
+  });
+
+  it('bölen yüzdeden ve tuttardan önce gelir; boşsa eski hesap aynen', () => {
+    expect(orderMoney(order({ rooms: listOf(1000), discountDivisor: 2, discountPercent: 10, discount: 250 })).discount).toBe(500);
+    expect(orderMoney(order({ rooms: listOf(1000), discountPercent: 10 })).discount).toBe(100);
+    expect(orderMoney(order({ rooms: listOf(1000), discount: 250 })).discount).toBe(250);
+  });
+});
+
 describe('discountDisplay (A-c)', () => {
   const show = (overrides: Partial<Order>, total = 12500) => {
     const o = order({ rooms: listOf(total), ...overrides });
@@ -119,6 +144,10 @@ describe('discountDisplay (A-c)', () => {
     expect(show({ discountPercent: 10 })).toEqual({ label: 'İskonto %10', value: '−1.250 TL' });
     expect(show({ discountPercent: 7.5 }).label).toBe('İskonto %7,5');
     expect(show({ discountPercent: 0 })).toEqual({ label: 'İskonto %0', value: '0 TL' });
+  });
+
+  it('bölenli: etiket yalın (bölen belgeye yazılmaz), değer eksi TL', () => {
+    expect(show({ discountDivisor: 1.2 }, 35000)).toEqual({ label: 'İskonto', value: '−5.833,33 TL' });
   });
 
   it('eski tutarlı: etiket yalın; ikisi de boş: "—"', () => {
@@ -490,6 +519,7 @@ describe('orderMoney: iskonto aksesuarı kapsıyor (Teslim J5)', () => {
       { o: order({ rooms: listOf(1000), items, discountIncludesItems: false }), label: 'Aksesuar' },
       { o: order({ rooms: listOf(1000), items, discount: 100, discountIncludesItems: false }), label: 'Aksesuar (iskonto dışı)' },
       { o: order({ rooms: listOf(1000), items, discountPercent: 10, discountIncludesItems: false }), label: 'Aksesuar (iskonto dışı)' },
+      { o: order({ rooms: listOf(1000), items, discountDivisor: 1.2, discountIncludesItems: false }), label: 'Aksesuar (iskonto dışı)' },
     ];
     for (const { o, label } of cases) {
       expect(accessoriesLabel(o)).toBe(label);

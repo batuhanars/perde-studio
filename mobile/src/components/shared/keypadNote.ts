@@ -33,3 +33,14 @@ export function keypadNoteText(parts: { overMaxText: string | null; hintText: st
   if (parts.hintText !== null) return parts.hintText;
   return parts.displayHint;
 }
+
+/**
+ * Sınır denetimi (Teslim Revize A `max`, AG `min`): `max` DAHİL geçerli (değer sınırı aşarsa 'max'), `min` HARİÇ
+ * (değer `min`e eşit ya da altındaysa 'min'; iskonto böleni 1'den büyük olmalı). Boş değer (`null`) sınırdan geçer.
+ */
+export function keypadLimitViolation(value: number | null, limits: { min?: number; max?: number }): 'min' | 'max' | null {
+  if (value === null) return null;
+  if (limits.max !== undefined && value > limits.max) return 'max';
+  if (limits.min !== undefined && value <= limits.min) return 'min';
+  return null;
+}

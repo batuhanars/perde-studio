@@ -432,10 +432,10 @@ export interface MeasurementStore {
    */
   setOrderDiscount: (orderId: string, amount: number | null) => void;
   /**
-   * İskonto yüzdesi (Teslim Revize A, A-d). Yüzdeyi yazar, eski `discount`'u
-   * `null` yapar; `null` iki alanı da boşaltır. 0–100 dışı ve `NaN` no-op.
+   * İskonto böleni (Teslim Revize AG): `35.000 / 1,2`. Böleni yazar, eski `discount` ve `discountPercent`i `null`
+   * yapar; `null` üçünü de boşaltır. `1` ve altı ile `NaN` no-op. Kilitli siparişte no-op.
    */
-  setOrderDiscountPercent: (orderId: string, percent: number | null) => void;
+  setOrderDiscountDivisor: (orderId: string, divisor: number | null) => void;
   setOrderDeposit: (orderId: string, amount: number | null) => void;
   /** `YYYY-MM-DD` (`deliveryDateFromPicker`) ya da `null` (temizle). */
   setDeliveryDate: (orderId: string, date: string | null) => void;

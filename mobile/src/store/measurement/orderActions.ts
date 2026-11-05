@@ -46,7 +46,7 @@ export function createOrderActions({ set, get }: StoreContext): Pick<
   | 'deleteOrdersOfCustomer'
   | 'hydrateOrders'
   | 'setOrderDiscount'
-  | 'setOrderDiscountPercent'
+  | 'setOrderDiscountDivisor'
   | 'setOrderDeposit'
   | 'setDeliveryDate'
   | 'setOrderDate'
@@ -180,14 +180,15 @@ export function createOrderActions({ set, get }: StoreContext): Pick<
       patchOrder(orderId, (order) => (order.discount === amount ? order : { ...order, discount: amount }));
     },
 
-    setOrderDiscountPercent: (orderId, percent) => {
-      if (!isValidAmount(percent)) return;
-      if (percent !== null && (percent < 0 || percent > 100)) return;
-      // Yüzde yazılınca eski tutar (TL) temizlenir: ikisinden en fazla biri dolu (A-a).
+    setOrderDiscountDivisor: (orderId, divisor) => {
+      if (!isValidAmount(divisor)) return;
+      // `1` ve altı yok sayılır (iskonto böleni 1'den büyük olmalı, Teslim Revize AG).
+      if (divisor !== null && divisor <= 1) return;
+      // Bölen yazılınca eski tutar (TL) ve yüzde temizlenir: üçünden en fazla biri dolu; `null` üçünü de boşaltır.
       patchOrder(orderId, (order) =>
-        order.discountPercent === percent && order.discount === null
+        order.discountDivisor === divisor && order.discountPercent === null && order.discount === null
           ? order
-          : { ...order, discountPercent: percent, discount: null },
+          : { ...order, discountDivisor: divisor, discountPercent: null, discount: null },
       );
     },
 

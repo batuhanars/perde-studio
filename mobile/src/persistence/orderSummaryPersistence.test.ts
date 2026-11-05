@@ -99,6 +99,18 @@ describe('iskonto, kapora, teslim tarihi ve kalemlerin kalıcılığı', () => {
     expect(zeros.deposit).toBe(0);
   });
 
+  it('iskonto böleni gidiş-dönüş: yazılır, yüklenir; yüzde ve tutar gibi null kalabilir', () => {
+    const db = openFile('divisor.db');
+    migrate(db);
+    const persister = createPersister(db, undefined, () => T0);
+    const withDivisor = stateWith(summaryOrder({ discount: null, discountDivisor: 1.2 }));
+    persister.flush(withDivisor);
+    expect(loadAll(db)).toStrictEqual(withDivisor);
+    expect(db.all<{ discount_divisor: number | null }>('SELECT discount_divisor FROM orders')[0].discount_divisor).toBe(1.2);
+    persister.flush(stateWith(summaryOrder({ discount: null, discountDivisor: null })));
+    expect(loadAll(db).orders[0].discountDivisor).toBeNull();
+  });
+
   it('kalem silme tombstone olur (deleted = 1), yükleme onu görmez; sıra korunur', () => {
     const db = openFile('b.db');
     migrate(db);

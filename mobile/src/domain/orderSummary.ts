@@ -197,7 +197,7 @@ export interface OrderMoney {
 
 /** Para zinciri (Ö1), tek yerde. */
 export function orderMoney(
-  order: Pick<Order, 'rooms' | 'discount' | 'discountPercent' | 'discountIncludesItems' | 'deposit' | 'items'>,
+  order: Pick<Order, 'rooms' | 'discount' | 'discountPercent' | 'discountDivisor' | 'discountIncludesItems' | 'deposit' | 'items'>,
 ): OrderMoney {
   let listTotal = 0;
   let missingPriceCount = 0;
@@ -221,14 +221,17 @@ export function orderMoney(
     else accessories += total;
   }
 
-  // Yüzde doluysa o kazanır (A-b); kuruşa yuvarlama para gösterimidir, sektör kuralı değil.
+  // Bölen doluysa o kazanır (Teslim Revize AG): iskonto = taban − taban / bölen (35.000 / 1,2 = 29.166,67); sonra yüzde (A-b).
+  // Kuruşa yuvarlama para gösterimidir, sektör kuralı değil.
   // Teslim J5: `discountIncludesItems` ise iskonto tabanı liste + aksesuar, Genel Toplam = Anlaşılan.
   // Eski siparişlerde (`false`) taban yalnız liste, aksesuar iskonto dışı eklenir.
   const base = order.discountIncludesItems ? listTotal + accessories : listTotal;
   const discount =
-    order.discountPercent !== null
-      ? Math.round(((base * order.discountPercent) / 100) * 100) / 100
-      : (order.discount ?? 0);
+    order.discountDivisor !== null
+      ? Math.round((base - base / order.discountDivisor) * 100) / 100
+      : order.discountPercent !== null
+        ? Math.round(((base * order.discountPercent) / 100) * 100) / 100
+        : (order.discount ?? 0);
   const deposit = order.deposit ?? 0;
   const agreed = base - discount;
   const grandTotal = order.discountIncludesItems ? agreed : agreed + accessories;
@@ -265,9 +268,10 @@ export const MONEY_LABELS = {
  * teklif ve föy buradan okur. Eski siparişte (`discountIncludesItems === false`) iskonto yoksa (tutar da yüzde de
  * `null`) "(iskonto dışı)" bilgisi anlamsızdır, etiket "Aksesuar" olur; iskontosu olan eski siparişte etiket aynen kalır.
  */
-export function accessoriesLabel(order: Pick<Order, 'discount' | 'discountPercent' | 'discountIncludesItems'>): string {
+export function accessoriesLabel(order: Pick<Order, 'discount' | 'discountPercent' | 'discountDivisor' | 'discountIncludesItems'>): string {
   if (order.discountIncludesItems) return MONEY_LABELS.accessoriesIncluded;
-  return order.discount === null && order.discountPercent === null ? MONEY_LABELS.accessoriesIncluded : MONEY_LABELS.accessories;
+  return order.discount === null && order.discountPercent === null && order.discountDivisor === null
+    ? MONEY_LABELS.accessoriesIncluded : MONEY_LABELS.accessories;
 }
 
 /** Tutar özeti satırının anahtarı (Teslim J5): ekran ve belge sıraya ve etikete bakar, tonu kendi seçer. */
@@ -286,7 +290,7 @@ export interface MoneyRow {
  * - eski sipariş: Liste Toplamı · İskonto · Anlaşılan Tutar · Aksesuar (iskonto dışı) · Genel Toplam · Alınan Kapora · Kalan.
  */
 export function orderMoneyRows(
-  order: Pick<Order, 'discount' | 'discountPercent' | 'discountIncludesItems' | 'deposit'>,
+  order: Pick<Order, 'discount' | 'discountPercent' | 'discountDivisor' | 'discountIncludesItems' | 'deposit'>,
   money: OrderMoney,
 ): MoneyRow[] {
   const listTotal: MoneyRow = { key: 'listTotal', label: MONEY_LABELS.listTotal, value: formatMoney(money.listTotal) };
@@ -324,13 +328,14 @@ function formatPercent(percent: number): string {
 
 /**
  * İskonto satırının etiketi ve değeri (A-c) — özet ekranı ve teklif PDF'i aynı
- * yardımcıyı kullanır. Yüzdeli: `İskonto %10` / `−1.250,00 ₺`; eski tutarlı:
+ * yardımcıyı kullanır. Bölenli (AG): `İskonto` / `−5.833,33 ₺` (bölen belgeye yazılmaz). Yüzdeli: `İskonto %10` / `−1.250,00 ₺`; eski tutarlı:
  * `İskonto` / bugünkü gösterim; ikisi de boş: `İskonto` / `—`.
  */
 export function discountDisplay(
-  order: Pick<Order, 'discount' | 'discountPercent'>,
+  order: Pick<Order, 'discount' | 'discountPercent' | 'discountDivisor'>,
   money: Pick<OrderMoney, 'discount'>,
 ): { label: string; value: string } {
+  if (order.discountDivisor !== null) return { label: MONEY_LABELS.discount, value: formatDiscount(money.discount) };
   if (order.discountPercent !== null) {
     return {
       label: `${MONEY_LABELS.discount} %${formatPercent(order.discountPercent)}`,
@@ -399,7 +404,7 @@ export function deliveryDateToPickerValue(stored: string | null): Date | null {
  * satırı + aksesuar kalemi), " · " ile. İkisi de yoksa `null` (şerit yok).
  */
 export function orderWarningText(
-  order: Pick<Order, 'rooms' | 'discount' | 'discountPercent' | 'discountIncludesItems' | 'deposit' | 'items'>,
+  order: Pick<Order, 'rooms' | 'discount' | 'discountPercent' | 'discountDivisor' | 'discountIncludesItems' | 'deposit' | 'items'>,
 ): string | null {
   const measurements = order.rooms.reduce((sum, room) => sum + roomMissing(room).measurements, 0);
   const money = orderMoney(order);

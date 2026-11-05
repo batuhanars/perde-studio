@@ -89,7 +89,7 @@ function EditRow({
  */
 export function MoneyCard({ order }: { order: Order }) {
   const locked = isOrderLocked(order);
-  const setOrderDiscountPercent = useMeasurementStore((state) => state.setOrderDiscountPercent);
+  const setOrderDiscountDivisor = useMeasurementStore((state) => state.setOrderDiscountDivisor);
   const setOrderDeposit = useMeasurementStore((state) => state.setOrderDeposit);
   const money = orderMoney(order);
 
@@ -102,12 +102,12 @@ export function MoneyCard({ order }: { order: Order }) {
     node?.measureInWindow((x, y, width, height) => setKeypad({ field, rect: { x, y, width, height } }));
   }
 
-  // Yazılan yüzdenin canlı TL karşılığı (A-d): hesap `orderMoney` ile aynı fonksiyondan.
+  // Yazılan bölenin canlı TL karşılığı (A-d, AG): hesap `orderMoney` ile aynı fonksiyondan.
   // J5: iskonto aksesuarı kapsıyorsa taban liste + aksesuar, sonuç satırı "Genel Toplam".
   function discountHint(value: number | null): string | null {
     const base = order.discountIncludesItems ? money.listTotal + money.accessories : money.listTotal;
-    if (value === null || value < 0 || value > 100 || base <= 0) return null;
-    const preview = orderMoney({ ...order, discountPercent: value });
+    if (value === null || value <= 1 || base <= 0) return null;
+    const preview = orderMoney({ ...order, discount: null, discountPercent: null, discountDivisor: value });
     const label = order.discountIncludesItems ? 'Genel Toplam' : 'Anlaşılan';
     return `= ${formatDiscount(preview.discount)} · ${label} ${formatMoney(preview.agreed)}`;
   }
@@ -183,16 +183,17 @@ export function MoneyCard({ order }: { order: Order }) {
       {keypad !== null && (
         <NumericKeypad
           key={keypad.field}
-          fieldLabel={keypad.field === 'discount' ? 'İskonto (%)' : 'Alınan Kapora (TL)'}
-          // Eski tutarlı siparişte boş açılır (A-d): `discountPercent` null.
-          currentValue={keypad.field === 'discount' ? order.discountPercent : order.deposit}
+          fieldLabel={keypad.field === 'discount' ? 'İskonto (bölen)' : 'Alınan Kapora (TL)'}
+          // Eski yüzdeli ya da tutarlı siparişte boş açılır (A-d): `discountDivisor` null.
+          currentValue={keypad.field === 'discount' ? order.discountDivisor : order.deposit}
           fieldRect={keypad.rect}
-          unitSuffix={keypad.field === 'discount' ? '%' : 'TL'}
-          max={keypad.field === 'discount' ? 100 : undefined}
-          maxMessage={keypad.field === 'discount' ? 'En fazla %100' : undefined}
+          // Bölende birim eki yok ('' birimsiz kipi açar: ondalık girilir, değer olduğu gibi döner).
+          unitSuffix={keypad.field === 'discount' ? '' : 'TL'}
+          min={keypad.field === 'discount' ? 1 : undefined}
+          minMessage={keypad.field === 'discount' ? "1'den büyük olmalı" : undefined}
           hint={keypad.field === 'discount' ? discountHint : undefined}
           onSubmit={(value) =>
-            keypad.field === 'discount' ? setOrderDiscountPercent(order.id, value) : setOrderDeposit(order.id, value)
+            keypad.field === 'discount' ? setOrderDiscountDivisor(order.id, value) : setOrderDeposit(order.id, value)
           }
           onClose={() => setKeypad(null)}
         />
