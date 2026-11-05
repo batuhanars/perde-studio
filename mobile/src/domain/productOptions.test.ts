@@ -33,12 +33,11 @@ describe('kural tablosu', () => {
     expect(jaluziVariants(null)).toEqual([]);
   });
 
-  it('çalışma şekli seçenekleri (Revize Q): jaluzi malzemeden bağımsız dört; stor/dikey stor manuel + motor, zebra yok (Revize T2)', () => {
+  it('çalışma şekli seçenekleri (Revize Q): jaluzi malzemeden bağımsız dört; stor/dikey stor/zebra manuel + motor (zebra Revize AD)', () => {
     for (const material of [null, 'metal', 'wood', 'fabric'] as const) {
       expect(driveChoices(jaluzi({ material }))).toEqual(['manual', 'reducer', 'motor']);
     }
-    for (const type of ['stor', 'dikey_stor'] as const) expect(driveChoices(createMechanical(type))).toEqual(['manual', 'motor']);
-    expect(driveChoices(createMechanical('zebra'))).toEqual([]);
+    for (const type of ['stor', 'dikey_stor', 'zebra'] as const) expect(driveChoices(createMechanical(type))).toEqual(['manual', 'motor']);
     for (const layer of [createTul(), createFon('left'), createGuneslik(), createRustik(), createWallpaper(), createMechanical('plise'), createMechanical('tul_stor')]) {
       expect(driveChoices(layer)).toEqual([]);
     }
@@ -295,9 +294,19 @@ describe('yön başlığı ve zincir yönü özeti (Revize T2)', () => {
     expect(driveSideTitle('reducer')).toBe('Redüktör Yönü');
   });
 
-  it('zebrada eski motor seçimi normalize ile düşer', () => {
+  it('zebrada motor seçimi normalize ile düşmez (Revize AD)', () => {
     const parsed = parseProductOptions('zebra', JSON.stringify({ drive: { kind: 'motor', power: 'electric', side: 'left' } }));
-    expect(parsed.drive).toEqual({ kind: null, power: null, side: null });
+    expect(parsed.drive).toEqual({ kind: 'motor', power: 'electric', side: 'left' });
+  });
+
+  it('zebrada motor: ek kalem açılır, manuele geçince silinir; özet Motor · Şarjlı · Sol', () => {
+    const zebra = createMechanical('zebra') as MechanicalLayer & { type: 'zebra' };
+    const options = mergeOptions('zebra', zebra.options, { drive: { kind: 'motor', power: 'rechargeable', side: 'left' } });
+    const motor = syncDriveAddon(zebra, { ...zebra, options });
+    expect(motor.addons.filter((addon) => addon.source === 'drive')).toHaveLength(1);
+    expect(optionsSummary(motor)).toBe('Motor · Şarjlı · Sol');
+    const back = { ...motor, options: mergeOptions('zebra', options, { drive: { kind: 'manual' } }) } as typeof motor;
+    expect(syncDriveAddon(motor, back).addons.filter((addon) => addon.source === 'drive')).toHaveLength(0);
   });
 
   it('optionsSummary: zincir yönü yalnız manuel/seçilmemişken, çalışma şeklinden sonra', () => {

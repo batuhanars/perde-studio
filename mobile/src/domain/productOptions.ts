@@ -302,8 +302,8 @@ export function driveSideTitle(kind: DriveKind | null): string {
 
 /**
  * Tipin çalışma şekli seçenekleri (Revize Q). Jaluzi: malzemeden bağımsız her zaman
- * manuel/redüktör/motor (Revize U1: otomasyon motor tipi). Stor, dikey stor: manuel, motor. Zebra: motor yok (Revize T2, U1), `[]`;
- * yalnız zincir yönü seçilir. Diğer tipler `[]`.
+ * manuel/redüktör/motor (Revize U1: otomasyon motor tipi). Stor, dikey stor, zebra: manuel, motor (zebrada motor
+ * Revize AD ile geldi, T2/U1'deki "motor yok" kararı geri alındı). Diğer tipler `[]`.
  */
 export function driveChoices(layer: { type: ProductType; options?: unknown }): readonly DriveKind[] {
   switch (layer.type) {
@@ -311,6 +311,7 @@ export function driveChoices(layer: { type: ProductType; options?: unknown }): r
       return ['manual', 'reducer', 'motor'];
     case 'stor':
     case 'dikey_stor':
+    case 'zebra':
       return ['manual', 'motor'];
     default:
       return [];
