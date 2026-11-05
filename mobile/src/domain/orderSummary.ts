@@ -7,6 +7,7 @@ import { addonTotal, formatMoney, layerMissingPriceCount, layerQuantityUnit, lay
 import { chainSuffix, isIncluded, productLayerLabels } from './product';
 import { optionsSummary } from './productOptions';
 import { roomRustikTally, rustikTallyText } from './rustikTally';
+import type { SupplyStatus } from './supplyStatus';
 import type { FabricUnit, LayerAddon, ProductLayer, ProductType, QuantityUnit } from './types';
 
 /**
@@ -51,6 +52,8 @@ export interface SummaryRow {
   options: string | null;
   /** Ek kalem satırında kalemin kimliği (L6), katman satırında `null`. */
   addonId: string | null;
+  /** Satırın ürün durumu (Teslim Revize AK). Yalnız özet ekranı okur; belge (`document.ts`) kullanmaz. */
+  supplyStatus: SupplyStatus;
 }
 
 /** Siparişe dahil olmayan ürün satırı (B-h): etiketi `Oda · etiket`, toplama girmez. */
@@ -95,6 +98,7 @@ export function summaryRow(
     total: lineTotal(layer.pricing),
     options: optionsSummary(layer),
     addonId: null,
+    supplyStatus: layer.supplyStatus,
   };
 }
 
@@ -116,6 +120,7 @@ export function summaryAddonRow(layer: ProductLayer, layerLabel: string, addon: 
     total: addonTotal(addon),
     options: null,
     addonId: addon.id,
+    supplyStatus: addon.supplyStatus,
   };
 }
 

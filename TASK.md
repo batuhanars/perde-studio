@@ -2431,7 +2431,7 @@ Contract: `contracts/TESLIM_REVIZE_D_CONTRACT.md`. Migration yok; A/B/C'den bağ
 Contract: `contracts/TESLIM_REVIZE_AK_CONTRACT.md`. Migration v22. tsc temiz · jest geçiyor. Dev push etmez, emülatöre dokunmaz.
 
 - [x] AK1 `supplyStatus` domain + v22 + satır eşlemesi + store eylemleri + testler, commit
-- [ ] AK2 özet: satır çipi, aksesuar çipi (kilitte de çalışır), şerit + toplu düğme, belgelerde yok + testler, commit
+- [x] AK2 özet: satır çipi, aksesuar çipi (kilitte de çalışır), şerit + toplu düğme, belgelerde yok + testler, commit
 - [ ] AK3-a `expo-notifications` + saf `buildDeliveryReminders` + testler, commit
 - [ ] AK3-b zamanlayıcı, tetikler, dokunma, Ayarlar → Bildirimler + testler, commit
 - [ ] PM: denetim + release APK emülatörde §7 (1.0.9 üstüne)

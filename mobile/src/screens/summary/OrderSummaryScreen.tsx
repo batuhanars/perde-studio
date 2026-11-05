@@ -9,6 +9,7 @@ import { ActionMenu } from '../../components/shared/ActionMenu';
 import type { Rect } from '../../components/shared/keypadPosition';
 import { AppText } from '../../components/ui/AppText';
 import { isOrderLocked, lockedLabel, type Order, type OrderItem } from '../../domain/order';
+import { orderSupplyCounts } from '../../domain/supplyStatus';
 import { accessoriesLabel, orderMoney, orderSummaryNotIncluded, orderSummaryRows, orderWarningText, summarySubtitle } from '../../domain/orderSummary';
 import { useCatalogStore } from '../../store/catalogStore';
 import { useCustomerStore } from '../../store/customerStore';
@@ -19,6 +20,7 @@ import { AccessoryGroup } from './AccessoryGroup';
 import { MoneyCard } from './MoneyCard';
 import { OrderNoteCard } from './OrderNoteCard';
 import { NotIncludedCard, RoomGroupCard } from './RoomGroupCard';
+import { SupplyStrip } from './SupplyStrip';
 import { SummaryTopBar } from './SummaryTopBar';
 import { WarningStrip } from './WarningStrip';
 import { ReopenedNotice } from '../../components/shared/ReopenedNotice';
@@ -56,6 +58,8 @@ export function OrderSummaryScreen({ order }: { order: Order }) {
   const setOrderDate = useMeasurementStore((state) => state.setOrderDate);
   const setOrderNote = useMeasurementStore((state) => state.setOrderNote);
   const removeOrderItem = useMeasurementStore((state) => state.removeOrderItem);
+  const setSupplyStatus = useMeasurementStore((state) => state.setSupplyStatus);
+  const markAllOrdered = useMeasurementStore((state) => state.markAllOrdered);
 
   const reopenNotice = contractReopenNotice(order.contract);
   const [form, setForm] = useState<FormState>({ kind: 'closed' });
@@ -64,6 +68,7 @@ export function OrderSummaryScreen({ order }: { order: Order }) {
   const groups = useMemo(() => orderSummaryRows(order, fabrics, pleatTypes, variants), [order, fabrics, pleatTypes, variants]);
   const notIncluded = useMemo(() => orderSummaryNotIncluded(order, fabrics, pleatTypes, variants), [order, fabrics, pleatTypes, variants]);
   const money = orderMoney(order);
+  const supplyCounts = useMemo(() => orderSupplyCounts(order), [order]);
   const locked = isOrderLocked(order);
   const lockedText = lockedLabel(order);
   const warning = orderWarningText(order);
@@ -86,6 +91,7 @@ export function OrderSummaryScreen({ order }: { order: Order }) {
 
   const listSection = (
     <View className="gap-4">
+      {supplyCounts.total > 0 && <SupplyStrip counts={supplyCounts} onMarkAllOrdered={() => markAllOrdered(order.id)} />}
       {groups.length === 0 && notIncluded.length === 0 ? (
         <View className="items-center justify-center rounded-[14px] border border-line-softer bg-white p-6">
           <AppText variant="subtitle" className="text-center text-[15px]">
@@ -93,7 +99,19 @@ export function OrderSummaryScreen({ order }: { order: Order }) {
           </AppText>
         </View>
       ) : (
-        groups.map((group) => <RoomGroupCard key={group.roomId} group={group} />)
+        groups.map((group) => (
+          <RoomGroupCard
+            key={group.roomId}
+            group={group}
+            onSupplyChange={(row, status) =>
+              setSupplyStatus(
+                order.id,
+                row.addonId === null ? { kind: 'layer', layerId: row.layerId } : { kind: 'addon', layerId: row.layerId, addonId: row.addonId },
+                status
+              )
+            }
+          />
+        ))
       )}
       <NotIncludedCard rows={notIncluded} />
       <AccessoryGroup
@@ -102,6 +120,7 @@ export function OrderSummaryScreen({ order }: { order: Order }) {
         onAdd={() => setForm({ kind: 'new' })}
         onEdit={(item) => setForm({ kind: 'edit', item })}
         onOpenMenu={(item, anchor) => setMenu({ item, anchor })}
+        onSupplyChange={(item, status) => setSupplyStatus(order.id, { kind: 'item', itemId: item.id }, status)}
         locked={locked}
         label={accessoriesLabel(order)}
       />

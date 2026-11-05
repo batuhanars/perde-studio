@@ -1,0 +1,58 @@
+import { useRef, useState } from 'react';
+import { Pressable, View } from 'react-native';
+
+import { ActionMenu } from '../../components/shared/ActionMenu';
+import type { Rect } from '../../components/shared/keypadPosition';
+import { AppText } from '../../components/ui/AppText';
+import { SUPPLY_STATUSES, supplyStatusLabel, type SupplyStatus } from '../../domain/supplyStatus';
+
+/**
+ * Durum tonları (Teslim Revize AK): yeni palet yok, var olan tema setleri. `in_shop` başarı tonu (kilit şeridinin
+ * `primary` ailesi), `not_ordered` kehribar (`eksik`), ara iki durum nötr. Metin her zaman yazılı, yalnız renge dayanılmaz.
+ */
+const TONE: Record<SupplyStatus, { box: string; text: string }> = {
+  not_ordered: { box: 'border-eksik-border bg-eksik-bg', text: 'text-eksik-dark' },
+  ordered: { box: 'border-line-strong bg-surface-alt', text: 'text-text-secondary' },
+  in_production: { box: 'border-line-strong bg-surface-alt', text: 'text-text-secondary' },
+  in_shop: { box: 'border-primary-border bg-primary-light', text: 'text-primary-dark' },
+};
+
+/**
+ * Satırın durum çipi: dokununca dört seçenekli çapalı menü (`ActionMenu`). Kilitli siparişte de çalışır, çağıran
+ * `disabled` vermez; çip bir `Pressable` olduğundan dokunuşu yutar, satırın düzenleme formunu açmaz.
+ */
+export function SupplyStatusChip({ status, onSelect, label }: { status: SupplyStatus; onSelect: (status: SupplyStatus) => void; label: string }) {
+  const ref = useRef<View>(null);
+  const [anchor, setAnchor] = useState<Rect | null>(null);
+  const tone = TONE[status];
+
+  return (
+    <>
+      <Pressable
+        ref={ref}
+        onPress={() => ref.current?.measureInWindow((x, y, width, height) => setAnchor({ x, y, width, height }))}
+        accessibilityLabel={`${label}, ürün durumu: ${supplyStatusLabel(status)}`}
+        hitSlop={8}
+        className={`mt-1 self-start rounded-md border px-2.5 py-1 ${tone.box}`}
+      >
+        <AppText variant="body" className={`font-sans-bold text-[12px] ${tone.text}`} numberOfLines={1}>
+          {supplyStatusLabel(status)}
+        </AppText>
+      </Pressable>
+      {anchor !== null && (
+        <ActionMenu
+          anchorRect={anchor}
+          rows={SUPPLY_STATUSES.map((option) => ({
+            label: supplyStatusLabel(option),
+            icon: option === status ? 'radio-button-checked' : 'radio-button-unchecked',
+            onPress: () => {
+              setAnchor(null);
+              onSelect(option);
+            },
+          }))}
+          onClose={() => setAnchor(null)}
+        />
+      )}
+    </>
+  );
+}

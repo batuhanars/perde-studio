@@ -5,7 +5,9 @@ import type { SummaryNotIncludedRow, SummaryRoomGroup, SummaryRow } from '../../
 import { formatMoney, formatMoneyAmount, formatQuantity } from '../../domain/pricing';
 import { catalogNoun } from '../../domain/productTypes';
 import { toTurkishUpperCase } from '../../lib/text';
+import type { SupplyStatus } from '../../domain/supplyStatus';
 import { TYPE_BADGE } from '../../theme/typeBadge';
+import { SupplyStatusChip } from './SupplyStatusChip';
 
 /**
  * Sütun ağırlıkları (flex): sabit piksel yerine oran (CLAUDE.md kural 7), aynı
@@ -20,7 +22,19 @@ export const SUMMARY_COLUMNS = {
   total: 1.6,
 } as const;
 
-function SummaryRowView({ row, notIncluded = false }: { row: SummaryRow; notIncluded?: boolean }) {
+/**
+ * Satır. Durum çipi kumaş adı sütununun altında (dar satırda ad kısalır, çip alta iner, sayısal sütunlar bozulmaz);
+ * "Siparişe dahil değil" kartında çip yok (`onSupplyChange` verilmez).
+ */
+function SummaryRowView({
+  row,
+  notIncluded = false,
+  onSupplyChange,
+}: {
+  row: SummaryRow;
+  notIncluded?: boolean;
+  onSupplyChange?: (row: SummaryRow, status: SupplyStatus) => void;
+}) {
   return (
     <View className="flex-row items-center gap-3 border-b border-line-faint px-4 py-3">
       <View style={{ flex: SUMMARY_COLUMNS.chip }}>
@@ -57,6 +71,9 @@ function SummaryRowView({ row, notIncluded = false }: { row: SummaryRow; notIncl
           <AppText variant="subtitle" className="text-[13px] text-text-muted" numberOfLines={2}>
             {row.options}
           </AppText>
+        )}
+        {!notIncluded && onSupplyChange !== undefined && (
+          <SupplyStatusChip status={row.supplyStatus} label={`${row.label} ${row.fabricName ?? ''}`.trim()} onSelect={(status) => onSupplyChange(row, status)} />
         )}
       </View>
       <AppText
@@ -108,7 +125,7 @@ export function NotIncludedCard({ rows }: { rows: SummaryNotIncludedRow[] }) {
 }
 
 /** Oda grubu (Ö4): başlıkta oda adı + oda ara toplamı (yalnız fiyatı tam satırlar), altında ürün satırları. */
-export function RoomGroupCard({ group }: { group: SummaryRoomGroup }) {
+export function RoomGroupCard({ group, onSupplyChange }: { group: SummaryRoomGroup; onSupplyChange: (row: SummaryRow, status: SupplyStatus) => void }) {
   return (
     <View className="overflow-hidden rounded-[14px] border border-line-softer bg-white">
       <View className="flex-row items-center justify-between gap-3 border-b border-line-softer bg-primary-light px-4 py-2.5">
@@ -120,7 +137,7 @@ export function RoomGroupCard({ group }: { group: SummaryRoomGroup }) {
         </AppText>
       </View>
       {group.rows.map((row) => (
-        <SummaryRowView key={`${row.layerId}-${row.addonId ?? 'layer'}`} row={row} />
+        <SummaryRowView key={`${row.layerId}-${row.addonId ?? 'layer'}`} row={row} onSupplyChange={onSupplyChange} />
       ))}
       {group.rustikTally !== null && (
         <View className="px-4 py-2.5">
