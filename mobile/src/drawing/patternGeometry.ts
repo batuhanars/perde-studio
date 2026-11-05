@@ -1,5 +1,5 @@
 import { OUTLINE_STROKE } from '../theme/windowWidth';
-import { type BodyRect, type FonOutline, fonOutline, type LayerPlacement, type Point, type QuadPiece, tulGatherOutlines } from './productLayerGeometry';
+import { type BodyRect, type FonOutline, fonOutline, type LayerPlacement, pairFullBox, type Point, type QuadPiece, tulGatherOutlines } from './productLayerGeometry';
 
 /**
  * Katman desenleri, zincir ve "dahil değil" sabitleri + saf koordinat
@@ -17,6 +17,8 @@ export const FON_FOLD_MIN_COUNT = 3;
 export const CHAIN_INSET_DP = 4;
 export const CHAIN_LENGTH_RATIO = 0.35;
 export const CHAIN_DOT_RADIUS_DP = 3;
+/** Tül storun çift zincirinde iki paralel çizgi arası (Revize AE): tek zincirden iki zincir varmış gibi. */
+export const TUL_STOR_CHAIN_GAP_DP = 4;
 /** Dahil olmayan katman: mevcut opaklıkla çarpılan ek opaklık, kesikli kenar (kesik, boşluk). */
 export const EXCLUDED_OPACITY = 0.35;
 export const EXCLUDED_DASH_DP = 4;
@@ -137,6 +139,8 @@ export function tulGatherParts(placement: Parameters<typeof tulGatherOutlines>[0
 
 export interface ChainShape {
   x: number;
+  /** Yalnız tül storun çift zincirinde (Revize AE): ikinci çizginin x'i (dış çizgiden içeri); nokta aynı `y2`de. */
+  twinX?: number;
   y1: number;
   y2: number;
   dot: Point;
@@ -148,16 +152,32 @@ export interface ChainShape {
  * altından aşağı kutu yüksekliğinin %35'i kadar sarkan çizgi, ucunda nokta.
  * Gövde altını (nokta dahil) geçmez, geçecekse kısalır. Yön yoksa ya da kutu
  * değilse `null`.
+ *
+ * Tül stor (Revize AE): zincir çiftin TAM kutusuna göre, kutunun tepesinden başlar, stor bölmesinin altından
+ * `CHAIN_LENGTH_RATIO × tam kutu boyu` sarkar; `TUL_STOR_CHAIN_GAP_DP` aralıklı iki paralel çizgi (`twinX`, iç
+ * çizgi). Tek zincir iki zincir gibi görünür. Stor bölmesi kendi zincirini çizmez (`null`).
  */
 export function chainShape(
-  placement: Pick<LayerPlacement, 'shape' | 'x' | 'y' | 'width' | 'height' | 'chainSide'>,
+  placement: Pick<LayerPlacement, 'shape' | 'x' | 'y' | 'width' | 'height' | 'chainSide'> & Partial<Pick<LayerPlacement, 'type' | 'pairPart'>>,
   body: Pick<BodyRect, 'bottom'>
 ): ChainShape | null {
   if (placement.shape !== 'box' || !placement.chainSide) return null;
-  const x = placement.chainSide === 'right' ? placement.x + placement.width - CHAIN_INSET_DP : placement.x + CHAIN_INSET_DP;
-  const y1 = placement.y + placement.height;
-  const y2 = Math.max(y1, Math.min(y1 + placement.height * CHAIN_LENGTH_RATIO, body.bottom - CHAIN_DOT_RADIUS_DP));
-  return { x, y1, y2, dot: { x, y: y2 }, radius: CHAIN_DOT_RADIUS_DP };
+  const tulStor = placement.type === 'tul_stor';
+  if (tulStor && placement.pairPart !== 'tul') return null;
+  const box = tulStor ? pairFullBox(placement, placement.pairPart) : placement;
+  const right = placement.chainSide === 'right';
+  const x = right ? box.x + box.width - CHAIN_INSET_DP : box.x + CHAIN_INSET_DP;
+  const bottom = box.y + box.height;
+  const y1 = tulStor ? box.y : bottom;
+  const y2 = Math.max(bottom, Math.min(bottom + box.height * CHAIN_LENGTH_RATIO, body.bottom - CHAIN_DOT_RADIUS_DP));
+  return {
+    x,
+    ...(tulStor ? { twinX: right ? x - TUL_STOR_CHAIN_GAP_DP : x + TUL_STOR_CHAIN_GAP_DP } : {}),
+    y1,
+    y2,
+    dot: { x, y: y2 },
+    radius: CHAIN_DOT_RADIUS_DP,
+  };
 }
 
 /**

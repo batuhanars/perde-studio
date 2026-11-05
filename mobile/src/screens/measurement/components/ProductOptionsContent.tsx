@@ -19,7 +19,7 @@ import {
   type PlisePane,
   type TulGather,
 } from '../../../domain/productOptions';
-import type { CurtainSide, DikeyStorLayer, FonLayer, JaluziLayer, PliseLayer, ProductLayer, StorLayer, TulLayer, Window, ZebraLayer } from '../../../domain/types';
+import type { CurtainSide, DikeyStorLayer, FonLayer, JaluziLayer, PliseLayer, ProductLayer, StorLayer, TulLayer, TulStorLayer, Window, ZebraLayer } from '../../../domain/types';
 import { normalizeOptionalText } from '../../../lib/text';
 import { useMeasurementStore } from '../../../store/measurementStore';
 import { FON_COLORS } from '../../../theme/fonColors';
@@ -58,6 +58,8 @@ export function ProductOptionsContent({ win, layer }: ProductOptionsContentProps
       return <ZebraRows layer={layer} patch={patch} onChainSide={onChainSide} />;
     case 'dikey_stor':
       return <DikeyStorRows layer={layer} patch={patch} onChainSide={onChainSide} />;
+    case 'tul_stor':
+      return <TulStorRows layer={layer} patch={patch} onChainSide={onChainSide} />;
     case 'plise':
       return <PliseRows win={win} layer={layer} patch={patch} />;
     case 'tul':
@@ -159,7 +161,7 @@ function DikeyStorRows({ layer, patch, onChainSide }: { layer: DikeyStorLayer; p
 }
 
 /** Çalışma şekli → yön: üst seçim yapılınca alt satır belirir (kural `driveChoices` / `needsSide`); motor seçiliyken "Motor Tipi" (Revize U1) çalışma şeklinin altında, yönden önce çıkar. */
-function DriveRows({ layer, patch, onChainSide }: { layer: JaluziLayer | StorLayer | ZebraLayer | DikeyStorLayer; patch: Patcher; onChainSide: (side: CurtainSide | null) => void }) {
+function DriveRows({ layer, patch, onChainSide }: { layer: JaluziLayer | StorLayer | ZebraLayer | DikeyStorLayer | TulStorLayer; patch: Patcher; onChainSide: (side: CurtainSide | null) => void }) {
   const drive: DriveOptions = layer.options.drive;
   const choices = driveChoices(layer);
   const setDrive = (next: Partial<DriveOptions>) => patch({ drive: next });
@@ -194,6 +196,15 @@ function DriveRows({ layer, patch, onChainSide }: { layer: JaluziLayer | StorLay
         <ChipSection title={driveSideTitle(drive.kind)} choices={sideChoices()} selected={drive.side} onSelect={(value: CurtainSide | null) => setDrive({ side: value })} />
       )}
     </>
+  );
+}
+
+/** Tül stor (Revize AE): çalışma şekli ve yön TEK ayar, başlangıç bölmesinde saklanır. */
+function TulStorRows({ layer, patch, onChainSide }: { layer: TulStorLayer; patch: Patcher; onChainSide: ChainSetter }) {
+  return (
+    <View className="gap-4">
+      <DriveRows layer={layer} patch={patch} onChainSide={onChainSide} />
+    </View>
   );
 }
 

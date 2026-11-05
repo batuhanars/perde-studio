@@ -262,7 +262,7 @@ export function createMechanical(
     case 'plise':
       return { ...base, type, options: defaultOptions('plise') };
     case 'tul_stor':
-      return { ...base, type };
+      return { ...base, type, options: defaultOptions('tul_stor') };
   }
 }
 
@@ -646,12 +646,36 @@ export function effectiveChainSide(layer: ProductLayer): CurtainSide | null {
 }
 
 /**
+ * Tül storun stor bölmesi çalışma şekli ve zincir yönünü okumaz (Revize AE): tek ayar başlangıç bölmesindedir.
+ * Saklı değerine dokunulmaz.
+ */
+function readsOwnChain(layer: ProductLayer): boolean {
+  return !(layer.type === 'tul_stor' && layer.pairPart === 'stor');
+}
+
+/** Tül stor ayarı çifte aittir: pencere başlığı bölme adını taşımaz ("Tül Stor 1 · Tül" -> "Tül Stor 1"). Diğer katmanlarda etiket aynen. */
+export function optionsLabel(layer: ProductLayer, label: string): string {
+  if (layer.type !== 'tul_stor' || layer.pairPart === null) return label;
+  return label.replace(` · ${PAIR_PART_LABELS[layer.pairPart]}`, '');
+}
+
+/**
+ * Seçenek ayarının sahibi (Revize AE): tül stor çiftinde stor bölmesinden başlangıç bölmesi, diğer her katmanda
+ * katmanın kendisi. Hızlı menü stor bölmesine dokunulsa da aynı tek ayarı açar; ölçü ve fiyat bölmeye özel kalır.
+ */
+export function optionsOwner(layers: readonly ProductLayer[], layer: ProductLayer): ProductLayer {
+  if (layer.type !== 'tul_stor' || layer.pairPart !== 'stor') return layer;
+  const partner = pairedLayer(layers, layer);
+  return partner !== null && partner.pairPart === 'tul' ? partner : layer;
+}
+
+/**
  * Tuvalde ve PDF çiziminde ÇİZİLEN zincir tarafı (Teslim Revize M3, T5): manuel ya da çalışma şekli seçilmemiş
  * mekanik `chainSide`; redüktör, motor ve otomasyon `null` (redüktörün kendi kutu çizimi var, `layerDetailOps`); zincirsiz
  * tip (plise) `null`. `effectiveChainSide` belgedeki "Zincir" yazısı için olduğu gibi kalır.
  */
 export function drawnChainSide(layer: ProductLayer): CurtainSide | null {
-  if (!isMechanicalLayer(layer) || !hasChain(layer.type)) return null;
+  if (!isMechanicalLayer(layer) || !hasChain(layer.type) || !readsOwnChain(layer)) return null;
   return driveAllowsChain(layer) ? layer.chainSide : null;
 }
 
@@ -660,7 +684,7 @@ export function drawnChainSide(layer: ProductLayer): CurtainSide | null {
  * seçilmemiş ya da manuel. Motor, otomasyon, redüktörde zincir yok; panel çipleri de gizlenir.
  */
 export function canHaveChain(layer: ProductLayer): boolean {
-  return isMechanicalLayer(layer) && hasChain(layer.type) && driveAllowsChain(layer);
+  return isMechanicalLayer(layer) && hasChain(layer.type) && readsOwnChain(layer) && driveAllowsChain(layer);
 }
 
 /** Panel satırındaki salt okunur ölçü: "G × Y"; boş ölçü `?`. Tül, güneşlik ve rustiğin ölçüsü ayrı çipte, `null`. */

@@ -755,7 +755,7 @@ export function rowToLayer(
         case 'plise':
           return { ...mechanical, type: 'plise', options: parseProductOptions('plise', row.options) };
         default:
-          return { ...mechanical, type: 'tul_stor' } satisfies MechanicalLayer;
+          return { ...mechanical, type: 'tul_stor', options: parseProductOptions('tul_stor', row.options) } satisfies MechanicalLayer;
       }
     }
   }

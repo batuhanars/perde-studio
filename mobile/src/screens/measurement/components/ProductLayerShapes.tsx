@@ -104,6 +104,12 @@ function ChainView({ placement, body }: { placement: LayerPlacement; body: Pick<
     <Group opacity={placement.included ? 1 : EXCLUDED_OPACITY}>
       <Line p1={{ x: chain.x, y: chain.y1 }} p2={{ x: chain.x, y: chain.y2 }} color={SKIA_COLORS.frame} strokeWidth={EDGE_STROKE} />
       <Circle cx={chain.dot.x} cy={chain.dot.y} r={chain.radius} color={SKIA_COLORS.frame} />
+      {chain.twinX !== undefined && (
+        <>
+          <Line p1={{ x: chain.twinX, y: chain.y1 }} p2={{ x: chain.twinX, y: chain.y2 }} color={SKIA_COLORS.frame} strokeWidth={EDGE_STROKE} />
+          <Circle cx={chain.twinX} cy={chain.dot.y} r={chain.radius} color={SKIA_COLORS.frame} />
+        </>
+      )}
     </Group>
   );
 }

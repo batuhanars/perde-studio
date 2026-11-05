@@ -56,7 +56,8 @@ export function panelLabelSpot(
       .filter((chain) => chain.y1 < top + height && chain.y2 + chain.radius > top)
       .map((chain) => {
         const reach = chain.radius + LABEL_CHAIN_GAP_DP + half;
-        return { from: chain.x - reach, to: chain.x + reach };
+        // Çift zincirde (tül stor) iki çizgi de engeldir (Revize AE).
+        return { from: Math.min(chain.x, chain.twinX ?? chain.x) - reach, to: Math.max(chain.x, chain.twinX ?? chain.x) + reach };
       });
     const free = (cx: number) => forbidden.every((range) => cx <= range.from + 1e-9 || cx >= range.to - 1e-9);
     const candidates = [base.cx, ...forbidden.flatMap((range) => [range.from, range.to])]

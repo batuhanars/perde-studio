@@ -2,7 +2,7 @@ import { Pressable, View } from 'react-native';
 
 import type { Rect } from '../../../components/shared/keypadPosition';
 import { AppText } from '../../../components/ui/AppText';
-import type { CurtainSide, ProductLayer, Window } from '../../../domain/types';
+import type { ProductLayer, Window } from '../../../domain/types';
 import { useCatalogStore } from '../../../store/catalogStore';
 import { glassOrdinal, hasMultipleGlasses, isMechanicalLayer, isPairStart, isPaired, PAIR_PART_LABELS, productLayerLabels, productPanelOrder, productSizeChips } from '../../../domain/product';
 import { hasOptions, optionsSummary } from '../../../domain/productOptions';
@@ -26,7 +26,6 @@ interface ProductsSectionProps {
   onOpenProductNote: (layerId: string) => void;
   onChangeGlass: (layerId: string) => void;
   onRemoveLayer: (layerId: string) => void;
-  onSetChainSide: (layerId: string, side: CurtainSide | null) => void;
   /** Satırdaki fiyat satırına dokununca "Kumaş ve Fiyat" penceresi (§5e). */
   onOpenPricing: (layerId: string) => void;
   /** Rustikte "Perdeler" düğmesi (H2/5). */
@@ -60,7 +59,6 @@ export function ProductsSection({
   onOpenProductNote,
   onChangeGlass,
   onRemoveLayer,
-  onSetChainSide,
   onOpenPricing,
   onEditAttachments,
   onOpenOptions,
@@ -137,7 +135,6 @@ export function ProductsSection({
               onRemove={() => onRemoveLayer(headLayer.id)}
               pricing={model.pricing}
               onOpenPricing={model.onOpenPricing}
-              onSetChainSide={(side) => onSetChainSide(headLayer.id, side)}
               onEditAttachments={() => onEditAttachments(headLayer.id)}
               optionsText={optionsSummary(headLayer)}
               onOpenOptions={hasOptions(headLayer.type) ? () => onOpenOptions(headLayer.id) : null}

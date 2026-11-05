@@ -45,7 +45,7 @@ describe('M1: renkler ve placement girdisi', () => {
     expect(by('s').options).toEqual((stor as { options: unknown }).options);
     expect(by('s').pairPart).toBeNull();
     expect(by('ts').pairPart).toBe('tul');
-    expect(by('ts').options).toBeUndefined();
+    expect(by('ts').options).toEqual({ drive: { kind: null, power: null, side: null } }); // tül stor seçenekli (Revize AE)
     expect(by('f').options).toEqual((fon as { options: unknown }).options);
     expect(by('t').options).toEqual({ gather: null });
   });
@@ -665,7 +665,7 @@ describe('M3: zincir / redüktör tarafı ve N1 tül stor bölmeleri', () => {
     expect(chainShape(by('m'), BODY)).toBeNull();
   });
 
-  it('N1 tül stor: iki ayrı bölme (üst tül, alt stor), çakışmaz, birleşimi satır kutusu; her bölmenin zinciri kendi kutusundan', () => {
+  it('N1 tül stor: iki ayrı bölme (üst tül, alt stor), çakışmaz, birleşimi satır kutusu; zincir yalnız tül bölmesinde, çiftin tam kutusundan (Revize AE)', () => {
     const [tul, stor] = createMechanicalPair('tul_stor', null);
     const placements = win([
       { ...tul, id: 'tul', chainSide: 'left' } as ProductLayer,
@@ -678,12 +678,9 @@ describe('M3: zincir / redüktör tarafı ve N1 tül stor bölmeleri', () => {
     expect(t.y + t.height).toBeCloseTo(s.y, 6);
     expect(t.height).toBeCloseTo(s.height, 6);
     const tulChain = chainShape(t, BODY)!;
-    const storChain = chainShape(s, BODY)!;
     expect(tulChain.x).toBeCloseTo(t.x + CHAIN_INSET_DP, 6);
-    expect(storChain.x).toBeCloseTo(s.x + CHAIN_INSET_DP, 6);
-    expect(tulChain.y1).toBeCloseTo(t.y + t.height, 6);
-    expect(storChain.y1).toBeCloseTo(s.y + s.height, 6);
-    expect(tulChain.y1).not.toBeCloseTo(storChain.y1, 3); // aynı tarafta bile farklı noktalarda
+    expect(tulChain.y1).toBeCloseTo(t.y, 6); // kutunun tepesi
+    expect(chainShape(s, BODY)).toBeNull(); // stor bölmesi kendi zincirini çizmez
   });
 });
 

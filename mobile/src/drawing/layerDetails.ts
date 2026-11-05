@@ -471,8 +471,9 @@ export function layerDetailOps(placement: LayerPlacement, body: BodyRect): DrawO
     case 'plise':
       return pliseDecoration(box, placement.options as PliseOptions | undefined, placement.pairPart);
     case 'tul_stor':
-      // Tül bölmesi desensiz düz açık dolgu (Revize T3); stor bölmesi yatay çizgili.
-      return placement.pairPart === 'tul' ? [] : storPattern(box);
+      // Tül bölmesi desensiz düz açık dolgu (Revize T3), üstünde tek motor silindiri (Revize AE: çiftin tepesi);
+      // stor bölmesi yatay çizgili, motor çizmez.
+      return placement.pairPart === 'tul' ? motorCylinder(box, body, drive) : storPattern(box);
     case 'duvar_kagidi':
       return wallpaperDots(box);
     default:

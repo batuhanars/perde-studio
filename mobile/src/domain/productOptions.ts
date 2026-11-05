@@ -7,8 +7,8 @@ import type { CurtainSide, ProductLayer } from './types';
  *
  * Seçenek yalnız bilgidir, fiyat üretmez (kural 4); fiyat = miktar × birim fiyat
  * kalır. Motor/otomasyon seçimi ek kalem satırı açar (L6), o da elle fiyatlanır.
- * Seçenek taşıyan tipler: tül, fon, stor, dikey stor, zebra, jaluzi, plise.
- * Güneşlik, rustik, duvar kağıdı ve tül storda seçenek yoktur.
+ * Seçenek taşıyan tipler: tül, fon, stor, dikey stor, zebra, tül stor, jaluzi, plise.
+ * Güneşlik, rustik ve duvar kağıdında seçenek yoktur.
  *
  * Boş seçim `null`dur. Saklama JSON; bozuk ya da eksik veri varsayılana düşer,
  * patlamaz (`parseProductOptions`).
@@ -50,6 +50,14 @@ export interface ZebraOptions {
   drive: DriveOptions;
   /** Jumbo kasa (Revize AD): `null` = seçilmedi. Fiyat üretmez. */
   jumboFrame: boolean | null;
+}
+
+/**
+ * Tül stor (Revize AE): çalışma şekli ve yön TEKtir, çiftin başlangıç bölmesinde (`pairPart: 'tul'`) saklanır;
+ * stor bölmesi bunları okumaz. Yön: manuelde `chain_side`, motorda `drive.side`.
+ */
+export interface TulStorOptions {
+  drive: DriveOptions;
 }
 
 export type DikeyStorOpening = 'left' | 'right' | 'center';
@@ -94,6 +102,7 @@ export interface OptionsByType {
   stor: StorOptions;
   dikey_stor: DikeyStorOptions;
   zebra: ZebraOptions;
+  tul_stor: TulStorOptions;
   jaluzi: JaluziOptions;
   plise: PliseOptions;
 }
@@ -102,9 +111,9 @@ export type OptionedType = keyof OptionsByType;
 
 export type ProductOptions = OptionsByType[OptionedType];
 
-const OPTIONED_TYPES: ReadonlySet<string> = new Set<OptionedType>(['tul', 'fon', 'stor', 'dikey_stor', 'zebra', 'jaluzi', 'plise']);
+const OPTIONED_TYPES: ReadonlySet<string> = new Set<OptionedType>(['tul', 'fon', 'stor', 'dikey_stor', 'zebra', 'tul_stor', 'jaluzi', 'plise']);
 
-/** Tipin seçeneği var mı (güneşlik, rustik, duvar kağıdı, tül stor: yok). */
+/** Tipin seçeneği var mı (güneşlik, rustik, duvar kağıdı: yok). */
 export function hasOptions(type: ProductType): type is OptionedType {
   return OPTIONED_TYPES.has(type);
 }
@@ -128,6 +137,8 @@ export function defaultOptions(type: ProductType): ProductOptions | null {
       return { opening: null, drive: emptyDrive(), laser: false };
     case 'zebra':
       return { drive: emptyDrive(), jumboFrame: null };
+    case 'tul_stor':
+      return { drive: emptyDrive() };
     case 'jaluzi':
       return { material: null, variant: null, drive: emptyDrive(), ribbon: false, ribbonColor: null, zigil: null };
     case 'plise':
@@ -226,6 +237,8 @@ function readOptions(type: OptionedType, source: Record<string, unknown>): Produ
       return { opening: oneOf<DikeyStorOpening>(source.opening, ['left', 'right', 'center']), drive: readDrive(source.drive), laser: source.laser === true };
     case 'zebra':
       return { drive: readDrive(source.drive), jumboFrame: typeof source.jumboFrame === 'boolean' ? source.jumboFrame : null };
+    case 'tul_stor':
+      return { drive: readDrive(source.drive) };
     case 'jaluzi':
       return {
         material: oneOf<JaluziMaterial>(source.material, ['metal', 'wood', 'fabric']),
@@ -312,6 +325,7 @@ export function driveChoices(layer: { type: ProductType; options?: unknown }): r
     case 'stor':
     case 'dikey_stor':
     case 'zebra':
+    case 'tul_stor':
       return ['manual', 'motor'];
     default:
       return [];
@@ -348,8 +362,9 @@ export function normalizeOptions(type: OptionedType, options: ProductOptions): P
     }
     case 'stor':
     case 'zebra':
+    case 'tul_stor':
     case 'dikey_stor': {
-      const source = options as StorOptions | ZebraOptions | DikeyStorOptions;
+      const source = options as StorOptions | ZebraOptions | DikeyStorOptions | TulStorOptions;
       return { ...source, drive: normalizeDrive(source.drive, driveChoices({ type })) };
     }
     case 'plise': {
@@ -365,14 +380,20 @@ export function normalizeOptions(type: OptionedType, options: ProductOptions): P
 // ---------------------------------------------------------------------------
 // Katman erişimi, birleştirme ve özet metni
 
-/** Katmanın seçeneği (seçeneği olmayan tipte `null`: güneşlik, rustik, duvar kağıdı, tül stor). */
+/** Katmanın seçeneği (seçeneği olmayan tipte `null`: güneşlik, rustik, duvar kağıdı). */
 export function layerOptions(layer: ProductLayer): ProductOptions | null {
   return 'options' in layer ? layer.options : null;
 }
 
-/** Çalışma şekli seçeneği olan katmanda (jaluzi, stor, zebra, dikey stor) `drive`; diğerlerinde `null`. */
+/**
+ * Çalışma şekli seçeneği olan katmanda (jaluzi, stor, zebra, dikey stor, tül stor) `drive`; diğerlerinde `null`.
+ * Tül storun stor bölmesi çalışma şeklini okumaz (Revize AE): `null`.
+ */
 export function layerDrive(layer: ProductLayer): DriveOptions | null {
   switch (layer.type) {
+    case 'tul_stor':
+      if (layer.pairPart === 'stor') return null;
+      return (layer.options as { drive: DriveOptions } | undefined)?.drive ?? null;
     case 'jaluzi':
     case 'stor':
     case 'zebra':
@@ -386,7 +407,7 @@ export function layerDrive(layer: ProductLayer): DriveOptions | null {
 
 /**
  * Zincir yönü bu katmanda anlamlı mı: çalışma şekli seçilmemiş ya da manuel (L4). Motor
- * ve redüktörde zincir yoktur. Seçeneği olmayan zincirli tipte (tül stor) hep evet. Saklı `chain_side`e dokunulmaz.
+ * ve redüktörde zincir yoktur. Saklı `chain_side`e dokunulmaz.
  */
 export function driveAllowsChain(layer: ProductLayer): boolean {
   const kind = layerDrive(layer)?.kind ?? null;
@@ -404,6 +425,7 @@ export type OptionsPatch =
   | WithDrive<JaluziOptions>
   | WithDrive<StorOptions>
   | WithDrive<ZebraOptions>
+  | WithDrive<TulStorOptions>
   | WithDrive<DikeyStorOptions>
   | Partial<PliseOptions>
   | Partial<TulOptions>
@@ -511,6 +533,10 @@ export function optionsSummary(layer: ProductLayer): string | null {
     case 'zebra':
       parts.push(...driveParts(layer.options.drive, layer.chainSide));
       if (layer.options.jumboFrame === true) parts.push('Jumbo Kasa');
+      break;
+    case 'tul_stor':
+      // Tek ayar başlangıç bölmesinde (Revize AE): stor bölmesinde metin yok, özet ve belgede tek satır.
+      if (layer.pairPart !== 'stor') parts.push(...driveParts(layer.options.drive, layer.chainSide));
       break;
     case 'dikey_stor': {
       const options = layer.options;

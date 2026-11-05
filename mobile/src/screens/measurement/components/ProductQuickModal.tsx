@@ -6,7 +6,7 @@ import type { Rect } from '../../../components/shared/keypadPosition';
 import { AppText } from '../../../components/ui/AppText';
 import { MaterialIcons } from '../../../components/ui/Icon';
 import { formatMeasurement } from '../../../domain/measurement';
-import { productLayerLabels, productSizeChips } from '../../../domain/product';
+import { optionsLabel, optionsOwner, productLayerLabels, productSizeChips } from '../../../domain/product';
 import { hasOptions, optionsSummary } from '../../../domain/productOptions';
 import type { Window } from '../../../domain/types';
 import { useCatalogStore } from '../../../store/catalogStore';
@@ -101,11 +101,13 @@ export function ProductQuickModal({ win, layerIds, roomName, onClose }: ProductQ
   }
 
   if (step.kind === 'options' && activeLayer !== null) {
+    // Tül storda stor bölmesine dokunulsa da tek ayar başlangıç bölmesindedir (Revize AE).
+    const target = optionsOwner(layers, activeLayer);
     return (
       <ProductOptionsModal
         win={win}
-        layerId={activeLayer.id}
-        layerLabel={labels[activeIndex]}
+        layerId={target.id}
+        layerLabel={optionsLabel(target, labels[layers.indexOf(target)])}
         onClose={onClose}
         onBack={() => setStep({ kind: 'menu', layerId: activeLayer.id })}
       />
@@ -172,6 +174,7 @@ export function ProductQuickModal({ win, layerIds, roomName, onClose }: ProductQ
                 ? formatMeasurement(chips.width.value)
                 : `${formatMeasurement(chips.width.value)} × ${formatMeasurement(chips.height.value)}`;
             const pricing = pricingRowModel(activeLayer, fabrics, pleatTypes, variants);
+            const optionsTarget = optionsOwner(layers, activeLayer);
             const pricingEmpty =
               activeLayer.pricing.fabricId === null && activeLayer.pricing.variantId === null && activeLayer.pricing.unitPrice === null && activeLayer.pricing.quantity === null;
             return (
@@ -186,10 +189,10 @@ export function ProductQuickModal({ win, layerIds, roomName, onClose }: ProductQ
                   lines={pricingEmpty ? ['Girilmedi'] : [pricing.fabricName, pricing.amountLine].filter((line): line is string => line !== null)}
                   onPress={() => setStep({ kind: 'pricing', layerId: activeLayer.id })}
                 />
-                {hasOptions(activeLayer.type) && (
+                {hasOptions(optionsTarget.type) && (
                   <MenuButton
                     title="Seçenekler"
-                    lines={[optionsSummary(activeLayer) ?? 'Seçilmedi']}
+                    lines={[optionsSummary(optionsTarget) ?? 'Seçilmedi']}
                     onPress={() => setStep({ kind: 'options', layerId: activeLayer.id })}
                   />
                 )}

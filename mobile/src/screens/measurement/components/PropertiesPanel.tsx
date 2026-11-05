@@ -4,7 +4,7 @@ import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
 import { NumericKeypad } from '../../../components/shared/NumericKeypad';
 import type { Rect } from '../../../components/shared/keypadPosition';
-import { isMechanicalLayer, productLayerLabels, productSizeChips } from '../../../domain/product';
+import { isMechanicalLayer, optionsLabel, productLayerLabels, productSizeChips } from '../../../domain/product';
 import type { Measurement } from '../../../domain/types';
 import { useMeasurementStore } from '../../../store/measurementStore';
 import { withBottomInset } from '../../../theme/layout';
@@ -57,7 +57,6 @@ export function PropertiesPanel() {
   const addMechanicalToEmptyGlasses = useMeasurementStore((state) => state.addMechanicalToEmptyGlasses);
   const setMechanicalSegment = useMeasurementStore((state) => state.setMechanicalSegment);
   const setProductSize = useMeasurementStore((state) => state.setProductSize);
-  const setLayerChainSide = useMeasurementStore((state) => state.setLayerChainSide);
   const openNote = useMeasurementStore((state) => state.openNote);
   const commitEditingRoomName = useMeasurementStore((state) => state.commitEditingRoomName);
   const removeProductLayer = useMeasurementStore((state) => state.removeProductLayer);
@@ -123,7 +122,7 @@ export function PropertiesPanel() {
   const glassPickerLayer = glassPickerCandidate && isMechanicalLayer(glassPickerCandidate) ? glassPickerCandidate : null;
   const glassPickerLabel = glassPickerIndex === -1 ? '' : productLayerLabels(selectedWindow.productLayers)[glassPickerIndex];
   const optionsIndex = selectedWindow.productLayers.findIndex((layer) => layer.id === optionsLayerId);
-  const optionsLayerLabel = optionsIndex === -1 ? '' : productLayerLabels(selectedWindow.productLayers)[optionsIndex];
+  const optionsLayerLabel = optionsIndex === -1 ? '' : optionsLabel(selectedWindow.productLayers[optionsIndex], productLayerLabels(selectedWindow.productLayers)[optionsIndex]);
   const pricingIndex = selectedWindow.productLayers.findIndex((layer) => layer.id === pricingLayerId);
   const pricingLayerLabel = pricingIndex === -1 ? '' : productLayerLabels(selectedWindow.productLayers)[pricingIndex];
   const choice = sectionChoices[windowId];
@@ -189,7 +188,6 @@ export function PropertiesPanel() {
           onOpenProductNote={(layerId) => openNote(selectedWindow.id, { kind: 'product', layerId })}
           onChangeGlass={(layerId) => setGlassPickerFor({ windowId: selectedWindow.id, layerId })}
           onRemoveLayer={(layerId) => removeProductLayer(selectedWindow.id, layerId)}
-          onSetChainSide={(layerId, side) => setLayerChainSide(selectedWindow.id, layerId, side)}
           onOpenPricing={setPricingLayerId}
           onEditAttachments={setAttachmentsLayerId}
           onOpenOptions={setOptionsLayerId}

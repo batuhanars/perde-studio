@@ -9,7 +9,7 @@
  * değerleri hariç — onlar ustanın esnaf terimi, çevrilmez.
  */
 
-import type { DikeyStorOptions, FonOptions, JaluziOptions, PliseOptions, StorOptions, TulOptions, ZebraOptions } from './productOptions';
+import type { DikeyStorOptions, FonOptions, JaluziOptions, PliseOptions, StorOptions, TulOptions, TulStorOptions, ZebraOptions } from './productOptions';
 import type { MechanicalProductType, PairPart, ProductType } from './productTypes';
 
 /**
@@ -255,9 +255,13 @@ export interface ZebraLayer extends MechanicalBase {
   options: ZebraOptions;
 }
 
-/** Tül stor: seçenek yok; her zaman çift (`tul` + `stor` bölmeleri). */
+/**
+ * Tül stor: her zaman çift (`tul` + `stor` bölmeleri). Çalışma şekli ve yön TEKtir (Revize AE): başlangıç
+ * bölmesinde (`pairPart: 'tul'`) saklanır, stor bölmesi okumaz.
+ */
 export interface TulStorLayer extends MechanicalBase {
   type: 'tul_stor';
+  options: TulStorOptions;
 }
 
 export interface JaluziLayer extends MechanicalBase {

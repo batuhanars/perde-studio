@@ -609,7 +609,7 @@ describe('zincir kuralı (Teslim J2)', () => {
     expect(chainSuffix(plise)).toBe('');
     expect(effectiveChainSide(stor)).toBe('left');
     expect(chainSuffix(stor)).toBe(''); // seçenekli tipte zincir yönü seçenek özetinde (Revize T2)
-    expect(chainSuffix({ ...createMechanical('tul_stor'), chainSide: 'left' as const })).toBe(' · Zincir Sol');
+    expect(chainSuffix({ ...createMechanical('tul_stor'), chainSide: 'left' as const })).toBe(''); // tül stor da seçenekli (Revize AE): yön seçenek özetinde
     expect(effectiveChainSide(createTul())).toBeNull();
   });
 });

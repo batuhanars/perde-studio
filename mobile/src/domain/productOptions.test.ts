@@ -37,8 +37,8 @@ describe('kural tablosu', () => {
     for (const material of [null, 'metal', 'wood', 'fabric'] as const) {
       expect(driveChoices(jaluzi({ material }))).toEqual(['manual', 'reducer', 'motor']);
     }
-    for (const type of ['stor', 'dikey_stor', 'zebra'] as const) expect(driveChoices(createMechanical(type))).toEqual(['manual', 'motor']);
-    for (const layer of [createTul(), createFon('left'), createGuneslik(), createRustik(), createWallpaper(), createMechanical('plise'), createMechanical('tul_stor')]) {
+    for (const type of ['stor', 'dikey_stor', 'zebra', 'tul_stor'] as const) expect(driveChoices(createMechanical(type))).toEqual(['manual', 'motor']);
+    for (const layer of [createTul(), createFon('left'), createGuneslik(), createRustik(), createWallpaper(), createMechanical('plise')]) {
       expect(driveChoices(layer)).toEqual([]);
     }
   });
@@ -106,13 +106,12 @@ describe('mergeOptions: üst seçim değişince alt seçimler temizlenir', () =>
 
 describe('saklama: JSON gidiş-dönüşü, bozuk veri', () => {
   it('kaydedilmemiş (null) ve varsayılana eşit seçenek NULL saklanır, geri varsayılan olarak okunur', () => {
-    for (const type of ['tul', 'fon', 'stor', 'dikey_stor', 'zebra', 'jaluzi', 'plise'] as const) {
+    for (const type of ['tul', 'fon', 'stor', 'dikey_stor', 'zebra', 'tul_stor', 'jaluzi', 'plise'] as const) {
       expect(serializeProductOptions(type, defaultOptions(type))).toBeNull();
       expect(parseProductOptions(type, null)).toEqual(defaultOptions(type));
     }
     expect(serializeProductOptions('guneslik', null)).toBeNull();
     expect(parseProductOptions('guneslik', '{"a":1}')).toBeNull();
-    expect(parseProductOptions('tul_stor', null)).toBeNull();
   });
 
   it('dolu seçenek gidiş-dönüşte aynı; anahtar sırası sabit', () => {
@@ -183,10 +182,10 @@ describe('optionsSummary', () => {
   });
 
   it('seçim yoksa ve seçeneği olmayan tiplerde null', () => {
-    for (const layer of [createMechanical('jaluzi'), createMechanical('stor'), createMechanical('zebra'), createMechanical('dikey_stor'), createMechanical('plise'), createTul(), createFon('left')]) {
+    for (const layer of [createMechanical('jaluzi'), createMechanical('stor'), createMechanical('zebra'), createMechanical('dikey_stor'), createMechanical('plise'), createMechanical('tul_stor'), createTul(), createFon('left')]) {
       expect(optionsSummary(layer)).toBeNull();
     }
-    for (const layer of [createGuneslik(), createRustik(), createWallpaper(), createMechanical('tul_stor')]) expect(optionsSummary(layer)).toBeNull();
+    for (const layer of [createGuneslik(), createRustik(), createWallpaper()]) expect(optionsSummary(layer)).toBeNull();
   });
 
   it('stor, zebra, dikey stor, plise, tül, fon', () => {

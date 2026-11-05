@@ -4,10 +4,9 @@ import { Pressable, View } from 'react-native';
 import type { Rect } from '../../../components/shared/keypadPosition';
 import { AppText } from '../../../components/ui/AppText';
 import { MaterialIcons } from '../../../components/ui/Icon';
-import { CHAIN_SIDE_LABELS, canHaveChain, isMechanicalLayer, type SizeChipValue } from '../../../domain/product';
-import { hasOptions } from '../../../domain/productOptions';
+import type { SizeChipValue } from '../../../domain/product';
 import { catalogNoun } from '../../../domain/productTypes';
-import type { CurtainSide, ProductLayer } from '../../../domain/types';
+import type { ProductLayer } from '../../../domain/types';
 import { TOUCH } from '../../../theme/layout';
 import { TYPE_BADGE } from '../../../theme/typeBadge';
 import { useReadOnly } from '../readOnlyContext';
@@ -42,8 +41,6 @@ interface ProductRowProps {
   /** Kumaş adı (seçiliyse) ve ikinci satır metni (`pricingAmountLine`); "Kumaş ve Fiyat" penceresini açar (§5e). */
   pricing: { fabricName: string | null; amountLine: string };
   onOpenPricing: () => void;
-  /** Mekanikte zincir yönü seçimi (B-f); seçili olana tekrar dokunmak `null` yazar. Mekanik değilse kullanılmaz. */
-  onSetChainSide: (side: CurtainSide | null) => void;
   /** Rustikte "Perdeler" düğmesi (H2/5): atandığı tül/fonları değiştirir. Rustik değilse kullanılmaz. */
   onEditAttachments: () => void;
   /** Seçeneklerin özet metni (`optionsSummary`); seçim yoksa ya da tipin seçeneği yoksa `null` (L5). */
@@ -61,7 +58,7 @@ interface ProductRowProps {
  * girilmemişse pencereden gelen değer soluk görünür (rustikte ön değer yok, H3). Rustikte
  * tek çip, etiketi `Uzunluk` (B-d).
  */
-export function ProductRow({ layer, label, editingAxis, onSelectSize, sizes, onOpenNote, positionText, onChangeGlass, onRemove, pricing, onOpenPricing, onSetChainSide, onEditAttachments, optionsText, onOpenOptions }: ProductRowProps) {
+export function ProductRow({ layer, label, editingAxis, onSelectSize, sizes, onOpenNote, positionText, onChangeGlass, onRemove, pricing, onOpenPricing, onEditAttachments, optionsText, onOpenOptions }: ProductRowProps) {
   const readOnly = useReadOnly();
   return (
     <View className="gap-1 rounded-[10px] border border-row-border bg-row-bg py-1.5 pl-2.5 pr-1.5">
@@ -126,38 +123,6 @@ export function ProductRow({ layer, label, editingAxis, onSelectSize, sizes, onO
             Perdeler
           </AppText>
         </Pressable>
-      )}
-
-      {/* Zincir yönü (B-f): yalnız seçeneksiz zincirli tipte (tül stor); seçenekli tiplerde Seçenekler penceresinde (Revize T2). Dar satırda sarar. */}
-      {isMechanicalLayer(layer) && canHaveChain(layer) && !hasOptions(layer.type) && (
-        <View className="flex-row flex-wrap items-center gap-2 pr-1.5">
-          <AppText variant="body" className="font-sans-semibold text-[14px] text-text-secondary">
-            Zincir
-          </AppText>
-          {(['left', 'right'] as const).map((side) => {
-            const on = layer.chainSide === side;
-            return (
-              <Pressable
-                key={side}
-                onPress={() => onSetChainSide(on ? null : side)}
-                disabled={readOnly}
-                accessibilityRole="button"
-                accessibilityLabel={`${label}, zincir ${CHAIN_SIDE_LABELS[side]}`}
-                accessibilityState={{ selected: on }}
-                className={
-                  on
-                    ? 'items-center justify-center rounded-[10px] bg-primary px-4'
-                    : 'items-center justify-center rounded-[10px] border border-line-soft bg-surface-alt px-4'
-                }
-                style={{ minHeight: TOUCH.rowMin - 4, minWidth: 64 }}
-              >
-                <AppText variant="body" className={on ? 'font-sans-bold text-[14px] text-white' : 'font-sans-bold text-[14px] text-text-secondary'}>
-                  {CHAIN_SIDE_LABELS[side]}
-                </AppText>
-              </Pressable>
-            );
-          })}
-        </View>
       )}
 
       {/* Seçenekler (L5): düğme + altında özet; kilitliyken düğme yok, özet görünür. */}

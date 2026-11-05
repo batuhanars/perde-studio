@@ -210,10 +210,17 @@ export function layerChainSvg(placement: LayerPlacement, frame: LayerSvgFrame): 
   const X = (x: number) => r(originX + x * s);
   const Y = (y: number) => r(originY + y * s);
   const dim = placement.included ? '' : ` opacity="${EXCLUDED_OPACITY}"`;
+  // Tül storun çift zincirinin ikinci çizgisi ve noktası (Revize AE).
+  const twin =
+    chain.twinX === undefined
+      ? ''
+      : `<line x1="${X(chain.twinX)}" y1="${Y(chain.y1)}" x2="${X(chain.twinX)}" y2="${Y(chain.y2)}" stroke="${DOC_COLORS.accent}" stroke-width="${r(EDGE_STROKE_DP * s)}"/>` +
+        `<circle cx="${X(chain.twinX)}" cy="${Y(chain.dot.y)}" r="${r(chain.radius * s)}" fill="${DOC_COLORS.accent}"/>`;
   return (
     `<g data-chain="${placement.type}"${dim}>` +
     `<line x1="${X(chain.x)}" y1="${Y(chain.y1)}" x2="${X(chain.x)}" y2="${Y(chain.y2)}" stroke="${DOC_COLORS.accent}" stroke-width="${r(EDGE_STROKE_DP * s)}"/>` +
     `<circle cx="${X(chain.dot.x)}" cy="${Y(chain.dot.y)}" r="${r(chain.radius * s)}" fill="${DOC_COLORS.accent}"/>` +
+    twin +
     '</g>'
   );
 }

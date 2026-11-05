@@ -665,6 +665,19 @@ export function pairPartBox(
   return full;
 }
 
+/**
+ * `pairPartBox`ın tersi: çiftin bir bölmesinin kutusundan satırın tam kutusu (Revize AE). Bölme yarım yükseklikteyse
+ * tam kutu iki katıdır; `upper`/`tul` üstte (y aynı), `lower`/`stor` altta (y bir bölme yüksekliği yukarıda). Çiftsizde kutunun kendisi.
+ */
+export function pairFullBox(
+  part: { x: number; y: number; width: number; height: number },
+  pairPart: PairPart | null | undefined
+): { x: number; y: number; width: number; height: number } {
+  if (pairPart === 'upper' || pairPart === 'tul') return { ...part, height: part.height * 2 };
+  if (pairPart === 'lower' || pairPart === 'stor') return { ...part, y: part.y - part.height, height: part.height * 2 };
+  return part;
+}
+
 /** `count` eşit dilimin `index`inci aralığı. */
 export function equalSlice(
   extent: { left: number; right: number },
