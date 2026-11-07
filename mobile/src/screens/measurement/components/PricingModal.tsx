@@ -1,4 +1,4 @@
-import { useRef, useState } from 'react';
+import { useRef, useState, type ReactNode } from 'react';
 import { Modal, Pressable, ScrollView, TextInput, useWindowDimensions, View } from 'react-native';
 
 import type { Rect } from '../../../components/shared/keypadPosition';
@@ -10,7 +10,7 @@ import {
   catalogCategoryInfo,
   categoryForProduct,
   fabricColumns,
-  hasVariantPicker,
+  layerFabricLines,
   sameName,
   fabricUnitLabel,
   pleatTypesNewestFirst,
@@ -25,22 +25,22 @@ import {
   formatMoney,
   formatMoneyAmount,
   formatQuantityNumber,
+  layerTotal,
   pricingModalTitle,
-  pricingSummaryLine,
   quantityBoxState,
   quantityFormula,
   recentCardPriceLines,
   layerQuantityUnit,
   suggestedQuantity,
   suggestedQuantityMissing,
-  usesDefaultUnit,
   variantDiffText,
 } from '../../../domain/pricing';
+import { initialOpenStep, pricingStepsOf, secondStepOf, stepAfterSelect, type PricingStep } from '../../../domain/pricingSteps';
 import type { FabricUnit, ProductLayer, ProductType, Window } from '../../../domain/types';
 import { useCatalogStore } from '../../../store/catalogStore';
 import { useMeasurementStore } from '../../../store/measurementStore';
 import { useReadOnly } from '../readOnlyContext';
-import { LayerAddonsSection } from './LayerAddonsSection';
+import { LayerCalcCard } from './LayerCalcCard';
 import { ToggleSwitch } from './ToggleSwitch';
 import {
   clampWidth,
@@ -48,7 +48,6 @@ import {
   PRICING_MODAL_HEIGHT_RATIO,
   PRICING_MODAL_MAX_WIDTH_RATIO,
   PRICING_MODAL_STACK_BELOW,
-  PRICING_RECENT_CARD_HEIGHT_RATIO,
   PRICING_STACKED_COLUMNS_HEIGHT_RATIO,
   PRICING_RECENT_CARD_WIDTH_RATIO,
   TOUCH,
@@ -83,11 +82,10 @@ const SECTION_TITLE_CLASS = 'font-sans-bold text-[12px] tracking-[0.1em] text-te
 const VALUE_BOX_CLASS = 'flex-row items-center justify-between rounded-[10px] border-[1.5px] border-line-strong bg-surface px-3.5';
 
 /**
- * "Kumaş ve Fiyat" penceresi (Fiyat contract §5e). Tasarımın "Perde Ekle"
- * modalından: bölüm 1 Ürün Tipi ve bölüm 3 Konum YOK (Ölçü Modeli v2 kaldırdı).
- * Sol: kumaş kataloğu (arama, son kullanılanlar, marka · model · renk
- * sütunları, "+ Yeni Kumaş"). Sağ: pile (yalnız tül ve fon), miktar ve birim
- * fiyat; altında "Ek Kalemler" (Teslim Revize L6: motor, ek parça). Değişiklikler ANINDA store'a yazılır, "Vazgeç" yok; "Tamam" yalnız
+ * "Kumaş ve Fiyat" penceresi (Fiyat contract §5e, Teslim Revize AO2). Sol: seçimler, KATLANAN adımlar (en çok biri açık):
+ * 1 · Katalog (arama, son kullanılanlar, marka · model · renk sütunları), 2 · Tür (jaluzi) ya da 2 · Pile (tül, fon, güneşlik).
+ * Sağ (her zaman görünür): Miktar ve Fiyat, Hesap kartı (taban + ek kalemler + Toplam, `layerCalcLines`) ve "+ Ek Kalem".
+ * Adım mantığı saf (`domain/pricingSteps.ts`). Değişiklikler ANINDA store'a yazılır, "Vazgeç" yok; "Tamam" yalnız
  * kapatır (geri al zaten var).
  *
  * Boyut oranla: ekranın en çok %85 genişliği, yüksekliği tasarım oranı
@@ -142,19 +140,16 @@ function PricingModalBody({
   // Diğer ürünlerde birim süzmesi yok (Revize R2): grubun bütün kayıtları görünür, satırın birimi seçilen kayıttan gelir.
   const fabricUnits: readonly FabricUnit[] | undefined = layer.type === 'rustik' ? ['mt'] : undefined;
   const selectedFabric = fabrics.find((candidate) => candidate.id === layer.pricing.fabricId) ?? null;
-  // Pile: tül, fon ve güneşlikte (A-h); güneşlikte isteğe bağlı.
-  // Varsayılan dışı birimde (kayıt adet ya da m²) pile gizlenir, saklı `pleatTypeId` silinmez (Revize R3).
-  const hasPleat = (layer.type === 'tul' || layer.type === 'fon' || layer.type === 'guneslik') && usesDefaultUnit(layer);
   // D-a: en yeni pile ilk seçenek.
   const activePleats = pleatTypesNewestFirst(pleatTypes.filter((pleat) => pleat.archivedAt === null));
   // Perde türü (Revize V2): yalnız jaluzide, kumaş kataloğundan önce. Seçili tür arşivli olsa da çip olarak görünür
   // (kaldırmak için); aktif türlerin yanında yeni tür kısa yolu. Bölüm numaraları bir kayar.
-  const hasVariants = hasVariantPicker(layer.type);
+  const hasVariants = secondStepOf(layer) === 'variant';
   const activeVariants = hasVariants ? activeVariantsOf(variants, layer.type) : [];
   const selectedVariant = variants.find((candidate) => candidate.id === layer.pricing.variantId) ?? null;
   const variantChips = selectedVariant !== null && !activeVariants.some((variant) => variant.id === selectedVariant.id) ? [selectedVariant, ...activeVariants] : activeVariants;
-  const sectionBase = hasVariants ? 1 : 0;
 
+  const [openStep, setOpenStep] = useState<PricingStep | null>(() => initialOpenStep(layer));
   const [query, setQuery] = useState('');
   const [brand, setBrand] = useState<string | null>(selectedFabric?.brand ?? null);
   const [model, setModel] = useState<string | null>(selectedFabric?.model ?? null);
@@ -184,6 +179,8 @@ function PricingModalBody({
     setBrand(fabric.brand);
     setModel(fabric.model);
     setLayerFabric(win.id, layer.id, fabric.id);
+    // Kayıt seçilince Katalog katlanır, varsa 2. adım açılır (AO2/11).
+    setOpenStep(stepAfterSelect('catalog', layer));
   }
 
   function openKeypad(field: 'quantity' | 'price') {
@@ -191,18 +188,18 @@ function PricingModalBody({
     node?.measureInWindow((x, y, width, height) => setKeypad({ field, rect: { x, y, width, height } }));
   }
 
-  const variantSection = hasVariants ? (
+  const variantBody = (
     <View className="gap-2">
-      <AppText variant="label" className={SECTION_TITLE_CLASS}>
-        1 · Tür
-      </AppText>
       <ScrollView horizontal showsHorizontalScrollIndicator={false} contentContainerClassName="gap-2.5">
         {variantChips.map((variant) => {
           const on = variant.id === layer.pricing.variantId;
           return (
             <Pressable
               key={variant.id}
-              onPress={() => setLayerVariant(win.id, layer.id, on ? null : variant.id)}
+              onPress={() => {
+                setLayerVariant(win.id, layer.id, on ? null : variant.id);
+                if (!on) setOpenStep(stepAfterSelect('variant', layer));
+              }}
               disabled={readOnly}
               accessibilityLabel={variant.name}
               accessibilityState={{ selected: on, disabled: readOnly }}
@@ -239,69 +236,67 @@ function PricingModalBody({
         Tür farkı katalog fiyatına eklenir.
       </AppText>
     </View>
-  ) : null;
+  );
 
-  const catalogSection = (
+  // Katalog adımı açıkken (AO2 "yer kazanımı"): arama satırının sağında iki ikon düğme, tek satır kayan Son Kullanılanlar çipleri,
+  // Marka/Model/Renk sütunları kalan bütün yüksekliği alır.
+  const catalogBody = (
     <View className={stacked ? 'gap-2' : 'min-h-0 flex-1 gap-2'}>
-      {variantSection}
-      <AppText variant="label" className={SECTION_TITLE_CLASS}>
-        {catalogSectionTitle(layer.type, category, sectionBase)}
-      </AppText>
-
-      <View
-        className="flex-row items-center gap-2.5 rounded-xl border-[1.5px] border-line-strong bg-white px-3.5"
-        style={{ height: TOUCH.buttonMin }}
-      >
-        <MaterialIcons name="search" size={20} className="text-text-label" />
-        <TextInput allowFontScaling={false}
-          value={query}
-          onChangeText={setQuery}
-          placeholder="Marka, model veya renk ara"
-          placeholderTextColor="#8B999B"
-          className="flex-1 font-sans text-base text-text"
-        />
+      <View className="flex-row items-center gap-2">
+        <View
+          className="min-w-0 flex-1 flex-row items-center gap-2.5 rounded-xl border-[1.5px] border-line-strong bg-white px-3.5"
+          style={{ height: TOUCH.buttonMin }}
+        >
+          <MaterialIcons name="search" size={20} className="text-text-label" />
+          <TextInput allowFontScaling={false}
+            value={query}
+            onChangeText={setQuery}
+            placeholder="Marka, model veya renk ara"
+            placeholderTextColor="#8B999B"
+            className="flex-1 font-sans text-base text-text"
+          />
+        </View>
+        <Pressable
+          onPress={() => setFormOpen(true)}
+          accessibilityLabel={newLabel}
+          className="items-center justify-center rounded-xl border-[1.5px] border-dashed border-add-border bg-add-bg"
+          style={{ width: TOUCH.buttonMin, height: TOUCH.buttonMin }}
+        >
+          <MaterialIcons name="add" size={26} className="text-primary" />
+        </Pressable>
+        <Pressable
+          onPress={() => setCatalogOpen(true)}
+          accessibilityLabel="Kataloğu Düzenle"
+          className="items-center justify-center rounded-xl border-[1.5px] border-line-strong bg-white"
+          style={{ width: TOUCH.buttonMin, height: TOUCH.buttonMin }}
+        >
+          <MaterialIcons name="edit" size={22} className="text-text-secondary" />
+        </Pressable>
       </View>
 
       {recents.length > 0 && (
-        <View className="gap-1.5">
-          <AppText variant="body" className="font-sans-bold text-[13px] text-text-muted">
-            Son Kullanılanlar
-          </AppText>
-          <ScrollView horizontal showsHorizontalScrollIndicator={false} contentContainerClassName="gap-2.5">
-            {recents.map((recent) => {
-              const on = recent.id === layer.pricing.fabricId;
-              return (
-                <Pressable
-                  key={recent.id}
-                  onPress={() => selectFabric(recent)}
-                  accessibilityLabel={`${recent.brand} ${recentModelLine(recent)}`}
-                  className={
-                    on
-                      ? 'justify-center rounded-xl border-[1.5px] border-primary bg-primary-light px-2.5'
-                      : 'justify-center rounded-xl border border-line-soft bg-white px-2.5'
-                  }
-                  style={{ width: boxWidth * PRICING_RECENT_CARD_WIDTH_RATIO, minHeight: boxHeight * PRICING_RECENT_CARD_HEIGHT_RATIO }}
-                >
-                  <AppText variant="body" className="font-sans-bold text-[13px] text-text-secondary" numberOfLines={1}>
-                    {recent.brand}
-                  </AppText>
-                  <AppText variant="body" className="font-sans-medium text-[13px] text-text-muted" numberOfLines={1}>
-                    {recentModelLine(recent)}
-                  </AppText>
-                  {/* Fiyat ve birim iki satırda (Revize V4): "500 TL" / "/ adet" kesilmez; fiyat sığmazsa alt satıra sarar, kart uzar. */}
-                  <AppText variant="measurement" className="font-num-semibold text-[18px] text-primary">
-                    {recentCardPriceLines(recent).price}
-                  </AppText>
-                  {recentCardPriceLines(recent).unit !== null && (
-                    <AppText variant="body" className="font-sans-medium text-[12.5px] text-text-label" numberOfLines={1}>
-                      {recentCardPriceLines(recent).unit}
-                    </AppText>
-                  )}
-                </Pressable>
-              );
-            })}
-          </ScrollView>
-        </View>
+        <ScrollView horizontal showsHorizontalScrollIndicator={false} contentContainerClassName="gap-2" className="flex-grow-0">
+          {recents.map((recent) => {
+            const on = recent.id === layer.pricing.fabricId;
+            return (
+              <Pressable
+                key={recent.id}
+                onPress={() => selectFabric(recent)}
+                accessibilityLabel={`${recent.brand} ${recentModelLine(recent)}`}
+                className={
+                  on
+                    ? 'justify-center rounded-xl border-[1.5px] border-primary bg-primary-light px-3'
+                    : 'justify-center rounded-xl border border-line-soft bg-white px-3'
+                }
+                style={{ minHeight: TOUCH.rowMin }}
+              >
+                <AppText variant="body" className="font-sans-semibold text-[13.5px] text-text-secondary" numberOfLines={1}>
+                  {`${recent.brand} ${recentModelLine(recent)} · ${recentCardPriceLines(recent).price}`}
+                </AppText>
+              </Pressable>
+            );
+          })}
+        </ScrollView>
       )}
 
       {unitFabrics.length === 0 ? (
@@ -346,85 +341,101 @@ function PricingModalBody({
           />
         </View>
       )}
-
-      <View className="flex-row gap-2">
-        <Pressable
-          onPress={() => setFormOpen(true)}
-          accessibilityLabel={newLabel}
-          className="flex-1 items-center justify-center rounded-xl border-[1.5px] border-dashed border-add-border bg-add-bg px-2"
-          style={{ height: TOUCH.buttonMin }}
-        >
-          <AppText variant="body" className="font-sans-bold text-base text-primary" numberOfLines={1}>
-            + {newLabel}
-          </AppText>
-        </Pressable>
-        <Pressable
-          onPress={() => setCatalogOpen(true)}
-          accessibilityLabel="Kataloğu Düzenle"
-          className="flex-1 items-center justify-center rounded-xl border-[1.5px] border-line-strong bg-white px-2"
-          style={{ height: TOUCH.buttonMin }}
-        >
-          <AppText variant="body" className="font-sans-bold text-base text-text-secondary" numberOfLines={1}>
-            Kataloğu Düzenle
-          </AppText>
-        </Pressable>
-      </View>
     </View>
+  );
+
+  const pleatBody = (
+    <View className={`${CARD_CLASS} gap-2.5 p-3.5`}>
+      {activePleats.length > 0 && (
+        <View className="flex-row flex-wrap gap-2">
+          {activePleats.map((pleat) => {
+            const on = pleat.id === layer.pricing.pleatTypeId;
+            return (
+              <Pressable
+                key={pleat.id}
+                onPress={() => {
+                  setLayerPleat(win.id, layer.id, on ? null : pleat.id);
+                  if (!on) setOpenStep(stepAfterSelect('pleat', layer));
+                }}
+                accessibilityLabel={pleat.name}
+                accessibilityState={{ selected: on }}
+                className={
+                  on
+                    ? 'items-center justify-center rounded-[10px] bg-primary px-3'
+                    : 'items-center justify-center rounded-[10px] border border-line-soft bg-surface-alt px-3'
+                }
+                style={{ minWidth: '30%', flexGrow: 1, height: TOUCH.buttonMin }}
+              >
+                <AppText
+                  variant="body"
+                  className={on ? 'font-sans-bold text-base text-white' : 'font-sans-bold text-base text-text-secondary'}
+                  numberOfLines={1}
+                >
+                  {pleat.name}
+                </AppText>
+              </Pressable>
+            );
+          })}
+        </View>
+      )}
+      <Pressable
+        onPress={() => setPleatFormOpen(true)}
+        accessibilityLabel="Yeni Pile"
+        className="items-center justify-center rounded-xl border-[1.5px] border-dashed border-add-border bg-add-bg"
+        style={{ height: TOUCH.buttonMin }}
+      >
+        <AppText variant="body" className="font-sans-bold text-base text-primary">
+          + Yeni Pile
+        </AppText>
+      </Pressable>
+    </View>
+  );
+
+  // Katlı adım özetleri (AO2/9): seçim varsa "✓", yoksa boş daire.
+  const selectedPleat = pleatTypes.find((candidate) => candidate.id === layer.pricing.pleatTypeId) ?? null;
+  const catalogSummary =
+    selectedFabric === null ? null : `${layerFabricLines(layer.pricing, fabrics, variants).name ?? ''} · ${fabricPriceUnitText(selectedFabric)}`;
+  const variantSummary = selectedVariant === null ? null : `${selectedVariant.name} · ${variantDiffText(selectedVariant)}`;
+  const stepTitles: Record<PricingStep, string> = {
+    catalog: catalogSectionTitle(layer.type, category),
+    variant: '2 · Tür',
+    pleat: layer.type === 'guneslik' ? '2 · Pile (isteğe bağlı)' : '2 · Pile',
+  };
+  const stepSummaries: Record<PricingStep, string | null> = {
+    catalog: catalogSummary,
+    variant: variantSummary,
+    pleat: selectedPleat === null ? null : selectedPleat.name,
+  };
+  const stepBodies: Record<PricingStep, ReactNode> = { catalog: catalogBody, variant: variantBody, pleat: pleatBody };
+
+  const stepList = pricingStepsOf(layer).map((step) =>
+    openStep === step ? (
+      <View key={step} className={step === 'catalog' && !stacked ? 'min-h-0 flex-1 gap-2' : 'gap-2'}>
+        <AppText variant="label" className={SECTION_TITLE_CLASS}>
+          {stepTitles[step]}
+        </AppText>
+        {stepBodies[step]}
+      </View>
+    ) : (
+      <CollapsedStep key={step} title={stepTitles[step]} summary={stepSummaries[step]} onPress={() => setOpenStep(step)} />
+    )
+  );
+  // Katalog açıkken Marka/Model/Renk sütunları kalan yüksekliği alır (kaydırma sütunların içinde); 2. adım açıkken içerik
+  // doğal boyutta, gerekirse kaydırılır.
+  const stepsColumn = stacked ? (
+    <View className="gap-2">{stepList}</View>
+  ) : openStep === 'catalog' ? (
+    <View className="min-h-0 flex-1 gap-2">{stepList}</View>
+  ) : (
+    <ScrollView className="min-h-0 flex-1" showsVerticalScrollIndicator={false} contentContainerClassName="gap-2">
+      {stepList}
+    </ScrollView>
   );
 
   const sideSection = (
     <View className="gap-2">
-      {hasPleat && (
-        <>
-          <AppText variant="label" className={SECTION_TITLE_CLASS}>
-            {layer.type === 'guneslik' ? '2 · Pile (isteğe bağlı)' : '2 · Pile'}
-          </AppText>
-          <View className={`${CARD_CLASS} gap-2.5 p-3.5`}>
-            {activePleats.length > 0 && (
-              <View className="flex-row flex-wrap gap-2">
-                {activePleats.map((pleat) => {
-                  const on = pleat.id === layer.pricing.pleatTypeId;
-                  return (
-                    <Pressable
-                      key={pleat.id}
-                      onPress={() => setLayerPleat(win.id, layer.id, on ? null : pleat.id)}
-                      accessibilityLabel={pleat.name}
-                      accessibilityState={{ selected: on }}
-                      className={
-                        on
-                          ? 'items-center justify-center rounded-[10px] bg-primary px-3'
-                          : 'items-center justify-center rounded-[10px] border border-line-soft bg-surface-alt px-3'
-                      }
-                      style={{ minWidth: '30%', flexGrow: 1, height: TOUCH.buttonMin }}
-                    >
-                      <AppText
-                        variant="body"
-                        className={on ? 'font-sans-bold text-base text-white' : 'font-sans-bold text-base text-text-secondary'}
-                        numberOfLines={1}
-                      >
-                        {pleat.name}
-                      </AppText>
-                    </Pressable>
-                  );
-                })}
-              </View>
-            )}
-            <Pressable
-              onPress={() => setPleatFormOpen(true)}
-              accessibilityLabel="Yeni Pile"
-              className="items-center justify-center rounded-xl border-[1.5px] border-dashed border-add-border bg-add-bg"
-              style={{ height: TOUCH.buttonMin }}
-            >
-              <AppText variant="body" className="font-sans-bold text-base text-primary">
-                + Yeni Pile
-              </AppText>
-            </Pressable>
-          </View>
-        </>
-      )}
-
       <AppText variant="label" className={SECTION_TITLE_CLASS}>
-        {(hasPleat ? 3 : 2) + sectionBase} · Miktar ve Fiyat
+        Miktar ve Fiyat
       </AppText>
       <View className={`${CARD_CLASS} gap-3 p-3.5`}>
         <View className="gap-1.5">
@@ -496,13 +507,7 @@ function PricingModalBody({
         </View>
       </View>
 
-      <LayerAddonsSection
-        windowId={win.id}
-        layer={layer}
-        title={`${(hasPleat ? 4 : 3) + sectionBase} · Ek Kalemler`}
-        cardClassName={CARD_CLASS}
-        titleClassName={SECTION_TITLE_CLASS}
-      />
+      <LayerCalcCard windowId={win.id} layer={layer} cardClassName={CARD_CLASS} titleClassName={SECTION_TITLE_CLASS} />
     </View>
   );
 
@@ -551,12 +556,12 @@ function PricingModalBody({
 
         {stacked ? (
           <ScrollView className="flex-1" contentContainerClassName="gap-4 px-5 py-4">
-            {catalogSection}
+            {stepsColumn}
             {sideSection}
           </ScrollView>
         ) : (
           <View className="min-h-0 flex-1 flex-row gap-4 px-6 py-4">
-            {catalogSection}
+            {stepsColumn}
             <ScrollView showsVerticalScrollIndicator={false} style={{ width: sideWidth, flexGrow: 0, flexShrink: 0 }}>
               {sideSection}
             </ScrollView>
@@ -564,8 +569,8 @@ function PricingModalBody({
         )}
 
         <View className="flex-row items-center justify-between gap-3 border-t border-line bg-white px-6 py-3.5">
-          <AppText variant="body" className="flex-1 font-sans-semibold text-base text-text-muted" numberOfLines={2}>
-            {pricingSummaryLine(layer.pricing, unit)}
+          <AppText variant="body" className="flex-1 font-sans-bold text-lg text-text" numberOfLines={2}>
+            {`Toplam ${formatMoney(layerTotal(layer))}${layer.included ? '' : ' · siparişe dahil değil'}`}
           </AppText>
           <Pressable
             onPress={onBack ?? onClose}
@@ -600,14 +605,20 @@ function PricingModalBody({
         productType={layer.type}
         variant={null}
         onClose={() => setVariantFormOpen(false)}
-        onSaved={(variantId) => setLayerVariant(win.id, layer.id, variantId)}
+        onSaved={(variantId) => {
+          setLayerVariant(win.id, layer.id, variantId);
+          setOpenStep(stepAfterSelect('variant', layer));
+        }}
       />
 
       <PleatTypeFormBox
         visible={pleatFormOpen}
         pleat={null}
         onClose={() => setPleatFormOpen(false)}
-        onSaved={(pleatTypeId) => setLayerPleat(win.id, layer.id, pleatTypeId)}
+        onSaved={(pleatTypeId) => {
+          setLayerPleat(win.id, layer.id, pleatTypeId);
+          setOpenStep(stepAfterSelect('pleat', layer));
+        }}
       />
 
       {keypad !== null && (
@@ -629,14 +640,40 @@ function PricingModalBody({
   );
 }
 
+/** Katalog adımı başlığı: tül/fon/güneşlik "Kumaş Kataloğu", mekanik "Mekanik Kataloğu", rustik "Rustik" (K3). Katalog her zaman 1. adım (AO2). */
+function catalogSectionTitle(type: ProductType, category: CatalogCategory): string {
+  if (type === 'rustik') return '1 · Rustik';
+  return category === 'mechanical' ? '1 · Mekanik Kataloğu' : '1 · Kumaş Kataloğu';
+}
+
 /**
- * Katalog bölümü başlığı: tül/fon/güneşlik "Kumaş Kataloğu", mekanik "Mekanik Kataloğu", rustik "Rustik" (K3).
- * `offset` önce gelen bölüm sayısı (jaluzide "Tür" bölümü, Revize V2): numara bir kayar.
+ * Katlı adım satırı (AO2/9): `✓` (seçim varsa) ya da boş daire, adım adı, seçimin özeti ("Seçilmedi"), sağda "Değiştir".
+ * Satırın tamamı dokunma hedefi.
  */
-function catalogSectionTitle(type: ProductType, category: CatalogCategory, offset: number): string {
-  const number = 1 + offset;
-  if (type === 'rustik') return `${number} · Rustik`;
-  return category === 'mechanical' ? `${number} · Mekanik Kataloğu` : `${number} · Kumaş Kataloğu`;
+function CollapsedStep({ title, summary, onPress }: { title: string; summary: string | null; onPress: () => void }) {
+  return (
+    <Pressable
+      onPress={onPress}
+      accessibilityLabel={`${title}, değiştir`}
+      className={`${CARD_CLASS} flex-row items-center gap-2.5 px-3.5`}
+      style={{ minHeight: TOUCH.rowMin }}
+    >
+      <MaterialIcons
+        name={summary === null ? 'radio-button-unchecked' : 'check-circle'}
+        size={20}
+        className={summary === null ? 'text-text-label' : 'text-primary'}
+      />
+      <AppText variant="body" className="font-sans-bold text-[13.5px] text-text-muted">
+        {title}
+      </AppText>
+      <AppText variant="body" className="min-w-0 flex-1 font-sans-medium text-[14px] text-text" numberOfLines={1}>
+        {summary ?? 'Seçilmedi'}
+      </AppText>
+      <AppText variant="body" className="font-sans-bold text-[14px] text-primary">
+        Değiştir
+      </AppText>
+    </Pressable>
+  );
 }
 
 interface ColumnItem {

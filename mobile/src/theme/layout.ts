@@ -98,15 +98,13 @@ export const PRICING_MODAL_MAX_WIDTH_RATIO = 0.85;
 /** Pencere yüksekliği: tasarımda 876/1024; contract tavanı %90. */
 export const PRICING_MODAL_HEIGHT_RATIO = 876 / 1024;
 /**
- * "Son Kullanılanlar" kartı (Fiyat contract §7 P3c/C4). Tasarımda (`Perde Olcu
+ * Tür çipinin en az genişliği (eski "Son Kullanılanlar" kartı oranı, Fiyat contract §7 P3c/C4; AO2'de Son Kullanılanlar tek satır çip oldu). Tasarımda (`Perde Olcu
  * Ekrani.dc.html` satır 535-540, 792-799) altı kart sol sütunu eşit bölüyor
  * (`flex:1`, aralık 10): sol sütun = 1060 - 2×24 (yan boşluk) - 16 (sütun
  * aralığı) - 330 (sağ sütun) = 666; kart = (666 - 5×10) / 6. Oran modal
  * genişliğine göre.
  */
 export const PRICING_RECENT_CARD_WIDTH_RATIO = (1060 - 2 * 24 - 16 - 330 - 5 * 10) / 6 / 1060;
-/** "Son Kullanılanlar" kartı yüksekliği: tasarımda 74 / 876 (modal yüksekliği). Alt sınır, içerik büyütebilir. */
-export const PRICING_RECENT_CARD_HEIGHT_RATIO = 74 / 876;
 /**
  * Dar ekranda (yığılmış düzen) Marka/Model/Renk sütunlarının yüksekliği, ekran
  * yüksekliğine oran. Tasarımda yığılmış varyant yok; P3 değeri korundu (PM
