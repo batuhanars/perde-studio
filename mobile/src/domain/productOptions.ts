@@ -69,6 +69,9 @@ export interface DikeyStorOptions {
 
 export type PliseKind = 'screwed' | 'adhesive' | 'slim' | 'double' | 'hook' | 'portray';
 
+/** Plise türleri, gösterim sırasıyla (Ayarlar → Türler satırları; tür çizimi belirlediği için liste koddan gelir, Revize AN). */
+export const PLISE_KINDS: readonly PliseKind[] = ['screwed', 'adhesive', 'slim', 'double', 'hook', 'portray'];
+
 /** Plisenin hangi cama takıldığı (Revize AB): `null` = Tam (bütün cam), eski kayıtlar böyle okunur. */
 export type PlisePane = 'upper' | 'lower';
 
@@ -249,7 +252,7 @@ function readOptions(type: OptionedType, source: Record<string, unknown>): Produ
       };
     case 'plise':
       return {
-        kind: oneOf<PliseKind>(source.kind, ['screwed', 'adhesive', 'slim', 'double', 'hook', 'portray']),
+        kind: oneOf<PliseKind>(source.kind, PLISE_KINDS),
         frameColor: textOrNull(source.frameColor),
         pane: oneOf<PlisePane>(source.pane, ['upper', 'lower']),
       };

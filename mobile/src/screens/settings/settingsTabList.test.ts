@@ -5,6 +5,7 @@ describe('resolveSettingsTab', () => {
     expect(resolveSettingsTab('allowance')).toBe('allowance');
     expect(resolveSettingsTab('pleat')).toBe('pleat');
     expect(resolveSettingsTab('contract')).toBe('contract');
+    expect(resolveSettingsTab('variants')).toBe('variants');
     expect(resolveSettingsTab('notifications')).toBe('notifications');
   });
 
@@ -22,7 +23,7 @@ describe('resolveSettingsTab', () => {
   });
 
   it('Bildirimler sekmesi listede, sırası sonda', () => {
-    expect(SETTINGS_TABS.map((tab) => tab.id)).toEqual(['pleat', 'allowance', 'contract', 'notifications']);
+    expect(SETTINGS_TABS.map((tab) => tab.id)).toEqual(['pleat', 'variants', 'allowance', 'contract', 'notifications']);
     expect(SETTINGS_TABS[SETTINGS_TABS.length - 1].label).toBe('Bildirimler');
   });
 

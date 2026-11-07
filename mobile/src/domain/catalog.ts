@@ -36,14 +36,7 @@ export const CATALOG_CATEGORIES: readonly CatalogCategoryInfo[] = [
   { category: 'wallpaper', label: 'Duvar Kağıdı', newLabel: 'Yeni Duvar Kağıdı', allowedUnits: ['m2', 'adet'], defaultUnit: 'm2' },
 ];
 
-/**
- * Katalog ekranının sekmesi: beş grup ya da "Türler" (Revize V2, perde türleri). Türler bir kayıt grubu değil,
- * ayrı bir liste olduğu için `CatalogCategory`ye eklenmez.
- */
-export type CatalogTab = CatalogCategory | 'variants';
-
-/** "Türler" sekmesinin etiketi ve "+ Yeni ..." düğmesi. */
-export const VARIANTS_TAB_LABEL = 'Türler';
+/** Fiyat penceresindeki "+ Yeni Tür" düğmesinin etiketi. Tür listesi Ayarlar → Türler'dedir (Revize AN). */
 export const NEW_VARIANT_LABEL = 'Yeni Tür';
 
 export function catalogCategoryInfo(category: CatalogCategory): CatalogCategoryInfo {
@@ -369,11 +362,6 @@ export function activeVariantsOf(variants: readonly ProductVariant[], productTyp
   return variants
     .filter((variant) => variant.archivedAt === null && variant.productType === productType && variant.optionKey === null)
     .sort((a, b) => b.sortIndex - a.sortIndex);
-}
-
-/** "Türler" sekmesinin alt metni: "N tür" (arşivliler hariç). */
-export function variantsSummary(variants: readonly ProductVariant[], productType: ProductType): string {
-  return `${activeVariantsOf(variants, productType).length} tür`;
 }
 
 /**

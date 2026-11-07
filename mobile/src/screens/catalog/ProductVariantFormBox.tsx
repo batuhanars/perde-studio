@@ -118,7 +118,7 @@ export function ProductVariantFormBox({ visible, productType, variant, onClose, 
       </View>
 
       <View className="gap-1.5">
-        <AppText variant="label">{`Fiyat (TL / ${fabricUnitLabel(unit)})`}</AppText>
+        <AppText variant="label">{`Tür farkı (TL / ${fabricUnitLabel(unit)})`}</AppText>
         <TextInput
           allowFontScaling={false}
           {...chain.field(1)}

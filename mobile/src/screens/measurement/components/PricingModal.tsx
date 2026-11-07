@@ -34,7 +34,7 @@ import {
   suggestedQuantity,
   suggestedQuantityMissing,
   usesDefaultUnit,
-  variantPriceText,
+  variantDiffText,
 } from '../../../domain/pricing';
 import type { FabricUnit, ProductLayer, ProductType, Window } from '../../../domain/types';
 import { useCatalogStore } from '../../../store/catalogStore';
@@ -217,7 +217,7 @@ function PricingModalBody({
                 {variant.name}
               </AppText>
               <AppText variant="measurement" className="font-num-semibold text-[14px] text-primary" numberOfLines={1}>
-                {variantPriceText(variant)}
+                {variantDiffText(variant)}
               </AppText>
             </Pressable>
           );
@@ -235,6 +235,9 @@ function PricingModalBody({
           </Pressable>
         )}
       </ScrollView>
+      <AppText variant="subtitle" className="text-[13px]">
+        Tür farkı katalog fiyatına eklenir.
+      </AppText>
     </View>
   ) : null;
 

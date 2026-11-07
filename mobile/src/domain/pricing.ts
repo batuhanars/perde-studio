@@ -347,6 +347,16 @@ export function variantPriceText(variant: { unit: QuantityUnit; unitPrice: numbe
   return variant.unitPrice === null ? 'Fiyat girilmedi' : `${formatMoney(variant.unitPrice)} / ${unitText}`;
 }
 
+/**
+ * Tür farkının çip metni (Revize AN): ücretliyse "+500 TL/m²", ücretsizse (tutar boş ya da 0) "Ücretsiz". Tür fiyatı
+ * katalog fiyatının yerine geçmez, üstüne eklenir; bu yüzden artı işaretiyle gösterilir.
+ */
+export function variantDiffText(variant: { unit: QuantityUnit; unitPrice: number | null }): string {
+  if (variant.unitPrice === null || variant.unitPrice <= 0) return 'Ücretsiz';
+  const unitText = variant.unit === 'm2' ? 'm²' : variant.unit;
+  return `+${formatMoney(variant.unitPrice)}/${unitText}`;
+}
+
 /** Miktarın birimsiz gösterimi (Miktar kutusu): 2 ondalık, virgül (adette `formatCount`); `null` → "—". */
 export function formatQuantityNumber(quantity: number | null, unit?: QuantityUnit): string {
   if (quantity === null) return '—';

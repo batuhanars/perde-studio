@@ -1,22 +1,19 @@
 import { Pressable, ScrollView } from 'react-native';
 
 import { AppText } from '../../components/ui/AppText';
-import { CATALOG_CATEGORIES, VARIANTS_TAB_LABEL, type CatalogTab } from '../../domain/catalog';
+import { CATALOG_CATEGORIES, type CatalogCategory } from '../../domain/catalog';
 import { TOUCH } from '../../theme/layout';
 
 interface CatalogTabsProps {
-  selected: CatalogTab;
-  onSelect: (tab: CatalogTab) => void;
+  selected: CatalogCategory;
+  onSelect: (tab: CatalogCategory) => void;
 }
 
-/** Sekme listesi: beş grup, sonda "Türler" (Revize V2). */
-const TABS: readonly { id: CatalogTab; label: string }[] = [
-  ...CATALOG_CATEGORIES.map((info) => ({ id: info.category as CatalogTab, label: info.label })),
-  { id: 'variants', label: VARIANTS_TAB_LABEL },
-];
+/** Sekme listesi: kayıt grupları (Revize AN'den beri "Türler" sekmesi yok, Ayarlar → Türler). */
+const TABS: readonly { id: CatalogCategory; label: string }[] = CATALOG_CATEGORIES.map((info) => ({ id: info.category, label: info.label }));
 
 /**
- * Katalog grupları sekmesi (Teslim K2): beş sekme `CATALOG_CATEGORIES` sırasıyla, sonra "Türler" (Revize V2).
+ * Katalog grupları sekmesi (Teslim K2): sekmeler `CATALOG_CATEGORIES` sırasıyla.
  * Dokunma hedefi `TOUCH.rowMin`; dar ekranda yatay kayar, sabit genişlik yok.
  * Sekmede kayıt sayısı yok, yalnız etiket (sayı alt metinde).
  */
