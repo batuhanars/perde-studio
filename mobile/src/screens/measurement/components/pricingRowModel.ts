@@ -1,5 +1,6 @@
 import { layerFabricLines, type Fabric, type PleatType, type ProductVariant } from '../../../domain/catalog';
-import { layerQuantityUnit, pricingAmountLine, withAddonsTotalText } from '../../../domain/pricing';
+import { quickCalcText } from '../../../domain/layerCalc';
+import { layerQuantityUnit, pricingAmountLine } from '../../../domain/pricing';
 import type { ProductLayer } from '../../../domain/types';
 
 /**
@@ -12,13 +13,13 @@ export function pricingRowModel(
   fabrics: readonly Fabric[],
   pleatTypes: readonly PleatType[],
   variants: readonly ProductVariant[] = []
-): { fabricName: string | null; amountLine: string; amountLineWithAddons: string } {
+): { fabricName: string | null; amountLine: string; quickCalc: string } {
   const pleat = pleatTypes.find((candidate) => candidate.id === layer.pricing.pleatTypeId);
   const amountLine = pricingAmountLine(layer.pricing, layerQuantityUnit(layer), pleat?.name ?? null);
   return {
     fabricName: layerFabricLines(layer.pricing, fabrics, variants).name,
     amountLine,
-    // Hızlı menünün "Fiyat Gir" kartı: ek kalemler dahil toplam da görünür (AN6/28).
-    amountLineWithAddons: withAddonsTotalText(amountLine, layer),
+    // Hızlı menünün "Fiyat Gir" kartı: ek kalemler dahil hesap formülü (AO1).
+    quickCalc: quickCalcText(layer, pleat?.name ?? null),
   };
 }

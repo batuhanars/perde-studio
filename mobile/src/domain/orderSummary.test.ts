@@ -532,3 +532,39 @@ describe('orderMoney: iskonto aksesuarı kapsıyor (Teslim J5)', () => {
     expect(orderMoney(plain).accessories).toBe(orderMoney(order({ rooms: listOf(1000), items, discount: 100, discountIncludesItems: false })).accessories);
   });
 });
+
+describe('MoneyRow.sign (Teslim Revize AO1/5)', () => {
+  const items = [{ id: 'i1', name: 'Korniş', quantity: 1, unit: 'adet' as const, unitPrice: 500, supplyStatus: 'not_ordered' as const }];
+  const signs = (o: Order) => orderMoneyRows(o, orderMoney(o)).map((row) => [row.key, row.sign]);
+
+  it('yeni sipariş (iskonto aksesuarı kapsar): + − = − =', () => {
+    expect(signs(order({ rooms: listOf(1000), items, discountIncludesItems: true }))).toEqual([
+      ['listTotal', ''],
+      ['accessories', '+'],
+      ['discount', '−'],
+      ['grandTotal', '='],
+      ['deposit', '−'],
+      ['remaining', '='],
+    ]);
+  });
+
+  it('eski sipariş: iskonto, anlaşılan =, aksesuar +, genel toplam =', () => {
+    expect(signs(order({ rooms: listOf(1000), items, discountIncludesItems: false }))).toEqual([
+      ['listTotal', ''],
+      ['discount', '−'],
+      ['agreed', '='],
+      ['accessories', '+'],
+      ['grandTotal', '='],
+      ['deposit', '−'],
+      ['remaining', '='],
+    ]);
+  });
+
+  it('iskonto değerinde eksi tekrarlanmaz (işaret sütunda); eski gösterim yardımcısı eksili kalır', () => {
+    const o = order({ rooms: listOf(1000), discountPercent: 10 });
+    const row = orderMoneyRows(o, orderMoney(o)).find((candidate) => candidate.key === 'discount')!;
+    expect(row.value).toBe('100 TL');
+    expect(row.sign).toBe('−');
+    expect(discountDisplay(o, orderMoney(o)).value).toBe('−100 TL');
+  });
+});

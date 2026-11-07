@@ -118,7 +118,8 @@ export function MoneyCard({ order }: { order: Order }) {
         Tutar Özeti
       </AppText>
 
-      {orderMoneyRows(order, money).map((row) => {
+      {orderMoneyRows(order, money).map((signed) => {
+        const row = { ...signed, value: signed.key === 'discount' && signed.value !== '—' ? `−${signed.value}` : signed.value };
         if (row.key === 'discount') {
           return locked ? (
             <ReadRow key={row.key} label={row.label} value={row.value} tone="plain" />

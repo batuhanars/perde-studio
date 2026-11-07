@@ -497,7 +497,7 @@ export function buildOrderDocument(input: OrderDocumentInput, kind: DocumentKind
       pricedAccessories.length === 0 ? null : { lines: pricedAccessories, subtotal: formatMoney(money.accessories) },
     money: orderMoneyRows(order, money).map(({ key, label, value }) => ({
       label,
-      value,
+      value: key === 'discount' && value !== '—' ? `−${value}` : value,
       tone: key === 'grandTotal' || key === 'remaining' ? ('hero' as const) : ('plain' as const),
     })),
     missingPriceNote: missingPrices === 0 ? null : `${missingPrices} satırın fiyatı eksik; toplama dahil değil.`,

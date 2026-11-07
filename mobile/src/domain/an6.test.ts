@@ -1,6 +1,5 @@
 import { MONEY_PARSE_ERROR, moneyTextError, validateProductVariant } from './catalog';
 import { createMechanical } from './product';
-import { withAddonsTotalText } from './pricing';
 import type { LayerAddon, ProductLayer } from './types';
 import { pricingRowModel } from '../screens/measurement/components/pricingRowModel';
 
@@ -13,23 +12,20 @@ function layer(addons: LayerAddon[]): ProductLayer {
   const base = createMechanical('stor', null);
   return { ...base, pricing: { ...base.pricing, quantity: 2, unitPrice: 950 }, addons } as ProductLayer;
 }
-const BASE = '2,00 m² × 950 TL = 1.900 TL';
+const BASE = '2,00 m² × 950 = 1.900 TL';
 
-describe('withAddonsTotalText (fiyat penceresi alt satırı + hızlı menü)', () => {
-  it('ek kalem yoksa satır aynen', () => {
-    expect(withAddonsTotalText(BASE, layer([]))).toBe(BASE);
+describe('hızlı menü hesap satırı (AO1: eski withAddonsTotalText yerine)', () => {
+  it('ek kalem yoksa satır aynen (pricingAmountLine)', () => {
+    expect(pricingRowModel(layer([]), [], []).quickCalc).toBe(BASE);
   });
-  it('tutarlı ek kalem varsa ek kalemler dahil toplam eklenir', () => {
-    expect(withAddonsTotalText(BASE, layer([addon(2, 1250)]))).toBe(`${BASE} · Ek kalemlerle 4.400 TL`);
+  it('tutarlı ek kalem varsa formül', () => {
+    expect(pricingRowModel(layer([addon(2, 1250)]), [], []).quickCalc).toBe('1.900 + 2.500 = 4.400 TL');
   });
   it('yalnız tutarsız (miktar/fiyat boş) ek kalem varsa satır aynen', () => {
-    expect(withAddonsTotalText(BASE, layer([addon(null, 500), addon(2, null)]))).toBe(BASE);
+    expect(pricingRowModel(layer([addon(null, 500), addon(2, null)]), [], []).quickCalc).toBe(BASE);
   });
-  it('hızlı menü modeli aynı yardımcıdan: amountLine değişmez, amountLineWithAddons ek kalemli', () => {
-    const model = pricingRowModel(layer([addon(2, 1250)]), [], []);
-    expect(model.amountLine).toBe('2,00 m² × 950 = 1.900 TL');
-    expect(model.amountLineWithAddons).toBe('2,00 m² × 950 = 1.900 TL · Ek kalemlerle 4.400 TL');
-    expect(pricingRowModel(layer([]), [], []).amountLineWithAddons).toBe(model.amountLine);
+  it('amountLine değişmez (sağ panel satırı)', () => {
+    expect(pricingRowModel(layer([addon(2, 1250)]), [], []).amountLine).toBe(BASE);
   });
 });
 

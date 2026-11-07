@@ -282,10 +282,14 @@ export function accessoriesLabel(order: Pick<Order, 'discount' | 'discountPercen
 /** Tutar özeti satırının anahtarı (Teslim J5): ekran ve belge sıraya ve etikete bakar, tonu kendi seçer. */
 export type MoneyRowKey = 'listTotal' | 'accessories' | 'discount' | 'agreed' | 'grandTotal' | 'deposit' | 'remaining';
 
+/** Satırın matematik işareti (Teslim Revize AO1/5): değerin SOLUNDA ayrı sütunda; değer metninde eksi tekrarlanmaz. */
+export type MoneySign = '' | '+' | '−' | '=';
+
 export interface MoneyRow {
   key: MoneyRowKey;
   label: string;
   value: string;
+  sign: MoneySign;
 }
 
 /**
@@ -298,32 +302,35 @@ export function orderMoneyRows(
   order: Pick<Order, 'discount' | 'discountPercent' | 'discountDivisor' | 'discountIncludesItems' | 'deposit'>,
   money: OrderMoney,
 ): MoneyRow[] {
-  const listTotal: MoneyRow = { key: 'listTotal', label: MONEY_LABELS.listTotal, value: formatMoney(money.listTotal) };
-  const discount: MoneyRow = { key: 'discount', ...discountDisplay(order, money) };
-  const grandTotal: MoneyRow = { key: 'grandTotal', label: MONEY_LABELS.grandTotal, value: formatMoney(money.grandTotal) };
+  const listTotal: MoneyRow = { key: 'listTotal', label: MONEY_LABELS.listTotal, value: formatMoney(money.listTotal), sign: '' };
+  // İşaret ayrı sütunda (AO1/5): iskonto değeri "−" öneksiz.
+  const discount: MoneyRow = { key: 'discount', ...discountDisplay(order, money, false), sign: '−' };
+  const grandTotal: MoneyRow = { key: 'grandTotal', label: MONEY_LABELS.grandTotal, value: formatMoney(money.grandTotal), sign: '=' };
   const deposit: MoneyRow = {
     key: 'deposit',
     label: MONEY_LABELS.deposit,
     value: order.deposit === null ? '—' : formatMoney(order.deposit),
+    sign: '−',
   };
-  const remaining: MoneyRow = { key: 'remaining', label: MONEY_LABELS.remaining, value: formatMoney(money.remaining) };
+  const remaining: MoneyRow = { key: 'remaining', label: MONEY_LABELS.remaining, value: formatMoney(money.remaining), sign: '=' };
   if (order.discountIncludesItems) {
     const accessories: MoneyRow = {
       key: 'accessories',
       label: accessoriesLabel(order),
       value: formatMoney(money.accessories),
+      sign: '+',
     };
     return [listTotal, accessories, discount, grandTotal, deposit, remaining];
   }
-  const agreed: MoneyRow = { key: 'agreed', label: MONEY_LABELS.agreed, value: formatMoney(money.agreed) };
-  const accessories: MoneyRow = { key: 'accessories', label: accessoriesLabel(order), value: formatMoney(money.accessories) };
+  const agreed: MoneyRow = { key: 'agreed', label: MONEY_LABELS.agreed, value: formatMoney(money.agreed), sign: '=' };
+  const accessories: MoneyRow = { key: 'accessories', label: accessoriesLabel(order), value: formatMoney(money.accessories), sign: '+' };
   return [listTotal, discount, agreed, accessories, grandTotal, deposit, remaining];
 }
 
 /** İskonto pozitif saklanır, gösterimde "−" ile (Ö1). `null` → "—". */
-export function formatDiscount(discount: number | null): string {
+export function formatDiscount(discount: number | null, withSign = true): string {
   if (discount === null) return '—';
-  return discount > 0 ? `−${formatMoney(discount)}` : formatMoney(discount);
+  return discount > 0 && withSign ? `−${formatMoney(discount)}` : formatMoney(discount);
 }
 
 /** Yüzdeyi Türkçe yazar: `10` → `10`, `7.5` → `7,5`. */
@@ -339,15 +346,16 @@ function formatPercent(percent: number): string {
 export function discountDisplay(
   order: Pick<Order, 'discount' | 'discountPercent' | 'discountDivisor'>,
   money: Pick<OrderMoney, 'discount'>,
+  withSign = true,
 ): { label: string; value: string } {
-  if (order.discountDivisor !== null) return { label: MONEY_LABELS.discount, value: formatDiscount(money.discount) };
+  if (order.discountDivisor !== null) return { label: MONEY_LABELS.discount, value: formatDiscount(money.discount, withSign) };
   if (order.discountPercent !== null) {
     return {
       label: `${MONEY_LABELS.discount} %${formatPercent(order.discountPercent)}`,
-      value: formatDiscount(money.discount),
+      value: formatDiscount(money.discount, withSign),
     };
   }
-  return { label: MONEY_LABELS.discount, value: formatDiscount(order.discount) };
+  return { label: MONEY_LABELS.discount, value: formatDiscount(order.discount, withSign) };
 }
 
 const STORED_DATE = /^(\d{4})-(\d{2})-(\d{2})$/;
