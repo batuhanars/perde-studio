@@ -520,6 +520,30 @@ export function buildFabricInput(
   };
 }
 
+export type LineItemCatalogSave =
+  | { ok: true; input: { category: CatalogCategory; brand: string; model: string; color: string; unit: FabricUnit; unitPrice: number | null }; label: string }
+  | { ok: false; error: string | null };
+
+/**
+ * "Kataloğa da kaydet" (Teslim Revize AN/19-21): elle yazılan ek kalem / aksesuarın katalog kaydı girdisi. Grup formun
+ * kategorisi (ek kalem `side_product`, aksesuar `accessory`), birim ve birim fiyat formdan; Marka* ve Model* zorunlu
+ * (kırpılmış, boşsa `error: null` = Kaydet pasif, hata metni yok). Kalemin adı yeni kaydın `fabricLabel`ı olur
+ * ("Marka – Model"; katalogdan seçilmiş kalemle aynı biçim). Aynı kayıt zaten varsa (`findDuplicateFabric`)
+ * `DUPLICATE_FABRIC_ERROR` döner ve kayıt açılmaz. Birim fiyat `parseNum`dan geçer, ayrıştırılamayan metin geçersizdir.
+ */
+export function buildLineItemCatalogSave(
+  values: { category: CatalogCategory; brand: string; model: string; unit: FabricUnit; priceText: string },
+  fabrics: readonly Fabric[]
+): LineItemCatalogSave {
+  const built = buildFabricInput({ ...values, brand: values.brand.trim(), model: values.model.trim(), color: '' });
+  if (!built.ok) return { ok: false, error: null };
+  const { brand, model } = built.input;
+  if (findDuplicateFabric(fabrics, { category: values.category, brand, model, color: null, unit: values.unit }) !== undefined) {
+    return { ok: false, error: DUPLICATE_FABRIC_ERROR };
+  }
+  return { ok: true, input: built.input, label: fabricLabel({ brand, model, color: null }) };
+}
+
 /** Kumaş seçicisinin üç sütunu (§5e): markalar, seçili markanın modelleri, seçili marka+modelin renk/varyantları. */
 export interface FabricColumns {
   brands: string[];

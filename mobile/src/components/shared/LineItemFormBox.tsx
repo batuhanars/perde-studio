@@ -1,7 +1,7 @@
 import { useEffect, useState } from 'react';
 import { Pressable, TextInput, View } from 'react-native';
 
-import { fabricUnitLabel, orderItemDraftFromFabric, priceToText, type CatalogCategory, type Fabric } from '../../domain/catalog';
+import { buildLineItemCatalogSave, fabricUnitLabel, orderItemDraftFromFabric, priceToText, type CatalogCategory, type Fabric } from '../../domain/catalog';
 import type { OrderItem } from '../../domain/order';
 import { buildOrderItemInput } from '../../domain/orderSummary';
 import type { FabricUnit } from '../../domain/types';
@@ -47,13 +47,20 @@ interface LineItemFormBoxProps {
  */
 export function LineItemFormBox({ visible, title, initial, initialKey, category, pickTitle, onSave, onClose }: LineItemFormBoxProps) {
   const markFabricUsed = useCatalogStore((state) => state.markFabricUsed);
+  const addFabric = useCatalogStore((state) => state.addFabric);
+  const fabrics = useCatalogStore((state) => state.fabrics);
 
   const [name, setName] = useState('');
   const [unit, setUnit] = useState<FabricUnit>('mt');
   const [quantityText, setQuantityText] = useState('');
   const [priceText, setPriceText] = useState('');
   const [pickOpen, setPickOpen] = useState(false);
-  const chain = useFieldChain(3);
+  // "Kataloğa da kaydet" (AN/19): yalnız yeni kalemde ve katalogdan seçilmeden yazılırken görünür, varsayılan kapalı.
+  const [fromCatalog, setFromCatalog] = useState(false);
+  const [saveToCatalog, setSaveToCatalog] = useState(false);
+  const [brand, setBrand] = useState('');
+  const [model, setModel] = useState('');
+  const chain = useFieldChain(initial === null && !fromCatalog && saveToCatalog ? 5 : 3);
 
   // Kutu her açıldığında alanlar kipe göre doldurulur (açıkken store güncellenirse taslağın üstüne yazılmaz).
   useEffect(() => {
@@ -62,12 +69,27 @@ export function LineItemFormBox({ visible, title, initial, initialKey, category,
     setUnit(initial?.unit ?? 'mt');
     setQuantityText(priceToText(initial?.quantity ?? null));
     setPriceText(priceToText(initial?.unitPrice ?? null));
+    setFromCatalog(false);
+    setSaveToCatalog(false);
+    setBrand('');
+    setModel('');
   }, [visible, initialKey]);
 
   const built = buildOrderItemInput({ name, unit, quantityText, priceText });
+  const catalogChoiceVisible = initial === null && !fromCatalog;
+  const catalogSave = catalogChoiceVisible && saveToCatalog ? buildLineItemCatalogSave({ category, brand, model, unit, priceText }, fabrics) : null;
 
   function handleSave() {
     if (!built.ok) return;
+    if (catalogSave !== null) {
+      if (!catalogSave.ok) return;
+      const id = addFabric(catalogSave.input);
+      if (id === null) return;
+      markFabricUsed(id);
+      onSave({ ...built.input, name: catalogSave.label });
+      onClose();
+      return;
+    }
     onSave(built.input);
     onClose();
   }
@@ -77,13 +99,15 @@ export function LineItemFormBox({ visible, title, initial, initialKey, category,
     setName(draft.name);
     setUnit(draft.unit);
     setPriceText(draft.priceText);
+    setFromCatalog(true);
+    setSaveToCatalog(false);
     markFabricUsed(fabric.id);
     setPickOpen(false);
   }
 
   return (
     <>
-      <FormModal visible={visible} title={title} onClose={onClose} onSave={handleSave} canSave={built.ok}>
+      <FormModal visible={visible} title={title} onClose={onClose} onSave={handleSave} canSave={built.ok && (catalogSave === null || catalogSave.ok)}>
         <Pressable
           onPress={() => setPickOpen(true)}
           accessibilityLabel="Katalogdan Seç"
@@ -101,7 +125,11 @@ export function LineItemFormBox({ visible, title, initial, initialKey, category,
             allowFontScaling={false}
             {...chain.field(0)}
             value={name}
-            onChangeText={setName}
+            onChangeText={(text) => {
+              setName(text);
+              // Katalogdan seçilen adı elle değiştirmek kalemi yeniden elle yazılmış sayar.
+              setFromCatalog(false);
+            }}
             autoCapitalize="words"
             placeholder="ör. Korniş"
             placeholderTextColor="#8B999B"
@@ -162,6 +190,72 @@ export function LineItemFormBox({ visible, title, initial, initialKey, category,
             style={{ height: TOUCH.fieldHeight }}
           />
         </View>
+
+        {catalogChoiceVisible && (
+          <View className="gap-3">
+            <Pressable
+              onPress={() => {
+                const next = !saveToCatalog;
+                setSaveToCatalog(next);
+                // Marka Ad ile ön dolu gelir; kullanıcı değiştirebilir.
+                if (next && brand === '') setBrand(name.trim());
+              }}
+              accessibilityRole="checkbox"
+              accessibilityLabel="Kataloğa da kaydet"
+              accessibilityState={{ checked: saveToCatalog }}
+              className="flex-row items-center gap-3"
+              style={{ minHeight: TOUCH.rowMin }}
+            >
+              <View
+                className={saveToCatalog ? 'items-center justify-center rounded-md bg-primary' : 'items-center justify-center rounded-md border-[1.5px] border-line-strong bg-white'}
+                style={{ width: TOUCH.rowMin - 12, height: TOUCH.rowMin - 12 }}
+              >
+                {saveToCatalog && (
+                  <AppText variant="body" className="font-sans-bold text-base text-white">
+                    ✓
+                  </AppText>
+                )}
+              </View>
+              <AppText variant="body" className="font-sans-semibold text-base text-text">
+                Kataloğa da kaydet
+              </AppText>
+            </Pressable>
+
+            {saveToCatalog && (
+              <>
+                <View className="gap-1.5">
+                  <AppText variant="label">Marka *</AppText>
+                  <TextInput
+                    allowFontScaling={false}
+                    {...chain.field(3)}
+                    value={brand}
+                    onChangeText={setBrand}
+                    autoCapitalize="words"
+                    className={FIELD_CLASS}
+                    style={{ height: TOUCH.fieldHeight }}
+                  />
+                </View>
+                <View className="gap-1.5">
+                  <AppText variant="label">Model *</AppText>
+                  <TextInput
+                    allowFontScaling={false}
+                    {...chain.field(4)}
+                    value={model}
+                    onChangeText={setModel}
+                    autoCapitalize="words"
+                    className={FIELD_CLASS}
+                    style={{ height: TOUCH.fieldHeight }}
+                  />
+                </View>
+                {catalogSave !== null && !catalogSave.ok && catalogSave.error !== null && (
+                  <AppText variant="body" className="font-sans-semibold text-[14.5px] text-danger-fg">
+                    {catalogSave.error}
+                  </AppText>
+                )}
+              </>
+            )}
+          </View>
+        )}
       </FormModal>
 
       <CatalogPickModal visible={pickOpen} category={category} title={pickTitle} onPick={handlePick} onClose={() => setPickOpen(false)} />
