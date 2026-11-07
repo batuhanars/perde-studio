@@ -1,4 +1,7 @@
 import { newId } from '../lib/id';
+import { findPliseKindVariant, isPaidVariant, type ProductVariant } from './catalog';
+import { isPaired } from './product';
+import { layerQuantityUnit } from './pricing';
 import {
   AUTO_ADDON_BASES,
   driveAddonName,
@@ -10,7 +13,7 @@ import {
   OPTION_LABELS,
 } from './productOptions';
 import { DEFAULT_SUPPLY_STATUS } from './supplyStatus';
-import type { LayerAddon, LayerAddonInput, ProductLayer } from './types';
+import type { LayerAddon, LayerAddonInput, ProductLayer, Room } from './types';
 
 /**
  * Katmanın ek kalemleri (Teslim Revize L6): saf kurallar, store yalnız bunları çağırır. Ek kalem bilgi + fiyat
@@ -131,4 +134,112 @@ export function syncOptionAddons(before: ProductLayer, after: ProductLayer): Pro
     }
   }
   return addons === after.addons ? after : ({ ...after, addons } as ProductLayer);
+}
+
+// ---------------------------------------------------------------------------
+// Tür farkı (Teslim Revize AN, pizza modeli)
+
+/**
+ * Katmanın tür anahtarı: jaluzide seçili `variantId`, plisede `options.kind`; tür yoksa `null`. Çiftli Sistem'in
+ * ikinci bölmesi (`lower`) hiç anahtar taşımaz: fark çiftte bir kez, ilk bölmede açılır (AN/11).
+ */
+function variantKey(layer: ProductLayer): string | null {
+  if (layer.type === 'jaluzi') return layer.pricing.variantId;
+  if (layer.type === 'plise') {
+    if (isPaired(layer) && layer.pairPart !== 'upper') return null;
+    return layer.options.kind;
+  }
+  return null;
+}
+
+/** Tür farkı kalemi: katmanın en çok bir `source: 'variant'` kalemi. */
+export function variantAddonOf(layer: ProductLayer): LayerAddon | undefined {
+  return layer.addons.find((addon) => addon.source === 'variant');
+}
+
+/**
+ * Türün farkını kalem alanlarına çevirir: ad tür adı (plise: etiket), birim ve tutar türden KOPYALANIR, miktar katmanın
+ * miktar birimi türün birimine eşitse katmanın miktarı, tür `adet` ise 1, başka durumda `null` (usta girer). Tutarı boş
+ * ya da `0` olan tür ücretsizdir: `null`. Plisede satırı olmayan tür de ücretsizdir.
+ */
+export function variantAddonFor(layer: ProductLayer, variants: readonly ProductVariant[]): LayerAddonInput | null {
+  const key = variantKey(layer);
+  if (key === null) return null;
+  let name: string;
+  let variant: ProductVariant | undefined;
+  if (layer.type === 'plise') {
+    variant = findPliseKindVariant(variants, key);
+    name = layer.options.kind === null ? '' : OPTION_LABELS.pliseKind[layer.options.kind];
+  } else {
+    variant = variants.find((candidate) => candidate.id === key);
+    name = variant?.name ?? '';
+  }
+  if (variant === undefined || name === '' || !isPaidVariant(variant)) return null;
+  const quantity = variant.unit === layerQuantityUnit(layer) ? layer.pricing.quantity : variant.unit === 'adet' ? 1 : null;
+  return { name, unit: variant.unit, quantity, unitPrice: variant.unitPrice };
+}
+
+/**
+ * Tür farkı kalemi geçişi (`syncDriveAddon` deseni, yalnız değişime bakar): tür seçilince/değişince eski `variant` kalemi
+ * silinir, yeni tür ücretliyse taze kalem katmanın ek kalemlerinin EN BAŞINDA açılır; tür kalkınca ya da ücretsize
+ * geçince kalem silinir. Tür değişmediyse kalem olduğu gibi kalır (ustanın sildiği kalem geri gelmez, düzelttiği
+ * miktar/fiyat korunur). Eski siparişler dönüşmez: bu yalnız çağrıldığı eylemde işler, yüklemede çağrılmaz.
+ */
+export function syncVariantAddon(before: ProductLayer, after: ProductLayer, variants: readonly ProductVariant[]): ProductLayer {
+  if (variantKey(before) === variantKey(after)) return after;
+  const rest = after.addons.filter((addon) => addon.source !== 'variant');
+  const spec = variantAddonFor(after, variants);
+  if (spec === null) return rest.length === after.addons.length ? after : ({ ...after, addons: rest } as ProductLayer);
+  const created: LayerAddon = { id: newId(), ...spec, source: 'variant', supplyStatus: DEFAULT_SUPPLY_STATUS };
+  return { ...after, addons: [created, ...rest] } as ProductLayer;
+}
+
+/** Jaluzide türü seçer/kaldırır (`pricing.variantId`); birim fiyata ve birime DOKUNMAZ (AN/1). Aynı tür: aynı katman. */
+export function withVariantSelected(layer: ProductLayer, variantId: string | null, variants: readonly ProductVariant[]): ProductLayer {
+  if (layer.type !== 'jaluzi' || layer.pricing.variantId === variantId) return layer;
+  if (variantId !== null && variants.find((candidate) => candidate.id === variantId)?.productType !== 'jaluzi') return layer;
+  return syncVariantAddon(layer, { ...layer, pricing: { ...layer.pricing, variantId } }, variants);
+}
+
+/**
+ * Miktar takibi: katmanın miktarı `q0`dan `q1`e değişince `variant` kaleminin birimi katmanın birimine eşit VE miktarı
+ * `q0`a eşitse `q1` olur; değilse (usta elle düzeltmiş ya da birim farklı) dokunulmaz.
+ */
+export function followVariantQuantity(before: ProductLayer, after: ProductLayer): ProductLayer {
+  if (before.pricing.quantity === after.pricing.quantity) return after;
+  const addon = variantAddonOf(after);
+  if (addon === undefined || addon.unit !== layerQuantityUnit(after) || addon.quantity !== before.pricing.quantity) return after;
+  const quantity = after.pricing.quantity;
+  return { ...after, addons: after.addons.map((candidate) => (candidate.id === addon.id ? { ...candidate, quantity } : candidate)) } as ProductLayer;
+}
+
+/**
+ * `followVariantQuantity`yi iki oda dizisi arasında uygular: referansı değişen pencerelerdeki katmanlara bakar, hiçbir
+ * şey değişmediyse `after` AYNI dizi döner. Fiyat/miktar yazan her yol `updateSelectedOrderRooms`tan geçtiği için tek çağrı yeri o.
+ */
+export function followVariantQuantities(before: Room[], after: Room[]): Room[] {
+  if (before === after) return after;
+  const beforeLayers = new Map<string, ProductLayer>();
+  for (const room of before) for (const win of room.windows) for (const layer of win.productLayers) beforeLayers.set(layer.id, layer);
+  let changed = false;
+  const rooms = after.map((room) => {
+    let roomChanged = false;
+    const windows = room.windows.map((win) => {
+      let winChanged = false;
+      const productLayers = win.productLayers.map((layer) => {
+        const previous = beforeLayers.get(layer.id);
+        if (previous === undefined || previous === layer) return layer;
+        const next = followVariantQuantity(previous, layer);
+        if (next !== layer) winChanged = true;
+        return next;
+      });
+      if (!winChanged) return win;
+      roomChanged = true;
+      return { ...win, productLayers };
+    });
+    if (!roomChanged) return room;
+    changed = true;
+    return { ...room, windows };
+  });
+  return changed ? rooms : after;
 }

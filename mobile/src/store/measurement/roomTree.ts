@@ -1,3 +1,4 @@
+import { followVariantQuantities } from '../../domain/layerAddons';
 import { isOrderLocked, type Order } from '../../domain/order';
 import type { ProductLayer, Room, Window, WidthSegment } from '../../domain/types';
 import { preserveIdentity, reindex } from '../../lib/arrays';
@@ -71,7 +72,8 @@ export function updateSelectedOrderRooms(
     orders,
     orders.map((order) => {
       if (order.id !== orderId) return order;
-      const rooms = preserveIdentity(order.rooms, updater(order.rooms));
+      // Tür farkı kalemi katmanın miktarını izler (Revize AN/5): miktar yazan her yol buradan geçer.
+      const rooms = preserveIdentity(order.rooms, followVariantQuantities(order.rooms, updater(order.rooms)));
       return rooms === order.rooms ? order : { ...order, rooms };
     })
   );

@@ -158,6 +158,11 @@ export interface ProductVariant {
   unit: FabricUnit;
   /** TL / birim. */
   unitPrice: number | null;
+  /**
+   * Kod listesinden gelen türün anahtarı (Teslim Revize AN; plise: `PliseKind`). `null` = perdecinin serbest türü (jaluzi).
+   * Anahtarlı satır tür kodda sabit olduğundan eklenmez/silinmez/adı değişmez; perdeci yalnız birim ve tutar girer.
+   */
+  optionKey: string | null;
   archivedAt: string | null;
 }
 
@@ -330,12 +335,30 @@ export function validatePleatType(
   return { ok: true, name: trimmed, ratio };
 }
 
-/** Perde türü ekleyebilen ürün tipleri (Revize V2): bu turda yalnız jaluzi. `productType` model olarak açık kalır. */
-export const VARIANT_PRODUCT_TYPES: readonly ProductType[] = ['jaluzi'];
+/**
+ * Tür farkı olan ürün tipleri (Teslim Revize AN). Jaluzi: tür listesi perdecinin (ekler, adlandırır, arşivler), seçim fiyat
+ * penceresinde. Plise: tür listesi koddan (`PliseKind`), perdeci yalnız birim ve tutar girer, seçim ölçü ekranı seçeneklerinde.
+ */
+export const VARIANT_PRODUCT_TYPES: readonly ProductType[] = ['jaluzi', 'plise'];
 
-/** Ürün tipinin perde türü seçimi var mı (PricingModal "Tür" bölümü). */
+/** Ürün tipinin tür farkı var mı. */
 export function hasProductVariants(type: ProductType): boolean {
   return VARIANT_PRODUCT_TYPES.includes(type);
+}
+
+/** Fiyat penceresinde "Tür" seçimi olan tip (AN: yalnız jaluzi; plisede tür ölçü ekranı seçeneklerindedir). */
+export function hasVariantPicker(type: ProductType): boolean {
+  return type === 'jaluzi';
+}
+
+/** Plise türünün fiyat satırı (`optionKey` = `PliseKind`); satır yoksa `undefined` (birim m², tutar boş = ücretsiz). */
+export function findPliseKindVariant(variants: readonly ProductVariant[], kind: string): ProductVariant | undefined {
+  return variants.find((variant) => variant.productType === 'plise' && variant.optionKey === kind && variant.archivedAt === null);
+}
+
+/** Tür tutarı ücretli mi: boş (`null`) ya da `0` ücretsizdir (AN/3). */
+export function isPaidVariant(variant: Pick<ProductVariant, 'unitPrice'>): boolean {
+  return variant.unitPrice !== null && variant.unitPrice > 0;
 }
 
 /**
@@ -344,7 +367,7 @@ export function hasProductVariants(type: ProductType): boolean {
  */
 export function activeVariantsOf(variants: readonly ProductVariant[], productType: ProductType): ProductVariant[] {
   return variants
-    .filter((variant) => variant.archivedAt === null && variant.productType === productType)
+    .filter((variant) => variant.archivedAt === null && variant.productType === productType && variant.optionKey === null)
     .sort((a, b) => b.sortIndex - a.sortIndex);
 }
 

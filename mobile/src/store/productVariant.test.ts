@@ -70,6 +70,7 @@ describe('katalog: tür ekle / düzenle / kaldır', () => {
       name: 'Metal 16 mm',
       unit: 'm2',
       unitPrice: 850.5,
+      optionKey: null,
       archivedAt: null,
     });
     expect(cat().productVariants.find((v) => v.id === free)).toMatchObject({ sortIndex: 1, unitPrice: null });
@@ -137,68 +138,69 @@ describe('tür birimi (Teslim Revize AG)', () => {
     expect(cat().addProductVariant('jaluzi', 'ahşap', '900', 'adet')).toBeNull();
   });
 
-  it('mt türü seçilince birim satıra işlenir, miktar boşalır, öneri yok; m²e dönünce unit kalkar ve öneri gelir', () => {
+  it('mt türü: birim fiyat ve birim satırda değişmez; fark kalemi türün birimiyle açılır, m² katmanda miktar boş', () => {
     const wid = jaluziWindow(100, 121);
     expect(layerAt(0).pricing.quantity).toBe(1.21);
     const mt = cat().addProductVariant('jaluzi', 'Metreli', '950', 'mt')!;
     ms().setLayerVariant(wid, layerAt(0).id, mt);
-    expect(layerAt(0).pricing).toMatchObject({ variantId: mt, unit: 'mt', unitPrice: 950, quantity: null, quantityManual: false });
-    const m2 = cat().addProductVariant('jaluzi', 'Metrekareli', '800')!;
-    ms().setLayerVariant(wid, layerAt(0).id, m2);
+    expect(layerAt(0).pricing).toMatchObject({ variantId: mt, unitPrice: null, quantity: 1.21, quantityManual: false });
     expect(layerAt(0).pricing).not.toHaveProperty('unit');
-    expect(layerAt(0).pricing).toMatchObject({ variantId: m2, quantity: 1.21, quantityManual: false });
+    expect(layerAt(0).addons).toMatchObject([{ source: 'variant', name: 'Metreli', unit: 'mt', quantity: null, unitPrice: 950 }]);
   });
 
-  it('adet türü: birim adet, miktar elle', () => {
+  it('adet türü: fark kalemi adet, miktar 1; katman miktarı etkilenmez', () => {
     const wid = jaluziWindow(100, 121);
     const adet = cat().addProductVariant('jaluzi', 'Adetli', '300', 'adet')!;
     ms().setLayerVariant(wid, layerAt(0).id, adet);
-    expect(layerAt(0).pricing).toMatchObject({ unit: 'adet', quantity: null });
-    ms().setLayerQuantity(wid, layerAt(0).id, 2);
-    expect(layerAt(0).pricing).toMatchObject({ unit: 'adet', quantity: 2, quantityManual: true });
+    expect(layerAt(0).pricing).toMatchObject({ quantity: 1.21 });
+    expect(layerAt(0).addons).toMatchObject([{ source: 'variant', unit: 'adet', quantity: 1, unitPrice: 300 }]);
   });
 
-  it('en az m² kuralı yalnız m²de; türün birimi sonradan değişse var olan satır değişmez; kaldırınca yalnız variantId kalkar', () => {
+  it('en az m² kuralı katmanda çalışır, m² türün kalemi onu izler; kaldırınca kalem gider', () => {
     cat().setMinMechanicalM2(2);
     const wid = jaluziWindow(100, 121);
     const m2 = cat().addProductVariant('jaluzi', 'Metrekareli', '800')!;
     ms().setLayerVariant(wid, layerAt(0).id, m2);
     expect(layerAt(0).pricing.quantity).toBe(2);
-    const mt = cat().addProductVariant('jaluzi', 'Metreli', '950', 'mt')!;
-    ms().setLayerVariant(wid, layerAt(0).id, mt);
-    expect(layerAt(0).pricing.quantity).toBeNull();
-    cat().updateProductVariant(mt, 'Metreli', '950', 'adet');
-    expect(layerAt(0).pricing).toMatchObject({ unit: 'mt', unitPrice: 950 });
+    expect(layerAt(0).addons[0]).toMatchObject({ source: 'variant', unit: 'm2', quantity: 2, unitPrice: 800 });
     ms().setLayerVariant(wid, layerAt(0).id, null);
-    expect(layerAt(0).pricing).toMatchObject({ variantId: null, unit: 'mt', unitPrice: 950 });
+    expect(layerAt(0).pricing.variantId).toBeNull();
+    expect(layerAt(0).addons).toEqual([]);
   });
 });
 
-describe('satırda tür: fiyat kopyası, kayıt bilgi, kaldırma', () => {
-  it('seçim türün fiyatını satırın birim fiyatına kopyalar; birim m²; miktar öneri', () => {
+describe('satırda tür: fark kalemi, kayıt fiyatı, kaldırma', () => {
+  it('seçim birim fiyata dokunmaz; tutar ayrı ek kalem olur (pizza: 1000 + 500)', () => {
     const wid = jaluziWindow(100, 121);
-    const variant = cat().addProductVariant('jaluzi', METAL.name, METAL.price)!;
+    const fabric = cat().addFabric({ category: 'mechanical', brand: 'Taç', model: 'Picasso', color: '', unit: 'm2', unitPrice: 1000 }, T0)!;
+    ms().setLayerFabric(wid, layerAt(0).id, fabric);
+    const variant = cat().addProductVariant('jaluzi', METAL.name, '500')!;
     ms().setLayerVariant(wid, layerAt(0).id, variant);
-    expect(layerAt(0).pricing).toMatchObject({ variantId: variant, unitPrice: 850, quantity: 1.21, quantityManual: false });
-    expect(layerAt(0).pricing).not.toHaveProperty('unit');
+    expect(layerAt(0).pricing).toMatchObject({ variantId: variant, unitPrice: 1000, quantity: 1.21, quantityManual: false });
+    expect(layerAt(0).addons).toMatchObject([{ source: 'variant', name: METAL.name, unit: 'm2', quantity: 1.21, unitPrice: 500 }]);
+    ms().setLayerVariant(wid, layerAt(0).id, null);
+    expect(layerAt(0).pricing).toMatchObject({ variantId: null, unitPrice: 1000 });
+    expect(layerAt(0).addons).toEqual([]);
   });
 
-  it('tür fiyatı sonradan değişse ya da tür arşivlense satır bozulmaz', () => {
+  it('tür fiyatı sonradan değişse ya da tür arşivlense kalem bozulmaz (kopya)', () => {
     const wid = jaluziWindow();
     const variant = cat().addProductVariant('jaluzi', METAL.name, METAL.price)!;
     ms().setLayerVariant(wid, layerAt(0).id, variant);
     cat().updateProductVariant(variant, METAL.name, '999');
-    expect(layerAt(0).pricing.unitPrice).toBe(850);
+    expect(layerAt(0).addons[0]).toMatchObject({ unitPrice: 850 });
     cat().archiveProductVariant(variant);
-    expect(layerAt(0).pricing).toMatchObject({ variantId: variant, unitPrice: 850 });
+    expect(layerAt(0).pricing.variantId).toBe(variant);
+    expect(layerAt(0).addons[0]).toMatchObject({ unitPrice: 850 });
   });
 
-  it('tür fiyatı boşsa mevcut (elle yazılmış) fiyat kalır', () => {
+  it('tür tutarı boşsa mevcut (elle yazılmış) fiyat kalır ve kalem açılmaz', () => {
     const wid = jaluziWindow();
     ms().setLayerUnitPrice(wid, layerAt(0).id, 777);
     const free = cat().addProductVariant('jaluzi', 'Fiyatsız', '')!;
     ms().setLayerVariant(wid, layerAt(0).id, free);
     expect(layerAt(0).pricing).toMatchObject({ variantId: free, unitPrice: 777 });
+    expect(layerAt(0).addons).toEqual([]);
   });
 
   it('elle birim fiyat düzeltilebilir; tür kaldırılınca (null) fiyat kalır', () => {
@@ -211,17 +213,17 @@ describe('satırda tür: fiyat kopyası, kayıt bilgi, kaldırma', () => {
     expect(layerAt(0).pricing).toMatchObject({ variantId: null, unitPrice: 880 });
   });
 
-  it('tür seçiliyken katalog kaydı seçmek fiyatı değiştirmez, yalnız bilgi olarak yazılır', () => {
+  it('tür seçiliyken katalog kaydı seçmek fiyatı yazar (tür fiyatı yerine geçmez), tür kalır', () => {
     const wid = jaluziWindow();
     const variant = cat().addProductVariant('jaluzi', AHSAP.name, '900')!;
     const fabric = cat().addFabric({ category: 'mechanical', brand: 'Taç', model: 'Picasso', color: '', unit: 'm2', unitPrice: 555 }, T0)!;
     ms().setLayerVariant(wid, layerAt(0).id, variant);
     ms().setLayerFabric(wid, layerAt(0).id, fabric);
-    expect(layerAt(0).pricing).toMatchObject({ variantId: variant, fabricId: fabric, unitPrice: 900 });
+    expect(layerAt(0).pricing).toMatchObject({ variantId: variant, fabricId: fabric, unitPrice: 555 });
+    expect(layerAt(0).addons).toMatchObject([{ source: 'variant', unitPrice: 900 }]);
     expect(cat().fabrics[0].lastUsedAt).not.toBeNull();
-    // Kaydı kaldırmak da fiyatı bozmaz.
     ms().setLayerFabric(wid, layerAt(0).id, null);
-    expect(layerAt(0).pricing).toMatchObject({ variantId: variant, fabricId: null, unitPrice: 900 });
+    expect(layerAt(0).pricing).toMatchObject({ variantId: variant, fabricId: null, unitPrice: 555 });
   });
 
   it('tür yokken bugünkü gibi: kayıt fiyatı gelir', () => {
@@ -231,25 +233,25 @@ describe('satırda tür: fiyat kopyası, kayıt bilgi, kaldırma', () => {
     expect(layerAt(0).pricing).toMatchObject({ variantId: null, fabricId: fabric, unitPrice: 555 });
   });
 
-  it('kayıt sonradan türle birlikte: önce kayıt (fiyat 555), sonra tür (fiyat 900) türün fiyatını yazar, kayıt bilgi kalır', () => {
+  it('önce kayıt (fiyat 555), sonra tür: birim fiyat 555 kalır, tür farkı kalemde', () => {
     const wid = jaluziWindow();
     const fabric = cat().addFabric({ category: 'mechanical', brand: 'Taç', model: 'Picasso', color: '', unit: 'm2', unitPrice: 555 }, T0)!;
     const variant = cat().addProductVariant('jaluzi', AHSAP.name, '900')!;
     ms().setLayerFabric(wid, layerAt(0).id, fabric);
     ms().setLayerVariant(wid, layerAt(0).id, variant);
-    expect(layerAt(0).pricing).toMatchObject({ variantId: variant, fabricId: fabric, unitPrice: 900 });
+    expect(layerAt(0).pricing).toMatchObject({ variantId: variant, fabricId: fabric, unitPrice: 555 });
+    expect(layerAt(0).addons[0]).toMatchObject({ source: 'variant', unitPrice: 900 });
   });
 
-  it('adet birimli kayıttan sonra tür m² birimine döner, eski miktar taşınmaz (otomatik)', () => {
+  it('adet birimli kayıttan sonra tür: katmanın adet birimi ve miktarı değişmez', () => {
     const wid = jaluziWindow(100, 121);
     const adet = cat().addFabric({ category: 'mechanical', brand: 'X', model: 'Adetli', color: '', unit: 'adet', unitPrice: 50 }, T0)!;
     ms().setLayerFabric(wid, layerAt(0).id, adet);
-    expect(layerAt(0).pricing).toMatchObject({ unit: 'adet', quantity: null });
     ms().setLayerQuantity(wid, layerAt(0).id, 3);
     const variant = cat().addProductVariant('jaluzi', METAL.name, METAL.price)!;
     ms().setLayerVariant(wid, layerAt(0).id, variant);
-    expect(layerAt(0).pricing).not.toHaveProperty('unit');
-    expect(layerAt(0).pricing).toMatchObject({ variantId: variant, quantity: 1.21, quantityManual: false, unitPrice: 850 });
+    expect(layerAt(0).pricing).toMatchObject({ variantId: variant, unit: 'adet', quantity: 3, unitPrice: 50 });
+    expect(layerAt(0).addons[0]).toMatchObject({ unit: 'm2', quantity: null });
   });
 
   it('arşivli, yok olan ya da ürün tipine uymayan tür yok sayılır; ikinci aynı seçim geçmişe girmez', () => {
@@ -285,7 +287,7 @@ describe('satırda tür: fiyat kopyası, kayıt bilgi, kaldırma', () => {
 });
 
 describe('görünüm: kumaş sütunu', () => {
-  const variants: ProductVariant[] = [{ id: 'v1', productType: 'jaluzi', sortIndex: 0, name: 'Ahşap 25 mm', unit: 'm2', unitPrice: 900, archivedAt: '2026-11-01T00:00:00.000Z' }];
+  const variants: ProductVariant[] = [{ id: 'v1', productType: 'jaluzi', sortIndex: 0, name: 'Ahşap 25 mm', unit: 'm2', unitPrice: 900, optionKey: null, archivedAt: '2026-11-01T00:00:00.000Z' }];
   const fabrics = [
     { id: 'f1', category: 'mechanical' as const, brand: 'Taç', model: 'Picasso', color: 'Beyaz', unit: 'm2' as const, unitPrice: 555, priceUpdatedAt: null, lastUsedAt: null, createdAt: T0, archivedAt: null },
   ];

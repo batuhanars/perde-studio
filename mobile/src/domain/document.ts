@@ -299,13 +299,19 @@ function docLine(layer: ProductLayer, row: SummaryRow, win: Pick<Window, 'widthS
 }
 
 /**
+ * Tür farkı kalemleri (Revize AN) teklifte ayrı satırdır ama föyde BASILMAZ: föyde fiyat yok, tür adı zaten
+ * ürün satırının kumaş alanındadır. Satırlar belge modelinde tür taşımadığı için bu satırlar burada işaretlenir.
+ */
+const VARIANT_FEE_LINES = new WeakSet<object>();
+
+/**
  * Katmanın ek kalem satırları (L6/L7): katman satırının altında AYRI satır, ölçü "—" (isteğe bağlı boş, eksik
  * değil), kumaş "—". Fiyat alanları `priceOf` ile gelir; föy modeli bunları `withoutPrice` ile ayıklar.
  */
 function addonLines(layer: ProductLayer, layerLabel: string): (DocLine & LinePrice)[] {
   return layer.addons.map((addon) => {
     const row = summaryAddonRow(layer, layerLabel, addon);
-    return {
+    const line: DocLine & LinePrice = {
       type: layer.type,
       label: row.label,
       fabric: row.fabricName ?? NONE,
@@ -316,6 +322,8 @@ function addonLines(layer: ProductLayer, layerLabel: string): (DocLine & LinePri
       options: null,
       ...priceOf(row),
     };
+    if (addon.source === 'variant') VARIANT_FEE_LINES.add(line);
+    return line;
   });
 }
 
@@ -390,7 +398,8 @@ function withoutPrice<T extends LinePrice>(line: T): Omit<T, keyof LinePrice> {
 /**
  * Siparişten belge modeli. Ürünü olmayan pencere ve oda düşer (özet ekranıyla
  * aynı kural). Föy, fiyatlı modelden fiyat alanları ayıklanarak türer: satır
- * sayısı teklifle aynı olmak zorunda (isterler F1-9), fiyat modelde kalmaz.
+ * sayısı teklifle aynı olmak zorunda (isterler F1-9), fiyat modelde kalmaz. İstisna: tür farkı kalemi (`source: 'variant'`)
+ * teklifte ayrı satır, föyde basılmaz (Revize AN/17).
  */
 export function buildOrderDocument(input: OrderDocumentInput, kind: 'quote'): QuoteDocument;
 export function buildOrderDocument(input: OrderDocumentInput, kind: 'production'): ProductionDocument;
@@ -399,7 +408,7 @@ export function buildOrderDocument(input: OrderDocumentInput, kind: DocumentKind
   const { order, shop, fabrics, pleatTypes } = input;
   const variants = input.variants ?? [];
 
-  // Önce fiyatlı model; föy bundan fiyat alanları ayıklanarak türer (aynı satır sayısı garantisi).
+  // Önce fiyatlı model; föy bundan fiyat alanları ayıklanarak türer (aynı satır sayısı garantisi; tek istisna föyde basılmayan tür farkı kalemi).
   const pricedRooms: (DocRoom<DocLine & LinePrice> & { subtotal: string })[] = [];
   const informational: (DocLine & LinePrice)[] = [];
   for (const room of order.rooms) {
@@ -470,7 +479,7 @@ export function buildOrderDocument(input: OrderDocumentInput, kind: DocumentKind
         windows: room.windows.map((win) => ({
           ...win,
           sketch: withoutExcludedLayers(win.sketch),
-          lines: win.lines.map((line) => withoutPrice(line)),
+          lines: win.lines.filter((line) => !VARIANT_FEE_LINES.has(line)).map((line) => withoutPrice(line)),
         })),
       })),
       accessories:

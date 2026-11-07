@@ -3,6 +3,7 @@ import { create } from 'zustand';
 import {
   defaultShopSettings,
   findDuplicateFabric,
+  findPliseKindVariant,
   isLogoDataUri,
   validatePleatType,
   validateProductVariant,
@@ -13,6 +14,7 @@ import {
   type ShopSettings,
 } from '../domain/catalog';
 import type { ContractClause } from '../domain/contractClause';
+import { OPTION_LABELS, type PliseKind } from '../domain/productOptions';
 import type { FabricUnit, ProductType } from '../domain/types';
 import { newId } from '../lib/id';
 import { normalizeOptionalText } from '../lib/text';
@@ -67,6 +69,12 @@ interface CatalogStore {
   updateProductVariant: (id: string, name: string, priceText: string, unit?: FabricUnit) => boolean;
   /** Arşive alır (silme değil; kullanan satır adını göstermeye devam eder). Zaten arşivliyse damga değişmez. Tür yoksa `false`. */
   archiveProductVariant: (id: string, at?: string) => boolean;
+  /**
+   * Plise türünün birim ve tutarını yazar (Teslim Revize AN/12): tür listesi koddan gelir, satır perdeci ilk kez birim/tutar
+   * girince oluşur (`optionKey` = tür, ad = etiket), sonra aynı satır güncellenir. Tutar `parseNum`dan geçer, boş = ücretsiz;
+   * ayrıştırılamayan metin kaydedilmez (`ok: false`). Hiçbir şey değişmiyorsa (ya da satır yokken birim m², tutar boş) yazım yok.
+   */
+  setPliseKindPrice: (kind: PliseKind, priceText: string, unit: FabricUnit) => { ok: true } | { ok: false; error: string };
 
   /**
    * Sözleşme maddesi ekler (Sözleşme + İmza S-c). Metin kırpılır; boşsa
@@ -261,7 +269,7 @@ export const useCatalogStore = create<CatalogStore>((set, get) => ({
     const id = newId();
     set((state) => {
       const sortIndex = state.productVariants.reduce((highest, variant) => Math.max(highest, variant.sortIndex), -1) + 1;
-      const variant: ProductVariant = { id, productType, sortIndex, name: result.name, unit: result.unit, unitPrice: result.unitPrice, archivedAt: null };
+      const variant: ProductVariant = { id, productType, sortIndex, name: result.name, unit: result.unit, unitPrice: result.unitPrice, optionKey: null, archivedAt: null };
       return { productVariants: [...state.productVariants, variant] };
     });
     return id;
@@ -280,6 +288,29 @@ export const useCatalogStore = create<CatalogStore>((set, get) => ({
       ),
     }));
     return true;
+  },
+
+  setPliseKindPrice: (kind, priceText, unit) => {
+    const existing = findPliseKindVariant(get().productVariants, kind);
+    const result = validateProductVariant(OPTION_LABELS.pliseKind[kind], priceText, 'plise', get().productVariants, existing?.id, unit);
+    if (!result.ok) return result;
+    if (existing === undefined) {
+      if (result.unitPrice === null && result.unit === 'm2') return { ok: true };
+      const id = newId();
+      set((state) => {
+        const sortIndex = state.productVariants.reduce((highest, variant) => Math.max(highest, variant.sortIndex), -1) + 1;
+        const variant: ProductVariant = { id, productType: 'plise', sortIndex, name: result.name, unit: result.unit, unitPrice: result.unitPrice, optionKey: kind, archivedAt: null };
+        return { productVariants: [...state.productVariants, variant] };
+      });
+      return { ok: true };
+    }
+    if (existing.unit === result.unit && existing.unitPrice === result.unitPrice) return { ok: true };
+    set((state) => ({
+      productVariants: state.productVariants.map((variant) =>
+        variant.id === existing.id ? { ...variant, unit: result.unit, unitPrice: result.unitPrice } : variant
+      ),
+    }));
+    return { ok: true };
   },
 
   archiveProductVariant: (id, at = now()) => {

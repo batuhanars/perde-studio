@@ -704,11 +704,48 @@ ALTER TABLE shop_settings ADD COLUMN delivery_reminder_days INTEGER CHECK (deliv
 `;
 
 /**
+ * v23 (Teslim Revize AN): tür farkı (pizza modeli).
+ * - `layer_addons.source` CHECK'i `'variant'` (tür farkı kalemi) kabul eder. CHECK `ALTER` ile değişmediği için tablo
+ *   yeniden kurulur (v19 deseni; `supply_status` v22'den dahil); hiçbir tablo `layer_addons`a bağlı değil.
+ * - `product_variants.option_key`: kod listesinden gelen türün anahtarı (plise: `PliseKind`); `NULL` = perdecinin serbest
+ *   türü (jaluzi). Hazır satır eklenmez, perdeci birim/tutar girince oluşur.
+ * - Sahibi kararı (2026-11-07): jaluzi türlerinin eski tam fiyatı artık fark anlamına geldiğinden boşaltılır
+ *   (`unit_price = NULL`); ad ve birim kalır. Siparişlerdeki katmanlara dokunulmaz.
+ */
+const SCHEMA_V23 = `
+ALTER TABLE product_variants ADD COLUMN option_key TEXT;
+UPDATE product_variants SET unit_price = NULL WHERE product_type = 'jaluzi';
+
+CREATE TABLE layer_addons_new (
+  id            TEXT PRIMARY KEY NOT NULL,
+  firm_id       TEXT,
+  layer_id      TEXT NOT NULL REFERENCES product_layers(id),
+  sort_index    INTEGER NOT NULL,
+  name          TEXT NOT NULL,
+  unit          TEXT NOT NULL CHECK (unit IN ('mt', 'm2', 'adet')),
+  quantity      REAL,
+  unit_price    REAL,
+  source        TEXT NOT NULL CHECK (source IN ('manual', 'drive', 'option', 'variant')),
+  updated_at    TEXT NOT NULL,
+  deleted       INTEGER NOT NULL DEFAULT 0 CHECK (deleted IN (0, 1)),
+  ${SUPPLY_STATUS_COLUMN}
+);
+
+INSERT INTO layer_addons_new (id, firm_id, layer_id, sort_index, name, unit, quantity, unit_price, source, updated_at, deleted, supply_status)
+SELECT id, firm_id, layer_id, sort_index, name, unit, quantity, unit_price, source, updated_at, deleted, supply_status
+FROM layer_addons;
+
+DROP TABLE layer_addons;
+ALTER TABLE layer_addons_new RENAME TO layer_addons;
+CREATE INDEX idx_layer_addons_layer ON layer_addons(layer_id);
+`;
+
+/**
  * `MIGRATIONS[i]`, `user_version = i` iken uygulanır; sonra `user_version`
  * `i + 1` olur (K9). Yayınlanmış bir migration bir daha düzenlenmez:
  * değişiklik yeni eleman olarak eklenir.
  */
-export const MIGRATIONS: readonly string[] = [SCHEMA_V1, SCHEMA_V2, SCHEMA_V3, SCHEMA_V4, SCHEMA_V5, SCHEMA_V6, SCHEMA_V7, SCHEMA_V8, SCHEMA_V9, SCHEMA_V10, SCHEMA_V11, SCHEMA_V12, SCHEMA_V13, SCHEMA_V14, SCHEMA_V15, SCHEMA_V16, SCHEMA_V17, SCHEMA_V18, SCHEMA_V19, SCHEMA_V20, SCHEMA_V21, SCHEMA_V22];
+export const MIGRATIONS: readonly string[] = [SCHEMA_V1, SCHEMA_V2, SCHEMA_V3, SCHEMA_V4, SCHEMA_V5, SCHEMA_V6, SCHEMA_V7, SCHEMA_V8, SCHEMA_V9, SCHEMA_V10, SCHEMA_V11, SCHEMA_V12, SCHEMA_V13, SCHEMA_V14, SCHEMA_V15, SCHEMA_V16, SCHEMA_V17, SCHEMA_V18, SCHEMA_V19, SCHEMA_V20, SCHEMA_V21, SCHEMA_V22, SCHEMA_V23];
 
 export const CURRENT_SCHEMA_VERSION = MIGRATIONS.length;
 

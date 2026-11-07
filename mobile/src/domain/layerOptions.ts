@@ -1,5 +1,6 @@
 import { newId } from '../lib/id';
-import { syncDriveAddon, syncOptionAddons } from './layerAddons';
+import type { ProductVariant } from './catalog';
+import { syncDriveAddon, syncOptionAddons, syncVariantAddon } from './layerAddons';
 import { createMechanical, isPaired, pairedLayer } from './product';
 import {
   hasOptions,
@@ -61,8 +62,15 @@ function withPliseOptions(layer: PliseLayer, options: PliseOptions): PliseLayer 
  * Plise (L3): tür "Çiftli Sistem" olunca tek plise `upper` olur ve hemen arkasına yeni `lower` bölmesi doğar
  * (aynı cam); tür başka olunca `lower` silinir, kalan bölme çiftsiz plise olur. Tür ve kasa rengi çiftte ORTAKTIR:
  * birine yazılan ikisine yazılır.
+ *
+ * Plise türü değişince tür farkı kalemi açılır/değişir/silinir (Revize AN); `variants` tür fiyatlarını verir.
  */
-export function applyOptionsPatch(layers: readonly ProductLayer[], layerId: string, patch: OptionsPatch): ProductLayer[] {
+export function applyOptionsPatch(
+  layers: readonly ProductLayer[],
+  layerId: string,
+  patch: OptionsPatch,
+  variants: readonly ProductVariant[] = []
+): ProductLayer[] {
   const index = layers.findIndex((candidate) => candidate.id === layerId);
   if (index === -1) return layers as ProductLayer[];
   const layer = layers[index];
@@ -73,7 +81,7 @@ export function applyOptionsPatch(layers: readonly ProductLayer[], layerId: stri
   const next: ProductOptions = mergeOptions(type, current, patch);
 
   if (layer.type === 'plise') {
-    return applyPlisePatch(layers, index, layer, next as PliseOptions);
+    return applyPlisePatch(layers, index, layer, next as PliseOptions, variants);
   }
 
   if (sameOptions(type, current, next)) return layers as ProductLayer[];
@@ -84,7 +92,13 @@ export function applyOptionsPatch(layers: readonly ProductLayer[], layerId: stri
   return result;
 }
 
-function applyPlisePatch(layers: readonly ProductLayer[], index: number, layer: PliseLayer, next: PliseOptions): ProductLayer[] {
+function applyPlisePatch(
+  layers: readonly ProductLayer[],
+  index: number,
+  layer: PliseLayer,
+  next: PliseOptions,
+  variants: readonly ProductVariant[]
+): ProductLayer[] {
   const partner = pairedLayer(layers, layer);
   const result = layers.slice();
 
@@ -100,7 +114,7 @@ function applyPlisePatch(layers: readonly ProductLayer[], index: number, layer: 
     }
     // Tek plise çiftli sisteme geçiyor: kendisi üst bölme, arkasına alt bölme.
     const pairId = newId();
-    const upper: PliseLayer = { ...withPliseOptions(layer, next), pairId, pairPart: 'upper' };
+    const upper = syncVariantAddon(layer, { ...withPliseOptions(layer, next), pairId, pairPart: 'upper' }, variants) as PliseLayer;
     const lower = createMechanical('plise', layer.segmentId, { pairId, pairPart: 'lower' }) as PliseLayer;
     result[index] = upper;
     result.splice(index + 1, 0, withPliseOptions(lower, next));
@@ -113,11 +127,12 @@ function applyPlisePatch(layers: readonly ProductLayer[], index: number, layer: 
     const keeper = (lower.id === layer.id ? partner : layer) as PliseLayer;
     const keeperOptions = lower.id === layer.id ? { ...keeper.options, ...next } : next;
     const keeperIndex = result.findIndex((candidate) => candidate.id === keeper.id);
-    result[keeperIndex] = { ...withPliseOptions(keeper, keeperOptions as PliseOptions), pairId: null, pairPart: null };
+    const single: PliseLayer = { ...withPliseOptions(keeper, keeperOptions as PliseOptions), pairId: null, pairPart: null };
+    result[keeperIndex] = syncVariantAddon(keeper, single, variants) as PliseLayer;
     return result.filter((candidate) => candidate.id !== lower.id);
   }
 
   if (sameOptions('plise', layer.options, next)) return layers as ProductLayer[];
-  result[index] = withPliseOptions(layer, next);
+  result[index] = syncVariantAddon(layer, withPliseOptions(layer, next), variants) as PliseLayer;
   return result;
 }

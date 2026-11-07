@@ -162,7 +162,7 @@ export interface LayerAddonRow {
   unit: QuantityUnit;
   quantity: number | null;
   unit_price: number | null;
-  source: 'manual' | 'drive' | 'option';
+  source: LayerAddon['source'];
   supply_status: SupplyStatus;
 }
 
@@ -205,6 +205,7 @@ export interface ProductVariantRow {
   name: string;
   unit: FabricUnit;
   unit_price: number | null;
+  option_key: string | null;
   archived_at: string | null;
 }
 
@@ -344,7 +345,7 @@ export const TABLE_COLUMNS: { [T in TableName]: readonly (keyof TableRowMap[T] &
     'archived_at',
   ],
   pleat_types: ['id', 'sort_index', 'name', 'ratio', 'archived_at'],
-  product_variants: ['id', 'product_type', 'sort_index', 'name', 'unit', 'unit_price', 'archived_at'],
+  product_variants: ['id', 'product_type', 'sort_index', 'name', 'unit', 'unit_price', 'option_key', 'archived_at'],
   contract_clauses: ['id', 'sort_index', 'text', 'archived_at'],
   shop_settings: [
     'id',
@@ -567,6 +568,7 @@ export function productVariantToRow(variant: ProductVariant): ProductVariantRow 
     name: variant.name,
     unit: variant.unit,
     unit_price: variant.unitPrice,
+    option_key: variant.optionKey,
     archived_at: variant.archivedAt,
   };
 }
@@ -671,6 +673,7 @@ export function rowToProductVariant(row: ProductVariantRow): ProductVariant {
     name: row.name,
     unit: row.unit,
     unitPrice: row.unit_price,
+    optionKey: row.option_key,
     archivedAt: row.archived_at,
   };
 }

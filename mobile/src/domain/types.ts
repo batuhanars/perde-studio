@@ -115,7 +115,8 @@ export interface LayerBase {
  * Katmana bağlı ek kalem (L6): ad, birim, miktar × birim fiyat. `source` `drive`
  * ise motor/otomasyon seçiminin kurduğu satırdır (seçim kalkınca silinir), `option` ise süs seçeneğinin
  * (Bordür, Saçak, Bulyon, Kurdele; Revize V3) kurduğu satırdır (seçenek kapanınca silinir),
- * `manual` ise ustanın eklediği. Miktar/fiyat boş `null`dur.
+ * `manual` ise ustanın eklediği, `variant` ise tür farkıdır (Teslim Revize AN: jaluzi/plise türünün katalog fiyatının
+ * üstüne eklenen farkı; tür değişince silinip yenisi açılır). Miktar/fiyat boş `null`dur.
  */
 export interface LayerAddon {
   id: string;
@@ -123,7 +124,7 @@ export interface LayerAddon {
   unit: QuantityUnit;
   quantity: number | null;
   unitPrice: number | null;
-  source: 'manual' | 'drive' | 'option';
+  source: 'manual' | 'drive' | 'option' | 'variant';
   /** Ürün durumu (Teslim Revize AK). */
   supplyStatus: SupplyStatus;
 }

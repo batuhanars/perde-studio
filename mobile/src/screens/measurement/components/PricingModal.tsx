@@ -10,7 +10,7 @@ import {
   catalogCategoryInfo,
   categoryForProduct,
   fabricColumns,
-  hasProductVariants,
+  hasVariantPicker,
   sameName,
   fabricUnitLabel,
   pleatTypesNewestFirst,
@@ -149,7 +149,7 @@ function PricingModalBody({
   const activePleats = pleatTypesNewestFirst(pleatTypes.filter((pleat) => pleat.archivedAt === null));
   // Perde türü (Revize V2): yalnız jaluzide, kumaş kataloğundan önce. Seçili tür arşivli olsa da çip olarak görünür
   // (kaldırmak için); aktif türlerin yanında yeni tür kısa yolu. Bölüm numaraları bir kayar.
-  const hasVariants = hasProductVariants(layer.type);
+  const hasVariants = hasVariantPicker(layer.type);
   const activeVariants = hasVariants ? activeVariantsOf(variants, layer.type) : [];
   const selectedVariant = variants.find((candidate) => candidate.id === layer.pricing.variantId) ?? null;
   const variantChips = selectedVariant !== null && !activeVariants.some((variant) => variant.id === selectedVariant.id) ? [selectedVariant, ...activeVariants] : activeVariants;

@@ -110,7 +110,9 @@ describe('perde türü kalıcılığı (V2)', () => {
     const variantRow = db.all<Record<string, SqlValue>>('SELECT * FROM product_variants')[0];
     expect(variantRow).toMatchObject({ id: variantId, product_type: 'jaluzi', name: 'Ahşap 25 mm', unit_price: 900.5, archived_at: null, deleted: 0 });
     const layerRow = db.all<Record<string, SqlValue>>('SELECT * FROM product_layers WHERE id = ?', [layerId])[0];
-    expect(layerRow).toMatchObject({ variant_id: variantId, fabric_id: fabricId, unit_price: 900.5 });
+    expect(layerRow).toMatchObject({ variant_id: variantId, fabric_id: fabricId, unit_price: 555 });
+    // Tür farkı ayrı ek kalem satırı (AN): kaynak 'variant', tür fiyatı kopya.
+    expect(db.all<Record<string, SqlValue>>('SELECT source, unit_price, quantity FROM layer_addons WHERE layer_id = ?', [layerId])).toEqual([{ source: 'variant', unit_price: 900.5, quantity: 1.21 }]);
 
     const ordersBefore = ms().orders;
     const variantsBefore = cat().productVariants;
@@ -119,7 +121,7 @@ describe('perde türü kalıcılığı (V2)', () => {
     startOn(db);
     expect(cat().productVariants).toStrictEqual(variantsBefore);
     expect(ms().orders).toStrictEqual(ordersBefore);
-    expect(ms().orders[0].rooms[0].windows[0].productLayers[0].pricing).toMatchObject({ variantId, fabricId, unitPrice: 900.5 });
+    expect(ms().orders[0].rooms[0].windows[0].productLayers[0].pricing).toMatchObject({ variantId, fabricId, unitPrice: 555 });
   });
 
   it('tür fiyatı boş kalır null (0 değil); düzenleme ve arşiv yazılır; arşivli tür seçili satırda okunmaya devam eder', () => {
@@ -141,9 +143,9 @@ describe('perde türü kalıcılığı (V2)', () => {
 
     const state = loadAll(db);
     expect(state.productVariants.find((variant) => variant.id === variantId)).toMatchObject({ archivedAt: T0, name: 'Ahşap 35 mm' });
-    // Kullanan satır bozulmadı: kopyalanmış fiyat 900,5, tür kimliği yerinde.
+    // Kullanan satır bozulmadı: birim fiyat 555, tür kimliği yerinde.
     const layer = state.orders[0].rooms[0].windows[0].productLayers.find((candidate) => candidate.id === layerId)!;
-    expect(layer.pricing).toMatchObject({ variantId, unitPrice: 900.5 });
+    expect(layer.pricing).toMatchObject({ variantId, unitPrice: 555 });
   });
 
   it('tür birimi (AG) kaydedilir ve yüklenir; birim düzenlemesi de yazılır', () => {
@@ -179,7 +181,7 @@ describe('perde türü kalıcılığı (V2)', () => {
     expect(reloaded.orders[0].rooms[0].windows[0].productLayers.find((layer) => layer.id === layerId)!.pricing).toMatchObject({
       variantId,
       fabricId,
-      unitPrice: 900.5,
+      unitPrice: 555,
     });
 
     // Canlı kalıcılık üzerinden geri yükleme de aynı: boşalt, geri yükle, yeniden kur.

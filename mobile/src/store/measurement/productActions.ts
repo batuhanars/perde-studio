@@ -17,10 +17,10 @@ import {
   pairGroupIds,
   syncPairedSize,
 } from '../../domain/product';
-import { withAddonAdded, withAddonRemoved, withAddonUpdated } from '../../domain/layerAddons';
+import { withAddonAdded, withAddonRemoved, withAddonUpdated, withVariantSelected } from '../../domain/layerAddons';
 import { applyLayerComponent } from '../../domain/layerComponents';
 import { applyOptionsPatch } from '../../domain/layerOptions';
-import { hasProductVariants, type Fabric, type ProductVariant } from '../../domain/catalog';
+import type { Fabric } from '../../domain/catalog';
 import { layerQuantityUnit, quantityUnit, suggestedQuantity } from '../../domain/pricing';
 import type { CurtainSide, MechanicalLayer, MechanicalProductType, Pricing, ProductLayer, Room } from '../../domain/types';
 import { preserveIdentity } from '../../lib/arrays';
@@ -83,26 +83,6 @@ function pricingForFabric(pricing: Pricing, layer: ProductLayer, fabric: Fabric 
   if (pricing.fabricId === nextFabricId && pricing.unitPrice === nextPrice && !unitChanged && pricing.unit === storedUnit) return pricing;
   const { unit: _previousUnit, ...rest } = pricing;
   const next: Pricing = { ...rest, fabricId: nextFabricId, unitPrice: nextPrice, ...(storedUnit === undefined ? {} : { unit: storedUnit }) };
-  return unitChanged ? { ...next, quantity: null, quantityManual: false } : next;
-}
-
-/**
- * Perde türü seçme ya da kaldırma (Revize V2). Seçilince türün fiyatı satırın birim fiyatına KOPYALANIR (F5; tür
- * fiyatı sonradan değişse ya da tür arşivlense satır bozulmaz); tür fiyatı boşsa (`null`) mevcut fiyat kalır.
- * Birim türün birimidir (Teslim Revize AG: mt, m² ya da adet; ürünün varsayılan birimiyle aynıysa `unit` alanı yoktur,
- * farklıysa kopyalanır, `pricingForFabric` deseni): satır başka birimdeyse (ör. katalog kaydı adetle) türün birimine döner ve eski miktar
- * taşınmaz (`pricingForFabric` ile aynı kural: otomatik, miktar boşalır, `updatePricing` yeniden hesaplar).
- * Tür kaldırılınca (`null`) yalnız `variantId` kalkar, fiyat ve birim kalır. Ürün tipine uymayan tür yok sayılır.
- */
-function pricingForVariant(pricing: Pricing, layer: ProductLayer, variant: ProductVariant | null): Pricing {
-  if (variant === null) return pricing.variantId === null ? pricing : { ...pricing, variantId: null };
-  if (!hasProductVariants(layer.type) || variant.productType !== layer.type) return pricing;
-  const unitChanged = layerQuantityUnit(layer) !== variant.unit;
-  const storedUnit = variant.unit === quantityUnit(layer.type) ? undefined : variant.unit;
-  const nextPrice = variant.unitPrice ?? pricing.unitPrice;
-  if (pricing.variantId === variant.id && pricing.unitPrice === nextPrice && !unitChanged) return pricing;
-  const { unit: _previousUnit, ...rest } = pricing;
-  const next: Pricing = { ...rest, variantId: variant.id, unitPrice: nextPrice, ...(storedUnit === undefined ? {} : { unit: storedUnit }) };
   return unitChanged ? { ...next, quantity: null, quantityManual: false } : next;
 }
 
@@ -238,12 +218,6 @@ export function createProductActions({ set, mutate }: StoreContext): Pick<
       mutate((state) => ({
         orders: updateSelectedOrderRooms(state.orders, state.selectedOrderId, (rooms) =>
           updatePricing(rooms, windowId, layerId, (pricing, layer) => {
-            // Tür seçiliyken (Revize V2) kayıt yalnız bilgidir: fiyat ve birim türden gelir, kayıt onları değiştirmez.
-            if (pricing.variantId !== null && layer.type !== 'rustik') {
-              if (fabric !== null) applied = true;
-              const nextFabricId = fabric === null ? null : fabric.id;
-              return pricing.fabricId === nextFabricId ? pricing : { ...pricing, fabricId: nextFabricId };
-            }
             if (layer.type !== 'rustik') return pricingForFabric(pricing, layer, fabric, () => (applied = true));
             if (fabric === null) return pricing.fabricId === null ? pricing : { ...pricing, fabricId: null };
             // Rustikte mt ya da adet (H4); m² kayıt rustiğe seçilemez.
@@ -267,9 +241,13 @@ export function createProductActions({ set, mutate }: StoreContext): Pick<
         variantId === null ? null : useCatalogStore.getState().productVariants.find((candidate) => candidate.id === variantId);
       if (variant === undefined) return; // katalogda yok
       if (variant !== null && variant.archivedAt !== null) return; // arşivli tür seçilemez (F7)
+      // Tür katalog fiyatının yerine geçmez (Revize AN): birim fiyata ve birime dokunulmaz, fark ayrı ek kalem olur.
+      const { productVariants } = useCatalogStore.getState();
       mutate((state) => ({
         orders: updateSelectedOrderRooms(state.orders, state.selectedOrderId, (rooms) =>
-          updatePricing(rooms, windowId, layerId, (pricing, layer) => pricingForVariant(pricing, layer, variant))
+          updateWindowProductLayers(rooms, windowId, (layers) =>
+            layers.map((layer) => (layer.id === layerId ? withVariantSelected(layer, variantId, productVariants) : layer))
+          )
         ),
       }));
     },
@@ -416,7 +394,7 @@ export function createProductActions({ set, mutate }: StoreContext): Pick<
     setLayerOptions: (windowId, layerId, patch) =>
       mutate((state) => ({
         orders: updateSelectedOrderRooms(state.orders, state.selectedOrderId, (rooms) =>
-          updateWindowProductLayers(rooms, windowId, (layers) => applyOptionsPatch(layers, layerId, patch))
+          updateWindowProductLayers(rooms, windowId, (layers) => applyOptionsPatch(layers, layerId, patch, useCatalogStore.getState().productVariants))
         ),
       })),
 

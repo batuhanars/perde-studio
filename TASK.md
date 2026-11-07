@@ -2462,7 +2462,7 @@ Contract: `contracts/TESLIM_REVIZE_AM_CONTRACT.md`. Migration yok, paket yok. ts
 
 Contract: `contracts/TESLIM_REVIZE_AN_CONTRACT.md`. Migration v23. Paket yok. tsc temiz · jest geçiyor. Dev push etmez, emülatöre dokunmaz.
 
-- [ ] AN1 tür farkı ek kalemi (`source: 'variant'`): jaluzi + plise, miktar takibi, çiftte bir kez, föyde yok, migration v23 + testler, commit
+- [x] AN1 tür farkı ek kalemi (`source: 'variant'`): jaluzi + plise, miktar takibi, çiftte bir kez, föyde yok, migration v23 + testler, commit
 - [ ] AN2 Ayarlar → Türler (Jaluzi | Plise tablo, birim + tutar satırda), Katalog'dan Türler sekmesi kalkar, fiyat penceresi çip metni + testler, commit
 - [ ] AN3 ek kalem/aksesuar formunda "Kataloğa da kaydet" + testler, commit
 - [ ] PM: denetim + release APK emülatörde §5
