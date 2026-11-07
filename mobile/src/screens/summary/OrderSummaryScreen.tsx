@@ -10,7 +10,7 @@ import type { Rect } from '../../components/shared/keypadPosition';
 import { AppText } from '../../components/ui/AppText';
 import { isOrderLocked, lockedLabel, type Order, type OrderItem } from '../../domain/order';
 import { orderSupplyCounts } from '../../domain/supplyStatus';
-import { accessoriesLabel, orderMoney, orderSummaryNotIncluded, orderSummaryRows, orderWarningText, summarySubtitle } from '../../domain/orderSummary';
+import { accessoriesLabel, orderMoney, orderSummaryNotIncludedGroups, orderSummaryRows, orderWarningText, summarySubtitle } from '../../domain/orderSummary';
 import { useCatalogStore } from '../../store/catalogStore';
 import { useCustomerStore } from '../../store/customerStore';
 import { useMeasurementStore } from '../../store/measurementStore';
@@ -66,7 +66,7 @@ export function OrderSummaryScreen({ order }: { order: Order }) {
   const [menu, setMenu] = useState<{ item: OrderItem; anchor: Rect } | null>(null);
 
   const groups = useMemo(() => orderSummaryRows(order, fabrics, pleatTypes, variants), [order, fabrics, pleatTypes, variants]);
-  const notIncluded = useMemo(() => orderSummaryNotIncluded(order, fabrics, pleatTypes, variants), [order, fabrics, pleatTypes, variants]);
+  const notIncluded = useMemo(() => orderSummaryNotIncludedGroups(order, fabrics, pleatTypes, variants), [order, fabrics, pleatTypes, variants]);
   const money = orderMoney(order);
   const supplyCounts = useMemo(() => orderSupplyCounts(order), [order]);
   const locked = isOrderLocked(order);
@@ -113,7 +113,7 @@ export function OrderSummaryScreen({ order }: { order: Order }) {
           />
         ))
       )}
-      <NotIncludedCard rows={notIncluded} />
+      <NotIncludedCard groups={notIncluded} />
       <AccessoryGroup
         items={order.items}
         subtotal={money.accessories}

@@ -6,7 +6,7 @@ import { confirmLockOrder, confirmUnlockOrder } from '../../components/shared/co
 import { NumericKeypad } from '../../components/shared/NumericKeypad';
 import { AppText } from '../../components/ui/AppText';
 import { isOrderLocked, type Order } from '../../domain/order';
-import { formatDiscount, orderMoney, orderMoneyRows } from '../../domain/orderSummary';
+import { formatDiscount, orderMoney, orderMoneyRows, type MoneySign } from '../../domain/orderSummary';
 import { formatMoney } from '../../domain/pricing';
 import { useMeasurementStore } from '../../store/measurementStore';
 import { TOUCH } from '../../theme/layout';
@@ -37,6 +37,24 @@ function ReadRow({ label, value, tone }: { label: string; value: string; tone: '
       >
         {value}
       </AppText>
+    </View>
+  );
+}
+
+/**
+ * Satırın solunda matematik işareti sütunu (`MoneyRow.sign`, AO3/19): satırın kendisi `flex-1`, işaret ayrı dar sütunda.
+ * `'='` satırının üstünde ince çizgi (toplam çizgisi).
+ */
+function SignedRow({ sign, children }: { sign: MoneySign; children: React.ReactNode }) {
+  return (
+    <View>
+      {sign === '=' && <View className="mb-2 ml-7 h-px bg-line-strong" />}
+      <View className="flex-row items-center gap-1.5">
+        <AppText variant="measurement" className="w-5 text-center font-num-bold text-[20px] text-text-label" accessibilityElementsHidden>
+          {sign}
+        </AppText>
+        <View className="min-w-0 flex-1">{children}</View>
+      </View>
     </View>
   );
 }
@@ -118,32 +136,45 @@ export function MoneyCard({ order }: { order: Order }) {
         Tutar Özeti
       </AppText>
 
-      {orderMoneyRows(order, money).map((signed) => {
-        const row = { ...signed, value: signed.key === 'discount' && signed.value !== '—' ? `−${signed.value}` : signed.value };
+      {orderMoneyRows(order, money).map((row) => {
         if (row.key === 'discount') {
-          return locked ? (
-            <ReadRow key={row.key} label={row.label} value={row.value} tone="plain" />
-          ) : (
-            <EditRow key={row.key} label={row.label} value={row.value} onPress={() => openKeypad('discount')} rowRef={discountRef} />
+          return (
+            <SignedRow key={row.key} sign={row.sign}>
+              {locked ? (
+                <ReadRow label={row.label} value={row.value} tone="plain" />
+              ) : (
+                <EditRow label={row.label} value={row.value} onPress={() => openKeypad('discount')} rowRef={discountRef} />
+              )}
+            </SignedRow>
           );
         }
         if (row.key === 'deposit') {
-          return <EditRow key={row.key} label={row.label} value={row.value} onPress={() => openKeypad('deposit')} rowRef={depositRef} />;
+          return (
+            <SignedRow key={row.key} sign={row.sign}>
+              <EditRow label={row.label} value={row.value} onPress={() => openKeypad('deposit')} rowRef={depositRef} />
+            </SignedRow>
+          );
         }
         if (row.key === 'remaining') {
           return (
-            <View key={row.key} className="flex-row items-center justify-between gap-2 rounded-xl bg-primary px-4 py-3.5" accessibilityLabel="Kalan">
-              <AppText variant="label" className="font-sans-bold text-[13px] tracking-[0.1em] text-white">
-                Kalan
-              </AppText>
-              <AppText variant="measurement" className="shrink font-num-bold text-[30px] text-white" numberOfLines={1}>
-                {row.value}
-              </AppText>
-            </View>
+            <SignedRow key={row.key} sign={row.sign}>
+              <View className="flex-row items-center justify-between gap-2 rounded-xl bg-primary px-4 py-3.5" accessibilityLabel="Kalan">
+                <AppText variant="label" className="font-sans-bold text-[13px] tracking-[0.1em] text-white">
+                  Kalan
+                </AppText>
+                <AppText variant="measurement" className="shrink font-num-bold text-[30px] text-white" numberOfLines={1}>
+                  {row.value}
+                </AppText>
+              </View>
+            </SignedRow>
           );
         }
         const accent = row.key === 'agreed' || row.key === 'grandTotal';
-        return <ReadRow key={row.key} label={row.label} value={row.value} tone={accent ? 'accent' : 'plain'} />;
+        return (
+          <SignedRow key={row.key} sign={row.sign}>
+            <ReadRow label={row.label} value={row.value} tone={accent ? 'accent' : 'plain'} />
+          </SignedRow>
+        );
       })}
 
       {locked && (

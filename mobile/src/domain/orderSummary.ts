@@ -56,6 +56,20 @@ export interface SummaryRow {
   supplyStatus: SupplyStatus;
 }
 
+/**
+ * Bir katmanın özet satırları, gruplu (Teslim Revize AO3/18): ekran, teklif ve föy AYNI yapıyı okur, ayrı gruplama yazılmaz.
+ * `base` katmanın kendi satırı, `addons` ek kalem satırları (rozet tekrarlanmaz, ekran/belge "+ ad" ve girinti basar).
+ * `subtotal`: ek kalemi olan katmanda `layerTotal` (alt toplam satırı basılır), ek kalemsizde `null` (satır yok).
+ * `label` alt toplam etiketi için katmanın etiketi ("Jaluzi 1"; zincir eki yok).
+ */
+export interface SummaryLayerGroup<R extends SummaryRow = SummaryRow> {
+  layerId: string;
+  label: string;
+  base: R;
+  addons: R[];
+  subtotal: number | null;
+}
+
 /** Siparişe dahil olmayan ürün satırı (B-h): etiketi `Oda · etiket`, toplama girmez. */
 export interface SummaryNotIncludedRow extends SummaryRow {
   roomName: string;
@@ -66,7 +80,10 @@ export interface SummaryRoomGroup {
   roomName: string;
   /** Yalnız fiyatı tam satırların toplamı. */
   subtotal: number;
+  /** Düz satır listesi (katman satırı + ek kalemleri sırayla); `layers` ile aynı satırlar. */
   rows: SummaryRow[];
+  /** Aynı satırlar katman başına gruplu (AO3/18). */
+  layers: SummaryLayerGroup[];
   /** "Rustik toplamı: 2 adet · 6,40 mt" (I1); dahil rustik yoksa `null`. Tutarı etkilemez. */
   rustikTally: string | null;
 }
@@ -125,6 +142,27 @@ export function summaryAddonRow(layer: ProductLayer, layerLabel: string, addon: 
 }
 
 /**
+ * Katmanın gruplu özet satırları (AO3/18): katman satırı (`label`), ek kalemleri (`groupLabel`) ve alt toplam. Özet ekranı,
+ * "Siparişe dahil değil" kartı ve belge kurucusu bunu kullanır.
+ */
+export function summaryLayerGroup(
+  layer: ProductLayer,
+  label: string,
+  groupLabel: string,
+  fabrics: readonly Fabric[],
+  pleatTypes: readonly PleatType[],
+  variants: readonly ProductVariant[] = []
+): SummaryLayerGroup {
+  return {
+    layerId: layer.id,
+    label: groupLabel,
+    base: summaryRow(layer, label, fabrics, pleatTypes, variants),
+    addons: layer.addons.map((addon) => summaryAddonRow(layer, groupLabel, addon)),
+    subtotal: layer.addons.length === 0 ? null : layerTotal(layer),
+  };
+}
+
+/**
  * Oda grupları + ürün satırları, ölçü ekranındaki sırayla (odalar → pencereler
  * → katmanlar). Ürünü olmayan oda listelenmez. Kumaş ve pile türü arşivli olsa
  * da bulunur (arşiv kullanan satırı bozmaz).
@@ -137,19 +175,19 @@ export function orderSummaryRows(
 ): SummaryRoomGroup[] {
   const groups: SummaryRoomGroup[] = [];
   for (const room of order.rooms) {
-    const rows: SummaryRow[] = [];
+    const layers: SummaryLayerGroup[] = [];
     for (const win of room.windows) {
       const labels = productLayerLabels(win.productLayers);
       win.productLayers.forEach((layer, index) => {
         // Siparişe dahil olmayan ürün oda kartına girmez; ayrı kartta (`orderSummaryNotIncluded`).
         if (!isIncluded(layer)) return;
-        rows.push(summaryRow(layer, `${labels[index]}${chainSuffix(layer)}`, fabrics, pleatTypes, variants));
-        for (const addon of layer.addons) rows.push(summaryAddonRow(layer, labels[index], addon));
+        layers.push(summaryLayerGroup(layer, `${labels[index]}${chainSuffix(layer)}`, labels[index], fabrics, pleatTypes, variants));
       });
     }
-    if (rows.length === 0) continue;
+    if (layers.length === 0) continue;
+    const rows = layers.flatMap((group) => [group.base, ...group.addons]);
     const subtotal = rows.reduce((sum, row) => sum + (row.total ?? 0), 0);
-    groups.push({ roomId: room.id, roomName: room.name, subtotal, rows, rustikTally: rustikTallyText(roomRustikTally(room)) });
+    groups.push({ roomId: room.id, roomName: room.name, subtotal, rows, layers, rustikTally: rustikTallyText(roomRustikTally(room)) });
   }
   return groups;
 }
@@ -164,19 +202,29 @@ export function orderSummaryNotIncluded(
   pleatTypes: readonly PleatType[],
   variants: readonly ProductVariant[] = []
 ): SummaryNotIncludedRow[] {
-  const rows: SummaryNotIncludedRow[] = [];
+  return orderSummaryNotIncludedGroups(order, fabrics, pleatTypes, variants).flatMap((group) => [group.base, ...group.addons]);
+}
+
+/** Aynı satırlar katman başına gruplu (AO3/17): "Siparişe dahil değil" kartı oda kartıyla aynı gruplamayı kullanır. */
+export function orderSummaryNotIncludedGroups(
+  order: Pick<Order, 'rooms'>,
+  fabrics: readonly Fabric[],
+  pleatTypes: readonly PleatType[],
+  variants: readonly ProductVariant[] = []
+): SummaryLayerGroup<SummaryNotIncludedRow>[] {
+  const groups: SummaryLayerGroup<SummaryNotIncludedRow>[] = [];
   for (const room of order.rooms) {
     for (const win of room.windows) {
       const labels = productLayerLabels(win.productLayers);
       win.productLayers.forEach((layer, index) => {
         if (isIncluded(layer)) return;
-        const row = summaryRow(layer, `${room.name} · ${labels[index]}${chainSuffix(layer)}`, fabrics, pleatTypes, variants);
-        rows.push({ ...row, roomName: room.name });
-        for (const addon of layer.addons) rows.push({ ...summaryAddonRow(layer, `${room.name} · ${labels[index]}`, addon), roomName: room.name });
+        const group = summaryLayerGroup(layer, `${room.name} · ${labels[index]}${chainSuffix(layer)}`, `${room.name} · ${labels[index]}`, fabrics, pleatTypes, variants);
+        const withRoom = (row: SummaryRow): SummaryNotIncludedRow => ({ ...row, roomName: room.name });
+        groups.push({ ...group, base: withRoom(group.base), addons: group.addons.map(withRoom) });
       });
     }
   }
-  return rows;
+  return groups;
 }
 
 export interface OrderMoney {

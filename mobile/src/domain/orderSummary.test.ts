@@ -11,6 +11,7 @@ import {
   orderDateFromDay,
   orderMoney,
   orderMoneyRows,
+  orderSummaryNotIncludedGroups,
   orderSummaryRows,
   orderWarningText,
   summarySubtitle,
@@ -566,5 +567,50 @@ describe('MoneyRow.sign (Teslim Revize AO1/5)', () => {
     expect(row.value).toBe('100 TL');
     expect(row.sign).toBe('−');
     expect(discountDisplay(o, orderMoney(o)).value).toBe('−100 TL');
+  });
+});
+
+describe('katman grubu (Teslim Revize AO3/18)', () => {
+  const addon = (id: string, name: string, quantity: number | null, unitPrice: number | null, source: 'manual' | 'variant' = 'manual') => ({
+    id, name, unit: 'adet' as const, quantity, unitPrice, source, supplyStatus: 'not_ordered' as const,
+  });
+  const withAddons = (layer: ProductLayer, addons: ProductLayer['addons'], included = true): ProductLayer => ({ ...layer, addons, included }) as ProductLayer;
+
+  it('ek kalemli perdede alt toplam (layerTotal) var, ek kalemsizde yok; oda subtotal değişmez', () => {
+    const o = order({
+      rooms: [
+        room('r1', 'Salon', [
+          win('w1', [withAddons(stor('l1', 5, 950), [addon('a1', 'Fark', 5, 1250, 'variant'), addon('a2', 'Montaj', 1, 500)]), stor('l2', 2, 100)]),
+        ]),
+      ],
+    });
+    const [group] = orderSummaryRows(o, [], []);
+    expect(group.layers).toHaveLength(2);
+    expect(group.layers[0].subtotal).toBe(11500);
+    expect(group.layers[0].label).toBe('Stor 1');
+    expect(group.layers[0].base.addonId).toBeNull();
+    expect(group.layers[0].addons.map((row) => row.fabricName)).toEqual(['Fark', 'Montaj']);
+    expect(group.layers[1].subtotal).toBeNull();
+    expect(group.layers[1].addons).toEqual([]);
+    expect(group.rows).toHaveLength(4);
+    expect(group.subtotal).toBe(11700);
+  });
+
+  it('sayılmayan ek kalem satırı total null; alt toplama girmez', () => {
+    const o = order({ rooms: [room('r1', 'Salon', [win('w1', [withAddons(stor('l1', 5, 950), [addon('a1', 'Motor', null, 800)])])])] });
+    const [group] = orderSummaryRows(o, [], []);
+    expect(group.layers[0].addons[0].total).toBeNull();
+    expect(group.layers[0].subtotal).toBe(4750);
+  });
+
+  it('dahil değil kartı da gruplu; etiket Oda · etiket', () => {
+    const o = order({ rooms: [room('r1', 'Salon', [win('w1', [withAddons(stor('l1', 5, 950), [addon('a1', 'Montaj', 1, 500)], false)])])] });
+    const groups = orderSummaryNotIncludedGroups(o, [], []);
+    expect(groups).toHaveLength(1);
+    expect(groups[0].label).toBe('Salon · Stor 1');
+    expect(groups[0].base.roomName).toBe('Salon');
+    expect(groups[0].addons[0].roomName).toBe('Salon');
+    expect(groups[0].subtotal).toBe(5250);
+    expect(orderSummaryRows(o, [], [])).toEqual([]);
   });
 });

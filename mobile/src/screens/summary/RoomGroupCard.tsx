@@ -1,7 +1,8 @@
 import { View } from 'react-native';
 
 import { AppText } from '../../components/ui/AppText';
-import type { SummaryNotIncludedRow, SummaryRoomGroup, SummaryRow } from '../../domain/orderSummary';
+import type { SummaryLayerGroup, SummaryNotIncludedRow, SummaryRoomGroup, SummaryRow } from '../../domain/orderSummary';
+import { UNCOUNTED_TEXT } from '../../domain/layerCalc';
 import { formatMoney, formatMoneyAmount, formatQuantity } from '../../domain/pricing';
 import { catalogNoun } from '../../domain/productTypes';
 import { toTurkishUpperCase } from '../../lib/text';
@@ -29,22 +30,28 @@ export const SUMMARY_COLUMNS = {
 function SummaryRowView({
   row,
   notIncluded = false,
+  addon = false,
   onSupplyChange,
 }: {
   row: SummaryRow;
   notIncluded?: boolean;
+  /** Ek kalem satırı (AO3/16): rozet tekrarlanmaz (çip sütunu boş = girinti), ad "+" ile başlar; tutarı yoksa soluk ve "toplama girmedi". */
+  addon?: boolean;
   onSupplyChange?: (row: SummaryRow, status: SupplyStatus) => void;
 }) {
+  const uncounted = addon && row.total === null;
   return (
-    <View className="flex-row items-center gap-3 border-b border-line-faint px-4 py-3">
+    <View className={uncounted ? 'flex-row items-center gap-3 border-b border-line-faint px-4 py-3 opacity-50' : 'flex-row items-center gap-3 border-b border-line-faint px-4 py-3'}>
       <View style={{ flex: SUMMARY_COLUMNS.chip }}>
-        <View className={`self-start rounded-md px-2.5 py-1 ${TYPE_BADGE[row.layerType].bg}`}>
-          <AppText variant="body" className={`font-sans-bold text-[12px] ${TYPE_BADGE[row.layerType].fg}`}>
-            {/* Etiket kesilmez: sığmazsa alt satıra kaygıp çip büyür (B5-a). */}
-            {toTurkishUpperCase(row.label)}
-          </AppText>
-        </View>
-        {notIncluded && (
+        {!addon && (
+          <View className={`self-start rounded-md px-2.5 py-1 ${TYPE_BADGE[row.layerType].bg}`}>
+            <AppText variant="body" className={`font-sans-bold text-[12px] ${TYPE_BADGE[row.layerType].fg}`}>
+              {/* Etiket kesilmez: sığmazsa alt satıra kaygıp çip büyür (B5-a). */}
+              {toTurkishUpperCase(row.label)}
+            </AppText>
+          </View>
+        )}
+        {notIncluded && !addon && (
           <View className="mt-1 self-start rounded-md bg-surface-alt px-2 py-0.5">
             <AppText variant="body" className="font-sans-bold text-[11px] text-text-secondary" numberOfLines={1}>
               Dahil değil
@@ -58,7 +65,7 @@ function SummaryRowView({
           className={row.fabricName === null ? 'font-sans-medium text-[15px] text-text-label' : 'font-sans-semibold text-[15px] text-text-secondary'}
           numberOfLines={1}
         >
-          {row.fabricName ?? catalogNoun(row.layerType).noneSelected}
+          {addon ? `+ ${row.fabricName ?? ''}` : (row.fabricName ?? catalogNoun(row.layerType).noneSelected)}
         </AppText>
         {/* Tür seçiliyse kayıt adı türün adının altında (Revize V2). */}
         {row.fabricSub !== null && (
@@ -92,15 +99,54 @@ function SummaryRowView({
       >
         {`× ${row.unitPrice === null ? '—' : formatMoneyAmount(row.unitPrice)}`}
       </AppText>
-      <AppText
-        variant="measurement"
-        className="text-right font-num-bold text-[19px]"
-        style={{ flex: SUMMARY_COLUMNS.total }}
-        numberOfLines={1}
-      >
-        {row.total === null ? '—' : formatMoney(row.total)}
-      </AppText>
+      {uncounted ? (
+        <AppText variant="body" className="text-right font-sans-semibold text-[12px] text-text-label" style={{ flex: SUMMARY_COLUMNS.total }} numberOfLines={2}>
+          {UNCOUNTED_TEXT}
+        </AppText>
+      ) : (
+        <AppText
+          variant="measurement"
+          className="text-right font-num-bold text-[19px]"
+          style={{ flex: SUMMARY_COLUMNS.total }}
+          numberOfLines={1}
+        >
+          {row.total === null ? '—' : formatMoney(row.total)}
+        </AppText>
+      )}
     </View>
+  );
+}
+
+/**
+ * Bir perdenin grubu (AO3/16): katman satırı, altında "+" ek kalem satırları; ek kalemi olan perdede ince çizgi ve alt toplam
+ * ("Jaluzi 1 toplamı"). Ek kalemsiz perde bugünkü tek satır.
+ */
+function LayerGroupView({
+  group,
+  notIncluded = false,
+  onSupplyChange,
+}: {
+  group: SummaryLayerGroup;
+  notIncluded?: boolean;
+  onSupplyChange?: (row: SummaryRow, status: SupplyStatus) => void;
+}) {
+  return (
+    <>
+      <SummaryRowView row={group.base} notIncluded={notIncluded} onSupplyChange={onSupplyChange} />
+      {group.addons.map((row) => (
+        <SummaryRowView key={`${row.layerId}-${row.addonId}`} row={row} addon notIncluded={notIncluded} onSupplyChange={onSupplyChange} />
+      ))}
+      {group.subtotal !== null && (
+        <View className="flex-row items-center justify-between gap-3 border-b border-line-faint bg-surface-alt px-4 py-2">
+          <AppText variant="body" className="flex-1 font-sans-semibold text-[14px] text-text-muted" numberOfLines={1}>
+            {`${group.label} toplamı`}
+          </AppText>
+          <AppText variant="measurement" className="font-num-bold text-[17px] text-text-secondary" numberOfLines={1}>
+            {formatMoney(group.subtotal)}
+          </AppText>
+        </View>
+      )}
+    </>
   );
 }
 
@@ -108,8 +154,8 @@ function SummaryRowView({
  * "Siparişe dahil değil" kartı (B-h): oda kartındaki satır düzeni, etiket `Oda · etiket`,
  * fiyatıyla; kartın toplamı yok. Satır yoksa çizilmez.
  */
-export function NotIncludedCard({ rows }: { rows: SummaryNotIncludedRow[] }) {
-  if (rows.length === 0) return null;
+export function NotIncludedCard({ groups }: { groups: SummaryLayerGroup<SummaryNotIncludedRow>[] }) {
+  if (groups.length === 0) return null;
   return (
     <View className="overflow-hidden rounded-[14px] border border-line-softer bg-white">
       <View className="border-b border-line-softer bg-primary-light px-4 py-2.5">
@@ -117,8 +163,8 @@ export function NotIncludedCard({ rows }: { rows: SummaryNotIncludedRow[] }) {
           SİPARİŞE DAHİL DEĞİL
         </AppText>
       </View>
-      {rows.map((row) => (
-        <SummaryRowView key={`${row.layerId}-${row.addonId ?? 'layer'}`} row={row} notIncluded />
+      {groups.map((group) => (
+        <LayerGroupView key={group.layerId} group={group} notIncluded />
       ))}
     </View>
   );
@@ -136,8 +182,8 @@ export function RoomGroupCard({ group, onSupplyChange }: { group: SummaryRoomGro
           {formatMoney(group.subtotal)}
         </AppText>
       </View>
-      {group.rows.map((row) => (
-        <SummaryRowView key={`${row.layerId}-${row.addonId ?? 'layer'}`} row={row} onSupplyChange={onSupplyChange} />
+      {group.layers.map((layerGroup) => (
+        <LayerGroupView key={layerGroup.layerId} group={layerGroup} onSupplyChange={onSupplyChange} />
       ))}
       {group.rustikTally !== null && (
         <View className="px-4 py-2.5">
