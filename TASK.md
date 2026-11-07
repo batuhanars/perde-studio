@@ -2469,10 +2469,10 @@ Contract: `contracts/archive/TESLIM_REVIZE_AN_CONTRACT.md`. Migration v23. Paket
 
 # Teslim Revize AO — 2026-11-07
 
-Contract: `contracts/TESLIM_REVIZE_AO_CONTRACT.md`. Migration yok. Paket yok. tsc temiz · jest geçiyor. Dev push etmez, emülatöre dokunmaz.
+Contract: `contracts/archive/TESLIM_REVIZE_AO_CONTRACT.md`. Migration yok. Paket yok. tsc temiz · jest geçiyor. Dev push etmez, emülatöre dokunmaz.
 
 - [x] AO1 ortak hesap satırları (`layerCalcLines`, `quickCalcText`), `MoneyRow.sign`, `withAddonsTotalText` kalkar + testler, commit
 - [x] AO2 fiyat penceresi: katlanan adımlar (Katalog → Tür/Pile), sağda Hesap kartı, alt şerit Toplam, hızlı menü kısa formül + testler, commit
 - [x] AO3 Sipariş Özeti: ek kalemler perde altında "+", alt toplam, işaretli Tutar Özeti + testler, commit
 - [x] AO4 teklif + föy PDF: aynı gruplama, föyde fark yok, eski imzalı görüntü bozulmaz + testler, commit
-- [ ] PM: denetim + release APK emülatörde §7
+- [x] PM: denetim + release APK emülatörde §7 (2026-11-07, 1.0.12 üstüne; eski imzalı sözleşme ve eski sipariş tutar sırası yalnız testte; kozmetik açıklar: hesap kartı tutar hizası, + Ek Kalem kaydırmada, boş iskonto/kaporada − işareti)
