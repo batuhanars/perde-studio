@@ -9,8 +9,8 @@ import { useCatalogStore } from '../../store/catalogStore';
  */
 export type RowSaveResult = { ok: true } | { ok: false; error: string };
 
-/** Jaluzi türü satırı: kendi kaydı çakışma dışı tutularak doğrulanır (ad tekrarı reddedilir), sonra güncellenir. */
-export function saveJaluziVariantRow(variant: ProductVariant, name: string, priceText: string, unit: FabricUnit): RowSaveResult {
+/** Serbest listeli ürünün (jaluzi) tür satırı: kendi kaydı çakışma dışı tutularak doğrulanır (ad tekrarı reddedilir), sonra güncellenir. */
+export function saveFreeListVariantRow(variant: ProductVariant, name: string, priceText: string, unit: FabricUnit): RowSaveResult {
   const { productVariants, updateProductVariant } = useCatalogStore.getState();
   const result = validateProductVariant(name, priceText, variant.productType, productVariants, variant.id, unit);
   if (!result.ok) return result;

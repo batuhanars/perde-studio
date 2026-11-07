@@ -1,7 +1,7 @@
 import { defaultShopSettings, findPliseKindVariant } from '../../domain/catalog';
 import { variantDiffText } from '../../domain/pricing';
 import { useCatalogStore } from '../../store/catalogStore';
-import { saveJaluziVariantRow, savePliseKindRow } from './variantRowSave';
+import { saveFreeListVariantRow, savePliseKindRow } from './variantRowSave';
 
 // Teslim Revize AN: Ayarlar → Türler satır kaydı ve fiyat penceresi çip metni.
 
@@ -52,9 +52,9 @@ describe('jaluzi tür satırı', () => {
   it('ad, birim ve tutar güncellenir; tutar boş = ücretsiz (null)', () => {
     const id = cat().addProductVariant('jaluzi', 'Ahşap', '100')!;
     const variant = () => cat().productVariants.find((candidate) => candidate.id === id)!;
-    expect(saveJaluziVariantRow(variant(), 'Ahşap 25 mm', '1250,5', 'mt')).toEqual({ ok: true });
+    expect(saveFreeListVariantRow(variant(), 'Ahşap 25 mm', '1250,5', 'mt')).toEqual({ ok: true });
     expect(variant()).toMatchObject({ name: 'Ahşap 25 mm', unit: 'mt', unitPrice: 1250.5 });
-    expect(saveJaluziVariantRow(variant(), 'Ahşap 25 mm', '', 'mt')).toEqual({ ok: true });
+    expect(saveFreeListVariantRow(variant(), 'Ahşap 25 mm', '', 'mt')).toEqual({ ok: true });
     expect(variant().unitPrice).toBeNull();
   });
 
@@ -62,11 +62,11 @@ describe('jaluzi tür satırı', () => {
     cat().addProductVariant('jaluzi', 'Ahşap', '100');
     const id = cat().addProductVariant('jaluzi', 'Metal', '200')!;
     const variant = () => cat().productVariants.find((candidate) => candidate.id === id)!;
-    const dup = saveJaluziVariantRow(variant(), ' AHŞAP ', '200', 'm2');
+    const dup = saveFreeListVariantRow(variant(), ' AHŞAP ', '200', 'm2');
     expect(dup).toEqual({ ok: false, error: 'Bu adla bir tür zaten var.' });
     expect(variant()).toMatchObject({ name: 'Metal', unitPrice: 200 });
-    expect(saveJaluziVariantRow(variant(), 'Metal', 'abc', 'm2').ok).toBe(false);
-    expect(saveJaluziVariantRow(variant(), '  ', '200', 'm2').ok).toBe(false);
+    expect(saveFreeListVariantRow(variant(), 'Metal', 'abc', 'm2').ok).toBe(false);
+    expect(saveFreeListVariantRow(variant(), '  ', '200', 'm2').ok).toBe(false);
     expect(variant()).toMatchObject({ name: 'Metal', unitPrice: 200 });
   });
 });

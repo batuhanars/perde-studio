@@ -1,5 +1,5 @@
 import { newId } from '../lib/id';
-import { findPliseKindVariant, isPaidVariant, type ProductVariant } from './catalog';
+import { FREE_LIST_VARIANT_TYPES, findPliseKindVariant, hasVariantPicker, isPaidVariant, type ProductVariant } from './catalog';
 import { isPaired } from './product';
 import { layerQuantityUnit } from './pricing';
 import {
@@ -13,7 +13,7 @@ import {
   OPTION_LABELS,
 } from './productOptions';
 import { DEFAULT_SUPPLY_STATUS } from './supplyStatus';
-import type { LayerAddon, LayerAddonInput, ProductLayer, Room } from './types';
+import type { LayerAddon, LayerAddonInput, ProductLayer, ProductType, Room } from './types';
 
 /**
  * Katmanın ek kalemleri (Teslim Revize L6): saf kurallar, store yalnız bunları çağırır. Ek kalem bilgi + fiyat
@@ -143,8 +143,8 @@ export function syncOptionAddons(before: ProductLayer, after: ProductLayer): Pro
  * Katmanın tür anahtarı: jaluzide seçili `variantId`, plisede `options.kind`; tür yoksa `null`. Çiftli Sistem'in
  * ikinci bölmesi (`lower`) hiç anahtar taşımaz: fark çiftte bir kez, ilk bölmede açılır (AN/11).
  */
-function variantKey(layer: ProductLayer): string | null {
-  if (layer.type === 'jaluzi') return layer.pricing.variantId;
+function variantKey(layer: ProductLayer, freeTypes: readonly ProductType[]): string | null {
+  if (hasVariantPicker(layer.type, freeTypes)) return layer.pricing.variantId;
   if (layer.type === 'plise') {
     if (isPaired(layer) && layer.pairPart !== 'upper') return null;
     return layer.options.kind;
@@ -162,8 +162,12 @@ export function variantAddonOf(layer: ProductLayer): LayerAddon | undefined {
  * miktar birimi türün birimine eşitse katmanın miktarı, tür `adet` ise 1, başka durumda `null` (usta girer). Tutarı boş
  * ya da `0` olan tür ücretsizdir: `null`. Plisede satırı olmayan tür de ücretsizdir.
  */
-export function variantAddonFor(layer: ProductLayer, variants: readonly ProductVariant[]): LayerAddonInput | null {
-  const key = variantKey(layer);
+export function variantAddonFor(
+  layer: ProductLayer,
+  variants: readonly ProductVariant[],
+  freeTypes: readonly ProductType[] = FREE_LIST_VARIANT_TYPES
+): LayerAddonInput | null {
+  const key = variantKey(layer, freeTypes);
   if (key === null) return null;
   let name: string;
   let variant: ProductVariant | undefined;
@@ -185,20 +189,30 @@ export function variantAddonFor(layer: ProductLayer, variants: readonly ProductV
  * geçince kalem silinir. Tür değişmediyse kalem olduğu gibi kalır (ustanın sildiği kalem geri gelmez, düzelttiği
  * miktar/fiyat korunur). Eski siparişler dönüşmez: bu yalnız çağrıldığı eylemde işler, yüklemede çağrılmaz.
  */
-export function syncVariantAddon(before: ProductLayer, after: ProductLayer, variants: readonly ProductVariant[]): ProductLayer {
-  if (variantKey(before) === variantKey(after)) return after;
+export function syncVariantAddon(
+  before: ProductLayer,
+  after: ProductLayer,
+  variants: readonly ProductVariant[],
+  freeTypes: readonly ProductType[] = FREE_LIST_VARIANT_TYPES
+): ProductLayer {
+  if (variantKey(before, freeTypes) === variantKey(after, freeTypes)) return after;
   const rest = after.addons.filter((addon) => addon.source !== 'variant');
-  const spec = variantAddonFor(after, variants);
+  const spec = variantAddonFor(after, variants, freeTypes);
   if (spec === null) return rest.length === after.addons.length ? after : ({ ...after, addons: rest } as ProductLayer);
   const created: LayerAddon = { id: newId(), ...spec, source: 'variant', supplyStatus: DEFAULT_SUPPLY_STATUS };
   return { ...after, addons: [created, ...rest] } as ProductLayer;
 }
 
-/** Jaluzide türü seçer/kaldırır (`pricing.variantId`); birim fiyata ve birime DOKUNMAZ (AN/1). Aynı tür: aynı katman. */
-export function withVariantSelected(layer: ProductLayer, variantId: string | null, variants: readonly ProductVariant[]): ProductLayer {
-  if (layer.type !== 'jaluzi' || layer.pricing.variantId === variantId) return layer;
-  if (variantId !== null && variants.find((candidate) => candidate.id === variantId)?.productType !== 'jaluzi') return layer;
-  return syncVariantAddon(layer, { ...layer, pricing: { ...layer.pricing, variantId } }, variants);
+/** Serbest listeli üründe türü seçer/kaldırır (`pricing.variantId`); birim fiyata ve birime DOKUNMAZ (AN/1). Aynı tür: aynı katman. Türün ürün tipi katmanınkiyle aynı olmalı. */
+export function withVariantSelected(
+  layer: ProductLayer,
+  variantId: string | null,
+  variants: readonly ProductVariant[],
+  freeTypes: readonly ProductType[] = FREE_LIST_VARIANT_TYPES
+): ProductLayer {
+  if (!hasVariantPicker(layer.type, freeTypes) || layer.pricing.variantId === variantId) return layer;
+  if (variantId !== null && variants.find((candidate) => candidate.id === variantId)?.productType !== layer.type) return layer;
+  return syncVariantAddon(layer, { ...layer, pricing: { ...layer.pricing, variantId } }, variants, freeTypes);
 }
 
 /**

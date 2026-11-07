@@ -332,7 +332,11 @@ export function validatePleatType(
  * Tür farkı olan ürün tipleri (Teslim Revize AN). Jaluzi: tür listesi perdecinin (ekler, adlandırır, arşivler), seçim fiyat
  * penceresinde. Plise: tür listesi koddan (`PliseKind`), perdeci yalnız birim ve tutar girer, seçim ölçü ekranı seçeneklerinde.
  */
-export const VARIANT_PRODUCT_TYPES: readonly ProductType[] = ['jaluzi', 'plise'];
+/** Serbest listeli tür ürünleri: liste perdecinin, seçim fiyat penceresinde (`pricing.variantId`). Yeni ürün: buraya tek satır. */
+export const FREE_LIST_VARIANT_TYPES: readonly ProductType[] = ['jaluzi'];
+/** Kod listeli tür ürünleri: liste koddan, satırlar `optionKey` ile, seçim ölçü ekranı seçeneklerinde (bugün plise). */
+export const CODE_LIST_VARIANT_TYPES: readonly ProductType[] = ['plise'];
+export const VARIANT_PRODUCT_TYPES: readonly ProductType[] = [...FREE_LIST_VARIANT_TYPES, ...CODE_LIST_VARIANT_TYPES];
 
 /** Ürün tipinin tür farkı var mı. */
 export function hasProductVariants(type: ProductType): boolean {
@@ -340,8 +344,8 @@ export function hasProductVariants(type: ProductType): boolean {
 }
 
 /** Fiyat penceresinde "Tür" seçimi olan tip (AN: yalnız jaluzi; plisede tür ölçü ekranı seçeneklerindedir). */
-export function hasVariantPicker(type: ProductType): boolean {
-  return type === 'jaluzi';
+export function hasVariantPicker(type: ProductType, freeTypes: readonly ProductType[] = FREE_LIST_VARIANT_TYPES): boolean {
+  return freeTypes.includes(type);
 }
 
 /** Plise türünün fiyat satırı (`optionKey` = `PliseKind`); satır yoksa `undefined` (birim m², tutar boş = ücretsiz). */

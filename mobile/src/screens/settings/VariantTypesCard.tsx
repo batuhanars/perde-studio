@@ -7,6 +7,8 @@ import { AppText } from '../../components/ui/AppText';
 import { MaterialIcons } from '../../components/ui/Icon';
 import {
   activeVariantsOf,
+  FREE_LIST_VARIANT_TYPES,
+  VARIANT_PRODUCT_TYPES,
   fabricUnitLabel,
   findPliseKindVariant,
   priceToText,
@@ -14,18 +16,12 @@ import {
   type ProductVariant,
 } from '../../domain/catalog';
 import { OPTION_LABELS, PLISE_KINDS, type PliseKind } from '../../domain/productOptions';
-import type { FabricUnit } from '../../domain/types';
+import { productTypeLabel } from '../../domain/productTypes';
+import type { FabricUnit, ProductType } from '../../domain/types';
 import { useCatalogStore } from '../../store/catalogStore';
 import { TOUCH } from '../../theme/layout';
 import { ProductVariantFormBox } from '../catalog/ProductVariantFormBox';
-import { savePliseKindRow, saveJaluziVariantRow, type RowSaveResult } from './variantRowSave';
-
-type VariantProduct = 'jaluzi' | 'plise';
-
-const PRODUCTS: readonly { id: VariantProduct; label: string }[] = [
-  { id: 'jaluzi', label: 'Jaluzi' },
-  { id: 'plise', label: 'Plise' },
-];
+import { savePliseKindRow, saveFreeListVariantRow, type RowSaveResult } from './variantRowSave';
 
 const FIELD_CLASS = 'rounded-xl border-[1.5px] border-line-strong bg-white px-3 font-sans text-base text-text';
 
@@ -160,11 +156,12 @@ function VariantRow({ label, editableName, name, unit, unitPrice, onSave, onOpen
   );
 }
 
-function JaluziRows() {
+/** Serbest listeli ürünün satırları (perdecinin listesi); ürün tipinden bağımsız. */
+function FreeListRows({ productType }: { productType: ProductType }) {
   const allVariants = useCatalogStore((state) => state.productVariants);
   const archiveProductVariant = useCatalogStore((state) => state.archiveProductVariant);
   // Jaluzi sırası: en yeni üstte (pile türü ve müşteri listesiyle aynı kural).
-  const variants = activeVariantsOf(allVariants, 'jaluzi');
+  const variants = activeVariantsOf(allVariants, productType);
   const [formOpen, setFormOpen] = useState(false);
   const [menu, setMenu] = useState<{ variant: ProductVariant; anchor: Rect } | null>(null);
 
@@ -190,7 +187,7 @@ function JaluziRows() {
           name={variant.name}
           unit={variant.unit}
           unitPrice={variant.unitPrice}
-          onSave={(name, priceText, unit) => saveJaluziVariantRow(variant, name, priceText, unit)}
+          onSave={(name, priceText, unit) => saveFreeListVariantRow(variant, name, priceText, unit)}
           onOpenMenu={(anchor) => setMenu({ variant, anchor })}
         />
       ))}
@@ -224,7 +221,7 @@ function JaluziRows() {
         />
       )}
 
-      <ProductVariantFormBox visible={formOpen} productType="jaluzi" variant={null} onClose={() => setFormOpen(false)} />
+      <ProductVariantFormBox visible={formOpen} productType={productType} variant={null} onClose={() => setFormOpen(false)} />
     </>
   );
 }
@@ -251,7 +248,7 @@ function PliseKindRow({ kind }: { kind: PliseKind }) {
  * (ekler, adlandırır, kaldırır = arşiv); plisede liste koddan gelir (tür çizimi belirler), perdeci yalnız birim ve tutar girer.
  */
 export function VariantTypesCard() {
-  const [product, setProduct] = useState<VariantProduct>('jaluzi');
+  const [product, setProduct] = useState<ProductType>(VARIANT_PRODUCT_TYPES[0]);
   return (
     <View className="gap-3 rounded-[14px] border border-line-softer bg-white px-5 py-[18px]">
       <AppText variant="label" className="font-sans-bold" style={{ letterSpacing: 1.2 }}>
@@ -259,7 +256,8 @@ export function VariantTypesCard() {
       </AppText>
 
       <View className="flex-row gap-1 self-start rounded-xl border border-line-soft bg-surface-alt p-1" accessibilityRole="tablist">
-        {PRODUCTS.map((option) => {
+        {VARIANT_PRODUCT_TYPES.map((type) => {
+          const option = { id: type, label: productTypeLabel(type) };
           const active = option.id === product;
           return (
             <Pressable
@@ -283,7 +281,7 @@ export function VariantTypesCard() {
         Tutar katalog fiyatına eklenen farktır; boş bırakılan tür ücretsizdir.
       </AppText>
 
-      {product === 'jaluzi' ? <JaluziRows /> : PLISE_KINDS.map((kind) => <PliseKindRow key={kind} kind={kind} />)}
+      {FREE_LIST_VARIANT_TYPES.includes(product) ? <FreeListRows productType={product} /> : PLISE_KINDS.map((kind) => <PliseKindRow key={kind} kind={kind} />)}
     </View>
   );
 }
