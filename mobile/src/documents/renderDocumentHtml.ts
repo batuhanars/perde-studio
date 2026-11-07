@@ -68,6 +68,11 @@ body { font-family: ${FONT_STACK}; color: ${C.text}; font-size: 12px; line-heigh
 .tbl { border: 1px solid ${C.line}; border-radius: 6px; overflow: hidden; }
 .tr { display: grid; gap: 6px; align-items: center; padding: 6px 8px; border-bottom: 1px solid ${C.rowLine}; }
 .tr:last-child { border-bottom: none; }
+/* Teslim Revize AO4: perde grubu (satır + ek kalemler + alt toplam) mümkünse sayfa arasında bölünmez. */
+.tr.keep { break-after: avoid; page-break-after: avoid; }
+.addon-line .fabric { padding-left: 10px; }
+.group-total { background: ${C.headBg}; border-top: 1px solid ${C.line}; }
+.group-total .fabric { font-weight: 700; color: ${C.muted}; }
 .th { background: ${C.headBg}; border-bottom: 1px solid ${C.lineFaint}; font-size: 8.5px; letter-spacing: .08em; text-transform: uppercase; color: ${C.label}; font-weight: 700; padding: 5px 8px; }
 .cols-quote { grid-template-columns: 1.5fr 2fr 1.35fr 1.2fr 1fr 1.25fr; }
 .cols-prod { grid-template-columns: 1.6fr 2.4fr 1.5fr 1.3fr; }
@@ -85,6 +90,8 @@ body { font-family: ${FONT_STACK}; color: ${C.text}; font-size: 12px; line-heigh
 .totals { width: 56%; margin-left: auto; margin-top: 10px; break-inside: avoid; page-break-inside: avoid; }
 .t-row { display: flex; justify-content: space-between; align-items: center; padding: 6px 12px; border-bottom: 1px solid ${C.lineFaint}; }
 .t-label { font-size: 11px; font-weight: 600; color: ${C.muted}; }
+.t-sign { display: inline-block; width: 14px; font-family: ${NUM_STACK}; font-size: 14px; font-weight: 700; color: ${C.label}; }
+.t-eq { border-top: 1px solid ${C.line}; }
 .t-value { font-family: ${NUM_STACK}; font-size: 15px; font-weight: 700; }
 .t-hero { background: ${C.accent}; border-radius: 7px; margin-top: 3px; padding: 9px 12px; border-bottom: none; }
 .t-hero .t-label { color: rgba(255,255,255,.88); font-weight: 700; letter-spacing: .05em; }
@@ -115,21 +122,41 @@ function isPriced(line: DocLine): line is DocLine & LinePrice {
   return 'unitPrice' in line;
 }
 
-function lineHtml(line: DocLine): string {
+function lineHtml(line: DocLine, keepWithNext = false): string {
   const priced = isPriced(line);
-  return (
-    `<div class="tr ${priced ? 'cols-quote' : 'cols-prod'}">` +
-    `<span>${badgeHtml(line.type, line.label)}</span>` +
+  const addon = line.addon === true;
+  const main =
+    `<div class="tr ${priced ? 'cols-quote' : 'cols-prod'}${addon ? ' addon-line' : ''}${keepWithNext ? ' keep' : ''}">` +
+    // Ek kalem satırında rozet tekrarlanmaz (AO4); ad "+" ile başlar.
+    `<span>${addon ? '' : badgeHtml(line.type, line.label)}</span>` +
     // Kayıt adı (Revize V2: tür seçiliyse türün adının altında) ve seçenek özeti (Teslim Revize L7): kumaş adının altında,
     // iki belgede de; imalat föyü için şart (kasa rengi, zıgıl, toplama). Eski görüntülerde `fabricSub` yoktur.
-    `<span class="fabric">${escapeHtml(line.fabric)}${line.fabricSub == null ? '' : `<span class="opt">${escapeHtml(line.fabricSub)}</span>`}${line.options === null ? '' : `<span class="opt">${escapeHtml(line.options)}</span>`}</span>` +
+    `<span class="fabric">${escapeHtml(addon ? `+ ${line.fabric}` : line.fabric)}${line.fabricSub == null ? '' : `<span class="opt">${escapeHtml(line.fabricSub)}</span>`}${line.options === null ? '' : `<span class="opt">${escapeHtml(line.options)}</span>`}</span>` +
     `<span class="size r">${sizeHtml(line)}</span>` +
     `<span class="qty r">${escapeHtml(line.quantity)}</span>` +
     (priced
       ? `<span class="unit r">${escapeHtml(line.unitPrice)}</span><span class="amount r">${escapeHtml(line.total)}</span>`
       : '') +
-    `</div>`
+    `</div>`;
+  // Perde alt toplamı (AO4): yalnız tutar sütunu dolu; ek kalemi olmayan perdede ve eski görüntülerde yok.
+  const groupTotal = priced ? line.groupTotal : undefined;
+  if (groupTotal === undefined) return main;
+  return (
+    main +
+    `<div class="tr cols-quote group-total"><span></span><span class="fabric">${escapeHtml(groupTotal.label)}</span><span></span><span></span><span></span>` +
+    `<span class="amount r">${escapeHtml(groupTotal.total)}</span></div>`
   );
+}
+
+/** Satırlar; bir perdenin satırı sonraki ek kalem satırıyla (ve alt toplamla) aynı sayfada kalmaya çalışır (AO4/25). */
+function linesHtml(lines: DocLine[]): string {
+  return lines
+    .map((line, index) => {
+      const next = lines[index + 1];
+      const keep = (next !== undefined && next.addon === true) || (isPriced(line) && line.groupTotal !== undefined);
+      return lineHtml(line, keep);
+    })
+    .join('');
 }
 
 function headRow(priced: boolean): string {
@@ -142,7 +169,7 @@ function windowHtml(win: DocWindow<DocLine>, priced: boolean): string {
   return (
     `<div class="win${priced ? ' win-stack' : ''}">` +
     `<div class="win-sketch">${win.label === null ? '' : `<div class="win-no">${escapeHtml(win.label)}</div>`}${windowSketchSvg(win.sketch)}</div>` +
-    `<div class="win-table"><div class="tbl">${headRow(priced)}${win.lines.map(lineHtml).join('')}</div></div>` +
+    `<div class="win-table"><div class="tbl">${headRow(priced)}${linesHtml(win.lines)}</div></div>` +
     `</div>`
   );
 }
@@ -186,8 +213,12 @@ function noteHtml(doc: OrderDocument): string {
 function totalsHtml(doc: QuoteDocument): string {
   const rows = doc.money
     .map(
-      (line) =>
-        `<div class="t-row${line.tone === 'hero' ? ' t-hero' : ''}"><span class="t-label">${escapeHtml(line.label)}</span><span class="t-value">${escapeHtml(line.value)}</span></div>`
+      (line) => {
+        // İşaret ayrı sütunda (AO4); eski görüntülerde `sign` yok, satır bugünkü gibi. Toplam satırının (`=`) üstünde ince çizgi (hero hariç).
+        const sign = line.sign === undefined ? '' : `<span class="t-sign">${escapeHtml(line.sign)}</span>`;
+        const eq = line.sign === '=' && line.tone !== 'hero' ? ' t-eq' : '';
+        return `<div class="t-row${line.tone === 'hero' ? ' t-hero' : ''}${eq}"><span class="t-label">${sign}${escapeHtml(line.label)}</span><span class="t-value">${escapeHtml(line.value)}</span></div>`;
+      }
     )
     .join('');
   const note = doc.missingPriceNote === null ? '' : `<div class="note-missing">${escapeHtml(doc.missingPriceNote)}</div>`;
@@ -204,7 +235,7 @@ function informationalHtml(doc: QuoteDocument): string {
   return (
     `<div class="room" style="break-inside:avoid;page-break-inside:avoid">` +
     `<div class="room-head"><span class="room-name">BİLGİ İÇİN FİYAT (SİPARİŞE DAHİL DEĞİL)</span><span class="rule"></span></div>` +
-    `<div class="tbl">${headRow(true)}${doc.informational.map(lineHtml).join('')}</div></div>`
+    `<div class="tbl">${headRow(true)}${linesHtml(doc.informational)}</div></div>`
   );
 }
 

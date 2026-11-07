@@ -211,3 +211,67 @@ describe('escapeHtml', () => {
     expect(escapeHtml('düz metin')).toBe('düz metin');
   });
 });
+
+// Teslim Revize AO4: ek kalemli perde grubu, işaretli tutar kutusu ve eski (imzalı sözleşme) görüntü uyumu.
+describe('renderDocumentHtml: perde grubu (AO4)', () => {
+  const addon = (id: string, name: string, quantity: number | null, unitPrice: number | null, source: 'manual' | 'variant') => ({
+    id, name, unit: 'adet' as const, quantity, unitPrice, source, supplyStatus: 'not_ordered' as const,
+  });
+  function grouped(): OrderDocumentInput {
+    const base = input();
+    const withAddons: ProductLayer = {
+      ...layer,
+      addons: [addon('a1', 'Fark kalemi', 3, 100, 'variant'), addon('a2', 'Montaj', 1, 500, 'manual')],
+    } as ProductLayer;
+    const order = { ...base.order, rooms: [{ ...base.order.rooms[0], windows: [{ ...base.order.rooms[0].windows[0], productLayers: [withAddons, { ...layer, id: 'l2' } as ProductLayer] }] }] };
+    return { ...base, order };
+  }
+
+  it('teklif: "+" ek kalem satırları, rozetsiz, alt toplam yalnız ek kalemli perdede', () => {
+    const html = renderDocumentHtml(buildOrderDocument(grouped(), 'quote'), '');
+    expect(html).toContain('+ Fark kalemi');
+    expect(html).toContain('+ Montaj');
+    expect(html.match(/<div class="tr cols-quote group-total">/g)!.length).toBe(1);
+    expect(html).toContain('Tül 1 toplamı');
+    // Ek kalem satırı kendinden önceki satırla birlikte kalmaya çalışır.
+    expect(html).toContain('keep');
+  });
+
+  it('föy: "+" kalemler var, tür farkı yok, fiyat ve alt toplam yok', () => {
+    const doc = buildOrderDocument(grouped(), 'production');
+    const html = renderDocumentHtml(doc, '');
+    expect(html).toContain('+ Montaj');
+    expect(html).not.toContain('Fark kalemi');
+    expect(html).not.toContain('toplamı');
+    expect(html).not.toContain('group-total"');
+    const quote = buildOrderDocument(grouped(), 'quote');
+    const count = (d: typeof doc | typeof quote) => d.rooms.flatMap((room) => room.windows.flatMap((w) => w.lines)).length;
+    expect(count(doc)).toBe(count(quote) - 1);
+    expect(JSON.stringify(doc)).not.toContain('groupTotal');
+  });
+
+  it('tutar kutusu işaretli; iskontoda çift eksi yok', () => {
+    const quote = buildOrderDocument(grouped(), 'quote');
+    expect(quote.money.find((line) => line.label === 'İskonto')!.sign).toBe('−');
+    const html = renderDocumentHtml(quote, '');
+    expect(html).toContain('t-sign');
+    expect(html).not.toContain('−−');
+    expect(html).not.toContain('-−');
+  });
+
+  it('eski biçimli görüntü (addon/groupTotal/sign alanları yok) bugünkü gibi düz satırlarla çizilir', () => {
+    const fresh = JSON.parse(JSON.stringify(buildOrderDocument(input(), 'quote')));
+    // Eski görüntüde bu alanlar hiç yoktu.
+    for (const room of fresh.rooms) for (const w of room.windows) for (const line of w.lines) { delete line.addon; delete line.groupTotal; }
+    for (const line of fresh.money) delete line.sign;
+    fresh.money.find((line: { label: string }) => line.label === 'İskonto').value = '−9.876 TL';
+    const html = renderDocumentHtml(fresh, '');
+    expect(html).not.toContain('<div class="tr cols-quote group-total"');
+    expect(html).not.toContain('addon-line"');
+    expect(html).not.toContain('class="t-sign"');
+    expect(html).not.toContain(' keep"');
+    expect(html).not.toContain('t-eq"');
+    expect(html).toContain('−9.876 TL');
+    expect(html).toContain('Tül');
+  });
+});

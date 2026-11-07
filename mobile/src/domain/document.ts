@@ -9,8 +9,9 @@ import {
   itemTotal,
   orderMoney,
   orderMoneyRows,
-  summaryAddonRow,
-  summaryRow,
+  summaryLayerGroup,
+  type MoneySign,
+  type SummaryLayerGroup,
   type SummaryRow,
 } from './orderSummary';
 import { pdfFileName } from '../lib/fileName';
@@ -75,12 +76,22 @@ export interface DocLine {
    * imalata böyle gider). Seçim yoksa, seçeneği olmayan tipte ve ek kalem satırında `null`.
    */
   options: string | null;
+  /**
+   * Ek kalem satırı (Teslim Revize AO4): "Tür" sütunu boş (rozet tekrarlanmaz), ad girintili "+ …". Eski sözleşme görüntülerinde
+   * alan yoktur (`undefined` = düz satır, bugünkü çizim).
+   */
+  addon?: boolean;
 }
 
 /** Yalnız teklifte: satır fiyatı. */
 export interface LinePrice {
   unitPrice: string;
   total: string;
+  /**
+   * Perdenin alt toplam satırı (AO4): ek kalemi olan perdenin SON satırında; satırdan sonra "Jaluzi 1 toplamı … 11.000 TL"
+   * basılır. Ek kalemsiz perdede ve eski görüntülerde yok. Fiyat olduğu için föy modeline girmez.
+   */
+  groupTotal?: { label: string; total: string };
 }
 
 export interface DocAccessoryLine {
@@ -191,6 +202,8 @@ export interface MoneyLine {
   label: string;
   value: string;
   tone: 'plain' | 'hero';
+  /** Matematik işareti (`MoneyRow.sign`, AO4); eski görüntülerde yok (işaretsiz çizilir). */
+  sign?: MoneySign;
 }
 
 interface DocumentCommon {
@@ -305,12 +318,13 @@ function docLine(layer: ProductLayer, row: SummaryRow, win: Pick<Window, 'widthS
 const VARIANT_FEE_LINES = new WeakSet<object>();
 
 /**
- * Katmanın ek kalem satırları (L6/L7): katman satırının altında AYRI satır, ölçü "—" (isteğe bağlı boş, eksik
- * değil), kumaş "—". Fiyat alanları `priceOf` ile gelir; föy modeli bunları `withoutPrice` ile ayıklar.
+ * Katmanın ek kalem satırları (L6/L7, AO4): katman satırının altında AYRI satır (`addon: true`), ölçü "—" (isteğe bağlı boş,
+ * eksik değil), kumaş alanı kalem adı. Gruplama `summaryLayerGroup`tan (özet ekranıyla aynı yapı); ek kalemi olan perdenin
+ * son satırı alt toplamı taşır. Fiyat alanları `priceOf` ile gelir; föy modeli bunları `withoutPrice` ile ayıklar.
  */
-function addonLines(layer: ProductLayer, layerLabel: string): (DocLine & LinePrice)[] {
-  return layer.addons.map((addon) => {
-    const row = summaryAddonRow(layer, layerLabel, addon);
+function addonLines(layer: ProductLayer, group: SummaryLayerGroup): (DocLine & LinePrice)[] {
+  return group.addons.map((row, index) => {
+    const addon = layer.addons[index];
     const line: DocLine & LinePrice = {
       type: layer.type,
       label: row.label,
@@ -320,7 +334,11 @@ function addonLines(layer: ProductLayer, layerLabel: string): (DocLine & LinePri
       height: measure(null, true),
       quantity: formatQuantity(row.quantity, row.unit),
       options: null,
+      addon: true,
       ...priceOf(row),
+      ...(index === group.addons.length - 1 && group.subtotal !== null
+        ? { groupTotal: { label: `${group.label} toplamı`, total: formatMoney(group.subtotal) } }
+        : {}),
     };
     if (addon.source === 'variant') VARIANT_FEE_LINES.add(line);
     return line;
@@ -391,7 +409,7 @@ function priceOf(row: SummaryRow): LinePrice {
 }
 
 function withoutPrice<T extends LinePrice>(line: T): Omit<T, keyof LinePrice> {
-  const { unitPrice: _unitPrice, total: _total, ...rest } = line;
+  const { unitPrice: _unitPrice, total: _total, groupTotal: _groupTotal, ...rest } = line;
   return rest;
 }
 
@@ -417,10 +435,10 @@ export function buildOrderDocument(input: OrderDocumentInput, kind: DocumentKind
       const labels = productLayerLabels(win.productLayers);
       win.productLayers.forEach((layer, index) => {
         if (isIncluded(layer)) return;
-        const row = summaryRow(layer, labels[index], fabrics, pleatTypes, variants);
-        const line = docLine(layer, row, win);
-        informational.push({ ...line, label: `${room.name} · ${line.label}`, ...priceOf(row) });
-        for (const addon of addonLines(layer, `${room.name} · ${labels[index]}`)) informational.push(addon);
+        const group = summaryLayerGroup(layer, labels[index], `${room.name} · ${labels[index]}`, fabrics, pleatTypes, variants);
+        const line = docLine(layer, group.base, win);
+        informational.push({ ...line, label: `${room.name} · ${line.label}`, ...priceOf(group.base) });
+        for (const addon of addonLines(layer, group)) informational.push(addon);
       });
     }
     // Hiç dahil ürünü olmayan pencere ve (hiç dahil ürünü kalmayan) oda belgeden düşer.
@@ -432,9 +450,9 @@ export function buildOrderDocument(input: OrderDocumentInput, kind: DocumentKind
       const labels = productLayerLabels(win.productLayers);
       const lines = win.productLayers.flatMap((layer, index) => {
         if (!isIncluded(layer)) return [];
-        const row = summaryRow(layer, labels[index], fabrics, pleatTypes, variants);
+        const group = summaryLayerGroup(layer, labels[index], labels[index], fabrics, pleatTypes, variants);
         subtotal += layerTotal(layer);
-        return [{ ...docLine(layer, row, win), ...priceOf(row) }, ...addonLines(layer, labels[index])];
+        return [{ ...docLine(layer, group.base, win), ...priceOf(group.base) }, ...addonLines(layer, group)];
       });
       return { label: printed.length > 1 ? `${room.name} · Pencere ${win.sortIndex + 1}` : null, sketch: windowSketch(win, shop.ribbonSpacingCm), lines };
     });
@@ -495,9 +513,10 @@ export function buildOrderDocument(input: OrderDocumentInput, kind: DocumentKind
     rooms: pricedRooms,
     accessories:
       pricedAccessories.length === 0 ? null : { lines: pricedAccessories, subtotal: formatMoney(money.accessories) },
-    money: orderMoneyRows(order, money).map(({ key, label, value }) => ({
+    money: orderMoneyRows(order, money).map(({ key, label, value, sign }) => ({
       label,
-      value: key === 'discount' && value !== '—' ? `−${value}` : value,
+      value,
+      sign,
       tone: key === 'grandTotal' || key === 'remaining' ? ('hero' as const) : ('plain' as const),
     })),
     missingPriceNote: missingPrices === 0 ? null : `${missingPrices} satırın fiyatı eksik; toplama dahil değil.`,

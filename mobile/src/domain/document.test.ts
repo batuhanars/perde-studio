@@ -195,7 +195,9 @@ describe('buildOrderDocument', () => {
     expect(value('Alınan Kapora')).toBe('—');
 
     const withBoth = buildOrderDocument(build({ discount: 1000, deposit: 500 }), 'quote');
-    expect(withBoth.money.find((line) => line.label === 'İskonto')?.value).toBe('−1.000 TL');
+    expect(withBoth.money.find((line) => line.label === 'İskonto')?.value).toBe('1.000 TL');
+    // Eksi işareti değerde değil ayrı alanda (AO4): çift eksi yok.
+    expect(withBoth.money.find((line) => line.label === 'İskonto')?.sign).toBe('−');
     expect(withBoth.money.find((line) => line.label === 'Alınan Kapora')?.value).toBe('500 TL');
   });
 
@@ -204,7 +206,8 @@ describe('buildOrderDocument', () => {
     const money = orderMoney(input.order);
     const line = buildOrderDocument(input, 'quote').money.find((candidate) => candidate.label.startsWith('İskonto'));
     expect(line?.label).toBe('İskonto %10');
-    expect(line?.value).toBe(`−${formatMoney(money.listTotal * 0.1)}`);
+    expect(line?.value).toBe(formatMoney(money.listTotal * 0.1));
+    expect(line?.sign).toBe('−');
   });
 
   it('(h) eksik fiyat satırı sayısı doğru, yoksa satır yok', () => {
