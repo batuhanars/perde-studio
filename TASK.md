@@ -2466,3 +2466,13 @@ Contract: `contracts/archive/TESLIM_REVIZE_AN_CONTRACT.md`. Migration v23. Paket
 - [x] AN2 Ayarlar → Türler (Jaluzi | Plise tablo, birim + tutar satırda), Katalog'dan Türler sekmesi kalkar, fiyat penceresi çip metni + testler, commit
 - [x] AN3 ek kalem/aksesuar formunda "Kataloğa da kaydet" + testler, commit
 - [x] PM: denetim (AN4–AN6 düzeltmeleri) + release APK emülatörde §5 1–7 ve AN6 26–30 (2026-11-07, teklif + föy önizlemesi dahil)
+
+# Teslim Revize AO — 2026-11-07
+
+Contract: `contracts/TESLIM_REVIZE_AO_CONTRACT.md`. Migration yok. Paket yok. tsc temiz · jest geçiyor. Dev push etmez, emülatöre dokunmaz.
+
+- [ ] AO1 ortak hesap satırları (`layerCalcLines`, `quickCalcText`), `MoneyRow.sign`, `withAddonsTotalText` kalkar + testler, commit
+- [ ] AO2 fiyat penceresi: katlanan adımlar (Katalog → Tür/Pile), sağda Hesap kartı, alt şerit Toplam, hızlı menü kısa formül + testler, commit
+- [ ] AO3 Sipariş Özeti: ek kalemler perde altında "+", alt toplam, işaretli Tutar Özeti + testler, commit
+- [ ] AO4 teklif + föy PDF: aynı gruplama, föyde fark yok, eski imzalı görüntü bozulmaz + testler, commit
+- [ ] PM: denetim + release APK emülatörde §7
