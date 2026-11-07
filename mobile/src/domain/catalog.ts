@@ -1,5 +1,5 @@
 import { toTurkishUpperCase } from '../lib/text';
-import { parseNum } from './measurement';
+import { parseMoney, parseNum } from './measurement';
 import type { FabricUnit, ProductType } from './types';
 
 /**
@@ -389,7 +389,7 @@ export type ProductVariantValidation = { ok: true; name: string; unit: FabricUni
 
 /**
  * Perde türü girdisini doğrular (Revize V2): ad boş olamaz, aynı ürün tipinde aynı ad iki kez olamaz (Türkçe
- * harf duyarsız, arşivliler çakışma sayılmaz; yalnız birimi farklı aynı ad da yinelemedir). Fiyat (TL / birim) boş olabilir (`null`); doluysa `parseNum`dan
+ * harf duyarsız, arşivliler çakışma sayılmaz; yalnız birimi farklı aynı ad da yinelemedir). Fiyat (TL / birim) boş olabilir (`null`); doluysa `parseMoney`den
  * geçmek zorunda ve negatif olamaz, ayrıştırılamayan metin sessizce `null`a düşmez. Düzenlemede kendi kaydı
  * `editingId` ile dışarıda bırakılır. Hata metinleri kullanıcıya görünür.
  */
@@ -406,7 +406,7 @@ export function validateProductVariant(
 
   let unitPrice: number | null = null;
   if (priceText.trim() !== '') {
-    unitPrice = parseNum(priceText);
+    unitPrice = parseMoney(priceText);
     if (unitPrice === null || unitPrice < 0) return { ok: false, error: 'Fiyat geçerli bir sayı olmalı.' };
   }
 
@@ -508,7 +508,7 @@ export function priceToText(price: number | null): string {
 
 /**
  * Kumaş formunu kayıt girdisine çevirir. Marka ve model zorunlu (kırpılmış).
- * Birim fiyat boş olabilir (`null`); doluysa `parseNum`dan geçmek zorunda,
+ * Birim fiyat boş olabilir (`null`); doluysa `parseMoney`den (binlik noktalı Türkçe biçim) geçmek zorunda,
  * ayrıştırılamayan metin sessizce `null`a düşmez, form geçersiz sayılır.
  */
 export function buildFabricInput(
@@ -516,7 +516,7 @@ export function buildFabricInput(
 ): { ok: true; input: { category: CatalogCategory; brand: string; model: string; color: string; unit: FabricUnit; unitPrice: number | null } } | { ok: false } {
   if (values.brand.trim() === '' || values.model.trim() === '') return { ok: false };
   const priceBlank = values.priceText.trim() === '';
-  const unitPrice = priceBlank ? null : parseNum(values.priceText);
+  const unitPrice = priceBlank ? null : parseMoney(values.priceText);
   if (!priceBlank && unitPrice === null) return { ok: false };
   return {
     ok: true,
@@ -533,7 +533,7 @@ export type LineItemCatalogSave =
  * kategorisi (ek kalem `side_product`, aksesuar `accessory`), birim ve birim fiyat formdan; Marka* ve Model* zorunlu
  * (kırpılmış, boşsa `error: null` = Kaydet pasif, hata metni yok). Kalemin adı yeni kaydın `fabricLabel`ı olur
  * ("Marka – Model"; katalogdan seçilmiş kalemle aynı biçim). Aynı kayıt zaten varsa (`findDuplicateFabric`)
- * `DUPLICATE_FABRIC_ERROR` döner ve kayıt açılmaz. Birim fiyat `parseNum`dan geçer, ayrıştırılamayan metin geçersizdir.
+ * `DUPLICATE_FABRIC_ERROR` döner ve kayıt açılmaz. Birim fiyat `parseMoney`den geçer, ayrıştırılamayan metin geçersizdir.
  */
 export function buildLineItemCatalogSave(
   values: { category: CatalogCategory; brand: string; model: string; unit: FabricUnit; priceText: string },

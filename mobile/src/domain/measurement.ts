@@ -58,6 +58,20 @@ export function parseNum(input: string): Measurement {
 }
 
 /**
+ * Metni TL tutarına çevirir (Teslim Revize AN5). Türkçe biçim: nokta binlik, virgül ondalık.
+ * Geçerli: `1250`, `1250,5`, `1.250`, `1.250,50`, `12.500.000`, `0`. Nokta yalnız ÜÇLÜ grupları ayırabilir;
+ * `12.5`, `1.25`, `1.2500`, `1,250.5` belirsizdir ve `null` döner (hata gösterilir, sessizce başka sayıya dönmez:
+ * `parseNum("1.250")` 1,25 verirdi). Boş, yalnız boşluk, negatif, harfli girdi `null`; asla `NaN`.
+ * Yalnız para alanları için; ölçü, miktar ve katsayı `parseNum`da kalır.
+ */
+export function parseMoney(input: string): number | null {
+  const clean = input.trim();
+  if (!/^(\d+|\d{1,3}(\.\d{3})+)(,\d+)?$/.test(clean)) return null;
+  const num = Number(clean.replace(/\./g, '').replace(',', '.'));
+  return Number.isFinite(num) ? num : null;
+}
+
+/**
  * Genişlik parçalarının toplamı (F0-3). Toplam **saklanmaz, türetilir** —
  * kağıttaki parantez içi sayı hesaplanan değerdir (isterler §5).
  *

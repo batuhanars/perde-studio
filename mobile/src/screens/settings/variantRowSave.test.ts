@@ -52,7 +52,7 @@ describe('jaluzi tür satırı', () => {
   it('ad, birim ve tutar güncellenir; tutar boş = ücretsiz (null)', () => {
     const id = cat().addProductVariant('jaluzi', 'Ahşap', '100')!;
     const variant = () => cat().productVariants.find((candidate) => candidate.id === id)!;
-    expect(saveFreeListVariantRow(variant(), 'Ahşap 25 mm', '1250,5', 'mt')).toEqual({ ok: true });
+    expect(saveFreeListVariantRow(variant(), 'Ahşap 25 mm', '1.250,5', 'mt')).toEqual({ ok: true });
     expect(variant()).toMatchObject({ name: 'Ahşap 25 mm', unit: 'mt', unitPrice: 1250.5 });
     expect(saveFreeListVariantRow(variant(), 'Ahşap 25 mm', '', 'mt')).toEqual({ ok: true });
     expect(variant().unitPrice).toBeNull();

@@ -1,6 +1,6 @@
 import type { Fabric, PleatType, ProductVariant } from './catalog';
 import { layerFabricLines } from './catalog';
-import { parseNum } from './measurement';
+import { parseMoney, parseNum } from './measurement';
 import type { Order, OrderItem } from './order';
 import { missingSummaryText, roomMissing } from './missing';
 import { addonTotal, formatMoney, layerMissingPriceCount, layerQuantityUnit, layerTotal, lineTotal } from './pricing';
@@ -449,7 +449,7 @@ export function buildOrderItemInput(
   const quantityBlank = values.quantityText.trim() === '';
   const priceBlank = values.priceText.trim() === '';
   const quantity = quantityBlank ? null : parseNum(values.quantityText);
-  const unitPrice = priceBlank ? null : parseNum(values.priceText);
+  const unitPrice = priceBlank ? null : parseMoney(values.priceText);
   if ((!quantityBlank && quantity === null) || (!priceBlank && unitPrice === null)) return { ok: false };
   return { ok: true, input: { name, quantity, unit: values.unit, unitPrice } };
 }
