@@ -2455,3 +2455,14 @@ Contract: `contracts/TESLIM_REVIZE_AM_CONTRACT.md`. Migration yok, paket yok. ts
 
 - [x] AM1 çiftte tek ölçü: saf kural (plise + tül stor, her zaman iki bölmeye, Sil dahil), store, ikinci bölmede ölçü çipi yok + testler, commit
 - [x] PM: denetim + release APK emülatörde §4 (2026-11-05, 1.0.10 üstüne, tül storla; çiftli plise ve özet/PDF ekranda denenmedi)
+
+---
+
+# Teslim Revize AN — 2026-11-07
+
+Contract: `contracts/TESLIM_REVIZE_AN_CONTRACT.md`. Migration v23. Paket yok. tsc temiz · jest geçiyor. Dev push etmez, emülatöre dokunmaz.
+
+- [ ] AN1 tür farkı ek kalemi (`source: 'variant'`): jaluzi + plise, miktar takibi, çiftte bir kez, föyde yok, migration v23 + testler, commit
+- [ ] AN2 Ayarlar → Türler (Jaluzi | Plise tablo, birim + tutar satırda), Katalog'dan Türler sekmesi kalkar, fiyat penceresi çip metni + testler, commit
+- [ ] AN3 ek kalem/aksesuar formunda "Kataloğa da kaydet" + testler, commit
+- [ ] PM: denetim + release APK emülatörde §5
