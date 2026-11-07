@@ -65,7 +65,7 @@ describe('jaluzi: tür farkı kalemi', () => {
     expect(layerAt(0).pricing).toMatchObject({ variantId: variant, unitPrice: 1000, quantity: 2 });
     expect(layerAt(0).pricing).not.toHaveProperty('unit');
     expect(layerAt(0).addons).toHaveLength(1);
-    expect(layerAt(0).addons[0]).toMatchObject({ source: 'variant', name: 'Ahşap 25 mm', unit: 'm2', quantity: 2, unitPrice: 500, supplyStatus: 'not_ordered' });
+    expect(layerAt(0).addons[0]).toMatchObject({ source: 'variant', name: 'Ahşap 25 mm farkı', unit: 'm2', quantity: 2, unitPrice: 500, supplyStatus: 'not_ordered' });
   });
 
   it('tür değişimi kalemi değiştirir (tek kalem), kaldırma siler; fark kalemi ek kalemlerin en başında', () => {
@@ -74,10 +74,10 @@ describe('jaluzi: tür farkı kalemi', () => {
     const a = cat().addProductVariant('jaluzi', 'A', '500')!;
     const b = cat().addProductVariant('jaluzi', 'B', '300')!;
     ms().setLayerVariant(wid, layerAt(0).id, a);
-    expect(layerAt(0).addons.map((addon) => addon.name)).toEqual(['A', 'Korniş']);
+    expect(layerAt(0).addons.map((addon) => addon.name)).toEqual(['A farkı', 'Korniş']);
     const firstId = layerAt(0).addons[0].id;
     ms().setLayerVariant(wid, layerAt(0).id, b);
-    expect(layerAt(0).addons.map((addon) => addon.name)).toEqual(['B', 'Korniş']);
+    expect(layerAt(0).addons.map((addon) => addon.name)).toEqual(['B farkı', 'Korniş']);
     expect(layerAt(0).addons[0].id).not.toBe(firstId);
     ms().setLayerVariant(wid, layerAt(0).id, null);
     expect(layerAt(0).addons.map((addon) => addon.name)).toEqual(['Korniş']);
@@ -227,11 +227,11 @@ describe('plise: tür farkı kalemi', () => {
     expect(cat().setPliseKindPrice('hook', '250', 'm2')).toEqual({ ok: true });
     ms().setLayerOptions(wid, layerAt(0).id, { kind: 'slim' });
     expect(layerAt(0).addons).toHaveLength(1);
-    expect(layerAt(0).addons[0]).toMatchObject({ source: 'variant', name: 'Slim', unit: 'adet', quantity: 1, unitPrice: 400 });
+    expect(layerAt(0).addons[0]).toMatchObject({ source: 'variant', name: 'Slim farkı', unit: 'adet', quantity: 1, unitPrice: 400 });
     expect(layerAt(0).pricing.variantId).toBeNull();
     ms().setLayerOptions(wid, layerAt(0).id, { kind: 'hook' });
     expect(layerAt(0).addons).toHaveLength(1);
-    expect(layerAt(0).addons[0]).toMatchObject({ name: 'Kancalı', unit: 'm2', quantity: 2, unitPrice: 250 });
+    expect(layerAt(0).addons[0]).toMatchObject({ name: 'Kancalı farkı', unit: 'm2', quantity: 2, unitPrice: 250 });
     ms().setLayerOptions(wid, layerAt(0).id, { kind: 'screwed' }); // satırı yok: ücretsiz
     expect(variantAddons(0)).toEqual([]);
     ms().setLayerOptions(wid, layerAt(0).id, { kind: 'hook' });
@@ -251,7 +251,7 @@ describe('plise: tür farkı kalemi', () => {
     expect(layerAt(0)).toMatchObject({ pairPart: 'upper' });
     expect(layerAt(1)).toMatchObject({ pairPart: 'lower' });
     expect(variantAddons(0)).toHaveLength(1);
-    expect(variantAddons(0)[0]).toMatchObject({ name: 'Çiftli Sistem', unit: 'm2', quantity: 2, unitPrice: 250 });
+    expect(variantAddons(0)[0]).toMatchObject({ name: 'Çiftli Sistem farkı', unit: 'm2', quantity: 2, unitPrice: 250 });
     expect(variantAddons(1)).toEqual([]);
     // Çiftte tek ölçü: ölçü değişince üst bölmenin kalemi izler.
     ms().setProductSize(wid, layerAt(0).id, 'width', 150);
@@ -264,7 +264,7 @@ describe('plise: tür farkı kalemi', () => {
     // Çiftten çıkış: alt bölme gider, kalan bölmede yalnız yeni türün kalemi.
     ms().setLayerOptions(wid, layerAt(0).id, { kind: 'slim' });
     expect(win().productLayers).toHaveLength(1);
-    expect(layerAt(0).addons.map((addon) => addon.name)).toEqual(['Slim']);
+    expect(layerAt(0).addons.map((addon) => addon.name)).toEqual(['Slim farkı']);
   });
 
   it('Çiftli Sistem tek geri al adımında kalemle birlikte geri alınır', () => {
@@ -284,7 +284,7 @@ describe('plise: tür farkı kalemi', () => {
     ms().setLayerOptions(wid, layerAt(0).id, { kind: 'double' });
     ms().setLayerOptions(wid, layerAt(1).id, { kind: 'slim' });
     expect(win().productLayers).toHaveLength(1);
-    expect(layerAt(0).addons.map((addon) => addon.name)).toEqual(['Slim']);
+    expect(layerAt(0).addons.map((addon) => addon.name)).toEqual(['Slim farkı']);
   });
 
   it('plise tür fiyatı katmanın birim fiyatına dokunmaz; fark toplama girer', () => {
@@ -341,11 +341,11 @@ describe('belgeler', () => {
     const quoteLines: DocLine[] = quote.rooms[0].windows[0].lines;
     expect(quoteLines).toHaveLength(3);
     expect(quoteLines[1]).toMatchObject({ label: expect.stringContaining('Jaluzi'), unitPrice: expect.any(String) });
-    expect(quoteLines.map((line) => line.fabric)).toEqual(['Ahşap 25 mm', 'Ahşap 25 mm', 'Korniş']);
+    expect(quoteLines.map((line) => line.fabric)).toEqual(['Taç – Picasso', 'Ahşap 25 mm farkı', 'Korniş']);
     const productionLines = production.rooms[0].windows[0].lines;
     expect(productionLines).toHaveLength(2);
-    // Föyde tür adı zaten ürün satırının kumaş alanında.
-    expect(productionLines.map((line) => line.fabric)).toEqual(['Ahşap 25 mm', 'Korniş']);
+    // Föyde ürün satırı: kayıt adı, altında tür adı (fabricSub).
+    expect(productionLines.map((line) => line.fabric)).toEqual(['Taç – Picasso', 'Korniş']);
     expect(JSON.stringify(production)).not.toContain('"unitPrice"');
   });
 });

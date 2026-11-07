@@ -145,7 +145,7 @@ describe('tür birimi (Teslim Revize AG)', () => {
     ms().setLayerVariant(wid, layerAt(0).id, mt);
     expect(layerAt(0).pricing).toMatchObject({ variantId: mt, unitPrice: null, quantity: 1.21, quantityManual: false });
     expect(layerAt(0).pricing).not.toHaveProperty('unit');
-    expect(layerAt(0).addons).toMatchObject([{ source: 'variant', name: 'Metreli', unit: 'mt', quantity: null, unitPrice: 950 }]);
+    expect(layerAt(0).addons).toMatchObject([{ source: 'variant', name: 'Metreli farkı', unit: 'mt', quantity: null, unitPrice: 950 }]);
   });
 
   it('adet türü: fark kalemi adet, miktar 1; katman miktarı etkilenmez', () => {
@@ -177,7 +177,7 @@ describe('satırda tür: fark kalemi, kayıt fiyatı, kaldırma', () => {
     const variant = cat().addProductVariant('jaluzi', METAL.name, '500')!;
     ms().setLayerVariant(wid, layerAt(0).id, variant);
     expect(layerAt(0).pricing).toMatchObject({ variantId: variant, unitPrice: 1000, quantity: 1.21, quantityManual: false });
-    expect(layerAt(0).addons).toMatchObject([{ source: 'variant', name: METAL.name, unit: 'm2', quantity: 1.21, unitPrice: 500 }]);
+    expect(layerAt(0).addons).toMatchObject([{ source: 'variant', name: `${METAL.name} farkı`, unit: 'm2', quantity: 1.21, unitPrice: 500 }]);
     ms().setLayerVariant(wid, layerAt(0).id, null);
     expect(layerAt(0).pricing).toMatchObject({ variantId: null, unitPrice: 1000 });
     expect(layerAt(0).addons).toEqual([]);
@@ -300,9 +300,9 @@ describe('görünüm: kumaş sütunu', () => {
     return { ...base, pricing: { ...base.pricing, quantity: 2, unitPrice: 900, ...pricing } } as ProductLayer;
   }
 
-  it('layerFabricLines: tür varsa ad türün adı, altında kayıt; tür yoksa kayıt adı; arşivli tür okunur', () => {
-    expect(layerFabricLines({ fabricId: 'f1', variantId: 'v1' }, fabrics, variants)).toEqual({ name: 'Ahşap 25 mm', sub: 'Taç – Picasso – Beyaz' });
-    expect(layerFabricLines({ fabricId: null, variantId: 'v1' }, fabrics, variants)).toEqual({ name: 'Ahşap 25 mm', sub: null });
+  it('layerFabricLines: ad hep kayıt, tür varsa altında türün adı; kayıt yoksa ad null; arşivli tür okunur', () => {
+    expect(layerFabricLines({ fabricId: 'f1', variantId: 'v1' }, fabrics, variants)).toEqual({ name: 'Taç – Picasso – Beyaz', sub: 'Ahşap 25 mm' });
+    expect(layerFabricLines({ fabricId: null, variantId: 'v1' }, fabrics, variants)).toEqual({ name: null, sub: 'Ahşap 25 mm' });
     expect(layerFabricLines({ fabricId: 'f1', variantId: null }, fabrics, variants)).toEqual({ name: 'Taç – Picasso – Beyaz', sub: null });
     expect(layerFabricLines({ fabricId: null, variantId: null }, fabrics, variants)).toEqual({ name: null, sub: null });
     // Bilinmeyen tür kimliği sessizce kayıt adına düşer (eski yedek / tür yok).
@@ -312,14 +312,14 @@ describe('görünüm: kumaş sütunu', () => {
   it('sipariş özeti satırı ve panel satırı', () => {
     const layer = jaluziLayer({ fabricId: 'f1', variantId: 'v1' });
     const row = summaryRow(layer, 'Jaluzi 1', fabrics, [], variants);
-    expect(row).toMatchObject({ fabricName: 'Ahşap 25 mm', fabricSub: 'Taç – Picasso – Beyaz', unitPrice: 900 });
-    expect(pricingRowModel(layer, fabrics, [], variants).fabricName).toBe('Ahşap 25 mm');
+    expect(row).toMatchObject({ fabricName: 'Taç – Picasso – Beyaz', fabricSub: 'Ahşap 25 mm', unitPrice: 900 });
+    expect(pricingRowModel(layer, fabrics, [], variants).fabricName).toBe('Taç – Picasso – Beyaz');
     // Tür yoksa bugünkü satır.
     const plain = summaryRow(jaluziLayer({ fabricId: 'f1', variantId: null }), 'Jaluzi 1', fabrics, [], variants);
     expect(plain).toMatchObject({ fabricName: 'Taç – Picasso – Beyaz', fabricSub: null });
   });
 
-  it('teklif ve föy: kumaş "Ahşap 25 mm", altında kayıt adı; dahil olmayan satır da', () => {
+  it('teklif ve föy: kumaş kayıt adı, altında tür adı; dahil olmayan satır da', () => {
     const layer = jaluziLayer({ fabricId: 'f1', variantId: 'v1' });
     const order = ms().orders[0];
     const room = order.rooms[0];
@@ -327,12 +327,12 @@ describe('görünüm: kumaş sütunu', () => {
     const input = { order: withLayer, customer: { name: 'Ayşe', address: null, phone: null }, shop: defaultShopSettings(), fabrics, pleatTypes: [], variants };
     const quote = buildOrderDocument(input, 'quote') as QuoteDocument;
     const lines: DocLine[] = quote.rooms[0].windows[0].lines;
-    expect(lines[0]).toMatchObject({ fabric: 'Ahşap 25 mm', fabricSub: 'Taç – Picasso – Beyaz' });
-    expect(quote.informational?.[0]).toMatchObject({ fabric: 'Ahşap 25 mm', fabricSub: 'Taç – Picasso – Beyaz' });
+    expect(lines[0]).toMatchObject({ fabric: 'Taç – Picasso – Beyaz', fabricSub: 'Ahşap 25 mm' });
+    expect(quote.informational?.[0]).toMatchObject({ fabric: 'Taç – Picasso – Beyaz', fabricSub: 'Ahşap 25 mm' });
     const production = buildOrderDocument(input, 'production');
-    expect(production.rooms[0].windows[0].lines[0]).toMatchObject({ fabric: 'Ahşap 25 mm', fabricSub: 'Taç – Picasso – Beyaz' });
+    expect(production.rooms[0].windows[0].lines[0]).toMatchObject({ fabric: 'Taç – Picasso – Beyaz', fabricSub: 'Ahşap 25 mm' });
     // Özet ekranı satırları (arşivli türle)
-    expect(orderSummaryRows(withLayer, fabrics, [], variants)[0].rows[0]).toMatchObject({ fabricName: 'Ahşap 25 mm', fabricSub: 'Taç – Picasso – Beyaz' });
-    expect(orderSummaryNotIncluded(withLayer, fabrics, [], variants)[0]).toMatchObject({ fabricName: 'Ahşap 25 mm' });
+    expect(orderSummaryRows(withLayer, fabrics, [], variants)[0].rows[0]).toMatchObject({ fabricName: 'Taç – Picasso – Beyaz', fabricSub: 'Ahşap 25 mm' });
+    expect(orderSummaryNotIncluded(withLayer, fabrics, [], variants)[0]).toMatchObject({ fabricName: 'Taç – Picasso – Beyaz' });
   });
 });

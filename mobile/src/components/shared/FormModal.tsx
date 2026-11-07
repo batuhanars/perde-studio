@@ -1,9 +1,10 @@
-import { useCallback, useEffect, useRef, useState, type ReactNode } from 'react';
-import { Keyboard, Modal, Pressable, ScrollView, TextInput, useWindowDimensions, View } from 'react-native';
+import type { ReactNode } from 'react';
+import { Modal, Pressable, ScrollView, useWindowDimensions, View } from 'react-native';
 
 import { clampWidth, LAYOUT, TOUCH } from '../../theme/layout';
 import { AppText } from '../ui/AppText';
 import { MaterialIcons } from '../ui/Icon';
+import { useKeyboardReveal } from './useKeyboardReveal';
 
 interface FormModalProps {
   visible: boolean;
@@ -41,60 +42,10 @@ interface FormModalProps {
  * ölçüp `ScrollView`i gerektiği kadar kaydırır; çağıranlar ref/onFocus taşımaz.
  */
 
-/** Odaklı alanın üstünde bırakılan pay: alanın etiketi (`gap-1.5` + etiket satırı) bu payın içinde kalır. */
-const LABEL_ALLOWANCE = TOUCH.rowMax;
-/** Odaklı alanın altında bırakılan pay. */
-const BOTTOM_ALLOWANCE = TOUCH.rowMin / 2;
-/** Dokunuştan sonra odağın yerleşmesini bekleme (ms). */
-const FOCUS_SETTLE_MS = 80;
-
 export function FormModal({ visible, title, onClose, onSave, canSave, children }: FormModalProps) {
   const { width: screenWidth } = useWindowDimensions();
   const boxWidth = clampWidth(screenWidth, LAYOUT.customerFormBox);
-  const [keyboardHeight, setKeyboardHeight] = useState(0);
-  const scrollRef = useRef<ScrollView>(null);
-  const scrollY = useRef(0);
-  const settleTimer = useRef<ReturnType<typeof setTimeout> | null>(null);
-
-  const revealFocusedInput = useCallback(() => {
-    const scroll = scrollRef.current;
-    const input = TextInput.State.currentlyFocusedInput();
-    if (scroll === null || input === null || input === undefined) return;
-    input.measureInWindow((_x, inputY, _w, inputH) => {
-      // ScrollView örneği çalışma anında NativeMethods taşır; tipi bunu açmıyor.
-      (scroll as unknown as View).measureInWindow((_sx, viewTop, _sw, viewH) => {
-        const needTop = inputY - LABEL_ALLOWANCE;
-        const needBottom = inputY + inputH + BOTTOM_ALLOWANCE;
-        const viewBottom = viewTop + viewH;
-        let delta = 0;
-        if (needBottom > viewBottom) delta = needBottom - viewBottom;
-        // Görünür alan etiket + alandan küçükse üst (etiket) öncelikli.
-        if (needTop - delta < viewTop) delta = needTop - viewTop;
-        if (delta !== 0) scroll.scrollTo({ y: Math.max(0, scrollY.current + delta), animated: true });
-      });
-    });
-  }, []);
-
-  const revealSoon = useCallback(() => {
-    if (settleTimer.current !== null) clearTimeout(settleTimer.current);
-    settleTimer.current = setTimeout(revealFocusedInput, FOCUS_SETTLE_MS);
-  }, [revealFocusedInput]);
-
-  useEffect(
-    () => () => {
-      if (settleTimer.current !== null) clearTimeout(settleTimer.current);
-    },
-    [],
-  );
-
-  useEffect(() => {
-    const show = Keyboard.addListener('keyboardDidShow', (event) => setKeyboardHeight(event.endCoordinates.height));
-    const hide = Keyboard.addListener('keyboardDidHide', () => setKeyboardHeight(0));
-    return () => {
-      show.remove();
-      hide.remove();
-    };
-  }, []);
+  const { keyboardHeight, scrollProps } = useKeyboardReveal();
 
   return (
     <Modal visible={visible} transparent animationType="fade" onRequestClose={onClose}>
@@ -117,16 +68,10 @@ export function FormModal({ visible, title, onClose, onSave, canSave, children }
             </View>
 
             <ScrollView
-              ref={scrollRef}
+              {...scrollProps}
               style={{ flexShrink: 1 }}
               contentContainerClassName="gap-4 p-6"
               keyboardShouldPersistTaps="handled"
-              scrollEventThrottle={16}
-              onScroll={(event) => {
-                scrollY.current = event.nativeEvent.contentOffset.y;
-              }}
-              onLayout={revealSoon}
-              onTouchEnd={revealSoon}
             >
               {children}
             </ScrollView>

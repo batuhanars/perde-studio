@@ -189,7 +189,7 @@ describe('perde türü kalıcılığı (V2)', () => {
     expect(cat().productVariants).toHaveLength(1);
   });
 
-  it('belge HTML: tür adı kumaş sütununda, kayıt adı altında; eski görüntüde fabricSub yok sayılır', () => {
+  it('belge HTML: kayıt adı kumaş sütununda, tür adı altında; eski görüntüde fabricSub yok sayılır', () => {
     const db = openFile('live.db');
     migrate(db);
     startOn(db);
@@ -207,7 +207,7 @@ describe('perde türü kalıcılığı (V2)', () => {
     const html = renderDocumentHtml(buildOrderDocument(input, 'quote'), '');
     expect(html).toContain('Ahşap 25 mm');
     expect(html).toContain('Taç – Picasso – Beyaz');
-    expect(html.indexOf('Ahşap 25 mm')).toBeLessThan(html.indexOf('Taç – Picasso – Beyaz'));
+    expect(html.indexOf('Taç – Picasso – Beyaz')).toBeLessThan(html.indexOf('Ahşap 25 mm'));
 
     // Eski sözleşme görüntüsü: DocLine'da fabricSub alanı yok -> çökmeden, ikinci satırsız basılır.
     const legacy = buildOrderDocument({ ...input, variants: [] }, 'quote');

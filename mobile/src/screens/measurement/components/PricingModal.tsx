@@ -35,6 +35,7 @@ import {
   suggestedQuantityMissing,
   usesDefaultUnit,
   variantDiffText,
+  withAddonsTotalText,
 } from '../../../domain/pricing';
 import type { FabricUnit, ProductLayer, ProductType, Window } from '../../../domain/types';
 import { useCatalogStore } from '../../../store/catalogStore';
@@ -565,7 +566,7 @@ function PricingModalBody({
 
         <View className="flex-row items-center justify-between gap-3 border-t border-line bg-white px-6 py-3.5">
           <AppText variant="body" className="flex-1 font-sans-semibold text-base text-text-muted" numberOfLines={2}>
-            {pricingSummaryLine(layer.pricing, unit)}
+            {withAddonsTotalText(pricingSummaryLine(layer.pricing, unit), layer)}
           </AppText>
           <Pressable
             onPress={onBack ?? onClose}

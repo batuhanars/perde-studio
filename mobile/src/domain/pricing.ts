@@ -348,6 +348,16 @@ export function variantPriceText(variant: { unit: QuantityUnit; unitPrice: numbe
 }
 
 /**
+ * Katmanın alt satırı, ek kalemler dahil (AN6/28): tutarlı (miktar ve birim fiyatı dolu) ek kalem varsa
+ * `2,00 m² × 950 TL = 1.900 TL · Ek kalemlerle 4.400 TL`, yoksa `base` aynen. Fiyat penceresinin alt şeridi ve hızlı menünün
+ * "Fiyat Gir" kartı aynı yardımcıdan okur.
+ */
+export function withAddonsTotalText(base: string, layer: Pick<ProductLayer, 'pricing' | 'addons'>): string {
+  if (!layer.addons.some((addon) => addonTotal(addon) !== null)) return base;
+  return `${base} · Ek kalemlerle ${formatMoney(layerTotal(layer))}`;
+}
+
+/**
  * Tür farkının çip metni (Revize AN): ücretliyse "+500 TL/m²", ücretsizse (tutar boş ya da 0) "Ücretsiz". Tür fiyatı
  * katalog fiyatının yerine geçmez, üstüne eklenir; bu yüzden artı işaretiyle gösterilir.
  */

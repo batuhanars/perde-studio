@@ -1,5 +1,5 @@
 import { useEffect, useRef, useState } from 'react';
-import { Alert, Pressable, TextInput, View } from 'react-native';
+import { Alert, Pressable, TextInput, useWindowDimensions, View } from 'react-native';
 
 import { ActionMenu } from '../../components/shared/ActionMenu';
 import type { Rect } from '../../components/shared/keypadPosition';
@@ -22,6 +22,9 @@ import { useCatalogStore } from '../../store/catalogStore';
 import { TOUCH } from '../../theme/layout';
 import { ProductVariantFormBox } from '../catalog/ProductVariantFormBox';
 import { savePliseKindRow, saveFreeListVariantRow, type RowSaveResult } from './variantRowSave';
+
+/** Birim etiketi sütununun ekran genişliğine oranı. */
+const UNIT_LABEL_WIDTH_RATIO = 0.08;
 
 const FIELD_CLASS = 'rounded-xl border-[1.5px] border-line-strong bg-white px-3 font-sans text-base text-text';
 
@@ -74,6 +77,8 @@ interface VariantRowProps {
  */
 function VariantRow({ label, editableName, name, unit, unitPrice, onSave, onOpenMenu }: VariantRowProps) {
   const moreRef = useRef<View>(null);
+  // Birim etiketi sütunu ekran genişliğine oranlı sabit: "TL / mt" ile "TL / adet" tutar kutusunu farklı daraltmasın (AN6/30b).
+  const unitLabelWidth = useWindowDimensions().width * UNIT_LABEL_WIDTH_RATIO;
   const [nameDraft, setNameDraft] = useState(name);
   const [priceDraft, setPriceDraft] = useState(priceToText(unitPrice));
   const [error, setError] = useState<string | null>(null);
@@ -131,9 +136,11 @@ function VariantRow({ label, editableName, name, unit, unitPrice, onSave, onOpen
             className={`${FIELD_CLASS} flex-1`}
             style={{ height: TOUCH.fieldHeight }}
           />
-          <AppText variant="body" className="font-sans-semibold text-[14.5px] text-text-muted">
-            {`TL / ${fabricUnitLabel(unit)}`}
-          </AppText>
+          <View style={{ width: unitLabelWidth }}>
+            <AppText variant="body" className="font-sans-semibold text-[14.5px] text-text-muted" numberOfLines={1}>
+              {`TL / ${fabricUnitLabel(unit)}`}
+            </AppText>
+          </View>
         </View>
         {onOpenMenu !== undefined && (
           <Pressable

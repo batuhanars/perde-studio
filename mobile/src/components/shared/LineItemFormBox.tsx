@@ -1,7 +1,7 @@
 import { useEffect, useState } from 'react';
 import { Pressable, TextInput, View } from 'react-native';
 
-import { buildLineItemCatalogSave, fabricUnitLabel, orderItemDraftFromFabric, priceToText, type CatalogCategory, type Fabric } from '../../domain/catalog';
+import { buildLineItemCatalogSave, fabricUnitLabel, moneyTextError, orderItemDraftFromFabric, priceToText, type CatalogCategory, type Fabric } from '../../domain/catalog';
 import type { OrderItem } from '../../domain/order';
 import { buildOrderItemInput } from '../../domain/orderSummary';
 import type { FabricUnit } from '../../domain/types';
@@ -189,6 +189,11 @@ export function LineItemFormBox({ visible, title, initial, initialKey, category,
             className={FIELD_CLASS}
             style={{ height: TOUCH.fieldHeight }}
           />
+          {moneyTextError(priceText) !== null && (
+            <AppText variant="body" className="font-sans-semibold text-[14.5px] text-danger-fg">
+              {moneyTextError(priceText)}
+            </AppText>
+          )}
         </View>
 
         {catalogChoiceVisible && (

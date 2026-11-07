@@ -30,7 +30,7 @@ describe('tül serbest listeye eklenmiş gibi (parametreli)', () => {
     const tul = { ...createTul(), pricing: { ...createTul().pricing, quantity: 9, unitPrice: 100 } } as ProductLayer;
     const picked = withVariantSelected(tul, 'v-tul', [variant('tul')], TUL_FREE);
     expect(picked.pricing).toMatchObject({ variantId: 'v-tul', unitPrice: 100, quantity: 9 });
-    expect(picked.addons).toMatchObject([{ source: 'variant', name: 'Çift Kat', unit: 'mt', quantity: 9, unitPrice: 500 }]);
+    expect(picked.addons).toMatchObject([{ source: 'variant', name: 'Çift Kat farkı', unit: 'mt', quantity: 9, unitPrice: 500 }]);
     const cleared = withVariantSelected(picked, null, [variant('tul')], TUL_FREE);
     expect(cleared.addons).toEqual([]);
     expect(syncVariantAddon(picked, picked, [variant('tul')], TUL_FREE)).toBe(picked);

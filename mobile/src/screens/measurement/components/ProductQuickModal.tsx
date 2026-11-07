@@ -188,7 +188,7 @@ export function ProductQuickModal({ win, layerIds, roomName, onClose }: ProductQ
                 />
                 <MenuButton
                   title="Fiyat Gir"
-                  lines={pricingEmpty ? ['Girilmedi'] : [pricing.fabricName, pricing.amountLine].filter((line): line is string => line !== null)}
+                  lines={pricingEmpty ? ['Girilmedi'] : [pricing.fabricName, pricing.amountLineWithAddons].filter((line): line is string => line !== null)}
                   onPress={() => setStep({ kind: 'pricing', layerId: activeLayer.id })}
                 />
                 {hasOptions(optionsTarget.type) && (

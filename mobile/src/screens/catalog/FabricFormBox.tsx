@@ -12,6 +12,7 @@ import {
   UNIT_DISPLAY_ORDER,
   findDuplicateFabric,
   fabricUnitLabel,
+  moneyTextError,
   priceToText,
   type CatalogCategory,
   type Fabric,
@@ -230,6 +231,11 @@ export function FabricFormBox({
           className={FIELD_CLASS}
           style={{ height: TOUCH.fieldHeight }}
         />
+        {moneyTextError(priceText) !== null && (
+          <AppText variant="body" className="font-sans-semibold text-[14.5px] text-danger-fg">
+            {moneyTextError(priceText)}
+          </AppText>
+        )}
       </View>
 
       {error !== null && (

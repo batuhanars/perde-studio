@@ -1,10 +1,10 @@
 import { layerFabricLines, type Fabric, type PleatType, type ProductVariant } from '../../../domain/catalog';
-import { layerQuantityUnit, pricingAmountLine } from '../../../domain/pricing';
+import { layerQuantityUnit, pricingAmountLine, withAddonsTotalText } from '../../../domain/pricing';
 import type { ProductLayer } from '../../../domain/types';
 
 /**
  * Satırın kumaş adı ve tutar satırı. Arşivli kumaş/pile/tür de adını gösterir (F7: `fabrics`/`pleatTypes`/`variants`
- * arşivlileri de tutar). Tür seçiliyse ad türün adıdır (Revize V2), kayıt adı panelde yazılmaz. Sağ panel satırı ve
+ * arşivlileri de tutar). Ad katalog kaydının etiketidir (AN6/26; tür adı ikinci satırda, `layerFabricLines`). Sağ panel satırı ve
  * perde hızlı menüsü (Teslim J7) AYNI modeli okur.
  */
 export function pricingRowModel(
@@ -12,10 +12,13 @@ export function pricingRowModel(
   fabrics: readonly Fabric[],
   pleatTypes: readonly PleatType[],
   variants: readonly ProductVariant[] = []
-): { fabricName: string | null; amountLine: string } {
+): { fabricName: string | null; amountLine: string; amountLineWithAddons: string } {
   const pleat = pleatTypes.find((candidate) => candidate.id === layer.pricing.pleatTypeId);
+  const amountLine = pricingAmountLine(layer.pricing, layerQuantityUnit(layer), pleat?.name ?? null);
   return {
     fabricName: layerFabricLines(layer.pricing, fabrics, variants).name,
-    amountLine: pricingAmountLine(layer.pricing, layerQuantityUnit(layer), pleat?.name ?? null),
+    amountLine,
+    // Hızlı menünün "Fiyat Gir" kartı: ek kalemler dahil toplam da görünür (AN6/28).
+    amountLineWithAddons: withAddonsTotalText(amountLine, layer),
   };
 }

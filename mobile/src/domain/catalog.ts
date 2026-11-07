@@ -369,9 +369,9 @@ export function activeVariantsOf(variants: readonly ProductVariant[], productTyp
 }
 
 /**
- * Satırın kumaş sütunu metinleri (Revize V2): tür seçiliyse ana metin türün adı ("Ahşap 25 mm"), altındaki
- * ikinci satır varsa kayıt adı; tür yoksa ana metin kayıt adı, ikinci satır yok. Arşivli tür ve kayıt da bulunur
- * (F7). İkisi de yoksa ana metin `null`.
+ * Satırın kumaş sütunu metinleri (Revize V2, AN6/26): ana metin HER ZAMAN katalog kaydının etiketi (pizza modelinde ürünün
+ * kimliği kayıttır; kayıt yoksa `null`), tür seçiliyse ikinci satır türün adı, yoksa `null`. Arşivli tür ve kayıt da
+ * bulunur (F7). Özet, hızlı menü, teklif ve föy aynı fonksiyondan okur.
  */
 export function layerFabricLines(
   pricing: { fabricId: string | null; variantId: string | null },
@@ -381,8 +381,15 @@ export function layerFabricLines(
   const fabric = fabrics.find((candidate) => candidate.id === pricing.fabricId);
   const variant = pricing.variantId === null ? undefined : variants.find((candidate) => candidate.id === pricing.variantId);
   const fabricText = fabric === undefined ? null : fabricLabel(fabric);
-  if (variant === undefined) return { name: fabricText, sub: null };
-  return { name: variant.name, sub: fabricText };
+  return { name: fabricText, sub: variant === undefined ? null : variant.name };
+}
+
+/** TL alanı ayrıştırılamayınca gösterilen tek hata metni (`parseMoney`den geçen bütün alanlar, AN6/30a). */
+export const MONEY_PARSE_ERROR = 'Geçersiz tutar. Ondalık için virgül kullanın (12,5).';
+
+/** Para alanı metni dolu ama `parseMoney` ayrıştıramıyorsa `MONEY_PARSE_ERROR`, değilse `null` (boş alan hata değildir). */
+export function moneyTextError(text: string): string | null {
+  return text.trim() === '' || parseMoney(text) !== null ? null : MONEY_PARSE_ERROR;
 }
 
 export type ProductVariantValidation = { ok: true; name: string; unit: FabricUnit; unitPrice: number | null } | { ok: false; error: string };
@@ -407,7 +414,7 @@ export function validateProductVariant(
   let unitPrice: number | null = null;
   if (priceText.trim() !== '') {
     unitPrice = parseMoney(priceText);
-    if (unitPrice === null || unitPrice < 0) return { ok: false, error: 'Fiyat geçerli bir sayı olmalı.' };
+    if (unitPrice === null || unitPrice < 0) return { ok: false, error: MONEY_PARSE_ERROR };
   }
 
   const key = foldTr(trimmed);

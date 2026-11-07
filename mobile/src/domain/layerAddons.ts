@@ -158,7 +158,7 @@ export function variantAddonOf(layer: ProductLayer): LayerAddon | undefined {
 }
 
 /**
- * Türün farkını kalem alanlarına çevirir: ad tür adı (plise: etiket), birim ve tutar türden KOPYALANIR, miktar katmanın
+ * Türün farkını kalem alanlarına çevirir: ad "<tür adı> farkı" (plise: etiket; AN6/27), birim ve tutar türden KOPYALANIR, miktar katmanın
  * miktar birimi türün birimine eşitse katmanın miktarı, tür `adet` ise 1, başka durumda `null` (usta girer). Tutarı boş
  * ya da `0` olan tür ücretsizdir: `null`. Plisede satırı olmayan tür de ücretsizdir.
  */
@@ -180,7 +180,7 @@ export function variantAddonFor(
   }
   if (variant === undefined || name === '' || !isPaidVariant(variant)) return null;
   const quantity = variant.unit === layerQuantityUnit(layer) ? layer.pricing.quantity : variant.unit === 'adet' ? 1 : null;
-  return { name, unit: variant.unit, quantity, unitPrice: variant.unitPrice };
+  return { name: `${name} farkı`, unit: variant.unit, quantity, unitPrice: variant.unitPrice };
 }
 
 /**
