@@ -3,8 +3,21 @@ import { Pressable } from 'react-native';
 import { AppText } from '../../../components/ui/AppText';
 import { TOUCH } from '../../../theme/layout';
 
-/** Ürün Ekle penceresinin büyük seçim düğmesi (ürün türleri, fon tarafı, bileşen adımları). */
-export function ChoiceButton({ label, disabled, onPress }: { label: string; disabled: boolean; onPress: () => void }) {
+/**
+ * Ürün Ekle penceresinin büyük seçim düğmesi (ürün türleri, fon tarafı, bileşen adımları). `hint` yalnız pasifken
+ * etiketin altında görünür: düğmenin neden kapalı olduğu.
+ */
+export function ChoiceButton({
+  label,
+  disabled,
+  onPress,
+  hint,
+}: {
+  label: string;
+  disabled: boolean;
+  onPress: () => void;
+  hint?: string | null;
+}) {
   return (
     <Pressable
       onPress={onPress}
@@ -23,6 +36,11 @@ export function ChoiceButton({ label, disabled, onPress }: { label: string; disa
       >
         {label}
       </AppText>
+      {disabled && hint != null && (
+        <AppText variant="subtitle" className="text-center text-[12.5px] text-text-label" numberOfLines={1}>
+          {hint}
+        </AppText>
+      )}
     </Pressable>
   );
 }

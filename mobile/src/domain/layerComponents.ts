@@ -87,6 +87,43 @@ export function componentTargets(layers: readonly ProductLayer[], component: Lay
   return layers.filter((layer) => canTake(layer, component));
 }
 
+/** Katman bu bileşeni türü gereği taşıyabilir mi (zaten sahip olup olmadığına bakmadan). `canTake` = bu + henüz yok. */
+function canHost(layer: ProductLayer, component: LayerComponent): boolean {
+  switch (component) {
+    case 'gather':
+      return layer.type === 'tul' || layer.type === 'fon';
+    case 'motor':
+    case 'reducer':
+      if (layer.type === 'tul_stor' && layer.pairPart === 'stor') return false;
+      return driveChoices(layer).includes(component);
+    case 'ribbon':
+    case 'zigil':
+      return layer.type === 'jaluzi';
+    case 'jumbo':
+      return layer.type === 'stor' || layer.type === 'zebra';
+  }
+}
+
+/** Pencerede hedef perde hiç yokken gri düğmenin altındaki kısa neden. */
+const NO_HOST_HINTS: Record<LayerComponent, string> = {
+  gather: 'Tül ya da fon yok',
+  motor: 'Uygun mekanik yok',
+  reducer: 'Jaluzi yok',
+  ribbon: 'Jaluzi yok',
+  jumbo: 'Stor ya da zebra yok',
+  zigil: 'Jaluzi yok',
+};
+
+/**
+ * Bileşen neden eklenemiyor: eklenebiliyorsa `null`. Pencerede taşıyabilecek perde yoksa hangi perde gerektiği,
+ * varsa ama hepsinde zaten ekliyse "Hepsinde ekli". Ürün Ekle'deki gri düğme bunu yazar, perdeci "neden basamıyorum"
+ * diye kalmasın.
+ */
+export function componentUnavailableHint(layers: readonly ProductLayer[], component: LayerComponent): string | null {
+  if (componentTargets(layers, component).length > 0) return null;
+  return layers.some((layer) => canHost(layer, component)) ? 'Hepsinde ekli' : NO_HOST_HINTS[component];
+}
+
 export function componentDetailKind(component: LayerComponent, layer: ProductLayer): ComponentDetailKind {
   switch (component) {
     case 'gather':

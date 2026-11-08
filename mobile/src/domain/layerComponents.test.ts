@@ -1,4 +1,4 @@
-import { applyLayerComponent, componentDetailKind, componentTargets, componentUsesCatalog, LAYER_COMPONENTS, type LayerComponent } from './layerComponents';
+import { applyLayerComponent, componentDetailKind, componentTargets, componentUnavailableHint, componentUsesCatalog, LAYER_COMPONENTS, type LayerComponent } from './layerComponents';
 import { createFon, createGuneslik, createMechanical, createMechanicalPair, createRustik, createTul, createWallpaper } from './product';
 import type { FonLayer, JaluziLayer, ProductLayer, StorLayer, TulLayer } from './types';
 
@@ -52,6 +52,41 @@ describe('componentTargets', () => {
     expect(componentTargets(set, 'gather')).toEqual([]);
     expect(componentTargets(set, 'motor')).toEqual([]);
     expect(componentTargets(set, 'jumbo')).toEqual([]);
+  });
+});
+
+describe('componentUnavailableHint', () => {
+  it('eklenebiliyorsa null', () => {
+    const layers = [createTul(), createMechanical('jaluzi'), createMechanical('stor')];
+    for (const { component } of LAYER_COMPONENTS) expect(componentUnavailableHint(layers, component)).toBeNull();
+  });
+
+  it('hedef perde yoksa hangi perde gerektiğini söyler', () => {
+    const layers: ProductLayer[] = [createMechanical('plise'), createGuneslik()];
+    expect(componentUnavailableHint(layers, 'gather')).toBe('Tül ya da fon yok');
+    expect(componentUnavailableHint(layers, 'motor')).toBe('Uygun mekanik yok');
+    expect(componentUnavailableHint(layers, 'reducer')).toBe('Jaluzi yok');
+    expect(componentUnavailableHint(layers, 'ribbon')).toBe('Jaluzi yok');
+    expect(componentUnavailableHint(layers, 'zigil')).toBe('Jaluzi yok');
+    expect(componentUnavailableHint(layers, 'jumbo')).toBe('Stor ya da zebra yok');
+  });
+
+  it('stor varken redüktör: stor redüktör almaz, jaluzi gerekir', () => {
+    expect(componentUnavailableHint([createMechanical('stor')], 'reducer')).toBe('Jaluzi yok');
+  });
+
+  it('tül stor yalnız stor bölmesiyle motor hedefi sayılmaz', () => {
+    const [, storPart] = createMechanicalPair('tul_stor', null);
+    expect(componentUnavailableHint([storPart], 'motor')).toBe('Uygun mekanik yok');
+  });
+
+  it('uygun perdelerin hepsinde zaten varsa "Hepsinde ekli"', () => {
+    const tul = createTul();
+    const readyTul = { ...tul, options: { gather: 'left' as const } } as TulLayer;
+    const stor = createMechanical('stor');
+    const jumboStor = { ...stor, options: { ...(stor as StorLayer).options, jumboFrame: true } } as StorLayer;
+    expect(componentUnavailableHint([readyTul], 'gather')).toBe('Hepsinde ekli');
+    expect(componentUnavailableHint([jumboStor], 'jumbo')).toBe('Hepsinde ekli');
   });
 });
 

@@ -4,7 +4,7 @@ import { Modal, Pressable, ScrollView, useWindowDimensions, View } from 'react-n
 import { AppText } from '../../../components/ui/AppText';
 import { MaterialIcons } from '../../../components/ui/Icon';
 import {
-  componentTargets,
+  componentUnavailableHint,
   LAYER_COMPONENTS,
   layerComponentLabel,
   type ComponentDetail,
@@ -142,7 +142,7 @@ export function ProductPicker({
       <View className="flex-1 items-center justify-center bg-black/40">
         <View className="overflow-hidden rounded-[18px] bg-surface-raised" style={{ width: pickerWidth, maxHeight: '90%' }}>
           <View className="flex-row items-center justify-between border-b border-line bg-white p-5">
-            <AppText variant="title">{choosingFonSide
+            <AppText variant="title" className="font-sans-bold text-[22px]">{choosingFonSide
                 ? 'Fon · Taraf'
                 : choosingRustik
                   ? 'Rustik · Perdeler'
@@ -237,14 +237,18 @@ export function ProductPicker({
                     Bileşen
                   </AppText>
                   <View className="flex-row flex-wrap gap-3">
-                    {LAYER_COMPONENTS.map((entry) => (
-                      <ChoiceButton
-                        key={entry.component}
-                        label={entry.label}
-                        disabled={componentTargets(win.productLayers, entry.component).length === 0}
-                        onPress={() => setComponent(entry.component)}
-                      />
-                    ))}
+                    {LAYER_COMPONENTS.map((entry) => {
+                      const hint = componentUnavailableHint(win.productLayers, entry.component);
+                      return (
+                        <ChoiceButton
+                          key={entry.component}
+                          label={entry.label}
+                          disabled={hint !== null}
+                          hint={hint}
+                          onPress={() => setComponent(entry.component)}
+                        />
+                      );
+                    })}
                   </View>
                 </View>
               </>
