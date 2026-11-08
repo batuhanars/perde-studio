@@ -15,10 +15,20 @@ interface RuleFieldProps {
   unitSuffix: string;
   value: number | null;
   onOpen: (rect: Rect) => void;
+  /** En az bu kadar ondalık gösterilir (yuvarlama adımı: 0,1 → "0,10"); fazlası kırpılmaz. */
+  minDecimals?: number;
+}
+
+/** Değeri virgüllü yazar, en az `minDecimals` ondalıkla; daha uzun ondalık olduğu gibi kalır. */
+function formatRuleValue(value: number, minDecimals: number): string {
+  const text = formatMeasurement(value);
+  const [whole, fraction = ''] = text.split(',');
+  if (fraction.length >= minDecimals) return text;
+  return `${whole},${fraction.padEnd(minDecimals, '0')}`;
 }
 
 /** Tek kural alanı: boşken "—" (kural yok), doluyken değer ve birim. Dokununca tuş takımı açılır. */
-export function RuleField({ label, unitSuffix, value, onOpen }: RuleFieldProps) {
+export function RuleField({ label, unitSuffix, value, onOpen, minDecimals = 0 }: RuleFieldProps) {
   const fieldRef = useRef<View>(null);
   return (
     <View className="gap-1.5">
@@ -33,7 +43,7 @@ export function RuleField({ label, unitSuffix, value, onOpen }: RuleFieldProps) 
         style={{ height: TOUCH.fieldHeight }}
       >
         <AppText variant="measurement" className="font-num-semibold text-[22px]">
-          {value === null ? '—' : formatMeasurement(value)}
+          {value === null ? '—' : formatRuleValue(value, minDecimals)}
         </AppText>
         <AppText variant="body" className="font-sans-semibold text-[15px] text-text-muted">
           {unitSuffix}
@@ -81,7 +91,13 @@ export function QuantityRulesCard() {
         value={minMechanical}
         onOpen={(rect) => setKeypad({ key: 'minMechanical', rect })}
       />
-      <RuleField label="Yuvarlama adımı" unitSuffix="mt / m²" value={roundStep} onOpen={(rect) => setKeypad({ key: 'roundStep', rect })} />
+      <RuleField
+        label="Yuvarlama adımı"
+        unitSuffix="mt / m²"
+        value={roundStep}
+        minDecimals={2}
+        onOpen={(rect) => setKeypad({ key: 'roundStep', rect })}
+      />
 
       <AppText variant="subtitle" className="text-[13.5px]">
         Boş bırakılan kural uygulanmaz. Yuvarlama önerilen miktarı adımın katına yukarı yuvarlar (adım 0,10 ise 1,21 → 1,30), sonra
