@@ -12,7 +12,7 @@ import {
   FON_TIED_WAIST_RATIO,
   fonLabelSpan,
   fonOutline,
-  fonPanelWidthRatio,
+  FON_WIDTH_RATIO,
   GATHER_HEIGHT_RATIO,
   fonSpanAtY,
   TUL_TIED_BOTTOM_RATIO,
@@ -65,20 +65,28 @@ function mechanical(id: string, type: MechanicalLayer['type'], segmentId: string
   return { ...createMechanical(type, segmentId), id };
 }
 
-describe('fonPanelWidthRatio (§3g)', () => {
-  it('fon genişliği / toplam', () => {
-    expect(fonPanelWidthRatio(60, 240)).toBeCloseTo(0.25);
-    expect(fonPanelWidthRatio(96, 240)).toBeCloseTo(0.4);
+describe('fon sabit model (Revize AP)', () => {
+  const widthOf = (fonWidth: FonLayer['width'], total: number | null) => {
+    const placements = productLayerPlacements([fon('f', 'left', fonWidth)], SEGMENTS, RANGES, BODY, total);
+    return placements.find((placement) => placement.type === 'fon')!.width;
+  };
+
+  it('genişlik gövdenin yüzde 25 kadarıdır', () => {
+    expect(FON_WIDTH_RATIO).toBe(0.25);
+    expect(widthOf(80, 245)).toBeCloseTo(400 * 0.25);
   });
 
-  it('0,5 ile sınırlı — iki fon üst üste binmesin', () => {
-    expect(fonPanelWidthRatio(200, 240)).toBe(0.5);
+  it('aynı fon genişliği iki farklı pencere toplamında aynı panel genişliğini verir', () => {
+    expect(widthOf(80, 245)).toBe(widthOf(80, 427));
   });
 
-  it('fon genişliği ya da toplam bilinmiyorsa 0,25', () => {
-    expect(fonPanelWidthRatio(null, 240)).toBe(0.25);
-    expect(fonPanelWidthRatio(60, null)).toBe(0.25);
-    expect(fonPanelWidthRatio(60, 0)).toBe(0.25);
+  it('ölçüsüz, 60 ve 300 cm fon aynı genişliği verir; toplam bilinmese de değişmez', () => {
+    const expected = 400 * FON_WIDTH_RATIO;
+    expect(widthOf(null, 240)).toBeCloseTo(expected);
+    expect(widthOf(60, 240)).toBeCloseTo(expected);
+    expect(widthOf(300, 240)).toBeCloseTo(expected);
+    expect(widthOf(60, null)).toBeCloseTo(expected);
+    expect(widthOf(60, 0)).toBeCloseTo(expected);
   });
 });
 
@@ -139,12 +147,12 @@ describe('productLayerPlacements', () => {
       240
     );
 
-    expect(left).toMatchObject({ x: 0, width: 100, height: 200 }); // 60/240 = 0,25 × 400
+    expect(left).toMatchObject({ x: 0, width: 100, height: 200 }); // sabit 0,25 × 400
     expect(right.x + right.width).toBe(400);
-    expect(right.width).toBeCloseTo(160); // 96/240 = 0,4 × 400
+    expect(right.width).toBeCloseTo(100); // 96 cm girilse de sabit: 0,25 × 400 (Revize AP)
   });
 
-  it('bilinmeyen fon genişliği 0,25', () => {
+  it('bilinmeyen fon genişliği de 0,25 (sabit model)', () => {
     const [panel] = productLayerPlacements([fon('f', 'left')], SEGMENTS, RANGES, BODY, null);
 
     expect(panel.width).toBe(100);

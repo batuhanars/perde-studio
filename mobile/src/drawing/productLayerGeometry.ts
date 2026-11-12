@@ -114,21 +114,12 @@ function optionsOf(layer: ProductLayer): { options: ProductOptions } | Record<st
 export const RUSTIK_ROW_GAP_DIAMETERS = 2;
 
 /**
- * Fon panelinin gövde genişliğine oranı (Ölçü Modeli v2 §3g):
- * - fon genişliği ve pencere toplamı biliniyorsa `fon.width / total`,
- *   **0,5 ile sınırlı** (iki fon üst üste binmesin);
- * - bilinmiyorsa `FON_UNKNOWN_WIDTH_RATIO` (PM değeri, tasarımda
- *   karşılığı yok).
+ * Fon sabit model (Revize AP): fon panelinin genişliği ölçüden bağımsız, gövde genişliğinin %25'i; girilen
+ * fon ölçüsü yalnız etikette yazar, çizimi büyütüp küçültmez (aynı sayı her pencerede aynı görünür).
  */
-export const FON_UNKNOWN_WIDTH_RATIO = 0.25;
-export const FON_MAX_WIDTH_RATIO = 0.5;
+export const FON_WIDTH_RATIO = 0.25;
 /** Aynı yerdeki (aynı taraf, aynı duvar) fonlarda k. fon içe doğru `k × bu` dp kaydırılır (Teslim Revize M6/5). */
 export const FON_STACK_OFFSET_DP = 10;
-
-export function fonPanelWidthRatio(fonWidth: Measurement, total: Measurement): number {
-  if (fonWidth === null || total === null || total <= 0) return FON_UNKNOWN_WIDTH_RATIO;
-  return Math.min(fonWidth / total, FON_MAX_WIDTH_RATIO);
-}
 
 /**
  * Toplama (bağ) hizası: fon yüksekliğinin bu oranında (Revize AA). Bağlı fonda iç kenarın en dar noktası ve
@@ -732,7 +723,7 @@ function mechanicalSlice(
  * (yalnız köşe noktaları; alttan üste); çipler ve not işaretleri bunların üstünde ayrıca çizilir.
  *
  * - Tül: gövdenin tam genişliği (duvar dahil, tül duvara taşabilir), tam yükseklik.
- * - Fon: tam yükseklik, `fonPanelWidthRatio` × gövde genişliği; sol fon sol
+ * - Fon: tam yükseklik, `FON_WIDTH_RATIO` × gövde genişliği (sabit model, Revize AP: ölçü yalnız etikette); sol fon sol
  *   kenara, sağ fon sağ kenara yaslı. Oran gövdenin dp genişliğine uygulanır
  *   (parça çizimi orantısız olsa bile).
  * - Mekanikler (§3g-5, §3j/5): tür başına bir satır (`mechanicalRows`); her
@@ -883,7 +874,7 @@ export function productLayerPlacements(
         height: bodyHeight,
       });
     } else if (layer.type === 'fon') {
-      const width = bodyWidth * fonPanelWidthRatio(effectiveFonWidth(layer, layers), total);
+      const width = bodyWidth * FON_WIDTH_RATIO;
       // Kök (M6/4): duvara yaslı fonda o duvar parçasının ÇİZİLEN orta x'i, yoksa gövde kenarı. Aynı yerdeki
       // k. fon içe doğru `k × 10 dp` kayar (sıra `productLayers` sırası). Gövdeyi aşan kısım çizicide kırpılır.
       const wallIndex = layer.segmentId === null ? -1 : segments.findIndex((segment) => segment.id === layer.segmentId);

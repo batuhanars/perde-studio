@@ -2481,4 +2481,4 @@ Contract: `contracts/archive/TESLIM_REVIZE_AO_CONTRACT.md`. Migration yok. Paket
 
 Contract: `contracts/TESLIM_REVIZE_AP_CONTRACT.md`. Migration yok. Paket yok. tsc temiz · jest geçiyor. Dev push etmez, emülatöre dokunmaz.
 
-- [ ] AP1 fon sabit model: genişlik her zaman gövdenin %25'i (`FON_WIDTH_RATIO`), ölçü yalnız etikette; tuval + PDF aynı + testler, commit
+- [x] AP1 fon sabit model: genişlik her zaman gövdenin %25'i (`FON_WIDTH_RATIO`), ölçü yalnız etikette; tuval + PDF aynı + testler, commit
