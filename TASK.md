@@ -2476,3 +2476,9 @@ Contract: `contracts/archive/TESLIM_REVIZE_AO_CONTRACT.md`. Migration yok. Paket
 - [x] AO3 Sipariş Özeti: ek kalemler perde altında "+", alt toplam, işaretli Tutar Özeti + testler, commit
 - [x] AO4 teklif + föy PDF: aynı gruplama, föyde fark yok, eski imzalı görüntü bozulmaz + testler, commit
 - [x] PM: denetim + release APK emülatörde §7 (2026-11-07, 1.0.12 üstüne; eski imzalı sözleşme ve eski sipariş tutar sırası yalnız testte; kozmetik açıklar: hesap kartı tutar hizası, + Ek Kalem kaydırmada, boş iskonto/kaporada − işareti)
+
+# Teslim Revize AP — 2026-11-12
+
+Contract: `contracts/TESLIM_REVIZE_AP_CONTRACT.md`. Migration yok. Paket yok. tsc temiz · jest geçiyor. Dev push etmez, emülatöre dokunmaz.
+
+- [ ] AP1 fon sabit model: genişlik her zaman gövdenin %25'i (`FON_WIDTH_RATIO`), ölçü yalnız etikette; tuval + PDF aynı + testler, commit
