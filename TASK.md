@@ -2482,3 +2482,10 @@ Contract: `contracts/archive/TESLIM_REVIZE_AO_CONTRACT.md`. Migration yok. Paket
 Contract: `contracts/TESLIM_REVIZE_AP_CONTRACT.md`. Migration yok. Paket yok. tsc temiz · jest geçiyor. Dev push etmez, emülatöre dokunmaz.
 
 - [x] AP1 fon sabit model: genişlik her zaman gövdenin %25'i (`FON_WIDTH_RATIO`), ölçü yalnız etikette; tuval + PDF aynı + testler, commit
+
+# Teslim Revize AQ — 2026-11-13
+
+Contract: `contracts/TESLIM_REVIZE_AQ_CONTRACT.md`. Migration yok. Paket yok. tsc temiz · jest geçiyor. Dev push etmez, emülatöre dokunmaz.
+
+- [ ] AQ1 perde rengi: tül, güneşlik, stor, dikey stor, zebra, tül stor, jaluzi, plise seçeneklerinde Renk (fondaki gibi); tuval + PDF dolgusu, metinde yok + testler, commit
+- [ ] PM: denetim + release APK emülatörde §3
