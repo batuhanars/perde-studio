@@ -48,7 +48,7 @@ const shop: ShopSettings = { fabricAllowanceCm: 20, shopName: 'Yıldırım Perde
 
 const tul = (id: string, quantity: number | null, unitPrice: number | null): ProductLayer => ({
   id,
-  type: 'tul', included: true, supplyStatus: 'not_ordered' as const, addons: [], options: { gather: null },
+  type: 'tul', included: true, supplyStatus: 'not_ordered' as const, addons: [], options: { color: null, gather: null },
   width: null,
   height: null,
   pricing: pricing(quantity, unitPrice, { fabricId: 'f1', variantId: null, pleatTypeId: 'p1' }),
@@ -65,7 +65,7 @@ const fon = (id: string, hasRustik: boolean, width: number | null): ProductLayer
 });
 const stor = (id: string, segmentId: string | null): ProductLayer => ({
   id,
-  type: 'stor', included: true, supplyStatus: 'not_ordered' as const, addons: [], pairId: null, pairPart: null, options: { drive: { kind: null, power: null, side: null }, jumboFrame: null, slatCount: 0, laser: false }, chainSide: null,
+  type: 'stor', included: true, supplyStatus: 'not_ordered' as const, addons: [], pairId: null, pairPart: null, options: { color: null, drive: { kind: null, power: null, side: null }, jumboFrame: null, slatCount: 0, laser: false }, chainSide: null,
   width: 100,
   height: 150,
   pricing: pricing(1.5, 1000),
@@ -283,7 +283,30 @@ describe('buildOrderDocument', () => {
   it('çizim modeli seçenekleri taşır (çıta, renk, süs çizimi için)', () => {
     const quote = buildOrderDocument(build(), 'quote');
     const layers = quote.rooms[0].windows[1].sketch.layers;
-    expect(layers[0].options).toEqual({ drive: { kind: null, power: null, side: null }, jumboFrame: null, slatCount: 0, laser: false });
+    expect(layers[0].options).toEqual({ color: null, drive: { kind: null, power: null, side: null }, jumboFrame: null, slatCount: 0, laser: false });
+  });
+});
+
+describe('perde rengi (Teslim Revize AQ)', () => {
+  it('çizim modeli rengi taşır, belge satırları ve özet metinlerinde renk yok', () => {
+    const input = build();
+    const colored = input.order.rooms.map((room) => ({
+      ...room,
+      windows: room.windows.map((window) => ({
+        ...window,
+        productLayers: window.productLayers.map((layer) =>
+          layer.type === 'stor' || layer.type === 'tul' ? ({ ...layer, options: { ...layer.options, color: '#6D1F2F' } } as ProductLayer) : layer
+        ),
+      })),
+    }));
+    for (const kind of ['quote', 'production'] as const) {
+      const doc = buildOrderDocument({ ...input, order: { ...input.order, rooms: colored } }, kind);
+      const sketches = doc.rooms.flatMap((room) => room.windows.map((window) => window.sketch));
+      expect(sketches.flatMap((sketch) => sketch.layers).some((layer) => (layer.options as { color?: string } | undefined)?.color === '#6D1F2F')).toBe(true);
+      const text = JSON.stringify(doc.rooms.flatMap((room) => room.windows.flatMap((window) => window.lines)));
+      expect(text).not.toContain('#6D1F2F');
+      expect(text.toLowerCase()).not.toContain('6d1f2f');
+    }
   });
 });
 

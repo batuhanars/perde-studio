@@ -171,7 +171,7 @@ describe('tül kanatları, çizim sırası (Teslim C4)', () => {
   type PL = import('../domain/types').ProductLayer;
   const body = { left: 0, top: 0, right: 400, bottom: 300 };
   const guneslik = (id: string) =>
-    ({ id, type: 'guneslik', included: true, supplyStatus: 'not_ordered' as const, addons: [], pricing: emptyPricing(), width: null, height: null, note: null }) as PL;
+    ({ id, type: 'guneslik', included: true, supplyStatus: 'not_ordered' as const, addons: [], options: { color: null }, pricing: emptyPricing(), width: null, height: null, note: null }) as PL;
   const tul = (id: string) => ({ ...createTul(), id });
   const place = (layers: PL[]) => productLayerPlacements(layers, [], [], body, 400);
 
@@ -208,8 +208,8 @@ describe('tül kanatları, çizim sırası (Teslim C4)', () => {
 
   it('toplamalı kanatta ayraç çizilmez (Revize AC)', () => {
     const [, b] = place([tul('t1'), tul('t2')]);
-    expect(wingDivider({ ...b, options: { gather: 'left' } })).toBeNull();
-    expect(wingDivider({ ...b, options: { gather: null } })).toEqual({ x: 200, y1: 0, y2: 300 });
+    expect(wingDivider({ ...b, options: { color: null, gather: 'left' } })).toBeNull();
+    expect(wingDivider({ ...b, options: { color: null, gather: null } })).toEqual({ x: 200, y1: 0, y2: 300 });
   });
 
   it('güneşlik tülden ÖNCE; tek tül tam genişlik', () => {
@@ -242,12 +242,12 @@ describe('tulGatherParts (Revize AC)', () => {
   const rect = { x: 0, y: 0, width: 320, height: 200 };
 
   it('parça başına kıvrım: üst genişlik / 16, en az 3; çizgiler panelin içinde', () => {
-    const [part] = tulGatherParts({ ...rect, options: { gather: 'left' } });
+    const [part] = tulGatherParts({ ...rect, options: { color: null, gather: 'left' } });
     expect(part.folds).toHaveLength(Math.floor(320 / TUL_LINE_SPACING_DP));
-    const both = tulGatherParts({ ...rect, options: { gather: 'both' } });
+    const both = tulGatherParts({ ...rect, options: { color: null, gather: 'both' } });
     expect(both).toHaveLength(2);
     expect(both.every((p) => p.folds.length === Math.floor(160 / TUL_LINE_SPACING_DP))).toBe(true);
-    expect(tulGatherParts({ ...rect, width: 20, options: { gather: 'left' } })[0].folds).toHaveLength(3);
+    expect(tulGatherParts({ ...rect, width: 20, options: { color: null, gather: 'left' } })[0].folds).toHaveLength(3);
     for (const fold of part.folds) {
       for (const curve of fold) {
         for (const p of [curve.from, curve.control, curve.to]) {
@@ -259,6 +259,6 @@ describe('tulGatherParts (Revize AC)', () => {
   });
 
   it('toplama yoksa boş', () => {
-    expect(tulGatherParts({ ...rect, options: { gather: null } })).toEqual([]);
+    expect(tulGatherParts({ ...rect, options: { color: null, gather: null } })).toEqual([]);
   });
 });

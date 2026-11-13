@@ -23,7 +23,8 @@ import {
   type PlisePane,
   type TulGather,
 } from '../../../domain/productOptions';
-import type { CurtainSide, DikeyStorLayer, FonLayer, JaluziLayer, PliseLayer, ProductLayer, StorLayer, TulLayer, TulStorLayer, Window, ZebraLayer } from '../../../domain/types';
+import { productTypeLabel } from '../../../domain/productTypes';
+import type { CurtainSide, DikeyStorLayer, FonLayer, GuneslikLayer, JaluziLayer, PliseLayer, ProductLayer, StorLayer, TulLayer, TulStorLayer, Window, ZebraLayer } from '../../../domain/types';
 import { normalizeOptionalText } from '../../../lib/text';
 import { useMeasurementStore } from '../../../store/measurementStore';
 import { TOUCH } from '../../../theme/layout';
@@ -67,6 +68,8 @@ export function ProductOptionsContent({ win, layer }: ProductOptionsContentProps
       return <PliseRows win={win} layer={layer} patch={patch} />;
     case 'tul':
       return <TulRows layer={layer} patch={patch} />;
+    case 'guneslik':
+      return <GuneslikRows layer={layer} patch={patch} />;
     case 'fon':
       return <FonRows layer={layer} patch={patch} />;
     default:
@@ -92,6 +95,7 @@ function JaluziRows({ layer, patch, onChainSide }: { layer: JaluziLayer; patch: 
   const { ribbon, ribbonColor, zigil } = layer.options;
   return (
     <View className="gap-4">
+      <LayerColorRow layer={layer} patch={patch} />
       <DriveRows layer={layer} patch={patch} onChainSide={onChainSide} />
       <SwitchRow label="Kurdele" on={ribbon} onToggle={() => patch({ ribbon: !ribbon })} />
       {ribbon && <ColorPickRow title="Kurdele Rengi" value={ribbonColor} onChange={(hex) => patch({ ribbonColor: hex })} />}
@@ -104,6 +108,7 @@ function StorRows({ layer, patch, onChainSide }: { layer: StorLayer; patch: Patc
   const { slatCount, laser, jumboFrame } = layer.options;
   return (
     <View className="gap-4">
+      <LayerColorRow layer={layer} patch={patch} />
       <DriveRows layer={layer} patch={patch} onChainSide={onChainSide} />
       <JumboFrameSection value={jumboFrame} patch={patch} />
       <View className="gap-1.5">
@@ -126,6 +131,7 @@ function StorRows({ layer, patch, onChainSide }: { layer: StorLayer; patch: Patc
 function ZebraRows({ layer, patch, onChainSide }: { layer: ZebraLayer; patch: Patcher; onChainSide: ChainSetter }) {
   return (
     <View className="gap-4">
+      <LayerColorRow layer={layer} patch={patch} />
       <DriveRows layer={layer} patch={patch} onChainSide={onChainSide} />
       <JumboFrameSection value={layer.options.jumboFrame} patch={patch} />
     </View>
@@ -140,6 +146,7 @@ function DikeyStorRows({ layer, patch, onChainSide }: { layer: DikeyStorLayer; p
   const { opening, laser } = layer.options;
   return (
     <View className="gap-4">
+      <LayerColorRow layer={layer} patch={patch} />
       <ChipSection
         title="Açılma"
         choices={(['left', 'right', 'center'] as const).map((value) => ({ value, label: OPTION_LABELS.opening[value] }))}
@@ -199,6 +206,7 @@ function DriveRows({ layer, patch, onChainSide }: { layer: JaluziLayer | StorLay
 function TulStorRows({ layer, patch, onChainSide }: { layer: TulStorLayer; patch: Patcher; onChainSide: ChainSetter }) {
   return (
     <View className="gap-4">
+      <LayerColorRow layer={layer} patch={patch} />
       <DriveRows layer={layer} patch={patch} onChainSide={onChainSide} />
     </View>
   );
@@ -242,9 +250,10 @@ function PliseRows({ win, layer, patch }: { win: Window; layer: PliseLayer; patc
 
   return (
     <View className="gap-4">
+      <LayerColorRow layer={layer} patch={patch} />
       {layer.pairPart !== null && (
         <AppText variant="subtitle" className="text-[13px] text-text-muted">
-          {`${PAIR_PART_LABELS[layer.pairPart]} bölme · tür ve kasa rengi iki bölmede ortaktır`}
+          {`${PAIR_PART_LABELS[layer.pairPart]} bölme · tür, renk ve kasa rengi iki bölmede ortaktır`}
         </AppText>
       )}
       {kind !== 'double' && (
@@ -285,20 +294,32 @@ function PliseRows({ win, layer, patch }: { win: Window; layer: PliseLayer; patc
 
 function TulRows({ layer, patch }: { layer: TulLayer; patch: Patcher }) {
   return (
-    <ChipSection
-      title="Toplama"
-      choices={(['left', 'right', 'both'] as const).map((value) => ({ value, label: OPTION_LABELS.gather[value] }))}
-      selected={layer.options.gather}
-      onSelect={(value: TulGather | null) => patch({ gather: value })}
-    />
+    <View className="gap-4">
+      <LayerColorRow layer={layer} patch={patch} />
+      <ChipSection
+        title="Toplama"
+        choices={(['left', 'right', 'both'] as const).map((value) => ({ value, label: OPTION_LABELS.gather[value] }))}
+        selected={layer.options.gather}
+        onSelect={(value: TulGather | null) => patch({ gather: value })}
+      />
+    </View>
+  );
+}
+
+/** Güneşlik (Revize AQ): tek seçenek perde rengi. */
+function GuneslikRows({ layer, patch }: { layer: GuneslikLayer; patch: Patcher }) {
+  return (
+    <View className="gap-4">
+      <LayerColorRow layer={layer} patch={patch} />
+    </View>
   );
 }
 
 function FonRows({ layer, patch }: { layer: FonLayer; patch: Patcher }) {
-  const { color, gather, border, fringe, pompom } = layer.options;
+  const { gather, border, fringe, pompom } = layer.options;
   return (
     <View className="gap-4">
-      <ColorPickRow title="Renk" dialogTitle="Fon Rengi" value={color} onChange={(hex) => patch({ color: hex })} />
+      <LayerColorRow layer={layer} patch={patch} />
       <SwitchRow label="Toplama" on={gather} onToggle={() => patch({ gather: !gather })} />
       <TrimSideRow label="Bordür" value={border} onChange={(side) => patch({ border: side })} />
       <TrimSideRow label="Saçak" value={fringe} onChange={(side) => patch({ fringe: side })} />
@@ -343,6 +364,11 @@ function TrimSideRow({ label, value, onChange }: { label: string; value: Curtain
 
 // ---------------------------------------------------------------------------
 // Ortak parçalar
+
+/** Perde rengi satırı (fon Teslim Revize AI, diğer perdeler AQ): her tipin seçenek bloğunun en üstü; pencere başlığı "<Ad> Rengi". */
+function LayerColorRow({ layer, patch }: { layer: Extract<ProductLayer, { options: { color: string | null } }>; patch: Patcher }) {
+  return <ColorPickRow title="Renk" dialogTitle={`${productTypeLabel(layer.type)} Rengi`} value={layer.options.color} onChange={(hex) => patch({ color: hex })} />;
+}
 
 /**
  * Serbest renk satırı (kurdele rengi Teslim Revize AG, fon rengi AI): renk örneği + `Seç` düğmesi, `ColorPickerModal`ı açar.

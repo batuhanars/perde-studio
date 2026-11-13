@@ -2,6 +2,7 @@ import { View } from 'react-native';
 
 import { AppText } from '../../../components/ui/AppText';
 import { chainObstacles, panelLabelSpot } from '../../../drawing/labelPlacement';
+import { panelLabelNeedsBackdrop } from '../../../drawing/layerDetails';
 import { toTurkishUpperCase } from '../../../lib/text';
 import { LABEL_BACKDROP_COLOR, LABEL_BACKDROP_RADIUS_DP } from '../../../theme/labelBackdrop';
 import { CANVAS_LABEL_SEPARATOR, LABEL_HEIGHT_DP, LABEL_TOP_OFFSET, labelFits, labelLength, labelOrientation, type BodyRect, type CanvasLabel, type LayerPlacement } from '../../../drawing/productLayerGeometry';
@@ -142,7 +143,8 @@ export function ProductLayerLabels({ placements, labels, body }: ProductLayerLab
               alignItems: 'center',
             }}
           >
-            <LabelText label={label} className={textClass} />
+            {/* Renkli tül/güneşlikte kutu etiketindeki mevcut zemin (Revize AQ/9): koyu renkte okunur kalır. */}
+            <LabelText label={label} className={textClass} backdrop={panelLabelNeedsBackdrop(placement)} />
           </View>
         );
       })}

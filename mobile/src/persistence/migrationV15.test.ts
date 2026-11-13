@@ -107,7 +107,7 @@ describe('migration v15: ürün tipleri, seçenekler, çift bölme, ek kalem (Te
     expect(rustik2.type === 'rustik' && rustik2.attachedLayerIds).toEqual([]);
     const stor = layers.find((layer) => layer.id === 'a-stor')!;
     expect(stor).toMatchObject({ type: 'stor', included: false, supplyStatus: 'not_ordered' as const, chainSide: 'right', pairId: null, pairPart: null, addons: [] });
-    expect(stor.type === 'stor' && stor.options).toEqual({ drive: { kind: null, power: null, side: null }, jumboFrame: null, slatCount: 0, laser: false });
+    expect(stor.type === 'stor' && stor.options).toEqual({ color: null, drive: { kind: null, power: null, side: null }, jumboFrame: null, slatCount: 0, laser: false });
 
     const locked = state.orders.find((order) => order.id === 'o-lock')!;
     expect(locked.lockedAt).toBe(NOW);
@@ -174,7 +174,7 @@ describe('migration v15: ürün tipleri, seçenekler, çift bölme, ek kalem (Te
     if (jaluzi.type !== 'jaluzi') throw new Error('tip');
     const jaluziWithOptions: ProductLayer = {
       ...jaluzi,
-      options: { material: 'wood', variant: '25 mm', drive: { kind: 'motor', power: 'rechargeable', side: 'right' }, ribbon: true, ribbonColor: null, zigil: false },
+      options: { color: null, material: 'wood', variant: '25 mm', drive: { kind: 'motor', power: 'rechargeable', side: 'right' }, ribbon: true, ribbonColor: null, zigil: false },
       addons: [{ id: 'ad1', name: 'Motor · Şarjlı', unit: 'adet', quantity: 1, unitPrice: null, source: 'drive', supplyStatus: 'not_ordered' }],
     };
     const layers: ProductLayer[] = [tul, wall, tulStor, storPart, jaluziWithOptions];

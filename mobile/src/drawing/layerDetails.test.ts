@@ -8,7 +8,7 @@ import {
   batchDrawOps,
   boxBase,
   type DetailColor,
-  fonFillOverride,
+  layerFillOverride,
   type DrawOp,
   labelRegionPlacement,
   layerDetailOps,
@@ -48,9 +48,9 @@ describe('M1: renkler ve placement girdisi', () => {
     expect(by('s').options).toEqual((stor as { options: unknown }).options);
     expect(by('s').pairPart).toBeNull();
     expect(by('ts').pairPart).toBe('tul');
-    expect(by('ts').options).toEqual({ drive: { kind: null, power: null, side: null } }); // tül stor seçenekli (Revize AE)
+    expect(by('ts').options).toEqual({ color: null, drive: { kind: null, power: null, side: null } }); // tül stor seçenekli (Revize AE)
     expect(by('f').options).toEqual((fon as { options: unknown }).options);
-    expect(by('t').options).toEqual({ gather: null });
+    expect(by('t').options).toEqual({ color: null, gather: null });
   });
 });
 
@@ -140,10 +140,10 @@ describe('M2: mekanik desenleri', () => {
   });
 
   it('dikey stor: TUL aralığıyla dikey çizgiler; ortadan açılışta ortada kalın frame çizgisi', () => {
-    const left = layerDetailOps(box('dikey_stor', { options: { opening: 'left', drive: { kind: null, power: null, side: null }, laser: false } }), BODY);
+    const left = layerDetailOps(box('dikey_stor', { options: { color: null, opening: 'left', drive: { kind: null, power: null, side: null }, laser: false } }), BODY);
     expect(lines(left).every((op) => op.p1.x === op.p2.x && op.color === 'pattern')).toBe(true);
     expect(lines(left).map((op) => op.p1.x)).toContain(116);
-    const center = layerDetailOps(box('dikey_stor', { options: { opening: 'center', drive: { kind: null, power: null, side: null }, laser: false } }), BODY);
+    const center = layerDetailOps(box('dikey_stor', { options: { color: null, opening: 'center', drive: { kind: null, power: null, side: null }, laser: false } }), BODY);
     expect(center).toHaveLength(left.length + 1);
     expect(center[center.length - 1]).toMatchObject({ op: 'line', color: 'frame', width: 2, p1: { x: 200, y: 20 }, p2: { x: 200, y: 130 } });
     // Açılış seçilmemişse yalnız çizgiler.
@@ -185,6 +185,7 @@ describe('M2: mekanik desenleri', () => {
 const none = { kind: null, power: null, side: null } as const;
 type DriveInput = { kind: 'motor' | 'manual' | 'reducer' | null; power: 'automation' | null; side: 'left' | 'right' | null };
 const storOptions = (over: Partial<{ drive: DriveInput; jumboFrame: boolean | null; slatCount: number; laser: boolean }> = {}) => ({
+  color: null,
   drive: none,
   jumboFrame: null,
   slatCount: 0,
@@ -195,7 +196,7 @@ const storOptions = (over: Partial<{ drive: DriveInput; jumboFrame: boolean | nu
 describe('M3: motor silindiri', () => {
   const rect = { x: 100, y: 40, width: 200, height: 110 };
   const motor = (side: 'left' | 'right' | null, kind: 'motor' | 'reducer' | 'manual' = 'motor', power: 'automation' | null = null) =>
-    layerDetailOps(box('zebra', { options: { drive: { kind, power, side }, jumboFrame: null } }, rect), BODY);
+    layerDetailOps(box('zebra', { options: { color: null, drive: { kind, power, side }, jumboFrame: null } }, rect), BODY);
   const cylinder = (ops: DrawOp[]) => ops.find((op) => op.op === 'rect' && op.fill === 'motor');
 
   it('motor sol köşeye yaslı: genişlik %40, yükseklik 9, köşe 4,5, kutunun hemen üstünde, ucunda ayraç', () => {
@@ -210,9 +211,9 @@ describe('M3: motor silindiri', () => {
   });
 
   it('en az 22 dp, kutudan büyük olmaz; gövde üstüne taşmaz', () => {
-    const narrow = layerDetailOps(box('zebra', { options: { drive: { kind: 'motor', power: null, side: 'left' }, jumboFrame: null } }, { x: 10, y: 3, width: 40, height: 60 }), BODY);
+    const narrow = layerDetailOps(box('zebra', { options: { color: null, drive: { kind: 'motor', power: null, side: 'left' }, jumboFrame: null } }, { x: 10, y: 3, width: 40, height: 60 }), BODY);
     expect(cylinder(narrow)).toMatchObject({ width: 22, y: 0 }); // 40 × 0,4 = 16 < 22; gövde üstü 0
-    const tiny = layerDetailOps(box('zebra', { options: { drive: { kind: 'motor', power: null, side: 'right' }, jumboFrame: null } }, { x: 10, y: 30, width: 15, height: 60 }), BODY);
+    const tiny = layerDetailOps(box('zebra', { options: { color: null, drive: { kind: 'motor', power: null, side: 'right' }, jumboFrame: null } }, { x: 10, y: 30, width: 15, height: 60 }), BODY);
     expect(cylinder(tiny)).toMatchObject({ x: 10, width: 15 });
   });
 
@@ -332,16 +333,16 @@ describe('Teslim Revize AI: kurdele çizgi sayısı katman genişliği ve aralı
 
 describe('M3: kurdele', () => {
   it('jaluzi: %33 ve %67 hizasında tam yükseklikte iki dikey çizgi, 3 dp ribbon', () => {
-    const ops = layerDetailOps(box('jaluzi', { options: { material: null, variant: null, drive: none, ribbon: true, ribbonColor: null, zigil: null } }), BODY);
+    const ops = layerDetailOps(box('jaluzi', { options: { color: null, material: null, variant: null, drive: none, ribbon: true, ribbonColor: null, zigil: null } }), BODY);
     expect(ops).toEqual([
       { op: 'line', p1: { x: 166, y: 20 }, p2: { x: 166, y: 130 }, color: 'ribbon', width: 3 },
       { op: 'line', p1: { x: 234, y: 20 }, p2: { x: 234, y: 130 }, color: 'ribbon', width: 3 },
     ]);
-    expect(layerDetailOps(box('jaluzi', { options: { material: null, variant: null, drive: none, ribbon: false, ribbonColor: null, zigil: null } }), BODY)).toEqual([]);
+    expect(layerDetailOps(box('jaluzi', { options: { color: null, material: null, variant: null, drive: none, ribbon: false, ribbonColor: null, zigil: null } }), BODY)).toEqual([]);
   });
 
   it('N2: renkli kurdele, kurdele başına iki çizgi (alt ribbon rengi +2 kalın, üst seçilen hex)', () => {
-    const ops = layerDetailOps(box('jaluzi', { options: { material: null, variant: null, drive: none, ribbon: true, ribbonColor: '#C0392B', zigil: null } }), BODY);
+    const ops = layerDetailOps(box('jaluzi', { options: { color: null, material: null, variant: null, drive: none, ribbon: true, ribbonColor: '#C0392B', zigil: null } }), BODY);
     expect(ops).toEqual([
       { op: 'line', p1: { x: 166, y: 20 }, p2: { x: 166, y: 130 }, color: 'ribbon', width: 5 },
       { op: 'line', p1: { x: 166, y: 20 }, p2: { x: 166, y: 130 }, color: 'ribbon', width: 3, hex: '#C0392B' },
@@ -415,7 +416,7 @@ describe('M3: lazer (dikey stor)', () => {
   const laserOf = (ops: DrawOp[]) => lines(ops).filter((op) => op.color === 'laser');
 
   it('çıtasız stordaki yatay şerit: kutu boyunca iki çizgi, alttan %6 yukarıda, kutunun %18i (Revize AC)', () => {
-    const ops = layerDetailOps(box('dikey_stor', { options: { opening: null, drive: none, laser: true } }), BODY);
+    const ops = layerDetailOps(box('dikey_stor', { options: { color: null, opening: null, drive: none, laser: true } }), BODY);
     const laser = laserOf(ops);
     const size = 110 * 0.18;
     const bottom = 20 + 110 * 0.94;
@@ -430,18 +431,18 @@ describe('M3: lazer (dikey stor)', () => {
   });
 
   it('dikey stor lazeri stor lazeriyle (çıtasız) aynı çizim; lazer kapalıyken op yok; orta açılım çizgisi korunur', () => {
-    const dikey = laserOf(layerDetailOps(box('dikey_stor', { options: { opening: null, drive: none, laser: true } }), BODY));
+    const dikey = laserOf(layerDetailOps(box('dikey_stor', { options: { color: null, opening: null, drive: none, laser: true } }), BODY));
     const stor = laserOf(layerDetailOps(box('stor', { options: storOptions({ laser: true }) }), BODY));
     expect(dikey).toEqual(stor);
-    expect(laserOf(layerDetailOps(box('dikey_stor', { options: { opening: 'center', drive: none, laser: false } }), BODY))).toEqual([]);
-    const center = layerDetailOps(box('dikey_stor', { options: { opening: 'center', drive: none, laser: true } }), BODY);
+    expect(laserOf(layerDetailOps(box('dikey_stor', { options: { color: null, opening: 'center', drive: none, laser: false } }), BODY))).toEqual([]);
+    const center = layerDetailOps(box('dikey_stor', { options: { color: null, opening: 'center', drive: none, laser: true } }), BODY);
     expect(lines(center).some((op) => op.color === 'frame' && op.p1.x === 200 && op.p2.x === 200)).toBe(true);
   });
 });
 
 describe('Revize AF/1: lazerli dikey stor etiket bölgesi', () => {
   const laserBox = (rect: { x: number; y: number; width: number; height: number }, laser = true) =>
-    box('dikey_stor', { options: { opening: null, drive: none, laser } }, rect);
+    box('dikey_stor', { options: { color: null, opening: null, drive: none, laser } }, rect);
   const stripTop = (rect: { y: number; height: number }) => rect.y + rect.height * (1 - 0.06 - 0.18);
 
   it('bölge kutunun şerit üstünde kalan kısmıdır; şeridin üst çizgisiyle aynı oranlardan okunur', () => {
@@ -485,7 +486,7 @@ describe('Revize AF/1: lazerli dikey stor etiket bölgesi', () => {
 
 describe('M4: plise türleri', () => {
   const plise = (kind: PliseKind | null, extra: Partial<LayerPlacement> = {}) =>
-    layerDetailOps(box('plise', { options: { kind, frameColor: null, pane: null }, ...extra }), BODY); // kutu x 100..300, y 20..130
+    layerDetailOps(box('plise', { options: { color: null, kind, frameColor: null, pane: null }, ...extra }), BODY); // kutu x 100..300, y 20..130
 
   it('tür seçilmemiş ya da çiftli sistem: süs yok; çift bölmesinde de yok', () => {
     expect(plise(null)).toEqual([]);
@@ -609,11 +610,11 @@ describe('M5: fon kenarı, rengi, süsler, toplama', () => {
   });
 
   it('renk: seçilmişse dolgu o hex, boşsa null (çizici bugünkü rengi kullanır); fon dışında hep null', () => {
-    expect(fonFillOverride(fonPlacement('left', trims({ color: '#6D1F2F' })))).toBe('#6D1F2F');
+    expect(layerFillOverride(fonPlacement('left', trims({ color: '#6D1F2F' })))).toBe('#6D1F2F');
     // Serbest seçici (Revize AI): paletin dışında bir hex de aynen döner.
-    expect(fonFillOverride(fonPlacement('left', trims({ color: '#12AB9C' })))).toBe('#12AB9C');
-    expect(fonFillOverride(fonPlacement('left', trims({})))).toBeNull();
-    expect(fonFillOverride(box('stor', { options: storOptions() }))).toBeNull();
+    expect(layerFillOverride(fonPlacement('left', trims({ color: '#12AB9C' })))).toBe('#12AB9C');
+    expect(layerFillOverride(fonPlacement('left', trims({})))).toBeNull();
+    expect(layerFillOverride(box('stor', { options: storOptions() }))).toBeNull();
   });
 
   it('süs yoksa detay da yok', () => {
@@ -685,7 +686,7 @@ describe('M5: fon kenarı, rengi, süsler, toplama', () => {
   });
 
   it('toplama (tül): sol / sağ / ikisi; %62 yükseklikte, bağ genişliği panelin %30u (rx %15), ry 4; kanatta kendi diliminde', () => {
-    const tul = (gather: TulGather | null, rect = { x: 0, y: 0, width: 400, height: 200 }) => box('tul', { shape: 'panel', options: { gather } }, rect);
+    const tul = (gather: TulGather | null, rect = { x: 0, y: 0, width: 400, height: 200 }) => box('tul', { shape: 'panel', options: { color: null, gather } }, rect);
     const ellipses = (ops: DrawOp[]) => ops.filter((op): op is Extract<DrawOp, { op: 'ellipse' }> => op.op === 'ellipse');
     expect(layerDetailOps(tul(null), BODY)).toEqual([]);
     const [left] = ellipses(layerDetailOps(tul('left'), BODY));
@@ -704,7 +705,7 @@ describe('T5: redüktör çizimi', () => {
   const rect = { x: 100, y: 40, width: 200, height: 110 };
   const reducer = (side: 'left' | 'right' | null, r = rect, body = BODY) =>
     layerDetailOps(
-      box('jaluzi', { options: { material: null, variant: null, drive: { kind: 'reducer', power: null, side }, ribbon: false, ribbonColor: null, zigil: null } }, r),
+      box('jaluzi', { options: { color: null, material: null, variant: null, drive: { kind: 'reducer', power: null, side }, ribbon: false, ribbonColor: null, zigil: null } }, r),
       body
     );
 

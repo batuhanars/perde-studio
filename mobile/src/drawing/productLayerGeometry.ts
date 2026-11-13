@@ -94,7 +94,7 @@ export interface LayerPlacement {
   rustikLined?: boolean;
   /**
    * Katmanın seçenekleri (Teslim Revize M1): detay çizimleri (`layerDetailOps`) okur. Seçeneği olmayan
-   * tipte (güneşlik, rustik, duvar kağıdı, tül stor) yok. PDF çizim modeli (`SketchLayer`) de taşır.
+   * tipte (rustik, duvar kağıdı) yok. PDF çizim modeli (`SketchLayer`) de taşır.
    */
   options?: ProductOptions | null;
   /** Yalnız jaluzide: katmanın kendi genişliği (cm); jaluzi kurdele çizgi sayısı buradan türer (Teslim Revize AG). `null` = boş. */
@@ -844,6 +844,7 @@ export function productLayerPlacements(
         type: layer.type,
         shape: 'panel',
         ...columnLine((tulLayers.length > 0 ? 1 : 0) + guneslikLayers.indexOf(layer)),
+        ...optionsOf(layer),
         labelX: body.left,
         labelWidth: bodyWidth,
         included: layer.included,
@@ -947,6 +948,10 @@ export function productLayerPlacements(
         pairPart: layer.pairPart,
         ...(layer.type === 'jaluzi' ? { widthCm: layer.width, ribbonSpacingCm } : {}),
         ...optionsOf(layer),
+        // Tül storun perde rengi TEKtir, başlangıç bölmesinde saklanır (Revize AQ): stor bölmesi de onu okur.
+        ...(follower && layer.type === 'tul_stor' && owner.type === 'tul_stor' && owner.options !== undefined
+          ? { options: { ...(layer.options ?? owner.options), color: owner.options.color ?? null } }
+          : {}),
         labelTop: 0, // dikey/yatay yerleşim `ProductLayerLabels`te kutudan hesaplanır
         ...box,
         labelX: box.x,

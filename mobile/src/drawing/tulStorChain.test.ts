@@ -21,7 +21,7 @@ import { type BodyRect, pairFullBox, productLayerPlacements } from './productLay
 /** Revize AE: tül stor tek çalışma şekli / yön ayarı, çift zincir, tek silindir. */
 
 const BODY: BodyRect = { left: 0, top: 0, right: 400, bottom: 200 };
-const motorRight: TulStorOptions = { drive: { kind: 'motor', power: 'rechargeable', side: 'right' } };
+const motorRight: TulStorOptions = { color: null, drive: { kind: 'motor', power: 'rechargeable', side: 'right' } };
 
 function pair(options: TulStorOptions | null, chainSide: 'left' | 'right' | null): [ProductLayer, ProductLayer] {
   const [tul, stor] = createMechanicalPair('tul_stor', null) as [MechanicalLayer, MechanicalLayer];
@@ -34,16 +34,16 @@ function pair(options: TulStorOptions | null, chainSide: 'left' | 'right' | null
 
 describe('AE: seçenek', () => {
   it('eski kayıt boş okunur; varsayılan NULL saklanır', () => {
-    expect(parseProductOptions('tul_stor', null)).toEqual({ drive: { kind: null, power: null, side: null } });
+    expect(parseProductOptions('tul_stor', null)).toEqual({ color: null, drive: { kind: null, power: null, side: null } });
     expect(parseProductOptions('tul_stor', '{"bozuk":1}')).toEqual(defaultOptions('tul_stor'));
     expect(serializeProductOptions('tul_stor', defaultOptions('tul_stor'))).toBeNull();
   });
 
   it('driveChoices manuel + motor; normalize geçersiz çalışma şeklini ve güç/yönü temizler', () => {
     expect(driveChoices(createMechanical('tul_stor'))).toEqual(['manual', 'motor']);
-    const bad = normalizeOptions('tul_stor', { drive: { kind: 'reducer', power: 'electric', side: 'left' } });
+    const bad = normalizeOptions('tul_stor', { color: null, drive: { kind: 'reducer', power: 'electric', side: 'left' } });
     expect(bad.drive).toEqual({ kind: null, power: null, side: null });
-    const manual = normalizeOptions('tul_stor', { drive: { kind: 'manual', power: 'electric', side: 'left' } });
+    const manual = normalizeOptions('tul_stor', { color: null, drive: { kind: 'manual', power: 'electric', side: 'left' } });
     expect(manual.drive).toEqual({ kind: 'manual', power: null, side: null });
   });
 
@@ -64,7 +64,7 @@ describe('AE: seçenek', () => {
   });
 
   it('stor bölmesi çalışma şeklini okumaz; özet yalnız başlangıç bölmesinde', () => {
-    const [tul, stor] = pair({ drive: { kind: 'manual', power: null, side: null } }, 'left');
+    const [tul, stor] = pair({ color: null, drive: { kind: 'manual', power: null, side: null } }, 'left');
     expect(optionsSummary(tul)).toBe('Zincir Sol');
     expect(optionsSummary(stor)).toBeNull();
     expect(layerDrive(stor)).toBeNull();

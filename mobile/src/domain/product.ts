@@ -221,7 +221,7 @@ export function createFon(side: CurtainSide, segmentId: string | null = null): F
 
 /** Yeni güneşlik — tül gibi ölçüler `null` (isteğe bağlı), pencere başına sınır yok (F8). */
 export function createGuneslik(): GuneslikLayer {
-  return { id: newId(), type: 'guneslik', width: null, height: null, pricing: emptyPricing(), note: null, included: true, supplyStatus: 'not_ordered' as const, addons: [] };
+  return { id: newId(), type: 'guneslik', width: null, height: null, pricing: emptyPricing(), note: null, included: true, supplyStatus: 'not_ordered' as const, addons: [], options: defaultOptions('guneslik') };
 }
 
 /** Yeni duvar kağıdı (L2): ölçüler `null`, parçaya bağlı değil, pencere başına sınır yok. */

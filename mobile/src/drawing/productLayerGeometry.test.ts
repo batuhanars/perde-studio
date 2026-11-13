@@ -55,7 +55,7 @@ const NO_WIN = { widthSegments: [], leftHeight: null, rightHeight: null, product
 
 const SEGMENTS = [segment('a', 'wall'), segment('b', 'glass'), segment('c', 'glass'), segment('d', 'wall')];
 
-const TUL: ProductLayer = { id: 'tul', type: 'tul', included: true, supplyStatus: 'not_ordered' as const, addons: [], options: { gather: null }, pricing: emptyPricing(), width: null, height: null, note: null };
+const TUL: ProductLayer = { id: 'tul', type: 'tul', included: true, supplyStatus: 'not_ordered' as const, addons: [], options: { color: null, gather: null }, pricing: emptyPricing(), width: null, height: null, note: null };
 
 function fon(id: string, side: FonLayer['side'], width: FonLayer['width'] = null): FonLayer {
   return { id, type: 'fon', segmentId: null, included: true, supplyStatus: 'not_ordered' as const, addons: [], options: { color: null, gather: false, border: null, fringe: null, pompom: null }, pricing: emptyPricing(), side, width, height: null, note: null };
@@ -638,7 +638,7 @@ describe('tek camlı pencerede mekanik yerleşimi (§3j/5)', () => {
 });
 
 describe('tam genişlikli etiket sütunu (Fiyat contract §10 S2)', () => {
-  const guneslik = (id: string): ProductLayer => ({ id, type: 'guneslik', included: true, supplyStatus: 'not_ordered' as const, addons: [], pricing: emptyPricing(), width: null, height: null, note: null });
+  const guneslik = (id: string): ProductLayer => ({ id, type: 'guneslik', included: true, supplyStatus: 'not_ordered' as const, addons: [], options: { color: null }, pricing: emptyPricing(), width: null, height: null, note: null });
   const place = (layers: ProductLayer[], body: BodyRect = BODY) =>
     productLayerPlacements(layers, SEGMENTS, RANGES, body, 400);
 
@@ -723,7 +723,7 @@ describe('tam genişlikli etiket sütunu (Fiyat contract §10 S2)', () => {
 describe('tuvalde perde ölçüsü (Küçük Tur T1)', () => {
   const sized = (layer: ProductLayer, width: number | null, height: number | null): ProductLayer =>
     ({ ...layer, width, height }) as ProductLayer;
-  const guneslik: ProductLayer = { id: 'g', type: 'guneslik', included: true, supplyStatus: 'not_ordered' as const, addons: [], pricing: emptyPricing(), width: null, height: null, note: null };
+  const guneslik: ProductLayer = { id: 'g', type: 'guneslik', included: true, supplyStatus: 'not_ordered' as const, addons: [], options: { color: null }, pricing: emptyPricing(), width: null, height: null, note: null };
 
   it('productCanvasMeasure: dört ürün tipi, null kombinasyonları, virgül', () => {
     expect(productCanvasMeasure(sized(mechanical('s', 'stor'), 120, 150), NO_WIN)).toBe('120 × 150');
@@ -833,7 +833,7 @@ describe('tuvalde perde ölçüsü (Küçük Tur T1)', () => {
 });
 
 describe('rustik yerleşimi: atandığı perdenin üstünde (Teslim H7)', () => {
-  const GUN: ProductLayer = { id: 'gun', type: 'guneslik', included: true, supplyStatus: 'not_ordered' as const, addons: [], pricing: emptyPricing(), width: null, height: null, note: null };
+  const GUN: ProductLayer = { id: 'gun', type: 'guneslik', included: true, supplyStatus: 'not_ordered' as const, addons: [], options: { color: null }, pricing: emptyPricing(), width: null, height: null, note: null };
   const R = 6;
   const place = (layers: ProductLayer[]) => productLayerPlacements(layers, SEGMENTS, RANGES, BODY, 240);
   const rustikOf = (placements: ReturnType<typeof place>, id: string) => placements.find((placement) => placement.id === id)!;
@@ -985,7 +985,7 @@ describe('Revize AB: üst / alt cam plise yerleşimi', () => {
   const top = 200 * 0.06;
   const limit = 200 - MECHANICAL_BOTTOM_GAP_DP;
   const pane = (id: string, p: 'upper' | 'lower' | null, height: number | null = null, segmentId: string | null = null): MechanicalLayer =>
-    ({ ...mechanical(id, 'plise', segmentId), height, options: { kind: null, frameColor: null, pane: p } }) as MechanicalLayer;
+    ({ ...mechanical(id, 'plise', segmentId), height, options: { color: null, kind: null, frameColor: null, pane: p } }) as MechanicalLayer;
   const win = (h: number) => ({ leftHeight: h, rightHeight: h });
   const place = (layers: ProductLayer[], heights?: { leftHeight: number | null; rightHeight: number | null }) =>
     productLayerPlacements(layers, [], [], body, 200, heights);
@@ -1059,7 +1059,7 @@ describe('Revize AB: üst / alt cam plise yerleşimi', () => {
 
 describe('tulGatherOutlines (Revize AC)', () => {
   const panel = { x: 10, y: 20, width: 200, height: 100 };
-  const outlines = (gather: 'left' | 'right' | 'both' | null, rect = panel) => tulGatherOutlines({ ...rect, options: { gather } });
+  const outlines = (gather: 'left' | 'right' | 'both' | null, rect = panel) => tulGatherOutlines({ ...rect, options: { color: null, gather } });
   const waistY = panel.y + panel.height * GATHER_HEIGHT_RATIO;
   const allPoints = (outline: ReturnType<typeof fonOutline>) => [
     outline.topOuter,

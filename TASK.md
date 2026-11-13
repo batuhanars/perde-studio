@@ -2487,5 +2487,5 @@ Contract: `contracts/TESLIM_REVIZE_AP_CONTRACT.md`. Migration yok. Paket yok. ts
 
 Contract: `contracts/TESLIM_REVIZE_AQ_CONTRACT.md`. Migration yok. Paket yok. tsc temiz · jest geçiyor. Dev push etmez, emülatöre dokunmaz.
 
-- [ ] AQ1 perde rengi: tül, güneşlik, stor, dikey stor, zebra, tül stor, jaluzi, plise seçeneklerinde Renk (fondaki gibi); tuval + PDF dolgusu, metinde yok + testler, commit
+- [x] AQ1 perde rengi: tül, güneşlik, stor, dikey stor, zebra, tül stor, jaluzi, plise seçeneklerinde Renk (fondaki gibi); tuval + PDF dolgusu, metinde yok + testler, commit
 - [ ] PM: denetim + release APK emülatörde §3

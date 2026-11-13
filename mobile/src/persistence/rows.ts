@@ -743,7 +743,7 @@ export function rowToLayer(
         options: parseProductOptions('tul', row.options),
       } satisfies TulLayer;
     case 'guneslik':
-      return { ...common, type: 'guneslik', width: row.width, height: row.height } satisfies GuneslikLayer;
+      return { ...common, type: 'guneslik', width: row.width, height: row.height, options: parseProductOptions('guneslik', row.options) } satisfies GuneslikLayer;
     case 'duvar_kagidi':
       return { ...common, type: 'duvar_kagidi', width: row.width, height: row.height } satisfies DuvarKagidiLayer;
     case 'rustik':

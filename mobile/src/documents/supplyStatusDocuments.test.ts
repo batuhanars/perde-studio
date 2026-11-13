@@ -35,7 +35,7 @@ function orderWith(status: SupplyStatus): Order {
     included: true,
     supplyStatus: status,
     addons: [{ id: 'a1', name: 'Motor', unit: 'adet', quantity: 1, unitPrice: 1200, source: 'manual', supplyStatus: status }],
-    options: { gather: null },
+    options: { color: null, gather: null },
     width: null,
     height: null,
     pricing: { fabricId: null, variantId: null, pleatTypeId: null, quantity: 3, quantityManual: true, unitPrice: 6709 },

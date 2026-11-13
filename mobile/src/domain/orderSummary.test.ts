@@ -26,17 +26,17 @@ function priced(quantity: number | null, unitPrice: number | null, extra: Partia
 }
 
 function tul(id: string, quantity: number | null, unitPrice: number | null, fabricId: string | null = null): ProductLayer {
-  return { id, type: 'tul', included: true, supplyStatus: 'not_ordered' as const, addons: [], options: { gather: null }, width: null, height: null, pricing: priced(quantity, unitPrice, { fabricId }), note: null };
+  return { id, type: 'tul', included: true, supplyStatus: 'not_ordered' as const, addons: [], options: { color: null, gather: null }, width: null, height: null, pricing: priced(quantity, unitPrice, { fabricId }), note: null };
 }
 
 function guneslik(id: string, quantity: number | null, unitPrice: number | null): ProductLayer {
-  return { id, type: 'guneslik', included: true, supplyStatus: 'not_ordered' as const, addons: [], width: null, height: null, pricing: priced(quantity, unitPrice), note: null };
+  return { id, type: 'guneslik', included: true, supplyStatus: 'not_ordered' as const, addons: [], options: { color: null }, width: null, height: null, pricing: priced(quantity, unitPrice), note: null };
 }
 
 function stor(id: string, quantity: number | null, unitPrice: number | null): ProductLayer {
   return {
     id,
-    type: 'stor', included: true, supplyStatus: 'not_ordered' as const, addons: [], pairId: null, pairPart: null, options: { drive: { kind: null, power: null, side: null }, jumboFrame: null, slatCount: 0, laser: false }, chainSide: null,
+    type: 'stor', included: true, supplyStatus: 'not_ordered' as const, addons: [], pairId: null, pairPart: null, options: { color: null, drive: { kind: null, power: null, side: null }, jumboFrame: null, slatCount: 0, laser: false }, chainSide: null,
     width: 100,
     height: 150,
     pricing: priced(quantity, unitPrice),

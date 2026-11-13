@@ -496,7 +496,7 @@ describe('PDF çizimi katman detayları (Teslim Revize M)', () => {
 
   it('toplamalı tül: her parça yol dolgusu + kıvrım + kenar, dikdörtgen dolgu yok; toplamasız tül dikdörtgen kalır (Revize AC)', () => {
     const tulGroup = (gather: 'left' | 'both' | null) =>
-      (sketchWith([detailLayer('tul', null, { options: { gather } })]).split('data-layer="tul"')[1] ?? '').split('data-label')[0];
+      (sketchWith([detailLayer('tul', null, { options: { color: null, gather } })]).split('data-layer="tul"')[1] ?? '').split('data-label')[0];
     const left = tulGroup('left');
     expect(left).not.toContain('<rect');
     expect((left.match(/Q/g) ?? []).length).toBeGreaterThan(2);
@@ -506,7 +506,7 @@ describe('PDF çizimi katman detayları (Teslim Revize M)', () => {
   });
 
   it('toplamalı tül SVG: dolgulu path yok, kenar ve kıvrım tam opak (opaklık grubu yok); toplamasız tül aynı (Revize AF/2-3)', () => {
-    const gathered = (sketchWith([detailLayer('tul', null, { options: { gather: 'both' } })]).split('data-layer="tul"')[1] ?? '').split('data-label')[0];
+    const gathered = (sketchWith([detailLayer('tul', null, { options: { color: null, gather: 'both' } })]).split('data-layer="tul"')[1] ?? '').split('data-label')[0];
     expect(gathered).not.toContain(`fill="${DOC_COLORS.plainFill}"`);
     expect(gathered).not.toContain('opacity="0.5"');
     expect((gathered.match(/<path [^>]*fill="(?!none)[^"]*"/g) ?? [])).toEqual([]);
@@ -521,7 +521,7 @@ describe('PDF çizimi katman detayları (Teslim Revize M)', () => {
 
   it('dikey stor lazeri yatay: dikey lazer çizgisi yok, iki yatay çizgi var (Revize AC)', () => {
     const svg = sketchWith([
-      detailLayer('dikey_stor', 'b', { options: { opening: null, drive: { kind: 'manual', power: null, side: null }, laser: true } }),
+      detailLayer('dikey_stor', 'b', { options: { color: null, opening: null, drive: { kind: 'manual', power: null, side: null }, laser: true } }),
     ]);
     const group = svg.split('data-layer="dikey_stor"')[1] ?? '';
     const laserPath = new RegExp(`<path d="([^"]+)" fill="none" stroke="${DOC_COLORS.laser}"`).exec(group);
@@ -533,7 +533,7 @@ describe('PDF çizimi katman detayları (Teslim Revize M)', () => {
 
   it('stor: çıta, lazer ve motor tuvaldeki renklerle', () => {
     const svg = sketchWith([
-      detailLayer('stor', 'b', { options: { drive: { kind: 'motor', power: null, side: 'left' }, jumboFrame: null, slatCount: 3, laser: true } }),
+      detailLayer('stor', 'b', { options: { color: null, drive: { kind: 'motor', power: null, side: 'left' }, jumboFrame: null, slatCount: 3, laser: true } }),
     ]);
     const group = svg.split('data-layer="stor"')[1] ?? '';
     expect(group).toContain(`stroke="${DOC_COLORS.slat}"`);
@@ -543,7 +543,7 @@ describe('PDF çizimi katman detayları (Teslim Revize M)', () => {
 
   it('zincir: redüktör seçili jaluzide zincir yok, kendi kutusu ve halkası var (Revize T5); motorda ikisi de yok', () => {
     const jaluzi = (kind: 'reducer' | 'motor') =>
-      detailLayer('jaluzi', 'b', { options: { material: 'wood', variant: null, drive: { kind, power: null, side: 'right' }, ribbon: true, ribbonColor: null, zigil: null } });
+      detailLayer('jaluzi', 'b', { options: { color: null, material: 'wood', variant: null, drive: { kind, power: null, side: 'right' }, ribbon: true, ribbonColor: null, zigil: null } });
     expect(sketchWith([jaluzi('reducer')])).not.toContain('data-chain=');
     expect(sketchWith([jaluzi('reducer')])).toContain(`stroke="${DOC_COLORS.motor}"`);
     expect(sketchWith([jaluzi('reducer')])).toContain('<circle');

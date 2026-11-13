@@ -9,7 +9,7 @@
  * değerleri hariç — onlar ustanın esnaf terimi, çevrilmez.
  */
 
-import type { DikeyStorOptions, FonOptions, JaluziOptions, PliseOptions, StorOptions, TulOptions, TulStorOptions, ZebraOptions } from './productOptions';
+import type { DikeyStorOptions, FonOptions, GuneslikOptions, JaluziOptions, PliseOptions, StorOptions, TulOptions, TulStorOptions, ZebraOptions } from './productOptions';
 import type { MechanicalProductType, PairPart, ProductType } from './productTypes';
 import type { SupplyStatus } from './supplyStatus';
 
@@ -182,6 +182,8 @@ export interface GuneslikLayer extends LayerBase {
   pricing: Pricing;
   /** Perdecinin ölçüye düştüğü not (§3h); boşsa `null`, `""` saklanmaz. Eksik ölçü sayımına girmez. */
   note: string | null;
+  /** Seçenekler (Revize AQ): yalnız perde rengi. */
+  options: GuneslikOptions;
 }
 
 /**

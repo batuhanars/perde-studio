@@ -6,8 +6,8 @@ import type { CurtainSide, ProductLayer } from './types';
  *
  * Seçenek yalnız bilgidir, fiyat üretmez (kural 4); fiyat = miktar × birim fiyat
  * kalır. Motor/otomasyon seçimi ek kalem satırı açar (L6), o da elle fiyatlanır.
- * Seçenek taşıyan tipler: tül, fon, stor, dikey stor, zebra, tül stor, jaluzi, plise.
- * Güneşlik, rustik ve duvar kağıdında seçenek yoktur.
+ * Seçenek taşıyan tipler: tül, güneşlik, fon, stor, dikey stor, zebra, tül stor, jaluzi, plise.
+ * Rustik ve duvar kağıdında seçenek yoktur. Perde rengi (`color`, Teslim Revize AQ) güneşlikte tek seçenektir.
  *
  * Boş seçim `null`dur. Saklama JSON; bozuk ya da eksik veri varsayılana düşer,
  * patlamaz (`parseProductOptions`).
@@ -26,6 +26,8 @@ export interface DriveOptions {
 export type JaluziMaterial = 'metal' | 'wood' | 'fabric';
 
 export interface JaluziOptions {
+  /** Perde rengi (Revize AQ): saklanan hex; yalnız çizimde görünür, metne girmez. */
+  color: string | null;
   /** Yalnız eski kayıtlar; yeni giriş katalogda (Revize Q). */
   material: JaluziMaterial | null;
   /** Yalnız eski kayıtlar; yeni giriş katalogda (Revize Q). Görünen metnin kendisi ("25 mm", "Picasso"); malzemeye bağlı liste `jaluziVariants`. */
@@ -38,6 +40,8 @@ export interface JaluziOptions {
 }
 
 export interface StorOptions {
+  /** Perde rengi (Revize AQ): saklanan hex; yalnız çizimde görünür, metne girmez. */
+  color: string | null;
   drive: DriveOptions;
   /** Jumbo kasa (Revize AD): `null` = seçilmedi, eski kayıtlar böyle okunur. Fiyat üretmez. */
   jumboFrame: boolean | null;
@@ -46,6 +50,8 @@ export interface StorOptions {
 }
 
 export interface ZebraOptions {
+  /** Perde rengi (Revize AQ). */
+  color: string | null;
   drive: DriveOptions;
   /** Jumbo kasa (Revize AD): `null` = seçilmedi. Fiyat üretmez. */
   jumboFrame: boolean | null;
@@ -56,12 +62,16 @@ export interface ZebraOptions {
  * stor bölmesi bunları okumaz. Yön: manuelde `chain_side`, motorda `drive.side`.
  */
 export interface TulStorOptions {
+  /** Perde rengi (Revize AQ): TEK, başlangıç bölmesinde saklanır; stor bölmesi de onu okur (`productLayerGeometry`). */
+  color: string | null;
   drive: DriveOptions;
 }
 
 export type DikeyStorOpening = 'left' | 'right' | 'center';
 
 export interface DikeyStorOptions {
+  /** Perde rengi (Revize AQ). */
+  color: string | null;
   opening: DikeyStorOpening | null;
   drive: DriveOptions;
   laser: boolean;
@@ -76,6 +86,8 @@ export const PLISE_KINDS: readonly PliseKind[] = ['screwed', 'adhesive', 'slim',
 export type PlisePane = 'upper' | 'lower';
 
 export interface PliseOptions {
+  /** Perde rengi (Revize AQ): çiftte iki bölmede ortak (`applyPlisePatch`). `frameColor` (Kasa) ayrı alan. */
+  color: string | null;
   kind: PliseKind | null;
   frameColor: string | null;
   /** Üst ya da alt cam (cam balkon iki parça); `null` = Tam. Çiftli Sistem'de hep `null`. */
@@ -85,6 +97,8 @@ export interface PliseOptions {
 export type TulGather = 'left' | 'right' | 'both';
 
 export interface TulOptions {
+  /** Perde rengi (Revize AQ): her tül katmanının kendi rengi. */
+  color: string | null;
   gather: TulGather | null;
 }
 
@@ -97,9 +111,15 @@ export interface FonOptions {
   pompom: CurtainSide | null;
 }
 
+/** Güneşlik (Revize AQ): tek seçenek perde rengi; her güneşliğin kendi rengi. Boşsa satır `NULL` saklanır. */
+export interface GuneslikOptions {
+  color: string | null;
+}
+
 /** Seçenek taşıyan tipler ve seçenek şekilleri. */
 export interface OptionsByType {
   tul: TulOptions;
+  guneslik: GuneslikOptions;
   fon: FonOptions;
   stor: StorOptions;
   dikey_stor: DikeyStorOptions;
@@ -113,9 +133,9 @@ export type OptionedType = keyof OptionsByType;
 
 export type ProductOptions = OptionsByType[OptionedType];
 
-const OPTIONED_TYPES: ReadonlySet<string> = new Set<OptionedType>(['tul', 'fon', 'stor', 'dikey_stor', 'zebra', 'tul_stor', 'jaluzi', 'plise']);
+const OPTIONED_TYPES: ReadonlySet<string> = new Set<OptionedType>(['tul', 'guneslik', 'fon', 'stor', 'dikey_stor', 'zebra', 'tul_stor', 'jaluzi', 'plise']);
 
-/** Tipin seçeneği var mı (güneşlik, rustik, duvar kağıdı: yok). */
+/** Tipin seçeneği var mı (rustik, duvar kağıdı: yok). */
 export function hasOptions(type: ProductType): type is OptionedType {
   return OPTIONED_TYPES.has(type);
 }
@@ -130,21 +150,23 @@ export function defaultOptions(type: ProductType): ProductOptions | null;
 export function defaultOptions(type: ProductType): ProductOptions | null {
   switch (type) {
     case 'tul':
-      return { gather: null };
+      return { color: null, gather: null };
+    case 'guneslik':
+      return { color: null };
     case 'fon':
       return { color: null, gather: false, border: null, fringe: null, pompom: null };
     case 'stor':
-      return { drive: emptyDrive(), jumboFrame: null, slatCount: 0, laser: false };
+      return { color: null, drive: emptyDrive(), jumboFrame: null, slatCount: 0, laser: false };
     case 'dikey_stor':
-      return { opening: null, drive: emptyDrive(), laser: false };
+      return { color: null, opening: null, drive: emptyDrive(), laser: false };
     case 'zebra':
-      return { drive: emptyDrive(), jumboFrame: null };
+      return { color: null, drive: emptyDrive(), jumboFrame: null };
     case 'tul_stor':
-      return { drive: emptyDrive() };
+      return { color: null, drive: emptyDrive() };
     case 'jaluzi':
-      return { material: null, variant: null, drive: emptyDrive(), ribbon: false, ribbonColor: null, zigil: null };
+      return { color: null, material: null, variant: null, drive: emptyDrive(), ribbon: false, ribbonColor: null, zigil: null };
     case 'plise':
-      return { kind: null, frameColor: null, pane: null };
+      return { color: null, kind: null, frameColor: null, pane: null };
     default:
       return null;
   }
@@ -217,7 +239,9 @@ function readDrive(value: unknown): DriveOptions {
 function readOptions(type: OptionedType, source: Record<string, unknown>): ProductOptions {
   switch (type) {
     case 'tul':
-      return { gather: oneOf<TulGather>(source.gather, ['left', 'right', 'both']) };
+      return { color: textOrNull(source.color), gather: oneOf<TulGather>(source.gather, ['left', 'right', 'both']) };
+    case 'guneslik':
+      return { color: textOrNull(source.color) };
     case 'fon':
       return {
         color: textOrNull(source.color),
@@ -229,6 +253,7 @@ function readOptions(type: OptionedType, source: Record<string, unknown>): Produ
     case 'stor': {
       const count = source.slatCount;
       return {
+        color: textOrNull(source.color),
         drive: readDrive(source.drive),
         jumboFrame: typeof source.jumboFrame === 'boolean' ? source.jumboFrame : null,
         slatCount: typeof count === 'number' && Number.isInteger(count) && count > 0 ? count : 0,
@@ -236,13 +261,19 @@ function readOptions(type: OptionedType, source: Record<string, unknown>): Produ
       };
     }
     case 'dikey_stor':
-      return { opening: oneOf<DikeyStorOpening>(source.opening, ['left', 'right', 'center']), drive: readDrive(source.drive), laser: source.laser === true };
+      return {
+        color: textOrNull(source.color),
+        opening: oneOf<DikeyStorOpening>(source.opening, ['left', 'right', 'center']),
+        drive: readDrive(source.drive),
+        laser: source.laser === true,
+      };
     case 'zebra':
-      return { drive: readDrive(source.drive), jumboFrame: typeof source.jumboFrame === 'boolean' ? source.jumboFrame : null };
+      return { color: textOrNull(source.color), drive: readDrive(source.drive), jumboFrame: typeof source.jumboFrame === 'boolean' ? source.jumboFrame : null };
     case 'tul_stor':
-      return { drive: readDrive(source.drive) };
+      return { color: textOrNull(source.color), drive: readDrive(source.drive) };
     case 'jaluzi':
       return {
+        color: textOrNull(source.color),
         material: oneOf<JaluziMaterial>(source.material, ['metal', 'wood', 'fabric']),
         variant: textOrNull(source.variant),
         drive: readDrive(source.drive),
@@ -252,6 +283,7 @@ function readOptions(type: OptionedType, source: Record<string, unknown>): Produ
       };
     case 'plise':
       return {
+        color: textOrNull(source.color),
         kind: oneOf<PliseKind>(source.kind, PLISE_KINDS),
         frameColor: textOrNull(source.frameColor),
         pane: oneOf<PlisePane>(source.pane, ['upper', 'lower']),
@@ -457,6 +489,7 @@ export type OptionsPatch =
   | WithDrive<DikeyStorOptions>
   | Partial<PliseOptions>
   | Partial<TulOptions>
+  | Partial<GuneslikOptions>
   | Partial<FonOptions>;
 
 /**

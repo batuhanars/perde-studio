@@ -357,9 +357,25 @@ const FON_EDGE_STEPS = 48;
 /** Dış yönü gövdenin dışına çıkan kenar için pay (dp). */
 const BODY_EDGE_TOLERANCE_DP = 0.5;
 
-/** Fonun seçilmiş dolgu rengi (hex); seçilmemişse `null` ve çizici bugünkü `fonFill`i kullanır. */
-export function fonFillOverride(placement: Pick<LayerPlacement, 'type' | 'options'>): string | null {
-  return placement.type === 'fon' ? ((placement.options as FonOptions | undefined)?.color ?? null) : null;
+/** Perde rengi alan tipler (Teslim Revize AQ): fon + tül, güneşlik ve bütün mekanikler. Rustik ve duvar kağıdı almaz. */
+const COLORED_TYPES: ReadonlySet<string> = new Set(['tul', 'guneslik', 'fon', 'stor', 'dikey_stor', 'zebra', 'tul_stor', 'jaluzi', 'plise']);
+
+/**
+ * Perde katmanının seçilmiş dolgu rengi (hex); seçilmemişse (ya da tipte renk yoksa) `null` ve çizici bugünkü
+ * dolgusunu kullanır. Tuval ve PDF çizimi AYNI fonksiyonu okur (bire bir kuralı). Tül storun stor bölmesi rengi
+ * başlangıç bölmesinden gelir (`productLayerPlacements` placement `options`ını öyle kurar).
+ */
+export function layerFillOverride(placement: Pick<LayerPlacement, 'type' | 'options'>): string | null {
+  if (!COLORED_TYPES.has(placement.type)) return null;
+  return (placement.options as { color?: string | null } | null | undefined)?.color ?? null;
+}
+
+/**
+ * Panel etiketi (tül, güneşlik) renkli dolguda okunur kalsın diye kutu etiketlerindeki mevcut zemini/konturu
+ * ister (Teslim Revize AQ/9). Renksiz panelde ve fonda çizim bugünkü gibi.
+ */
+export function panelLabelNeedsBackdrop(placement: Pick<LayerPlacement, 'type' | 'options'>): boolean {
+  return (placement.type === 'tul' || placement.type === 'guneslik') && layerFillOverride(placement) !== null;
 }
 
 interface EdgeSample {

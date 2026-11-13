@@ -142,7 +142,7 @@ describe('mergeOptions: üst seçim değişince alt seçimler temizlenir', () =>
 
   it('diğer tipler yalnız verilen alanı değiştirir', () => {
     expect(mergeOptions('fon', defaultOptions('fon'), { color: '#6D1F2F', border: 'left' })).toMatchObject({ color: '#6D1F2F', border: 'left', gather: false, fringe: null });
-    expect(mergeOptions('tul', defaultOptions('tul'), { gather: 'both' })).toEqual({ gather: 'both' });
+    expect(mergeOptions('tul', defaultOptions('tul'), { gather: 'both' })).toEqual({ color: null, gather: 'both' });
     expect(mergeOptions('dikey_stor', defaultOptions('dikey_stor'), { opening: 'center', laser: true })).toMatchObject({ opening: 'center', laser: true });
     expect(mergeOptions('stor', defaultOptions('stor'), { slatCount: 7 })).toMatchObject({ slatCount: 7 });
   });
@@ -150,12 +150,12 @@ describe('mergeOptions: üst seçim değişince alt seçimler temizlenir', () =>
 
 describe('saklama: JSON gidiş-dönüşü, bozuk veri', () => {
   it('kaydedilmemiş (null) ve varsayılana eşit seçenek NULL saklanır, geri varsayılan olarak okunur', () => {
-    for (const type of ['tul', 'fon', 'stor', 'dikey_stor', 'zebra', 'tul_stor', 'jaluzi', 'plise'] as const) {
+    for (const type of ['tul', 'guneslik', 'fon', 'stor', 'dikey_stor', 'zebra', 'tul_stor', 'jaluzi', 'plise'] as const) {
       expect(serializeProductOptions(type, defaultOptions(type))).toBeNull();
       expect(parseProductOptions(type, null)).toEqual(defaultOptions(type));
     }
-    expect(serializeProductOptions('guneslik', null)).toBeNull();
-    expect(parseProductOptions('guneslik', '{"a":1}')).toBeNull();
+    expect(serializeProductOptions('rustik', null)).toBeNull();
+    expect(parseProductOptions('duvar_kagidi', '{"a":1}')).toBeNull();
   });
 
   it('dolu seçenek gidiş-dönüşte aynı; anahtar sırası sabit', () => {
@@ -172,7 +172,7 @@ describe('saklama: JSON gidiş-dönüşü, bozuk veri', () => {
 
     const fon = mergeOptions('fon', defaultOptions('fon'), { color: '#3A78B5', gather: true, border: 'right', fringe: 'left', pompom: 'right' });
     expect(parseProductOptions('fon', serializeProductOptions('fon', fon))).toEqual(fon);
-    const plise = { kind: 'double' as const, frameColor: 'Antrasit', pane: null };
+    const plise = { color: null, kind: 'double' as const, frameColor: 'Antrasit', pane: null };
     expect(parseProductOptions('plise', serializeProductOptions('plise', plise))).toEqual(plise);
   });
 
@@ -234,7 +234,7 @@ describe('optionsSummary', () => {
   });
 
   it('stor, zebra, dikey stor, plise, tül, fon', () => {
-    const stor = { ...(createMechanical('stor') as StorLayer), options: { drive: { kind: 'motor' as const, power: 'automation' as const, side: 'left' as const }, jumboFrame: null, slatCount: 12, laser: true } };
+    const stor = { ...(createMechanical('stor') as StorLayer), options: { color: null, drive: { kind: 'motor' as const, power: 'automation' as const, side: 'left' as const }, jumboFrame: null, slatCount: 12, laser: true } };
     expect(optionsSummary(stor)).toBe('Motor · Otomasyon · Sol · 12 Çıta · Lazer Kesim');
     for (const [power, text] of [['rechargeable', 'Şarjlı'], ['electric', 'Elektrikli'], ['automation', 'Otomasyon']] as const) {
       expect(optionsSummary({ ...stor, options: { ...stor.options, drive: { kind: 'motor', power, side: 'right' } } })).toBe(`Motor · ${text} · Sağ · 12 Çıta · Lazer Kesim`);
@@ -243,9 +243,9 @@ describe('optionsSummary', () => {
     expect(optionsSummary(zebra)).toBeNull();
     const dikey = { ...createMechanical('dikey_stor'), options: { opening: 'center' as const, drive: { kind: 'motor' as const, power: 'rechargeable' as const, side: 'left' as const }, laser: false } } as MechanicalLayer;
     expect(optionsSummary(dikey)).toBe('Ortadan Açılır · Motor · Şarjlı · Sol');
-    const plise = { ...(createMechanical('plise') as PliseLayer), options: { kind: 'double' as const, frameColor: 'Beyaz', pane: null } };
+    const plise = { ...(createMechanical('plise') as PliseLayer), options: { color: null, kind: 'double' as const, frameColor: 'Beyaz', pane: null } };
     expect(optionsSummary(plise)).toBe('Çiftli Sistem · Kasa: Beyaz');
-    expect(optionsSummary({ ...createTul(), options: { gather: 'both' } })).toBe('Toplama Sol + Sağ');
+    expect(optionsSummary({ ...createTul(), options: { color: null, gather: 'both' } })).toBe('Toplama Sol + Sağ');
     expect(optionsSummary({ ...createFon('left'), options: { color: '#6d1f2f', gather: true, border: 'left', fringe: 'right', pompom: null } })).toBe('Toplama · Bordür Sol · Saçak Sağ');
   });
 
@@ -366,8 +366,8 @@ describe('yön başlığı ve zincir yönü özeti (Revize T2)', () => {
 
 describe('Revize AB: plise cam seçimi', () => {
   it('eski JSON pane null okunur; varsayılan kayıt null', () => {
-    expect(parseProductOptions('plise', JSON.stringify({ kind: 'slim', frameColor: null }))).toEqual({ kind: 'slim', frameColor: null, pane: null });
-    expect(defaultOptions('plise')).toEqual({ kind: null, frameColor: null, pane: null });
+    expect(parseProductOptions('plise', JSON.stringify({ kind: 'slim', frameColor: null }))).toEqual({ color: null, kind: 'slim', frameColor: null, pane: null });
+    expect(defaultOptions('plise')).toEqual({ color: null, kind: null, frameColor: null, pane: null });
     expect(serializeProductOptions('plise', defaultOptions('plise'))).toBeNull();
     expect(parseProductOptions('plise', JSON.stringify({ pane: 'sol' }))).toEqual(defaultOptions('plise'));
   });
@@ -375,15 +375,15 @@ describe('Revize AB: plise cam seçimi', () => {
   it('pane gidiş-dönüş; Çiftli Sistem pane temizler', () => {
     const lower = mergeOptions('plise', defaultOptions('plise'), { pane: 'lower' });
     expect(parseProductOptions('plise', serializeProductOptions('plise', lower))).toEqual(lower);
-    expect(mergeOptions('plise', lower, { kind: 'double' })).toEqual({ kind: 'double', frameColor: null, pane: null });
+    expect(mergeOptions('plise', lower, { kind: 'double' })).toEqual({ color: null, kind: 'double', frameColor: null, pane: null });
     expect(parseProductOptions('plise', JSON.stringify({ kind: 'double', pane: 'upper' })).pane).toBeNull();
   });
 
   it('özet: cam türden önce, Tam yazılmaz', () => {
     const base = createMechanical('plise') as PliseLayer;
-    expect(optionsSummary({ ...base, options: { kind: 'slim', frameColor: 'Beyaz', pane: 'lower' } })).toBe('Alt Cam · Slim · Kasa: Beyaz');
-    expect(optionsSummary({ ...base, options: { kind: null, frameColor: null, pane: 'upper' } })).toBe('Üst Cam');
-    expect(optionsSummary({ ...base, options: { kind: 'slim', frameColor: null, pane: null } })).toBe('Slim');
+    expect(optionsSummary({ ...base, options: { color: null, kind: 'slim', frameColor: 'Beyaz', pane: 'lower' } })).toBe('Alt Cam · Slim · Kasa: Beyaz');
+    expect(optionsSummary({ ...base, options: { color: null, kind: null, frameColor: null, pane: 'upper' } })).toBe('Üst Cam');
+    expect(optionsSummary({ ...base, options: { color: null, kind: 'slim', frameColor: null, pane: null } })).toBe('Slim');
   });
 });
 
@@ -414,7 +414,7 @@ describe('Revize AD: jumbo kasa', () => {
   });
 
   it('optionsSummary: yalnız true yazar, sürüşten sonra çıta ve lazerden önce; dikey stor etkilenmez', () => {
-    const stor = { ...(createMechanical('stor') as StorLayer), options: { drive: { kind: 'motor' as const, power: 'rechargeable' as const, side: 'left' as const }, jumboFrame: true, slatCount: 2, laser: true } };
+    const stor = { ...(createMechanical('stor') as StorLayer), options: { color: null, drive: { kind: 'motor' as const, power: 'rechargeable' as const, side: 'left' as const }, jumboFrame: true, slatCount: 2, laser: true } };
     expect(optionsSummary(stor)).toBe('Motor · Şarjlı · Sol · Jumbo Kasa · 2 Çıta · Lazer Kesim');
     expect(optionsSummary({ ...stor, options: { ...stor.options, jumboFrame: false } })).toBe('Motor · Şarjlı · Sol · 2 Çıta · Lazer Kesim');
     expect(optionsSummary({ ...stor, options: { ...stor.options, jumboFrame: null } })).toBe('Motor · Şarjlı · Sol · 2 Çıta · Lazer Kesim');

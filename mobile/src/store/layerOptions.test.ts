@@ -139,8 +139,8 @@ describe('çiftli plise', () => {
     expect(lower).toMatchObject({ pairPart: 'lower', segmentId: original.segmentId, width: null, height: null, included: true, addons: [] });
     expect(upper.pairId).not.toBeNull();
     expect(lower.pairId).toBe(upper.pairId);
-    expect(upper.options).toEqual({ kind: 'double', frameColor: 'Antrasit', pane: null });
-    expect(lower.options).toEqual({ kind: 'double', frameColor: 'Antrasit', pane: null });
+    expect(upper.options).toEqual({ color: null, kind: 'double', frameColor: 'Antrasit', pane: null });
+    expect(lower.options).toEqual({ color: null, kind: 'double', frameColor: 'Antrasit', pane: null });
     expect(productLayerLabels(layers())).toEqual(['Plise 1 · Üst', 'Plise 1 · Alt']);
     expect(historyLength()).toBe(steps + 1);
 

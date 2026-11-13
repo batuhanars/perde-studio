@@ -38,7 +38,7 @@ import {
   rustikLine,
 } from '../drawing/productLayerGeometry';
 import { panelLabelSpot } from '../drawing/labelPlacement';
-import { boxBase, fonFillOverride, layerDetailOps } from '../drawing/layerDetails';
+import { boxBase, layerDetailOps, layerFillOverride, panelLabelNeedsBackdrop } from '../drawing/layerDetails';
 import { DOC_COLORS } from './documentColors';
 import { detailOpsSvg } from './detailOpsSvg';
 import { escapeHtml } from './escapeHtml';
@@ -125,7 +125,7 @@ export function layerShapeSvg(placement: LayerPlacement, frame: LayerSvgFrame): 
     const border = placement.included
       ? ''
       : `<rect ${box} fill="none" stroke="${DOC_COLORS.panelEdge}" stroke-width="${L(edge)}"${dash}/>`;
-    return layerGroup(placement, `<rect ${box} fill="${DOC_COLORS.guneslikFill}"/>${border}`);
+    return layerGroup(placement, `<rect ${box} fill="${layerFillOverride(placement) ?? DOC_COLORS.guneslikFill}"/>${border}`);
   }
 
   if (placement.type === 'tul') {
@@ -134,6 +134,12 @@ export function layerShapeSvg(placement: LayerPlacement, frame: LayerSvgFrame): 
       // Toplamalı tül (Revize AC): her parça için kıvrımlar ve kenar (PDF'te dolgu yok, AF/3); kanat ayracı yok.
       // PDF'te dolgu çizilmez (Revize AF/3): yarı saydam dolgu altında cam kutusu çizgileri gri/siyah iki tonda görünüyordu.
       // Kenar ve kıvrımlar opaklık grubunun dışında, tam opak (Revize AF/2).
+      // Perde rengi seçiliyse (Revize AQ) parça dolgusu tül saydamlığında, çizgilerin altında (Tuvalle aynı); renksizde dolgu yok.
+      const tint = layerFillOverride(placement);
+      const fills =
+        tint === null
+          ? ''
+          : `<g opacity="${CURTAIN_OPACITY}">${gatherParts.map((part) => `<path d="${outlineSvgPath(part.outline, X, Y)}" fill="${tint}"/>`).join('')}</g>`;
       const strokes = gatherParts
         .map(
           (part) =>
@@ -141,7 +147,7 @@ export function layerShapeSvg(placement: LayerPlacement, frame: LayerSvgFrame): 
             `<path d="${outlineSvgPath(part.outline, X, Y)}" fill="none" stroke="${DOC_COLORS.tulGatherEdge}" stroke-width="${L(edge)}"${dash}/>`
         )
         .join('');
-      return layerGroup(placement, `${strokes}${details}`);
+      return layerGroup(placement, `${fills}${strokes}${details}`);
     }
     const spacing = panelLineSpacing(placement.type);
     const lines = spacing === null ? [] : verticalPatternLines(placement, spacing);
@@ -156,7 +162,7 @@ export function layerShapeSvg(placement: LayerPlacement, frame: LayerSvgFrame): 
       ? ''
       : `<rect ${box} fill="none" stroke="${DOC_COLORS.panelEdge}" stroke-width="${L(edge)}"${dash}/>`;
     const wing = divider === null ? '' : line({ x: divider.x, y: divider.y1 }, { x: divider.x, y: divider.y2 }, DOC_COLORS.panelEdge, edge);
-    return layerGroup(placement, `<g opacity="${CURTAIN_OPACITY}"><rect ${box} fill="${DOC_COLORS.plainFill}"/>${pattern}${wing}${border}</g>${details}`);
+    return layerGroup(placement, `<g opacity="${CURTAIN_OPACITY}"><rect ${box} fill="${layerFillOverride(placement) ?? DOC_COLORS.plainFill}"/>${pattern}${wing}${border}</g>${details}`);
   }
 
   if (placement.type === 'fon') {
@@ -170,7 +176,7 @@ export function layerShapeSvg(placement: LayerPlacement, frame: LayerSvgFrame): 
       clip +
         `<g clip-path="url(#${fonClipId})">` +
         `<g opacity="${FON_OPACITY}">` +
-        `<path d="${outline}" fill="${fonFillOverride(placement) ?? DOC_COLORS.fonFill}"/>` +
+        `<path d="${outline}" fill="${layerFillOverride(placement) ?? DOC_COLORS.fonFill}"/>` +
         `<path d="${folds}" fill="none" stroke="${DOC_COLORS.fonEdge}" stroke-opacity="${FON_FOLD_OPACITY}" stroke-width="${L(edge)}"/>` +
         `<path d="${outline}" fill="none" stroke="${DOC_COLORS.fonEdge}" stroke-width="${L(FON_EDGE_STROKE_DP)}"${dash}/>` +
         `</g>` +
@@ -184,7 +190,11 @@ export function layerShapeSvg(placement: LayerPlacement, frame: LayerSvgFrame): 
   const box = `x="${X(placement.x)}" y="${Y(placement.y)}" width="${L(placement.width)}" height="${L(placement.height)}"`;
   const clipId = `clip-${placement.id}`;
   const base = boxBase(placement);
-  let inner = base.fill === null ? '' : `<rect ${box} fill="${DOC_COLORS[base.fill]}"/>`;
+  // Perde rengi (Revize AQ): kutu zemininin yerine geçer; tül storun tül bölmesinde tül saydamlığıyla.
+  const override = layerFillOverride(placement);
+  const fillAttr = override ?? (base.fill === null ? null : DOC_COLORS[base.fill]);
+  const fillOpacity = override !== null && placement.type === 'tul_stor' && placement.pairPart === 'tul' ? ` opacity="${CURTAIN_OPACITY}"` : '';
+  let inner = fillAttr === null ? '' : `<rect ${box} fill="${fillAttr}"${fillOpacity}/>`;
   if (isPlise) {
     inner +=
       `<clipPath id="${clipId}"><rect ${box}/></clipPath>` +
@@ -252,7 +262,7 @@ export function layerLabelSvg(
       : `<tspan fill="${DOC_COLORS.text}">${escapeHtml(`${CANVAS_LABEL_SEPARATOR}${label.measure}`)}</tspan>`);
   // Kutu etiketinde okunurluk zemini (Teslim Z): beyaz kontur yazının ALTINDA kalır (`paint-order`).
   const halo =
-    placement.shape === 'box' ? ` stroke="${DOC_COLORS.labelHalo}" stroke-width="${r(FONT_DP * s * LABEL_HALO_WIDTH_RATIO)}" stroke-linejoin="round" paint-order="stroke"` : '';
+    placement.shape === 'box' || panelLabelNeedsBackdrop(placement) ? ` stroke="${DOC_COLORS.labelHalo}" stroke-width="${r(FONT_DP * s * LABEL_HALO_WIDTH_RATIO)}" stroke-linejoin="round" paint-order="stroke"` : '';
   const attrs = (extra: string) =>
     `<text data-label="${placement.type}" font-family="${frame.fontFamily}" font-size="${r(FONT_DP * s)}" font-weight="700" ` +
     `letter-spacing="0.1em" fill="${placement.type === 'fon' ? DOC_COLORS.fonEdge : DOC_COLORS.secondary}" text-anchor="middle"${halo}${extra}>${content}</text>`;

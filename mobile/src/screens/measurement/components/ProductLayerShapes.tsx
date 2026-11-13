@@ -1,7 +1,7 @@
 import { Circle, DashPathEffect, Group, Line, Path, Rect, Skia } from '@shopify/react-native-skia';
 
 import { SKIA_COLORS } from '../../../theme/skiaColors';
-import { boxBase, fonFillOverride, layerDetailOps } from '../../../drawing/layerDetails';
+import { boxBase, layerFillOverride, layerDetailOps } from '../../../drawing/layerDetails';
 import {
   BOX_STROKE_DP,
   chainShape,
@@ -166,7 +166,7 @@ function TulShape({ placement, body }: { placement: LayerPlacement; body: BodyRe
           y={placement.y}
           width={placement.width}
           height={placement.height}
-          color={SKIA_COLORS.plainFill}
+          color={layerFillOverride(placement) ?? SKIA_COLORS.plainFill}
         />
         {lines.map((line) => (
           <Line key={line.x} p1={{ x: line.x, y: line.y1 }} p2={{ x: line.x, y: line.y2 }} color={SKIA_COLORS.tulLine} strokeWidth={EDGE_STROKE} />
@@ -220,7 +220,7 @@ function GatheredTulShape({ placement, body, parts }: { placement: LayerPlacemen
     <Group opacity={placement.included ? 1 : EXCLUDED_OPACITY}>
       <Group opacity={CURTAIN_OPACITY}>
         {parts.map((part, index) => (
-          <Path key={index} path={outlinePath(part.outline)} color={SKIA_COLORS.plainFill} />
+          <Path key={index} path={outlinePath(part.outline)} color={layerFillOverride(placement) ?? SKIA_COLORS.plainFill} />
         ))}
       </Group>
       {/* Kenar ve kıvrımlar opaklık grubunun dışında, tam opak (Revize AF/2). */}
@@ -243,7 +243,7 @@ function GatheredTulShape({ placement, body, parts }: { placement: LayerPlacemen
 function GuneslikShape({ placement }: { placement: LayerPlacement }) {
   return (
     <Group opacity={placement.included ? 1 : EXCLUDED_OPACITY}>
-      <Rect x={placement.x} y={placement.y} width={placement.width} height={placement.height} color={SKIA_COLORS.guneslikFill} />
+      <Rect x={placement.x} y={placement.y} width={placement.width} height={placement.height} color={layerFillOverride(placement) ?? SKIA_COLORS.guneslikFill} />
       {!placement.included && (
         <Rect
           x={placement.x}
@@ -275,7 +275,7 @@ function FonShape({ placement, body }: { placement: LayerPlacement; body: BodyRe
     <Group opacity={placement.included ? 1 : EXCLUDED_OPACITY}>
       <Group opacity={FON_OPACITY}>
         <Group clip={path}>
-          <Rect x={placement.x} y={placement.y} width={placement.width} height={placement.height} color={fonFillOverride(placement) ?? SKIA_COLORS.fonFill} />
+          <Rect x={placement.x} y={placement.y} width={placement.width} height={placement.height} color={layerFillOverride(placement) ?? SKIA_COLORS.fonFill} />
         </Group>
         {/* Kıvrım çizgileri (C-c): dış kenar ile iç Bézier kenar arasında, iç kenara uyumlu eğriler. */}
         <Group opacity={FON_FOLD_OPACITY}>
@@ -299,11 +299,17 @@ function BoxShape({ placement, body }: { placement: LayerPlacement; body: BodyRe
   const base = boxBase(placement);
   // 45° şeritler (`pliseStripeLines`): kutunun dışına taşanları `Group clip` kırpıyor.
   const diagonals = isPlise ? pliseStripeLines(placement) : [];
+  // Perde rengi (Revize AQ): kutu zemininin yerine geçer; tül storun tül bölmesinde tül saydamlığıyla (cam görünür).
+  const override = layerFillOverride(placement);
+  const fillColor = override ?? (base.fill === null ? null : SKIA_COLORS[base.fill]);
+  const fillOpacity = override !== null && placement.type === 'tul_stor' && placement.pairPart === 'tul' ? CURTAIN_OPACITY : 1;
 
   return (
     <Group opacity={placement.included ? 1 : EXCLUDED_OPACITY}>
-      {base.fill !== null && (
-        <Rect x={placement.x} y={placement.y} width={placement.width} height={placement.height} color={SKIA_COLORS[base.fill]} />
+      {fillColor !== null && (
+        <Group opacity={fillOpacity}>
+          <Rect x={placement.x} y={placement.y} width={placement.width} height={placement.height} color={fillColor} />
+        </Group>
       )}
       {isPlise && (
         <Group clip={{ x: placement.x, y: placement.y, width: placement.width, height: placement.height }}>

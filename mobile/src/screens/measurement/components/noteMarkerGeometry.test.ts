@@ -15,7 +15,7 @@ const RANGES: SegmentRange[] = [
   { left: 300, width: 100 },
 ];
 
-const TUL: ProductLayer = { id: 'tul', type: 'tul', included: true, supplyStatus: 'not_ordered' as const, addons: [], options: { gather: null }, pricing: emptyPricing(), width: null, height: null, note: null };
+const TUL: ProductLayer = { id: 'tul', type: 'tul', included: true, supplyStatus: 'not_ordered' as const, addons: [], options: { color: null, gather: null }, pricing: emptyPricing(), width: null, height: null, note: null };
 const fon = (side: FonLayer['side'], _rustik = false): FonLayer => ({
   id: `fon-${side}`, type: 'fon', segmentId: null, included: true, supplyStatus: 'not_ordered' as const, addons: [], options: { color: null, gather: false, border: null, fringe: null, pompom: null }, pricing: emptyPricing(), side, width: null, height: null, note: null,
 });
