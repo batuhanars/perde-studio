@@ -13,7 +13,7 @@ import type { MechanicalLayer, PliseLayer, ProductLayer } from '../domain/types'
 import { DOC_COLORS } from '../documents/documentColors';
 import { windowSketchSvg } from '../documents/windowSketch';
 import { layerToRow, rowToLayer } from '../persistence/rows';
-import { layerFillOverride } from './layerDetails';
+import { layerFillOverride, panelLabelNeedsBackdrop } from './layerDetails';
 import { type BodyRect, productLayerPlacements } from './productLayerGeometry';
 
 /** Perde rengi (Teslim Revize AQ): her kapsamdaki tipte okuma, saklama, çizim dolgusu ve metne girmeme. */
@@ -188,5 +188,39 @@ describe('AQ: metne girmez', () => {
       expect(summary === null || !summary.includes(HEX)).toBe(true);
       expect(summary).toBeNull();
     }
+  });
+});
+
+describe('AS: panel etiketi zemini', () => {
+  it('renkli tül, güneşlik ve fonda true; renksizde ve diğer tiplerde false', () => {
+    for (const type of ['tul', 'guneslik', 'fon'] as const) {
+      expect(panelLabelNeedsBackdrop({ type, options: { ...(defaultOptions(type) as object), color: HEX } as never })).toBe(true);
+      expect(panelLabelNeedsBackdrop({ type, options: defaultOptions(type) as never })).toBe(false);
+      expect(panelLabelNeedsBackdrop({ type })).toBe(false);
+    }
+    expect(panelLabelNeedsBackdrop({ type: 'stor', options: { color: HEX } as never })).toBe(false);
+  });
+
+  it('PDF: renkli fon etiketinde beyaz kontur var, renksizde yok', () => {
+    const sketch: WindowSketch = {
+      pieces: [
+        { id: 'a', kind: 'wall', width: { text: '96', missing: false }, weight: 96 },
+        { id: 'b', kind: 'glass', width: { text: '180', missing: false }, weight: 180 },
+      ],
+      layers: [],
+      totalCm: 276,
+      leftHeight: { text: '255', missing: false },
+      rightHeight: { text: '255', missing: false },
+      overall: { text: '276', missing: false },
+    };
+    const fon = (options: object): SketchLayer => ({
+      id: 'fon-1', type: 'fon', segmentId: 'b', chainSide: null, included: true, width: null, name: 'Fon', measure: null, options: options as never,
+    });
+    const labelOf = (layer: SketchLayer) => windowSketchSvg({ ...sketch, layers: [layer] }).match(/<text data-label="fon"[^>]*>/)?.[0] ?? '';
+    const colored = labelOf(fon({ ...(defaultOptions('fon') as object), color: HEX }));
+    expect(colored).toContain(`stroke="${DOC_COLORS.labelHalo}"`);
+    const plain = labelOf(fon(defaultOptions('fon') as object));
+    expect(plain).toContain('data-label="fon"');
+    expect(plain).not.toContain(`stroke="${DOC_COLORS.labelHalo}"`);
   });
 });

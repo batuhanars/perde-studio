@@ -371,11 +371,11 @@ export function layerFillOverride(placement: Pick<LayerPlacement, 'type' | 'opti
 }
 
 /**
- * Panel etiketi (tül, güneşlik) renkli dolguda okunur kalsın diye kutu etiketlerindeki mevcut zemini/konturu
- * ister (Teslim Revize AQ/9). Renksiz panelde ve fonda çizim bugünkü gibi.
+ * Panel etiketi (tül, güneşlik, fon) renkli dolguda okunur kalsın diye kutu etiketlerindeki mevcut zemini/konturu
+ * ister (Teslim Revize AQ/9). Revize AS: fon da kapsanır (koyu renkli fonda FON okunsun). Renksiz panelde ve renksiz fonda çizim bugünkü gibi.
  */
 export function panelLabelNeedsBackdrop(placement: Pick<LayerPlacement, 'type' | 'options'>): boolean {
-  return (placement.type === 'tul' || placement.type === 'guneslik') && layerFillOverride(placement) !== null;
+  return (placement.type === 'tul' || placement.type === 'guneslik' || placement.type === 'fon') && layerFillOverride(placement) !== null;
 }
 
 interface EdgeSample {
