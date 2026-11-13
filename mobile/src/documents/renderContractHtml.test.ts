@@ -102,6 +102,37 @@ describe('renderContractHtml logo', () => {
   });
 });
 
+describe('sözleşme: ödemeler girmez (Teslim Revize AR)', () => {
+  const PAID = [{ id: 'p1', paidOn: '2026-11-14', amount: 1234 }];
+  function contractWith(payments: Order['payments']): OrderContract {
+    const input: ContractSnapshotInput = {
+      order: { ...order(), payments },
+      customer: { name: 'Kazım', address: 'Nilüfer', phone: '0532' },
+      shop,
+      clauses: [{ id: 'k0', sortIndex: 0, text: 'x', archivedAt: null }],
+      fabrics: [],
+      pleatTypes: [],
+    };
+    return { snapshot: buildContractSnapshot(input), customerSignature: SIG_A, customerSignedAt: '2026-10-15T10:00:00.000Z', sellerSignature: SIG_B, sellerSignedAt: '2026-10-15T10:05:00.000Z', customerNationalId: null, reopenedAt: null };
+  }
+
+  it("imza anında ödeme olsa da sözleşme HTML'inde (ek teklif dahil) ödeme satırı yok; ödemesizle birebir aynı", () => {
+    const paid = renderContractHtml(contractWith(PAID), '');
+    expect(paid).not.toContain('Ödeme ·');
+    expect(paid).not.toContain('1.234');
+    expect(paid).toBe(renderContractHtml(contractWith([]), ''));
+  });
+
+  it('imzalı kayıt dondurulmuş: sonradan sipariş ödeme alınca kayıttan çizilen HTML değişmez', () => {
+    const signed = contractWith([]);
+    const before = renderContractHtml(signed, '');
+    const live = { ...order(), payments: PAID };
+    expect(live.payments).toHaveLength(1);
+    expect(renderContractHtml(signed, '')).toBe(before);
+    expect(signed.snapshot.document.money.map((box) => box.label)).toEqual(['Tutar', 'Kapora', 'Kalan']);
+  });
+});
+
 describe('renderContractHtml (test 10)', () => {
   it('maddeler numaralı; metin kaçışlı, satır sonu <br>', () => {
     const html = renderContractHtml(contract(['Birinci <b>&"', 'İkinci\nsatır']), '');

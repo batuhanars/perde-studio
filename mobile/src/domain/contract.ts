@@ -140,7 +140,8 @@ export type ContractSnapshotInput = ContractDocumentInput & Pick<OrderDocumentIn
 export function buildContractSnapshot(input: ContractSnapshotInput): ContractSnapshot {
   return {
     document: buildContractDocument(input),
-    quote: buildOrderDocument(input, 'quote'),
+    // Ek teklif de sözleşme gibi kapora sonrası ödemesiz çizilir (Teslim Revize AR): imzalı belgede Kalan = Tutar − Kapora her yerde aynı.
+    quote: buildOrderDocument({ ...input, order: { ...input.order, payments: [] } }, 'quote'),
   };
 }
 

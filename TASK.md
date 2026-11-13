@@ -2495,5 +2495,5 @@ Contract: `contracts/TESLIM_REVIZE_AQ_CONTRACT.md`. Migration yok. Paket yok. ts
 Contract: `contracts/TESLIM_REVIZE_AR_CONTRACT.md`. Migration v24. Paket yok. tsc temiz · jest geçiyor. Dev push etmez, emülatöre dokunmaz.
 
 - [x] AR1 ödemeler veri + hesap: `order_payments` (v24), Kalan = Genel Toplam − Kapora − ödemeler, sözleşme Kalan'ı ödemesiz, kilitliyken açık, yedek + testler, commit
-- [ ] AR2 Sipariş Özeti `+ Ödeme Ekle` / düzelt / sil, teklif PDF'inde ödemeler, föyde para yok + testler, commit
+- [x] AR2 Sipariş Özeti `+ Ödeme Ekle` / düzelt / sil, teklif PDF'inde ödemeler, föyde para yok + testler, commit
 - [ ] PM: denetim + release APK emülatörde §3

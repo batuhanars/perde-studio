@@ -88,6 +88,51 @@ function input(customerName = 'Kazım'): OrderDocumentInput {
   return { order, customer: { name: customerName, address: null, phone: null }, shop, fabrics, pleatTypes };
 }
 
+describe('renderDocumentHtml: ödemeler (Teslim Revize AR)', () => {
+  const payments = [
+    { id: 'p1', paidOn: '2026-11-14', amount: 1234 },
+    { id: 'p2', paidOn: '2026-11-20', amount: 777 },
+  ];
+  const withPayments = () => {
+    const data = input();
+    return { ...data, order: { ...data.order, payments } };
+  };
+
+  it('teklifte kapora satırından sonra ödeme satırları ve düşmüş Kalan var; sıra kapora, ödemeler, Kalan', () => {
+    const data = withPayments();
+    const doc = buildOrderDocument(data, 'quote');
+    const html = renderDocumentHtml(doc, '');
+    expect(html).toContain('Ödeme · 14.11.2026');
+    expect(html).toContain('Ödeme · 20.11.2026');
+    expect(html).toContain('1.234');
+    expect(html).toContain('777');
+    expect(html.indexOf('Alınan Kapora')).toBeLessThan(html.indexOf('Ödeme · 14.11.2026'));
+    expect(html.indexOf('Ödeme · 20.11.2026')).toBeLessThan(html.lastIndexOf('Kalan'));
+    expect(doc.money.map((line) => line.label)).toEqual([
+      ...buildOrderDocument(input(), 'quote').money.slice(0, -1).map((line) => line.label),
+      'Ödeme · 14.11.2026',
+      'Ödeme · 20.11.2026',
+      'Kalan',
+    ]);
+    const remaining = doc.money[doc.money.length - 1];
+    expect(remaining.tone).toBe('hero');
+    const without = buildOrderDocument(input(), 'quote').money;
+    const base = without[without.length - 1].value;
+    expect(remaining.value).not.toBe(base);
+    // Ödeme satırı kapora satırıyla aynı ton (düz).
+    expect(doc.money.filter((line) => line.label.startsWith('Ödeme')).map((line) => line.tone)).toEqual(['plain', 'plain']);
+  });
+
+  it('ödeme yoksa teklif bugünkü gibi (ödeme satırı yok)', () => {
+    expect(renderDocumentHtml(buildOrderDocument(input(), 'quote'), '')).not.toContain('Ödeme');
+  });
+
+  it('föyde hiçbir para ve ödeme metni yok', () => {
+    const html = renderDocumentHtml(buildOrderDocument(withPayments(), 'production'), '');
+    for (const text of ['Ödeme', 'Kalan', 'Kapora', '1.234', '777', 'TL']) expect(html).not.toContain(text);
+  });
+});
+
 describe('renderDocumentHtml', () => {
   it('föy HTML içinde TL ve hiçbir fiyat dizgesi yok; teklifte var', () => {
     const production = renderDocumentHtml(buildOrderDocument(input(), 'production'), '');
