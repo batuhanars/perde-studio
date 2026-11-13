@@ -2497,3 +2497,10 @@ Contract: `contracts/TESLIM_REVIZE_AR_CONTRACT.md`. Migration v24. Paket yok. ts
 - [x] AR1 ödemeler veri + hesap: `order_payments` (v24), Kalan = Genel Toplam − Kapora − ödemeler, sözleşme Kalan'ı ödemesiz, kilitliyken açık, yedek + testler, commit
 - [x] AR2 Sipariş Özeti `+ Ödeme Ekle` / düzelt / sil, teklif PDF'inde ödemeler, föyde para yok + testler, commit
 - [x] PM: denetim + release APK emülatörde §3 (2026-11-13, 1.0.14 üstüne yükseltme; açık: koyu fonda FON etiketi okunmuyor)
+
+# Teslim Revize AS — 2026-11-13
+
+Contract: `contracts/TESLIM_REVIZE_AS_CONTRACT.md`. Migration yok. Paket yok. tsc temiz · jest geçiyor. Dev push etmez, emülatöre dokunmaz.
+
+- [ ] AS1 renkli fonda etiket zemini (`panelLabelNeedsBackdrop` fonu kapsar), tuval + PDF + testler, commit
+- [ ] PM: release APK emülatörde §3
