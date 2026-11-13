@@ -2503,4 +2503,4 @@ Contract: `contracts/TESLIM_REVIZE_AR_CONTRACT.md`. Migration v24. Paket yok. ts
 Contract: `contracts/TESLIM_REVIZE_AS_CONTRACT.md`. Migration yok. Paket yok. tsc temiz · jest geçiyor. Dev push etmez, emülatöre dokunmaz.
 
 - [x] AS1 renkli fonda etiket zemini (`panelLabelNeedsBackdrop` fonu kapsar), tuval + PDF + testler, commit
-- [ ] PM: release APK emülatörde §3
+- [x] PM: release APK emülatörde §3 (2026-11-13, bordo fonda etiket tuvalde ve föy PDF'inde okunur)
