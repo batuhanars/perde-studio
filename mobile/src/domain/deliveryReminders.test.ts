@@ -29,6 +29,7 @@ function order(id: string, overrides: Partial<Order> = {}, statuses: SupplyStatu
     discountIncludesItems: true,
     paymentTerms: null,
     deposit: null,
+    payments: [],
     lockedAt: null,
     contract: null,
     items: [],

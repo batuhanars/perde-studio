@@ -36,6 +36,16 @@ export interface OrderItem {
 }
 
 /**
+ * Kaporadan sonra alınan ödeme (Teslim Revize AR): tarih (`YYYY-MM-DD`) + tutar (> 0). Kapora `Order.deposit`te
+ * ayrı kalır. `Order.payments` tarihe göre artan, eşit tarihte ekleme sırasıdır.
+ */
+export interface OrderPayment {
+  id: string;
+  paidOn: string;
+  amount: number;
+}
+
+/**
  * Sipariş (Sipariş Akışı Tur 1c, contract §6; Ölçü Modeli v2 Tur A, §4 —
  * `Order` tek tip). `id` kimlik — RAM'de üretilir, kalıcılık gelince (Faz 1'in
  * başka bir turu) aynı kalır. `number` yalnız GÖRÜNTÜ içindir, kimlik değildir
@@ -82,6 +92,8 @@ export interface Order {
   discountIncludesItems: boolean;
   /** Alınan kapora (TL); `null` = girilmedi, hesapta 0. */
   deposit: number | null;
+  /** Kaporadan sonraki ödemeler (Teslim Revize AR); tarih artan, eşitse ekleme sırası. Kalan'dan düşer. */
+  payments: OrderPayment[];
   /** Ödeme şartları (Teslim Revize P2): siparişe ait serbest metin, sözleşmede basılır; boş = `null`. */
   paymentTerms: string | null;
   /** Kilitlendiği an (ISO), `null` = açık (Siparişi Kilitle contract L-a). Durum `OrderStatus`ta değil, buradan türer. */

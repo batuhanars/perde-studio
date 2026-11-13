@@ -240,7 +240,9 @@ export interface OrderMoney {
   grandTotal: number;
   /** Hesapta kullanılan kapora: `order.deposit ?? 0`. */
   deposit: number;
-  /** Genel Toplam − Kapora (negatif olabilir). */
+  /** Σ sonraki ödemeler (Teslim Revize AR); ödeme yoksa 0. */
+  paymentsTotal: number;
+  /** Genel Toplam − Kapora − Σ ödemeler (negatif olabilir). */
   remaining: number;
   /** Fiyatı eksik ÜRÜN satırı sayısı (şerit: "N satırın fiyatı eksik"). */
   missingPriceCount: number;
@@ -250,7 +252,7 @@ export interface OrderMoney {
 
 /** Para zinciri (Ö1), tek yerde. */
 export function orderMoney(
-  order: Pick<Order, 'rooms' | 'discount' | 'discountPercent' | 'discountDivisor' | 'discountIncludesItems' | 'deposit' | 'items'>,
+  order: Pick<Order, 'rooms' | 'discount' | 'discountPercent' | 'discountDivisor' | 'discountIncludesItems' | 'deposit' | 'payments' | 'items'>,
 ): OrderMoney {
   let listTotal = 0;
   let missingPriceCount = 0;
@@ -286,6 +288,7 @@ export function orderMoney(
         ? Math.round(((base * order.discountPercent) / 100) * 100) / 100
         : (order.discount ?? 0);
   const deposit = order.deposit ?? 0;
+  const paymentsTotal = order.payments.reduce((sum, payment) => sum + payment.amount, 0);
   const agreed = base - discount;
   const grandTotal = order.discountIncludesItems ? agreed : agreed + accessories;
   return {
@@ -295,7 +298,8 @@ export function orderMoney(
     accessories,
     grandTotal,
     deposit,
-    remaining: grandTotal - deposit,
+    paymentsTotal,
+    remaining: grandTotal - deposit - paymentsTotal,
     missingPriceCount,
     missingItemPriceCount,
   };
@@ -313,6 +317,7 @@ export const MONEY_LABELS = {
   accessoriesIncluded: 'Aksesuar',
   grandTotal: 'Genel Toplam',
   deposit: 'Alınan Kapora',
+  payment: 'Ödeme',
   remaining: 'Kalan',
 } as const;
 
@@ -328,7 +333,7 @@ export function accessoriesLabel(order: Pick<Order, 'discount' | 'discountPercen
 }
 
 /** Tutar özeti satırının anahtarı (Teslim J5): ekran ve belge sıraya ve etikete bakar, tonu kendi seçer. */
-export type MoneyRowKey = 'listTotal' | 'accessories' | 'discount' | 'agreed' | 'grandTotal' | 'deposit' | 'remaining';
+export type MoneyRowKey = 'listTotal' | 'accessories' | 'discount' | 'agreed' | 'grandTotal' | 'deposit' | 'payment' | 'remaining';
 
 /** Satırın matematik işareti (Teslim Revize AO1/5): değerin SOLUNDA ayrı sütunda; değer metninde eksi tekrarlanmaz. */
 export type MoneySign = '' | '+' | '−' | '=';
@@ -338,6 +343,8 @@ export interface MoneyRow {
   label: string;
   value: string;
   sign: MoneySign;
+  /** Yalnız `payment` satırında: ödemenin kimliği (satır anahtarı ve düzenleme hedefi, Teslim Revize AR). */
+  paymentId?: string;
 }
 
 /**
@@ -345,9 +352,10 @@ export interface MoneyRow {
  * - `discountIncludesItems`: Liste Toplamı · Aksesuar · İskonto · Genel Toplam · Alınan Kapora · Kalan
  *   ("Anlaşılan Tutar" satırı yok, Genel Toplam zaten odur).
  * - eski sipariş: Liste Toplamı · İskonto · Anlaşılan Tutar · Aksesuar (iskonto dışı) · Genel Toplam · Alınan Kapora · Kalan.
+ * - Teslim Revize AR: Alınan Kapora'dan sonra her ödeme için bir `payment` satırı (`Ödeme · GG.AA.YYYY`), sonra Kalan.
  */
 export function orderMoneyRows(
-  order: Pick<Order, 'discount' | 'discountPercent' | 'discountDivisor' | 'discountIncludesItems' | 'deposit'>,
+  order: Pick<Order, 'discount' | 'discountPercent' | 'discountDivisor' | 'discountIncludesItems' | 'deposit' | 'payments'>,
   money: OrderMoney,
 ): MoneyRow[] {
   const listTotal: MoneyRow = { key: 'listTotal', label: MONEY_LABELS.listTotal, value: formatMoney(money.listTotal), sign: '' };
@@ -360,6 +368,14 @@ export function orderMoneyRows(
     value: order.deposit === null ? '—' : formatMoney(order.deposit),
     sign: '−',
   };
+  // Kaporadan sonra her ödeme için bir satır (Teslim Revize AR); ödeme yoksa liste bugünkü gibi.
+  const payments: MoneyRow[] = order.payments.map((payment) => ({
+    key: 'payment',
+    label: `${MONEY_LABELS.payment} · ${formatDeliveryDate(payment.paidOn)}`,
+    value: formatMoney(payment.amount),
+    sign: '−',
+    paymentId: payment.id,
+  }));
   const remaining: MoneyRow = { key: 'remaining', label: MONEY_LABELS.remaining, value: formatMoney(money.remaining), sign: '=' };
   if (order.discountIncludesItems) {
     const accessories: MoneyRow = {
@@ -368,11 +384,11 @@ export function orderMoneyRows(
       value: formatMoney(money.accessories),
       sign: '+',
     };
-    return [listTotal, accessories, discount, grandTotal, deposit, remaining];
+    return [listTotal, accessories, discount, grandTotal, deposit, ...payments, remaining];
   }
   const agreed: MoneyRow = { key: 'agreed', label: MONEY_LABELS.agreed, value: formatMoney(money.agreed), sign: '=' };
   const accessories: MoneyRow = { key: 'accessories', label: accessoriesLabel(order), value: formatMoney(money.accessories), sign: '+' };
-  return [listTotal, discount, agreed, accessories, grandTotal, deposit, remaining];
+  return [listTotal, discount, agreed, accessories, grandTotal, deposit, ...payments, remaining];
 }
 
 /** İskonto pozitif saklanır, gösterimde "−" ile (Ö1). `null` → "—". */
@@ -465,7 +481,7 @@ export function deliveryDateToPickerValue(stored: string | null): Date | null {
  * satırı + aksesuar kalemi), " · " ile. İkisi de yoksa `null` (şerit yok).
  */
 export function orderWarningText(
-  order: Pick<Order, 'rooms' | 'discount' | 'discountPercent' | 'discountDivisor' | 'discountIncludesItems' | 'deposit' | 'items'>,
+  order: Pick<Order, 'rooms' | 'discount' | 'discountPercent' | 'discountDivisor' | 'discountIncludesItems' | 'deposit' | 'payments' | 'items'>,
 ): string | null {
   const measurements = order.rooms.reduce((sum, room) => sum + roomMissing(room).measurements, 0);
   const money = orderMoney(order);

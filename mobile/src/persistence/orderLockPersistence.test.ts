@@ -66,6 +66,7 @@ function order(overrides: Partial<Order> = {}): Order {
     discountIncludesItems: false,
     paymentTerms: null,
     deposit: 200,
+    payments: [],
     lockedAt: null,
     contract: null,
     items: [],

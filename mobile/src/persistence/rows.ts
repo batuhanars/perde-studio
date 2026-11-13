@@ -5,7 +5,7 @@ import { isSupplyStatus, type SupplyStatus } from '../domain/supplyStatus';
 import { parseSignature, type Signature } from '../domain/signature';
 import { SHOP_SETTINGS_ID } from '../domain/catalog';
 import type { Customer } from '../domain/customer';
-import type { Order, OrderItem, OrderStatus } from '../domain/order';
+import type { Order, OrderItem, OrderPayment, OrderStatus } from '../domain/order';
 import { parseProductOptions, serializeProductOptions } from '../domain/productOptions';
 import type {
   CurtainSide,
@@ -41,6 +41,7 @@ export type TableName =
   | 'customers'
   | 'orders'
   | 'order_items'
+  | 'order_payments'
   | 'order_contracts'
   | 'rooms'
   | 'windows'
@@ -91,6 +92,13 @@ export interface OrderItemRow {
   unit: FabricUnit;
   unit_price: number | null;
   supply_status: SupplyStatus;
+}
+
+export interface OrderPaymentRow {
+  id: string;
+  order_id: string;
+  paid_on: string;
+  amount: number;
 }
 
 export interface RoomRow {
@@ -250,6 +258,7 @@ export interface TableRowMap {
   customers: CustomerRow;
   orders: OrderRow;
   order_items: OrderItemRow;
+  order_payments: OrderPaymentRow;
   order_contracts: OrderContractRow;
   rooms: RoomRow;
   windows: WindowRow;
@@ -291,6 +300,7 @@ export const TABLE_COLUMNS: { [T in TableName]: readonly (keyof TableRowMap[T] &
     'payment_terms',
   ],
   order_items: ['id', 'order_id', 'sort_index', 'name', 'quantity', 'unit', 'unit_price', 'supply_status'],
+  order_payments: ['id', 'order_id', 'paid_on', 'amount'],
   order_contracts: [
     'id',
     'order_id',
@@ -411,6 +421,10 @@ export function itemToRow(item: OrderItem, orderId: string, sortIndex: number): 
     unit_price: item.unitPrice,
     supply_status: item.supplyStatus,
   };
+}
+
+export function paymentToRow(payment: OrderPayment, orderId: string): OrderPaymentRow {
+  return { id: payment.id, order_id: orderId, paid_on: payment.paidOn, amount: payment.amount };
 }
 
 const signatureJson = (signature: Signature | null): string | null =>
@@ -621,6 +635,9 @@ export function flattenOrder(order: Order, into: TableRowEntry[]): void {
   order.items.forEach((item, index) => {
     into.push({ table: 'order_items', id: item.id, row: itemToRow(item, order.id, index) });
   });
+  for (const payment of order.payments) {
+    into.push({ table: 'order_payments', id: payment.id, row: paymentToRow(payment, order.id) });
+  }
   if (order.contract !== null) {
     into.push({ table: 'order_contracts', id: order.id, row: orderContractToRow(order.id, order.contract) });
   }
@@ -818,6 +835,10 @@ export function rowToItem(row: OrderItemRow): OrderItem {
   return { id: row.id, name: row.name, quantity: row.quantity, unit: row.unit, unitPrice: row.unit_price, supplyStatus: readStatus(row.supply_status) };
 }
 
+export function rowToPayment(row: OrderPaymentRow): OrderPayment {
+  return { id: row.id, paidOn: row.paid_on, amount: row.amount };
+}
+
 /** Bozuk JSON (olmamalı) sessizce düşmez: `null` döner, çağıran uyarır. */
 export function rowToOrderContract(row: OrderContractRow): OrderContract | null {
   const snapshot = parseContractSnapshot(row.snapshot);
@@ -835,7 +856,13 @@ export function rowToOrderContract(row: OrderContractRow): OrderContract | null 
   };
 }
 
-export function rowToOrder(row: OrderRow, rooms: Room[], items: OrderItem[], contract: OrderContract | null): Order {
+export function rowToOrder(
+  row: OrderRow,
+  rooms: Room[],
+  items: OrderItem[],
+  contract: OrderContract | null,
+  payments: OrderPayment[] = [],
+): Order {
   return {
     id: row.id,
     customerId: row.customer_id,
@@ -850,6 +877,7 @@ export function rowToOrder(row: OrderRow, rooms: Room[], items: OrderItem[], con
     discountPercent: row.discount_percent,
     discountDivisor: row.discount_divisor,
     deposit: row.deposit,
+    payments,
     lockedAt: row.locked_at,
     discountIncludesItems: row.discount_includes_items === 1,
     paymentTerms: row.payment_terms,

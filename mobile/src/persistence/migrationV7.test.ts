@@ -44,7 +44,7 @@ describe.each([1, 2, 3, 4, 5, 6] as const)('migration v7: v%i -> v7', (from) => 
     const db = seededDb(from);
     migrate(db);
 
-    expect(readUserVersion(db)).toBe(23);
+    expect(readUserVersion(db)).toBe(24);
     expect(db.all('SELECT id FROM contract_clauses')).toEqual([]);
 
     const order = db.all<Record<string, SqlValue>>('SELECT * FROM orders')[0];
@@ -63,7 +63,7 @@ describe.each([1, 2, 3, 4, 5, 6] as const)('migration v7: v%i -> v7', (from) => 
     migrate(db);
     insert(db, 'contract_clauses', { id: 'k1', sort_index: 0, text: 'Madde', updated_at: NOW });
     migrate(db);
-    expect(readUserVersion(db)).toBe(23);
+    expect(readUserVersion(db)).toBe(24);
     expect(db.all('SELECT id FROM contract_clauses')).toHaveLength(1);
     expect(db.all('SELECT id FROM orders')).toHaveLength(1);
   });

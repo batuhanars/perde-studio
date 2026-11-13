@@ -12,6 +12,7 @@ import {
   rowToOrder,
   rowToAddon,
   rowToOrderContract,
+  rowToPayment,
   rowToPleatType,
   rowToProductVariant,
   rowToRoom,
@@ -63,6 +64,7 @@ export function loadAll(db: Db): PersistedState {
   const customerRows = selectLive(db, 'customers');
   const orderRows = selectLive(db, 'orders');
   const itemRows = selectLive(db, 'order_items');
+  const paymentRows = selectLive(db, 'order_payments');
   const contractRows = selectLive(db, 'order_contracts');
   const roomRows = selectLive(db, 'rooms');
   const windowRows = selectLive(db, 'windows');
@@ -75,6 +77,7 @@ export function loadAll(db: Db): PersistedState {
   const customerIds = new Set(customers.map((customer) => customer.id));
 
   const itemsByOrder = groupBy(itemRows, (row) => row.order_id);
+  const paymentsByOrder = groupBy(paymentRows, (row) => row.order_id);
   const contractsByOrder = new Map(contractRows.map((row) => [row.order_id, row]));
   const roomsByOrder = groupBy(roomRows, (row) => row.order_id);
   const windowsByRoom = groupBy(windowRows, (row) => row.room_id);
@@ -83,7 +86,7 @@ export function loadAll(db: Db): PersistedState {
   const attachmentsByRustik = groupBy(attachmentRows, (row) => row.rustik_layer_id);
   const addonsByLayer = groupBy(addonRows, (row) => row.layer_id);
 
-  const attached = { orders: 0, order_items: 0, order_contracts: 0, rooms: 0, windows: 0, width_segments: 0, product_layers: 0 };
+  const attached = { orders: 0, order_items: 0, order_payments: 0, order_contracts: 0, rooms: 0, windows: 0, width_segments: 0, product_layers: 0 };
 
   const orders: Order[] = [];
   for (const orderRow of orderRows) {
@@ -121,18 +124,26 @@ export function loadAll(db: Db): PersistedState {
       attached.order_items += 1;
       return rowToItem(row);
     });
+    // Ekleme sırası (rowid) korunur, tarihe göre kararlı sıralanır (Teslim Revize AR).
+    const payments = (paymentsByOrder.get(orderRow.id) ?? [])
+      .map((row) => {
+        attached.order_payments += 1;
+        return rowToPayment(row);
+      })
+      .sort((a, b) => (a.paidOn < b.paidOn ? -1 : a.paidOn > b.paidOn ? 1 : 0));
     const contractRow = contractsByOrder.get(orderRow.id);
     let contract: Order['contract'] = null;
     if (contractRow !== undefined) {
       attached.order_contracts += 1;
       contract = rowToOrderContract(contractRow);
     }
-    orders.push(rowToOrder(orderRow, rooms, items, contract));
+    orders.push(rowToOrder(orderRow, rooms, items, contract, payments));
   }
 
   const orphans: [string, number][] = [
     ['orders', orderRows.length - attached.orders],
     ['order_items', itemRows.length - attached.order_items],
+    ['order_payments', paymentRows.length - attached.order_payments],
     ['order_contracts', contractRows.length - attached.order_contracts],
     ['rooms', roomRows.length - attached.rooms],
     ['windows', windowRows.length - attached.windows],

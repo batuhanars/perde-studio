@@ -1,7 +1,7 @@
 import { hasAnySignature, signOrderContract } from '../../domain/contract';
-import { isOrderLocked, nextOrderNumber, type Order, type OrderItem } from '../../domain/order';
+import { isOrderLocked, nextOrderNumber, type Order, type OrderItem, type OrderPayment } from '../../domain/order';
 import { orderDay } from '../../domain/archiveSearch';
-import { orderDateFromDay } from '../../domain/orderSummary';
+import { deliveryDateToPickerValue, orderDateFromDay } from '../../domain/orderSummary';
 import { DEFAULT_SUPPLY_STATUS, type SupplyStatus } from '../../domain/supplyStatus';
 import { isIncluded } from '../../domain/product';
 import type { ProductLayer, Room } from '../../domain/types';
@@ -12,6 +12,15 @@ import type { MeasurementStore, OrderItemInput, StoreContext, SupplyTarget } fro
 
 function isValidAmount(amount: number | null): boolean {
   return amount === null || Number.isFinite(amount);
+}
+
+function isValidPayment(amount: number, paidOn: string): boolean {
+  return Number.isFinite(amount) && amount > 0 && deliveryDateToPickerValue(paidOn) !== null;
+}
+
+/** Tarihe göre artan, eşit tarihte mevcut (ekleme) sırası: `Array.prototype.sort` kararlı. */
+function sortPayments(payments: OrderPayment[]): OrderPayment[] {
+  return [...payments].sort((a, b) => (a.paidOn < b.paidOn ? -1 : a.paidOn > b.paidOn ? 1 : 0));
 }
 
 /**
@@ -51,6 +60,9 @@ export function createOrderActions({ set, get }: StoreContext): Pick<
   | 'setOrderDiscount'
   | 'setOrderDiscountDivisor'
   | 'setOrderDeposit'
+  | 'addOrderPayment'
+  | 'updateOrderPayment'
+  | 'removeOrderPayment'
   | 'setDeliveryDate'
   | 'setOrderDate'
   | 'setOrderNote'
@@ -70,7 +82,7 @@ export function createOrderActions({ set, get }: StoreContext): Pick<
    * yeniden türetilmez.
    *
    * **Kilit koruması (Siparişi Kilitle L-b) burada:** kilitli siparişte
-   * `allowLocked` verilmedikçe no-op. Yalnız kapora ve teslim tarihi verir.
+   * `allowLocked` verilmedikçe no-op. Yalnız kapora, ödemeler ve teslim tarihi verir (ayrıca ödeme şartları, kilit, imza, ürün durumu).
    */
   function patchOrder(orderId: string, change: (order: Order) => Order, allowLocked = false): void {
     set((state) => {
@@ -155,6 +167,7 @@ export function createOrderActions({ set, get }: StoreContext): Pick<
           discountIncludesItems: true,
           paymentTerms: null,
           deposit: null,
+          payments: [],
           lockedAt: null,
           contract: null,
           items: [],
@@ -245,6 +258,45 @@ export function createOrderActions({ set, get }: StoreContext): Pick<
       if (!isValidAmount(amount)) return;
       patchOrder(orderId, (order) => (order.deposit === amount ? order : { ...order, deposit: amount }), true);
     },
+
+    // Kaporadan sonraki ödemeler (Teslim Revize AR): kilitliyken de yazılır (kapora gibi, `allowLocked`).
+    // Tutar > 0 ve sonlu, tarih `YYYY-MM-DD` olmalı; yoksa no-op. Liste tarihe göre kararlı sıralı tutulur.
+    addOrderPayment: (orderId, amount, paidOn) => {
+      if (!isValidPayment(amount, paidOn)) return null;
+      if (!get().orders.some((order) => order.id === orderId)) return null;
+      const id = newId();
+      patchOrder(orderId, (order) => ({ ...order, payments: sortPayments([...order.payments, { id, paidOn, amount }]) }), true);
+      return id;
+    },
+
+    updateOrderPayment: (orderId, paymentId, patch) => {
+      patchOrder(
+        orderId,
+        (order) => {
+          const current = order.payments.find((payment) => payment.id === paymentId);
+          if (current === undefined) return order;
+          const amount = patch.amount ?? current.amount;
+          const paidOn = patch.paidOn ?? current.paidOn;
+          if (!isValidPayment(amount, paidOn)) return order;
+          if (amount === current.amount && paidOn === current.paidOn) return order;
+          return {
+            ...order,
+            payments: sortPayments(order.payments.map((payment) => (payment === current ? { ...payment, amount, paidOn } : payment))),
+          };
+        },
+        true,
+      );
+    },
+
+    removeOrderPayment: (orderId, paymentId) =>
+      patchOrder(
+        orderId,
+        (order) =>
+          order.payments.some((payment) => payment.id === paymentId)
+            ? { ...order, payments: order.payments.filter((payment) => payment.id !== paymentId) }
+            : order,
+        true,
+      ),
 
     setDeliveryDate: (orderId, date) =>
       patchOrder(orderId, (order) => (order.deliveryDate === date ? order : { ...order, deliveryDate: date }), true),

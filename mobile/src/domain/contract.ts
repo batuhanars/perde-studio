@@ -117,7 +117,8 @@ export function buildContractDocument(input: ContractDocumentInput): ContractDoc
     money: [
       { label: 'Tutar', value: formatMoney(money.grandTotal), tone: 'plain' },
       { label: 'Kapora', value: order.deposit === null ? NONE : formatMoney(order.deposit), tone: 'plain' },
-      { label: MONEY_LABELS.remaining, value: formatMoney(money.remaining), tone: 'hero' },
+      // Sözleşme kapora sonrası ödemeleri içermez (Teslim Revize AR): Kalan = Tutar − Kapora, imzalı metin sonraki ödemeyle anlamsızlaşmaz.
+      { label: MONEY_LABELS.remaining, value: formatMoney(money.grandTotal - (order.deposit ?? 0)), tone: 'hero' },
     ],
     clauses: liveClauses(input.clauses).map((clause) => clause.text),
     confirmation: CONTRACT_CONFIRMATION,

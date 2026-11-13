@@ -70,6 +70,7 @@ function makeOrder(rooms: Room[], overrides: Partial<Order> = {}): Order {
     discountIncludesItems: false,
     paymentTerms: null,
     deposit: null,
+    payments: [],
     lockedAt: null,
     contract: null,
     items: [],

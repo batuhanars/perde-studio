@@ -59,6 +59,7 @@ function order(id: string, deliveryDate: string | null): Order {
     discountIncludesItems: true,
     paymentTerms: null,
     deposit: null,
+    payments: [],
     lockedAt: null,
     contract: null,
     items: [],

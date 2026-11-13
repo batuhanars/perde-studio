@@ -444,6 +444,16 @@ export interface MeasurementStore {
    */
   setOrderDiscountDivisor: (orderId: string, divisor: number | null) => void;
   setOrderDeposit: (orderId: string, amount: number | null) => void;
+  /**
+   * Kaporadan sonraki ödeme ekler (Teslim Revize AR); yeni ödemenin kimliğini döner. `amount` sonlu ve > 0,
+   * `paidOn` geçerli `YYYY-MM-DD` olmalı, yoksa `null` (kayıt açılmaz). Kilitli siparişte de çalışır.
+   * Liste tarihe göre artan, eşit tarihte ekleme sırasıdır.
+   */
+  addOrderPayment: (orderId: string, amount: number, paidOn: string) => string | null;
+  /** Ödemenin tutarını ve/veya tarihini düzeltir; geçersiz değer no-op. Kilitli siparişte de çalışır. */
+  updateOrderPayment: (orderId: string, paymentId: string, patch: { amount?: number; paidOn?: string }) => void;
+  /** Ödemeyi siler (kalıcı katmanda tombstone). Kilitli siparişte de çalışır. */
+  removeOrderPayment: (orderId: string, paymentId: string) => void;
   /** `YYYY-MM-DD` (`deliveryDateFromPicker`) ya da `null` (temizle). */
   setDeliveryDate: (orderId: string, date: string | null) => void;
   /**
@@ -479,7 +489,7 @@ export interface MeasurementStore {
   markAllOrdered: (orderId: string) => void;
   /**
    * Siparişi kilitler (`lockedAt = now`, ISO). Zaten kilitliyse no-op (tarih
-   * değişmez). Kilitliyken yalnız `setOrderDeposit` ve `setDeliveryDate`
+   * değişmez). Kilitliyken yalnız `setOrderDeposit`, ödeme eylemleri ve `setDeliveryDate`
    * çalışır; ölçü/fiyat/not/oda/iskonto/aksesuar/geri al-ileri al no-op'tur
    * (Siparişi Kilitle L-b). Koruma: `mutate()` (oda içi), `patchOrder()`
    * (sipariş düzeyi), oda ve geçmiş eylemlerinin başı.
