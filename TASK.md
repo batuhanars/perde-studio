@@ -2504,3 +2504,10 @@ Contract: `contracts/TESLIM_REVIZE_AS_CONTRACT.md`. Migration yok. Paket yok. ts
 
 - [x] AS1 renkli fonda etiket zemini (`panelLabelNeedsBackdrop` fonu kapsar), tuval + PDF + testler, commit
 - [x] PM: release APK emülatörde §3 (2026-11-13, bordo fonda etiket tuvalde ve föy PDF'inde okunur)
+
+# Teslim Revize AT — 2026-11-14
+
+Contract: `contracts/TESLIM_REVIZE_AT_CONTRACT.md`. Migration yok. Paket yok. tsc temiz · jest geçiyor. Dev push etmez, emülatöre dokunmaz.
+
+- [ ] AT1 sözleşmede Alınan Ödeme (tek satır, ödeme varsa) + Kalan = Sipariş Özeti Kalan'ı; ek teklif ödemeleriyle; imzalı görüntüler değişmez + testler, commit
+- [ ] PM: release APK emülatörde §2
