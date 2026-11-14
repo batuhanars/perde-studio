@@ -50,10 +50,10 @@ function v22Db(): Db {
 
 describe('migration v23 (Teslim Revize AN)', () => {
   it('sürüm 23; eski kalemler (kaynak, durum, sıra) korunur, indeks yerinde', () => {
-    expect(CURRENT_SCHEMA_VERSION).toBe(24);
+    expect(CURRENT_SCHEMA_VERSION).toBe(25);
     const db = v22Db();
     migrate(db);
-    expect(readUserVersion(db)).toBe(24);
+    expect(readUserVersion(db)).toBe(25);
     expect(db.all<Row>('SELECT id, source, supply_status, sort_index, unit_price FROM layer_addons ORDER BY sort_index')).toEqual([
       { id: 'ad1', source: 'drive', supply_status: 'ordered', sort_index: 0, unit_price: 1200 },
       { id: 'ad2', source: 'option', supply_status: 'not_ordered', sort_index: 1, unit_price: null },
@@ -107,7 +107,7 @@ describe('migration v23 (Teslim Revize AN)', () => {
     };
     const order: Order = {
       id: 'o1', customerId: 'c1', number: 1, status: 'measuring', orderDate: NOW, deliveryDate: null, modelNo: null, note: null, archivedAt: null,
-      discount: null, discountPercent: null, discountDivisor: null, discountIncludesItems: true, deposit: null, payments: [], paymentTerms: null, lockedAt: null, contract: null,
+      discount: null, discountPercent: null, discountDivisor: null, discountIncludesItems: true, deposit: null, depositMethod: null, payments: [], paymentTerms: null, lockedAt: null, contract: null,
       items: [],
       rooms: [{ id: 'r1', sortIndex: 0, name: 'Salon', windows: [{ id: 'w1', sortIndex: 0, widthSegments: [], leftHeight: null, rightHeight: null, productLayers: [layer], canvasPosition: { x: 0, y: 0 }, note: null }] }],
     };
@@ -134,7 +134,7 @@ describe('migration v23 (Teslim Revize AN)', () => {
       const candidate = openNodeDb(file);
       fillV22(candidate);
       expect(inspectBackup(candidate)).toMatchObject({ ok: true, customerCount: 1, orderCount: 1 });
-      expect(readUserVersion(candidate)).toBe(24);
+      expect(readUserVersion(candidate)).toBe(25);
       candidate.close();
 
       const live = openNodeDb();

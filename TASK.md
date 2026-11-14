@@ -2516,6 +2516,6 @@ Contract: `contracts/TESLIM_REVIZE_AT_CONTRACT.md`. Migration yok. Paket yok. ts
 
 Contract: `contracts/TESLIM_REVIZE_AU_CONTRACT.md`. AT'den sonra. Migration v25. Paket yok. tsc temiz · jest geçiyor. Dev push etmez, emülatöre dokunmaz.
 
-- [ ] AU1 ödeme türü veri + satırlar: `order_payments.method`, `orders.deposit_method` (v25, CHECK yok), Nakit · Havale/EFT · Kredi Kartı, zorunlu değil, etiketler, yedek + testler, commit
+- [x] AU1 ödeme türü veri + satırlar: `order_payments.method`, `orders.deposit_method` (v25, CHECK yok), Nakit · Havale/EFT · Kredi Kartı, zorunlu değil, etiketler, yedek + testler, commit
 - [ ] AU2 ekran: ödeme penceresinde tür, `+ Ödeme Ekle` yeni ödeme penceresi, kapora penceresi (tutar + tür), teklifte tür + testler, commit
 - [ ] PM: release APK emülatörde §3

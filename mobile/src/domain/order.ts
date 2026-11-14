@@ -36,6 +36,27 @@ export interface OrderItem {
 }
 
 /**
+ * Ödeme türü (Teslim Revize AU): sabit liste, zorunlu değil. Kod İngilizce; arayüz metni `PAYMENT_METHODS`ta, tek yerde.
+ * Tür hiçbir tutarı etkilemez (taksit, komisyon, vade yok).
+ */
+export type PaymentMethod = 'cash' | 'transfer' | 'card';
+
+export const PAYMENT_METHODS: readonly { value: PaymentMethod; label: string }[] = [
+  { value: 'cash', label: 'Nakit' },
+  { value: 'transfer', label: 'Havale/EFT' },
+  { value: 'card', label: 'Kredi Kartı' },
+];
+
+/** Üç değer dışındaki her şey (bozuk satır, bilinmeyen tür) `null`. */
+export function normalizePaymentMethod(value: unknown): PaymentMethod | null {
+  return PAYMENT_METHODS.some((method) => method.value === value) ? (value as PaymentMethod) : null;
+}
+
+export function paymentMethodLabel(method: PaymentMethod): string {
+  return PAYMENT_METHODS.find((entry) => entry.value === method)?.label ?? '';
+}
+
+/**
  * Kaporadan sonra alınan ödeme (Teslim Revize AR): tarih (`YYYY-MM-DD`) + tutar (> 0). Kapora `Order.deposit`te
  * ayrı kalır. `Order.payments` tarihe göre artan, eşit tarihte ekleme sırasıdır.
  */
@@ -43,6 +64,8 @@ export interface OrderPayment {
   id: string;
   paidOn: string;
   amount: number;
+  /** Ödeme türü (Teslim Revize AU); `null` = türsüz (eski kayıtlar). */
+  method: PaymentMethod | null;
 }
 
 /**
@@ -92,6 +115,8 @@ export interface Order {
   discountIncludesItems: boolean;
   /** Alınan kapora (TL); `null` = girilmedi, hesapta 0. */
   deposit: number | null;
+  /** Kaporanın ödeme türü (Teslim Revize AU); kapora boşken (`deposit = null`) her zaman `null`. */
+  depositMethod: PaymentMethod | null;
   /** Kaporadan sonraki ödemeler (Teslim Revize AR); tarih artan, eşitse ekleme sırası. Kalan'dan düşer. */
   payments: OrderPayment[];
   /** Ödeme şartları (Teslim Revize P2): siparişe ait serbest metin, sözleşmede basılır; boş = `null`. */

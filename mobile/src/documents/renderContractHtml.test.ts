@@ -45,7 +45,7 @@ function order(): Order {
     discountIncludesItems: false,
     paymentTerms: null,
     deposit: 4567,
-    payments: [],
+    depositMethod: null, payments: [],
     lockedAt: '2026-10-12T10:00:00.000Z',
     contract: null,
     items: [{ id: 'i1', name: 'Korniş', quantity: 2, unit: 'adet', unitPrice: 8888, supplyStatus: 'not_ordered' }],
@@ -104,7 +104,7 @@ describe('renderContractHtml logo', () => {
 });
 
 describe('sözleşme: alınan ödemeler (Teslim Revize AT)', () => {
-  const PAID = [{ id: 'p1', paidOn: '2026-11-14', amount: 1234 }];
+  const PAID = [{ id: 'p1', paidOn: '2026-11-14', amount: 1234, method: null }];
   function contractWith(payments: Order['payments']): OrderContract {
     const input: ContractSnapshotInput = {
       order: { ...order(), payments },

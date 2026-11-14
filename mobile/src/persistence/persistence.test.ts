@@ -70,7 +70,7 @@ function makeOrder(rooms: Room[], overrides: Partial<Order> = {}): Order {
     discountIncludesItems: false,
     paymentTerms: null,
     deposit: null,
-    payments: [],
+    depositMethod: null, payments: [],
     lockedAt: null,
     contract: null,
     items: [],
@@ -396,7 +396,7 @@ describe('applyRowOps', () => {
     const bad: RowOp = {
       kind: 'upsert',
       table: 'orders',
-      row: { id: 'o1', customer_id: 'yok', number: 1, status: 'draft', order_date: T0, delivery_date: null, model_no: null, note: null, archived_at: null, discount: null, discount_percent: null, discount_divisor: null, deposit: null, locked_at: null, discount_includes_items: 0, payment_terms: null },
+      row: { id: 'o1', customer_id: 'yok', number: 1, status: 'draft', order_date: T0, delivery_date: null, model_no: null, note: null, archived_at: null, discount: null, discount_percent: null, discount_divisor: null, deposit: null, deposit_method: null, locked_at: null, discount_includes_items: 0, payment_terms: null },
     };
 
     expect(() => applyRowOps(db, [good, bad], T0)).toThrow();

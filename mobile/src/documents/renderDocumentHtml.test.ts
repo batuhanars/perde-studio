@@ -61,7 +61,7 @@ function input(customerName = 'Kazım'): OrderDocumentInput {
     discountIncludesItems: false,
     paymentTerms: null,
     deposit: 4567,
-    payments: [],
+    depositMethod: null, payments: [],
     lockedAt: '2026-10-12T10:00:00.000Z',
     contract: null,
     items: [{ id: 'i1', name: 'Korniş', quantity: 2, unit: 'adet', unitPrice: 8888, supplyStatus: 'not_ordered' }],
@@ -90,8 +90,8 @@ function input(customerName = 'Kazım'): OrderDocumentInput {
 
 describe('renderDocumentHtml: ödemeler (Teslim Revize AR)', () => {
   const payments = [
-    { id: 'p1', paidOn: '2026-11-14', amount: 1234 },
-    { id: 'p2', paidOn: '2026-11-20', amount: 777 },
+    { id: 'p1', paidOn: '2026-11-14', amount: 1234, method: null },
+    { id: 'p2', paidOn: '2026-11-20', amount: 777, method: null },
   ];
   const withPayments = () => {
     const data = input();

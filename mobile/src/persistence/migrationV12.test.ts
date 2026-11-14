@@ -55,8 +55,8 @@ describe('migration v12: rustik ataması tablosu ve quantity_unit (Teslim Revize
 
     migrate(db);
 
-    expect(readUserVersion(db)).toBe(24);
-    expect(CURRENT_SCHEMA_VERSION).toBe(24);
+    expect(readUserVersion(db)).toBe(25);
+    expect(CURRENT_SCHEMA_VERSION).toBe(25);
     const after = layers(db);
     expect(after).toHaveLength(before.length);
     for (const old of before) {
@@ -113,7 +113,7 @@ describe('migration v12: rustik ataması tablosu ve quantity_unit (Teslim Revize
     const db = v11Db();
     insert(db, 'app_meta', { key: 'snapshot_at', value: NOW });
     expect(inspectBackup(db)).toMatchObject({ ok: true, orderCount: 2 });
-    expect(readUserVersion(db)).toBe(24);
+    expect(readUserVersion(db)).toBe(25);
     migrate(db);
     expect(layers(db).filter((row) => row.quantity_unit === 'mt')).toHaveLength(3);
   });

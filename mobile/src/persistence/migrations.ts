@@ -759,11 +759,21 @@ CREATE INDEX idx_order_payments_order ON order_payments(order_id);
 `;
 
 /**
+ * v25 (Teslim Revize AU): ödeme türü. Ödemede ve kaporada isteğe bağlı (`NULL` = türsüz; eski kayıtlar türsüz kalır).
+ * Bilinçli olarak CHECK kısıtı YOK: yeni tür (çek/senet) migration'sız eklenebilsin. Geçerlilik domain'de
+ * (`normalizePaymentMethod`): `cash`, `transfer`, `card` dışındaki her değer okunurken `null`'a düşer.
+ */
+const SCHEMA_V25 = `
+ALTER TABLE order_payments ADD COLUMN method TEXT;
+ALTER TABLE orders ADD COLUMN deposit_method TEXT;
+`;
+
+/**
  * `MIGRATIONS[i]`, `user_version = i` iken uygulanır; sonra `user_version`
  * `i + 1` olur (K9). Yayınlanmış bir migration bir daha düzenlenmez:
  * değişiklik yeni eleman olarak eklenir.
  */
-export const MIGRATIONS: readonly string[] = [SCHEMA_V1, SCHEMA_V2, SCHEMA_V3, SCHEMA_V4, SCHEMA_V5, SCHEMA_V6, SCHEMA_V7, SCHEMA_V8, SCHEMA_V9, SCHEMA_V10, SCHEMA_V11, SCHEMA_V12, SCHEMA_V13, SCHEMA_V14, SCHEMA_V15, SCHEMA_V16, SCHEMA_V17, SCHEMA_V18, SCHEMA_V19, SCHEMA_V20, SCHEMA_V21, SCHEMA_V22, SCHEMA_V23, SCHEMA_V24];
+export const MIGRATIONS: readonly string[] = [SCHEMA_V1, SCHEMA_V2, SCHEMA_V3, SCHEMA_V4, SCHEMA_V5, SCHEMA_V6, SCHEMA_V7, SCHEMA_V8, SCHEMA_V9, SCHEMA_V10, SCHEMA_V11, SCHEMA_V12, SCHEMA_V13, SCHEMA_V14, SCHEMA_V15, SCHEMA_V16, SCHEMA_V17, SCHEMA_V18, SCHEMA_V19, SCHEMA_V20, SCHEMA_V21, SCHEMA_V22, SCHEMA_V23, SCHEMA_V24, SCHEMA_V25];
 
 export const CURRENT_SCHEMA_VERSION = MIGRATIONS.length;
 

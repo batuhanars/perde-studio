@@ -1,7 +1,7 @@
 import type { StoreApi } from 'zustand';
 
 import type { ContractRole, ContractSnapshot } from '../../domain/contract';
-import type { Order, OrderItem } from '../../domain/order';
+import type { Order, OrderItem, PaymentMethod } from '../../domain/order';
 import type { ComponentDetail, ComponentPick, LayerComponent } from '../../domain/layerComponents';
 import type { OptionsPatch } from '../../domain/productOptions';
 import type { Signature } from '../../domain/signature';
@@ -443,15 +443,16 @@ export interface MeasurementStore {
    * yapar; `null` üçünü de boşaltır. `1` ve altı ile `NaN` no-op. Kilitli siparişte no-op.
    */
   setOrderDiscountDivisor: (orderId: string, divisor: number | null) => void;
-  setOrderDeposit: (orderId: string, amount: number | null) => void;
+  /** Kaporayı ve ödeme türünü yazar (Teslim Revize AU); `amount` `null` ise tür de `null` olur. Kilitli siparişte de çalışır. */
+  setOrderDeposit: (orderId: string, amount: number | null, method?: PaymentMethod | null) => void;
   /**
    * Kaporadan sonraki ödeme ekler (Teslim Revize AR); yeni ödemenin kimliğini döner. `amount` sonlu ve > 0,
    * `paidOn` geçerli `YYYY-MM-DD` olmalı, yoksa `null` (kayıt açılmaz). Kilitli siparişte de çalışır.
    * Liste tarihe göre artan, eşit tarihte ekleme sırasıdır.
    */
-  addOrderPayment: (orderId: string, amount: number, paidOn: string) => string | null;
-  /** Ödemenin tutarını ve/veya tarihini düzeltir; geçersiz değer no-op. Kilitli siparişte de çalışır. */
-  updateOrderPayment: (orderId: string, paymentId: string, patch: { amount?: number; paidOn?: string }) => void;
+  addOrderPayment: (orderId: string, amount: number, paidOn: string, method?: PaymentMethod | null) => string | null;
+  /** Ödemenin tutarını, tarihini ve/veya türünü düzeltir; geçersiz değer no-op. Kilitli siparişte de çalışır. */
+  updateOrderPayment: (orderId: string, paymentId: string, patch: { amount?: number; paidOn?: string; method?: PaymentMethod | null }) => void;
   /** Ödemeyi siler (kalıcı katmanda tombstone). Kilitli siparişte de çalışır. */
   removeOrderPayment: (orderId: string, paymentId: string) => void;
   /** `YYYY-MM-DD` (`deliveryDateFromPicker`) ya da `null` (temizle). */

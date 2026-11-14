@@ -166,7 +166,7 @@ function orderOf(id: string, customerId: string, number: number, orderDate: stri
     discountIncludesItems: false,
     paymentTerms: null,
     deposit: null,
-    payments: [],
+    depositMethod: null, payments: [],
     lockedAt: null,
     contract: null,
     items: [],

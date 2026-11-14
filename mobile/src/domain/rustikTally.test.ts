@@ -46,7 +46,7 @@ function order(rooms: Room[]): Order {
     discountIncludesItems: false,
     paymentTerms: null,
     deposit: null,
-    payments: [],
+    depositMethod: null, payments: [],
     lockedAt: '2026-10-12T10:00:00.000Z',
     contract: null,
     items: [],

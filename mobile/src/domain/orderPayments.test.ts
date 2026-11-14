@@ -22,14 +22,14 @@ function order(overrides: Partial<Order> = {}): Order {
   return {
     id: 'o1', customerId: 'c1', number: 1, status: 'measuring', orderDate: '2026-11-13T10:00:00.000Z', deliveryDate: null, modelNo: null, note: null,
     archivedAt: null, discount: null, discountPercent: null, discountDivisor: null, discountIncludesItems: true, paymentTerms: null, deposit: null,
-    payments: [], lockedAt: null, contract: null, items: [], rooms: [],
+    depositMethod: null, payments: [], lockedAt: null, contract: null, items: [], rooms: [],
     ...overrides,
   };
 }
 
 const PAYMENTS = [
-  { id: 'p1', paidOn: '2026-11-14', amount: 20000 },
-  { id: 'p2', paidOn: '2026-11-20', amount: 5000.5 },
+  { id: 'p1', paidOn: '2026-11-14', amount: 20000, method: null },
+  { id: 'p2', paidOn: '2026-11-20', amount: 5000.5, method: null },
 ];
 
 describe('orderMoney: ödemeler', () => {
@@ -102,7 +102,7 @@ describe('sözleşme: alınan ödemeler (Teslim Revize AT)', () => {
   it('sahibi örneği: 210.000, kapora yok, ödemeler 155.000 -> Kalan 55.000', () => {
     const doc = build(order({
       rooms: listOf(210000),
-      payments: [{ id: 'a', paidOn: '2026-11-01', amount: 100000 }, { id: 'b', paidOn: '2026-11-05', amount: 55000 }],
+      payments: [{ id: 'a', paidOn: '2026-11-01', amount: 100000, method: null }, { id: 'b', paidOn: '2026-11-05', amount: 55000, method: null }],
     }));
     expect(doc.money.map((box) => box.value)).toEqual([formatMoney(210000), '—', formatMoney(155000), formatMoney(55000)]);
   });

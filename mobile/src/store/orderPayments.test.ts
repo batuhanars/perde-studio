@@ -87,3 +87,35 @@ describe('kilitli siparişte ödeme', () => {
     expect(order().lockedAt).toBe(T0);
   });
 });
+
+describe('ödeme türü (Teslim Revize AU)', () => {
+  it('ekleme türü yazar; türsüz null; bozuk değer null; düzeltme türü değiştirir ve kaldırır', () => {
+    const plain = ms().addOrderPayment(orderId, 100, '2026-11-14')!;
+    const typed = ms().addOrderPayment(orderId, 200, '2026-11-15', 'transfer')!;
+    const bad = ms().addOrderPayment(orderId, 300, '2026-11-16', 'cek' as never)!;
+    expect(order().payments.map((payment) => payment.method)).toEqual([null, 'transfer', null]);
+    ms().updateOrderPayment(orderId, typed, { method: 'card' });
+    expect(order().payments.find((payment) => payment.id === typed)!.method).toBe('card');
+    ms().updateOrderPayment(orderId, typed, { method: null });
+    expect(order().payments.find((payment) => payment.id === typed)!.method).toBeNull();
+    const before = ms().orders;
+    ms().updateOrderPayment(orderId, plain, { method: null });
+    ms().updateOrderPayment(orderId, bad, { amount: 300 });
+    expect(ms().orders).toBe(before);
+  });
+
+  it('kapora türü: tutarla yazılır; tutar boşalınca tür de null; kilitliyken çalışır', () => {
+    expect(order().depositMethod).toBeNull();
+    ms().setOrderDeposit(orderId, 12000, 'cash');
+    expect(order()).toMatchObject({ deposit: 12000, depositMethod: 'cash' });
+    ms().setOrderDeposit(orderId, 12000, 'card');
+    expect(order().depositMethod).toBe('card');
+    ms().lockOrder(orderId, T0);
+    ms().setOrderDeposit(orderId, 15000, 'transfer');
+    expect(order()).toMatchObject({ deposit: 15000, depositMethod: 'transfer' });
+    ms().setOrderDeposit(orderId, null, 'cash');
+    expect(order()).toMatchObject({ deposit: null, depositMethod: null });
+    ms().updateOrderPayment(orderId, ms().addOrderPayment(orderId, 10, '2026-11-14', 'card')!, { method: 'cash' });
+    expect(order().payments[0].method).toBe('cash');
+  });
+});

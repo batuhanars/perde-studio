@@ -1,7 +1,7 @@
 import type { Fabric, PleatType, ProductVariant } from './catalog';
 import { layerFabricLines } from './catalog';
 import { parseMoney, parseNum } from './measurement';
-import type { Order, OrderItem } from './order';
+import { paymentMethodLabel, type Order, type OrderItem } from './order';
 import { missingSummaryText, roomMissing } from './missing';
 import { addonTotal, formatMoney, layerMissingPriceCount, layerQuantityUnit, layerTotal, lineTotal } from './pricing';
 import { chainSuffix, isIncluded, productLayerLabels } from './product';
@@ -355,7 +355,7 @@ export interface MoneyRow {
  * - Teslim Revize AR: Alınan Kapora'dan sonra her ödeme için bir `payment` satırı (`Ödeme · GG.AA.YYYY`), sonra Kalan.
  */
 export function orderMoneyRows(
-  order: Pick<Order, 'discount' | 'discountPercent' | 'discountDivisor' | 'discountIncludesItems' | 'deposit' | 'payments'>,
+  order: Pick<Order, 'discount' | 'discountPercent' | 'discountDivisor' | 'discountIncludesItems' | 'deposit' | 'depositMethod' | 'payments'>,
   money: OrderMoney,
 ): MoneyRow[] {
   const listTotal: MoneyRow = { key: 'listTotal', label: MONEY_LABELS.listTotal, value: formatMoney(money.listTotal), sign: '' };
@@ -364,14 +364,19 @@ export function orderMoneyRows(
   const grandTotal: MoneyRow = { key: 'grandTotal', label: MONEY_LABELS.grandTotal, value: formatMoney(money.grandTotal), sign: '=' };
   const deposit: MoneyRow = {
     key: 'deposit',
-    label: MONEY_LABELS.deposit,
+    label:
+      order.deposit === null || order.depositMethod === null
+        ? MONEY_LABELS.deposit
+        : `${MONEY_LABELS.deposit} · ${paymentMethodLabel(order.depositMethod)}`,
     value: order.deposit === null ? '—' : formatMoney(order.deposit),
     sign: '−',
   };
   // Kaporadan sonra her ödeme için bir satır (Teslim Revize AR); ödeme yoksa liste bugünkü gibi.
   const payments: MoneyRow[] = order.payments.map((payment) => ({
     key: 'payment',
-    label: `${MONEY_LABELS.payment} · ${formatDeliveryDate(payment.paidOn)}`,
+    label:
+      `${MONEY_LABELS.payment} · ${formatDeliveryDate(payment.paidOn)}` +
+      (payment.method === null ? '' : ` · ${paymentMethodLabel(payment.method)}`),
     value: formatMoney(payment.amount),
     sign: '−',
     paymentId: payment.id,

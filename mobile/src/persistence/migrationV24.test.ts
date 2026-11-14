@@ -38,7 +38,7 @@ function fillV23(db: Db): void {
 function order(overrides: Partial<Order> = {}): Order {
   return {
     id: 'o1', customerId: 'c1', number: 1, status: 'measuring', orderDate: NOW, deliveryDate: null, modelNo: null, note: null, archivedAt: null,
-    discount: null, discountPercent: null, discountDivisor: null, discountIncludesItems: true, deposit: 12000, payments: [], paymentTerms: null,
+    discount: null, discountPercent: null, discountDivisor: null, discountIncludesItems: true, deposit: 12000, depositMethod: null, payments: [], paymentTerms: null,
     lockedAt: null, contract: null, items: [], rooms: [],
     ...overrides,
   };
@@ -58,11 +58,11 @@ function stateWith(o: Order): PersistedState {
 
 describe('migration v24 (Teslim Revize AR)', () => {
   it('v23 veritabanı korunur, tablo boş açılır; eski siparişin ödemesi yok', () => {
-    expect(CURRENT_SCHEMA_VERSION).toBe(24);
+    expect(CURRENT_SCHEMA_VERSION).toBe(25);
     const db = openNodeDb();
     fillV23(db);
     migrate(db);
-    expect(readUserVersion(db)).toBe(24);
+    expect(readUserVersion(db)).toBe(25);
     expect(db.all<Row>('SELECT id, deposit FROM orders')).toEqual([{ id: 'o1', deposit: 12000 }]);
     expect(db.all('SELECT * FROM order_payments')).toEqual([]);
     expect(db.all<Row>("SELECT name FROM sqlite_master WHERE type = 'index' AND name = 'idx_order_payments_order'")).toHaveLength(1);
@@ -86,9 +86,9 @@ describe('migration v24 (Teslim Revize AR)', () => {
     migrate(db);
     const persister = createPersister(db, undefined, () => NOW);
     const payments = [
-      { id: 'a', paidOn: '2026-11-14', amount: 20000 },
-      { id: 'b', paidOn: '2026-11-17', amount: 500.5 },
-      { id: 'c', paidOn: '2026-11-17', amount: 300 },
+      { id: 'a', paidOn: '2026-11-14', amount: 20000, method: null },
+      { id: 'b', paidOn: '2026-11-17', amount: 500.5, method: null },
+      { id: 'c', paidOn: '2026-11-17', amount: 300, method: null },
     ];
     const first = stateWith(order({ payments }));
     expect(persister.flush(first)).toEqual({ status: 'written' });
@@ -107,8 +107,8 @@ describe('migration v24 (Teslim Revize AR)', () => {
   it('tarih düzeltilince sıra tarihe göre döner (satır yerinde güncellenir)', () => {
     const db = openNodeDb();
     migrate(db);
-    const a = { id: 'a', paidOn: '2026-11-14', amount: 100 };
-    const b = { id: 'b', paidOn: '2026-11-16', amount: 200 };
+    const a = { id: 'a', paidOn: '2026-11-14', amount: 100, method: null };
+    const b = { id: 'b', paidOn: '2026-11-16', amount: 200, method: null };
     const first = stateWith(order({ payments: [a, b] }));
     createPersister(db, undefined, () => NOW).flush(first);
     const moved = stateWith(order({ payments: [{ ...b, paidOn: '2026-11-13' }, a] }));
@@ -119,7 +119,7 @@ describe('migration v24 (Teslim Revize AR)', () => {
   it('sipariş silinince ödemeleri de tombstone olur', () => {
     const db = openNodeDb();
     migrate(db);
-    const first = stateWith(order({ payments: [{ id: 'a', paidOn: '2026-11-14', amount: 100 }] }));
+    const first = stateWith(order({ payments: [{ id: 'a', paidOn: '2026-11-14', amount: 100, method: null }] }));
     createPersister(db, undefined, () => NOW).flush(first);
     createPersister(db, first, () => LATER).flush({ ...first, orders: [] });
     expect(db.all<Row>('SELECT id, deleted FROM order_payments')).toEqual([{ id: 'a', deleted: 1 }]);
@@ -140,12 +140,12 @@ describe('migration v24 (Teslim Revize AR)', () => {
       const candidate = openNodeDb(file);
       fillV23(candidate);
       expect(inspectBackup(candidate)).toMatchObject({ ok: true, customerCount: 1, orderCount: 1 });
-      expect(readUserVersion(candidate)).toBe(24);
+      expect(readUserVersion(candidate)).toBe(25);
       candidate.close();
 
       const live = openNodeDb();
       migrate(live);
-      const stale = stateWith(order({ payments: [{ id: 'x', paidOn: '2026-11-14', amount: 1 }] }));
+      const stale = stateWith(order({ payments: [{ id: 'x', paidOn: '2026-11-14', amount: 1, method: null }] }));
       createPersister(live, undefined, () => NOW).flush(stale);
       restoreFromFile(live, file, NOW);
       const restored = loadAll(live).orders[0];
@@ -157,7 +157,7 @@ describe('migration v24 (Teslim Revize AR)', () => {
     it('yeni yedek ödemeleri taşır (yaz -> yedekle -> geri yükle)', () => {
       const source = openNodeDb();
       migrate(source);
-      const state = stateWith(order({ payments: [{ id: 'a', paidOn: '2026-11-14', amount: 20000 }, { id: 'b', paidOn: '2026-11-18', amount: 7000 }] }));
+      const state = stateWith(order({ payments: [{ id: 'a', paidOn: '2026-11-14', amount: 20000, method: null }, { id: 'b', paidOn: '2026-11-18', amount: 7000, method: null }] }));
       createPersister(source, undefined, () => NOW).flush(state);
       const file = path.join(tmpDir, 'yedek-v24.db');
       writeBackupFile(source, file, NOW);

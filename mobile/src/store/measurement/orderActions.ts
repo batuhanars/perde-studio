@@ -1,5 +1,5 @@
 import { hasAnySignature, signOrderContract } from '../../domain/contract';
-import { isOrderLocked, nextOrderNumber, type Order, type OrderItem, type OrderPayment } from '../../domain/order';
+import { isOrderLocked, nextOrderNumber, normalizePaymentMethod, type Order, type OrderItem, type OrderPayment } from '../../domain/order';
 import { orderDay } from '../../domain/archiveSearch';
 import { deliveryDateToPickerValue, orderDateFromDay } from '../../domain/orderSummary';
 import { DEFAULT_SUPPLY_STATUS, type SupplyStatus } from '../../domain/supplyStatus';
@@ -167,6 +167,7 @@ export function createOrderActions({ set, get }: StoreContext): Pick<
           discountIncludesItems: true,
           paymentTerms: null,
           deposit: null,
+          depositMethod: null,
           payments: [],
           lockedAt: null,
           contract: null,
@@ -254,18 +255,27 @@ export function createOrderActions({ set, get }: StoreContext): Pick<
       );
     },
 
-    setOrderDeposit: (orderId, amount) => {
+    // Kapora + türü tek eylemde (Teslim Revize AU): ikisi aynı pencereden kaydedilir. Tutar `null` -> tür de `null`.
+    setOrderDeposit: (orderId, amount, method = null) => {
       if (!isValidAmount(amount)) return;
-      patchOrder(orderId, (order) => (order.deposit === amount ? order : { ...order, deposit: amount }), true);
+      const nextMethod = amount === null ? null : normalizePaymentMethod(method);
+      patchOrder(
+        orderId,
+        (order) =>
+          order.deposit === amount && order.depositMethod === nextMethod
+            ? order
+            : { ...order, deposit: amount, depositMethod: nextMethod },
+        true,
+      );
     },
 
     // Kaporadan sonraki ödemeler (Teslim Revize AR): kilitliyken de yazılır (kapora gibi, `allowLocked`).
     // Tutar > 0 ve sonlu, tarih `YYYY-MM-DD` olmalı; yoksa no-op. Liste tarihe göre kararlı sıralı tutulur.
-    addOrderPayment: (orderId, amount, paidOn) => {
+    addOrderPayment: (orderId, amount, paidOn, method = null) => {
       if (!isValidPayment(amount, paidOn)) return null;
       if (!get().orders.some((order) => order.id === orderId)) return null;
       const id = newId();
-      patchOrder(orderId, (order) => ({ ...order, payments: sortPayments([...order.payments, { id, paidOn, amount }]) }), true);
+      patchOrder(orderId, (order) => ({ ...order, payments: sortPayments([...order.payments, { id, paidOn, amount, method: normalizePaymentMethod(method) }]) }), true);
       return id;
     },
 
@@ -278,10 +288,11 @@ export function createOrderActions({ set, get }: StoreContext): Pick<
           const amount = patch.amount ?? current.amount;
           const paidOn = patch.paidOn ?? current.paidOn;
           if (!isValidPayment(amount, paidOn)) return order;
-          if (amount === current.amount && paidOn === current.paidOn) return order;
+          const method = patch.method === undefined ? current.method : normalizePaymentMethod(patch.method);
+          if (amount === current.amount && paidOn === current.paidOn && method === current.method) return order;
           return {
             ...order,
-            payments: sortPayments(order.payments.map((payment) => (payment === current ? { ...payment, amount, paidOn } : payment))),
+            payments: sortPayments(order.payments.map((payment) => (payment === current ? { ...payment, amount, paidOn, method } : payment))),
           };
         },
         true,

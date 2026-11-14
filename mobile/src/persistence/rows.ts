@@ -5,7 +5,7 @@ import { isSupplyStatus, type SupplyStatus } from '../domain/supplyStatus';
 import { parseSignature, type Signature } from '../domain/signature';
 import { SHOP_SETTINGS_ID } from '../domain/catalog';
 import type { Customer } from '../domain/customer';
-import type { Order, OrderItem, OrderPayment, OrderStatus } from '../domain/order';
+import { normalizePaymentMethod, type Order, type OrderItem, type OrderPayment, type OrderStatus } from '../domain/order';
 import { parseProductOptions, serializeProductOptions } from '../domain/productOptions';
 import type {
   CurtainSide,
@@ -78,6 +78,7 @@ export interface OrderRow {
   discount_percent: number | null;
   discount_divisor: number | null;
   deposit: number | null;
+  deposit_method: string | null;
   locked_at: string | null;
   discount_includes_items: 0 | 1;
   payment_terms: string | null;
@@ -99,6 +100,7 @@ export interface OrderPaymentRow {
   order_id: string;
   paid_on: string;
   amount: number;
+  method: string | null;
 }
 
 export interface RoomRow {
@@ -295,12 +297,13 @@ export const TABLE_COLUMNS: { [T in TableName]: readonly (keyof TableRowMap[T] &
     'discount_percent',
     'discount_divisor',
     'deposit',
+    'deposit_method',
     'locked_at',
     'discount_includes_items',
     'payment_terms',
   ],
   order_items: ['id', 'order_id', 'sort_index', 'name', 'quantity', 'unit', 'unit_price', 'supply_status'],
-  order_payments: ['id', 'order_id', 'paid_on', 'amount'],
+  order_payments: ['id', 'order_id', 'paid_on', 'amount', 'method'],
   order_contracts: [
     'id',
     'order_id',
@@ -403,6 +406,7 @@ export function orderToRow(order: Order): OrderRow {
     discount_percent: order.discountPercent,
     discount_divisor: order.discountDivisor,
     deposit: order.deposit,
+    deposit_method: order.depositMethod,
     locked_at: order.lockedAt,
     discount_includes_items: order.discountIncludesItems ? (1 as const) : (0 as const),
     payment_terms: order.paymentTerms,
@@ -424,7 +428,7 @@ export function itemToRow(item: OrderItem, orderId: string, sortIndex: number): 
 }
 
 export function paymentToRow(payment: OrderPayment, orderId: string): OrderPaymentRow {
-  return { id: payment.id, order_id: orderId, paid_on: payment.paidOn, amount: payment.amount };
+  return { id: payment.id, order_id: orderId, paid_on: payment.paidOn, amount: payment.amount, method: payment.method };
 }
 
 const signatureJson = (signature: Signature | null): string | null =>
@@ -836,7 +840,7 @@ export function rowToItem(row: OrderItemRow): OrderItem {
 }
 
 export function rowToPayment(row: OrderPaymentRow): OrderPayment {
-  return { id: row.id, paidOn: row.paid_on, amount: row.amount };
+  return { id: row.id, paidOn: row.paid_on, amount: row.amount, method: normalizePaymentMethod(row.method) };
 }
 
 /** Bozuk JSON (olmamalı) sessizce düşmez: `null` döner, çağıran uyarır. */
@@ -877,6 +881,7 @@ export function rowToOrder(
     discountPercent: row.discount_percent,
     discountDivisor: row.discount_divisor,
     deposit: row.deposit,
+    depositMethod: normalizePaymentMethod(row.deposit_method),
     payments,
     lockedAt: row.locked_at,
     discountIncludesItems: row.discount_includes_items === 1,

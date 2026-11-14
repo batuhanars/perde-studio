@@ -49,10 +49,10 @@ function v21Db(): Db {
 
 describe('migration v22 (Teslim Revize AK)', () => {
   it('sürüm 22; mevcut satırlar not_ordered, ayar NULL, veri korunur', () => {
-    expect(CURRENT_SCHEMA_VERSION).toBe(24);
+    expect(CURRENT_SCHEMA_VERSION).toBe(25);
     const db = v21Db();
     migrate(db);
-    expect(readUserVersion(db)).toBe(24);
+    expect(readUserVersion(db)).toBe(25);
     expect(db.all<Row>('SELECT id, supply_status FROM product_layers')).toEqual([{ id: 'l1', supply_status: 'not_ordered' }]);
     expect(db.all<Row>('SELECT id, supply_status FROM layer_addons')).toEqual([{ id: 'ad1', supply_status: 'not_ordered' }]);
     expect(db.all<Row>('SELECT id, supply_status FROM order_items')).toEqual([{ id: 'i1', supply_status: 'not_ordered' }]);
@@ -77,7 +77,7 @@ describe('migration v22 (Teslim Revize AK)', () => {
     const snapshot = () => JSON.stringify([db.all('SELECT * FROM product_layers'), db.all('SELECT * FROM shop_settings')]);
     const first = snapshot();
     migrate(db);
-    expect(readUserVersion(db)).toBe(24);
+    expect(readUserVersion(db)).toBe(25);
     expect(snapshot()).toBe(first);
   });
 
@@ -107,7 +107,7 @@ describe('migration v22 (Teslim Revize AK)', () => {
     };
     const order: Order = {
       id: 'o1', customerId: 'c1', number: 1, status: 'measuring', orderDate: NOW, deliveryDate: null, modelNo: null, note: null, archivedAt: null,
-      discount: null, discountPercent: null, discountDivisor: null, discountIncludesItems: true, deposit: null, payments: [], paymentTerms: null, lockedAt: null, contract: null,
+      discount: null, discountPercent: null, discountDivisor: null, discountIncludesItems: true, deposit: null, depositMethod: null, payments: [], paymentTerms: null, lockedAt: null, contract: null,
       items: [{ id: 'i1', name: 'Korniş', quantity: 1, unit: 'mt', unitPrice: null, supplyStatus: 'in_shop' }],
       rooms: [{ id: 'r1', sortIndex: 0, name: 'Salon', windows: [{ id: 'w1', sortIndex: 0, widthSegments: [], leftHeight: null, rightHeight: null, productLayers: [layer], canvasPosition: { x: 0, y: 0 }, note: null }] }],
     };
@@ -149,7 +149,7 @@ describe('migration v22 (Teslim Revize AK)', () => {
       const candidate = openNodeDb(file);
       fillV21(candidate);
       expect(inspectBackup(candidate)).toMatchObject({ ok: true, customerCount: 1, orderCount: 1 });
-      expect(readUserVersion(candidate)).toBe(24);
+      expect(readUserVersion(candidate)).toBe(25);
       candidate.close();
 
       const live = openNodeDb();
