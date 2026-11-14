@@ -321,3 +321,29 @@ describe('renderDocumentHtml: perde grubu (AO4)', () => {
     expect(html).toContain('Tül');
   });
 });
+
+describe('renderDocumentHtml: ödeme türü (Teslim Revize AU)', () => {
+  const typed = () => {
+    const data = input();
+    return {
+      ...data,
+      order: {
+        ...data.order,
+        deposit: 5000,
+        depositMethod: 'cash' as const,
+        payments: [{ id: 'p1', paidOn: '2026-11-14', amount: 1234, method: 'transfer' as const }],
+      },
+    };
+  };
+
+  it('teklifte tür satır etiketlerinde görünür', () => {
+    const html = renderDocumentHtml(buildOrderDocument(typed(), 'quote'), '');
+    expect(html).toContain('Ödeme · 14.11.2026 · Havale/EFT');
+    expect(html).toContain('Alınan Kapora · Nakit');
+  });
+
+  it('föyde tür ve ödeme metni yok', () => {
+    const html = renderDocumentHtml(buildOrderDocument(typed(), 'production'), '');
+    for (const text of ['Havale', 'Nakit', 'Kredi', 'Ödeme', 'Kapora']) expect(html).not.toContain(text);
+  });
+});

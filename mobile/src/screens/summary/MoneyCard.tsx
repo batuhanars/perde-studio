@@ -6,14 +6,15 @@ import { confirmLockOrder, confirmUnlockOrder } from '../../components/shared/co
 import { NumericKeypad } from '../../components/shared/NumericKeypad';
 import { AppText } from '../../components/ui/AppText';
 import { isOrderLocked, type Order, type OrderPayment } from '../../domain/order';
-import { deliveryDateFromPicker, formatDiscount, orderMoney, orderMoneyRows, type MoneySign } from '../../domain/orderSummary';
+import { formatDiscount, orderMoney, orderMoneyRows, type MoneySign } from '../../domain/orderSummary';
 import { formatMoney } from '../../domain/pricing';
 import { useMeasurementStore } from '../../store/measurementStore';
 import { TOUCH } from '../../theme/layout';
+import { DepositFormBox } from './DepositFormBox';
 import { DocumentButtons } from './DocumentButtons';
 import { PaymentFormBox } from './PaymentFormBox';
 
-type KeypadField = { field: 'discount' | 'deposit' | 'payment'; rect: Rect };
+type KeypadField = { field: 'discount'; rect: Rect };
 
 const ROW_CLASS = 'flex-row items-center justify-between gap-2 rounded-[10px] border px-3.5';
 
@@ -95,10 +96,9 @@ function EditRow({
 }
 
 /** Kesikli "+ Ödeme Ekle" düğmesi: mevcut "Ekle" görsel dili (`add` token'ları), kaporadan sonra yeni ödeme. */
-function AddPaymentButton({ onPress, buttonRef }: { onPress: () => void; buttonRef: React.RefObject<View | null> }) {
+function AddPaymentButton({ onPress }: { onPress: () => void }) {
   return (
     <Pressable
-      ref={buttonRef}
       onPress={onPress}
       accessibilityLabel="Ödeme Ekle"
       className="items-center justify-center rounded-xl border-[1.5px] border-dashed border-add-border bg-add-bg"
@@ -119,7 +119,8 @@ function AddPaymentButton({ onPress, buttonRef }: { onPress: () => void; buttonR
  * olduğu gibi gösterilir.
  *
  * **Ödemeler (Teslim Revize AR):** Alınan Kapora'nın altında her ödeme bir satır (`Ödeme · GG.AA.YYYY`); dokununca
- * `PaymentFormBox` (tutar, tarih, sil). Altında kesikli "+ Ödeme Ekle": birimsiz tuş takımı, tarih bugün. İkisi de
+ * `PaymentFormBox` (tutar, tarih, tür, sil). Altında kesikli "+ Ödeme Ekle": aynı pencere yeni kipte (Teslim Revize AU).
+ * Alınan Kapora dokununca `DepositFormBox` (tutar + tür). İkisi de
  * kilitliyken açık (kapora gibi).
  *
  * **Kilit (Sipariş Kilit L-c/L-d/L-e):** Kalan'ın altında "Siparişi Kilitle"
@@ -130,19 +131,16 @@ function AddPaymentButton({ onPress, buttonRef }: { onPress: () => void; buttonR
 export function MoneyCard({ order }: { order: Order }) {
   const locked = isOrderLocked(order);
   const setOrderDiscountDivisor = useMeasurementStore((state) => state.setOrderDiscountDivisor);
-  const setOrderDeposit = useMeasurementStore((state) => state.setOrderDeposit);
-  const addOrderPayment = useMeasurementStore((state) => state.addOrderPayment);
   const money = orderMoney(order);
 
   const [keypad, setKeypad] = useState<KeypadField | null>(null);
   const discountRef = useRef<View>(null);
-  const depositRef = useRef<View>(null);
-  const addPaymentRef = useRef<View>(null);
   const [editingPayment, setEditingPayment] = useState<OrderPayment | null>(null);
+  const [addingPayment, setAddingPayment] = useState(false);
+  const [editingDeposit, setEditingDeposit] = useState(false);
 
-  function openKeypad(field: 'discount' | 'deposit' | 'payment') {
-    const node = field === 'discount' ? discountRef.current : field === 'deposit' ? depositRef.current : addPaymentRef.current;
-    node?.measureInWindow((x, y, width, height) => setKeypad({ field, rect: { x, y, width, height } }));
+  function openDiscountKeypad() {
+    discountRef.current?.measureInWindow((x, y, width, height) => setKeypad({ field: 'discount', rect: { x, y, width, height } }));
   }
 
   // Yazılan bölenin canlı TL karşılığı (A-d, AG): hesap `orderMoney` ile aynı fonksiyondan.
@@ -168,7 +166,7 @@ export function MoneyCard({ order }: { order: Order }) {
               {locked ? (
                 <ReadRow label={row.label} value={row.value} tone="plain" />
               ) : (
-                <EditRow label={row.label} value={row.value} onPress={() => openKeypad('discount')} rowRef={discountRef} />
+                <EditRow label={row.label} value={row.value} onPress={openDiscountKeypad} rowRef={discountRef} />
               )}
             </SignedRow>
           );
@@ -176,7 +174,7 @@ export function MoneyCard({ order }: { order: Order }) {
         if (row.key === 'deposit') {
           return (
             <SignedRow key={row.key} sign={row.sign}>
-              <EditRow label={row.label} value={row.value} onPress={() => openKeypad('deposit')} rowRef={depositRef} />
+              <EditRow label={row.label} value={row.value} onPress={() => setEditingDeposit(true)} />
             </SignedRow>
           );
         }
@@ -200,7 +198,7 @@ export function MoneyCard({ order }: { order: Order }) {
               <View className="flex-row gap-1.5">
                 <View className="w-5" />
                 <View className="min-w-0 flex-1">
-                  <AddPaymentButton onPress={() => openKeypad('payment')} buttonRef={addPaymentRef} />
+                  <AddPaymentButton onPress={() => setAddingPayment(true)} />
                 </View>
               </View>
               <SignedRow sign={row.sign}>
@@ -262,26 +260,30 @@ export function MoneyCard({ order }: { order: Order }) {
       {keypad !== null && (
         <NumericKeypad
           key={keypad.field}
-          fieldLabel={keypad.field === 'discount' ? 'İskonto (bölen)' : keypad.field === 'payment' ? 'Ödeme (TL)' : 'Alınan Kapora (TL)'}
+          fieldLabel="İskonto (bölen)"
           // Eski yüzdeli ya da tutarlı siparişte boş açılır (A-d): `discountDivisor` null.
-          currentValue={keypad.field === 'discount' ? order.discountDivisor : keypad.field === 'payment' ? null : order.deposit}
+          currentValue={order.discountDivisor}
           fieldRect={keypad.rect}
           // Bölende birim eki yok ('' birimsiz kipi açar: ondalık girilir, değer olduğu gibi döner).
-          unitSuffix={keypad.field === 'discount' ? '' : 'TL'}
-          min={keypad.field === 'discount' ? 1 : keypad.field === 'payment' ? 0 : undefined}
-          minMessage={keypad.field === 'discount' ? "1'den büyük olmalı" : keypad.field === 'payment' ? "0'dan büyük olmalı" : undefined}
-          hint={keypad.field === 'discount' ? discountHint : undefined}
-          onSubmit={(value) => {
-            if (keypad.field === 'discount') setOrderDiscountDivisor(order.id, value);
-            else if (keypad.field === 'deposit') setOrderDeposit(order.id, value);
-            // Boş / 0 tutar kayıt açmaz; tarih bugün (yerel gün).
-            else if (value !== null && value > 0) addOrderPayment(order.id, value, deliveryDateFromPicker(new Date()));
-          }}
+          unitSuffix=""
+          min={1}
+          minMessage="1'den büyük olmalı"
+          hint={discountHint}
+          onSubmit={(value) => setOrderDiscountDivisor(order.id, value)}
           onClose={() => setKeypad(null)}
         />
       )}
 
-      <PaymentFormBox orderId={order.id} payment={editingPayment} onClose={() => setEditingPayment(null)} />
+      <PaymentFormBox
+        orderId={order.id}
+        payment={editingPayment}
+        creating={addingPayment}
+        onClose={() => {
+          setEditingPayment(null);
+          setAddingPayment(false);
+        }}
+      />
+      <DepositFormBox order={order} visible={editingDeposit} onClose={() => setEditingDeposit(false)} />
     </View>
   );
 }
