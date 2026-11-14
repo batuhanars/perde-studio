@@ -2510,7 +2510,7 @@ Contract: `contracts/TESLIM_REVIZE_AS_CONTRACT.md`. Migration yok. Paket yok. ts
 Contract: `contracts/TESLIM_REVIZE_AT_CONTRACT.md`. Migration yok. Paket yok. tsc temiz · jest geçiyor. Dev push etmez, emülatöre dokunmaz.
 
 - [x] AT1 sözleşmede Alınan Ödeme (tek satır, ödeme varsa) + Kalan = Sipariş Özeti Kalan'ı; ek teklif ödemeleriyle; imzalı görüntüler değişmez + testler, commit
-- [ ] PM: release APK emülatörde §2
+- [x] PM: release APK emülatörde §2 (2026-11-14, 1.0.14 üstüne yükseltme; dört kutu, Kalan = özet Kalan'ı, imzadan sonra ödeme imzalıyı değiştirmez)
 
 # Teslim Revize AU — 2026-11-14
 
@@ -2518,4 +2518,4 @@ Contract: `contracts/TESLIM_REVIZE_AU_CONTRACT.md`. AT'den sonra. Migration v25.
 
 - [x] AU1 ödeme türü veri + satırlar: `order_payments.method`, `orders.deposit_method` (v25, CHECK yok), Nakit · Havale/EFT · Kredi Kartı, zorunlu değil, etiketler, yedek + testler, commit
 - [x] AU2 ekran: ödeme penceresinde tür, `+ Ödeme Ekle` yeni ödeme penceresi, kapora penceresi (tutar + tür), teklifte tür + testler, commit
-- [ ] PM: release APK emülatörde §3
+- [x] PM: release APK emülatörde §3 (2026-11-14; ödeme + kapora türü, tür kaldırma, kilitliyken açık, yeniden açılışta duruyor, teklifte tür, sözleşmede yok; yedek geri yükleme yalnız testlerle)
