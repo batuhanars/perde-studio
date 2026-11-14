@@ -20,6 +20,9 @@ import { isSignatureValid } from './signature';
 
 const NONE = '—';
 
+/** Sözleşme para kutularının etiketleri, tek yerde (Teslim Revize AT). Kalan: `MONEY_LABELS.remaining`. */
+const CONTRACT_MONEY_LABELS = { total: 'Tutar', deposit: 'Kapora', payments: 'Alınan Ödeme' } as const;
+
 /** İmza kutularının üstündeki sabit cümle (dc.html "SÖZLEŞME İÇERİĞİ"). */
 export const CONTRACT_CONFIRMATION = 'Ölçüler yerinde alınmış ve taraflarca teyit edilmiştir.';
 
@@ -62,7 +65,7 @@ export interface ContractDocument {
   buyer: ContractParty;
   /** "Sipariş Özeti" satırları (etiket, değer). */
   summary: { label: string; value: string }[];
-  /** Tutar · Kapora · Kalan. */
+  /** Tutar · Kapora · [Alınan Ödeme ·] Kalan (ödeme yoksa Alınan Ödeme kutusu yok). */
   money: ContractMoneyBox[];
   /** Madde metinleri, sıralı. Numara sıradan türer (1., 2., ...). */
   clauses: string[];
@@ -115,10 +118,14 @@ export function buildContractDocument(input: ContractDocumentInput): ContractDoc
     buyer: customer ?? { name: NONE, address: null, phone: null },
     summary,
     money: [
-      { label: 'Tutar', value: formatMoney(money.grandTotal), tone: 'plain' },
-      { label: 'Kapora', value: order.deposit === null ? NONE : formatMoney(order.deposit), tone: 'plain' },
-      // Sözleşme kapora sonrası ödemeleri içermez (Teslim Revize AR): Kalan = Tutar − Kapora, imzalı metin sonraki ödemeyle anlamsızlaşmaz.
-      { label: MONEY_LABELS.remaining, value: formatMoney(money.grandTotal - (order.deposit ?? 0)), tone: 'hero' },
+      { label: CONTRACT_MONEY_LABELS.total, value: formatMoney(money.grandTotal), tone: 'plain' },
+      { label: CONTRACT_MONEY_LABELS.deposit, value: order.deposit === null ? NONE : formatMoney(order.deposit), tone: 'plain' },
+      // Teslim Revize AT: ödeme varsa tek satır (toplam); Kalan her durumda Sipariş Özeti'nin Kalan'ı. İmzadan sonra
+      // eklenen ödeme imzalı belgeye yansımaz çünkü imzalı belge saklı anlık görüntüden çizilir.
+      ...(order.payments.length === 0
+        ? []
+        : [{ label: CONTRACT_MONEY_LABELS.payments, value: formatMoney(money.paymentsTotal), tone: 'plain' as const }]),
+      { label: MONEY_LABELS.remaining, value: formatMoney(money.remaining), tone: 'hero' },
     ],
     clauses: liveClauses(input.clauses).map((clause) => clause.text),
     confirmation: CONTRACT_CONFIRMATION,
@@ -140,8 +147,8 @@ export type ContractSnapshotInput = ContractDocumentInput & Pick<OrderDocumentIn
 export function buildContractSnapshot(input: ContractSnapshotInput): ContractSnapshot {
   return {
     document: buildContractDocument(input),
-    // Ek teklif de sözleşme gibi kapora sonrası ödemesiz çizilir (Teslim Revize AR): imzalı belgede Kalan = Tutar − Kapora her yerde aynı.
-    quote: buildOrderDocument({ ...input, order: { ...input.order, payments: [] } }, 'quote'),
+    // Ek teklif ödemeleriyle çizilir (Teslim Revize AT): sözleşme ve ekindeki teklif aynı Kalan'ı gösterir.
+    quote: buildOrderDocument(input, 'quote'),
   };
 }
 

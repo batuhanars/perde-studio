@@ -2509,7 +2509,7 @@ Contract: `contracts/TESLIM_REVIZE_AS_CONTRACT.md`. Migration yok. Paket yok. ts
 
 Contract: `contracts/TESLIM_REVIZE_AT_CONTRACT.md`. Migration yok. Paket yok. tsc temiz · jest geçiyor. Dev push etmez, emülatöre dokunmaz.
 
-- [ ] AT1 sözleşmede Alınan Ödeme (tek satır, ödeme varsa) + Kalan = Sipariş Özeti Kalan'ı; ek teklif ödemeleriyle; imzalı görüntüler değişmez + testler, commit
+- [x] AT1 sözleşmede Alınan Ödeme (tek satır, ödeme varsa) + Kalan = Sipariş Özeti Kalan'ı; ek teklif ödemeleriyle; imzalı görüntüler değişmez + testler, commit
 - [ ] PM: release APK emülatörde §2
 
 # Teslim Revize AU — 2026-11-14

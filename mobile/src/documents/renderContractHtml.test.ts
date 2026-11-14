@@ -3,6 +3,7 @@ import {
   buildContractSnapshot,
   contractFileName,
   isContractComplete,
+  parseContractSnapshot,
   type ContractSnapshotInput,
   type OrderContract,
 } from '../domain/contract';
@@ -102,7 +103,7 @@ describe('renderContractHtml logo', () => {
   });
 });
 
-describe('sözleşme: ödemeler girmez (Teslim Revize AR)', () => {
+describe('sözleşme: alınan ödemeler (Teslim Revize AT)', () => {
   const PAID = [{ id: 'p1', paidOn: '2026-11-14', amount: 1234 }];
   function contractWith(payments: Order['payments']): OrderContract {
     const input: ContractSnapshotInput = {
@@ -116,11 +117,18 @@ describe('sözleşme: ödemeler girmez (Teslim Revize AR)', () => {
     return { snapshot: buildContractSnapshot(input), customerSignature: SIG_A, customerSignedAt: '2026-10-15T10:00:00.000Z', sellerSignature: SIG_B, sellerSignedAt: '2026-10-15T10:05:00.000Z', customerNationalId: null, reopenedAt: null };
   }
 
-  it("imza anında ödeme olsa da sözleşme HTML'inde (ek teklif dahil) ödeme satırı yok; ödemesizle birebir aynı", () => {
-    const paid = renderContractHtml(contractWith(PAID), '');
-    expect(paid).not.toContain('Ödeme ·');
-    expect(paid).not.toContain('1.234');
-    expect(paid).toBe(renderContractHtml(contractWith([]), ''));
+  it('ödemesiz: üç kutu, "Alınan Ödeme" yok', () => {
+    const html = renderContractHtml(contractWith([]), '');
+    expect(html).not.toContain('Alınan Ödeme');
+    expect(contractWith([]).snapshot.document.money.map((box) => box.label)).toEqual(['Tutar', 'Kapora', 'Kalan']);
+  });
+
+  it('ödemeli: HTML dört kutu, "Alınan Ödeme" ve ek teklifte ödeme satırı', () => {
+    const signed = contractWith(PAID);
+    const html = renderContractHtml(signed, '');
+    expect(html).toContain('Alınan Ödeme');
+    expect(html).toContain('Ödeme ·');
+    expect(signed.snapshot.document.money.map((box) => box.label)).toEqual(['Tutar', 'Kapora', 'Alınan Ödeme', 'Kalan']);
   });
 
   it('imzalı kayıt dondurulmuş: sonradan sipariş ödeme alınca kayıttan çizilen HTML değişmez', () => {
@@ -129,7 +137,13 @@ describe('sözleşme: ödemeler girmez (Teslim Revize AR)', () => {
     const live = { ...order(), payments: PAID };
     expect(live.payments).toHaveLength(1);
     expect(renderContractHtml(signed, '')).toBe(before);
-    expect(signed.snapshot.document.money.map((box) => box.label)).toEqual(['Tutar', 'Kapora', 'Kalan']);
+  });
+
+  it('eski (üç kutulu, ödemesiz ek teklifli) saklı görüntü parse edilir ve bozulmadan çizilir', () => {
+    const signed = contractWith([]);
+    const reparsed = parseContractSnapshot(JSON.stringify(signed.snapshot));
+    expect(reparsed).not.toBeNull();
+    expect(renderContractHtml({ ...signed, snapshot: reparsed! }, '')).toBe(renderContractHtml(signed, ''));
   });
 });
 

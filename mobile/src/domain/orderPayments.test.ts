@@ -1,4 +1,4 @@
-import { buildContractDocument } from './contract';
+import { buildContractDocument, buildContractSnapshot } from './contract';
 import type { Order } from './order';
 import { formatDeliveryDate, orderMoney, orderMoneyRows } from './orderSummary';
 import { formatMoney } from './pricing';
@@ -80,16 +80,42 @@ describe('orderMoneyRows: ödeme satırları', () => {
   });
 });
 
-describe('sözleşme: ödemeler girmez', () => {
+describe('sözleşme: alınan ödemeler (Teslim Revize AT)', () => {
   const shop = { shopName: 'Dükkân', shopAddress: null, shopPhone: null, shopTaxOffice: null, shopTaxNumber: null };
-  const build = (o: Order) =>
-    buildContractDocument({ order: o, customer: { name: 'Ayşe', address: null, phone: null }, shop: shop as never, clauses: [] });
+  const customer = { name: 'Ayşe', address: null, phone: null };
+  const build = (o: Order) => buildContractDocument({ order: o, customer, shop: shop as never, clauses: [] });
 
-  it("Kalan = Tutar − Kapora; sonraki ödeme sözleşmedeki Kalan'ı değiştirmez", () => {
-    const plain = build(order({ rooms: listOf(50000), deposit: 12000 }));
-    const paid = build(order({ rooms: listOf(50000), deposit: 12000, payments: PAYMENTS }));
-    expect(paid.money).toEqual(plain.money);
-    expect(paid.money.map((box) => box.label)).toEqual(['Tutar', 'Kapora', 'Kalan']);
-    expect(paid.money[2].value).toBe(formatMoney(38000));
+  it('ödemesiz: üç kutu, Kalan = Tutar − Kapora', () => {
+    const doc = build(order({ rooms: listOf(50000), deposit: 12000 }));
+    expect(doc.money.map((box) => box.label)).toEqual(['Tutar', 'Kapora', 'Kalan']);
+    expect(doc.money[2].value).toBe(formatMoney(38000));
+  });
+
+  it('kapora + ödemeler: dört kutu, Kalan Sipariş Özeti ile aynı', () => {
+    const o = order({ rooms: listOf(50000), deposit: 12000, payments: PAYMENTS });
+    const doc = build(o);
+    expect(doc.money.map((box) => box.label)).toEqual(['Tutar', 'Kapora', 'Alınan Ödeme', 'Kalan']);
+    expect(doc.money[2].value).toBe(formatMoney(orderMoney(o).paymentsTotal));
+    expect(doc.money[3].value).toBe(formatMoney(orderMoney(o).remaining));
+  });
+
+  it('sahibi örneği: 210.000, kapora yok, ödemeler 155.000 -> Kalan 55.000', () => {
+    const doc = build(order({
+      rooms: listOf(210000),
+      payments: [{ id: 'a', paidOn: '2026-11-01', amount: 100000 }, { id: 'b', paidOn: '2026-11-05', amount: 55000 }],
+    }));
+    expect(doc.money.map((box) => box.value)).toEqual([formatMoney(210000), '—', formatMoney(155000), formatMoney(55000)]);
+  });
+
+  it('anlık görüntü: ek teklif ödemeleri taşır, Kalan sözleşmeyle aynı; sonraki ödeme saklı görüntüyü değiştirmez', () => {
+    const input = { order: order({ rooms: listOf(50000), deposit: 12000, payments: [PAYMENTS[0]] }), customer, shop: shop as never, clauses: [], fabrics: [], pleatTypes: [], variants: [] };
+    const snapshot = buildContractSnapshot(input as never);
+    const quoteRemaining = snapshot.quote.money.find((row) => row.label === 'Kalan');
+    expect(quoteRemaining?.value).toBe(snapshot.document.money[snapshot.document.money.length - 1].value);
+    expect(snapshot.quote.money.some((row) => row.label.startsWith('Ödeme'))).toBe(true);
+    const frozen = JSON.stringify(snapshot);
+    buildContractSnapshot({ ...input, order: { ...input.order, payments: PAYMENTS } } as never);
+    expect(JSON.stringify(snapshot)).toBe(frozen);
+    expect(snapshot.document.money[3].value).toBe(formatMoney(18000));
   });
 });
