@@ -2519,3 +2519,10 @@ Contract: `contracts/TESLIM_REVIZE_AU_CONTRACT.md`. AT'den sonra. Migration v25.
 - [x] AU1 ödeme türü veri + satırlar: `order_payments.method`, `orders.deposit_method` (v25, CHECK yok), Nakit · Havale/EFT · Kredi Kartı, zorunlu değil, etiketler, yedek + testler, commit
 - [x] AU2 ekran: ödeme penceresinde tür, `+ Ödeme Ekle` yeni ödeme penceresi, kapora penceresi (tutar + tür), teklifte tür + testler, commit
 - [x] PM: release APK emülatörde §3 (2026-11-14; ödeme + kapora türü, tür kaldırma, kilitliyken açık, yeniden açılışta duruyor, teklifte tür, sözleşmede yok; yedek geri yükleme yalnız testlerle)
+
+# Teslim Revize AV — 2026-11-22
+
+Contract: `contracts/TESLIM_REVIZE_AV_CONTRACT.md`. AU'dan sonra. Migration yok. Paket yok. tsc temiz · jest geçiyor. Dev push etmez, emülatöre dokunmaz.
+
+- [ ] AV1 dar mekanik kutuda ölçü: iki satır dikey etiket adımı (tuval + PDF), yalnız ad son çare + testler, commit
+- [ ] AV2 fiyat penceresinde `Hepsine Uygula`: aynı penceredeki aynı tip perdelere kayıt, fiyat, birim, tür, pile kopyası (tül stor bölmeye göre), tek mutate, kilitliyken yok + testler, commit
