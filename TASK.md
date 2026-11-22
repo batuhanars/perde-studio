@@ -2526,3 +2526,10 @@ Contract: `contracts/TESLIM_REVIZE_AV_CONTRACT.md`. AU'dan sonra. Migration yok.
 
 - [x] AV1 dar mekanik kutuda ölçü: iki satır dikey etiket adımı (tuval + PDF), yalnız ad son çare + testler, commit
 - [x] AV2 fiyat penceresinde `Hepsine Uygula`: aynı penceredeki aynı tip perdelere kayıt, fiyat, birim, tür, pile kopyası (tül stor bölmeye göre), tek mutate, kilitliyken yok + testler, commit
+
+# Teslim Revize AW — 2026-11-22
+
+Contract: `contracts/TESLIM_REVIZE_AW_CONTRACT.md`. AV'den sonra. Migration yok. Paket yok. tsc temiz · jest geçiyor. Dev push etmez, emülatöre dokunmaz.
+
+- [ ] AW1 katalogdan seçilen kalem özet kipi: seçili kayıt kartı (Değiştir · Elle Gir), Ad/Birim gizli, Miktar odakta, Birim Fiyat düzenlenebilir; elle giriş ve düzenleme aynı + testler, commit
+- [ ] AW2 tür adımı pile düzeninde: çipler sarar, "+ Yeni Tür" altta tam genişlik, commit
