@@ -51,7 +51,6 @@ import {
   PRICING_MODAL_MAX_WIDTH_RATIO,
   PRICING_MODAL_STACK_BELOW,
   PRICING_STACKED_COLUMNS_HEIGHT_RATIO,
-  PRICING_RECENT_CARD_WIDTH_RATIO,
   TOUCH,
 } from '../../../theme/layout';
 import { CatalogModal } from '../../catalog/CatalogModal';
@@ -202,48 +201,50 @@ function PricingModalBody({
 
   const variantBody = (
     <View className="gap-2">
-      <ScrollView horizontal showsHorizontalScrollIndicator={false} contentContainerClassName="gap-2.5">
-        {variantChips.map((variant) => {
-          const on = variant.id === layer.pricing.variantId;
-          return (
-            <Pressable
-              key={variant.id}
-              onPress={() => {
-                setLayerVariant(win.id, layer.id, on ? null : variant.id);
-                if (!on) setOpenStep(stepAfterSelect('variant', layer));
-              }}
-              disabled={readOnly}
-              accessibilityLabel={variant.name}
-              accessibilityState={{ selected: on, disabled: readOnly }}
-              className={
-                on
-                  ? 'justify-center rounded-xl border-[1.5px] border-primary bg-primary-light px-3'
-                  : 'justify-center rounded-xl border border-line-soft bg-white px-3'
-              }
-              style={{ minHeight: TOUCH.rowMin, minWidth: boxWidth * PRICING_RECENT_CARD_WIDTH_RATIO }}
-            >
-              <AppText variant="body" className="font-sans-bold text-[14.5px] text-text" numberOfLines={1}>
-                {variant.name}
-              </AppText>
-              <AppText variant="measurement" className="font-num-semibold text-[14px] text-primary" numberOfLines={1}>
-                {variantDiffText(variant)}
-              </AppText>
-            </Pressable>
-          );
-        })}
-        {!readOnly && (
-          <Pressable
-            onPress={() => setVariantFormOpen(true)}
-            accessibilityLabel="Yeni Tür"
-            className="items-center justify-center rounded-xl border-[1.5px] border-dashed border-add-border bg-add-bg px-4"
-            style={{ minHeight: TOUCH.rowMin }}
-          >
-            <AppText variant="body" className="font-sans-bold text-base text-primary" numberOfLines={1}>
-              + Yeni Tür
-            </AppText>
-          </Pressable>
-        )}
-      </ScrollView>
+      {variantChips.length > 0 && (
+        <View className="flex-row flex-wrap gap-2.5">
+          {variantChips.map((variant) => {
+            const on = variant.id === layer.pricing.variantId;
+            return (
+              <Pressable
+                key={variant.id}
+                onPress={() => {
+                  setLayerVariant(win.id, layer.id, on ? null : variant.id);
+                  if (!on) setOpenStep(stepAfterSelect('variant', layer));
+                }}
+                disabled={readOnly}
+                accessibilityLabel={variant.name}
+                accessibilityState={{ selected: on, disabled: readOnly }}
+                className={
+                  on
+                    ? 'justify-center rounded-xl border-[1.5px] border-primary bg-primary-light px-3'
+                    : 'justify-center rounded-xl border border-line-soft bg-white px-3'
+                }
+                style={{ minHeight: TOUCH.rowMin, minWidth: '30%', flexGrow: 1 }}
+              >
+                <AppText variant="body" className="font-sans-bold text-[14.5px] text-text" numberOfLines={1}>
+                  {variant.name}
+                </AppText>
+                <AppText variant="measurement" className="font-num-semibold text-[14px] text-primary" numberOfLines={1}>
+                  {variantDiffText(variant)}
+                </AppText>
+              </Pressable>
+            );
+          })}
+        </View>
+      )}
+      {!readOnly && (
+        <Pressable
+          onPress={() => setVariantFormOpen(true)}
+          accessibilityLabel="Yeni Tür"
+          className="items-center justify-center rounded-xl border-[1.5px] border-dashed border-add-border bg-add-bg"
+          style={{ height: TOUCH.buttonMin }}
+        >
+          <AppText variant="body" className="font-sans-bold text-base text-primary">
+            + Yeni Tür
+          </AppText>
+        </Pressable>
+      )}
       <AppText variant="subtitle" className="text-[13px]">
         Tür farkı katalog fiyatına eklenir.
       </AppText>
