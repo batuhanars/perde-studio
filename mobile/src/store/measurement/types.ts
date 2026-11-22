@@ -297,6 +297,13 @@ export interface MeasurementStore {
    */
   setLayerVariant: (windowId: string, layerId: string, variantId: string | null) => void;
   /**
+   * "Hepsine Uygula" (Teslim Revize AV2): satırın katalog kaydı, birim fiyatı, birimi, türü ve pile türü aynı penceredeki
+   * eş satırlara (`pricingPeers`) kopyalanır; dolu olanların üzerine yazar, miktar ve elle/otomatik durumu kopyalanmaz.
+   * Tek mutate (tek geri alma adımı), sonra miktarlar yeniden hesaplanır; kilitli siparişte hiçbir şey yazmaz.
+   * Dönüş: eş satır sayısı (kilitliyse, eş ya da kopyalanacak bir şey yoksa 0).
+   */
+  applyPricingToPeers: (windowId: string, layerId: string) => number;
+  /**
    * Tül/fonun pile türünü yazar ve otomatik moddaysa miktarı yeniden hesaplar.
    * Diğer katmanlarda (güneşlik pilesiz) ve yok/arşivli pile türünde yok sayılır.
    */

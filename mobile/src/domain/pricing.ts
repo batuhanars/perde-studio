@@ -1,4 +1,4 @@
-import type { PleatType, ShopSettings } from './catalog';
+import type { Fabric, PleatType, ShopSettings } from './catalog';
 import { formatMeasurement } from './measurement';
 import { effectiveFonWidth, effectiveWidth } from './product';
 import { isMechanicalType } from './productTypes';
@@ -30,6 +30,43 @@ export function layerQuantityUnit(layer: ProductLayer): QuantityUnit {
  */
 export function usesDefaultUnit(layer: ProductLayer): boolean {
   return layer.type !== 'rustik' && layerQuantityUnit(layer) === quantityUnit(layer.type);
+}
+
+/** Satırın katalog/fiyat/birim kaynağı: kayıt seçimi ya da başka satırdan kopya aynı çekirdekten geçer (Revize AV2). */
+export interface PricingSource {
+  fabricId: string | null;
+  unitPrice: number | null;
+  unit: QuantityUnit;
+}
+
+/**
+ * Rustik DIŞINDA bir satıra kaynak yazar (Revize R3 mantığı): birim kayıt/kaynaktan gelir, ürünün varsayılan
+ * biriminde ise `unit` alanı yoktur, farklıysa saklanır. Birim DEĞİŞİYORSA eski miktar taşınmaz (2,40 m² hiçbir zaman
+ * 2,40 adet olmaz): `quantityManual = false`, miktar boşalır, yeniden hesap (öneri) yazar. Hiçbir şey değişmiyorsa
+ * aynı `Pricing` döner (no-op).
+ */
+export function pricingWithSource(pricing: Pricing, layer: ProductLayer, next: PricingSource): Pricing {
+  const defaultUnit = quantityUnit(layer.type);
+  const unitChanged = layerQuantityUnit(layer) !== next.unit;
+  const storedUnit = next.unit === defaultUnit ? undefined : next.unit;
+  if (pricing.fabricId === next.fabricId && pricing.unitPrice === next.unitPrice && !unitChanged && pricing.unit === storedUnit) return pricing;
+  const { unit: _previousUnit, ...rest } = pricing;
+  const result: Pricing = { ...rest, fabricId: next.fabricId, unitPrice: next.unitPrice, ...(storedUnit === undefined ? {} : { unit: storedUnit }) };
+  return unitChanged ? { ...result, quantity: null, quantityManual: false } : result;
+}
+
+/**
+ * Rustik DIŞINDA bir satıra katalog kaydı seçme ya da kaldırma (Revize R3). `onApplied` yalnız kayıt gerçekten seçilince
+ * çağrılır. F5: katalog fiyatı `null` ise katmandaki birim fiyat OLDUĞU GİBİ kalır (§10 S1); kayıt kalkınca da fiyat kalır.
+ * Birim ve miktar kuralı `pricingWithSource`ta.
+ */
+export function pricingForFabric(pricing: Pricing, layer: ProductLayer, fabric: Fabric | null, onApplied: () => void): Pricing {
+  if (fabric !== null) onApplied();
+  return pricingWithSource(pricing, layer, {
+    fabricId: fabric === null ? null : fabric.id,
+    unitPrice: fabric === null ? pricing.unitPrice : (fabric.unitPrice ?? pricing.unitPrice),
+    unit: fabric === null ? quantityUnit(layer.type) : fabric.unit,
+  });
 }
 
 /**

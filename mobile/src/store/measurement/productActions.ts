@@ -20,8 +20,8 @@ import {
 import { withAddonAdded, withAddonRemoved, withAddonUpdated, withVariantSelected } from '../../domain/layerAddons';
 import { applyLayerComponent } from '../../domain/layerComponents';
 import { applyOptionsPatch } from '../../domain/layerOptions';
-import type { Fabric } from '../../domain/catalog';
-import { layerQuantityUnit, quantityUnit, suggestedQuantity } from '../../domain/pricing';
+import { pricingForFabric, suggestedQuantity } from '../../domain/pricing';
+import { hasPricingToCopy, pricingFromPeer, pricingPeers } from '../../domain/pricingPeers';
 import type { CurtainSide, MechanicalLayer, MechanicalProductType, Pricing, ProductLayer, Room } from '../../domain/types';
 import { preserveIdentity } from '../../lib/arrays';
 import { normalizeOptionalText } from '../../lib/text';
@@ -62,30 +62,6 @@ function updatePricing(
   );
 }
 
-/**
- * Rustik DIŞINDA bir satıra katalog kaydı seçme ya da kaldırma (Revize R3). Birim kayıttan gelir: kayıt ürünün
- * varsayılan biriminde ise `unit` alanı yoktur, farklıysa kopyalanır (birim fiyat gibi, sonradan katalogda
- * değişse satır bozulmaz). Kayıt kalkınca satır varsayılan birime döner.
- *
- * Birim DEĞİŞİYORSA eski miktar taşınmaz (2,40 m² hiçbir zaman 2,40 adet olmaz): `quantityManual = false`,
- * miktar boşalır ve `updatePricing`in yeniden hesabı yazar (varsayılan birimde öneri, diğerinde `null`).
- * Birim aynıysa miktar ve elle/otomatik durum olduğu gibi kalır. `onApplied` yalnız kayıt gerçekten seçilince çağrılır.
- */
-function pricingForFabric(pricing: Pricing, layer: ProductLayer, fabric: Fabric | null, onApplied: () => void): Pricing {
-  const defaultUnit = quantityUnit(layer.type);
-  const nextUnit = fabric === null ? defaultUnit : fabric.unit;
-  const unitChanged = layerQuantityUnit(layer) !== nextUnit;
-  const storedUnit = nextUnit === defaultUnit ? undefined : nextUnit;
-  // F5: katalog fiyatı `null` ise katmandaki birim fiyat OLDUĞU GİBİ kalır (§10 S1); kayıt kalkınca da fiyat kalır.
-  const nextPrice = fabric === null ? pricing.unitPrice : (fabric.unitPrice ?? pricing.unitPrice);
-  const nextFabricId = fabric === null ? null : fabric.id;
-  if (fabric !== null) onApplied();
-  if (pricing.fabricId === nextFabricId && pricing.unitPrice === nextPrice && !unitChanged && pricing.unit === storedUnit) return pricing;
-  const { unit: _previousUnit, ...rest } = pricing;
-  const next: Pricing = { ...rest, fabricId: nextFabricId, unitPrice: nextPrice, ...(storedUnit === undefined ? {} : { unit: storedUnit }) };
-  return unitChanged ? { ...next, quantity: null, quantityManual: false } : next;
-}
-
 /** Rustiğe asılabilecek idler: bu pencerenin tül/fonu, başka rustikte olmayan, tekrarsız. Sıra pencere sırası. */
 function validRustikAttachments(layers: readonly ProductLayer[], ids: readonly string[], exceptRustikId?: string): string[] {
   const taken = rustikAssignedIds(layers, exceptRustikId);
@@ -103,6 +79,7 @@ export function createProductActions({ set, mutate }: StoreContext): Pick<
   | 'setRustikAttachments'
   | 'setLayerFabric'
   | 'setLayerVariant'
+  | 'applyPricingToPeers'
   | 'setLayerPleat'
   | 'setLayerQuantity'
   | 'resetLayerQuantity'
@@ -250,6 +227,36 @@ export function createProductActions({ set, mutate }: StoreContext): Pick<
           )
         ),
       }));
+    },
+
+    // Hepsine Uygula (AV2): bütün eşler TEK mutate'te güncellenir; kilit koruması `mutate`te. Eş sayısı kilitliyse 0.
+    applyPricingToPeers: (windowId, layerId) => {
+      const { productVariants } = useCatalogStore.getState();
+      let count = 0;
+      let fabricId: string | null = null;
+      mutate((state) => ({
+        orders: updateSelectedOrderRooms(state.orders, state.selectedOrderId, (rooms) =>
+          recomputeWindowQuantities(
+            rooms,
+            updateWindowProductLayers(rooms, windowId, (layers) => {
+              const source = layers.find((layer) => layer.id === layerId);
+              if (source === undefined || !hasPricingToCopy(source)) return layers;
+              const peers = pricingPeers({ productLayers: layers }, layerId);
+              if (peers.length === 0) return layers;
+              count = peers.length;
+              fabricId = source.pricing.fabricId;
+              const peerIds = new Set(peers.map((peer) => peer.id));
+              return preserveIdentity(
+                layers,
+                layers.map((layer) => (peerIds.has(layer.id) ? pricingFromPeer(layer, source, productVariants) : layer))
+              );
+            }),
+            windowId
+          )
+        ),
+      }));
+      if (count > 0 && fabricId !== null) useCatalogStore.getState().markFabricUsed(fabricId);
+      return count;
     },
 
     setLayerPleat: (windowId, layerId, pleatTypeId) => {

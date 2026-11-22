@@ -1,4 +1,4 @@
-import { useRef, useState, type ReactNode } from 'react';
+import { useEffect, useRef, useState, type ReactNode } from 'react';
 import { Modal, Pressable, ScrollView, TextInput, useWindowDimensions, View } from 'react-native';
 
 import type { Rect } from '../../../components/shared/keypadPosition';
@@ -35,6 +35,8 @@ import {
   suggestedQuantityMissing,
   variantDiffText,
 } from '../../../domain/pricing';
+import { canApplyPricingToPeers, pricingPeers } from '../../../domain/pricingPeers';
+import { productTypeLabel } from '../../../domain/productTypes';
 import { initialOpenStep, pricingStepsOf, secondStepOf, stepAfterSelect, type PricingStep } from '../../../domain/pricingSteps';
 import type { FabricUnit, ProductLayer, ProductType, Window } from '../../../domain/types';
 import { useCatalogStore } from '../../../store/catalogStore';
@@ -128,12 +130,22 @@ function PricingModalBody({
   const variants = useCatalogStore((state) => state.productVariants);
   const setLayerFabric = useMeasurementStore((state) => state.setLayerFabric);
   const setLayerVariant = useMeasurementStore((state) => state.setLayerVariant);
+  const applyPricingToPeers = useMeasurementStore((state) => state.applyPricingToPeers);
   const setLayerPleat = useMeasurementStore((state) => state.setLayerPleat);
   const setLayerQuantity = useMeasurementStore((state) => state.setLayerQuantity);
   const resetLayerQuantity = useMeasurementStore((state) => state.resetLayerQuantity);
   const setLayerUnitPrice = useMeasurementStore((state) => state.setLayerUnitPrice);
   const setLayerIncluded = useMeasurementStore((state) => state.setLayerIncluded);
   const readOnly = useReadOnly();
+
+  // Hepsine Uygula (AV2): eş yoksa, kopyalanacak bir şey yoksa ya da sipariş kilitliyse düğme yok. Basınca düğmenin yerinde
+  // "N <Ürün> güncellendi" yazar; kaynakta (kayıt, fiyat, birim, tür, pile) bir şey değişince düğme geri gelir.
+  const peerCount = pricingPeers(win, layer.id).length;
+  const applyLabel = productTypeLabel(layer.type);
+  const showApplyAll = canApplyPricingToPeers(win, layer, readOnly);
+  const [appliedCount, setAppliedCount] = useState<number | null>(null);
+  const sourceSignature = [layer.pricing.fabricId, layer.pricing.unitPrice, layer.pricing.unit, layer.pricing.variantId, layer.pricing.pleatTypeId].join('|');
+  useEffect(() => setAppliedCount(null), [sourceSignature]);
 
   const unit = layerQuantityUnit(layer);
   // Katalog listesi ve yeni kayıt formu: rustikte yalnız mt kayıtları (I2; `adet` alanı ve eski kayıtlar durur).
@@ -572,6 +584,30 @@ function PricingModalBody({
           <AppText variant="body" className="flex-1 font-sans-bold text-lg text-text" numberOfLines={2}>
             {`Toplam ${formatMoney(layerTotal(layer))}${layer.included ? '' : ' · siparişe dahil değil'}`}
           </AppText>
+          {showApplyAll && (
+            <Pressable
+              onPress={() => setAppliedCount(applyPricingToPeers(win.id, layer.id))}
+              disabled={appliedCount !== null}
+              accessibilityLabel="Hepsine Uygula"
+              className="items-center justify-center rounded-xl border border-primary px-5 py-1.5"
+              style={{ minHeight: TOUCH.buttonMax }}
+            >
+              {appliedCount === null ? (
+                <>
+                  <AppText variant="body" className="font-sans-bold text-base text-primary">
+                    Hepsine Uygula
+                  </AppText>
+                  <AppText variant="body" className="text-sm text-text-secondary">
+                    {`Bu penceredeki ${peerCount} ${applyLabel} daha`}
+                  </AppText>
+                </>
+              ) : (
+                <AppText variant="body" className="font-sans-bold text-base text-primary">
+                  {`${appliedCount} ${applyLabel} güncellendi`}
+                </AppText>
+              )}
+            </Pressable>
+          )}
           <Pressable
             onPress={onBack ?? onClose}
             accessibilityLabel="Tamam"
