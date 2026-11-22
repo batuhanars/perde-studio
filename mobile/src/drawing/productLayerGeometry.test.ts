@@ -2,6 +2,7 @@ import { createMechanical, createMechanicalPair, createRustik, emptyPricing } fr
 import type { FonLayer, MechanicalLayer, ProductLayer, WidthSegment } from '../domain/types';
 import { bodyHeightFactor, mechanicalEndRatio } from '../theme/mechanicalRows';
 import { baseBodyHeight, MECH_SLOT_DP } from '../theme/windowWidth';
+import { layerLabelSvg } from '../documents/sketchLayersSvg';
 import { labelRect, markerRect, productNoteMarkerCenter, rectsOverlap } from '../screens/measurement/components/noteMarkerGeometry';
 import {
   type BodyRect,
@@ -19,7 +20,9 @@ import {
   TUL_TIED_WAIST_RATIO,
   tulGatherOutlines,
   LABEL_TOP_OFFSET,
+  CANVAS_LABEL_SEPARATOR,
   LABEL_HEIGHT_DP,
+  labelLength,
   labelFits,
   labelOrientation,
   MECHANICAL_BOTTOM_GAP_DP,
@@ -780,12 +783,56 @@ describe('tuvalde perde ölçüsü (Küçük Tur T1)', () => {
     const [box] = productLayerPlacements([mechanical('s', 'stor')], SEGMENTS, RANGES, BODY, 400);
     const at = (width: number, height: number) => ({ ...box, width, height });
     const options = { shrunkMeasureScale: PDF_MEASURE_SCALE };
-    // 65 dp: normal iki satır 76 ister (sığmaz), küçültülmüş 58 ister (sığar).
-    expect(productCanvasLabel(at(65, 80), 'Stor', '100 × 200')).toEqual({ name: 'Stor', measure: null, text: 'Stor' });
-    expect(productCanvasLabel(at(65, 80), 'Stor', '100 × 200', options)).toMatchObject({ measure: '100 × 200', stacked: true, measureScale: PDF_MEASURE_SCALE });
+    // 65 dp, 60 yükseklik (dikey de sığmaz): normal iki satır 76 ister (sığmaz), küçültülmüş 58 ister (sığar).
+    expect(productCanvasLabel(at(65, 60), 'Stor', '100 × 200')).toEqual({ name: 'Stor', measure: null, text: 'Stor' });
+    expect(productCanvasLabel(at(65, 60), 'Stor', '100 × 200', options)).toMatchObject({ measure: '100 × 200', stacked: true, measureScale: PDF_MEASURE_SCALE });
     // Normal boyda sığan etiket küçültülmez; küçültülmüş de sığmıyorsa ölçü düşer.
     expect(productCanvasLabel(at(80, 80), 'Stor', '100 × 200', options).measureScale).toBeUndefined();
     expect(productCanvasLabel(at(40, 30), 'Stor', '100 × 200', options).measure).toBeNull();
+  });
+
+  it('iki satır dikey (Revize AV1): tek satır dikey sığmayan dar kutuda ölçü düşmez; sığan tek satır dikey aynen kalır', () => {
+    const [box] = productLayerPlacements([mechanical('s', 'plise')], SEGMENTS, RANGES, BODY, 400);
+    const at = (width: number, height: number) => ({ ...box, width, height });
+    const measure = '49,5 × 83,5';
+    const single = labelLength(`Plise${CANVAS_LABEL_SEPARATOR}${measure}`);
+    const widest = labelLength(measure);
+    // Eski kod: yükseklik tek satır dikeye yetmiyor (< single) ve iki satır yatay genişlik yetmiyor -> yalnız ad.
+    const height = Math.floor((single + widest) / 2);
+    expect(height).toBeLessThan(single);
+    expect(height).toBeGreaterThanOrEqual(widest);
+    const narrow = productCanvasLabel(at(2 * LABEL_HEIGHT_DP, height), 'Plise', measure);
+    expect(narrow).toEqual({ name: 'Plise', measure, text: measure, stacked: true, vertical: true });
+    // Tek satır dikey sığıyorsa görünüm aynen: tek satır, `vertical`/`stacked` yok.
+    const keep = productCanvasLabel(at(2 * LABEL_HEIGHT_DP, single), 'Plise', measure);
+    expect(keep).toEqual({ name: 'Plise', measure, text: `Plise${CANVAS_LABEL_SEPARATOR}${measure}` });
+    // İki satır dikey de sığmıyor: kalınlık (genişlik < 2 satır) ya da uzun satır (yükseklik < ölçü) -> yalnız ad.
+    expect(productCanvasLabel(at(2 * LABEL_HEIGHT_DP - 1, height), 'Plise', measure)).toEqual({ name: 'Plise', measure: null, text: 'Plise' });
+    expect(productCanvasLabel(at(2 * LABEL_HEIGHT_DP, widest - 1), 'Plise', measure).measure).toBeNull();
+    // PDF: normal boyda uzun satır sığmaz, küçültülmüş ölçüyle iki satır dikey sığar; tuval aynı kutuda yalnız ad.
+    const options = { shrunkMeasureScale: PDF_MEASURE_SCALE };
+    const tight = widest - 4;
+    expect(productCanvasLabel(at(2 * LABEL_HEIGHT_DP, tight), 'Plise', measure).measure).toBeNull();
+    expect(productCanvasLabel(at(2 * LABEL_HEIGHT_DP, tight), 'Plise', measure, options)).toMatchObject({ stacked: true, vertical: true, measureScale: PDF_MEASURE_SCALE });
+    // Not işareti ve etiket dikdörtgeni yeni kutuyu kullanır: 2 satır kalınlığında dikey dikdörtgen, işaret ona binmez.
+    const rect = labelRect(at(2 * LABEL_HEIGHT_DP, height), narrow.text, undefined, 2, true)!;
+    expect(rect.right - rect.left).toBe(2 * LABEL_HEIGHT_DP);
+    expect(rect.bottom - rect.top).toBe(widest);
+    const center = productNoteMarkerCenter(at(2 * LABEL_HEIGHT_DP, height), narrow.text, undefined, 2, true);
+    expect(rectsOverlap(markerRect(center), rect)).toBe(false);
+  });
+
+  it('iki satır dikey PDF çizimi (Revize AV1): iki `text`, ikisi de −90° dönmüş', () => {
+    const [box] = productLayerPlacements([mechanical('s', 'plise')], SEGMENTS, RANGES, BODY, 400);
+    const placement = { ...box, width: 2 * LABEL_HEIGHT_DP, height: 100 };
+    const label = productCanvasLabel(placement, 'Plise', '49,5 × 83,5');
+    expect(label.vertical).toBe(true);
+    const svg = layerLabelSvg(placement, label, { originX: 0, originY: 0, scale: 1, bodyBottom: 400, body: BODY, fontFamily: 'Barlow' });
+    expect(svg.match(/<text /g)).toHaveLength(2);
+    expect(svg.match(/rotate\(-90\)/g)).toHaveLength(2);
+    expect(svg).toContain('>PLİSE<');
+    expect(svg).toContain('>49,5 × 83,5<');
+    expect(svg).toContain('data-label-part="measure"');
   });
 
   it('kısa ad (Revize V4): tam ad yatay sığmazsa kısa adla karar verilir; sığıyorsa tam ad; kısa ad verilmezse eski davranış', () => {
@@ -797,11 +844,11 @@ describe('tuvalde perde ölçüsü (Küçük Tur T1)', () => {
     // 70 dp: sığmaz -> 'Üst'; ölçü iki satır kuralı aynı (kısa ölçü iki satıra sığar).
     expect(productCanvasLabel(at(70, 80), 'Plise Üst', '1 × 2', options)).toEqual({ name: 'Üst', measure: '1 × 2', text: '1 × 2', stacked: true });
     // Uzun ölçü iki satıra da sığmaz: yalnız kısa ad, yatay.
-    const nameOnly = productCanvasLabel(at(70, 80), 'Plise Üst', '100 × 200', options);
+    const nameOnly = productCanvasLabel(at(70, 60), 'Plise Üst', '100 × 200', options);
     expect(nameOnly).toEqual({ name: 'Üst', measure: null, text: 'Üst' });
-    expect(labelOrientation(nameOnly.text, 70, 80)).toBe('horizontal');
+    expect(labelOrientation(nameOnly.text, 70, 60)).toBe('horizontal');
     // Kısa ad verilmezse eski davranış (tam ad, ölçü düşer).
-    expect(productCanvasLabel(at(70, 80), 'Plise Üst', '100 × 200')).toEqual({ name: 'Plise Üst', measure: null, text: 'Plise Üst' });
+    expect(productCanvasLabel(at(70, 60), 'Plise Üst', '100 × 200')).toEqual({ name: 'Plise Üst', measure: null, text: 'Plise Üst' });
     // 'Dahil değil' eki tam adın parçası: kısa ad da eki taşır.
     expect(productCanvasLabel(at(90, 80), 'Plise Üst · Dahil değil', null, { shortName: 'Üst · Dahil değil' })).toEqual({ name: 'Üst · Dahil değil', measure: null, text: 'Üst · Dahil değil' });
   });

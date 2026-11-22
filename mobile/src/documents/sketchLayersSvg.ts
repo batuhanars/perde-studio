@@ -270,14 +270,21 @@ export function layerLabelSvg(
   const baselineOffset = LABEL_HEIGHT_DP / 2 + FONT_DP * 0.35;
 
   // İki satırlı etiket (Revize T4): ad, altında muted ölçü; iki ayrı <text>, ikisi de `data-label`.
-  const stackedSvg = (cx: number, top: number) =>
-    attrs(` x="${X(cx)}" y="${Y(top + baselineOffset)}"`) +
+  const measureText = (extra: string) =>
     `<text data-label="${placement.type}" data-label-part="measure" font-family="${frame.fontFamily}" font-size="${r(FONT_DP * s * (label.measureScale ?? 1))}" font-weight="700" ` +
-    `letter-spacing="0.1em" fill="${DOC_COLORS.text}" text-anchor="middle"${halo} x="${X(cx)}" y="${Y(top + LABEL_HEIGHT_DP + baselineOffset)}">${escapeHtml(label.measure ?? '')}</text>`;
+    `letter-spacing="0.1em" fill="${DOC_COLORS.text}" text-anchor="middle"${halo}${extra}>${escapeHtml(label.measure ?? '')}</text>`;
+  const stackedSvg = (cx: number, top: number) =>
+    attrs(` x="${X(cx)}" y="${Y(top + baselineOffset)}"`) + measureText(` x="${X(cx)}" y="${Y(top + LABEL_HEIGHT_DP + baselineOffset)}"`);
 
   if (placement.shape === 'box') {
     const cx = placement.x + placement.width / 2;
     // İki satır kararı `productCanvasLabel`de verilmiştir (küçültülmüş ölçü satırı `text` ile ölçülemez).
+    if (stacked && label.vertical === true) {
+      // İki satır dikey (Revize AV1): kutunun ortasında −90°; ad ilk satır (solda), ölçü ikinci satır (sağda).
+      const cy = placement.y + placement.height / 2;
+      const rotate = (line: number) => ` x="0" y="${r((line * LABEL_HEIGHT_DP + FONT_DP * 0.35) * s)}" transform="translate(${X(cx)} ${Y(cy)}) rotate(-90)"`;
+      return attrs(rotate(-0.5)) + measureText(rotate(0.5));
+    }
     if (stacked) return stackedSvg(cx, placement.y + LABEL_TOP_OFFSET);
     const orientation = labelOrientation(label.text, placement.width, placement.height);
     if (orientation === 'hidden') return '';

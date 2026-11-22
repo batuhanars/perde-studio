@@ -478,6 +478,11 @@ export interface CanvasLabel {
   stacked?: boolean;
   /** İki satırlı etikette ölçü satırının yazı boyu oranı (Revize U3, yalnız PDF); yoksa 1. */
   measureScale?: number;
+  /**
+   * İki satırlı etiket kutuda −90° döner (Revize AV1): ad ve ölçü iki satır, ikisi birlikte aşağıdan yukarı okunur.
+   * Yön kararı BURADA verilir; çizim `labelOrientation`la yeniden hesaplamaz. Yalnız `stacked` ile birlikte.
+   */
+  vertical?: true;
 }
 
 /** PDF'te dar kutuda ölçü satırının küçültülmüş yazı boyu oranı (Revize U3): `100 × 200` tipik PDF kutusuna sığar, 12 dp × 0,75 × 0,55 ≈ 5 birim okunur kalır. */
@@ -497,7 +502,7 @@ export interface CanvasLabelOptions {
  * Etiket kararı, tuval ve PDF için TEK yer (Revize T4). Sırayla: (1) ad + ölçü tek satıra sığar (panelde `labelFits`,
  * kutuda yatay); (2) sığmıyorsa iki satır, ad ve altında `en × boy`, uzun satır genişliğe sığar ve iki satırlık
  * yükseklik vardır (kutuda `LABEL_TOP_OFFSET + 2 × LABEL_HEIGHT_DP`, panelde `labelRoom`); (3) kutuda tek satır
- * dikey (−90°) sığar; (4) yalnız ad (Küçük Tur T1). Ölçü yalnızca kutu gerçekten küçükse düşer.
+ * dikey (−90°) sığar; (3b) iki satır dikey (Revize AV1); (4) yalnız ad (Küçük Tur T1). Ölçü yalnızca kutu gerçekten küçükse düşer.
  * `text` hem çizimde hem `labelRect` / `productNoteMarkerCenter`da kullanılır — etiket uzunluğu için ikinci hesap yok.
  */
 export function productCanvasLabel(placement: LayerPlacement, fullName: string, measure: string | null, options: CanvasLabelOptions = {}): CanvasLabel {
@@ -523,6 +528,12 @@ export function productCanvasLabel(placement: LayerPlacement, fullName: string, 
       if (LABEL_TOP_OFFSET + 2 * LABEL_HEIGHT_DP <= placement.height && labelLength(widest) <= placement.width) return stacked;
       if (LABEL_TOP_OFFSET + 2 * LABEL_HEIGHT_DP <= placement.height && shrunkWidth <= placement.width) return shrunk;
       if (orientation === 'vertical') return { name, measure, text: full };
+      // İki satır dikey (Revize AV1): tek satır dikey yüksekliğe sığmadı; iki satırın kalınlığı genişliğe, uzun satır
+      // yüksekliğe sığarsa ölçü düşmez. PDF'te gerekirse küçültülmüş ölçüyle (yatay adımdaki U3 deseni).
+      if (2 * LABEL_HEIGHT_DP <= placement.width) {
+        if (labelLength(widest) <= placement.height) return { ...stacked, vertical: true };
+        if (shrunkWidth <= placement.height) return { ...shrunk, vertical: true };
+      }
     }
   }
   return { name, measure: null, text: name };

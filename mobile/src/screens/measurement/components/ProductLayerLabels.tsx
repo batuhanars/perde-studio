@@ -83,7 +83,8 @@ export function ProductLayerLabels({ placements, labels, body }: ProductLayerLab
         if (placement.shape === 'box') {
           // Mekanik: yatay sığıyorsa yatay; sığmıyorsa −90° dikey, kutunun içinde
           // ortalı (aşağıdan yukarı okunur); o da sığmıyorsa gizli (§3g-3 düzeltmesi).
-          const orientation = labelOrientation(label.text, placement.width, placement.height);
+          const twoLineVertical = label.vertical === true && label.stacked === true && label.measure !== null;
+          const orientation = twoLineVertical ? 'vertical' : labelOrientation(label.text, placement.width, placement.height);
           if (orientation === 'hidden') return null;
           const centerX = placement.x + placement.width / 2;
           if (orientation === 'horizontal') {
@@ -105,6 +106,8 @@ export function ProductLayerLabels({ placements, labels, body }: ProductLayerLab
           }
           // Dikey: kutu yüksekliği kadar geniş bir satır, ortasından −90° döndürülür.
           const centerY = placement.y + placement.height / 2;
+          // İki satır dikey (Revize AV1): kap yüksekliği iki satır; ad solda, ölçü sağda (−90° sonrası).
+          const lineCount = twoLineVertical ? 2 : 1;
           return (
             <View
               key={placement.id}
@@ -112,9 +115,9 @@ export function ProductLayerLabels({ placements, labels, body }: ProductLayerLab
               style={{
                 position: 'absolute',
                 left: centerX - placement.height / 2,
-                top: centerY - LABEL_HEIGHT_DP / 2,
+                top: centerY - (LABEL_HEIGHT_DP * lineCount) / 2,
                 width: placement.height,
-                height: LABEL_HEIGHT_DP,
+                height: LABEL_HEIGHT_DP * lineCount,
                 alignItems: 'center',
                 justifyContent: 'center',
                 transform: [{ rotate: '-90deg' }],

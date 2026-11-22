@@ -2524,5 +2524,5 @@ Contract: `contracts/TESLIM_REVIZE_AU_CONTRACT.md`. AT'den sonra. Migration v25.
 
 Contract: `contracts/TESLIM_REVIZE_AV_CONTRACT.md`. AU'dan sonra. Migration yok. Paket yok. tsc temiz · jest geçiyor. Dev push etmez, emülatöre dokunmaz.
 
-- [ ] AV1 dar mekanik kutuda ölçü: iki satır dikey etiket adımı (tuval + PDF), yalnız ad son çare + testler, commit
+- [x] AV1 dar mekanik kutuda ölçü: iki satır dikey etiket adımı (tuval + PDF), yalnız ad son çare + testler, commit
 - [ ] AV2 fiyat penceresinde `Hepsine Uygula`: aynı penceredeki aynı tip perdelere kayıt, fiyat, birim, tür, pile kopyası (tül stor bölmeye göre), tek mutate, kilitliyken yok + testler, commit

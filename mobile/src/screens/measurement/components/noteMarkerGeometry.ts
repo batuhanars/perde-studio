@@ -55,7 +55,7 @@ export function rectsOverlap(a: MarkerRect, b: MarkerRect): boolean {
  * genişliğinin ortasında (§3i-E3/3); mekanikte üst kenarın hemen altında,
  * dikey mekanik etiketi kutunun ortasında −90° döner.
  */
-export function labelRect(placement: LayerPlacement, label: string, avoid?: ChainAvoidance, lines = 1): MarkerRect | null {
+export function labelRect(placement: LayerPlacement, label: string, avoid?: ChainAvoidance, lines = 1, vertical = false): MarkerRect | null {
   const length = labelLength(label);
   const height = LABEL_HEIGHT_DP * lines;
   const cx = placement.x + placement.width / 2;
@@ -67,6 +67,11 @@ export function labelRect(placement: LayerPlacement, label: string, avoid?: Chai
     return { left: spot.cx - length / 2, top: spot.top, right: spot.cx + length / 2, bottom: spot.top + height };
   }
 
+  if (vertical) {
+    // İki satır dikey (Revize AV1): kalınlık 2 satır, kutunun ortasında; yön `CanvasLabel.vertical`dan gelir.
+    const cy = placement.y + placement.height / 2;
+    return { left: cx - height / 2, top: cy - length / 2, right: cx + height / 2, bottom: cy + length / 2 };
+  }
   const orientation = labelOrientation(label, placement.width, placement.height);
   if (orientation === 'hidden') return null;
   if (orientation === 'horizontal') {
@@ -89,9 +94,9 @@ export function labelRect(placement: LayerPlacement, label: string, avoid?: Chai
  * - Tül (etiket altta): etiketin hemen ÜSTÜNDE.
  * - Etiket gösterilmiyorsa (`label` sığmadı) etiketin olacağı yerin hizası.
  */
-export function productNoteMarkerCenter(placement: LayerPlacement, label: string, avoid?: ChainAvoidance, lines = 1): MarkerCenter {
+export function productNoteMarkerCenter(placement: LayerPlacement, label: string, avoid?: ChainAvoidance, lines = 1, vertical = false): MarkerCenter {
   const cx = placement.x + placement.width / 2;
-  const rect = labelRect(placement, label, avoid, lines);
+  const rect = labelRect(placement, label, avoid, lines, vertical);
 
   if (placement.shape === 'panel' && isFullWidthPanelType(placement.type)) {
     // Etiket sütununun ilk satırında etiketin üstü (bugünkü kural); sonraki
@@ -112,8 +117,8 @@ export function productNoteMarkerCenter(placement: LayerPlacement, label: string
     return { cx, cy: placement.y + LABEL_TOP_OFFSET + RADIUS };
   }
 
-  const vertical = lines === 1 && rect !== null && rect.bottom - rect.top > LABEL_HEIGHT_DP + 1;
-  if (vertical && rect !== null) {
+  const rotated = vertical || (lines === 1 && rect !== null && rect.bottom - rect.top > LABEL_HEIGHT_DP + 1);
+  if (rotated && rect !== null) {
     const above = placement.y + LABEL_TOP_OFFSET + RADIUS;
     if (above + RADIUS + GAP <= rect.top) return { cx, cy: above };
     return { cx, cy: rect.bottom + GAP + RADIUS };
