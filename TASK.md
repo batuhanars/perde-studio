@@ -2533,3 +2533,9 @@ Contract: `contracts/TESLIM_REVIZE_AW_CONTRACT.md`. AV'den sonra. Migration yok.
 
 - [x] AW1 katalogdan seçilen kalem özet kipi: seçili kayıt kartı (Değiştir · Elle Gir), Ad/Birim gizli, Miktar odakta, Birim Fiyat düzenlenebilir; elle giriş ve düzenleme aynı + testler, commit
 - [x] AW2 tür adımı pile düzeninde: çipler sarar, "+ Yeni Tür" altta tam genişlik, commit
+
+# Teslim Revize AX — 2026-11-22
+
+Contract: `contracts/TESLIM_REVIZE_AX_CONTRACT.md`. AW'den sonra. Migration yok. Paket yok. tsc temiz · jest geçiyor. Dev push etmez, emülatöre dokunmaz.
+
+- [ ] AX Tür ve Pile adımında "+" başlığın sağında sabit (katalog adımındaki ikon düğme), gövdedeki tam genişlik düğmeler kalkar, readOnly'de yok, commit
