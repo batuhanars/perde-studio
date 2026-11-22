@@ -1,13 +1,15 @@
-import { useEffect, useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import { Pressable, TextInput, View } from 'react-native';
 
-import { buildLineItemCatalogSave, fabricUnitLabel, moneyTextError, orderItemDraftFromFabric, priceToText, type CatalogCategory, type Fabric } from '../../domain/catalog';
+import { buildLineItemCatalogSave, fabricUnitLabel, moneyTextError, priceToText, type CatalogCategory, type Fabric } from '../../domain/catalog';
 import type { OrderItem } from '../../domain/order';
+import { applyCatalogPick, catalogCardPriceText, catalogCardTitle, leaveCatalogSummary, lineItemFormMode } from '../../domain/lineItemForm';
 import { buildOrderItemInput } from '../../domain/orderSummary';
 import type { FabricUnit } from '../../domain/types';
 import { useCatalogStore } from '../../store/catalogStore';
 import { TOUCH } from '../../theme/layout';
 import { AppText } from '../ui/AppText';
+import { MaterialIcons } from '../ui/Icon';
 import { CatalogPickModal } from './CatalogPickModal';
 import { FormModal } from './FormModal';
 import { useFieldChain } from './useFieldChain';
@@ -60,7 +62,18 @@ export function LineItemFormBox({ visible, title, initial, initialKey, category,
   const [saveToCatalog, setSaveToCatalog] = useState(false);
   const [brand, setBrand] = useState('');
   const [model, setModel] = useState('');
-  const chain = useFieldChain(initial === null && !fromCatalog && saveToCatalog ? 5 : 3);
+  // Özet kipinde (Teslim AW1) seçilen kayıt kartta gösterilir; Ad/Birim alanları gizlenir.
+  const [picked, setPicked] = useState<Fabric | null>(null);
+  const summary = lineItemFormMode(initial, fromCatalog) === 'summary' && picked !== null;
+  const chain = useFieldChain(summary ? 2 : initial === null && !fromCatalog && saveToCatalog ? 5 : 3);
+  const quantityRef = useRef<TextInput | null>(null);
+  const focusTimer = useRef<ReturnType<typeof setTimeout> | null>(null);
+  useEffect(
+    () => () => {
+      if (focusTimer.current !== null) clearTimeout(focusTimer.current);
+    },
+    []
+  );
 
   // Kutu her açıldığında alanlar kipe göre doldurulur (açıkken store güncellenirse taslağın üstüne yazılmaz).
   useEffect(() => {
@@ -70,6 +83,7 @@ export function LineItemFormBox({ visible, title, initial, initialKey, category,
     setQuantityText(priceToText(initial?.quantity ?? null));
     setPriceText(priceToText(initial?.unitPrice ?? null));
     setFromCatalog(false);
+    setPicked(null);
     setSaveToCatalog(false);
     setBrand('');
     setModel('');
@@ -95,81 +109,122 @@ export function LineItemFormBox({ visible, title, initial, initialKey, category,
   }
 
   function handlePick(fabric: Fabric) {
-    const draft = orderItemDraftFromFabric(fabric);
-    setName(draft.name);
-    setUnit(draft.unit);
-    setPriceText(draft.priceText);
-    setFromCatalog(true);
+    // Miktar korunur (Değiştir'de yazılmış miktar kaybolmaz); Ad/Birim/Birim Fiyat kayıttan gelir.
+    const next = applyCatalogPick({ name, unit, quantityText, priceText, fromCatalog }, fabric);
+    setName(next.name);
+    setUnit(next.unit);
+    setPriceText(next.priceText);
+    setFromCatalog(next.fromCatalog);
+    setPicked(fabric);
     setSaveToCatalog(false);
     markFabricUsed(fabric.id);
     setPickOpen(false);
+    // Seçim penceresi kapanırken odak verilirse yutulur; kısa gecikmeyle Miktar odak alır (klavye açılır).
+    if (focusTimer.current !== null) clearTimeout(focusTimer.current);
+    focusTimer.current = setTimeout(() => quantityRef.current?.focus(), 350);
+  }
+
+  function handleManualEntry() {
+    setFromCatalog(leaveCatalogSummary({ name, unit, quantityText, priceText, fromCatalog }).fromCatalog);
   }
 
   return (
     <>
       <FormModal visible={visible} title={title} onClose={onClose} onSave={handleSave} canSave={built.ok && (catalogSave === null || catalogSave.ok)}>
-        <Pressable
-          onPress={() => setPickOpen(true)}
-          accessibilityLabel="Katalogdan Seç"
-          className="items-center justify-center rounded-xl border-[1.5px] border-dashed border-add-border bg-add-bg"
-          style={{ height: TOUCH.fieldHeight }}
-        >
-          <AppText variant="body" className="font-sans-bold text-base text-primary">
-            Katalogdan Seç
-          </AppText>
-        </Pressable>
-
-        <View className="gap-1.5">
-          <AppText variant="label">Ad *</AppText>
-          <TextInput
-            allowFontScaling={false}
-            {...chain.field(0)}
-            value={name}
-            onChangeText={(text) => {
-              setName(text);
-              // Katalogdan seçilen adı elle değiştirmek kalemi yeniden elle yazılmış sayar.
-              setFromCatalog(false);
-            }}
-            autoCapitalize="words"
-            placeholder="ör. Korniş"
-            placeholderTextColor="#8B999B"
-            className={FIELD_CLASS}
-            style={{ height: TOUCH.fieldHeight }}
-          />
-        </View>
-
-        <View className="gap-1.5">
-          <AppText variant="label">Birim</AppText>
-          <View className="flex-row gap-3">
-            {UNITS.map((option) => {
-              const selected = option === unit;
-              return (
-                <Pressable
-                  key={option}
-                  onPress={() => setUnit(option)}
-                  accessibilityLabel={fabricUnitLabel(option)}
-                  accessibilityState={{ selected }}
-                  className={
-                    selected
-                      ? 'flex-1 items-center justify-center rounded-xl bg-primary'
-                      : 'flex-1 items-center justify-center rounded-xl border-[1.5px] border-line-strong bg-white'
-                  }
-                  style={{ height: TOUCH.fieldHeight }}
-                >
-                  <AppText variant="body" className={selected ? 'font-sans-bold text-base text-white' : 'font-sans-bold text-base text-text'}>
-                    {fabricUnitLabel(option)}
-                  </AppText>
-                </Pressable>
-              );
-            })}
+        {summary && picked !== null ? (
+          <View className="flex-row items-center gap-2.5 rounded-xl border border-line-soft bg-white px-3.5" style={{ minHeight: TOUCH.rowMin }}>
+            <MaterialIcons name="check-circle" size={20} className="text-primary" />
+            <View className="min-w-0 flex-1 py-2">
+              <AppText variant="body" className="font-sans-bold text-[14.5px] text-text" numberOfLines={2}>
+                {catalogCardTitle(picked)}
+              </AppText>
+              <AppText variant="measurement" className="font-num-semibold text-[14px] text-primary" numberOfLines={1}>
+                {catalogCardPriceText(picked)}
+              </AppText>
+            </View>
+            <Pressable onPress={() => setPickOpen(true)} accessibilityLabel="Değiştir" hitSlop={8} className="justify-center" style={{ minHeight: TOUCH.rowMin }}>
+              <AppText variant="body" className="font-sans-bold text-[14px] text-primary">
+                Değiştir
+              </AppText>
+            </Pressable>
+            <Pressable onPress={handleManualEntry} accessibilityLabel="Elle Gir" hitSlop={8} className="justify-center" style={{ minHeight: TOUCH.rowMin }}>
+              <AppText variant="body" className="font-sans-bold text-[14px] text-primary">
+                Elle Gir
+              </AppText>
+            </Pressable>
           </View>
-        </View>
+        ) : (
+          <Pressable
+            onPress={() => setPickOpen(true)}
+            accessibilityLabel="Katalogdan Seç"
+            className="items-center justify-center rounded-xl border-[1.5px] border-dashed border-add-border bg-add-bg"
+            style={{ height: TOUCH.fieldHeight }}
+          >
+            <AppText variant="body" className="font-sans-bold text-base text-primary">
+              Katalogdan Seç
+            </AppText>
+          </Pressable>
+        )}
+
+        {!summary && (
+          <View className="gap-1.5">
+            <AppText variant="label">Ad *</AppText>
+            <TextInput
+              allowFontScaling={false}
+              {...chain.field(0)}
+              value={name}
+              onChangeText={(text) => {
+                setName(text);
+                // Katalogdan seçilen adı elle değiştirmek kalemi yeniden elle yazılmış sayar.
+                setFromCatalog(false);
+              }}
+              autoCapitalize="words"
+              placeholder="ör. Korniş"
+              placeholderTextColor="#8B999B"
+              className={FIELD_CLASS}
+              style={{ height: TOUCH.fieldHeight }}
+            />
+          </View>
+        )}
+
+        {!summary && (
+          <View className="gap-1.5">
+            <AppText variant="label">Birim</AppText>
+            <View className="flex-row gap-3">
+              {UNITS.map((option) => {
+                const selected = option === unit;
+                return (
+                  <Pressable
+                    key={option}
+                    onPress={() => setUnit(option)}
+                    accessibilityLabel={fabricUnitLabel(option)}
+                    accessibilityState={{ selected }}
+                    className={
+                      selected
+                        ? 'flex-1 items-center justify-center rounded-xl bg-primary'
+                        : 'flex-1 items-center justify-center rounded-xl border-[1.5px] border-line-strong bg-white'
+                    }
+                    style={{ height: TOUCH.fieldHeight }}
+                  >
+                    <AppText variant="body" className={selected ? 'font-sans-bold text-base text-white' : 'font-sans-bold text-base text-text'}>
+                      {fabricUnitLabel(option)}
+                    </AppText>
+                  </Pressable>
+                );
+              })}
+            </View>
+          </View>
+        )}
 
         <View className="gap-1.5">
           <AppText variant="label">{`Miktar (${fabricUnitLabel(unit)})`}</AppText>
           <TextInput
             allowFontScaling={false}
-            {...chain.field(1)}
+            {...chain.field(summary ? 0 : 1)}
+            ref={(node) => {
+              chain.field(summary ? 0 : 1).ref(node);
+              quantityRef.current = node;
+            }}
             value={quantityText}
             onChangeText={setQuantityText}
             keyboardType="decimal-pad"
@@ -182,7 +237,7 @@ export function LineItemFormBox({ visible, title, initial, initialKey, category,
           <AppText variant="label">Birim Fiyat (TL)</AppText>
           <TextInput
             allowFontScaling={false}
-            {...chain.field(2)}
+            {...chain.field(summary ? 1 : 2)}
             value={priceText}
             onChangeText={setPriceText}
             keyboardType="decimal-pad"
