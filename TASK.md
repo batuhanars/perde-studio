@@ -2538,4 +2538,4 @@ Contract: `contracts/TESLIM_REVIZE_AW_CONTRACT.md`. AV'den sonra. Migration yok.
 
 Contract: `contracts/TESLIM_REVIZE_AX_CONTRACT.md`. AW'den sonra. Migration yok. Paket yok. tsc temiz · jest geçiyor. Dev push etmez, emülatöre dokunmaz.
 
-- [ ] AX Tür ve Pile adımında "+" başlığın sağında sabit (katalog adımındaki ikon düğme), gövdedeki tam genişlik düğmeler kalkar, readOnly'de yok, commit
+- [x] AX Tür ve Pile adımında "+" başlığın sağında sabit (katalog adımındaki ikon düğme), gövdedeki tam genişlik düğmeler kalkar, readOnly'de yok, commit

@@ -233,18 +233,6 @@ function PricingModalBody({
           })}
         </View>
       )}
-      {!readOnly && (
-        <Pressable
-          onPress={() => setVariantFormOpen(true)}
-          accessibilityLabel="Yeni Tür"
-          className="items-center justify-center rounded-xl border-[1.5px] border-dashed border-add-border bg-add-bg"
-          style={{ height: TOUCH.buttonMin }}
-        >
-          <AppText variant="body" className="font-sans-bold text-base text-primary">
-            + Yeni Tür
-          </AppText>
-        </Pressable>
-      )}
       <AppText variant="subtitle" className="text-[13px]">
         Tür farkı katalog fiyatına eklenir.
       </AppText>
@@ -269,14 +257,7 @@ function PricingModalBody({
             className="flex-1 font-sans text-base text-text"
           />
         </View>
-        <Pressable
-          onPress={() => setFormOpen(true)}
-          accessibilityLabel={newLabel}
-          className="items-center justify-center rounded-xl border-[1.5px] border-dashed border-add-border bg-add-bg"
-          style={{ width: TOUCH.buttonMin, height: TOUCH.buttonMin }}
-        >
-          <MaterialIcons name="add" size={26} className="text-primary" />
-        </Pressable>
+        <AddIconButton label={newLabel} onPress={() => setFormOpen(true)} />
         <Pressable
           onPress={() => setCatalogOpen(true)}
           accessibilityLabel="Kataloğu Düzenle"
@@ -391,16 +372,6 @@ function PricingModalBody({
           })}
         </View>
       )}
-      <Pressable
-        onPress={() => setPleatFormOpen(true)}
-        accessibilityLabel="Yeni Pile"
-        className="items-center justify-center rounded-xl border-[1.5px] border-dashed border-add-border bg-add-bg"
-        style={{ height: TOUCH.buttonMin }}
-      >
-        <AppText variant="body" className="font-sans-bold text-base text-primary">
-          + Yeni Pile
-        </AppText>
-      </Pressable>
     </View>
   );
 
@@ -421,18 +392,36 @@ function PricingModalBody({
   };
   const stepBodies: Record<PricingStep, ReactNode> = { catalog: catalogBody, variant: variantBody, pleat: pleatBody };
 
-  const stepList = pricingStepsOf(layer).map((step) =>
-    openStep === step ? (
+  // Tür / Pile adımında "+" başlığın sağında sabit durur (AX); salt okunurda yok. Katalog adımının "+"ı arama satırında.
+  const stepActions: Partial<Record<PricingStep, { label: string; onPress: () => void }>> = readOnly
+    ? {}
+    : {
+        variant: { label: 'Yeni Tür', onPress: () => setVariantFormOpen(true) },
+        pleat: { label: 'Yeni Pile', onPress: () => setPleatFormOpen(true) },
+      };
+
+  const stepList = pricingStepsOf(layer).map((step) => {
+    const action = stepActions[step];
+    return openStep === step ? (
       <View key={step} className={step === 'catalog' && !stacked ? 'min-h-0 flex-1 gap-2' : 'gap-2'}>
-        <AppText variant="label" className={SECTION_TITLE_CLASS}>
-          {stepTitles[step]}
-        </AppText>
+        {action === undefined ? (
+          <AppText variant="label" className={SECTION_TITLE_CLASS}>
+            {stepTitles[step]}
+          </AppText>
+        ) : (
+          <View className="flex-row items-center justify-between gap-2">
+            <AppText variant="label" className={SECTION_TITLE_CLASS}>
+              {stepTitles[step]}
+            </AppText>
+            <AddIconButton label={action.label} onPress={action.onPress} />
+          </View>
+        )}
         {stepBodies[step]}
       </View>
     ) : (
       <CollapsedStep key={step} title={stepTitles[step]} summary={stepSummaries[step]} onPress={() => setOpenStep(step)} />
-    )
-  );
+    );
+  });
   // Katalog açıkken Marka/Model/Renk sütunları kalan yüksekliği alır (kaydırma sütunların içinde); 2. adım açıkken içerik
   // doğal boyutta, gerekirse kaydırılır.
   const stepsColumn = stacked ? (
@@ -687,6 +676,19 @@ function catalogSectionTitle(type: ProductType, category: CatalogCategory): stri
  * Katlı adım satırı (AO2/9): `✓` (seçim varsa) ya da boş daire, adım adı, seçimin özeti ("Seçilmedi"), sağda "Değiştir".
  * Satırın tamamı dokunma hedefi.
  */
+function AddIconButton({ label, onPress }: { label: string; onPress: () => void }) {
+  return (
+    <Pressable
+      onPress={onPress}
+      accessibilityLabel={label}
+      className="items-center justify-center rounded-xl border-[1.5px] border-dashed border-add-border bg-add-bg"
+      style={{ width: TOUCH.buttonMin, height: TOUCH.buttonMin }}
+    >
+      <MaterialIcons name="add" size={26} className="text-primary" />
+    </Pressable>
+  );
+}
+
 function CollapsedStep({ title, summary, onPress }: { title: string; summary: string | null; onPress: () => void }) {
   return (
     <Pressable
