@@ -1526,8 +1526,8 @@ yukarı çekilsin. Çözüm testiyle gelsin.
 
 `src/screens/customers/components/CustomerRail.tsx`:
 
-- `:8` `COMPANY_NAME = 'Yıldırım Perde'` → **`'Diamond Perde'`**
-- `:98` `Yasin Usta` → **`Usta`** (unvan yok, sahibi: *"Usta yaz usta diye yazma"*)
+- `:8` `COMPANY_NAME = 'Yıldırım Perde'` → **dükkânın adı**
+- `:98` `Yasin Usta` → **ustanın adı** (unvan yok, sahibi: adı yazılsın, "usta" diye yazılmasın)
 - `:101` `Saha ekibi` — **şimdilik duruyor**, sahibi onaylarsa değişir
 - Rozet baş harfleri `initialsFromName` ile türüyor, elle yazılmaz
 
@@ -1558,7 +1558,7 @@ Gerçek cihazda (SM-X210, yeniden derlenmiş release APK), `uiautomator` ile
 
 | §12 maddesi | Ölçülen | Sonuç |
 |---|---|---|
-| Rail "Usta" | `[23,1060][275,1084]` | çubuğa 52 px ✅ |
+| Rail ustanın adı | `[23,1060][275,1084]` | çubuğa 52 px ✅ |
 | Rail "Saha ekibi" | `[23,1086][275,1109]` | çubuğa 27 px ✅ |
 | "+ Oda Ekle" **dokunma hedefi** | `[16,1046][320,1116]` | tamamı açıkta, 20 px ✅ |
 | "SIĞDIR" **dokunma hedefi** | `[1373,1039][1442,1108]` | tamamı açıkta, 28 px ✅ |
@@ -1566,7 +1566,7 @@ Gerçek cihazda (SM-X210, yeniden derlenmiş release APK), `uiautomator` ile
 | Otomatik Hesap paneli | `[1470,101][1920,1200]` | tam boy ✅ |
 | Tuş takımı (detaylı) | tuşlar y=215–604 | çubuğa 530 px ✅ |
 | Tuş takımı (hızlı, seri) | tuşlar y=316–705 | çubuğa 430 px ✅ |
-| Demo isimleri | "Diamond Perde", rozet `DP`, "Usta" | ✅ |
+| Demo isimleri | dükkân adı, rozet baş harfleri, ustanın adı | ✅ |
 
 **İşlevsel kanıt (geometri değil):** eskiden ölü olan noktaya (`y=1105`)
 dokunuldu → **"Oda 2" eklendi** (`Odalar · 2`). Buton yalnız görünür değil,
@@ -1587,7 +1587,7 @@ altında bırakabiliyor. Çözümü otomatik kaydırmanın hedefini değiştirme
 (yeni gruba değil listenin sonuna), yani **ayrı bir karar**; §11'in kod
 dondurma kuralı gereği şimdi yapılmadı.
 
-**Ustaya bakılacak:** Hızlı Ölçü çok gözlü işler için; Usta arka arkaya grup
+**Ustaya bakılacak:** Hızlı Ölçü çok gözlü işler için; usta arka arkaya grup
 eklerken bu pürüze takılıyor mu, yoksa fark etmiyor mu? Cevap, otomatik
 kaydırmanın hedefini kendiliğinden belirler. Takılırsa düzeltme turu dar:
 tek `scrollTo` hedefi.
@@ -1643,7 +1643,7 @@ implementasyon kararı; ikisinin de savunması var, orada bağlanır.
 ### 13b. Ustaya kalan tek soru
 
 **Kilitli siparişi iptal etmek isterse ne olmalı?** İsterlerde "iptal" diye bir
-sipariş durumu YOK; uydurulmadı (CLAUDE.md §4, isterler §7.5). Usta'ye
+sipariş durumu YOK; uydurulmadı (CLAUDE.md §4, isterler §7.5). Ustaya
 sorulacak: kilitlenmiş bir işten vazgeçildiğinde kayıtta ne olsun?
 
 ---

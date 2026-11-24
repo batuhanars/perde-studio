@@ -86,8 +86,8 @@ describe('eşleşme (A-a)', () => {
   it('telefon yalnız rakamlarla; harfli sorguda rakam kuralı yok', () => {
     const c = { name: 'Ali', phone: '05001234567' };
     expect(matchesCustomerSearch(c, '0500 123')).toBe(true);
-    expect(matchesCustomerSearch(c, '532-418')).toBe(true);
-    expect(matchesCustomerSearch({ name: 'Ali', phone: '0500 123 45 67' }, '5324187')).toBe(true);
+    expect(matchesCustomerSearch(c, '500-123')).toBe(true);
+    expect(matchesCustomerSearch({ name: 'Ali', phone: '0500 123 45 67' }, '5001234')).toBe(true);
     expect(matchesCustomerSearch(c, '999')).toBe(false);
     // "salon 1" harfli: telefondaki 1 rakamı eşleşme sayılmaz
     expect(matchesCustomerSearch(c, 'salon 1')).toBe(false);

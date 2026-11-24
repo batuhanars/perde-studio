@@ -2,7 +2,7 @@
 
 **Tarih:** 2026-10-19 · **Durum:** BİTTİ (M1 `109dc02`, M2 `553bdfa`) · **Karar sahibi:** sahibi (2026-10-19: "Uygulamanın simgesini bizim simge ile değiştir. Adını da Perde Studio yap. Uygulama içi renkleri de logoya göre düzenleyebilirsin.")
 
-Kaynak logo: `%USERPROFILE%\OneDrive\Belgeler\Picsart_26-10-19_13-50-30-055.png` (1024×1024 RGBA, saydam zemin, yuvarlak rozet; opak alan x 124–899, y 120–908).
+Kaynak logo: sahibinin verdiği PNG (1024×1024 RGBA, saydam zemin, yuvarlak rozet; opak alan x 124–899, y 120–908).
 
 > CLAUDE.md kural 8 ("yeni tasarım turu açma, göz kararı değer çıkarma") bu tur için **sahibi tarafından** gevşetildi: renkler logodan geliyor. Göz kararı yine yok, değerler aşağıda **ölçüldü** (pngjs ile piksel ortalaması, ±14 RGB mesafe kümesi) ya da formülle türetildi.
 

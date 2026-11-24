@@ -75,7 +75,7 @@ const RAIL_WHITE = {
  * mount edilir; menü öğeleri arasında gezinirken unmount OLMAZ (vault Routing
  * & View Mimarisi kuralı: kalıcı UI layout'ta yaşar).
  *
- * Alttaki temsili kullanıcı bloğu ("Usta / Saha ekibi") 2026-10-15'te
+ * Alttaki temsili kullanıcı bloğu (usta adı / "Saha ekibi") 2026-10-15'te
  * kaldırıldı (sahibi kararı); gerçek hesap/oturum Faz 2'de gelecek.
  *
  * **Alt boşluk cihazın güvenli alanını hesaba katar** (contract §12a):

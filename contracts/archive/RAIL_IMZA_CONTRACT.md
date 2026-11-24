@@ -2,7 +2,7 @@
 
 **Tarih:** 2026-10-19 · **Durum:** BİTTİ (`e3d6a2b`) · **Karar sahibi:** sahibi ("Perde studio altta olabilir. Sanki copyright havası da verir", 2026-10-19).
 
-Sol menünün tepesi dükkânın kimliği olarak **kalır** (2026-09-15 kararı, `SIPARIS_AKISI_CONTRACT` §5; logo `archive/LOGO_CONTRACT.md`). Bu tur yalnız menünün en altına uygulamanın imzasını ekler. 2026-10-15'te "Usta / Saha ekibi" bloğu kalkınca o alan boş kaldı.
+Sol menünün tepesi dükkânın kimliği olarak **kalır** (2026-09-15 kararı, `SIPARIS_AKISI_CONTRACT` §5; logo `archive/LOGO_CONTRACT.md`). Bu tur yalnız menünün en altına uygulamanın imzasını ekler. 2026-10-15'te usta adı / "Saha ekibi" bloğu kalkınca o alan boş kaldı.
 
 ## 1. İş (`src/screens/shell/AppRail.tsx`)
 

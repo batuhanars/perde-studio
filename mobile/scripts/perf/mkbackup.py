@@ -55,7 +55,7 @@ def nid(p):
 
 db.execute("INSERT INTO app_meta VALUES ('snapshot_at', ?)", (T,))
 ins('shop_settings', id='shop', fabric_allowance_cm=20, shop_name='Yıldırım Perde Dekorasyon',
-    shop_address='Örnek Cad. No:1, Merkez', shop_phone='0212 000 00 00')
+    shop_address='Örnek Mah. Örnek Cad. No:1, Merkez', shop_phone='0212 000 00 00')
 for i, (pid, name, ratio) in enumerate([('p3', "3'lü", 3), ('p25', "2,5'lu", 2.5), ('p2', "2'li", 2)]):
     ins('pleat_types', id=pid, sort_index=i, name=name, ratio=ratio)
 

@@ -23,7 +23,7 @@ Sabitlerin token'a bağlı olduğu test; SVG çıktısında fon grubunun `fon.bg
 Tek commit `Teslim F1: fon rozet renkleriyle belirgin (tuval + PDF)`. **Dev push etmez, emülatöre dokunmaz.** Satır sonlarını koru.
 
 ## 4. PM doğrulaması
-Emülatörde aynı örnek sipariş (Diamond Perde Tasarım / Elif Yılmaz / Salon): fon dolgu piksel değeri `fon.bg`'ye yakın (saydamlık hesabıyla), tülden ayırt ediliyor; stor kutusu kenarı ve "STOR" etiketi fon altında okunuyor; teklif PDF'inde aynı görünüm. Dahil değil fonu kesikli ve soluk.
+Emülatörde aynı örnek sipariş (Örnek Perde / Örnek Müşteri / Salon): fon dolgu piksel değeri `fon.bg`'ye yakın (saydamlık hesabıyla), tülden ayırt ediliyor; stor kutusu kenarı ve "STOR" etiketi fon altında okunuyor; teklif PDF'inde aynı görünüm. Dahil değil fonu kesikli ve soluk.
 
 ## 5. Açık sorular: dev karar VERMEZ
 (Dev buraya yazar.)

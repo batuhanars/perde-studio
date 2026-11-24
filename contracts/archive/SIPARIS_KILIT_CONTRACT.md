@@ -1,7 +1,7 @@
 # Siparişi Kilitle (F1-8) — Contract
 
 **Tarih:** 2026-10-12 · **PM:** Opus · **Dev:** Sonnet
-**Kaynaklar:** isterler §3 F1-8 ("Tamamlanan sipariş kilitlenir, düzenleme için açıkça kilit açılır. Belge üretimi kilitli sipariş üzerinden."), §5 `siparis (… durum, kilitli)`, tasarım `design/perde-siparis-ekranlari.pdf` s.5 (Sipariş Özeti, "Siparişi Kilitle") ve s.6 "Kilitlenmiş Sipariş" (yeşil şerit "Sipariş tamamlandı · 12.07.2026 · düzenlemek için aç", sağ üst "Düzenlemek için aç", kartta "Siparişi Düzenlemeye Aç"), tasarım promptu madde 5 ("Sipariş nasıl Tamamlandı oluyor? Akış boşluğu"). Render: `%USERPROFILE%\AppData\Local\Temp\pdfr\out\p5.png`, `p6.png`.
+**Kaynaklar:** isterler §3 F1-8 ("Tamamlanan sipariş kilitlenir, düzenleme için açıkça kilit açılır. Belge üretimi kilitli sipariş üzerinden."), §5 `siparis (… durum, kilitli)`, tasarım `design/perde-siparis-ekranlari.pdf` s.5 (Sipariş Özeti, "Siparişi Kilitle") ve s.6 "Kilitlenmiş Sipariş" (yeşil şerit "Sipariş tamamlandı · 12.07.2026 · düzenlemek için aç", sağ üst "Düzenlemek için aç", kartta "Siparişi Düzenlemeye Aç"), tasarım promptu madde 5 ("Sipariş nasıl Tamamlandı oluyor? Akış boşluğu"). Render: `%TEMP%\pdfr\out\p5.png`, `p6.png`.
 
 **Sahibi kararları (2026-10-12):** eksik ölçü / fiyatı eksik satır varken **uyarılır, yine de kilitlenebilir** · kilitliyken **alınan kapora ve teslim tarihi değiştirilebilir**, gerisi kilitli · kilit açarken **onay sorulur**.
 

@@ -192,5 +192,5 @@ tsc temiz, jest 917/917. D2b: `d2b-Imalat-Foyu-143-p3.png` sayfa başı "Oda 6 �
 7. ✓ Uçak modunda (ağ erişilemez doğrulandı) teklif üretildi, yazı tipleri gömülü, dosya internetliyle aynı boyut (52.823 B); föy paylaşımı `Imalat-Foyu-6.pdf` oluştu.
 8. ✓ Yazdır → sistem yazdırma penceresi, A4, "PDF olarak kaydet" ile kayıt.
 **Küçük gözlem (bloklamaz):** 9 pencereli föyde 4. pencerenin "Toplam ? cm" kehribar kutusunun alt kenarı rasterde hafif kırpık görünüyor; diğerlerinde yok, ölçüm 110 dpi raster. Gerçek ölçülü siparişte yeniden bakılır.
-**Tablette kalan test izleri:** Fiyat Test #6 kilitli, #7 deneme siparişi (kilitli), İndirilenler'de `Document*.PDF` (4 dosya), Drive'da `Teklif-6.pdf`; firma bilgisi deneme değerleri ("Diamond Perde Dekorasyon", "Deneme Mah. …").
+**Tablette kalan test izleri:** Fiyat Test #6 kilitli, #7 deneme siparişi (kilitli), İndirilenler'de `Document*.PDF` (4 dosya), Drive'da `Teklif-6.pdf`; firma bilgisi deneme değerleri ("Örnek Perde", "Deneme Mah. …").
 Geçti; push, arşiv.

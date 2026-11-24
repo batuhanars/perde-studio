@@ -48,7 +48,7 @@ Tarayıcıda (Chrome) 360 / 768 / 1440 genişlikte: yatay kaydırma yok (ölçü
 (Dev buraya yazar.)
 
 ### 5a. PM doğrulaması sonucu (2026-10-21, Chrome, `1dc7778`)
-`npm run generate` hatasız. Dört sayfa 360 / 768 / 1440 genişlikte iframe'de ölçüldü: `scrollWidth` = genişlik − kaydırma çubuğu (15), yatay taşma yok. Yer tutucu kalmadı (Uşak/Merkez, `iletisim@perdestudio.com.tr`); e-posta yalnız üç hukuki sayfada `mailto`, ana sayfada yok. Ağ: bütün istekler aynı kaynaktan (font yerel), dış alan adı yok; HTML'de `<script>` yok. Kalan: ekran görüntüleri (temiz örnek veriyle, PM), sahibi onayı, Cloudflare Pages.
+`npm run generate` hatasız. Dört sayfa 360 / 768 / 1440 genişlikte iframe'de ölçüldü: `scrollWidth` = genişlik − kaydırma çubuğu (15), yatay taşma yok. Yer tutucu kalmadı (il/ilçe ve e-posta dolduruldu); e-posta yalnız üç hukuki sayfada `mailto`, ana sayfada yok. Ağ: bütün istekler aynı kaynaktan (font yerel), dış alan adı yok; HTML'de `<script>` yok. Kalan: ekran görüntüleri (temiz örnek veriyle, PM), sahibi onayı, Cloudflare Pages.
 
 ## L2 · Marka ve Referanslar (sahibi, 2026-10-21)
 - **Üst çubuk:** düz "Perde Studio" yazısı kalkar; yerine **simge logo (büyütülmüş) + yazılı logo** (`contracts/landing/img/wordmark-navy.png`, sahibinin yazılı logosu, zemin şeffaf, `primary #16304E`'e boyandı; siyah aslı `wordmark-black.png`). Simge bugünkünden belirgin büyük (masaüstünde ~56–64 px, telefonda ~44 px), yazılı logo simgenin yüksekliğine oturur; dar ekranda ikisi de görünür, taşmaz. `alt="Perde Studio"` (görseller birlikte tek erişilebilir ad).
@@ -62,7 +62,7 @@ PM ölçümü (`ee6b33b`, 1440 px): `logo.png` 56×56 ama rozet dosyada şeffaf 
 - Rozet: ≥768 px'te **72 px**, telefonda **56 px**. Yazılı logo yüksekliği rozetin **~%55'i** (≥768: ~40 px, telefon: ~31 px), dikeyde ortalı; aradaki boşluk ~12 px.
 
 ### L3 · Ekran görüntüleri (PM, 2026-10-21)
-PM emülatörde (`com.perdestudio.app`, 2560×1600) örnek veriyle aldı: firma **Diamond Perde Tasarım** (sahibi onayı; ilk kullanıcı dükkân), müşteri "Elif Yılmaz" ve telefon `0532 000 00 00` uydurma, katalog "Örnek Tekstil". Dosyalar `contracts/landing/img/shots/` (WebP, q85):
+PM emülatörde (`com.perdestudio.app`, 2560×1600) örnek veriyle aldı: firma **Örnek Perde**, müşteri "Elif Yılmaz" ve telefon `0532 000 00 00` uydurma, katalog "Örnek Tekstil". Dosyalar `contracts/landing/img/shots/` (WebP, q85):
 - `olcu.webp` 1600×1000 — ölçü ekranı (Salon, 60/244/60, tül + iki fon + stor, sağ panel) → **hero görseli** ve "Ekranlardan" 1. sıra. Alt yazı: "Ölçü ekranı: pencere girdiğiniz ölçüyle çizilir."
 - `ozet.webp` 1600×1000 — Sipariş Özeti. Alt yazı: "Sipariş özeti: iskonto, kapora ve kalan tek bakışta."
 - `teklif.webp` 1100×1113 (dikey sayfa) — müşteri teklifi PDF'i. Alt yazı: "Müşteri teklifi: çizimiyle birlikte PDF."
