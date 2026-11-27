@@ -161,6 +161,9 @@ Test verisi: iki firma (A, B), her birinde bir yönetici; ayrıca A'da pasif bir
 - Edge Functions, Realtime, Storage, JWT hook yok.
 - İş kuralları SQL kısıtlarında (tek yönetici, rol listesi, boş ad) ve bu belgede.
 
+## 9b. Bilinen gelecek (bu turda yazılmaz, tasarımı bozmasın)
+Vault §1.10: web panelle **kendi kendine kayıt** gelecek (e-posta doğrulanınca firma açılır, otomatik 30 gün deneme) ve abonelik bitmiş hesap web'de **ücretsiz** alanlara (ayarlar, destek, ödeme) yazabilecek; sunucunun 7 gün kuralı yalnız ücretli tablolara uygulanacak. Bu yüzden: `create_company`'nin ekleme mantığı ileride bir kayıt fonksiyonunun da kullanacağı biçimde sade tutulsun (tek işlem, üç insert); `company_writable` politikalara gömülmesin, adıyla çağrılsın.
+
 ## 10. Commit
 Tek alt görev, tek ya da iki commit, önek `Kimlik K1: …`. Satır sonlarını koru. `.env`, parola, anahtar commit'lenmez (yerel yığının çıktısındaki anahtarlar dahil).
 
