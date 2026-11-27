@@ -2544,5 +2544,5 @@ Contract: `contracts/TESLIM_REVIZE_AX_CONTRACT.md`. AW'den sonra. Migration yok.
 
 Contract: `contracts/KIMLIK_SEMASI_CONTRACT.md`. Yalnız `supabase/`, `mobile/`'a dokunulmaz. CLI `npx supabase@3.4.0`. Dev uzak projeye bağlanmaz, push etmez.
 
-- [ ] K1 `supabase init` + `companies` / `company_settings` / `members` + `app` yardımcıları + RLS + grant/revoke + `account_status` / `password_changed` / `create_company` + `admin/` sorguları + README + pgTAP testleri (§8, 13 madde), `db reset` + `test db` geçer, commit
+- [x] K1 `supabase init` + `companies` / `company_settings` / `members` + `app` yardımcıları + RLS + grant/revoke + `account_status` / `password_changed` / `create_company` + `admin/` sorguları + README + pgTAP testleri (§8, 13 madde), `db reset` + `test db` geçer, commit
 - [ ] PM: yerel testleri denetle; sahibiyle `link` + `db push`; deneme hesabı; SQL Editor'da iki firmalı RLS denetimi; push
