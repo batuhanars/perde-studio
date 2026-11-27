@@ -2539,3 +2539,10 @@ Contract: `contracts/TESLIM_REVIZE_AW_CONTRACT.md`. AV'den sonra. Migration yok.
 Contract: `contracts/TESLIM_REVIZE_AX_CONTRACT.md`. AW'den sonra. Migration yok. Paket yok. tsc temiz · jest geçiyor. Dev push etmez, emülatöre dokunmaz.
 
 - [x] AX Tür ve Pile adımında "+" başlığın sağında sabit (katalog adımındaki ikon düğme), gövdedeki tam genişlik düğmeler kalkar, readOnly'de yok, commit
+
+# Faz 2 — Kimlik K1 (Supabase şema) — 2026-11-27
+
+Contract: `contracts/KIMLIK_SEMASI_CONTRACT.md`. Yalnız `supabase/`, `mobile/`'a dokunulmaz. CLI `npx supabase@3.4.0`. Dev uzak projeye bağlanmaz, push etmez.
+
+- [ ] K1 `supabase init` + `companies` / `company_settings` / `members` + `app` yardımcıları + RLS + grant/revoke + `account_status` / `password_changed` / `create_company` + `admin/` sorguları + README + pgTAP testleri (§8, 13 madde), `db reset` + `test db` geçer, commit
+- [ ] PM: yerel testleri denetle; sahibiyle `link` + `db push`; deneme hesabı; SQL Editor'da iki firmalı RLS denetimi; push

@@ -1,7 +1,7 @@
 # Kimlik Şeması (Faz 2, K1) — Contract
 
 **Tarih:** 2026-11-27 · **PM:** Opus · **Dev:** Sonnet
-**Durum:** TASLAK — sahibi "devret" demeden dev başlamaz.
+**Durum:** DEVREDİLDİ (sahibi onayı 2026-11-27).
 **Kaynak:** vault `perde-app-faz2-tasarim.md` §1.9 (giriş, hesap açma, abonelik, sunucu tarafı kararları), §1.2a, §6.8 (taşınabilirlik), §8 (bulut şeması). Çelişkide vault kazanır.
 
 Faz 2'nin ilk kod turu. Yalnız **`supabase/`** altında çalışılır: kimlik tabloları, RLS, yardımcı fonksiyonlar, hesap açma fonksiyonu, testler. **Tablet (`mobile/`) ve landing'e dokunulmaz.** Tablette giriş ekranı ayrı contract (K2).
