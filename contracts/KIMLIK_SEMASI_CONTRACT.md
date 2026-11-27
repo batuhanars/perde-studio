@@ -44,7 +44,7 @@ supabase/
   README.md                        kısa: yerel çalıştırma, test, admin sorguları nerede
 ```
 
-`config.toml`: `project_id = "perde-studio"`; `[auth] enable_signup = false` (uzaktaki ayarla aynı). Postgres ana sürümü CLI varsayılanı kalsın; uzakla uyumu PM link aşamasında kontrol eder.
+`config.toml` (CLI 3.4.0 bunu `config.jsonc` olarak üretiyor; kabul, 2026-11-27): `project_id = "perde-studio"`; `[auth] enable_signup = false` (uzaktaki ayarla aynı). Postgres ana sürümü CLI varsayılanı kalsın; uzakla uyumu PM link aşamasında kontrol eder.
 
 ## 4. Şema — KİLİTLİ
 
