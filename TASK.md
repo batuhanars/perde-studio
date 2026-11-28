@@ -2546,3 +2546,12 @@ Contract: `contracts/KIMLIK_SEMASI_CONTRACT.md`. Yalnız `supabase/`, `mobile/`'
 
 - [x] K1 `supabase init` + `companies` / `company_settings` / `members` + `app` yardımcıları + RLS + grant/revoke + `account_status` / `password_changed` / `create_company` + `admin/` sorguları + README + pgTAP testleri (§8, 13 madde), `db reset` + `test db` geçer, commit
 - [x] PM: ~~yerel testleri denetle~~ (2026-11-27 geçti, 48 test, migration okundu); sahibiyle `link` + `db push`; deneme hesabı; SQL Editor'da iki firmalı RLS denetimi; push (2026-11-28: uzakta `db push --remote` uygulandı, iki firma açıldı; A ve B birbirini görmüyor (kendi 1 / diğer 0, `account_status` kendi firması), anon `permission denied`; `upcoming_expirations.sql` 8 gün kalan firmayı listeledi. CLI notu: 3.x'te `db push` varsayılan yerel, uzak için `--remote`; ajan algılamasına karşı `--agent no`)
+
+# Faz 2 — Kimlik K2 (tablet girişi) — 2026-11-28
+
+Contract: `contracts/TABLET_GIRIS_CONTRACT.md`. **TASLAK, sahibi "devret" bekleniyor.** Yalnız `mobile/`, migration yok. Paketler (sahibi onayı): supabase-js, url-polyfill, expo-secure-store, aes-js. Derleme anahtarı `EXPO_PUBLIC_AUTH_ENABLED` kapalıyken uygulama bugünküyle aynı. Dev uzak projeye bağlanmaz, push etmez, emülatöre release kurmaz.
+
+- [ ] K2a paketler + `.env.example` + `src/remote/` (config, şifreli depo, istemci, auth, account_status, hata eşleme) + `accountAccess.ts` (saat tahmini, İstanbul günü, erişim) + `authStore` + testler (§10: 1, 2, 4–8), commit
+- [ ] K2b `AuthGate` + Giriş Yap + kilit ekranı (Yeniden Dene) + yönetici uyarı şeridi (rail'li ekranlar) + test 3, commit
+- [ ] K2c Ayarlar → Hesap sekmesi (yalnız anahtar açıkken) + Parolayı Değiştir, commit
+- [ ] PM: release APK emülatörde §12 (anahtar kapalı + açık, uzak projede deneme hesabı); push
