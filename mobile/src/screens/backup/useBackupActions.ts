@@ -22,7 +22,7 @@ function errorMessage(error: unknown): string {
 }
 
 /** `Alert`i söz olarak sarar; seçilen düğmenin `value`su döner. */
-function ask<T>(title: string, message: string | undefined, buttons: { text: string; value: T; style?: 'cancel' | 'destructive' }[]): Promise<T> {
+export function ask<T>(title: string, message: string | undefined, buttons: { text: string; value: T; style?: 'cancel' | 'destructive' }[]): Promise<T> {
   return new Promise((resolve) => {
     Alert.alert(
       title,

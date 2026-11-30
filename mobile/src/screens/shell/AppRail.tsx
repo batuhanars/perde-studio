@@ -7,9 +7,15 @@ import { AppText } from '../../components/ui/AppText';
 import { formatBackupAge } from '../../domain/backup';
 import { isLogoDataUri, shopInitials } from '../../domain/catalog';
 import { useCatalogStore } from '../../store/catalogStore';
+import { useSyncMode } from '../../store/syncMode';
+import { useSyncStore } from '../../store/syncStore';
 import { BRAND_BADGE, logoInnerSize, railBadgeSize, railLogoSize, TOUCH, withBottomInset } from '../../theme/layout';
 import { BackupPanel } from '../backup/BackupPanel';
 import { useBackupStatus } from '../backup/useBackupStatus';
+import { SyncPanel } from '../sync/SyncPanel';
+import { useSyncPanelStore } from '../sync/syncPanelStore';
+import type { SyncLineTone } from '../sync/syncTexts';
+import { useRefreshPendingOnMount, useSyncLine } from '../sync/useSyncStatus';
 import { activeRailItem, railNavigationTarget, RAIL_ITEMS } from './railItems';
 
 /** Firma adı girilmemişken menü tepesinin metni (Rozet Rail R3). */
@@ -42,6 +48,9 @@ const RAIL_BASE_PADDING = 20;
  */
 /** `eksik-border` (#E79B23): hatırlatma gerekiyorsa yedek satırı (contract §6a). Inline, rail'in opaklık dersi. */
 const BACKUP_DUE_COLOR = '#E79B23';
+
+/** Senkron satırı alt metin rengi (Senkron K4c §2): kırmızı = `danger.fg`, kehribar = yedek satırıyla aynı, nötr = rol rengi. Inline (opaklık dersi). */
+const SYNC_LINE_COLOR: Record<SyncLineTone, string> = { error: '#B3453F', warn: BACKUP_DUE_COLOR, neutral: 'rgba(255,255,255,0.6)' };
 
 /** Logo varken yuva zemini opak beyaz: koyu logolar koyu lacivert rail üstünde kaybolmasın (Logo contract §2). */
 const LOGO_BACKGROUND = '#FFFFFF';
@@ -96,6 +105,10 @@ export function AppRail() {
   const logoSize = railLogoSize(railWidth);
   const badgeSize = railBadgeSize(railWidth, freeHeight);
   const backup = useBackupStatus();
+  const syncMode = useSyncMode();
+  const syncLine = useSyncLine();
+  const syncOpen = useSyncPanelStore((state) => state.open);
+  useRefreshPendingOnMount(syncMode);
   const backupLine = backup.kind === 'taken' ? `Son yedek: ${formatBackupAge(backup.days)}` : 'Henüz yedek alınmadı';
 
   return (
@@ -161,23 +174,44 @@ export function AppRail() {
           );
         })}
 
-        <Pressable
-          onPress={() => setBackupOpen(true)}
-          accessibilityLabel="Yedekleme"
-          className="items-start justify-center rounded-[10px] px-3.5"
-          style={{ minHeight: TOUCH.buttonMin }}
-        >
-          <AppText variant="body" className="font-sans-bold text-[16.5px] text-white">
-            Yedekleme
-          </AppText>
-          <AppText
-            variant="body"
-            className="font-sans-medium text-[12.5px]"
-            style={{ color: backup.due ? BACKUP_DUE_COLOR : RAIL_WHITE.role }}
+        {syncMode ? (
+          <Pressable
+            onPress={() => {
+              useSyncStore.getState().refreshPending();
+              useSyncPanelStore.getState().setOpen(true);
+            }}
+            accessibilityLabel="Senkron"
+            className="items-start justify-center rounded-[10px] px-3.5"
+            style={{ minHeight: TOUCH.buttonMin }}
           >
-            {backupLine}
-          </AppText>
-        </Pressable>
+            <AppText variant="body" className="font-sans-bold text-[16.5px] text-white">
+              Senkron
+            </AppText>
+            {syncLine.text !== null && (
+              <AppText variant="body" className="font-sans-medium text-[12.5px]" style={{ color: SYNC_LINE_COLOR[syncLine.tone] }}>
+                {syncLine.text}
+              </AppText>
+            )}
+          </Pressable>
+        ) : (
+          <Pressable
+            onPress={() => setBackupOpen(true)}
+            accessibilityLabel="Yedekleme"
+            className="items-start justify-center rounded-[10px] px-3.5"
+            style={{ minHeight: TOUCH.buttonMin }}
+          >
+            <AppText variant="body" className="font-sans-bold text-[16.5px] text-white">
+              Yedekleme
+            </AppText>
+            <AppText
+              variant="body"
+              className="font-sans-medium text-[12.5px]"
+              style={{ color: backup.due ? BACKUP_DUE_COLOR : RAIL_WHITE.role }}
+            >
+              {backupLine}
+            </AppText>
+          </Pressable>
+        )}
       </View>
 
       {/* Kalan boşluk: öğelerin altı; -mx-5 rail'in px-5 dolgusunu geri alır, rozet TAM rail genişliğinde ortalanır. Rozet buraya oturur, öğeleri itmez; yer yoksa küçülür/gizlenir. */}
@@ -195,7 +229,11 @@ export function AppRail() {
         )}
       </View>
 
-      <BackupPanel visible={backupOpen} onClose={() => setBackupOpen(false)} />
+      {syncMode ? (
+        <SyncPanel visible={syncOpen} onClose={() => useSyncPanelStore.getState().setOpen(false)} />
+      ) : (
+        <BackupPanel visible={backupOpen} onClose={() => setBackupOpen(false)} />
+      )}
     </View>
   );
 }

@@ -6,12 +6,14 @@ import type { DateRange } from '../../domain/archiveSearch';
 import type { CustomerFilter } from '../../domain/customer';
 import { activeCustomers, emptyCustomersMessage } from '../../domain/customer';
 import { activeOrders } from '../../domain/order';
+import { useSyncMode } from '../../store/syncMode';
 import { BackupReminderBar } from './components/BackupReminderBar';
 import { CustomersTopBar } from './components/CustomersTopBar';
 import { CustomerSearchBar } from './components/CustomerSearchBar';
 import { EmptyCustomersState } from './components/EmptyCustomersState';
 import { NewCustomerBox } from './components/NewCustomerBox';
 import { SearchResultsList } from './components/SearchResultsList';
+import { SyncReminderBar } from './components/SyncReminderBar';
 import { useArchiveSearch } from './useArchiveSearch';
 
 /**
@@ -38,6 +40,7 @@ import { useArchiveSearch } from './useArchiveSearch';
  */
 export function CustomersScreen() {
   const router = useRouter();
+  const syncMode = useSyncMode();
   const [searchQuery, setSearchQuery] = useState('');
   // H1-d: kutu her tuşta hemen güncellenir, sonuç ertelenmiş sorguyla gecikmeli gelir.
   const deferredQuery = useDeferredValue(searchQuery);
@@ -67,7 +70,7 @@ export function CustomersScreen() {
   return (
     <View className="flex-1">
       <CustomersTopBar onAddCustomer={openNewCustomer} />
-      <BackupReminderBar />
+      {syncMode ? <SyncReminderBar /> : <BackupReminderBar />}
 
       {emptyMessage !== null ? (
         <EmptyCustomersState message={emptyMessage} onAddCustomer={openNewCustomer} />

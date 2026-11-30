@@ -49,7 +49,7 @@ export interface PendingSummary {
 }
 
 /** Sipariş altındaki bütün tablolar (v27: hepsinde `order_id` var, zincir gezilmez; fiyat tabloları dahil). */
-const ORDER_SCOPED_TABLES: readonly TableName[] = [
+export const ORDER_SCOPED_TABLES: readonly TableName[] = [
   'order_prices',
   'order_items',
   'order_item_prices',
@@ -93,4 +93,11 @@ export function readPendingSummary(db: Db): PendingSummary {
     .filter((at): at is string => at !== null)
     .sort()[0];
   return { pendingOrderCount: orders, pendingCustomerCount: customers, pendingSettings: settings, oldestPendingAt: oldest ?? null };
+}
+
+/** Canlı (silinmemiş) müşteri ve sipariş sayısı: ilk yükleme onay metni (Senkron K4c §5). Arşivdekiler dahil, silinmişler hariç. */
+export function readLiveCounts(db: Db): { customers: number; orders: number } {
+  const count = (table: 'customers' | 'orders') =>
+    db.all<{ n: number }>(`SELECT COUNT(*) AS n FROM ${table} WHERE deleted = 0`)[0]?.n ?? 0;
+  return { customers: count('customers'), orders: count('orders') };
 }
