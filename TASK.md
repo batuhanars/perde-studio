@@ -2589,4 +2589,4 @@ Contract: `contracts/SENKRON_TABLET_YAPI_CONTRACT.md`. **DEVREDİLDİ (2026-11-3
 - [x] K4b2-1 yerel v27 migration (6 fiyat tablosu + order_id + taşıma) + `migrationV27.test.ts`, commit
 - [x] K4b2-2 `rows.ts` / `diff.ts` / `loadAll.ts` / `applyRowOps` / `syncState` + testler 2–4, 6, commit
 - [x] K4b2-3 `mapping.ts` sadeleşmesi + `loadOrderIdIndex` kaldırma + testler 5, 7, commit
-- [ ] PM: tsc + jest; pilot yedeği kopyasında v26+v27 provası (sayım, TL toplamı, FK); emülatörde anahtar kapalı release, Sipariş Özeti önce/sonra aynı; push
+- [x] PM: tsc temiz, jest 2516/2516; pilot yedeği KOPYASINDA v25→v27 provası (2026-11-30): sayımlar, fiyat toplamları ve satır satır fiyatlar eşit, 6 fiyat tablosu ana satır sayısında, order_id boşluk 0, FK/integrity temiz, kopya silindi; emülatörde anahtar kapalı release v26 verisi üstüne: açılış hatasız, katalog fiyatı (650 TL + tarih) ve #20 Sipariş Özeti önce/sonra aynı; push. Not: adb ile kapora alanına değer girilemedi (uygulama tuş takımı), fiyatlı sipariş kıyası gerçek veri provasıyla yapıldı
