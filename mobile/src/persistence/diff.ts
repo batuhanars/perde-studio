@@ -7,12 +7,15 @@ import type { Room } from '../domain/types';
 import {
   contractClauseToRow,
   customerToRow,
+  fabricPriceToRow,
   fabricToRow,
   flattenOrder,
   flattenRoom,
   pleatTypeToRow,
   productVariantToRow,
   settingsToRow,
+  TABLES_PARENT_FIRST,
+  variantPriceToRow,
   type TableName,
   type TableRowEntry,
   type TableRowMap,
@@ -24,28 +27,8 @@ export type RowOp =
   | { [T in TableName]: { kind: 'upsert'; table: T; row: TableRowMap[T] } }[TableName]
   | { kind: 'tombstone'; table: TableName; id: string };
 
-/**
- * Upsert'lerin tablo sırası: ebeveyn önce (FK). Parçalar katmanlardan önce
- * (`segment_id`); kumaş, pile türü ve perde türü katmanlardan önce (`fabric_id`, `pleat_type_id`, `variant_id`).
- */
-const TABLE_ORDER: readonly TableName[] = [
-  'customers',
-  'fabrics',
-  'pleat_types',
-  'product_variants',
-  'contract_clauses',
-  'shop_settings',
-  'orders',
-  'order_contracts',
-  'order_items',
-  'order_payments',
-  'rooms',
-  'windows',
-  'width_segments',
-  'product_layers',
-  'rustik_attachments',
-  'layer_addons',
-];
+/** Upsert'lerin tablo sırası: ebeveyn önce (FK); her fiyat tablosu ana tablosundan hemen sonra (`rows.ts`). */
+const TABLE_ORDER: readonly TableName[] = TABLES_PARENT_FIRST;
 
 function rowsEqual(a: object, b: object): boolean {
   const left = a as Record<string, unknown>;
@@ -119,13 +102,17 @@ export function diffCatalog(
   next: CatalogState
 ): RowOp[] {
   const toEntries = (catalog: typeof prev): TableRowEntry[] => [
-    ...catalog.fabrics.map((fabric): TableRowEntry => ({ table: 'fabrics', id: fabric.id, row: fabricToRow(fabric) })),
+    ...catalog.fabrics.flatMap((fabric): TableRowEntry[] => [
+      { table: 'fabrics', id: fabric.id, row: fabricToRow(fabric) },
+      { table: 'fabric_prices', id: fabric.id, row: fabricPriceToRow(fabric) },
+    ]),
     ...catalog.pleatTypes.map(
       (pleat): TableRowEntry => ({ table: 'pleat_types', id: pleat.id, row: pleatTypeToRow(pleat) })
     ),
-    ...catalog.productVariants.map(
-      (variant): TableRowEntry => ({ table: 'product_variants', id: variant.id, row: productVariantToRow(variant) })
-    ),
+    ...catalog.productVariants.flatMap((variant): TableRowEntry[] => [
+      { table: 'product_variants', id: variant.id, row: productVariantToRow(variant) },
+      { table: 'variant_prices', id: variant.id, row: variantPriceToRow(variant) },
+    ]),
     ...catalog.contractClauses.map(
       (clause): TableRowEntry => ({ table: 'contract_clauses', id: clause.id, row: contractClauseToRow(clause) })
     ),

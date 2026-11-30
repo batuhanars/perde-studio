@@ -245,7 +245,7 @@ describe('restoreFromFile', () => {
     migrate(bad);
     bad.run("INSERT INTO customers (id, name, created_at, updated_at) VALUES ('cx', 'Hayalet', ?, ?)", [T0, T0]);
     bad.run(
-      "INSERT INTO product_layers (id, window_id, sort_index, type, updated_at) VALUES ('px', 'yok', 0, 'tul', ?)",
+      "INSERT INTO product_layers (id, window_id, order_id, sort_index, type, updated_at) VALUES ('px', 'yok', 'yok', 0, 'tul', ?)",
       [T0],
     );
     bad.close();
@@ -338,14 +338,14 @@ describe('migration v2 (v4e kadar çıkar)', () => {
 
     migrate(db);
 
-    expect(readUserVersion(db)).toBe(26);
-    expect(CURRENT_SCHEMA_VERSION).toBe(26);
+    expect(readUserVersion(db)).toBe(27);
+    expect(CURRENT_SCHEMA_VERSION).toBe(27);
     expect(db.all('SELECT id FROM customers')).toHaveLength(1);
     expect(db.all('SELECT key FROM app_meta')).toEqual([]);
 
     writeLastBackupAt(db, T0);
     migrate(db);
-    expect(readUserVersion(db)).toBe(26);
+    expect(readUserVersion(db)).toBe(27);
     expect(readLastBackupAt(db)).toBe(T0);
     expect(db.all('SELECT id FROM customers')).toHaveLength(1);
   });

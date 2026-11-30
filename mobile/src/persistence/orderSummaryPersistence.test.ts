@@ -107,7 +107,7 @@ describe('iskonto, kapora, teslim tarihi ve kalemlerin kalıcılığı', () => {
     const withDivisor = stateWith(summaryOrder({ discount: null, discountDivisor: 1.2 }));
     persister.flush(withDivisor);
     expect(loadAll(db)).toStrictEqual(withDivisor);
-    expect(db.all<{ discount_divisor: number | null }>('SELECT discount_divisor FROM orders')[0].discount_divisor).toBe(1.2);
+    expect(db.all<{ discount_divisor: number | null }>('SELECT discount_divisor FROM order_prices')[0].discount_divisor).toBe(1.2);
     persister.flush(stateWith(summaryOrder({ discount: null, discountDivisor: null })));
     expect(loadAll(db).orders[0].discountDivisor).toBeNull();
   });

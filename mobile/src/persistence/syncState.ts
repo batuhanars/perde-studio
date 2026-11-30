@@ -1,29 +1,12 @@
 import type { Db } from './db';
-import { TABLE_COLUMNS, type TableName, type TableRowMap } from './rows';
+import { TABLE_COLUMNS, TABLES_PARENT_FIRST, type TableName, type TableRowMap } from './rows';
 
 /**
  * Yerel senkron durumunun okunması (Senkron K4b-3). Yalnız okur; işaretleri `applyRowOps.ts` yazar.
  */
 
 /** Ebeveyn önce. Gönderimde tablo sırası sunucuda zaten sabit; burada yalnız okuma sırası. */
-export const SYNC_TABLES: readonly TableName[] = [
-  'customers',
-  'fabrics',
-  'pleat_types',
-  'product_variants',
-  'contract_clauses',
-  'shop_settings',
-  'orders',
-  'order_contracts',
-  'order_items',
-  'order_payments',
-  'rooms',
-  'windows',
-  'width_segments',
-  'product_layers',
-  'rustik_attachments',
-  'layer_addons',
-];
+export const SYNC_TABLES: readonly TableName[] = TABLES_PARENT_FIRST;
 
 export interface PendingRow {
   table: TableName;
@@ -59,29 +42,46 @@ export interface PendingSummary {
   pendingOrderCount: number;
   /** Bekleyen müşteri sayısı (müşteri değişikliği bir siparişe ait değildir). */
   pendingCustomerCount: number;
-  /** Katalog (kumaş, pile, perde türü, sözleşme maddesi) ya da firma ayarı bekliyor. */
+  /** Katalog (kumaş, pile, perde türü, sözleşme maddesi, kumaş ve tür fiyatı) ya da firma ayarı bekliyor. */
   pendingSettings: boolean;
   /** Bekleyen satırların en eski `sync_changed_at`'ı (3 gün bandı, K4c). */
   oldestPendingAt: string | null;
 }
 
-const ORDER_OF_ROW_SQL = `
-SELECT id AS order_id FROM orders WHERE sync_pending = 1
-UNION SELECT order_id FROM order_items WHERE sync_pending = 1
-UNION SELECT order_id FROM order_payments WHERE sync_pending = 1
-UNION SELECT order_id FROM order_contracts WHERE sync_pending = 1
-UNION SELECT order_id FROM rooms WHERE sync_pending = 1
-UNION SELECT r.order_id FROM windows w JOIN rooms r ON r.id = w.room_id WHERE w.sync_pending = 1
-UNION SELECT r.order_id FROM width_segments s JOIN windows w ON w.id = s.window_id JOIN rooms r ON r.id = w.room_id WHERE s.sync_pending = 1
-UNION SELECT r.order_id FROM product_layers p JOIN windows w ON w.id = p.window_id JOIN rooms r ON r.id = w.room_id WHERE p.sync_pending = 1
-UNION SELECT r.order_id FROM layer_addons a JOIN product_layers p ON p.id = a.layer_id JOIN windows w ON w.id = p.window_id JOIN rooms r ON r.id = w.room_id WHERE a.sync_pending = 1
-UNION SELECT r.order_id FROM rustik_attachments ra JOIN product_layers p ON p.id = ra.rustik_layer_id JOIN windows w ON w.id = p.window_id JOIN rooms r ON r.id = w.room_id WHERE ra.sync_pending = 1
-`;
+/** Sipariş altındaki bütün tablolar (v27: hepsinde `order_id` var, zincir gezilmez; fiyat tabloları dahil). */
+const ORDER_SCOPED_TABLES: readonly TableName[] = [
+  'order_prices',
+  'order_items',
+  'order_item_prices',
+  'order_payments',
+  'order_contracts',
+  'rooms',
+  'windows',
+  'width_segments',
+  'product_layers',
+  'layer_prices',
+  'rustik_attachments',
+  'layer_addons',
+  'addon_prices',
+];
+
+const ORDER_OF_ROW_SQL = [
+  'SELECT id AS order_id FROM orders WHERE sync_pending = 1',
+  ...ORDER_SCOPED_TABLES.map((table) => `SELECT order_id FROM ${table} WHERE sync_pending = 1`),
+].join(' UNION ');
 
 export function readPendingSummary(db: Db): PendingSummary {
   const orders = db.all<{ order_id: string }>(ORDER_OF_ROW_SQL).length;
   const customers = db.all<{ n: number }>('SELECT COUNT(*) AS n FROM customers WHERE sync_pending = 1')[0]?.n ?? 0;
-  const settingsTables: TableName[] = ['shop_settings', 'fabrics', 'pleat_types', 'product_variants', 'contract_clauses'];
+  const settingsTables: TableName[] = [
+    'shop_settings',
+    'fabrics',
+    'fabric_prices',
+    'pleat_types',
+    'product_variants',
+    'variant_prices',
+    'contract_clauses',
+  ];
   const settings = settingsTables.some(
     (table) => db.all<{ one: number }>(`SELECT 1 AS one FROM ${table} WHERE sync_pending = 1 LIMIT 1`).length > 0,
   );

@@ -47,12 +47,12 @@ describe('AQ: güneşlik saklama', () => {
   it('seçeneksiz eski satır (options NULL) okunur; renk yazılıp okunur; boşsa NULL saklanır', () => {
     const layer = createGuneslik();
     expect(layer.options).toEqual({ color: null });
-    const emptyRow = layerToRow(layer, 'w1', 0);
+    const emptyRow = layerToRow(layer, 'w1', 0, 'o1');
     expect(emptyRow.options).toBeNull();
     expect((rowToLayer({ ...emptyRow, options: null }) as typeof layer).options).toEqual({ color: null });
 
     const colored = { ...layer, options: { color: HEX } };
-    const row = layerToRow(colored, 'w1', 0);
+    const row = layerToRow(colored, 'w1', 0, 'o1');
     expect(row.options).toBe(JSON.stringify({ color: HEX }));
     expect((rowToLayer(row) as typeof layer).options).toEqual({ color: HEX });
     expect(serializeProductOptions('guneslik', { color: null })).toBeNull();
@@ -65,7 +65,7 @@ describe('AQ: güneşlik saklama', () => {
       { ...(createMechanical('plise') as PliseLayer), options: { ...defaultOptions('plise'), color: HEX } },
     ];
     for (const layer of layers) {
-      const back = rowToLayer(layerToRow(layer, 'w1', 0)) as { options: { color: string | null } };
+      const back = rowToLayer(layerToRow(layer, 'w1', 0, 'o1')) as { options: { color: string | null } };
       expect(back.options.color).toBe(HEX);
     }
   });

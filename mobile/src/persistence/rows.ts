@@ -53,7 +53,53 @@ export type TableName =
   | 'pleat_types'
   | 'product_variants'
   | 'contract_clauses'
-  | 'shop_settings';
+  | 'shop_settings'
+  // Fiyat tabloları (v27, Senkron K4b2): bulutla aynı ad; `id` ana satırınkiyle aynı.
+  | 'order_prices'
+  | 'layer_prices'
+  | 'addon_prices'
+  | 'order_item_prices'
+  | 'fabric_prices'
+  | 'variant_prices';
+
+/**
+ * Bütün yerel tablolar, EBEVEYN ÖNCE (FK): yazım, çekme, kopyalama ve okuma sırası. Her fiyat tablosu ana
+ * tablosundan hemen sonra. Parçalar katmanlardan önce (`segment_id`); kumaş, pile ve perde türü katmanlardan önce.
+ */
+export const TABLES_PARENT_FIRST: readonly TableName[] = [
+  'customers',
+  'fabrics',
+  'fabric_prices',
+  'pleat_types',
+  'product_variants',
+  'variant_prices',
+  'contract_clauses',
+  'shop_settings',
+  'orders',
+  'order_prices',
+  'order_contracts',
+  'order_items',
+  'order_item_prices',
+  'order_payments',
+  'rooms',
+  'windows',
+  'width_segments',
+  'product_layers',
+  'layer_prices',
+  'rustik_attachments',
+  'layer_addons',
+  'addon_prices',
+];
+
+/** Altı fiyat tablosu (v27); her biri ana tablosuyla aynı `id`yi taşır. */
+export const PRICE_TABLE_NAMES: readonly TableName[] = [
+  'order_prices',
+  'layer_prices',
+  'addon_prices',
+  'order_item_prices',
+  'fabric_prices',
+  'variant_prices',
+];
 
 export interface CustomerRow {
   id: string;
@@ -74,14 +120,50 @@ export interface OrderRow {
   model_no: string | null;
   note: string | null;
   archived_at: string | null;
+  locked_at: string | null;
+  payment_terms: string | null;
+}
+
+/** Siparişin iskonto ve kaporası (v27): `id` = `order_id` = sipariş kimliği. */
+export interface OrderPriceRow {
+  id: string;
+  order_id: string;
   discount: number | null;
   discount_percent: number | null;
   discount_divisor: number | null;
+  discount_includes_items: 0 | 1;
   deposit: number | null;
   deposit_method: string | null;
-  locked_at: string | null;
-  discount_includes_items: 0 | 1;
-  payment_terms: string | null;
+}
+
+/** Fiyat satırlarının ortak biçimi: ana satırla aynı `id`, `unit_price` boşsa `NULL` (kural 1). */
+export interface LayerPriceRow {
+  id: string;
+  order_id: string;
+  unit_price: number | null;
+}
+
+export interface AddonPriceRow {
+  id: string;
+  order_id: string;
+  unit_price: number | null;
+}
+
+export interface OrderItemPriceRow {
+  id: string;
+  order_id: string;
+  unit_price: number | null;
+}
+
+export interface FabricPriceRow {
+  id: string;
+  unit_price: number | null;
+  price_updated_at: string | null;
+}
+
+export interface VariantPriceRow {
+  id: string;
+  unit_price: number | null;
 }
 
 export interface OrderItemRow {
@@ -91,7 +173,6 @@ export interface OrderItemRow {
   name: string;
   quantity: number | null;
   unit: FabricUnit;
-  unit_price: number | null;
   supply_status: SupplyStatus;
 }
 
@@ -113,6 +194,8 @@ export interface RoomRow {
 export interface WindowRow {
   id: string;
   room_id: string;
+  /** Sipariş (v27): oda zincirinden türer, buluta bire bir gider. */
+  order_id: string;
   sort_index: number;
   left_height: number | null;
   right_height: number | null;
@@ -124,6 +207,7 @@ export interface WindowRow {
 export interface WidthSegmentRow {
   id: string;
   window_id: string;
+  order_id: string;
   sort_index: number;
   kind: SegmentKind;
   width: number | null;
@@ -133,6 +217,7 @@ export interface WidthSegmentRow {
 export interface ProductLayerRow {
   id: string;
   window_id: string;
+  order_id: string;
   sort_index: number;
   type: ProductType;
   side: CurtainSide | null;
@@ -146,7 +231,6 @@ export interface ProductLayerRow {
   pleat_type_id: string | null;
   quantity: number | null;
   quantity_manual: 0 | 1;
-  unit_price: number | null;
   chain_side: CurtainSide | null;
   included: 0 | 1;
   /**
@@ -167,11 +251,11 @@ export interface ProductLayerRow {
 export interface LayerAddonRow {
   id: string;
   layer_id: string;
+  order_id: string;
   sort_index: number;
   name: string;
   unit: QuantityUnit;
   quantity: number | null;
-  unit_price: number | null;
   source: LayerAddon['source'];
   supply_status: SupplyStatus;
 }
@@ -183,6 +267,7 @@ export interface LayerAddonRow {
 export interface RustikAttachmentRow {
   id: string;
   rustik_layer_id: string;
+  order_id: string;
 }
 
 export interface FabricRow {
@@ -192,8 +277,6 @@ export interface FabricRow {
   model: string;
   color: string | null;
   unit: FabricUnit;
-  unit_price: number | null;
-  price_updated_at: string | null;
   last_used_at: string | null;
   created_at: string;
   archived_at: string | null;
@@ -214,7 +297,6 @@ export interface ProductVariantRow {
   sort_index: number;
   name: string;
   unit: FabricUnit;
-  unit_price: number | null;
   option_key: string | null;
   archived_at: string | null;
 }
@@ -273,6 +355,12 @@ export interface TableRowMap {
   product_variants: ProductVariantRow;
   contract_clauses: ContractClauseRow;
   shop_settings: ShopSettingsRow;
+  order_prices: OrderPriceRow;
+  layer_prices: LayerPriceRow;
+  addon_prices: AddonPriceRow;
+  order_item_prices: OrderItemPriceRow;
+  fabric_prices: FabricPriceRow;
+  variant_prices: VariantPriceRow;
 }
 
 /** Bir satırın tablosu ve kimliğiyle birlikte hali: fark hesabının birimi. */
@@ -293,16 +381,10 @@ export const TABLE_COLUMNS: { [T in TableName]: readonly (keyof TableRowMap[T] &
     'model_no',
     'note',
     'archived_at',
-    'discount',
-    'discount_percent',
-    'discount_divisor',
-    'deposit',
-    'deposit_method',
     'locked_at',
-    'discount_includes_items',
     'payment_terms',
   ],
-  order_items: ['id', 'order_id', 'sort_index', 'name', 'quantity', 'unit', 'unit_price', 'supply_status'],
+  order_items: ['id', 'order_id', 'sort_index', 'name', 'quantity', 'unit', 'supply_status'],
   order_payments: ['id', 'order_id', 'paid_on', 'amount', 'method'],
   order_contracts: [
     'id',
@@ -316,11 +398,12 @@ export const TABLE_COLUMNS: { [T in TableName]: readonly (keyof TableRowMap[T] &
     'reopened_at',
   ],
   rooms: ['id', 'order_id', 'sort_index', 'name'],
-  windows: ['id', 'room_id', 'sort_index', 'left_height', 'right_height', 'canvas_x', 'canvas_y', 'note'],
-  width_segments: ['id', 'window_id', 'sort_index', 'kind', 'width', 'note'],
+  windows: ['id', 'room_id', 'order_id', 'sort_index', 'left_height', 'right_height', 'canvas_x', 'canvas_y', 'note'],
+  width_segments: ['id', 'window_id', 'order_id', 'sort_index', 'kind', 'width', 'note'],
   product_layers: [
     'id',
     'window_id',
+    'order_id',
     'sort_index',
     'type',
     'side',
@@ -333,7 +416,6 @@ export const TABLE_COLUMNS: { [T in TableName]: readonly (keyof TableRowMap[T] &
     'pleat_type_id',
     'quantity',
     'quantity_manual',
-    'unit_price',
     'chain_side',
     'included',
     'quantity_unit',
@@ -342,8 +424,8 @@ export const TABLE_COLUMNS: { [T in TableName]: readonly (keyof TableRowMap[T] &
     'pair_part',
     'supply_status',
   ],
-  rustik_attachments: ['id', 'rustik_layer_id'],
-  layer_addons: ['id', 'layer_id', 'sort_index', 'name', 'unit', 'quantity', 'unit_price', 'source', 'supply_status'],
+  rustik_attachments: ['id', 'rustik_layer_id', 'order_id'],
+  layer_addons: ['id', 'layer_id', 'order_id', 'sort_index', 'name', 'unit', 'quantity', 'source', 'supply_status'],
   fabrics: [
     'id',
     'category',
@@ -351,14 +433,12 @@ export const TABLE_COLUMNS: { [T in TableName]: readonly (keyof TableRowMap[T] &
     'model',
     'color',
     'unit',
-    'unit_price',
-    'price_updated_at',
     'last_used_at',
     'created_at',
     'archived_at',
   ],
   pleat_types: ['id', 'sort_index', 'name', 'ratio', 'archived_at'],
-  product_variants: ['id', 'product_type', 'sort_index', 'name', 'unit', 'unit_price', 'option_key', 'archived_at'],
+  product_variants: ['id', 'product_type', 'sort_index', 'name', 'unit', 'option_key', 'archived_at'],
   contract_clauses: ['id', 'sort_index', 'text', 'archived_at'],
   shop_settings: [
     'id',
@@ -375,6 +455,21 @@ export const TABLE_COLUMNS: { [T in TableName]: readonly (keyof TableRowMap[T] &
     'ribbon_spacing_cm',
     'delivery_reminder_days',
   ],
+  order_prices: [
+    'id',
+    'order_id',
+    'discount',
+    'discount_percent',
+    'discount_divisor',
+    'discount_includes_items',
+    'deposit',
+    'deposit_method',
+  ],
+  layer_prices: ['id', 'order_id', 'unit_price'],
+  addon_prices: ['id', 'order_id', 'unit_price'],
+  order_item_prices: ['id', 'order_id', 'unit_price'],
+  fabric_prices: ['id', 'unit_price', 'price_updated_at'],
+  variant_prices: ['id', 'unit_price'],
 };
 
 // ---------------------------------------------------------------------------
@@ -402,14 +497,21 @@ export function orderToRow(order: Order): OrderRow {
     model_no: order.modelNo,
     note: order.note,
     archived_at: order.archivedAt,
+    locked_at: order.lockedAt,
+    payment_terms: order.paymentTerms,
+  };
+}
+
+export function orderPriceToRow(order: Order): OrderPriceRow {
+  return {
+    id: order.id,
+    order_id: order.id,
     discount: order.discount,
     discount_percent: order.discountPercent,
     discount_divisor: order.discountDivisor,
+    discount_includes_items: order.discountIncludesItems ? (1 as const) : (0 as const),
     deposit: order.deposit,
     deposit_method: order.depositMethod,
-    locked_at: order.lockedAt,
-    discount_includes_items: order.discountIncludesItems ? (1 as const) : (0 as const),
-    payment_terms: order.paymentTerms,
   };
 }
 
@@ -422,9 +524,12 @@ export function itemToRow(item: OrderItem, orderId: string, sortIndex: number): 
     name: item.name,
     quantity: item.quantity,
     unit: item.unit,
-    unit_price: item.unitPrice,
     supply_status: item.supplyStatus,
   };
+}
+
+export function itemPriceToRow(item: OrderItem, orderId: string): OrderItemPriceRow {
+  return { id: item.id, order_id: orderId, unit_price: item.unitPrice };
 }
 
 export function paymentToRow(payment: OrderPayment, orderId: string): OrderPaymentRow {
@@ -453,10 +558,11 @@ export function roomToRow(room: Room, orderId: string): RoomRow {
   return { id: room.id, order_id: orderId, sort_index: room.sortIndex, name: room.name };
 }
 
-export function windowToRow(win: Window, roomId: string): WindowRow {
+export function windowToRow(win: Window, roomId: string, orderId: string): WindowRow {
   return {
     id: win.id,
     room_id: roomId,
+    order_id: orderId,
     sort_index: win.sortIndex,
     left_height: win.leftHeight,
     right_height: win.rightHeight,
@@ -466,10 +572,11 @@ export function windowToRow(win: Window, roomId: string): WindowRow {
   };
 }
 
-export function segmentToRow(segment: WidthSegment, windowId: string): WidthSegmentRow {
+export function segmentToRow(segment: WidthSegment, windowId: string, orderId: string): WidthSegmentRow {
   return {
     id: segment.id,
     window_id: windowId,
+    order_id: orderId,
     sort_index: segment.sortIndex,
     kind: segment.kind,
     width: segment.width,
@@ -478,39 +585,45 @@ export function segmentToRow(segment: WidthSegment, windowId: string): WidthSegm
 }
 
 /** Rustiğin her atanan perdesi için bir satır (v12); rustik olmayan katman satır üretmez. */
-export function rustikAttachmentRows(layer: ProductLayer): TableRowEntry[] {
+export function rustikAttachmentRows(layer: ProductLayer, orderId: string): TableRowEntry[] {
   if (layer.type !== 'rustik') return [];
   return layer.attachedLayerIds.map(
-    (id): TableRowEntry => ({ table: 'rustik_attachments', id, row: { id, rustik_layer_id: layer.id } })
+    (id): TableRowEntry => ({
+      table: 'rustik_attachments',
+      id,
+      row: { id, rustik_layer_id: layer.id, order_id: orderId },
+    })
   );
 }
 
-/** Katmanın her ek kalemi için bir satır (v15, L6); `sort_index` kalemin dizideki yeri. */
-export function layerAddonRows(layer: ProductLayer): TableRowEntry[] {
-  return layer.addons.map(
-    (addon, index): TableRowEntry => ({
+/** Katmanın her ek kalemi için bir ana satır + bir fiyat satırı (v15 L6, v27); `sort_index` kalemin dizideki yeri. */
+export function layerAddonRows(layer: ProductLayer, orderId: string): TableRowEntry[] {
+  return layer.addons.flatMap((addon, index): TableRowEntry[] => [
+    {
       table: 'layer_addons',
       id: addon.id,
       row: {
         id: addon.id,
         layer_id: layer.id,
+        order_id: orderId,
         sort_index: index,
         name: addon.name,
         unit: addon.unit,
         quantity: addon.quantity,
-        unit_price: addon.unitPrice,
         source: addon.source,
         supply_status: addon.supplyStatus,
       },
-    })
-  );
+    },
+    { table: 'addon_prices', id: addon.id, row: { id: addon.id, order_id: orderId, unit_price: addon.unitPrice } },
+  ]);
 }
 
 /** `sortIndex` domain'de yok: `productLayers` dizisindeki indeks (§3a). */
-export function layerToRow(layer: ProductLayer, windowId: string, sortIndex: number): ProductLayerRow {
+export function layerToRow(layer: ProductLayer, windowId: string, sortIndex: number, orderId: string): ProductLayerRow {
   const base = {
     id: layer.id,
     window_id: windowId,
+    order_id: orderId,
     sort_index: sortIndex,
     type: layer.type,
     width: layer.width,
@@ -522,7 +635,6 @@ export function layerToRow(layer: ProductLayer, windowId: string, sortIndex: num
     pleat_type_id: layer.pricing.pleatTypeId,
     quantity: layer.pricing.quantity,
     quantity_manual: layer.pricing.quantityManual ? (1 as const) : (0 as const),
-    unit_price: layer.pricing.unitPrice,
     included: layer.included ? (1 as const) : (0 as const),
     supply_status: layer.supplyStatus,
     // Birim: rustikte hep (H4, kayıt yokken 'mt'); diğerlerinde yalnız varsayılandan farklıysa (Revize R), yoksa NULL.
@@ -552,6 +664,10 @@ export function layerToRow(layer: ProductLayer, windowId: string, sortIndex: num
   }
 }
 
+export function layerPriceToRow(layer: ProductLayer, orderId: string): LayerPriceRow {
+  return { id: layer.id, order_id: orderId, unit_price: layer.pricing.unitPrice };
+}
+
 export function fabricToRow(fabric: Fabric): FabricRow {
   return {
     id: fabric.id,
@@ -560,12 +676,14 @@ export function fabricToRow(fabric: Fabric): FabricRow {
     model: fabric.model,
     color: fabric.color,
     unit: fabric.unit,
-    unit_price: fabric.unitPrice,
-    price_updated_at: fabric.priceUpdatedAt,
     last_used_at: fabric.lastUsedAt,
     created_at: fabric.createdAt,
     archived_at: fabric.archivedAt,
   };
+}
+
+export function fabricPriceToRow(fabric: Fabric): FabricPriceRow {
+  return { id: fabric.id, unit_price: fabric.unitPrice, price_updated_at: fabric.priceUpdatedAt };
 }
 
 export function pleatTypeToRow(pleat: PleatType): PleatTypeRow {
@@ -585,10 +703,13 @@ export function productVariantToRow(variant: ProductVariant): ProductVariantRow 
     sort_index: variant.sortIndex,
     name: variant.name,
     unit: variant.unit,
-    unit_price: variant.unitPrice,
     option_key: variant.optionKey,
     archived_at: variant.archivedAt,
   };
+}
+
+export function variantPriceToRow(variant: ProductVariant): VariantPriceRow {
+  return { id: variant.id, unit_price: variant.unitPrice };
 }
 
 export function contractClauseToRow(clause: ContractClause): ContractClauseRow {
@@ -621,23 +742,26 @@ export function settingsToRow(settings: ShopSettings): ShopSettingsRow {
 export function flattenRoom(room: Room, orderId: string, into: TableRowEntry[]): void {
   into.push({ table: 'rooms', id: room.id, row: roomToRow(room, orderId) });
   for (const win of room.windows) {
-    into.push({ table: 'windows', id: win.id, row: windowToRow(win, room.id) });
+    into.push({ table: 'windows', id: win.id, row: windowToRow(win, room.id, orderId) });
     for (const segment of win.widthSegments) {
-      into.push({ table: 'width_segments', id: segment.id, row: segmentToRow(segment, win.id) });
+      into.push({ table: 'width_segments', id: segment.id, row: segmentToRow(segment, win.id, orderId) });
     }
     win.productLayers.forEach((layer, index) => {
-      into.push({ table: 'product_layers', id: layer.id, row: layerToRow(layer, win.id, index) });
+      into.push({ table: 'product_layers', id: layer.id, row: layerToRow(layer, win.id, index, orderId) });
+      into.push({ table: 'layer_prices', id: layer.id, row: layerPriceToRow(layer, orderId) });
     });
     // Atamalar ve ek kalemler bütün katman satırlarından sonra (FK); `diff` zaten tablo sırasıyla yazar.
-    for (const layer of win.productLayers) into.push(...rustikAttachmentRows(layer), ...layerAddonRows(layer));
+    for (const layer of win.productLayers) into.push(...rustikAttachmentRows(layer, orderId), ...layerAddonRows(layer, orderId));
   }
 }
 
 /** Siparişin kendisi + bütün torunları. */
 export function flattenOrder(order: Order, into: TableRowEntry[]): void {
   into.push({ table: 'orders', id: order.id, row: orderToRow(order) });
+  into.push({ table: 'order_prices', id: order.id, row: orderPriceToRow(order) });
   order.items.forEach((item, index) => {
     into.push({ table: 'order_items', id: item.id, row: itemToRow(item, order.id, index) });
+    into.push({ table: 'order_item_prices', id: item.id, row: itemPriceToRow(item, order.id) });
   });
   for (const payment of order.payments) {
     into.push({ table: 'order_payments', id: payment.id, row: paymentToRow(payment, order.id) });
@@ -666,7 +790,8 @@ export function rowToSegment(row: WidthSegmentRow): WidthSegment {
   return { id: row.id, sortIndex: row.sort_index, kind: row.kind, width: row.width, note: row.note };
 }
 
-export function rowToFabric(row: FabricRow): Fabric {
+/** Fiyat satırı yoksa (olmamalı) fiyat alanları `null`: boş ölçü gibi, `0` değil. */
+export function rowToFabric(row: FabricRow, price?: FabricPriceRow): Fabric {
   return {
     id: row.id,
     category: row.category,
@@ -674,8 +799,8 @@ export function rowToFabric(row: FabricRow): Fabric {
     model: row.model,
     color: row.color,
     unit: row.unit,
-    unitPrice: row.unit_price,
-    priceUpdatedAt: row.price_updated_at,
+    unitPrice: price?.unit_price ?? null,
+    priceUpdatedAt: price?.price_updated_at ?? null,
     lastUsedAt: row.last_used_at,
     createdAt: row.created_at,
     archivedAt: row.archived_at,
@@ -686,14 +811,14 @@ export function rowToPleatType(row: PleatTypeRow): PleatType {
   return { id: row.id, sortIndex: row.sort_index, name: row.name, ratio: row.ratio, archivedAt: row.archived_at };
 }
 
-export function rowToProductVariant(row: ProductVariantRow): ProductVariant {
+export function rowToProductVariant(row: ProductVariantRow, price?: VariantPriceRow): ProductVariant {
   return {
     id: row.id,
     productType: row.product_type,
     sortIndex: row.sort_index,
     name: row.name,
     unit: row.unit,
-    unitPrice: row.unit_price,
+    unitPrice: price?.unit_price ?? null,
     optionKey: row.option_key,
     archivedAt: row.archived_at,
   };
@@ -725,13 +850,13 @@ function readStatus(value: unknown): SupplyStatus {
   return isSupplyStatus(value) ? value : 'not_ordered';
 }
 
-export function rowToAddon(row: LayerAddonRow): LayerAddon {
+export function rowToAddon(row: LayerAddonRow, price?: AddonPriceRow): LayerAddon {
   return {
     id: row.id,
     name: row.name,
     unit: row.unit,
     quantity: row.quantity,
-    unitPrice: row.unit_price,
+    unitPrice: price?.unit_price ?? null,
     source: row.source,
     supplyStatus: readStatus(row.supply_status),
   };
@@ -740,7 +865,8 @@ export function rowToAddon(row: LayerAddonRow): LayerAddon {
 export function rowToLayer(
   row: ProductLayerRow,
   attachedLayerIds: readonly string[] = [],
-  addons: readonly LayerAddon[] = []
+  addons: readonly LayerAddon[] = [],
+  price?: LayerPriceRow,
 ): ProductLayer {
   const included = row.included === 1;
   const pricing: Pricing = {
@@ -749,7 +875,7 @@ export function rowToLayer(
     pleatTypeId: row.pleat_type_id,
     quantity: row.quantity,
     quantityManual: row.quantity_manual === 1,
-    unitPrice: row.unit_price,
+    unitPrice: price?.unit_price ?? null,
     // Varsayılan birimde alan eklenmez (Revize R): eski kayıtlar aynen kalır.
     ...(row.quantity_unit === null ? {} : { unit: row.quantity_unit }),
   };
@@ -835,8 +961,8 @@ export function rowToRoom(row: RoomRow, windows: Window[]): Room {
   return { id: row.id, sortIndex: row.sort_index, name: row.name, windows };
 }
 
-export function rowToItem(row: OrderItemRow): OrderItem {
-  return { id: row.id, name: row.name, quantity: row.quantity, unit: row.unit, unitPrice: row.unit_price, supplyStatus: readStatus(row.supply_status) };
+export function rowToItem(row: OrderItemRow, price?: OrderItemPriceRow): OrderItem {
+  return { id: row.id, name: row.name, quantity: row.quantity, unit: row.unit, unitPrice: price?.unit_price ?? null, supplyStatus: readStatus(row.supply_status) };
 }
 
 export function rowToPayment(row: OrderPaymentRow): OrderPayment {
@@ -862,6 +988,7 @@ export function rowToOrderContract(row: OrderContractRow): OrderContract | null 
 
 export function rowToOrder(
   row: OrderRow,
+  price: OrderPriceRow | undefined,
   rooms: Room[],
   items: OrderItem[],
   contract: OrderContract | null,
@@ -877,14 +1004,14 @@ export function rowToOrder(
     modelNo: row.model_no,
     note: row.note,
     archivedAt: row.archived_at,
-    discount: row.discount,
-    discountPercent: row.discount_percent,
-    discountDivisor: row.discount_divisor,
-    deposit: row.deposit,
-    depositMethod: normalizePaymentMethod(row.deposit_method),
+    discount: price?.discount ?? null,
+    discountPercent: price?.discount_percent ?? null,
+    discountDivisor: price?.discount_divisor ?? null,
+    deposit: price?.deposit ?? null,
+    depositMethod: normalizePaymentMethod(price?.deposit_method ?? null),
     payments,
     lockedAt: row.locked_at,
-    discountIncludesItems: row.discount_includes_items === 1,
+    discountIncludesItems: price?.discount_includes_items === 1,
     paymentTerms: row.payment_terms,
     contract,
     items,

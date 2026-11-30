@@ -45,6 +45,10 @@ function selectLive<T extends TableName>(db: Db, table: T): TableRowMap[T][] {
   return db.all<TableRowMap[T]>(`SELECT ${columns.join(', ')} FROM ${table} WHERE deleted = 0 ORDER BY ${order}`);
 }
 
+function byId<T extends { id: string }>(rows: readonly T[]): Map<string, T> {
+  return new Map(rows.map((row) => [row.id, row]));
+}
+
 function groupBy<T>(rows: readonly T[], key: (row: T) => string): Map<string, T[]> {
   const groups = new Map<string, T[]>();
   for (const row of rows) {
@@ -72,6 +76,11 @@ export function loadAll(db: Db): PersistedState {
   const layerRows = selectLive(db, 'product_layers');
   const attachmentRows = selectLive(db, 'rustik_attachments');
   const addonRows = selectLive(db, 'layer_addons');
+  // Fiyat satırları (v27): ana satırla aynı `id`; yoksa fiyat alanları `null`.
+  const orderPrices = byId(selectLive(db, 'order_prices'));
+  const itemPrices = byId(selectLive(db, 'order_item_prices'));
+  const layerPrices = byId(selectLive(db, 'layer_prices'));
+  const addonPrices = byId(selectLive(db, 'addon_prices'));
 
   const customers = customerRows.map(rowToCustomer);
   const customerIds = new Set(customers.map((customer) => customer.id));
@@ -106,7 +115,8 @@ export function loadAll(db: Db): PersistedState {
           return rowToLayer(
             row,
             (attachmentsByRustik.get(row.id) ?? []).map((attachment) => attachment.id),
-            (addonsByLayer.get(row.id) ?? []).map(rowToAddon),
+            (addonsByLayer.get(row.id) ?? []).map((addon) => rowToAddon(addon, addonPrices.get(addon.id))),
+            layerPrices.get(row.id),
           );
         });
         // Atama sırası saklanmaz (H2): pencere katman sırasına dizilir, store'daki biçimle aynı.
@@ -122,7 +132,7 @@ export function loadAll(db: Db): PersistedState {
     });
     const items = (itemsByOrder.get(orderRow.id) ?? []).map((row) => {
       attached.order_items += 1;
-      return rowToItem(row);
+      return rowToItem(row, itemPrices.get(row.id));
     });
     // Ekleme sırası (rowid) korunur, tarihe göre kararlı sıralanır (Teslim Revize AR).
     const payments = (paymentsByOrder.get(orderRow.id) ?? [])
@@ -137,7 +147,7 @@ export function loadAll(db: Db): PersistedState {
       attached.order_contracts += 1;
       contract = rowToOrderContract(contractRow);
     }
-    orders.push(rowToOrder(orderRow, rooms, items, contract, payments));
+    orders.push(rowToOrder(orderRow, orderPrices.get(orderRow.id), rooms, items, contract, payments));
   }
 
   const orphans: [string, number][] = [
@@ -159,9 +169,11 @@ export function loadAll(db: Db): PersistedState {
     );
   }
 
-  const fabrics = selectLive(db, 'fabrics').map(rowToFabric);
+  const fabricPrices = byId(selectLive(db, 'fabric_prices'));
+  const variantPrices = byId(selectLive(db, 'variant_prices'));
+  const fabrics = selectLive(db, 'fabrics').map((row) => rowToFabric(row, fabricPrices.get(row.id)));
   const pleatTypes = selectLive(db, 'pleat_types').map(rowToPleatType);
-  const productVariants = selectLive(db, 'product_variants').map(rowToProductVariant);
+  const productVariants = selectLive(db, 'product_variants').map((row) => rowToProductVariant(row, variantPrices.get(row.id)));
   const contractClauses = selectLive(db, 'contract_clauses').map(rowToContractClause);
   const settingsRow = selectLive(db, 'shop_settings')[0];
   const settings = settingsRow === undefined ? defaultShopSettings() : rowToSettings(settingsRow);

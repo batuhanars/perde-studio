@@ -15,6 +15,7 @@ import { loadAll } from './loadAll';
 import { migrate } from './migrations';
 import { getAppDb, reloadFromDb, resetPersistenceForTests, startPersistence } from './startPersistence';
 import { openNodeDb } from './testing/nodeDb';
+import { withPrices } from './testing/priceViews';
 
 // Teslim Revize V2: perde türü kalıcılık gidiş-dönüşü, yedek ve geri yükleme.
 jest.mock('./expoDb', () => ({
@@ -107,12 +108,12 @@ describe('perde türü kalıcılığı (V2)', () => {
     startOn(db);
     const { variantId, fabricId, layerId } = buildVariantTree();
 
-    const variantRow = db.all<Record<string, SqlValue>>('SELECT * FROM product_variants')[0];
+    const variantRow = withPrices<Record<string, SqlValue>>(db, 'product_variants')[0];
     expect(variantRow).toMatchObject({ id: variantId, product_type: 'jaluzi', name: 'Ahşap 25 mm', unit_price: 900.5, archived_at: null, deleted: 0 });
-    const layerRow = db.all<Record<string, SqlValue>>('SELECT * FROM product_layers WHERE id = ?', [layerId])[0];
+    const layerRow = withPrices<Record<string, SqlValue>>(db, 'product_layers', 'WHERE id = ?', [layerId])[0];
     expect(layerRow).toMatchObject({ variant_id: variantId, fabric_id: fabricId, unit_price: 555 });
     // Tür farkı ayrı ek kalem satırı (AN): kaynak 'variant', tür fiyatı kopya.
-    expect(db.all<Record<string, SqlValue>>('SELECT source, unit_price, quantity FROM layer_addons WHERE layer_id = ?', [layerId])).toEqual([{ source: 'variant', unit_price: 900.5, quantity: 1.21 }]);
+    expect(db.all<Record<string, SqlValue>>('SELECT a.source, ap.unit_price, a.quantity FROM layer_addons a JOIN addon_prices ap ON ap.id = a.id WHERE a.layer_id = ?', [layerId])).toEqual([{ source: 'variant', unit_price: 900.5, quantity: 1.21 }]);
 
     const ordersBefore = ms().orders;
     const variantsBefore = cat().productVariants;
@@ -130,11 +131,11 @@ describe('perde türü kalıcılığı (V2)', () => {
     startOn(db);
     const { variantId, layerId } = buildVariantTree();
     const free = cat().addProductVariant('jaluzi', 'Fiyatsız', '')!;
-    expect(db.all<Record<string, SqlValue>>('SELECT unit_price FROM product_variants WHERE id = ?', [free])[0].unit_price).toBeNull();
+    expect(db.all<Record<string, SqlValue>>('SELECT unit_price FROM variant_prices WHERE id = ?', [free])[0].unit_price).toBeNull();
 
     cat().updateProductVariant(variantId, 'Ahşap 35 mm', '950');
     cat().archiveProductVariant(variantId, T0);
-    expect(db.all<Record<string, SqlValue>>('SELECT * FROM product_variants WHERE id = ?', [variantId])[0]).toMatchObject({
+    expect(withPrices<Record<string, SqlValue>>(db, 'product_variants', 'WHERE id = ?', [variantId])[0]).toMatchObject({
       name: 'Ahşap 35 mm',
       unit_price: 950,
       archived_at: T0,
@@ -232,7 +233,7 @@ describe('perde türü kalıcılığı (V2)', () => {
 
     const addon = ms().rooms[0].windows[0].productLayers[0].addons[0];
     expect(addon).toMatchObject({ name: 'Bordür', source: 'option' });
-    expect(db.all<Record<string, SqlValue>>('SELECT * FROM layer_addons WHERE id = ?', [addon.id])[0]).toMatchObject({
+    expect(withPrices<Record<string, SqlValue>>(db, 'layer_addons', 'WHERE id = ?', [addon.id])[0]).toMatchObject({
       source: 'option',
       name: 'Bordür',
       quantity: 1,

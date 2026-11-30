@@ -1,6 +1,6 @@
 import type { Db } from './db';
 import { CURRENT_SCHEMA_VERSION, migrate, readUserVersion } from './migrations';
-import { TABLE_COLUMNS, type TableName } from './rows';
+import { TABLE_COLUMNS, TABLES_PARENT_FIRST, type TableName } from './rows';
 
 /**
  * Yedek mantığı (F1-11 contract Y1, Y2, §5b). Yalnız `Db` arayüzünü bilir;
@@ -8,25 +8,7 @@ import { TABLE_COLUMNS, type TableName } from './rows';
  */
 
 /** Ebeveynden çocuğa. Silme bunun tersi (FK: `product_layers.segment_id` → `width_segments`). */
-const COPY_ORDER: readonly TableName[] = [
-  'customers',
-  // Katalog `product_layers`tan önce (FK: `fabric_id`, `pleat_type_id`, `variant_id`).
-  'fabrics',
-  'pleat_types',
-  'product_variants',
-  'contract_clauses',
-  'shop_settings',
-  'orders',
-  'order_contracts',
-  'order_items',
-  'order_payments',
-  'rooms',
-  'windows',
-  'width_segments',
-  'product_layers',
-  'rustik_attachments',
-  'layer_addons',
-];
+const COPY_ORDER: readonly TableName[] = TABLES_PARENT_FIRST;
 
 /**
  * Yedek birebir kopyadır: tombstone'lar (`deleted = 1`) ve `updated_at` da

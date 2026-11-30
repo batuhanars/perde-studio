@@ -1,6 +1,6 @@
 import type { Db, SqlValue } from './db';
 import type { RowOp } from './diff';
-import { TABLE_COLUMNS, type TableName, type TableRowMap } from './rows';
+import { TABLE_COLUMNS, TABLES_PARENT_FIRST, type TableName, type TableRowMap } from './rows';
 
 function upsertSql(table: TableName): string {
   const columns = TABLE_COLUMNS[table] as readonly string[];
@@ -96,25 +96,8 @@ export interface PulledRow<T extends TableName> {
 
 export type PulledRows = { [T in TableName]?: readonly PulledRow<T>[] };
 
-/** Ebeveyn önce (FK açık). */
-const PULL_ORDER: readonly TableName[] = [
-  'customers',
-  'fabrics',
-  'pleat_types',
-  'product_variants',
-  'contract_clauses',
-  'shop_settings',
-  'orders',
-  'order_contracts',
-  'order_items',
-  'order_payments',
-  'rooms',
-  'windows',
-  'width_segments',
-  'product_layers',
-  'rustik_attachments',
-  'layer_addons',
-];
+/** Ebeveyn önce (FK açık); fiyat tabloları ana tablolarından sonra, aynı kapıdan geçer. */
+const PULL_ORDER: readonly TableName[] = TABLES_PARENT_FIRST;
 
 /** Çekmede yerelde korunan sütunlar: güncellemede ve karşılaştırmada yok sayılır, yeni satırda satırdan gelir. */
 const PULL_PRESERVED: Partial<Record<TableName, readonly string[]>> = {

@@ -307,14 +307,15 @@ describe('diffOrders', () => {
 
     expect(ops.every((op) => op.kind === 'tombstone')).toBe(true);
     const ids = ops.map((op) => (op.kind === 'tombstone' ? op.id : '')).sort();
-    expect(ids).toEqual(['p1', 'p2', 'w1', 'w1-s0', 'w1-s1', 'w1-s2'].sort());
+    // Her katmanın fiyat satırı da (layer_prices, v27) tombstone olur: p1, p2 ikişer kez.
+    expect(ids).toEqual(['p1', 'p1', 'p2', 'p2', 'w1', 'w1-s0', 'w1-s1', 'w1-s2'].sort());
   });
 
   it('silinen sipariş -> kendisi ve bütün torunları tombstone', () => {
     const ops = diffOrders(base, []);
     expect(ops.every((op) => op.kind === 'tombstone')).toBe(true);
     expect(tablesOf(ops).filter((entry) => entry === 'tombstone:orders')).toHaveLength(1);
-    expect(ops).toHaveLength(1 + 1 + 2 + 6 + 2); // sipariş, oda, 2 pencere, 2x3 parça, 2 katman
+    expect(ops).toHaveLength(1 + 1 + 1 + 2 + 6 + 2 + 2); // sipariş, sipariş fiyatı, oda, 2 pencere, 2x3 parça, 2 katman, 2 katman fiyatı
   });
 
   it('silinip geri gelen pencere -> upsert\'lerle dirilir (deleted = 0)', () => {
@@ -328,7 +329,7 @@ describe('diffOrders', () => {
 
     const ops = diffOrders(without, base);
     expect(ops.every((op) => op.kind === 'upsert')).toBe(true);
-    expect(ops).toHaveLength(1 + 3 + 2);
+    expect(ops).toHaveLength(1 + 3 + 2 + 2); // pencere, 3 parça, 2 katman, 2 katman fiyatı
 
     persister.flush({ customers, orders: base, ...CATALOG });
     expect(db.all("SELECT id FROM windows WHERE deleted = 1")).toHaveLength(0);
@@ -396,7 +397,7 @@ describe('applyRowOps', () => {
     const bad: RowOp = {
       kind: 'upsert',
       table: 'orders',
-      row: { id: 'o1', customer_id: 'yok', number: 1, status: 'draft', order_date: T0, delivery_date: null, model_no: null, note: null, archived_at: null, discount: null, discount_percent: null, discount_divisor: null, deposit: null, deposit_method: null, locked_at: null, discount_includes_items: 0, payment_terms: null },
+      row: { id: 'o1', customer_id: 'yok', number: 1, status: 'draft', order_date: T0, delivery_date: null, model_no: null, note: null, archived_at: null, locked_at: null, payment_terms: null },
     };
 
     expect(() => applyRowOps(db, [good, bad], T0)).toThrow();

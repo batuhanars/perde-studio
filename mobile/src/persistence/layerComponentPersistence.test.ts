@@ -11,6 +11,7 @@ import type { Db, SqlValue } from './db';
 import { migrate } from './migrations';
 import { resetPersistenceForTests, startPersistence } from './startPersistence';
 import { openNodeDb } from './testing/nodeDb';
+import { withPrices } from './testing/priceViews';
 
 // Teslim Revize AH §3/§5: addLayerComponent mağaza davranışı (tek geri al adımı, kilit, kalıcılık).
 jest.mock('./expoDb', () => ({
@@ -122,7 +123,7 @@ describe('addLayerComponent', () => {
     const id = layers()[0].id;
     ms().addLayerComponent(windowId, id, 'gather', null, { label: 'Pensli', unit: 'adet', unitPrice: 120 });
     const addon = layers()[0].addons[0];
-    expect(db.all<Record<string, SqlValue>>('SELECT * FROM layer_addons WHERE id = ?', [addon.id])[0]).toMatchObject({
+    expect(withPrices<Record<string, SqlValue>>(db, 'layer_addons', 'WHERE id = ?', [addon.id])[0]).toMatchObject({
       source: 'option',
       name: 'Toplama · Pensli',
       quantity: 1,

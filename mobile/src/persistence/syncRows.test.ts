@@ -1,13 +1,12 @@
 import { applyPulledRows, applyRowOps, type PulledRows } from './applyRowOps';
 import type { Db, SqlValue } from './db';
 import type { RowOp } from './diff';
-import { loadOrderIdIndex } from './orderIdIndex';
 import { migrate } from './migrations';
 import { openNodeDb } from './testing/nodeDb';
 import { clearPending, FIXTURE, IDS, NOW, seedFixture } from './testing/syncFixture';
 
 // Senkron K4b-1: yazım kapısı işaretleri (test 2), çekilen satırların uygulanması (test 6, yerel kısım),
-// order_id haritası (test 4'ün yerel yarısı).
+// sipariş altı tabloların order_id sütunu (v27).
 
 const LATER = '2026-11-30T11:00:00.000Z';
 const LATEST = '2026-11-30T12:00:00.000Z';
@@ -58,7 +57,7 @@ describe('yazım kapısı işaretleri (applyRowOps)', () => {
     expect(marks(db, 'customers', IDS.customer)).toMatchObject({ sync_rev: 3, sync_changed_at: LATER });
   });
 
-  it('16 tablonun hepsinde upsert işaret yazar', () => {
+  it('22 tablonun (16 ana + 6 fiyat) hepsinde upsert işaret yazar', () => {
     const db = freshDb();
     seedFixture(db);
     for (const table of Object.keys(FIXTURE) as (keyof typeof FIXTURE)[]) {
@@ -79,43 +78,26 @@ describe('yazım kapısı işaretleri (applyRowOps)', () => {
   });
 });
 
-describe('order_id haritası (loadOrderIdIndex)', () => {
-  it('pencere, parça, katman, aksesuar ve rustik ataması doğru siparişe bağlanır', () => {
+describe('order_id (v27): sipariş altı her satır siparişini taşır', () => {
+  it('fixture: pencere, parça, katman, aksesuar, rustik ataması ve fiyat satırları doğru siparişte', () => {
     const db = freshDb();
     seedFixture(db);
-    const index = loadOrderIdIndex(db);
-    expect(index.windows.get(IDS.window)).toBe(IDS.order);
-    expect(index.width_segments.get(IDS.segGlass)).toBe(IDS.order);
-    expect(index.width_segments.get(IDS.segWall)).toBe(IDS.order);
-    for (const layer of [IDS.layerTul, IDS.layerFon, IDS.layerRustik]) expect(index.product_layers.get(layer)).toBe(IDS.order);
-    expect(index.layer_addons.get(IDS.addon)).toBe(IDS.order);
-    expect(index.rustik_attachments.get(IDS.layerTul)).toBe(IDS.order);
-    expect(index.windows.size + index.product_layers.size).toBe(4);
-  });
-
-  it('iki sipariş karışmaz; silinmiş satırlar da haritada', () => {
-    const db = freshDb();
-    seedFixture(db);
-    // ikinci siparişe oda + pencere
-    const room2 = '00000000-0000-4000-8000-000000000101';
-    const win2 = '00000000-0000-4000-8000-000000000102';
-    applyRowOps(
-      db,
-      [
-        { kind: 'upsert', table: 'rooms', row: { id: room2, order_id: IDS.order2, sort_index: 0, name: 'Yatak' } },
-        { kind: 'upsert', table: 'windows', row: { ...FIXTURE.windows[0], id: win2, room_id: room2 } },
-        { kind: 'tombstone', table: 'windows', id: IDS.window },
-      ],
-      LATER,
+    for (const table of ['rooms', 'windows', 'width_segments', 'product_layers', 'layer_addons', 'rustik_attachments', 'layer_prices', 'addon_prices', 'order_item_prices'] as const) {
+      const rows = db.all<{ order_id: string }>(`SELECT order_id FROM ${table}`);
+      expect(rows.length).toBeGreaterThan(0);
+      for (const row of rows) expect(row.order_id).toBe(IDS.order);
+    }
+    expect(db.all('SELECT id, order_id FROM order_prices ORDER BY id')).toEqual(
+      [IDS.order, IDS.order2].sort().map((id) => ({ id, order_id: id })),
     );
-    const index = loadOrderIdIndex(db);
-    expect(index.windows.get(win2)).toBe(IDS.order2);
-    expect(index.windows.get(IDS.window)).toBe(IDS.order);
   });
 
-  it('boş veritabanında boş harita', () => {
-    const index = loadOrderIdIndex(freshDb());
-    expect([index.windows, index.width_segments, index.product_layers, index.layer_addons, index.rustik_attachments].map((m) => m.size)).toEqual([0, 0, 0, 0, 0]);
+  it('order_id NOT NULL ve siparişe bağlı: olmayan sipariş FK ile reddedilir', () => {
+    const db = freshDb();
+    seedFixture(db);
+    expect(() =>
+      applyRowOps(db, [{ kind: 'upsert', table: 'windows', row: { ...FIXTURE.windows[0], id: '00000000-0000-4000-8000-000000000102', order_id: 'yok' } }], LATER),
+    ).toThrow();
   });
 });
 

@@ -157,7 +157,7 @@ describe('duvar kağıdı birimi: m² ve adet (Revize AD)', () => {
   it('kaydet-oku döngüsünde birim korunur', () => {
     const { winId, layerId, adet } = setup();
     ms().setLayerFabric(winId, layerId, adet);
-    const row = layerToRow(layer(), winId, 0);
+    const row = layerToRow(layer(), winId, 0, 'o1');
     expect(rowToLayer(row).pricing.unit).toBe('adet');
   });
 });

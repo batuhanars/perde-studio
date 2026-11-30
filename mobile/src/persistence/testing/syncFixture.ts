@@ -1,10 +1,10 @@
 import type { Db } from '../db';
 import { applyRowOps } from '../applyRowOps';
 import type { RowOp } from '../diff';
-import type { TableName, TableRowMap } from '../rows';
+import { TABLES_PARENT_FIRST, type TableName, type TableRowMap } from '../rows';
 
 /**
- * Senkron testlerinin ortak fixture'ı (K4b): 16 yerel tablonun hepsinde en az bir satır. Bütün değerler
+ * Senkron testlerinin ortak fixture'ı (K4b): 22 yerel tablonun (16 ana + 6 fiyat) hepsinde en az bir satır. Bütün değerler
  * UYDURMA (gerçek kişi / pilot verisi yok); kimlikler UUID biçiminde (bulut `uuid` ister).
  * Satır tipleri yerel (`TableRowMap`): eşleme testleri doğrudan, kalıcılık testleri `seedFixture` ile kullanır.
  */
@@ -47,17 +47,17 @@ export const FIXTURE: { [T in TableName]: TableRowMap[T][] } = {
       model: 'Model 1',
       color: 'Krem',
       unit: 'mt',
-      unit_price: 120.5,
-      price_updated_at: '2026-11-20T08:00:00.000Z',
       last_used_at: '2026-11-25T08:00:00.000Z',
       created_at: NOW,
       archived_at: null,
     },
   ],
+  fabric_prices: [{ id: IDS.fabric, unit_price: 120.5, price_updated_at: '2026-11-20T08:00:00.000Z' }],
   pleat_types: [{ id: IDS.pleat, sort_index: 0, name: 'Pileli', ratio: 2.5, archived_at: null }],
   product_variants: [
-    { id: IDS.variant, product_type: 'tul', sort_index: 0, name: 'Düz tül', unit: 'mt', unit_price: 80, option_key: null, archived_at: null },
+    { id: IDS.variant, product_type: 'tul', sort_index: 0, name: 'Düz tül', unit: 'mt', option_key: null, archived_at: null },
   ],
+  variant_prices: [{ id: IDS.variant, unit_price: 80 }],
   contract_clauses: [{ id: IDS.clause, sort_index: 0, text: 'Teslim 20 gündür.', archived_at: null }],
   shop_settings: [
     {
@@ -87,13 +87,7 @@ export const FIXTURE: { [T in TableName]: TableRowMap[T][] } = {
       model_no: 'M-7',
       note: 'Deneme not',
       archived_at: null,
-      discount: 100,
-      discount_percent: null,
-      discount_divisor: 2,
-      deposit: 500.5,
-      deposit_method: 'cash',
       locked_at: null,
-      discount_includes_items: 1,
       payment_terms: 'Peşin',
     },
     {
@@ -106,19 +100,36 @@ export const FIXTURE: { [T in TableName]: TableRowMap[T][] } = {
       model_no: null,
       note: null,
       archived_at: null,
-      discount: null,
-      discount_percent: 10,
-      discount_divisor: null,
-      deposit: null,
-      deposit_method: null,
       locked_at: null,
-      discount_includes_items: 0,
       payment_terms: null,
     },
   ],
-  order_items: [
-    { id: IDS.item, order_id: IDS.order, sort_index: 0, name: 'Aksesuar', quantity: 3, unit: 'adet', unit_price: 15.25, supply_status: 'ordered' },
+  order_prices: [
+    {
+      id: IDS.order,
+      order_id: IDS.order,
+      discount: 100,
+      discount_percent: null,
+      discount_divisor: 2,
+      discount_includes_items: 1,
+      deposit: 500.5,
+      deposit_method: 'cash',
+    },
+    {
+      id: IDS.order2,
+      order_id: IDS.order2,
+      discount: null,
+      discount_percent: 10,
+      discount_divisor: null,
+      discount_includes_items: 0,
+      deposit: null,
+      deposit_method: null,
+    },
   ],
+  order_items: [
+    { id: IDS.item, order_id: IDS.order, sort_index: 0, name: 'Aksesuar', quantity: 3, unit: 'adet', supply_status: 'ordered' },
+  ],
+  order_item_prices: [{ id: IDS.item, order_id: IDS.order, unit_price: 15.25 }],
   order_payments: [{ id: IDS.payment, order_id: IDS.order, paid_on: '2026-11-29', amount: 250, method: 'transfer' }],
   order_contracts: [
     {
@@ -135,16 +146,17 @@ export const FIXTURE: { [T in TableName]: TableRowMap[T][] } = {
   ],
   rooms: [{ id: IDS.room, order_id: IDS.order, sort_index: 0, name: 'Salon' }],
   windows: [
-    { id: IDS.window, room_id: IDS.room, sort_index: 0, left_height: 210, right_height: null, canvas_x: 1.5, canvas_y: 2, note: 'Pencere notu' },
+    { id: IDS.window, room_id: IDS.room, order_id: IDS.order, sort_index: 0, left_height: 210, right_height: null, canvas_x: 1.5, canvas_y: 2, note: 'Pencere notu' },
   ],
   width_segments: [
-    { id: IDS.segGlass, window_id: IDS.window, sort_index: 0, kind: 'glass', width: 120.5, note: null },
-    { id: IDS.segWall, window_id: IDS.window, sort_index: 1, kind: 'wall', width: null, note: 'Parça notu' },
+    { id: IDS.segGlass, window_id: IDS.window, order_id: IDS.order, sort_index: 0, kind: 'glass', width: 120.5, note: null },
+    { id: IDS.segWall, window_id: IDS.window, order_id: IDS.order, sort_index: 1, kind: 'wall', width: null, note: 'Parça notu' },
   ],
   product_layers: [
     {
       id: IDS.layerTul,
       window_id: IDS.window,
+      order_id: IDS.order,
       sort_index: 0,
       type: 'tul',
       side: null,
@@ -157,7 +169,6 @@ export const FIXTURE: { [T in TableName]: TableRowMap[T][] } = {
       pleat_type_id: IDS.pleat,
       quantity: 3.75,
       quantity_manual: 1,
-      unit_price: 99.99,
       chain_side: null,
       included: 1,
       quantity_unit: null,
@@ -169,6 +180,7 @@ export const FIXTURE: { [T in TableName]: TableRowMap[T][] } = {
     {
       id: IDS.layerFon,
       window_id: IDS.window,
+      order_id: IDS.order,
       sort_index: 1,
       type: 'fon',
       side: 'left',
@@ -181,7 +193,6 @@ export const FIXTURE: { [T in TableName]: TableRowMap[T][] } = {
       pleat_type_id: null,
       quantity: null,
       quantity_manual: 0,
-      unit_price: null,
       chain_side: null,
       included: 0,
       quantity_unit: null,
@@ -193,6 +204,7 @@ export const FIXTURE: { [T in TableName]: TableRowMap[T][] } = {
     {
       id: IDS.layerRustik,
       window_id: IDS.window,
+      order_id: IDS.order,
       sort_index: 2,
       type: 'rustik',
       side: null,
@@ -205,7 +217,6 @@ export const FIXTURE: { [T in TableName]: TableRowMap[T][] } = {
       pleat_type_id: null,
       quantity: 2,
       quantity_manual: 0,
-      unit_price: 40,
       chain_side: null,
       included: 1,
       quantity_unit: 'mt',
@@ -215,41 +226,30 @@ export const FIXTURE: { [T in TableName]: TableRowMap[T][] } = {
       supply_status: 'not_ordered',
     },
   ],
-  rustik_attachments: [{ id: IDS.layerTul, rustik_layer_id: IDS.layerRustik }],
+  layer_prices: [
+    { id: IDS.layerTul, order_id: IDS.order, unit_price: 99.99 },
+    { id: IDS.layerFon, order_id: IDS.order, unit_price: null },
+    { id: IDS.layerRustik, order_id: IDS.order, unit_price: 40 },
+  ],
+  rustik_attachments: [{ id: IDS.layerTul, rustik_layer_id: IDS.layerRustik, order_id: IDS.order }],
   layer_addons: [
     {
       id: IDS.addon,
       layer_id: IDS.layerTul,
+      order_id: IDS.order,
       sort_index: 0,
       name: 'Kurdele',
       unit: 'mt',
       quantity: 4,
-      unit_price: 5.5,
       source: 'manual',
       supply_status: 'not_ordered',
     },
   ],
+  addon_prices: [{ id: IDS.addon, order_id: IDS.order, unit_price: 5.5 }],
 };
 
 /** Ebeveyn önce yazım sırası (FK açık). */
-export const SEED_ORDER: readonly TableName[] = [
-  'customers',
-  'fabrics',
-  'pleat_types',
-  'product_variants',
-  'contract_clauses',
-  'shop_settings',
-  'orders',
-  'order_contracts',
-  'order_items',
-  'order_payments',
-  'rooms',
-  'windows',
-  'width_segments',
-  'product_layers',
-  'rustik_attachments',
-  'layer_addons',
-];
+export const SEED_ORDER: readonly TableName[] = TABLES_PARENT_FIRST;
 
 /** Fixture'ı gerçek yazım kapısıyla yazar: bütün satırlar `sync_pending = 1`, `sync_rev = 1`. */
 export function seedFixture(db: Db, now: string = NOW): void {

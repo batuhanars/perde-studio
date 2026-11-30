@@ -232,7 +232,7 @@ describe('runRestoreBackup (§5c)', () => {
     bad.exec('PRAGMA foreign_keys = OFF;');
     migrate(bad);
     bad.run("INSERT INTO app_meta (key, value) VALUES ('snapshot_at', ?)", [T0]);
-    bad.run("INSERT INTO product_layers (id, window_id, sort_index, type, updated_at) VALUES ('px', 'yok', 0, 'tul', ?)", [T0]);
+    bad.run("INSERT INTO product_layers (id, window_id, order_id, sort_index, type, updated_at) VALUES ('px', 'yok', 'yok', 0, 'tul', ?)", [T0]);
     bad.close();
     pickCandidate('bad.db');
     presses = ['Geri Yükle'];

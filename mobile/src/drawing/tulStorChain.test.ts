@@ -53,7 +53,7 @@ describe('AE: seçenek', () => {
     expect(parseProductOptions('tul_stor', text)).toEqual(motorRight);
 
     const [tul] = pair(motorRight, null);
-    const row = layerToRow(tul, 'w', 0);
+    const row = layerToRow(tul, 'w', 0, 'o');
     expect(row.options).toBe(text);
     const back = rowToLayer(row) as MechanicalLayer & { options: TulStorOptions };
     expect(back.type).toBe('tul_stor');
