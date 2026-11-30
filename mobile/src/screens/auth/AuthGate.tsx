@@ -4,6 +4,7 @@ import { AppState, View } from 'react-native';
 import { AppText } from '../../components/ui/AppText';
 import { AUTH_ENABLED } from '../../remote/config';
 import { useAuthStore } from '../../store/authStore';
+import { startSyncTriggers } from '../../store/syncTriggers';
 import { CONFIG_ERROR_TEXT } from './authTexts';
 import { LockScreen } from './LockScreen';
 import { LoginScreen } from './LoginScreen';
@@ -30,7 +31,12 @@ function ActiveGate({ children }: { children: ReactNode }) {
       if (previous !== 'active' && next === 'active') void useAuthStore.getState().refresh();
       previous = next;
     });
-    return () => subscription.remove();
+    // Senkron tetikleyicileri (K4b-3): açılış, öne geliş, yazımdan sonra. Ekran yok.
+    const stopSync = startSyncTriggers();
+    return () => {
+      subscription.remove();
+      stopSync();
+    };
   }, []);
 
   if (phase === 'checking') return <View className="flex-1 bg-page" />;

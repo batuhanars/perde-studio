@@ -2,7 +2,9 @@ import { Pressable, View } from 'react-native';
 
 import { AppText } from '../../../components/ui/AppText';
 import { formatBackupAge, formatBackupDate } from '../../../domain/backup';
+import { useAuthStore } from '../../../store/authStore';
 import { useBackupStore } from '../../../store/backupStore';
+import { canRestoreBackupFor } from '../../../store/restoreGate';
 import { type BackupBusy } from '../useBackupActions';
 import { BACKUP_INTRO_TEXT } from '../backupTexts';
 import { useBackupStatus } from '../useBackupStatus';
@@ -24,6 +26,8 @@ export function BackupPanelContent({ busy, onTakeBackup, onRestoreBackup }: Back
   const lastBackupAt = useBackupStore((state) => state.lastBackupAt);
   const status = useBackupStatus();
   const disabled = busy !== null;
+  // Bulut senkronu açıkken yerel veritabanı eski dosyayla değiştirilmez (Senkron K4b-3); anahtar kapalıyken her zaman görünür.
+  const restoreAllowed = canRestoreBackupFor(useAuthStore((state) => state.phase));
 
   return (
     <View className="gap-4 p-6">
@@ -65,6 +69,7 @@ export function BackupPanelContent({ busy, onTakeBackup, onRestoreBackup }: Back
         </AppText>
       </Pressable>
 
+      {restoreAllowed ? (
       <Pressable
         onPress={onRestoreBackup}
         disabled={disabled}
@@ -80,6 +85,7 @@ export function BackupPanelContent({ busy, onTakeBackup, onRestoreBackup }: Back
           {busy === 'restore' ? 'Geri yükleniyor…' : 'Yedekten Geri Yükle'}
         </AppText>
       </Pressable>
+      ) : null}
     </View>
   );
 }

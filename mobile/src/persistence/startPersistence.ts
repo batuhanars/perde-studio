@@ -109,6 +109,7 @@ export function startPersistence(options: PersistenceOptions = {}): PersistenceS
     if (result.status === 'written') {
       warned = false;
       failedAttempt = null;
+      notifyPersisted();
     } else if (result.status === 'failed') {
       failedAttempt = state;
       if (!warned) {
@@ -136,6 +137,27 @@ export function getAppDb(): Db {
 
 /** `reloadFromDb` bitince çağrılanlar (Teslim Revize AK: teslim bildirimleri yeniden kurulur). Kalıcılık bunları tanımaz. */
 const reloadListeners = new Set<() => void>();
+
+/** Her başarılı yazımdan sonra çağrılanlar (Senkron K4b-3: yazımdan 5 sn sonra tur). Kalıcılık bunları tanımaz. */
+const persistedListeners = new Set<() => void>();
+
+/** Başarılı yazım dinleyicisi ekler; dönen fonksiyon çıkarır. Hata atan dinleyici yazımı bozmaz. */
+export function onPersisted(listener: () => void): () => void {
+  persistedListeners.add(listener);
+  return () => {
+    persistedListeners.delete(listener);
+  };
+}
+
+function notifyPersisted(): void {
+  for (const listener of persistedListeners) {
+    try {
+      listener();
+    } catch {
+      // Dinleyici hatası yazımı başarısız göstermez.
+    }
+  }
+}
 
 /** Geri yüklemeden sonra çağrılacak dinleyici ekler; dönen fonksiyon çıkarır. Hata atan dinleyici kalıcılığı bozmaz. */
 export function onReloadedFromDb(listener: () => void): () => void {
@@ -187,4 +209,5 @@ export function resetPersistenceForTests(): void {
   failedAttempt = null;
   suspended = false;
   reloadListeners.clear();
+  persistedListeners.clear();
 }

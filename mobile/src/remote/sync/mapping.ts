@@ -144,6 +144,16 @@ const SETTINGS_RENAMES: Readonly<Record<string, string>> = {
 
 const SETTINGS_COLUMNS = (TABLE_COLUMNS.shop_settings as readonly string[]).filter((column) => column !== 'id');
 
+/** Bir bulut tablosunun (ana ya da fiyat) yerel karşılığı; reddedilen satırı yerel satıra bağlamak için. */
+export function localTableFor(cloud: CloudTable | 'company_settings'): TableName {
+  if (cloud === 'company_settings') return 'shop_settings';
+  for (const table of Object.keys(SPECS) as TableName[]) {
+    const spec = SPECS[table];
+    if (spec !== null && (spec.cloud === cloud || spec.price?.table === cloud)) return table;
+  }
+  throw new Error(`Bilinmeyen bulut tablosu: ${cloud}`);
+}
+
 function settingsCloudName(local: string): string {
   return SETTINGS_RENAMES[local] ?? local;
 }

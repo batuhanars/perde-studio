@@ -214,3 +214,49 @@ export function applyPulledRows(db: Db, pulled: PulledRows, now: string): number
   });
   return changed;
 }
+
+// ---------------------------------------------------------------------------
+// Senkron işaretlerinin kendisi (K4b-3): içerik değil yalnız `sync_*` sütunları yazılır.
+
+/**
+ * Gönderim kabul edilince işareti kaldırır — YALNIZ `sync_rev` gönderim anındakiyle aynıysa (§5.1 madde 4:
+ * gönderim sürerken yapılan düzeltme `sync_rev`i artırmıştır, işaret kalır, kayıp olmaz). Kaldırıldıysa `true`.
+ */
+export function clearSyncPendingIfRev(db: Db, table: TableName, id: string, rev: number): boolean {
+  let cleared = false;
+  db.transaction(() => {
+    db.run(`UPDATE ${table} SET sync_pending = 0, sync_changed_at = NULL WHERE id = ? AND sync_rev = ? AND sync_pending = 1`, [id, rev]);
+    cleared = db.all<{ n: number }>('SELECT changes() AS n')[0]?.n === 1;
+  });
+  return cleared;
+}
+
+/** Kullanıcı reddi "Tamam" deyince: satırın içeriği dokunulmaz, yalnız işaret kalkar (sunucu hâli sonraki çekmede ezebilir). */
+export function clearSyncPending(db: Db, table: TableName, id: string): void {
+  db.run(`UPDATE ${table} SET sync_pending = 0, sync_changed_at = NULL WHERE id = ?`, [id]);
+}
+
+/**
+ * İlk yükleme hazırlığı (§6b): önce silinmiş satırların bekleme işareti kalkar (silinmişler gitmez, §8.2),
+ * sonra canlı (`deleted = 0`) bütün satırlar işaretlenir. TEK işlemde.
+ */
+export function markLiveRowsPending(db: Db, now: string): void {
+  db.transaction(() => {
+    for (const table of PULL_ORDER) {
+      db.run(`UPDATE ${table} SET sync_pending = 0, sync_changed_at = NULL WHERE deleted = 1`, []);
+      db.run(
+        `UPDATE ${table} SET sync_pending = 1, sync_rev = sync_rev + 1, sync_changed_at = COALESCE(sync_changed_at, ?) WHERE deleted = 0`,
+        [now],
+      );
+    }
+  });
+}
+
+/** Yerelde canlı veri yokken (yeni cihaz) biriken silinmiş-satır işaretleri boşuna gitmesin. */
+export function dropDeletedPending(db: Db): void {
+  db.transaction(() => {
+    for (const table of PULL_ORDER) {
+      db.run(`UPDATE ${table} SET sync_pending = 0, sync_changed_at = NULL WHERE deleted = 1`, []);
+    }
+  });
+}
