@@ -1,7 +1,7 @@
 # Senkron — Sunucu Fonksiyonları (Faz 2, K4a) — Contract
 
 **Tarih:** 2026-11-30 · **PM:** Opus · **Dev:** Sonnet
-**Durum:** TASLAK — sahibi "devret" demeden dev başlamaz.
+**Durum:** DEVREDİLDİ (sahibi onayı 2026-11-30; kilitli sipariş korumasının sunucuda ertelenmesi de onaylandı).
 **Kaynak:** vault `perde-app-faz2-tasarim.md` §2 (senkron kararları 1–7), §2.1 (gösterge, indirme kapsamı 8–14), §8 / §8.1 / §8.2 (bulut şeması, ilk yükleme), §1.3–§1.5 (yetki, görünürlük, fiyat), §6.8 (taşınabilirlik). Önceki turlar: `contracts/KIMLIK_SEMASI_CONTRACT.md` (K1), `contracts/BULUT_SEMASI_CONTRACT.md` (K3). Çelişkide vault kazanır.
 
 K4 üçe bölündü: **K4a** (bu belge) sunucuda gönderim + çekme fonksiyonları; **K4b** tabletin yerel v26 geçişi + senkron modülü; **K4c** gösterge, ilk yükleme düğmesi, prova. K4a yalnız **`supabase/`** altında çalışır; `mobile/` ve landing'e dokunulmaz. Dev uzak projeye bağlanmaz, push etmez; yerel Supabase + `npx supabase@3.4.0` (yerelde `supabase start` postgrest imajını bulamazsa `-x` ile yalnız DB, K3 notu). Contract dışına çıkma ihtiyacı olursa dur, PM'e dön.
@@ -16,7 +16,7 @@ K4 üçe bölündü: **K4a** (bu belge) sunucuda gönderim + çekme fonksiyonlar
 - Tablet tarafı (K4b, K4c).
 - Görünürlükten çıkan siparişin tabletten silinmesi (§2.1 madde 13, ertelendi).
 - Çalışan izinleri (`permissions`), "Fiyatları görür" ayrımı → ilk çalışanla.
-- **Kilitli sipariş korumasının sunucuda uygulanması** → ilk çalışanla. Gerekçe: kilidi açma yetkisi yöneticide; pilot tek kişi ve yönetici. Bugün tablet kilidi yerelde uyguluyor; sunucu yöneticinin değişikliğini kabul eder. (Sahibine bildirildi, 2026-11-30.)
+- **Kilitli sipariş korumasının sunucuda uygulanması** → ilk çalışanla. Gerekçe: kilidi açma yetkisi yöneticide; pilot tek kişi ve yönetici. Bugün tablet kilidi yerelde uyguluyor; sunucu yöneticinin değişikliğini kabul eder. (Sahibi onayladı, 2026-11-30.)
 - Sayfalama: tam indirme tek cevapta. Tetik: firmada 2000 sipariş (§2.1 madde 12).
 
 ## 2. Senkron imleci — `sync_txid` (K3'teki K4 notunun çözümü)
