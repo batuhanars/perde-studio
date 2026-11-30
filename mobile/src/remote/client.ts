@@ -1,5 +1,3 @@
-import 'react-native-url-polyfill/auto';
-
 import { createClient, type SupabaseClient } from '@supabase/supabase-js';
 import { AppState } from 'react-native';
 
@@ -18,6 +16,9 @@ let client: SupabaseClient | null = null;
  */
 export function getClient(): SupabaseClient {
   if (client) return client;
+  // Polyfill genel `URL`'yi değiştirir: anahtar kapalıyken uygulamanın global'leri
+  // bugünküyle aynı kalsın diye yalnız istemci ilk kurulurken yüklenir.
+  require('react-native-url-polyfill/auto');
   const created = createClient(SUPABASE_URL, SUPABASE_KEY, {
     auth: {
       storage: encryptedStorage,

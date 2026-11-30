@@ -4,6 +4,7 @@ import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
 import { clampWidth, LAYOUT, SCREEN_BOTTOM_GAP, withBottomInset } from '../../theme/layout';
 import { AppRail } from './AppRail';
+import { SubscriptionStrip } from './SubscriptionStrip';
 
 interface AppShellProps {
   children: ReactNode;
@@ -36,6 +37,9 @@ interface AppShellProps {
  * ekranın geçiş animasyonu büyütülmüş çizilip içerik alanının sol sınırını
  * aşıyor, rail'in üstünü örtüyor ve rail ≈0,5 sn kısalıp geri uzamış görünüyordu
  * (RAIL_GENISLIK_CONTRACT R3). Animasyonun kendisi değişmedi.
+ *
+ * Yönetici abonelik uyarı şeridi (`SubscriptionStrip`, Kimlik K2) içerik alanının
+ * üstünde durur; yalnız bu kabuktaki (rail'li) ekranlarda görünür.
  */
 export function AppShell({ children }: AppShellProps) {
   const { width: screenWidth } = useWindowDimensions();
@@ -49,6 +53,7 @@ export function AppShell({ children }: AppShellProps) {
       </View>
 
       <View className="flex-1 overflow-hidden bg-surface" style={{ paddingBottom: withBottomInset(SCREEN_BOTTOM_GAP, insetBottom) }}>
+        <SubscriptionStrip />
         {children}
       </View>
     </View>

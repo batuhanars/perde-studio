@@ -1,0 +1,114 @@
+import { useState } from 'react';
+import { ActivityIndicator, Image, Pressable, ScrollView, TextInput, useWindowDimensions, View } from 'react-native';
+
+import { useFieldChain } from '../../components/shared/useFieldChain';
+import { useKeyboardReveal } from '../../components/shared/useKeyboardReveal';
+import { AppText } from '../../components/ui/AppText';
+import { useAuthStore } from '../../store/authStore';
+import { clampWidth, LAYOUT, TOUCH } from '../../theme/layout';
+import { signInErrorText } from './authTexts';
+
+const FIELD_CLASS = 'rounded-xl border-[1.5px] border-line-strong bg-white px-4 font-sans text-base text-text';
+/** Marka rozetinin ekranın kısa kenarına oranı (piksel sabiti yok, kural 7). */
+const BADGE_RATIO = 0.12;
+
+/**
+ * Giriş ekranı (Kimlik K2, contract §7.2). Alt metin, kayıt bağlantısı ve
+ * "Parolamı unuttum" yok (kayıt web'de, kural 6). İstek sürerken düğme pasif,
+ * çift dokunma ikinci istek atmaz. Yerleşim oranlıdır, dar ekranda bozulmaz.
+ */
+export function LoginScreen() {
+  const signIn = useAuthStore((state) => state.signIn);
+  const { width, height } = useWindowDimensions();
+  const boxWidth = clampWidth(width, LAYOUT.customerFormBox);
+  const badgeSize = Math.min(width, height) * BADGE_RATIO;
+  const { keyboardHeight, scrollProps } = useKeyboardReveal();
+  const chain = useFieldChain(2);
+
+  const [email, setEmail] = useState('');
+  const [password, setPassword] = useState('');
+  const [busy, setBusy] = useState(false);
+  const [error, setError] = useState<string | null>(null);
+
+  const canSubmit = email.trim() !== '' && password !== '' && !busy;
+
+  async function handleSubmit() {
+    if (!canSubmit) return;
+    setBusy(true);
+    setError(null);
+    try {
+      const result = await signIn(email.trim(), password);
+      if (!result.ok) setError(signInErrorText(result.error));
+    } finally {
+      setBusy(false);
+    }
+  }
+
+  return (
+    <View className="flex-1 bg-page" style={{ paddingBottom: keyboardHeight }}>
+      <ScrollView {...scrollProps} keyboardShouldPersistTaps="handled" contentContainerClassName="flex-grow items-center justify-center py-8">
+        <View className="items-center gap-6" style={{ width: boxWidth }}>
+          <Image source={require('../../../assets/brand/badge.png')} accessible={false} resizeMode="contain" style={{ width: badgeSize, height: badgeSize }} />
+          <View className="w-full gap-4 rounded-[18px] bg-surface-raised p-6">
+            <AppText variant="title" className="text-[22px]">
+              Giriş Yap
+            </AppText>
+
+            <View className="gap-1.5">
+              <AppText variant="label">E-posta</AppText>
+              <TextInput
+                allowFontScaling={false}
+                {...chain.field(0)}
+                value={email}
+                onChangeText={setEmail}
+                keyboardType="email-address"
+                autoCapitalize="none"
+                autoCorrect={false}
+                autoComplete="email"
+                accessibilityLabel="E-posta"
+                className={FIELD_CLASS}
+                style={{ height: TOUCH.fieldHeight }}
+              />
+            </View>
+
+            <View className="gap-1.5">
+              <AppText variant="label">Parola</AppText>
+              <TextInput
+                allowFontScaling={false}
+                {...chain.field(1)}
+                value={password}
+                onChangeText={setPassword}
+                secureTextEntry
+                autoCapitalize="none"
+                autoCorrect={false}
+                autoComplete="current-password"
+                accessibilityLabel="Parola"
+                className={FIELD_CLASS}
+                style={{ height: TOUCH.fieldHeight }}
+              />
+            </View>
+
+            {error !== null && (
+              <AppText variant="body" className="font-sans-semibold text-[15px] text-danger-fg" accessibilityRole="alert">
+                {error}
+              </AppText>
+            )}
+
+            <Pressable
+              onPress={handleSubmit}
+              disabled={!canSubmit}
+              accessibilityLabel="Giriş Yap"
+              className={`flex-row items-center justify-center gap-2 rounded-xl ${canSubmit ? 'bg-primary' : 'bg-primary/40'}`}
+              style={{ minHeight: TOUCH.buttonMin }}
+            >
+              {busy && <ActivityIndicator color="#FFFFFF" />}
+              <AppText variant="body" className="font-sans-bold text-[17px] text-white">
+                Giriş Yap
+              </AppText>
+            </Pressable>
+          </View>
+        </View>
+      </ScrollView>
+    </View>
+  );
+}

@@ -21,6 +21,7 @@ import { AppText } from '../src/components/ui/AppText';
 import { useReminderSync } from '../src/notifications/useReminderSync';
 import { useReminderTap } from '../src/notifications/useReminderTap';
 import { usePersistenceGate } from '../src/persistence/usePersistenceGate';
+import { AuthGate } from '../src/screens/auth/AuthGate';
 import { SCREEN_BACKGROUND } from '../src/theme/screenBackground';
 
 /**
@@ -35,6 +36,9 @@ import { SCREEN_BACKGROUND } from '../src/theme/screenBackground';
  *
  * Kalıcılık kapısı (`usePersistenceGate`) da aynı kuralla: veri yüklenip
  * hydrate edilene kadar `<Stack>` mount edilmez (Kalıcılık contract §6a).
+ *
+ * Giriş kapısı (`AuthGate`, Kimlik K2): `<Stack>`'i sarar; derleme anahtarı kapalıyken
+ * çocukları olduğu gibi döner (bugünkü davranış).
  *
  * `headerShown: false`: Faz 0'da navigator yoktu, dolayısıyla varsayılan
  * başlık çubuğu da yoktu. Ölçü Ekranı'nın kendi `TopBar`'ı var; router'ın
@@ -94,7 +98,9 @@ export default function RootLayout() {
   return (
     <SafeAreaProvider>
       <StatusBar hidden />
-      <Stack screenOptions={{ headerShown: false, contentStyle: { backgroundColor: SCREEN_BACKGROUND } }} />
+      <AuthGate>
+        <Stack screenOptions={{ headerShown: false, contentStyle: { backgroundColor: SCREEN_BACKGROUND } }} />
+      </AuthGate>
     </SafeAreaProvider>
   );
 }
