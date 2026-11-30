@@ -1,7 +1,7 @@
 # Senkron — Tablet Yapısı Bulutla Bire Bir (Faz 2, K4b2) — Contract
 
 **Tarih:** 2026-11-30 · **PM:** Opus · **Dev:** Sonnet
-**Durum:** TASLAK — sahibi "devret" demeden dev başlamaz.
+**Durum:** DEVREDİLDİ (sahibi onayı 2026-11-30).
 **Kaynak:** vault `perde-app-faz2-tasarim.md` §8 madde 6 — **YİNE DEĞİŞTİ 2026-11-30 akşam (sahibi kararı): tablet bulutla bire bir yapıya geçer.** Gerekçe ve iş tanımı orada. Bulut sütunları: `supabase/migrations/20261130000000_cloud_schema.sql` (K3). K4b: `contracts/SENKRON_TABLET_CONTRACT.md` (bu tur onun eşleme kısmını sadeleştirir, motorunu değiştirmez). Çelişkide vault kazanır.
 
 Yerel SQLite'ta fiyat sütunları ana tablolardan bulutla aynı adlı **fiyat tablolarına** taşınır ve sipariş altındaki tablolara **`order_id`** eklenir. **Ekranlar, domain tipleri, hesaplar, PDF değişmez** (fiyat sütunları yalnız `migrations.ts`, `rows.ts`, `remote/sync/mapping.ts`'te; domain `Pricing` vb. aynen kalır). Yalnız `mobile/` altında; `supabase/` ve landing'e dokunulmaz. Dev push etmez, emülatöre release kurmaz. Contract dışına çıkma ihtiyacı olursa dur, PM'e dön.

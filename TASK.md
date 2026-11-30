@@ -2581,3 +2581,12 @@ Contract: `contracts/SENKRON_TABLET_CONTRACT.md`. **DEVREDİLDİ (2026-11-30).**
 - [x] K4b-2 `src/remote/sync/mapping.ts` + testler 3, 4, commit
 - [x] K4b-3 `engine.ts` + `syncCache` + `syncStore` + tetikleyiciler + ilk eşitleme + `canRestoreBackup` + testler 5–10, commit
 - [x] PM: tsc temiz, jest 2477/2477; anahtar kapalı release (bundle'da proje adresi yok) mevcut v25 verisi üstüne kuruldu (2026-11-30, Perde_Tablet): veri yerinde, yeni oda yazıldı ve yeniden başlatmada duruyor; push. K4c'ye devredilen bakılacaklar: açık ölçü ekranında arka plan reload, gerçek Postgres zaman damgası biçimi, ret 'Tamam' sonrası satırın sunucu hâline dönmemesi
+
+# Faz 2 — Senkron K4b2 (tablet yapısı bulutla bire bir) — 2026-11-30
+
+Contract: `contracts/SENKRON_TABLET_YAPI_CONTRACT.md`. **DEVREDİLDİ (2026-11-30).** Yalnız `mobile/`, ekran/domain değişmez. Dev uzak projeye bağlanmaz, push etmez, emülatöre release kurmaz.
+
+- [ ] K4b2-1 yerel v27 migration (6 fiyat tablosu + order_id + taşıma) + `migrationV27.test.ts`, commit
+- [ ] K4b2-2 `rows.ts` / `diff.ts` / `loadAll.ts` / `applyRowOps` / `syncState` + testler 2–4, 6, commit
+- [ ] K4b2-3 `mapping.ts` sadeleşmesi + `loadOrderIdIndex` kaldırma + testler 5, 7, commit
+- [ ] PM: tsc + jest; pilot yedeği kopyasında v26+v27 provası (sayım, TL toplamı, FK); emülatörde anahtar kapalı release, Sipariş Özeti önce/sonra aynı; push
