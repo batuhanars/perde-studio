@@ -2596,6 +2596,6 @@ Contract: `contracts/SENKRON_TABLET_YAPI_CONTRACT.md`. **DEVREDİLDİ (2026-11-3
 Contract: `contracts/SENKRON_EKRAN_CONTRACT.md`. **DEVREDİLDİ (2026-11-30).** `mobile/` + tek admin SQL dosyası. Anahtar arkasında. Dev uzak projeye bağlanmaz, push etmez, emülatöre release kurmaz.
 
 - [x] K4c-1 `syncMode`, rail Senkron satırı + `syncRailLine`, `SyncReminderBar`, testler 1–3, commit
-- [ ] K4c-2 Senkron paneli + `rejectionText` + Tamam'da tam çekme + ilk yükleme onayı/ilerleme + çalışan metni, testler 4–8, commit
+- [x] K4c-2 Senkron paneli + `rejectionText` + Tamam'da tam çekme + ilk yükleme onayı/ilerleme + çalışan metni, testler 4–8, commit
 - [ ] K4c-3 `supabase/admin/delete_company_data.sql`, commit
 - [ ] PM: uçtan uca prova §8 (1–6, 8, 9; 7 ilk çalışan turuna) emülatörde pilot yedeğiyle, sahibinin deneme firmasına; temizlik; push

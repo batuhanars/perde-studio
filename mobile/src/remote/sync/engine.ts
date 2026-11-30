@@ -339,14 +339,15 @@ function outcomeOf(error: unknown): { kind: 'offline' } | { kind: 'error'; messa
 }
 
 /**
- * Reddi "Tamam" der (K4c): kayıt listeden çıkar, satırın bekleme işareti kalkar; sonraki çekmede sunucu hâliyle
- * ezilmeye açık olur. `table` verilmezse o `id`li bütün kayıtlar.
+ * Reddi "Tamam" der (K4c, contract §4.2): kayıt listeden çıkar, satırın bekleme işareti kalkar ve imleç sıfırlanır
+ * (`cursor = null`): sonraki tur tam çekme yapar, yerelle aynı satırlar atlanır, farklı olan sunucu hâliyle yazılır.
+ * `table` verilmezse o `id`li bütün kayıtlar. Eşleşen kayıt yoksa hiçbir şey değişmez.
  */
 export function acknowledgeRejection(deps: Pick<EngineDeps, 'db' | 'cache'>, id: string, table?: TableName): SyncRejection[] {
   const all = deps.cache.read().rejections;
   const matching = all.filter((item) => item.id === id && (table === undefined || item.table === table));
   for (const item of matching) clearSyncPending(deps.db, item.table, item.id);
   const remaining = all.filter((item) => !matching.includes(item));
-  deps.cache.write({ rejections: remaining });
+  deps.cache.write(matching.length > 0 ? { rejections: remaining, cursor: null } : { rejections: remaining });
   return remaining;
 }

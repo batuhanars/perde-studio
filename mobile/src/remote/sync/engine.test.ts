@@ -260,6 +260,44 @@ describe('gönderim (test 5)', () => {
     await pushPending(depsFor(db, server));
     expect(server.pushes).toEqual([]);
   });
+
+  it('"Tamam": işaret kalkar, imleç null olur, sonraki tur tam çekme yapar ve farklı satırı sunucu hâliyle yazar (K4c test 5)', async () => {
+    const db = freshDb();
+    seedFixture(db);
+    const server = fakeServer();
+    const cache = memoryCache();
+    // ilk gönderim tam kabul: sunucuda İkinci Deneme var
+    await pushPending(depsFor(db, server, cache));
+    cache.write({ initialSyncDone: true, cursor: '5' });
+    // yerelde düzeltme; sunucu reddeder
+    applyRowOps(db, [{ kind: 'upsert', table: 'customers', row: { ...FIXTURE.customers[1], name: 'Yerelde değişti' } }], '2026-11-30T11:00:00.000Z');
+    server.rejectKeys.set(`customers:${IDS.customer2}`, { reason: 'not_visible', detail: '' });
+    await pushPending(depsFor(db, server, cache));
+    expect(cache.read().rejections).toHaveLength(1);
+    expect(db.all<Row>('SELECT name FROM customers WHERE id = ?', [IDS.customer2])).toEqual([{ name: 'Yerelde değişti' }]);
+
+    const remaining = acknowledgeRejection({ db, cache }, IDS.customer2, 'customers');
+    expect(remaining).toEqual([]);
+    expect(allPending(db)).toBe(0);
+    expect(cache.read().cursor).toBeNull();
+
+    server.rejectKeys.clear();
+    server.pulls.length = 0;
+    const reload = jest.fn();
+    const outcome = await runTurn(depsFor(db, server, cache, reload));
+    expect(outcome).toEqual({ kind: 'done' });
+    expect(server.pulls).toEqual([null]); // tam çekme
+    expect(db.all<Row>('SELECT name FROM customers WHERE id = ?', [IDS.customer2])).toEqual([{ name: 'İkinci Deneme' }]);
+    expect(reload).toHaveBeenCalled();
+    expect(allPending(db)).toBe(0);
+  });
+
+  it('"Tamam" eşleşen kayıt bulamazsa imleç korunur', () => {
+    const db = freshDb();
+    const cache = memoryCache({ cursor: '7' });
+    acknowledgeRejection({ db, cache }, 'yok', 'customers');
+    expect(cache.read().cursor).toBe('7');
+  });
 });
 
 describe('çekme (test 6)', () => {

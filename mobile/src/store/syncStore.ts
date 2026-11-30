@@ -154,6 +154,8 @@ export const useSyncStore = create<SyncStore>((set, get) => {
       const remaining = engineAcknowledge({ db: getAppDb(), cache: syncCachePort }, id, table);
       set({ rejections: remaining });
       refreshPending();
+      // "Tamam" imleci sıfırlar (K4c §4.2): sunucu hâline dönüş için tam çekme tur beklemeden başlasın.
+      void get().syncNow();
     },
 
     startInitialUpload: async () => {
