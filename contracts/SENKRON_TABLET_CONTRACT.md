@@ -1,7 +1,7 @@
 # Senkron — Tablet Altyapısı (Faz 2, K4b) — Contract
 
 **Tarih:** 2026-11-30 · **PM:** Opus · **Dev:** Sonnet
-**Durum:** TASLAK — sahibi "devret" demeden dev başlamaz. K4a (sunucu) bitip uzağa uygulanmadan K4b'nin uçtan uca denemesi yapılamaz; birim testleri K4a'dan bağımsızdır.
+**Durum:** DEVREDİLDİ (sahibi onayı 2026-11-30). K4a uzakta (2814870). Sapma notu: `sync_pull` satırlarında `sync_txid` yok; `company_settings` güncellemesinde eksik alan mevcut değeri korur.
 **Kaynak:** vault `perde-app-faz2-tasarim.md` §2 (1–7), §2.1 (8–14), §8 madde 6 (**DEĞİŞTİ 2026-11-30:** tablet bugünkü yapısında kalır, çeviri senkron modülünde), §8.1, §8.2. Sunucu sözleşmesi: `contracts/SENKRON_SUNUCU_CONTRACT.md` (K4a §3 yük biçimi, §4 çekme). Giriş: `contracts/TABLET_GIRIS_CONTRACT.md` (K2). Çelişkide vault kazanır.
 
 K4 üç parça: K4a sunucu, **K4b (bu belge) tabletin senkron altyapısı**, K4c gösterge + ilk yükleme düğmesi + prova. K4b'de **ekran yok**: motor, eşleme, yerel işaretler ve testler. Yalnız `mobile/` altında; `supabase/` ve landing'e dokunulmaz. Hepsi K2'nin derleme anahtarının (`EXPO_PUBLIC_AUTH_ENABLED`) arkasında: **anahtar kapalıyken uygulama bugünküyle bire bir aynı** (v26 migration hariç: sütun ekler, davranış değiştirmez). Dev uzak projeye bağlanmaz, push etmez. Contract dışına çıkma ihtiyacı olursa dur, PM'e dön.
@@ -14,7 +14,7 @@ K4 üç parça: K4a sunucu, **K4b (bu belge) tabletin senkron altyapısı**, K4c
 
 **Yok (bilinçli):**
 - Ekranlar: gösterge, ilk yükleme düğmesi, "gönderilemedi" listesi, 3 gün bandı → **K4c**. K4b bunlar için store alanlarını hazırlar.
-- Numara blokları (`reserve_order_numbers`): tablet bugünkü "en büyük + 1" kuralıyla devam eder. Gerekçe: blok yalnız aynı firmada iki cihaz aynı anda çalışınca gerekir; pilot tek tablet. Çakışırsa sunucu satırı `invalid` reddeder, sessiz kayıp yok. **Tetik: ilk çalışan.** (PM kararı, sahibine bildirildi.)
+- Numara blokları (`reserve_order_numbers`): tablet bugünkü "en büyük + 1" kuralıyla devam eder. Gerekçe: blok yalnız aynı firmada iki cihaz aynı anda çalışınca gerekir; pilot tek tablet. Çakışırsa sunucu satırı `invalid` reddeder, sessiz kayıp yok. **Tetik: ilk çalışan.** (PM kararı, sahibine bildirildi 2026-11-30.)
 - Görünürlükten çıkan siparişin silinmesi (§2.1 madde 13).
 - Çıkış ve kullanıcı değişimi (K2'de de yok).
 

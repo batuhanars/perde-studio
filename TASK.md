@@ -2572,3 +2572,12 @@ Contract: `contracts/SENKRON_SUNUCU_CONTRACT.md`. **DEVREDİLDİ (2026-11-30).**
 - [x] K4a-1 `sync_txid` + `stamp_row` güncellemesi + indeksler + `sync_pull` + testler 12–15, commit
 - [x] K4a-2 `sync_push` + testler 1–11, commit
 - [x] PM: migration denetimi (dev sapmaları kabul: pull'da sync_txid yok, company_settings update-önce, yük biçimi hatası, ret ayrımı); yerelde 432/432; sahibiyle `db push --remote --agent no --yes` (2026-11-30); SQL Editor: 22 sync_txid, authenticated push/pull çağırır, anon çağıramaz; push
+
+# Faz 2 — Senkron K4b (tablet altyapısı) — 2026-11-30
+
+Contract: `contracts/SENKRON_TABLET_CONTRACT.md`. **DEVREDİLDİ (2026-11-30).** Yalnız `mobile/`, ekran yok, anahtar arkasında. Dev uzak projeye bağlanmaz, push etmez, emülatöre release kurmaz.
+
+- [ ] K4b-1 v26 + `applyRowOps` işaretleri + `applyPulledRows` + `loadOrderIdIndex` + testler 1, 2, 6 (yerel), commit
+- [ ] K4b-2 `src/remote/sync/mapping.ts` + testler 3, 4, commit
+- [ ] K4b-3 `engine.ts` + `syncCache` + `syncStore` + tetikleyiciler + ilk eşitleme + `canRestoreBackup` + testler 5–10, commit
+- [ ] PM: kod denetimi + tsc + jest + anahtar kapalı release 1.0.17 verisi üstüne (v26 gerçek veride); push
