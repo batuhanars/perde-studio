@@ -1,0 +1,214 @@
+import type { AccountStatus } from '../domain/accountAccess';
+import { RemoteFailure } from '../remote/errors';
+
+let mockEnabled = true;
+let mockConfigured = true;
+jest.mock('../remote/config', () => ({
+  get AUTH_ENABLED() {
+    return mockEnabled;
+  },
+  isRemoteConfigured: () => mockConfigured,
+}));
+
+const mockKv = new Map<string, string>();
+const mockKvSet = jest.fn((key: string, value: string) => {
+  mockKv.set(key, value);
+});
+jest.mock('expo-sqlite/kv-store', () => ({
+  __esModule: true,
+  default: {
+    getItemSync: (key: string) => mockKv.get(key) ?? null,
+    setItemSync: (key: string, value: string) => mockKvSet(key, value),
+    removeItemSync: (key: string) => {
+      mockKv.delete(key);
+    },
+  },
+}));
+
+const mockFetchStatus = jest.fn();
+jest.mock('../remote/accountStatus', () => ({ fetchAccountStatus: () => mockFetchStatus() }));
+
+let mockHasSession = true;
+let mockSignedOutHandler: (() => void) | null = null;
+const mockRemoteSignIn = jest.fn();
+const mockSignOutLocal = jest.fn(async () => {});
+const mockOnSignedOut = jest.fn((cb: () => void) => {
+  mockSignedOutHandler = cb;
+  return () => {};
+});
+const mockHasStored = jest.fn(async () => mockHasSession);
+const mockUpdatePassword = jest.fn();
+jest.mock('../remote/auth', () => ({
+  signIn: (...args: unknown[]) => mockRemoteSignIn(...args),
+  signOutLocal: () => mockSignOutLocal(),
+  onSignedOut: (cb: () => void) => mockOnSignedOut(cb),
+  hasStoredSession: () => mockHasStored(),
+  updatePassword: (...args: unknown[]) => mockUpdatePassword(...args),
+}));
+
+import { useAuthStore } from './authStore';
+
+function status(overrides: Partial<AccountStatus> = {}): AccountStatus {
+  return {
+    memberId: 'm1',
+    fullName: 'Ayşe Usta',
+    role: 'owner',
+    active: true,
+    companyId: 'c1',
+    companyName: 'Usta Perde',
+    subscriptionEndsOn: '2099-01-01',
+    serverNow: new Date().toISOString(),
+    ...overrides,
+  };
+}
+
+const INITIAL = useAuthStore.getState();
+
+beforeEach(() => {
+  jest.clearAllMocks();
+  mockKv.clear();
+  mockEnabled = true;
+  mockConfigured = true;
+  mockHasSession = true;
+  mockFetchStatus.mockReset();
+  mockRemoteSignIn.mockReset();
+  useAuthStore.setState({ ...INITIAL, phase: 'checking', status: null, access: null }, true);
+});
+
+describe('authStore.bootstrap', () => {
+  it('oturum yoksa signedOut', async () => {
+    mockHasSession = false;
+    await useAuthStore.getState().bootstrap();
+    expect(useAuthStore.getState().phase).toBe('signedOut');
+    expect(mockFetchStatus).not.toHaveBeenCalled();
+  });
+
+  it('başarılı çağrıda ready, önbelleğe yazar', async () => {
+    mockFetchStatus.mockResolvedValue(status());
+    await useAuthStore.getState().bootstrap();
+    const state = useAuthStore.getState();
+    expect(state.phase).toBe('ready');
+    expect(state.access).toEqual({ kind: 'open' });
+    expect(mockKv.has('perde.auth.status')).toBe(true);
+  });
+
+  it('ağ hatasında önbellekle ready olur, oturum düşmez', async () => {
+    mockFetchStatus.mockResolvedValueOnce(status());
+    await useAuthStore.getState().bootstrap();
+    mockFetchStatus.mockRejectedValueOnce(new RemoteFailure('network'));
+    await useAuthStore.getState().refresh();
+    const state = useAuthStore.getState();
+    expect(state.phase).toBe('ready');
+    expect(state.status?.companyId).toBe('c1');
+    expect(mockSignOutLocal).not.toHaveBeenCalled();
+  });
+
+  it('ağ hatası ve önbellek yoksa signedOut', async () => {
+    mockFetchStatus.mockRejectedValue(new RemoteFailure('network'));
+    await useAuthStore.getState().bootstrap();
+    expect(useAuthStore.getState().phase).toBe('signedOut');
+  });
+
+  it('çevrimdışıyken zaman geçince önbellekle kilitlenir', async () => {
+    const T0 = Date.parse('2026-12-10T12:00:00+03:00');
+    const nowSpy = jest.spyOn(Date, 'now').mockReturnValue(T0);
+    mockFetchStatus.mockResolvedValueOnce(status({ subscriptionEndsOn: '2026-12-10', serverNow: new Date(T0).toISOString() }));
+    await useAuthStore.getState().bootstrap();
+    expect(useAuthStore.getState().access).toEqual({ kind: 'warning', daysLeft: 0 });
+    nowSpy.mockReturnValue(T0 + 2 * 86_400_000);
+    mockFetchStatus.mockRejectedValueOnce(new RemoteFailure('network'));
+    await useAuthStore.getState().refresh();
+    nowSpy.mockRestore();
+    expect(useAuthStore.getState().access).toEqual({ kind: 'locked', reason: 'subscription' });
+  });
+
+  it('SIGNED_OUT olayında signedOut, status önbelleği silinir, boundCompanyId kalır', async () => {
+    mockRemoteSignIn.mockResolvedValue(undefined);
+    mockFetchStatus.mockResolvedValue(status());
+    await useAuthStore.getState().bootstrap();
+    await useAuthStore.getState().signIn('a@b.c', 'x');
+    expect(mockKv.get('perde.auth.boundCompanyId')).toBe('c1');
+    mockSignedOutHandler?.();
+    expect(useAuthStore.getState().phase).toBe('signedOut');
+    expect(mockKv.has('perde.auth.status')).toBe(false);
+    expect(mockKv.get('perde.auth.boundCompanyId')).toBe('c1');
+  });
+
+  it('URL/KEY eksikse configError', async () => {
+    mockConfigured = false;
+    await useAuthStore.getState().bootstrap();
+    expect(useAuthStore.getState().phase).toBe('configError');
+  });
+});
+
+describe('authStore.signIn', () => {
+  it('ilk girişte boundCompanyId yazılır, ready', async () => {
+    mockRemoteSignIn.mockResolvedValue(undefined);
+    mockFetchStatus.mockResolvedValue(status());
+    const result = await useAuthStore.getState().signIn('a@b.c', 'x');
+    expect(result).toEqual({ ok: true });
+    expect(mockKv.get('perde.auth.boundCompanyId')).toBe('c1');
+    expect(useAuthStore.getState().phase).toBe('ready');
+  });
+
+  it('firmasız hesap reddedilir, oturum kapatılır', async () => {
+    mockRemoteSignIn.mockResolvedValue(undefined);
+    mockFetchStatus.mockResolvedValue(null);
+    const result = await useAuthStore.getState().signIn('a@b.c', 'x');
+    expect(result).toEqual({ ok: false, error: 'no_company' });
+    expect(mockSignOutLocal).toHaveBeenCalled();
+    expect(mockKv.has('perde.auth.boundCompanyId')).toBe(false);
+  });
+
+  it('başka firmanın hesabı reddedilir, oturum kapatılır, bağ değişmez', async () => {
+    mockKv.set('perde.auth.boundCompanyId', 'c1');
+    mockRemoteSignIn.mockResolvedValue(undefined);
+    mockFetchStatus.mockResolvedValue(status({ companyId: 'c2' }));
+    const result = await useAuthStore.getState().signIn('a@b.c', 'x');
+    expect(result).toEqual({ ok: false, error: 'other_company' });
+    expect(mockSignOutLocal).toHaveBeenCalled();
+    expect(mockKv.get('perde.auth.boundCompanyId')).toBe('c1');
+    expect(useAuthStore.getState().phase).not.toBe('ready');
+  });
+
+  it('aynı firma tekrar girebilir', async () => {
+    mockKv.set('perde.auth.boundCompanyId', 'c1');
+    mockRemoteSignIn.mockResolvedValue(undefined);
+    mockFetchStatus.mockResolvedValue(status());
+    expect(await useAuthStore.getState().signIn('a@b.c', 'x')).toEqual({ ok: true });
+  });
+
+  it('hata türleri: parola yanlış, ağ yok, bilinmeyen', async () => {
+    mockRemoteSignIn.mockRejectedValueOnce(new RemoteFailure('invalid_credentials'));
+    expect(await useAuthStore.getState().signIn('a@b.c', 'x')).toEqual({ ok: false, error: 'invalid_credentials' });
+    mockRemoteSignIn.mockRejectedValueOnce(new RemoteFailure('network'));
+    expect(await useAuthStore.getState().signIn('a@b.c', 'x')).toEqual({ ok: false, error: 'network' });
+    mockRemoteSignIn.mockRejectedValueOnce(new Error('boom'));
+    expect(await useAuthStore.getState().signIn('a@b.c', 'x')).toEqual({ ok: false, error: 'unknown' });
+  });
+});
+
+describe('authStore.changePassword', () => {
+  it('başarıda null, hatada tür döner', async () => {
+    mockUpdatePassword.mockResolvedValueOnce(undefined);
+    expect(await useAuthStore.getState().changePassword('yeni')).toBeNull();
+    mockUpdatePassword.mockRejectedValueOnce(new RemoteFailure('weak_password'));
+    expect(await useAuthStore.getState().changePassword('1')).toBe('weak_password');
+  });
+});
+
+describe('derleme anahtarı kapalı', () => {
+  it('bootstrap/refresh/signIn uzak modüle ve depoya dokunmaz', async () => {
+    mockEnabled = false;
+    await useAuthStore.getState().bootstrap();
+    await useAuthStore.getState().refresh();
+    await useAuthStore.getState().signIn('a@b.c', 'x');
+    expect(mockOnSignedOut).not.toHaveBeenCalled();
+    expect(mockHasStored).not.toHaveBeenCalled();
+    expect(mockFetchStatus).not.toHaveBeenCalled();
+    expect(mockRemoteSignIn).not.toHaveBeenCalled();
+    expect(mockSignOutLocal).not.toHaveBeenCalled();
+    expect(mockKvSet).not.toHaveBeenCalled();
+    expect(mockKv.size).toBe(0);
+  });
+});
