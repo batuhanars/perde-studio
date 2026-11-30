@@ -2590,3 +2590,12 @@ Contract: `contracts/SENKRON_TABLET_YAPI_CONTRACT.md`. **DEVREDİLDİ (2026-11-3
 - [x] K4b2-2 `rows.ts` / `diff.ts` / `loadAll.ts` / `applyRowOps` / `syncState` + testler 2–4, 6, commit
 - [x] K4b2-3 `mapping.ts` sadeleşmesi + `loadOrderIdIndex` kaldırma + testler 5, 7, commit
 - [x] PM: tsc temiz, jest 2516/2516; pilot yedeği KOPYASINDA v25→v27 provası (2026-11-30): sayımlar, fiyat toplamları ve satır satır fiyatlar eşit, 6 fiyat tablosu ana satır sayısında, order_id boşluk 0, FK/integrity temiz, kopya silindi; emülatörde anahtar kapalı release v26 verisi üstüne: açılış hatasız, katalog fiyatı (650 TL + tarih) ve #20 Sipariş Özeti önce/sonra aynı; push. Not: adb ile kapora alanına değer girilemedi (uygulama tuş takımı), fiyatlı sipariş kıyası gerçek veri provasıyla yapıldı
+
+# Faz 2 — Senkron K4c (gösterge, ilk yükleme, prova) — 2026-11-30
+
+Contract: `contracts/SENKRON_EKRAN_CONTRACT.md`. **DEVREDİLDİ (2026-11-30).** `mobile/` + tek admin SQL dosyası. Anahtar arkasında. Dev uzak projeye bağlanmaz, push etmez, emülatöre release kurmaz.
+
+- [ ] K4c-1 `syncMode`, rail Senkron satırı + `syncRailLine`, `SyncReminderBar`, testler 1–3, commit
+- [ ] K4c-2 Senkron paneli + `rejectionText` + Tamam'da tam çekme + ilk yükleme onayı/ilerleme + çalışan metni, testler 4–8, commit
+- [ ] K4c-3 `supabase/admin/delete_company_data.sql`, commit
+- [ ] PM: uçtan uca prova §8 (1–6, 8, 9; 7 ilk çalışan turuna) emülatörde pilot yedeğiyle, sahibinin deneme firmasına; temizlik; push

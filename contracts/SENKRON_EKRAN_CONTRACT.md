@@ -1,7 +1,7 @@
 # Senkron — Gösterge, İlk Yükleme, Prova (Faz 2, K4c) — Contract
 
 **Tarih:** 2026-11-30 · **PM:** Opus · **Dev:** Sonnet
-**Durum:** TASLAK — sahibi "devret" demeden dev başlamaz.
+**Durum:** DEVREDİLDİ (sahibi onayı 2026-11-30). Sahibi ayrıca onayladı: prova verisi geçici olarak sahibinin deneme firmasında durur, prova sonunda silinir; §8 adım 7 (ret provası) ilk çalışan turuna bırakıldı.
 **Kaynak:** vault `perde-app-faz2-tasarim.md` §2 madde 7, §2.1 madde 8–14, §8.2 (ilk yükleme = senkronun ilk turu, sahibi düğmeyle başlatır). Motor ve store: `contracts/SENKRON_TABLET_CONTRACT.md` (K4b) + `contracts/SENKRON_TABLET_YAPI_CONTRACT.md` (K4b2); kod `src/store/syncStore.ts`, `src/remote/sync/engine.ts`. Çelişkide vault kazanır.
 
 K4'ün son parçası: senkronun ekranları ve ilk yüklemenin uçtan uca provası. Yalnız `mobile/` (bir istisna: §6'daki tek admin SQL dosyası `supabase/admin/` altında, migration değil). Hepsi giriş anahtarının arkasında: **anahtar kapalıyken uygulama bugünküyle bire bir aynı** (rail'de Yedekleme satırı, yedek bandı). Kural 7 (piksel sabit yok) ve 8 (yeni tasarım turu yok): mevcut rail satırı, şerit ve panel desenleri kullanılır, yeni görsel dil uydurulmaz. Dev push etmez, uzak projeye bağlanmaz, emülatöre release kurmaz. Contract dışına çıkma ihtiyacı olursa dur, PM'e dön.
