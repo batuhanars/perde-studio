@@ -2554,4 +2554,13 @@ Contract: `contracts/TABLET_GIRIS_CONTRACT.md`. **DEVREDİLDİ (2026-11-30).** Y
 - [x] K2a paketler + `.env.example` + `src/remote/` (config, şifreli depo, istemci, auth, account_status, hata eşleme) + `accountAccess.ts` (saat tahmini, İstanbul günü, erişim) + `authStore` + testler (§10: 1, 2, 4–8), commit
 - [x] K2b `AuthGate` + Giriş Yap + kilit ekranı (Yeniden Dene) + yönetici uyarı şeridi (rail'li ekranlar) + test 3, commit
 - [x] K2c Ayarlar → Hesap sekmesi (yalnız anahtar açıkken) + Parolayı Değiştir, commit
-- [ ] PM: release APK emülatörde §12 (anahtar kapalı + açık, uzak projede deneme hesabı); push
+- [x] K2d–K2f PM bulguları: başarılı cevapta saat sınırı sıfırlanır; parola alanında Enter gönderir; önbellek varken açılış ağı beklemez + 8 sn zaman sınırı (çevrimdışı açılış 27 sn → 2,4 sn)
+- [x] PM: release APK emülatörde §12 (2026-11-30, Perde_Tablet): anahtar kapalı 1.0.17 üstüne yükseltme + 1–8 geçti (sahibinin hesabıyla); push. **Açık:** §12/9 (kv-store şifreli mi, run-as) yapılamadı — release debuggable değil, debug imzası farklı; K4'te debug test düzeniyle yapılacak
+
+# Faz 2 — Bulut veri şeması K3 — 2026-11-30
+
+Contract: `contracts/BULUT_SEMASI_CONTRACT.md`. **DEVREDİLDİ (2026-11-30).** Yalnız `supabase/`, yeni migration (K1 migration'ı değişmez). Yazma yolu yok (K4). Dev uzak projeye bağlanmaz, push etmez.
+
+- [ ] K3a tablolar + fiyat tabloları + `company_settings` alanları + bileşik fk'ler + `stamp_row` + `purge_tombstone` + testler 7–10, 12–14, commit
+- [ ] K3b RLS + yardımcılar + numara sayacı ve `reserve_order_numbers` + testler 1–6, 11, commit
+- [ ] PM: migration denetimi; sahibiyle `db push --remote --agent no`; SQL Editor'da iki firmalı görünürlük denetimi; push

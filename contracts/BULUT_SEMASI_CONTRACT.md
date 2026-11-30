@@ -1,7 +1,7 @@
 # Bulut Veri Şeması (Faz 2, K3) — Contract
 
 **Tarih:** 2026-11-30 · **PM:** Opus · **Dev:** Sonnet
-**Durum:** TASLAK — sahibi "devret" demeden dev başlamaz.
+**Durum:** DEVREDİLDİ (sahibi onayı 2026-11-30).
 **Kaynak:** vault `perde-app-faz2-tasarim.md` §8 (bulut şeması), §8.1 (v13–v25 farkı), §8.2 (K3 çerçevesi, 2026-11-30), §1.3–§1.5 (yetki, görünürlük, fiyat ayrımı), §2 (senkron), §6.8 (taşınabilirlik). K1: `contracts/KIMLIK_SEMASI_CONTRACT.md`, `supabase/migrations/20261127000000_identity.sql`. Yerel karşılık: SQLite v25 (`mobile/src/persistence/migrations.ts`). Çelişkide vault kazanır.
 
 Tabletteki verinin bulutta duracağı tablolar. Yalnız **`supabase/`** altında çalışılır. **`mobile/` ve landing'e dokunulmaz** (K2 aynı anda `mobile/`de sürüyor). Dev uzak projeye bağlanmaz, push etmez; yerel Supabase (Docker) + `npx supabase@3.4.0`. Contract dışına çıkma ihtiyacı olursa dur, PM'e dön.
