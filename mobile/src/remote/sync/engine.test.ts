@@ -117,8 +117,8 @@ describe('gönderim (test 5)', () => {
     expect(result.rejected).toBe(0);
     expect(allPending(db)).toBe(0);
     expect(db.all('SELECT id FROM customers WHERE sync_changed_at IS NOT NULL')).toEqual([]);
-    // sipariş + order_prices, katman + layer_prices ... bulut satırı sayısı yerel satırdan fazla
-    expect(result.accepted).toBeGreaterThan(TOTAL);
+    // v27: yerel yapı bulutla bire bir; her yerel satır tam bir bulut satırı
+    expect(result.accepted).toBe(TOTAL);
   });
 
   it('accepted ama gönderim sırasında sync_rev artmış satır bekler kalır; öbürleri temizlenir', async () => {
@@ -138,7 +138,7 @@ describe('gönderim (test 5)', () => {
     expect(allPending(db)).toBe(0);
   });
 
-  it('fiyat satırı reddedilen ana satır bekler kalır; rejections\'a girer', async () => {
+  it('fiyat satırı reddedilince yalnız o satır bekler kalır (ana satır temizlenir); rejections\'a girer', async () => {
     const db = freshDb();
     seedFixture(db);
     const server = fakeServer();
@@ -146,10 +146,11 @@ describe('gönderim (test 5)', () => {
     const cache = memoryCache();
     const result = await pushPending(depsFor(db, server, cache));
     expect(result.rejected).toBe(1);
-    expect(db.all<Row>('SELECT id FROM orders WHERE sync_pending = 1')).toEqual([{ id: IDS.order }]);
+    expect(db.all<Row>('SELECT id FROM order_prices WHERE sync_pending = 1')).toEqual([{ id: IDS.order }]);
+    expect(db.all('SELECT id FROM orders WHERE sync_pending = 1')).toEqual([]);
     expect(allPending(db)).toBe(1);
     expect(cache.read().rejections).toEqual([
-      { table: 'orders', id: IDS.order, reason: 'invalid', detail: 'check constraint', at: '2026-11-30T12:00:00.000Z' },
+      { table: 'order_prices', id: IDS.order, reason: 'invalid', detail: 'check constraint', at: '2026-11-30T12:00:00.000Z' },
     ]);
   });
 
@@ -371,7 +372,7 @@ describe('ilk eşitleme (test 7)', () => {
     }
     expect(allPending(target)).toBe(0);
     // içerik: kumaşın fiyatı ve JSON sütunları geldi
-    expect(target.all<Row>('SELECT unit_price, price_updated_at FROM fabrics')).toEqual([{ unit_price: 120.5, price_updated_at: '2026-11-20T08:00:00.000Z' }]);
+    expect(target.all<Row>('SELECT unit_price, price_updated_at FROM fabric_prices')).toEqual([{ unit_price: 120.5, price_updated_at: '2026-11-20T08:00:00.000Z' }]);
     expect(target.all<Row>('SELECT options FROM product_layers WHERE id = ?', [IDS.layerTul])).toEqual([{ options: '{"a":1,"b":[true,null]}' }]);
   });
 

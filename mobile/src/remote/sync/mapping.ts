@@ -1,10 +1,9 @@
 import type { PulledRow, PulledRows } from '../../persistence/applyRowOps';
-import type { OrderIdIndex } from '../../persistence/orderIdIndex';
-import { TABLE_COLUMNS, type TableName, type TableRowMap } from '../../persistence/rows';
+import { TABLE_COLUMNS, TABLES_PARENT_FIRST, type TableName, type TableRowMap } from '../../persistence/rows';
 
 /**
  * Yerel satır <-> bulut satırı eşlemesi (Senkron K4b-2, contract §4). SAF fonksiyonlar: Supabase import etmez,
- * ağa dokunmaz, veritabanı okumaz (`order_id` haritası parametre). Bulut sütunları:
+ * ağa dokunmaz, veritabanı okumaz (`order_id` yerel satırda). Bulut sütunları:
  * `supabase/migrations/20261130000000_cloud_schema.sql`; yük biçimi K4a §3.1, çekme biçimi K4a §4.
  */
 
@@ -44,8 +43,8 @@ export interface CloudEntry {
 }
 
 /**
- * Bir yerel satırın bulut karşılığı: ana satır + varsa fiyat satırı. Çözülemeyen JSON metni ya da bulunamayan
- * sipariş bağı satırı `invalid` yapar: tablet sunucuya göndermeden `rejected` listesine ekler.
+ * Bir yerel satırın bulut karşılığı (v27: tek satır; `entries` dizisi motorla uyum için kaldı). Çözülemeyen JSON metni
+ * satırı `invalid` yapar: tablet sunucuya göndermeden `rejected` listesine ekler.
  */
 export type ToCloudResult = { ok: true; entries: CloudEntry[] } | { ok: false; detail: string };
 
@@ -57,61 +56,17 @@ export interface PulledPayload {
   tables: Partial<Record<CloudTable, CloudRow[]>>;
 }
 
-type OrderScope = 'self' | 'row' | 'index' | 'none';
+/**
+ * Yerel tablolar bulutla bire bir (v27): her yerel tablo aynı adlı bulut tablosuna gider, fiyat bölme / birleştirme
+ * yoktur. Tek ad farkı `shop_settings` -> `company_settings` (aşağıda, ayrı eşleme).
+ */
+const CLOUD_TABLES: readonly Exclude<TableName, 'shop_settings'>[] = TABLES_PARENT_FIRST.filter(
+  (table): table is Exclude<TableName, 'shop_settings'> => table !== 'shop_settings',
+);
 
-interface TableSpec {
-  cloud: CloudTable;
-  /**
-   * `self`: ana satır siparişin kendisi (bulut ana satırında `order_id` yok, fiyat satırında `order_id = id`);
-   * `row`: yerel satırda `order_id` var; `index`: yok, `order_id` haritasından türetilir; `none`: siparişe bağlı değil.
-   */
-  scope: OrderScope;
-  /** `scope = 'index'` ise haritanın hangi tablosu. */
-  index?: keyof OrderIdIndex;
-  price?: { table: CloudTable; columns: readonly string[] };
-  /** Buluta gitmeyen, çekmede yerelde korunan sütunlar (§8.1.7). */
-  localOnly?: readonly string[];
-}
-
-const SPECS: { [T in TableName]: TableSpec | null } = {
-  customers: { cloud: 'customers', scope: 'none' },
-  orders: {
-    cloud: 'orders',
-    scope: 'self',
-    price: {
-      table: 'order_prices',
-      columns: ['discount', 'discount_percent', 'discount_divisor', 'discount_includes_items', 'deposit', 'deposit_method'],
-    },
-  },
-  order_items: { cloud: 'order_items', scope: 'row', price: { table: 'order_item_prices', columns: ['unit_price'] } },
-  order_payments: { cloud: 'order_payments', scope: 'row' },
-  order_contracts: { cloud: 'order_contracts', scope: 'row' },
-  rooms: { cloud: 'rooms', scope: 'row' },
-  windows: { cloud: 'windows', scope: 'index', index: 'windows' },
-  width_segments: { cloud: 'width_segments', scope: 'index', index: 'width_segments' },
-  product_layers: {
-    cloud: 'product_layers',
-    scope: 'index',
-    index: 'product_layers',
-    price: { table: 'layer_prices', columns: ['unit_price'] },
-  },
-  rustik_attachments: { cloud: 'rustik_attachments', scope: 'index', index: 'rustik_attachments' },
-  layer_addons: {
-    cloud: 'layer_addons',
-    scope: 'index',
-    index: 'layer_addons',
-    price: { table: 'addon_prices', columns: ['unit_price'] },
-  },
-  fabrics: {
-    cloud: 'fabrics',
-    scope: 'none',
-    price: { table: 'fabric_prices', columns: ['unit_price', 'price_updated_at'] },
-    localOnly: ['last_used_at'],
-  },
-  pleat_types: { cloud: 'pleat_types', scope: 'none' },
-  product_variants: { cloud: 'product_variants', scope: 'none', price: { table: 'variant_prices', columns: ['unit_price'] } },
-  contract_clauses: { cloud: 'contract_clauses', scope: 'none' },
-  shop_settings: null, // company_settings: ayrı eşleme (aşağıda)
+/** Buluta gitmeyen, çekmede yerelde korunan sütunlar (§8.1.7). */
+const LOCAL_ONLY: Readonly<Record<string, readonly string[] | undefined>> = {
+  fabrics: ['last_used_at'],
 };
 
 /** Yerel `0/1` <-> bulut `boolean`. */
@@ -144,14 +99,9 @@ const SETTINGS_RENAMES: Readonly<Record<string, string>> = {
 
 const SETTINGS_COLUMNS = (TABLE_COLUMNS.shop_settings as readonly string[]).filter((column) => column !== 'id');
 
-/** Bir bulut tablosunun (ana ya da fiyat) yerel karşılığı; reddedilen satırı yerel satıra bağlamak için. */
+/** Bir bulut tablosunun yerel karşılığı (ad aynı; `company_settings` -> `shop_settings`); reddedilen satırı yerel satıra bağlamak için. */
 export function localTableFor(cloud: CloudTable | 'company_settings'): TableName {
-  if (cloud === 'company_settings') return 'shop_settings';
-  for (const table of Object.keys(SPECS) as TableName[]) {
-    const spec = SPECS[table];
-    if (spec !== null && (spec.cloud === cloud || spec.price?.table === cloud)) return table;
-  }
-  throw new Error(`Bilinmeyen bulut tablosu: ${cloud}`);
+  return cloud === 'company_settings' ? 'shop_settings' : cloud;
 }
 
 function settingsCloudName(local: string): string {
@@ -188,31 +138,19 @@ function toCloudSettings(row: Record<string, unknown>): CloudEntry {
 }
 
 /**
- * Bir yerel satırı bulut satır(lar)ına çevirir. `fabrics.last_used_at` gitmez. `firm_id` zaten satırda yok.
- * `order_id` yerelde olmayan tablolar için `orderIds` haritasından türetilir.
+ * Bir yerel satırı bulut satırına çevirir. `fabrics.last_used_at` gitmez; `firm_id` ve `sync_*` zaten satırda yok.
+ * `order_id` yerel satırdadır (v27), türetilmez. Çözülemeyen JSON metni satırı `invalid` yapar.
  */
-export function toCloud<T extends TableName>(table: T, localRow: LocalRow<T>, orderIds: OrderIdIndex): ToCloudResult {
+export function toCloud<T extends TableName>(table: T, localRow: LocalRow<T>): ToCloudResult {
   const row = localRow as unknown as Record<string, unknown>;
   const deleted = row.deleted === 1;
 
   if (table === 'shop_settings') return { ok: true, entries: [toCloudSettings(row)] };
 
-  const spec = SPECS[table] as TableSpec;
-  const id = row.id as string;
-
-  let orderId: string | null = null;
-  if (spec.scope === 'self') orderId = id;
-  else if (spec.scope === 'row') orderId = (row.order_id as string | null) ?? null;
-  else if (spec.scope === 'index') orderId = orderIds[spec.index as keyof OrderIdIndex].get(id) ?? null;
-  if (spec.scope !== 'none' && orderId === null) {
-    return { ok: false, detail: `order_id bulunamadı (${table})` };
-  }
-
-  const priceColumns = spec.price?.columns ?? [];
-  const main: CloudRow = {};
-  const price: CloudRow = {};
+  const localOnly = LOCAL_ONLY[table] ?? [];
+  const cloud: CloudRow = {};
   for (const column of TABLE_COLUMNS[table] as readonly string[]) {
-    if (spec.localOnly?.includes(column)) continue;
+    if (localOnly.includes(column)) continue;
     let value: unknown = row[column] ?? null;
     if (BOOLEAN_COLUMNS.has(column)) value = row[column] === 1;
     else if (JSON_COLUMNS.has(column)) {
@@ -220,19 +158,10 @@ export function toCloud<T extends TableName>(table: T, localRow: LocalRow<T>, or
       if (!parsed.ok) return { ok: false, detail: parsed.detail };
       value = parsed.value;
     }
-    if (priceColumns.includes(column)) price[column] = value;
-    else main[column] = value;
+    cloud[column] = value;
   }
-  main.deleted = deleted;
-  if (spec.scope === 'index') main.order_id = orderId;
-
-  const entries: CloudEntry[] = [{ table: spec.cloud, id, row: main }];
-  if (spec.price !== undefined) {
-    const priceRow: CloudRow = { id, ...price, deleted };
-    if (spec.scope !== 'none') priceRow.order_id = orderId;
-    entries.push({ table: spec.price.table, id, row: priceRow });
-  }
-  return { ok: true, entries };
+  cloud.deleted = deleted;
+  return { ok: true, entries: [{ table: table as CloudTable, id: row.id as string, row: cloud }] };
 }
 
 function fromCloudColumn(column: string, value: unknown): unknown {
@@ -244,32 +173,21 @@ function fromCloudColumn(column: string, value: unknown): unknown {
 }
 
 /**
- * `sync_pull` cevabını yerel satırlara çevirir; fiyat satırlarını ana satıra geri birleştirir. Eksik fiyat
- * satırı `null` fiyat olur (ana ve fiyat satırı hep aynı işlemde yazıldığı için aynı çekmede gelir). Ana satırı
- * olmayan fiyat satırı yok sayılır. `fabrics.last_used_at` `null` gelir; `applyPulledRows` yerel değeri korur.
- * `firm_id` / `company_id` yerele yazılmaz. `company_settings` varsa `shop_settings` satırı olur.
+ * `sync_pull` cevabını yerel satırlara çevirir; her bulut tablosu aynı adlı yerel tabloya (fiyat tabloları dahil)
+ * olduğu gibi gider. `fabrics.last_used_at` `null` gelir; `applyPulledRows` yerel değeri korur. `company_id` yerele
+ * yazılmaz. `company_settings` varsa `shop_settings` satırı olur.
  */
 export function fromCloud(payload: PulledPayload): PulledRows {
   const out: Record<string, PulledRow<TableName>[]> = {};
 
-  for (const table of Object.keys(SPECS) as TableName[]) {
-    const spec = SPECS[table];
-    if (spec === null) continue;
-    const mains = payload.tables[spec.cloud] ?? [];
+  for (const table of CLOUD_TABLES) {
+    const mains = payload.tables[table] ?? [];
     if (mains.length === 0) continue;
-
-    const prices = new Map<string, CloudRow>();
-    if (spec.price !== undefined) {
-      for (const priceRow of payload.tables[spec.price.table] ?? []) prices.set(priceRow.id as string, priceRow);
-    }
-
+    const localOnly = LOCAL_ONLY[table] ?? [];
     out[table] = mains.map((cloudRow) => {
-      const price = spec.price === undefined ? undefined : prices.get(cloudRow.id as string);
       const local: Record<string, unknown> = {};
       for (const column of TABLE_COLUMNS[table] as readonly string[]) {
-        if (spec.localOnly?.includes(column)) local[column] = null;
-        else if (spec.price?.columns.includes(column)) local[column] = fromCloudColumn(column, price?.[column]);
-        else local[column] = fromCloudColumn(column, cloudRow[column]);
+        local[column] = localOnly.includes(column) ? null : fromCloudColumn(column, cloudRow[column]);
       }
       return { row: local as unknown as TableRowMap[TableName], deleted: cloudRow.deleted === true };
     });

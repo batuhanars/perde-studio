@@ -1,26 +1,16 @@
 import { applyPulledRows } from '../../persistence/applyRowOps';
-import { loadOrderIdIndex, emptyOrderIdIndex, type OrderIdIndex } from '../../persistence/orderIdIndex';
 import { migrate } from '../../persistence/migrations';
 import { TABLE_COLUMNS, type TableName, type TableRowMap } from '../../persistence/rows';
 import { openNodeDb } from '../../persistence/testing/nodeDb';
 import { clearPending, FIXTURE, IDS, seedFixture } from '../../persistence/testing/syncFixture';
 import { fromCloud, toCloud, type CloudEntry, type CloudRow, type CloudTable, type PulledPayload } from './mapping';
 
-// Senkron K4b-2: eşleme gidiş-dönüşü (test 3) ve order_id türetme (test 4).
+// Senkron K4b-2 / K4b2-3: eşleme gidiş-dönüşü, 22 tablo (16 ana + 6 fiyat; test 5). Yerel yapı bulutla bire bir (v27).
 
 const TABLES = Object.keys(FIXTURE) as TableName[];
 
-function indexFromFixture(): OrderIdIndex {
-  const db = openNodeDb();
-  migrate(db);
-  seedFixture(db);
-  return loadOrderIdIndex(db);
-}
-
-const INDEX = indexFromFixture();
-
-function entriesOf(table: TableName, row: TableRowMap[TableName], index: OrderIdIndex = INDEX): CloudEntry[] {
-  const result = toCloud(table, row as never, index);
+function entriesOf(table: TableName, row: TableRowMap[TableName]): CloudEntry[] {
+  const result = toCloud(table, row as never);
   if (!result.ok) throw new Error(result.detail);
   return result.entries;
 }
@@ -59,8 +49,8 @@ function expectedAfterTrip(table: TableName, row: TableRowMap[TableName]): unkno
 }
 
 describe('eşleme gidiş-dönüşü: fromCloud(toCloud(x)) == x', () => {
-  it('fixture 16 tablonun hepsini kapsar', () => {
-    expect(TABLES).toHaveLength(16);
+  it('fixture 22 tablonun hepsini kapsar', () => {
+    expect(TABLES).toHaveLength(22);
     for (const table of TABLES) expect(FIXTURE[table].length).toBeGreaterThan(0);
   });
 
@@ -102,12 +92,14 @@ describe('eşleme gidiş-dönüşü: fromCloud(toCloud(x)) == x', () => {
 });
 
 describe('eşleme tablosu (K3 §3 bulut sütunları)', () => {
-  it('orders -> orders (fiyatsız) + order_prices (aynı id, order_id = id)', () => {
-    const [main, price] = entriesOf('orders', FIXTURE.orders[0]);
-    expect(main.table).toBe('orders');
-    expect(Object.keys(main.row).sort()).toEqual(
+  it('orders -> orders (fiyatsız, tek satır); order_prices -> order_prices (aynı id, order_id = id)', () => {
+    const main = entriesOf('orders', FIXTURE.orders[0]);
+    expect(main).toHaveLength(1);
+    expect(main[0].table).toBe('orders');
+    expect(Object.keys(main[0].row).sort()).toEqual(
       ['archived_at', 'customer_id', 'deleted', 'delivery_date', 'id', 'locked_at', 'model_no', 'note', 'number', 'order_date', 'payment_terms', 'status'].sort(),
     );
+    const price = entriesOf('order_prices', FIXTURE.order_prices[0])[0];
     expect(price).toEqual({
       table: 'order_prices',
       id: IDS.order,
@@ -126,12 +118,16 @@ describe('eşleme tablosu (K3 §3 bulut sütunları)', () => {
   });
 
   it('0/1 <-> boolean: katmanda quantity_manual ve included', () => {
-    const [main, price] = entriesOf('product_layers', FIXTURE.product_layers[0]);
+    const [main] = entriesOf('product_layers', FIXTURE.product_layers[0]);
     expect(main.row.quantity_manual).toBe(true);
     expect(main.row.included).toBe(true);
     expect(main.table).toBe('product_layers');
-    expect(price).toMatchObject({ table: 'layer_prices', row: { id: IDS.layerTul, order_id: IDS.order, unit_price: 99.99 } });
+    expect(main.row.order_id).toBe(IDS.order);
     expect(main.row).not.toHaveProperty('unit_price');
+    expect(entriesOf('layer_prices', FIXTURE.layer_prices[0])[0]).toMatchObject({
+      table: 'layer_prices',
+      row: { id: IDS.layerTul, order_id: IDS.order, unit_price: 99.99 },
+    });
     const [fon] = entriesOf('product_layers', FIXTURE.product_layers[1]);
     expect(fon.row.quantity_manual).toBe(false);
     expect(fon.row.included).toBe(false);
@@ -151,36 +147,39 @@ describe('eşleme tablosu (K3 §3 bulut sütunları)', () => {
     expect(JSON.parse(back.options)).toEqual({ a: 1, b: [true, null] });
   });
 
-  it('fabrics -> fabrics (last_used_at gitmez) + fabric_prices (unit_price, price_updated_at)', () => {
-    const [main, price] = entriesOf('fabrics', FIXTURE.fabrics[0]);
+  it('fabrics (last_used_at gitmez) ve fabric_prices (unit_price, price_updated_at) ayrı satırlar', () => {
+    const [main] = entriesOf('fabrics', FIXTURE.fabrics[0]);
     expect(main.row).not.toHaveProperty('last_used_at');
     expect(main.row).not.toHaveProperty('unit_price');
     expect(main.row).not.toHaveProperty('price_updated_at');
-    expect(price).toEqual({
+    expect(entriesOf('fabric_prices', FIXTURE.fabric_prices[0])[0]).toEqual({
       table: 'fabric_prices',
       id: IDS.fabric,
       row: { id: IDS.fabric, unit_price: 120.5, price_updated_at: '2026-11-20T08:00:00.000Z', deleted: false },
     });
   });
 
-  it('product_variants -> variant_prices; order_items -> order_item_prices; layer_addons -> addon_prices', () => {
-    expect(entriesOf('product_variants', FIXTURE.product_variants[0])[1]).toMatchObject({
+  it('variant_prices, order_item_prices ve addon_prices aynı adlı bulut tablosuna gider', () => {
+    expect(entriesOf('variant_prices', FIXTURE.variant_prices[0])[0]).toMatchObject({
       table: 'variant_prices',
       row: { id: IDS.variant, unit_price: 80 },
     });
-    expect(entriesOf('order_items', FIXTURE.order_items[0])[1]).toMatchObject({
+    expect(entriesOf('order_item_prices', FIXTURE.order_item_prices[0])[0]).toMatchObject({
       table: 'order_item_prices',
       row: { id: IDS.item, order_id: IDS.order, unit_price: 15.25 },
     });
-    expect(entriesOf('layer_addons', FIXTURE.layer_addons[0])[1]).toMatchObject({
+    expect(entriesOf('addon_prices', FIXTURE.addon_prices[0])[0]).toMatchObject({
       table: 'addon_prices',
       row: { id: IDS.addon, order_id: IDS.order, unit_price: 5.5 },
     });
   });
 
-  it('fiyatı olmayan tablolar tek satır', () => {
-    for (const table of ['customers', 'order_payments', 'order_contracts', 'rooms', 'windows', 'width_segments', 'rustik_attachments', 'pleat_types', 'contract_clauses'] as const) {
-      expect(entriesOf(table, FIXTURE[table][0])).toHaveLength(1);
+  it('her yerel tablo (shop_settings hariç) tek bulut satırı, aynı ad, aynı id', () => {
+    for (const table of TABLES.filter((name) => name !== 'shop_settings')) {
+      const entries = entriesOf(table, FIXTURE[table][0]);
+      expect(entries).toHaveLength(1);
+      expect(entries[0].table).toBe(table);
+      expect(entries[0].id).toBe(FIXTURE[table][0].id);
     }
   });
 
@@ -242,70 +241,52 @@ describe('bozuk veri: satır invalid sayılır, gönderilmez', () => {
       ['order_contracts', 'seller_signature'],
     ] as const) {
       const row = { ...(FIXTURE[table][0] as object), [column]: '{bozuk' };
-      const result = toCloud(table, row as never, INDEX);
+      const result = toCloud(table, row as never);
       expect(result.ok).toBe(false);
       if (!result.ok) expect(result.detail).toContain(column);
     }
   });
 
   it('boş JSON metni canlı satırda invalid; silinmişte kabul', () => {
-    const live = toCloud('order_contracts', { ...FIXTURE.order_contracts[0], snapshot: '' }, INDEX);
+    const live = toCloud('order_contracts', { ...FIXTURE.order_contracts[0], snapshot: '' });
     expect(live.ok).toBe(false);
-    const gone = toCloud('order_contracts', { ...FIXTURE.order_contracts[0], snapshot: '', deleted: 1 }, INDEX);
+    const gone = toCloud('order_contracts', { ...FIXTURE.order_contracts[0], snapshot: '', deleted: 1 });
     expect(gone.ok).toBe(true);
   });
 });
 
-describe('order_id türetme', () => {
-  it('pencere, parça, katman, aksesuar ve rustik ataması doğru siparişe bağlanır', () => {
-    const cases: [TableName, TableRowMap[TableName]][] = [
-      ['windows', FIXTURE.windows[0]],
-      ['width_segments', FIXTURE.width_segments[0]],
-      ['product_layers', FIXTURE.product_layers[0]],
-      ['layer_addons', FIXTURE.layer_addons[0]],
-      ['rustik_attachments', FIXTURE.rustik_attachments[0]],
-    ];
-    for (const [table, row] of cases) {
-      const entries = entriesOf(table, row);
-      for (const entry of entries) expect(entry.row.order_id).toBe(IDS.order);
+describe('order_id yerel satırdan gelir (v27: harita ve türetme yok)', () => {
+  it('sipariş altı bütün tablolar order_id\'yi satırdaki değerle gönderir', () => {
+    const scoped = ['rooms', 'windows', 'width_segments', 'product_layers', 'layer_addons', 'rustik_attachments', 'order_items', 'order_payments', 'order_contracts', 'order_prices', 'layer_prices', 'addon_prices', 'order_item_prices'] as const;
+    for (const table of scoped) {
+      expect(entriesOf(table, FIXTURE[table][0])[0].row.order_id).toBe(IDS.order);
     }
   });
 
-  it('ikinci sipariş: harita neyi gösteriyorsa o', () => {
-    const other = emptyOrderIdIndex();
-    other.windows.set(IDS.window, IDS.order2);
-    expect(entriesOf('windows', FIXTURE.windows[0], other)[0].row.order_id).toBe(IDS.order2);
+  it('ikinci sipariş: satırdaki order_id ne ise o gider', () => {
+    expect(entriesOf('windows', { ...FIXTURE.windows[0], order_id: IDS.order2 })[0].row.order_id).toBe(IDS.order2);
   });
 
-  it('yerelde order_id olan tablolar satırdakini kullanır', () => {
-    for (const table of ['rooms', 'order_items', 'order_payments', 'order_contracts'] as const) {
-      expect(entriesOf(table, FIXTURE[table][0], emptyOrderIdIndex())[0].row.order_id).toBe(IDS.order);
-    }
-  });
-
-  it('haritada olmayan satır invalid (sunucuya gitmez)', () => {
-    const result = toCloud('windows', FIXTURE.windows[0], emptyOrderIdIndex());
-    expect(result).toEqual({ ok: false, detail: 'order_id bulunamadı (windows)' });
-    expect(toCloud('product_layers', FIXTURE.product_layers[0], emptyOrderIdIndex()).ok).toBe(false);
-  });
-
-  it('cloud tablolarına gitmeyen siparişsiz tablolar order_id taşımaz', () => {
-    for (const table of ['customers', 'fabrics', 'pleat_types', 'product_variants', 'contract_clauses'] as const) {
-      for (const entry of entriesOf(table, FIXTURE[table][0], emptyOrderIdIndex())) expect(entry.row).not.toHaveProperty('order_id');
+  it('siparişsiz tablolar order_id taşımaz', () => {
+    for (const table of ['customers', 'fabrics', 'fabric_prices', 'pleat_types', 'product_variants', 'variant_prices', 'contract_clauses', 'orders'] as const) {
+      for (const entry of entriesOf(table, FIXTURE[table][0])) expect(entry.row).not.toHaveProperty('order_id');
     }
   });
 });
 
-describe('çekme: fiyat birleştirme ve yerele uygulama', () => {
-  it('fiyat satırı eksikse fiyat null olur, ana satır yine gelir', () => {
-    const entries = entriesOf('product_layers', FIXTURE.product_layers[0]).filter((entry) => entry.table === 'product_layers');
-    const row = fromCloud(asPulled(entries, false)).product_layers?.[0].row as { unit_price: number | null };
-    expect(row.unit_price).toBeNull();
+describe('çekme: tablo tablo yerele uygulama', () => {
+  it('fiyat satırı kendi yerel tablosuna gider (ana satırla birleştirilmez)', () => {
+    const entries = entriesOf('layer_prices', FIXTURE.layer_prices[0]);
+    const pulled = fromCloud(asPulled(entries, false));
+    expect(Object.keys(pulled)).toEqual(['layer_prices']);
+    expect(pulled.layer_prices?.[0].row).toStrictEqual(FIXTURE.layer_prices[0]);
   });
 
-  it('ana satırı olmayan fiyat satırı yok sayılır', () => {
-    const entries = entriesOf('product_layers', FIXTURE.product_layers[0]).filter((entry) => entry.table === 'layer_prices');
-    expect(fromCloud(asPulled(entries, false)).product_layers).toBeUndefined();
+  it('fiyat satırının boş fiyatı null kalır (0 olmaz)', () => {
+    const [entry] = entriesOf('layer_prices', FIXTURE.layer_prices[1]);
+    expect(entry.row.unit_price).toBeNull();
+    const row = fromCloud(asPulled([entry], false)).layer_prices?.[0].row as { unit_price: number | null };
+    expect(row.unit_price).toBeNull();
   });
 
   it('boş tablolar ve company_settings: null ise shop_settings satırı yok', () => {
@@ -320,10 +301,8 @@ describe('çekme: fiyat birleştirme ve yerele uygulama', () => {
     migrate(target);
 
     const entries: CloudEntry[] = [];
-    const orderIds = loadOrderIdIndex(source);
-    const order: TableName[] = ['customers', 'fabrics', 'pleat_types', 'product_variants', 'contract_clauses', 'shop_settings', 'orders', 'rooms', 'windows', 'width_segments', 'product_layers', 'rustik_attachments', 'layer_addons', 'order_items', 'order_payments', 'order_contracts'];
-    for (const table of order) {
-      for (const row of FIXTURE[table]) entries.push(...entriesOf(table, row, orderIds));
+    for (const table of TABLES) {
+      for (const row of FIXTURE[table]) entries.push(...entriesOf(table, row));
     }
     const pulled = fromCloud(asPulled(entries, true));
     const changed = applyPulledRows(target, pulled, '2026-11-30T12:00:00.000Z');

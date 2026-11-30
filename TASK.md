@@ -2588,5 +2588,5 @@ Contract: `contracts/SENKRON_TABLET_YAPI_CONTRACT.md`. **DEVREDİLDİ (2026-11-3
 
 - [x] K4b2-1 yerel v27 migration (6 fiyat tablosu + order_id + taşıma) + `migrationV27.test.ts`, commit
 - [x] K4b2-2 `rows.ts` / `diff.ts` / `loadAll.ts` / `applyRowOps` / `syncState` + testler 2–4, 6, commit
-- [ ] K4b2-3 `mapping.ts` sadeleşmesi + `loadOrderIdIndex` kaldırma + testler 5, 7, commit
+- [x] K4b2-3 `mapping.ts` sadeleşmesi + `loadOrderIdIndex` kaldırma + testler 5, 7, commit
 - [ ] PM: tsc + jest; pilot yedeği kopyasında v26+v27 provası (sayım, TL toplamı, FK); emülatörde anahtar kapalı release, Sipariş Özeti önce/sonra aynı; push

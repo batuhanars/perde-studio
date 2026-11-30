@@ -6,7 +6,6 @@ import {
   markLiveRowsPending,
 } from '../../persistence/applyRowOps';
 import type { Db } from '../../persistence/db';
-import { loadOrderIdIndex } from '../../persistence/orderIdIndex';
 import type { TableName } from '../../persistence/rows';
 import { hasLiveData, selectPendingRows } from '../../persistence/syncState';
 import { toRemoteFailure } from '../errors';
@@ -29,7 +28,7 @@ import {
 export type RejectReason = 'permission' | 'not_visible' | 'not_assignee' | 'invalid';
 
 export interface SyncRejection {
-  /** Yerel tablo (bulut fiyat tablosu reddedildiyse ana satırın tablosu). `company_settings` -> `shop_settings`. */
+  /** Yerel tablo (v27: bulutla aynı ad; fiyat tablosu reddedilirse o fiyat tablosu). `company_settings` -> `shop_settings`. */
   table: TableName;
   id: string;
   reason: RejectReason;
@@ -149,11 +148,10 @@ export async function pushPending(deps: EngineDeps): Promise<PushResult> {
   const result: PushResult = { accepted: 0, rejected: 0, chunks: 0 };
   if (pending.length === 0) return result;
 
-  const orderIds = loadOrderIdIndex(db);
   const groups = new Map<string | null, Group>();
   for (const item of pending) {
     const row = item.row as { id: string };
-    const mapped = toCloud(item.table, item.row as never, orderIds);
+    const mapped = toCloud(item.table, item.row as never);
     if (!mapped.ok) {
       addRejection(rejections, { table: item.table, id: row.id, reason: 'invalid', detail: mapped.detail, at: now() });
       result.rejected += 1;
