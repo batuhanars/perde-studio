@@ -43,15 +43,15 @@ function v19Db(): Db {
 
 describe('migration v20 (Teslim Revize AG)', () => {
   it('sürüm 20; bölen NULL, mevcut tür m2, yüzde ve tutar aynen', () => {
-    expect(CURRENT_SCHEMA_VERSION).toBe(26);
+    expect(CURRENT_SCHEMA_VERSION).toBe(27);
     const db = v19Db();
     migrate(db);
-    expect(readUserVersion(db)).toBe(26);
-    expect(db.all<Row>('SELECT id, discount, discount_percent, discount_divisor FROM orders ORDER BY id')).toEqual([
+    expect(readUserVersion(db)).toBe(27);
+    expect(db.all<Row>('SELECT id, discount, discount_percent, discount_divisor FROM order_prices ORDER BY id')).toEqual([
       { id: 'o1', discount: null, discount_percent: 10, discount_divisor: null },
       { id: 'o2', discount: 250, discount_percent: null, discount_divisor: null },
     ]);
-    expect(db.all<Row>('SELECT id, unit, unit_price FROM product_variants')).toEqual([{ id: 'v1', unit: 'm2', unit_price: null }]);
+    expect(db.all<Row>('SELECT v.id, v.unit, vp.unit_price FROM product_variants v LEFT JOIN variant_prices vp ON vp.id = v.id')).toEqual([{ id: 'v1', unit: 'm2', unit_price: null }]);
     const state = loadAll(db);
     expect(state.orders.map((order) => order.discountDivisor)).toEqual([null, null]);
     expect(state.productVariants[0]).toMatchObject({ unit: 'm2', unitPrice: null, optionKey: null }) // v23: jaluzi tür fiyatı boşaltılır;
@@ -73,16 +73,16 @@ describe('migration v20 (Teslim Revize AG)', () => {
     migrate(db);
     const first = JSON.stringify(db.all('SELECT * FROM layer_addons ORDER BY id'));
     migrate(db);
-    expect(readUserVersion(db)).toBe(26);
+    expect(readUserVersion(db)).toBe(27);
     expect(JSON.stringify(db.all('SELECT * FROM layer_addons ORDER BY id'))).toBe(first);
   });
 
   it('CHECK: bölen > 1, tür birimi mt / m2 / adet', () => {
     const db = v19Db();
     migrate(db);
-    expect(() => db.run("UPDATE orders SET discount_divisor = 1.2 WHERE id = 'o1'", [])).not.toThrow();
-    expect(() => db.run("UPDATE orders SET discount_divisor = 1 WHERE id = 'o1'", [])).toThrow();
-    expect(() => db.run("UPDATE orders SET discount_divisor = 0.5 WHERE id = 'o1'", [])).toThrow();
+    expect(() => db.run("UPDATE order_prices SET discount_divisor = 1.2 WHERE id = 'o1'", [])).not.toThrow();
+    expect(() => db.run("UPDATE order_prices SET discount_divisor = 1 WHERE id = 'o1'", [])).toThrow();
+    expect(() => db.run("UPDATE order_prices SET discount_divisor = 0.5 WHERE id = 'o1'", [])).toThrow();
     for (const unit of ['mt', 'm2', 'adet']) expect(() => db.run('UPDATE product_variants SET unit = ?', [unit])).not.toThrow();
     expect(() => db.run("UPDATE product_variants SET unit = 'kg'", [])).toThrow();
   });

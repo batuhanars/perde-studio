@@ -1,6 +1,7 @@
 import type { Db, SqlValue } from './db';
 import { MIGRATIONS, migrate, readUserVersion } from './migrations';
 import { openNodeDb } from './testing/nodeDb';
+import { ORDERS_WITH_PRICES, LAYERS_WITH_PRICES, ITEMS_WITH_PRICES } from './testing/priceViews';
 
 const NOW = '2026-10-12T10:00:00.000Z';
 
@@ -51,9 +52,9 @@ describe.each([1, 2, 3] as const)('migration v4: v%i -> v4', (from) => {
     const db = seededDb(from);
     migrate(db);
 
-    expect(readUserVersion(db)).toBe(26);
+    expect(readUserVersion(db)).toBe(27);
 
-    const order = db.all<Record<string, SqlValue>>('SELECT * FROM orders')[0];
+    const order = db.all<Record<string, SqlValue>>(ORDERS_WITH_PRICES)[0];
     expect(order.id).toBe('o1');
     expect(order.delivery_date).toBe('2026-11-01');
     expect(order.note).toBe('sipariş notu');
@@ -62,7 +63,7 @@ describe.each([1, 2, 3] as const)('migration v4: v%i -> v4', (from) => {
 
     expect(db.all('SELECT id FROM rooms')).toHaveLength(1);
     expect(db.all('SELECT id FROM windows')).toHaveLength(1);
-    const layer = db.all<Record<string, SqlValue>>('SELECT * FROM product_layers')[0];
+    const layer = db.all<Record<string, SqlValue>>(LAYERS_WITH_PRICES)[0];
     expect(layer.id).toBe('pt');
     if (from === 3) {
       expect(layer.quantity).toBe(9.71);
@@ -71,7 +72,7 @@ describe.each([1, 2, 3] as const)('migration v4: v%i -> v4', (from) => {
       expect(layer.quantity).toBeNull();
       expect(layer.unit_price).toBeNull();
     }
-    expect(db.all('SELECT * FROM order_items')).toEqual([]);
+    expect(db.all(ITEMS_WITH_PRICES)).toEqual([]);
   });
 });
 
@@ -94,7 +95,7 @@ describe('migration v4: order_items kısıtları', () => {
   it('miktar ve birim fiyat NULL olabilir (kural 1)', () => {
     const db = freshDb();
     insert(db, 'order_items', item());
-    const row = db.all<Record<string, SqlValue>>('SELECT * FROM order_items')[0];
+    const row = db.all<Record<string, SqlValue>>(ITEMS_WITH_PRICES)[0];
     expect(row.quantity).toBeNull();
     expect(row.unit_price).toBeNull();
     expect(row.deleted).toBe(0);

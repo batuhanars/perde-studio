@@ -70,6 +70,13 @@ function layers(db: Db): LayerRow[] {
   return db.all<LayerRow>('SELECT * FROM product_layers ORDER BY sort_index');
 }
 
+/** v27'den sonra: fiyat `layer_prices`ta; eski testlerin `unit_price` beklentisi birleştirilerek korunur. */
+function layersAfter(db: Db): LayerRow[] {
+  return db.all<LayerRow>(
+    'SELECT p.*, lp.unit_price AS unit_price FROM product_layers p LEFT JOIN layer_prices lp ON lp.id = p.id ORDER BY p.sort_index',
+  );
+}
+
 describe.each([1, 2] as const)('migration v3: v%i -> v3', (from) => {
   it('sürüm 3 olur; eski katmanlar bütün kolonlarıyla korunur, yeni kolonlar NULL/0', () => {
     const db = seededOldDb(from);
@@ -78,9 +85,9 @@ describe.each([1, 2] as const)('migration v3: v%i -> v3', (from) => {
 
     migrate(db);
 
-    expect(readUserVersion(db)).toBe(26);
+    expect(readUserVersion(db)).toBe(27);
     // v11: canlı fonun rustiği ayrı bir satıra dönüşür (sona eklenir); eski üç satır aynı kalır.
-    const afterAll = layers(db);
+    const afterAll = layersAfter(db);
     expect(afterAll).toHaveLength(4);
     expect(afterAll[3]).toMatchObject({ type: 'rustik', window_id: 'w1', sort_index: 3 });
     const after = afterAll.slice(0, 3);
@@ -121,16 +128,17 @@ describe.each([1, 2] as const)('migration v3: v%i -> v3', (from) => {
     migrate(db);
 
     expect(() =>
-      insert(db, 'product_layers', { id: 'pg', window_id: 'w1', sort_index: 3, type: 'guneslik', updated_at: NOW }),
+      insert(db, 'product_layers', { id: 'pg', window_id: 'w1', order_id: 'o1', sort_index: 3, type: 'guneslik', updated_at: NOW }),
     ).not.toThrow();
     expect(() =>
-      insert(db, 'product_layers', { id: 'px', window_id: 'w1', sort_index: 4, type: 'kornis', updated_at: NOW }),
+      insert(db, 'product_layers', { id: 'px', window_id: 'w1', order_id: 'o1', sort_index: 4, type: 'kornis', updated_at: NOW }),
     ).toThrow();
     // eski kurallar duruyor: güneşlikte side ve segment_id dolu olamaz
     expect(() =>
       insert(db, 'product_layers', {
         id: 'py',
         window_id: 'w1',
+        order_id: 'o1',
         sort_index: 5,
         type: 'guneslik',
         side: 'left',
@@ -141,6 +149,7 @@ describe.each([1, 2] as const)('migration v3: v%i -> v3', (from) => {
       insert(db, 'product_layers', {
         id: 'pz',
         window_id: 'w1',
+        order_id: 'o1',
         sort_index: 6,
         type: 'guneslik',
         segment_id: 's1',
@@ -156,10 +165,11 @@ describe.each([1, 2] as const)('migration v3: v%i -> v3', (from) => {
     insert(db, 'pleat_types', { id: 'pl1', sort_index: 0, name: "3'lü", ratio: 3, updated_at: NOW });
 
     db.run(
-      "UPDATE product_layers SET fabric_id = 'f1', pleat_type_id = 'pl1', quantity = 9.71, quantity_manual = 1, unit_price = 670 WHERE id = 'pt'",
+      "UPDATE product_layers SET fabric_id = 'f1', pleat_type_id = 'pl1', quantity = 9.71, quantity_manual = 1 WHERE id = 'pt'",
       [],
     );
-    expect(layers(db)[0]).toMatchObject({
+    db.run("UPDATE layer_prices SET unit_price = 670 WHERE id = 'pt'", []);
+    expect(layersAfter(db)[0]).toMatchObject({
       fabric_id: 'f1',
       pleat_type_id: 'pl1',
       quantity: 9.71,
@@ -188,7 +198,8 @@ describe('migration v3: yeni tabloların kısıtları', () => {
     expect(() =>
       insert(db, 'fabrics', { id: 'f2', brand: 'Taç', model: 'Gold', unit: 'kg', created_at: NOW, updated_at: NOW }),
     ).toThrow();
-    expect(db.all<{ unit_price: number | null }>("SELECT unit_price FROM fabrics WHERE id = 'f1'")[0].unit_price).toBeNull();
+    insert(db, 'fabric_prices', { id: 'f1', updated_at: NOW });
+    expect(db.all<{ unit_price: number | null }>("SELECT unit_price FROM fabric_prices WHERE id = 'f1'")[0].unit_price).toBeNull();
   });
 
   it('pile katsayısı > 0 olmalı', () => {

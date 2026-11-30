@@ -58,12 +58,12 @@ function stateWith(o: Order): PersistedState {
 
 describe('migration v24 (Teslim Revize AR)', () => {
   it('v23 veritabanı korunur, tablo boş açılır; eski siparişin ödemesi yok', () => {
-    expect(CURRENT_SCHEMA_VERSION).toBe(26);
+    expect(CURRENT_SCHEMA_VERSION).toBe(27);
     const db = openNodeDb();
     fillV23(db);
     migrate(db);
-    expect(readUserVersion(db)).toBe(26);
-    expect(db.all<Row>('SELECT id, deposit FROM orders')).toEqual([{ id: 'o1', deposit: 12000 }]);
+    expect(readUserVersion(db)).toBe(27);
+    expect(db.all<Row>('SELECT id, deposit FROM order_prices')).toEqual([{ id: 'o1', deposit: 12000 }]);
     expect(db.all('SELECT * FROM order_payments')).toEqual([]);
     expect(db.all<Row>("SELECT name FROM sqlite_master WHERE type = 'index' AND name = 'idx_order_payments_order'")).toHaveLength(1);
     const loaded = loadAll(db).orders[0];
@@ -140,7 +140,7 @@ describe('migration v24 (Teslim Revize AR)', () => {
       const candidate = openNodeDb(file);
       fillV23(candidate);
       expect(inspectBackup(candidate)).toMatchObject({ ok: true, customerCount: 1, orderCount: 1 });
-      expect(readUserVersion(candidate)).toBe(26);
+      expect(readUserVersion(candidate)).toBe(27);
       candidate.close();
 
       const live = openNodeDb();

@@ -50,11 +50,11 @@ function v22Db(): Db {
 
 describe('migration v23 (Teslim Revize AN)', () => {
   it('sürüm 23; eski kalemler (kaynak, durum, sıra) korunur, indeks yerinde', () => {
-    expect(CURRENT_SCHEMA_VERSION).toBe(26);
+    expect(CURRENT_SCHEMA_VERSION).toBe(27);
     const db = v22Db();
     migrate(db);
-    expect(readUserVersion(db)).toBe(26);
-    expect(db.all<Row>('SELECT id, source, supply_status, sort_index, unit_price FROM layer_addons ORDER BY sort_index')).toEqual([
+    expect(readUserVersion(db)).toBe(27);
+    expect(db.all<Row>('SELECT a.id, a.source, a.supply_status, a.sort_index, ap.unit_price FROM layer_addons a LEFT JOIN addon_prices ap ON ap.id = a.id ORDER BY a.sort_index')).toEqual([
       { id: 'ad1', source: 'drive', supply_status: 'ordered', sort_index: 0, unit_price: 1200 },
       { id: 'ad2', source: 'option', supply_status: 'not_ordered', sort_index: 1, unit_price: null },
       { id: 'ad3', source: 'manual', supply_status: 'not_ordered', sort_index: 2, unit_price: 80 },
@@ -66,16 +66,17 @@ describe('migration v23 (Teslim Revize AN)', () => {
   it('variant kaynaklı kalem yazılıp okunur; bilinmeyen kaynak hâlâ reddedilir', () => {
     const db = v22Db();
     migrate(db);
-    insert(db, 'layer_addons', { id: 'ad4', layer_id: 'l1', sort_index: 3, name: 'Ahşap 25 mm', unit: 'm2', quantity: 1.2, unit_price: 500, source: 'variant', updated_at: NOW });
+    insert(db, 'layer_addons', { id: 'ad4', layer_id: 'l1', order_id: 'o1', sort_index: 3, name: 'Ahşap 25 mm', unit: 'm2', quantity: 1.2, source: 'variant', updated_at: NOW });
+    insert(db, 'addon_prices', { id: 'ad4', order_id: 'o1', unit_price: 500, updated_at: NOW });
     expect(loadAll(db).orders[0].rooms[0].windows[0].productLayers[0].addons.map((addon) => addon.source)).toEqual(['drive', 'option', 'manual', 'variant']);
-    expect(() => insert(db, 'layer_addons', { id: 'ad5', layer_id: 'l1', sort_index: 4, name: 'X', unit: 'm2', source: 'baska', updated_at: NOW })).toThrow();
+    expect(() => insert(db, 'layer_addons', { id: 'ad5', layer_id: 'l1', order_id: 'o1', sort_index: 4, name: 'X', unit: 'm2', source: 'baska', updated_at: NOW })).toThrow();
   });
 
   it('jaluzi tür fiyatı NULL, ad/birim aynı; option_key NULL; katmandaki fiyat ve variant_id dokunulmaz', () => {
     const db = v22Db();
     insert(db, 'product_variants', { id: 'v2', product_type: 'stor', sort_index: 1, name: 'Başka', unit: 'm2', unit_price: 300, updated_at: NOW });
     migrate(db);
-    expect(db.all<Row>('SELECT id, name, unit, unit_price, option_key FROM product_variants ORDER BY id')).toEqual([
+    expect(db.all<Row>('SELECT v.id, v.name, v.unit, vp.unit_price, v.option_key FROM product_variants v LEFT JOIN variant_prices vp ON vp.id = v.id ORDER BY v.id')).toEqual([
       { id: 'v1', name: 'Ahşap 25 mm', unit: 'mt', unit_price: null, option_key: null },
       { id: 'v2', name: 'Başka', unit: 'm2', unit_price: 300, option_key: null },
     ]);
@@ -88,7 +89,8 @@ describe('migration v23 (Teslim Revize AN)', () => {
   it('option_key gidiş-dönüş; ikinci migrate no-op', () => {
     const db = v22Db();
     migrate(db);
-    insert(db, 'product_variants', { id: 'p1', product_type: 'plise', sort_index: 1, name: 'Slim', unit: 'adet', unit_price: 400, option_key: 'slim', updated_at: NOW });
+    insert(db, 'product_variants', { id: 'p1', product_type: 'plise', sort_index: 1, name: 'Slim', unit: 'adet', option_key: 'slim', updated_at: NOW });
+    insert(db, 'variant_prices', { id: 'p1', unit_price: 400, updated_at: NOW });
     expect(loadAll(db).productVariants.find((variant) => variant.id === 'p1')).toMatchObject({ productType: 'plise', optionKey: 'slim', unit: 'adet', unitPrice: 400 });
     const snapshot = () => JSON.stringify([db.all('SELECT * FROM product_variants'), db.all('SELECT * FROM layer_addons')]);
     const first = snapshot();
@@ -134,7 +136,7 @@ describe('migration v23 (Teslim Revize AN)', () => {
       const candidate = openNodeDb(file);
       fillV22(candidate);
       expect(inspectBackup(candidate)).toMatchObject({ ok: true, customerCount: 1, orderCount: 1 });
-      expect(readUserVersion(candidate)).toBe(26);
+      expect(readUserVersion(candidate)).toBe(27);
       candidate.close();
 
       const live = openNodeDb();

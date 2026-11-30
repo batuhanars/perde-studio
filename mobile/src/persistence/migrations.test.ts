@@ -37,6 +37,7 @@ function seedWindow(db: Db): void {
   insert(db, 'windows', {
     id: 'w1',
     room_id: 'r1',
+    order_id: 'o1',
     sort_index: 0,
     canvas_x: 0,
     canvas_y: 0,
@@ -45,6 +46,7 @@ function seedWindow(db: Db): void {
   insert(db, 'width_segments', {
     id: 's1',
     window_id: 'w1',
+    order_id: 'o1',
     sort_index: 0,
     kind: 'glass',
     updated_at: NOW,
@@ -55,6 +57,7 @@ function layer(overrides: Record<string, SqlValue>): Record<string, SqlValue> {
   return {
     id: 'p1',
     window_id: 'w1',
+    order_id: 'o1',
     sort_index: 0,
     type: 'tul',
     updated_at: NOW,
@@ -76,16 +79,21 @@ describe('migrate', () => {
     migrate(db);
 
     expect(userVersion(db)).toBe(MIGRATIONS.length);
-    expect(userVersion(db)).toBe(26);
+    expect(userVersion(db)).toBe(27);
     expect(tableNames(db)).toEqual([
       'app_meta',
       'contract_clauses',
       'customers',
+      'fabric_prices',
       'fabrics',
       'layer_addons',
+      'addon_prices',
+      'layer_prices',
       'order_contracts',
+      'order_item_prices',
       'order_items',
       'order_payments',
+      'order_prices',
       'orders',
       'pleat_types',
       'product_layers',
@@ -93,9 +101,10 @@ describe('migrate', () => {
       'rooms',
       'rustik_attachments',
       'shop_settings',
+      'variant_prices',
       'width_segments',
       'windows',
-    ]);
+    ].sort());
   });
 
   it('ikinci çağrı no-op: sürüm aynı, şema yeniden kurulmaz, veri yerinde', () => {
@@ -104,7 +113,7 @@ describe('migrate', () => {
 
     expect(() => migrate(db)).not.toThrow();
 
-    expect(userVersion(db)).toBe(26);
+    expect(userVersion(db)).toBe(27);
     expect(db.all('SELECT id FROM customers')).toHaveLength(1);
   });
 
@@ -167,6 +176,7 @@ describe('şema CHECK kısıtları', () => {
       insert(db, 'width_segments', {
         id: 's2',
         window_id: 'w1',
+        order_id: 'o1',
         sort_index: 1,
         kind: 'door',
         updated_at: NOW,
@@ -182,6 +192,7 @@ describe('yabancı anahtar', () => {
       insert(db, 'windows', {
         id: 'w1',
         room_id: 'yok',
+        order_id: 'o1',
         sort_index: 0,
         canvas_x: 0,
         canvas_y: 0,

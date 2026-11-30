@@ -1,6 +1,7 @@
 import type { Db, SqlValue } from './db';
 import { MIGRATIONS, migrate, readUserVersion } from './migrations';
 import { openNodeDb } from './testing/nodeDb';
+import { ORDERS_WITH_PRICES, LAYERS_WITH_PRICES } from './testing/priceViews';
 
 const NOW = '2026-10-13T10:00:00.000Z';
 
@@ -58,9 +59,9 @@ describe.each([1, 2, 3, 4, 5] as const)('migration v6: v%i -> v6', (from) => {
     const db = seededDb(from);
     migrate(db);
 
-    expect(readUserVersion(db)).toBe(26);
+    expect(readUserVersion(db)).toBe(27);
 
-    const order = db.all<Record<string, SqlValue>>('SELECT * FROM orders')[0];
+    const order = db.all<Record<string, SqlValue>>(ORDERS_WITH_PRICES)[0];
     expect(order.id).toBe('o1');
     expect(order.discount).toBe(from >= 4 ? 22348 : null);
     expect(order.deposit).toBe(from >= 4 ? 73500 : null);
@@ -70,7 +71,7 @@ describe.each([1, 2, 3, 4, 5] as const)('migration v6: v%i -> v6', (from) => {
     expect(segment.width).toBe(180);
     expect(segment.kind).toBe('wall');
 
-    const layer = db.all<Record<string, SqlValue>>('SELECT * FROM product_layers')[0];
+    const layer = db.all<Record<string, SqlValue>>(LAYERS_WITH_PRICES)[0];
     expect(layer.quantity).toBe(from >= 3 ? 9.71 : null);
     expect(layer.unit_price).toBe(from >= 3 ? 670 : null);
 
@@ -90,7 +91,7 @@ describe.each([1, 2, 3, 4, 5] as const)('migration v6: v%i -> v6', (from) => {
     const db = seededDb(from);
     migrate(db);
     migrate(db);
-    expect(readUserVersion(db)).toBe(26);
+    expect(readUserVersion(db)).toBe(27);
     expect(db.all('SELECT id FROM orders')).toHaveLength(1);
   });
 });

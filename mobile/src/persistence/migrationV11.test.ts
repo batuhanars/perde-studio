@@ -6,6 +6,7 @@ import type { Db, SqlValue } from './db';
 import { loadAll } from './loadAll';
 import { CURRENT_SCHEMA_VERSION, MIGRATIONS, migrate, readUserVersion } from './migrations';
 import { openNodeDb } from './testing/nodeDb';
+import { withPrices } from './testing/priceViews';
 
 const NOW = '2026-10-20T10:00:00.000Z';
 
@@ -31,7 +32,7 @@ function migrateToV11(db: Db): void {
 }
 
 function layers(db: Db): LayerRow[] {
-  return db.all<LayerRow>('SELECT * FROM product_layers ORDER BY window_id, sort_index, id');
+  return withPrices<LayerRow>(db, 'product_layers', 'ORDER BY window_id, sort_index, id');
 }
 
 /**
@@ -77,8 +78,8 @@ describe('migration v11: product_layers yeniden kurulur (rustik ürünü, chain_
 
     migrate(db);
 
-    expect(readUserVersion(db)).toBe(26);
-    expect(CURRENT_SCHEMA_VERSION).toBe(26);
+    expect(readUserVersion(db)).toBe(27);
+    expect(CURRENT_SCHEMA_VERSION).toBe(27);
     const after = layers(db);
     const rustiks = after.filter((row) => row.type === 'rustik');
     expect(rustiks).toHaveLength(1);
@@ -143,7 +144,7 @@ describe('migration v11: product_layers yeniden kurulur (rustik ürünü, chain_
     const db = oldDb(10);
     migrate(db);
     const add = (extra: Record<string, SqlValue>) =>
-      insert(db, 'product_layers', { id: `x${Math.random()}`, window_id: 'wb', sort_index: 9, updated_at: NOW, ...extra });
+      insert(db, 'product_layers', { id: `x${Math.random()}`, window_id: 'wb', order_id: 'o1', sort_index: 9, updated_at: NOW, ...extra });
 
     expect(() => add({ type: 'fon', side: 'left', chain_side: 'left' })).toThrow();
     expect(() => add({ type: 'tul', chain_side: 'right' })).toThrow();
@@ -166,7 +167,7 @@ describe('migration v11: product_layers yeniden kurulur (rustik ürünü, chain_
     const db = oldDb(version);
     insert(db, 'app_meta', { key: 'snapshot_at', value: NOW });
     expect(inspectBackup(db)).toMatchObject({ ok: true, orderCount: 1 });
-    expect(readUserVersion(db)).toBe(26);
+    expect(readUserVersion(db)).toBe(27);
     const after = layers(db);
     expect(after.filter((row) => row.type === 'rustik')).toHaveLength(1);
     expect(after.find((row) => row.id === 'b-stor')).toMatchObject({ unit_price: 1000, quantity: 1.5, segment_id: 'sb', included: 1, chain_side: null });

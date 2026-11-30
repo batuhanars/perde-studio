@@ -1,6 +1,7 @@
 import type { Db, SqlValue } from './db';
 import { MIGRATIONS, migrate, readUserVersion } from './migrations';
 import { openNodeDb } from './testing/nodeDb';
+import { ORDERS_WITH_PRICES, LAYERS_WITH_PRICES, ITEMS_WITH_PRICES } from './testing/priceViews';
 
 const NOW = '2026-10-12T10:00:00.000Z';
 
@@ -62,9 +63,9 @@ describe.each([1, 2, 3, 4] as const)('migration v5: v%i -> v5', (from) => {
     const db = seededDb(from);
     migrate(db);
 
-    expect(readUserVersion(db)).toBe(26);
+    expect(readUserVersion(db)).toBe(27);
 
-    const order = db.all<Record<string, SqlValue>>('SELECT * FROM orders')[0];
+    const order = db.all<Record<string, SqlValue>>(ORDERS_WITH_PRICES)[0];
     expect(order.id).toBe('o1');
     expect(order.delivery_date).toBe('2026-11-01');
     expect(order.note).toBe('sipariş notu');
@@ -72,7 +73,7 @@ describe.each([1, 2, 3, 4] as const)('migration v5: v%i -> v5', (from) => {
     if (from === 4) {
       expect(order.discount).toBe(22348);
       expect(order.deposit).toBe(73500);
-      const item = db.all<Record<string, SqlValue>>('SELECT * FROM order_items')[0];
+      const item = db.all<Record<string, SqlValue>>(ITEMS_WITH_PRICES)[0];
       expect(item.name).toBe('Korniş');
       expect(item.unit_price).toBe(250);
     } else {
@@ -82,7 +83,7 @@ describe.each([1, 2, 3, 4] as const)('migration v5: v%i -> v5', (from) => {
 
     expect(db.all('SELECT id FROM rooms')).toHaveLength(1);
     expect(db.all('SELECT id FROM windows')).toHaveLength(1);
-    const layer = db.all<Record<string, SqlValue>>('SELECT * FROM product_layers')[0];
+    const layer = db.all<Record<string, SqlValue>>(LAYERS_WITH_PRICES)[0];
     expect(layer.id).toBe('pt');
     if (from >= 3) {
       expect(layer.quantity).toBe(9.71);
@@ -96,7 +97,7 @@ describe.each([1, 2, 3, 4] as const)('migration v5: v%i -> v5', (from) => {
     const db = seededDb(from);
     migrate(db);
     migrate(db);
-    expect(readUserVersion(db)).toBe(26);
+    expect(readUserVersion(db)).toBe(27);
     expect(db.all('SELECT id FROM orders')).toHaveLength(1);
   });
 });

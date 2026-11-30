@@ -826,11 +826,262 @@ ALTER TABLE shop_settings ADD COLUMN sync_changed_at TEXT;
 `;
 
 /**
+ * v27 (Senkron K4b2): yerel yapı bulutla bire bir. Fiyat sütunları ana tablolardan bulutla aynı adlı altı fiyat
+ * tablosuna taşınır; sipariş altındaki beş tabloya `order_id` eklenir. Veri aynen korunur.
+ * - Fiyat tabloları: `order_prices` (iskonto + kapora), `layer_prices`, `addon_prices`, `order_item_prices`,
+ *   `fabric_prices`, `variant_prices`. `id` ana satırınkiyle aynı; her ana satır (silinmişler dahil) için bir fiyat
+ *   satırı yazılır, `deleted` / `updated_at` / `sync_*` ana satırdan kopyalanır. Boş fiyat `NULL`dur (DEFAULT 0 yok).
+ * - `order_id` (`windows`, `width_segments`, `product_layers`, `layer_addons`, `rustik_attachments`) zincirden
+ *   (`rooms.order_id`) doldurulur. `ALTER ... ADD COLUMN` NOT NULL + FK eklemeye izin vermediği için bu beş tablo
+ *   yeniden kurulur (v15/v17 deseni: önce geçici tabloya alınır, çocuktan ebeveyne boşaltılıp düşürülür,
+ *   ebeveynden çocuğa yeniden kurulup doldurulur). Geçici tablolar LEFT JOIN ile kurulur: zincir çözülemezse
+ *   `order_id` NULL gelir, NOT NULL kısıtı migration'ı hata ile geri sarar (sessiz NULL yok).
+ * - `orders`, `order_items`, `fabrics`, `product_variants`: fiyat sütunları `DROP COLUMN` ile düşer. `orders.discount_divisor`
+ *   yalnız kendi sütun CHECK'ine sahip (hiçbir tablo CHECK'i ona bağlanmıyor), bu yüzden düşer; `orders`ı yeniden kurmak
+ *   (bütün ağacı çocuklarıyla taşımak) gerekmedi.
+ * - `fabrics.last_used_at` yerelde kalır (buluta gitmez).
+ */
+const PRICE_TABLE_TAIL = `
+  updated_at      TEXT NOT NULL,
+  deleted         INTEGER NOT NULL DEFAULT 0 CHECK (deleted IN (0, 1)),
+  sync_pending    INTEGER NOT NULL DEFAULT 0 CHECK (sync_pending IN (0, 1)),
+  sync_rev        INTEGER NOT NULL DEFAULT 0,
+  sync_changed_at TEXT`;
+const SYNC_COPY = 'updated_at, deleted, sync_pending, sync_rev, sync_changed_at';
+const SCHEMA_V27 = `
+PRAGMA defer_foreign_keys = ON;
+
+CREATE TEMP TABLE keep_windows AS
+  SELECT w.*, r.order_id AS order_id FROM windows w LEFT JOIN rooms r ON r.id = w.room_id;
+CREATE TEMP TABLE keep_width_segments AS
+  SELECT s.*, r.order_id AS order_id FROM width_segments s
+  LEFT JOIN windows w ON w.id = s.window_id LEFT JOIN rooms r ON r.id = w.room_id;
+CREATE TEMP TABLE keep_product_layers AS
+  SELECT p.*, r.order_id AS order_id FROM product_layers p
+  LEFT JOIN windows w ON w.id = p.window_id LEFT JOIN rooms r ON r.id = w.room_id;
+CREATE TEMP TABLE keep_layer_addons AS
+  SELECT a.*, r.order_id AS order_id FROM layer_addons a
+  LEFT JOIN product_layers p ON p.id = a.layer_id LEFT JOIN windows w ON w.id = p.window_id LEFT JOIN rooms r ON r.id = w.room_id;
+CREATE TEMP TABLE keep_rustik_attachments AS
+  SELECT ra.*, r.order_id AS order_id FROM rustik_attachments ra
+  LEFT JOIN product_layers p ON p.id = ra.rustik_layer_id LEFT JOIN windows w ON w.id = p.window_id LEFT JOIN rooms r ON r.id = w.room_id;
+
+DELETE FROM layer_addons;
+DELETE FROM rustik_attachments;
+DELETE FROM product_layers;
+DELETE FROM width_segments;
+DELETE FROM windows;
+DROP TABLE layer_addons;
+DROP TABLE rustik_attachments;
+DROP TABLE product_layers;
+DROP TABLE width_segments;
+DROP TABLE windows;
+
+CREATE TABLE windows (
+  id           TEXT PRIMARY KEY NOT NULL,
+  firm_id      TEXT,
+  room_id      TEXT NOT NULL REFERENCES rooms(id),
+  order_id     TEXT NOT NULL REFERENCES orders(id),
+  sort_index   INTEGER NOT NULL,
+  left_height  REAL,
+  right_height REAL,
+  canvas_x     REAL NOT NULL,
+  canvas_y     REAL NOT NULL,
+  note         TEXT,
+  updated_at   TEXT NOT NULL,
+  deleted      INTEGER NOT NULL DEFAULT 0 CHECK (deleted IN (0, 1)),
+  sync_pending    INTEGER NOT NULL DEFAULT 0 CHECK (sync_pending IN (0, 1)),
+  sync_rev        INTEGER NOT NULL DEFAULT 0,
+  sync_changed_at TEXT
+);
+CREATE INDEX idx_windows_room          ON windows(room_id);
+CREATE INDEX idx_windows_order         ON windows(order_id);
+
+CREATE TABLE width_segments (
+  id         TEXT PRIMARY KEY NOT NULL,
+  firm_id    TEXT,
+  window_id  TEXT NOT NULL REFERENCES windows(id),
+  order_id   TEXT NOT NULL REFERENCES orders(id),
+  sort_index INTEGER NOT NULL,
+  kind       TEXT NOT NULL CHECK (kind IN ('wall', 'glass')),
+  width      REAL,
+  note       TEXT,
+  updated_at TEXT NOT NULL,
+  deleted    INTEGER NOT NULL DEFAULT 0 CHECK (deleted IN (0, 1)),
+  sync_pending    INTEGER NOT NULL DEFAULT 0 CHECK (sync_pending IN (0, 1)),
+  sync_rev        INTEGER NOT NULL DEFAULT 0,
+  sync_changed_at TEXT
+);
+CREATE INDEX idx_width_segments_window ON width_segments(window_id);
+CREATE INDEX idx_width_segments_order  ON width_segments(order_id);
+
+CREATE TABLE product_layers (
+  id         TEXT PRIMARY KEY NOT NULL,
+  firm_id    TEXT,
+  window_id  TEXT NOT NULL REFERENCES windows(id),
+  order_id   TEXT NOT NULL REFERENCES orders(id),
+  sort_index INTEGER NOT NULL,
+  type       TEXT NOT NULL CHECK (type IN ('tul', 'fon', 'guneslik', 'rustik', 'stor', 'dikey_stor', 'zebra', 'tul_stor', 'jaluzi', 'plise', 'duvar_kagidi')),
+  side       TEXT CHECK (side IN ('left', 'right')),
+  segment_id TEXT REFERENCES width_segments(id),
+  width      REAL,
+  height     REAL,
+  note       TEXT,
+  updated_at TEXT NOT NULL,
+  deleted    INTEGER NOT NULL DEFAULT 0 CHECK (deleted IN (0, 1)),
+  fabric_id       TEXT REFERENCES fabrics(id),
+  pleat_type_id   TEXT REFERENCES pleat_types(id),
+  quantity        REAL,
+  quantity_manual INTEGER NOT NULL DEFAULT 0 CHECK (quantity_manual IN (0, 1)),
+  chain_side      TEXT CHECK (chain_side IN ('left', 'right')),
+  included        INTEGER NOT NULL DEFAULT 1 CHECK (included IN (0, 1)),
+  quantity_unit   TEXT CHECK (quantity_unit IN ('mt', 'm2', 'adet')),
+  options         TEXT,
+  pair_id         TEXT,
+  pair_part       TEXT CHECK (pair_part IN ('upper', 'lower', 'tul', 'stor')),
+  variant_id      TEXT REFERENCES product_variants(id),
+  supply_status   TEXT NOT NULL DEFAULT 'not_ordered' CHECK (supply_status IN ('not_ordered', 'ordered', 'in_production', 'in_shop')),
+  sync_pending    INTEGER NOT NULL DEFAULT 0 CHECK (sync_pending IN (0, 1)),
+  sync_rev        INTEGER NOT NULL DEFAULT 0,
+  sync_changed_at TEXT,
+  CHECK ((type = 'fon') = (side IS NOT NULL)),
+  CHECK (type IN ('stor', 'dikey_stor', 'zebra', 'tul_stor', 'jaluzi', 'plise', 'fon') OR segment_id IS NULL),
+  CHECK (type IN ('stor', 'dikey_stor', 'zebra', 'tul_stor', 'jaluzi', 'plise') OR chain_side IS NULL)
+);
+CREATE INDEX idx_product_layers_window ON product_layers(window_id);
+CREATE INDEX idx_product_layers_order  ON product_layers(order_id);
+
+CREATE TABLE rustik_attachments (
+  id              TEXT PRIMARY KEY NOT NULL REFERENCES product_layers(id),
+  firm_id         TEXT,
+  rustik_layer_id TEXT NOT NULL REFERENCES product_layers(id),
+  order_id        TEXT NOT NULL REFERENCES orders(id),
+  updated_at      TEXT NOT NULL,
+  deleted         INTEGER NOT NULL DEFAULT 0 CHECK (deleted IN (0, 1)),
+  sync_pending    INTEGER NOT NULL DEFAULT 0 CHECK (sync_pending IN (0, 1)),
+  sync_rev        INTEGER NOT NULL DEFAULT 0,
+  sync_changed_at TEXT
+);
+CREATE INDEX idx_rustik_attachments_rustik ON rustik_attachments(rustik_layer_id);
+CREATE INDEX idx_rustik_attachments_order  ON rustik_attachments(order_id);
+
+CREATE TABLE layer_addons (
+  id            TEXT PRIMARY KEY NOT NULL,
+  firm_id       TEXT,
+  layer_id      TEXT NOT NULL REFERENCES product_layers(id),
+  order_id      TEXT NOT NULL REFERENCES orders(id),
+  sort_index    INTEGER NOT NULL,
+  name          TEXT NOT NULL,
+  unit          TEXT NOT NULL CHECK (unit IN ('mt', 'm2', 'adet')),
+  quantity      REAL,
+  source        TEXT NOT NULL CHECK (source IN ('manual', 'drive', 'option', 'variant')),
+  updated_at    TEXT NOT NULL,
+  deleted       INTEGER NOT NULL DEFAULT 0 CHECK (deleted IN (0, 1)),
+  supply_status TEXT NOT NULL DEFAULT 'not_ordered' CHECK (supply_status IN ('not_ordered', 'ordered', 'in_production', 'in_shop')),
+  sync_pending    INTEGER NOT NULL DEFAULT 0 CHECK (sync_pending IN (0, 1)),
+  sync_rev        INTEGER NOT NULL DEFAULT 0,
+  sync_changed_at TEXT
+);
+CREATE INDEX idx_layer_addons_layer ON layer_addons(layer_id);
+CREATE INDEX idx_layer_addons_order ON layer_addons(order_id);
+
+INSERT INTO windows (id, firm_id, room_id, order_id, sort_index, left_height, right_height, canvas_x, canvas_y, note, ${SYNC_COPY})
+SELECT id, firm_id, room_id, order_id, sort_index, left_height, right_height, canvas_x, canvas_y, note, ${SYNC_COPY} FROM keep_windows;
+INSERT INTO width_segments (id, firm_id, window_id, order_id, sort_index, kind, width, note, ${SYNC_COPY})
+SELECT id, firm_id, window_id, order_id, sort_index, kind, width, note, ${SYNC_COPY} FROM keep_width_segments;
+INSERT INTO product_layers
+  (id, firm_id, window_id, order_id, sort_index, type, side, segment_id, width, height, note, fabric_id, pleat_type_id, quantity,
+   quantity_manual, chain_side, included, quantity_unit, options, pair_id, pair_part, variant_id, supply_status, ${SYNC_COPY})
+SELECT
+  id, firm_id, window_id, order_id, sort_index, type, side, segment_id, width, height, note, fabric_id, pleat_type_id, quantity,
+  quantity_manual, chain_side, included, quantity_unit, options, pair_id, pair_part, variant_id, supply_status, ${SYNC_COPY}
+FROM keep_product_layers;
+INSERT INTO rustik_attachments (id, firm_id, rustik_layer_id, order_id, ${SYNC_COPY})
+SELECT id, firm_id, rustik_layer_id, order_id, ${SYNC_COPY} FROM keep_rustik_attachments;
+INSERT INTO layer_addons (id, firm_id, layer_id, order_id, sort_index, name, unit, quantity, source, supply_status, ${SYNC_COPY})
+SELECT id, firm_id, layer_id, order_id, sort_index, name, unit, quantity, source, supply_status, ${SYNC_COPY} FROM keep_layer_addons;
+
+CREATE TABLE order_prices (
+  id                      TEXT PRIMARY KEY NOT NULL REFERENCES orders(id),
+  firm_id                 TEXT,
+  order_id                TEXT NOT NULL REFERENCES orders(id) CHECK (order_id = id),
+  discount                REAL,
+  discount_percent        REAL,
+  discount_divisor        REAL CHECK (discount_divisor > 1),
+  discount_includes_items INTEGER NOT NULL DEFAULT 0 CHECK (discount_includes_items IN (0, 1)),
+  deposit                 REAL,
+  deposit_method          TEXT,${PRICE_TABLE_TAIL}
+);
+CREATE TABLE layer_prices (
+  id         TEXT PRIMARY KEY NOT NULL REFERENCES product_layers(id),
+  firm_id    TEXT,
+  order_id   TEXT NOT NULL REFERENCES orders(id),
+  unit_price REAL,${PRICE_TABLE_TAIL}
+);
+CREATE TABLE addon_prices (
+  id         TEXT PRIMARY KEY NOT NULL REFERENCES layer_addons(id),
+  firm_id    TEXT,
+  order_id   TEXT NOT NULL REFERENCES orders(id),
+  unit_price REAL,${PRICE_TABLE_TAIL}
+);
+CREATE TABLE order_item_prices (
+  id         TEXT PRIMARY KEY NOT NULL REFERENCES order_items(id),
+  firm_id    TEXT,
+  order_id   TEXT NOT NULL REFERENCES orders(id),
+  unit_price REAL,${PRICE_TABLE_TAIL}
+);
+CREATE TABLE fabric_prices (
+  id               TEXT PRIMARY KEY NOT NULL REFERENCES fabrics(id),
+  firm_id          TEXT,
+  unit_price       REAL,
+  price_updated_at TEXT,${PRICE_TABLE_TAIL}
+);
+CREATE TABLE variant_prices (
+  id         TEXT PRIMARY KEY NOT NULL REFERENCES product_variants(id),
+  firm_id    TEXT,
+  unit_price REAL,${PRICE_TABLE_TAIL}
+);
+CREATE INDEX idx_layer_prices_order      ON layer_prices(order_id);
+CREATE INDEX idx_addon_prices_order      ON addon_prices(order_id);
+CREATE INDEX idx_order_item_prices_order ON order_item_prices(order_id);
+
+INSERT INTO order_prices (id, firm_id, order_id, discount, discount_percent, discount_divisor, discount_includes_items, deposit, deposit_method, ${SYNC_COPY})
+SELECT id, firm_id, id, discount, discount_percent, discount_divisor, discount_includes_items, deposit, deposit_method, ${SYNC_COPY} FROM orders;
+INSERT INTO layer_prices (id, firm_id, order_id, unit_price, ${SYNC_COPY})
+SELECT id, firm_id, order_id, unit_price, ${SYNC_COPY} FROM keep_product_layers;
+INSERT INTO addon_prices (id, firm_id, order_id, unit_price, ${SYNC_COPY})
+SELECT id, firm_id, order_id, unit_price, ${SYNC_COPY} FROM keep_layer_addons;
+INSERT INTO order_item_prices (id, firm_id, order_id, unit_price, ${SYNC_COPY})
+SELECT id, firm_id, order_id, unit_price, ${SYNC_COPY} FROM order_items;
+INSERT INTO fabric_prices (id, firm_id, unit_price, price_updated_at, ${SYNC_COPY})
+SELECT id, firm_id, unit_price, price_updated_at, ${SYNC_COPY} FROM fabrics;
+INSERT INTO variant_prices (id, firm_id, unit_price, ${SYNC_COPY})
+SELECT id, firm_id, unit_price, ${SYNC_COPY} FROM product_variants;
+
+DROP TABLE keep_windows;
+DROP TABLE keep_width_segments;
+DROP TABLE keep_product_layers;
+DROP TABLE keep_layer_addons;
+DROP TABLE keep_rustik_attachments;
+
+ALTER TABLE orders DROP COLUMN discount;
+ALTER TABLE orders DROP COLUMN discount_percent;
+ALTER TABLE orders DROP COLUMN discount_divisor;
+ALTER TABLE orders DROP COLUMN discount_includes_items;
+ALTER TABLE orders DROP COLUMN deposit;
+ALTER TABLE orders DROP COLUMN deposit_method;
+ALTER TABLE order_items DROP COLUMN unit_price;
+ALTER TABLE fabrics DROP COLUMN unit_price;
+ALTER TABLE fabrics DROP COLUMN price_updated_at;
+ALTER TABLE product_variants DROP COLUMN unit_price;
+`;
+
+/**
  * `MIGRATIONS[i]`, `user_version = i` iken uygulanır; sonra `user_version`
  * `i + 1` olur (K9). Yayınlanmış bir migration bir daha düzenlenmez:
  * değişiklik yeni eleman olarak eklenir.
  */
-export const MIGRATIONS: readonly string[] = [SCHEMA_V1, SCHEMA_V2, SCHEMA_V3, SCHEMA_V4, SCHEMA_V5, SCHEMA_V6, SCHEMA_V7, SCHEMA_V8, SCHEMA_V9, SCHEMA_V10, SCHEMA_V11, SCHEMA_V12, SCHEMA_V13, SCHEMA_V14, SCHEMA_V15, SCHEMA_V16, SCHEMA_V17, SCHEMA_V18, SCHEMA_V19, SCHEMA_V20, SCHEMA_V21, SCHEMA_V22, SCHEMA_V23, SCHEMA_V24, SCHEMA_V25, SCHEMA_V26];
+export const MIGRATIONS: readonly string[] = [SCHEMA_V1, SCHEMA_V2, SCHEMA_V3, SCHEMA_V4, SCHEMA_V5, SCHEMA_V6, SCHEMA_V7, SCHEMA_V8, SCHEMA_V9, SCHEMA_V10, SCHEMA_V11, SCHEMA_V12, SCHEMA_V13, SCHEMA_V14, SCHEMA_V15, SCHEMA_V16, SCHEMA_V17, SCHEMA_V18, SCHEMA_V19, SCHEMA_V20, SCHEMA_V21, SCHEMA_V22, SCHEMA_V23, SCHEMA_V24, SCHEMA_V25, SCHEMA_V26, SCHEMA_V27];
 
 export const CURRENT_SCHEMA_VERSION = MIGRATIONS.length;
 

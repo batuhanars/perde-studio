@@ -68,12 +68,12 @@ const TYPED = order({
 
 describe('migration v25 (Teslim Revize AU)', () => {
   it('v24 veritabanı korunur; mevcut ödeme ve kapora türsüz (null) açılır', () => {
-    expect(CURRENT_SCHEMA_VERSION).toBe(26);
+    expect(CURRENT_SCHEMA_VERSION).toBe(27);
     const db = openNodeDb();
     fillV24(db);
     migrate(db);
-    expect(readUserVersion(db)).toBe(26);
-    expect(db.all<Row>('SELECT id, deposit, deposit_method FROM orders')).toEqual([{ id: 'o1', deposit: 12000, deposit_method: null }]);
+    expect(readUserVersion(db)).toBe(27);
+    expect(db.all<Row>('SELECT id, deposit, deposit_method FROM order_prices')).toEqual([{ id: 'o1', deposit: 12000, deposit_method: null }]);
     expect(db.all<Row>('SELECT id, amount, method FROM order_payments')).toEqual([{ id: 'p1', amount: 20000, method: null }]);
     const loaded = loadAll(db).orders[0];
     expect(loaded.deposit).toBe(12000);
@@ -86,7 +86,7 @@ describe('migration v25 (Teslim Revize AU)', () => {
     fillV24(db);
     migrate(db);
     db.run("UPDATE order_payments SET method = 'cek'", []);
-    db.run("UPDATE orders SET deposit_method = 'senet'", []);
+    db.run("UPDATE order_prices SET deposit_method = 'senet'", []);
     const loaded = loadAll(db).orders[0];
     expect(loaded.depositMethod).toBeNull();
     expect(loaded.payments[0].method).toBeNull();
@@ -123,7 +123,7 @@ describe('migration v25 (Teslim Revize AU)', () => {
       const candidate = openNodeDb(file);
       fillV24(candidate);
       expect(inspectBackup(candidate)).toMatchObject({ ok: true, customerCount: 1, orderCount: 1 });
-      expect(readUserVersion(candidate)).toBe(26);
+      expect(readUserVersion(candidate)).toBe(27);
       candidate.close();
 
       const live = openNodeDb();

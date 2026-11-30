@@ -3,6 +3,7 @@ import type { Db, SqlValue } from './db';
 import { loadAll } from './loadAll';
 import { CURRENT_SCHEMA_VERSION, MIGRATIONS, migrate, readUserVersion } from './migrations';
 import { openNodeDb } from './testing/nodeDb';
+import { withPrices } from './testing/priceViews';
 
 const NOW = '2026-10-22T10:00:00.000Z';
 
@@ -17,7 +18,7 @@ function insert(db: Db, table: string, row: Record<string, SqlValue>): void {
 type Row = Record<string, SqlValue>;
 
 function layers(db: Db): Row[] {
-  return db.all<Row>('SELECT * FROM product_layers ORDER BY window_id, sort_index, id');
+  return withPrices<Row>(db, 'product_layers', 'ORDER BY window_id, sort_index, id');
 }
 
 /**
@@ -55,8 +56,8 @@ describe('migration v12: rustik ataması tablosu ve quantity_unit (Teslim Revize
 
     migrate(db);
 
-    expect(readUserVersion(db)).toBe(26);
-    expect(CURRENT_SCHEMA_VERSION).toBe(26);
+    expect(readUserVersion(db)).toBe(27);
+    expect(CURRENT_SCHEMA_VERSION).toBe(27);
     const after = layers(db);
     expect(after).toHaveLength(before.length);
     for (const old of before) {
@@ -103,17 +104,17 @@ describe('migration v12: rustik ataması tablosu ve quantity_unit (Teslim Revize
     expect(() => db.run("UPDATE product_layers SET quantity_unit = 'm2' WHERE id = 'a-rustik-auto'", [])).not.toThrow(); // v17
     expect(() => db.run("UPDATE product_layers SET quantity_unit = 'adet' WHERE id = 'a-rustik-auto'", [])).not.toThrow();
 
-    insert(db, 'rustik_attachments', { id: 'a-fon', rustik_layer_id: 'a-rustik-auto', updated_at: NOW });
-    expect(() => insert(db, 'rustik_attachments', { id: 'a-fon', rustik_layer_id: 'a-rustik-manual', updated_at: NOW })).toThrow(); // bir perde tek rustikte
-    expect(() => insert(db, 'rustik_attachments', { id: 'yok', rustik_layer_id: 'a-rustik-auto', updated_at: NOW })).toThrow(); // FK
-    expect(() => insert(db, 'rustik_attachments', { id: 'a-tul', rustik_layer_id: 'yok', updated_at: NOW })).toThrow(); // FK
+    insert(db, 'rustik_attachments', { id: 'a-fon', rustik_layer_id: 'a-rustik-auto', order_id: 'o-open', updated_at: NOW });
+    expect(() => insert(db, 'rustik_attachments', { id: 'a-fon', rustik_layer_id: 'a-rustik-manual', order_id: 'o-open', updated_at: NOW })).toThrow(); // bir perde tek rustikte
+    expect(() => insert(db, 'rustik_attachments', { id: 'yok', rustik_layer_id: 'a-rustik-auto', order_id: 'o-open', updated_at: NOW })).toThrow(); // FK
+    expect(() => insert(db, 'rustik_attachments', { id: 'a-tul', rustik_layer_id: 'yok', order_id: 'o-open', updated_at: NOW })).toThrow(); // FK
   });
 
   it('ikinci migrate no-op; v11 yedeği geri yükleme yolunda (inspectBackup) v12\'ye çıkar', () => {
     const db = v11Db();
     insert(db, 'app_meta', { key: 'snapshot_at', value: NOW });
     expect(inspectBackup(db)).toMatchObject({ ok: true, orderCount: 2 });
-    expect(readUserVersion(db)).toBe(26);
+    expect(readUserVersion(db)).toBe(27);
     migrate(db);
     expect(layers(db).filter((row) => row.quantity_unit === 'mt')).toHaveLength(3);
   });

@@ -10,6 +10,7 @@ import { loadAll } from './loadAll';
 import { CURRENT_SCHEMA_VERSION, MIGRATIONS, migrate, readUserVersion } from './migrations';
 import { createPersister } from './persister';
 import { openNodeDb } from './testing/nodeDb';
+import { withPrices } from './testing/priceViews';
 import { stripSync } from './testing/stripSync';
 
 // Teslim Revize V: migration v19 (miktar kuralları, perde türü, süs kalemi kaynağı, silinmiş serbest metin).
@@ -64,14 +65,14 @@ function v18Db(file?: string): Db {
 
 describe('migration v19 (Teslim Revize V)', () => {
   it('sürüm 19; yeni ayar alanları null, tablo boş, mevcut satırlar ve FK sağlam', () => {
-    expect(CURRENT_SCHEMA_VERSION).toBe(26);
+    expect(CURRENT_SCHEMA_VERSION).toBe(27);
     const db = v18Db();
     const layersBefore = db.all<Row>('SELECT * FROM product_layers ORDER BY id');
     const addonsBefore = db.all<Row>('SELECT * FROM layer_addons ORDER BY id');
 
     migrate(db);
 
-    expect(readUserVersion(db)).toBe(26);
+    expect(readUserVersion(db)).toBe(27);
     expect(db.all<Row>("SELECT * FROM shop_settings WHERE id = 'shop'")[0]).toMatchObject({
       fabric_allowance_cm: 20,
       shop_name: 'Perde Evi',
@@ -81,14 +82,14 @@ describe('migration v19 (Teslim Revize V)', () => {
     });
     expect(db.all('SELECT * FROM product_variants')).toEqual([]);
     // Katmanlar yeni sütun dışında aynen; variant_id hepsinde NULL.
-    const layersAfter = stripSync(db.all<Row>('SELECT * FROM product_layers ORDER BY id'));
+    const layersAfter = stripSync(withPrices<Row>(db, 'product_layers', 'ORDER BY id'));
     expect(layersAfter.every((row) => row.variant_id === null)).toBe(true);
     // Yalnız silinmiş katmanın notu temizlenir (V5); gerisi birebir.
-    expect(layersAfter.map(({ variant_id: _variant, discount_divisor: _divisor, supply_status: _supply, ...rest }) => rest)).toEqual(
+    expect(layersAfter.map(({ variant_id: _variant, discount_divisor: _divisor, supply_status: _supply, order_id: _orderId, ...rest }) => rest)).toEqual(
       layersBefore.map((row) => (row.deleted === 1 ? { ...row, note: null } : row)),
     );
     // Ek kalemler (silinmiş dahil) aynen, indeks yerinde.
-    expect(stripSync(db.all<Row>('SELECT * FROM layer_addons ORDER BY id')).map(({ supply_status: _supply, ...rest }) => rest)).toEqual(addonsBefore);
+    expect(stripSync(withPrices<Row>(db, 'layer_addons', 'ORDER BY id')).map(({ supply_status: _supply, order_id: _orderId, ...rest }) => rest)).toEqual(addonsBefore);
     expect(
       db.all<{ name: string }>("SELECT name FROM sqlite_master WHERE type = 'index' AND tbl_name = 'layer_addons'").map((row) => row.name),
     ).toContain('idx_layer_addons_layer');
@@ -102,7 +103,7 @@ describe('migration v19 (Teslim Revize V)', () => {
     migrate(db);
     const first = dump(db);
     migrate(db);
-    expect(readUserVersion(db)).toBe(26);
+    expect(readUserVersion(db)).toBe(27);
     expect(dump(db)).toBe(first);
   });
 
@@ -110,10 +111,10 @@ describe('migration v19 (Teslim Revize V)', () => {
     const db = v18Db();
     migrate(db);
     expect(() =>
-      insert(db, 'layer_addons', { id: 'ad-opt', layer_id: 'l-tul', sort_index: 5, name: 'Bordür', unit: 'adet', quantity: 1, unit_price: null, source: 'option', updated_at: NOW }),
+      insert(db, 'layer_addons', { id: 'ad-opt', layer_id: 'l-tul', order_id: 'o-live', sort_index: 5, name: 'Bordür', unit: 'adet', quantity: 1, source: 'option', updated_at: NOW }),
     ).not.toThrow();
     expect(() =>
-      insert(db, 'layer_addons', { id: 'ad-bad', layer_id: 'l-tul', sort_index: 6, name: 'x', unit: 'adet', quantity: 1, unit_price: null, source: 'sihir', updated_at: NOW }),
+      insert(db, 'layer_addons', { id: 'ad-bad', layer_id: 'l-tul', order_id: 'o-live', sort_index: 6, name: 'x', unit: 'adet', quantity: 1, source: 'sihir', updated_at: NOW }),
     ).toThrow();
     for (const column of ['min_plise_m2', 'min_mechanical_m2', 'quantity_round_step']) {
       expect(() => db.run(`UPDATE shop_settings SET ${column} = ?`, [0.1])).not.toThrow();
@@ -127,14 +128,14 @@ describe('migration v19 (Teslim Revize V)', () => {
     const db = v18Db();
     migrate(db);
     expect(() => db.run("UPDATE product_layers SET variant_id = 'yok' WHERE id = 'l-jaluzi'", [])).toThrow();
-    insert(db, 'product_variants', { id: 'v1', product_type: 'jaluzi', sort_index: 0, name: 'Ahşap 25 mm', unit_price: 950, updated_at: NOW });
+    insert(db, 'product_variants', { id: 'v1', product_type: 'jaluzi', sort_index: 0, name: 'Ahşap 25 mm', updated_at: NOW });
     expect(() => db.run("UPDATE product_layers SET variant_id = 'v1' WHERE id = 'l-jaluzi'", [])).not.toThrow();
   });
 
   it('silinmiş serbest metin temizlenir, canlı satır aynen kalır (V5)', () => {
     const db = v18Db();
     const liveTables = ['orders', 'rooms', 'windows', 'width_segments', 'product_layers', 'order_items'];
-    const liveBefore = liveTables.map((table) => db.all<Row>(`SELECT * FROM ${table} WHERE deleted = 0 ORDER BY id`));
+    const liveBefore = liveTables.map((table) => withPrices<Row>(db, table, 'WHERE deleted = 0 ORDER BY id'));
 
     migrate(db);
 
@@ -149,9 +150,9 @@ describe('migration v19 (Teslim Revize V)', () => {
       expect(text).not.toContain(secret);
     }
     // Canlı satırlar (yeni sütun hariç) aynen.
-    const liveAfter = liveTables.map((table) => stripSync(db.all<Row>(`SELECT * FROM ${table} WHERE deleted = 0 ORDER BY id`)));
-    expect(liveAfter.map((rows) => rows.map(({ variant_id: _variant, discount_divisor: _divisor, deposit_method: _depositMethod, method: _method, supply_status: _supply, ...rest }) => rest))).toEqual(
-      liveBefore.map((rows) => rows.map(({ variant_id: _variant, discount_divisor: _divisor, deposit_method: _depositMethod, method: _method, supply_status: _supply, ...rest }) => rest)),
+    const liveAfter = liveTables.map((table) => stripSync(withPrices<Row>(db, table, 'WHERE deleted = 0 ORDER BY id')));
+    expect(liveAfter.map((rows) => rows.map(({ variant_id: _variant, discount_divisor: _divisor, deposit_method: _depositMethod, method: _method, supply_status: _supply, order_id: _orderId, ...rest }) => rest))).toEqual(
+      liveBefore.map((rows) => rows.map(({ variant_id: _variant, discount_divisor: _divisor, deposit_method: _depositMethod, method: _method, supply_status: _supply, order_id: _orderId, ...rest }) => rest)),
     );
     expect(text).toContain('canli-model');
     expect(text).toContain('canli-katman-notu');
@@ -183,7 +184,7 @@ describe('migration v19 (Teslim Revize V)', () => {
       const candidate = openNodeDb(file);
       try {
         expect(inspectBackup(candidate)).toMatchObject({ ok: true, customerCount: 1, orderCount: 1 });
-        expect(readUserVersion(candidate)).toBe(26);
+        expect(readUserVersion(candidate)).toBe(27);
         const text = dump(candidate);
         expect(text).not.toContain('gizli-model');
         expect(text).toContain('canli-model');
