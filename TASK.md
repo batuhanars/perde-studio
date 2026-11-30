@@ -2553,5 +2553,5 @@ Contract: `contracts/TABLET_GIRIS_CONTRACT.md`. **DEVREDİLDİ (2026-11-30).** Y
 
 - [x] K2a paketler + `.env.example` + `src/remote/` (config, şifreli depo, istemci, auth, account_status, hata eşleme) + `accountAccess.ts` (saat tahmini, İstanbul günü, erişim) + `authStore` + testler (§10: 1, 2, 4–8), commit
 - [x] K2b `AuthGate` + Giriş Yap + kilit ekranı (Yeniden Dene) + yönetici uyarı şeridi (rail'li ekranlar) + test 3, commit
-- [ ] K2c Ayarlar → Hesap sekmesi (yalnız anahtar açıkken) + Parolayı Değiştir, commit
+- [x] K2c Ayarlar → Hesap sekmesi (yalnız anahtar açıkken) + Parolayı Değiştir, commit
 - [ ] PM: release APK emülatörde §12 (anahtar kapalı + açık, uzak projede deneme hesabı); push

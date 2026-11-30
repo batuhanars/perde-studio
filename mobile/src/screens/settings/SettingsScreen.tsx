@@ -4,6 +4,7 @@ import { ScrollView, View } from 'react-native';
 
 import { useKeyboardReveal } from '../../components/shared/useKeyboardReveal';
 import { ScreenTopBar } from '../shell/ScreenTopBar';
+import { AccountCard } from './AccountCard';
 import { AllowanceCard } from './AllowanceCard';
 import { ContractClausesCard } from './ContractClausesCard';
 import { NotificationsCard } from './NotificationsCard';
@@ -43,6 +44,7 @@ export function SettingsScreen() {
         {selected === 'allowance' && <DrawingSettingsCard />}
         {selected === 'contract' && <ContractClausesCard />}
         {selected === 'notifications' && <NotificationsCard />}
+        {selected === 'account' && <AccountCard />}
       </ScrollView>
     </View>
   );

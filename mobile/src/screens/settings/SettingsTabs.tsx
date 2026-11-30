@@ -2,7 +2,7 @@ import { Pressable, View } from 'react-native';
 
 import { AppText } from '../../components/ui/AppText';
 import { TOUCH } from '../../theme/layout';
-import { SETTINGS_TABS, type SettingsTabId } from './settingsTabList';
+import { type SettingsTabId, visibleSettingsTabs } from './settingsTabList';
 
 interface SettingsTabsProps {
   selected: SettingsTabId;
@@ -17,7 +17,7 @@ interface SettingsTabsProps {
 export function SettingsTabs({ selected, onSelect }: SettingsTabsProps) {
   return (
     <View className="flex-row flex-wrap gap-1 self-start rounded-xl border border-line-soft bg-surface-alt p-1" accessibilityRole="tablist">
-      {SETTINGS_TABS.map((tab) => {
+      {visibleSettingsTabs().map((tab) => {
         const active = tab.id === selected;
         return (
           <Pressable

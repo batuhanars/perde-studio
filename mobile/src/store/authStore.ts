@@ -2,7 +2,7 @@ import { create } from 'zustand';
 
 import { type AccessResult, type AccountStatus, estimateServerNow, evaluateAccess } from '../domain/accountAccess';
 import { fetchAccountStatus } from '../remote/accountStatus';
-import { hasStoredSession, onSignedOut, signIn as remoteSignIn, signOutLocal, updatePassword } from '../remote/auth';
+import { getStoredEmail, hasStoredSession, onSignedOut, signIn as remoteSignIn, signOutLocal, updatePassword } from '../remote/auth';
 import { AUTH_ENABLED, isRemoteConfigured } from '../remote/config';
 import { type RemoteError, toRemoteFailure } from '../remote/errors';
 import {
@@ -28,6 +28,8 @@ interface AuthStore {
   phase: AuthPhase;
   status: AccountStatus | null;
   access: AccessResult | null;
+  /** Giriş yapan kullanıcının e-postası (depodan, ağsız); Hesap sekmesi için. */
+  email: string | null;
   /** Açılışta bir kez. Anahtar kapalıysa no-op. */
   bootstrap: () => Promise<void>;
   /** Açılış ve öne geliş: durumu yeniler (zamanlayıcı yok). */
@@ -57,11 +59,16 @@ export const useAuthStore = create<AuthStore>((set, get) => {
     writeCachedStatus({ status, deviceNowAtFetch });
     const clock = bumpClockHighWater(deviceNowAtFetch);
     set({ status, access: accessFrom(status, deviceNowAtFetch, clock), phase: 'ready' });
+    void loadEmail();
+  }
+
+  async function loadEmail(): Promise<void> {
+    set({ email: await getStoredEmail() });
   }
 
   function applySignedOut(): void {
     clearCachedStatus(); // boundCompanyId bilinçli olarak kalır
-    set({ phase: 'signedOut', status: null, access: null });
+    set({ phase: 'signedOut', status: null, access: null, email: null });
   }
 
   async function runRefresh(): Promise<void> {
@@ -91,6 +98,7 @@ export const useAuthStore = create<AuthStore>((set, get) => {
         access: accessFrom(cached.status, cached.deviceNowAtFetch, clock),
         phase: 'ready',
       });
+      void loadEmail();
     }
   }
 
@@ -98,6 +106,7 @@ export const useAuthStore = create<AuthStore>((set, get) => {
     phase: 'checking',
     status: null,
     access: null,
+    email: null,
 
     bootstrap: async () => {
       if (!AUTH_ENABLED) return;

@@ -38,12 +38,14 @@ const mockOnSignedOut = jest.fn((cb: () => void) => {
 });
 const mockHasStored = jest.fn(async () => mockHasSession);
 const mockUpdatePassword = jest.fn();
+const mockGetStoredEmail = jest.fn(async () => 'usta@ornek.com');
 jest.mock('../remote/auth', () => ({
   signIn: (...args: unknown[]) => mockRemoteSignIn(...args),
   signOutLocal: () => mockSignOutLocal(),
   onSignedOut: (cb: () => void) => mockOnSignedOut(cb),
   hasStoredSession: () => mockHasStored(),
   updatePassword: (...args: unknown[]) => mockUpdatePassword(...args),
+  getStoredEmail: () => mockGetStoredEmail(),
 }));
 
 import { useAuthStore } from './authStore';
@@ -72,7 +74,7 @@ beforeEach(() => {
   mockHasSession = true;
   mockFetchStatus.mockReset();
   mockRemoteSignIn.mockReset();
-  useAuthStore.setState({ ...INITIAL, phase: 'checking', status: null, access: null }, true);
+  useAuthStore.setState({ ...INITIAL, phase: 'checking', status: null, access: null, email: null }, true);
 });
 
 describe('authStore.bootstrap', () => {
@@ -138,6 +140,17 @@ describe('authStore.bootstrap', () => {
     mockConfigured = false;
     await useAuthStore.getState().bootstrap();
     expect(useAuthStore.getState().phase).toBe('configError');
+  });
+});
+
+describe('authStore.email', () => {
+  it('ready olunca e-posta depodan yüklenir, çıkışta silinir', async () => {
+    mockFetchStatus.mockResolvedValue(status());
+    await useAuthStore.getState().bootstrap();
+    await Promise.resolve();
+    expect(useAuthStore.getState().email).toBe('usta@ornek.com');
+    mockSignedOutHandler?.();
+    expect(useAuthStore.getState().email).toBeNull();
   });
 });
 
