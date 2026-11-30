@@ -2563,4 +2563,4 @@ Contract: `contracts/BULUT_SEMASI_CONTRACT.md`. **DEVREDİLDİ (2026-11-30).** Y
 
 - [x] K3a tablolar + fiyat tabloları + `company_settings` alanları + bileşik fk'ler + `stamp_row` + `purge_tombstone` + testler 7–10, 12–14, commit
 - [x] K3b RLS + yardımcılar + numara sayacı ve `reserve_order_numbers` + testler 1–6, 11, commit
-- [ ] PM: migration denetimi; sahibiyle `db push --remote --agent no`; SQL Editor'da iki firmalı görünürlük denetimi; push
+- [x] PM: migration denetimi (dev sapmaları kabul: katalog bileşik fk, order_prices check, stamp_row definer); yerelde 298/298; sahibiyle `db push --remote --agent no --yes` (2026-11-30); SQL Editor'da 25 tablo: RLS açık, politika 1 (sayaç 0), authenticated yazamaz, anon okuyamaz; push
