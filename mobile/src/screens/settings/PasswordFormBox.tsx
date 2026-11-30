@@ -37,7 +37,7 @@ export function PasswordFormBox({ visible, onClose }: PasswordFormBoxProps) {
   }, [visible]);
 
   async function handleSave() {
-    if (busy) return;
+    if (busy || !canSubmitPasswordChange(next, repeat)) return;
     const mismatch = passwordMismatchError(next, repeat);
     if (mismatch !== null) {
       setError(mismatch);
@@ -79,6 +79,8 @@ export function PasswordFormBox({ visible, onClose }: PasswordFormBoxProps) {
         <TextInput
           allowFontScaling={false}
           {...chain.field(1)}
+          returnKeyType="go"
+          onSubmitEditing={handleSave}
           value={repeat}
           onChangeText={setRepeat}
           secureTextEntry

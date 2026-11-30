@@ -76,6 +76,8 @@ export function LoginScreen() {
               <TextInput
                 allowFontScaling={false}
                 {...chain.field(1)}
+                returnKeyType="go"
+                onSubmitEditing={handleSubmit}
                 value={password}
                 onChangeText={setPassword}
                 secureTextEntry
