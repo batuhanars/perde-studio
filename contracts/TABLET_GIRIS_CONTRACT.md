@@ -1,6 +1,6 @@
 # Tablet Girişi (Faz 2, K2) — Contract
 
-**Tarih:** 2026-11-28 · **PM:** Opus · **Dev:** Sonnet
+**Durum:** DEVREDİLDİ (sahibi onayı 2026-11-30; PM'in 5 ek kararı da onaylandı: firmaya bağlanma, Yeniden Dene, şerit yalnız rail'li ekranlarda, Hesap sekmesi + Parolayı Değiştir, ileri alınan saatle erken kilit kabul).
 **Durum:** TASLAK — sahibi "devret" demeden dev başlamaz.
 **Kaynak:** vault `perde-app-faz2-tasarim.md` §1.9 (giriş, oturum, kilit, kim neyi görür), §1.10 (kendi kaydı; **2026-11-28: elle hesap açma iptal, zorunlu yeni parola kalktı**), §6.8 (taşınabilirlik). K1: `contracts/KIMLIK_SEMASI_CONTRACT.md` §5.4 (`account_status()`). Çelişkide vault kazanır.
 

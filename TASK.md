@@ -2549,7 +2549,7 @@ Contract: `contracts/KIMLIK_SEMASI_CONTRACT.md`. Yalnız `supabase/`, `mobile/`'
 
 # Faz 2 — Kimlik K2 (tablet girişi) — 2026-11-28
 
-Contract: `contracts/TABLET_GIRIS_CONTRACT.md`. **TASLAK, sahibi "devret" bekleniyor.** Yalnız `mobile/`, migration yok. Paketler (sahibi onayı): supabase-js, url-polyfill, expo-secure-store, aes-js. Derleme anahtarı `EXPO_PUBLIC_AUTH_ENABLED` kapalıyken uygulama bugünküyle aynı. Dev uzak projeye bağlanmaz, push etmez, emülatöre release kurmaz.
+Contract: `contracts/TABLET_GIRIS_CONTRACT.md`. **DEVREDİLDİ (2026-11-30).** Yalnız `mobile/`, migration yok. Paketler (sahibi onayı): supabase-js, url-polyfill, expo-secure-store, aes-js. Derleme anahtarı `EXPO_PUBLIC_AUTH_ENABLED` kapalıyken uygulama bugünküyle aynı. Dev uzak projeye bağlanmaz, push etmez, emülatöre release kurmaz.
 
 - [ ] K2a paketler + `.env.example` + `src/remote/` (config, şifreli depo, istemci, auth, account_status, hata eşleme) + `accountAccess.ts` (saat tahmini, İstanbul günü, erişim) + `authStore` + testler (§10: 1, 2, 4–8), commit
 - [ ] K2b `AuthGate` + Giriş Yap + kilit ekranı (Yeniden Dene) + yönetici uyarı şeridi (rail'li ekranlar) + test 3, commit
