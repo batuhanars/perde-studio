@@ -51,6 +51,16 @@ export function bumpClockHighWater(now: number): number {
   return next;
 }
 
+/**
+ * Başarılı sunucu cevabında high-water doğrudan çekim anına çekilir (`max` değil):
+ * tahmin zaten sunucu saatidir, eskiden ileri alınmış bir cihaz saati kalıcı
+ * kilit üretmesin. Çevrimdışı yolda `bumpClockHighWater` aynen geçerli.
+ */
+export function resetClockHighWater(now: number): number {
+  KvStore.setItemSync(CLOCK_KEY, String(now));
+  return now;
+}
+
 export function readBoundCompanyId(): string | null {
   try {
     return KvStore.getItemSync(BOUND_KEY);

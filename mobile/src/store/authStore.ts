@@ -7,6 +7,7 @@ import { AUTH_ENABLED, isRemoteConfigured } from '../remote/config';
 import { type RemoteError, toRemoteFailure } from '../remote/errors';
 import {
   bumpClockHighWater,
+  resetClockHighWater,
   clearCachedStatus,
   readBoundCompanyId,
   readCachedStatus,
@@ -57,7 +58,7 @@ export const useAuthStore = create<AuthStore>((set, get) => {
   function applyFresh(status: AccountStatus): void {
     const deviceNowAtFetch = Date.now();
     writeCachedStatus({ status, deviceNowAtFetch });
-    const clock = bumpClockHighWater(deviceNowAtFetch);
+    const clock = resetClockHighWater(deviceNowAtFetch);
     set({ status, access: accessFrom(status, deviceNowAtFetch, clock), phase: 'ready' });
     void loadEmail();
   }

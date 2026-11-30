@@ -154,6 +154,48 @@ describe('authStore.email', () => {
   });
 });
 
+describe('clockHighWater', () => {
+  const T0 = Date.parse('2026-12-10T12:00:00+03:00');
+  const DAY = 86_400_000;
+  const HW = 'perde.auth.clockHighWater';
+
+  afterEach(() => jest.restoreAllMocks());
+
+  it('high-water ileride kayıtlıyken başarılı refresh açar ve high-water çekim anına iner', async () => {
+    mockKv.set(HW, String(T0 + 30 * DAY));
+    jest.spyOn(Date, 'now').mockReturnValue(T0);
+    mockFetchStatus.mockResolvedValue(status({ subscriptionEndsOn: '2026-12-31', serverNow: new Date(T0).toISOString() }));
+    await useAuthStore.getState().bootstrap();
+    expect(useAuthStore.getState().access).toEqual({ kind: 'open' });
+    expect(mockKv.get(HW)).toBe(String(T0));
+  });
+
+  it('çevrimdışı ve saat geri alınmış: tahmin geri gitmez, bitiş geçmişse kilit', async () => {
+    const nowSpy = jest.spyOn(Date, 'now').mockReturnValue(T0);
+    mockFetchStatus.mockResolvedValueOnce(status({ subscriptionEndsOn: '2026-12-11', serverNow: new Date(T0).toISOString() }));
+    await useAuthStore.getState().bootstrap();
+    nowSpy.mockReturnValue(T0 + 2 * DAY); // saat ilerledi, bitiş geçti
+    mockFetchStatus.mockRejectedValueOnce(new RemoteFailure('network'));
+    await useAuthStore.getState().refresh();
+    expect(useAuthStore.getState().access).toEqual({ kind: 'locked', reason: 'subscription' });
+    nowSpy.mockReturnValue(T0); // saat geri alındı
+    mockFetchStatus.mockRejectedValueOnce(new RemoteFailure('network'));
+    await useAuthStore.getState().refresh();
+    expect(mockKv.get(HW)).toBe(String(T0 + 2 * DAY));
+    expect(useAuthStore.getState().access).toEqual({ kind: 'locked', reason: 'subscription' });
+  });
+
+  it('çevrimdışı ve saat ileri alınmış: erken kilit (kabul edilen bedel)', async () => {
+    const nowSpy = jest.spyOn(Date, 'now').mockReturnValue(T0);
+    mockFetchStatus.mockResolvedValueOnce(status({ subscriptionEndsOn: '2026-12-20', serverNow: new Date(T0).toISOString() }));
+    await useAuthStore.getState().bootstrap();
+    nowSpy.mockReturnValue(T0 + 30 * DAY);
+    mockFetchStatus.mockRejectedValueOnce(new RemoteFailure('network'));
+    await useAuthStore.getState().refresh();
+    expect(useAuthStore.getState().access).toEqual({ kind: 'locked', reason: 'subscription' });
+  });
+});
+
 describe('authStore.signIn', () => {
   it('ilk girişte boundCompanyId yazılır, ready', async () => {
     mockRemoteSignIn.mockResolvedValue(undefined);
