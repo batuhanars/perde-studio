@@ -49,10 +49,10 @@ function v21Db(): Db {
 
 describe('migration v22 (Teslim Revize AK)', () => {
   it('sürüm 22; mevcut satırlar not_ordered, ayar NULL, veri korunur', () => {
-    expect(CURRENT_SCHEMA_VERSION).toBe(25);
+    expect(CURRENT_SCHEMA_VERSION).toBe(26);
     const db = v21Db();
     migrate(db);
-    expect(readUserVersion(db)).toBe(25);
+    expect(readUserVersion(db)).toBe(26);
     expect(db.all<Row>('SELECT id, supply_status FROM product_layers')).toEqual([{ id: 'l1', supply_status: 'not_ordered' }]);
     expect(db.all<Row>('SELECT id, supply_status FROM layer_addons')).toEqual([{ id: 'ad1', supply_status: 'not_ordered' }]);
     expect(db.all<Row>('SELECT id, supply_status FROM order_items')).toEqual([{ id: 'i1', supply_status: 'not_ordered' }]);
@@ -77,7 +77,7 @@ describe('migration v22 (Teslim Revize AK)', () => {
     const snapshot = () => JSON.stringify([db.all('SELECT * FROM product_layers'), db.all('SELECT * FROM shop_settings')]);
     const first = snapshot();
     migrate(db);
-    expect(readUserVersion(db)).toBe(25);
+    expect(readUserVersion(db)).toBe(26);
     expect(snapshot()).toBe(first);
   });
 
@@ -149,7 +149,7 @@ describe('migration v22 (Teslim Revize AK)', () => {
       const candidate = openNodeDb(file);
       fillV21(candidate);
       expect(inspectBackup(candidate)).toMatchObject({ ok: true, customerCount: 1, orderCount: 1 });
-      expect(readUserVersion(candidate)).toBe(25);
+      expect(readUserVersion(candidate)).toBe(26);
       candidate.close();
 
       const live = openNodeDb();

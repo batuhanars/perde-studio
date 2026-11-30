@@ -43,10 +43,10 @@ function v19Db(): Db {
 
 describe('migration v20 (Teslim Revize AG)', () => {
   it('sürüm 20; bölen NULL, mevcut tür m2, yüzde ve tutar aynen', () => {
-    expect(CURRENT_SCHEMA_VERSION).toBe(25);
+    expect(CURRENT_SCHEMA_VERSION).toBe(26);
     const db = v19Db();
     migrate(db);
-    expect(readUserVersion(db)).toBe(25);
+    expect(readUserVersion(db)).toBe(26);
     expect(db.all<Row>('SELECT id, discount, discount_percent, discount_divisor FROM orders ORDER BY id')).toEqual([
       { id: 'o1', discount: null, discount_percent: 10, discount_divisor: null },
       { id: 'o2', discount: 250, discount_percent: null, discount_divisor: null },
@@ -73,7 +73,7 @@ describe('migration v20 (Teslim Revize AG)', () => {
     migrate(db);
     const first = JSON.stringify(db.all('SELECT * FROM layer_addons ORDER BY id'));
     migrate(db);
-    expect(readUserVersion(db)).toBe(25);
+    expect(readUserVersion(db)).toBe(26);
     expect(JSON.stringify(db.all('SELECT * FROM layer_addons ORDER BY id'))).toBe(first);
   });
 

@@ -50,8 +50,8 @@ describe('migration v13: discount_includes_items ve canvas_y x1,7 (Teslim J5, J6
     const db = v12Db();
     migrate(db);
 
-    expect(readUserVersion(db)).toBe(25);
-    expect(CURRENT_SCHEMA_VERSION).toBe(25);
+    expect(readUserVersion(db)).toBe(26);
+    expect(CURRENT_SCHEMA_VERSION).toBe(26);
     const orders = loadAll(db).orders;
     expect(orders.map((order) => order.discountIncludesItems)).toEqual([false, false]);
     // Açık: liste 1000, %10 = 100, anlaşılan 900, aksesuar 200 -> 1100 (eski hesap)
@@ -72,7 +72,7 @@ describe('migration v13: discount_includes_items ve canvas_y x1,7 (Teslim J5, J6
     const db = v12Db();
     insert(db, 'app_meta', { key: 'snapshot_at', value: NOW });
     expect(inspectBackup(db)).toMatchObject({ ok: true, orderCount: 2 });
-    expect(readUserVersion(db)).toBe(25);
+    expect(readUserVersion(db)).toBe(26);
     migrate(db);
     expect(db.all<{ canvas_y: number }>('SELECT canvas_y FROM windows WHERE id = ?', ['w1'])[0].canvas_y).toBe(0.85);
   });

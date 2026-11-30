@@ -769,11 +769,68 @@ ALTER TABLE orders ADD COLUMN deposit_method TEXT;
 `;
 
 /**
+ * v26 (Senkron K4b-1): senkron sütunları, 16 yerel tablonun hepsinde. `sync_pending` = buluta gönderilmeyi bekliyor,
+ * `sync_rev` = satır her yazıldığında artan sayaç (gönderim sürerken yapılan düzeltme kaybolmasın), `sync_changed_at` =
+ * ilk bekleyen değişikliğin zamanı. Veri dönüştürülmez: mevcut satırlar `sync_pending = 0` kalır, ilk yükleme
+ * (K4b-3) canlı satırları kendisi işaretler.
+ */
+const SCHEMA_V26 = `
+ALTER TABLE customers ADD COLUMN sync_pending INTEGER NOT NULL DEFAULT 0 CHECK (sync_pending IN (0, 1));
+ALTER TABLE customers ADD COLUMN sync_rev INTEGER NOT NULL DEFAULT 0;
+ALTER TABLE customers ADD COLUMN sync_changed_at TEXT;
+ALTER TABLE orders ADD COLUMN sync_pending INTEGER NOT NULL DEFAULT 0 CHECK (sync_pending IN (0, 1));
+ALTER TABLE orders ADD COLUMN sync_rev INTEGER NOT NULL DEFAULT 0;
+ALTER TABLE orders ADD COLUMN sync_changed_at TEXT;
+ALTER TABLE order_items ADD COLUMN sync_pending INTEGER NOT NULL DEFAULT 0 CHECK (sync_pending IN (0, 1));
+ALTER TABLE order_items ADD COLUMN sync_rev INTEGER NOT NULL DEFAULT 0;
+ALTER TABLE order_items ADD COLUMN sync_changed_at TEXT;
+ALTER TABLE order_payments ADD COLUMN sync_pending INTEGER NOT NULL DEFAULT 0 CHECK (sync_pending IN (0, 1));
+ALTER TABLE order_payments ADD COLUMN sync_rev INTEGER NOT NULL DEFAULT 0;
+ALTER TABLE order_payments ADD COLUMN sync_changed_at TEXT;
+ALTER TABLE order_contracts ADD COLUMN sync_pending INTEGER NOT NULL DEFAULT 0 CHECK (sync_pending IN (0, 1));
+ALTER TABLE order_contracts ADD COLUMN sync_rev INTEGER NOT NULL DEFAULT 0;
+ALTER TABLE order_contracts ADD COLUMN sync_changed_at TEXT;
+ALTER TABLE rooms ADD COLUMN sync_pending INTEGER NOT NULL DEFAULT 0 CHECK (sync_pending IN (0, 1));
+ALTER TABLE rooms ADD COLUMN sync_rev INTEGER NOT NULL DEFAULT 0;
+ALTER TABLE rooms ADD COLUMN sync_changed_at TEXT;
+ALTER TABLE windows ADD COLUMN sync_pending INTEGER NOT NULL DEFAULT 0 CHECK (sync_pending IN (0, 1));
+ALTER TABLE windows ADD COLUMN sync_rev INTEGER NOT NULL DEFAULT 0;
+ALTER TABLE windows ADD COLUMN sync_changed_at TEXT;
+ALTER TABLE width_segments ADD COLUMN sync_pending INTEGER NOT NULL DEFAULT 0 CHECK (sync_pending IN (0, 1));
+ALTER TABLE width_segments ADD COLUMN sync_rev INTEGER NOT NULL DEFAULT 0;
+ALTER TABLE width_segments ADD COLUMN sync_changed_at TEXT;
+ALTER TABLE product_layers ADD COLUMN sync_pending INTEGER NOT NULL DEFAULT 0 CHECK (sync_pending IN (0, 1));
+ALTER TABLE product_layers ADD COLUMN sync_rev INTEGER NOT NULL DEFAULT 0;
+ALTER TABLE product_layers ADD COLUMN sync_changed_at TEXT;
+ALTER TABLE rustik_attachments ADD COLUMN sync_pending INTEGER NOT NULL DEFAULT 0 CHECK (sync_pending IN (0, 1));
+ALTER TABLE rustik_attachments ADD COLUMN sync_rev INTEGER NOT NULL DEFAULT 0;
+ALTER TABLE rustik_attachments ADD COLUMN sync_changed_at TEXT;
+ALTER TABLE layer_addons ADD COLUMN sync_pending INTEGER NOT NULL DEFAULT 0 CHECK (sync_pending IN (0, 1));
+ALTER TABLE layer_addons ADD COLUMN sync_rev INTEGER NOT NULL DEFAULT 0;
+ALTER TABLE layer_addons ADD COLUMN sync_changed_at TEXT;
+ALTER TABLE fabrics ADD COLUMN sync_pending INTEGER NOT NULL DEFAULT 0 CHECK (sync_pending IN (0, 1));
+ALTER TABLE fabrics ADD COLUMN sync_rev INTEGER NOT NULL DEFAULT 0;
+ALTER TABLE fabrics ADD COLUMN sync_changed_at TEXT;
+ALTER TABLE pleat_types ADD COLUMN sync_pending INTEGER NOT NULL DEFAULT 0 CHECK (sync_pending IN (0, 1));
+ALTER TABLE pleat_types ADD COLUMN sync_rev INTEGER NOT NULL DEFAULT 0;
+ALTER TABLE pleat_types ADD COLUMN sync_changed_at TEXT;
+ALTER TABLE product_variants ADD COLUMN sync_pending INTEGER NOT NULL DEFAULT 0 CHECK (sync_pending IN (0, 1));
+ALTER TABLE product_variants ADD COLUMN sync_rev INTEGER NOT NULL DEFAULT 0;
+ALTER TABLE product_variants ADD COLUMN sync_changed_at TEXT;
+ALTER TABLE contract_clauses ADD COLUMN sync_pending INTEGER NOT NULL DEFAULT 0 CHECK (sync_pending IN (0, 1));
+ALTER TABLE contract_clauses ADD COLUMN sync_rev INTEGER NOT NULL DEFAULT 0;
+ALTER TABLE contract_clauses ADD COLUMN sync_changed_at TEXT;
+ALTER TABLE shop_settings ADD COLUMN sync_pending INTEGER NOT NULL DEFAULT 0 CHECK (sync_pending IN (0, 1));
+ALTER TABLE shop_settings ADD COLUMN sync_rev INTEGER NOT NULL DEFAULT 0;
+ALTER TABLE shop_settings ADD COLUMN sync_changed_at TEXT;
+`;
+
+/**
  * `MIGRATIONS[i]`, `user_version = i` iken uygulanır; sonra `user_version`
  * `i + 1` olur (K9). Yayınlanmış bir migration bir daha düzenlenmez:
  * değişiklik yeni eleman olarak eklenir.
  */
-export const MIGRATIONS: readonly string[] = [SCHEMA_V1, SCHEMA_V2, SCHEMA_V3, SCHEMA_V4, SCHEMA_V5, SCHEMA_V6, SCHEMA_V7, SCHEMA_V8, SCHEMA_V9, SCHEMA_V10, SCHEMA_V11, SCHEMA_V12, SCHEMA_V13, SCHEMA_V14, SCHEMA_V15, SCHEMA_V16, SCHEMA_V17, SCHEMA_V18, SCHEMA_V19, SCHEMA_V20, SCHEMA_V21, SCHEMA_V22, SCHEMA_V23, SCHEMA_V24, SCHEMA_V25];
+export const MIGRATIONS: readonly string[] = [SCHEMA_V1, SCHEMA_V2, SCHEMA_V3, SCHEMA_V4, SCHEMA_V5, SCHEMA_V6, SCHEMA_V7, SCHEMA_V8, SCHEMA_V9, SCHEMA_V10, SCHEMA_V11, SCHEMA_V12, SCHEMA_V13, SCHEMA_V14, SCHEMA_V15, SCHEMA_V16, SCHEMA_V17, SCHEMA_V18, SCHEMA_V19, SCHEMA_V20, SCHEMA_V21, SCHEMA_V22, SCHEMA_V23, SCHEMA_V24, SCHEMA_V25, SCHEMA_V26];
 
 export const CURRENT_SCHEMA_VERSION = MIGRATIONS.length;
 

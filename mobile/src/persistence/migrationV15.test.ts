@@ -11,6 +11,7 @@ import { diffOrders } from './diff';
 import { loadAll } from './loadAll';
 import { CURRENT_SCHEMA_VERSION, MIGRATIONS, migrate, readUserVersion } from './migrations';
 import { openNodeDb } from './testing/nodeDb';
+import { stripSync } from './testing/stripSync';
 
 const NOW = '2026-11-03T10:00:00.000Z';
 
@@ -25,7 +26,7 @@ function insert(db: Db, table: string, row: Record<string, SqlValue>): void {
 type Row = Record<string, SqlValue>;
 
 function layerRows(db: Db): Row[] {
-  return db.all<Row>('SELECT * FROM product_layers ORDER BY id');
+  return stripSync(db.all<Row>('SELECT * FROM product_layers ORDER BY id'));
 }
 
 /**
@@ -75,8 +76,8 @@ describe('migration v15: ürün tipleri, seçenekler, çift bölme, ek kalem (Te
 
     migrate(db);
 
-    expect(readUserVersion(db)).toBe(25);
-    expect(CURRENT_SCHEMA_VERSION).toBe(25);
+    expect(readUserVersion(db)).toBe(26);
+    expect(CURRENT_SCHEMA_VERSION).toBe(26);
     const after = layerRows(db);
     expect(after).toHaveLength(before.length);
     for (let index = 0; index < before.length; index += 1) {
@@ -86,7 +87,7 @@ describe('migration v15: ürün tipleri, seçenekler, çift bölme, ek kalem (Te
       expect([options, pair_id, pair_part]).toEqual([null, null, null]);
     }
     // Atamalar aynen, FK ihlali yok.
-    expect(db.all<Row>('SELECT * FROM rustik_attachments ORDER BY id')).toEqual(attachmentsBefore);
+    expect(stripSync(db.all<Row>('SELECT * FROM rustik_attachments ORDER BY id'))).toEqual(attachmentsBefore);
     expect(db.all('PRAGMA foreign_key_check')).toEqual([]);
     expect(db.all<{ foreign_keys: number }>('PRAGMA foreign_keys')[0].foreign_keys).toBe(1);
     // layer_addons boş.
@@ -232,7 +233,7 @@ describe('migration v15: ürün tipleri, seçenekler, çift bölme, ek kalem (Te
       insert(candidate, 'rustik_attachments', { id: 'tul1', rustik_layer_id: 'rus1', updated_at: NOW });
 
       expect(inspectBackup(candidate)).toMatchObject({ ok: true, customerCount: 1, orderCount: 1 });
-      expect(readUserVersion(candidate)).toBe(25);
+      expect(readUserVersion(candidate)).toBe(26);
       candidate.close();
 
       const live = openNodeDb();
