@@ -4,10 +4,11 @@ import { type AccessResult, type AccountStatus, estimateServerNow, evaluateAcces
 import { fetchAccountStatus } from '../remote/accountStatus';
 import { getStoredEmail, hasStoredSession, onSignedOut, signIn as remoteSignIn, signOutLocal, updatePassword } from '../remote/auth';
 import { AUTH_ENABLED, isRemoteConfigured } from '../remote/config';
-import { type RemoteError, toRemoteFailure } from '../remote/errors';
+import { type RemoteError, RemoteFailure, toRemoteFailure } from '../remote/errors';
 import {
   bumpClockHighWater,
   resetClockHighWater,
+  type CachedStatus,
   clearCachedStatus,
   readBoundCompanyId,
   readCachedStatus,
@@ -50,6 +51,31 @@ function accessFrom(status: AccountStatus, deviceNowAtFetch: number, clockHighWa
   return evaluateAccess(status, estimated);
 }
 
+/**
+ * Durum çağrısının zaman sınırı (ms). Süresi dolmuş erişim anahtarıyla
+ * çevrimdışıyken `rpc` önce oturumu yenilemeye çalışır; auth-js
+ * `_refreshAccessToken` geri çekilmeli yeniden denemeyi 30 sn'lik tick süresi
+ * dolana kadar sürdürür (GoTrueClient.ts ~4843-4865, AUTO_REFRESH_TICK_DURATION_MS
+ * = 30 sn) ve rpc bunu bekler. Sınır dolunca ağ hatası sayılır (önbellek yolu).
+ */
+const STATUS_TIMEOUT_MS = 8000;
+
+function fetchStatusWithTimeout(): Promise<AccountStatus | null> {
+  return new Promise((resolve, reject) => {
+    const timer = setTimeout(() => reject(new RemoteFailure('network', 'timeout')), STATUS_TIMEOUT_MS);
+    fetchAccountStatus().then(
+      (value) => {
+        clearTimeout(timer);
+        resolve(value);
+      },
+      (error) => {
+        clearTimeout(timer);
+        reject(error);
+      },
+    );
+  });
+}
+
 let unsubscribeSignedOut: (() => void) | null = null;
 let inFlight: Promise<void> | null = null;
 
@@ -72,6 +98,16 @@ export const useAuthStore = create<AuthStore>((set, get) => {
     set({ phase: 'signedOut', status: null, access: null, email: null });
   }
 
+  /** Önbellekteki durumla `ready` (çevrimdışı yolun aynısı). */
+  function applyCached(cached: CachedStatus, clock: number): void {
+    set({
+      status: cached.status,
+      access: accessFrom(cached.status, cached.deviceNowAtFetch, clock),
+      phase: 'ready',
+    });
+    void loadEmail();
+  }
+
   async function runRefresh(): Promise<void> {
     const clock = bumpClockHighWater(Date.now());
     if (!(await hasStoredSession())) {
@@ -79,7 +115,7 @@ export const useAuthStore = create<AuthStore>((set, get) => {
       return;
     }
     try {
-      const status = await fetchAccountStatus();
+      const status = await fetchStatusWithTimeout();
       if (status === null) {
         // Sunucu açıkça "bu kişi bir firmaya bağlı değil" dedi: oturum anlamsız.
         await signOutLocal();
@@ -94,12 +130,7 @@ export const useAuthStore = create<AuthStore>((set, get) => {
         applySignedOut();
         return;
       }
-      set({
-        status: cached.status,
-        access: accessFrom(cached.status, cached.deviceNowAtFetch, clock),
-        phase: 'ready',
-      });
-      void loadEmail();
+      applyCached(cached, clock);
     }
   }
 
@@ -118,6 +149,14 @@ export const useAuthStore = create<AuthStore>((set, get) => {
       if (unsubscribeSignedOut === null) {
         // Sunucu oturumu reddederse (SIGNED_OUT) kullanıcı dışarı düşer; başka hiçbir durumda.
         unsubscribeSignedOut = onSignedOut(applySignedOut);
+      }
+      // Önbellek ve kayıtlı oturum varsa ağı BEKLEMEDEN açılır; durum arka planda
+      // yenilenir (kilit/şerit gerekirse sonradan iner). Yoksa sonucu bekler.
+      const cached = readCachedStatus();
+      if (cached !== null && (await hasStoredSession())) {
+        applyCached(cached, bumpClockHighWater(Date.now()));
+        void get().refresh();
+        return;
       }
       await get().refresh();
     },

@@ -143,6 +143,100 @@ describe('authStore.bootstrap', () => {
   });
 });
 
+describe('açılışta ağı beklememe ve zaman sınırı', () => {
+  const T0 = Date.parse('2026-12-10T12:00:00+03:00');
+
+  function seedCache(overrides: Partial<AccountStatus> = {}) {
+    mockKv.set(
+      'perde.auth.status',
+      JSON.stringify({ status: status({ subscriptionEndsOn: '2026-12-31', serverNow: new Date(T0).toISOString(), ...overrides }), deviceNowAtFetch: T0 }),
+    );
+  }
+
+  beforeEach(() => {
+    jest.useFakeTimers({ now: T0 });
+  });
+  afterEach(() => {
+    jest.useRealTimers();
+  });
+
+  it('önbellek varken fetch asılı olsa da bootstrap hemen ready olur', async () => {
+    seedCache();
+    mockFetchStatus.mockReturnValue(new Promise(() => {}));
+    await useAuthStore.getState().bootstrap();
+    expect(useAuthStore.getState().phase).toBe('ready');
+    expect(useAuthStore.getState().access).toEqual({ kind: 'open' });
+    await jest.advanceTimersByTimeAsync(8000); // asılı isteği zaman sınırıyla boşalt
+  });
+
+  it('arka plan yenilemesi kilitli durum getirince access locked olur', async () => {
+    seedCache();
+    let resolveFetch: (value: AccountStatus) => void = () => {};
+    mockFetchStatus.mockReturnValue(new Promise<AccountStatus>((resolve) => (resolveFetch = resolve)));
+    await useAuthStore.getState().bootstrap();
+    expect(useAuthStore.getState().access).toEqual({ kind: 'open' });
+    resolveFetch(status({ active: false, serverNow: new Date(T0).toISOString() }));
+    await jest.advanceTimersByTimeAsync(0);
+    expect(useAuthStore.getState().access).toEqual({ kind: 'locked', reason: 'inactive' });
+  });
+
+  it('önbellek yokken bootstrap fetch sonucunu bekler', async () => {
+    let resolveFetch: (value: AccountStatus) => void = () => {};
+    mockFetchStatus.mockReturnValue(new Promise<AccountStatus>((resolve) => (resolveFetch = resolve)));
+    let done = false;
+    const pending = useAuthStore.getState().bootstrap().then(() => {
+      done = true;
+    });
+    await jest.advanceTimersByTimeAsync(1000);
+    expect(done).toBe(false);
+    expect(useAuthStore.getState().phase).toBe('checking');
+    resolveFetch(status({ serverNow: new Date(T0).toISOString() }));
+    await pending;
+    expect(useAuthStore.getState().phase).toBe('ready');
+  });
+
+  it('zaman sınırı: fetch 8 sn içinde dönmezse çevrimdışı yolu çalışır', async () => {
+    mockFetchStatus.mockReturnValue(new Promise(() => {}));
+    let done = false;
+    const pending = useAuthStore.getState().bootstrap().then(() => {
+      done = true;
+    });
+    await jest.advanceTimersByTimeAsync(7999);
+    expect(done).toBe(false);
+    await jest.advanceTimersByTimeAsync(1);
+    await pending;
+    expect(done).toBe(true);
+    expect(useAuthStore.getState().phase).toBe('signedOut'); // önbellek yok: çevrimdışı yolun sonucu
+    expect(jest.getTimerCount()).toBe(0); // zamanlayıcı sızıntısı yok
+  });
+
+  it('zaman sınırı önbellekli refresh için de geçerli, oturum düşmez', async () => {
+    seedCache();
+    mockFetchStatus.mockReturnValue(new Promise(() => {}));
+    await useAuthStore.getState().bootstrap();
+    await jest.advanceTimersByTimeAsync(8000);
+    expect(useAuthStore.getState().phase).toBe('ready');
+    mockFetchStatus.mockReturnValue(new Promise(() => {}));
+    let done = false;
+    const pending = useAuthStore.getState().refresh().then(() => {
+      done = true;
+    });
+    await jest.advanceTimersByTimeAsync(8000);
+    await pending;
+    expect(done).toBe(true);
+    expect(mockSignOutLocal).not.toHaveBeenCalled();
+  });
+
+  it('arka plan ve öne geliş yenilemesi çakışırsa tek istek atılır', async () => {
+    seedCache();
+    mockFetchStatus.mockReturnValue(new Promise(() => {}));
+    await useAuthStore.getState().bootstrap();
+    void useAuthStore.getState().refresh();
+    expect(mockFetchStatus).toHaveBeenCalledTimes(1);
+    await jest.advanceTimersByTimeAsync(8000);
+  });
+});
+
 describe('authStore.email', () => {
   it('ready olunca e-posta depodan yüklenir, çıkışta silinir', async () => {
     mockFetchStatus.mockResolvedValue(status());
