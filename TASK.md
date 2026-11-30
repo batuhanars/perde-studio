@@ -2561,6 +2561,6 @@ Contract: `contracts/TABLET_GIRIS_CONTRACT.md`. **DEVREDİLDİ (2026-11-30).** Y
 
 Contract: `contracts/BULUT_SEMASI_CONTRACT.md`. **DEVREDİLDİ (2026-11-30).** Yalnız `supabase/`, yeni migration (K1 migration'ı değişmez). Yazma yolu yok (K4). Dev uzak projeye bağlanmaz, push etmez.
 
-- [ ] K3a tablolar + fiyat tabloları + `company_settings` alanları + bileşik fk'ler + `stamp_row` + `purge_tombstone` + testler 7–10, 12–14, commit
+- [x] K3a tablolar + fiyat tabloları + `company_settings` alanları + bileşik fk'ler + `stamp_row` + `purge_tombstone` + testler 7–10, 12–14, commit
 - [ ] K3b RLS + yardımcılar + numara sayacı ve `reserve_order_numbers` + testler 1–6, 11, commit
 - [ ] PM: migration denetimi; sahibiyle `db push --remote --agent no`; SQL Editor'da iki firmalı görünürlük denetimi; push
