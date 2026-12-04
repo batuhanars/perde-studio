@@ -2,7 +2,7 @@
   "expo": {
     "name": "Perde Studio",
     "slug": "perde-studio",
-    "version": "1.0.17",
+    "version": "1.0.18",
     "scheme": "perdestudio",
     "orientation": "landscape",
     "icon": "./assets/icon.png",
@@ -10,7 +10,7 @@
     "newArchEnabled": true,
     "android": {
       "package": "com.perdestudio.app",
-      "versionCode": 18,
+      "versionCode": 19,
       "adaptiveIcon": {
         "backgroundColor": "#F6F5F0",
         "foregroundImage": "./assets/android-icon-foreground.png",
@@ -55,6 +55,7 @@
     "plugins": [
       "expo-font",
       "./plugins/withReleaseSigning",
+      "./plugins/withOptionalFeatures",
       "expo-router",
       [
         "expo-notifications",

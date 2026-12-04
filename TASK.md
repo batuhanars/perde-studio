@@ -2608,5 +2608,5 @@ Contract: `contracts/SENKRON_SURUM_CONTRACT.md`. **DEVREDİLDİ (2026-12-04).** 
 - [x] K5-2 Tablet sürüm kapısı (transport, errors, motor/store, rail, panel) + testler 2–5, commit
 - [x] K5-3 Güncelleme modülü (Kankaverse'ten), `appUpdateStore`, `AppUpdateBanner` + testler 6–7, commit
 - [x] K5-4 K4c açıkları (anında `refreshPending`, rail tek satır kısa metin, açık ölçü ekranında çekme testi) + test 8, commit
-- [ ] K5-5 Kod 19: `withOptionalFeatures` plugin, 1.0.18 / 19 + test 9, commit
+- [x] K5-5 Kod 19: `withOptionalFeatures` plugin, 1.0.18 / 19 + test 9, commit
 - [ ] PM: §8 doğrulaması (migration uzağa, emülatör a–e, Dahili uygulama paylaşımıyla bant, merged manifest); push
