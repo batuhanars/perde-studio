@@ -188,7 +188,7 @@ export function AppRail() {
               Senkron
             </AppText>
             {syncLine.text !== null && (
-              <AppText variant="body" className="font-sans-medium text-[12.5px]" style={{ color: SYNC_LINE_COLOR[syncLine.tone] }}>
+              <AppText variant="body" numberOfLines={1} className="font-sans-medium text-[12.5px]" style={{ color: SYNC_LINE_COLOR[syncLine.tone] }}>
                 {syncLine.text}
               </AppText>
             )}

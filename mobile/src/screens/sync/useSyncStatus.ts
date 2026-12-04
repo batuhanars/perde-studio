@@ -2,23 +2,29 @@ import { useEffect } from 'react';
 
 import { useAuthStore } from '../../store/authStore';
 import { useSyncStore } from '../../store/syncStore';
-import { syncBar, syncRailLine, type SyncBar, type SyncLine } from './syncTexts';
+import { syncBar, syncPanelLine, syncRailLine, type SyncBar, type SyncLine, type SyncLineState } from './syncTexts';
 
-/** Rail, panel ve şerit aynı durumu okur (`useBackupStatus` deseni). `now` her çizimde alınır. */
-export function useSyncLine(): SyncLine {
+function useSyncLineState(): SyncLineState {
   const state = useSyncStore();
-  return syncRailLine(
-    {
-      rejectionCount: state.rejections.length,
-      awaitingInitialUpload: state.awaitingInitialUpload,
-      status: state.status,
-      pendingOrderCount: state.pendingOrderCount,
-      pendingCustomerCount: state.pendingCustomerCount,
-      pendingSettings: state.pendingSettings,
-      lastSuccessAt: state.lastSuccessAt,
-    },
-    new Date(),
-  );
+  return {
+    rejectionCount: state.rejections.length,
+    awaitingInitialUpload: state.awaitingInitialUpload,
+    status: state.status,
+    pendingOrderCount: state.pendingOrderCount,
+    pendingCustomerCount: state.pendingCustomerCount,
+    pendingSettings: state.pendingSettings,
+    lastSuccessAt: state.lastSuccessAt,
+  };
+}
+
+/** Rail alt satırı: kısa metin (K5 §4.2). Rail, panel ve şerit aynı durumu okur. `now` her çizimde alınır. */
+export function useSyncLine(): SyncLine {
+  return syncRailLine(useSyncLineState(), new Date());
+}
+
+/** Senkron paneli durum satırı: uzun metin. */
+export function useSyncPanelLine(): SyncLine {
+  return syncPanelLine(useSyncLineState(), new Date());
 }
 
 export function useSyncBar(): SyncBar | null {

@@ -18,6 +18,13 @@ describe('classifyRemoteError', () => {
     expect(classifyRemoteError({ message: 'TypeError: Failed to fetch', code: '' })).toBe('network');
   });
 
+  it('sürüm kapısı: SY426 ya da update_required mesajı', () => {
+    expect(classifyRemoteError({ code: 'SY426', message: 'update_required', details: null, hint: null })).toBe('update_required');
+    expect(classifyRemoteError({ code: '', message: 'update_required' })).toBe('update_required');
+    expect(classifyRemoteError(new RemoteFailure('update_required'))).toBe('update_required');
+    expect(toRemoteFailure({ code: 'SY426', message: 'update_required' }).kind).toBe('update_required');
+  });
+
   it('bilinmeyen', () => {
     expect(classifyRemoteError(new Error('boom'))).toBe('unknown');
     expect(classifyRemoteError('x')).toBe('unknown');

@@ -12,7 +12,7 @@ import { BackupPanelContent } from '../backup/components/BackupPanelContent';
 import { useBackupActions } from '../backup/useBackupActions';
 import { SYNC_BAR_TEXT, rejectionText } from './syncTexts';
 import { useSyncActions } from './useSyncActions';
-import { useSyncLine } from './useSyncStatus';
+import { useSyncPanelLine } from './useSyncStatus';
 
 interface SyncPanelProps {
   visible: boolean;
@@ -33,7 +33,7 @@ const LINE_TEXT_CLASS = { error: 'text-danger-fg', warn: 'text-eksik-text', neut
 export function SyncPanel({ visible, onClose }: SyncPanelProps) {
   const { width: screenWidth } = useWindowDimensions();
   const boxWidth = clampWidth(screenWidth, LAYOUT.customerFormBox);
-  const line = useSyncLine();
+  const line = useSyncPanelLine();
   const awaiting = useSyncStore((state) => state.awaitingInitialUpload);
   const rejections = useSyncStore((state) => state.rejections);
   const isOwner = useAuthStore((state) => state.status?.role === 'owner');

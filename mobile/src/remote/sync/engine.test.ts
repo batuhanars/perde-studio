@@ -254,6 +254,39 @@ describe('gönderim (test 5)', () => {
     expect(allPending(db)).toBe(TOTAL);
   });
 
+  it('sürüm kapısı (push): tur "update_required", işaretler yerinde, önbellekte ret yok, çekme yapılmaz', async () => {
+    const db = freshDb();
+    seedFixture(db);
+    const server = fakeServer();
+    server.failPushAt = { call: 1, error: new RemoteFailure('update_required', 'update_required') };
+    const cache = memoryCache({ initialSyncDone: true, cursor: '0' });
+    const outcome = await runTurn(depsFor(db, server, cache));
+    expect(outcome).toEqual({ kind: 'update_required' });
+    expect(allPending(db)).toBe(TOTAL);
+    expect(cache.read().rejections).toEqual([]);
+    expect(server.pulls).toEqual([]);
+  });
+
+  it('sürüm kapısı (pull): tur "update_required", imleç ilerlemez', async () => {
+    const db = freshDb();
+    const server = fakeServer();
+    server.failPull = new RemoteFailure('update_required', 'update_required');
+    const cache = memoryCache({ initialSyncDone: true, cursor: '5' });
+    expect(await runTurn(depsFor(db, server, cache))).toEqual({ kind: 'update_required' });
+    expect(cache.read().cursor).toBe('5');
+  });
+
+  it('sürüm kapısı: ilk yükleme update_required döner, canlı satırlar işaretli kalır', async () => {
+    const db = freshDb();
+    seedFixture(db);
+    const server = fakeServer();
+    server.failPushAt = { call: 1, error: new RemoteFailure('update_required', 'update_required') };
+    const cache = memoryCache();
+    expect(await runInitialUpload(depsFor(db, server, cache))).toEqual({ kind: 'update_required' });
+    expect(cache.read().initialSyncDone).toBe(false);
+    expect(allPending(db)).toBe(TOTAL);
+  });
+
   it('bekleyen yoksa ağ çağrısı yok (gönderim)', async () => {
     const db = freshDb();
     const server = fakeServer();

@@ -8,6 +8,7 @@ import {
   staleDays,
   SYNC_REMINDER_DAYS,
   syncBar,
+  syncPanelLine,
   syncRailLine,
   type SyncLineState,
 } from './syncTexts';
@@ -51,28 +52,35 @@ describe('formatSyncTime', () => {
   });
 });
 
-describe('syncRailLine (§2 tablosu ve öncelik)', () => {
-  it('ret en üstte', () => {
+describe('syncRailLine (K5 §4.2: kısa metinler ve öncelik)', () => {
+  it('güncelleme gerekli en üstte (ret, ilk yükleme, gönderiliyor, bekleyen olsa da)', () => {
+    const line = syncRailLine(
+      { ...base, status: 'update_required', rejectionCount: 2, awaitingInitialUpload: true, pendingOrderCount: 3 },
+      NOW,
+    );
+    expect(line).toEqual({ text: 'Güncelleme gerekli', tone: 'error' });
+  });
+  it('ret ikinci', () => {
     const line = syncRailLine({ ...base, rejectionCount: 2, awaitingInitialUpload: true, status: 'syncing', pendingOrderCount: 3 }, NOW);
-    expect(line).toEqual({ text: '2 değişiklik gönderilemedi', tone: 'error' });
+    expect(line).toEqual({ text: '2 gönderilemedi', tone: 'error' });
   });
   it('ilk yükleme bekliyor', () => {
-    expect(syncRailLine({ ...base, awaitingInitialUpload: true, status: 'syncing' }, NOW)).toEqual({ text: 'Veriler henüz gönderilmedi', tone: 'warn' });
+    expect(syncRailLine({ ...base, awaitingInitialUpload: true, status: 'syncing' }, NOW)).toEqual({ text: 'Henüz gönderilmedi', tone: 'warn' });
   });
   it('gönderiliyor', () => {
     expect(syncRailLine({ ...base, status: 'syncing', pendingOrderCount: 2 }, NOW)).toEqual({ text: 'Gönderiliyor…', tone: 'neutral' });
   });
-  it('internet yok + bekleyen', () => {
-    expect(syncRailLine({ ...base, status: 'offline', pendingOrderCount: 1 }, NOW)).toEqual({ text: 'İnternet yok · 1 sipariş bekliyor', tone: 'warn' });
-    expect(syncRailLine({ ...base, status: 'offline', pendingCustomerCount: 1 }, NOW).text).toBe('İnternet yok · değişiklik bekliyor');
+  it('internet yok + bekleyen: sipariş varsa sayı, yoksa yalnız "İnternet yok"', () => {
+    expect(syncRailLine({ ...base, status: 'offline', pendingOrderCount: 1 }, NOW)).toEqual({ text: 'İnternet yok · 1 bekliyor', tone: 'warn' });
+    expect(syncRailLine({ ...base, status: 'offline', pendingCustomerCount: 1 }, NOW)).toEqual({ text: 'İnternet yok', tone: 'warn' });
   });
   it('bekleyen: sipariş sayısıyla; müşteri ya da ayar ise sayısız', () => {
-    expect(syncRailLine({ ...base, pendingOrderCount: 3 }, NOW)).toEqual({ text: '3 siparişte değişiklik bekliyor', tone: 'neutral' });
+    expect(syncRailLine({ ...base, pendingOrderCount: 3 }, NOW)).toEqual({ text: '3 sipariş bekliyor', tone: 'neutral' });
     expect(syncRailLine({ ...base, pendingCustomerCount: 2 }, NOW).text).toBe('Değişiklik bekliyor');
     expect(syncRailLine({ ...base, pendingSettings: true }, NOW).text).toBe('Değişiklik bekliyor');
   });
   it('hata, bekleyen yoksa', () => {
-    expect(syncRailLine({ ...base, status: 'error' }, NOW)).toEqual({ text: 'Gönderilemedi, tekrar denenecek', tone: 'warn' });
+    expect(syncRailLine({ ...base, status: 'error' }, NOW)).toEqual({ text: 'Tekrar denenecek', tone: 'warn' });
   });
   it('internet yok ama bekleyen yok: sıradaki satıra düşer', () => {
     expect(syncRailLine({ ...base, status: 'offline' }, NOW).text).toBe('Gönderildi · 14:41');
@@ -83,6 +91,42 @@ describe('syncRailLine (§2 tablosu ve öncelik)', () => {
   });
   it('hiç tur tamamlanmadıysa alt satır yok', () => {
     expect(syncRailLine({ ...base, lastSuccessAt: null }, NOW).text).toBeNull();
+  });
+  it('rail metni kısa kalır (N = 999, en uzun satır 27 karakter; tek satır numberOfLines ile korunur)', () => {
+    const states: SyncLineState[] = [
+      { ...base, status: 'update_required' },
+      { ...base, rejectionCount: 999 },
+      { ...base, awaitingInitialUpload: true },
+      { ...base, status: 'syncing' },
+      { ...base, status: 'offline', pendingOrderCount: 999 },
+      { ...base, pendingOrderCount: 999 },
+      { ...base, pendingCustomerCount: 999 },
+      { ...base, status: 'error' },
+      { ...base, lastSuccessAt: '2026-11-28T10:00:00.000Z' },
+    ];
+    for (const state of states) {
+      const text = syncRailLine(state, NOW).text;
+      expect(text).not.toBeNull();
+      expect((text as string).length).toBeLessThanOrEqual(27);
+    }
+  });
+});
+
+describe('syncPanelLine (uzun metinler, K4c §2 + K5)', () => {
+  it('güncelleme gerekli: zorunlu metin, en üstte', () => {
+    expect(syncPanelLine({ ...base, status: 'update_required', rejectionCount: 1 }, NOW)).toEqual({
+      text: 'Uygulamanın yeni sürümü gerekiyor. Değişiklikleriniz bu tablette duruyor, güncelleyince gönderilecek.',
+      tone: 'error',
+    });
+  });
+  it('bugünkü uzun metinler korunur', () => {
+    expect(syncPanelLine({ ...base, rejectionCount: 2 }, NOW).text).toBe('2 değişiklik gönderilemedi');
+    expect(syncPanelLine({ ...base, awaitingInitialUpload: true }, NOW).text).toBe('Veriler henüz gönderilmedi');
+    expect(syncPanelLine({ ...base, status: 'offline', pendingOrderCount: 1 }, NOW).text).toBe('İnternet yok · 1 sipariş bekliyor');
+    expect(syncPanelLine({ ...base, status: 'offline', pendingCustomerCount: 1 }, NOW).text).toBe('İnternet yok · değişiklik bekliyor');
+    expect(syncPanelLine({ ...base, pendingOrderCount: 3 }, NOW).text).toBe('3 siparişte değişiklik bekliyor');
+    expect(syncPanelLine({ ...base, status: 'error' }, NOW).text).toBe('Gönderilemedi, tekrar denenecek');
+    expect(syncPanelLine(base, NOW).text).toBe('Gönderildi · 14:41');
   });
 });
 

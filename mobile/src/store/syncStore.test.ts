@@ -3,6 +3,7 @@ import { migrate } from '../persistence/migrations';
 import { openNodeDb } from '../persistence/testing/nodeDb';
 import { FIXTURE, IDS, NOW, seedFixture } from '../persistence/testing/syncFixture';
 import { applyRowOps } from '../persistence/applyRowOps';
+import { RemoteFailure } from '../remote/errors';
 import type { PulledPayload } from '../remote/sync/mapping';
 import type { PushPayload, PushResponse } from '../remote/sync/engine';
 
@@ -411,6 +412,24 @@ describe('store durumu', () => {
     expect(mockReload).toHaveBeenCalledTimes(1);
     await useSyncStore.getState().syncNow(); // aynı içerik değil ama boş çekme: reload yok
     expect(mockReload).toHaveBeenCalledTimes(1);
+  });
+});
+
+describe('sürüm kapısı (K5-2)', () => {
+  it('sunucu update_required derse: status update_required, işaretler yerinde, ret listesi boş; sonraki tetik yine dener', async () => {
+    markSynced();
+    seedFixture(mockDb);
+    mockPush.mockRejectedValueOnce(new RemoteFailure('update_required', 'update_required'));
+    await useSyncStore.getState().syncNow();
+    expect(useSyncStore.getState()).toMatchObject({ status: 'update_required', rejections: [] });
+    expect(useSyncStore.getState().pendingOrderCount).toBeGreaterThan(0);
+    expect(mockPull).not.toHaveBeenCalled();
+
+    // güncelleme gelmiş olabilir: bir sonraki tetik tekrar dener (ek zamanlayıcı yok)
+    acceptAll();
+    await useSyncStore.getState().syncNow();
+    expect(useSyncStore.getState().status).toBe('idle');
+    expect(useSyncStore.getState().pendingOrderCount).toBe(0);
   });
 });
 

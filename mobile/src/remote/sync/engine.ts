@@ -77,9 +77,13 @@ export interface EngineDeps {
 /** Gönderim parçası boyut sınırı (karakter, ~2 MB; contract §5.1 madde 2). */
 export const PUSH_CHUNK_LIMIT = 2_000_000;
 
-/** `NaN` yok: yalnız ağ hatasını (çevrimdışı) ötekilerden ayırır. */
-function failureKind(error: unknown): 'offline' | 'error' {
-  return toRemoteFailure(error).kind === 'network' ? 'offline' : 'error';
+type AbortKind = 'offline' | 'error' | 'update_required';
+
+/** Ağ hatasını (çevrimdışı) ve sürüm kapısını (K5) ötekilerden ayırır. */
+function failureKind(error: unknown): AbortKind {
+  const kind = toRemoteFailure(error).kind;
+  if (kind === 'network') return 'offline';
+  return kind === 'update_required' ? 'update_required' : 'error';
 }
 
 function failureMessage(error: unknown): string {
@@ -88,8 +92,8 @@ function failureMessage(error: unknown): string {
 
 /** Ağ/sunucu hatası: tur biter, işaretler kalır. */
 export class SyncAbort extends Error {
-  readonly kind: 'offline' | 'error';
-  constructor(kind: 'offline' | 'error', message: string) {
+  readonly kind: AbortKind;
+  constructor(kind: AbortKind, message: string) {
     super(message);
     this.name = 'SyncAbort';
     this.kind = kind;
@@ -286,6 +290,8 @@ export type TurnOutcome =
   /** İlk eşitleme yapılmadı ve yerelde canlı veri var: düğmeyle başlar (K4c). Ağ çağrısı yapılmadı. */
   | { kind: 'awaiting_initial_upload' }
   | { kind: 'offline' }
+  /** Sunucu bu istemci sürümünü kabul etmiyor (K5): işaretler yerinde, hiçbir şey silinmedi. */
+  | { kind: 'update_required' }
   | { kind: 'error'; message: string };
 
 /**
@@ -313,6 +319,7 @@ export type InitialUploadOutcome =
   /** Bir ya da daha çok satır reddedildi: `initialSyncDone` false kalır, liste `cache.rejections`ta. */
   | { kind: 'rejected'; count: number }
   | { kind: 'offline' }
+  | { kind: 'update_required' }
   | { kind: 'error'; message: string };
 
 /**
@@ -333,8 +340,12 @@ export async function runInitialUpload(deps: EngineDeps): Promise<InitialUploadO
   }
 }
 
-function outcomeOf(error: unknown): { kind: 'offline' } | { kind: 'error'; message: string } {
-  if (error instanceof SyncAbort) return error.kind === 'offline' ? { kind: 'offline' } : { kind: 'error', message: error.message };
+function outcomeOf(error: unknown): { kind: 'offline' } | { kind: 'update_required' } | { kind: 'error'; message: string } {
+  if (error instanceof SyncAbort) {
+    if (error.kind === 'offline') return { kind: 'offline' };
+    if (error.kind === 'update_required') return { kind: 'update_required' };
+    return { kind: 'error', message: error.message };
+  }
   return { kind: 'error', message: failureMessage(error) };
 }
 

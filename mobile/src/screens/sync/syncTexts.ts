@@ -59,9 +59,32 @@ export function hasPendingChanges(
   return state.pendingOrderCount > 0 || state.pendingCustomerCount > 0 || state.pendingSettings;
 }
 
-/** §2 tablosu; öncelik sırası yukarıdan aşağıya, ilk tutan yazılır. */
+export const SYNC_UPDATE_REQUIRED_PANEL_TEXT =
+  'Uygulamanın yeni sürümü gerekiyor. Değişiklikleriniz bu tablette duruyor, güncelleyince gönderilecek.';
+
+/**
+ * Rail alt satırı (K5-4, contract §4.2): TEK satır, kısa metin; uzun biçimler `syncPanelLine`de.
+ * Öncelik yukarıdan aşağıya, ilk tutan yazılır.
+ */
 export function syncRailLine(state: SyncLineState, now: Date): SyncLine {
   const pending = hasPendingChanges(state);
+  if (state.status === 'update_required') return { text: 'Güncelleme gerekli', tone: 'error' };
+  if (state.rejectionCount > 0) return { text: `${state.rejectionCount} gönderilemedi`, tone: 'error' };
+  if (state.awaitingInitialUpload) return { text: 'Henüz gönderilmedi', tone: 'warn' };
+  if (state.status === 'syncing') return { text: 'Gönderiliyor…', tone: 'neutral' };
+  if (state.status === 'offline' && pending) {
+    return { text: state.pendingOrderCount > 0 ? `İnternet yok · ${state.pendingOrderCount} bekliyor` : 'İnternet yok', tone: 'warn' };
+  }
+  if (pending) return { text: state.pendingOrderCount > 0 ? `${state.pendingOrderCount} sipariş bekliyor` : 'Değişiklik bekliyor', tone: 'neutral' };
+  if (state.status === 'error') return { text: 'Tekrar denenecek', tone: 'warn' };
+  if (state.lastSuccessAt !== null) return { text: `Gönderildi · ${formatSyncTime(state.lastSuccessAt, now)}`, tone: 'neutral' };
+  return { text: null, tone: 'neutral' };
+}
+
+/** Senkron paneli durum satırı (K4c §2 uzun metinleri + K5 güncelleme gerekli). Öncelik `syncRailLine` ile aynı. */
+export function syncPanelLine(state: SyncLineState, now: Date): SyncLine {
+  const pending = hasPendingChanges(state);
+  if (state.status === 'update_required') return { text: SYNC_UPDATE_REQUIRED_PANEL_TEXT, tone: 'error' };
   if (state.rejectionCount > 0) return { text: `${state.rejectionCount} değişiklik gönderilemedi`, tone: 'error' };
   if (state.awaitingInitialUpload) return { text: 'Veriler henüz gönderilmedi', tone: 'warn' };
   if (state.status === 'syncing') return { text: 'Gönderiliyor…', tone: 'neutral' };

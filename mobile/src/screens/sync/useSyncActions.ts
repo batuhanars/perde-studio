@@ -42,8 +42,8 @@ export function useSyncActions() {
   return {
     /** Tur ya da ilk yükleme sürerken düğmeler "Gönderiliyor…" yazar. */
     syncing: status === 'syncing',
-    /** Tur sürerken ya da onay penceresi açıkken düğmeler pasif. */
-    disabled: status === 'syncing' || confirming,
+    /** Tur sürerken, onay penceresi açıkken ya da güncelleme gerekirken (K5) düğmeler pasif. */
+    disabled: status === 'syncing' || status === 'update_required' || confirming,
     syncNow: () => void useSyncStore.getState().syncNow(),
     startInitialUpload,
   };

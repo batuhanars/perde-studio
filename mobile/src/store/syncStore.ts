@@ -21,7 +21,7 @@ import { readSyncCache, syncCachePort } from './syncCache';
  * okuyacağı alanlar ve eylemler. Ekran yok. Anahtar kapalıyken hiçbir eylem ağa, depoya ya da veritabanına
  * dokunmaz. Tur mantığı `remote/sync/engine.ts`te; burada yalnız tekilleştirme, durum ve bağlama.
  */
-export type SyncStatus = 'idle' | 'syncing' | 'offline' | 'error';
+export type SyncStatus = 'idle' | 'syncing' | 'offline' | 'update_required' | 'error';
 
 interface SyncStore {
   status: SyncStatus;
@@ -116,6 +116,7 @@ export const useSyncStore = create<SyncStore>((set, get) => {
     if (outcome.kind === 'done') set({ status: 'idle', awaitingInitialUpload: false });
     else if (outcome.kind === 'awaiting_initial_upload') set({ status: 'idle', awaitingInitialUpload: true });
     else if (outcome.kind === 'offline') set({ status: 'offline' });
+    else if (outcome.kind === 'update_required') set({ status: 'update_required' });
     else set({ status: 'error', errorMessage: outcome.message });
   }
 
@@ -175,6 +176,7 @@ export const useSyncStore = create<SyncStore>((set, get) => {
         if (outcome.kind === 'done') set({ status: 'idle', awaitingInitialUpload: false });
         else if (outcome.kind === 'rejected') set({ status: 'idle', awaitingInitialUpload: true });
         else if (outcome.kind === 'offline') set({ status: 'offline' });
+        else if (outcome.kind === 'update_required') set({ status: 'update_required', awaitingInitialUpload: true });
         else set({ status: 'error', errorMessage: outcome.message });
       })().finally(() => {
         inFlight = null;

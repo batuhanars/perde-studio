@@ -1,3 +1,4 @@
+import { CURRENT_SCHEMA_VERSION } from '../../persistence/migrations';
 import { getClient } from '../client';
 import { RemoteFailure, toRemoteFailure } from '../errors';
 import type { PushPayload, PushResponse, SyncTransport } from './engine';
@@ -29,7 +30,10 @@ async function call<T>(name: 'sync_push' | 'sync_pull', args: Record<string, unk
 
 export function createRemoteTransport(): SyncTransport {
   return {
-    push: (payload: PushPayload) => call<PushResponse>('sync_push', { p_payload: payload }),
-    pull: (cursor: string | null) => call<PulledPayload>('sync_pull', { p_after: cursor }),
+    // Sürüm kapısı (K5): yerel şema bulutla bire bir olduğundan yerel şema sürümü istemci sürümüdür.
+    push: (payload: PushPayload) =>
+      call<PushResponse>('sync_push', { p_payload: { ...payload, client_schema: CURRENT_SCHEMA_VERSION } }),
+    pull: (cursor: string | null) =>
+      call<PulledPayload>('sync_pull', { p_after: cursor, p_client: CURRENT_SCHEMA_VERSION }),
   };
 }
