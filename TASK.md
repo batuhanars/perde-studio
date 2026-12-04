@@ -2614,5 +2614,5 @@ Contract: `contracts/SENKRON_SURUM_CONTRACT.md`. **DEVREDİLDİ (2026-12-04).** 
 # Faz 2 — Kimlik K6 (Çıkış Yap) — 2026-12-04
 Contract: `contracts/CIKIS_CONTRACT.md`. 1.0.18 / kod 19'a girer (AAB yeniden derlenir).
 - [x] K6-1 Saf çıkış işlemi (tablo silme + meta, KV temizliği, authStore `signOut`, engeller) + testler 1–7, commit
-- [ ] K6-2 Hesap kartında Çıkış Yap, onay, engel/hata metinleri + test 8, commit
+- [x] K6-2 Hesap kartında Çıkış Yap, onay, engel/hata metinleri + test 8, commit
 - [ ] PM: §5 doğrulaması (emülatör), AAB yeniden derle

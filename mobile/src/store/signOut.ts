@@ -6,6 +6,7 @@ import { useAuthStore } from './authStore';
 import { clearSyncCache, readSyncCache } from './syncCache';
 import { useSyncStore } from './syncStore';
 import { useBackupStore } from './backupStore';
+import type { SignOutBlock } from '../screens/settings/signOutTexts';
 
 /**
  * Çıkış Yap (Kimlik K6, contract §1). Bulutta kopyası olmayan veri hiçbir yolla silinmez: önce senkron turu,
@@ -16,17 +17,7 @@ import { useBackupStore } from './backupStore';
 /** Senkron turunu en çok bu kadar bekler (ağ yoksa tur beklemeden döner). */
 export const SIGN_OUT_SYNC_WAIT_MS = 10_000;
 
-export type SignOutBlock = 'initial_upload' | 'pending';
-
-export const SIGN_OUT_INITIAL_UPLOAD_TEXT = "Verileriniz henüz buluta gönderilmedi. Önce Ayarlar'dan Buluta Gönder'e basın.";
-export const SIGN_OUT_PENDING_TEXT = 'Gönderilmemiş değişiklikler var. İnternete bağlanıp gönderin, sonra çıkış yapın.';
-export const SIGN_OUT_FAILED_TEXT = 'Çıkış yapılamadı. Tekrar deneyin.';
-export const SIGN_OUT_CONFIRM_TITLE = 'Çıkış yapılsın mı?';
-export const SIGN_OUT_CONFIRM_BODY = 'Verileriniz bulutta duruyor. Tekrar giriş yaptığınızda bu tablete geri iner.';
-
-export function signOutBlockText(block: SignOutBlock): string {
-  return block === 'initial_upload' ? SIGN_OUT_INITIAL_UPLOAD_TEXT : SIGN_OUT_PENDING_TEXT;
-}
+export type { SignOutBlock };
 
 export type SignOutResult = { ok: true } | { ok: false; reason: SignOutBlock | 'failed' };
 
