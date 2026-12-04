@@ -4,7 +4,7 @@ import type { SyncCachePort, SyncCacheState, SyncRejection } from '../remote/syn
 
 /**
  * Senkron durumunun saklanması (Senkron K4b-3, contract §5.3): `expo-sqlite/kv-store`, `authCache` deseni.
- * Yerel `perde.db`den ayrı; yedeğe girmez. Çıkış olmadığı için hiç silinmez. Yalnız anahtar açıkken çağrılır.
+ * Yerel `perde.db`den ayrı; yedeğe girmez. Yalnız Çıkış Yap temizler (K6). Yalnız anahtar açıkken çağrılır.
  */
 const CURSOR_KEY = 'perde.sync.cursor';
 const LAST_SUCCESS_KEY = 'perde.sync.lastSuccessAt';
@@ -47,6 +47,14 @@ export function writeSyncCache(patch: Partial<SyncCacheState>): void {
   }
   if (patch.initialSyncDone !== undefined) KvStore.setItemSync(INITIAL_DONE_KEY, patch.initialSyncDone ? '1' : '0');
   if (patch.rejections !== undefined) KvStore.setItemSync(REJECTIONS_KEY, JSON.stringify(patch.rejections));
+}
+
+/** Çıkış Yap (K6): `initialSyncDone` EN SON kalkar; ortada hata olursa durum "ilk yükleme yapıldı"da kalır, veri korunur. */
+export function clearSyncCache(): void {
+  KvStore.removeItemSync(CURSOR_KEY);
+  KvStore.removeItemSync(LAST_SUCCESS_KEY);
+  KvStore.removeItemSync(REJECTIONS_KEY);
+  KvStore.removeItemSync(INITIAL_DONE_KEY);
 }
 
 export const syncCachePort: SyncCachePort = { read: readSyncCache, write: writeSyncCache };

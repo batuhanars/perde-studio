@@ -69,7 +69,11 @@ export function readBoundCompanyId(): string | null {
   }
 }
 
-/** Tablete ilk girişte yazılır, hiç silinmez (çıkış yok; senkron devralır). */
+/** Tablete ilk girişte yazılır; yalnız Çıkış Yap yerel veriyi sildikten sonra kalkar (K6, §1.6). */
 export function writeBoundCompanyId(companyId: string): void {
   KvStore.setItemSync(BOUND_KEY, companyId);
+}
+
+export function clearBoundCompanyId(): void {
+  KvStore.removeItemSync(BOUND_KEY);
 }

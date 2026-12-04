@@ -9,6 +9,7 @@ import {
   bumpClockHighWater,
   resetClockHighWater,
   type CachedStatus,
+  clearBoundCompanyId,
   clearCachedStatus,
   readBoundCompanyId,
   readCachedStatus,
@@ -39,6 +40,11 @@ interface AuthStore {
   signIn: (email: string, password: string) => Promise<SignInResult>;
   /** Başarıda `null`, hatada `RemoteError`. */
   changePassword: (next: string) => Promise<RemoteError | null>;
+  /**
+   * Çıkışın son adımı (K6): hesap önbelleği ve `boundCompanyId` kalkar, `phase = 'signedOut'` HEMEN (eşzamanlı),
+   * sonra yerel oturum kapanır. Engel denetimi ve yerel silme `store/signOut.ts`te; doğrudan çağrılmaz.
+   */
+  completeSignOut: () => Promise<void>;
 }
 
 function accessFrom(status: AccountStatus, deviceNowAtFetch: number, clockHighWater: number): AccessResult {
@@ -94,7 +100,7 @@ export const useAuthStore = create<AuthStore>((set, get) => {
   }
 
   function applySignedOut(): void {
-    clearCachedStatus(); // boundCompanyId bilinçli olarak kalır
+    clearCachedStatus(); // boundCompanyId kalır: yalnız Çıkış Yap (completeSignOut) siler
     set({ phase: 'signedOut', status: null, access: null, email: null });
   }
 
@@ -199,6 +205,13 @@ export const useAuthStore = create<AuthStore>((set, get) => {
       if (bound === null) writeBoundCompanyId(status.companyId);
       applyFresh(status);
       return { ok: true };
+    },
+
+    completeSignOut: async () => {
+      if (!AUTH_ENABLED) return;
+      clearBoundCompanyId();
+      applySignedOut();
+      await signOutLocal();
     },
 
     changePassword: async (next) => {
