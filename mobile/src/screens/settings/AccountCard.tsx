@@ -6,7 +6,7 @@ import { useAuthStore } from '../../store/authStore';
 import { checkSignOutAllowed, performSignOut } from '../../store/signOut';
 import { TOUCH } from '../../theme/layout';
 import { PasswordFormBox } from './PasswordFormBox';
-import { SIGN_OUT_CONFIRM_BODY, SIGN_OUT_CONFIRM_TITLE, SIGN_OUT_FAILED_TEXT, signOutBlockText } from './signOutTexts';
+import { SIGN_OUT_CONFIRM_BODY, SIGN_OUT_CONFIRM_TITLE, SIGN_OUT_FAILED_TEXT, SIGN_OUT_OK_BUTTON, signOutBlockText } from './signOutTexts';
 
 /**
  * Ayarlar → Hesap sekmesi (Kimlik K2, contract §8): ad soyad, e-posta, firma
@@ -28,12 +28,12 @@ export function AccountCard() {
       block = await checkSignOutAllowed();
     } catch {
       setBusy(false);
-      Alert.alert(SIGN_OUT_FAILED_TEXT);
+      Alert.alert(SIGN_OUT_FAILED_TEXT, undefined, [{ text: SIGN_OUT_OK_BUTTON }]);
       return;
     }
     setBusy(false);
     if (block !== null) {
-      Alert.alert(signOutBlockText(block));
+      Alert.alert(signOutBlockText(block), undefined, [{ text: SIGN_OUT_OK_BUTTON }]);
       return;
     }
     Alert.alert(SIGN_OUT_CONFIRM_TITLE, SIGN_OUT_CONFIRM_BODY, [
@@ -53,7 +53,9 @@ export function AccountCard() {
     const result = await performSignOut();
     if (result.ok) return; // kabuk sökülür, giriş ekranı gelir
     setBusy(false);
-    Alert.alert(result.reason === 'failed' ? SIGN_OUT_FAILED_TEXT : signOutBlockText(result.reason));
+    Alert.alert(result.reason === 'failed' ? SIGN_OUT_FAILED_TEXT : signOutBlockText(result.reason), undefined, [
+      { text: SIGN_OUT_OK_BUTTON },
+    ]);
   }
 
   return (

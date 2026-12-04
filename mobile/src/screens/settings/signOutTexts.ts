@@ -11,3 +11,6 @@ export function signOutBlockText(block: SignOutBlock): string {
   return block === 'initial_upload' ? SIGN_OUT_INITIAL_UPLOAD_TEXT : SIGN_OUT_PENDING_TEXT;
 }
 
+
+/** Tek düğmeli uyarıların düğme metni (Android varsayılanı "OK" olmasın). */
+export const SIGN_OUT_OK_BUTTON = 'Tamam';
