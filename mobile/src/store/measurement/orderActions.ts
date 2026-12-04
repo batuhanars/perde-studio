@@ -441,19 +441,29 @@ export function createOrderActions({ set, get }: StoreContext): Pick<
         });
       }),
 
-    hydrateOrders: (orders, orderNumberFloor = 0) =>
-      set({
-        orders,
-        orderNumberFloor,
-        selectedOrderId: null,
-        rooms: [],
-        selectedRoomId: null,
-        selectedWindowId: null,
-        historyByRoom: {},
-        editingNote: null,
-        editingRoomId: null,
-        editingRoomDraft: '',
-        editingRoomSelectAll: false,
+    hydrateOrders: (orders, orderNumberFloor = 0, options) =>
+      set((state) => {
+        // Açık siparişi olduğu gibi tut (K5-4): içerik değişmedi, yalnız başkaları yenilenir. Açık siparişin nesnesi
+        // korunur (render ve geri-al yığını kararlı); kalıcılık farkı satır düzeyinde olduğundan yazım doğurmaz.
+        const open = options?.keepOpenOrder === true && state.selectedOrderId !== null
+          ? state.orders.find((order) => order.id === state.selectedOrderId)
+          : undefined;
+        if (open !== undefined && orders.some((order) => order.id === open.id)) {
+          return { orders: orders.map((order) => (order.id === open.id ? open : order)), orderNumberFloor };
+        }
+        return {
+          orders,
+          orderNumberFloor,
+          selectedOrderId: null,
+          rooms: [],
+          selectedRoomId: null,
+          selectedWindowId: null,
+          historyByRoom: {},
+          editingNote: null,
+          editingRoomId: null,
+          editingRoomDraft: '',
+          editingRoomSelectAll: false,
+        };
       }),
   };
 }

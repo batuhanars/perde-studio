@@ -58,7 +58,7 @@ const defaultWiring: SyncWiring = {
     db: getAppDb(),
     transport: createRemoteTransport(),
     cache: syncCachePort,
-    reload: reloadFromDb,
+    reload: (changedOrderIds) => reloadFromDb({ changedOrderIds }),
     now: () => new Date().toISOString(),
   }),
 };

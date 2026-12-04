@@ -1,7 +1,8 @@
 import type { Db } from '../persistence/db';
 import { migrate } from '../persistence/migrations';
 import { openNodeDb } from '../persistence/testing/nodeDb';
-import { FIXTURE, IDS, NOW, seedFixture } from '../persistence/testing/syncFixture';
+import { clearPending, FIXTURE, IDS, NOW, seedFixture } from '../persistence/testing/syncFixture';
+import { syncRailLine } from '../screens/sync/syncTexts';
 import { applyRowOps } from '../persistence/applyRowOps';
 import { RemoteFailure } from '../remote/errors';
 import type { PulledPayload } from '../remote/sync/mapping';
@@ -286,6 +287,45 @@ describe('tetikleyiciler (test 8)', () => {
     await flush();
     expect(mockPush).toHaveBeenCalledTimes(1);
     expect(mockPull).toHaveBeenCalledTimes(1);
+    stop();
+  });
+
+  it('yazımdan hemen sonra (5 sn beklemeden, tur başlamadan) rail "N sipariş bekliyor" der (K5 §4.1)', async () => {
+    markSynced();
+    seedFixture(mockDb);
+    clearPending(mockDb);
+    const stop = trackedStart();
+    await flush();
+    mockPush.mockClear();
+    mockPull.mockClear();
+    jest.useFakeTimers();
+    useSyncStore.setState({ lastSuccessAt: '2026-11-30T11:41:00.000Z' });
+    useSyncStore.getState().refreshPending();
+    const lineOf = () => {
+      const s = useSyncStore.getState();
+      return syncRailLine(
+        {
+          rejectionCount: s.rejections.length,
+          awaitingInitialUpload: s.awaitingInitialUpload,
+          status: s.status,
+          pendingOrderCount: s.pendingOrderCount,
+          pendingCustomerCount: s.pendingCustomerCount,
+          pendingSettings: s.pendingSettings,
+          lastSuccessAt: s.lastSuccessAt,
+        },
+        new Date('2026-11-30T12:00:00.000Z'),
+      ).text;
+    };
+    expect(lineOf()).toBe('Gönderildi · 14:41');
+
+    applyRowOps(mockDb, [{ kind: 'upsert', table: 'orders', row: { ...FIXTURE.orders[0], note: 'yeni not' } }], '2026-11-30T15:00:00.000Z');
+    mockPersistedListeners.forEach((listener) => listener());
+    // zamanlayıcı ilerletilmedi, tur başlamadı
+    expect(mockPush).not.toHaveBeenCalled();
+    expect(mockPull).not.toHaveBeenCalled();
+    expect(lineOf()).toBe('1 sipariş bekliyor');
+    jest.clearAllTimers();
+    jest.useRealTimers();
     stop();
   });
 

@@ -8,7 +8,8 @@ import { isSyncEligible, useSyncStore } from './syncStore';
 /**
  * Senkron tetikleyicileri (Senkron K4b-3, contract §5.5): açılışta (oturum hazır olunca), öne gelişte ve her
  * yazımdan 5 sn sonra `syncNow()`. Zamanlayıcı yok: arka plan işi, periyodik tur yok; 5 sn yalnız yazım
- * ardından ağ işini toplamak için (sorgu kuralı: debounce yalnız ağda). Anahtar kapalıyken hiçbir şey kurulmaz.
+ * ardından ağ işini toplamak için (sorgu kuralı: debounce yalnız ağda). Yazım olunca bekleyen sayaçları HEMEN
+ * yerelden tazelenir (K5-4; rail 5 sn boyunca eski kalmasın). Anahtar kapalıyken hiçbir şey kurulmaz.
  * `initialSyncDone` denetimi motorda (`runTurn`): ilk eşitleme yapılmadıkça normal tur çalışmaz.
  */
 export const WRITE_DEBOUNCE_MS = 5000;
@@ -40,6 +41,8 @@ export function startSyncTriggers(): () => void {
   let timer: ReturnType<typeof setTimeout> | null = null;
   const unsubscribePersisted = onPersisted(() => {
     if (!isSyncEligible()) return;
+    // Rail "Gönderildi" diye eski kalmasın (K5-4): yerel sayaç yazımla birlikte tazelenir (ağ yok, debounce yok).
+    useSyncStore.getState().refreshPending();
     if (timer !== null) clearTimeout(timer);
     timer = setTimeout(() => {
       timer = null;

@@ -173,7 +173,7 @@ export function onReloadedFromDb(listener: () => void): () => void {
  * edilir (yoksa abone flush eski/yeni farkını yazmaya kalkar). Bekleyen
  * başarısız yazım ve uyarı durumu sıfırlanır.
  */
-export function reloadFromDb(): void {
+export function reloadFromDb(options: { changedOrderIds?: ReadonlySet<string> } = {}): void {
   const db = getAppDb();
   const loaded = loadAll(db);
   const maxOrderNumber = loadMaxOrderNumber(db);
@@ -185,7 +185,11 @@ export function reloadFromDb(): void {
   try {
     useCustomerStore.getState().hydrateCustomers(loaded.customers);
     useCatalogStore.getState().hydrateCatalog(loaded);
-    useMeasurementStore.getState().hydrateOrders(loaded.orders, maxOrderNumber);
+    // Senkron çekmesi (K5-4): açık ölçü ekranının siparişi değişmediyse seçim, geri-al yığını ve açık düzenleme
+    // korunur. `changedOrderIds` verilmezse (yedekten geri yükleme) her şey sıfırlanır.
+    const openOrderId = useMeasurementStore.getState().selectedOrderId;
+    const keepOpenOrder = options.changedOrderIds !== undefined && openOrderId !== null && !options.changedOrderIds.has(openOrderId);
+    useMeasurementStore.getState().hydrateOrders(loaded.orders, maxOrderNumber, { keepOpenOrder });
   } finally {
     suspended = false;
   }

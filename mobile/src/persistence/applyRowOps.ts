@@ -155,10 +155,18 @@ function pulledUpsertSql(table: TableName): string {
  * - Canlı gelen satır: yerelle içerik aynıysa atlanır (kendi gönderdiğimiz satır geri geldiğinde yazım yok);
  *   değilse upsert. Yazılan satırın `sync_pending = 0`, `sync_changed_at = NULL`; `sync_rev` dokunulmaz
  *   (yeni satırda 0).
+ * - `touchedOrderIds` verilirse değişen satırların bağlı olduğu sipariş kimlikleri oraya eklenir (K5-4: açık
+ *   ölçü ekranı yalnız kendi siparişi değiştiyse sıfırlanır).
  * - `PULL_PRESERVED` sütunlar (kumaşta `last_used_at`) yerelde kalır.
  */
-export function applyPulledRows(db: Db, pulled: PulledRows, now: string): number {
+export function applyPulledRows(db: Db, pulled: PulledRows, now: string, touchedOrderIds?: Set<string>): number {
   let changed = 0;
+  /** Değişen satır bir siparişe aitse (siparişin kendisi ya da `order_id`si) o sipariş "dokunuldu" sayılır. */
+  const touch = (table: TableName, row: Record<string, SqlValue>) => {
+    if (touchedOrderIds === undefined) return;
+    const orderId = table === 'orders' ? row.id : row.order_id;
+    if (typeof orderId === 'string') touchedOrderIds.add(orderId);
+  };
   db.transaction(() => {
     for (const table of PULL_ORDER) {
       const entries = pulled[table] as readonly PulledRow<TableName>[] | undefined;
@@ -180,6 +188,7 @@ export function applyPulledRows(db: Db, pulled: PulledRows, now: string): number
           const { sql, values } = tombstoneSql(table, false);
           db.run(sql, [now, ...values, row.id]);
           changed += 1;
+          touch(table, row);
           continue;
         }
 
@@ -192,6 +201,7 @@ export function applyPulledRows(db: Db, pulled: PulledRows, now: string): number
         }
         db.run(pulledUpsertSql(table), [...columns.map((column) => row[column]), now, 0, 0, 0, null]);
         changed += 1;
+        touch(table, row);
       }
     }
   });

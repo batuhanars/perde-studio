@@ -69,8 +69,11 @@ export interface EngineDeps {
   db: Db;
   transport: SyncTransport;
   cache: SyncCachePort;
-  /** Çekme yerel satırı değiştirdiyse store'ları yeniden kurar (`reloadFromDb`). */
-  reload: () => void;
+  /**
+   * Çekme yerel satırı değiştirdiyse store'ları yeniden kurar (`reloadFromDb`). Argüman: değişen satırların bağlı
+   * olduğu sipariş kimlikleri (açık ölçü ekranı yalnız kendi siparişi değiştiyse sıfırlansın diye).
+   */
+  reload: (changedOrderIds: ReadonlySet<string>) => void;
   now: () => string;
 }
 
@@ -269,8 +272,9 @@ export async function pullAndApply(deps: EngineDeps, cursor: string | null): Pro
   } catch (error) {
     throw new SyncAbort(failureKind(error), failureMessage(error));
   }
-  const changed = applyPulledRows(db, fromCloud(payload), now());
-  if (changed > 0) reload();
+  const touchedOrderIds = new Set<string>();
+  const changed = applyPulledRows(db, fromCloud(payload), now(), touchedOrderIds);
+  if (changed > 0) reload(touchedOrderIds);
   cache.write({ cursor: payload.cursor, lastSuccessAt: now() });
   return changed;
 }
