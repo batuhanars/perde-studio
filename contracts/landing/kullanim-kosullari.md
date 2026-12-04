@@ -18,8 +18,8 @@ Uygulamanın kullanım bedeli ve şartları, kullanıcıyla yapılan ayrı anla�
 
 ## 4. Verileriniz ve yedek
 
-- Uygulamaya girdiğiniz bütün bilgiler tabletinizde saklanır ve size aittir (bkz. Gizlilik Politikası).
-- Tabletin kaybolması, bozulması ya da uygulamanın kaldırılması hâlinde veriler kaybolabilir. **Düzenli yedek almak sizin sorumluluğunuzdadır.** Uygulama bunun için Yedekleme ekranı sunar.
+- Uygulamaya girdiğiniz bütün bilgiler tabletinizde ve firmanıza ait bulut alanında saklanır ve size aittir (bkz. Gizlilik Politikası).
+- Buluta gönderilmemiş değişiklikler (ör. internetsiz alınan ölçüler), tablet kaybolur ya da bozulursa kaybolabilir. Uygulama gönderilmeyi bekleyen değişiklikleri gösterir; tableti düzenli olarak internete bağlamak sizin sorumluluğunuzdadır. Uygulama ayrıca elle yedek almak için Yedekleme ekranı sunar.
 - Müşterilerinizin verilerini girerken 6698 sayılı KVKK kapsamındaki yükümlülükler (bilgilendirme, gerekirse açık rıza) size aittir.
 - Müşteri ve sipariş kayıtlarını, imzalı sözleşmesi olanlar dahil, kalıcı olarak silebilirsiniz. Silmeden önce kayıtları saklama yükümlülüğünüz olup olmadığını gözetmek size aittir.
 

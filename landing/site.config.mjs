@@ -6,7 +6,7 @@ export const site = {
   // Ana sayfa meta aciklamasi; JSON-LD SoftwareApplication.description ayni metni kullanir.
   description:
     'Perde Studio, pencere ölçüsünü kağıt yerine tablette almanızı sağlar. Ölçüyü girersiniz, pencere çizimi kendiliğinden oluşur; teklif, imalat föyü ve sözleşme hazır.',
-  tarih: '4 Kasım 2026',
+  tarih: '4 Aralık 2026',
   // PM yayindan once doldurur:
   ilIlce: 'Uşak/Merkez',
   il: 'Uşak',
