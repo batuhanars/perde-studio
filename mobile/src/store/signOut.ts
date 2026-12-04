@@ -35,6 +35,8 @@ async function syncBeforeSignOut(): Promise<void> {
 
 /** Koşullar veritabanından taze okunur; sayaç önbelleğine güvenilmez. */
 function readBlock(): SignOutBlock | null {
+  // Zaman aşımıyla bırakılan tur hâlâ sürüyorsa pull'u silmeden sonra satır ekleyebilir: engel.
+  if (useSyncStore.getState().status === 'syncing') return 'pending';
   const db = getAppDb();
   const cache = readSyncCache();
   if (!cache.initialSyncDone && hasLiveData(db)) return 'initial_upload';

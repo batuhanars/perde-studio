@@ -212,4 +212,24 @@ describe('Çıkış Yap (K6)', () => {
     expect(mockKv.get('perde.sync.initialSyncDone')).toBe('1');
     expect(mockPush).not.toHaveBeenCalled();
   });
+
+  it('1b tur zaman aşımına düşüp sürüyorsa engel B: veri yerinde, silme yok', async () => {
+    jest.useFakeTimers();
+    try {
+      seedSyncedAccount();
+      mockPull.mockImplementation(() => new Promise<PulledPayload>(() => {})); // hiç bitmeyen tur
+      const before = totalRows(mockDb);
+      const pending = checkSignOutAllowed();
+      await jest.advanceTimersByTimeAsync(10_000);
+      expect(await pending).toBe('pending');
+      const performing = performSignOut();
+      await jest.advanceTimersByTimeAsync(10_000);
+      expect(await performing).toEqual({ ok: false, reason: 'pending' });
+      expect(totalRows(mockDb)).toBe(before);
+      expect(useAuthStore.getState().phase).toBe('ready');
+      expect(mockReload).not.toHaveBeenCalled();
+    } finally {
+      jest.useRealTimers();
+    }
+  });
 });
