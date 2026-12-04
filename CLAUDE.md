@@ -39,7 +39,7 @@ Kapsam isterler belgesi §2'de (F0-1 … F0-11). Listede olmayan hiçbir şey ek
 
 React Native + Expo, TypeScript baştan sona, `@shopify/react-native-skia` (çizim), `expo-sqlite` (Faz 1), `expo-print` (Faz 1 PDF).
 
-**GÜNCELLENDİ 2026-10-20 (perdeci kararı): şimdilik yalnız Android.** Apple Developer yıllık ~5k TL bulundu, iOS ertelendi; aşağıdaki iOS/iPad notları ileride iPad isteyen olursa geçerli (hazırlık `contracts/archive/IOS_HAZIRLIK_CONTRACT.md`). Tablete güncelleme: release APK WhatsApp ile, aynı imza (RN standart debug anahtarı) üstüne kurulur, veri korunur; öncesinde Drive yedeği. Esnek yerleşim kuralı aynen geçerli.
+**GÜNCELLENDİ 2026-10-20 (perdeci kararı): şimdilik yalnız Android.** Apple Developer yıllık ~5k TL bulundu, iOS ertelendi; aşağıdaki iOS/iPad notları ileride iPad isteyen olursa geçerli (hazırlık `contracts/archive/IOS_HAZIRLIK_CONTRACT.md`). ~~Tablete güncelleme: release APK WhatsApp ile~~ **2026-12-04:** perdeci uygulamayı **Play kapalı testten** (erken erişim) alır; giriş kilidi açılınca üretime çıkılır. Güncelleme anında gelmez (inceleme + cihazın indirmesi), bu yüzden **bulut şemasına giren her revize ekleyerek yapılır:** yeni sütun null olabilir ya da sunucu varsayılanlı, yeni tablo eklenir; mevcut sütun silinmez, adı/anlamı değişmez. Yapılamıyorsa revize sürüm kapısını (`app.min_client_schema()`, `contracts/SENKRON_SURUM_CONTRACT.md`) yükseltir. Esnek yerleşim kuralı aynen geçerli.
 
 ~~**Hedef: iPad, yatay — öncelik iOS.**~~ (Karar **2026-09-15**'te değişti, sahibi ↔ perdeci görüşmesi: perdeci iPad şart koşuyor, prestij gerekçesiyle. Uygulama iki platforma da çıkacak ama **önce iOS**. 2026-09-09'un "Android tablet öncelikli" kararı bununla geçersizdir.)
 
