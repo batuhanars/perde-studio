@@ -4,7 +4,7 @@ begin;
 
 create extension if not exists pgtap with schema extensions;
 
-select plan(134);
+select plan(145);
 
 -- ---------------------------------------------------------------------------
 -- Test verisi (postgres rolüyle), K3 fixture deseni.
@@ -168,7 +168,7 @@ grant all on t.res to authenticated, anon;
 
 create function t.pull(p_after text default null) returns jsonb language plpgsql as $$
 begin
-  return public.sync_pull(p_after);
+  return public.sync_pull(p_after, 27);
 end;
 $$;
 grant execute on function t.pull(text) to authenticated, anon;
@@ -354,11 +354,11 @@ select is(
 reset role;
 set local role anon;
 select set_config('request.jwt.claims', '{"role":"anon"}', true);
-select throws_ok($$select public.sync_pull(null)$$, '42501', null, '15a: anon sync_pull çağıramaz');
+select throws_ok($$select public.sync_pull(null, 27)$$, '42501', null, '15a: anon sync_pull çağıramaz');
 reset role;
 
-select ok(has_function_privilege('authenticated', 'public.sync_pull(text)', 'execute'), '15b: authenticated sync_pull çağırabilir');
-select ok(not has_function_privilege('anon', 'public.sync_pull(text)', 'execute'), '15c: anon execute hakkı yok');
+select ok(has_function_privilege('authenticated', 'public.sync_pull(text, int)', 'execute'), '15b: authenticated sync_pull çağırabilir');
+select ok(not has_function_privilege('anon', 'public.sync_pull(text, int)', 'execute'), '15c: anon execute hakkı yok');
 
 -- ===========================================================================
 -- Bölüm B (K4a-2): sync_push, testler 1-11 (+ 15'in sync_push kısmı)
@@ -438,7 +438,7 @@ $$;
 
 create function t.push(p jsonb) returns jsonb language plpgsql as $$
 begin
-  return public.sync_push(p);
+  return public.sync_push(p || '{"client_schema":27}'::jsonb);
 end;
 $$;
 create function t.rej(p_res jsonb, p_table text, p_id text) returns text language sql as $$
@@ -682,23 +682,23 @@ select is(jsonb_array_length(v -> 'accepted'), 1, '10c: sunucuda olmayan satır�
 -- ---------------------------------------------------------------------------
 
 select throws_ok(
-  $$select public.sync_push('{"tables":{"foo":[]}}')$$, 'P0001', 'Bilinmeyen tablo: foo', '11a: bilinmeyen tablo adı: hata');
+  $$select public.sync_push('{"client_schema":27,"tables":{"foo":[]}}')$$, 'P0001', 'Bilinmeyen tablo: foo', '11a: bilinmeyen tablo adı: hata');
 select throws_ok(
-  $$select public.sync_push('{"tables":{"customers":[{"id":"11111111-1111-1111-1111-111111111111","name":"yazilmamali","created_at":"2026-11-01T10:00:00Z"}],"foo":[]}}')$$,
+  $$select public.sync_push('{"client_schema":27,"tables":{"customers":[{"id":"11111111-1111-1111-1111-111111111111","name":"yazilmamali","created_at":"2026-11-01T10:00:00Z"}],"foo":[]}}')$$,
   'P0001', 'Bilinmeyen tablo: foo', '11b: bilinmeyen tablo ile birlikte gelen geçerli satır da yazılmaz');
 select is((select count(*)::int from public.customers where id = '11111111-1111-1111-1111-111111111111'), 0, '11c: hiçbir şey yazılmadı');
-select is((public.sync_push('{}')) -> 'accepted', '[]'::jsonb, '11d: boş yük geçerli: accepted boş');
-select is((public.sync_push('{}')) -> 'rejected', '[]'::jsonb, '11e: boş yük geçerli: rejected boş');
-select ok((public.sync_push(null)) -> 'server_now' is not null, '11f: null yük de boş sayılır, server_now var');
+select is((public.sync_push('{"client_schema":27}')) -> 'accepted', '[]'::jsonb, '11d: boş yük geçerli: accepted boş');
+select is((public.sync_push('{"client_schema":27}')) -> 'rejected', '[]'::jsonb, '11e: boş yük geçerli: rejected boş');
+select ok((public.sync_push('{"client_schema":27}')) -> 'server_now' is not null, '11f: null yük de boş sayılır, server_now var');
 
 select set_config('request.jwt.claims', '{"sub":"aaaaaaaa-0000-0000-0000-000000000003","role":"authenticated"}', true);
 select throws_ok(
-  $$select public.sync_push('{"tables":{"customers":[{"id":"22222222-2222-2222-2222-222222222222","name":"pasif","created_at":"2026-11-01T10:00:00Z"}]}}')$$,
+  $$select public.sync_push('{"client_schema":27,"tables":{"customers":[{"id":"22222222-2222-2222-2222-222222222222","name":"pasif","created_at":"2026-11-01T10:00:00Z"}]}}')$$,
   'P0001', 'Hesap aktif değil', '11g: pasif üye: Hesap aktif değil');
 
 select set_config('request.jwt.claims', '{"sub":"cccccccc-0000-0000-0000-000000000001","role":"authenticated"}', true);
 select throws_ok(
-  $$select public.sync_push('{"tables":{"customers":[{"id":"33333333-3333-3333-3333-333333333333","name":"suresi dolmus","created_at":"2026-11-01T10:00:00Z"}]}}')$$,
+  $$select public.sync_push('{"client_schema":27,"tables":{"customers":[{"id":"33333333-3333-3333-3333-333333333333","name":"suresi dolmus","created_at":"2026-11-01T10:00:00Z"}]}}')$$,
   'P0001', 'Abonelik süresi dolmuş', '11h: süresi dolmuş firma: Abonelik süresi dolmuş');
 reset role;
 select is((select count(*)::int from public.customers where id in
@@ -710,7 +710,7 @@ select is((select count(*)::int from public.customers where id in
 
 set local role anon;
 select set_config('request.jwt.claims', '{"role":"anon"}', true);
-select throws_ok($$select public.sync_push('{}')$$, '42501', null, '15e: anon sync_push çağıramaz');
+select throws_ok($$select public.sync_push('{"client_schema":27}')$$, '42501', null, '15e: anon sync_push çağıramaz');
 reset role;
 select ok(has_function_privilege('authenticated', 'public.sync_push(jsonb)', 'execute'), '15f: authenticated sync_push çağırabilir');
 select ok(not has_function_privilege('anon', 'public.sync_push(jsonb)', 'execute'), '15g: anon sync_push execute hakkı yok');
@@ -723,6 +723,40 @@ select set_config('request.jwt.claims', '{"sub":"dddddddd-0000-0000-0000-0000000
 insert into t.res select 'd_full', t.pull(null);
 select is(t.pull_n(v, 'orders'), 2, '15h: push edilen siparişler geri çekilir: d_owner o2 + o3 görür (o1 devredildi, bad yok)')
 from t.res where k = 'd_full';
+reset role;
+
+-- ---------------------------------------------------------------------------
+-- K5-1. Sürüm kapısı (contract SENKRON_SURUM_CONTRACT §2a)
+-- ---------------------------------------------------------------------------
+
+select is(app.min_client_schema(), 27, 'K5a: min_client_schema bugün 27');
+
+set local role authenticated;
+select set_config('request.jwt.claims', '{"sub":"dddddddd-0000-0000-0000-000000000001","role":"authenticated"}', true);
+
+select throws_ok(
+  $$select public.sync_push('{"tables":{"customers":[{"id":"44444444-4444-4444-4444-444444444444","name":"kapi","created_at":"2026-11-01T10:00:00Z"}]}}')$$,
+  'SY426', 'update_required', 'K5b: client_schema yok: SY426 update_required');
+select throws_ok(
+  $$select public.sync_push('{"client_schema":26,"tables":{"customers":[{"id":"44444444-4444-4444-4444-444444444444","name":"kapi","created_at":"2026-11-01T10:00:00Z"}]}}')$$,
+  'SY426', 'update_required', 'K5c: client_schema 26: SY426');
+select throws_ok(
+  $$select public.sync_push('{"client_schema":"27"}')$$,
+  'SY426', 'update_required', 'K5d: client_schema sayı değil: SY426');
+select throws_ok($$select public.sync_push(null)$$, 'SY426', 'update_required', 'K5e: null yük: SY426');
+reset role;
+select is((select count(*)::int from public.customers where id = '44444444-4444-4444-4444-444444444444'), 0,
+  'K5f: reddedilen çağrılarda hiçbir satır yazılmadı');
+
+set local role authenticated;
+select set_config('request.jwt.claims', '{"sub":"dddddddd-0000-0000-0000-000000000001","role":"authenticated"}', true);
+select is(
+  jsonb_array_length((public.sync_push('{"client_schema":27,"tables":{"customers":[{"id":"44444444-4444-4444-4444-444444444444","name":"kapi","created_at":"2026-11-01T10:00:00Z"}]}}')) -> 'accepted'),
+  1, 'K5g: client_schema 27: bugünkü davranış, satır kabul edilir');
+select throws_ok($$select public.sync_pull(null, null)$$, 'SY426', 'update_required', 'K5h: pull client yok: SY426');
+select throws_ok($$select public.sync_pull(null, 26)$$, 'SY426', 'update_required', 'K5i: pull 26: SY426');
+select throws_ok($$select public.sync_pull('1', 26)$$, 'SY426', 'update_required', 'K5j: fark çekme 26: SY426');
+select ok((public.sync_pull(null, 27)) ->> 'cursor' is not null, 'K5k: pull 27: cursor döner');
 reset role;
 
 select * from finish();

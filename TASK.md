@@ -2604,7 +2604,7 @@ Contract: `contracts/SENKRON_EKRAN_CONTRACT.md`. **DEVREDİLDİ (2026-11-30).** 
 
 Contract: `contracts/SENKRON_SURUM_CONTRACT.md`. **DEVREDİLDİ (2026-12-04).** `mobile/` + tek migration. Dev uzak projeye bağlanmaz, push etmez, emülatöre release kurmaz.
 
-- [ ] K5-1 Sunucu: `20261204000000_sync_client_gate.sql` + SQL testleri, commit
+- [x] K5-1 Sunucu: `20261204000000_sync_client_gate.sql` + SQL testleri, commit
 - [ ] K5-2 Tablet sürüm kapısı (transport, errors, motor/store, rail, panel) + testler 2–5, commit
 - [ ] K5-3 Güncelleme modülü (Kankaverse'ten), `appUpdateStore`, `AppUpdateBanner` + testler 6–7, commit
 - [ ] K5-4 K4c açıkları (anında `refreshPending`, rail tek satır kısa metin, açık ölçü ekranında çekme testi) + test 8, commit
