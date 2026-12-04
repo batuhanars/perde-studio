@@ -22,6 +22,7 @@ import { useReminderSync } from '../src/notifications/useReminderSync';
 import { useReminderTap } from '../src/notifications/useReminderTap';
 import { usePersistenceGate } from '../src/persistence/usePersistenceGate';
 import { AuthGate } from '../src/screens/auth/AuthGate';
+import { AppUpdateBanner } from '../src/screens/update/AppUpdateBanner';
 import { SCREEN_BACKGROUND } from '../src/theme/screenBackground';
 
 /**
@@ -98,9 +99,15 @@ export default function RootLayout() {
   return (
     <SafeAreaProvider>
       <StatusBar hidden />
-      <AuthGate>
-        <Stack screenOptions={{ headerShown: false, contentStyle: { backgroundColor: SCREEN_BACKGROUND } }} />
-      </AuthGate>
+      <View className="flex-1">
+        {/* Güncelleme bandı (Senkron K5): kabuğun üstünde, her ekranda; giriş anahtarından bağımsız. */}
+        <AppUpdateBanner />
+        <View className="flex-1">
+          <AuthGate>
+            <Stack screenOptions={{ headerShown: false, contentStyle: { backgroundColor: SCREEN_BACKGROUND } }} />
+          </AuthGate>
+        </View>
+      </View>
     </SafeAreaProvider>
   );
 }
