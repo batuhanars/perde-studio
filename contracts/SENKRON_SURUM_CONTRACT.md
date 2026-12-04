@@ -1,7 +1,7 @@
 # Senkron K5: Sürüm Kapısı, Güncelleme Bandı, K4 Açıkları — Contract
 
 **Tarih:** 2026-12-04 · **PM:** Opus · **Dev:** Sonnet
-**Durum:** TASLAK (sahibi "devret" demeden dev'e gitmez).
+**Durum:** DEVREDİLDİ (sahibi onayı 2026-12-04).
 **Kaynak:** sahibi kararları 2026-12-04 (aşağıda §0). Önceki turlar: `SENKRON_SUNUCU_CONTRACT.md` (K4a), `SENKRON_TABLET_CONTRACT.md` (K4b), `SENKRON_TABLET_YAPI_CONTRACT.md` (K4b2), `SENKRON_EKRAN_CONTRACT.md` (K4c). Kod: `src/store/syncStore.ts`, `src/store/syncTriggers.ts`, `src/remote/sync/*`, `src/screens/sync/*`.
 
 Perdeci buluta çıkmadan önceki son tur. Dev push etmez, uzak projeye bağlanmaz (`db push` PM'in işi), emülatöre release kurmaz. Kural 7 (piksel sabit yok) ve 8 (yeni tasarım turu yok): mevcut şerit/rail desenleri. Contract dışına çıkma ihtiyacı olursa dur, PM'e dön.

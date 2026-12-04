@@ -2599,3 +2599,14 @@ Contract: `contracts/SENKRON_EKRAN_CONTRACT.md`. **DEVREDİLDİ (2026-11-30).** 
 - [x] K4c-2 Senkron paneli + `rejectionText` + Tamam'da tam çekme + ilk yükleme onayı/ilerleme + çalışan metni, testler 4–8, commit
 - [x] K4c-3 `supabase/admin/delete_company_data.sql`, commit
 - [x] PM: uçtan uca prova (2026-11-30, Perde_Tablet, pilot yedeği → sahibinin deneme firması): tsc temiz, jest 2549/2549; 1 rail 'Veriler henüz gönderilmedi' + Buluta Gönder bandı, Geri Yükle gizli ✓; 2 onay '17 müşteri ve 18 sipariş', ilk yükleme ~10–12 sn, 'Gönderildi · 18:58' ✓; 3 SQL sayımı 20/20 bire bir, silinmiş 0, firma adı tabletten, sayaç 42 ✓; 4 #41 tutarları bulutta doğru (bölen 1.265455, 2×2400/2,9 mt, ödeme 11.000) ✓; 5 tedarik durumu değişikliği 5 sn sonra gitti ✓; 6 uçak modunda 'İnternet yok · 1 sipariş bekliyor', bağlanınca gitti ✓; 9 delete_company_data.sql: 22 tablo 0 ✓; push. 7 (ret) ilk çalışan turuna (sahibi onayı). 8 (açık ölçü ekranında arka plan çekme) denenmedi — tek cihazda dışarıdan değişiklik üretmek gerekiyor, K4 sonrası açık. Bulgular (küçük): değişiklikten sonraki 5 sn'de rail eski 'Gönderildi' yazısını gösteriyor (sayaç yalnız tur başı/sonu); rail alt satırı uzun metinde iki satıra kırılıyor; kırmızı ret satırının okunabilirliği ret olmadığı için görülmedi.
+
+# Faz 2 — Senkron K5 (sürüm kapısı, güncelleme bandı, K4c açıkları, kod 19) — 2026-12-04
+
+Contract: `contracts/SENKRON_SURUM_CONTRACT.md`. **DEVREDİLDİ (2026-12-04).** `mobile/` + tek migration. Dev uzak projeye bağlanmaz, push etmez, emülatöre release kurmaz.
+
+- [ ] K5-1 Sunucu: `20261204000000_sync_client_gate.sql` + SQL testleri, commit
+- [ ] K5-2 Tablet sürüm kapısı (transport, errors, motor/store, rail, panel) + testler 2–5, commit
+- [ ] K5-3 Güncelleme modülü (Kankaverse'ten), `appUpdateStore`, `AppUpdateBanner` + testler 6–7, commit
+- [ ] K5-4 K4c açıkları (anında `refreshPending`, rail tek satır kısa metin, açık ölçü ekranında çekme testi) + test 8, commit
+- [ ] K5-5 Kod 19: `withOptionalFeatures` plugin, 1.0.18 / 19 + test 9, commit
+- [ ] PM: §8 doğrulaması (migration uzağa, emülatör a–e, Dahili uygulama paylaşımıyla bant, merged manifest); push
