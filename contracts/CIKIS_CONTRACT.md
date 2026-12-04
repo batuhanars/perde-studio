@@ -1,7 +1,7 @@
 # Kimlik K6: Çıkış Yap — Contract
 
 **Tarih:** 2026-12-04 · **PM:** Opus · **Dev:** Sonnet
-**Durum:** DEVREDİLDİ (sahibi onayı 2026-12-04: "buluta çıkış bir iki gün gecikse ne olur", 1.0.18'e girer).
+**Durum:** BİTTİ, emülatörde doğrulandı (2026-12-04). DEVREDİLDİ (sahibi onayı 2026-12-04: "buluta çıkış bir iki gün gecikse ne olur", 1.0.18'e girer).
 **Kaynak:** vault `perde-app-faz2-tasarim.md` §1.6 (ortak tablet: güvenli çıkış), §1 ("tablette yalnız giriş / çıkış"). K2 (`TABLET_GIRIS_CONTRACT.md` §1) çıkışı senkrona ertelemişti; senkron (K4, K5) bitti. Kod: `src/store/authStore.ts`, `src/store/authCache.ts`, `src/store/syncCache.ts`, `src/store/syncStore.ts`, `src/persistence/*`, `src/screens/settings/AccountCard.tsx`.
 
 Dev push etmez, uzak projeye bağlanmaz, emülatöre release kurmaz. Sunucu değişikliği yok. Kural 7 ve 8: mevcut kart, düğme ve onay deseni (Ayarlar'daki mevcut onay kutusu/diyaloğu neyse o). Contract dışına çıkma ihtiyacı olursa dur, PM'e dön.
