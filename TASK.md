@@ -2610,3 +2610,9 @@ Contract: `contracts/SENKRON_SURUM_CONTRACT.md`. **DEVREDİLDİ (2026-12-04).** 
 - [x] K5-4 K4c açıkları (anında `refreshPending`, rail tek satır kısa metin, açık ölçü ekranında çekme testi) + test 8, commit
 - [x] K5-5 Kod 19: `withOptionalFeatures` plugin, 1.0.18 / 19 + test 9, commit
 - [ ] PM: §8 doğrulaması — **kısmen (2026-12-04):** tsc temiz, jest 2587/2587; migration uzağa ✓; 1.0.18 (kod 19) Perde_Tablet'te 1.0.17 üstüne, veri yerinde ✓; merged manifest'te üç `uses-feature required=false` ✓; (a) kayıtta rail hemen 'Değişiklik bekliyor', 5 sn sonra 'Gönderildi', tek satır ✓; (c) kapı 28: bant 'güncelleme hazırlanıyor', rail kırmızı, panel metni + Şimdi Gönder pasif, yeni müşteri yerelde bekledi; kapı 27 + öne getir → buluta gitti ✓; test verisi delete_company_data.sql ile silindi (hepsi 0) ✓; push. **Açık:** (d) açık ölçü ekranında çekme emülatörde denenmedi (bulutta sipariş yok; jest kapsıyor, perdeci ilk yüklemesinden sonra); (e) anahtar kapalı derleme; Play bandı Dahili uygulama paylaşımıyla (sahibi). Not: K5 öncesi WebView'ın Play güncellemesi uygulamayı bir kez kapattı (sistem, bizim hata değil).
+
+# Faz 2 — Kimlik K6 (Çıkış Yap) — 2026-12-04
+Contract: `contracts/CIKIS_CONTRACT.md`. 1.0.18 / kod 19'a girer (AAB yeniden derlenir).
+- [ ] K6-1 Saf çıkış işlemi (tablo silme + meta, KV temizliği, authStore `signOut`, engeller) + testler 1–7, commit
+- [ ] K6-2 Hesap kartında Çıkış Yap, onay, engel/hata metinleri + test 8, commit
+- [ ] PM: §5 doğrulaması (emülatör), AAB yeniden derle
