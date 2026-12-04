@@ -28,7 +28,7 @@ Hesap bilgileri, hesap açılırken sizden alınır. İş verileri, uygulamaya g
 
 ## 5. Aktarım
 
-- **Supabase, Inc.** (bulut veritabanı ve giriş hizmeti; veriler Avrupa Birliği'nde, İrlanda'daki Amazon Web Services sunucularında saklanır) ve **Cloudflare, Inc.** (web sitesinin barındırılması ve güvenliği). Bu hizmet sağlayıcılar yurt dışında yerleşik olduğundan bu aktarım **yurt dışına aktarım** niteliğindedir ve KVKK madde 9'a uygun olarak yapılır.
+- **Supabase, Inc.** (bulut veritabanı ve giriş hizmeti; veriler Avrupa Birliği'nde, İrlanda'daki Amazon Web Services sunucularında saklanır) ve **Cloudflare, Inc.** (web sitesinin barındırılması ve güvenliği). Bu hizmet sağlayıcılar yurt dışında yerleşik olduğundan bu aktarım **yurt dışına aktarım** niteliğindedir ve KVKK madde 9 kapsamındadır; bu madde uyarınca gerekli güvenceler sağlanır.
 - Kanunen yetkili kamu kurumlarına, yalnız yasal bir zorunluluk olduğunda.
 
 Verileriniz bunun dışında kimseyle paylaşılmaz, satılmaz, reklam için kullanılmaz.
