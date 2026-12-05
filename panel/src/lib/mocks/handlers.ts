@@ -1,131 +1,90 @@
-import type {
-  Activity,
-  AuthTokens,
-  DashboardSummary,
-  LoginRequest,
-  Paginated,
-  Session,
-  User,
-  UserListParams,
-} from '@/types/api'
+import type { AccountStatus, AuthUser, LoginRequest } from '@/types/api'
+import { ApiError } from '@/lib/errors'
 import { delay } from './delay'
-import { demoUser, seedUsers } from './data/users'
-import { dashboardSummaryData } from './data/dashboard'
-import { activityPool } from './data/activities'
 
-const DEMO_EMAIL = 'demo@example.com'
-const DEMO_PASSWORD = 'demo123'
+interface MockAccount {
+  password: string
+  user: AuthUser
+  status: AccountStatus | null
+}
 
-// ── Auth ────────────────────────────────────────────────────────────────────
+function daysFromNow(days: number): string {
+  const d = new Date()
+  d.setDate(d.getDate() + days)
+  return d.toISOString().slice(0, 10)
+}
 
-export async function authLogin(payload: LoginRequest): Promise<Session> {
+const ACCOUNTS: Record<string, MockAccount> = {
+  'demo@perdestudio.test': {
+    password: 'demo1234',
+    user: { id: 'mock-user-1', email: 'demo@perdestudio.test' },
+    status: {
+      memberId: 'mock-user-1',
+      fullName: 'Ayşe Yılmaz',
+      role: 'owner',
+      active: true,
+      companyId: 'mock-company-1',
+      companyName: 'Yılmaz Perde Evi',
+      subscriptionEndsOn: daysFromNow(23),
+      serverNow: new Date().toISOString(),
+    },
+  },
+  'pasif@perdestudio.test': {
+    password: 'demo1234',
+    user: { id: 'mock-user-2', email: 'pasif@perdestudio.test' },
+    status: {
+      memberId: 'mock-user-2',
+      fullName: 'Mehmet Kaya',
+      role: 'staff',
+      active: false,
+      companyId: 'mock-company-1',
+      companyName: 'Yılmaz Perde Evi',
+      subscriptionEndsOn: daysFromNow(-9),
+      serverNow: new Date().toISOString(),
+    },
+  },
+  'firmasiz@perdestudio.test': {
+    password: 'demo1234',
+    user: { id: 'mock-user-3', email: 'firmasiz@perdestudio.test' },
+    status: null,
+  },
+}
+
+const NETWORK_FAIL_EMAIL = 'ag@perdestudio.test'
+const MOCK_SESSION_KEY = 'panel-mock-session'
+const signedOutListeners = new Set<() => void>()
+
+function readSessionEmail(): string | null {
+  return localStorage.getItem(MOCK_SESSION_KEY)
+}
+
+export async function mockGetUser(): Promise<AuthUser | null> {
+  await delay(150)
+  const email = readSessionEmail()
+  return email ? (ACCOUNTS[email]?.user ?? null) : null
+}
+
+export async function mockSignIn(payload: LoginRequest): Promise<AuthUser> {
   await delay()
-  if (payload.email !== DEMO_EMAIL || payload.password !== DEMO_PASSWORD) {
-    throw new Error('Geçersiz e-posta veya şifre')
-  }
-  const tokens: AuthTokens = {
-    accessToken: `mock-access-${Date.now()}`,
-    refreshToken: `mock-refresh-${Date.now()}`,
-  }
-  return { tokens, user: demoUser }
+  if (payload.email === NETWORK_FAIL_EMAIL) throw new ApiError('network')
+  const account = ACCOUNTS[payload.email]
+  if (!account || account.password !== payload.password) throw new ApiError('invalid_credentials')
+  localStorage.setItem(MOCK_SESSION_KEY, payload.email)
+  return account.user
 }
 
-export async function authLogout(): Promise<void> {
-  await delay(200)
+export async function mockSignOut(): Promise<void> {
+  localStorage.removeItem(MOCK_SESSION_KEY)
+  signedOutListeners.forEach((cb) => cb())
 }
 
-export async function authMe(): Promise<User> {
-  await delay()
-  return demoUser
+export function mockOnSignedOut(callback: () => void): () => void {
+  signedOutListeners.add(callback)
+  return () => signedOutListeners.delete(callback)
 }
 
-export async function authRefresh(refreshToken: string): Promise<AuthTokens> {
-  await delay()
-  if (!refreshToken.startsWith('mock-refresh-')) {
-    throw new Error('Geçersiz yenileme tokeni')
-  }
-  return {
-    accessToken: `mock-access-${Date.now()}`,
-    refreshToken: `mock-refresh-${Date.now()}`,
-  }
-}
-
-// ── Dashboard ────────────────────────────────────────────────────────────────
-
-export async function mockDashboardSummary(): Promise<DashboardSummary> {
-  await delay()
-  return dashboardSummaryData
-}
-
-// ── Users — mutable in-memory state ─────────────────────────────────────────
-
-let usersDb: User[] = [demoUser, ...seedUsers]
-
-export async function mockUsersList(params: UserListParams): Promise<Paginated<User>> {
-  await delay()
-
-  let result = [...usersDb]
-
-  if (params.search) {
-    const q = params.search.toLowerCase()
-    result = result.filter(
-      (u) => u.name.toLowerCase().includes(q) || u.email.toLowerCase().includes(q),
-    )
-  }
-
-  if (params.role) result = result.filter((u) => u.role === params.role)
-  if (params.status) result = result.filter((u) => u.status === params.status)
-
-  if (params.sortBy) {
-    const dir = params.sortDir === 'desc' ? -1 : 1
-    const key = params.sortBy
-    result.sort((a, b) => {
-      const av = a[key] ?? ''
-      const bv = b[key] ?? ''
-      if (av < bv) return -dir
-      if (av > bv) return dir
-      return 0
-    })
-  }
-
-  const total = result.length
-  const start = (params.page - 1) * params.pageSize
-  const data = result.slice(start, start + params.pageSize)
-
-  return { data, total, page: params.page, pageSize: params.pageSize }
-}
-
-export async function mockUsersDetail(id: string): Promise<User> {
-  await delay()
-  const user = usersDb.find((u) => u.id === id)
-  if (!user) throw new Error(`Kullanıcı bulunamadı: ${id}`)
-  return { ...user }
-}
-
-export async function mockUsersActivities(_id: string): Promise<Activity[]> {
-  await delay()
-  return activityPool
-}
-
-export async function mockUsersUpdate(id: string, patch: Partial<User>): Promise<User> {
-  await delay()
-  const idx = usersDb.findIndex((u) => u.id === id)
-  if (idx === -1) throw new Error(`Kullanıcı bulunamadı: ${id}`)
-  usersDb[idx] = { ...usersDb[idx], ...patch }
-  return { ...usersDb[idx] }
-}
-
-export async function mockUsersRemove(id: string): Promise<void> {
-  await delay(300)
-  usersDb = usersDb.filter((u) => u.id !== id)
-}
-
-export async function mockUsersBulkRemove(ids: string[]): Promise<void> {
-  await delay(400)
-  usersDb = usersDb.filter((u) => !ids.includes(u.id))
-}
-
-export async function mockUsersBulkDeactivate(ids: string[]): Promise<void> {
-  await delay(400)
-  usersDb = usersDb.map((u) => (ids.includes(u.id) ? { ...u, status: 'inactive' } : u))
+export async function mockAccountStatus(): Promise<AccountStatus | null> {
+  await delay(250)
+  const email = readSessionEmail()
+  return email ? (ACCOUNTS[email]?.status ?? null) : null
 }

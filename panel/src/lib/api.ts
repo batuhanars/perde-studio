@@ -1,127 +1,103 @@
-import axios from 'axios'
-import type { AxiosRequestConfig } from 'axios'
-import type {
-  Activity,
-  AuthTokens,
-  DashboardSummary,
-  LoginRequest,
-  Paginated,
-  Session,
-  User,
-  UserListParams,
-} from '@/types/api'
-import { authStorage } from '@/lib/auth-storage'
+import type { AccountStatus, AuthUser, LoginRequest } from '@/types/api'
+import { toApiError } from '@/lib/errors'
 import * as mock from '@/lib/mocks/handlers'
+import { getSupabase } from '@/lib/supabase'
 
 const USE_MOCKS = import.meta.env.VITE_USE_MOCKS === 'true'
 
-export const http = axios.create({
-  baseURL: import.meta.env.VITE_API_BASE_URL,
-})
+// ── Gerçek (Supabase) ───────────────────────────────────────────────────────
 
-let authFailureCallback: (() => void) | null = null
-
-export function registerAuthFailureCallback(cb: () => void): void {
-  authFailureCallback = cb
+interface StatusRow {
+  member_id: string
+  full_name: string
+  role: string
+  active: boolean
+  company_id: string
+  company_name: string
+  subscription_ends_on: string
+  server_now: string
 }
 
-// Request interceptor — Bearer token eklenir
-http.interceptors.request.use((config) => {
-  const token = authStorage.getAccessToken()
-  if (token) config.headers.Authorization = `Bearer ${token}`
-  return config
-})
-
-// Single-flight refresh — birden fazla eşzamanlı 401 tek refresh tetikler
-let refreshPromise: Promise<void> | null = null
-
-function doRefresh(): Promise<void> {
-  const refreshToken = authStorage.getRefreshToken()
-  if (!refreshToken) return Promise.reject(new Error('refresh token yok'))
-  return http
-    .post<AuthTokens>('/auth/refresh', { refreshToken })
-    .then((res) => authStorage.setTokens(res.data))
+/** Ham RPC satırı → `AccountStatus`. `must_change_password` bilinçli olarak alınmaz. */
+function parseAccountStatus(data: unknown): AccountStatus | null {
+  const first = Array.isArray(data) ? data[0] : data
+  if (typeof first !== 'object' || first === null) return null
+  const r = first as StatusRow
+  return {
+    memberId: r.member_id,
+    fullName: r.full_name,
+    role: r.role === 'owner' ? 'owner' : 'staff',
+    active: r.active === true,
+    companyId: r.company_id,
+    companyName: r.company_name,
+    subscriptionEndsOn: String(r.subscription_ends_on).slice(0, 10),
+    serverNow: r.server_now,
+  }
 }
 
-// Response interceptor — 401'de refresh dene, başarısızsa onAuthFailure
-http.interceptors.response.use(
-  (res) => res,
-  async (error) => {
-    const config = error.config as AxiosRequestConfig & { _retry?: boolean }
-    if (error.response?.status === 401 && !config._retry) {
-      config._retry = true
-      if (!authStorage.getRefreshToken()) {
-        authStorage.clear()
-        authFailureCallback?.()
-        return Promise.reject(error)
-      }
-      if (!refreshPromise) {
-        refreshPromise = doRefresh()
-          .catch(() => {
-            authStorage.clear()
-            authFailureCallback?.()
-          })
-          .finally(() => {
-            refreshPromise = null
-          })
-      }
-      return refreshPromise.then(() => http(config))
-    }
-    return Promise.reject(error)
-  },
-)
-
-// ── Real API skeletons ───────────────────────────────────────────────────────
+function toAuthUser(user: { id: string; email?: string }): AuthUser {
+  return { id: user.id, email: user.email ?? '' }
+}
 
 const realAuth = {
-  login: (payload: LoginRequest) => http.post<Session>('/auth/login', payload).then((r) => r.data),
-  logout: () => http.post('/auth/logout').then(() => undefined as void),
-  me: () => http.get<User>('/auth/me').then((r) => r.data),
-  refresh: (refreshToken: string) =>
-    http.post<AuthTokens>('/auth/refresh', { refreshToken }).then((r) => r.data),
+  async getUser(): Promise<AuthUser | null> {
+    try {
+      const { data, error } = await getSupabase().auth.getSession()
+      if (error) throw error
+      return data.session ? toAuthUser(data.session.user) : null
+    } catch (error) {
+      throw toApiError(error)
+    }
+  },
+  async signIn(payload: LoginRequest): Promise<AuthUser> {
+    try {
+      const { data, error } = await getSupabase().auth.signInWithPassword(payload)
+      if (error) throw error
+      return toAuthUser(data.user)
+    } catch (error) {
+      throw toApiError(error)
+    }
+  },
+  async signOut(): Promise<void> {
+    try {
+      await getSupabase().auth.signOut({ scope: 'local' })
+    } catch {
+      // yerel kapatma başarısızsa çağıran zaten oturumu temizliyor
+    }
+  },
+  /** Sunucu oturumu reddedince ya da çıkışta çağrılır; aboneliği bırakan fonksiyonu döner. */
+  onSignedOut(callback: () => void): () => void {
+    const { data } = getSupabase().auth.onAuthStateChange((event) => {
+      if (event === 'SIGNED_OUT') callback()
+    })
+    return () => data.subscription.unsubscribe()
+  },
 }
 
-const realDashboard = {
-  summary: () => http.get<DashboardSummary>('/dashboard/summary').then((r) => r.data),
+const realAccount = {
+  /** Satır yoksa (firmaya bağlı olmayan kullanıcı) `null`. */
+  async status(): Promise<AccountStatus | null> {
+    try {
+      const { data, error } = await getSupabase().rpc('account_status')
+      if (error) throw error
+      return parseAccountStatus(data)
+    } catch (error) {
+      throw toApiError(error)
+    }
+  },
 }
 
-const realUsers = {
-  list: (params: UserListParams) =>
-    http.get<Paginated<User>>('/users', { params }).then((r) => r.data),
-  detail: (id: string) => http.get<User>(`/users/${id}`).then((r) => r.data),
-  activities: (id: string) => http.get<Activity[]>(`/users/${id}/activities`).then((r) => r.data),
-  update: (id: string, patch: Partial<User>) =>
-    http.patch<User>(`/users/${id}`, patch).then((r) => r.data),
-  remove: (id: string) => http.delete(`/users/${id}`).then(() => undefined as void),
-  bulkRemove: (ids: string[]) =>
-    http.post('/users/bulk-remove', { ids }).then(() => undefined as void),
-  bulkDeactivate: (ids: string[]) =>
-    http.post('/users/bulk-deactivate', { ids }).then(() => undefined as void),
-}
-
-// ── Public API — mock veya gerçek imzaya transparan ─────────────────────────
+// ── Public API: mock ya da gerçek imzaya transparan ─────────────────────────
 
 export const api = {
   auth: USE_MOCKS
     ? {
-        login: mock.authLogin,
-        logout: mock.authLogout,
-        me: mock.authMe,
-        refresh: mock.authRefresh,
+        getUser: mock.mockGetUser,
+        signIn: mock.mockSignIn,
+        signOut: mock.mockSignOut,
+        onSignedOut: mock.mockOnSignedOut,
       }
     : realAuth,
 
-  dashboard: USE_MOCKS ? { summary: mock.mockDashboardSummary } : realDashboard,
-
-  users: USE_MOCKS
-    ? {
-        list: mock.mockUsersList,
-        detail: mock.mockUsersDetail,
-        activities: mock.mockUsersActivities,
-        update: mock.mockUsersUpdate,
-        remove: mock.mockUsersRemove,
-        bulkRemove: mock.mockUsersBulkRemove,
-        bulkDeactivate: mock.mockUsersBulkDeactivate,
-      }
-    : realUsers,
+  account: USE_MOCKS ? { status: mock.mockAccountStatus } : realAccount,
 }
