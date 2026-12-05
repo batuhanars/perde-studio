@@ -1,4 +1,4 @@
-import { House, UserRound } from 'lucide-vue-next'
+import { House, Package, UserRound } from 'lucide-vue-next'
 import type { Component } from 'vue'
 
 export interface NavItem {
@@ -20,6 +20,18 @@ export const navGroups: NavGroup[] = [
   {
     titleKey: 'nav.groups.general',
     items: [{ name: 'home', labelKey: 'nav.home', icon: House, path: '/', quickLink: true }],
+  },
+  {
+    titleKey: 'nav.groups.subscription',
+    items: [
+      {
+        name: 'packages',
+        labelKey: 'nav.packages',
+        icon: Package,
+        path: '/packages',
+        quickLink: true,
+      },
+    ],
   },
   {
     titleKey: 'nav.groups.account',

@@ -22,6 +22,12 @@ const router = createRouter({
           component: () => import('@/views/account/AccountView.vue'),
           meta: { requiresAuth: true, titleKey: 'nav.account' },
         },
+        {
+          path: 'packages',
+          name: 'packages',
+          component: () => import('@/views/packages/PackagesView.vue'),
+          meta: { requiresAuth: true, titleKey: 'nav.packages' },
+        },
       ],
     },
     {

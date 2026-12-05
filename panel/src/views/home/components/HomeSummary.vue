@@ -1,9 +1,10 @@
 <script setup lang="ts">
-import type { AccountStatus } from '@/types/api'
+import type { AccountStatus, AccountUsage } from '@/types/api'
 import { ROLE_LABEL_KEYS } from '@/lib/account'
 import { formatDate } from '@/lib/format'
+import HomeFreePlanNotice from './HomeFreePlanNotice.vue'
 
-defineProps<{ status: AccountStatus }>()
+defineProps<{ status: AccountStatus; usage: AccountUsage | null }>()
 </script>
 
 <template>
@@ -12,7 +13,9 @@ defineProps<{ status: AccountStatus }>()
       {{ status.companyName }}
     </h1>
 
-    <dl class="grid gap-4 sm:grid-cols-3">
+    <HomeFreePlanNotice v-if="usage?.planCode === 'free'" :usage="usage" />
+
+    <dl :class="['grid gap-4', usage?.planCode === 'paid' ? 'sm:grid-cols-3' : 'sm:grid-cols-2']">
       <Card class="gap-1 p-4">
         <dt class="text-muted-foreground text-xs font-medium">{{ $t('home.person') }}</dt>
         <dd class="text-foreground text-base font-semibold break-words">{{ status.fullName }}</dd>
@@ -23,7 +26,7 @@ defineProps<{ status: AccountStatus }>()
           {{ $t(ROLE_LABEL_KEYS[status.role]) }}
         </dd>
       </Card>
-      <Card class="gap-1 p-4">
+      <Card v-if="usage?.planCode === 'paid'" class="gap-1 p-4">
         <dt class="text-muted-foreground text-xs font-medium">{{ $t('home.subscriptionEnds') }}</dt>
         <dd class="text-foreground text-base font-semibold">
           {{ formatDate(status.subscriptionEndsOn) }}

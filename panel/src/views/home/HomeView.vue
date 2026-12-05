@@ -3,13 +3,14 @@ import HomeInactiveBanner from './components/HomeInactiveBanner.vue'
 import HomeSummary from './components/HomeSummary.vue'
 
 const auth = useAuthStore()
-const { status, statusState, isActive } = storeToRefs(auth)
+const { status, usage, statusState } = storeToRefs(auth)
 const { t } = useI18n()
 </script>
 
 <template>
   <div class="mx-auto w-full max-w-3xl space-y-6">
-    <HomeInactiveBanner v-if="status && !isActive" />
+    <!-- Şerit yalnız kişi pasifse: aboneliği olmamak ücretsiz pakettir, pasiflik değil. -->
+    <HomeInactiveBanner v-if="status && !status.active" />
 
     <div v-if="statusState === 'loading'" class="text-muted-foreground text-sm">
       {{ t('common.loading') }}
@@ -20,7 +21,7 @@ const { t } = useI18n()
       <Button variant="outline" @click="auth.loadStatus()">{{ t('common.retry') }}</Button>
     </div>
 
-    <HomeSummary v-else-if="status" :status="status" />
+    <HomeSummary v-else-if="status" :status="status" :usage="usage" />
 
     <p v-else-if="statusState === 'ready'" class="text-muted-foreground text-sm">
       {{ t('home.noCompany') }}

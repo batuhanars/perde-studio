@@ -1,0 +1,45 @@
+<script setup lang="ts">
+import { Check } from 'lucide-vue-next'
+import type { PlanInfo } from '@/types/api'
+import { formatCurrency } from '@/lib/format'
+
+const props = defineProps<{
+  plan: PlanInfo
+  current: boolean
+}>()
+
+const { t } = useI18n()
+
+const price = computed(() => {
+  if (props.plan.priceTry === 0) return t('packages.free')
+  const amount = formatCurrency(props.plan.priceTry)
+  return props.plan.code === 'yearly'
+    ? t('packages.perYear', { price: amount })
+    : t('packages.perMonth', { price: amount })
+})
+</script>
+
+<template>
+  <Card :class="['gap-4 p-5', current ? 'border-primary border-2' : '']">
+    <div class="flex items-start justify-between gap-2">
+      <h2 class="text-foreground text-lg font-semibold break-words">{{ plan.name }}</h2>
+      <Badge v-if="current" variant="secondary" class="shrink-0">
+        {{ $t('packages.current') }}
+      </Badge>
+    </div>
+
+    <p class="text-foreground text-2xl font-bold tracking-tight">{{ price }}</p>
+
+    <ul class="text-foreground space-y-2 text-sm">
+      <li v-for="feature in plan.features" :key="feature" class="flex items-start gap-2">
+        <Check class="text-primary mt-0.5 size-4 shrink-0" aria-hidden="true" />
+        <span class="min-w-0 break-words">{{ feature }}</span>
+      </li>
+    </ul>
+
+    <div v-if="plan.priceTry > 0" class="mt-auto space-y-1.5">
+      <Button class="w-full" disabled>{{ $t('packages.select') }}</Button>
+      <p class="text-muted-foreground text-center text-xs">{{ $t('packages.paymentSoon') }}</p>
+    </div>
+  </Card>
+</template>
