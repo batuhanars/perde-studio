@@ -48,13 +48,9 @@ const email = computed(() => formValues.email ?? '')
 
 <template>
   <AuthShell :title="$t('auth.login.title')" :subtitle="$t('auth.login.subtitle')">
-    <p
-      v-if="resetDone"
-      role="status"
-      class="border-border bg-secondary text-secondary-foreground rounded-md border px-3 py-2 text-sm"
-    >
+    <AlertMessage v-if="resetDone" variant="success">
       {{ $t('auth.login.resetDone') }}
-    </p>
+    </AlertMessage>
 
     <form class="space-y-4" novalidate @submit="onSubmit">
       <FormField
@@ -78,7 +74,7 @@ const email = computed(() => formValues.email ?? '')
         </RouterLink>
       </div>
 
-      <p v-if="submitError" role="alert" class="text-destructive text-sm">{{ submitError }}</p>
+      <AlertMessage v-if="submitError" variant="error">{{ submitError }}</AlertMessage>
 
       <Button type="submit" class="w-full font-semibold" :disabled="isSubmitting">
         {{ isSubmitting ? $t('common.loading') : $t('auth.login.submit') }}

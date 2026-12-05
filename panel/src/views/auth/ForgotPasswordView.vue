@@ -38,13 +38,9 @@ const onSubmit = handleSubmit(async (values) => {
 
 <template>
   <AuthShell :title="$t('auth.forgot.title')" :subtitle="$t('auth.forgot.subtitle')">
-    <p
-      v-if="sent"
-      role="status"
-      class="border-border bg-secondary text-secondary-foreground rounded-md border px-3 py-2 text-sm"
-    >
+    <AlertMessage v-if="sent" variant="success">
       {{ $t('auth.forgot.sent') }}
-    </p>
+    </AlertMessage>
 
     <form v-else class="space-y-4" novalidate @submit="onSubmit">
       <FormField
@@ -54,7 +50,7 @@ const onSubmit = handleSubmit(async (values) => {
         placeholder="ornek@eposta.com"
       />
 
-      <p v-if="submitError" role="alert" class="text-destructive text-sm">{{ submitError }}</p>
+      <AlertMessage v-if="submitError" variant="error">{{ submitError }}</AlertMessage>
 
       <Button type="submit" class="w-full font-semibold" :disabled="isSubmitting">
         {{ isSubmitting ? $t('common.loading') : $t('auth.forgot.submit') }}

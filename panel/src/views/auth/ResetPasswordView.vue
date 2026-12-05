@@ -66,7 +66,7 @@ const onSubmit = handleSubmit(async (values) => {
     :subtitle="isValidLink ? $t('auth.reset.subtitle') : undefined"
   >
     <div v-if="!isValidLink" class="space-y-4 text-center">
-      <p role="alert" class="text-destructive text-sm">{{ $t('auth.reset.invalid') }}</p>
+      <AlertMessage variant="error" class="text-left">{{ $t('auth.reset.invalid') }}</AlertMessage>
       <RouterLink :to="{ name: 'forgot-password' }" class="text-primary text-sm hover:underline">
         {{ $t('auth.reset.requestNew') }}
       </RouterLink>
@@ -88,16 +88,16 @@ const onSubmit = handleSubmit(async (values) => {
         placeholder="••••••••"
       />
 
-      <div v-if="submitError" role="alert" class="space-y-1 text-sm">
-        <p class="text-destructive">{{ submitError }}</p>
+      <AlertMessage v-if="submitError" variant="error">
+        <p>{{ submitError }}</p>
         <RouterLink
           v-if="errorKind === 'link_expired'"
           :to="{ name: 'forgot-password' }"
-          class="text-primary hover:underline"
+          class="font-medium underline"
         >
           {{ $t('auth.reset.requestNew') }}
         </RouterLink>
-      </div>
+      </AlertMessage>
 
       <Button type="submit" class="w-full font-semibold" :disabled="isSubmitting">
         {{ isSubmitting ? $t('common.loading') : $t('auth.reset.submit') }}

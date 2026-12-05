@@ -14,7 +14,7 @@ const { t } = useI18n()
   <div class="bg-background flex min-h-screen">
     <!-- Sol panel: marka (lg ve üzeri) -->
     <div
-      class="relative hidden flex-1 flex-col justify-between overflow-hidden bg-[#11243B] p-10 lg:flex"
+      class="bg-sidebar relative hidden flex-1 flex-col justify-between overflow-hidden p-10 lg:flex"
     >
       <div
         class="pointer-events-none absolute inset-0"

@@ -16,7 +16,7 @@ const { t } = useI18n()
     </div>
 
     <div v-else-if="statusState === 'error'" class="space-y-3">
-      <p role="alert" class="text-destructive text-sm">{{ t('home.statusError') }}</p>
+      <AlertMessage variant="error">{{ t('home.statusError') }}</AlertMessage>
       <Button variant="outline" @click="auth.loadStatus()">{{ t('common.retry') }}</Button>
     </div>
 
