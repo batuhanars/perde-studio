@@ -1,7 +1,7 @@
 # Web Panel W2: Parolamı Unuttum + E-posta Şablonları — Contract
 
 **Tarih:** 2026-12-05 · **PM:** Opus · **Dev:** Sonnet
-**Durum:** TASLAK. §1'deki kararlar sahibinin onayını bekliyor. Onay ve "devret" gelmeden dev başlamaz.
+**Durum:** DEVREDİLDİ (2026-12-05). Sahibi K1–K4'ü onayladı; K2'de **A** seçildi (Supabase Captcha + tablete Turnstile, W5 AAB'siyle; Captcha perdeci güncelledikten sonra açılır).
 **Kaynak:**
 - vault `perde-app-faz2-tasarim.md`: §9 (Aşama 1), §1.2a (Parolamı unuttum), §6.5 (SMTP), §6.8 madde 2 (Edge Functions yok)
 - `contracts/PANEL_W1_CONTRACT.md` (iskelet, `api.ts` tek kapı, mock katmanı)
@@ -28,7 +28,7 @@ Bu yolun nedenleri:
 - **Önizleme güvenli:** bazı posta servisleri (Outlook, kurumsal tarayıcılar) bağlantıyı önizlemek için açar. Tek kullanımlık jeton sayfa açılışında harcansaydı kişiye "süresi dolmuş" bağlantı kalırdı.
 - **W5 için de çalışır:** tablette "Parolamı unuttum" aynı e-postayı tetikler. Usta bağlantıyı telefonundan açıp parolasını web'de değiştirir. Tablete ekran eklemek gerekmez.
 
-**K2 — Turnstile (bot koruması) W2'de YOK.** Karar W3 başlamadan verilecek. Kayıt formu botların asıl hedefi ve W3'te geliyor.
+**K2 — Turnstile (bot koruması) W2'de YOK. KARAR (2026-12-05, sahibi): A.** Uygulaması W3 (panelde jeton) + W5 (tablet). Kayıt formu botların asıl hedefi ve W3'te geliyor.
 
 Arka plan: Supabase'in Captcha ayarı açılınca giriş, kayıt ve parola sıfırlama uç noktalarının **hepsi** Turnstile jetonu ister. Jetonu yalnız panelde doğrulamak işe yaramaz, çünkü bu uç noktalar herkese açıktır ve bot paneli atlayıp doğrudan çağırabilir. İki gerçek seçenek var:
 
