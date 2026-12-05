@@ -191,3 +191,10 @@ Dev, Supabase'in hangi değişkenleri desteklediğini (`.TokenHash`, `.SiteURL`,
 2. Bağlantı **telefonda** açılır (cihazdan bağımsızlık, K1). Yeni parola kaydedilir, panele bilgisayardan yeni parolayla girilir.
 3. Tablette (emülatör, sürüm 1.0.19) yeni parolayla giriş yapılır. Aynı hesap olduğunu doğrular.
 4. "Parola değişti" e-postası gelir.
+
+## 8. Sonuç (2026-12-05, PM)
+- Commit'ler: W2-1 21518c2 · W2-2 e0d3903 · W2b 05f029a. Push edildi, panel canlıda (`/forgot-password`, `/reset-password`).
+- Dev §4: build/lint/format/import temiz; mock durumlarının hepsi; taşma yok (768/1024/1440); yerel yığında uçtan uca geçti (Mailpit, sayfa açılışında istek yok, eski parola 400 / yeni 200, değişti e-postası, ikinci kullanımda link_expired). W2b: aynı parola → düzelt → başarı, ikinci basışta `verify` yok, depoda oturum yok.
+- Kabul edilen sapmalar: yerel `minimum_password_length` 8, `AuthShell` ortak bileşeni, `auth.backToLogin` + göster/gizle metinleri.
+- Denenmeyen: sunucunun gerçek 429'u, sunucu tarafı `weak_password`, uygulama içi rota değişiminde `onBeforeUnmount` temizliği (tam sayfa geçişinde bellek düştüğü görüldü).
+- Açık: §5 sahibi adımları → §7 canlı doğrulama.
