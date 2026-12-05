@@ -1,11 +1,14 @@
 <script setup lang="ts">
 import { PanelLeftClose } from 'lucide-vue-next'
-import { navItems } from '@/lib/nav'
+import { navGroups } from '@/lib/nav'
 
 const route = useRoute()
 const ui = useUiStore()
 const { sidebarCollapsed } = storeToRefs(ui)
 const { t } = useI18n()
+
+const ACTIVE_CLASS = 'bg-sidebar-accent text-sidebar-accent-foreground font-semibold'
+const IDLE_CLASS = 'text-sidebar-muted hover:bg-sidebar-accent/60 hover:text-sidebar-foreground'
 
 function isActive(name: string): boolean {
   return route.name === name
@@ -36,7 +39,7 @@ function isActive(name: string): boolean {
           alt=""
           width="82"
           height="31"
-          class="h-[31px] w-auto min-w-0 flex-1 object-contain object-left dark:brightness-0 dark:invert"
+          class="h-[31px] w-auto min-w-0 flex-1 object-contain object-left brightness-0 invert"
         />
       </template>
       <button
@@ -56,48 +59,54 @@ function isActive(name: string): boolean {
       <button
         v-else
         :title="t('layout.toggleSidebar')"
-        class="text-sidebar-foreground/50 hover:text-sidebar-foreground hover:bg-sidebar-accent flex size-7 shrink-0 items-center justify-center rounded-md transition-colors"
+        class="text-sidebar-muted hover:text-sidebar-foreground hover:bg-sidebar-accent flex size-7 shrink-0 items-center justify-center rounded-md transition-colors"
         @click="ui.toggleSidebar()"
       >
         <PanelLeftClose class="size-4" />
       </button>
     </div>
 
-    <nav class="flex-1 overflow-y-auto p-2">
+    <nav :aria-label="t('layout.mainNav')" class="flex-1 overflow-y-auto p-2">
       <TooltipProvider :delay-duration="300">
-        <div class="space-y-0.5">
-          <template v-for="item in navItems" :key="item.name">
-            <Tooltip v-if="sidebarCollapsed">
-              <TooltipTrigger as-child>
-                <RouterLink
-                  :to="item.path"
-                  :class="[
-                    'flex items-center justify-center rounded-lg p-2 transition-all duration-150',
-                    isActive(item.name)
-                      ? 'bg-primary/10 text-primary'
-                      : 'text-sidebar-foreground hover:bg-sidebar-accent hover:text-sidebar-accent-foreground',
-                  ]"
-                >
-                  <component :is="item.icon" class="size-5 shrink-0" />
-                </RouterLink>
-              </TooltipTrigger>
-              <TooltipContent side="right">{{ t(item.labelKey) }}</TooltipContent>
-            </Tooltip>
+        <div v-for="(group, gi) in navGroups" :key="group.titleKey" :class="gi > 0 ? 'mt-4' : ''">
+          <p
+            v-if="!sidebarCollapsed"
+            class="text-sidebar-muted px-3 pt-1 pb-1.5 text-[11px] font-semibold tracking-wider uppercase"
+          >
+            {{ t(group.titleKey) }}
+          </p>
+          <div v-else-if="gi > 0" class="bg-sidebar-border mx-2 mb-3 h-px" aria-hidden="true" />
+          <div class="space-y-0.5">
+            <template v-for="item in group.items" :key="item.name">
+              <Tooltip v-if="sidebarCollapsed">
+                <TooltipTrigger as-child>
+                  <RouterLink
+                    :to="item.path"
+                    :aria-label="t(item.labelKey)"
+                    :class="[
+                      'flex items-center justify-center rounded-lg p-2 transition-all duration-150',
+                      isActive(item.name) ? ACTIVE_CLASS : IDLE_CLASS,
+                    ]"
+                  >
+                    <component :is="item.icon" class="size-5 shrink-0" />
+                  </RouterLink>
+                </TooltipTrigger>
+                <TooltipContent side="right">{{ t(item.labelKey) }}</TooltipContent>
+              </Tooltip>
 
-            <RouterLink
-              v-else
-              :to="item.path"
-              :class="[
-                'flex items-center gap-3 rounded-lg px-3 py-2 text-sm font-medium transition-all duration-150',
-                isActive(item.name)
-                  ? 'bg-primary/10 text-primary font-semibold'
-                  : 'text-sidebar-foreground hover:bg-sidebar-accent hover:text-sidebar-accent-foreground',
-              ]"
-            >
-              <component :is="item.icon" class="size-4.5 shrink-0" />
-              <span class="truncate">{{ t(item.labelKey) }}</span>
-            </RouterLink>
-          </template>
+              <RouterLink
+                v-else
+                :to="item.path"
+                :class="[
+                  'flex items-center gap-3 rounded-lg px-3 py-2 text-sm font-medium transition-all duration-150',
+                  isActive(item.name) ? ACTIVE_CLASS : IDLE_CLASS,
+                ]"
+              >
+                <component :is="item.icon" class="size-4.5 shrink-0" />
+                <span class="truncate">{{ t(item.labelKey) }}</span>
+              </RouterLink>
+            </template>
+          </div>
         </div>
       </TooltipProvider>
     </nav>

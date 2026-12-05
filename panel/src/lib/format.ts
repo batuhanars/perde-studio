@@ -26,3 +26,11 @@ export function formatDateShort(dateStr: string | null | undefined): string {
   if (!dateStr) return '—'
   return dayjs(dateStr).format('DD.MM.YYYY')
 }
+
+/** Ad soyaddan en çok iki baş harf, Türkçe büyük harfle (i → İ). */
+export function getInitials(name: string): string {
+  const words = name.trim().split(/\s+/).filter(Boolean)
+  if (words.length === 0) return ''
+  const picked = words.length === 1 ? [words[0]] : [words[0], words[words.length - 1]]
+  return picked.map((w) => Array.from(w)[0].toLocaleUpperCase('tr-TR')).join('')
+}

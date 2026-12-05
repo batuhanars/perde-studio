@@ -1,19 +1,14 @@
 <script setup lang="ts">
-import { Menu, Sun, Moon, LogOut } from 'lucide-vue-next'
+import { Menu, Sun, Moon } from 'lucide-vue-next'
+import { quickLinks } from '@/lib/nav'
 
 const emit = defineEmits<{
   'open-mobile-menu': []
 }>()
 
-const authStore = useAuthStore()
-const router = useRouter()
+const route = useRoute()
 const { isDark, toggle: toggleTheme } = useTheme()
 const { t } = useI18n()
-
-async function handleLogout() {
-  await authStore.logout()
-  await router.push({ name: 'login' })
-}
 </script>
 
 <template>
@@ -28,11 +23,27 @@ async function handleLogout() {
       <Menu class="size-5" />
     </button>
 
-    <AppBreadcrumb />
+    <!-- 1024 px ve altında sayfa başlığı, üstünde hızlı bağlantılar. -->
+    <nav :aria-label="t('layout.quickLinks')" class="hidden items-center gap-1 min-[1025px]:flex">
+      <RouterLink
+        v-for="link in quickLinks"
+        :key="link.name"
+        :to="link.path"
+        :class="[
+          'rounded-lg px-3 py-1.5 text-sm font-medium transition-colors',
+          route.name === link.name
+            ? 'bg-accent text-accent-foreground'
+            : 'text-muted-foreground hover:bg-accent hover:text-accent-foreground',
+        ]"
+      >
+        {{ t(link.labelKey) }}
+      </RouterLink>
+    </nav>
+    <AppBreadcrumb class="min-[1025px]:hidden" />
 
     <div class="flex-1" />
 
-    <div class="flex items-center gap-1">
+    <div class="flex items-center gap-2">
       <button
         class="text-muted-foreground hover:bg-accent hover:text-accent-foreground flex size-9 items-center justify-center rounded-lg transition-colors"
         :title="t('theme.toggle')"
@@ -42,10 +53,7 @@ async function handleLogout() {
         <Moon v-else class="size-5" />
       </button>
 
-      <Button variant="ghost" size="sm" :title="t('auth.logout')" @click="handleLogout">
-        <LogOut class="size-4" />
-        <span class="hidden sm:inline">{{ t('auth.logout') }}</span>
-      </Button>
+      <AppProfileMenu />
     </div>
   </header>
 </template>

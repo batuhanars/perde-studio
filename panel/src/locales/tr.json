@@ -11,7 +11,11 @@
   },
   "nav": {
     "home": "Ana Sayfa",
-    "account": "Hesabım"
+    "account": "Hesabım",
+    "groups": {
+      "general": "Genel",
+      "account": "Hesap"
+    }
   },
   "auth": {
     "login": {
@@ -71,7 +75,10 @@
   "layout": {
     "sidebar": "Kenar Çubuğu",
     "toggleSidebar": "Kenar çubuğunu aç/kapat",
-    "openMenu": "Menüyü aç"
+    "openMenu": "Menüyü aç",
+    "quickLinks": "Hızlı bağlantılar",
+    "profileMenu": "Profil menüsü",
+    "mainNav": "Ana menü"
   },
   "account": {
     "role": {
