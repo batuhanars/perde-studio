@@ -135,6 +135,28 @@ Arka plan: Supabase'in Captcha ayarı açılınca giriş, kayıt ve parola sıf�
 
 Dev, Supabase'in hangi değişkenleri desteklediğini (`.TokenHash`, `.SiteURL`, `.Email`) yerel yığında gerçek e-postayla doğrular. Bir değişken çalışmazsa durur ve PM'e döner.
 
+### 2.5 Ek W2b (2026-12-05, PM): harcanan bağlantı düzeltmesi
+**Sorun (dev'in uçtan uca denemesinde görüldü):** §2.1'deki sırada `verifyOtp` tek kullanımlık jetonu harcıyor. Ardından `updateUser` düşerse (`same_password`, sunucudaki `weak_password`, ağ hatası) kişiye "parolayı düzelt" deniyor, ama bağlantı artık ölü ve ikinci denemede `link_expired` çıkıyor.
+
+**Düzeltme:**
+- `supabase.ts` ikinci, **yalnız bellekte duran** bir istemci verir: `getRecoveryClient()`.
+  - Ayarları: `persistSession: false`, `autoRefreshToken: false`, `detectSessionInUrl: false`, kendine ait `storageKey`.
+  - localStorage'a hiçbir şey yazmaz, ana oturuma dokunmaz.
+  - Yalnız `api.ts` kullanır; import denetimi aynı kalır.
+- `resetPassword` bu istemciyle çalışır:
+  - Bellekte doğrulanmış oturum yoksa önce `verifyOtp`, sonra `updateUser`.
+  - **Doğrulama geçtikten sonra** `updateUser` `same_password`, `weak_password` ya da `network` ile düşerse oturum bellekte kalır. Kişi düzeltip yeniden bastığında **yalnız** `updateUser` çağrılır.
+  - Başarıda: kurtarma istemcisi `signOut({ scope: 'local' })`, ana istemci de `signOut({ scope: 'local' })` (W2'deki gibi, açık oturum bırakılmaz). Sonra `/login?reset=ok`.
+  - Sayfadan başarısız ayrılırsa (route değişimi ya da bileşen kapanması) kurtarma istemcisi en iyi çabayla `signOut({ scope: 'local' })` yapar, bellekteki oturum silinir. Sekme kapanırsa oturum zaten bellekle birlikte gider.
+- `link_expired` yalnız `verifyOtp` hatasında gösterilir.
+
+**Doğrulama (yerel yığın):**
+1. İlk denemede eski parola girilir → `same_password` mesajı.
+2. Aynı sayfada yeni parola girilir → başarı (artık `link_expired` YOK).
+3. Ağ kaydında ikinci basışta `verifyOtp` isteği olmadığı görülür.
+4. İşlem boyunca ve sonunda localStorage'da kurtarma oturumu yoktur, ana `perde-panel-session` da kalmaz.
+5. Mock: jeton `ayni` ilk basışta `same_password` verir, ikinci basışta başarı (mock da bu davranışı taklit eder).
+
 ## 3. Kapsam dışı
 - Turnstile (K2, W3'te karar).
 - Kayıt, e-posta doğrulama şablonu, davet (W3).
