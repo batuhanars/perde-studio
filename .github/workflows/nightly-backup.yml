@@ -1,0 +1,73 @@
+name: nightly-backup
+
+# Her gece 03:00 (TR) = 00:00 UTC. GitHub zamanlanmis isi geciktirebilir, onemi yok.
+# Contract: contracts/GECE_YEDEGI_CONTRACT.md. Geri yukleme: supabase/backup/RESTORE.md
+on:
+  schedule:
+    - cron: "0 0 * * *"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: nightly-backup
+  cancel-in-progress: false
+
+jobs:
+  backup:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 30
+    env:
+      SUPABASE_DB_URL: ${{ secrets.SUPABASE_DB_URL }}
+      AGE_RECIPIENT: ${{ secrets.AGE_RECIPIENT }}
+      AWS_ACCESS_KEY_ID: ${{ secrets.R2_ACCESS_KEY_ID }}
+      AWS_SECRET_ACCESS_KEY: ${{ secrets.R2_SECRET_ACCESS_KEY }}
+      AWS_DEFAULT_REGION: auto
+      # R2, AWS CLI'nin yeni varsayilan saglama toplami davranisini istemez.
+      AWS_REQUEST_CHECKSUM_CALCULATION: when_required
+      AWS_RESPONSE_CHECKSUM_VALIDATION: when_required
+      R2_ENDPOINT: https://${{ secrets.R2_ACCOUNT_ID }}.r2.cloudflarestorage.com
+      R2_BUCKET: perde-yedek
+      OUT_DIR: backup-out
+    steps:
+      - name: Kodu al
+        uses: actions/checkout@v4
+
+      - name: age kur
+        run: |
+          sudo apt-get update -qq
+          sudo apt-get install -y -qq age
+
+      - name: Dokum, denetim, paket, sifreleme
+        run: |
+          BACKUP_DATE="$(date -u +%F)"
+          echo "BACKUP_DATE=$BACKUP_DATE" >> "$GITHUB_ENV"
+          BACKUP_DATE="$BACKUP_DATE" bash supabase/backup/backup.sh
+
+      - name: R2'ye yukle ve boyutu denetle
+        run: |
+          file="$OUT_DIR/perde-${BACKUP_DATE}.tar.gz.age"
+          name="$(basename "$file")"
+          local_size="$(wc -c < "$file" | tr -d ' ')"
+
+          prefixes="daily"
+          if [ "$(date -u +%d)" = "01" ]; then
+            prefixes="daily monthly"
+          fi
+
+          for prefix in $prefixes; do
+            key="$prefix/$name"
+            aws s3 cp "$file" "s3://$R2_BUCKET/$key" --endpoint-url "$R2_ENDPOINT" --only-show-errors
+            remote_size="$(aws s3api head-object --bucket "$R2_BUCKET" --key "$key" \
+              --endpoint-url "$R2_ENDPOINT" --query ContentLength --output text)"
+            if [ "$remote_size" != "$local_size" ]; then
+              echo "HATA: $key boyutu uyusmuyor (yerel $local_size, R2 $remote_size)" >&2
+              exit 1
+            fi
+            echo "Yuklendi: $key ($remote_size bayt)"
+          done
+
+      - name: Yerel dosyalari sil
+        if: always()
+        run: rm -rf "$OUT_DIR"
