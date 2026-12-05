@@ -86,3 +86,4 @@ Dev push etmez, uzak projeye bağlanmaz, gerçek sırları görmez ve istemez. B
 - Depo public yapılırsa: GitHub, 60 gün commit olmayan public depolarda zamanlanmış işleri durduruyor. O gün bu not yeniden ele alınır.
 - Supabase Storage kullanılmıyor (§6.8 madde 2). Logo ve imzalar satır sütununda, dolayısıyla dökümde.
 - Çeyrekte bir geri yükleme provası tekrarlanır (PM hatırlatır).
+- **Açık (dev bulgusu, 2026-12-05): geri yükleme sonrası tablet imleci.** `sync_txid`/imleç xid8, yeni veritabanının işlem sayacı eskisinden küçük → tabletin kayıtlı imleci ileride kalır, fark çekmede yeni satırlar görünmez. RESTORE.md adım 5 sunucu tarafını düzeltir; tablet tarafı bugün elle (çıkış + giriş, ama çıkış bekleyen değişiklik varken engelli). Kalıcı çözüm ayrı küçük tur: `sync_pull` imleç sunucu sayacından büyükse kodlu hata döner, tablet imleci sıfırlayıp tam çeker ve bekleyenlerini yeniden gönderir. Felaket senaryosu, yedeği bekletmez.
