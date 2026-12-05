@@ -1,5 +1,12 @@
 /** Supabase/ağ hatası → panelin kendi hata türü. Supabase hata nesneleri `api.ts` dışına çıkmaz. */
-export type ApiErrorKind = 'invalid_credentials' | 'network' | 'unknown'
+export type ApiErrorKind =
+  | 'invalid_credentials'
+  | 'network'
+  | 'rate_limited'
+  | 'link_expired'
+  | 'weak_password'
+  | 'same_password'
+  | 'unknown'
 
 export class ApiError extends Error {
   readonly kind: ApiErrorKind
@@ -18,6 +25,18 @@ interface ErrorLike {
   name?: unknown
   code?: unknown
   message?: unknown
+  status?: unknown
+}
+
+/** Hata koduna göre eşleme; mesaj metnine bakılmaz. */
+const CODE_KINDS: Record<string, ApiErrorKind> = {
+  invalid_credentials: 'invalid_credentials',
+  invalid_grant: 'invalid_credentials',
+  over_email_send_rate_limit: 'rate_limited',
+  over_request_rate_limit: 'rate_limited',
+  otp_expired: 'link_expired',
+  weak_password: 'weak_password',
+  same_password: 'same_password',
 }
 
 export function classifyError(error: unknown): ApiErrorKind {
@@ -28,7 +47,10 @@ export function classifyError(error: unknown): ApiErrorKind {
   const name = typeof e.name === 'string' ? e.name : ''
   const message = typeof e.message === 'string' ? e.message : ''
 
-  if (code === 'invalid_credentials' || code === 'invalid_grant') return 'invalid_credentials'
+  const status = typeof e.status === 'number' ? e.status : 0
+
+  if (code in CODE_KINDS) return CODE_KINDS[code]
+  if (status === 429) return 'rate_limited'
   if (name === 'AuthRetryableFetchError') return 'network'
   if (NETWORK_MESSAGE.test(message)) return 'network'
   return 'unknown'
@@ -37,4 +59,11 @@ export function classifyError(error: unknown): ApiErrorKind {
 export function toApiError(error: unknown): ApiError {
   if (error instanceof ApiError) return error
   return new ApiError(classifyError(error), error instanceof Error ? error.message : undefined)
+}
+
+/** HTTP durumu 4xx olan sunucu hatası mı (ağ/sunucu çökmesinden ayırmak için). */
+export function isClientError(error: unknown): boolean {
+  if (typeof error !== 'object' || error === null) return false
+  const status = (error as ErrorLike).status
+  return typeof status === 'number' && status >= 400 && status < 500
 }

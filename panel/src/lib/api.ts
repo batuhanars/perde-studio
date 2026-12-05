@@ -1,5 +1,5 @@
 import type { AccountStatus, AuthUser, LoginRequest } from '@/types/api'
-import { toApiError } from '@/lib/errors'
+import { ApiError, classifyError, isClientError, toApiError } from '@/lib/errors'
 import * as mock from '@/lib/mocks/handlers'
 import { getSupabase } from '@/lib/supabase'
 
@@ -65,6 +65,34 @@ const realAuth = {
       // yerel kapatma başarısızsa çağıran zaten oturumu temizliyor
     }
   },
+  /** Adres kayıtlı olmasa da başarı döner (Supabase böyle davranır). Bağlantıyı e-posta şablonu kurar. */
+  async requestPasswordReset(email: string): Promise<void> {
+    try {
+      const { error } = await getSupabase().auth.resetPasswordForEmail(email)
+      if (error) throw error
+    } catch (error) {
+      throw toApiError(error)
+    }
+  },
+  /** Jeton doğrulanır, parola yazılır, yerel oturum kapatılır (panelde açık oturum kalmaz). */
+  async resetPassword(tokenHash: string, newPassword: string): Promise<void> {
+    const supabase = getSupabase()
+    try {
+      const { error } = await supabase.auth.verifyOtp({ token_hash: tokenHash, type: 'recovery' })
+      if (error) {
+        if (classifyError(error) === 'unknown' && isClientError(error)) {
+          throw new ApiError('link_expired')
+        }
+        throw error
+      }
+      const { error: updateError } = await supabase.auth.updateUser({ password: newPassword })
+      if (updateError) throw updateError
+    } catch (error) {
+      throw toApiError(error)
+    } finally {
+      await supabase.auth.signOut({ scope: 'local' }).catch(() => undefined)
+    }
+  },
   /** Sunucu oturumu reddedince ya da çıkışta çağrılır; aboneliği bırakan fonksiyonu döner. */
   onSignedOut(callback: () => void): () => void {
     const { data } = getSupabase().auth.onAuthStateChange((event) => {
@@ -95,6 +123,8 @@ export const api = {
         getUser: mock.mockGetUser,
         signIn: mock.mockSignIn,
         signOut: mock.mockSignOut,
+        requestPasswordReset: mock.mockRequestPasswordReset,
+        resetPassword: mock.mockResetPassword,
         onSignedOut: mock.mockOnSignedOut,
       }
     : realAuth,

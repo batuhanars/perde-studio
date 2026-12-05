@@ -88,3 +88,22 @@ export async function mockAccountStatus(): Promise<AccountStatus | null> {
   const email = readSessionEmail()
   return email ? (ACCOUNTS[email]?.status ?? null) : null
 }
+
+const RESET_NETWORK_FAIL_EMAIL = NETWORK_FAIL_EMAIL
+const RESET_RATE_LIMIT_EMAIL = 'cok@perdestudio.test'
+const RESET_EXPIRED_TOKEN = 'gecersiz'
+const RESET_SAME_PASSWORD_TOKEN = 'ayni'
+
+/** Her adres için başarı döner (kayıtlı olup olmadığı belli edilmez). */
+export async function mockRequestPasswordReset(email: string): Promise<void> {
+  await delay()
+  if (email === RESET_NETWORK_FAIL_EMAIL) throw new ApiError('network')
+  if (email === RESET_RATE_LIMIT_EMAIL) throw new ApiError('rate_limited')
+}
+
+export async function mockResetPassword(tokenHash: string, _newPassword: string): Promise<void> {
+  await delay()
+  if (tokenHash === RESET_EXPIRED_TOKEN) throw new ApiError('link_expired')
+  if (tokenHash === RESET_SAME_PASSWORD_TOKEN) throw new ApiError('same_password')
+  await mockSignOut()
+}
