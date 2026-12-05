@@ -24,10 +24,46 @@
       "errors": {
         "invalid_credentials": "E-posta ya da parola hatalı.",
         "network": "İnternet bağlantısı yok. Bağlantınızı kontrol edip tekrar deneyin.",
-        "unknown": "Giriş yapılamadı. Tekrar deneyin."
+        "unknown": "Giriş yapılamadı. Tekrar deneyin.",
+        "rate_limited": "Çok sık denendi. Birkaç dakika sonra tekrar deneyin."
+      },
+      "forgot": "Parolamı unuttum",
+      "resetDone": "Parolanız değişti. Yeni parolanızla giriş yapın."
+    },
+    "logout": "Çıkış Yap",
+    "showPassword": "Parolayı göster",
+    "hidePassword": "Parolayı gizle",
+    "backToLogin": "Giriş ekranına dön",
+    "forgot": {
+      "title": "Parolamı Unuttum",
+      "subtitle": "Hesabınızın e-posta adresini yazın, parola sıfırlama bağlantısı gönderelim.",
+      "submit": "Bağlantı Gönder",
+      "sent": "Bu adres kayıtlıysa sıfırlama bağlantısını gönderdik. Gelen kutunuza ve istenmeyen posta klasörüne bakın. Bağlantı 1 saat geçerlidir.",
+      "errors": {
+        "rate_limited": "Çok sık denendi. Birkaç dakika sonra tekrar deneyin.",
+        "network": "İnternet bağlantısı yok. Bağlantınızı kontrol edip tekrar deneyin.",
+        "unknown": "Bağlantı gönderilemedi. Tekrar deneyin."
       }
     },
-    "logout": "Çıkış Yap"
+    "reset": {
+      "title": "Yeni Parola",
+      "subtitle": "Hesabınız için yeni bir parola belirleyin.",
+      "password": "Yeni parola",
+      "confirm": "Yeni parola (tekrar)",
+      "submit": "Parolayı Kaydet",
+      "invalid": "Bu bağlantı geçersiz.",
+      "requestNew": "Yeni bağlantı iste",
+      "tooShort": "Parola en az 8 karakter olmalı.",
+      "mismatch": "Parolalar aynı değil.",
+      "errors": {
+        "link_expired": "Bağlantının süresi dolmuş ya da daha önce kullanılmış. Yeni bağlantı isteyin.",
+        "weak_password": "Parola en az 8 karakter olmalı.",
+        "same_password": "Yeni parola eskisiyle aynı olamaz.",
+        "rate_limited": "Çok sık denendi. Birkaç dakika sonra tekrar deneyin.",
+        "network": "İnternet bağlantısı yok. Bağlantınızı kontrol edip tekrar deneyin.",
+        "unknown": "Parola kaydedilemedi. Tekrar deneyin."
+      }
+    }
   },
   "theme": {
     "toggle": "Temayı Değiştir"

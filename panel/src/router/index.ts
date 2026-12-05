@@ -36,6 +36,30 @@ const router = createRouter({
         },
       ],
     },
+    {
+      path: '/forgot-password',
+      component: AuthLayout,
+      children: [
+        {
+          path: '',
+          name: 'forgot-password',
+          component: () => import('@/views/auth/ForgotPasswordView.vue'),
+          meta: { requiresAuth: false },
+        },
+      ],
+    },
+    {
+      path: '/reset-password',
+      component: AuthLayout,
+      children: [
+        {
+          path: '',
+          name: 'reset-password',
+          component: () => import('@/views/auth/ResetPasswordView.vue'),
+          meta: { requiresAuth: false },
+        },
+      ],
+    },
   ],
 })
 

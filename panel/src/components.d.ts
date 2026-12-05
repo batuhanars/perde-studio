@@ -23,6 +23,7 @@ declare module 'vue' {
     AppBreadcrumb: typeof import('./components/layout/AppBreadcrumb.vue')['default']
     AppHeader: typeof import('./components/layout/AppHeader.vue')['default']
     AppSidebar: typeof import('./components/layout/AppSidebar.vue')['default']
+    AuthShell: typeof import('./components/shared/AuthShell.vue')['default']
     Avatar: typeof import('./components/ui/avatar/Avatar.vue')['default']
     AvatarFallback: typeof import('./components/ui/avatar/AvatarFallback.vue')['default']
     AvatarImage: typeof import('./components/ui/avatar/AvatarImage.vue')['default']
