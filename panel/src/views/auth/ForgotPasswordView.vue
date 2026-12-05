@@ -9,6 +9,7 @@ const route = useRoute()
 const { t, te } = useI18n()
 
 const sent = ref(false)
+const turnstile = ref<{ getToken: () => Promise<string | undefined> } | null>(null)
 const submitError = ref<string | null>(null)
 
 const schema = computed(() =>
@@ -27,7 +28,7 @@ const { handleSubmit, isSubmitting } = useForm({
 const onSubmit = handleSubmit(async (values) => {
   submitError.value = null
   try {
-    await api.auth.requestPasswordReset(values.email)
+    await api.auth.requestPasswordReset(values.email, await turnstile.value?.getToken())
     sent.value = true
   } catch (err) {
     const key = `auth.forgot.errors.${classifyError(err)}`
@@ -49,6 +50,8 @@ const onSubmit = handleSubmit(async (values) => {
         :label="$t('auth.login.email')"
         placeholder="ornek@eposta.com"
       />
+
+      <TurnstileWidget ref="turnstile" />
 
       <AlertMessage v-if="submitError" variant="error">{{ submitError }}</AlertMessage>
 

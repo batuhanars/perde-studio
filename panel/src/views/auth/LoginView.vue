@@ -2,7 +2,8 @@
 import { useForm } from 'vee-validate'
 import { toTypedSchema } from '@vee-validate/zod'
 import { z } from 'zod'
-import { classifyError } from '@/lib/errors'
+import { api } from '@/lib/api'
+import { classifyError, type ApiErrorKind } from '@/lib/errors'
 
 const authStore = useAuthStore()
 const router = useRouter()
@@ -12,6 +13,10 @@ const { t, te } = useI18n()
 const resetDone = computed(() => route.query.reset === 'ok')
 
 const submitError = ref<string | null>(null)
+const errorKind = ref<ApiErrorKind | null>(null)
+const turnstile = ref<{ getToken: () => Promise<string | undefined> } | null>(null)
+const resending = ref(false)
+const resent = ref(false)
 
 const loginSchema = computed(() =>
   toTypedSchema(
@@ -33,15 +38,35 @@ const {
 
 const onSubmit = handleSubmit(async (values) => {
   submitError.value = null
+  errorKind.value = null
+  resent.value = false
   try {
-    await authStore.login(values)
+    await authStore.login(values, await turnstile.value?.getToken())
     const redirect = typeof route.query.redirect === 'string' ? route.query.redirect : '/'
     await router.push(redirect.startsWith('/') ? redirect : '/')
   } catch (err) {
-    const key = `auth.login.errors.${classifyError(err)}`
+    errorKind.value = classifyError(err)
+    const key = `auth.login.errors.${errorKind.value}`
     submitError.value = t(te(key) ? key : 'auth.login.errors.unknown')
   }
 })
+
+async function resendConfirmation(): Promise<void> {
+  resending.value = true
+  resent.value = false
+  try {
+    await api.auth.resendSignupEmail(formValues.email ?? '', await turnstile.value?.getToken())
+    submitError.value = null
+    errorKind.value = null
+    resent.value = true
+  } catch (err) {
+    const key = `auth.login.errors.${classifyError(err)}`
+    submitError.value = t(te(key) ? key : 'auth.login.errors.unknown')
+    errorKind.value = null
+  } finally {
+    resending.value = false
+  }
+}
 
 const email = computed(() => formValues.email ?? '')
 </script>
@@ -74,11 +99,33 @@ const email = computed(() => formValues.email ?? '')
         </RouterLink>
       </div>
 
-      <AlertMessage v-if="submitError" variant="error">{{ submitError }}</AlertMessage>
+      <TurnstileWidget ref="turnstile" />
+
+      <AlertMessage v-if="resent" variant="success">{{ $t('auth.login.resendSent') }}</AlertMessage>
+
+      <AlertMessage v-if="submitError" variant="error">
+        <p>{{ submitError }}</p>
+        <button
+          v-if="errorKind === 'email_not_confirmed'"
+          type="button"
+          class="font-medium underline"
+          :disabled="resending"
+          @click="resendConfirmation"
+        >
+          {{ $t('auth.login.resendConfirmation') }}
+        </button>
+      </AlertMessage>
 
       <Button type="submit" class="w-full font-semibold" :disabled="isSubmitting">
         {{ isSubmitting ? $t('common.loading') : $t('auth.login.submit') }}
       </Button>
     </form>
+
+    <p class="text-muted-foreground text-center text-sm">
+      {{ $t('auth.login.noAccount') }}
+      <RouterLink :to="{ name: 'signup' }" class="text-primary font-medium hover:underline">
+        {{ $t('auth.login.signupLink') }}
+      </RouterLink>
+    </p>
   </AuthShell>
 </template>

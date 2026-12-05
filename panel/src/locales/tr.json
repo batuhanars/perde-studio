@@ -1,7 +1,8 @@
 {
   "validation": {
     "required": "Bu alan zorunludur",
-    "email": "Geçerli bir e-posta adresi girin"
+    "email": "Geçerli bir e-posta adresi girin",
+    "phone": "Geçerli bir telefon numarası girin (10-11 hane)"
   },
   "common": {
     "cancel": "İptal",
@@ -14,8 +15,10 @@
     "account": "Hesabım",
     "groups": {
       "general": "Genel",
-      "account": "Hesap"
-    }
+      "account": "Hesap",
+      "subscription": "Abonelik"
+    },
+    "packages": "Paketler"
   },
   "auth": {
     "login": {
@@ -24,15 +27,20 @@
       "email": "E-posta",
       "password": "Parola",
       "submit": "Giriş Yap",
-      "tagline": "Perde dükkanları için ölçü, sipariş ve arşiv.",
+      "tagline": "Perde mağazaları için ölçü, sipariş ve arşiv.",
       "errors": {
         "invalid_credentials": "E-posta ya da parola hatalı.",
         "network": "İnternet bağlantısı yok. Bağlantınızı kontrol edip tekrar deneyin.",
         "unknown": "Giriş yapılamadı. Tekrar deneyin.",
-        "rate_limited": "Çok sık denendi. Birkaç dakika sonra tekrar deneyin."
+        "rate_limited": "Çok sık denendi. Birkaç dakika sonra tekrar deneyin.",
+        "email_not_confirmed": "E-posta adresiniz henüz doğrulanmadı."
       },
       "forgot": "Parolamı unuttum",
-      "resetDone": "Parolanız değişti. Yeni parolanızla giriş yapın."
+      "resetDone": "Parolanız değişti. Yeni parolanızla giriş yapın.",
+      "resendConfirmation": "Doğrulama e-postasını tekrar gönder",
+      "resendSent": "Doğrulama e-postasını tekrar gönderdik. Gelen kutunuza ve istenmeyen posta klasörüne bakın.",
+      "noAccount": "Hesabınız yok mu?",
+      "signupLink": "Kayıt olun"
     },
     "logout": "Çıkış Yap",
     "showPassword": "Parolayı göster",
@@ -92,11 +100,84 @@
     "statusError": "Hesap bilgileri alınamadı. İnternet bağlantınızı kontrol edip tekrar deneyin.",
     "person": "Kullanıcı",
     "role": "Rol",
-    "subscriptionEnds": "Abonelik bitişi"
+    "subscriptionEnds": "Abonelik bitişi",
+    "freePlan": "Ücretsiz paket: {used} / {limit} sipariş kullanıldı.",
+    "seePackages": "Paketleri gör"
   },
   "accountPage": {
     "title": "Hesabım",
     "name": "Ad Soyad",
     "email": "E-posta"
+  },
+  "signup": {
+    "title": "Kayıt Ol",
+    "subtitle": "Perde Studio hesabınızı birkaç adımda oluşturun.",
+    "stepsLabel": "Kayıt adımları",
+    "steps": {
+      "person": "Siz",
+      "company": "Firmanız",
+      "consent": "Onay"
+    },
+    "fullName": "Ad soyad",
+    "phone": "Cep telefonu",
+    "confirm": "Parola (tekrar)",
+    "passwordShort": "Parola en az 8 karakter olmalı.",
+    "mismatch": "Parolalar aynı değil.",
+    "companyName": "Firma adı",
+    "companyPhone": "Firma telefonu",
+    "city": "Şehir",
+    "cityPlaceholder": "Şehir seçin ya da yazın",
+    "cityEmpty": "Şehir bulunamadı.",
+    "cityInvalid": "Listeden bir şehir seçin",
+    "next": "Devam",
+    "back": "Geri",
+    "submit": "Hesabı Oluştur",
+    "consent": {
+      "kvkk": "{link}'ni okudum.",
+      "kvkkLink": "KVKK Aydınlatma Metni",
+      "terms": "{link}'nı okudum ve kabul ediyorum.",
+      "termsLink": "Kullanım Koşulları"
+    },
+    "consentRequired": "Devam etmek için onaylamanız gerekir.",
+    "hasAccount": "Zaten hesabınız var mı?",
+    "loginLink": "Giriş yapın",
+    "errors": {
+      "rate_limited": "Çok sık denendi. Birkaç dakika sonra tekrar deneyin.",
+      "network": "İnternet bağlantısı yok. Bağlantınızı kontrol edip tekrar deneyin.",
+      "weak_password": "Parola en az 8 karakter olmalı.",
+      "unknown": "Kayıt tamamlanamadı. Tekrar deneyin."
+    },
+    "sent": {
+      "title": "E-postanızı doğrulayın",
+      "body": "{email} adresine doğrulama bağlantısı gönderdik. Gelen kutunuza ve istenmeyen posta klasörüne bakın.",
+      "resend": "Tekrar gönder",
+      "resendWait": "Tekrar göndermek için {seconds} sn bekleyin",
+      "resent": "Doğrulama e-postasını tekrar gönderdik."
+    }
+  },
+  "verify": {
+    "title": "E-posta Doğrulama",
+    "subtitle": "Hesabınızı açmak için e-posta adresinizi doğrulayın.",
+    "submit": "E-postamı Doğrula",
+    "invalid": "Bu bağlantı geçersiz.",
+    "completeFailed": "E-postanız doğrulandı ancak firma hesabınız açılamadı. Tekrar deneyin; sayfayı kapatırsanız giriş yaptığınızda hesabınız kendiliğinden tamamlanır.",
+    "noCompany": "Kayıt bilgileriniz eksik olduğu için firma hesabınız açılamadı. Sistem yöneticinizle görüşün.",
+    "errors": {
+      "link_expired": "Bağlantının süresi dolmuş ya da daha önce kullanılmış. E-postanızı daha önce doğruladıysanız giriş yapabilirsiniz; doğrulamadıysanız giriş ekranından yeni bağlantı isteyebilirsiniz.",
+      "rate_limited": "Çok sık denendi. Birkaç dakika sonra tekrar deneyin.",
+      "network": "İnternet bağlantısı yok. Bağlantınızı kontrol edip tekrar deneyin.",
+      "unknown": "E-posta doğrulanamadı. Tekrar deneyin."
+    }
+  },
+  "packages": {
+    "title": "Paketler",
+    "free": "Ücretsiz",
+    "perMonth": "{price} / ay",
+    "perYear": "{price} / yıl",
+    "current": "Mevcut paketiniz",
+    "select": "Paketi Seç",
+    "paymentSoon": "Ödeme yakında açılacak.",
+    "welcome": "Hesabınız hazır. Ücretsiz paketle başlayabilir ya da size uygun paketi seçebilirsiniz.",
+    "loadError": "Paketler alınamadı. İnternet bağlantınızı kontrol edip tekrar deneyin."
   }
 }

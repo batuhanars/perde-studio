@@ -10,7 +10,7 @@ export function registerGuards(router: Router): void {
       return { name: 'login' }
     }
 
-    if (to.name === 'login' && auth.isAuthenticated) {
+    if ((to.name === 'login' || to.name === 'signup') && auth.isAuthenticated) {
       return { name: 'home' }
     }
   })

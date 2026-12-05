@@ -1,12 +1,14 @@
-import type { AccountStatus, AuthUser, LoginRequest } from '@/types/api'
+import type { AccountStatus, AccountUsage, AuthUser, LoginRequest } from '@/types/api'
 import { api } from '@/lib/api'
 import { isAccountActive } from '@/lib/account'
+import { classifyError } from '@/lib/errors'
 
 export type StatusState = 'idle' | 'loading' | 'ready' | 'error'
 
 export const useAuthStore = defineStore('auth', () => {
   const user = ref<AuthUser | null>(null)
   const status = ref<AccountStatus | null>(null)
+  const usage = ref<AccountUsage | null>(null)
   const statusState = ref<StatusState>('idle')
 
   const isAuthenticated = computed(() => user.value !== null)
@@ -15,17 +17,46 @@ export const useAuthStore = defineStore('auth', () => {
   function reset(): void {
     user.value = null
     status.value = null
+    usage.value = null
     statusState.value = 'idle'
+  }
+
+  /**
+   * Firması olmayan ama kayıt verisi taşıyan kullanıcı (doğrulamadan sonra sekmeyi kapatmış)
+   * için firmayı açar. Kayıt verisi eksikse sessizce geçer: kişi W1'deki gibi firmasız kalır.
+   */
+  async function completeSignupIfNeeded(): Promise<AccountStatus | null> {
+    try {
+      await api.account.completeSignup()
+    } catch (err) {
+      if (classifyError(err) !== 'signup_incomplete') throw err
+      return null
+    }
+    return api.account.status()
   }
 
   async function loadStatus(): Promise<void> {
     statusState.value = 'loading'
     try {
-      status.value = await api.account.status()
+      let next = await api.account.status()
+      if (!next && user.value?.hasSignupData) next = await completeSignupIfNeeded()
+      status.value = next
+      // Paket bilgisi yardımcıdır: alınamazsa Ana sayfa yine açılır.
+      usage.value = next ? await api.account.usage().catch(() => null) : null
       statusState.value = 'ready'
     } catch {
       statusState.value = 'error'
     }
+  }
+
+  /** E-posta doğrulamasından sonra: yeni oturumu alır, firmayı açar, durumu yükler. */
+  async function adoptSession(): Promise<void> {
+    try {
+      user.value = await api.auth.getUser()
+    } catch {
+      user.value = null
+    }
+    if (user.value) await loadStatus()
   }
 
   /** Kayıtlı oturum varsa kullanıcıyı ve hesap durumunu yükler (sayfa yenilemesi). */
@@ -38,8 +69,8 @@ export const useAuthStore = defineStore('auth', () => {
     if (user.value) await loadStatus()
   }
 
-  async function login(payload: LoginRequest): Promise<void> {
-    user.value = await api.auth.signIn(payload)
+  async function login(payload: LoginRequest, captchaToken?: string): Promise<void> {
+    user.value = await api.auth.signIn(payload, captchaToken)
     await loadStatus()
   }
 
@@ -51,11 +82,13 @@ export const useAuthStore = defineStore('auth', () => {
   return {
     user,
     status,
+    usage,
     statusState,
     isAuthenticated,
     isActive,
     restoreSession,
     loadStatus,
+    adoptSession,
     login,
     logout,
     reset,

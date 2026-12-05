@@ -47,6 +47,7 @@ declare module 'vue' {
     CardTitle: typeof import('./components/ui/card/CardTitle.vue')['default']
     ChartCard: typeof import('./components/shared/ChartCard.vue')['default']
     Checkbox: typeof import('./components/ui/checkbox/Checkbox.vue')['default']
+    CityCombobox: typeof import('./components/shared/CityCombobox.vue')['default']
     ConfirmDialog: typeof import('./components/shared/ConfirmDialog.vue')['default']
     DataTable: typeof import('./components/shared/DataTable.vue')['default']
     DropdownMenu: typeof import('./components/ui/dropdown-menu/DropdownMenu.vue')['default']
@@ -110,5 +111,6 @@ declare module 'vue' {
     TooltipContent: typeof import('./components/ui/tooltip/TooltipContent.vue')['default']
     TooltipProvider: typeof import('./components/ui/tooltip/TooltipProvider.vue')['default']
     TooltipTrigger: typeof import('./components/ui/tooltip/TooltipTrigger.vue')['default']
+    TurnstileWidget: typeof import('./components/shared/TurnstileWidget.vue')['default']
   }
 }

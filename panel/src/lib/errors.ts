@@ -5,6 +5,8 @@ export type ApiErrorKind =
   | 'rate_limited'
   | 'link_expired'
   | 'weak_password'
+  | 'email_not_confirmed'
+  | 'signup_incomplete'
   | 'same_password'
   | 'unknown'
 
@@ -36,6 +38,10 @@ const CODE_KINDS: Record<string, ApiErrorKind> = {
   over_request_rate_limit: 'rate_limited',
   otp_expired: 'link_expired',
   weak_password: 'weak_password',
+  email_not_confirmed: 'email_not_confirmed',
+  // complete_signup: SU400 eksik/geçersiz kayıt verisi, SU401 e-posta doğrulanmamış
+  SU400: 'signup_incomplete',
+  SU401: 'email_not_confirmed',
   same_password: 'same_password',
 }
 

@@ -37,6 +37,30 @@ const router = createRouter({
       ],
     },
     {
+      path: '/signup',
+      component: AuthLayout,
+      children: [
+        {
+          path: '',
+          name: 'signup',
+          component: () => import('@/views/auth/signup/SignupView.vue'),
+          meta: { requiresAuth: false },
+        },
+      ],
+    },
+    {
+      path: '/verify-email',
+      component: AuthLayout,
+      children: [
+        {
+          path: '',
+          name: 'verify-email',
+          component: () => import('@/views/auth/VerifyEmailView.vue'),
+          meta: { requiresAuth: false },
+        },
+      ],
+    },
+    {
       path: '/forgot-password',
       component: AuthLayout,
       children: [
