@@ -1,7 +1,7 @@
 # Web Panel W1: İskelet + Giriş — Contract
 
 **Tarih:** 2026-12-05 · **PM:** Opus · **Dev:** Sonnet
-**Durum:** DEVREDİLDİ (2026-12-05, sahibi: "işe koyulalım").
+**Durum:** BİTTİ (2026-12-05). Canlı: https://panel.perdestudio.com.tr
 **Kaynak:** vault `perde-app-faz2-tasarim.md` §9 (web panel kararları, Aşama 1), §6.8 madde 6 (panelde Supabase tek modülde), §1.9 (giriş kişi bazlı, `account_status()`). Template: `github.com/batuhanars/dashboard-template` (sahibinin; Vue 3.5 + Vite 8 + TS 6 + Tailwind 4 + shadcn-vue/reka-ui, Pinia, vue-query, vee-validate + zod, vue-i18n, `src/lib/api.ts` tek veri kapısı + mock katmanı, `agent/` içinde kendi kuralları).
 
 Dev push etmez, uzak Supabase'e **yazmaz** (yalnız mevcut deneme hesabıyla giriş/okuma, PM doğrulamasında). Contract dışına çıkmak gerekirse dur, PM'e dön.
@@ -85,3 +85,10 @@ Dev push etmez, uzak Supabase'e **yazmaz** (yalnız mevcut deneme hesabıyla gir
 1. Gerçek Supabase'e karşı yerelde (`npm run dev`) deneme hesabıyla giriş yapılır. Ana sayfada firma adı ve bitiş tarihi doğru görünür, yenilemede oturum kalır, Çıkış çalışır.
 2. Yanlış parolada hata metni çıkar ve parola konsola ya da ağ kaydına düz yazılmaz (yalnız Supabase auth isteğinde).
 3. Sahibiyle Cloudflare Pages projesi açılır: kök `panel/`, komut `npm run build`, çıktı `dist`, ortam değişkenleri tanımlanır. Ardından `panel.perdestudio.com.tr` yayında olur ve canlıda 1. madde tekrarlanır.
+
+## 6. Sonuç (2026-12-05, PM)
+- Commit'ler: W1-1 2dc9c83 · W1-2 4f2cd0d · W1-3 b657332 · W1b 88ec998 (site logosu) · W1c 1aef804 (logo oranı site ile aynı, üst çubuk 72px). Push edildi.
+- §5.1: sahibi gerçek Supabase'e karşı kendi deneme hesabıyla girdi; firma adı, rol ve bitiş doğru göründü. Deneme firmasının bulutta "Diamond Perde Tasarım" adını taşıdığı görüldü (11-30 emülatör provası); panel hatası değil, sahibi Ayarlar modülü gelince kendisi düzeltecek.
+- §5.3: Cloudflare Pages projesi `perde-studio-panel` (kök `panel`, `npm run build`, `dist`, NODE_VERSION 22, dört VITE_ değişkeni). İlk derleme Cloudflare tarafında "unable to submit build job" ile düştü, yeniden denemede geçti. `panel.perdestudio.com.tr` CNAME bağlandı. `/`, `/login`, `/account` 200 (SPA yönlendirmesi çalışıyor). Derlemede Supabase adresi ve publishable anahtar var, mock hesapları yok.
+- Build watch paths: panel `panel/*`, site `landing/*` (artık birbirinin commit'iyle derlenmiyorlar).
+- Açık: canlı adreste sahibinin girişi (§5.1'in canlıda tekrarı).
