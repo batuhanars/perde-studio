@@ -1,12 +1,9 @@
 import { createI18n } from 'vue-i18n'
 import tr from '@/locales/tr.json'
-import en from '@/locales/en.json'
-
-const savedLocale = (localStorage.getItem('dashboard-locale') ?? 'tr') as 'tr' | 'en'
 
 export const i18n = createI18n({
   legacy: false,
-  locale: savedLocale,
+  locale: 'tr',
   fallbackLocale: 'tr',
-  messages: { tr, en },
+  messages: { tr },
 })

@@ -31,8 +31,16 @@ const mergedOptions = computed<ChartOptions>(() => {
 
   if (props.type !== 'doughnut') {
     ;(base as ChartOptions & { scales: object }).scales = {
-      x: { grid: { color: gridColor }, border: { display: false }, ticks: { color: tickColor, font: { size: 11 } } },
-      y: { grid: { color: gridColor }, border: { display: false }, ticks: { color: tickColor, font: { size: 11 } } },
+      x: {
+        grid: { color: gridColor },
+        border: { display: false },
+        ticks: { color: tickColor, font: { size: 11 } },
+      },
+      y: {
+        grid: { color: gridColor },
+        border: { display: false },
+        ticks: { color: tickColor, font: { size: 11 } },
+      },
     }
   }
 
@@ -41,13 +49,25 @@ const mergedOptions = computed<ChartOptions>(() => {
 </script>
 
 <template>
-  <div class="rounded-xl bg-muted/60 dark:bg-muted px-5 py-4 transition-all duration-150">
-    <p class="text-muted-foreground mb-4 text-xs font-semibold uppercase tracking-widest">{{ title }}</p>
+  <div class="bg-muted/60 dark:bg-muted rounded-xl px-5 py-4 transition-all duration-150">
+    <p class="text-muted-foreground mb-4 text-xs font-semibold tracking-widest uppercase">
+      {{ title }}
+    </p>
     <!-- eslint-disable-next-line @typescript-eslint/no-explicit-any -->
     <div :class="height ?? 'h-52'">
-      <Line    v-if="type === 'line'"     :key="chartKey" :data="data as any" :options="mergedOptions as any" />
-      <Bar     v-else-if="type === 'bar'" :key="chartKey" :data="data as any" :options="mergedOptions as any" />
-      <Doughnut v-else                    :key="chartKey" :data="data as any" :options="mergedOptions as any" />
+      <Line
+        v-if="type === 'line'"
+        :key="chartKey"
+        :data="data as any"
+        :options="mergedOptions as any"
+      />
+      <Bar
+        v-else-if="type === 'bar'"
+        :key="chartKey"
+        :data="data as any"
+        :options="mergedOptions as any"
+      />
+      <Doughnut v-else :key="chartKey" :data="data as any" :options="mergedOptions as any" />
     </div>
   </div>
 </template>

@@ -1,38 +1,14 @@
-import { LayoutDashboard, Users, Settings } from 'lucide-vue-next'
+import { House, UserRound } from 'lucide-vue-next'
 import type { Component } from 'vue'
-
-export interface SubNavItem {
-  name: string
-  labelKey: string
-  path: string
-}
 
 export interface NavItem {
   name: string
   labelKey: string
   icon: Component
-  path?: string
-  children?: SubNavItem[]
+  path: string
 }
 
-export interface NavGroup {
-  labelKey?: string
-  items: NavItem[]
-}
-
-export const navGroups: NavGroup[] = [
-  {
-    items: [
-      { name: 'home', labelKey: 'nav.dashboard', icon: LayoutDashboard, path: '/' },
-    ],
-  },
-  {
-    labelKey: 'nav.group.management',
-    items: [
-      { name: 'users', labelKey: 'nav.users', icon: Users, path: '/users' },
-      { name: 'settings', labelKey: 'nav.settings', icon: Settings, path: '/settings' },
-    ],
-  },
+export const navItems: NavItem[] = [
+  { name: 'home', labelKey: 'nav.home', icon: House, path: '/' },
+  { name: 'account', labelKey: 'nav.account', icon: UserRound, path: '/account' },
 ]
-
-export const quickLinks: NavItem[] = navGroups.flatMap((g) => g.items)

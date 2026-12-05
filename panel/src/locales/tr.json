@@ -1,237 +1,59 @@
 {
   "validation": {
     "required": "Bu alan zorunludur",
-    "email": "Geçerli bir e-posta adresi girin",
-    "minLength": "En az {n} karakter girilmelidir"
+    "email": "Geçerli bir e-posta adresi girin"
   },
   "common": {
-    "save": "Kaydet",
     "cancel": "İptal",
-    "delete": "Sil",
     "confirm": "Onayla",
     "loading": "Yükleniyor...",
-    "error": "Hata oluştu",
-    "actions": "İşlemler",
-    "back": "Geri",
-    "all": "Tümü",
-    "search": "Ara..."
+    "retry": "Tekrar Dene"
   },
   "nav": {
-    "dashboard": "Gösterge Paneli",
-    "users": "Kullanıcılar",
-    "settings": "Ayarlar",
-    "group": {
-      "management": "Yönetim"
-    }
+    "home": "Ana Sayfa",
+    "account": "Hesabım"
   },
   "auth": {
     "login": {
       "title": "Giriş Yap",
       "subtitle": "Hesabınıza erişmek için bilgilerinizi girin",
       "email": "E-posta",
-      "password": "Şifre",
-      "rememberMe": "Beni hatırla",
-      "forgotPassword": "Şifremi unuttum",
-      "submit": "Giriş",
-      "demoHint": "Demo: demo{'@'}example.com / demo123",
-      "marketingQuote": "Modern yönetim paneli şablonu ile projelerinizi hızlandırın.",
-      "marketingFooter": "Dashboard Template"
+      "password": "Parola",
+      "submit": "Giriş Yap",
+      "tagline": "Perde dükkanları için ölçü, sipariş ve arşiv.",
+      "errors": {
+        "invalid_credentials": "E-posta ya da parola hatalı.",
+        "network": "İnternet bağlantısı yok. Bağlantınızı kontrol edip tekrar deneyin.",
+        "unknown": "Giriş yapılamadı. Tekrar deneyin."
+      }
     },
-    "logout": "Çıkış Yap",
-    "forgotPassword": {
-      "title": "Şifremi Unuttum",
-      "subtitle": "E-posta adresinizi girin, sıfırlama bağlantısı gönderelim.",
-      "email": "E-posta",
-      "submit": "Bağlantı Gönder",
-      "success": "Sıfırlama bağlantısı gönderildi. E-postanızı kontrol edin.",
-      "backToLogin": "Giriş sayfasına dön"
-    }
+    "logout": "Çıkış Yap"
   },
   "theme": {
-    "light": "Açık",
-    "dark": "Koyu",
     "toggle": "Temayı Değiştir"
-  },
-  "locale": {
-    "tr": "Türkçe",
-    "en": "İngilizce",
-    "toggle": "Dili Değiştir"
   },
   "layout": {
     "sidebar": "Kenar Çubuğu",
     "toggleSidebar": "Kenar çubuğunu aç/kapat",
-    "openMenu": "Menüyü aç",
-    "notifications": {
-      "title": "Bildirimler",
-      "empty": "Henüz bildirim yok"
-    },
-    "user": {
-      "profile": "Profil",
-      "logout": "Çıkış Yap"
+    "openMenu": "Menüyü aç"
+  },
+  "account": {
+    "role": {
+      "owner": "Firma sahibi",
+      "staff": "Çalışan"
     }
   },
-  "dashboard": {
-    "subtitle": "Güncel verilere genel bakış",
-    "kpi": {
-      "revenue": "Gelir",
-      "users": "Kullanıcılar",
-      "orders": "Siparişler",
-      "conversion": "Dönüşüm"
-    },
-    "chart": {
-      "revenue": "Aylık Gelir (₺)",
-      "weeklyRevenue": "Haftalık Gelir Özeti",
-      "txDistribution": "İşlem Dağılımı",
-      "currentPeriod": "Mevcut Dönem",
-      "previousPeriod": "Önceki Dönem"
-    },
-    "recentTransactions": "Son İşlemler",
-    "txStatus": {
-      "completed": "Tamamlandı",
-      "pending": "Beklemede",
-      "failed": "Başarısız"
-    },
-    "filter": {
-      "today": "Bugün",
-      "week": "Bu Hafta",
-      "month": "Bu Ay",
-      "year": "Bu Yıl",
-      "custom": "Özel",
-      "apply": "Uygula",
-      "selectRange": "Tarih aralığı seçin"
-    }
+  "home": {
+    "inactive": "Hesabınız aktif değil.",
+    "noCompany": "Bu hesap bir firmaya bağlı değil.",
+    "statusError": "Hesap bilgileri alınamadı. İnternet bağlantınızı kontrol edip tekrar deneyin.",
+    "person": "Kullanıcı",
+    "role": "Rol",
+    "subscriptionEnds": "Abonelik bitişi"
   },
-  "users": {
-    "list": {
-      "title": "Kullanıcılar",
-      "selected": "{count} seçili",
-      "bulkRemove": "Seçilenleri Sil",
-      "bulkDeactivate": "Pasifleştir",
-      "confirmRemoveTitle": "Kullanıcı silinsin mi?",
-      "confirmRemoveDesc": "Bu işlem geri alınamaz.",
-      "confirmBulkRemoveTitle": "{count} kullanıcı silinsin mi?",
-      "confirmDeactivateTitle": "{count} kullanıcı pasifleştirilsin mi?",
-      "filterRole": "Rol filtrele",
-      "filterStatus": "Durum filtrele",
-      "deleted": "Kullanıcı silindi",
-      "bulkRemoved": "Kullanıcılar silindi",
-      "bulkDeactivated": "Kullanıcılar pasifleştirildi"
-    },
-    "columns": {
-      "name": "Ad Soyad",
-      "email": "E-posta",
-      "role": "Rol",
-      "status": "Durum",
-      "createdAt": "Kayıt Tarihi",
-      "actions": "İşlemler"
-    },
-    "roles": {
-      "admin": "Yönetici",
-      "editor": "Editör",
-      "viewer": "Görüntüleyici"
-    },
-    "statuses": {
-      "active": "Aktif",
-      "inactive": "Pasif",
-      "pending": "Beklemede"
-    },
-    "actions": {
-      "view": "Görüntüle",
-      "delete": "Sil"
-    },
-    "detail": {
-      "title": "Kullanıcı Detayı",
-      "notFound": "Kullanıcı bulunamadı",
-      "tabs": {
-        "profile": "Profil",
-        "activity": "Aktivite",
-        "permissions": "Yetkiler"
-      },
-      "profile": {
-        "title": "Profil Bilgileri",
-        "name": "Ad Soyad",
-        "email": "E-posta",
-        "role": "Rol",
-        "status": "Durum",
-        "save": "Değişiklikleri Kaydet",
-        "saved": "Profil güncellendi"
-      },
-      "activity": {
-        "title": "Aktivite Geçmişi",
-        "empty": "Henüz aktivite yok"
-      },
-      "permissions": {
-        "title": "Yetki ve Erişim",
-        "role": "Kullanıcı Rolü",
-        "description": "Rol açıklaması",
-        "adminDesc": "Tüm sistem kaynaklarına tam erişim.",
-        "editorDesc": "İçerik oluşturma ve düzenleme yetkisi.",
-        "viewerDesc": "Yalnızca görüntüleme yetkisi.",
-        "cap": {
-          "userManagement": "Kullanıcı yönetimi",
-          "systemSettings": "Sistem ayarları",
-          "contentManagement": "İçerik yönetimi",
-          "reports": "Raporlar ve analitik",
-          "contentCreation": "İçerik oluşturma ve düzenleme",
-          "mediaUpload": "Medya yükleme",
-          "contentView": "İçerik görüntüleme",
-          "reportsView": "Raporları görme",
-          "editCreate": "Düzenleme ve oluşturma"
-        }
-      }
-    }
-  },
-  "settings": {
-    "title": "Ayarlar",
-    "tabs": {
-      "profile": "Profil",
-      "appearance": "Görünüm",
-      "notifications": "Bildirimler",
-      "danger": "Tehlikeli Bölge"
-    },
-    "profile": {
-      "title": "Profil Bilgileri",
-      "subtitle": "Hesap bilgilerinizi güncelleyin",
-      "name": "Ad Soyad",
-      "email": "E-posta",
-      "save": "Kaydet",
-      "saved": "Profil güncellendi"
-    },
-    "appearance": {
-      "title": "Görünüm",
-      "subtitle": "Tema ve dil tercihlerinizi yönetin",
-      "theme": "Tema",
-      "themeDesc": "Açık veya koyu tema seçin",
-      "locale": "Dil",
-      "localeDesc": "Arayüz dilini seçin"
-    },
-    "notifications": {
-      "title": "Bildirimler",
-      "subtitle": "Hangi bildirimleri almak istediğinizi seçin",
-      "email": "E-posta Bildirimleri",
-      "emailDesc": "Önemli güncellemeler e-posta ile gönderilir",
-      "push": "Push Bildirimleri",
-      "pushDesc": "Tarayıcı push bildirimleri",
-      "marketing": "Pazarlama E-postaları",
-      "marketingDesc": "Yeni özellikler ve kampanya haberleri"
-    },
-    "danger": {
-      "title": "Tehlikeli Bölge",
-      "subtitle": "Bu işlemler geri alınamaz",
-      "deleteAccount": "Hesabı Sil",
-      "deleteDesc": "Tüm verileriniz kalıcı olarak silinir.",
-      "confirmTitle": "Hesabı silmek istediğinize emin misiniz?",
-      "confirmDesc": "Bu işlem geri alınamaz. Tüm verileriniz ve içerikleriniz kalıcı olarak silinecek.",
-      "deleteRequested": "Hesap silme isteği alındı"
-    }
-  },
-  "foundation": {
-    "title": "Temel Hazır",
-    "description": "Pinia, Router, vue-query, i18n ve dark mode kurulumu tamamlandı."
-  },
-  "placeholder": {
-    "dashboard": "Gösterge Paneli içeriği M6'da gelecek.",
-    "users": "Kullanıcı listesi M6'da gelecek.",
-    "settings": "Ayarlar sayfası M6'da gelecek."
+  "accountPage": {
+    "title": "Hesabım",
+    "name": "Ad Soyad",
+    "email": "E-posta"
   }
 }

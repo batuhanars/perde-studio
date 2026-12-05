@@ -6,7 +6,7 @@ import App from './App.vue'
 import router from './router'
 import { i18n } from './lib/i18n'
 import { queryClient } from './lib/query-client'
-import { registerAuthFailureCallback } from './lib/api'
+import { api } from './lib/api'
 import { registerGuards } from './router/guards'
 import { useAuthStore } from './stores/auth'
 
@@ -15,11 +15,10 @@ const pinia = createPinia()
 
 app.use(pinia)
 
-// Router kurulmadan önce oturumu yükle.
-// app.use(router) çağrısı initial navigation'ı başlatır ve beforeEach guard'ları hemen çalışır.
-// fetchCurrentUser burada tamamlanmazsa guard user=null görür ve login'e yönlendirir.
+// Router kurulmadan önce oturumu yükle: app.use(router) ilk navigasyonu başlatır,
+// guard oturumsuz görürse yenilemede kullanıcıyı Giriş'e atar.
 const authStore = useAuthStore()
-await authStore.fetchCurrentUser()
+await authStore.restoreSession()
 
 app.use(router)
 app.use(VueQueryPlugin, { queryClient })
@@ -27,9 +26,10 @@ app.use(i18n)
 
 registerGuards(router)
 
-registerAuthFailureCallback(() => {
-  authStore.logout()
-  router.push('/login')
+// Sunucu oturumu reddedince (iptal edilmiş yenileme anahtarı) ya da çıkışta Giriş'e dön.
+api.auth.onSignedOut(() => {
+  authStore.reset()
+  if (router.currentRoute.value.meta.requiresAuth) void router.push({ name: 'login' })
 })
 
 app.mount('#app')
