@@ -20,23 +20,23 @@ function isActive(name: string): boolean {
     ]"
   >
     <div
-      class="border-sidebar-border flex h-16 shrink-0 items-center border-b px-3"
-      :class="sidebarCollapsed ? 'justify-center' : 'gap-2.5'"
+      class="border-sidebar-border flex h-18 shrink-0 items-center border-b px-3"
+      :class="sidebarCollapsed ? 'justify-center px-2' : 'gap-2.5'"
     >
       <template v-if="!sidebarCollapsed">
         <img
           src="/logo-badge.png"
           alt="Perde Studio"
-          width="44"
-          height="44"
-          class="size-11 shrink-0"
+          width="56"
+          height="56"
+          class="size-14 shrink-0 rounded-lg"
         />
         <img
           src="/wordmark.png"
           alt=""
-          width="79"
-          height="30"
-          class="h-[30px] w-auto min-w-0 flex-1 object-contain object-left dark:brightness-0 dark:invert"
+          width="82"
+          height="31"
+          class="h-[31px] w-auto min-w-0 flex-1 object-contain object-left dark:brightness-0 dark:invert"
         />
       </template>
       <button
@@ -45,7 +45,13 @@ function isActive(name: string): boolean {
         class="flex shrink-0 items-center justify-center rounded-lg"
         @click="ui.toggleSidebar()"
       >
-        <img src="/logo-badge.png" alt="Perde Studio" width="40" height="40" class="size-10" />
+        <img
+          src="/logo-badge.png"
+          alt="Perde Studio"
+          width="44"
+          height="44"
+          class="size-11 rounded-lg"
+        />
       </button>
       <button
         v-else

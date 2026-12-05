@@ -18,7 +18,7 @@ async function handleLogout() {
 
 <template>
   <header
-    class="border-border bg-background/95 flex h-16 shrink-0 items-center gap-3 border-b px-4 backdrop-blur-sm"
+    class="border-border bg-background/95 flex h-18 shrink-0 items-center gap-3 border-b px-4 backdrop-blur-sm"
   >
     <button
       class="text-muted-foreground hover:bg-accent hover:text-accent-foreground flex size-9 items-center justify-center rounded-lg transition-colors lg:hidden"
