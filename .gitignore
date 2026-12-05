@@ -39,3 +39,7 @@ yarn-error.*
 # generated native folders
 /mobile/ios
 /mobile/android
+
+*.age
+backup-out/
+mobile/modules/in-app-update/android/build/
