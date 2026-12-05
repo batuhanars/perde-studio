@@ -96,3 +96,10 @@ Dev push etmez, Supabase'e yazmaz. Yeni tasarım turu değil (kural 8): template
 
 ## 5. PM doğrulaması
 Canlıda (push sonrası) sahibiyle birlikte: giriş, Parolamı Unuttum, ana sayfa, profil menüsü ve çıkış; açık ve koyu tema. Sahibinin gözünde "tablet hissi" var mı?
+
+## 6. Sonuç (2026-12-05, PM)
+- Commit'ler: W1d-1 129c24b · W1d-2 f7ecf1b. Push edildi, canlıda.
+- Dev §3: renkler hesaplanan stilde contract'la birebir; kontrast uyarılarda 5.46–11.53, sol menü soluk yazı 6.46; imleç pointer/not-allowed; taşma yok; hızlı bağlantılar 1025+ görünür, 1024 ve altı gizli; profil menüsü klavyeyle çalışır.
+- Başarı yeşili (dev seçti, PM kabul): açık zemin #e8f5ee / yazı #14532d / kenar #2f8f5b; koyu #12301f / #a7e3bf / #3fae72.
+- Kabul edilen sapmalar: `disabled:pointer-events-none` kaldırıldı (not-allowed görünsün diye), odak halkası tam opaklık + `border-primary`, yeni değişkenler `--primary-hover`, `--sidebar-muted`, `--alert-*`.
+- Açık: §5 sahibinin canlı bakışı.
