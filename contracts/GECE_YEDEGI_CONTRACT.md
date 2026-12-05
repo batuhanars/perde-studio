@@ -81,6 +81,21 @@ Dev push etmez, uzak projeye bağlanmaz, gerçek sırları görmez ve istemez. B
 3. Hata yolu: geçici olarak yanlış bir `SUPABASE_DB_URL` ile tetiklenir. İş kırmızı biter, e-posta gelir, kayıtta sır görünmez. Sonra sır düzeltilir.
 4. Ertesi sabah zamanlanmış çalışma kontrol edilir: iş kendiliğinden çalışmış olmalı.
 
+### 7a. Sonuç (2026-12-05, PM)
+1. **Geçti.** Elle tetikleme yeşil bitti. İlk üç deneme düştü, nedenleri:
+   - parolada kodlanmamış `%` vardı (Y1b'deki tanı bunu yakaladı)
+   - age eski sürümdü, sahibinin anahtarı PQ türünde (Y3b)
+
+   Sonuçta `daily/perde-2026-12-05.tar.gz.age` dosyası oluştu, 64835 bayt.
+2. **Geçti.** Sahibi dosyayı indirip çözdü, PM boş yerel yığına RESTORE.md ile yükledi. Yerel gotrue bulutun sürümüne (v2.199.0) eşitlendi, adım RESTORE.md'ye eklendi. Yükleme hatasız oldu, adım 5 uygulandı. Uzak salt okunur sayımla birebir aynı çıktı:
+   - companies 4, members 4, auth.users 4
+   - customers, orders, windows ve order_payments 0
+   - parola özetlerinin toplu md5'i aynı
+
+   `sync_pull` 4 üyenin hepsinde çalıştı (21 tablo). **Not:** bulutta henüz müşteri ya da sipariş yok, perdeci yüklemesi bekleniyor. Perdecinin verisi çıktıktan sonraki ilk gece yedeğiyle prova bir kez daha yapılır (sayım + `sync_pull` dolu).
+3. **Geçti.** Canlıda bozuk adresle iş kırmızı bitti ve kayıtta sır görünmedi.
+4. Bekliyor: 2026-12-06 sabahı zamanlanmış çalışma kontrol edilecek.
+
 ## 8. Kapsam dışı ve notlar
 - Pro plana geçişte Supabase'in kendi günlük yedeği eklenir. Bu döküm yine de ayrı yerde kalır (§6.4).
 - Depo public yapılırsa: GitHub, 60 gün commit olmayan public depolarda zamanlanmış işleri durduruyor. O gün bu not yeniden ele alınır.

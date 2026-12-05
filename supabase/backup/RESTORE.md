@@ -58,6 +58,8 @@ npx supabase@3.4.0 init
 npx supabase@3.4.0 start -x realtime,imgproxy,kong,mailpit,postgrest,postgres-meta,studio,edge-runtime,logflare,vector,supavisor
 ```
 
+Yerel yığının auth (gotrue) sürümü buluttakinden eskiyse adım 4 `column ... does not exist` ile düşer. Bulutun sürümü: `curl -s "<SUPABASE_URL>/auth/v1/health" -H "apikey: <publishable key>"` → `version`. Yerelde eşitlemek için `start`'tan önce `printf 'v2.199.0' > supabase/.temp/gotrue-version` (değeri buluttakiyle değiştir). 2026-12-05 provası böyle geçti.
+
 Yalnız auth + storage servisi çalışır, public şeması boştur. Adres: `HEDEF_DB_URL=postgresql://postgres:postgres@127.0.0.1:<db portu>/postgres`.
 
 Kontrol (boş olmalı):
