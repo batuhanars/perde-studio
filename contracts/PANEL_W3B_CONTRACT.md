@@ -47,3 +47,9 @@ Bundan sonraki panel contract'larında taşma ve görüntü denetimi **360 px** 
 
 ## 5. Alt görev
 - **W3b-1:** yukarıdakiler, tek commit.
+
+## 6. Sonuç (2026-12-05, PM)
+- Commit W3b-1 eb9c052, push edildi, canlıda. Dev §3: çekmece ve menü yüksekliği eşit, tek zemin #11243B, daraltma düğmesi çekmecede yok, daraltılmış tercihte de tam genişlik, gezinince kapanıyor; 7 sayfa 360–1440'ta taşma yok; masaüstü değişmedi.
+- Sapma (kabul): `SheetContent.vue`'ye isteğe bağlı `closeClass` prop'u.
+- §2.3'teki "profil menüsünden Hesabım" yolu: çekmece açıkken profil menüsü açılamıyor, ayrı durum yok; rota izleyicisi kapsıyor.
+- PM canlı ölçümü (390 px): çekmece 720 / menü 720, zemin rgb(17,36,59), daraltma düğmesi yok, Paketler'e basınca kapandı.
