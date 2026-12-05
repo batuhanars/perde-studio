@@ -46,6 +46,9 @@ const { handleSubmit, isSubmitting } = useForm({
   initialValues: { password: '', confirm: '' },
 })
 
+// Başarısız ayrılışta bellekteki kurtarma oturumu silinir (başarıda zaten kapatılmıştır).
+onBeforeUnmount(() => void api.auth.cancelPasswordReset())
+
 const onSubmit = handleSubmit(async (values) => {
   errorKind.value = null
   try {

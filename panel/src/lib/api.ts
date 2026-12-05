@@ -1,7 +1,7 @@
 import type { AccountStatus, AuthUser, LoginRequest } from '@/types/api'
 import { ApiError, classifyError, isClientError, toApiError } from '@/lib/errors'
 import * as mock from '@/lib/mocks/handlers'
-import { getSupabase } from '@/lib/supabase'
+import { getRecoveryClient, getSupabase } from '@/lib/supabase'
 
 const USE_MOCKS = import.meta.env.VITE_USE_MOCKS === 'true'
 
@@ -39,6 +39,9 @@ function toAuthUser(user: { id: string; email?: string }): AuthUser {
   return { id: user.id, email: user.email ?? '' }
 }
 
+/** Kurtarma istemcisinde doğrulanmış jeton (yalnız bellekte). */
+let verifiedTokenHash: string | null = null
+
 const realAuth = {
   async getUser(): Promise<AuthUser | null> {
     try {
@@ -74,24 +77,45 @@ const realAuth = {
       throw toApiError(error)
     }
   },
-  /** Jeton doğrulanır, parola yazılır, yerel oturum kapatılır (panelde açık oturum kalmaz). */
+  /**
+   * Jeton yalnız bellekteki kurtarma istemcisinde doğrulanır. Doğrulamadan sonra `updateUser`
+   * düşerse oturum bellekte kalır, yeniden denemede yalnız `updateUser` çağrılır (jeton harcanmış).
+   * Başarıda iki istemcide de yerel oturum kapatılır.
+   */
   async resetPassword(tokenHash: string, newPassword: string): Promise<void> {
-    const supabase = getSupabase()
-    try {
-      const { error } = await supabase.auth.verifyOtp({ token_hash: tokenHash, type: 'recovery' })
-      if (error) {
-        if (classifyError(error) === 'unknown' && isClientError(error)) {
-          throw new ApiError('link_expired')
+    const recovery = getRecoveryClient()
+    if (verifiedTokenHash !== tokenHash) {
+      try {
+        const { error } = await recovery.auth.verifyOtp({ token_hash: tokenHash, type: 'recovery' })
+        if (error) {
+          if (classifyError(error) === 'unknown' && isClientError(error)) {
+            throw new ApiError('link_expired')
+          }
+          throw error
         }
-        throw error
+        verifiedTokenHash = tokenHash
+      } catch (error) {
+        throw toApiError(error)
       }
-      const { error: updateError } = await supabase.auth.updateUser({ password: newPassword })
-      if (updateError) throw updateError
+    }
+    try {
+      const { error } = await recovery.auth.updateUser({ password: newPassword })
+      if (error) throw error
     } catch (error) {
       throw toApiError(error)
-    } finally {
-      await supabase.auth.signOut({ scope: 'local' }).catch(() => undefined)
     }
+    await realAuth.cancelPasswordReset()
+    await getSupabase()
+      .auth.signOut({ scope: 'local' })
+      .catch(() => undefined)
+  },
+  /** Sıfırlama sayfasından ayrılırken: bellekteki kurtarma oturumunu en iyi çabayla siler. */
+  async cancelPasswordReset(): Promise<void> {
+    if (verifiedTokenHash === null) return
+    verifiedTokenHash = null
+    await getRecoveryClient()
+      .auth.signOut({ scope: 'local' })
+      .catch(() => undefined)
   },
   /** Sunucu oturumu reddedince ya da çıkışta çağrılır; aboneliği bırakan fonksiyonu döner. */
   onSignedOut(callback: () => void): () => void {
@@ -125,6 +149,7 @@ export const api = {
         signOut: mock.mockSignOut,
         requestPasswordReset: mock.mockRequestPasswordReset,
         resetPassword: mock.mockResetPassword,
+        cancelPasswordReset: mock.mockCancelPasswordReset,
         onSignedOut: mock.mockOnSignedOut,
       }
     : realAuth,

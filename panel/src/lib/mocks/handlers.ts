@@ -101,9 +101,20 @@ export async function mockRequestPasswordReset(email: string): Promise<void> {
   if (email === RESET_RATE_LIMIT_EMAIL) throw new ApiError('rate_limited')
 }
 
+let mockSamePasswordShown = false
+
 export async function mockResetPassword(tokenHash: string, _newPassword: string): Promise<void> {
   await delay()
   if (tokenHash === RESET_EXPIRED_TOKEN) throw new ApiError('link_expired')
-  if (tokenHash === RESET_SAME_PASSWORD_TOKEN) throw new ApiError('same_password')
+  // `ayni`: ilk basışta same_password, ikinci basışta başarı (jeton ilk basışta harcanır)
+  if (tokenHash === RESET_SAME_PASSWORD_TOKEN && !mockSamePasswordShown) {
+    mockSamePasswordShown = true
+    throw new ApiError('same_password')
+  }
+  mockSamePasswordShown = false
   await mockSignOut()
+}
+
+export async function mockCancelPasswordReset(): Promise<void> {
+  mockSamePasswordShown = false
 }
