@@ -4,8 +4,16 @@ import { navGroups } from '@/lib/nav'
 
 const route = useRoute()
 const ui = useUiStore()
-const { sidebarCollapsed } = storeToRefs(ui)
+const { sidebarCollapsed: desktopCollapsed } = storeToRefs(ui)
 const { t } = useI18n()
+
+const props = withDefaults(defineProps<{ variant?: 'desktop' | 'drawer' }>(), {
+  variant: 'desktop',
+})
+
+const isDrawer = computed(() => props.variant === 'drawer')
+// Çekmecede daraltma yok: masaüstü tercihi yok sayılır.
+const sidebarCollapsed = computed(() => !isDrawer.value && desktopCollapsed.value)
 
 const ACTIVE_CLASS = 'bg-sidebar-accent text-sidebar-accent-foreground font-semibold'
 const IDLE_CLASS = 'text-sidebar-muted hover:bg-sidebar-accent/60 hover:text-sidebar-foreground'
@@ -18,13 +26,14 @@ function isActive(name: string): boolean {
 <template>
   <div
     :class="[
-      'border-sidebar-border bg-sidebar flex flex-col border-r transition-all duration-300',
-      sidebarCollapsed ? 'w-16' : 'w-60',
+      'bg-sidebar flex flex-col transition-all duration-300',
+      isDrawer ? 'h-full w-full' : 'border-sidebar-border border-r',
+      !isDrawer && (sidebarCollapsed ? 'w-16' : 'w-60'),
     ]"
   >
     <div
       class="border-sidebar-border flex h-18 shrink-0 items-center border-b px-3"
-      :class="sidebarCollapsed ? 'justify-center px-2' : 'gap-2.5'"
+      :class="[sidebarCollapsed ? 'justify-center px-2' : 'gap-2.5', isDrawer && 'pr-12']"
     >
       <template v-if="!sidebarCollapsed">
         <img
@@ -57,7 +66,7 @@ function isActive(name: string): boolean {
         />
       </button>
       <button
-        v-else
+        v-else-if="!isDrawer"
         :title="t('layout.toggleSidebar')"
         class="text-sidebar-muted hover:text-sidebar-foreground hover:bg-sidebar-accent flex size-7 shrink-0 items-center justify-center rounded-md transition-colors"
         @click="ui.toggleSidebar()"

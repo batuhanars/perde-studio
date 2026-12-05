@@ -1,5 +1,13 @@
 <script setup lang="ts">
 const mobileOpen = ref(false)
+const route = useRoute()
+
+watch(
+  () => route.fullPath,
+  () => {
+    mobileOpen.value = false
+  },
+)
 </script>
 
 <template>
@@ -15,9 +23,13 @@ const mobileOpen = ref(false)
   </div>
 
   <Sheet v-model:open="mobileOpen">
-    <SheetContent side="left" class="w-60 p-0">
+    <SheetContent
+      side="left"
+      class="bg-sidebar w-60 gap-0 p-0"
+      close-class="text-sidebar-muted hover:text-sidebar-foreground top-7 right-4 opacity-100"
+    >
       <SheetTitle class="sr-only">{{ $t('layout.sidebar') }}</SheetTitle>
-      <AppSidebar />
+      <AppSidebar variant="drawer" />
     </SheetContent>
   </Sheet>
 </template>
