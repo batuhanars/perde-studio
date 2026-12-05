@@ -1,0 +1,20 @@
+<!doctype html>
+<html lang="tr">
+  <body style="margin:0;padding:24px;background:#f8fafa;font-family:Arial,Helvetica,sans-serif;color:#14201f;">
+    <div style="max-width:480px;margin:0 auto;background:#ffffff;border:1px solid #d6dcde;border-radius:10px;padding:32px;">
+      <h1 style="margin:0 0 16px;font-size:22px;color:#16304e;">E-posta adresinizi doğrulayın</h1>
+      <p style="margin:0 0 16px;font-size:15px;line-height:1.5;">
+        Perde Studio'ya hoş geldiniz. Hesabınızı açmak için e-posta adresinizi doğrulayın.
+      </p>
+      <p style="margin:24px 0;">
+        <a href="{{ .SiteURL }}/verify-email?token_hash={{ .TokenHash }}&type=signup" style="display:inline-block;background:#16304e;color:#f8fafa;text-decoration:none;font-size:15px;font-weight:bold;padding:12px 24px;border-radius:8px;">E-postamı Doğrula</a>
+      </p>
+      <p style="margin:0 0 16px;font-size:13px;line-height:1.5;color:#6c7b7d;">
+        Düğme çalışmazsa bu adresi tarayıcınıza yapıştırın:<br />
+        <span style="word-break:break-all;">{{ .SiteURL }}/verify-email?token_hash={{ .TokenHash }}&type=signup</span>
+      </p>
+      <p style="margin:0 0 24px;font-size:15px;line-height:1.5;">Bu kaydı siz yapmadıysanız bu e-postayı yok sayın; doğrulanmayan hesap açılmaz.</p>
+      <p style="margin:0;font-size:15px;color:#16304e;font-weight:bold;">Perde Studio</p>
+    </div>
+  </body>
+</html>
