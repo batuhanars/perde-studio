@@ -68,6 +68,11 @@ echo "2/5 schema.sql"
 dump schema.sql
 echo "3/5 data.sql"
 dump data.sql --data-only --use-copy
+# Storage kullanilmiyor ve tablolari platforma ait (postgres rolu yazamaz, geri yuklemeyi dusurur).
+# CLI'nin --exclude bayragi "storage.*" desenini kabul etmiyor, bu yuzden COPY bloklari suzulur.
+awk '/^COPY "?storage"?\./ { skip = 1 } !skip { print } skip && /^\\\.$/ { skip = 0 }' \
+  "$work/data.sql" > "$work/data.filtered.sql"
+mv "$work/data.filtered.sql" "$work/data.sql"
 
 echo "4/5 saglamlik denetimi"
 for f in roles.sql schema.sql data.sql; do
