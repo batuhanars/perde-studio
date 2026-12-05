@@ -34,10 +34,16 @@ jobs:
       - name: Kodu al
         uses: actions/checkout@v4
 
-      - name: age kur
+      - name: age kur (v1.4.0, sabit sha256)
         run: |
-          sudo apt-get update -qq
-          sudo apt-get install -y -qq age
+          # Post-quantum anahtarlar (age1pq...) icin age-plugin-pq gerekir; apt'taki age eski.
+          url="https://github.com/FiloSottile/age/releases/download/v1.4.0/age-v1.4.0-linux-amd64.tar.gz"
+          sha256="63d2f666efd5456eff86c956449ecb322f2b6eb6c5a5af4714ebb318650867cd"
+          curl -fsSL -o "$RUNNER_TEMP/age.tar.gz" "$url"
+          echo "$sha256  $RUNNER_TEMP/age.tar.gz" | sha256sum -c -
+          mkdir -p "$RUNNER_TEMP/age-bin"
+          tar -xzf "$RUNNER_TEMP/age.tar.gz" -C "$RUNNER_TEMP/age-bin" --strip-components=1
+          echo "$RUNNER_TEMP/age-bin" >> "$GITHUB_PATH"
 
       - name: Dokum, denetim, paket, sifreleme
         run: |

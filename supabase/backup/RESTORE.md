@@ -10,7 +10,7 @@ Komutlar bash içindir (Linux, macOS, Windows'ta Git Bash). `<...>` içini kendi
 
 - Sahibinin **age gizli anahtar** dosyası (`AGE-SECRET-KEY-1...` içeren). Parola yöneticisinde ve USB'de. Bu olmadan yedek açılmaz.
 - Cloudflare R2 okuma anahtarı (Access Key ID + Secret) ve hesap kimliği (Account ID).
-- Araçlar: `age`, `aws` (AWS CLI), `tar`, `psql` (**sürüm 17**). `psql` yoksa Docker ile (adım 4'te not var).
+- Araçlar: `age` (**v1.4.0 ya da üstü**; yedek post-quantum anahtarla şifreli, eski sürüm açamaz. Windows: `winget install FiloSottile.age`, macOS: `brew install age`; `age --version` ile kontrol et), `aws` (AWS CLI), `tar`, `psql` (**sürüm 17**). `psql` yoksa Docker ile (adım 4'te not var).
 - Hedef: **boş** bir Supabase veritabanı (adım 3). Dolu bir veritabanına yükleme çakışır.
 
 ## 1. Yedeği indir
