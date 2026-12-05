@@ -15,6 +15,15 @@
 
 set -euo pipefail
 
+# Bas/son bosluk, CR ve LF kirpilir (GitHub secret'a yapistirirken sizabilir).
+trim() {
+  local v="$1"
+  v="${v#"${v%%[![:space:]]*}"}"
+  v="${v%"${v##*[![:space:]]}"}"
+  printf '%s' "$v"
+}
+SUPABASE_DB_URL="$(trim "${SUPABASE_DB_URL:-}")"
+AGE_RECIPIENT="$(trim "${AGE_RECIPIENT:-}")"
 : "${SUPABASE_DB_URL:?SUPABASE_DB_URL bos}"
 : "${AGE_RECIPIENT:?AGE_RECIPIENT bos}"
 
@@ -23,13 +32,51 @@ BACKUP_DATE="${BACKUP_DATE:-$(date -u +%F)}"
 SUPABASE_CLI="${SUPABASE_CLI:-npx --yes supabase@3.4.0}"
 AGE_BIN="${AGE_BIN:-age}"
 
-# Maskelenecek degerler: tam adres ve parola kismi.
+# Maskelenecek parola: ilk ':' ile SON '@' arasi (kodlanmamis @ icerse de tamami maskelenir).
 secret_pass=""
 rest="${SUPABASE_DB_URL#*://}"
 if [[ "$rest" == *:*@* ]]; then
   secret_pass="${rest#*:}"
-  secret_pass="${secret_pass%%@*}"
+  secret_pass="${secret_pass%@*}"
 fi
+
+# Adres yapi denetimi: yalniz yapisal bilgi yazar, parolanin kendisini, uzunlugunu ya da
+# herhangi bir karakterini yazmaz. Sorun varsa dokumden once cikis 1.
+diagnose_url() {
+  local url="$1" problems=() pass="" at_only="${1//[^@]/}"
+  if [[ "$url" != postgresql://* && "$url" != postgres://* ]]; then
+    problems+=("adres postgresql:// ile baslamiyor")
+  fi
+  if [[ "$url" =~ [[:space:][:cntrl:]] ]]; then
+    problems+=("adreste bosluk ya da kontrol karakteri var")
+  fi
+  local r="${url#*://}"
+  if [[ "$r" != *:*@* ]]; then
+    problems+=("kullanici:parola@sunucu yapisi yok")
+  else
+    pass="${r#*:}"
+    pass="${pass%@*}"
+    if [[ ${#at_only} -gt 1 ]]; then
+      problems+=("adreste birden fazla @ var (parolada kodlanmamis @ olabilir, %40 yazilmali)")
+    fi
+    if [[ "$pass" == *[\[\]]* ]]; then
+      problems+=("parola kisminda koseli parantez var (panelden kopyalanan [YOUR-PASSWORD] yer tutucusu olabilir)")
+    fi
+    if [[ "$pass" == *[\#/\?]* ]]; then
+      problems+=("parola kisminda kodlanmamis # / ? karakterlerinden biri var")
+    fi
+    if [[ "$pass" =~ %([^0-9A-Fa-f]|.[^0-9A-Fa-f]|.?$) ]]; then
+      problems+=("parola kisminda gecersiz % kodu var")
+    fi
+  fi
+  if [[ ${#problems[@]} -gt 0 ]]; then
+    echo "HATA: SUPABASE_DB_URL gecersiz gorunuyor:" >&2
+    local p
+    for p in "${problems[@]}"; do echo " - $p" >&2; done
+    return 1
+  fi
+}
+diagnose_url "$SUPABASE_DB_URL"
 
 mask() {
   local text="$1"
