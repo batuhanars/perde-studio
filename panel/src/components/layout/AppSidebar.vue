@@ -1,13 +1,11 @@
 <script setup lang="ts">
-import { PanelLeft, PanelLeftClose } from 'lucide-vue-next'
+import { PanelLeftClose } from 'lucide-vue-next'
 import { navItems } from '@/lib/nav'
 
 const route = useRoute()
 const ui = useUiStore()
 const { sidebarCollapsed } = storeToRefs(ui)
 const { t } = useI18n()
-
-const appName = import.meta.env.VITE_APP_NAME || 'Perde Studio'
 
 function isActive(name: string): boolean {
   return route.name === name
@@ -26,18 +24,36 @@ function isActive(name: string): boolean {
       :class="sidebarCollapsed ? 'justify-center' : 'gap-2.5'"
     >
       <template v-if="!sidebarCollapsed">
-        <img src="/logo.png" alt="" class="size-8 shrink-0 rounded-lg" />
-        <span class="text-sidebar-foreground flex-1 truncate text-sm font-bold tracking-tight">
-          {{ appName }}
-        </span>
+        <img
+          src="/logo-badge.png"
+          alt="Perde Studio"
+          width="44"
+          height="44"
+          class="size-11 shrink-0"
+        />
+        <img
+          src="/wordmark.png"
+          alt=""
+          width="79"
+          height="30"
+          class="h-[30px] w-auto min-w-0 flex-1 object-contain object-left dark:brightness-0 dark:invert"
+        />
       </template>
       <button
+        v-if="sidebarCollapsed"
+        :title="t('layout.toggleSidebar')"
+        class="flex shrink-0 items-center justify-center rounded-lg"
+        @click="ui.toggleSidebar()"
+      >
+        <img src="/logo-badge.png" alt="Perde Studio" width="40" height="40" class="size-10" />
+      </button>
+      <button
+        v-else
         :title="t('layout.toggleSidebar')"
         class="text-sidebar-foreground/50 hover:text-sidebar-foreground hover:bg-sidebar-accent flex size-7 shrink-0 items-center justify-center rounded-md transition-colors"
         @click="ui.toggleSidebar()"
       >
-        <PanelLeftClose v-if="!sidebarCollapsed" class="size-4" />
-        <PanelLeft v-else class="size-4" />
+        <PanelLeftClose class="size-4" />
       </button>
     </div>
 

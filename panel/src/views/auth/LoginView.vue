@@ -11,7 +11,6 @@ const route = useRoute()
 const { isDark, toggle: toggleTheme } = useTheme()
 const { t } = useI18n()
 
-const appName = import.meta.env.VITE_APP_NAME || 'Perde Studio'
 const submitError = ref<string | null>(null)
 
 const loginSchema = computed(() =>
@@ -59,8 +58,20 @@ const onSubmit = handleSubmit(async (values) => {
       ></div>
 
       <div class="relative flex items-center gap-3">
-        <img src="/logo.png" alt="" class="size-10 shrink-0 rounded-xl" />
-        <span class="text-lg font-semibold tracking-tight text-white">{{ appName }}</span>
+        <img
+          src="/logo-badge.png"
+          alt="Perde Studio"
+          width="108"
+          height="108"
+          class="size-27 shrink-0"
+        />
+        <img
+          src="/wordmark.png"
+          alt=""
+          width="158"
+          height="60"
+          class="h-[60px] w-auto brightness-0 invert"
+        />
       </div>
 
       <p class="relative max-w-sm text-lg leading-relaxed text-white/80">
@@ -83,7 +94,13 @@ const onSubmit = handleSubmit(async (values) => {
 
       <div class="w-full max-w-sm space-y-7">
         <div class="space-y-2 text-center">
-          <img src="/logo.png" alt="" class="mx-auto mb-5 size-12 rounded-2xl lg:hidden" />
+          <img
+            src="/logo-badge.png"
+            alt="Perde Studio"
+            width="64"
+            height="64"
+            class="mx-auto mb-5 size-16 lg:hidden"
+          />
           <h1 class="text-foreground text-2xl font-bold tracking-tight">
             {{ $t('auth.login.title') }}
           </h1>
