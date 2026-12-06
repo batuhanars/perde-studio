@@ -1,7 +1,7 @@
 # Web Panel W4c: Ücretsiz Paket → 30 Günlük Deneme — Contract
 
 **Tarih:** 2026-12-06 · **PM:** Opus · **Dev:** Sonnet
-**Durum:** TASLAK (sahibi kararları onaylı, vault faz2 §9.7; devret bekleniyor).
+**Durum:** DEVREDİLDİ (2026-12-06, sahibi: "devret").
 **Kaynak:**
 - vault `perde-app-faz2-tasarim.md` §9.7. §9.5'teki ücretsiz paket ve sipariş sınırı maddelerinin yerine geçer.
 - `contracts/PANEL_W3_CONTRACT.md`, `contracts/PANEL_W4_CONTRACT.md`.
