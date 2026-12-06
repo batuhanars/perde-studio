@@ -1,7 +1,7 @@
 # Web Panel W5a: Hesap Silme Talebi — Contract
 
 **Tarih:** 2026-12-06 · **PM:** Opus · **Dev:** Sonnet
-**Durum:** TASLAK (sahibi kararları onaylı, vault faz2 §9.8; devret bekleniyor).
+**Durum:** DEVREDİLDİ (2026-12-06, sahibi: "devret").
 **Kaynak:** vault `perde-app-faz2-tasarim.md` §9.8. Önceki turlar: `PANEL_W4_CONTRACT.md`, `PANEL_W4C_CONTRACT.md`. Bulut şeması kuralı: **yalnız ekleme** (CLAUDE.md). Play üretim şartı: hesap silme için uygulama içi ya da web yolu + herkese açık bir adres.
 
 Dev push etmez, uzağa uygulamaz. Contract dışı gerekirse dur, PM'e dön.

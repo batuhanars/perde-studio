@@ -1,7 +1,7 @@
 # Tablet W5b: Salt Okunur Mod + Tolerans + Parolamı Unuttum — Contract
 
 **Tarih:** 2026-12-06 · **PM:** Opus · **Dev:** Sonnet
-**Durum:** TASLAK (sahibi kararları onaylı, vault faz2 §9.8; devret bekleniyor).
+**Durum:** DEVREDİLDİ (2026-12-06, sahibi: "devret").
 **Kaynak:**
 - vault `perde-app-faz2-tasarim.md` §9.7, §9.8. CLAUDE.md kural 6, 2026-12-06'da güncellendi.
 - Kilitli sipariş altyapısı `contracts/archive/` F1-8 (store koruması, salt okunur ölçü ekranı).
