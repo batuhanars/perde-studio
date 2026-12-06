@@ -2,7 +2,7 @@
  * Supabase/ağ hatası → uygulamanın kendi hata türü (Kimlik K2, contract §4).
  * Supabase hata nesneleri bu dosyanın dışına çıkmaz.
  */
-export type RemoteError = 'invalid_credentials' | 'network' | 'weak_password' | 'update_required' | 'unknown';
+export type RemoteError = 'invalid_credentials' | 'network' | 'weak_password' | 'update_required' | 'rate_limited' | 'unknown';
 
 /** `src/remote/` fonksiyonlarının fırlattığı tek hata türü. */
 export class RemoteFailure extends Error {
@@ -21,6 +21,7 @@ interface ErrorLike {
   name?: unknown;
   code?: unknown;
   message?: unknown;
+  status?: unknown;
 }
 
 /** Bilinmeyen bir hata değerini `RemoteError`'a düşürür. */
@@ -34,6 +35,8 @@ export function classifyRemoteError(error: unknown): RemoteError {
 
   // Senkron sürüm kapısı (K5): sunucu `SY426 update_required` döner; uygulamanın güncellenmesi gerekir.
   if (code === 'SY426' || message === 'update_required') return 'update_required';
+  // Hız sınırı: e-posta gönderim sınırı ya da genel istek sınırı (HTTP 429).
+  if (code === 'over_email_send_rate_limit' || code === 'over_request_rate_limit' || e.status === 429) return 'rate_limited';
   if (code === 'weak_password' || name === 'AuthWeakPasswordError') return 'weak_password';
   if (code === 'invalid_credentials' || code === 'invalid_grant') return 'invalid_credentials';
   if (name === 'AuthRetryableFetchError') return 'network';

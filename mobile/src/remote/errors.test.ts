@@ -18,6 +18,12 @@ describe('classifyRemoteError', () => {
     expect(classifyRemoteError({ message: 'TypeError: Failed to fetch', code: '' })).toBe('network');
   });
 
+  it('hız sınırı: e-posta/istek sınırı kodları ve HTTP 429', () => {
+    expect(classifyRemoteError({ name: 'AuthApiError', code: 'over_email_send_rate_limit', status: 429, message: 'x' })).toBe('rate_limited');
+    expect(classifyRemoteError({ code: 'over_request_rate_limit', message: 'x' })).toBe('rate_limited');
+    expect(classifyRemoteError({ status: 429, message: 'x' })).toBe('rate_limited');
+  });
+
   it('sürüm kapısı: SY426 ya da update_required mesajı', () => {
     expect(classifyRemoteError({ code: 'SY426', message: 'update_required', details: null, hint: null })).toBe('update_required');
     expect(classifyRemoteError({ code: '', message: 'update_required' })).toBe('update_required');

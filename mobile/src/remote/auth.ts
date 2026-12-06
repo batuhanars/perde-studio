@@ -16,6 +16,21 @@ export async function signIn(email: string, password: string): Promise<void> {
   }
 }
 
+/**
+ * Parola sıfırlama e-postası ister (Tablet W5b §4). Adres kayıtlı olmasa da Supabase başarı döner (hesap varlığı
+ * sızmaz); bağlantıyı W2 e-posta şablonu kurar ve web panelin sıfırlama sayfasına gider. Captcha yok (§9.8).
+ */
+export async function requestPasswordReset(email: string): Promise<void> {
+  try {
+    const { error } = await getClient().auth.resetPasswordForEmail(email);
+    if (error) throw error;
+  } catch (error) {
+    // "Kullanıcı yok" başarıyla aynı sayılır: hesap varlığı sızmasın.
+    if ((error as { code?: unknown } | null)?.code === 'user_not_found') return;
+    throw toRemoteFailure(error);
+  }
+}
+
 export async function updatePassword(next: string): Promise<void> {
   try {
     const { error } = await getClient().auth.updateUser({ password: next });

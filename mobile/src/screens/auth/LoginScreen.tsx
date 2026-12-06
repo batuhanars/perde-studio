@@ -7,14 +7,15 @@ import { AppText } from '../../components/ui/AppText';
 import { useAuthStore } from '../../store/authStore';
 import { clampWidth, LAYOUT, TOUCH } from '../../theme/layout';
 import { signInErrorText } from './authTexts';
+import { PasswordResetForm } from './PasswordResetForm';
 
 const FIELD_CLASS = 'rounded-xl border-[1.5px] border-line-strong bg-white px-4 font-sans text-base text-text';
 /** Marka rozetinin ekranın kısa kenarına oranı (piksel sabiti yok, kural 7). */
 const BADGE_RATIO = 0.12;
 
 /**
- * Giriş ekranı (Kimlik K2, contract §7.2). Alt metin, kayıt bağlantısı ve
- * "Parolamı unuttum" yok (kayıt web'de, kural 6). İstek sürerken düğme pasif,
+ * Giriş ekranı (Kimlik K2, contract §7.2). Alt metin ve kayıt bağlantısı yok (kayıt web'de, kural 6).
+ * "Parolamı unuttum" (Tablet W5b §4) aynı ekranda ayrı bir görünüm açar (`PasswordResetForm`), yeni rota yok. İstek sürerken düğme pasif,
  * çift dokunma ikinci istek atmaz. Yerleşim oranlıdır, dar ekranda bozulmaz.
  */
 export function LoginScreen() {
@@ -29,6 +30,7 @@ export function LoginScreen() {
   const [password, setPassword] = useState('');
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState<string | null>(null);
+  const [resetOpen, setResetOpen] = useState(false);
 
   const canSubmit = email.trim() !== '' && password !== '' && !busy;
 
@@ -50,6 +52,10 @@ export function LoginScreen() {
         <View className="items-center gap-6" style={{ width: boxWidth }}>
           <Image source={require('../../../assets/brand/badge.png')} accessible={false} resizeMode="contain" style={{ width: badgeSize, height: badgeSize }} />
           <View className="w-full gap-4 rounded-[18px] bg-surface-raised p-6">
+            {resetOpen ? (
+              <PasswordResetForm initialEmail={email} onBack={() => setResetOpen(false)} />
+            ) : (
+              <>
             <AppText variant="title" className="text-[22px]">
               Giriş Yap
             </AppText>
@@ -90,6 +96,12 @@ export function LoginScreen() {
               />
             </View>
 
+            <Pressable onPress={() => setResetOpen(true)} accessibilityRole="link" accessibilityLabel="Parolamı unuttum" className="self-start py-1" hitSlop={8}>
+              <AppText variant="body" className="font-sans-semibold text-[15px] text-primary-dark">
+                Parolamı unuttum
+              </AppText>
+            </Pressable>
+
             {error !== null && (
               <AppText variant="body" className="font-sans-semibold text-[15px] text-danger-fg" accessibilityRole="alert">
                 {error}
@@ -108,6 +120,8 @@ export function LoginScreen() {
                 Giriş Yap
               </AppText>
             </Pressable>
+              </>
+            )}
           </View>
         </View>
       </ScrollView>

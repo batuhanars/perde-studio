@@ -38,6 +38,7 @@ const mockOnSignedOut = jest.fn((cb: () => void) => {
 });
 const mockHasStored = jest.fn(async () => mockHasSession);
 const mockUpdatePassword = jest.fn();
+const mockRequestReset = jest.fn();
 const mockGetStoredEmail = jest.fn(async () => 'usta@ornek.com');
 jest.mock('../remote/auth', () => ({
   signIn: (...args: unknown[]) => mockRemoteSignIn(...args),
@@ -45,6 +46,7 @@ jest.mock('../remote/auth', () => ({
   onSignedOut: (cb: () => void) => mockOnSignedOut(cb),
   hasStoredSession: () => mockHasStored(),
   updatePassword: (...args: unknown[]) => mockUpdatePassword(...args),
+  requestPasswordReset: (...args: unknown[]) => mockRequestReset(...args),
   getStoredEmail: () => mockGetStoredEmail(),
 }));
 
@@ -395,5 +397,31 @@ describe('salt okunur bayrağı (W5b)', () => {
     await useAuthStore.getState().bootstrap();
     expect(useAuthStore.getState().access).toEqual({ kind: 'locked', reason: 'inactive' });
     expect(isReadOnlyMode()).toBe(false);
+  });
+});
+
+describe('authStore.requestPasswordReset (W5b)', () => {
+  beforeEach(() => mockRequestReset.mockReset());
+
+  it('başarı sent döner (kullanıcı yok da uzak modülde başarı sayılır: aynı sonuç)', async () => {
+    mockRequestReset.mockResolvedValue(undefined);
+    expect(await useAuthStore.getState().requestPasswordReset('a@b.com')).toBe('sent');
+    expect(mockRequestReset).toHaveBeenCalledWith('a@b.com');
+  });
+
+  it('hız sınırı, ağ yok ve bilinmeyen hata ayrı sonuç verir', async () => {
+    mockRequestReset.mockRejectedValueOnce(new RemoteFailure('rate_limited'));
+    expect(await useAuthStore.getState().requestPasswordReset('a@b.com')).toBe('rate_limited');
+    mockRequestReset.mockRejectedValueOnce(new RemoteFailure('network'));
+    expect(await useAuthStore.getState().requestPasswordReset('a@b.com')).toBe('network');
+    mockRequestReset.mockRejectedValueOnce(new RemoteFailure('unknown'));
+    expect(await useAuthStore.getState().requestPasswordReset('a@b.com')).toBe('unknown');
+  });
+
+  it('oturum durumuna dokunmaz', async () => {
+    mockRequestReset.mockResolvedValue(undefined);
+    const before = useAuthStore.getState().phase;
+    await useAuthStore.getState().requestPasswordReset('a@b.com');
+    expect(useAuthStore.getState().phase).toBe(before);
   });
 });

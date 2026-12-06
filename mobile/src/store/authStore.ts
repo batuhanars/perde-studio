@@ -2,7 +2,15 @@ import { create } from 'zustand';
 
 import { type AccessResult, type AccountStatus, estimateServerNow, evaluateAccess } from '../domain/accountAccess';
 import { fetchAccountStatus } from '../remote/accountStatus';
-import { getStoredEmail, hasStoredSession, onSignedOut, signIn as remoteSignIn, signOutLocal, updatePassword } from '../remote/auth';
+import {
+  getStoredEmail,
+  hasStoredSession,
+  onSignedOut,
+  requestPasswordReset as remoteRequestPasswordReset,
+  signIn as remoteSignIn,
+  signOutLocal,
+  updatePassword,
+} from '../remote/auth';
 import { AUTH_ENABLED, isRemoteConfigured } from '../remote/config';
 import { type RemoteError, RemoteFailure, toRemoteFailure } from '../remote/errors';
 import {
@@ -28,6 +36,9 @@ export type AuthPhase = 'checking' | 'signedOut' | 'ready' | 'configError';
 export type SignInError = 'invalid_credentials' | 'network' | 'no_company' | 'other_company' | 'unknown';
 export type SignInResult = { ok: true } | { ok: false; error: SignInError };
 
+/** Parola sıfırlama sonucu: `sent` hem "gönderildi" hem "böyle bir hesap yok" demektir (hesap varlığı sızmaz). */
+export type PasswordResetResult = 'sent' | 'rate_limited' | 'network' | 'unknown';
+
 interface AuthStore {
   phase: AuthPhase;
   status: AccountStatus | null;
@@ -39,6 +50,8 @@ interface AuthStore {
   /** Açılış ve öne geliş: durumu yeniler (zamanlayıcı yok). */
   refresh: () => Promise<void>;
   signIn: (email: string, password: string) => Promise<SignInResult>;
+  /** Parolamı unuttum (W5b): oturumsuz çağrılır, durum değiştirmez. */
+  requestPasswordReset: (email: string) => Promise<PasswordResetResult>;
   /** Başarıda `null`, hatada `RemoteError`. */
   changePassword: (next: string) => Promise<RemoteError | null>;
   /**
@@ -211,6 +224,17 @@ export const useAuthStore = create<AuthStore>((set, get) => {
       if (bound === null) writeBoundCompanyId(status.companyId);
       applyFresh(status);
       return { ok: true };
+    },
+
+    requestPasswordReset: async (email) => {
+      if (!AUTH_ENABLED) return 'unknown';
+      try {
+        await remoteRequestPasswordReset(email);
+        return 'sent';
+      } catch (error) {
+        const kind = toRemoteFailure(error).kind;
+        return kind === 'rate_limited' || kind === 'network' ? kind : 'unknown';
+      }
     },
 
     completeSignOut: async () => {
