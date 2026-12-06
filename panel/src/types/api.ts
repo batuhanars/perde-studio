@@ -29,7 +29,7 @@ export interface SignUpRequest {
   acceptedAt: string
 }
 
-export type PlanCode = 'free' | 'monthly' | 'yearly'
+export type PlanCode = 'free' | 'trial' | 'monthly' | 'yearly'
 
 /** `public.plans` satırı. */
 export interface PlanInfo {
@@ -39,30 +39,27 @@ export interface PlanInfo {
   features: string[]
   priceTry: number
   durationDays: number | null
-  /** `null` = sınırsız */
-  orderLimit: number | null
   sort: number
 }
 
 /**
- * `public.account_usage()` plan kodu. `free`: abonelik yok. `monthly` / `yearly`: onaylı ödeme.
- * `trial`: yönetici verdi. `paid`: abonelik aktif ama kayıt yok (pilot hesap).
+ * `public.account_usage()` plan kodu. `monthly` / `yearly`: onaylı ödeme. `trial`: kayıt ya da yönetici
+ * denemesi. `paid`: abonelik aktif ama kayıt yok (pilot hesap). `expired`: salt okunur.
  */
-export type UsagePlanCode = 'free' | 'monthly' | 'yearly' | 'trial' | 'paid'
+export type UsagePlanCode = 'monthly' | 'yearly' | 'trial' | 'paid' | 'expired'
+
+/** Hesap durumu: active (bitiş dahil), grace (+7 gün), read_only. */
+export type AccountState = 'active' | 'grace' | 'read_only'
 
 /** `public.account_usage()` satırı. */
 export interface AccountUsage {
   planCode: UsagePlanCode
   ordersCreated: number
-  /** `null` = sınırsız */
-  orderLimit: number | null
   /** YYYY-MM-DD */
   subscriptionEndsOn: string
-}
-
-/** Aboneliği aktif mi (ücretsiz dışındaki her plan kodu). */
-export function hasActiveSubscription(usage: AccountUsage | null): boolean {
-  return usage !== null && usage.planCode !== 'free'
+  status: AccountState
+  /** YYYY-MM-DD: bitiş + 8 (salt okunur olacağı gün) */
+  readOnlyFrom: string
 }
 
 /** `public.billing_info()`: banka bilgisi + çağıranın firmasının referans kodu. */
@@ -137,6 +134,7 @@ export interface AdminCompanyRow {
   ownerPhone: string | null
   paymentReference: string
   planCode: UsagePlanCode
+  status: AccountState
   /** YYYY-MM-DD */
   subscriptionEndsOn: string
   ordersCreated: number
@@ -164,6 +162,7 @@ export interface AdminCompanyDetail {
   phone: string | null
   paymentReference: string
   planCode: UsagePlanCode
+  status: AccountState
   subscriptionEndsOn: string
   createdAt: string
   owner: { name: string | null; email: string | null; phone: string | null; active: boolean }
@@ -191,6 +190,5 @@ export interface PlanUpdateInput {
   features: string[]
   priceTry: number
   durationDays: number | null
-  orderLimit: number | null
   active: boolean
 }

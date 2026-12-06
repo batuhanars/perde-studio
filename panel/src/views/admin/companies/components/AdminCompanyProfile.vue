@@ -39,7 +39,7 @@ defineProps<{ company: AdminCompanyDetail }>()
       <div>
         <dt class="text-muted-foreground text-xs font-medium">{{ $t('admin.company.plan') }}</dt>
         <dd class="text-foreground text-sm font-semibold">
-          {{ $t(`admin.plan.${company.planCode}`) }}
+          <AdminPlanBadge :plan-code="company.planCode" :status="company.status" />
         </dd>
       </div>
       <div>

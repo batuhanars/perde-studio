@@ -27,6 +27,7 @@ import {
   parseAdminNotice,
   parseNotice,
   parsePlan,
+  parseState,
   type NoticeRow,
   type PlanRow,
 } from '@/lib/api-parsers'
@@ -77,13 +78,14 @@ function toAuthUser(user: {
   }
 }
 
-const USAGE_PLAN_CODES = new Set<string>(['free', 'monthly', 'yearly', 'trial', 'paid'])
+const USAGE_PLAN_CODES = new Set<string>(['monthly', 'yearly', 'trial', 'paid', 'expired'])
 
 interface UsageRow {
   plan_code: string
   orders_created: number
-  order_limit: number | null
   subscription_ends_on: string
+  status: string
+  read_only_from: string
 }
 
 function parseAccountUsage(data: unknown): AccountUsage | null {
@@ -94,8 +96,9 @@ function parseAccountUsage(data: unknown): AccountUsage | null {
     // Bilinmeyen kod (sunucu ileride yeni değer eklerse) aktif abonelik sayılır.
     planCode: USAGE_PLAN_CODES.has(r.plan_code) ? (r.plan_code as UsagePlanCode) : 'paid',
     ordersCreated: r.orders_created,
-    orderLimit: r.order_limit,
     subscriptionEndsOn: String(r.subscription_ends_on).slice(0, 10),
+    status: parseState(r.status),
+    readOnlyFrom: String(r.read_only_from).slice(0, 10),
   }
 }
 
@@ -283,7 +286,7 @@ const realPlans = {
     try {
       const { data, error } = await getSupabase()
         .from('plans')
-        .select('code, name, description, features, price_try, duration_days, order_limit, sort')
+        .select('code, name, description, features, price_try, duration_days, sort')
         .order('sort')
       if (error) throw error
       return (data as PlanRow[]).map(parsePlan)
@@ -459,7 +462,7 @@ const realAdmin = {
         p_features: input.features,
         p_price: input.priceTry,
         p_duration_days: input.durationDays,
-        p_order_limit: input.orderLimit,
+        p_order_limit: null,
         p_active: input.active,
       })
       if (error) throw error

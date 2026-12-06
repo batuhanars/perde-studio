@@ -107,10 +107,12 @@
     "person": "Kullanıcı",
     "role": "Rol",
     "subscriptionEnds": "Abonelik bitişi",
-    "freePlan": "Ücretsiz paket: {used} / {limit} sipariş kullanıldı.",
     "seePackages": "Paketleri gör",
     "expiresSoon": "Aboneliğiniz {days} gün sonra bitiyor ({date}).",
-    "expiresToday": "Aboneliğiniz bugün bitiyor ({date})."
+    "expiresToday": "Aboneliğiniz bugün bitiyor ({date}).",
+    "trial": "Deneme süreniz: {days} gün kaldı ({date}).",
+    "grace": "Süreniz {date} tarihinde doldu. {readOnlyFrom} tarihinde hesabınız salt okunur olacak; verileriniz silinmez.",
+    "readOnly": "Hesabınız salt okunur. Verilerinizi görebilir ve PDF alabilirsiniz; yeni kayıt için paket seçin."
   },
   "accountPage": {
     "title": "Hesabım",
@@ -184,10 +186,10 @@
     "perYear": "{price} / yıl",
     "current": "Mevcut paketiniz",
     "select": "Paketi Seç",
-    "welcome": "Hesabınız hazır. Ücretsiz paketle başlayabilir ya da size uygun paketi seçebilirsiniz.",
+    "welcome": "Hesabınız hazır. 30 günlük deneme süreniz başladı; bütün özellikler açık.",
     "loadError": "Paketler alınamadı. İnternet bağlantınızı kontrol edip tekrar deneyin.",
     "billingNotReady": "Ödeme bilgileri henüz hazır değil.",
-    "trialUntil": "Deneme süresi: {date}'e kadar",
+    "trialUntil": "Deneme süreniz: {date}'e kadar ({days} gün kaldı)",
     "subscriptionUntil": "Abonelik: {date}'e kadar",
     "pay": {
       "crumb": "Ödeme",
@@ -217,7 +219,9 @@
         "network": "İnternet bağlantısı yok. Bağlantınızı kontrol edip tekrar deneyin.",
         "unknown": "Ödeme bildirilemedi. Tekrar deneyin."
       }
-    }
+    },
+    "trialOver": "Deneme süreniz doldu",
+    "keepTrial": "Şimdi alırsanız kalan deneme süreniz korunur."
   },
   "payments": {
     "title": "Ödemeler",
@@ -252,11 +256,13 @@
   "admin": {
     "loadError": "Bilgiler alınamadı. İnternet bağlantınızı kontrol edip tekrar deneyin.",
     "plan": {
-      "free": "Ücretsiz",
+      "trial": "Deneme",
       "monthly": "Aylık",
       "yearly": "Yıllık",
-      "trial": "Deneme",
-      "paid": "Süresiz"
+      "paid": "Süresiz",
+      "expired": "Salt okunur",
+      "grace": "Tolerans",
+      "free": "Ücretsiz"
     },
     "errors": {
       "forbidden": "Bu işlem için yetkiniz yok.",
@@ -361,12 +367,12 @@
       "features": "Özellikler (her satıra bir özellik)",
       "price": "Fiyat (₺)",
       "duration": "Süre (gün)",
-      "limit": "Sipariş sınırı",
       "active": "Aktif",
       "nameRequired": "Ad boş olamaz.",
       "priceInvalid": "Geçerli bir fiyat girin (0 ya da daha büyük).",
       "durationInvalid": "Süre en az 1 gün olmalı.",
-      "limitInvalid": "Sınır en az 1 olmalı."
+      "freeInactive": "Bu paket artık kullanılmıyor; yerini 30 günlük deneme aldı.",
+      "trialDurationInvalid": "Deneme süresi 1 ile 90 gün arasında olmalı."
     }
   }
 }

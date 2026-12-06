@@ -7,6 +7,7 @@ import type {
   PaymentStatus,
   PlanUpdateInput,
 } from '@/types/api'
+import { accountState, buildUsage } from '@/lib/account-state'
 import { extendedEndsOn } from '@/lib/dates'
 import { ApiError } from '@/lib/errors'
 import { delay } from './delay'
@@ -14,6 +15,7 @@ import { ADMIN_EMAILS, type MockBillingState, type MockCompany } from './billing
 import { newId, readState, sessionEmail, writeState } from './billing'
 
 const MAX_TRIAL_DAYS = 365
+const MAX_TRIAL_PLAN_DAYS = 90
 const IBAN_PATTERN = /^TR\d{24}$/
 
 function requireAdmin(): MockBillingState {
@@ -85,7 +87,10 @@ function applyExtension(
     createdAt: new Date().toISOString(),
   })
   company.endsOn = newEnds
-  company.planCode = change.kind === 'trial' ? 'trial' : (change.planCode ?? 'paid')
+  company.planCode =
+    change.kind === 'payment' && (change.planCode === 'monthly' || change.planCode === 'yearly')
+      ? change.planCode
+      : 'trial'
   return newEnds
 }
 
@@ -150,7 +155,8 @@ export async function mockCompanies(search: string): Promise<AdminCompanyRow[]> 
       ownerEmail: c.ownerEmail,
       ownerPhone: c.ownerPhone,
       paymentReference: c.reference,
-      planCode: c.planCode,
+      planCode: buildUsage(c.planCode, 0, c.endsOn).planCode,
+      status: accountState(c.endsOn),
       subscriptionEndsOn: c.endsOn,
       ordersCreated: c.ordersCreated,
       createdAt: c.createdAt,
@@ -171,7 +177,8 @@ export async function mockCompany(id: string): Promise<AdminCompanyDetail> {
     city: c.city,
     phone: c.phone,
     paymentReference: c.reference,
-    planCode: c.planCode,
+    planCode: buildUsage(c.planCode, 0, c.endsOn).planCode,
+    status: accountState(c.endsOn),
     subscriptionEndsOn: c.endsOn,
     createdAt: c.createdAt,
     owner: { name: c.ownerName, email: c.ownerEmail, phone: c.ownerPhone, active: true },
@@ -233,16 +240,14 @@ export async function mockUpdatePlan(input: PlanUpdateInput): Promise<void> {
   if (!plan) throw new ApiError('not_found')
   const name = input.name.trim()
   if (!name || input.priceTry < 0) throw new ApiError('invalid_input')
-  if (input.code === 'free') {
-    if (
-      input.orderLimit === null ||
-      input.orderLimit < 1 ||
-      input.durationDays !== null ||
-      !input.active
-    ) {
+  // Sipariş sınırı yok; pasif ücretsiz paket düzenlenmez; deneme süresi 1-90 gün, fiyat 0.
+  if (input.code === 'free') throw new ApiError('invalid_input')
+  if (input.code === 'trial') {
+    const days = input.durationDays
+    if (input.priceTry !== 0 || days === null || days < 1 || days > MAX_TRIAL_PLAN_DAYS) {
       throw new ApiError('invalid_input')
     }
-  } else if (input.orderLimit !== null || input.durationDays === null || input.durationDays < 1) {
+  } else if (input.durationDays === null || input.durationDays < 1) {
     throw new ApiError('invalid_input')
   }
   Object.assign(plan, {
@@ -251,7 +256,6 @@ export async function mockUpdatePlan(input: PlanUpdateInput): Promise<void> {
     features: input.features.map((f) => f.trim()).filter(Boolean),
     priceTry: input.priceTry,
     durationDays: input.durationDays,
-    orderLimit: input.orderLimit,
     active: input.active,
   })
   writeState(state)

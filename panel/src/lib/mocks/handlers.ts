@@ -6,6 +6,7 @@ import type {
   SignUpRequest,
 } from '@/types/api'
 import { ApiError } from '@/lib/errors'
+import { buildUsage } from '@/lib/account-state'
 import { delay } from './delay'
 import { applyCompanyStatus, applyCompanyUsage } from './billing'
 
@@ -36,23 +37,22 @@ const ACCOUNTS: Record<string, MockAccount> = {
       subscriptionEndsOn: daysFromNow(23),
       serverNow: new Date().toISOString(),
     },
-    usage: {
-      planCode: 'paid',
-      ordersCreated: 12,
-      orderLimit: null,
-      subscriptionEndsOn: daysFromNow(23),
-    },
+    usage: buildUsage('paid', 12, daysFromNow(23)),
   },
-  'ucretsiz@perdestudio.test': {
+  'tolerans@perdestudio.test': {
     password: 'demo1234',
-    user: { id: 'mock-user-4', email: 'ucretsiz@perdestudio.test', hasSignupData: false },
-    status: freeStatus('mock-user-4', 'Elif Demir', 'Demir Perde'),
-    usage: {
-      planCode: 'free',
-      ordersCreated: 2,
-      orderLimit: 3,
-      subscriptionEndsOn: daysFromNow(-1),
+    user: { id: 'mock-user-4', email: 'tolerans@perdestudio.test', hasSignupData: false },
+    status: expiredStatus('mock-user-4', 'Elif Demir', 'Demir Perde', -3),
+    usage: buildUsage('trial', 2, daysFromNow(-3)),
+  },
+  'saltokunur@perdestudio.test': {
+    password: 'demo1234',
+    user: { id: 'mock-user-8', email: 'saltokunur@perdestudio.test', hasSignupData: false },
+    status: {
+      ...expiredStatus('mock-user-8', 'Bora Şen', 'Bora Ev Tekstili', -40),
+      companyId: 'mock-company-bora',
     },
+    usage: buildUsage('trial', 3, daysFromNow(-40)),
   },
   'bitiyor@perdestudio.test': paidAccount(
     'mock-user-5',
@@ -69,15 +69,17 @@ const ACCOUNTS: Record<string, MockAccount> = {
     'Deniz Deneme',
     'mock-company-deneme',
     'Deneme Tekstil',
-    0,
+    9,
     'trial',
   ),
-  'bekleyen@perdestudio.test': freeAccount(
+  'bekleyen@perdestudio.test': paidAccount(
     'mock-user-7',
     'bekleyen@perdestudio.test',
     'Mehmet Kaya',
     'mock-company-bekleyen',
     'Kaya Tekstil',
+    12,
+    'trial',
   ),
   'yonetici@perdestudio.test': {
     password: 'demo1234',
@@ -107,12 +109,7 @@ const ACCOUNTS: Record<string, MockAccount> = {
       subscriptionEndsOn: daysFromNow(-9),
       serverNow: new Date().toISOString(),
     },
-    usage: {
-      planCode: 'free',
-      ordersCreated: 3,
-      orderLimit: 3,
-      subscriptionEndsOn: daysFromNow(-9),
-    },
+    usage: buildUsage('trial', 3, daysFromNow(-9)),
   },
   'firmasiz@perdestudio.test': {
     password: 'demo1234',
@@ -145,32 +142,17 @@ function paidAccount(
       subscriptionEndsOn: endsOn,
       serverNow: new Date().toISOString(),
     },
-    usage: { planCode, ordersCreated: 0, orderLimit: null, subscriptionEndsOn: endsOn },
+    usage: buildUsage(planCode, 0, endsOn),
   }
 }
 
-function freeAccount(
-  userId: string,
-  email: string,
+/** Süresi dolmuş firma (tolerans ya da salt okunur): kişi aktif. */
+function expiredStatus(
+  memberId: string,
   fullName: string,
-  companyId: string,
   companyName: string,
-): MockAccount {
-  return {
-    password: 'demo1234',
-    user: { id: userId, email, hasSignupData: false },
-    status: { ...freeStatus(userId, fullName, companyName), companyId },
-    usage: {
-      planCode: 'free',
-      ordersCreated: 3,
-      orderLimit: 3,
-      subscriptionEndsOn: daysFromNow(-1),
-    },
-  }
-}
-
-/** Ücretsiz paket: abonelik dün bitti, kişi aktif. */
-function freeStatus(memberId: string, fullName: string, companyName: string): AccountStatus {
+  endsInDays: number,
+): AccountStatus {
   return {
     memberId,
     fullName,
@@ -178,10 +160,13 @@ function freeStatus(memberId: string, fullName: string, companyName: string): Ac
     active: true,
     companyId: `mock-company-${memberId}`,
     companyName,
-    subscriptionEndsOn: daysFromNow(-1),
+    subscriptionEndsOn: daysFromNow(endsInDays),
     serverNow: new Date().toISOString(),
   }
 }
+
+/** Sihirbazla kaydolan firma: 30 günlük deneme, kayıt günü dahil (bugün + 29). */
+const SIGNUP_TRIAL_END_DAYS = 29
 
 const NETWORK_FAIL_EMAIL = 'ag@perdestudio.test'
 const RATE_LIMIT_EMAIL = 'cok@perdestudio.test'
@@ -226,11 +211,16 @@ function signupUser(email: string, signup: MockSignup): AuthUser {
 /** Sihirbazla kaydolan hesabın durumu: firma `complete_signup`'tan sonra vardır. */
 function signupStatus(signup: MockSignup): AccountStatus | null {
   if (!signup.companyCreated) return null
-  return freeStatus(signup.userId, signup.data.fullName.trim(), signup.data.companyName.trim())
+  return expiredStatus(
+    signup.userId,
+    signup.data.fullName.trim(),
+    signup.data.companyName.trim(),
+    SIGNUP_TRIAL_END_DAYS,
+  )
 }
 
 function signupUsage(): AccountUsage {
-  return { planCode: 'free', ordersCreated: 0, orderLimit: 3, subscriptionEndsOn: daysFromNow(-1) }
+  return buildUsage('trial', 0, daysFromNow(SIGNUP_TRIAL_END_DAYS))
 }
 
 /** Oturumdaki adresin hesabı: sabit ya da sihirbazla kaydolan. */

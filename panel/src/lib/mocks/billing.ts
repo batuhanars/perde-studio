@@ -7,6 +7,7 @@ import type {
   PlanInfo,
 } from '@/types/api'
 import { ApiError } from '@/lib/errors'
+import { buildUsage } from '@/lib/account-state'
 import { MAX_AMOUNT } from '@/lib/money'
 import { delay } from './delay'
 import {
@@ -54,15 +55,7 @@ export function applyCompanyUsage(email: string, base: AccountUsage | null): Acc
   const id = ACCOUNT_COMPANIES[email]
   const company = id ? readState().companies.find((c) => c.id === id) : undefined
   if (!base || !company) return base
-  return {
-    planCode: company.planCode,
-    ordersCreated: company.ordersCreated,
-    orderLimit:
-      company.planCode === 'free'
-        ? (readState().plans.find((p) => p.code === 'free')?.orderLimit ?? null)
-        : null,
-    subscriptionEndsOn: company.endsOn,
-  }
+  return buildUsage(company.planCode, company.ordersCreated, company.endsOn)
 }
 
 export function applyCompanyStatus(

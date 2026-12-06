@@ -1,6 +1,7 @@
 <script setup lang="ts">
 import { useQuery } from '@tanstack/vue-query'
 import { api } from '@/lib/api'
+import { daysLeft } from '@/lib/account'
 import PackageCard, { type SelectState } from './components/PackageCard.vue'
 import PackageSubscriptionInfo from './components/PackageSubscriptionInfo.vue'
 
@@ -18,6 +19,18 @@ const {
   queryKey: ['plans', 'list'],
   queryFn: () => api.plans.list(),
 })
+
+const { status } = storeToRefs(useAuthStore())
+
+// Deneme sürüyor: ücretli kartlarda "kalan süre korunur" notu, deneme kartında kalan gün.
+const trialActive = computed(
+  () => usage.value?.planCode === 'trial' && usage.value.status === 'active',
+)
+const trialInfo = computed(() =>
+  trialActive.value && usage.value && status.value
+    ? { days: daysLeft(status.value) + 1, endsOn: usage.value.subscriptionEndsOn }
+    : null,
+)
 
 const sortedPlans = computed(() => [...(plans.value ?? [])].sort((a, b) => a.sort - b.sort))
 const pendingPlanName = computed(
@@ -53,7 +66,9 @@ const selectState = computed<SelectState>(() => {
         v-for="plan in sortedPlans"
         :key="plan.code"
         :plan="plan"
-        :current="usage?.planCode === plan.code"
+        :current="plan.code === 'trial' ? trialActive : usage?.planCode === plan.code"
+        :trial="plan.code === 'trial' ? trialInfo : undefined"
+        :keep-trial-note="trialActive && plan.code !== 'trial'"
         :select-state="selectState"
       />
     </div>

@@ -1,4 +1,5 @@
 import type {
+  AccountState,
   AdminCompanyDetail,
   AdminCompanyRow,
   AdminPaymentNotice,
@@ -20,6 +21,11 @@ const day = (v: unknown): string => String(v).slice(0, 10)
 // `numeric` sütunları JSON'da sayı ya da metin gelebilir; bunlar sunucu değeridir, kullanıcı girdisi değil.
 const num = (v: unknown): number => Number(v)
 
+/** Bilinmeyen durum (sunucu ileride yeni değer eklerse) aktif sayılır. */
+export function parseState(v: unknown): AccountState {
+  return v === 'grace' || v === 'read_only' ? v : 'active'
+}
+
 export interface PlanRow {
   code: PlanCode
   name: string
@@ -27,7 +33,6 @@ export interface PlanRow {
   features: string[]
   price_try: number | string
   duration_days: number | null
-  order_limit: number | null
   sort: number
 }
 
@@ -39,7 +44,6 @@ export function parsePlan(r: PlanRow): PlanInfo {
     features: r.features,
     priceTry: Number(r.price_try),
     durationDays: r.duration_days,
-    orderLimit: r.order_limit,
     sort: r.sort,
   }
 }
@@ -100,6 +104,7 @@ export function parseAdminCompanyRow(r: Row): AdminCompanyRow {
     ownerPhone: strOrNull(r.owner_phone),
     paymentReference: str(r.payment_reference),
     planCode: r.plan_code as UsagePlanCode,
+    status: parseState(r.status),
     subscriptionEndsOn: day(r.subscription_ends_on),
     ordersCreated: num(r.orders_created),
     createdAt: str(r.created_at),
@@ -130,6 +135,7 @@ export function parseAdminCompany(r: Row): AdminCompanyDetail {
     phone: strOrNull(r.phone),
     paymentReference: str(r.payment_reference),
     planCode: r.plan_code as UsagePlanCode,
+    status: parseState(r.status),
     subscriptionEndsOn: day(r.subscription_ends_on),
     createdAt: str(r.created_at),
     owner: {

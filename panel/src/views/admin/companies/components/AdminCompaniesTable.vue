@@ -46,7 +46,7 @@ defineProps<{ companies: AdminCompanyRow[] }>()
             </p>
           </TableCell>
           <TableCell class="font-mono">{{ c.paymentReference }}</TableCell>
-          <TableCell>{{ $t(`admin.plan.${c.planCode}`) }}</TableCell>
+          <TableCell><AdminPlanBadge :plan-code="c.planCode" :status="c.status" /></TableCell>
           <TableCell class="whitespace-nowrap">{{ formatDate(c.subscriptionEndsOn) }}</TableCell>
           <TableCell class="text-right">{{ c.ordersCreated }}</TableCell>
           <TableCell class="whitespace-nowrap">{{ formatDateShort(c.createdAt) }}</TableCell>

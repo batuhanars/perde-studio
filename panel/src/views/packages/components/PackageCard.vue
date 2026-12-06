@@ -6,13 +6,20 @@ export type SelectState = 'ready' | 'pending' | 'no-billing'
 <script setup lang="ts">
 import { Check } from 'lucide-vue-next'
 import type { PlanInfo } from '@/types/api'
-import { formatCurrency } from '@/lib/format'
+import { formatCurrency, formatDate } from '@/lib/format'
 
 const props = defineProps<{
   plan: PlanInfo
   current: boolean
   selectState: SelectState
+  /** Yalnız deneme kartı: deneme sürüyorsa kalan gün ve bitiş, bittiyse `null`. */
+  trial?: { days: number; endsOn: string } | null
+  /** Ücretli kartlarda: deneme sürerken "kalan süre korunur" notu. */
+  keepTrialNote?: boolean
 }>()
+
+const isTrialCard = computed(() => props.plan.code === 'trial')
+const trialOver = computed(() => isTrialCard.value && !props.trial)
 
 const { t } = useI18n()
 
@@ -26,7 +33,9 @@ const price = computed(() => {
 </script>
 
 <template>
-  <Card :class="['gap-4 p-5', current ? 'border-primary border-2' : '']">
+  <Card
+    :class="['gap-4 p-5', current ? 'border-primary border-2' : '', trialOver ? 'opacity-60' : '']"
+  >
     <div class="flex items-start justify-between gap-2">
       <h2 class="text-foreground text-lg font-semibold break-words">{{ plan.name }}</h2>
       <Badge v-if="current" variant="secondary" class="shrink-0">
@@ -43,6 +52,13 @@ const price = computed(() => {
       </li>
     </ul>
 
+    <p v-if="isTrialCard && trial" class="text-foreground mt-auto text-sm font-medium">
+      {{ $t('packages.trialUntil', { date: formatDate(trial.endsOn), days: trial.days }) }}
+    </p>
+    <p v-else-if="trialOver" class="text-muted-foreground mt-auto text-sm font-medium">
+      {{ $t('packages.trialOver') }}
+    </p>
+
     <div v-if="plan.priceTry > 0" class="mt-auto space-y-1.5">
       <Button v-if="selectState === 'ready'" class="w-full" as-child>
         <RouterLink :to="{ name: 'package-pay', params: { code: plan.code } }">
@@ -52,6 +68,9 @@ const price = computed(() => {
       <Button v-else class="w-full" disabled>{{ $t('packages.select') }}</Button>
       <p v-if="selectState === 'no-billing'" class="text-muted-foreground text-center text-xs">
         {{ $t('packages.billingNotReady') }}
+      </p>
+      <p v-else-if="keepTrialNote" class="text-muted-foreground text-center text-xs">
+        {{ $t('packages.keepTrial') }}
       </p>
     </div>
   </Card>
