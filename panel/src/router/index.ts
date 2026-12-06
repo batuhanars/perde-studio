@@ -14,7 +14,7 @@ const router = createRouter({
           path: '',
           name: 'home',
           component: () => import('@/views/home/HomeView.vue'),
-          meta: { requiresAuth: true, titleKey: 'nav.home' },
+          meta: { requiresAuth: true, companyOnly: true, titleKey: 'nav.home' },
         },
         {
           path: 'account',
@@ -26,19 +26,24 @@ const router = createRouter({
           path: 'packages',
           name: 'packages',
           component: () => import('@/views/packages/PackagesView.vue'),
-          meta: { requiresAuth: true, titleKey: 'nav.packages' },
+          meta: { requiresAuth: true, companyOnly: true, titleKey: 'nav.packages' },
         },
         {
           path: 'packages/:code/pay',
           name: 'package-pay',
           component: () => import('@/views/packages/PackagePayView.vue'),
-          meta: { requiresAuth: true, titleKey: 'packages.pay.crumb', navName: 'packages' },
+          meta: {
+            requiresAuth: true,
+            companyOnly: true,
+            titleKey: 'packages.pay.crumb',
+            navName: 'packages',
+          },
         },
         {
           path: 'payments',
           name: 'payments',
           component: () => import('@/views/payments/PaymentsView.vue'),
-          meta: { requiresAuth: true, titleKey: 'nav.payments' },
+          meta: { requiresAuth: true, companyOnly: true, titleKey: 'nav.payments' },
         },
         {
           path: 'admin',

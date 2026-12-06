@@ -14,6 +14,10 @@ export const useAuthStore = defineStore('auth', () => {
   const isSystemAdmin = ref(false)
 
   const isAuthenticated = computed(() => user.value !== null)
+  /** Firması olmayan sistem yöneticisi: firma modülleri ona gösterilmez. */
+  const isCompanylessAdmin = computed(
+    () => isSystemAdmin.value && statusState.value === 'ready' && status.value === null,
+  )
   const isActive = computed(() => (status.value ? isAccountActive(status.value) : false))
 
   function reset(): void {
@@ -90,6 +94,7 @@ export const useAuthStore = defineStore('auth', () => {
     usage,
     statusState,
     isSystemAdmin,
+    isCompanylessAdmin,
     isAuthenticated,
     isActive,
     restoreSession,

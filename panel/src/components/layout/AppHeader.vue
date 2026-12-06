@@ -1,12 +1,17 @@
 <script setup lang="ts">
 import { Menu, Sun, Moon } from 'lucide-vue-next'
 import { quickLinks } from '@/lib/nav'
+import { useAuthStore } from '@/stores/auth'
 
 const emit = defineEmits<{
   'open-mobile-menu': []
 }>()
 
 const route = useRoute()
+const auth = useAuthStore()
+const visibleQuickLinks = computed(() =>
+  quickLinks.filter((l) => !(l.companyOnly && auth.isCompanylessAdmin)),
+)
 const { isDark, toggle: toggleTheme } = useTheme()
 const { t } = useI18n()
 </script>
@@ -24,9 +29,13 @@ const { t } = useI18n()
     </button>
 
     <!-- 1024 px ve altında sayfa başlığı, üstünde hızlı bağlantılar. -->
-    <nav :aria-label="t('layout.quickLinks')" class="hidden items-center gap-1 min-[1025px]:flex">
+    <nav
+      v-if="visibleQuickLinks.length > 0"
+      :aria-label="t('layout.quickLinks')"
+      class="hidden items-center gap-1 min-[1025px]:flex"
+    >
       <RouterLink
-        v-for="link in quickLinks"
+        v-for="link in visibleQuickLinks"
         :key="link.name"
         :to="link.path"
         :class="[

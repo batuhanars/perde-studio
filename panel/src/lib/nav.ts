@@ -10,6 +10,8 @@ export interface NavItem {
   quickLink?: boolean
   /** Yalnız sistem yöneticisine görünür. */
   adminOnly?: boolean
+  /** Firma modülü: firmasız yöneticiye gösterilmez. */
+  companyOnly?: boolean
   /** Menü satırında sayı rozeti gösterilecek kaynak. */
   badge?: 'pendingPayments'
 }
@@ -23,7 +25,16 @@ export interface NavGroup {
 export const navGroups: NavGroup[] = [
   {
     titleKey: 'nav.groups.general',
-    items: [{ name: 'home', labelKey: 'nav.home', icon: House, path: '/', quickLink: true }],
+    items: [
+      {
+        name: 'home',
+        labelKey: 'nav.home',
+        icon: House,
+        path: '/',
+        quickLink: true,
+        companyOnly: true,
+      },
+    ],
   },
   {
     titleKey: 'nav.groups.subscription',
@@ -34,8 +45,15 @@ export const navGroups: NavGroup[] = [
         icon: Package,
         path: '/packages',
         quickLink: true,
+        companyOnly: true,
       },
-      { name: 'payments', labelKey: 'nav.payments', icon: Receipt, path: '/payments' },
+      {
+        name: 'payments',
+        labelKey: 'nav.payments',
+        icon: Receipt,
+        path: '/payments',
+        companyOnly: true,
+      },
     ],
   },
   {

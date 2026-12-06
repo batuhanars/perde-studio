@@ -15,8 +15,8 @@ export function registerGuards(router: Router): void {
       return { name: 'home' }
     }
 
-    // Firmasız yönetici Ana sayfa yerine ödeme bildirimlerine gider.
-    if (to.name === 'home' && auth.isSystemAdmin && auth.statusState === 'ready' && !auth.status) {
+    // Firmasız yönetici firma rotalarına (Ana sayfa, Paketler, Ödemeler) değil bildirimlere gider.
+    if (auth.isCompanylessAdmin && to.matched.some((r) => r.meta.companyOnly)) {
       return { name: 'admin-payments' }
     }
 

@@ -12,7 +12,12 @@ const pendingPayments = usePendingPaymentCount()
 // Yönetim öğeleri yalnız sistem yöneticisine; boş kalan grup gizlenir.
 const visibleGroups = computed(() =>
   navGroups
-    .map((g) => ({ ...g, items: g.items.filter((i) => !i.adminOnly || auth.isSystemAdmin) }))
+    .map((g) => ({
+      ...g,
+      items: g.items.filter(
+        (i) => (!i.adminOnly || auth.isSystemAdmin) && !(i.companyOnly && auth.isCompanylessAdmin),
+      ),
+    }))
     .filter((g) => g.items.length > 0),
 )
 
