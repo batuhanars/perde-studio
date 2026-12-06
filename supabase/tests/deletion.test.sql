@@ -3,7 +3,7 @@ begin;
 
 create extension if not exists pgtap with schema extensions;
 
-select plan(41);
+select plan(42);
 
 -- ---------------------------------------------------------------------------
 -- Kurulum (postgres rolüyle). A: owner + staff, tam veri. B: owner + veri. Y: sistem yöneticisi.
@@ -167,6 +167,7 @@ select is((select count(*) from public.payment_notices where company_id = 'a0a0a
 select is((select count(*) from public.subscription_changes where company_id = 'a0a0a0a0-0000-0000-0000-00000000000a'), 1::bigint, '5i: abonelik kaydı kaldı');
 select is((select deleted_name from public.companies where id = 'a0a0a0a0-0000-0000-0000-00000000000a'), 'Firma A', '5j: deleted_name dolu');
 select is((select status from public.account_deletion_requests where company_id = 'a0a0a0a0-0000-0000-0000-00000000000a' and status <> 'cancelled'), 'completed', '5k: talep completed');
+select is((select count(*) from public.account_deletion_requests where company_id = 'a0a0a0a0-0000-0000-0000-00000000000a' and (owner_email is not null or owner_name is not null)), 0::bigint, '5k2: talep kayıtlarında sahip bilgisi kalmaz');
 select is((select count(*) from public.orders where company_id = 'b0b0b0b0-0000-0000-0000-00000000000b'), 1::bigint, '5l: başka firmanın verisi durur');
 
 set local role authenticated;

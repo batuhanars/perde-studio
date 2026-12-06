@@ -263,9 +263,13 @@ begin
 
   update public.companies set deleted_at = now(), deleted_name = v_name where id = v_company_id;
 
+  -- Eski (vazgeçilmiş) talepler de sahibin kişisel bilgisini taşımaz.
   update public.account_deletion_requests
-  set status = 'completed', completed_at = now(), completed_by = app.current_member_id(),
-      owner_name = null, owner_email = null
+  set owner_name = null, owner_email = null
+  where company_id = v_company_id;
+
+  update public.account_deletion_requests
+  set status = 'completed', completed_at = now(), completed_by = app.current_member_id()
   where id = p_id;
 end;
 $$;
