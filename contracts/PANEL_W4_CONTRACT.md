@@ -189,3 +189,11 @@ Dev push etmez. **Uzak Supabase'e migration uygulamaz** (`db push` yok). Yalnız
   - Deneme firmasıyla bildirim → yöneticiye e-posta (saatlik işi elle tetikleyerek) → onay → bitiş.
   - Deneme firmasının bitişi geçici olarak yarına çekilir → `expiry_7d` e-postası gelir → bitiş geri alınır.
 - Telefonda (360 px) yönetici ekranları.
+
+## 10. Ek tur W4b — firmasız yönetici menüsü (2026-12-06, sahibi)
+Sahibi canlıda denedi: banka bilgisi, ödeme bildirimi, onay, ücretsiz sınır sorunsuz çalıştı. Tek bulgu:
+1. **Firmasız yönetici** (firması yok, `is_system_admin` true) menüde firma modüllerini görmez: **Genel (Ana sayfa)** ve **Abonelik (Paketler, Ödemeler)** grupları gizlenir, üst çubuk hızlı bağlantıları da. Görünenler: Yönetim grubu + Hesap.
+2. Firmasız yönetici firma rotalarına (`/`, `/packages`, `/packages/:code/pay`, `/payments`) adresle gelirse `/admin/payments`'a yönlenir. Logo ya da "Ana sayfa" tıklaması da oraya gider.
+3. Firmalı yönetici (ileride olursa) ve normal kullanıcı için davranış değişmez.
+4. Yönetici Ana sayfası (istatistik/rapor) bu turda YOK. Sahibi ileride ayrıca konuşacak.
+Doğrulama: mock'ta üç kullanıcı tipi (firmasız yönetici, firmalı yönetici, normal) × menü + doğrudan adres; 360 ve 1440; build + lint. Tek commit `Web panel W4b: ...`, push yok.
