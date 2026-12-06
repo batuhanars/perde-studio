@@ -107,16 +107,16 @@ select throws_ok($$select public.admin_update_plan('monthly', 'Aylık', null, '{
 select lives_ok($$select public.admin_update_plan('monthly', 'Aylık', 'Her ay', array['Bir', ' ', 'İki '], 1500, 30, null, true)$$, '3j: aylık güncellendi');
 select is((select features from public.plans where code = 'monthly'), array['Bir', 'İki'], '3k: özellik satırları kırpıldı, boşlar atıldı');
 select is((select price_try from public.plans where code = 'monthly'), 1500::numeric, '3l: fiyat değişti');
-select lives_ok($$select public.admin_update_plan('free', 'Ücretsiz', null, array['5 siparişe kadar'], 0, null, 5, true)$$, '3m: ücretsiz sınır 5');
-select throws_ok($$select public.admin_update_plan('free', 'Ücretsiz', null, '{}', 0, null, 5, false)$$, 'PY422', 'invalid_input', '3n: ücretsiz paket kapatılamaz');
-select is((select count(*) from public.admin_plans()), 3::bigint, '3o: admin_plans üç paketi verir');
+select throws_ok($$select public.admin_update_plan('free', 'Ücretsiz', null, array['5 siparişe kadar'], 0, null, 5, true)$$, 'PY422', 'invalid_input', '3m: sipariş sınırı artık kabul edilmez');
+select throws_ok($$select public.admin_update_plan('free', 'Ücretsiz', null, '{}', 0, null, 5, false)$$, 'PY422', 'invalid_input', '3n: pasif ücretsiz paket düzenlenmez');
+select is((select count(*) from public.admin_plans()), 4::bigint, '3o: admin_plans dört satırı verir (pasif ücretsiz dahil)');
 
 -- ---------------------------------------------------------------------------
 -- 4. account_usage: ücretsiz (firma 2, süresi geçmiş), paid (pilot, firma 9)
 -- ---------------------------------------------------------------------------
 select set_config('request.jwt.claims', '{"sub":"11111111-0000-0000-0000-000000000002","role":"authenticated"}', true);
-select is((select plan_code from public.account_usage()), 'free', '4a: süresi geçmiş = free');
-select is((select order_limit from public.account_usage()), 5, '4b: ücretsiz sınır 5 (yönetici değiştirdi)');
+select is((select plan_code from public.account_usage()), 'expired', '4a: 7 günü aşmış = expired');
+select is((select order_limit from public.account_usage()), null, '4b: sipariş sınırı yok');
 select set_config('request.jwt.claims', '{"sub":"11111111-0000-0000-0000-000000000009","role":"authenticated"}', true);
 select is((select plan_code from public.account_usage()), 'paid', '4c: kayıt yoksa (pilot) paid');
 select is((select order_limit from public.account_usage()), null, '4d: ücretlide sınır yok');
@@ -229,7 +229,7 @@ select is((select same_phone from public.admin_companies('Firma 1') where name =
 select is((select same_phone from public.admin_companies('Firma 2') where name = 'Firma 2'), true, '10g: aynı telefon işareti (2)');
 select is((select same_phone from public.admin_companies('Firma 4') where name = 'Firma 4'), false, '10h: tek telefonda işaret yok');
 select is((select plan_code from public.admin_companies('Firma 1') where name = 'Firma 1'), 'trial', '10i: liste paket durumu');
-select is((select plan_code from public.admin_companies('Firma 3') where name = 'Firma 3'), 'free', '10j: liste ücretsiz');
+select is((select status from public.admin_companies('Firma 3') where name = 'Firma 3'), 'grace', '10j: liste durumu grace');
 
 select is((public.admin_company('c0000000-0000-0000-0000-000000000001') -> 'counts' ->> 'customers')::int, 1, '10k: müşteri sayısı');
 select is(jsonb_array_length(public.admin_company('c0000000-0000-0000-0000-000000000001') -> 'notices'), 4, '10l: bildirim geçmişi');

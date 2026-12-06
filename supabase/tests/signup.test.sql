@@ -54,7 +54,7 @@ select is((select phone from public.members), '05551112233', '1g: cep telefonu r
 select is((select name from public.company_settings), 'Yılmaz Perde', '1h: firma adı kırpıldı');
 select is((select phone from public.company_settings), '03522223344', '1i: firma telefonu');
 select is((select city from public.company_settings), 'Kayseri', '1j: şehir');
-select is((select subscription_ends_on from public.companies), current_date - 1, '1k: ücretsiz paket, abonelik dün bitti');
+select is((select subscription_ends_on from public.companies), (now() at time zone 'Europe/Istanbul')::date + 29, '1k: deneme, bitiş bugün + 29');
 select is((select count(*) from public.consents), 2::bigint, '1l: iki onay satırı');
 select is((select array_agg(document order by document) from public.consents), array['kvkk', 'terms'], '1m: kvkk ve terms');
 select is((select min(version) from public.consents), '2026-12', '1n: sürüm yazıldı');
@@ -107,7 +107,7 @@ select throws_ok($$insert into public.consents (member_id, document, version, ac
 -- 6. plans RLS: okunur, yazılamaz, pasif görünmez
 -- ---------------------------------------------------------------------------
 select is((select count(*) from public.plans), 3::bigint, '6a: üç paket okunur');
-select is((select array_agg(code order by sort) from public.plans), array['free', 'monthly', 'yearly'], '6b: sıra ve kodlar');
+select is((select array_agg(code order by sort) from public.plans), array['trial', 'monthly', 'yearly'], '6b: sıra ve kodlar (ücretsiz pasif)');
 select throws_ok($$update public.plans set price_try = 1$$, '42501', null, '6c: plans update yok');
 select throws_ok($$insert into public.plans (code, name, price_try, sort) values ('free', 'X', 0, 9)$$, '42501', null, '6d: plans insert yok');
 
@@ -119,8 +119,8 @@ select is((select count(*) from public.plans), 2::bigint, '6e: pasif paket gör�
 -- ---------------------------------------------------------------------------
 -- 7. account_usage (u5: ücretsiz, 0 sipariş)
 -- ---------------------------------------------------------------------------
-select is((select plan_code from public.account_usage()), 'free', '7a: ücretsiz paket');
-select is((select order_limit from public.account_usage()), 3, '7b: sınır 3');
+select is((select plan_code from public.account_usage()), 'trial', '7a: deneme paketi');
+select is((select order_limit from public.account_usage()), null, '7b: sınır yok');
 select is((select orders_created from public.account_usage()), 0, '7c: sipariş sayısı 0');
 
 -- ---------------------------------------------------------------------------
@@ -167,12 +167,12 @@ select is((select orders_created from public.companies where id = (select compan
 -- ---------------------------------------------------------------------------
 set local role authenticated;
 select is((select orders_created from public.account_usage()), 2, '9a: account_usage sayacı gösterir');
-select is((select order_limit from public.account_usage()), 3, '9b: sınır hâlâ 3');
+select is((select order_limit from public.account_usage()), null, '9b: sınır hâlâ yok');
 
 reset role;
 update public.companies set subscription_ends_on = current_date + 10 where id = (select company_id from result5);
 set local role authenticated;
-select is((select plan_code from public.account_usage()), 'paid', '9c: aktif abonelikte paid');
+select is((select plan_code from public.account_usage()), 'trial', '9c: aktif abonelikte son kayıt deneme');
 select is((select order_limit from public.account_usage()), null, '9d: ücretlide sınır yok');
 select is((select subscription_ends_on from public.account_usage()), current_date + 10, '9e: bitiş günü döner');
 
