@@ -69,6 +69,7 @@ declare module 'vue' {
     Label: typeof import('./components/ui/label/Label.vue')['default']
     PaymentStatusBadge: typeof import('./components/shared/PaymentStatusBadge.vue')['default']
     PendingPaymentNotice: typeof import('./components/shared/PendingPaymentNotice.vue')['default']
+    QueryState: typeof import('./components/shared/QueryState.vue')['default']
     RouterLink: typeof import('vue-router')['RouterLink']
     RouterView: typeof import('vue-router')['RouterView']
     Select: typeof import('./components/ui/select/Select.vue')['default']

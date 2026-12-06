@@ -1,0 +1,46 @@
+<script setup lang="ts">
+import { useQuery } from '@tanstack/vue-query'
+import { api } from '@/lib/api'
+import AdminCompanyChanges from './components/AdminCompanyChanges.vue'
+import AdminCompanyCounts from './components/AdminCompanyCounts.vue'
+import AdminCompanyNotices from './components/AdminCompanyNotices.vue'
+import AdminCompanyProfile from './components/AdminCompanyProfile.vue'
+import AdminTrialForm from './components/AdminTrialForm.vue'
+
+const route = useRoute()
+const companyId = computed(() => String(route.params.id))
+
+const company = useQuery({
+  queryKey: ['admin', 'company', companyId],
+  queryFn: () => api.admin.company(companyId.value),
+})
+</script>
+
+<template>
+  <div class="mx-auto w-full max-w-5xl space-y-6">
+    <RouterLink
+      :to="{ name: 'admin-companies' }"
+      class="text-muted-foreground text-sm hover:underline"
+    >
+      {{ $t('admin.company.back') }}
+    </RouterLink>
+
+    <QueryState
+      :pending="company.isPending.value"
+      :failed="company.isError.value"
+      :error-text="$t('admin.loadError')"
+      @retry="company.refetch()"
+    >
+      <template v-if="company.data.value">
+        <h1 class="text-foreground text-2xl font-bold tracking-tight break-words">
+          {{ company.data.value.name }}
+        </h1>
+        <AdminCompanyProfile :company="company.data.value" />
+        <AdminCompanyCounts :counts="company.data.value.counts" />
+        <AdminTrialForm :company="company.data.value" />
+        <AdminCompanyNotices :notices="company.data.value.notices" />
+        <AdminCompanyChanges :changes="company.data.value.changes" />
+      </template>
+    </QueryState>
+  </div>
+</template>

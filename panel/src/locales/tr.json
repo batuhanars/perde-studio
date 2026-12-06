@@ -16,10 +16,15 @@
     "groups": {
       "general": "Genel",
       "account": "Hesap",
-      "subscription": "Abonelik"
+      "subscription": "Abonelik",
+      "admin": "Yönetim"
     },
     "packages": "Paketler",
-    "payments": "Ödemeler"
+    "payments": "Ödemeler",
+    "adminPayments": "Ödeme Bildirimleri",
+    "adminCompanies": "Firmalar",
+    "adminSettings": "Ayarlar",
+    "pendingCount": "{count} bekleyen bildirim"
   },
   "auth": {
     "login": {
@@ -242,6 +247,126 @@
       "keep": "Vazgeç",
       "notPending": "Bildirim artık beklemede değil.",
       "failed": "Bildirim geri çekilemedi. Tekrar deneyin."
+    }
+  },
+  "admin": {
+    "loadError": "Bilgiler alınamadı. İnternet bağlantınızı kontrol edip tekrar deneyin.",
+    "plan": {
+      "free": "Ücretsiz",
+      "monthly": "Aylık",
+      "yearly": "Yıllık",
+      "trial": "Deneme",
+      "paid": "Süresiz"
+    },
+    "errors": {
+      "forbidden": "Bu işlem için yetkiniz yok.",
+      "not_found": "Kayıt bulunamadı.",
+      "not_pending": "Bu bildirim artık beklemede değil. Liste yenilendi.",
+      "plan_unavailable": "Bu paket şu an kullanılamıyor.",
+      "invalid_input": "Girdiğiniz bilgiler geçersiz.",
+      "invalid_iban": "IBAN, TR ile başlayan 26 karakter olmalı.",
+      "network": "İnternet bağlantısı yok. Bağlantınızı kontrol edip tekrar deneyin.",
+      "unknown": "İşlem tamamlanamadı. Tekrar deneyin."
+    },
+    "payments": {
+      "title": "Ödeme Bildirimleri",
+      "filter": {
+        "pending": "Beklemede",
+        "all": "Tümü"
+      },
+      "empty": "Ödeme bildirimi yok.",
+      "emptyPending": "Onay bekleyen ödeme bildirimi yok.",
+      "columns": {
+        "company": "Firma",
+        "reference": "Referans",
+        "plan": "Paket",
+        "reported": "Bildirilen tutar",
+        "price": "Paket fiyatı",
+        "date": "Tarih",
+        "note": "Not",
+        "action": "İşlem"
+      },
+      "priceDiffers": "Bildirilen tutar paket fiyatından farklı.",
+      "approve": "Onayla",
+      "reject": "Reddet",
+      "approveTitle": "Ödeme onaylansın mı?",
+      "approveDescription": "{company}: Bitiş {old} → {new}",
+      "approved": "Ödeme onaylandı. Yeni bitiş: {date}.",
+      "rejected": "Bildirim reddedildi.",
+      "rejectTitle": "Bildirimi reddet",
+      "rejectLabel": "Red notu (firmaya gösterilir)",
+      "rejectConfirm": "Reddet"
+    },
+    "companies": {
+      "title": "Firmalar",
+      "searchPlaceholder": "Firma, e-posta, referans ya da telefon ara",
+      "empty": "Firma bulunamadı.",
+      "samePhone": "Aynı telefon",
+      "columns": {
+        "name": "Firma",
+        "city": "Şehir",
+        "owner": "Sahibi",
+        "reference": "Referans",
+        "plan": "Paket",
+        "ends": "Bitiş",
+        "orders": "Açılan sipariş",
+        "created": "Kayıt"
+      }
+    },
+    "company": {
+      "crumb": "Firma",
+      "back": "Firmalara dön",
+      "profile": "Profil ve abonelik",
+      "owner": "Sahibi",
+      "city": "Şehir ve telefon",
+      "reference": "Referans kodu",
+      "created": "Kayıt tarihi",
+      "plan": "Paket durumu",
+      "ends": "Bitiş",
+      "customers": "Müşteri",
+      "orders": "Sipariş",
+      "ordersCreated": "Açılan sipariş",
+      "privacy": "Müşteri adı ve sipariş içeriği yönetici panelinde gösterilmez.",
+      "notices": "Ödeme bildirimleri",
+      "noNotices": "Ödeme bildirimi yok.",
+      "changes": "Abonelik değişiklikleri",
+      "noChanges": "Abonelik değişikliği yok.",
+      "kind": "Tür",
+      "change": "Değişiklik",
+      "changeRow": "{old} → {new} (+{days} gün)",
+      "trial": {
+        "title": "Deneme Ver",
+        "days": "Gün sayısı (1–365)",
+        "note": "Not (isteğe bağlı)",
+        "submit": "Deneme Ver",
+        "daysInvalid": "1 ile 365 arasında bir gün sayısı girin.",
+        "confirmTitle": "Deneme süresi verilsin mi?",
+        "confirmDescription": "Bitiş {old} → {new}",
+        "done": "Deneme süresi eklendi. Yeni bitiş: {date}."
+      }
+    },
+    "settings": {
+      "title": "Ayarlar",
+      "bankTab": "Banka bilgisi",
+      "plansTab": "Paketler",
+      "holder": "Alıcı adı",
+      "bankName": "Banka adı",
+      "iban": "IBAN",
+      "ibanHint": "TR ile başlayan 26 karakter. Boş bırakırsanız firmalar ödeme bildirimi açamaz.",
+      "ibanInvalid": "IBAN, TR ile başlayan 26 karakter olmalı.",
+      "save": "Kaydet",
+      "saved": "Kaydedildi.",
+      "name": "Ad",
+      "description": "Açıklama",
+      "features": "Özellikler (her satıra bir özellik)",
+      "price": "Fiyat (₺)",
+      "duration": "Süre (gün)",
+      "limit": "Sipariş sınırı",
+      "active": "Aktif",
+      "nameRequired": "Ad boş olamaz.",
+      "priceInvalid": "Geçerli bir fiyat girin (0 ya da daha büyük).",
+      "durationInvalid": "Süre en az 1 gün olmalı.",
+      "limitInvalid": "Sınır en az 1 olmalı."
     }
   }
 }

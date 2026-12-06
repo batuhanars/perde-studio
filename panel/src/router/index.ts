@@ -40,6 +40,39 @@ const router = createRouter({
           component: () => import('@/views/payments/PaymentsView.vue'),
           meta: { requiresAuth: true, titleKey: 'nav.payments' },
         },
+        {
+          path: 'admin',
+          redirect: { name: 'admin-payments' },
+        },
+        {
+          path: 'admin/payments',
+          name: 'admin-payments',
+          component: () => import('@/views/admin/payments/AdminPaymentsView.vue'),
+          meta: { requiresAuth: true, requiresAdmin: true, titleKey: 'nav.adminPayments' },
+        },
+        {
+          path: 'admin/companies',
+          name: 'admin-companies',
+          component: () => import('@/views/admin/companies/AdminCompaniesView.vue'),
+          meta: { requiresAuth: true, requiresAdmin: true, titleKey: 'nav.adminCompanies' },
+        },
+        {
+          path: 'admin/companies/:id',
+          name: 'admin-company',
+          component: () => import('@/views/admin/companies/AdminCompanyView.vue'),
+          meta: {
+            requiresAuth: true,
+            requiresAdmin: true,
+            titleKey: 'admin.company.crumb',
+            navName: 'admin-companies',
+          },
+        },
+        {
+          path: 'admin/settings',
+          name: 'admin-settings',
+          component: () => import('@/views/admin/settings/AdminSettingsView.vue'),
+          meta: { requiresAuth: true, requiresAdmin: true, titleKey: 'nav.adminSettings' },
+        },
       ],
     },
     {

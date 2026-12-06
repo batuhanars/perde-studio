@@ -103,3 +103,94 @@ export interface AccountStatus {
   subscriptionEndsOn: string
   serverNow: string
 }
+
+// ── Sistem yöneticisi (`admin_*` RPC'leri) ──────────────────────────────────
+
+/** `admin_payment_notices` satırı. */
+export interface AdminPaymentNotice {
+  id: string
+  companyId: string
+  companyName: string
+  paymentReference: string
+  planCode: PlanCode
+  planName: string
+  amountTry: number
+  planPriceTry: number
+  note: string | null
+  status: PaymentStatus
+  createdAt: string
+  decidedAt: string | null
+  decisionNote: string | null
+  /** YYYY-MM-DD, firmanın bugünkü bitişi */
+  currentEndsOn: string
+  /** Bekleyen bildirim onaylanırsa yeni bitiş; diğerlerinde `null`. */
+  newEndsOn: string | null
+}
+
+/** `admin_companies` satırı. */
+export interface AdminCompanyRow {
+  id: string
+  name: string
+  city: string | null
+  ownerName: string | null
+  ownerEmail: string | null
+  ownerPhone: string | null
+  paymentReference: string
+  planCode: UsagePlanCode
+  /** YYYY-MM-DD */
+  subscriptionEndsOn: string
+  ordersCreated: number
+  createdAt: string
+  /** Aynı sahip telefonu başka bir firmada da geçiyor. */
+  samePhone: boolean
+}
+
+export interface AdminSubscriptionChange {
+  id: string
+  kind: 'payment' | 'trial'
+  planCode: PlanCode | null
+  days: number
+  oldEndsOn: string
+  newEndsOn: string
+  note: string | null
+  createdAt: string
+}
+
+/** `admin_company(id)`: profil + sayılar + geçmiş. Müşteri adı ve sipariş içeriği yoktur. */
+export interface AdminCompanyDetail {
+  id: string
+  name: string
+  city: string | null
+  phone: string | null
+  paymentReference: string
+  planCode: UsagePlanCode
+  subscriptionEndsOn: string
+  createdAt: string
+  owner: { name: string | null; email: string | null; phone: string | null; active: boolean }
+  counts: { customers: number; orders: number; ordersCreated: number }
+  notices: PaymentNotice[]
+  changes: AdminSubscriptionChange[]
+}
+
+/** `admin_plans()` satırı: pasif paketler dahil. */
+export interface AdminPlan extends PlanInfo {
+  active: boolean
+}
+
+export interface BillingSettingsInput {
+  accountHolder: string
+  bankName: string
+  /** Boşluklu ya da boşluksuz; sunucu normalize eder. Boş = ödeme bildirimi kapalı. */
+  iban: string
+}
+
+export interface PlanUpdateInput {
+  code: PlanCode
+  name: string
+  description: string | null
+  features: string[]
+  priceTry: number
+  durationDays: number | null
+  orderLimit: number | null
+  active: boolean
+}

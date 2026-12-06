@@ -10,6 +10,16 @@ export function registerGuards(router: Router): void {
       return { name: 'login' }
     }
 
+    // Arayüz kolaylığı: asıl koruma sunucuda (`admin_*` RPC'leri PY403 verir).
+    if (to.matched.some((r) => r.meta.requiresAdmin) && !auth.isSystemAdmin) {
+      return { name: 'home' }
+    }
+
+    // Firmasız yönetici Ana sayfa yerine ödeme bildirimlerine gider.
+    if (to.name === 'home' && auth.isSystemAdmin && auth.statusState === 'ready' && !auth.status) {
+      return { name: 'admin-payments' }
+    }
+
     if ((to.name === 'login' || to.name === 'signup') && auth.isAuthenticated) {
       return { name: 'home' }
     }

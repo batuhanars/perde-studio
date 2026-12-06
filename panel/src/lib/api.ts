@@ -1,19 +1,35 @@
 import type {
   AccountStatus,
   AccountUsage,
+  AdminCompanyDetail,
+  AdminCompanyRow,
+  AdminPaymentNotice,
+  AdminPlan,
   AuthUser,
   BillingInfo,
+  BillingSettingsInput,
   LoginRequest,
   PaymentNotice,
   PaymentStatus,
   PlanCode,
   PlanInfo,
+  PlanUpdateInput,
   SignUpRequest,
   UsagePlanCode,
 } from '@/types/api'
 import { ApiError, classifyError, isClientError, toApiError } from '@/lib/errors'
 import * as mock from '@/lib/mocks/handlers'
+import * as mockAdmin from '@/lib/mocks/admin'
 import * as mockBilling from '@/lib/mocks/billing'
+import {
+  parseAdminCompany,
+  parseAdminCompanyRow,
+  parseAdminNotice,
+  parseNotice,
+  parsePlan,
+  type NoticeRow,
+  type PlanRow,
+} from '@/lib/api-parsers'
 import { getRecoveryClient, getSupabase } from '@/lib/supabase'
 
 const USE_MOCKS = import.meta.env.VITE_USE_MOCKS === 'true'
@@ -80,30 +96,6 @@ function parseAccountUsage(data: unknown): AccountUsage | null {
     ordersCreated: r.orders_created,
     orderLimit: r.order_limit,
     subscriptionEndsOn: String(r.subscription_ends_on).slice(0, 10),
-  }
-}
-
-interface PlanRow {
-  code: PlanCode
-  name: string
-  description: string | null
-  features: string[]
-  price_try: number | string
-  duration_days: number | null
-  order_limit: number | null
-  sort: number
-}
-
-function parsePlan(r: PlanRow): PlanInfo {
-  return {
-    code: r.code,
-    name: r.name,
-    description: r.description,
-    features: r.features,
-    priceTry: Number(r.price_try),
-    durationDays: r.duration_days,
-    orderLimit: r.order_limit,
-    sort: r.sort,
   }
 }
 
@@ -308,32 +300,6 @@ interface BillingInfoRow {
   payment_reference: string | null
 }
 
-interface NoticeRow {
-  id: string
-  plan_code: PlanCode
-  amount_try: number | string
-  plan_price_try: number | string
-  note: string | null
-  status: PaymentStatus
-  created_at: string
-  decided_at: string | null
-  decision_note: string | null
-}
-
-function parseNotice(r: NoticeRow): PaymentNotice {
-  return {
-    id: r.id,
-    planCode: r.plan_code,
-    amountTry: Number(r.amount_try),
-    planPriceTry: Number(r.plan_price_try),
-    note: r.note,
-    status: r.status,
-    createdAt: r.created_at,
-    decidedAt: r.decided_at,
-    decisionNote: r.decision_note,
-  }
-}
-
 const realBilling = {
   async info(): Promise<BillingInfo> {
     try {
@@ -388,6 +354,121 @@ const realBilling = {
   },
 }
 
+const realAdmin = {
+  /** Panel kolaylığı için; asıl koruma sunucuda (`admin_*` ilk satırda denetler). */
+  async isSystemAdmin(): Promise<boolean> {
+    try {
+      const { data, error } = await getSupabase().rpc('is_system_admin')
+      if (error) throw error
+      return data === true
+    } catch (error) {
+      throw toApiError(error)
+    }
+  },
+  async notices(status: PaymentStatus | 'all'): Promise<AdminPaymentNotice[]> {
+    try {
+      const { data, error } = await getSupabase().rpc('admin_payment_notices', { p_status: status })
+      if (error) throw error
+      return (data as Record<string, unknown>[]).map(parseAdminNotice)
+    } catch (error) {
+      throw toApiError(error)
+    }
+  },
+  /** Yeni bitiş tarihini (YYYY-MM-DD) döner. */
+  async approve(id: string): Promise<string> {
+    try {
+      const { data, error } = await getSupabase().rpc('admin_approve_payment', { p_id: id })
+      if (error) throw error
+      return String(data).slice(0, 10)
+    } catch (error) {
+      throw toApiError(error)
+    }
+  },
+  async reject(id: string, note: string): Promise<void> {
+    try {
+      const { error } = await getSupabase().rpc('admin_reject_payment', { p_id: id, p_note: note })
+      if (error) throw error
+    } catch (error) {
+      throw toApiError(error)
+    }
+  },
+  async companies(search: string): Promise<AdminCompanyRow[]> {
+    try {
+      const { data, error } = await getSupabase().rpc('admin_companies', {
+        p_search: search.trim() === '' ? null : search,
+      })
+      if (error) throw error
+      return (data as Record<string, unknown>[]).map(parseAdminCompanyRow)
+    } catch (error) {
+      throw toApiError(error)
+    }
+  },
+  async company(id: string): Promise<AdminCompanyDetail> {
+    try {
+      const { data, error } = await getSupabase().rpc('admin_company', { p_id: id })
+      if (error) throw error
+      return parseAdminCompany(data as Record<string, unknown>)
+    } catch (error) {
+      throw toApiError(error)
+    }
+  },
+  /** Yeni bitiş tarihini (YYYY-MM-DD) döner. */
+  async grantTrial(companyId: string, days: number, note: string | null): Promise<string> {
+    try {
+      const { data, error } = await getSupabase().rpc('admin_grant_trial', {
+        p_company_id: companyId,
+        p_days: days,
+        p_note: note,
+      })
+      if (error) throw error
+      return String(data).slice(0, 10)
+    } catch (error) {
+      throw toApiError(error)
+    }
+  },
+  async updateBilling(input: BillingSettingsInput): Promise<void> {
+    try {
+      const { error } = await getSupabase().rpc('admin_update_billing', {
+        p_account_holder: input.accountHolder,
+        p_bank_name: input.bankName,
+        p_iban: input.iban,
+      })
+      if (error) throw error
+    } catch (error) {
+      throw toApiError(error)
+    }
+  },
+  async plans(): Promise<AdminPlan[]> {
+    try {
+      const { data, error } = await getSupabase().rpc('admin_plans')
+      if (error) throw error
+      return (data as (PlanRow & { active: boolean })[]).map((r) => ({
+        ...parsePlan(r),
+        active: r.active,
+      }))
+    } catch (error) {
+      throw toApiError(error)
+    }
+  },
+  async updatePlan(input: PlanUpdateInput): Promise<void> {
+    try {
+      const { error } = await getSupabase().rpc('admin_update_plan', {
+        p_code: input.code,
+        p_name: input.name,
+        p_description: input.description,
+        p_features: input.features,
+        p_price: input.priceTry,
+        p_duration_days: input.durationDays,
+        p_order_limit: input.orderLimit,
+        p_active: input.active,
+      })
+      if (error) throw error
+    } catch (error) {
+      throw toApiError(error)
+    }
+  },
+}
+
 // ── Public API: mock ya da gerçek imzaya transparan ─────────────────────────
 
 export const api = {
@@ -424,4 +505,18 @@ export const api = {
         cancelPayment: mockBilling.mockCancelPayment,
       }
     : realBilling,
+  admin: USE_MOCKS
+    ? {
+        isSystemAdmin: mockAdmin.mockIsSystemAdmin,
+        notices: mockAdmin.mockNotices,
+        approve: mockAdmin.mockApprove,
+        reject: mockAdmin.mockReject,
+        companies: mockAdmin.mockCompanies,
+        company: mockAdmin.mockCompany,
+        grantTrial: mockAdmin.mockGrantTrial,
+        updateBilling: mockAdmin.mockUpdateBilling,
+        plans: mockAdmin.mockPlansAll,
+        updatePlan: mockAdmin.mockUpdatePlan,
+      }
+    : realAdmin,
 }

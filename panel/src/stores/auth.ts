@@ -10,6 +10,8 @@ export const useAuthStore = defineStore('auth', () => {
   const status = ref<AccountStatus | null>(null)
   const usage = ref<AccountUsage | null>(null)
   const statusState = ref<StatusState>('idle')
+  /** Girişte bir kez okunur; yalnız arayüz kolaylığı, asıl koruma sunucuda. */
+  const isSystemAdmin = ref(false)
 
   const isAuthenticated = computed(() => user.value !== null)
   const isActive = computed(() => (status.value ? isAccountActive(status.value) : false))
@@ -18,6 +20,7 @@ export const useAuthStore = defineStore('auth', () => {
     user.value = null
     status.value = null
     usage.value = null
+    isSystemAdmin.value = false
     statusState.value = 'idle'
   }
 
@@ -43,6 +46,8 @@ export const useAuthStore = defineStore('auth', () => {
       status.value = next
       // Paket bilgisi yardımcıdır: alınamazsa Ana sayfa yine açılır.
       usage.value = next ? await api.account.usage().catch(() => null) : null
+      // Yönetici denetimi yardımcıdır: alınamazsa kişi yönetici sayılmaz.
+      isSystemAdmin.value = await api.admin.isSystemAdmin().catch(() => false)
       statusState.value = 'ready'
     } catch {
       statusState.value = 'error'
@@ -84,6 +89,7 @@ export const useAuthStore = defineStore('auth', () => {
     status,
     usage,
     statusState,
+    isSystemAdmin,
     isAuthenticated,
     isActive,
     restoreSession,

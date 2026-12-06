@@ -1,11 +1,24 @@
 <script setup lang="ts">
 import { PanelLeftClose } from 'lucide-vue-next'
-import { navGroups } from '@/lib/nav'
+import { navGroups, type NavItem } from '@/lib/nav'
 
 const route = useRoute()
 const ui = useUiStore()
 const { sidebarCollapsed: desktopCollapsed } = storeToRefs(ui)
 const { t } = useI18n()
+const auth = useAuthStore()
+const pendingPayments = usePendingPaymentCount()
+
+// Yönetim öğeleri yalnız sistem yöneticisine; boş kalan grup gizlenir.
+const visibleGroups = computed(() =>
+  navGroups
+    .map((g) => ({ ...g, items: g.items.filter((i) => !i.adminOnly || auth.isSystemAdmin) }))
+    .filter((g) => g.items.length > 0),
+)
+
+function badgeCount(item: NavItem): number {
+  return item.badge === 'pendingPayments' ? pendingPayments.value : 0
+}
 
 const props = withDefaults(defineProps<{ variant?: 'desktop' | 'drawer' }>(), {
   variant: 'desktop',
@@ -77,7 +90,11 @@ function isActive(name: string): boolean {
 
     <nav :aria-label="t('layout.mainNav')" class="flex-1 overflow-y-auto p-2">
       <TooltipProvider :delay-duration="300">
-        <div v-for="(group, gi) in navGroups" :key="group.titleKey" :class="gi > 0 ? 'mt-4' : ''">
+        <div
+          v-for="(group, gi) in visibleGroups"
+          :key="group.titleKey"
+          :class="gi > 0 ? 'mt-4' : ''"
+        >
           <p
             v-if="!sidebarCollapsed"
             class="text-sidebar-muted px-3 pt-1 pb-1.5 text-[11px] font-semibold tracking-wider uppercase"
@@ -97,7 +114,14 @@ function isActive(name: string): boolean {
                       isActive(item.name) ? ACTIVE_CLASS : IDLE_CLASS,
                     ]"
                   >
-                    <component :is="item.icon" class="size-5 shrink-0" />
+                    <span class="relative">
+                      <component :is="item.icon" class="size-5 shrink-0" />
+                      <span
+                        v-if="badgeCount(item) > 0"
+                        class="bg-alert-warning-border absolute -top-1 -right-1.5 size-2.5 rounded-full"
+                        aria-hidden="true"
+                      />
+                    </span>
                   </RouterLink>
                 </TooltipTrigger>
                 <TooltipContent side="right">{{ t(item.labelKey) }}</TooltipContent>
@@ -112,7 +136,14 @@ function isActive(name: string): boolean {
                 ]"
               >
                 <component :is="item.icon" class="size-4.5 shrink-0" />
-                <span class="truncate">{{ t(item.labelKey) }}</span>
+                <span class="min-w-0 flex-1 truncate">{{ t(item.labelKey) }}</span>
+                <span
+                  v-if="badgeCount(item) > 0"
+                  class="bg-alert-warning-border text-primary inline-flex min-w-5 items-center justify-center rounded-full px-1.5 text-[11px] font-bold"
+                  :aria-label="t('nav.pendingCount', { count: badgeCount(item) })"
+                >
+                  {{ badgeCount(item) }}
+                </span>
               </RouterLink>
             </template>
           </div>

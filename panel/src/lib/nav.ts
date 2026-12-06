@@ -1,4 +1,4 @@
-import { House, Package, Receipt, UserRound } from 'lucide-vue-next'
+import { Banknote, Building2, House, Package, Receipt, Settings, UserRound } from 'lucide-vue-next'
 import type { Component } from 'vue'
 
 export interface NavItem {
@@ -8,6 +8,10 @@ export interface NavItem {
   path: string
   /** Üst çubukta hızlı bağlantı olarak da görünür. */
   quickLink?: boolean
+  /** Yalnız sistem yöneticisine görünür. */
+  adminOnly?: boolean
+  /** Menü satırında sayı rozeti gösterilecek kaynak. */
+  badge?: 'pendingPayments'
 }
 
 export interface NavGroup {
@@ -32,6 +36,33 @@ export const navGroups: NavGroup[] = [
         quickLink: true,
       },
       { name: 'payments', labelKey: 'nav.payments', icon: Receipt, path: '/payments' },
+    ],
+  },
+  {
+    titleKey: 'nav.groups.admin',
+    items: [
+      {
+        name: 'admin-payments',
+        labelKey: 'nav.adminPayments',
+        icon: Banknote,
+        path: '/admin/payments',
+        adminOnly: true,
+        badge: 'pendingPayments',
+      },
+      {
+        name: 'admin-companies',
+        labelKey: 'nav.adminCompanies',
+        icon: Building2,
+        path: '/admin/companies',
+        adminOnly: true,
+      },
+      {
+        name: 'admin-settings',
+        labelKey: 'nav.adminSettings',
+        icon: Settings,
+        path: '/admin/settings',
+        adminOnly: true,
+      },
     ],
   },
   {
