@@ -8,6 +8,15 @@ export type ApiErrorKind =
   | 'email_not_confirmed'
   | 'signup_incomplete'
   | 'same_password'
+  | 'forbidden'
+  | 'not_found'
+  | 'plan_unavailable'
+  | 'billing_not_ready'
+  | 'pending_exists'
+  | 'not_pending'
+  | 'invalid_amount'
+  | 'invalid_iban'
+  | 'invalid_input'
   | 'unknown'
 
 export class ApiError extends Error {
@@ -45,6 +54,25 @@ const CODE_KINDS: Record<string, ApiErrorKind> = {
   same_password: 'same_password',
 }
 
+/**
+ * Ödeme/yönetici RPC'leri (SQLSTATE PY4xx): aynı kod birden çok anlam taşıyabildiği için
+ * iletinin kendisine bakılır (sunucu iletileri sabit makine adlarıdır, metin değildir).
+ */
+const BILLING_MESSAGE_KINDS: Record<string, ApiErrorKind> = {
+  forbidden: 'forbidden',
+  not_found: 'not_found',
+  plan_unavailable: 'plan_unavailable',
+  billing_not_ready: 'billing_not_ready',
+  pending_exists: 'pending_exists',
+  not_pending: 'not_pending',
+  invalid_amount: 'invalid_amount',
+  invalid_iban: 'invalid_iban',
+  invalid_note: 'invalid_input',
+  invalid_days: 'invalid_input',
+  invalid_price: 'invalid_input',
+  invalid_input: 'invalid_input',
+}
+
 export function classifyError(error: unknown): ApiErrorKind {
   if (error instanceof ApiError) return error.kind
   if (typeof error !== 'object' || error === null) return 'unknown'
@@ -55,6 +83,10 @@ export function classifyError(error: unknown): ApiErrorKind {
 
   const status = typeof e.status === 'number' ? e.status : 0
 
+  if (/^PY\d{3}$/.test(code)) {
+    const kind = BILLING_MESSAGE_KINDS[message]
+    if (kind) return kind
+  }
   if (code in CODE_KINDS) return CODE_KINDS[code]
   if (status === 429) return 'rate_limited'
   if (name === 'AuthRetryableFetchError') return 'network'

@@ -34,3 +34,29 @@ export function getInitials(name: string): string {
   const picked = words.length === 1 ? [words[0]] : [words[0], words[words.length - 1]]
   return picked.map((w) => Array.from(w)[0].toLocaleUpperCase('tr-TR')).join('')
 }
+
+/** Tutar, her zaman iki ondalıkla: ₺9.990,00 (ödeme ekranları). */
+export function formatMoney(amount: number): string {
+  return new Intl.NumberFormat('tr-TR', {
+    style: 'currency',
+    currency: 'TRY',
+    minimumFractionDigits: 2,
+    maximumFractionDigits: 2,
+  }).format(amount)
+}
+
+/** Boşluksuz IBAN'ı dörderli gruplar: TR33 0006 1005 … */
+export function formatIban(iban: string): string {
+  return (
+    iban
+      .replace(/\s+/g, '')
+      .match(/.{1,4}/g)
+      ?.join(' ') ?? ''
+  )
+}
+
+/** Tarih ve saat: 06.12.2026 14:30 */
+export function formatDateTime(value: string | null | undefined): string {
+  if (!value) return '—'
+  return dayjs(value).format('DD.MM.YYYY HH:mm')
+}

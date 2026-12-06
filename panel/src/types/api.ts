@@ -44,14 +44,49 @@ export interface PlanInfo {
   sort: number
 }
 
-/** `public.account_usage()` satırı. `paid`: aktif abonelik var (W4'te gerçek paket koduna bağlanır). */
+/**
+ * `public.account_usage()` plan kodu. `free`: abonelik yok. `monthly` / `yearly`: onaylı ödeme.
+ * `trial`: yönetici verdi. `paid`: abonelik aktif ama kayıt yok (pilot hesap).
+ */
+export type UsagePlanCode = 'free' | 'monthly' | 'yearly' | 'trial' | 'paid'
+
+/** `public.account_usage()` satırı. */
 export interface AccountUsage {
-  planCode: 'free' | 'paid'
+  planCode: UsagePlanCode
   ordersCreated: number
   /** `null` = sınırsız */
   orderLimit: number | null
   /** YYYY-MM-DD */
   subscriptionEndsOn: string
+}
+
+/** Aboneliği aktif mi (ücretsiz dışındaki her plan kodu). */
+export function hasActiveSubscription(usage: AccountUsage | null): boolean {
+  return usage !== null && usage.planCode !== 'free'
+}
+
+/** `public.billing_info()`: banka bilgisi + çağıranın firmasının referans kodu. */
+export interface BillingInfo {
+  accountHolder: string
+  bankName: string
+  /** Boşluksuz; boş string = henüz girilmemiş. */
+  iban: string
+  paymentReference: string | null
+}
+
+export type PaymentStatus = 'pending' | 'approved' | 'rejected' | 'cancelled'
+
+/** Firmanın kendi ödeme bildirimi (`payment_notices`, firma sütunları). */
+export interface PaymentNotice {
+  id: string
+  planCode: PlanCode
+  amountTry: number
+  planPriceTry: number
+  note: string | null
+  status: PaymentStatus
+  createdAt: string
+  decidedAt: string | null
+  decisionNote: string | null
 }
 
 export type MemberRole = 'owner' | 'staff'

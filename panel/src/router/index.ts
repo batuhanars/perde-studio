@@ -28,6 +28,18 @@ const router = createRouter({
           component: () => import('@/views/packages/PackagesView.vue'),
           meta: { requiresAuth: true, titleKey: 'nav.packages' },
         },
+        {
+          path: 'packages/:code/pay',
+          name: 'package-pay',
+          component: () => import('@/views/packages/PackagePayView.vue'),
+          meta: { requiresAuth: true, titleKey: 'packages.pay.crumb', navName: 'packages' },
+        },
+        {
+          path: 'payments',
+          name: 'payments',
+          component: () => import('@/views/payments/PaymentsView.vue'),
+          meta: { requiresAuth: true, titleKey: 'nav.payments' },
+        },
       ],
     },
     {

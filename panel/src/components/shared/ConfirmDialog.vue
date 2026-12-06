@@ -1,26 +1,30 @@
 <script setup lang="ts">
 import { confirmState } from '@/composables/useConfirm'
 
-function handleConfirm() {
-  confirmState.resolve?.(true)
+/** İlk karar kazanır; sonraki çağrılar etkisizdir. */
+function settle(value: boolean) {
+  confirmState.resolve?.(value)
+  confirmState.resolve = null
   confirmState.open = false
 }
 
+function handleConfirm() {
+  settle(true)
+}
+
 function handleCancel() {
-  confirmState.resolve?.(false)
-  confirmState.open = false
+  settle(false)
+}
+
+// Reka, Onayla düğmesine basılınca da `open=false` bildirir ve bu bildirim düğmenin kendi
+// tıklama işleyicisinden ÖNCE gelebilir. Kapanışı bir tık geciktirmek onayın kazanmasını sağlar.
+function handleOpenChange(open: boolean) {
+  if (!open) void nextTick(handleCancel)
 }
 </script>
 
 <template>
-  <AlertDialog
-    :open="confirmState.open"
-    @update:open="
-      (v) => {
-        if (!v) handleCancel()
-      }
-    "
-  >
+  <AlertDialog :open="confirmState.open" @update:open="handleOpenChange">
     <AlertDialogContent>
       <AlertDialogHeader>
         <AlertDialogTitle>{{ confirmState.options.title }}</AlertDialogTitle>

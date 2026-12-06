@@ -67,6 +67,8 @@ declare module 'vue' {
     FormField: typeof import('./components/shared/FormField.vue')['default']
     Input: typeof import('./components/ui/input/Input.vue')['default']
     Label: typeof import('./components/ui/label/Label.vue')['default']
+    PaymentStatusBadge: typeof import('./components/shared/PaymentStatusBadge.vue')['default']
+    PendingPaymentNotice: typeof import('./components/shared/PendingPaymentNotice.vue')['default']
     RouterLink: typeof import('vue-router')['RouterLink']
     RouterView: typeof import('vue-router')['RouterView']
     Select: typeof import('./components/ui/select/Select.vue')['default']

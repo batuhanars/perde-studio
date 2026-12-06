@@ -18,7 +18,8 @@
       "account": "Hesap",
       "subscription": "Abonelik"
     },
-    "packages": "Paketler"
+    "packages": "Paketler",
+    "payments": "Ödemeler"
   },
   "auth": {
     "login": {
@@ -102,7 +103,9 @@
     "role": "Rol",
     "subscriptionEnds": "Abonelik bitişi",
     "freePlan": "Ücretsiz paket: {used} / {limit} sipariş kullanıldı.",
-    "seePackages": "Paketleri gör"
+    "seePackages": "Paketleri gör",
+    "expiresSoon": "Aboneliğiniz {days} gün sonra bitiyor ({date}).",
+    "expiresToday": "Aboneliğiniz bugün bitiyor ({date})."
   },
   "accountPage": {
     "title": "Hesabım",
@@ -176,8 +179,69 @@
     "perYear": "{price} / yıl",
     "current": "Mevcut paketiniz",
     "select": "Paketi Seç",
-    "paymentSoon": "Ödeme yakında açılacak.",
     "welcome": "Hesabınız hazır. Ücretsiz paketle başlayabilir ya da size uygun paketi seçebilirsiniz.",
-    "loadError": "Paketler alınamadı. İnternet bağlantınızı kontrol edip tekrar deneyin."
+    "loadError": "Paketler alınamadı. İnternet bağlantınızı kontrol edip tekrar deneyin.",
+    "billingNotReady": "Ödeme bilgileri henüz hazır değil.",
+    "trialUntil": "Deneme süresi: {date}'e kadar",
+    "subscriptionUntil": "Abonelik: {date}'e kadar",
+    "pay": {
+      "crumb": "Ödeme",
+      "back": "Paketlere dön",
+      "title": "{plan} paketi için ödeme",
+      "loadError": "Ödeme bilgileri alınamadı. İnternet bağlantınızı kontrol edip tekrar deneyin.",
+      "bankTitle": "Banka bilgileri",
+      "holder": "Alıcı adı",
+      "bank": "Banka",
+      "iban": "IBAN",
+      "amount": "Tutar",
+      "reference": "Referans kodu",
+      "copy": "Kopyala",
+      "copied": "Kopyalandı",
+      "warning": "Havale/EFT açıklamasına referans kodunuzu yazın. Ödemeniz onaylanınca süreniz bitiş tarihinin üstüne eklenir.",
+      "amountLabel": "Ödediğiniz tutar",
+      "noteLabel": "Not (isteğe bağlı)",
+      "amountInvalid": "Geçerli bir tutar girin (örn. 999,00).",
+      "submit": "Ödemeyi Bildirdim",
+      "errors": {
+        "forbidden": "Bu işlemi yalnız firma sahibi yapabilir.",
+        "plan_unavailable": "Bu paket şu an seçilemiyor.",
+        "billing_not_ready": "Ödeme bilgileri henüz hazır değil.",
+        "pending_exists": "Bekleyen bir ödeme bildiriminiz var.",
+        "invalid_amount": "Geçerli bir tutar girin.",
+        "invalid_input": "Girdiğiniz bilgiler geçersiz.",
+        "network": "İnternet bağlantısı yok. Bağlantınızı kontrol edip tekrar deneyin.",
+        "unknown": "Ödeme bildirilemedi. Tekrar deneyin."
+      }
+    }
+  },
+  "payments": {
+    "title": "Ödemeler",
+    "empty": "Henüz ödeme bildiriminiz yok.",
+    "loadError": "Ödemeler alınamadı. İnternet bağlantınızı kontrol edip tekrar deneyin.",
+    "pendingNotice": "Ödeme bildiriminiz alındı, onay bekleniyor.",
+    "pendingDetail": "{plan} · {amount} · {date}",
+    "seeAll": "Ödemelerim",
+    "adminNote": "Yönetici notu: {note}",
+    "columns": {
+      "date": "Tarih",
+      "plan": "Paket",
+      "amount": "Tutar",
+      "status": "Durum"
+    },
+    "status": {
+      "pending": "Beklemede",
+      "approved": "Onaylandı",
+      "rejected": "Reddedildi",
+      "cancelled": "Geri çekildi"
+    },
+    "cancel": {
+      "action": "Bildirimi Geri Çek",
+      "title": "Bildirim geri çekilsin mi?",
+      "description": "Ödeme bildiriminiz geri çekilir. Havaleyi yaptıysanız bildirimi yeniden açmanız gerekir.",
+      "confirm": "Geri Çek",
+      "keep": "Vazgeç",
+      "notPending": "Bildirim artık beklemede değil.",
+      "failed": "Bildirim geri çekilemedi. Tekrar deneyin."
+    }
   }
 }

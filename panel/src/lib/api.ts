@@ -2,13 +2,18 @@ import type {
   AccountStatus,
   AccountUsage,
   AuthUser,
+  BillingInfo,
   LoginRequest,
+  PaymentNotice,
+  PaymentStatus,
   PlanCode,
   PlanInfo,
   SignUpRequest,
+  UsagePlanCode,
 } from '@/types/api'
 import { ApiError, classifyError, isClientError, toApiError } from '@/lib/errors'
 import * as mock from '@/lib/mocks/handlers'
+import * as mockBilling from '@/lib/mocks/billing'
 import { getRecoveryClient, getSupabase } from '@/lib/supabase'
 
 const USE_MOCKS = import.meta.env.VITE_USE_MOCKS === 'true'
@@ -56,6 +61,8 @@ function toAuthUser(user: {
   }
 }
 
+const USAGE_PLAN_CODES = new Set<string>(['free', 'monthly', 'yearly', 'trial', 'paid'])
+
 interface UsageRow {
   plan_code: string
   orders_created: number
@@ -68,7 +75,8 @@ function parseAccountUsage(data: unknown): AccountUsage | null {
   if (typeof first !== 'object' || first === null) return null
   const r = first as UsageRow
   return {
-    planCode: r.plan_code === 'free' ? 'free' : 'paid',
+    // Bilinmeyen kod (sunucu ileride yeni değer eklerse) aktif abonelik sayılır.
+    planCode: USAGE_PLAN_CODES.has(r.plan_code) ? (r.plan_code as UsagePlanCode) : 'paid',
     ordersCreated: r.orders_created,
     orderLimit: r.order_limit,
     subscriptionEndsOn: String(r.subscription_ends_on).slice(0, 10),
@@ -293,6 +301,93 @@ const realPlans = {
   },
 }
 
+interface BillingInfoRow {
+  account_holder: string
+  bank_name: string
+  iban: string
+  payment_reference: string | null
+}
+
+interface NoticeRow {
+  id: string
+  plan_code: PlanCode
+  amount_try: number | string
+  plan_price_try: number | string
+  note: string | null
+  status: PaymentStatus
+  created_at: string
+  decided_at: string | null
+  decision_note: string | null
+}
+
+function parseNotice(r: NoticeRow): PaymentNotice {
+  return {
+    id: r.id,
+    planCode: r.plan_code,
+    amountTry: Number(r.amount_try),
+    planPriceTry: Number(r.plan_price_try),
+    note: r.note,
+    status: r.status,
+    createdAt: r.created_at,
+    decidedAt: r.decided_at,
+    decisionNote: r.decision_note,
+  }
+}
+
+const realBilling = {
+  async info(): Promise<BillingInfo> {
+    try {
+      const { data, error } = await getSupabase().rpc('billing_info')
+      if (error) throw error
+      const first = (Array.isArray(data) ? data[0] : data) as BillingInfoRow | undefined
+      return {
+        accountHolder: first?.account_holder ?? '',
+        bankName: first?.bank_name ?? '',
+        iban: first?.iban ?? '',
+        paymentReference: first?.payment_reference ?? null,
+      }
+    } catch (error) {
+      throw toApiError(error)
+    }
+  },
+  /** Firmanın kendi bildirimleri (RLS: yalnız kendi firması), en yeni üstte. */
+  async myPayments(): Promise<PaymentNotice[]> {
+    try {
+      const { data, error } = await getSupabase()
+        .from('payment_notices')
+        .select(
+          'id, plan_code, amount_try, plan_price_try, note, status, created_at, decided_at, decision_note',
+        )
+        .order('created_at', { ascending: false })
+      if (error) throw error
+      return (data as NoticeRow[]).map(parseNotice)
+    } catch (error) {
+      throw toApiError(error)
+    }
+  },
+  async reportPayment(planCode: PlanCode, amount: number, note: string | null): Promise<string> {
+    try {
+      const { data, error } = await getSupabase().rpc('report_payment', {
+        p_plan_code: planCode,
+        p_amount: amount,
+        p_note: note,
+      })
+      if (error) throw error
+      return String(data)
+    } catch (error) {
+      throw toApiError(error)
+    }
+  },
+  async cancelPayment(id: string): Promise<void> {
+    try {
+      const { error } = await getSupabase().rpc('cancel_payment', { p_id: id })
+      if (error) throw error
+    } catch (error) {
+      throw toApiError(error)
+    }
+  },
+}
+
 // ── Public API: mock ya da gerçek imzaya transparan ─────────────────────────
 
 export const api = {
@@ -319,5 +414,14 @@ export const api = {
       }
     : realAccount,
 
-  plans: USE_MOCKS ? { list: mock.mockPlans } : realPlans,
+  plans: USE_MOCKS ? { list: mockBilling.mockPlans } : realPlans,
+
+  billing: USE_MOCKS
+    ? {
+        info: mockBilling.mockBillingInfo,
+        myPayments: mockBilling.mockMyPayments,
+        reportPayment: mockBilling.mockReportPayment,
+        cancelPayment: mockBilling.mockCancelPayment,
+      }
+    : realBilling,
 }

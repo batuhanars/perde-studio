@@ -3,11 +3,11 @@ import type {
   AccountUsage,
   AuthUser,
   LoginRequest,
-  PlanInfo,
   SignUpRequest,
 } from '@/types/api'
 import { ApiError } from '@/lib/errors'
 import { delay } from './delay'
+import { applyCompanyStatus, applyCompanyUsage } from './billing'
 
 interface MockAccount {
   password: string
@@ -54,6 +54,46 @@ const ACCOUNTS: Record<string, MockAccount> = {
       subscriptionEndsOn: daysFromNow(-1),
     },
   },
+  'bitiyor@perdestudio.test': paidAccount(
+    'mock-user-5',
+    'bitiyor@perdestudio.test',
+    'Can Bitiyor',
+    'mock-company-bitiyor',
+    'Bitiyor Dekor',
+    5,
+    'monthly',
+  ),
+  'deneme@perdestudio.test': paidAccount(
+    'mock-user-6',
+    'deneme@perdestudio.test',
+    'Deniz Deneme',
+    'mock-company-deneme',
+    'Deneme Tekstil',
+    0,
+    'trial',
+  ),
+  'bekleyen@perdestudio.test': freeAccount(
+    'mock-user-7',
+    'bekleyen@perdestudio.test',
+    'Mehmet Kaya',
+    'mock-company-bekleyen',
+    'Kaya Tekstil',
+  ),
+  'yonetici@perdestudio.test': {
+    password: 'demo1234',
+    user: { id: 'mock-admin-1', email: 'yonetici@perdestudio.test', hasSignupData: false },
+    status: null,
+    usage: null,
+  },
+  'yonetici-firmali@perdestudio.test': paidAccount(
+    'mock-admin-2',
+    'yonetici-firmali@perdestudio.test',
+    'Yönetici Kişi',
+    'mock-company-yonetici',
+    'Perde Studio Mağaza',
+    2000,
+    'paid',
+  ),
   'pasif@perdestudio.test': {
     password: 'demo1234',
     user: { id: 'mock-user-2', email: 'pasif@perdestudio.test', hasSignupData: false },
@@ -80,6 +120,53 @@ const ACCOUNTS: Record<string, MockAccount> = {
     status: null,
     usage: null,
   },
+}
+
+function paidAccount(
+  userId: string,
+  email: string,
+  fullName: string,
+  companyId: string,
+  companyName: string,
+  endsInDays: number,
+  planCode: AccountUsage['planCode'],
+): MockAccount {
+  const endsOn = daysFromNow(endsInDays)
+  return {
+    password: 'demo1234',
+    user: { id: userId, email, hasSignupData: false },
+    status: {
+      memberId: userId,
+      fullName,
+      role: 'owner',
+      active: true,
+      companyId,
+      companyName,
+      subscriptionEndsOn: endsOn,
+      serverNow: new Date().toISOString(),
+    },
+    usage: { planCode, ordersCreated: 0, orderLimit: null, subscriptionEndsOn: endsOn },
+  }
+}
+
+function freeAccount(
+  userId: string,
+  email: string,
+  fullName: string,
+  companyId: string,
+  companyName: string,
+): MockAccount {
+  return {
+    password: 'demo1234',
+    user: { id: userId, email, hasSignupData: false },
+    status: { ...freeStatus(userId, fullName, companyName), companyId },
+    usage: {
+      planCode: 'free',
+      ordersCreated: 3,
+      orderLimit: 3,
+      subscriptionEndsOn: daysFromNow(-1),
+    },
+  }
 }
 
 /** Ücretsiz paket: abonelik dün bitti, kişi aktif. */
@@ -242,50 +329,7 @@ export async function mockCompleteSignup(): Promise<string> {
 export async function mockAccountUsage(): Promise<AccountUsage | null> {
   await delay(150)
   const email = readSessionEmail()
-  return email ? (findAccount(email)?.usage ?? null) : null
-}
-
-const MOCK_PLANS: PlanInfo[] = [
-  {
-    code: 'free',
-    name: 'Ücretsiz',
-    description: null,
-    features: ['3 siparişe kadar', 'Tablet ve web panel', "Teklif, imalat föyü ve sözleşme PDF'i"],
-    priceTry: 0,
-    durationDays: null,
-    orderLimit: 3,
-    sort: 1,
-  },
-  {
-    code: 'monthly',
-    name: 'Aylık',
-    description: null,
-    features: ['Sınırsız sipariş', 'Tablet ve web panel', 'Bulut yedekleme ve senkron'],
-    priceTry: 999,
-    durationDays: 30,
-    orderLimit: null,
-    sort: 2,
-  },
-  {
-    code: 'yearly',
-    name: 'Yıllık',
-    description: null,
-    features: [
-      'Sınırsız sipariş',
-      'Tablet ve web panel',
-      'Bulut yedekleme ve senkron',
-      '2 ay bedava',
-    ],
-    priceTry: 9990,
-    durationDays: 365,
-    orderLimit: null,
-    sort: 3,
-  },
-]
-
-export async function mockPlans(): Promise<PlanInfo[]> {
-  await delay(250)
-  return MOCK_PLANS
+  return email ? applyCompanyUsage(email, findAccount(email)?.usage ?? null) : null
 }
 
 export async function mockSignOut(): Promise<void> {
@@ -301,7 +345,7 @@ export function mockOnSignedOut(callback: () => void): () => void {
 export async function mockAccountStatus(): Promise<AccountStatus | null> {
   await delay(250)
   const email = readSessionEmail()
-  return email ? (findAccount(email)?.status ?? null) : null
+  return email ? applyCompanyStatus(email, findAccount(email)?.status ?? null) : null
 }
 
 const RESET_NETWORK_FAIL_EMAIL = NETWORK_FAIL_EMAIL

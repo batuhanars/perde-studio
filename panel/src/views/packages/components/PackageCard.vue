@@ -1,3 +1,8 @@
+<script lang="ts">
+/** ready: seçilebilir. pending: bekleyen bildirim var. no-billing: banka bilgisi girilmemiş. */
+export type SelectState = 'ready' | 'pending' | 'no-billing'
+</script>
+
 <script setup lang="ts">
 import { Check } from 'lucide-vue-next'
 import type { PlanInfo } from '@/types/api'
@@ -6,6 +11,7 @@ import { formatCurrency } from '@/lib/format'
 const props = defineProps<{
   plan: PlanInfo
   current: boolean
+  selectState: SelectState
 }>()
 
 const { t } = useI18n()
@@ -38,8 +44,15 @@ const price = computed(() => {
     </ul>
 
     <div v-if="plan.priceTry > 0" class="mt-auto space-y-1.5">
-      <Button class="w-full" disabled>{{ $t('packages.select') }}</Button>
-      <p class="text-muted-foreground text-center text-xs">{{ $t('packages.paymentSoon') }}</p>
+      <Button v-if="selectState === 'ready'" class="w-full" as-child>
+        <RouterLink :to="{ name: 'package-pay', params: { code: plan.code } }">
+          {{ $t('packages.select') }}
+        </RouterLink>
+      </Button>
+      <Button v-else class="w-full" disabled>{{ $t('packages.select') }}</Button>
+      <p v-if="selectState === 'no-billing'" class="text-muted-foreground text-center text-xs">
+        {{ $t('packages.billingNotReady') }}
+      </p>
     </div>
   </Card>
 </template>

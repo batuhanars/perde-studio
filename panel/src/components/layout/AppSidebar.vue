@@ -19,7 +19,7 @@ const ACTIVE_CLASS = 'bg-sidebar-accent text-sidebar-accent-foreground font-semi
 const IDLE_CLASS = 'text-sidebar-muted hover:bg-sidebar-accent/60 hover:text-sidebar-foreground'
 
 function isActive(name: string): boolean {
-  return route.name === name
+  return route.name === name || route.meta.navName === name
 }
 </script>
 

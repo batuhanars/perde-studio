@@ -1,10 +1,12 @@
 <script setup lang="ts">
 import { useQuery } from '@tanstack/vue-query'
 import { api } from '@/lib/api'
-import PackageCard from './components/PackageCard.vue'
+import PackageCard, { type SelectState } from './components/PackageCard.vue'
+import PackageSubscriptionInfo from './components/PackageSubscriptionInfo.vue'
 
 const route = useRoute()
 const { usage } = storeToRefs(useAuthStore())
+const { pending, billing, billingReady } = usePayments()
 
 const welcome = computed(() => route.query.welcome === '1')
 const {
@@ -18,6 +20,15 @@ const {
 })
 
 const sortedPlans = computed(() => [...(plans.value ?? [])].sort((a, b) => a.sort - b.sort))
+const pendingPlanName = computed(
+  () => sortedPlans.value.find((p) => p.code === pending.value?.planCode)?.name ?? '',
+)
+
+const selectState = computed<SelectState>(() => {
+  if (pending.value) return 'pending'
+  // Banka bilgisi yüklenene kadar düğme kapalı kalır.
+  return billing.isSuccess.value && billingReady.value ? 'ready' : 'no-billing'
+})
 </script>
 
 <template>
@@ -25,6 +36,10 @@ const sortedPlans = computed(() => [...(plans.value ?? [])].sort((a, b) => a.sor
     <h1 class="text-foreground text-2xl font-bold tracking-tight">{{ $t('packages.title') }}</h1>
 
     <AlertMessage v-if="welcome" variant="success">{{ $t('packages.welcome') }}</AlertMessage>
+
+    <PendingPaymentNotice v-if="pending" :notice="pending" :plan-name="pendingPlanName" />
+
+    <PackageSubscriptionInfo v-if="usage" :usage="usage" />
 
     <p v-if="isPending" class="text-muted-foreground text-sm">{{ $t('common.loading') }}</p>
 
@@ -38,7 +53,8 @@ const sortedPlans = computed(() => [...(plans.value ?? [])].sort((a, b) => a.sor
         v-for="plan in sortedPlans"
         :key="plan.code"
         :plan="plan"
-        :current="usage?.planCode === 'free' && plan.code === 'free'"
+        :current="usage?.planCode === plan.code"
+        :select-state="selectState"
       />
     </div>
   </div>
