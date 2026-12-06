@@ -164,10 +164,16 @@ async function sendEmail(env, to, email) {
   if (!response.ok) throw new Error(`Resend yaniti ${response.status}`)
 }
 
-function printDry(env, to, email) {
-  // GitHub log'una adres yazilmaz.
-  const shown = env.GITHUB_ACTIONS === 'true' ? '[gizli]' : to
-  console.log(`--- KURU CALISMA: ${shown}\nKonu: ${email.subject}\n${email.text}\n`)
+function printDry(env, to, email, label) {
+  // GitHub log'una adres, firma adi ya da e-posta metni yazilmaz: yalniz tur ve kimlik.
+  if (env.GITHUB_ACTIONS === 'true') {
+    console.log(`KURU CALISMA: ${label}`)
+    return
+  }
+  console.log(`--- KURU CALISMA: ${to}
+Konu: ${email.subject}
+${email.text}
+`)
 }
 
 function assertSafeIds(rows) {
@@ -188,7 +194,7 @@ export async function run(env = process.env) {
   if (notices.length > 0) {
     const email = buildAdminEmail(notices)
     if (dry) {
-      printDry(env, adminTo || '[ADMIN_NOTIFY_EMAIL yok]', email)
+      printDry(env, adminTo || '[ADMIN_NOTIFY_EMAIL yok]', email, `yonetici_ozeti bildirim ${notices.length}`)
     } else if (!adminTo) {
       console.error('HATA: ADMIN_NOTIFY_EMAIL bos; yonetici ozeti gonderilemedi')
       failures += 1
@@ -214,7 +220,7 @@ export async function run(env = process.env) {
     }
     const email = buildReminderEmail(r)
     if (dry) {
-      printDry(env, r.email, email)
+      printDry(env, r.email, email, `${r.kind} firma ${r.company_id}`)
       continue
     }
     try {
