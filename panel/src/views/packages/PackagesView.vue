@@ -32,7 +32,12 @@ const trialInfo = computed(() =>
     : null,
 )
 
-const sortedPlans = computed(() => [...(plans.value ?? [])].sort((a, b) => a.sort - b.sort))
+// Deneme kartı yalnız deneme sürerken çizilir.
+const sortedPlans = computed(() =>
+  [...(plans.value ?? [])]
+    .filter((p) => p.code !== 'trial' || trialActive.value)
+    .sort((a, b) => a.sort - b.sort),
+)
 const pendingPlanName = computed(
   () => sortedPlans.value.find((p) => p.code === pending.value?.planCode)?.name ?? '',
 )
@@ -61,14 +66,16 @@ const selectState = computed<SelectState>(() => {
       <Button variant="outline" @click="refetch()">{{ $t('common.retry') }}</Button>
     </div>
 
-    <div v-else class="grid gap-4 md:grid-cols-3">
+    <div
+      v-else
+      :class="['grid gap-4', sortedPlans.length > 2 ? 'md:grid-cols-3' : 'md:grid-cols-2']"
+    >
       <PackageCard
         v-for="plan in sortedPlans"
         :key="plan.code"
         :plan="plan"
         :current="plan.code === 'trial' ? trialActive : usage?.planCode === plan.code"
         :trial="plan.code === 'trial' ? trialInfo : undefined"
-        :trial-expired="plan.code === 'trial' && usage !== null && usage.status !== 'active'"
         :keep-trial-note="trialActive && plan.code !== 'trial'"
         :select-state="selectState"
       />

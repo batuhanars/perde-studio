@@ -14,14 +14,11 @@ const props = defineProps<{
   selectState: SelectState
   /** Yalnız deneme kartı: deneme sürüyorsa kalan gün ve bitiş, bittiyse `null`. */
   trial?: { days: number; endsOn: string } | null
-  /** Yalnız deneme kartı: hesap tolerans ya da salt okunur durumda (kart soluk, "doldu"). */
-  trialExpired?: boolean
   /** Ücretli kartlarda: deneme sürerken "kalan süre korunur" notu. */
   keepTrialNote?: boolean
 }>()
 
 const isTrialCard = computed(() => props.plan.code === 'trial')
-const trialOver = computed(() => isTrialCard.value && props.trialExpired === true)
 
 const { t } = useI18n()
 
@@ -35,9 +32,7 @@ const price = computed(() => {
 </script>
 
 <template>
-  <Card
-    :class="['gap-4 p-5', current ? 'border-primary border-2' : '', trialOver ? 'opacity-60' : '']"
-  >
+  <Card :class="['gap-4 p-5', current ? 'border-primary border-2' : '']">
     <div class="flex items-start justify-between gap-2">
       <h2 class="text-foreground text-lg font-semibold break-words">{{ plan.name }}</h2>
       <Badge v-if="current" variant="secondary" class="shrink-0">
@@ -56,9 +51,6 @@ const price = computed(() => {
 
     <p v-if="isTrialCard && trial" class="text-foreground mt-auto text-sm font-medium">
       {{ $t('packages.trialUntil', { date: formatDate(trial.endsOn), days: trial.days }) }}
-    </p>
-    <p v-else-if="trialOver" class="text-muted-foreground mt-auto text-sm font-medium">
-      {{ $t('packages.trialOver') }}
     </p>
 
     <div v-if="plan.priceTry > 0" class="mt-auto space-y-1.5">

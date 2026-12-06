@@ -220,7 +220,6 @@
         "unknown": "Ödeme bildirilemedi. Tekrar deneyin."
       }
     },
-    "trialOver": "Deneme süreniz doldu",
     "keepTrial": "Şimdi alırsanız kalan deneme süreniz korunur."
   },
   "payments": {
@@ -371,7 +370,6 @@
       "nameRequired": "Ad boş olamaz.",
       "priceInvalid": "Geçerli bir fiyat girin (0 ya da daha büyük).",
       "durationInvalid": "Süre en az 1 gün olmalı.",
-      "freeInactive": "Bu paket artık kullanılmıyor; yerini 30 günlük deneme aldı.",
       "trialDurationInvalid": "Deneme süresi 1 ile 90 gün arasında olmalı."
     }
   }

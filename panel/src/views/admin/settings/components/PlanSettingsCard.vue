@@ -14,8 +14,7 @@ const { t } = useI18n()
 const { messageFor } = useErrorMessage()
 const queryClient = useQueryClient()
 
-// Pasif ücretsiz paket düzenlenmez; deneme paketinde fiyat yok (0), süre 1-90 gün.
-const isFree = computed(() => props.plan.code === 'free')
+// Deneme paketinde fiyat yok (0), süre 1-90 gün.
 const isTrial = computed(() => props.plan.code === 'trial')
 
 const name = ref(props.plan.name)
@@ -75,12 +74,9 @@ async function submit(): Promise<void> {
 </script>
 
 <template>
-  <Card :class="['gap-4 p-5', isFree ? 'opacity-60' : '']">
+  <Card class="gap-4 p-5">
     <h2 class="text-foreground text-base font-semibold">{{ $t(`admin.plan.${plan.code}`) }}</h2>
-    <p v-if="isFree" class="text-muted-foreground text-sm">
-      {{ $t('admin.settings.freeInactive') }}
-    </p>
-    <form v-else class="space-y-4" novalidate @submit.prevent="submit">
+    <form class="space-y-4" novalidate @submit.prevent="submit">
       <div class="grid gap-4 sm:grid-cols-2">
         <div class="space-y-1.5">
           <Label :for="`plan-name-${plan.code}`">{{ $t('admin.settings.name') }}</Label>

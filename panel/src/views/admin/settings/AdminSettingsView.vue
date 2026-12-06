@@ -41,7 +41,11 @@ const plans = useQuery({ queryKey: ['admin', 'plans'], queryFn: () => api.admin.
           @retry="plans.refetch()"
         >
           <div class="space-y-4">
-            <PlanSettingsCard v-for="plan in plans.data.value" :key="plan.code" :plan="plan" />
+            <PlanSettingsCard
+              v-for="plan in plans.data.value?.filter((p) => p.code !== 'free')"
+              :key="plan.code"
+              :plan="plan"
+            />
           </div>
         </QueryState>
       </TabsContent>
