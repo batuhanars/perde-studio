@@ -7,6 +7,25 @@ import { createRoomActions } from './measurement/roomActions';
 import { deriveRooms, isSelectedOrderLocked } from './measurement/roomTree';
 import { HISTORY_LIMIT, type MeasurementStore, type RoomHistorySnapshot, type StoreContext } from './measurement/types';
 import { createWindowActions } from './measurement/windowActions';
+import { guardWrites } from './writeGate';
+
+/**
+ * Salt okunur kapı (Tablet W5b): seçim, not görüntüleme ve sunucudan yükleme açık kalır, geri kalan her eylem
+ * (oda/pencere/ürün/fiyat/ödeme/kilit/imza/arşiv/silme, geri al-yinele) reddedilir ve reddedilince state'e dokunmaz.
+ */
+const WRITE_GATE = {
+  allow: ['selectOrder', 'selectRoom', 'selectWindow', 'openNote', 'closeNote', 'setEditingRoomDraft', 'hydrateOrders'],
+  fallbacks: {
+    createOrder: '',
+    addRoom: null,
+    applyPricingToPeers: 0,
+    deleteOrder: false,
+    deleteOrdersOfCustomer: false,
+    addOrderPayment: null,
+    addOrderItem: null,
+    signContract: false,
+  },
+} as const;
 
 /**
  * Ölçü Ekranı'nın tek domain deposu (contract §1: Zustand, `useState` değil).
@@ -82,7 +101,7 @@ export const useMeasurementStore = create<MeasurementStore>((set, get) => {
 
   const ctx: StoreContext = { set, get, mutate };
 
-  return {
+  return guardWrites({
     orders: [],
     orderNumberFloor: 0,
     selectedOrderId: null,
@@ -100,5 +119,5 @@ export const useMeasurementStore = create<MeasurementStore>((set, get) => {
     ...createWindowActions(ctx),
     ...createProductActions(ctx),
     ...createHistoryActions(ctx),
-  } satisfies MeasurementStore;
+  } satisfies MeasurementStore, WRITE_GATE);
 });

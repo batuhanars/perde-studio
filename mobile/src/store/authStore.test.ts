@@ -49,6 +49,7 @@ jest.mock('../remote/auth', () => ({
 }));
 
 import { useAuthStore } from './authStore';
+import { isReadOnlyMode } from './writeGate';
 
 function status(overrides: Partial<AccountStatus> = {}): AccountStatus {
   return {
@@ -111,17 +112,17 @@ describe('authStore.bootstrap', () => {
     expect(useAuthStore.getState().phase).toBe('signedOut');
   });
 
-  it('çevrimdışıyken zaman geçince önbellekle kilitlenir', async () => {
+  it('çevrimdışıyken zaman geçince önbellekle salt okunura düşer', async () => {
     const T0 = Date.parse('2026-12-10T12:00:00+03:00');
     const nowSpy = jest.spyOn(Date, 'now').mockReturnValue(T0);
     mockFetchStatus.mockResolvedValueOnce(status({ subscriptionEndsOn: '2026-12-10', serverNow: new Date(T0).toISOString() }));
     await useAuthStore.getState().bootstrap();
     expect(useAuthStore.getState().access).toEqual({ kind: 'warning', daysLeft: 0 });
-    nowSpy.mockReturnValue(T0 + 2 * 86_400_000);
+    nowSpy.mockReturnValue(T0 + 9 * 86_400_000);
     mockFetchStatus.mockRejectedValueOnce(new RemoteFailure('network'));
     await useAuthStore.getState().refresh();
     nowSpy.mockRestore();
-    expect(useAuthStore.getState().access).toEqual({ kind: 'locked', reason: 'subscription' });
+    expect(useAuthStore.getState().access).toEqual({ kind: 'readOnly' });
   });
 
   it('SIGNED_OUT olayında signedOut, status önbelleği silinir, boundCompanyId kalır', async () => {
@@ -264,29 +265,29 @@ describe('clockHighWater', () => {
     expect(mockKv.get(HW)).toBe(String(T0));
   });
 
-  it('çevrimdışı ve saat geri alınmış: tahmin geri gitmez, bitiş geçmişse kilit', async () => {
+  it('çevrimdışı ve saat geri alınmış: tahmin geri gitmez, bitiş ve tolerans geçmişse salt okunur', async () => {
     const nowSpy = jest.spyOn(Date, 'now').mockReturnValue(T0);
     mockFetchStatus.mockResolvedValueOnce(status({ subscriptionEndsOn: '2026-12-11', serverNow: new Date(T0).toISOString() }));
     await useAuthStore.getState().bootstrap();
-    nowSpy.mockReturnValue(T0 + 2 * DAY); // saat ilerledi, bitiş geçti
+    nowSpy.mockReturnValue(T0 + 9 * DAY); // saat ilerledi, bitiş ve tolerans geçti
     mockFetchStatus.mockRejectedValueOnce(new RemoteFailure('network'));
     await useAuthStore.getState().refresh();
-    expect(useAuthStore.getState().access).toEqual({ kind: 'locked', reason: 'subscription' });
+    expect(useAuthStore.getState().access).toEqual({ kind: 'readOnly' });
     nowSpy.mockReturnValue(T0); // saat geri alındı
     mockFetchStatus.mockRejectedValueOnce(new RemoteFailure('network'));
     await useAuthStore.getState().refresh();
-    expect(mockKv.get(HW)).toBe(String(T0 + 2 * DAY));
-    expect(useAuthStore.getState().access).toEqual({ kind: 'locked', reason: 'subscription' });
+    expect(mockKv.get(HW)).toBe(String(T0 + 9 * DAY));
+    expect(useAuthStore.getState().access).toEqual({ kind: 'readOnly' });
   });
 
-  it('çevrimdışı ve saat ileri alınmış: erken kilit (kabul edilen bedel)', async () => {
+  it('çevrimdışı ve saat ileri alınmış: erken salt okunur (kabul edilen bedel)', async () => {
     const nowSpy = jest.spyOn(Date, 'now').mockReturnValue(T0);
     mockFetchStatus.mockResolvedValueOnce(status({ subscriptionEndsOn: '2026-12-20', serverNow: new Date(T0).toISOString() }));
     await useAuthStore.getState().bootstrap();
     nowSpy.mockReturnValue(T0 + 30 * DAY);
     mockFetchStatus.mockRejectedValueOnce(new RemoteFailure('network'));
     await useAuthStore.getState().refresh();
-    expect(useAuthStore.getState().access).toEqual({ kind: 'locked', reason: 'subscription' });
+    expect(useAuthStore.getState().access).toEqual({ kind: 'readOnly' });
   });
 });
 
@@ -359,5 +360,40 @@ describe('derleme anahtarı kapalı', () => {
     expect(mockSignOutLocal).not.toHaveBeenCalled();
     expect(mockKvSet).not.toHaveBeenCalled();
     expect(mockKv.size).toBe(0);
+  });
+});
+
+describe('salt okunur bayrağı (W5b)', () => {
+  const T0 = Date.parse('2026-12-10T12:00:00+03:00');
+  const DAY = 86_400_000;
+
+  afterEach(() => jest.restoreAllMocks());
+
+  it('tolerans bitince bayrak açılır, ödeme onayıyla bir sonraki yenilemede kendiliğinden kapanır', async () => {
+    jest.spyOn(Date, 'now').mockReturnValue(T0 + 9 * DAY);
+    mockFetchStatus.mockResolvedValueOnce(status({ subscriptionEndsOn: '2026-12-10', serverNow: new Date(T0 + 9 * DAY).toISOString() }));
+    await useAuthStore.getState().bootstrap();
+    expect(useAuthStore.getState().access).toEqual({ kind: 'readOnly' });
+    expect(isReadOnlyMode()).toBe(true);
+
+    mockFetchStatus.mockResolvedValueOnce(status({ subscriptionEndsOn: '2027-01-10', serverNow: new Date(T0 + 9 * DAY).toISOString() }));
+    await useAuthStore.getState().refresh();
+    expect(useAuthStore.getState().access).toEqual({ kind: 'open' });
+    expect(isReadOnlyMode()).toBe(false);
+  });
+
+  it('grace tam kullanımdır: bayrak kapalı', async () => {
+    jest.spyOn(Date, 'now').mockReturnValue(T0 + 2 * DAY);
+    mockFetchStatus.mockResolvedValueOnce(status({ subscriptionEndsOn: '2026-12-10', serverNow: new Date(T0 + 2 * DAY).toISOString() }));
+    await useAuthStore.getState().bootstrap();
+    expect(useAuthStore.getState().access).toEqual({ kind: 'grace', readOnlyFrom: '2026-12-18' });
+    expect(isReadOnlyMode()).toBe(false);
+  });
+
+  it('pasif kullanıcı tam kilit, bayrak kapalı', async () => {
+    mockFetchStatus.mockResolvedValueOnce(status({ active: false }));
+    await useAuthStore.getState().bootstrap();
+    expect(useAuthStore.getState().access).toEqual({ kind: 'locked', reason: 'inactive' });
+    expect(isReadOnlyMode()).toBe(false);
   });
 });

@@ -18,6 +18,7 @@ import { OPTION_LABELS, type PliseKind } from '../domain/productOptions';
 import type { FabricUnit, ProductType } from '../domain/types';
 import { newId } from '../lib/id';
 import { normalizeOptionalText } from '../lib/text';
+import { guardWrites } from './writeGate';
 
 /** Kumaş formunun işlenmiş girdisi: metinler ham, birim fiyat `parseNum`dan geçmiş (`null` = girilmedi). */
 export interface FabricInput {
@@ -147,7 +148,9 @@ function setRule(
   return true;
 }
 
-export const useCatalogStore = create<CatalogStore>((set, get) => ({
+export const useCatalogStore = create<CatalogStore>((set, get) =>
+  guardWrites<CatalogStore>(
+    {
   fabrics: [],
   pleatTypes: [],
   productVariants: [],
@@ -399,4 +402,28 @@ export const useCatalogStore = create<CatalogStore>((set, get) => ({
 
   hydrateCatalog: ({ fabrics, pleatTypes, productVariants, contractClauses, settings }) =>
     set({ fabrics, pleatTypes, productVariants, contractClauses, settings }),
-}));
+},
+    {
+      allow: ['hydrateCatalog'],
+      fallbacks: {
+        addFabric: null,
+        updateFabric: false,
+        archiveFabric: false,
+        addPleatType: null,
+        updatePleatType: false,
+        archivePleatType: false,
+        addProductVariant: null,
+        updateProductVariant: false,
+        archiveProductVariant: false,
+        setPliseKindPrice: { ok: false, error: 'Hesap salt okunur modda.' },
+        addContractClause: null,
+        updateContractClause: false,
+        removeContractClause: false,
+        setFabricAllowance: false,
+        setQuantityRoundStep: false,
+        setRibbonSpacingCm: false,
+        setDeliveryReminderDays: false,
+      },
+    },
+  ),
+);

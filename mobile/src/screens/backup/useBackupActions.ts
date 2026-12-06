@@ -10,6 +10,7 @@ import { getAppDb, reloadFromDb } from '../../persistence/startPersistence';
 import { useBackupStore } from '../../store/backupStore';
 import { useCustomerStore } from '../../store/customerStore';
 import { useMeasurementStore } from '../../store/measurementStore';
+import { isReadOnlyMode } from '../../store/writeGate';
 
 /**
  * Yedek Al / Geri Yükle akışları (F1-11 contract §5). Alert metinleri ve sıra
@@ -56,6 +57,7 @@ export async function runTakeBackup(now: Date = new Date()): Promise<void> {
 
 /** §5c. `onRestored`: panel kapanır ve müşteri listesine dönülür (çağıranın işi). */
 export async function runRestoreBackup(onRestored: () => void): Promise<void> {
+  if (isReadOnlyMode()) return; // salt okunur: Geri Yükle de bir yazma eylemi (W5b); Yedek Al açık kalır
   try {
     const candidate = await pickBackupCandidate();
     if (candidate === null) return;

@@ -3,6 +3,7 @@ import { create } from 'zustand';
 import type { Customer } from '../domain/customer';
 import { isCustomerInputComplete } from '../domain/customer';
 import { newId } from '../lib/id';
+import { guardWrites } from './writeGate';
 
 /** "Yeni Müşteri" kutusunun ham girdisi — üç alan da düz metin (contract §7a-3). */
 interface NewCustomerInput {
@@ -52,7 +53,9 @@ interface CustomerStore {
   removeCustomerRecord: (id: string) => boolean;
 }
 
-export const useCustomerStore = create<CustomerStore>((set, get) => ({
+export const useCustomerStore = create<CustomerStore>((set, get) =>
+  guardWrites<CustomerStore>(
+    {
   customers: [],
 
   addCustomer: (input) => {
@@ -122,4 +125,10 @@ export const useCustomerStore = create<CustomerStore>((set, get) => ({
     set((state) => ({ customers: state.customers.filter((customer) => customer.id !== id) }));
     return true;
   },
-}));
+},
+    {
+      allow: ['hydrateCustomers'],
+      fallbacks: { addCustomer: null, updateCustomer: false, archiveCustomerRecord: false, unarchiveCustomerRecord: false, removeCustomerRecord: false },
+    },
+  ),
+);

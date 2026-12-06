@@ -38,12 +38,12 @@ describe('estimateServerNow', () => {
 });
 
 describe('daysLeft / evaluateAccess — İstanbul günü', () => {
-  it('bitiş günü 23:59 (+03) açık/uyarı, ertesi gün 00:00 (+03) kilit', () => {
+  it('bitiş günü 23:59 (+03) uyarı, ertesi gün 00:00 (+03) tolerans (grace)', () => {
     const s = status();
     expect(daysLeft('2026-12-10', at('2026-12-10T23:59:00+03:00'))).toBe(0);
     expect(evaluateAccess(s, at('2026-12-10T23:59:00+03:00'))).toEqual({ kind: 'warning', daysLeft: 0 });
     expect(daysLeft('2026-12-10', at('2026-12-11T00:00:00+03:00'))).toBe(-1);
-    expect(evaluateAccess(s, at('2026-12-11T00:00:00+03:00'))).toEqual({ kind: 'locked', reason: 'subscription' });
+    expect(evaluateAccess(s, at('2026-12-11T00:00:00+03:00'))).toEqual({ kind: 'grace', readOnlyFrom: '2026-12-18' });
   });
 
   it('UTC gününün değişmediği ama İstanbul gününün değiştiği saat (21:00Z) doğru', () => {
@@ -62,8 +62,24 @@ describe('daysLeft / evaluateAccess — İstanbul günü', () => {
     expect(evaluateAccess(s, at('2026-12-09T12:00:00+03:00'))).toEqual({ kind: 'open' });
   });
 
-  it('staff için süre dolunca yine kilit', () => {
-    expect(evaluateAccess(status({ role: 'staff' }), at('2026-12-11T12:00:00+03:00'))).toEqual({ kind: 'locked', reason: 'subscription' });
+  it('tolerans sınırları: left 0 uyarı, -1 ve -7 grace, -8 salt okunur', () => {
+    const s = status({ subscriptionEndsOn: '2026-12-10' });
+    expect(evaluateAccess(s, at('2026-12-10T12:00:00+03:00'))).toEqual({ kind: 'warning', daysLeft: 0 });
+    expect(evaluateAccess(s, at('2026-12-11T12:00:00+03:00'))).toEqual({ kind: 'grace', readOnlyFrom: '2026-12-18' });
+    expect(evaluateAccess(s, at('2026-12-17T12:00:00+03:00'))).toEqual({ kind: 'grace', readOnlyFrom: '2026-12-18' });
+    expect(evaluateAccess(s, at('2026-12-18T00:00:00+03:00'))).toEqual({ kind: 'readOnly' });
+    expect(evaluateAccess(s, at('2027-03-01T12:00:00+03:00'))).toEqual({ kind: 'readOnly' });
+  });
+
+  it('readOnlyFrom ay sınırını aşar (bitiş 28 Aralık -> 5 Ocak)', () => {
+    const s = status({ subscriptionEndsOn: '2026-12-28' });
+    expect(evaluateAccess(s, at('2026-12-29T12:00:00+03:00'))).toEqual({ kind: 'grace', readOnlyFrom: '2027-01-05' });
+  });
+
+  it('staff için de tolerans ve salt okunur durumu aynı (şerit farkı arayüzde, role göre)', () => {
+    const s = status({ role: 'staff', subscriptionEndsOn: '2026-12-10' });
+    expect(evaluateAccess(s, at('2026-12-11T12:00:00+03:00'))).toEqual({ kind: 'grace', readOnlyFrom: '2026-12-18' });
+    expect(evaluateAccess(s, at('2026-12-19T12:00:00+03:00'))).toEqual({ kind: 'readOnly' });
   });
 
   it('active=false her zaman kilit (tarih ileride olsa bile)', () => {

@@ -16,6 +16,7 @@ import {
   writeBoundCompanyId,
   writeCachedStatus,
 } from './authCache';
+import { setReadOnlyMode } from './writeGate';
 
 /**
  * Auth store (Kimlik K2, contract §5.2). Ekranlar Supabase'i değil yalnız bunu
@@ -224,3 +225,9 @@ export const useAuthStore = create<AuthStore>((set, get) => {
     },
   };
 });
+
+/**
+ * Salt okunur kapı bayrağı erişim durumundan türer (Tablet W5b, contract §2): tek kaynak `access`, ikinci bir yazım
+ * yolu yok. Durum yenilenince (açılış, öne geliş, senkron) bayrak kendiliğinden döner, yeniden giriş gerekmez.
+ */
+useAuthStore.subscribe((state) => setReadOnlyMode(state.access?.kind === 'readOnly'));

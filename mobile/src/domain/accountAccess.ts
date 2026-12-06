@@ -20,11 +20,17 @@ export interface AccountStatus {
 export type AccessResult =
   | { kind: 'open' }
   | { kind: 'warning'; daysLeft: number } // yalnız owner, 0..6
-  | { kind: 'locked'; reason: 'subscription' | 'inactive' };
+  /** Bitiş geçti, 7 gün tolerans: tam kullanım. `readOnlyFrom` 'YYYY-MM-DD' = bitiş + 8 gün. Şerit yalnız owner'a. */
+  | { kind: 'grace'; readOnlyFrom: string }
+  /** Tolerans da bitti: veri okunur, yazma store'da reddedilir. Şerit herkese. */
+  | { kind: 'readOnly' }
+  | { kind: 'locked'; reason: 'inactive' };
 
 const DAY_MS = 86_400_000;
 /** Uyarı şeridi eşiği: kalan gün 0..6 (son 7 gün). */
 const WARNING_DAYS = 6;
+/** Bitişten sonra yazmanın sürdüğü gün sayısı (sunucu `company_writable()` ile aynı: bitiş + 7 gün). */
+const GRACE_DAYS = 7;
 /**
  * Abonelik günü İstanbul takvimine göre. Türkiye 2016'dan beri sabit UTC+3
  * (yaz saati yok); `Intl` saat dilimi veritabanına Hermes'te güvenilmez, bu
@@ -63,10 +69,16 @@ export function daysLeft(subscriptionEndsOn: string, estimatedServerNow: number)
   return Math.round((dateKeyToDayStart(subscriptionEndsOn) - istanbulDayStart(estimatedServerNow)) / DAY_MS);
 }
 
+/** 'YYYY-MM-DD' + gün → 'YYYY-MM-DD' (UTC ekseninde, yaz saati yok). */
+function addDays(dateKey: string, days: number): string {
+  return new Date(dateKeyToDayStart(dateKey) + days * DAY_MS).toISOString().slice(0, 10);
+}
+
 export function evaluateAccess(status: AccountStatus, estimatedServerNow: number): AccessResult {
   if (!status.active) return { kind: 'locked', reason: 'inactive' };
   const left = daysLeft(status.subscriptionEndsOn, estimatedServerNow);
-  if (left < 0) return { kind: 'locked', reason: 'subscription' };
+  if (left < -GRACE_DAYS) return { kind: 'readOnly' };
+  if (left < 0) return { kind: 'grace', readOnlyFrom: addDays(status.subscriptionEndsOn, GRACE_DAYS + 1) };
   if (status.role === 'owner' && left <= WARNING_DAYS) return { kind: 'warning', daysLeft: left };
   return { kind: 'open' };
 }
