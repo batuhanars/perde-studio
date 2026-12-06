@@ -68,6 +68,7 @@ const selectState = computed<SelectState>(() => {
         :plan="plan"
         :current="plan.code === 'trial' ? trialActive : usage?.planCode === plan.code"
         :trial="plan.code === 'trial' ? trialInfo : undefined"
+        :trial-expired="plan.code === 'trial' && usage !== null && usage.status !== 'active'"
         :keep-trial-note="trialActive && plan.code !== 'trial'"
         :select-state="selectState"
       />

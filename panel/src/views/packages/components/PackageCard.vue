@@ -14,12 +14,14 @@ const props = defineProps<{
   selectState: SelectState
   /** Yalnız deneme kartı: deneme sürüyorsa kalan gün ve bitiş, bittiyse `null`. */
   trial?: { days: number; endsOn: string } | null
+  /** Yalnız deneme kartı: hesap tolerans ya da salt okunur durumda (kart soluk, "doldu"). */
+  trialExpired?: boolean
   /** Ücretli kartlarda: deneme sürerken "kalan süre korunur" notu. */
   keepTrialNote?: boolean
 }>()
 
 const isTrialCard = computed(() => props.plan.code === 'trial')
-const trialOver = computed(() => isTrialCard.value && !props.trial)
+const trialOver = computed(() => isTrialCard.value && props.trialExpired === true)
 
 const { t } = useI18n()
 
