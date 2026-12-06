@@ -665,6 +665,22 @@ begin
 end;
 $$;
 
+-- Ayarlar ekranı pasif paketleri de görmeli (plans RLS yalnız aktifleri verir).
+create function public.admin_plans()
+returns setof public.plans
+language plpgsql
+stable
+security definer
+set search_path = ''
+as $$
+begin
+  if not app.is_system_admin() then
+    raise exception 'forbidden' using errcode = 'PY403';
+  end if;
+  return query select * from public.plans p order by p.sort;
+end;
+$$;
+
 create function public.admin_update_billing(p_account_holder text, p_bank_name text, p_iban text)
 returns void
 language plpgsql
@@ -869,6 +885,7 @@ revoke execute on function
   public.admin_companies(text),
   public.admin_company(uuid),
   public.admin_grant_trial(uuid, int, text),
+  public.admin_plans(),
   public.admin_update_billing(text, text, text),
   public.admin_update_plan(text, text, text, text[], numeric, int, int, boolean)
 from public, anon, authenticated;
@@ -884,6 +901,7 @@ grant execute on function
   public.admin_companies(text),
   public.admin_company(uuid),
   public.admin_grant_trial(uuid, int, text),
+  public.admin_plans(),
   public.admin_update_billing(text, text, text),
   public.admin_update_plan(text, text, text, text[], numeric, int, int, boolean)
 to authenticated;

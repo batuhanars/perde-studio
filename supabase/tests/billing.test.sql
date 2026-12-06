@@ -4,7 +4,7 @@ begin;
 
 create extension if not exists pgtap with schema extensions;
 
-select plan(125);
+select plan(128);
 
 -- ---------------------------------------------------------------------------
 -- Kurulum (postgres rolüyle)
@@ -78,6 +78,7 @@ select throws_ok($$select public.admin_company('c0000000-0000-0000-0000-00000000
 select throws_ok($$select public.admin_grant_trial('c0000000-0000-0000-0000-000000000001', 5, null)$$, 'PY403', 'forbidden', '1g: admin_grant_trial reddedilir');
 select throws_ok($$select public.admin_update_billing('A', 'B', 'TR330006100519786457841326')$$, 'PY403', 'forbidden', '1h: admin_update_billing reddedilir');
 select throws_ok($$select public.admin_update_plan('monthly', 'Aylık', null, '{}', 1, 30, null, true)$$, 'PY403', 'forbidden', '1i: admin_update_plan reddedilir');
+select throws_ok($$select * from public.admin_plans()$$, 'PY403', 'forbidden', '1j: admin_plans reddedilir');
 
 -- ---------------------------------------------------------------------------
 -- 2. billing_info + IBAN boşken bildirim reddi + çalışan reddi
@@ -107,6 +108,8 @@ select lives_ok($$select public.admin_update_plan('monthly', 'Aylık', 'Her ay',
 select is((select features from public.plans where code = 'monthly'), array['Bir', 'İki'], '3k: özellik satırları kırpıldı, boşlar atıldı');
 select is((select price_try from public.plans where code = 'monthly'), 1500::numeric, '3l: fiyat değişti');
 select lives_ok($$select public.admin_update_plan('free', 'Ücretsiz', null, array['5 siparişe kadar'], 0, null, 5, true)$$, '3m: ücretsiz sınır 5');
+select throws_ok($$select public.admin_update_plan('free', 'Ücretsiz', null, '{}', 0, null, 5, false)$$, 'PY422', 'invalid_input', '3n: ücretsiz paket kapatılamaz');
+select is((select count(*) from public.admin_plans()), 3::bigint, '3o: admin_plans üç paketi verir');
 
 -- ---------------------------------------------------------------------------
 -- 4. account_usage: ücretsiz (firma 2, süresi geçmiş), paid (pilot, firma 9)
