@@ -99,24 +99,53 @@ ${rows}
   return { subject: `Yeni ödeme bildirimi (${notices.length})`, html, text }
 }
 
+/** YYYY-MM-DD + gun (UTC takvim aritmetigi, saat dilimi kaymasi yok). */
+export function addDays(iso, days) {
+  const [y, m, d] = String(iso).slice(0, 10).split('-').map(Number)
+  return new Date(Date.UTC(y, m - 1, d + days)).toISOString().slice(0, 10)
+}
+
+function reminderEmail({ subject, title, plainBody, htmlBody, url }) {
+  return {
+    subject,
+    html: layout(title, paragraph(htmlBody), 'Paketleri Gör', url),
+    text: `${plainBody}
+
+Paketleri Gör: ${url}`,
+  }
+}
+
 export function buildReminderEmail(reminder) {
   const date = formatDate(reminder.ref_date)
   const url = `${PANEL_URL}/packages`
-  const name = escapeHtml(reminder.company_name)
+  const company = reminder.company_name
+  const trial = reminder.is_trial === true
+
   if (reminder.kind === 'expiry_7d') {
-    const body = `${name} için Perde Studio aboneliğiniz ${date} tarihinde bitiyor. Kesintisiz kullanım için süreyi panelden uzatabilirsiniz. Süre biterse hesabınız ücretsiz pakete geçer; verileriniz silinmez.`
-    return {
-      subject: `Perde Studio aboneliğiniz ${date} tarihinde bitiyor`,
-      html: layout('Aboneliğiniz yakında bitiyor', paragraph(body), 'Paketleri Gör', url),
-      text: `${reminder.company_name} için Perde Studio aboneliğiniz ${date} tarihinde bitiyor. Kesintisiz kullanım için süreyi panelden uzatabilirsiniz. Süre biterse hesabınız ücretsiz pakete geçer; verileriniz silinmez.\n\nPaketleri Gör: ${url}`,
-    }
+    const plain = trial
+      ? `${company} için Perde Studio deneme süreniz ${date} tarihinde bitiyor. Kesintisiz kullanım için panelden paket seçebilirsiniz; şimdi alırsanız kalan deneme günleriniz korunur.`
+      : `${company} için Perde Studio aboneliğiniz ${date} tarihinde bitiyor. Kesintisiz kullanım için süreyi panelden uzatabilirsiniz. Süre biterse 7 gün sonra hesabınız salt okunur olur; verileriniz silinmez.`
+    return reminderEmail({
+      subject: trial
+        ? `Perde Studio deneme süreniz ${date} tarihinde bitiyor`
+        : `Perde Studio aboneliğiniz ${date} tarihinde bitiyor`,
+      title: trial ? 'Deneme süreniz yakında bitiyor' : 'Aboneliğiniz yakında bitiyor',
+      plainBody: plain,
+      htmlBody: escapeHtml(plain),
+      url,
+    })
   }
-  const body = `${name} için Perde Studio aboneliğiniz ${date} tarihinde sona erdi ve hesabınız ücretsiz pakete geçti. Verileriniz duruyor; yeni sipariş açmak ücretsiz paketin sınırına bağlı. Paket seçerek tam kullanıma dönebilirsiniz.`
-  return {
-    subject: 'Perde Studio aboneliğiniz sona erdi',
-    html: layout('Aboneliğiniz sona erdi', paragraph(body), 'Paketleri Gör', url),
-    text: `${reminder.company_name} için Perde Studio aboneliğiniz ${date} tarihinde sona erdi ve hesabınız ücretsiz pakete geçti. Verileriniz duruyor; yeni sipariş açmak ücretsiz paketin sınırına bağlı. Paket seçerek tam kullanıma dönebilirsiniz.\n\nPaketleri Gör: ${url}`,
-  }
+
+  const readOnlyFrom = formatDate(addDays(reminder.ref_date, 8))
+  const noun = trial ? 'deneme süreniz' : 'aboneliğiniz'
+  const plain = `${company} için Perde Studio ${noun} ${date} tarihinde sona erdi. ${readOnlyFrom} tarihine kadar uygulamayı kullanmaya devam edebilirsiniz; sonra hesabınız salt okunur olur. Verileriniz silinmez, paket seçtiğinizde kaldığınız yerden devam edersiniz.`
+  return reminderEmail({
+    subject: `Perde Studio ${noun} sona erdi`,
+    title: trial ? 'Deneme süreniz sona erdi' : 'Aboneliğiniz sona erdi',
+    plainBody: plain,
+    htmlBody: escapeHtml(plain),
+    url,
+  })
 }
 
 // ── Veritabani (psql) ────────────────────────────────────────────────────────
