@@ -1,0 +1,39 @@
+name: notify
+
+# Saatte bir: yoneticiye odeme bildirimi ozeti + abonelik hatirlatmalari.
+# Contract: contracts/PANEL_W4_CONTRACT.md §4. Ayni e-posta iki kez gitmez (email_log, admin_notified_at).
+# Sirlar: SUPABASE_DB_URL (yedekle ortak), RESEND_API_KEY, ADMIN_NOTIFY_EMAIL.
+# RESEND_API_KEY yoksa kuru calisma yapar: hicbir sey gonderilmez ve isaretlenmez.
+on:
+  schedule:
+    - cron: "17 * * * *"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: notify
+  cancel-in-progress: false
+
+jobs:
+  notify:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    env:
+      SUPABASE_DB_URL: ${{ secrets.SUPABASE_DB_URL }}
+      RESEND_API_KEY: ${{ secrets.RESEND_API_KEY }}
+      ADMIN_NOTIFY_EMAIL: ${{ secrets.ADMIN_NOTIFY_EMAIL }}
+    steps:
+      - name: Kodu al
+        uses: actions/checkout@v4
+
+      - name: psql hazir mi
+        run: |
+          if ! command -v psql >/dev/null 2>&1; then
+            sudo apt-get update -qq
+            sudo apt-get install -y -qq --no-install-recommends postgresql-client
+          fi
+
+      - name: E-postalari gonder
+        run: node supabase/notify/notify.mjs
