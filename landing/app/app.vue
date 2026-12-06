@@ -18,6 +18,7 @@
           <NuxtLink to="/gizlilik/">Gizlilik Politikası</NuxtLink>
           <NuxtLink to="/kvkk/">KVKK Aydınlatma Metni</NuxtLink>
           <NuxtLink to="/kullanim-kosullari/">Kullanım Koşulları</NuxtLink>
+          <NuxtLink to="/account-deletion/">Hesap Silme</NuxtLink>
         </nav>
       </div>
     </footer>

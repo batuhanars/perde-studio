@@ -10,7 +10,7 @@ export default defineNuxtConfig({
   features: { noScripts: true }, // JS gerekmez; sayfa saf statik HTML
   nitro: {
     prerender: {
-      routes: ['/', '/gizlilik/', '/kvkk/', '/kullanim-kosullari/'],
+      routes: ['/', '/gizlilik/', '/kvkk/', '/kullanim-kosullari/', '/account-deletion/'],
       autoSubfolderIndex: true,
     },
   },
