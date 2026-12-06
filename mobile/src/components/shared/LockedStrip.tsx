@@ -7,8 +7,8 @@ import { TOUCH } from '../../theme/layout';
 interface LockedStripProps {
   /** `lockedLabel(order)`: "Sipariş tamamlandı · GG.AA.YYYY". */
   label: string;
-  /** "Düzenlemek için aç": onaylı kilit açma (`confirmUnlockOrder`). */
-  onUnlock: () => void;
+  /** "Düzenlemek için aç": onaylı kilit açma (`confirmUnlockOrder`). Verilmezse (salt okunur hesap) düğme çizilmez. */
+  onUnlock?: () => void;
 }
 
 /**
@@ -26,6 +26,7 @@ export function LockedStrip({ label, onUnlock }: LockedStripProps) {
       <AppText variant="body" className="flex-1 font-sans-semibold text-[15px] text-primary-dark">
         {label}
       </AppText>
+      {onUnlock !== undefined && (
       <Pressable
         onPress={onUnlock}
         accessibilityLabel="Düzenlemek için aç"
@@ -36,6 +37,7 @@ export function LockedStrip({ label, onUnlock }: LockedStripProps) {
           Düzenlemek için aç
         </AppText>
       </Pressable>
+      )}
     </View>
   );
 }

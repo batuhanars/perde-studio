@@ -3,6 +3,7 @@ import { Pressable, TextInput, View } from 'react-native';
 import { ReopenedNotice } from '../../../components/shared/ReopenedNotice';
 import { AppText } from '../../../components/ui/AppText';
 import { contractReopenNotice, contractStatus, type ContractRole, type OrderContract } from '../../../domain/contract';
+import { useAccountReadOnly } from '../../../store/authStore';
 import { TOUCH } from '../../../theme/layout';
 
 export type ContractExportAction = 'preview' | 'share' | 'print';
@@ -39,7 +40,9 @@ export function ContractPanel({
   busy,
   onExport,
 }: ContractPanelProps) {
+  const accountReadOnly = useAccountReadOnly(); // salt okunur hesap: ödeme şartları ve imza yazma eylemi (W5b)
   const status = contractStatus(contract);
+  const termsLocked = paymentTermsLocked || accountReadOnly;
   const complete = status.kind === 'complete';
   const reopenNotice = contractReopenNotice(contract);
   const customerSigned = contract?.customerSignature != null;
@@ -56,12 +59,12 @@ export function ContractPanel({
           value={paymentTerms}
           onChangeText={onPaymentTermsChange}
           onBlur={onPaymentTermsBlur}
-          editable={!paymentTermsLocked}
+          editable={!termsLocked}
           multiline
           autoCapitalize="sentences"
-          placeholder={paymentTermsLocked ? undefined : 'Örn. Kapora peşin, kalan teslimde'}
+          placeholder={termsLocked ? undefined : 'Örn. Kapora peşin, kalan teslimde'}
           accessibilityLabel="Ödeme Şartları"
-          className={`rounded-xl border-[1.5px] px-3.5 font-sans text-[15px] text-text ${paymentTermsLocked ? 'border-line-softer bg-surface-alt' : 'border-line-strong bg-white'}`}
+          className={`rounded-xl border-[1.5px] px-3.5 font-sans text-[15px] text-text ${termsLocked ? 'border-line-softer bg-surface-alt' : 'border-line-strong bg-white'}`}
           style={{ minHeight: TOUCH.fieldHeight * 1.8, paddingTop: 12, textAlignVertical: 'top' }}
         />
       </View>
@@ -80,6 +83,7 @@ export function ContractPanel({
       </View>
       {reopenNotice !== null && <ReopenedNotice text={reopenNotice} />}
 
+      {!accountReadOnly && (
       <Pressable
         onPress={() => onSign('customer')}
         accessibilityLabel={customerSigned ? 'Müşteri İmzasını Yenile' : 'Müşteri İmzası Al'}
@@ -90,7 +94,9 @@ export function ContractPanel({
           {customerSigned ? 'Müşteri İmzasını Yenile' : 'Müşteri İmzası Al'}
         </AppText>
       </Pressable>
+      )}
 
+      {!accountReadOnly && (
       <Pressable
         onPress={() => onSign('seller')}
         accessibilityLabel={sellerSigned ? 'Satıcı İmzasını Yenile' : 'Satıcı İmzası Al'}
@@ -101,6 +107,7 @@ export function ContractPanel({
           {sellerSigned ? 'Satıcı İmzasını Yenile' : 'Satıcı İmzası Al'}
         </AppText>
       </Pressable>
+      )}
 
       {complete && (
         <View className="mt-2 flex-row flex-wrap gap-2.5">

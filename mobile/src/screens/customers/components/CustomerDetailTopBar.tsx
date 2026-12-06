@@ -3,6 +3,7 @@ import { Pressable, View } from 'react-native';
 import { BackButton } from '../../../components/shared/BackButton';
 import { AppText } from '../../../components/ui/AppText';
 import { MaterialIcons } from '../../../components/ui/Icon';
+import { useAccountReadOnly } from '../../../store/authStore';
 import { TOUCH } from '../../../theme/layout';
 
 /** Şerit yüksekliği (contract §7b: aynı üst şerit ölçüsü, `CustomersTopBar` ile birebir). */
@@ -30,6 +31,7 @@ interface CustomerDetailTopBarProps {
  * bileşen.
  */
 export function CustomerDetailTopBar({ customerName, onBack, onAddOrder }: CustomerDetailTopBarProps) {
+  const readOnly = useAccountReadOnly(); // salt okunur hesap: "Yeni Sipariş" yok (W5b)
   return (
     <View
       className="flex-row items-center gap-4 border-b border-line bg-white px-6"
@@ -46,7 +48,7 @@ export function CustomerDetailTopBar({ customerName, onBack, onAddOrder }: Custo
         {customerName}
       </AppText>
 
-      {onAddOrder && (
+      {onAddOrder && !readOnly && (
         <Pressable
           onPress={onAddOrder}
           accessibilityLabel="Yeni Sipariş"

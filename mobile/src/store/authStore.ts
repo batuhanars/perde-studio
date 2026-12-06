@@ -83,6 +83,11 @@ function fetchStatusWithTimeout(): Promise<AccountStatus | null> {
   });
 }
 
+/** Hesap salt okunur modda mı (Tablet W5b). Ekranlar yazma düğmelerini gizlemek/pasifleştirmek için bakar; asıl kapı store'dadır. */
+export function useAccountReadOnly(): boolean {
+  return useAuthStore((state) => state.access?.kind === 'readOnly');
+}
+
 let unsubscribeSignedOut: (() => void) | null = null;
 let inFlight: Promise<void> | null = null;
 

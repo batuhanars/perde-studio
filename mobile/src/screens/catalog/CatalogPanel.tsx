@@ -18,6 +18,7 @@ import {
   type CatalogCategory,
   type Fabric,
 } from '../../domain/catalog';
+import { useAccountReadOnly } from '../../store/authStore';
 import { useCatalogStore } from '../../store/catalogStore';
 import { TOUCH } from '../../theme/layout';
 import { CatalogTabs } from './CatalogTabs';
@@ -44,6 +45,7 @@ interface CatalogPanelProps {
  */
 export function CatalogPanel({ initialCategory = 'fabric', onSummaryChange }: CatalogPanelProps) {
   const allFabrics = useCatalogStore((state) => state.fabrics);
+  const readOnly = useAccountReadOnly(); // salt okunur hesap: kataloğa bakılır, "+ Yeni" ve düzenleme yok (W5b)
   const [category, setTab] = useState<CatalogCategory>(initialCategory);
   const [query, setQuery] = useState('');
   const [selectedBrand, setSelectedBrand] = useState<string | null>(null);
@@ -88,6 +90,7 @@ export function CatalogPanel({ initialCategory = 'fabric', onSummaryChange }: Ca
             className="flex-1 font-sans text-[16.5px] text-text"
           />
         </View>
+        {!readOnly && (
         <Pressable
           onPress={() => setForm({ kind: 'new' })}
           accessibilityLabel={info.newLabel}
@@ -105,6 +108,7 @@ export function CatalogPanel({ initialCategory = 'fabric', onSummaryChange }: Ca
             + {info.newLabel}
           </AppText>
         </Pressable>
+        )}
       </View>
 
       {brands.length > 0 && (

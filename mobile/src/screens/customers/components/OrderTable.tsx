@@ -7,6 +7,7 @@ import { RowChevron, RowChevronSpacer } from '../../../components/shared/RowChev
 import { ROW_PRESSED_CLASS } from '../../../components/shared/rowChevronStyle';
 import { AppText } from '../../../components/ui/AppText';
 import { MaterialIcons } from '../../../components/ui/Icon';
+import { useAccountReadOnly } from '../../../store/authStore';
 import { formatOrderDate, formatOrderNumber, orderSummary } from '../../../domain/order';
 import type { Order } from '../../../domain/order';
 import { OrderStatusBadge } from './OrderStatusBadge';
@@ -41,6 +42,8 @@ interface OrderMoreButtonProps {
  */
 function OrderMoreButton({ orderLabel, onOpen }: OrderMoreButtonProps) {
   const ref = useRef<View>(null);
+  const readOnly = useAccountReadOnly(); // arşivle/sil yazma eylemi (W5b): yer korunur, düğme çizilmez
+  if (readOnly) return <View style={{ width: ORDER_MORE_COLUMN_WIDTH, height: ORDER_MORE_COLUMN_WIDTH }} />;
   return (
     <Pressable
       ref={ref}

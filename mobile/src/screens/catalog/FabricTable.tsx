@@ -11,6 +11,7 @@ import { formatOrderDate } from '../../domain/order';
 import { formatMoney } from '../../domain/pricing';
 import type { FabricUnit } from '../../domain/types';
 import { TOUCH } from '../../theme/layout';
+import { useAccountReadOnly } from '../../store/authStore';
 
 /**
  * Sütun ağırlıkları (flex). Tasarımın grid'i `150 1fr 170 110 160 150`
@@ -50,10 +51,12 @@ interface FabricRowProps {
 /** Tek kumaş satırı; sonda ⋮ sütunu (başlıkta aynı genişlikte boş yer tutucu). */
 function FabricRow({ fabric, onPress, onOpenMenu }: FabricRowProps) {
   const moreRef = useRef<View>(null);
+  const readOnly = useAccountReadOnly(); // salt okunur hesap: satır düzenleme açmaz, ⋮ yok (W5b)
   const badge = UNIT_BADGE[fabric.unit];
   return (
     <Pressable
       onPress={onPress}
+      disabled={readOnly}
       accessibilityLabel={`${fabric.brand} ${fabric.model}`}
       className={`flex-row items-center gap-3 border-b border-line-softer px-[18px] ${ROW_PRESSED_CLASS}`}
       style={{ minHeight: 64 }}
@@ -80,7 +83,10 @@ function FabricRow({ fabric, onPress, onOpenMenu }: FabricRowProps) {
       <AppText variant="measurement" className="text-right font-num-medium text-[18px] text-text-label" style={{ flex: COLUMNS.updated }} numberOfLines={1}>
         {fabric.priceUpdatedAt === null ? '—' : formatOrderDate(fabric.priceUpdatedAt)}
       </AppText>
-      <RowChevron />
+      {readOnly ? <RowChevronSpacer /> : <RowChevron />}
+      {readOnly ? (
+        <View style={{ width: TOUCH.rowMin, height: TOUCH.rowMin }} />
+      ) : (
       <Pressable
         ref={moreRef}
         onPress={() => moreRef.current?.measureInWindow((x, y, width, height) => onOpenMenu({ x, y, width, height }))}
@@ -90,6 +96,7 @@ function FabricRow({ fabric, onPress, onOpenMenu }: FabricRowProps) {
       >
         <MaterialIcons name="more-vert" size={20} className="text-text-muted" />
       </Pressable>
+      )}
     </Pressable>
   );
 }

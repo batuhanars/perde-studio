@@ -4,6 +4,7 @@ import { Image, Pressable, View } from 'react-native';
 import { AppText } from '../../components/ui/AppText';
 import { isLogoDataUri, shopInitials } from '../../domain/catalog';
 import { partyTaxLine } from '../../domain/contract';
+import { useAccountReadOnly } from '../../store/authStore';
 import { useCatalogStore } from '../../store/catalogStore';
 import { logoInnerSize, TOUCH } from '../../theme/layout';
 import { AVATAR_SIZE } from '../customers/components/customerInfoLayout';
@@ -25,6 +26,7 @@ export function ShopInfoCard({ children }: { children?: ReactNode }) {
   const taxOffice = useCatalogStore((state) => state.settings.shopTaxOffice);
   const taxNumber = useCatalogStore((state) => state.settings.shopTaxNumber);
   const [formOpen, setFormOpen] = useState(false);
+  const readOnly = useAccountReadOnly(); // salt okunur hesap: firma bilgisi okunur, Düzenle yok (W5b)
 
   return (
     <View className="rounded-[14px] border border-line-softer bg-white px-5 py-[18px]">
@@ -67,6 +69,7 @@ export function ShopInfoCard({ children }: { children?: ReactNode }) {
           </AppText>
         </View>
 
+        {!readOnly && (
         <Pressable
           onPress={() => setFormOpen(true)}
           accessibilityLabel="Firma bilgilerini düzenle"
@@ -77,6 +80,7 @@ export function ShopInfoCard({ children }: { children?: ReactNode }) {
             Düzenle
           </AppText>
         </Pressable>
+        )}
       </View>
 
       {children !== undefined && (

@@ -8,6 +8,7 @@ import { AppText } from '../../components/ui/AppText';
 import { isOrderLocked, type Order, type OrderPayment } from '../../domain/order';
 import { formatDiscount, orderMoney, orderMoneyRows, type MoneySign } from '../../domain/orderSummary';
 import { formatMoney } from '../../domain/pricing';
+import { useAccountReadOnly } from '../../store/authStore';
 import { useMeasurementStore } from '../../store/measurementStore';
 import { TOUCH } from '../../theme/layout';
 import { DepositFormBox } from './DepositFormBox';
@@ -129,6 +130,7 @@ function AddPaymentButton({ onPress }: { onPress: () => void }) {
  * Kapora açık kalır (sahibi kararı).
  */
 export function MoneyCard({ order }: { order: Order }) {
+  const accountReadOnly = useAccountReadOnly();
   const locked = isOrderLocked(order);
   const setOrderDiscountDivisor = useMeasurementStore((state) => state.setOrderDiscountDivisor);
   const money = orderMoney(order);
@@ -163,7 +165,7 @@ export function MoneyCard({ order }: { order: Order }) {
         if (row.key === 'discount') {
           return (
             <SignedRow key={row.key} sign={row.sign}>
-              {locked ? (
+              {locked || accountReadOnly ? (
                 <ReadRow label={row.label} value={row.value} tone="plain" />
               ) : (
                 <EditRow label={row.label} value={row.value} onPress={openDiscountKeypad} rowRef={discountRef} />
@@ -174,7 +176,11 @@ export function MoneyCard({ order }: { order: Order }) {
         if (row.key === 'deposit') {
           return (
             <SignedRow key={row.key} sign={row.sign}>
-              <EditRow label={row.label} value={row.value} onPress={() => setEditingDeposit(true)} />
+              {accountReadOnly ? (
+                <ReadRow label={row.label} value={row.value} tone="plain" />
+              ) : (
+                <EditRow label={row.label} value={row.value} onPress={() => setEditingDeposit(true)} />
+              )}
             </SignedRow>
           );
         }
@@ -182,25 +188,31 @@ export function MoneyCard({ order }: { order: Order }) {
           const payment = order.payments.find((candidate) => candidate.id === row.paymentId);
           return (
             <SignedRow key={row.paymentId} sign={row.sign}>
-              <EditRow
-                label={row.label}
-                value={row.value}
-                onPress={() => {
-                  if (payment !== undefined) setEditingPayment(payment);
-                }}
-              />
+              {accountReadOnly ? (
+                <ReadRow label={row.label} value={row.value} tone="plain" />
+              ) : (
+                <EditRow
+                  label={row.label}
+                  value={row.value}
+                  onPress={() => {
+                    if (payment !== undefined) setEditingPayment(payment);
+                  }}
+                />
+              )}
             </SignedRow>
           );
         }
         if (row.key === 'remaining') {
           return (
             <Fragment key={row.key}>
-              <View className="flex-row gap-1.5">
-                <View className="w-5" />
-                <View className="min-w-0 flex-1">
-                  <AddPaymentButton onPress={() => setAddingPayment(true)} />
+              {!accountReadOnly && (
+                <View className="flex-row gap-1.5">
+                  <View className="w-5" />
+                  <View className="min-w-0 flex-1">
+                    <AddPaymentButton onPress={() => setAddingPayment(true)} />
+                  </View>
                 </View>
-              </View>
+              )}
               <SignedRow sign={row.sign}>
                 <View className="flex-row items-center justify-between gap-2 rounded-xl bg-primary px-4 py-3.5" accessibilityLabel="Kalan">
                   <AppText variant="label" className="font-sans-bold text-[13px] tracking-[0.1em] text-white">
@@ -228,7 +240,7 @@ export function MoneyCard({ order }: { order: Order }) {
         </View>
       )}
 
-      {locked ? (
+      {accountReadOnly ? null : locked ? (
         <Pressable
           onPress={() => confirmUnlockOrder(order.id)}
           accessibilityLabel="Siparişi Düzenlemeye Aç"
@@ -251,7 +263,7 @@ export function MoneyCard({ order }: { order: Order }) {
           </AppText>
         </Pressable>
       )}
-      {!locked && (
+      {!locked && !accountReadOnly && (
         <AppText variant="subtitle" className="text-center text-[13px] text-text-label">
           Belge için siparişi kilitleyin.
         </AppText>

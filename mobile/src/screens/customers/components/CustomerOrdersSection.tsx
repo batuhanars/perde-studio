@@ -2,6 +2,7 @@ import { Pressable, View } from 'react-native';
 
 import { AppText } from '../../../components/ui/AppText';
 import { MaterialIcons } from '../../../components/ui/Icon';
+import { useAccountReadOnly } from '../../../store/authStore';
 import { formatOrderDate, mostRecentOrderDate } from '../../../domain/order';
 import type { Order } from '../../../domain/order';
 import { OrderTable } from './OrderTable';
@@ -38,6 +39,7 @@ interface CustomerOrdersSectionProps {
  * `MaterialIcons` `add`).
  */
 export function CustomerOrdersSection({ orders, onPressOrder, onAddOrder, onArchiveOrder, onDeleteOrder }: CustomerOrdersSectionProps) {
+  const readOnly = useAccountReadOnly();
   const lastOrderDate = mostRecentOrderDate(orders);
 
   return (
@@ -60,6 +62,7 @@ export function CustomerOrdersSection({ orders, onPressOrder, onAddOrder, onArch
             Bu müşterinin siparişi yok.
           </AppText>
 
+          {!readOnly && (
           <Pressable
             onPress={onAddOrder}
             accessibilityLabel="Yeni Sipariş"
@@ -71,6 +74,7 @@ export function CustomerOrdersSection({ orders, onPressOrder, onAddOrder, onArch
               Yeni Sipariş
             </AppText>
           </Pressable>
+          )}
         </View>
       ) : (
         <OrderTable orders={orders} onPressOrder={onPressOrder} onArchiveOrder={onArchiveOrder} onDeleteOrder={onDeleteOrder} />

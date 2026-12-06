@@ -5,6 +5,7 @@ import { ActionMenu } from '../../../components/shared/ActionMenu';
 import type { Rect } from '../../../components/shared/keypadPosition';
 import { AppText } from '../../../components/ui/AppText';
 import { MaterialIcons } from '../../../components/ui/Icon';
+import { useAccountReadOnly } from '../../../store/authStore';
 import type { Customer } from '../../../domain/customer';
 import { initialsFromName } from '../../../domain/customer';
 import { CustomerActionButtons } from './CustomerActionButtons';
@@ -57,6 +58,7 @@ interface CustomerInfoCardProps {
  * dev kararı, PM cihaz doğrulamasında bu konuma bir düzeltme istemedi.
  */
 export function CustomerInfoCard({ customer, onEdit, onArchive, onDelete }: CustomerInfoCardProps) {
+  const readOnly = useAccountReadOnly(); // ⋮ menüsünün üçü de yazma eylemi (W5b)
   const moreButtonRef = useRef<View>(null);
   const [menuAnchor, setMenuAnchor] = useState<Rect | null>(null);
   const [rowWidth, setRowWidth] = useState(0);
@@ -131,6 +133,7 @@ export function CustomerInfoCard({ customer, onEdit, onArchive, onDelete }: Cust
               ⋮'nin solunda. Yalnız dar ekranda aşağıdaki yuvaya geçer. */}
           {!stacked && <CustomerActionButtons phone={customer.phone} address={customer.address} stacked={false} />}
 
+          {!readOnly && (
           <Pressable
             ref={moreButtonRef}
             onPress={handleMorePress}
@@ -140,6 +143,7 @@ export function CustomerInfoCard({ customer, onEdit, onArchive, onDelete }: Cust
           >
             <MaterialIcons name="more-vert" size={20} className="text-text-muted" />
           </Pressable>
+          )}
         </View>
 
         {stacked && (

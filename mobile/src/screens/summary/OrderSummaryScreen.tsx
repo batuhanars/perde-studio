@@ -11,6 +11,7 @@ import { AppText } from '../../components/ui/AppText';
 import { isOrderLocked, lockedLabel, type Order, type OrderItem } from '../../domain/order';
 import { orderSupplyCounts } from '../../domain/supplyStatus';
 import { accessoriesLabel, orderMoney, orderSummaryNotIncludedGroups, orderSummaryRows, orderWarningText, summarySubtitle } from '../../domain/orderSummary';
+import { useAccountReadOnly } from '../../store/authStore';
 import { useCatalogStore } from '../../store/catalogStore';
 import { useCustomerStore } from '../../store/customerStore';
 import { useMeasurementStore } from '../../store/measurementStore';
@@ -69,7 +70,9 @@ export function OrderSummaryScreen({ order }: { order: Order }) {
   const notIncluded = useMemo(() => orderSummaryNotIncludedGroups(order, fabrics, pleatTypes, variants), [order, fabrics, pleatTypes, variants]);
   const money = orderMoney(order);
   const supplyCounts = useMemo(() => orderSupplyCounts(order), [order]);
+  const accountReadOnly = useAccountReadOnly();
   const locked = isOrderLocked(order);
+  const frozen = locked || accountReadOnly; // kilitli sipariş ya da salt okunur hesap: aksesuar ve not düzenlenmez
   const lockedText = lockedLabel(order);
   const warning = orderWarningText(order);
   const stacked = screenWidth < SUMMARY_STACK_BELOW;
@@ -121,10 +124,10 @@ export function OrderSummaryScreen({ order }: { order: Order }) {
         onEdit={(item) => setForm({ kind: 'edit', item })}
         onOpenMenu={(item, anchor) => setMenu({ item, anchor })}
         onSupplyChange={(item, status) => setSupplyStatus(order.id, { kind: 'item', itemId: item.id }, status)}
-        locked={locked}
+        locked={frozen}
         label={accessoriesLabel(order)}
       />
-      <OrderNoteCard note={order.note} locked={locked} onChange={(text) => setOrderNote(order.id, text)} />
+      <OrderNoteCard note={order.note} locked={frozen} onChange={(text) => setOrderNote(order.id, text)} />
     </View>
   );
 
@@ -139,7 +142,7 @@ export function OrderSummaryScreen({ order }: { order: Order }) {
       />
 
       {lockedText !== null ? (
-        <LockedStrip label={lockedText} onUnlock={() => confirmUnlockOrder(order.id)} />
+        <LockedStrip label={lockedText} onUnlock={accountReadOnly ? undefined : () => confirmUnlockOrder(order.id)} />
       ) : (
         warning !== null && <WarningStrip text={warning} onSeeMissing={goBack} />
       )}

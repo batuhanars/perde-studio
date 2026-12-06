@@ -4,6 +4,7 @@ import { BackButton } from '../../components/shared/BackButton';
 import { AppText } from '../../components/ui/AppText';
 import { orderDay } from '../../domain/archiveSearch';
 import { formatOrderNumber, isOrderLocked, type Order } from '../../domain/order';
+import { useAccountReadOnly } from '../../store/authStore';
 import { DeliveryDateBox } from './DeliveryDateBox';
 
 /** Şerit yüksekliği: ölçü ekranı `TopBar`ıyla aynı (68, tasarım şeridi); tarih kutuları büyütürse uzar. */
@@ -24,6 +25,7 @@ interface SummaryTopBarProps {
  * §5b: iPad'de donanım geri tuşu yok, geri düğmesi tek çıkış.
  */
 export function SummaryTopBar({ order, subtitle, onBack, onDeliveryDateChange, onOrderDateChange }: SummaryTopBarProps) {
+  const readOnly = useAccountReadOnly();
   return (
     <View
       className="flex-row items-center gap-3 border-b border-line-strong bg-surface px-5 py-2"
@@ -46,13 +48,14 @@ export function SummaryTopBar({ order, subtitle, onBack, onDeliveryDateChange, o
           value={orderDay(order.orderDate)}
           onChange={(stored) => stored !== null && onOrderDateChange(stored)}
           clearable={false}
-          disabled={isOrderLocked(order)}
+          disabled={isOrderLocked(order) || readOnly}
           accessibilityLabel="Sipariş tarihi"
         />
         <DeliveryDateBox
           label="Teslim Tarihi"
           value={order.deliveryDate}
           onChange={onDeliveryDateChange}
+          disabled={readOnly}
           accessibilityLabel="Teslim tarihi"
           clearAccessibilityLabel="Teslim tarihini temizle"
         />

@@ -5,6 +5,7 @@ import { ActionMenu } from '../../components/shared/ActionMenu';
 import type { Rect } from '../../components/shared/keypadPosition';
 import { AppText } from '../../components/ui/AppText';
 import { MaterialIcons } from '../../components/ui/Icon';
+import { useAccountReadOnly } from '../../store/authStore';
 import { SUPPLY_STATUSES, supplyStatusLabel, type SupplyStatus } from '../../domain/supplyStatus';
 
 /**
@@ -25,6 +26,7 @@ export function SupplyStatusChip({ status, onSelect, label }: { status: SupplySt
   const ref = useRef<View>(null);
   const [anchor, setAnchor] = useState<Rect | null>(null);
   const tone = TONE[status];
+  const readOnly = useAccountReadOnly(); // salt okunur hesap: durum görünür, değişmez (W5b)
 
   return (
     <>
@@ -33,13 +35,14 @@ export function SupplyStatusChip({ status, onSelect, label }: { status: SupplySt
         onPress={() => ref.current?.measureInWindow((x, y, width, height) => setAnchor({ x, y, width, height }))}
         accessibilityLabel={`${label}, ürün durumu: ${supplyStatusLabel(status)}`}
         hitSlop={8}
+        disabled={readOnly}
         className={`mt-1 flex-row items-center self-start rounded-md border py-1 pl-2.5 pr-1 ${tone.box}`}
       >
         <AppText variant="body" className={`shrink font-sans-bold text-[12px] ${tone.text}`} numberOfLines={1}>
           {supplyStatusLabel(status)}
         </AppText>
         {/* Çip açılır menü açar: `›` değil `▾` (Teslim Revize AL1). İkon metin rengiyle. */}
-        <MaterialIcons name="arrow-drop-down" size={18} className={tone.text} />
+        {!readOnly && <MaterialIcons name="arrow-drop-down" size={18} className={tone.text} />}
       </Pressable>
       {anchor !== null && (
         <ActionMenu

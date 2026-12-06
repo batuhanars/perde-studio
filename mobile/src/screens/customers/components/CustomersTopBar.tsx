@@ -1,3 +1,4 @@
+import { useAccountReadOnly } from '../../../store/authStore';
 import { ScreenTopBar } from '../../shell/ScreenTopBar';
 
 interface CustomersTopBarProps {
@@ -11,5 +12,6 @@ interface CustomersTopBarProps {
  * **Çevrimdışı rozeti ÇİZİLMEZ** (contract: "senkron Faz 2").
  */
 export function CustomersTopBar({ onAddCustomer }: CustomersTopBarProps) {
-  return <ScreenTopBar title="Müşteriler" actionLabel="Yeni Müşteri" onAction={onAddCustomer} />;
+  const readOnly = useAccountReadOnly(); // salt okunur hesap: "Yeni Müşteri" yok (W5b)
+  return <ScreenTopBar title="Müşteriler" actionLabel="Yeni Müşteri" onAction={readOnly ? undefined : onAddCustomer} />;
 }

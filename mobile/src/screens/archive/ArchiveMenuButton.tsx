@@ -4,6 +4,7 @@ import { Pressable, View } from 'react-native';
 import { ActionMenu, type ActionMenuRow } from '../../components/shared/ActionMenu';
 import type { Rect } from '../../components/shared/keypadPosition';
 import { MaterialIcons } from '../../components/ui/Icon';
+import { useAccountReadOnly } from '../../store/authStore';
 import { ORDER_MORE_COLUMN_WIDTH } from '../customers/components/orderTableLayout';
 
 /**
@@ -31,6 +32,7 @@ interface ArchiveMenuButtonProps {
 export function ArchiveMenuButton({ label, onRestore, onDelete }: ArchiveMenuButtonProps) {
   const ref = useRef<View>(null);
   const [anchor, setAnchor] = useState<Rect | null>(null);
+  const readOnly = useAccountReadOnly();
 
   const rows: ActionMenuRow[] = [
     {
@@ -53,6 +55,9 @@ export function ArchiveMenuButton({ label, onRestore, onDelete }: ArchiveMenuBut
       },
     });
   }
+
+  // Salt okunur hesap: arşivden çıkarma ve silme yazma eylemi, menü çizilmez (yer korunur, W5b).
+  if (readOnly) return <View style={{ width: ORDER_MORE_COLUMN_WIDTH, height: ORDER_MORE_COLUMN_WIDTH }} />;
 
   return (
     <>

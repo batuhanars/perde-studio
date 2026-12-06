@@ -3,6 +3,7 @@ import { Pressable, View } from 'react-native';
 import { BrandWatermark } from '../../../components/shared/BrandWatermark';
 import { AppText } from '../../../components/ui/AppText';
 import { MaterialIcons } from '../../../components/ui/Icon';
+import { useAccountReadOnly } from '../../../store/authStore';
 
 /** Sol paneldeki "Oda Ekle" ile aynı yükseklik (G10h kalıbı, contract §7a). */
 const ADD_CUSTOMER_BUTTON_HEIGHT = 54;
@@ -23,12 +24,15 @@ interface EmptyCustomersStateProps {
  * burası yalnız arama/filtre/ızgaranın YERİNE geçen içerik alanı.
  */
 export function EmptyCustomersState({ message, onAddCustomer }: EmptyCustomersStateProps) {
+  const readOnly = useAccountReadOnly();
   return (
     <BrandWatermark>
       <AppText variant="body" className="font-sans-medium text-[15px] text-text-muted">
         {message}
       </AppText>
 
+      {!readOnly && (
+      <>
       <View style={{ height: TEXT_BUTTON_GAP }} />
 
       <Pressable
@@ -42,6 +46,8 @@ export function EmptyCustomersState({ message, onAddCustomer }: EmptyCustomersSt
           Yeni Müşteri
         </AppText>
       </Pressable>
+      </>
+      )}
     </BrandWatermark>
   );
 }

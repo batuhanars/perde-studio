@@ -2,6 +2,7 @@ import { Alert, Pressable, View } from 'react-native';
 
 import { AppText } from '../../components/ui/AppText';
 import { notInShopCount, notInShopSummary, type SupplyCounts } from '../../domain/supplyStatus';
+import { useAccountReadOnly } from '../../store/authStore';
 import { TOUCH } from '../../theme/layout';
 
 /**
@@ -11,6 +12,7 @@ import { TOUCH } from '../../theme/layout';
  */
 export function SupplyStrip({ counts, onMarkAllOrdered }: { counts: SupplyCounts; onMarkAllOrdered: () => void }) {
   const missing = notInShopCount(counts) > 0;
+  const readOnly = useAccountReadOnly();
 
   function confirm() {
     Alert.alert('Tümünü Sipariş Verildi Yap', `${counts.not_ordered} ürün "Sipariş verildi" olacak.`, [
@@ -28,7 +30,7 @@ export function SupplyStrip({ counts, onMarkAllOrdered }: { counts: SupplyCounts
       <AppText variant="body" className={`min-w-0 flex-1 font-sans-semibold text-[15px] ${missing ? 'text-eksik-dark' : 'text-primary-dark'}`}>
         {notInShopSummary(counts)}
       </AppText>
-      {counts.not_ordered > 0 && (
+      {counts.not_ordered > 0 && !readOnly && (
         <Pressable
           onPress={confirm}
           accessibilityLabel="Tümünü Sipariş Verildi Yap"

@@ -6,6 +6,7 @@ import { confirmUnlockOrder } from '../../components/shared/confirmOrderLock';
 import { LockedStrip } from '../../components/shared/LockedStrip';
 import { lockedLabel } from '../../domain/order';
 import { useMeasurementStore } from '../../store/measurementStore';
+import { useAccountReadOnly } from '../../store/authStore';
 import { isSelectedOrderLocked } from '../../store/measurement/roomTree';
 import { clampWidth, LAYOUT } from '../../theme/layout';
 import { CanvasContent } from './components/CanvasContent';
@@ -111,7 +112,10 @@ export function MeasurementScreen() {
   const addRoom = useMeasurementStore((state) => state.addRoom);
   const roomCount = useMeasurementStore((state) => state.rooms.length);
   const selectedOrderId = useMeasurementStore((state) => state.selectedOrderId);
-  const readOnly = useMeasurementStore(isSelectedOrderLocked);
+  const orderLocked = useMeasurementStore(isSelectedOrderLocked);
+  // Kilitli sipariş ya da salt okunur hesap (W5b): ikisi de aynı salt okunur görünümü açar; şerit ve kilit açma yalnız kilitte.
+  const accountReadOnly = useAccountReadOnly();
+  const readOnly = orderLocked || accountReadOnly;
   const lockedText = useMeasurementStore((state) => {
     const order = state.orders.find((candidate) => candidate.id === state.selectedOrderId);
     return order === undefined ? null : lockedLabel(order);
@@ -155,8 +159,8 @@ export function MeasurementScreen() {
           }}
         />
 
-        {readOnly && lockedText !== null && selectedOrderId !== null && (
-          <LockedStrip label={lockedText} onUnlock={() => confirmUnlockOrder(selectedOrderId)} />
+        {orderLocked && lockedText !== null && selectedOrderId !== null && (
+          <LockedStrip label={lockedText} onUnlock={accountReadOnly ? undefined : () => confirmUnlockOrder(selectedOrderId)} />
         )}
 
         {isEmpty ? (
