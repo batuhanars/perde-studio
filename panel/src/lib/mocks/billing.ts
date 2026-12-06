@@ -1,4 +1,5 @@
 import type {
+  DeletionRequest,
   AccountStatus,
   AccountUsage,
   BillingInfo,
@@ -9,6 +10,7 @@ import type {
 import { ApiError } from '@/lib/errors'
 import { buildUsage } from '@/lib/account-state'
 import { MAX_AMOUNT } from '@/lib/money'
+import { addDays, istanbulToday } from '@/lib/dates'
 import { delay } from './delay'
 import {
   ACCOUNT_COMPANIES,
@@ -27,7 +29,14 @@ const MAX_NOTE_LENGTH = 200
 
 export function readState(): MockBillingState {
   const raw = localStorage.getItem(STATE_KEY)
-  return raw ? (JSON.parse(raw) as MockBillingState) : seedBillingState()
+  if (!raw) return seedBillingState()
+  const state = JSON.parse(raw) as MockBillingState
+  // Eski kayıtlı durumda silme alanları yok.
+  return {
+    ...state,
+    deletions: state.deletions ?? [],
+    deletedCompanies: state.deletedCompanies ?? [],
+  }
 }
 
 export function writeState(state: MockBillingState): void {
@@ -154,5 +163,62 @@ export async function mockCancelPayment(id: string): Promise<void> {
   if (!notice || notice.status !== 'pending') throw new ApiError('not_pending')
   notice.status = 'cancelled'
   notice.decidedAt = new Date().toISOString()
+  writeState(state)
+}
+
+// ── Firma: hesap silme talebi ───────────────────────────────────────────────
+
+const DELETION_WAIT_DAYS = 30
+
+export async function mockDeletionCurrent(): Promise<DeletionRequest | null> {
+  await delay(200)
+  const state = readState()
+  const company = currentCompany(state)
+  const found = state.deletions.find((d) => d.companyId === company?.id && d.status === 'pending')
+  return found
+    ? {
+        id: found.id,
+        status: 'pending',
+        requestedAt: found.requestedAt,
+        deleteAfter: found.deleteAfter,
+      }
+    : null
+}
+
+function requireOwner(state: MockBillingState): MockCompany {
+  const email = sessionEmail()
+  const company = currentCompany(state)
+  if (!company || (email && STAFF_EMAILS.has(email))) throw new ApiError('forbidden')
+  return company
+}
+
+export async function mockDeletionRequest(): Promise<void> {
+  await delay(300)
+  const state = readState()
+  const company = requireOwner(state)
+  if (state.deletions.some((d) => d.companyId === company.id && d.status === 'pending')) {
+    throw new ApiError('pending_exists')
+  }
+  state.deletions.push({
+    id: newId('d'),
+    companyId: company.id,
+    companyName: company.name,
+    ownerName: company.ownerName,
+    ownerEmail: company.ownerEmail,
+    requestedAt: new Date().toISOString(),
+    deleteAfter: addDays(istanbulToday(), DELETION_WAIT_DAYS),
+    status: 'pending',
+    completedAt: null,
+  })
+  writeState(state)
+}
+
+export async function mockDeletionCancel(): Promise<void> {
+  await delay(250)
+  const state = readState()
+  const company = requireOwner(state)
+  const found = state.deletions.find((d) => d.companyId === company.id && d.status === 'pending')
+  if (!found) throw new ApiError('not_found')
+  found.status = 'cancelled'
   writeState(state)
 }

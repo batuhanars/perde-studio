@@ -8,6 +8,7 @@ const { sidebarCollapsed: desktopCollapsed } = storeToRefs(ui)
 const { t } = useI18n()
 const auth = useAuthStore()
 const pendingPayments = usePendingPaymentCount()
+const pendingDeletions = usePendingDeletionCount()
 
 // Yönetim öğeleri yalnız sistem yöneticisine; boş kalan grup gizlenir.
 const visibleGroups = computed(() =>
@@ -22,7 +23,9 @@ const visibleGroups = computed(() =>
 )
 
 function badgeCount(item: NavItem): number {
-  return item.badge === 'pendingPayments' ? pendingPayments.value : 0
+  if (item.badge === 'pendingPayments') return pendingPayments.value
+  if (item.badge === 'pendingDeletions') return pendingDeletions.value
+  return 0
 }
 
 const props = withDefaults(defineProps<{ variant?: 'desktop' | 'drawer' }>(), {

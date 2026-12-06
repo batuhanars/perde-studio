@@ -1,6 +1,7 @@
 <script setup lang="ts">
 import { useQuery } from '@tanstack/vue-query'
 import { api } from '@/lib/api'
+import { formatDate } from '@/lib/format'
 import AdminCompanyChanges from './components/AdminCompanyChanges.vue'
 import AdminCompanyCounts from './components/AdminCompanyCounts.vue'
 import AdminCompanyNotices from './components/AdminCompanyNotices.vue'
@@ -35,6 +36,17 @@ const company = useQuery({
         <h1 class="text-foreground text-2xl font-bold tracking-tight break-words">
           {{ company.data.value.name }}
         </h1>
+        <AlertMessage v-if="company.data.value.deletion" variant="warning">
+          {{
+            $t('admin.company.deletionPending', {
+              requested: formatDate(company.data.value.deletion.requestedAt),
+              date: formatDate(company.data.value.deletion.deleteAfter),
+            })
+          }}
+          <RouterLink :to="{ name: 'admin-deletions' }" class="font-medium underline">
+            {{ $t('admin.company.deletionLink') }}
+          </RouterLink>
+        </AlertMessage>
         <AdminCompanyProfile :company="company.data.value" />
         <AdminCompanyCounts :counts="company.data.value.counts" />
         <AdminTrialForm :company="company.data.value" />

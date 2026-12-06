@@ -3,11 +3,14 @@ import type {
   AccountUsage,
   AdminCompanyDetail,
   AdminCompanyRow,
+  AdminDeletedCompany,
+  AdminDeletionRequest,
   AdminPaymentNotice,
   AdminPlan,
   AuthUser,
   BillingInfo,
   BillingSettingsInput,
+  DeletionRequest,
   LoginRequest,
   PaymentNotice,
   PaymentStatus,
@@ -23,6 +26,9 @@ import * as mockAdmin from '@/lib/mocks/admin'
 import * as mockBilling from '@/lib/mocks/billing'
 import {
   parseAdminCompany,
+  parseAdminDeletion,
+  parseDeletedCompany,
+  parseDeletion,
   parseAdminCompanyRow,
   parseAdminNotice,
   parseNotice,
@@ -357,7 +363,68 @@ const realBilling = {
   },
 }
 
+const realDeletion = {
+  /** Firmanın bekleyen silme talebi (RLS: yalnız kendi firması); yoksa `null`. */
+  async current(): Promise<DeletionRequest | null> {
+    try {
+      const { data, error } = await getSupabase()
+        .from('account_deletion_requests')
+        .select('id, status, requested_at, delete_after')
+        .eq('status', 'pending')
+        .maybeSingle()
+      if (error) throw error
+      return data ? parseDeletion(data as Record<string, unknown>) : null
+    } catch (error) {
+      throw toApiError(error)
+    }
+  },
+  async request(): Promise<void> {
+    try {
+      const { error } = await getSupabase().rpc('request_account_deletion')
+      if (error) throw error
+    } catch (error) {
+      throw toApiError(error)
+    }
+  },
+  async cancel(): Promise<void> {
+    try {
+      const { error } = await getSupabase().rpc('cancel_account_deletion')
+      if (error) throw error
+    } catch (error) {
+      throw toApiError(error)
+    }
+  },
+}
+
 const realAdmin = {
+  async deletions(status: 'pending' | 'all'): Promise<AdminDeletionRequest[]> {
+    try {
+      const { data, error } = await getSupabase().rpc('admin_deletion_requests', {
+        p_status: status,
+      })
+      if (error) throw error
+      return (data as Record<string, unknown>[]).map(parseAdminDeletion)
+    } catch (error) {
+      throw toApiError(error)
+    }
+  },
+  async completeDeletion(id: string): Promise<void> {
+    try {
+      const { error } = await getSupabase().rpc('admin_complete_deletion', { p_id: id })
+      if (error) throw error
+    } catch (error) {
+      throw toApiError(error)
+    }
+  },
+  async deletedCompanies(): Promise<AdminDeletedCompany[]> {
+    try {
+      const { data, error } = await getSupabase().rpc('admin_deleted_companies')
+      if (error) throw error
+      return (data as Record<string, unknown>[]).map(parseDeletedCompany)
+    } catch (error) {
+      throw toApiError(error)
+    }
+  },
   /** Panel kolaylığı için; asıl koruma sunucuda (`admin_*` ilk satırda denetler). */
   async isSystemAdmin(): Promise<boolean> {
     try {
@@ -508,9 +575,20 @@ export const api = {
         cancelPayment: mockBilling.mockCancelPayment,
       }
     : realBilling,
+  deletion: USE_MOCKS
+    ? {
+        current: mockBilling.mockDeletionCurrent,
+        request: mockBilling.mockDeletionRequest,
+        cancel: mockBilling.mockDeletionCancel,
+      }
+    : realDeletion,
+
   admin: USE_MOCKS
     ? {
         isSystemAdmin: mockAdmin.mockIsSystemAdmin,
+        deletions: mockAdmin.mockDeletions,
+        completeDeletion: mockAdmin.mockCompleteDeletion,
+        deletedCompanies: mockAdmin.mockDeletedCompanies,
         notices: mockAdmin.mockNotices,
         approve: mockAdmin.mockApprove,
         reject: mockAdmin.mockReject,

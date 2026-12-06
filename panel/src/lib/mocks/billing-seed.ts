@@ -43,12 +43,33 @@ export interface MockChange {
   createdAt: string
 }
 
+export interface MockDeletion {
+  id: string
+  companyId: string
+  companyName: string
+  ownerName: string
+  ownerEmail: string
+  requestedAt: string
+  deleteAfter: string
+  status: 'pending' | 'cancelled' | 'completed'
+  completedAt: string | null
+}
+
+export interface MockDeletedCompany {
+  id: string
+  name: string
+  reference: string
+  deletedAt: string
+}
+
 export interface MockBillingState {
   settings: { accountHolder: string; bankName: string; iban: string }
   plans: Array<PlanInfo & { active: boolean }>
   companies: MockCompany[]
   notices: MockNotice[]
   changes: MockChange[]
+  deletions: MockDeletion[]
+  deletedCompanies: MockDeletedCompany[]
 }
 
 /** Giriş hesabı → firma. Yönetici hesabı `yonetici@…` firmasızdır. */
@@ -255,6 +276,44 @@ const CHANGES: MockChange[] = [
   },
 ]
 
+function deletion(
+  id: string,
+  companyId: string,
+  companyName: string,
+  owner: [string, string],
+  requestedDaysAgo: number,
+  extra: Partial<MockDeletion> = {},
+): MockDeletion {
+  return {
+    id,
+    companyId,
+    companyName,
+    ownerName: owner[0],
+    ownerEmail: owner[1],
+    requestedAt: iso(requestedDaysAgo),
+    deleteAfter: addDays(today, 30 - requestedDaysAgo),
+    status: 'pending',
+    completedAt: null,
+    ...extra,
+  }
+}
+
+// Bitiyor: talep sürüyor (süre dolmadı). Aksoy: 31 gün önce istedi, silinebilir.
+const DELETIONS: MockDeletion[] = [
+  deletion(
+    'd-1',
+    'mock-company-bitiyor',
+    'Bitiyor Dekor',
+    ['Can Bitiyor', 'bitiyor@perdestudio.test'],
+    4,
+  ),
+  deletion('d-2', 'mock-company-aksoy', 'Aksoy Perde', ['Selin Aksoy', 'aksoy@ornek.test'], 31),
+]
+
+const DELETED_COMPANIES: MockDeletedCompany[] = [
+  { id: 'mock-company-silinen', name: 'Eski Perde Ltd.', reference: 'PS-5120', deletedAt: iso(12) },
+]
+
 const PLANS: MockBillingState['plans'] = [
   {
     code: 'free',
@@ -314,5 +373,7 @@ export function seedBillingState(): MockBillingState {
     companies: COMPANIES,
     notices: NOTICES,
     changes: CHANGES,
+    deletions: DELETIONS,
+    deletedCompanies: DELETED_COMPANIES,
   }
 }

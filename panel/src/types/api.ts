@@ -155,6 +155,38 @@ export interface AdminSubscriptionChange {
 }
 
 /** `admin_company(id)`: profil + sayılar + geçmiş. Müşteri adı ve sipariş içeriği yoktur. */
+/** Firmanın kendi silme talebi (`account_deletion_requests`, RLS: yalnız kendi firması). */
+export interface DeletionRequest {
+  id: string
+  status: 'pending' | 'cancelled' | 'completed'
+  requestedAt: string
+  /** YYYY-MM-DD: bu günden sonra silinebilir */
+  deleteAfter: string
+}
+
+/** `admin_deletion_requests` satırı. */
+export interface AdminDeletionRequest {
+  id: string
+  companyId: string
+  companyName: string
+  ownerName: string | null
+  ownerEmail: string | null
+  requestedAt: string
+  deleteAfter: string
+  status: 'pending' | 'cancelled' | 'completed'
+  completedAt: string | null
+  /** Bekliyor ve `deleteAfter` geçti: yönetici silebilir. */
+  canDelete: boolean
+}
+
+/** `admin_deleted_companies` satırı. */
+export interface AdminDeletedCompany {
+  id: string
+  name: string
+  paymentReference: string
+  deletedAt: string
+}
+
 export interface AdminCompanyDetail {
   id: string
   name: string
@@ -169,6 +201,8 @@ export interface AdminCompanyDetail {
   counts: { customers: number; orders: number; ordersCreated: number }
   notices: PaymentNotice[]
   changes: AdminSubscriptionChange[]
+  /** Bekleyen silme talebi; yoksa `null`. */
+  deletion: { id: string; requestedAt: string; deleteAfter: string } | null
 }
 
 /** `admin_plans()` satırı: pasif paketler dahil. */

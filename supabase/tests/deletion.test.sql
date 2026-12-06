@@ -171,7 +171,7 @@ select is((select count(*) from public.orders where company_id = 'b0b0b0b0-0000-
 
 set local role authenticated;
 select set_config('request.jwt.claims', '{"sub":"eeeeeeee-0000-0000-0000-000000000001","role":"authenticated"}', true);
-select is((select count(*) from public.admin_companies('Firma A')), 0::bigint, '5m: silinen firma varsayılan listede yok');
+select is((select count(*) from public.admin_companies(null) where id = 'a0a0a0a0-0000-0000-0000-00000000000a'), 0::bigint, '5m: silinen firma varsayılan listede yok');
 select is((select name from public.admin_deleted_companies()), 'Firma A', '5n: Silinenler listesinde ad görünür');
 reset role;
 select is((select count(*) from app.due_reminders() where company_id = 'a0a0a0a0-0000-0000-0000-00000000000a'), 0::bigint, '5o: silinen firmaya e-posta yok');

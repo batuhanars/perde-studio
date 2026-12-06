@@ -1,5 +1,8 @@
 import type {
   AccountState,
+  AdminDeletedCompany,
+  AdminDeletionRequest,
+  DeletionRequest,
   AdminCompanyDetail,
   AdminCompanyRow,
   AdminPaymentNotice,
@@ -149,7 +152,52 @@ export function parseAdminCompany(r: Row): AdminCompanyDetail {
       orders: num(counts.orders),
       ordersCreated: num(counts.orders_created),
     },
+    deletion: parseDeletionSummary(r.deletion),
     notices: ((r.notices ?? []) as NoticeRow[]).map(parseNotice),
     changes: ((r.changes ?? []) as Row[]).map(parseChange),
+  }
+}
+
+function parseDeletionSummary(v: unknown): AdminCompanyDetail['deletion'] {
+  if (typeof v !== 'object' || v === null) return null
+  const r = v as Row
+  return { id: str(r.id), requestedAt: str(r.requested_at), deleteAfter: day(r.delete_after) }
+}
+
+const DELETION_STATUSES = new Set(['pending', 'cancelled', 'completed'])
+function deletionStatus(v: unknown): DeletionRequest['status'] {
+  return DELETION_STATUSES.has(String(v)) ? (v as DeletionRequest['status']) : 'pending'
+}
+
+export function parseDeletion(r: Row): DeletionRequest {
+  return {
+    id: str(r.id),
+    status: deletionStatus(r.status),
+    requestedAt: str(r.requested_at),
+    deleteAfter: day(r.delete_after),
+  }
+}
+
+export function parseAdminDeletion(r: Row): AdminDeletionRequest {
+  return {
+    id: str(r.id),
+    companyId: str(r.company_id),
+    companyName: str(r.company_name),
+    ownerName: strOrNull(r.owner_name),
+    ownerEmail: strOrNull(r.owner_email),
+    requestedAt: str(r.requested_at),
+    deleteAfter: day(r.delete_after),
+    status: deletionStatus(r.status),
+    completedAt: strOrNull(r.completed_at),
+    canDelete: r.can_delete === true,
+  }
+}
+
+export function parseDeletedCompany(r: Row): AdminDeletedCompany {
+  return {
+    id: str(r.id),
+    name: str(r.name),
+    paymentReference: str(r.payment_reference),
+    deletedAt: str(r.deleted_at),
   }
 }

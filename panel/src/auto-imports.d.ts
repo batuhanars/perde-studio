@@ -127,7 +127,9 @@ declare global {
   const unref: typeof import('vue').unref
   const unrefElement: typeof import('@vueuse/core').unrefElement
   const until: typeof import('@vueuse/core').until
+  const useAccountDeletion: typeof import('./composables/useAccountDeletion').useAccountDeletion
   const useActiveElement: typeof import('@vueuse/core').useActiveElement
+  const useAdminDeletions: typeof import('./composables/useAdminDeletions').useAdminDeletions
   const useAdminNotices: typeof import('./composables/useAdminPayments').useAdminNotices
   const useAdminPaymentDecisions: typeof import('./composables/useAdminPayments').useAdminPaymentDecisions
   const useAnimate: typeof import('@vueuse/core').useAnimate
@@ -158,6 +160,7 @@ declare global {
   const useClipboardItems: typeof import('@vueuse/core').useClipboardItems
   const useCloned: typeof import('@vueuse/core').useCloned
   const useColorMode: typeof import('@vueuse/core').useColorMode
+  const useCompleteDeletion: typeof import('./composables/useAdminDeletions').useCompleteDeletion
   const useConfirm: typeof import('./composables/useConfirm').useConfirm
   const useConfirmDialog: typeof import('@vueuse/core').useConfirmDialog
   const useCountdown: typeof import('@vueuse/core').useCountdown
@@ -237,6 +240,7 @@ declare global {
   const useParallax: typeof import('@vueuse/core').useParallax
   const useParentElement: typeof import('@vueuse/core').useParentElement
   const usePayments: typeof import('./composables/usePayments').usePayments
+  const usePendingDeletionCount: typeof import('./composables/useAdminDeletions').usePendingDeletionCount
   const usePendingPaymentCount: typeof import('./composables/useAdminPayments').usePendingPaymentCount
   const usePerformanceObserver: typeof import('@vueuse/core').usePerformanceObserver
   const usePermission: typeof import('@vueuse/core').usePermission
@@ -466,7 +470,9 @@ declare module 'vue' {
     readonly unref: UnwrapRef<typeof import('vue')['unref']>
     readonly unrefElement: UnwrapRef<typeof import('@vueuse/core')['unrefElement']>
     readonly until: UnwrapRef<typeof import('@vueuse/core')['until']>
+    readonly useAccountDeletion: UnwrapRef<typeof import('./composables/useAccountDeletion')['useAccountDeletion']>
     readonly useActiveElement: UnwrapRef<typeof import('@vueuse/core')['useActiveElement']>
+    readonly useAdminDeletions: UnwrapRef<typeof import('./composables/useAdminDeletions')['useAdminDeletions']>
     readonly useAdminNotices: UnwrapRef<typeof import('./composables/useAdminPayments')['useAdminNotices']>
     readonly useAdminPaymentDecisions: UnwrapRef<typeof import('./composables/useAdminPayments')['useAdminPaymentDecisions']>
     readonly useAnimate: UnwrapRef<typeof import('@vueuse/core')['useAnimate']>
@@ -497,6 +503,7 @@ declare module 'vue' {
     readonly useClipboardItems: UnwrapRef<typeof import('@vueuse/core')['useClipboardItems']>
     readonly useCloned: UnwrapRef<typeof import('@vueuse/core')['useCloned']>
     readonly useColorMode: UnwrapRef<typeof import('@vueuse/core')['useColorMode']>
+    readonly useCompleteDeletion: UnwrapRef<typeof import('./composables/useAdminDeletions')['useCompleteDeletion']>
     readonly useConfirm: UnwrapRef<typeof import('./composables/useConfirm')['useConfirm']>
     readonly useConfirmDialog: UnwrapRef<typeof import('@vueuse/core')['useConfirmDialog']>
     readonly useCountdown: UnwrapRef<typeof import('@vueuse/core')['useCountdown']>
@@ -575,6 +582,7 @@ declare module 'vue' {
     readonly useParallax: UnwrapRef<typeof import('@vueuse/core')['useParallax']>
     readonly useParentElement: UnwrapRef<typeof import('@vueuse/core')['useParentElement']>
     readonly usePayments: UnwrapRef<typeof import('./composables/usePayments')['usePayments']>
+    readonly usePendingDeletionCount: UnwrapRef<typeof import('./composables/useAdminDeletions')['usePendingDeletionCount']>
     readonly usePendingPaymentCount: UnwrapRef<typeof import('./composables/useAdminPayments')['usePendingPaymentCount']>
     readonly usePerformanceObserver: UnwrapRef<typeof import('@vueuse/core')['usePerformanceObserver']>
     readonly usePermission: UnwrapRef<typeof import('@vueuse/core')['usePermission']>

@@ -99,6 +99,30 @@ ${rows}
   return { subject: `Yeni ödeme bildirimi (${notices.length})`, html, text }
 }
 
+export function buildDeletionEmail(items) {
+  const fresh = items.filter((i) => i.kind === 'new')
+  const ripe = items.filter((i) => i.kind === 'ripe')
+  const url = `${PANEL_URL}/admin/deletions`
+  const plainLines = [
+    ...fresh.map((i) => `Yeni hesap silme talebi: ${i.company_name}`),
+    ...ripe.map((i) => `Silinebilir hale geldi: ${i.company_name}`),
+  ]
+  const rows = plainLines
+    .map((line) => `        <li style="margin:0 0 8px;">${escapeHtml(line)}</li>`)
+    .join('\n')
+  const html = layout(
+    'Hesap silme talebi',
+    `${paragraph('Hesap silme taleplerinde güncelleme:')}
+      <ul style="margin:0 0 16px;padding-left:20px;font-size:15px;line-height:1.5;">
+${rows}
+      </ul>`,
+    'Silme Taleplerini Aç',
+    url,
+  )
+  const text = [...plainLines, '', `Silme Taleplerini Aç: ${url}`].join('\n')
+  return { subject: `Hesap silme talebi (${items.length})`, html, text }
+}
+
 /** YYYY-MM-DD + gun (UTC takvim aritmetigi, saat dilimi kaymasi yok). */
 export function addDays(iso, days) {
   const [y, m, d] = String(iso).slice(0, 10).split('-').map(Number)
@@ -240,6 +264,33 @@ export async function run(env = process.env) {
     }
   }
 
+  // a2) Hesap silme: yeni talepler ve silinebilir hale gelenler, tek ozet; basarida kind basina isaretle.
+  const deletions = queryJson(env, 'select * from app.pending_deletion_notices()')
+  assertSafeIds(deletions)
+  if (deletions.length > 0) {
+    const email = buildDeletionEmail(deletions)
+    if (dry) {
+      printDry(env, adminTo || '[ADMIN_NOTIFY_EMAIL yok]', email, `silme_ozeti talep ${deletions.length}`)
+    } else if (!adminTo) {
+      console.error('HATA: ADMIN_NOTIFY_EMAIL bos; silme ozeti gonderilemedi')
+      failures += 1
+    } else {
+      try {
+        await sendEmail(env, adminTo, email)
+        sent += 1
+        for (const kind of ['new', 'ripe']) {
+          const ids = deletions.filter((d) => d.kind === kind).map((d) => `'${d.id}'`)
+          if (ids.length > 0) {
+            runSql(env, `select app.mark_deletion_notified(array[${ids.join(',')}]::uuid[], '${kind}');`)
+          }
+        }
+      } catch (error) {
+        console.error(`HATA: silme ozeti: ${error.message}`)
+        failures += 1
+      }
+    }
+  }
+
   // b) Hatirlatmalar: her satir icin ayri e-posta, basarida kaydet. Biri dusse digerleri surer.
   const reminders = queryJson(env, 'select * from app.due_reminders()')
   assertSafeIds(reminders)
@@ -263,7 +314,7 @@ export async function run(env = process.env) {
   }
 
   console.log(
-    `${dry ? 'KURU CALISMA. ' : ''}Bekleyen bildirim: ${notices.length}, hatirlatma: ${reminders.length}, gonderilen: ${sent}, hata: ${failures}`,
+    `${dry ? 'KURU CALISMA. ' : ''}Bekleyen bildirim: ${notices.length}, silme talebi: ${deletions.length}, hatirlatma: ${reminders.length}, gonderilen: ${sent}, hata: ${failures}`,
   )
   return failures === 0 ? 0 : 1
 }

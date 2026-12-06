@@ -1,4 +1,6 @@
 import type {
+  AdminDeletedCompany,
+  AdminDeletionRequest,
   AdminCompanyDetail,
   AdminCompanyRow,
   AdminPaymentNotice,
@@ -8,7 +10,7 @@ import type {
   PlanUpdateInput,
 } from '@/types/api'
 import { accountState, buildUsage } from '@/lib/account-state'
-import { extendedEndsOn } from '@/lib/dates'
+import { extendedEndsOn, istanbulToday } from '@/lib/dates'
 import { ApiError } from '@/lib/errors'
 import { delay } from './delay'
 import { ADMIN_EMAILS, type MockBillingState, type MockCompany } from './billing-seed'
@@ -164,6 +166,46 @@ export async function mockCompanies(search: string): Promise<AdminCompanyRow[]> 
     }))
 }
 
+export async function mockDeletions(status: 'pending' | 'all'): Promise<AdminDeletionRequest[]> {
+  await delay(250)
+  const state = requireAdmin()
+  const today = istanbulToday()
+  return state.deletions
+    .filter((d) => status === 'all' || d.status === 'pending')
+    .sort((x, y) => y.requestedAt.localeCompare(x.requestedAt))
+    .map((d) => ({
+      ...d,
+      canDelete: d.status === 'pending' && d.deleteAfter <= today,
+    }))
+}
+
+export async function mockCompleteDeletion(id: string): Promise<void> {
+  await delay(400)
+  const state = requireAdmin()
+  const found = state.deletions.find((d) => d.id === id)
+  if (!found) throw new ApiError('not_found')
+  if (found.status !== 'pending') throw new ApiError('not_pending')
+  if (found.deleteAfter > istanbulToday()) throw new ApiError('too_early')
+  const company = state.companies.find((c) => c.id === found.companyId)
+  state.companies = state.companies.filter((c) => c.id !== found.companyId)
+  state.deletedCompanies.push({
+    id: found.companyId,
+    name: company?.name ?? found.companyName,
+    reference: company?.reference ?? '',
+    deletedAt: new Date().toISOString(),
+  })
+  found.status = 'completed'
+  found.completedAt = new Date().toISOString()
+  writeState(state)
+}
+
+export async function mockDeletedCompanies(): Promise<AdminDeletedCompany[]> {
+  await delay(250)
+  return [...requireAdmin().deletedCompanies]
+    .sort((a, b) => b.deletedAt.localeCompare(a.deletedAt))
+    .map((c) => ({ id: c.id, name: c.name, paymentReference: c.reference, deletedAt: c.deletedAt }))
+}
+
 export async function mockCompany(id: string): Promise<AdminCompanyDetail> {
   await delay(250)
   const state = requireAdmin()
@@ -183,6 +225,10 @@ export async function mockCompany(id: string): Promise<AdminCompanyDetail> {
     createdAt: c.createdAt,
     owner: { name: c.ownerName, email: c.ownerEmail, phone: c.ownerPhone, active: true },
     counts: { customers: c.customers, orders: c.orders, ordersCreated: c.ordersCreated },
+    deletion: (() => {
+      const d = state.deletions.find((x) => x.companyId === id && x.status === 'pending')
+      return d ? { id: d.id, requestedAt: d.requestedAt, deleteAfter: d.deleteAfter } : null
+    })(),
     notices: byNewest(state.notices.filter((n) => n.companyId === id)).map((n) => {
       const { companyId: _companyId, ...rest } = n
       return rest

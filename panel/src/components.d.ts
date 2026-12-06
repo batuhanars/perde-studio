@@ -51,6 +51,7 @@ declare module 'vue' {
     CityCombobox: typeof import('./components/shared/CityCombobox.vue')['default']
     ConfirmDialog: typeof import('./components/shared/ConfirmDialog.vue')['default']
     DataTable: typeof import('./components/shared/DataTable.vue')['default']
+    DeletionPendingNotice: typeof import('./components/shared/DeletionPendingNotice.vue')['default']
     DropdownMenu: typeof import('./components/ui/dropdown-menu/DropdownMenu.vue')['default']
     DropdownMenuCheckboxItem: typeof import('./components/ui/dropdown-menu/DropdownMenuCheckboxItem.vue')['default']
     DropdownMenuContent: typeof import('./components/ui/dropdown-menu/DropdownMenuContent.vue')['default']
@@ -116,5 +117,6 @@ declare module 'vue' {
     TooltipProvider: typeof import('./components/ui/tooltip/TooltipProvider.vue')['default']
     TooltipTrigger: typeof import('./components/ui/tooltip/TooltipTrigger.vue')['default']
     TurnstileWidget: typeof import('./components/shared/TurnstileWidget.vue')['default']
+    TypeNameDialog: typeof import('./components/shared/TypeNameDialog.vue')['default']
   }
 }

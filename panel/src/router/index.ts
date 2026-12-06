@@ -73,6 +73,12 @@ const router = createRouter({
           },
         },
         {
+          path: 'admin/deletions',
+          name: 'admin-deletions',
+          component: () => import('@/views/admin/deletions/AdminDeletionsView.vue'),
+          meta: { requiresAuth: true, requiresAdmin: true, titleKey: 'nav.adminDeletions' },
+        },
+        {
           path: 'admin/settings',
           name: 'admin-settings',
           component: () => import('@/views/admin/settings/AdminSettingsView.vue'),

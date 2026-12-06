@@ -5,12 +5,15 @@ import HomeSummary from './components/HomeSummary.vue'
 const auth = useAuthStore()
 const { status, usage, statusState } = storeToRefs(auth)
 const { t } = useI18n()
+const { current: deletion } = useAccountDeletion()
 </script>
 
 <template>
   <div class="mx-auto w-full max-w-3xl space-y-6">
     <!-- Şerit yalnız kişi pasifse: aboneliği olmamak ücretsiz pakettir, pasiflik değil. -->
     <HomeInactiveBanner v-if="status && !status.active" />
+
+    <DeletionPendingNotice v-if="deletion.data.value" :request="deletion.data.value" />
 
     <div v-if="statusState === 'loading'" class="text-muted-foreground text-sm">
       {{ t('common.loading') }}

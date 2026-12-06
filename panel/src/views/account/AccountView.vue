@@ -1,4 +1,6 @@
 <script setup lang="ts">
+import AccountDeletionSection from './components/AccountDeletionSection.vue'
+
 const { user, status } = storeToRefs(useAuthStore())
 </script>
 
@@ -19,5 +21,7 @@ const { user, status } = storeToRefs(useAuthStore())
         </div>
       </dl>
     </Card>
+
+    <AccountDeletionSection />
   </div>
 </template>

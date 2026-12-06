@@ -23,6 +23,7 @@
     "payments": "Ödemeler",
     "adminPayments": "Ödeme Bildirimleri",
     "adminCompanies": "Firmalar",
+    "adminDeletions": "Silme Talepleri",
     "adminSettings": "Ayarlar",
     "pendingCount": "{count} bekleyen bildirim"
   },
@@ -113,6 +114,35 @@
     "trial": "Deneme süreniz: {days} gün kaldı ({date}).",
     "grace": "Süreniz {date} tarihinde doldu. {readOnlyFrom} tarihinde hesabınız salt okunur olacak; verileriniz silinmez.",
     "readOnly": "Hesabınız salt okunur. Verilerinizi görebilir ve PDF alabilirsiniz; yeni kayıt için paket seçin."
+  },
+  "deletion": {
+    "title": "Hesabı Sil",
+    "description": "Hesabınızı silerseniz 30 gün sonra firmanıza ait bütün müşteri, sipariş, ölçü ve ayarlar kalıcı olarak silinir; tablet ve web panel girişleri kapanır. Bu süre içinde vazgeçebilirsiniz. Ödeme kayıtları yasal yükümlülük nedeniyle saklanır.",
+    "button": "Hesabımı Sil",
+    "requested": "Hesap silme talebiniz alındı.",
+    "pending": "Hesap silme talebiniz alındı. {date} tarihinden sonra hesabınız silinecek.",
+    "dialog": {
+      "title": "Hesap silinsin mi?",
+      "description": "Talep açıldıktan 30 gün sonra firmanıza ait bütün veriler kalıcı olarak silinir. Bu süre içinde vazgeçebilirsiniz."
+    },
+    "cancel": {
+      "button": "Vazgeç",
+      "title": "Silme talebinden vazgeçilsin mi?",
+      "description": "Hesabınız silinmeyecek, her şey olduğu gibi devam edecek.",
+      "confirm": "Vazgeç",
+      "keep": "Talebi Koru",
+      "done": "Silme talebinden vazgeçildi."
+    },
+    "errors": {
+      "forbidden": "Bu işlem için yetkiniz yok.",
+      "pending_exists": "Zaten bekleyen bir silme talebiniz var.",
+      "not_found": "Bekleyen bir silme talebi yok.",
+      "network": "İnternet bağlantısı yok. Bağlantınızı kontrol edip tekrar deneyin.",
+      "unknown": "İşlem tamamlanamadı. Tekrar deneyin."
+    }
+  },
+  "typeName": {
+    "label": "Onaylamak için firma adını aynen yazın: {name}"
   },
   "accountPage": {
     "title": "Hesabım",
@@ -267,6 +297,8 @@
       "forbidden": "Bu işlem için yetkiniz yok.",
       "not_found": "Kayıt bulunamadı.",
       "not_pending": "Bu bildirim artık beklemede değil. Liste yenilendi.",
+      "too_early": "Silme için 30 günlük süre henüz dolmadı.",
+      "protected_admin": "Sistem yöneticisi hesabı olan firma silinemez.",
       "plan_unavailable": "Bu paket şu an kullanılamıyor.",
       "invalid_input": "Girdiğiniz bilgiler geçersiz.",
       "invalid_iban": "IBAN, TR ile başlayan 26 karakter olmalı.",
@@ -302,10 +334,38 @@
       "rejectLabel": "Red notu (firmaya gösterilir)",
       "rejectConfirm": "Reddet"
     },
+    "deletions": {
+      "title": "Silme Talepleri",
+      "filter": { "pending": "Bekleyen", "all": "Tümü" },
+      "empty": "Silme talebi yok.",
+      "emptyPending": "Bekleyen silme talebi yok.",
+      "columns": {
+        "company": "Firma",
+        "owner": "Sahip",
+        "requested": "Talep tarihi",
+        "deletable": "Silinebileceği tarih",
+        "status": "Durum",
+        "action": "İşlem"
+      },
+      "status": {
+        "pending": "Bekliyor",
+        "ripe": "Silinebilir",
+        "cancelled": "Vazgeçildi",
+        "completed": "Silindi"
+      },
+      "delete": "Sil",
+      "dialog": {
+        "title": "Firma silinsin mi?",
+        "description": "Firmanın bütün verileri, üyeleri ve giriş hesapları kalıcı olarak silinir. Ödeme kayıtları saklanır. Bu işlem geri alınamaz."
+      },
+      "done": "{company} silindi."
+    },
     "companies": {
       "title": "Firmalar",
       "searchPlaceholder": "Firma, e-posta, referans ya da telefon ara",
       "empty": "Firma bulunamadı.",
+      "emptyDeleted": "Silinmiş firma yok.",
+      "filter": { "active": "Aktif", "deleted": "Silinenler" },
       "samePhone": "Aynı telefon",
       "columns": {
         "name": "Firma",
@@ -315,11 +375,14 @@
         "plan": "Paket",
         "ends": "Bitiş",
         "orders": "Açılan sipariş",
-        "created": "Kayıt"
+        "created": "Kayıt",
+        "deleted": "Silinme tarihi"
       }
     },
     "company": {
       "crumb": "Firma",
+      "deletionPending": "Hesap silme talebi var ({requested}). {date} tarihinden sonra silinebilir.",
+      "deletionLink": "Silme Talepleri",
       "back": "Firmalara dön",
       "profile": "Profil ve abonelik",
       "owner": "Sahibi",

@@ -1,4 +1,13 @@
-import { Banknote, Building2, House, Package, Receipt, Settings, UserRound } from 'lucide-vue-next'
+import {
+  Banknote,
+  Building2,
+  House,
+  Package,
+  Receipt,
+  Settings,
+  Trash2,
+  UserRound,
+} from 'lucide-vue-next'
 import type { Component } from 'vue'
 
 export interface NavItem {
@@ -13,7 +22,7 @@ export interface NavItem {
   /** Firma modülü: firmasız yöneticiye gösterilmez. */
   companyOnly?: boolean
   /** Menü satırında sayı rozeti gösterilecek kaynak. */
-  badge?: 'pendingPayments'
+  badge?: 'pendingPayments' | 'pendingDeletions'
 }
 
 export interface NavGroup {
@@ -73,6 +82,14 @@ export const navGroups: NavGroup[] = [
         icon: Building2,
         path: '/admin/companies',
         adminOnly: true,
+      },
+      {
+        name: 'admin-deletions',
+        labelKey: 'nav.adminDeletions',
+        icon: Trash2,
+        path: '/admin/deletions',
+        adminOnly: true,
+        badge: 'pendingDeletions',
       },
       {
         name: 'admin-settings',
