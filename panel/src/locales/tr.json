@@ -343,13 +343,13 @@
         "company": "Firma",
         "owner": "Sahip",
         "requested": "Talep tarihi",
-        "deletable": "Silinebileceği tarih",
+        "deletable": "Silineceği tarih",
         "status": "Durum",
         "action": "İşlem"
       },
       "status": {
         "pending": "Bekliyor",
-        "ripe": "Silinebilir",
+        "ripe": "Silinemedi",
         "cancelled": "Vazgeçildi",
         "completed": "Silindi"
       },
@@ -381,7 +381,7 @@
     },
     "company": {
       "crumb": "Firma",
-      "deletionPending": "Hesap silme talebi var ({requested}). {date} tarihinden sonra silinebilir.",
+      "deletionPending": "Hesap silme talebi var ({requested}). {date} tarihinde kendiliğinden silinecek.",
       "deletionLink": "Silme Talepleri",
       "back": "Firmalara dön",
       "profile": "Profil ve abonelik",
