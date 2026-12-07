@@ -62,7 +62,7 @@ function isActive(name: string): boolean {
         alt="Perde Studio"
         width="106"
         height="40"
-        class="h-10 w-auto max-w-full min-w-0 flex-1 object-contain object-left brightness-0 invert"
+        class="h-10 w-auto max-w-full min-w-0 flex-1 object-contain object-center brightness-0 invert"
       />
       <button
         v-if="sidebarCollapsed"
