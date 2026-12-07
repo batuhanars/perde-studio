@@ -56,22 +56,14 @@ function isActive(name: string): boolean {
       class="border-sidebar-border flex h-18 shrink-0 items-center border-b px-3"
       :class="[sidebarCollapsed ? 'justify-center px-2' : 'gap-2.5', isDrawer && 'pr-12']"
     >
-      <template v-if="!sidebarCollapsed">
-        <img
-          src="/logo-badge.png"
-          alt="Perde Studio"
-          width="56"
-          height="56"
-          class="size-14 shrink-0 rounded-lg"
-        />
-        <img
-          src="/wordmark.png"
-          alt=""
-          width="82"
-          height="31"
-          class="h-[31px] w-auto min-w-0 flex-1 object-contain object-left brightness-0 invert"
-        />
-      </template>
+      <img
+        v-if="!sidebarCollapsed"
+        src="/wordmark.png"
+        alt="Perde Studio"
+        width="106"
+        height="40"
+        class="h-10 w-auto max-w-full min-w-0 flex-1 object-contain object-left brightness-0 invert"
+      />
       <button
         v-if="sidebarCollapsed"
         :title="t('layout.toggleSidebar')"
