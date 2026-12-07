@@ -9,7 +9,7 @@ export const site = {
   // Web panel girisi (ust cubuktaki Giris Yap).
   panelUrl: 'https://panel.perdestudio.com.tr/',
   // Play yayina girince true yapilir; false iken ana sayfada 'Yakinda' rozeti gorunur.
-  playLive: false,
+  playLive: true,
   playUrl: 'https://play.google.com/store/apps/details?id=com.perdestudio.app',
   tarih: '7 Aralık 2026',
   // PM yayindan once doldurur:
