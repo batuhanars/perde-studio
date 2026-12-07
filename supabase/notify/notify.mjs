@@ -1,6 +1,7 @@
 #!/usr/bin/env node
-// Perde Studio e-posta isi: yoneticiye odeme bildirimi ozeti + abonelik hatirlatmalari.
-// Contract: contracts/PANEL_W4_CONTRACT.md §4. Bagimliligi yok (Node 20+, psql, Resend HTTP API).
+// Perde Studio e-posta isi: yoneticiye odeme bildirimi ozeti + abonelik hatirlatmalari + otomatik hesap silme
+// (silmeden 7 gun once sahibine uyari, sure dolunca silme, yoneticiye bilgi).
+// Contract: contracts/PANEL_W4_CONTRACT.md §4, contracts/OTOMATIK_SILME_CONTRACT.md §3. Bagimliligi yok (Node 20+, psql, Resend HTTP API).
 //
 // Ortam degiskenleri:
 //   SUPABASE_DB_URL     zorunlu (NOTIFY_PSQL verilmediyse)  Session pooler adresi (SIR)
@@ -9,8 +10,8 @@
 //   RESEND_API_URL      istege bagli, varsayilan https://api.resend.com/emails (yerel sahte uc nokta icin)
 //   NOTIFY_PSQL         istege bagli, psql komutu (yerel dener: "docker exec -i <kap> psql -U postgres")
 //
-// Cikis kodu: tum gonderimler basariliysa 0, herhangi biri basarisizsa 1. Basarisiz gonderim
-// isaretlenmez; sonraki saatte yeniden denenir. Log'a e-posta adresi ve IBAN yazilmaz.
+// Cikis kodu: tum gonderimler ve silmeler basariliysa 0, herhangi biri basarisizsa 1. Basarisiz gonderim
+// isaretlenmez; sonraki saatte yeniden denenir. Kuru calismada hicbir firma silinmez. Log'a e-posta adresi ve IBAN yazilmaz.
 
 import { spawnSync } from 'node:child_process'
 import { pathToFileURL } from 'node:url'
@@ -102,10 +103,12 @@ ${rows}
 export function buildDeletionEmail(items) {
   const fresh = items.filter((i) => i.kind === 'new')
   const ripe = items.filter((i) => i.kind === 'ripe')
+  const completed = items.filter((i) => i.kind === 'completed')
   const url = `${PANEL_URL}/admin/deletions`
   const plainLines = [
     ...fresh.map((i) => `Yeni hesap silme talebi: ${i.company_name}`),
-    ...ripe.map((i) => `Silinebilir hale geldi: ${i.company_name}`),
+    ...ripe.map((i) => `Süresi doldu, otomatik silinemedi: ${i.company_name}`),
+    ...completed.map((i) => `Silindi: ${i.company_name}`),
   ]
   const rows = plainLines
     .map((line) => `        <li style="margin:0 0 8px;">${escapeHtml(line)}</li>`)
@@ -121,6 +124,19 @@ ${rows}
   )
   const text = [...plainLines, '', `Silme Taleplerini Aç: ${url}`].join('\n')
   return { subject: `Hesap silme talebi (${items.length})`, html, text }
+}
+
+export function buildWarningEmail(warning) {
+  const date = formatDate(warning.delete_after)
+  const url = `${PANEL_URL}/account`
+  const plain = `${warning.company_name} için hesap silme talebiniz var. ${date} tarihinde firmanıza ait bütün müşteri, sipariş, ölçü ve ayarlar kalıcı olarak silinecek; tablet ve web panel girişleri kapanacak. Vazgeçmek istiyorsanız bu tarihten önce panele girip Hesabım sayfasından Vazgeç'e basın.`
+  return {
+    subject: `Perde Studio hesabınız ${date} tarihinde silinecek`,
+    html: layout('Hesabınız silinecek', paragraph(escapeHtml(plain)), "Hesabım'ı Aç", url),
+    text: `${plain}
+
+Hesabım'ı Aç: ${url}`,
+  }
 }
 
 /** YYYY-MM-DD + gun (UTC takvim aritmetigi, saat dilimi kaymasi yok). */
@@ -193,7 +209,9 @@ function runSql(env, sql) {
     maxBuffer: 16 * 1024 * 1024,
   })
   if (result.error || result.status !== 0) {
-    throw new Error(`psql basarisiz (cikis ${result.status ?? 'yok'})`)
+    // Yalniz kisa, kucuk harfli hata kodu (ornek: protected_admin) log'a gecer; baska metin gecmez.
+    const code = /ERROR:\s+([a-z_]{1,40})\s*$/m.exec(result.stderr ?? '')?.[1] ?? 'bilinmiyor'
+    throw new Error(`psql basarisiz (cikis ${result.status ?? 'yok'}, kod ${code})`)
   }
   return result.stdout.trim()
 }
@@ -240,6 +258,47 @@ export async function run(env = process.env) {
   const adminTo = (env.ADMIN_NOTIFY_EMAIL ?? '').trim()
   let failures = 0
   let sent = 0
+  let warned = 0
+  let deleted = 0
+
+  // 0a) Sahibine silme uyarisi (silinmeden 7 gun once): her satir icin ayri e-posta, basarida isaretle.
+  const warnings = queryJson(env, 'select * from app.pending_deletion_warnings()')
+  assertSafeIds(warnings)
+  for (const w of warnings) {
+    if (!DATE_RE.test(String(w.delete_after))) throw new Error('beklenmeyen uyari satiri')
+    const email = buildWarningEmail(w)
+    if (dry) {
+      printDry(env, w.owner_email, email, `silme_uyarisi talep ${w.id}`)
+      continue
+    }
+    try {
+      await sendEmail(env, w.owner_email, email)
+      sent += 1
+      warned += 1
+      runSql(env, `select app.mark_deletion_warning_sent(array['${w.id}']::uuid[]);`)
+    } catch (error) {
+      console.error(`HATA: silme uyarisi talep ${w.id}: ${error.message}`)
+      failures += 1
+    }
+  }
+
+  // 0b) Otomatik silme: uyarisi 7+ gun once gitmis, suresi dolmus talepler. Her kimlik ayri psql cagrisi.
+  // Kuru calismada hicbir sey silinmez.
+  const due = queryJson(env, 'select * from app.due_account_deletions()')
+  assertSafeIds(due)
+  for (const d of due) {
+    if (dry) {
+      console.log(`KURU: silinecekti ${d.id}`)
+      continue
+    }
+    try {
+      runSql(env, `select app.complete_account_deletion('${d.id}', null);`)
+      deleted += 1
+    } catch (error) {
+      console.error(`HATA: otomatik silme talep ${d.id}: ${error.message}`)
+      failures += 1
+    }
+  }
 
   // a) Yonetici ozeti: tek e-posta, basarida isaretle.
   const notices = queryJson(env, 'select * from app.pending_admin_notices()')
@@ -278,7 +337,7 @@ export async function run(env = process.env) {
       try {
         await sendEmail(env, adminTo, email)
         sent += 1
-        for (const kind of ['new', 'ripe']) {
+        for (const kind of ['new', 'ripe', 'completed']) {
           const ids = deletions.filter((d) => d.kind === kind).map((d) => `'${d.id}'`)
           if (ids.length > 0) {
             runSql(env, `select app.mark_deletion_notified(array[${ids.join(',')}]::uuid[], '${kind}');`)
@@ -314,7 +373,7 @@ export async function run(env = process.env) {
   }
 
   console.log(
-    `${dry ? 'KURU CALISMA. ' : ''}Bekleyen bildirim: ${notices.length}, silme talebi: ${deletions.length}, hatirlatma: ${reminders.length}, gonderilen: ${sent}, hata: ${failures}`,
+    `${dry ? 'KURU CALISMA. ' : ''}Bekleyen bildirim: ${notices.length}, silme talebi: ${deletions.length}, hatirlatma: ${reminders.length}, uyari: ${warned}, silinen: ${deleted}, gonderilen: ${sent}, hata: ${failures}`,
   )
   return failures === 0 ? 0 : 1
 }

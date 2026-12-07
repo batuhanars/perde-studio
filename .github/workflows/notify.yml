@@ -1,6 +1,6 @@
 name: notify
 
-# Saatte bir: yoneticiye odeme bildirimi ozeti + abonelik hatirlatmalari.
+# Saatte bir: yoneticiye odeme bildirimi ozeti + abonelik hatirlatmalari + otomatik hesap silme.
 # Contract: contracts/PANEL_W4_CONTRACT.md §4. Ayni e-posta iki kez gitmez (email_log, admin_notified_at).
 # Sirlar: SUPABASE_DB_URL (yedekle ortak), RESEND_API_KEY, ADMIN_NOTIFY_EMAIL.
 # RESEND_API_KEY yoksa kuru calisma yapar: hicbir sey gonderilmez ve isaretlenmez.
