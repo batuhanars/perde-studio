@@ -6,6 +6,11 @@ export const site = {
   // Ana sayfa meta aciklamasi; JSON-LD SoftwareApplication.description ayni metni kullanir.
   description:
     'Perde Studio, pencere ölçüsünü kağıt yerine tablette almanızı sağlar. Ölçüyü girersiniz, pencere çizimi kendiliğinden oluşur; teklif, imalat föyü ve sözleşme hazır.',
+  // Web panel girisi (ust cubuktaki Giris Yap).
+  panelUrl: 'https://panel.perdestudio.com.tr/',
+  // Play yayina girince true yapilir; false iken ana sayfada 'Yakinda' rozeti gorunur.
+  playLive: false,
+  playUrl: 'https://play.google.com/store/apps/details?id=com.perdestudio.app',
   tarih: '7 Aralık 2026',
   // PM yayindan once doldurur:
   ilIlce: 'Uşak/Merkez',

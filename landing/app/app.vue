@@ -1,3 +1,7 @@
+<script setup lang="ts">
+import { site } from '~~/site.config.mjs'
+</script>
+
 <template>
   <div>
     <header class="topbar">
@@ -6,6 +10,7 @@
           <img class="brand-icon" src="/logo-badge.png" alt="Perde Studio" width="72" height="72" />
           <img class="brand-word" src="/wordmark.png" alt="" width="105" height="40" />
         </NuxtLink>
+        <a class="login-link" :href="site.panelUrl">Giriş Yap</a>
       </div>
     </header>
     <main>

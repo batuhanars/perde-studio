@@ -57,7 +57,8 @@ const hero = shots[0]
             Perde Studio, pencere ölçüsünü kağıt yerine tablette almanızı sağlar. Ölçüyü girersiniz, pencere çizimi
             kendiliğinden oluşur; teklif, imalat föyü ve sözleşme tek dokunuşla hazır.
           </p>
-          <span class="badge">Yakında Google Play'de</span>
+          <a v-if="site.playLive" class="btn-play" :href="site.playUrl" target="_blank" rel="noopener">Google Play'den indirin</a>
+          <span v-else class="badge">Yakında Google Play'de</span>
         </div>
         <figure class="shot">
           <div class="frame">
@@ -102,8 +103,11 @@ const hero = shots[0]
             <p>Kendi sözleşme maddelerinizi yazın; müşteri ve siz tablette imzalayın.</p>
           </div>
           <div class="card">
-            <h3>İnternetsiz çalışır, veri sizde</h3>
-            <p>Bütün bilgiler tabletinizde durur. Yedeği tek dosya olarak Drive'a alırsınız.</p>
+            <h3>İnternetsiz çalışır, verileriniz güvende</h3>
+            <p>
+              Ölçüyü internet olmadan alırsınız; bağlantı gelince veriler firmanızın bulut alanına gider. Tablet değişse
+              bile giriş yapınca kayıtlarınız geri gelir.
+            </p>
           </div>
         </div>
       </div>
@@ -145,7 +149,7 @@ const hero = shots[0]
 
     <section class="privacy">
       <div class="wrap">
-        <p>Müşteri bilgileriniz bize gelmez. Hesap yok, reklam yok, izleme yok.</p>
+        <p>Verileriniz yalnız firmanıza açıktır. Reklam yok, izleme yok.</p>
         <NuxtLink to="/gizlilik/">Gizlilik Politikası</NuxtLink>
       </div>
     </section>
