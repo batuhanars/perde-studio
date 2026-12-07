@@ -109,6 +109,8 @@
     "role": "Rol",
     "subscriptionEnds": "Abonelik bitişi",
     "seePackages": "Paketleri gör",
+    "getApp": "Tablet uygulamasını indirin",
+    "getAppHint": "Perde Studio'yu tabletinize Google Play'den yükleyin, aynı hesapla giriş yapın.",
     "expiresSoon": "Aboneliğiniz {days} gün sonra bitiyor ({date}).",
     "expiresToday": "Aboneliğiniz bugün bitiyor ({date}).",
     "trial": "Deneme süreniz: {days} gün kaldı ({date}).",

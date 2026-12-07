@@ -1,6 +1,7 @@
 <script setup lang="ts">
 import HomeInactiveBanner from './components/HomeInactiveBanner.vue'
 import HomeSummary from './components/HomeSummary.vue'
+import { PLAY_LIVE, PLAY_URL } from '@/lib/appLinks'
 
 const auth = useAuthStore()
 const { status, usage, statusState } = storeToRefs(auth)
@@ -29,5 +30,17 @@ const { current: deletion } = useAccountDeletion()
     <p v-else-if="statusState === 'ready'" class="text-muted-foreground text-sm">
       {{ t('home.noCompany') }}
     </p>
+
+    <Card v-if="PLAY_LIVE" class="gap-1 p-4">
+      <p class="text-muted-foreground text-sm">{{ t('home.getAppHint') }}</p>
+      <a
+        :href="PLAY_URL"
+        target="_blank"
+        rel="noopener"
+        class="text-primary text-sm font-medium underline underline-offset-4"
+      >
+        {{ t('home.getApp') }}
+      </a>
+    </Card>
   </div>
 </template>
