@@ -1,6 +1,6 @@
 # Play Console girdileri — Perde Studio
 
-**Tarih:** 2026-10-22 · **PM** · Kaynak: `contracts/PLAY_YAYIN_CONTRACT.md` §4, landing ana sayfa metni (`LANDING_CONTRACT.md` §3), `contracts/landing/gizlilik-politikasi.md`.
+**Tarih:** 2026-10-22 · **Güncelleme:** 2026-12-07 (bulut + giriş + web panel; §2 son bölüm, §4, §5 yeniden) · **PM** · Kaynak: `contracts/PLAY_YAYIN_CONTRACT.md` §4, landing ana sayfa metni (`LANDING_CONTRACT.md` §3), `contracts/landing/gizlilik-politikasi.md`.
 Metinler Play Console'a sahibi tarafından yapıştırılır. Metin ↔ site çelişirse site ve gizlilik politikası kazanır.
 
 ## 1. Uygulama oluşturma
@@ -39,8 +39,10 @@ Müşteriye teklif, atölyeye imalat föyü: çizimiyle birlikte PDF olarak payl
 Sözleşme ve imza
 Kendi sözleşme maddelerinizi yazın; müşteri ve siz tablette imzalayın.
 
-İnternetsiz çalışır, veri sizde
-Bütün bilgiler tabletinizde durur. Yedeği tek dosya olarak Drive'a alırsınız. Müşteri bilgileriniz bize gelmez. Hesap yok, reklam yok, izleme yok.
+İnternetsiz çalışır, verileriniz güvende
+Ölçüyü internet olmadan alırsınız; bağlantı gelince değişiklikler firmanızın bulut alanına kendiliğinden gönderilir. Tablet bozulsa ya da değişse bile giriş yapınca bütün kayıtlarınız geri gelir. Verileriniz yalnız sizin firmanıza açıktır; reklam yok, izleme yok.
+
+Kullanmak için bir Perde Studio hesabı gerekir.
 
 Tablet için tasarlandı (yatay ekran).
 
@@ -59,7 +61,7 @@ Tablet için tasarlandı (yatay ekran).
 | Bölüm | Cevap |
 |---|---|
 | Gizlilik politikası | https://perdestudio.com.tr/gizlilik |
-| Uygulama erişimi | Tüm işlevler kısıtlama olmadan kullanılabilir (giriş yok) |
+| Uygulama erişimi | **Bazı işlevler kısıtlı** → talimat: aşağıda §4a |
 | Reklamlar | Hayır, reklam içermiyor |
 | İçerik derecelendirmesi | IARC anketi, kategori "Tüm diğer uygulama türleri" / yardımcı-verimlilik; şiddet, cinsellik, kumar, kullanıcı etkileşimi, konum paylaşımı, dijital satın alma: hepsi **Hayır** → beklenen: 3+ / Herkes |
 | Hedef kitle | **18 ve üzeri** (yalnız). Çocuklara hitap etmiyor: Hayır |
@@ -67,14 +69,38 @@ Tablet için tasarlandı (yatay ekran).
 | COVID / sağlık / finans özellikleri | Yok |
 | Devlet uygulaması | Hayır |
 | Veri güvenliği | aşağıda §5 |
+| Hesap silme | `https://perdestudio.com.tr/account-deletion` (§5 ile aynı) |
 
-## 5. Veri güvenliği formu
-Gerekçe: uygulamanın sunucusu yok, ağ isteği yok, analiz/çökme raporu SDK'sı yok. Veri cihazdaki SQLite'ta. Yedek, kullanıcının sistem paylaşım menüsünden **kendi seçtiği** uygulamaya gönderdiği bir dosyadır; uygulama veriyi kendisi cihaz dışına aktarmaz.
-- Uygulamanız gerekli kullanıcı verisi türlerinden herhangi birini topluyor veya paylaşıyor mu? → **Hayır**
-- (Hayır seçilince şifreleme / silme soruları açılmaz.)
-- İzinler (`dumpsys` 2026-10-21): INTERNET, ACCESS_NETWORK_STATE, VIBRATE + kütüphane iç izni; kamera, mikrofon, depolama, konum yok. Logo ve yedek dosyası sistem seçicileriyle, izinsiz.
+### 4a. Uygulama erişimi talimatı (Console'a, tr ve en)
+- Ad: `İnceleme hesabı` · Kullanıcı adı: perdestudio4 hesabının e-postası · Parola: sahibinde (**bu dosyaya yazılmaz**).
+- Talimat: "Uygulamayı açın, giriş ekranında bu e-posta ve parolayla Giriş Yap'a dokunun. Hesap örnek bir perde firmasına bağlıdır ve aboneliği aktiftir; tüm ekranlar açılır. Hesaplar uygulama dışında açılır, uygulamada kayıt ekranı yoktur." / "Open the app and sign in with this email and password on the login screen. The account belongs to a sample curtain shop with an active subscription; all screens are available. Accounts are created outside the app; there is no sign-up screen in the app."
+- Hesabın bitiş tarihi 2099, Perde Studio Demo firması (PM 12-04). Üretim başvurusundan önce PM girişi bir kez dener.
 
-**Faz 2'de değişir:** senkron + giriş gelince form yeniden doldurulur (hesap bilgisi, müşteri verisi sunucuda). O tur contract'ında madde olur. Aynı turda **Uygulama erişimi** "bazı işlevler kısıtlı"ya döner: tablette kayıt yok (kayıt web'de), bu yüzden inceleme ekibine çalışan bir deneme hesabı (e-posta + parola, aboneliği aktif) verilir; verilmezse sürüm "erişilemedi" diye reddedilir.
+## 5. Veri güvenliği formu (2026-12-07, bulut + giriş)
+Gerekçe: uygulama girişte e-posta ve parola gönderir; girilen bütün iş verisi (müşteri, sipariş, imza, firma bilgileri, logo) şifreli bağlantıyla firmanın bulut alanına (Supabase, AB) senkron edilir. Supabase, Cloudflare, Resend bizim adımıza işleyen hizmet sağlayıcılar: Play tanımında **paylaşım değil**. Reklam, analiz, çökme raporu SDK'sı yok; cihaz kimliği, konum toplanmaz.
+
+**Genel sorular**
+- Uygulamanız gerekli kullanıcı verisi türlerinden herhangi birini topluyor veya paylaşıyor mu? → **Evet**
+- Toplanan bütün kullanıcı verileri aktarım sırasında şifreleniyor mu? → **Evet** (HTTPS)
+- Kullanıcıların verilerinin silinmesini istemeleri için bir yol sunuyor musunuz? → **Evet**; hesap silme URL'si `https://perdestudio.com.tr/account-deletion`. Kısmi silme: uygulamada müşteri/sipariş kalıcı silinebilir (isteğe bağlı işaret).
+- Hesap oluşturma: **Kullanıcı adı + parola**, hesap uygulama dışında (web) açılır.
+
+**Veri türleri** (hepsi: Toplanır **Evet** · Paylaşılır **Hayır** · Geçici işleme **Hayır**)
+
+| Kategori → tür | Ne | Zorunlu mu | Amaç |
+|---|---|---|---|
+| Kişisel bilgiler → Ad | kullanıcının adı (hesap), müşteri adları | İsteğe bağlı | Uygulama işlevi, Hesap yönetimi |
+| Kişisel bilgiler → E-posta adresi | giriş e-postası | **Zorunlu** | Hesap yönetimi, Uygulama işlevi |
+| Kişisel bilgiler → Telefon numarası | müşteri ve firma telefonu | İsteğe bağlı | Uygulama işlevi |
+| Kişisel bilgiler → Adres | müşteri ve firma adresi | İsteğe bağlı | Uygulama işlevi |
+| Kişisel bilgiler → Diğer bilgiler | sözleşmede T.C. kimlik no, vergi no, imzalar | İsteğe bağlı | Uygulama işlevi |
+| Finansal bilgiler → Diğer finansal bilgiler | sipariş tutarları, iskonto, kapora, alınan ödeme | İsteğe bağlı | Uygulama işlevi |
+| Fotoğraflar ve videolar → Fotoğraflar | firma logosu (galeriden seçilen tek görsel) | İsteğe bağlı | Uygulama işlevi |
+| Uygulama etkinliği → Diğer kullanıcı içeriği | ölçüler, pencere çizimleri, notlar, sözleşme maddeleri, katalog | İsteğe bağlı | Uygulama işlevi |
+
+Seçilmeyenler: konum, web geçmişi, mesajlar, ses, dosyalar, takvim, kişiler, sağlık, uygulama bilgileri ve performans (çökme/teşhis), cihaz veya diğer kimlikler.
+
+İzinler (`dumpsys` 2026-10-21, 1.0.18'de üç `uses-feature required=false`): INTERNET, ACCESS_NETWORK_STATE, VIBRATE + kütüphane iç izni; kamera, mikrofon, konum yok. Logo ve yedek dosyası sistem seçicileriyle, izinsiz.
 
 ## 6. Kapalı test
 - Kanal: **Kapalı test** (Alfa). Test kullanıcıları: e-posta listesi "Perde Studio testçileri" — sahibi + perdeci Gmail'i (+ 12 kişi koşulu sahibinin bildiği üzere).
