@@ -76,22 +76,22 @@ Tablet için tasarlandı (yatay ekran).
 - Talimat: "Uygulamayı açın, giriş ekranında bu e-posta ve parolayla Giriş Yap'a dokunun. Hesap örnek bir perde firmasına bağlıdır ve aboneliği aktiftir; tüm ekranlar açılır. Hesaplar uygulama dışında açılır, uygulamada kayıt ekranı yoktur." / "Open the app and sign in with this email and password on the login screen. The account belongs to a sample curtain shop with an active subscription; all screens are available. Accounts are created outside the app; there is no sign-up screen in the app."
 - Hesabın bitiş tarihi 2099, Perde Studio Demo firması (PM 12-04). Üretim başvurusundan önce PM girişi bir kez dener.
 
-## 5. Veri güvenliği formu (2026-12-07, bulut + giriş)
+## 5. Veri güvenliği formu (2026-12-07, bulut + giriş; sahibi Console'a girdi, önizleme PM'le kontrol edildi)
 Gerekçe: uygulama girişte e-posta ve parola gönderir; girilen bütün iş verisi (müşteri, sipariş, imza, firma bilgileri, logo) şifreli bağlantıyla firmanın bulut alanına (Supabase, AB) senkron edilir. Supabase, Cloudflare, Resend bizim adımıza işleyen hizmet sağlayıcılar: Play tanımında **paylaşım değil**. Reklam, analiz, çökme raporu SDK'sı yok; cihaz kimliği, konum toplanmaz.
 
 **Genel sorular**
 - Uygulamanız gerekli kullanıcı verisi türlerinden herhangi birini topluyor veya paylaşıyor mu? → **Evet**
 - Toplanan bütün kullanıcı verileri aktarım sırasında şifreleniyor mu? → **Evet** (HTTPS)
-- Kullanıcıların verilerinin silinmesini istemeleri için bir yol sunuyor musunuz? → **Evet**; hesap silme URL'si `https://perdestudio.com.tr/account-deletion`. Kısmi silme: uygulamada müşteri/sipariş kalıcı silinebilir (isteğe bağlı işaret).
+- Kullanıcıların verilerinin silinmesini istemeleri için bir yol sunuyor musunuz? → **Evet**; hesap silme URL'si `https://perdestudio.com.tr/account-deletion`. Kısmi silme sorusu (isteğe bağlı): **Hayır** (Evet ayrı bir kısmi silme sayfası URL'si ister, yok).
 - Hesap oluşturma: **Kullanıcı adı + parola**, hesap uygulama dışında (web) açılır.
 
 **Veri türleri** (hepsi: Toplanır **Evet** · Paylaşılır **Hayır** · Geçici işleme **Hayır**)
 
 | Kategori → tür | Ne | Zorunlu mu | Amaç |
 |---|---|---|---|
-| Kişisel bilgiler → Ad | kullanıcının adı (hesap), müşteri adları | İsteğe bağlı | Uygulama işlevi, Hesap yönetimi |
+| Kişisel bilgiler → Ad | kullanıcının adı (hesap), müşteri adları | **Zorunlu** (kayıtta ad soyad) | Uygulama işlevi, Hesap yönetimi |
 | Kişisel bilgiler → E-posta adresi | giriş e-postası | **Zorunlu** | Hesap yönetimi, Uygulama işlevi |
-| Kişisel bilgiler → Telefon numarası | müşteri ve firma telefonu | İsteğe bağlı | Uygulama işlevi |
+| Kişisel bilgiler → Telefon numarası | kullanıcının cebi, firma ve müşteri telefonu | **Zorunlu** (kayıtta cep + firma telefonu) | Uygulama işlevi, Hesap yönetimi |
 | Kişisel bilgiler → Adres | müşteri ve firma adresi | İsteğe bağlı | Uygulama işlevi |
 | Kişisel bilgiler → Diğer bilgiler | sözleşmede T.C. kimlik no, vergi no, imzalar | İsteğe bağlı | Uygulama işlevi |
 | Finansal bilgiler → Diğer finansal bilgiler | sipariş tutarları, iskonto, kapora, alınan ödeme | İsteğe bağlı | Uygulama işlevi |
