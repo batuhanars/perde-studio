@@ -1,6 +1,6 @@
-import { MONEY_PARSE_ERROR, moneyTextError, validateProductVariant } from './catalog';
-import { createMechanical } from './product';
-import type { LayerAddon, ProductLayer } from './types';
+import { MONEY_PARSE_ERROR, moneyTextError, validateProductVariant } from '@shared/domain/catalog';
+import { createMechanical } from '@shared/domain/product';
+import type { LayerAddon, ProductLayer } from '@shared/domain/types';
 import { pricingRowModel } from '../screens/measurement/components/pricingRowModel';
 
 // Teslim Revize AN6: perde toplamı (ek kalemler dahil) ve tek para hata metni.

@@ -1,7 +1,7 @@
-import { defaultShopSettings } from '../domain/catalog';
-import { layerTotal } from '../domain/pricing';
-import { optionsSummary } from '../domain/productOptions';
-import type { LayerAddon, ProductLayer } from '../domain/types';
+import { defaultShopSettings } from '@shared/domain/catalog';
+import { layerTotal } from '@shared/domain/pricing';
+import { optionsSummary } from '@shared/domain/productOptions';
+import type { LayerAddon, ProductLayer } from '@shared/domain/types';
 import { useCatalogStore } from './catalogStore';
 import { useMeasurementStore } from './measurementStore';
 

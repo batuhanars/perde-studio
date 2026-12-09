@@ -10,12 +10,12 @@ import {
   type ComponentDetail,
   type ComponentPick,
   type LayerComponent,
-} from '../../../domain/layerComponents';
-import { emptyGlassIds, innerWalls } from '../../../domain/product';
-import { MECHANICAL_TYPES, PRODUCT_GROUPS, PRODUCT_TYPES } from '../../../domain/productTypes';
-import type { CurtainSide, MechanicalProductType, ProductType, Window } from '../../../domain/types';
+} from '@shared/domain/layerComponents';
+import { emptyGlassIds, innerWalls } from '@shared/domain/product';
+import { MECHANICAL_TYPES, PRODUCT_GROUPS, PRODUCT_TYPES } from '@shared/domain/productTypes';
+import type { CurtainSide, MechanicalProductType, ProductType, Window } from '@shared/domain/types';
 import { clampWidth, LAYOUT, TOUCH } from '../../../theme/layout';
-import { countGlasses, isMechanicalType } from '../../../theme/mechanicalRows';
+import { countGlasses, isMechanicalType } from '@shared/drawing/mechanicalRows';
 import { ChoiceButton } from './ChoiceButton';
 import { COMPONENT_STEP_TITLES, ComponentAddFlow, type ComponentFlowStep } from './ComponentAddFlow';
 import { RustikAttachmentsContent } from './RustikAttachmentsContent';

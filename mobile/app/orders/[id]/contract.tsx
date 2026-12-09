@@ -1,6 +1,6 @@
 import { Redirect, useLocalSearchParams } from 'expo-router';
 
-import { isOrderLocked, measurementRouteDecision } from '../../../src/domain/order';
+import { isOrderLocked, measurementRouteDecision } from '@shared/domain/order';
 import { ContractScreen } from '../../../src/screens/contract/ContractScreen';
 import { useMeasurementStore } from '../../../src/store/measurementStore';
 

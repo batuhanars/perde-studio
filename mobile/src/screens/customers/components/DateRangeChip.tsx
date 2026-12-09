@@ -4,9 +4,9 @@ import { Modal, Platform, Pressable, useWindowDimensions, View } from 'react-nat
 
 import { AppText } from '../../../components/ui/AppText';
 import { MaterialIcons } from '../../../components/ui/Icon';
-import type { DateRange } from '../../../domain/archiveSearch';
-import { formatDateRangeLabel, normalizeDateRange } from '../../../domain/archiveSearch';
-import { deliveryDateFromPicker, deliveryDateToPickerValue } from '../../../domain/orderSummary';
+import type { DateRange } from '@shared/domain/archiveSearch';
+import { formatDateRangeLabel, normalizeDateRange } from '@shared/domain/archiveSearch';
+import { deliveryDateFromPicker, deliveryDateToPickerValue } from '@shared/domain/orderSummary';
 import { clampWidth, LAYOUT, TOUCH } from '../../../theme/layout';
 
 interface DateRangeChipProps {

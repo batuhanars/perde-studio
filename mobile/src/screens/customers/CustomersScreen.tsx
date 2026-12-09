@@ -2,10 +2,10 @@ import { useRouter } from 'expo-router';
 import { useCallback, useDeferredValue, useMemo, useState } from 'react';
 import { View } from 'react-native';
 
-import type { DateRange } from '../../domain/archiveSearch';
-import type { CustomerFilter } from '../../domain/customer';
-import { activeCustomers, emptyCustomersMessage } from '../../domain/customer';
-import { activeOrders } from '../../domain/order';
+import type { DateRange } from '@shared/domain/archiveSearch';
+import type { CustomerFilter } from '@shared/domain/customer';
+import { activeCustomers, emptyCustomersMessage } from '@shared/domain/customer';
+import { activeOrders } from '@shared/domain/order';
 import { useSyncMode } from '../../store/syncMode';
 import { BackupReminderBar } from './components/BackupReminderBar';
 import { CustomersTopBar } from './components/CustomersTopBar';

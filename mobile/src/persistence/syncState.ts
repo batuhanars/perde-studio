@@ -1,5 +1,5 @@
-import type { Db } from './db';
-import { TABLE_COLUMNS, TABLES_PARENT_FIRST, type TableName, type TableRowMap } from './rows';
+import type { Db } from '@shared/persistence/db';
+import { TABLE_COLUMNS, TABLES_PARENT_FIRST, type TableName, type TableRowMap } from '@shared/persistence/rows';
 
 /**
  * Yerel senkron durumunun okunması (Senkron K4b-3). Yalnız okur; işaretleri `applyRowOps.ts` yazar.

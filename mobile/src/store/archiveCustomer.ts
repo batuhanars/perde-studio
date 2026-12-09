@@ -1,4 +1,4 @@
-import { activeOrders } from '../domain/order';
+import { activeOrders } from '@shared/domain/order';
 import { useCustomerStore } from './customerStore';
 import { useMeasurementStore } from './measurementStore';
 

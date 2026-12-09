@@ -1,6 +1,6 @@
-import { followVariantQuantities } from '../../domain/layerAddons';
-import { isOrderLocked, type Order } from '../../domain/order';
-import type { ProductLayer, Room, Window, WidthSegment } from '../../domain/types';
+import { followVariantQuantities } from '@shared/domain/layerAddons';
+import { isOrderLocked, type Order } from '@shared/domain/order';
+import type { ProductLayer, Room, Window, WidthSegment } from '@shared/domain/types';
 import { preserveIdentity, reindex } from '../../lib/arrays';
 import { nextNumberedName } from '../../lib/numberedName';
 import type { MeasurementStore } from './types';

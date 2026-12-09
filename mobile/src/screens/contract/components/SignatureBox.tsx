@@ -1,7 +1,7 @@
 import { Pressable, View } from 'react-native';
 
 import { AppText } from '../../../components/ui/AppText';
-import type { Signature } from '../../../domain/signature';
+import type { Signature } from '@shared/domain/signature';
 import { SignatureDrawing } from './SignatureDrawing';
 
 interface SignatureBoxProps {

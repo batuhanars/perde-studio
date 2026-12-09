@@ -10,7 +10,7 @@ import {
   mechanicalEndRatio,
   mechanicalRowBand,
   mechanicalRows,
-} from '../theme/mechanicalRows';
+} from './mechanicalRows';
 
 /** Pencere gövdesinin piksel dikdörtgeni (tuval koordinatlarında). */
 export interface BodyRect {
@@ -748,7 +748,7 @@ export function productLayerPlacements(
   segments: readonly WidthSegment[],
   segmentRanges: readonly SegmentRange[],
   body: BodyRect,
-  total: Measurement,
+  _total: Measurement,
   windowHeights?: { leftHeight: Measurement; rightHeight: Measurement },
   ribbonSpacingCm: number | null = null
 ): LayerPlacement[] {

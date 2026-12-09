@@ -1,7 +1,7 @@
 import { Pressable, ScrollView } from 'react-native';
 
 import { AppText } from '../../components/ui/AppText';
-import { CATALOG_CATEGORIES, type CatalogCategory } from '../../domain/catalog';
+import { CATALOG_CATEGORIES, type CatalogCategory } from '@shared/domain/catalog';
 import { TOUCH } from '../../theme/layout';
 
 interface CatalogTabsProps {

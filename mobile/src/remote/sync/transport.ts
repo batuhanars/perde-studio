@@ -2,7 +2,7 @@ import { CURRENT_SCHEMA_VERSION } from '../../persistence/migrations';
 import { getClient } from '../client';
 import { RemoteFailure, toRemoteFailure } from '../errors';
 import type { PushPayload, PushResponse, SyncTransport } from './engine';
-import type { PulledPayload } from './mapping';
+import type { PulledPayload } from '@shared/sync/mapping';
 
 /**
  * Senkron ağ katmanı (Senkron K4b-3): `sync_push` ve `sync_pull` RPC'leri (K4a). Supabase'e `client.ts`

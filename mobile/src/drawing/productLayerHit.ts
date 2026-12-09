@@ -1,5 +1,5 @@
 import { TOUCH } from '../theme/layout';
-import { RUSTIK_RADIUS_DP } from './patternGeometry';
+import { RUSTIK_RADIUS_DP } from '@shared/drawing/patternGeometry';
 import {
   fonOutline,
   fonSpanAtY,
@@ -8,7 +8,7 @@ import {
   rustikCenters,
   rustikLine,
   tulGatherOutlines,
-} from './productLayerGeometry';
+} from '@shared/drawing/productLayerGeometry';
 
 /** Rustik çizgisinin her iki yanındaki dokunma payı (dp): çizgi ince, parmak 44dp (Teslim J7). */
 export const RUSTIK_HIT_PAD_DP = TOUCH.rowMin / 2;

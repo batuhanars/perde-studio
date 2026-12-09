@@ -1,8 +1,8 @@
 import { memo } from 'react';
 import { View } from 'react-native';
 
-import type { Customer } from '../../../domain/customer';
-import type { CustomerOrderStats } from '../../../domain/order';
+import type { Customer } from '@shared/domain/customer';
+import type { CustomerOrderStats } from '@shared/domain/order';
 import type { ArchiveRecordActions } from '../../archive/ArchiveMenuButton';
 import { CustomerCard } from './CustomerCard';
 

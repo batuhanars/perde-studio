@@ -1,5 +1,5 @@
 import { applyPulledRows } from '../persistence/applyRowOps';
-import type { Db, SqlValue } from '../persistence/db';
+import type { Db, SqlValue } from '@shared/persistence/db';
 import { migrate } from '../persistence/migrations';
 import { getAppDb, reloadFromDb, resetPersistenceForTests, startPersistence } from '../persistence/startPersistence';
 import { openNodeDb } from '../persistence/testing/nodeDb';

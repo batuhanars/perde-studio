@@ -4,9 +4,9 @@ import { Pressable, View } from 'react-native';
 import { RowChevron } from '../../../components/shared/RowChevron';
 import { ROW_PRESSED_CLASS } from '../../../components/shared/rowChevronStyle';
 import { AppText } from '../../../components/ui/AppText';
-import type { Customer } from '../../../domain/customer';
-import { initialsFromName } from '../../../domain/customer';
-import { formatOrderDate } from '../../../domain/order';
+import type { Customer } from '@shared/domain/customer';
+import { initialsFromName } from '@shared/domain/customer';
+import { formatOrderDate } from '@shared/domain/order';
 import { ArchiveMenuButton, type ArchiveRecordActions } from '../../archive/ArchiveMenuButton';
 
 interface CustomerCardProps {

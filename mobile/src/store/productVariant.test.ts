@@ -1,9 +1,9 @@
-import { activeVariantsOf, defaultShopSettings, layerFabricLines, validateProductVariant, type ProductVariant } from '../domain/catalog';
-import { buildOrderDocument, type DocLine, type QuoteDocument } from '../domain/document';
-import { orderSummaryNotIncluded, orderSummaryRows, summaryRow } from '../domain/orderSummary';
-import { variantPriceText } from '../domain/pricing';
+import { activeVariantsOf, defaultShopSettings, layerFabricLines, validateProductVariant, type ProductVariant } from '@shared/domain/catalog';
+import { buildOrderDocument, type DocLine, type QuoteDocument } from '@shared/domain/document';
+import { orderSummaryNotIncluded, orderSummaryRows, summaryRow } from '@shared/domain/orderSummary';
+import { variantPriceText } from '@shared/domain/pricing';
 import { pricingRowModel } from '../screens/measurement/components/pricingRowModel';
-import type { ProductLayer } from '../domain/types';
+import type { ProductLayer } from '@shared/domain/types';
 import { useCatalogStore } from './catalogStore';
 import { useMeasurementStore } from './measurementStore';
 

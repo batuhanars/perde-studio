@@ -4,7 +4,7 @@ import { TextInput, View } from 'react-native';
 import { FormModal } from '../../components/shared/FormModal';
 import { useFieldChain } from '../../components/shared/useFieldChain';
 import { AppText } from '../../components/ui/AppText';
-import { validatePleatType, type PleatType } from '../../domain/catalog';
+import { validatePleatType, type PleatType } from '@shared/domain/catalog';
 import { useCatalogStore } from '../../store/catalogStore';
 import { TOUCH } from '../../theme/layout';
 

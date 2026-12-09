@@ -1,8 +1,8 @@
-import { defaultShopSettings } from '../domain/catalog';
-import { layerHasEnteredData, pliseLowerRemovedBy } from '../domain/layerOptions';
-import { isPaired, productLayerLabels } from '../domain/product';
-import { effectiveChainSide } from '../domain/product';
-import type { JaluziLayer, MechanicalLayer, PliseLayer, StorLayer } from '../domain/types';
+import { defaultShopSettings } from '@shared/domain/catalog';
+import { layerHasEnteredData, pliseLowerRemovedBy } from '@shared/domain/layerOptions';
+import { isPaired, productLayerLabels } from '@shared/domain/product';
+import { effectiveChainSide } from '@shared/domain/product';
+import type { JaluziLayer, MechanicalLayer, PliseLayer, StorLayer } from '@shared/domain/types';
 import { useCatalogStore } from './catalogStore';
 import { useMeasurementStore } from './measurementStore';
 

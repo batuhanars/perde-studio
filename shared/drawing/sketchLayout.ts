@@ -1,6 +1,6 @@
 import type { ProductOptions } from '../domain/productOptions';
 import type { CurtainSide, Measurement, PairPart, ProductLayer, WidthSegment } from '../domain/types';
-import { bodyHeightFactor, isMechanicalType, mechanicalRows } from '../theme/mechanicalRows';
+import { bodyHeightFactor, isMechanicalType, mechanicalRows } from './mechanicalRows';
 import { type BodyRect, type LayerPlacement, productLayerPlacements } from './productLayerGeometry';
 
 /**

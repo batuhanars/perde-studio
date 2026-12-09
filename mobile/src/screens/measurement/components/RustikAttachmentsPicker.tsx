@@ -2,7 +2,7 @@ import { Modal, Pressable, useWindowDimensions, View } from 'react-native';
 
 import { AppText } from '../../../components/ui/AppText';
 import { MaterialIcons } from '../../../components/ui/Icon';
-import type { ProductLayer } from '../../../domain/types';
+import type { ProductLayer } from '@shared/domain/types';
 import { clampWidth, LAYOUT, TOUCH } from '../../../theme/layout';
 import { RustikAttachmentsContent } from './RustikAttachmentsContent';
 

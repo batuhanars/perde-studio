@@ -1,9 +1,9 @@
-import { defaultShopSettings } from '../domain/catalog';
-import { buildOrderDocument, type DocLine, type QuoteDocument } from '../domain/document';
-import { followVariantQuantity, variantAddonOf } from '../domain/layerAddons';
-import { orderMoney } from '../domain/orderSummary';
-import { layerTotal } from '../domain/pricing';
-import type { LayerAddon, ProductLayer } from '../domain/types';
+import { defaultShopSettings } from '@shared/domain/catalog';
+import { buildOrderDocument, type DocLine, type QuoteDocument } from '@shared/domain/document';
+import { followVariantQuantity, variantAddonOf } from '@shared/domain/layerAddons';
+import { orderMoney } from '@shared/domain/orderSummary';
+import { layerTotal } from '@shared/domain/pricing';
+import type { LayerAddon, ProductLayer } from '@shared/domain/types';
 import { useCatalogStore } from './catalogStore';
 import { useMeasurementStore } from './measurementStore';
 

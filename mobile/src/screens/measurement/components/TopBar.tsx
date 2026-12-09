@@ -2,7 +2,7 @@ import { Pressable, View } from 'react-native';
 
 import { BackButton } from '../../../components/shared/BackButton';
 import { AppText } from '../../../components/ui/AppText';
-import { measurementSubtitle } from '../../../domain/order';
+import { measurementSubtitle } from '@shared/domain/order';
 import { useCustomerStore } from '../../../store/customerStore';
 import { useMeasurementStore } from '../../../store/measurementStore';
 import { TOUCH } from '../../../theme/layout';

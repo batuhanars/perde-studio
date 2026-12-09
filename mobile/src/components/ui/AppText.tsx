@@ -1,6 +1,6 @@
 import { Text, type TextProps } from 'react-native';
 
-import { toTurkishUpperCase } from '../../lib/text';
+import { toTurkishUpperCase } from '@shared/lib/text';
 import { mergeTextClassName } from './textClassName';
 
 /**

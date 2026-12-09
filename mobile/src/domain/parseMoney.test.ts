@@ -1,6 +1,6 @@
-import { buildFabricInput, buildLineItemCatalogSave, defaultShopSettings, validateProductVariant } from './catalog';
-import { parseMoney, parseNum } from './measurement';
-import { buildOrderItemInput } from './orderSummary';
+import { buildFabricInput, buildLineItemCatalogSave, defaultShopSettings, validateProductVariant } from '@shared/domain/catalog';
+import { parseMoney, parseNum } from '@shared/domain/measurement';
+import { buildOrderItemInput } from '@shared/domain/orderSummary';
 import { useCatalogStore } from '../store/catalogStore';
 
 // Teslim Revize AN5: para alanında binlik ayraç. Nokta yalnız üçlü grup, virgül ondalık.

@@ -1,7 +1,7 @@
 import { Redirect, useLocalSearchParams } from 'expo-router';
 import { useEffect } from 'react';
 
-import { measurementRouteDecision } from '../../../src/domain/order';
+import { measurementRouteDecision } from '@shared/domain/order';
 import { MeasurementScreen } from '../../../src/screens/measurement/MeasurementScreen';
 import { useMeasurementStore } from '../../../src/store/measurementStore';
 

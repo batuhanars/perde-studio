@@ -1,8 +1,8 @@
 import { Keyboard } from 'react-native';
 
-import { totalWidth } from '../domain/measurement';
-import { productLayerLabels } from '../domain/product';
-import { windowWidthUnits } from '../theme/windowWidth';
+import { totalWidth } from '@shared/domain/measurement';
+import { productLayerLabels } from '@shared/domain/product';
+import { windowWidthUnits } from '@shared/drawing/windowWidth';
 import { useMeasurementStore } from './measurementStore';
 
 /** Testte kullanılan taban kutu genişliği (dp) — ekran değeri store'a parametre olarak girer. */

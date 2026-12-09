@@ -4,7 +4,7 @@ import { type LayoutChangeEvent, View } from 'react-native';
 
 import { confirmUnlockOrder } from '../../components/shared/confirmOrderLock';
 import { LockedStrip } from '../../components/shared/LockedStrip';
-import { lockedLabel } from '../../domain/order';
+import { lockedLabel } from '@shared/domain/order';
 import { useMeasurementStore } from '../../store/measurementStore';
 import { useAccountReadOnly } from '../../store/authStore';
 import { isSelectedOrderLocked } from '../../store/measurement/roomTree';

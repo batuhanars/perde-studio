@@ -1,8 +1,8 @@
-import { createFon, createMechanical, createMechanicalPair, createTul } from '../domain/product';
-import type { FonOptions, PliseKind, TulGather } from '../domain/productOptions';
-import type { ProductLayer } from '../domain/types';
-import { detailOpsSvg } from '../documents/detailOpsSvg';
-import { DOC_COLORS } from '../documents/documentColors';
+import { createFon, createMechanical, createMechanicalPair, createTul } from '@shared/domain/product';
+import type { FonOptions, PliseKind, TulGather } from '@shared/domain/productOptions';
+import type { ProductLayer } from '@shared/domain/types';
+import { detailOpsSvg } from '@shared/documents/detailOpsSvg';
+import { DOC_COLORS } from '@shared/documents/documentColors';
 import { SKIA_COLORS } from '../theme/skiaColors';
 import {
   batchDrawOps,
@@ -20,10 +20,10 @@ import {
   WALLPAPER_DOT_RADIUS_DP,
   WALLPAPER_DOT_SPACING_DP,
   ZEBRA_BAND_COUNT,
-} from './layerDetails';
-import { CHAIN_INSET_DP, chainShape } from './patternGeometry';
+} from '@shared/drawing/layerDetails';
+import { CHAIN_INSET_DP, chainShape } from '@shared/drawing/patternGeometry';
 import { labelRect } from '../screens/measurement/components/noteMarkerGeometry';
-import { type BodyRect, fonEdge, fonOutline, fonSpanAtY, GATHER_HEIGHT_RATIO, type LayerPlacement, pairPartBox, productCanvasLabel, productLayerPlacements } from './productLayerGeometry';
+import { type BodyRect, fonEdge, fonOutline, fonSpanAtY, GATHER_HEIGHT_RATIO, type LayerPlacement, pairPartBox, productCanvasLabel, productLayerPlacements } from '@shared/drawing/productLayerGeometry';
 
 const BODY: BodyRect = { left: 0, top: 0, right: 400, bottom: 200 };
 

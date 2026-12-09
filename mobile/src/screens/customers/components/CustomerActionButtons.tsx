@@ -1,7 +1,7 @@
 import { Linking, Pressable, View } from 'react-native';
 
 import { AppText } from '../../../components/ui/AppText';
-import { addressMapUrl, canCallCustomer, canLocateCustomer, phoneCallUrl } from '../../../domain/customer';
+import { addressMapUrl, canCallCustomer, canLocateCustomer, phoneCallUrl } from '@shared/domain/customer';
 import { TOUCH } from '../../../theme/layout';
 import { ACTIONS_WIDTH } from './customerInfoLayout';
 

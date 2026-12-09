@@ -21,4 +21,4 @@ jest.mock('expo-crypto', () => ({
 }));
 
 // Platformsuz `lib/id.ts` üreticiyi dışarıdan alır (Web S1 §2): testte Node'un gerçek UUID'si.
-require('./src/lib/id').configureIdGenerator(() => require('node:crypto').randomUUID());
+require('../shared/lib/id').configureIdGenerator(() => require('node:crypto').randomUUID());

@@ -1,8 +1,8 @@
 import { Group, Rect } from '@shopify/react-native-skia';
 
-import type { WidthSegment } from '../../../domain/types';
+import type { WidthSegment } from '@shared/domain/types';
 import { SKIA_COLORS } from '../../../theme/skiaColors';
-import type { BodyRect } from '../../../drawing/productLayerGeometry';
+import type { BodyRect } from '@shared/drawing/productLayerGeometry';
 
 interface WallFillsProps {
   segments: readonly WidthSegment[];

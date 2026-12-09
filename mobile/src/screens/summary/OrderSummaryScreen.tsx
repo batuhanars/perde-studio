@@ -8,9 +8,9 @@ import { LockedStrip } from '../../components/shared/LockedStrip';
 import { ActionMenu } from '../../components/shared/ActionMenu';
 import type { Rect } from '../../components/shared/keypadPosition';
 import { AppText } from '../../components/ui/AppText';
-import { isOrderLocked, lockedLabel, type Order, type OrderItem } from '../../domain/order';
-import { orderSupplyCounts } from '../../domain/supplyStatus';
-import { accessoriesLabel, orderMoney, orderSummaryNotIncludedGroups, orderSummaryRows, orderWarningText, summarySubtitle } from '../../domain/orderSummary';
+import { isOrderLocked, lockedLabel, type Order, type OrderItem } from '@shared/domain/order';
+import { orderSupplyCounts } from '@shared/domain/supplyStatus';
+import { accessoriesLabel, orderMoney, orderSummaryNotIncludedGroups, orderSummaryRows, orderWarningText, summarySubtitle } from '@shared/domain/orderSummary';
 import { useAccountReadOnly } from '../../store/authStore';
 import { useCatalogStore } from '../../store/catalogStore';
 import { useCustomerStore } from '../../store/customerStore';
@@ -25,7 +25,7 @@ import { SupplyStrip } from './SupplyStrip';
 import { SummaryTopBar } from './SummaryTopBar';
 import { WarningStrip } from './WarningStrip';
 import { ReopenedNotice } from '../../components/shared/ReopenedNotice';
-import { contractReopenNotice } from '../../domain/contract';
+import { contractReopenNotice } from '@shared/domain/contract';
 
 /** Aksesuar formu durumu: kapalı / yeni kalem / mevcut kalemi düzenle. */
 type FormState = { kind: 'closed' } | { kind: 'new' } | { kind: 'edit'; item: OrderItem };

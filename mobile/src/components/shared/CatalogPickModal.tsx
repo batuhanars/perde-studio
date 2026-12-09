@@ -10,8 +10,8 @@ import {
   searchFabrics,
   type CatalogCategory,
   type Fabric,
-} from '../../domain/catalog';
-import { formatMoney } from '../../domain/pricing';
+} from '@shared/domain/catalog';
+import { formatMoney } from '@shared/domain/pricing';
 import { FabricFormBox } from '../../screens/catalog/FabricFormBox';
 import { useCatalogStore } from '../../store/catalogStore';
 import { CATALOG_MODAL_HEIGHT_RATIO, clampWidth, LAYOUT, TOUCH } from '../../theme/layout';

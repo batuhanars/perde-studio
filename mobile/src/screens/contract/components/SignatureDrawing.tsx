@@ -2,7 +2,7 @@ import { Canvas, Group, Path, Skia } from '@shopify/react-native-skia';
 import { useMemo, useState } from 'react';
 import { View, type LayoutChangeEvent } from 'react-native';
 
-import { signatureToSvgPath, type Signature } from '../../../domain/signature';
+import { signatureToSvgPath, type Signature } from '@shared/domain/signature';
 
 /** Çizgi kalınlığı, görünür kutu pikseli cinsinden (ölçekten bağımsız, her kutuda aynı kalınlık). */
 const STROKE_PX = 2.6;

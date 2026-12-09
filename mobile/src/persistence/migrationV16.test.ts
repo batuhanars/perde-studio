@@ -1,8 +1,8 @@
-import { defaultShopSettings } from '../domain/catalog';
-import { buildContractSnapshot, type OrderContract } from '../domain/contract';
-import type { Order } from '../domain/order';
+import { defaultShopSettings } from '@shared/domain/catalog';
+import { buildContractSnapshot, type OrderContract } from '@shared/domain/contract';
+import type { Order } from '@shared/domain/order';
 import { applyRowOps } from './applyRowOps';
-import type { Db, SqlValue } from './db';
+import type { Db, SqlValue } from '@shared/persistence/db';
 import { diffCatalog, diffOrders } from './diff';
 import { loadAll } from './loadAll';
 import { CURRENT_SCHEMA_VERSION, MIGRATIONS, migrate, readUserVersion } from './migrations';

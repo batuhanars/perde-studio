@@ -65,6 +65,16 @@
     "preset": "jest-expo",
     "setupFiles": [
       "<rootDir>/jest.setup.js"
+    ],
+    "roots": [
+      "<rootDir>",
+      "<rootDir>/../shared"
+    ],
+    "moduleNameMapper": {
+      "^@shared/(.*)$": "<rootDir>/../shared/$1"
+    },
+    "modulePaths": [
+      "<rootDir>/node_modules"
     ]
   }
 }

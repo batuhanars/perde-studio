@@ -2,11 +2,11 @@ import fs from 'node:fs';
 import os from 'node:os';
 import path from 'node:path';
 
-import { createMechanical, createTul, createWallpaper } from '../domain/product';
-import type { ProductLayer, Room } from '../domain/types';
+import { createMechanical, createTul, createWallpaper } from '@shared/domain/product';
+import type { ProductLayer, Room } from '@shared/domain/types';
 import { applyRowOps } from './applyRowOps';
 import { inspectBackup, restoreFromFile } from './backup';
-import type { Db, SqlValue } from './db';
+import type { Db, SqlValue } from '@shared/persistence/db';
 import { diffOrders } from './diff';
 import { loadAll } from './loadAll';
 import { CURRENT_SCHEMA_VERSION, MIGRATIONS, migrate, readUserVersion } from './migrations';

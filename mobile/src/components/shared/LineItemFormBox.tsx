@@ -1,11 +1,11 @@
 import { useEffect, useRef, useState } from 'react';
 import { Pressable, TextInput, View } from 'react-native';
 
-import { buildLineItemCatalogSave, fabricUnitLabel, moneyTextError, priceToText, type CatalogCategory, type Fabric } from '../../domain/catalog';
-import type { OrderItem } from '../../domain/order';
-import { applyCatalogPick, catalogCardPriceText, catalogCardTitle, leaveCatalogSummary, lineItemFormMode } from '../../domain/lineItemForm';
-import { buildOrderItemInput } from '../../domain/orderSummary';
-import type { FabricUnit } from '../../domain/types';
+import { buildLineItemCatalogSave, fabricUnitLabel, moneyTextError, priceToText, type CatalogCategory, type Fabric } from '@shared/domain/catalog';
+import type { OrderItem } from '@shared/domain/order';
+import { applyCatalogPick, catalogCardPriceText, catalogCardTitle, leaveCatalogSummary, lineItemFormMode } from '@shared/domain/lineItemForm';
+import { buildOrderItemInput } from '@shared/domain/orderSummary';
+import type { FabricUnit } from '@shared/domain/types';
 import { useCatalogStore } from '../../store/catalogStore';
 import { TOUCH } from '../../theme/layout';
 import { AppText } from '../ui/AppText';

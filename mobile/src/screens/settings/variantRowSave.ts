@@ -1,6 +1,6 @@
-import { validateProductVariant, type ProductVariant } from '../../domain/catalog';
-import type { PliseKind } from '../../domain/productOptions';
-import type { FabricUnit } from '../../domain/types';
+import { validateProductVariant, type ProductVariant } from '@shared/domain/catalog';
+import type { PliseKind } from '@shared/domain/productOptions';
+import type { FabricUnit } from '@shared/domain/types';
 import { useCatalogStore } from '../../store/catalogStore';
 
 /**

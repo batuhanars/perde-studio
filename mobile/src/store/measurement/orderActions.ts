@@ -1,12 +1,12 @@
-import { hasAnySignature, signOrderContract } from '../../domain/contract';
-import { isOrderLocked, nextOrderNumber, normalizePaymentMethod, type Order, type OrderItem, type OrderPayment } from '../../domain/order';
-import { orderDay } from '../../domain/archiveSearch';
-import { deliveryDateToPickerValue, orderDateFromDay } from '../../domain/orderSummary';
-import { DEFAULT_SUPPLY_STATUS, type SupplyStatus } from '../../domain/supplyStatus';
-import { isIncluded } from '../../domain/product';
-import type { ProductLayer, Room } from '../../domain/types';
-import { newId } from '../../lib/id';
-import { normalizeOptionalText } from '../../lib/text';
+import { hasAnySignature, signOrderContract } from '@shared/domain/contract';
+import { isOrderLocked, nextOrderNumber, normalizePaymentMethod, type Order, type OrderItem, type OrderPayment } from '@shared/domain/order';
+import { orderDay } from '@shared/domain/archiveSearch';
+import { deliveryDateToPickerValue, orderDateFromDay } from '@shared/domain/orderSummary';
+import { DEFAULT_SUPPLY_STATUS, type SupplyStatus } from '@shared/domain/supplyStatus';
+import { isIncluded } from '@shared/domain/product';
+import type { ProductLayer, Room } from '@shared/domain/types';
+import { newId } from '@shared/lib/id';
+import { normalizeOptionalText } from '@shared/lib/text';
 import { deriveRooms, isOrderIdLocked } from './roomTree';
 import type { MeasurementStore, OrderItemInput, StoreContext, SupplyTarget } from './types';
 

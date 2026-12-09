@@ -1,4 +1,4 @@
-import type { OrderPayment, PaymentMethod } from '../../domain/order';
+import type { OrderPayment, PaymentMethod } from '@shared/domain/order';
 
 /**
  * Ödeme penceresi taslağı (Teslim Revize AU): saf mantık, ekran bileşeni yalnız çizer.

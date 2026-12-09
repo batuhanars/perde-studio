@@ -6,8 +6,8 @@ import type { Rect } from '../../../components/shared/keypadPosition';
 import { AppText } from '../../../components/ui/AppText';
 import { MaterialIcons } from '../../../components/ui/Icon';
 import { useAccountReadOnly } from '../../../store/authStore';
-import type { Customer } from '../../../domain/customer';
-import { initialsFromName } from '../../../domain/customer';
+import type { Customer } from '@shared/domain/customer';
+import { initialsFromName } from '@shared/domain/customer';
 import { CustomerActionButtons } from './CustomerActionButtons';
 import {
   ADDRESS_COLUMN_BASIS,

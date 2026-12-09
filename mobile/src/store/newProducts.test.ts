@@ -1,10 +1,10 @@
-import { categoryForProduct, defaultShopSettings } from '../domain/catalog';
-import { roomMissing } from '../domain/missing';
-import { layerQuantityUnit, quantityFormula, suggestedQuantity } from '../domain/pricing';
-import { createGuneslik, createMechanical, createTul, createWallpaper, hasChain, isMeasuredProduct, productLayerLabels } from '../domain/product';
-import type { ProductLayer, ProductType } from '../domain/types';
-import { productLayerPlacements } from '../drawing/productLayerGeometry';
-import { layerToRow, rowToLayer } from '../persistence/rows';
+import { categoryForProduct, defaultShopSettings } from '@shared/domain/catalog';
+import { roomMissing } from '@shared/domain/missing';
+import { layerQuantityUnit, quantityFormula, suggestedQuantity } from '@shared/domain/pricing';
+import { createGuneslik, createMechanical, createTul, createWallpaper, hasChain, isMeasuredProduct, productLayerLabels } from '@shared/domain/product';
+import type { ProductLayer, ProductType } from '@shared/domain/types';
+import { productLayerPlacements } from '@shared/drawing/productLayerGeometry';
+import { layerToRow, rowToLayer } from '@shared/persistence/rows';
 import { useCatalogStore } from './catalogStore';
 import { useMeasurementStore } from './measurementStore';
 

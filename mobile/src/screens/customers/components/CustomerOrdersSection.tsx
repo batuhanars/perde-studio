@@ -3,8 +3,8 @@ import { Pressable, View } from 'react-native';
 import { AppText } from '../../../components/ui/AppText';
 import { MaterialIcons } from '../../../components/ui/Icon';
 import { useAccountReadOnly } from '../../../store/authStore';
-import { formatOrderDate, mostRecentOrderDate } from '../../../domain/order';
-import type { Order } from '../../../domain/order';
+import { formatOrderDate, mostRecentOrderDate } from '@shared/domain/order';
+import type { Order } from '@shared/domain/order';
 import { OrderTable } from './OrderTable';
 
 /** Boş durumdaki kesikli "+ Yeni Sipariş" düğmesinin yüksekliği — `EmptyCustomersState`teki aynı ölçü (G10h kalıbı). */

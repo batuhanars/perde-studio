@@ -1,12 +1,12 @@
 import { View } from 'react-native';
 
 import { AppText } from '../../components/ui/AppText';
-import type { SummaryLayerGroup, SummaryNotIncludedRow, SummaryRoomGroup, SummaryRow } from '../../domain/orderSummary';
-import { UNCOUNTED_TEXT } from '../../domain/layerCalc';
-import { formatMoney, formatMoneyAmount, formatQuantity } from '../../domain/pricing';
-import { catalogNoun } from '../../domain/productTypes';
-import { toTurkishUpperCase } from '../../lib/text';
-import type { SupplyStatus } from '../../domain/supplyStatus';
+import type { SummaryLayerGroup, SummaryNotIncludedRow, SummaryRoomGroup, SummaryRow } from '@shared/domain/orderSummary';
+import { UNCOUNTED_TEXT } from '@shared/domain/layerCalc';
+import { formatMoney, formatMoneyAmount, formatQuantity } from '@shared/domain/pricing';
+import { catalogNoun } from '@shared/domain/productTypes';
+import { toTurkishUpperCase } from '@shared/lib/text';
+import type { SupplyStatus } from '@shared/domain/supplyStatus';
 import { TYPE_BADGE } from '../../theme/typeBadge';
 import { SupplyStatusChip } from './SupplyStatusChip';
 

@@ -1,9 +1,9 @@
-import type { SketchLayer, WindowSketch } from '../domain/document';
-import { FON_EDGE_STROKE_DP, FON_FOLD_OPACITY, FON_OPACITY } from '../drawing/patternGeometry';
+import type { SketchLayer, WindowSketch } from '@shared/domain/document';
+import { FON_EDGE_STROKE_DP, FON_FOLD_OPACITY, FON_OPACITY } from '@shared/drawing/patternGeometry';
 import { SKIA_COLORS } from '../theme/skiaColors';
-import { DOC_COLORS } from './documentColors';
-import { layerCanvasShortName } from '../drawing/layerNames';
-import { windowSketchSvg } from './windowSketch';
+import { DOC_COLORS } from '@shared/documents/documentColors';
+import { layerCanvasShortName } from '@shared/drawing/layerNames';
+import { windowSketchSvg } from '@shared/documents/windowSketch';
 
 const ok = (text: string) => ({ text, missing: false });
 const missing = { text: '?', missing: true };

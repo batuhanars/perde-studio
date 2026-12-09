@@ -1,6 +1,6 @@
-import { CHIP_MIN_OUTER_WIDTH } from '../../../theme/windowWidth';
-import { panelLabelSpot } from '../../../drawing/labelPlacement';
-import type { ChainShape } from '../../../drawing/patternGeometry';
+import { CHIP_MIN_OUTER_WIDTH } from '@shared/drawing/windowWidth';
+import { panelLabelSpot } from '@shared/drawing/labelPlacement';
+import type { ChainShape } from '@shared/drawing/patternGeometry';
 import {
   type BodyRect,
   isFullWidthPanelType,
@@ -9,7 +9,7 @@ import {
   LABEL_TOP_OFFSET,
   labelOrientation,
   type LayerPlacement,
-} from '../../../drawing/productLayerGeometry';
+} from '@shared/drawing/productLayerGeometry';
 
 /** Not işaretinin görünen çapı (§3h): 22dp. */
 export const NOTE_MARKER_VISIBLE_DP = 22;

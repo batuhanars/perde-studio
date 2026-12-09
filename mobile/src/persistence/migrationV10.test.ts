@@ -1,8 +1,8 @@
-import { defaultShopSettings } from '../domain/catalog';
-import type { Order } from '../domain/order';
-import { orderMoney } from '../domain/orderSummary';
+import { defaultShopSettings } from '@shared/domain/catalog';
+import type { Order } from '@shared/domain/order';
+import { orderMoney } from '@shared/domain/orderSummary';
 import { inspectBackup } from './backup';
-import type { Db, SqlValue } from './db';
+import type { Db, SqlValue } from '@shared/persistence/db';
 import { loadAll, type PersistedState } from './loadAll';
 import { CURRENT_SCHEMA_VERSION, MIGRATIONS, migrate, readUserVersion } from './migrations';
 import { createPersister } from './persister';

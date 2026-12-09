@@ -1,11 +1,11 @@
-import type { AccountStatus } from '../domain/accountAccess';
-import type { Db } from '../persistence/db';
+import type { AccountStatus } from '@shared/domain/accountAccess';
+import type { Db } from '@shared/persistence/db';
 import { migrate } from '../persistence/migrations';
 import { readLastBackupAt, writeLastBackupAt } from '../persistence/backup';
-import { TABLES_PARENT_FIRST } from '../persistence/rows';
+import { TABLES_PARENT_FIRST } from '@shared/persistence/rows';
 import { openNodeDb } from '../persistence/testing/nodeDb';
 import { clearPending, seedFixture } from '../persistence/testing/syncFixture';
-import type { PulledPayload } from '../remote/sync/mapping';
+import type { PulledPayload } from '@shared/sync/mapping';
 import type { PushPayload, PushResponse } from '../remote/sync/engine';
 
 // Kimlik K6: Çıkış Yap (contract §3, test 1–7). Gerçek SQLite, gerçek authStore/syncStore, sahte ağ/auth/depo.

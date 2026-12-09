@@ -7,10 +7,10 @@ import { DocumentPreviewModal } from '../../components/shared/DocumentPreviewMod
 import type { Rect } from '../../components/shared/keypadPosition';
 import { useExportRunner } from '../../components/shared/useExportRunner';
 import { AppText } from '../../components/ui/AppText';
-import { hasAnySignature } from '../../domain/contract';
-import { buildOrderDocument, documentTitle, type DocumentKind } from '../../domain/document';
-import { liveClauses } from '../../domain/contractClause';
-import { customerOrderSequence, type Order } from '../../domain/order';
+import { hasAnySignature } from '@shared/domain/contract';
+import { buildOrderDocument, documentTitle, type DocumentKind } from '@shared/domain/document';
+import { liveClauses } from '@shared/domain/contractClause';
+import { customerOrderSequence, type Order } from '@shared/domain/order';
 import { previewOrderDocument, printOrderDocument, shareOrderDocument } from '../../documents/exportDocument';
 import { useCatalogStore } from '../../store/catalogStore';
 import { useCustomerStore } from '../../store/customerStore';

@@ -1,6 +1,6 @@
-import { defaultShopSettings } from '../domain/catalog';
-import { quantityBoxState, quantityFormula, suggestedQuantity, suggestedQuantityMissing } from '../domain/pricing';
-import type { ProductLayer } from '../domain/types';
+import { defaultShopSettings } from '@shared/domain/catalog';
+import { quantityBoxState, quantityFormula, suggestedQuantity, suggestedQuantityMissing } from '@shared/domain/pricing';
+import type { ProductLayer } from '@shared/domain/types';
 import { useCatalogStore } from './catalogStore';
 import { useMeasurementStore } from './measurementStore';
 

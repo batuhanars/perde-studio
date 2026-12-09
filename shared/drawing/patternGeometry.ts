@@ -1,4 +1,4 @@
-import { OUTLINE_STROKE } from '../theme/windowWidth';
+import { OUTLINE_STROKE } from './windowWidth';
 import { type BodyRect, type FonOutline, fonOutline, type LayerPlacement, pairFullBox, type Point, type QuadPiece, tulGatherOutlines } from './productLayerGeometry';
 
 /**

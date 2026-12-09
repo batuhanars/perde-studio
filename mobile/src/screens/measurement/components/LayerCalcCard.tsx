@@ -6,9 +6,9 @@ import { LineItemFormBox } from '../../../components/shared/LineItemFormBox';
 import type { Rect } from '../../../components/shared/keypadPosition';
 import { AppText } from '../../../components/ui/AppText';
 import { MaterialIcons } from '../../../components/ui/Icon';
-import { layerCalcLines, type LayerCalcLine } from '../../../domain/layerCalc';
-import { formatMoney } from '../../../domain/pricing';
-import type { LayerAddon, ProductLayer } from '../../../domain/types';
+import { layerCalcLines, type LayerCalcLine } from '@shared/domain/layerCalc';
+import { formatMoney } from '@shared/domain/pricing';
+import type { LayerAddon, ProductLayer } from '@shared/domain/types';
 import { useMeasurementStore } from '../../../store/measurementStore';
 import { TOUCH } from '../../../theme/layout';
 

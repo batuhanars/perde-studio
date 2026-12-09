@@ -1,4 +1,4 @@
-import type { Db } from './db';
+import type { Db } from '@shared/persistence/db';
 import { migrate } from './migrations';
 import { readRejectionLookup } from './rejectionLookup';
 import { openNodeDb } from './testing/nodeDb';

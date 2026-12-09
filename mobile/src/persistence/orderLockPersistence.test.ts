@@ -2,10 +2,10 @@ import fs from 'node:fs';
 import os from 'node:os';
 import path from 'node:path';
 
-import { defaultShopSettings } from '../domain/catalog';
-import type { Order } from '../domain/order';
+import { defaultShopSettings } from '@shared/domain/catalog';
+import type { Order } from '@shared/domain/order';
 import { inspectBackup, restoreFromFile, writeBackupFile } from './backup';
-import type { Db } from './db';
+import type { Db } from '@shared/persistence/db';
 import { loadAll, type PersistedState } from './loadAll';
 import { MIGRATIONS, migrate } from './migrations';
 import { createPersister } from './persister';

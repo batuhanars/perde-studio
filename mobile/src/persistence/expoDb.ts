@@ -1,6 +1,6 @@
 import { openDatabaseSync, type SQLiteDatabase } from 'expo-sqlite';
 
-import type { Db } from './db';
+import type { Db } from '@shared/persistence/db';
 
 /**
  * Üretim veritabanı dosyasının adı. Dizin DEĞİŞTİRİLMEZ: expo-sqlite'ın

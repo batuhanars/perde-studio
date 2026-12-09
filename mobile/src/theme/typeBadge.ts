@@ -1,4 +1,4 @@
-import type { ProductType } from '../domain/productTypes';
+import type { ProductType } from '@shared/domain/productTypes';
 
 /**
  * Tip rozetinin NativeWind sınıfları (tasarımın kendi rozet setleri, `BULGULAR.md`);

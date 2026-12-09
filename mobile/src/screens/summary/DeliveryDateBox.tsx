@@ -4,7 +4,7 @@ import { Modal, Platform, Pressable, useWindowDimensions, View } from 'react-nat
 
 import { AppText } from '../../components/ui/AppText';
 import { MaterialIcons } from '../../components/ui/Icon';
-import { deliveryDateFromPicker, deliveryDateToPickerValue, formatDeliveryDate } from '../../domain/orderSummary';
+import { deliveryDateFromPicker, deliveryDateToPickerValue, formatDeliveryDate } from '@shared/domain/orderSummary';
 import { clampWidth, LAYOUT, TOUCH } from '../../theme/layout';
 
 interface DeliveryDateBoxProps {

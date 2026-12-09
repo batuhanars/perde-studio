@@ -1,6 +1,6 @@
 import { newId } from '../lib/id';
 import { formatMeasurement, totalWidth } from './measurement';
-import { defaultOptions, driveAllowsChain, hasOptions, layerDrive, OPTION_LABELS } from './productOptions';
+import { defaultOptions, driveAllowsChain, hasOptions, OPTION_LABELS } from './productOptions';
 import { isMechanicalType, isPairFollowerPart, type PairPart, productTypeLabel } from './productTypes';
 import type {
   CurtainSide,

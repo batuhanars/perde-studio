@@ -6,6 +6,8 @@ import { fileURLToPath } from 'node:url'
 
 const ROOT = resolve(fileURLToPath(new URL('..', import.meta.url)))
 const SRC = process.argv[2] ? resolve(process.argv[2]) : join(ROOT, 'src')
+// `shared/` (Web S1) hiçbir paket import etmez; supabase-js de burada yasak.
+const SHARED = process.argv[2] ? null : resolve(ROOT, '..', 'shared')
 const ALLOWED = new Set(['src/lib/api.ts', 'src/lib/supabase.ts'])
 const IMPORT_PATTERN = /(?:from\s+|import\s*\(\s*|require\s*\(\s*|import\s+)['"]@supabase\//
 
@@ -17,7 +19,7 @@ function listSourceFiles(dir) {
   })
 }
 
-const files = listSourceFiles(SRC)
+const files = [...listSourceFiles(SRC), ...(SHARED ? listSourceFiles(SHARED) : [])]
 const offenders = files.filter((file) => {
   const rel = relative(ROOT, file).split(sep).join('/')
   return !ALLOWED.has(rel) && IMPORT_PATTERN.test(readFileSync(file, 'utf8'))

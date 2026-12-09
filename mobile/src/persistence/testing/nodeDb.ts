@@ -1,6 +1,6 @@
 import { DatabaseSync } from 'node:sqlite';
 
-import type { Db } from '../db';
+import type { Db } from '@shared/persistence/db';
 
 /**
  * Testler için `Db` adaptörü: Node'un yerleşik `node:sqlite`'ı; yol verilmezse bellekte, verilirse dosyada

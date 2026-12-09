@@ -16,15 +16,15 @@ import {
   nextMechanicalSegmentId,
   pairGroupIds,
   syncPairedSize,
-} from '../../domain/product';
-import { withAddonAdded, withAddonRemoved, withAddonUpdated, withVariantSelected } from '../../domain/layerAddons';
-import { applyLayerComponent } from '../../domain/layerComponents';
-import { applyOptionsPatch } from '../../domain/layerOptions';
-import { pricingForFabric, suggestedQuantity } from '../../domain/pricing';
-import { hasPricingToCopy, pricingFromPeer, pricingPeers } from '../../domain/pricingPeers';
-import type { CurtainSide, MechanicalLayer, MechanicalProductType, Pricing, ProductLayer, Room } from '../../domain/types';
+} from '@shared/domain/product';
+import { withAddonAdded, withAddonRemoved, withAddonUpdated, withVariantSelected } from '@shared/domain/layerAddons';
+import { applyLayerComponent } from '@shared/domain/layerComponents';
+import { applyOptionsPatch } from '@shared/domain/layerOptions';
+import { pricingForFabric, suggestedQuantity } from '@shared/domain/pricing';
+import { hasPricingToCopy, pricingFromPeer, pricingPeers } from '@shared/domain/pricingPeers';
+import type { CurtainSide, MechanicalLayer, MechanicalProductType, Pricing, ProductLayer, Room } from '@shared/domain/types';
 import { preserveIdentity } from '../../lib/arrays';
-import { normalizeOptionalText } from '../../lib/text';
+import { normalizeOptionalText } from '@shared/lib/text';
 import { useCatalogStore } from '../catalogStore';
 import { recomputeWindowQuantities } from './quantity';
 import { updateSelectedOrderRooms, updateWindow, updateWindowProductLayers } from './roomTree';

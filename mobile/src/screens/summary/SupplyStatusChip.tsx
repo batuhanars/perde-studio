@@ -6,7 +6,7 @@ import type { Rect } from '../../components/shared/keypadPosition';
 import { AppText } from '../../components/ui/AppText';
 import { MaterialIcons } from '../../components/ui/Icon';
 import { useAccountReadOnly } from '../../store/authStore';
-import { SUPPLY_STATUSES, supplyStatusLabel, type SupplyStatus } from '../../domain/supplyStatus';
+import { SUPPLY_STATUSES, supplyStatusLabel, type SupplyStatus } from '@shared/domain/supplyStatus';
 
 /**
  * Durum tonları (Teslim Revize AK): yeni palet yok, var olan tema setleri. `in_shop` DOLU zeminli (`bg-primary` + beyaz metin ve ok, Teslim Revize AL1b: perdecinin aradığı durum bir bakışta ayrılsın), `not_ordered` kehribar (`eksik`), ara iki durum nötr. Metin her zaman yazılı, yalnız renge dayanılmaz.

@@ -3,9 +3,9 @@ import { FlatList, type LayoutChangeEvent, type ListRenderItem, View } from 'rea
 
 import { BrandWatermark } from '../../../components/shared/BrandWatermark';
 import { AppText } from '../../../components/ui/AppText';
-import type { ArchiveSearchResult } from '../../../domain/archiveSearch';
-import type { Order } from '../../../domain/order';
-import { orderStatsByCustomer } from '../../../domain/order';
+import type { ArchiveSearchResult } from '@shared/domain/archiveSearch';
+import type { Order } from '@shared/domain/order';
+import { orderStatsByCustomer } from '@shared/domain/order';
 import type { ArchiveRecordActions } from '../../archive/ArchiveMenuButton';
 import { buildCustomersListItems, CARD_GAP, type CustomersListItem, type ItemGap } from '../customersListItems';
 import { CustomerCardRow } from './CustomerCardRow';

@@ -4,8 +4,8 @@ import {
   countSignedContracts,
   customerDeleteMessage,
   orderDeleteMessage,
-} from '../../domain/deletion';
-import { formatOrderNumber } from '../../domain/order';
+} from '@shared/domain/deletion';
+import { formatOrderNumber } from '@shared/domain/order';
 import { useCustomerStore } from '../../store/customerStore';
 import { deleteCustomer } from '../../store/deleteCustomer';
 import { useMeasurementStore } from '../../store/measurementStore';

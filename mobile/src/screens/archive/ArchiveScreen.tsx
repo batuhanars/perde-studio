@@ -1,7 +1,7 @@
 import { useDeferredValue, useState } from 'react';
 import { View } from 'react-native';
 
-import type { DateRange } from '../../domain/archiveSearch';
+import type { DateRange } from '@shared/domain/archiveSearch';
 import { unarchiveCustomer, unarchiveOrder } from '../../store/restoreFromArchive';
 import { CustomerSearchBar } from '../customers/components/CustomerSearchBar';
 import { SearchResultsList } from '../customers/components/SearchResultsList';

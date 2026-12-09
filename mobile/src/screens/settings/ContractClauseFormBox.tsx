@@ -3,7 +3,7 @@ import { TextInput, View } from 'react-native';
 
 import { FormModal } from '../../components/shared/FormModal';
 import { AppText } from '../../components/ui/AppText';
-import type { ContractClause } from '../../domain/contractClause';
+import type { ContractClause } from '@shared/domain/contractClause';
 import { useCatalogStore } from '../../store/catalogStore';
 import { TOUCH } from '../../theme/layout';
 

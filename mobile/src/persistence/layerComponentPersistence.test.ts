@@ -2,12 +2,12 @@ import fs from 'node:fs';
 import os from 'node:os';
 import path from 'node:path';
 
-import { defaultShopSettings } from '../domain/catalog';
+import { defaultShopSettings } from '@shared/domain/catalog';
 import { useBackupStore } from '../store/backupStore';
 import { useCatalogStore } from '../store/catalogStore';
 import { useCustomerStore } from '../store/customerStore';
 import { useMeasurementStore } from '../store/measurementStore';
-import type { Db, SqlValue } from './db';
+import type { Db, SqlValue } from '@shared/persistence/db';
 import { migrate } from './migrations';
 import { resetPersistenceForTests, startPersistence } from './startPersistence';
 import { openNodeDb } from './testing/nodeDb';

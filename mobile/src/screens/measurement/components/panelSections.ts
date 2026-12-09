@@ -1,4 +1,4 @@
-import type { Measurement } from '../../../domain/types';
+import type { Measurement } from '@shared/domain/types';
 
 /**
  * Sağ panelde "Genişlik Parçaları" listesinin açık kalacağı en çok parça

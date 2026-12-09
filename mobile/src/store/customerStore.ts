@@ -1,8 +1,8 @@
 import { create } from 'zustand';
 
-import type { Customer } from '../domain/customer';
-import { isCustomerInputComplete } from '../domain/customer';
-import { newId } from '../lib/id';
+import type { Customer } from '@shared/domain/customer';
+import { isCustomerInputComplete } from '@shared/domain/customer';
+import { newId } from '@shared/lib/id';
 import { guardWrites } from './writeGate';
 
 /** "Yeni Müşteri" kutusunun ham girdisi — üç alan da düz metin (contract §7a-3). */

@@ -19,7 +19,7 @@ import { View } from 'react-native';
 import { SafeAreaProvider } from 'react-native-safe-area-context';
 
 import { AppText } from '../src/components/ui/AppText';
-import { configureIdGenerator } from '../src/lib/id';
+import { configureIdGenerator } from '@shared/lib/id';
 import { useReminderSync } from '../src/notifications/useReminderSync';
 import { useReminderTap } from '../src/notifications/useReminderTap';
 import { usePersistenceGate } from '../src/persistence/usePersistenceGate';

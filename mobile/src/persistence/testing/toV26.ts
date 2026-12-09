@@ -1,6 +1,6 @@
-import type { Db, SqlValue } from '../db';
+import type { Db, SqlValue } from '@shared/persistence/db';
 import { MIGRATIONS } from '../migrations';
-import { TABLES_PARENT_FIRST, type TableName } from '../rows';
+import { TABLES_PARENT_FIRST, type TableName } from '@shared/persistence/rows';
 
 /**
  * v27 testleri için: v26 şemasında (fiyat sütunları ana tablolarda, `order_id` yalnız eskiden olduğu yerde) boş veritabanı

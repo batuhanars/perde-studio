@@ -1,10 +1,10 @@
-import { defaultShopSettings } from '../domain/catalog';
-import { contractProductTypeLabels } from '../domain/contract';
-import { buildOrderDocument } from '../domain/document';
-import { documentBodyHtml } from '../documents/renderDocumentHtml';
-import { layerTotal } from '../domain/pricing';
-import { orderMoney, orderSummaryNotIncluded, orderSummaryRows } from '../domain/orderSummary';
-import type { LayerAddon, MechanicalLayer, StorLayer } from '../domain/types';
+import { defaultShopSettings } from '@shared/domain/catalog';
+import { contractProductTypeLabels } from '@shared/domain/contract';
+import { buildOrderDocument } from '@shared/domain/document';
+import { documentBodyHtml } from '@shared/documents/renderDocumentHtml';
+import { layerTotal } from '@shared/domain/pricing';
+import { orderMoney, orderSummaryNotIncluded, orderSummaryRows } from '@shared/domain/orderSummary';
+import type { LayerAddon, MechanicalLayer, StorLayer } from '@shared/domain/types';
 import { useCatalogStore } from './catalogStore';
 import { useMeasurementStore } from './measurementStore';
 

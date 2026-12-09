@@ -1,9 +1,9 @@
 import { applyPulledRows } from '../../persistence/applyRowOps';
 import { migrate } from '../../persistence/migrations';
-import { TABLE_COLUMNS, type TableName, type TableRowMap } from '../../persistence/rows';
+import { TABLE_COLUMNS, type TableName, type TableRowMap } from '@shared/persistence/rows';
 import { openNodeDb } from '../../persistence/testing/nodeDb';
 import { clearPending, FIXTURE, IDS, seedFixture } from '../../persistence/testing/syncFixture';
-import { fromCloud, toCloud, type CloudEntry, type CloudRow, type CloudTable, type PulledPayload } from './mapping';
+import { fromCloud, toCloud, type CloudEntry, type CloudRow, type CloudTable, type PulledPayload } from '@shared/sync/mapping';
 
 // Senkron K4b-2 / K4b2-3: eşleme gidiş-dönüşü, 22 tablo (16 ana + 6 fiyat; test 5). Yerel yapı bulutla bire bir (v27).
 

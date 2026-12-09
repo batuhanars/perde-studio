@@ -6,10 +6,10 @@ import { RowChevron, RowChevronSpacer } from '../../components/shared/RowChevron
 import { ROW_PRESSED_CLASS } from '../../components/shared/rowChevronStyle';
 import { AppText } from '../../components/ui/AppText';
 import { MaterialIcons } from '../../components/ui/Icon';
-import { fabricUnitLabel, type Fabric } from '../../domain/catalog';
-import { formatOrderDate } from '../../domain/order';
-import { formatMoney } from '../../domain/pricing';
-import type { FabricUnit } from '../../domain/types';
+import { fabricUnitLabel, type Fabric } from '@shared/domain/catalog';
+import { formatOrderDate } from '@shared/domain/order';
+import { formatMoney } from '@shared/domain/pricing';
+import type { FabricUnit } from '@shared/domain/types';
 import { TOUCH } from '../../theme/layout';
 import { useAccountReadOnly } from '../../store/authStore';
 

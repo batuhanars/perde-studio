@@ -1,5 +1,5 @@
-import { defaultShopSettings } from '../domain/catalog';
-import { liveClauses } from '../domain/contractClause';
+import { defaultShopSettings } from '@shared/domain/catalog';
+import { liveClauses } from '@shared/domain/contractClause';
 import { useCatalogStore } from './catalogStore';
 
 const T0 = '2026-10-10T08:00:00.000Z';

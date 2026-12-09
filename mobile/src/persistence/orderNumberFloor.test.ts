@@ -5,7 +5,7 @@ import path from 'node:path';
 import { useCustomerStore } from '../store/customerStore';
 import { useMeasurementStore } from '../store/measurementStore';
 import { restoreFromFile, writeBackupFile } from './backup';
-import type { Db } from './db';
+import type { Db } from '@shared/persistence/db';
 import { loadMaxOrderNumber } from './loadAll';
 import { migrate } from './migrations';
 import { reloadFromDb, resetPersistenceForTests, startPersistence } from './startPersistence';

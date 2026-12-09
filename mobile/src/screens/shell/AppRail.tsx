@@ -4,8 +4,8 @@ import { Image, type LayoutChangeEvent, Pressable, View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
 import { AppText } from '../../components/ui/AppText';
-import { formatBackupAge } from '../../domain/backup';
-import { isLogoDataUri, shopInitials } from '../../domain/catalog';
+import { formatBackupAge } from '@shared/domain/backup';
+import { isLogoDataUri, shopInitials } from '@shared/domain/catalog';
 import { useCatalogStore } from '../../store/catalogStore';
 import { useSyncMode } from '../../store/syncMode';
 import { useSyncStore } from '../../store/syncStore';

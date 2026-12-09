@@ -1,7 +1,7 @@
 import { Pressable, View } from 'react-native';
 
 import { AppText } from '../../../components/ui/AppText';
-import { formatBackupAge, formatBackupDate } from '../../../domain/backup';
+import { formatBackupAge, formatBackupDate } from '@shared/domain/backup';
 import { useAuthStore } from '../../../store/authStore';
 import { useBackupStore } from '../../../store/backupStore';
 import { canRestoreBackupFor } from '../../../store/restoreGate';

@@ -2,12 +2,12 @@ import { File, Paths } from 'expo-file-system';
 import * as Print from 'expo-print';
 import { isAvailableAsync, shareAsync } from 'expo-sharing';
 
-import { contractFileName, type OrderContract } from '../domain/contract';
-import { documentTitle, type OrderDocument } from '../domain/document';
+import { contractFileName, type OrderContract } from '@shared/domain/contract';
+import { documentTitle, type OrderDocument } from '@shared/domain/document';
 import { useCatalogStore } from '../store/catalogStore';
 import { loadDocumentFontCss } from './documentFonts';
-import { renderContractHtml } from './renderContractHtml';
-import { renderDocumentHtml } from './renderDocumentHtml';
+import { renderContractHtml } from '@shared/documents/renderContractHtml';
+import { renderDocumentHtml } from '@shared/documents/renderDocumentHtml';
 
 /**
  * Belgenin dışa aktarımı (PDF Belge B-c, Sözleşme + İmza S-j): yan etkili tek

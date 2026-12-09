@@ -1,11 +1,11 @@
-import type { Db } from '../persistence/db';
+import type { Db } from '@shared/persistence/db';
 import { migrate } from '../persistence/migrations';
 import { openNodeDb } from '../persistence/testing/nodeDb';
 import { clearPending, FIXTURE, IDS, NOW, seedFixture } from '../persistence/testing/syncFixture';
 import { syncRailLine } from '../screens/sync/syncTexts';
 import { applyRowOps } from '../persistence/applyRowOps';
 import { RemoteFailure } from '../remote/errors';
-import type { PulledPayload } from '../remote/sync/mapping';
+import type { PulledPayload } from '@shared/sync/mapping';
 import type { PushPayload, PushResponse } from '../remote/sync/engine';
 
 // Senkron K4b-3: tetikleyiciler ve store (contract §7: 8, 10). Gerçek SQLite, sahte ağ/auth/depo.

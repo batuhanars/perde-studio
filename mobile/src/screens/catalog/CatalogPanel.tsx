@@ -17,7 +17,7 @@ import {
   searchFabrics,
   type CatalogCategory,
   type Fabric,
-} from '../../domain/catalog';
+} from '@shared/domain/catalog';
 import { useAccountReadOnly } from '../../store/authStore';
 import { useCatalogStore } from '../../store/catalogStore';
 import { TOUCH } from '../../theme/layout';

@@ -2,7 +2,7 @@ import { Modal, Pressable, useWindowDimensions, View } from 'react-native';
 
 import { AppText } from '../../components/ui/AppText';
 import { MaterialIcons } from '../../components/ui/Icon';
-import type { CatalogCategory } from '../../domain/catalog';
+import type { CatalogCategory } from '@shared/domain/catalog';
 import { CATALOG_MODAL_HEIGHT_RATIO, clampWidth, LAYOUT, TOUCH } from '../../theme/layout';
 import { CatalogPanel } from './CatalogPanel';
 

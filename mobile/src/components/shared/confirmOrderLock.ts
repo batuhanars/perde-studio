@@ -1,8 +1,8 @@
 import { Alert } from 'react-native';
 
-import { hasAnySignature } from '../../domain/contract';
-import type { Order } from '../../domain/order';
-import { orderWarningText } from '../../domain/orderSummary';
+import { hasAnySignature } from '@shared/domain/contract';
+import type { Order } from '@shared/domain/order';
+import { orderWarningText } from '@shared/domain/orderSummary';
 import { useMeasurementStore } from '../../store/measurementStore';
 
 /**

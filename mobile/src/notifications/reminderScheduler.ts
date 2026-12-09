@@ -1,4 +1,4 @@
-import { buildDeliveryReminders } from '../domain/deliveryReminders';
+import { buildDeliveryReminders } from '@shared/domain/deliveryReminders';
 import { useCatalogStore } from '../store/catalogStore';
 import { useCustomerStore } from '../store/customerStore';
 import { useMeasurementStore } from '../store/measurementStore';

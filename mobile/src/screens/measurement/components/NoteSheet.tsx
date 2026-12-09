@@ -2,8 +2,8 @@ import { useState } from 'react';
 import { Modal, Pressable, TextInput, useWindowDimensions, View } from 'react-native';
 
 import { AppText } from '../../../components/ui/AppText';
-import { noteTargetInfo } from '../../../domain/note';
-import type { NoteTarget } from '../../../domain/types';
+import { noteTargetInfo } from '@shared/domain/note';
+import type { NoteTarget } from '@shared/domain/types';
 import { useMeasurementStore } from '../../../store/measurementStore';
 import { clampWidth, LAYOUT, TOUCH } from '../../../theme/layout';
 import { useInlineTextEdit } from '../hooks/useInlineTextEdit';

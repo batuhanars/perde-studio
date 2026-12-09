@@ -3,7 +3,7 @@ import { ScrollView, View } from 'react-native';
 
 import { CatalogPickModal } from '../../../components/shared/CatalogPickModal';
 import { ColorPickerModal } from '../../../components/shared/ColorPickerModal';
-import { fabricLabel, type Fabric } from '../../../domain/catalog';
+import { fabricLabel, type Fabric } from '@shared/domain/catalog';
 import {
   componentDetailKind,
   componentTargets,
@@ -12,10 +12,10 @@ import {
   type ComponentDetailKind,
   type ComponentPick,
   type LayerComponent,
-} from '../../../domain/layerComponents';
-import { optionsLabel, productLayerLabels } from '../../../domain/product';
-import { OPTION_LABELS, type TulGather } from '../../../domain/productOptions';
-import type { CurtainSide, ProductLayer } from '../../../domain/types';
+} from '@shared/domain/layerComponents';
+import { optionsLabel, productLayerLabels } from '@shared/domain/product';
+import { OPTION_LABELS, type TulGather } from '@shared/domain/productOptions';
+import type { CurtainSide, ProductLayer } from '@shared/domain/types';
 import { useCatalogStore } from '../../../store/catalogStore';
 import { ChoiceButton } from './ChoiceButton';
 

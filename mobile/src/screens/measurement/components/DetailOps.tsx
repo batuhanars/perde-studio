@@ -1,6 +1,6 @@
 import { Circle, Group, Oval, Path, Rect, RoundedRect, Skia } from '@shopify/react-native-skia';
 
-import { batchDrawOps, type DrawOp } from '../../../drawing/layerDetails';
+import { batchDrawOps, type DrawOp } from '@shared/drawing/layerDetails';
 import { SKIA_COLORS } from '../../../theme/skiaColors';
 
 /**

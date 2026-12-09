@@ -5,8 +5,8 @@
  * başlık-içerik ve kart satırları arası 12).
  */
 
-import type { ArchiveSearchResult, OrderResult } from '../../domain/archiveSearch';
-import type { Customer } from '../../domain/customer';
+import type { ArchiveSearchResult, OrderResult } from '@shared/domain/archiveSearch';
+import type { Customer } from '@shared/domain/customer';
 
 /**
  * Kart genişliği matematiğindeki kart aralığı. Eski `CARD_GAP`in aynısı;

@@ -1,4 +1,4 @@
-import { normalizeOptionalText } from './text';
+import { normalizeOptionalText } from '@shared/lib/text';
 
 /**
  * Serbest metin oda kodu girdisini temizler (F0-1: ustanın kendi kodu + serbest metin).

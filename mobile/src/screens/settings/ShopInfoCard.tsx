@@ -2,8 +2,8 @@ import { useState, type ReactNode } from 'react';
 import { Image, Pressable, View } from 'react-native';
 
 import { AppText } from '../../components/ui/AppText';
-import { isLogoDataUri, shopInitials } from '../../domain/catalog';
-import { partyTaxLine } from '../../domain/contract';
+import { isLogoDataUri, shopInitials } from '@shared/domain/catalog';
+import { partyTaxLine } from '@shared/domain/contract';
 import { useAccountReadOnly } from '../../store/authStore';
 import { useCatalogStore } from '../../store/catalogStore';
 import { logoInnerSize, TOUCH } from '../../theme/layout';

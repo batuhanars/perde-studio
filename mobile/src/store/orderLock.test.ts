@@ -1,5 +1,5 @@
-import { orderDay } from '../domain/archiveSearch';
-import { isOrderLocked, lockedLabel } from '../domain/order';
+import { orderDay } from '@shared/domain/archiveSearch';
+import { isOrderLocked, lockedLabel } from '@shared/domain/order';
 import { useCatalogStore } from './catalogStore';
 import { useMeasurementStore } from './measurementStore';
 

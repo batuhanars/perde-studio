@@ -2,8 +2,8 @@ import { Pressable, TextInput, View } from 'react-native';
 
 import { AppText } from '../../../components/ui/AppText';
 import { MaterialIcons } from '../../../components/ui/Icon';
-import type { DateRange } from '../../../domain/archiveSearch';
-import type { CustomerFilter } from '../../../domain/customer';
+import type { DateRange } from '@shared/domain/archiveSearch';
+import type { CustomerFilter } from '@shared/domain/customer';
 import { TOUCH } from '../../../theme/layout';
 import { DateRangeChip } from './DateRangeChip';
 

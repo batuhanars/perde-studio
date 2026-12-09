@@ -1,5 +1,5 @@
-import { defaultShopSettings } from '../domain/catalog';
-import type { Db, SqlValue } from './db';
+import { defaultShopSettings } from '@shared/domain/catalog';
+import type { Db, SqlValue } from '@shared/persistence/db';
 import { loadAll } from './loadAll';
 import { CURRENT_SCHEMA_VERSION, MIGRATIONS, migrate, readUserVersion } from './migrations';
 import { createPersister } from './persister';

@@ -12,7 +12,7 @@ import {
   writeBackupFile,
   writeLastBackupAt,
 } from './backup';
-import type { Db } from './db';
+import type { Db } from '@shared/persistence/db';
 import { loadAll } from './loadAll';
 import { CURRENT_SCHEMA_VERSION, MIGRATIONS, migrate, readUserVersion } from './migrations';
 import { getAppDb, reloadFromDb, resetPersistenceForTests, startPersistence } from './startPersistence';

@@ -1,5 +1,5 @@
-import { defaultShopSettings, findPliseKindVariant } from '../../domain/catalog';
-import { variantDiffText } from '../../domain/pricing';
+import { defaultShopSettings, findPliseKindVariant } from '@shared/domain/catalog';
+import { variantDiffText } from '@shared/domain/pricing';
 import { useCatalogStore } from '../../store/catalogStore';
 import { saveFreeListVariantRow, savePliseKindRow } from './variantRowSave';
 

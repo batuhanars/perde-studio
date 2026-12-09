@@ -1,6 +1,6 @@
 import { useCustomerStore } from '../store/customerStore';
 import { useMeasurementStore } from '../store/measurementStore';
-import type { Db } from './db';
+import type { Db } from '@shared/persistence/db';
 import { loadAll } from './loadAll';
 import { migrate } from './migrations';
 import { resetPersistenceForTests, startPersistence } from './startPersistence';

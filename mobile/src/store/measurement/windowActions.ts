@@ -2,10 +2,10 @@ import {
   attachMechanicalsToFirstGlass,
   detachFonsFromSegment,
   relocateMechanicals,
-} from '../../domain/product';
-import { createSegment, createWindow } from '../../domain/window';
+} from '@shared/domain/product';
+import { createSegment, createWindow } from '@shared/domain/window';
 import { preserveIdentity, reindex } from '../../lib/arrays';
-import { windowWidthUnits } from '../../theme/windowWidth';
+import { windowWidthUnits } from '@shared/drawing/windowWidth';
 import { recomputeWindowQuantities } from './quantity';
 import {
   hasSelectedOrder,

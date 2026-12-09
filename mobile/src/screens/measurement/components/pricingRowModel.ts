@@ -1,7 +1,7 @@
-import { layerFabricLines, type Fabric, type PleatType, type ProductVariant } from '../../../domain/catalog';
-import { quickCalcText } from '../../../domain/layerCalc';
-import { layerQuantityUnit, pricingAmountLine } from '../../../domain/pricing';
-import type { ProductLayer } from '../../../domain/types';
+import { layerFabricLines, type Fabric, type PleatType, type ProductVariant } from '@shared/domain/catalog';
+import { quickCalcText } from '@shared/domain/layerCalc';
+import { layerQuantityUnit, pricingAmountLine } from '@shared/domain/pricing';
+import type { ProductLayer } from '@shared/domain/types';
 
 /**
  * Satırın kumaş adı ve tutar satırı. Arşivli kumaş/pile/tür de adını gösterir (F7: `fabrics`/`pleatTypes`/`variants`

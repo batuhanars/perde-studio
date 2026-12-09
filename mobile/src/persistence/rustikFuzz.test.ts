@@ -1,4 +1,4 @@
-import { defaultShopSettings } from '../domain/catalog';
+import { defaultShopSettings } from '@shared/domain/catalog';
 import { useCatalogStore } from '../store/catalogStore';
 import { useCustomerStore } from '../store/customerStore';
 import { useMeasurementStore } from '../store/measurementStore';

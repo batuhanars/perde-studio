@@ -1,7 +1,7 @@
-import { createFon, createGuneslik, createMechanical, createRustik, createTul } from '../domain/product';
-import type { ProductLayer, WidthSegment } from '../domain/types';
+import { createFon, createGuneslik, createMechanical, createRustik, createTul } from '@shared/domain/product';
+import type { ProductLayer, WidthSegment } from '@shared/domain/types';
 import { layersAtPoint, RUSTIK_HIT_PAD_DP } from './productLayerHit';
-import { type BodyRect, type LayerPlacement, productLayerPlacements, type SegmentRange } from './productLayerGeometry';
+import { type BodyRect, type LayerPlacement, productLayerPlacements, type SegmentRange } from '@shared/drawing/productLayerGeometry';
 
 const BODY: BodyRect = { left: 0, top: 100, right: 400, bottom: 300 };
 // D · C · C · D

@@ -3,8 +3,8 @@ import { Alert, Pressable, TextInput, View } from 'react-native';
 
 import { ColorPickerModal } from '../../../components/shared/ColorPickerModal';
 import { AppText } from '../../../components/ui/AppText';
-import { layerHasEnteredData, pliseLowerRemovedBy } from '../../../domain/layerOptions';
-import { PAIR_PART_LABELS } from '../../../domain/product';
+import { layerHasEnteredData, pliseLowerRemovedBy } from '@shared/domain/layerOptions';
+import { PAIR_PART_LABELS } from '@shared/domain/product';
 import {
   driveChipSelected,
   driveChipTap,
@@ -22,10 +22,10 @@ import {
   type PliseKind,
   type PlisePane,
   type TulGather,
-} from '../../../domain/productOptions';
-import { productTypeLabel } from '../../../domain/productTypes';
-import type { CurtainSide, DikeyStorLayer, FonLayer, GuneslikLayer, JaluziLayer, PliseLayer, ProductLayer, StorLayer, TulLayer, TulStorLayer, Window, ZebraLayer } from '../../../domain/types';
-import { normalizeOptionalText } from '../../../lib/text';
+} from '@shared/domain/productOptions';
+import { productTypeLabel } from '@shared/domain/productTypes';
+import type { CurtainSide, DikeyStorLayer, FonLayer, GuneslikLayer, JaluziLayer, PliseLayer, ProductLayer, StorLayer, TulLayer, TulStorLayer, Window, ZebraLayer } from '@shared/domain/types';
+import { normalizeOptionalText } from '@shared/lib/text';
 import { useMeasurementStore } from '../../../store/measurementStore';
 import { TOUCH } from '../../../theme/layout';
 import { ToggleSwitch } from './ToggleSwitch';

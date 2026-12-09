@@ -1,11 +1,11 @@
 import type { StoreApi } from 'zustand';
 
-import type { ContractRole, ContractSnapshot } from '../../domain/contract';
-import type { Order, OrderItem, PaymentMethod } from '../../domain/order';
-import type { ComponentDetail, ComponentPick, LayerComponent } from '../../domain/layerComponents';
-import type { OptionsPatch } from '../../domain/productOptions';
-import type { Signature } from '../../domain/signature';
-import type { SupplyStatus } from '../../domain/supplyStatus';
+import type { ContractRole, ContractSnapshot } from '@shared/domain/contract';
+import type { Order, OrderItem, PaymentMethod } from '@shared/domain/order';
+import type { ComponentDetail, ComponentPick, LayerComponent } from '@shared/domain/layerComponents';
+import type { OptionsPatch } from '@shared/domain/productOptions';
+import type { Signature } from '@shared/domain/signature';
+import type { SupplyStatus } from '@shared/domain/supplyStatus';
 import type {
   CanvasPosition,
   CurtainSide,
@@ -15,7 +15,7 @@ import type {
   NoteTarget,
   Room,
   SegmentKind,
-} from '../../domain/types';
+} from '@shared/domain/types';
 
 /**
  * Geri alma için tutulan anlık görüntü — **oda başına** (G10b, contract §7m,

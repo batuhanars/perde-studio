@@ -2,11 +2,11 @@ import fs from 'fs';
 import os from 'os';
 import path from 'path';
 
-import { defaultShopSettings } from '../domain/catalog';
+import { defaultShopSettings } from '@shared/domain/catalog';
 import { useCustomerStore } from '../store/customerStore';
 import { useMeasurementStore } from '../store/measurementStore';
 import { writeBackupFile, restoreFromFile } from './backup';
-import type { Db } from './db';
+import type { Db } from '@shared/persistence/db';
 import { loadAll } from './loadAll';
 import { migrate } from './migrations';
 import { createPersister } from './persister';

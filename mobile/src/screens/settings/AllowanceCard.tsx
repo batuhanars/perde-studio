@@ -4,7 +4,7 @@ import { Pressable, View } from 'react-native';
 import type { Rect } from '../../components/shared/keypadPosition';
 import { NumericKeypad } from '../../components/shared/NumericKeypad';
 import { AppText } from '../../components/ui/AppText';
-import { formatMeasurement } from '../../domain/measurement';
+import { formatMeasurement } from '@shared/domain/measurement';
 import { useCatalogStore } from '../../store/catalogStore';
 import { TOUCH } from '../../theme/layout';
 

@@ -2,8 +2,8 @@ import { View } from 'react-native';
 
 import { BackButton } from '../../components/shared/BackButton';
 import { AppText } from '../../components/ui/AppText';
-import { orderDay } from '../../domain/archiveSearch';
-import { formatOrderNumber, isOrderLocked, type Order } from '../../domain/order';
+import { orderDay } from '@shared/domain/archiveSearch';
+import { formatOrderNumber, isOrderLocked, type Order } from '@shared/domain/order';
 import { useAccountReadOnly } from '../../store/authStore';
 import { DeliveryDateBox } from './DeliveryDateBox';
 

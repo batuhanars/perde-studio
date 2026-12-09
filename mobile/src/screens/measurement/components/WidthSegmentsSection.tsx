@@ -1,8 +1,8 @@
 import { Pressable, View } from 'react-native';
 
 import { AppText } from '../../../components/ui/AppText';
-import { formatMeasurement, segmentLabel, totalWidth } from '../../../domain/measurement';
-import type { SegmentKind, Window } from '../../../domain/types';
+import { formatMeasurement, segmentLabel, totalWidth } from '@shared/domain/measurement';
+import type { SegmentKind, Window } from '@shared/domain/types';
 import { useReadOnly } from '../readOnlyContext';
 import { missingWidthCount, missingWidthText } from './panelSections';
 import { PanelSectionHeader } from './PanelSectionHeader';

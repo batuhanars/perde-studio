@@ -2,9 +2,9 @@ import { getDocumentAsync } from 'expo-document-picker';
 import { File, Paths } from 'expo-file-system';
 import { shareAsync } from 'expo-sharing';
 
-import { backupFileName } from '../domain/backup';
+import { backupFileName } from '@shared/domain/backup';
 import { writeBackupFile } from './backup';
-import type { Db } from './db';
+import type { Db } from '@shared/persistence/db';
 
 /**
  * Yedeğin platform katmanı (F1-11 contract Y8): `expo-file-system`,

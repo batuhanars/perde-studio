@@ -1,5 +1,5 @@
-import type { ArchiveSearchResult, OrderResult } from '../../domain/archiveSearch';
-import type { Customer } from '../../domain/customer';
+import type { ArchiveSearchResult, OrderResult } from '@shared/domain/archiveSearch';
+import type { Customer } from '@shared/domain/customer';
 import { buildCustomersListItems } from './customersListItems';
 
 const customers = ['a', 'b', 'c'].map((id) => ({ id, name: id }) as Customer);

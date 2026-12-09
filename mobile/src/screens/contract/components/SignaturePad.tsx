@@ -3,8 +3,8 @@ import { Keyboard, Modal, PanResponder, Pressable, TextInput, View, useWindowDim
 
 import { AppText } from '../../../components/ui/AppText';
 import { MaterialIcons } from '../../../components/ui/Icon';
-import { filterNationalIdInput, isNationalIdValid, normalizeNationalId } from '../../../domain/nationalId';
-import { createSignature, isSignatureValid, type Signature } from '../../../domain/signature';
+import { filterNationalIdInput, isNationalIdValid, normalizeNationalId } from '@shared/domain/nationalId';
+import { createSignature, isSignatureValid, type Signature } from '@shared/domain/signature';
 import { clampWidth, LAYOUT, TOUCH } from '../../../theme/layout';
 import { InkSurface } from './InkSurface';
 import { createInkModel } from './inkModel';

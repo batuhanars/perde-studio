@@ -1,8 +1,8 @@
 import { inspectBackup } from './backup';
-import type { Db, SqlValue } from './db';
+import type { Db, SqlValue } from '@shared/persistence/db';
 import { loadAll } from './loadAll';
 import { CURRENT_SCHEMA_VERSION, MIGRATIONS, migrate, readUserVersion } from './migrations';
-import { orderMoney } from '../domain/orderSummary';
+import { orderMoney } from '@shared/domain/orderSummary';
 import { openNodeDb } from './testing/nodeDb';
 
 const NOW = '2026-11-03T10:00:00.000Z';

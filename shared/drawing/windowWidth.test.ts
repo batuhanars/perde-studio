@@ -1,4 +1,4 @@
-import { WINDOW_BOX_ASPECT_RATIO } from './layout';
+import { WINDOW_BOX_ASPECT_RATIO } from './windowBox';
 import type { MechanicalSlotNeeds } from './mechanicalRows';
 import type { SegmentKind, WidthSegment } from '../domain/types';
 import {

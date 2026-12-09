@@ -1,5 +1,5 @@
 import { MissingPill } from '../../../components/shared/MissingPill';
-import { missingSummaryText, roomMissing } from '../../../domain/missing';
+import { missingSummaryText, roomMissing } from '@shared/domain/missing';
 import { useMeasurementStore } from '../../../store/measurementStore';
 
 /**

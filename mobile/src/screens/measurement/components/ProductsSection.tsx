@@ -2,10 +2,10 @@ import { Pressable, View } from 'react-native';
 
 import type { Rect } from '../../../components/shared/keypadPosition';
 import { AppText } from '../../../components/ui/AppText';
-import type { ProductLayer, Window } from '../../../domain/types';
+import type { ProductLayer, Window } from '@shared/domain/types';
 import { useCatalogStore } from '../../../store/catalogStore';
-import { glassOrdinal, hasMultipleGlasses, isMechanicalLayer, isPairStart, isPaired, PAIR_PART_LABELS, productLayerLabels, productPanelOrder, productSizeChips } from '../../../domain/product';
-import { hasOptions, optionsSummary } from '../../../domain/productOptions';
+import { glassOrdinal, hasMultipleGlasses, isMechanicalLayer, isPairStart, isPaired, PAIR_PART_LABELS, productLayerLabels, productPanelOrder, productSizeChips } from '@shared/domain/product';
+import { hasOptions, optionsSummary } from '@shared/domain/productOptions';
 import { useReadOnly } from '../readOnlyContext';
 import { PanelSectionHeader } from './PanelSectionHeader';
 import { pricingRowModel } from './pricingRowModel';

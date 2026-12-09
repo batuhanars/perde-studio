@@ -6,7 +6,7 @@ import { Alert, type AlertButton } from 'react-native';
 
 import { writeBackupFile, readLastBackupAt } from '../../persistence/backup';
 import * as backupFiles from '../../persistence/backupFiles';
-import type { Db } from '../../persistence/db';
+import type { Db } from '@shared/persistence/db';
 import { loadAll } from '../../persistence/loadAll';
 import { migrate } from '../../persistence/migrations';
 import * as persistence from '../../persistence/startPersistence';

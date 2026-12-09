@@ -1,4 +1,4 @@
-import type { AccountStatus } from '../domain/accountAccess';
+import type { AccountStatus } from '@shared/domain/accountAccess';
 import { RemoteFailure } from '../remote/errors';
 
 let mockEnabled = true;

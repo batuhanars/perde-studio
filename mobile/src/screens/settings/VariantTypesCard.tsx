@@ -14,10 +14,10 @@ import {
   priceToText,
   UNIT_DISPLAY_ORDER,
   type ProductVariant,
-} from '../../domain/catalog';
-import { OPTION_LABELS, PLISE_KINDS, type PliseKind } from '../../domain/productOptions';
-import { productTypeLabel } from '../../domain/productTypes';
-import type { FabricUnit, ProductType } from '../../domain/types';
+} from '@shared/domain/catalog';
+import { OPTION_LABELS, PLISE_KINDS, type PliseKind } from '@shared/domain/productOptions';
+import { productTypeLabel } from '@shared/domain/productTypes';
+import type { FabricUnit, ProductType } from '@shared/domain/types';
 import { useCatalogStore } from '../../store/catalogStore';
 import { TOUCH } from '../../theme/layout';
 import { ProductVariantFormBox } from '../catalog/ProductVariantFormBox';

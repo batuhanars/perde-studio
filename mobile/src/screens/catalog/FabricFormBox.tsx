@@ -16,10 +16,10 @@ import {
   priceToText,
   type CatalogCategory,
   type Fabric,
-} from '../../domain/catalog';
-import type { FabricUnit } from '../../domain/types';
+} from '@shared/domain/catalog';
+import type { FabricUnit } from '@shared/domain/types';
 import { useCatalogStore } from '../../store/catalogStore';
-import { normalizeOptionalText } from '../../lib/text';
+import { normalizeOptionalText } from '@shared/lib/text';
 import { TOUCH } from '../../theme/layout';
 
 const FIELD_CLASS = 'rounded-xl border-[1.5px] border-line-strong bg-white px-4 font-sans text-base text-text';

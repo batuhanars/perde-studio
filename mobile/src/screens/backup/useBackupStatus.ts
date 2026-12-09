@@ -1,4 +1,4 @@
-import { backupStatus, type BackupStatus } from '../../domain/backup';
+import { backupStatus, type BackupStatus } from '@shared/domain/backup';
 import { useBackupStore } from '../../store/backupStore';
 import { useCustomerStore } from '../../store/customerStore';
 

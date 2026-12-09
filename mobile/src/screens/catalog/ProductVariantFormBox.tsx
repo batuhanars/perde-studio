@@ -4,8 +4,8 @@ import { Pressable, TextInput, View } from 'react-native';
 import { FormModal } from '../../components/shared/FormModal';
 import { useFieldChain } from '../../components/shared/useFieldChain';
 import { AppText } from '../../components/ui/AppText';
-import { fabricUnitLabel, priceToText, UNIT_DISPLAY_ORDER, validateProductVariant, type ProductVariant } from '../../domain/catalog';
-import type { FabricUnit, ProductType } from '../../domain/types';
+import { fabricUnitLabel, priceToText, UNIT_DISPLAY_ORDER, validateProductVariant, type ProductVariant } from '@shared/domain/catalog';
+import type { FabricUnit, ProductType } from '@shared/domain/types';
 import { useCatalogStore } from '../../store/catalogStore';
 import { TOUCH } from '../../theme/layout';
 

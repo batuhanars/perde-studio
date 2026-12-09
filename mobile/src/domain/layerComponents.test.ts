@@ -1,6 +1,6 @@
-import { applyLayerComponent, componentDetailKind, componentTargets, componentUnavailableHint, componentUsesCatalog, LAYER_COMPONENTS, type LayerComponent } from './layerComponents';
-import { createFon, createGuneslik, createMechanical, createMechanicalPair, createRustik, createTul, createWallpaper } from './product';
-import type { FonLayer, JaluziLayer, ProductLayer, StorLayer, TulLayer } from './types';
+import { applyLayerComponent, componentDetailKind, componentTargets, componentUnavailableHint, componentUsesCatalog, LAYER_COMPONENTS, type LayerComponent } from '@shared/domain/layerComponents';
+import { createFon, createGuneslik, createMechanical, createMechanicalPair, createRustik, createTul, createWallpaper } from '@shared/domain/product';
+import type { FonLayer, JaluziLayer, ProductLayer, StorLayer, TulLayer } from '@shared/domain/types';
 
 // Teslim Revize AH §3: saf bileşen kuralı.
 

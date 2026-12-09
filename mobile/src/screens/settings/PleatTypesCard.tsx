@@ -5,7 +5,7 @@ import { ActionMenu } from '../../components/shared/ActionMenu';
 import type { Rect } from '../../components/shared/keypadPosition';
 import { AppText } from '../../components/ui/AppText';
 import { MaterialIcons } from '../../components/ui/Icon';
-import { formatPleatRatio, pleatTypesNewestFirst, type PleatType } from '../../domain/catalog';
+import { formatPleatRatio, pleatTypesNewestFirst, type PleatType } from '@shared/domain/catalog';
 import { useCatalogStore } from '../../store/catalogStore';
 import { TOUCH } from '../../theme/layout';
 import { PleatTypeFormBox } from './PleatTypeFormBox';

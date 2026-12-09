@@ -20,7 +20,7 @@ import {
   variantLabel,
   type CatalogCategory,
   type Fabric,
-} from '../../../domain/catalog';
+} from '@shared/domain/catalog';
 import {
   formatMoney,
   formatMoneyAmount,
@@ -34,11 +34,11 @@ import {
   suggestedQuantity,
   suggestedQuantityMissing,
   variantDiffText,
-} from '../../../domain/pricing';
-import { canApplyPricingToPeers, pricingPeers } from '../../../domain/pricingPeers';
-import { productTypeLabel } from '../../../domain/productTypes';
-import { initialOpenStep, pricingStepsOf, secondStepOf, stepAfterSelect, type PricingStep } from '../../../domain/pricingSteps';
-import type { FabricUnit, ProductLayer, ProductType, Window } from '../../../domain/types';
+} from '@shared/domain/pricing';
+import { canApplyPricingToPeers, pricingPeers } from '@shared/domain/pricingPeers';
+import { productTypeLabel } from '@shared/domain/productTypes';
+import { initialOpenStep, pricingStepsOf, secondStepOf, stepAfterSelect, type PricingStep } from '@shared/domain/pricingSteps';
+import type { FabricUnit, ProductLayer, ProductType, Window } from '@shared/domain/types';
 import { useCatalogStore } from '../../../store/catalogStore';
 import { useMeasurementStore } from '../../../store/measurementStore';
 import { useReadOnly } from '../readOnlyContext';

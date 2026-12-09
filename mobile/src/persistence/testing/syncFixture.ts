@@ -1,7 +1,7 @@
-import type { Db } from '../db';
+import type { Db } from '@shared/persistence/db';
 import { applyRowOps } from '../applyRowOps';
 import type { RowOp } from '../diff';
-import { TABLES_PARENT_FIRST, type TableName, type TableRowMap } from '../rows';
+import { TABLES_PARENT_FIRST, type TableName, type TableRowMap } from '@shared/persistence/rows';
 
 /**
  * Senkron testlerinin ortak fixture'ı (K4b): 22 yerel tablonun (16 ana + 6 fiyat) hepsinde en az bir satır. Bütün değerler

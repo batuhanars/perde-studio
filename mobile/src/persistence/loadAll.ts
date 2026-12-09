@@ -1,8 +1,8 @@
-import type { Db } from './db';
-import { buildState, type LiveRows, type PersistedState } from './buildState';
-import { TABLE_COLUMNS, TABLES_PARENT_FIRST, type TableName, type TableRowMap } from './rows';
+import type { Db } from '@shared/persistence/db';
+import { buildState, type LiveRows, type PersistedState } from '@shared/persistence/buildState';
+import { TABLE_COLUMNS, TABLES_PARENT_FIRST, type TableName, type TableRowMap } from '@shared/persistence/rows';
 
-export type { PersistedState } from './buildState';
+export type { PersistedState } from '@shared/persistence/buildState';
 
 /** Yalnız `deleted = 0` satırlar; `sort_index`i olan tablolar onunla, diğerleri ekleniş sırasıyla. */
 function selectLive<T extends TableName>(db: Db, table: T): TableRowMap[T][] {

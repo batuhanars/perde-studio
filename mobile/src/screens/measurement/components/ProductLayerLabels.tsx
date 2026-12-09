@@ -1,11 +1,11 @@
 import { View } from 'react-native';
 
 import { AppText } from '../../../components/ui/AppText';
-import { chainObstacles, panelLabelSpot } from '../../../drawing/labelPlacement';
-import { panelLabelNeedsBackdrop } from '../../../drawing/layerDetails';
-import { toTurkishUpperCase } from '../../../lib/text';
+import { chainObstacles, panelLabelSpot } from '@shared/drawing/labelPlacement';
+import { panelLabelNeedsBackdrop } from '@shared/drawing/layerDetails';
+import { toTurkishUpperCase } from '@shared/lib/text';
 import { LABEL_BACKDROP_COLOR, LABEL_BACKDROP_RADIUS_DP } from '../../../theme/labelBackdrop';
-import { CANVAS_LABEL_SEPARATOR, LABEL_HEIGHT_DP, LABEL_TOP_OFFSET, labelFits, labelLength, labelOrientation, type BodyRect, type CanvasLabel, type LayerPlacement } from '../../../drawing/productLayerGeometry';
+import { CANVAS_LABEL_SEPARATOR, LABEL_HEIGHT_DP, LABEL_TOP_OFFSET, labelFits, labelLength, labelOrientation, type BodyRect, type CanvasLabel, type LayerPlacement } from '@shared/drawing/productLayerGeometry';
 
 interface ProductLayerLabelsProps {
   placements: readonly LayerPlacement[];

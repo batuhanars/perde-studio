@@ -5,7 +5,7 @@ import { FormModal } from '../../components/shared/FormModal';
 import { useFieldChain } from '../../components/shared/useFieldChain';
 import { AppText } from '../../components/ui/AppText';
 import { pickLogoDataUri } from '../../documents/logoPicker';
-import { isLogoDataUri } from '../../domain/catalog';
+import { isLogoDataUri } from '@shared/domain/catalog';
 import { useCatalogStore } from '../../store/catalogStore';
 import { logoInnerSize, TOUCH } from '../../theme/layout';
 

@@ -13,11 +13,11 @@ import {
   isContractComplete,
   signaturePadSubtitle,
   type ContractRole,
-} from '../../domain/contract';
-import { customerOrderSequence, type Order } from '../../domain/order';
-import type { Signature } from '../../domain/signature';
-import { hasAnySignature } from '../../domain/contract';
-import { normalizeOptionalText } from '../../lib/text';
+} from '@shared/domain/contract';
+import { customerOrderSequence, type Order } from '@shared/domain/order';
+import type { Signature } from '@shared/domain/signature';
+import { hasAnySignature } from '@shared/domain/contract';
+import { normalizeOptionalText } from '@shared/lib/text';
 import { useCatalogStore } from '../../store/catalogStore';
 import { useCustomerStore } from '../../store/customerStore';
 import { useMeasurementStore } from '../../store/measurementStore';

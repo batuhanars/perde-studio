@@ -1,14 +1,14 @@
-import { renderDocumentHtml } from '../documents/renderDocumentHtml';
+import { renderDocumentHtml } from '@shared/documents/renderDocumentHtml';
 import { useCatalogStore } from '../store/catalogStore';
 import { useMeasurementStore } from '../store/measurementStore';
-import { defaultShopSettings, type ShopSettings } from './catalog';
-import { contractProductTypeLabels } from './contract';
-import { buildOrderDocument, type OrderDocumentInput } from './document';
-import { roomMissing, windowMissing } from './missing';
-import { orderBadge, orderSummary, type Order } from './order';
-import { orderMoney, orderSummaryNotIncluded, orderSummaryRows, orderWarningText } from './orderSummary';
-import { createMechanical, createRustik, createTul, emptyPricing, includedLayers } from './product';
-import type { ProductLayer, Room, Window } from './types';
+import { defaultShopSettings, type ShopSettings } from '@shared/domain/catalog';
+import { contractProductTypeLabels } from '@shared/domain/contract';
+import { buildOrderDocument, type OrderDocumentInput } from '@shared/domain/document';
+import { roomMissing, windowMissing } from '@shared/domain/missing';
+import { orderBadge, orderSummary, type Order } from '@shared/domain/order';
+import { orderMoney, orderSummaryNotIncluded, orderSummaryRows, orderWarningText } from '@shared/domain/orderSummary';
+import { createMechanical, createRustik, createTul, emptyPricing, includedLayers } from '@shared/domain/product';
+import type { ProductLayer, Room, Window } from '@shared/domain/types';
 
 /**
  * Siparişe dahil (Teslim Revize B-g, B-h): kapalı ürün toplama, eksik sayımına,

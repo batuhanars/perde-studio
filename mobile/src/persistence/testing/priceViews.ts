@@ -17,7 +17,7 @@ export const FABRICS_WITH_PRICES =
 export const VARIANTS_WITH_PRICES =
   'SELECT v.*, vp.unit_price AS unit_price FROM product_variants v LEFT JOIN variant_prices vp ON vp.id = v.id';
 
-import type { Db } from '../db';
+import type { Db } from '@shared/persistence/db';
 
 type PricedTable = 'orders' | 'product_layers' | 'layer_addons' | 'order_items' | 'fabrics' | 'product_variants';
 

@@ -4,8 +4,8 @@ import { type LayoutChangeEvent, Pressable, View } from 'react-native';
 
 import type { Rect } from '../../../components/shared/keypadPosition';
 import { AppText } from '../../../components/ui/AppText';
-import { formatMeasurement, segmentLabel, segmentLetter, totalWidth } from '../../../domain/measurement';
-import type { CurtainSide, NoteTarget, Window } from '../../../domain/types';
+import { formatMeasurement, segmentLabel, segmentLetter, totalWidth } from '@shared/domain/measurement';
+import type { CurtainSide, NoteTarget, Window } from '@shared/domain/types';
 import { useCatalogStore } from '../../../store/catalogStore';
 import { SELECTION_INSET_RATIO, TOUCH } from '../../../theme/layout';
 import {
@@ -19,7 +19,7 @@ import {
   SLOT_DP,
   windowFrameHeight,
   windowWidthUnits,
-} from '../../../theme/windowWidth';
+} from '@shared/drawing/windowWidth';
 import { SKIA_COLORS } from '../../../theme/skiaColors';
 import { HeightColumn } from './HeightColumn';
 import { MeasurementChip } from './MeasurementChip';
@@ -27,11 +27,11 @@ import { WindowOutline } from './WindowOutline';
 import { NoteMarker } from './NoteMarker';
 import { NOTE_MARKER_HIT_DP } from './noteMarkerGeometry';
 import { productNoteMarkerCenter, segmentNoteMarkerCenter } from './noteMarkerGeometry';
-import { chainObstacles } from '../../../drawing/labelPlacement';
-import { layerCanvasNames, layerCanvasShortName } from '../../../drawing/layerNames';
+import { chainObstacles } from '@shared/drawing/labelPlacement';
+import { layerCanvasNames, layerCanvasShortName } from '@shared/drawing/layerNames';
 import { layersAtPoint } from '../../../drawing/productLayerHit';
-import { labelRegionPlacement } from '../../../drawing/layerDetails';
-import { productCanvasLabel,productCanvasMeasure, productLayerPlacements } from '../../../drawing/productLayerGeometry';
+import { labelRegionPlacement } from '@shared/drawing/layerDetails';
+import { productCanvasLabel,productCanvasMeasure, productLayerPlacements } from '@shared/drawing/productLayerGeometry';
 import { ProductLayerLabels } from './ProductLayerLabels';
 import { ProductLayerShapes } from './ProductLayerShapes';
 import { WallFills } from './WallFills';

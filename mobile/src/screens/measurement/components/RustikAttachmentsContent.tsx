@@ -2,8 +2,8 @@ import { useState } from 'react';
 import { Pressable, ScrollView, View } from 'react-native';
 
 import { AppText } from '../../../components/ui/AppText';
-import { rustikChoices } from '../../../domain/product';
-import type { ProductLayer } from '../../../domain/types';
+import { rustikChoices } from '@shared/domain/product';
+import type { ProductLayer } from '@shared/domain/types';
 import { TOUCH } from '../../../theme/layout';
 
 interface RustikAttachmentsContentProps {

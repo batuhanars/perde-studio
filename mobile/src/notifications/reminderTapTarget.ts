@@ -1,4 +1,4 @@
-import { measurementRouteDecision } from '../domain/order';
+import { measurementRouteDecision } from '@shared/domain/order';
 
 /**
  * Bildirime dokunma kararı (Teslim Revize AK): saf, `expo-notifications`tan habersiz. Bildirim verisinden sipariş

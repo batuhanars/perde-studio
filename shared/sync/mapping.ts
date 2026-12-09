@@ -1,5 +1,5 @@
-import type { PulledRow, PulledRows } from '../../persistence/applyRowOps';
-import { TABLE_COLUMNS, TABLES_PARENT_FIRST, type TableName, type TableRowMap } from '../../persistence/rows';
+import type { PulledRow, PulledRows } from '../persistence/pulledRows';
+import { TABLE_COLUMNS, TABLES_PARENT_FIRST, type TableName, type TableRowMap } from '../persistence/rows';
 
 /**
  * Yerel satır <-> bulut satırı eşlemesi (Senkron K4b-2, contract §4). SAF fonksiyonlar: Supabase import etmez,

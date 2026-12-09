@@ -12,12 +12,12 @@ import {
   type PleatType,
   type ProductVariant,
   type ShopSettings,
-} from '../domain/catalog';
-import type { ContractClause } from '../domain/contractClause';
-import { OPTION_LABELS, type PliseKind } from '../domain/productOptions';
-import type { FabricUnit, ProductType } from '../domain/types';
-import { newId } from '../lib/id';
-import { normalizeOptionalText } from '../lib/text';
+} from '@shared/domain/catalog';
+import type { ContractClause } from '@shared/domain/contractClause';
+import { OPTION_LABELS, type PliseKind } from '@shared/domain/productOptions';
+import type { FabricUnit, ProductType } from '@shared/domain/types';
+import { newId } from '@shared/lib/id';
+import { normalizeOptionalText } from '@shared/lib/text';
 import { guardWrites } from './writeGate';
 
 /** Kumaş formunun işlenmiş girdisi: metinler ham, birim fiyat `parseNum`dan geçmiş (`null` = girilmedi). */

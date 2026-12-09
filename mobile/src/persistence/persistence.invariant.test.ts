@@ -1,8 +1,8 @@
-import { defaultShopSettings } from '../domain/catalog';
-import { isMechanicalLayer } from '../domain/product';
+import { defaultShopSettings } from '@shared/domain/catalog';
+import { isMechanicalLayer } from '@shared/domain/product';
 import { useCustomerStore } from '../store/customerStore';
 import { useMeasurementStore } from '../store/measurementStore';
-import type { Db } from './db';
+import type { Db } from '@shared/persistence/db';
 import { loadAll } from './loadAll';
 import { migrate } from './migrations';
 import { createPersister } from './persister';

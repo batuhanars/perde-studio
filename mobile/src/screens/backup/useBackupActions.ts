@@ -2,7 +2,7 @@ import { useRouter } from 'expo-router';
 import { useRef, useState } from 'react';
 import { Alert } from 'react-native';
 
-import { formatBackupDate } from '../../domain/backup';
+import { formatBackupDate } from '@shared/domain/backup';
 import { inspectBackup, restoreFromFile, writeLastBackupAt } from '../../persistence/backup';
 import { discardBackupFile, discardCandidate, pickBackupCandidate, shareBackup } from '../../persistence/backupFiles';
 import { openDbFile } from '../../persistence/expoDb';

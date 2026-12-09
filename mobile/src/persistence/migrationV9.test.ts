@@ -1,4 +1,4 @@
-import type { Db, SqlValue } from './db';
+import type { Db, SqlValue } from '@shared/persistence/db';
 import { MIGRATIONS, migrate, readUserVersion } from './migrations';
 import { openNodeDb } from './testing/nodeDb';
 

@@ -1,6 +1,7 @@
-import type { Db, SqlValue } from './db';
+import type { Db, SqlValue } from '@shared/persistence/db';
+import type { PulledRow, PulledRows } from '@shared/persistence/pulledRows';
 import type { RowOp } from './diff';
-import { TABLE_COLUMNS, TABLES_PARENT_FIRST, type TableName, type TableRowMap } from './rows';
+import { TABLE_COLUMNS, TABLES_PARENT_FIRST, type TableName, type TableRowMap } from '@shared/persistence/rows';
 
 function upsertSql(table: TableName): string {
   const columns = TABLE_COLUMNS[table] as readonly string[];
@@ -87,14 +88,6 @@ export function applyRowOps(db: Db, ops: readonly RowOp[], now: string): void {
 
 // ---------------------------------------------------------------------------
 // Çekilen satırlar (Senkron K4b-1): "tek yazım kapısı" ilkesinin ikinci ve son istisnası.
-
-/** Buluttan gelen tek satır: yerel biçimde (eşleme `fromCloud` yapar) + silinmişlik. */
-export interface PulledRow<T extends TableName> {
-  row: TableRowMap[T];
-  deleted: boolean;
-}
-
-export type PulledRows = { [T in TableName]?: readonly PulledRow<T>[] };
 
 /** Ebeveyn önce (FK açık); fiyat tabloları ana tablolarından sonra, aynı kapıdan geçer. */
 const PULL_ORDER: readonly TableName[] = TABLES_PARENT_FIRST;

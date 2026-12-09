@@ -2,11 +2,11 @@ import fs from 'node:fs';
 import os from 'node:os';
 import path from 'node:path';
 
-import { defaultShopSettings } from '../domain/catalog';
-import type { Order } from '../domain/order';
-import { createTul } from '../domain/product';
+import { defaultShopSettings } from '@shared/domain/catalog';
+import type { Order } from '@shared/domain/order';
+import { createTul } from '@shared/domain/product';
 import { inspectBackup, restoreFromFile } from './backup';
-import type { Db, SqlValue } from './db';
+import type { Db, SqlValue } from '@shared/persistence/db';
 import { loadAll } from './loadAll';
 import { CURRENT_SCHEMA_VERSION, MIGRATIONS, migrate, readUserVersion } from './migrations';
 import { createPersister } from './persister';

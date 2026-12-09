@@ -1,9 +1,9 @@
 import { applyRowOps } from './applyRowOps';
-import type { Db, SqlValue } from './db';
+import type { Db, SqlValue } from '@shared/persistence/db';
 import type { RowOp } from './diff';
 import { loadAll } from './loadAll';
 import { CURRENT_SCHEMA_VERSION, migrate, readUserVersion } from './migrations';
-import { TABLE_COLUMNS, TABLES_PARENT_FIRST, type TableName } from './rows';
+import { TABLE_COLUMNS, TABLES_PARENT_FIRST, type TableName } from '@shared/persistence/rows';
 import { openNodeDb } from './testing/nodeDb';
 import { copyAsV26, initV26, PRICE_TABLES } from './testing/toV26';
 import { FIXTURE, IDS, NOW, seedFixture } from './testing/syncFixture';

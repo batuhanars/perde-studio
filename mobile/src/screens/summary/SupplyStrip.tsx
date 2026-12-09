@@ -1,7 +1,7 @@
 import { Alert, Pressable, View } from 'react-native';
 
 import { AppText } from '../../components/ui/AppText';
-import { notInShopCount, notInShopSummary, type SupplyCounts } from '../../domain/supplyStatus';
+import { notInShopCount, notInShopSummary, type SupplyCounts } from '@shared/domain/supplyStatus';
 import { useAccountReadOnly } from '../../store/authStore';
 import { TOUCH } from '../../theme/layout';
 

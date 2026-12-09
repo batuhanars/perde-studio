@@ -1,4 +1,4 @@
-import { carrySupplyStatuses } from '../../domain/supplyStatus';
+import { carrySupplyStatuses } from '@shared/domain/supplyStatus';
 import { preserveIdentity } from '../../lib/arrays';
 import { deriveRooms, isSelectedOrderLocked, updateSelectedOrderRooms } from './roomTree';
 import type { MeasurementStore, RoomHistorySnapshot, StoreContext } from './types';

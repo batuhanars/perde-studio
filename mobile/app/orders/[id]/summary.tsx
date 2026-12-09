@@ -1,6 +1,6 @@
 import { Redirect, useLocalSearchParams } from 'expo-router';
 
-import { measurementRouteDecision } from '../../../src/domain/order';
+import { measurementRouteDecision } from '@shared/domain/order';
 import { OrderSummaryScreen } from '../../../src/screens/summary/OrderSummaryScreen';
 import { useMeasurementStore } from '../../../src/store/measurementStore';
 

@@ -1,6 +1,6 @@
-import type { Db } from './db';
+import type { Db } from '@shared/persistence/db';
 import { CURRENT_SCHEMA_VERSION, migrate, readUserVersion } from './migrations';
-import { TABLE_COLUMNS, TABLES_PARENT_FIRST, type TableName } from './rows';
+import { TABLE_COLUMNS, TABLES_PARENT_FIRST, type TableName } from '@shared/persistence/rows';
 
 /**
  * Yedek mantığı (F1-11 contract Y1, Y2, §5b). Yalnız `Db` arayüzünü bilir;

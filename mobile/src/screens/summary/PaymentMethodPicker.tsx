@@ -1,7 +1,7 @@
 import { Pressable, View } from 'react-native';
 
 import { AppText } from '../../components/ui/AppText';
-import { PAYMENT_METHODS, type PaymentMethod } from '../../domain/order';
+import { PAYMENT_METHODS, type PaymentMethod } from '@shared/domain/order';
 import { TOUCH } from '../../theme/layout';
 import { toggleMethod } from './paymentFormDraft';
 

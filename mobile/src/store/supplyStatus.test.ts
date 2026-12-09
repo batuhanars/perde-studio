@@ -1,6 +1,6 @@
-import { buildContractSnapshot } from '../domain/contract';
-import type { Signature } from '../domain/signature';
-import { orderSupplyCounts } from '../domain/supplyStatus';
+import { buildContractSnapshot } from '@shared/domain/contract';
+import type { Signature } from '@shared/domain/signature';
+import { orderSupplyCounts } from '@shared/domain/supplyStatus';
 import { useCatalogStore } from './catalogStore';
 import { useMeasurementStore } from './measurementStore';
 

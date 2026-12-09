@@ -1,5 +1,5 @@
-import { isValidReminderDays } from '../domain/deliveryReminders';
-import { parseNum } from '../domain/measurement';
+import { isValidReminderDays } from '@shared/domain/deliveryReminders';
+import { parseNum } from '@shared/domain/measurement';
 import { useCatalogStore } from './catalogStore';
 
 // Teslim Revize AK: gün ayarı girdisi (tuş takımı metni parseNum ile sayıya çevrilir, store tam sayı ve >= 0 ister).

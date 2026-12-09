@@ -1,5 +1,5 @@
 import { LineItemFormBox } from '../../components/shared/LineItemFormBox';
-import type { OrderItem } from '../../domain/order';
+import type { OrderItem } from '@shared/domain/order';
 import { useMeasurementStore } from '../../store/measurementStore';
 
 interface AccessoryFormBoxProps {

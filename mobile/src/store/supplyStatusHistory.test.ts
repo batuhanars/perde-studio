@@ -1,4 +1,4 @@
-import { carrySupplyStatuses } from '../domain/supplyStatus';
+import { carrySupplyStatuses } from '@shared/domain/supplyStatus';
 import { useMeasurementStore } from './measurementStore';
 
 // Teslim Revize AK4: geri al / ileri al ürün durumunu ezmez.

@@ -1,8 +1,8 @@
-import { createMechanical, createMechanicalPair, createRustik, emptyPricing } from '../domain/product';
-import type { FonLayer, MechanicalLayer, ProductLayer, WidthSegment } from '../domain/types';
-import { bodyHeightFactor, mechanicalEndRatio } from '../theme/mechanicalRows';
-import { baseBodyHeight, MECH_SLOT_DP } from '../theme/windowWidth';
-import { layerLabelSvg } from '../documents/sketchLayersSvg';
+import { createMechanical, createMechanicalPair, createRustik, emptyPricing } from '@shared/domain/product';
+import type { FonLayer, MechanicalLayer, ProductLayer, WidthSegment } from '@shared/domain/types';
+import { bodyHeightFactor, mechanicalEndRatio } from '@shared/drawing/mechanicalRows';
+import { baseBodyHeight, MECH_SLOT_DP } from '@shared/drawing/windowWidth';
+import { layerLabelSvg } from '@shared/documents/sketchLayersSvg';
 import { labelRect, markerRect, productNoteMarkerCenter, rectsOverlap } from '../screens/measurement/components/noteMarkerGeometry';
 import {
   type BodyRect,
@@ -39,7 +39,7 @@ import {
   RUSTIK_ROW_GAP_DIAMETERS,
   type SegmentRange,
   tulLabelTop,
-} from './productLayerGeometry';
+} from '@shared/drawing/productLayerGeometry';
 
 const BODY: BodyRect = { left: 0, top: 100, right: 400, bottom: 300 };
 // D · C · C · D, çizilen aralıklar: 0-50, 50-150, 150-350, 350-400.

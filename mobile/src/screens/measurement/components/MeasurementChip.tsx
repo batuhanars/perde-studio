@@ -1,11 +1,11 @@
 import { type ViewStyle, View } from 'react-native';
 
 import { AppText } from '../../../components/ui/AppText';
-import { formatMeasurement } from '../../../domain/measurement';
-import type { Measurement } from '../../../domain/types';
+import { formatMeasurement } from '@shared/domain/measurement';
+import type { Measurement } from '@shared/domain/types';
 import { CHIP_COLORS } from '../../../theme/chipColors';
 import { TOUCH } from '../../../theme/layout';
-import { chipMinWidth } from '../../../theme/windowWidth';
+import { chipMinWidth } from '@shared/drawing/windowWidth';
 
 /** Vurgu şeridinin kalınlığı (tasarım satır 116/149: `3px solid #8B98A7`). */
 const ACCENT_THICKNESS = 3;

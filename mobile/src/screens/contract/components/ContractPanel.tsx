@@ -2,7 +2,7 @@ import { Pressable, TextInput, View } from 'react-native';
 
 import { ReopenedNotice } from '../../../components/shared/ReopenedNotice';
 import { AppText } from '../../../components/ui/AppText';
-import { contractReopenNotice, contractStatus, type ContractRole, type OrderContract } from '../../../domain/contract';
+import { contractReopenNotice, contractStatus, type ContractRole, type OrderContract } from '@shared/domain/contract';
 import { useAccountReadOnly } from '../../../store/authStore';
 import { TOUCH } from '../../../theme/layout';
 

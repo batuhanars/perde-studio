@@ -1,6 +1,6 @@
 import KvStore from 'expo-sqlite/kv-store';
 
-import type { AccountStatus } from '../domain/accountAccess';
+import type { AccountStatus } from '@shared/domain/accountAccess';
 
 /**
  * Auth önbelleği (Kimlik K2, contract §5.1): `expo-sqlite/kv-store`, şifresiz,

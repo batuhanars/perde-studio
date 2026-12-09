@@ -1,6 +1,6 @@
-import { buildContractSnapshot, contractReopenNotice, type ContractSnapshotInput } from '../domain/contract';
-import { buildOrderDocument } from '../domain/document';
-import type { Signature } from '../domain/signature';
+import { buildContractSnapshot, contractReopenNotice, type ContractSnapshotInput } from '@shared/domain/contract';
+import { buildOrderDocument } from '@shared/domain/document';
+import type { Signature } from '@shared/domain/signature';
 import { useCatalogStore } from './catalogStore';
 import { useMeasurementStore } from './measurementStore';
 

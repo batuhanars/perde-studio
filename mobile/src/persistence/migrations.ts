@@ -1,4 +1,4 @@
-import type { Db } from './db';
+import type { Db } from '@shared/persistence/db';
 
 /**
  * v1 şema (contract §3, birebir). Ölçü kolonlarında `NOT NULL` ve `DEFAULT 0`

@@ -2,7 +2,7 @@ import { create } from 'zustand';
 
 import { getAppDb, reloadFromDb } from '../persistence/startPersistence';
 import { readPendingSummary } from '../persistence/syncState';
-import type { TableName } from '../persistence/rows';
+import type { TableName } from '@shared/persistence/rows';
 import { AUTH_ENABLED } from '../remote/config';
 import {
   acknowledgeRejection as engineAcknowledge,

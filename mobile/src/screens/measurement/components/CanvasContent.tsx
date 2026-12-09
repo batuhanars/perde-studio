@@ -3,11 +3,11 @@ import { Animated, type LayoutChangeEvent, useWindowDimensions, View } from 'rea
 
 import type { Rect } from '../../../components/shared/keypadPosition';
 import { NumericKeypad } from '../../../components/shared/NumericKeypad';
-import { segmentLabel } from '../../../domain/measurement';
-import type { Measurement, Window } from '../../../domain/types';
+import { segmentLabel } from '@shared/domain/measurement';
+import type { Measurement, Window } from '@shared/domain/types';
 import { useMeasurementStore } from '../../../store/measurementStore';
 import { CANVAS_PADDING, clampWidth, LAYOUT } from '../../../theme/layout';
-import { windowFrameHeight, windowWidthUnits } from '../../../theme/windowWidth';
+import { windowFrameHeight, windowWidthUnits } from '@shared/drawing/windowWidth';
 import { useReadOnly } from '../readOnlyContext';
 import { shouldAutoFit } from '../hooks/autoFitRule';
 import { useCanvasViewport } from '../hooks/useCanvasViewport';

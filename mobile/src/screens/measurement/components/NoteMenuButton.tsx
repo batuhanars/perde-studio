@@ -4,7 +4,7 @@ import { Pressable, View } from 'react-native';
 import { ActionMenu, type ActionMenuRow } from '../../../components/shared/ActionMenu';
 import type { Rect } from '../../../components/shared/keypadPosition';
 import { MaterialIcons } from '../../../components/ui/Icon';
-import { noteMenuLabel } from '../../../domain/note';
+import { noteMenuLabel } from '@shared/domain/note';
 import { useMeasurementStore } from '../../../store/measurementStore';
 import { TOUCH } from '../../../theme/layout';
 import { useReadOnly } from '../readOnlyContext';

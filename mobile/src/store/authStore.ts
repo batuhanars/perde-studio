@@ -1,6 +1,6 @@
 import { create } from 'zustand';
 
-import { type AccessResult, type AccountStatus, estimateServerNow, evaluateAccess } from '../domain/accountAccess';
+import { type AccessResult, type AccountStatus, estimateServerNow, evaluateAccess } from '@shared/domain/accountAccess';
 import { fetchAccountStatus } from '../remote/accountStatus';
 import {
   getStoredEmail,

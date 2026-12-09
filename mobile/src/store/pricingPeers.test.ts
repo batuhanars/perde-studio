@@ -1,9 +1,9 @@
-import { defaultShopSettings } from '../domain/catalog';
-import { variantAddonOf } from '../domain/layerAddons';
-import { layerQuantityUnit } from '../domain/pricing';
-import { canApplyPricingToPeers, pricingPeers } from '../domain/pricingPeers';
-import { isMechanicalLayer } from '../domain/product';
-import type { ProductLayer } from '../domain/types';
+import { defaultShopSettings } from '@shared/domain/catalog';
+import { variantAddonOf } from '@shared/domain/layerAddons';
+import { layerQuantityUnit } from '@shared/domain/pricing';
+import { canApplyPricingToPeers, pricingPeers } from '@shared/domain/pricingPeers';
+import { isMechanicalLayer } from '@shared/domain/product';
+import type { ProductLayer } from '@shared/domain/types';
 import { useCatalogStore } from './catalogStore';
 import { useMeasurementStore } from './measurementStore';
 

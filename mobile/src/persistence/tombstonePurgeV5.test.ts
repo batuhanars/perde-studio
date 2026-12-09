@@ -2,14 +2,14 @@ import fs from 'node:fs';
 import os from 'node:os';
 import path from 'node:path';
 
-import { defaultShopSettings } from '../domain/catalog';
+import { defaultShopSettings } from '@shared/domain/catalog';
 import { useBackupStore } from '../store/backupStore';
 import { useCatalogStore } from '../store/catalogStore';
 import { useCustomerStore } from '../store/customerStore';
 import { useMeasurementStore } from '../store/measurementStore';
 import { TOMBSTONE_PURGE } from './applyRowOps';
 import { inspectBackup, writeBackupFile } from './backup';
-import type { Db, SqlValue } from './db';
+import type { Db, SqlValue } from '@shared/persistence/db';
 import { loadAll } from './loadAll';
 import { migrate } from './migrations';
 import { getAppDb, resetPersistenceForTests, startPersistence } from './startPersistence';

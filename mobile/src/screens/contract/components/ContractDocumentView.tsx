@@ -1,7 +1,7 @@
 import { View } from 'react-native';
 
 import { AppText } from '../../../components/ui/AppText';
-import { nationalIdLine, partyTaxLine, PAYMENT_TERMS_TITLE, signatureLabel, type ContractDocument, type ContractParty, type ContractRole, type OrderContract } from '../../../domain/contract';
+import { nationalIdLine, partyTaxLine, PAYMENT_TERMS_TITLE, signatureLabel, type ContractDocument, type ContractParty, type ContractRole, type OrderContract } from '@shared/domain/contract';
 import { SignatureBox } from './SignatureBox';
 
 const SECTION_LABEL = 'font-sans-bold text-[10.5px] tracking-[0.1em] text-text-label';

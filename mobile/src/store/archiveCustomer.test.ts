@@ -1,5 +1,5 @@
-import { activeCustomers, filterCustomers } from '../domain/customer';
-import { activeOrders, mostRecentOrderDate } from '../domain/order';
+import { activeCustomers, filterCustomers } from '@shared/domain/customer';
+import { activeOrders, mostRecentOrderDate } from '@shared/domain/order';
 import { loadAll } from '../persistence/loadAll';
 import { migrate } from '../persistence/migrations';
 import { resetPersistenceForTests, startPersistence } from '../persistence/startPersistence';

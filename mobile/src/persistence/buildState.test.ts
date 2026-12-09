@@ -1,11 +1,11 @@
-import { defaultShopSettings } from '../domain/catalog';
-import { emptyPricing } from '../domain/product';
-import type { ProductLayer } from '../domain/types';
-import { buildState, type LiveRows } from './buildState';
+import { defaultShopSettings } from '@shared/domain/catalog';
+import { emptyPricing } from '@shared/domain/product';
+import type { ProductLayer } from '@shared/domain/types';
+import { buildState, type LiveRows } from '@shared/persistence/buildState';
 import { loadAll } from './loadAll';
 import { migrate } from './migrations';
 import { createPersister } from './persister';
-import { TABLE_COLUMNS, TABLES_PARENT_FIRST, type TableName } from './rows';
+import { TABLE_COLUMNS, TABLES_PARENT_FIRST, type TableName } from '@shared/persistence/rows';
 import { openNodeDb } from './testing/nodeDb';
 
 const T0 = '2026-10-09T10:00:00.000Z';

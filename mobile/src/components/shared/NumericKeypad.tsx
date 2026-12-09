@@ -10,8 +10,8 @@ import {
   isEmptyKeypadInput,
   type KeypadInput,
   type LengthUnit,
-} from '../../domain/measurement';
-import type { Measurement } from '../../domain/types';
+} from '@shared/domain/measurement';
+import type { Measurement } from '@shared/domain/types';
 import { clampWidth, LAYOUT, TOUCH } from '../../theme/layout';
 import { computeKeypadPosition, type Rect } from './keypadPosition';
 import { KEYPAD_NOTE_HEIGHT, KEYPAD_NOTE_LINE_HEIGHT, KEYPAD_NOTE_LINES, KEYPAD_VALUE_ROW_HEIGHT, keypadLimitViolation, keypadNoteText } from './keypadNote';

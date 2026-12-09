@@ -6,12 +6,12 @@
  * çakışabilir. Tek meşru kaynak bir UUID üreticisidir.
  *
  * Bu dosya platformsuzdur (`shared/`a taşınır): üretici dışarıdan verilir.
- * Tablet uygulama girişinde `expo-crypto`'nun `randomUUID`'sini kaydeder;
+ * Tablet uygulama girişinde yerel kripto modülünün `randomUUID`'sini kaydeder;
  * tarayıcı ve Node'da yapılandırma yoksa `globalThis.crypto.randomUUID` kullanılır.
  */
 let configuredGenerator: (() => string) | null = null;
 
-/** Platform kendi UUID üreticisini verir (tablet: `expo-crypto`). */
+/** Platform kendi UUID üreticisini verir (tablet: yerel kripto modülü). */
 export function configureIdGenerator(generator: () => string): void {
   configuredGenerator = generator;
 }

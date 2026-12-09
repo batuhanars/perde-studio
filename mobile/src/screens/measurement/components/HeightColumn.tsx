@@ -2,9 +2,9 @@ import { useRef } from 'react';
 import { Pressable, View } from 'react-native';
 
 import type { Rect } from '../../../components/shared/keypadPosition';
-import type { CurtainSide, Measurement } from '../../../domain/types';
+import type { CurtainSide, Measurement } from '@shared/domain/types';
 import { TOUCH } from '../../../theme/layout';
-import { HEIGHT_EDGE_GAP, HEIGHT_RULER_GAP, HEIGHT_RULER_WIDTH } from '../../../theme/windowWidth';
+import { HEIGHT_EDGE_GAP, HEIGHT_RULER_GAP, HEIGHT_RULER_WIDTH } from '@shared/drawing/windowWidth';
 import { MeasurementChip } from './MeasurementChip';
 
 interface HeightColumnProps {

@@ -2,8 +2,8 @@ import { Pressable, View } from 'react-native';
 
 import { AppText } from '../../../components/ui/AppText';
 import { MaterialIcons } from '../../../components/ui/Icon';
-import { formatMeasurement } from '../../../domain/measurement';
-import type { WidthSegment } from '../../../domain/types';
+import { formatMeasurement } from '@shared/domain/measurement';
+import type { WidthSegment } from '@shared/domain/types';
 import { TOUCH } from '../../../theme/layout';
 import { useReadOnly } from '../readOnlyContext';
 import { NoteMenuButton } from './NoteMenuButton';

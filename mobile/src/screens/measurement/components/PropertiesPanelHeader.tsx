@@ -4,7 +4,7 @@ import { AppText } from '../../../components/ui/AppText';
 import { MaterialIcons } from '../../../components/ui/Icon';
 import { useReadOnly } from '../readOnlyContext';
 import { NoteMenuButton } from './NoteMenuButton';
-import type { Window } from '../../../domain/types';
+import type { Window } from '@shared/domain/types';
 
 /** Şerit yüksekliği (tasarım satır 361-365: `height:56px`). */
 const HEADER_HEIGHT = 56;

@@ -2,9 +2,9 @@ import fs from 'node:fs';
 import os from 'node:os';
 import path from 'node:path';
 
-import { buildFabricLabelMap, searchArchive } from '../domain/archiveSearch';
-import { buildContractSnapshot } from '../domain/contract';
-import type { Db } from '../persistence/db';
+import { buildFabricLabelMap, searchArchive } from '@shared/domain/archiveSearch';
+import { buildContractSnapshot } from '@shared/domain/contract';
+import type { Db } from '@shared/persistence/db';
 import { loadAll } from '../persistence/loadAll';
 import { migrate } from '../persistence/migrations';
 import { resetPersistenceForTests, startPersistence } from '../persistence/startPersistence';

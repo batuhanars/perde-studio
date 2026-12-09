@@ -1,5 +1,5 @@
-import type { Db } from './db';
-import { TABLES_PARENT_FIRST } from './rows';
+import type { Db } from '@shared/persistence/db';
+import { TABLES_PARENT_FIRST } from '@shared/persistence/rows';
 
 /**
  * Çıkış Yap yerel silmesi (Kimlik K6, contract §1 madde 5b). DOĞRUDAN SQL: persister/store farkı üzerinden

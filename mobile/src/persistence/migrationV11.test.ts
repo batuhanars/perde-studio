@@ -1,8 +1,8 @@
-import { defaultShopSettings } from '../domain/catalog';
-import { newId } from '../lib/id';
-import { quantityBoxState, quantityFormula, suggestedQuantity, suggestedQuantityMissing } from '../domain/pricing';
+import { defaultShopSettings } from '@shared/domain/catalog';
+import { newId } from '@shared/lib/id';
+import { quantityBoxState, quantityFormula, suggestedQuantity, suggestedQuantityMissing } from '@shared/domain/pricing';
 import { inspectBackup } from './backup';
-import type { Db, SqlValue } from './db';
+import type { Db, SqlValue } from '@shared/persistence/db';
 import { loadAll } from './loadAll';
 import { CURRENT_SCHEMA_VERSION, MIGRATIONS, migrate, readUserVersion } from './migrations';
 import { openNodeDb } from './testing/nodeDb';

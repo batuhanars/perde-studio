@@ -10,7 +10,7 @@
 
 import { segmentDisplayWeights } from '../domain/measurement';
 import type { WidthSegment } from '../domain/types';
-import { WINDOW_BOX_ASPECT_RATIO } from './layout';
+import { WINDOW_BOX_ASPECT_RATIO } from './windowBox';
 import {
   bodyHeightFactor,
   type MechanicalLike,

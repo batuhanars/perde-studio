@@ -1,10 +1,10 @@
-import { defaultShopSettings } from '../domain/catalog';
-import type { Customer } from '../domain/customer';
-import type { Order } from '../domain/order';
-import { emptyPricing } from '../domain/product';
-import type { ProductLayer, Room, Window } from '../domain/types';
+import { defaultShopSettings } from '@shared/domain/catalog';
+import type { Customer } from '@shared/domain/customer';
+import type { Order } from '@shared/domain/order';
+import { emptyPricing } from '@shared/domain/product';
+import type { ProductLayer, Room, Window } from '@shared/domain/types';
 import { applyRowOps } from './applyRowOps';
-import type { Db } from './db';
+import type { Db } from '@shared/persistence/db';
 import { diffCustomers, diffOrders, type RowOp } from './diff';
 import { loadAll, type PersistedState } from './loadAll';
 import { migrate } from './migrations';

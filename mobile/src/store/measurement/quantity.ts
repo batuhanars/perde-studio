@@ -1,5 +1,5 @@
-import { recomputeAutoQuantities } from '../../domain/pricing';
-import type { Room, Window } from '../../domain/types';
+import { recomputeAutoQuantities } from '@shared/domain/pricing';
+import type { Room, Window } from '@shared/domain/types';
 import { useCatalogStore } from '../catalogStore';
 import { updateWindow } from './roomTree';
 

@@ -1,6 +1,6 @@
-import { defaultShopSettings } from '../domain/catalog';
-import { layerCanvasNames } from '../drawing/layerNames';
-import { roomMissing } from '../domain/missing';
+import { defaultShopSettings } from '@shared/domain/catalog';
+import { layerCanvasNames } from '@shared/drawing/layerNames';
+import { roomMissing } from '@shared/domain/missing';
 import {
   createMechanical,
   createMechanicalPair,
@@ -14,12 +14,12 @@ import {
   relocateMechanicals,
   showsSizeChips,
   sizeEntryLayer,
-} from '../domain/product';
-import type { MechanicalLayer, PliseLayer, ProductLayer, WidthSegment } from '../domain/types';
+} from '@shared/domain/product';
+import type { MechanicalLayer, PliseLayer, ProductLayer, WidthSegment } from '@shared/domain/types';
 import { layersAtPoint } from '../drawing/productLayerHit';
-import { productLayerPlacements } from '../drawing/productLayerGeometry';
+import { productLayerPlacements } from '@shared/drawing/productLayerGeometry';
 import { productNoteMarkerCenter } from '../screens/measurement/components/noteMarkerGeometry';
-import { bodyHeightFactor, mechanicalRows, mechanicalSlotNeeds } from '../theme/mechanicalRows';
+import { bodyHeightFactor, mechanicalRows, mechanicalSlotNeeds } from '@shared/drawing/mechanicalRows';
 import { useCatalogStore } from './catalogStore';
 import { useMeasurementStore } from './measurementStore';
 

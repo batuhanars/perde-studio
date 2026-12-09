@@ -1,6 +1,6 @@
 import { applyRowOps } from './applyRowOps';
-import type { Db } from './db';
-import { defaultShopSettings } from '../domain/catalog';
+import type { Db } from '@shared/persistence/db';
+import { defaultShopSettings } from '@shared/domain/catalog';
 import { diffCatalog, diffCustomers, diffOrders } from './diff';
 import type { PersistedState } from './loadAll';
 

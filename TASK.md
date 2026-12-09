@@ -2621,5 +2621,5 @@ Contract: `contracts/CIKIS_CONTRACT.md`. 1.0.18 / kod 19'a girer (AAB yeniden de
 Contract: `contracts/WEB_S1_ORTAK_KOD_CONTRACT.md`. **DEVREDİLDİ (2026-12-09).** Davranış değişmez; dev push etmez.
 - [x] S1a `newId` enjeksiyonu (`configureIdGenerator`, tablet girişi, jest.setup) + testler, commit
 - [x] S1b `buildState` ayırma + eşdeğerlik testi, commit
-- [ ] S1c `shared/`'a git mv + `@shared` alias'ları (tablet tsconfig/Metro/Jest, panel tsconfig/Vite/lint) + koruma testi, §4 doğrulaması, commit
+- [x] S1c `shared/`'a git mv + `@shared` alias'ları (tablet tsconfig/Metro/Jest, panel tsconfig/Vite/lint) + koruma testi, §4 doğrulaması, commit
 - [ ] PM: §7 doğrulaması (diff, release APK yükseltme testi, panel build)

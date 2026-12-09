@@ -1,5 +1,6 @@
-import { applyPulledRows, applyRowOps, type PulledRows } from './applyRowOps';
-import type { Db, SqlValue } from './db';
+import { applyPulledRows, applyRowOps } from './applyRowOps';
+import type { PulledRows } from '@shared/persistence/pulledRows';
+import type { Db, SqlValue } from '@shared/persistence/db';
 import type { RowOp } from './diff';
 import { migrate } from './migrations';
 import { openNodeDb } from './testing/nodeDb';

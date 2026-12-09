@@ -2,7 +2,7 @@ import { View } from 'react-native';
 
 import { BackButton } from '../../../components/shared/BackButton';
 import { AppText } from '../../../components/ui/AppText';
-import { formatOrderNumber } from '../../../domain/order';
+import { formatOrderNumber } from '@shared/domain/order';
 
 interface ContractTopBarProps {
   orderNumber: number;

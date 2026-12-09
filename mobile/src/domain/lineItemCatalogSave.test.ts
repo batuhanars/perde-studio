@@ -1,4 +1,4 @@
-import { buildLineItemCatalogSave, DUPLICATE_FABRIC_ERROR, defaultShopSettings, fabricsInCategory, searchFabrics } from './catalog';
+import { buildLineItemCatalogSave, DUPLICATE_FABRIC_ERROR, defaultShopSettings, fabricsInCategory, searchFabrics } from '@shared/domain/catalog';
 import { useCatalogStore } from '../store/catalogStore';
 
 // Teslim Revize AN3: ek kalem / aksesuar formunda "Kataloğa da kaydet" (saf yardımcı; RN render testi yok).

@@ -4,7 +4,7 @@ import { Linking, Pressable, View } from 'react-native';
 import { NumericKeypad } from '../../components/shared/NumericKeypad';
 import type { Rect } from '../../components/shared/keypadPosition';
 import { AppText } from '../../components/ui/AppText';
-import { isValidReminderDays } from '../../domain/deliveryReminders';
+import { isValidReminderDays } from '@shared/domain/deliveryReminders';
 import { reminderPermissionGranted, requestReminderPermission, syncReminders } from '../../notifications/reminderScheduler';
 import { useCatalogStore } from '../../store/catalogStore';
 import { TOUCH } from '../../theme/layout';

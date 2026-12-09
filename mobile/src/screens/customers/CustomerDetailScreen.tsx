@@ -3,7 +3,7 @@ import { useCallback, useRef, useState } from 'react';
 import { Alert, ScrollView, View } from 'react-native';
 
 import { AppText } from '../../components/ui/AppText';
-import { activeOrders, formatOrderNumber } from '../../domain/order';
+import { activeOrders, formatOrderNumber } from '@shared/domain/order';
 import { archiveCustomer } from '../../store/archiveCustomer';
 import { useCustomerStore } from '../../store/customerStore';
 import { useMeasurementStore } from '../../store/measurementStore';

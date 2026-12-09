@@ -3,8 +3,8 @@ import { Keyboard, Modal, Pressable, ScrollView, useWindowDimensions, View } fro
 
 import { AppText } from '../../../components/ui/AppText';
 import { MaterialIcons } from '../../../components/ui/Icon';
-import { hasOptions } from '../../../domain/productOptions';
-import type { Window } from '../../../domain/types';
+import { hasOptions } from '@shared/domain/productOptions';
+import type { Window } from '@shared/domain/types';
 import { clampWidth, LAYOUT, TOUCH } from '../../../theme/layout';
 import { ProductOptionsContent } from './ProductOptionsContent';
 

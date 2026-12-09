@@ -1,6 +1,6 @@
 import type { RejectionLookup } from '../screens/sync/syncTexts';
-import type { Db } from './db';
-import type { TableName } from './rows';
+import type { Db } from '@shared/persistence/db';
+import type { TableName } from '@shared/persistence/rows';
 import { ORDER_SCOPED_TABLES } from './syncState';
 
 /**

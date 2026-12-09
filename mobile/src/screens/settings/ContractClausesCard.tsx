@@ -3,7 +3,7 @@ import { Alert, Pressable, View } from 'react-native';
 
 import { AppText } from '../../components/ui/AppText';
 import { MaterialIcons } from '../../components/ui/Icon';
-import { liveClauses, type ContractClause } from '../../domain/contractClause';
+import { liveClauses, type ContractClause } from '@shared/domain/contractClause';
 import { useCatalogStore } from '../../store/catalogStore';
 import { TOUCH } from '../../theme/layout';
 import { ContractClauseFormBox } from './ContractClauseFormBox';

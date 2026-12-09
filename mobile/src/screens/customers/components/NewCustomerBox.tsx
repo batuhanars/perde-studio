@@ -10,8 +10,8 @@ import { MaterialIcons } from '../../../components/ui/Icon';
 // vault `stack/frontend/component-organization.md`) — üçüncü bir yer
 // çıkarsa `src/hooks/`e taşınması PM'in kararı.
 import { useInlineTextEdit } from '../../measurement/hooks/useInlineTextEdit';
-import type { Customer } from '../../../domain/customer';
-import { isCustomerInputComplete } from '../../../domain/customer';
+import type { Customer } from '@shared/domain/customer';
+import { isCustomerInputComplete } from '@shared/domain/customer';
 import { useCustomerStore } from '../../../store/customerStore';
 import { clampWidth, LAYOUT, TOUCH } from '../../../theme/layout';
 

@@ -1,8 +1,8 @@
 import { View } from 'react-native';
 
 import { AppText } from '../../../components/ui/AppText';
-import { orderBadge } from '../../../domain/order';
-import type { Order, OrderBadgeTone } from '../../../domain/order';
+import { orderBadge } from '@shared/domain/order';
+import type { Order, OrderBadgeTone } from '@shared/domain/order';
 
 interface OrderStatusBadgeProps {
   order: Pick<Order, 'status' | 'lockedAt' | 'rooms'>;

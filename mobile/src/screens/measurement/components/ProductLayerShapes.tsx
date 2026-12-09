@@ -1,7 +1,7 @@
 import { Circle, DashPathEffect, Group, Line, Path, Rect, Skia } from '@shopify/react-native-skia';
 
 import { SKIA_COLORS } from '../../../theme/skiaColors';
-import { boxBase, layerFillOverride, layerDetailOps } from '../../../drawing/layerDetails';
+import { boxBase, layerFillOverride, layerDetailOps } from '@shared/drawing/layerDetails';
 import {
   BOX_STROKE_DP,
   chainShape,
@@ -25,8 +25,8 @@ import {
   tulGatherParts,
   verticalPatternLines,
   wingDivider,
-} from '../../../drawing/patternGeometry';
-import { type FonOutline, fonOutline, type BodyRect, type LayerPlacement, rustikCenters, rustikLine } from '../../../drawing/productLayerGeometry';
+} from '@shared/drawing/patternGeometry';
+import { type FonOutline, fonOutline, type BodyRect, type LayerPlacement, rustikCenters, rustikLine } from '@shared/drawing/productLayerGeometry';
 import { DetailOps } from './DetailOps';
 
 /** Hat kalınlıkları ve desen sabitleri `drawing/patternGeometry.ts`te (PDF çizimiyle ortak). */

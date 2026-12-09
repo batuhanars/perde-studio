@@ -1,5 +1,5 @@
 import { applyRowOps } from '../../persistence/applyRowOps';
-import type { Db, SqlValue } from '../../persistence/db';
+import type { Db, SqlValue } from '@shared/persistence/db';
 import { migrate } from '../../persistence/migrations';
 import { openNodeDb } from '../../persistence/testing/nodeDb';
 import { clearPending, FIXTURE, IDS, NOW, SEED_ORDER, seedFixture } from '../../persistence/testing/syncFixture';
@@ -16,7 +16,7 @@ import {
   type SyncCacheState,
   type SyncTransport,
 } from './engine';
-import type { CloudRow, CloudTable, PulledPayload } from './mapping';
+import type { CloudRow, CloudTable, PulledPayload } from '@shared/sync/mapping';
 
 // Senkron K4b-3: motor testleri (contract §7: 5, 6, 7). Gerçek SQLite (`node:sqlite`) + sahte sunucu.
 

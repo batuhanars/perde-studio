@@ -1,6 +1,6 @@
 import { Alert } from 'react-native';
 
-import { fabricLabel, type Fabric } from '../../domain/catalog';
+import { fabricLabel, type Fabric } from '@shared/domain/catalog';
 import { useCatalogStore } from '../../store/catalogStore';
 
 /**

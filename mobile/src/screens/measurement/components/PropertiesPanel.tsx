@@ -4,8 +4,8 @@ import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
 import { NumericKeypad } from '../../../components/shared/NumericKeypad';
 import type { Rect } from '../../../components/shared/keypadPosition';
-import { isMechanicalLayer, optionsLabel, productLayerLabels, productSizeChips } from '../../../domain/product';
-import type { Measurement } from '../../../domain/types';
+import { isMechanicalLayer, optionsLabel, productLayerLabels, productSizeChips } from '@shared/domain/product';
+import type { Measurement } from '@shared/domain/types';
 import { useMeasurementStore } from '../../../store/measurementStore';
 import { withBottomInset } from '../../../theme/layout';
 import { initialSegmentsOpen, nextSegmentsOpen } from './panelSections';

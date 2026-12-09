@@ -5,8 +5,8 @@ import {
   dropDeletedPending,
   markLiveRowsPending,
 } from '../../persistence/applyRowOps';
-import type { Db } from '../../persistence/db';
-import type { TableName } from '../../persistence/rows';
+import type { Db } from '@shared/persistence/db';
+import type { TableName } from '@shared/persistence/rows';
 import { hasLiveData, selectPendingRows } from '../../persistence/syncState';
 import { toRemoteFailure } from '../errors';
 import {
@@ -17,7 +17,7 @@ import {
   type CloudRow,
   type CloudTable,
   type PulledPayload,
-} from './mapping';
+} from '@shared/sync/mapping';
 
 /**
  * Senkron motoru (Senkron K4b-3, contract §5, §6). Tek tur: ÖNCE gönder, SONRA çek. Supabase bilmez: ağ

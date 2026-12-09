@@ -2,7 +2,7 @@ import { useBackupStore } from '../store/backupStore';
 import { useCatalogStore } from '../store/catalogStore';
 import { useCustomerStore } from '../store/customerStore';
 import { useMeasurementStore } from '../store/measurementStore';
-import type { Db } from './db';
+import type { Db } from '@shared/persistence/db';
 import { openAppDb } from './expoDb';
 import { readLastBackupAt } from './backup';
 import { loadAll, loadMaxOrderNumber, type PersistedState } from './loadAll';

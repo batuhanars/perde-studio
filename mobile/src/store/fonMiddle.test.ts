@@ -1,7 +1,7 @@
-import { defaultShopSettings } from '../domain/catalog';
-import { innerWalls, productLayerLabels } from '../domain/product';
-import type { FonLayer, ProductLayer, WidthSegment } from '../domain/types';
-import { FON_STACK_OFFSET_DP, fonOutline, productLayerPlacements, type SegmentRange } from '../drawing/productLayerGeometry';
+import { defaultShopSettings } from '@shared/domain/catalog';
+import { innerWalls, productLayerLabels } from '@shared/domain/product';
+import type { FonLayer, ProductLayer, WidthSegment } from '@shared/domain/types';
+import { FON_STACK_OFFSET_DP, fonOutline, productLayerPlacements, type SegmentRange } from '@shared/drawing/productLayerGeometry';
 import { layersAtPoint } from '../drawing/productLayerHit';
 import { loadAll } from '../persistence/loadAll';
 import { migrate } from '../persistence/migrations';

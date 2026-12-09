@@ -1,8 +1,8 @@
 import { Keyboard } from 'react-native';
 
-import type { Room } from '../../domain/types';
+import type { Room } from '@shared/domain/types';
 import { preserveIdentity, reindex } from '../../lib/arrays';
-import { newId } from '../../lib/id';
+import { newId } from '@shared/lib/id';
 import { normalizeRoomName } from '../../lib/roomName';
 import {
   deriveRooms,

@@ -1,4 +1,4 @@
-import type { Db } from './db';
+import type { Db } from '@shared/persistence/db';
 import { migrate } from './migrations';
 import { useCustomerStore } from '../store/customerStore';
 import { onPersisted, onReloadedFromDb, reloadFromDb, resetPersistenceForTests, startPersistence } from './startPersistence';

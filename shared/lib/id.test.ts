@@ -5,12 +5,14 @@ import { configureIdGenerator, newId, resetIdGeneratorForTests } from './id';
  * yapılandırır. Bozulursa kimlik üreten her yer (oda/pencere/parça)
  * sessizce çakışırdı (G1 bulgusu).
  */
+const REAL_CRYPTO = (globalThis as unknown as { crypto: { randomUUID: () => string } }).crypto;
+
 describe('newId', () => {
   const originalCrypto = Object.getOwnPropertyDescriptor(globalThis, 'crypto');
 
   afterEach(() => {
     if (originalCrypto) Object.defineProperty(globalThis, 'crypto', originalCrypto);
-    configureIdGenerator(() => require('node:crypto').randomUUID());
+    configureIdGenerator(() => REAL_CRYPTO.randomUUID());
   });
 
   it('ardışık çağrılarda farklı değer döner', () => {

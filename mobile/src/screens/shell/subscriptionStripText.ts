@@ -1,4 +1,4 @@
-import type { AccessResult } from '../../domain/accountAccess';
+import type { AccessResult } from '@shared/domain/accountAccess';
 
 /**
  * Abonelik şeridi metinleri (Kimlik K2 contract §7.4, Tablet W5b contract §3). Metinler harfiyen contract'tan

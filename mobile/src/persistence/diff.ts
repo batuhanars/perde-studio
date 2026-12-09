@@ -1,9 +1,9 @@
-import type { Fabric, PleatType, ProductVariant, ShopSettings } from '../domain/catalog';
-import { SHOP_SETTINGS_ID } from '../domain/catalog';
-import type { ContractClause } from '../domain/contractClause';
-import type { Customer } from '../domain/customer';
-import type { Order } from '../domain/order';
-import type { Room } from '../domain/types';
+import type { Fabric, PleatType, ProductVariant, ShopSettings } from '@shared/domain/catalog';
+import { SHOP_SETTINGS_ID } from '@shared/domain/catalog';
+import type { ContractClause } from '@shared/domain/contractClause';
+import type { Customer } from '@shared/domain/customer';
+import type { Order } from '@shared/domain/order';
+import type { Room } from '@shared/domain/types';
 import {
   contractClauseToRow,
   customerToRow,
@@ -19,7 +19,7 @@ import {
   type TableName,
   type TableRowEntry,
   type TableRowMap,
-} from './rows';
+} from '@shared/persistence/rows';
 
 export type { TableName };
 
