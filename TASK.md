@@ -2616,3 +2616,10 @@ Contract: `contracts/CIKIS_CONTRACT.md`. 1.0.18 / kod 19'a girer (AAB yeniden de
 - [x] K6-1 Saf çıkış işlemi (tablo silme + meta, KV temizliği, authStore `signOut`, engeller) + testler 1–7, commit
 - [x] K6-2 Hesap kartında Çıkış Yap, onay, engel/hata metinleri + test 8, commit
 - [x] PM: §5 doğrulaması (2026-12-04): tsc temiz, jest 2597/2597; release APK Perde_Tablet'te: (a) uçak modunda kayıt → Çıkış Yap engel B ('Tamam' düğmesi, K6-2b), internet açılınca gönderildi → onay → giriş ekranı ✓; (b) giriş ekranı görüntüsü sahibine ✓; (c) aynı hesapla giriş → müşteri, firma adı, logo buluttan indi; bulutta silme yok (deleted=false) ✓; (d) force-stop → aç: giriş ekranında ✓. Ek düzeltme K6-1b: tur sürerken çıkış engellenir. Bilinen sınır: yönetici bulut verisini elle silerse tablet bilemez (yalnız test ortamında olur). AAB 1.0.18/19 yeniden derlendi.
+
+# Faz 2 Aşama 2 — Web S1 (ortak kod `shared/`) — 2026-12-09
+Contract: `contracts/WEB_S1_ORTAK_KOD_CONTRACT.md`. **DEVREDİLDİ (2026-12-09).** Davranış değişmez; dev push etmez.
+- [ ] S1a `newId` enjeksiyonu (`configureIdGenerator`, tablet girişi, jest.setup) + testler, commit
+- [ ] S1b `buildState` ayırma + eşdeğerlik testi, commit
+- [ ] S1c `shared/`'a git mv + `@shared` alias'ları (tablet tsconfig/Metro/Jest, panel tsconfig/Vite/lint) + koruma testi, §4 doğrulaması, commit
+- [ ] PM: §7 doğrulaması (diff, release APK yükseltme testi, panel build)
