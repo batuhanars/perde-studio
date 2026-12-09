@@ -11,6 +11,7 @@ import {
   BarlowSemiCondensed_600SemiBold,
   BarlowSemiCondensed_700Bold,
 } from '@expo-google-fonts/barlow-semi-condensed';
+import { randomUUID } from 'expo-crypto';
 import { useFonts } from 'expo-font';
 import { Stack } from 'expo-router';
 import { StatusBar } from 'expo-status-bar';
@@ -18,12 +19,16 @@ import { View } from 'react-native';
 import { SafeAreaProvider } from 'react-native-safe-area-context';
 
 import { AppText } from '../src/components/ui/AppText';
+import { configureIdGenerator } from '../src/lib/id';
 import { useReminderSync } from '../src/notifications/useReminderSync';
 import { useReminderTap } from '../src/notifications/useReminderTap';
 import { usePersistenceGate } from '../src/persistence/usePersistenceGate';
 import { AuthGate } from '../src/screens/auth/AuthGate';
 import { AppUpdateBanner } from '../src/screens/update/AppUpdateBanner';
 import { SCREEN_BACKGROUND } from '../src/theme/screenBackground';
+
+// Kimlik üreticisi (Web S1 §2): store/ekran çalışmadan önce, modül yüklenirken kaydedilir.
+configureIdGenerator(randomUUID);
 
 /**
  * Kök layout — Tur 0'da `App.tsx`'ten taşındı (contract §5, Sipariş Akışı).

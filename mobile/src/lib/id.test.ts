@@ -1,14 +1,18 @@
-import { newId } from './id';
+import { configureIdGenerator, newId, resetIdGeneratorForTests } from './id';
 
 /**
- * jest-expo'nun `expo-crypto` taklidi varsayılan olarak `randomUUID()`'yi
- * boş gövdeli bırakıyor (her çağrıda `undefined`). `jest.setup.js` bunu
- * Node'un gerçek `crypto.randomUUID()`'siyle değiştiriyor. Bu test o
- * değişikliğin yerinde durduğunu doğrular — bozulursa taklit geri gelmiş
- * demektir ve kimlik üreten her yer (oda/pencere/parça) yeniden sessizce
- * çakışır.
+ * `jest.setup.js` Node'un gerçek `crypto.randomUUID()`'sini üretici olarak
+ * yapılandırır. Bozulursa kimlik üreten her yer (oda/pencere/parça)
+ * sessizce çakışırdı (G1 bulgusu).
  */
 describe('newId', () => {
+  const originalCrypto = Object.getOwnPropertyDescriptor(globalThis, 'crypto');
+
+  afterEach(() => {
+    if (originalCrypto) Object.defineProperty(globalThis, 'crypto', originalCrypto);
+    configureIdGenerator(() => require('node:crypto').randomUUID());
+  });
+
   it('ardışık çağrılarda farklı değer döner', () => {
     const a = newId();
     const b = newId();
@@ -19,5 +23,25 @@ describe('newId', () => {
 
   it('boş veya undefined değer dönmez', () => {
     expect(newId()).toBeTruthy();
+  });
+
+  it('yapılandırılmış üreticiyi kullanır', () => {
+    configureIdGenerator(() => 'sabit-kimlik');
+
+    expect(newId()).toBe('sabit-kimlik');
+  });
+
+  it('yapılandırma yokken globalThis.crypto.randomUUID kullanır', () => {
+    resetIdGeneratorForTests();
+    Object.defineProperty(globalThis, 'crypto', { value: { randomUUID: () => 'tarayici-kimlik' }, configurable: true });
+
+    expect(newId()).toBe('tarayici-kimlik');
+  });
+
+  it('yapılandırma ve crypto yokken hata fırlatır', () => {
+    resetIdGeneratorForTests();
+    Object.defineProperty(globalThis, 'crypto', { value: undefined, configurable: true });
+
+    expect(() => newId()).toThrow();
   });
 });
