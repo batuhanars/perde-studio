@@ -2623,3 +2623,12 @@ Contract: `contracts/WEB_S1_ORTAK_KOD_CONTRACT.md`. **DEVREDİLDİ (2026-12-09).
 - [x] S1b `buildState` ayırma + eşdeğerlik testi, commit
 - [x] S1c `shared/`'a git mv + `@shared` alias'ları (tablet tsconfig/Metro/Jest, panel tsconfig/Vite/lint) + koruma testi, §4 doğrulaması, commit
 - [x] PM: §7 doğrulaması (diff, release APK yükseltme testi, panel build) — **2026-12-09/17:** tsc temiz, jest 2624/2624, panel build + lint temiz; release APK (1.0.19, kod 20) Perde_Tablet'te: yeni kayıt, ölçü, force-stop, kilit, İmalat Föyü PDF, senkron gönderme ✓ (12-09). Çekme testi (12-17): emülatör 30 Kasım durumuna dönmüştü, S1 APK yeniden kuruldu, uygulama verisi silindi (sahibi onayı) → sahibinin hesabıyla giriş → S1 Test müşterisi (05551112233, Kayseri), sipariş #1 09.12.2026 Tamamlandı, ölçü D30·C120·D30=(180) 250/250, TÜL 180×250, özet (kumaş seçilmedi, Sipariş edilmedi, 0 TL, teslim boş) ve İmalat Föyü önizlemesi buluttan birebir indi ✓; logcat'te çökme yok. 12-11'deki "uygulama kendi kapandı" gözleminin kaydı kayboldu (soğuk açılış), bugün tekrarlanmadı.
+
+# Faz 2 Aşama 2 — Web S2 (bulut verisi + müşteri listeleri, salt okunur) — 2026-12-17
+
+Contract: `contracts/WEB_S2_LISTELER_CONTRACT.md`
+
+- [ ] S2a `shared/sync/pulledState.ts` (`stateFromPull`) + `schemaVersion.ts` + tablette testler (eşdeğerlik, silinmiş, sıralama, ayarsız, sürüm eşitliği), commit
+- [ ] S2b panel veri katmanı: `api.companyData.pull`, SY426 eşlemesi, mock verisi, `useCompanyData`, çıkışta temizlik, commit
+- [ ] S2c menü "Kayıtlar" + rotalar + Müşteriler / müşteri detayı / Arşiv ekranları, §4 doğrulaması, commit
+- [ ] PM: §7 doğrulaması (diff, canlı veriyle karşılaştırma, hesap değişimi, 360 px), push

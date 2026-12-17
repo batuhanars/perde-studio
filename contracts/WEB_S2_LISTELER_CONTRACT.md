@@ -1,7 +1,7 @@
 # Web S2: Bulut Verisi + Müşteri Listeleri (salt okunur) — Contract
 
 **Tarih:** 2026-12-17 · **PM:** Opus · **Dev:** Sonnet
-**Durum:** TASLAK. Sahibinin "devret" demesi bekleniyor.
+**Durum:** DEVREDİLDİ (2026-12-17, sahibi: "Tamam devret"; §8 önerileri kabul).
 **Kaynak:** vault `perde-app-faz2-tasarim.md` §9.1, §9.10 (Aşama 2 dilim 1: tablet müşteri/sipariş akışı web'de salt okunur). Önceki tur: `WEB_S1_ORTAK_KOD_CONTRACT.md` (bitti, 2026-12-17). Sonraki turlar: S3 sipariş detayı (çizim, ürünler, tutar) → S4 belgeler (PDF).
 
 Dev push etmez, uzağa uygulamaz. Contract dışı bir şey gerekirse durur, PM'e döner.
@@ -132,8 +132,8 @@ Her alt görevden sonra ilgili `tsc` / `jest` / `build` temiz olmalı.
   - 360 px genişlikte üç ekran.
 - Push ve Cloudflare yayını: doğrulama geçince PM yapar.
 
-## 8. Sahibine sorular (devretmeden önce)
+## 8. Sahibinin kararları (2026-12-17)
 
-1. Sipariş satırları S2'de tıklanmaz, detay S3'te gelir. Uygun mu?
-2. Arşiv ekranı S2'de mi olsun (önerim: evet, aynı arama koduyla küçük bir iş), yoksa sonraya mı kalsın?
-3. Menü grubunun adı "Kayıtlar" olsun mu, başka bir ad mı?
+1. Sipariş satırları S2'de tıklanmaz, detay S3'te gelir.
+2. Arşiv ekranı S2'de.
+3. Menü grubunun adı "Kayıtlar".
