@@ -1,5 +1,5 @@
 import type { Fabric, PleatType, ShopSettings } from './catalog';
-import { buildOrderDocument, documentFileName, type OrderDocumentInput } from './document';
+import { buildOrderDocument, documentFileName, windowSketch, type OrderDocumentInput } from './document';
 import type { Order } from './order';
 import { GIFT_LABEL, orderMoney, orderSummaryRows } from './orderSummary';
 import { windowMissing } from './missing';
@@ -390,5 +390,23 @@ describe('çizim modeli katmanları (Teslim C1)', () => {
       ['g1', null, '100 × 150'],
       ['g2', null, '100 × 150'],
     ]);
+  });
+});
+
+describe('windowSketch dışa açık çizim modeli (Web S3a)', () => {
+  it('belge modelindeki pencere çizimiyle birebir aynı (paneldeki çizim = PDF çizimi)', () => {
+    const input = build();
+    const quote = buildOrderDocument(input, 'quote');
+    const windows = input.order.rooms.flatMap((room) => room.windows);
+    const sketches = quote.rooms.flatMap((room) => room.windows.map((window) => window.sketch));
+    expect(sketches.length).toBeGreaterThan(0);
+    // Teklifte ürünü olan pencereler basılır; her biri kendi `windowSketch` çıktısına eşit olmalı.
+    const printed = windows.filter((w) => w.productLayers.length > 0);
+    expect(printed.map((w) => windowSketch(w, input.shop.ribbonSpacingCm))).toEqual(sketches);
+  });
+
+  it('şerit aralığı modele girer', () => {
+    const w = build().order.rooms[0].windows[0];
+    expect(windowSketch(w, 12).ribbonSpacingCm).toBe(12);
   });
 });

@@ -356,7 +356,7 @@ function optionsField(layer: ProductLayer): { options: ProductOptions } | Record
  * soluk çizilir); föy için `withoutExcludedLayers` onu modelden çıkarır. Dahil
  * olma kararı tek yerde, `isIncluded`.
  */
-function windowSketch(win: Window, ribbonSpacingCm: number | null): WindowSketch {
+export function windowSketch(win: Window, ribbonSpacingCm: number | null): WindowSketch {
   const weights = segmentDisplayWeights(win.widthSegments);
   const pieces: SketchPiece[] = win.widthSegments.map((segment, index) => ({
     id: segment.id,
