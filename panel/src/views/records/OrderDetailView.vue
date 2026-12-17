@@ -3,6 +3,7 @@ import { formatOrderDate, formatOrderNumber, lockedLabel } from '@shared/domain/
 import { formatDeliveryDate, summarySubtitle } from '@shared/domain/orderSummary'
 import { crumbOverride, crumbTrail } from '@/lib/breadcrumb'
 import OrderMeasureTab from './components/OrderMeasureTab.vue'
+import OrderSummaryTab from './components/OrderSummaryTab.vue'
 import OrderStatusBadge from './components/OrderStatusBadge.vue'
 
 const route = useRoute()
@@ -12,7 +13,8 @@ const companyData = useCompanyData()
 const { messageFor } = useErrorMessage()
 
 const TAB_MEASURE = 'measure'
-const TABS = [TAB_MEASURE] as const
+const TAB_SUMMARY = 'summary'
+const TABS = [TAB_MEASURE, TAB_SUMMARY] as const
 
 const orderId = computed(() => String(route.params.id))
 const state = computed(() => companyData.data.value)
@@ -140,9 +142,13 @@ onBeforeUnmount(() => {
         <Tabs v-model="tab">
           <TabsList :aria-label="$t('records.order.tabs.label')">
             <TabsTrigger :value="TAB_MEASURE">{{ $t('records.order.tabs.measure') }}</TabsTrigger>
+            <TabsTrigger :value="TAB_SUMMARY">{{ $t('records.order.tabs.summary') }}</TabsTrigger>
           </TabsList>
           <TabsContent :value="TAB_MEASURE" class="pt-2">
             <OrderMeasureTab :order="order" :shop="state.settings" />
+          </TabsContent>
+          <TabsContent :value="TAB_SUMMARY" class="pt-2">
+            <OrderSummaryTab :order="order" :state="state" />
           </TabsContent>
         </Tabs>
       </template>

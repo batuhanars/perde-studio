@@ -2639,5 +2639,5 @@ Contract: `contracts/WEB_S3_SIPARIS_DETAYI_CONTRACT.md`
 
 - [x] S3a `windowSketch` export + eşdeğerlik testi, commit
 - [x] S3b `/orders/:id` rota, sipariş satırı bağlantıları, sayfa başı, Ölçü sekmesi, Barlow Semi Condensed, commit
-- [ ] S3c Özet sekmesi, mock verisi tamamlanır, §3 doğrulaması, commit
+- [x] S3c Özet sekmesi, mock verisi tamamlanır, §3 doğrulaması, commit
 - [ ] PM: §6 doğrulaması (diff, canlı veriyle karşılaştırma, 375 px, Demo siparişi), push

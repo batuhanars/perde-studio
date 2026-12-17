@@ -508,6 +508,19 @@
         "measure": "Ölçü",
         "summary": "Özet"
       },
+      "summary": {
+        "noProducts": "Bu siparişte henüz perde yok.",
+        "notIncluded": "Siparişe dahil değil",
+        "notIncludedTag": "Dahil değil",
+        "moneyTitle": "Tutar özeti",
+        "columns": {
+          "type": "Tür",
+          "product": "Ürün",
+          "quantity": "Miktar",
+          "unitPrice": "Birim fiyat",
+          "total": "Tutar"
+        }
+      },
       "measure": {
         "rooms": "Odalar",
         "windowCount": "{count} pencere",
