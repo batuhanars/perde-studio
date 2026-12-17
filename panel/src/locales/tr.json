@@ -533,6 +533,11 @@
         "sketchLabel": "Pencere çizimi"
       }
     },
+    "document": {
+      "backToOrder": "← Siparişe dön",
+      "print": "Yazdır",
+      "unavailable": "Bu belge şu an hazırlanamıyor."
+    },
     "errors": {
       "update_required": "Panelin yeni sürümü yayında. Sayfayı yenileyin.",
       "network": "İnternet bağlantısı yok. Bağlantınızı kontrol edip tekrar deneyin.",

@@ -45,6 +45,17 @@ const router = createRouter({
           },
         },
         {
+          path: 'orders/:id/documents/:kind',
+          name: 'order-document',
+          component: () => import('@/views/records/OrderDocumentView.vue'),
+          meta: {
+            requiresAuth: true,
+            companyOnly: true,
+            titleKey: 'records.order.crumb',
+            navName: 'customers',
+          },
+        },
+        {
           path: 'archive',
           name: 'archive',
           component: () => import('@/views/records/ArchiveView.vue'),

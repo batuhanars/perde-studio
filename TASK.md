@@ -2646,6 +2646,6 @@ Contract: `contracts/WEB_S3_SIPARIS_DETAYI_CONTRACT.md`
 
 Contract: `contracts/WEB_S4_BELGELER_CONTRACT.md`
 
-- [ ] S4a belge sayfası (`/orders/:id/documents/:kind`, iframe önizleme, yazı tipi, Yazdır), Teklif + Föy, commit
+- [x] S4a belge sayfası (`/orders/:id/documents/:kind`, iframe önizleme, yazı tipi, Yazdır), Teklif + Föy, commit
 - [ ] S4b sipariş sayfasında düğmeler ve koşulları, Sözleşme, mock imzalı sözleşme, §3 doğrulaması, commit
 - [ ] PM: §6 doğrulaması (diff, canlıda tabletle karşılaştırma, PDF adı/sayfa bölünmesi, 500 px), push
