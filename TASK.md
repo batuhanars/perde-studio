@@ -2656,5 +2656,5 @@ Contract: `contracts/WEB_D1_DUZENLEME_TUTUSU_CONTRACT.md`
 
 - [x] D1a migration `order_edit_holds` + RPC'ler + `sync_push` ekleri + pgTAP, commit
 - [x] D1b tablet: istemci kimliği, claim/release, salt okunur geçiş + şerit, "Düzenlemeye Aç", `client_id`, `edit_held`, commit
-- [ ] D1c panel: tutuş görünümü, Devral, Bırak, tazeleme, commit
+- [x] D1c panel: tutuş görünümü, Devral, Bırak, tazeleme, commit
 - [ ] PM: §7 doğrulaması (diff, uzak migration + RLS, emülatör + panel uçtan uca 6 adım), push, AAB

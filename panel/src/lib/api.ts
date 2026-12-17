@@ -25,6 +25,14 @@ import * as mock from '@/lib/mocks/handlers'
 import * as mockAdmin from '@/lib/mocks/admin'
 import * as mockBilling from '@/lib/mocks/billing'
 import { mockCompanyDataPull } from '@/lib/mocks/companyData'
+import { mockEditHoldClaim, mockEditHoldRelease, mockEditHoldStatus } from '@/lib/mocks/editHold'
+import { getPanelClientId } from '@/lib/clientId'
+import {
+  parseClaimResult,
+  parseEditHold,
+  type EditClaimResult,
+  type EditHoldHolder,
+} from '@shared/domain/editHold'
 import type { PulledPayload } from '@shared/sync/mapping'
 import { CLOUD_SCHEMA_VERSION } from '@shared/sync/schemaVersion'
 import {
@@ -415,6 +423,44 @@ const realCompanyData = {
   },
 }
 
+/** Düzenleme tutuşu (Web D1): `order_edit_*` RPC'leri. İstemci türü hep `web`, kimlik sekme başına. */
+const realEditHold = {
+  async status(orderId: string): Promise<EditHoldHolder | null> {
+    try {
+      const { data, error } = await getSupabase().rpc('order_edit_status', { p_order: orderId })
+      if (error) throw error
+      return parseEditHold(data)
+    } catch (error) {
+      throw toApiError(error)
+    }
+  },
+  async claim(orderId: string, takeover: boolean): Promise<EditClaimResult> {
+    try {
+      const { data, error } = await getSupabase().rpc('order_edit_claim', {
+        p_order: orderId,
+        p_client_kind: 'web',
+        p_client_id: getPanelClientId(),
+        p_takeover: takeover,
+      })
+      if (error) throw error
+      return parseClaimResult(data)
+    } catch (error) {
+      throw toApiError(error)
+    }
+  },
+  async release(orderId: string): Promise<void> {
+    try {
+      const { error } = await getSupabase().rpc('order_edit_release', {
+        p_order: orderId,
+        p_client_id: getPanelClientId(),
+      })
+      if (error) throw error
+    } catch (error) {
+      throw toApiError(error)
+    }
+  },
+}
+
 const realAdmin = {
   async deletions(status: 'pending' | 'all'): Promise<AdminDeletionRequest[]> {
     try {
@@ -595,6 +641,10 @@ export const api = {
       }
     : realBilling,
   companyData: USE_MOCKS ? { pull: mockCompanyDataPull } : realCompanyData,
+
+  editHold: USE_MOCKS
+    ? { status: mockEditHoldStatus, claim: mockEditHoldClaim, release: mockEditHoldRelease }
+    : realEditHold,
 
   deletion: USE_MOCKS
     ? {

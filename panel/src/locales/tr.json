@@ -503,6 +503,14 @@
       "deliveryDate": "Teslim tarihi",
       "modelNo": "Model no",
       "note": "Sipariş notu",
+      "hold": {
+        "takeover": "Düzenlemeyi Devral",
+        "release": "Bırak",
+        "confirmTitle": "Düzenlemeyi devral?",
+        "confirmDescription": "{name} bu siparişi düzenliyor. Devralırsanız kaydedilmemiş değişiklikleri gönderilemez.",
+        "confirmLabel": "Devral",
+        "cancelLabel": "Vazgeç"
+      },
       "tabs": {
         "label": "Sipariş bölümleri",
         "measure": "Ölçü",
@@ -542,6 +550,8 @@
       "shopNameMissing": "Belge başlığı için tabletteki Ayarlar'dan firma adını girin."
     },
     "errors": {
+      "forbidden": "Bu işlem şu an yapılamıyor. Abonelik durumunuzu kontrol edin.",
+      "not_found": "Sipariş bulunamadı.",
       "update_required": "Panelin yeni sürümü yayında. Sayfayı yenileyin.",
       "network": "İnternet bağlantısı yok. Bağlantınızı kontrol edip tekrar deneyin.",
       "unknown": "Kayıtlar yüklenemedi. Tekrar deneyin."

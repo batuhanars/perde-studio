@@ -57,6 +57,9 @@ const CODE_KINDS: Record<string, ApiErrorKind> = {
   same_password: 'same_password',
   // sync_pull: istemci şema sürümü eski (K5 kapısı); iletisi `update_required`
   SY426: 'update_required',
+  // order_edit_*: ED403 firma yazılamıyor, ED404 sipariş görünmüyor
+  ED403: 'forbidden',
+  ED404: 'not_found',
 }
 
 /**

@@ -2,6 +2,7 @@
 import { formatOrderDate, formatOrderNumber, lockedLabel } from '@shared/domain/order'
 import { formatDeliveryDate, summarySubtitle } from '@shared/domain/orderSummary'
 import { crumbOverride, crumbTrail } from '@/lib/breadcrumb'
+import OrderEditHold from './components/OrderEditHold.vue'
 import OrderDocumentButtons from './components/OrderDocumentButtons.vue'
 import OrderMeasureTab from './components/OrderMeasureTab.vue'
 import OrderSummaryTab from './components/OrderSummaryTab.vue'
@@ -114,6 +115,8 @@ onBeforeUnmount(() => {
             </Badge>
           </div>
         </div>
+
+        <OrderEditHold :order-id="order.id" />
 
         <p
           v-if="lockedLabel(order)"
