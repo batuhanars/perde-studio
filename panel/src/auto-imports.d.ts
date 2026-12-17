@@ -134,6 +134,7 @@ declare global {
   const useAdminNotices: typeof import('./composables/useAdminPayments').useAdminNotices
   const useAdminPaymentDecisions: typeof import('./composables/useAdminPayments').useAdminPaymentDecisions
   const useAnimate: typeof import('@vueuse/core').useAnimate
+  const useArchiveSearch: typeof import('./composables/useArchiveSearch').useArchiveSearch
   const useArrayDifference: typeof import('@vueuse/core').useArrayDifference
   const useArrayEvery: typeof import('@vueuse/core').useArrayEvery
   const useArrayFilter: typeof import('@vueuse/core').useArrayFilter
@@ -479,6 +480,7 @@ declare module 'vue' {
     readonly useAdminNotices: UnwrapRef<typeof import('./composables/useAdminPayments')['useAdminNotices']>
     readonly useAdminPaymentDecisions: UnwrapRef<typeof import('./composables/useAdminPayments')['useAdminPaymentDecisions']>
     readonly useAnimate: UnwrapRef<typeof import('@vueuse/core')['useAnimate']>
+    readonly useArchiveSearch: UnwrapRef<typeof import('./composables/useArchiveSearch')['useArchiveSearch']>
     readonly useArrayDifference: UnwrapRef<typeof import('@vueuse/core')['useArrayDifference']>
     readonly useArrayEvery: UnwrapRef<typeof import('@vueuse/core')['useArrayEvery']>
     readonly useArrayFilter: UnwrapRef<typeof import('@vueuse/core')['useArrayFilter']>

@@ -17,6 +17,29 @@ const router = createRouter({
           meta: { requiresAuth: true, companyOnly: true, titleKey: 'nav.home' },
         },
         {
+          path: 'customers',
+          name: 'customers',
+          component: () => import('@/views/records/CustomersView.vue'),
+          meta: { requiresAuth: true, companyOnly: true, titleKey: 'nav.customers' },
+        },
+        {
+          path: 'customers/:id',
+          name: 'customer',
+          component: () => import('@/views/records/CustomerDetailView.vue'),
+          meta: {
+            requiresAuth: true,
+            companyOnly: true,
+            titleKey: 'records.detail.crumb',
+            navName: 'customers',
+          },
+        },
+        {
+          path: 'archive',
+          name: 'archive',
+          component: () => import('@/views/records/ArchiveView.vue'),
+          meta: { requiresAuth: true, companyOnly: true, titleKey: 'nav.archive' },
+        },
+        {
           path: 'account',
           name: 'account',
           component: () => import('@/views/account/AccountView.vue'),

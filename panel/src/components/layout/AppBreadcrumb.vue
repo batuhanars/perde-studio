@@ -1,13 +1,18 @@
 <script setup lang="ts">
+import { crumbOverride } from '@/lib/breadcrumb'
+
 const route = useRoute()
 const { t } = useI18n()
 
 const crumbs = computed(() =>
   route.matched
     .filter((r) => r.meta.titleKey)
-    .map((r) => ({
+    .map((r, i, all) => ({
       name: String(r.name ?? ''),
-      label: t(r.meta.titleKey as string),
+      label:
+        i === all.length - 1 && crumbOverride.value
+          ? crumbOverride.value
+          : t(r.meta.titleKey as string),
       path: r.path || '/',
     })),
 )

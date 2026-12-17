@@ -1,0 +1,38 @@
+<script setup lang="ts">
+import type { ArchiveSearchResult } from '@shared/domain/archiveSearch'
+import { orderStatsByCustomer, type Order } from '@shared/domain/order'
+import CustomerCardGrid from './CustomerCardGrid.vue'
+import OrderResultsTable from './OrderResultsTable.vue'
+
+const props = defineProps<{
+  result: ArchiveSearchResult
+  /** Kart sayaçlarının sayıldığı siparişler: Müşteriler'de aktifler, Arşiv'de hepsi. */
+  statsOrders: readonly Order[]
+  emptyMessage: string
+  showArchivedAt?: boolean
+}>()
+
+const stats = computed(() => orderStatsByCustomer(props.statsOrders))
+</script>
+
+<template>
+  <p v-if="result.isEmpty" class="text-muted-foreground text-sm">{{ emptyMessage }}</p>
+  <div v-else class="space-y-6">
+    <section v-if="result.showCustomers" class="space-y-3">
+      <h2 class="text-foreground text-sm font-bold">
+        {{ $t('records.customersTitle', { count: result.customers.length }) }}
+      </h2>
+      <CustomerCardGrid
+        :customers="result.customers"
+        :stats="stats"
+        :show-archived-at="showArchivedAt"
+      />
+    </section>
+    <section v-if="result.showOrders && result.orders.length > 0" class="space-y-3">
+      <h2 class="text-foreground text-sm font-bold">
+        {{ $t('records.ordersTitle', { count: result.orders.length }) }}
+      </h2>
+      <OrderResultsTable :results="result.orders" :show-archived-at="showArchivedAt" />
+    </section>
+  </div>
+</template>

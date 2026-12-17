@@ -17,7 +17,8 @@
       "general": "Genel",
       "account": "Hesap",
       "subscription": "Abonelik",
-      "admin": "Yönetim"
+      "admin": "Yönetim",
+      "records": "Kayıtlar"
     },
     "packages": "Paketler",
     "payments": "Ödemeler",
@@ -25,7 +26,9 @@
     "adminCompanies": "Firmalar",
     "adminDeletions": "Silme Talepleri",
     "adminSettings": "Ayarlar",
-    "pendingCount": "{count} bekleyen bildirim"
+    "pendingCount": "{count} bekleyen bildirim",
+    "customers": "Müşteriler",
+    "archive": "Arşiv"
   },
   "auth": {
     "login": {
@@ -338,7 +341,10 @@
     },
     "deletions": {
       "title": "Silme Talepleri",
-      "filter": { "pending": "Bekleyen", "all": "Tümü" },
+      "filter": {
+        "pending": "Bekleyen",
+        "all": "Tümü"
+      },
       "empty": "Silme talebi yok.",
       "emptyPending": "Bekleyen silme talebi yok.",
       "columns": {
@@ -367,7 +373,10 @@
       "searchPlaceholder": "Firma, e-posta, referans ya da telefon ara",
       "empty": "Firma bulunamadı.",
       "emptyDeleted": "Silinmiş firma yok.",
-      "filter": { "active": "Aktif", "deleted": "Silinenler" },
+      "filter": {
+        "active": "Aktif",
+        "deleted": "Silinenler"
+      },
       "samePhone": "Aynı telefon",
       "columns": {
         "name": "Firma",
@@ -436,6 +445,58 @@
       "priceInvalid": "Geçerli bir fiyat girin (0 ya da daha büyük).",
       "durationInvalid": "Süre en az 1 gün olmalı.",
       "trialDurationInvalid": "Deneme süresi 1 ile 90 gün arasında olmalı."
+    }
+  },
+  "records": {
+    "archivedAt": "Arşivlendi · {date}",
+    "orderCount": "{count} sipariş",
+    "customersTitle": "Müşteriler · {count}",
+    "ordersTitle": "Siparişler · {count}",
+    "noMatch": "Bu aramayla eşleşen kayıt yok.",
+    "searchPlaceholder": "Ad, telefon, sipariş no, oda veya kumaş ara",
+    "searchLabel": "Kayıtlarda ara",
+    "filter": {
+      "label": "Müşteri görünümü",
+      "all": "Tümü",
+      "thisMonth": "Bu ay"
+    },
+    "range": {
+      "from": "Başlangıç",
+      "to": "Bitiş",
+      "clear": "Tarih aralığını temizle"
+    },
+    "columns": {
+      "customer": "Müşteri",
+      "order": "Sipariş",
+      "date": "Tarih",
+      "match": "Eşleşme",
+      "status": "Durum",
+      "rooms": "Oda",
+      "summary": "Özet"
+    },
+    "customers": {
+      "title": "Müşteriler"
+    },
+    "archive": {
+      "title": "Arşiv",
+      "empty": "Arşivde kayıt yok."
+    },
+    "detail": {
+      "back": "← Müşteriler",
+      "notFound": "Müşteri bulunamadı.",
+      "archived": "Arşivde",
+      "phone": "Telefon",
+      "address": "Adres",
+      "call": "Ara",
+      "locate": "Konum",
+      "lastOrder": "Son sipariş {date}",
+      "noOrders": "Bu müşterinin siparişi yok.",
+      "crumb": "Müşteri"
+    },
+    "errors": {
+      "update_required": "Panelin yeni sürümü yayında. Sayfayı yenileyin.",
+      "network": "İnternet bağlantısı yok. Bağlantınızı kontrol edip tekrar deneyin.",
+      "unknown": "Kayıtlar yüklenemedi. Tekrar deneyin."
     }
   }
 }

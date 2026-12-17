@@ -1,5 +1,6 @@
 import {
   Banknote,
+  Archive,
   Building2,
   House,
   Package,
@@ -7,6 +8,7 @@ import {
   Settings,
   Trash2,
   UserRound,
+  Users,
 } from 'lucide-vue-next'
 import type { Component } from 'vue'
 
@@ -41,6 +43,26 @@ export const navGroups: NavGroup[] = [
         icon: House,
         path: '/',
         quickLink: true,
+        companyOnly: true,
+      },
+    ],
+  },
+  {
+    titleKey: 'nav.groups.records',
+    items: [
+      {
+        name: 'customers',
+        labelKey: 'nav.customers',
+        icon: Users,
+        path: '/customers',
+        quickLink: true,
+        companyOnly: true,
+      },
+      {
+        name: 'archive',
+        labelKey: 'nav.archive',
+        icon: Archive,
+        path: '/archive',
         companyOnly: true,
       },
     ],
