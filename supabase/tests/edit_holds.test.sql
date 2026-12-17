@@ -3,7 +3,7 @@ begin;
 
 create extension if not exists pgtap with schema extensions;
 
-select plan(52);
+select plan(53);
 
 -- Fixture (sync.test.sql deseni). Firma A: a_owner, a_staff. Firma B: b_owner.
 insert into auth.users (id, email, aud, role) values
@@ -86,6 +86,8 @@ select is(t.holder_kind(public.order_edit_claim('e0000000-0000-0000-0000-0000000
   'tablet', '7: red cevabında holder asıl tutan');
 select is((public.order_edit_claim('e0000000-0000-0000-0000-000000000001', 'web', '22222222-2222-2222-2222-222222222222', false) ->> 'held_by_me')::boolean,
   false, '8: p_takeover false açıkça: red');
+select lives_ok($$select public.order_edit_claim('e0000000-0000-0000-0000-000000000001', 'tablet', '66666666-6666-6666-6666-666666666666')$$,
+  '8b: mevcut tutuşa farklı istemciden ikinci ilk-claim hata vermez (yarış yolu)');
 
 -- yönetici devralır
 select is((public.order_edit_claim('e0000000-0000-0000-0000-000000000001', 'web', '22222222-2222-2222-2222-222222222222', true) ->> 'held_by_me')::boolean,

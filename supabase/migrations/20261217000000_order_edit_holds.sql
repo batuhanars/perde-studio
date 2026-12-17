@@ -100,6 +100,7 @@ declare
   v_cur public.order_edit_holds;
   v_expires timestamptz;
   v_holder jsonb;
+  v_inserted int;
 begin
   if p_client_kind is null or p_client_kind not in ('tablet', 'web') or p_client_id is null then
     raise exception 'invalid_client_kind' using errcode = 'ED422';
@@ -112,11 +113,19 @@ begin
 
   v_expires := case when p_client_kind = 'web' then now() + interval '30 minutes' else null end;
 
-  select * into v_cur from public.order_edit_holds where order_id = p_order for update;
+  -- İlk alma yarışı: satır yokken `for update` kilitlemez; eşzamanlı iki ilk claim PK'de çakışırdı.
+  -- Önce `on conflict do nothing` ile eklenir; eklenemediyse satır başkasının, kilitli okunup aşağıdaki dallara düşülür.
+  insert into public.order_edit_holds (order_id, company_id, member_id, client_kind, client_id, expires_at)
+  values (p_order, v_company, v_member, p_client_kind, p_client_id, v_expires)
+  on conflict (order_id) do nothing;
+  get diagnostics v_inserted = row_count;
 
-  if not found then
-    insert into public.order_edit_holds (order_id, company_id, member_id, client_kind, client_id, expires_at)
-    values (p_order, v_company, v_member, p_client_kind, p_client_id, v_expires);
+  if v_inserted = 0 then
+    select * into v_cur from public.order_edit_holds where order_id = p_order for update;
+  end if;
+
+  if v_inserted > 0 then
+    null; -- bu istemci aldı
   elsif v_cur.expires_at is not null and v_cur.expires_at <= now() then
     -- süresi geçmiş: boş sayılır, yeni sahip yazılır
     update public.order_edit_holds
