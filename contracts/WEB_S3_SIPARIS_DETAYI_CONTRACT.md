@@ -1,7 +1,7 @@
 # Web S3: Sipariş Detayı (salt okunur) — Contract
 
 **Tarih:** 2026-12-17 · **PM:** Opus · **Dev:** Sonnet
-**Durum:** TASLAK. Sahibinin "devret" demesi bekleniyor.
+**Durum:** DEVREDİLDİ (2026-12-17, sahibi: "önerilerinle onaylıyorum").
 **Kaynak:** vault `perde-app-faz2-tasarim.md` §9.10 (Aşama 2 dilim 1). Önceki tur: `archive/WEB_S2_LISTELER_CONTRACT.md` (bitti). Sonraki tur: S4 belgeler (Müşteri Teklifi, İmalat Föyü, Sözleşme görüntüleme/yazdırma).
 
 Dev push etmez, uzağa uygulamaz. Contract dışı bir şey gerekirse durur, PM'e döner.
@@ -107,8 +107,8 @@ Panelin `Tabs` bileşeni kullanılır. Seçili sekme adreste tutulur (`?tab=summ
   - Daha zengin bir sipariş için Demo firmasının örnek siparişi (sahibi Demo'yla girer): oda sayısı, satırlar, tutar tablettekiyle karşılaştırılır.
 - Push ve Cloudflare yayını: doğrulama geçince PM.
 
-## 7. Sahibine sorular (devretmeden önce)
+## 7. Sahibinin kararları (2026-12-17)
 
-1. Sipariş sayfasında tabletteki iki ekran **iki sekme** olsun mu ("Ölçü" / "Özet")? Alternatif: tek uzun sayfa (önce çizimler, altında özet).
-2. Çizim için tabletin PDF'teki çizimini kullanmak (canlı tuval değil, ama aynı görüntü) uygun mu?
-3. Sipariş notu ve model no sayfa başında görünsün mü? Tablette yalnız Özet'te ve belgeye basılmıyor.
+1. İki sekme: "Ölçü" / "Özet".
+2. Çizim, PDF'teki çizimin aynısı (`windowSketchSvg`).
+3. Sipariş notu ve model no sayfa başında (§2b), doluysa.
