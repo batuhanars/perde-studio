@@ -221,6 +221,11 @@ export function addressMapUrl(address: string): string {
   return `geo:0,0?q=${encodeURIComponent(address)}`;
 }
 
+/** Web paneli için harita bağlantısı (`geo:` masaüstü tarayıcıda açılmaz). Tabletin `addressMapUrl`i değişmez. */
+export function addressWebMapUrl(address: string): string {
+  return `https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(address)}`;
+}
+
 /**
  * Telefon `null` ise "Ara" düğmesi görünürde pasiftir (contract §7b:
  * "ustanın boşuna dokunmaması için") — saf karar, `CustomerInfoCard` bunu

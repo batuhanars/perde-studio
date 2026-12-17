@@ -1,7 +1,7 @@
 <script setup lang="ts">
 import { MapPin, Phone } from 'lucide-vue-next'
 import {
-  addressMapUrl,
+  addressWebMapUrl,
   canCallCustomer,
   canLocateCustomer,
   initialsFromName,
@@ -97,7 +97,7 @@ onBeforeUnmount(() => {
               </Button>
               <Button v-if="canLocateCustomer(customer.address)" as-child variant="outline">
                 <a
-                  :href="addressMapUrl(customer.address!)"
+                  :href="addressWebMapUrl(customer.address!)"
                   target="_blank"
                   rel="noopener noreferrer"
                 >

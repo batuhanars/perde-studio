@@ -2,6 +2,7 @@ import type { Customer } from './customer';
 import {
   activeCustomers,
   addressMapUrl,
+  addressWebMapUrl,
   canCallCustomer,
   canLocateCustomer,
   compareCustomersNewestFirst,
@@ -264,5 +265,14 @@ describe('compareCustomersNewestFirst / filterCustomers sırası (Teslim D-a)', 
     const result = filterCustomers(list, { query: '', filter: 'all' });
     expect(result.map((c) => c.id)).toEqual(['yeni', 'eski']);
     expect(list.map((c) => c.id)).toEqual(['eski', 'yeni']);
+  });
+});
+
+describe('addressWebMapUrl', () => {
+  it('https ile başlar, Türkçe karakter ve boşluğu kodlar', () => {
+    const url = addressWebMapUrl('Çankaya Mah. 5/A Kayseri');
+    expect(url.startsWith('https://www.google.com/maps/search/?api=1&query=')).toBe(true);
+    expect(url).toBe(`https://www.google.com/maps/search/?api=1&query=${encodeURIComponent('Çankaya Mah. 5/A Kayseri')}`);
+    expect(url).not.toContain(' ');
   });
 });
