@@ -3,6 +3,12 @@ import type { OrderResult } from '@shared/domain/archiveSearch'
 import { formatOrderDate, formatOrderNumber } from '@shared/domain/order'
 import OrderStatusBadge from './OrderStatusBadge.vue'
 
+const router = useRouter()
+
+function openOrder(id: string): void {
+  void router.push({ name: 'order', params: { id } })
+}
+
 defineProps<{
   results: OrderResult[]
   /** Arşiv ekranında müşteri adının altına "Arşivlendi · tarih" yazılır. */
@@ -23,7 +29,12 @@ defineProps<{
         </TableRow>
       </TableHeader>
       <TableBody>
-        <TableRow v-for="entry in results" :key="entry.order.id">
+        <TableRow
+          v-for="entry in results"
+          :key="entry.order.id"
+          class="cursor-pointer"
+          @click="openOrder(entry.order.id)"
+        >
           <TableCell class="font-medium whitespace-nowrap">
             {{ entry.customer?.name ?? '—' }}
             <span
@@ -34,7 +45,13 @@ defineProps<{
             </span>
           </TableCell>
           <TableCell class="font-semibold whitespace-nowrap">
-            {{ formatOrderNumber(entry.order.number) }}
+            <RouterLink
+              :to="{ name: 'order', params: { id: entry.order.id } }"
+              class="hover:underline"
+              @click.stop
+            >
+              {{ formatOrderNumber(entry.order.number) }}
+            </RouterLink>
           </TableCell>
           <TableCell class="whitespace-nowrap">{{
             formatOrderDate(entry.order.orderDate)

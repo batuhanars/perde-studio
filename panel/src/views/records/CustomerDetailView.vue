@@ -18,6 +18,7 @@ import { crumbOverride } from '@/lib/breadcrumb'
 import OrderStatusBadge from './components/OrderStatusBadge.vue'
 
 const route = useRoute()
+const router = useRouter()
 const companyData = useCompanyData()
 const { messageFor } = useErrorMessage()
 
@@ -32,6 +33,10 @@ const orders = computed(() =>
   ),
 )
 const lastOrderDate = computed(() => mostRecentOrderDate(orders.value))
+
+function openOrder(id: string): void {
+  void router.push({ name: 'order', params: { id } })
+}
 
 watchEffect(() => {
   crumbOverride.value = customer.value?.name ?? null
@@ -133,9 +138,20 @@ onBeforeUnmount(() => {
                 </TableRow>
               </TableHeader>
               <TableBody>
-                <TableRow v-for="order in orders" :key="order.id">
+                <TableRow
+                  v-for="order in orders"
+                  :key="order.id"
+                  class="cursor-pointer"
+                  @click="openOrder(order.id)"
+                >
                   <TableCell class="font-semibold whitespace-nowrap">
-                    {{ formatOrderNumber(order.number) }}
+                    <RouterLink
+                      :to="{ name: 'order', params: { id: order.id } }"
+                      class="hover:underline"
+                      @click.stop
+                    >
+                      {{ formatOrderNumber(order.number) }}
+                    </RouterLink>
                   </TableCell>
                   <TableCell class="whitespace-nowrap">{{
                     formatOrderDate(order.orderDate)

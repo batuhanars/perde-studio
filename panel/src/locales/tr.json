@@ -493,6 +493,33 @@
       "noOrders": "Bu müşterinin siparişi yok.",
       "crumb": "Müşteri"
     },
+    "order": {
+      "crumb": "Sipariş",
+      "notFound": "Sipariş bulunamadı.",
+      "backToCustomer": "← {name}",
+      "backToCustomers": "← Müşteriler",
+      "archived": "Arşivde",
+      "orderDate": "Sipariş tarihi",
+      "deliveryDate": "Teslim tarihi",
+      "modelNo": "Model no",
+      "note": "Sipariş notu",
+      "tabs": {
+        "label": "Sipariş bölümleri",
+        "measure": "Ölçü",
+        "summary": "Özet"
+      },
+      "measure": {
+        "rooms": "Odalar",
+        "windowCount": "{count} pencere",
+        "noRooms": "Bu siparişte oda yok.",
+        "noWindows": "Bu odada pencere yok.",
+        "window": "Pencere {n}",
+        "totalWidth": "Toplam genişlik",
+        "leftHeight": "Sol yükseklik",
+        "rightHeight": "Sağ yükseklik",
+        "sketchLabel": "Pencere çizimi"
+      }
+    },
     "errors": {
       "update_required": "Panelin yeni sürümü yayında. Sayfayı yenileyin.",
       "network": "İnternet bağlantısı yok. Bağlantınızı kontrol edip tekrar deneyin.",
