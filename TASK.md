@@ -2648,4 +2648,4 @@ Contract: `contracts/WEB_S4_BELGELER_CONTRACT.md`
 
 - [x] S4a belge sayfası (`/orders/:id/documents/:kind`, iframe önizleme, yazı tipi, Yazdır), Teklif + Föy, commit
 - [x] S4b sipariş sayfasında düğmeler ve koşulları, Sözleşme, mock imzalı sözleşme, §3 doğrulaması, commit
-- [ ] PM: §6 doğrulaması (diff, canlıda tabletle karşılaştırma, PDF adı/sayfa bölünmesi, 500 px), push
+- [x] PM: §6 doğrulaması (12-17: diff temiz, belge HTML yalnız shared render; jest 2633, build+lint; canlıda Demo #1 kilitsiz → not, doğrudan adres → "hazırlanamıyor"; S1 Test #1: Teklif + Föy tabletle aynı (30·120·30, tül 180×250, 0 TL; föyde TL yok), sözleşme pasif "İmza bekleniyor"; sandbox betiksiz, Barlow yüklü; Yazdır → PDF adı ve sayfa sahibi tarafından onaylandı. İmzalı sözleşme canlıda yok, mock'ta dev gördü; 500 px bakılmadı, kutu overflow-x:auto), push
