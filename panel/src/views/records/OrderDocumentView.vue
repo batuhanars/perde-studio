@@ -38,8 +38,13 @@ const frame = ref<HTMLIFrameElement | null>(null)
 const frameHeight = ref(0)
 
 function fitHeight() {
-  const root = frame.value?.contentDocument?.documentElement
-  if (root) frameHeight.value = root.scrollHeight
+  const el = frame.value
+  const root = el?.contentDocument?.documentElement
+  if (!el || !root) return
+  // scrollHeight en az görünür alan kadardır; önce daraltıp içeriğin gerçek yüksekliğini ölçeriz.
+  el.style.height = '0px'
+  frameHeight.value = root.scrollHeight
+  el.style.height = `${frameHeight.value}px`
 }
 
 async function onFrameLoad() {

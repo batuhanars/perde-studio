@@ -1,5 +1,8 @@
 import { toCloud, type CloudRow, type CloudTable, type PulledPayload } from '@shared/sync/mapping'
 import { TABLES_PARENT_FIRST, type TableName, type TableRowMap } from '@shared/persistence/rows'
+import { stateFromPull } from '@shared/sync/pulledState'
+import { buildContractSnapshot } from '@shared/domain/contract'
+import { createSignature } from '@shared/domain/signature'
 import { delay } from './delay'
 
 /**
@@ -161,6 +164,20 @@ function buildSeed(): Seed {
         locked_at: null,
         payment_terms: null,
       },
+      // Kilitli sipariş, iki imzalı sözleşmeyle (sözleşme kaydı `withSignedContract` ile eklenir).
+      {
+        id: id(15),
+        customer_id: id(2),
+        number: 6,
+        status: 'measuring',
+        order_date: older,
+        delivery_date: '2026-12-28',
+        model_no: null,
+        note: null,
+        archived_at: null,
+        locked_at: isoDaysAgo(5),
+        payment_terms: 'Örnek ödeme şartı: kalan tutar tesliminde ödenir.',
+      },
     ],
     rooms: [
       { id: id(20), order_id: id(10), sort_index: 0, name: 'Salon' },
@@ -168,6 +185,7 @@ function buildSeed(): Seed {
       { id: id(22), order_id: id(13), sort_index: 0, name: 'Mutfak' },
       { id: id(23), order_id: id(14), sort_index: 0, name: 'Örnek Salon' },
       { id: id(24), order_id: id(14), sort_index: 1, name: 'Örnek Çocuk Odası' },
+      { id: id(25), order_id: id(15), sort_index: 0, name: 'Örnek Oturma Odası' },
     ],
     windows: [
       {
@@ -223,6 +241,17 @@ function buildSeed(): Seed {
         left_height: 220,
         right_height: null,
         canvas_x: 0.7,
+        canvas_y: 0.5,
+        note: null,
+      },
+      {
+        id: id(45),
+        room_id: id(25),
+        order_id: id(15),
+        sort_index: 0,
+        left_height: 230,
+        right_height: 230,
+        canvas_x: 0.5,
         canvas_y: 0.5,
         note: null,
       },
@@ -289,6 +318,15 @@ function buildSeed(): Seed {
         sort_index: 0,
         kind: 'glass',
         width: null,
+        note: null,
+      },
+      {
+        id: id(57),
+        window_id: id(45),
+        order_id: id(15),
+        sort_index: 0,
+        kind: 'glass',
+        width: 200,
         note: null,
       },
     ],
@@ -437,6 +475,44 @@ function buildSeed(): Seed {
         pair_part: null,
         supply_status: 'not_ordered',
       },
+      {
+        id: id(66),
+        window_id: id(45),
+        order_id: id(15),
+        sort_index: 0,
+        type: 'tul',
+        side: null,
+        segment_id: null,
+        width: 200,
+        height: 230,
+        note: null,
+        fabric_id: id(30),
+        variant_id: null,
+        pleat_type_id: id(35),
+        quantity: 5,
+        quantity_manual: 0,
+        chain_side: null,
+        included: 1,
+        quantity_unit: null,
+        options: null,
+        pair_id: null,
+        pair_part: null,
+        supply_status: 'ordered',
+      },
+    ],
+    contract_clauses: [
+      {
+        id: id(95),
+        sort_index: 0,
+        text: 'Örnek madde: ürünler ölçüye göre üretilir.',
+        archived_at: null,
+      },
+      {
+        id: id(96),
+        sort_index: 1,
+        text: 'Örnek madde: teslim tarihi tahminidir.',
+        archived_at: null,
+      },
     ],
     // Fiyatlar: tülde miktar ve fiyat, fonda yalnız miktar (fiyat eksik), storda hiçbiri.
     layer_prices: [
@@ -444,6 +520,7 @@ function buildSeed(): Seed {
       { id: id(63), order_id: id(14), unit_price: 450 },
       { id: id(64), order_id: id(14), unit_price: null },
       { id: id(65), order_id: id(14), unit_price: 800 },
+      { id: id(66), order_id: id(15), unit_price: 120 },
     ],
     // Fonun ek kalemi (fiyatlı), storun ek kalemi (fiyatsız: toplama girmez).
     layer_addons: [
@@ -513,15 +590,15 @@ function buildSeed(): Seed {
       { id: id(90), order_id: id(14), paid_on: '2026-12-10', amount: 500, method: 'cash' },
     ],
     // Fiyat tabloları ana satırlarla aynı id'yi taşır (v27); sipariş fiyatı satırı yoksa varsayılan gelir.
-    order_prices: [10, 11, 12, 13, 14].map((n) => ({
+    order_prices: [10, 11, 12, 13, 14, 15].map((n) => ({
       id: id(n),
       order_id: id(n),
       discount: null,
       discount_percent: n === 14 ? 10 : null,
       discount_divisor: null,
       discount_includes_items: 0,
-      deposit: n === 14 ? 1000 : null,
-      deposit_method: n === 14 ? 'transfer' : null,
+      deposit: n === 14 ? 1000 : n === 15 ? 300 : null,
+      deposit_method: n === 14 || n === 15 ? 'transfer' : null,
     })),
   }
 }
@@ -547,7 +624,50 @@ function toPayload(seed: Seed): PulledPayload {
   }
 }
 
+/** Örnek imza: iki kısa çizgi, `Signature` biçiminde (yalnız şekil). */
+const SAMPLE_SIGNATURE = createSignature(300, 120, [
+  [20, 80, 60, 30, 100, 90, 140, 40, 180, 85],
+  [190, 95, 260, 60],
+])
+
+/**
+ * Kilitli siparişe iki imzalı sözleşme ekler. Anlık görüntü, tabletteki gibi `buildContractSnapshot` ile
+ * (önce sözleşmesiz durum çekilir) kurulur; böylece sipariş ve sözleşme tutarlı kalır.
+ */
+function withSignedContract(seed: Seed): Seed {
+  const state = stateFromPull(toPayload(seed))
+  const order = state.orders.find((o) => o.id === id(15))
+  if (!order) return seed
+  const customer = state.customers.find((c) => c.id === order.customerId) ?? null
+  const snapshot = buildContractSnapshot({
+    order,
+    customer,
+    shop: state.settings,
+    clauses: state.contractClauses,
+    fabrics: state.fabrics,
+    pleatTypes: state.pleatTypes,
+    variants: state.productVariants,
+  })
+  const signedAt = isoDaysAgo(4)
+  return {
+    ...seed,
+    order_contracts: [
+      {
+        id: id(15),
+        order_id: id(15),
+        snapshot: JSON.stringify(snapshot),
+        customer_signature: JSON.stringify(SAMPLE_SIGNATURE),
+        customer_signed_at: signedAt,
+        seller_signature: JSON.stringify(SAMPLE_SIGNATURE),
+        seller_signed_at: signedAt,
+        customer_national_id: null,
+        reopened_at: null,
+      },
+    ],
+  }
+}
+
 export async function mockCompanyDataPull(): Promise<PulledPayload> {
   await delay()
-  return toPayload(buildSeed())
+  return toPayload(withSignedContract(buildSeed()))
 }

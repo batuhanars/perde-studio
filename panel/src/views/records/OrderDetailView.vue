@@ -2,6 +2,7 @@
 import { formatOrderDate, formatOrderNumber, lockedLabel } from '@shared/domain/order'
 import { formatDeliveryDate, summarySubtitle } from '@shared/domain/orderSummary'
 import { crumbOverride, crumbTrail } from '@/lib/breadcrumb'
+import OrderDocumentButtons from './components/OrderDocumentButtons.vue'
 import OrderMeasureTab from './components/OrderMeasureTab.vue'
 import OrderSummaryTab from './components/OrderSummaryTab.vue'
 import OrderStatusBadge from './components/OrderStatusBadge.vue'
@@ -120,6 +121,8 @@ onBeforeUnmount(() => {
         >
           {{ lockedLabel(order) }}
         </p>
+
+        <OrderDocumentButtons :order="order" :shop-name="state.settings.shopName" />
 
         <dl
           v-if="order.modelNo || order.note"

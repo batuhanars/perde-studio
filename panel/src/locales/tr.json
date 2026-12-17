@@ -536,7 +536,10 @@
     "document": {
       "backToOrder": "← Siparişe dön",
       "print": "Yazdır",
-      "unavailable": "Bu belge şu an hazırlanamıyor."
+      "unavailable": "Bu belge şu an hazırlanamıyor.",
+      "label": "Belgeler",
+      "notLocked": "Belgeler sipariş tamamlanınca hazırlanır.",
+      "shopNameMissing": "Belge başlığı için tabletteki Ayarlar'dan firma adını girin."
     },
     "errors": {
       "update_required": "Panelin yeni sürümü yayında. Sayfayı yenileyin.",
