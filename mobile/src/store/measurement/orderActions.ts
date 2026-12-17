@@ -1,4 +1,5 @@
 import { hasAnySignature, signOrderContract } from '@shared/domain/contract';
+import { isEditBlocked } from '../editHoldGate';
 import { isOrderLocked, nextOrderNumber, normalizePaymentMethod, type Order, type OrderItem, type OrderPayment } from '@shared/domain/order';
 import { orderDay } from '@shared/domain/archiveSearch';
 import { deliveryDateToPickerValue, orderDateFromDay } from '@shared/domain/orderSummary';
@@ -88,6 +89,7 @@ export function createOrderActions({ set, get }: StoreContext): Pick<
     set((state) => {
       const target = state.orders.find((order) => order.id === orderId);
       if (target === undefined) return {};
+      if (isEditBlocked(orderId)) return {}; // Web D1: tutuş başkasında, hiçbir sipariş yazımı yok
       if (!allowLocked && isOrderLocked(target)) return {};
       const next = change(target);
       if (next === target) return {};
@@ -103,7 +105,7 @@ export function createOrderActions({ set, get }: StoreContext): Pick<
   function patchSupply(orderId: string, change: (order: Order) => Order): void {
     set((state) => {
       const target = state.orders.find((order) => order.id === orderId);
-      if (target === undefined) return {};
+      if (target === undefined || isEditBlocked(orderId)) return {};
       const next = change(target);
       if (next === target) return {};
       const orders = state.orders.map((order) => (order === target ? next : order));

@@ -179,6 +179,14 @@ describe('rejectionText (§4.1)', () => {
   it('permission', () => {
     expect(rejectionText({ reason: 'permission', detail: '' }, none)).toEqual({ text: 'Bu değişikliği yalnız yönetici yapabilir.', detail: null });
   });
+
+  it('edit_held: tutanın adı metne girer (Web D1 §2d)', () => {
+    expect(rejectionText({ reason: 'edit_held', detail: 'Ayşe Yılmaz düzenliyor' }, none)).toEqual({
+      text: 'Bu siparişi Ayşe Yılmaz düzenliyor; değişiklikleriniz gönderilmedi.',
+      detail: null,
+    });
+    expect(rejectionText({ reason: 'edit_held', detail: '' }, none).text).toBe('Bu siparişi başkası düzenliyor; değişiklikleriniz gönderilmedi.');
+  });
   it('invalid: sipariş, katalog, detay', () => {
     expect(rejectionText({ reason: 'invalid', detail: 'check x' }, { ...none, orderNumber: 6 })).toEqual({
       text: "Sipariş #6'daki bir kayıt sunucuda kabul edilmedi.",

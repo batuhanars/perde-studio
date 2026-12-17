@@ -1,10 +1,12 @@
 import { View } from 'react-native';
 
 import { BackButton } from '../../components/shared/BackButton';
+import { EditHoldMenuButton } from '../../components/shared/EditHoldMenuButton';
 import { AppText } from '../../components/ui/AppText';
 import { orderDay } from '@shared/domain/archiveSearch';
 import { formatOrderNumber, isOrderLocked, type Order } from '@shared/domain/order';
 import { useAccountReadOnly } from '../../store/authStore';
+import { useEditHolder } from '../../store/editHoldStore';
 import { DeliveryDateBox } from './DeliveryDateBox';
 
 /** Şerit yüksekliği: ölçü ekranı `TopBar`ıyla aynı (68, tasarım şeridi); tarih kutuları büyütürse uzar. */
@@ -25,7 +27,10 @@ interface SummaryTopBarProps {
  * §5b: iPad'de donanım geri tuşu yok, geri düğmesi tek çıkış.
  */
 export function SummaryTopBar({ order, subtitle, onBack, onDeliveryDateChange, onOrderDateChange }: SummaryTopBarProps) {
-  const readOnly = useAccountReadOnly();
+  // Hesap salt okunur ya da sipariş başka istemcide düzenleniyor (Web D1): tarihler değişmez.
+  const accountReadOnly = useAccountReadOnly();
+  const editBlocked = useEditHolder(order.id) !== null;
+  const readOnly = accountReadOnly || editBlocked;
   return (
     <View
       className="flex-row items-center gap-3 border-b border-line-strong bg-surface px-5 py-2"
@@ -59,6 +64,7 @@ export function SummaryTopBar({ order, subtitle, onBack, onDeliveryDateChange, o
           accessibilityLabel="Teslim tarihi"
           clearAccessibilityLabel="Teslim tarihini temizle"
         />
+        <EditHoldMenuButton orderId={order.id} />
       </View>
     </View>
   );

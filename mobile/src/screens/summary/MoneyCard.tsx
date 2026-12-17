@@ -9,6 +9,7 @@ import { isOrderLocked, type Order, type OrderPayment } from '@shared/domain/ord
 import { formatDiscount, orderMoney, orderMoneyRows, type MoneySign } from '@shared/domain/orderSummary';
 import { formatMoney } from '@shared/domain/pricing';
 import { useAccountReadOnly } from '../../store/authStore';
+import { useEditHolder } from '../../store/editHoldStore';
 import { useMeasurementStore } from '../../store/measurementStore';
 import { TOUCH } from '../../theme/layout';
 import { DepositFormBox } from './DepositFormBox';
@@ -130,7 +131,10 @@ function AddPaymentButton({ onPress }: { onPress: () => void }) {
  * Kapora açık kalır (sahibi kararı).
  */
 export function MoneyCard({ order }: { order: Order }) {
-  const accountReadOnly = useAccountReadOnly();
+  // Salt okunur hesap ya da başka istemcide düzenlenen sipariş (Web D1): ödeme, iskonto ve kilit düğmeleri kapalı.
+  const accountOnlyReadOnly = useAccountReadOnly();
+  const editBlocked = useEditHolder(order.id) !== null;
+  const accountReadOnly = accountOnlyReadOnly || editBlocked;
   const locked = isOrderLocked(order);
   const setOrderDiscountDivisor = useMeasurementStore((state) => state.setOrderDiscountDivisor);
   const money = orderMoney(order);

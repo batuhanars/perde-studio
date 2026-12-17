@@ -14,6 +14,7 @@ import {
 } from '../remote/sync/engine';
 import { createRemoteTransport } from '../remote/sync/transport';
 import { useAuthStore } from './authStore';
+import { useEditHoldStore } from './editHoldStore';
 import { readSyncCache, syncCachePort } from './syncCache';
 
 /**
@@ -60,6 +61,7 @@ const defaultWiring: SyncWiring = {
     cache: syncCachePort,
     reload: (changedOrderIds) => reloadFromDb({ changedOrderIds }),
     now: () => new Date().toISOString(),
+    onEditHeld: (orderId, detail) => useEditHoldStore.getState().markHeldByOther(orderId, detail),
   }),
 };
 

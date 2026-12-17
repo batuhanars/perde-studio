@@ -5,6 +5,7 @@ import { createRemoteTransport } from './transport';
 // Senkron K5-2: sürüm kapısı (contract §2b, test 5). Ağ sahte: RPC adı ve argümanları denetlenir.
 
 const mockRpc = jest.fn();
+jest.mock('../clientId', () => ({ getClientId: () => 'varsayilan-istemci' }));
 jest.mock('../client', () => ({
   getClient: () => ({
     rpc: (name: string, args: Record<string, unknown>) => ({
@@ -16,11 +17,11 @@ jest.mock('../client', () => ({
 beforeEach(() => mockRpc.mockReset());
 
 describe('transport sürüm kapısı', () => {
-  it('push yüküne client_schema = CURRENT_SCHEMA_VERSION eklenir; gönderilen satırlar aynen durur', async () => {
+  it('push yüküne client_schema = CURRENT_SCHEMA_VERSION ve client_id eklenir; gönderilen satırlar aynen durur', async () => {
     mockRpc.mockResolvedValue({ data: { accepted: [], rejected: [] }, error: null });
-    await createRemoteTransport().push({ tables: { customers: [{ id: 'c1' }] } });
+    await createRemoteTransport(() => 'istemci-1').push({ tables: { customers: [{ id: 'c1' }] } });
     expect(mockRpc).toHaveBeenCalledWith('sync_push', {
-      p_payload: { tables: { customers: [{ id: 'c1' }] }, client_schema: CURRENT_SCHEMA_VERSION },
+      p_payload: { tables: { customers: [{ id: 'c1' }] }, client_schema: CURRENT_SCHEMA_VERSION, client_id: 'istemci-1' },
     });
   });
 
@@ -34,7 +35,7 @@ describe('transport sürüm kapısı', () => {
 
   it('SY426 hatası RemoteFailure(update_required) olarak fırlar', async () => {
     mockRpc.mockResolvedValue({ data: null, error: { code: 'SY426', message: 'update_required', details: null, hint: null } });
-    const error = await createRemoteTransport().push({ tables: {} }).catch((e: unknown) => e);
+    const error = await createRemoteTransport(() => 'istemci-1').push({ tables: {} }).catch((e: unknown) => e);
     expect(error).toBeInstanceOf(RemoteFailure);
     expect((error as RemoteFailure).kind).toBe('update_required');
   });

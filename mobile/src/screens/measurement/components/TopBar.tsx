@@ -1,6 +1,7 @@
 import { Pressable, View } from 'react-native';
 
 import { BackButton } from '../../../components/shared/BackButton';
+import { EditHoldMenuButton } from '../../../components/shared/EditHoldMenuButton';
 import { AppText } from '../../../components/ui/AppText';
 import { measurementSubtitle } from '@shared/domain/order';
 import { useCustomerStore } from '../../../store/customerStore';
@@ -82,6 +83,7 @@ export function TopBar({ onBack, onComplete }: TopBarProps) {
 
       <View className="flex-row items-center gap-3">
         {selectedRoom !== null && <MissingSummary />}
+        {order !== null && <EditHoldMenuButton orderId={order.id} />}
         <Pressable
           onPress={onComplete}
           accessibilityLabel={completeLabel}

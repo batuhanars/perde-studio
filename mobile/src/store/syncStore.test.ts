@@ -62,6 +62,12 @@ jest.mock('../remote/sync/transport', () => ({
   createRemoteTransport: () => ({ push: (p: PushPayload) => mockPush(p), pull: (c: string | null) => mockPull(c) }),
 }));
 
+// Web D1: syncStore düzenleme tutuşu store'unu bağlar; tutuş RPC'leri bu testte ağa çıkmaz.
+jest.mock('../remote/editHold', () => ({
+  claimOrderEdit: jest.fn().mockResolvedValue({ heldByMe: false, holder: null }),
+  releaseOrderEdit: jest.fn().mockResolvedValue(undefined),
+}));
+
 type AppStateHandler = (state: string) => void;
 let mockAppStateHandler: AppStateHandler | null = null;
 const mockAppStateRemove = jest.fn();

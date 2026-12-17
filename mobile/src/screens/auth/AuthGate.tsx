@@ -4,6 +4,7 @@ import { AppState, View } from 'react-native';
 import { AppText } from '../../components/ui/AppText';
 import { AUTH_ENABLED } from '../../remote/config';
 import { useAuthStore } from '../../store/authStore';
+import { startEditHoldTriggers } from '../../store/editHoldTriggers';
 import { startSyncTriggers } from '../../store/syncTriggers';
 import { CONFIG_ERROR_TEXT } from './authTexts';
 import { LockScreen } from './LockScreen';
@@ -33,9 +34,12 @@ function ActiveGate({ children }: { children: ReactNode }) {
     });
     // Senkron tetikleyicileri (K4b-3): açılış, öne geliş, yazımdan sonra. Ekran yok.
     const stopSync = startSyncTriggers();
+    // Düzenleme tutuşu tetikleyicileri (Web D1): sipariş açılınca, öne gelişte, eşitleme sonrası.
+    const stopEditHolds = startEditHoldTriggers();
     return () => {
       subscription.remove();
       stopSync();
+      stopEditHolds();
     };
   }, []);
 

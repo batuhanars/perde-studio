@@ -1,5 +1,6 @@
 import { CURRENT_SCHEMA_VERSION } from '../../persistence/migrations';
 import { getClient } from '../client';
+import { getClientId } from '../clientId';
 import { RemoteFailure, toRemoteFailure } from '../errors';
 import type { PushPayload, PushResponse, SyncTransport } from './engine';
 import type { PulledPayload } from '@shared/sync/mapping';
@@ -28,11 +29,14 @@ async function call<T>(name: 'sync_push' | 'sync_pull', args: Record<string, unk
   }
 }
 
-export function createRemoteTransport(): SyncTransport {
+export function createRemoteTransport(clientId: () => string = getClientId): SyncTransport {
   return {
     // Sürüm kapısı (K5): yerel şema bulutla bire bir olduğundan yerel şema sürümü istemci sürümüdür.
+    // Web D1 §2c: client_id sunucunun düzenleme tutuşunu (başka istemci tutuyorsa `edit_held` reddi) denetlemesi içindir.
     push: (payload: PushPayload) =>
-      call<PushResponse>('sync_push', { p_payload: { ...payload, client_schema: CURRENT_SCHEMA_VERSION } }),
+      call<PushResponse>('sync_push', {
+        p_payload: { ...payload, client_schema: CURRENT_SCHEMA_VERSION, client_id: clientId() },
+      }),
     pull: (cursor: string | null) =>
       call<PulledPayload>('sync_pull', { p_after: cursor, p_client: CURRENT_SCHEMA_VERSION }),
   };

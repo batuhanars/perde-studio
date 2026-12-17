@@ -4,6 +4,7 @@ import { Alert, ScrollView, useWindowDimensions, View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
 import { confirmUnlockOrder } from '../../components/shared/confirmOrderLock';
+import { EditHoldStrip } from '../../components/shared/EditHoldStrip';
 import { LockedStrip } from '../../components/shared/LockedStrip';
 import { ActionMenu } from '../../components/shared/ActionMenu';
 import type { Rect } from '../../components/shared/keypadPosition';
@@ -11,6 +12,7 @@ import { AppText } from '../../components/ui/AppText';
 import { isOrderLocked, lockedLabel, type Order, type OrderItem } from '@shared/domain/order';
 import { orderSupplyCounts } from '@shared/domain/supplyStatus';
 import { accessoriesLabel, orderMoney, orderSummaryNotIncludedGroups, orderSummaryRows, orderWarningText, summarySubtitle } from '@shared/domain/orderSummary';
+import { useEditHolder } from '../../store/editHoldStore';
 import { useAccountReadOnly } from '../../store/authStore';
 import { useCatalogStore } from '../../store/catalogStore';
 import { useCustomerStore } from '../../store/customerStore';
@@ -70,7 +72,10 @@ export function OrderSummaryScreen({ order }: { order: Order }) {
   const notIncluded = useMemo(() => orderSummaryNotIncludedGroups(order, fabrics, pleatTypes, variants), [order, fabrics, pleatTypes, variants]);
   const money = orderMoney(order);
   const supplyCounts = useMemo(() => orderSupplyCounts(order), [order]);
-  const accountReadOnly = useAccountReadOnly();
+  // Başka istemcide düzenlenen sipariş (Web D1) salt okunur hesapla aynı kapalı görünümü alır; asıl koruma store'da.
+  const accountOnlyReadOnly = useAccountReadOnly();
+  const editBlocked = useEditHolder(order.id) !== null;
+  const accountReadOnly = accountOnlyReadOnly || editBlocked;
   const locked = isOrderLocked(order);
   const frozen = locked || accountReadOnly; // kilitli sipariş ya da salt okunur hesap: aksesuar ve not düzenlenmez
   const lockedText = lockedLabel(order);
@@ -140,6 +145,8 @@ export function OrderSummaryScreen({ order }: { order: Order }) {
         onDeliveryDateChange={(stored) => setDeliveryDate(order.id, stored)}
         onOrderDateChange={(day) => setOrderDate(order.id, day)}
       />
+
+      <EditHoldStrip orderId={order.id} />
 
       {lockedText !== null ? (
         <LockedStrip label={lockedText} onUnlock={accountReadOnly ? undefined : () => confirmUnlockOrder(order.id)} />

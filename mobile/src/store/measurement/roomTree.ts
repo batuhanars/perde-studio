@@ -1,5 +1,6 @@
 import { followVariantQuantities } from '@shared/domain/layerAddons';
 import { isOrderLocked, type Order } from '@shared/domain/order';
+import { isEditBlocked } from '../editHoldGate';
 import type { ProductLayer, Room, Window, WidthSegment } from '@shared/domain/types';
 import { preserveIdentity, reindex } from '../../lib/arrays';
 import { nextNumberedName } from '../../lib/numberedName';
@@ -40,7 +41,8 @@ export function hasSelectedOrder(state: Pick<MeasurementStore, 'orders' | 'selec
  */
 export function isOrderIdLocked(state: Pick<MeasurementStore, 'orders'>, orderId: string | null): boolean {
   if (orderId === null) return false;
-  return isOrderLocked(state.orders.find((candidate) => candidate.id === orderId));
+  // Web D1: tutuşu başka istemcide olan sipariş de kilitli gibi davranır (yazma yok).
+  return isEditBlocked(orderId) || isOrderLocked(state.orders.find((candidate) => candidate.id === orderId));
 }
 
 /** Seçili sipariş kilitli mi — oda içi ve oda düzeyi eylemlerin erken dönüşü. */

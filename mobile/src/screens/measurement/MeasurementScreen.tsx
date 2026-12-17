@@ -3,10 +3,12 @@ import { useEffect, useRef, useState } from 'react';
 import { type LayoutChangeEvent, View } from 'react-native';
 
 import { confirmUnlockOrder } from '../../components/shared/confirmOrderLock';
+import { EditHoldStrip } from '../../components/shared/EditHoldStrip';
 import { LockedStrip } from '../../components/shared/LockedStrip';
 import { lockedLabel } from '@shared/domain/order';
 import { useMeasurementStore } from '../../store/measurementStore';
 import { useAccountReadOnly } from '../../store/authStore';
+import { useEditHolder } from '../../store/editHoldStore';
 import { isSelectedOrderLocked } from '../../store/measurement/roomTree';
 import { clampWidth, LAYOUT } from '../../theme/layout';
 import { CanvasContent } from './components/CanvasContent';
@@ -115,7 +117,9 @@ export function MeasurementScreen() {
   const orderLocked = useMeasurementStore(isSelectedOrderLocked);
   // Kilitli sipariş ya da salt okunur hesap (W5b): ikisi de aynı salt okunur görünümü açar; şerit ve kilit açma yalnız kilitte.
   const accountReadOnly = useAccountReadOnly();
-  const readOnly = orderLocked || accountReadOnly;
+  // Web D1: sipariş başka istemcide düzenleniyorsa da aynı salt okunur görünüm (store koruması `isEditBlocked` ile ayrıca var).
+  const editBlocked = useEditHolder(selectedOrderId) !== null;
+  const readOnly = orderLocked || accountReadOnly || editBlocked;
   const lockedText = useMeasurementStore((state) => {
     const order = state.orders.find((candidate) => candidate.id === state.selectedOrderId);
     return order === undefined ? null : lockedLabel(order);
@@ -158,6 +162,8 @@ export function MeasurementScreen() {
             if (selectedOrderId !== null) router.push(`/orders/${selectedOrderId}/summary`);
           }}
         />
+
+        {selectedOrderId !== null && <EditHoldStrip orderId={selectedOrderId} />}
 
         {orderLocked && lockedText !== null && selectedOrderId !== null && (
           <LockedStrip label={lockedText} onUnlock={accountReadOnly ? undefined : () => confirmUnlockOrder(selectedOrderId)} />

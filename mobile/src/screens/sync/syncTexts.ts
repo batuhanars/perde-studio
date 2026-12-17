@@ -1,3 +1,4 @@
+import { editHeldRejectionText, holderNameFromDetail } from '@shared/domain/editHold';
 import type { RejectReason } from '../../remote/sync/engine';
 import type { SyncStatus } from '../../store/syncStore';
 
@@ -195,6 +196,9 @@ export function rejectionText(rejection: { reason: RejectReason; detail: string 
       return { text: `${lookup.customerName ?? 'Bir kayıt'} artık listenizde olmadığı için gönderilemedi.`, detail: null };
     case 'permission':
       return { text: 'Bu değişikliği yalnız yönetici yapabilir.', detail: null };
+    case 'edit_held':
+      // Web D1 §2d: sipariş başka istemcide düzenleniyor; yerel değişiklik gönderilmedi.
+      return { text: editHeldRejectionText(holderNameFromDetail(rejection.detail)), detail: null };
     case 'invalid': {
       const detail = rejection.detail === '' ? null : rejection.detail;
       if (lookup.recordName !== null) return { text: `${lookup.recordName} kabul edilmedi.`, detail };

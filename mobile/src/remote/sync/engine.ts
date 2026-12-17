@@ -25,7 +25,7 @@ import {
  * bu yüzden gerçek SQLite ile ağsız test edilir. Eşzamanlılık (tek tur, katlanma) `syncStore`un işi.
  */
 
-export type RejectReason = 'permission' | 'not_visible' | 'not_assignee' | 'invalid';
+export type RejectReason = 'permission' | 'not_visible' | 'not_assignee' | 'edit_held' | 'invalid';
 
 export interface SyncRejection {
   /** Yerel tablo (v27: bulutla aynı ad; fiyat tablosu reddedilirse o fiyat tablosu). `company_settings` -> `shop_settings`. */
@@ -75,6 +75,11 @@ export interface EngineDeps {
    */
   reload: (changedOrderIds: ReadonlySet<string>) => void;
   now: () => string;
+  /**
+   * Sunucu bir siparişin satırını `edit_held` ile reddetti (Web D1 §2d): sipariş başkasında. `detail` sunucunun
+   * "<ad> düzenliyor" metni. Tablet siparişi salt okunura geçirir.
+   */
+  onEditHeld?: (orderId: string, detail: string) => void;
 }
 
 /** Gönderim parçası boyut sınırı (karakter, ~2 MB; contract §5.1 madde 2). */
@@ -216,17 +221,20 @@ export async function pushPending(deps: EngineDeps): Promise<PushResult> {
       const rejectedByKey = new Map(response.rejected.map((item) => [keyOf(item.table, item.id), item]));
       result.accepted += accepted.size;
 
-      for (const { tracked } of chunk) {
+      for (const { tracked, entries } of chunk) {
         const refused = tracked.keys.map((key) => rejectedByKey.get(key)).find((item) => item !== undefined);
         if (refused !== undefined) {
+          const reason = normalizeReason(refused.reason);
           addRejection(rejections, {
             table: tracked.table,
             id: tracked.id,
-            reason: normalizeReason(refused.reason),
+            reason,
             detail: refused.detail ?? '',
             at: now(),
           });
           result.rejected += 1;
+          const editHeldOrder = reason === 'edit_held' ? orderKeyOf(entries[0]) : null;
+          if (editHeldOrder !== null) deps.onEditHeld?.(editHeldOrder, refused.detail ?? '');
         } else if (tracked.keys.every((key) => accepted.has(key))) {
           clearSyncPendingIfRev(db, tracked.table, tracked.id, tracked.rev);
         }
@@ -254,7 +262,7 @@ export async function pushPending(deps: EngineDeps): Promise<PushResult> {
 }
 
 function normalizeReason(reason: string): RejectReason {
-  return reason === 'permission' || reason === 'not_visible' || reason === 'not_assignee' ? reason : 'invalid';
+  return reason === 'permission' || reason === 'not_visible' || reason === 'not_assignee' || reason === 'edit_held' ? reason : 'invalid';
 }
 
 // ---------------------------------------------------------------------------

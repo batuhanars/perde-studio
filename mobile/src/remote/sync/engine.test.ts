@@ -187,6 +187,31 @@ describe('gönderim (test 5)', () => {
     expect(cache.read().rejections.map((item) => item.reason).sort()).toEqual(['invalid', 'permission']);
   });
 
+  it('edit_held reddi korunur, siparişin kimliğiyle onEditHeld çağrılır (Web D1 §2d)', async () => {
+    const db = freshDb();
+    seedFixture(db);
+    const server = fakeServer();
+    server.rejectKeys.set(`rooms:${IDS.room}`, { reason: 'edit_held', detail: 'Ayşe Yılmaz düzenliyor' });
+    const cache = memoryCache();
+    const onEditHeld = jest.fn();
+    await pushPending({ ...depsFor(db, server, cache), onEditHeld });
+    expect(cache.read().rejections).toEqual([
+      expect.objectContaining({ table: 'rooms', id: IDS.room, reason: 'edit_held', detail: 'Ayşe Yılmaz düzenliyor' }),
+    ]);
+    expect(onEditHeld).toHaveBeenCalledTimes(1);
+    expect(onEditHeld).toHaveBeenCalledWith(IDS.order, 'Ayşe Yılmaz düzenliyor');
+  });
+
+  it('başka sebeplerde onEditHeld çağrılmaz', async () => {
+    const db = freshDb();
+    seedFixture(db);
+    const server = fakeServer();
+    server.rejectKeys.set(`rooms:${IDS.room}`, { reason: 'invalid', detail: 'x' });
+    const onEditHeld = jest.fn();
+    await pushPending({ ...depsFor(db, server), onEditHeld });
+    expect(onEditHeld).not.toHaveBeenCalled();
+  });
+
   it('bozuk JSON: satır sunucuya gitmez, invalid olarak rejections\'a girer', async () => {
     const db = freshDb();
     seedFixture(db);
