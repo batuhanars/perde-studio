@@ -2641,3 +2641,11 @@ Contract: `contracts/WEB_S3_SIPARIS_DETAYI_CONTRACT.md`
 - [x] S3b `/orders/:id` rota, sipariş satırı bağlantıları, sayfa başı, Ölçü sekmesi, Barlow Semi Condensed, commit
 - [x] S3c Özet sekmesi, mock verisi tamamlanır, §3 doğrulaması, commit
 - [x] PM: §6 doğrulaması (12-17: diff temiz, jest 2633, build+lint; canlıda Demo #1: Salon 40·180·40=260, 260/260, tül + sağ fon; Tül 6,70 mt×250=1.675, Sağ Fon 2,70 mt×420=1.134, toplam 2.809 TL tabletle aynı; ?tab=summary yenilemede korunur; 500 px'te taşma yok, tablo kutu içinde kayar; sahibi tabletle karşılaştırıp onayladı. S1 Test ayrıca açılmadı), push
+
+# Faz 2 Aşama 2 — Web S4 (belgeler: görüntüle + yazdır) — 2026-12-17
+
+Contract: `contracts/WEB_S4_BELGELER_CONTRACT.md`
+
+- [ ] S4a belge sayfası (`/orders/:id/documents/:kind`, iframe önizleme, yazı tipi, Yazdır), Teklif + Föy, commit
+- [ ] S4b sipariş sayfasında düğmeler ve koşulları, Sözleşme, mock imzalı sözleşme, §3 doğrulaması, commit
+- [ ] PM: §6 doğrulaması (diff, canlıda tabletle karşılaştırma, PDF adı/sayfa bölünmesi, 500 px), push

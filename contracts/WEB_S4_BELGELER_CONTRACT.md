@@ -1,7 +1,7 @@
 # Web S4: Belgeler (görüntüle + yazdır) — Contract
 
 **Tarih:** 2026-12-17 · **PM:** Opus · **Dev:** Sonnet
-**Durum:** TASLAK. Sahibinin "devret" demesi bekleniyor.
+**Durum:** DEVREDİLDİ (2026-12-17, sahibi: "önerilerini onayladım").
 **Kaynak:** vault `perde-app-faz2-tasarim.md` §9.10 (Aşama 2 dilim 1, son tur). Önceki: `archive/WEB_S3_SIPARIS_DETAYI_CONTRACT.md` (bitti).
 
 Dev push etmez, uzağa uygulamaz. Contract dışı bir şey gerekirse durur, PM'e döner.
@@ -97,8 +97,8 @@ Düğme ve mesaj metinleri `locales/tr.json`'a girer. Belge adları `documentTit
   - 500 px: önizleme kutu içinde kayar, sayfa taşmaz.
 - Push ve Cloudflare yayını doğrulama geçince PM'de.
 
-## 7. Sahibine sorular (devretmeden önce)
+## 7. Sahibinin kararları (2026-12-17)
 
-1. Belgeler tabletteki gibi **yalnız tamamlanmış (kilitli) siparişte** mi açılsın? Öneri: evet, tabletle aynı kural.
-2. Sözleşme yalnız **iki imza da atılmışsa** mı açılsın (yoksa imza durumu yazsın)? Öneri: evet.
-3. PDF için ayrı "İndir" düğmesi yerine **tarayıcının Yazdır penceresinden "PDF olarak kaydet"** yeterli mi? Öneri: evet. Ayrı indirme yeni paket ister ve çıktı tabletteki PDF'ten farklılaşabilir.
+1. Belgeler yalnız kilitli siparişte (tabletle aynı).
+2. Sözleşme yalnız iki imza da atılmışsa; değilse imza durumu yazar.
+3. Ayrı "PDF İndir" yok; tarayıcının Yazdır penceresinden "PDF olarak kaydet".
