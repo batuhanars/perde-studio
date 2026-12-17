@@ -2631,4 +2631,4 @@ Contract: `contracts/WEB_S2_LISTELER_CONTRACT.md`
 - [x] S2a `shared/sync/pulledState.ts` (`stateFromPull`) + `schemaVersion.ts` + tablette testler (eşdeğerlik, silinmiş, sıralama, ayarsız, sürüm eşitliği), commit
 - [x] S2b panel veri katmanı: `api.companyData.pull`, SY426 eşlemesi, mock verisi, `useCompanyData`, çıkışta temizlik, commit
 - [x] S2c menü "Kayıtlar" + rotalar + Müşteriler / müşteri detayı / Arşiv ekranları, §4 doğrulaması, commit
-- [ ] PM: §7 doğrulaması (diff, canlı veriyle karşılaştırma, hesap değişimi, 360 px), push
+- [x] PM: §7 doğrulaması (diff, canlı veriyle karşılaştırma, hesap değişimi, 360 px), push — **2026-12-17:** diff denetimi (mantık hep `shared/`, Supabase yalnız `api.ts`), tsc temiz, jest 2631/2631, panel build+lint temiz; yerel panel gerçek Supabase, sahibinin hesabı: S1 Test kartı/detayı tabletle birebir (05551112233, Kayseri, #1 · 09.12.2026 · 1 · Tül · 1 pencere · Tamamlandı), arama "5551112"/"tül"/"zzz", Bu ay, Arşiv (boş), Ara `tel:` + Konum Google Haritalar (S2d `d22e9ff`) ✓; 375 px: liste, arama tablosu, detay taşmasız ✓; çıkış → Demo hesabı: yalnız kendi örnek müşterisi, S1 Test yok ✓.
