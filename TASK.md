@@ -2649,3 +2649,12 @@ Contract: `contracts/WEB_S4_BELGELER_CONTRACT.md`
 - [x] S4a belge sayfası (`/orders/:id/documents/:kind`, iframe önizleme, yazı tipi, Yazdır), Teklif + Föy, commit
 - [x] S4b sipariş sayfasında düğmeler ve koşulları, Sözleşme, mock imzalı sözleşme, §3 doğrulaması, commit
 - [x] PM: §6 doğrulaması (12-17: diff temiz, belge HTML yalnız shared render; jest 2633, build+lint; canlıda Demo #1 kilitsiz → not, doğrudan adres → "hazırlanamıyor"; S1 Test #1: Teklif + Föy tabletle aynı (30·120·30, tül 180×250, 0 TL; föyde TL yok), sözleşme pasif "İmza bekleniyor"; sandbox betiksiz, Barlow yüklü; Yazdır → PDF adı ve sayfa sahibi tarafından onaylandı. İmzalı sözleşme canlıda yok, mock'ta dev gördü; 500 px bakılmadı, kutu overflow-x:auto), push
+
+# Faz 2 Aşama 2 dilim 2 — Web D1 (düzenleme tutuşu) — 2026-12-17
+
+Contract: `contracts/WEB_D1_DUZENLEME_TUTUSU_CONTRACT.md`
+
+- [ ] D1a migration `order_edit_holds` + RPC'ler + `sync_push` ekleri + pgTAP, commit
+- [ ] D1b tablet: istemci kimliği, claim/release, salt okunur geçiş + şerit, "Düzenlemeye Aç", `client_id`, `edit_held`, commit
+- [ ] D1c panel: tutuş görünümü, Devral, Bırak, tazeleme, commit
+- [ ] PM: §7 doğrulaması (diff, uzak migration + RLS, emülatör + panel uçtan uca 6 adım), push, AAB

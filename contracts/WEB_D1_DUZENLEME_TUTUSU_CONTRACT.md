@@ -1,7 +1,7 @@
 # Web D1: Düzenleme tutuşu (bulut + tablet + panel görünümü) — Contract
 
 **Tarih:** 2026-12-17 · **PM:** Opus · **Dev:** Sonnet
-**Durum:** TASLAK. Sahibinin "devret" demesi bekleniyor.
+**Durum:** DEVREDİLDİ (2026-12-17, sahibi: "önerilerini onayladım devret").
 **Kaynak:** vault `perde-app-faz2-tasarim.md` §9.10, "Düzenleme kilidi GÜNCELLEME" (2026-12-17) ve "Dilim 2 sırası". Aşama 2 dilim 2'nin ilk turu. Panelden yazma (formlar) D2'de.
 
 Dev push etmez, uzağa uygulamaz (migration yalnız yerel Supabase'te, `npx supabase@3.4.0 test db`). Contract dışı bir şey gerekirse durur, PM'e döner.
@@ -168,8 +168,8 @@ Tarayıcı oturumu başına UUID, `sessionStorage`'da. Her sekme ayrı istemcidi
   6. Force-stop → aç: istemci kimliği aynı kalır, tutuş geri alınır.
 - **Push:** doğrulama geçince PM yapar. Tablet sürümü (yeni AAB) Play'e sahibinin yüklemesiyle çıkar.
 
-## 8. Sahibine sorular (devretmeden önce)
+## 8. Sahibinin kararları (2026-12-17)
 
-1. Devralınca tablette internetsizken yapılmış ve henüz gönderilmemiş değişiklikler **gönderilmez** (sunucu reddeder, tablette uyarı çıkar, değişiklik tablette kalır). Patron bilerek devraldığı için doğru davranış bu mu? Öneri: evet. Tersi, panelin düzeltmesini ezmek olur.
-2. Panelin tutuşu panelde sayfa açık kaldıkça tazelenir, sekme kapanınca bırakılır, açık unutulursa 30 dk sonra düşer. Uygun mu?
-3. Tablette "Düzenlemeye Aç" düğmesi sipariş başlığındaki menüde dursun mu? Öneri: evet. Ayrıca "Tamamlandı" yapmak da tutuşu kendiliğinden bırakır.
+1. Devralınınca tabletin gönderilmemiş değişiklikleri gönderilmez (`edit_held` reddi, tablette kalır, uyarı çıkar).
+2. Panel tutuşu sayfa açıkken tazelenir, çıkınca bırakılır, unutulursa 30 dk sonra düşer.
+3. "Düzenlemeye Aç" tablette sipariş başlığındaki menüde.
