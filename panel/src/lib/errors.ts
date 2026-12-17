@@ -19,6 +19,7 @@ export type ApiErrorKind =
   | 'invalid_amount'
   | 'invalid_iban'
   | 'invalid_input'
+  | 'update_required'
   | 'unknown'
 
 export class ApiError extends Error {
@@ -54,6 +55,8 @@ const CODE_KINDS: Record<string, ApiErrorKind> = {
   SU400: 'signup_incomplete',
   SU401: 'email_not_confirmed',
   same_password: 'same_password',
+  // sync_pull: istemci şema sürümü eski (K5 kapısı); iletisi `update_required`
+  SY426: 'update_required',
 }
 
 /**

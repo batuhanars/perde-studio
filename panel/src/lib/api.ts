@@ -24,6 +24,9 @@ import { ApiError, classifyError, isClientError, toApiError } from '@/lib/errors
 import * as mock from '@/lib/mocks/handlers'
 import * as mockAdmin from '@/lib/mocks/admin'
 import * as mockBilling from '@/lib/mocks/billing'
+import { mockCompanyDataPull } from '@/lib/mocks/companyData'
+import type { PulledPayload } from '@shared/sync/mapping'
+import { CLOUD_SCHEMA_VERSION } from '@shared/sync/schemaVersion'
 import {
   parseAdminCompany,
   parseAdminDeletion,
@@ -396,6 +399,22 @@ const realDeletion = {
   },
 }
 
+const realCompanyData = {
+  /** Tam indirme (imleçsiz): firmanın bütün satırları; istemci sürümü eskiyse SY426 (`update_required`). */
+  async pull(): Promise<PulledPayload> {
+    try {
+      const { data, error } = await getSupabase().rpc('sync_pull', {
+        p_after: null,
+        p_client: CLOUD_SCHEMA_VERSION,
+      })
+      if (error) throw error
+      return data as PulledPayload
+    } catch (error) {
+      throw toApiError(error)
+    }
+  },
+}
+
 const realAdmin = {
   async deletions(status: 'pending' | 'all'): Promise<AdminDeletionRequest[]> {
     try {
@@ -575,6 +594,8 @@ export const api = {
         cancelPayment: mockBilling.mockCancelPayment,
       }
     : realBilling,
+  companyData: USE_MOCKS ? { pull: mockCompanyDataPull } : realCompanyData,
+
   deletion: USE_MOCKS
     ? {
         current: mockBilling.mockDeletionCurrent,

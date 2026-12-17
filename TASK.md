@@ -2629,6 +2629,6 @@ Contract: `contracts/WEB_S1_ORTAK_KOD_CONTRACT.md`. **DEVREDİLDİ (2026-12-09).
 Contract: `contracts/WEB_S2_LISTELER_CONTRACT.md`
 
 - [x] S2a `shared/sync/pulledState.ts` (`stateFromPull`) + `schemaVersion.ts` + tablette testler (eşdeğerlik, silinmiş, sıralama, ayarsız, sürüm eşitliği), commit
-- [ ] S2b panel veri katmanı: `api.companyData.pull`, SY426 eşlemesi, mock verisi, `useCompanyData`, çıkışta temizlik, commit
+- [x] S2b panel veri katmanı: `api.companyData.pull`, SY426 eşlemesi, mock verisi, `useCompanyData`, çıkışta temizlik, commit
 - [ ] S2c menü "Kayıtlar" + rotalar + Müşteriler / müşteri detayı / Arşiv ekranları, §4 doğrulaması, commit
 - [ ] PM: §7 doğrulaması (diff, canlı veriyle karşılaştırma, hesap değişimi, 360 px), push

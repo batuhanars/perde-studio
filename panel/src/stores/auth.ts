@@ -2,6 +2,7 @@ import type { AccountStatus, AccountUsage, AuthUser, LoginRequest } from '@/type
 import { api } from '@/lib/api'
 import { isAccountActive } from '@/lib/account'
 import { classifyError } from '@/lib/errors'
+import { queryClient } from '@/lib/query-client'
 
 export type StatusState = 'idle' | 'loading' | 'ready' | 'error'
 
@@ -21,6 +22,8 @@ export const useAuthStore = defineStore('auth', () => {
   const isActive = computed(() => (status.value ? isAccountActive(status.value) : false))
 
   function reset(): void {
+    // Başka hesabın firma verisi ekranda kalamaz (Web S2 §2b).
+    queryClient.removeQueries({ queryKey: ['company-data'] })
     user.value = null
     status.value = null
     usage.value = null
