@@ -29,12 +29,7 @@ export function useOrderEdit(order: () => Order) {
     write.reset()
     claim.reset()
     holding = false
-    if (order().lockedAt !== null) {
-      // Ağ beklemesi olmayınca pencere tıklamanın aynı olay turunda açılır ve Sheet'in dış-etkileşim kapatması onu
-      // hemen kapatır; bir tur bekle.
-      await new Promise((resolve) => setTimeout(resolve, 0))
-      return true
-    }
+    if (order().lockedAt !== null) return true
     try {
       holding = (await claim.mutateAsync()) === true
     } catch {

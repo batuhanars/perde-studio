@@ -10,6 +10,7 @@ import { newId } from '@shared/lib/id'
  */
 const props = defineProps<{ open: boolean; customer?: Customer | null }>()
 const emit = defineEmits<{ 'update:open': [value: boolean]; saved: [customerId: string] }>()
+const { onFocusOutside, onPointerDownOutside } = useSheetOpenGuard(() => props.open)
 
 const write = useCompanyWrite()
 const { writeErrorText } = useWriteError()
@@ -59,7 +60,12 @@ async function save(): Promise<void> {
 
 <template>
   <Sheet :open="open" @update:open="(value) => emit('update:open', value)">
-    <SheetContent side="right" class="gap-0 p-0">
+    <SheetContent
+      side="right"
+      class="gap-0 p-0"
+      @focus-outside="onFocusOutside"
+      @pointer-down-outside="onPointerDownOutside"
+    >
       <form class="flex h-full flex-col" @submit.prevent="save">
         <SheetHeader class="border-b p-6">
           <SheetTitle>

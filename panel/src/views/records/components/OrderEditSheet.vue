@@ -4,7 +4,7 @@
  * Kapatma (X, Esc, dışarı tıklama, Vazgeç) hep `cancel` yayar: üst bileşen tutuşu bırakır. Girilenler hata
  * durumunda kaybolmaz (pencere açık kalır).
  */
-defineProps<{
+const props = defineProps<{
   open: boolean
   title: string
   description?: string
@@ -13,11 +13,17 @@ defineProps<{
   canSave: boolean
 }>()
 const emit = defineEmits<{ cancel: []; save: [] }>()
+const { onFocusOutside, onPointerDownOutside } = useSheetOpenGuard(() => props.open)
 </script>
 
 <template>
   <Sheet :open="open" @update:open="(value) => !value && emit('cancel')">
-    <SheetContent side="right" class="gap-0 p-0">
+    <SheetContent
+      side="right"
+      class="gap-0 p-0"
+      @focus-outside="onFocusOutside"
+      @pointer-down-outside="onPointerDownOutside"
+    >
       <form class="flex h-full flex-col" @submit.prevent="emit('save')">
         <SheetHeader class="border-b p-6">
           <SheetTitle>{{ title }}</SheetTitle>
