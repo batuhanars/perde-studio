@@ -12,5 +12,9 @@ const svg = computed(() => windowSketchSvg(windowSketch(props.window, props.shop
 
 <template>
   <!-- eslint-disable-next-line vue/no-v-html -->
-  <div class="w-full max-w-xl [&>svg]:block [&>svg]:h-auto [&>svg]:w-full" v-html="svg" />
+  <!-- Çizim PDF renkleriyle gelir; koyu temada okunsun diye kâğıt zemini her temada beyazdır. -->
+  <div
+    class="border-border w-full max-w-2xl rounded-lg border bg-white p-4 [&>svg]:mx-auto [&>svg]:block [&>svg]:h-auto [&>svg]:max-h-[60vh] [&>svg]:w-full"
+    v-html="svg"
+  />
 </template>
