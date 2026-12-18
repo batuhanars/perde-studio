@@ -438,7 +438,7 @@ $$;
 
 create function t.push(p jsonb) returns jsonb language plpgsql as $$
 begin
-  return public.sync_push(p || '{"client_schema":27}'::jsonb);
+  return public.sync_push(p || '{"client_schema":27,"client_id":"99999999-9999-9999-9999-999999999999"}'::jsonb);
 end;
 $$;
 create function t.rej(p_res jsonb, p_table text, p_id text) returns text language sql as $$
@@ -634,8 +634,8 @@ set local role authenticated;
 select set_config('request.jwt.claims', '{"sub":"dddddddd-0000-0000-0000-000000000001","role":"authenticated"}', true);
 insert into t.res select 'push8', t.push(jsonb_build_object('tables', jsonb_build_object(
   'orders', jsonb_build_array(
-    -- number 41 zaten var: unique ihlali
-    jsonb_build_object('id', md5('D:bad'), 'customer_id', md5('D:c1'), 'number', 41, 'status', 'draft', 'order_date', '2026-11-01T10:00:00Z')),
+    -- geçersiz status: check ihlali (yinelenen numara D2'den beri reddedilmez, yeniden numaralanır)
+    jsonb_build_object('id', md5('D:bad'), 'customer_id', md5('D:c1'), 'number', 41, 'status', 'bogus', 'order_date', '2026-11-01T10:00:00Z')),
   'rooms', jsonb_build_array(
     jsonb_build_object('id', md5('D:bad:room'), 'order_id', md5('D:bad'), 'sort_index', 0, 'name', 'Yetim oda'),
     jsonb_build_object('id', md5('D:o2:room2'), 'order_id', md5('D:o2'), 'sort_index', 1, 'name', 'Iyi oda')),
@@ -647,7 +647,7 @@ select is(t.rej(v, 'order_payments', md5('D:o2:pay-bad')), 'invalid', '8a: bilin
 select ok((select r ->> 'detail' from t.res, jsonb_array_elements(v -> 'rejected') r
            where k = 'push8' and r ->> 'table' = 'order_payments') ~* 'check', '8b: detail Postgres hata mesajını taşır')
 ;
-select is(t.rej(v, 'orders', md5('D:bad')), 'invalid', '8c: yinelenen sipariş numarası: invalid') from t.res where k = 'push8';
+select is(t.rej(v, 'orders', md5('D:bad')), 'invalid', '8c: geçersiz status (check ihlali): invalid') from t.res where k = 'push8';
 select is(t.rej(v, 'rooms', md5('D:bad:room')), 'invalid', '8d: reddedilen ebeveynin çocuğu da invalid') from t.res where k = 'push8';
 select is(t.acc(v, 'rooms') + t.acc(v, 'order_payments'), 2, '8e: aynı yükteki diğer satırlar (iyi oda, iyi ödeme) yazıldı') from t.res where k = 'push8';
 select is((select count(*)::int from public.rooms where id in (md5('D:bad:room')::uuid, md5('D:o2:room2')::uuid)), 1,
@@ -682,23 +682,23 @@ select is(jsonb_array_length(v -> 'accepted'), 1, '10c: sunucuda olmayan satır�
 -- ---------------------------------------------------------------------------
 
 select throws_ok(
-  $$select public.sync_push('{"client_schema":27,"tables":{"foo":[]}}')$$, 'P0001', 'Bilinmeyen tablo: foo', '11a: bilinmeyen tablo adı: hata');
+  $$select public.sync_push('{"client_schema":27,"client_id":"99999999-9999-9999-9999-999999999999","tables":{"foo":[]}}')$$, 'P0001', 'Bilinmeyen tablo: foo', '11a: bilinmeyen tablo adı: hata');
 select throws_ok(
-  $$select public.sync_push('{"client_schema":27,"tables":{"customers":[{"id":"11111111-1111-1111-1111-111111111111","name":"yazilmamali","created_at":"2026-11-01T10:00:00Z"}],"foo":[]}}')$$,
+  $$select public.sync_push('{"client_schema":27,"client_id":"99999999-9999-9999-9999-999999999999","tables":{"customers":[{"id":"11111111-1111-1111-1111-111111111111","name":"yazilmamali","created_at":"2026-11-01T10:00:00Z"}],"foo":[]}}')$$,
   'P0001', 'Bilinmeyen tablo: foo', '11b: bilinmeyen tablo ile birlikte gelen geçerli satır da yazılmaz');
 select is((select count(*)::int from public.customers where id = '11111111-1111-1111-1111-111111111111'), 0, '11c: hiçbir şey yazılmadı');
-select is((public.sync_push('{"client_schema":27}')) -> 'accepted', '[]'::jsonb, '11d: boş yük geçerli: accepted boş');
-select is((public.sync_push('{"client_schema":27}')) -> 'rejected', '[]'::jsonb, '11e: boş yük geçerli: rejected boş');
-select ok((public.sync_push('{"client_schema":27}')) -> 'server_now' is not null, '11f: null yük de boş sayılır, server_now var');
+select is((public.sync_push('{"client_schema":27,"client_id":"99999999-9999-9999-9999-999999999999"}')) -> 'accepted', '[]'::jsonb, '11d: boş yük geçerli: accepted boş');
+select is((public.sync_push('{"client_schema":27,"client_id":"99999999-9999-9999-9999-999999999999"}')) -> 'rejected', '[]'::jsonb, '11e: boş yük geçerli: rejected boş');
+select ok((public.sync_push('{"client_schema":27,"client_id":"99999999-9999-9999-9999-999999999999"}')) -> 'server_now' is not null, '11f: null yük de boş sayılır, server_now var');
 
 select set_config('request.jwt.claims', '{"sub":"aaaaaaaa-0000-0000-0000-000000000003","role":"authenticated"}', true);
 select throws_ok(
-  $$select public.sync_push('{"client_schema":27,"tables":{"customers":[{"id":"22222222-2222-2222-2222-222222222222","name":"pasif","created_at":"2026-11-01T10:00:00Z"}]}}')$$,
+  $$select public.sync_push('{"client_schema":27,"client_id":"99999999-9999-9999-9999-999999999999","tables":{"customers":[{"id":"22222222-2222-2222-2222-222222222222","name":"pasif","created_at":"2026-11-01T10:00:00Z"}]}}')$$,
   'P0001', 'Hesap aktif değil', '11g: pasif üye: Hesap aktif değil');
 
 select set_config('request.jwt.claims', '{"sub":"cccccccc-0000-0000-0000-000000000001","role":"authenticated"}', true);
 select throws_ok(
-  $$select public.sync_push('{"client_schema":27,"tables":{"customers":[{"id":"33333333-3333-3333-3333-333333333333","name":"suresi dolmus","created_at":"2026-11-01T10:00:00Z"}]}}')$$,
+  $$select public.sync_push('{"client_schema":27,"client_id":"99999999-9999-9999-9999-999999999999","tables":{"customers":[{"id":"33333333-3333-3333-3333-333333333333","name":"suresi dolmus","created_at":"2026-11-01T10:00:00Z"}]}}')$$,
   'P0001', 'Abonelik süresi dolmuş', '11h: süresi dolmuş firma: Abonelik süresi dolmuş');
 reset role;
 select is((select count(*)::int from public.customers where id in
@@ -710,7 +710,7 @@ select is((select count(*)::int from public.customers where id in
 
 set local role anon;
 select set_config('request.jwt.claims', '{"role":"anon"}', true);
-select throws_ok($$select public.sync_push('{"client_schema":27}')$$, '42501', null, '15e: anon sync_push çağıramaz');
+select throws_ok($$select public.sync_push('{"client_schema":27,"client_id":"99999999-9999-9999-9999-999999999999"}')$$, '42501', null, '15e: anon sync_push çağıramaz');
 reset role;
 select ok(has_function_privilege('authenticated', 'public.sync_push(jsonb)', 'execute'), '15f: authenticated sync_push çağırabilir');
 select ok(not has_function_privilege('anon', 'public.sync_push(jsonb)', 'execute'), '15g: anon sync_push execute hakkı yok');
@@ -751,7 +751,7 @@ select is((select count(*)::int from public.customers where id = '44444444-4444-
 set local role authenticated;
 select set_config('request.jwt.claims', '{"sub":"dddddddd-0000-0000-0000-000000000001","role":"authenticated"}', true);
 select is(
-  jsonb_array_length((public.sync_push('{"client_schema":27,"tables":{"customers":[{"id":"44444444-4444-4444-4444-444444444444","name":"kapi","created_at":"2026-11-01T10:00:00Z"}]}}')) -> 'accepted'),
+  jsonb_array_length((public.sync_push('{"client_schema":27,"client_id":"99999999-9999-9999-9999-999999999999","tables":{"customers":[{"id":"44444444-4444-4444-4444-444444444444","name":"kapi","created_at":"2026-11-01T10:00:00Z"}]}}')) -> 'accepted'),
   1, 'K5g: client_schema 27: bugünkü davranış, satır kabul edilir');
 select throws_ok($$select public.sync_pull(null, null)$$, 'SY426', 'update_required', 'K5h: pull client yok: SY426');
 select throws_ok($$select public.sync_pull(null, 26)$$, 'SY426', 'update_required', 'K5i: pull 26: SY426');

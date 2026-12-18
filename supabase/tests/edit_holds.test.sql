@@ -175,11 +175,11 @@ reset role;
 set local role authenticated;
 select set_config('request.jwt.claims', '{"sub":"aaaaaaaa-0000-0000-0000-000000000001","role":"authenticated"}', true);
 
--- client_id yok: eski davranış, tutuş denetlenmez
-select is(jsonb_array_length(public.sync_push('{"client_schema":27,"tables":{"rooms":[{"id":"f0000000-0000-0000-0000-000000000001","order_id":"e0000000-0000-0000-0000-000000000001","sort_index":0,"name":"Salon 2"}]}}') -> 'accepted'),
-  1, '34: client_id yokken satır kabul edilir (eski davranış)');
-select is(jsonb_array_length(public.sync_push('{"client_schema":27,"client_id":null,"tables":{"rooms":[{"id":"f0000000-0000-0000-0000-000000000001","order_id":"e0000000-0000-0000-0000-000000000001","sort_index":0,"name":"Salon 3"}]}}') -> 'accepted'),
-  1, '35: client_id null: eski davranış');
+-- client_id kapısı (D2): yoksa ya da null ise SY426 (ayrıntılı testler web_d2.test.sql'de)
+select throws_ok($$select public.sync_push('{"client_schema":27,"tables":{"rooms":[{"id":"f0000000-0000-0000-0000-000000000001","order_id":"e0000000-0000-0000-0000-000000000001","sort_index":0,"name":"Salon 2"}]}}')$$,
+  'SY426', 'update_required', '34: client_id yokken SY426 (D2)');
+select throws_ok($$select public.sync_push('{"client_schema":27,"client_id":null,"tables":{"rooms":[{"id":"f0000000-0000-0000-0000-000000000001","order_id":"e0000000-0000-0000-0000-000000000001","sort_index":0,"name":"Salon 3"}]}}')$$,
+  'SY426', 'update_required', '35: client_id null: SY426 (D2)');
 
 -- başkası tutarken (W2) reddedilir, çocuk satırlar dahil
 insert into res select t.push_other();
@@ -190,7 +190,7 @@ select is((select v from res) -> 'rejected' -> 1 ->> 'detail', 'A Yönetici düz
 select is((select count(*)::int from jsonb_array_elements((select v from res) -> 'rejected') r where r ->> 'reason' = 'edit_held'), 3,
   '40: çocuk satırlar da edit_held');
 reset role;
-select is((select name from public.rooms where id = 'f0000000-0000-0000-0000-000000000001'), 'Salon 3', '41: reddedilen satır yazılmadı');
+select is((select name from public.rooms where id = 'f0000000-0000-0000-0000-000000000001'), 'Salon', '41: reddedilen satır yazılmadı');
 set local role authenticated;
 select set_config('request.jwt.claims', '{"sub":"aaaaaaaa-0000-0000-0000-000000000001","role":"authenticated"}', true);
 
