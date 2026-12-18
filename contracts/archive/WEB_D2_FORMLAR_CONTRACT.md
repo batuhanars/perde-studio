@@ -1,7 +1,7 @@
 # Web D2: Panelden formlar (müşteri, sipariş aç, başlık) + gönderim kapısı + numara çakışması — Contract
 
 **Tarih:** 2026-12-18 · **PM:** Opus · **Dev:** Sonnet
-**Durum:** DEVREDİLDİ (2026-12-18, sahibi: "önerilerini onayladım", iki tur).
+**Durum:** BİTTİ (2026-12-18, PM canlı doğrulaması). DEVREDİLDİ (2026-12-18, sahibi: "önerilerini onayladım", iki tur).
 **Kaynak:** vault `perde-app-faz2-tasarim.md` §9.10 "Dilim 2 sırası" (2). Önceki: `archive/WEB_D1_DUZENLEME_TUTUSU_CONTRACT.md` (tutuş, `client_id`, `edit_held`).
 
 Dev push etmez, uzağa (`db push`) uygulamaz; o PM'in işi. Contract dışı bir şey gerekirse durur, PM'e döner. Kod İngilizce, arayüz metni Türkçe (kök `CLAUDE.md`). `supabase-js` panelde yalnız `panel/src/lib/api.ts`te.
