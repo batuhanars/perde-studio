@@ -1,7 +1,8 @@
 import type { CloudEntry } from './mapping';
-import { customerToRow } from '../persistence/rows';
+import { customerToRow, orderToRow } from '../persistence/rows';
 import { newCustomer } from '../domain/customer';
-import { buildPushPayload, buildPushPayloadFromRows, withPushEnvelope } from './pushPayload';
+import { newOrder } from '../domain/order';
+import { buildPushPayload, buildPartialRow, buildPushPayloadFromRows, withPushEnvelope } from './pushPayload';
 
 describe('buildPushPayload', () => {
   it('girdileri tabloya göre toplar, company_settings ayrı alanda', () => {
@@ -62,5 +63,48 @@ describe('buildPushPayloadFromRows', () => {
       },
     ]);
     expect(result.ok).toBe(false);
+  });
+});
+
+describe('kısmi satır (Web D2e)', () => {
+  const customer = newCustomer({ id: 'c1', createdAt: '2026-12-18T10:00:00.000Z', name: 'Ayşe', phone: '0555 000 00 01', address: 'Adres' })!;
+  const before = newOrder({ id: 'o1', customerId: 'c1', number: 5, orderDate: '2026-12-01T10:00:00.000Z' });
+  const rowsOf = (after: typeof before, deleted?: 0 | 1) => [
+    { table: 'orders' as const, id: 'o1', row: orderToRow(after), before: orderToRow(before), deleted },
+  ];
+
+  it('yalnız id + değişen sütun gider; değişmeyenler yükte yok', () => {
+    const result = buildPushPayloadFromRows(rowsOf({ ...before, note: 'acele' }));
+    expect(result).toEqual({ ok: true, payload: { tables: { orders: [{ id: 'o1', note: 'acele' }] } } });
+  });
+
+  it('tarih ve null doğru biçimde gider', () => {
+    const result = buildPushPayloadFromRows(rowsOf({ ...before, deliveryDate: '2026-12-30', lockedAt: '2026-12-02T10:00:00Z' }));
+    expect(result.ok && result.payload.tables.orders).toEqual([{ id: 'o1', delivery_date: '2026-12-30', locked_at: '2026-12-02T10:00:00Z' }]);
+    const cleared = buildPushPayloadFromRows([
+      { table: 'orders', id: 'o1', row: orderToRow(before), before: orderToRow({ ...before, note: 'x' }) },
+    ]);
+    expect(cleared.ok && cleared.payload.tables.orders).toEqual([{ id: 'o1', note: null }]);
+  });
+
+  it('değişiklik yoksa satır hiç gönderilmez', () => {
+    expect(buildPushPayloadFromRows(rowsOf(before))).toEqual({ ok: true, payload: { tables: {} } });
+  });
+
+  it('before yoksa tam satır gider (yeni satır)', () => {
+    const result = buildPushPayloadFromRows([{ table: 'orders', id: 'o1', row: orderToRow(before) }]);
+    expect(result.ok && Object.keys(result.payload.tables.orders![0]).length).toBeGreaterThan(5);
+  });
+
+  it('buildPartialRow id her zaman var', () => {
+    expect(buildPartialRow({ id: 'a', x: 1, y: 2 }, { id: 'a', x: 1, y: 3 })).toEqual({ id: 'a', y: 3 });
+    expect(buildPartialRow({ id: 'a', x: 1 }, { id: 'a', x: 1 })).toBeNull();
+  });
+
+  it('silinme (tombstone) deleted ve boşaltılan alanlarla gider', () => {
+    const result = buildPushPayloadFromRows([
+      { table: 'customers', id: 'c1', row: { ...customerToRow(customer), name: '', phone: null, address: null }, before: customerToRow(customer), deleted: 1 },
+    ]);
+    expect(result.ok && result.payload.tables.customers).toEqual([{ id: 'c1', name: '', phone: null, address: null, deleted: true }]);
   });
 });

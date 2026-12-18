@@ -55,7 +55,9 @@ async function save(): Promise<void> {
   })
   try {
     if (next !== props.order) {
-      await write.mutateAsync([{ table: 'orders', id: next.id, row: orderToRow(next) }])
+      await write.mutateAsync([
+        { table: 'orders', id: next.id, row: orderToRow(next), before: orderToRow(props.order) },
+      ])
     }
   } catch {
     return // hata formda, girilenler durur

@@ -720,7 +720,9 @@ export async function mockCompanyDataPush(payload: PushEnvelope): Promise<PushRe
       const index = list.findIndex((existing) => existing.id === row.id)
       if (index === -1) list.push(structuredClone(row))
       else
+        // Var olan satır: yalnız gelen sütunlar yazılır (sunucunun D2e davranışı).
         list[index] = {
+          ...list[index],
           ...structuredClone(row),
           ...(table === 'orders' ? { number: list[index].number } : {}),
         }

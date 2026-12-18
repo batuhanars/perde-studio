@@ -46,7 +46,9 @@ async function save(): Promise<void> {
   if (record === null) return
   const row: CustomerRow = customerToRow(record)
   try {
-    await write.mutateAsync([{ table: 'customers', id: record.id, row }])
+    // Düzenlemede yalnız değişen sütunlar gider (before); yeni müşteri tam satır.
+    const before = props.customer != null ? customerToRow(props.customer) : undefined
+    await write.mutateAsync([{ table: 'customers', id: record.id, row, before }])
   } catch {
     return // hata formda gösterilir, girilenler durur
   }

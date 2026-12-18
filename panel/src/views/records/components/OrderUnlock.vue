@@ -28,16 +28,22 @@ function openDialog(): void {
 
 function rowsFor(keepContract: boolean): LocalRowEntry[] {
   const next = unlockedOrder(props.order, { keepContract, at: new Date().toISOString() })
-  const rows: LocalRowEntry[] = [{ table: 'orders', id: next.id, row: orderToRow(next) }]
-  if (props.order.contract !== null) {
+  // Var olan satırlar: yalnız değişen sütunlar gider (before).
+  const rows: LocalRowEntry[] = [
+    { table: 'orders', id: next.id, row: orderToRow(next), before: orderToRow(props.order) },
+  ]
+  const contract = props.order.contract
+  if (contract !== null) {
+    const before = orderContractToRow(next.id, contract)
     rows.push(
       next.contract === null
-        ? contractTombstoneRow(next.id)
+        ? { ...contractTombstoneRow(next.id), before }
         : ({
             table: 'order_contracts',
             id: next.id,
             row: orderContractToRow(next.id, next.contract),
-          } satisfies TableRowEntry),
+            before,
+          } satisfies TableRowEntry & { before: unknown }),
     )
   }
   return rows
