@@ -2675,4 +2675,5 @@ Contract: `contracts/WEB_D2_FORMLAR_CONTRACT.md`
 - [x] D2b ortak kod (`newOrder`, müşteri kuralları, push yükü) + tablet testleri (numara dahil), commit
 - [x] D2c panel veri katmanı + müşteri ekle/düzenle, commit
 - [x] D2d panel sipariş aç + başlık (teslim, not) + Düzenlemek için aç, mock'ta uçtan uca, commit
+- [x] D2e (PM ekledi, sahibi onayı 12-18): `sync_push` var olan satırı yalnız gelen sütunlarla günceller (UPDATE yolu + firma koşulu, aynı migration dosyasında) + panel yalnız değişen sütunları gönderir (`buildPartialRow`); pgTAP 797, jest 2697 (fefa141, 098c1e8, 294f8a9)
 - [ ] PM: §7 doğrulaması (tablet 1.0.20 kontrolü, uzak migration, canlı uçtan uca, numara çakışması), push
