@@ -62,7 +62,7 @@ onBeforeUnmount(() => {
 </script>
 
 <template>
-  <div class="mx-auto w-full max-w-6xl space-y-6">
+  <div class="space-y-6">
     <RouterLink
       :to="customer ? { name: 'customer', params: { id: customer.id } } : { name: 'customers' }"
       class="text-muted-foreground text-sm hover:underline"

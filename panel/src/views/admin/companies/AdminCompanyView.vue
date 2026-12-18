@@ -18,7 +18,7 @@ const company = useQuery({
 </script>
 
 <template>
-  <div class="mx-auto w-full max-w-5xl space-y-6">
+  <div class="space-y-6">
     <RouterLink
       :to="{ name: 'admin-companies' }"
       class="text-muted-foreground text-sm hover:underline"

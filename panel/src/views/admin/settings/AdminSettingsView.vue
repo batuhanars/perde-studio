@@ -11,12 +11,12 @@ const plans = useQuery({ queryKey: ['admin', 'plans'], queryFn: () => api.admin.
 </script>
 
 <template>
-  <div class="mx-auto w-full max-w-4xl space-y-6">
+  <div class="space-y-6">
     <h1 class="text-foreground text-2xl font-bold tracking-tight">
       {{ $t('admin.settings.title') }}
     </h1>
 
-    <Tabs v-model="tab">
+    <Tabs v-model="tab" class="max-w-4xl">
       <TabsList>
         <TabsTrigger value="bank">{{ $t('admin.settings.bankTab') }}</TabsTrigger>
         <TabsTrigger value="plans">{{ $t('admin.settings.plansTab') }}</TabsTrigger>

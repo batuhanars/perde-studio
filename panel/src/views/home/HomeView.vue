@@ -10,7 +10,7 @@ const { current: deletion } = useAccountDeletion()
 </script>
 
 <template>
-  <div class="mx-auto w-full max-w-3xl space-y-6">
+  <div class="space-y-6">
     <!-- Şerit yalnız kişi pasifse: aboneliği olmamak ücretsiz pakettir, pasiflik değil. -->
     <HomeInactiveBanner v-if="status && !status.active" />
 

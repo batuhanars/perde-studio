@@ -26,7 +26,7 @@ const companies = useQuery({
 </script>
 
 <template>
-  <div class="mx-auto w-full max-w-6xl space-y-6">
+  <div class="space-y-6">
     <h1 class="text-foreground text-2xl font-bold tracking-tight">
       {{ $t('admin.companies.title') }}
     </h1>

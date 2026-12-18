@@ -13,7 +13,7 @@ const planNames = computed(() => new Map((plans.value ?? []).map((p) => [p.code,
 </script>
 
 <template>
-  <div class="mx-auto w-full max-w-4xl space-y-6">
+  <div class="space-y-6">
     <h1 class="text-foreground text-2xl font-bold tracking-tight">{{ $t('payments.title') }}</h1>
 
     <p v-if="payments.isPending.value" class="text-muted-foreground text-sm">

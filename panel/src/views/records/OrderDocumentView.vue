@@ -98,7 +98,7 @@ onBeforeUnmount(() => {
 </script>
 
 <template>
-  <div class="mx-auto w-full max-w-6xl space-y-4">
+  <div class="space-y-4">
     <div class="flex flex-wrap items-center justify-between gap-3">
       <RouterLink :to="backTo" class="text-muted-foreground text-sm hover:underline">
         {{ $t('records.document.backToOrder') }}

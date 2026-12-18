@@ -47,7 +47,7 @@ onBeforeUnmount(() => {
 </script>
 
 <template>
-  <div class="mx-auto w-full max-w-6xl space-y-6">
+  <div class="space-y-6">
     <RouterLink :to="{ name: 'customers' }" class="text-muted-foreground text-sm hover:underline">
       {{ $t('records.detail.back') }}
     </RouterLink>

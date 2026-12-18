@@ -5,7 +5,8 @@ const { user, status } = storeToRefs(useAuthStore())
 </script>
 
 <template>
-  <div class="mx-auto w-full max-w-3xl space-y-6">
+  <!-- Hesap sayfası formlu kartlar içerir: okunur genişlikte kalır. -->
+  <div class="max-w-3xl space-y-6">
     <h1 class="text-foreground text-2xl font-bold tracking-tight">{{ $t('accountPage.title') }}</h1>
     <Card class="p-6">
       <dl class="grid gap-4 sm:grid-cols-2">

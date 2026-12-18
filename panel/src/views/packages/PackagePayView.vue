@@ -37,7 +37,8 @@ function retry(): void {
 </script>
 
 <template>
-  <div class="mx-auto w-full max-w-2xl space-y-6">
+  <!-- Ödeme formu: okunur genişlikte kalır. -->
+  <div class="max-w-2xl space-y-6">
     <RouterLink :to="{ name: 'packages' }" class="text-muted-foreground text-sm hover:underline">
       {{ $t('packages.pay.back') }}
     </RouterLink>
