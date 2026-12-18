@@ -2677,3 +2677,12 @@ Contract: `contracts/archive/WEB_D2_FORMLAR_CONTRACT.md`
 - [x] D2d panel sipariş aç + başlık (teslim, not) + Düzenlemek için aç, mock'ta uçtan uca, commit
 - [x] D2e (PM ekledi, sahibi onayı 12-18): `sync_push` var olan satırı yalnız gelen sütunlarla günceller (UPDATE yolu + firma koşulu, aynı migration dosyasında) + panel yalnız değişen sütunları gönderir (`buildPartialRow`); pgTAP 797, jest 2697 (fefa141, 098c1e8, 294f8a9)
 - [x] PM: §7 doğrulaması (tablet 1.0.20 kontrolü, uzak migration, canlı uçtan uca, numara çakışması), push — **2026-12-18:** sahibi 1.0.20 teyidini beklemeden onayladı (1.0.19 ise yalnız Güncelle bandı, veri kaybı yok). Migration `20261218000000_web_d2.sql` uzağa: dry-run yalnız bu dosya; sync_push/reserve_order_numbers secdef + boş search_path, anon yok, authenticated var ✓. Panel build+lint, jest 2697, pgTAP 797 (dev, yerel). HEAD'den release APK (1.0.20 kod 21, proje ref bundle'da) Perde_Tablet'e üstüne kuruldu, senkron Gönderildi. Yerel panel gerçek Supabase, sahibinin hesabı: (1) panel Yeni Müşteri "D2 Test" → tablette görünür ✓ (2) panel Yeni Sipariş #2 (sayaçtan) → tablette #2 ✓ (3) panel başlık: Düzenle'de "Düzenleniyor: siz · Panel", teslim 28.12.2026 + not "Panelden not" Kaydet → tutuş bırakıldı, tablet Sipariş Özeti'nde ikisi de ✓ (4) tablette #2 açık → panelde "Sahada: … · Tablet", Düzenle pasif ✓ (5) tablette Siparişi Kilitle → panelde Tamamlandı + "Düzenlemek için aç" → onay (imzasız iki düğme) → Taslak, not/teslim korundu (kısmi yazım), tablette kilit kalktı ✓ (6) numara çakışması: emülatör internetsiz #3 açtı, panel aynı müşteriye #3 açtı, bağlanınca tablettekisi #4 oldu, panelinki #3 kaldı, tablette #4 görünür ✓ (7) panelde adres düzenle → ad/telefon aynen, tablette yeni adres ✓. Denenmedi: gerçek 1.0.19 APK ile SY426 (elde 1.0.19 yok; pgTAP kapsıyor), tabletten müşteri düzenleme → panel (S2'de doğrulanmış yol). Test verisi "D2 Test" (#2–#4) bulutta duruyor.
+
+# Faz 2 Aşama 2 dilim 2 — Web D3 (panelde para) — 2026-12-18
+
+Contract: `contracts/WEB_D3_PARA_CONTRACT.md`
+
+- [ ] D3a shared çekirdek (para dönüşüm + kilit korumaları) + tablet bağlantısı + testler, commit
+- [ ] D3b panel: iskonto, kapora, ödemeler, commit
+- [ ] D3c panel: aksesuar kalemleri + ürün durumu, mock'ta uçtan uca, commit
+- [ ] PM: §6 doğrulaması (canlı, tablet regresyonu release APK), push
