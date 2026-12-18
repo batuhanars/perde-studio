@@ -29,7 +29,7 @@ Dev push etmez. Contract dışı bir şey gerekirse durur, PM'e döner. Yalnız 
 
 ### 2b. Kayıtlar sayfa genişliği
 
-- `CustomersView`, `CustomerDetailView`, `ArchiveView`, `OrderDetailView`, `OrderDocumentView`: `max-w-6xl` → `max-w-7xl` (dördü aynı kalsın, sayfa geçişinde genişlik zıplamasın).
+- `CustomersView`, `CustomerDetailView`, `ArchiveView`, `OrderDetailView`, `OrderDocumentView`: `max-w-6xl` → `max-w-7xl` (beşi aynı kalsın, sayfa geçişinde genişlik zıplamasın).
 - Dar ekran davranışı bozulmaz: 500 px'te yatay taşma yok (tablolar kendi kutusunda kayar, bugünkü gibi).
 
 ### 2c. Kapsam dışı
