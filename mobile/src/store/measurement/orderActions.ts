@@ -1,6 +1,6 @@
 import { hasAnySignature, signOrderContract } from '@shared/domain/contract';
 import { isEditBlocked } from '../editHoldGate';
-import { isOrderLocked, nextOrderNumber, normalizePaymentMethod, type Order, type OrderItem, type OrderPayment } from '@shared/domain/order';
+import { isOrderLocked, newOrder, nextOrderNumber, normalizePaymentMethod, type Order, type OrderItem, type OrderPayment } from '@shared/domain/order';
 import { orderDay } from '@shared/domain/archiveSearch';
 import { deliveryDateToPickerValue, orderDateFromDay } from '@shared/domain/orderSummary';
 import { DEFAULT_SUPPLY_STATUS, type SupplyStatus } from '@shared/domain/supplyStatus';
@@ -153,29 +153,7 @@ export function createOrderActions({ set, get }: StoreContext): Pick<
       const id = newId();
       set((state) => {
         const number = nextOrderNumber(state.orders, state.orderNumberFloor);
-        const order: Order = {
-          id,
-          customerId,
-          number,
-          status: 'draft',
-          orderDate: new Date().toISOString(),
-          deliveryDate: null,
-          modelNo: null,
-          note: null,
-          archivedAt: null,
-          discount: null,
-          discountPercent: null,
-          discountDivisor: null,
-          discountIncludesItems: true,
-          paymentTerms: null,
-          deposit: null,
-          depositMethod: null,
-          payments: [],
-          lockedAt: null,
-          contract: null,
-          items: [],
-          rooms: [],
-        };
+        const order = newOrder({ id, customerId, number, orderDate: new Date().toISOString() });
 
         return {
           // Yeni sipariş `rooms: []` doğar — `deriveRooms`in bu durumda zaten

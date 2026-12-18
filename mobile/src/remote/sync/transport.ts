@@ -4,6 +4,7 @@ import { getClientId } from '../clientId';
 import { RemoteFailure, toRemoteFailure } from '../errors';
 import type { PushPayload, PushResponse, SyncTransport } from './engine';
 import type { PulledPayload } from '@shared/sync/mapping';
+import { withPushEnvelope } from '@shared/sync/pushPayload';
 
 /**
  * Senkron ağ katmanı (Senkron K4b-3): `sync_push` ve `sync_pull` RPC'leri (K4a). Supabase'e `client.ts`
@@ -35,7 +36,7 @@ export function createRemoteTransport(clientId: () => string = getClientId): Syn
     // Web D1 §2c: client_id sunucunun düzenleme tutuşunu (başka istemci tutuyorsa `edit_held` reddi) denetlemesi içindir.
     push: (payload: PushPayload) =>
       call<PushResponse>('sync_push', {
-        p_payload: { ...payload, client_schema: CURRENT_SCHEMA_VERSION, client_id: clientId() },
+        p_payload: withPushEnvelope(payload, { clientSchema: CURRENT_SCHEMA_VERSION, clientId: clientId() }),
       }),
     pull: (cursor: string | null) =>
       call<PulledPayload>('sync_pull', { p_after: cursor, p_client: CURRENT_SCHEMA_VERSION }),

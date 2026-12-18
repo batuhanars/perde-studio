@@ -7,6 +7,7 @@ import {
 } from '../../persistence/applyRowOps';
 import type { Db } from '@shared/persistence/db';
 import type { TableName } from '@shared/persistence/rows';
+import { buildPushPayload, type PushPayload } from '@shared/sync/pushPayload';
 import { hasLiveData, selectPendingRows } from '../../persistence/syncState';
 import { toRemoteFailure } from '../errors';
 import {
@@ -36,10 +37,7 @@ export interface SyncRejection {
   at: string;
 }
 
-export interface PushPayload {
-  company_settings?: CloudRow;
-  tables: Partial<Record<CloudTable, CloudRow[]>>;
-}
+export type { PushPayload };
 
 export interface PushResponse {
   accepted: { table: string; id: string | null; row_version?: number }[];
@@ -201,13 +199,7 @@ export async function pushPending(deps: EngineDeps): Promise<PushResult> {
   const saveRejections = () => cache.write({ rejections });
   try {
     for (const chunk of chunks) {
-      const payload: PushPayload = { tables: {} };
-      for (const { entries } of chunk) {
-        for (const entry of entries) {
-          if (entry.table === 'company_settings') payload.company_settings = entry.row;
-          else (payload.tables[entry.table] ??= []).push(entry.row);
-        }
-      }
+      const payload = buildPushPayload(chunk.flatMap(({ entries }) => entries));
 
       let response: PushResponse;
       try {

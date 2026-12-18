@@ -1,7 +1,7 @@
 import { create } from 'zustand';
 
 import type { Customer } from '@shared/domain/customer';
-import { isCustomerInputComplete } from '@shared/domain/customer';
+import { newCustomer, normalizeCustomerInput } from '@shared/domain/customer';
 import { newId } from '@shared/lib/id';
 import { guardWrites } from './writeGate';
 
@@ -59,40 +59,23 @@ export const useCustomerStore = create<CustomerStore>((set, get) =>
   customers: [],
 
   addCustomer: (input) => {
-    if (!isCustomerInputComplete(input)) return null; // ad/telefon/adres: biri boşsa reddedilir (§14)
-    const name = input.name.trim();
-
     const id = newId();
-    const customer: Customer = {
-      id,
-      name,
-      phone: input.phone.trim(),
-      address: input.address.trim(),
-      createdAt: new Date().toISOString(),
-      archivedAt: null,
-    };
+    // ad/telefon/adres: biri boşsa reddedilir (§14)
+    const customer = newCustomer({ id, createdAt: new Date().toISOString(), ...input });
+    if (customer === null) return null;
     set((state) => ({ customers: [...state.customers, customer] }));
     return id;
   },
 
   updateCustomer: (id, input) => {
-    if (!isCustomerInputComplete(input)) return false; // ad/telefon/adres: biri boşsa reddedilir (§14)
-    const name = input.name.trim();
+    const fields = normalizeCustomerInput(input); // ad/telefon/adres: biri boşsa reddedilir (§14)
+    if (fields === null) return false;
 
     const exists = get().customers.some((customer) => customer.id === id);
     if (!exists) return false;
 
     set((state) => ({
-      customers: state.customers.map((customer) =>
-        customer.id === id
-          ? {
-              ...customer,
-              name,
-              phone: input.phone.trim(),
-              address: input.address.trim(),
-            }
-          : customer
-      ),
+      customers: state.customers.map((customer) => (customer.id === id ? { ...customer, ...fields } : customer)),
     }));
     return true;
   },

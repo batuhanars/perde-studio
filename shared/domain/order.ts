@@ -158,6 +158,36 @@ export function measurementRouteDecision(
 }
 
 /**
+ * Yeni sipariş kurucusu (Web D2 §3): boş doğar (oda yok), `draft`, kilitsiz, ödemesiz. Tablet `createOrder` ve web
+ * paneli aynı kurucuyu kullanır. Saf: kimlik, numara ve tarih çağıran taraftan gelir.
+ */
+export function newOrder(input: { id: string; customerId: string; number: number; orderDate: string }): Order {
+  return {
+    id: input.id,
+    customerId: input.customerId,
+    number: input.number,
+    status: 'draft',
+    orderDate: input.orderDate,
+    deliveryDate: null,
+    modelNo: null,
+    note: null,
+    archivedAt: null,
+    discount: null,
+    discountPercent: null,
+    discountDivisor: null,
+    discountIncludesItems: true,
+    paymentTerms: null,
+    deposit: null,
+    depositMethod: null,
+    payments: [],
+    lockedAt: null,
+    contract: null,
+    items: [],
+    rooms: [],
+  };
+}
+
+/**
  * Sıradaki sipariş numarasını üretir — `Oda N` kuralının aynısı
  * (`measurementStore.ts`teki `nextRoomName`, FAZ0 §7b, contract §6: "sayıdan
  * değil, var olan en büyük numaradan türetilir"). Araya silinmiş bir

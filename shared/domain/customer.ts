@@ -48,6 +48,29 @@ export function isCustomerInputComplete(input: { name: string; phone: string; ad
   );
 }
 
+/** Müşteri formunun kırpılmış, tam değerleri. */
+export interface CustomerFields {
+  name: string;
+  phone: string;
+  address: string;
+}
+
+/**
+ * Müşteri girişini normalleştirir (Web D2 §3): üç alan kırpılır; biri boşsa `null` (müşteri oluşmaz / güncelleme
+ * uygulanmaz). Tablet store ve web paneli bu tek fonksiyonu kullanır.
+ */
+export function normalizeCustomerInput(input: { name: string; phone: string; address: string }): CustomerFields | null {
+  if (!isCustomerInputComplete(input)) return null;
+  return { name: input.name.trim(), phone: input.phone.trim(), address: input.address.trim() };
+}
+
+/** Yeni aktif müşteri kaydı kurar; giriş eksikse `null`. Saf: kimlik ve tarih çağırandan gelir. */
+export function newCustomer(input: { id: string; createdAt: string; name: string; phone: string; address: string }): Customer | null {
+  const fields = normalizeCustomerInput(input);
+  if (fields === null) return null;
+  return { id: input.id, ...fields, createdAt: input.createdAt, archivedAt: null };
+}
+
 /** Kayıt arşivli mi (Kalıcılık contract §5). Müşteri ve sipariş için ortak. */
 export function isArchived(record: { archivedAt: string | null }): boolean {
   return record.archivedAt !== null;
