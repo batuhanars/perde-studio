@@ -557,6 +557,63 @@
         "opening": "Açılıyor…",
         "keepSignatures": "İmzalar Kalsın, Aç",
         "deleteSignatures": "İmzaları Sil ve Aç"
+      },
+      "money": {
+        "edit": "Düzenle",
+        "lockedHint": "Tamamlanmış siparişte değiştirilemez; önce düzenlemeye açın.",
+        "heldHint": "Sipariş başka yerde düzenleniyor.",
+        "invalidAmount": "Geçerli bir tutar girin (örn. 1.250,50).",
+        "discount": {
+          "title": "İskonto",
+          "description": "İskonto böleni yazın (örn. 1,2). Boş bırakıp kaydederseniz iskonto kalkar.",
+          "field": "İskonto (bölen)",
+          "old": "Bu siparişte eski bir iskonto var; bölen yazarsanız yerine geçer.",
+          "invalidDivisor": "1'den büyük bir sayı girin.",
+          "preview": "= {discount} · {label} {amount}"
+        },
+        "deposit": {
+          "title": "Alınan Kapora",
+          "amount": "Tutar (TL)",
+          "method": "Ödeme Türü",
+          "clearHint": "Boş bırakıp kaydederseniz kapora silinir."
+        },
+        "payment": {
+          "add": "+ Ödeme Ekle",
+          "addTitle": "Ödeme Ekle",
+          "editTitle": "Ödeme",
+          "amount": "Tutar (TL)",
+          "date": "Tarih",
+          "method": "Ödeme Türü",
+          "remove": "Ödemeyi Sil",
+          "removeTitle": "Ödeme silinsin mi?",
+          "removeBody": "Ödeme satırı kalkar, Kalan buna göre artar.",
+          "invalidDate": "Geçerli bir tarih seçin."
+        },
+        "item": {
+          "add": "+ Kalem Ekle",
+          "addTitle": "Yeni Kalem",
+          "editTitle": "Kalemi Düzenle",
+          "name": "Ad",
+          "unit": "Birim",
+          "quantity": "Miktar",
+          "unitPrice": "Birim Fiyat (TL)",
+          "giftHint": "Birim fiyat 0 yazılırsa kalem hediye olur.",
+          "invalid": "Ad boş olamaz; miktar ve fiyat sayı olmalı.",
+          "remove": "Sil",
+          "removeTitle": "Kalem silinsin mi?",
+          "removeBody": "{name} siparişten kalkar."
+        },
+        "supply": {
+          "change": "Ürün durumunu değiştir",
+          "markAll": "Tümünü Sipariş Verildi Yap",
+          "markAllBody": "{count} ürün \"Sipariş verildi\" olacak.",
+          "apply": "Uygula"
+        },
+        "common": {
+          "cancel": "Vazgeç",
+          "save": "Kaydet",
+          "saving": "Kaydediliyor…"
+        }
       }
     },
     "document": {

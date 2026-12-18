@@ -36,6 +36,9 @@ const supplyCounts = computed(() => orderSupplyCounts(props.order))
 const warning = computed(() =>
   props.order.lockedAt === null ? orderWarningText(props.order) : null,
 )
+// Tek düzenleme/tutuş örneği (Web D3).
+const edit = useOrderEdit(() => props.order)
+
 const accessoriesSubtotal = computed(() => orderMoney(props.order).accessories)
 </script>
 
@@ -85,7 +88,7 @@ const accessoriesSubtotal = computed(() => orderMoney(props.order).accessories)
           :label="accessoriesLabel(order)"
         />
       </div>
-      <OrderMoneyCard :order="order" />
+      <OrderMoneyCard :order="order" :edit="edit" />
     </div>
   </div>
 </template>

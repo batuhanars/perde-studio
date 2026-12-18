@@ -1,0 +1,68 @@
+import { orderChangeRows } from '@shared/sync/orderRowsDiff'
+import type { Order } from '@shared/domain/order'
+
+/**
+ * Sipariş düzenleme tutuşu + yazma (Web D3): pencere açılırken tutuş alınır (`begin`), Kaydet yazar ve bırakır
+ * (`save`), Vazgeç bırakır (`cancel`); tek tıkluk işlemler (durum seçimi) üçünü art arda yapar (`quick`).
+ * Yazılacak satırlar `orderChangeRows`tan çıkar (iş mantığı shared'da: yeni sipariş `shared/domain/orderMoney`
+ * fonksiyonlarından gelir, panel yalnız onu verir). Tutuş başkasındaysa `lockedByOther` (düğmeler pasif).
+ */
+export function useOrderEdit(order: () => Order) {
+  const { holder, isMine, claim, release } = useOrderEditHold(() => order().id)
+  const write = useCompanyWrite()
+  const { writeErrorText } = useWriteError()
+
+  const lockedByOther = computed(() => holder.value !== null && !isMine.value)
+  const busy = computed(
+    () => claim.isPending.value || write.isPending.value || release.isPending.value,
+  )
+  const errorText = computed(() => {
+    const error = claim.error.value ?? write.error.value
+    return error ? writeErrorText(error) : null
+  })
+
+  async function begin(): Promise<boolean> {
+    write.reset()
+    claim.reset()
+    try {
+      await claim.mutateAsync()
+    } catch {
+      return false // hata `errorText`te (tutuş başkasında)
+    }
+    return true
+  }
+
+  async function dropHold(): Promise<void> {
+    await release.mutateAsync().catch(() => undefined)
+  }
+
+  /** Vazgeç / pencere kapandı: yazmadan bırak. */
+  async function cancel(): Promise<void> {
+    claim.reset()
+    write.reset()
+    await dropHold()
+  }
+
+  /** Kaydet: değişen satırları yaz, başarılıysa tutuşu bırak. Hata varsa `false` (tutuş durur, girilenler kalır). */
+  async function save(after: Order): Promise<boolean> {
+    if (busy.value) return false
+    const rows = orderChangeRows(order(), after)
+    try {
+      if (rows.length > 0) await write.mutateAsync(rows)
+    } catch {
+      return false
+    }
+    await dropHold()
+    return true
+  }
+
+  /** Pencere gerektirmeyen tek işlem: tutuş al, yaz, bırak. */
+  async function quick(after: Order): Promise<boolean> {
+    if (!(await begin())) return false
+    if (await save(after)) return true
+    await dropHold()
+    return false
+  }
+
+  return { lockedByOther, busy, errorText, holder, begin, save, cancel, quick }
+}
