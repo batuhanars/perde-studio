@@ -539,6 +539,24 @@
         "leftHeight": "Sol yükseklik",
         "rightHeight": "Sağ yükseklik",
         "sketchLabel": "Pencere çizimi"
+      },
+      "edit": {
+        "button": "Düzenle",
+        "save": "Kaydet",
+        "saving": "Kaydediliyor…",
+        "cancel": "Vazgeç",
+        "noteLocked": "Tamamlanmış siparişin notu değiştirilemez; önce düzenlemeye açın."
+      },
+      "unlock": {
+        "button": "Düzenlemek için aç",
+        "title": "Sipariş düzenlemeye açılsın mı?",
+        "body": "Kilit kalkar; ölçüler ve fiyatlar yeniden değiştirilebilir.",
+        "signedBody": "Bu siparişin imzalı sözleşmesi var. İmzalar kalırsa sözleşme imzalandığı haliyle durur, yaptığınız değişiklikler sözleşmeye yansımaz. Yeni içeriği imzalatmak için imzaları silin.",
+        "cancel": "Vazgeç",
+        "confirm": "Düzenlemeye Aç",
+        "opening": "Açılıyor…",
+        "keepSignatures": "İmzalar Kalsın, Aç",
+        "deleteSignatures": "İmzaları Sil ve Aç"
       }
     },
     "document": {
@@ -577,7 +595,9 @@
       "saving": "Kaydediliyor…",
       "cancel": "Vazgeç",
       "newButton": "Yeni Müşteri",
-      "editButton": "Düzenle"
+      "editButton": "Düzenle",
+      "newOrder": "Yeni Sipariş",
+      "creatingOrder": "Oluşturuluyor…"
     }
   }
 }

@@ -1,6 +1,7 @@
 import { useMutation, useQuery, useQueryClient } from '@tanstack/vue-query'
 import { elapsedText, holdLine, type EditHoldHolder } from '@shared/domain/editHold'
 import { api } from '@/lib/api'
+import { ApiError } from '@/lib/errors'
 import { getPanelClientId } from '@/lib/clientId'
 
 /** Durum yenileme: tablet ya da başka sekme tutuşu değiştirirse satır güncellensin. */
@@ -49,6 +50,20 @@ export function useOrderEditHold(orderId: MaybeRefOrGetter<string>) {
     onSuccess: (result) => queryClient.setQueryData(key.value, result.holder),
   })
 
+  /**
+   * Düzenleme için tutuşu alır (Web D2 §4d). Başkasındaysa `edit_held` hatası ("Ad düzenliyor") fırlar;
+   * tutuş sorgusu her durumda güncel sahibi gösterir.
+   */
+  const claim = useMutation({
+    mutationFn: async () => {
+      const result = await api.editHold.claim(toValue(orderId), false)
+      queryClient.setQueryData(key.value, result.holder)
+      if (!result.heldByMe) {
+        throw new ApiError('edit_held', `${result.holder?.fullName ?? ''} düzenliyor`)
+      }
+    },
+  })
+
   const release = useMutation({
     mutationFn: () => api.editHold.release(toValue(orderId)),
     onSettled: () => queryClient.invalidateQueries({ queryKey: key.value }),
@@ -90,5 +105,5 @@ export function useOrderEditHold(orderId: MaybeRefOrGetter<string>) {
   useEventListener(window, 'pagehide', releaseHeld)
   onBeforeUnmount(releaseHeld)
 
-  return { hold, holder, line, isMine, canTakeOver, takeover, release }
+  return { hold, holder, line, isMine, canTakeOver, takeover, claim, release }
 }

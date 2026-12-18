@@ -3,6 +3,8 @@ import { formatOrderDate, formatOrderNumber, lockedLabel } from '@shared/domain/
 import { formatDeliveryDate, summarySubtitle } from '@shared/domain/orderSummary'
 import { crumbOverride, crumbTrail } from '@/lib/breadcrumb'
 import OrderEditHold from './components/OrderEditHold.vue'
+import OrderHeaderEdit from './components/OrderHeaderEdit.vue'
+import OrderUnlock from './components/OrderUnlock.vue'
 import OrderDocumentButtons from './components/OrderDocumentButtons.vue'
 import OrderMeasureTab from './components/OrderMeasureTab.vue'
 import OrderSummaryTab from './components/OrderSummaryTab.vue'
@@ -118,12 +120,15 @@ onBeforeUnmount(() => {
 
         <OrderEditHold :order-id="order.id" />
 
-        <p
+        <div
           v-if="lockedLabel(order)"
-          class="border-alert-success-border bg-alert-success-bg text-alert-success rounded-lg border px-4 py-2 text-sm font-semibold"
+          class="border-alert-success-border bg-alert-success-bg text-alert-success flex flex-wrap items-center justify-between gap-3 rounded-lg border px-4 py-2 text-sm font-semibold"
         >
-          {{ lockedLabel(order) }}
-        </p>
+          <p>{{ lockedLabel(order) }}</p>
+          <OrderUnlock :order="order" />
+        </div>
+
+        <OrderHeaderEdit :key="order.id" :order="order" />
 
         <OrderDocumentButtons :order="order" :shop-name="state.settings.shopName" />
 

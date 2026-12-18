@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import { MapPin, Pencil, Phone } from 'lucide-vue-next'
+import { MapPin, Pencil, Phone, Plus } from 'lucide-vue-next'
 import {
   addressWebMapUrl,
   canCallCustomer,
@@ -34,6 +34,21 @@ const orders = computed(() =>
   ),
 )
 const formOpen = ref(false)
+const createOrder = useCreateOrder()
+const { writeErrorText } = useWriteError()
+const createError = computed(() =>
+  createOrder.error.value ? writeErrorText(createOrder.error.value) : null,
+)
+
+async function newOrder(): Promise<void> {
+  if (!customer.value || createOrder.isPending.value) return
+  try {
+    const id = await createOrder.mutateAsync(customer.value.id)
+    await router.push({ name: 'order', params: { id } })
+  } catch {
+    // hata düğmenin altında gösterilir
+  }
+}
 const lastOrderDate = computed(() => mostRecentOrderDate(orders.value))
 
 function openOrder(id: string): void {
@@ -129,11 +144,24 @@ onBeforeUnmount(() => {
             <h2 class="text-foreground text-sm font-bold">
               {{ $t('records.ordersTitle', { count: orders.length }) }}
             </h2>
+            <Button
+              v-if="!customer.archivedAt"
+              size="sm"
+              :disabled="createOrder.isPending.value"
+              @click="newOrder"
+            >
+              <Plus aria-hidden="true" />{{
+                createOrder.isPending.value
+                  ? $t('records.customerForm.creatingOrder')
+                  : $t('records.customerForm.newOrder')
+              }}
+            </Button>
             <p v-if="lastOrderDate" class="text-muted-foreground text-sm font-semibold">
               {{ $t('records.detail.lastOrder', { date: formatOrderDate(lastOrderDate) }) }}
             </p>
           </div>
 
+          <AlertMessage v-if="createError" variant="error">{{ createError }}</AlertMessage>
           <p v-if="orders.length === 0" class="text-muted-foreground text-sm">
             {{ $t('records.detail.noOrders') }}
           </p>

@@ -10,6 +10,7 @@
 
 import type { OrderContract } from './contract';
 import { isArchived } from './customer';
+import { normalizeOptionalText } from '../lib/text';
 import { roomMissing } from './missing';
 import { includedLayers } from './product';
 import { PRODUCT_TYPES } from './productTypes';
@@ -360,4 +361,32 @@ export function isOrderLocked(order: Pick<Order, 'lockedAt'> | undefined | null)
 /** Kilitli sipariş şeridi metni (contract §4): "Sipariş tamamlandı · GG.AA.YYYY". Açıksa `null`. */
 export function lockedLabel(order: Pick<Order, 'lockedAt'>): string | null {
   return order.lockedAt === null ? null : `Sipariş tamamlandı · ${formatOrderDate(order.lockedAt)}`;
+}
+
+/**
+ * Kilit açma (Sipariş Kilit L-d; tablet `unlockOrder` ve web paneli aynı fonksiyonu kullanır). Kilitli değilse aynı
+ * nesne döner. Varsayılan: kilit kalkar, sözleşme kaydı (görüntü + imzalar) silinir. `keepContract` ve sözleşme
+ * varsa: kilit kalkar, sözleşme olduğu gibi kalır ve `reopenedAt` o anı (`at`) alır.
+ */
+export function unlockedOrder(order: Order, options?: { keepContract?: boolean; at?: string }): Order {
+  if (order.lockedAt === null) return order;
+  if (options?.keepContract === true && order.contract !== null) {
+    const reopenedAt = options.at ?? new Date().toISOString();
+    return { ...order, lockedAt: null, contract: { ...order.contract, reopenedAt } };
+  }
+  return { ...order, lockedAt: null, contract: null };
+}
+
+const DELIVERY_DAY = /^\d{4}-\d{2}-\d{2}$/;
+
+/**
+ * Sipariş başlığı düzenlemesi (Web D2 §4d): teslim tarihi (`YYYY-MM-DD` ya da boş = `null`) ve not (kırpılır, boş =
+ * `null`). Tabletteki kurallar: teslim tarihi kilitliyken de yazılır, not kilitliyken yazılmaz (`setOrderNote` no-op).
+ * Bozuk tarih yok sayılır (değişmez).
+ */
+export function editedOrderHeader(order: Order, edit: { deliveryDate: string | null; note: string | null }): Order {
+  const deliveryDate = edit.deliveryDate === null || DELIVERY_DAY.test(edit.deliveryDate) ? edit.deliveryDate : order.deliveryDate;
+  const note = order.lockedAt === null ? normalizeOptionalText(edit.note ?? '') : order.note;
+  if (deliveryDate === order.deliveryDate && note === order.note) return order;
+  return { ...order, deliveryDate, note };
 }
