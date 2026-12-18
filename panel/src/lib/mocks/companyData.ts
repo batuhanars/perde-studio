@@ -3,6 +3,8 @@ import { TABLES_PARENT_FIRST, type TableName, type TableRowMap } from '@shared/p
 import { stateFromPull } from '@shared/sync/pulledState'
 import { buildContractSnapshot } from '@shared/domain/contract'
 import { createSignature } from '@shared/domain/signature'
+import type { PushEnvelope } from '@shared/sync/pushPayload'
+import { mockOtherHolder } from './editHold'
 import { delay } from './delay'
 
 /**
@@ -667,7 +669,77 @@ function withSignedContract(seed: Seed): Seed {
   }
 }
 
+/**
+ * Mock bulut: ilk çekmede tohumdan kurulur, sonra `mockCompanyDataPush` satırları (kimliğe göre) yerine koyar.
+ * Sunucu gibi silinmiş satırları da döndürür (`deleted: true`); `stateFromPull` onları atar.
+ */
+let cloud: PulledPayload | null = null
+/** Sunucudaki `order_number_counters` karşılığı: bir sonraki numara (tohumdaki en büyük + 1'den başlar). */
+let nextNumber: number | null = null
+
+function currentCloud(): PulledPayload {
+  cloud ??= toPayload(withSignedContract(buildSeed()))
+  return cloud
+}
+
+function highestOrderNumber(payload: PulledPayload): number {
+  return (payload.tables.orders ?? []).reduce(
+    (max, row) => Math.max(max, Number(row.number) || 0),
+    0,
+  )
+}
+
 export async function mockCompanyDataPull(): Promise<PulledPayload> {
   await delay()
-  return toPayload(withSignedContract(buildSeed()))
+  return structuredClone(currentCloud())
+}
+
+/** `sync_push`un bellek içi karşılığı: kapıyı (client_id) ve düzenleme tutuşunu denetler, satırları birleştirir. */
+export async function mockCompanyDataPush(payload: PushEnvelope): Promise<PushResponseLike> {
+  await delay()
+  if (typeof payload.client_id !== 'string' || payload.client_id === '') {
+    throw Object.assign(new Error('update_required'), { code: 'SY426' })
+  }
+  const current = currentCloud()
+  const rejected: PushResponseLike['rejected'] = []
+  const accepted: PushResponseLike['accepted'] = []
+  for (const [table, rows] of Object.entries(payload.tables) as [CloudTable, CloudRow[]][]) {
+    for (const row of rows) {
+      const orderId = String(table === 'orders' ? row.id : (row.order_id ?? ''))
+      const holder = orderId === '' ? null : mockOtherHolder(orderId, payload.client_id)
+      if (holder !== null) {
+        rejected.push({
+          table,
+          id: String(row.id),
+          reason: 'edit_held',
+          detail: `${holder} düzenliyor`,
+        })
+        continue
+      }
+      const list = (current.tables[table] ??= [])
+      const index = list.findIndex((existing) => existing.id === row.id)
+      if (index === -1) list.push(structuredClone(row))
+      else
+        list[index] = {
+          ...structuredClone(row),
+          ...(table === 'orders' ? { number: list[index].number } : {}),
+        }
+      accepted.push({ table, id: String(row.id) })
+    }
+  }
+  return { accepted, rejected }
+}
+
+/** `reserve_order_numbers(1)` karşılığı: sayaç ilerler, numara geri verilmez. */
+export async function mockReserveOrderNumber(): Promise<number> {
+  await delay(150)
+  nextNumber ??= highestOrderNumber(currentCloud()) + 1
+  const reserved = nextNumber
+  nextNumber += 1
+  return reserved
+}
+
+export interface PushResponseLike {
+  accepted: { table: string; id: string }[]
+  rejected: { table: string; id: string; reason: string; detail: string }[]
 }

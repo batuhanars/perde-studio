@@ -2673,6 +2673,6 @@ Contract: `contracts/WEB_D2_FORMLAR_CONTRACT.md`
 
 - [x] D2a sunucu: `client_id` kapısı + numara çakışması migration + pgTAP, commit
 - [x] D2b ortak kod (`newOrder`, müşteri kuralları, push yükü) + tablet testleri (numara dahil), commit
-- [ ] D2c panel veri katmanı + müşteri ekle/düzenle, commit
+- [x] D2c panel veri katmanı + müşteri ekle/düzenle, commit
 - [ ] D2d panel sipariş aç + başlık (teslim, not) + Düzenlemek için aç, mock'ta uçtan uca, commit
 - [ ] PM: §7 doğrulaması (tablet 1.0.20 kontrolü, uzak migration, canlı uçtan uca, numara çakışması), push

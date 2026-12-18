@@ -163,6 +163,7 @@ declare global {
   const useCloned: typeof import('@vueuse/core').useCloned
   const useColorMode: typeof import('@vueuse/core').useColorMode
   const useCompanyData: typeof import('./composables/useCompanyData').useCompanyData
+  const useCompanyWrite: typeof import('./composables/useCompanyWrite').useCompanyWrite
   const useCompleteDeletion: typeof import('./composables/useAdminDeletions').useCompleteDeletion
   const useConfirm: typeof import('./composables/useConfirm').useConfirm
   const useConfirmDialog: typeof import('@vueuse/core').useConfirmDialog
@@ -317,6 +318,7 @@ declare global {
   const useWindowFocus: typeof import('@vueuse/core').useWindowFocus
   const useWindowScroll: typeof import('@vueuse/core').useWindowScroll
   const useWindowSize: typeof import('@vueuse/core').useWindowSize
+  const useWriteError: typeof import('./composables/useWriteError').useWriteError
   const watch: typeof import('vue').watch
   const watchArray: typeof import('@vueuse/core').watchArray
   const watchAtMost: typeof import('@vueuse/core').watchAtMost
@@ -510,6 +512,7 @@ declare module 'vue' {
     readonly useCloned: UnwrapRef<typeof import('@vueuse/core')['useCloned']>
     readonly useColorMode: UnwrapRef<typeof import('@vueuse/core')['useColorMode']>
     readonly useCompanyData: UnwrapRef<typeof import('./composables/useCompanyData')['useCompanyData']>
+    readonly useCompanyWrite: UnwrapRef<typeof import('./composables/useCompanyWrite')['useCompanyWrite']>
     readonly useCompleteDeletion: UnwrapRef<typeof import('./composables/useAdminDeletions')['useCompleteDeletion']>
     readonly useConfirm: UnwrapRef<typeof import('./composables/useConfirm')['useConfirm']>
     readonly useConfirmDialog: UnwrapRef<typeof import('@vueuse/core')['useConfirmDialog']>
@@ -662,6 +665,7 @@ declare module 'vue' {
     readonly useWindowFocus: UnwrapRef<typeof import('@vueuse/core')['useWindowFocus']>
     readonly useWindowScroll: UnwrapRef<typeof import('@vueuse/core')['useWindowScroll']>
     readonly useWindowSize: UnwrapRef<typeof import('@vueuse/core')['useWindowSize']>
+    readonly useWriteError: UnwrapRef<typeof import('./composables/useWriteError')['useWriteError']>
     readonly watch: UnwrapRef<typeof import('vue')['watch']>
     readonly watchArray: UnwrapRef<typeof import('@vueuse/core')['watchArray']>
     readonly watchAtMost: UnwrapRef<typeof import('@vueuse/core')['watchAtMost']>

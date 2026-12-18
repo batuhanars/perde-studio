@@ -555,6 +555,29 @@
       "update_required": "Panelin yeni sürümü yayında. Sayfayı yenileyin.",
       "network": "İnternet bağlantısı yok. Bağlantınızı kontrol edip tekrar deneyin.",
       "unknown": "Kayıtlar yüklenemedi. Tekrar deneyin."
+    },
+    "writeErrors": {
+      "edit_held": "Bu siparişi {name} düzenliyor. Kendi düzenlemesini bitirince tekrar deneyin.",
+      "edit_held_unknown": "Bu siparişi başka biri düzenliyor. Düzenlemesini bitirince tekrar deneyin.",
+      "permission": "Bu değişiklik için yetkiniz yok.",
+      "forbidden": "Kaydedilemedi. Abonelik durumunuzu kontrol edin.",
+      "update_required": "Panelin yeni sürümü yayında. Sayfayı yenileyin.",
+      "network": "İnternet bağlantısı yok. Bağlantınızı kontrol edip tekrar deneyin.",
+      "write_rejected": "Kaydedilemedi. Sayfayı yenileyip tekrar deneyin.",
+      "unknown": "Kaydedilemedi. Tekrar deneyin."
+    },
+    "customerForm": {
+      "newTitle": "Yeni Müşteri",
+      "editTitle": "Müşteri Bilgileri",
+      "description": "Ad, telefon ve adres zorunludur.",
+      "name": "Ad Soyad",
+      "phone": "Telefon",
+      "address": "Adres",
+      "save": "Kaydet",
+      "saving": "Kaydediliyor…",
+      "cancel": "Vazgeç",
+      "newButton": "Yeni Müşteri",
+      "editButton": "Düzenle"
     }
   }
 }

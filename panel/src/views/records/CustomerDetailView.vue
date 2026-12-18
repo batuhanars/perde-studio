@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import { MapPin, Phone } from 'lucide-vue-next'
+import { MapPin, Pencil, Phone } from 'lucide-vue-next'
 import {
   addressWebMapUrl,
   canCallCustomer,
@@ -15,6 +15,7 @@ import {
   orderSummary,
 } from '@shared/domain/order'
 import { crumbOverride } from '@/lib/breadcrumb'
+import CustomerFormSheet from './components/CustomerFormSheet.vue'
 import OrderStatusBadge from './components/OrderStatusBadge.vue'
 
 const route = useRoute()
@@ -32,6 +33,7 @@ const orders = computed(() =>
     (companyData.data.value?.orders ?? []).filter((o) => o.customerId === customerId.value),
   ),
 )
+const formOpen = ref(false)
 const lastOrderDate = computed(() => mostRecentOrderDate(orders.value))
 
 function openOrder(id: string): void {
@@ -72,6 +74,12 @@ onBeforeUnmount(() => {
           </Badge>
         </div>
 
+        <CustomerFormSheet
+          v-if="!customer.archivedAt"
+          v-model:open="formOpen"
+          :customer="customer"
+        />
+
         <Card>
           <div class="flex flex-wrap items-start gap-x-6 gap-y-4 px-6">
             <span
@@ -95,6 +103,9 @@ onBeforeUnmount(() => {
               </div>
             </dl>
             <div class="flex flex-wrap gap-2">
+              <Button v-if="!customer.archivedAt" variant="outline" @click="formOpen = true">
+                <Pencil aria-hidden="true" />{{ $t('records.customerForm.editButton') }}
+              </Button>
               <Button v-if="canCallCustomer(customer.phone)" as-child variant="outline">
                 <a :href="phoneCallUrl(customer.phone!)">
                   <Phone aria-hidden="true" />{{ $t('records.detail.call') }}

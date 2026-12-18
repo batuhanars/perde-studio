@@ -24,7 +24,11 @@ import { ApiError, classifyError, isClientError, toApiError } from '@/lib/errors
 import * as mock from '@/lib/mocks/handlers'
 import * as mockAdmin from '@/lib/mocks/admin'
 import * as mockBilling from '@/lib/mocks/billing'
-import { mockCompanyDataPull } from '@/lib/mocks/companyData'
+import {
+  mockCompanyDataPull,
+  mockCompanyDataPush,
+  mockReserveOrderNumber,
+} from '@/lib/mocks/companyData'
 import { mockEditHoldClaim, mockEditHoldRelease, mockEditHoldStatus } from '@/lib/mocks/editHold'
 import { getPanelClientId } from '@/lib/clientId'
 import {
@@ -34,9 +38,11 @@ import {
   type EditHoldHolder,
 } from '@shared/domain/editHold'
 import type { PulledPayload } from '@shared/sync/mapping'
+import { withPushEnvelope, type PushPayload } from '@shared/sync/pushPayload'
 import { CLOUD_SCHEMA_VERSION } from '@shared/sync/schemaVersion'
 import {
   parseAdminCompany,
+  pushRejectionError,
   parseAdminDeletion,
   parseDeletedCompany,
   parseDeletion,
@@ -421,6 +427,41 @@ const realCompanyData = {
       throw toApiError(error)
     }
   },
+  /**
+   * Yazma (Web D2): tabletin `sync_push`u. Sunucu satırı reddederse (`rejected`) ilk ret hata olarak fırlar;
+   * kabul edilen kısmî satır yoktur (panel her seferinde tek bir değişiklik gönderir).
+   */
+  async push(payload: PushPayload): Promise<void> {
+    try {
+      const { data, error } = await getSupabase().rpc('sync_push', {
+        p_payload: withPushEnvelope(payload, {
+          clientSchema: CLOUD_SCHEMA_VERSION,
+          clientId: getPanelClientId(),
+        }),
+      })
+      if (error) throw error
+      const rejection = pushRejectionError(data)
+      if (rejection) throw rejection
+    } catch (error) {
+      throw toApiError(error)
+    }
+  },
+}
+
+const realOrders = {
+  /** Sunucu sayacından tek sipariş numarası ayırır (numara geri verilmez). */
+  async reserveNumber(): Promise<number> {
+    try {
+      const { data, error } = await getSupabase().rpc('reserve_order_numbers', { p_count: 1 })
+      if (error) throw error
+      const first = (Array.isArray(data) ? data[0] : data) as { first_number?: unknown } | undefined
+      const number = Number(first?.first_number)
+      if (!Number.isInteger(number) || number < 1) throw new ApiError('write_rejected')
+      return number
+    } catch (error) {
+      throw toApiError(error)
+    }
+  },
 }
 
 /** Düzenleme tutuşu (Web D1): `order_edit_*` RPC'leri. İstemci türü hep `web`, kimlik sekme başına. */
@@ -606,6 +647,22 @@ const realAdmin = {
 
 // ── Public API: mock ya da gerçek imzaya transparan ─────────────────────────
 
+/** Mock push: gerçek yolla aynı zarf ve ret → hata dönüşümü. */
+async function mockPush(payload: PushPayload): Promise<void> {
+  try {
+    const response = await mockCompanyDataPush(
+      withPushEnvelope(payload, {
+        clientSchema: CLOUD_SCHEMA_VERSION,
+        clientId: getPanelClientId(),
+      }),
+    )
+    const rejection = pushRejectionError(response)
+    if (rejection) throw rejection
+  } catch (error) {
+    throw toApiError(error)
+  }
+}
+
 export const api = {
   auth: USE_MOCKS
     ? {
@@ -640,7 +697,9 @@ export const api = {
         cancelPayment: mockBilling.mockCancelPayment,
       }
     : realBilling,
-  companyData: USE_MOCKS ? { pull: mockCompanyDataPull } : realCompanyData,
+  companyData: USE_MOCKS ? { pull: mockCompanyDataPull, push: mockPush } : realCompanyData,
+
+  orders: USE_MOCKS ? { reserveNumber: mockReserveOrderNumber } : realOrders,
 
   editHold: USE_MOCKS
     ? { status: mockEditHoldStatus, claim: mockEditHoldClaim, release: mockEditHoldRelease }

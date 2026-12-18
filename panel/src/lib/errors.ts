@@ -20,6 +20,9 @@ export type ApiErrorKind =
   | 'invalid_iban'
   | 'invalid_input'
   | 'update_required'
+  | 'edit_held'
+  | 'permission'
+  | 'write_rejected'
   | 'unknown'
 
 export class ApiError extends Error {

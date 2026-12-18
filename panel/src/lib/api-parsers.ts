@@ -13,6 +13,7 @@ import type {
   PlanInfo,
   UsagePlanCode,
 } from '@/types/api'
+import { ApiError } from '@/lib/errors'
 
 /** RPC satırlarını panel tiplerine çevirir (`api.ts` dışına Supabase satır biçimi sızmaz). */
 
@@ -199,5 +200,31 @@ export function parseDeletedCompany(r: Row): AdminDeletedCompany {
     name: str(r.name),
     paymentReference: str(r.payment_reference),
     deletedAt: str(r.deleted_at),
+  }
+}
+
+interface PushRejection {
+  reason?: unknown
+  detail?: unknown
+}
+
+/**
+ * `sync_push` yanıtındaki ilk ret → panelin hata türü (yoksa `null`). `edit_held` iletisi sunucunun
+ * "Ad düzenliyor" metnidir; görünen metni `useWriteError` kurar.
+ */
+export function pushRejectionError(data: unknown): ApiError | null {
+  const rejected = (data as { rejected?: unknown } | null)?.rejected
+  if (!Array.isArray(rejected) || rejected.length === 0) return null
+  const first = rejected[0] as PushRejection
+  const detail = typeof first.detail === 'string' ? first.detail : undefined
+  switch (first.reason) {
+    case 'edit_held':
+      return new ApiError('edit_held', detail)
+    case 'permission':
+    case 'not_visible':
+    case 'not_assignee':
+      return new ApiError('permission', detail)
+    default:
+      return new ApiError('write_rejected', detail)
   }
 }

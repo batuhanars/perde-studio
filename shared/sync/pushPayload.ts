@@ -1,4 +1,5 @@
-import type { CloudEntry, CloudRow, CloudTable } from './mapping';
+import type { TableName, TableRowEntry } from '../persistence/rows';
+import { toCloud, type CloudEntry, type CloudRow, type CloudTable, type LocalRow } from './mapping';
 
 /**
  * `sync_push` yükü (Web D2 §3): bulut satırı girdilerinden (`toCloud` çıktısı) yük kurar ve istemci zarfını (şema
@@ -26,4 +27,23 @@ export function buildPushPayload(entries: readonly CloudEntry[]): PushPayload {
 
 export function withPushEnvelope(payload: PushPayload, envelope: { clientSchema: number; clientId: string }): PushEnvelope {
   return { ...payload, client_schema: envelope.clientSchema, client_id: envelope.clientId };
+}
+
+/** Yerel satır girdisi + silinmişlik (tombstone için `deleted: 1`). */
+export type LocalRowEntry = TableRowEntry & { deleted?: 0 | 1 };
+
+export type RowsPayloadResult = { ok: true; payload: PushPayload } | { ok: false; detail: string };
+
+/**
+ * Yerel satır girdilerinden (`flattenOrder`, `customerToRow` vb.) push yükü kurar: her satır `toCloud` ile bulut
+ * satırına çevrilir. Çözülemeyen satır (bozuk JSON) tüm yükü `ok: false` yapar; kısmi yük gönderilmez.
+ */
+export function buildPushPayloadFromRows(rows: readonly LocalRowEntry[]): RowsPayloadResult {
+  const entries: CloudEntry[] = [];
+  for (const entry of rows) {
+    const result = toCloud(entry.table as TableName, { ...entry.row, deleted: entry.deleted } as unknown as LocalRow);
+    if (!result.ok) return { ok: false, detail: result.detail };
+    entries.push(...result.entries);
+  }
+  return { ok: true, payload: buildPushPayload(entries) };
 }

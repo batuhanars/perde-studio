@@ -99,3 +99,9 @@ export async function mockEditHoldRelease(orderId: string): Promise<void> {
   await delay(150)
   if (liveHold(orderId)?.clientId === getPanelClientId()) holds.delete(orderId)
 }
+
+/** Siparişi başka bir istemci tutuyorsa onun adı (yazma kapısı için), yoksa `null`. */
+export function mockOtherHolder(orderId: string, clientId: string): string | null {
+  const hold = liveHold(orderId)
+  return hold !== null && hold.clientId !== clientId ? hold.fullName : null
+}

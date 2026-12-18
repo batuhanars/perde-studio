@@ -1,4 +1,5 @@
 <script setup lang="ts">
+import { Plus } from 'lucide-vue-next'
 import type { DateRange } from '@shared/domain/archiveSearch'
 import {
   activeCustomers,
@@ -6,13 +7,16 @@ import {
   type CustomerFilter,
 } from '@shared/domain/customer'
 import { activeOrders } from '@shared/domain/order'
+import CustomerFormSheet from './components/CustomerFormSheet.vue'
 import RecordsSearchBar from './components/RecordsSearchBar.vue'
 import SearchResults from './components/SearchResults.vue'
 
 const companyData = useCompanyData()
+const router = useRouter()
 const { messageFor } = useErrorMessage()
 const { t } = useI18n()
 
+const formOpen = ref(false)
 const query = ref('')
 const filter = ref<CustomerFilter>('all')
 const range = ref<DateRange | null>(null)
@@ -34,13 +38,23 @@ const noFilters = computed(() => query.value.trim() === '' && range.value === nu
 const resultEmptyMessage = computed(() =>
   emptyMessage.value !== null && noFilters.value ? emptyMessage.value : t('records.noMatch'),
 )
+
+function openCustomer(id: string): void {
+  void router.push({ name: 'customer', params: { id } })
+}
 </script>
 
 <template>
   <div class="space-y-6">
-    <h1 class="text-foreground text-2xl font-bold tracking-tight">
-      {{ $t('records.customers.title') }}
-    </h1>
+    <div class="flex flex-wrap items-center justify-between gap-3">
+      <h1 class="text-foreground text-2xl font-bold tracking-tight">
+        {{ $t('records.customers.title') }}
+      </h1>
+      <Button @click="formOpen = true">
+        <Plus aria-hidden="true" />{{ $t('records.customerForm.newButton') }}
+      </Button>
+    </div>
+    <CustomerFormSheet v-model:open="formOpen" @saved="openCustomer" />
 
     <QueryState
       :pending="companyData.isPending.value"
