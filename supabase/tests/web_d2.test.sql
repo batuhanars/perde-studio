@@ -3,7 +3,7 @@ begin;
 
 create extension if not exists pgtap with schema extensions;
 
-select plan(21);
+select plan(27);
 
 insert into auth.users (id, email, aud, role) values
   ('aaaaaaaa-0000-0000-0000-000000000001', 'owner.a@ornek.com', 'authenticated', 'authenticated'),
@@ -98,6 +98,33 @@ insert into res select 'p5', public.sync_push('{"client_schema":27,"client_id":"
 reset role;
 select is((select count(distinct number)::int from public.orders where id in ('e0000000-0000-0000-0000-0000000000b1', 'e0000000-0000-0000-0000-0000000000b2')), 2, '5a: iki yeni sipariş farklı numara aldı');
 select is((select array_agg(number order by number) from public.orders where id in ('e0000000-0000-0000-0000-0000000000b1', 'e0000000-0000-0000-0000-0000000000b2')), array[9, 10], '5b: biri 9, çakışan sayaçtan sıradaki (sayaç 10)');
+
+-- 7. D2e: var olan satırda kısmi yük (yalnız id + değişen sütun): değişmeyen sütunlar aynen kalır
+update public.orders set delivery_date = '2026-12-20', locked_at = '2026-12-02T10:00:00Z'
+ where id = 'e0000000-0000-0000-0000-000000000001';
+update public.customers set phone = '0555 000 00 01', address = 'Eski adres'
+ where id = 'c0000000-0000-0000-0000-000000000001';
+set local role authenticated;
+select set_config('request.jwt.claims', '{"sub":"aaaaaaaa-0000-0000-0000-000000000001","role":"authenticated"}', true);
+insert into res select 'p7a', public.sync_push('{"client_schema":27,"client_id":"11111111-1111-1111-1111-111111111111","tables":{"orders":[{"id":"e0000000-0000-0000-0000-000000000001","note":"kismi"}]}}');
+insert into res select 'p7b', public.sync_push('{"client_schema":27,"client_id":"11111111-1111-1111-1111-111111111111","tables":{"customers":[{"id":"c0000000-0000-0000-0000-000000000001","address":"Yeni adres"}]}}');
+reset role;
+select is((select v -> 'rejected' from res where k = 'p7a'), '[]'::jsonb, '7a: kısmi sipariş satırı kabul edildi');
+select is((select o.note || '|' || o.delivery_date::text || '|' || (o.locked_at is not null)::text || '|' || o.number::text from public.orders o where o.id = 'e0000000-0000-0000-0000-000000000001'),
+  'kismi|2026-12-20|true|1', '7b: not değişti; teslim tarihi, kilit ve numara aynen kaldı');
+select is((select v -> 'rejected' from res where k = 'p7b'), '[]'::jsonb, '7c: kısmi müşteri satırı kabul edildi');
+select is((select c.name || '|' || c.phone || '|' || c.address from public.customers c where c.id = 'c0000000-0000-0000-0000-000000000001'),
+  'A Müşteri|0555 000 00 01|Yeni adres', '7d: adres değişti; ad ve telefon aynen kaldı');
+
+-- 8. D2e: kısmi satır başka istemcinin tuttuğu siparişte edit_held ile reddedilir, satır değişmez
+insert into public.order_edit_holds (order_id, company_id, member_id, client_kind, client_id)
+values ('e0000000-0000-0000-0000-000000000002', 'a0a0a0a0-0000-0000-0000-00000000000a', 'aaaaaaaa-0000-0000-0000-000000000001', 'tablet', '22222222-2222-2222-2222-222222222222');
+set local role authenticated;
+select set_config('request.jwt.claims', '{"sub":"aaaaaaaa-0000-0000-0000-000000000001","role":"authenticated"}', true);
+insert into res select 'p8', public.sync_push('{"client_schema":27,"client_id":"11111111-1111-1111-1111-111111111111","tables":{"orders":[{"id":"e0000000-0000-0000-0000-000000000002","note":"yazilmamali"}]}}');
+reset role;
+select is((select v -> 'rejected' -> 0 ->> 'reason' from res where k = 'p8'), 'edit_held', '8a: kısmi satır tutuş başkasındayken edit_held');
+select is((select note from public.orders where id = 'e0000000-0000-0000-0000-000000000002'), null, '8b: satır değişmedi');
 
 select * from finish();
 rollback;

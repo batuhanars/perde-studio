@@ -43,6 +43,7 @@ declare
   v_r2 jsonb;
   v_ins text;
   v_set text;
+  v_upd text;
   v_name text;
   v_client uuid;
   v_holder text;
@@ -274,11 +275,27 @@ begin
         from unnest(v_cols) as c
         where v_r2 ? c;
 
-        execute format(
-          'insert into public.%1$I as tgt (%2$s) select %2$s from jsonb_populate_record(null::public.%1$I, $1) where true '
-          'on conflict (id) do update set %3$s returning tgt.row_version',
-          v_table, v_ins, coalesce(v_set, 'id = excluded.id'))
-        into v_rv using v_r2;
+        if v_ex_company is not null then
+          -- D2e: bulutta o id'li satır VAR: yalnız yükte gelen sütunlar güncellenir (kısmi satır olur; insert
+          -- yolundaki NOT NULL denetimi eksik sütunda satırı düşürürdü). Değişmeyenler: kimlik, firma, sipariş
+          -- bağı, oluşturan, sorumlu. Damgalar (row_version, sync_txid, updated_*) UPDATE tetikleyicisinden gelir.
+          select string_agg(format('%I', c), ', ' order by c)
+            into v_upd
+          from unnest(v_cols) as c
+          where v_r2 ? c and c not in ('id', 'company_id', 'order_id', 'created_by', 'assignee_id');
+          execute format(
+            'update public.%1$I as tgt set %2$s where tgt.id = $2 returning tgt.row_version',
+            v_table,
+            case when v_upd is null then 'deleted = tgt.deleted'
+                 else format('(%1$s) = (select %1$s from jsonb_populate_record(null::public.%2$I, $1))', v_upd, v_table) end)
+          into v_rv using v_r2, v_id;
+        else
+          execute format(
+            'insert into public.%1$I as tgt (%2$s) select %2$s from jsonb_populate_record(null::public.%1$I, $1) where true '
+            'on conflict (id) do update set %3$s returning tgt.row_version',
+            v_table, v_ins, coalesce(v_set, 'id = excluded.id'))
+          into v_rv using v_r2;
+        end if;
 
         -- D1 §1c: tamamlanan ya da silinen siparişin tutuşu düşer.
         if v_table = 'orders'
