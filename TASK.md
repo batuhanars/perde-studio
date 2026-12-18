@@ -2659,9 +2659,10 @@ Contract: `contracts/WEB_D1_DUZENLEME_TUTUSU_CONTRACT.md`
 - [x] D1c panel: tutuş görünümü, Devral, Bırak, tazeleme, commit
 - [x] PM: §7 doğrulaması (diff, uzak migration + RLS, emülatör + panel uçtan uca 6 adım), push, AAB — **2026-12-17:** diff denetimi (sync_push değişikliği yalnız client_id + edit_held + kilit/silmede tutuş silme), tsc temiz, jest 2671/2671, panel build+lint temiz, pgTAP 768/768 (dev); migration `20261217000000` uzakta, RLS açık + 1 politika, authenticated insert/delete yok, anon select yok, RPC'ler security definer + boş search_path ✓. Release APK Perde_Tablet + yerel panel gerçek Supabase, sahibinin hesabı, S1 Test #1: (1) tablette Düzenlemek için aç → panelde "Sahada: … · Tablet" ✓ (2) panel Devral → tablet öne gelince "Düzenleniyor: … · Panel" şeridi + salt okunur ✓ (3) uçak modunda Cam 120→121, panel devraldıktan sonra bağlan → bulut 180'de kaldı, tablette "1 gönderilemedi" + "Bu siparişi … düzenliyor; değişiklikleriniz gönderilmedi.", Tamam sonrası tablet 120'ye döndü ✓ (4) panel Bırak → tablette Yenile düzenlemeyi açtı ✓ (6) force-stop → aç: şerit yok, düzenlenebilir, bulutta tutuş tablet / expires_at null ✓ (5) Siparişi Kilitle → bulutta tutuş 0 satır, panel tutuş satırı yok, "Sipariş tamamlandı · 17.12.2026" ✓. AAB 1.0.20 / kod 21.
 
-# Faz 2 Aşama 2 — Web çizim zemini + Kayıtlar genişliği — 2026-12-18
+# Faz 2 Aşama 2 — Web çizim zemini + panel sayfa genişliği — 2026-12-18
 
 Contract: `contracts/WEB_CIZIM_ZEMINI_CONTRACT.md`
 
-- [ ] Çizim kapsayıcısı beyaz kâğıt zemini (dark temada da), çizim genişliği, Kayıtlar sayfaları `max-w-7xl`, §3 doğrulaması, commit
-- [ ] PM: §4 doğrulaması (canlı veri, iki tema, 500 px), push
+- [ ] Çizim kapsayıcısı beyaz kâğıt zemini (dark temada da), çizim genişliği, commit
+- [ ] Sayfa genişliği tek kaynaktan `max-w-7xl`, bütün modüller + ana sayfa, formlar okunur genişlikte, §3 doğrulaması, commit
+- [ ] PM: §4 doğrulaması (canlı veri, iki tema, bütün sayfalar 1440/500 px), push
