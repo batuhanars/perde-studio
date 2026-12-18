@@ -1,7 +1,7 @@
 # Web: Çizim zemini + panel sayfa genişliği — Contract
 
 **Tarih:** 2026-12-18 · **PM:** Opus · **Dev:** Sonnet
-**Durum:** DEVREDİLDİ (2026-12-18, sahibi: "çözüm önerini onayladım", "içeriği biraz genişletelim"; 12-18 netleşti: **bütün modüllerin** içeriği, ana sayfa dahil, ana sayfaya ileride istatistikler gelecek).
+**Durum:** BİTTİ (2026-12-18, PM doğrulaması + sahibi onayı). DEVREDİLDİ (2026-12-18, sahibi: "çözüm önerini onayladım", "içeriği biraz genişletelim"; 12-18 netleşti: **bütün modüllerin** içeriği, ana sayfa dahil, ana sayfaya ileride istatistikler gelecek).
 **Önceki:** `archive/WEB_S3_SIPARIS_DETAYI_CONTRACT.md` (çizim = PDF'in `windowSketchSvg`'si, panelde yeni çizim kodu yok).
 
 Dev push etmez. Contract dışı bir şey gerekirse durur, PM'e döner. Yalnız `panel/` değişir; `shared/`, `mobile/`, `supabase/` dokunulmaz.

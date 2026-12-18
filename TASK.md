@@ -2661,8 +2661,8 @@ Contract: `contracts/WEB_D1_DUZENLEME_TUTUSU_CONTRACT.md`
 
 # Faz 2 Aşama 2 — Web çizim zemini + panel sayfa genişliği — 2026-12-18
 
-Contract: `contracts/WEB_CIZIM_ZEMINI_CONTRACT.md`
+Contract: `contracts/archive/WEB_CIZIM_ZEMINI_CONTRACT.md`
 
 - [x] Çizim kapsayıcısı beyaz kâğıt zemini (dark temada da), çizim genişliği, commit
 - [x] Sayfa genişliği tek kaynaktan `max-w-7xl`, bütün modüller + ana sayfa, formlar okunur genişlikte, §3 doğrulaması, commit
-- [ ] PM: §4 doğrulaması (canlı veri, iki tema, bütün sayfalar 1440/500 px), push
+- [x] PM: §4 doğrulaması (canlı veri, iki tema, bütün sayfalar 1440/500 px), push — **2026-12-18:** diff denetimi (genişlik tek yerde `DashboardLayout.vue`, 14 sayfanın sınırı kalktı, formlar Hesabım 3xl / paket ödeme 2xl / yönetici ayarları sekmeleri 4xl; `shared/`/`mobile/`/`supabase/` boş), panel build + lint temiz. Yerel panel gerçek Supabase, sahibinin hesabı: 1440 px'te ana sayfa, Müşteriler, Arşiv, Paketler, Ödemeler içerik 1152 px, eşit (kenar çubuğu + boşlukla 7xl sınırına varılmıyor, zıplama yok), Hesabım 768 px; 500 px'te hepsinde scrollWidth = 500 ✓. Yönetici sayfaları bu hesapta ana sayfaya yönlendi, ölçülmedi. Çizim zemini ve sipariş sayfası iki temada sahibi tarafından kontrol edildi, onaylandı.
