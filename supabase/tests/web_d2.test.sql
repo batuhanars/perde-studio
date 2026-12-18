@@ -3,7 +3,7 @@ begin;
 
 create extension if not exists pgtap with schema extensions;
 
-select plan(27);
+select plan(29);
 
 insert into auth.users (id, email, aud, role) values
   ('aaaaaaaa-0000-0000-0000-000000000001', 'owner.a@ornek.com', 'authenticated', 'authenticated'),
@@ -125,6 +125,14 @@ insert into res select 'p8', public.sync_push('{"client_schema":27,"client_id":"
 reset role;
 select is((select v -> 'rejected' -> 0 ->> 'reason' from res where k = 'p8'), 'edit_held', '8a: kısmi satır tutuş başkasındayken edit_held');
 select is((select note from public.orders where id = 'e0000000-0000-0000-0000-000000000002'), null, '8b: satır değişmedi');
+
+-- 9. D2e: başka firmanın müşteri id'siyle kısmi satır reddedilir, satır değişmez
+set local role authenticated;
+select set_config('request.jwt.claims', '{"sub":"aaaaaaaa-0000-0000-0000-000000000001","role":"authenticated"}', true);
+insert into res select 'p9', public.sync_push('{"client_schema":27,"client_id":"11111111-1111-1111-1111-111111111111","tables":{"customers":[{"id":"c0000000-0000-0000-0000-000000000003","address":"ele gecirildi"}]}}');
+reset role;
+select is(jsonb_array_length((select v -> 'rejected' from res where k = 'p9')), 1, '9a: başka firmanın müşterisine kısmi satır reddedildi');
+select is((select address from public.customers where id = 'c0000000-0000-0000-0000-000000000003'), null, '9b: satır değişmedi');
 
 select * from finish();
 rollback;

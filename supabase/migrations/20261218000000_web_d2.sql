@@ -284,11 +284,16 @@ begin
           from unnest(v_cols) as c
           where v_r2 ? c and c not in ('id', 'company_id', 'order_id', 'created_by', 'assignee_id');
           execute format(
-            'update public.%1$I as tgt set %2$s where tgt.id = $2 returning tgt.row_version',
+            'update public.%1$I as tgt set %2$s where tgt.id = $2 and tgt.company_id = $3 returning tgt.row_version',
             v_table,
             case when v_upd is null then 'deleted = tgt.deleted'
                  else format('(%1$s) = (select %1$s from jsonb_populate_record(null::public.%2$I, $1))', v_upd, v_table) end)
-          into v_rv using v_r2, v_id;
+          into v_rv using v_r2, v_id, v_company;
+          -- İkinci kat savunma: satır bu firmada değilse sessizce kabul edilmez.
+          if v_rv is null then
+            v_reason := 'invalid'; v_detail := 'id başka bir firmaya ait';
+            raise exception 'reject' using errcode = 'SY000';
+          end if;
         else
           execute format(
             'insert into public.%1$I as tgt (%2$s) select %2$s from jsonb_populate_record(null::public.%1$I, $1) where true '
