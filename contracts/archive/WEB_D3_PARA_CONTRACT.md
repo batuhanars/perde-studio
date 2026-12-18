@@ -1,7 +1,7 @@
 # Web D3: Panelde para (iskonto, kapora, ödemeler, aksesuar, ürün durumu) — Contract
 
 **Tarih:** 2026-12-18 · **PM:** Opus · **Dev:** Sonnet
-**Durum:** DEVREDİLDİ (2026-12-18, sahibi: "önerilerini onayladım").
+**Durum:** BİTTİ (2026-12-18, PM canlı doğrulaması). DEVREDİLDİ (2026-12-18, sahibi: "önerilerini onayladım").
 **Kaynak:** vault `perde-app-faz2-tasarim.md` §9.10 "Dilim 2 sırası" (3). Önceki: `archive/WEB_D2_FORMLAR_CONTRACT.md` (yazma yolu, kısmi satır `buildPartialRow`, tutuş claim/release, `OrderHeaderEdit.vue` deseni).
 
 Dev push etmez, uzağa uygulamaz. Bu turda **sunucu değişikliği beklenmez**; gerekirse dur, PM'e dön. Kod İngilizce, arayüz Türkçe. Contract dışı bir şey gerekirse durur, PM'e döner.
