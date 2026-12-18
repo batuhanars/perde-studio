@@ -2666,3 +2666,13 @@ Contract: `contracts/archive/WEB_CIZIM_ZEMINI_CONTRACT.md`
 - [x] Çizim kapsayıcısı beyaz kâğıt zemini (dark temada da), çizim genişliği, commit
 - [x] Sayfa genişliği tek kaynaktan `max-w-7xl`, bütün modüller + ana sayfa, formlar okunur genişlikte, §3 doğrulaması, commit
 - [x] PM: §4 doğrulaması (canlı veri, iki tema, bütün sayfalar 1440/500 px), push — **2026-12-18:** diff denetimi (genişlik tek yerde `DashboardLayout.vue`, 14 sayfanın sınırı kalktı, formlar Hesabım 3xl / paket ödeme 2xl / yönetici ayarları sekmeleri 4xl; `shared/`/`mobile/`/`supabase/` boş), panel build + lint temiz. Yerel panel gerçek Supabase, sahibinin hesabı: 1440 px'te ana sayfa, Müşteriler, Arşiv, Paketler, Ödemeler içerik 1152 px, eşit (kenar çubuğu + boşlukla 7xl sınırına varılmıyor, zıplama yok), Hesabım 768 px; 500 px'te hepsinde scrollWidth = 500 ✓. Yönetici sayfaları bu hesapta ana sayfaya yönlendi, ölçülmedi. Çizim zemini ve sipariş sayfası iki temada sahibi tarafından kontrol edildi, onaylandı.
+
+# Faz 2 Aşama 2 dilim 2 — Web D2 (panelden formlar) — 2026-12-18
+
+Contract: `contracts/WEB_D2_FORMLAR_CONTRACT.md`
+
+- [ ] D2a sunucu: `client_id` kapısı + numara çakışması migration + pgTAP, commit
+- [ ] D2b ortak kod (`newOrder`, müşteri kuralları, push yükü) + tablet testleri (numara dahil), commit
+- [ ] D2c panel veri katmanı + müşteri ekle/düzenle, commit
+- [ ] D2d panel sipariş aç + başlık (teslim, not) + Düzenlemek için aç, mock'ta uçtan uca, commit
+- [ ] PM: §7 doğrulaması (tablet 1.0.20 kontrolü, uzak migration, canlı uçtan uca, numara çakışması), push
