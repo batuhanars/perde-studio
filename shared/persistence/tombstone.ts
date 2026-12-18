@@ -40,3 +40,12 @@ export function contractTombstoneRow(orderId: string): TableRowEntry & { deleted
 }
 
 type OrderContractPurge = Pick<OrderContractRow, 'snapshot' | 'customer_signature' | 'customer_signed_at' | 'seller_signature' | 'seller_signed_at' | 'customer_national_id' | 'reopened_at'>;
+
+/**
+ * Var olan bir satırın tombstone hali (Web D3): `deleted = 1` + `TOMBSTONE_PURGE` sütunları boşaltılmış, `before` olarak
+ * canlı satır verilir; push yükünde yalnız `deleted` ve boşaltılan sütunlar gider (tabletin tombstone'uyla aynı sonuç).
+ */
+export function tombstoneEntryOf(entry: TableRowEntry): TableRowEntry & { deleted: 1; before: TableRowEntry['row']; beforeDeleted: 0 } {
+  const purge = TOMBSTONE_PURGE[entry.table] ?? {};
+  return { ...entry, row: { ...entry.row, ...purge }, deleted: 1, before: entry.row, beforeDeleted: 0 } as TableRowEntry & { deleted: 1; before: TableRowEntry['row']; beforeDeleted: 0 };
+}

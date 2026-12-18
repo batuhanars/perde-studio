@@ -2,6 +2,7 @@ import type { StoreApi } from 'zustand';
 
 import type { ContractRole, ContractSnapshot } from '@shared/domain/contract';
 import type { Order, OrderItem, PaymentMethod } from '@shared/domain/order';
+import type { OrderItemInput, SupplyTarget } from '@shared/domain/orderMoney';
 import type { ComponentDetail, ComponentPick, LayerComponent } from '@shared/domain/layerComponents';
 import type { OptionsPatch } from '@shared/domain/productOptions';
 import type { Signature } from '@shared/domain/signature';
@@ -530,14 +531,8 @@ export interface MeasurementStore {
   ) => boolean;
 }
 
-/** Durumu değişecek satır (Teslim Revize AK). */
-export type SupplyTarget =
-  | { kind: 'layer'; layerId: string }
-  | { kind: 'addon'; layerId: string; addonId: string }
-  | { kind: 'item'; itemId: string };
-
-/** Aksesuar kalemi giriş alanları (kimliği store üretir). */
-export type OrderItemInput = Omit<OrderItem, 'id' | 'supplyStatus'>;
+/** Durumu değişecek satır ve aksesuar girişi: tanım shared'da (Web D3a), burada yeniden dışa aktarılır. */
+export type { OrderItemInput, SupplyTarget };
 
 /** Slice fabrikalarına verilen ortak bağlam: ham `set`/`get` ve geçmişe yazan `mutate` (kökte tanımlı). */
 export interface StoreContext {

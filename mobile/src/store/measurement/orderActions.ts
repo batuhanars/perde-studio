@@ -1,28 +1,27 @@
 import { hasAnySignature, signOrderContract } from '@shared/domain/contract';
 import { isEditBlocked } from '../editHoldGate';
-import { isOrderLocked, newOrder, nextOrderNumber, unlockedOrder, normalizePaymentMethod, type Order, type OrderItem, type OrderPayment } from '@shared/domain/order';
+import { isOrderLocked, newOrder, nextOrderNumber, unlockedOrder, type Order } from '@shared/domain/order';
+import {
+  isValidPayment,
+  normalizeItemInput,
+  withAddedItem,
+  withAddedPayment,
+  withAllOrdered,
+  withDeposit,
+  withDiscount,
+  withDiscountDivisor,
+  withSupplyStatus,
+  withUpdatedItem,
+  withUpdatedPayment,
+  withoutItem,
+  withoutPayment,
+} from '@shared/domain/orderMoney';
 import { orderDay } from '@shared/domain/archiveSearch';
-import { deliveryDateToPickerValue, orderDateFromDay } from '@shared/domain/orderSummary';
-import { DEFAULT_SUPPLY_STATUS, type SupplyStatus } from '@shared/domain/supplyStatus';
-import { isIncluded } from '@shared/domain/product';
-import type { ProductLayer, Room } from '@shared/domain/types';
+import { orderDateFromDay } from '@shared/domain/orderSummary';
 import { newId } from '@shared/lib/id';
 import { normalizeOptionalText } from '@shared/lib/text';
 import { deriveRooms, isOrderIdLocked } from './roomTree';
-import type { MeasurementStore, OrderItemInput, StoreContext, SupplyTarget } from './types';
-
-function isValidAmount(amount: number | null): boolean {
-  return amount === null || Number.isFinite(amount);
-}
-
-function isValidPayment(amount: number, paidOn: string): boolean {
-  return Number.isFinite(amount) && amount > 0 && deliveryDateToPickerValue(paidOn) !== null;
-}
-
-/** Tarihe göre artan, eşit tarihte mevcut (ekleme) sırası: `Array.prototype.sort` kararlı. */
-function sortPayments(payments: OrderPayment[]): OrderPayment[] {
-  return [...payments].sort((a, b) => (a.paidOn < b.paidOn ? -1 : a.paidOn > b.paidOn ? 1 : 0));
-}
+import type { MeasurementStore, StoreContext } from './types';
 
 /**
  * Siparişleri store'dan çıkarır (silme, Teslim D-f). Silinen sipariş seçiliyse
@@ -113,40 +112,6 @@ export function createOrderActions({ set, get }: StoreContext): Pick<
     });
   }
 
-  /** Dizideki tek elemanı `change` ile değiştirir; değişmediyse AYNI dizi. */
-  function mapOne<T>(list: readonly T[], match: (item: T) => boolean, change: (item: T) => T): readonly T[] {
-    let changed = false;
-    const next = list.map((item) => {
-      if (!match(item)) return item;
-      const result = change(item);
-      if (result !== item) changed = true;
-      return result;
-    });
-    return changed ? next : list;
-  }
-
-  function mapLayers(order: Order, change: (layer: ProductLayer) => ProductLayer): Order {
-    let changed = false;
-    const rooms = order.rooms.map((room) => {
-      const windows = room.windows.map((win) => {
-        const productLayers = win.productLayers.map((layer) => {
-          const result = change(layer);
-          if (result !== layer) changed = true;
-          return result;
-        });
-        return productLayers.some((layer, index) => layer !== win.productLayers[index]) ? { ...win, productLayers } : win;
-      });
-      return windows.some((win, index) => win !== room.windows[index]) ? { ...room, windows } : room;
-    });
-    return changed ? { ...order, rooms: rooms as Room[] } : order;
-  }
-
-  function normalizeItem(input: OrderItemInput): OrderItemInput | null {
-    const name = input.name.trim();
-    if (name === '' || !isValidAmount(input.quantity) || !isValidAmount(input.unitPrice)) return null;
-    return { name, quantity: input.quantity, unit: input.unit, unitPrice: input.unitPrice };
-  }
-
   return {
     createOrder: (customerId) => {
       get().commitEditingRoomName();
@@ -218,76 +183,28 @@ export function createOrderActions({ set, get }: StoreContext): Pick<
       return true;
     },
 
-    setOrderDiscount: (orderId, amount) => {
-      if (!isValidAmount(amount)) return;
-      patchOrder(orderId, (order) => (order.discount === amount ? order : { ...order, discount: amount }));
-    },
+    // Para eylemlerinin kilit korumalı saf çekirdeği shared/domain/orderMoney.ts'te (Web D3a): web paneli aynısını kullanır.
+    // `patchOrder` yalnız tutuş kapısı + yazım; kilit kuralı çekirdekte (`MONEY_ALLOWED_WHEN_LOCKED`), bu yüzden
+    // her eylem `allowLocked = true` ile geçer ve karar çekirdeğe bırakılır.
+    setOrderDiscount: (orderId, amount) => patchOrder(orderId, (order) => withDiscount(order, amount), true),
 
-    setOrderDiscountDivisor: (orderId, divisor) => {
-      if (!isValidAmount(divisor)) return;
-      // `1` ve altı yok sayılır (iskonto böleni 1'den büyük olmalı, Teslim Revize AG).
-      if (divisor !== null && divisor <= 1) return;
-      // Bölen yazılınca eski tutar (TL) ve yüzde temizlenir: üçünden en fazla biri dolu; `null` üçünü de boşaltır.
-      patchOrder(orderId, (order) =>
-        order.discountDivisor === divisor && order.discountPercent === null && order.discount === null
-          ? order
-          : { ...order, discountDivisor: divisor, discountPercent: null, discount: null },
-      );
-    },
+    setOrderDiscountDivisor: (orderId, divisor) => patchOrder(orderId, (order) => withDiscountDivisor(order, divisor), true),
 
     // Kapora + türü tek eylemde (Teslim Revize AU): ikisi aynı pencereden kaydedilir. Tutar `null` -> tür de `null`.
-    setOrderDeposit: (orderId, amount, method = null) => {
-      if (!isValidAmount(amount)) return;
-      const nextMethod = amount === null ? null : normalizePaymentMethod(method);
-      patchOrder(
-        orderId,
-        (order) =>
-          order.deposit === amount && order.depositMethod === nextMethod
-            ? order
-            : { ...order, deposit: amount, depositMethod: nextMethod },
-        true,
-      );
-    },
+    setOrderDeposit: (orderId, amount, method = null) => patchOrder(orderId, (order) => withDeposit(order, amount, method), true),
 
-    // Kaporadan sonraki ödemeler (Teslim Revize AR): kilitliyken de yazılır (kapora gibi, `allowLocked`).
-    // Tutar > 0 ve sonlu, tarih `YYYY-MM-DD` olmalı; yoksa no-op. Liste tarihe göre kararlı sıralı tutulur.
+    // Kaporadan sonraki ödemeler (Teslim Revize AR): kilitliyken de yazılır. Tutar > 0 ve sonlu, tarih `YYYY-MM-DD`.
     addOrderPayment: (orderId, amount, paidOn, method = null) => {
       if (!isValidPayment(amount, paidOn)) return null;
       if (!get().orders.some((order) => order.id === orderId)) return null;
       const id = newId();
-      patchOrder(orderId, (order) => ({ ...order, payments: sortPayments([...order.payments, { id, paidOn, amount, method: normalizePaymentMethod(method) }]) }), true);
+      patchOrder(orderId, (order) => withAddedPayment(order, { id, amount, paidOn, method }), true);
       return id;
     },
 
-    updateOrderPayment: (orderId, paymentId, patch) => {
-      patchOrder(
-        orderId,
-        (order) => {
-          const current = order.payments.find((payment) => payment.id === paymentId);
-          if (current === undefined) return order;
-          const amount = patch.amount ?? current.amount;
-          const paidOn = patch.paidOn ?? current.paidOn;
-          if (!isValidPayment(amount, paidOn)) return order;
-          const method = patch.method === undefined ? current.method : normalizePaymentMethod(patch.method);
-          if (amount === current.amount && paidOn === current.paidOn && method === current.method) return order;
-          return {
-            ...order,
-            payments: sortPayments(order.payments.map((payment) => (payment === current ? { ...payment, amount, paidOn, method } : payment))),
-          };
-        },
-        true,
-      );
-    },
+    updateOrderPayment: (orderId, paymentId, patch) => patchOrder(orderId, (order) => withUpdatedPayment(order, paymentId, patch), true),
 
-    removeOrderPayment: (orderId, paymentId) =>
-      patchOrder(
-        orderId,
-        (order) =>
-          order.payments.some((payment) => payment.id === paymentId)
-            ? { ...order, payments: order.payments.filter((payment) => payment.id !== paymentId) }
-            : order,
-        true,
-      ),
+    removeOrderPayment: (orderId, paymentId) => patchOrder(orderId, (order) => withoutPayment(order, paymentId), true),
 
     setDeliveryDate: (orderId, date) =>
       patchOrder(orderId, (order) => (order.deliveryDate === date ? order : { ...order, deliveryDate: date }), true),
@@ -341,72 +258,20 @@ export function createOrderActions({ set, get }: StoreContext): Pick<
     },
 
     addOrderItem: (orderId, input) => {
-      const fields = normalizeItem(input);
-      if (fields === null || !get().orders.some((order) => order.id === orderId)) return null;
+      if (normalizeItemInput(input) === null || !get().orders.some((order) => order.id === orderId)) return null;
       if (isOrderIdLocked(get(), orderId)) return null; // kilitli siparişe kalem eklenmez (L-b)
       const id = newId();
-      patchOrder(orderId, (order) => ({ ...order, items: [...order.items, { id, ...fields, supplyStatus: DEFAULT_SUPPLY_STATUS }] }));
+      patchOrder(orderId, (order) => withAddedItem(order, id, input), true);
       return id;
     },
 
-    updateOrderItem: (orderId, itemId, input) => {
-      const fields = normalizeItem(input);
-      if (fields === null) return;
-      patchOrder(orderId, (order) => {
-        const current = order.items.find((item) => item.id === itemId);
-        if (current === undefined) return order;
-        if (
-          current.name === fields.name &&
-          current.quantity === fields.quantity &&
-          current.unit === fields.unit &&
-          current.unitPrice === fields.unitPrice
-        ) {
-          return order;
-        }
-        return { ...order, items: order.items.map((item) => (item === current ? { ...item, ...fields } : item)) };
-      });
-    },
+    updateOrderItem: (orderId, itemId, input) => patchOrder(orderId, (order) => withUpdatedItem(order, itemId, input), true),
 
-    removeOrderItem: (orderId, itemId) =>
-      patchOrder(orderId, (order) =>
-        order.items.some((item) => item.id === itemId)
-          ? { ...order, items: order.items.filter((item) => item.id !== itemId) }
-          : order
-      ),
+    removeOrderItem: (orderId, itemId) => patchOrder(orderId, (order) => withoutItem(order, itemId), true),
 
-    setSupplyStatus: (orderId, target, status) =>
-      patchSupply(orderId, (order) => {
-        switch (target.kind) {
-          case 'item': {
-            const items = mapOne(order.items, (item) => item.id === target.itemId, (item) => (item.supplyStatus === status ? item : { ...item, supplyStatus: status }));
-            return items === order.items ? order : { ...order, items: items as OrderItem[] };
-          }
-          case 'layer':
-            return mapLayers(order, (layer) => (layer.id !== target.layerId || layer.supplyStatus === status ? layer : ({ ...layer, supplyStatus: status } as ProductLayer)));
-          case 'addon':
-            return mapLayers(order, (layer) => {
-              if (layer.id !== target.layerId) return layer;
-              const addons = mapOne(layer.addons, (addon) => addon.id === target.addonId, (addon) => (addon.supplyStatus === status ? addon : { ...addon, supplyStatus: status }));
-              return addons === layer.addons ? layer : ({ ...layer, addons } as ProductLayer);
-            });
-        }
-      }),
+    setSupplyStatus: (orderId, target, status) => patchSupply(orderId, (order) => withSupplyStatus(order, target, status)),
 
-    markAllOrdered: (orderId) =>
-      patchSupply(orderId, (order) => {
-        const advance = <T extends { supplyStatus: SupplyStatus }>(row: T): T => (row.supplyStatus === DEFAULT_SUPPLY_STATUS ? { ...row, supplyStatus: 'ordered' } : row);
-        const withItems = order.items.some((item) => item.supplyStatus === DEFAULT_SUPPLY_STATUS)
-          ? { ...order, items: order.items.map(advance) }
-          : order;
-        // Yalnız dahil katmanlar ve onların ek kalemleri (`isIncluded`); dahil olmayana dokunulmaz.
-        return mapLayers(withItems, (layer) => {
-          if (!isIncluded(layer)) return layer;
-          const selfDue = layer.supplyStatus === DEFAULT_SUPPLY_STATUS;
-          const addonsDue = layer.addons.some((addon) => addon.supplyStatus === DEFAULT_SUPPLY_STATUS);
-          if (!selfDue && !addonsDue) return layer;
-          return { ...advance(layer), addons: layer.addons.map(advance) } as ProductLayer;
-        });
-      }),
+    markAllOrdered: (orderId) => patchSupply(orderId, (order) => withAllOrdered(order)),
 
     hydrateOrders: (orders, orderNumberFloor = 0, options) =>
       set((state) => {
