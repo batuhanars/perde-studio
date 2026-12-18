@@ -2683,6 +2683,6 @@ Contract: `contracts/archive/WEB_D2_FORMLAR_CONTRACT.md`
 Contract: `contracts/WEB_D3_PARA_CONTRACT.md`
 
 - [x] D3a shared çekirdek (para dönüşüm + kilit korumaları) + tablet bağlantısı + testler, commit
-- [ ] D3b panel: iskonto, kapora, ödemeler, commit
-- [ ] D3c panel: aksesuar kalemleri + ürün durumu, mock'ta uçtan uca, commit
+- [x] D3b panel: iskonto, kapora, ödemeler, commit
+- [x] D3c panel: aksesuar kalemleri + ürün durumu, mock'ta uçtan uca, commit
 - [ ] PM: §6 doğrulaması (canlı, tablet regresyonu release APK), push

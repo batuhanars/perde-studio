@@ -9,6 +9,7 @@ import {
 } from '@shared/domain/orderSummary'
 import { notInShopCount, notInShopSummary, orderSupplyCounts } from '@shared/domain/supplyStatus'
 import type { PersistedState } from '@shared/persistence/buildState'
+import { canEditMoney, withAllOrdered } from '@shared/domain/orderMoney'
 import OrderAccessoriesCard from './OrderAccessoriesCard.vue'
 import OrderMoneyCard from './OrderMoneyCard.vue'
 import SummaryLinesCard from './SummaryLinesCard.vue'
@@ -36,8 +37,22 @@ const supplyCounts = computed(() => orderSupplyCounts(props.order))
 const warning = computed(() =>
   props.order.lockedAt === null ? orderWarningText(props.order) : null,
 )
-// Tek düzenleme/tutuş örneği (Web D3).
+// Tek düzenleme/tutuş örneği: kartlar ve çipler aynı `edit`i kullanır (Web D3).
 const edit = useOrderEdit(() => props.order)
+const { confirm } = useConfirm()
+const { t } = useI18n()
+
+async function markAllOrdered(): Promise<void> {
+  const ok = await confirm({
+    title: t('records.order.money.supply.markAll'),
+    description: t('records.order.money.supply.markAllBody', {
+      count: supplyCounts.value.not_ordered,
+    }),
+    confirmLabel: t('records.order.money.supply.apply'),
+    cancelLabel: t('records.order.money.common.cancel'),
+  })
+  if (ok) await edit.quick(withAllOrdered(props.order))
+}
 
 const accessoriesSubtotal = computed(() => orderMoney(props.order).accessories)
 </script>
@@ -59,8 +74,22 @@ const accessoriesSubtotal = computed(() => orderMoney(props.order).accessories)
           : 'border-alert-success-border bg-alert-success-bg text-alert-success'
       "
     >
-      {{ notInShopSummary(supplyCounts) }}
+      <span class="flex flex-wrap items-center justify-between gap-3">
+        {{ notInShopSummary(supplyCounts) }}
+        <Button
+          v-if="supplyCounts.not_ordered > 0 && canEditMoney(order, 'supplyStatus')"
+          size="sm"
+          variant="outline"
+          :disabled="edit.lockedByOther.value || edit.busy.value"
+          @click="markAllOrdered"
+        >
+          {{ $t('records.order.money.supply.markAll') }}
+        </Button>
+      </span>
     </p>
+    <AlertMessage v-if="edit.errorText.value" variant="error">
+      {{ edit.errorText.value }}
+    </AlertMessage>
 
     <div class="grid gap-4 lg:grid-cols-[minmax(0,1fr)_22rem] lg:items-start">
       <div class="min-w-0 space-y-4">
@@ -74,6 +103,8 @@ const accessoriesSubtotal = computed(() => orderMoney(props.order).accessories)
           :groups="group.layers"
           :subtotal="group.subtotal"
           :footnote="group.rustikTally"
+          :order="order"
+          :edit="edit"
         />
         <SummaryLinesCard
           v-if="notIncluded.length > 0"
@@ -82,8 +113,8 @@ const accessoriesSubtotal = computed(() => orderMoney(props.order).accessories)
           not-included
         />
         <OrderAccessoriesCard
-          v-if="order.items.length > 0"
-          :items="order.items"
+          :order="order"
+          :edit="edit"
           :subtotal="accessoriesSubtotal"
           :label="accessoriesLabel(order)"
         />

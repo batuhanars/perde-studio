@@ -1,4 +1,7 @@
 <script setup lang="ts">
+import SupplyStatusMenu from './SupplyStatusMenu.vue'
+import type { Order } from '@shared/domain/order'
+import type { useOrderEdit } from '@/composables/useOrderEdit'
 import { UNCOUNTED_TEXT } from '@shared/domain/layerCalc'
 import type { SummaryLayerGroup, SummaryRow } from '@shared/domain/orderSummary'
 import { formatMoney, formatMoneyAmount, formatQuantity } from '@shared/domain/pricing'
@@ -11,6 +14,9 @@ defineProps<{
   group: SummaryLayerGroup
   /** "Siparişe dahil değil" kartında durum sütunu boş kalır, satırda "Dahil değil" etiketi görünür. */
   notIncluded?: boolean
+  /** Durum değiştirme (Web D3c): verilmezse çip yalnız etiket gösterir. */
+  order?: Order
+  edit?: ReturnType<typeof useOrderEdit>
 }>()
 
 function isUncounted(row: SummaryRow, addon: boolean): boolean {
@@ -52,7 +58,18 @@ function isUncounted(row: SummaryRow, addon: boolean): boolean {
         <span v-if="row.pleatName" class="text-muted-foreground block text-sm">
           {{ row.pleatName }}
         </span>
-        <Badge v-if="!notIncluded" variant="outline" class="mt-1">
+        <SupplyStatusMenu
+          v-if="!notIncluded && order && edit"
+          :order="order"
+          :edit="edit"
+          :target="
+            row.addonId === null
+              ? { kind: 'layer', layerId: row.layerId }
+              : { kind: 'addon', layerId: row.layerId, addonId: row.addonId }
+          "
+          :status="row.supplyStatus"
+        />
+        <Badge v-else-if="!notIncluded" variant="outline" class="mt-1">
           {{ supplyStatusLabel(row.supplyStatus) }}
         </Badge>
       </TableCell>

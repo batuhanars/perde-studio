@@ -1,4 +1,6 @@
 <script setup lang="ts">
+import type { Order } from '@shared/domain/order'
+import type { useOrderEdit } from '@/composables/useOrderEdit'
 import type { SummaryLayerGroup } from '@shared/domain/orderSummary'
 import { formatMoney } from '@shared/domain/pricing'
 import SummaryGroupRows from './SummaryGroupRows.vue'
@@ -12,6 +14,9 @@ defineProps<{
   notIncluded?: boolean
   /** Tablo altında tek satır not (rustik toplamı). */
   footnote?: string | null
+  /** Ürün durumu değiştirme (Web D3c). */
+  order?: Order
+  edit?: ReturnType<typeof useOrderEdit>
 }>()
 </script>
 
@@ -43,6 +48,8 @@ defineProps<{
           :key="group.layerId"
           :group="group"
           :not-included="notIncluded"
+          :order="order"
+          :edit="edit"
         />
       </TableBody>
     </Table>
