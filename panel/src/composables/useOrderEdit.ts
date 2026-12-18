@@ -21,11 +21,22 @@ export function useOrderEdit(order: () => Order) {
     return error ? writeErrorText(error) : null
   })
 
+  // Bu işlemde tutuş aldık mı (bırakma yalnız o zaman). Tamamlanmış siparişte tutuş alınmaz: sunucu vermez, tablet de
+  // almadan yazar (D1 §2b); kilitliyken başka istemcinin tutuşu olamaz (tamamlamada silinir).
+  let holding = false
+
   async function begin(): Promise<boolean> {
     write.reset()
     claim.reset()
+    holding = false
+    if (order().lockedAt !== null) {
+      // Ağ beklemesi olmayınca pencere tıklamanın aynı olay turunda açılır ve Sheet'in dış-etkileşim kapatması onu
+      // hemen kapatır; bir tur bekle.
+      await new Promise((resolve) => setTimeout(resolve, 0))
+      return true
+    }
     try {
-      await claim.mutateAsync()
+      holding = (await claim.mutateAsync()) === true
     } catch {
       return false // hata `errorText`te (tutuş başkasında)
     }
@@ -33,6 +44,8 @@ export function useOrderEdit(order: () => Order) {
   }
 
   async function dropHold(): Promise<void> {
+    if (!holding) return
+    holding = false
     await release.mutateAsync().catch(() => undefined)
   }
 

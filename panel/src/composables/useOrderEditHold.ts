@@ -58,9 +58,13 @@ export function useOrderEditHold(orderId: MaybeRefOrGetter<string>) {
     mutationFn: async () => {
       const result = await api.editHold.claim(toValue(orderId), false)
       queryClient.setQueryData(key.value, result.holder)
-      if (!result.heldByMe) {
-        throw new ApiError('edit_held', `${result.holder?.fullName ?? ''} düzenliyor`)
+      // Tutuş yok ve bizde değil: sunucu tamamlanmış siparişe tutuş vermez (`held_by_me: false, holder: null`).
+      // Bu "başkası düzenliyor" değildir; tutuşsuz doğrudan yazılır (sunucu yazımı kabul eder). Yalnız tutuş
+      // gerçekten başkasındaysa hata.
+      if (!result.heldByMe && result.holder !== null) {
+        throw new ApiError('edit_held', `${result.holder.fullName} düzenliyor`)
       }
+      return result.heldByMe
     },
   })
 

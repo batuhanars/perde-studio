@@ -682,6 +682,12 @@ function currentCloud(): PulledPayload {
   return cloud
 }
 
+/** Sipariş tamamlanmış (kilitli) mı: mock tutuş sunucu gibi tamamlanmış siparişe tutuş vermesin diye. */
+export function mockOrderLocked(orderId: string): boolean {
+  const row = (currentCloud().tables.orders ?? []).find((order) => order.id === orderId)
+  return row !== undefined && row.locked_at !== null && row.locked_at !== undefined
+}
+
 function highestOrderNumber(payload: PulledPayload): number {
   return (payload.tables.orders ?? []).reduce(
     (max, row) => Math.max(max, Number(row.number) || 0),

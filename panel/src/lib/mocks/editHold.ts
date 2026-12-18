@@ -5,6 +5,7 @@ import {
   type EditHoldHolder,
 } from '@shared/domain/editHold'
 import { getPanelClientId } from '@/lib/clientId'
+import { mockOrderLocked } from './companyData'
 import { delay } from './delay'
 
 /**
@@ -70,6 +71,8 @@ export async function mockEditHoldClaim(
   await delay(200)
   const me = getPanelClientId()
   const now = Date.now()
+  // Sunucu gibi: tamamlanmış sipariş tutuş vermez.
+  if (mockOrderLocked(orderId)) return parseClaimResult({ held_by_me: false, holder: null })
   const current = liveHold(orderId)
   // Mock oturumu hep yönetici (mocks/handlers.ts), devralma serbest.
   if (current === null || current.clientId === me || takeover) {
