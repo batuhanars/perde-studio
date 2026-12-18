@@ -2663,6 +2663,6 @@ Contract: `contracts/WEB_D1_DUZENLEME_TUTUSU_CONTRACT.md`
 
 Contract: `contracts/WEB_CIZIM_ZEMINI_CONTRACT.md`
 
-- [ ] Çizim kapsayıcısı beyaz kâğıt zemini (dark temada da), çizim genişliği, commit
-- [ ] Sayfa genişliği tek kaynaktan `max-w-7xl`, bütün modüller + ana sayfa, formlar okunur genişlikte, §3 doğrulaması, commit
+- [x] Çizim kapsayıcısı beyaz kâğıt zemini (dark temada da), çizim genişliği, commit
+- [x] Sayfa genişliği tek kaynaktan `max-w-7xl`, bütün modüller + ana sayfa, formlar okunur genişlikte, §3 doğrulaması, commit
 - [ ] PM: §4 doğrulaması (canlı veri, iki tema, bütün sayfalar 1440/500 px), push
