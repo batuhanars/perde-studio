@@ -6,7 +6,8 @@ import {
 import { createSegment, createWindow } from '@shared/domain/window';
 import { preserveIdentity, reindex } from '../../lib/arrays';
 import { windowWidthUnits } from '@shared/drawing/windowWidth';
-import { recomputeWindowQuantities } from './quantity';
+import { setSegmentKindInRooms, setSegmentWidthInRooms, setWindowHeightInRooms } from '@shared/domain/windowEdits';
+import { catalogForQuantities, recomputeWindowQuantities } from './quantity';
 import {
   hasSelectedOrder,
   moveWindowInRooms,
@@ -81,26 +82,15 @@ export function createWindowActions({ set, mutate }: StoreContext): Pick<
     setSegmentWidth: (windowId, segmentId, width) =>
       mutate((state) => ({
         orders: updateSelectedOrderRooms(state.orders, state.selectedOrderId, (rooms) =>
-          // Pencere toplamı değişir: genişliği boş tül/güneşliğin otomatik miktarı yenilenir (Fiyat F4).
-          recomputeWindowQuantities(
-            rooms,
-            updateWindowSegments(rooms, windowId, (segments) =>
-              segments.map((segment) =>
-                segment.id === segmentId && segment.width !== width ? { ...segment, width } : segment
-              )
-            ),
-            windowId
-          )
+          // Pencere toplamı değişir: genişliği boş tül/güneşliğin otomatik miktarı yenilenir (Fiyat F4). Kural shared'da (Web D4a1).
+          setSegmentWidthInRooms(rooms, windowId, segmentId, width, catalogForQuantities())
         ),
       })),
 
     setWindowHeight: (windowId, side, height) =>
       mutate((state) => ({
         orders: updateSelectedOrderRooms(state.orders, state.selectedOrderId, (rooms) =>
-          updateWindow(rooms, windowId, (win) => {
-            const key = side === 'left' ? 'leftHeight' : 'rightHeight';
-            return win[key] === height ? win : { ...win, [key]: height };
-          })
+          setWindowHeightInRooms(rooms, windowId, side, height)
         ),
       })),
 
@@ -123,23 +113,8 @@ export function createWindowActions({ set, mutate }: StoreContext): Pick<
     setSegmentKind: (windowId, segmentId, kind) =>
       mutate((state) => ({
         orders: updateSelectedOrderRooms(state.orders, state.selectedOrderId, (rooms) =>
-          // Cam duvara dönerse bağlı mekanikler aynı adımda komşu cama taşınır/silinir (§3j/2);
-          // duvar cama dönerek ilk cam olursa camsız mekanikler ona bağlanır (§3j/1).
-          updateWindow(rooms, windowId, (win) => {
-            const widthSegments = preserveIdentity(
-              win.widthSegments,
-              win.widthSegments.map((segment) =>
-                segment.id === segmentId && segment.kind !== kind ? { ...segment, kind } : segment
-              )
-            );
-            if (widthSegments === win.widthSegments) return win;
-            // Duvar cama dönünce ona yaslı fonlar pencere kenarına döner (M6/8).
-            const productLayers =
-              kind === 'glass'
-                ? attachMechanicalsToFirstGlass(widthSegments, detachFonsFromSegment(win.productLayers, segmentId))
-                : relocateMechanicals(win.widthSegments, win.productLayers, segmentId);
-            return { ...win, widthSegments, productLayers };
-          })
+          // Kural (§3j/1, §3j/2, M6/8) shared'da (Web D4a1).
+          setSegmentKindInRooms(rooms, windowId, segmentId, kind)
         ),
       })),
 
