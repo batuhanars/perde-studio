@@ -7,7 +7,7 @@ import type { CanvasPosition, SegmentKind, WidthSegment, Window } from './types'
  * (px), 390 bizim referans kutu genişliğimiz (`LAYOUT.windowBox`, G5b) —
  * ikisi de tasarımdan, oranları burada sabit.
  */
-const GAP_UNITS = 96 / 390;
+export const GAP_UNITS = 96 / 390;
 
 /**
  * Konumlanmış bir pencere: `widthUnits` kutunun `canvasPosition` birimindeki

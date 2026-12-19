@@ -1,4 +1,5 @@
 import type { WindowSketch } from '../domain/document';
+import { GAP_UNITS } from '../domain/window';
 import { measureTabOrder, sameMeasureTarget } from '../domain/measureTabOrder';
 import type { Room, Window } from '../domain/types';
 import { roomCanvasLayout } from '../drawing/roomCanvasLayout';
@@ -86,6 +87,56 @@ describe('roomCanvasLayout', () => {
       expect(item.x + item.width).toBeLessThanOrEqual(b0.x + b0.width + 1e-9);
       expect(item.y + item.height).toBeLessThanOrEqual(b0.y + b0.height + 1e-9);
     }
+  });
+
+  describe('çakışma çözümü (yalnız gösterim)', () => {
+    const base = REFERENCE_WINDOW_BOX_DP;
+    const gap = GAP_UNITS * base;
+
+    it('çakışmasız oda tabletle aynı: konumlar canvasPosition × taban', () => {
+      const a = win('w1', ['s1'], 0, 0);
+      const first = roomCanvasLayout([a], base).items[0];
+      const bx = windowWidthUnits(a, base) + GAP_UNITS + 0.5;
+      const layout = roomCanvasLayout([a, win('w2', ['s2'], bx, 0)], base);
+      expect(layout.items[0].x).toBe(0);
+      expect(layout.items[1].x).toBeCloseTo(bx * base, 9);
+      expect(first.x).toBe(0);
+    });
+
+    it('büyüyen pencere komşuyu iter, boşluk korunur; veri değişmez', () => {
+      const a = win('w1', ['s1', 's2', 's3'], 0, 0);
+      const b = win('w2', ['s4'], 1, 0);
+      const layout = roomCanvasLayout([a, b], base);
+      const aRight = layout.items[0].x + layout.items[0].width;
+      expect(layout.items[1].x).toBeCloseTo(aRight + gap, 9);
+      expect(layout.items[1].x).toBeGreaterThan(base);
+      expect(b.canvasPosition).toEqual({ x: 1, y: 0 });
+    });
+
+    it('boşluk aralıktan azsa da itilir', () => {
+      const a = win('w1', ['s1'], 0, 0);
+      const closeX = windowWidthUnits(a, base) + GAP_UNITS / 2;
+      const layout = roomCanvasLayout([a, win('w2', ['s2'], closeX, 0)], base);
+      expect(layout.items[1].x).toBeCloseTo(layout.items[0].width + gap, 9);
+    });
+
+    it('üç pencerede zincirleme itme', () => {
+      const wins = [win('w1', ['a', 'b', 'c'], 0, 0), win('w2', ['d', 'e', 'f'], 1, 0), win('w3', ['g'], 2, 0)];
+      const { items } = roomCanvasLayout(wins, base);
+      expect(items[1].x).toBeCloseTo(items[0].x + items[0].width + gap, 9);
+      expect(items[2].x).toBeCloseTo(items[1].x + items[1].width + gap, 9);
+    });
+
+    it('dikeyde ayrık pencereler itilmez', () => {
+      const wins = [win('w1', ['a', 'b', 'c'], 0, 0), win('w2', ['d'], 0.5, 5)];
+      const { items } = roomCanvasLayout(wins, base);
+      expect(items[1].x).toBe(0.5 * base);
+    });
+
+    it('çıktı sırası girdi sırasıyla aynı', () => {
+      const wins = [win('w2', ['d'], 3, 0), win('w1', ['a'], 0, 0)];
+      expect(roomCanvasLayout(wins, base).items.map((item) => item.windowId)).toEqual(['w2', 'w1']);
+    });
   });
 
   it('penceresiz oda sıfır kutu', () => {
