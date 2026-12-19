@@ -4,6 +4,7 @@ import type { Room, Window } from '../domain/types';
 import { roomCanvasLayout } from '../drawing/roomCanvasLayout';
 import { REFERENCE_WINDOW_BOX_DP } from '../drawing/windowBox';
 import { windowFrameHeight, windowWidthUnits } from '../drawing/windowWidth';
+import { DOC_COLORS } from './documentColors';
 import { windowSketchSvg } from './windowSketch';
 
 const ok = (text: string) => ({ text, missing: false });
@@ -40,13 +41,18 @@ describe('windowSketchSvg screen görünümü', () => {
     expect(doc).not.toContain('data-height');
   });
 
-  it('cam kenarlıksız, açık zeminli', () => {
+  it('cam boş kalır, duvar parçaları dolgulu (tablet kuralı)', () => {
     const doc = windowSketchSvg(sketch);
     const screen = windowSketchSvg(sketch, { variant: 'screen' });
-    expect(doc).toMatch(/<rect data-kind="glass"[^>]*stroke=/);
-    const glass = screen.match(/<rect data-kind="glass"[^>]*>/)?.[0] ?? '';
-    expect(glass).toContain('fill=');
-    expect(glass).not.toContain('stroke');
+    expect(doc).toMatch(/<rect data-kind="glass"/);
+    expect(doc).not.toContain('data-kind="wall"');
+    expect(screen).not.toContain('data-kind="glass"');
+    const walls = screen.match(/<rect data-kind="wall"[^>]*>/g) ?? [];
+    expect(walls).toHaveLength(1);
+    expect(walls[0]).toContain(`fill="${DOC_COLORS.wallFill}"`);
+    expect(walls[0]).not.toContain('stroke');
+    // Dolgu ⊓ çizgilerinden önce çizilir (altında kalır).
+    expect(screen.indexOf('data-kind="wall"')).toBeLessThan(screen.indexOf('data-piece='));
   });
 
   it('parça ve yükseklik baloncuklarında kimlik öznitelikleri', () => {

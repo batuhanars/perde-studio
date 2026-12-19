@@ -99,7 +99,7 @@ function round(value: number): number {
 
 /**
  * Çizim görünümü (Web D5): `document` (varsayılan) PDF çıktısıdır, bayt bayt sabit kalır; `screen` panelin ölçü
- * tuvali içindir: cam kenarlıksız açık zeminle çizilir ve etkileşim için görünmez kimlik öznitelikleri
+ * tuvali içindir: tablet tuvali gibi cam boş ⊓, duvar parçaları dolu çizilir ve etkileşim için görünmez kimlik öznitelikleri
  * (`data-segment-id`, `data-height`) taşır.
  */
 export type SketchVariant = 'document' | 'screen';
@@ -167,11 +167,19 @@ export function windowSketchSvg(sketch: WindowSketch, options: WindowSketchOptio
   }
   const glassHeight = Math.max(glassBottom - glassTop, 2);
   for (const range of ranges) {
-    if (range.kind !== 'glass') continue;
     const x = SIDE + range.left;
-    const glassStroke = screen ? '' : ` stroke="${DOC_COLORS.accent}" stroke-width="1.5"`;
+    if (screen) {
+      // Ekran görünümü tablet tuvalinin kuralı: cam boş ⊓ kalır, duvar parçaları gövdenin üstünden altına dolu (`WallFills`).
+      if (range.kind === 'wall') {
+        parts.push(
+          `<rect data-kind="wall" x="${round(x)}" y="${BODY_TOP}" width="${round(range.width)}" height="${round(bodyBottom - BODY_TOP)}" fill="${DOC_COLORS.wallFill}"/>`
+        );
+      }
+      continue;
+    }
+    if (range.kind !== 'glass') continue;
     parts.push(
-      `<rect data-kind="glass" x="${round(x + 4)}" y="${glassTop}" width="${round(Math.max(range.width - 8, 2))}" height="${round(glassHeight)}" fill="${DOC_COLORS.glassFill}"${glassStroke}/>`
+      `<rect data-kind="glass" x="${round(x + 4)}" y="${glassTop}" width="${round(Math.max(range.width - 8, 2))}" height="${round(glassHeight)}" fill="${DOC_COLORS.glassFill}" stroke="${DOC_COLORS.accent}" stroke-width="1.5"/>`
     );
   }
 
