@@ -755,7 +755,9 @@
         "missingCount": "{n} eksik",
         "fromCanvas": "tuvalden düzenle",
         "addWallShort": "Duvar",
-        "addGlassShort": "Cam"
+        "addGlassShort": "Cam",
+        "segmentMenu": "{n}. parça menüsü",
+        "changeKind": "Türü Değiştir"
       },
       "rustik": {
         "none": "Bu pencerede henüz perde yok. Rustiği sonra perdelere bağlayabilirsiniz.",

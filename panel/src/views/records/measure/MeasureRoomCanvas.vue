@@ -83,13 +83,17 @@ function selectedFor(windowId: string): ScreenMeasureTarget | null {
     : { kind: 'height', side: target.side }
 }
 
-/** Seçili pencere çerçevesi (tablet `WindowFrame` seçim vurgusu): kutudan `SELECTION_INSET_RATIO` kadar içeride. */
-function selectionStyle(box: { width: number }): Record<string, string> {
+/**
+ * Seçili pencere çerçevesi (tablet `WindowFrame`): kutudan DIŞARI taşar, pay = oran × taban kutu genişliği
+ * (`REFERENCE_WINDOW_BOX_DP`, tablette `boxWidth`); çerçeve iki yükseklik sütununu ve üst satırları da sarar.
+ */
+function selectionStyle(): Record<string, string> {
+  const base = REFERENCE_WINDOW_BOX_DP
   return {
-    left: `${box.width * SELECTION_INSET_RATIO.left}px`,
-    right: `${box.width * SELECTION_INSET_RATIO.right}px`,
-    top: `${box.width * SELECTION_INSET_RATIO.top}px`,
-    bottom: `${box.width * SELECTION_INSET_RATIO.bottom}px`,
+    top: `${-base * SELECTION_INSET_RATIO.top}px`,
+    left: `${-base * SELECTION_INSET_RATIO.left}px`,
+    right: `${-base * SELECTION_INSET_RATIO.right}px`,
+    bottom: `${-base * SELECTION_INSET_RATIO.bottom}px`,
   }
 }
 
@@ -360,8 +364,8 @@ const { t } = useI18n()
     role="application"
     tabindex="0"
     :aria-label="$t('records.measureEdit.canvas.label')"
-    class="bg-paper relative size-full touch-none overflow-hidden outline-none select-none focus-visible:ring-2 focus-visible:ring-inset"
-    :class="[spaceDown ? 'cursor-grab' : '', 'ring-primary/40']"
+    class="bg-paper relative size-full touch-none overflow-hidden outline-none select-none"
+    :class="spaceDown ? 'cursor-grab' : ''"
     data-testid="measure-canvas"
     @keydown="onViewportKeydown"
   >
@@ -416,7 +420,7 @@ const { t } = useI18n()
         <div
           v-if="box.id === selectedWindowId"
           class="border-primary pointer-events-none absolute rounded-lg border-2 bg-[rgb(22_48_78/0.05)]"
-          :style="selectionStyle(box)"
+          :style="selectionStyle()"
           data-testid="window-selection"
         />
         <!-- eslint-disable-next-line vue/no-v-html -->

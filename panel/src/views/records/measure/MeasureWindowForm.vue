@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import { ArrowDown, ArrowUp, Trash2 } from 'lucide-vue-next'
+import { ArrowDown, ArrowUp, EllipsisVertical, Minus } from 'lucide-vue-next'
 import { formatMeasurement, segmentLabel, totalWidth } from '@shared/domain/measurement'
 import { noteMenuLabel } from '@shared/domain/note'
 import type { SegmentKind, Window } from '@shared/domain/types'
@@ -32,6 +32,7 @@ const emit = defineEmits<{
 const rows = ref<Record<string, HTMLElement | null>>({})
 const heightRows = ref<Record<string, HTMLElement | null>>({})
 const KINDS: SegmentKind[] = ['wall', 'glass']
+const SIDES = ['left', 'right'] as const
 
 // Tuvalde seçilen ölçü formda vurgulanır ve görünür kılınır; odak tuvalde kalır (yerinde yazma için, D5c).
 watch(
@@ -71,68 +72,83 @@ const total = computed(() => totalWidth(props.window.widthSegments))
         {{ $t('records.measureEdit.structure.fromCanvas') }}
       </span>
     </h3>
-    <ul class="space-y-2">
+    <ul class="space-y-1.5">
       <li
         v-for="(segment, index) in window.widthSegments"
         :key="segment.id"
-        class="space-y-2 rounded-[10px] border border-[#e3e9e9] bg-[#fcfdfd] p-2"
+        class="rounded-[10px] border px-1.5 py-1"
         :ref="(el) => (rows[segment.id] = el as HTMLElement | null)"
-        :class="segment.id === selectedSegmentId ? 'border-primary bg-primary/5' : ''"
+        :class="
+          segment.id === selectedSegmentId
+            ? 'border-primary bg-primary/5'
+            : 'border-[#e3e9e9] bg-[#fcfdfd]'
+        "
+        data-testid="segment-row"
         @focusin="emit('select', segment.id)"
       >
-        <div class="grid grid-cols-[6rem_1fr] items-start gap-2">
-          <select
-            :value="segment.kind"
-            :disabled="readOnly"
-            :aria-label="$t('records.measureEdit.segmentKind', { n: index + 1 })"
-            class="border-input bg-background h-9 rounded-md border px-2 text-sm"
-            @change="
-              emit('kind', segment.id, ($event.target as HTMLSelectElement).value as SegmentKind)
-            "
-          >
-            <option v-for="kind in KINDS" :key="kind" :value="kind">
-              {{ segmentLabel({ kind }) }}
-            </option>
-          </select>
-          <MeasureNumberInput
-            :model-value="segment.width"
-            :label="`${segmentLabel(segment)} ${index + 1} ${$t('records.measureEdit.width')}`"
-            :disabled="readOnly"
-            suffix="cm"
-            @commit="(value) => emit('width', segment.id, value)"
-          />
-        </div>
-        <div v-if="!readOnly" class="flex flex-wrap items-center gap-1">
-          <Button
-            variant="ghost"
-            size="icon-sm"
-            :disabled="index === 0"
-            :aria-label="$t('records.measureEdit.structure.moveUp', { n: index + 1 })"
-            @click="emit('moveSegment', segment.id, 'up')"
-          >
-            <ArrowUp />
-          </Button>
-          <Button
-            variant="ghost"
-            size="icon-sm"
-            :disabled="index === window.widthSegments.length - 1"
-            :aria-label="$t('records.measureEdit.structure.moveDown', { n: index + 1 })"
-            @click="emit('moveSegment', segment.id, 'down')"
-          >
-            <ArrowDown />
-          </Button>
-          <Button v-if="!noteOpen(segment)" variant="ghost" size="sm" @click="openNote(segment.id)">
-            {{ noteMenuLabel(segment.note) }}
-          </Button>
-          <Button
-            variant="ghost"
-            size="icon-sm"
-            class="text-destructive ml-auto"
+        <div class="flex min-h-11 items-center gap-1">
+          <div v-if="!readOnly" class="flex shrink-0">
+            <button
+              type="button"
+              class="text-muted-foreground hover:bg-accent grid size-8 place-items-center rounded-md disabled:opacity-30"
+              :disabled="index === 0"
+              :aria-label="$t('records.measureEdit.structure.moveUp', { n: index + 1 })"
+              @click="emit('moveSegment', segment.id, 'up')"
+            >
+              <ArrowUp class="size-4" />
+            </button>
+            <button
+              type="button"
+              class="text-muted-foreground hover:bg-accent grid size-8 place-items-center rounded-md disabled:opacity-30"
+              :disabled="index === window.widthSegments.length - 1"
+              :aria-label="$t('records.measureEdit.structure.moveDown', { n: index + 1 })"
+              @click="emit('moveSegment', segment.id, 'down')"
+            >
+              <ArrowDown class="size-4" />
+            </button>
+          </div>
+          <span class="text-foreground min-w-0 flex-1 truncate text-sm font-semibold">
+            {{ segmentLabel(segment) }}
+          </span>
+          <div class="w-24 shrink-0">
+            <MeasureNumberInput
+              :model-value="segment.width"
+              :label="`${segmentLabel(segment)} ${index + 1} ${$t('records.measureEdit.width')}`"
+              :disabled="readOnly"
+              suffix="cm"
+              @commit="(value) => emit('width', segment.id, value)"
+            />
+          </div>
+          <DropdownMenu v-if="!readOnly">
+            <DropdownMenuTrigger as-child>
+              <button
+                type="button"
+                class="text-dashed-line hover:bg-accent grid size-8 shrink-0 place-items-center rounded-md"
+                :aria-label="$t('records.measureEdit.structure.segmentMenu', { n: index + 1 })"
+              >
+                <EllipsisVertical class="size-4" />
+              </button>
+            </DropdownMenuTrigger>
+            <DropdownMenuContent align="end">
+              <DropdownMenuItem @select="openNote(segment.id)">
+                {{ noteMenuLabel(segment.note) }}
+              </DropdownMenuItem>
+              <DropdownMenuItem
+                @select="emit('kind', segment.id, segment.kind === 'wall' ? 'glass' : 'wall')"
+              >
+                {{ $t('records.measureEdit.structure.changeKind') }}
+              </DropdownMenuItem>
+            </DropdownMenuContent>
+          </DropdownMenu>
+          <button
+            v-if="!readOnly"
+            type="button"
+            class="border-danger-border bg-danger-bg text-danger-fg grid size-8 shrink-0 place-items-center rounded-md border"
             :aria-label="$t('records.measureEdit.structure.deleteSegment', { n: index + 1 })"
             @click="emit('removeSegment', segment.id)"
           >
-            <Trash2 />
-          </Button>
+            <Minus class="size-4" />
+          </button>
         </div>
         <MeasureNote
           v-if="noteOpen(segment)"
@@ -163,40 +179,41 @@ const total = computed(() => totalWidth(props.window.widthSegments))
       </button>
     </div>
 
-    <div class="grid grid-cols-2 gap-2">
+    <div class="space-y-1.5">
       <label
-        :ref="(el) => (heightRows.left = el as HTMLElement | null)"
-        class="space-y-1 rounded-lg border border-transparent p-1 text-sm"
-        :class="selectedHeight === 'left' ? 'border-primary bg-primary/5' : ''"
-        @focusin="emit('selectHeight', 'left')"
+        v-for="side in SIDES"
+        :key="side"
+        :ref="(el) => (heightRows[side] = el as HTMLElement | null)"
+        class="flex min-h-11 items-center justify-between gap-2 rounded-[10px] border px-3"
+        :class="
+          selectedHeight === side ? 'border-primary bg-primary/5' : 'border-[#e3e9e9] bg-[#fcfdfd]'
+        "
+        @focusin="emit('selectHeight', side)"
       >
-        <span class="text-muted-foreground text-xs font-bold uppercase">
-          {{ $t('records.order.measure.leftHeight') }}
+        <span class="text-foreground text-sm font-semibold">
+          {{
+            $t(
+              side === 'left'
+                ? 'records.order.measure.leftHeight'
+                : 'records.order.measure.rightHeight',
+            )
+          }}
         </span>
-        <MeasureNumberInput
-          :model-value="window.leftHeight"
-          :label="$t('records.order.measure.leftHeight')"
-          :disabled="readOnly"
-          suffix="cm"
-          @commit="(value) => emit('height', 'left', value)"
-        />
-      </label>
-      <label
-        :ref="(el) => (heightRows.right = el as HTMLElement | null)"
-        class="space-y-1 rounded-lg border border-transparent p-1 text-sm"
-        :class="selectedHeight === 'right' ? 'border-primary bg-primary/5' : ''"
-        @focusin="emit('selectHeight', 'right')"
-      >
-        <span class="text-muted-foreground text-xs font-bold uppercase">
-          {{ $t('records.order.measure.rightHeight') }}
+        <span class="w-24 shrink-0">
+          <MeasureNumberInput
+            :model-value="side === 'left' ? window.leftHeight : window.rightHeight"
+            :label="
+              $t(
+                side === 'left'
+                  ? 'records.order.measure.leftHeight'
+                  : 'records.order.measure.rightHeight',
+              )
+            "
+            :disabled="readOnly"
+            suffix="cm"
+            @commit="(value) => emit('height', side, value)"
+          />
         </span>
-        <MeasureNumberInput
-          :model-value="window.rightHeight"
-          :label="$t('records.order.measure.rightHeight')"
-          :disabled="readOnly"
-          suffix="cm"
-          @commit="(value) => emit('height', 'right', value)"
-        />
       </label>
     </div>
 
