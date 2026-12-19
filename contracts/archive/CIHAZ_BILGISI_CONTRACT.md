@@ -1,7 +1,7 @@
 # Cihaz Bilgisi: tablet sürüm + model gönderir, yönetici panelinde görünür — Contract
 
 **Tarih:** 2026-12-19 · **PM:** Opus · **Dev:** Sonnet
-**Durum:** DEVREDİLDİ (2026-12-19, sahibi: "Tamam devret").
+**Durum:** BİTTİ (2026-12-19, PM doğrulaması: uzakta migration, emülatörde açılış/yeniden açılış/internetsiz/öne geliş, panelde Cihazlar kartı). DEVREDİLDİ (2026-12-19, sahibi: "Tamam devret").
 **Kaynak:** sahibi 2026-12-18 "cihaz bilgisi turunu da ekle sıraya"; 2026-12-19 beyin fırtınası kararları (§1).
 **Tetik:** perdecinin tablette hangi sürümü kullandığını öğrenemedik; bulutta sürüm ya da cihaz bilgisi yok (`client_id` yalnız düzenleme tutuşunda kayıtlı).
 
