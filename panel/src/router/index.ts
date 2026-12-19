@@ -51,6 +51,7 @@ const router = createRouter({
           meta: {
             requiresAuth: true,
             companyOnly: true,
+            fullscreen: true,
             titleKey: 'records.order.crumb',
             navName: 'customers',
           },

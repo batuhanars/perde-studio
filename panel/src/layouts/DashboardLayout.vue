@@ -11,7 +11,12 @@ watch(
 </script>
 
 <template>
-  <div class="bg-background flex h-screen overflow-hidden">
+  <!-- Tam ekran sayfa (ölçü düzenleyicisi): kenar çubuğu ve üst çubuk yok, ekranın tamamı sayfanındır. -->
+  <div v-if="route.meta.fullscreen" class="bg-background h-screen overflow-hidden">
+    <RouterView />
+  </div>
+
+  <div v-else class="bg-background flex h-screen overflow-hidden">
     <AppSidebar class="hidden flex-shrink-0 lg:flex" />
 
     <div class="flex min-w-0 flex-1 flex-col overflow-hidden">

@@ -27,7 +27,7 @@ import {
 } from '@shared/domain/windowEdits'
 import { crumbOverride, crumbTrail } from '@/lib/breadcrumb'
 import { useMeasureEditor } from '@/composables/useMeasureEditor'
-import MeasureCanvas from './measure/MeasureCanvas.vue'
+import MeasureRoomCanvas from './measure/MeasureRoomCanvas.vue'
 import MeasureRoomList from './measure/MeasureRoomList.vue'
 import MeasureNote from './measure/MeasureNote.vue'
 import MeasureProducts from './measure/MeasureProducts.vue'
@@ -297,7 +297,7 @@ onBeforeUnmount(() => {
 
 <template>
   <div
-    class="space-y-4"
+    class="flex h-screen min-h-0 flex-col"
     @focusin.capture="editor.markActive()"
     @pointerdown.capture="editor.markActive()"
   >
@@ -307,16 +307,16 @@ onBeforeUnmount(() => {
       error-text=""
       @retry="editor.companyData.refetch()"
     >
-      <p v-if="editor.phase.value === 'notfound'" class="text-muted-foreground text-sm">
+      <p v-if="editor.phase.value === 'notfound'" class="text-muted-foreground p-6 text-sm">
         {{ $t('records.order.notFound') }}
       </p>
 
-      <div v-else-if="editor.phase.value === 'locked'" class="space-y-3">
+      <div v-else-if="editor.phase.value === 'locked'" class="space-y-3 p-6">
         <AlertMessage variant="error">{{ $t('records.measureEdit.lockedOrder') }}</AlertMessage>
         <Button variant="outline" @click="backToOrder">{{ $t('records.measureEdit.back') }}</Button>
       </div>
 
-      <div v-else-if="editor.phase.value === 'blocked'" class="space-y-3">
+      <div v-else-if="editor.phase.value === 'blocked'" class="space-y-3 p-6">
         <AlertMessage variant="error">
           {{
             startErrorText ??
@@ -330,14 +330,14 @@ onBeforeUnmount(() => {
 
       <p
         v-else-if="editor.phase.value === 'starting' || !order"
-        class="text-muted-foreground text-sm"
+        class="text-muted-foreground p-6 text-sm"
       >
         {{ $t('records.measureEdit.starting') }}
       </p>
 
       <template v-else>
-        <div class="flex flex-wrap items-center justify-between gap-3">
-          <h1 class="text-foreground text-xl font-bold tracking-tight">
+        <header class="flex flex-wrap items-center justify-between gap-3 border-b px-4 py-2">
+          <h1 class="text-foreground text-lg font-bold tracking-tight">
             {{ customer?.name ?? '—' }} {{ formatOrderNumber(order.number) }} ·
             {{ $t('records.measureEdit.title') }}
           </h1>
@@ -364,53 +364,57 @@ onBeforeUnmount(() => {
               {{ $t('records.measureEdit.finish') }}
             </Button>
           </div>
-        </div>
+        </header>
 
-        <AlertMessage v-if="saveErrorText" variant="error">{{ saveErrorText }}</AlertMessage>
-
-        <div
-          v-if="editor.lostText.value"
-          class="bg-muted/50 flex flex-wrap items-center justify-between gap-3 rounded-lg border px-4 py-2 text-sm"
-          role="alert"
-        >
-          <p class="text-foreground font-semibold">{{ editor.lostText.value }}</p>
-          <Button size="sm" :disabled="editor.resuming.value" @click="editor.resume()">
-            {{ $t('records.measureEdit.resume') }}
-          </Button>
-        </div>
-
-        <div
-          class="grid gap-4 lg:grid-cols-[minmax(10rem,14rem)_minmax(0,1fr)_minmax(18rem,24rem)]"
-        >
-          <MeasureRoomList
-            :rooms="order.rooms"
-            :selected-window-id="selectedWindow?.id ?? null"
-            :read-only="editor.readOnly.value"
-            @select="selectWindow"
-            @add-room="addRoom"
-            @rename-room="renameRoom"
-            @remove-room="removeRoom"
-            @add-window="addWindow"
-          />
-
-          <p
-            v-if="!selectedWindow && order.rooms.length > 0"
-            class="text-muted-foreground text-sm lg:col-span-2"
-            data-testid="no-window-selected"
+        <div v-if="saveErrorText || editor.lostText.value" class="space-y-2 px-4 pt-2">
+          <AlertMessage v-if="saveErrorText" variant="error">{{ saveErrorText }}</AlertMessage>
+          <div
+            v-if="editor.lostText.value"
+            class="bg-muted/50 flex flex-wrap items-center justify-between gap-3 rounded-lg border px-4 py-2 text-sm"
+            role="alert"
           >
-            {{ $t('records.measureEdit.structure.pickWindow') }}
-          </p>
+            <p class="text-foreground font-semibold">{{ editor.lostText.value }}</p>
+            <Button size="sm" :disabled="editor.resuming.value" @click="editor.resume()">
+              {{ $t('records.measureEdit.resume') }}
+            </Button>
+          </div>
+        </div>
 
-          <div v-if="selectedWindow && state" class="min-w-0">
-            <MeasureCanvas
-              :window="selectedWindow"
-              :shop="state.settings"
-              :selected-segment-id="selectedSegmentId"
-              @select="(id) => (selectedSegmentId = id)"
+        <!-- Geniş ekranda üç sütun (oda listesi · tuval · form), dar ekranda form tuvalin altına iner. -->
+        <div
+          class="min-h-0 flex-1 overflow-y-auto lg:grid lg:grid-cols-[minmax(10rem,14rem)_minmax(0,1fr)_minmax(18rem,24rem)] lg:overflow-hidden"
+        >
+          <div class="p-3 lg:overflow-y-auto lg:border-r">
+            <MeasureRoomList
+              :rooms="order.rooms"
+              :selected-window-id="selectedWindow?.id ?? null"
+              :read-only="editor.readOnly.value"
+              @select="selectWindow"
+              @add-room="addRoom"
+              @rename-room="renameRoom"
+              @remove-room="removeRoom"
+              @add-window="addWindow"
             />
           </div>
 
-          <aside v-if="selectedWindow" class="min-w-0 space-y-6">
+          <div class="h-[55vh] min-h-0 border-y lg:h-auto lg:border-y-0">
+            <MeasureRoomCanvas
+              v-if="selectedWindow && state"
+              :room="selectedRoom"
+              :shop="state.settings"
+              :selected-window-id="selectedWindow.id"
+              @select-window="selectWindow"
+            />
+            <p
+              v-else-if="order.rooms.length > 0"
+              class="text-muted-foreground p-4 text-sm"
+              data-testid="no-window-selected"
+            >
+              {{ $t('records.measureEdit.structure.pickWindow') }}
+            </p>
+          </div>
+
+          <aside v-if="selectedWindow" class="min-w-0 space-y-6 p-4 lg:overflow-y-auto lg:border-l">
             <div class="flex items-center justify-between gap-2">
               <h2 class="text-foreground font-bold">
                 {{ selectedRoom?.name }} ·

@@ -11,5 +11,7 @@ declare module 'vue-router' {
     titleKey?: string
     /** Sol menüde bu adlı öğe etkin görünür (alt sayfalar için). */
     navName?: string
+    /** Tam ekran sayfa: kenar çubuğu ve üst çubuk gizlenir (ölçü düzenleyicisi). */
+    fullscreen?: boolean
   }
 }
