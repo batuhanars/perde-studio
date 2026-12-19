@@ -1,7 +1,7 @@
 # Web D4b: Panelde ölçü yapısı (oda, pencere, parça ekle/sil/sırala) — Contract
 
 **Tarih:** 2026-12-19 · **PM:** Opus · **Dev:** Sonnet
-**Durum:** TASLAK (2026-12-19). Beş madde sahibi onaylı; devret bekleniyor. §1/5a açık soru.
+**Durum:** DEVREDİLDİ (2026-12-19, sahibi: "Tamam onaylıyorum devredebilirsin"). §1/5a karara bağlandı: turdan çıktı.
 **Kaynak:** 2026-12-19 D4b beyin fırtınası (sahibi: "Bu 5 maddeyi onayladım"). Önceki: `archive/WEB_D4A_OLCU_DUZELTME_CONTRACT.md` (editör, tutuş, kendiliğinden kaydetme kuyruğu, shared'a taşıma deseni).
 
 Dev push etmez, uzağa uygulamaz. **Sunucu değişikliği beklenmez:** yapı değişikliği de `orderChangeRows(lastSaved, draft)` farkıyla mevcut yazma yolundan gider (yeni satır = insert, silinen = silme, D4a kuyruğu). Fark yolunun oda/pencere/parça **silmeyi** zaten taşıdığını dev ilk iş doğrular; taşımıyorsa dur, PM'e dön. Kod İngilizce, arayüz Türkçe. Contract dışı bir şey gerekirse durur, PM'e döner.
@@ -30,7 +30,7 @@ Panelin ölçü düzenleyicisinde (`/orders/:id/measure`) tabletteki **yapı** i
 3. **Sıralama yalnız parçada, yukarı/aşağı tuşlarıyla** (tablet `moveSegmentUp/Down`). Sürükle-bırak yok. İlk parçada "yukarı", sonuncuda "aşağı" pasif.
 4. **Kilitli sipariş:** yapı tuşları görünmez (D3/D4a deseni, `isOrderLocked`).
 5. **D4a sapmaları:**
-   - **(a) Kumaş "son kullanılan" — AÇIK SORU.** Bulgu: `fabrics.last_used_at` buluta gitmez, bilerek yerel (`shared/sync/mapping.ts` "gitmez"). Panelde kumaş seçmek tabletin sırasını etkileyemez. PM önerisi: **bu turdan çıkar**, panel seçicinin sırası cila turunda aramayla birlikte ele alınsın. Sahibi karar verene kadar dev bu maddeye dokunmaz.
+   - **(a) Kumaş "son kullanılan": BU TURDA YOK** (sahibi, 2026-12-19). `fabrics.last_used_at` buluta gitmez, bilerek yerel (`shared/sync/mapping.ts`); panelden seçim tabletin sırasını etkileyemez. Panel seçicinin sırası cila turunda aramayla birlikte ele alınır. Dev bu maddeye dokunmaz.
    - **(b) Parça notu:** bu turda. `setNoteInRooms(..., { kind: 'segment', segmentId })` zaten shared'da; panelde parça satırında not kutusu/düğmesi, etiket tabletteki (`noteTargetInfo`).
 
 ## 2. Ortak kod (`shared/`)
