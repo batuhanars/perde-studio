@@ -1,8 +1,24 @@
 <script setup lang="ts">
+import { Trash2 } from 'lucide-vue-next'
 import { formatOrderNumber } from '@shared/domain/order'
 import { setNoteInRooms, type LayerEditCatalog } from '@shared/domain/layerEdits'
 import type { QuantityCatalog } from '@shared/domain/quantity'
 import { withUpdatedRooms } from '@shared/domain/roomTree'
+import {
+  addRoomToRooms,
+  addSegmentInRooms,
+  addWindowToRoom,
+  markMeasuring,
+  moveSegmentInRooms,
+  removeRoomFromRooms,
+  removeSegmentInRooms,
+  removeWindowFromRooms,
+  renameRoomInRooms,
+  roomHasContent,
+  segmentHasContent,
+  windowHasContent,
+} from '@shared/domain/structureEdits'
+import { REFERENCE_WINDOW_BOX_DP } from '@shared/drawing/windowBox'
 import type { Room, SegmentKind } from '@shared/domain/types'
 import {
   setSegmentKindInRooms,
@@ -36,13 +52,24 @@ const customer = computed(
   () => state.value?.customers.find((c) => c.id === order.value?.customerId) ?? null,
 )
 
-const selectedWindowId = ref<string | null>(null)
+/** `undefined` = henüz seçim yok (ilk pencere gösterilir); `null` = bilerek boş (silinen pencereden sonra). */
+const selectedWindowId = ref<string | null | undefined>(undefined)
 const selectedSegmentId = ref<string | null>(null)
 
 const allWindows = computed(() => order.value?.rooms.flatMap((room) => room.windows) ?? [])
-const selectedWindow = computed(
+const selectedWindow = computed(() => {
+  if (selectedWindowId.value === null) return null
+  if (selectedWindowId.value === undefined) return allWindows.value[0] ?? null
+  return allWindows.value.find((w) => w.id === selectedWindowId.value) ?? null
+})
+const selectedRoom = computed(
   () =>
-    allWindows.value.find((w) => w.id === selectedWindowId.value) ?? allWindows.value[0] ?? null,
+    order.value?.rooms.find((room) =>
+      room.windows.some((w) => w.id === selectedWindow.value?.id),
+    ) ?? null,
+)
+const selectedWindowNumber = computed(
+  () => (selectedRoom.value?.windows.findIndex((w) => w.id === selectedWindow.value?.id) ?? 0) + 1,
 )
 watch(selectedWindow, (win, previous) => {
   if (win?.id !== previous?.id) selectedSegmentId.value = null
@@ -103,6 +130,98 @@ function setHeight(side: 'left' | 'right', value: number | null): void {
   editor.edit((o) =>
     withUpdatedRooms(o, (rooms) => setWindowHeightInRooms(rooms, win.id, side, value)),
   )
+}
+
+// --- Yapı (Web D4b): kurallar `shared/domain/structureEdits.ts`te; burada seçim ve onaylar. ---
+function addRoom(): void {
+  editor.edit((o) => markMeasuring(withUpdatedRooms(o, (rooms) => addRoomToRooms(rooms).rooms)))
+}
+
+function renameRoom(roomId: string, name: string): void {
+  editRooms((rooms) => renameRoomInRooms(rooms, roomId, name))
+}
+
+async function removeRoom(roomId: string): Promise<void> {
+  const room = order.value?.rooms.find((r) => r.id === roomId)
+  if (!room) return
+  if (roomHasContent(room)) {
+    const ok = await confirm({
+      title: t('records.measureEdit.structure.deleteRoomTitle'),
+      description: t('records.measureEdit.structure.deleteRoomDescription', { name: room.name }),
+      confirmLabel: t('records.measureEdit.structure.deleteRoomConfirm'),
+      cancelLabel: t('records.measureEdit.structure.cancel'),
+      variant: 'destructive',
+    })
+    if (!ok) return
+  }
+  if (room.windows.some((w) => w.id === selectedWindow.value?.id)) selectedWindowId.value = null
+  editRooms((rooms) => removeRoomFromRooms(rooms, roomId))
+}
+
+function addWindow(roomId: string): void {
+  let windowId: string | null = null
+  editRooms((rooms) => {
+    const added = addWindowToRoom(rooms, roomId, REFERENCE_WINDOW_BOX_DP)
+    windowId = added.windowId
+    return added.rooms
+  })
+  if (windowId !== null) selectWindow(windowId)
+}
+
+async function removeWindow(): Promise<void> {
+  const win = selectedWindow.value
+  const room = selectedRoom.value
+  if (!win || !room) return
+  if (windowHasContent(win)) {
+    const ok = await confirm({
+      title: t('records.measureEdit.structure.deleteWindow'),
+      description: t('records.measureEdit.structure.deleteWindowDescription'),
+      confirmLabel: t('records.measureEdit.structure.deleteWindowConfirm'),
+      cancelLabel: t('records.measureEdit.structure.cancel'),
+      variant: 'destructive',
+    })
+    if (!ok) return
+  }
+  // Seçim aynı odanın başka penceresine, yoksa boşa düşer.
+  selectedWindowId.value = room.windows.find((w) => w.id !== win.id)?.id ?? null
+  editRooms((rooms) => removeWindowFromRooms(rooms, win.id))
+}
+
+function addSegment(kind: SegmentKind): void {
+  const win = selectedWindow.value
+  const catalog = quantityCatalog.value
+  if (!win || !catalog) return
+  editRooms((rooms) => addSegmentInRooms(rooms, win.id, kind, catalog))
+}
+
+async function removeSegment(segmentId: string): Promise<void> {
+  const win = selectedWindow.value
+  const catalog = quantityCatalog.value
+  if (!win || !catalog) return
+  if (segmentHasContent(win, segmentId)) {
+    const ok = await confirm({
+      title: t('records.measureEdit.structure.deleteSegmentTitle'),
+      description: t('records.measureEdit.structure.deleteSegmentDescription'),
+      confirmLabel: t('records.measureEdit.structure.deleteSegmentConfirm'),
+      cancelLabel: t('records.measureEdit.structure.cancel'),
+      variant: 'destructive',
+    })
+    if (!ok) return
+  }
+  if (selectedSegmentId.value === segmentId) selectedSegmentId.value = null
+  editRooms((rooms) => removeSegmentInRooms(rooms, win.id, segmentId, catalog))
+}
+
+function moveSegment(segmentId: string, direction: 'up' | 'down'): void {
+  const win = selectedWindow.value
+  if (!win) return
+  editRooms((rooms) => moveSegmentInRooms(rooms, win.id, segmentId, direction))
+}
+
+function setSegmentNote(segmentId: string, text: string): void {
+  const win = selectedWindow.value
+  if (!win) return
+  editRooms((rooms) => setNoteInRooms(rooms, win.id, { kind: 'segment', segmentId }, text))
 }
 
 const statusText = computed(() => {
@@ -260,19 +379,27 @@ onBeforeUnmount(() => {
           </Button>
         </div>
 
-        <p v-if="allWindows.length === 0" class="text-muted-foreground text-sm">
-          {{ $t('records.order.measure.noRooms') }}
-        </p>
-
         <div
-          v-else
           class="grid gap-4 lg:grid-cols-[minmax(10rem,14rem)_minmax(0,1fr)_minmax(18rem,24rem)]"
         >
           <MeasureRoomList
             :rooms="order.rooms"
             :selected-window-id="selectedWindow?.id ?? null"
+            :read-only="editor.readOnly.value"
             @select="selectWindow"
+            @add-room="addRoom"
+            @rename-room="renameRoom"
+            @remove-room="removeRoom"
+            @add-window="addWindow"
           />
+
+          <p
+            v-if="!selectedWindow && order.rooms.length > 0"
+            class="text-muted-foreground text-sm lg:col-span-2"
+            data-testid="no-window-selected"
+          >
+            {{ $t('records.measureEdit.structure.pickWindow') }}
+          </p>
 
           <div v-if="selectedWindow && state" class="min-w-0">
             <MeasureCanvas
@@ -284,6 +411,21 @@ onBeforeUnmount(() => {
           </div>
 
           <aside v-if="selectedWindow" class="min-w-0 space-y-6">
+            <div class="flex items-center justify-between gap-2">
+              <h2 class="text-foreground font-bold">
+                {{ selectedRoom?.name }} ·
+                {{ $t('records.order.measure.window', { n: selectedWindowNumber }) }}
+              </h2>
+              <Button
+                v-if="!editor.readOnly.value"
+                variant="outline"
+                size="sm"
+                class="text-destructive"
+                @click="removeWindow"
+              >
+                <Trash2 />{{ $t('records.measureEdit.structure.deleteWindow') }}
+              </Button>
+            </div>
             <MeasureWindowForm
               :window="selectedWindow"
               :read-only="editor.readOnly.value"
@@ -292,6 +434,10 @@ onBeforeUnmount(() => {
               @width="setWidth"
               @kind="setKind"
               @height="setHeight"
+              @add-segment="addSegment"
+              @remove-segment="removeSegment"
+              @move-segment="moveSegment"
+              @note="setSegmentNote"
             />
             <div class="space-y-1">
               <p class="text-muted-foreground text-xs font-bold uppercase">
