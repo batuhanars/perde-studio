@@ -77,7 +77,7 @@ Tablet için tasarlandı (yatay ekran).
 - Hesabın bitiş tarihi 2099, Perde Studio Demo firması (PM 12-04). Üretim başvurusundan önce PM girişi bir kez dener.
 
 ## 5. Veri güvenliği formu (2026-12-07, bulut + giriş; sahibi Console'a girdi, önizleme PM'le kontrol edildi)
-Gerekçe: uygulama girişte e-posta ve parola gönderir; girilen bütün iş verisi (müşteri, sipariş, imza, firma bilgileri, logo) şifreli bağlantıyla firmanın bulut alanına (Supabase, AB) senkron edilir. Supabase, Cloudflare, Resend bizim adımıza işleyen hizmet sağlayıcılar: Play tanımında **paylaşım değil**. Reklam, analiz, çökme raporu SDK'sı yok; cihaz kimliği, konum toplanmaz.
+Gerekçe: uygulama girişte e-posta ve parola gönderir; girilen bütün iş verisi (müşteri, sipariş, imza, firma bilgileri, logo) şifreli bağlantıyla firmanın bulut alanına (Supabase, AB) senkron edilir. Supabase, Cloudflare, Resend bizim adımıza işleyen hizmet sağlayıcılar: Play tanımında **paylaşım değil**. Reklam, analiz, çökme raporu SDK'sı yok; konum toplanmaz. 1.0.21'den beri uygulama sürümü, cihaz modeli ve uygulamaya özel rastgele kimlik toplanır (bkz. §5a). Bu gerekçe iç kayıttır; Console formunda serbest metin alanı yok.
 
 **Genel sorular**
 - Uygulamanız gerekli kullanıcı verisi türlerinden herhangi birini topluyor veya paylaşıyor mu? → **Evet**
