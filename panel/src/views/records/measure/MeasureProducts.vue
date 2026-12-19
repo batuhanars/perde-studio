@@ -16,6 +16,7 @@ import {
   showsSizeChips,
   sizeEntryLayer,
 } from '@shared/domain/product'
+import { formatMeasurement } from '@shared/domain/measurement'
 import { optionsFormRows } from '@shared/domain/optionsForm'
 import { optionsSummary } from '@shared/domain/productOptions'
 import { glassPositionText, panelUnits } from '@shared/domain/productPanel'
@@ -197,7 +198,7 @@ const rustikIds = computed(() => {
             />
             <p v-if="sizes(item.layer).width.fromWindow" class="text-muted-foreground text-xs">
               {{ $t('records.measureEdit.products.fromWindow') }}:
-              {{ sizes(item.layer).width.value }}
+              {{ formatMeasurement(sizes(item.layer).width.value) }}
             </p>
           </div>
           <div v-if="sizes(item.layer).height !== null" class="space-y-1">
@@ -213,7 +214,7 @@ const rustikIds = computed(() => {
             />
             <p v-if="sizes(item.layer).height!.fromWindow" class="text-muted-foreground text-xs">
               {{ $t('records.measureEdit.products.fromWindow') }}:
-              {{ sizes(item.layer).height!.value }}
+              {{ formatMeasurement(sizes(item.layer).height!.value) }}
             </p>
           </div>
         </div>

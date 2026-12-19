@@ -270,6 +270,11 @@ describe('formatMeasurement', () => {
     expect(formatMeasurement(96.5)).toBe('96,5');
     expect(parseNum(formatMeasurement(96.5))).toBe(96.5);
   });
+
+  it('panelde ölçü kutusunun yanındaki "pencereden" ipucu da virgüllü (140.5 → 140,5)', () => {
+    expect(formatMeasurement(140.5)).toBe('140,5');
+    expect(formatMeasurement(0.25)).toBe('0,25');
+  });
 });
 
 describe('computeUnitlessKeypadDisplay (birimsiz tuş takımı kipi)', () => {
