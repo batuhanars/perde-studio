@@ -1,7 +1,7 @@
 # Web D5: Panelde ölçü tuvali (tam ekran, oda tuvali, Figma tarzı kullanım) — Contract
 
 **Tarih:** 2026-12-19 · **PM:** Opus · **Dev:** Sonnet
-**Durum:** TASLAK (2026-12-19). Kararlar sahibi onaylı; devret bekleniyor.
+**Durum:** DEVREDİLDİ (2026-12-19, sahibi: "Tamam onaylıyorum devredebilirsin").
 **Kaynak:** 2026-12-19 beyin fırtınası (D4b doğrulaması sonrası). Önceki: `archive/WEB_D4A_OLCU_DUZELTME_CONTRACT.md` (editör, tutuş, yazma kuyruğu), `archive/WEB_D4B_YAPI_CONTRACT.md` (yapı işlemleri). Dilim 2'nin (1)–(4) adımları bitti; bu tur onun cilası.
 
 Dev push etmez, uzağa uygulamaz. **Sunucu değişikliği yok, tablet kodu değişmez** (yalnız `shared/` ve `panel/`; tablet regresyonu gerekirse PM yapar). Kod İngilizce, arayüz Türkçe. Contract dışı bir şey gerekirse durur, PM'e döner.
