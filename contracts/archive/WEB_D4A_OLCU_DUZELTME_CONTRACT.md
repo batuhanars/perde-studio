@@ -1,7 +1,7 @@
 # Web D4a: Panelde ölçü düzeltme ve fiyat (var olan pencerelerde) — Contract
 
 **Tarih:** 2026-12-19 · **PM:** Opus · **Dev:** Sonnet
-**Durum:** DEVREDİLDİ (2026-12-19, sahibi: "Onaylıyorum").
+**Durum:** BİTTİ (2026-12-19). PM doğrulaması: tablet regresyonu release APK ile emülatörde (ölçü + "180+5", Tül/Jaluzi ekleme, Seçenekler koşullu satırlar, fiyat 4,50×100=450, geri al/yinele, force-stop sonrası veri yerinde); panel gerçek sunucuyla (devral, "180+10", virgüllü ölçü, not, tablete senkron, bağlantı kopukken Kaydedilemedi → Tekrar Dene → sunucuda yazılı). Dev sapmaları (markFabricUsed yok, parça notu yok, sade katalog seçici, Devam Et birleştirmez) D4b/cila turuna not.
 **Kaynak:** vault `perde-app-faz2-tasarim.md` §9.10 "Dilim 2 sırası" (4) web ölçü düzenleyicisi; 2026-12-19 beyin fırtınası. Önceki: `archive/WEB_D3_PARA_CONTRACT.md` (tutuş, `orderChangeRows`, shared'a taşıma deseni), `archive/WEB_D2_FORMLAR_CONTRACT.md` (Düzenlemek için aç).
 
 Dev push etmez, uzağa uygulamaz. Bu turda **sunucu değişikliği beklenmez** (tutuş tazeleme = aynı istemcinin `order_edit_claim` çağrısı; yazma = `orderChangeRows` + mevcut yazma yolu). Gerekirse dur, PM'e dön. Kod İngilizce, arayüz Türkçe. Contract dışı bir şey gerekirse durur, PM'e döner.
