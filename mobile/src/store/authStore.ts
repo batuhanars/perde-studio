@@ -13,6 +13,7 @@ import {
 } from '../remote/auth';
 import { AUTH_ENABLED, isRemoteConfigured } from '../remote/config';
 import { type RemoteError, RemoteFailure, toRemoteFailure } from '../remote/errors';
+import { reportDeviceOnce, resetDeviceReport } from '../remote/reportDevice';
 import {
   bumpClockHighWater,
   resetClockHighWater,
@@ -112,6 +113,8 @@ export const useAuthStore = create<AuthStore>((set, get) => {
     const clock = resetClockHighWater(deviceNowAtFetch);
     set({ status, access: accessFrom(status, deviceNowAtFetch, clock), phase: 'ready' });
     void loadEmail();
+    // Cihaz bilgisi (Cihaz Bilgisi contract §3): açılış yenilemesi ve girişin ortak noktası; beklenmez, sessiz.
+    void reportDeviceOnce();
   }
 
   async function loadEmail(): Promise<void> {
@@ -120,6 +123,7 @@ export const useAuthStore = create<AuthStore>((set, get) => {
 
   function applySignedOut(): void {
     clearCachedStatus(); // boundCompanyId kalır: yalnız Çıkış Yap (completeSignOut) siler
+    resetDeviceReport();
     set({ phase: 'signedOut', status: null, access: null, email: null });
   }
 

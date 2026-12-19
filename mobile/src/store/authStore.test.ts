@@ -50,6 +50,13 @@ jest.mock('../remote/auth', () => ({
   getStoredEmail: () => mockGetStoredEmail(),
 }));
 
+const mockReportDevice = jest.fn(async () => {});
+const mockResetDeviceReport = jest.fn();
+jest.mock('../remote/reportDevice', () => ({
+  reportDeviceOnce: () => mockReportDevice(),
+  resetDeviceReport: () => mockResetDeviceReport(),
+}));
+
 import { useAuthStore } from './authStore';
 import { isReadOnlyMode } from './writeGate';
 
@@ -78,6 +85,41 @@ beforeEach(() => {
   mockFetchStatus.mockReset();
   mockRemoteSignIn.mockReset();
   useAuthStore.setState({ ...INITIAL, phase: 'checking', status: null, access: null, email: null }, true);
+});
+
+describe('authStore cihaz bilgisi (Cihaz Bilgisi §3)', () => {
+  it('açılışta durum yenilenince bildirilir', async () => {
+    mockFetchStatus.mockResolvedValue(status());
+    await useAuthStore.getState().bootstrap();
+    expect(mockReportDevice).toHaveBeenCalledTimes(1);
+  });
+
+  it('girişten sonra bildirilir', async () => {
+    mockFetchStatus.mockResolvedValue(status());
+    mockRemoteSignIn.mockResolvedValue(undefined);
+    await useAuthStore.getState().signIn('usta@ornek.com', 'parola');
+    expect(mockReportDevice).toHaveBeenCalledTimes(1);
+  });
+
+  it('oturum yokken bildirilmez', async () => {
+    mockHasSession = false;
+    await useAuthStore.getState().bootstrap();
+    expect(mockReportDevice).not.toHaveBeenCalled();
+  });
+
+  it('bildirim hatası açılışı bozmaz ve beklenmez', async () => {
+    mockFetchStatus.mockResolvedValue(status());
+    mockReportDevice.mockReturnValueOnce(new Promise<void>(() => {}));
+    await useAuthStore.getState().bootstrap();
+    expect(useAuthStore.getState().phase).toBe('ready');
+  });
+
+  it('çıkışta bayrak sıfırlanır', async () => {
+    mockFetchStatus.mockResolvedValue(status());
+    await useAuthStore.getState().bootstrap();
+    await useAuthStore.getState().completeSignOut();
+    expect(mockResetDeviceReport).toHaveBeenCalled();
+  });
 });
 
 describe('authStore.bootstrap', () => {
