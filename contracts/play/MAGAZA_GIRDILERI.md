@@ -100,16 +100,16 @@ Gerekçe: uygulama girişte e-posta ve parola gönderir; girilen bütün iş ver
 
 Seçilmeyenler: konum, web geçmişi, mesajlar, ses, dosyalar, takvim, kişiler, sağlık, uygulama bilgileri ve performans (çökme/teşhis), cihaz veya diğer kimlikler.
 
-### 5a. 1.0.21 (kod 22) ile eklenecekler — cihaz bilgisi (TASLAK 2026-12-19, sahibi Console'a girer)
+### 5a. 1.0.21 (kod 22) ile eklenecekler — cihaz bilgisi (Console'a girildi 2026-12-19, sahibi)
 1.0.21'den itibaren tablet açılışta ve girişte bir kez gönderir: uygulama sürümü + versionCode, Android sürümü, cihaz üreticisi + modeli, uygulamaya özel rastgele kimlik (`client_id`, UUID; IMEI/seri no/reklam kimliği değil). Kaynak: `contracts/archive/CIHAZ_BILGISI_CONTRACT.md`. Yukarıdaki "Seçilmeyenler" satırındaki iki kategori artık seçilir; bu yüzden "cihaz kimliği toplanmaz" gerekçe cümlesi de eskidi.
 
 | Kategori → tür | Ne | Zorunlu mu | Amaç |
 |---|---|---|---|
-| Cihaz veya diğer kimlikler → Cihaz veya diğer kimlikler | uygulamaya özel rastgele kimlik (`client_id`) | **Zorunlu** (kapatılamaz) | Analiz, Uygulama işlevi (düzenleme tutuşu da bu kimliği kullanır) |
-| Uygulama bilgileri ve performansı → Diğer uygulama performans verileri | uygulama sürümü, Android sürümü, cihaz modeli | **Zorunlu** | Analiz |
+| Cihaz veya diğer kimlikler → Cihaz veya diğer kimlikler | uygulamaya özel rastgele kimlik (`client_id`) | **Zorunlu** (kapatılamaz) | Uygulama işlevi |
+| Uygulama bilgileri ve performansı → Teşhisler | uygulama sürümü, Android sürümü, cihaz modeli | **Zorunlu** | Uygulama işlevi |
 
 İkisi de: Toplanır **Evet** · Paylaşılır **Hayır** · Geçici işleme **Hayır** · aktarımda şifreli · hesap silinince silinir.
-**PM notu (emin olunmayan yer):** model/Android sürümünün Play'deki tam karşılığı "Diğer uygulama performans verileri" mi "Teşhis" mi, Console'daki açıklama metnine bakılarak seçilir; ikisi de aynı derecede doğruysa "Diğer" seçilir (çökme/teşhis verisi toplamıyoruz). Gerekçe cümlesi şöyle güncellenir: "Reklam, analiz ve çökme raporu SDK'sı yok; konum toplanmaz. Uygulama sürümü, cihaz modeli ve uygulamaya özel rastgele bir kimlik destek ve sürüm takibi için firmanın hesabıyla saklanır."
+Karar (2026-12-19): sürüm/model "Teşhisler" altında (Google tanımı "teknik teşhis"; "Diğer" listede karşılığı olmayan veri için). Kilitlenme günlükleri ve "Diğer uygulama performans verileri" seçilmedi. Amaç ikisinde de yalnız Uygulama işlevi (destek ve sürüm takibi; analiz/reklam yok). Gerekçe cümlesi: "Reklam, analiz ve çökme raporu SDK'sı yok; konum toplanmaz. Uygulama sürümü, cihaz modeli ve uygulamaya özel rastgele bir kimlik destek ve sürüm takibi için firmanın hesabıyla saklanır."
 
 İzinler (`dumpsys` 2026-10-21, 1.0.18'de üç `uses-feature required=false`): INTERNET, ACCESS_NETWORK_STATE, VIBRATE + kütüphane iç izni; kamera, mikrofon, konum yok. Logo ve yedek dosyası sistem seçicileriyle, izinsiz.
 
