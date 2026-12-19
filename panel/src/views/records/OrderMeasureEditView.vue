@@ -1,6 +1,7 @@
 <script setup lang="ts">
-import { Trash2 } from 'lucide-vue-next'
-import { formatOrderNumber } from '@shared/domain/order'
+import { Plus, Trash2 } from 'lucide-vue-next'
+import { missingSummaryText, roomMissing } from '@shared/domain/missing'
+import { formatOrderNumber, measurementSubtitle } from '@shared/domain/order'
 import { setNoteInRooms, type LayerEditCatalog } from '@shared/domain/layerEdits'
 import type { QuantityCatalog } from '@shared/domain/quantity'
 import { withUpdatedRooms } from '@shared/domain/roomTree'
@@ -28,14 +29,18 @@ import {
 } from '@shared/domain/windowEdits'
 import { crumbOverride, crumbTrail } from '@/lib/breadcrumb'
 import { useMeasureEditor } from '@/composables/useMeasureEditor'
+import MeasureCanvasHeader from './measure/MeasureCanvasHeader.vue'
+import MeasurePanelHandle from './measure/MeasurePanelHandle.vue'
 import MeasureRoomCanvas from './measure/MeasureRoomCanvas.vue'
 import MeasureRoomList from './measure/MeasureRoomList.vue'
 import MeasureNote from './measure/MeasureNote.vue'
 import MeasureProducts from './measure/MeasureProducts.vue'
+import MeasureTopBar from './measure/MeasureTopBar.vue'
 import MeasureWindowForm from './measure/MeasureWindowForm.vue'
 
 /**
- * Ölçüyü Düzenle (Web D4a, `/orders/:id/measure`): üç parça: sol oda/pencere listesi, orta çizim, sağ özellikler.
+ * Ölçüyü Düzenle (Web D4a, `/orders/:id/measure`): tablet ölçü ekranının aynı düzeni (D6): üst şerit, sol oda listesi,
+ * orta tuval, sağ özellikler; sol ve sağ panel daraltılabilir.
  * Değişiklikler otomatik yazılır (sayı kutuları odak çıkışında/Enter'da, seçimler anında); durum "Kaydediliyor… /
  * Kaydedildi / Kaydedilemedi". Tutuş girişte alınır, etkinlik sürdükçe tazelenir; yitirilirse salt okunur olur.
  */
@@ -53,8 +58,9 @@ const customer = computed(
   () => state.value?.customers.find((c) => c.id === order.value?.customerId) ?? null,
 )
 
-/** `undefined` = henüz seçim yok (ilk pencere gösterilir); `null` = bilerek boş (silinen pencereden sonra). */
-const selectedWindowId = ref<string | null | undefined>(undefined)
+/** Seçili oda; seçim yoksa (ya da silindiyse) ilk oda. Odaya geçilince ilk pencere seçili gelir (D6). */
+const selectedRoomId = ref<string | null>(null)
+const selectedWindowId = ref<string | null>(null)
 /** Tuvalde/formda seçili ölçü (parça genişliği ya da yükseklik); form ve tuval aynı seçimi paylaşır (D5c). */
 const selectedTarget = ref<MeasureTarget | null>(null)
 const selectedSegmentId = computed(() =>
@@ -70,17 +76,15 @@ const selectedHeight = computed(() =>
     : null,
 )
 
-const allWindows = computed(() => order.value?.rooms.flatMap((room) => room.windows) ?? [])
-const selectedWindow = computed(() => {
-  if (selectedWindowId.value === null) return null
-  if (selectedWindowId.value === undefined) return allWindows.value[0] ?? null
-  return allWindows.value.find((w) => w.id === selectedWindowId.value) ?? null
-})
+const rooms = computed(() => order.value?.rooms ?? [])
 const selectedRoom = computed(
+  () => rooms.value.find((room) => room.id === selectedRoomId.value) ?? rooms.value[0] ?? null,
+)
+const selectedWindow = computed(
   () =>
-    order.value?.rooms.find((room) =>
-      room.windows.some((w) => w.id === selectedWindow.value?.id),
-    ) ?? null,
+    selectedRoom.value?.windows.find((w) => w.id === selectedWindowId.value) ??
+    selectedRoom.value?.windows[0] ??
+    null,
 )
 const selectedWindowNumber = computed(
   () => (selectedRoom.value?.windows.findIndex((w) => w.id === selectedWindow.value?.id) ?? 0) + 1,
@@ -89,6 +93,32 @@ watch(selectedWindow, (win) => {
   if (selectedTarget.value !== null && selectedTarget.value.windowId !== win?.id)
     selectedTarget.value = null
 })
+
+// Paneller (tablet `PanelHandle`): oda kalmayınca ikisi de açılır.
+const roomListOpen = ref(true)
+const propertiesOpen = ref(true)
+watch(
+  () => rooms.value.length,
+  (count, before) => {
+    if (before > 0 && count === 0) {
+      roomListOpen.value = true
+      propertiesOpen.value = true
+    }
+  },
+)
+/** Tablet `LAYOUT`: oda listesi %17,6 (200-280), özellik paneli %23,4 (260-360); kapanınca 0. */
+const roomListWidth = computed(() => (roomListOpen.value ? 'clamp(200px, 17.6%, 280px)' : '0px'))
+const propertiesWidth = computed(() =>
+  propertiesOpen.value ? 'clamp(260px, 23.4%, 360px)' : '0px',
+)
+const handleEdge = (open: boolean, width: string) => (open ? `calc(${width} - 18px)` : '0px')
+
+const missingText = computed(() =>
+  selectedRoom.value === null ? null : missingSummaryText(roomMissing(selectedRoom.value)),
+)
+const subtitle = computed(() =>
+  measurementSubtitle(order.value ?? null, selectedRoom.value?.name ?? null),
+)
 
 const quantityCatalog = computed<QuantityCatalog | null>(() =>
   state.value === undefined
@@ -117,13 +147,21 @@ function setWindowNote(text: string): void {
   editRooms((rooms) => setNoteInRooms(rooms, win.id, { kind: 'window' }, text))
 }
 
+function selectRoom(roomId: string): void {
+  selectedRoomId.value = roomId
+  selectedWindowId.value = null
+  selectedTarget.value = null
+}
+
 function selectWindow(id: string): void {
+  const room = rooms.value.find((r) => r.windows.some((w) => w.id === id))
+  if (room) selectedRoomId.value = room.id
   selectedWindowId.value = id
   selectedTarget.value = null
 }
 
 function selectTarget(target: MeasureTarget): void {
-  selectedWindowId.value = target.windowId
+  selectWindow(target.windowId)
   selectedTarget.value = target
 }
 function selectSegment(segmentId: string): void {
@@ -167,7 +205,17 @@ function setHeight(side: 'left' | 'right', value: number | null): void {
 
 // --- Yapı (Web D4b): kurallar `shared/domain/structureEdits.ts`te; burada seçim ve onaylar. ---
 function addRoom(): void {
-  editor.edit((o) => markMeasuring(withUpdatedRooms(o, (rooms) => addRoomToRooms(rooms).rooms)))
+  let roomId: string | null = null
+  editor.edit((o) =>
+    markMeasuring(
+      withUpdatedRooms(o, (list) => {
+        const added = addRoomToRooms(list)
+        roomId = added.roomId
+        return added.rooms
+      }),
+    ),
+  )
+  if (roomId !== null) selectRoom(roomId)
 }
 
 function renameRoom(roomId: string, name: string): void {
@@ -187,11 +235,17 @@ async function removeRoom(roomId: string): Promise<void> {
     })
     if (!ok) return
   }
-  if (room.windows.some((w) => w.id === selectedWindow.value?.id)) selectedWindowId.value = null
-  editRooms((rooms) => removeRoomFromRooms(rooms, roomId))
+  if (selectedRoom.value?.id === roomId) {
+    selectedRoomId.value = null
+    selectedWindowId.value = null
+    selectedTarget.value = null
+  }
+  editRooms((list) => removeRoomFromRooms(list, roomId))
 }
 
-function addWindow(roomId: string): void {
+function addWindow(): void {
+  const roomId = selectedRoom.value?.id
+  if (roomId === undefined) return
   let windowId: string | null = null
   editRooms((rooms) => {
     const added = addWindowToRoom(rooms, roomId, REFERENCE_WINDOW_BOX_DP)
@@ -217,6 +271,7 @@ async function removeWindow(): Promise<void> {
   }
   // Seçim aynı odanın başka penceresine, yoksa boşa düşer.
   selectedWindowId.value = room.windows.find((w) => w.id !== win.id)?.id ?? null
+  selectedTarget.value = null
   editRooms((rooms) => removeWindowFromRooms(rooms, win.id))
 }
 
@@ -369,35 +424,18 @@ onBeforeUnmount(() => {
       </p>
 
       <template v-else>
-        <header class="flex flex-wrap items-center justify-between gap-3 border-b px-4 py-2">
-          <h1 class="text-foreground text-lg font-bold tracking-tight">
-            {{ customer?.name ?? '—' }} {{ formatOrderNumber(order.number) }} ·
-            {{ $t('records.measureEdit.title') }}
-          </h1>
-          <div class="flex items-center gap-3">
-            <p
-              class="text-muted-foreground text-sm"
-              :class="editor.status.value === 'failed' ? 'text-destructive font-semibold' : ''"
-              role="status"
-              aria-live="polite"
-              data-testid="save-status"
-            >
-              {{ statusText }}
-            </p>
-            <Button
-              v-if="editor.status.value === 'failed'"
-              size="sm"
-              variant="outline"
-              :disabled="editor.readOnly.value"
-              @click="editor.retry()"
-            >
-              {{ $t('records.measureEdit.status.retry') }}
-            </Button>
-            <Button size="sm" @click="backToOrder">
-              {{ $t('records.measureEdit.finish') }}
-            </Button>
-          </div>
-        </header>
+        <MeasureTopBar
+          :customer-name="customer?.name ?? '—'"
+          :subtitle="subtitle"
+          :missing-text="missingText"
+          :status-text="statusText"
+          :status-failed="editor.status.value === 'failed'"
+          :retry-visible="editor.status.value === 'failed'"
+          :retry-disabled="editor.readOnly.value"
+          @back="backToOrder"
+          @finish="backToOrder"
+          @retry="editor.retry()"
+        />
 
         <div v-if="saveErrorText || editor.lostText.value" class="space-y-2 px-4 pt-2">
           <AlertMessage v-if="saveErrorText" variant="error">{{ saveErrorText }}</AlertMessage>
@@ -413,96 +451,141 @@ onBeforeUnmount(() => {
           </div>
         </div>
 
-        <!-- Geniş ekranda üç sütun (oda listesi · tuval · form), dar ekranda form tuvalin altına iner. -->
+        <!-- Oda yoksa tuval ortasında "Oda Ekle" (tablet `EmptyCanvasState`); panel ve tutamaklar yok. -->
         <div
-          class="min-h-0 flex-1 overflow-y-auto lg:grid lg:grid-cols-[minmax(10rem,14rem)_minmax(0,1fr)_minmax(18rem,24rem)] lg:overflow-hidden"
+          v-if="rooms.length === 0"
+          class="bg-paper flex min-h-0 flex-1 flex-col items-center justify-center gap-3"
+          data-testid="no-rooms"
         >
-          <div class="p-3 lg:overflow-y-auto lg:border-r">
+          <p class="text-muted-foreground text-[15px] font-medium">
+            {{ $t('records.measureEdit.canvas.emptyRooms') }}
+          </p>
+          <Button
+            v-if="!editor.readOnly.value"
+            variant="outline"
+            class="border-add-border bg-add-bg text-primary-hover hover:bg-accent h-[54px] w-[clamp(200px,17.6vw,280px)] gap-2 rounded-xl border-2 border-dashed text-[17px] font-bold"
+            data-testid="add-room"
+            @click="addRoom"
+          >
+            <Plus />{{ $t('records.measureEdit.structure.addRoom') }}
+          </Button>
+        </div>
+
+        <!-- Üç sütun: oda listesi · tuval · özellikler; sol ve sağ panel tutamakla daralır (tabletle aynı oranlar). -->
+        <div
+          v-else
+          class="relative grid min-h-0 flex-1 grid-cols-[var(--room-w)_minmax(0,1fr)_var(--props-w)] overflow-hidden"
+          :style="{ '--room-w': roomListWidth, '--props-w': propertiesWidth }"
+        >
+          <div class="min-h-0 overflow-hidden border-r">
             <MeasureRoomList
-              :rooms="order.rooms"
-              :selected-window-id="selectedWindow?.id ?? null"
+              :rooms="rooms"
+              :selected-room-id="selectedRoom?.id ?? null"
               :read-only="editor.readOnly.value"
-              @select="selectWindow"
+              @select="selectRoom"
               @add-room="addRoom"
               @rename-room="renameRoom"
               @remove-room="removeRoom"
+            />
+          </div>
+
+          <div class="flex min-h-0 min-w-0 flex-col">
+            <MeasureCanvasHeader
+              :room-list-open="roomListOpen"
+              :properties-open="propertiesOpen"
+              :read-only="editor.readOnly.value"
+              :can-add-window="selectedRoom !== null"
               @add-window="addWindow"
             />
-          </div>
-
-          <div class="h-[55vh] min-h-0 border-y lg:h-auto lg:border-y-0">
-            <MeasureRoomCanvas
-              v-if="selectedWindow && state"
-              :room="selectedRoom"
-              :shop="state.settings"
-              :selected-window-id="selectedWindow.id"
-              :selected-target="selectedTarget"
-              :read-only="editor.readOnly.value"
-              @select-window="selectWindow"
-              @select-target="selectTarget"
-              @commit-width="setWidthIn"
-              @commit-height="setHeightIn"
-            />
-            <p
-              v-else-if="order.rooms.length > 0"
-              class="text-muted-foreground p-4 text-sm"
-              data-testid="no-window-selected"
-            >
-              {{ $t('records.measureEdit.structure.pickWindow') }}
-            </p>
-          </div>
-
-          <aside v-if="selectedWindow" class="min-w-0 space-y-6 p-4 lg:overflow-y-auto lg:border-l">
-            <div class="flex items-center justify-between gap-2">
-              <h2 class="text-foreground font-bold">
-                {{ selectedRoom?.name }} ·
-                {{ $t('records.order.measure.window', { n: selectedWindowNumber }) }}
-              </h2>
-              <Button
-                v-if="!editor.readOnly.value"
-                variant="outline"
-                size="sm"
-                class="text-destructive"
-                @click="removeWindow"
-              >
-                <Trash2 />{{ $t('records.measureEdit.structure.deleteWindow') }}
-              </Button>
-            </div>
-            <MeasureWindowForm
-              :window="selectedWindow"
-              :read-only="editor.readOnly.value"
-              :selected-segment-id="selectedSegmentId"
-              :selected-height="selectedHeight"
-              @select="selectSegment"
-              @select-height="selectHeight"
-              @width="setWidth"
-              @kind="setKind"
-              @height="setHeight"
-              @add-segment="addSegment"
-              @remove-segment="removeSegment"
-              @move-segment="moveSegment"
-              @note="setSegmentNote"
-            />
-            <div class="space-y-1">
-              <p class="text-muted-foreground text-xs font-bold uppercase">
-                {{ $t('records.measureEdit.windowNote') }}
-              </p>
-              <MeasureNote
-                :model-value="selectedWindow.note"
-                :label="$t('records.measureEdit.windowNote')"
-                :disabled="editor.readOnly.value"
-                @commit="setWindowNote"
+            <div class="min-h-0 flex-1">
+              <MeasureRoomCanvas
+                v-if="state"
+                :room="selectedRoom"
+                :shop="state.settings"
+                :selected-window-id="selectedWindow?.id ?? null"
+                :selected-target="selectedTarget"
+                :read-only="editor.readOnly.value"
+                @add-window="addWindow"
+                @select-window="selectWindow"
+                @select-target="selectTarget"
+                @commit-width="setWidthIn"
+                @commit-height="setHeightIn"
               />
             </div>
-            <MeasureProducts
-              v-if="layerCatalog"
-              :win="selectedWindow"
-              :rooms="order.rooms"
-              :catalog="layerCatalog"
-              :read-only="editor.readOnly.value"
-              @edit="editRooms"
-            />
+          </div>
+
+          <aside
+            class="bg-background min-h-0 min-w-0 space-y-6 overflow-x-hidden overflow-y-auto border-l"
+            :class="propertiesOpen ? 'p-4' : 'invisible'"
+          >
+            <template v-if="selectedWindow">
+              <div class="flex items-center justify-between gap-2">
+                <h2 class="text-foreground font-bold">
+                  {{ selectedRoom?.name }} ·
+                  {{ $t('records.order.measure.window', { n: selectedWindowNumber }) }}
+                </h2>
+                <Button
+                  v-if="!editor.readOnly.value"
+                  variant="outline"
+                  size="sm"
+                  class="text-destructive"
+                  @click="removeWindow"
+                >
+                  <Trash2 />{{ $t('records.measureEdit.structure.deleteWindow') }}
+                </Button>
+              </div>
+              <MeasureWindowForm
+                :window="selectedWindow"
+                :read-only="editor.readOnly.value"
+                :selected-segment-id="selectedSegmentId"
+                :selected-height="selectedHeight"
+                @select="selectSegment"
+                @select-height="selectHeight"
+                @width="setWidth"
+                @kind="setKind"
+                @height="setHeight"
+                @add-segment="addSegment"
+                @remove-segment="removeSegment"
+                @move-segment="moveSegment"
+                @note="setSegmentNote"
+              />
+              <div class="space-y-1">
+                <p class="text-muted-foreground text-xs font-bold uppercase">
+                  {{ $t('records.measureEdit.windowNote') }}
+                </p>
+                <MeasureNote
+                  :model-value="selectedWindow.note"
+                  :label="$t('records.measureEdit.windowNote')"
+                  :disabled="editor.readOnly.value"
+                  @commit="setWindowNote"
+                />
+              </div>
+              <MeasureProducts
+                v-if="layerCatalog"
+                :win="selectedWindow"
+                :rooms="rooms"
+                :catalog="layerCatalog"
+                :read-only="editor.readOnly.value"
+                @edit="editRooms"
+              />
+            </template>
+            <p v-else class="text-muted-foreground text-sm" data-testid="no-window-selected">
+              {{ $t('records.measureEdit.canvas.emptyRoom') }}
+            </p>
           </aside>
+
+          <MeasurePanelHandle
+            side="left"
+            :open="roomListOpen"
+            :edge="handleEdge(roomListOpen, roomListWidth)"
+            @toggle="roomListOpen = !roomListOpen"
+          />
+          <MeasurePanelHandle
+            side="right"
+            :open="propertiesOpen"
+            :edge="handleEdge(propertiesOpen, propertiesWidth)"
+            @toggle="propertiesOpen = !propertiesOpen"
+          />
         </div>
       </template>
     </QueryState>

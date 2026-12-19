@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import { CircleHelp, Maximize, Minus, Plus, X } from 'lucide-vue-next'
+import { CircleHelp, Plus, X } from 'lucide-vue-next'
 import type { ShopSettings } from '@shared/domain/catalog'
 import { formatMeasurement } from '@shared/domain/measurement'
 import {
@@ -9,6 +9,12 @@ import {
 } from '@shared/domain/measureTabOrder'
 import type { Measurement, Room } from '@shared/domain/types'
 import { windowScreenSvg } from '@shared/drawing/windowScreenSvg'
+import {
+  computeGridLinePositions,
+  GRID_LINE_WIDTH,
+  GRID_MAJOR_INTERVAL,
+  GRID_MINOR_INTERVAL,
+} from '@shared/drawing/canvasGridGeometry'
 import { roomCanvasLayout } from '@shared/drawing/roomCanvasLayout'
 import { REFERENCE_WINDOW_BOX_DP } from '@shared/drawing/windowBox'
 import { parseMeasureInput } from '@shared/lib/measureInput'
@@ -28,6 +34,7 @@ const props = defineProps<{
   readOnly: boolean
 }>()
 const emit = defineEmits<{
+  addWindow: []
   selectWindow: [windowId: string]
   selectTarget: [target: MeasureTarget]
   commitWidth: [windowId: string, segmentId: string, value: number | null]
@@ -47,7 +54,23 @@ const EDITOR_MIN_WIDTH_PX = 72
 
 const viewport = ref<HTMLElement | null>(null)
 const scene = ref<HTMLElement | null>(null)
-const { spaceDown, zoomIn, zoomOut, fit, wasDrag } = useCanvasPanZoom(viewport, scene)
+const { spaceDown, zoomIn, zoomOut, fit, wasDrag, view } = useCanvasPanZoom(viewport, scene)
+const { width: viewWidth, height: viewHeight } = useElementSize(viewport)
+
+/** Izgara renkleri: tablet `SKIA_COLORS.gridMinor/gridMajor` ile BİREBİR. */
+const GRID_MINOR_COLOR = '#EDF2F2'
+const GRID_MAJOR_COLOR = '#E3EAEA'
+/** Ekranda bu aralıktan sık çizgi çizilmez (çok uzaklaştırılmış tuvalde yüzlerce çizgi yığılmasın). */
+const MIN_GRID_SPACING_PX = 6
+function gridLines(interval: number): { xs: number[]; ys: number[] } {
+  if (interval * view.value.scale < MIN_GRID_SPACING_PX) return { xs: [], ys: [] }
+  return {
+    xs: computeGridLinePositions(viewWidth.value, view.value.x, view.value.scale, interval),
+    ys: computeGridLinePositions(viewHeight.value, view.value.y, view.value.scale, interval),
+  }
+}
+const gridMinor = computed(() => gridLines(GRID_MINOR_INTERVAL))
+const gridMajor = computed(() => gridLines(GRID_MAJOR_INTERVAL))
 
 const layout = computed(() => roomCanvasLayout(props.room?.windows ?? [], REFERENCE_WINDOW_BOX_DP))
 const boxes = computed(() =>
@@ -309,11 +332,41 @@ const { t } = useI18n()
     role="application"
     tabindex="0"
     :aria-label="$t('records.measureEdit.canvas.label')"
-    class="relative size-full touch-none overflow-hidden bg-white outline-none select-none focus-visible:ring-2 focus-visible:ring-inset"
+    class="bg-paper relative size-full touch-none overflow-hidden outline-none select-none focus-visible:ring-2 focus-visible:ring-inset"
     :class="[spaceDown ? 'cursor-grab' : '', 'ring-primary/40']"
     data-testid="measure-canvas"
     @keydown="onViewportKeydown"
   >
+    <!-- Kareli zemin (tablet `CanvasGrid`): ince 20, kalın 100 aralık; kaydırma ve yakınlaştırmayla birlikte hareket eder. -->
+    <svg
+      class="pointer-events-none absolute inset-0 size-full"
+      aria-hidden="true"
+      data-testid="canvas-grid"
+    >
+      <template v-for="(set, tone) in { minor: gridMinor, major: gridMajor }" :key="tone">
+        <line
+          v-for="x in set.xs"
+          :key="`${tone}x${x}`"
+          :x1="x"
+          y1="0"
+          :x2="x"
+          :y2="viewHeight"
+          :stroke="tone === 'minor' ? GRID_MINOR_COLOR : GRID_MAJOR_COLOR"
+          :stroke-width="GRID_LINE_WIDTH"
+        />
+        <line
+          v-for="y in set.ys"
+          :key="`${tone}y${y}`"
+          x1="0"
+          :y1="y"
+          :x2="viewWidth"
+          :y2="y"
+          :stroke="tone === 'minor' ? GRID_MINOR_COLOR : GRID_MAJOR_COLOR"
+          :stroke-width="GRID_LINE_WIDTH"
+        />
+      </template>
+    </svg>
+
     <div
       ref="scene"
       class="absolute top-0 left-0"
@@ -388,44 +441,55 @@ const { t } = useI18n()
       />
     </div>
 
-    <p
-      v-if="boxes.length === 0"
-      class="text-muted-foreground pointer-events-none absolute inset-0 grid place-items-center text-sm"
-    >
-      {{ $t('records.measureEdit.canvas.empty') }}
-    </p>
-
     <div
-      class="panzoom-exclude bg-card absolute right-3 bottom-3 flex flex-col gap-1 rounded-lg border p-1 shadow-sm"
+      v-if="boxes.length === 0"
+      class="panzoom-exclude absolute inset-0 flex flex-col items-center justify-center gap-3"
+      data-testid="canvas-empty"
     >
+      <p class="text-muted-foreground text-[15px] font-medium">
+        {{ $t('records.measureEdit.canvas.emptyRoom') }}
+      </p>
       <Button
-        variant="ghost"
-        size="icon-sm"
-        :aria-label="$t('records.measureEdit.canvas.zoomIn')"
-        @click="zoomIn"
+        v-if="!readOnly"
+        variant="outline"
+        class="border-add-border bg-add-bg text-primary-hover hover:bg-accent h-[54px] gap-2 rounded-xl border-2 border-dashed px-8 text-[17px] font-bold"
+        @click="emit('addWindow')"
       >
-        <Plus />
-      </Button>
-      <Button
-        variant="ghost"
-        size="icon-sm"
-        :aria-label="$t('records.measureEdit.canvas.zoomOut')"
-        @click="zoomOut"
-      >
-        <Minus />
-      </Button>
-      <Button
-        variant="ghost"
-        size="icon-sm"
-        :aria-label="$t('records.measureEdit.canvas.fit')"
-        :title="$t('records.measureEdit.canvas.fit')"
-        @click="fitAll"
-      >
-        <Maximize />
+        <Plus class="size-5" />{{ $t('records.measureEdit.structure.addWindow') }}
       </Button>
     </div>
 
-    <div class="panzoom-exclude absolute bottom-3 left-3 flex items-end gap-2">
+    <!-- Yakınlaştırma düğmeleri (tablet `ZoomControls`): dikey + / − / SIĞDIR, 52 px hücre. -->
+    <div
+      class="panzoom-exclude border-line-strong absolute right-5 bottom-5 flex flex-col overflow-hidden rounded-xl border bg-white text-[#3a4c4d]"
+    >
+      <button
+        type="button"
+        class="border-line-soft hover:bg-accent grid size-[52px] place-items-center border-b text-[26px] font-semibold outline-none focus-visible:ring-2"
+        :aria-label="$t('records.measureEdit.canvas.zoomIn')"
+        @click="zoomIn"
+      >
+        +
+      </button>
+      <button
+        type="button"
+        class="border-line-soft hover:bg-accent grid size-[52px] place-items-center border-b text-[26px] font-semibold outline-none focus-visible:ring-2"
+        :aria-label="$t('records.measureEdit.canvas.zoomOut')"
+        @click="zoomOut"
+      >
+        −
+      </button>
+      <button
+        type="button"
+        class="hover:bg-accent grid size-[52px] place-items-center text-xs font-bold tracking-[0.03em] outline-none focus-visible:ring-2"
+        :aria-label="$t('records.measureEdit.canvas.fit')"
+        @click="fitAll"
+      >
+        {{ $t('records.measureEdit.canvas.fit').toLocaleUpperCase('tr') }}
+      </button>
+    </div>
+
+    <div class="panzoom-exclude absolute bottom-5 left-5 flex items-end gap-2">
       <Button
         variant="outline"
         size="icon-sm"

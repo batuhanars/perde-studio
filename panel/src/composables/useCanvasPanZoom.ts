@@ -28,6 +28,8 @@ export function useCanvasPanZoom(
   scene: Ref<HTMLElement | null>,
 ) {
   const scale = ref(1)
+  /** Sahnenin görünüm alanına göre ekran öteleme (px) ve ölçeği; ızgara bunu izler. */
+  const view = ref({ x: 0, y: 0, scale: 1 })
   const spaceDown = ref(false)
   let instance: PanzoomObject | null = null
   let downAt: { x: number; y: number } | null = null
@@ -109,7 +111,12 @@ export function useCanvasPanZoom(
       handleStartEvent: () => undefined,
     })
     el.addEventListener('panzoomchange', () => {
-      scale.value = instance?.getScale() ?? 1
+      if (!instance) return
+      const next = instance.getScale()
+      const pan = instance.getPan()
+      scale.value = next
+      // Panzoom dönüşümü `scale(s) translate(x, y)`: ekran ötelemesi pan × ölçek.
+      view.value = { x: pan.x * next, y: pan.y * next, scale: next }
     })
     parent.addEventListener('wheel', onWheel, { passive: false })
     parent.addEventListener('pointerdown', onDown, true)
@@ -128,6 +135,7 @@ export function useCanvasPanZoom(
 
   return {
     scale,
+    view,
     spaceDown,
     zoomIn: () => zoomBy(BUTTON_STEP),
     zoomOut: () => zoomBy(1 / BUTTON_STEP),

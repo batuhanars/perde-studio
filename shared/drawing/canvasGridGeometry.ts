@@ -51,3 +51,10 @@ export function computeGridLinePositions(
   }
   return positions;
 }
+
+/** İnce ızgara aralığı (tasarım satır 97: `background-size … 20px 20px`), ÖLÇEKSİZ — `computeGridLinePositions` ölçekle çarpar. */
+export const GRID_MINOR_INTERVAL = 20;
+/** Kalın ızgara aralığı (tasarım satır 97: `background-size 100px 100px`), ÖLÇEKSİZ. */
+export const GRID_MAJOR_INTERVAL = 100;
+/** Çizgi kalınlığı — SABİT, ölçeklenmez (contract §7m G10j-2). */
+export const GRID_LINE_WIDTH = 1;

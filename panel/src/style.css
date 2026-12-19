@@ -9,6 +9,21 @@
   --font-sans: 'Barlow', sans-serif;
   --font-heading: var(--font-sans);
   --color-primary-hover: var(--primary-hover);
+  --color-eksik-border: var(--eksik-border);
+  --color-eksik-bg: var(--eksik-bg);
+  --color-eksik-bg-alt: var(--eksik-bg-alt);
+  --color-eksik-text: var(--eksik-text);
+  --color-eksik-dark: var(--eksik-dark);
+  --color-add-border: var(--add-border);
+  --color-add-bg: var(--add-bg);
+  --color-danger-border: var(--danger-border);
+  --color-danger-bg: var(--danger-bg);
+  --color-danger-fg: var(--danger-fg);
+  --color-line-soft: var(--line-soft);
+  --color-line-strong: var(--line-strong);
+  --color-text-label: var(--text-label);
+  --color-dashed-line: var(--dashed-line);
+  --color-paper: var(--paper);
   --color-sidebar-muted: var(--sidebar-muted);
   --color-alert-success: var(--alert-success);
   --color-alert-success-bg: var(--alert-success-bg);
@@ -109,6 +124,26 @@
   --alert-error: oklch(0.45 0.2 27.325);
   --alert-error-bg: color-mix(in oklab, var(--destructive) 10%, var(--background));
   --alert-error-border: var(--destructive);
+}
+
+/* Ölçü ekranı (Web D6) tablet token'ları: tailwind.config.js `eksik`, `add`, `danger`, `line`, `text.label`, `dashed-line`, `surface`. */
+:root {
+  --eksik-border: #e79b23;
+  --eksik-bg: #fdf0da;
+  --eksik-bg-alt: #fdf3e2;
+  --eksik-text: #c97708;
+  --eksik-dark: #8a5606;
+  --add-border: #a2acb8;
+  --add-bg: #f1f3f4;
+  --danger-border: #ebd3d3;
+  --danger-bg: #fdf5f5;
+  --danger-fg: #b3453f;
+  --line-soft: #dfe5e6;
+  --line-strong: #cfd8d9;
+  --text-label: #8b999b;
+  --dashed-line: #b9c4c5;
+  /* Tuval zemini: kâğıt gibi açık kalır (koyu temada da), tablet `surface`. */
+  --paper: #f8fafa;
 }
 
 /* Koyu tema tablette yok; aynı ailenin lacivert tonlarından türetildi (primary.dark #11243B, primary #16304E). */

@@ -2,15 +2,12 @@ import { useEffect, useState } from 'react';
 import { Canvas, Line } from '@shopify/react-native-skia';
 
 import type { Viewport } from '../hooks/useCanvasViewport';
-import { computeGridLinePositions } from '@shared/drawing/canvasGridGeometry';
+import { computeGridLinePositions, GRID_LINE_WIDTH, GRID_MAJOR_INTERVAL, GRID_MINOR_INTERVAL } from '@shared/drawing/canvasGridGeometry';
 import { SKIA_COLORS } from '../../../theme/skiaColors';
 
-/** İnce ızgara aralığı (tasarım satır 97: `background-size … 20px 20px`), ÖLÇEKSİZ — `computeGridLinePositions` ölçekle çarpar. */
-const MINOR_INTERVAL = 20;
-/** Kalın ızgara aralığı (tasarım satır 97: `background-size 100px 100px`), ÖLÇEKSİZ. */
-const MAJOR_INTERVAL = 100;
-/** Çizgi kalınlığı — SABİT, ölçeklenmez (contract §7m G10j-2). */
-const LINE_WIDTH = 1;
+const MINOR_INTERVAL = GRID_MINOR_INTERVAL;
+const MAJOR_INTERVAL = GRID_MAJOR_INTERVAL;
+const LINE_WIDTH = GRID_LINE_WIDTH;
 
 interface CanvasGridProps {
   width: number;

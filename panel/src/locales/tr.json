@@ -719,7 +719,10 @@
             "next": "Tab / Shift + Tab: sonraki / önceki ölçü",
             "cancel": "Esc: vazgeç"
           }
-        }
+        },
+        "unit": "Ölçüler cm",
+        "emptyRoom": "Bu odada henüz pencere yok.",
+        "emptyRooms": "Henüz oda eklenmedi."
       },
       "structure": {
         "noRoomsYet": "Henüz oda eklenmedi.",
@@ -746,7 +749,8 @@
         "deleteSegmentConfirm": "Sil",
         "addNote": "Not Ekle",
         "editNote": "Notu Düzenle",
-        "cancel": "Vazgeç"
+        "cancel": "Vazgeç",
+        "roomsHeading": "Odalar · {n}"
       },
       "rustik": {
         "none": "Bu pencerede henüz perde yok. Rustiği sonra perdelere bağlayabilirsiniz.",
@@ -808,6 +812,12 @@
         "remove": "Kaldır",
         "removeTitle": "{name} kaldırılsın mı?",
         "removeBody": "Ürünün ölçü, fiyat ve notları silinir."
+      },
+      "handles": {
+        "roomListClose": "Oda listesini kapat",
+        "roomListOpen": "Oda listesini aç",
+        "propertiesClose": "Özellik panelini kapat",
+        "propertiesOpen": "Özellik panelini aç"
       }
     }
   }
