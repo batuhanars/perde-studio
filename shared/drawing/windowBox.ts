@@ -27,3 +27,9 @@
  * taşırdı.
  */
 export const WINDOW_BOX_ASPECT_RATIO = 390 / 340;
+
+/**
+ * Referans pencere kutusu genişliği (dp birimi, tasarımın 390'ı; tablette `LAYOUT.windowBox.ratio` bunun 1366'ya oranı).
+ * Tablet ekranın gerçek kutu genişliğini verir; panel bunu bilmez, yeni pencere yerleşimi için bu referansı kullanır (Web D4b).
+ */
+export const REFERENCE_WINDOW_BOX_DP = 390;

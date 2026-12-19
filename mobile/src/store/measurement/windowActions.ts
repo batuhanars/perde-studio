@@ -1,22 +1,12 @@
-import {
-  attachMechanicalsToFirstGlass,
-  detachFonsFromSegment,
-  relocateMechanicals,
-} from '@shared/domain/product';
-import { createSegment, createWindow } from '@shared/domain/window';
-import { preserveIdentity, reindex } from '../../lib/arrays';
-import { windowWidthUnits } from '@shared/drawing/windowWidth';
 import { setSegmentKindInRooms, setSegmentWidthInRooms, setWindowHeightInRooms } from '@shared/domain/windowEdits';
-import { catalogForQuantities, recomputeWindowQuantities } from './quantity';
 import {
-  hasSelectedOrder,
-  moveWindowInRooms,
-  removeWindowFromRooms,
-  swapSegments,
-  updateSelectedOrderRooms,
-  updateWindow,
-  updateWindowSegments,
-} from './roomTree';
+  addSegmentInRooms,
+  addWindowToRoom,
+  moveSegmentInRooms,
+  removeSegmentInRooms,
+} from '@shared/domain/structureEdits';
+import { catalogForQuantities } from './quantity';
+import { hasSelectedOrder, moveWindowInRooms, removeWindowFromRooms, updateSelectedOrderRooms } from './roomTree';
 import type { MeasurementStore, StoreContext } from './types';
 
 export function createWindowActions({ set, mutate }: StoreContext): Pick<
@@ -41,19 +31,11 @@ export function createWindowActions({ set, mutate }: StoreContext): Pick<
         const selectedId = state.selectedRoomId;
         if (selectedId === null) return {}; // secili oda yoksa akis baslamaz (contract SS7d)
         return {
-          orders: updateSelectedOrderRooms(state.orders, state.selectedOrderId, (rooms) =>
-            rooms.map((room) => {
-              if (room.id !== selectedId) return room;
-              const newWindow = createWindow(
-                room.windows.map((win) => ({
-                  canvasPosition: win.canvasPosition,
-                  widthUnits: windowWidthUnits(win, baseBoxDp),
-                }))
-              );
-              newWindowId = newWindow.id;
-              return { ...room, windows: [...room.windows, newWindow] };
-            })
-          ),
+          orders: updateSelectedOrderRooms(state.orders, state.selectedOrderId, (rooms) => {
+            const added = addWindowToRoom(rooms, selectedId, baseBoxDp); // kural shared'da (Web D4b1)
+            newWindowId = added.windowId;
+            return added.rooms;
+          }),
           selectedWindowId: newWindowId,
         };
       });
@@ -97,16 +79,8 @@ export function createWindowActions({ set, mutate }: StoreContext): Pick<
     addSegment: (windowId, kind) =>
       mutate((state) => ({
         orders: updateSelectedOrderRooms(state.orders, state.selectedOrderId, (rooms) =>
-          // İlk cam gelince camsız mekanikler aynı adımda ona bağlanır (§3j/1).
-          // Yeni parça toplamı `null` yapar (genişliği boş), otomatik miktarlar buna göre yenilenir (Fiyat F4).
-          recomputeWindowQuantities(
-            rooms,
-            updateWindow(rooms, windowId, (win) => {
-              const widthSegments = reindex([...win.widthSegments, createSegment(kind, win.widthSegments.length)]);
-              return { ...win, widthSegments, productLayers: attachMechanicalsToFirstGlass(widthSegments, win.productLayers) };
-            }),
-            windowId
-          )
+          // İlk cam gelince camsız mekanikler ona bağlanır (§3j/1); otomatik miktarlar yenilenir (F4). Kural shared'da (Web D4b1).
+          addSegmentInRooms(rooms, windowId, kind, catalogForQuantities())
         ),
       })),
 
@@ -121,47 +95,22 @@ export function createWindowActions({ set, mutate }: StoreContext): Pick<
     removeSegment: (windowId, segmentId) =>
       mutate((state) => ({
         orders: updateSelectedOrderRooms(state.orders, state.selectedOrderId, (rooms) =>
-          // Bağlı mekanikler aynı adımda komşu cama taşınır/silinir; geri al hepsini birlikte döndürür (§3j/2).
-          // Toplam değişir: otomatik miktarlar yenilenir (Fiyat F4).
-          recomputeWindowQuantities(
-            rooms,
-            updateWindow(rooms, windowId, (win) => {
-              const widthSegments = preserveIdentity(
-                win.widthSegments,
-                reindex(win.widthSegments.filter((segment) => segment.id !== segmentId))
-              );
-              if (widthSegments === win.widthSegments) return win;
-              // Silinen duvara yaslı fonlar pencere kenarına döner, silinmez (M6/8).
-              return {
-                ...win,
-                widthSegments,
-                productLayers: relocateMechanicals(win.widthSegments, detachFonsFromSegment(win.productLayers, segmentId), segmentId),
-              };
-            }),
-            windowId
-          )
+          // Bağlı mekanikler komşu cama taşınır/silinir, fonlar kenara döner (§3j/2, M6/8); geri al hepsini birlikte döndürür. Kural shared'da (Web D4b1).
+          removeSegmentInRooms(rooms, windowId, segmentId, catalogForQuantities())
         ),
       })),
 
     moveSegmentUp: (windowId, segmentId) =>
       mutate((state) => ({
         orders: updateSelectedOrderRooms(state.orders, state.selectedOrderId, (rooms) =>
-          updateWindowSegments(rooms, windowId, (segments) => {
-            const index = segments.findIndex((segment) => segment.id === segmentId);
-            if (index <= 0) return segments; // yok ya da zaten ilk sirada
-            return swapSegments(segments, index, index - 1);
-          })
+          moveSegmentInRooms(rooms, windowId, segmentId, 'up')
         ),
       })),
 
     moveSegmentDown: (windowId, segmentId) =>
       mutate((state) => ({
         orders: updateSelectedOrderRooms(state.orders, state.selectedOrderId, (rooms) =>
-          updateWindowSegments(rooms, windowId, (segments) => {
-            const index = segments.findIndex((segment) => segment.id === segmentId);
-            if (index === -1 || index >= segments.length - 1) return segments; // yok ya da zaten son sirada
-            return swapSegments(segments, index, index + 1);
-          })
+          moveSegmentInRooms(rooms, windowId, segmentId, 'down')
         ),
       })),
   };

@@ -1,15 +1,11 @@
 import { Keyboard } from 'react-native';
 
-import type { Room } from '@shared/domain/types';
-import { preserveIdentity, reindex } from '../../lib/arrays';
-import { newId } from '@shared/lib/id';
-import { normalizeRoomName } from '../../lib/roomName';
+import { addRoomToRooms, removeRoomFromRooms, renameRoomInRooms, normalizeRoomName } from '@shared/domain/structureEdits';
 import {
   deriveRooms,
   hasSelectedOrder,
   isSelectedOrderLocked,
   markOrderMeasuring,
-  nextRoomName,
   updateSelectedOrderRooms,
 } from './roomTree';
 import type { MeasurementStore, StoreContext } from './types';
@@ -34,25 +30,19 @@ export function createRoomActions({ set, get }: StoreContext): Pick<
       // (G10l-2, contract §7m: "başka odayı seçme" kapatan olaylardan biri —
       // yeni oda ekleme de seçimi değiştirir, `selectRoom`la aynı kural).
       get().commitEditingRoomName();
-      const id = newId();
+      let id = '';
       // Ham `set` — oda ekleme geçmişe girmez (G10b, contract §7m).
       set((state) => {
-        const currentRooms = deriveRooms(state.orders, selectedOrderId);
-        const newRoom: Room = {
-          id,
-          sortIndex: currentRooms.length,
-          name: nextRoomName(currentRooms.map((room) => room.name)),
-          windows: [],
-        };
-        const rooms = reindex([...currentRooms, newRoom]);
+        const added = addRoomToRooms(deriveRooms(state.orders, selectedOrderId));
+        id = added.roomId;
         // İlk oda eklendiğinde sipariş 'measuring'e geçer, geri dönmez
         // (contract §7c, §7c-2/3) — `markOrderMeasuring` yalnız hâlâ 'draft'
         // olan siparişte bir şey değiştirir.
         const orders = markOrderMeasuring(
-          updateSelectedOrderRooms(state.orders, selectedOrderId, () => rooms),
+          updateSelectedOrderRooms(state.orders, selectedOrderId, () => added.rooms),
           selectedOrderId
         );
-        return { orders, rooms, selectedRoomId: newRoom.id };
+        return { orders, rooms: added.rooms, selectedRoomId: added.roomId };
       });
       return id;
     },
@@ -65,7 +55,7 @@ export function createRoomActions({ set, get }: StoreContext): Pick<
         if (!hasSelectedOrder(state)) return {}; // seçili sipariş listede yoksa no-op
         if (isSelectedOrderLocked(state)) return {}; // kilitli siparişte oda silinmez (L-b)
         const currentRooms = deriveRooms(state.orders, state.selectedOrderId);
-        const remaining = reindex(currentRooms.filter((room) => room.id !== id));
+        const remaining = removeRoomFromRooms(currentRooms, id);
         const orders = updateSelectedOrderRooms(state.orders, state.selectedOrderId, () => remaining);
         const removedWasSelected = state.selectedRoomId === id;
         const { [id]: _removedHistory, ...restHistory } = state.historyByRoom;
@@ -103,10 +93,7 @@ export function createRoomActions({ set, get }: StoreContext): Pick<
         if (!hasSelectedOrder(state)) return {}; // seçili sipariş listede yoksa no-op
         if (isSelectedOrderLocked(state)) return {}; // kilitli siparişte oda adı değişmez (L-b)
         const orders = updateSelectedOrderRooms(state.orders, state.selectedOrderId, (rooms) =>
-          preserveIdentity(
-            rooms,
-            rooms.map((room) => (room.id === id && room.name !== normalizedName ? { ...room, name: normalizedName } : room))
-          )
+          renameRoomInRooms(rooms, id, normalizedName)
         );
         return { orders, rooms: deriveRooms(orders, state.selectedOrderId) };
       });

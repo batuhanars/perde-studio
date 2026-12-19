@@ -1,8 +1,6 @@
 import { isOrderLocked, type Order } from '@shared/domain/order';
 import { isEditBlocked } from '../editHoldGate';
 import type { Room } from '@shared/domain/types';
-import { preserveIdentity } from '../../lib/arrays';
-import { nextNumberedName } from '../../lib/numberedName';
 import type { MeasurementStore } from './types';
 
 // Web D4a1: ağaç yardımcıları `shared/domain/roomTree.ts`e taşındı; tablet aynı adlarla kullanmaya devam eder.
@@ -60,38 +58,5 @@ export function isSelectedOrderLocked(state: Pick<MeasurementStore, 'orders' | '
   return isOrderIdLocked(state, state.selectedOrderId);
 }
 
-
-/**
- * İlk oda eklenince siparişi `'measuring'`e geçirir (contract §7c: "İlk oda
- * eklendiğinde durum 'measuring' olur"; §7c-2/3: "durum geri dönmez" — bu
- * yüzden yalnız `'draft'`tan çıkışı yazıyor, tersi yok). Zaten `'measuring'`
- * ise dokunmaz; `addRoom` her çağrıldığında çağrılır ama yalnız İLK seferde
- * bir şey değiştirir.
- */
-export function markOrderMeasuring(orders: Order[], orderId: string | null): Order[] {
-  if (orderId === null) return orders;
-  return preserveIdentity(
-    orders,
-    orders.map((order) => (order.id === orderId && order.status === 'draft' ? { ...order, status: 'measuring' } : order))
-  );
-}
-
-/**
- * Sıradaki `Oda N` adını üretir (G1b, contract §7b).
- *
- * Numara oda **sayısından** türetilmez — `sortIndex`'teki hatanın aynısına
- * düşer: silme sonrası çakışır (`Oda 1, Oda 2, Oda 3` → sil `Oda 2` →
- * sayıya göre "2 oda var" denip `Oda 3` üretilirse mevcut `Oda 3` ile
- * çakışır). `nextNumberedName`e delege eder (Sipariş Akışı Tur 2, contract
- * §10c/1: "kopyalanmaz — önek alan tek fonksiyona çevrilip `src/lib/`e
- * taşınır") — davranış DEĞİŞMEDİ.
- */
-export function nextRoomName(existingNames: readonly string[]): string {
-  return nextNumberedName('Oda', existingNames);
-}
-
-
-
-
-
-
+// Web D4b: oda adı üretimi ve ilk odada 'measuring' geçişi shared'a taşındı; tablet aynı adlarla kullanır.
+export { markOrderMeasuring, nextRoomName } from '@shared/domain/structureEdits';
