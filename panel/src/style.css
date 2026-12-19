@@ -24,6 +24,8 @@
   --color-text-label: var(--text-label);
   --color-dashed-line: var(--dashed-line);
   --color-paper: var(--paper);
+  --color-primary-light: var(--primary-light);
+  --color-primary-border: var(--primary-border);
   --color-sidebar-muted: var(--sidebar-muted);
   --color-alert-success: var(--alert-success);
   --color-alert-success-bg: var(--alert-success-bg);
@@ -144,6 +146,8 @@
   --dashed-line: #b9c4c5;
   /* Tuval zemini: kâğıt gibi açık kalır (koyu temada da), tablet `surface`. */
   --paper: #f8fafa;
+  --primary-light: #eceef1;
+  --primary-border: #c5cbd3;
 }
 
 /* Koyu tema tablette yok; aynı ailenin lacivert tonlarından türetildi (primary.dark #11243B, primary #16304E). */

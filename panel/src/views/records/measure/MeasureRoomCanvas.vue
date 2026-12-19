@@ -8,7 +8,8 @@ import {
   type MeasureTarget,
 } from '@shared/domain/measureTabOrder'
 import type { Measurement, Room } from '@shared/domain/types'
-import { windowScreenSvg } from '@shared/drawing/windowScreenSvg'
+import { windowScreenSvg, type ScreenMeasureTarget } from '@shared/drawing/windowScreenSvg'
+import { SELECTION_INSET_RATIO } from '@shared/drawing/windowBox'
 import {
   computeGridLinePositions,
   GRID_LINE_WIDTH,
@@ -73,6 +74,25 @@ const gridMinor = computed(() => gridLines(GRID_MINOR_INTERVAL))
 const gridMajor = computed(() => gridLines(GRID_MAJOR_INTERVAL))
 
 const layout = computed(() => roomCanvasLayout(props.room?.windows ?? [], REFERENCE_WINDOW_BOX_DP))
+/** Bu pencerede seçili ölçü kutusu (tabletteki seçili halka); başka pencerenin seçimi yok sayılır. */
+function selectedFor(windowId: string): ScreenMeasureTarget | null {
+  const target = props.selectedTarget
+  if (target === null || target.windowId !== windowId) return null
+  return target.kind === 'width'
+    ? { kind: 'width', segmentId: target.segmentId }
+    : { kind: 'height', side: target.side }
+}
+
+/** Seçili pencere çerçevesi (tablet `WindowFrame` seçim vurgusu): kutudan `SELECTION_INSET_RATIO` kadar içeride. */
+function selectionStyle(box: { width: number }): Record<string, string> {
+  return {
+    left: `${box.width * SELECTION_INSET_RATIO.left}px`,
+    right: `${box.width * SELECTION_INSET_RATIO.right}px`,
+    top: `${box.width * SELECTION_INSET_RATIO.top}px`,
+    bottom: `${box.width * SELECTION_INSET_RATIO.bottom}px`,
+  }
+}
+
 const boxes = computed(() =>
   (props.room?.windows ?? []).map((win, index) => {
     const item = layout.value.items[index]
@@ -85,6 +105,7 @@ const boxes = computed(() =>
       svg: windowScreenSvg(win, {
         baseBoxDp: REFERENCE_WINDOW_BOX_DP,
         ribbonSpacingCm: props.shop.ribbonSpacingCm,
+        selected: selectedFor(win.id),
       }).svg,
     }
   }),
@@ -159,6 +180,13 @@ onMounted(() => {
 function onWindowClick(event: MouseEvent, windowId: string): void {
   if (wasDrag(event)) return
   viewport.value?.focus({ preventScroll: true })
+  // Not işareti: pencereyi seçer; parça notuysa o parçayı da seçer (not alanı sağ panelde açık gelir).
+  const marker = (event.target as Element).closest<SVGElement>('[data-note-marker]')
+  const segmentId = marker?.getAttribute('data-segment-id')
+  if (segmentId) {
+    emit('selectTarget', { kind: 'width', windowId, segmentId })
+    return
+  }
   emit('selectWindow', windowId)
 }
 
@@ -376,7 +404,6 @@ const { t } = useI18n()
         v-for="box in boxes"
         :key="box.id"
         class="absolute rounded-lg"
-        :class="box.id === selectedWindowId ? 'ring-primary/60 ring-2 ring-offset-2' : ''"
         :style="{
           left: `${box.left}px`,
           top: `${box.top}px`,
@@ -386,8 +413,14 @@ const { t } = useI18n()
         :data-window-id="box.id"
         @click="onWindowClick($event, box.id)"
       >
+        <div
+          v-if="box.id === selectedWindowId"
+          class="border-primary pointer-events-none absolute rounded-lg border-2 bg-[rgb(22_48_78/0.05)]"
+          :style="selectionStyle(box)"
+          data-testid="window-selection"
+        />
         <!-- eslint-disable-next-line vue/no-v-html -->
-        <div class="size-full [&>svg]:size-full" v-html="box.svg" />
+        <div class="relative size-full [&>svg]:size-full" v-html="box.svg" />
       </div>
 
       <button

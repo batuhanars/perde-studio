@@ -519,20 +519,21 @@ onBeforeUnmount(() => {
             :class="propertiesOpen ? 'p-4' : 'invisible'"
           >
             <template v-if="selectedWindow">
-              <div class="flex items-center justify-between gap-2">
-                <h2 class="text-foreground font-bold">
-                  {{ selectedRoom?.name }} ·
+              <div class="flex min-h-14 items-center justify-between gap-2 border-b pb-3">
+                <h2 class="text-foreground text-xl font-bold">
                   {{ $t('records.order.measure.window', { n: selectedWindowNumber }) }}
                 </h2>
-                <Button
+                <button
                   v-if="!editor.readOnly.value"
-                  variant="outline"
-                  size="sm"
-                  class="text-destructive"
+                  type="button"
+                  class="border-danger-border bg-danger-bg text-danger-fg hover:bg-danger-border/60 focus-visible:ring-ring grid size-11 place-items-center rounded-xl border outline-none focus-visible:ring-3"
+                  :aria-label="$t('records.measureEdit.structure.deleteWindow')"
+                  :title="$t('records.measureEdit.structure.deleteWindow')"
+                  data-testid="delete-window"
                   @click="removeWindow"
                 >
-                  <Trash2 />{{ $t('records.measureEdit.structure.deleteWindow') }}
-                </Button>
+                  <Trash2 class="size-5" />
+                </button>
               </div>
               <MeasureWindowForm
                 :window="selectedWindow"

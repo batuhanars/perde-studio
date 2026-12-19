@@ -122,9 +122,16 @@ const rustikIds = computed(() => {
 <template>
   <section class="space-y-3" :aria-label="$t('records.measureEdit.products.title')">
     <div class="flex items-center justify-between gap-2">
-      <h3 class="text-foreground font-bold">{{ $t('records.measureEdit.products.title') }}</h3>
-      <Button type="button" size="sm" :disabled="readOnly" @click="addOpen = true">
-        {{ $t('records.measureEdit.products.add') }}
+      <h3 class="text-text-label text-xs font-bold tracking-[0.1em] uppercase">
+        {{ $t('records.measureEdit.products.heading', { n: units.length }) }}
+      </h3>
+      <Button
+        type="button"
+        class="h-[46px] rounded-xl px-4 font-bold"
+        :disabled="readOnly"
+        @click="addOpen = true"
+      >
+        + {{ $t('records.measureEdit.products.add') }}
       </Button>
     </div>
 

@@ -52,17 +52,30 @@ function openNote(id: string): void {
   openNotes.value = new Set(openNotes.value).add(id)
 }
 
+const missingWidths = computed(
+  () => props.window.widthSegments.filter((segment) => segment.width === null).length,
+)
 const total = computed(() => totalWidth(props.window.widthSegments))
 </script>
 
 <template>
   <section class="space-y-3" :aria-label="$t('records.measureEdit.measures')">
-    <h3 class="text-foreground font-bold">{{ $t('records.measureEdit.measures') }}</h3>
+    <h3
+      class="text-text-label flex flex-wrap items-baseline gap-x-2 text-xs font-bold tracking-[0.1em] uppercase"
+    >
+      {{ $t('records.measureEdit.structure.segmentsHeading', { n: window.widthSegments.length }) }}
+      <span v-if="missingWidths > 0" class="text-eksik-text tracking-normal normal-case">
+        · {{ $t('records.measureEdit.structure.missingCount', { n: missingWidths }) }}
+      </span>
+      <span class="ml-auto text-[11px] font-medium tracking-normal normal-case">
+        {{ $t('records.measureEdit.structure.fromCanvas') }}
+      </span>
+    </h3>
     <ul class="space-y-2">
       <li
         v-for="(segment, index) in window.widthSegments"
         :key="segment.id"
-        class="space-y-2 rounded-lg border p-2"
+        class="space-y-2 rounded-[10px] border border-[#e3e9e9] bg-[#fcfdfd] p-2"
         :ref="(el) => (rows[segment.id] = el as HTMLElement | null)"
         :class="segment.id === selectedSegmentId ? 'border-primary bg-primary/5' : ''"
         @focusin="emit('select', segment.id)"
@@ -131,13 +144,23 @@ const total = computed(() => totalWidth(props.window.widthSegments))
       </li>
     </ul>
 
-    <div v-if="!readOnly" class="flex gap-2">
-      <Button variant="outline" size="sm" @click="emit('addSegment', 'wall')">
-        {{ $t('records.measureEdit.structure.addWall') }}
-      </Button>
-      <Button variant="outline" size="sm" @click="emit('addSegment', 'glass')">
-        {{ $t('records.measureEdit.structure.addGlass') }}
-      </Button>
+    <div v-if="!readOnly" class="grid grid-cols-2 gap-2">
+      <button
+        v-for="kind in KINDS"
+        :key="kind"
+        type="button"
+        class="border-add-border bg-add-bg text-primary-hover hover:bg-accent focus-visible:ring-ring min-h-10 rounded-[10px] border-2 border-dashed text-sm font-bold outline-none focus-visible:ring-3"
+        @click="emit('addSegment', kind)"
+      >
+        +
+        {{
+          $t(
+            kind === 'wall'
+              ? 'records.measureEdit.structure.addWallShort'
+              : 'records.measureEdit.structure.addGlassShort',
+          )
+        }}
+      </button>
     </div>
 
     <div class="grid grid-cols-2 gap-2">
@@ -177,9 +200,11 @@ const total = computed(() => totalWidth(props.window.widthSegments))
       </label>
     </div>
 
-    <p class="text-muted-foreground text-sm">
-      {{ $t('records.order.measure.totalWidth') }}:
-      <span class="text-foreground font-semibold tabular-nums">
+    <p
+      class="bg-primary-light border-primary-border text-foreground flex min-h-11 items-center justify-between rounded-[10px] border px-3 text-sm font-semibold"
+    >
+      {{ $t('records.order.measure.totalWidth') }}
+      <span class="text-primary text-[25px] leading-none font-bold tabular-nums">
         {{ formatMeasurement(total) }}{{ total === null ? '' : ' cm' }}
       </span>
     </p>

@@ -750,7 +750,12 @@
         "addNote": "Not Ekle",
         "editNote": "Notu Düzenle",
         "cancel": "Vazgeç",
-        "roomsHeading": "Odalar · {n}"
+        "roomsHeading": "Odalar · {n}",
+        "segmentsHeading": "Genişlik Parçaları · {n}",
+        "missingCount": "{n} eksik",
+        "fromCanvas": "tuvalden düzenle",
+        "addWallShort": "Duvar",
+        "addGlassShort": "Cam"
       },
       "rustik": {
         "none": "Bu pencerede henüz perde yok. Rustiği sonra perdelere bağlayabilirsiniz.",
@@ -811,7 +816,8 @@
         "glass": "camı",
         "remove": "Kaldır",
         "removeTitle": "{name} kaldırılsın mı?",
-        "removeBody": "Ürünün ölçü, fiyat ve notları silinir."
+        "removeBody": "Ürünün ölçü, fiyat ve notları silinir.",
+        "heading": "Ürünler · {n}"
       },
       "handles": {
         "roomListClose": "Oda listesini kapat",
