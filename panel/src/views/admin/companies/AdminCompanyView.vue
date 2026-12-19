@@ -3,6 +3,7 @@ import { useQuery } from '@tanstack/vue-query'
 import { api } from '@/lib/api'
 import { formatDate } from '@/lib/format'
 import AdminCompanyChanges from './components/AdminCompanyChanges.vue'
+import AdminCompanyDevices from './components/AdminCompanyDevices.vue'
 import AdminCompanyCounts from './components/AdminCompanyCounts.vue'
 import AdminCompanyNotices from './components/AdminCompanyNotices.vue'
 import AdminCompanyProfile from './components/AdminCompanyProfile.vue'
@@ -52,6 +53,7 @@ const company = useQuery({
         <AdminTrialForm :company="company.data.value" />
         <AdminCompanyNotices :notices="company.data.value.notices" />
         <AdminCompanyChanges :changes="company.data.value.changes" />
+        <AdminCompanyDevices :company-id="company.data.value.id" />
       </template>
     </QueryState>
   </div>

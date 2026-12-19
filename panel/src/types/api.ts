@@ -187,6 +187,19 @@ export interface AdminDeletedCompany {
   deletedAt: string
 }
 
+/** `admin_company_devices` satırı: tabletin açılışta bildirdiği sürüm ve model (Cihaz Bilgisi). */
+export interface AdminCompanyDevice {
+  memberId: string
+  memberName: string
+  clientId: string
+  appVersion: string
+  appBuild: number
+  osVersion: string
+  deviceModel: string
+  firstSeenAt: string
+  lastSeenAt: string
+}
+
 export interface AdminCompanyDetail {
   id: string
   name: string

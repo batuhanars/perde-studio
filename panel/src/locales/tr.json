@@ -410,6 +410,15 @@
       "noNotices": "Ödeme bildirimi yok.",
       "changes": "Abonelik değişiklikleri",
       "noChanges": "Abonelik değişikliği yok.",
+      "devices": {
+        "title": "Cihazlar",
+        "empty": "Bu firmadan henüz cihaz bilgisi gelmedi. 1.0.21'den eski tablet sürümleri bilgi göndermez.",
+        "user": "Kullanıcı",
+        "device": "Cihaz",
+        "android": "Android",
+        "app": "Uygulama",
+        "lastSeen": "Son görülme"
+      },
       "kind": "Tür",
       "change": "Değişiklik",
       "changeRow": "{old} → {new} (+{days} gün)",

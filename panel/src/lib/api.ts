@@ -2,6 +2,7 @@ import type {
   AccountStatus,
   AccountUsage,
   AdminCompanyDetail,
+  AdminCompanyDevice,
   AdminCompanyRow,
   AdminDeletedCompany,
   AdminDeletionRequest,
@@ -47,6 +48,7 @@ import {
   parseDeletedCompany,
   parseDeletion,
   parseAdminCompanyRow,
+  parseAdminDevice,
   parseAdminNotice,
   parseNotice,
   parsePlan,
@@ -588,6 +590,15 @@ const realAdmin = {
       throw toApiError(error)
     }
   },
+  async companyDevices(id: string): Promise<AdminCompanyDevice[]> {
+    try {
+      const { data, error } = await getSupabase().rpc('admin_company_devices', { p_company: id })
+      if (error) throw error
+      return (data as Record<string, unknown>[]).map(parseAdminDevice)
+    } catch (error) {
+      throw toApiError(error)
+    }
+  },
   /** Yeni bitiş tarihini (YYYY-MM-DD) döner. */
   async grantTrial(companyId: string, days: number, note: string | null): Promise<string> {
     try {
@@ -724,6 +735,7 @@ export const api = {
         reject: mockAdmin.mockReject,
         companies: mockAdmin.mockCompanies,
         company: mockAdmin.mockCompany,
+        companyDevices: mockAdmin.mockCompanyDevices,
         grantTrial: mockAdmin.mockGrantTrial,
         updateBilling: mockAdmin.mockUpdateBilling,
         plans: mockAdmin.mockPlansAll,

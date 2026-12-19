@@ -1,4 +1,5 @@
 import type {
+  AdminCompanyDevice,
   AdminDeletedCompany,
   AdminDeletionRequest,
   AdminCompanyDetail,
@@ -238,6 +239,65 @@ export async function mockCompany(id: string): Promise<AdminCompanyDetail> {
       return rest
     }),
   }
+}
+
+function mockDevice(
+  memberName: string,
+  clientId: string,
+  model: string,
+  os: string,
+  build: [string, number],
+  lastSeenHoursAgo: number,
+): AdminCompanyDevice {
+  const hour = 3_600_000
+  return {
+    memberId: `mock-member-${memberName}`,
+    memberName,
+    clientId,
+    appVersion: build[0],
+    appBuild: build[1],
+    osVersion: os,
+    deviceModel: model,
+    firstSeenAt: new Date(Date.now() - 20 * 24 * hour).toISOString(),
+    lastSeenAt: new Date(Date.now() - lastSeenHoursAgo * hour).toISOString(),
+  }
+}
+
+/** Sabit örnek veri: Bitiyor Dekor'da iki kişi (biri iki cihazlı), diğer firmalar boş. */
+const MOCK_DEVICES: Record<string, AdminCompanyDevice[]> = {
+  'mock-company-bitiyor': [
+    mockDevice(
+      'Can Bitiyor',
+      'aaaaaaaa-0000-0000-0000-000000000001',
+      'samsung SM-X210',
+      '14 (API 34)',
+      ['1.0.21', 22],
+      2,
+    ),
+    mockDevice(
+      'Can Bitiyor',
+      'aaaaaaaa-0000-0000-0000-000000000002',
+      'samsung SM-T510',
+      '11 (API 30)',
+      ['1.0.19', 20],
+      96,
+    ),
+    mockDevice(
+      'Ece Çalışan',
+      'bbbbbbbb-0000-0000-0000-000000000001',
+      'lenovo TB-X606F',
+      '10 (API 29)',
+      ['1.0.20', 21],
+      30,
+    ),
+  ],
+}
+
+export async function mockCompanyDevices(id: string): Promise<AdminCompanyDevice[]> {
+  await delay(250)
+  const state = requireAdmin()
+  if (!state.companies.some((x) => x.id === id)) throw new ApiError('not_found')
+  return [...(MOCK_DEVICES[id] ?? [])].sort((a, b) => b.lastSeenAt.localeCompare(a.lastSeenAt))
 }
 
 export async function mockGrantTrial(

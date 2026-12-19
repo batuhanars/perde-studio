@@ -1,5 +1,6 @@
 import type {
   AccountState,
+  AdminCompanyDevice,
   AdminDeletedCompany,
   AdminDeletionRequest,
   DeletionRequest,
@@ -113,6 +114,20 @@ export function parseAdminCompanyRow(r: Row): AdminCompanyRow {
     ordersCreated: num(r.orders_created),
     createdAt: str(r.created_at),
     samePhone: r.same_phone === true,
+  }
+}
+
+export function parseAdminDevice(r: Row): AdminCompanyDevice {
+  return {
+    memberId: str(r.member_id),
+    memberName: str(r.member_name),
+    clientId: str(r.client_id),
+    appVersion: str(r.app_version),
+    appBuild: num(r.app_build),
+    osVersion: str(r.os_version),
+    deviceModel: str(r.device_model),
+    firstSeenAt: str(r.first_seen_at),
+    lastSeenAt: str(r.last_seen_at),
   }
 }
 
