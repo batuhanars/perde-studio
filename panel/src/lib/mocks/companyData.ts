@@ -711,7 +711,11 @@ export async function mockCompanyDataPush(payload: PushEnvelope): Promise<PushRe
   const accepted: PushResponseLike['accepted'] = []
   for (const [table, rows] of Object.entries(payload.tables) as [CloudTable, CloudRow[]][]) {
     for (const row of rows) {
-      const orderId = String(table === 'orders' ? row.id : (row.order_id ?? ''))
+      // Kısmi satırlarda `order_id` yoktur (yalnız değişen sütunlar gelir): sunucu gibi var olan satırdan bul.
+      const existing = (current.tables[table] ?? []).find((candidate) => candidate.id === row.id)
+      const orderId = String(
+        table === 'orders' ? row.id : (row.order_id ?? existing?.order_id ?? ''),
+      )
       const holder = orderId === '' ? null : mockOtherHolder(orderId, payload.client_id)
       if (holder !== null) {
         rejected.push({

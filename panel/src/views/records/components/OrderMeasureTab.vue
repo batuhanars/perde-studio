@@ -3,9 +3,18 @@ import type { ShopSettings } from '@shared/domain/catalog'
 import { formatMeasurement, totalWidth } from '@shared/domain/measurement'
 import { missingSummaryText, windowMissing } from '@shared/domain/missing'
 import type { Order } from '@shared/domain/order'
+import { useOrderEditHold } from '@/composables/useOrderEditHold'
 import WindowSketchView from './WindowSketchView.vue'
 
 const props = defineProps<{ order: Order; shop: ShopSettings }>()
+
+// "Ölçüyü Düzenle" (Web D4a): tamamlanmış sipariş önce "Düzenlemek için aç"tan geçer; tutuş başkasındaysa pasif.
+const { holder, isMine } = useOrderEditHold(() => props.order.id)
+const editBlockedReason = computed(() => {
+  if (props.order.lockedAt !== null) return 'records.order.measure.editLocked'
+  if (holder.value !== null && !isMine.value) return 'records.order.measure.editHeld'
+  return null
+})
 
 // Seçili oda sayfa durumunda tutulur (adreste değil); ilk oda seçili açılır.
 const selectedRoomId = ref<string | null>(null)
@@ -21,6 +30,19 @@ const room = computed(
 </script>
 
 <template>
+  <div class="mb-3 flex flex-wrap items-center justify-end gap-3">
+    <p v-if="editBlockedReason" class="text-muted-foreground text-sm">
+      {{ $t(editBlockedReason) }}
+    </p>
+    <Button v-if="editBlockedReason" size="sm" disabled>
+      {{ $t('records.order.measure.edit') }}
+    </Button>
+    <Button v-else size="sm" as-child>
+      <RouterLink :to="{ name: 'order-measure', params: { id: order.id } }">
+        {{ $t('records.order.measure.edit') }}
+      </RouterLink>
+    </Button>
+  </div>
   <p v-if="order.rooms.length === 0" class="text-muted-foreground text-sm">
     {{ $t('records.order.measure.noRooms') }}
   </p>

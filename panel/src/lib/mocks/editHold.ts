@@ -108,3 +108,20 @@ export function mockOtherHolder(orderId: string, clientId: string): string | nul
   const hold = liveHold(orderId)
   return hold !== null && hold.clientId !== clientId ? hold.fullName : null
 }
+
+/** Elle deneme için (yalnız mock modu): tablet siparişin tutuşunu devralmış gibi yapar. Konsoldan `__perdeMock.tabletTakeover(id)`. */
+export function mockTabletTakeover(orderId: string): void {
+  holds.set(orderId, {
+    fullName: 'Örnek Usta',
+    clientKind: 'tablet',
+    clientId: 'mock-tablet-client',
+    claimedAt: Date.now(),
+    expiresAt: null,
+  })
+}
+
+if (import.meta.env.VITE_USE_MOCKS === 'true' && typeof window !== 'undefined') {
+  ;(window as unknown as { __perdeMock?: object }).__perdeMock = {
+    tabletTakeover: mockTabletTakeover,
+  }
+}

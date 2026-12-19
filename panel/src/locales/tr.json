@@ -547,7 +547,10 @@
         "totalWidth": "Toplam genişlik",
         "leftHeight": "Sol yükseklik",
         "rightHeight": "Sağ yükseklik",
-        "sketchLabel": "Pencere çizimi"
+        "sketchLabel": "Pencere çizimi",
+        "edit": "Ölçüyü Düzenle",
+        "editLocked": "Düzenlemek için önce siparişi açın.",
+        "editHeld": "Sipariş şu anda başka biri tarafından düzenleniyor."
       },
       "edit": {
         "button": "Düzenle",
@@ -664,6 +667,30 @@
       "editButton": "Düzenle",
       "newOrder": "Yeni Sipariş",
       "creatingOrder": "Oluşturuluyor…"
+    },
+    "measureEdit": {
+      "title": "Ölçüyü Düzenle",
+      "starting": "Düzenleme hazırlanıyor…",
+      "back": "Siparişe Dön",
+      "finish": "Düzenlemeyi Bitir",
+      "resume": "Düzenlemeye Devam Et",
+      "measures": "Ölçüler",
+      "width": "genişliği",
+      "segmentKind": "{n}. parça türü",
+      "invalidNumber": "Geçerli bir sayı girin.",
+      "lockedOrder": "Bu sipariş tamamlanmış. Düzenlemek için önce sipariş sayfasından \"Düzenlemek için aç\" deyin.",
+      "status": {
+        "saving": "Kaydediliyor…",
+        "saved": "Kaydedildi",
+        "failed": "Kaydedilemedi",
+        "retry": "Tekrar Dene"
+      },
+      "leave": {
+        "title": "Kaydedilmemiş değişiklikler var",
+        "description": "Çıkarsanız kaydedilemeyen değişiklikler kaybolur.",
+        "confirm": "Çık",
+        "cancel": "Kal"
+      }
     }
   }
 }

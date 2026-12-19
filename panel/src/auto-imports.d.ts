@@ -225,6 +225,7 @@ declare global {
   const useLocale: typeof import('./composables/useLocale').useLocale
   const useMagicKeys: typeof import('@vueuse/core').useMagicKeys
   const useManualRefHistory: typeof import('@vueuse/core').useManualRefHistory
+  const useMeasureEditor: typeof import('./composables/useMeasureEditor').useMeasureEditor
   const useMediaControls: typeof import('@vueuse/core').useMediaControls
   const useMediaQuery: typeof import('@vueuse/core').useMediaQuery
   const useMemoize: typeof import('@vueuse/core').useMemoize
@@ -347,6 +348,9 @@ declare global {
   // @ts-ignore
   export type { ConfirmOptions } from './composables/useConfirm'
   import('./composables/useConfirm')
+  // @ts-ignore
+  export type { EditorPhase } from './composables/useMeasureEditor'
+  import('./composables/useMeasureEditor')
   // @ts-ignore
   export type { StatusState } from './stores/auth'
   import('./stores/auth')
@@ -576,6 +580,7 @@ declare module 'vue' {
     readonly useLocalStorage: UnwrapRef<typeof import('@vueuse/core')['useLocalStorage']>
     readonly useMagicKeys: UnwrapRef<typeof import('@vueuse/core')['useMagicKeys']>
     readonly useManualRefHistory: UnwrapRef<typeof import('@vueuse/core')['useManualRefHistory']>
+    readonly useMeasureEditor: UnwrapRef<typeof import('./composables/useMeasureEditor')['useMeasureEditor']>
     readonly useMediaControls: UnwrapRef<typeof import('@vueuse/core')['useMediaControls']>
     readonly useMediaQuery: UnwrapRef<typeof import('@vueuse/core')['useMediaQuery']>
     readonly useMemoize: UnwrapRef<typeof import('@vueuse/core')['useMemoize']>
