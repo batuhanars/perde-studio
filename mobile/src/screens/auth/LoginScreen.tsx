@@ -2,6 +2,7 @@ import { useState } from 'react';
 import { ActivityIndicator, Image, Pressable, ScrollView, TextInput, useWindowDimensions, View } from 'react-native';
 
 import { useFieldChain } from '../../components/shared/useFieldChain';
+import { PasswordField } from '../../components/shared/PasswordField';
 import { useKeyboardReveal } from '../../components/shared/useKeyboardReveal';
 import { AppText } from '../../components/ui/AppText';
 import { useAuthStore } from '../../store/authStore';
@@ -79,20 +80,14 @@ export function LoginScreen() {
 
             <View className="gap-1.5">
               <AppText variant="label">Parola</AppText>
-              <TextInput
-                allowFontScaling={false}
+              <PasswordField
                 {...chain.field(1)}
                 returnKeyType="go"
                 onSubmitEditing={handleSubmit}
                 value={password}
                 onChangeText={setPassword}
-                secureTextEntry
-                autoCapitalize="none"
-                autoCorrect={false}
                 autoComplete="current-password"
                 accessibilityLabel="Parola"
-                className={FIELD_CLASS}
-                style={{ height: TOUCH.fieldHeight }}
               />
             </View>
 

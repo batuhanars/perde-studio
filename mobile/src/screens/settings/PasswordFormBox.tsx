@@ -1,14 +1,12 @@
 import { useEffect, useState } from 'react';
-import { Alert, TextInput, View } from 'react-native';
+import { Alert, View } from 'react-native';
 
 import { FormModal } from '../../components/shared/FormModal';
+import { PasswordField } from '../../components/shared/PasswordField';
 import { useFieldChain } from '../../components/shared/useFieldChain';
 import { AppText } from '../../components/ui/AppText';
 import { useAuthStore } from '../../store/authStore';
-import { TOUCH } from '../../theme/layout';
 import { canSubmitPasswordChange, PASSWORD_CHANGED_TEXT, passwordChangeErrorText, passwordMismatchError } from './passwordChange';
-
-const FIELD_CLASS = 'rounded-xl border-[1.5px] border-line-strong bg-white px-4 font-sans text-base text-text';
 
 interface PasswordFormBoxProps {
   visible: boolean;
@@ -59,37 +57,25 @@ export function PasswordFormBox({ visible, onClose }: PasswordFormBoxProps) {
     <FormModal visible={visible} title="Parolayı Değiştir" onClose={onClose} onSave={handleSave} canSave={canSubmitPasswordChange(next, repeat) && !busy}>
       <View className="gap-1.5">
         <AppText variant="label">Yeni Parola</AppText>
-        <TextInput
-          allowFontScaling={false}
+        <PasswordField
           {...chain.field(0)}
           value={next}
           onChangeText={setNext}
-          secureTextEntry
-          autoCapitalize="none"
-          autoCorrect={false}
           autoComplete="new-password"
           accessibilityLabel="Yeni Parola"
-          className={FIELD_CLASS}
-          style={{ height: TOUCH.fieldHeight }}
         />
       </View>
 
       <View className="gap-1.5">
         <AppText variant="label">Yeni Parola (Tekrar)</AppText>
-        <TextInput
-          allowFontScaling={false}
+        <PasswordField
           {...chain.field(1)}
           returnKeyType="go"
           onSubmitEditing={handleSave}
           value={repeat}
           onChangeText={setRepeat}
-          secureTextEntry
-          autoCapitalize="none"
-          autoCorrect={false}
           autoComplete="new-password"
           accessibilityLabel="Yeni Parola (Tekrar)"
-          className={FIELD_CLASS}
-          style={{ height: TOUCH.fieldHeight }}
         />
       </View>
 
