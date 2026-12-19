@@ -1,8 +1,8 @@
 # Web D6: Panel ölçü tuvali tabletle aynı görünüm — Contract
 
 **Tarih:** 2026-12-19 · **PM:** Opus · **Dev:** Sonnet
-**Durum:** TASLAK (2026-12-19). Kararlar sahibi onaylı; devret bekleniyor.
-**Kaynak:** 2026-12-19 sahibi: "Panel tuvali kalıyor, üstüne geliştirmeye devam; görünüm tablet tuvaliyle aynı olsun; kullanım ayrışır (tablette parmak, panelde klavye kısayolu)." Önceki: `archive/WEB_D5_OLCU_TUVALI_CONTRACT.md`. Sonraki: D7 (etkileşim: ürüne tıklama, pencere sürükleme, geri al/yinele; bu tur bitince yazılır).
+**Durum:** DEVREDİLDİ (2026-12-19, sahibi: "Tamamdır devredebilirsin").
+**Kaynak:** 2026-12-19 sahibi: "Panel tuvali kalıyor, üstüne geliştirmeye devam; görünüm tablet tuvaliyle aynı olsun; kullanım ayrışır (tablette parmak, panelde klavye kısayolu)." Önceki: `archive/WEB_D5_OLCU_TUVALI_CONTRACT.md`. Sonraki: D7 (etkileşim: ürüne tıklama, pencere sürükleme, Katalog; ölçü ekranında AÇIK KAYDET modeli: değişiklikler Kaydet'e kadar yerelde, geri al/ileri al yerel, kaydedince geçmiş silinir; tablet değişmez; korumalar: kaydedilmemiş göstergesi + Ctrl+S, çıkışta sor, tarayıcı yedeği, tutuş düşerse taslak kaybolmaz; sahibi onayı 2026-12-19; bu tur bitince yazılır).
 
 Dev push etmez, uzağa uygulamaz. Sunucu değişikliği yok. Kod İngilizce, arayüz Türkçe. Contract dışı bir şey gerekirse durur, PM'e döner.
 
