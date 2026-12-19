@@ -1,8 +1,9 @@
 <script setup lang="ts">
 import { formatOrderNumber } from '@shared/domain/order'
+import { setNoteInRooms, type LayerEditCatalog } from '@shared/domain/layerEdits'
 import type { QuantityCatalog } from '@shared/domain/quantity'
 import { withUpdatedRooms } from '@shared/domain/roomTree'
-import type { SegmentKind } from '@shared/domain/types'
+import type { Room, SegmentKind } from '@shared/domain/types'
 import {
   setSegmentKindInRooms,
   setSegmentWidthInRooms,
@@ -12,6 +13,8 @@ import { crumbOverride, crumbTrail } from '@/lib/breadcrumb'
 import { useMeasureEditor } from '@/composables/useMeasureEditor'
 import MeasureCanvas from './measure/MeasureCanvas.vue'
 import MeasureRoomList from './measure/MeasureRoomList.vue'
+import MeasureNote from './measure/MeasureNote.vue'
+import MeasureProducts from './measure/MeasureProducts.vue'
 import MeasureWindowForm from './measure/MeasureWindowForm.vue'
 
 /**
@@ -50,6 +53,27 @@ const quantityCatalog = computed<QuantityCatalog | null>(() =>
     ? null
     : { pleatTypes: state.value.pleatTypes, settings: state.value.settings },
 )
+
+const layerCatalog = computed<LayerEditCatalog | null>(() =>
+  state.value === undefined
+    ? null
+    : {
+        fabrics: state.value.fabrics,
+        pleatTypes: state.value.pleatTypes,
+        productVariants: state.value.productVariants,
+        settings: state.value.settings,
+      },
+)
+
+/** Ürün bölümü ve sayfaları rooms üzerinde çalışır; windowId'yi onlar verir. */
+function editRooms(updater: (rooms: Room[]) => Room[]): void {
+  editor.edit((o) => withUpdatedRooms(o, updater))
+}
+function setWindowNote(text: string): void {
+  const win = selectedWindow.value
+  if (!win) return
+  editRooms((rooms) => setNoteInRooms(rooms, win.id, { kind: 'window' }, text))
+}
 
 function selectWindow(id: string): void {
   selectedWindowId.value = id
@@ -268,6 +292,25 @@ onBeforeUnmount(() => {
               @width="setWidth"
               @kind="setKind"
               @height="setHeight"
+            />
+            <div class="space-y-1">
+              <p class="text-muted-foreground text-xs font-bold uppercase">
+                {{ $t('records.measureEdit.windowNote') }}
+              </p>
+              <MeasureNote
+                :model-value="selectedWindow.note"
+                :label="$t('records.measureEdit.windowNote')"
+                :disabled="editor.readOnly.value"
+                @commit="setWindowNote"
+              />
+            </div>
+            <MeasureProducts
+              v-if="layerCatalog"
+              :win="selectedWindow"
+              :rooms="order.rooms"
+              :catalog="layerCatalog"
+              :read-only="editor.readOnly.value"
+              @edit="editRooms"
             />
           </aside>
         </div>

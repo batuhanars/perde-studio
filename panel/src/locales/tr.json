@@ -690,6 +690,70 @@
         "description": "Çıkarsanız kaydedilemeyen değişiklikler kaybolur.",
         "confirm": "Çık",
         "cancel": "Kal"
+      },
+      "note": "notu",
+      "notePlaceholder": "Not",
+      "windowNote": "Pencere notu",
+      "rustik": {
+        "none": "Bu pencerede henüz perde yok. Rustiği sonra perdelere bağlayabilirsiniz.",
+        "taken": "başka rustikte",
+        "button": "Perdeler",
+        "description": "Rustiğin asıldığı perdeleri seçin. Seçim zorunlu değildir."
+      },
+      "catalog": {
+        "search": "Katalogda ara",
+        "empty": "Katalogda kayıt yok.",
+        "clear": "Seçimi Kaldır"
+      },
+      "pricing": {
+        "title": "Kumaş ve Fiyat",
+        "description": "Katalog, miktar ve birim fiyat. Değişiklikler anında kaydedilir.",
+        "quantity": "Miktar",
+        "suggested": "Önerilen",
+        "resetQuantity": "Önerilene dön",
+        "unitPrice": "Birim fiyat",
+        "included": "Siparişe dahil",
+        "applyToPeers": "Hepsine Uygula",
+        "applied": "{count} {name} güncellendi",
+        "calc": "Hesap",
+        "edit": "Düzenle",
+        "remove": "Kaldır",
+        "total": "Toplam",
+        "addAddon": "+ Ek Kalem",
+        "addonName": "Kalem adı",
+        "addonUnit": "Birim",
+        "addonInvalid": "Ad boş olamaz; miktar ve fiyat geçerli bir sayı olmalı.",
+        "addonSave": "Kaydet",
+        "addonCancel": "Vazgeç"
+      },
+      "options": {
+        "title": "Seçenekler",
+        "description": "Değişiklikler anında kaydedilir.",
+        "clear": "Rengi Kaldır",
+        "none": "Bu ürünün seçeneği yok.",
+        "button": "Seçenekler"
+      },
+      "add": {
+        "description": "Pencereye eklenecek ürünü seçin.",
+        "bulk": "Boş camların hepsine",
+        "component": "Bileşen",
+        "confirm": "Ekle",
+        "ribbonColor": "Kurdele rengi",
+        "noColor": "Renksiz Ekle",
+        "noCatalog": "Katalogsuz Ekle"
+      },
+      "products": {
+        "title": "Ürünler",
+        "add": "Ürün Ekle",
+        "empty": "Bu pencerede ürün yok.",
+        "notIncluded": "Dahil değil",
+        "length": "Uzunluk",
+        "height": "Yükseklik",
+        "fromWindow": "Pencereden",
+        "glass": "camı",
+        "remove": "Kaldır",
+        "removeTitle": "{name} kaldırılsın mı?",
+        "removeBody": "Ürünün ölçü, fiyat ve notları silinir."
       }
     }
   }

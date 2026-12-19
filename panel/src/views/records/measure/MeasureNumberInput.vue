@@ -1,5 +1,6 @@
 <script setup lang="ts">
-import { formatMeasurement } from '@shared/domain/measurement'
+import { priceToText } from '@shared/domain/catalog'
+import { formatMeasurement, parseMoney } from '@shared/domain/measurement'
 import { parseMeasureInput } from '@shared/lib/measureInput'
 
 /**
@@ -12,6 +13,8 @@ const props = defineProps<{
   label: string
   disabled?: boolean
   suffix?: string
+  /** `money`: TL tutarı (binlik noktalı Türkçe biçim, `parseMoney`); varsayılan ölçü/miktar. */
+  mode?: 'measure' | 'money'
 }>()
 const emit = defineEmits<{ commit: [value: number | null] }>()
 
@@ -21,7 +24,15 @@ const focused = ref(false)
 const input = ref<HTMLInputElement | null>(null)
 
 function toText(value: number | null): string {
+  if (props.mode === 'money') return priceToText(value)
   return value === null ? '' : formatMeasurement(value)
+}
+
+function parse(raw: string): { ok: true; value: number | null } | { ok: false } {
+  if (props.mode !== 'money') return parseMeasureInput(raw)
+  if (raw.trim() === '') return { ok: true, value: null }
+  const value = parseMoney(raw)
+  return value === null ? { ok: false } : { ok: true, value }
 }
 
 // Dışarıdan değer değişirse (başka kutu, tablet, geri yükleme) metni eşitle; yazarken ezme.
@@ -34,7 +45,7 @@ watch(
 )
 
 function commit(): void {
-  const result = parseMeasureInput(text.value)
+  const result = parse(text.value)
   if (!result.ok) {
     invalid.value = true
     return
