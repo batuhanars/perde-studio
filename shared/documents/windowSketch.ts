@@ -97,8 +97,25 @@ function round(value: number): number {
   return Math.round(value * 100) / 100;
 }
 
+/**
+ * Çizim görünümü (Web D5): `document` (varsayılan) PDF çıktısıdır, bayt bayt sabit kalır; `screen` panelin ölçü
+ * tuvali içindir: cam kenarlıksız açık zeminle çizilir ve etkileşim için görünmez kimlik öznitelikleri
+ * (`data-segment-id`, `data-height`) taşır.
+ */
+export type SketchVariant = 'document' | 'screen';
+
+export interface WindowSketchOptions {
+  variant?: SketchVariant;
+}
+
+/** Ekran görünümünde bir ölçü baloncuğunu kimlik özniteliğiyle sarar; belge görünümünde olduğu gibi bırakır. */
+function bubble(screen: boolean, attrs: string, content: string): string {
+  return screen ? `<g ${attrs}>${content}</g>` : content;
+}
+
 /** Pencere çizimi SVG dizgesi. Parçasız pencere patlamaz: boş gövde + "Toplam ? cm". */
-export function windowSketchSvg(sketch: WindowSketch): string {
+export function windowSketchSvg(sketch: WindowSketch, options: WindowSketchOptions = {}): string {
+  const screen = options.variant === 'screen';
   const parts: string[] = [];
   const pieces = sketch.pieces;
   const usable = BODY_W - GAP * Math.max(pieces.length - 1, 0);
@@ -152,8 +169,9 @@ export function windowSketchSvg(sketch: WindowSketch): string {
   for (const range of ranges) {
     if (range.kind !== 'glass') continue;
     const x = SIDE + range.left;
+    const glassStroke = screen ? '' : ` stroke="${DOC_COLORS.accent}" stroke-width="1.5"`;
     parts.push(
-      `<rect data-kind="glass" x="${round(x + 4)}" y="${glassTop}" width="${round(Math.max(range.width - 8, 2))}" height="${round(glassHeight)}" fill="${DOC_COLORS.glassFill}" stroke="${DOC_COLORS.accent}" stroke-width="1.5"/>`
+      `<rect data-kind="glass" x="${round(x + 4)}" y="${glassTop}" width="${round(Math.max(range.width - 8, 2))}" height="${round(glassHeight)}" fill="${DOC_COLORS.glassFill}"${glassStroke}/>`
     );
   }
 
@@ -170,15 +188,18 @@ export function windowSketchSvg(sketch: WindowSketch): string {
     const x = SIDE + range.left;
     const cx = x + range.width / 2;
     const small = range.width < 28;
-    parts.push(
-      `<path data-piece="${range.kind}" d="M${round(x)} ${BODY_TOP} V${LABEL_H} H${round(x + range.width)} V${BODY_TOP}" fill="none" stroke="${DOC_COLORS.text}" stroke-width="1.5"/>`
-    );
     const piece = pieces[ranges.indexOf(range)];
-    parts.push(measureText(piece.width, round(cx), LABEL_H - LABEL_BASE_GAP, small ? 9 : LABEL_FONT));
+    const segmentAttr = screen ? ` data-segment-id="${escapeHtml(piece.id)}"` : '';
+    parts.push(
+      `<path data-piece="${range.kind}"${segmentAttr} d="M${round(x)} ${BODY_TOP} V${LABEL_H} H${round(x + range.width)} V${BODY_TOP}" fill="none" stroke="${DOC_COLORS.text}" stroke-width="1.5"/>`
+    );
+    parts.push(
+      bubble(screen, `data-segment-id="${escapeHtml(piece.id)}" data-bubble="width"`, measureText(piece.width, round(cx), LABEL_H - LABEL_BASE_GAP, small ? 9 : LABEL_FONT))
+    );
   }
 
-  parts.push(sideHeight(sketch.leftHeight, SIDE / 2, bodyH));
-  parts.push(sideHeight(sketch.rightHeight, SIDE + BODY_W + SIDE / 2, bodyH));
+  parts.push(bubble(screen, 'data-height="left" data-bubble="height"', sideHeight(sketch.leftHeight, SIDE / 2, bodyH)));
+  parts.push(bubble(screen, 'data-height="right" data-bubble="height"', sideHeight(sketch.rightHeight, SIDE + BODY_W + SIDE / 2, bodyH)));
 
   // Altta "Toplam N cm".
   const baseline = bodyBottom + TOTAL_BASELINE;
