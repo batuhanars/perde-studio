@@ -1,7 +1,7 @@
 # Parola göster/gizle: parola kutularında göz ikonu — Contract
 
 **Tarih:** 2026-12-19 · **PM:** Opus · **Dev:** Sonnet
-**Durum:** DEVREDİLDİ (2026-12-19, sahibi: "önerilerini onayladım").
+**Durum:** BİTTİ (2026-12-19; tablet PM emülatörde, panel ve tablet sahibi tarafından doğrulandı). DEVREDİLDİ (2026-12-19).
 **Kaynak:** sahibi 2026-12-19 "parola inputlarına göz ikonu koyalım, şifreyi gösterip gizleyelim".
 
 Dev push etmez. Sunucu değişikliği yok. Kod İngilizce, arayüz Türkçe. Contract dışı bir şey gerekirse durur, PM'e döner.
