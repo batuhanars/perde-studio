@@ -33,6 +33,7 @@ Bu politika, Perde Studio tablet uygulamasının ("Uygulama"), panel.perdestudio
 - Bulut hizmetini **Supabase** sağlar; veriler Supabase'in **İrlanda'daki (Avrupa Birliği)** sunucularında, Amazon Web Services altyapısında saklanır. Supabase bu verileri yalnız hizmeti sunmak için, bizim adımıza işler.
 - Bulutta her firmanın verisi ayrı tutulur; bir hesap yalnız bağlı olduğu firmanın verisine erişebilir.
 - Hizmetin işletilmesi için sunucu tarafında, bağlantı zamanı ve IP adresi gibi **teknik kayıtlar** kısa süreliğine tutulur.
+- **Cihaz bilgisi:** Tablet uygulaması açıldığında: uygulama sürümü, Android sürümü, cihazın markası ve modeli ile uygulamaya özel rastgele bir cihaz kimliği. Bu kimlik cihazın seri numarası ya da reklam kimliği değildir. Amaç, hangi uygulama sürümünün kullanıldığını görmek, destek vermek ve güncelleme kararları almaktır. Cihaz bilgileri hesap açık olduğu sürece saklanır, hesap silinince silinir.
 - Verilerinize yalnız şu durumlarda bakarız: siz destek istediğinizde, bir hatayı gidermek gerektiğinde ya da yasal bir zorunluluk olduğunda. Sistem yöneticisi olarak firmaların abonelik bilgilerini ve kayıt sayılarını görürüz; müşteri ve sipariş içeriğini bu durumlar dışında açmayız.
 
 ## 5. Web panel
