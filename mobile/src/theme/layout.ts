@@ -162,12 +162,7 @@ export { WINDOW_BOX_ASPECT_RATIO } from '@shared/drawing/windowBox';
  * G10g-3, contract §7m) için kullanıyor: kaydırma hesabı seçim payını DAHİL
  * etmeli, yoksa çerçeve görüntü alanının kenarında kırpık kalabilir.
  */
-export const SELECTION_INSET_RATIO = {
-  left: 20 / 400,
-  right: 20 / 400,
-  top: 40 / 400,
-  bottom: 30 / 400,
-} as const;
+export { SELECTION_INSET_RATIO } from '@shared/drawing/windowBox';
 
 /**
  * Dokunma hedefleri, dp cinsinden (F0-10, en az 44pt kuralı).

@@ -1,7 +1,7 @@
 import { labelRect, markerRect, productNoteMarkerCenter, rectsOverlap, segmentChipOuterWidth, segmentNoteMarkerCenter } from './noteMarkerGeometry';
-import { type BodyRect, LABEL_HEIGHT_DP, LABEL_TOP_OFFSET, productLayerPlacements, rustikCenters, type SegmentRange } from '@shared/drawing/productLayerGeometry';
-import { createMechanical, emptyPricing } from '@shared/domain/product';
-import type { FonLayer, MechanicalLayer, ProductLayer, WidthSegment } from '@shared/domain/types';
+import { type BodyRect, LABEL_HEIGHT_DP, LABEL_TOP_OFFSET, productLayerPlacements, rustikCenters, type SegmentRange } from './productLayerGeometry';
+import { createMechanical, emptyPricing } from '../domain/product';
+import type { FonLayer, MechanicalLayer, ProductLayer, WidthSegment } from '../domain/types';
 
 const BODY: BodyRect = { left: 0, top: 100, right: 400, bottom: 300 };
 const SEGMENTS: WidthSegment[] = [

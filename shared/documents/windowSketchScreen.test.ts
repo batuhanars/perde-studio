@@ -1,25 +1,9 @@
-import type { WindowSketch } from '../domain/document';
 import { GAP_UNITS } from '../domain/window';
 import { measureTabOrder, sameMeasureTarget } from '../domain/measureTabOrder';
 import type { Room, Window } from '../domain/types';
 import { roomCanvasLayout } from '../drawing/roomCanvasLayout';
 import { REFERENCE_WINDOW_BOX_DP } from '../drawing/windowBox';
 import { windowFrameHeight, windowWidthUnits } from '../drawing/windowWidth';
-import { DOC_COLORS } from './documentColors';
-import { windowSketchSvg } from './windowSketch';
-
-const ok = (text: string) => ({ text, missing: false });
-const sketch: WindowSketch = {
-  pieces: [
-    { id: 'a', kind: 'wall', width: ok('96'), weight: 96 },
-    { id: 'b', kind: 'glass', width: ok('180'), weight: 180 },
-  ],
-  layers: [],
-  totalCm: 276,
-  leftHeight: ok('255'),
-  rightHeight: { text: '?', missing: true },
-  overall: ok('276'),
-};
 
 function win(id: string, segmentIds: string[], x = 0, y = 0): Window {
   return {
@@ -33,38 +17,6 @@ function win(id: string, segmentIds: string[], x = 0, y = 0): Window {
     note: null,
   } as unknown as Window;
 }
-
-describe('windowSketchSvg screen görünümü', () => {
-  it('varsayılan çıktı document ile aynı, öznitelik yok', () => {
-    const doc = windowSketchSvg(sketch);
-    expect(windowSketchSvg(sketch, { variant: 'document' })).toBe(doc);
-    expect(doc).not.toContain('data-segment-id');
-    expect(doc).not.toContain('data-height');
-  });
-
-  it('cam boş kalır, duvar parçaları dolgulu (tablet kuralı)', () => {
-    const doc = windowSketchSvg(sketch);
-    const screen = windowSketchSvg(sketch, { variant: 'screen' });
-    expect(doc).toMatch(/<rect data-kind="glass"/);
-    expect(doc).not.toContain('data-kind="wall"');
-    expect(screen).not.toContain('data-kind="glass"');
-    const walls = screen.match(/<rect data-kind="wall"[^>]*>/g) ?? [];
-    expect(walls).toHaveLength(1);
-    expect(walls[0]).toContain(`fill="${DOC_COLORS.wallFill}"`);
-    expect(walls[0]).not.toContain('stroke');
-    // Dolgu ⊓ çizgilerinden önce çizilir (altında kalır).
-    expect(screen.indexOf('data-kind="wall"')).toBeLessThan(screen.indexOf('data-piece='));
-  });
-
-  it('parça ve yükseklik baloncuklarında kimlik öznitelikleri', () => {
-    const screen = windowSketchSvg(sketch, { variant: 'screen' });
-    expect(screen).toContain('<g data-segment-id="a" data-bubble="width">');
-    expect(screen).toContain('<g data-segment-id="b" data-bubble="width">');
-    expect(screen).toContain('data-piece="glass" data-segment-id="b"');
-    expect(screen).toContain('<g data-height="left" data-bubble="height">');
-    expect(screen).toContain('<g data-height="right" data-bubble="height">');
-  });
-});
 
 describe('roomCanvasLayout', () => {
   it('konum ve boyutları tablet fonksiyonlarından türetir, sınır kutusu hepsini kapsar', () => {

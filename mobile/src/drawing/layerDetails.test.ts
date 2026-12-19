@@ -22,7 +22,7 @@ import {
   ZEBRA_BAND_COUNT,
 } from '@shared/drawing/layerDetails';
 import { CHAIN_INSET_DP, chainShape } from '@shared/drawing/patternGeometry';
-import { labelRect } from '../screens/measurement/components/noteMarkerGeometry';
+import { labelRect } from '@shared/drawing/noteMarkerGeometry';
 import { type BodyRect, fonEdge, fonOutline, fonSpanAtY, GATHER_HEIGHT_RATIO, type LayerPlacement, pairPartBox, productCanvasLabel, productLayerPlacements } from '@shared/drawing/productLayerGeometry';
 
 const BODY: BodyRect = { left: 0, top: 0, right: 400, bottom: 200 };

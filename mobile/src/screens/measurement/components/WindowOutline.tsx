@@ -3,7 +3,7 @@ import { Group, Path, Skia } from '@shopify/react-native-skia';
 import { SKIA_COLORS } from '../../../theme/skiaColors';
 import { EDGE_STUB_HEIGHT, OUTLINE_STROKE } from '@shared/drawing/windowWidth';
 import type { BodyRect } from '@shared/drawing/productLayerGeometry';
-import { edgeStubWalls } from './windowOutlineGeometry';
+import { edgeStubWalls } from '@shared/drawing/windowOutlineGeometry';
 
 /** Pencere hattının kalınlığı (contract §7e: "pencere hattı 2px"). */
 export { OUTLINE_STROKE };

@@ -18,7 +18,7 @@ import {
 import type { MechanicalLayer, PliseLayer, ProductLayer, WidthSegment } from '@shared/domain/types';
 import { layersAtPoint } from '../drawing/productLayerHit';
 import { productLayerPlacements } from '@shared/drawing/productLayerGeometry';
-import { productNoteMarkerCenter } from '../screens/measurement/components/noteMarkerGeometry';
+import { productNoteMarkerCenter } from '@shared/drawing/noteMarkerGeometry';
 import { bodyHeightFactor, mechanicalRows, mechanicalSlotNeeds } from '@shared/drawing/mechanicalRows';
 import { useCatalogStore } from './catalogStore';
 import { useMeasurementStore } from './measurementStore';

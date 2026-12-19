@@ -1,7 +1,7 @@
 import { Pressable, View } from 'react-native';
 
 import { AppText } from '../../../components/ui/AppText';
-import { NOTE_MARKER_HIT_DP, NOTE_MARKER_VISIBLE_DP } from './noteMarkerGeometry';
+import { NOTE_MARKER_HIT_DP, NOTE_MARKER_VISIBLE_DP } from '@shared/drawing/noteMarkerGeometry';
 
 interface NoteMarkerProps {
   /** İşaretin görünen dairesinin merkezi, bulunduğu katmanın koordinatlarında. */

@@ -2,7 +2,7 @@ import { useEffect, useState } from 'react';
 import { Canvas, Line } from '@shopify/react-native-skia';
 
 import type { Viewport } from '../hooks/useCanvasViewport';
-import { computeGridLinePositions } from './canvasGridGeometry';
+import { computeGridLinePositions } from '@shared/drawing/canvasGridGeometry';
 import { SKIA_COLORS } from '../../../theme/skiaColors';
 
 /** İnce ızgara aralığı (tasarım satır 97: `background-size … 20px 20px`), ÖLÇEKSİZ — `computeGridLinePositions` ölçekle çarpar. */

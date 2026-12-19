@@ -1,7 +1,6 @@
 <script setup lang="ts">
 import { CircleHelp, Maximize, Minus, Plus, X } from 'lucide-vue-next'
 import type { ShopSettings } from '@shared/domain/catalog'
-import { windowSketch } from '@shared/domain/document'
 import { formatMeasurement } from '@shared/domain/measurement'
 import {
   measureTabOrder,
@@ -9,7 +8,7 @@ import {
   type MeasureTarget,
 } from '@shared/domain/measureTabOrder'
 import type { Measurement, Room } from '@shared/domain/types'
-import { windowSketchSvg } from '@shared/documents/windowSketch'
+import { windowScreenSvg } from '@shared/drawing/windowScreenSvg'
 import { roomCanvasLayout } from '@shared/drawing/roomCanvasLayout'
 import { REFERENCE_WINDOW_BOX_DP } from '@shared/drawing/windowBox'
 import { parseMeasureInput } from '@shared/lib/measureInput'
@@ -17,8 +16,7 @@ import { useCanvasPanZoom } from '@/composables/useCanvasPanZoom'
 
 /**
  * Oda tuvali (Web D5b + D5c): seçili odanın BÜTÜN pencereleri tablet tuvalindeki yerleşimle (`roomCanvasLayout`) tek
- * sahnede, `@panzoom/panzoom` ile kaydırılır ve yakınlaştırılır. Çizim `windowSketchSvg(..., { variant: 'screen' })`
- * (PDF ile aynı kod, kenarlıksız cam). Ölçü baloncukları (genişlik, yükseklik) SVG'deki kimlik özniteliklerinden bulunur;
+ * sahnede, `@panzoom/panzoom` ile kaydırılır ve yakınlaştırılır. Çizim `windowScreenSvg` (tablet `WindowFrame`inin SVG karşılığı). Ölçü baloncukları (genişlik, yükseklik) SVG'deki kimlik özniteliklerinden bulunur;
  * üstlerine saydam tıklama alanları konur: tıklama seçer, çift tıklama ya da Enter yerinde yazar. Yazı kutusu sahnenin
  * içinde olduğundan yakınlaştırmayla doğru yere oturur. Giriş kuralları formla aynı (`parseMeasureInput`).
  */
@@ -61,7 +59,10 @@ const boxes = computed(() =>
       top: item.y - layout.value.bounds.y,
       width: item.width,
       height: item.height,
-      svg: windowSketchSvg(windowSketch(win, props.shop.ribbonSpacingCm), { variant: 'screen' }),
+      svg: windowScreenSvg(win, {
+        baseBoxDp: REFERENCE_WINDOW_BOX_DP,
+        ribbonSpacingCm: props.shop.ribbonSpacingCm,
+      }).svg,
     }
   }),
 )

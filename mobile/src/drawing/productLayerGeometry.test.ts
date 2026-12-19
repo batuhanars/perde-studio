@@ -3,7 +3,7 @@ import type { FonLayer, MechanicalLayer, ProductLayer, WidthSegment } from '@sha
 import { bodyHeightFactor, mechanicalEndRatio } from '@shared/drawing/mechanicalRows';
 import { baseBodyHeight, MECH_SLOT_DP } from '@shared/drawing/windowWidth';
 import { layerLabelSvg } from '@shared/documents/sketchLayersSvg';
-import { labelRect, markerRect, productNoteMarkerCenter, rectsOverlap } from '../screens/measurement/components/noteMarkerGeometry';
+import { labelRect, markerRect, productNoteMarkerCenter, rectsOverlap } from '@shared/drawing/noteMarkerGeometry';
 import {
   type BodyRect,
   equalSlice,
