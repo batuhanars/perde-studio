@@ -1,7 +1,7 @@
 # Web D6: Panel ölçü tuvali tabletle aynı görünüm — Contract
 
 **Tarih:** 2026-12-19 · **PM:** Opus · **Dev:** Sonnet
-**Durum:** DEVREDİLDİ (2026-12-19, sahibi: "Tamamdır devredebilirsin").
+**Durum:** BİTTİ (2026-12-19). D6a `85481e3` + D6b `6eb3b52` + D6c `5f78454` + düzeltmeler `4eca98b` (seçili pencere vurgusu dışa taşar, parça satırları tek satır, tuval odak çerçevesi kalktı) ve `c9bbc9f` (ürün kartı "Pencereden" ipucunda ondalık virgül). PM doğrulaması: mobile tsc temiz, jest 2840/2840, PDF anlık görüntüleri değişmedi; canlı panel (D2 Test #4) tablet ekran görüntüsüyle yan yana: üst şerit, oda listesi, ızgara, tutamaklar, zoom, tablet çizimi, vurgu, tek satırlı sağ panel; gerçek klavye 30 → Tab → 100+5 → Tab → 99 → Esc. Tablet regresyonu release APK ile: çizim, ızgara, ürün katmanları (#3 tül + jaluzi), not işareti, pencere sürükleme + geri al önceki gibi. Sapma: `windowLayoutGeometry.ts` taşınmadı (tabletin dokunma/viewport yardımcıları, panel `roomCanvasLayout` kullanıyor). D7'ye: ürün kartlarının içi eski görünümde.
 **Kaynak:** 2026-12-19 sahibi: "Panel tuvali kalıyor, üstüne geliştirmeye devam; görünüm tablet tuvaliyle aynı olsun; kullanım ayrışır (tablette parmak, panelde klavye kısayolu)." Önceki: `archive/WEB_D5_OLCU_TUVALI_CONTRACT.md`. Sonraki: D7 (etkileşim: ürüne tıklama, pencere sürükleme, Katalog; ölçü ekranında AÇIK KAYDET modeli: değişiklikler Kaydet'e kadar yerelde, geri al/ileri al yerel, kaydedince geçmiş silinir; tablet değişmez; korumalar: kaydedilmemiş göstergesi + Ctrl+S, çıkışta sor, tarayıcı yedeği, tutuş düşerse taslak kaybolmaz; sahibi onayı 2026-12-19; bu tur bitince yazılır).
 
 Dev push etmez, uzağa uygulamaz. Sunucu değişikliği yok. Kod İngilizce, arayüz Türkçe. Contract dışı bir şey gerekirse durur, PM'e döner.
