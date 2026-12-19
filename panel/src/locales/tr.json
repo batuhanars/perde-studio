@@ -700,7 +700,26 @@
         "zoomOut": "Uzaklaştır",
         "fit": "Sığdır",
         "empty": "Bu odada henüz pencere yok.",
-        "window": "Pencere {n}"
+        "window": "Pencere {n}",
+        "editMeasure": "{label} ölçüsünü yaz",
+        "widthLabel": "{n}. parça genişliği",
+        "heightLeft": "Sol yükseklik",
+        "heightRight": "Sağ yükseklik",
+        "shortcuts": {
+          "title": "Kısayollar",
+          "open": "Kısayollar",
+          "close": "Kapat",
+          "items": {
+            "pan": "Boş alanı sürükle: kaydır (Boşluk + sürükle de olur)",
+            "zoom": "Ctrl + tekerlek: imleç merkezli yakınlaştır / uzaklaştır",
+            "scroll": "Tekerlek: dikey, Shift + tekerlek: yatay kaydır",
+            "select": "Ölçüye tıkla: seç",
+            "edit": "Çift tıkla ya da Enter: yerinde yaz",
+            "commit": "Enter: yaz ve bitir",
+            "next": "Tab / Shift + Tab: sonraki / önceki ölçü",
+            "cancel": "Esc: vazgeç"
+          }
+        }
       },
       "structure": {
         "noRoomsYet": "Henüz oda eklenmedi.",

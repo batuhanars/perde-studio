@@ -19,6 +19,7 @@ import {
   windowHasContent,
 } from '@shared/domain/structureEdits'
 import { REFERENCE_WINDOW_BOX_DP } from '@shared/drawing/windowBox'
+import type { MeasureTarget } from '@shared/domain/measureTabOrder'
 import type { Room, SegmentKind } from '@shared/domain/types'
 import {
   setSegmentKindInRooms,
@@ -54,7 +55,20 @@ const customer = computed(
 
 /** `undefined` = henüz seçim yok (ilk pencere gösterilir); `null` = bilerek boş (silinen pencereden sonra). */
 const selectedWindowId = ref<string | null | undefined>(undefined)
-const selectedSegmentId = ref<string | null>(null)
+/** Tuvalde/formda seçili ölçü (parça genişliği ya da yükseklik); form ve tuval aynı seçimi paylaşır (D5c). */
+const selectedTarget = ref<MeasureTarget | null>(null)
+const selectedSegmentId = computed(() =>
+  selectedTarget.value?.kind === 'width' &&
+  selectedTarget.value.windowId === selectedWindow.value?.id
+    ? selectedTarget.value.segmentId
+    : null,
+)
+const selectedHeight = computed(() =>
+  selectedTarget.value?.kind === 'height' &&
+  selectedTarget.value.windowId === selectedWindow.value?.id
+    ? selectedTarget.value.side
+    : null,
+)
 
 const allWindows = computed(() => order.value?.rooms.flatMap((room) => room.windows) ?? [])
 const selectedWindow = computed(() => {
@@ -71,8 +85,9 @@ const selectedRoom = computed(
 const selectedWindowNumber = computed(
   () => (selectedRoom.value?.windows.findIndex((w) => w.id === selectedWindow.value?.id) ?? 0) + 1,
 )
-watch(selectedWindow, (win, previous) => {
-  if (win?.id !== previous?.id) selectedSegmentId.value = null
+watch(selectedWindow, (win) => {
+  if (selectedTarget.value !== null && selectedTarget.value.windowId !== win?.id)
+    selectedTarget.value = null
 })
 
 const quantityCatalog = computed<QuantityCatalog | null>(() =>
@@ -104,18 +119,39 @@ function setWindowNote(text: string): void {
 
 function selectWindow(id: string): void {
   selectedWindowId.value = id
-  selectedSegmentId.value = null
+  selectedTarget.value = null
 }
 
-function setWidth(segmentId: string, value: number | null): void {
+function selectTarget(target: MeasureTarget): void {
+  selectedWindowId.value = target.windowId
+  selectedTarget.value = target
+}
+function selectSegment(segmentId: string): void {
   const win = selectedWindow.value
+  if (win) selectTarget({ windowId: win.id, kind: 'width', segmentId })
+}
+function selectHeight(side: 'left' | 'right'): void {
+  const win = selectedWindow.value
+  if (win) selectTarget({ windowId: win.id, kind: 'height', side })
+}
+
+function setWidthIn(windowId: string, segmentId: string, value: number | null): void {
   const catalog = quantityCatalog.value
-  if (!win || !catalog) return
+  if (!catalog) return
   editor.edit((o) =>
     withUpdatedRooms(o, (rooms) =>
-      setSegmentWidthInRooms(rooms, win.id, segmentId, value, catalog),
+      setSegmentWidthInRooms(rooms, windowId, segmentId, value, catalog),
     ),
   )
+}
+function setHeightIn(windowId: string, side: 'left' | 'right', value: number | null): void {
+  editor.edit((o) =>
+    withUpdatedRooms(o, (rooms) => setWindowHeightInRooms(rooms, windowId, side, value)),
+  )
+}
+function setWidth(segmentId: string, value: number | null): void {
+  const win = selectedWindow.value
+  if (win) setWidthIn(win.id, segmentId, value)
 }
 function setKind(segmentId: string, kind: SegmentKind): void {
   const win = selectedWindow.value
@@ -126,10 +162,7 @@ function setKind(segmentId: string, kind: SegmentKind): void {
 }
 function setHeight(side: 'left' | 'right', value: number | null): void {
   const win = selectedWindow.value
-  if (!win) return
-  editor.edit((o) =>
-    withUpdatedRooms(o, (rooms) => setWindowHeightInRooms(rooms, win.id, side, value)),
-  )
+  if (win) setHeightIn(win.id, side, value)
 }
 
 // --- Yapı (Web D4b): kurallar `shared/domain/structureEdits.ts`te; burada seçim ve onaylar. ---
@@ -208,7 +241,7 @@ async function removeSegment(segmentId: string): Promise<void> {
     })
     if (!ok) return
   }
-  if (selectedSegmentId.value === segmentId) selectedSegmentId.value = null
+  if (selectedSegmentId.value === segmentId) selectedTarget.value = null
   editRooms((rooms) => removeSegmentInRooms(rooms, win.id, segmentId, catalog))
 }
 
@@ -403,7 +436,12 @@ onBeforeUnmount(() => {
               :room="selectedRoom"
               :shop="state.settings"
               :selected-window-id="selectedWindow.id"
+              :selected-target="selectedTarget"
+              :read-only="editor.readOnly.value"
               @select-window="selectWindow"
+              @select-target="selectTarget"
+              @commit-width="setWidthIn"
+              @commit-height="setHeightIn"
             />
             <p
               v-else-if="order.rooms.length > 0"
@@ -434,7 +472,9 @@ onBeforeUnmount(() => {
               :window="selectedWindow"
               :read-only="editor.readOnly.value"
               :selected-segment-id="selectedSegmentId"
-              @select="(id) => (selectedSegmentId = id)"
+              :selected-height="selectedHeight"
+              @select="selectSegment"
+              @select-height="selectHeight"
               @width="setWidth"
               @kind="setKind"
               @height="setHeight"

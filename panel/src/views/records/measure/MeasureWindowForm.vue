@@ -14,33 +14,34 @@ const props = defineProps<{
   window: Window
   readOnly: boolean
   selectedSegmentId: string | null
+  /** Tuvalde seçili yükseklik baloncuğu (D5c); formda vurgulanır. */
+  selectedHeight?: 'left' | 'right' | null
 }>()
 const emit = defineEmits<{
   width: [segmentId: string, value: number | null]
   kind: [segmentId: string, kind: SegmentKind]
   height: [side: 'left' | 'right', value: number | null]
   select: [segmentId: string]
+  selectHeight: [side: 'left' | 'right']
   addSegment: [kind: SegmentKind]
   removeSegment: [segmentId: string]
   moveSegment: [segmentId: string, direction: 'up' | 'down']
   note: [segmentId: string, text: string]
 }>()
 
-const widthInputs = ref<Record<string, InstanceType<typeof MeasureNumberInput> | null>>({})
+const rows = ref<Record<string, HTMLElement | null>>({})
+const heightRows = ref<Record<string, HTMLElement | null>>({})
 const KINDS: SegmentKind[] = ['wall', 'glass']
 
+// Tuvalde seçilen ölçü formda vurgulanır ve görünür kılınır; odak tuvalde kalır (yerinde yazma için, D5c).
 watch(
-  () => props.selectedSegmentId,
-  async (id) => {
-    if (id === null) return
+  () => [props.selectedSegmentId, props.selectedHeight] as const,
+  async ([segmentId, side]) => {
     await nextTick()
-    widthInputs.value[id]?.focus()
+    const row = segmentId !== null ? rows.value[segmentId] : side ? heightRows.value[side] : null
+    row?.scrollIntoView({ block: 'nearest' })
   },
 )
-
-function setInput(id: string, component: unknown): void {
-  widthInputs.value[id] = component as InstanceType<typeof MeasureNumberInput> | null
-}
 
 /** Notu açık satırlar: notu olan satır açık gelir; "Not Ekle" ile boş satır da açılır. */
 const openNotes = ref<Set<string>>(new Set())
@@ -62,6 +63,7 @@ const total = computed(() => totalWidth(props.window.widthSegments))
         v-for="(segment, index) in window.widthSegments"
         :key="segment.id"
         class="space-y-2 rounded-lg border p-2"
+        :ref="(el) => (rows[segment.id] = el as HTMLElement | null)"
         :class="segment.id === selectedSegmentId ? 'border-primary bg-primary/5' : ''"
         @focusin="emit('select', segment.id)"
       >
@@ -80,7 +82,6 @@ const total = computed(() => totalWidth(props.window.widthSegments))
             </option>
           </select>
           <MeasureNumberInput
-            :ref="(component) => setInput(segment.id, component)"
             :model-value="segment.width"
             :label="`${segmentLabel(segment)} ${index + 1} ${$t('records.measureEdit.width')}`"
             :disabled="readOnly"
@@ -140,7 +141,12 @@ const total = computed(() => totalWidth(props.window.widthSegments))
     </div>
 
     <div class="grid grid-cols-2 gap-2">
-      <label class="space-y-1 text-sm">
+      <label
+        :ref="(el) => (heightRows.left = el as HTMLElement | null)"
+        class="space-y-1 rounded-lg border border-transparent p-1 text-sm"
+        :class="selectedHeight === 'left' ? 'border-primary bg-primary/5' : ''"
+        @focusin="emit('selectHeight', 'left')"
+      >
         <span class="text-muted-foreground text-xs font-bold uppercase">
           {{ $t('records.order.measure.leftHeight') }}
         </span>
@@ -152,7 +158,12 @@ const total = computed(() => totalWidth(props.window.widthSegments))
           @commit="(value) => emit('height', 'left', value)"
         />
       </label>
-      <label class="space-y-1 text-sm">
+      <label
+        :ref="(el) => (heightRows.right = el as HTMLElement | null)"
+        class="space-y-1 rounded-lg border border-transparent p-1 text-sm"
+        :class="selectedHeight === 'right' ? 'border-primary bg-primary/5' : ''"
+        @focusin="emit('selectHeight', 'right')"
+      >
         <span class="text-muted-foreground text-xs font-bold uppercase">
           {{ $t('records.order.measure.rightHeight') }}
         </span>
