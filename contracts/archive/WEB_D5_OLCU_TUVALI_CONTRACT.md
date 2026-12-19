@@ -1,7 +1,7 @@
 # Web D5: Panelde ölçü tuvali (tam ekran, oda tuvali, Figma tarzı kullanım) — Contract
 
 **Tarih:** 2026-12-19 · **PM:** Opus · **Dev:** Sonnet
-**Durum:** DEVREDİLDİ (2026-12-19, sahibi: "Tamam onaylıyorum devredebilirsin").
+**Durum:** BİTTİ (2026-12-19). D5a `3ea87d5` + D5b `86f968f` + D5c `936d9f7` + düzeltmeler `f0edff5` (ekran görünümünde cam boş, duvar dolgulu: tablet `WallFills` kuralı; contract'taki "cam kenarlıksız açık zemin" ifadesi PM hatasıydı) ve `748b08a` (panelde çakışan pencereler itilir; `canvasPosition` verisi değişmez). PM doğrulaması: mobile tsc temiz, jest 2834/2834; panel gerçek sunucuyla (tam ekran giriş/çıkış, oda tuvali, cam boş/duvar gölgeli, yalnız klavyeyle 25 → Tab → 140,5 → Tab → 20+5 → Tab → 250 → Tab → 252 → Enter, toplam 190,5, Kaydedildi; büyüyen pencere komşuyu itiyor). Sapma: §6/2 PDF regresyonu release APK ile yapılmadı; `document` çıktısı değişiklik öncesi alınmış 4 anlık görüntüyle bayt bayt testte korunuyor, tablette çizimli kilitli sipariş yok. Kabul edilen dev sapması: tuvalde seçim formun kutusuna odak taşımaz (satır vurgulanır), "seç + Enter" çalışsın diye. Kağıttan aktarma süresi sahibinin elle provasında ölçülecek.
 **Kaynak:** 2026-12-19 beyin fırtınası (D4b doğrulaması sonrası). Önceki: `archive/WEB_D4A_OLCU_DUZELTME_CONTRACT.md` (editör, tutuş, yazma kuyruğu), `archive/WEB_D4B_YAPI_CONTRACT.md` (yapı işlemleri). Dilim 2'nin (1)–(4) adımları bitti; bu tur onun cilası.
 
 Dev push etmez, uzağa uygulamaz. **Sunucu değişikliği yok, tablet kodu değişmez** (yalnız `shared/` ve `panel/`; tablet regresyonu gerekirse PM yapar). Kod İngilizce, arayüz Türkçe. Contract dışı bir şey gerekirse durur, PM'e döner.
