@@ -1,7 +1,7 @@
 # Web D4b: Panelde ölçü yapısı (oda, pencere, parça ekle/sil/sırala) — Contract
 
 **Tarih:** 2026-12-19 · **PM:** Opus · **Dev:** Sonnet
-**Durum:** DEVREDİLDİ (2026-12-19, sahibi: "Tamam onaylıyorum devredebilirsin"). §1/5a karara bağlandı: turdan çıktı.
+**Durum:** BİTTİ (2026-12-19). D4b1 `746bcfb` + D4b2 `fe0d2b9`. PM doğrulaması: mobile tsc temiz, jest 2816/2816; tablet regresyonu release APK ile emülatörde (pencere ekle, + Cam, parça yukarı, parça sil + Geri Al, pencere sil onaylı + Geri Al, oda ekle/adlandır/sil onaylı, force-stop sonrası veri yerinde); panel gerçek sunucuyla (taslak siparişe ilk oda → "Eksik ölçü var", oda adlandır, pencere ekle, "150+5", + Cam, yukarı taşı, parça notu; tablette aynı yapı, not işareti, pencereler tuvalde yan yana; dolu parça/pencere silmede onay, dolu odada onay + Vazgeç; silme tablete öne gelişte senkronla indi). Elle denenmeyen: mekanik bağlı cam silme (shared + eşdeğerlik testinde), panel dar ekran. Gözlem: tablet sipariş ekranından çıkınca panelde "Sahada: Tablet" kalıyor (D4a gözlemi, devral çalışıyor); tablet periyodik çekmez, panel değişikliği öne gelişte/yazımda iner (tasarım).
 **Kaynak:** 2026-12-19 D4b beyin fırtınası (sahibi: "Bu 5 maddeyi onayladım"). Önceki: `archive/WEB_D4A_OLCU_DUZELTME_CONTRACT.md` (editör, tutuş, kendiliğinden kaydetme kuyruğu, shared'a taşıma deseni).
 
 Dev push etmez, uzağa uygulamaz. **Sunucu değişikliği beklenmez:** yapı değişikliği de `orderChangeRows(lastSaved, draft)` farkıyla mevcut yazma yolundan gider (yeni satır = insert, silinen = silme, D4a kuyruğu). Fark yolunun oda/pencere/parça **silmeyi** zaten taşıdığını dev ilk iş doğrular; taşımıyorsa dur, PM'e dön. Kod İngilizce, arayüz Türkçe. Contract dışı bir şey gerekirse durur, PM'e döner.
