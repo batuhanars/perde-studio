@@ -6,19 +6,15 @@ import { NumericKeypad } from '../../../components/shared/NumericKeypad';
 import { AppText } from '../../../components/ui/AppText';
 import { MaterialIcons } from '../../../components/ui/Icon';
 import {
-  activeVariantsOf,
-  catalogCategoryInfo,
   categoryForProduct,
   fabricColumns,
   layerFabricLines,
   sameName,
   fabricUnitLabel,
-  pleatTypesNewestFirst,
   recentFabrics,
   recentModelLine,
   searchFabrics,
   variantLabel,
-  type CatalogCategory,
   type Fabric,
 } from '@shared/domain/catalog';
 import {
@@ -36,9 +32,10 @@ import {
   variantDiffText,
 } from '@shared/domain/pricing';
 import { canApplyPricingToPeers, pricingPeers } from '@shared/domain/pricingPeers';
+import { activePleatChoices, fabricPriceUnitText, pricingCatalogScope, pricingStepTitles, pricingVariantChips } from '@shared/domain/pricingPanel';
 import { productTypeLabel } from '@shared/domain/productTypes';
-import { initialOpenStep, pricingStepsOf, secondStepOf, stepAfterSelect, type PricingStep } from '@shared/domain/pricingSteps';
-import type { FabricUnit, ProductLayer, ProductType, Window } from '@shared/domain/types';
+import { initialOpenStep, pricingStepsOf, stepAfterSelect, type PricingStep } from '@shared/domain/pricingSteps';
+import type { ProductLayer, Window } from '@shared/domain/types';
 import { useCatalogStore } from '../../../store/catalogStore';
 import { useMeasurementStore } from '../../../store/measurementStore';
 import { useReadOnly } from '../readOnlyContext';
@@ -149,16 +146,14 @@ function PricingModalBody({
   const unit = layerQuantityUnit(layer);
   // Katalog listesi ve yeni kayıt formu: rustikte yalnız mt kayıtları (I2; `adet` alanı ve eski kayıtlar durur).
   // Diğer ürünlerde birim süzmesi yok (Revize R2): grubun bütün kayıtları görünür, satırın birimi seçilen kayıttan gelir.
-  const fabricUnits: readonly FabricUnit[] | undefined = layer.type === 'rustik' ? ['mt'] : undefined;
+  const { category, fabricUnits, newLabel } = pricingCatalogScope(layer);
   const selectedFabric = fabrics.find((candidate) => candidate.id === layer.pricing.fabricId) ?? null;
   // D-a: en yeni pile ilk seçenek.
-  const activePleats = pleatTypesNewestFirst(pleatTypes.filter((pleat) => pleat.archivedAt === null));
+  const activePleats = activePleatChoices(pleatTypes);
   // Perde türü (Revize V2): yalnız jaluzide, kumaş kataloğundan önce. Seçili tür arşivli olsa da çip olarak görünür
   // (kaldırmak için); aktif türlerin yanında yeni tür kısa yolu. Bölüm numaraları bir kayar.
-  const hasVariants = secondStepOf(layer) === 'variant';
-  const activeVariants = hasVariants ? activeVariantsOf(variants, layer.type) : [];
   const selectedVariant = variants.find((candidate) => candidate.id === layer.pricing.variantId) ?? null;
-  const variantChips = selectedVariant !== null && !activeVariants.some((variant) => variant.id === selectedVariant.id) ? [selectedVariant, ...activeVariants] : activeVariants;
+  const variantChips = pricingVariantChips(layer, variants);
 
   const [openStep, setOpenStep] = useState<PricingStep | null>(() => initialOpenStep(layer));
   const [query, setQuery] = useState('');
@@ -173,8 +168,6 @@ function PricingModalBody({
   const priceRef = useRef<View>(null);
 
   // Seçici ürünün katalog grubuna VE birim kuralına göre süzülür (K3); önceden seçilmiş başka gruptaki kayıt `id` ile okunmaya devam eder.
-  const category = categoryForProduct(layer.type);
-  const newLabel = layer.type === 'rustik' ? 'Yeni Rustik' : catalogCategoryInfo(category).newLabel;
   const unitFabrics = searchFabrics(fabrics, '', fabricUnits, category);
   const matching = searchFabrics(fabrics, query, fabricUnits, category);
   const columns = fabricColumns(matching, brand, model);
@@ -380,11 +373,7 @@ function PricingModalBody({
   const catalogSummary =
     selectedFabric === null ? null : `${layerFabricLines(layer.pricing, fabrics, variants).name ?? ''} · ${fabricPriceUnitText(selectedFabric)}`;
   const variantSummary = selectedVariant === null ? null : `${selectedVariant.name} · ${variantDiffText(selectedVariant)}`;
-  const stepTitles: Record<PricingStep, string> = {
-    catalog: catalogSectionTitle(layer.type, category),
-    variant: '2 · Tür',
-    pleat: layer.type === 'guneslik' ? '2 · Pile (isteğe bağlı)' : '2 · Pile',
-  };
+  const stepTitles = pricingStepTitles(layer);
   const stepSummaries: Record<PricingStep, string | null> = {
     catalog: catalogSummary,
     variant: variantSummary,
@@ -666,12 +655,6 @@ function PricingModalBody({
   );
 }
 
-/** Katalog adımı başlığı: tül/fon/güneşlik "Kumaş Kataloğu", mekanik "Mekanik Kataloğu", rustik "Rustik" (K3). Katalog her zaman 1. adım (AO2). */
-function catalogSectionTitle(type: ProductType, category: CatalogCategory): string {
-  if (type === 'rustik') return '1 · Rustik';
-  return category === 'mechanical' ? '1 · Mekanik Kataloğu' : '1 · Kumaş Kataloğu';
-}
-
 /**
  * Katlı adım satırı (AO2/9): `✓` (seçim varsa) ya da boş daire, adım adı, seçimin özeti ("Seçilmedi"), sağda "Değiştir".
  * Satırın tamamı dokunma hedefi.
@@ -721,12 +704,6 @@ interface ColumnItem {
   /** Satırın sağında küçük metin (kaydın fiyatı ve birimi, Revize R2). */
   meta?: string;
   on: boolean;
-}
-
-/** Kaydın fiyatı birimiyle: "670 TL / mt"; fiyat girilmemişse yalnız birim ("mt", "m²", "adet"). */
-function fabricPriceUnitText(fabric: Pick<Fabric, 'unit' | 'unitPrice'>): string {
-  const unitText = fabricUnitLabel(fabric.unit);
-  return fabric.unitPrice === null ? unitText : `${formatMoney(fabric.unitPrice)} / ${unitText}`;
 }
 
 /** Marka / Model / Renk sütunu (tasarım: beyaz kart, 13/700 başlık, 48 yüksek satırlar). */

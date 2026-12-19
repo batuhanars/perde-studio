@@ -13,20 +13,23 @@ import {
   type ComponentPick,
   type LayerComponent,
 } from '@shared/domain/layerComponents';
-import { optionsLabel, productLayerLabels } from '@shared/domain/product';
+import {
+  COMPONENT_STEP_TITLES,
+  componentTargetChoices,
+  firstComponentStep,
+  stepAfterComponentLayer,
+  type ComponentFlowStep,
+} from '@shared/domain/componentFlow';
 import { OPTION_LABELS, type TulGather } from '@shared/domain/productOptions';
 import type { CurtainSide, ProductLayer } from '@shared/domain/types';
 import { useCatalogStore } from '../../../store/catalogStore';
 import { ChoiceButton } from './ChoiceButton';
 
-export type ComponentFlowStep = 'layer' | 'detail' | 'catalog';
+export type { ComponentFlowStep };
+export { COMPONENT_STEP_TITLES };
 
-/** Adım başlığı: pencere başlığı "Toplama · Perde" gibi yazılır. */
-export const COMPONENT_STEP_TITLES: Record<ComponentFlowStep, string> = {
-  layer: 'Perde',
-  detail: 'Detay',
-  catalog: 'Katalog',
-};
+const GATHER_SIDES: readonly TulGather[] = ['left', 'right', 'both'];
+const SIDES: readonly CurtainSide[] = ['left', 'right'];
 
 interface ComponentAddFlowProps {
   layers: readonly ProductLayer[];
@@ -35,20 +38,6 @@ interface ComponentAddFlowProps {
   onStepChange: (step: ComponentFlowStep) => void;
   /** Son adım: `ProductPicker` bileşeni ekler ve pencereyi kapatır. */
   onConfirm: (layerId: string, detail: ComponentDetail, pick: ComponentPick | null) => void;
-}
-
-const GATHER_SIDES: readonly TulGather[] = ['left', 'right', 'both'];
-const SIDES: readonly CurtainSide[] = ['left', 'right'];
-
-/** Adımsız geçilen ilk adım: tek hedef varsa perde sorulmaz; detay yoksa doğrudan katalog. */
-function firstStep(targets: readonly ProductLayer[], kind: ComponentDetailKind | null, component: LayerComponent): ComponentFlowStep {
-  if (targets.length > 1) return 'layer';
-  return nextAfterLayer(kind, component);
-}
-
-function nextAfterLayer(kind: ComponentDetailKind | null, component: LayerComponent): ComponentFlowStep {
-  if (kind !== null && kind !== 'none') return 'detail';
-  return componentUsesCatalog(component) ? 'catalog' : 'detail';
 }
 
 /**
@@ -60,14 +49,13 @@ export function ComponentAddFlow({ layers, component, onStepChange, onConfirm }:
   const markFabricUsed = useCatalogStore((state) => state.markFabricUsed);
   const targets = useMemo(() => componentTargets(layers, component), [layers, component]);
   const names = useMemo(() => {
-    const labels = productLayerLabels(layers);
-    return new Map(layers.map((layer, index) => [layer.id, optionsLabel(layer, labels[index])]));
-  }, [layers]);
+    return new Map(componentTargetChoices(layers, component).map((choice) => [choice.layer.id, choice.label]));
+  }, [layers, component]);
 
   const [layerId, setLayerId] = useState<string | null>(targets.length === 1 ? targets[0].id : null);
   const target = targets.find((layer) => layer.id === layerId) ?? null;
   const kind = target === null ? null : componentDetailKind(component, target);
-  const [step, setStep] = useState<ComponentFlowStep>(() => firstStep(targets, kind, component));
+  const [step, setStep] = useState<ComponentFlowStep>(() => firstComponentStep(targets, kind, component));
   const [detail, setDetail] = useState<ComponentDetail>(null);
   const [catalogOpen, setCatalogOpen] = useState(false);
   const [colorOpen, setColorOpen] = useState(false);
@@ -83,7 +71,7 @@ export function ComponentAddFlow({ layers, component, onStepChange, onConfirm }:
     setLayerId(id);
     const chosen = targets.find((layer) => layer.id === id);
     if (chosen === undefined) return;
-    setStep(nextAfterLayer(componentDetailKind(component, chosen), component));
+    setStep(stepAfterComponentLayer(componentDetailKind(component, chosen), component));
   }
 
   /** Detay seçildi: katalog adımı varsa ona geçilir, yoksa (kurdele) doğrudan eklenir. */

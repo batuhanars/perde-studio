@@ -4,7 +4,8 @@ import type { Rect } from '../../../components/shared/keypadPosition';
 import { AppText } from '../../../components/ui/AppText';
 import type { ProductLayer, Window } from '@shared/domain/types';
 import { useCatalogStore } from '../../../store/catalogStore';
-import { glassOrdinal, hasMultipleGlasses, isMechanicalLayer, isPairStart, isPaired, PAIR_PART_LABELS, productLayerLabels, productPanelOrder, productSizeChips } from '@shared/domain/product';
+import { hasMultipleGlasses, isMechanicalLayer, isPaired, PAIR_PART_LABELS, productLayerLabels, productSizeChips } from '@shared/domain/product';
+import { glassPositionText, panelUnits } from '@shared/domain/productPanel';
 import { hasOptions, optionsSummary } from '@shared/domain/productOptions';
 import { useReadOnly } from '../readOnlyContext';
 import { PanelSectionHeader } from './PanelSectionHeader';
@@ -143,27 +144,4 @@ export function ProductsSection({
         })}
     </View>
   );
-}
-
-/** Her zaman "Cam N" (§3j/4); 2+ camda `segmentId` bir cam olmak zorunda (§3j/1). */
-function glassPositionText(win: Window, segmentId: string | null): string {
-  const ordinal = segmentId === null ? null : glassOrdinal(win.widthSegments, segmentId);
-  return ordinal === null ? '' : `Cam ${ordinal}`;
-}
-
-/** Panel sırasını (`productPanelOrder`) kart birimlerine böler: başlangıç bölmesi ve hemen ardındaki eşi tek birim, diğerleri tek başına (Revize T3/3). */
-function panelUnits(layers: readonly ProductLayer[]): { layer: ProductLayer; index: number }[][] {
-  const ordered = productPanelOrder(layers);
-  const units: { layer: ProductLayer; index: number }[][] = [];
-  for (let i = 0; i < ordered.length; i += 1) {
-    const item = ordered[i];
-    const next = ordered[i + 1];
-    if (isPairStart(item.layer) && next !== undefined && isPaired(item.layer) && isPaired(next.layer) && next.layer.pairId === item.layer.pairId) {
-      units.push([item, next]);
-      i += 1;
-    } else {
-      units.push([item]);
-    }
-  }
-  return units;
 }

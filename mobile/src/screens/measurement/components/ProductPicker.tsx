@@ -11,11 +11,11 @@ import {
   type ComponentPick,
   type LayerComponent,
 } from '@shared/domain/layerComponents';
-import { emptyGlassIds, innerWalls } from '@shared/domain/product';
-import { MECHANICAL_TYPES, PRODUCT_GROUPS, PRODUCT_TYPES } from '@shared/domain/productTypes';
+import { bulkSwitchState, fonChoices, isProductTypeDisabled } from '@shared/domain/productPicker';
+import { PRODUCT_GROUPS, PRODUCT_TYPES } from '@shared/domain/productTypes';
 import type { CurtainSide, MechanicalProductType, ProductType, Window } from '@shared/domain/types';
 import { clampWidth, LAYOUT, TOUCH } from '../../../theme/layout';
-import { countGlasses, isMechanicalType } from '@shared/drawing/mechanicalRows';
+import { isMechanicalType } from '@shared/drawing/mechanicalRows';
 import { ChoiceButton } from './ChoiceButton';
 import { COMPONENT_STEP_TITLES, ComponentAddFlow, type ComponentFlowStep } from './ComponentAddFlow';
 import { RustikAttachmentsContent } from './RustikAttachmentsContent';
@@ -40,8 +40,6 @@ interface ProductPickerProps {
   /** Bileşen grubu (Teslim Revize AH): perde, detay ve katalog seçimiyle tek eylem. */
   onAddComponent: (layerId: string, component: LayerComponent, detail: ComponentDetail, pick: ComponentPick | null) => void;
 }
-
-const SIDE_LABELS: Record<CurtainSide, string> = { left: 'Sol', right: 'Sağ' };
 
 /**
  * "Ürün Ekle" penceresi (Ölçü Modeli v2 §3f, Teslim Revize L2). Üç grup başlıklı:
@@ -84,11 +82,8 @@ export function ProductPicker({
   const [component, setComponent] = useState<LayerComponent | null>(null);
   const [componentStep, setComponentStep] = useState<ComponentFlowStep>('layer');
 
-  const middleWalls = innerWalls(win.widthSegments);
-  // Anahtar yalnız 2+ camda görünür (§3j/3); hiçbir tür için boş cam yoksa pasif.
-  const showBulkSwitch = countGlasses(win.widthSegments) >= 2;
-  const bulkAvailable = MECHANICAL_TYPES.some((type) => emptyGlassIds(win.widthSegments, win.productLayers, type).length > 0);
-  const bulkOn = showBulkSwitch && bulkAvailable && allEmptyGlasses;
+  // Anahtar yalnız 2+ camda görünür (§3j/3); hiçbir tür için boş cam yoksa pasif. Kural shared'da (Web D4a2).
+  const { show: showBulkSwitch, available: bulkAvailable, on: bulkOn } = bulkSwitchState(win, allEmptyGlasses);
 
   function handleClose() {
     setChoosingFonSide(false); // her açılış temiz başlasın
@@ -98,15 +93,7 @@ export function ProductPicker({
     onClose();
   }
 
-  function isDisabled(type: ProductType): boolean {
-    if (type === 'tul') return false; // pencere başına sınır yok (B-b)
-    if (type === 'rustik') return false; // Teslim J3: rustik hep açık, atamasız da eklenir
-    if (type === 'fon') return false; // fon hep eklenebilir (M6)
-    if (type === 'guneslik') return false; // pencere başına sınır yok (F8)
-    if (type === 'duvar_kagidi') return false; // pencere başına sınır yok (L2)
-    if (bulkOn && isMechanicalType(type)) return emptyGlassIds(win.widthSegments, win.productLayers, type).length === 0;
-    return false;
-  }
+  const isDisabled = (type: ProductType) => isProductTypeDisabled(win, type, bulkOn);
 
   function handleTypePress(type: ProductType) {
     if (isDisabled(type)) return;
@@ -198,17 +185,12 @@ export function ProductPicker({
             )}
             {choosingFonSide ? (
               <View className="flex-row flex-wrap gap-3">
-                {(['left', 'right'] as const).map((side) => (
-                  <ChoiceButton key={side} label={SIDE_LABELS[side]} disabled={false} onPress={() => handleSidePress(side)} />
-                ))}
-                <ChoiceButton label="Sol + Sağ" disabled={false} onPress={() => handlePairPress()} />
-                {/* Orta (M6): ilk ve son parça dışındaki duvarlar; biri varsa "Orta", birden çoksa "Orta 1", "Orta 2" ... */}
-                {middleWalls.map((wall, index) => (
+                {fonChoices(win).map((choice) => (
                   <ChoiceButton
-                    key={wall.id}
-                    label={middleWalls.length === 1 ? 'Orta' : `Orta ${index + 1}`}
+                    key={choice.label}
+                    label={choice.label}
                     disabled={false}
-                    onPress={() => handlePairPress(wall.id)}
+                    onPress={() => (choice.kind === 'side' ? handleSidePress(choice.side) : handlePairPress(choice.segmentId))}
                   />
                 ))}
               </View>

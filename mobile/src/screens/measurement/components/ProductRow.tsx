@@ -5,6 +5,7 @@ import type { Rect } from '../../../components/shared/keypadPosition';
 import { AppText } from '../../../components/ui/AppText';
 import { MaterialIcons } from '../../../components/ui/Icon';
 import { showsSizeChips, type SizeChipValue } from '@shared/domain/product';
+import { sizeChipTone } from '@shared/domain/productPanel';
 import { catalogNoun } from '@shared/domain/productTypes';
 import type { ProductLayer } from '@shared/domain/types';
 import { TOUCH } from '../../../theme/layout';
@@ -162,7 +163,7 @@ function SizeChips({ layer, label, editingAxis, onSelectSize, sizes }: SizeChips
   // `measureInWindow` çipin KENDİ ekran konumunu verir; tuş takımı oradan konumlanır.
   // Tülün ölçüsü isteğe bağlı: boşken kehribar değil nötr (§3g-4/1).
   const readOnly = useReadOnly();
-  const tone = layer.type === 'tul' || layer.type === 'guneslik' || layer.type === 'rustik' ? 'neutral' : 'amber';
+  const tone = sizeChipTone(layer);
   const widthChipRef = useRef<View>(null);
   const heightChipRef = useRef<View>(null);
 
