@@ -87,6 +87,7 @@ const email = computed(() => formValues.email ?? '')
       <FormField
         name="password"
         type="password"
+        revealable
         :label="$t('auth.login.password')"
         placeholder="••••••••"
       />

@@ -38,6 +38,7 @@ const inputType = computed(() =>
         type="button"
         class="text-muted-foreground hover:text-foreground absolute inset-y-0 right-0 flex w-10 items-center justify-center"
         :aria-label="revealed ? t('auth.hidePassword') : t('auth.showPassword')"
+        @mousedown.prevent
         @click="revealed = !revealed"
       >
         <EyeOff v-if="revealed" class="size-4" />
