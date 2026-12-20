@@ -81,7 +81,7 @@ const total = computed(() => totalWidth(props.window.widthSegments))
         :class="
           segment.id === selectedSegmentId
             ? 'border-primary bg-primary/5'
-            : 'border-[#e3e9e9] bg-[#fcfdfd]'
+            : 'border-row-border bg-row-bg text-foreground'
         "
         data-testid="segment-row"
         @focusin="emit('select', segment.id)"
@@ -186,7 +186,9 @@ const total = computed(() => totalWidth(props.window.widthSegments))
         :ref="(el) => (heightRows[side] = el as HTMLElement | null)"
         class="flex min-h-11 items-center justify-between gap-2 rounded-[10px] border px-3"
         :class="
-          selectedHeight === side ? 'border-primary bg-primary/5' : 'border-[#e3e9e9] bg-[#fcfdfd]'
+          selectedHeight === side
+            ? 'border-primary bg-primary/5'
+            : 'border-row-border bg-row-bg text-foreground'
         "
         @focusin="emit('selectHeight', side)"
       >

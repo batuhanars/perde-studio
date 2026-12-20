@@ -38,7 +38,7 @@ const emit = defineEmits<{ addWindow: []; undo: []; redo: [] }>()
       <template v-if="!readOnly">
         <button
           type="button"
-          class="border-line-strong hover:bg-accent focus-visible:ring-ring grid size-12 place-items-center rounded-xl border bg-white text-[#3a4c4d] outline-none focus-visible:ring-3 disabled:pointer-events-none disabled:opacity-[0.42]"
+          class="border-line-strong hover:bg-accent focus-visible:ring-ring bg-card text-text-secondary grid size-12 place-items-center rounded-xl border outline-none focus-visible:ring-3 disabled:pointer-events-none disabled:opacity-[0.42]"
           :disabled="!canUndo"
           :aria-label="$t('records.measureEdit.history.undo')"
           :title="`${$t('records.measureEdit.history.undo')} (Ctrl+Z)`"
@@ -49,7 +49,7 @@ const emit = defineEmits<{ addWindow: []; undo: []; redo: [] }>()
         </button>
         <button
           type="button"
-          class="border-line-strong hover:bg-accent focus-visible:ring-ring grid size-12 place-items-center rounded-xl border bg-white text-[#3a4c4d] outline-none focus-visible:ring-3 disabled:pointer-events-none disabled:opacity-[0.42]"
+          class="border-line-strong hover:bg-accent focus-visible:ring-ring bg-card text-text-secondary grid size-12 place-items-center rounded-xl border outline-none focus-visible:ring-3 disabled:pointer-events-none disabled:opacity-[0.42]"
           :disabled="!canRedo"
           :aria-label="$t('records.measureEdit.history.redo')"
           :title="`${$t('records.measureEdit.history.redo')} (Ctrl+Y)`"

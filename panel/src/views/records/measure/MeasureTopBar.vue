@@ -30,7 +30,7 @@ const emit = defineEmits<{ back: []; finish: []; retry: []; save: [] }>()
   <header class="bg-background flex h-[68px] shrink-0 items-center gap-3 border-b px-5">
     <button
       type="button"
-      class="border-line-strong hover:bg-accent focus-visible:ring-ring grid size-12 shrink-0 place-items-center rounded-xl border bg-white text-[#3a4c4d] outline-none focus-visible:ring-3"
+      class="border-line-strong hover:bg-accent focus-visible:ring-ring bg-card text-text-secondary grid size-12 shrink-0 place-items-center rounded-xl border outline-none focus-visible:ring-3"
       :aria-label="$t('records.measureEdit.back')"
       :title="$t('records.measureEdit.back')"
       data-testid="measure-back"
@@ -96,13 +96,13 @@ const emit = defineEmits<{ back: []; finish: []; retry: []; save: [] }>()
         @click="emit('save')"
       >
         {{ saving ? $t('records.measureEdit.save.saving') : $t('records.measureEdit.save.button') }}
-        <kbd class="rounded bg-white/20 px-1.5 py-0.5 text-xs font-semibold">{{
+        <kbd class="bg-primary-foreground/20 rounded px-1.5 py-0.5 text-xs font-semibold">{{
           saveShortcut
         }}</kbd>
       </button>
       <button
         type="button"
-        class="border-line-strong hover:bg-accent focus-visible:ring-ring min-h-12 rounded-xl border bg-white px-5 text-base font-bold text-[#3a4c4d] outline-none focus-visible:ring-3"
+        class="border-line-strong hover:bg-accent focus-visible:ring-ring bg-card text-text-secondary min-h-12 rounded-xl border px-5 text-base font-bold outline-none focus-visible:ring-3"
         data-testid="measure-finish"
         @click="emit('finish')"
       >

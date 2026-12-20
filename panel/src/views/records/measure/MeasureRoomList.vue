@@ -51,10 +51,7 @@ function cancelRename(): void {
 </script>
 
 <template>
-  <nav
-    :aria-label="$t('records.order.measure.rooms')"
-    class="flex h-full min-h-0 flex-col bg-white"
-  >
+  <nav :aria-label="$t('records.order.measure.rooms')" class="bg-card flex h-full min-h-0 flex-col">
     <p
       class="text-text-label px-4 pt-3 pb-1.5 text-xs leading-none font-bold tracking-[0.1em] uppercase"
     >
@@ -68,8 +65,8 @@ function cancelRename(): void {
         class="flex min-h-[52px] items-center justify-between rounded-[10px] border px-3 py-1.5"
         :class="
           room.id === selectedRoomId
-            ? 'bg-primary border-transparent text-white'
-            : 'bg-background text-foreground border-[#edf1f1]'
+            ? 'bg-primary text-primary-foreground border-transparent'
+            : 'bg-row-bg text-foreground border-row-border'
         "
         :data-selected="room.id === selectedRoomId"
         data-testid="room-row"
@@ -80,7 +77,7 @@ function cancelRename(): void {
             ref="nameInput"
             v-model="draft"
             :aria-label="$t('records.measureEdit.structure.roomName')"
-            class="min-w-0 bg-transparent p-0 text-base font-bold text-white outline-none"
+            class="text-primary-foreground min-w-0 bg-transparent p-0 text-base font-bold outline-none"
             @keydown.enter.prevent="commitRename"
             @keydown.esc.prevent="cancelRename"
             @blur="commitRename"
@@ -97,7 +94,7 @@ function cancelRename(): void {
             <span
               v-if="room.id === dirtyRoomId"
               class="ml-1.5 inline-block size-2 rounded-full align-middle"
-              :class="room.id === selectedRoomId ? 'bg-white' : 'bg-eksik-border'"
+              :class="room.id === selectedRoomId ? 'bg-primary-foreground' : 'bg-eksik-border'"
               :title="$t('records.measureEdit.save.roomDirty')"
               :aria-label="$t('records.measureEdit.save.roomDirty')"
               data-testid="room-dirty"
@@ -105,7 +102,7 @@ function cancelRename(): void {
           </button>
           <p
             class="text-[12.5px] font-medium"
-            :class="room.id === selectedRoomId ? 'text-white/80' : 'text-text-label'"
+            :class="room.id === selectedRoomId ? 'text-primary-foreground/80' : 'text-text-label'"
           >
             {{ windowCountLabel(room.windows.length) }}
           </p>
@@ -116,7 +113,9 @@ function cancelRename(): void {
             <button
               type="button"
               class="grid size-11 shrink-0 place-items-center rounded-full outline-none focus-visible:ring-2"
-              :class="room.id === selectedRoomId ? 'text-white/70' : 'text-dashed-line'"
+              :class="
+                room.id === selectedRoomId ? 'text-primary-foreground/70' : 'text-dashed-line'
+              "
               :aria-label="$t('records.measureEdit.structure.roomMenu', { name: room.name })"
             >
               <EllipsisVertical class="size-[18px]" />
