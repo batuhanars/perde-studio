@@ -13,6 +13,8 @@ import SearchResults from './components/SearchResults.vue'
 
 const companyData = useCompanyData()
 const router = useRouter()
+const { canWrite } = useOwnerWrite()
+const actions = useRecordActions()
 const { messageFor } = useErrorMessage()
 const { t } = useI18n()
 
@@ -70,10 +72,16 @@ function openCustomer(id: string): void {
           v-model:range="range"
           show-filter
         />
+        <AlertMessage v-if="actions.error.value" variant="error">
+          {{ actions.error.value }}
+        </AlertMessage>
         <SearchResults
           :result="result"
           :stats-orders="statsOrders"
           :empty-message="resultEmptyMessage"
+          :customer-actionable="canWrite"
+          @archive-customer="actions.archiveCustomer"
+          @remove-customer="actions.deleteCustomer"
         />
       </div>
     </QueryState>

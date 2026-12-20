@@ -2709,5 +2709,5 @@ Contract: `contracts/WEB_D9_KAYIT_ISLEMLERI_CONTRACT.md`
 
 Contract: `contracts/WEB_D9C_DUGME_DUZENI_CONTRACT.md`
 
-- [ ] D9c panel: müşteri detayında [Ara][Konum] · [Düzenle][Arşivle][Sil], Müşteriler kartlarında ⋮ Arşivle/Sil, commit
+- [x] D9c panel: müşteri detayında [Ara][Konum] · [Düzenle][Arşivle][Sil], Müşteriler kartlarında ⋮ Arşivle/Sil, commit
 - [ ] PM: canlı doğrulama, push

@@ -13,8 +13,11 @@ const props = defineProps<{
   showArchivedAt?: boolean
   /** Satır/kart menüleri (Web D9, yalnız Arşiv ekranı). */
   actionable?: boolean
+  /** Yalnız müşteri kartı menüsü (Web D9c, Müşteriler ekranı); sipariş satırlarına menü eklemez. */
+  customerActionable?: boolean
 }>()
 defineEmits<{
+  archiveCustomer: [customer: Customer]
   restoreCustomer: [customer: Customer]
   removeCustomer: [customer: Customer]
   restoreOrder: [order: Order]
@@ -35,7 +38,8 @@ const stats = computed(() => orderStatsByCustomer(props.statsOrders))
         :customers="result.customers"
         :stats="stats"
         :show-archived-at="showArchivedAt"
-        :actionable="actionable"
+        :actionable="actionable || customerActionable"
+        @archive="$emit('archiveCustomer', $event)"
         @restore="$emit('restoreCustomer', $event)"
         @remove="$emit('removeCustomer', $event)"
       />

@@ -9,10 +9,14 @@ defineProps<{
   stats: Map<string, CustomerOrderStats>
   /** Arşiv ekranında kartın altına "Arşivlendi · tarih" yazılır. */
   showArchivedAt?: boolean
-  /** Yönetici için kart menüsü (Web D9): Arşiv ekranında Arşivden Çıkar · Sil. */
+  /** Yönetici için kart menüsü (Web D9/D9c): aktif müşteride Arşivle · Sil, arşivlide Arşivden Çıkar · Sil. */
   actionable?: boolean
 }>()
-defineEmits<{ restore: [customer: Customer]; remove: [customer: Customer] }>()
+defineEmits<{
+  archive: [customer: Customer]
+  restore: [customer: Customer]
+  remove: [customer: Customer]
+}>()
 </script>
 
 <template>
@@ -60,8 +64,9 @@ defineEmits<{ restore: [customer: Customer]; remove: [customer: Customer] }>()
       <RecordActionsMenu
         v-if="actionable"
         class="mr-2 shrink-0"
-        archived
+        :archived="customer.archivedAt !== null"
         :label="$t('records.actions.menu', { label: customer.name })"
+        @archive="$emit('archive', customer)"
         @restore="$emit('restore', customer)"
         @remove="$emit('remove', customer)"
       />

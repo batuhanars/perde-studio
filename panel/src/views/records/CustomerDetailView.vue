@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import { MapPin, Pencil, Phone, Plus } from 'lucide-vue-next'
+import { Archive, ArchiveRestore, MapPin, Pencil, Phone, Plus, Trash2 } from 'lucide-vue-next'
 import {
   addressWebMapUrl,
   canCallCustomer,
@@ -133,33 +133,54 @@ onBeforeUnmount(() => {
                 <dd class="text-foreground break-words">{{ customer.address ?? '—' }}</dd>
               </div>
             </dl>
-            <div class="flex flex-wrap gap-2">
-              <Button v-if="!customer.archivedAt" variant="outline" @click="formOpen = true">
-                <Pencil aria-hidden="true" />{{ $t('records.customerForm.editButton') }}
-              </Button>
-              <RecordActionsMenu
-                v-if="canWrite"
-                :archived="customer.archivedAt !== null"
-                :disabled="actions.busy.value"
-                :label="$t('records.actions.menu', { label: customer.name })"
-                @archive="archiveCustomer"
-                @restore="actions.unarchiveCustomer(customer)"
-                @remove="deleteCustomer"
-              />
-              <Button v-if="canCallCustomer(customer.phone)" as-child variant="outline">
-                <a :href="phoneCallUrl(customer.phone!)">
-                  <Phone aria-hidden="true" />{{ $t('records.detail.call') }}
-                </a>
-              </Button>
-              <Button v-if="canLocateCustomer(customer.address)" as-child variant="outline">
-                <a
-                  :href="addressWebMapUrl(customer.address!)"
-                  target="_blank"
-                  rel="noopener noreferrer"
-                >
-                  <MapPin aria-hidden="true" />{{ $t('records.detail.locate') }}
-                </a>
-              </Button>
+            <div class="flex w-full flex-wrap items-center justify-between gap-2">
+              <div class="flex flex-wrap gap-2">
+                <Button v-if="canCallCustomer(customer.phone)" as-child variant="outline">
+                  <a :href="phoneCallUrl(customer.phone!)">
+                    <Phone aria-hidden="true" />{{ $t('records.detail.call') }}
+                  </a>
+                </Button>
+                <Button v-if="canLocateCustomer(customer.address)" as-child variant="outline">
+                  <a
+                    :href="addressWebMapUrl(customer.address!)"
+                    target="_blank"
+                    rel="noopener noreferrer"
+                  >
+                    <MapPin aria-hidden="true" />{{ $t('records.detail.locate') }}
+                  </a>
+                </Button>
+              </div>
+              <div class="flex flex-wrap gap-2">
+                <Button v-if="!customer.archivedAt" variant="outline" @click="formOpen = true">
+                  <Pencil aria-hidden="true" />{{ $t('records.customerForm.editButton') }}
+                </Button>
+                <template v-if="canWrite">
+                  <Button
+                    v-if="customer.archivedAt"
+                    variant="outline"
+                    :disabled="actions.busy.value"
+                    @click="actions.unarchiveCustomer(customer)"
+                  >
+                    <ArchiveRestore aria-hidden="true" />{{ $t('records.actions.restore') }}
+                  </Button>
+                  <Button
+                    v-else
+                    variant="outline"
+                    :disabled="actions.busy.value"
+                    @click="archiveCustomer"
+                  >
+                    <Archive aria-hidden="true" />{{ $t('records.actions.archive') }}
+                  </Button>
+                  <Button
+                    variant="outline"
+                    class="border-destructive text-destructive hover:text-destructive"
+                    :disabled="actions.busy.value"
+                    @click="deleteCustomer"
+                  >
+                    <Trash2 aria-hidden="true" />{{ $t('records.actions.remove') }}
+                  </Button>
+                </template>
+              </div>
             </div>
           </div>
         </Card>
