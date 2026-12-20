@@ -44,12 +44,8 @@ export interface RoomHistory {
   future: RoomHistorySnapshot[];
 }
 
-/**
- * Geçmiş yığınının üst sınırı — **oda başına**. Faz 0'da veri RAM'de ve
- * küçük; yine de sınırsız büyüme uzun bir saha oturumunda belleği şişirir.
- * En eski adım düşer — ustanın 50 adım geriye gitmesi gerçekçi değil.
- */
-export const HISTORY_LIMIT = 50;
+/** Geçmiş yığınının üst sınırı (oda başına) tek yerde: `shared/domain/editHistory.ts` (Web D7a; panel de kullanır). */
+export { HISTORY_LIMIT } from '@shared/domain/editHistory';
 
 export interface MeasurementStore {
   /**
