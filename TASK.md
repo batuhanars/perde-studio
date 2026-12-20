@@ -2704,3 +2704,10 @@ Contract: `contracts/WEB_D9_KAYIT_ISLEMLERI_CONTRACT.md`
 - [x] D9a shared: arşiv/arşivden çıkar planları + sipariş/müşteri silme satırları + testler, tablet store'ları onları kullanır, commit
 - [x] D9b panel: müşteri detayı + Arşiv sayfasında Arşivle / Arşivden Çıkar / Sil, onaylar, tutuş denetimi, iki adımlı müşteri yazımı, mock reddi, commit
 - [x] PM: §7 doğrulaması (canlı DB, tablet iki yön + regresyon), push
+
+# Web D9c (düğme düzeni + liste kart menüsü) — 2026-12-20
+
+Contract: `contracts/WEB_D9C_DUGME_DUZENI_CONTRACT.md`
+
+- [ ] D9c panel: müşteri detayında [Ara][Konum] · [Düzenle][Arşivle][Sil], Müşteriler kartlarında ⋮ Arşivle/Sil, commit
+- [ ] PM: canlı doğrulama, push
