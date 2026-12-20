@@ -2711,3 +2711,10 @@ Contract: `contracts/WEB_D9C_DUGME_DUZENI_CONTRACT.md`
 
 - [x] D9c panel: müşteri detayında [Ara][Konum] · [Düzenle][Arşivle][Sil], Müşteriler kartlarında ⋮ Arşivle/Sil, commit
 - [x] PM: canlı doğrulama, push
+
+# Web D7f (ölçü ekranı her temada açık) — 2026-12-20
+
+Contract: `contracts/WEB_D7F_OLCU_EKRANI_ACIK_TEMA_CONTRACT.md`
+
+- [ ] D7f panel: dark varyantı açık adaya girmez, tüm ölçü ekranı + açtığı katmanlar açık, kısayol düğmesi ikonu, commit
+- [ ] PM: canlı doğrulama (karanlık tema), push
