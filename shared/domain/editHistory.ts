@@ -1,4 +1,5 @@
 import { carrySupplyStatuses } from './supplyStatus';
+import type { Order } from './order';
 import type { Room } from './types';
 
 /**
@@ -87,7 +88,16 @@ export function canRedo(byRoom: HistoryByRoom, roomId: string | null): boolean {
   return roomId !== null && (byRoom[roomId]?.future.length ?? 0) > 0;
 }
 
-/** Odanın geçmişini siler (Kaydet, Kaydetmeden Geç, oda silme). */
+/**
+ * Geri al / ileri al kaydını siparişe uygular (Web D7e): verilen oda kimliğiyle siparişteki odanın yerine geçer. Oda siparişte
+ * yoksa (silinmiş) sipariş aynen döner: silinen oda geri al ile dirilmez. Sonuç sıradan bir düzenleme gibi yazılır.
+ */
+export function withRoomSnapshot(order: Order, room: Room): Order {
+  if (!order.rooms.some((r) => r.id === room.id)) return order;
+  return { ...order, rooms: order.rooms.map((r) => (r.id === room.id ? room : r)) };
+}
+
+/** Odanın geçmişini siler (oda silme). */
 export function clearRoomHistory(byRoom: HistoryByRoom, roomId: string): HistoryByRoom {
   if (byRoom[roomId] === undefined) return byRoom;
   const { [roomId]: _removed, ...rest } = byRoom;
