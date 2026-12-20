@@ -2,21 +2,29 @@
 import type { Customer } from '@shared/domain/customer'
 import { initialsFromName } from '@shared/domain/customer'
 import { formatOrderDate, type CustomerOrderStats } from '@shared/domain/order'
+import RecordActionsMenu from './RecordActionsMenu.vue'
 
 defineProps<{
   customers: Customer[]
   stats: Map<string, CustomerOrderStats>
   /** Arşiv ekranında kartın altına "Arşivlendi · tarih" yazılır. */
   showArchivedAt?: boolean
+  /** Yönetici için kart menüsü (Web D9): Arşiv ekranında Arşivden Çıkar · Sil. */
+  actionable?: boolean
 }>()
+defineEmits<{ restore: [customer: Customer]; remove: [customer: Customer] }>()
 </script>
 
 <template>
   <ul class="grid grid-cols-1 gap-3 sm:grid-cols-2 xl:grid-cols-3">
-    <li v-for="customer in customers" :key="customer.id" class="min-w-0">
+    <li
+      v-for="customer in customers"
+      :key="customer.id"
+      class="bg-card hover:bg-accent flex min-w-0 items-center rounded-lg border"
+    >
       <RouterLink
         :to="{ name: 'customer', params: { id: customer.id } }"
-        class="bg-card hover:bg-accent focus-visible:ring-ring flex items-center gap-3 rounded-lg border p-3.5 outline-none focus-visible:ring-3"
+        class="focus-visible:ring-ring flex min-w-0 flex-1 items-center gap-3 rounded-lg p-3.5 outline-none focus-visible:ring-3"
       >
         <span
           class="bg-primary/10 text-primary flex size-12 shrink-0 items-center justify-center rounded-lg text-lg font-bold"
@@ -49,6 +57,14 @@ defineProps<{
           </Badge>
         </span>
       </RouterLink>
+      <RecordActionsMenu
+        v-if="actionable"
+        class="mr-2 shrink-0"
+        archived
+        :label="$t('records.actions.menu', { label: customer.name })"
+        @restore="$emit('restore', customer)"
+        @remove="$emit('remove', customer)"
+      />
     </li>
   </ul>
 </template>

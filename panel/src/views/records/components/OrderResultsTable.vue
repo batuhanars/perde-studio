@@ -1,7 +1,8 @@
 <script setup lang="ts">
 import type { OrderResult } from '@shared/domain/archiveSearch'
-import { formatOrderDate, formatOrderNumber } from '@shared/domain/order'
+import { formatOrderDate, formatOrderNumber, type Order } from '@shared/domain/order'
 import OrderStatusBadge from './OrderStatusBadge.vue'
+import RecordActionsMenu from './RecordActionsMenu.vue'
 
 const router = useRouter()
 
@@ -13,7 +14,10 @@ defineProps<{
   results: OrderResult[]
   /** Arşiv ekranında müşteri adının altına "Arşivlendi · tarih" yazılır. */
   showArchivedAt?: boolean
+  /** Yönetici için satır menüsü (Web D9): Arşiv ekranında Arşivden Çıkar · Sil. */
+  actionable?: boolean
 }>()
+defineEmits<{ restore: [order: Order]; remove: [order: Order] }>()
 </script>
 
 <template>
@@ -26,6 +30,7 @@ defineProps<{
           <TableHead>{{ $t('records.columns.date') }}</TableHead>
           <TableHead>{{ $t('records.columns.match') }}</TableHead>
           <TableHead>{{ $t('records.columns.status') }}</TableHead>
+          <TableHead v-if="actionable" class="w-10" />
         </TableRow>
       </TableHeader>
       <TableBody>
@@ -60,6 +65,18 @@ defineProps<{
             entry.matchText
           }}</TableCell>
           <TableCell><OrderStatusBadge :order="entry.order" /></TableCell>
+          <TableCell v-if="actionable" class="w-10">
+            <RecordActionsMenu
+              archived
+              :label="
+                $t('records.actions.menu', {
+                  label: `${entry.customer?.name ?? ''} ${formatOrderNumber(entry.order.number)}`,
+                })
+              "
+              @restore="$emit('restore', entry.order)"
+              @remove="$emit('remove', entry.order)"
+            />
+          </TableCell>
         </TableRow>
       </TableBody>
     </Table>

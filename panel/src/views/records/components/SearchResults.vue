@@ -1,5 +1,6 @@
 <script setup lang="ts">
 import type { ArchiveSearchResult } from '@shared/domain/archiveSearch'
+import type { Customer } from '@shared/domain/customer'
 import { orderStatsByCustomer, type Order } from '@shared/domain/order'
 import CustomerCardGrid from './CustomerCardGrid.vue'
 import OrderResultsTable from './OrderResultsTable.vue'
@@ -10,6 +11,14 @@ const props = defineProps<{
   statsOrders: readonly Order[]
   emptyMessage: string
   showArchivedAt?: boolean
+  /** Satır/kart menüleri (Web D9, yalnız Arşiv ekranı). */
+  actionable?: boolean
+}>()
+defineEmits<{
+  restoreCustomer: [customer: Customer]
+  removeCustomer: [customer: Customer]
+  restoreOrder: [order: Order]
+  removeOrder: [order: Order]
 }>()
 
 const stats = computed(() => orderStatsByCustomer(props.statsOrders))
@@ -26,13 +35,22 @@ const stats = computed(() => orderStatsByCustomer(props.statsOrders))
         :customers="result.customers"
         :stats="stats"
         :show-archived-at="showArchivedAt"
+        :actionable="actionable"
+        @restore="$emit('restoreCustomer', $event)"
+        @remove="$emit('removeCustomer', $event)"
       />
     </section>
     <section v-if="result.showOrders && result.orders.length > 0" class="space-y-3">
       <h2 class="text-foreground text-sm font-bold">
         {{ $t('records.ordersTitle', { count: result.orders.length }) }}
       </h2>
-      <OrderResultsTable :results="result.orders" :show-archived-at="showArchivedAt" />
+      <OrderResultsTable
+        :results="result.orders"
+        :show-archived-at="showArchivedAt"
+        :actionable="actionable"
+        @restore="$emit('restoreOrder', $event)"
+        @remove="$emit('removeOrder', $event)"
+      />
     </section>
   </div>
 </template>

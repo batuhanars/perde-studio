@@ -17,6 +17,7 @@ import {
 import { crumbOverride } from '@/lib/breadcrumb'
 import CustomerFormSheet from './components/CustomerFormSheet.vue'
 import OrderStatusBadge from './components/OrderStatusBadge.vue'
+import RecordActionsMenu from './components/RecordActionsMenu.vue'
 
 const route = useRoute()
 const router = useRouter()
@@ -27,12 +28,27 @@ const customerId = computed(() => String(route.params.id))
 const customer = computed(
   () => companyData.data.value?.customers.find((c) => c.id === customerId.value) ?? null,
 )
-// Müşterinin aktif siparişleri; arşivli siparişler Arşiv ekranındadır (tablet `CustomerDetailScreen` ile aynı süzme).
-const orders = computed(() =>
-  activeOrders(
-    (companyData.data.value?.orders ?? []).filter((o) => o.customerId === customerId.value),
-  ),
-)
+// Aktif müşteride yalnız aktif siparişler (arşivliler Arşiv ekranındadır, tablet ile aynı süzme). Arşivli müşteride
+// bütün siparişleri görünür: Arşivden Çıkar / Sil tek tek yapılabilsin (Web D9 §2a).
+const orders = computed(() => {
+  const own = (companyData.data.value?.orders ?? []).filter(
+    (o) => o.customerId === customerId.value,
+  )
+  return customer.value?.archivedAt ? own : activeOrders(own)
+})
+const { canWrite } = useOwnerWrite()
+const actions = useRecordActions()
+
+async function archiveCustomer(): Promise<void> {
+  if (customer.value && (await actions.archiveCustomer(customer.value))) {
+    await router.push({ name: 'customers' })
+  }
+}
+async function deleteCustomer(): Promise<void> {
+  if (customer.value && (await actions.deleteCustomer(customer.value))) {
+    await router.push({ name: 'customers' })
+  }
+}
 const formOpen = ref(false)
 const createOrder = useCreateOrder()
 const { writeErrorText } = useWriteError()
@@ -121,6 +137,15 @@ onBeforeUnmount(() => {
               <Button v-if="!customer.archivedAt" variant="outline" @click="formOpen = true">
                 <Pencil aria-hidden="true" />{{ $t('records.customerForm.editButton') }}
               </Button>
+              <RecordActionsMenu
+                v-if="canWrite"
+                :archived="customer.archivedAt !== null"
+                :disabled="actions.busy.value"
+                :label="$t('records.actions.menu', { label: customer.name })"
+                @archive="archiveCustomer"
+                @restore="actions.unarchiveCustomer(customer)"
+                @remove="deleteCustomer"
+              />
               <Button v-if="canCallCustomer(customer.phone)" as-child variant="outline">
                 <a :href="phoneCallUrl(customer.phone!)">
                   <Phone aria-hidden="true" />{{ $t('records.detail.call') }}
@@ -162,6 +187,9 @@ onBeforeUnmount(() => {
           </div>
 
           <AlertMessage v-if="createError" variant="error">{{ createError }}</AlertMessage>
+          <AlertMessage v-if="actions.error.value" variant="error">
+            {{ actions.error.value }}
+          </AlertMessage>
           <p v-if="orders.length === 0" class="text-muted-foreground text-sm">
             {{ $t('records.detail.noOrders') }}
           </p>
@@ -174,6 +202,7 @@ onBeforeUnmount(() => {
                   <TableHead>{{ $t('records.columns.rooms') }}</TableHead>
                   <TableHead>{{ $t('records.columns.summary') }}</TableHead>
                   <TableHead>{{ $t('records.columns.status') }}</TableHead>
+                  <TableHead v-if="canWrite" class="w-10" />
                 </TableRow>
               </TableHeader>
               <TableBody>
@@ -200,6 +229,18 @@ onBeforeUnmount(() => {
                     {{ orderSummary(order) }}
                   </TableCell>
                   <TableCell><OrderStatusBadge :order="order" /></TableCell>
+                  <TableCell v-if="canWrite" class="w-10">
+                    <RecordActionsMenu
+                      :archived="order.archivedAt !== null"
+                      :disabled="actions.busy.value"
+                      :label="
+                        $t('records.actions.menu', { label: formatOrderNumber(order.number) })
+                      "
+                      @archive="actions.archiveOrder(order)"
+                      @restore="actions.unarchiveOrder(order)"
+                      @remove="actions.deleteOrder(order)"
+                    />
+                  </TableCell>
                 </TableRow>
               </TableBody>
             </Table>

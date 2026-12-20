@@ -23,11 +23,11 @@ import FabricFormSheet from './components/FabricFormSheet.vue'
 /**
  * Katalog ekranı (Web D8): tabletteki Katalog ekranının karşılığı. Beş grup sekmesi, arama, marka çipleri, tablo;
  * ekle / düzenle / kaldır (= arşiv). Siparişe bağlı değil: düzenleme tutuşu yok, yazım hemen gider. Yazma yalnız
- * yönetici ve salt okunur olmayan hesapta açıktır (`useCatalogAccess`).
+ * yönetici ve salt okunur olmayan hesapta açıktır (`useOwnerWrite`).
  */
 const companyData = useCompanyData()
 const { messageFor } = useErrorMessage()
-const { canWrite } = useCatalogAccess()
+const { canWrite } = useOwnerWrite()
 const { confirm } = useConfirm()
 const write = useCompanyWrite()
 const { writeErrorText } = useWriteError()

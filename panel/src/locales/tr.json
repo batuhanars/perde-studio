@@ -527,6 +527,19 @@
     "customers": {
       "title": "Müşteriler"
     },
+    "actions": {
+      "menu": "{label} işlemleri",
+      "archive": "Arşivle",
+      "restore": "Arşivden Çıkar",
+      "remove": "Sil",
+      "cancel": "Vazgeç",
+      "archiveCustomerTitle": "Müşteri arşivlensin mi?",
+      "archiveOrderTitle": "Sipariş arşivlensin mi?",
+      "deleteCustomerTitle": "{name} silinsin mi?",
+      "deleteOrderTitle": "Sipariş {number} silinsin mi?",
+      "held": "Bu sipariş şu an {holder} tarafından düzenleniyor.",
+      "heldNumbered": "Sipariş {number} şu an {holder} tarafından düzenleniyor."
+    },
     "archive": {
       "title": "Arşiv",
       "empty": "Arşivde kayıt yok."

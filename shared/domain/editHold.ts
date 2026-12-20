@@ -56,6 +56,11 @@ export function isBlockedByOther(result: EditClaimResult): boolean {
 
 const KIND_LABEL: Record<EditClientKind, string> = { tablet: 'Tablet', web: 'Panel' };
 
+/** "Ad · Tablet" / "Ad · Panel" (istemci türü bilinmiyorsa yalnız ad): "şu an {kim · cihaz} düzenliyor" cümleleri için. */
+export function holderLabel(holder: Pick<EditHoldHolder, 'fullName' | 'clientKind'>): string {
+  return holder.clientKind === null ? holder.fullName : `${holder.fullName} · ${KIND_LABEL[holder.clientKind]}`;
+}
+
 /**
  * "Sahada: Ad · Tablet" (tablet tutuşu) ya da "Düzenleniyor: Ad · Panel" (web tutuşu). `isMe` ise ad yerine "siz".
  * İstemci türü bilinmiyorsa (rejection'dan) yalnız "Düzenleniyor: Ad".

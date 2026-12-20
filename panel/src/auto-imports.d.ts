@@ -159,7 +159,6 @@ declare global {
   const useBrowserLocation: typeof import('@vueuse/core').useBrowserLocation
   const useCached: typeof import('@vueuse/core').useCached
   const useCanvasPanZoom: typeof import('./composables/useCanvasPanZoom').useCanvasPanZoom
-  const useCatalogAccess: typeof import('./composables/useCatalogAccess').useCatalogAccess
   const useClipboard: typeof import('@vueuse/core').useClipboard
   const useClipboardItems: typeof import('@vueuse/core').useClipboardItems
   const useCloned: typeof import('@vueuse/core').useCloned
@@ -246,6 +245,7 @@ declare global {
   const useOnline: typeof import('@vueuse/core').useOnline
   const useOrderEdit: typeof import('./composables/useOrderEdit').useOrderEdit
   const useOrderEditHold: typeof import('./composables/useOrderEditHold').useOrderEditHold
+  const useOwnerWrite: typeof import('./composables/useOwnerWrite').useOwnerWrite
   const usePageLeave: typeof import('@vueuse/core').usePageLeave
   const useParallax: typeof import('@vueuse/core').useParallax
   const useParentElement: typeof import('@vueuse/core').useParentElement
@@ -265,6 +265,7 @@ declare global {
   const usePreferredReducedTransparency: typeof import('@vueuse/core').usePreferredReducedTransparency
   const usePrevious: typeof import('@vueuse/core').usePrevious
   const useRafFn: typeof import('@vueuse/core').useRafFn
+  const useRecordActions: typeof import('./composables/useRecordActions').useRecordActions
   const useRefHistory: typeof import('@vueuse/core').useRefHistory
   const useResizeObserver: typeof import('@vueuse/core').useResizeObserver
   const useRoute: typeof import('vue-router').useRoute
@@ -517,7 +518,6 @@ declare module 'vue' {
     readonly useBrowserLocation: UnwrapRef<typeof import('@vueuse/core')['useBrowserLocation']>
     readonly useCached: UnwrapRef<typeof import('@vueuse/core')['useCached']>
     readonly useCanvasPanZoom: UnwrapRef<typeof import('./composables/useCanvasPanZoom')['useCanvasPanZoom']>
-    readonly useCatalogAccess: UnwrapRef<typeof import('./composables/useCatalogAccess')['useCatalogAccess']>
     readonly useClipboard: UnwrapRef<typeof import('@vueuse/core')['useClipboard']>
     readonly useClipboardItems: UnwrapRef<typeof import('@vueuse/core')['useClipboardItems']>
     readonly useCloned: UnwrapRef<typeof import('@vueuse/core')['useCloned']>
@@ -603,6 +603,7 @@ declare module 'vue' {
     readonly useOnline: UnwrapRef<typeof import('@vueuse/core')['useOnline']>
     readonly useOrderEdit: UnwrapRef<typeof import('./composables/useOrderEdit')['useOrderEdit']>
     readonly useOrderEditHold: UnwrapRef<typeof import('./composables/useOrderEditHold')['useOrderEditHold']>
+    readonly useOwnerWrite: UnwrapRef<typeof import('./composables/useOwnerWrite')['useOwnerWrite']>
     readonly usePageLeave: UnwrapRef<typeof import('@vueuse/core')['usePageLeave']>
     readonly useParallax: UnwrapRef<typeof import('@vueuse/core')['useParallax']>
     readonly useParentElement: UnwrapRef<typeof import('@vueuse/core')['useParentElement']>
@@ -622,6 +623,7 @@ declare module 'vue' {
     readonly usePreferredReducedTransparency: UnwrapRef<typeof import('@vueuse/core')['usePreferredReducedTransparency']>
     readonly usePrevious: UnwrapRef<typeof import('@vueuse/core')['usePrevious']>
     readonly useRafFn: UnwrapRef<typeof import('@vueuse/core')['useRafFn']>
+    readonly useRecordActions: UnwrapRef<typeof import('./composables/useRecordActions')['useRecordActions']>
     readonly useRefHistory: UnwrapRef<typeof import('@vueuse/core')['useRefHistory']>
     readonly useResizeObserver: UnwrapRef<typeof import('@vueuse/core')['useResizeObserver']>
     readonly useRoute: UnwrapRef<typeof import('vue-router')['useRoute']>
