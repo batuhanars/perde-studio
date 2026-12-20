@@ -2693,6 +2693,6 @@ Contract: `contracts/archive/WEB_D3_PARA_CONTRACT.md`
 
 Contract: `contracts/WEB_D8_KATALOG_CONTRACT.md`
 
-- [ ] D8a shared: katalog yazım kuralları saf fonksiyonlara (ekle/düzenle/arşiv, ayrımlı sonuç) + testler, tablet `catalogStore` onları kullanır, commit
-- [ ] D8b panel: `/catalog` rotası + menü, sekmeler/arama/marka/tablo, form (mükerrer uyarısı), Kaldır = arşiv, salt okunur kapısı, satır çevirme testi, mock'ta uçtan uca, commit
+- [x] D8a shared: katalog yazım kuralları saf fonksiyonlara (ekle/düzenle/arşiv, ayrımlı sonuç) + testler, tablet `catalogStore` onları kullanır, commit
+- [x] D8b panel: `/catalog` rotası + menü, sekmeler/arama/marka/tablo, form (mükerrer uyarısı), Kaldır = arşiv, salt okunur kapısı, satır çevirme testi, mock'ta uçtan uca, commit
 - [ ] PM: §7 doğrulaması (canlı DB okuması, tablete iniş), push

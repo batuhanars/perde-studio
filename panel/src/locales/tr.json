@@ -28,7 +28,8 @@
     "adminSettings": "Ayarlar",
     "pendingCount": "{count} bekleyen bildirim",
     "customers": "Müşteriler",
-    "archive": "Arşiv"
+    "archive": "Arşiv",
+    "catalog": "Katalog"
   },
   "auth": {
     "login": {
@@ -454,6 +455,46 @@
       "priceInvalid": "Geçerli bir fiyat girin (0 ya da daha büyük).",
       "durationInvalid": "Süre en az 1 gün olmalı.",
       "trialDurationInvalid": "Deneme süresi 1 ile 90 gün arasında olmalı."
+    }
+  },
+  "catalog": {
+    "title": "Katalog",
+    "searchPlaceholder": "Marka, model veya renk ara",
+    "allBrands": "Tümü",
+    "edit": "Düzenle",
+    "rowMenu": "{label} işlemleri",
+    "columns": {
+      "brand": "Marka",
+      "model": "Model",
+      "color": "Renk",
+      "unit": "Birim",
+      "price": "Birim Fiyat",
+      "updated": "Fiyat Tarihi",
+      "actions": "İşlemler"
+    },
+    "form": {
+      "editTitle": "Kaydı Düzenle",
+      "description": "Marka ve model zorunludur. Fiyat boş bırakılabilir.",
+      "category": "Katalog",
+      "brand": "Marka *",
+      "model": "Model *",
+      "color": "Renk",
+      "unit": "Birim",
+      "price": "Birim Fiyat (TL)",
+      "save": "Kaydet",
+      "saving": "Kaydediliyor…",
+      "cancel": "Vazgeç"
+    },
+    "errors": {
+      "empty": "Marka ve model boş olamaz.",
+      "duplicate": "Bu kayıt katalogda zaten var."
+    },
+    "remove": {
+      "action": "Kaldır",
+      "title": "Kayıt katalogdan kaldırılsın mı?",
+      "description": "{label} katalogdan kalkar. Önceki siparişlerde adı görünmeye devam eder.",
+      "confirm": "Kaldır",
+      "cancel": "Vazgeç"
     }
   },
   "records": {

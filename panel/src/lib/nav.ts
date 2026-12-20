@@ -1,6 +1,7 @@
 import {
   Banknote,
   Archive,
+  Library,
   Building2,
   House,
   Package,
@@ -63,6 +64,13 @@ export const navGroups: NavGroup[] = [
         labelKey: 'nav.archive',
         icon: Archive,
         path: '/archive',
+        companyOnly: true,
+      },
+      {
+        name: 'catalog',
+        labelKey: 'nav.catalog',
+        icon: Library,
+        path: '/catalog',
         companyOnly: true,
       },
     ],
