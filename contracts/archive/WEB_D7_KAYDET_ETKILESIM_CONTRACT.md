@@ -1,7 +1,7 @@
 # Web D7: Açık Kaydet + geri al, tuval etkileşimi — Contract
 
 **Tarih:** 2026-12-20 · **PM:** Opus · **Dev:** Sonnet
-**Durum:** DEVREDİLDİ (2026-12-20, sahibi: "başlayabiliriz"). 2026-12-20 sahibi kararları: oda = dosya (geri al ve Kaydet oda bazlı, odadan çıkışta soru, Enter = Kaydet, Ctrl+S alışkanlığı hedef), Katalog D8'e ayrıldı, "siz yokken değişti" penceresi onaylı.
+**Durum:** BİTTİ (2026-12-20). D7a `e3d1e6b` + D7b `a301178` + D7c `ac4d2aa` + D7d `85eb72b`. PM doğrulaması: mobile tsc temiz, jest 2867/2867, PDF anlık görüntüleri (4) aynı, panel build + lint temiz. Canlı panel gerçek sunucuda (D2 Test #3/Salon), gerçek fare/klavye, DB okumasıyla: değişiklik kaydedilmeden DB değişmedi; Ctrl+Z / Ctrl+Y; Ctrl+S yalnız o pencereyi yazdı, geçmiş temizlendi; pencere sil → Ctrl+Z → DB'de silme yok, oda temiz; kirli odadan Oda 1'e geçişte soru, Enter kaydetti (DB doğrulandı); ürüne tıklayınca hızlı menü; pencere sürükleme tek Ctrl+Z ile geri alındı; tutuş başkasındayken "düzenliyor" engeli; Geri Yükle şeridi + Sil. Karanlık temada çevre okunur, tuval açık. Tablet release APK regresyonu yapılmadı (gerekçe: tablet kodunda yalnız `HISTORY_LIMIT` re-export; PDF yolu anlık görüntülerle bayt bayt aynı). Gözlemler (sonraki tura): (1) değer girip Tab'dan sonra oda kartına ilk tıklama bir kez yok sayıldı, ikinci tıklamada soru çıktı; (2) silmeyi geri alınca seçim silinen pencereye değil Pencere 1'e döndü (§1c seçim geri gelir); (3) dev testi sırasında D2 Test siparişine gerçek sunucuda bir yazım gitti (sol 250), PM testi sağı 260'a geri yazdı. Elle denenmedi: Kaydetmeden Geç, Oda Ekle sorusu, tutuş dönüşünde "siz yokken değişti", Çıkış Yap'ta yedek silme. Sahibinin 2026-12-20 kararları: oda = dosya, Katalog D8, karanlıkta tuval temadan bağımsız (§2d).
 **Kaynak:** 2026-12-19 sahibi önerisi ve onayı: "Tuvalde düzenleme yaparken Kaydet butonu olsun, kaydedene kadar buluta göndermesin, böylece geri alınabilir olur." PM korumaları onaylı: kaydedilmemiş göstergesi + Ctrl+S, çıkışta sor, tarayıcı yedeği + Geri Yükle, tutuş düşerse taslak kaybolmaz. Önceki: `archive/WEB_D6_TUVAL_GORUNUMU_CONTRACT.md` (D7'ye devredilen: ürün kartlarının içi eski görünümde). Bkz. `archive/WEB_D4A_OLCU_DUZELTME_CONTRACT.md` (tutuş, yazma kuyruğu), `archive/WEB_D5_OLCU_TUVALI_CONTRACT.md` (kısayollar).
 
 Dev push etmez, uzağa uygulamaz. **Sunucu değişikliği yok.** **Tablet değişmez** (tablet zaten yerel + oda başına geri al; `shared/` değişikliği tablet davranışını değiştirmez). Kod İngilizce, arayüz Türkçe. Contract dışı bir şey gerekirse durur, PM'e döner.
@@ -82,6 +82,12 @@ Sahibinin modeli: **her oda bir dosya / çalışma alanıdır.** Geri al ve kay�
 ### 2c. Ürün kartları tablet görünümünde
 - Sağ paneldeki ürün kartlarının içi tablet `ProductRow` / `ProductsSection` / `LayerCalcCard` görünümüne gelir (D6'da dış kabuk uyarlanmıştı). Değerler tablet sabitlerinden, göz kararı değil (CLAUDE.md kural 8). İşlevler (D4b) aynen kalır.
 
+### 2d. Karanlık tema (sahibi kararı 2026-12-20)
+- **Tuval hiçbir şekilde temadan etkilenmez:** ızgaralı zemin, pencere çizimi, ölçü baloncukları, "?" kutuları, not işareti, seçim vurgusu, ürün katmanları ve etiketleri, zoom düğmeleri her temada tabletteki açık (kâğıt) görünümde kalır. Renkler tablet sabitlerinden, tema değişkeninden değil (12-18 kâğıt zemini kararıyla aynı mantık: çizim = PDF).
+- **Tuvalin çevresi panelin temasına uyar:** üst şerit, sol oda listesi (kartlar, seçili kart, "+ Oda Ekle"), tuval başlığı (Pencere Ekle, Geri Al / İleri Al), sağ panel (parça satırları, + Duvar / + Cam, yükseklikler, toplam, not, ürün kartları ve içleri, ölçü kutuları), açılır pencereler ve hızlı menü. Sabit açık renk (beyaz kart, koyu yazı) yerine panel tema değişkenleri; aynı kartta sabit renk ile tema rengi karışmaz.
+- Bilinen bozukluk (sahibinin 12-20 ekran görüntüsü, karanlık tema): seçili olmayan oda kartı ve "+ Oda Ekle" okunmuyor; sağ panelde beyaz kart içinde beyaz yazı ("Duvar", "Cam", "Sol/Sağ yükseklik", "Toplam genişlik"); + Duvar / + Cam ve geri al düğmeleri soluk.
+- Doğrulama: ekran iki temada (aydınlık + karanlık) görüntülenir, her metin okunur; tuval iki temada piksel olarak aynı görünür.
+
 ## 3. Katalog → D8 (sahibi onayı 2026-12-20)
 
 Bu turda **yok.** Panelde katalog yazma yolu yok (yalnız `CatalogPicker` seçimi); tabletin katalog yönetimi (~850 satır) ayrı bir tur olur: D8. Katalog siparişe ait olmadığı için Kaydet modeline girmez, değişiklikleri hemen yazılır (tablet K4: kilitli siparişte de açılır). D7'de tuval başlığına Katalog düğmesi **konmaz** (işlevsiz düğme yok).
@@ -102,6 +108,7 @@ Tutuş alma/tazeleme/devral (D1/D4a), salt okunur, kilitli sipariş ("Düzenleme
 - **D7a** shared: oda başına `editHistory`, `withRoomFromDraft`, yazma kuyruğu el modu, yedek serileştirme, sunucudaki oda değişti karşılaştırması; testler.
 - **D7b** panel: oda bazlı açık Kaydet (gösterge, oda kartı işareti, Kaydet + Ctrl+S ipucu, Kaydedildi onayı), geri al/ileri al düğmeleri + kısayollar, odadan çıkış sorusu, oda listesi işlerinin hemen kaydı, tarayıcı yedeği + Geri Yükle, Çıkış Yap'ta yedek silme, tutuş dönüşünde değişti penceresi.
 - **D7c** panel: ürün katmanına tıklama + hızlı menü, pencere sürükleme, ürün kartları tablet görünümü.
+- **D7d** panel: karanlık tema (§2d): tuval temadan bağımsız, çevresi tema değişkenleriyle; iki temada ekran görüntüsü.
 
 ## 8. PM doğrulaması
 1. Canlı panel (D2 Test #4), gerçek sunucuda: düzenle → kaydetmeden DB değişmemiş (DB'den okunarak) → Ctrl+S → DB'de yalnız o odanın farkı var. Pencere sil → geri al → Kaydet: DB'de silme yok. Kirli odadan başka odaya geçiş: soru, Enter kaydeder.
