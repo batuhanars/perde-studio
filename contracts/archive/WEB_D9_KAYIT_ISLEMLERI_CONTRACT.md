@@ -1,7 +1,7 @@
 # Web D9: Kayıt işlemleri — Arşivle · Arşivden Çıkar · Sil — Contract
 
 **Tarih:** 2026-12-20 · **PM:** Opus · **Dev:** Sonnet
-**Durum:** DEVREDİLDİ (2026-12-20, sahibi: "sıradakine geçebiliriz"; beyin fırtınası önerileri 2026-12-20'de onaylandı).
+**Durum:** BİTTİ (2026-12-20). D9a `c8eb4f1` + D9b `92ab5a9`. PM doğrulaması (canlı DB + release APK, emülatör): jest 2876/2876, tsc temiz, panel build + lint temiz. Panelden #2 arşivle → DB `archived_at` dolu, tablette listeden kalktı; Arşiv sayfasından Arşivden Çıkar → `archived_at` NULL, tablette geri geldi. Panelden #3 sil → sipariş + odalar + pencereler `deleted`. Tablette tutulan #4/#5'te panel işlemi yazmadan durdu ("... Tablet tarafından düzenleniyor"); Devral sonrası müşteri silindi → müşteri + 4 sipariş `deleted`, ad/telefon/adres boşaldı, tablette kalktı. Tablet regresyonu: tabletten arşivle + Arşiv ekranından çıkar DB'ye ulaştı, onay metni aynı. Gözlem (sonraya): tablet tutuşlarının süresi yok, tablette sipariş açılıp kapatılınca da kalkmıyor; unutulan tutuş panel silmesini Devral'a kadar engeller. Denenmeyen: tabletten kalıcı silme (D9'da kodu değişmedi).
 **Kaynak:** Sahibi 2026-12-20: "panelde sipariş silme, müşteri silme gibi aksiyonlar yok". PM önerisi (onaylı): tabletle aynı üç işlem birlikte (arşivle, arşivden çıkar, sil), tablet kuralları, ek olarak tablette açık sipariş panelden silinmez/arşivlenmez.
 
 Dev push etmez, uzağa uygulamaz. **Sunucu değişikliği yok. Tablet davranışı değişmez** (yalnız store mantığı shared'e taşınır, §3). Kod İngilizce, arayüz Türkçe. Contract dışı bir şey gerekirse durur, PM'e döner.
