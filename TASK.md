@@ -2688,3 +2688,11 @@ Contract: `contracts/archive/WEB_D3_PARA_CONTRACT.md`
 - [x] D3d düzeltme: kilitli siparişte panel para penceresi tutuş almadan yazar (sunucu tamamlanmış siparişe tutuş vermez; PM canlıda buldu 12-18), mock claim sunucu gibi, commit (b96d195)
 - [x] D3e düzeltme: kilitli siparişte gerçek tıklamayla pencere açılıp kapanıyordu (DismissableLayer focus-outside); `useSheetOpenGuard`, OrderEditSheet + CustomerFormSheet (f076455)
 - [x] PM: §6 doğrulaması (canlı, tablet regresyonu release APK), push — **2026-12-18:** jest 2713, tsc temiz, panel build+lint temiz (PM yeniden koştu). HEAD'den release APK (D3a tablet kodu bundle'da) emülatöre kuruldu. Canlı (sahibinin hesabı, D2 Test): panelde kalem "Rustik Halka" 4 × 250,50 = 1.002, durum İmalatta, iskonto bölen 1,2, kapora 300 nakit, ödeme 200,25 havale → tablette hepsi aynı, Genel Toplam 835, Kalan 334,75 ✓; tablette 100 TL kart ödemesi → panelde, Kalan 234,75 ✓; tablette kilitle → panelde iskonto pasif, Kalem Ekle yok, ödeme/kapora/durum açık ✓ (tablet regresyonu: tablette ödeme, durum, kilit). **Bulunan hata:** kilitli siparişte panel claim alamıyor → "başkası düzenliyor" (D3d), sonra gerçek tıklamada pencere kapanıyor (D3e); ikisi de düzeltildi. D3e sonrası gerçek tıklamayla kilitli #2: ödeme sil (tombstone), kapora 300→350 (yöntem korundu, kısmi yazım), durum Mağazada ✓; kilitsiz #3: Ödeme Ekle'de "Düzenleniyor: siz · Panel", Kaydet'te bırakıldı, Kalan −50 (negatif engellenmez, tabletle aynı) ✓. Bulutta order_prices/order_payments/order_items doğrulandı. Denenmedi: D3d/D3e sonrası tablete iniş (emülatör bellek baskısıyla kapandı; tablet kodu D3d/e'de değişmedi, silinmiş satır inişi önceki turlarda doğrulanmış yol). Test verisi D2 Test #2/#3 bulutta.
+
+# Faz 2 Aşama 2 dilim 2 — Web D8 (panelde Katalog) — 2026-12-20
+
+Contract: `contracts/WEB_D8_KATALOG_CONTRACT.md`
+
+- [ ] D8a shared: katalog yazım kuralları saf fonksiyonlara (ekle/düzenle/arşiv, ayrımlı sonuç) + testler, tablet `catalogStore` onları kullanır, commit
+- [ ] D8b panel: `/catalog` rotası + menü, sekmeler/arama/marka/tablo, form (mükerrer uyarısı), Kaldır = arşiv, salt okunur kapısı, satır çevirme testi, mock'ta uçtan uca, commit
+- [ ] PM: §7 doğrulaması (canlı DB okuması, tablete iniş), push
