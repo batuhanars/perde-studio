@@ -2696,3 +2696,11 @@ Contract: `contracts/archive/WEB_D8_KATALOG_CONTRACT.md`
 - [x] D8a shared: katalog yazım kuralları saf fonksiyonlara (ekle/düzenle/arşiv, ayrımlı sonuç) + testler, tablet `catalogStore` onları kullanır, commit
 - [x] D8b panel: `/catalog` rotası + menü, sekmeler/arama/marka/tablo, form (mükerrer uyarısı), Kaldır = arşiv, salt okunur kapısı, satır çevirme testi, mock'ta uçtan uca, commit
 - [x] PM: §7 doğrulaması (canlı DB okuması, tablete iniş), push — **2026-12-20:** panel ekle/fiyat/kaldır DB'de doğru; tablet (release APK HEAD) paneldeki kaydı gördü, kaldırılanı düşürdü, kendi eklediği kayıt DB ve panelde göründü. Ayrıntı contract durumunda.
+
+# Faz 2 Aşama 2 dilim 2 — Web D9 (panelde kayıt işlemleri) — 2026-12-20
+
+Contract: `contracts/WEB_D9_KAYIT_ISLEMLERI_CONTRACT.md`
+
+- [ ] D9a shared: arşiv/arşivden çıkar planları + sipariş/müşteri silme satırları + testler, tablet store'ları onları kullanır, commit
+- [ ] D9b panel: müşteri detayı + Arşiv sayfasında Arşivle / Arşivden Çıkar / Sil, onaylar, tutuş denetimi, iki adımlı müşteri yazımı, mock reddi, commit
+- [ ] PM: §7 doğrulaması (canlı DB, tablet iki yön + regresyon), push
