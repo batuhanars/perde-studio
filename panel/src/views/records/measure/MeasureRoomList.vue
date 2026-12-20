@@ -111,7 +111,7 @@ function cancelRename(): void {
               <EllipsisVertical class="size-[18px]" />
             </button>
           </DropdownMenuTrigger>
-          <DropdownMenuContent align="end">
+          <DropdownMenuContent align="end" class="canvas-light">
             <DropdownMenuItem @select="beginRename(room)">
               {{ $t('records.measureEdit.structure.renameRoom') }}
             </DropdownMenuItem>

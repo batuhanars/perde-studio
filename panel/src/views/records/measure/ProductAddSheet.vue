@@ -164,7 +164,7 @@ const { onFocusOutside, onPointerDownOutside } = useSheetOpenGuard(() => props.o
   <Sheet :open="open" @update:open="(value) => !value && close()">
     <SheetContent
       side="right"
-      class="w-full gap-0 p-0 sm:max-w-lg"
+      class="canvas-light w-full gap-0 p-0 sm:max-w-lg"
       @focus-outside="onFocusOutside"
       @pointer-down-outside="onPointerDownOutside"
     >

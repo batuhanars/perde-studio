@@ -279,6 +279,7 @@ async function removeRoom(roomId: string): Promise<void> {
       confirmLabel: t('records.measureEdit.structure.deleteRoomConfirm'),
       cancelLabel: t('records.measureEdit.structure.cancel'),
       variant: 'destructive',
+      contentClass: 'canvas-light',
     })
     if (!ok) return
   }
@@ -317,6 +318,7 @@ async function removeWindow(): Promise<void> {
       confirmLabel: t('records.measureEdit.structure.deleteWindowConfirm'),
       cancelLabel: t('records.measureEdit.structure.cancel'),
       variant: 'destructive',
+      contentClass: 'canvas-light',
     })
     if (!ok) return
   }
@@ -346,6 +348,7 @@ async function removeSegment(segmentId: string): Promise<void> {
       confirmLabel: t('records.measureEdit.structure.deleteSegmentConfirm'),
       cancelLabel: t('records.measureEdit.structure.cancel'),
       variant: 'destructive',
+      contentClass: 'canvas-light',
     })
     if (!ok) return
   }
@@ -428,6 +431,7 @@ onBeforeRouteLeave(async () => {
         confirmLabel: t('records.measureEdit.leave.confirm'),
         cancelLabel: t('records.measureEdit.leave.cancel'),
         variant: 'destructive',
+        contentClass: 'canvas-light',
       })
       if (!leave) return false
     }
@@ -467,7 +471,7 @@ onBeforeUnmount(() => {
 
 <template>
   <div
-    class="flex h-screen min-h-0 flex-col"
+    class="canvas-light bg-background text-foreground flex h-screen min-h-0 flex-col"
     @focusin.capture="editor.markActive()"
     @pointerdown.capture="editor.markActive()"
   >

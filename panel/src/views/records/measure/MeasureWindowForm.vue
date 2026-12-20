@@ -129,7 +129,7 @@ const total = computed(() => totalWidth(props.window.widthSegments))
                 <EllipsisVertical class="size-4" />
               </button>
             </DropdownMenuTrigger>
-            <DropdownMenuContent align="end">
+            <DropdownMenuContent align="end" class="canvas-light">
               <DropdownMenuItem @select="openNote(segment.id)">
                 {{ noteMenuLabel(segment.note) }}
               </DropdownMenuItem>

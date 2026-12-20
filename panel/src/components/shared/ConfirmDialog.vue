@@ -25,7 +25,7 @@ function handleOpenChange(open: boolean) {
 
 <template>
   <AlertDialog :open="confirmState.open" @update:open="handleOpenChange">
-    <AlertDialogContent>
+    <AlertDialogContent :class="confirmState.options.contentClass">
       <AlertDialogHeader>
         <AlertDialogTitle>{{ confirmState.options.title }}</AlertDialogTitle>
         <AlertDialogDescription v-if="confirmState.options.description">

@@ -81,9 +81,7 @@ defineExpose({ focus: () => input.value?.focus() })
       :class="[
         invalid ? 'border-destructive text-destructive' : '',
         suffix ? 'pr-9' : '',
-        !invalid && modelValue === null && tone !== 'neutral'
-          ? 'bg-amber-50 dark:bg-amber-950/30'
-          : '',
+        !invalid && modelValue === null && tone !== 'neutral' ? 'bg-amber-50' : '',
       ]"
       @focus="focused = true"
       @blur="onBlur"

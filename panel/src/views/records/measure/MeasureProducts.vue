@@ -92,6 +92,7 @@ async function remove(layer: ProductLayer, label: string): Promise<void> {
     confirmLabel: t('records.measureEdit.products.remove'),
     cancelLabel: t('records.order.hold.cancelLabel'),
     variant: 'destructive',
+    contentClass: 'canvas-light',
   })
   if (ok) run((rooms, w) => removeProductLayerInRooms(rooms, w, layer.id))
 }
@@ -204,7 +205,7 @@ const rustikIds = computed(() => {
               <EllipsisVertical class="size-[18px]" />
             </button>
           </DropdownMenuTrigger>
-          <DropdownMenuContent align="end">
+          <DropdownMenuContent align="end" class="canvas-light">
             <DropdownMenuItem @select="openNote(unit[0].layer.id)">
               {{
                 unit[0].layer.note === null
@@ -264,7 +265,7 @@ const rustikIds = computed(() => {
                 <EllipsisVertical class="size-[18px]" />
               </button>
             </DropdownMenuTrigger>
-            <DropdownMenuContent align="end">
+            <DropdownMenuContent align="end" class="canvas-light">
               <DropdownMenuItem @select="openNote(item.layer.id)">
                 {{
                   item.layer.note === null
@@ -374,7 +375,7 @@ const rustikIds = computed(() => {
       @edit="(updater) => emit('edit', updater)"
     />
     <Sheet :open="rustikFor !== null" @update:open="(v) => !v && (rustikFor = null)">
-      <SheetContent side="right" class="w-full gap-0 p-0 sm:max-w-lg">
+      <SheetContent side="right" class="canvas-light w-full gap-0 p-0 sm:max-w-lg">
         <SheetHeader class="border-b p-6">
           <SheetTitle
             >{{ labelOf(rustikFor) }} · {{ $t('records.measureEdit.rustik.button') }}</SheetTitle

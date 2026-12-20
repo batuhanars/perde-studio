@@ -638,7 +638,7 @@ const { t } = useI18n()
       <Button
         variant="outline"
         size="icon-sm"
-        class="bg-card dark:bg-card dark:border-border dark:hover:bg-accent"
+        class="bg-card"
         :aria-label="$t('records.measureEdit.canvas.shortcuts.open')"
         :title="$t('records.measureEdit.canvas.shortcuts.open')"
         :aria-expanded="helpOpen"

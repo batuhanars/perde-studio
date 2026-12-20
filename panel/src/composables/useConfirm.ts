@@ -6,6 +6,8 @@ export interface ConfirmOptions {
   confirmLabel?: string
   cancelLabel?: string
   variant?: 'default' | 'destructive'
+  /** Onay penceresinin içeriğine eklenen sınıf (ör. `canvas-light`: ölçü ekranında her temada açık). */
+  contentClass?: string
 }
 
 interface ConfirmState {

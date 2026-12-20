@@ -3,7 +3,8 @@
 @import 'tailwindcss';
 @import 'tw-animate-css';
 
-@custom-variant dark (&:is(.dark *));
+/* `.canvas-light` adası (ölçü ekranı, Web D7f) karanlık temadan etkilenmez: `dark:` sınıfları adada eşleşmez. */
+@custom-variant dark (&:is(.dark *):not(:is(.canvas-light, .canvas-light *)));
 
 @theme inline {
   --font-sans: 'Barlow', sans-serif;
@@ -89,6 +90,10 @@
 }
 
 /* `.canvas-light`: tuval her temada açık (kâğıt) görünür (Web D7d); açık değerler `:root` ile aynı blokta, koyu temayı kendi çocuklarında geri alır. */
+/* Ada kendi metin rengini taşır: body'ye teleport edilen içerik (sheet, menü, diyalog) karanlıkta body'nin açık rengini miras almasın. */
+.canvas-light {
+  color: var(--foreground);
+}
 /* Marka renkleri tabletin tailwind.config.js paletinden (primary #16304E, yüzey/çizgi/metin aileleri). */
 :root,
 .canvas-light {
