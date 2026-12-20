@@ -11,12 +11,19 @@ import {
   sizeEntryLayer,
 } from '@shared/domain/product'
 import { hasOptions, optionsSummary } from '@shared/domain/productOptions'
+import {
+  backQuickStep,
+  initialQuickStep,
+  otherLayerIds,
+  type QuickStep,
+} from '@shared/domain/productQuickSteps'
 import type { Measurement, Room, Window } from '@shared/domain/types'
 import MeasureNumberInput from './MeasureNumberInput.vue'
 
 /**
  * Ürün hızlı menüsü (Web D7c, tablet `ProductQuickModal`, Teslim J7): tuvalde bir ürün katmanına tıklayınca fareye yakın açılır.
- * Tek ürün: doğrudan menü; üst üste birden çok ürün: önce "Hangi perde?" listesi. Menü: Ölçü Gir (klavyeyle, bu kutuda) ·
+ * Üst üste birden çok ürün olsa da en üstteki ürünün menüsü doğrudan açılır (D7g); diğerleri başlık altında
+ * "Diğer perde:" çipleri (adım mantığı shared `productQuickSteps`, tabletle ortak). Menü: Ölçü Gir (klavyeyle, bu kutuda) ·
  * Fiyat Gir · Seçenekler (yalnız seçeneği olan türde); son ikisi sağ panelin mevcut sayfalarını açar. Esc ve dışarı tıklama kapatır.
  */
 const props = defineProps<{
@@ -34,10 +41,7 @@ const emit = defineEmits<{
   openOptions: [layerId: string]
 }>()
 
-type Step = { kind: 'list' } | { kind: 'menu'; layerId: string } | { kind: 'size'; layerId: string }
-const step = ref<Step>(
-  props.layerIds.length > 1 ? { kind: 'list' } : { kind: 'menu', layerId: props.layerIds[0] },
-)
+const step = ref<QuickStep>(initialQuickStep(props.layerIds) ?? { kind: 'menu', layerId: '' })
 
 const MENU_WIDTH_PX = 320
 const EDGE_PX = 8
@@ -49,21 +53,24 @@ const position = computed(() => ({
 
 const layers = computed(() => props.win.productLayers)
 const labels = computed(() => productLayerLabels(layers.value))
-const activeLayer = computed(() => {
-  const s = step.value
-  return s.kind === 'list' ? null : (layers.value.find((l) => l.id === s.layerId) ?? null)
-})
+const activeLayer = computed(() => layers.value.find((l) => l.id === step.value.layerId) ?? null)
 const labelOf = (id: string) => labels.value[layers.value.findIndex((l) => l.id === id)] ?? ''
-const title = computed(() =>
-  step.value.kind === 'list' ? t('records.measureEdit.quick.which') : labelOf(step.value.layerId),
-)
+const title = computed(() => labelOf(step.value.layerId))
 const { t } = useI18n()
+// Noktada başka perde de varsa (menü adımında) geçiş çipleri; yoksa satır çizilmez.
+const otherIds = computed(() =>
+  step.value.kind === 'menu'
+    ? otherLayerIds(props.layerIds, step.value.layerId).filter((id) =>
+        layers.value.some((l) => l.id === id),
+      )
+    : [],
+)
 
 // Ürün bu arada silindiyse (geri al vb.) menü kendiliğinden kapanır.
 watch(
   () => [step.value, activeLayer.value] as const,
-  ([s, layer]) => {
-    if (s.kind !== 'list' && layer === null) emit('close')
+  ([, layer]) => {
+    if (layer === null) emit('close')
   },
 )
 
@@ -119,14 +126,11 @@ const showOptions = computed(
   () => optionsTarget.value !== null && hasOptions(optionsTarget.value.type),
 )
 
+const backStep = computed(() => backQuickStep(step.value))
+const canGoBack = computed(() => backStep.value !== null)
 function back(): void {
-  const s = step.value
-  if (s.kind === 'size') step.value = { kind: 'menu', layerId: s.layerId }
-  else if (s.kind === 'menu' && props.layerIds.length > 1) step.value = { kind: 'list' }
+  if (backStep.value !== null) step.value = backStep.value
 }
-const canGoBack = computed(
-  () => step.value.kind === 'size' || (step.value.kind === 'menu' && props.layerIds.length > 1),
-)
 
 function setSize(axis: 'width' | 'height', value: Measurement): void {
   const entry = sizeLayer.value
@@ -182,12 +186,19 @@ onMounted(() => root.value?.focus())
       </button>
     </div>
 
-    <div v-if="step.kind === 'list'" class="space-y-2 overflow-y-auto p-3">
+    <div
+      v-if="otherIds.length > 0"
+      class="border-line-soft flex flex-wrap items-center gap-2 border-b px-3 py-2"
+      data-testid="quick-other-layers"
+    >
+      <span class="text-muted-foreground text-sm">{{
+        $t('records.measureEdit.quick.otherLayer')
+      }}</span>
       <button
-        v-for="id in layerIds"
+        v-for="id in otherIds"
         :key="id"
         type="button"
-        class="border-line-soft hover:bg-accent w-full rounded-xl border-[1.5px] px-4 py-3 text-left text-base font-bold outline-none focus-visible:ring-2"
+        class="border-line-soft hover:bg-accent rounded-full border-[1.5px] px-3 py-1 text-sm font-bold outline-none focus-visible:ring-2"
         data-testid="quick-layer"
         @click="step = { kind: 'menu', layerId: id }"
       >
@@ -195,7 +206,7 @@ onMounted(() => root.value?.focus())
       </button>
     </div>
 
-    <div v-else-if="step.kind === 'menu' && activeLayer" class="grid gap-2 p-3">
+    <div v-if="step.kind === 'menu' && activeLayer" class="grid gap-2 p-3">
       <button
         type="button"
         class="border-line-soft hover:bg-accent rounded-xl border-[1.5px] px-4 py-2.5 text-left outline-none focus-visible:ring-2"

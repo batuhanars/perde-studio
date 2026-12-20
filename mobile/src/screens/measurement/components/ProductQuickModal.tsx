@@ -8,6 +8,7 @@ import { MaterialIcons } from '../../../components/ui/Icon';
 import { formatMeasurement } from '@shared/domain/measurement';
 import { optionsLabel, optionsOwner, productLayerLabels, productSizeChips, sizeEntryLayer } from '@shared/domain/product';
 import { hasOptions, optionsSummary } from '@shared/domain/productOptions';
+import { backQuickStep, initialQuickStep, nextSizeAxis, otherLayerIds, type QuickStep } from '@shared/domain/productQuickSteps';
 import type { Window } from '@shared/domain/types';
 import { useCatalogStore } from '../../../store/catalogStore';
 import { useMeasurementStore } from '../../../store/measurementStore';
@@ -16,7 +17,6 @@ import { MeasurementChip } from './MeasurementChip';
 import { PricingModal } from './PricingModal';
 import { ProductOptionsModal } from './ProductOptionsModal';
 import { pricingRowModel } from './pricingRowModel';
-import { backQuickStep, initialQuickStep, nextSizeAxis, type QuickStep } from './quickModalSteps';
 
 interface ProductQuickModalProps {
   win: Window;
@@ -29,9 +29,9 @@ interface ProductQuickModalProps {
 type Axis = 'width' | 'height';
 
 /**
- * Tuvalde bir perdeye dokununca açılan hızlı menü (Teslim J7): tek perdede doğrudan
- * `menu`, üst üste birden çok perdede önce "Hangi perde?" listesi. Adımlar `list` →
- * `menu` → `size` | `pricing` | `options`; durum yerel, store'a yazılmaz. Sağ panel olduğu gibi
+ * Tuvalde bir perdeye dokununca açılan hızlı menü (Teslim J7, D7g): noktadaki en üstteki
+ * perdenin `menu`'sü doğrudan açılır; başka perde de varsa başlık altında "Diğer perde:"
+ * çipleri. Adımlar `menu` → `size` | `pricing` | `options`; durum yerel, store'a yazılmaz. Sağ panel olduğu gibi
  * kalır, bu ikinci yoldur.
  *
  * `pricing` adımında bu kutu çizilmez, mevcut `PricingModal` çizilir (modal içinde
@@ -54,7 +54,7 @@ export function ProductQuickModal({ win, layerIds, roomName, onClose }: ProductQ
   const heightChipRef = useRef<View>(null);
 
   const layers = win.productLayers;
-  const activeLayerId = step !== null && step.kind !== 'list' ? step.layerId : null;
+  const activeLayerId = step !== null ? step.layerId : null;
   const activeIndex = activeLayerId === null ? -1 : layers.findIndex((layer) => layer.id === activeLayerId);
   const activeLayer = activeIndex === -1 ? null : layers[activeIndex];
   const labels = productLayerLabels(layers);
@@ -63,7 +63,7 @@ export function ProductQuickModal({ win, layerIds, roomName, onClose }: ProductQ
 
   // Perde bu arada silindiyse (geri al vb.) menü kendiliğinden kapanır.
   useEffect(() => {
-    if (step === null || (step.kind !== 'list' && activeLayer === null)) onClose();
+    if (step === null || activeLayer === null) onClose();
   }, [step, activeLayer]);
 
   // Ölçü adımı açılınca Genişlik tuş takımı açılır (düzen oturunca çipin yeri ölçülür).
@@ -87,9 +87,9 @@ export function ProductQuickModal({ win, layerIds, roomName, onClose }: ProductQ
     });
   }, [pendingAxis, sizeReady]);
 
-  if (step === null || (step.kind !== 'list' && activeLayer === null)) return null;
+  if (step === null || activeLayer === null) return null;
 
-  if (step.kind === 'pricing' && activeLayer !== null) {
+  if (step.kind === 'pricing') {
     return (
       <PricingModal
         win={win}
@@ -102,7 +102,7 @@ export function ProductQuickModal({ win, layerIds, roomName, onClose }: ProductQ
     );
   }
 
-  if (step.kind === 'options' && activeLayer !== null) {
+  if (step.kind === 'options') {
     // Tül storda stor bölmesine dokunulsa da tek ayar başlangıç bölmesindedir (Revize AE).
     const target = optionsOwner(layers, activeLayer);
     return (
@@ -116,8 +116,10 @@ export function ProductQuickModal({ win, layerIds, roomName, onClose }: ProductQ
     );
   }
 
-  const back = backQuickStep(step, layerIds);
-  const title = step.kind === 'list' ? 'Hangi perde?' : labels[activeIndex];
+  const back = backQuickStep(step);
+  const title = labels[activeIndex];
+  // Noktada başka perde de varsa (menü adımında) geçiş çipleri; yoksa satır çizilmez.
+  const otherIds = step.kind === 'menu' ? otherLayerIds(layerIds, activeLayer.id) : [];
 
   return (
     <Modal visible transparent animationType="fade" onRequestClose={back !== null ? () => setStep(back) : onClose}>
@@ -147,29 +149,32 @@ export function ProductQuickModal({ win, layerIds, roomName, onClose }: ProductQ
             </Pressable>
           </View>
 
-          {step.kind === 'list' && (
-            <ScrollView contentContainerClassName="gap-3 p-6">
-              {layerIds.map((id) => {
+          {otherIds.length > 0 && (
+            <View className="flex-row flex-wrap items-center gap-2 border-b border-line-soft bg-white px-5 py-3">
+              <AppText variant="subtitle" className="text-[15px]">
+                Diğer perde:
+              </AppText>
+              {otherIds.map((id) => {
                 const index = layers.findIndex((layer) => layer.id === id);
                 if (index === -1) return null;
                 return (
                   <Pressable
                     key={id}
                     onPress={() => setStep({ kind: 'menu', layerId: id })}
-                    accessibilityLabel={labels[index]}
-                    className="justify-center rounded-xl border-[1.5px] border-line-soft bg-white px-5"
-                    style={{ minHeight: TOUCH.productType }}
+                    accessibilityLabel={`Diğer perde: ${labels[index]}`}
+                    className="justify-center rounded-full border-[1.5px] border-line-soft bg-surface-raised px-4"
+                    style={{ minHeight: TOUCH.closeButton }}
                   >
-                    <AppText variant="body" className="font-sans-bold text-[19px] text-text">
+                    <AppText variant="body" className="font-sans-bold text-[16px] text-text">
                       {labels[index]}
                     </AppText>
                   </Pressable>
                 );
               })}
-            </ScrollView>
+            </View>
           )}
 
-          {step.kind === 'menu' && activeLayer !== null && (() => {
+          {step.kind === 'menu' && (() => {
             const chips = productSizeChips(sizeLayer ?? activeLayer, win);
             const sizeText =
               chips.height === null

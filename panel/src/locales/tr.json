@@ -892,7 +892,7 @@
         "redo": "İleri Al"
       },
       "quick": {
-        "which": "Hangi perde?",
+        "otherLayer": "Diğer perde:",
         "size": "Ölçü Gir",
         "pricing": "Fiyat Gir",
         "options": "Seçenekler",

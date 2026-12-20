@@ -2723,5 +2723,5 @@ Contract: `contracts/WEB_D7F_OLCU_EKRANI_ACIK_TEMA_CONTRACT.md`
 
 Contract: `contracts/D7G_PERDE_MENUSU_DOGRUDAN_CONTRACT.md`
 
-- [ ] D7g dev: adım mantığı shared, liste adımı kalkar, "Diğer perde:" çipleri (tablet + panel), testler, commit
+- [x] D7g dev: adım mantığı shared, liste adımı kalkar, "Diğer perde:" çipleri (tablet + panel), testler, commit
 - [ ] PM: canlı panel + emülatör release APK, push (AAB yok, perdeci revizeleriyle çıkar)
