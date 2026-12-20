@@ -2,12 +2,10 @@ import { create } from 'zustand';
 
 import {
   defaultShopSettings,
-  findDuplicateFabric,
   findPliseKindVariant,
   isLogoDataUri,
   validatePleatType,
   validateProductVariant,
-  type CatalogCategory,
   type Fabric,
   type PleatType,
   type ProductVariant,
@@ -16,19 +14,12 @@ import {
 import type { ContractClause } from '@shared/domain/contractClause';
 import { OPTION_LABELS, type PliseKind } from '@shared/domain/productOptions';
 import type { FabricUnit, ProductType } from '@shared/domain/types';
+import { archiveFabricAt, createFabric, editFabric, type FabricInput } from '@shared/domain/catalogWrite';
 import { newId } from '@shared/lib/id';
 import { normalizeOptionalText } from '@shared/lib/text';
 import { guardWrites } from './writeGate';
 
-/** Kumaş formunun işlenmiş girdisi: metinler ham, birim fiyat `parseNum`dan geçmiş (`null` = girilmedi). */
-export interface FabricInput {
-  category: CatalogCategory;
-  brand: string;
-  model: string;
-  color: string;
-  unit: FabricUnit;
-  unitPrice: number | null;
-}
+export type { FabricInput };
 
 interface CatalogStore {
   fabrics: Fabric[];
@@ -158,56 +149,18 @@ export const useCatalogStore = create<CatalogStore>((set, get) =>
   settings: defaultShopSettings(),
 
   addFabric: (input, at = now()) => {
-    const brand = input.brand.trim();
-    const model = input.model.trim();
-    if (brand === '' || model === '') return null;
-    if (findDuplicateFabric(get().fabrics, { category: input.category, brand, model, color: normalizeOptionalText(input.color), unit: input.unit }) !== undefined) {
-      return null; // aynı kumaş zaten var (Fiyat Düzeltme D3)
-    }
-
-    const id = newId();
-    const fabric: Fabric = {
-      id,
-      category: input.category,
-      brand,
-      model,
-      color: normalizeOptionalText(input.color),
-      unit: input.unit,
-      unitPrice: input.unitPrice,
-      priceUpdatedAt: input.unitPrice === null ? null : at,
-      lastUsedAt: null,
-      createdAt: at,
-      archivedAt: null,
-    };
-    set((state) => ({ fabrics: [...state.fabrics, fabric] }));
-    return id;
+    const result = createFabric(input, get().fabrics, at, newId());
+    if (!result.ok) return null; // boş marka/model ya da aynı kayıt zaten var (Fiyat Düzeltme D3)
+    set((state) => ({ fabrics: [...state.fabrics, result.fabric] }));
+    return result.fabric.id;
   },
 
   updateFabric: (id, input, at = now()) => {
-    const brand = input.brand.trim();
-    const model = input.model.trim();
-    if (brand === '' || model === '') return false;
-    if (!get().fabrics.some((fabric) => fabric.id === id)) return false;
-    if (findDuplicateFabric(get().fabrics, { category: input.category, brand, model, color: normalizeOptionalText(input.color), unit: input.unit }, id) !== undefined) {
-      return false; // aynı kumaş zaten var (Fiyat Düzeltme D3)
-    }
-
-    set((state) => ({
-      fabrics: state.fabrics.map((fabric) =>
-        fabric.id === id
-          ? {
-              ...fabric,
-              category: input.category,
-              brand,
-              model,
-              color: normalizeOptionalText(input.color),
-              unit: input.unit,
-              unitPrice: input.unitPrice,
-              priceUpdatedAt: input.unitPrice === fabric.unitPrice ? fabric.priceUpdatedAt : at,
-            }
-          : fabric
-      ),
-    }));
+    const current = get().fabrics.find((fabric) => fabric.id === id);
+    if (current === undefined) return false;
+    const result = editFabric(current, input, get().fabrics, at);
+    if (!result.ok) return false;
+    set((state) => ({ fabrics: state.fabrics.map((fabric) => (fabric.id === id ? result.fabric : fabric)) }));
     return true;
   },
 
@@ -215,9 +168,8 @@ export const useCatalogStore = create<CatalogStore>((set, get) =>
     const target = get().fabrics.find((fabric) => fabric.id === id);
     if (target === undefined) return false;
     if (target.archivedAt !== null) return true;
-    set((state) => ({
-      fabrics: state.fabrics.map((fabric) => (fabric.id === id ? { ...fabric, archivedAt: at } : fabric)),
-    }));
+    const archived = archiveFabricAt(target, at);
+    set((state) => ({ fabrics: state.fabrics.map((fabric) => (fabric.id === id ? archived : fabric)) }));
     return true;
   },
 
