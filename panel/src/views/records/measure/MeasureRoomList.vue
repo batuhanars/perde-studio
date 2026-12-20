@@ -12,8 +12,6 @@ const props = defineProps<{
   rooms: Room[]
   selectedRoomId: string | null
   readOnly: boolean
-  /** Kaydedilmemiş değişikliği olan oda (D7): kartında küçük işaret. */
-  dirtyRoomId?: string | null
 }>()
 const emit = defineEmits<{
   select: [roomId: string]
@@ -91,14 +89,6 @@ function cancelRename(): void {
             @click="emit('select', room.id)"
           >
             {{ room.name }}
-            <span
-              v-if="room.id === dirtyRoomId"
-              class="ml-1.5 inline-block size-2 rounded-full align-middle"
-              :class="room.id === selectedRoomId ? 'bg-primary-foreground' : 'bg-eksik-border'"
-              :title="$t('records.measureEdit.save.roomDirty')"
-              :aria-label="$t('records.measureEdit.save.roomDirty')"
-              data-testid="room-dirty"
-            />
           </button>
           <p
             class="text-[12.5px] font-medium"

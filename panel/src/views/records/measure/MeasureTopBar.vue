@@ -3,9 +3,8 @@ import { ArrowLeft } from 'lucide-vue-next'
 
 /**
  * Ölçü ekranı üst şeridi (Web D6, tablet `TopBar`): geri oku, müşteri adı + "Sipariş #N · durum · oda", "N ölçü eksik" hapı,
- * kayıt durumu. Web D7b: birincil düğme **Kaydet** (oda temizken pasif, Ctrl+S ipucu), "Düzenlemeyi Bitir" ikincil. Kayıt durumu
- * "Bu odada kaydedilmemiş değişiklik var" (renk + nokta + metin) / Kaydediliyor… / Kaydedildi / Kaydedilemedi.
- * Geri oku ile bitir düğmesi aynı çıkış yolunu kullanır (üst bileşen).
+ * kayıt durumu (Web D7e: kendiliğinden kayıt; Kaydediliyor… / Kaydedildi / Kaydedilemedi + Tekrar Dene). Geri oku ile
+ * bitir düğmesi aynı çıkış yolunu kullanır (üst bileşen).
  */
 defineProps<{
   customerName: string
@@ -15,15 +14,8 @@ defineProps<{
   statusFailed: boolean
   retryVisible: boolean
   retryDisabled: boolean
-  /** Seçili odada kaydedilmemiş değişiklik var. */
-  dirty: boolean
-  saving: boolean
-  /** Kaydet düğmesi basılabilir (kirli, kayıt sürmüyor, salt okunur değil). */
-  canSave: boolean
-  /** "Ctrl+S" ya da "⌘S". */
-  saveShortcut: string
 }>()
-const emit = defineEmits<{ back: []; finish: []; retry: []; save: [] }>()
+const emit = defineEmits<{ back: []; finish: []; retry: [] }>()
 </script>
 
 <template>
@@ -64,19 +56,11 @@ const emit = defineEmits<{ back: []; finish: []; retry: []; save: [] }>()
       </p>
       <p
         class="text-muted-foreground text-sm"
-        :class="[
-          statusFailed ? 'text-destructive font-semibold' : '',
-          dirty && !statusFailed ? 'text-eksik-dark font-semibold' : '',
-        ]"
+        :class="[statusFailed ? 'text-destructive font-semibold' : '']"
         role="status"
         aria-live="polite"
         data-testid="save-status"
       >
-        <span
-          v-if="dirty && !statusFailed"
-          class="bg-eksik-border mr-1.5 inline-block size-2 rounded-full align-middle"
-          aria-hidden="true"
-        />
         {{ statusText }}
       </p>
       <Button
@@ -88,18 +72,6 @@ const emit = defineEmits<{ back: []; finish: []; retry: []; save: [] }>()
       >
         {{ $t('records.measureEdit.status.retry') }}
       </Button>
-      <button
-        type="button"
-        class="bg-primary text-primary-foreground hover:bg-primary-hover focus-visible:ring-ring flex min-h-12 items-center gap-2 rounded-xl px-5 text-base font-bold shadow-[0_2px_0_var(--primary-hover)] outline-none focus-visible:ring-3 disabled:pointer-events-none disabled:opacity-50"
-        :disabled="!canSave"
-        data-testid="measure-save"
-        @click="emit('save')"
-      >
-        {{ saving ? $t('records.measureEdit.save.saving') : $t('records.measureEdit.save.button') }}
-        <kbd class="bg-primary-foreground/20 rounded px-1.5 py-0.5 text-xs font-semibold">{{
-          saveShortcut
-        }}</kbd>
-      </button>
       <button
         type="button"
         class="border-line-strong hover:bg-accent focus-visible:ring-ring bg-card text-text-secondary min-h-12 rounded-xl border px-5 text-base font-bold outline-none focus-visible:ring-3"
