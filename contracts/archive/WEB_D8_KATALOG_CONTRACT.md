@@ -1,7 +1,7 @@
 # Web D8: Katalog ekranı — Contract
 
 **Tarih:** 2026-12-20 · **PM:** Opus · **Dev:** Sonnet
-**Durum:** DEVREDİLDİ (2026-12-20, sahibi onayı: "bu şekilde uygundur").
+**Durum:** BİTTİ (2026-12-20). D8a `f543b9e` + D8b `1da282e`. PM: mobile tsc temiz, jest 2864/2864, panel build + lint temiz. Canlı panel (gerçek sunucu, sahibinin hesabı) DB okumasıyla: yeni kayıt "D8 Test / Tül 1" 120,50 → `fabrics` + `fabric_prices`, renk NULL; fiyat 135 → `price_updated_at` değişti; Kaldır → `archived_at` dolu, `deleted = false`, fiyat satırı duruyor. Release APK (1.0.21, HEAD) Perde_Tablet'e: panel kaydı tablette 135 TL göründü, kaldırılınca tablette kayboldu; tablette yeni kayıt "D8 / F2" (yeniden yazılan store) → DB'de ve panelde göründü. Açık soruların PM kararı: menü yeri Kayıtlar grubunda kalır; yönetici olmayan üyeye yazma düğmeleri gizli (sunucu kuralıyla aynı); 1024 px taşma tarayıcıda denenmedi (tablo `overflow-x-auto`). Test verisi: sahibinin firmasında "D8 / F2" (aktif) ve "D8 Test" (arşivli).
 **Kaynak:** Panel sırası (`panel-sira-2026-12-20`): D7 → **D8 Katalog** → Ayarlar. Beyin fırtınası 2026-12-20, sahibi PM önerilerini olduğu gibi onayladı.
 
 Dev push etmez, uzağa uygulamaz. **Sunucu değişikliği yok. Tablet davranışı değişmez** (yalnız store mantığı shared'e taşınır, §3). Kod İngilizce, arayüz Türkçe. Contract dışı bir şey gerekirse durur, PM'e döner.
