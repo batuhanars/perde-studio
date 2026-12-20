@@ -41,6 +41,8 @@ export interface WriteQueue {
    * başarıda aynı değişiklik taslağa da uygulanır (taslaktaki kaydedilmemiş düzenlemeler korunur). Hata: hiçbir şey değişmez.
    */
   commit(change: (order: Order) => Order): Promise<boolean>;
+  /** Yazmadan hem `lastSaved`'ı hem taslağı verilenlerle değiştirir (sunucudan taze veri alındığında). */
+  reset(nextSaved: Order, nextDraft?: Order): void;
 }
 
 export interface WriteQueueOptions {
@@ -163,6 +165,13 @@ export function createWriteQueue(
           draft = change(draft);
         },
       }));
+    },
+    reset(nextSaved, nextDraft = nextSaved) {
+      saved = nextSaved;
+      draft = nextDraft;
+      status = 'idle';
+      error = null;
+      publish();
     },
     async retry() {
       if (!autoWrite) {

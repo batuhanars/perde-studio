@@ -3,6 +3,7 @@ import {
   canRedo,
   canUndo,
   clearRoomHistory,
+  mapHistoryRooms,
   recordStep,
   redoStep,
   undoStep,
@@ -86,5 +87,16 @@ describe('editHistory', () => {
     expect(cleared.r1).toBeUndefined();
     expect(cleared.r2).toBe(history.r2);
     expect(clearRoomHistory(cleared, 'r1')).toBe(cleared);
+  });
+
+  it('mapHistoryRooms geçmişteki tüm kayıtlara değişikliği uygular', () => {
+    let history = recordStep({}, 'r1', snap(room('r1', 'A')), room('r1', 'B'));
+    history = undoStep(history, 'r1', snap(room('r1', 'B')))!.history;
+    history = recordStep(history, 'r1', snap(room('r1', 'A')), room('r1', 'C'));
+    history = undoStep(history, 'r1', snap(room('r1', 'C')))!.history;
+    const mapped = mapHistoryRooms(history, 'r1', (r) => ({ ...r, name: 'Salon' }));
+    expect(mapped.r1.past.every((s) => s.room.name === 'Salon')).toBe(true);
+    expect(mapped.r1.future.every((s) => s.room.name === 'Salon')).toBe(true);
+    expect(mapHistoryRooms(history, 'yok', (r) => r)).toBe(history);
   });
 });

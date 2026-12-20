@@ -93,3 +93,14 @@ export function clearRoomHistory(byRoom: HistoryByRoom, roomId: string): History
   const { [roomId]: _removed, ...rest } = byRoom;
   return rest;
 }
+
+/**
+ * Oda listesi işleri (ad değiştirme) geri al'a girmez; geçmişteki kayıtlara aynı değişiklik uygulanır ki geri al
+ * kaydedilmiş adı eski haline döndürmesin.
+ */
+export function mapHistoryRooms(byRoom: HistoryByRoom, roomId: string, change: (room: Room) => Room): HistoryByRoom {
+  const history = byRoom[roomId];
+  if (history === undefined) return byRoom;
+  const mapSnapshot = (snapshot: RoomHistorySnapshot): RoomHistorySnapshot => ({ ...snapshot, room: change(snapshot.room) });
+  return { ...byRoom, [roomId]: { past: history.past.map(mapSnapshot), future: history.future.map(mapSnapshot) } };
+}

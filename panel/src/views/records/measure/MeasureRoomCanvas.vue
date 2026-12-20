@@ -336,6 +336,9 @@ const SHORTCUT_KEYS = [
   'commit',
   'next',
   'cancel',
+  'save',
+  'undo',
+  'redo',
 ] as const
 
 function targetLabel(

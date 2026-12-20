@@ -5,7 +5,7 @@ import { removeWindowFromRooms } from '../domain/structureEdits';
 import { setWindowHeightInRooms } from '../domain/windowEdits';
 import { createWriteQueue } from './writeQueue';
 import { orderChangeRows } from './orderRowsDiff';
-import { withRoomFromDraft } from './roomSave';
+import { dirtyRoomIds, withRoom, withRoomFromDraft } from './roomSave';
 
 function twoRooms(): { order: Order; w1: string; w2: string } {
   const base = newOrder({ id: 'o1', customerId: 'c1', number: 1, orderDate: '2026-12-20' });
@@ -71,5 +71,23 @@ describe('withRoomFromDraft', () => {
     await queue.save(withRoomFromDraft(queue.lastSaved, queue.draft, 'r1'));
     expect(writes).toHaveLength(1);
     expect(queue.state().dirty).toBe(false);
+  });
+});
+
+describe('dirtyRoomIds / withRoom', () => {
+  it('yalnız yazılacak farkı olan odayı kirli sayar; eski değere dönen oda temiz', () => {
+    const { order, w1 } = twoRooms();
+    expect(dirtyRoomIds(order, order)).toEqual([]);
+    const edited = withUpdatedRooms(order, (rooms) => setWindowHeightInRooms(rooms, w1, 'left', 200));
+    expect(dirtyRoomIds(order, edited)).toEqual(['r1']);
+    const back = withUpdatedRooms(edited, (rooms) => setWindowHeightInRooms(rooms, w1, 'left', null));
+    expect(dirtyRoomIds(order, back)).toEqual([]);
+  });
+
+  it('withRoom odayı değiştirir ya da ekler', () => {
+    const { order } = twoRooms();
+    const renamed = { ...order.rooms[0], name: 'Yeni' };
+    expect(withRoom(order, renamed).rooms[0].name).toBe('Yeni');
+    expect(withRoom(order, { ...renamed, id: 'r9' }).rooms).toHaveLength(3);
   });
 });

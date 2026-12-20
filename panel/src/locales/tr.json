@@ -717,7 +717,10 @@
             "edit": "Çift tıkla ya da Enter: yerinde yaz",
             "commit": "Enter: yaz ve bitir",
             "next": "Tab / Shift + Tab: sonraki / önceki ölçü",
-            "cancel": "Esc: vazgeç"
+            "cancel": "Esc: vazgeç",
+            "save": "Ctrl + S: odayı kaydet",
+            "undo": "Ctrl + Z: geri al",
+            "redo": "Ctrl + Shift + Z ya da Ctrl + Y: ileri al"
           }
         },
         "unit": "Ölçüler cm",
@@ -826,6 +829,35 @@
         "roomListOpen": "Oda listesini aç",
         "propertiesClose": "Özellik panelini kapat",
         "propertiesOpen": "Özellik panelini aç"
+      },
+      "history": {
+        "undo": "Geri Al",
+        "redo": "İleri Al"
+      },
+      "save": {
+        "button": "Kaydet",
+        "saving": "Kaydediliyor…",
+        "saved": "Kaydedildi",
+        "dirty": "Bu odada kaydedilmemiş değişiklik var",
+        "roomDirty": "Kaydedilmemiş değişiklik var",
+        "leaveTitle": "Bu odada kaydedilmemiş değişiklikler var.",
+        "leaveDescription": "\"{name}\" odasındaki değişiklikleri kaydedin ya da atın.",
+        "discard": "Kaydetmeden Geç",
+        "cancel": "Vazgeç"
+      },
+      "conflict": {
+        "title": "Bu oda siz yokken başka bir cihazda değişti.",
+        "description": "\"{name}\" odası sunucuda sizin taslağınızdan sonra değişti. Taslağınızı kaydederseniz o değişikliklerin üstüne yazılır; değişiklikleri alırsanız taslağınız önce tarayıcı yedeğine alınır.",
+        "overwrite": "Taslağımı Kaydet",
+        "take": "Değişiklikleri Al",
+        "cancel": "Vazgeç"
+      },
+      "backup": {
+        "found": "{name} odasında kaydedilmemiş bir taslak bulundu ({when}).",
+        "gone": "{name} odasında kaydedilmemiş bir taslak bulundu ({when}), ancak bu oda artık yok.",
+        "serverChanged": "Bu oda taslaktan sonra başka bir cihazda değişti. Geri yüklerseniz o değişikliklerin üstüne yazılabilir.",
+        "restore": "Geri Yükle",
+        "discard": "Sil"
       }
     }
   }

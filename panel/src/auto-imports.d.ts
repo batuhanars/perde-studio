@@ -350,7 +350,7 @@ declare global {
   export type { ConfirmOptions } from './composables/useConfirm'
   import('./composables/useConfirm')
   // @ts-ignore
-  export type { EditorPhase } from './composables/useMeasureEditor'
+  export type { EditorPhase, BackupOfferInfo, HoldConflict, ConflictChoice, SelectionBinding } from './composables/useMeasureEditor'
   import('./composables/useMeasureEditor')
   // @ts-ignore
   export type { StatusState } from './stores/auth'

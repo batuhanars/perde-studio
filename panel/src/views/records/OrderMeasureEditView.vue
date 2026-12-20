@@ -28,8 +28,11 @@ import {
   setWindowHeightInRooms,
 } from '@shared/domain/windowEdits'
 import { crumbOverride, crumbTrail } from '@/lib/breadcrumb'
-import { useMeasureEditor } from '@/composables/useMeasureEditor'
+import { useMeasureEditor, type ConflictChoice } from '@/composables/useMeasureEditor'
+import MeasureBackupBanner from './measure/MeasureBackupBanner.vue'
 import MeasureCanvasHeader from './measure/MeasureCanvasHeader.vue'
+import MeasureConflictDialog from './measure/MeasureConflictDialog.vue'
+import MeasureLeaveDialog from './measure/MeasureLeaveDialog.vue'
 import MeasurePanelHandle from './measure/MeasurePanelHandle.vue'
 import MeasureRoomCanvas from './measure/MeasureRoomCanvas.vue'
 import MeasureRoomList from './measure/MeasureRoomList.vue'
@@ -41,14 +44,16 @@ import MeasureWindowForm from './measure/MeasureWindowForm.vue'
 /**
  * Ölçüyü Düzenle (Web D4a, `/orders/:id/measure`): tablet ölçü ekranının aynı düzeni (D6): üst şerit, sol oda listesi,
  * orta tuval, sağ özellikler; sol ve sağ panel daraltılabilir.
- * Değişiklikler otomatik yazılır (sayı kutuları odak çıkışında/Enter'da, seçimler anında); durum "Kaydediliyor… /
- * Kaydedildi / Kaydedilemedi". Tutuş girişte alınır, etkinlik sürdükçe tazelenir; yitirilirse salt okunur olur.
+ * **Oda = dosya (Web D7):** odadaki değişiklikler Kaydet'e (Ctrl+S) kadar yalnız taslakta durur; geri al/ileri al oda başınadır;
+ * kirli odadan çıkışta Kaydet / Kaydetmeden Geç / Vazgeç sorulur; oda listesi işleri (ekle, sil, ad) hemen kaydedilir.
+ * Tutuş girişte alınır, etkinlik sürdükçe tazelenir; yitirilirse salt okunur olur.
  */
 const route = useRoute()
 const router = useRouter()
 const { t } = useI18n()
 const { confirm } = useConfirm()
 const { writeErrorText } = useWriteError()
+const authStore = useAuthStore()
 
 const orderId = computed(() => String(route.params.id))
 const editor = useMeasureEditor(() => orderId.value)
@@ -92,6 +97,15 @@ const selectedWindowNumber = computed(
 watch(selectedWindow, (win) => {
   if (selectedTarget.value !== null && selectedTarget.value.windowId !== win?.id)
     selectedTarget.value = null
+})
+
+editor.bindSelection({
+  selectedWindowId: () => selectedWindow.value?.id ?? null,
+  restore: (roomId, windowId) => {
+    selectedRoomId.value = roomId
+    selectedWindowId.value = windowId
+    selectedTarget.value = null
+  },
 })
 
 // Paneller (tablet `PanelHandle`): oda kalmayınca ikisi de açılır.
@@ -204,27 +218,104 @@ function setHeight(side: 'left' | 'right', value: number | null): void {
 }
 
 // --- Yapı (Web D4b): kurallar `shared/domain/structureEdits.ts`te; burada seçim ve onaylar. ---
-function addRoom(): void {
-  let roomId: string | null = null
-  editor.edit((o) =>
-    markMeasuring(
-      withUpdatedRooms(o, (list) => {
-        const added = addRoomToRooms(list)
-        roomId = added.roomId
-        return added.rooms
-      }),
-    ),
-  )
-  if (roomId !== null) selectRoom(roomId)
+
+// --- Odadan çıkış sorusu (Web D7b, contract §1d) ---
+interface LeaveRequest {
+  roomId: string
+  roomName: string
+  resolve: (proceed: boolean) => void
+}
+const leaveRequest = ref<LeaveRequest | null>(null)
+const leaveSaving = ref(false)
+const leaveError = ref<string | null>(null)
+
+/**
+ * Seçili odada kaydedilmemiş değişiklik varken başka işe geçmeden önce sorar. `true` = işe devam edilebilir (kaydedildi ya da
+ * atıldı ya da zaten temizdi), `false` = Vazgeç ya da kayıt başarısız. `exceptRoomId`: o odanın kendisiyle ilgili işlerde sorulmaz.
+ */
+async function resolveDirtyRoom(exceptRoomId: string | null = null): Promise<boolean> {
+  const roomId = editor.dirtyRoomId.value
+  if (roomId === null || roomId === exceptRoomId) return true
+  if (editor.readOnly.value) {
+    // Tutuş yitirilmiş: kaydedilemez; taslak tarayıcı yedeğinde kalır.
+    return confirm({
+      title: t('records.measureEdit.leave.title'),
+      description: t('records.measureEdit.leave.description'),
+      confirmLabel: t('records.measureEdit.leave.confirm'),
+      cancelLabel: t('records.measureEdit.leave.cancel'),
+      variant: 'destructive',
+    })
+  }
+  const name = rooms.value.find((room) => room.id === roomId)?.name ?? ''
+  leaveError.value = null
+  return new Promise<boolean>((resolve) => {
+    leaveRequest.value = { roomId, roomName: name, resolve }
+  })
 }
 
-function renameRoom(roomId: string, name: string): void {
-  editRooms((rooms) => renameRoomInRooms(rooms, roomId, name))
+function closeLeave(proceed: boolean): void {
+  const request = leaveRequest.value
+  leaveRequest.value = null
+  leaveError.value = null
+  request?.resolve(proceed)
+}
+
+async function leaveSave(): Promise<void> {
+  const request = leaveRequest.value
+  if (request === null || leaveSaving.value) return
+  leaveSaving.value = true
+  const ok = await editor.saveRoom(request.roomId)
+  leaveSaving.value = false
+  if (ok) closeLeave(true)
+  else leaveError.value = saveErrorText.value ?? t('records.measureEdit.status.failed')
+}
+
+function leaveDiscard(): void {
+  const request = leaveRequest.value
+  if (request === null) return
+  editor.discardRoom(request.roomId)
+  closeLeave(true)
+}
+
+async function requestSelectRoom(roomId: string): Promise<void> {
+  if (roomId === selectedRoom.value?.id) return
+  if (!(await resolveDirtyRoom())) return
+  selectRoom(roomId)
+}
+
+/** Oda Ekle: önce kirli oda sorusu, sonra HEMEN kaydedilir (geri al'a girmez). Kimlik bir kez üretilir (iki uygulamada aynı). */
+async function addRoom(): Promise<void> {
+  if (!order.value || !(await resolveDirtyRoom())) return
+  const added = addRoomToRooms(order.value.rooms)
+  const newRoom = added.rooms.find((room) => room.id === added.roomId)
+  if (!newRoom) return
+  const ok = await editor.commitNow((o) =>
+    markMeasuring(
+      withUpdatedRooms(o, (list) =>
+        list.some((room) => room.id === newRoom.id)
+          ? list
+          : [...list, { ...newRoom, sortIndex: list.length }],
+      ),
+    ),
+  )
+  if (ok) selectRoom(added.roomId)
+}
+
+async function renameRoom(roomId: string, name: string): Promise<void> {
+  if (!(await resolveDirtyRoom(roomId))) return
+  const ok = await editor.commitNow((o) =>
+    withUpdatedRooms(o, (list) => renameRoomInRooms(list, roomId, name)),
+  )
+  if (!ok) return
+  const renamed = rooms.value.find((room) => room.id === roomId)?.name
+  if (renamed !== undefined) editor.carryRoomChange(roomId, (room) => ({ ...room, name: renamed }))
 }
 
 async function removeRoom(roomId: string): Promise<void> {
   const room = order.value?.rooms.find((r) => r.id === roomId)
   if (!room) return
+  // Silinen oda kirli odanın kendisiyse soru sorulmaz: silme onayı yeterli, taslak atılır.
+  if (!(await resolveDirtyRoom(roomId))) return
   if (roomHasContent(room)) {
     const ok = await confirm({
       title: t('records.measureEdit.structure.deleteRoomTitle'),
@@ -235,12 +326,17 @@ async function removeRoom(roomId: string): Promise<void> {
     })
     if (!ok) return
   }
-  if (selectedRoom.value?.id === roomId) {
+  const wasSelected = selectedRoom.value?.id === roomId
+  const ok = await editor.commitNow((o) =>
+    withUpdatedRooms(o, (list) => removeRoomFromRooms(list, roomId)),
+  )
+  if (!ok) return
+  editor.forgetRoom(roomId)
+  if (wasSelected) {
     selectedRoomId.value = null
     selectedWindowId.value = null
     selectedTarget.value = null
   }
-  editRooms((list) => removeRoomFromRooms(list, roomId))
 }
 
 function addWindow(): void {
@@ -312,18 +408,38 @@ function setSegmentNote(segmentId: string, text: string): void {
   editRooms((rooms) => setNoteInRooms(rooms, win.id, { kind: 'segment', segmentId }, text))
 }
 
-const statusText = computed(() => {
-  switch (editor.status.value) {
-    case 'saving':
-      return t('records.measureEdit.status.saving')
-    case 'saved':
-      return t('records.measureEdit.status.saved')
-    case 'failed':
-      return t('records.measureEdit.status.failed')
-    default:
-      return ''
-  }
+// "Kaydedildi" onayı kısa süre görünür (Ctrl+S alışkanlığının geri bildirimi).
+const SAVED_FLASH_MS = 2500
+const justSaved = ref(false)
+let savedFlashTimer: ReturnType<typeof setTimeout> | null = null
+watch(
+  () => editor.savedTick.value,
+  () => {
+    justSaved.value = true
+    if (savedFlashTimer !== null) clearTimeout(savedFlashTimer)
+    savedFlashTimer = setTimeout(() => (justSaved.value = false), SAVED_FLASH_MS)
+  },
+)
+watch(
+  () => editor.dirty.value,
+  (isDirty) => {
+    if (isDirty) justSaved.value = false
+  },
+)
+onBeforeUnmount(() => {
+  if (savedFlashTimer !== null) clearTimeout(savedFlashTimer)
 })
+
+const isSaving = computed(() => editor.status.value === 'saving')
+const statusText = computed(() => {
+  if (editor.status.value === 'saving') return t('records.measureEdit.status.saving')
+  if (editor.status.value === 'failed') return t('records.measureEdit.status.failed')
+  if (editor.dirty.value) return t('records.measureEdit.save.dirty')
+  if (justSaved.value) return t('records.measureEdit.status.saved')
+  return ''
+})
+const canSave = computed(() => !editor.readOnly.value && editor.dirty.value && !isSaving.value)
+const saveShortcut = /Mac|iPhone|iPad/.test(navigator.platform) ? '⌘S' : 'Ctrl+S'
 const saveErrorText = computed(() =>
   editor.saveError.value ? writeErrorText(editor.saveError.value) : null,
 )
@@ -335,21 +451,70 @@ function backToOrder(): void {
   void router.push({ name: 'order', params: { id: orderId.value } })
 }
 
-// Çıkış: önce bekleyen yazmaları yaz; yazılamıyorsa onayla. Sonra tutuşu bırak.
-onBeforeRouteLeave(async () => {
-  if (editor.phase.value === 'editing' || editor.dirty.value) {
-    const saved = await editor.flush()
-    if (!saved || editor.dirty.value) {
-      const leave = await confirm({
-        title: t('records.measureEdit.leave.title'),
-        description: t('records.measureEdit.leave.description'),
-        confirmLabel: t('records.measureEdit.leave.confirm'),
-        cancelLabel: t('records.measureEdit.leave.cancel'),
-        variant: 'destructive',
-      })
-      if (!leave) return false
-    }
+/** Kaydet / Ctrl+S: yazılmamış alan önce odak kaybıyla taslağa işlenir, sonra seçili odanın farkı yazılır. */
+async function saveSelected(): Promise<void> {
+  if (editor.readOnly.value) return
+  if (document.activeElement instanceof HTMLElement) document.activeElement.blur()
+  await nextTick()
+  const roomId = editor.dirtyRoomId.value
+  if (roomId !== null) await editor.saveRoom(roomId)
+}
+
+function undo(): void {
+  editor.undo(selectedRoom.value?.id ?? null)
+}
+function redo(): void {
+  editor.redo(selectedRoom.value?.id ?? null)
+}
+
+function isTypingTarget(target: EventTarget | null): boolean {
+  if (!(target instanceof HTMLElement)) return false
+  return target.isContentEditable || ['INPUT', 'TEXTAREA', 'SELECT'].includes(target.tagName)
+}
+
+// Kısayollar (D7 §1c): Ctrl+S her yerde (tarayıcının sayfayı kaydetini engeller); geri al / ileri al yazı kutusu dışında.
+useEventListener(window, 'keydown', (event: KeyboardEvent) => {
+  if (!(event.ctrlKey || event.metaKey) || event.altKey) return
+  if (leaveRequest.value !== null || editor.conflict.value !== null) return
+  const key = event.key.toLowerCase()
+  if (key === 's') {
+    event.preventDefault()
+    void saveSelected()
+    return
   }
+  if (isTypingTarget(event.target)) return
+  if (key === 'z') {
+    event.preventDefault()
+    if (event.shiftKey) redo()
+    else undo()
+  } else if (key === 'y') {
+    event.preventDefault()
+    redo()
+  }
+})
+
+async function restoreOffer(): Promise<void> {
+  if (!(await resolveDirtyRoom())) return
+  const roomId = editor.restoreBackup()
+  if (roomId !== null) selectRoom(roomId)
+}
+
+const conflictBusy = ref(false)
+async function chooseConflict(choice: ConflictChoice): Promise<void> {
+  if (conflictBusy.value) return
+  conflictBusy.value = true
+  try {
+    await editor.resolveConflict(choice)
+  } finally {
+    conflictBusy.value = false
+  }
+}
+
+// Çıkış (geri oku, Düzenlemeyi Bitir, sol menü, tarayıcı geri): önce kirli oda sorusu, sonra tutuşu bırak.
+onBeforeRouteLeave(async () => {
+  // Çıkış Yap sonrası oturum yok: yedekler silindi, soracak bir şey kalmadı.
+  if (!authStore.isAuthenticated) return true
+  if (!(await resolveDirtyRoom())) return false
   await editor.finish()
   return true
 })
@@ -432,12 +597,26 @@ onBeforeUnmount(() => {
           :status-failed="editor.status.value === 'failed'"
           :retry-visible="editor.status.value === 'failed'"
           :retry-disabled="editor.readOnly.value"
+          :dirty="editor.dirty.value"
+          :saving="isSaving"
+          :can-save="canSave"
+          :save-shortcut="saveShortcut"
           @back="backToOrder"
           @finish="backToOrder"
           @retry="editor.retry()"
+          @save="saveSelected"
         />
 
-        <div v-if="saveErrorText || editor.lostText.value" class="space-y-2 px-4 pt-2">
+        <div
+          v-if="saveErrorText || editor.lostText.value || editor.backupOffer.value"
+          class="space-y-2 px-4 pt-2"
+        >
+          <MeasureBackupBanner
+            v-if="editor.backupOffer.value"
+            :offer="editor.backupOffer.value"
+            @restore="restoreOffer"
+            @discard="editor.discardBackup()"
+          />
           <AlertMessage v-if="saveErrorText" variant="error">{{ saveErrorText }}</AlertMessage>
           <div
             v-if="editor.lostText.value"
@@ -482,7 +661,8 @@ onBeforeUnmount(() => {
               :rooms="rooms"
               :selected-room-id="selectedRoom?.id ?? null"
               :read-only="editor.readOnly.value"
-              @select="selectRoom"
+              :dirty-room-id="editor.dirtyRoomId.value"
+              @select="requestSelectRoom"
               @add-room="addRoom"
               @rename-room="renameRoom"
               @remove-room="removeRoom"
@@ -495,7 +675,11 @@ onBeforeUnmount(() => {
               :properties-open="propertiesOpen"
               :read-only="editor.readOnly.value"
               :can-add-window="selectedRoom !== null"
+              :can-undo="editor.canUndo(selectedRoom?.id ?? null)"
+              :can-redo="editor.canRedo(selectedRoom?.id ?? null)"
               @add-window="addWindow"
+              @undo="undo"
+              @redo="redo"
             />
             <div class="min-h-0 flex-1">
               <MeasureRoomCanvas
@@ -590,5 +774,21 @@ onBeforeUnmount(() => {
         </div>
       </template>
     </QueryState>
+
+    <MeasureLeaveDialog
+      :open="leaveRequest !== null"
+      :room-name="leaveRequest?.roomName ?? ''"
+      :saving="leaveSaving"
+      :error="leaveError"
+      @save="leaveSave"
+      @discard="leaveDiscard"
+      @cancel="closeLeave(false)"
+    />
+    <MeasureConflictDialog
+      :open="editor.conflict.value !== null"
+      :room-name="editor.conflict.value?.roomName ?? ''"
+      :busy="conflictBusy"
+      @choose="chooseConflict"
+    />
   </div>
 </template>

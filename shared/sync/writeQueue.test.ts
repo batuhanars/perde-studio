@@ -204,6 +204,19 @@ describe('createWriteQueue', () => {
       expect(queue.draft).toBe(order);
     });
 
+    it('reset yazmadan lastSaved ve taslağı değiştirir', () => {
+      const { order, windowId } = orderWithWindow();
+      const write = jest.fn(async () => undefined);
+      const queue = manual(order, write);
+      queue.edit(setHeight(order, windowId, 100));
+      const fresh = setHeight(order, windowId, 55);
+      queue.reset(fresh);
+      expect(write).not.toHaveBeenCalled();
+      expect(queue.lastSaved).toBe(fresh);
+      expect(queue.draft).toBe(fresh);
+      expect(queue.state().dirty).toBe(false);
+    });
+
     it('flush el modunda tüm taslağı yazar', async () => {
       const { order, windowId } = orderWithWindow();
       const write = jest.fn(async () => undefined);
