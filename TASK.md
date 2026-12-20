@@ -2717,4 +2717,4 @@ Contract: `contracts/WEB_D9C_DUGME_DUZENI_CONTRACT.md`
 Contract: `contracts/WEB_D7F_OLCU_EKRANI_ACIK_TEMA_CONTRACT.md`
 
 - [x] D7f panel: dark varyantı açık adaya girmez, tüm ölçü ekranı + açtığı katmanlar açık, kısayol düğmesi ikonu, commit
-- [ ] PM: canlı doğrulama (karanlık tema), push
+- [x] PM: canlı doğrulama (karanlık tema), push

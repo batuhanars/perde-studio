@@ -1,6 +1,6 @@
 # Web D7f — ölçü ekranı her temada açık
 
-**Durum:** DEVREDİLDİ (2026-12-20, sahibi: "sol sidebar sağ sidebar ve header alanı dark mod'tan etkilenmesin, varsayılan beyaz kalsın; kısayol ipucu düğmesinin ikonu dark mod'ta görünmüyor").
+**Durum:** BİTTİ (2026-12-20; `f74ae98` + `5e780a6` kısayol listesinden olmayan Kaydet satırı çıktı). PM doğrulaması canlı panelde karanlık temada: üst çubuk, oda listesi, tuval başlığı, sağ panel, kısayol düğmesi + ipucu kutusu, Ürün Ekle açık; müşteri sayfası koyu kaldı; geçici "D7f Test" müşterisi + #7 silindi, tutuş kalmadı. Ek (contract dışı, kabul): `.canvas-light { color: var(--foreground) }`, `ConfirmOptions.contentClass`. Elle görülmeyen: seçenekler/rustik sheet, ürün/pencere ⋮ menüleri, diğer onaylar (kodda sınıf eklendi). İstek (sahibi: "sol sidebar sağ sidebar ve header alanı dark mod'tan etkilenmesin, varsayılan beyaz kalsın; kısayol ipucu düğmesinin ikonu dark mod'ta görünmüyor").
 **Önce:** `archive/` altındaki D7 contract'ı (D7d: tuval `.canvas-light` ile her temada kâğıt).
 
 ## 1. Sorun
