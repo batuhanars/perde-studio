@@ -49,8 +49,7 @@ Panelde müşteri ve sipariş için tabletteki üç kayıt işlemi: **Arşivle**
 Panelin `useConfirm` penceresi, §1'deki başlık ve gövde metinleri, düğmeler "Vazgeç" ve "Arşivle" / "Sil". Silmede düğme tehlike renginde. Arşivden Çıkar onaysız (tablet gibi).
 
 ### 2c. Kim yapabilir
-- Salt okunur hesapta (abonelik `read_only` ya da hesap aktif değil) hiçbir düğme görünmez (D8 `useCatalogAccess` mantığı; yetki kuralı katalogdan farklıysa ayrı bir composable).
-- Çalışan (yönetici olmayan üye) tablette arşivleyip silebiliyorsa panelde de yapabilir. Dev tabletin kuralını kodda bakar, raporda yazar. Sunucu müşteri/sipariş için `is_owner` istemiyorsa çalışana açık kalır.
+**Sahibi kararı 2026-12-20:** web paneli yöneticinin alanıdır; çalışan ileride yalnız tableti kullanır (panel erişimi ve yetki modülü sonraya). Bu yüzden üç işlem panelde **yalnız yöneticide** görünür, salt okunur hesapta da gizli: D8 `useCatalogAccess` ile aynı kural (owner + aktif + `read_only` değil), tercihen genel adlı tek composable, katalog da ona bağlanır.
 
 ### 2d. Tablette açık sipariş (yeni kural)
 - Başka bir cihazın düzenleme tutuşu olan sipariş için Arşivle ve Sil yapılmaz. Mesaj: "Bu sipariş şu an {kim · cihaz} tarafından düzenleniyor." Mevcut tutuş bilgisi (`useOrderEditHold` / şirket verisi) kullanılır; dev nereden okunacağını bulur.
