@@ -822,7 +822,11 @@
         "remove": "Kaldır",
         "removeTitle": "{name} kaldırılsın mı?",
         "removeBody": "Ürünün ölçü, fiyat ve notları silinir.",
-        "heading": "Ürünler · {n}"
+        "heading": "Ürünler · {n}",
+        "menu": "menü",
+        "changeGlass": "Camı Değiştir",
+        "addNote": "Not Ekle",
+        "editNote": "Notu Düzenle"
       },
       "handles": {
         "roomListClose": "Oda listesini kapat",
@@ -858,6 +862,16 @@
         "serverChanged": "Bu oda taslaktan sonra başka bir cihazda değişti. Geri yüklerseniz o değişikliklerin üstüne yazılabilir.",
         "restore": "Geri Yükle",
         "discard": "Sil"
+      },
+      "quick": {
+        "which": "Hangi perde?",
+        "size": "Ölçü Gir",
+        "pricing": "Fiyat Gir",
+        "options": "Seçenekler",
+        "notEntered": "Girilmedi",
+        "notSelected": "Seçilmedi",
+        "back": "Geri",
+        "close": "Kapat"
       }
     }
   }

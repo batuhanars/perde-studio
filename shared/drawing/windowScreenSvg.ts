@@ -186,7 +186,7 @@ export function windowScreenSvg(win: Window, options: WindowScreenOptions): Wind
   );
   const chains = chainObstacles(placements, body);
 
-  const frame: LayerSvgFrame = { originX: HEIGHT_COLUMN_WIDTH, originY: TOTAL_ROW_HEIGHT, scale: 1, bodyBottom: body.bottom, body, fontFamily: FONT_TEXT };
+  const frame: LayerSvgFrame = { originX: HEIGHT_COLUMN_WIDTH, originY: TOTAL_ROW_HEIGHT, scale: 1, bodyBottom: body.bottom, body, fontFamily: FONT_TEXT, layerIds: true };
   const ox = HEIGHT_COLUMN_WIDTH;
   const oy = TOTAL_ROW_HEIGHT;
   const parts: string[] = [];

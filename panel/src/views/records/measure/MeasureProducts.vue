@@ -11,25 +11,28 @@ import {
 import {
   glassOrdinal,
   isMechanicalLayer,
+  isPaired,
+  PAIR_PART_LABELS,
   productLayerLabels,
   productSizeChips,
   showsSizeChips,
   sizeEntryLayer,
 } from '@shared/domain/product'
-import { formatMeasurement } from '@shared/domain/measurement'
 import { optionsFormRows } from '@shared/domain/optionsForm'
-import { optionsSummary } from '@shared/domain/productOptions'
+import { hasOptions as typeHasOptions, optionsSummary } from '@shared/domain/productOptions'
 import { glassPositionText, panelUnits } from '@shared/domain/productPanel'
-import { catalogNoun } from '@shared/domain/productTypes'
 import { setNoteInRooms } from '@shared/domain/layerEdits'
 import type { Measurement, ProductLayer, Room, Window } from '@shared/domain/types'
 import { countGlasses } from '@shared/drawing/mechanicalRows'
 import MeasureNote from './MeasureNote.vue'
-import MeasureNumberInput from './MeasureNumberInput.vue'
+import MeasurePricingBlock from './MeasurePricingBlock.vue'
+import MeasureSizeRow from './MeasureSizeRow.vue'
 import OptionsSheet from './OptionsSheet.vue'
 import PricingSheet from './PricingSheet.vue'
 import ProductAddSheet from './ProductAddSheet.vue'
 import RustikAttachments from './RustikAttachments.vue'
+import { EllipsisVertical, Minus } from 'lucide-vue-next'
+import { TYPE_BADGE } from '@/lib/typeBadge'
 
 /**
  * Sağ panelin "Ürünler" bölümü (Web D4a4): birimler (çiftli ürün tek birim) kart olarak; her kartta ölçü kutuları, Kumaş ve Fiyat,
@@ -55,6 +58,12 @@ const pricingFor = ref<string | null>(null)
 const optionsFor = ref<string | null>(null)
 const rustikFor = ref<string | null>(null)
 
+defineExpose({
+  /** Hızlı menüden (D7c) mevcut sayfaları açar. */
+  openPricing: (layerId: string) => (pricingFor.value = layerId),
+  openOptions: (layerId: string) => (optionsFor.value = layerId),
+})
+
 function run(updater: (rooms: Room[], windowId: string) => Room[]): void {
   if (props.readOnly) return
   emit('edit', (rooms) => updater(rooms, props.win.id))
@@ -66,9 +75,6 @@ function sizes(layer: ProductLayer) {
 function setSize(layer: ProductLayer, axis: 'width' | 'height', value: Measurement): void {
   const entry = sizeEntryLayer(props.win.productLayers, layer)
   run((rooms, w) => setProductSizeInRooms(rooms, w, entry.id, axis, value, props.catalog))
-}
-function chipValue(chip: { value: Measurement; fromWindow: boolean }): Measurement {
-  return chip.fromWindow ? null : chip.value
 }
 function setIncluded(layer: ProductLayer, on: boolean): void {
   run((rooms, w) => setLayerIncludedInRooms(rooms, w, layer.id, on))
@@ -90,7 +96,7 @@ async function remove(layer: ProductLayer, label: string): Promise<void> {
   if (ok) run((rooms, w) => removeProductLayerInRooms(rooms, w, layer.id))
 }
 function hasOptions(layer: ProductLayer): boolean {
-  return optionsFormRows(props.win, layer).length > 0
+  return typeHasOptions(layer.type) && optionsFormRows(props.win, layer).length > 0
 }
 function pricing(layer: ProductLayer) {
   return pricingRowModel(
@@ -100,12 +106,24 @@ function pricing(layer: ProductLayer) {
     props.catalog.productVariants,
   )
 }
-function pricingTitle(layer: ProductLayer): string {
-  return catalogNoun(layer.type).pricingButton
+type CardUnit = (typeof units.value)[number]
+/** Kart başlığı: tek üründe etiketi, çiftte bölme adı çıkarılmış ("Plise 1 · Üst" → "Plise 1"). */
+function cardTitle(unit: CardUnit): string {
+  const label = labels.value[unit[0].index]
+  return unit.length > 1 && isPaired(unit[0].layer)
+    ? label.replace(` · ${PAIR_PART_LABELS[unit[0].layer.pairPart]}`, '')
+    : label
 }
-function pricingButtonText(layer: ProductLayer): string {
-  return pricing(layer).fabricName ?? catalogNoun(layer.type).noneSelected
+function partName(layer: ProductLayer): string {
+  return isPaired(layer) ? PAIR_PART_LABELS[layer.pairPart] : ''
 }
+/** Not alanı yalnız not varken ya da ⋮ menüsünden istenince görünür (tablet `NoteMenuButton`). */
+const noteOpen = ref(new Set<string>())
+function openNote(layerId: string): void {
+  noteOpen.value = new Set([...noteOpen.value, layerId])
+}
+/** "Camı Değiştir" seçilen ürünün cam seçicisi açık. */
+const glassFor = ref<string | null>(null)
 function glassLabel(segmentId: string): string {
   return `Cam ${glassOrdinal(props.win.widthSegments, segmentId) ?? ''}`
 }
@@ -121,110 +139,164 @@ const rustikIds = computed(() => {
 </script>
 
 <template>
-  <section class="space-y-3" :aria-label="$t('records.measureEdit.products.title')">
+  <section class="space-y-1.5" :aria-label="$t('records.measureEdit.products.title')">
     <div class="flex items-center justify-between gap-2">
       <h3 class="text-text-label text-xs font-bold tracking-[0.1em] uppercase">
         {{ $t('records.measureEdit.products.heading', { n: units.length }) }}
       </h3>
-      <Button
-        type="button"
-        class="h-[46px] rounded-xl px-4 font-bold"
-        :disabled="readOnly"
-        @click="addOpen = true"
-      >
-        + {{ $t('records.measureEdit.products.add') }}
-      </Button>
     </div>
+    <button
+      v-if="!readOnly"
+      type="button"
+      class="bg-primary text-primary-foreground hover:bg-primary/90 focus-visible:ring-ring h-[46px] w-full rounded-[10px] text-base font-bold outline-none focus-visible:ring-3"
+      data-testid="add-product"
+      @click="addOpen = true"
+    >
+      + {{ $t('records.measureEdit.products.add') }}
+    </button>
 
     <p v-if="units.length === 0" class="text-muted-foreground text-sm">
       {{ $t('records.measureEdit.products.empty') }}
     </p>
 
+    <!-- Bitişik bölme çifti tek kart (Revize T3/3): başlık, seçenekler, silme tek; bölmeler ince ayırıcıyla. Renkler tema değişkeni (D7d). -->
     <div
-      v-for="(unit, unitIndex) in units"
-      :key="unitIndex"
-      class="space-y-2"
-      :class="unit.length > 1 ? 'rounded-xl border border-dashed p-1.5' : ''"
+      v-for="unit in units"
+      :key="unit[0].layer.id"
+      class="border-row-border bg-row-bg text-foreground space-y-1 rounded-[10px] border py-1.5 pr-1.5 pl-2.5"
+      data-testid="product-card"
     >
-      <Card v-for="item in unit" :key="item.layer.id" class="gap-2 p-3">
-        <div class="flex flex-wrap items-center justify-between gap-2">
-          <div class="flex flex-wrap items-center gap-2">
-            <Badge variant="secondary">{{ labels[item.index] }}</Badge>
-            <Badge v-if="!item.layer.included" variant="outline">
-              {{ $t('records.measureEdit.products.notIncluded') }}
-            </Badge>
-            <span
-              v-if="isMechanicalLayer(item.layer) && glassCount >= 2"
-              class="text-muted-foreground text-sm"
-            >
-              {{ glassPositionText(win, item.layer.segmentId) }}
-            </span>
-          </div>
-          <div class="flex items-center gap-1">
-            <Switch
-              :model-value="item.layer.included"
-              :disabled="readOnly"
-              :aria-label="`${labels[item.index]} ${$t('records.measureEdit.pricing.included')}`"
-              @update:model-value="(on) => setIncluded(item.layer, on === true)"
-            />
-            <Button
+      <div class="flex min-h-8 items-center gap-2">
+        <div class="flex min-w-0 flex-1 flex-wrap items-center gap-x-2 gap-y-1">
+          <span
+            class="rounded px-2 py-0.5 text-[13px] font-bold tracking-[0.1em]"
+            :class="TYPE_BADGE[unit[0].layer.type]"
+          >
+            {{ cardTitle(unit) }}
+          </span>
+          <span
+            v-if="unit.length === 1 && !unit[0].layer.included"
+            class="bg-surface-alt text-text-secondary rounded px-2 py-0.5 text-xs font-bold"
+          >
+            {{ $t('records.measureEdit.products.notIncluded') }}
+          </span>
+          <span
+            v-if="glassCount >= 2 && isMechanicalLayer(unit[0].layer)"
+            class="text-text-secondary text-sm font-semibold"
+          >
+            {{ glassPositionText(win, unit[0].layer.segmentId) }}
+          </span>
+        </div>
+        <Switch
+          v-if="unit.length === 1"
+          :model-value="unit[0].layer.included"
+          :disabled="readOnly"
+          :aria-label="`${labels[unit[0].index]} ${$t('records.measureEdit.pricing.included')}`"
+          @update:model-value="(on) => setIncluded(unit[0].layer, on === true)"
+        />
+        <DropdownMenu v-if="!readOnly && unit.length === 1">
+          <DropdownMenuTrigger as-child>
+            <button
               type="button"
-              size="sm"
-              variant="ghost"
-              :disabled="readOnly"
-              :aria-label="`${labels[item.index]} ${$t('records.measureEdit.products.remove')}`"
-              @click="remove(item.layer, labels[item.index])"
+              class="text-text-label hover:bg-accent focus-visible:ring-ring grid size-9 shrink-0 place-items-center rounded-lg outline-none focus-visible:ring-2"
+              :aria-label="`${labels[unit[0].index]} ${$t('records.measureEdit.products.menu')}`"
             >
-              {{ $t('records.measureEdit.products.remove') }}
-            </Button>
-          </div>
+              <EllipsisVertical class="size-[18px]" />
+            </button>
+          </DropdownMenuTrigger>
+          <DropdownMenuContent align="end">
+            <DropdownMenuItem @select="openNote(unit[0].layer.id)">
+              {{
+                unit[0].layer.note === null
+                  ? $t('records.measureEdit.products.addNote')
+                  : $t('records.measureEdit.products.editNote')
+              }}
+            </DropdownMenuItem>
+            <DropdownMenuItem
+              v-if="glassCount >= 2 && isMechanicalLayer(unit[0].layer)"
+              @select="glassFor = unit[0].layer.id"
+            >
+              {{ $t('records.measureEdit.products.changeGlass') }}
+            </DropdownMenuItem>
+          </DropdownMenuContent>
+        </DropdownMenu>
+        <button
+          v-if="!readOnly"
+          type="button"
+          class="text-text-label hover:bg-accent focus-visible:ring-ring grid size-9 shrink-0 place-items-center rounded-lg outline-none focus-visible:ring-2"
+          :aria-label="`${cardTitle(unit)} ${$t('records.measureEdit.products.remove')}`"
+          data-testid="remove-product"
+          @click="remove(unit[0].layer, cardTitle(unit))"
+        >
+          <Minus class="size-[18px]" />
+        </button>
+      </div>
+
+      <div
+        v-for="(item, partIndex) in unit"
+        :key="item.layer.id"
+        class="space-y-1"
+        :class="partIndex > 0 ? 'border-row-border border-t pt-1.5' : ''"
+      >
+        <div v-if="unit.length > 1" class="flex min-h-8 items-center gap-2">
+          <p class="text-text-secondary min-w-0 flex-1 text-sm font-bold">
+            {{ partName(item.layer) }}
+          </p>
+          <span
+            v-if="!item.layer.included"
+            class="bg-surface-alt text-text-secondary rounded px-2 py-0.5 text-xs font-bold"
+          >
+            {{ $t('records.measureEdit.products.notIncluded') }}
+          </span>
+          <Switch
+            :model-value="item.layer.included"
+            :disabled="readOnly"
+            :aria-label="`${labels[item.index]} ${$t('records.measureEdit.pricing.included')}`"
+            @update:model-value="(on) => setIncluded(item.layer, on === true)"
+          />
+          <DropdownMenu v-if="!readOnly">
+            <DropdownMenuTrigger as-child>
+              <button
+                type="button"
+                class="text-text-label hover:bg-accent focus-visible:ring-ring grid size-9 shrink-0 place-items-center rounded-lg outline-none focus-visible:ring-2"
+                :aria-label="`${labels[item.index]} ${$t('records.measureEdit.products.menu')}`"
+              >
+                <EllipsisVertical class="size-[18px]" />
+              </button>
+            </DropdownMenuTrigger>
+            <DropdownMenuContent align="end">
+              <DropdownMenuItem @select="openNote(item.layer.id)">
+                {{
+                  item.layer.note === null
+                    ? $t('records.measureEdit.products.addNote')
+                    : $t('records.measureEdit.products.editNote')
+                }}
+              </DropdownMenuItem>
+              <DropdownMenuItem
+                v-if="glassCount >= 2 && isMechanicalLayer(item.layer)"
+                @select="glassFor = item.layer.id"
+              >
+                {{ $t('records.measureEdit.products.changeGlass') }}
+              </DropdownMenuItem>
+            </DropdownMenuContent>
+          </DropdownMenu>
         </div>
 
-        <div v-if="showsSizeChips(item.layer)" class="grid grid-cols-2 gap-2">
-          <div class="space-y-1">
-            <p class="text-muted-foreground text-xs font-bold uppercase">
-              {{
-                item.layer.type === 'rustik'
-                  ? $t('records.measureEdit.products.length')
-                  : $t('records.measureEdit.width')
-              }}
-            </p>
-            <MeasureNumberInput
-              :model-value="chipValue(sizes(item.layer).width)"
-              :label="`${labels[item.index]} ${item.layer.type === 'rustik' ? $t('records.measureEdit.products.length') : $t('records.measureEdit.width')}`"
-              :disabled="readOnly"
-              suffix="cm"
-              @commit="(value) => setSize(item.layer, 'width', value)"
-            />
-            <p v-if="sizes(item.layer).width.fromWindow" class="text-muted-foreground text-xs">
-              {{ $t('records.measureEdit.products.fromWindow') }}:
-              {{ formatMeasurement(sizes(item.layer).width.value) }}
-            </p>
-          </div>
-          <div v-if="sizes(item.layer).height !== null" class="space-y-1">
-            <p class="text-muted-foreground text-xs font-bold uppercase">
-              {{ $t('records.measureEdit.products.height') }}
-            </p>
-            <MeasureNumberInput
-              :model-value="chipValue(sizes(item.layer).height!)"
-              :label="`${labels[item.index]} ${$t('records.measureEdit.products.height')}`"
-              :disabled="readOnly"
-              suffix="cm"
-              @commit="(value) => setSize(item.layer, 'height', value)"
-            />
-            <p v-if="sizes(item.layer).height!.fromWindow" class="text-muted-foreground text-xs">
-              {{ $t('records.measureEdit.products.fromWindow') }}:
-              {{ formatMeasurement(sizes(item.layer).height!.value) }}
-            </p>
-          </div>
-        </div>
+        <!-- Çiftte ölçü tektir (Revize AM): ölçü kutuları yalnız ilk bölmede. -->
+        <MeasureSizeRow
+          v-if="showsSizeChips(item.layer)"
+          :layer="item.layer"
+          :label="labels[item.index]"
+          :sizes="sizes(item.layer)"
+          :disabled="readOnly"
+          @size="(axis, value) => setSize(item.layer, axis, value)"
+        />
 
         <select
-          v-if="isMechanicalLayer(item.layer) && glassCount >= 2"
+          v-if="glassFor === item.layer.id && isMechanicalLayer(item.layer) && glassCount >= 2"
           :value="item.layer.segmentId ?? ''"
-          :disabled="readOnly"
           :aria-label="`${labels[item.index]} ${$t('records.measureEdit.products.glass')}`"
-          class="border-input bg-background h-9 rounded-md border px-2 text-sm"
+          class="border-input bg-background text-foreground h-9 w-full rounded-md border px-2 text-sm"
           @change="setGlass(item.layer, ($event.target as HTMLSelectElement).value)"
         >
           <option v-for="segment in glassSegments" :key="segment.id" :value="segment.id">
@@ -232,50 +304,45 @@ const rustikIds = computed(() => {
           </option>
         </select>
 
-        <Button
+        <button
+          v-if="item.layer.type === 'rustik' && !readOnly"
           type="button"
-          variant="outline"
-          class="h-auto justify-between py-2 text-left whitespace-normal"
-          @click="pricingFor = item.layer.id"
+          class="border-row-border bg-surface-alt text-text-secondary focus-visible:ring-ring flex min-h-10 w-full items-center justify-center rounded-[10px] border text-sm font-bold outline-none focus-visible:ring-3"
+          @click="rustikFor = item.layer.id"
         >
-          <span>
-            <span class="text-muted-foreground block text-xs">{{ pricingTitle(item.layer) }}</span>
-            <span class="font-semibold">{{ pricingButtonText(item.layer) }}</span>
-          </span>
-          <span class="text-muted-foreground text-xs">{{ pricing(item.layer).amountLine }}</span>
-        </Button>
-
-        <div class="flex flex-wrap gap-2">
-          <Button
-            v-if="hasOptions(item.layer)"
-            type="button"
-            size="sm"
-            variant="outline"
-            @click="optionsFor = item.layer.id"
-          >
-            {{ $t('records.measureEdit.options.button') }}
-          </Button>
-          <Button
-            v-if="item.layer.type === 'rustik'"
-            type="button"
-            size="sm"
-            variant="outline"
-            @click="rustikFor = item.layer.id"
-          >
-            {{ $t('records.measureEdit.rustik.button') }}
-          </Button>
-        </div>
-        <p v-if="optionsSummary(item.layer)" class="text-muted-foreground text-xs">
-          {{ optionsSummary(item.layer) }}
-        </p>
+          {{ $t('records.measureEdit.rustik.button') }}
+        </button>
 
         <MeasureNote
+          v-if="item.layer.note !== null || noteOpen.has(item.layer.id)"
           :model-value="item.layer.note"
           :label="`${labels[item.index]} ${$t('records.measureEdit.note')}`"
           :disabled="readOnly"
           @commit="(text) => setNote(item.layer, text)"
         />
-      </Card>
+
+        <MeasurePricingBlock
+          :layer="item.layer"
+          :label="labels[item.index]"
+          :pricing="pricing(item.layer)"
+          :read-only="readOnly"
+          @open="pricingFor = item.layer.id"
+        />
+      </div>
+
+      <!-- Seçenekler (L5): düğme + altında özet; salt okunurda düğme yok, özet görünür. -->
+      <button
+        v-if="hasOptions(unit[0].layer) && !readOnly"
+        type="button"
+        class="border-row-border bg-surface-alt text-text-secondary focus-visible:ring-ring flex min-h-10 w-full items-center justify-center rounded-[10px] border text-sm font-bold outline-none focus-visible:ring-3"
+        data-testid="product-options"
+        @click="optionsFor = unit[0].layer.id"
+      >
+        {{ $t('records.measureEdit.options.button') }}
+      </button>
+      <p v-if="optionsSummary(unit[0].layer)" class="text-text-secondary text-[13px]">
+        {{ optionsSummary(unit[0].layer) }}
+      </p>
     </div>
 
     <ProductAddSheet

@@ -4,7 +4,7 @@ import { missingSummaryText, roomMissing } from '@shared/domain/missing'
 import { formatOrderNumber, measurementSubtitle } from '@shared/domain/order'
 import { setNoteInRooms, type LayerEditCatalog } from '@shared/domain/layerEdits'
 import type { QuantityCatalog } from '@shared/domain/quantity'
-import { withUpdatedRooms } from '@shared/domain/roomTree'
+import { moveWindowInRooms, withUpdatedRooms } from '@shared/domain/roomTree'
 import {
   addRoomToRooms,
   addSegmentInRooms,
@@ -38,6 +38,7 @@ import MeasureRoomCanvas from './measure/MeasureRoomCanvas.vue'
 import MeasureRoomList from './measure/MeasureRoomList.vue'
 import MeasureNote from './measure/MeasureNote.vue'
 import MeasureProducts from './measure/MeasureProducts.vue'
+import MeasureProductQuickMenu from './measure/MeasureProductQuickMenu.vue'
 import MeasureTopBar from './measure/MeasureTopBar.vue'
 import MeasureWindowForm from './measure/MeasureWindowForm.vue'
 
@@ -155,6 +156,30 @@ const layerCatalog = computed<LayerEditCatalog | null>(() =>
 function editRooms(updater: (rooms: Room[]) => Room[]): void {
   editor.edit((o) => withUpdatedRooms(o, updater))
 }
+/** Tuvalde ürüne tıklayınca açılan hızlı menü (D7c). */
+const quickMenu = ref<{ windowId: string; layerIds: string[]; x: number; y: number } | null>(null)
+const productsRef = ref<InstanceType<typeof MeasureProducts> | null>(null)
+const quickWindow = computed(
+  () => selectedRoom.value?.windows.find((w) => w.id === quickMenu.value?.windowId) ?? null,
+)
+function openQuickMenu(click: {
+  windowId: string
+  layerIds: string[]
+  x: number
+  y: number
+}): void {
+  quickMenu.value = click
+}
+function quickOpen(kind: 'pricing' | 'options', layerId: string): void {
+  quickMenu.value = null
+  if (kind === 'pricing') productsRef.value?.openPricing(layerId)
+  else productsRef.value?.openOptions(layerId)
+}
+/** Pencere sürüklemesi bırakılınca tek düzenleme = tek geri al adımı. */
+function moveWindow(windowId: string, position: { x: number; y: number }): void {
+  editRooms((rooms) => moveWindowInRooms(rooms, windowId, position))
+}
+watch(selectedWindow, () => (quickMenu.value = null))
 function setWindowNote(text: string): void {
   const win = selectedWindow.value
   if (!win) return
@@ -633,7 +658,7 @@ onBeforeUnmount(() => {
         <!-- Oda yoksa tuval ortasında "Oda Ekle" (tablet `EmptyCanvasState`); panel ve tutamaklar yok. -->
         <div
           v-if="rooms.length === 0"
-          class="bg-paper flex min-h-0 flex-1 flex-col items-center justify-center gap-3"
+          class="canvas-light bg-paper flex min-h-0 flex-1 flex-col items-center justify-center gap-3"
           data-testid="no-rooms"
         >
           <p class="text-muted-foreground text-[15px] font-medium">
@@ -691,6 +716,8 @@ onBeforeUnmount(() => {
                 :read-only="editor.readOnly.value"
                 @add-window="addWindow"
                 @select-window="selectWindow"
+                @product-click="openQuickMenu"
+                @move-window="moveWindow"
                 @select-target="selectTarget"
                 @commit-width="setWidthIn"
                 @commit-height="setHeightIn"
@@ -747,6 +774,7 @@ onBeforeUnmount(() => {
               </div>
               <MeasureProducts
                 v-if="layerCatalog"
+                ref="productsRef"
                 :win="selectedWindow"
                 :rooms="rooms"
                 :catalog="layerCatalog"
@@ -775,6 +803,19 @@ onBeforeUnmount(() => {
       </template>
     </QueryState>
 
+    <MeasureProductQuickMenu
+      v-if="quickMenu && quickWindow && layerCatalog"
+      :key="`${quickMenu.windowId}-${quickMenu.x}-${quickMenu.y}`"
+      :win="quickWindow"
+      :layer-ids="quickMenu.layerIds"
+      :x="quickMenu.x"
+      :y="quickMenu.y"
+      :catalog="layerCatalog"
+      @close="quickMenu = null"
+      @edit="editRooms"
+      @open-pricing="(id) => quickOpen('pricing', id)"
+      @open-options="(id) => quickOpen('options', id)"
+    />
     <MeasureLeaveDialog
       :open="leaveRequest !== null"
       :room-name="leaveRequest?.roomName ?? ''"

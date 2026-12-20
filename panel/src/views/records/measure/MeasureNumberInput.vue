@@ -15,6 +15,8 @@ const props = defineProps<{
   suffix?: string
   /** `money`: TL tutarı (binlik noktalı Türkçe biçim, `parseMoney`); varsayılan ölçü/miktar. */
   mode?: 'measure' | 'money'
+  /** `neutral`: boş değer kehribar `?` değil nötr (isteğe bağlı ölçü, tablet `sizeChipTone`). */
+  tone?: 'amber' | 'neutral'
 }>()
 const emit = defineEmits<{ commit: [value: number | null] }>()
 
@@ -79,7 +81,9 @@ defineExpose({ focus: () => input.value?.focus() })
       :class="[
         invalid ? 'border-destructive text-destructive' : '',
         suffix ? 'pr-9' : '',
-        !invalid && modelValue === null ? 'bg-amber-50 dark:bg-amber-950/30' : '',
+        !invalid && modelValue === null && tone !== 'neutral'
+          ? 'bg-amber-50 dark:bg-amber-950/30'
+          : '',
       ]"
       @focus="focused = true"
       @blur="onBlur"

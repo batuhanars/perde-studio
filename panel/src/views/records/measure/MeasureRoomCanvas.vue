@@ -7,7 +7,7 @@ import {
   sameMeasureTarget,
   type MeasureTarget,
 } from '@shared/domain/measureTabOrder'
-import type { Measurement, Room } from '@shared/domain/types'
+import type { CanvasPosition, Measurement, Room } from '@shared/domain/types'
 import { windowScreenSvg, type ScreenMeasureTarget } from '@shared/drawing/windowScreenSvg'
 import { SELECTION_INSET_RATIO } from '@shared/drawing/windowBox'
 import {
@@ -40,6 +40,10 @@ const emit = defineEmits<{
   selectTarget: [target: MeasureTarget]
   commitWidth: [windowId: string, segmentId: string, value: number | null]
   commitHeight: [windowId: string, side: 'left' | 'right', value: number | null]
+  /** Pencere gövdesinde ürün katmanına tıklandı: tıklanan noktadaki katmanlar (üstten alta) ve ekran konumu (D7c). */
+  productClick: [click: { windowId: string; layerIds: string[]; x: number; y: number }]
+  /** Seçili pencere sürüklenip bırakıldı: yeni `canvasPosition` (tek adım, D7c). */
+  moveWindow: [windowId: string, position: CanvasPosition]
 }>()
 
 interface Hotspot {
@@ -192,7 +196,98 @@ function onWindowClick(event: MouseEvent, windowId: string): void {
     return
   }
   emit('selectWindow', windowId)
+  const layerIds = layersAtPoint(event.clientX, event.clientY, windowId)
+  if (layerIds.length > 0 && !props.readOnly)
+    emit('productClick', { windowId, layerIds, x: event.clientX, y: event.clientY })
 }
+
+/** Noktadaki ürün katmanları, üstten alta, yinelemesiz (tablet `layersAtPoint`); yalnız bu pencerenin gövdesinden. */
+function layersAtPoint(x: number, y: number, windowId: string): string[] {
+  const ids: string[] = []
+  for (const el of document.elementsFromPoint(x, y)) {
+    if (el.closest('[data-window-id]')?.getAttribute('data-window-id') !== windowId) continue
+    const id = el.closest('[data-layer-id]')?.getAttribute('data-layer-id')
+    if (id && !ids.includes(id)) ids.push(id)
+  }
+  return ids
+}
+
+// --- Pencere sürükleme (tablet `useWindowDrag`, G10f): yalnız SEÇİLİ pencere, yalnız düzenlenebilirken ---
+/** Tabletin kaydırma/sürükleme eşiği (`PAN_THRESHOLD`, dp ≈ px): altı tıklamadır, üstü sürüklemedir. */
+const DRAG_THRESHOLD_PX = 8
+interface WindowDrag {
+  windowId: string
+  startX: number
+  startY: number
+  origin: CanvasPosition
+  active: boolean
+}
+const drag = ref<{ windowId: string; dx: number; dy: number } | null>(null)
+let dragState: WindowDrag | null = null
+
+function endDrag(): void {
+  window.removeEventListener('pointermove', onDragMove)
+  window.removeEventListener('pointerup', onDragUp)
+  window.removeEventListener('keydown', onDragKey, true)
+  dragState = null
+  drag.value = null
+}
+
+function onWindowPointerDown(event: PointerEvent, windowId: string): void {
+  if (
+    props.readOnly ||
+    spaceDown.value ||
+    event.button !== 0 ||
+    windowId !== props.selectedWindowId
+  )
+    return
+  const win = props.room?.windows.find((w) => w.id === windowId)
+  if (!win) return
+  // Panzoom bu basışı görmez: kaydırma yerine pencere taşınır.
+  event.stopPropagation()
+  dragState = {
+    windowId,
+    startX: event.clientX,
+    startY: event.clientY,
+    origin: win.canvasPosition,
+    active: false,
+  }
+  window.addEventListener('pointermove', onDragMove)
+  window.addEventListener('pointerup', onDragUp)
+  window.addEventListener('keydown', onDragKey, true)
+}
+
+function onDragMove(event: PointerEvent): void {
+  const state = dragState
+  if (state === null) return
+  const dx = event.clientX - state.startX
+  const dy = event.clientY - state.startY
+  if (!state.active && Math.hypot(dx, dy) <= DRAG_THRESHOLD_PX) return
+  state.active = true
+  // Fare deltası ölçeğe bölünür: pencere imlecin altında kalır. Taslağa yazılmaz, yalnız görüntü kayar.
+  const scale = view.value.scale || 1
+  drag.value = { windowId: state.windowId, dx: dx / scale, dy: dy / scale }
+}
+
+function onDragUp(): void {
+  const state = dragState
+  const moved = drag.value
+  endDrag()
+  if (state === null || moved === null || !state.active) return
+  emit('moveWindow', state.windowId, {
+    x: state.origin.x + moved.dx / REFERENCE_WINDOW_BOX_DP,
+    y: state.origin.y + moved.dy / REFERENCE_WINDOW_BOX_DP,
+  })
+}
+
+/** Esc sürüklemeyi yazmadan iptal eder. */
+function onDragKey(event: KeyboardEvent): void {
+  if (event.key !== 'Escape') return
+  event.preventDefault()
+  event.stopPropagation()
+  endDrag()
+}
+onBeforeUnmount(endDrag)
 
 function onHotspotClick(event: MouseEvent, target: MeasureTarget): void {
   event.stopPropagation()
@@ -367,7 +462,7 @@ const { t } = useI18n()
     role="application"
     tabindex="0"
     :aria-label="$t('records.measureEdit.canvas.label')"
-    class="bg-paper relative size-full touch-none overflow-hidden outline-none select-none"
+    class="canvas-light bg-paper relative size-full touch-none overflow-hidden outline-none select-none"
     :class="spaceDown ? 'cursor-grab' : ''"
     data-testid="measure-canvas"
     @keydown="onViewportKeydown"
@@ -416,8 +511,18 @@ const { t } = useI18n()
           top: `${box.top}px`,
           width: `${box.width}px`,
           height: `${box.height}px`,
+          transform:
+            drag?.windowId === box.id ? `translate(${drag.dx}px, ${drag.dy}px)` : undefined,
         }"
+        :class="
+          box.id === selectedWindowId && !readOnly
+            ? drag?.windowId === box.id
+              ? 'z-20 cursor-grabbing'
+              : 'cursor-grab'
+            : ''
+        "
         :data-window-id="box.id"
+        @pointerdown="onWindowPointerDown($event, box.id)"
         @click="onWindowClick($event, box.id)"
       >
         <div
@@ -431,7 +536,7 @@ const { t } = useI18n()
       </div>
 
       <button
-        v-for="spot in hotspots"
+        v-for="spot in drag === null ? hotspots : []"
         :key="
           spot.target.windowId +
           (spot.target.kind === 'width' ? spot.target.segmentId : spot.target.side)
@@ -533,7 +638,7 @@ const { t } = useI18n()
       <Button
         variant="outline"
         size="icon-sm"
-        class="bg-card"
+        class="bg-card dark:bg-card dark:border-border dark:hover:bg-accent"
         :aria-label="$t('records.measureEdit.canvas.shortcuts.open')"
         :title="$t('records.measureEdit.canvas.shortcuts.open')"
         :aria-expanded="helpOpen"

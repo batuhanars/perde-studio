@@ -61,6 +61,11 @@ export interface LayerSvgFrame {
   /** Gövde dikdörtgeni (dp): katman detaylarının sınırı (Teslim Revize M1). */
   body: BodyRect;
   fontFamily: string;
+  /**
+   * Katmanlara `data-layer-id` yazılır (Web D7c: panel tuvalinde ürüne tıklama). Yalnız ekran çizimi açar; PDF çizimi
+   * (`document`) açmaz, çıktısı bayt bayt aynı kalır.
+   */
+  layerIds?: boolean;
 }
 
 const FONT_DP = 12;
@@ -70,9 +75,10 @@ function r(value: number): number {
 }
 
 /** Katman grubu: dahil olmayan, tüm şekle ek opaklık verir (C-e). */
-function layerGroup(placement: LayerPlacement, inner: string): string {
+function layerGroup(placement: LayerPlacement, frame: LayerSvgFrame, inner: string): string {
   const dim = placement.included ? '' : ` opacity="${EXCLUDED_OPACITY}"`;
-  return `<g data-layer="${placement.type}"${dim}>${inner}</g>`;
+  const id = frame.layerIds === true ? ` data-layer-id="${escapeHtml(placement.id)}"` : '';
+  return `<g data-layer="${placement.type}"${id}${dim}>${inner}</g>`;
 }
 
 type Axis = (value: number) => number;
@@ -107,7 +113,7 @@ export function layerShapeSvg(placement: LayerPlacement, frame: LayerSvgFrame): 
     const dots = rustikCenters(placement, radius)
       .map((center) => `<circle cx="${X(center.x)}" cy="${Y(center.y)}" r="${L(radius)}" fill="${DOC_COLORS.accent}"/>`)
       .join('');
-    return layerGroup(placement, `${rodSvg}${dots}`);
+    return layerGroup(placement, frame, `${rodSvg}${dots}`);
   }
 
   if (placement.type === 'duvar_kagidi') {
@@ -115,6 +121,7 @@ export function layerShapeSvg(placement: LayerPlacement, frame: LayerSvgFrame): 
     const box = `x="${X(placement.x)}" y="${Y(placement.y)}" width="${L(placement.width)}" height="${L(placement.height)}"`;
     return layerGroup(
       placement,
+      frame,
       `<rect ${box} fill="${DOC_COLORS.wallFill}"/>${details}<rect ${box} fill="none" stroke="${DOC_COLORS.panelEdge}" stroke-width="${L(edge)}"${dash}/>`
     );
   }
@@ -125,7 +132,7 @@ export function layerShapeSvg(placement: LayerPlacement, frame: LayerSvgFrame): 
     const border = placement.included
       ? ''
       : `<rect ${box} fill="none" stroke="${DOC_COLORS.panelEdge}" stroke-width="${L(edge)}"${dash}/>`;
-    return layerGroup(placement, `<rect ${box} fill="${layerFillOverride(placement) ?? DOC_COLORS.guneslikFill}"/>${border}`);
+    return layerGroup(placement, frame, `<rect ${box} fill="${layerFillOverride(placement) ?? DOC_COLORS.guneslikFill}"/>${border}`);
   }
 
   if (placement.type === 'tul') {
@@ -147,7 +154,7 @@ export function layerShapeSvg(placement: LayerPlacement, frame: LayerSvgFrame): 
             `<path d="${outlineSvgPath(part.outline, X, Y)}" fill="none" stroke="${DOC_COLORS.tulGatherEdge}" stroke-width="${L(edge)}"${dash}/>`
         )
         .join('');
-      return layerGroup(placement, `${fills}${strokes}${details}`);
+      return layerGroup(placement, frame, `${fills}${strokes}${details}`);
     }
     const spacing = panelLineSpacing(placement.type);
     const lines = spacing === null ? [] : verticalPatternLines(placement, spacing);
@@ -162,7 +169,7 @@ export function layerShapeSvg(placement: LayerPlacement, frame: LayerSvgFrame): 
       ? ''
       : `<rect ${box} fill="none" stroke="${DOC_COLORS.panelEdge}" stroke-width="${L(edge)}"${dash}/>`;
     const wing = divider === null ? '' : line({ x: divider.x, y: divider.y1 }, { x: divider.x, y: divider.y2 }, DOC_COLORS.panelEdge, edge);
-    return layerGroup(placement, `<g opacity="${CURTAIN_OPACITY}"><rect ${box} fill="${layerFillOverride(placement) ?? DOC_COLORS.plainFill}"/>${pattern}${wing}${border}</g>${details}`);
+    return layerGroup(placement, frame, `<g opacity="${CURTAIN_OPACITY}"><rect ${box} fill="${layerFillOverride(placement) ?? DOC_COLORS.plainFill}"/>${pattern}${wing}${border}</g>${details}`);
   }
 
   if (placement.type === 'fon') {
@@ -173,6 +180,7 @@ export function layerShapeSvg(placement: LayerPlacement, frame: LayerSvgFrame): 
     const clip = `<clipPath id="${fonClipId}"><rect x="${X(frame.body.left)}" y="${Y(frame.body.top)}" width="${L(frame.body.right - frame.body.left)}" height="${L(frame.body.bottom - frame.body.top)}"/></clipPath>`;
     return layerGroup(
       placement,
+      frame,
       clip +
         `<g clip-path="url(#${fonClipId})">` +
         `<g opacity="${FON_OPACITY}">` +
@@ -209,7 +217,7 @@ export function layerShapeSvg(placement: LayerPlacement, frame: LayerSvgFrame): 
   }
   inner += details;
   inner += `<rect ${box} fill="none" stroke="${DOC_COLORS[base.border]}" stroke-width="${L(BOX_STROKE_DP)}"${dash}/>`;
-  return layerGroup(placement, inner);
+  return layerGroup(placement, frame, inner);
 }
 
 /** Zincir (C4-e): kutudan ayrı geçişte, bütün kutulardan sonra; dahil olmayanınki soluk. */
