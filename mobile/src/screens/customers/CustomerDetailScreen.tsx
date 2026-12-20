@@ -3,7 +3,8 @@ import { useCallback, useRef, useState } from 'react';
 import { Alert, ScrollView, View } from 'react-native';
 
 import { AppText } from '../../components/ui/AppText';
-import { activeOrders, formatOrderNumber } from '@shared/domain/order';
+import { activeOrders } from '@shared/domain/order';
+import { archiveCustomerMessage, archiveOrderMessage } from '@shared/domain/recordActions';
 import { archiveCustomer } from '../../store/archiveCustomer';
 import { useCustomerStore } from '../../store/customerStore';
 import { useMeasurementStore } from '../../store/measurementStore';
@@ -98,8 +99,7 @@ export function CustomerDetailScreen({ customerId }: CustomerDetailScreenProps) 
     if (customer === null) return;
     // İki adımlı onay (Kalıcılık contract §6c); "Geri alınamaz" YAZILMAZ —
     // arşivleme geri alınabilir (§13/4).
-    const subject = orders.length > 0 ? `${customer.name} ve ${orders.length} siparişi` : customer.name;
-    Alert.alert('Müşteri arşivlensin mi?', `${subject} arşivlenir. Listeden kalkar, kaydı durur.`, [
+    Alert.alert('Müşteri arşivlensin mi?', archiveCustomerMessage(customer.name, orders.length), [
       { text: 'Vazgeç', style: 'cancel' },
       {
         text: 'Arşivle',
@@ -114,7 +114,7 @@ export function CustomerDetailScreen({ customerId }: CustomerDetailScreenProps) 
   function handleArchiveOrder(orderId: string) {
     const order = orders.find((candidate) => candidate.id === orderId);
     if (order === undefined) return;
-    Alert.alert('Sipariş arşivlensin mi?', `Sipariş ${formatOrderNumber(order.number)} arşivlenir. Listeden kalkar, kaydı durur.`, [
+    Alert.alert('Sipariş arşivlensin mi?', archiveOrderMessage(order.number), [
       { text: 'Vazgeç', style: 'cancel' },
       { text: 'Arşivle', onPress: () => archiveOrders([order.id], new Date().toISOString()) },
     ]);

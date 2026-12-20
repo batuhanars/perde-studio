@@ -2701,6 +2701,6 @@ Contract: `contracts/archive/WEB_D8_KATALOG_CONTRACT.md`
 
 Contract: `contracts/WEB_D9_KAYIT_ISLEMLERI_CONTRACT.md`
 
-- [ ] D9a shared: arşiv/arşivden çıkar planları + sipariş/müşteri silme satırları + testler, tablet store'ları onları kullanır, commit
+- [x] D9a shared: arşiv/arşivden çıkar planları + sipariş/müşteri silme satırları + testler, tablet store'ları onları kullanır, commit
 - [ ] D9b panel: müşteri detayı + Arşiv sayfasında Arşivle / Arşivden Çıkar / Sil, onaylar, tutuş denetimi, iki adımlı müşteri yazımı, mock reddi, commit
 - [ ] PM: §7 doğrulaması (canlı DB, tablet iki yön + regresyon), push
