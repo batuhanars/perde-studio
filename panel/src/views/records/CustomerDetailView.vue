@@ -173,7 +173,7 @@ onBeforeUnmount(() => {
                   </Button>
                   <Button
                     variant="outline"
-                    class="border-destructive text-destructive hover:text-destructive"
+                    class="border-destructive text-destructive hover:text-destructive dark:border-destructive"
                     :disabled="actions.busy.value"
                     @click="deleteCustomer"
                   >
