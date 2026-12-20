@@ -1,6 +1,6 @@
 # Web D9c — müşteri detayında işlem düğmeleri + Müşteriler listesinde kart menüsü
 
-**Durum:** DEVREDİLDİ (2026-12-20, sahibi: "Onayladım").
+**Durum:** BİTTİ (2026-12-20). `79a29cb` + karanlık tema düzeltmesi `cc69dde`. PM doğrulaması (canlı panel, sahibinin firması): detayda [Ara][Konum] · [Düzenle][Arşivle][Sil], Sil iki temada kırmızı çerçeveli (karanlıkta ilk sürümde görünmüyordu, `dark:border-destructive` ile düzeldi); 1024 px (sayfa yakınlaştırmasıyla) taşma yok. Geçici "D9c Test" müşterisi: listeden ⋮ Arşivle → DB `archived_at` dolu, Arşiv kartından Arşivden Çıkar → listeye döndü, listeden ⋮ Sil → `deleted`, kişisel alanlar boş. Panel build + lint temiz; shared değişmedi.
 **Önce:** `archive/WEB_D9_KAYIT_ISLEMLERI_CONTRACT.md` (kurallar, metinler, tutuş denetimi, iki adımlı müşteri yazımı orada; bu tur yalnız yerleşim).
 
 ## 1. Neden
