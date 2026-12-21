@@ -3,7 +3,6 @@ import { create } from 'zustand';
 import {
   defaultShopSettings,
   findPliseKindVariant,
-  isLogoDataUri,
   validatePleatType,
   validateProductVariant,
   type Fabric,
@@ -15,8 +14,8 @@ import type { ContractClause } from '@shared/domain/contractClause';
 import { OPTION_LABELS, type PliseKind } from '@shared/domain/productOptions';
 import type { FabricUnit, ProductType } from '@shared/domain/types';
 import { archiveFabricAt, createFabric, editFabric, type FabricInput } from '@shared/domain/catalogWrite';
+import { applyShopInfo } from '@shared/domain/shopInfo';
 import { newId } from '@shared/lib/id';
-import { normalizeOptionalText } from '@shared/lib/text';
 import { guardWrites } from './writeGate';
 
 export type { FabricInput };
@@ -331,25 +330,10 @@ export const useCatalogStore = create<CatalogStore>((set, get) =>
     return true;
   },
 
-  setShopInfo: ({ name, address, phone, logo, taxOffice, taxNumber }) => {
-    const shopName = normalizeOptionalText(name);
-    const shopAddress = normalizeOptionalText(address);
-    const shopPhone = normalizeOptionalText(phone);
-    const current = get().settings;
-    const shopTaxOffice = taxOffice === undefined ? current.shopTaxOffice : normalizeOptionalText(taxOffice);
-    const shopTaxNumber = taxNumber === undefined ? current.shopTaxNumber : normalizeOptionalText(taxNumber);
-    const shopLogo = logo === undefined ? current.shopLogo : isLogoDataUri(logo ?? null) ? logo : null;
-    if (
-      current.shopName === shopName &&
-      current.shopAddress === shopAddress &&
-      current.shopPhone === shopPhone &&
-      current.shopLogo === shopLogo &&
-      current.shopTaxOffice === shopTaxOffice &&
-      current.shopTaxNumber === shopTaxNumber
-    ) {
-      return;
-    }
-    set({ settings: { ...current, shopName, shopAddress, shopPhone, shopLogo, shopTaxOffice, shopTaxNumber } });
+  setShopInfo: (info) => {
+    const next = applyShopInfo(get().settings, info);
+    if (next === null) return;
+    set({ settings: next });
   },
 
   hydrateCatalog: ({ fabrics, pleatTypes, productVariants, contractClauses, settings }) =>

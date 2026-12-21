@@ -169,6 +169,14 @@ export function isLogoDataUri(value: string | null): value is string {
   return value !== null && value.startsWith(LOGO_DATA_URI_PREFIX) && value.length > LOGO_DATA_URI_PREFIX.length;
 }
 
+/** Bulut `company_settings.logo` sütununun karakter sınırı (Web D10a §3). Tablet denetlemez; panel kaydetmeden önce denetler. */
+export const LOGO_MAX_DATA_URI_LENGTH = 262144;
+
+/** Logo yok (`null`) ya da data URI bulut sınırı içinde mi. */
+export function isLogoWithinLimit(dataUri: string | null): boolean {
+  return dataUri === null || dataUri.length <= LOGO_MAX_DATA_URI_LENGTH;
+}
+
 /** Tek satırlık `shop_settings` tablosunun sabit kimliği. */
 export const SHOP_SETTINGS_ID = 'shop';
 

@@ -2,8 +2,8 @@ import { AlphaType, ColorType, Skia } from '@shopify/react-native-skia';
 import { ImageManipulator, SaveFormat } from 'expo-image-manipulator';
 import { launchImageLibraryAsync } from 'expo-image-picker';
 
-import { logoTrimBounds, type LogoTrimBounds } from '../lib/logoTrim';
-import { logoResizeTarget } from '../lib/logoSize';
+import { logoTrimBounds, type LogoTrimBounds } from '@shared/lib/logoTrim';
+import { logoResizeTarget } from '@shared/lib/logoSize';
 
 /**
  * Logo seçiminin platform katmanı (Logo contract §1, §3): `expo-image-picker`
