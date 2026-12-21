@@ -1,6 +1,6 @@
 # Web Canlı İzleme B1: "değişti" sinyali + panelde kendiliğinden yenileme
 
-**Durum:** TASLAK (2026-12-21). Devret bekleniyor.
+**Durum:** DEVREDİLDİ (2026-12-21).
 **Karar kaynağı:** vault `perde-app-faz2-tasarim.md` §9.10 "Canlı izleme — KARAR" ve "Canlı izleme yöntemi + bildirim alıcısı — KARAR" (2026-12-21, sahibi onayı).
 
 ## 1. Amaç ve kapsam
