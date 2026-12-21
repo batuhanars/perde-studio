@@ -39,6 +39,7 @@ import {
   type EditHoldHolder,
 } from '@shared/domain/editHold'
 import type { PulledPayload } from '@shared/sync/mapping'
+import { parseLiveSignal, type LiveSignal } from '@shared/sync/liveSignal'
 import { withPushEnvelope, type PushPayload } from '@shared/sync/pushPayload'
 import { CLOUD_SCHEMA_VERSION } from '@shared/sync/schemaVersion'
 import {
@@ -504,6 +505,44 @@ const realEditHold = {
   },
 }
 
+export interface LiveHandlers {
+  onSignal: (signal: LiveSignal) => void
+  /** Kanal durumu değişince (`SUBSCRIBED`, `CHANNEL_ERROR`, `TIMED_OUT`, `CLOSED`). */
+  onStatus: (status: string) => void
+}
+
+/**
+ * Canlı izleme (Web canlı B1): firmanın özel Realtime kanalı `company:<id>`. Yetkiyi sunucudaki `realtime.messages`
+ * okuma politikası verir; yük yalnız "değişti" sinyalidir, veri değil. Oturum belirteci kanala verilir ve yenilenince
+ * tekrar verilir. Döndürülen fonksiyon aboneliği bırakır.
+ */
+const realLive = {
+  subscribe(companyId: string, handlers: LiveHandlers): () => void {
+    const supabase = getSupabase()
+    let stopped = false
+    const channel = supabase.channel(`company:${companyId}`, { config: { private: true } })
+    channel.on('broadcast', { event: 'changed' }, (message) => {
+      const signal = parseLiveSignal(message.payload)
+      if (signal) handlers.onSignal(signal)
+    })
+    const { data: authListener } = supabase.auth.onAuthStateChange((event, session) => {
+      if (event === 'TOKEN_REFRESHED' && session)
+        void supabase.realtime.setAuth(session.access_token)
+    })
+    void supabase.realtime
+      .setAuth()
+      .catch(() => undefined)
+      .then(() => {
+        if (!stopped) channel.subscribe((status) => handlers.onStatus(status))
+      })
+    return () => {
+      stopped = true
+      authListener.subscription.unsubscribe()
+      void supabase.removeChannel(channel)
+    }
+  },
+}
+
 const realAdmin = {
   async deletions(status: 'pending' | 'all'): Promise<AdminDeletionRequest[]> {
     try {
@@ -715,6 +754,9 @@ export const api = {
   editHold: USE_MOCKS
     ? { status: mockEditHoldStatus, claim: mockEditHoldClaim, release: mockEditHoldRelease }
     : realEditHold,
+
+  /** Mock modunda hiçbir kanal kurulmaz (no-op). */
+  live: USE_MOCKS ? { subscribe: (): (() => void) => () => undefined } : realLive,
 
   deletion: USE_MOCKS
     ? {

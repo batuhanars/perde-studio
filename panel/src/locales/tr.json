@@ -715,7 +715,8 @@
         "confirmTitle": "Düzenlemeyi devral?",
         "confirmDescription": "{name} bu siparişi düzenliyor. Devralırsanız kaydedilmemiş değişiklikleri gönderilemez.",
         "confirmLabel": "Devral",
-        "cancelLabel": "Vazgeç"
+        "cancelLabel": "Vazgeç",
+        "lastChange": "son değişiklik {time}"
       },
       "tabs": {
         "label": "Sipariş bölümleri",

@@ -1,5 +1,7 @@
 import { useMutation, useQuery, useQueryClient } from '@tanstack/vue-query'
 import { elapsedText, holdLine, type EditHoldHolder } from '@shared/domain/editHold'
+import dayjs from 'dayjs'
+import { lastChangeAt } from '@/composables/useLiveSignals'
 import { api } from '@/lib/api'
 import { ApiError } from '@/lib/errors'
 import { getPanelClientId } from '@/lib/clientId'
@@ -18,6 +20,7 @@ const CLOCK_TICK_MS = 30_000
  */
 export function useOrderEditHold(orderId: MaybeRefOrGetter<string>) {
   const auth = useAuthStore()
+  const { t } = useI18n()
   const queryClient = useQueryClient()
   const key = computed(() => ['order-edit-hold', toValue(orderId)] as const)
 
@@ -40,9 +43,15 @@ export function useOrderEditHold(orderId: MaybeRefOrGetter<string>) {
     const current = holder.value
     if (current === null) return null
     const base = holdLine(current, isMine.value)
-    return current.claimedAt === null
-      ? base
-      : `${base} · ${elapsedText(current.claimedAt, now.value.toISOString())}`
+    const withElapsed =
+      current.claimedAt === null
+        ? base
+        : `${base} · ${elapsedText(current.claimedAt, now.value.toISOString())}`
+    // Canlı izleme (Web canlı B1 §3.5): tutuş başkasındayken ve bu oturumda sipariş için veri sinyali alındıysa.
+    const changedAt = isMine.value ? null : lastChangeAt(toValue(orderId))
+    return changedAt === null
+      ? withElapsed
+      : `${withElapsed} · ${t('records.order.hold.lastChange', { time: dayjs(changedAt).format('HH:mm') })}`
   })
 
   const takeover = useMutation({
