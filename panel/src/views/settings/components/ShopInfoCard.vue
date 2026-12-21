@@ -56,6 +56,9 @@ const formOpen = ref(false)
         {{ $t('settings.shop.edit') }}
       </Button>
     </div>
+    <div v-if="$slots.default" class="mt-5 border-t pt-4">
+      <slot />
+    </div>
     <ShopInfoFormSheet v-model:open="formOpen" :settings="settings" />
   </Card>
 </template>

@@ -8,8 +8,8 @@ import VariantTypesPanel from './components/VariantTypesPanel.vue'
 import { resolveSettingsTab, SETTINGS_TABS, type SettingsTabId } from './settingsTabs'
 
 /**
- * Ayarlar (Web D10a): tabletteki Ayarlar ekranının panel karşılığı. Üstte firma kartı (her sekmede), altında sekme
- * şeridi (`?tab=`, tablet sırasıyla: Pile Türleri · Türler · Kumaş Payı · Sözleşme Metni · Bildirimler). Firmadaki herkes
+ * Ayarlar (Web D10a): tabletteki Ayarlar ekranının panel karşılığı. Üstte firma kartı (her sekmede), kartın içinde
+ * ayırıcı çizginin altında sekme şeridi (`?tab=`, tablet sırasıyla: Pile Türleri · Türler · Kumaş Payı · Sözleşme Metni · Bildirimler). Firmadaki herkes
  * görür, yazma `useSettingsWrite`.
  */
 const companyData = useCompanyData()
@@ -34,15 +34,15 @@ const tab = computed<SettingsTabId>({
       @retry="companyData.refetch()"
     >
       <div v-if="companyData.data.value" class="space-y-4">
-        <ShopInfoCard :settings="companyData.data.value.settings" />
-
-        <Tabs v-model="tab">
-          <TabsList class="h-auto flex-wrap">
-            <TabsTrigger v-for="item in SETTINGS_TABS" :key="item.id" :value="item.id">
-              {{ $t(item.labelKey) }}
-            </TabsTrigger>
-          </TabsList>
-        </Tabs>
+        <ShopInfoCard :settings="companyData.data.value.settings">
+          <Tabs v-model="tab">
+            <TabsList class="h-auto flex-wrap">
+              <TabsTrigger v-for="item in SETTINGS_TABS" :key="item.id" :value="item.id">
+                {{ $t(item.labelKey) }}
+              </TabsTrigger>
+            </TabsList>
+          </Tabs>
+        </ShopInfoCard>
 
         <PleatTypesPanel v-if="tab === 'pleat'" :pleat-types="companyData.data.value.pleatTypes" />
         <VariantTypesPanel
