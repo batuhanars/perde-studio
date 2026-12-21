@@ -1,8 +1,11 @@
 /**
- * Ayarlar sekmeleri (Web D10a): tabletteki `SETTINGS_TABS` deseni, tek dizi. D10b diğer sekmeleri tablet sırasıyla
- * (Pile Türleri, Türler, Kumaş Payı, Sözleşme Metni) bu dizinin başına ekler. Hesap sekmesi yok (panelde `/account`).
+ * Ayarlar sekmeleri (Web D10a/D10b): tabletteki `SETTINGS_TABS` sırası ve kimlikleri, tek dizi. Hesap sekmesi yok
+ * (panelde `/account`). Varsayılan sekme tabletteki gibi ilki (`pleat`).
  */
 export const SETTINGS_TABS = [
+  { id: 'pleat', labelKey: 'settings.tabs.pleat' },
+  { id: 'variants', labelKey: 'settings.tabs.variants' },
+  { id: 'contract', labelKey: 'settings.tabs.contract' },
   { id: 'notifications', labelKey: 'settings.tabs.notifications' },
 ] as const
 

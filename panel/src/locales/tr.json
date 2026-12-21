@@ -461,6 +461,10 @@
   "settings": {
     "title": "Ayarlar",
     "tabs": {
+      "pleat": "Pile Türleri",
+      "variants": "Türler",
+      "allowance": "Kumaş Payı",
+      "contract": "Sözleşme Metni",
       "notifications": "Bildirimler"
     },
     "shop": {
@@ -497,6 +501,103 @@
       "hintTime": "Bildirim saat 09.00'da gelir.",
       "invalid": "Gün sayısı tam sayı olmalı (0 ya da daha büyük).",
       "tabletNote": "Hatırlatma bildirimi tablette gösterilir."
+    },
+    "pleat": {
+      "title": "Pile Türleri",
+      "empty": "Henüz pile türü eklenmedi. Tül ve fonda önerilen miktar için gerekli.",
+      "add": "Pile Türü Ekle",
+      "newTitle": "Yeni Pile Türü",
+      "editTitle": "Pile Türünü Düzenle",
+      "formDescription": "Katsayı ondalık için virgül kabul eder (2,5).",
+      "name": "Ad",
+      "ratio": "Katsayı",
+      "rowMenu": "{name} seçenekleri",
+      "edit": "Düzenle",
+      "remove": {
+        "action": "Kaldır",
+        "title": "Pile türü kaldırılsın mı?",
+        "description": "{name} listeden kalkar. Önceki siparişlerde adı görünmeye devam eder.",
+        "confirm": "Kaldır",
+        "cancel": "Vazgeç"
+      },
+      "save": "Kaydet",
+      "saving": "Kaydediliyor…",
+      "cancel": "Vazgeç"
+    },
+    "variants": {
+      "title": "Türler",
+      "note": "Tutar katalog fiyatına eklenen farktır; boş bırakılan tür ücretsizdir.",
+      "empty": "Henüz tür eklenmedi. Tür seçilince tutarı katalog fiyatının üstüne ayrı kalem olarak eklenir.",
+      "add": "Tür Ekle",
+      "newTitle": "Yeni Tür",
+      "formDescription": "Ad zorunludur. Tür farkı boş bırakılırsa tür ücretsizdir.",
+      "name": "Ad *",
+      "unit": "Birim",
+      "price": "Tür farkı (TL / {unit})",
+      "columns": {
+        "name": "Ad",
+        "unit": "Birim",
+        "price": "Tutar"
+      },
+      "free": "Ücretsiz",
+      "nameLabel": "{label} adı",
+      "priceLabel": "{label} tutarı",
+      "unitLabel": "{label} birimi {unit}",
+      "rowMenu": "{label} seçenekleri",
+      "saveFailed": "Tür kaydedilemedi.",
+      "remove": {
+        "action": "Kaldır",
+        "title": "Tür kaldırılsın mı?",
+        "description": "{name} listeden kalkar. Önceki siparişlerde adı görünmeye devam eder.",
+        "confirm": "Kaldır",
+        "cancel": "Vazgeç"
+      },
+      "save": "Kaydet",
+      "saving": "Kaydediliyor…",
+      "cancel": "Vazgeç"
+    },
+    "contract": {
+      "title": "Sözleşme Metni",
+      "subtitle": "Sözleşme belgesinde bu maddeler basılır",
+      "empty": "Henüz madde yok. Sözleşmede basılacak maddeleri buraya ekleyin.",
+      "add": "Madde Ekle",
+      "newTitle": "Yeni Madde",
+      "editTitle": "Maddeyi Düzenle",
+      "formDescription": "Boş madde kaydedilmez.",
+      "clauseLabel": "Madde {number}",
+      "edit": "Madde {number} düzenle",
+      "delete": "Madde {number} sil",
+      "remove": {
+        "title": "Madde silinsin mi?",
+        "description": "Madde {number} sözleşme metninden kalkar. Sonraki maddelerin numarası kayar.",
+        "confirm": "Sil",
+        "cancel": "Vazgeç"
+      },
+      "save": "Kaydet",
+      "saving": "Kaydediliyor…",
+      "cancel": "Vazgeç"
+    },
+    "allowance": {
+      "allowanceTitle": "Kumaş Payı",
+      "allowanceLabel": "Kesimde eklenen pay",
+      "cm": "cm",
+      "allowanceEmpty": "Girilmezse kumaşta önerilen miktar hesaplanmaz.",
+      "allowanceNote": "Önerilen miktar = genişlik × pile katsayısı + pay. Usta siparişte düzeltebilir.",
+      "allowanceInvalid": "Pay sıfır ya da daha büyük bir sayı olmalı.",
+      "rulesTitle": "Miktar Kuralları",
+      "minPlise": "Plise minimum (m²)",
+      "minMechanical": "Diğer mekanik minimum (m²)",
+      "roundStep": "Yuvarlama adımı",
+      "m2": "m²",
+      "stepUnit": "mt / m²",
+      "rulesNote": "Boş bırakılan kural uygulanmaz. Yuvarlama önerilen miktarı adımın katına yukarı yuvarlar (adım 0,10 ise 1,21 → 1,30), sonra minimum uygulanır. Diğer mekanik: stor, dikey stor, zebra, jaluzi, tül stor. Usta siparişte miktarı elle düzeltebilir. Ayar değişince mevcut satırların miktarı değişmez.",
+      "ruleInvalid": "Değer sıfırdan büyük olmalı. Kuralı kaldırmak için alanı boş bırakın.",
+      "drawingTitle": "Çizim Ayarları",
+      "ribbon": "Kurdele aralığı",
+      "drawingNote": "Jaluzide bu aralıkla kurdele çizilir. Boş bırakılırsa 2 kurdele çizilir. Yalnız çizimi etkiler, fiyatı değiştirmez.",
+      "empty": "—",
+      "saving": "Kaydediliyor…",
+      "saved": "Kaydedildi"
     }
   },
   "catalog": {

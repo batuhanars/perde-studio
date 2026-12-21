@@ -1,11 +1,15 @@
 <script setup lang="ts">
+import ContractClausesPanel from './components/ContractClausesPanel.vue'
 import NotificationsPanel from './components/NotificationsPanel.vue'
+import PleatTypesPanel from './components/PleatTypesPanel.vue'
 import ShopInfoCard from './components/ShopInfoCard.vue'
+import VariantTypesPanel from './components/VariantTypesPanel.vue'
 import { resolveSettingsTab, SETTINGS_TABS, type SettingsTabId } from './settingsTabs'
 
 /**
  * Ayarlar (Web D10a): tabletteki Ayarlar ekranının panel karşılığı. Üstte firma kartı (her sekmede), altında sekme
- * şeridi (`?tab=`). Bu turda tek sekme Bildirimler; diğerleri D10b. Firmadaki herkes görür, yazma `useSettingsWrite`.
+ * şeridi (`?tab=`, tablet sırasıyla: Pile Türleri · Türler · Kumaş Payı · Sözleşme Metni · Bildirimler). Firmadaki herkes
+ * görür, yazma `useSettingsWrite`.
  */
 const companyData = useCompanyData()
 const { messageFor } = useErrorMessage()
@@ -39,8 +43,17 @@ const tab = computed<SettingsTabId>({
           </TabsList>
         </Tabs>
 
+        <PleatTypesPanel v-if="tab === 'pleat'" :pleat-types="companyData.data.value.pleatTypes" />
+        <VariantTypesPanel
+          v-else-if="tab === 'variants'"
+          :variants="companyData.data.value.productVariants"
+        />
+        <ContractClausesPanel
+          v-else-if="tab === 'contract'"
+          :clauses="companyData.data.value.contractClauses"
+        />
         <NotificationsPanel
-          v-if="tab === 'notifications'"
+          v-else-if="tab === 'notifications'"
           :settings="companyData.data.value.settings"
         />
       </div>
