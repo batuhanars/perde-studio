@@ -709,6 +709,14 @@ export async function mockCompanyDataPush(payload: PushEnvelope): Promise<PushRe
   const current = currentCloud()
   const rejected: PushResponseLike['rejected'] = []
   const accepted: PushResponseLike['accepted'] = []
+  if (payload.company_settings !== undefined) {
+    // Sunucu gibi: boş ad yok sayılır (mevcut ad korunur), gelen diğer sütunlar yazılır.
+    const incoming = structuredClone(payload.company_settings)
+    const name = incoming.name
+    if (typeof name !== 'string' || name.trim() === '') delete incoming.name
+    current.company_settings = { ...(current.company_settings ?? {}), ...incoming }
+    accepted.push({ table: 'company_settings', id: '' })
+  }
   for (const [table, rows] of Object.entries(payload.tables) as [CloudTable, CloudRow[]][]) {
     for (const row of rows) {
       // Kısmi satırlarda `order_id` yoktur (yalnız değişen sütunlar gelir): sunucu gibi var olan satırdan bul.

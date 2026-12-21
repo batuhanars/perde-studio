@@ -29,7 +29,8 @@
     "pendingCount": "{count} bekleyen bildirim",
     "customers": "Müşteriler",
     "archive": "Arşiv",
-    "catalog": "Katalog"
+    "catalog": "Katalog",
+    "settings": "Ayarlar"
   },
   "auth": {
     "login": {
@@ -455,6 +456,47 @@
       "priceInvalid": "Geçerli bir fiyat girin (0 ya da daha büyük).",
       "durationInvalid": "Süre en az 1 gün olmalı.",
       "trialDurationInvalid": "Deneme süresi 1 ile 90 gün arasında olmalı."
+    }
+  },
+  "settings": {
+    "title": "Ayarlar",
+    "tabs": {
+      "notifications": "Bildirimler"
+    },
+    "shop": {
+      "edit": "Düzenle",
+      "note": "Teklif, imalat föyü ve sözleşmenin başlığına basılır.",
+      "logoAlt": "Firma logosu",
+      "logoPreview": "Logo önizlemesi",
+      "logoAdd": "Logo Ekle",
+      "logoChange": "Logoyu Değiştir",
+      "logoRemove": "Logoyu Kaldır",
+      "formTitle": "Firma Bilgileri",
+      "formDescription": "Firma adı zorunludur. Diğer alanlar boş bırakılabilir.",
+      "name": "Firma adı *",
+      "address": "Adres",
+      "phone": "Telefon",
+      "taxOffice": "Vergi Dairesi",
+      "taxNumber": "Vergi No",
+      "save": "Kaydet",
+      "saving": "Kaydediliyor…",
+      "cancel": "Vazgeç",
+      "errors": {
+        "nameRequired": "Firma adı boş olamaz.",
+        "logoTooLarge": "Logo çok büyük. Daha küçük bir görsel seçin.",
+        "logoFailed": "Logo yüklenemedi."
+      }
+    },
+    "notifications": {
+      "title": "Bildirimler",
+      "label": "Teslim tarihinden kaç gün önce bildirim gelsin?",
+      "unit": "gün",
+      "saving": "Kaydediliyor…",
+      "saved": "Kaydedildi",
+      "hintEmpty": "Boş bırakılırsa bildirim gelmez.",
+      "hintTime": "Bildirim saat 09.00'da gelir.",
+      "invalid": "Gün sayısı tam sayı olmalı (0 ya da daha büyük).",
+      "tabletNote": "Hatırlatma bildirimi tablette gösterilir."
     }
   },
   "catalog": {
