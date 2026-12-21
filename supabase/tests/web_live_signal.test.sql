@@ -138,13 +138,13 @@ select app.signal_company_change('a0a0a0a0-0000-0000-0000-00000000000a', 'data',
   array(select gen_random_uuid() from generate_series(1, 51)), null);
 select is((select payload ->> 'all' from realtime.messages limit 1), 'true', '17: 51 kimlikte all true');
 select is((select payload -> 'order_ids' from realtime.messages limit 1), '[]'::jsonb, '18: 51 kimlikte liste boş');
-select is((select array_agg(k order by k) from realtime.messages, jsonb_object_keys(payload) k), array['all', 'client_id', 'kind', 'order_ids'],
-  '19: üst sınır payload anahtarları yalnız kind, order_ids, client_id, all');
+select is((select array_agg(k order by k) from realtime.messages, jsonb_object_keys(payload - 'id') k), array['all', 'client_id', 'kind', 'order_ids'],
+  '19: üst sınır payload anahtarları yalnız kind, order_ids, client_id, all (id Realtime''ın kendi alanı, karşılaştırmadan önce payload - ''id'')');
 
 delete from realtime.messages;
 select app.signal_company_change('a0a0a0a0-0000-0000-0000-00000000000a', 'data', array['e0000000-0000-0000-0000-000000000001']::uuid[], null);
-select is((select array_agg(k order by k) from realtime.messages, jsonb_object_keys(payload) k), array['client_id', 'kind', 'order_ids'],
-  '20: normal payload anahtarları yalnız kind, order_ids, client_id');
+select is((select array_agg(k order by k) from realtime.messages, jsonb_object_keys(payload - 'id') k), array['client_id', 'kind', 'order_ids'],
+  '20: normal payload anahtarları yalnız kind, order_ids, client_id (id Realtime''ın kendi alanı, payload - ''id'')');
 
 -- ---------------------------------------------------------------------------
 -- Kanal okuma politikası

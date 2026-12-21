@@ -60,6 +60,8 @@ Yeni migration: `supabase/migrations/20261222000000_web_live_signal.sql`. Bulut 
 - **Insert politikası yazılmaz.** İstemci bu kanala mesaj gönderemez.
 - Canlı projede `realtime.messages` üzerinde RLS açık ve politika sayısı 0 (PM ölçtü, 2026-12-21).
 
+**Not (PM provası):** `realtime.messages` bölümlü bir tablodur. Günlük bölümleri Realtime servisi, bir istemci bağlıyken kendisi açar. Canlıda 12-21'e kadar hiç bölüm yoktu; panel bağlanınca 20–24 Aralık bölümleri oluştu. Hiç istemci bağlı değilken `send` yalnız uyarı verir ve yazım geri alınmaz. Dinleyen olmadığı için kayıp yok. Ayrıca `realtime.send` payload'a kendi `id` alanını (mesaj uuid'i) ekler; pgTAP 19 ve 20 bu anahtarı karşılaştırmadan önce `payload - 'id'` ile ayıklar.
+
 ### 2.5 Testler (pgTAP)
 
 Yeni dosya: `supabase/tests/web_live_signal.test.sql`. Kanıtlanacaklar:
