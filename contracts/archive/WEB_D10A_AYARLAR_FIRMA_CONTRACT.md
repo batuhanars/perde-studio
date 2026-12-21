@@ -1,7 +1,7 @@
 # Web D10a: Ayarlar — firma bilgileri, logo, Bildirimler + süresi dolmuş hesapta ayar yazımı — Contract
 
 **Tarih:** 2026-12-21 · **PM:** Opus · **Dev:** Sonnet
-**Durum:** DEVREDİLDİ (2026-12-21).
+**Durum:** BİTTİ (2026-12-21). D10a-1 `492308a` + D10a-2 `c1dd1cf` + D10a-3 `8b15e94` + düzeltme `9a10157`. PM: migration uzakta, pgTAP uzakta 11/11 (geri alınan işlemde, iz yok). Canlı panel (Arslan Perde), DB okumasıyla: adres, logo (324x174 PNG, 13294 karakter), hatırlatma günü yazıldı; boş ad uyarısı + Kaydet pasif. Salt okunur provası (bitiş geçmişe alındı, sonra 2027-03-02'ye geri): ilk denemede panel ayar yazmayı kapatıyordu (§4.4 tarifi `isActive` yanlıştı) → `9a10157` ile `owner && status.active`; tekrar: gün 5 yazıldı, katalogda yazma düğmesi yok. Release APK (1.0.21 kod 22, HEAD) Perde_Tablet: adres, logo, 5 gün indi; tablette adres + logo silindi → buluta gitti (tablet `setShopInfo` regresyonu yok). PDF'te logo ayrıca denenmedi (aynı data URI biçimi, PDF kodu değişmedi). Test sonrası Arslan Perde: adres/logo boş, hatırlatma 5 gün.
 **Kaynak:** Panel sırası (`panel-sira-2026-12-20`): D9 → **D10 Ayarlar** → canlı izleme A+B → dilim 3. Beyin fırtınası 2026-12-21, kararlar vault `perde-app-faz2-tasarim.md` §9.10 "D10 Ayarlar". D10b (Pile Türleri, Türler, Kumaş Payı + miktar + çizim, Sözleşme Metni) ayrı contract.
 
 Dev push etmez, uzağa uygulamaz (migration dahil: `db push` PM'in). **Tablet davranışı değişmez** (yalnız saf mantık shared'e taşınır, §3). Kod İngilizce, arayüz Türkçe. Contract dışı bir şey gerekirse durur, PM'e döner.
