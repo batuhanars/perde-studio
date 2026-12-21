@@ -1,6 +1,6 @@
 # Web Canlı İzleme B1: "değişti" sinyali + panelde kendiliğinden yenileme
 
-**Durum:** DEVREDİLDİ (2026-12-21).
+**Durum:** BİTTİ (2026-12-21). B1-1 `1507519` + B1-2 `7eb5d2e` + test düzeltmesi `008fb6d`. Migration canlıda (`db push`, sahibi onayı). pgTAP: önce geri alınan provada (ilk koşu 22/24: `realtime.send` payload'a kendi `id`'sini ekliyor, test düzeltildi), sonra kurulu hâliyle 24/24, iz yok. PM canlı (Arslan Perde, panel + emülatör 1.0.21): tablet ölçü ekranını açınca "Sahada" satırı panelde ≈2 sn (eskiden 60 sn); tablet ölçü girişi panele yenilemesiz geldi (Tamam → çekme 6 sn = tablet 5 sn + panel 1 sn), "son değişiklik" saati göründü; geri alma da yansıdı; tablette Düzenlemeye Aç → panelde satır yenilemesiz kalktı. Sunucu yazım başına tek sinyal attı. Görülen çift çekme panel kodundan değil: PM'in ekran görüntüsü sekmeyi odaklayınca `refetchOnWindowFocus` tetikleniyordu; tarayıcıya dokunmadan ölçüldüğünde tek çekme. Bulgu: `realtime.messages` günlük bölümleri yalnız Realtime'a istemci bağlıyken açılıyor (canlıda 12-21'e kadar yoktu). Denenmedi: kopma sonrası geri gelme canlıda (birim testle kapsandı). Tablet tarafı (A + B2) revize AAB'siyle.
 **Karar kaynağı:** vault `perde-app-faz2-tasarim.md` §9.10 "Canlı izleme — KARAR" ve "Canlı izleme yöntemi + bildirim alıcısı — KARAR" (2026-12-21, sahibi onayı).
 
 ## 1. Amaç ve kapsam
