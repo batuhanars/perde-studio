@@ -18,6 +18,15 @@ export function isAccountActive(status: AccountStatus): boolean {
   return status.active && daysLeft(status) >= 0
 }
 
+/**
+ * Ayar yazma kuralı (Web D10a): yalnız yönetici ve pasif olmayan üye. Abonelik süresi dolması engellemez
+ * (sunucu ayar tablolarını abonelik kapısından muaf tutar); bu yüzden `isAccountActive` değil `status.active`
+ * (`members.active`) kullanılır.
+ */
+export function canWriteSettings(status: AccountStatus | null | undefined): boolean {
+  return status?.role === 'owner' && status.active
+}
+
 export const ROLE_LABEL_KEYS: Record<MemberRole, string> = {
   owner: 'account.role.owner',
   staff: 'account.role.staff',
