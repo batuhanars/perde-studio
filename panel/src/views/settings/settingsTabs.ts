@@ -5,6 +5,7 @@
 export const SETTINGS_TABS = [
   { id: 'pleat', labelKey: 'settings.tabs.pleat' },
   { id: 'variants', labelKey: 'settings.tabs.variants' },
+  { id: 'allowance', labelKey: 'settings.tabs.allowance' },
   { id: 'contract', labelKey: 'settings.tabs.contract' },
   { id: 'notifications', labelKey: 'settings.tabs.notifications' },
 ] as const

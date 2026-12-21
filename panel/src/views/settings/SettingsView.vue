@@ -1,4 +1,5 @@
 <script setup lang="ts">
+import AllowancePanel from './components/AllowancePanel.vue'
 import ContractClausesPanel from './components/ContractClausesPanel.vue'
 import NotificationsPanel from './components/NotificationsPanel.vue'
 import PleatTypesPanel from './components/PleatTypesPanel.vue'
@@ -47,6 +48,10 @@ const tab = computed<SettingsTabId>({
         <VariantTypesPanel
           v-else-if="tab === 'variants'"
           :variants="companyData.data.value.productVariants"
+        />
+        <AllowancePanel
+          v-else-if="tab === 'allowance'"
+          :settings="companyData.data.value.settings"
         />
         <ContractClausesPanel
           v-else-if="tab === 'contract'"
