@@ -2,18 +2,29 @@ import { create } from 'zustand';
 
 import {
   defaultShopSettings,
-  findPliseKindVariant,
-  validatePleatType,
-  validateProductVariant,
   type Fabric,
   type PleatType,
   type ProductVariant,
   type ShopSettings,
 } from '@shared/domain/catalog';
 import type { ContractClause } from '@shared/domain/contractClause';
-import { OPTION_LABELS, type PliseKind } from '@shared/domain/productOptions';
+import type { PliseKind } from '@shared/domain/productOptions';
 import type { FabricUnit, ProductType } from '@shared/domain/types';
 import { archiveFabricAt, createFabric, editFabric, type FabricInput } from '@shared/domain/catalogWrite';
+import {
+  archiveContractClauseAt,
+  archivePleatTypeAt,
+  archiveProductVariantAt,
+  createContractClause,
+  createPleatType,
+  createProductVariant,
+  editContractClause,
+  editPleatType,
+  editProductVariant,
+  nextFabricAllowance,
+  nextQuantityRule,
+  writePliseKindPrice,
+} from '@shared/domain/catalogSettingsWrite';
 import { applyShopInfo } from '@shared/domain/shopInfo';
 import { newId } from '@shared/lib/id';
 import { guardWrites } from './writeGate';
@@ -131,10 +142,9 @@ function setRule(
   key: QuantityRuleKey,
   value: number | null
 ): boolean {
-  if (value !== null && (!Number.isFinite(value) || value <= 0)) return false;
-  const settings = get().settings;
-  if (settings[key] === value) return true;
-  set({ settings: { ...settings, [key]: value } });
+  const result = nextQuantityRule(get().settings[key], value);
+  if (!result.ok) return false;
+  if (result.changed) set({ settings: { ...get().settings, [key]: result.value } });
   return true;
 }
 
@@ -180,29 +190,18 @@ export const useCatalogStore = create<CatalogStore>((set, get) =>
   },
 
   addPleatType: (name, ratioInput) => {
-    const result = validatePleatType(name, ratioInput, get().pleatTypes);
+    const result = createPleatType(name, ratioInput, get().pleatTypes, newId());
     if (!result.ok) return null;
-
-    const id = newId();
-    set((state) => {
-      // Sıra, en büyük mevcut sıra + 1: arşivliler dahil, boşluk doldurulmaz (`nextOrderNumber` deseni).
-      const sortIndex = state.pleatTypes.reduce((highest, pleat) => Math.max(highest, pleat.sortIndex), -1) + 1;
-      const pleat: PleatType = { id, sortIndex, name: result.name, ratio: result.ratio, archivedAt: null };
-      return { pleatTypes: [...state.pleatTypes, pleat] };
-    });
-    return id;
+    set((state) => ({ pleatTypes: [...state.pleatTypes, result.pleat] }));
+    return result.pleat.id;
   },
 
   updatePleatType: (id, name, ratioInput) => {
-    if (!get().pleatTypes.some((pleat) => pleat.id === id)) return false;
-    const result = validatePleatType(name, ratioInput, get().pleatTypes, id);
+    const target = get().pleatTypes.find((pleat) => pleat.id === id);
+    if (target === undefined) return false;
+    const result = editPleatType(target, name, ratioInput, get().pleatTypes);
     if (!result.ok) return false;
-
-    set((state) => ({
-      pleatTypes: state.pleatTypes.map((pleat) =>
-        pleat.id === id ? { ...pleat, name: result.name, ratio: result.ratio } : pleat
-      ),
-    }));
+    set((state) => ({ pleatTypes: state.pleatTypes.map((pleat) => (pleat.id === id ? result.pleat : pleat)) }));
     return true;
   },
 
@@ -210,60 +209,40 @@ export const useCatalogStore = create<CatalogStore>((set, get) =>
     const target = get().pleatTypes.find((pleat) => pleat.id === id);
     if (target === undefined) return false;
     if (target.archivedAt !== null) return true;
-    set((state) => ({
-      pleatTypes: state.pleatTypes.map((pleat) => (pleat.id === id ? { ...pleat, archivedAt: at } : pleat)),
-    }));
+    const archived = archivePleatTypeAt(target, at);
+    set((state) => ({ pleatTypes: state.pleatTypes.map((pleat) => (pleat.id === id ? archived : pleat)) }));
     return true;
   },
 
   addProductVariant: (productType, name, priceText, unit = 'm2') => {
-    const result = validateProductVariant(name, priceText, productType, get().productVariants, undefined, unit);
+    const result = createProductVariant(productType, name, priceText, unit, get().productVariants, newId());
     if (!result.ok) return null;
-
-    const id = newId();
-    set((state) => {
-      const sortIndex = state.productVariants.reduce((highest, variant) => Math.max(highest, variant.sortIndex), -1) + 1;
-      const variant: ProductVariant = { id, productType, sortIndex, name: result.name, unit: result.unit, unitPrice: result.unitPrice, optionKey: null, archivedAt: null };
-      return { productVariants: [...state.productVariants, variant] };
-    });
-    return id;
+    set((state) => ({ productVariants: [...state.productVariants, result.variant] }));
+    return result.variant.id;
   },
 
   updateProductVariant: (id, name, priceText, unit) => {
     const target = get().productVariants.find((variant) => variant.id === id);
     if (target === undefined) return false;
-    const result = validateProductVariant(name, priceText, target.productType, get().productVariants, id, unit ?? target.unit);
+    const result = editProductVariant(target, name, priceText, unit, get().productVariants);
     if (!result.ok) return false;
-    if (result.name === target.name && result.unit === target.unit && result.unitPrice === target.unitPrice) return true;
-
+    if (result.variant === target) return true;
     set((state) => ({
-      productVariants: state.productVariants.map((variant) =>
-        variant.id === id ? { ...variant, name: result.name, unit: result.unit, unitPrice: result.unitPrice } : variant
-      ),
+      productVariants: state.productVariants.map((variant) => (variant.id === id ? result.variant : variant)),
     }));
     return true;
   },
 
   setPliseKindPrice: (kind, priceText, unit) => {
-    const existing = findPliseKindVariant(get().productVariants, kind);
-    const result = validateProductVariant(OPTION_LABELS.pliseKind[kind], priceText, 'plise', get().productVariants, existing?.id, unit);
-    if (!result.ok) return result;
-    if (existing === undefined) {
-      if (result.unitPrice === null && result.unit === 'm2') return { ok: true };
-      const id = newId();
-      set((state) => {
-        const sortIndex = state.productVariants.reduce((highest, variant) => Math.max(highest, variant.sortIndex), -1) + 1;
-        const variant: ProductVariant = { id, productType: 'plise', sortIndex, name: result.name, unit: result.unit, unitPrice: result.unitPrice, optionKey: kind, archivedAt: null };
-        return { productVariants: [...state.productVariants, variant] };
-      });
-      return { ok: true };
+    const result = writePliseKindPrice(kind, priceText, unit, get().productVariants, newId());
+    if (!result.ok) return { ok: false, error: result.error };
+    if (result.change === 'create') {
+      set((state) => ({ productVariants: [...state.productVariants, result.variant] }));
+    } else if (result.change === 'update') {
+      set((state) => ({
+        productVariants: state.productVariants.map((variant) => (variant.id === result.variant.id ? result.variant : variant)),
+      }));
     }
-    if (existing.unit === result.unit && existing.unitPrice === result.unitPrice) return { ok: true };
-    set((state) => ({
-      productVariants: state.productVariants.map((variant) =>
-        variant.id === existing.id ? { ...variant, unit: result.unit, unitPrice: result.unitPrice } : variant
-      ),
-    }));
     return { ok: true };
   },
 
@@ -271,33 +250,24 @@ export const useCatalogStore = create<CatalogStore>((set, get) =>
     const target = get().productVariants.find((variant) => variant.id === id);
     if (target === undefined) return false;
     if (target.archivedAt !== null) return true;
-    set((state) => ({
-      productVariants: state.productVariants.map((variant) => (variant.id === id ? { ...variant, archivedAt: at } : variant)),
-    }));
+    const archived = archiveProductVariantAt(target, at);
+    set((state) => ({ productVariants: state.productVariants.map((variant) => (variant.id === id ? archived : variant)) }));
     return true;
   },
 
   addContractClause: (text) => {
-    const trimmed = text.trim();
-    if (trimmed === '') return null;
-
-    const id = newId();
-    set((state) => {
-      const sortIndex = state.contractClauses.reduce((highest, clause) => Math.max(highest, clause.sortIndex), -1) + 1;
-      const clause: ContractClause = { id, sortIndex, text: trimmed, archivedAt: null };
-      return { contractClauses: [...state.contractClauses, clause] };
-    });
-    return id;
+    const result = createContractClause(text, get().contractClauses, newId());
+    if (!result.ok) return null;
+    set((state) => ({ contractClauses: [...state.contractClauses, result.clause] }));
+    return result.clause.id;
   },
 
   updateContractClause: (id, text) => {
-    const trimmed = text.trim();
-    if (trimmed === '') return false;
-    if (!get().contractClauses.some((clause) => clause.id === id)) return false;
-
-    set((state) => ({
-      contractClauses: state.contractClauses.map((clause) => (clause.id === id ? { ...clause, text: trimmed } : clause)),
-    }));
+    const target = get().contractClauses.find((clause) => clause.id === id);
+    if (target === undefined) return false;
+    const result = editContractClause(target, text);
+    if (!result.ok) return false;
+    set((state) => ({ contractClauses: state.contractClauses.map((clause) => (clause.id === id ? result.clause : clause)) }));
     return true;
   },
 
@@ -305,16 +275,15 @@ export const useCatalogStore = create<CatalogStore>((set, get) =>
     const target = get().contractClauses.find((clause) => clause.id === id);
     if (target === undefined) return false;
     if (target.archivedAt !== null) return true;
-    set((state) => ({
-      contractClauses: state.contractClauses.map((clause) => (clause.id === id ? { ...clause, archivedAt: at } : clause)),
-    }));
+    const archived = archiveContractClauseAt(target, at);
+    set((state) => ({ contractClauses: state.contractClauses.map((clause) => (clause.id === id ? archived : clause)) }));
     return true;
   },
 
   setFabricAllowance: (cm) => {
-    if (cm !== null && (!Number.isFinite(cm) || cm < 0)) return false;
-    if (get().settings.fabricAllowanceCm === cm) return true;
-    set({ settings: { ...get().settings, fabricAllowanceCm: cm } });
+    const result = nextFabricAllowance(get().settings.fabricAllowanceCm, cm);
+    if (!result.ok) return false;
+    if (result.changed) set({ settings: { ...get().settings, fabricAllowanceCm: result.value } });
     return true;
   },
 
