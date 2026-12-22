@@ -2743,4 +2743,5 @@ Contract: `contracts/TESLIM_REVIZE_AZ_CONTRACT.md`
 
 - [x] AZ dev: koyu çubuk + halkalı başlık + "RUSTİK <cm>" etiketi, kat aralığı, dokunma, PDF + panel, testler, commit
 - [x] AZ2 dev: Rustik etiketi sola hizalı (mekanik etiketine binmesin), testler, commit
+- [ ] AZ3 dev: mekanik etiketi Rustik bandının altına (tek yardımcı, tablet + panel + PDF) + PDF'te ölçüsüz etiket, testler, commit
 - [ ] PM: AY + AZ birlikte emülatör release APK + canlı panel + PDF doğrulaması, push

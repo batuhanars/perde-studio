@@ -58,3 +58,25 @@ Commit hash, değişen dosyalar, test sayısı (önce → sonra), etiketin table
 **Kabul (PM):** jaluzi + tül + iki fon + fona atanmış Rustik olan pencerede "RUSTİK 240" solda, "JALUZİ" etiketiyle çakışmıyor; etikete dokununca Rustik menüsü; PDF ve panelde aynı.
 
 Commit: `Teslim AZ2: Rustik etiketi sola hizalı`.
+
+## AZ3 — Mekanik etiketi Rustik bandının altına + PDF'te ölçüsüz etiket (2026-12-22, sahibi onayı)
+**Bulgu (PM):** AZ2 (sola hizalı) yetmedi. Ölçüler girilince mekanik etiketi uzuyor ("JALUZİ · 200 × 100"); pencere küçük çizildiğinde (panel salt okunur görünüm, imalat föyü PDF'i) "RUSTİK 260" etiketiyle aynı yükseklikte buluşuyor. Tablette geniş tuvalde çakışmıyor ama dar pencerede çakışır.
+
+**Karar — KİLİTLİ:**
+1. **Rustik bandı (tuval, panel, PDF; tek kaynak `shared/drawing/productLayerGeometry.ts`):** pencerede atanmış (`rustikLined`) en az bir Rustik varsa, bandın alt sınırı = en alt kattaki Rustik etiketinin `bottom`u (`rustikLabel`; etiketi gizliyse o katın başlık alt kenarı). Atanmış Rustik yoksa bant yok, hiçbir şey değişmez.
+2. **Mekanik kutu etiketi (box şekilli yerleşimler):** kutunun üstü bandın üstünde kalıyorsa etiketin üst kenarı `bandBottom + LABEL_TOP_OFFSET` olur (bugün `placement.y + LABEL_TOP_OFFSET`). Kutu çizimi, kutu konumu ve boyu DEĞİŞMEZ; yalnız etiket iner. Kutunun üstü zaten bandın altındaysa etiket bugünkü yerinde.
+3. **Sığma:** etiket kararı (`productCanvasLabel` sırası: tek satır → iki satır → küçültülmüş → dikey → yalnız ad → gizli) kutunun etiket için KALAN yüksekliğiyle verilir (kutu boyu − iniş payı). Yeni kural, yeni piksel sabiti yok. Etiketin üst konumu ve kalan yükseklik tek yardımcıdan gelir; tablet RN etiketi (`ProductLayerLabels`), dokunma/`labelRect`, not işareti, panel SVG ve PDF SVG hepsi onu kullanır. `placement.y + LABEL_TOP_OFFSET` doğrudan yazılan yerler bu yardımcıya bağlanır (rapora liste).
+4. **Tül / fon / güneşlik / panel şekilli etiketler** etkilenmez (zaten altta).
+5. **PDF'te ölçüsüz etiket (yalnız `shared/documents/` belge çizimi):** çizimdeki ürün etiketleri yalnız ad yazar: "JALUZİ", "STOR", "TÜL", "FON", "GÜNEŞLİK", "RUSTİK" (Rustik'te uzunluk yazılmaz). Ölçüler tabloda var. Pencere ölçüleri (parça genişlikleri, yükseklikler, toplam) DEĞİŞMEZ, basılmaya devam eder. Kısa ad kuralı (V4, "PLİSE ÜST" → "ÜST") ve gizleme kuralı aynen geçerli. Tablet ölçü ekranı ve panel ekran çizimi ölçülü etiketi KORUR.
+6. Değişmeyen: AZ/AZ2 Rustik görünümü ve etiketi (tuvalde "RUSTİK <cm>", sola hizalı), çizim sırası (AY2b), dokunma önceliği.
+
+**Testler:** bant alt sınırı (tek kat, iki kat, etiketi gizli kat, Rustik yok → bant yok); mekanik etiket üstü bandın altında; kalan yükseklik kısaysa yalnız ad / gizli; tülde etiket değişmiyor; PDF etiket metni ölçüsüz (Rustik dahil); pencere ölçüleri PDF'te duruyor; etkilenen snapshot'lar güncellenir (rapora yaz).
+
+**Kabul (PM, emülatör release APK + panel + PDF):** D7g Test #8 (jaluzi 200×100 + stor + tül + iki fon + iki Rustik):
+1. Tablet ölçü ekranında "JALUZİ · 200 × 100" iki Rustik etiketinin altında, çakışma yok.
+2. Panel salt okunur ve düzenleme görünümünde aynı, çakışma yok.
+3. İmalat föyü PDF'inde etiketler yalnız ad ("JALUZİ", "RUSTİK"), çakışma yok, pencere ölçüleri duruyor.
+4. Rustik olmayan bir pencerede mekanik etiketi eskisi gibi kutunun tepesinde.
+5. Mekanik etikete dokununca kendi menüsü açılıyor.
+
+Commit: `Teslim AZ3: ...` (bir ya da iki). Kurallar AZ ile aynı (push yok, emülatör/Gradle yok, paket yok, satır sonları korunur); commit öncesi `mobile/`: `npx tsc --noEmit` + `npx jest`, `panel/`: `npm run build` + `npm run lint`.
