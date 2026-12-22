@@ -2789,5 +2789,5 @@ Contract: `contracts/TESLIM_REVIZE_BF_CONTRACT.md`
 
 - [x] BF dev: katalogdan sekme kalkar, `/brands` sayfası, Birleştir oraya, sol menüde Katalog'un üstünde Markalar satırı, build + lint, commit
 - [x] BF2 dev: Markalar sayfasında Yeni Marka (aynı ad reddi, benzerlik uyarısı)
-- [ ] BF3 dev: Markalar tablosunda ⋮ menüsü (Düzenle · Sil; Sil yalnız boş markada)
+- [x] BF3 dev: Markalar tablosunda ⋮ menüsü (Düzenle · Sil; Sil yalnız boş markada)
 - [ ] PM: panel kontrol, push

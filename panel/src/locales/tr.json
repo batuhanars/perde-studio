@@ -647,7 +647,16 @@
       "name": "Marka",
       "supplier": "Tedarikçi Firma",
       "phone": "Telefon",
+      "rowMenu": "{name} işlemleri",
       "records": "Kayıt"
+    },
+    "brandDelete": {
+      "action": "Sil",
+      "title": "{name} markası silinsin mi?",
+      "description": "Marka listeden kalkar. Markanın hiç kaydı yok.",
+      "confirm": "Sil",
+      "cancel": "Vazgeç",
+      "blocked": "Önce kayıtları başka markaya taşıyın (Markaları Birleştir)."
     },
     "brandForm": {
       "title": "Marka Bilgileri",

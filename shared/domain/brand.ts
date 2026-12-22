@@ -263,6 +263,14 @@ export function modelSuggestions(fabrics: readonly MergeFabricLike[], brand: Bra
   return [...names.values()].sort((a, b) => a.localeCompare(b, 'tr'));
 }
 
+/**
+ * Marka silinebilir mi (Teslim Revize BF3, sahibi kararı: yalnız boş marka). Markaya bağlı HER katalog kaydı sayılır
+ * (arşivliler dahil, `brandFabricCount` ile aynı eşleşme); sıfırsa silinir, değilse "önce kayıtları taşıyın".
+ */
+export function canDeleteBrand(fabrics: readonly MergeFabricLike[], brand: Brand): boolean {
+  return brandFabricCount(fabrics, brand) === 0;
+}
+
 /** Markanın kayıt sayısı (grup/arşiv ayrımı yok; arşivliler dahil, birleştirme listesi içindir). */
 export function brandFabricCount(fabrics: readonly MergeFabricLike[], brand: Brand): number {
   return fabrics.filter((fabric) => belongsTo(fabric, brand)).length;

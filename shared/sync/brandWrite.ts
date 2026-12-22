@@ -22,6 +22,11 @@ export function brandWriteEntries(brand: Brand, previous?: Brand, rewrittenFabri
   ];
 }
 
+/** Boş markayı siler (Teslim Revize BF3): Birleştir'in katılan markalar için kullandığı yumuşak silme (`deleted`), tek satır. */
+export function brandDeleteEntries(brand: Brand): LocalRowEntry[] {
+  return [{ table: 'brands', id: brand.id, row: brandToRow(brand), deleted: 1, before: brandToRow(brand), beforeDeleted: 0 }];
+}
+
 /**
  * Birleştirme (tek işlem): kalan marka, katılan markalar `deleted`, taşınan/arşive giden kayıtlar. Yeni kayıtlar
  * `fabrics` satırı olarak (fiyat satırı değişmez). `brands` sunucuda `fabrics`ten önce işlenir.
