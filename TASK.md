@@ -2833,3 +2833,10 @@ Contract: `contracts/archive/TESLIM_REVIZE_BK_CONTRACT.md`
 
 - [x] BK dev: shared `recentColors` (işlerdeki hex renkler, en yeni üstte, 10) + tablet ColorPickerModal "Son kullanılanlar" (dokun = seç ve kapat) + panel renk alanları yanında aynı liste; testler, commit
 - [x] PM: emülatör release APK + panel kabul 1–4, push
+
+# Teslim Revize BL — Tablet rapor ekranı (2026-12-22)
+
+Contract: `contracts/TESLIM_REVIZE_BL_CONTRACT.md`
+
+- [ ] BL dev: shared `buildReport` (ciro, alınan para, bekleyen tahsilat, açık işler, en çok satan türler) + testler; tablet menüde Rapor ekranı (aralık çipleri, kartlar, tablo); commit
+- [ ] PM: emülatör release APK kabul 1–4, push
