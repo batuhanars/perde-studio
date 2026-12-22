@@ -2819,3 +2819,10 @@ Contract: `contracts/archive/TESLIM_REVIZE_BI_CONTRACT.md`
 
 - [x] BI dev: tablet + panel + shared kullanıcı metinlerinde müşteri siparişi → İş (tedarikçi tarafı, teklif ve sözleşme aynen; imalat föyü İş #N); değişen metin tablosu, commit
 - [x] PM: emülatör release APK + panel kabul 1–4, push
+
+# Teslim Revize BJ — İmalat föyü: çizim üstte, tablo altta (2026-12-22)
+
+Contract: `contracts/TESLIM_REVIZE_BJ_CONTRACT.md`
+
+- [ ] BJ dev: imalat föyünde win-stack (çizim üstte, tam genişlik tablo), cols-prod dengesi, üst "İŞ" etiketi tekrarı, İŞ NOTU / İŞE DAHİL DEĞİL; testler, commit
+- [ ] PM: emülatör release APK + panel kabul 1–3, push
