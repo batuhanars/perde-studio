@@ -2725,3 +2725,12 @@ Contract: `contracts/D7G_PERDE_MENUSU_DOGRUDAN_CONTRACT.md`
 
 - [x] D7g dev: adım mantığı shared, liste adımı kalkar, "Diğer perde:" çipleri (tablet + panel), testler, commit
 - [ ] PM: canlı panel + emülatör release APK, push (AAB yok, perdeci revizeleriyle çıkar)
+
+# Teslim Revize AY (katalog farkı · çizim sırası · çıta rengi) — 2026-12-22
+
+Contract: `contracts/TESLIM_REVIZE_AY_CONTRACT.md`
+
+- [ ] AY1 dev: `catalogDrift` + "Katalogda değişti · Güncelle" satırı (tablet + panel), testler, commit
+- [ ] AY2 dev: çizim sırası mekanik → tül → güneşlik → fon (`layerDrawList`), dokunma önceliği korunur (panel sıralama yardımcısı), testler, commit
+- [ ] AY3 dev: stor Çıta Rengi (7 seçenek + Diğer metni), özet/belge metni, testler, commit
+- [ ] PM: emülatör release APK + canlı panel doğrulaması, push (AAB perdeci revizeleriyle)
