@@ -2750,5 +2750,5 @@ Contract: `contracts/TESLIM_REVIZE_AZ_CONTRACT.md`
 
 Contract: `contracts/TESLIM_REVIZE_BA_CONTRACT.md`
 
-- [ ] BA dev: `windowSketchSvg` `measureLabels` seçeneği (PDF değişmez), panel `WindowSketchView` ölçülü + kutuyu kaplayan çizim, testler, commit
+- [x] BA dev: `windowSketchSvg` `measureLabels` seçeneği (PDF değişmez), panel `WindowSketchView` ölçülü + kutuyu kaplayan çizim, testler, commit
 - [ ] PM: panel (yerel, canlı veri) doğrulaması + PDF değişmedi kontrolü, push

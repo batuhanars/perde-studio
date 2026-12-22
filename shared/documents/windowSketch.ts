@@ -98,7 +98,12 @@ function round(value: number): number {
 }
 
 /** Pencere çizimi SVG dizgesi. Parçasız pencere patlamaz: boş gövde + "Toplam ? cm". */
-export function windowSketchSvg(sketch: WindowSketch): string {
+/**
+ * `measureLabels` (Teslim BA): ürün etiketleri ölçülü olur (panelin salt okunur çizimi, yanda tablo yok); Rustik "RUSTİK <cm>".
+ * Varsayılan false: PDF'te etiket yalnız ad (AZ3), çıktı değişmez.
+ */
+export function windowSketchSvg(sketch: WindowSketch, options: { measureLabels?: boolean } = {}): string {
+  const measureLabels = options.measureLabels === true;
   const parts: string[] = [];
   const pieces = sketch.pieces;
   const usable = BODY_W - GAP * Math.max(pieces.length - 1, 0);
@@ -121,7 +126,7 @@ export function windowSketchSvg(sketch: WindowSketch): string {
   const bodyH = BODY_H * layout.heightFactor;
   const bodyBottom = BODY_TOP + bodyH;
   const viewH = LABEL_H + TICK + bodyH + TOTAL_H;
-  const frame: LayerSvgFrame = { originX: SIDE, originY: BODY_TOP, scale: SKETCH_SCALE, bodyBottom: layout.body.bottom, body: layout.body, fontFamily: FONT_TEXT, nameOnly: true };
+  const frame: LayerSvgFrame = { originX: SIDE, originY: BODY_TOP, scale: SKETCH_SCALE, bodyBottom: layout.body.bottom, body: layout.body, fontFamily: FONT_TEXT, nameOnly: !measureLabels };
 
   // Gövde: üstü açık dikdörtgen (üst kenarı parçaların ⊓ işaretleri çizer).
   parts.push(
@@ -134,7 +139,7 @@ export function windowSketchSvg(sketch: WindowSketch): string {
   const labels = layout.placements.map(labelRegionPlacement).flatMap((placement) => {
     const layer = byId.get(placement.id);
     if (layer === undefined) return [];
-    const label = productCanvasLabel(placement, layer.name, null, { shrunkMeasureScale: PDF_MEASURE_SCALE, shortName: layerCanvasShortName(layer) ?? undefined });
+    const label = productCanvasLabel(placement, layer.name, measureLabels ? layer.measure : null, { shrunkMeasureScale: PDF_MEASURE_SCALE, shortName: layerCanvasShortName(layer) ?? undefined });
     return [{ placement, label }];
   });
   const glassTop = BODY_TOP + GLASS_INSET;

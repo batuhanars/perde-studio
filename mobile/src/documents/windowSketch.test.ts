@@ -604,3 +604,66 @@ describe('PDF çizimi katman detayları (Teslim Revize M)', () => {
     expect(svg.split('data-layer="duvar_kagidi"')[1]).toContain(`fill="${DOC_COLORS.pattern}"`);
   });
 });
+
+describe('windowSketchSvg measureLabels (Teslim BA, panel salt okunur çizim)', () => {
+  const full = (type: SketchLayer['type'], segmentId: string | null, extra: Partial<SketchLayer> = {}): SketchLayer => ({
+    ...layer(type as 'stor', segmentId ?? 'b'),
+    type,
+    segmentId,
+    name: type,
+    ...extra,
+  });
+  const measured = (layers: SketchLayer[]) => windowSketchSvg(sketch({ layers }), { measureLabels: true });
+
+  it('varsayılan çıktı değişmez: seçenek yok = false', () => {
+    const layers = [full('jaluzi', 'b', { name: 'Jaluzi', measure: '200 × 100' })];
+    expect(windowSketchSvg(sketch({ layers }))).toBe(windowSketchSvg(sketch({ layers }), { measureLabels: false }));
+    expect(windowSketchSvg(sketch({ layers }))).not.toContain('200 × 100');
+  });
+
+  it('true: ürün etiketi ölçülü; pencere ölçüleri duruyor', () => {
+    const svg = measured([full('jaluzi', 'b', { name: 'Jaluzi', measure: '200 × 100' })]);
+    expect(svg).toContain('JALUZİ');
+    expect(svg).toContain('200 × 100');
+    expect(svg).toContain('Toplam 369 cm');
+  });
+
+  it('true: dar kutuda ölçü iki satıra iner (productCanvasLabel sırası)', () => {
+    const results = [4, 6, 8, 10, 12, 16, 20, 30, 40].map((glass) =>
+      windowSketchSvg(
+        sketch({
+          pieces: [
+            { id: 'x', kind: 'wall', width: ok('50'), weight: 20 },
+            { id: 'a', kind: 'glass', width: ok(String(glass)), weight: glass },
+            { id: 'y', kind: 'wall', width: ok('50'), weight: 20 },
+          ],
+          layers: [full('stor', 'a', { name: 'Stor', measure: '100 × 150' })],
+        }),
+        { measureLabels: true }
+      )
+    );
+    expect(results.some((svg) => svg.includes('data-label-part="measure"'))).toBe(true);
+  });
+
+  it('true: Rustik "RUSTİK <cm>", ölçü boşsa "RUSTİK ?"', () => {
+    const svgFor = (extra: Partial<SketchLayer>) =>
+      measured([full('tul', null, { id: 'tul-1' }), full('rustik', null, { id: 'ru-1', attachedLayerIds: ['tul-1'], ...extra })]);
+    expect(svgFor({ width: 260 })).toContain('RUSTİK 260');
+    expect(svgFor({})).toContain('RUSTİK ?');
+  });
+
+  it('true: Rustik bandı altında mekanik etiketi (AZ3 bandı iki modda geçerli)', () => {
+    const svg = measured([
+      full('jaluzi', 'b', { id: 'j', name: 'Jaluzi', measure: '200 × 100' }),
+      full('tul', null, { id: 'f' }),
+      full('rustik', null, { id: 'ru-1', attachedLayerIds: ['f'], width: 260 }),
+    ]);
+    const rustik = svg.slice(svg.indexOf('data-layer="rustik"'));
+    const rect = rustik.match(/<rect x="[\d.]+" y="([\d.]+)" width="[\d.]+" height="([\d.]+)"/);
+    if (rect === null) throw new Error('rustik etiket kutusu yok');
+    const bandBottom = Number(rect[1]) + Number(rect[2]);
+    const label = svg.match(/<text data-label="jaluzi"[^>]* y="([\d.]+)"/);
+    expect(label).not.toBeNull();
+    expect(Number(label![1])).toBeGreaterThan(bandBottom);
+  });
+});
