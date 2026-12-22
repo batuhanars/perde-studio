@@ -1,6 +1,6 @@
 # Teslim Revize BI — Müşteri siparişinin adı "İş" — 2026-12-22
 
-**Durum:** YAZILDI 2026-12-22 (sahibi onayı; BH3 bitince devredilecek).
+**Durum:** BİTTİ 2026-12-22 (PM: emülatör release APK — müşteri ekranı İŞLER/Yeni İş/Son iş, İş #8, İşi Tamamla, İş Özeti, İş tarihi, arama ipucu; Sipariş Geç ve ürün durumları aynen; panel müşteri + sipariş sayfası + imalat föyü "İş #8"; push). Açık: imalat föyünde "İŞ" üst etiketi tekrar + SİPARİŞ NOTU/SİPARİŞE DAHİL DEĞİL başlıkları imalat föyü yerleşim turuna.
 **Kapsam:** tablet (`mobile/`) + panel (`panel/`) + `shared/` içindeki **kullanıcıya görünen metinler**. Kod adları (`Order`, `orders`, `/orders` rotası, dosya/fonksiyon/tip adları, i18n anahtarları) DEĞİŞMEZ. Bulut şeması değişmez, migration yok, paket yok.
 
 ## 1. Karar (sahibi, 12-22)
