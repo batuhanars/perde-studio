@@ -1,6 +1,6 @@
 # Teslim Revize BE — Müşteri durumu + İptal — 2026-12-22
 
-**Durum:** DEVREDİLDİ (sahibi onayı 2026-12-22: PM'in beş önerisi aynen).
+**Durum:** BİTTİ 2026-12-22 (PM doğrulama: emülatör release APK + panel + bulut; push).
 **Kaynak:** perdeci revizeleri 12-22 madde 1 (hafıza notu `perdeci-revizeleri-2026-12-22`). Kararlar: müşteri kartında son siparişin rozeti + "+N açık"; liste üstünde durum çipleri; yeni durum **İptal** (müşteri vazgeçti): iptal siparişte hiçbir işlem yok, fiyata/rapora girmez, geri alınabilir. "İşi bitti" = mevcut Tamamlandı, yeni hal yok.
 
 Dev push etmez, migration'ı uzağa uygulamaz (PM uygular), emülatöre/Gradle'a dokunmaz, paket eklemez, satır sonlarını korur. Contract dışı ihtiyaçta durur, PM'e döner.

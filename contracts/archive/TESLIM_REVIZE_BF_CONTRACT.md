@@ -1,6 +1,6 @@
 # Teslim Revize BF — panel: Markalar sol menüde, Katalog'un üstünde — 2026-12-22
 
-**Durum:** DEVREDİLDİ (sahibi isteği 2026-12-22: "katalog sayfasında kayıtlar/markalar ayrımı olmasın, ayrım sidebar'da; katalogda yalnız katalog kayıtları"; ardından değişti: "Markalar sekmesini kataloğun üstüne alalım sidebar tarafında" → ayrı menü satırı, Katalog'un hemen üstünde, iç içe DEĞİL).
+**Durum:** BİTTİ 2026-12-22 (PM doğrulama: emülatör release APK + panel + bulut; push).
 **Kapsam:** yalnız panel (Vue). Tablet, shared mantık, şema DEĞİŞMEZ. BC/BD'de yazılan bileşenler (`BrandsSection.vue`, `BrandFormSheet.vue`, `BrandMergeSheet.vue`) yeniden kullanılır, davranış değişmez.
 
 1. **Katalog sayfası (`/catalog`):** "Kayıtlar | Markalar" sekmesi KALKAR. Sayfa yalnız katalog kayıtlarını gösterir (bugünkü "Kayıtlar" görünümü: katalog sekmeleri, arama, marka çipleri, tablo, Yeni Kumaş).
