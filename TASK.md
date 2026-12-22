@@ -2772,5 +2772,5 @@ Contract: `contracts/TESLIM_REVIZE_BC_CONTRACT.md`
 
 Contract: `contracts/TESLIM_REVIZE_BD_CONTRACT.md`
 
-- [ ] BD dev: önizleme sayısı yalnız katılanlar, seçimden sonra "zaten var" yazısı yok (tablet + panel), testler, commit
+- [x] BD dev: önizleme sayısı yalnız katılanlar, seçimden sonra "zaten var" yazısı yok (tablet + panel), testler, commit
 - [ ] PM: emülatör + panel kontrol, push

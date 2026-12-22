@@ -49,7 +49,7 @@ export function BrandCombo({ brands, value, onChangeText, onPick, onPickNew, fie
         className={FIELD_CLASS}
         style={{ height: TOUCH.fieldHeight }}
       />
-      {choices.existing !== null && value.trim() !== '' && (
+      {choices.existing !== null && value.trim() !== '' && value.trim() !== choices.existing.name && (
         <AppText variant="body" className="font-sans-semibold text-[14.5px] text-text-secondary">
           Bu marka zaten var: {choices.existing.name}
         </AppText>

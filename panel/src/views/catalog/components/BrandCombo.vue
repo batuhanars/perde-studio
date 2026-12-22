@@ -38,7 +38,10 @@ function pick(name: string): void {
       @input="((open = true), emit('input'))"
       @keydown.escape="open = false"
     />
-    <p v-if="choices.existing && model.trim() !== ''" class="text-muted-foreground text-sm">
+    <p
+      v-if="choices.existing && model.trim() !== '' && model.trim() !== choices.existing.name"
+      class="text-muted-foreground text-sm"
+    >
       {{ $t('catalog.brand.exists', { name: choices.existing.name }) }}
     </p>
     <p v-if="choices.canCreate && choices.similar.length > 0" class="text-destructive text-sm">

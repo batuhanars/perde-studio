@@ -64,6 +64,12 @@ describe('BrandCombo (Teslim BC §2)', () => {
     expect(texts(tree).join('|')).toContain('Bu marka zaten var: ');
   });
 
+  it('metin markanın adıyla birebir aynıysa (listeden seçim sonrası) "zaten var" yazısı çıkmaz', () => {
+    const tree = renderCombo('Dowry Art');
+    expect(texts(tree).join('|')).not.toContain('Bu marka zaten var');
+    expect(labels(tree)).toEqual(['Dowry Art']);
+  });
+
   it('benzer adda uyarı çıkar ve Yeni marka satırı kalır', () => {
     const tree = renderCombo('Perekor');
     expect(labels(tree)).toContain('Yeni marka: Perekor');

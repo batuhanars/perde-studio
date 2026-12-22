@@ -244,7 +244,8 @@ export function planBrandMerge<F extends MergeFabricLike>(input: BrandMergeInput
     keep: filled,
     removedBrandIds: joining.map((brand) => brand.id),
     fabrics: changed,
-    moveCount: members.length,
+    // Yalnız katılan markaların kayıtları taşınır; kalan markanın kendi kayıtları sayılmaz.
+    moveCount: members.filter((fabric) => !belongsTo(fabric, keep) && joining.some((brand) => belongsTo(fabric, brand))).length,
     twins: [...twinCounts.values()],
   };
 }

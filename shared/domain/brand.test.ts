@@ -173,7 +173,7 @@ describe('planBrandMerge (§4)', () => {
     const fabrics = [fab('f1', 'Taç', 'k', 'Gold'), fab('f2', 'Tac', 'm', 'Silver'), fab('f3', 'Başka', 'x', 'Gold')];
     const plan = planBrandMerge({ brands, fabrics, keepId: 'k', mergeIds: ['m'], at: AT })!;
     expect(plan.fabrics.map((f) => [f.id, f.brandId, f.brand, f.archivedAt])).toEqual([['f2', 'k', 'Taç', null]]);
-    expect(plan.moveCount).toBe(2);
+    expect(plan.moveCount).toBe(1); // yalnız katılan markanın kaydı (f2); kalanın f1'i sayılmaz
     expect(plan.removedBrandIds).toEqual(['m']);
     expect(plan.twins).toEqual([]);
   });
@@ -259,5 +259,14 @@ describe('modelSuggestions / brandFabricCount (§3)', () => {
 
   it('kayıt sayısı', () => {
     expect(brandFabricCount(fabrics, k)).toBe(5);
+  });
+});
+
+describe('planBrandMerge önizleme sayısı (Teslim BD)', () => {
+  it('TabletBB(1) + TabletBX(1): kalan TabletBB iken 1, kalan TabletBX iken de 1', () => {
+    const list = [brand('a', 'TabletBB'), brand('b', 'TabletBX')];
+    const fabrics = [fab('f1', 'TabletBB', 'a', 'M1'), fab('f2', 'TabletBX', 'b', 'M2')];
+    expect(planBrandMerge({ brands: list, fabrics, keepId: 'a', mergeIds: ['b'], at: T })!.moveCount).toBe(1);
+    expect(planBrandMerge({ brands: list, fabrics, keepId: 'b', mergeIds: ['a'], at: T })!.moveCount).toBe(1);
   });
 });

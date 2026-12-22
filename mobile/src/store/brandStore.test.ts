@@ -97,7 +97,7 @@ describe('mergeBrands (§4)', () => {
   it('kayıtlar taşınır, ikizin yenisi arşive gider (silinmez), katılan marka listeden çıkar; plan döner', () => {
     const { keep, join } = setup();
     const plan = cat().mergeBrands(keep, [join], T1)!;
-    expect(plan.moveCount).toBe(3);
+    expect(plan.moveCount).toBe(2); // yalnız katılan markanın iki kaydı
     expect(plan.twins).toEqual([{ label: 'Taç · Blackout', count: 1 }]);
     expect(cat().brands.map((b) => b.id)).toEqual([keep]);
     const byModel = (model: string) => cat().fabrics.find((f: Fabric) => f.model === model)!;
