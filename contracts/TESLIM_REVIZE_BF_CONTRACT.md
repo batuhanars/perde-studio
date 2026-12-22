@@ -15,3 +15,10 @@ Kurallar: push yok, emülatör/Gradle yok, paket yok, satır sonları korunur. C
 
 ## Kabul (PM, panel yerel vite)
 Katalogda sekme yok, yalnız kayıtlar; sol menüde Katalog'un üstünde Markalar satırı; Markalar sayfasında liste + form + Birleştir; aktif satırlar doğru; daraltılmış mod ve dar ekran bozulmuyor.
+
+## BF2 — Yeni Marka (sahibi 2026-12-22: "marka modülünde yeni marka ekleme yok")
+
+1. Markalar sayfasında sağ üstte **"Yeni Marka"** düğmesi (Katalog'daki "Yeni Kumaş" deseni), yalnız yazabilen yöneticiye. Mevcut `BrandFormSheet` boş açılır: ad zorunlu + tedarikçi alanları (aynı doğrulamalar).
+2. Ad kontrolü BC'deki kuralla: aynı katlanmış ad / `brand_key` eşleşmesi varsa **"Bu marka zaten var: X"** ve kayıt yok; benzer ad varsa BC'deki benzerlik uyarısı, yine de eklenebilir.
+3. Kayıtsız marka geçerlidir (0 kayıt). Sunucuya brands satırı olarak gider (mevcut senkron/yazma yolu, yeni RPC yok). Tablete senkronla iner; tabletin BrandCombo'sunda seçilebilir görünür.
+4. Bulut şeması değişmez. Kayıtsız markanın bulutta silinmeye ya da "kullanılmayan marka temizliği"ne takılmadığını koddan doğrula, raporda yaz.

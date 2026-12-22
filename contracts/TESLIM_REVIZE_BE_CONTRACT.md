@@ -60,3 +60,12 @@ Panel tabletten önce güncellenir. Perdeci tableti güncelleyene kadar panelde 
 ## Rapor
 Commit hash(ler)i, migration dosya adı, yerel şema sürümü (önce → sonra), toplam/ciro gösteren yerler ve iptal dışlaması (dosya:satır), seçilen rozet tonu, değişen dosyalar, test sayısı (önce → sonra), contract dışı gözlemler.
 Commit: `Teslim BE: ...`. Commit öncesi `mobile/`: `npx tsc --noEmit` + `npx jest`; `panel/`: `npm run build` + `npm run lint` temiz.
+
+## BE2 — PM doğrulama bulguları (2026-12-22)
+
+Migration uzakta (20261224000000_order_cancel). Eski APK senkronu temiz; tablette iptal → buluta indi, rozet/çip/şerit/ölçü salt okunur tamam. Düzeltilecekler:
+
+1. **Panel: iptal siparişte "Düzenle" (teslim tarihi + not) açılıyor ve YAZIYOR.** Kanıt: iptal #8'e panelden teslim tarihi 30.12.2026 kaydedildi, bulutta duruyor. İptalde düğme pasif (ölçüdeki gibi açıklama: "İptal edilen sipariş düzenlenemez; önce iptali geri alın."), tutuş ALINMAZ. Tek tek düğme yamamak yetmez: **panelin bütün sipariş yazmaları tek kapıdan** (`useOrderEdit` ya da ortak koruma) iptal siparişi reddetsin (teslim, not, iskonto, kapora/ödeme, ürün durumu, ölçü, kilit). Raporda hangi yazma yollarını kapıya bağladığını dosya:satır listele.
+2. **Panel: yanlış açıklama.** Kilitsiz-iptal siparişte form altında "Tamamlanmış siparişin notu değiştirilemez; önce düzenlemeye açın." yazıyor. İptalde iptal metni, kilitte kilit metni.
+3. **Tablet Sipariş Özeti: iptalde ürün durumu menüleri ve "Tümünü Sipariş Verildi Yap" etkin görünüyor**; onay penceresi açılıyor, Uygula hiçbir şey yapmıyor (store reddediyor, veri güvende ama ekran yanıltıyor). İptalde ikisi de gizli ya da pasif; durum metni salt okunur gösterilir. Panel Özet sekmesinde aynısı varsa aynı kural.
+4. Test: panel tarafı kapının saf mantığı shared'de ise jest testi; tablette ürün durumu yazımının iptalde reddi testli.
