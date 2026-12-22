@@ -63,3 +63,13 @@ Bu turda yalnız tip/okuma uyumu: panel `fabrics` okurken `brand_id` gelmesi bir
 Commit hash(ler)i, migration dosya adı, yerel şema sürümü (önce → sonra), §3 doğrulamalarının sonucu (dosya:satır), değişen dosyalar, test sayısı (önce → sonra), contract dışı gözlemler.
 
 Commit: `Teslim BB: ...` (bir ya da birkaç). Commit öncesi `mobile/`: `npx tsc --noEmit` + `npx jest`; `panel/`: `npm run build` + `npm run lint` temiz.
+
+## BB2 — Sürüm yükseltmesinde tam çekiş (PM bulgusu, 2026-12-22)
+**Sorun (emülatörde görüldü + koddan):** Uzak migration uygulandıktan sonra eski sürüm (şema 27) senkron yapınca `brands` satırlarını yok sayar ama imleci ilerletir (`engine.ts:278`). Tablet yeni sürüme (28) geçince `runTurn` saklı imleçle devam eder (`engine.ts:314`), markalar bir daha hiç inmez; `fabrics.brand_id` değerleri de inmez (o satırlar da imleç gerisinde). Perdeci güncellemeden önce mutlaka eski sürümle senkron yapacak, yani bu kesin yaşanır.
+**Çözüm:**
+1. Senkron önbelleği imlecin hangi yerel şema sürümüyle alındığını saklar (ör. `cursorSchema`). İmleç yazılan her yerde o anki `CURRENT_SCHEMA_VERSION` da yazılır.
+2. `runTurn` (ilk eşitleme yapılmış dalda): `cursorSchema` yoksa ya da `CURRENT_SCHEMA_VERSION`dan küçükse, önce bekleyenler itilir (bugünkü sıra), sonra çekiş `cursor = null` ile yapılır (tam çekiş; `engine.ts:358`deki ret yolunun kullandığı mekanizma). Bitince imleç + `cursorSchema` yazılır; sonraki turlar artımlı.
+3. Önbellekte alan olmayan mevcut kurulumlar (bugün sahadaki tablet) "eski" sayılır: güncellemeden sonraki ilk turda bir kez tam çekiş.
+4. Tam çekiş bekleyen yerel değişikliği ezmemeli: itme önce yapılır; itme reddi/çevrimdışı durumunda bugünkü davranış neyse o (çekiş yapılmıyorsa yapılmaz). Bunu koddan doğrula, raporda dosya:satır.
+5. Testler: eski önbellek (alan yok) → tam çekiş `null` imleçle çağrılır; `cursorSchema` güncel → artımlı; `cursorSchema` eski → tam çekiş, sonra güncellenir; tam çekişte `brands` yerelde dolar ve `fabrics.brand_id` yazılır.
+
