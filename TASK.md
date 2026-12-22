@@ -2773,4 +2773,4 @@ Contract: `contracts/TESLIM_REVIZE_BC_CONTRACT.md`
 Contract: `contracts/TESLIM_REVIZE_BD_CONTRACT.md`
 
 - [x] BD dev: önizleme sayısı yalnız katılanlar, seçimden sonra "zaten var" yazısı yok (tablet + panel), testler, commit
-- [ ] PM: emülatör + panel kontrol, push
+- [x] PM: emülatör + panel kontrol, push. 2026-12-22: tam ad "TabletBB" → yazı yok, "tablet-bb" → "zaten var" (tablet + panel); birleştirme önizlemesi Panel BB2(1)+TabletBB(2): kalan TabletBB → "1 kayıt", kalan Panel BB2 → "2 kayıt" (birleştirilmedi).
