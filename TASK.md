@@ -2782,9 +2782,9 @@ Contract: `contracts/TESLIM_REVIZE_BE_CONTRACT.md`
 - [x] BE dev: `orders.cancelled_at` (bulut + tablet + eşleme + yedek), rozet/açık/salt okunur, İptal Et / Geri Al (tablet + panel), toplamlardan dışlama, müşteri kartı + durum çipleri (tablet + panel), testler, commit
 - [ ] PM: canlıda geri alınan deneme, yedek, migration, emülatör release APK (iptal/geri al, kilitli iptal, kart/çipler, yeniden açılış), panel, eski APK senkronu, push
 
-# Teslim Revize BF (panel: Markalar sol menüde) — 2026-12-22
+# Teslim Revize BF (panel: Markalar sol menüde, Katalog'un üstünde) — 2026-12-22
 
 Contract: `contracts/TESLIM_REVIZE_BF_CONTRACT.md`
 
-- [ ] BF dev: katalogdan sekme kalkar, `/catalog/brands` sayfası, Birleştir oraya, sol menüde Katalog altında Markalar (children), build + lint, commit
+- [ ] BF dev: katalogdan sekme kalkar, `/brands` sayfası, Birleştir oraya, sol menüde Katalog'un üstünde Markalar satırı, build + lint, commit
 - [ ] PM: panel kontrol, push
