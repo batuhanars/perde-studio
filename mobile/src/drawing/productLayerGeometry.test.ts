@@ -439,9 +439,10 @@ describe('rustik başlık, çubuk ve etiket (Teslim AZ)', () => {
     expect(rustikLabel({ x: 0, y: 100, width: 400, rustikRow: 0, rustikLined: false, rustikLength: '240' }, K)).toBeNull();
   });
 
-  it('etiket çubuğun hemen altında, ortalı; alt kat başlığı üst katın etiketine binmez', () => {
+  it('etiket çubuğun hemen altında, sola hizalı (AZ2); alt kat başlığı üst katın etiketine binmez', () => {
     const upper = rustikLabel(lined(400, '240'), K)!;
-    expect((upper.left + upper.right) / 2).toBeCloseTo(200);
+    expect(upper.left).toBe(0); // placement.x = sol başlığın sol kenarı
+    expect(upper.right).toBeCloseTo(labelLength('RUSTİK 240'));
     expect(upper.top).toBe(100 + K + K);
     const [lowerKnob] = rustikCenters({ x: 0, y: 100, width: 400, rustikRow: 1 }, K);
     expect(lowerKnob.y - K).toBeGreaterThanOrEqual(upper.bottom);

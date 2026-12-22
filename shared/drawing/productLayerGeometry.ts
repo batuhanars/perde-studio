@@ -260,7 +260,7 @@ export interface RustikLabel {
 }
 
 /**
- * Atanmış rustiğin etiketi (Teslim AZ): çubuğun hemen altında, ortalı, "RUSTİK <cm>"; çubuğa sığmıyorsa yalnız "RUSTİK",
+ * Atanmış rustiğin etiketi (Teslim AZ): çubuğun hemen altında, sola hizalı (AZ2), "RUSTİK <cm>"; çubuğa sığmıyorsa yalnız "RUSTİK",
  * o da sığmıyorsa `null`. Atanmamış (çizgisiz) rustikte `null`. `radius` başlık yarıçapı; uzunluk çubuk boyu
  * (merkezler arası) ile sınanır (`labelFits`).
  */
@@ -275,9 +275,10 @@ export function rustikLabel(
   const text = labelFits(full, space) ? full : labelFits(RUSTIK_LABEL_NAME, space) ? RUSTIK_LABEL_NAME : null;
   if (text === null) return null;
   const length = labelLength(text);
-  const cx = (rod.p1.x + rod.p2.x) / 2;
+  // Sola hizalı (Teslim AZ2): sol kenar sol başlığın sol kenarı; ortalı etiket üstteki mekanik etiketine biniyordu.
+  const left = rod.p1.x - radius;
   const top = rod.p1.y + radius;
-  return { text, left: cx - length / 2, top, right: cx + length / 2, bottom: top + LABEL_HEIGHT_DP };
+  return { text, left, top, right: left + length, bottom: top + LABEL_HEIGHT_DP };
 }
 
 /**
