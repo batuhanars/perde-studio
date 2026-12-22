@@ -120,6 +120,7 @@ function order(overrides: Partial<Order> = {}, layers: ProductLayer[] = [tul(), 
     depositMethod: 'cash',
     payments: [{ id: 'pay1', paidOn: '2026-11-29', amount: 250, method: 'transfer' }],
     lockedAt: null,
+    cancelledAt: null,
     contract: null,
     items: [
       { id: 'i1', name: 'Korniş', quantity: 3, unit: 'adet', unitPrice: 15.25, supplyStatus: 'ordered' },
@@ -435,7 +436,7 @@ describe('yedek (test 6): v26 yedeği v27 uygulamada geri yüklenir', () => {
     const candidate = openNodeDb(backupPath);
     const inspection = inspectBackup(candidate);
     expect(inspection).toEqual({ ok: true, snapshotAt: T0, customerCount: 1, orderCount: 2 });
-    expect(readUserVersion(candidate)).toBe(28);
+    expect(readUserVersion(candidate)).toBe(29);
     candidate.close();
 
     // canlı veritabanı v27, içinde başka veri var

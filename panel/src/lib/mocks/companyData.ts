@@ -131,6 +131,7 @@ function buildSeed(): Seed {
         note: null,
         archived_at: null,
         locked_at: null,
+        cancelled_at: null,
         payment_terms: null,
       },
       {
@@ -144,6 +145,7 @@ function buildSeed(): Seed {
         note: null,
         archived_at: null,
         locked_at: older,
+        cancelled_at: null,
         payment_terms: null,
       },
       {
@@ -157,6 +159,7 @@ function buildSeed(): Seed {
         note: null,
         archived_at: null,
         locked_at: null,
+        cancelled_at: null,
         payment_terms: null,
       },
       {
@@ -170,6 +173,7 @@ function buildSeed(): Seed {
         note: null,
         archived_at: archivedAt,
         locked_at: null,
+        cancelled_at: null,
         payment_terms: null,
       },
       {
@@ -183,6 +187,7 @@ function buildSeed(): Seed {
         note: 'Örnek sipariş notu: teslimat öncesi arayın.',
         archived_at: null,
         locked_at: null,
+        cancelled_at: null,
         payment_terms: null,
       },
       // Kilitli sipariş, iki imzalı sözleşmeyle (sözleşme kaydı `withSignedContract` ile eklenir).
@@ -197,6 +202,7 @@ function buildSeed(): Seed {
         note: null,
         archived_at: null,
         locked_at: isoDaysAgo(5),
+        cancelled_at: null,
         payment_terms: 'Örnek ödeme şartı: kalan tutar tesliminde ödenir.',
       },
     ],

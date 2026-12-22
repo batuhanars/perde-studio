@@ -503,6 +503,13 @@ export interface MeasurementStore {
    */
   lockOrder: (orderId: string, now: string) => void;
   /**
+   * Siparişi iptal eder (Teslim Revize BE; `cancelledAt = at`, ISO). Zaten iptalse no-op. Kilitli sipariş de iptal
+   * edilir; kilit, sözleşme ve imzalar yerinde kalır. İptal sipariş bundan sonra tamamen salt okunur (`uncancelOrder` hariç).
+   */
+  cancelOrder: (orderId: string, at: string) => void;
+  /** İptali geri alır: kilitliyse "Tamamlandı"ya, değilse "Ölçü alınıyor"a (`measuring`) döner. İptal değilse no-op. */
+  uncancelOrder: (orderId: string) => void;
+  /**
    * Kilidi kaldırır (`lockedAt = null`). Onay sorusu ekranın işi. Kilitli değilse no-op.
    * Varsayılan: sözleşme kaydı (görüntü + imzalar) aynı yazımda silinir (S-g). `keepContract: true`
    * (Teslim Revize P3): sözleşme olduğu gibi kalır, `contract.reopenedAt` `at` zamanını (verilmezse şimdiyi)

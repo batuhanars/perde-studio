@@ -2,10 +2,11 @@ import { useRouter } from 'expo-router';
 import { useEffect, useRef, useState } from 'react';
 import { type LayoutChangeEvent, View } from 'react-native';
 
-import { confirmUnlockOrder } from '../../components/shared/confirmOrderLock';
+import { confirmUncancelOrder, confirmUnlockOrder } from '../../components/shared/confirmOrderLock';
+import { CancelledStrip } from '../../components/shared/CancelledStrip';
 import { EditHoldStrip } from '../../components/shared/EditHoldStrip';
 import { LockedStrip } from '../../components/shared/LockedStrip';
-import { lockedLabel } from '@shared/domain/order';
+import { cancelledLabel, lockedLabel } from '@shared/domain/order';
 import { useMeasurementStore } from '../../store/measurementStore';
 import { useAccountReadOnly } from '../../store/authStore';
 import { useEditHolder } from '../../store/editHoldStore';
@@ -124,6 +125,9 @@ export function MeasurementScreen() {
     const order = state.orders.find((candidate) => candidate.id === state.selectedOrderId);
     return order === undefined ? null : lockedLabel(order);
   });
+  // Teslim Revize BE: iptal sipariş (kilitli de olsa) iptal şeridi gösterir; `orderLocked` iptali de kapsar (tam salt okunur).
+  const cancelledOrderRef = useMeasurementStore((state) => state.orders.find((candidate) => candidate.id === state.selectedOrderId));
+  const cancelledText = cancelledOrderRef === undefined ? null : cancelledLabel(cancelledOrderRef);
   const isEmpty = roomCount === 0;
 
   const previousRoomCountRef = useRef(roomCount);
@@ -165,7 +169,11 @@ export function MeasurementScreen() {
 
         {selectedOrderId !== null && <EditHoldStrip orderId={selectedOrderId} />}
 
-        {orderLocked && lockedText !== null && selectedOrderId !== null && (
+        {cancelledText !== null && cancelledOrderRef !== undefined && (
+          <CancelledStrip label={cancelledText} onUncancel={accountReadOnly ? undefined : () => confirmUncancelOrder(cancelledOrderRef)} />
+        )}
+
+        {cancelledText === null && orderLocked && lockedText !== null && selectedOrderId !== null && (
           <LockedStrip label={lockedText} onUnlock={accountReadOnly ? undefined : () => confirmUnlockOrder(selectedOrderId)} />
         )}
 

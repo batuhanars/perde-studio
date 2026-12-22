@@ -2,10 +2,10 @@ import { Fragment, useRef, useState } from 'react';
 import { Pressable, View } from 'react-native';
 
 import type { Rect } from '../../components/shared/keypadPosition';
-import { confirmLockOrder, confirmUnlockOrder } from '../../components/shared/confirmOrderLock';
+import { confirmCancelOrder, confirmLockOrder, confirmUncancelOrder, confirmUnlockOrder } from '../../components/shared/confirmOrderLock';
 import { NumericKeypad } from '../../components/shared/NumericKeypad';
 import { AppText } from '../../components/ui/AppText';
-import { isOrderLocked, type Order, type OrderPayment } from '@shared/domain/order';
+import { isOrderCancelled, isOrderLocked, type Order, type OrderPayment } from '@shared/domain/order';
 import { formatDiscount, orderMoney, orderMoneyRows, type MoneySign } from '@shared/domain/orderSummary';
 import { formatMoney } from '@shared/domain/pricing';
 import { useAccountReadOnly } from '../../store/authStore';
@@ -134,7 +134,9 @@ export function MoneyCard({ order }: { order: Order }) {
   // Salt okunur hesap ya da başka istemcide düzenlenen sipariş (Web D1): ödeme, iskonto ve kilit düğmeleri kapalı.
   const accountOnlyReadOnly = useAccountReadOnly();
   const editBlocked = useEditHolder(order.id) !== null;
-  const accountReadOnly = accountOnlyReadOnly || editBlocked;
+  const cancelled = isOrderCancelled(order);
+  // İptal sipariş tamamen salt okunur (Teslim Revize BE): kapora/ödeme/iskonto, belge ve kilit düğmeleri kapalı; yalnız İptali Geri Al.
+  const accountReadOnly = accountOnlyReadOnly || editBlocked || cancelled;
   const locked = isOrderLocked(order);
   const setOrderDiscountDivisor = useMeasurementStore((state) => state.setOrderDiscountDivisor);
   const money = orderMoney(order);
@@ -238,7 +240,7 @@ export function MoneyCard({ order }: { order: Order }) {
         );
       })}
 
-      {locked && (
+      {locked && !cancelled && (
         <View className="mt-3">
           <DocumentButtons order={order} />
         </View>
@@ -264,6 +266,18 @@ export function MoneyCard({ order }: { order: Order }) {
         >
           <AppText variant="body" className="font-sans-bold text-base text-white">
             Siparişi Kilitle
+          </AppText>
+        </Pressable>
+      )}
+      {!accountOnlyReadOnly && !editBlocked && (
+        <Pressable
+          onPress={() => (cancelled ? confirmUncancelOrder(order) : confirmCancelOrder(order))}
+          accessibilityLabel={cancelled ? 'İptali Geri Al' : 'Siparişi İptal Et'}
+          className="mt-3 items-center justify-center rounded-xl border border-line-strong bg-white"
+          style={{ minHeight: TOUCH.buttonMin }}
+        >
+          <AppText variant="body" className={cancelled ? 'font-sans-bold text-base text-text-secondary' : 'font-sans-bold text-base text-danger-fg'}>
+            {cancelled ? 'İptali Geri Al' : 'Siparişi İptal Et'}
           </AppText>
         </Pressable>
       )}

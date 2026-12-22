@@ -210,7 +210,7 @@ export function useMeasureEditor(orderId: MaybeRefOrGetter<string>) {
       phase.value = 'notfound'
       return
     }
-    if (order.lockedAt !== null) {
+    if (order.lockedAt !== null || order.cancelledAt !== null) {
       phase.value = 'locked'
       return
     }

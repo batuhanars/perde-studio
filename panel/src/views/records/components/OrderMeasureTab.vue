@@ -11,6 +11,7 @@ const props = defineProps<{ order: Order; shop: ShopSettings }>()
 // "Ölçüyü Düzenle" (Web D4a): tamamlanmış sipariş önce "Düzenlemek için aç"tan geçer; tutuş başkasındaysa pasif.
 const { holder, isMine } = useOrderEditHold(() => props.order.id)
 const editBlockedReason = computed(() => {
+  if (props.order.cancelledAt !== null) return 'records.order.measure.editCancelled'
   if (props.order.lockedAt !== null) return 'records.order.measure.editLocked'
   if (holder.value !== null && !isMine.value) return 'records.order.measure.editHeld'
   return null

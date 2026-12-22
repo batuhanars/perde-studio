@@ -4,7 +4,7 @@ import { BackButton } from '../../components/shared/BackButton';
 import { EditHoldMenuButton } from '../../components/shared/EditHoldMenuButton';
 import { AppText } from '../../components/ui/AppText';
 import { orderDay } from '@shared/domain/archiveSearch';
-import { formatOrderNumber, isOrderLocked, type Order } from '@shared/domain/order';
+import { formatOrderNumber, isOrderCancelled, isOrderLockedOrCancelled, type Order } from '@shared/domain/order';
 import { useAccountReadOnly } from '../../store/authStore';
 import { useEditHolder } from '../../store/editHoldStore';
 import { DeliveryDateBox } from './DeliveryDateBox';
@@ -30,7 +30,7 @@ export function SummaryTopBar({ order, subtitle, onBack, onDeliveryDateChange, o
   // Hesap salt okunur ya da sipariş başka istemcide düzenleniyor (Web D1): tarihler değişmez.
   const accountReadOnly = useAccountReadOnly();
   const editBlocked = useEditHolder(order.id) !== null;
-  const readOnly = accountReadOnly || editBlocked;
+  const readOnly = accountReadOnly || editBlocked || isOrderCancelled(order);
   return (
     <View
       className="flex-row items-center gap-3 border-b border-line-strong bg-surface px-5 py-2"
@@ -53,7 +53,7 @@ export function SummaryTopBar({ order, subtitle, onBack, onDeliveryDateChange, o
           value={orderDay(order.orderDate)}
           onChange={(stored) => stored !== null && onOrderDateChange(stored)}
           clearable={false}
-          disabled={isOrderLocked(order) || readOnly}
+          disabled={isOrderLockedOrCancelled(order) || readOnly}
           accessibilityLabel="Sipariş tarihi"
         />
         <DeliveryDateBox

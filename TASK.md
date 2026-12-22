@@ -2779,7 +2779,7 @@ Contract: `contracts/TESLIM_REVIZE_BD_CONTRACT.md`
 
 Contract: `contracts/TESLIM_REVIZE_BE_CONTRACT.md`
 
-- [ ] BE dev: `orders.cancelled_at` (bulut + tablet + eşleme + yedek), rozet/açık/salt okunur, İptal Et / Geri Al (tablet + panel), toplamlardan dışlama, müşteri kartı + durum çipleri (tablet + panel), testler, commit
+- [x] BE dev: `orders.cancelled_at` (bulut + tablet + eşleme + yedek), rozet/açık/salt okunur, İptal Et / Geri Al (tablet + panel), toplamlardan dışlama, müşteri kartı + durum çipleri (tablet + panel), testler, commit
 - [ ] PM: canlıda geri alınan deneme, yedek, migration, emülatör release APK (iptal/geri al, kilitli iptal, kart/çipler, yeniden açılış), panel, eski APK senkronu, push
 
 # Teslim Revize BF (panel: Markalar sol menüde) — 2026-12-22

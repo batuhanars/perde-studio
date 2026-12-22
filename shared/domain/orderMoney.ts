@@ -1,4 +1,4 @@
-import { isOrderLocked, normalizePaymentMethod, type Order, type OrderItem, type OrderPayment, type PaymentMethod } from './order';
+import { isOrderCancelled, isOrderLocked, normalizePaymentMethod, type Order, type OrderItem, type OrderPayment, type PaymentMethod } from './order';
 import { deliveryDateToPickerValue } from './orderSummary';
 import { isIncluded } from './product';
 import { DEFAULT_SUPPLY_STATUS, type SupplyStatus } from './supplyStatus';
@@ -50,7 +50,8 @@ export const MONEY_ALLOWED_WHEN_LOCKED: Readonly<Record<MoneyAction, boolean>> =
 };
 
 /** İşlem bu siparişte yapılabilir mi (kilit kuralı). */
-export function canEditMoney(order: Pick<Order, 'lockedAt'>, action: MoneyAction): boolean {
+export function canEditMoney(order: Pick<Order, 'lockedAt'> & Partial<Pick<Order, 'cancelledAt'>>, action: MoneyAction): boolean {
+  if (isOrderCancelled(order)) return false; // iptal sipariş: hiçbir para işlemi yok (Teslim Revize BE)
   return !isOrderLocked(order) || MONEY_ALLOWED_WHEN_LOCKED[action];
 }
 

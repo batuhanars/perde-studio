@@ -2,7 +2,7 @@ import { memo } from 'react';
 import { View } from 'react-native';
 
 import type { Customer } from '@shared/domain/customer';
-import type { CustomerOrderStats } from '@shared/domain/order';
+import type { CustomerStatusSummary } from '@shared/domain/customerStatus';
 import type { ArchiveRecordActions } from '../../archive/ArchiveMenuButton';
 import { CustomerCard } from './CustomerCard';
 
@@ -10,8 +10,8 @@ interface CustomerCardRowProps {
   customers: Customer[];
   /** Kart genişliği — liste genişliğinden BİR KEZ hesaplanır (`CustomersScreen`, H2-c). */
   cardWidth: number;
-  /** Müşteri id → sayaçlar (H2-d); siparişi olmayan müşteri haritada yoktur. */
-  stats: ReadonlyMap<string, CustomerOrderStats>;
+  /** Müşteri id → durum özeti (H2-d, Teslim Revize BE); siparişi olmayan müşteri haritada yoktur. */
+  stats: ReadonlyMap<string, CustomerStatusSummary>;
   onPressCustomer: (id: string) => void;
   /** Arşiv ekranında verilir: kartlar açılmaz, ⋮ → "Arşivden Çıkar" / "Kalıcı Olarak Sil" (Arşiv Arama A-e, Teslim D-c). */
   archiveActions?: ArchiveRecordActions;
@@ -32,14 +32,12 @@ export const CustomerCardRow = memo(function CustomerCardRow({
   return (
     <View className="flex-row gap-3">
       {customers.map((customer) => {
-        const own = stats.get(customer.id);
         return (
           <CustomerCard
             key={customer.id}
             customer={customer}
             width={cardWidth}
-            orderCount={own?.orderCount ?? 0}
-            lastOrderDate={own?.lastOrderDate ?? null}
+            summary={stats.get(customer.id)}
             onPress={onPressCustomer}
             archiveActions={archiveActions}
           />

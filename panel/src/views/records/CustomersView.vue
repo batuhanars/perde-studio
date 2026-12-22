@@ -6,6 +6,7 @@ import {
   emptyCustomersMessage,
   type CustomerFilter,
 } from '@shared/domain/customer'
+import type { CustomerStatusFilter } from '@shared/domain/customerStatus'
 import { activeOrders } from '@shared/domain/order'
 import CustomerFormSheet from './components/CustomerFormSheet.vue'
 import RecordsSearchBar from './components/RecordsSearchBar.vue'
@@ -22,9 +23,10 @@ const formOpen = ref(false)
 const query = ref('')
 const filter = ref<CustomerFilter>('all')
 const range = ref<DateRange | null>(null)
+const status = ref<CustomerStatusFilter>('all')
 
 const state = computed(() => companyData.data.value)
-const result = useArchiveSearch(state, filter, query, range)
+const result = useArchiveSearch(state, filter, query, range, status)
 
 // Kayıt hiç yok ↔ hepsi arşivli: iki ayrı metin (tabletteki `emptyCustomersMessage`).
 const emptyMessage = computed(() =>
@@ -36,7 +38,9 @@ const emptyMessage = computed(() =>
     : null,
 )
 const statsOrders = computed(() => activeOrders(state.value?.orders ?? []))
-const noFilters = computed(() => query.value.trim() === '' && range.value === null)
+const noFilters = computed(
+  () => query.value.trim() === '' && range.value === null && status.value === 'all',
+)
 const resultEmptyMessage = computed(() =>
   emptyMessage.value !== null && noFilters.value ? emptyMessage.value : t('records.noMatch'),
 )
@@ -70,7 +74,9 @@ function openCustomer(id: string): void {
           v-model:query="query"
           v-model:filter="filter"
           v-model:range="range"
+          v-model:status="status"
           show-filter
+          show-status
         />
         <AlertMessage v-if="actions.error.value" variant="error">
           {{ actions.error.value }}

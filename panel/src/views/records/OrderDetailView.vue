@@ -1,9 +1,15 @@
 <script setup lang="ts">
-import { formatOrderDate, formatOrderNumber, lockedLabel } from '@shared/domain/order'
+import {
+  cancelledLabel,
+  formatOrderDate,
+  formatOrderNumber,
+  lockedLabel,
+} from '@shared/domain/order'
 import { formatDeliveryDate, summarySubtitle } from '@shared/domain/orderSummary'
 import { crumbOverride, crumbTrail } from '@/lib/breadcrumb'
 import OrderEditHold from './components/OrderEditHold.vue'
 import OrderHeaderEdit from './components/OrderHeaderEdit.vue'
+import OrderCancel from './components/OrderCancel.vue'
 import OrderUnlock from './components/OrderUnlock.vue'
 import OrderDocumentButtons from './components/OrderDocumentButtons.vue'
 import OrderMeasureTab from './components/OrderMeasureTab.vue'
@@ -121,11 +127,24 @@ onBeforeUnmount(() => {
         <OrderEditHold :order-id="order.id" />
 
         <div
-          v-if="lockedLabel(order)"
+          v-if="cancelledLabel(order)"
+          class="border-border bg-muted text-muted-foreground flex flex-wrap items-center justify-between gap-3 rounded-lg border px-4 py-2 text-sm font-semibold"
+        >
+          <p>{{ cancelledLabel(order) }}</p>
+          <OrderCancel :order="order" />
+        </div>
+        <div
+          v-else-if="lockedLabel(order)"
           class="border-alert-success-border bg-alert-success-bg text-alert-success flex flex-wrap items-center justify-between gap-3 rounded-lg border px-4 py-2 text-sm font-semibold"
         >
           <p>{{ lockedLabel(order) }}</p>
-          <OrderUnlock :order="order" />
+          <div class="flex flex-wrap gap-2">
+            <OrderUnlock :order="order" />
+            <OrderCancel :order="order" />
+          </div>
+        </div>
+        <div v-else class="flex justify-end">
+          <OrderCancel :order="order" />
         </div>
 
         <OrderHeaderEdit :key="order.id" :order="order" />

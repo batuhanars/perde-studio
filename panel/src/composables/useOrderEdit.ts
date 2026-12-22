@@ -1,5 +1,5 @@
 import { orderChangeRows } from '@shared/sync/orderRowsDiff'
-import type { Order } from '@shared/domain/order'
+import { isOrderCancelled, type Order } from '@shared/domain/order'
 
 /**
  * Sipariş düzenleme tutuşu + yazma (Web D3): pencere açılırken tutuş alınır (`begin`), Kaydet yazar ve bırakır
@@ -12,7 +12,10 @@ export function useOrderEdit(order: () => Order) {
   const write = useCompanyWrite()
   const { writeErrorText } = useWriteError()
 
-  const lockedByOther = computed(() => holder.value !== null && !isMine.value)
+  // İptal sipariş tamamen salt okunur (Teslim Revize BE): düğmeler tutuş başkasındaymış gibi pasif.
+  const lockedByOther = computed(
+    () => isOrderCancelled(order()) || (holder.value !== null && !isMine.value),
+  )
   const busy = computed(
     () => claim.isPending.value || write.isPending.value || release.isPending.value,
   )

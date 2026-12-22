@@ -61,6 +61,7 @@ function order(id: string, deliveryDate: string | null): Order {
     deposit: null,
     depositMethod: null, payments: [],
     lockedAt: null,
+    cancelledAt: null,
     contract: null,
     items: [],
     rooms: [{ id: `${id}-r`, sortIndex: 0, name: 'Salon', windows: [{ id: `${id}-w`, sortIndex: 0, widthSegments: [], leftHeight: null, rightHeight: null, productLayers: [createTul()], canvasPosition: { x: 0, y: 0 }, note: null }] }],

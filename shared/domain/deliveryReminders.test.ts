@@ -31,6 +31,7 @@ function order(id: string, overrides: Partial<Order> = {}, statuses: SupplyStatu
     deposit: null,
     depositMethod: null, payments: [],
     lockedAt: null,
+    cancelledAt: null,
     contract: null,
     items: [],
     rooms: [{ id: `${id}-r`, sortIndex: 0, name: 'Salon', windows: [{ id: `${id}-w`, sortIndex: 0, widthSegments: [], leftHeight: null, rightHeight: null, productLayers: layers, canvasPosition: { x: 0, y: 0 }, note: null }] }],

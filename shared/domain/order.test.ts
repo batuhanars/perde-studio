@@ -89,6 +89,7 @@ describe('Order tipi', () => {
       deposit: null,
       depositMethod: null, payments: [],
       lockedAt: null,
+      cancelledAt: null,
       contract: null,
       items: [],
       rooms: [],
@@ -141,22 +142,22 @@ describe('orderBadge (Rozet Rail R1)', () => {
   const lockedAt = '2026-10-12T10:00:00.000Z';
 
   it('draft: Taslak (gri)', () => {
-    expect(orderBadge({ status: 'draft', lockedAt: null, rooms: complete })).toEqual({ label: 'Taslak', tone: 'draft' });
+    expect(orderBadge({ status: 'draft', lockedAt: null, cancelledAt: null, rooms: complete })).toEqual({ label: 'Taslak', tone: 'draft' });
   });
 
   it('measuring ve eksik yok: Ölçü alınıyor', () => {
-    expect(orderBadge({ status: 'measuring', lockedAt: null, rooms: complete })).toEqual({
+    expect(orderBadge({ status: 'measuring', lockedAt: null, cancelledAt: null, rooms: complete })).toEqual({
       label: 'Ölçü alınıyor',
       tone: 'measuring',
     });
   });
 
   it('kilitsiz ve eksik ölçü var: Eksik ölçü var (durumdan bağımsız)', () => {
-    expect(orderBadge({ status: 'measuring', lockedAt: null, rooms: incomplete })).toEqual({
+    expect(orderBadge({ status: 'measuring', lockedAt: null, cancelledAt: null, rooms: incomplete })).toEqual({
       label: 'Eksik ölçü var',
       tone: 'missing',
     });
-    expect(orderBadge({ status: 'draft', lockedAt: null, rooms: incomplete }).tone).toBe('missing');
+    expect(orderBadge({ status: 'draft', lockedAt: null, cancelledAt: null, rooms: incomplete }).tone).toBe('missing');
   });
 
   it('kilitli her durumda Tamamlandı, eksik ölçü olsa bile', () => {
@@ -173,12 +174,12 @@ describe('orderBadge (Rozet Rail R1)', () => {
         } as unknown as Window,
       ]),
     ];
-    expect(orderBadge({ status: 'measuring', lockedAt: null, rooms: priced }).tone).toBe('measuring');
+    expect(orderBadge({ status: 'measuring', lockedAt: null, cancelledAt: null, rooms: priced }).tone).toBe('measuring');
   });
 });
 
 describe('measurementSubtitle (üst çubuk alt satırı)', () => {
-  const base = { number: 6, status: 'measuring' as const, lockedAt: null, rooms: [] } as unknown as Order;
+  const base = { number: 6, status: 'measuring' as const, lockedAt: null, cancelledAt: null, rooms: [] } as unknown as Order;
   const locked = { ...base, lockedAt: '2026-10-12T10:00:00.000Z' } as Order;
 
   it('açık sipariş: durum metni + oda adı', () => {
@@ -258,6 +259,7 @@ describe('activeOrders', () => {
     deposit: null,
     depositMethod: null, payments: [],
     lockedAt: null,
+    cancelledAt: null,
     contract: null,
     items: [],
     rooms: [],

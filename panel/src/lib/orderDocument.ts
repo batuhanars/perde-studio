@@ -40,7 +40,7 @@ export interface PanelDocument {
 
 /** Belge düğmelerinin açık olma koşulu (tabletle aynı): yalnız kilitli sipariş ve dolu firma adı. */
 export function documentsAvailable(order: Order): boolean {
-  return order.lockedAt !== null
+  return order.lockedAt !== null && order.cancelledAt === null // iptal sipariş: belge pasif (Teslim Revize BE)
 }
 
 /**

@@ -1,4 +1,4 @@
-import { isOrderLocked, type Order } from '@shared/domain/order';
+import { isOrderLockedOrCancelled, type Order } from '@shared/domain/order';
 import { isEditBlocked } from '../editHoldGate';
 import type { Room } from '@shared/domain/types';
 import type { MeasurementStore } from './types';
@@ -50,7 +50,8 @@ export function hasSelectedOrder(state: Pick<MeasurementStore, 'orders' | 'selec
 export function isOrderIdLocked(state: Pick<MeasurementStore, 'orders'>, orderId: string | null): boolean {
   if (orderId === null) return false;
   // Web D1: tutuşu başka istemcide olan sipariş de kilitli gibi davranır (yazma yok).
-  return isEditBlocked(orderId) || isOrderLocked(state.orders.find((candidate) => candidate.id === orderId));
+  // Teslim Revize BE: iptal sipariş de tamamen salt okunur (kilitle aynı yoldan).
+  return isEditBlocked(orderId) || isOrderLockedOrCancelled(state.orders.find((candidate) => candidate.id === orderId));
 }
 
 /** Seçili sipariş kilitli mi — oda içi ve oda düzeyi eylemlerin erken dönüşü. */

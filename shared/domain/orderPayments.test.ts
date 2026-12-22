@@ -22,7 +22,7 @@ function order(overrides: Partial<Order> = {}): Order {
   return {
     id: 'o1', customerId: 'c1', number: 1, status: 'measuring', orderDate: '2026-11-13T10:00:00.000Z', deliveryDate: null, modelNo: null, note: null,
     archivedAt: null, discount: null, discountPercent: null, discountDivisor: null, discountIncludesItems: true, paymentTerms: null, deposit: null,
-    depositMethod: null, payments: [], lockedAt: null, contract: null, items: [], rooms: [],
+    depositMethod: null, payments: [], lockedAt: null, cancelledAt: null, contract: null, items: [], rooms: [],
     ...overrides,
   };
 }

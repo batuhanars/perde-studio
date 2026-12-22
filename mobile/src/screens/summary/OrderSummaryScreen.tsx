@@ -3,13 +3,14 @@ import { useMemo, useState } from 'react';
 import { Alert, ScrollView, useWindowDimensions, View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
-import { confirmUnlockOrder } from '../../components/shared/confirmOrderLock';
+import { confirmUncancelOrder, confirmUnlockOrder } from '../../components/shared/confirmOrderLock';
+import { CancelledStrip } from '../../components/shared/CancelledStrip';
 import { EditHoldStrip } from '../../components/shared/EditHoldStrip';
 import { LockedStrip } from '../../components/shared/LockedStrip';
 import { ActionMenu } from '../../components/shared/ActionMenu';
 import type { Rect } from '../../components/shared/keypadPosition';
 import { AppText } from '../../components/ui/AppText';
-import { isOrderLocked, lockedLabel, type Order, type OrderItem } from '@shared/domain/order';
+import { cancelledLabel, isOrderCancelled, isOrderLocked, lockedLabel, type Order, type OrderItem } from '@shared/domain/order';
 import { orderSupplyCounts } from '@shared/domain/supplyStatus';
 import { accessoriesLabel, orderMoney, orderSummaryNotIncludedGroups, orderSummaryRows, orderWarningText, summarySubtitle } from '@shared/domain/orderSummary';
 import { useEditHolder } from '../../store/editHoldStore';
@@ -77,7 +78,9 @@ export function OrderSummaryScreen({ order }: { order: Order }) {
   const editBlocked = useEditHolder(order.id) !== null;
   const accountReadOnly = accountOnlyReadOnly || editBlocked;
   const locked = isOrderLocked(order);
-  const frozen = locked || accountReadOnly; // kilitli sipariş ya da salt okunur hesap: aksesuar ve not düzenlenmez
+  const cancelled = isOrderCancelled(order); // Teslim Revize BE: iptal sipariş tamamen salt okunur
+  const frozen = locked || cancelled || accountReadOnly; // kilitli/iptal sipariş ya da salt okunur hesap: aksesuar ve not düzenlenmez
+  const cancelledText = cancelledLabel(order);
   const lockedText = lockedLabel(order);
   const warning = orderWarningText(order);
   const stacked = screenWidth < SUMMARY_STACK_BELOW;
@@ -148,7 +151,9 @@ export function OrderSummaryScreen({ order }: { order: Order }) {
 
       <EditHoldStrip orderId={order.id} />
 
-      {lockedText !== null ? (
+      {cancelledText !== null ? (
+        <CancelledStrip label={cancelledText} onUncancel={accountReadOnly ? undefined : () => confirmUncancelOrder(order)} />
+      ) : lockedText !== null ? (
         <LockedStrip label={lockedText} onUnlock={accountReadOnly ? undefined : () => confirmUnlockOrder(order.id)} />
       ) : (
         warning !== null && <WarningStrip text={warning} onSeeMissing={goBack} />

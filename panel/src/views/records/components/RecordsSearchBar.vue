@@ -6,14 +6,18 @@ import {
   type DateRange,
 } from '@shared/domain/archiveSearch'
 import type { CustomerFilter } from '@shared/domain/customer'
+import { CUSTOMER_STATUS_FILTERS, type CustomerStatusFilter } from '@shared/domain/customerStatus'
 
 defineProps<{
   /** Verilmezse "Tümü / Bu ay" seçimi çizilmez (Arşiv ekranı). */
   showFilter?: boolean
+  /** Durum çipleri (Teslim Revize BE): verilirse (`v-model:status`) çizilir. */
+  showStatus?: boolean
 }>()
 
 const query = defineModel<string>('query', { required: true })
 const filter = defineModel<CustomerFilter>('filter', { default: 'all' })
+const status = defineModel<CustomerStatusFilter>('status', { default: 'all' })
 const range = defineModel<DateRange | null>('range', { required: true })
 
 // Aralık iki ucu da doluyken kurulur; sırası fark etmez (`normalizeDateRange`). Tek uç doluysa aralık yoktur.
@@ -68,6 +72,25 @@ const FILTERS: { value: CustomerFilter; labelKey: string }[] = [
           @click="filter = option.value"
         >
           {{ $t(option.labelKey) }}
+        </Button>
+      </div>
+
+      <div
+        v-if="showStatus"
+        class="flex flex-wrap gap-2"
+        role="group"
+        :aria-label="$t('records.statusFilter.label')"
+      >
+        <Button
+          v-for="option in CUSTOMER_STATUS_FILTERS"
+          :key="option.value"
+          type="button"
+          size="sm"
+          :variant="status === option.value ? 'default' : 'outline'"
+          :aria-pressed="status === option.value"
+          @click="status = option.value"
+        >
+          {{ option.label }}
         </Button>
       </div>
 

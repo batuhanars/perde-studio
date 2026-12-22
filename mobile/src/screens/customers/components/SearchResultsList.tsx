@@ -5,7 +5,7 @@ import { BrandWatermark } from '../../../components/shared/BrandWatermark';
 import { AppText } from '../../../components/ui/AppText';
 import type { ArchiveSearchResult } from '@shared/domain/archiveSearch';
 import type { Order } from '@shared/domain/order';
-import { orderStatsByCustomer } from '@shared/domain/order';
+import { customerStatusSummaries } from '@shared/domain/customerStatus';
 import type { ArchiveRecordActions } from '../../archive/ArchiveMenuButton';
 import { buildCustomersListItems, CARD_GAP, type CustomersListItem, type ItemGap } from '../customersListItems';
 import { CustomerCardRow } from './CustomerCardRow';
@@ -54,7 +54,7 @@ export function SearchResultsList({
 }: SearchResultsListProps) {
   const archiveView = archive !== undefined;
   // H2-d: müşteri başına sayaçlar tek geçişte; kart başına filtre yok.
-  const stats = useMemo(() => orderStatsByCustomer(statsOrders), [statsOrders]);
+  const stats = useMemo(() => customerStatusSummaries(statsOrders), [statsOrders]);
 
   const [listWidth, setListWidth] = useState(0);
   const cardWidth = computeCardWidth(listWidth, MIN_CARD_WIDTH, CARD_GAP);

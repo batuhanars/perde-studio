@@ -4,6 +4,7 @@ import { AppText } from '../../../components/ui/AppText';
 import { MaterialIcons } from '../../../components/ui/Icon';
 import type { DateRange } from '@shared/domain/archiveSearch';
 import type { CustomerFilter } from '@shared/domain/customer';
+import { CUSTOMER_STATUS_FILTERS, type CustomerStatusFilter } from '@shared/domain/customerStatus';
 import { TOUCH } from '../../../theme/layout';
 import { DateRangeChip } from './DateRangeChip';
 
@@ -24,6 +25,9 @@ interface CustomerSearchBarProps {
   /** Verilmezse Tümü / Bu ay çipleri çizilmez (Arşiv ekranı, Teslim D-c). */
   filter?: CustomerFilter;
   onFilterChange?: (filter: CustomerFilter) => void;
+  /** Durum çipleri (Teslim Revize BE): Tümü / Açık / Tamamlandı / İptal. Verilmezse çizilmez (Arşiv ekranı). */
+  status?: CustomerStatusFilter;
+  onStatusChange?: (status: CustomerStatusFilter) => void;
   /** "Tarih" çipi (Arşiv Arama A-d): ayrı, seçili görünümü etkilemez. */
   dateRange: DateRange | null;
   onDateRangeChange: (range: DateRange | null) => void;
@@ -40,6 +44,8 @@ export function CustomerSearchBar({
   onQueryChange,
   filter,
   onFilterChange,
+  status,
+  onStatusChange,
   dateRange,
   onDateRangeChange,
 }: CustomerSearchBarProps) {
@@ -88,6 +94,32 @@ export function CustomerSearchBar({
         })}
         <DateRangeChip range={dateRange} onChange={onDateRangeChange} />
       </View>
+
+      {status !== undefined && onStatusChange !== undefined && (
+        <View className="flex-row flex-wrap gap-3">
+          {CUSTOMER_STATUS_FILTERS.map((option) => {
+            const selected = option.value === status;
+            return (
+              <Pressable
+                key={option.value}
+                onPress={() => onStatusChange(option.value)}
+                accessibilityLabel={`Durum: ${option.label}`}
+                accessibilityState={{ selected }}
+                className={
+                  selected
+                    ? 'items-center justify-center rounded-full border-[1.5px] border-primary bg-primary px-5'
+                    : 'items-center justify-center rounded-full border-[1.5px] border-line-strong bg-white px-5'
+                }
+                style={{ minHeight: TOUCH.rowMin }}
+              >
+                <AppText variant="body" className={selected ? 'font-sans-bold text-[15.5px] text-white' : 'font-sans-bold text-[15.5px] text-text-secondary'}>
+                  {option.label}
+                </AppText>
+              </Pressable>
+            );
+          })}
+        </View>
+      )}
     </View>
   );
 }

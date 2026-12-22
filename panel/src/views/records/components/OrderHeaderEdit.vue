@@ -19,7 +19,7 @@ const deliveryDate = ref('')
 const note = ref('')
 
 const lockedByOther = computed(() => holder.value !== null && !isMine.value)
-const noteLocked = computed(() => props.order.lockedAt !== null)
+const noteLocked = computed(() => props.order.lockedAt !== null || props.order.cancelledAt !== null)
 const busy = computed(
   () => claim.isPending.value || write.isPending.value || release.isPending.value,
 )

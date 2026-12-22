@@ -63,7 +63,7 @@ describe.each([1, 2, 3, 4] as const)('migration v5: v%i -> v5', (from) => {
     const db = seededDb(from);
     migrate(db);
 
-    expect(readUserVersion(db)).toBe(28);
+    expect(readUserVersion(db)).toBe(29);
 
     const order = db.all<Record<string, SqlValue>>(ORDERS_WITH_PRICES)[0];
     expect(order.id).toBe('o1');
@@ -97,7 +97,7 @@ describe.each([1, 2, 3, 4] as const)('migration v5: v%i -> v5', (from) => {
     const db = seededDb(from);
     migrate(db);
     migrate(db);
-    expect(readUserVersion(db)).toBe(28);
+    expect(readUserVersion(db)).toBe(29);
     expect(db.all('SELECT id FROM orders')).toHaveLength(1);
   });
 });

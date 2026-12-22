@@ -67,6 +67,7 @@ function order(overrides: Partial<Order> = {}): Order {
     deposit: null,
     depositMethod: null, payments: [],
     lockedAt: '2026-10-12T10:00:00.000Z',
+    cancelledAt: null,
     contract: null,
     items: [],
     rooms: rooms(),
@@ -97,7 +98,7 @@ describe('siparişe dahil: hesap', () => {
     expect(windowMissing({ ...w, productLayers: w.productLayers.map((l) => ({ ...l, included: true }) as ProductLayer) }).measurements).toBe(4);
     expect(roomMissing(order().rooms[0]).measurements).toBe(0);
     expect(orderWarningText(order())).toBeNull();
-    expect(orderBadge({ status: 'measuring', lockedAt: null, rooms: rooms() }).label).toBe('Ölçü alınıyor');
+    expect(orderBadge({ status: 'measuring', lockedAt: null, cancelledAt: null, rooms: rooms() }).label).toBe('Ölçü alınıyor');
   });
 
   it('başlık metni ve sözleşme türleri yalnız dahil ürünleri sayar', () => {

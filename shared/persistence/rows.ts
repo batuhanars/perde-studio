@@ -125,6 +125,8 @@ export interface OrderRow {
   archived_at: string | null;
   locked_at: string | null;
   payment_terms: string | null;
+  /** İptal anı (Teslim Revize BE); `NULL` = iptal değil. */
+  cancelled_at: string | null;
 }
 
 /** Siparişin iskonto ve kaporası (v27): `id` = `order_id` = sipariş kimliği. */
@@ -402,6 +404,7 @@ export const TABLE_COLUMNS: { [T in TableName]: readonly (keyof TableRowMap[T] &
     'archived_at',
     'locked_at',
     'payment_terms',
+    'cancelled_at',
   ],
   order_items: ['id', 'order_id', 'sort_index', 'name', 'quantity', 'unit', 'supply_status'],
   order_payments: ['id', 'order_id', 'paid_on', 'amount', 'method'],
@@ -520,6 +523,7 @@ export function orderToRow(order: Order): OrderRow {
     archived_at: order.archivedAt,
     locked_at: order.lockedAt,
     payment_terms: order.paymentTerms,
+    cancelled_at: order.cancelledAt,
   };
 }
 
@@ -1064,6 +1068,7 @@ export function rowToOrder(
     lockedAt: row.locked_at,
     discountIncludesItems: price?.discount_includes_items === 1,
     paymentTerms: row.payment_terms,
+    cancelledAt: row.cancelled_at,
     contract,
     items,
     rooms,

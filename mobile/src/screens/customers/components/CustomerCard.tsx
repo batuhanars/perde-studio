@@ -6,8 +6,10 @@ import { ROW_PRESSED_CLASS } from '../../../components/shared/rowChevronStyle';
 import { AppText } from '../../../components/ui/AppText';
 import type { Customer } from '@shared/domain/customer';
 import { initialsFromName } from '@shared/domain/customer';
+import { moreOpenLabel, type CustomerStatusSummary } from '@shared/domain/customerStatus';
 import { formatOrderDate } from '@shared/domain/order';
 import { ArchiveMenuButton, type ArchiveRecordActions } from '../../archive/ArchiveMenuButton';
+import { OrderStatusBadge } from './OrderStatusBadge';
 
 interface CustomerCardProps {
   customer: Customer;
@@ -18,15 +20,11 @@ interface CustomerCardProps {
    * geliyordu, bkz. `customerGridLayout.ts`in JSDoc'u.
    */
   width: number;
-  /** Bu müşterinin sipariş sayısı — `CustomersScreen` hesaplar (contract §7a). */
-  orderCount: number;
   /**
-   * En son siparişin ISO tarihi, hiç siparişi yoksa `null` — `CustomerCardRow`
-   * `mostRecentOrderDate`den geçirir (`CustomerOrdersSection`in kullandığı
-   * aynı saf fonksiyon, DRY). `null` iken kart "—" basar (contract §7a:
-   * "Müşterinin hiç siparişi yoksa tarih yerine '—'").
+   * Müşterinin durum özeti (Teslim Revize BE): son siparişin rozeti + "+N açık". Siparişi yoksa `undefined`:
+   * tarih yerine "—", rozet yok. Hesap `customerStatusSummaries`te (shared), kart hesap yapmaz.
    */
-  lastOrderDate: string | null;
+  summary: CustomerStatusSummary | undefined;
   /** Karta dokununca (Tur 1b, contract §3: "Müşteri kartına dokunma detayı açar"). */
   onPress: (id: string) => void;
   /**
@@ -49,8 +47,7 @@ interface CustomerCardProps {
 export const CustomerCard = memo(function CustomerCard({
   customer,
   width,
-  orderCount,
-  lastOrderDate,
+  summary,
   onPress,
   archiveActions,
 }: CustomerCardProps) {
@@ -84,13 +81,18 @@ export const CustomerCard = memo(function CustomerCard({
 
       <View className="items-end gap-1.5">
         <AppText variant="measurement" className="text-[17px] font-num-semibold text-text-secondary">
-          {lastOrderDate !== null ? formatOrderDate(lastOrderDate) : '—'}
+          {summary !== undefined ? formatOrderDate(summary.last.orderDate) : '—'}
         </AppText>
-        <View className="rounded-full bg-primary-light px-2.5 py-[3px]">
-          <AppText variant="body" className="font-sans-bold text-[13px] text-primary-dark">
-            {`${orderCount} sipariş`}
-          </AppText>
-        </View>
+        {summary !== undefined && (
+          <View className="flex-row items-center gap-1.5">
+            {moreOpenLabel(summary) !== null && (
+              <AppText variant="body" className="font-sans-bold text-[13px] text-text-secondary">
+                {moreOpenLabel(summary)}
+              </AppText>
+            )}
+            <OrderStatusBadge order={summary.last} />
+          </View>
+        )}
       </View>
 
       {!archived && <RowChevron />}

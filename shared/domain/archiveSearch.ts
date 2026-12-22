@@ -15,6 +15,7 @@ import {
   isCreatedThisMonth,
   matchesFoldedCustomerSearch,
 } from './customer';
+import { customerStatusSummaries, matchesCustomerStatus, type CustomerStatusFilter } from './customerStatus';
 import type { Order } from './order';
 import { orderSummary } from './order';
 import { deliveryDateFromPicker } from './orderSummary';
@@ -202,6 +203,8 @@ export interface ArchiveSearchInput {
   query: string;
   range: DateRange | null;
   view: ArchiveView;
+  /** Durum çipi (Teslim Revize BE); verilmezse "Tümü". Bu ay / tarih ile KESİŞİR. */
+  status?: CustomerStatusFilter;
 }
 
 /** Boş sorguda paylaşılan 'eşleşmedi' sonucu (salt okunur kullanılır). */
@@ -224,8 +227,13 @@ export function searchArchive(input: ArchiveSearchInput, now: Date = new Date())
   const customerMatches = (customer: Customer) =>
     query === '' || matchesFoldedCustomerSearch(customer, query, foldedQuery);
 
-  const sourceCustomers = input.customers.filter(inSource);
-  const sourceOrders = input.orders.filter(inSource);
+  const status = input.status ?? 'all';
+  // Durum çipi (BE): müşteri süzmesi aktif görünümde, arşivlenmemiş siparişlerin özetinden; sipariş satırları da yalnız süzmeyi geçen müşterilerinkidir.
+  const statusSummaries = status === 'all' || wantArchived ? null : customerStatusSummaries(input.orders.filter((order) => !isArchived(order)));
+  const passesStatus = (customerId: string) => statusSummaries === null || matchesCustomerStatus(statusSummaries.get(customerId), status);
+
+  const sourceCustomers = input.customers.filter(inSource).filter((customer) => passesStatus(customer.id));
+  const sourceOrders = input.orders.filter(inSource).filter((order) => passesStatus(order.customerId));
 
   const customerSectionAllowed = range === null;
   const customers = customerSectionAllowed

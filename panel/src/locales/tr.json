@@ -693,6 +693,9 @@
     "noMatch": "Bu aramayla eşleşen kayıt yok.",
     "searchPlaceholder": "Ad, telefon, sipariş no, oda veya kumaş ara",
     "searchLabel": "Kayıtlarda ara",
+    "statusFilter": {
+      "label": "Sipariş durumu"
+    },
     "filter": {
       "label": "Müşteri görünümü",
       "all": "Tümü",
@@ -793,6 +796,7 @@
         "sketchLabel": "Pencere çizimi",
         "edit": "Ölçüyü Düzenle",
         "editLocked": "Düzenlemek için önce siparişi açın.",
+        "editCancelled": "İptal edilen sipariş düzenlenemez; önce iptali geri alın.",
         "editHeld": "Sipariş şu anda başka biri tarafından düzenleniyor."
       },
       "edit": {
@@ -801,6 +805,19 @@
         "saving": "Kaydediliyor…",
         "cancel": "Vazgeç",
         "noteLocked": "Tamamlanmış siparişin notu değiştirilemez; önce düzenlemeye açın."
+      },
+      "cancel": {
+        "button": "Siparişi İptal Et",
+        "title": "Sipariş {number} iptal edilsin mi?",
+        "body": "İptal edilen sipariş düzenlenemez, fiyat ve raporlara girmez. İstediğiniz zaman geri alabilirsiniz.",
+        "confirm": "İptal Et",
+        "dismiss": "Vazgeç",
+        "working": "İptal ediliyor…",
+        "undoButton": "İptali Geri Al",
+        "undoTitle": "Sipariş {number} iptali geri alınsın mı?",
+        "undoBody": "Sipariş yeniden \"{target}\" durumuna döner ve düzenlenebilir.",
+        "undoConfirm": "İptali Geri Al",
+        "undoWorking": "Geri alınıyor…"
       },
       "unlock": {
         "button": "Düzenlemek için aç",

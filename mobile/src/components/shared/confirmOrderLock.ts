@@ -1,7 +1,7 @@
 import { Alert } from 'react-native';
 
 import { hasAnySignature } from '@shared/domain/contract';
-import type { Order } from '@shared/domain/order';
+import { formatOrderNumber, type Order } from '@shared/domain/order';
 import { orderWarningText } from '@shared/domain/orderSummary';
 import { useMeasurementStore } from '../../store/measurementStore';
 
@@ -20,6 +20,29 @@ export function confirmLockOrder(order: Order) {
   Alert.alert('Sipariş eksiklerle kilitlensin mi?', warning, [
     { text: 'Vazgeç', style: 'cancel' },
     { text: 'Yine de Kilitle', onPress: lock },
+  ]);
+}
+
+/**
+ * İptal (Teslim Revize BE): her zaman onaylı. İptal sipariş düzenlenemez, fiyat ve raporlara girmez; geri alınabilir.
+ */
+export function confirmCancelOrder(order: Pick<Order, 'id' | 'number'>) {
+  Alert.alert(
+    `Sipariş ${formatOrderNumber(order.number)} iptal edilsin mi?`,
+    'İptal edilen sipariş düzenlenemez, fiyat ve raporlara girmez. İstediğiniz zaman geri alabilirsiniz.',
+    [
+      { text: 'Vazgeç', style: 'cancel' },
+      { text: 'İptal Et', style: 'destructive', onPress: () => useMeasurementStore.getState().cancelOrder(order.id, new Date().toISOString()) },
+    ],
+  );
+}
+
+/** İptali geri alma: onaylı. Kilitliyse "Tamamlandı"ya, değilse "Ölçü alınıyor"a döner. */
+export function confirmUncancelOrder(order: Pick<Order, 'id' | 'number' | 'lockedAt'>) {
+  const target = order.lockedAt === null ? 'Ölçü alınıyor' : 'Tamamlandı';
+  Alert.alert(`Sipariş ${formatOrderNumber(order.number)} iptali geri alınsın mı?`, `Sipariş yeniden "${target}" durumuna döner ve düzenlenebilir.`, [
+    { text: 'Vazgeç', style: 'cancel' },
+    { text: 'İptali Geri Al', onPress: () => useMeasurementStore.getState().uncancelOrder(order.id) },
   ]);
 }
 

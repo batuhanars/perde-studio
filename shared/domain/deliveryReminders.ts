@@ -1,6 +1,6 @@
 import type { Customer } from './customer';
 import { isArchived } from './customer';
-import type { Order } from './order';
+import { isOrderCancelled, type Order } from './order';
 import { deliveryDateToPickerValue } from './orderSummary';
 import { notInShopDetail, orderSupplyCounts } from './supplyStatus';
 
@@ -46,7 +46,7 @@ export function buildDeliveryReminders(
   if (!isValidReminderDays(daysBefore)) return [];
   const reminders: DeliveryReminder[] = [];
   for (const order of orders) {
-    if (isArchived(order)) continue;
+    if (isArchived(order) || isOrderCancelled(order)) continue; // iptal siparişe teslim hatırlatması yok (Teslim Revize BE)
     const delivery = deliveryDateToPickerValue(order.deliveryDate);
     if (delivery === null) continue;
     const counts = orderSupplyCounts(order);

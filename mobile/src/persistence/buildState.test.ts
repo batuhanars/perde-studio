@@ -27,7 +27,7 @@ describe('buildState', () => {
         {
           id: 'o1', customerId: 'c1', number: 1, status: 'measuring' as const, orderDate: T0, deliveryDate: null, modelNo: null, note: null,
           archivedAt: null, discount: null, discountPercent: null, discountDivisor: null, discountIncludesItems: false, paymentTerms: null,
-          deposit: null, depositMethod: null, payments: [], lockedAt: null, contract: null, items: [],
+          deposit: null, depositMethod: null, payments: [], lockedAt: null, cancelledAt: null, contract: null, items: [],
           rooms: [{
             id: 'r1', sortIndex: 0, name: 'Salon',
             windows: [{

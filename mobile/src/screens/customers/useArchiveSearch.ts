@@ -2,6 +2,7 @@ import { useEffect, useMemo } from 'react';
 import { InteractionManager } from 'react-native';
 
 import type { ArchiveView, DateRange } from '@shared/domain/archiveSearch';
+import type { CustomerStatusFilter } from '@shared/domain/customerStatus';
 import { buildFabricLabelMap, searchArchive, warmArchiveSearch } from '@shared/domain/archiveSearch';
 import { useCatalogStore } from '../../store/catalogStore';
 import { useCustomerStore } from '../../store/customerStore';
@@ -17,7 +18,7 @@ const WARM_PAUSE_MS = 16;
  * ısıtır (Arama Hızı H3-c) ve `searchArchive`i bir kez `useMemo`da çağırır
  * (Arşiv Arama A-g). `query` çağıranın ertelenmiş (`useDeferredValue`) sorgusudur.
  */
-export function useArchiveSearch(view: ArchiveView, query: string, range: DateRange | null) {
+export function useArchiveSearch(view: ArchiveView, query: string, range: DateRange | null, status: CustomerStatusFilter = 'all') {
   const customers = useCustomerStore((state) => state.customers);
   const orders = useMeasurementStore((state) => state.orders);
   const fabrics = useCatalogStore((state) => state.fabrics);
@@ -44,8 +45,8 @@ export function useArchiveSearch(view: ArchiveView, query: string, range: DateRa
   }, [customers, orders, fabricLabels]);
 
   const result = useMemo(
-    () => searchArchive({ customers, orders, fabricLabels, query, range, view }),
-    [customers, orders, fabricLabels, query, range, view]
+    () => searchArchive({ customers, orders, fabricLabels, query, range, view, status }),
+    [customers, orders, fabricLabels, query, range, view, status]
   );
 
   return { customers, orders, result };

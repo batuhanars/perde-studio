@@ -1,7 +1,8 @@
 <script setup lang="ts">
 import type { ArchiveSearchResult } from '@shared/domain/archiveSearch'
 import type { Customer } from '@shared/domain/customer'
-import { orderStatsByCustomer, type Order } from '@shared/domain/order'
+import { customerStatusSummaries } from '@shared/domain/customerStatus'
+import type { Order } from '@shared/domain/order'
 import CustomerCardGrid from './CustomerCardGrid.vue'
 import OrderResultsTable from './OrderResultsTable.vue'
 
@@ -24,7 +25,7 @@ defineEmits<{
   removeOrder: [order: Order]
 }>()
 
-const stats = computed(() => orderStatsByCustomer(props.statsOrders))
+const stats = computed(() => customerStatusSummaries(props.statsOrders))
 </script>
 
 <template>

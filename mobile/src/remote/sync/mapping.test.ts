@@ -97,7 +97,7 @@ describe('eşleme tablosu (K3 §3 bulut sütunları)', () => {
     expect(main).toHaveLength(1);
     expect(main[0].table).toBe('orders');
     expect(Object.keys(main[0].row).sort()).toEqual(
-      ['archived_at', 'customer_id', 'deleted', 'delivery_date', 'id', 'locked_at', 'model_no', 'note', 'number', 'order_date', 'payment_terms', 'status'].sort(),
+      ['archived_at', 'cancelled_at', 'customer_id', 'deleted', 'delivery_date', 'id', 'locked_at', 'model_no', 'note', 'number', 'order_date', 'payment_terms', 'status'].sort(),
     );
     const price = entriesOf('order_prices', FIXTURE.order_prices[0])[0];
     expect(price).toEqual({

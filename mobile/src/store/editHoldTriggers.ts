@@ -1,6 +1,6 @@
 import { AppState } from 'react-native';
 
-import { isOrderLocked } from '@shared/domain/order';
+import { isOrderLockedOrCancelled } from '@shared/domain/order';
 import { AUTH_ENABLED } from '../remote/config';
 import { useEditHoldStore } from './editHoldStore';
 import { useMeasurementStore } from './measurementStore';
@@ -37,8 +37,8 @@ export function startEditHoldTriggers(): () => void {
     const order = state.orders.find((candidate) => candidate.id === orderId);
     const before = previous.orders.find((candidate) => candidate.id === orderId);
     if (order === undefined || before === undefined || order === before) return;
-    const wasLocked = isOrderLocked(before);
-    const locked = isOrderLocked(order);
+    const wasLocked = isOrderLockedOrCancelled(before);
+    const locked = isOrderLockedOrCancelled(order);
     if (!wasLocked && locked) useEditHoldStore.getState().forget(orderId);
     else if (wasLocked && !locked) void useEditHoldStore.getState().claim(orderId);
     else if (useEditHoldStore.getState().released[orderId]) void useEditHoldStore.getState().claim(orderId);

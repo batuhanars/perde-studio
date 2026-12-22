@@ -1,7 +1,7 @@
 import { create } from 'zustand';
 
 import { holderNameFromDetail, isBlockedByOther, type EditHoldHolder } from '@shared/domain/editHold';
-import { isOrderLocked } from '@shared/domain/order';
+import { isOrderLockedOrCancelled } from '@shared/domain/order';
 import { AUTH_ENABLED } from '../remote/config';
 import { claimOrderEdit, releaseOrderEdit } from '../remote/editHold';
 import { useAuthStore } from './authStore';
@@ -49,7 +49,7 @@ export const useEditHoldStore = create<EditHoldStore>((set, get) => {
     if (!canUseEditHolds()) return;
     const order = useMeasurementStore.getState().orders.find((candidate) => candidate.id === orderId);
     if (order === undefined) return;
-    if (isOrderLocked(order)) {
+    if (isOrderLockedOrCancelled(order)) {
       get().forget(orderId);
       return;
     }

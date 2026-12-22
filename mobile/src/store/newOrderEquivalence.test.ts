@@ -12,7 +12,7 @@ function legacyOrder(id: string, customerId: string, number: number, orderDate: 
   return {
     id, customerId, number, status: 'draft', orderDate, deliveryDate: null, modelNo: null, note: null, archivedAt: null,
     discount: null, discountPercent: null, discountDivisor: null, discountIncludesItems: true, paymentTerms: null,
-    deposit: null, depositMethod: null, payments: [], lockedAt: null, contract: null, items: [], rooms: [],
+    deposit: null, depositMethod: null, payments: [], lockedAt: null, cancelledAt: null, contract: null, items: [], rooms: [],
   };
 }
 

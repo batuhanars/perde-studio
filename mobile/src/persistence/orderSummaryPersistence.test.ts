@@ -68,6 +68,7 @@ function summaryOrder(overrides: Partial<Order> = {}): Order {
     deposit: 73500,
     depositMethod: null, payments: [],
     lockedAt: null,
+    cancelledAt: null,
     contract: null,
     items: [
       { id: 'i1', name: 'Korniş', quantity: 18, unit: 'mt', unitPrice: 250, supplyStatus: 'not_ordered' },

@@ -1,6 +1,6 @@
 import { hasAnySignature, signOrderContract } from '@shared/domain/contract';
 import { isEditBlocked } from '../editHoldGate';
-import { isOrderLocked, newOrder, nextOrderNumber, unlockedOrder, type Order } from '@shared/domain/order';
+import { cancelledOrder, isOrderCancelled, isOrderLocked, newOrder, nextOrderNumber, uncancelledOrder, unlockedOrder, type Order } from '@shared/domain/order';
 import {
   isValidPayment,
   normalizeItemInput,
@@ -71,6 +71,8 @@ export function createOrderActions({ set, get }: StoreContext): Pick<
   | 'updateOrderItem'
   | 'removeOrderItem'
   | 'lockOrder'
+  | 'cancelOrder'
+  | 'uncancelOrder'
   | 'unlockOrder'
   | 'signContract'
   | 'setSupplyStatus'
@@ -89,6 +91,7 @@ export function createOrderActions({ set, get }: StoreContext): Pick<
       const target = state.orders.find((order) => order.id === orderId);
       if (target === undefined) return {};
       if (isEditBlocked(orderId)) return {}; // Web D1: tutuş başkasında, hiçbir sipariş yazımı yok
+      if (isOrderCancelled(target)) return {}; // Teslim Revize BE: iptal sipariş tamamen salt okunur (`allowLocked` bile açmaz)
       if (!allowLocked && isOrderLocked(target)) return {};
       const next = change(target);
       if (next === target) return {};
@@ -102,6 +105,18 @@ export function createOrderActions({ set, get }: StoreContext): Pick<
    * `change` aynı nesneyi döndürürse hiçbir şey yazılmaz.
    */
   function patchSupply(orderId: string, change: (order: Order) => Order): void {
+    set((state) => {
+      const target = state.orders.find((order) => order.id === orderId);
+      if (target === undefined || isEditBlocked(orderId) || isOrderCancelled(target)) return {};
+      const next = change(target);
+      if (next === target) return {};
+      const orders = state.orders.map((order) => (order === target ? next : order));
+      return { orders, rooms: deriveRooms(orders, state.selectedOrderId) };
+    });
+  }
+
+  /** İptal ve geri alma yolu: `patchOrder`un iptal korumasının DIŞINDA (geri alma iptal siparişe yazar), `rooms`u yeniden türetir. */
+  function setCancelled(orderId: string, change: (order: Order) => Order): void {
     set((state) => {
       const target = state.orders.find((order) => order.id === orderId);
       if (target === undefined || isEditBlocked(orderId)) return {};
@@ -238,6 +253,10 @@ export function createOrderActions({ set, get }: StoreContext): Pick<
 
     // Kilit açma kuralı (varsayılan: sözleşme silinir; `keepContract`: sözleşme kalır, `reopenedAt` yazılır) shared'da:
     // web paneli aynı `unlockedOrder`ı kullanır.
+    // İptal / geri alma (Teslim Revize BE): kilit, sözleşme ve imzalar olduğu gibi kalır. Tutuş başka istemcideyse yazılmaz.
+    cancelOrder: (orderId, at) => setCancelled(orderId, (order) => cancelledOrder(order, at)),
+    uncancelOrder: (orderId) => setCancelled(orderId, uncancelledOrder),
+
     unlockOrder: (orderId, options) => patchOrder(orderId, (order) => unlockedOrder(order, options), true),
 
     signContract: (orderId, role, signature, snapshot, at, nationalId) => {

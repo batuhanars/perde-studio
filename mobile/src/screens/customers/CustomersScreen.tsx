@@ -4,6 +4,7 @@ import { View } from 'react-native';
 
 import type { DateRange } from '@shared/domain/archiveSearch';
 import type { CustomerFilter } from '@shared/domain/customer';
+import type { CustomerStatusFilter } from '@shared/domain/customerStatus';
 import { activeCustomers, emptyCustomersMessage } from '@shared/domain/customer';
 import { activeOrders } from '@shared/domain/order';
 import { useSyncMode } from '../../store/syncMode';
@@ -45,11 +46,12 @@ export function CustomersScreen() {
   // H1-d: kutu her tuşta hemen güncellenir, sonuç ertelenmiş sorguyla gecikmeli gelir.
   const deferredQuery = useDeferredValue(searchQuery);
   const [filter, setFilter] = useState<CustomerFilter>('all');
+  const [status, setStatus] = useState<CustomerStatusFilter>('all');
   const [dateRange, setDateRange] = useState<DateRange | null>(null);
   const [newCustomerOpen, setNewCustomerOpen] = useState(false);
 
   // Arama/süzme `searchArchive`te (saf, testli); kanca onu bir kez `useMemo` ile çağırır (Arşiv Arama A-g).
-  const { customers: allCustomers, orders: allOrders, result } = useArchiveSearch(filter, deferredQuery, dateRange);
+  const { customers: allCustomers, orders: allOrders, result } = useArchiveSearch(filter, deferredQuery, dateRange, status);
 
   const customers = activeCustomers(allCustomers);
   // K4: kayıt hiç yok ↔ hepsi arşivli iki ayrı metin.
@@ -81,6 +83,8 @@ export function CustomersScreen() {
             onQueryChange={setSearchQuery}
             filter={filter}
             onFilterChange={setFilter}
+            status={status}
+            onStatusChange={setStatus}
             dateRange={dateRange}
             onDateRangeChange={setDateRange}
           />

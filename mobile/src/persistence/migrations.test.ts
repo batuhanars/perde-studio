@@ -79,7 +79,7 @@ describe('migrate', () => {
     migrate(db);
 
     expect(userVersion(db)).toBe(MIGRATIONS.length);
-    expect(userVersion(db)).toBe(28);
+    expect(userVersion(db)).toBe(29);
     expect(tableNames(db)).toEqual([
       'app_meta',
       'brands',
@@ -114,7 +114,7 @@ describe('migrate', () => {
 
     expect(() => migrate(db)).not.toThrow();
 
-    expect(userVersion(db)).toBe(28);
+    expect(userVersion(db)).toBe(29);
     expect(db.all('SELECT id FROM customers')).toHaveLength(1);
   });
 

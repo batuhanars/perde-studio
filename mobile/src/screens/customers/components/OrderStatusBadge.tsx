@@ -5,7 +5,7 @@ import { orderBadge } from '@shared/domain/order';
 import type { Order, OrderBadgeTone } from '@shared/domain/order';
 
 interface OrderStatusBadgeProps {
-  order: Pick<Order, 'status' | 'lockedAt' | 'rooms'>;
+  order: Pick<Order, 'status' | 'lockedAt' | 'rooms'> & Partial<Pick<Order, 'cancelledAt'>>;
 }
 
 /**
@@ -14,6 +14,8 @@ interface OrderStatusBadgeProps {
  * - `completed` (Tamamlandı): `primary-light` zemin, `primary-border`, `primary-dark` (tasarım s.2).
  * - `missing` (Eksik ölçü var): `eksik-bg-alt`, `eksik-border`, `eksik-dark` (`MissingPill` ailesi).
  * - `measuring` (Ölçü alınıyor): beyaz zemin, `primary-border`, `primary` (dolgusuz teal; süren iş).
+ * - `cancelled` (İptal, Teslim Revize BE): mevcut "pasif" gri ailesi (Taslak'la aynı palet), ama beyaz zemin + koyu
+ *   `line-strong` kenar + üstü çizili metin; Taslak'tan ayırt edilir, yeni renk yok.
  * - `draft` (Taslak): `surface-alt`, `line-soft`; metin `#5A6A6B` palette'te adlı
  *   karşılığı olmayan değer, ikinci kullanım yeri yok, ham hex kalır.
  */
@@ -22,6 +24,7 @@ const TONE_CLASS: Record<OrderBadgeTone, { box: string; text: string }> = {
   missing: { box: 'border-eksik-border bg-eksik-bg-alt', text: 'text-eksik-dark' },
   measuring: { box: 'border-primary-border bg-white', text: 'text-primary' },
   draft: { box: 'border-line-soft bg-surface-alt', text: 'text-[#5A6A6B]' },
+  cancelled: { box: 'border-line-strong bg-white', text: 'text-text-muted line-through' },
 };
 
 export function OrderStatusBadge({ order }: OrderStatusBadgeProps) {

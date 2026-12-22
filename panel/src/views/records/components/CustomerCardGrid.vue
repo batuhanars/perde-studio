@@ -1,12 +1,14 @@
 <script setup lang="ts">
 import type { Customer } from '@shared/domain/customer'
 import { initialsFromName } from '@shared/domain/customer'
-import { formatOrderDate, type CustomerOrderStats } from '@shared/domain/order'
+import { moreOpenLabel, type CustomerStatusSummary } from '@shared/domain/customerStatus'
+import { formatOrderDate } from '@shared/domain/order'
+import OrderStatusBadge from './OrderStatusBadge.vue'
 import RecordActionsMenu from './RecordActionsMenu.vue'
 
 defineProps<{
   customers: Customer[]
-  stats: Map<string, CustomerOrderStats>
+  stats: Map<string, CustomerStatusSummary>
   /** Arşiv ekranında kartın altına "Arşivlendi · tarih" yazılır. */
   showArchivedAt?: boolean
   /** Yönetici için kart menüsü (Web D9/D9c): aktif müşteride Arşivle · Sil, arşivlide Arşivden Çıkar · Sil. */
@@ -51,14 +53,18 @@ defineEmits<{
         <span class="flex shrink-0 flex-col items-end gap-1.5">
           <span class="text-muted-foreground text-sm whitespace-nowrap">
             {{
-              stats.get(customer.id)?.lastOrderDate
-                ? formatOrderDate(stats.get(customer.id)!.lastOrderDate!)
-                : '—'
+              stats.has(customer.id) ? formatOrderDate(stats.get(customer.id)!.last.orderDate) : '—'
             }}
           </span>
-          <Badge variant="secondary">
-            {{ $t('records.orderCount', { count: stats.get(customer.id)?.orderCount ?? 0 }) }}
-          </Badge>
+          <span v-if="stats.has(customer.id)" class="flex items-center gap-1.5">
+            <span
+              v-if="moreOpenLabel(stats.get(customer.id)!)"
+              class="text-muted-foreground text-xs font-semibold whitespace-nowrap"
+            >
+              {{ moreOpenLabel(stats.get(customer.id)!) }}
+            </span>
+            <OrderStatusBadge :order="stats.get(customer.id)!.last" />
+          </span>
         </span>
       </RouterLink>
       <RecordActionsMenu

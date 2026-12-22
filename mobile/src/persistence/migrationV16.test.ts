@@ -51,6 +51,7 @@ function baseOrder(): Order {
     id: 'o1', customerId: 'c1', number: 1, status: 'measuring', orderDate: NOW, deliveryDate: null, modelNo: null, note: null,
     archivedAt: null, discount: null, discountPercent: null, discountDivisor: null, discountIncludesItems: true, paymentTerms: null, deposit: 500, depositMethod: null, payments: [],
     lockedAt: NOW, contract: null, items: [], rooms: [],
+    cancelledAt: null,
   };
 }
 
@@ -59,8 +60,8 @@ describe('migration v16: vergi bilgisi, ödeme şartları, müşteri TC, yeniden
     const db = v15Db();
     migrate(db);
 
-    expect(readUserVersion(db)).toBe(28);
-    expect(CURRENT_SCHEMA_VERSION).toBe(28);
+    expect(readUserVersion(db)).toBe(29);
+    expect(CURRENT_SCHEMA_VERSION).toBe(29);
     const order = db.all<Record<string, SqlValue>>(ORDERS_WITH_PRICES)[0];
     expect(order).toMatchObject({ id: 'o1', deposit: 500, locked_at: NOW, payment_terms: null });
     const shop = db.all<Record<string, SqlValue>>('SELECT * FROM shop_settings')[0];
@@ -81,14 +82,14 @@ describe('migration v16: vergi bilgisi, ödeme şartları, müşteri TC, yeniden
     migrate(db);
     const first = db.all('SELECT * FROM order_contracts');
     migrate(db);
-    expect(readUserVersion(db)).toBe(28);
+    expect(readUserVersion(db)).toBe(29);
     expect(db.all('SELECT * FROM order_contracts')).toEqual(first);
   });
 
   it('boş veritabanından (v1 -> v16) kurulur', () => {
     const db = openNodeDb();
     migrate(db);
-    expect(readUserVersion(db)).toBe(28);
+    expect(readUserVersion(db)).toBe(29);
   });
 
   it('kalıcılık gidiş-dönüşü: payment_terms, vergi dairesi/no, müşteri TC, reopened_at', () => {

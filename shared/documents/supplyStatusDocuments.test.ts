@@ -59,6 +59,7 @@ function orderWith(status: SupplyStatus): Order {
     deposit: null,
     depositMethod: null, payments: [],
     lockedAt: '2026-10-12T10:00:00.000Z',
+    cancelledAt: null,
     contract: null,
     items: [{ id: 'i1', name: 'Korniş', quantity: 2, unit: 'adet', unitPrice: 8888, supplyStatus: status }],
     rooms: [
