@@ -1,20 +1,21 @@
 /**
  * Sol menünün gezinme öğeleri (Fiyat contract §5a). Sıra: Müşteriler ·
- * Katalog · Arşiv · Ayarlar (Teslim D-c); Yedekleme satırı gezinme değil, rail kendisi çizer.
+ * Katalog · Arşiv · Rapor (Teslim Revize BL) · Ayarlar (Teslim D-c); Yedekleme satırı gezinme değil, rail kendisi çizer.
  */
-export type RailItemKey = 'customers' | 'catalog' | 'archive' | 'settings';
+export type RailItemKey = 'customers' | 'catalog' | 'archive' | 'report' | 'settings';
 
 export interface RailItem {
   key: RailItemKey;
   label: string;
   /** Gezinilecek adres (route grubu `(shell)` URL'e girmez). */
-  href: '/customers' | '/catalog' | '/archive' | '/settings';
+  href: '/customers' | '/catalog' | '/archive' | '/report' | '/settings';
 }
 
 export const RAIL_ITEMS: readonly RailItem[] = [
   { key: 'customers', label: 'Müşteriler', href: '/customers' },
   { key: 'catalog', label: 'Katalog', href: '/catalog' },
   { key: 'archive', label: 'Arşiv', href: '/archive' },
+  { key: 'report', label: 'Rapor', href: '/report' },
   { key: 'settings', label: 'Ayarlar', href: '/settings' },
 ];
 

@@ -5,6 +5,7 @@ describe('activeRailItem', () => {
     expect(activeRailItem('/customers')).toBe('customers');
     expect(activeRailItem('/catalog')).toBe('catalog');
     expect(activeRailItem('/archive')).toBe('archive');
+    expect(activeRailItem('/report')).toBe('report');
     expect(activeRailItem('/settings')).toBe('settings');
   });
 
@@ -23,9 +24,9 @@ describe('activeRailItem', () => {
     expect(activeRailItem('/customersX')).toBeNull();
   });
 
-  it('sıra: Müşteriler · Katalog · Arşiv · Ayarlar (Teslim D-c)', () => {
-    expect(RAIL_ITEMS.map((item) => item.label)).toEqual(['Müşteriler', 'Katalog', 'Arşiv', 'Ayarlar']);
-    expect(RAIL_ITEMS.map((item) => item.href)).toEqual(['/customers', '/catalog', '/archive', '/settings']);
+  it('sıra: Müşteriler · Katalog · Arşiv · Rapor · Ayarlar', () => {
+    expect(RAIL_ITEMS.map((item) => item.label)).toEqual(['Müşteriler', 'Katalog', 'Arşiv', 'Rapor', 'Ayarlar']);
+    expect(RAIL_ITEMS.map((item) => item.href)).toEqual(['/customers', '/catalog', '/archive', '/report', '/settings']);
   });
 });
 

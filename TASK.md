@@ -2838,5 +2838,5 @@ Contract: `contracts/archive/TESLIM_REVIZE_BK_CONTRACT.md`
 
 Contract: `contracts/TESLIM_REVIZE_BL_CONTRACT.md`
 
-- [ ] BL dev: shared `buildReport` (ciro, alınan para, bekleyen tahsilat, açık işler, en çok satan türler) + testler; tablet menüde Rapor ekranı (aralık çipleri, kartlar, tablo); commit
+- [x] BL dev: shared `buildReport` (ciro, alınan para, bekleyen tahsilat, açık işler, en çok satan türler) + testler; tablet menüde Rapor ekranı (aralık çipleri, kartlar, tablo); commit
 - [ ] PM: emülatör release APK kabul 1–4, push

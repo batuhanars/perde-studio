@@ -1,0 +1,180 @@
+import { isOrderInRange, orderDay, type DateRange } from './archiveSearch';
+import { isOrderCancelled, isOrderLocked, orderBadge, paymentMethodLabel, PAYMENT_METHODS, type Order, type PaymentMethod } from './order';
+import { orderMoney } from './orderSummary';
+import { layerTotal } from './pricing';
+import { isIncluded } from './product';
+import { PRODUCT_TYPES, productTypeLabel, type ProductType } from './productTypes';
+
+/** "En çok satan türler" listesinin uzunluğu (Teslim Revize BL). */
+export const REPORT_TOP_TYPE_LIMIT = 5;
+export const UNSPECIFIED_METHOD_LABEL = 'Belirtilmedi';
+
+export interface ReportInput {
+  orders: readonly Order[];
+  range: DateRange;
+  /** Bugün (`YYYY-MM-DD`); şimdilik hesapta kullanılmaz, çağıranın "bugün itibarıyla" bağlamı için saklanır. */
+  today: string;
+}
+
+export interface ReportMethodAmount {
+  key: PaymentMethod | 'unspecified';
+  label: string;
+  amount: number;
+}
+
+export interface ReportTypeRow {
+  type: ProductType;
+  label: string;
+  /** Siparişe dahil katman sayısı. */
+  count: number;
+  amount: number;
+}
+
+export interface Report {
+  range: DateRange;
+  today: string;
+  /** Aralıktaki kilitli, iptal olmayan işlerin Genel Toplamı. */
+  revenue: { total: number; orderCount: number; missingPriceOrderCount: number };
+  /** İptal olmayan işlerde aralıkta alınan kapora + ödemeler; türe göre (yalnız tutarı olanlar). */
+  received: { total: number; byMethod: ReportMethodAmount[] };
+  /** Aralıktan bağımsız: kilitli, iptal olmayan, Kalan > 0. */
+  pending: { total: number; orderCount: number };
+  /** Aralıktan bağımsız açık işler + aralıkta iptal edilenler. */
+  open: { total: number; draft: number; measuring: number; missing: number; cancelledInRange: number };
+  topTypes: ReportTypeRow[];
+}
+
+const METHOD_ORDER: readonly (PaymentMethod | 'unspecified')[] = [...PAYMENT_METHODS.map((method) => method.value), 'unspecified'];
+
+function methodLabel(key: PaymentMethod | 'unspecified'): string {
+  return key === 'unspecified' ? UNSPECIFIED_METHOD_LABEL : paymentMethodLabel(key);
+}
+
+function inRange(day: string, range: DateRange): boolean {
+  return day >= range.from && day <= range.to;
+}
+
+/**
+ * Rapor (Teslim Revize BL): saf hesap. Para yalnız `orderMoney`dan; durum `orderBadge`/`isOrderCancelled`/`isOrderLocked`.
+ * Silinmiş iş state'te zaten yoktur; arşivli dahil; iptal işin hiçbir tutarı hiçbir rakama girmez.
+ */
+export function buildReport({ orders, range, today }: ReportInput): Report {
+  let revenueTotal = 0;
+  let revenueCount = 0;
+  let missingPriceOrders = 0;
+  let pendingTotal = 0;
+  let pendingCount = 0;
+  let draft = 0;
+  let measuring = 0;
+  let missing = 0;
+  let cancelledInRange = 0;
+  let receivedTotal = 0;
+  const methodTotals = new Map<PaymentMethod | 'unspecified', number>();
+  const typeTotals = new Map<ProductType, { count: number; amount: number }>();
+
+  function addReceived(amount: number, method: PaymentMethod | null): void {
+    if (amount <= 0) return;
+    receivedTotal += amount;
+    const key = method ?? 'unspecified';
+    methodTotals.set(key, (methodTotals.get(key) ?? 0) + amount);
+  }
+
+  for (const order of orders) {
+    if (isOrderCancelled(order)) {
+      if (order.cancelledAt !== null && isOrderInRange(order.cancelledAt, range)) cancelledInRange += 1;
+      continue;
+    }
+    const money = orderMoney(order);
+
+    if (inRange(orderDay(order.orderDate), range)) addReceived(money.deposit, order.depositMethod);
+    for (const payment of order.payments) {
+      if (inRange(payment.paidOn, range)) addReceived(payment.amount, payment.method);
+    }
+
+    if (isOrderLocked(order)) {
+      if (money.remaining > 0) {
+        pendingTotal += money.remaining;
+        pendingCount += 1;
+      }
+      if (isOrderInRange(order.orderDate, range)) {
+        revenueTotal += money.grandTotal;
+        revenueCount += 1;
+        if (money.missingPriceCount > 0 || money.missingItemPriceCount > 0) missingPriceOrders += 1;
+        for (const room of order.rooms) {
+          for (const win of room.windows) {
+            for (const layer of win.productLayers) {
+              if (!isIncluded(layer)) continue;
+              const entry = typeTotals.get(layer.type) ?? { count: 0, amount: 0 };
+              typeTotals.set(layer.type, { count: entry.count + 1, amount: entry.amount + layerTotal(layer) });
+            }
+          }
+        }
+      }
+      continue;
+    }
+
+    const tone = orderBadge(order).tone;
+    if (tone === 'draft') draft += 1;
+    else if (tone === 'measuring') measuring += 1;
+    else if (tone === 'missing') missing += 1;
+  }
+
+  const typeOrder = PRODUCT_TYPES.map((definition) => definition.type);
+  const topTypes = [...typeTotals.entries()]
+    .map(([type, value]) => ({ type, label: productTypeLabel(type), count: value.count, amount: value.amount }))
+    .sort((a, b) => b.amount - a.amount || typeOrder.indexOf(a.type) - typeOrder.indexOf(b.type))
+    .slice(0, REPORT_TOP_TYPE_LIMIT);
+
+  return {
+    range,
+    today,
+    revenue: { total: revenueTotal, orderCount: revenueCount, missingPriceOrderCount: missingPriceOrders },
+    received: {
+      total: receivedTotal,
+      byMethod: METHOD_ORDER.filter((key) => methodTotals.has(key)).map((key) => ({ key, label: methodLabel(key), amount: methodTotals.get(key) ?? 0 })),
+    },
+    pending: { total: pendingTotal, orderCount: pendingCount },
+    open: { total: draft + measuring + missing, draft, measuring, missing, cancelledInRange },
+    topTypes,
+  };
+}
+
+export type ReportPreset = 'thisMonth' | 'lastMonth' | 'thisYear';
+
+function pad(value: number): string {
+  return String(value).padStart(2, '0');
+}
+
+function lastDayOf(year: number, month: number): number {
+  return new Date(year, month, 0).getDate();
+}
+
+/** Hazır aralıklar (bugüne göre, `YYYY-MM-DD`): bu ay, geçen ay (ocakta önceki yılın aralığı), bu yıl. */
+export function reportPresetRange(preset: ReportPreset, today: string): DateRange {
+  const year = Number(today.slice(0, 4));
+  const month = Number(today.slice(5, 7));
+  if (preset === 'thisYear') return { from: `${year}-01-01`, to: `${year}-12-31` };
+  const target = preset === 'thisMonth' ? { year, month } : month === 1 ? { year: year - 1, month: 12 } : { year, month: month - 1 };
+  return {
+    from: `${target.year}-${pad(target.month)}-01`,
+    to: `${target.year}-${pad(target.month)}-${pad(lastDayOf(target.year, target.month))}`,
+  };
+}
+
+const MONTH_NAMES = ['Ocak', 'Şubat', 'Mart', 'Nisan', 'Mayıs', 'Haziran', 'Temmuz', 'Ağustos', 'Eylül', 'Ekim', 'Kasım', 'Aralık'];
+
+function dayMonth(day: string): { day: number; month: number; year: number } {
+  return { year: Number(day.slice(0, 4)), month: Number(day.slice(5, 7)), day: Number(day.slice(8, 10)) };
+}
+
+/** "1–31 Aralık 2026", ay/yıl farklıysa "28 Kasım – 3 Aralık 2026" ya da yıllar da farklıysa tam gün adlarıyla. */
+export function formatReportRange(range: DateRange): string {
+  const from = dayMonth(range.from);
+  const to = dayMonth(range.to);
+  const name = (month: number) => MONTH_NAMES[month - 1];
+  if (from.year === to.year && from.month === to.month) {
+    return from.day === to.day ? `${from.day} ${name(from.month)} ${from.year}` : `${from.day}–${to.day} ${name(to.month)} ${to.year}`;
+  }
+  if (from.year === to.year) return `${from.day} ${name(from.month)} – ${to.day} ${name(to.month)} ${to.year}`;
+  return `${from.day} ${name(from.month)} ${from.year} – ${to.day} ${name(to.month)} ${to.year}`;
+}
