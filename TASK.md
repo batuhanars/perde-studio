@@ -2791,3 +2791,10 @@ Contract: `contracts/TESLIM_REVIZE_BF_CONTRACT.md`
 - [x] BF2 dev: Markalar sayfasında Yeni Marka (aynı ad reddi, benzerlik uyarısı)
 - [x] BF3 dev: Markalar tablosunda ⋮ menüsü (Düzenle · Sil; Sil yalnız boş markada)
 - [x] PM: panel kontrol, push
+
+# Teslim Revize BH (Sipariş Föyü + imalat föyünde müşteri bilgisi kalkar) — 2026-12-22
+
+Contract: `contracts/TESLIM_REVIZE_BH_CONTRACT.md`
+
+- [ ] BH dev: Sipariş Geç (yalnız kilitli) → marka seçimi → föy önizleme (tedarikçi, firma, Sipariş #N, müşteri/fiyat/çizim yok) → Paylaş → "Gönderdiniz mi?" → ordered; imalat föyünde müşteri bloğu + dosya adı sipariş no; testler, commit
+- [ ] PM: emülatör release APK kabul 1–6, panel imalat föyü, push
