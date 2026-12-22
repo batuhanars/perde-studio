@@ -910,6 +910,12 @@
       "label": "Belgeler",
       "notLocked": "Belgeler sipariş tamamlanınca hazırlanır.",
       "shopNameMissing": "Belge başlığı için tabletteki Ayarlar'dan firma adını girin.",
+      "send": {
+        "button": "Gönder",
+        "whatsapp": "WhatsApp",
+        "email": "E-posta",
+        "hint": "PDF'i önce Yazdır → PDF olarak kaydet ile alın, açılan sohbete/e-postaya ekleyin."
+      },
       "supplier": {
         "title": "Sipariş Föyü",
         "button": "Sipariş Geç",

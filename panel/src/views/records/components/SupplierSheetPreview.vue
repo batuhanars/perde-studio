@@ -1,5 +1,6 @@
 <script setup lang="ts">
-import type { Order } from '@shared/domain/order'
+import { formatOrderNumber, type Order } from '@shared/domain/order'
+import { sendMessage, sendSubject } from '@shared/documents/sendLinks'
 import { withLayersOrdered } from '@shared/domain/orderMoney'
 import type { PersistedState } from '@shared/persistence/buildState'
 import { buildPanelSupplierSheet } from '@/lib/supplierSheet'
@@ -11,8 +12,6 @@ import { buildPanelSupplierSheet } from '@/lib/supplierSheet'
  */
 const props = defineProps<{ order: Order; state: PersistedState; brandKey: string }>()
 
-const DOCUMENT_WIDTH_PX = 595
-
 const router = useRouter()
 const { t } = useI18n()
 const { confirm } = useConfirm()
@@ -23,41 +22,28 @@ const sheet = computed(() =>
   buildPanelSupplierSheet(props.order, props.state, props.brandKey, includeSent.value),
 )
 
-const frame = ref<HTMLIFrameElement | null>(null)
-const frameHeight = ref(0)
-
-function fitHeight() {
-  const el = frame.value
-  const root = el?.contentDocument?.documentElement
-  if (!el || !root) return
-  el.style.height = '0px'
-  frameHeight.value = root.scrollHeight
-  el.style.height = `${frameHeight.value}px`
-}
-
-async function onFrameLoad() {
-  fitHeight()
-  await frame.value?.contentDocument?.fonts.ready
-  fitHeight()
-}
+const page = ref<{ print: (fileName: string) => Promise<void> } | null>(null)
 
 async function print() {
-  const win = frame.value?.contentWindow
-  const inner = frame.value?.contentDocument
   const current = sheet.value
-  if (!win || !inner || !current || current.empty) return
-  await inner.fonts.ready
-  const suggestedName = current.fileName.replace(/\.pdf$/i, '')
-  const previousTitle = document.title
-  inner.title = suggestedName
-  document.title = suggestedName
-  try {
-    win.print()
-  } finally {
-    document.title = previousTitle
-  }
+  if (!current || current.empty) return
+  await page.value?.print(current.fileName)
   await askSent(current.group.name, current.layerIds)
 }
+
+// Gönder (WhatsApp / e-posta açıldıktan hemen sonra) da aynı "gönderdiniz mi?" sorusunu sorar.
+async function sent() {
+  const current = sheet.value
+  if (!current || current.empty) return
+  await askSent(current.group.name, current.layerIds)
+}
+
+// Alıcı: markanın tedarikçi telefonu ve e-postası (yoksa numarasız / adressiz açılır).
+const orderLabel = computed(() => formatOrderNumber(props.order.number))
+const subject = computed(() => sendSubject(sheet.value?.title ?? '', orderLabel.value))
+const body = computed(() =>
+  sendMessage(sheet.value?.title ?? '', orderLabel.value, props.state.settings.shopName),
+)
 
 async function askSent(brandName: string, layerIds: string[]) {
   const ok = await confirm({
@@ -90,9 +76,19 @@ async function askSent(brandName: string, layerIds: string[]) {
             $t('records.document.supplier.includeSent')
           }}</Label>
         </div>
-        <Button v-if="sheet" :disabled="sheet.empty || edit.busy.value" @click="print">
-          {{ $t('records.document.print') }}
-        </Button>
+        <template v-if="sheet">
+          <Button :disabled="sheet.empty || edit.busy.value" @click="print">
+            {{ $t('records.document.print') }}
+          </Button>
+          <DocumentSendMenu
+            :phone="sheet.group.brand?.phone ?? null"
+            :email="sheet.group.brand?.email ?? null"
+            :subject="subject"
+            :body="body"
+            :disabled="sheet.empty || edit.busy.value"
+            @sent="sent"
+          />
+        </template>
       </div>
     </div>
     <AlertMessage v-if="edit.errorText.value" variant="error">{{
@@ -105,18 +101,12 @@ async function askSent(brandName: string, layerIds: string[]) {
     <p v-else-if="sheet.empty" class="text-muted-foreground text-sm">
       {{ $t('records.document.supplier.empty') }}
     </p>
-    <div v-else class="bg-muted/50 overflow-x-auto rounded-lg border p-4">
-      <iframe
-        ref="frame"
-        :key="`${order.id}-${brandKey}-${includeSent}`"
-        :srcdoc="sheet.html"
-        sandbox="allow-same-origin allow-modals"
-        :title="sheet.title"
-        scrolling="no"
-        class="mx-auto block border-0 bg-white shadow-sm"
-        :style="{ width: `${DOCUMENT_WIDTH_PX}px`, height: `${frameHeight}px` }"
-        @load="onFrameLoad"
-      />
-    </div>
+    <DocumentPage
+      v-else
+      :key="`${order.id}-${brandKey}-${includeSent}`"
+      ref="page"
+      :html="sheet.html"
+      :title="sheet.title"
+    />
   </div>
 </template>

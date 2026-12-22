@@ -1,5 +1,6 @@
 <script setup lang="ts">
 import { formatOrderNumber } from '@shared/domain/order'
+import { sendMessage, sendSubject } from '@shared/documents/sendLinks'
 import { crumbOverride, crumbTrail } from '@/lib/breadcrumb'
 import {
   buildPanelDocument,
@@ -12,9 +13,6 @@ const route = useRoute()
 const { t } = useI18n()
 const companyData = useCompanyData()
 const { messageFor } = useErrorMessage()
-
-/** Belge sayfa genişliği (A4 @ 96 dpi, yaklaşık); belgenin kendi yerleşimi bu genişliğe göre kurulu. */
-const DOCUMENT_WIDTH_PX = 595
 
 const orderId = computed(() => String(route.params.id))
 const rawKind = computed(() => String(route.params.kind))
@@ -34,42 +32,28 @@ const doc = computed(() =>
 
 const backTo = computed(() => ({ name: 'order', params: { id: orderId.value } }))
 
-const frame = ref<HTMLIFrameElement | null>(null)
-const frameHeight = ref(0)
-
-function fitHeight() {
-  const el = frame.value
-  const root = el?.contentDocument?.documentElement
-  if (!el || !root) return
-  // scrollHeight en az görünür alan kadardır; önce daraltıp içeriğin gerçek yüksekliğini ölçeriz.
-  el.style.height = '0px'
-  frameHeight.value = root.scrollHeight
-  el.style.height = `${frameHeight.value}px`
-}
-
-async function onFrameLoad() {
-  fitHeight()
-  // Yazı tipi gelince satırlar değişebilir; yükseklik yeniden ölçülür.
-  await frame.value?.contentDocument?.fonts.ready
-  fitHeight()
-}
+const page = ref<{ print: (fileName: string) => Promise<void> } | null>(null)
 
 async function print() {
-  const win = frame.value?.contentWindow
-  const inner = frame.value?.contentDocument
-  if (!win || !inner || !doc.value) return
-  await inner.fonts.ready
-  // Chrome önerilen PDF adını belge başlığından türetir: dosya adı uzantısız yazılır.
-  const suggestedName = doc.value.fileName.replace(/\.pdf$/i, '')
-  const previousTitle = document.title
-  inner.title = suggestedName
-  document.title = suggestedName
-  try {
-    win.print()
-  } finally {
-    document.title = previousTitle
-  }
+  if (doc.value) await page.value?.print(doc.value.fileName)
 }
+
+// Alıcı: teklif ve sözleşmede müşterinin telefonu; imalat föyünde numara yok (WhatsApp kişi seçtirir). E-posta adresi yok.
+const phone = computed(() => (kind.value === 'production' ? null : (customer.value?.phone ?? null)))
+const subject = computed(() =>
+  doc.value && order.value
+    ? sendSubject(doc.value.title, formatOrderNumber(order.value.number))
+    : '',
+)
+const body = computed(() =>
+  doc.value && order.value
+    ? sendMessage(
+        doc.value.title,
+        formatOrderNumber(order.value.number),
+        state.value?.settings.shopName ?? null,
+      )
+    : '',
+)
 
 watchEffect(() => {
   if (!order.value || !kind.value) {
@@ -103,7 +87,10 @@ onBeforeUnmount(() => {
       <RouterLink :to="backTo" class="text-muted-foreground text-sm hover:underline">
         {{ $t('records.document.backToOrder') }}
       </RouterLink>
-      <Button v-if="doc" @click="print">{{ $t('records.document.print') }}</Button>
+      <div v-if="doc" class="flex items-center gap-2">
+        <Button @click="print">{{ $t('records.document.print') }}</Button>
+        <DocumentSendMenu :phone="phone" :email="null" :subject="subject" :body="body" />
+      </div>
     </div>
 
     <QueryState
@@ -115,19 +102,13 @@ onBeforeUnmount(() => {
       <p v-if="!doc" class="text-muted-foreground text-sm">
         {{ $t('records.document.unavailable') }}
       </p>
-      <div v-else class="bg-muted/50 overflow-x-auto rounded-lg border p-4">
-        <iframe
-          ref="frame"
-          :key="`${orderId}-${kind}`"
-          :srcdoc="doc.html"
-          sandbox="allow-same-origin allow-modals"
-          :title="doc.title"
-          scrolling="no"
-          class="mx-auto block border-0 bg-white shadow-sm"
-          :style="{ width: `${DOCUMENT_WIDTH_PX}px`, height: `${frameHeight}px` }"
-          @load="onFrameLoad"
-        />
-      </div>
+      <DocumentPage
+        v-else
+        :key="`${orderId}-${kind}`"
+        ref="page"
+        :html="doc.html"
+        :title="doc.title"
+      />
     </QueryState>
   </div>
 </template>
