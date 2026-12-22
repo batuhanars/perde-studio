@@ -1,7 +1,9 @@
 import { Canvas, LinearGradient, Rect, vec } from '@shopify/react-native-skia';
-import { useState } from 'react';
+import { useMemo, useState } from 'react';
 import { type GestureResponderEvent, Modal, Pressable, useWindowDimensions, View } from 'react-native';
 
+import { recentColors } from '@shared/domain/recentColors';
+import { useMeasurementStore } from '../../store/measurementStore';
 import { hexToHsv, hsvToHex, type Hsv } from '../../theme/colorMath';
 import { clampWidth, LAYOUT, TOUCH } from '../../theme/layout';
 import { AppText } from '../ui/AppText';
@@ -85,6 +87,10 @@ function PickerBody({ title, value, boxWidth, areaWidth, areaHeight, onSelect, o
   }
 
   const stripHeight = TOUCH.rowMin;
+  // Bellekte, açılışta bir kez (PickerBody yalnız açıkken mount olur): sorgu yok.
+  const orders = useMeasurementStore((state) => state.orders);
+  const recent = useMemo(() => recentColors(orders), [orders]);
+  const selectedHex = value === null ? null : value.toUpperCase();
   return (
     <View className="flex-1 items-center justify-center bg-black/40">
       <View className="overflow-hidden rounded-[18px] bg-surface-raised" style={{ width: boxWidth }}>
@@ -101,6 +107,25 @@ function PickerBody({ title, value, boxWidth, areaWidth, areaHeight, onSelect, o
         </View>
 
         <View className="gap-4" style={{ padding: PADDING }}>
+          {recent.length > 0 && (
+            <View className="gap-2">
+              <AppText variant="label" className="font-sans-semibold text-[13px] text-text-secondary">
+                Son kullanılanlar
+              </AppText>
+              <View className="flex-row flex-wrap gap-3">
+                {recent.map((recentHex) => (
+                  <Pressable
+                    key={recentHex}
+                    onPress={() => onSelect(recentHex)}
+                    accessibilityRole="button"
+                    accessibilityLabel={`Son kullanılan renk, ${recentHex}`}
+                    className={recentHex === selectedHex ? 'rounded-full border-[3px] border-primary' : 'rounded-full border border-line-strong'}
+                    style={{ width: TOUCH.rowMin, height: TOUCH.rowMin, backgroundColor: recentHex }}
+                  />
+                ))}
+              </View>
+            </View>
+          )}
           <View
             accessibilityLabel="Doygunluk ve parlaklık alanı"
             onStartShouldSetResponder={() => true}

@@ -1094,6 +1094,8 @@
         "title": "Seçenekler",
         "description": "Değişiklikler anında kaydedilir.",
         "clear": "Rengi Kaldır",
+        "recentColors": "Son kullanılanlar",
+        "recentColor": "Son kullanılan renk, {hex}",
         "none": "Bu ürünün seçeneği yok.",
         "button": "Seçenekler"
       },

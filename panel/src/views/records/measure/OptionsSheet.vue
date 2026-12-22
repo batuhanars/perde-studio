@@ -89,6 +89,11 @@ const { onFocusOutside, onPointerDownOutside } = useSheetOpenGuard(() => props.o
                 {{ $t('records.measureEdit.options.clear') }}
               </Button>
             </div>
+            <RecentColors
+              :disabled="readOnly"
+              :selected="row.value"
+              @pick="(hex) => perform(row.set(hex))"
+            />
           </div>
 
           <div v-else-if="row.kind === 'chips'" class="space-y-1">

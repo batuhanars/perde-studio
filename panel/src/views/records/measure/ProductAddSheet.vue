@@ -302,6 +302,7 @@ const { onFocusOutside, onPointerDownOutside } = useSheetOpenGuard(() => props.o
               <Button type="button" variant="outline" @click="chooseDetail(null)">
                 {{ $t('records.measureEdit.add.noColor') }}
               </Button>
+              <RecentColors class="w-full" @pick="chooseDetail" />
             </template>
             <Button v-else type="button" variant="outline" @click="chooseDetail(null)">
               {{ $t('records.measureEdit.add.confirm') }}
