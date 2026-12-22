@@ -2751,4 +2751,4 @@ Contract: `contracts/TESLIM_REVIZE_AZ_CONTRACT.md`
 Contract: `contracts/TESLIM_REVIZE_BA_CONTRACT.md`
 
 - [x] BA dev: `windowSketchSvg` `measureLabels` seçeneği (PDF değişmez), panel `WindowSketchView` ölçülü + kutuyu kaplayan çizim, testler, commit
-- [ ] PM: panel (yerel, canlı veri) doğrulaması + PDF değişmedi kontrolü, push
+- [x] PM: panel (yerel, canlı veri) doğrulaması + PDF değişmedi kontrolü, push — 2026-12-22: D7g #8 ölçü sekmesi ölçülü etiketler (JALUZİ · 200 × 100, RUSTİK 260/240), çakışma yok, kutu tam genişlik, koyu temada kâğıt beyaz; PDF snapshot dokunulmadı; jest 2957/2957
