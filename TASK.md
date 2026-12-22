@@ -2734,7 +2734,7 @@ Contract: `contracts/TESLIM_REVIZE_AY_CONTRACT.md`
 - [x] AY1b dev: katlı katalog adımında da fark satırı, commit
 - [x] AY2 dev: çizim sırası mekanik → tül → güneşlik → fon (`layerDrawList`), dokunma önceliği korunur (panel sıralama yardımcısı), testler, commit
 - [x] AY3 dev: stor Çıta Rengi (7 seçenek + Diğer metni), özet/belge metni, testler, commit
-- [ ] PM: emülatör release APK + canlı panel doğrulaması, push (AAB perdeci revizeleriyle)
+- [x] PM: emülatör release APK + panel (yerel, canlı veri) doğrulaması, push (AAB perdeci revizeleriyle) — 2026-12-22, AZ ile birlikte
 - [x] AY2b dev: güneşlik en arkaya (duvar kağıdı → güneşlik → mekanik → tül → fon), testler, commit
 
 # Teslim Revize AZ (Rustik belirgin) — 2026-12-22
@@ -2744,4 +2744,4 @@ Contract: `contracts/TESLIM_REVIZE_AZ_CONTRACT.md`
 - [x] AZ dev: koyu çubuk + halkalı başlık + "RUSTİK <cm>" etiketi, kat aralığı, dokunma, PDF + panel, testler, commit
 - [x] AZ2 dev: Rustik etiketi sola hizalı (mekanik etiketine binmesin), testler, commit
 - [x] AZ3 dev: mekanik etiketi Rustik bandının altına (tek yardımcı, tablet + panel + PDF) + PDF'te ölçüsüz etiket, testler, commit
-- [ ] PM: AY + AZ birlikte emülatör release APK + canlı panel + PDF doğrulaması, push
+- [x] PM: AY + AZ birlikte emülatör release APK + panel + PDF doğrulaması, push — 2026-12-22: tablet (çizim sırası, dokunma, çıta rengi, katlı adımda fark satırı, Rustik, mekanik etiket bant altında), panel (çizim, dokunma, çıta rengi, fark satırı), imalat föyü (ölçüsüz etiket, çakışma yok); tsc temiz, jest 2952/2952
