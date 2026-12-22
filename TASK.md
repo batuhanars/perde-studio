@@ -2801,7 +2801,7 @@ Contract: `contracts/TESLIM_REVIZE_BH_CONTRACT.md`
 
 # Teslim Revize BH2 — Sipariş Föyü panelde (2026-12-22)
 
-Contract: `contracts/TESLIM_REVIZE_BH2_CONTRACT.md`
+Contract: `contracts/archive/TESLIM_REVIZE_BH2_CONTRACT.md`
 
 - [x] BH2 dev: panelde Sipariş Geç (kilitli) → marka seçimi → föy önizleme (anahtar) → Yazdır/PDF → "Gönderdiniz mi?" → ordered (`quick` yolu) → Özet'e dönüş; build + lint, commit
-- [ ] PM: panel kabul 1–5, tablet senkronu, push
+- [x] PM: panel kabul 1–5, tablet senkronu, push

@@ -1,6 +1,6 @@
 # Teslim Revize BH2 — Sipariş Föyü panelde — 2026-12-22
 
-**Durum:** DEVREDİLDİ 2026-12-22 (sahibi: "föyü panele de koyalım, renkten önce kapatalım").
+**Durum:** BİTTİ 2026-12-22 (PM: panel yerel vite + canlı veri kabul 1–5; tablet senkronu; push). Yazdır denemede print() sayfa içinden boşa çıkarılarak yapıldı.
 **Kapsam:** yalnız panel (`panel/`). Tablet DEĞİŞMEZ. Föy modeli ve HTML zaten `shared/`da (BH): `supplierBrandGroups`, `buildSupplierSheet`, `renderSupplierSheetHtml`, `noProductWarning`, `isBrandGroupAllSent`, `brandGroupLabel`; durum geçişi `withLayersOrdered` (`shared/domain/orderMoney.ts`). Panel bunları **aynen** kullanır, föy içeriği/kuralı panelde yeniden yazılmaz. **Bulut şeması DEĞİŞMEZ.** Yeni paket yok.
 Kapsam DIŞI (sahibi 12-22: "sonra bakarız"): "aynı ürün başka pencerede" sorusu, föyde çizim, ekler/aksesuar föye girmesi, mekanikte miktar gösterimi, tablette Evet sonrası önizlemenin kapanması.
 
