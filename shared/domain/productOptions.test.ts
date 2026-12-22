@@ -17,10 +17,11 @@ import {
   sameOptions,
   serializeProductOptions,
   type JaluziOptions,
+  type SlatColor,
 } from './productOptions';
 import { syncDriveAddon } from './layerAddons';
 import { canHaveChain, createFon, createGuneslik, createMechanical, createRustik, createTul, createWallpaper, effectiveChainSide } from './product';
-import type { JaluziLayer, MechanicalLayer, PliseLayer, StorLayer } from './types';
+import type { JaluziLayer, MechanicalLayer, PliseLayer, ProductLayer, StorLayer } from './types';
 
 /** Teslim Revize L4: seçenek modeli kuralları. */
 const jaluzi = (options: Partial<JaluziOptions>): JaluziLayer => {
@@ -176,6 +177,20 @@ describe('saklama: JSON gidiş-dönüşü, bozuk veri', () => {
     expect(parseProductOptions('plise', serializeProductOptions('plise', plise))).toEqual(plise);
   });
 
+  it('stor çıta rengi (AY3): eski kayıt null okur, geçersiz değer null, geçerli korunur; özet metni', () => {
+    expect(parseProductOptions('stor', '{"slatCount":2}')).toMatchObject({ slatColor: null, slatColorOther: null });
+    expect(parseProductOptions('stor', '{"slatColor":"mor","slatColorOther":"  "}')).toMatchObject({ slatColor: null, slatColorOther: null });
+    expect(parseProductOptions('stor', '{"slatColor":"anthracite"}')).toMatchObject({ slatColor: 'anthracite' });
+    const stor = (slatCount: number, slatColor: SlatColor | null, slatColorOther: string | null) => {
+      const base = createMechanical('stor', null);
+      return { ...base, options: { ...(base as StorLayer).options, slatCount, slatColor, slatColorOther } } as ProductLayer;
+    };
+    expect(optionsSummary(stor(3, 'anthracite', null))).toBe('3 Çıta · Çıta: Antrasit');
+    expect(optionsSummary(stor(2, 'other', 'Ceviz'))).toBe('2 Çıta · Çıta: Ceviz');
+    expect(optionsSummary(stor(2, 'other', null))).toBe('2 Çıta · Çıta: Diğer');
+    expect(optionsSummary(stor(0, 'gold', null))).toBeNull();
+  });
+
   it('bozuk ya da eksik veri varsayılana düşer, patlamaz', () => {
     for (const bad of ['', '{', 'null', '[]', '"x"', '12', 'undefined', '{"drive":5}']) {
       expect(parseProductOptions('stor', bad)).toEqual(defaultOptions('stor'));
@@ -234,7 +249,7 @@ describe('optionsSummary', () => {
   });
 
   it('stor, zebra, dikey stor, plise, tül, fon', () => {
-    const stor = { ...(createMechanical('stor') as StorLayer), options: { color: null, drive: { kind: 'motor' as const, power: 'automation' as const, side: 'left' as const }, jumboFrame: null, slatCount: 12, laser: true } };
+    const stor = { ...(createMechanical('stor') as StorLayer), options: { color: null, drive: { kind: 'motor' as const, power: 'automation' as const, side: 'left' as const }, jumboFrame: null, slatCount: 12, slatColor: null, slatColorOther: null, laser: true } };
     expect(optionsSummary(stor)).toBe('Motor · Otomasyon · Sol · 12 Çıta · Lazer Kesim');
     for (const [power, text] of [['rechargeable', 'Şarjlı'], ['electric', 'Elektrikli'], ['automation', 'Otomasyon']] as const) {
       expect(optionsSummary({ ...stor, options: { ...stor.options, drive: { kind: 'motor', power, side: 'right' } } })).toBe(`Motor · ${text} · Sağ · 12 Çıta · Lazer Kesim`);
@@ -414,7 +429,7 @@ describe('Revize AD: jumbo kasa', () => {
   });
 
   it('optionsSummary: yalnız true yazar, sürüşten sonra çıta ve lazerden önce; dikey stor etkilenmez', () => {
-    const stor = { ...(createMechanical('stor') as StorLayer), options: { color: null, drive: { kind: 'motor' as const, power: 'rechargeable' as const, side: 'left' as const }, jumboFrame: true, slatCount: 2, laser: true } };
+    const stor = { ...(createMechanical('stor') as StorLayer), options: { color: null, drive: { kind: 'motor' as const, power: 'rechargeable' as const, side: 'left' as const }, jumboFrame: true, slatCount: 2, slatColor: null, slatColorOther: null, laser: true } };
     expect(optionsSummary(stor)).toBe('Motor · Şarjlı · Sol · Jumbo Kasa · 2 Çıta · Lazer Kesim');
     expect(optionsSummary({ ...stor, options: { ...stor.options, jumboFrame: false } })).toBe('Motor · Şarjlı · Sol · 2 Çıta · Lazer Kesim');
     expect(optionsSummary({ ...stor, options: { ...stor.options, jumboFrame: null } })).toBe('Motor · Şarjlı · Sol · 2 Çıta · Lazer Kesim');

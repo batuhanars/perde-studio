@@ -2732,5 +2732,5 @@ Contract: `contracts/TESLIM_REVIZE_AY_CONTRACT.md`
 
 - [x] AY1 dev: `catalogDrift` + "Katalogda değişti · Güncelle" satırı (tablet + panel), testler, commit
 - [x] AY2 dev: çizim sırası mekanik → tül → güneşlik → fon (`layerDrawList`), dokunma önceliği korunur (panel sıralama yardımcısı), testler, commit
-- [ ] AY3 dev: stor Çıta Rengi (7 seçenek + Diğer metni), özet/belge metni, testler, commit
+- [x] AY3 dev: stor Çıta Rengi (7 seçenek + Diğer metni), özet/belge metni, testler, commit
 - [ ] PM: emülatör release APK + canlı panel doğrulaması, push (AAB perdeci revizeleriyle)

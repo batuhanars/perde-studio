@@ -1,3 +1,4 @@
+import { normalizeOptionalText } from '../lib/text';
 import type { ProductType } from './productTypes';
 import type { CurtainSide, ProductLayer } from './types';
 
@@ -39,6 +40,9 @@ export interface JaluziOptions {
   zigil: boolean | null;
 }
 
+/** Stor çıta rengi (Teslim AY3): perdecinin listesi + `other` (metni `slatColorOther`te). */
+export type SlatColor = 'white' | 'cream' | 'black' | 'gold' | 'gray' | 'anthracite' | 'other';
+
 export interface StorOptions {
   /** Perde rengi (Revize AQ): saklanan hex; yalnız çizimde görünür, metne girmez. */
   color: string | null;
@@ -46,6 +50,10 @@ export interface StorOptions {
   /** Jumbo kasa (Revize AD): `null` = seçilmedi, eski kayıtlar böyle okunur. Fiyat üretmez. */
   jumboFrame: boolean | null;
   slatCount: number;
+  /** Çıta rengi (Teslim AY3): `null` = seçilmedi; yalnız çıta adedi > 0 iken görünür ve metne girer. Fiyat üretmez. */
+  slatColor: SlatColor | null;
+  /** Yalnız `slatColor === 'other'` iken anlamlı serbest renk adı. */
+  slatColorOther: string | null;
   laser: boolean;
 }
 
@@ -156,7 +164,7 @@ export function defaultOptions(type: ProductType): ProductOptions | null {
     case 'fon':
       return { color: null, gather: false, border: null, fringe: null, pompom: null };
     case 'stor':
-      return { color: null, drive: emptyDrive(), jumboFrame: null, slatCount: 0, laser: false };
+      return { color: null, drive: emptyDrive(), jumboFrame: null, slatCount: 0, slatColor: null, slatColorOther: null, laser: false };
     case 'dikey_stor':
       return { color: null, opening: null, drive: emptyDrive(), laser: false };
     case 'zebra':
@@ -206,7 +214,19 @@ export const OPTION_LABELS = {
   } satisfies Record<PliseKind, string>,
   gather: { left: 'Sol', right: 'Sağ', both: 'Sol + Sağ' } satisfies Record<TulGather, string>,
   pane: { upper: 'Üst Cam', lower: 'Alt Cam' } satisfies Record<PlisePane, string>,
+  slatColor: {
+    white: 'Beyaz',
+    cream: 'Krem',
+    black: 'Siyah',
+    gold: 'Gold',
+    gray: 'Gri',
+    anthracite: 'Antrasit',
+    other: 'Diğer',
+  } satisfies Record<SlatColor, string>,
 } as const;
+
+/** Çıta rengi seçenekleri, form sırasıyla. */
+export const SLAT_COLORS: readonly SlatColor[] = ['white', 'cream', 'black', 'gold', 'gray', 'anthracite', 'other'];
 
 // ---------------------------------------------------------------------------
 // Saklama: JSON gidiş-dönüş
@@ -257,6 +277,8 @@ function readOptions(type: OptionedType, source: Record<string, unknown>): Produ
         drive: readDrive(source.drive),
         jumboFrame: typeof source.jumboFrame === 'boolean' ? source.jumboFrame : null,
         slatCount: typeof count === 'number' && Number.isInteger(count) && count > 0 ? count : 0,
+        slatColor: oneOf<SlatColor>(source.slatColor, SLAT_COLORS),
+        slatColorOther: textOrNull(source.slatColorOther),
         laser: source.laser === true,
       };
     }
@@ -620,7 +642,13 @@ export function optionsSummary(layer: ProductLayer): string | null {
       const options = layer.options;
       parts.push(...driveParts(options.drive, layer.chainSide));
       if (options.jumboFrame === true) parts.push('Jumbo Kasa');
-      if (options.slatCount > 0) parts.push(`${options.slatCount} Çıta`);
+      if (options.slatCount > 0) {
+        parts.push(`${options.slatCount} Çıta`);
+        if (options.slatColor !== null) {
+          const other = options.slatColorOther === null ? null : normalizeOptionalText(options.slatColorOther);
+          parts.push(`Çıta: ${options.slatColor === 'other' ? (other ?? OPTION_LABELS.slatColor.other) : OPTION_LABELS.slatColor[options.slatColor]}`);
+        }
+      }
       if (options.laser) parts.push('Lazer Kesim');
       break;
     }

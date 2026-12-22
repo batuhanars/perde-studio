@@ -533,7 +533,7 @@ describe('PDF çizimi katman detayları (Teslim Revize M)', () => {
 
   it('stor: çıta, lazer ve motor tuvaldeki renklerle', () => {
     const svg = sketchWith([
-      detailLayer('stor', 'b', { options: { color: null, drive: { kind: 'motor', power: null, side: 'left' }, jumboFrame: null, slatCount: 3, laser: true } }),
+      detailLayer('stor', 'b', { options: { color: null, drive: { kind: 'motor', power: null, side: 'left' }, jumboFrame: null, slatCount: 3, slatColor: null, slatColorOther: null, laser: true } }),
     ]);
     const group = svg.split('data-layer="stor"')[1] ?? '';
     expect(group).toContain(`stroke="${DOC_COLORS.slat}"`);

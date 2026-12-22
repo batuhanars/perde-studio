@@ -36,7 +36,7 @@ function guneslik(id: string, quantity: number | null, unitPrice: number | null)
 function stor(id: string, quantity: number | null, unitPrice: number | null): ProductLayer {
   return {
     id,
-    type: 'stor', included: true, supplyStatus: 'not_ordered' as const, addons: [], pairId: null, pairPart: null, options: { color: null, drive: { kind: null, power: null, side: null }, jumboFrame: null, slatCount: 0, laser: false }, chainSide: null,
+    type: 'stor', included: true, supplyStatus: 'not_ordered' as const, addons: [], pairId: null, pairPart: null, options: { color: null, drive: { kind: null, power: null, side: null }, jumboFrame: null, slatCount: 0, slatColor: null, slatColorOther: null, laser: false }, chainSide: null,
     width: 100,
     height: 150,
     pricing: priced(quantity, unitPrice),

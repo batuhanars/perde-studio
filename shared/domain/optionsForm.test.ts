@@ -108,6 +108,28 @@ describe('optionsFormRows: dokunuş eylemleri', () => {
     expect(applyAction(stor, row.increase)).toMatchObject({ options: { slatCount: 1 } });
   });
 
+  it('stor çıta rengi (AY3): adet 0 iken satır yok; adet > 0 iken çipler; Diğer metin satırı getirir; başka renk metni temizler', () => {
+    const stor = createMechanical('stor' as MechanicalProductType, null);
+    expect(titles(stor)).not.toContain('Çıta Rengi');
+    const two = applyOptionsPatch([stor], stor.id, { slatCount: 2 })[0];
+    expect(titles(two)).toEqual(['Renk', 'Çalışma Şekli', 'Zincir Yönü', 'Jumbo Kasa', 'Çıta Adedi', 'Çıta Rengi', 'Lazer Kesim']);
+    const colorRow = chipsRow(optionsFormRows(win([two]), two), 'Çıta Rengi');
+    expect(colorRow.choices.map((c) => c.label)).toEqual(['Beyaz', 'Krem', 'Siyah', 'Gold', 'Gri', 'Antrasit', 'Diğer']);
+    const other = applyAction(two, colorRow.choices[6].action);
+    expect(titles(other)).toContain('Çıta Rengi (Diğer)');
+    const textRow = optionsFormRows(win([other]), other).find((r) => r.kind === 'text' && r.title === 'Çıta Rengi (Diğer)') as Extract<OptionsRow, { kind: 'text' }>;
+    expect(textRow.placeholder).toBe('ör. Ceviz');
+    const typed = applyAction(other, textRow.set('  Ceviz '));
+    expect(typed).toMatchObject({ options: { slatColor: 'other', slatColorOther: 'Ceviz' } });
+    const gray = applyAction(typed, chipsRow(optionsFormRows(win([typed]), typed), 'Çıta Rengi').choices[4].action);
+    expect(gray).toMatchObject({ options: { slatColor: 'gray', slatColorOther: null } });
+    expect(titles(gray)).not.toContain('Çıta Rengi (Diğer)');
+    // Adet 0'a inince değerler silinmez, yalnız satır gizlenir.
+    const zero = applyOptionsPatch([gray], gray.id, { slatCount: 0 })[0];
+    expect(titles(zero)).not.toContain('Çıta Rengi');
+    expect(zero).toMatchObject({ options: { slatColor: 'gray' } });
+  });
+
   it('fon süsü: yön seçilince yazılır, kapatma null yazar; kasa rengi metni normalize edilir', () => {
     const fon = createFon('left');
     const trim = optionsFormRows(win([fon]), fon).find((r) => r.kind === 'trim' && r.label === 'Bordür') as Extract<OptionsRow, { kind: 'trim' }>;

@@ -8,6 +8,7 @@ import {
   needsPower,
   needsSide,
   OPTION_LABELS,
+  SLAT_COLORS,
   type DikeyStorOpening,
   type DriveKind,
   type DriveOptions,
@@ -15,6 +16,7 @@ import {
   type OptionsPatch,
   type PliseKind,
   type PlisePane,
+  type SlatColor,
   type TulGather,
 } from './productOptions';
 import { productTypeLabel } from './productTypes';
@@ -225,6 +227,32 @@ function trimRow(label: string, value: CurtainSide | null, key: 'border' | 'frin
   return { kind: 'trim', label, value, sides: SIDE_CHOICES, set: (side) => patchAction({ [key]: side } as OptionsPatch) };
 }
 
+/** Çıta rengi satırları (Teslim AY3): yalnız çıta adedi > 0 iken; 'Diğer'de serbest metin satırı da gelir. */
+function slatColorRows(slatCount: number, slatColor: SlatColor | null, slatColorOther: string | null): OptionsRow[] {
+  if (slatCount <= 0) return [];
+  const colorChips = chips(
+    'Çıta Rengi',
+    SLAT_COLORS.map((value) => ({ value, label: OPTION_LABELS.slatColor[value] })),
+    slatColor,
+    (value: SlatColor | null) => patchAction({ slatColor: value, slatColorOther: value === 'other' ? slatColorOther : null })
+  );
+  if (slatColor !== 'other') return [colorChips];
+  return [
+    colorChips,
+    {
+      kind: 'text',
+      title: 'Çıta Rengi (Diğer)',
+      value: slatColorOther ?? '',
+      placeholder: 'ör. Ceviz',
+      accessibilityLabel: 'Diğer çıta rengi',
+      set: (text) => {
+        const next = normalizeOptionalText(text);
+        return next === slatColorOther ? null : patchAction({ slatColorOther: next });
+      },
+    },
+  ];
+}
+
 /** Seçenek formunun satırları; seçeneği olmayan türde (rustik, duvar kağıdı) boş. */
 export function optionsFormRows(win: Pick<Window, 'productLayers'>, layer: ProductLayer): OptionsRow[] {
   switch (layer.type) {
@@ -238,7 +266,7 @@ export function optionsFormRows(win: Pick<Window, 'productLayers'>, layer: Produ
       return rows;
     }
     case 'stor': {
-      const { slatCount, laser, jumboFrame } = (layer as StorLayer).options;
+      const { slatCount, laser, jumboFrame, slatColor, slatColorOther } = (layer as StorLayer).options;
       return [
         colorRow(layer),
         ...driveRows(layer),
@@ -252,6 +280,7 @@ export function optionsFormRows(win: Pick<Window, 'productLayers'>, layer: Produ
           decreaseLabel: 'Çıtayı azalt',
           increaseLabel: 'Çıtayı artır',
         },
+        ...slatColorRows(slatCount, slatColor, slatColorOther),
         switchRow('Lazer Kesim', laser, { laser: !laser }),
       ];
     }
