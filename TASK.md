@@ -2836,7 +2836,7 @@ Contract: `contracts/archive/TESLIM_REVIZE_BK_CONTRACT.md`
 
 # Teslim Revize BL — Tablet rapor ekranı (2026-12-22)
 
-Contract: `contracts/TESLIM_REVIZE_BL_CONTRACT.md`
+Contract: `contracts/archive/TESLIM_REVIZE_BL_CONTRACT.md`
 
 - [x] BL dev: shared `buildReport` (ciro, alınan para, bekleyen tahsilat, açık işler, en çok satan türler) + testler; tablet menüde Rapor ekranı (aralık çipleri, kartlar, tablo); commit
-- [ ] PM: emülatör release APK kabul 1–4, push
+- [x] PM: emülatör release APK kabul 1–4, push

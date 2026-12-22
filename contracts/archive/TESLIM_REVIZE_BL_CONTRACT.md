@@ -1,6 +1,6 @@
 # Teslim Revize BL — Tablet rapor ekranı — 2026-12-22
 
-**Durum:** DEVREDİLDİ 2026-12-22 (perdeci revizeleri madde 5; sahibi tanımları onayladı: "önerilerini onayladım").
+**Durum:** BİTTİ 2026-12-22 (PM: emülatör release APK — Rapor menüde, Bu ay; S1 Test #1e 2 m² × 3.000 = 6.000 TL + 1.000 nakit kapora + 500 havale: kilitsizken ciro 0, alınan 1.500 (türlü), Eksik ölçü 1; kilitlenince ciro 6.000, bekleyen 4.500 (1 işte), Dikey Stor 6.000 başta; Geçen ay ciro/alınan 0, bekleyen 4.500 aynı; arşivliyken sayılar aynı; iptal → ciro/alınan/bekleyen 0, iptal 1; iptal geri alındı; push).
 **Kapsam:** tablet (`mobile/`) + saf hesap `shared/`. Panel bu turda YOK (hesap shared'da durur, panel ileride aynı fonksiyonu kullanır). **Migration yok, bulut şeması değişmez, paket yok** (grafik kütüphanesi yok; rakamlar kart/tablo).
 
 ## 1. Saf hesap: `shared/domain/report.ts`
