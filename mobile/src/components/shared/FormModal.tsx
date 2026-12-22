@@ -15,6 +15,8 @@ interface FormModalProps {
   canSave: boolean;
   /** Alanlar; kaydırılabilir gövdeye girer. */
   children: ReactNode;
+  /** Alt düğmenin yazısı (varsayılan "Kaydet"; Markaları Birleştir "Birleştir" der). */
+  saveLabel?: string;
 }
 
 /**
@@ -42,7 +44,7 @@ interface FormModalProps {
  * ölçüp `ScrollView`i gerektiği kadar kaydırır; çağıranlar ref/onFocus taşımaz.
  */
 
-export function FormModal({ visible, title, onClose, onSave, canSave, children }: FormModalProps) {
+export function FormModal({ visible, title, onClose, onSave, canSave, children, saveLabel = 'Kaydet' }: FormModalProps) {
   const { width: screenWidth } = useWindowDimensions();
   const boxWidth = clampWidth(screenWidth, LAYOUT.customerFormBox);
   const { keyboardHeight, scrollProps } = useKeyboardReveal();
@@ -80,12 +82,12 @@ export function FormModal({ visible, title, onClose, onSave, canSave, children }
               <Pressable
                 onPress={onSave}
                 disabled={!canSave}
-                accessibilityLabel="Kaydet"
+                accessibilityLabel={saveLabel}
                 className={canSave ? 'items-center justify-center rounded-xl bg-primary' : 'items-center justify-center rounded-xl bg-primary/40'}
                 style={{ minHeight: TOUCH.buttonMin, maxHeight: TOUCH.buttonMax }}
               >
                 <AppText variant="body" className="font-sans-bold text-[17px] text-white">
-                  Kaydet
+                  {saveLabel}
                 </AppText>
               </Pressable>
             </View>

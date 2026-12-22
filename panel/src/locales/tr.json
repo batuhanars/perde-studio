@@ -632,6 +632,51 @@
       "empty": "Marka ve model boş olamaz.",
       "duplicate": "Bu kayıt katalogda zaten var."
     },
+    "sections": {
+      "items": "Kayıtlar",
+      "brands": "Markalar"
+    },
+    "brand": {
+      "exists": "Bu marka zaten var: {name}",
+      "similar": "Benzer marka var: {names}. Kontrol edin.",
+      "createNew": "Yeni marka: {name}"
+    },
+    "brandList": {
+      "empty": "Henüz marka yok.",
+      "name": "Marka",
+      "supplier": "Tedarikçi Firma",
+      "phone": "Telefon",
+      "records": "Kayıt"
+    },
+    "brandForm": {
+      "title": "Marka Bilgileri",
+      "description": "Marka adı zorunludur. Ad değişirse markanın bütün kayıtları yeni adla görünür.",
+      "name": "Marka *",
+      "supplierName": "Tedarikçi firma adı",
+      "phone": "Telefon",
+      "email": "E-posta",
+      "address": "Adres",
+      "note": "Not",
+      "errors": {
+        "empty": "Marka adı boş olamaz.",
+        "exists": "Bu adla marka var; birleştirmek için Markaları Birleştir'i kullanın.",
+        "email": "E-posta adresi @ işareti içermeli."
+      }
+    },
+    "merge": {
+      "open": "Markaları Birleştir",
+      "title": "Markaları Birleştir",
+      "description": "Aynı markanın farklı yazılışlarını tek markada toplayın. Siparişler değişmez.",
+      "suspects": "Benzer markalar",
+      "none": "Benzer marka bulunamadı.",
+      "manual": "Elle seç (en az iki marka)",
+      "keep": "Kalacak ad",
+      "preview": "{count} kayıt '{name}' markasına taşınacak.",
+      "twins": "Bu kayıtlar aynı olacak; yeni olanı arşive kaldırılacak:",
+      "twinRow": "{label} ({count} kayıt)",
+      "confirm": "Birleştir",
+      "merging": "Birleştiriliyor…"
+    },
     "remove": {
       "action": "Kaldır",
       "title": "Kayıt katalogdan kaldırılsın mı?",

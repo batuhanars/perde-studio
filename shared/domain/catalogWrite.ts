@@ -15,6 +15,11 @@ export interface FabricInput {
   color: string;
   unit: FabricUnit;
   unitPrice: number | null;
+  /**
+   * Seçilen/yeni açılan marka kaydı (Teslim Revize BC). Verilmezse (`undefined`) eski davranış: yeni kayıtta `null`
+   * (sunucu tetiği metinden bağlar), düzenlemede marka metni değişmediyse mevcut bağ korunur, değiştiyse `null`.
+   */
+  brandId?: string | null;
 }
 
 export type FabricWriteResult =
@@ -44,7 +49,7 @@ export function createFabric(input: FabricInput, existing: readonly Fabric[], at
     fabric: {
       id,
       ...identity,
-      brandId: null, // sunucu tetiği marka metninden bağlar (Teslim Revize BB)
+      brandId: input.brandId ?? null, // verilmezse sunucu tetiği marka metninden bağlar (Teslim Revize BB)
       unitPrice: input.unitPrice,
       priceUpdatedAt: input.unitPrice === null ? null : at,
       lastUsedAt: null,
@@ -69,7 +74,7 @@ export function editFabric(fabric: Fabric, input: FabricInput, existing: readonl
       ...fabric,
       ...identity,
       // Marka metni değiştiyse eski bağ geçersiz: sunucu yeni metinden yeniden bağlar.
-      brandId: clean.brand === fabric.brand ? fabric.brandId : null,
+      brandId: input.brandId !== undefined ? input.brandId : clean.brand === fabric.brand ? fabric.brandId : null,
       unitPrice: input.unitPrice,
       priceUpdatedAt: input.unitPrice === fabric.unitPrice ? fabric.priceUpdatedAt : at,
     },

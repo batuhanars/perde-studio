@@ -237,6 +237,13 @@ function findAccount(email: string): MockAccount | null {
   }
 }
 
+/** Oturumdaki mock hesabın rolü (sunucudaki `app.is_owner()` karşılığı); oturum yoksa `null`. */
+export function mockSessionRole(): 'owner' | 'staff' | null {
+  const email = readSessionEmail()
+  const account = email === null ? null : findAccount(email)
+  return account?.status?.role ?? null
+}
+
 export async function mockGetUser(): Promise<AuthUser | null> {
   await delay(150)
   const email = readSessionEmail()

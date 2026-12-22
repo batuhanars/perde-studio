@@ -19,6 +19,9 @@ import {
 } from '@shared/domain/catalog';
 import type { FabricUnit } from '@shared/domain/types';
 import { useCatalogStore } from '../../store/catalogStore';
+import { findExistingBrand, modelSuggestions } from '@shared/domain/brand';
+import { resolveBrandChoice } from '@shared/domain/brandWrite';
+import { BrandCombo } from './BrandCombo';
 import { normalizeOptionalText } from '@shared/lib/text';
 import { TOUCH } from '../../theme/layout';
 
@@ -66,6 +69,10 @@ export function FabricFormBox({
 }: FabricFormBoxProps) {
   const addFabric = useCatalogStore((state) => state.addFabric);
   const updateFabric = useCatalogStore((state) => state.updateFabric);
+  const addBrand = useCatalogStore((state) => state.addBrand);
+  const brands = useCatalogStore((state) => state.brands);
+  const allFabrics = useCatalogStore((state) => state.fabrics);
+  const [modelFocused, setModelFocused] = useState(false);
 
   const [category, setCategory] = useState<CatalogCategory>(lockedCategory ?? fabric?.category ?? initialCategory);
   const [brand, setBrand] = useState('');
@@ -109,22 +116,36 @@ export function FabricFormBox({
 
   const built = buildFabricInput({ category, brand, model, color, unit, priceText });
 
+  // Seçili marka (yazılan ad "zaten var" eşleşiyorsa): model önerileri yalnız onun kayıtlarından (BC §3).
+  const selectedBrand = findExistingBrand(brands, brand) ?? null;
+  const modelOptions = modelSuggestions(allFabrics, selectedBrand, category).filter(
+    (name) => model.trim() === '' || (name.toLocaleLowerCase('tr').includes(model.trim().toLocaleLowerCase('tr')) && name !== model.trim())
+  );
+
   function handleSave() {
     if (!built.ok) return;
+    const state = useCatalogStore.getState();
+    const choice = resolveBrandChoice(state.brands, built.input.brand, null);
+    if (choice === null) return;
+    const brandName = choice.kind === 'existing' ? choice.brand.name : choice.name;
     const duplicate = findDuplicateFabric(
-      useCatalogStore.getState().fabrics,
-      { category: built.input.category, brand: built.input.brand, model: built.input.model, color: normalizeOptionalText(built.input.color), unit: built.input.unit },
+      state.fabrics,
+      { category: built.input.category, brand: brandName, model: built.input.model, color: normalizeOptionalText(built.input.color), unit: built.input.unit },
       fabric?.id
     );
     if (duplicate !== undefined) {
       setError(DUPLICATE_FABRIC_ERROR); // form açık kalır, kayıt oluşmaz (Fiyat Düzeltme D3)
       return;
     }
+    // Yeni marka kayıt anında açılır (aynı yazım turu); mevcut marka seçildiyse kayıt ona bağlanır, ad onunkiyle yazılır.
+    const brandId = choice.kind === 'existing' ? choice.brand.id : addBrand(choice.name);
+    if (brandId === null) return;
+    const input = { ...built.input, brand: brandName, brandId };
     if (fabric !== null) {
-      if (!updateFabric(fabric.id, built.input)) return;
+      if (!updateFabric(fabric.id, input)) return;
       onSaved?.(fabric.id);
     } else {
-      const id = addFabric(built.input);
+      const id = addFabric(input);
       if (id === null) return;
       onSaved?.(id);
     }
@@ -170,18 +191,51 @@ export function FabricFormBox({
 
       <View className="gap-1.5">
         <AppText variant="label">Marka *</AppText>
-        <TextInput allowFontScaling={false} {...chain.field(0)} value={brand} autoCapitalize="words" onChangeText={(text) => {
+        <BrandCombo
+          brands={brands}
+          value={brand}
+          fieldProps={chain.field(0)}
+          onChangeText={(text) => {
             setBrand(text);
             setError(null);
-          }} className={FIELD_CLASS} style={{ height: TOUCH.fieldHeight }} />
+          }}
+          onPick={(picked) => {
+            setBrand(picked.name);
+            setError(null);
+          }}
+          onPickNew={(name) => {
+            setBrand(name);
+            setError(null);
+          }}
+        />
       </View>
 
       <View className="gap-1.5">
         <AppText variant="label">Model *</AppText>
-        <TextInput allowFontScaling={false} {...chain.field(1)} value={model} autoCapitalize="words" onChangeText={(text) => {
+        <TextInput allowFontScaling={false} {...chain.field(1)} value={model} autoCapitalize="words" onFocus={() => setModelFocused(true)} onBlur={() => setModelFocused(false)} onChangeText={(text) => {
             setModel(text);
             setError(null);
           }} className={FIELD_CLASS} style={{ height: TOUCH.fieldHeight }} />
+        {modelFocused && modelOptions.length > 0 && (
+          <View className="flex-row flex-wrap gap-2">
+            {modelOptions.slice(0, 8).map((name) => (
+              <Pressable
+                key={name}
+                onPress={() => {
+                  setModel(name);
+                  setError(null);
+                }}
+                accessibilityLabel={`Model: ${name}`}
+                className="items-center justify-center rounded-full border-[1.5px] border-line-strong bg-white px-4"
+                style={{ minHeight: TOUCH.rowMin }}
+              >
+                <AppText variant="body" className="font-sans-bold text-[15px] text-text-secondary">
+                  {name}
+                </AppText>
+              </Pressable>
+            ))}
+          </View>
+        )}
       </View>
 
       <View className="gap-1.5">

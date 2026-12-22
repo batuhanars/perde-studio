@@ -12,6 +12,8 @@ import type { ContractClause } from '@shared/domain/contractClause';
 import type { PliseKind } from '@shared/domain/productOptions';
 import type { FabricUnit, ProductType } from '@shared/domain/types';
 import { archiveFabricAt, createFabric, editFabric, type FabricInput } from '@shared/domain/catalogWrite';
+import type { BrandMergePlan } from '@shared/domain/brand';
+import { createBrandNamed, mergeBrandsPlan } from '@shared/domain/brandWrite';
 import {
   archiveContractClauseAt,
   archivePleatTypeAt,
@@ -40,6 +42,18 @@ interface CatalogStore {
   productVariants: ProductVariant[];
   contractClauses: ContractClause[];
   settings: ShopSettings;
+
+  /**
+   * Yeni marka (Teslim Revize BC, tablette yalnız adla hızlı ekleme). Aynı ad "zaten var" ise (`brandKey`) yenisi
+   * açılmaz, mevcut markanın id'si döner. Boş adda `null`.
+   */
+  addBrand: (name: string, at?: string) => string | null;
+  /**
+   * Markaları birleştirir (§4): katılanların kayıtları kalana taşınır, ikiz düşenin yenisi arşive gider, katılan
+   * markalar silinir (tombstone), kalanın boş tedarikçi alanları dolar. Tek `set`: persister tek farkla yazar.
+   * Geçersiz seçimde `null`; yoksa uygulanan plan.
+   */
+  mergeBrands: (keepId: string, mergeIds: readonly string[], at?: string) => BrandMergePlan<Fabric> | null;
 
   /**
    * Kumaş ekler (Fiyat contract §4c). Marka ve model zorunlu: kırpma sonrası
@@ -161,6 +175,27 @@ export const useCatalogStore = create<CatalogStore>((set, get) =>
   productVariants: [],
   contractClauses: [],
   settings: defaultShopSettings(),
+
+  addBrand: (name, at = now()) => {
+    const result = createBrandNamed(name, get().brands, at, newId());
+    if (result.ok) {
+      set((state) => ({ brands: [...state.brands, result.brand] }));
+      return result.brand.id;
+    }
+    return result.reason === 'exists' && result.existing !== undefined ? result.existing.id : null;
+  },
+
+  mergeBrands: (keepId, mergeIds, at = now()) => {
+    const plan = mergeBrandsPlan(get().brands, get().fabrics, keepId, mergeIds, at);
+    if (plan === null) return null;
+    const removed = new Set(plan.removedBrandIds);
+    const changed = new Map(plan.fabrics.map((fabric) => [fabric.id, fabric]));
+    set((state) => ({
+      brands: state.brands.filter((brand) => !removed.has(brand.id)).map((brand) => (brand.id === plan.keep.id ? plan.keep : brand)),
+      fabrics: state.fabrics.map((fabric) => changed.get(fabric.id) ?? fabric),
+    }));
+    return plan;
+  },
 
   addFabric: (input, at = now()) => {
     const result = createFabric(input, get().fabrics, at, newId());
@@ -316,6 +351,8 @@ export const useCatalogStore = create<CatalogStore>((set, get) =>
     {
       allow: ['hydrateCatalog'],
       fallbacks: {
+        addBrand: null,
+        mergeBrands: null,
         addFabric: null,
         updateFabric: false,
         archiveFabric: false,

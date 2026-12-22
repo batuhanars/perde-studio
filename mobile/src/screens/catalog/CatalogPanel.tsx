@@ -18,11 +18,12 @@ import {
   type CatalogCategory,
   type Fabric,
 } from '@shared/domain/catalog';
-import { useAccountReadOnly } from '../../store/authStore';
+import { useAccountReadOnly, useAuthStore } from '../../store/authStore';
 import { useCatalogStore } from '../../store/catalogStore';
 import { TOUCH } from '../../theme/layout';
 import { CatalogTabs } from './CatalogTabs';
 import { confirmRemoveFabric } from './confirmRemoveFabric';
+import { BrandMergeModal } from './BrandMergeModal';
 import { FabricFormBox } from './FabricFormBox';
 import { FabricTable } from './FabricTable';
 
@@ -50,6 +51,8 @@ export function CatalogPanel({ initialCategory = 'fabric', onSummaryChange }: Ca
   const [query, setQuery] = useState('');
   const [selectedBrand, setSelectedBrand] = useState<string | null>(null);
   const [form, setForm] = useState<FormState>({ kind: 'closed' });
+  const isOwner = useAuthStore((state) => state.status?.role === 'owner'); // Markaları Birleştir yalnız yönetici (BC §4)
+  const [mergeOpen, setMergeOpen] = useState(false);
   const [menu, setMenu] = useState<{ fabric: Fabric; anchor: Rect } | null>(null);
 
   const info = catalogCategoryInfo(category);
@@ -90,6 +93,18 @@ export function CatalogPanel({ initialCategory = 'fabric', onSummaryChange }: Ca
             className="flex-1 font-sans text-[16.5px] text-text"
           />
         </View>
+        {!readOnly && isOwner && (
+          <Pressable
+            onPress={() => setMergeOpen(true)}
+            accessibilityLabel="Markaları Birleştir"
+            className="items-center justify-center rounded-xl border-[1.5px] border-line-strong bg-white px-5"
+            style={{ height: TOUCH.fieldHeight }}
+          >
+            <AppText variant="body" className="font-sans-bold text-[16px] text-text-secondary">
+              Markaları Birleştir
+            </AppText>
+          </Pressable>
+        )}
         {!readOnly && (
         <Pressable
           onPress={() => setForm({ kind: 'new' })}
@@ -180,6 +195,8 @@ export function CatalogPanel({ initialCategory = 'fabric', onSummaryChange }: Ca
           onClose={() => setMenu(null)}
         />
       )}
+
+      <BrandMergeModal visible={mergeOpen} onClose={() => setMergeOpen(false)} />
 
       <FabricFormBox
         visible={form.kind !== 'closed'}

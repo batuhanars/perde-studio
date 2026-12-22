@@ -2765,5 +2765,5 @@ Contract: `contracts/TESLIM_REVIZE_BB_CONTRACT.md`
 
 Contract: `contracts/TESLIM_REVIZE_BC_CONTRACT.md`
 
-- [ ] BC dev: `brand.ts` kuralları (zaten var / benzer / gruplar / birleştirme planı), tablet + panel marka combo + yeni marka, model önerisi, Markaları Birleştir (tablet + panel), panel marka bilgileri, testler, commit
+- [x] BC dev: `brand.ts` kuralları (zaten var / benzer / gruplar / birleştirme planı), tablet + panel marka combo + yeni marka, model önerisi, Markaları Birleştir (tablet + panel), panel marka bilgileri, testler, commit
 - [ ] PM: tablet release APK (combo, benzer uyarısı, model önerisi, birleştirme + ikiz arşiv, yeniden açılış), panel (birleştirme, marka bilgileri, ad değişimi), uzak kontroller, eski APK senkronu, push

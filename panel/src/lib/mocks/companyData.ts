@@ -6,6 +6,10 @@ import { createSignature } from '@shared/domain/signature'
 import type { PushEnvelope } from '@shared/sync/pushPayload'
 import { mockOtherHolder } from './editHold'
 import { delay } from './delay'
+import { mockSessionRole } from './handlers'
+
+/** Sunucudaki gibi yalnız yöneticinin yazabildiği katalog tabloları (`sync_push` §3.4). */
+const OWNER_ONLY_TABLES: readonly CloudTable[] = ['brands', 'fabrics', 'fabric_prices']
 
 /**
  * Mock modu için örnek firma verisi (`sync_pull` biçiminde). Satırlar yerel tipte yazılır, bulut biçimine
@@ -52,12 +56,25 @@ function buildSeed(): Seed {
         archived_at: archivedAt,
       },
     ],
+    brands: [
+      {
+        id: id(40),
+        name: 'Örnek Marka',
+        supplier_name: 'Örnek Tedarik Ltd.',
+        phone: '0555 000 00 09',
+        email: null,
+        address: null,
+        note: null,
+        created_at: older,
+        archived_at: null,
+      },
+    ],
     fabrics: [
       {
         id: id(30),
         category: 'fabric',
         brand: 'Örnek Marka',
-        brand_id: null,
+        brand_id: id(40),
         model: 'Tül 101',
         color: 'Krem',
         unit: 'mt',
@@ -69,7 +86,7 @@ function buildSeed(): Seed {
         id: id(31),
         category: 'fabric',
         brand: 'Örnek Marka',
-        brand_id: null,
+        brand_id: id(40),
         model: 'Fon 202',
         color: 'Gri',
         unit: 'mt',
@@ -721,6 +738,15 @@ export async function mockCompanyDataPush(payload: PushEnvelope): Promise<PushRe
   }
   for (const [table, rows] of Object.entries(payload.tables) as [CloudTable, CloudRow[]][]) {
     for (const row of rows) {
+      if (OWNER_ONLY_TABLES.includes(table) && mockSessionRole() !== 'owner') {
+        rejected.push({
+          table,
+          id: String(row.id),
+          reason: 'permission',
+          detail: 'Katalogu yalnız yönetici değiştirir',
+        })
+        continue
+      }
       // Kısmi satırlarda `order_id` yoktur (yalnız değişen sütunlar gelir): sunucu gibi var olan satırdan bul.
       const existing = (current.tables[table] ?? []).find((candidate) => candidate.id === row.id)
       const orderId = String(

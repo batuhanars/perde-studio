@@ -10,10 +10,14 @@ import {
   type CatalogCategory,
   type Fabric,
 } from '@shared/domain/catalog'
+import { findExistingBrand, modelSuggestions, type Brand } from '@shared/domain/brand'
+import { createBrandNamed, resolveBrandChoice } from '@shared/domain/brandWrite'
 import { createFabric, editFabric } from '@shared/domain/catalogWrite'
 import type { FabricUnit } from '@shared/domain/types'
 import { newId } from '@shared/lib/id'
+import { brandWriteEntries } from '@shared/sync/brandWrite'
 import { fabricWriteEntries } from '@shared/sync/catalogWrite'
+import BrandCombo from './BrandCombo.vue'
 
 /**
  * Katalog kaydı ekle / düzenle formu (Web D8 §2.6). `fabric` verilirse düzenleme, yoksa `initialCategory` grubunda
@@ -26,6 +30,8 @@ const props = defineProps<{
   initialCategory: CatalogCategory
   /** Mükerrer denetimi için firmanın tüm katalog kayıtları. */
   existing: readonly Fabric[]
+  /** Marka listesi (combo ve model önerileri). */
+  brands: readonly Brand[]
 }>()
 const emit = defineEmits<{ 'update:open': [value: boolean] }>()
 const { onFocusOutside, onPointerDownOutside } = useSheetOpenGuard(() => props.open)
@@ -89,6 +95,14 @@ const built = computed(() =>
     priceText: priceText.value,
   }),
 )
+// Seçili marka (yazılan ad "zaten var" eşleşiyorsa): model önerileri yalnız onun kayıtlarından (BC §3).
+const modelOptions = computed(() =>
+  modelSuggestions(
+    props.existing,
+    findExistingBrand(props.brands, brand.value) ?? null,
+    category.value,
+  ),
+)
 const priceError = computed(() => moneyTextError(priceText.value))
 const errorText = computed(
   () => ruleError.value ?? (write.error.value ? writeErrorText(write.error.value) : null),
@@ -99,15 +113,27 @@ async function save(): Promise<void> {
   if (!result.ok || write.isPending.value) return
   const at = new Date().toISOString()
   const previous = props.fabric ?? undefined
+  // Marka kararı: mevcut markaya bağla (ad onunkiyle yazılır) ya da aynı yazımda yeni marka satırı aç (BC §2.5).
+  const choice = resolveBrandChoice(props.brands, result.input.brand, null)
+  if (choice === null) return
+  const created =
+    choice.kind === 'new' ? createBrandNamed(choice.name, props.brands, at, newId()) : null
+  if (created !== null && !created.ok) return
+  const brandRow = choice.kind === 'existing' ? choice.brand : created!.ok ? created!.brand : null
+  if (brandRow === null) return
+  const input = { ...result.input, brand: brandRow.name, brandId: brandRow.id }
   const outcome = previous
-    ? editFabric(previous, result.input, props.existing, at)
-    : createFabric(result.input, props.existing, at, newId())
+    ? editFabric(previous, input, props.existing, at)
+    : createFabric(input, props.existing, at, newId())
   if (!outcome.ok) {
     ruleError.value = t(`catalog.errors.${outcome.reason}`)
     return
   }
   try {
-    await write.mutateAsync(fabricWriteEntries(outcome.fabric, previous))
+    const entries = fabricWriteEntries(outcome.fabric, previous)
+    await write.mutateAsync(
+      created?.ok ? [...brandWriteEntries(created.brand), ...entries] : entries,
+    )
   } catch {
     return // hata formda gösterilir, girilenler durur
   }
@@ -150,17 +176,25 @@ async function save(): Promise<void> {
           </div>
           <div class="space-y-1.5">
             <Label for="fabric-brand">{{ $t('catalog.form.brand') }}</Label>
-            <Input
+            <BrandCombo
               id="fabric-brand"
               v-model="brand"
-              autocomplete="off"
-              autofocus
+              :brands="brands"
               @input="ruleError = null"
             />
           </div>
           <div class="space-y-1.5">
             <Label for="fabric-model">{{ $t('catalog.form.model') }}</Label>
-            <Input id="fabric-model" v-model="model" autocomplete="off" @input="ruleError = null" />
+            <Input
+              id="fabric-model"
+              v-model="model"
+              autocomplete="off"
+              list="fabric-model-options"
+              @input="ruleError = null"
+            />
+            <datalist id="fabric-model-options">
+              <option v-for="name in modelOptions" :key="name" :value="name" />
+            </datalist>
           </div>
           <div class="space-y-1.5">
             <Label for="fabric-color">{{ $t('catalog.form.color') }}</Label>
