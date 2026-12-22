@@ -22,3 +22,12 @@ Katalogda sekme yok, yalnız kayıtlar; sol menüde Katalog'un üstünde Markala
 2. Ad kontrolü BC'deki kuralla: aynı katlanmış ad / `brand_key` eşleşmesi varsa **"Bu marka zaten var: X"** ve kayıt yok; benzer ad varsa BC'deki benzerlik uyarısı, yine de eklenebilir.
 3. Kayıtsız marka geçerlidir (0 kayıt). Sunucuya brands satırı olarak gider (mevcut senkron/yazma yolu, yeni RPC yok). Tablete senkronla iner; tabletin BrandCombo'sunda seçilebilir görünür.
 4. Bulut şeması değişmez. Kayıtsız markanın bulutta silinmeye ya da "kullanılmayan marka temizliği"ne takılmadığını koddan doğrula, raporda yaz.
+
+## BF3 — Markalar tablosunda ⋮ menüsü (sahibi 2026-12-22)
+
+Sahibi: "satıra tıklamak kimsenin aklına gelmez; her tabloda düzenleme ve silme aksiyonu olsun, ⋮ menüsüyle." PM taraması: kayıt tutan panel tablolarından yalnız Markalar'da yok (Katalog, müşteri siparişleri, arama sonuçları, aksesuarlar zaten var); salt okunur tablolar (ödeme geçmişi, cihazlar, değişiklikler, admin listeleri) kapsam dışı.
+
+1. Markalar tablosunda son sütun ⋮ (Katalog'daki menü deseni ve bileşeni). Yalnız yazabilen yöneticiye. Satıra tıklama aynen kalır; ⋮ tıklaması satır tıklamasını tetiklemez (`@click.stop`).
+2. Menü: **Düzenle** (satır tıklamasıyla aynı formu açar) · **Sil**.
+3. **Sil yalnız boş markada** (sahibi kararı): kaydı (silinmemiş kumaş kaydı, arşivliler dahil mi koddan bak: brand_id'ye bağlı HER satır sayılır) olan markada Sil pasif, altında/ipucunda "Önce kayıtları başka markaya taşıyın (Markaları Birleştir)". Boş markada onaylı silme: "X markası silinsin mi?" · Sil / Vazgeç. Silme mevcut yolla (Birleştir'in markayı silerken kullandığı yumuşak silme, `deleted`), yeni RPC yok, şema değişmez. Sunucu tarafında brand_id FK silinmiş markaya bağlı satır bırakmasın: silme anında kayıt sayısı istemcide 0 olsa da bulutta kayıt varsa ne olur, koddan bak ve raporla (yarış; kabul edilebilir ise yaz).
+4. Saf karar (silinebilir mi) shared'de, jest testli.
