@@ -114,7 +114,11 @@ async function save(): Promise<void> {
           <SheetTitle>{{
             brand === null ? $t('catalog.brandForm.newTitle') : $t('catalog.brandForm.title')
           }}</SheetTitle>
-          <SheetDescription>{{ $t('catalog.brandForm.description') }}</SheetDescription>
+          <SheetDescription>{{
+            brand === null
+              ? $t('catalog.brandForm.newDescription')
+              : $t('catalog.brandForm.description')
+          }}</SheetDescription>
         </SheetHeader>
 
         <div class="flex-1 space-y-4 overflow-y-auto p-6">

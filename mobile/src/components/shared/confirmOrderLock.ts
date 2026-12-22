@@ -39,8 +39,11 @@ export function confirmCancelOrder(order: Pick<Order, 'id' | 'number'>) {
 
 /** İptali geri alma: onaylı. Kilitliyse "Tamamlandı"ya, değilse "Ölçü alınıyor"a döner. */
 export function confirmUncancelOrder(order: Pick<Order, 'id' | 'number' | 'lockedAt'>) {
-  const target = order.lockedAt === null ? 'Ölçü alınıyor' : 'Tamamlandı';
-  Alert.alert(`Sipariş ${formatOrderNumber(order.number)} iptali geri alınsın mı?`, `Sipariş yeniden "${target}" durumuna döner ve düzenlenebilir.`, [
+  const body =
+    order.lockedAt === null
+      ? 'Sipariş yeniden "Ölçü alınıyor" durumuna döner ve düzenlenebilir.'
+      : 'Sipariş yeniden "Tamamlandı" durumuna döner. Düzenlemek için önce düzenlemeye açmanız gerekir.';
+  Alert.alert(`Sipariş ${formatOrderNumber(order.number)} iptali geri alınsın mı?`, body, [
     { text: 'Vazgeç', style: 'cancel' },
     { text: 'İptali Geri Al', onPress: () => useMeasurementStore.getState().uncancelOrder(order.id) },
   ]);

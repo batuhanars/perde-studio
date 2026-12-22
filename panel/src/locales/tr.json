@@ -663,6 +663,7 @@
       "newTitle": "Yeni Marka",
       "newButton": "Yeni Marka",
       "description": "Marka adı zorunludur. Ad değişirse markanın bütün kayıtları yeni adla görünür.",
+      "newDescription": "Marka adı zorunludur.",
       "name": "Marka *",
       "supplierName": "Tedarikçi firma adı",
       "phone": "Telefon",
@@ -829,6 +830,7 @@
         "undoButton": "İptali Geri Al",
         "undoTitle": "Sipariş {number} iptali geri alınsın mı?",
         "undoBody": "Sipariş yeniden \"{target}\" durumuna döner ve düzenlenebilir.",
+        "undoBodyLocked": "Sipariş yeniden \"Tamamlandı\" durumuna döner. Düzenlemek için önce düzenlemeye açmanız gerekir.",
         "undoConfirm": "İptali Geri Al",
         "undoWorking": "Geri alınıyor…"
       },

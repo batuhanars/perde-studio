@@ -67,7 +67,9 @@ async function confirm(): Promise<void> {
         <AlertDialogDescription>
           {{
             cancelled
-              ? $t('records.order.cancel.undoBody', { target: undoTarget })
+              ? order.lockedAt === null
+                ? $t('records.order.cancel.undoBody', { target: undoTarget })
+                : $t('records.order.cancel.undoBodyLocked')
               : $t('records.order.cancel.body')
           }}
         </AlertDialogDescription>
