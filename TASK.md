@@ -2805,3 +2805,10 @@ Contract: `contracts/archive/TESLIM_REVIZE_BH2_CONTRACT.md`
 
 - [x] BH2 dev: panelde Sipariş Geç (kilitli) → marka seçimi → föy önizleme (anahtar) → Yazdır/PDF → "Gönderdiniz mi?" → ordered (`quick` yolu) → Özet'e dönüş; build + lint, commit
 - [x] PM: panel kabul 1–5, tablet senkronu, push
+
+# Teslim Revize BH3 — Panel belgeleri: A4 önizleme + Gönder (2026-12-22)
+
+Contract: `contracts/TESLIM_REVIZE_BH3_CONTRACT.md`
+
+- [ ] BH3 dev: dört belgede A4 kâğıt önizlemesi (print'te çift boşluk yok) + Yazdır · Gönder (WhatsApp / e-posta, alıcı belgeye göre) + föyde Gönder sonrası "Gönderdiniz mi?"; build + lint, commit
+- [ ] PM: panel kabul 1–5, push
