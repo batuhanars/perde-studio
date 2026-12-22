@@ -1,6 +1,6 @@
 import { applyRowOps } from '../../persistence/applyRowOps';
 import type { Db, SqlValue } from '@shared/persistence/db';
-import { migrate } from '../../persistence/migrations';
+import { CURRENT_SCHEMA_VERSION, migrate } from '../../persistence/migrations';
 import { openNodeDb } from '../../persistence/testing/nodeDb';
 import { clearPending, FIXTURE, IDS, NOW, SEED_ORDER, seedFixture } from '../../persistence/testing/syncFixture';
 import { RemoteFailure } from '../errors';
@@ -85,7 +85,7 @@ function fakeServer() {
 }
 
 function memoryCache(initial: Partial<SyncCacheState> = {}) {
-  let state: SyncCacheState = { cursor: null, lastSuccessAt: null, initialSyncDone: false, rejections: [], ...initial };
+  let state: SyncCacheState = { cursor: null, cursorSchema: null, lastSuccessAt: null, initialSyncDone: false, rejections: [], ...initial };
   return {
     read: () => state,
     write: (patch: Partial<SyncCacheState>) => {
@@ -262,7 +262,7 @@ describe('gönderim (test 5)', () => {
     db.run('UPDATE orders SET note = ? WHERE id = ?', [big, IDS.order2]);
     const server = fakeServer();
     server.failPushAt = { call: 2, error: new RemoteFailure('network', 'kopuk') };
-    const outcome = await runTurn(depsFor(db, server, memoryCache({ initialSyncDone: true, cursor: '0' })));
+    const outcome = await runTurn(depsFor(db, server, memoryCache({ initialSyncDone: true, cursor: '0', cursorSchema: CURRENT_SCHEMA_VERSION })));
     expect(outcome).toEqual({ kind: 'offline' });
     expect(pendingCount(db, 'customers')).toBe(0);
     expect(pendingCount(db, 'orders')).toBe(1); // ikinci parçadaki sipariş
@@ -274,7 +274,7 @@ describe('gönderim (test 5)', () => {
     seedFixture(db);
     const server = fakeServer();
     server.failPushAt = { call: 1, error: new RemoteFailure('unknown', 'Abonelik süresi dolmuş') };
-    const outcome = await runTurn(depsFor(db, server, memoryCache({ initialSyncDone: true, cursor: '0' })));
+    const outcome = await runTurn(depsFor(db, server, memoryCache({ initialSyncDone: true, cursor: '0', cursorSchema: CURRENT_SCHEMA_VERSION })));
     expect(outcome).toEqual({ kind: 'error', message: 'Abonelik süresi dolmuş' });
     expect(allPending(db)).toBe(TOTAL);
   });
@@ -284,7 +284,7 @@ describe('gönderim (test 5)', () => {
     seedFixture(db);
     const server = fakeServer();
     server.failPushAt = { call: 1, error: new RemoteFailure('update_required', 'update_required') };
-    const cache = memoryCache({ initialSyncDone: true, cursor: '0' });
+    const cache = memoryCache({ initialSyncDone: true, cursor: '0', cursorSchema: CURRENT_SCHEMA_VERSION });
     const outcome = await runTurn(depsFor(db, server, cache));
     expect(outcome).toEqual({ kind: 'update_required' });
     expect(allPending(db)).toBe(TOTAL);
@@ -296,7 +296,7 @@ describe('gönderim (test 5)', () => {
     const db = freshDb();
     const server = fakeServer();
     server.failPull = new RemoteFailure('update_required', 'update_required');
-    const cache = memoryCache({ initialSyncDone: true, cursor: '5' });
+    const cache = memoryCache({ initialSyncDone: true, cursor: '5', cursorSchema: CURRENT_SCHEMA_VERSION });
     expect(await runTurn(depsFor(db, server, cache))).toEqual({ kind: 'update_required' });
     expect(cache.read().cursor).toBe('5');
   });
@@ -363,7 +363,7 @@ describe('çekme (test 6)', () => {
     const db = freshDb();
     seedFixture(db);
     const server = fakeServer();
-    return { db, server, cache: memoryCache({ initialSyncDone: true, cursor: '0' }) };
+    return { db, server, cache: memoryCache({ initialSyncDone: true, cursor: '0', cursorSchema: CURRENT_SCHEMA_VERSION }) };
   }
 
   it('kendi gönderdiğimiz satır geri gelince yazılmaz ve reloadFromDb çağrılmaz', async () => {
@@ -567,5 +567,97 @@ describe('ilk eşitleme (test 7)', () => {
     expect(await runTurn({ ...depsFor(db, server, cache), transport: wrapped })).toEqual({ kind: 'done' });
     expect(calls).toEqual(['push', 'pull']);
     expect(allPending(db)).toBe(0);
+  });
+});
+
+describe('sürüm yükseltmesinde tam çekiş (Teslim BB2)', () => {
+  const BRAND_ID = 'bbbbbbbb-0000-4000-8000-000000000001';
+  const FABRIC_ID = 'bbbbbbbb-0000-4000-8000-000000000002';
+
+  async function serverWithBrand() {
+    const server = fakeServer();
+    await server.transport.push({
+      tables: {
+        brands: [{ id: BRAND_ID, name: 'Taç', supplier_name: null, phone: null, email: null, address: null, note: null, created_at: NOW, archived_at: null, deleted: false }],
+        fabrics: [{ id: FABRIC_ID, category: 'fabric', brand: 'Taç', brand_id: BRAND_ID, model: 'Gold', color: null, unit: 'mt', created_at: NOW, archived_at: null, deleted: false }],
+      },
+    });
+    return server;
+  }
+
+  it('önbellekte cursorSchema yok (sahadaki mevcut kurulum): imleç ne olursa olsun tam çekiş (null), sonra imleç + cursorSchema yazılır, sonraki tur artımlı', async () => {
+    const server = await serverWithBrand();
+    const db = freshDb();
+    const cache = memoryCache({ initialSyncDone: true, cursor: '2' });
+    const deps = depsFor(db, server, cache);
+    server.pulls.length = 0;
+
+    expect(await runTurn(deps)).toEqual({ kind: 'done' });
+    expect(server.pulls).toEqual([null]);
+    expect(cache.read().cursorSchema).toBe(CURRENT_SCHEMA_VERSION);
+    const stored = cache.read().cursor;
+
+    await runTurn(deps);
+    expect(server.pulls).toEqual([null, stored]);
+  });
+
+  it('cursorSchema eski (27): tam çekiş, markalar yerelde dolar ve fabrics.brand_id yazılır; cursorSchema güncellenir', async () => {
+    const server = await serverWithBrand();
+    const db = freshDb();
+    const cache = memoryCache({ initialSyncDone: true, cursor: '2', cursorSchema: 27 });
+    server.pulls.length = 0;
+
+    await runTurn(depsFor(db, server, cache));
+
+    expect(server.pulls).toEqual([null]);
+    expect(db.all<Row>('SELECT id, name FROM brands')).toEqual([{ id: BRAND_ID, name: 'Taç' }]);
+    expect(db.all<Row>('SELECT id, brand_id FROM fabrics')).toEqual([{ id: FABRIC_ID, brand_id: BRAND_ID }]);
+    expect(cache.read().cursorSchema).toBe(CURRENT_SCHEMA_VERSION);
+  });
+
+  it('cursorSchema güncel: artımlı çekiş, tam çekiş yok', async () => {
+    const server = await serverWithBrand();
+    const db = freshDb();
+    const cache = memoryCache({ initialSyncDone: true, cursor: '2', cursorSchema: CURRENT_SCHEMA_VERSION });
+    server.pulls.length = 0;
+
+    await runTurn(depsFor(db, server, cache));
+
+    expect(server.pulls).toEqual(['2']);
+    expect(db.all('SELECT id FROM brands')).toEqual([]);
+  });
+
+  it('itme çevrimdışı/hatalıysa çekiş yapılmaz, cursorSchema eski kalır (bir sonraki turda tam çekiş)', async () => {
+    const server = await serverWithBrand();
+    const db = freshDb();
+    seedFixture(db);
+    server.failPushAt = { call: server.pushes.length + 1, error: new RemoteFailure('network', 'kopuk') };
+    const cache = memoryCache({ initialSyncDone: true, cursor: '2', cursorSchema: 27 });
+    server.pulls.length = 0;
+
+    expect(await runTurn(depsFor(db, server, cache))).toEqual({ kind: 'offline' });
+    expect(server.pulls).toEqual([]);
+    expect(cache.read()).toMatchObject({ cursor: '2', cursorSchema: 27 });
+    expect(pendingCount(db, 'customers')).toBeGreaterThan(0);
+  });
+
+  it('bekleyen yerel satır tam çekişte ezilmez (itme reddedilse bile)', async () => {
+    const server = await serverWithBrand();
+    const db = freshDb();
+    seedFixture(db);
+    clearPending(db);
+    await server.transport.push({
+      tables: { customers: [{ id: IDS.customer, name: 'Sunucu hali', phone: null, address: null, created_at: NOW, archived_at: null, deleted: false }] },
+    });
+    applyRowOps(db, [{ kind: 'upsert', table: 'customers', row: { ...FIXTURE.customers[0], name: 'Yerel düzeltme' } }], '2026-11-30T13:00:00.000Z');
+    server.rejectKeys.set(`customers:${IDS.customer}`, { reason: 'not_visible', detail: '' });
+    const cache = memoryCache({ initialSyncDone: true, cursor: '0', cursorSchema: 27 });
+    server.pulls.length = 0;
+
+    await runTurn(depsFor(db, server, cache));
+
+    expect(server.pulls).toEqual([null]);
+    expect(db.all<Row>('SELECT name FROM customers WHERE id = ?', [IDS.customer])).toEqual([{ name: 'Yerel düzeltme' }]);
+    expect(pendingCount(db, 'customers')).toBe(1);
   });
 });

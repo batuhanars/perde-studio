@@ -1,6 +1,6 @@
 import { useCustomerStore } from '../../store/customerStore';
 import { useMeasurementStore } from '../../store/measurementStore';
-import { migrate } from '../../persistence/migrations';
+import { CURRENT_SCHEMA_VERSION, migrate } from '../../persistence/migrations';
 import { reloadFromDb, resetPersistenceForTests, startPersistence } from '../../persistence/startPersistence';
 import { openNodeDb } from '../../persistence/testing/nodeDb';
 import type { Db } from '@shared/persistence/db';
@@ -54,7 +54,7 @@ function renumberingServer() {
 }
 
 function memoryCache() {
-  let state: SyncCacheState = { cursor: '0', lastSuccessAt: null, initialSyncDone: true, rejections: [] };
+  let state: SyncCacheState = { cursor: '0', cursorSchema: CURRENT_SCHEMA_VERSION, lastSuccessAt: null, initialSyncDone: true, rejections: [] };
   return { read: () => state, write: (patch: Partial<SyncCacheState>) => { state = { ...state, ...patch }; } };
 }
 

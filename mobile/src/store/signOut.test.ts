@@ -89,6 +89,7 @@ function seedSyncedAccount(): void {
   mockDb.run("INSERT OR REPLACE INTO app_meta (key, value) VALUES ('snapshot_at', 'x')", []);
   mockKv.set('perde.sync.initialSyncDone', '1');
   mockKv.set('perde.sync.cursor', '5');
+  mockKv.set('perde.sync.cursorSchema', '28');
   mockKv.set('perde.sync.lastSuccessAt', '2026-12-04T09:00:00.000Z');
   mockKv.set('perde.sync.rejections', '[]');
   mockKv.set('perde.auth.status', '{"x":1}');
@@ -145,6 +146,7 @@ describe('Çıkış Yap (K6)', () => {
     expect(totalRows(mockDb)).toBe(0);
     for (const key of [
       'perde.sync.cursor',
+      'perde.sync.cursorSchema',
       'perde.sync.lastSuccessAt',
       'perde.sync.initialSyncDone',
       'perde.sync.rejections',

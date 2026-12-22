@@ -8,6 +8,7 @@ import {
 import type { Db } from '@shared/persistence/db';
 import type { TableName } from '@shared/persistence/rows';
 import { buildPushPayload, type PushPayload } from '@shared/sync/pushPayload';
+import { CURRENT_SCHEMA_VERSION } from '../../persistence/migrations';
 import { hasLiveData, selectPendingRows } from '../../persistence/syncState';
 import { toRemoteFailure } from '../errors';
 import {
@@ -53,6 +54,11 @@ export interface SyncTransport {
 
 export interface SyncCacheState {
   cursor: string | null;
+  /**
+   * İmlecin alındığı yerel şema sürümü (Teslim BB2). Yoksa (alan eklenmeden önceki kurulum) ya da güncel sürümden
+   * küçükse eski sürümün gördüğü tablolar/sütunlar eksik olabilir: bir kez tam çekiş yapılır.
+   */
+  cursorSchema: number | null;
   lastSuccessAt: string | null;
   initialSyncDone: boolean;
   rejections: SyncRejection[];
@@ -275,7 +281,7 @@ export async function pullAndApply(deps: EngineDeps, cursor: string | null): Pro
   const touchedOrderIds = new Set<string>();
   const changed = applyPulledRows(db, fromCloud(payload), now(), touchedOrderIds);
   if (changed > 0) reload(touchedOrderIds);
-  cache.write({ cursor: payload.cursor, lastSuccessAt: now() });
+  cache.write({ cursor: payload.cursor, cursorSchema: CURRENT_SCHEMA_VERSION, lastSuccessAt: now() });
   return changed;
 }
 
@@ -311,7 +317,11 @@ export async function runTurn(deps: EngineDeps): Promise<TurnOutcome> {
       return { kind: 'done' };
     }
     await pushPending(deps);
-    await pullAndApply(deps, deps.cache.read().cursor);
+    const { cursor, cursorSchema } = deps.cache.read();
+    // Sürüm yükseltmesi (BB2): imleç eski sürümle alındıysa bir kez tam çekiş (`cursor = null`). İtme önce yapıldı;
+    // bekleyen satırlar `applyPulledRows`ta ezilmez (sync_pending = 1 atlanır), itme hatası/çevrimdışı çekişe varmaz.
+    const needsFullPull = cursorSchema === null || cursorSchema < CURRENT_SCHEMA_VERSION;
+    await pullAndApply(deps, needsFullPull ? null : cursor);
     return { kind: 'done' };
   } catch (error) {
     return outcomeOf(error);

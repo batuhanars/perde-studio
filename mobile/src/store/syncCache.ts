@@ -7,6 +7,7 @@ import type { SyncCachePort, SyncCacheState, SyncRejection } from '../remote/syn
  * Yerel `perde.db`den ayrı; yedeğe girmez. Yalnız Çıkış Yap temizler (K6). Yalnız anahtar açıkken çağrılır.
  */
 const CURSOR_KEY = 'perde.sync.cursor';
+const CURSOR_SCHEMA_KEY = 'perde.sync.cursorSchema';
 const LAST_SUCCESS_KEY = 'perde.sync.lastSuccessAt';
 const INITIAL_DONE_KEY = 'perde.sync.initialSyncDone';
 const REJECTIONS_KEY = 'perde.sync.rejections';
@@ -24,22 +25,29 @@ function readRejections(): SyncRejection[] {
 
 export function readSyncCache(): SyncCacheState {
   let cursor: string | null = null;
+  let cursorSchema: number | null = null;
   let lastSuccessAt: string | null = null;
   let initialSyncDone = false;
   try {
     cursor = KvStore.getItemSync(CURSOR_KEY);
+    const rawSchema = Number(KvStore.getItemSync(CURSOR_SCHEMA_KEY));
+    cursorSchema = Number.isInteger(rawSchema) && rawSchema > 0 ? rawSchema : null; // alan yok -> eski sayılır
     lastSuccessAt = KvStore.getItemSync(LAST_SUCCESS_KEY);
     initialSyncDone = KvStore.getItemSync(INITIAL_DONE_KEY) === '1';
   } catch {
     // okunamayan depo = hiç eşitlenmemiş
   }
-  return { cursor, lastSuccessAt, initialSyncDone, rejections: readRejections() };
+  return { cursor, cursorSchema, lastSuccessAt, initialSyncDone, rejections: readRejections() };
 }
 
 export function writeSyncCache(patch: Partial<SyncCacheState>): void {
   if (patch.cursor !== undefined) {
     if (patch.cursor === null) KvStore.removeItemSync(CURSOR_KEY);
     else KvStore.setItemSync(CURSOR_KEY, patch.cursor);
+  }
+  if (patch.cursorSchema !== undefined) {
+    if (patch.cursorSchema === null) KvStore.removeItemSync(CURSOR_SCHEMA_KEY);
+    else KvStore.setItemSync(CURSOR_SCHEMA_KEY, String(patch.cursorSchema));
   }
   if (patch.lastSuccessAt !== undefined) {
     if (patch.lastSuccessAt === null) KvStore.removeItemSync(LAST_SUCCESS_KEY);
@@ -52,6 +60,7 @@ export function writeSyncCache(patch: Partial<SyncCacheState>): void {
 /** Çıkış Yap (K6): `initialSyncDone` EN SON kalkar; ortada hata olursa durum "ilk yükleme yapıldı"da kalır, veri korunur. */
 export function clearSyncCache(): void {
   KvStore.removeItemSync(CURSOR_KEY);
+  KvStore.removeItemSync(CURSOR_SCHEMA_KEY);
   KvStore.removeItemSync(LAST_SUCCESS_KEY);
   KvStore.removeItemSync(REJECTIONS_KEY);
   KvStore.removeItemSync(INITIAL_DONE_KEY);
