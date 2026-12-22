@@ -244,3 +244,9 @@ export function jaluziLines(box: Box): Segment2D[] {
 
 /** Rustik noktasının yarıçapı = çerçeve hattı kalınlığı × 3 (Ölçü Modeli v2 §3g). */
 export const RUSTIK_RADIUS_DP = OUTLINE_STROKE * 3;
+/** Rustik çubuğunun kalınlığı (Teslim AZ): `RUSTIK_RADIUS_DP` × 1,2. */
+export const RUSTIK_ROD_WIDTH_DP = RUSTIK_RADIUS_DP * 1.2;
+/** Rustik uç başlığının yarıçapı (Teslim AZ): `RUSTIK_RADIUS_DP` × 1,5; `rustikCenters`/`rustikLine` buna göre çalışır. */
+export const RUSTIK_KNOB_RADIUS_DP = RUSTIK_RADIUS_DP * 1.5;
+/** Başlığın iç halkası, başlık yarıçapının oranı (Teslim AZ). */
+export const RUSTIK_KNOB_INNER_RATIO = 0.4;

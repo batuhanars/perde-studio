@@ -3,6 +3,7 @@ import type { FonLayer, MechanicalLayer, ProductLayer, WidthSegment } from '@sha
 import { bodyHeightFactor, mechanicalEndRatio } from '@shared/drawing/mechanicalRows';
 import { baseBodyHeight, MECH_SLOT_DP } from '@shared/drawing/windowWidth';
 import { layerLabelSvg } from '@shared/documents/sketchLayersSvg';
+import { RUSTIK_KNOB_RADIUS_DP, RUSTIK_RADIUS_DP, RUSTIK_ROD_WIDTH_DP } from '@shared/drawing/patternGeometry';
 import { labelRect, markerRect, productNoteMarkerCenter, rectsOverlap } from '@shared/drawing/noteMarkerGeometry';
 import {
   type BodyRect,
@@ -36,7 +37,8 @@ import {
   productLayerPlacements,
   rustikCenters,
   rustikLine,
-  RUSTIK_ROW_GAP_DIAMETERS,
+  rustikRowPitch,
+  rustikLabel,
   type SegmentRange,
   tulLabelTop,
 } from '@shared/drawing/productLayerGeometry';
@@ -407,6 +409,49 @@ describe('fonOutline (Revize AA)', () => {
       expect(right.inner[index].control.x).toBeCloseTo(mirrorX(piece.control.x));
       expect(right.inner[index].to.y).toBeCloseTo(piece.to.y);
     });
+  });
+});
+
+describe('rustik başlık, çubuk ve etiket (Teslim AZ)', () => {
+  const K = RUSTIK_KNOB_RADIUS_DP;
+  const lined = (width: number, rustikLength?: string) => ({ x: 0, y: 100, width, rustikRow: 0, rustikLined: true, ...(rustikLength === undefined ? {} : { rustikLength }) });
+
+  it('çubuk uçları başlık merkezleri; başlık gövde kenarında kesilmez (merkez kenardan ≥ yarıçap)', () => {
+    const rod = rustikLine(lined(400), K)!;
+    const [a, b] = rustikCenters(lined(400), K);
+    expect(rod).toEqual({ p1: a, p2: b });
+    expect(a.x).toBeGreaterThanOrEqual(K);
+    expect(400 - b.x).toBeGreaterThanOrEqual(K);
+    expect(a.y - 100).toBeGreaterThanOrEqual(K);
+  });
+
+  it('sabitler: çubuk 1,2 × yarıçap, başlık 1,5 × yarıçap', () => {
+    expect(RUSTIK_ROD_WIDTH_DP).toBeCloseTo(RUSTIK_RADIUS_DP * 1.2);
+    expect(K).toBeCloseTo(RUSTIK_RADIUS_DP * 1.5);
+  });
+
+  it('etiket metni: 240 -> "RUSTİK 240"; boş -> "RUSTİK ?"; dar çubuk -> "RUSTİK"; çok dar -> yok; atanmamışta yok', () => {
+    expect(rustikLabel(lined(400, '240'), K)!.text).toBe('RUSTİK 240');
+    expect(rustikLabel(lined(400, '?'), K)!.text).toBe('RUSTİK ?');
+    const narrowFull = labelLength('RUSTİK 240') - 1 + 2 * K;
+    expect(rustikLabel(lined(narrowFull, '240'), K)!.text).toBe('RUSTİK');
+    expect(rustikLabel(lined(2 * K + 10, '240'), K)).toBeNull();
+    expect(rustikLabel({ x: 0, y: 100, width: 400, rustikRow: 0, rustikLined: false, rustikLength: '240' }, K)).toBeNull();
+  });
+
+  it('etiket çubuğun hemen altında, ortalı; alt kat başlığı üst katın etiketine binmez', () => {
+    const upper = rustikLabel(lined(400, '240'), K)!;
+    expect((upper.left + upper.right) / 2).toBeCloseTo(200);
+    expect(upper.top).toBe(100 + K + K);
+    const [lowerKnob] = rustikCenters({ x: 0, y: 100, width: 400, rustikRow: 1 }, K);
+    expect(lowerKnob.y - K).toBeGreaterThanOrEqual(upper.bottom);
+  });
+
+  it('productLayerPlacements rustik uzunluğunu taşır: ölçü yoksa "?"', () => {
+    const placements = productLayerPlacements([createRustik()], SEGMENTS, RANGES, BODY, 240);
+    expect(placements[0].rustikLength).toBe('?');
+    const measured = productLayerPlacements([{ ...createRustik(), width: 240 }], SEGMENTS, RANGES, BODY, 240);
+    expect(measured[0].rustikLength).toBe('240');
   });
 });
 
@@ -901,12 +946,12 @@ describe('rustik yerleşimi: atandığı perdenin üstünde (Teslim H7)', () => 
     expect(ru).toMatchObject({ x: 0, width: 100, rustikRow: 0 });
   });
 
-  it('yalnız tül: tülün kenarları, bir kat aşağı (kat aralığı = nokta çapının 2 katı)', () => {
+  it('yalnız tül: tülün kenarları, bir kat aşağı (kat aralığı = başlık çapı + etiket yüksekliği + etiket payı, AZ)', () => {
     const ru = rustikOf(place([TUL, rustik('ru', ['tul'])]), 'ru');
     expect(ru).toMatchObject({ x: BODY.left, width: 400, rustikRow: 1, rustikLined: true });
     const [a] = rustikCenters(ru, R);
-    expect(a.y).toBe(BODY.top + R + RUSTIK_ROW_GAP_DIAMETERS * 2 * R);
-    expect(RUSTIK_ROW_GAP_DIAMETERS).toBe(2);
+    expect(a.y).toBe(BODY.top + R + 2 * R + LABEL_HEIGHT_DP + LABEL_TOP_OFFSET);
+    expect(rustikRowPitch(R)).toBe(2 * R + LABEL_HEIGHT_DP + LABEL_TOP_OFFSET);
   });
 
   it('güneşlik de tül gibi bir kat aşağı; fon içeren karışık rustik üst katta', () => {

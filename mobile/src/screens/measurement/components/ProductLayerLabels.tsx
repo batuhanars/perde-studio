@@ -4,8 +4,10 @@ import { AppText } from '../../../components/ui/AppText';
 import { chainObstacles, panelLabelSpot } from '@shared/drawing/labelPlacement';
 import { panelLabelNeedsBackdrop } from '@shared/drawing/layerDetails';
 import { toTurkishUpperCase } from '@shared/lib/text';
+import { RUSTIK_KNOB_RADIUS_DP } from '@shared/drawing/patternGeometry';
+import { SKIA_COLORS } from '../../../theme/skiaColors';
 import { LABEL_BACKDROP_COLOR, LABEL_BACKDROP_RADIUS_DP } from '../../../theme/labelBackdrop';
-import { CANVAS_LABEL_SEPARATOR, LABEL_HEIGHT_DP, LABEL_TOP_OFFSET, labelFits, labelLength, labelOrientation, type BodyRect, type CanvasLabel, type LayerPlacement } from '@shared/drawing/productLayerGeometry';
+import { CANVAS_LABEL_SEPARATOR, LABEL_HEIGHT_DP, LABEL_TOP_OFFSET, labelFits, labelLength, labelOrientation, type BodyRect, type CanvasLabel, type LayerPlacement, rustikLabel } from '@shared/drawing/productLayerGeometry';
 
 interface ProductLayerLabelsProps {
   placements: readonly LayerPlacement[];
@@ -76,6 +78,33 @@ export function ProductLayerLabels({ placements, labels, body }: ProductLayerLab
   return (
     <>
       {placements.map((placement) => {
+        if (placement.type === 'rustik') {
+          // Rustik etiketi (Teslim AZ): çubuğun altında rustik zeminli kutu; yazı RN katmanında (diğer etiketler gibi).
+          const rustik = rustikLabel(placement, RUSTIK_KNOB_RADIUS_DP);
+          if (rustik === null) return null;
+          return (
+            <View
+              key={placement.id}
+              pointerEvents="none"
+              style={{
+                position: 'absolute',
+                left: rustik.left,
+                top: rustik.top,
+                width: rustik.right - rustik.left,
+                height: rustik.bottom - rustik.top,
+                alignItems: 'center',
+                justifyContent: 'center',
+                backgroundColor: SKIA_COLORS.rustik,
+                borderRadius: LABEL_BACKDROP_RADIUS_DP,
+                opacity: placement.included ? 1 : 0.4,
+              }}
+            >
+              <AppText variant="label" className="text-[12px] font-sans-bold tracking-[0.1em] text-white" numberOfLines={1}>
+                {rustik.text}
+              </AppText>
+            </View>
+          );
+        }
         const label = labels.get(placement.id) ?? { name: '', measure: null, text: '' };
         if (label.name === '') return null; // etiket sütununda yeri olmayan satır (C4-d)
         const textClass = `px-0.5 text-[12px] font-sans-bold tracking-[0.1em] ${placement.type === 'fon' ? 'text-fon-fg' : 'text-text-secondary'}`;

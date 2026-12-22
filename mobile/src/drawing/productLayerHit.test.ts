@@ -1,7 +1,8 @@
 import { createFon, createGuneslik, createMechanical, createRustik, createTul } from '@shared/domain/product';
 import type { ProductLayer, WidthSegment } from '@shared/domain/types';
 import { layersAtPoint, RUSTIK_HIT_PAD_DP } from './productLayerHit';
-import { type BodyRect, type LayerPlacement, productLayerPlacements, type SegmentRange, sortLayerIdsByHitPriority } from '@shared/drawing/productLayerGeometry';
+import { RUSTIK_KNOB_RADIUS_DP } from '@shared/drawing/patternGeometry';
+import { type BodyRect, type LayerPlacement, productLayerPlacements, rustikCenters, rustikLabel, type SegmentRange, sortLayerIdsByHitPriority } from '@shared/drawing/productLayerGeometry';
 
 const BODY: BodyRect = { left: 0, top: 100, right: 400, bottom: 300 };
 // D · C · C · D
@@ -75,6 +76,19 @@ describe('layersAtPoint (Teslim J7)', () => {
     expect(layersAtPoint(placements, { x: 399, y: 105 })).toEqual([tul.id]);
   });
 
+  it('rustik etiketi, çubuk ve başlık rustiği seçer; uzak nokta seçmez (AZ)', () => {
+    const fon = createFon('left');
+    const rustik = createRustik([fon.id]);
+    const placements = place([fon, rustik]);
+    const placed = placements.find((p) => p.id === rustik.id)!;
+    const label = rustikLabel(placed, RUSTIK_KNOB_RADIUS_DP)!;
+    const inLabel = { x: (label.left + label.right) / 2, y: (label.top + label.bottom) / 2 };
+    expect(layersAtPoint(placements, inLabel)[0]).toBe(rustik.id);
+    const [knob] = rustikCenters(placed, RUSTIK_KNOB_RADIUS_DP);
+    expect(layersAtPoint(placements, knob)[0]).toBe(rustik.id);
+    expect(layersAtPoint(placements, { x: knob.x, y: knob.y + RUSTIK_HIT_PAD_DP + 150 }).includes(rustik.id)).toBe(false);
+  });
+
   it('sortLayerIdsByHitPriority: DOM sırası (çizim sırası, ters ya da karışık) önceliğe göre dizilir', () => {
     const tul = createTul();
     const guneslik = createGuneslik();
@@ -122,10 +136,10 @@ describe('layersAtPoint (Teslim J7)', () => {
     const rustik = createRustik([tul.id]);
     const placements = place([tul, rustik]);
     const rustikPlacement = placements.find((p) => p.id === rustik.id)!;
-    const lineY = rustikPlacement.y + 6 + (rustikPlacement.rustikRow ?? 0) * 2 * 2 * 6;
+    const lineY = rustikCenters(rustikPlacement, RUSTIK_KNOB_RADIUS_DP)[0].y;
 
-    expect(layersAtPoint(placements, { x: 200, y: lineY + RUSTIK_HIT_PAD_DP - 1 })[0]).toBe(rustik.id);
-    expect(layersAtPoint(placements, { x: 200, y: lineY + RUSTIK_HIT_PAD_DP + 1 })).toEqual([tul.id]);
+    expect(layersAtPoint(placements, { x: 100, y: lineY + RUSTIK_HIT_PAD_DP - 1 })[0]).toBe(rustik.id);
+    expect(layersAtPoint(placements, { x: 100, y: lineY + RUSTIK_HIT_PAD_DP + 1 })).toEqual([tul.id]);
   });
 
   it('ataması boş rustik yalnız köşe noktalarının çevresinde', () => {

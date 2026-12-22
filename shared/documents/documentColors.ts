@@ -44,6 +44,10 @@ export const DOC_COLORS = {
   guneslikFill: '#E2E9E9',
   /** Duvar kağıdı (L2): `SKIA_COLORS.wallFill` ile BİREBİR (duvar dolgusu, yeni renk yok). */
   wallFill: '#F1F4F4',
+  /** Rustik (Teslim AZ): koyu ahşap çubuk ve başlık; `SKIA_COLORS.rustik` ile BİREBİR. */
+  rustik: '#5B3A1E',
+  /** Rustik başlığının iç halkası; `SKIA_COLORS.rustikInner` ile BİREBİR. */
+  rustikInner: '#D9B98C',
   /** Katman detayı renkleri (Teslim Revize M1): `SKIA_COLORS` ile BİREBİR (testle bağlı). */
   frame: '#14201F',
   slat: '#B7791F',

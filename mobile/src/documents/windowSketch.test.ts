@@ -216,7 +216,7 @@ describe('windowSketchSvg katmanları (Teslim C3)', () => {
     expect(svg).toContain(DOC_COLORS.fonEdge);
     expect(svg).toContain('clip-path=');
     const rustik = svg.split('data-layer="rustik"')[1] ?? '';
-    expect(rustik.match(/<circle/g)).toHaveLength(2);
+    expect(rustik.match(/<circle/g)).toHaveLength(4); // iki başlık, her biri dış + iç halka (AZ)
   });
 
   it('dahil olmayan katman soluk ve kesikli; dahil olan değil', () => {
@@ -405,14 +405,16 @@ describe('windowSketchSvg katmanları (Teslim C3)', () => {
     };
 
     const attached = rustikSvg(['tul-1']);
-    expect(attached.match(/<circle/g)).toHaveLength(2);
+    expect(attached.match(/<circle/g)).toHaveLength(4); // iki başlık, her biri dış + iç halka (AZ)
+    expect(attached).toContain('RUSTİK ?'); // etiket (AZ): ölçü boşsa ?
     expect(attached.match(/<line/g)).toHaveLength(1);
     // çizgi noktalardan önce, noktaların altında kalır
     expect(attached.indexOf('<line')).toBeLessThan(attached.indexOf('<circle'));
 
     const empty = rustikSvg([]);
-    expect(empty.match(/<circle/g)).toHaveLength(2);
+    expect(empty.match(/<circle/g)).toHaveLength(4);
     expect(empty).not.toContain('<line');
+    expect(empty).not.toContain('RUSTİK'); // atanmamışta etiket yok (AZ)
 
     // Tül rustiği fon rustiğinden bir kat aşağıda (daha büyük cy)
     const cy = (markup: string) => Number(markup.match(/cy="([0-9.]+)"/)?.[1]);
@@ -472,6 +474,8 @@ describe('fon renkleri tailwind token bagli (Teslim F1)', () => {
   it('DOC_COLORS ve SKIA_COLORS fon.bg / fon.fg ile aynı', () => {
     expect(DOC_COLORS.fonFill.toLowerCase()).toBe(fon.bg.toLowerCase());
     expect(DOC_COLORS.fonEdge.toLowerCase()).toBe(fon.fg.toLowerCase());
+    expect(SKIA_COLORS.rustik).toBe(DOC_COLORS.rustik); // rustik (AZ)
+    expect(SKIA_COLORS.rustikInner).toBe(DOC_COLORS.rustikInner);
     expect(SKIA_COLORS.wallFill).toBe(DOC_COLORS.wallFill); // duvar kağıdı (L2): duvar dolgusu, yeni renk yok
     expect(SKIA_COLORS.fonFill).toBe(DOC_COLORS.fonFill);
     expect(SKIA_COLORS.fonEdge).toBe(DOC_COLORS.fonEdge);

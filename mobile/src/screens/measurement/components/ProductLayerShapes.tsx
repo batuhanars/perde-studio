@@ -17,7 +17,9 @@ import {
   fonFoldLines,
   jaluziLines,
   layerDrawList,
-  RUSTIK_RADIUS_DP,
+  RUSTIK_KNOB_INNER_RATIO,
+  RUSTIK_KNOB_RADIUS_DP,
+  RUSTIK_ROD_WIDTH_DP,
   panelLineSpacing,
   pliseStripeLines,
   type FonFold,
@@ -34,8 +36,8 @@ const BOX_STROKE = BOX_STROKE_DP;
 const EDGE_STROKE = EDGE_STROKE_DP;
 const DIAGONAL_STRIPE_WIDTH = DIAGONAL_STRIPE_WIDTH_DP;
 
-/** Rustik noktasının yarıçapı = çerçeve hattı kalınlığı × 3 (Ölçü Modeli v2 §3g). */
-const RUSTIK_RADIUS = RUSTIK_RADIUS_DP;
+/** Rustik uç başlığının yarıçapı (Teslim AZ, `RUSTIK_RADIUS_DP` × 1,5). */
+const RUSTIK_RADIUS = RUSTIK_KNOB_RADIUS_DP;
 
 
 interface ProductLayerShapesProps {
@@ -77,11 +79,14 @@ export function ProductLayerShapes({ placements, body }: ProductLayerShapesProps
               {(() => {
                 const line = rustikLine(placement, RUSTIK_RADIUS);
                 return line === null ? null : (
-                  <Line p1={line.p1} p2={line.p2} color={SKIA_COLORS.frame} strokeWidth={RUSTIK_RADIUS / 3} />
+                  <Line p1={line.p1} p2={line.p2} color={SKIA_COLORS.rustik} style="stroke" strokeWidth={RUSTIK_ROD_WIDTH_DP} strokeCap="round" />
                 );
               })()}
               {rustikCenters(placement, RUSTIK_RADIUS).map((center, index) => (
-                <Circle key={index} cx={center.x} cy={center.y} r={RUSTIK_RADIUS} color={SKIA_COLORS.frame} />
+                <Group key={index}>
+                  <Circle cx={center.x} cy={center.y} r={RUSTIK_RADIUS} color={SKIA_COLORS.rustik} />
+                  <Circle cx={center.x} cy={center.y} r={RUSTIK_RADIUS * RUSTIK_KNOB_INNER_RATIO} color={SKIA_COLORS.rustikInner} />
+                </Group>
               ))}
             </Group>
           );

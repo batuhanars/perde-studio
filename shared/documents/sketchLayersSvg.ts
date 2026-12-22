@@ -17,7 +17,9 @@ import {
   jaluziLines,
   panelLineSpacing,
   pliseStripeLines,
-  RUSTIK_RADIUS_DP,
+  RUSTIK_KNOB_INNER_RATIO,
+  RUSTIK_KNOB_RADIUS_DP,
+  RUSTIK_ROD_WIDTH_DP,
   tulGatherParts,
   verticalPatternLines,
   wingDivider,
@@ -35,6 +37,7 @@ import {
   type CanvasLabel,
   type LayerPlacement,
   rustikCenters,
+  rustikLabel,
   rustikLine,
 } from '../drawing/productLayerGeometry';
 import { panelLabelSpot } from '../drawing/labelPlacement';
@@ -107,13 +110,27 @@ export function layerShapeSvg(placement: LayerPlacement, frame: LayerSvgFrame): 
     `<line x1="${X(p1.x)}" y1="${Y(p1.y)}" x2="${X(p2.x)}" y2="${Y(p2.y)}" stroke="${color}" stroke-width="${L(width)}"/>`;
 
   if (placement.type === 'rustik') {
-    const radius = RUSTIK_RADIUS_DP;
+    // Teslim AZ: koyu kalın çubuk (yuvarlak uçlu), halkalı başlıklar, çubuğun altında "RUSTİK <cm>" etiketi.
+    const radius = RUSTIK_KNOB_RADIUS_DP;
     const rod = rustikLine(placement, radius);
-    const rodSvg = rod === null ? '' : line(rod.p1, rod.p2, DOC_COLORS.accent, radius / 3);
+    const rodSvg =
+      rod === null
+        ? ''
+        : `<line x1="${X(rod.p1.x)}" y1="${Y(rod.p1.y)}" x2="${X(rod.p2.x)}" y2="${Y(rod.p2.y)}" stroke="${DOC_COLORS.rustik}" stroke-width="${L(RUSTIK_ROD_WIDTH_DP)}" stroke-linecap="round"/>`;
     const dots = rustikCenters(placement, radius)
-      .map((center) => `<circle cx="${X(center.x)}" cy="${Y(center.y)}" r="${L(radius)}" fill="${DOC_COLORS.accent}"/>`)
+      .map(
+        (center) =>
+          `<circle cx="${X(center.x)}" cy="${Y(center.y)}" r="${L(radius)}" fill="${DOC_COLORS.rustik}"/>` +
+          `<circle cx="${X(center.x)}" cy="${Y(center.y)}" r="${L(radius * RUSTIK_KNOB_INNER_RATIO)}" fill="${DOC_COLORS.rustikInner}"/>`
+      )
       .join('');
-    return layerGroup(placement, frame, `${rodSvg}${dots}`);
+    const tag = rustikLabel(placement, radius);
+    const tagSvg =
+      tag === null
+        ? ''
+        : `<rect x="${X(tag.left)}" y="${Y(tag.top)}" width="${L(tag.right - tag.left)}" height="${L(tag.bottom - tag.top)}" rx="${L(3)}" fill="${DOC_COLORS.rustik}"/>` +
+          `<text data-label="rustik" x="${X((tag.left + tag.right) / 2)}" y="${Y(tag.top + LABEL_HEIGHT_DP / 2 + FONT_DP * 0.35)}" font-family="${frame.fontFamily}" font-size="${r(FONT_DP * s)}" font-weight="700" letter-spacing="0.1em" fill="#FFFFFF" text-anchor="middle">${escapeHtml(tag.text)}</text>`;
+    return layerGroup(placement, frame, `${rodSvg}${dots}${tagSvg}`);
   }
 
   if (placement.type === 'duvar_kagidi') {

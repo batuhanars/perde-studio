@@ -92,6 +92,8 @@ export interface LayerPlacement {
    */
   rustikRow?: number;
   rustikLined?: boolean;
+  /** Yalnız rustikte (Teslim AZ): tuval etiketindeki uzunluk metni (`formatMeasurement`, boşsa `?`). */
+  rustikLength?: string;
   /**
    * Katmanın seçenekleri (Teslim Revize M1): detay çizimleri (`layerDetailOps`) okur. Seçeneği olmayan
    * tipte (rustik, duvar kağıdı) yok. PDF çizim modeli (`SketchLayer`) de taşır.
@@ -110,8 +112,6 @@ function optionsOf(layer: ProductLayer): { options: ProductOptions } | Record<st
   return 'options' in layer && layer.options !== undefined && layer.options !== null ? { options: layer.options } : {};
 }
 
-/** Rustik katları arasındaki mesafe, nokta çapının katı (H7: kural 7, oran). */
-export const RUSTIK_ROW_GAP_DIAMETERS = 2;
 
 /**
  * Fon sabit model (Revize AP): fon panelinin genişliği ölçüden bağımsız, gövde genişliğinin %25'i; girilen
@@ -239,6 +239,47 @@ export function tulGatherOutlines(placement: {
   return [tiedOutline({ x, y, width: half, height }, 'left', tied), tiedOutline({ x: x + half, y, width: half, height }, 'right', tied)];
 }
 
+/** Rustik etiketi ad kısmı (Teslim AZ): büyük harf, Türkçe İ. */
+export const RUSTIK_LABEL_NAME = 'RUSTİK';
+
+/**
+ * Rustik katları arasındaki mesafe (Teslim AZ): başlık çapı + etiket yüksekliği + etiket payı; alt katın başlığı
+ * üst katın etiketine binmez. `radius` başlık yarıçapıdır.
+ */
+export function rustikRowPitch(radius: number): number {
+  return 2 * radius + LABEL_HEIGHT_DP + LABEL_TOP_OFFSET;
+}
+
+/** Rustik tuval etiketi: metin ve dikdörtgeni (dp). */
+export interface RustikLabel {
+  text: string;
+  left: number;
+  top: number;
+  right: number;
+  bottom: number;
+}
+
+/**
+ * Atanmış rustiğin etiketi (Teslim AZ): çubuğun hemen altında, ortalı, "RUSTİK <cm>"; çubuğa sığmıyorsa yalnız "RUSTİK",
+ * o da sığmıyorsa `null`. Atanmamış (çizgisiz) rustikte `null`. `radius` başlık yarıçapı; uzunluk çubuk boyu
+ * (merkezler arası) ile sınanır (`labelFits`).
+ */
+export function rustikLabel(
+  placement: { x: number; y: number; width: number; rustikRow?: number; rustikLined?: boolean; rustikLength?: string },
+  radius: number
+): RustikLabel | null {
+  const rod = rustikLine(placement, radius);
+  if (rod === null) return null;
+  const space = rod.p2.x - rod.p1.x;
+  const full = `${RUSTIK_LABEL_NAME} ${placement.rustikLength ?? '?'}`;
+  const text = labelFits(full, space) ? full : labelFits(RUSTIK_LABEL_NAME, space) ? RUSTIK_LABEL_NAME : null;
+  if (text === null) return null;
+  const length = labelLength(text);
+  const cx = (rod.p1.x + rod.p2.x) / 2;
+  const top = rod.p1.y + radius;
+  return { text, left: cx - length / 2, top, right: cx + length / 2, bottom: top + LABEL_HEIGHT_DP };
+}
+
 /**
  * Rustik noktalarının merkezleri (§3g-2/5, Teslim Revize B-d): pencere
  * gövdesinin üst kenarının iki ucunda (rustik ürününün yerleşimi), köşeden
@@ -249,8 +290,7 @@ export function rustikCenters(
   placement: { x: number; y: number; width: number; rustikRow?: number },
   radius: number
 ): [Point, Point] {
-  // Kat aralığı = nokta çapının RUSTIK_ROW_GAP_DIAMETERS katı (H7).
-  const y = placement.y + radius + (placement.rustikRow ?? 0) * RUSTIK_ROW_GAP_DIAMETERS * 2 * radius;
+  const y = placement.y + radius + (placement.rustikRow ?? 0) * rustikRowPitch(radius);
   return [
     { x: placement.x + radius, y },
     { x: placement.x + placement.width - radius, y },
@@ -961,6 +1001,7 @@ export function productLayerPlacements(
         height: bodyHeight,
         rustikRow: 0,
         rustikLined: false,
+        rustikLength: formatMeasurement(layer.width),
       });
     } else {
       // Çiftin izleyici bölmesi (L3) başlangıç bölmesiyle aynı dilimi/satırı paylaşır: yeri başlangıçtan okunur.

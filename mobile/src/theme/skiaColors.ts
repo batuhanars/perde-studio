@@ -52,6 +52,10 @@ export const SKIA_COLORS = {
    * yeni ton uydurulmadı.
    */
   wallFill: '#F1F4F4',
+  /** Rustik (Teslim AZ): koyu ahşap çubuk, başlık ve etiket zemini; `DOC_COLORS.rustik` ile BİREBİR. */
+  rustik: '#5B3A1E',
+  /** Rustik başlığının iç halkası; `DOC_COLORS.rustikInner` ile BİREBİR. */
+  rustikInner: '#D9B98C',
 
   /**
    * Katman detayı renkleri (Teslim Revize M1, `drawing/layerDetails.ts` `DetailColor`). `frame` yukarıda.

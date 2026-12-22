@@ -1,11 +1,12 @@
 import { TOUCH } from '../theme/layout';
-import { RUSTIK_RADIUS_DP } from '@shared/drawing/patternGeometry';
+import { RUSTIK_KNOB_RADIUS_DP } from '@shared/drawing/patternGeometry';
 import {
   fonOutline,
   fonSpanAtY,
   type LayerPlacement,
   type Point,
   rustikCenters,
+  rustikLabel,
   rustikLine,
   tulGatherOutlines,
 } from '@shared/drawing/productLayerGeometry';
@@ -34,8 +35,11 @@ function distanceToSegment(point: Point, a: Point, b: Point): number {
 function hits(placement: LayerPlacement, point: Point): boolean {
   if (placement.type === 'rustik') {
     // Çizgili rustik: çizgi çevresinde pay. Çizgisiz (ataması boş): yalnız iki nokta çevresinde.
-    const line = rustikLine(placement, RUSTIK_RADIUS_DP);
-    const [first, second] = rustikCenters(placement, RUSTIK_RADIUS_DP);
+    const line = rustikLine(placement, RUSTIK_KNOB_RADIUS_DP);
+    const [first, second] = rustikCenters(placement, RUSTIK_KNOB_RADIUS_DP);
+    // Etiket kutusu da rustiği seçer (Teslim AZ).
+    const label = rustikLabel(placement, RUSTIK_KNOB_RADIUS_DP);
+    if (label !== null && point.x >= label.left && point.x <= label.right && point.y >= label.top && point.y <= label.bottom) return true;
     const a = line === null ? first : line.p1;
     const b = line === null ? first : line.p2;
     if (distanceToSegment(point, a, b) <= RUSTIK_HIT_PAD_DP) return true;
