@@ -2798,3 +2798,10 @@ Contract: `contracts/TESLIM_REVIZE_BH_CONTRACT.md`
 
 - [x] BH dev: Sipariş Geç (yalnız kilitli) → marka seçimi → föy önizleme (tedarikçi, firma, Sipariş #N, müşteri/fiyat/çizim yok) → Paylaş → "Gönderdiniz mi?" → ordered; imalat föyünde müşteri bloğu + dosya adı sipariş no; testler, commit
 - [x] PM: emülatör release APK kabul 1–6, panel imalat föyü, push
+
+## Teslim Revize BH2 — Sipariş Föyü panelde (2026-12-22)
+
+Contract: `contracts/TESLIM_REVIZE_BH2_CONTRACT.md`
+
+- [ ] BH2 dev: panelde Sipariş Geç (kilitli) → marka seçimi → föy önizleme (anahtar) → Yazdır/PDF → "Gönderdiniz mi?" → ordered (`quick` yolu) → Özet'e dönüş; build + lint, commit
+- [ ] PM: panel kabul 1–5, tablet senkronu, push
