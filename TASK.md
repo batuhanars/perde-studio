@@ -2774,3 +2774,10 @@ Contract: `contracts/TESLIM_REVIZE_BD_CONTRACT.md`
 
 - [x] BD dev: önizleme sayısı yalnız katılanlar, seçimden sonra "zaten var" yazısı yok (tablet + panel), testler, commit
 - [x] PM: emülatör + panel kontrol, push. 2026-12-22: tam ad "TabletBB" → yazı yok, "tablet-bb" → "zaten var" (tablet + panel); birleştirme önizlemesi Panel BB2(1)+TabletBB(2): kalan TabletBB → "1 kayıt", kalan Panel BB2 → "2 kayıt" (birleştirilmedi).
+
+# Teslim Revize BE (Müşteri durumu + İptal) — 2026-12-22
+
+Contract: `contracts/TESLIM_REVIZE_BE_CONTRACT.md`
+
+- [ ] BE dev: `orders.cancelled_at` (bulut + tablet + eşleme + yedek), rozet/açık/salt okunur, İptal Et / Geri Al (tablet + panel), toplamlardan dışlama, müşteri kartı + durum çipleri (tablet + panel), testler, commit
+- [ ] PM: canlıda geri alınan deneme, yedek, migration, emülatör release APK (iptal/geri al, kilitli iptal, kart/çipler, yeniden açılış), panel, eski APK senkronu, push
