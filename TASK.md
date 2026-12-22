@@ -2752,3 +2752,10 @@ Contract: `contracts/TESLIM_REVIZE_BA_CONTRACT.md`
 
 - [x] BA dev: `windowSketchSvg` `measureLabels` seçeneği (PDF değişmez), panel `WindowSketchView` ölçülü + kutuyu kaplayan çizim, testler, commit
 - [x] PM: panel (yerel, canlı veri) doğrulaması + PDF değişmedi kontrolü, push — 2026-12-22: D7g #8 ölçü sekmesi ölçülü etiketler (JALUZİ · 200 × 100, RUSTİK 260/240), çakışma yok, kutu tam genişlik, koyu temada kâğıt beyaz; PDF snapshot dokunulmadı; jest 2957/2957
+
+# Teslim Revize BB (Marka 1: marka tablosu, veri katmanı) — 2026-12-22
+
+Contract: `contracts/TESLIM_REVIZE_BB_CONTRACT.md`
+
+- [ ] BB dev: `brandKey` (TS + SQL), bulut `brands` + `fabrics.brand_id` + tetik + taşıma + senkron + silme listeleri, eski istemci doğrulaması (§3), tablet migration + eşleme + yedek, testler, commit
+- [ ] PM: uzakta yedek + migration, uzak sayımlar, emülatör release APK (çekiş, yeni kayıt), panel kaydı, eski APK senkronu, push
