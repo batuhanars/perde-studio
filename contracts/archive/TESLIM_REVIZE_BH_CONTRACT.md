@@ -1,6 +1,6 @@
 # Teslim Revize BH — Sipariş Föyü (tablet) + imalat föyünde müşteri bilgisi kalkar — 2026-12-22
 
-**Durum:** DEVREDİLDİ (sahibi onayı 2026-12-22, perdeci revizesi madde 2; beyin fırtınası önerilerinin hepsi + "müşteri adı föyde olmasın" + imalat föyü için seçenek A).
+**Durum:** BİTTİ 2026-12-22 (PM: emülatör release APK kabul 1–6 + panel imalat föyü; push). Açık notlar BH2 contractına.
 **Kapsam:** tablet (`mobile/`) + saf model `shared/`. Panel ve "aynı ürün başka pencerede, onlar da geçilsin mi?" sorusu **BH2** turunda (bu contract'ta değil). **Bulut şeması DEĞİŞMEZ** (tedarikçi bilgisi `brands` üstünde, durum `SupplyStatus` zaten senkronda). Yeni paket yok.
 
 ## 1. Sipariş Geç girişi
