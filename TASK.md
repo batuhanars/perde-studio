@@ -2826,3 +2826,10 @@ Contract: `contracts/archive/TESLIM_REVIZE_BJ_CONTRACT.md`
 
 - [x] BJ dev: imalat föyünde win-stack (çizim üstte, tam genişlik tablo), cols-prod dengesi, üst "İŞ" etiketi tekrarı, İŞ NOTU / İŞE DAHİL DEĞİL; testler, commit
 - [x] PM: emülatör release APK + panel kabul 1–3, push
+
+# Teslim Revize BK — Renk kaydı: son kullanılan renkler (2026-12-22)
+
+Contract: `contracts/TESLIM_REVIZE_BK_CONTRACT.md`
+
+- [ ] BK dev: shared `recentColors` (işlerdeki hex renkler, en yeni üstte, 10) + tablet ColorPickerModal "Son kullanılanlar" (dokun = seç ve kapat) + panel renk alanları yanında aynı liste; testler, commit
+- [ ] PM: emülatör release APK + panel kabul 1–4, push
