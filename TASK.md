@@ -2759,4 +2759,4 @@ Contract: `contracts/TESLIM_REVIZE_BB_CONTRACT.md`
 
 - [x] BB dev: `brandKey` (TS + SQL), bulut `brands` + `fabrics.brand_id` + tetik + taşıma + senkron + silme listeleri, eski istemci doğrulaması (§3), tablet migration + eşleme + yedek, testler, commit
 - [x] BB2 dev: sürüm yükseltmesinde bir kez tam çekiş (`cursorSchema`), testler, commit
-- [ ] PM: uzakta yedek + migration, uzak sayımlar, emülatör release APK (çekiş, yeni kayıt), panel kaydı, eski APK senkronu, push
+- [x] PM: uzakta yedek + migration, uzak sayımlar, emülatör release APK (çekiş, yeni kayıt), panel kaydı, eski APK senkronu, push. 2026-12-22: canlıda geri alınan deneme geçti; gece yedeği elle (başarılı) → `db push`; uzakta perdeci 31 marka / 144 kayıt bağlı, metin uyuşmazlığı 0. Eski APK (şema 27) senkron hatasız, "d-8" → D8 bağlandı ve tablete "D8" indi. Panel kaydı "Panel BB" yeni marka açtı. BB2 bulgusu: BB sürümü senkron sonrası yerelde brands 0 (DB dökümü); BB2 ile ilk turda 4 marka indi, bütün kayıtlar bağlı; tabletten "TabletBB" eklendi → uzakta yeni marka, geri indi, sync_pending 0. Doğrulama geçici debuggable release ile, build.gradle geri alındı.

@@ -1,6 +1,6 @@
 # Teslim Revize BB — Marka 1: marka tablosu (veri katmanı) — 2026-12-22
 
-**Durum:** DEVREDİLDİ (sahibi onayı 2026-12-22).
+**Durum:** BİTTİ 2026-12-22 (BB fd00c08 + BB2 3f94760, uzakta uygulandı, emülatör + panel doğrulandı).
 **Kaynak:** perdeci revizeleri 12-22 madde 4 (marka çiftleri) + sahibi kararları (vault notu `perdeci-revizeleri-2026-12-22`): ayrı **marka tablosu** (firma geneli, tedarikçi bilgisiyle); **model ayrı tablo DEĞİL**; katalogda marka listeden seçilir, tablette yalnız adla hızlı ekleme, ayrıntılar panelden; Markaları birleştir tablet + panel. İş iki tur: **BB = veri** (bu contract), **BC = ekranlar** (marka seçimi, benzerlik uyarısı, model önerisi, birleştir, panel marka ekranı).
 
 **Bu turda ekran YOK.** Kullanıcı hiçbir fark görmez; katalog bugünkü gibi `fabrics.brand` metnini gösterir. Amaç: marka tablosu bulutta ve tablette var, her katalog kaydı bir markaya bağlı, eski istemci bozulmuyor.
