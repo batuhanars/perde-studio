@@ -651,6 +651,8 @@
     },
     "brandForm": {
       "title": "Marka Bilgileri",
+      "newTitle": "Yeni Marka",
+      "newButton": "Yeni Marka",
       "description": "Marka adı zorunludur. Ad değişirse markanın bütün kayıtları yeni adla görünür.",
       "name": "Marka *",
       "supplierName": "Tedarikçi firma adı",

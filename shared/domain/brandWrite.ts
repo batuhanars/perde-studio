@@ -31,6 +31,31 @@ export function createBrandNamed(name: string, existing: readonly Brand[], at: s
   return { ok: true, brand, similar: findSimilarBrands(existing, clean) };
 }
 
+/**
+ * Yeni marka (panel "Yeni Marka", Teslim Revize BF2): ad zorunlu, tedarikçi alanları isteğe bağlı. Aynı katlanmış ad
+ * (`brand_key` eşleşmesi dahil) varsa "zaten var" ve kayıt yok; benzer ad `similar` ile uyarı olarak döner, kayıt
+ * yapılır. Kayıtsız marka geçerlidir (kayıt sayısı 0).
+ */
+export function createBrand(input: BrandInput, existing: readonly Brand[], at: string, id: string): BrandWriteResult<{ brand: Brand }> {
+  const name = input.name.trim();
+  if (name === '') return { ok: false, reason: 'empty' };
+  if (emailError(input.email)) return { ok: false, reason: 'email' };
+  const same = findExistingBrand(existing, name);
+  if (same !== undefined) return { ok: false, reason: 'exists', existing: same };
+  const brand: Brand = {
+    id,
+    name,
+    supplierName: normalizeOptionalText(input.supplierName),
+    phone: normalizeOptionalText(input.phone),
+    email: normalizeOptionalText(input.email),
+    address: normalizeOptionalText(input.address),
+    note: normalizeOptionalText(input.note),
+    createdAt: at,
+    archivedAt: null,
+  };
+  return { ok: true, brand, similar: findSimilarBrands(existing, name) };
+}
+
 /** E-posta varsa `@` içermeli (başka uydurma kural yok). */
 export function emailError(email: string): boolean {
   const clean = email.trim();

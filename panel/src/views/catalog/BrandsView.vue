@@ -1,4 +1,6 @@
 <script setup lang="ts">
+import { Plus } from 'lucide-vue-next'
+import BrandFormSheet from './components/BrandFormSheet.vue'
 import BrandMergeSheet from './components/BrandMergeSheet.vue'
 import BrandsSection from './components/BrandsSection.vue'
 
@@ -11,6 +13,7 @@ const { messageFor } = useErrorMessage()
 const { canWrite } = useOwnerWrite()
 
 const mergeOpen = ref(false)
+const newOpen = ref(false)
 const allBrands = computed(() => companyData.data.value?.brands ?? [])
 const allFabrics = computed(() => companyData.data.value?.fabrics ?? [])
 </script>
@@ -19,10 +22,21 @@ const allFabrics = computed(() => companyData.data.value?.fabrics ?? [])
   <div class="space-y-6">
     <div class="flex flex-wrap items-center justify-between gap-3">
       <h1 class="text-foreground text-2xl font-bold tracking-tight">{{ $t('nav.brands') }}</h1>
-      <Button v-if="canWrite" variant="outline" @click="mergeOpen = true">
-        {{ $t('catalog.merge.open') }}
-      </Button>
+      <div class="flex flex-wrap gap-2">
+        <Button v-if="canWrite" variant="outline" @click="mergeOpen = true">
+          {{ $t('catalog.merge.open') }}
+        </Button>
+        <Button v-if="canWrite" @click="newOpen = true">
+          <Plus aria-hidden="true" />{{ $t('catalog.brandForm.newButton') }}
+        </Button>
+      </div>
     </div>
+    <BrandFormSheet
+      v-model:open="newOpen"
+      :brand="null"
+      :brands="allBrands"
+      :fabrics="allFabrics"
+    />
     <BrandMergeSheet v-model:open="mergeOpen" :brands="allBrands" :fabrics="allFabrics" />
 
     <QueryState

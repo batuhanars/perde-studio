@@ -1,6 +1,7 @@
 <script setup lang="ts">
 import type { Brand } from '@shared/domain/brand'
-import { editBrand, type BrandInput } from '@shared/domain/brandWrite'
+import { createBrand, editBrand, type BrandInput } from '@shared/domain/brandWrite'
+import { newId } from '@shared/lib/id'
 import type { Fabric } from '@shared/domain/catalog'
 import { brandWriteEntries } from '@shared/sync/brandWrite'
 
@@ -62,12 +63,22 @@ const errorText = computed(
 
 async function save(): Promise<void> {
   const previous = props.brand
-  if (previous === null || write.isPending.value) return
-  const outcome = editBrand(previous, form.value, props.brands, props.fabrics)
+  if (write.isPending.value) return
+  // Yeni marka (Teslim Revize BF2): `brand` null iken form boş açılır ve yeni satır yazar.
+  const created =
+    previous === null
+      ? createBrand(form.value, props.brands, new Date().toISOString(), newId())
+      : null
+  const edited =
+    previous === null ? null : editBrand(previous, form.value, props.brands, props.fabrics)
+  const outcome = created ?? edited
+  if (outcome === null) return
   if (!outcome.ok) {
     ruleError.value =
       outcome.reason === 'exists'
-        ? t('catalog.brandForm.errors.exists')
+        ? created !== null && outcome.existing
+          ? t('catalog.brand.exists', { name: outcome.existing.name })
+          : t('catalog.brandForm.errors.exists')
         : t(`catalog.brandForm.errors.${outcome.reason}`)
     return
   }
@@ -75,10 +86,14 @@ async function save(): Promise<void> {
     outcome.similar.length > 0
       ? t('catalog.brand.similar', { names: outcome.similar.map((b) => b.name).join(', ') })
       : null
+  const rows =
+    created?.ok === true
+      ? brandWriteEntries(created.brand)
+      : edited?.ok === true && previous !== null
+        ? brandWriteEntries(edited.brand, previous, edited.fabrics, props.fabrics)
+        : []
   try {
-    await write.mutateAsync(
-      brandWriteEntries(outcome.brand, previous, outcome.fabrics, props.fabrics),
-    )
+    await write.mutateAsync(rows)
   } catch {
     return // hata formda gösterilir, girilenler durur
   }
@@ -96,7 +111,9 @@ async function save(): Promise<void> {
     >
       <form class="flex h-full flex-col" @submit.prevent="save">
         <SheetHeader class="border-b p-6">
-          <SheetTitle>{{ $t('catalog.brandForm.title') }}</SheetTitle>
+          <SheetTitle>{{
+            brand === null ? $t('catalog.brandForm.newTitle') : $t('catalog.brandForm.title')
+          }}</SheetTitle>
           <SheetDescription>{{ $t('catalog.brandForm.description') }}</SheetDescription>
         </SheetHeader>
 
