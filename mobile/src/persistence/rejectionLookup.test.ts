@@ -59,6 +59,6 @@ describe('readLiveCounts (test 6)', () => {
     applyRowOps(db, [{ kind: 'tombstone', table: 'orders', id: IDS.order2 }], '2026-11-30T11:00:00.000Z');
     const counts = readLiveCounts(db);
     expect(counts).toEqual({ customers: FIXTURE.customers.length - 1, orders: FIXTURE.orders.length - 1 });
-    expect(initialUploadConfirmText(counts.customers, counts.orders)).toContain(`${counts.customers} müşteri ve ${counts.orders} sipariş`);
+    expect(initialUploadConfirmText(counts.customers, counts.orders)).toContain(`${counts.customers} müşteri ve ${counts.orders} iş`);
   });
 });

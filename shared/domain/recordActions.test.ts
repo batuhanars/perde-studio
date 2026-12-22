@@ -65,7 +65,7 @@ describe('unarchiveOrderPlan', () => {
 describe('arşiv metinleri (tablet ile aynı)', () => {
   it('müşteri ve sipariş gövdesi', () => {
     expect(archiveCustomerMessage('Ayşe', 0)).toBe('Ayşe arşivlenir. Listeden kalkar, kaydı durur.');
-    expect(archiveCustomerMessage('Ayşe', 2)).toBe('Ayşe ve 2 siparişi arşivlenir. Listeden kalkar, kaydı durur.');
-    expect(archiveOrderMessage(143)).toBe('Sipariş #143 arşivlenir. Listeden kalkar, kaydı durur.');
+    expect(archiveCustomerMessage('Ayşe', 2)).toBe('Ayşe ve 2 işi arşivlenir. Listeden kalkar, kaydı durur.');
+    expect(archiveOrderMessage(143)).toBe('İş #143 arşivlenir. Listeden kalkar, kaydı durur.');
   });
 });

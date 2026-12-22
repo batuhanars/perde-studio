@@ -39,7 +39,7 @@ export const OrderResultRow = memo(function OrderResultRow({
 }: OrderResultRowProps) {
   const { order, customer, matchText } = entry;
   const archiveView = archiveActions !== undefined;
-  const label = `Sipariş ${formatOrderNumber(order.number)}`;
+  const label = `İş ${formatOrderNumber(order.number)}`;
   const cells = (
     <>
       <View style={{ width: customerWidth }}>

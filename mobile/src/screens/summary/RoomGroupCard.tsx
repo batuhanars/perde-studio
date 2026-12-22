@@ -160,7 +160,7 @@ export function NotIncludedCard({ groups }: { groups: SummaryLayerGroup<SummaryN
     <View className="overflow-hidden rounded-[14px] border border-line-softer bg-white">
       <View className="border-b border-line-softer bg-primary-light px-4 py-2.5">
         <AppText variant="label" className="font-sans-bold text-[13px] tracking-[0.06em] text-text-secondary" numberOfLines={1}>
-          SİPARİŞE DAHİL DEĞİL
+          İŞE DAHİL DEĞİL
         </AppText>
       </View>
       {groups.map((group) => (

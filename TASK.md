@@ -2817,5 +2817,5 @@ Contract: `contracts/archive/TESLIM_REVIZE_BH3_CONTRACT.md`
 
 Contract: `contracts/TESLIM_REVIZE_BI_CONTRACT.md`
 
-- [ ] BI dev: tablet + panel + shared kullanıcı metinlerinde müşteri siparişi → İş (tedarikçi tarafı, teklif ve sözleşme aynen; imalat föyü İş #N); değişen metin tablosu, commit
+- [x] BI dev: tablet + panel + shared kullanıcı metinlerinde müşteri siparişi → İş (tedarikçi tarafı, teklif ve sözleşme aynen; imalat föyü İş #N); değişen metin tablosu, commit
 - [ ] PM: emülatör release APK + panel kabul 1–4, push

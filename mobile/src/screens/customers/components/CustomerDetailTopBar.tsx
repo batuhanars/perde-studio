@@ -51,7 +51,7 @@ export function CustomerDetailTopBar({ customerName, onBack, onAddOrder }: Custo
       {onAddOrder && !readOnly && (
         <Pressable
           onPress={onAddOrder}
-          accessibilityLabel="Yeni Sipariş"
+          accessibilityLabel="Yeni İş"
           className="flex-row items-center justify-center gap-2 rounded-xl bg-primary px-6"
           style={{
             minHeight: TOUCH.buttonMin,
@@ -67,7 +67,7 @@ export function CustomerDetailTopBar({ customerName, onBack, onAddOrder }: Custo
         >
           <MaterialIcons name="add" size={20} className="text-white" />
           <AppText variant="body" className="font-sans-bold text-[17px] text-white">
-            Yeni Sipariş
+            Yeni İş
           </AppText>
         </Pressable>
       )}

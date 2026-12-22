@@ -26,7 +26,7 @@ describe('buildCustomersListItems', () => {
   it('iki bölüm: sipariş başlığı 24, tablo başlığı 12, son satır işaretli', () => {
     const items = buildCustomersListItems(result({ showCustomers: true, customers, showOrders: true, orders }), 2);
     expect(items.map((i) => i.kind)).toEqual(['title', 'cards', 'cards', 'title', 'tableHeader', 'orderRow', 'orderRow']);
-    expect(items[3]).toMatchObject({ text: 'Siparişler · 2', gapBefore: 'section' });
+    expect(items[3]).toMatchObject({ text: 'İşler · 2', gapBefore: 'section' });
     expect(items[4]).toMatchObject({ gapBefore: 'item', hasRows: true });
     expect(items[5]).toMatchObject({ last: false });
     expect(items[6]).toMatchObject({ last: true });

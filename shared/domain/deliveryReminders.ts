@@ -53,7 +53,7 @@ export function buildDeliveryReminders(
     if (counts.total === 0) continue;
     const at = new Date(delivery.getFullYear(), delivery.getMonth(), delivery.getDate() - daysBefore, REMINDER_HOUR, 0, 0, 0);
     if (at.getTime() <= now.getTime()) continue;
-    const name = customers.find((customer) => customer.id === order.customerId)?.name ?? `Sipariş #${order.number}`;
+    const name = customers.find((customer) => customer.id === order.customerId)?.name ?? `İş #${order.number}`;
     reminders.push({
       orderId: order.id,
       at,

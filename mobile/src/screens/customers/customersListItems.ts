@@ -48,7 +48,7 @@ export function buildCustomersListItems(result: ArchiveSearchResult, columns: nu
     items.push({
       kind: 'title',
       key: 'orders-title',
-      text: `Siparişler · ${result.orders.length}`,
+      text: `İşler · ${result.orders.length}`,
       gapBefore: items.length > 0 ? 'section' : 'none',
     });
     items.push({ kind: 'tableHeader', key: 'orders-header', gapBefore: 'item', hasRows: result.orders.length > 0 });

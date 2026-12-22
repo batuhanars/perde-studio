@@ -56,7 +56,7 @@ export function PleatTypesCard() {
   const [menu, setMenu] = useState<{ pleat: PleatType; anchor: Rect } | null>(null);
 
   function confirmRemove(pleat: PleatType) {
-    Alert.alert('Pile türü kaldırılsın mı?', `${pleat.name} listeden kalkar. Önceki siparişlerde adı görünmeye devam eder.`, [
+    Alert.alert('Pile türü kaldırılsın mı?', `${pleat.name} listeden kalkar. Önceki işlerde adı görünmeye devam eder.`, [
       { text: 'Vazgeç', style: 'cancel' },
       { text: 'Kaldır', style: 'destructive', onPress: () => archivePleatType(pleat.id) },
     ]);

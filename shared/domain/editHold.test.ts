@@ -86,7 +86,7 @@ describe('edit_held metinleri', () => {
     expect(holderNameFromDetail('bozuk')).toBeNull();
   });
   it('red metni', () => {
-    expect(editHeldRejectionText('Ayşe')).toBe('Bu siparişi Ayşe düzenliyor; değişiklikleriniz gönderilmedi.');
+    expect(editHeldRejectionText('Ayşe')).toBe('Bu işi Ayşe düzenliyor; değişiklikleriniz gönderilmedi.');
     expect(editHeldRejectionText(null)).toContain('başkası');
   });
 });

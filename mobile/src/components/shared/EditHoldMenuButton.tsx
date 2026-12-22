@@ -23,7 +23,7 @@ export function EditHoldMenuButton({ orderId }: { orderId: string }) {
       <Pressable
         ref={ref}
         onPress={() => ref.current?.measureInWindow((x, y, width, height) => setAnchor({ x, y, width, height }))}
-        accessibilityLabel="Sipariş seçenekleri"
+        accessibilityLabel="İş seçenekleri"
         className="items-center justify-center rounded-full"
         style={{ width: BUTTON_SIZE, height: BUTTON_SIZE }}
       >

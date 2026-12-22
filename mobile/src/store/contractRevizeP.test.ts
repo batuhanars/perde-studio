@@ -228,7 +228,7 @@ describe('contractReopenNotice (P3)', () => {
     expect(contractReopenNotice(null)).toBeNull();
     ms().unlockOrder(orderId, { keepContract: true, at: '2026-11-05T09:30:00.000Z' });
     const text = contractReopenNotice(order().contract)!;
-    expect(text).toMatch(/^Sipariş imzadan sonra düzenlemeye açıldı · \d{2}\.\d{2}\.\d{4} \d{2}:\d{2}\. Sözleşme imzalandığı haliyle duruyor\.$/);
+    expect(text).toMatch(/^İş imzadan sonra düzenlemeye açıldı · \d{2}\.\d{2}\.\d{4} \d{2}:\d{2}\. Sözleşme imzalandığı haliyle duruyor\.$/);
     expect(text).toContain('05.11.2026');
   });
 });

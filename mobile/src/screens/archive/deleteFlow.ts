@@ -35,7 +35,7 @@ export function requestDeleteOrder(orderId: string, onDeleted?: () => void): voi
   const order = useMeasurementStore.getState().orders.find((candidate) => candidate.id === orderId);
   if (order === undefined) return;
 
-  Alert.alert(`Sipariş ${formatOrderNumber(order.number)} silinsin mi?`, orderDeleteMessage(order.contract), [
+  Alert.alert(`İş ${formatOrderNumber(order.number)} silinsin mi?`, orderDeleteMessage(order.contract), [
     { text: 'Vazgeç', style: 'cancel' },
     { text: 'Sil', style: 'destructive', onPress: () => {
         if (useMeasurementStore.getState().deleteOrder(orderId)) onDeleted?.();

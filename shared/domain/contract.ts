@@ -273,7 +273,7 @@ export function isContractComplete(contract: OrderContract | null | undefined): 
  */
 export function contractReopenNotice(contract: OrderContract | null | undefined): string | null {
   if (contract == null || contract.reopenedAt === null) return null;
-  return `Sipariş imzadan sonra düzenlemeye açıldı · ${formatOrderDateTime(contract.reopenedAt)}. Sözleşme imzalandığı haliyle duruyor.`;
+  return `İş imzadan sonra düzenlemeye açıldı · ${formatOrderDateTime(contract.reopenedAt)}. Sözleşme imzalandığı haliyle duruyor.`;
 }
 
 /** Sipariş kaydında en az bir imza var mı (S-g: kilit açma uyarısı). */

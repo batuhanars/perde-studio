@@ -36,9 +36,9 @@ describe('customerDeleteMessage (Teslim S1)', () => {
     ];
     expect(countSignedContracts('c1', orders)).toBe(2);
     expect(customerDeleteMessage(0, 0)).toBe('Müşteri kalıcı olarak silinecek. Bu işlem geri alınamaz.');
-    expect(customerDeleteMessage(3, 0)).toBe('Müşteri ve 3 siparişi kalıcı olarak silinecek. Bu işlem geri alınamaz.');
+    expect(customerDeleteMessage(3, 0)).toBe('Müşteri ve 3 işi kalıcı olarak silinecek. Bu işlem geri alınamaz.');
     expect(customerDeleteMessage(3, 2)).toBe(
-      'Müşteri ve 3 siparişi kalıcı olarak silinecek. 2 imzalı sözleşme de silinecek. Bu işlem geri alınamaz.',
+      'Müşteri ve 3 işi kalıcı olarak silinecek. 2 imzalı sözleşme de silinecek. Bu işlem geri alınamaz.',
     );
   });
 });

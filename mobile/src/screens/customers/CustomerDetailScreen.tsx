@@ -114,7 +114,7 @@ export function CustomerDetailScreen({ customerId }: CustomerDetailScreenProps) 
   function handleArchiveOrder(orderId: string) {
     const order = orders.find((candidate) => candidate.id === orderId);
     if (order === undefined) return;
-    Alert.alert('Sipariş arşivlensin mi?', archiveOrderMessage(order.number), [
+    Alert.alert('İş arşivlensin mi?', archiveOrderMessage(order.number), [
       { text: 'Vazgeç', style: 'cancel' },
       { text: 'Arşivle', onPress: () => archiveOrders([order.id], new Date().toISOString()) },
     ]);

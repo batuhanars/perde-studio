@@ -82,11 +82,11 @@ export async function runRestoreBackup(onRestored: () => void): Promise<void> {
 
     const customerCount = useCustomerStore.getState().customers.length;
     const orderCount = useMeasurementStore.getState().orders.length;
-    const current = customerCount === 0 && orderCount === 0 ? 'kayıt yok' : `${customerCount} müşteri, ${orderCount} sipariş`;
+    const current = customerCount === 0 && orderCount === 0 ? 'kayıt yok' : `${customerCount} müşteri, ${orderCount} iş`;
     const confirmed = await ask(
       'Yedekten geri yüklensin mi?',
       `Yedek tarihi: ${formatBackupDate(inspection.snapshotAt)}\n` +
-        `Yedekte: ${inspection.customerCount} müşteri, ${inspection.orderCount} sipariş\n` +
+        `Yedekte: ${inspection.customerCount} müşteri, ${inspection.orderCount} iş\n` +
         `Tablette şu an: ${current}\n\n` +
         'Tabletteki bütün kayıtlar bu yedektekilerle değiştirilir. Yedekten sonra girilen kayıtlar silinir.',
       [

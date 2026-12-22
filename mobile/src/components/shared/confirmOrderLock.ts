@@ -17,7 +17,7 @@ export function confirmLockOrder(order: Order) {
     lock();
     return;
   }
-  Alert.alert('Sipariş eksiklerle kilitlensin mi?', warning, [
+  Alert.alert('İş eksiklerle kilitlensin mi?', warning, [
     { text: 'Vazgeç', style: 'cancel' },
     { text: 'Yine de Kilitle', onPress: lock },
   ]);
@@ -28,8 +28,8 @@ export function confirmLockOrder(order: Order) {
  */
 export function confirmCancelOrder(order: Pick<Order, 'id' | 'number'>) {
   Alert.alert(
-    `Sipariş ${formatOrderNumber(order.number)} iptal edilsin mi?`,
-    'İptal edilen sipariş düzenlenemez, fiyat ve raporlara girmez. İstediğiniz zaman geri alabilirsiniz.',
+    `İş ${formatOrderNumber(order.number)} iptal edilsin mi?`,
+    'İptal edilen iş düzenlenemez, fiyat ve raporlara girmez. İstediğiniz zaman geri alabilirsiniz.',
     [
       { text: 'Vazgeç', style: 'cancel' },
       { text: 'İptal Et', style: 'destructive', onPress: () => useMeasurementStore.getState().cancelOrder(order.id, new Date().toISOString()) },
@@ -41,9 +41,9 @@ export function confirmCancelOrder(order: Pick<Order, 'id' | 'number'>) {
 export function confirmUncancelOrder(order: Pick<Order, 'id' | 'number' | 'lockedAt'>) {
   const body =
     order.lockedAt === null
-      ? 'Sipariş yeniden "Ölçü alınıyor" durumuna döner ve düzenlenebilir.'
-      : 'Sipariş yeniden "Tamamlandı" durumuna döner. Düzenlemek için önce düzenlemeye açmanız gerekir.';
-  Alert.alert(`Sipariş ${formatOrderNumber(order.number)} iptali geri alınsın mı?`, body, [
+      ? 'İş yeniden "Ölçü alınıyor" durumuna döner ve düzenlenebilir.'
+      : 'İş yeniden "Tamamlandı" durumuna döner. Düzenlemek için önce düzenlemeye açmanız gerekir.';
+  Alert.alert(`İş ${formatOrderNumber(order.number)} iptali geri alınsın mı?`, body, [
     { text: 'Vazgeç', style: 'cancel' },
     { text: 'İptali Geri Al', onPress: () => useMeasurementStore.getState().uncancelOrder(order.id) },
   ]);
@@ -61,8 +61,8 @@ export function confirmUnlockOrder(orderId: string) {
   if (signed) {
     // İmzalı sözleşme var (S-g, P3): imzalar kalabilir (sözleşme imzalandığı haliyle durur) ya da silinip yeniden imzalatılır.
     Alert.alert(
-      'Sipariş düzenlemeye açılsın mı?',
-      'Bu siparişin imzalı sözleşmesi var. İmzalar kalırsa sözleşme imzalandığı haliyle durur, yaptığınız değişiklikler sözleşmeye yansımaz. Yeni içeriği imzalatmak için imzaları silin.',
+      'İş düzenlemeye açılsın mı?',
+      'Bu işin imzalı sözleşmesi var. İmzalar kalırsa sözleşme imzalandığı haliyle durur, yaptığınız değişiklikler sözleşmeye yansımaz. Yeni içeriği imzalatmak için imzaları silin.',
       [
         { text: 'Vazgeç', style: 'cancel' },
         { text: 'İmzalar Kalsın, Aç', onPress: unlockKeepingContract },
@@ -71,7 +71,7 @@ export function confirmUnlockOrder(orderId: string) {
     );
     return;
   }
-  Alert.alert('Sipariş düzenlemeye açılsın mı?', 'Kilit kalkar; ölçüler ve fiyatlar yeniden değiştirilebilir.', [
+  Alert.alert('İş düzenlemeye açılsın mı?', 'Kilit kalkar; ölçüler ve fiyatlar yeniden değiştirilebilir.', [
     { text: 'Vazgeç', style: 'cancel' },
     { text: 'Düzenlemeye Aç', onPress: unlock },
   ]);

@@ -183,18 +183,18 @@ describe('measurementSubtitle (üst çubuk alt satırı)', () => {
   const locked = { ...base, lockedAt: '2026-10-12T10:00:00.000Z' } as Order;
 
   it('açık sipariş: durum metni + oda adı', () => {
-    expect(measurementSubtitle(base, 'Oda 1')).toBe('Sipariş #6 · Ölçü alınıyor · Oda 1');
-    expect(measurementSubtitle(base, null)).toBe('Sipariş #6 · Ölçü alınıyor');
+    expect(measurementSubtitle(base, 'Oda 1')).toBe('İş #6 · Ölçü alınıyor · Oda 1');
+    expect(measurementSubtitle(base, null)).toBe('İş #6 · Ölçü alınıyor');
   });
 
   it('kilitli sipariş: rozetle aynı "Tamamlandı"', () => {
-    expect(measurementSubtitle(locked, 'Oda 1')).toBe('Sipariş #6 · Tamamlandı · Oda 1');
+    expect(measurementSubtitle(locked, 'Oda 1')).toBe('İş #6 · Tamamlandı · Oda 1');
   });
 
   it('eksik ölçülü açık sipariş: rozetle aynı "Eksik ölçü var"', () => {
     const room = { windows: [{ widthSegments: [], leftHeight: null, rightHeight: 250, productLayers: [] }] };
     const missingOrder = { ...base, rooms: [room] } as unknown as Order;
-    expect(measurementSubtitle(missingOrder, 'Oda 1')).toBe('Sipariş #6 · Eksik ölçü var · Oda 1');
+    expect(measurementSubtitle(missingOrder, 'Oda 1')).toBe('İş #6 · Eksik ölçü var · Oda 1');
   });
 
   it('sipariş yoksa "Ölçü alınıyor"', () => {

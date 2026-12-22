@@ -99,6 +99,6 @@ export function holderNameFromDetail(detail: string): string | null {
 /** Tablet: gönderimi `edit_held` ile reddedilen değişikliğin kullanıcı metni. */
 export function editHeldRejectionText(holderName: string | null): string {
   return holderName === null
-    ? 'Bu siparişi başkası düzenliyor; değişiklikleriniz gönderilmedi.'
-    : `Bu siparişi ${holderName} düzenliyor; değişiklikleriniz gönderilmedi.`;
+    ? 'Bu işi başkası düzenliyor; değişiklikleriniz gönderilmedi.'
+    : `Bu işi ${holderName} düzenliyor; değişiklikleriniz gönderilmedi.`;
 }

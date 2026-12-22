@@ -517,7 +517,7 @@
       "remove": {
         "action": "Kaldır",
         "title": "Pile türü kaldırılsın mı?",
-        "description": "{name} listeden kalkar. Önceki siparişlerde adı görünmeye devam eder.",
+        "description": "{name} listeden kalkar. Önceki işlerde adı görünmeye devam eder.",
         "confirm": "Kaldır",
         "cancel": "Vazgeç"
       },
@@ -549,7 +549,7 @@
       "remove": {
         "action": "Kaldır",
         "title": "Tür kaldırılsın mı?",
-        "description": "{name} listeden kalkar. Önceki siparişlerde adı görünmeye devam eder.",
+        "description": "{name} listeden kalkar. Önceki işlerde adı görünmeye devam eder.",
         "confirm": "Kaldır",
         "cancel": "Vazgeç"
       },
@@ -583,7 +583,7 @@
       "allowanceLabel": "Kesimde eklenen pay",
       "cm": "cm",
       "allowanceEmpty": "Girilmezse kumaşta önerilen miktar hesaplanmaz.",
-      "allowanceNote": "Önerilen miktar = genişlik × pile katsayısı + pay. Usta siparişte düzeltebilir.",
+      "allowanceNote": "Önerilen miktar = genişlik × pile katsayısı + pay. Usta işte düzeltebilir.",
       "allowanceInvalid": "Pay sıfır ya da daha büyük bir sayı olmalı.",
       "rulesTitle": "Miktar Kuralları",
       "minPlise": "Plise minimum (m²)",
@@ -591,7 +591,7 @@
       "roundStep": "Yuvarlama adımı",
       "m2": "m²",
       "stepUnit": "mt / m²",
-      "rulesNote": "Boş bırakılan kural uygulanmaz. Yuvarlama önerilen miktarı adımın katına yukarı yuvarlar (adım 0,10 ise 1,21 → 1,30), sonra minimum uygulanır. Diğer mekanik: stor, dikey stor, zebra, jaluzi, tül stor. Usta siparişte miktarı elle düzeltebilir. Ayar değişince mevcut satırların miktarı değişmez.",
+      "rulesNote": "Boş bırakılan kural uygulanmaz. Yuvarlama önerilen miktarı adımın katına yukarı yuvarlar (adım 0,10 ise 1,21 → 1,30), sonra minimum uygulanır. Diğer mekanik: stor, dikey stor, zebra, jaluzi, tül stor. Usta işte miktarı elle düzeltebilir. Ayar değişince mevcut satırların miktarı değişmez.",
       "ruleInvalid": "Değer sıfırdan büyük olmalı. Kuralı kaldırmak için alanı boş bırakın.",
       "drawingTitle": "Çizim Ayarları",
       "ribbon": "Kurdele aralığı",
@@ -679,7 +679,7 @@
     "merge": {
       "open": "Markaları Birleştir",
       "title": "Markaları Birleştir",
-      "description": "Aynı markanın farklı yazılışlarını tek markada toplayın. Siparişler değişmez.",
+      "description": "Aynı markanın farklı yazılışlarını tek markada toplayın. İşler değişmez.",
       "suspects": "Benzer markalar",
       "none": "Benzer marka bulunamadı.",
       "manual": "Elle seç (en az iki marka)",
@@ -693,21 +693,21 @@
     "remove": {
       "action": "Kaldır",
       "title": "Kayıt katalogdan kaldırılsın mı?",
-      "description": "{label} katalogdan kalkar. Önceki siparişlerde adı görünmeye devam eder.",
+      "description": "{label} katalogdan kalkar. Önceki işlerde adı görünmeye devam eder.",
       "confirm": "Kaldır",
       "cancel": "Vazgeç"
     }
   },
   "records": {
     "archivedAt": "Arşivlendi · {date}",
-    "orderCount": "{count} sipariş",
+    "orderCount": "{count} iş",
     "customersTitle": "Müşteriler · {count}",
-    "ordersTitle": "Siparişler · {count}",
+    "ordersTitle": "İşler · {count}",
     "noMatch": "Bu aramayla eşleşen kayıt yok.",
-    "searchPlaceholder": "Ad, telefon, sipariş no, oda veya kumaş ara",
+    "searchPlaceholder": "Ad, telefon, iş no, oda veya kumaş ara",
     "searchLabel": "Kayıtlarda ara",
     "statusFilter": {
-      "label": "Sipariş durumu"
+      "label": "İş durumu"
     },
     "filter": {
       "label": "Müşteri görünümü",
@@ -721,7 +721,7 @@
     },
     "columns": {
       "customer": "Müşteri",
-      "order": "Sipariş",
+      "order": "İş",
       "date": "Tarih",
       "match": "Eşleşme",
       "status": "Durum",
@@ -738,11 +738,11 @@
       "remove": "Sil",
       "cancel": "Vazgeç",
       "archiveCustomerTitle": "Müşteri arşivlensin mi?",
-      "archiveOrderTitle": "Sipariş arşivlensin mi?",
+      "archiveOrderTitle": "İş arşivlensin mi?",
       "deleteCustomerTitle": "{name} silinsin mi?",
-      "deleteOrderTitle": "Sipariş {number} silinsin mi?",
-      "held": "Bu sipariş şu an {holder} tarafından düzenleniyor.",
-      "heldNumbered": "Sipariş {number} şu an {holder} tarafından düzenleniyor."
+      "deleteOrderTitle": "İş {number} silinsin mi?",
+      "held": "Bu iş şu an {holder} tarafından düzenleniyor.",
+      "heldNumbered": "İş {number} şu an {holder} tarafından düzenleniyor."
     },
     "archive": {
       "title": "Arşiv",
@@ -756,37 +756,37 @@
       "address": "Adres",
       "call": "Ara",
       "locate": "Konum",
-      "lastOrder": "Son sipariş {date}",
-      "noOrders": "Bu müşterinin siparişi yok.",
+      "lastOrder": "Son iş {date}",
+      "noOrders": "Bu müşterinin işi yok.",
       "crumb": "Müşteri"
     },
     "order": {
-      "crumb": "Sipariş",
-      "notFound": "Sipariş bulunamadı.",
+      "crumb": "İş",
+      "notFound": "İş bulunamadı.",
       "backToCustomer": "← {name}",
       "backToCustomers": "← Müşteriler",
       "archived": "Arşivde",
-      "orderDate": "Sipariş tarihi",
+      "orderDate": "İş tarihi",
       "deliveryDate": "Teslim tarihi",
       "modelNo": "Model no",
-      "note": "Sipariş notu",
+      "note": "İş notu",
       "hold": {
         "takeover": "Düzenlemeyi Devral",
         "release": "Bırak",
         "confirmTitle": "Düzenlemeyi devral?",
-        "confirmDescription": "{name} bu siparişi düzenliyor. Devralırsanız kaydedilmemiş değişiklikleri gönderilemez.",
+        "confirmDescription": "{name} bu işi düzenliyor. Devralırsanız kaydedilmemiş değişiklikleri gönderilemez.",
         "confirmLabel": "Devral",
         "cancelLabel": "Vazgeç",
         "lastChange": "son değişiklik {time}"
       },
       "tabs": {
-        "label": "Sipariş bölümleri",
+        "label": "İş bölümleri",
         "measure": "Ölçü",
         "summary": "Özet"
       },
       "summary": {
-        "noProducts": "Bu siparişte henüz perde yok.",
-        "notIncluded": "Siparişe dahil değil",
+        "noProducts": "Bu işte henüz perde yok.",
+        "notIncluded": "İşe dahil değil",
         "notIncludedTag": "Dahil değil",
         "moneyTitle": "Tutar özeti",
         "columns": {
@@ -800,7 +800,7 @@
       "measure": {
         "rooms": "Odalar",
         "windowCount": "{count} pencere",
-        "noRooms": "Bu siparişte oda yok.",
+        "noRooms": "Bu işte oda yok.",
         "noWindows": "Bu odada pencere yok.",
         "window": "Pencere {n}",
         "totalWidth": "Toplam genişlik",
@@ -808,37 +808,37 @@
         "rightHeight": "Sağ yükseklik",
         "sketchLabel": "Pencere çizimi",
         "edit": "Ölçüyü Düzenle",
-        "editLocked": "Düzenlemek için önce siparişi açın.",
-        "editCancelled": "İptal edilen sipariş düzenlenemez; önce iptali geri alın.",
-        "editHeld": "Sipariş şu anda başka biri tarafından düzenleniyor."
+        "editLocked": "Düzenlemek için önce işi açın.",
+        "editCancelled": "İptal edilen iş düzenlenemez; önce iptali geri alın.",
+        "editHeld": "İş şu anda başka biri tarafından düzenleniyor."
       },
       "edit": {
         "button": "Düzenle",
         "save": "Kaydet",
         "saving": "Kaydediliyor…",
         "cancel": "Vazgeç",
-        "noteCancelled": "İptal edilen sipariş düzenlenemez; önce iptali geri alın.",
-        "noteLocked": "Tamamlanmış siparişin notu değiştirilemez; önce düzenlemeye açın."
+        "noteCancelled": "İptal edilen iş düzenlenemez; önce iptali geri alın.",
+        "noteLocked": "Tamamlanmış işin notu değiştirilemez; önce düzenlemeye açın."
       },
       "cancel": {
-        "button": "Siparişi İptal Et",
-        "title": "Sipariş {number} iptal edilsin mi?",
-        "body": "İptal edilen sipariş düzenlenemez, fiyat ve raporlara girmez. İstediğiniz zaman geri alabilirsiniz.",
+        "button": "İşi İptal Et",
+        "title": "İş {number} iptal edilsin mi?",
+        "body": "İptal edilen iş düzenlenemez, fiyat ve raporlara girmez. İstediğiniz zaman geri alabilirsiniz.",
         "confirm": "İptal Et",
         "dismiss": "Vazgeç",
         "working": "İptal ediliyor…",
         "undoButton": "İptali Geri Al",
-        "undoTitle": "Sipariş {number} iptali geri alınsın mı?",
-        "undoBody": "Sipariş yeniden \"{target}\" durumuna döner ve düzenlenebilir.",
-        "undoBodyLocked": "Sipariş yeniden \"Tamamlandı\" durumuna döner. Düzenlemek için önce düzenlemeye açmanız gerekir.",
+        "undoTitle": "İş {number} iptali geri alınsın mı?",
+        "undoBody": "İş yeniden \"{target}\" durumuna döner ve düzenlenebilir.",
+        "undoBodyLocked": "İş yeniden \"Tamamlandı\" durumuna döner. Düzenlemek için önce düzenlemeye açmanız gerekir.",
         "undoConfirm": "İptali Geri Al",
         "undoWorking": "Geri alınıyor…"
       },
       "unlock": {
         "button": "Düzenlemek için aç",
-        "title": "Sipariş düzenlemeye açılsın mı?",
+        "title": "İş düzenlemeye açılsın mı?",
         "body": "Kilit kalkar; ölçüler ve fiyatlar yeniden değiştirilebilir.",
-        "signedBody": "Bu siparişin imzalı sözleşmesi var. İmzalar kalırsa sözleşme imzalandığı haliyle durur, yaptığınız değişiklikler sözleşmeye yansımaz. Yeni içeriği imzalatmak için imzaları silin.",
+        "signedBody": "Bu işin imzalı sözleşmesi var. İmzalar kalırsa sözleşme imzalandığı haliyle durur, yaptığınız değişiklikler sözleşmeye yansımaz. Yeni içeriği imzalatmak için imzaları silin.",
         "cancel": "Vazgeç",
         "confirm": "Düzenlemeye Aç",
         "opening": "Açılıyor…",
@@ -847,14 +847,14 @@
       },
       "money": {
         "edit": "Düzenle",
-        "lockedHint": "Tamamlanmış siparişte değiştirilemez; önce düzenlemeye açın.",
-        "heldHint": "Sipariş başka yerde düzenleniyor.",
+        "lockedHint": "Tamamlanmış işte değiştirilemez; önce düzenlemeye açın.",
+        "heldHint": "İş başka yerde düzenleniyor.",
         "invalidAmount": "Geçerli bir tutar girin (örn. 1.250,50).",
         "discount": {
           "title": "İskonto",
           "description": "İskonto böleni yazın (örn. 1,2). Boş bırakıp kaydederseniz iskonto kalkar.",
           "field": "İskonto (bölen)",
-          "old": "Bu siparişte eski bir iskonto var; bölen yazarsanız yerine geçer.",
+          "old": "Bu işte eski bir iskonto var; bölen yazarsanız yerine geçer.",
           "invalidDivisor": "1'den büyük bir sayı girin.",
           "preview": "= {discount} · {label} {amount}"
         },
@@ -888,7 +888,7 @@
           "invalid": "Ad boş olamaz; miktar ve fiyat sayı olmalı.",
           "remove": "Sil",
           "removeTitle": "Kalem silinsin mi?",
-          "removeBody": "{name} siparişten kalkar."
+          "removeBody": "{name} işten kalkar."
         },
         "supply": {
           "change": "Ürün durumunu değiştir",
@@ -904,11 +904,11 @@
       }
     },
     "document": {
-      "backToOrder": "← Siparişe dön",
+      "backToOrder": "← İşe dön",
       "print": "Yazdır",
       "unavailable": "Bu belge şu an hazırlanamıyor.",
       "label": "Belgeler",
-      "notLocked": "Belgeler sipariş tamamlanınca hazırlanır.",
+      "notLocked": "Belgeler iş tamamlanınca hazırlanır.",
       "shopNameMissing": "Belge başlığı için tabletteki Ayarlar'dan firma adını girin.",
       "send": {
         "button": "Gönder",
@@ -932,15 +932,15 @@
     },
     "errors": {
       "forbidden": "Bu işlem şu an yapılamıyor. Abonelik durumunuzu kontrol edin.",
-      "not_found": "Sipariş bulunamadı.",
+      "not_found": "İş bulunamadı.",
       "update_required": "Panelin yeni sürümü yayında. Sayfayı yenileyin.",
       "network": "İnternet bağlantısı yok. Bağlantınızı kontrol edip tekrar deneyin.",
       "unknown": "Kayıtlar yüklenemedi. Tekrar deneyin."
     },
     "writeErrors": {
-      "edit_held": "Bu siparişi {name} düzenliyor. Kendi düzenlemesini bitirince tekrar deneyin.",
-      "edit_held_unknown": "Bu siparişi başka biri düzenliyor. Düzenlemesini bitirince tekrar deneyin.",
-      "order_cancelled": "İptal edilen sipariş düzenlenemez; önce iptali geri alın.",
+      "edit_held": "Bu işi {name} düzenliyor. Kendi düzenlemesini bitirince tekrar deneyin.",
+      "edit_held_unknown": "Bu işi başka biri düzenliyor. Düzenlemesini bitirince tekrar deneyin.",
+      "order_cancelled": "İptal edilen iş düzenlenemez; önce iptali geri alın.",
       "permission": "Bu değişiklik için yetkiniz yok.",
       "forbidden": "Kaydedilemedi. Abonelik durumunuzu kontrol edin.",
       "update_required": "Panelin yeni sürümü yayında. Sayfayı yenileyin.",
@@ -960,20 +960,20 @@
       "cancel": "Vazgeç",
       "newButton": "Yeni Müşteri",
       "editButton": "Düzenle",
-      "newOrder": "Yeni Sipariş",
+      "newOrder": "Yeni İş",
       "creatingOrder": "Oluşturuluyor…"
     },
     "measureEdit": {
       "title": "Ölçüyü Düzenle",
       "starting": "Düzenleme hazırlanıyor…",
-      "back": "Siparişe Dön",
+      "back": "İşe Dön",
       "finish": "Düzenlemeyi Bitir",
       "resume": "Düzenlemeye Devam Et",
       "measures": "Ölçüler",
       "width": "genişliği",
       "segmentKind": "{n}. parça türü",
       "invalidNumber": "Geçerli bir sayı girin.",
-      "lockedOrder": "Bu sipariş tamamlanmış. Düzenlemek için önce sipariş sayfasından \"Düzenlemek için aç\" deyin.",
+      "lockedOrder": "Bu iş tamamlanmış. Düzenlemek için önce iş sayfasından \"Düzenlemek için aç\" deyin.",
       "status": {
         "saving": "Kaydediliyor…",
         "saved": "Kaydedildi",
@@ -1074,7 +1074,7 @@
         "suggested": "Önerilen",
         "resetQuantity": "Önerilene dön",
         "unitPrice": "Birim fiyat",
-        "included": "Siparişe dahil",
+        "included": "İşe dahil",
         "applyToPeers": "Hepsine Uygula",
         "applied": "{count} {name} güncellendi",
         "catalogChanged": "Katalogda değişti: {text}",

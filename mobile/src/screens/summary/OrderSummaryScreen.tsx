@@ -95,7 +95,7 @@ export function OrderSummaryScreen({ order }: { order: Order }) {
   }
 
   function confirmRemove(item: OrderItem) {
-    Alert.alert('Kalem silinsin mi?', `${item.name} siparişten kalkar.`, [
+    Alert.alert('Kalem silinsin mi?', `${item.name} işten kalkar.`, [
       { text: 'Vazgeç', style: 'cancel' },
       { text: 'Sil', style: 'destructive', onPress: () => removeOrderItem(order.id, item.id) },
     ]);
@@ -107,7 +107,7 @@ export function OrderSummaryScreen({ order }: { order: Order }) {
       {groups.length === 0 && notIncluded.length === 0 ? (
         <View className="items-center justify-center rounded-[14px] border border-line-softer bg-white p-6">
           <AppText variant="subtitle" className="text-center text-[15px]">
-            Bu siparişte henüz perde yok.
+            Bu işte henüz perde yok.
           </AppText>
         </View>
       ) : (

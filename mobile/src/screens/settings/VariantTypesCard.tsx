@@ -173,7 +173,7 @@ function FreeListRows({ productType }: { productType: ProductType }) {
   const [menu, setMenu] = useState<{ variant: ProductVariant; anchor: Rect } | null>(null);
 
   function confirmRemove(variant: ProductVariant) {
-    Alert.alert('Tür kaldırılsın mı?', `${variant.name} listeden kalkar. Önceki siparişlerde adı görünmeye devam eder.`, [
+    Alert.alert('Tür kaldırılsın mı?', `${variant.name} listeden kalkar. Önceki işlerde adı görünmeye devam eder.`, [
       { text: 'Vazgeç', style: 'cancel' },
       { text: 'Kaldır', style: 'destructive', onPress: () => archiveProductVariant(variant.id) },
     ]);

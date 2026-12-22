@@ -25,7 +25,7 @@ export function orderDeleteMessage(contract: OrderContract | null | undefined): 
 /** Müşteri silme onay metni (Teslim S1): sipariş sayısı N, imzalı sözleşme sayısı M. */
 export function customerDeleteMessage(orderCount: number, signedCount: number): string {
   if (orderCount === 0) return 'Müşteri kalıcı olarak silinecek. Bu işlem geri alınamaz.';
-  const base = `Müşteri ve ${orderCount} siparişi kalıcı olarak silinecek.`;
+  const base = `Müşteri ve ${orderCount} işi kalıcı olarak silinecek.`;
   return signedCount > 0
     ? `${base} ${signedCount} imzalı sözleşme de silinecek. Bu işlem geri alınamaz.`
     : `${base} Bu işlem geri alınamaz.`;

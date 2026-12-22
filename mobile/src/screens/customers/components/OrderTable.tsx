@@ -81,7 +81,7 @@ export function OrderTable({ orders, onPressOrder, onArchiveOrder, onDeleteOrder
     <View className="overflow-hidden rounded-[14px] border border-line-softer bg-white" onLayout={handleLayout}>
       <View className="flex-row border-b border-line-softer bg-surface-raised px-[18px] py-3">
         <AppText variant="label" className="font-sans-bold" style={{ width: ORDER_NUMBER_COLUMN_WIDTH }}>
-          Sipariş
+          İş
         </AppText>
         <AppText variant="label" className="font-sans-bold" style={{ width: ORDER_DATE_COLUMN_WIDTH }}>
           Tarih
@@ -104,7 +104,7 @@ export function OrderTable({ orders, onPressOrder, onArchiveOrder, onDeleteOrder
         <Pressable
           key={order.id}
           onPress={() => onPressOrder(order.id)}
-          accessibilityLabel={`Sipariş ${formatOrderNumber(order.number)}`}
+          accessibilityLabel={`İş ${formatOrderNumber(order.number)}`}
           className={`flex-row items-center border-b border-surface-alt px-[18px] ${ROW_PRESSED_CLASS}`}
           style={{ minHeight: 72, paddingVertical: 16 }}
         >
@@ -143,7 +143,7 @@ export function OrderTable({ orders, onPressOrder, onArchiveOrder, onDeleteOrder
           </View>
           <RowChevron />
           <OrderMoreButton
-            orderLabel={`Sipariş ${formatOrderNumber(order.number)}`}
+            orderLabel={`İş ${formatOrderNumber(order.number)}`}
             onOpen={(anchor) => setMenu({ orderId: order.id, anchor })}
           />
         </Pressable>

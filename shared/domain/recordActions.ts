@@ -70,11 +70,11 @@ export function unarchiveOrderPlan(order: Order, customer: Customer | undefined)
 
 /** Müşteri arşiv onay gövdesi (tablet metniyle aynı). `activeOrderCount` arşivlenecek aktif sipariş sayısı. */
 export function archiveCustomerMessage(name: string, activeOrderCount: number): string {
-  const subject = activeOrderCount > 0 ? `${name} ve ${activeOrderCount} siparişi` : name;
+  const subject = activeOrderCount > 0 ? `${name} ve ${activeOrderCount} işi` : name;
   return `${subject} arşivlenir. Listeden kalkar, kaydı durur.`;
 }
 
 /** Sipariş arşiv onay gövdesi (tablet metniyle aynı). */
 export function archiveOrderMessage(orderNumber: number): string {
-  return `Sipariş ${formatOrderNumber(orderNumber)} arşivlenir. Listeden kalkar, kaydı durur.`;
+  return `İş ${formatOrderNumber(orderNumber)} arşivlenir. Listeden kalkar, kaydı durur.`;
 }

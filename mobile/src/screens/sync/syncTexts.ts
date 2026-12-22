@@ -76,7 +76,7 @@ export function syncRailLine(state: SyncLineState, now: Date): SyncLine {
   if (state.status === 'offline' && pending) {
     return { text: state.pendingOrderCount > 0 ? `İnternet yok · ${state.pendingOrderCount} bekliyor` : 'İnternet yok', tone: 'warn' };
   }
-  if (pending) return { text: state.pendingOrderCount > 0 ? `${state.pendingOrderCount} sipariş bekliyor` : 'Değişiklik bekliyor', tone: 'neutral' };
+  if (pending) return { text: state.pendingOrderCount > 0 ? `${state.pendingOrderCount} iş bekliyor` : 'Değişiklik bekliyor', tone: 'neutral' };
   if (state.status === 'error') return { text: 'Tekrar denenecek', tone: 'warn' };
   if (state.lastSuccessAt !== null) return { text: `Gönderildi · ${formatSyncTime(state.lastSuccessAt, now)}`, tone: 'neutral' };
   return { text: null, tone: 'neutral' };
@@ -90,12 +90,12 @@ export function syncPanelLine(state: SyncLineState, now: Date): SyncLine {
   if (state.awaitingInitialUpload) return { text: 'Veriler henüz gönderilmedi', tone: 'warn' };
   if (state.status === 'syncing') return { text: 'Gönderiliyor…', tone: 'neutral' };
   if (state.status === 'offline' && pending) {
-    const what = state.pendingOrderCount > 0 ? `${state.pendingOrderCount} sipariş bekliyor` : 'değişiklik bekliyor';
+    const what = state.pendingOrderCount > 0 ? `${state.pendingOrderCount} iş bekliyor` : 'değişiklik bekliyor';
     return { text: `İnternet yok · ${what}`, tone: 'warn' };
   }
   if (pending) {
     return {
-      text: state.pendingOrderCount > 0 ? `${state.pendingOrderCount} siparişte değişiklik bekliyor` : 'Değişiklik bekliyor',
+      text: state.pendingOrderCount > 0 ? `${state.pendingOrderCount} işte değişiklik bekliyor` : 'Değişiklik bekliyor',
       tone: 'neutral',
     };
   }
@@ -156,7 +156,7 @@ export function staleBarText(days: number): string {
 export const INITIAL_UPLOAD_OFFLINE_TEXT = 'İnternet bağlantısı yok. Bağlanınca tekrar deneyin.';
 
 export function initialUploadConfirmText(customerCount: number, orderCount: number): string {
-  return `Bu tabletteki ${customerCount} müşteri ve ${orderCount} sipariş firmanızın bulut hesabına gönderilecek. Silinmiş kayıtlar gönderilmez. İnternet bağlantısı gerekir.`;
+  return `Bu tabletteki ${customerCount} müşteri ve ${orderCount} iş firmanızın bulut hesabına gönderilecek. Silinmiş kayıtlar gönderilmez. İnternet bağlantısı gerekir.`;
 }
 
 // ---------------------------------------------------------------------------
@@ -188,7 +188,7 @@ export function locativeSuffix(n: number): 'deki' | 'daki' {
 }
 
 export function rejectionText(rejection: { reason: RejectReason; detail: string }, lookup: RejectionLookup): RejectionView {
-  const order = lookup.orderNumber === null ? 'Bir kayıt' : `Sipariş #${lookup.orderNumber}`;
+  const order = lookup.orderNumber === null ? 'Bir kayıt' : `İş #${lookup.orderNumber}`;
   switch (rejection.reason) {
     case 'not_assignee':
       return { text: `${order} başka birine devredildiği için gönderilemedi.`, detail: null };
@@ -203,7 +203,7 @@ export function rejectionText(rejection: { reason: RejectReason; detail: string 
       const detail = rejection.detail === '' ? null : rejection.detail;
       if (lookup.recordName !== null) return { text: `${lookup.recordName} kabul edilmedi.`, detail };
       if (lookup.orderNumber !== null) {
-        return { text: `Sipariş #${lookup.orderNumber}'${locativeSuffix(lookup.orderNumber)} bir kayıt sunucuda kabul edilmedi.`, detail };
+        return { text: `İş #${lookup.orderNumber}'${locativeSuffix(lookup.orderNumber)} bir kayıt sunucuda kabul edilmedi.`, detail };
       }
       return { text: 'Bir kayıt sunucuda kabul edilmedi.', detail };
     }

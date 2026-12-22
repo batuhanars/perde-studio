@@ -329,7 +329,7 @@ describe('tetikleyiciler (test 8)', () => {
     // zamanlayıcı ilerletilmedi, tur başlamadı
     expect(mockPush).not.toHaveBeenCalled();
     expect(mockPull).not.toHaveBeenCalled();
-    expect(lineOf()).toBe('1 sipariş bekliyor');
+    expect(lineOf()).toBe('1 iş bekliyor');
     jest.clearAllTimers();
     jest.useRealTimers();
     stop();

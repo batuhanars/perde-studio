@@ -40,7 +40,7 @@ export function SummaryTopBar({ order, subtitle, onBack, onDeliveryDateChange, o
 
       <View className="flex-1 justify-center gap-px pr-3">
         <AppText variant="body" className="font-sans-bold text-[22px] text-text" numberOfLines={1}>
-          {`Sipariş Özeti · ${formatOrderNumber(order.number)}`}
+          {`İş Özeti · ${formatOrderNumber(order.number)}`}
         </AppText>
         <AppText variant="body" className="font-sans-medium text-[13px] text-text-muted" numberOfLines={1}>
           {subtitle}
@@ -49,12 +49,12 @@ export function SummaryTopBar({ order, subtitle, onBack, onDeliveryDateChange, o
 
       <View className="shrink flex-row items-end gap-3">
         <DeliveryDateBox
-          label="Sipariş Tarihi"
+          label="İş Tarihi"
           value={orderDay(order.orderDate)}
           onChange={(stored) => stored !== null && onOrderDateChange(stored)}
           clearable={false}
           disabled={isOrderLockedOrCancelled(order) || readOnly}
-          accessibilityLabel="Sipariş tarihi"
+          accessibilityLabel="İş tarihi"
         />
         <DeliveryDateBox
           label="Teslim Tarihi"

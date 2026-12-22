@@ -327,7 +327,7 @@ export function orderBadge(order: Pick<Order, 'status' | 'lockedAt' | 'rooms'> &
  */
 export function measurementSubtitle(order: Order | null, roomName: string | null): string {
   if (order === null) return 'Ölçü alınıyor';
-  const base = `Sipariş ${formatOrderNumber(order.number)} · ${orderBadge(order).label}`;
+  const base = `İş ${formatOrderNumber(order.number)} · ${orderBadge(order).label}`;
   return roomName === null ? base : `${base} · ${roomName}`;
 }
 
@@ -382,7 +382,7 @@ export function isOrderLockedOrCancelled(order: Partial<Pick<Order, 'lockedAt' |
 
 /** İptal sipariş şeridi metni: "Sipariş iptal edildi · GG.AA.YYYY". İptal değilse `null`. */
 export function cancelledLabel(order: Partial<Pick<Order, 'cancelledAt'>>): string | null {
-  return order.cancelledAt === undefined || order.cancelledAt === null ? null : `Sipariş iptal edildi · ${formatOrderDate(order.cancelledAt)}`;
+  return order.cancelledAt === undefined || order.cancelledAt === null ? null : `İş iptal edildi · ${formatOrderDate(order.cancelledAt)}`;
 }
 
 /**
@@ -404,7 +404,7 @@ export function uncancelledOrder(order: Order): Order {
 
 /** Kilitli sipariş şeridi metni (contract §4): "Sipariş tamamlandı · GG.AA.YYYY". Açıksa `null`. */
 export function lockedLabel(order: Pick<Order, 'lockedAt'>): string | null {
-  return order.lockedAt === null ? null : `Sipariş tamamlandı · ${formatOrderDate(order.lockedAt)}`;
+  return order.lockedAt === null ? null : `İş tamamlandı · ${formatOrderDate(order.lockedAt)}`;
 }
 
 /**

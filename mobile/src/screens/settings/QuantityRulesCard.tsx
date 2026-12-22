@@ -101,7 +101,7 @@ export function QuantityRulesCard() {
 
       <AppText variant="subtitle" className="text-[13.5px]">
         Boş bırakılan kural uygulanmaz. Yuvarlama önerilen miktarı adımın katına yukarı yuvarlar (adım 0,10 ise 1,21 → 1,30), sonra
-        minimum uygulanır. Diğer mekanik: stor, dikey stor, zebra, jaluzi, tül stor. Usta siparişte miktarı elle düzeltebilir.
+        minimum uygulanır. Diğer mekanik: stor, dikey stor, zebra, jaluzi, tül stor. Usta işte miktarı elle düzeltebilir.
       </AppText>
 
       {keypad !== null && (

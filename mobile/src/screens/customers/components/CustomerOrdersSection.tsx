@@ -46,12 +46,12 @@ export function CustomerOrdersSection({ orders, onPressOrder, onAddOrder, onArch
     <View className="gap-3 px-6 pb-8 pt-6">
       <View className="flex-row items-center justify-between">
         <AppText variant="label" className="font-sans-bold">
-          {`Siparişler · ${orders.length}`}
+          {`İşler · ${orders.length}`}
         </AppText>
 
         {lastOrderDate !== null && (
           <AppText variant="body" className="font-sans-semibold text-sm text-text-label">
-            {`Son sipariş ${formatOrderDate(lastOrderDate)}`}
+            {`Son iş ${formatOrderDate(lastOrderDate)}`}
           </AppText>
         )}
       </View>
@@ -59,19 +59,19 @@ export function CustomerOrdersSection({ orders, onPressOrder, onAddOrder, onArch
       {orders.length === 0 ? (
         <View className="items-center justify-center gap-4 rounded-[14px] border border-line-softer bg-white py-10">
           <AppText variant="body" className="font-sans-medium text-[15px] text-text-muted">
-            Bu müşterinin siparişi yok.
+            Bu müşterinin işi yok.
           </AppText>
 
           {!readOnly && (
           <Pressable
             onPress={onAddOrder}
-            accessibilityLabel="Yeni Sipariş"
+            accessibilityLabel="Yeni İş"
             className="flex-row items-center justify-center gap-2 rounded-xl border-2 border-dashed border-add-border bg-add-bg px-6"
             style={{ height: EMPTY_ADD_ORDER_BUTTON_HEIGHT }}
           >
             <MaterialIcons name="add" size={20} className="text-primary-dark" />
             <AppText variant="body" className="font-sans-bold text-[17px] text-primary-dark">
-              Yeni Sipariş
+              Yeni İş
             </AppText>
           </Pressable>
           )}

@@ -75,7 +75,7 @@ describe('syncRailLine (K5 §4.2: kısa metinler ve öncelik)', () => {
     expect(syncRailLine({ ...base, status: 'offline', pendingCustomerCount: 1 }, NOW)).toEqual({ text: 'İnternet yok', tone: 'warn' });
   });
   it('bekleyen: sipariş sayısıyla; müşteri ya da ayar ise sayısız', () => {
-    expect(syncRailLine({ ...base, pendingOrderCount: 3 }, NOW)).toEqual({ text: '3 sipariş bekliyor', tone: 'neutral' });
+    expect(syncRailLine({ ...base, pendingOrderCount: 3 }, NOW)).toEqual({ text: '3 iş bekliyor', tone: 'neutral' });
     expect(syncRailLine({ ...base, pendingCustomerCount: 2 }, NOW).text).toBe('Değişiklik bekliyor');
     expect(syncRailLine({ ...base, pendingSettings: true }, NOW).text).toBe('Değişiklik bekliyor');
   });
@@ -122,9 +122,9 @@ describe('syncPanelLine (uzun metinler, K4c §2 + K5)', () => {
   it('bugünkü uzun metinler korunur', () => {
     expect(syncPanelLine({ ...base, rejectionCount: 2 }, NOW).text).toBe('2 değişiklik gönderilemedi');
     expect(syncPanelLine({ ...base, awaitingInitialUpload: true }, NOW).text).toBe('Veriler henüz gönderilmedi');
-    expect(syncPanelLine({ ...base, status: 'offline', pendingOrderCount: 1 }, NOW).text).toBe('İnternet yok · 1 sipariş bekliyor');
+    expect(syncPanelLine({ ...base, status: 'offline', pendingOrderCount: 1 }, NOW).text).toBe('İnternet yok · 1 iş bekliyor');
     expect(syncPanelLine({ ...base, status: 'offline', pendingCustomerCount: 1 }, NOW).text).toBe('İnternet yok · değişiklik bekliyor');
-    expect(syncPanelLine({ ...base, pendingOrderCount: 3 }, NOW).text).toBe('3 siparişte değişiklik bekliyor');
+    expect(syncPanelLine({ ...base, pendingOrderCount: 3 }, NOW).text).toBe('3 işte değişiklik bekliyor');
     expect(syncPanelLine({ ...base, status: 'error' }, NOW).text).toBe('Gönderilemedi, tekrar denenecek');
     expect(syncPanelLine(base, NOW).text).toBe('Gönderildi · 14:41');
   });
@@ -163,7 +163,7 @@ describe('syncBar (§3 öncelik ve eşik)', () => {
 describe('initialUploadConfirmText', () => {
   it('sayılar metne girer', () => {
     expect(initialUploadConfirmText(17, 18)).toBe(
-      'Bu tabletteki 17 müşteri ve 18 sipariş firmanızın bulut hesabına gönderilecek. Silinmiş kayıtlar gönderilmez. İnternet bağlantısı gerekir.',
+      'Bu tabletteki 17 müşteri ve 18 iş firmanızın bulut hesabına gönderilecek. Silinmiş kayıtlar gönderilmez. İnternet bağlantısı gerekir.',
     );
   });
 });
@@ -171,7 +171,7 @@ describe('initialUploadConfirmText', () => {
 describe('rejectionText (§4.1)', () => {
   const none = { orderNumber: null, customerName: null, recordName: null };
   it('not_assignee', () => {
-    expect(rejectionText({ reason: 'not_assignee', detail: '' }, { ...none, orderNumber: 12 }).text).toBe('Sipariş #12 başka birine devredildiği için gönderilemedi.');
+    expect(rejectionText({ reason: 'not_assignee', detail: '' }, { ...none, orderNumber: 12 }).text).toBe('İş #12 başka birine devredildiği için gönderilemedi.');
   });
   it('not_visible', () => {
     expect(rejectionText({ reason: 'not_visible', detail: '' }, { ...none, customerName: 'Ayşe Yılmaz' }).text).toBe('Ayşe Yılmaz artık listenizde olmadığı için gönderilemedi.');
@@ -182,18 +182,18 @@ describe('rejectionText (§4.1)', () => {
 
   it('edit_held: tutanın adı metne girer (Web D1 §2d)', () => {
     expect(rejectionText({ reason: 'edit_held', detail: 'Ayşe Yılmaz düzenliyor' }, none)).toEqual({
-      text: 'Bu siparişi Ayşe Yılmaz düzenliyor; değişiklikleriniz gönderilmedi.',
+      text: 'Bu işi Ayşe Yılmaz düzenliyor; değişiklikleriniz gönderilmedi.',
       detail: null,
     });
-    expect(rejectionText({ reason: 'edit_held', detail: '' }, none).text).toBe('Bu siparişi başkası düzenliyor; değişiklikleriniz gönderilmedi.');
+    expect(rejectionText({ reason: 'edit_held', detail: '' }, none).text).toBe('Bu işi başkası düzenliyor; değişiklikleriniz gönderilmedi.');
   });
   it('invalid: sipariş, katalog, detay', () => {
     expect(rejectionText({ reason: 'invalid', detail: 'check x' }, { ...none, orderNumber: 6 })).toEqual({
-      text: "Sipariş #6'daki bir kayıt sunucuda kabul edilmedi.",
+      text: "İş #6'daki bir kayıt sunucuda kabul edilmedi.",
       detail: 'check x',
     });
     expect(rejectionText({ reason: 'invalid', detail: '' }, { ...none, orderNumber: 2 })).toEqual({
-      text: "Sipariş #2'deki bir kayıt sunucuda kabul edilmedi.",
+      text: "İş #2'deki bir kayıt sunucuda kabul edilmedi.",
       detail: null,
     });
     expect(rejectionText({ reason: 'invalid', detail: 'x' }, { ...none, recordName: 'Taç Venüs' }).text).toBe('Taç Venüs kabul edilmedi.');

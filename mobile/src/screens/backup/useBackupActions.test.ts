@@ -184,8 +184,8 @@ describe('runRestoreBackup (§5c)', () => {
     expect(alerts[0][0]).toBe('Yedekten geri yüklensin mi?');
     const lines = alerts[0][1]!.split('\n');
     expect(lines[0]).toMatch(/^Yedek tarihi: \d{2}\.\d{2}\.\d{4} \d{2}:\d{2}$/);
-    expect(lines[1]).toBe('Yedekte: 1 müşteri, 0 sipariş');
-    expect(lines[2]).toBe('Tablette şu an: 2 müşteri, 0 sipariş');
+    expect(lines[1]).toBe('Yedekte: 1 müşteri, 0 iş');
+    expect(lines[2]).toBe('Tablette şu an: 2 müşteri, 0 iş');
     expect(lines[4]).toBe('Tabletteki bütün kayıtlar bu yedektekilerle değiştirilir. Yedekten sonra girilen kayıtlar silinir.');
     expect(loadAll(live)).toStrictEqual(before);
     expect(reload).not.toHaveBeenCalled();

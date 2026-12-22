@@ -79,12 +79,12 @@ describe('lockOrder / unlockOrder', () => {
     expect(ms().orders.find((o) => o.id === other)!.lockedAt).toBeNull();
   });
 
-  it('lockedLabel: kilitliyse "Sipariş tamamlandı · GG.AA.YYYY", açıksa null', () => {
+  it('lockedLabel: kilitliyse "İş tamamlandı · GG.AA.YYYY", açıksa null', () => {
     expect(lockedLabel({ lockedAt: null })).toBeNull();
     const d = new Date(T0);
     const dd = String(d.getDate()).padStart(2, '0');
     const mm = String(d.getMonth() + 1).padStart(2, '0');
-    expect(lockedLabel({ lockedAt: T0 })).toBe(`Sipariş tamamlandı · ${dd}.${mm}.${d.getFullYear()}`);
+    expect(lockedLabel({ lockedAt: T0 })).toBe(`İş tamamlandı · ${dd}.${mm}.${d.getFullYear()}`);
   });
 });
 

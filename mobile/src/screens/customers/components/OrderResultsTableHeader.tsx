@@ -34,7 +34,7 @@ export const OrderResultsTableHeader = memo(function OrderResultsTableHeader({
           Müşteri
         </AppText>
         <AppText variant="label" className="font-sans-bold" style={{ width: RESULT_NUMBER_COLUMN_WIDTH }}>
-          Sipariş
+          İş
         </AppText>
         <AppText variant="label" className="font-sans-bold" style={{ width: RESULT_DATE_COLUMN_WIDTH }}>
           Tarih

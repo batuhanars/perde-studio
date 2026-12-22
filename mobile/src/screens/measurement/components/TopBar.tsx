@@ -50,7 +50,7 @@ interface TopBarProps {
  */
 export function TopBar({ onBack, onComplete }: TopBarProps) {
   const readOnly = useReadOnly();
-  const completeLabel = readOnly ? 'Sipariş Özeti' : 'Siparişi Tamamla';
+  const completeLabel = readOnly ? 'İş Özeti' : 'İşi Tamamla';
   // `.find()` eşleşen öğenin kendi referansını döner (ya da `null`) — yeni
   // dizi/obje üretmiyor, contract §7c-4'ün sonsuz render dersi burada da geçerli.
   const order = useMeasurementStore(

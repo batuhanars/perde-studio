@@ -100,11 +100,11 @@ describe('buildDeliveryReminders: zaman', () => {
 });
 
 describe('buildDeliveryReminders: metin', () => {
-  it('başlık: müşteri adı ve kalan gün; müşteri yoksa Sipariş #numara', () => {
+  it('başlık: müşteri adı ve kalan gün; müşteri yoksa İş #numara', () => {
     const [named] = buildDeliveryReminders([order('o1')], customers, 3, NOW);
     expect(named.title).toBe('Ayşe, teslime 3 gün kaldı');
     const [orphan] = buildDeliveryReminders([order('o2', { customerId: 'yok', number: 42 })], customers, 1, NOW);
-    expect(orphan.title).toBe('Sipariş #42, teslime 1 gün kaldı');
+    expect(orphan.title).toBe('İş #42, teslime 1 gün kaldı');
   });
 
   it('gövde: mağazada olmayan varsa sayılar, sıfır olan parça yazılmaz', () => {

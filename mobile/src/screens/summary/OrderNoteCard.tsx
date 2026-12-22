@@ -41,7 +41,7 @@ export function OrderNoteCard({ note, locked, onChange }: OrderNoteCardProps) {
     <View className="overflow-hidden rounded-[14px] border border-line-softer bg-white">
       <View className="flex-row items-center justify-between gap-3 border-b border-line-softer bg-surface-alt px-4 py-2.5">
         <AppText variant="label" className="flex-1 font-sans-bold text-[13px] tracking-[0.06em] text-text-secondary" numberOfLines={1}>
-          Sipariş notu
+          İş notu
         </AppText>
         {!locked && note !== null && (
           <Pressable
@@ -78,7 +78,7 @@ export function OrderNoteCard({ note, locked, onChange }: OrderNoteCardProps) {
         </View>
       )}
 
-      <FormModal visible={open} title="Sipariş Notu" onClose={() => setOpen(false)} onSave={save} canSave>
+      <FormModal visible={open} title="İş Notu" onClose={() => setOpen(false)} onSave={save} canSave>
         <View className="gap-1.5">
           <AppText variant="label">Not</AppText>
           <TextInput allowFontScaling={false}

@@ -56,7 +56,7 @@ export function AllowanceCard() {
       </View>
 
       <AppText variant="subtitle" className="text-[13.5px]">
-        Önerilen miktar = genişlik × pile katsayısı + pay. Usta siparişte düzeltebilir.
+        Önerilen miktar = genişlik × pile katsayısı + pay. Usta işte düzeltebilir.
       </AppText>
 
       {fieldRect !== null && (

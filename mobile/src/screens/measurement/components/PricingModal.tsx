@@ -561,13 +561,13 @@ function PricingModalBody({
           onPress={() => setLayerIncluded(win.id, layer.id, !layer.included)}
           disabled={readOnly}
           accessibilityRole="switch"
-          accessibilityLabel="Siparişe dahil"
+          accessibilityLabel="İşe dahil"
           accessibilityState={{ checked: layer.included, disabled: readOnly }}
           className={readOnly ? 'flex-row items-center justify-between border-b border-line bg-white px-6 opacity-60' : 'flex-row items-center justify-between border-b border-line bg-white px-6'}
           style={{ minHeight: TOUCH.rowMin }}
         >
           <AppText variant="body" className="font-sans-semibold text-base text-text-secondary">
-            Siparişe dahil
+            İşe dahil
           </AppText>
           <ToggleSwitch on={layer.included} />
         </Pressable>
@@ -588,7 +588,7 @@ function PricingModalBody({
 
         <View className="flex-row items-center justify-between gap-3 border-t border-line bg-white px-6 py-3.5">
           <AppText variant="body" className="flex-1 font-sans-bold text-lg text-text" numberOfLines={2}>
-            {`Toplam ${formatMoney(layerTotal(layer))}${layer.included ? '' : ' · siparişe dahil değil'}`}
+            {`Toplam ${formatMoney(layerTotal(layer))}${layer.included ? '' : ' · işe dahil değil'}`}
           </AppText>
           {showApplyAll && (
             <Pressable

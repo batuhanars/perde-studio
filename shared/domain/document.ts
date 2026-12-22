@@ -280,9 +280,9 @@ export function documentTitle(kind: DocumentKind): string {
 
 const NONE = '—';
 
-/** "Sipariş #142 · 14.12.2026" (föylerin başlık altı satırı). */
-export function orderNumberLine(number: number, date: string): string {
-  return `Sipariş #${number} · ${date}`;
+/** "Sipariş #142 · 14.12.2026" (föylerin başlık altı satırı); imalat föyünde etiket "İş" (Teslim Revize BI). */
+export function orderNumberLine(number: number, date: string, label = 'Sipariş'): string {
+  return `${label} #${number} · ${date}`;
 }
 
 function measure(value: number | null, optional: boolean): DocMeasure {
@@ -510,7 +510,7 @@ export function buildOrderDocument(input: OrderDocumentInput, kind: DocumentKind
     return {
       kind: 'production',
       ...common,
-      orderLine: orderNumberLine(order.number, common.header.date),
+      orderLine: orderNumberLine(order.number, common.header.date, 'İş'),
       rooms: pricedRooms.map((room) => ({
         name: room.name,
         rustikTally: room.rustikTally,

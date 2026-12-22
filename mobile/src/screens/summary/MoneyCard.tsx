@@ -125,8 +125,8 @@ function AddPaymentButton({ onPress }: { onPress: () => void }) {
  * Alınan Kapora dokununca `DepositFormBox` (tutar + tür). İkisi de
  * kilitliyken açık (kapora gibi).
  *
- * **Kilit (Sipariş Kilit L-c/L-d/L-e):** Kalan'ın altında "Siparişi Kilitle"
- * (birincil; eksik varsa onaylı) ya da kilitliyken "Siparişi Düzenlemeye Aç"
+ * **Kilit (Sipariş Kilit L-c/L-d/L-e):** Kalan'ın altında "İşi Kilitle"
+ * (birincil; eksik varsa onaylı) ya da kilitliyken "İşi Düzenlemeye Aç"
  * (ikincil; onaylı). Kilitliyken İskonto düzenlenemez (değer görünür), Alınan
  * Kapora açık kalır (sahibi kararı).
  */
@@ -249,41 +249,41 @@ export function MoneyCard({ order }: { order: Order }) {
       {accountReadOnly ? null : locked ? (
         <Pressable
           onPress={() => confirmUnlockOrder(order.id)}
-          accessibilityLabel="Siparişi Düzenlemeye Aç"
+          accessibilityLabel="İşi Düzenlemeye Aç"
           className="items-center justify-center rounded-xl border border-line-strong bg-white"
           style={{ minHeight: TOUCH.buttonMin }}
         >
           <AppText variant="body" className="font-sans-bold text-base text-text-secondary">
-            Siparişi Düzenlemeye Aç
+            İşi Düzenlemeye Aç
           </AppText>
         </Pressable>
       ) : (
         <Pressable
           onPress={() => confirmLockOrder(order)}
-          accessibilityLabel="Siparişi Kilitle"
+          accessibilityLabel="İşi Kilitle"
           className="mt-3 items-center justify-center rounded-xl bg-primary"
           style={{ minHeight: TOUCH.buttonMin }}
         >
           <AppText variant="body" className="font-sans-bold text-base text-white">
-            Siparişi Kilitle
+            İşi Kilitle
           </AppText>
         </Pressable>
       )}
       {!accountOnlyReadOnly && !editBlocked && (
         <Pressable
           onPress={() => (cancelled ? confirmUncancelOrder(order) : confirmCancelOrder(order))}
-          accessibilityLabel={cancelled ? 'İptali Geri Al' : 'Siparişi İptal Et'}
+          accessibilityLabel={cancelled ? 'İptali Geri Al' : 'İşi İptal Et'}
           className="mt-3 items-center justify-center rounded-xl border border-line-strong bg-white"
           style={{ minHeight: TOUCH.buttonMin }}
         >
           <AppText variant="body" className={cancelled ? 'font-sans-bold text-base text-text-secondary' : 'font-sans-bold text-base text-danger-fg'}>
-            {cancelled ? 'İptali Geri Al' : 'Siparişi İptal Et'}
+            {cancelled ? 'İptali Geri Al' : 'İşi İptal Et'}
           </AppText>
         </Pressable>
       )}
       {!locked && !accountReadOnly && (
         <AppText variant="subtitle" className="text-center text-[13px] text-text-label">
-          Belge için siparişi kilitleyin.
+          Belge için işi kilitleyin.
         </AppText>
       )}
 

@@ -271,7 +271,7 @@ function customerHtml(doc: OrderDocument): string {
   // İmalat föyünde müşteri bloğu yok (Teslim Revize BH): yerinde "Sipariş #N · tarih".
   if (doc.kind === 'production') {
     return (
-      `<div class="who"><div><div class="cap">Sipariş</div><div class="who-name">${escapeHtml(doc.orderLine)}</div></div>` +
+      `<div class="who"><div><div class="cap">İş</div><div class="who-name">${escapeHtml(doc.orderLine)}</div></div>` +
       `<div class="who-right"><div class="cap">Teslim</div><div class="delivery">${escapeHtml(doc.delivery)}</div>` +
       `<div class="who-sub">${escapeHtml(doc.counts)}</div></div></div>`
     );
