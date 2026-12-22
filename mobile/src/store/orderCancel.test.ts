@@ -53,6 +53,7 @@ describe('iptal siparişe yazma korumaları', () => {
     ms().addOrderPayment(orderId, 10, '2026-12-22');
     ms().addOrderItem(orderId, { name: 'k', quantity: 1, unit: 'adet', unitPrice: 1 });
     ms().markAllOrdered(orderId);
+    ms().setSupplyStatus(orderId, { kind: 'item', itemId: 'yok' }, 'ordered');
     ms().lockOrder(orderId, T0);
     expect(ms().orders).toBe(before);
   });

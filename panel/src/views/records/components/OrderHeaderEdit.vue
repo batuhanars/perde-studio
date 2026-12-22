@@ -18,8 +18,10 @@ const editing = ref(false)
 const deliveryDate = ref('')
 const note = ref('')
 
-const lockedByOther = computed(() => holder.value !== null && !isMine.value)
-const noteLocked = computed(() => props.order.lockedAt !== null || props.order.cancelledAt !== null)
+// İptal sipariş: düğme pasif, tutuş alınmaz (Teslim Revize BE2).
+const lockedByOther = computed(() => cancelled.value || (holder.value !== null && !isMine.value))
+const cancelled = computed(() => props.order.cancelledAt !== null)
+const noteLocked = computed(() => props.order.lockedAt !== null || cancelled.value)
 const busy = computed(
   () => claim.isPending.value || write.isPending.value || release.isPending.value,
 )
@@ -29,6 +31,7 @@ const errorText = computed(() => {
 })
 
 async function start(): Promise<void> {
+  if (cancelled.value) return
   write.reset()
   try {
     await claim.mutateAsync()
@@ -92,7 +95,11 @@ async function save(): Promise<void> {
             class="border-input dark:bg-input/30 focus-visible:border-primary focus-visible:ring-ring w-full rounded-md border bg-transparent px-3 py-2 text-base shadow-xs outline-none focus-visible:ring-3 disabled:opacity-60 md:text-sm"
           />
           <p v-if="noteLocked" class="text-muted-foreground text-xs">
-            {{ $t('records.order.edit.noteLocked') }}
+            {{
+              cancelled
+                ? $t('records.order.edit.noteCancelled')
+                : $t('records.order.edit.noteLocked')
+            }}
           </p>
         </div>
       </div>

@@ -21,6 +21,7 @@ export type ApiErrorKind =
   | 'invalid_input'
   | 'update_required'
   | 'edit_held'
+  | 'order_cancelled'
   | 'permission'
   | 'write_rejected'
   | 'unknown'

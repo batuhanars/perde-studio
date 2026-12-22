@@ -25,6 +25,7 @@ import { api } from '@/lib/api'
 import { classifyError, ApiError } from '@/lib/errors'
 import { getPanelClientId } from '@/lib/clientId'
 import { COMPANY_DATA_KEY } from '@/composables/useCompanyData'
+import { useCancelledGuard } from '@/composables/useCancelledGuard'
 
 /** Tutuşun yenileme/düşme kontrolü bu aralıkla bakılır (kural `shared/domain/editSession.ts`te). */
 const HOLD_CHECK_MS = 20_000
@@ -58,6 +59,7 @@ export interface SelectionBinding {
  */
 export function useMeasureEditor(orderId: MaybeRefOrGetter<string>) {
   const queryClient = useQueryClient()
+  const assertNotCancelled = useCancelledGuard()
   const companyData = useCompanyData()
 
   const phase = ref<EditorPhase>('starting')
@@ -89,6 +91,11 @@ export function useMeasureEditor(orderId: MaybeRefOrGetter<string>) {
   }
 
   function write(rows: LocalRowEntry[]): Promise<void> {
+    try {
+      assertNotCancelled(rows) // iptal sipariş yazma kapısı (Teslim Revize BE2)
+    } catch (error) {
+      return Promise.reject(error)
+    }
     const built = buildPushPayloadFromRows(rows)
     if (!built.ok) return Promise.reject(new ApiError('write_rejected', built.detail))
     return api.companyData.push(built.payload)

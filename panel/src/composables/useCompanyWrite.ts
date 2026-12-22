@@ -3,6 +3,7 @@ import { buildPushPayloadFromRows, type LocalRowEntry } from '@shared/sync/pushP
 import { api } from '@/lib/api'
 import { ApiError } from '@/lib/errors'
 import { COMPANY_DATA_KEY } from '@/composables/useCompanyData'
+import { useCancelledGuard } from '@/composables/useCancelledGuard'
 
 /**
  * Firma verisine yazma (Web D2): yerel satır girdilerini `sync_push` yüküne çevirip gönderir, başarıdan sonra
@@ -11,8 +12,10 @@ import { COMPANY_DATA_KEY } from '@/composables/useCompanyData'
  */
 export function useCompanyWrite() {
   const queryClient = useQueryClient()
+  const assertNotCancelled = useCancelledGuard() // iptal sipariş yazma kapısı (Teslim Revize BE2)
   return useMutation({
     mutationFn: async (rows: readonly LocalRowEntry[]): Promise<void> => {
+      assertNotCancelled(rows)
       const built = buildPushPayloadFromRows(rows)
       if (!built.ok) throw new ApiError('write_rejected', built.detail)
       await api.companyData.push(built.payload)

@@ -1,4 +1,4 @@
-import { useRef, useState } from 'react';
+import { createContext, useContext, useRef, useState } from 'react';
 import { Pressable, View } from 'react-native';
 
 import { ActionMenu } from '../../components/shared/ActionMenu';
@@ -7,6 +7,12 @@ import { AppText } from '../../components/ui/AppText';
 import { MaterialIcons } from '../../components/ui/Icon';
 import { useAccountReadOnly } from '../../store/authStore';
 import { SUPPLY_STATUSES, supplyStatusLabel, type SupplyStatus } from '@shared/domain/supplyStatus';
+
+/**
+ * İptal sipariş (Teslim Revize BE2): Sipariş Özeti `true` verir; durum çipleri ve "Tümünü Sipariş Verildi Yap"
+ * pasif/gizli, durum metni salt okunur görünür. Store yazmayı zaten reddeder, bu yalnız ekranı doğru gösterir.
+ */
+export const SupplyFrozenContext = createContext(false);
 
 /**
  * Durum tonları (Teslim Revize AK): yeni palet yok, var olan tema setleri. `in_shop` DOLU zeminli (`bg-primary` + beyaz metin ve ok, Teslim Revize AL1b: perdecinin aradığı durum bir bakışta ayrılsın), `not_ordered` kehribar (`eksik`), ara iki durum nötr. Metin her zaman yazılı, yalnız renge dayanılmaz.
@@ -26,7 +32,7 @@ export function SupplyStatusChip({ status, onSelect, label }: { status: SupplySt
   const ref = useRef<View>(null);
   const [anchor, setAnchor] = useState<Rect | null>(null);
   const tone = TONE[status];
-  const readOnly = useAccountReadOnly(); // salt okunur hesap: durum görünür, değişmez (W5b)
+  const readOnly = useAccountReadOnly() || useContext(SupplyFrozenContext); // salt okunur hesap / iptal sipariş: durum görünür, değişmez (W5b, BE2)
 
   return (
     <>

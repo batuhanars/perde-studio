@@ -805,6 +805,7 @@
         "save": "Kaydet",
         "saving": "Kaydediliyor…",
         "cancel": "Vazgeç",
+        "noteCancelled": "İptal edilen sipariş düzenlenemez; önce iptali geri alın.",
         "noteLocked": "Tamamlanmış siparişin notu değiştirilemez; önce düzenlemeye açın."
       },
       "cancel": {
@@ -907,6 +908,7 @@
     "writeErrors": {
       "edit_held": "Bu siparişi {name} düzenliyor. Kendi düzenlemesini bitirince tekrar deneyin.",
       "edit_held_unknown": "Bu siparişi başka biri düzenliyor. Düzenlemesini bitirince tekrar deneyin.",
+      "order_cancelled": "İptal edilen sipariş düzenlenemez; önce iptali geri alın.",
       "permission": "Bu değişiklik için yetkiniz yok.",
       "forbidden": "Kaydedilemedi. Abonelik durumunuzu kontrol edin.",
       "update_required": "Panelin yeni sürümü yayında. Sayfayı yenileyin.",

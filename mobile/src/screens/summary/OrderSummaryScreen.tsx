@@ -24,6 +24,7 @@ import { AccessoryGroup } from './AccessoryGroup';
 import { MoneyCard } from './MoneyCard';
 import { OrderNoteCard } from './OrderNoteCard';
 import { NotIncludedCard, RoomGroupCard } from './RoomGroupCard';
+import { SupplyFrozenContext } from './SupplyStatusChip';
 import { SupplyStrip } from './SupplyStrip';
 import { SummaryTopBar } from './SummaryTopBar';
 import { WarningStrip } from './WarningStrip';
@@ -140,6 +141,7 @@ export function OrderSummaryScreen({ order }: { order: Order }) {
   );
 
   return (
+    <SupplyFrozenContext.Provider value={cancelled}>
     <View className="flex-1 bg-page" style={{ paddingBottom: withBottomInset(SCREEN_BOTTOM_GAP, insets.bottom) }}>
       <SummaryTopBar
         order={order}
@@ -213,5 +215,6 @@ export function OrderSummaryScreen({ order }: { order: Order }) {
         onClose={() => setForm({ kind: 'closed' })}
       />
     </View>
+    </SupplyFrozenContext.Provider>
   );
 }

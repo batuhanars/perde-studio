@@ -32,6 +32,11 @@ export function useOrderEdit(order: () => Order) {
     write.reset()
     claim.reset()
     holding = false
+    if (isOrderCancelled(order())) {
+      claim.reset()
+      write.reset()
+      return false // iptal siparişte tutuş alınmaz, yazım yok (Teslim Revize BE2)
+    }
     if (order().lockedAt !== null) return true
     try {
       holding = (await claim.mutateAsync()) === true

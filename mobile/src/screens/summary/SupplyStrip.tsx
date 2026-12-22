@@ -1,9 +1,11 @@
+import { useContext } from 'react';
 import { Alert, Pressable, View } from 'react-native';
 
 import { AppText } from '../../components/ui/AppText';
 import { notInShopCount, notInShopSummary, type SupplyCounts } from '@shared/domain/supplyStatus';
 import { useAccountReadOnly } from '../../store/authStore';
 import { TOUCH } from '../../theme/layout';
+import { SupplyFrozenContext } from './SupplyStatusChip';
 
 /**
  * Liste başındaki durum şeridi (Teslim Revize AK): solda `N ürün henüz mağazada değil` ya da `Tüm ürünler mağazada`
@@ -12,7 +14,7 @@ import { TOUCH } from '../../theme/layout';
  */
 export function SupplyStrip({ counts, onMarkAllOrdered }: { counts: SupplyCounts; onMarkAllOrdered: () => void }) {
   const missing = notInShopCount(counts) > 0;
-  const readOnly = useAccountReadOnly();
+  const readOnly = useAccountReadOnly() || useContext(SupplyFrozenContext); // iptal sipariş: düğme gizli (BE2)
 
   function confirm() {
     Alert.alert('Tümünü Sipariş Verildi Yap', `${counts.not_ordered} ürün "Sipariş verildi" olacak.`, [
