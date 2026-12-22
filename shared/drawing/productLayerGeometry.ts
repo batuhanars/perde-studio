@@ -1,7 +1,7 @@
 import { formatMeasurement } from '../domain/measurement';
 import { drawnChainSide, effectiveFonHeight, effectiveFonWidth, effectiveTulHeight, effectiveWidth, isMechanicalLayer } from '../domain/product';
 import type { ProductOptions } from '../domain/productOptions';
-import { isPairFollowerPart, type PairPart } from '../domain/productTypes';
+import { isMechanicalType, isPairFollowerPart, type PairPart } from '../domain/productTypes';
 import type { CurtainSide, MechanicalLayer, Measurement, ProductLayer, WidthSegment, Window } from '../domain/types';
 import {
   assignSlices,
@@ -743,6 +743,33 @@ function mechanicalSlice(
  * Piksel çalışır — çağıran `WindowFrame` ölçülmüş tuval koordinatlarını
  * verir. Gövde ölçülmemişse (ilk kare) boş liste döner.
  */
+/** Dokunma önceliği (Teslim AY2), üstten alta: rustik, fon, mekanik, tül, güneşlik, duvar kağıdı. */
+function hitRank(type: ProductLayer['type']): number {
+  if (type === 'rustik') return 0;
+  if (type === 'fon') return 1;
+  if (isMechanicalType(type)) return 2;
+  if (type === 'tul') return 3;
+  if (type === 'guneslik') return 4;
+  return 5;
+}
+
+/**
+ * Noktadaki katman idlerini dokunma önceliğine göre sıralar (tablet `layersAtPoint` ile aynı sıra). Çizim sırası
+ * artık öncelikten farklı olduğundan DOM sırasından okuyan panel bunu kullanır. `layers` id + tür verir (placement ya da
+ * katman); aynı türde gelen id sırası korunur, listede olmayan id sona gider.
+ */
+export function sortLayerIdsByHitPriority(ids: readonly string[], layers: readonly Pick<LayerPlacement, 'id' | 'type'>[]): string[] {
+  const typeById = new Map(layers.map((layer) => [layer.id, layer.type] as const));
+  const rank = (id: string): number => {
+    const type = typeById.get(id);
+    return type === undefined ? 6 : hitRank(type);
+  };
+  return ids
+    .map((id, index) => ({ id, index }))
+    .sort((a, b) => rank(a.id) - rank(b.id) || a.index - b.index)
+    .map(({ id }) => id);
+}
+
 export function productLayerPlacements(
   layers: readonly ProductLayer[],
   segments: readonly WidthSegment[],

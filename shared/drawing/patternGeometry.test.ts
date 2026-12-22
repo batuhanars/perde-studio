@@ -227,14 +227,14 @@ describe('tül kanatları, çizim sırası (Teslim C4)', () => {
     expect(byId('g').labelTop).toBeGreaterThan(byId('t1').labelTop);
   });
 
-  it('çizim listesi: güneşlik, tül, kutular, fon, zincirler (bütün kutulardan sonra), rustik', () => {
+  it('çizim listesi (AY2): mekanik kutular, tül, güneşlik, fon, zincirler (bütün kutulardan sonra), rustik', () => {
     const stor = (id: string) => ({ ...createMechanical('stor', null), id, chainSide: 'right' as const });
     const jaluzi = (id: string) => ({ ...createMechanical('jaluzi', null), id, chainSide: 'left' as const });
     const rustik = { id: 'r', type: 'rustik', included: true, supplyStatus: 'not_ordered' as const, addons: [], width: null, attachedLayerIds: [], pricing: emptyPricing(), note: null } as PL;
     const fon = { id: 'f', type: 'fon', side: 'left', included: true, supplyStatus: 'not_ordered' as const, width: null, height: null, pricing: emptyPricing(), note: null } as PL;
     const placements = place([rustik, fon, stor('s'), jaluzi('j'), tul('t'), guneslik('g')]);
     const list = layerDrawList(placements, body).map((item) => item.kind + ':' + item.placement.id);
-    expect(list).toEqual(['shape:g', 'shape:t', 'shape:s', 'shape:j', 'shape:f', 'chain:s', 'chain:j', 'rustik:r']);
+    expect(list).toEqual(['shape:s', 'shape:j', 'shape:t', 'shape:g', 'shape:f', 'chain:s', 'chain:j', 'rustik:r']);
   });
 });
 

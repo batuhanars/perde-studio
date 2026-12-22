@@ -16,6 +16,7 @@ import {
   GRID_MAJOR_INTERVAL,
   GRID_MINOR_INTERVAL,
 } from '@shared/drawing/canvasGridGeometry'
+import { sortLayerIdsByHitPriority } from '@shared/drawing/productLayerGeometry'
 import { roomCanvasLayout } from '@shared/drawing/roomCanvasLayout'
 import { REFERENCE_WINDOW_BOX_DP } from '@shared/drawing/windowBox'
 import { parseMeasureInput } from '@shared/lib/measureInput'
@@ -203,13 +204,15 @@ function onWindowClick(event: MouseEvent, windowId: string): void {
 
 /** Noktadaki ürün katmanları, üstten alta, yinelemesiz (tablet `layersAtPoint`); yalnız bu pencerenin gövdesinden. */
 function layersAtPoint(x: number, y: number, windowId: string): string[] {
+  const layers = (props.room?.windows ?? []).find((w) => w.id === windowId)?.productLayers ?? []
   const ids: string[] = []
   for (const el of document.elementsFromPoint(x, y)) {
     if (el.closest('[data-window-id]')?.getAttribute('data-window-id') !== windowId) continue
     const id = el.closest('[data-layer-id]')?.getAttribute('data-layer-id')
     if (id && !ids.includes(id)) ids.push(id)
   }
-  return ids
+  // DOM sırası çizim sırasıdır; dokunma önceliği (rustik, fon, mekanik, tül, güneşlik) ayrı (Teslim AY2).
+  return sortLayerIdsByHitPriority(ids, layers)
 }
 
 // --- Pencere sürükleme (tablet `useWindowDrag`, G10f): yalnız SEÇİLİ pencere, yalnız düzenlenebilirken ---

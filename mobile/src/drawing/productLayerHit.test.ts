@@ -1,7 +1,7 @@
 import { createFon, createGuneslik, createMechanical, createRustik, createTul } from '@shared/domain/product';
 import type { ProductLayer, WidthSegment } from '@shared/domain/types';
 import { layersAtPoint, RUSTIK_HIT_PAD_DP } from './productLayerHit';
-import { type BodyRect, type LayerPlacement, productLayerPlacements, type SegmentRange } from '@shared/drawing/productLayerGeometry';
+import { type BodyRect, type LayerPlacement, productLayerPlacements, type SegmentRange, sortLayerIdsByHitPriority } from '@shared/drawing/productLayerGeometry';
 
 const BODY: BodyRect = { left: 0, top: 100, right: 400, bottom: 300 };
 // D · C · C · D
@@ -62,6 +62,30 @@ describe('layersAtPoint (Teslim J7)', () => {
     const ids = layersAtPoint(placements, center);
     expect(ids[0]).toBe(stor.id);
     expect(ids.slice(-2)).toEqual([tul.id, guneslik.id]);
+  });
+
+  it('çizim sırası değişse de dokunma önceliği aynı: stor + tül + fon üst üste sıra fon, stor, tül (AY2)', () => {
+    const tul = createTul();
+    const stor = createMechanical('stor', 'b');
+    const fon = createFon('left');
+    const placements = place([tul, stor, fon]);
+    const storPlacement = placements.find((p) => p.id === stor.id)!;
+    const inFon = { x: storPlacement.x + 2, y: storPlacement.y + storPlacement.height / 2 };
+    expect(layersAtPoint(placements, inFon)).toEqual([fon.id, stor.id, tul.id]);
+    expect(layersAtPoint(placements, { x: 399, y: 105 })).toEqual([tul.id]);
+  });
+
+  it('sortLayerIdsByHitPriority: DOM sırası (çizim sırası, ters ya da karışık) önceliğe göre dizilir', () => {
+    const tul = createTul();
+    const guneslik = createGuneslik();
+    const stor = createMechanical('stor', 'b');
+    const fon = createFon('left');
+    const rustik = createRustik([fon.id]);
+    const layers = [guneslik, tul, stor, fon, rustik];
+    const expected = [rustik.id, fon.id, stor.id, tul.id, guneslik.id];
+    expect(sortLayerIdsByHitPriority([stor.id, tul.id, guneslik.id, fon.id, rustik.id], layers)).toEqual(expected);
+    expect(sortLayerIdsByHitPriority([...expected].reverse(), layers)).toEqual(expected);
+    expect(sortLayerIdsByHitPriority([tul.id, rustik.id, stor.id, guneslik.id, fon.id], place(layers))).toEqual(expected);
   });
 
   it('fon toplama kapalıyken alanı doldurur: altta da genişliğinin tamamı isabet verir', () => {

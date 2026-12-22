@@ -1,3 +1,4 @@
+import { isMechanicalType } from '../domain/productTypes';
 import { OUTLINE_STROKE } from './windowWidth';
 import { type BodyRect, type FonOutline, fonOutline, type LayerPlacement, pairFullBox, type Point, type QuadPiece, tulGatherOutlines } from './productLayerGeometry';
 
@@ -52,15 +53,28 @@ export interface DrawItem {
   placement: LayerPlacement;
 }
 
+/** Şekil çizim sırası (Teslim AY2), arkadan öne: duvar kağıdı, mekanikler, tül, güneşlik, fon. */
+function shapeDrawRank(type: LayerPlacement['type']): number {
+  if (type === 'duvar_kagidi') return 0;
+  if (isMechanicalType(type)) return 1;
+  if (type === 'tul') return 2;
+  if (type === 'guneslik') return 3;
+  return 4;
+}
+
 /**
- * Çizim sırası (C4-e), Skia ve SVG çizerinin ortak listesi: güneşlik -> tül ->
- * mekanik kutular -> fon (şekiller, `productLayerPlacements` sırasıyla) ->
- * zincirler (bütün kutulardan sonra, alt alta satırlarda üsttekinin zinciri
- * alttaki kutunun altında kalmasın) -> rustik noktaları.
+ * Çizim sırası (C4-e, Teslim AY2), Skia, SVG ve PDF çizerinin ortak listesi, arkadan öne: şekiller (duvar kağıdı ->
+ * mekanikler -> tül -> güneşlik -> fon; aynı türde `productLayerPlacements` sırası) -> zincirler (bütün kutulardan
+ * sonra, alt alta satırlarda üsttekinin zinciri alttaki kutunun altında kalmasın) -> rustik noktaları.
+ * Yalnız görünüm: dokunma önceliği `productLayerPlacements` sırasından ve `sortLayerIdsByHitPriority`den gelir.
  */
 export function layerDrawList(placements: readonly LayerPlacement[], body: Pick<BodyRect, 'bottom'>): DrawItem[] {
+  const shapes = placements
+    .map((placement, index) => ({ placement, index }))
+    .filter(({ placement }) => placement.type !== 'rustik')
+    .sort((a, b) => shapeDrawRank(a.placement.type) - shapeDrawRank(b.placement.type) || a.index - b.index);
   return [
-    ...placements.filter((p) => p.type !== 'rustik').map((placement): DrawItem => ({ kind: 'shape', placement })),
+    ...shapes.map(({ placement }): DrawItem => ({ kind: 'shape', placement })),
     ...placements.filter((p) => chainShape(p, body) !== null).map((placement): DrawItem => ({ kind: 'chain', placement })),
     ...placements.filter((p) => p.type === 'rustik').map((placement): DrawItem => ({ kind: 'rustik', placement })),
   ];
