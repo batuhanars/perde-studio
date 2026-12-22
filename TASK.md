@@ -2734,7 +2734,7 @@ Contract: `contracts/TESLIM_REVIZE_AY_CONTRACT.md`
 - [x] AY2 dev: çizim sırası mekanik → tül → güneşlik → fon (`layerDrawList`), dokunma önceliği korunur (panel sıralama yardımcısı), testler, commit
 - [x] AY3 dev: stor Çıta Rengi (7 seçenek + Diğer metni), özet/belge metni, testler, commit
 - [ ] PM: emülatör release APK + canlı panel doğrulaması, push (AAB perdeci revizeleriyle)
-- [ ] AY2b dev: güneşlik en arkaya (duvar kağıdı → güneşlik → mekanik → tül → fon), testler, commit
+- [x] AY2b dev: güneşlik en arkaya (duvar kağıdı → güneşlik → mekanik → tül → fon), testler, commit
 
 # Teslim Revize AZ (Rustik belirgin) — 2026-12-22
 

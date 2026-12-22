@@ -53,18 +53,18 @@ export interface DrawItem {
   placement: LayerPlacement;
 }
 
-/** Şekil çizim sırası (Teslim AY2), arkadan öne: duvar kağıdı, mekanikler, tül, güneşlik, fon. */
+/** Şekil çizim sırası (Teslim AY2/AY2b), arkadan öne: duvar kağıdı, güneşlik (opak, en arkada), mekanikler, tül, fon. */
 function shapeDrawRank(type: LayerPlacement['type']): number {
   if (type === 'duvar_kagidi') return 0;
-  if (isMechanicalType(type)) return 1;
-  if (type === 'tul') return 2;
-  if (type === 'guneslik') return 3;
+  if (type === 'guneslik') return 1;
+  if (isMechanicalType(type)) return 2;
+  if (type === 'tul') return 3;
   return 4;
 }
 
 /**
  * Çizim sırası (C4-e, Teslim AY2), Skia, SVG ve PDF çizerinin ortak listesi, arkadan öne: şekiller (duvar kağıdı ->
- * mekanikler -> tül -> güneşlik -> fon; aynı türde `productLayerPlacements` sırası) -> zincirler (bütün kutulardan
+ * güneşlik -> mekanikler -> tül -> fon; aynı türde `productLayerPlacements` sırası) -> zincirler (bütün kutulardan
  * sonra, alt alta satırlarda üsttekinin zinciri alttaki kutunun altında kalmasın) -> rustik noktaları.
  * Yalnız görünüm: dokunma önceliği `productLayerPlacements` sırasından ve `sortLayerIdsByHitPriority`den gelir.
  */

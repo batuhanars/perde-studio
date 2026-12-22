@@ -196,10 +196,10 @@ describe('windowSketchSvg katmanları (Teslim C3)', () => {
     full('rustik', null),
   ];
 
-  it('her şeklin data-layer işareti var, çizim sırası mekanikler -> tül -> güneşlik -> fon -> rustik (AY2)', () => {
+  it('her şeklin data-layer işareti var, çizim sırası güneşlik -> mekanikler -> tül -> fon -> rustik (AY2b)', () => {
     const svg = windowSketchSvg(sketch({ layers: allLayers }));
     const order = [...svg.matchAll(/data-layer="([a-z]+)"/g)].map((m) => m[1]);
-    expect(order).toEqual(['stor', 'plise', 'jaluzi', 'tul', 'guneslik', 'fon', 'rustik']);
+    expect(order).toEqual(['guneslik', 'stor', 'plise', 'jaluzi', 'tul', 'fon', 'rustik']);
   });
 
   it('stor zincirli: zincir çizgisi ve noktası var; zincirsiz stor için yok', () => {
@@ -333,7 +333,7 @@ describe('windowSketchSvg katmanları (Teslim C3)', () => {
       })
     );
     const order = [...svg.matchAll(/data-layer="([a-z_]+)"/g)].map((m) => m[1]);
-    expect(order).toEqual(['duvar_kagidi', 'dikey_stor', 'zebra', 'tul_stor', 'tul', 'guneslik']);
+    expect(order).toEqual(['duvar_kagidi', 'guneslik', 'dikey_stor', 'zebra', 'tul_stor', 'tul']);
     const wallpaper = svg.split('data-layer="duvar_kagidi"')[1].split('</g>')[0];
     expect(wallpaper).toContain(DOC_COLORS.wallFill);
     expect(wallpaper).not.toContain('opacity');
@@ -364,11 +364,11 @@ describe('windowSketchSvg katmanları (Teslim C3)', () => {
     expect(viewBox(tulStorSvg)).toBe(viewBox(single));
   });
 
-  it('güneşlik düz opak dolgu, desensiz, tülden sonra (AY2); iki tül kanat', () => {
+  it('güneşlik düz opak dolgu, desensiz, tülden önce, en arkada (AY2b); iki tül kanat', () => {
     const svg = windowSketchSvg(
       sketch({ layers: [full('tul', null, { id: 't1' }), full('tul', null, { id: 't2' }), full('guneslik', null)] })
     );
-    expect(svg.indexOf('data-layer="guneslik"')).toBeGreaterThan(svg.indexOf('data-layer="tul"'));
+    expect(svg.indexOf('data-layer="guneslik"')).toBeLessThan(svg.indexOf('data-layer="tul"'));
     const guneslik = svg.split('data-layer="guneslik"')[1].split('</g>')[0];
     expect(guneslik).toContain(DOC_COLORS.guneslikFill);
     expect(guneslik).not.toContain('<path');
