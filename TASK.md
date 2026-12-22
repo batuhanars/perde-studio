@@ -2786,5 +2786,5 @@ Contract: `contracts/TESLIM_REVIZE_BE_CONTRACT.md`
 
 Contract: `contracts/TESLIM_REVIZE_BF_CONTRACT.md`
 
-- [ ] BF dev: katalogdan sekme kalkar, `/brands` sayfası, Birleştir oraya, sol menüde Katalog'un üstünde Markalar satırı, build + lint, commit
+- [x] BF dev: katalogdan sekme kalkar, `/brands` sayfası, Birleştir oraya, sol menüde Katalog'un üstünde Markalar satırı, build + lint, commit
 - [ ] PM: panel kontrol, push

@@ -80,6 +80,12 @@ const router = createRouter({
           meta: { requiresAuth: true, companyOnly: true, titleKey: 'nav.catalog' },
         },
         {
+          path: 'brands',
+          name: 'brands',
+          component: () => import('@/views/catalog/BrandsView.vue'),
+          meta: { requiresAuth: true, companyOnly: true, titleKey: 'nav.brands' },
+        },
+        {
           path: 'settings',
           name: 'settings',
           component: () => import('@/views/settings/SettingsView.vue'),
