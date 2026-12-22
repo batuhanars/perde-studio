@@ -146,10 +146,10 @@ describe('windowSketchSvg viewBox (Rozet Rail R2)', () => {
       });
     const labelTexts = (svg: string) => [...svg.matchAll(/data-label="plise"[^>]*>([^<]*)</g)].map((match) => match[1]);
 
-    // Geniş: tam ad + ölçü.
-    expect(labelTexts(windowSketchSvg(pair(180)))).toEqual(['PLİSE ÜST', '100 × 90', 'PLİSE ALT', '100 × 60']);
-    // Orta: tam ad sığmaz, kısa adla iki satır kuralı sürer (ad, altında ölçü).
-    expect(labelTexts(windowSketchSvg(pair(120)))).toEqual(['ÜST', '100 × 90', 'ALT', '100 × 60']);
+    // PDF'te etiket yalnız ad (AZ3, ölçü tabloda). Geniş: tam ad.
+    expect(labelTexts(windowSketchSvg(pair(180)))).toEqual(['PLİSE ÜST', 'PLİSE ALT']);
+    // Orta: tam ad sığmaz, kısa ad (V4 kuralı aynı).
+    expect(labelTexts(windowSketchSvg(pair(120)))).toEqual(['ÜST', 'ALT']);
     // Dar: yalnız kısa ad.
     const narrow = windowSketchSvg(pair(60));
     expect(labelTexts(narrow)).toEqual(['ÜST', 'ALT']);
@@ -237,10 +237,10 @@ describe('windowSketchSvg katmanları (Teslim C3)', () => {
     expect(svg.match(/stroke-dasharray/g)!.length).toBeGreaterThanOrEqual(2);
   });
 
-  it('PDF şekil etiketi tuvalle aynı karar (Revize T4): ad + ölçü; sığmazsa ad da yok', () => {
+  it('PDF şekil etiketi yalnız ad (Teslim AZ3, ölçüsüz); sığmazsa ad da yok', () => {
     const wide = windowSketchSvg(sketch({ layers: [full('tul', null, { name: 'Tül', measure: '100 × 250' })] }));
     expect(wide).toContain('TÜL');
-    expect(wide).toContain('100 × 250');
+    expect(wide).not.toContain('100 × 250');
     const narrow = windowSketchSvg(
       sketch({
         pieces: [
@@ -255,31 +255,8 @@ describe('windowSketchSvg katmanları (Teslim C3)', () => {
     expect(narrow).not.toContain('STOR');
   });
 
-  it('PDF dar kutuda ölçü iki satıra iner (Revize T4): ad üstte, ölçü altta ayrı satır', () => {
-    // Cam payı arttıkça kutu genişler: tek satır sığmaz ama iki satır sığar bir genişlik bulunur.
-    const results = [4, 6, 8, 10, 12, 16, 20, 30, 40].map((glass) =>
-      windowSketchSvg(
-        sketch({
-          pieces: [
-            { id: 'x', kind: 'wall', width: ok('50'), weight: 20 },
-            { id: 'a', kind: 'glass', width: ok(String(glass)), weight: glass },
-            { id: 'y', kind: 'wall', width: ok('50'), weight: 20 },
-          ],
-          layers: [full('stor', 'a', { name: 'Stor', measure: '100 × 150' })],
-        })
-      )
-    );
-    const stacked = results.filter((svg) => svg.includes('data-label-part="measure"'));
-    expect(stacked.length).toBeGreaterThan(0);
-    for (const svg of stacked) {
-      expect(svg).toContain('>STOR<');
-      expect(svg).toContain('>100 × 150<');
-    }
-  });
-
-  it('PDF dar kutuda ölçü düşmez, küçük yazıyla sığar (Revize U3): `100 × 200`', () => {
-    const sizes = (svg: string, part: string) => [...svg.matchAll(new RegExp(`data-label="jaluzi"${part}[^>]*font-size="([0-9.]+)"`, 'g'))].map((m) => Number(m[1]));
-    const results = [3, 4, 5, 6, 7, 8, 10, 12, 16, 20, 30].map((glass) =>
+  it('PDF etiketlerinde ölçü yok, hiçbir kutu genişliğinde iki satır / küçük ölçü satırı çıkmaz (Teslim AZ3)', () => {
+    const results = [3, 6, 10, 20, 40].map((glass) =>
       windowSketchSvg(
         sketch({
           pieces: [
@@ -291,13 +268,11 @@ describe('windowSketchSvg katmanları (Teslim C3)', () => {
         })
       )
     );
-    const shrunk = results.filter((svg) => {
-      const measure = sizes(svg, ' data-label-part="measure"');
-      const name = sizes(svg, '');
-      return measure.length === 1 && name.length > 0 && measure[0] < name[0];
-    });
-    expect(shrunk.length).toBeGreaterThan(0);
-    for (const svg of shrunk) expect(svg).toContain('>100 × 200<');
+    for (const svg of results) {
+      expect(svg).not.toContain('data-label-part="measure"');
+      expect(svg).not.toContain('100 × 200');
+      expect(svg).toContain('Toplam'); // pencere ölçüleri PDF'te duruyor
+    }
   });
 
   it('kutu etiketinde beyaz kontur (paint-order), panel etiketinde yok; ölçü rengi muted değil (Teslim Z)', () => {
@@ -347,8 +322,8 @@ describe('windowSketchSvg katmanları (Teslim C3)', () => {
     expect(svg.match(/data-layer="plise"/g)).toHaveLength(2);
     expect(svg).toContain('PLİSE ÜST');
     expect(svg).toContain('PLİSE ALT');
-    expect(svg).toContain('100 × 90');
-    expect(svg).toContain('100 × 60');
+    expect(svg).not.toContain('100 × 90'); // PDF'te ölçüsüz etiket (AZ3)
+    expect(svg).not.toContain('100 × 60');
 
     const tul = full('tul_stor', 'b', { id: 'ts1', name: 'Tül', pairId: 't1', pairPart: 'tul', measure: '100 × 120' });
     const stor = full('tul_stor', 'b', { id: 'ts2', name: 'Stor', pairId: 't1', pairPart: 'stor', measure: '100 × 80' });
@@ -356,8 +331,8 @@ describe('windowSketchSvg katmanları (Teslim C3)', () => {
     expect(tulStorSvg.match(/data-layer="tul_stor"/g)).toHaveLength(2);
     expect(tulStorSvg).toContain('>TÜL<');
     expect(tulStorSvg).toContain('>STOR<');
-    expect(tulStorSvg).toContain('100 × 120');
-    expect(tulStorSvg).toContain('100 × 80');
+    expect(tulStorSvg).not.toContain('100 × 120');
+    expect(tulStorSvg).not.toContain('100 × 80');
     // Çift tek dilim: çiftsiz tek tül stor ile aynı yükseklik (iki satır olsa gövde uzardı).
     const viewBox = (svg: string) => svg.match(/viewBox="([^"]+)"/)![1];
     const single = windowSketchSvg(sketch({ layers: [full('tul_stor', 'b', { id: 'ts3', name: 'Tül Stor' })] }));
@@ -406,7 +381,8 @@ describe('windowSketchSvg katmanları (Teslim C3)', () => {
 
     const attached = rustikSvg(['tul-1']);
     expect(attached.match(/<circle/g)).toHaveLength(4); // iki başlık, her biri dış + iç halka (AZ)
-    expect(attached).toContain('RUSTİK ?'); // etiket (AZ): ölçü boşsa ?
+    expect(attached).toContain('>RUSTİK<'); // PDF'te yalnız ad (AZ3)
+    expect(attached).not.toContain('RUSTİK ?');
     expect(attached.match(/<line/g)).toHaveLength(1);
     // çizgi noktalardan önce, noktaların altında kalır
     expect(attached.indexOf('<line')).toBeLessThan(attached.indexOf('<circle'));

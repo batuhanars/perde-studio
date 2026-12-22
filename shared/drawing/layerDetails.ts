@@ -258,9 +258,15 @@ function storLaser(box: Box, slatCount: number): DrawOp[] {
  * placement aynen döner. Yalnız etiket hesaplarında kullanılır; şekil çizimi gerçek kutuyu okur.
  */
 export function labelRegionPlacement<T extends LayerPlacement>(placement: T): T {
-  if (placement.type !== 'dikey_stor' || (placement.options as DikeyStorOptions | undefined)?.laser !== true) return placement;
-  const { top } = storLaserStrip(boxOf(placement), 0);
-  return { ...placement, height: Math.max(top - placement.y, 0) };
+  // Rustik bandı (Teslim AZ3): etiket kutunun tepesinden `labelDrop` aşağıdan başlar, kalan yükseklik buna göre küçülür.
+  const drop = placement.shape === 'box' ? (placement.labelDrop ?? 0) : 0;
+  const top = placement.y + drop;
+  const laserBottom =
+    placement.type === 'dikey_stor' && (placement.options as DikeyStorOptions | undefined)?.laser === true
+      ? storLaserStrip(boxOf(placement), 0).top
+      : placement.y + placement.height;
+  if (drop <= 0 && laserBottom === placement.y + placement.height) return placement;
+  return { ...placement, y: top, height: Math.max(laserBottom - top, 0) };
 }
 
 // ---------------------------------------------------------------------------

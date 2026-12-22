@@ -3,6 +3,7 @@ import type { FonLayer, MechanicalLayer, ProductLayer, WidthSegment } from '@sha
 import { bodyHeightFactor, mechanicalEndRatio } from '@shared/drawing/mechanicalRows';
 import { baseBodyHeight, MECH_SLOT_DP } from '@shared/drawing/windowWidth';
 import { layerLabelSvg } from '@shared/documents/sketchLayersSvg';
+import { labelRegionPlacement } from '@shared/drawing/layerDetails';
 import { RUSTIK_KNOB_RADIUS_DP, RUSTIK_RADIUS_DP, RUSTIK_ROD_WIDTH_DP } from '@shared/drawing/patternGeometry';
 import { labelRect, markerRect, productNoteMarkerCenter, rectsOverlap } from '@shared/drawing/noteMarkerGeometry';
 import {
@@ -37,6 +38,7 @@ import {
   productLayerPlacements,
   rustikCenters,
   rustikLine,
+  rustikBandBottom,
   rustikRowPitch,
   rustikLabel,
   type SegmentRange,
@@ -1225,5 +1227,69 @@ describe('tulGatherOutlines (Revize AC)', () => {
     const o = fonOutline({ x: 0, y: 0, width: 100, height: 100, side: 'left', options: { color: null, gather: true, border: null, fringe: null, pompom: null } });
     expect(o.bottomInner.x).toBeCloseTo(100 * FON_TIED_BOTTOM_RATIO, 6);
     expect(o.inner[0].to.x).toBeCloseTo(100 * FON_TIED_WAIST_RATIO, 6);
+  });
+});
+
+describe('mekanik etiketi Rustik bandının altında (Teslim AZ3)', () => {
+  const R = RUSTIK_KNOB_RADIUS_DP;
+  const place = (layers: ProductLayer[]) => productLayerPlacements(layers, SEGMENTS, RANGES, BODY, 240);
+  const rustikAt = (ids: string[], id = 'ru') => ({ ...createRustik(ids), id }) as ProductLayer;
+  const one = (placements: ReturnType<typeof place>, id: string) => placements.find((placement) => placement.id === id)!;
+
+  it('bant yok: atanmış Rustik yoksa null, mekanikte labelDrop yok, etiket bölgesi aynen döner', () => {
+    expect(rustikBandBottom(place([TUL]))).toBeNull();
+    const placements = place([mechanical('m', 'stor'), createRustik()]);
+    expect(rustikBandBottom(placements)).toBeNull(); // atamasız Rustik köşede çizgisiz
+    const stor = one(placements, 'm');
+    expect(stor.labelDrop).toBeUndefined();
+    expect(labelRegionPlacement(stor)).toBe(stor);
+  });
+
+  it('bir sıra: bant altı = etiketin alt kenarı; etiket gizliyse başlığın alt kenarı', () => {
+    const placements = place([fon('l', 'left', 60), rustikAt(['l'])]);
+    const ru = one(placements, 'ru');
+    const label = rustikLabel(ru, R)!;
+    expect(rustikBandBottom(placements)).toBe(label.bottom);
+    const hidden = { ...ru, width: 2 * R + 10 }; // çok dar: etiket yok
+    expect(rustikLabel(hidden, R)).toBeNull();
+    expect(rustikBandBottom([hidden])).toBe(rustikCenters(hidden, R)[0].y + R);
+  });
+
+  it('iki sıra: bant en alttaki sıranın etiketinin altı', () => {
+    const placements = place([fon('l', 'left', 60), TUL, rustikAt(['l'], 'r0'), rustikAt(['tul'], 'r1')]);
+    expect(one(placements, 'r1').rustikRow).toBe(1);
+    expect(rustikBandBottom(placements)).toBe(rustikLabel(one(placements, 'r1'), R)!.bottom);
+  });
+
+  it('mekanik kutu bandın üstündeyse etiket bandın altından başlar; kutu aynı kalır, kalan yükseklik küçülür', () => {
+    const plain = one(place([mechanical('m', 'stor')]), 'm');
+    const placements = place([mechanical('m', 'stor'), fon('l', 'left', 60), rustikAt(['l'])]);
+    const stor = one(placements, 'm');
+    const band = rustikBandBottom(placements)!;
+    expect(stor).toMatchObject({ x: plain.x, y: plain.y, width: plain.width, height: plain.height }); // kutu değişmez
+    expect(stor.y).toBeLessThan(band);
+    const region = labelRegionPlacement(stor);
+    expect(region.y + LABEL_TOP_OFFSET).toBe(band + LABEL_TOP_OFFSET);
+    expect(region.height).toBeCloseTo(stor.height - (band - stor.y));
+  });
+
+  it('kalan yükseklik kısa: iki satır yerine yalnız ad; hiç sığmazsa gizli', () => {
+    const base = one(place([mechanical('m', 'stor')]), 'm');
+    const shortBox = (height: number, drop: number) => labelRegionPlacement({ ...base, height, labelDrop: drop, width: 70 });
+    const tall = productCanvasLabel(shortBox(100, 0), 'Stor', '100 × 250');
+    expect(tall.measure).not.toBeNull();
+    const dropped = productCanvasLabel(shortBox(100, 90), 'Stor', '100 × 250');
+    expect(dropped.stacked).not.toBe(true); // 10 dp kaldı: iki satır sığmaz
+    expect(dropped.measure).toBeNull(); // yalnız ad
+    const narrowDropped = shortBox(100, 90);
+    expect(labelOrientation('Stor', 20, narrowDropped.height)).toBe('hidden'); // dar ve kısa: etiket yok
+  });
+
+  it('tül etiketi bandtan etkilenmez; kutu zaten bandın altındaysa etiket yerinde kalır', () => {
+    const withBand = place([TUL, fon('l', 'left', 60), rustikAt(['l'])]);
+    const without = place([TUL, fon('l', 'left', 60)]);
+    expect(one(withBand, 'tul').labelTop).toBe(one(without, 'tul').labelTop);
+    const below = { ...one(place([mechanical('m', 'stor')]), 'm'), y: 500 };
+    expect(labelRegionPlacement(below)).toBe(below);
   });
 });

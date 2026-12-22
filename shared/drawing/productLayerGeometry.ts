@@ -11,6 +11,16 @@ import {
   mechanicalRowBand,
   mechanicalRows,
 } from './mechanicalRows';
+import { OUTLINE_STROKE } from './windowWidth';
+
+/** Rustik noktasının yarıçapı = çerçeve hattı kalınlığı × 3 (Ölçü Modeli v2 §3g). */
+export const RUSTIK_RADIUS_DP = OUTLINE_STROKE * 3;
+/** Rustik çubuğunun kalınlığı (Teslim AZ): `RUSTIK_RADIUS_DP` × 1,2. */
+export const RUSTIK_ROD_WIDTH_DP = RUSTIK_RADIUS_DP * 1.2;
+/** Rustik uç başlığının yarıçapı (Teslim AZ): `RUSTIK_RADIUS_DP` × 1,5; `rustikCenters`/`rustikLine` buna göre çalışır. */
+export const RUSTIK_KNOB_RADIUS_DP = RUSTIK_RADIUS_DP * 1.5;
+/** Başlığın iç halkası, başlık yarıçapının oranı (Teslim AZ). */
+export const RUSTIK_KNOB_INNER_RATIO = 0.4;
 
 /** Pencere gövdesinin piksel dikdörtgeni (tuval koordinatlarında). */
 export interface BodyRect {
@@ -69,6 +79,11 @@ export interface LayerPlacement {
    * yer (dp). İki satırlı etiket (ad + altında ölçü) en az `2 × LABEL_HEIGHT_DP` ister (Revize T4).
    */
   labelRoom?: number;
+  /**
+   * Yalnız box şekilli mekanikte (Teslim AZ3): atanmış Rustik bandı kutunun üstüne biniyorsa etiketin kutunun tepesinden
+   * ne kadar aşağı ineceği (dp). Kutu çizimi değişmez; `labelRegionPlacement` etiket bölgesini bununla küçültür.
+   */
+  labelDrop?: number;
   /**
    * Panel etiketinin yatay alanı (§3i-E3/3): tülde panelin kendisi, fonda
    * etiketin bulunduğu hizadaki genişlik (fon aşağı incelir). Etiketin
@@ -266,12 +281,13 @@ export interface RustikLabel {
  */
 export function rustikLabel(
   placement: { x: number; y: number; width: number; rustikRow?: number; rustikLined?: boolean; rustikLength?: string },
-  radius: number
+  radius: number,
+  nameOnly = false
 ): RustikLabel | null {
   const rod = rustikLine(placement, radius);
   if (rod === null) return null;
   const space = rod.p2.x - rod.p1.x;
-  const full = `${RUSTIK_LABEL_NAME} ${placement.rustikLength ?? '?'}`;
+  const full = nameOnly ? RUSTIK_LABEL_NAME : `${RUSTIK_LABEL_NAME} ${placement.rustikLength ?? '?'}`;
   const text = labelFits(full, space) ? full : labelFits(RUSTIK_LABEL_NAME, space) ? RUSTIK_LABEL_NAME : null;
   if (text === null) return null;
   const length = labelLength(text);
@@ -1041,7 +1057,35 @@ export function productLayerPlacements(
   }
 
   placeRustiks(layers, rustiks, [...guneslikler, ...tuls, ...fons], body);
+  dropMechanicalLabelsBelowRustik(mechanicals, rustiks);
   return [...wallpapers, ...guneslikler, ...tuls, ...mechanicals, ...fons, ...rustiks];
+}
+
+/**
+ * Rustik bandının alt sınırı (Teslim AZ3): atanmış Rustik'lerin en altındaki etiketin `bottom`u, etiketi gizliyse o katın
+ * başlık alt kenarı. Atanmış Rustik yoksa `null` (bant yok).
+ */
+export function rustikBandBottom(rustiks: readonly LayerPlacement[]): number | null {
+  let bottom: number | null = null;
+  for (const rustik of rustiks) {
+    if (rustik.type !== 'rustik' || rustik.rustikLined !== true) continue;
+    const label = rustikLabel(rustik, RUSTIK_KNOB_RADIUS_DP);
+    const edge = label !== null ? label.bottom : rustikCenters(rustik, RUSTIK_KNOB_RADIUS_DP)[0].y + RUSTIK_KNOB_RADIUS_DP;
+    bottom = bottom === null ? edge : Math.max(bottom, edge);
+  }
+  return bottom;
+}
+
+/**
+ * Mekanik etiketlerini Rustik bandının altına indirir (Teslim AZ3): kutunun üstü bandın üstündeyse `labelDrop` =
+ * `bandBottom - y` yazılır (etiketin üstü `bandBottom + LABEL_TOP_OFFSET`). Kutunun kendisi değişmez; yerinde günceller.
+ */
+function dropMechanicalLabelsBelowRustik(mechanicals: LayerPlacement[], rustiks: readonly LayerPlacement[]): void {
+  const band = rustikBandBottom(rustiks);
+  if (band === null) return;
+  for (const placement of mechanicals) {
+    if (placement.shape === 'box' && placement.y < band) placement.labelDrop = band - placement.y;
+  }
 }
 
 /**

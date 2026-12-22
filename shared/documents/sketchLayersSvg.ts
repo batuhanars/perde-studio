@@ -69,6 +69,8 @@ export interface LayerSvgFrame {
    * (`document`) açmaz, çıktısı bayt bayt aynı kalır.
    */
   layerIds?: boolean;
+  /** PDF belge çizimi (Teslim AZ3): Rustik etiketi yalnız "RUSTİK" yazar, uzunluk tabloda. */
+  nameOnly?: boolean;
 }
 
 const FONT_DP = 12;
@@ -124,7 +126,7 @@ export function layerShapeSvg(placement: LayerPlacement, frame: LayerSvgFrame): 
           `<circle cx="${X(center.x)}" cy="${Y(center.y)}" r="${L(radius * RUSTIK_KNOB_INNER_RATIO)}" fill="${DOC_COLORS.rustikInner}"/>`
       )
       .join('');
-    const tag = rustikLabel(placement, radius);
+    const tag = rustikLabel(placement, radius, frame.nameOnly === true);
     const tagSvg =
       tag === null
         ? ''

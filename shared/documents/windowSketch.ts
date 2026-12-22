@@ -121,7 +121,7 @@ export function windowSketchSvg(sketch: WindowSketch): string {
   const bodyH = BODY_H * layout.heightFactor;
   const bodyBottom = BODY_TOP + bodyH;
   const viewH = LABEL_H + TICK + bodyH + TOTAL_H;
-  const frame: LayerSvgFrame = { originX: SIDE, originY: BODY_TOP, scale: SKETCH_SCALE, bodyBottom: layout.body.bottom, body: layout.body, fontFamily: FONT_TEXT };
+  const frame: LayerSvgFrame = { originX: SIDE, originY: BODY_TOP, scale: SKETCH_SCALE, bodyBottom: layout.body.bottom, body: layout.body, fontFamily: FONT_TEXT, nameOnly: true };
 
   // Gövde: üstü açık dikdörtgen (üst kenarı parçaların ⊓ işaretleri çizer).
   parts.push(
@@ -134,7 +134,7 @@ export function windowSketchSvg(sketch: WindowSketch): string {
   const labels = layout.placements.map(labelRegionPlacement).flatMap((placement) => {
     const layer = byId.get(placement.id);
     if (layer === undefined) return [];
-    const label = productCanvasLabel(placement, layer.name, layer.measure, { shrunkMeasureScale: PDF_MEASURE_SCALE, shortName: layerCanvasShortName(layer) ?? undefined });
+    const label = productCanvasLabel(placement, layer.name, null, { shrunkMeasureScale: PDF_MEASURE_SCALE, shortName: layerCanvasShortName(layer) ?? undefined });
     return [{ placement, label }];
   });
   const glassTop = BODY_TOP + GLASS_INSET;
