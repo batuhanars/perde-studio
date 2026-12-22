@@ -25,6 +25,7 @@ import {
   pricingModalTitle,
   quantityBoxState,
   quantityFormula,
+  catalogDrift,
   recentCardPriceLines,
   layerQuantityUnit,
   suggestedQuantity,
@@ -234,8 +235,26 @@ function PricingModalBody({
 
   // Katalog adımı açıkken (AO2 "yer kazanımı"): arama satırının sağında iki ikon düğme, tek satır kayan Son Kullanılanlar çipleri,
   // Marka/Model/Renk sütunları kalan bütün yüksekliği alır.
+  const drift = readOnly ? null : catalogDrift(layer, selectedFabric);
   const catalogBody = (
     <View className={stacked ? 'gap-2' : 'min-h-0 flex-1 gap-2'}>
+      {drift !== null && selectedFabric !== null && (
+        <View className="flex-row items-center justify-between gap-3">
+          <AppText variant="subtitle" className="min-w-0 flex-1 text-[13px]" numberOfLines={2}>
+            {`Katalogda değişti: ${fabricPriceUnitText(selectedFabric)}`}
+          </AppText>
+          <Pressable
+            onPress={() => selectFabric(selectedFabric)}
+            accessibilityLabel="Katalog değişikliğini güncelle"
+            className="items-center justify-center rounded-xl border-[1.5px] border-primary bg-primary-light px-4"
+            style={{ minHeight: TOUCH.rowMin }}
+          >
+            <AppText variant="body" className="font-sans-bold text-[13.5px] text-primary">
+              Güncelle
+            </AppText>
+          </Pressable>
+        </View>
+      )}
       <View className="flex-row items-center gap-2">
         <View
           className="min-w-0 flex-1 flex-row items-center gap-2.5 rounded-xl border-[1.5px] border-line-strong bg-white px-3.5"

@@ -980,6 +980,8 @@
         "included": "Siparişe dahil",
         "applyToPeers": "Hepsine Uygula",
         "applied": "{count} {name} güncellendi",
+        "catalogChanged": "Katalogda değişti: {text}",
+        "catalogUpdate": "Güncelle",
         "calc": "Hesap",
         "edit": "Düzenle",
         "remove": "Kaldır",

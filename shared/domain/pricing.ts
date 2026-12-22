@@ -70,6 +70,18 @@ export function pricingForFabric(pricing: Pricing, layer: ProductLayer, fabric: 
 }
 
 /**
+ * Satırın katalog kopyası, seçili kayıttan farklı mı (Teslim AY1)? Kopya modeli bilerek: katalog düzenlenince satır kendiliğinden
+ * değişmez, fiyat penceresi farkı bildirir. Kayıt yoksa ve rustikte `null` (rustiğin birim kuralı ayrı). Katalog fiyatı boşsa
+ * fiyat farkı sayılmaz (F5: boş katalog fiyatı satır fiyatını ezmez).
+ */
+export function catalogDrift(layer: ProductLayer, fabric: Fabric | null): { unit: boolean; price: boolean } | null {
+  if (fabric === null || layer.type === 'rustik') return null;
+  const unit = layerQuantityUnit(layer) !== fabric.unit;
+  const price = fabric.unitPrice !== null && fabric.unitPrice !== layer.pricing.unitPrice;
+  return unit || price ? { unit, price } : null;
+}
+
+/**
  * Değeri adımın bir sonraki katına yuvarlar (Teslim Revize V1): yukarı, ör. adım 0,10 iken 1,21 ve 1,28 → 1,30,
  * 1,30 aynen kalır, 9,71 → 9,80. Adım `null` ya da sıfırdan büyük değilse değer aynen döner (kural yok).
  * Kayan nokta hatası katın üstüne taşmasın diye (1,30 / 0,10 = 13,000000000000002) bölüm sonucu tam sayıya

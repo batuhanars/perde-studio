@@ -1,6 +1,7 @@
-import { defaultShopSettings, type PleatType, type ShopSettings } from './catalog';
+import { defaultShopSettings, type Fabric, type PleatType, type ShopSettings } from './catalog';
 import { createFon, createGuneslik, createMechanical, createRustik, createTul, emptyPricing } from './product';
 import {
+  catalogDrift,
   formatMoney,
   formatMoneyAmount,
   formatQuantityNumber,
@@ -594,5 +595,34 @@ describe('serbest birim: satırın birimi kayıttan gelir (Teslim Revize R)', ()
     const back = { ...toAdet, pricing: { ...toAdet.pricing, unit: undefined, quantity: null } };
     const afterBack = recomputeAutoQuantities(windowOf([317], [toAdet]), windowOf([317], [back]), PLEATS, ALLOWANCE_20);
     expect(afterBack.productLayers[0].pricing.quantity).toBeCloseTo(1.8, 10);
+  });
+});
+
+describe('catalogDrift (Teslim AY1)', () => {
+  const fabric = (unit: Fabric['unit'], unitPrice: number | null): Fabric => ({
+    id: 'f1', category: 'fabric', brand: 'B', model: 'M', color: null, unit, unitPrice,
+    priceUpdatedAt: null, lastUsedAt: null, createdAt: '2026-01-01T00:00:00Z', archivedAt: null,
+  });
+  const tul = (unit?: 'mt' | 'm2' | 'adet', unitPrice: number | null = 100) => ({
+    ...createTul(), pricing: { ...emptyPricing(), fabricId: 'f1', unitPrice, ...(unit === undefined ? {} : { unit }) },
+  });
+
+  it('kayıt yok -> null', () => {
+    expect(catalogDrift(tul(), null)).toBeNull();
+  });
+  it('aynı birim ve fiyat -> null (varsayılan birimde unit alanı olmayan tül mt ile mt kayıt)', () => {
+    expect(catalogDrift(tul(), fabric('mt', 100))).toBeNull();
+  });
+  it('yalnız birim farkı', () => {
+    expect(catalogDrift(tul(), fabric('adet', 100))).toEqual({ unit: true, price: false });
+  });
+  it('yalnız fiyat farkı', () => {
+    expect(catalogDrift(tul(), fabric('mt', 120))).toEqual({ unit: false, price: true });
+  });
+  it('katalog fiyatı boşsa fiyat farkı yok', () => {
+    expect(catalogDrift(tul(), fabric('mt', null))).toBeNull();
+  });
+  it('rustik -> null', () => {
+    expect(catalogDrift({ ...createRustik(), pricing: { ...emptyPricing(), fabricId: 'f1', unitPrice: 1 } }, fabric('adet', 99))).toBeNull();
   });
 });

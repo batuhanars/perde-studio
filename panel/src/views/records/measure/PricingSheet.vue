@@ -20,11 +20,13 @@ import { parseMoney, parseNum } from '@shared/domain/measurement'
 import { canApplyPricingToPeers } from '@shared/domain/pricingPeers'
 import {
   activePleatChoices,
+  fabricPriceUnitText,
   pricingCatalogScope,
   pricingStepTitles,
   pricingVariantChips,
 } from '@shared/domain/pricingPanel'
 import {
+  catalogDrift,
   formatMoney,
   formatQuantity,
   layerQuantityUnit,
@@ -60,6 +62,12 @@ const variantChips = computed(() =>
   layer.value ? pricingVariantChips(layer.value, props.catalog.productVariants) : [],
 )
 const pleats = computed(() => activePleatChoices(props.catalog.pleatTypes))
+const selectedFabric = computed(
+  () => props.catalog.fabrics.find((f) => f.id === layer.value?.pricing.fabricId) ?? null,
+)
+const drift = computed(() =>
+  layer.value === null || props.readOnly ? null : catalogDrift(layer.value, selectedFabric.value),
+)
 const calc = computed(() => (layer.value ? layerCalcLines(layer.value) : null))
 const unit = computed(() => (layer.value ? layerQuantityUnit(layer.value) : 'm2'))
 const suggested = computed(() =>
@@ -79,6 +87,9 @@ function run(updater: (rooms: Room[], windowId: string, layerId: string) => Room
 
 function pickFabric(fabric: Fabric): void {
   run((rooms, w, l) => setLayerFabricInRooms(rooms, w, l, fabric.id, props.catalog).rooms)
+}
+function refreshFabric(): void {
+  if (selectedFabric.value !== null) pickFabric(selectedFabric.value)
 }
 function clearFabric(): void {
   run((rooms, w, l) => setLayerFabricInRooms(rooms, w, l, null, props.catalog).rooms)
@@ -184,6 +195,23 @@ const { onFocusOutside, onPointerDownOutside } = useSheetOpenGuard(() => props.o
             @pick="pickFabric"
             @clear="clearFabric"
           />
+          <div
+            v-if="drift && selectedFabric"
+            class="text-muted-foreground flex items-center justify-between gap-3 text-sm"
+          >
+            <span>{{
+              $t('records.measureEdit.pricing.catalogChanged', {
+                text: fabricPriceUnitText(selectedFabric),
+              })
+            }}</span>
+            <button
+              type="button"
+              class="border-primary text-primary rounded-lg border px-3 py-1.5 font-semibold"
+              @click="refreshFabric"
+            >
+              {{ $t('records.measureEdit.pricing.catalogUpdate') }}
+            </button>
+          </div>
         </section>
 
         <section v-if="second === 'variant'" class="space-y-2">
