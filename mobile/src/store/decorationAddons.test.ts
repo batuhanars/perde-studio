@@ -23,7 +23,7 @@ function resetStores() {
     editingRoomDraft: '',
     editingRoomSelectAll: false,
   });
-  useCatalogStore.setState({ fabrics: [], pleatTypes: [], productVariants: [], contractClauses: [], settings: defaultShopSettings() });
+  useCatalogStore.setState({ brands: [], fabrics: [], pleatTypes: [], productVariants: [], contractClauses: [], settings: defaultShopSettings() });
   ms().createOrder('test-customer');
   ms().addRoom();
   ms().addWindow(BOX);

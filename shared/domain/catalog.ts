@@ -73,6 +73,8 @@ export interface Fabric {
   id: string;
   category: CatalogCategory;
   brand: string;
+  /** Bağlı marka kaydı (Teslim Revize BB); henüz bağlanmamışsa `null`. `brand` metni her zaman marka adına eşittir. */
+  brandId: string | null;
   model: string;
   /** Renk/varyant; boşsa `null`, `""` saklanmaz. */
   color: string | null;

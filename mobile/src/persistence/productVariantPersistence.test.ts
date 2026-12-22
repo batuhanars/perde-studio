@@ -36,7 +36,7 @@ let opened: Db[];
 
 function resetStores() {
   useCustomerStore.setState({ customers: [] });
-  useCatalogStore.setState({ fabrics: [], pleatTypes: [], productVariants: [], contractClauses: [], settings: defaultShopSettings() });
+  useCatalogStore.setState({ brands: [], fabrics: [], pleatTypes: [], productVariants: [], contractClauses: [], settings: defaultShopSettings() });
   useBackupStore.setState({ lastBackupAt: null });
   useMeasurementStore.setState({
     orders: [],

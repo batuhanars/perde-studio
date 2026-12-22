@@ -10,7 +10,7 @@ let orderId: string;
 
 beforeEach(() => {
   setReadOnlyMode(false);
-  useCatalogStore.setState({ fabrics: [], pleatTypes: [], productVariants: [], contractClauses: [] });
+  useCatalogStore.setState({ brands: [], fabrics: [], pleatTypes: [], productVariants: [], contractClauses: [] });
   useCustomerStore.setState({ customers: [] });
   useMeasurementStore.setState({
     orders: [],
@@ -79,7 +79,7 @@ describe('salt okunur kapısı (store)', () => {
     useCustomerStore.getState().hydrateCustomers([{ id: 'c9', name: 'B', phone: '2', address: 'y', createdAt: 'x', archivedAt: null }]);
     expect(useCustomerStore.getState().customers).toHaveLength(1);
     const catalog = useCatalogStore.getState();
-    useCatalogStore.getState().hydrateCatalog({ fabrics: [], pleatTypes: [], productVariants: [], contractClauses: [], settings: catalog.settings });
+    useCatalogStore.getState().hydrateCatalog({ brands: [], fabrics: [], pleatTypes: [], productVariants: [], contractClauses: [], settings: catalog.settings });
   });
 
   it('readOnly -> open dönüşünde yazma yeniden çalışır', () => {

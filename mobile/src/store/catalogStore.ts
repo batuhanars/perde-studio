@@ -7,6 +7,7 @@ import {
   type ProductVariant,
   type ShopSettings,
 } from '@shared/domain/catalog';
+import type { Brand } from '@shared/domain/brand';
 import type { ContractClause } from '@shared/domain/contractClause';
 import type { PliseKind } from '@shared/domain/productOptions';
 import type { FabricUnit, ProductType } from '@shared/domain/types';
@@ -32,6 +33,8 @@ import { guardWrites } from './writeGate';
 export type { FabricInput };
 
 interface CatalogStore {
+  /** Markalar (Teslim Revize BB): yalnız okunur, sunucudan iner; bu turda ekran yok. */
+  brands: Brand[];
   fabrics: Fabric[];
   pleatTypes: PleatType[];
   productVariants: ProductVariant[];
@@ -123,6 +126,7 @@ interface CatalogStore {
 
   /** Açılışta ve geri yüklemeden sonra veritabanından yüklenen katalog. Kullanıcı eylemi değil: yazım üretmez. */
   hydrateCatalog: (catalog: {
+    brands: Brand[];
     fabrics: Fabric[];
     pleatTypes: PleatType[];
     productVariants: ProductVariant[];
@@ -151,6 +155,7 @@ function setRule(
 export const useCatalogStore = create<CatalogStore>((set, get) =>
   guardWrites<CatalogStore>(
     {
+  brands: [],
   fabrics: [],
   pleatTypes: [],
   productVariants: [],
@@ -305,8 +310,8 @@ export const useCatalogStore = create<CatalogStore>((set, get) =>
     set({ settings: next });
   },
 
-  hydrateCatalog: ({ fabrics, pleatTypes, productVariants, contractClauses, settings }) =>
-    set({ fabrics, pleatTypes, productVariants, contractClauses, settings }),
+  hydrateCatalog: ({ brands, fabrics, pleatTypes, productVariants, contractClauses, settings }) =>
+    set({ brands, fabrics, pleatTypes, productVariants, contractClauses, settings }),
 },
     {
       allow: ['hydrateCatalog'],

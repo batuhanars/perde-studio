@@ -17,6 +17,7 @@ export interface Persister {
 const EMPTY_STATE: PersistedState = {
   customers: [],
   orders: [],
+  brands: [],
   fabrics: [],
   pleatTypes: [],
   productVariants: [],
@@ -46,6 +47,7 @@ export function createPersister(
       if (
         state.orders === lastPersisted.orders &&
         state.customers === lastPersisted.customers &&
+        state.brands === lastPersisted.brands &&
         state.fabrics === lastPersisted.fabrics &&
         state.pleatTypes === lastPersisted.pleatTypes &&
         state.productVariants === lastPersisted.productVariants &&

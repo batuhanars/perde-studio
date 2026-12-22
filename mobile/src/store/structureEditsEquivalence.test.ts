@@ -37,7 +37,7 @@ let orderId: string;
 const catalog = () => ({ pleatTypes: useCatalogStore.getState().pleatTypes, settings: useCatalogStore.getState().settings });
 
 beforeEach(() => {
-  useCatalogStore.setState({ fabrics: [], pleatTypes: [], productVariants: [], settings: defaultShopSettings() });
+  useCatalogStore.setState({ brands: [], fabrics: [], pleatTypes: [], productVariants: [], settings: defaultShopSettings() });
   useMeasurementStore.setState({
     orders: [], orderNumberFloor: 0, selectedOrderId: null, rooms: [], selectedRoomId: null,
     selectedWindowId: null, historyByRoom: {}, editingNote: null, editingRoomId: null,

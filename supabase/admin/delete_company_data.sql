@@ -23,7 +23,7 @@ begin
     'rustik_attachments', 'layer_addons', 'product_layers', 'width_segments', 'windows', 'rooms',
     'order_payments', 'order_contracts', 'order_items',
     'orders', 'customers',
-    'fabric_prices', 'variant_prices', 'product_variants', 'fabrics', 'pleat_types', 'contract_clauses',
+    'fabric_prices', 'variant_prices', 'product_variants', 'fabrics', 'brands', 'pleat_types', 'contract_clauses',
     'order_number_counters'
   ] loop
     execute format('delete from public.%I where company_id = $1', v_table) using v_company_id;
@@ -58,6 +58,7 @@ union all select 'fabric_prices', count(*) from public.fabric_prices where compa
 union all select 'variant_prices', count(*) from public.variant_prices where company_id in (select company_id from c)
 union all select 'product_variants', count(*) from public.product_variants where company_id in (select company_id from c)
 union all select 'fabrics', count(*) from public.fabrics where company_id in (select company_id from c)
+union all select 'brands', count(*) from public.brands where company_id in (select company_id from c)
 union all select 'pleat_types', count(*) from public.pleat_types where company_id in (select company_id from c)
 union all select 'contract_clauses', count(*) from public.contract_clauses where company_id in (select company_id from c)
 union all select 'order_number_counters', count(*) from public.order_number_counters where company_id in (select company_id from c);

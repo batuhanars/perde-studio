@@ -1,3 +1,4 @@
+import type { Brand } from '@shared/domain/brand';
 import type { Fabric, PleatType, ProductVariant, ShopSettings } from '@shared/domain/catalog';
 import { SHOP_SETTINGS_ID } from '@shared/domain/catalog';
 import type { ContractClause } from '@shared/domain/contractClause';
@@ -5,6 +6,7 @@ import type { Customer } from '@shared/domain/customer';
 import type { Order } from '@shared/domain/order';
 import type { Room } from '@shared/domain/types';
 import {
+  brandToRow,
   contractClauseToRow,
   customerToRow,
   fabricPriceToRow,
@@ -90,6 +92,7 @@ export function diffCustomers(prev: readonly Customer[], next: readonly Customer
  * `fabric_id`si henüz yazılmamış bir kumaşa FK ile bağlanmasın.
  */
 interface CatalogState {
+  brands: readonly Brand[];
   fabrics: readonly Fabric[];
   pleatTypes: readonly PleatType[];
   productVariants: readonly ProductVariant[];
@@ -102,6 +105,7 @@ export function diffCatalog(
   next: CatalogState
 ): RowOp[] {
   const toEntries = (catalog: typeof prev): TableRowEntry[] => [
+    ...catalog.brands.map((brand): TableRowEntry => ({ table: 'brands', id: brand.id, row: brandToRow(brand) })),
     ...catalog.fabrics.flatMap((fabric): TableRowEntry[] => [
       { table: 'fabrics', id: fabric.id, row: fabricToRow(fabric) },
       { table: 'fabric_prices', id: fabric.id, row: fabricPriceToRow(fabric) },
@@ -118,7 +122,7 @@ export function diffCatalog(
     ),
     { table: 'shop_settings', id: SHOP_SETTINGS_ID, row: settingsToRow(catalog.settings) },
   ];
-  if (prev.fabrics === next.fabrics && prev.pleatTypes === next.pleatTypes &&
+  if (prev.brands === next.brands && prev.fabrics === next.fabrics && prev.pleatTypes === next.pleatTypes &&
     prev.productVariants === next.productVariants &&
     prev.contractClauses === next.contractClauses &&
     prev.settings === next.settings) {

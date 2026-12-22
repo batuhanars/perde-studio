@@ -32,6 +32,7 @@ export function copyAsV26(source: Db, target: Db): void {
   for (const table of TABLES_PARENT_FIRST) {
     if (table in PRICE_TABLES) continue;
     const targetColumns = new Set(target.all<{ name: string }>(`PRAGMA table_info(${table})`).map((column) => column.name));
+    if (targetColumns.size === 0) continue; // v26'da olmayan tablo (v28 `brands`)
     const priceTable = priceOf.get(table);
     const prices = new Map<string, Row>();
     if (priceTable !== undefined) {

@@ -23,6 +23,7 @@ export type CloudTable =
   | 'layer_addons'
   | 'addon_prices'
   | 'rustik_attachments'
+  | 'brands'
   | 'fabrics'
   | 'fabric_prices'
   | 'pleat_types'

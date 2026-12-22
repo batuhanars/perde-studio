@@ -8,7 +8,7 @@ import { saveFreeListVariantRow, savePliseKindRow } from './variantRowSave';
 const cat = () => useCatalogStore.getState();
 
 beforeEach(() => {
-  useCatalogStore.setState({ fabrics: [], pleatTypes: [], productVariants: [], contractClauses: [], settings: defaultShopSettings() });
+  useCatalogStore.setState({ brands: [], fabrics: [], pleatTypes: [], productVariants: [], contractClauses: [], settings: defaultShopSettings() });
 });
 
 describe('plise tür satırı', () => {

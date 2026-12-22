@@ -179,7 +179,7 @@ describe('siparişe dahil: store eylemi', () => {
   const ms = () => useMeasurementStore.getState();
 
   beforeEach(() => {
-    useCatalogStore.setState({ fabrics: [], pleatTypes: [] });
+    useCatalogStore.setState({ brands: [], fabrics: [], pleatTypes: [] });
     useMeasurementStore.setState({
       orders: [],
       orderNumberFloor: 0,

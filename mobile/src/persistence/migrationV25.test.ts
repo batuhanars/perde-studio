@@ -49,7 +49,7 @@ function stateWith(o: Order): PersistedState {
   return {
     customers: [{ id: 'c1', name: 'Ayşe', phone: null, address: null, createdAt: NOW, archivedAt: null }],
     orders: [o],
-    fabrics: [],
+    brands: [], fabrics: [],
     pleatTypes: [],
     productVariants: [],
     contractClauses: [],
@@ -68,11 +68,11 @@ const TYPED = order({
 
 describe('migration v25 (Teslim Revize AU)', () => {
   it('v24 veritabanı korunur; mevcut ödeme ve kapora türsüz (null) açılır', () => {
-    expect(CURRENT_SCHEMA_VERSION).toBe(27);
+    expect(CURRENT_SCHEMA_VERSION).toBe(28);
     const db = openNodeDb();
     fillV24(db);
     migrate(db);
-    expect(readUserVersion(db)).toBe(27);
+    expect(readUserVersion(db)).toBe(28);
     expect(db.all<Row>('SELECT id, deposit, deposit_method FROM order_prices')).toEqual([{ id: 'o1', deposit: 12000, deposit_method: null }]);
     expect(db.all<Row>('SELECT id, amount, method FROM order_payments')).toEqual([{ id: 'p1', amount: 20000, method: null }]);
     const loaded = loadAll(db).orders[0];
@@ -123,7 +123,7 @@ describe('migration v25 (Teslim Revize AU)', () => {
       const candidate = openNodeDb(file);
       fillV24(candidate);
       expect(inspectBackup(candidate)).toMatchObject({ ok: true, customerCount: 1, orderCount: 1 });
-      expect(readUserVersion(candidate)).toBe(27);
+      expect(readUserVersion(candidate)).toBe(28);
       candidate.close();
 
       const live = openNodeDb();

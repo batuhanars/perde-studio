@@ -34,7 +34,7 @@ describe('parseMoney', () => {
 
 describe('her TL alanı parseMoney kullanır', () => {
   beforeEach(() => {
-    useCatalogStore.setState({ fabrics: [], pleatTypes: [], productVariants: [], contractClauses: [], settings: defaultShopSettings() });
+    useCatalogStore.setState({ brands: [], fabrics: [], pleatTypes: [], productVariants: [], contractClauses: [], settings: defaultShopSettings() });
   });
 
   it('katalog kaydı birim fiyatı (buildFabricInput)', () => {

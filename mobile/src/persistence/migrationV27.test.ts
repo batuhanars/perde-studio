@@ -69,6 +69,9 @@ function seedV27(): Db {
     { kind: 'tombstone', table: 'order_items', id: X.itemGone },
   ];
   applyRowOps(db, tombstones, '2026-11-30T11:00:00.000Z');
+  // v27 öncesi biçim: marka tablosu (v28) bu testin konusu değil; migrationV28.test.ts kapsar.
+  db.run('UPDATE fabrics SET brand_id = NULL', []);
+  db.run('DELETE FROM brands', []);
   return db;
 }
 
@@ -89,18 +92,18 @@ function dumpOf(db: Db, table: TableName): Row[] {
 
 describe('migration v27 (Senkron K4b2): fiyat tabloları ve order_id', () => {
   it('v26 gerçekçi veri -> v27: satır sayıları tablo tablo eşit, her değer aynı, order_id doğru', () => {
-    expect(CURRENT_SCHEMA_VERSION).toBe(27);
+    expect(CURRENT_SCHEMA_VERSION).toBe(28);
     const expected = seedV27();
     const db = v26From(expected);
     expect(readUserVersion(db)).toBe(26);
     const mainCountsBefore = Object.fromEntries(
-      TABLES_PARENT_FIRST.filter((table) => !(table in PRICE_TABLES)).map((table) => [table, countOf(db, table)]),
+      TABLES_PARENT_FIRST.filter((table) => !(table in PRICE_TABLES) && table !== 'brands').map((table) => [table, countOf(db, table)]),
     );
 
     migrate(db);
 
-    expect(readUserVersion(db)).toBe(27);
-    expect(TABLES_PARENT_FIRST).toHaveLength(22);
+    expect(readUserVersion(db)).toBe(28);
+    expect(TABLES_PARENT_FIRST).toHaveLength(23);
     for (const table of TABLES_PARENT_FIRST) {
       expect(countOf(db, table)).toBe(countOf(expected, table));
       // fiyat dahil her sütun, order_id dahil, silinmişler dahil, boş değerler boş
@@ -267,12 +270,12 @@ describe('migration v27 (Senkron K4b2): fiyat tabloları ve order_id', () => {
     migrate(db);
     const first = TABLES_PARENT_FIRST.map((table) => dumpOf(db, table));
     migrate(db);
-    expect(readUserVersion(db)).toBe(27);
+    expect(readUserVersion(db)).toBe(28);
     expect(TABLES_PARENT_FIRST.map((table) => dumpOf(db, table))).toStrictEqual(first);
 
     const empty = openNodeDb();
     migrate(empty);
-    expect(readUserVersion(empty)).toBe(27);
+    expect(readUserVersion(empty)).toBe(28);
     for (const table of TABLES_PARENT_FIRST) expect(countOf(empty, table)).toBe(0);
   });
 
@@ -286,14 +289,14 @@ describe('migration v27 (Senkron K4b2): fiyat tabloları ve order_id', () => {
       [NOW],
     );
     db.exec('PRAGMA foreign_keys = ON');
-    const before = TABLES_PARENT_FIRST.filter((table) => !(table in PRICE_TABLES)).map((table) => db.all(`SELECT * FROM ${table} ORDER BY id`));
+    const before = TABLES_PARENT_FIRST.filter((table) => !(table in PRICE_TABLES) && table !== 'brands').map((table) => db.all(`SELECT * FROM ${table} ORDER BY id`));
 
     expect(() => migrate(db)).toThrow(/order_id/);
 
     expect(readUserVersion(db)).toBe(26);
     expect(db.all("SELECT name FROM sqlite_master WHERE name = 'order_prices'")).toEqual([]);
     expect(
-      TABLES_PARENT_FIRST.filter((table) => !(table in PRICE_TABLES)).map((table) => db.all(`SELECT * FROM ${table} ORDER BY id`)),
+      TABLES_PARENT_FIRST.filter((table) => !(table in PRICE_TABLES) && table !== 'brands').map((table) => db.all(`SELECT * FROM ${table} ORDER BY id`)),
     ).toStrictEqual(before);
     expect(db.all('SELECT name FROM pragma_table_info(\'windows\') WHERE name = \'order_id\'')).toEqual([]);
     expect(db.all("SELECT name FROM sqlite_temp_master WHERE name LIKE 'keep_%'")).toEqual([]);

@@ -82,8 +82,8 @@ describe('migration v17: katalogda serbest birim, quantity_unit CHECK (Teslim Re
 
     migrate(db);
 
-    expect(readUserVersion(db)).toBe(27);
-    expect(CURRENT_SCHEMA_VERSION).toBe(27);
+    expect(readUserVersion(db)).toBe(28);
+    expect(CURRENT_SCHEMA_VERSION).toBe(28);
     // Sütun kümesi ve sırası aynı, her satır birebir (silinmiş olanlar dahil).
     // `variant_id` v19'da sona eklenir (bu test tüm zinciri çalıştırır); gerisi aynı küme ve sıra, her satır birebir.
     // v27: `unit_price` `layer_prices`a taşındı, `order_id` eklendi (sütun kümesi bunlar dışında aynı).
@@ -169,14 +169,14 @@ describe('migration v17: katalogda serbest birim, quantity_unit CHECK (Teslim Re
     migrate(db);
     const first = layerRows(db);
     migrate(db);
-    expect(readUserVersion(db)).toBe(27);
+    expect(readUserVersion(db)).toBe(28);
     expect(layerRows(db)).toEqual(first);
   });
 
   it('boş veritabanından (v1 -> v17) kurulur', () => {
     const db = openNodeDb();
     migrate(db);
-    expect(readUserVersion(db)).toBe(27);
+    expect(readUserVersion(db)).toBe(28);
   });
 
   it('kalıcılık gidiş-dönüşü: varsayılan birim (alan yok, NULL), farklı birim (tül m², stor mt, jaluzi adet), rustik mt/adet', () => {
@@ -253,7 +253,7 @@ describe('migration v17: katalogda serbest birim, quantity_unit CHECK (Teslim Re
       insert(candidate, 'layer_addons', { id: 'ad1', layer_id: 'tul1', sort_index: 0, name: 'Ek', unit: 'mt', quantity: 1, unit_price: 5, source: 'manual', updated_at: NOW });
 
       expect(inspectBackup(candidate)).toMatchObject({ ok: true, customerCount: 1, orderCount: 1 });
-      expect(readUserVersion(candidate)).toBe(27);
+      expect(readUserVersion(candidate)).toBe(28);
       candidate.close();
 
       const live = openNodeDb();

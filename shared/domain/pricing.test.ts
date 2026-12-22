@@ -600,7 +600,7 @@ describe('serbest birim: satırın birimi kayıttan gelir (Teslim Revize R)', ()
 
 describe('catalogDrift (Teslim AY1)', () => {
   const fabric = (unit: Fabric['unit'], unitPrice: number | null): Fabric => ({
-    id: 'f1', category: 'fabric', brand: 'B', model: 'M', color: null, unit, unitPrice,
+    id: 'f1', category: 'fabric', brand: 'B', brandId: null, model: 'M', color: null, unit, unitPrice,
     priceUpdatedAt: null, lastUsedAt: null, createdAt: '2026-01-01T00:00:00Z', archivedAt: null,
   });
   const tul = (unit?: 'mt' | 'm2' | 'adet', unitPrice: number | null = 100) => ({

@@ -12,12 +12,12 @@ it('rastgele eylem dizisi (rustik atama, geri al/ileri al, kumaş, pencere sil):
   const rnd = (n: number) => { seed = (seed * 1103515245 + 12345) & 0x7fffffff; return (seed >> 8) % n; };
   for (let run = 0; run < 40; run++) {
     useCustomerStore.setState({ customers: [] });
-    useCatalogStore.setState({ fabrics: [], pleatTypes: [] });
+    useCatalogStore.setState({ brands: [], fabrics: [], pleatTypes: [] });
     useMeasurementStore.setState({ orders: [], selectedOrderId: null, rooms: [], selectedRoomId: null, selectedWindowId: null, historyByRoom: {}, editingRoomId: null, editingRoomDraft: '', editingRoomSelectAll: false, editingNote: null });
     const db = openNodeDb(); migrate(db);
     const cat = () => useCatalogStore.getState();
-    const state = () => ({ customers: useCustomerStore.getState().customers, orders: ms().orders, fabrics: cat().fabrics, pleatTypes: cat().pleatTypes, productVariants: cat().productVariants, contractClauses: cat().contractClauses, settings: cat().settings });
-    const persister = createPersister(db, { customers: [], orders: [], fabrics: [], pleatTypes: [], productVariants: [], contractClauses: [], settings: defaultShopSettings() });
+    const state = () => ({ customers: useCustomerStore.getState().customers, orders: ms().orders, brands: cat().brands, fabrics: cat().fabrics, pleatTypes: cat().pleatTypes, productVariants: cat().productVariants, contractClauses: cat().contractClauses, settings: cat().settings });
+    const persister = createPersister(db, { customers: [], orders: [], brands: [], fabrics: [], pleatTypes: [], productVariants: [], contractClauses: [], settings: defaultShopSettings() });
     const cid = useCustomerStore.getState().addCustomer({ name: 'A', phone: '1', address: 'x' })!;
     const mt = cat().addFabric({ category: 'fabric', brand: 'V', model: 'M', color: '', unit: 'mt', unitPrice: 2900 })!;
     const ad = cat().addFabric({ category: 'fabric', brand: 'V', model: 'A', color: '', unit: 'adet', unitPrice: 450 })!;

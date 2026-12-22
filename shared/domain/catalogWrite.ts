@@ -44,6 +44,7 @@ export function createFabric(input: FabricInput, existing: readonly Fabric[], at
     fabric: {
       id,
       ...identity,
+      brandId: null, // sunucu tetiği marka metninden bağlar (Teslim Revize BB)
       unitPrice: input.unitPrice,
       priceUpdatedAt: input.unitPrice === null ? null : at,
       lastUsedAt: null,
@@ -67,6 +68,8 @@ export function editFabric(fabric: Fabric, input: FabricInput, existing: readonl
     fabric: {
       ...fabric,
       ...identity,
+      // Marka metni değiştiyse eski bağ geçersiz: sunucu yeni metinden yeniden bağlar.
+      brandId: clean.brand === fabric.brand ? fabric.brandId : null,
       unitPrice: input.unitPrice,
       priceUpdatedAt: input.unitPrice === fabric.unitPrice ? fabric.priceUpdatedAt : at,
     },

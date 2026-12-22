@@ -23,10 +23,10 @@ function v20Db(): Db {
 
 describe('migration v21 (Teslim Revize AI)', () => {
   it('sürüm 21; kurdele aralığı NULL, diğer ayarlar aynen', () => {
-    expect(CURRENT_SCHEMA_VERSION).toBe(27);
+    expect(CURRENT_SCHEMA_VERSION).toBe(28);
     const db = v20Db();
     migrate(db);
-    expect(readUserVersion(db)).toBe(27);
+    expect(readUserVersion(db)).toBe(28);
     expect(db.all<Row>("SELECT fabric_allowance_cm, min_plise_m2, quantity_round_step, ribbon_spacing_cm FROM shop_settings WHERE id = 'shop'")).toEqual([
       { fabric_allowance_cm: 20, min_plise_m2: 1, quantity_round_step: 0.1, ribbon_spacing_cm: null },
     ]);
@@ -38,7 +38,7 @@ describe('migration v21 (Teslim Revize AI)', () => {
     migrate(db);
     const first = JSON.stringify(db.all('SELECT * FROM shop_settings'));
     migrate(db);
-    expect(readUserVersion(db)).toBe(27);
+    expect(readUserVersion(db)).toBe(28);
     expect(JSON.stringify(db.all('SELECT * FROM shop_settings'))).toBe(first);
   });
 
@@ -56,7 +56,7 @@ describe('migration v21 (Teslim Revize AI)', () => {
     migrate(db);
     const persister = createPersister(db);
     const settings = { ...defaultShopSettings(), ribbonSpacingCm: 50 };
-    const state = { customers: [], orders: [], fabrics: [], pleatTypes: [], productVariants: [], contractClauses: [], settings };
+    const state = { customers: [], orders: [], brands: [], fabrics: [], pleatTypes: [], productVariants: [], contractClauses: [], settings };
     expect(persister.flush(state).status).toBe('written');
     expect(loadAll(db).settings.ribbonSpacingCm).toBe(50);
     expect(persister.flush({ ...state, settings: { ...settings, ribbonSpacingCm: null } }).status).toBe('written');

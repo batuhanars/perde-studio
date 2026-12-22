@@ -2757,5 +2757,5 @@ Contract: `contracts/TESLIM_REVIZE_BA_CONTRACT.md`
 
 Contract: `contracts/TESLIM_REVIZE_BB_CONTRACT.md`
 
-- [ ] BB dev: `brandKey` (TS + SQL), bulut `brands` + `fabrics.brand_id` + tetik + taşıma + senkron + silme listeleri, eski istemci doğrulaması (§3), tablet migration + eşleme + yedek, testler, commit
+- [x] BB dev: `brandKey` (TS + SQL), bulut `brands` + `fabrics.brand_id` + tetik + taşıma + senkron + silme listeleri, eski istemci doğrulaması (§3), tablet migration + eşleme + yedek, testler, commit
 - [ ] PM: uzakta yedek + migration, uzak sayımlar, emülatör release APK (çekiş, yeni kayıt), panel kaydı, eski APK senkronu, push

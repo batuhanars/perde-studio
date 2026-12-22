@@ -34,7 +34,7 @@ let opened: Db[];
 
 function resetStores() {
   useCustomerStore.setState({ customers: [] });
-  useCatalogStore.setState({ fabrics: [], pleatTypes: [], productVariants: [], contractClauses: [], settings: defaultShopSettings() });
+  useCatalogStore.setState({ brands: [], fabrics: [], pleatTypes: [], productVariants: [], contractClauses: [], settings: defaultShopSettings() });
   useBackupStore.setState({ lastBackupAt: null });
   useMeasurementStore.setState({
     orders: [],
@@ -170,7 +170,7 @@ describe('katman fiyatı gidiş-dönüşü', () => {
           rooms: [{ id: 'r1', sortIndex: 0, name: 'Oda 1', windows: [win] }],
         },
       ],
-      fabrics: [],
+      brands: [], fabrics: [],
       pleatTypes: [], productVariants: [], contractClauses: [],
       settings: defaultShopSettings(),
     };
@@ -191,7 +191,7 @@ describe('katalog yazımı', () => {
       {
         id: 'f1',
         category: 'fabric',
-        brand: 'Taç',
+        brand: 'Taç', brandId: null,
         model: 'Gold',
         color: null,
         unit: 'mt',
@@ -205,6 +205,7 @@ describe('katalog yazımı', () => {
     const state = {
       customers: [],
       orders: [],
+      brands: [],
       fabrics,
       pleatTypes: [{ id: 'pl1', sortIndex: 0, name: "3'lü", ratio: 3, archivedAt: null }],
       productVariants: [], contractClauses: [],
@@ -217,7 +218,7 @@ describe('katalog yazımı', () => {
   });
 
   it('diffCatalog: referanslar aynıysa boş; ayar tek satırdır (aynı id\'ye upsert)', () => {
-    const base = { fabrics: [], pleatTypes: [], productVariants: [], contractClauses: [], settings: defaultShopSettings() };
+    const base = { brands: [], fabrics: [], pleatTypes: [], productVariants: [], contractClauses: [], settings: defaultShopSettings() };
     expect(diffCatalog(base, base)).toEqual([]);
 
     const ops = diffCatalog(base, { ...base, settings: { ...defaultShopSettings(), fabricAllowanceCm: 20 } });
@@ -232,7 +233,7 @@ describe('katalog yazımı', () => {
     const fabric: Fabric = {
       id: 'f1',
       category: 'fabric',
-      brand: 'Taç',
+      brand: 'Taç', brandId: null,
       model: 'Gold',
       color: null,
       unit: 'mt',
@@ -286,6 +287,7 @@ describe('katalog yazımı', () => {
           rooms: [{ id: 'r1', sortIndex: 0, name: 'Oda 1', windows: [win] }],
         },
       ],
+      brands: [],
       fabrics: [fabric],
       pleatTypes: [{ id: 'pl1', sortIndex: 0, name: "3'lü", ratio: 3, archivedAt: null }],
       productVariants: [], contractClauses: [],

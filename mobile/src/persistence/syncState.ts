@@ -75,6 +75,7 @@ export function readPendingSummary(db: Db): PendingSummary {
   const customers = db.all<{ n: number }>('SELECT COUNT(*) AS n FROM customers WHERE sync_pending = 1')[0]?.n ?? 0;
   const settingsTables: TableName[] = [
     'shop_settings',
+    'brands',
     'fabrics',
     'fabric_prices',
     'pleat_types',

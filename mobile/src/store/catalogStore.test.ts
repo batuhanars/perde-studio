@@ -8,7 +8,7 @@ const T1 = '2026-10-10T09:00:00.000Z';
 const cat = () => useCatalogStore.getState();
 
 beforeEach(() => {
-  useCatalogStore.setState({ fabrics: [], pleatTypes: [], productVariants: [], contractClauses: [], settings: defaultShopSettings() });
+  useCatalogStore.setState({ brands: [], fabrics: [], pleatTypes: [], productVariants: [], contractClauses: [], settings: defaultShopSettings() });
 });
 
 const GOLD = { category: 'fabric' as const, brand: 'Taç', model: 'Gold', color: 'V2', unit: 'mt' as const, unitPrice: 670 };
@@ -21,6 +21,7 @@ describe('kumaş', () => {
         id,
         category: 'fabric',
         brand: 'Taç',
+        brandId: null,
         model: 'Gold',
         color: null,
         unit: 'mt',

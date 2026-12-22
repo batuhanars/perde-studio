@@ -28,6 +28,8 @@ function fabricName(db: Db, id: string): string | null {
 
 function catalogName(db: Db, table: TableName, id: string): string | null {
   switch (table) {
+    case 'brands':
+      return one<{ name: string }>(db, 'SELECT name FROM brands WHERE id = ?', [id])?.name ?? null;
     case 'fabrics':
     case 'fabric_prices':
       return fabricName(db, id);

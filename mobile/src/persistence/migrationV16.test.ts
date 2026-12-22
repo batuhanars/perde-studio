@@ -59,8 +59,8 @@ describe('migration v16: vergi bilgisi, ödeme şartları, müşteri TC, yeniden
     const db = v15Db();
     migrate(db);
 
-    expect(readUserVersion(db)).toBe(27);
-    expect(CURRENT_SCHEMA_VERSION).toBe(27);
+    expect(readUserVersion(db)).toBe(28);
+    expect(CURRENT_SCHEMA_VERSION).toBe(28);
     const order = db.all<Record<string, SqlValue>>(ORDERS_WITH_PRICES)[0];
     expect(order).toMatchObject({ id: 'o1', deposit: 500, locked_at: NOW, payment_terms: null });
     const shop = db.all<Record<string, SqlValue>>('SELECT * FROM shop_settings')[0];
@@ -81,14 +81,14 @@ describe('migration v16: vergi bilgisi, ödeme şartları, müşteri TC, yeniden
     migrate(db);
     const first = db.all('SELECT * FROM order_contracts');
     migrate(db);
-    expect(readUserVersion(db)).toBe(27);
+    expect(readUserVersion(db)).toBe(28);
     expect(db.all('SELECT * FROM order_contracts')).toEqual(first);
   });
 
   it('boş veritabanından (v1 -> v16) kurulur', () => {
     const db = openNodeDb();
     migrate(db);
-    expect(readUserVersion(db)).toBe(27);
+    expect(readUserVersion(db)).toBe(28);
   });
 
   it('kalıcılık gidiş-dönüşü: payment_terms, vergi dairesi/no, müşteri TC, reopened_at', () => {
@@ -107,8 +107,8 @@ describe('migration v16: vergi bilgisi, ödeme şartları, müşteri TC, yeniden
     applyRowOps(
       db,
       diffCatalog(
-        { fabrics: [], pleatTypes: [], productVariants: [], contractClauses: [], settings: loaded.settings },
-        { fabrics: [], pleatTypes: [], productVariants: [], contractClauses: [], settings },
+        { brands: [], fabrics: [], pleatTypes: [], productVariants: [], contractClauses: [], settings: loaded.settings },
+        { brands: [], fabrics: [], pleatTypes: [], productVariants: [], contractClauses: [], settings },
       ),
       NOW,
     );

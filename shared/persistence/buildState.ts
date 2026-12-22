@@ -1,8 +1,10 @@
 import { defaultShopSettings, type Fabric, type PleatType, type ProductVariant, type ShopSettings } from '../domain/catalog';
+import type { Brand } from '../domain/brand';
 import type { ContractClause } from '../domain/contractClause';
 import type { Customer } from '../domain/customer';
 import type { Order } from '../domain/order';
 import {
+  rowToBrand,
   rowToContractClause,
   rowToCustomer,
   rowToFabric,
@@ -25,6 +27,8 @@ import {
 export interface PersistedState {
   customers: Customer[];
   orders: Order[]; // arşivliler dahil
+  /** Markalar (Teslim Revize BB); arşivliler dahil. Bu turda yalnız okunur, ekran yok. */
+  brands: Brand[];
   /** Katalog (Fiyat contract §4c); arşivliler dahil. */
   fabrics: Fabric[];
   pleatTypes: PleatType[];
@@ -166,6 +170,7 @@ export function buildState(rows: LiveRows): PersistedState {
 
   const fabricPrices = byId(rows.fabric_prices);
   const variantPrices = byId(rows.variant_prices);
+  const brands = rows.brands.map(rowToBrand);
   const fabrics = rows.fabrics.map((row) => rowToFabric(row, fabricPrices.get(row.id)));
   const pleatTypes = rows.pleat_types.map(rowToPleatType);
   const productVariants = rows.product_variants.map((row) => rowToProductVariant(row, variantPrices.get(row.id)));
@@ -173,5 +178,5 @@ export function buildState(rows: LiveRows): PersistedState {
   const settingsRow = rows.shop_settings[0];
   const settings = settingsRow === undefined ? defaultShopSettings() : rowToSettings(settingsRow);
 
-  return { customers, orders, fabrics, pleatTypes, productVariants, contractClauses, settings };
+  return { customers, orders, brands, fabrics, pleatTypes, productVariants, contractClauses, settings };
 }

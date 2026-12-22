@@ -276,7 +276,7 @@ describe('orderSummaryRows (Ö4)', () => {
     {
       id: 'f1',
       category: 'fabric',
-      brand: 'Taç',
+      brand: 'Taç', brandId: null,
       model: 'Gold',
       color: 'V2',
       unit: 'mt',

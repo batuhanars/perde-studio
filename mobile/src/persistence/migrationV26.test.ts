@@ -33,14 +33,14 @@ function fillV25(db: Db): void {
 
 describe('migration v26 (Senkron K4b-1)', () => {
   it('v25 veritabanı korunur; senkron sütunları varsayılanla (bekleyen yok)', () => {
-    expect(CURRENT_SCHEMA_VERSION).toBe(27);
+    expect(CURRENT_SCHEMA_VERSION).toBe(28);
     const db = openNodeDb();
     fillV25(db);
     const before = ['customers', 'orders', 'rooms', 'order_payments', 'shop_settings'].map((t) => db.all<Row>(`SELECT * FROM ${t}`));
 
     migrate(db);
 
-    expect(readUserVersion(db)).toBe(27);
+    expect(readUserVersion(db)).toBe(28);
     const after = ['customers', 'orders', 'rooms', 'order_payments', 'shop_settings'].map((t) => stripSync(withPrices<Row>(db, t)));
     expect(after).toEqual(before);
     for (const table of ['customers', 'orders', 'rooms', 'order_payments', 'shop_settings']) {
@@ -51,10 +51,10 @@ describe('migration v26 (Senkron K4b-1)', () => {
     expect(loadAll(db).orders[0]).toMatchObject({ id: 'o1', deposit: 12000, depositMethod: 'cash' });
   });
 
-  it('22 yerel tablonun (16 ana + 6 fiyat, v27) hepsinde üç sütun var; sync_pending 0/1 dışını reddeder', () => {
+  it('23 yerel tablonun (17 ana + 6 fiyat, v28) hepsinde üç sütun var; sync_pending 0/1 dışını reddeder', () => {
     const db = openNodeDb();
     migrate(db);
-    expect(SEED_ORDER).toHaveLength(22);
+    expect(SEED_ORDER).toHaveLength(23);
     for (const table of SEED_ORDER) {
       const names = db.all<{ name: string }>(`PRAGMA table_info(${table})`).map((column) => column.name);
       expect(names).toEqual(expect.arrayContaining(['sync_pending', 'sync_rev', 'sync_changed_at']));
@@ -67,6 +67,6 @@ describe('migration v26 (Senkron K4b-1)', () => {
     const db = openNodeDb();
     migrate(db);
     migrate(db);
-    expect(readUserVersion(db)).toBe(27);
+    expect(readUserVersion(db)).toBe(28);
   });
 });

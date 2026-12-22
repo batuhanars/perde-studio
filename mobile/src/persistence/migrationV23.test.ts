@@ -50,10 +50,10 @@ function v22Db(): Db {
 
 describe('migration v23 (Teslim Revize AN)', () => {
   it('sürüm 23; eski kalemler (kaynak, durum, sıra) korunur, indeks yerinde', () => {
-    expect(CURRENT_SCHEMA_VERSION).toBe(27);
+    expect(CURRENT_SCHEMA_VERSION).toBe(28);
     const db = v22Db();
     migrate(db);
-    expect(readUserVersion(db)).toBe(27);
+    expect(readUserVersion(db)).toBe(28);
     expect(db.all<Row>('SELECT a.id, a.source, a.supply_status, a.sort_index, ap.unit_price FROM layer_addons a LEFT JOIN addon_prices ap ON ap.id = a.id ORDER BY a.sort_index')).toEqual([
       { id: 'ad1', source: 'drive', supply_status: 'ordered', sort_index: 0, unit_price: 1200 },
       { id: 'ad2', source: 'option', supply_status: 'not_ordered', sort_index: 1, unit_price: null },
@@ -115,7 +115,7 @@ describe('migration v23 (Teslim Revize AN)', () => {
     };
     const customer = { id: 'c1', name: 'Ayşe', phone: null, address: null, createdAt: NOW, archivedAt: null };
     const productVariants = [{ id: 'p1', productType: 'plise' as const, sortIndex: 0, name: 'Slim', unit: 'adet' as const, unitPrice: 400, optionKey: 'slim', archivedAt: null }];
-    const state = { customers: [customer], orders: [order], fabrics: [], pleatTypes: [], productVariants, contractClauses: [], settings: defaultShopSettings() };
+    const state = { customers: [customer], orders: [order], brands: [], fabrics: [], pleatTypes: [], productVariants, contractClauses: [], settings: defaultShopSettings() };
     expect(persister.flush(state).status).toBe('written');
     const loaded = loadAll(db);
     expect(loaded.productVariants).toEqual(productVariants);
@@ -136,7 +136,7 @@ describe('migration v23 (Teslim Revize AN)', () => {
       const candidate = openNodeDb(file);
       fillV22(candidate);
       expect(inspectBackup(candidate)).toMatchObject({ ok: true, customerCount: 1, orderCount: 1 });
-      expect(readUserVersion(candidate)).toBe(27);
+      expect(readUserVersion(candidate)).toBe(28);
       candidate.close();
 
       const live = openNodeDb();

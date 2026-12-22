@@ -27,7 +27,7 @@ function resetStores() {
     editingRoomDraft: '',
     editingRoomSelectAll: false,
   });
-  useCatalogStore.setState({ fabrics: [], pleatTypes: [], productVariants: [], contractClauses: [], settings: defaultShopSettings() });
+  useCatalogStore.setState({ brands: [], fabrics: [], pleatTypes: [], productVariants: [], contractClauses: [], settings: defaultShopSettings() });
   ms().createOrder('test-customer');
   ms().addRoom();
 }
@@ -289,7 +289,7 @@ describe('satırda tür: fark kalemi, kayıt fiyatı, kaldırma', () => {
 describe('görünüm: kumaş sütunu', () => {
   const variants: ProductVariant[] = [{ id: 'v1', productType: 'jaluzi', sortIndex: 0, name: 'Ahşap 25 mm', unit: 'm2', unitPrice: 900, optionKey: null, archivedAt: '2026-11-01T00:00:00.000Z' }];
   const fabrics = [
-    { id: 'f1', category: 'mechanical' as const, brand: 'Taç', model: 'Picasso', color: 'Beyaz', unit: 'm2' as const, unitPrice: 555, priceUpdatedAt: null, lastUsedAt: null, createdAt: T0, archivedAt: null },
+    { id: 'f1', category: 'mechanical' as const, brand: 'Taç', brandId: null, model: 'Picasso', color: 'Beyaz', unit: 'm2' as const, unitPrice: 555, priceUpdatedAt: null, lastUsedAt: null, createdAt: T0, archivedAt: null },
   ];
 
   function jaluziLayer(pricing: Partial<ProductLayer['pricing']>): ProductLayer {

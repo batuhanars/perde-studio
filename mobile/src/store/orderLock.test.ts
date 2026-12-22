@@ -16,7 +16,7 @@ let orderId: string;
 let fabricId: string;
 
 beforeEach(() => {
-  useCatalogStore.setState({ fabrics: [], pleatTypes: [] });
+  useCatalogStore.setState({ brands: [], fabrics: [], pleatTypes: [] });
   useMeasurementStore.setState({
     orders: [],
     orderNumberFloor: 0,

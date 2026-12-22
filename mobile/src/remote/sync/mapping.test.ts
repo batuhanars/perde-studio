@@ -2,7 +2,7 @@ import { applyPulledRows } from '../../persistence/applyRowOps';
 import { migrate } from '../../persistence/migrations';
 import { TABLE_COLUMNS, type TableName, type TableRowMap } from '@shared/persistence/rows';
 import { openNodeDb } from '../../persistence/testing/nodeDb';
-import { clearPending, FIXTURE, IDS, seedFixture } from '../../persistence/testing/syncFixture';
+import { clearPending, FIXTURE, IDS, NOW, seedFixture } from '../../persistence/testing/syncFixture';
 import { fromCloud, toCloud, type CloudEntry, type CloudRow, type CloudTable, type PulledPayload } from '@shared/sync/mapping';
 
 // Senkron K4b-2 / K4b2-3: eşleme gidiş-dönüşü, 22 tablo (16 ana + 6 fiyat; test 5). Yerel yapı bulutla bire bir (v27).
@@ -49,8 +49,8 @@ function expectedAfterTrip(table: TableName, row: TableRowMap[TableName]): unkno
 }
 
 describe('eşleme gidiş-dönüşü: fromCloud(toCloud(x)) == x', () => {
-  it('fixture 22 tablonun hepsini kapsar', () => {
-    expect(TABLES).toHaveLength(22);
+  it('fixture 23 tablonun hepsini kapsar', () => {
+    expect(TABLES).toHaveLength(23);
     for (const table of TABLES) expect(FIXTURE[table].length).toBeGreaterThan(0);
   });
 
@@ -157,6 +157,49 @@ describe('eşleme tablosu (K3 §3 bulut sütunları)', () => {
       id: IDS.fabric,
       row: { id: IDS.fabric, unit_price: 120.5, price_updated_at: '2026-11-20T08:00:00.000Z', deleted: false },
     });
+  });
+
+  it('brands (Teslim Revize BB): aynı adlı bulut tablosu, kumaş satırı brand_id taşır; marka kayıtları kumaştan ÖNCE çekilir', () => {
+    const [brand] = entriesOf('brands', FIXTURE.brands[0]);
+    expect(brand).toEqual({
+      table: 'brands',
+      id: IDS.brand,
+      row: {
+        id: IDS.brand,
+        name: 'Marka',
+        supplier_name: 'Örnek Tedarik Ltd.',
+        phone: '0500 000 00 01',
+        email: null,
+        address: null,
+        note: 'Deneme',
+        created_at: NOW,
+        archived_at: null,
+        deleted: false,
+      },
+    });
+    const [fabric] = entriesOf('fabrics', FIXTURE.fabrics[0]);
+    expect(fabric.row.brand_id).toBe(IDS.brand);
+
+    const pulled = fromCloud(asPulled([...entriesOf('fabrics', FIXTURE.fabrics[0]), ...entriesOf('brands', FIXTURE.brands[0])], false));
+    expect(Object.keys(pulled).indexOf('brands')).toBeLessThan(Object.keys(pulled).indexOf('fabrics'));
+    expect(pulled.fabrics![0].row.brand_id).toBe(IDS.brand);
+  });
+
+  it('eski biçimli çekme (sunucuda brand_id sütunu yok / marka tablosu yok): kumaş brand_id null gelir, çökmez', () => {
+    const [fabric] = entriesOf('fabrics', FIXTURE.fabrics[0]);
+    const { brand_id: _dropped, ...legacyRow } = fabric.row;
+    const pulled = fromCloud(asPulled([{ ...fabric, row: legacyRow }], false));
+    expect(pulled.fabrics![0].row.brand_id).toBeNull();
+    expect(pulled.brands).toBeUndefined();
+  });
+
+  it('bilinmeyen tablo anahtarı ve bilinmeyen sütun çekmede yok sayılır', () => {
+    const payload = asPulled(entriesOf('fabrics', FIXTURE.fabrics[0]), false);
+    (payload.tables as Record<string, unknown[]>).gelecek_tablo = [{ id: 'x', deleted: false }];
+    payload.tables.fabrics![0] = { ...payload.tables.fabrics![0], gelecek_sutun: 'x' };
+    const pulled = fromCloud(payload);
+    expect(Object.keys(pulled)).toEqual(['fabrics']);
+    expect(pulled.fabrics![0].row).not.toHaveProperty('gelecek_sutun');
   });
 
   it('variant_prices, order_item_prices ve addon_prices aynı adlı bulut tablosuna gider', () => {

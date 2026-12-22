@@ -32,7 +32,7 @@ function liveSnapshot() {
 
 beforeEach(() => {
   useCatalogStore.setState({
-    fabrics: [],
+    brands: [], fabrics: [],
     pleatTypes: [],
     productVariants: [], contractClauses: [],
     settings: { fabricAllowanceCm: null, shopName: 'Yıldırım Perde', shopAddress: null, shopPhone: null, shopLogo: null, shopTaxOffice: null, shopTaxNumber: null, minPliseM2: null, minMechanicalM2: null, quantityRoundStep: null, ribbonSpacingCm: null , deliveryReminderDays: null},

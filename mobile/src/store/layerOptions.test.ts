@@ -23,7 +23,7 @@ function resetStores() {
     editingRoomDraft: '',
     editingRoomSelectAll: false,
   });
-  useCatalogStore.setState({ fabrics: [], pleatTypes: [], settings: defaultShopSettings() });
+  useCatalogStore.setState({ brands: [], fabrics: [], pleatTypes: [], settings: defaultShopSettings() });
   ms().createOrder('test-customer');
   ms().addRoom();
 }

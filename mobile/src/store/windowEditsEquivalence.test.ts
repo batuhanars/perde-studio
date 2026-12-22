@@ -18,7 +18,7 @@ const win = () => ms().rooms.find((r) => r.id === ms().selectedRoomId)!.windows[
 let orderId: string;
 
 beforeEach(() => {
-  useCatalogStore.setState({ fabrics: [], pleatTypes: [], settings: defaultShopSettings() });
+  useCatalogStore.setState({ brands: [], fabrics: [], pleatTypes: [], settings: defaultShopSettings() });
   useMeasurementStore.setState({
     orders: [], orderNumberFloor: 0, selectedOrderId: null, rooms: [], selectedRoomId: null,
     selectedWindowId: null, historyByRoom: {}, editingNote: null, editingRoomId: null,

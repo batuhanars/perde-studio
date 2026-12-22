@@ -32,6 +32,7 @@ function fabric(overrides: Partial<Fabric> & { id: string }): Fabric {
   return {
     category: 'fabric',
     brand: 'Taç',
+    brandId: null,
     model: 'Gold',
     color: 'V2',
     unit: 'mt',
@@ -196,6 +197,7 @@ describe('katalog ekranı yardımcıları (Fiyat Tur P2)', () => {
     id: Math.random().toString(),
     category: 'fabric',
     brand: 'Taç',
+    brandId: null,
     model: 'Gold',
     color: null,
     unit: 'mt',

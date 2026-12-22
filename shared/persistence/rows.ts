@@ -1,3 +1,4 @@
+import type { Brand } from '../domain/brand';
 import type { CatalogCategory, Fabric, PleatType, ProductVariant, ShopSettings } from '../domain/catalog';
 import { parseContractSnapshot, type OrderContract } from '../domain/contract';
 import type { ContractClause } from '../domain/contractClause';
@@ -49,6 +50,7 @@ export type TableName =
   | 'product_layers'
   | 'rustik_attachments'
   | 'layer_addons'
+  | 'brands'
   | 'fabrics'
   | 'pleat_types'
   | 'product_variants'
@@ -68,6 +70,7 @@ export type TableName =
  */
 export const TABLES_PARENT_FIRST: readonly TableName[] = [
   'customers',
+  'brands',
   'fabrics',
   'fabric_prices',
   'pleat_types',
@@ -270,10 +273,25 @@ export interface RustikAttachmentRow {
   order_id: string;
 }
 
+/** Marka (v28, Teslim Revize BB). */
+export interface BrandRow {
+  id: string;
+  name: string;
+  supplier_name: string | null;
+  phone: string | null;
+  email: string | null;
+  address: string | null;
+  note: string | null;
+  created_at: string;
+  archived_at: string | null;
+}
+
 export interface FabricRow {
   id: string;
   category: CatalogCategory;
   brand: string;
+  /** Bağlı marka (v28); sunucu tetiği metinden bağlar, yerelde yeni kayıtta `null` itilir. */
+  brand_id: string | null;
   model: string;
   color: string | null;
   unit: FabricUnit;
@@ -350,6 +368,7 @@ export interface TableRowMap {
   product_layers: ProductLayerRow;
   rustik_attachments: RustikAttachmentRow;
   layer_addons: LayerAddonRow;
+  brands: BrandRow;
   fabrics: FabricRow;
   pleat_types: PleatTypeRow;
   product_variants: ProductVariantRow;
@@ -426,10 +445,12 @@ export const TABLE_COLUMNS: { [T in TableName]: readonly (keyof TableRowMap[T] &
   ],
   rustik_attachments: ['id', 'rustik_layer_id', 'order_id'],
   layer_addons: ['id', 'layer_id', 'order_id', 'sort_index', 'name', 'unit', 'quantity', 'source', 'supply_status'],
+  brands: ['id', 'name', 'supplier_name', 'phone', 'email', 'address', 'note', 'created_at', 'archived_at'],
   fabrics: [
     'id',
     'category',
     'brand',
+    'brand_id',
     'model',
     'color',
     'unit',
@@ -673,12 +694,27 @@ export function fabricToRow(fabric: Fabric): FabricRow {
     id: fabric.id,
     category: fabric.category,
     brand: fabric.brand,
+    brand_id: fabric.brandId,
     model: fabric.model,
     color: fabric.color,
     unit: fabric.unit,
     last_used_at: fabric.lastUsedAt,
     created_at: fabric.createdAt,
     archived_at: fabric.archivedAt,
+  };
+}
+
+export function brandToRow(brand: Brand): BrandRow {
+  return {
+    id: brand.id,
+    name: brand.name,
+    supplier_name: brand.supplierName,
+    phone: brand.phone,
+    email: brand.email,
+    address: brand.address,
+    note: brand.note,
+    created_at: brand.createdAt,
+    archived_at: brand.archivedAt,
   };
 }
 
@@ -791,11 +827,26 @@ export function rowToSegment(row: WidthSegmentRow): WidthSegment {
 }
 
 /** Fiyat satırı yoksa (olmamalı) fiyat alanları `null`: boş ölçü gibi, `0` değil. */
+export function rowToBrand(row: BrandRow): Brand {
+  return {
+    id: row.id,
+    name: row.name,
+    supplierName: row.supplier_name,
+    phone: row.phone,
+    email: row.email,
+    address: row.address,
+    note: row.note,
+    createdAt: row.created_at,
+    archivedAt: row.archived_at,
+  };
+}
+
 export function rowToFabric(row: FabricRow, price?: FabricPriceRow): Fabric {
   return {
     id: row.id,
     category: row.category,
     brand: row.brand,
+    brandId: row.brand_id,
     model: row.model,
     color: row.color,
     unit: row.unit,

@@ -33,6 +33,7 @@ function currentState(): PersistedState {
   return {
     customers: useCustomerStore.getState().customers,
     orders: useMeasurementStore.getState().orders,
+    brands: useCatalogStore.getState().brands,
     fabrics: useCatalogStore.getState().fabrics,
     pleatTypes: useCatalogStore.getState().pleatTypes,
     productVariants: useCatalogStore.getState().productVariants,
@@ -96,6 +97,7 @@ export function startPersistence(options: PersistenceOptions = {}): PersistenceS
       failedAttempt !== null &&
       failedAttempt.customers === state.customers &&
       failedAttempt.orders === state.orders &&
+      failedAttempt.brands === state.brands &&
       failedAttempt.fabrics === state.fabrics &&
       failedAttempt.pleatTypes === state.pleatTypes &&
       failedAttempt.productVariants === state.productVariants &&

@@ -30,6 +30,7 @@ const fabric = (overrides: Partial<Fabric> = {}): Fabric => ({
   id: 'f1',
   category: 'fabric',
   brand: 'Marka',
+  brandId: null,
   model: 'Model 1',
   color: 'Krem',
   unit: 'mt',
@@ -151,6 +152,7 @@ function order(overrides: Partial<Order> = {}, layers: ProductLayer[] = [tul(), 
 }
 
 const CATALOG = {
+  brands: [],
   fabrics: [fabric(), fabric({ id: 'f2', model: 'Model 2', unitPrice: null, priceUpdatedAt: null, lastUsedAt: null })],
   pleatTypes: [pleat],
   productVariants: [variant(), variant({ id: 'v2', name: 'Fiyatsız', unitPrice: null })],
@@ -166,7 +168,7 @@ function state(orders: Order[] = [order()]): PersistedState {
   };
 }
 
-const EMPTY: PersistedState = { customers: [], orders: [], fabrics: [], pleatTypes: [], productVariants: [], contractClauses: [], settings: defaultShopSettings() };
+const EMPTY: PersistedState = { customers: [], orders: [], brands: [], fabrics: [], pleatTypes: [], productVariants: [], contractClauses: [], settings: defaultShopSettings() };
 
 function written(next: PersistedState = state()): Db {
   const db = openNodeDb();
@@ -433,7 +435,7 @@ describe('yedek (test 6): v26 yedeği v27 uygulamada geri yüklenir', () => {
     const candidate = openNodeDb(backupPath);
     const inspection = inspectBackup(candidate);
     expect(inspection).toEqual({ ok: true, snapshotAt: T0, customerCount: 1, orderCount: 2 });
-    expect(readUserVersion(candidate)).toBe(27);
+    expect(readUserVersion(candidate)).toBe(28);
     candidate.close();
 
     // canlı veritabanı v27, içinde başka veri var

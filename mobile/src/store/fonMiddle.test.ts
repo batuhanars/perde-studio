@@ -28,7 +28,7 @@ function resetStores() {
     editingRoomDraft: '',
     editingRoomSelectAll: false,
   });
-  useCatalogStore.setState({ fabrics: [], pleatTypes: [], settings: defaultShopSettings() });
+  useCatalogStore.setState({ brands: [], fabrics: [], pleatTypes: [], settings: defaultShopSettings() });
   ms().createOrder('test-customer');
   ms().addRoom();
 }
@@ -202,7 +202,7 @@ describe('kalıcılık gidiş-dönüşü (M6/1)', () => {
   it('segment_id fonda yazılır ve okunur; duvar silme ve geri al sonrası da loadAll === store', () => {
     const db = openNodeDb();
     migrate(db);
-    const catalog = { fabrics: [], pleatTypes: [], productVariants: [], contractClauses: [], settings: defaultShopSettings() };
+    const catalog = { brands: [], fabrics: [], pleatTypes: [], productVariants: [], contractClauses: [], settings: defaultShopSettings() };
     const persister = createPersister(db, { customers: [], orders: [], ...catalog });
     const customerId = useCustomerStore.getState().addCustomer({ name: 'Ayşe', phone: '0532', address: 'Kadıköy' })!;
     const flush = () => persister.flush({ customers: useCustomerStore.getState().customers, orders: ms().orders, ...catalog });

@@ -10,7 +10,7 @@ const fabrics: Fabric[] = [
   {
     id: 'f1',
     category: 'fabric',
-    brand: 'Taç',
+    brand: 'Taç', brandId: null,
     model: 'Linen',
     color: null,
     unit: 'mt',

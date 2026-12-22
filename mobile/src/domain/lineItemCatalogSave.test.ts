@@ -6,7 +6,7 @@ import { useCatalogStore } from '../store/catalogStore';
 const cat = () => useCatalogStore.getState();
 
 beforeEach(() => {
-  useCatalogStore.setState({ fabrics: [], pleatTypes: [], productVariants: [], contractClauses: [], settings: defaultShopSettings() });
+  useCatalogStore.setState({ brands: [], fabrics: [], pleatTypes: [], productVariants: [], contractClauses: [], settings: defaultShopSettings() });
 });
 
 const base = { category: 'side_product' as const, brand: 'Korniş', model: 'Alüminyum', unit: 'mt' as const, priceText: '85,5' };

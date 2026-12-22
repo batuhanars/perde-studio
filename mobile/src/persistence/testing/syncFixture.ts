@@ -4,7 +4,7 @@ import type { RowOp } from '../diff';
 import { TABLES_PARENT_FIRST, type TableName, type TableRowMap } from '@shared/persistence/rows';
 
 /**
- * Senkron testlerinin ortak fixture'ı (K4b): 22 yerel tablonun (16 ana + 6 fiyat) hepsinde en az bir satır. Bütün değerler
+ * Senkron testlerinin ortak fixture'ı (K4b): 23 yerel tablonun (17 ana + 6 fiyat) hepsinde en az bir satır. Bütün değerler
  * UYDURMA (gerçek kişi / pilot verisi yok); kimlikler UUID biçiminde (bulut `uuid` ister).
  * Satır tipleri yerel (`TableRowMap`): eşleme testleri doğrudan, kalıcılık testleri `seedFixture` ile kullanır.
  */
@@ -32,6 +32,7 @@ export const IDS = {
   variant: id(16),
   clause: id(17),
   customer2: id(18),
+  brand: id(19),
 } as const;
 
 export const FIXTURE: { [T in TableName]: TableRowMap[T][] } = {
@@ -39,11 +40,25 @@ export const FIXTURE: { [T in TableName]: TableRowMap[T][] } = {
     { id: IDS.customer, name: 'Deneme Müşteri', phone: '0500 000 00 00', address: 'Örnek Mah. 1', created_at: NOW, archived_at: null },
     { id: IDS.customer2, name: 'İkinci Deneme', phone: null, address: null, created_at: NOW, archived_at: '2026-11-29T09:00:00.000Z' },
   ],
+  brands: [
+    {
+      id: IDS.brand,
+      name: 'Marka',
+      supplier_name: 'Örnek Tedarik Ltd.',
+      phone: '0500 000 00 01',
+      email: null,
+      address: null,
+      note: 'Deneme',
+      created_at: NOW,
+      archived_at: null,
+    },
+  ],
   fabrics: [
     {
       id: IDS.fabric,
       category: 'fabric',
       brand: 'Marka',
+      brand_id: IDS.brand,
       model: 'Model 1',
       color: 'Krem',
       unit: 'mt',

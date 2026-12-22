@@ -120,7 +120,7 @@ grant usage on schema t to authenticated, anon;
 
 create function t.all_tables() returns text[] language sql as $$
   select array[
-    'company_settings',
+    'company_settings', 'brands',
     'fabrics', 'pleat_types', 'product_variants', 'contract_clauses',
     'customers', 'orders', 'rooms', 'windows', 'width_segments', 'product_layers',
     'layer_addons', 'rustik_attachments', 'order_items', 'order_payments', 'order_contracts',

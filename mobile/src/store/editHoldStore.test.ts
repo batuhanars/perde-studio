@@ -43,7 +43,7 @@ beforeEach(() => {
   mockClaim.mockReset();
   mockRelease.mockReset();
   useEditHoldStore.setState({ holders: {}, mine: {}, released: {} });
-  useCatalogStore.setState({ fabrics: [], pleatTypes: [], productVariants: [], contractClauses: [] });
+  useCatalogStore.setState({ brands: [], fabrics: [], pleatTypes: [], productVariants: [], contractClauses: [] });
   useCustomerStore.setState({ customers: [] });
   useMeasurementStore.setState({ orders: [], orderNumberFloor: 0, selectedOrderId: null, rooms: [], selectedRoomId: null, selectedWindowId: null, historyByRoom: {} });
   orderId = ms().createOrder('c1');

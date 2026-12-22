@@ -9,7 +9,7 @@ import { TABLE_COLUMNS, TABLES_PARENT_FIRST, type TableName } from '@shared/pers
 import { openNodeDb } from './testing/nodeDb';
 
 const T0 = '2026-10-09T10:00:00.000Z';
-const CATALOG = { fabrics: [], pleatTypes: [], productVariants: [], contractClauses: [], settings: defaultShopSettings() };
+const CATALOG = { brands: [], fabrics: [], pleatTypes: [], productVariants: [], contractClauses: [], settings: defaultShopSettings() };
 
 function fon(id: string, side: 'left' | 'right'): ProductLayer {
   return { id, type: 'fon', segmentId: null, included: true, supplyStatus: 'not_ordered' as const, addons: [], options: { color: null, gather: false, border: null, fringe: null, pompom: null }, pricing: emptyPricing(), side, width: 180, height: 255, note: null };
