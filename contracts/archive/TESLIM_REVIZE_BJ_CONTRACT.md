@@ -1,6 +1,6 @@
 # Teslim Revize BJ — İmalat föyü yerleşimi: çizim üstte, tablo altta — 2026-12-22
 
-**Durum:** DEVREDİLDİ 2026-12-22 (sahibi: "tablo altta tasarım üstte olsun, tablo geniş geniş görünsün", Müşteri Teklifi gibi).
+**Durum:** BİTTİ 2026-12-22 (PM: emülatör release APK + panel; çizim üstte, tablo tam genişlik, kumaş sarmıyor, tek "İş #8 · tarih"; teklif snapshot aynen; push).
 **Kapsam:** `shared/documents/renderDocumentHtml.ts` (tablet PDF'i ve panel aynı üreticiden). Müşteri Teklifi ve sözleşme DEĞİŞMEZ (snapshot'ları aynen kalmalı). Şema, paket, migration yok. Rustik çizimi DEĞİŞMEZ (sahibi: "kalsın").
 
 ## 1. Yerleşim
