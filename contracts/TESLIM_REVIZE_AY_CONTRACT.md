@@ -44,9 +44,10 @@ Katalog kaydı seçilince birim ve birim fiyat satıra **kopyalanır** (`shared/
 Çizim (üst üste binme) sırası bugün arkadan öne: duvar kağıdı → güneşlik → tül → mekanikler → fon → zincirler → rustik (`productLayerPlacements` dönüş sırası + `shared/drawing/patternGeometry.ts` `layerDrawList`). Perdeci tülü "en altta" görüyor, yanlış. Gerçekte stor/jaluzi/plise cama en yakın, önünde tül, en önde fon.
 
 ### Karar — KİLİTLİ (sahibi onayı 12-22)
-1. **Yeni çizim sırası, arkadan öne:** duvar kağıdı → **mekanikler** (stor, dikey stor, zebra, tül stor, jaluzi, plise ve ileride gelecek mekanikler; `isMechanicalType`) → **tül** → **güneşlik** → **fon** → zincirler → rustik.
+1. **(ESKİ, aşağıdaki AY2b düzeltmesi geçerli) Yeni çizim sırası, arkadan öne:** duvar kağıdı → **mekanikler** (stor, dikey stor, zebra, tül stor, jaluzi, plise ve ileride gelecek mekanikler; `isMechanicalType`) → **tül** → **güneşlik** → **fon** → zincirler → rustik.
    - Güneşlik artık tülün **önünde** (C4-c "güneşlik tülün arkasında" kararı bununla değişir; sahibi onayı).
    - Zincirler ve rustik bugünkü gibi en sonda (şekillerin üstünde).
+   - **DÜZELTME 2026-12-22 (AY2b, sahibi onayı):** güneşlik opak tam gövde dolgu; tülün önünde tülü ve mekanikleri tamamen örtüyordu (PM önerisi hatalıydı). **Geçerli sıra, arkadan öne:** duvar kağıdı → **güneşlik** → mekanikler → tül → fon → zincirler → rustik. Güneşlik C4-c'deki gibi en arkada (duvar kağıdının önünde).
 2. **Yalnız görünüm değişir.** `productLayers` sırası, panel/tablet ürün listeleri, etiket yerleşimi (`fullWidthLabelLayout`, etiket sütunu sırası), geometri, veri değişmez.
 3. **Tek kaynak `layerDrawList`.** Sıra orada uygulanır; tablet Skia (`ProductLayerShapes`), panel SVG (`windowScreenSvg.ts`) ve PDF çizimi (`windowSketch.ts`) hepsi bu listeyi okuduğu için üçü birlikte değişir. Bu bilerek: PDF ölçü ekranıyla birebir kuralı (Tur C). `productLayerPlacements` dönüş sırası DEĞİŞMEZ (tabletin dokunma sırası ondan okunur, aşağıda 4).
 4. **Dokunma önceliği DEĞİŞMEZ** (D7g: dokunulan noktada en öndeki perde doğrudan açılır; tül tam gövdeyi kapladığı için yeni sırayla mekaniğe dokunan tülü açardı). Bugünkü öncelik, önce gelen kazanır: rustik → fon → mekanik → tül → güneşlik → duvar kağıdı.
