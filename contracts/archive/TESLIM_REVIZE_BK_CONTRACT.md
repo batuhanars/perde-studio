@@ -1,6 +1,6 @@
 # Teslim Revize BK — Renk kaydı: son kullanılan renkler — 2026-12-22
 
-**Durum:** DEVREDİLDİ 2026-12-22 (perdeci revizeleri madde 10; sahibi öneri (a)yı onayladı: "renk kaydını öneriyle yazıp devredebilirsin").
+**Durum:** BİTTİ 2026-12-22 (PM: emülatör release APK — boşken satır yok, storda yeşil seç → öbür storda "Son kullanılanlar" başta, dokun = seç + kapat; panel güneşlikte aynı yeşil, tıkla → yazıldı, tablete indi; push). Not: sıralama işin tarihine göre (Order.updatedAt yok); eski işte seçilen renk başa çıkmaz, gerekirse sonra.
 **Kapsam:** tablet (`mobile/`) + panel (`panel/`) + saf yardımcı `shared/`. **Yeni tablo/alan YOK, migration YOK, bulut şeması değişmez, paket yok.** Hazır renk listesi YOK (iptal edildi); adlı renk kaydı YOK (perdecinin şeması gelince ayrıca konuşulur).
 
 ## 1. Kaynak: siparişlerde kullanılmış renkler
