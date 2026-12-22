@@ -1,6 +1,6 @@
 # Teslim Revize BH3 — Panel belgeleri: A4 önizleme + Gönder — 2026-12-22
 
-**Durum:** DEVREDİLDİ 2026-12-22 (sahibi: "föyler tam A4 gibi görünmüyor, kenarlardan boşluk; panelde gönderme yok, WhatsApp ve mail açtırabiliriz" → seçenek a onaylı).
+**Durum:** BİTTİ 2026-12-22 (PM: panel yerel vite + canlı veri; A4 595×842 + PAGE_MARGIN, uzun belge uzar; wa.me tedarikçi/müşteri/numarasız doğru; föyde Gönder sonrası soru; mailto birim testle; push).
 **Kapsam:** yalnız panel (`panel/`). Tablet ve `shared/` belge HTML'i DEĞİŞMEZ (basılan PDF'te `@page { margin: PAGE_MARGIN }` zaten var; sorun panelin önizleme çerçevesi). Bulut şeması değişmez. **Yeni paket yok.**
 Kapsam DIŞI: tarayıcıda gerçek PDF dosyası üretip indirme / paylaş penceresi (paket ister, ayrı karar).
 

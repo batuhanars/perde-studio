@@ -2808,10 +2808,10 @@ Contract: `contracts/archive/TESLIM_REVIZE_BH2_CONTRACT.md`
 
 # Teslim Revize BH3 — Panel belgeleri: A4 önizleme + Gönder (2026-12-22)
 
-Contract: `contracts/TESLIM_REVIZE_BH3_CONTRACT.md`
+Contract: `contracts/archive/TESLIM_REVIZE_BH3_CONTRACT.md`
 
 - [x] BH3 dev: dört belgede A4 kâğıt önizlemesi (print'te çift boşluk yok) + Yazdır · Gönder (WhatsApp / e-posta, alıcı belgeye göre) + föyde Gönder sonrası "Gönderdiniz mi?"; build + lint, commit
-- [ ] PM: panel kabul 1–5, push
+- [x] PM: panel kabul 1–5, push
 
 # Teslim Revize BI — Müşteri siparişinin adı "İş" (2026-12-22)
 
