@@ -8,6 +8,8 @@ import { useCatalogStore } from '../store/catalogStore';
 import { loadDocumentFontCss } from './documentFonts';
 import { renderContractHtml } from '@shared/documents/renderContractHtml';
 import { renderDocumentHtml } from '@shared/documents/renderDocumentHtml';
+import { renderSupplierSheetHtml } from '@shared/documents/renderSupplierSheetHtml';
+import type { SupplierSheet } from '@shared/domain/supplierSheet';
 
 /**
  * Belgenin dışa aktarımı (PDF Belge B-c, Sözleşme + İmza S-j): yan etkili tek
@@ -67,6 +69,10 @@ async function orderHtml(doc: OrderDocument): Promise<string> {
   return renderDocumentHtml(doc, await loadDocumentFontCss(), currentLogo());
 }
 
+async function sheetHtml(sheet: SupplierSheet): Promise<string> {
+  return renderSupplierSheetHtml(sheet, await loadDocumentFontCss(), currentLogo());
+}
+
 async function contractHtml(contract: OrderContract): Promise<string> {
   return renderContractHtml(contract, await loadDocumentFontCss(), currentLogo());
 }
@@ -101,6 +107,20 @@ export async function printContractDocument(
   sequence = 1,
 ): Promise<void> {
   await printHtml(await contractHtml(contract), contractFileName(customerName, sequence));
+}
+
+/** Sipariş Föyü (Teslim Revize BH): `siparis-foyu-<marka>-<no>.pdf`. */
+export async function shareSupplierSheet(sheet: SupplierSheet): Promise<void> {
+  await ensureShareAvailable();
+  await sharePdf(await sheetHtml(sheet), sheet.fileName, 'Sipariş Föyü');
+}
+
+export async function printSupplierSheet(sheet: SupplierSheet): Promise<void> {
+  await printHtml(await sheetHtml(sheet), sheet.fileName);
+}
+
+export async function previewSupplierSheet(sheet: SupplierSheet): Promise<string> {
+  return (await makePdf(await sheetHtml(sheet), sheet.fileName)).uri;
 }
 
 /** Önizleme (Teslim Revize W): Paylaş/Yazdır'la aynı PDF'i üretir, dosya `uri`'sini döner; paylaşım açılmaz. */

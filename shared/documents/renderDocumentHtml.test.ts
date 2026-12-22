@@ -348,3 +348,20 @@ describe('renderDocumentHtml: ödeme türü (Teslim Revize AU)', () => {
     for (const text of ['Havale', 'Nakit', 'Kredi', 'Ödeme', 'Kapora']) expect(html).not.toContain(text);
   });
 });
+
+describe('imalat föyünde müşteri bloğu yok (Teslim Revize BH)', () => {
+  it('müşteri adı, telefon ve "Müşteri" başlığı basılmaz; Sipariş #N · tarih basılır; teklif müşteriyi basmaya devam eder', () => {
+    const data = input('Zeynep Kaya');
+    data.customer = { name: 'Zeynep Kaya', address: 'Gizli Sokak 5', phone: '0555 111 22 33' };
+    const production = renderDocumentHtml(buildOrderDocument(data, 'production'), '');
+    for (const secret of ['Zeynep', 'Gizli Sokak', '0555 111', '>Müşteri<']) expect(production).not.toContain(secret);
+    expect(production).toContain('Sipariş #');
+    const quote = renderDocumentHtml(buildOrderDocument(data, 'quote'), '');
+    expect(quote).toContain('Zeynep Kaya');
+    expect(quote).toContain('>Müşteri<');
+  });
+
+  it('föy modelinde müşteri alanı yok', () => {
+    expect('customer' in buildOrderDocument(input(), 'production')).toBe(false);
+  });
+});

@@ -7,6 +7,7 @@ import {
   withAddedItem,
   withAddedPayment,
   withAllOrdered,
+  withLayersOrdered,
   withDeposit,
   withDiscount,
   withDiscountDivisor,
@@ -77,6 +78,7 @@ export function createOrderActions({ set, get }: StoreContext): Pick<
   | 'signContract'
   | 'setSupplyStatus'
   | 'markAllOrdered'
+  | 'markLayersOrdered'
 > {
   /**
    * Tek siparişi günceller. `change` aynı nesneyi döndürürse (no-op) `orders`
@@ -291,6 +293,8 @@ export function createOrderActions({ set, get }: StoreContext): Pick<
     setSupplyStatus: (orderId, target, status) => patchSupply(orderId, (order) => withSupplyStatus(order, target, status)),
 
     markAllOrdered: (orderId) => patchSupply(orderId, (order) => withAllOrdered(order)),
+
+    markLayersOrdered: (orderId, layerIds) => patchSupply(orderId, (order) => withLayersOrdered(order, layerIds)),
 
     hydrateOrders: (orders, orderNumberFloor = 0, options) =>
       set((state) => {

@@ -78,7 +78,7 @@ export function buildPanelDocument(
   )
   return {
     html: renderDocumentHtml(doc, DOCUMENT_FONT_CSS, logo),
-    fileName: documentFileName(kind, customer?.name ?? null, sequence),
+    fileName: documentFileName(kind, customer?.name ?? null, sequence, order.number),
     title: documentTitle(kind),
   }
 }

@@ -218,15 +218,13 @@ describe('belgede sipariş numarası yok (P1-2)', () => {
     expect(renderContractHtml(old, '')).not.toContain('doc-no');
   });
 
-  it('teklif ve föy HTML içinde "Sipariş #" yok; eski anlık görüntüyle de yok', () => {
+  it('teklif HTML içinde "Sipariş #" yok; eski anlık görüntüyle de yok (föyde var: Teslim Revize BH)', () => {
     const input: OrderDocumentInput = { order: order(), customer: { name: 'Kazım', address: null, phone: null }, shop, fabrics: [], pleatTypes: [] };
-    for (const kind of ['quote', 'production'] as const) {
-      const doc = buildOrderDocument(input, kind);
-      expect(renderDocumentHtml(doc, '')).not.toContain('Sipariş #');
-      const old = JSON.parse(JSON.stringify(doc));
-      old.header.orderNumber = 'Sipariş #142';
-      expect(renderDocumentHtml(old, '')).not.toContain('Sipariş #');
-    }
+    const doc = buildOrderDocument(input, 'quote');
+    expect(renderDocumentHtml(doc, '')).not.toContain('Sipariş #');
+    const old = JSON.parse(JSON.stringify(doc));
+    old.header.orderNumber = 'Sipariş #142';
+    expect(renderDocumentHtml(old, '')).not.toContain('Sipariş #');
   });
 });
 

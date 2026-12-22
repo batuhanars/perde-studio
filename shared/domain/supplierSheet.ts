@@ -1,0 +1,196 @@
+import { findExistingBrand, brandKey, type Brand } from './brand';
+import { shopInitials, type Fabric, type PleatType, type ProductVariant, type ShopSettings } from './catalog';
+import { docLine, orderNumberLine } from './document';
+import { formatOrderDate, type Order } from './order';
+import { summaryLayerGroup } from './orderSummary';
+import { isIncluded, productLayerLabels } from './product';
+import { fileNamePart } from '../lib/fileName';
+import { DEFAULT_SUPPLY_STATUS, type SupplyStatus } from './supplyStatus';
+import type { Window } from './types';
+
+/**
+ * Sipariş Föyü (Teslim Revize BH): kilitli siparişin, TEK markanın tedarikçisine giden satırları. Saf model.
+ *
+ * İmalat föyünden farkı: müşteri bilgisi, fiyat ve çizim YOKTUR. Modelde bunların alanı da yoktur (tip düzeyinde
+ * garanti). Satırın markası, satırın bağlı olduğu katalog kaydının markasıdır: `pricing.fabricId` -> `Fabric.brandId`,
+ * o yoksa `Fabric.brand` metni `findExistingBrand` ile marka kaydına eşlenir. Ürünü (katalog kaydı) seçilmemiş satır
+ * hiçbir markaya girmez, yalnız sayılır. Ek kalemler (motor, ek parça) ve aksesuarların katalog bağı olmadığından föye girmez.
+ */
+
+export interface SupplierSheetRow {
+  layerId: string;
+  /** "Salon" ya da çok pencereli odada "Salon · Pencere 2". */
+  place: string;
+  /** Ürün tipi etiketi: "Tül 1", "Sol Fon", "Stor 1 · Cam 2". */
+  type: string;
+  /** Katalog kaydının modeli. */
+  model: string;
+  color: string | null;
+  /** "180 × 250" ya da "—" (tülde ölçü yoksa); rustikte yalnız uzunluk. */
+  size: string;
+  /** "9,71 mt". */
+  quantity: string;
+  pile: string | null;
+  /** Seçenek özeti (zincir yönü, motor, kasa rengi ...), imalat föyüyle aynı kaynak. */
+  details: string | null;
+  note: string | null;
+  status: SupplyStatus;
+}
+
+export interface SupplierBrandGroup {
+  /** Gruplama anahtarı: marka kaydının id'si, kayıt yoksa `text:<brandKey>`. */
+  key: string;
+  /** Marka kaydı; eşlenemediyse `null` (yalnız metin adı vardır, tedarikçi bilgisi yok). */
+  brand: Brand | null;
+  name: string;
+  rows: SupplierSheetRow[];
+  /** `not_ordered` satır sayısı (seçim penceresinde varsayılan sayı). */
+  notOrderedCount: number;
+}
+
+export interface SupplierBrandSummary {
+  groups: SupplierBrandGroup[];
+  /** Ürünü (katalog kaydı) seçilmemiş dahil satır sayısı; föye girmez. */
+  noProductCount: number;
+}
+
+interface Place {
+  place: string;
+}
+
+function placeOf(roomName: string, win: Window, windowCount: number): Place {
+  return { place: windowCount > 1 ? `${roomName} · Pencere ${win.sortIndex + 1}` : roomName };
+}
+
+function sizeText(line: ReturnType<typeof docLine>): string {
+  if (line.type === 'rustik') return line.width.text;
+  if (line.width.text === '—' && line.height.text === '—') return '—';
+  return `${line.width.text} × ${line.height.text}`;
+}
+
+function resolveBrand(fabric: Fabric, brands: readonly Brand[]): Brand | null {
+  if (fabric.brandId !== null) {
+    const linked = brands.find((brand) => brand.id === fabric.brandId);
+    if (linked !== undefined) return linked;
+  }
+  return findExistingBrand(brands, fabric.brand) ?? null;
+}
+
+/** Siparişin dahil katmanlarını markalara böler. Gruplar marka adına göre (Türkçe) sıralanır; satır sırası siparişteki sıradır. */
+export function supplierBrandGroups(
+  order: Order,
+  fabrics: readonly Fabric[],
+  brands: readonly Brand[],
+  pleatTypes: readonly PleatType[],
+  variants: readonly ProductVariant[] = [],
+): SupplierBrandSummary {
+  const groups = new Map<string, SupplierBrandGroup>();
+  let noProductCount = 0;
+  for (const room of order.rooms) {
+    for (const win of room.windows) {
+      const labels = productLayerLabels(win.productLayers);
+      const where = placeOf(room.name, win, room.windows.length);
+      win.productLayers.forEach((layer, index) => {
+        if (!isIncluded(layer)) return;
+        const fabric = fabrics.find((candidate) => candidate.id === layer.pricing.fabricId);
+        if (fabric === undefined) {
+          noProductCount += 1;
+          return;
+        }
+        const brand = resolveBrand(fabric, brands);
+        const key = brand !== null ? brand.id : `text:${brandKey(fabric.brand)}`;
+        const group = groups.get(key) ?? { key, brand, name: brand !== null ? brand.name : fabric.brand, rows: [], notOrderedCount: 0 };
+        const summary = summaryLayerGroup(layer, labels[index], labels[index], fabrics, pleatTypes, variants);
+        const line = docLine(layer, summary.base, win);
+        group.rows.push({
+          layerId: layer.id,
+          place: where.place,
+          type: line.label,
+          model: fabric.model,
+          color: fabric.color,
+          size: sizeText(line),
+          quantity: line.quantity,
+          pile: summary.base.pleatName,
+          details: line.options,
+          note: layer.note,
+          status: layer.supplyStatus,
+        });
+        if (layer.supplyStatus === DEFAULT_SUPPLY_STATUS) group.notOrderedCount += 1;
+        groups.set(key, group);
+      });
+    }
+  }
+  return {
+    groups: [...groups.values()].sort((a, b) => a.name.localeCompare(b.name, 'tr')),
+    noProductCount,
+  };
+}
+
+/** Seçim penceresindeki satır metni: "D8 · 3 ürün (2 sipariş edilmedi)". Hepsi gönderilmişse "D8 · 3 ürün". */
+export function brandGroupLabel(group: SupplierBrandGroup): string {
+  const base = `${group.name} · ${group.rows.length} ürün`;
+  return group.notOrderedCount === 0 ? base : `${base} (${group.notOrderedCount} sipariş edilmedi)`;
+}
+
+/** Hiçbir satırı `not_ordered` olmayan grup: seçim penceresinde soluk + "Hepsi gönderildi" (yine seçilebilir). */
+export function isBrandGroupAllSent(group: SupplierBrandGroup): boolean {
+  return group.notOrderedCount === 0;
+}
+
+/** Üstteki uyarı: "N satırın ürünü seçilmedi, föye girmez"; yoksa `null`. */
+export function noProductWarning(count: number): string | null {
+  return count === 0 ? null : `${count} satırın ürünü seçilmedi, föye girmez`;
+}
+
+export interface SupplierSheet {
+  /** `siparis-foyu-<marka>-<sipariş no>.pdf`. */
+  fileName: string;
+  /** Sol üst: tedarikçi (marka adı, tedarikçi firma adı, telefon, adres); boş alan `null`. */
+  supplier: { brandName: string; supplierName: string | null; phone: string | null; address: string | null };
+  /** Sağ üst: kendi firmamız. */
+  shop: { initials: string; name: string; address: string | null; phone: string | null };
+  title: 'Sipariş Föyü';
+  /** "Sipariş #N · GG.AA.YYYY". */
+  orderLine: string;
+  rows: SupplierSheetRow[];
+  /** Paylaş açık mı: satır yoksa `false`, ekran "Gönderilecek ürün yok" der. */
+  empty: boolean;
+  /** Föydeki katmanların id'leri (gönderildi onayında `ordered` olacaklar, `withLayersOrdered` yalnız `not_ordered` olanları ilerletir). */
+  layerIds: string[];
+}
+
+export interface SupplierSheetInput {
+  order: Order;
+  group: SupplierBrandGroup;
+  shop: ShopSettings;
+  /** "Daha önce gönderilenler de olsun": kapalıysa yalnız `not_ordered` satırlar. */
+  includeSent: boolean;
+  /** Föyün tarihi (ISO); gönderildiği gün. */
+  at: string;
+}
+
+export function buildSupplierSheet(input: SupplierSheetInput): SupplierSheet {
+  const { order, group, shop } = input;
+  const rows = input.includeSent ? group.rows : group.rows.filter((row) => row.status === DEFAULT_SUPPLY_STATUS);
+  const brandPart = fileNamePart(group.name);
+  return {
+    fileName: `siparis-foyu${brandPart === '' ? '' : `-${brandPart}`}-${order.number}.pdf`.toLowerCase(),
+    supplier: {
+      brandName: group.name,
+      supplierName: group.brand?.supplierName ?? null,
+      phone: group.brand?.phone ?? null,
+      address: group.brand?.address ?? null,
+    },
+    shop: {
+      initials: shopInitials(shop.shopName),
+      name: shop.shopName ?? '',
+      address: shop.shopAddress,
+      phone: shop.shopPhone,
+    },
+    title: 'Sipariş Föyü',
+    orderLine: orderNumberLine(order.number, formatOrderDate(input.at)),
+    rows,
+    empty: rows.length === 0,
+    layerIds: rows.map((row) => row.layerId),
+  };
+}

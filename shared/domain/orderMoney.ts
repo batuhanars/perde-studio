@@ -196,6 +196,17 @@ export function withSupplyStatus(order: Order, target: SupplyTarget, status: Sup
   }
 }
 
+/**
+ * Sipariş föyü gönderildi (Teslim Revize BH): verilen katmanlardan yalnız `not_ordered` olanlar `ordered` olur; ileri durumdaki
+ * (imalatta, mağazada) ve listede olmayan katmanlara dokunulmaz. Ek kalemler ve aksesuarlar ETKİLENMEZ. Tek geçiş, tek sipariş nesnesi.
+ */
+export function withLayersOrdered(order: Order, layerIds: readonly string[]): Order {
+  const wanted = new Set(layerIds);
+  return mapLayers(order, (layer) =>
+    wanted.has(layer.id) && layer.supplyStatus === DEFAULT_SUPPLY_STATUS ? ({ ...layer, supplyStatus: 'ordered' } as ProductLayer) : layer,
+  );
+}
+
 /** Yalnız dahil katmanlar, ek kalemleri ve aksesuarlar: `not_ordered` -> `ordered`; ileri durum geri alınmaz. */
 export function withAllOrdered(order: Order): Order {
   const advance = <T extends { supplyStatus: SupplyStatus }>(row: T): T => (row.supplyStatus === DEFAULT_SUPPLY_STATUS ? { ...row, supplyStatus: 'ordered' } : row);

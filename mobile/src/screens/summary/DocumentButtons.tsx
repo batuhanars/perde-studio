@@ -16,6 +16,7 @@ import { useCatalogStore } from '../../store/catalogStore';
 import { useCustomerStore } from '../../store/customerStore';
 import { useMeasurementStore } from '../../store/measurementStore';
 import { TOUCH } from '../../theme/layout';
+import { SupplierSheetFlow } from './SupplierSheetFlow';
 
 const BUTTONS: { kind: DocumentKind; label: string }[] = [
   { kind: 'quote', label: 'Müşteri Teklifi' },
@@ -41,6 +42,7 @@ export function DocumentButtons({ order }: { order: Order }) {
 
   const [menu, setMenu] = useState<{ kind: DocumentKind; anchor: Rect } | null>(null);
   const [preview, setPreview] = useState<{ kind: DocumentKind; uri: string } | null>(null);
+  const [supplierOpen, setSupplierOpen] = useState(false);
   const [activeKind, setActiveKind] = useState<DocumentKind | null>(null);
   const { busy: running, run: runExport } = useExportRunner();
   const busy = running ? activeKind : null;
@@ -118,6 +120,19 @@ export function DocumentButtons({ order }: { order: Order }) {
           Sözleşme
         </AppText>
       </Pressable>
+
+      <Pressable
+        onPress={() => setSupplierOpen(true)}
+        disabled={running}
+        accessibilityLabel="Sipariş Geç"
+        className="items-center justify-center rounded-xl border border-primary-border bg-white px-3"
+        style={{ minHeight: TOUCH.buttonMin, flexGrow: 1, flexBasis: '45%', opacity: running ? 0.5 : 1 }}
+      >
+        <AppText variant="body" className="font-sans-bold text-base text-primary-dark" numberOfLines={1}>
+          Sipariş Geç
+        </AppText>
+      </Pressable>
+      <SupplierSheetFlow order={order} open={supplierOpen} onClose={() => setSupplierOpen(false)} />
 
       {menu !== null && (
         <ActionMenu

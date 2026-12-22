@@ -495,6 +495,11 @@ export interface MeasurementStore {
    */
   markAllOrdered: (orderId: string) => void;
   /**
+   * Sipariş föyü gönderildi (Teslim Revize BH): verilen katmanlardan yalnız `not_ordered` olanları `ordered` yapar, TEK yazımla.
+   * İleri durumlara, ek kalemlere ve aksesuarlara dokunmaz. Kilitli siparişte çalışır, iptal siparişte no-op.
+   */
+  markLayersOrdered: (orderId: string, layerIds: readonly string[]) => void;
+  /**
    * Siparişi kilitler (`lockedAt = now`, ISO). Zaten kilitliyse no-op (tarih
    * değişmez). Kilitliyken yalnız `setOrderDeposit`, ödeme eylemleri ve `setDeliveryDate`
    * çalışır; ölçü/fiyat/not/oda/iskonto/aksesuar/geri al-ileri al no-op'tur

@@ -2796,5 +2796,5 @@ Contract: `contracts/TESLIM_REVIZE_BF_CONTRACT.md`
 
 Contract: `contracts/TESLIM_REVIZE_BH_CONTRACT.md`
 
-- [ ] BH dev: Sipariş Geç (yalnız kilitli) → marka seçimi → föy önizleme (tedarikçi, firma, Sipariş #N, müşteri/fiyat/çizim yok) → Paylaş → "Gönderdiniz mi?" → ordered; imalat föyünde müşteri bloğu + dosya adı sipariş no; testler, commit
+- [x] BH dev: Sipariş Geç (yalnız kilitli) → marka seçimi → föy önizleme (tedarikçi, firma, Sipariş #N, müşteri/fiyat/çizim yok) → Paylaş → "Gönderdiniz mi?" → ordered; imalat föyünde müşteri bloğu + dosya adı sipariş no; testler, commit
 - [ ] PM: emülatör release APK kabul 1–6, panel imalat föyü, push

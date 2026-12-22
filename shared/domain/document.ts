@@ -210,7 +210,6 @@ interface DocumentCommon {
   /** Paylaşılan dosyanın adı (`documentFileName`). */
   fileName: string;
   header: DocHeader;
-  customer: DocCustomer;
   /** `GG.AA.YYYY` ya da "—". */
   delivery: string;
   /** "N oda · N pencere" (siparişin tamamı). */
@@ -221,6 +220,7 @@ interface DocumentCommon {
 
 export interface QuoteDocument extends DocumentCommon {
   kind: 'quote';
+  customer: DocCustomer;
   rooms: (DocRoom<DocLine & LinePrice> & { subtotal: string })[];
   accessories: { lines: (DocAccessoryLine & LinePrice)[]; subtotal: string } | null;
   money: MoneyLine[];
@@ -236,6 +236,11 @@ export interface QuoteDocument extends DocumentCommon {
 
 export interface ProductionDocument extends DocumentCommon {
   kind: 'production';
+  /**
+   * "Sipariş #N · GG.AA.YYYY" (Teslim Revize BH): föyde müşteri bilgisi YOKTUR (ad, adres, telefon modelde hiç taşınmaz);
+   * imalatçı siparişi bu numarayla tanır. Tarih kilit tarihidir.
+   */
+  orderLine: string;
   rooms: DocRoom<DocLine>[];
   accessories: { lines: DocAccessoryLine[] } | null;
 }
@@ -254,9 +259,18 @@ export interface OrderDocumentInput {
   sequence?: number;
 }
 
-/** Paylaşılan dosyanın adı (B-c, Teslim Revize A-f): ASCII, `Teklif-142-Ahmet-Yilmaz.pdf`; ad yoksa `Teklif-142.pdf`. */
-export function documentFileName(kind: DocumentKind, customerName: string | null = null, sequence = 1): string {
-  return pdfFileName(kind === 'quote' ? 'teklif' : 'imalat-foyu', customerName, sequence);
+/**
+ * Paylaşılan dosyanın adı (B-c, Teslim Revize A-f): ASCII, teklif `teklif-ahmet-yilmaz.pdf` (ad yoksa `teklif.pdf`).
+ * İmalat föyü (Teslim Revize BH) müşteri adını taşımaz: `imalat-foyu-<sipariş no>.pdf` (numara yoksa `imalat-foyu.pdf`).
+ */
+export function documentFileName(
+  kind: DocumentKind,
+  customerName: string | null = null,
+  sequence = 1,
+  orderNumber: number | null = null,
+): string {
+  if (kind === 'production') return orderNumber === null ? 'imalat-foyu.pdf' : `imalat-foyu-${orderNumber}.pdf`;
+  return pdfFileName('teklif', customerName, sequence);
 }
 
 /** Paylaşım penceresi başlığı. */
@@ -265,6 +279,11 @@ export function documentTitle(kind: DocumentKind): string {
 }
 
 const NONE = '—';
+
+/** "Sipariş #142 · 14.12.2026" (föylerin başlık altı satırı). */
+export function orderNumberLine(number: number, date: string): string {
+  return `Sipariş #${number} · ${date}`;
+}
 
 function measure(value: number | null, optional: boolean): DocMeasure {
   if (value === null) return optional ? { text: NONE, missing: false } : { text: '?', missing: true };
@@ -281,7 +300,8 @@ function lineLabel(layer: ProductLayer, base: string, win: Pick<Window, 'widthSe
   return `${label}${chainSuffix(layer)}`;
 }
 
-function docLine(layer: ProductLayer, row: SummaryRow, win: Pick<Window, 'widthSegments' | 'leftHeight' | 'rightHeight' | 'productLayers'>): DocLine {
+/** Katmanın belge satırı (föy ve sipariş föyü aynı kaynağı kullanır, Teslim Revize BH). */
+export function docLine(layer: ProductLayer, row: SummaryRow, win: Pick<Window, 'widthSegments' | 'leftHeight' | 'rightHeight' | 'productLayers'>): DocLine {
   const optional = !isMeasuredProduct(layer);
   // Tül/güneşlik/rustik: geçerli genişlik (rustikte uzunluk). Tülün yüksekliği pencereden gelebilir (B-c); rustikte yükseklik yok (B-d).
   const widthValue =
@@ -472,7 +492,7 @@ export function buildOrderDocument(input: OrderDocumentInput, kind: DocumentKind
 
   const windowCount = order.rooms.reduce((sum, room) => sum + room.windows.length, 0);
   const common: DocumentCommon = {
-    fileName: documentFileName(kind, input.customer?.name ?? null, input.sequence ?? 1),
+    fileName: documentFileName(kind, input.customer?.name ?? null, input.sequence ?? 1, order.number),
     header: {
       initials: shopInitials(shop.shopName),
       shopName: shop.shopName ?? '',
@@ -481,7 +501,6 @@ export function buildOrderDocument(input: OrderDocumentInput, kind: DocumentKind
       title: kind === 'quote' ? 'MÜŞTERİ TEKLİFİ' : 'İMALAT FÖYÜ',
       date: order.lockedAt === null ? NONE : formatOrderDate(order.lockedAt),
     },
-    customer: input.customer ?? { name: NONE, address: null, phone: null },
     delivery: formatDeliveryDate(order.deliveryDate),
     counts: `${order.rooms.length} oda · ${windowCount} pencere`,
     note: order.note,
@@ -491,6 +510,7 @@ export function buildOrderDocument(input: OrderDocumentInput, kind: DocumentKind
     return {
       kind: 'production',
       ...common,
+      orderLine: orderNumberLine(order.number, common.header.date),
       rooms: pricedRooms.map((room) => ({
         name: room.name,
         rustikTally: room.rustikTally,
@@ -510,6 +530,7 @@ export function buildOrderDocument(input: OrderDocumentInput, kind: DocumentKind
   return {
     kind: 'quote',
     ...common,
+    customer: input.customer ?? { name: NONE, address: null, phone: null },
     rooms: pricedRooms,
     accessories:
       pricedAccessories.length === 0 ? null : { lines: pricedAccessories, subtotal: formatMoney(money.accessories) },
