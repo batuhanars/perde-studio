@@ -2745,3 +2745,10 @@ Contract: `contracts/TESLIM_REVIZE_AZ_CONTRACT.md`
 - [x] AZ2 dev: Rustik etiketi sola hizalı (mekanik etiketine binmesin), testler, commit
 - [x] AZ3 dev: mekanik etiketi Rustik bandının altına (tek yardımcı, tablet + panel + PDF) + PDF'te ölçüsüz etiket, testler, commit
 - [x] PM: AY + AZ birlikte emülatör release APK + panel + PDF doğrulaması, push — 2026-12-22: tablet (çizim sırası, dokunma, çıta rengi, katlı adımda fark satırı, Rustik, mekanik etiket bant altında), panel (çizim, dokunma, çıta rengi, fark satırı), imalat föyü (ölçüsüz etiket, çakışma yok); tsc temiz, jest 2952/2952
+
+# Teslim Revize BA (panel salt okunur çizim: ölçülü etiket + büyük çizim) — 2026-12-22
+
+Contract: `contracts/TESLIM_REVIZE_BA_CONTRACT.md`
+
+- [ ] BA dev: `windowSketchSvg` `measureLabels` seçeneği (PDF değişmez), panel `WindowSketchView` ölçülü + kutuyu kaplayan çizim, testler, commit
+- [ ] PM: panel (yerel, canlı veri) doğrulaması + PDF değişmedi kontrolü, push
