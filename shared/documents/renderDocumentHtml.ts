@@ -59,7 +59,7 @@ body { font-family: ${FONT_STACK}; color: ${C.text}; font-size: 12px; line-heigh
 .rustik-tally { font-size: 10.5px; font-weight: 600; color: ${C.muted}; margin: 0 0 6px; }
 .win { display: flex; gap: 10px; align-items: flex-start; margin-bottom: 9px; break-inside: avoid; page-break-inside: avoid; }
 .win-sketch { flex: 0 0 40%; }
-/* Teslim F3: teklifte çizim üstte (sola dayalı, ~%50), tablo altta tam genişlikte; föy yan yana kalır. */
+/* Teslim F3: teklifte çizim üstte (sola dayalı, ~%50), tablo altta tam genişlikte; imalat föyü de aynı yığılı yerleşimi kullanır (Teslim Revize BJ). */
 .win.win-stack { flex-direction: column; align-items: stretch; gap: 6px; }
 .win-stack .win-sketch { flex: none; width: 50%; }
 .win-stack .win-table { flex: none; width: 100%; }
@@ -75,7 +75,7 @@ body { font-family: ${FONT_STACK}; color: ${C.text}; font-size: 12px; line-heigh
 .group-total .fabric { font-weight: 700; color: ${C.muted}; }
 .th { background: ${C.headBg}; border-bottom: 1px solid ${C.lineFaint}; font-size: 8.5px; letter-spacing: .08em; text-transform: uppercase; color: ${C.label}; font-weight: 700; padding: 5px 8px; }
 .cols-quote { grid-template-columns: 1.5fr 2fr 1.35fr 1.2fr 1fr 1.25fr; }
-.cols-prod { grid-template-columns: 1.6fr 2.4fr 1.5fr 1.3fr; }
+.cols-prod { grid-template-columns: 1.5fr 3.2fr 1.5fr 1.2fr; }
 .acc-quote { grid-template-columns: 3fr 1.2fr 1fr 1.25fr; }
 .acc-prod { grid-template-columns: 3fr 1.2fr; }
 .r { text-align: right; }
@@ -167,7 +167,7 @@ function headRow(priced: boolean): string {
 
 function windowHtml(win: DocWindow<DocLine>, priced: boolean): string {
   return (
-    `<div class="win${priced ? ' win-stack' : ''}">` +
+    `<div class="win win-stack">` +
     `<div class="win-sketch">${win.label === null ? '' : `<div class="win-no">${escapeHtml(win.label)}</div>`}${windowSketchSvg(win.sketch)}</div>` +
     `<div class="win-table"><div class="tbl">${headRow(priced)}${linesHtml(win.lines)}</div></div>` +
     `</div>`
@@ -207,7 +207,9 @@ function accessoriesHtml(doc: OrderDocument): string {
 /** Sipariş notu bloğu (A-e): satırlar korunur, kaçışlanır, kısaltılmaz. Boşsa hiç basılmaz. */
 function noteHtml(doc: OrderDocument): string {
   if (doc.note === null || doc.note === undefined || doc.note === '') return '';
-  return `<div class="note-block"><div class="cap">SİPARİŞ NOTU</div><div class="note-text">${escapeHtml(doc.note)}</div></div>`;
+  // Teklif ve sözleşmede "SİPARİŞ NOTU", imalat föyünde "İŞ NOTU" (Teslim Revize BJ).
+  const caption = doc.kind === 'production' ? 'İŞ NOTU' : 'SİPARİŞ NOTU';
+  return `<div class="note-block"><div class="cap">${caption}</div><div class="note-text">${escapeHtml(doc.note)}</div></div>`;
 }
 
 function totalsHtml(doc: QuoteDocument): string {
@@ -271,7 +273,7 @@ function customerHtml(doc: OrderDocument): string {
   // İmalat föyünde müşteri bloğu yok (Teslim Revize BH): yerinde "Sipariş #N · tarih".
   if (doc.kind === 'production') {
     return (
-      `<div class="who"><div><div class="cap">İş</div><div class="who-name">${escapeHtml(doc.orderLine)}</div></div>` +
+      `<div class="who"><div><div class="who-name">${escapeHtml(doc.orderLine)}</div></div>` +
       `<div class="who-right"><div class="cap">Teslim</div><div class="delivery">${escapeHtml(doc.delivery)}</div>` +
       `<div class="who-sub">${escapeHtml(doc.counts)}</div></div></div>`
     );

@@ -2824,5 +2824,5 @@ Contract: `contracts/archive/TESLIM_REVIZE_BI_CONTRACT.md`
 
 Contract: `contracts/TESLIM_REVIZE_BJ_CONTRACT.md`
 
-- [ ] BJ dev: imalat föyünde win-stack (çizim üstte, tam genişlik tablo), cols-prod dengesi, üst "İŞ" etiketi tekrarı, İŞ NOTU / İŞE DAHİL DEĞİL; testler, commit
+- [x] BJ dev: imalat föyünde win-stack (çizim üstte, tam genişlik tablo), cols-prod dengesi, üst "İŞ" etiketi tekrarı, İŞ NOTU / İŞE DAHİL DEĞİL; testler, commit
 - [ ] PM: emülatör release APK + panel kabul 1–3, push

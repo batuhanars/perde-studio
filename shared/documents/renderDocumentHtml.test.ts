@@ -158,8 +158,7 @@ describe('renderDocumentHtml', () => {
       expect(html).toContain('.win-stack .win-table { flex: none; width: 100%; }');
     }
     expect(quote).toContain('<div class="win win-stack">');
-    expect(production).toContain('<div class="win">');
-    expect(production).not.toContain('win-stack"');
+    expect(production).toContain('<div class="win win-stack">'); // imalat föyü de çizim üstte, tablo altta (BJ)
   });
 
   it('logo: PNG data URI varsa img basılır, baş harf kutusu yerine; yoksa baş harf', () => {
@@ -226,7 +225,7 @@ describe('renderDocumentHtml', () => {
     data.order.note = 'ilk satır <b>\nikinci satır';
     for (const kind of ['quote', 'production'] as const) {
       const html = renderDocumentHtml(buildOrderDocument(data, kind), '');
-      expect(html).toContain('SİPARİŞ NOTU');
+      expect(html).toContain(kind === 'quote' ? 'SİPARİŞ NOTU' : 'İŞ NOTU');
       expect(html).toContain('ilk satır &lt;b&gt;\nikinci satır');
       expect(html).not.toContain('<b>');
       expect(html).toContain('white-space: pre-wrap');
@@ -360,6 +359,19 @@ describe('imalat föyünde müşteri bloğu yok (Teslim Revize BH)', () => {
     const quote = renderDocumentHtml(buildOrderDocument(data, 'quote'), '');
     expect(quote).toContain('Zeynep Kaya');
     expect(quote).toContain('>Müşteri<');
+  });
+
+  it('üst "İş" etiketi tekrarı yok; not başlığı İŞ NOTU, teklifte SİPARİŞ NOTU (BJ)', () => {
+    const data = input();
+    data.order.note = 'not';
+    const production = renderDocumentHtml(buildOrderDocument(data, 'production'), '');
+    expect(production).not.toContain('<div class="cap">İş</div>');
+    expect(production).toContain('>İŞ NOTU<');
+    expect(production).not.toContain('SİPARİŞ NOTU');
+    expect(production).not.toContain('SİPARİŞE DAHİL DEĞİL');
+    const quote = renderDocumentHtml(buildOrderDocument(data, 'quote'), '');
+    expect(quote).toContain('SİPARİŞ NOTU');
+    expect(quote).not.toContain('>İŞ NOTU<');
   });
 
   it('föy modelinde müşteri alanı yok', () => {
