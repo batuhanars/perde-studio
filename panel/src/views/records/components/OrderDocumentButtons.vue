@@ -1,6 +1,8 @@
 <script setup lang="ts">
 import { contractStatus, isContractComplete } from '@shared/domain/contract'
 import type { Order } from '@shared/domain/order'
+import type { PersistedState } from '@shared/persistence/buildState'
+import OrderSupplierPicker from './OrderSupplierPicker.vue'
 import {
   documentsAvailable,
   panelDocumentTitle,
@@ -8,7 +10,9 @@ import {
   type PanelDocumentKind,
 } from '@/lib/orderDocument'
 
-const props = defineProps<{ order: Order; shopName: string | null }>()
+const props = defineProps<{ order: Order; shopName: string | null; state: PersistedState }>()
+
+const pickerOpen = ref(false)
 
 const available = computed(() => documentsAvailable(props.order))
 const hasShopName = computed(() => props.shopName !== null)
@@ -42,7 +46,16 @@ function disabled(kind: PanelDocumentKind): boolean {
           {{ statusText }}
         </p>
       </div>
+      <Button variant="outline" :disabled="!hasShopName" @click="pickerOpen = true">
+        {{ $t('records.document.supplier.button') }}
+      </Button>
     </div>
+    <OrderSupplierPicker
+      :open="pickerOpen"
+      :order="order"
+      :state="state"
+      @close="pickerOpen = false"
+    />
     <p v-if="!hasShopName" class="text-muted-foreground text-sm">
       {{ $t('records.document.shopNameMissing') }}
     </p>

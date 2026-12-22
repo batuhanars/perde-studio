@@ -2803,5 +2803,5 @@ Contract: `contracts/TESLIM_REVIZE_BH_CONTRACT.md`
 
 Contract: `contracts/TESLIM_REVIZE_BH2_CONTRACT.md`
 
-- [ ] BH2 dev: panelde Sipariş Geç (kilitli) → marka seçimi → föy önizleme (anahtar) → Yazdır/PDF → "Gönderdiniz mi?" → ordered (`quick` yolu) → Özet'e dönüş; build + lint, commit
+- [x] BH2 dev: panelde Sipariş Geç (kilitli) → marka seçimi → föy önizleme (anahtar) → Yazdır/PDF → "Gönderdiniz mi?" → ordered (`quick` yolu) → Özet'e dönüş; build + lint, commit
 - [ ] PM: panel kabul 1–5, tablet senkronu, push

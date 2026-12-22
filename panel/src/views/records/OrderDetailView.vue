@@ -149,7 +149,7 @@ onBeforeUnmount(() => {
 
         <OrderHeaderEdit :key="order.id" :order="order" />
 
-        <OrderDocumentButtons :order="order" :shop-name="state.settings.shopName" />
+        <OrderDocumentButtons :order="order" :shop-name="state.settings.shopName" :state="state" />
 
         <dl
           v-if="order.modelNo || order.note"

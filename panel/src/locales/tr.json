@@ -909,7 +909,20 @@
       "unavailable": "Bu belge şu an hazırlanamıyor.",
       "label": "Belgeler",
       "notLocked": "Belgeler sipariş tamamlanınca hazırlanır.",
-      "shopNameMissing": "Belge başlığı için tabletteki Ayarlar'dan firma adını girin."
+      "shopNameMissing": "Belge başlığı için tabletteki Ayarlar'dan firma adını girin.",
+      "supplier": {
+        "title": "Sipariş Föyü",
+        "button": "Sipariş Geç",
+        "pick": "Föyü hazırlanacak markayı seçin.",
+        "noBrands": "Markalı ürün yok. Ürün seçilen satırlar burada markalara göre listelenir.",
+        "allSent": "Hepsi gönderildi",
+        "includeSent": "Daha önce gönderilenler de olsun",
+        "empty": "Gönderilecek ürün yok",
+        "sentTitle": "Föy gönderildi mi?",
+        "sentBody": "Föyü {brand} firmasına gönderdiniz mi?",
+        "sentYes": "Evet, sipariş verildi",
+        "sentNo": "Hayır"
+      }
     },
     "errors": {
       "forbidden": "Bu işlem şu an yapılamıyor. Abonelik durumunuzu kontrol edin.",

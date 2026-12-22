@@ -68,6 +68,17 @@ const router = createRouter({
           },
         },
         {
+          path: 'orders/:id/supplier-sheet/:brandKey',
+          name: 'order-supplier-sheet',
+          component: () => import('@/views/records/OrderSupplierSheetView.vue'),
+          meta: {
+            requiresAuth: true,
+            companyOnly: true,
+            titleKey: 'records.order.crumb',
+            navName: 'customers',
+          },
+        },
+        {
           path: 'archive',
           name: 'archive',
           component: () => import('@/views/records/ArchiveView.vue'),
