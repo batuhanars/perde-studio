@@ -1,6 +1,6 @@
 # Teslim Revize BC — Marka 2: marka ekranları — 2026-12-22
 
-**Durum:** DEVREDİLDİ (sahibi onayı 2026-12-22, "sözleşmeyi yaz ve devret").
+**Durum:** BİTTİ 2026-12-22 (3d71759, emülatör + panel doğrulandı).
 **Kaynak:** perdeci revizeleri 12-22 madde 4 + sahibi kararları (hafıza notu `perdeci-revizeleri-2026-12-22`). Veri katmanı BB'de bitti ve canlıda (`contracts/archive/TESLIM_REVIZE_BB_CONTRACT.md`): `brands` tablosu (tedarikçi alanlarıyla), `fabrics.brand_id`, sunucu tetiği (metin kazanır), `brandKey`, `cursorSchema`.
 
 **Bu turda bulut şeması DEĞİŞMEZ** (migration yok). Bütün yazmalar mevcut senkron/panel yazım yollarından, `brands` ve `fabrics` satırları olarak gider. Şema ihtiyacı çıkarsa DUR, PM'e dön.
