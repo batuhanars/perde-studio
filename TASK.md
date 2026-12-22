@@ -2767,3 +2767,10 @@ Contract: `contracts/TESLIM_REVIZE_BC_CONTRACT.md`
 
 - [x] BC dev: `brand.ts` kuralları (zaten var / benzer / gruplar / birleştirme planı), tablet + panel marka combo + yeni marka, model önerisi, Markaları Birleştir (tablet + panel), panel marka bilgileri, testler, commit
 - [x] PM: tablet release APK (combo, benzer uyarısı, model önerisi, birleştirme + ikiz arşiv, yeniden açılış), panel (birleştirme, marka bilgileri, ad değişimi), uzak kontroller, eski APK senkronu, push. 2026-12-22 (test firması): "tablet-bb" → "zaten var: TabletBB", yeni marka satırı yok; "TabletBX" → benzer uyarısı + yeni marka; model çipi "YeniModel"; tablette TabletBX→TabletBB birleştirme: uzakta TabletBX deleted, yeni ikiz arşivde, eski canlı, force-stop sonrası aynı. Panel: e-posta @ denetimi, Panel BB→Panel BB2 + tedarikçi alanları uzakta, kayıt metni de değişti; elle birleştirme D8 Test→D8 uzakta doğru; tablet hepsini çekti (DB dökümü, sync_pending 0). Küçük notlar: önizleme sayısı kalan markanın kendi kayıtlarını da sayıyor ("2 kayıt taşınacak", 1 olmalı); seçimden sonra "zaten var" yazısı kalıyor.
+
+# Teslim Revize BD (marka ekranları küçük düzeltme) — 2026-12-22
+
+Contract: `contracts/TESLIM_REVIZE_BD_CONTRACT.md`
+
+- [ ] BD dev: önizleme sayısı yalnız katılanlar, seçimden sonra "zaten var" yazısı yok (tablet + panel), testler, commit
+- [ ] PM: emülatör + panel kontrol, push
