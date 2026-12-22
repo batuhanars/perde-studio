@@ -2812,3 +2812,10 @@ Contract: `contracts/TESLIM_REVIZE_BH3_CONTRACT.md`
 
 - [ ] BH3 dev: dört belgede A4 kâğıt önizlemesi (print'te çift boşluk yok) + Yazdır · Gönder (WhatsApp / e-posta, alıcı belgeye göre) + föyde Gönder sonrası "Gönderdiniz mi?"; build + lint, commit
 - [ ] PM: panel kabul 1–5, push
+
+# Teslim Revize BI — Müşteri siparişinin adı "İş" (2026-12-22)
+
+Contract: `contracts/TESLIM_REVIZE_BI_CONTRACT.md`
+
+- [ ] BI dev: tablet + panel + shared kullanıcı metinlerinde müşteri siparişi → İş (tedarikçi tarafı, teklif ve sözleşme aynen; imalat föyü İş #N); değişen metin tablosu, commit
+- [ ] PM: emülatör release APK + panel kabul 1–4, push
