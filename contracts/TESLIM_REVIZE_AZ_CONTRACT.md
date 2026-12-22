@@ -42,3 +42,19 @@ Commit: `Teslim AZ: ...` (bir ya da iki). Commit öncesi `mobile/` içinde `npx 
 
 ## Rapor
 Commit hash, değişen dosyalar, test sayısı (önce → sonra), etiketin tablette hangi katmanda çizildiği, güncellenen mevcut testler, contract dışı gözlemler.
+
+## AZ2 — Etiket sola hizalı (2026-12-22, sahibi onayı: PM önerisi A)
+**Bulgu (PM, emülatör):** kat 0 Rustik etiketi çubuğun ortasına hizalı olduğu için üstteki mekanik kutusunun ortalı etiketine (ör. "JALUZİ") biniyor.
+
+**Karar — KİLİTLİ:**
+1. Etiket dikeyde aynı yerde kalır (çubuğun hemen altı, `top = rod.p1.y + radius`).
+2. Yatayda **sola hizalanır**: `left` = sol başlığın sol kenarı (`rod.p1.x - radius`, yani `placement.x`), `right = left + labelLength(text)`. Ortalama kalkar.
+3. Sığma kuralı değişmez (`RUSTİK <cm>` → `RUSTİK` → gizli, aynı `space`).
+4. Tek kaynak `rustikLabel`; tablet (RN etiket katmanı), dokunma, PDF ve panel bu dikdörtgeni kullandığı için hepsi kendiliğinden kayar. Ayrı hesap yazılmaz.
+5. Değişmeyen: kat aralığı, renkler, çubuk, başlıklar, mekanik etiketleri.
+
+**Testler:** `rustikLabel` dikdörtgeni sola hizalı (left = placement.x); dokunma testi yeni dikdörtgenin içinden; etkilenen PDF/SVG çıktı testleri güncellenir.
+
+**Kabul (PM):** jaluzi + tül + iki fon + fona atanmış Rustik olan pencerede "RUSTİK 240" solda, "JALUZİ" etiketiyle çakışmıyor; etikete dokununca Rustik menüsü; PDF ve panelde aynı.
+
+Commit: `Teslim AZ2: Rustik etiketi sola hizalı`.
