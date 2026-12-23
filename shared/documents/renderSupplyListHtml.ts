@@ -10,7 +10,8 @@ import { DOCUMENT_CSS } from './renderDocumentHtml';
 
 const LIST_CSS = `
 .list-title { font-size: 15px; font-weight: 700; margin-bottom: 12px; }
-.cols-supply { grid-template-columns: 1.9fr 2.3fr 1.9fr 1.2fr 1.1fr; }
+.cols-supply { grid-template-columns: 1.8fr 2fr 1.8fr 1.4fr 1.1fr; }
+.cols-supply > :nth-child(4) { padding-left: 14px; white-space: nowrap; }
 `;
 
 const trDate = (day: string): string => day.split('-').reverse().join('.');
