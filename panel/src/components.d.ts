@@ -24,6 +24,7 @@ declare module 'vue' {
     AlertMessage: typeof import('./components/shared/AlertMessage.vue')['default']
     AppBreadcrumb: typeof import('./components/layout/AppBreadcrumb.vue')['default']
     AppHeader: typeof import('./components/layout/AppHeader.vue')['default']
+    AppNotifications: typeof import('./components/layout/AppNotifications.vue')['default']
     AppProfileMenu: typeof import('./components/layout/AppProfileMenu.vue')['default']
     AppSidebar: typeof import('./components/layout/AppSidebar.vue')['default']
     AuthShell: typeof import('./components/shared/AuthShell.vue')['default']

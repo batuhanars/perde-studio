@@ -7,6 +7,7 @@ import {
 } from '@shared/sync/liveSignal'
 import { api } from '@/lib/api'
 import { getPanelClientId } from '@/lib/clientId'
+import { NOTIFICATIONS_KEY } from '@/composables/useNotifications'
 
 /** Bu oturumda siparişe gelen son yabancı veri sinyalinin saati (ms). Yalnız bellekte; sinyal gelmediyse kayıt yok. */
 const lastChangeAtByOrder = ref<Record<string, number>>({})
@@ -45,9 +46,11 @@ export function useLiveSignals(): void {
   function refetchAll(): void {
     void queryClient.invalidateQueries({ queryKey: COMPANY_DATA_KEY })
     void queryClient.invalidateQueries({ queryKey: ['order-edit-hold'] })
+    void queryClient.invalidateQueries({ queryKey: NOTIFICATIONS_KEY })
   }
 
   function applyBatch(batch: LiveBatch): void {
+    if (batch.refetchNotices) void queryClient.invalidateQueries({ queryKey: NOTIFICATIONS_KEY })
     if (batch.refetchData) void queryClient.invalidateQueries({ queryKey: COMPANY_DATA_KEY })
     if (batch.holdAll) {
       void queryClient.invalidateQueries({ queryKey: ['order-edit-hold'] })

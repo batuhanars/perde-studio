@@ -42,6 +42,10 @@ describe('parseLiveSignal', () => {
     expect(parseLiveSignal({ order_ids: [] })).toBeNull();
   });
 
+  it('notice türünü okur', () => {
+    expect(parseLiveSignal({ kind: 'notice', order_ids: [], client_id: null })?.kind).toBe('notice');
+  });
+
   it('order_ids içindeki string olmayanları atar', () => {
     expect(parseLiveSignal({ kind: 'data', order_ids: ['a', 3, '', null] })?.orderIds).toEqual(['a']);
   });
@@ -86,7 +90,7 @@ describe('createSignalBatcher', () => {
     batcher.push(sig({ orderIds: ['o3'] }));
     expect(flushed).toEqual([]);
     jest.advanceTimersByTime(LIVE_BATCH_WINDOW_MS);
-    expect(flushed).toEqual([{ refetchData: true, holdAll: false, holdOrderIds: ['o1', 'o2', 'o3'] }]);
+    expect(flushed).toEqual([{ refetchData: true, holdAll: false, holdOrderIds: ['o1', 'o2', 'o3'], refetchNotices: false }]);
   });
 
   it('pencere kapandıktan sonraki sinyal yeni bir çekme açar', () => {
@@ -102,14 +106,30 @@ describe('createSignalBatcher', () => {
     const { batcher, flushed } = setup();
     batcher.push(sig({ kind: 'hold', orderIds: ['o1'] }));
     jest.advanceTimersByTime(LIVE_BATCH_WINDOW_MS);
-    expect(flushed).toEqual([{ refetchData: false, holdAll: false, holdOrderIds: ['o1'] }]);
+    expect(flushed).toEqual([{ refetchData: false, holdAll: false, holdOrderIds: ['o1'], refetchNotices: false }]);
+  });
+
+  it('notice sinyali yalnız bildirimleri yeniler, veriyi ve tutuşu çekmez', () => {
+    const { batcher, flushed } = setup();
+    batcher.push(sig({ kind: 'notice', clientId: null }));
+    jest.advanceTimersByTime(LIVE_BATCH_WINDOW_MS);
+    expect(flushed).toEqual([{ refetchData: false, holdAll: false, holdOrderIds: [], refetchNotices: true }]);
+  });
+
+  it('notice bir sonraki pencereye taşınmaz', () => {
+    const { batcher, flushed } = setup();
+    batcher.push(sig({ kind: 'notice' }));
+    jest.advanceTimersByTime(LIVE_BATCH_WINDOW_MS);
+    batcher.push(sig({ orderIds: ['o1'] }));
+    jest.advanceTimersByTime(LIVE_BATCH_WINDOW_MS);
+    expect(flushed[1].refetchNotices).toBe(false);
   });
 
   it('all sinyali veriyi ve bütün tutuşları yeniler', () => {
     const { batcher, flushed } = setup();
     batcher.push(sig({ kind: 'hold', all: true }));
     jest.advanceTimersByTime(LIVE_BATCH_WINDOW_MS);
-    expect(flushed).toEqual([{ refetchData: true, holdAll: true, holdOrderIds: [] }]);
+    expect(flushed).toEqual([{ refetchData: true, holdAll: true, holdOrderIds: [], refetchNotices: false }]);
   });
 
   it('dispose bekleyeni atar', () => {

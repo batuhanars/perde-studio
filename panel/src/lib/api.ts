@@ -13,6 +13,7 @@ import type {
   BillingSettingsInput,
   DeletionRequest,
   LoginRequest,
+  NotificationList,
   PaymentNotice,
   PaymentStatus,
   PlanCode,
@@ -30,6 +31,7 @@ import {
   mockCompanyDataPush,
   mockReserveOrderNumber,
 } from '@/lib/mocks/companyData'
+import { mockNotificationsList, mockNotificationsMarkRead } from '@/lib/mocks/notifications'
 import { mockEditHoldClaim, mockEditHoldRelease, mockEditHoldStatus } from '@/lib/mocks/editHold'
 import { getPanelClientId } from '@/lib/clientId'
 import {
@@ -52,6 +54,7 @@ import {
   parseAdminDevice,
   parseAdminNotice,
   parseNotice,
+  parseNotificationList,
   parsePlan,
   parseState,
   type NoticeRow,
@@ -505,6 +508,28 @@ const realEditHold = {
   },
 }
 
+/** Bildirim merkezi (Web Bildirim N1): satırları sunucu üretir, panel okur ve okundu yapar. */
+const realNotifications = {
+  async list(): Promise<NotificationList> {
+    try {
+      const { data, error } = await getSupabase().rpc('notifications_list')
+      if (error) throw error
+      return parseNotificationList(data)
+    } catch (error) {
+      throw toApiError(error)
+    }
+  },
+  /** `null` = hepsi. */
+  async markRead(ids: string[] | null): Promise<void> {
+    try {
+      const { error } = await getSupabase().rpc('notifications_mark_read', { p_ids: ids })
+      if (error) throw error
+    } catch (error) {
+      throw toApiError(error)
+    }
+  },
+}
+
 export interface LiveHandlers {
   onSignal: (signal: LiveSignal) => void
   /** Kanal durumu değişince (`SUBSCRIBED`, `CHANNEL_ERROR`, `TIMED_OUT`, `CLOSED`). */
@@ -750,6 +775,10 @@ export const api = {
   companyData: USE_MOCKS ? { pull: mockCompanyDataPull, push: mockPush } : realCompanyData,
 
   orders: USE_MOCKS ? { reserveNumber: mockReserveOrderNumber } : realOrders,
+
+  notifications: USE_MOCKS
+    ? { list: mockNotificationsList, markRead: mockNotificationsMarkRead }
+    : realNotifications,
 
   editHold: USE_MOCKS
     ? { status: mockEditHoldStatus, claim: mockEditHoldClaim, release: mockEditHoldRelease }

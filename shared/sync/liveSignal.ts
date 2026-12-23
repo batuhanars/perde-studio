@@ -4,7 +4,8 @@
  * Veri kanaldan akmaz: sinyal yalnız "yeniden çek" der.
  */
 
-export type LiveSignalKind = 'data' | 'hold';
+/** `notice`: yalnız bildirim listesi değişti (Web Bildirim N1); firma verisi ve tutuşlar aynı kalır. */
+export type LiveSignalKind = 'data' | 'hold' | 'notice';
 
 export interface LiveSignal {
   kind: LiveSignalKind;
@@ -24,6 +25,8 @@ export interface LiveBatch {
   holdOrderIds: string[];
   /** Bütün tutuş durumlarını yenile. */
   holdAll: boolean;
+  /** Bildirim listesini yeniden çek. */
+  refetchNotices: boolean;
 }
 
 /** Sinyallerin toplanma penceresi: art arda yazımlar tek çekmeye iner. */
@@ -37,7 +40,7 @@ function isRecord(value: unknown): value is Record<string, unknown> {
 export function parseLiveSignal(raw: unknown): LiveSignal | null {
   if (!isRecord(raw)) return null;
   const kind = raw.kind;
-  if (kind !== 'data' && kind !== 'hold') return null;
+  if (kind !== 'data' && kind !== 'hold' && kind !== 'notice') return null;
   const orderIds = Array.isArray(raw.order_ids)
     ? raw.order_ids.filter((id): id is string => typeof id === 'string' && id !== '')
     : [];
@@ -71,30 +74,37 @@ export function createSignalBatcher(options: SignalBatcherOptions): SignalBatche
   let refetchData = false;
   let holdAll = false;
   let holdOrderIds = new Set<string>();
+  let refetchNotices = false;
 
   function flush(): void {
     if (timer !== null) {
       clearTimeout(timer);
       timer = null;
     }
-    if (!refetchData && !holdAll && holdOrderIds.size === 0) return;
+    if (!refetchData && !holdAll && !refetchNotices && holdOrderIds.size === 0) return;
     const batch: LiveBatch = {
       refetchData,
       holdAll,
       holdOrderIds: holdAll ? [] : [...holdOrderIds],
+      refetchNotices,
     };
     refetchData = false;
     holdAll = false;
     holdOrderIds = new Set();
+    refetchNotices = false;
     options.onFlush(batch);
   }
 
   function push(signal: LiveSignal): void {
     if (signal.clientId !== null && signal.clientId === options.ownClientId()) return;
     options.onReceive?.(signal);
-    if (signal.kind === 'data' || signal.all) refetchData = true;
-    if (signal.all) holdAll = true;
-    for (const id of signal.orderIds) holdOrderIds.add(id);
+    if (signal.kind === 'notice') {
+      refetchNotices = true;
+    } else {
+      if (signal.kind === 'data' || signal.all) refetchData = true;
+      if (signal.all) holdAll = true;
+      for (const id of signal.orderIds) holdOrderIds.add(id);
+    }
     timer ??= setTimeout(flush, windowMs);
   }
 
@@ -104,6 +114,7 @@ export function createSignalBatcher(options: SignalBatcherOptions): SignalBatche
     refetchData = false;
     holdAll = false;
     holdOrderIds = new Set();
+    refetchNotices = false;
   }
 
   return { push, flush, dispose };

@@ -93,6 +93,17 @@
   "theme": {
     "toggle": "Temayı Değiştir"
   },
+  "notifications": {
+    "title": "Bildirimler",
+    "openUnread": "Bildirimler, {count} okunmamış",
+    "markAll": "Tümünü okundu yap",
+    "empty": "Henüz bildirim yok.",
+    "loading": "Yükleniyor…",
+    "error": "Bildirimler alınamadı.",
+    "retry": "Tekrar dene",
+    "unread": "Okunmadı",
+    "markFailed": "Okundu işaretlenemedi."
+  },
   "layout": {
     "sidebar": "Kenar Çubuğu",
     "collapseSidebar": "Kenar çubuğunu kapat",
@@ -499,10 +510,10 @@
       "unit": "gün",
       "saving": "Kaydediliyor…",
       "saved": "Kaydedildi",
-      "hintEmpty": "Boş bırakılırsa bildirim gelmez.",
+      "hintEmpty": "Boş bırakılırsa teslimden önceki hatırlatma gelmez. Teslimden bir gün önce eksik ürün varsa yine uyarılır.",
       "hintTime": "Bildirim saat 09.00'da gelir.",
       "invalid": "Gün sayısı tam sayı olmalı (0 ya da daha büyük).",
-      "tabletNote": "Hatırlatma bildirimi tablette gösterilir."
+      "tabletNote": "Bildirim tablette ve panelde görünür."
     },
     "pleat": {
       "title": "Pile Türleri",

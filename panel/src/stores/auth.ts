@@ -25,6 +25,7 @@ export const useAuthStore = defineStore('auth', () => {
   function reset(): void {
     // Başka hesabın firma verisi ekranda kalamaz (Web S2 §2b).
     queryClient.removeQueries({ queryKey: ['company-data'] })
+    queryClient.removeQueries({ queryKey: ['notifications'] })
     user.value = null
     status.value = null
     usage.value = null

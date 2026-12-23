@@ -239,3 +239,24 @@ export interface PlanUpdateInput {
   durationDays: number | null
   active: boolean
 }
+
+/** Bildirim merkezi (Web Bildirim N1). Metinleri sunucu üretir. */
+export type NotificationKind =
+  'delivery_due' | 'items_missing' | 'subscription_expiring' | 'subscription_expired'
+
+export interface AppNotification {
+  id: string
+  kind: NotificationKind
+  /** Abonelik bildiriminde `null`. */
+  orderId: string | null
+  title: string
+  body: string
+  createdAt: string
+  readAt: string | null
+}
+
+export interface NotificationList {
+  /** Bütün okunmamışlar (liste en yeni 50 ile sınırlı). */
+  unreadCount: number
+  items: AppNotification[]
+}
