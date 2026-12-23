@@ -2,13 +2,14 @@ import { Pressable, View } from 'react-native';
 
 import { holdLine } from '@shared/domain/editHold';
 import { useEditHoldStore } from '../../store/editHoldStore';
+import { syncThenClaim } from '../../store/syncThenReclaim';
 import { TOUCH } from '../../theme/layout';
 import { AppText } from '../ui/AppText';
 import { MaterialIcons } from '../ui/Icon';
 
 /**
  * Düzenleme tutuşu şeridi (Web D1 §2b). Kehribar ton (`WarningStrip` ailesi): sipariş başka istemcide
- * düzenleniyorsa "Düzenleniyor: <ad> · Panel" / "Sahada: <ad> · Tablet" ve "Yenile" (`claim`'i yeniden dener);
+ * düzenleniyorsa "Düzenleniyor: <ad> · Panel" / "Sahada: <ad> · Tablet" ve "Yenile" (önce eşitler, sonra `claim`'i yeniden dener);
  * "Düzenlemeye Aç" ile bırakılmışsa "Düzenlemeye açıldı". Hiçbiri yoksa hiçbir şey çizilmez. Ölçü ekranı ve Özet
  * aynı bileşeni kullanır. "Kilit" kelimesi geçmez: o, "Siparişi Kilitle"dir.
  */
@@ -35,7 +36,7 @@ export function EditHoldStrip({ orderId }: { orderId: string }) {
         {holdLine(holder)}
       </AppText>
       <Pressable
-        onPress={() => void useEditHoldStore.getState().claim(orderId)}
+        onPress={() => void syncThenClaim(orderId)}
         accessibilityLabel="Yenile"
         className="items-center justify-center rounded-[10px] border border-eksik-border bg-white px-4"
         style={{ minHeight: TOUCH.rowMin }}
