@@ -1,5 +1,6 @@
 <script setup lang="ts">
 import { Tablet } from 'lucide-vue-next'
+import { useWaitingSupportCount } from '@/composables/useSupport'
 import { PLAY_LIVE, PLAY_URL } from '@/lib/appLinks'
 import { navGroups, type NavItem } from '@/lib/nav'
 
@@ -10,6 +11,7 @@ const { t } = useI18n()
 const auth = useAuthStore()
 const pendingPayments = usePendingPaymentCount()
 const pendingDeletions = usePendingDeletionCount()
+const waitingSupport = useWaitingSupportCount()
 
 // Yönetim öğeleri yalnız sistem yöneticisine; boş kalan grup gizlenir.
 const visibleGroups = computed(() =>
@@ -30,6 +32,7 @@ const appLinkLabel = computed(() => `${t('nav.tabletApp')} (${t('layout.opensInN
 function badgeCount(item: NavItem): number {
   if (item.badge === 'pendingPayments') return pendingPayments.value
   if (item.badge === 'pendingDeletions') return pendingDeletions.value
+  if (item.badge === 'waitingSupport') return waitingSupport.value
   return 0
 }
 

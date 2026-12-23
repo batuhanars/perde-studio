@@ -34,7 +34,9 @@
     "settings": "Ayarlar",
     "accounting": "Muhasebe",
     "tabletApp": "Tablet Uygulaması",
-    "tabletAppHint": "Google Play'den indir"
+    "tabletAppHint": "Google Play'den indir",
+    "support": "Destek",
+    "adminSupport": "Destek Talepleri"
   },
   "auth": {
     "login": {
@@ -1241,5 +1243,82 @@
     "noCompleted": "Bu aralıkta tamamlanan iş yok.",
     "noPayments": "Bu aralıkta alınan ödeme yok.",
     "noReceivable": "Açık alacak yok."
+  },
+  "support": {
+    "title": "Destek",
+    "new": "Yeni Talep",
+    "crumb": "Talep",
+    "empty": "Henüz destek talebiniz yok. Soru, sorun ya da öneriniz için Yeni Talep'e basın.",
+    "lastMessage": "Son mesaj: {time}",
+    "status": {
+      "waiting": "Cevap bekliyor",
+      "answered": "Cevaplandı",
+      "closed": "Kapandı"
+    },
+    "category": {
+      "tablet": "Tablet uygulaması",
+      "panel": "Web panel",
+      "billing": "Ödeme ve abonelik",
+      "suggestion": "Öneri",
+      "other": "Diğer"
+    },
+    "form": {
+      "category": "Kategori",
+      "categoryPlaceholder": "Kategori seçin",
+      "subject": "Konu",
+      "body": "İçerik",
+      "categoryRequired": "Bir kategori seçin.",
+      "subjectShort": "Konu en az {min} karakter olmalı.",
+      "bodyShort": "İçerik en az {min} karakter olmalı."
+    },
+    "studio": "Perde Studio",
+    "you": "Siz",
+    "reply": "Cevabınız",
+    "send": "Gönder",
+    "sending": "Gönderiliyor…",
+    "close": "Talebi Kapat",
+    "closeTitle": "Talep kapatılsın mı?",
+    "closeDescription": "Daha sonra yazarsanız talep yeniden açılır.",
+    "closed": "Talep kapatıldı.",
+    "reopenHint": "Yazarsanız talep yeniden açılır.",
+    "emailFailed": {
+      "admin": "Cevap panelde duruyor ama firmaya e-posta gönderilemedi.",
+      "customer": "Bu mesajın e-posta bildirimi size gönderilemedi."
+    },
+    "errors": {
+      "network": "Bağlantı kurulamadı. İnternetinizi kontrol edip tekrar deneyin.",
+      "rate_limited": "Çok fazla gönderim yapıldı. Bir süre sonra tekrar deneyin.",
+      "forbidden": "Bu işlem için yetkiniz yok.",
+      "not_found": "Talep bulunamadı.",
+      "invalid_input": "Metin çok kısa ya da çok uzun.",
+      "unknown": "İşlem tamamlanamadı. Tekrar deneyin."
+    }
+  },
+  "adminSupport": {
+    "title": "Destek Talepleri",
+    "filter": {
+      "open": "Cevap Bekleyen",
+      "answered": "Cevaplanan",
+      "closed": "Kapanan",
+      "all": "Hepsi"
+    },
+    "empty": "Bu süzgeçte talep yok.",
+    "previous": "Önceki",
+    "next": "Sonraki",
+    "closeDescription": "Firma daha sonra yazarsa talep yeniden açılır.",
+    "company": {
+      "title": "Firma bilgisi",
+      "owner": "Sahibi",
+      "plan": "Paket",
+      "ends": "Bitiş: {date}",
+      "tablet": "Tablet",
+      "lastSeen": "Son görülme: {time}",
+      "noTablet": "Tablet kaydı yok.",
+      "state": {
+        "active": "Hesap açık",
+        "grace": "Tolerans süresinde",
+        "read_only": "Salt okunur"
+      }
+    }
   }
 }

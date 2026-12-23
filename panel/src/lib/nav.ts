@@ -6,6 +6,8 @@ import {
   Tags,
   Building2,
   House,
+  LifeBuoy,
+  MessagesSquare,
   Package,
   Receipt,
   Settings,
@@ -28,7 +30,7 @@ export interface NavItem {
   /** Firma modülü: firmasız yöneticiye gösterilmez. */
   companyOnly?: boolean
   /** Menü satırında sayı rozeti gösterilecek kaynak. */
-  badge?: 'pendingPayments' | 'pendingDeletions'
+  badge?: 'pendingPayments' | 'pendingDeletions' | 'waitingSupport'
 }
 
 export interface NavGroup {
@@ -147,6 +149,14 @@ export const navGroups: NavGroup[] = [
         badge: 'pendingDeletions',
       },
       {
+        name: 'admin-support',
+        labelKey: 'nav.adminSupport',
+        icon: MessagesSquare,
+        path: '/admin/support',
+        adminOnly: true,
+        badge: 'waitingSupport',
+      },
+      {
         name: 'admin-settings',
         labelKey: 'nav.adminSettings',
         icon: Settings,
@@ -157,7 +167,16 @@ export const navGroups: NavGroup[] = [
   },
   {
     titleKey: 'nav.groups.account',
-    items: [{ name: 'account', labelKey: 'nav.account', icon: UserRound, path: '/account' }],
+    items: [
+      { name: 'account', labelKey: 'nav.account', icon: UserRound, path: '/account' },
+      {
+        name: 'support',
+        labelKey: 'nav.support',
+        icon: LifeBuoy,
+        path: '/support',
+        companyOnly: true,
+      },
+    ],
   },
 ]
 

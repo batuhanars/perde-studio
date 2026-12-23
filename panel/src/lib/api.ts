@@ -34,6 +34,7 @@ import {
 import { mockNotificationsList, mockNotificationsMarkRead } from '@/lib/mocks/notifications'
 import { mockEditHoldClaim, mockEditHoldRelease, mockEditHoldStatus } from '@/lib/mocks/editHold'
 import { getPanelClientId } from '@/lib/clientId'
+import { adminSupportApi, supportApi } from '@/lib/supportApi'
 import {
   parseClaimResult,
   parseEditHold,
@@ -739,6 +740,8 @@ async function mockPush(payload: PushPayload): Promise<void> {
 }
 
 export const api = {
+  support: supportApi,
+  adminSupport: adminSupportApi,
   auth: USE_MOCKS
     ? {
         getUser: mock.mockGetUser,

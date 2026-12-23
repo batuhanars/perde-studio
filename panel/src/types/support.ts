@@ -1,0 +1,70 @@
+import type { UsagePlanCode } from '@/types/api'
+
+/** Destek talepleri (Web Destek): `support_*` ve `admin_support_*` RPC yanıtları. */
+export const SUPPORT_CATEGORIES = ['tablet', 'panel', 'billing', 'suggestion', 'other'] as const
+export type SupportCategory = (typeof SUPPORT_CATEGORIES)[number]
+export type SupportStatus = 'waiting' | 'answered' | 'closed'
+export type SupportFilter = 'open' | 'answered' | 'closed' | 'all'
+
+/** Sunucudaki sınırlarla aynı: yeni talebin içeriği en az 5, cevaplar en az 1 karakter. */
+export const SUBJECT_MIN = 3
+export const SUBJECT_MAX = 120
+export const FIRST_BODY_MIN = 5
+export const BODY_MAX = 5000
+
+export interface SupportSummary {
+  id: string
+  no: number
+  category: SupportCategory
+  subject: string
+  status: SupportStatus
+  createdAt: string
+  lastMessageAt: string
+}
+
+export interface SupportMessage {
+  id: string
+  author: 'customer' | 'admin'
+  body: string
+  createdAt: string
+  /** Yalnız yönetici yanıtında. */
+  emailStatus: 'sent' | 'pending' | 'failed' | null
+}
+
+export interface SupportThread extends SupportSummary {
+  messages: SupportMessage[]
+}
+
+export interface AdminSupportRow extends SupportSummary {
+  companyId: string
+  companyName: string | null
+}
+
+export interface AdminSupportPage {
+  total: number
+  page: number
+  pageSize: number
+  items: AdminSupportRow[]
+}
+
+export interface AdminSupportThread extends SupportThread {
+  memberName: string | null
+  company: {
+    id: string
+    name: string | null
+    ownerName: string | null
+    ownerEmail: string | null
+    ownerPhone: string | null
+    planCode: UsagePlanCode
+    subscriptionEndsOn: string
+    accountState: 'active' | 'grace' | 'read_only'
+  }
+  /** Firmanın en son görülen tableti. */
+  device: { appVersion: string; appBuild: number; deviceModel: string; lastSeenAt: string } | null
+}
+
+export interface SupportCreateInput {
+  category: SupportCategory
+  subject: string
+  body: string
+}

@@ -85,6 +85,8 @@ const BILLING_MESSAGE_KINDS: Record<string, ApiErrorKind> = {
   invalid_days: 'invalid_input',
   invalid_price: 'invalid_input',
   invalid_input: 'invalid_input',
+  // destek talebi günlük/saatlik sınırı
+  too_many: 'rate_limited',
 }
 
 export function classifyError(error: unknown): ApiErrorKind {

@@ -11,9 +11,13 @@ const { t } = useI18n()
 const displayName = computed(() => status.value?.fullName || user.value?.email || '')
 const initials = computed(() => getInitials(displayName.value))
 
-// Ayarlar satırı sol menüdeki kayıttan gelir (ikon, ad, yol, görünürlük).
-const settingsItem = navGroups.flatMap((g) => g.items).find((i) => i.name === 'settings')!
-const showSettings = computed(() => !(settingsItem.companyOnly && authStore.isCompanylessAdmin))
+// Ayarlar ve Destek satırları sol menüdeki kayıtlardan gelir (ikon, ad, yol, görünürlük).
+const items = navGroups.flatMap((g) => g.items)
+const sharedItems = computed(() =>
+  ['settings', 'support']
+    .map((name) => items.find((i) => i.name === name)!)
+    .filter((i) => !(i.companyOnly && authStore.isCompanylessAdmin)),
+)
 
 async function handleLogout() {
   await authStore.logout()
@@ -56,10 +60,10 @@ async function handleLogout() {
           {{ t('nav.account') }}
         </RouterLink>
       </DropdownMenuItem>
-      <DropdownMenuItem v-if="showSettings" as-child>
-        <RouterLink :to="settingsItem.path">
-          <component :is="settingsItem.icon" />
-          {{ t(settingsItem.labelKey) }}
+      <DropdownMenuItem v-for="item in sharedItems" :key="item.name" as-child>
+        <RouterLink :to="item.path">
+          <component :is="item.icon" />
+          {{ t(item.labelKey) }}
         </RouterLink>
       </DropdownMenuItem>
       <DropdownMenuSeparator />

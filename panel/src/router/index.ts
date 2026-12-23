@@ -149,6 +149,34 @@ const router = createRouter({
           meta: { requiresAuth: true, companyOnly: true, titleKey: 'nav.payments' },
         },
         {
+          path: 'support',
+          name: 'support',
+          component: () => import('@/views/support/SupportListView.vue'),
+          meta: { requiresAuth: true, companyOnly: true, titleKey: 'nav.support' },
+        },
+        {
+          path: 'support/new',
+          name: 'support-new',
+          component: () => import('@/views/support/SupportNewView.vue'),
+          meta: {
+            requiresAuth: true,
+            companyOnly: true,
+            titleKey: 'support.new',
+            navName: 'support',
+          },
+        },
+        {
+          path: 'support/:id',
+          name: 'support-thread',
+          component: () => import('@/views/support/SupportThreadView.vue'),
+          meta: {
+            requiresAuth: true,
+            companyOnly: true,
+            titleKey: 'support.crumb',
+            navName: 'support',
+          },
+        },
+        {
           path: 'admin',
           redirect: { name: 'admin-payments' },
         },
@@ -180,6 +208,23 @@ const router = createRouter({
           name: 'admin-deletions',
           component: () => import('@/views/admin/deletions/AdminDeletionsView.vue'),
           meta: { requiresAuth: true, requiresAdmin: true, titleKey: 'nav.adminDeletions' },
+        },
+        {
+          path: 'admin/support',
+          name: 'admin-support',
+          component: () => import('@/views/admin/support/AdminSupportView.vue'),
+          meta: { requiresAuth: true, requiresAdmin: true, titleKey: 'nav.adminSupport' },
+        },
+        {
+          path: 'admin/support/:id',
+          name: 'admin-support-thread',
+          component: () => import('@/views/admin/support/AdminSupportThreadView.vue'),
+          meta: {
+            requiresAuth: true,
+            requiresAdmin: true,
+            titleKey: 'support.crumb',
+            navName: 'admin-support',
+          },
         },
         {
           path: 'admin/settings',

@@ -1,0 +1,106 @@
+<script setup lang="ts">
+import { toast } from 'vue-sonner'
+import { useSupportActions, useSupportThread } from '@/composables/useSupport'
+import { crumbOverride } from '@/lib/breadcrumb'
+
+const route = useRoute()
+const { t } = useI18n()
+const { confirm } = useConfirm()
+const { messageFor } = useErrorMessage()
+
+const id = computed(() => String(route.params.id ?? ''))
+const thread = useSupportThread(id)
+const { reply, close, markSeen } = useSupportActions()
+
+const data = computed(() => thread.data.value)
+
+watchEffect(() => {
+  crumbOverride.value = data.value ? `#${data.value.no}` : null
+})
+onBeforeUnmount(() => {
+  crumbOverride.value = null
+})
+
+// Cevap ekranda görülünce bildirimi okundu olur (yeni cevap geldikçe yeniden).
+const lastAnswerId = computed(
+  () => data.value?.messages.filter((m) => m.author === 'admin').at(-1)?.id ?? null,
+)
+const visibility = useDocumentVisibility()
+let seenAnswerId: string | null = null
+watch(
+  [lastAnswerId, visibility],
+  ([answer, state]) => {
+    // Arka plandaki sekmede gelen cevap görülmüş sayılmaz.
+    if (answer === null || answer === seenAnswerId || state !== 'visible') return
+    seenAnswerId = answer
+    markSeen.mutate(id.value)
+  },
+  { immediate: true },
+)
+
+const send = (body: string) => reply.mutateAsync({ id: id.value, body })
+
+async function onClose(): Promise<void> {
+  const ok = await confirm({
+    title: t('support.closeTitle'),
+    description: t('support.closeDescription'),
+    confirmLabel: t('support.close'),
+    cancelLabel: t('common.cancel'),
+  })
+  if (!ok) return
+  try {
+    await close.mutateAsync(id.value)
+    toast.success(t('support.closed'))
+  } catch (err) {
+    toast.error(messageFor(err, 'support.errors'))
+  }
+}
+</script>
+
+<template>
+  <div class="max-w-3xl space-y-6">
+    <QueryState
+      :pending="thread.isPending.value"
+      :failed="thread.isError.value && !data"
+      :error-text="messageFor(thread.error.value, 'support.errors')"
+      @retry="thread.refetch()"
+    >
+      <template v-if="data">
+        <div class="space-y-2">
+          <div class="flex flex-wrap items-center gap-2">
+            <SupportStatusBadge :status="data.status" />
+            <span class="text-muted-foreground text-xs">
+              #{{ data.no }} · {{ $t(`support.category.${data.category}`) }}
+            </span>
+          </div>
+          <div class="flex flex-wrap items-start justify-between gap-3">
+            <h1
+              class="text-foreground min-w-0 text-2xl font-bold tracking-tight break-words hyphens-auto"
+            >
+              {{ data.subject }}
+            </h1>
+            <Button
+              v-if="data.status !== 'closed'"
+              variant="outline"
+              :disabled="close.isPending.value"
+              @click="onClose"
+            >
+              {{ $t('support.close') }}
+            </Button>
+          </div>
+        </div>
+
+        <SupportMessages
+          :messages="data.messages"
+          viewer="customer"
+          :customer-name="$t('support.you')"
+        />
+
+        <p v-if="data.status === 'closed'" class="text-muted-foreground text-sm">
+          {{ $t('support.reopenHint') }}
+        </p>
+        <SupportReplyForm :key="id" :draft-key="id" :send="send" error-prefix="support.errors" />
+      </template>
+    </QueryState>
+  </div>
+</template>
