@@ -2866,3 +2866,9 @@ Contract: `contracts/archive/TESLIM_REVIZE_BM_CONTRACT.md`
 - [x] N1-1 dev: `notifications` tablosu, üretici, pg_cron, RPC, pgTAP, commit
 - [x] N1-2 dev: panel zil + liste + ayar metni, commit
 - [x] PM: uzak migration (sahibi onayıyla), §5 kabul, push
+
+### Tablet Canlı B2 + N3: tablet kendiliğinden yenilenir, tablette zil (`contracts/TABLET_CANLI_B2_CONTRACT.md`)
+
+- [ ] B2-1 dev: canlı bağlantı, tetikleyici, tutuş sırası, açık ekran korunması, commit
+- [ ] B2-2 dev: bildirim store + zil + liste, commit
+- [ ] PM: emülatör + canlı panel §5 kabul, push
