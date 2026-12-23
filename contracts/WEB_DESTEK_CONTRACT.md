@@ -70,3 +70,12 @@ Dosya/ekran görüntüsü eki (ikinci adım), e-postadan cevap alma, telefona bi
 
 ## 7. PM kabul
 Kod ve yetki denetimi; canlı şemada geri alınan işlemle pgTAP; **sahibinin onayıyla** canlı kurulum, sahibi Vault'a iki değeri girer; gerçek talep → yönetici maili → cevap → zil + mail; anon ve başka firma erişemez; push. Gizlilik metninde destek yazışmaları geçiyor mu bakılır.
+
+## 8. Görünüm revizesi (DT4, sahibi 2026-12-23)
+Yalnız panel; sunucu, RPC ve tablet değişmez.
+- **Yeni Talep modal:** `/support/new` sayfası kalkar, form Destek listesinde pencerede açılır. Eski adres listeye gidip pencereyi açar. Gönderilince talep sayfasına geçilir. Taslak yenilemede korunur; dolu formda dışarı tıklamak pencereyi kapatmaz.
+- **Yeni Duyuru modal:** Duyurular sayfasında yalnız geçmiş + "Yeni Duyuru" düğmesi; form pencerede. "N firmaya gider" onayı aynı pencerenin ikinci adımıdır, pencere üstüne pencere açılmaz.
+- **Yazışma e-posta gibi (iki taraf):** sohbet baloncuğu yok, sağ/sol hizalama yok. Üstte konu + durum + #no + kategori. Altında her mesaj tam genişlikte bir ileti: gönderen adı, altında küçük "Alıcı: …", sağda tarih-saat, altında metin; iletiler ince çizgiyle ayrılır, tek kart içinde. 3'ten fazla iletide eskiler tek satıra katlanır (gönderen, metnin başı, tarih), tıklayınca açılır; ilk ve son ileti açık gelir.
+- Cevap kutusu hep açık durmaz: en altta **Cevapla** düğmesi; basınca "Alıcı" ve "Konu: Re: …" satırlı (değiştirilemez) yazı alanı, Gönder + Vazgeç. Gönderilmemiş taslak varsa kutu açık gelir.
+- **Liste gelen kutusu gibi (iki taraf):** ayrı kartlar yerine tek kart içinde satırlar: konu, #no · kategori, (yöneticide firma), durum, sağda tarih. 360'ta iki satıra iner, taşma yok.
+- **Anlık yenileme yok:** açık talep ne sinyalle ne 30 saniyelik yoklamayla kendini yeniler. Sayfa açılınca, pencereye dönünce ve kendi mesajından sonra yenilenir. Zil ve yönetici menü rozeti aynen kalır.

@@ -2902,3 +2902,4 @@ Contract: `contracts/archive/TESLIM_REVIZE_BM_CONTRACT.md`
 - [x] DT2 dev: panel talepler, commit
 - [x] DT3 dev: duyuru + zil + tablet, commit
 - [ ] PM: §7 kabul, canlı kurulum (sahibi onayı), push
+- [ ] DT4 dev: §8 görünüm revizesi (modal, e-posta görünümü), commit
