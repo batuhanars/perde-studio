@@ -408,10 +408,11 @@ export interface MeasurementStore {
    * contract §4). Geçmiş yığınına GİRMEZ; seçimleri (`selectedOrderId`,
    * `selectedRoomId`, `selectedWindowId`) ve bütün oda geçmişlerini (K6)
    * sıfırlar, açık satır içi/not düzenlemelerini kapatır. Yazım üretmez.
-   * `keepOpenOrder` (senkron çekmesi, K5-4): seçili sipariş korunur, onun seçimi/geçmişi/düzenlemesi
-   * sıfırlanmaz; yalnız diğer siparişler yenilenir.
+   * `changedOrderIds` (senkron çekmesi, K5-4 ve Tablet Canlı B2): seçili sipariş durduğu sürece seçim korunur.
+   * Seçili sipariş değişmediyse geri-al yığını da kalır; uzaktan değiştiyse yığın temizlenir, silinen odada ilk oda
+   * seçilir. Verilmezse (yedekten geri yükleme) ya da sipariş silindi / arşivlendiyse her şey sıfırlanır.
    */
-  hydrateOrders: (orders: Order[], orderNumberFloor?: number, options?: { keepOpenOrder?: boolean }) => void;
+  hydrateOrders: (orders: Order[], orderNumberFloor?: number, options?: { changedOrderIds?: ReadonlySet<string> }) => void;
   /**
    * Verilen siparişleri arşivler: `archivedAt = at` (Kalıcılık K5, silme
    * DEĞİL). Zaten arşivli siparişin damgası değişmez; bilinmeyen id yok

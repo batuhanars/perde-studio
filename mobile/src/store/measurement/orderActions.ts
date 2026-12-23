@@ -49,6 +49,33 @@ function removeOrders(
   return patch;
 }
 
+/** `changed` siparişlerinin odalarına ait geri-al kayıtlarını atar; hiçbiri yoksa aynı nesne döner. */
+function withoutHistoryOf(
+  history: MeasurementStore['historyByRoom'],
+  orders: readonly Order[],
+  changed: ReadonlySet<string>
+): MeasurementStore['historyByRoom'] {
+  const stale = orders.filter((order) => changed.has(order.id)).flatMap((order) => order.rooms.map((room) => room.id));
+  if (!stale.some((roomId) => roomId in history)) return history;
+  return Object.fromEntries(Object.entries(history).filter(([roomId]) => !stale.includes(roomId)));
+}
+
+/** Açık sipariş yenilendikten sonra hâlâ var olan seçim: oda silindiyse ilk oda; kaybolan pencereye bağlı durum kalkar. */
+function keptSelection(state: MeasurementStore, order: Order) {
+  const room = order.rooms.find((candidate) => candidate.id === state.selectedRoomId) ?? order.rooms[0];
+  const hasWindow = (windowId: string) => room?.windows.some((candidate) => candidate.id === windowId) === true;
+  const keepsRoomDraft = order.rooms.some((candidate) => candidate.id === state.editingRoomId);
+  return {
+    rooms: order.rooms,
+    selectedRoomId: room?.id ?? null,
+    selectedWindowId: state.selectedWindowId !== null && hasWindow(state.selectedWindowId) ? state.selectedWindowId : null,
+    editingNote: state.editingNote !== null && hasWindow(state.editingNote.windowId) ? state.editingNote : null,
+    editingRoomId: keepsRoomDraft ? state.editingRoomId : null,
+    editingRoomDraft: keepsRoomDraft ? state.editingRoomDraft : '',
+    editingRoomSelectAll: keepsRoomDraft && state.editingRoomSelectAll,
+  };
+}
+
 export function createOrderActions({ set, get }: StoreContext): Pick<
   MeasurementStore,
   | 'createOrder'
@@ -298,27 +325,34 @@ export function createOrderActions({ set, get }: StoreContext): Pick<
 
     hydrateOrders: (orders, orderNumberFloor = 0, options) =>
       set((state) => {
-        // Açık siparişi olduğu gibi tut (K5-4): içerik değişmedi, yalnız başkaları yenilenir. Açık siparişin nesnesi
-        // korunur (render ve geri-al yığını kararlı); kalıcılık farkı satır düzeyinde olduğundan yazım doğurmaz.
-        const open = options?.keepOpenOrder === true && state.selectedOrderId !== null
-          ? state.orders.find((order) => order.id === state.selectedOrderId)
-          : undefined;
-        if (open !== undefined && orders.some((order) => order.id === open.id)) {
-          return { orders: orders.map((order) => (order.id === open.id ? open : order)), orderNumberFloor };
+        const changed = options?.changedOrderIds;
+        const open = changed === undefined ? undefined : state.orders.find((order) => order.id === state.selectedOrderId);
+        const next = open === undefined ? undefined : orders.find((order) => order.id === open.id);
+        // Yedekten geri yükleme (`changedOrderIds` yok) ya da açık sipariş silindi / arşivlendi: her şey sıfırlanır.
+        if (changed === undefined || open === undefined || next === undefined || (changed.has(open.id) && next.archivedAt !== null)) {
+          return {
+            orders,
+            orderNumberFloor,
+            selectedOrderId: null,
+            rooms: [],
+            selectedRoomId: null,
+            selectedWindowId: null,
+            historyByRoom: {},
+            editingNote: null,
+            editingRoomId: null,
+            editingRoomDraft: '',
+            editingRoomSelectAll: false,
+          };
         }
-        return {
-          orders,
-          orderNumberFloor,
-          selectedOrderId: null,
-          rooms: [],
-          selectedRoomId: null,
-          selectedWindowId: null,
-          historyByRoom: {},
-          editingNote: null,
-          editingRoomId: null,
-          editingRoomDraft: '',
-          editingRoomSelectAll: false,
-        };
+        // Değişen siparişlerin geri-al kayıtları eskidi: geri almak uzaktan geleni ezerdi.
+        const historyByRoom = withoutHistoryOf(state.historyByRoom, state.orders, changed);
+        // Açık siparişi olduğu gibi tut (K5-4): içerik değişmedi, yalnız başkaları yenilenir. Açık siparişin nesnesi
+        // korunur (render kararlı); kalıcılık farkı satır düzeyinde olduğundan yazım doğurmaz.
+        if (!changed.has(open.id)) {
+          return { orders: orders.map((order) => (order.id === open.id ? open : order)), orderNumberFloor, historyByRoom };
+        }
+        // Açık sipariş uzaktan değişti (Tablet Canlı B2 §2.4): seçim ve tuval yerinde kalır, veri yenilenir.
+        return { orders, orderNumberFloor, historyByRoom, ...keptSelection(state, next) };
       }),
   };
 }

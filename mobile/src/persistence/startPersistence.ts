@@ -187,11 +187,9 @@ export function reloadFromDb(options: { changedOrderIds?: ReadonlySet<string> } 
   try {
     useCustomerStore.getState().hydrateCustomers(loaded.customers);
     useCatalogStore.getState().hydrateCatalog(loaded);
-    // Senkron çekmesi (K5-4): açık ölçü ekranının siparişi değişmediyse seçim, geri-al yığını ve açık düzenleme
-    // korunur. `changedOrderIds` verilmezse (yedekten geri yükleme) her şey sıfırlanır.
-    const openOrderId = useMeasurementStore.getState().selectedOrderId;
-    const keepOpenOrder = options.changedOrderIds !== undefined && openOrderId !== null && !options.changedOrderIds.has(openOrderId);
-    useMeasurementStore.getState().hydrateOrders(loaded.orders, maxOrderNumber, { keepOpenOrder });
+    // Senkron çekmesi (K5-4, Tablet Canlı B2): açık ölçü ekranının seçimi korunur. `changedOrderIds` verilmezse
+    // (yedekten geri yükleme) her şey sıfırlanır.
+    useMeasurementStore.getState().hydrateOrders(loaded.orders, maxOrderNumber, { changedOrderIds: options.changedOrderIds });
   } finally {
     suspended = false;
   }

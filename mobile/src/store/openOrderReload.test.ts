@@ -45,6 +45,19 @@ function pullRemoteNote(orderId: string, note: string): Set<string> {
   return touched;
 }
 
+/** Sunucudan bir satırın değiştiği / silindiği gelir: çekme uygulanır ve yeniden yüklenir. */
+function applyRemote(table: 'orders' | 'rooms', id: string, patch: Record<string, SqlValue>, deleted: boolean): void {
+  const db = getAppDb();
+  db.run(`UPDATE ${table} SET sync_pending = 0, sync_changed_at = NULL WHERE id = ?`, [id]);
+  const row = db.all<Record<string, SqlValue>>(`SELECT * FROM ${table} WHERE id = ?`, [id])[0];
+  const touched = new Set<string>();
+  applyPulledRows(db, { [table]: [{ row: { ...row, ...patch } as never, deleted }] }, NOW, touched);
+  reloadFromDb({ changedOrderIds: touched });
+}
+
+const patchRemotely = (table: 'orders' | 'rooms', id: string, patch: Record<string, SqlValue>) => applyRemote(table, id, patch, false);
+const removeRemotely = (table: 'orders' | 'rooms', id: string) => applyRemote(table, id, {}, true);
+
 afterEach(() => {
   resetPersistenceForTests();
 });
@@ -92,17 +105,75 @@ describe('açık ölçü ekranı + arka plan çekmesi (K5-4)', () => {
     expect(orderA).toBeDefined();
   });
 
-  it('GÖZLEM: AYNI siparişin satırı uzaktan değişirse bugünkü davranış tam sıfırlama (seçim, geçmiş, düzenleme gider)', () => {
-    const { orderA } = setup();
+  it('AYNI sipariş uzaktan değişirse: seçim kalır, geri-al temizlenir, veri gelir (Tablet Canlı B2 §2.4)', () => {
+    const { orderA, roomId, windowId } = setup();
+    const before = useMeasurementStore.getState();
     const touched = pullRemoteNote(orderA, 'Uzaktan not');
     expect([...touched]).toEqual([orderA]);
     reloadFromDb({ changedOrderIds: touched });
     const after = useMeasurementStore.getState();
-    expect(after.selectedOrderId).toBeNull();
-    expect(after.selectedRoomId).toBeNull();
-    expect(after.historyByRoom).toEqual({});
+    expect(after.selectedOrderId).toBe(orderA);
+    expect(after.selectedRoomId).toBe(roomId);
+    expect(after.selectedWindowId).toBe(windowId);
+    expect(after.editingNote).toBe(before.editingNote);
+    expect(after.historyByRoom[roomId]).toBeUndefined();
+    const order = after.orders.find((candidate) => candidate.id === orderA);
+    expect(order?.note).toBe('Uzaktan not');
+    expect(after.rooms).toBe(order?.rooms);
+  });
+
+  it('açık oda uzaktan silinirse siparişin ilk odası seçilir, pencere seçimi ve açık düzenleme kalkar', () => {
+    const { orderA, roomId } = setup();
+    const store = useMeasurementStore.getState();
+    const firstRoomId = store.rooms[0].id;
+    expect(firstRoomId).toBe(roomId);
+    const secondRoomId = store.addRoom() as string;
+    store.addWindow(100);
+    const windowId = useMeasurementStore.getState().rooms.find((room) => room.id === secondRoomId)?.windows[0]?.id as string;
+    useMeasurementStore.setState({
+      selectedWindowId: windowId,
+      editingNote: { windowId, target: { kind: 'window' } as never },
+      editingRoomId: secondRoomId,
+      editingRoomDraft: 'Yarım ad',
+    });
+    removeRemotely('rooms', secondRoomId);
+    const after = useMeasurementStore.getState();
+    expect(after.selectedOrderId).toBe(orderA);
+    expect(after.selectedRoomId).toBe(firstRoomId);
+    expect(after.selectedWindowId).toBeNull();
     expect(after.editingNote).toBeNull();
-    expect(after.orders.find((order) => order.id === orderA)?.note).toBe('Uzaktan not'); // veri yine de geldi
+    expect(after.editingRoomId).toBeNull();
+    expect(after.editingRoomDraft).toBe('');
+  });
+
+  it('açık oda duruyorsa yarım yazılan oda adı korunur', () => {
+    const { orderA, roomId } = setup();
+    useMeasurementStore.setState({ editingRoomId: roomId, editingRoomDraft: 'Yarım ad' });
+    reloadFromDb({ changedOrderIds: pullRemoteNote(orderA, 'x') });
+    expect(useMeasurementStore.getState().editingRoomId).toBe(roomId);
+    expect(useMeasurementStore.getState().editingRoomDraft).toBe('Yarım ad');
+  });
+
+  it('değişen BAŞKA siparişin eski geri-al kayıtları atılır (geri al uzaktan geleni ezmesin)', () => {
+    const { orderA, orderB, roomId } = setup();
+    const store = useMeasurementStore.getState();
+    store.selectOrder(orderB);
+    const otherRoomId = store.addRoom() as string;
+    store.addWindow(100);
+    store.selectOrder(orderA);
+    expect(useMeasurementStore.getState().historyByRoom[otherRoomId]).toBeDefined();
+    reloadFromDb({ changedOrderIds: pullRemoteNote(orderB, 'x') });
+    expect(useMeasurementStore.getState().historyByRoom[otherRoomId]).toBeUndefined();
+    expect(useMeasurementStore.getState().historyByRoom[roomId]).toBeDefined();
+  });
+
+  it.each(['silinirse', 'arşivlenirse'])('açık sipariş uzaktan %s bugünkü davranış: seçim kalkar', (kind) => {
+    const { orderA } = setup();
+    if (kind === 'silinirse') removeRemotely('orders', orderA);
+    else patchRemotely('orders', orderA, { archived_at: NOW });
+    const after = useMeasurementStore.getState();
+    expect(after.selectedOrderId).toBeNull();
+    expect(after.historyByRoom).toEqual({});
   });
 
   it('yedekten geri yükleme (changedOrderIds verilmez): her zaman tam sıfırlama', () => {

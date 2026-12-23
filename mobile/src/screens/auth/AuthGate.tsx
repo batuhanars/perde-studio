@@ -5,6 +5,7 @@ import { AppText } from '../../components/ui/AppText';
 import { AUTH_ENABLED } from '../../remote/config';
 import { useAuthStore } from '../../store/authStore';
 import { startEditHoldTriggers } from '../../store/editHoldTriggers';
+import { startLiveTriggers } from '../../store/liveTriggers';
 import { startSyncTriggers } from '../../store/syncTriggers';
 import { CONFIG_ERROR_TEXT } from './authTexts';
 import { LockScreen } from './LockScreen';
@@ -36,10 +37,13 @@ function ActiveGate({ children }: { children: ReactNode }) {
     const stopSync = startSyncTriggers();
     // Düzenleme tutuşu tetikleyicileri (Web D1): sipariş açılınca, öne gelişte, eşitleme sonrası.
     const stopEditHolds = startEditHoldTriggers();
+    // Canlı yenileme (Tablet Canlı B2): uygulama öndeyken başka cihazdaki değişiklik kendiliğinden gelir.
+    const stopLive = startLiveTriggers();
     return () => {
       subscription.remove();
       stopSync();
       stopEditHolds();
+      stopLive();
     };
   }, []);
 
