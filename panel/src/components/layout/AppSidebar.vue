@@ -1,4 +1,6 @@
 <script setup lang="ts">
+import { Tablet } from 'lucide-vue-next'
+import { PLAY_LIVE, PLAY_URL } from '@/lib/appLinks'
 import { navGroups, type NavItem } from '@/lib/nav'
 
 const route = useRoute()
@@ -20,6 +22,10 @@ const visibleGroups = computed(() =>
     }))
     .filter((g) => g.items.length > 0),
 )
+
+// Tablet uygulaması bağlantısı firmaya yöneliktir: firmasız yöneticide yok.
+const showAppLink = computed(() => PLAY_LIVE && !auth.isCompanylessAdmin)
+const appLinkLabel = computed(() => `${t('nav.tabletApp')} (${t('layout.opensInNewTab')})`)
 
 function badgeCount(item: NavItem): number {
   if (item.badge === 'pendingPayments') return pendingPayments.value
@@ -73,7 +79,7 @@ function isActive(name: string): boolean {
       />
     </div>
 
-    <nav :aria-label="t('layout.mainNav')" class="flex-1 overflow-y-auto p-2">
+    <nav :aria-label="t('layout.mainNav')" class="min-h-0 flex-1 overflow-y-auto p-2 scheme-dark">
       <TooltipProvider :delay-duration="300">
         <div
           v-for="(group, gi) in visibleGroups"
@@ -135,5 +141,41 @@ function isActive(name: string): boolean {
         </div>
       </TooltipProvider>
     </nav>
+
+    <!-- Menünün altında sabit: liste kaysa da yerinde durur. -->
+    <div v-if="showAppLink" class="border-sidebar-border shrink-0 border-t p-2">
+      <TooltipProvider v-if="sidebarCollapsed" :delay-duration="300">
+        <Tooltip>
+          <TooltipTrigger as-child>
+            <a
+              :href="PLAY_URL"
+              target="_blank"
+              rel="noopener"
+              :aria-label="appLinkLabel"
+              :class="['flex items-center justify-center rounded-lg p-2', IDLE_CLASS]"
+            >
+              <Tablet class="size-5 shrink-0" aria-hidden="true" />
+            </a>
+          </TooltipTrigger>
+          <TooltipContent side="right">{{ t('nav.tabletApp') }}</TooltipContent>
+        </Tooltip>
+      </TooltipProvider>
+      <a
+        v-else
+        :href="PLAY_URL"
+        target="_blank"
+        rel="noopener"
+        :class="['flex items-center gap-3 rounded-lg px-3 py-2 text-sm font-medium', IDLE_CLASS]"
+      >
+        <Tablet class="size-4.5 shrink-0" aria-hidden="true" />
+        <span class="min-w-0 flex-1">
+          <span class="block truncate">{{ t('nav.tabletApp') }}</span>
+          <span class="block truncate text-xs font-normal opacity-75">
+            {{ t('nav.tabletAppHint') }}
+          </span>
+        </span>
+        <span class="sr-only">({{ t('layout.opensInNewTab') }})</span>
+      </a>
+    </div>
   </div>
 </template>

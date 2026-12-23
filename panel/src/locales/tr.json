@@ -32,7 +32,9 @@
     "catalog": "Katalog",
     "brands": "Markalar",
     "settings": "Ayarlar",
-    "accounting": "Muhasebe"
+    "accounting": "Muhasebe",
+    "tabletApp": "Tablet Uygulaması",
+    "tabletAppHint": "Google Play'den indir"
   },
   "auth": {
     "login": {
@@ -112,7 +114,8 @@
     "openMenu": "Menüyü aç",
     "quickLinks": "Hızlı bağlantılar",
     "profileMenu": "Profil menüsü",
-    "mainNav": "Ana menü"
+    "mainNav": "Ana menü",
+    "opensInNewTab": "yeni sekmede açılır"
   },
   "account": {
     "role": {
@@ -126,8 +129,6 @@
     "statusError": "Hesap bilgileri alınamadı. İnternet bağlantınızı kontrol edip tekrar deneyin.",
     "subscriptionEnds": "Abonelik bitişi",
     "seePackages": "Paketleri gör",
-    "getApp": "Tablet uygulamasını indirin",
-    "getAppHint": "Perde Studio'yu tabletinize Google Play'den yükleyin, aynı hesapla giriş yapın.",
     "expiresSoon": "Aboneliğiniz {days} gün sonra bitiyor ({date}).",
     "expiresToday": "Aboneliğiniz bugün bitiyor ({date}).",
     "trial": "Deneme süreniz: {days} gün kaldı ({date}).",
