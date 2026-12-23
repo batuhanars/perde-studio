@@ -4,6 +4,7 @@ import { ScrollView, useWindowDimensions, View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
 import { DocumentPreviewModal } from '../../components/shared/DocumentPreviewModal';
+import { useCommitOnLeave } from '../../components/shared/useCommitOnLeave';
 import { useExportRunner } from '../../components/shared/useExportRunner';
 import { previewContractDocument, printContractDocument, shareContractDocument } from '../../documents/exportDocument';
 
@@ -56,7 +57,7 @@ export function ContractScreen({ order }: { order: Order }) {
 
   const [signing, setSigning] = useState<ContractRole | null>(null);
   // Ödeme şartları taslağı (P2): yazarken yalnız burada durur ve belge önizlemesine girer; depoya odak
-  // kaybında ve imza açılmadan önce yazılır (her tuşta kalıcı yazım yok). İlk imzadan sonra salt okunur.
+  // kaybında, imza açılmadan önce, ekrandan çıkarken ve arkaya alınırken yazılır (her tuşta kalıcı yazım yok). İlk imzadan sonra salt okunur.
   // `null` = dokunulmadı: uzaktan gelen değer görünür (`termsDraft.ts`, Tablet Canlı B2-3).
   const [draft, setDraft] = useState<string | null>(null);
   const termsDraft = shownTerms(draft, order.paymentTerms);
@@ -87,6 +88,8 @@ export function ContractScreen({ order }: { order: Order }) {
     const stored = useMeasurementStore.getState().orders.find((candidate) => candidate.id === order.id)?.paymentTerms ?? null;
     setDraft(draftAfterCommit(draft, stored));
   }
+
+  useCommitOnLeave(commitTerms); // blur gelmeden çıkış: geri düğmeleri, arkaya alma
 
   function openSigning(role: ContractRole) {
     commitTerms(); // imza anındaki görüntü taslağı da içersin

@@ -3,6 +3,7 @@ import { Alert, Pressable, TextInput, View } from 'react-native';
 
 import { ActionMenu } from '../../../components/shared/ActionMenu';
 import type { Rect } from '../../../components/shared/keypadPosition';
+import { useCommitOnLeave } from '../../../components/shared/useCommitOnLeave';
 import { AppText } from '../../../components/ui/AppText';
 import { MaterialIcons } from '../../../components/ui/Icon';
 import type { Room } from '@shared/domain/types';
@@ -80,6 +81,11 @@ export function RoomRow({ room, selected, onSelect, focusRoomId, onFocusHandled,
   // türüyor. Odak mekaniği (`useInlineTextEdit`) ayrı bir kaygı, bkz. o dosya.
   const editing = editingRoomId === room.id;
   const { inputRef, handleInputLayout } = useInlineTextEdit({ editing });
+
+  // Üst bardaki Geri ekranı blur getirmeden söker; yalnız bu satırın açık düzenlemesi kaydedilir.
+  useCommitOnLeave(() => {
+    if (useMeasurementStore.getState().editingRoomId === room.id) commitEditingRoomName();
+  });
 
   const moreButtonRef = useRef<View>(null);
   const [menuAnchor, setMenuAnchor] = useState<Rect | null>(null);

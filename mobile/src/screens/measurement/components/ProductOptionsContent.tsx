@@ -1,7 +1,8 @@
-import { useEffect, useRef, useState, type ReactNode } from 'react';
+import { useEffect, useState, type ReactNode } from 'react';
 import { Alert, Pressable, TextInput, View } from 'react-native';
 
 import { ColorPickerModal } from '../../../components/shared/ColorPickerModal';
+import { useCommitOnLeave } from '../../../components/shared/useCommitOnLeave';
 import { AppText } from '../../../components/ui/AppText';
 import { optionsFormRows, type ChipChoice, type OptionsAction, type OptionsRow } from '@shared/domain/optionsForm';
 import { trimSwitchOn } from '@shared/domain/productOptions';
@@ -83,21 +84,13 @@ function OptionRowView({ row, run }: { row: OptionsRow; run: Runner }): ReactNod
   }
 }
 
-/** Metin satırı (plise kasa rengi): odak kaybında yazılır; pencere klavye açıkken kapanırsa bekleyen metin kapanışta yazılır. */
+/** Metin satırı (plise kasa rengi): odak kaybında yazılır; bekleyen metin pencere kapanışında ve arkaya alınırken de yazılır. */
 function TextRow({ row, run }: { row: Extract<OptionsRow, { kind: 'text' }>; run: Runner }) {
   const [text, setText] = useState(row.value);
   // Dışarıdan değişirse (çift eşine yazıldı, geri al) kutu güncel değeri gösterir.
   useEffect(() => setText(row.value), [row.value]);
-  const pending = useRef({ text, row, run });
-  pending.current = { text, row, run };
-  useEffect(
-    () => () => {
-      const { text: current, row: latest, run: write } = pending.current;
-      write(latest.set(current));
-    },
-    []
-  );
   const commit = () => run(row.set(text));
+  useCommitOnLeave(commit);
   return (
     <View className="gap-1.5">
       <AppText variant="label" className={SECTION_TITLE_CLASS}>
