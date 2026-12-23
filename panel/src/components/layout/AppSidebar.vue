@@ -52,8 +52,8 @@ function isActive(name: string): boolean {
     ]"
   >
     <div
-      class="border-sidebar-border flex h-18 shrink-0 items-center border-b px-3"
-      :class="[sidebarCollapsed && 'justify-center px-2', isDrawer && 'pr-12']"
+      class="border-sidebar-border flex h-18 shrink-0 items-center border-b"
+      :class="[sidebarCollapsed ? 'justify-center px-2' : 'px-3', isDrawer && 'pr-12']"
     >
       <img
         v-if="!sidebarCollapsed"
@@ -69,7 +69,7 @@ function isActive(name: string): boolean {
         alt="Perde Studio"
         width="44"
         height="44"
-        class="size-11 shrink-0 rounded-lg"
+        class="size-11 max-w-none shrink-0 rounded-lg"
       />
     </div>
 
