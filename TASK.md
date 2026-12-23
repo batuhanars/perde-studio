@@ -2853,7 +2853,7 @@ Contract: `contracts/archive/TESLIM_REVIZE_BM_CONTRACT.md`
 
 ### Teslim Revize BN — Gerçekçi perde çizimleri (`contracts/TESLIM_REVIZE_BN_CONTRACT.md`)
 
-- [ ] BN-1: gradyan/çokgen işlemleri + 7 mekanik zemin
+- [x] BN-1: gradyan/çokgen işlemleri + 7 mekanik zemin
 - [ ] BN-2: kumaş zeminleri (tül, güneşlik, kapalı fon) + okunurluk
 - [ ] BN-3: PDF cam kutusu kalkar, duvar gri
 - [ ] PM kabul: §9 (8 madde) + hız ölçümü

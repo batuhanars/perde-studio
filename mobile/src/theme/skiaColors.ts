@@ -30,15 +30,11 @@ export const SKIA_COLORS = {
   /** Toplamalı tül (Revize AF/2): kenar ve kıvrımlar tam opak çizilir, `DOC_COLORS.tulGatherEdge/Fold` ile BİREBİR. */
   tulGatherEdge: '#7C8B8D',
   tulGatherFold: '#A9B4B6',
-  /** Güneşlik (Teslim C4-c): desensiz opak düz kumaş, tülün arkasında; `pliseStripe` ile aynı değer, `DOC_COLORS.guneslikFill` ile BİREBİR. */
+  /** Güneşlik (Teslim C4-c): desensiz opak düz kumaş, tülün arkasında; `DOC_COLORS.guneslikFill` ile BİREBİR. */
   guneslikFill: '#E2E9E9',
   /** Stor kutusu (satır 139): `2px solid primary`, zemin `primary-light`. */
   storBorder: '#16304E',
   storFill: '#ECEEF1',
-  /** Plise kutusu (satır 205): `2px solid #8A9A9B`, 45° tarama. */
-  pliseBorder: '#8A9A9B',
-  pliseBase: '#F4F7F7',
-  pliseStripe: '#E2E9E9',
   /**
    * Dokusuz katmanın (tül) zemini — tasarımda karşılığı YOK
    * (contract §7i açık sorusu). Yeni bir ton uydurulmadı, palette'in mevcut
@@ -59,7 +55,7 @@ export const SKIA_COLORS = {
 
   /**
    * Katman detayı renkleri (Teslim Revize M1, `drawing/layerDetails.ts` `DetailColor`). `frame` yukarıda.
-   * `pattern` = `panelEdge`; `patternFill` = `pliseBorder` tonu (zebra bantları, koyu dolgu). `DOC_COLORS` ile BİREBİR (testle bağlı).
+   * `pattern` = `panelEdge`; `DOC_COLORS` ile BİREBİR (testle bağlı).
    */
   slat: '#B7791F',
   laser: '#8B3A62',
@@ -67,10 +63,6 @@ export const SKIA_COLORS = {
   ribbon: '#6B4F2A',
   trim: '#8B3A62',
   pattern: '#C6D0D1',
-  patternFill: '#8A9A9B',
-  /** Katlama (Teslim BM): koyu dolguda kat çizgisi ve gölgesi; açık dolguda `storBorder`. */
-  white: '#FFFFFF',
-  black: '#000000',
 
   /**
    * Tuvalin kılavuz ızgarası (G8, contract §7k) — tasarım satır 97'nin dört

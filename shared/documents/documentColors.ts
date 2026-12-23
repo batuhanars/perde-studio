@@ -34,9 +34,6 @@ export const DOC_COLORS = {
   plainFill: '#F6F8F8',
   storBorder: '#16304E',
   storFill: '#ECEEF1',
-  pliseBorder: '#8A9A9B',
-  pliseBase: '#F4F7F7',
-  pliseStripe: '#E2E9E9',
   tulLine: '#C6D0D1',
   /** Toplamalı tül (Revize AF/2): `SKIA_COLORS` ile BİREBİR. */
   tulGatherEdge: '#7C8B8D',
@@ -56,10 +53,6 @@ export const DOC_COLORS = {
   ribbon: '#6B4F2A',
   trim: '#8B3A62',
   pattern: '#C6D0D1',
-  patternFill: '#8A9A9B',
-  /** Katlama (Teslim BM): koyu dolguda kat çizgisi ve gölgesi. `SKIA_COLORS` ile BİREBİR. */
-  white: '#FFFFFF',
-  black: '#000000',
   amberText: '#C97708',
   amberBg: '#FDF0DA',
   amberBorder: '#E79B23',

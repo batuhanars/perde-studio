@@ -1,5 +1,5 @@
 import type { DikeyStorOptions, DriveOptions, FonOptions, JaluziOptions, PliseOptions, StorOptions } from '../domain/productOptions';
-import { BOX_STROKE_DP, EDGE_STROKE_DP, TUL_LINE_SPACING_DP, verticalPatternLines } from './patternGeometry';
+import { BOX_STROKE_DP, EDGE_STROKE_DP } from './patternGeometry';
 import { type BodyRect, fonEdge, fonOutline, fonSpanAtY, GATHER_HEIGHT_RATIO, type LayerPlacement, type Point, tulGatherOutlines } from './productLayerGeometry';
 
 export { GATHER_HEIGHT_RATIO };
@@ -13,11 +13,19 @@ export { GATHER_HEIGHT_RATIO };
  * aynı uzayda (tuvalde gövde koordinatı, PDF'te referans gövde); çizici ölçekler.
  */
 
-export type DetailColor = 'slat' | 'laser' | 'motor' | 'ribbon' | 'trim' | 'pattern' | 'patternFill' | 'frame' | 'storBorder' | 'white' | 'black';
+export type DetailColor = 'slat' | 'laser' | 'motor' | 'ribbon' | 'trim' | 'pattern' | 'frame' | 'storBorder' | 'wallFill';
+
+export interface GradientStop {
+  offset: number;
+  hex: string;
+  opacity?: number;
+}
 
 export type DrawOp =
   | { op: 'line'; p1: Point; p2: Point; color: DetailColor; width: number; hex?: string; opacity?: number }
-  | { op: 'polyline'; points: Point[]; color: DetailColor; width: number }
+  | { op: 'polyline'; points: Point[]; color: DetailColor; width: number; hex?: string; opacity?: number; dash?: boolean }
+  | { op: 'polygon'; points: Point[]; hex: string; opacity?: number }
+  | { op: 'gradient'; x: number; y: number; width: number; height: number; direction: 'horizontal' | 'vertical'; stops: GradientStop[]; radius?: number }
   | {
       op: 'rect';
       x: number;
@@ -25,10 +33,14 @@ export type DrawOp =
       width: number;
       height: number;
       fill?: DetailColor;
+      /** Verilirse `fill`in yerine geçer (zemin tonları). */
+      hex?: string;
       stroke?: DetailColor;
       strokeWidth?: number;
       radius?: number;
       opacity?: number;
+      /** Kenar kesikli (dahil olmayan katman). */
+      dash?: boolean;
     }
   | { op: 'circle'; center: Point; radius: number; fill?: DetailColor; stroke?: DetailColor; strokeWidth?: number }
   | { op: 'ellipse'; center: Point; rx: number; ry: number; stroke: DetailColor; strokeWidth: number };
@@ -44,39 +56,9 @@ function lineOp(x1: number, y1: number, x2: number, y2: number, color: DetailCol
 // ---------------------------------------------------------------------------
 // M2: mekanik desenleri
 
-/** Stor deseni: seyrek ince yatay çizgiler, aralık kutu yüksekliğinin %20'si (kenarlar hariç). */
-export const STOR_LINE_SPACING_RATIO = 0.2;
-/** Zebra: dolu bant sayısı; bant yüksekliği = kutu / (2 × bant + 1), üstten bir boşlukla başlar. */
-export const ZEBRA_BAND_COUNT = 5;
 /** Duvar kağıdı nokta ızgarası: aralık ve nokta yarıçapı (dp). */
 export const WALLPAPER_DOT_SPACING_DP = 16;
 export const WALLPAPER_DOT_RADIUS_DP = 1.5;
-
-function storPattern(box: Box): DrawOp[] {
-  const ops: DrawOp[] = [];
-  for (let k = 1; k * STOR_LINE_SPACING_RATIO < 1 - 1e-9; k += 1) {
-    const y = box.y + box.height * STOR_LINE_SPACING_RATIO * k;
-    ops.push(lineOp(box.x, y, box.x + box.width, y, 'pattern', EDGE_STROKE_DP));
-  }
-  return ops;
-}
-
-function zebraBands(box: Box): DrawOp[] {
-  const unit = box.height / (2 * ZEBRA_BAND_COUNT + 1);
-  return Array.from({ length: ZEBRA_BAND_COUNT }, (_, index): DrawOp => ({
-    op: 'rect',
-    x: box.x,
-    y: box.y + unit * (2 * index + 1),
-    width: box.width,
-    height: unit,
-    fill: 'patternFill',
-  }));
-}
-
-/** Dikey çizgiler (tül ve dikey stor deseni): `TUL_LINE_SPACING_DP` aralık, iki kenar hariç. */
-function verticalPattern(box: Box): DrawOp[] {
-  return verticalPatternLines(box, TUL_LINE_SPACING_DP).map((l) => lineOp(l.x, l.y1, l.x, l.y2, 'pattern', EDGE_STROKE_DP));
-}
 
 function wallpaperDots(box: Box): DrawOp[] {
   const ops: DrawOp[] = [];
@@ -87,68 +69,6 @@ function wallpaperDots(box: Box): DrawOp[] {
     }
   }
   return ops;
-}
-
-// ---------------------------------------------------------------------------
-// Teslim Revize BM: katlama perde
-
-/** Ana bölümün kutu yüksekliğine oranı; kalanı etek. */
-export const KATLAMA_MAIN_RATIO = 0.84;
-export const KATLAMA_FOLD_COUNT = 4;
-export const KATLAMA_HEM_WAVE_COUNT = 3;
-/** Her kat ve kıvrımın alt kısmındaki gölge: eşit dolu şeritler, yukarıdan aşağı koyulaşır (gradyan yok). */
-export const KATLAMA_SHADE_RATIO = 0.45;
-export const KATLAMA_SHADE_OPACITIES: readonly number[] = [0.06, 0.12, 0.2];
-/** Kat ve kıvrım sınırındaki yatay çizgi. */
-export const KATLAMA_LINE_WIDTH_DP = 1.2;
-export const KATLAMA_LINE_OPACITY = 0.6;
-/** Dolgu bundan koyuysa (WCAG göreli parlaklık) çizgi beyaz, gölge siyah ve bu kat daha opak. */
-export const KATLAMA_DARK_LUMINANCE = 0.25;
-export const KATLAMA_DARK_SHADE_FACTOR = 1.5;
-
-/** WCAG göreli parlaklık (0-1); `#RRGGBB` değilse `null`. */
-function relativeLuminance(hex: string): number | null {
-  const match = /^#([0-9a-f]{2})([0-9a-f]{2})([0-9a-f]{2})$/i.exec(hex);
-  if (match === null) return null;
-  const [r, g, b] = match.slice(1).map((pair) => {
-    const channel = parseInt(pair, 16) / 255;
-    return channel <= 0.04045 ? channel / 12.92 : ((channel + 0.055) / 1.055) ** 2.4;
-  });
-  return 0.2126 * r + 0.7152 * g + 0.0722 * b;
-}
-
-function katlamaFolds(box: Box, fillHex: string | null): DrawOp[] {
-  // Renk seçilmemişse dolgu açık stor zeminidir: koyu dal yalnız seçilen renkte.
-  const luminance = fillHex === null ? null : relativeLuminance(fillHex);
-  const dark = luminance !== null && luminance < KATLAMA_DARK_LUMINANCE;
-  const main = box.height * KATLAMA_MAIN_RATIO;
-  const heights = [
-    ...Array<number>(KATLAMA_FOLD_COUNT).fill(main / KATLAMA_FOLD_COUNT),
-    ...Array<number>(KATLAMA_HEM_WAVE_COUNT).fill((box.height - main) / KATLAMA_HEM_WAVE_COUNT),
-  ];
-  const shades: DrawOp[] = [];
-  const lines: DrawOp[] = [];
-  let top = box.y;
-  heights.forEach((height, piece) => {
-    const strip = (height * KATLAMA_SHADE_RATIO) / KATLAMA_SHADE_OPACITIES.length;
-    KATLAMA_SHADE_OPACITIES.forEach((opacity, index) => {
-      shades.push({
-        op: 'rect',
-        x: box.x,
-        y: top + height * (1 - KATLAMA_SHADE_RATIO) + strip * index,
-        width: box.width,
-        height: strip,
-        fill: dark ? 'black' : 'storBorder',
-        opacity: dark ? opacity * KATLAMA_DARK_SHADE_FACTOR : opacity,
-      });
-    });
-    top += height;
-    // Son parçanın altı kutu kenarıdır, çizgi çizilmez.
-    if (piece < heights.length - 1) {
-      lines.push({ op: 'line', p1: { x: box.x, y: top }, p2: { x: box.x + box.width, y: top }, color: dark ? 'white' : 'storBorder', width: KATLAMA_LINE_WIDTH_DP, opacity: KATLAMA_LINE_OPACITY });
-    }
-  });
-  return [...shades, ...lines];
 }
 
 // ---------------------------------------------------------------------------
@@ -541,21 +461,6 @@ function tulGather(placement: LayerPlacement): DrawOp[] {
 }
 
 /**
- * Kutunun zemini ve kenarı (iki çizici ortak): plise açık zemin, tül storun tül bölmesi açık dolgu, stor bölmesi stor zemini (N1:
- * artık dolgusuz değil), diğer mekanikler stor zemini. Anahtarlar `SKIA_COLORS` / `DOC_COLORS` anahtarıdır.
- */
-export interface BoxBase {
-  fill: 'pliseBase' | 'storFill' | 'plainFill' | null;
-  border: 'pliseBorder' | 'storBorder';
-}
-
-export function boxBase(placement: Pick<LayerPlacement, 'type' | 'pairPart'>): BoxBase {
-  if (placement.type === 'plise') return { fill: 'pliseBase', border: 'pliseBorder' };
-  if (placement.type === 'tul_stor') return { fill: placement.pairPart === 'tul' ? 'plainFill' : 'storFill', border: 'storBorder' };
-  return { fill: 'storFill', border: 'storBorder' };
-}
-
-/**
  * Katman için çizilecek detay işlemleri, çizim sırasıyla (alttan üste). Placement `options` ve
  * `pairPart` taşır (`productLayerPlacements`); `body` gövdenin dp dikdörtgeni.
  */
@@ -565,16 +470,16 @@ export function layerDetailOps(placement: LayerPlacement, body: BodyRect): DrawO
   switch (placement.type) {
     case 'stor': {
       const options = placement.options as StorOptions | undefined;
-      const ops = storPattern(box);
-      ops.push(...slatLines(box, options?.slatCount ?? 0));
+      const ops = slatLines(box, options?.slatCount ?? 0);
       if (options?.laser === true) ops.push(...storLaser(box, options.slatCount));
       return [...ops, ...motorCylinder(box, body, drive)];
     }
     case 'zebra':
-      return [...zebraBands(box), ...motorCylinder(box, body, drive)];
+    case 'katlama':
+      return motorCylinder(box, body, drive);
     case 'dikey_stor': {
       const options = placement.options as DikeyStorOptions | undefined;
-      const ops = verticalPattern(box);
+      const ops: DrawOp[] = [];
       if (options?.opening === 'center') ops.push(lineOp(box.x + box.width / 2, box.y, box.x + box.width / 2, box.y + box.height, 'frame', BOX_STROKE_DP));
       // Lazer şeridi yataydır, çıtasız normal stordaki gibi (Revize AC).
       if (options?.laser === true) ops.push(...storLaser(box, 0));
@@ -591,11 +496,8 @@ export function layerDetailOps(placement: LayerPlacement, body: BodyRect): DrawO
     case 'plise':
       return pliseDecoration(box, placement.options as PliseOptions | undefined, placement.pairPart);
     case 'tul_stor':
-      // Tül bölmesi desensiz düz açık dolgu (Revize T3), üstünde tek motor silindiri (Revize AE: çiftin tepesi);
-      // stor bölmesi yatay çizgili, motor çizmez.
-      return placement.pairPart === 'tul' ? motorCylinder(box, body, drive) : storPattern(box);
-    case 'katlama':
-      return [...katlamaFolds(box, layerFillOverride(placement)), ...motorCylinder(box, body, drive)];
+      // Tek motor silindiri çiftin tepesinde (Revize AE): yalnız tül bölmesi çizer.
+      return placement.pairPart === 'tul' ? motorCylinder(box, body, drive) : [];
     case 'duvar_kagidi':
       return wallpaperDots(box);
     default:
@@ -609,21 +511,37 @@ export function layerDetailOps(placement: LayerPlacement, body: BodyRect): DrawO
  * öğe tek çizim öğesi olsun). Sıra korunur; dolu daire dışındaki şekiller kendi başına kalır. Saf.
  */
 export type DrawBatch =
-  | { kind: 'strokes'; color: DetailColor; width: number; hex?: string; opacity?: number; paths: Point[][] }
+  | { kind: 'strokes'; color: DetailColor; width: number; hex?: string; opacity?: number; dash?: boolean; paths: Point[][] }
   | { kind: 'dots'; color: DetailColor; circles: { center: Point; radius: number }[] }
-  | { kind: 'shape'; op: Extract<DrawOp, { op: 'rect' | 'circle' | 'ellipse' }> };
+  | { kind: 'polygons'; hex: string; opacity?: number; paths: Point[][] }
+  | { kind: 'shape'; op: Extract<DrawOp, { op: 'rect' | 'circle' | 'ellipse' | 'gradient' }> };
+
+type StrokeOp = Extract<DrawOp, { op: 'line' | 'polyline' }>;
+
+/** Art arda aynı stildeki çizgi tek yola eklenir. */
+function addStroke(batches: DrawBatch[], op: StrokeOp): void {
+  const path = op.op === 'line' ? [op.p1, op.p2] : op.points;
+  if (path.length < 2) return;
+  const { color, width, hex, opacity } = op;
+  const dash = op.op === 'polyline' ? op.dash : undefined;
+  const last = batches[batches.length - 1];
+  if (last?.kind === 'strokes' && last.color === color && last.width === width && last.hex === hex && last.opacity === opacity && last.dash === dash) {
+    last.paths.push(path);
+    return;
+  }
+  batches.push({ kind: 'strokes', color, width, ...(hex === undefined ? {} : { hex }), ...(opacity === undefined ? {} : { opacity }), ...(dash === undefined ? {} : { dash }), paths: [path] });
+}
 
 export function batchDrawOps(ops: readonly DrawOp[]): DrawBatch[] {
   const batches: DrawBatch[] = [];
   for (const op of ops) {
     const last = batches[batches.length - 1];
     if (op.op === 'line' || op.op === 'polyline') {
-      const path = op.op === 'line' ? [op.p1, op.p2] : op.points;
-      if (path.length < 2) continue;
-      const hex = op.op === 'line' ? op.hex : undefined;
-      const opacity = op.op === 'line' ? op.opacity : undefined;
-      if (last?.kind === 'strokes' && last.color === op.color && last.width === op.width && last.hex === hex && last.opacity === opacity) last.paths.push(path);
-      else batches.push({ kind: 'strokes', color: op.color, width: op.width, ...(hex === undefined ? {} : { hex }), ...(opacity === undefined ? {} : { opacity }), paths: [path] });
+      addStroke(batches, op);
+    } else if (op.op === 'polygon') {
+      if (op.points.length < 3) continue;
+      if (last?.kind === 'polygons' && last.hex === op.hex && last.opacity === op.opacity) last.paths.push(op.points);
+      else batches.push({ kind: 'polygons', hex: op.hex, ...(op.opacity === undefined ? {} : { opacity: op.opacity }), paths: [op.points] });
     } else if (op.op === 'circle' && op.fill !== undefined && op.stroke === undefined) {
       if (last?.kind === 'dots' && last.color === op.fill) last.circles.push({ center: op.center, radius: op.radius });
       else batches.push({ kind: 'dots', color: op.fill, circles: [{ center: op.center, radius: op.radius }] });

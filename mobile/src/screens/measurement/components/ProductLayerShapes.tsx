@@ -1,12 +1,13 @@
-import { Circle, DashPathEffect, Group, Line, Path, Rect, Skia } from '@shopify/react-native-skia';
+import { Circle, DashPathEffect, Group, Line, Paint, Path, Rect, Skia } from '@shopify/react-native-skia';
+import { useMemo } from 'react';
 
 import { SKIA_COLORS } from '../../../theme/skiaColors';
-import { boxBase, layerFillOverride, layerDetailOps } from '@shared/drawing/layerDetails';
+import { layerFillOverride, layerDetailOps } from '@shared/drawing/layerDetails';
+import { layerSurfaceOps } from '@shared/drawing/layerSurface';
+import { isMechanicalType } from '@shared/domain/productTypes';
 import {
-  BOX_STROKE_DP,
   chainShape,
   CURTAIN_OPACITY,
-  DIAGONAL_STRIPE_WIDTH_DP,
   EDGE_STROKE_DP,
   FON_EDGE_STROKE_DP,
   FON_FOLD_OPACITY,
@@ -15,13 +16,11 @@ import {
   EXCLUDED_GAP_DP,
   EXCLUDED_OPACITY,
   fonFoldLines,
-  jaluziLines,
   layerDrawList,
   RUSTIK_KNOB_INNER_RATIO,
   RUSTIK_KNOB_RADIUS_DP,
   RUSTIK_ROD_WIDTH_DP,
   panelLineSpacing,
-  pliseStripeLines,
   type FonFold,
   type TulGatherPart,
   tulGatherParts,
@@ -32,9 +31,7 @@ import { type FonOutline, fonOutline, type BodyRect, type LayerPlacement, rustik
 import { DetailOps } from './DetailOps';
 
 /** Hat kalınlıkları ve desen sabitleri `drawing/patternGeometry.ts`te (PDF çizimiyle ortak). */
-const BOX_STROKE = BOX_STROKE_DP;
 const EDGE_STROKE = EDGE_STROKE_DP;
-const DIAGONAL_STRIPE_WIDTH = DIAGONAL_STRIPE_WIDTH_DP;
 
 /** Rustik uç başlığının yarıçapı (Teslim AZ, `RUSTIK_RADIUS_DP` × 1,5). */
 const RUSTIK_RADIUS = RUSTIK_KNOB_RADIUS_DP;
@@ -92,7 +89,7 @@ export function ProductLayerShapes({ placements, body }: ProductLayerShapesProps
           );
         }
         return placement.shape === 'box' ? (
-          <BoxShape key={placement.id} placement={placement} body={body} />
+          <SurfaceShape key={placement.id} placement={placement} body={body} />
         ) : (
           <PanelShape key={placement.id} placement={placement} body={body} />
         );
@@ -133,29 +130,8 @@ function PanelShape({ placement, body }: { placement: LayerPlacement; body: Body
   );
 }
 
-/** Duvar kağıdı (Teslim Revize L2): düz panel, en altta; renk duvar dolgusu (yeni renk yok), dahil olmayanda kesikli kenar. */
-function WallpaperShape({ placement, body }: { placement: LayerPlacement; body: BodyRect }) {
-  return (
-    <Group opacity={placement.included ? 1 : EXCLUDED_OPACITY}>
-      <Rect x={placement.x} y={placement.y} width={placement.width} height={placement.height} color={SKIA_COLORS.wallFill} />
-      <DetailOps ops={layerDetailOps(placement, body)} />
-      <Rect
-        x={placement.x}
-        y={placement.y}
-        width={placement.width}
-        height={placement.height}
-        color={SKIA_COLORS.panelEdge}
-        style="stroke"
-        strokeWidth={EDGE_STROKE}
-      >
-        {excludedDash(placement.included)}
-      </Rect>
-    </Group>
-  );
-}
-
 function TulShape({ placement, body }: { placement: LayerPlacement; body: BodyRect }) {
-  if (placement.type === 'duvar_kagidi') return <WallpaperShape placement={placement} body={body} />;
+  if (isMechanicalType(placement.type) || placement.type === 'duvar_kagidi') return <SurfaceShape placement={placement} body={body} />;
   if (placement.type === 'guneslik') return <GuneslikShape placement={placement} />;
   const spacing = panelLineSpacing(placement.type);
   const lines = spacing === null ? [] : verticalPatternLines(placement, spacing);
@@ -298,53 +274,27 @@ function FonShape({ placement, body }: { placement: LayerPlacement; body: BodyRe
   );
 }
 
-/** Ortadaki kutu — stor düz zeminli, plise 45° taralı, jaluzi stor kutusu + yatay çizgiler. */
-function BoxShape({ placement, body }: { placement: LayerPlacement; body: BodyRect }) {
-  const isPlise = placement.type === 'plise';
-  const base = boxBase(placement);
-  // 45° şeritler (`pliseStripeLines`): kutunun dışına taşanları `Group clip` kırpıyor.
-  const diagonals = isPlise ? pliseStripeLines(placement) : [];
-  // Perde rengi (Revize AQ): kutu zemininin yerine geçer; tül storun tül bölmesinde tül saydamlığıyla (cam görünür).
-  const override = layerFillOverride(placement);
-  const fillColor = override ?? (base.fill === null ? null : SKIA_COLORS[base.fill]);
-  const fillOpacity = override !== null && placement.type === 'tul_stor' && placement.pairPart === 'tul' ? CURTAIN_OPACITY : 1;
+/** Grup saydamlığı (SVG `<g opacity>` ile aynı anlam): 1'in altında ayrı katmanda birleştirilir. */
+function OpacityGroup({ opacity, children }: { opacity: number; children: React.ReactNode }) {
+  return opacity === 1 ? <Group>{children}</Group> : <Group layer={<Paint opacity={opacity} />}>{children}</Group>;
+}
 
+/**
+ * Zemin + detay (`layerSurfaceOps` / `layerDetailOps`): şekil bilgisi burada YOK. Listeler içerik anahtarıyla
+ * saklanır; tuval yakınlaştırılıp kaydırıldığında yeniden üretilmez.
+ */
+function SurfaceShape({ placement, body }: { placement: LayerPlacement; body: BodyRect }) {
+  const key = JSON.stringify([placement, body]);
+  // eslint-disable-next-line react-hooks/exhaustive-deps -- `key` placement ve body içeriğinin kendisidir
+  const { surface, details } = useMemo(() => ({ surface: layerSurfaceOps(placement), details: layerDetailOps(placement, body) }), [key]);
   return (
-    <Group opacity={placement.included ? 1 : EXCLUDED_OPACITY}>
-      {fillColor !== null && (
-        <Group opacity={fillOpacity}>
-          <Rect x={placement.x} y={placement.y} width={placement.width} height={placement.height} color={fillColor} />
-        </Group>
-      )}
-      {isPlise && (
-        <Group clip={{ x: placement.x, y: placement.y, width: placement.width, height: placement.height }}>
-          {diagonals.map((line) => (
-            <Line
-              key={line.p1.x}
-              p1={line.p1}
-              p2={line.p2}
-              color={SKIA_COLORS.pliseStripe}
-              strokeWidth={DIAGONAL_STRIPE_WIDTH}
-            />
-          ))}
-        </Group>
-      )}
-      {placement.type === 'jaluzi' &&
-        jaluziLines(placement).map((line) => (
-          <Line key={line.p1.y} p1={line.p1} p2={line.p2} color={SKIA_COLORS.panelEdge} strokeWidth={EDGE_STROKE} />
-        ))}
-      <DetailOps ops={layerDetailOps(placement, body)} />
-      <Rect
-        x={placement.x}
-        y={placement.y}
-        width={placement.width}
-        height={placement.height}
-        color={SKIA_COLORS[base.border]}
-        style="stroke"
-        strokeWidth={BOX_STROKE}
-      >
-        {excludedDash(placement.included)}
-      </Rect>
-    </Group>
+    <OpacityGroup opacity={placement.included ? 1 : EXCLUDED_OPACITY}>
+      <OpacityGroup opacity={surface.opacity}>
+        <DetailOps ops={surface.fill} />
+      </OpacityGroup>
+      <DetailOps ops={surface.lines} />
+      <DetailOps ops={details} />
+      <DetailOps ops={surface.border} />
+    </OpacityGroup>
   );
 }

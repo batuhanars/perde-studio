@@ -207,38 +207,4 @@ export const FON_OPACITY = 0.75;
 export const FON_FOLD_OPACITY = 0.45;
 /** Fon dış hattı: `EDGE_STROKE_DP` × 1,5. */
 export const FON_EDGE_STROKE_DP = EDGE_STROKE_DP * 1.5;
-/** 45° tarama periyodu ve şerit kalınlığı (tasarım satır 205: 7px/7px). */
-export const DIAGONAL_STRIPE_PERIOD_DP = 14;
-export const DIAGONAL_STRIPE_WIDTH_DP = 7;
-/** Jaluzi çizgilerinin aralığı: kutu yüksekliğinin %10'u (§3g). */
-export const JALUZI_LINE_SPACING_RATIO = 0.1;
-
-export interface Segment2D {
-  p1: Point;
-  p2: Point;
-}
-
-type Box = { x: number; y: number; width: number; height: number };
-
-/** Plise 45° şeritleri (kutuya kırpılmadan); sol üstten sağ alta, köşegen uzunluğu kadar. */
-export function pliseStripeLines(box: Box): Segment2D[] {
-  const lines: Segment2D[] = [];
-  const span = box.width + box.height;
-  for (let offset = -box.height; offset < span; offset += DIAGONAL_STRIPE_PERIOD_DP) {
-    lines.push({
-      p1: { x: box.x + offset, y: box.y },
-      p2: { x: box.x + offset + box.height, y: box.y + box.height },
-    });
-  }
-  return lines;
-}
-
-/** Jaluzinin yatay çizgileri: kutu yüksekliğinin %10'u aralıkla, kenarlar hariç. */
-export function jaluziLines(box: Box): Segment2D[] {
-  return Array.from({ length: Math.round(1 / JALUZI_LINE_SPACING_RATIO) - 1 }, (_, index) => {
-    const y = box.y + box.height * JALUZI_LINE_SPACING_RATIO * (index + 1);
-    return { p1: { x: box.x, y }, p2: { x: box.x + box.width, y } };
-  });
-}
-
 export { RUSTIK_KNOB_INNER_RATIO, RUSTIK_KNOB_RADIUS_DP, RUSTIK_RADIUS_DP, RUSTIK_ROD_WIDTH_DP } from './productLayerGeometry';

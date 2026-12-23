@@ -1,10 +1,8 @@
 import { toTurkishUpperCase } from '../lib/text';
 import {
   type ChainShape,
-  BOX_STROKE_DP,
   chainShape,
   CURTAIN_OPACITY,
-  DIAGONAL_STRIPE_WIDTH_DP,
   EDGE_STROKE_DP,
   FON_EDGE_STROKE_DP,
   FON_FOLD_OPACITY,
@@ -14,9 +12,7 @@ import {
   EXCLUDED_OPACITY,
   type FonFold,
   fonFoldLines,
-  jaluziLines,
   panelLineSpacing,
-  pliseStripeLines,
   RUSTIK_KNOB_INNER_RATIO,
   RUSTIK_KNOB_RADIUS_DP,
   RUSTIK_ROD_WIDTH_DP,
@@ -41,7 +37,9 @@ import {
   rustikLine,
 } from '../drawing/productLayerGeometry';
 import { panelLabelSpot } from '../drawing/labelPlacement';
-import { boxBase, layerDetailOps, layerFillOverride, panelLabelNeedsBackdrop } from '../drawing/layerDetails';
+import { layerDetailOps, layerFillOverride, panelLabelNeedsBackdrop } from '../drawing/layerDetails';
+import { type LayerSurface, layerSurfaceOps } from '../drawing/layerSurface';
+import { isMechanicalType } from '../domain/productTypes';
 import { DOC_COLORS } from './documentColors';
 import { detailOpsSvg } from './detailOpsSvg';
 import { escapeHtml } from './escapeHtml';
@@ -135,14 +133,8 @@ export function layerShapeSvg(placement: LayerPlacement, frame: LayerSvgFrame): 
     return layerGroup(placement, frame, `${rodSvg}${dots}${tagSvg}`);
   }
 
-  if (placement.type === 'duvar_kagidi') {
-    // Duvar kağıdı (L2): düz panel, duvar dolgusu (yeni renk yok), en altta.
-    const box = `x="${X(placement.x)}" y="${Y(placement.y)}" width="${L(placement.width)}" height="${L(placement.height)}"`;
-    return layerGroup(
-      placement,
-      frame,
-      `<rect ${box} fill="${DOC_COLORS.wallFill}"/>${details}<rect ${box} fill="none" stroke="${DOC_COLORS.panelEdge}" stroke-width="${L(edge)}"${dash}/>`
-    );
+  if (isMechanicalType(placement.type) || placement.type === 'duvar_kagidi') {
+    return layerGroup(placement, frame, surfaceSvg(layerSurfaceOps(placement), details, frame));
   }
 
   if (placement.type === 'guneslik') {
@@ -211,32 +203,14 @@ export function layerShapeSvg(placement: LayerPlacement, frame: LayerSvgFrame): 
         `</g>`
     );
   }
+  return '';
+}
 
-  // Mekanik kutu: stor düz, plise 45° taramalı, jaluzi yatay çizgili.
-  const isPlise = placement.type === 'plise';
-  const box = `x="${X(placement.x)}" y="${Y(placement.y)}" width="${L(placement.width)}" height="${L(placement.height)}"`;
-  const clipId = `clip-${placement.id}`;
-  const base = boxBase(placement);
-  // Perde rengi (Revize AQ): kutu zemininin yerine geçer; tül storun tül bölmesinde tül saydamlığıyla.
-  const override = layerFillOverride(placement);
-  const fillAttr = override ?? (base.fill === null ? null : DOC_COLORS[base.fill]);
-  const fillOpacity = override !== null && placement.type === 'tul_stor' && placement.pairPart === 'tul' ? ` opacity="${CURTAIN_OPACITY}"` : '';
-  let inner = fillAttr === null ? '' : `<rect ${box} fill="${fillAttr}"${fillOpacity}/>`;
-  if (isPlise) {
-    inner +=
-      `<clipPath id="${clipId}"><rect ${box}/></clipPath>` +
-      `<g clip-path="url(#${clipId})">${pliseStripeLines(placement)
-        .map((l) => line(l.p1, l.p2, DOC_COLORS.pliseStripe, DIAGONAL_STRIPE_WIDTH_DP))
-        .join('')}</g>`;
-  }
-  if (placement.type === 'jaluzi') {
-    inner += jaluziLines(placement)
-      .map((l) => line(l.p1, l.p2, DOC_COLORS.panelEdge, edge))
-      .join('');
-  }
-  inner += details;
-  inner += `<rect ${box} fill="none" stroke="${DOC_COLORS[base.border]}" stroke-width="${L(BOX_STROKE_DP)}"${dash}/>`;
-  return layerGroup(placement, frame, inner);
+/** Zemin + detaylar (ortak sıra: dolgu, kenar çizgisi, detay, üst kenar). */
+function surfaceSvg(surface: LayerSurface, details: string, frame: LayerSvgFrame): string {
+  const fill = detailOpsSvg(surface.fill, frame);
+  const grouped = surface.opacity === 1 ? fill : `<g opacity="${surface.opacity}">${fill}</g>`;
+  return `${grouped}${detailOpsSvg(surface.lines, frame)}${details}${detailOpsSvg(surface.border, frame)}`;
 }
 
 /** Zincir (C4-e): kutudan ayrı geçişte, bütün kutulardan sonra; dahil olmayanınki soluk. */

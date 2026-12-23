@@ -4,6 +4,7 @@ import { SKIA_COLORS } from '../theme/skiaColors';
 import { DOC_COLORS } from '@shared/documents/documentColors';
 import { layerCanvasShortName } from '@shared/drawing/layerNames';
 import { windowSketchSvg } from '@shared/documents/windowSketch';
+import { mix } from '@shared/drawing/layerColors';
 
 const ok = (text: string) => ({ text, missing: false });
 const missing = { text: '?', missing: true };
@@ -312,7 +313,7 @@ describe('windowSketchSvg katmanları (Teslim C3)', () => {
     const wallpaper = svg.split('data-layer="duvar_kagidi"')[1].split('</g>')[0];
     expect(wallpaper).toContain(DOC_COLORS.wallFill);
     expect(wallpaper).not.toContain('opacity');
-    expect(svg.split('data-layer="zebra"')[1].split('</g>')[0]).toContain(DOC_COLORS.storFill);
+    expect(svg.split('data-layer="zebra"')[1].split('</g>')[0]).toContain(mix(DOC_COLORS.storFill, '#FFFFFF', 0.72));
   });
 
   it('bitişik bölme çifti (L3): çiftli plise iki yarı kutu, tül stor üst tül + alt stor kutu; her bölmenin kendi etiketi ve ölçüsü (Revize T3)', () => {
@@ -531,15 +532,15 @@ describe('PDF çizimi katman detayları (Teslim Revize M)', () => {
     expect(sketchWith([jaluzi('reducer')])).toContain(`stroke="${DOC_COLORS.ribbon}"`);
   });
 
-  it('tül stor: tül bölmesi açık dolgu ve desensiz (Revize T3), stor bölmesi stor dolgusu; iki ayrı dikdörtgen (N1)', () => {
+  it('tül stor: tül bölmesi ağ, stor bölmesi stor zemini (BN), stor bölmesi stor dolgusu; iki ayrı dikdörtgen (N1)', () => {
     const svg = sketchWith([
       detailLayer('tul_stor', 'b', { pairId: 'p', pairPart: 'tul' }),
       detailLayer('tul_stor', 'b', { pairId: 'p', pairPart: 'stor' }),
     ]);
     const groups = svg.split('data-layer="tul_stor"').slice(1);
     expect(groups).toHaveLength(2);
-    expect(groups[0]).toContain(`fill="${DOC_COLORS.plainFill}"`);
-    expect(groups[1]).not.toContain(`fill="${DOC_COLORS.plainFill}"`);
+    expect(groups[0]).toContain('stroke="#8FA0A3"'); // tül ağı (BN)
+    expect(groups[1]).not.toContain('stroke="#8FA0A3"');
     expect(groups[1]).toContain(`fill="${DOC_COLORS.storFill}"`);
     const rect = (group: string) => {
       const match = group.match(/<rect x="([^"]+)" y="([^"]+)" width="([^"]+)" height="([^"]+)"/)!;
