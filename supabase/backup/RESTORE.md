@@ -150,6 +150,12 @@ SQL
 
 O kullanıcının firmasına ait tablolarda kaynaktaki sayılarla aynı satır sayıları gelmeli (hepsi `0` ise adım 5 atlanmıştır).
 
+## 6b. Yedekte olmayanlar (yeni projede elle)
+
+- **Vault sırları** (destek e-postaları): yedeğe girmez, girse de yeni projede çözülemez. Supabase panelinden Vault'a `resend_api_key` ve `admin_notify_email` yeniden girilir. Girilene kadar e-postalar kuyrukta bekler.
+- **Zamanlanmış işler** (`cron.job`): `select jobname from cron.job;` çıktısında `generate-notifications` ve `support-email-outbox` yoksa ilgili migration'lardaki `cron.schedule(...)` satırları SQL Editor'de çalıştırılır.
+- Yerel prova ya da felaket yüklemesinden sonra eski bekleyen e-postalar yeniden gitmesin istenirse, anahtarı girmeden önce: `update public.email_outbox set failed_at = now() where sent_at is null and failed_at is null;`
+
 ## 7. Temizlik
 
 ```bash
