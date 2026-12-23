@@ -1,4 +1,4 @@
-import { Circle, DashPathEffect, Group, LinearGradient, Oval, Path, Rect, RoundedRect, Skia, vec } from '@shopify/react-native-skia';
+import { Circle, DashPathEffect, Group, LinearGradient, Path, Rect, RoundedRect, Skia, vec } from '@shopify/react-native-skia';
 import { useMemo } from 'react';
 
 import { batchDrawOps, type DrawOp, type GradientStop } from '@shared/drawing/layerDetails';
@@ -89,9 +89,8 @@ export function DetailOps({ ops }: { ops: readonly DrawOp[] }) {
             </Group>
           );
         }
-        if (op.op === 'circle') {
-          return (
-            <Group key={index}>
+        return (
+          <Group key={index}>
               {op.fill !== undefined && <Circle cx={op.center.x} cy={op.center.y} r={op.radius} color={SKIA_COLORS[op.fill]} />}
               {op.stroke !== undefined && (
                 <Circle
@@ -103,20 +102,7 @@ export function DetailOps({ ops }: { ops: readonly DrawOp[] }) {
                   strokeWidth={op.strokeWidth ?? 1}
                 />
               )}
-            </Group>
-          );
-        }
-        return (
-          <Oval
-            key={index}
-            x={op.center.x - op.rx}
-            y={op.center.y - op.ry}
-            width={op.rx * 2}
-            height={op.ry * 2}
-            color={SKIA_COLORS[op.stroke]}
-            style="stroke"
-            strokeWidth={op.strokeWidth}
-          />
+          </Group>
         );
       })}
     </Group>

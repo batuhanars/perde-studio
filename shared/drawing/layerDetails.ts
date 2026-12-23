@@ -1,6 +1,7 @@
 import type { DikeyStorOptions, DriveOptions, FonOptions, JaluziOptions, PliseOptions, StorOptions } from '../domain/productOptions';
-import { BOX_STROKE_DP, EDGE_STROKE_DP } from './patternGeometry';
-import { type BodyRect, fonEdge, fonOutline, fonSpanAtY, GATHER_HEIGHT_RATIO, type LayerPlacement, type Point, tulGatherOutlines } from './productLayerGeometry';
+import { isDarkHex } from './layerColors';
+import { BOX_STROKE_DP, type ChainShape, EDGE_STROKE_DP } from './patternGeometry';
+import { type BodyRect, fonEdge, fonOutline, GATHER_HEIGHT_RATIO, type LayerPlacement, pairFullBox, type Point } from './productLayerGeometry';
 
 export { GATHER_HEIGHT_RATIO };
 
@@ -13,7 +14,7 @@ export { GATHER_HEIGHT_RATIO };
  * aynı uzayda (tuvalde gövde koordinatı, PDF'te referans gövde); çizici ölçekler.
  */
 
-export type DetailColor = 'slat' | 'laser' | 'motor' | 'ribbon' | 'trim' | 'pattern' | 'frame' | 'storBorder' | 'wallFill';
+export type DetailColor = 'slat' | 'laser' | 'motor' | 'ribbon' | 'trim' | 'pattern' | 'frame' | 'storBorder' | 'wallFill' | 'lightMark';
 
 export interface GradientStop {
   offset: number;
@@ -42,8 +43,7 @@ export type DrawOp =
       /** Kenar kesikli (dahil olmayan katman). */
       dash?: boolean;
     }
-  | { op: 'circle'; center: Point; radius: number; fill?: DetailColor; stroke?: DetailColor; strokeWidth?: number }
-  | { op: 'ellipse'; center: Point; rx: number; ry: number; stroke: DetailColor; strokeWidth: number };
+  | { op: 'circle'; center: Point; radius: number; fill?: DetailColor; stroke?: DetailColor; strokeWidth?: number };
 
 type Box = { x: number; y: number; width: number; height: number };
 
@@ -51,6 +51,47 @@ const boxOf = (placement: LayerPlacement): Box => ({ x: placement.x, y: placemen
 
 function lineOp(x1: number, y1: number, x2: number, y2: number, color: DetailColor, width: number): DrawOp {
   return { op: 'line', p1: { x: x1, y: y1 }, p2: { x: x2, y: y2 }, color, width };
+}
+
+/** Koyu seçilmiş perde (Teslim Revize BN §5): kutunun üstüne düşen koyu işaretler açık tona döner. */
+function isDarkFabric(placement: Pick<LayerPlacement, 'type' | 'options'>): boolean {
+  return isDarkHex(layerFillOverride(placement));
+}
+
+/** Koyu işaretleri açık tona çevirir (çizgi rengi, daire/dikdörtgen dolgusu ve kenarı); perde açık ise aynen döner. */
+function marksOn(placement: Pick<LayerPlacement, 'type' | 'options'>, ops: DrawOp[]): DrawOp[] {
+  if (!isDarkFabric(placement)) return ops;
+  return ops.map((op): DrawOp => {
+    if (op.op === 'line' || op.op === 'polyline') return { ...op, color: 'lightMark' };
+    if (op.op === 'circle') return { ...op, ...(op.fill === undefined ? {} : { fill: 'lightMark' }), ...(op.stroke === undefined ? {} : { stroke: 'lightMark' }) };
+    if (op.op === 'rect' && op.stroke !== undefined) return { ...op, stroke: 'lightMark' };
+    return op;
+  });
+}
+
+export interface ChainStrokes {
+  lines: { x: number; y1: number; y2: number; light: boolean }[];
+  dots: { x: number; y: number; light: boolean }[];
+}
+
+/** Zincirin çizgi ve noktaları (tuval ve PDF ortak): koyu kutuda kutu içindeki parça açık, dışarıdaki koyu. */
+export function chainStrokes(placement: LayerPlacement, chain: ChainShape): ChainStrokes {
+  const dark = isDarkFabric(placement);
+  const full = placement.type === 'tul_stor' ? pairFullBox(placement, placement.pairPart) : placement;
+  const bottom = full.y + full.height;
+  const xs = chain.twinX === undefined ? [chain.x] : [chain.x, chain.twinX];
+  const split = dark && chain.y2 > bottom;
+  return {
+    lines: xs.flatMap((x) =>
+      split
+        ? [
+            { x, y1: chain.y1, y2: bottom, light: true },
+            { x, y1: bottom, y2: chain.y2, light: false },
+          ]
+        : [{ x, y1: chain.y1, y2: chain.y2, light: dark }]
+    ),
+    dots: xs.map((x) => ({ x, y: chain.dot.y, light: dark && chain.dot.y <= bottom })),
+  };
 }
 
 // ---------------------------------------------------------------------------
@@ -338,9 +379,6 @@ export const POMPOM_RADIUS_DP = 2.5;
 /** Bordür: kenardan içe 5 dp kaydırılmış, 5 dp kalın polyline. */
 export const BORDER_OFFSET_DP = 5;
 export const BORDER_WIDTH_DP = 5;
-/** Toplama: yüksekliğin %62'sinde (`GATHER_HEIGHT_RATIO`, geometri dosyasında) elips, `ry` 4 dp, 2 dp çizgi. Tülde her parçanın bağ hizasında, rx = bağ genişliğinin yarısı. */
-export const GATHER_RY_DP = 4;
-export const GATHER_STROKE_DP = 2;
 /** Kenar nokta sayısı (eğri kenar için ince örnekleme). */
 const FON_EDGE_STEPS = 48;
 /** Dış yönü gövdenin dışına çıkan kenar için pay (dp). */
@@ -364,7 +402,7 @@ export function layerFillOverride(placement: Pick<LayerPlacement, 'type' | 'opti
  * ister (Teslim Revize AQ/9). Revize AS: fon da kapsanır (koyu renkli fonda FON okunsun). Renksiz panelde ve renksiz fonda çizim bugünkü gibi.
  */
 export function panelLabelNeedsBackdrop(placement: Pick<LayerPlacement, 'type' | 'options'>): boolean {
-  return (placement.type === 'tul' || placement.type === 'guneslik' || placement.type === 'fon') && layerFillOverride(placement) !== null;
+  return placement.type === 'tul' || placement.type === 'fon' || (placement.type === 'guneslik' && layerFillOverride(placement) !== null);
 }
 
 interface EdgeSample {
@@ -442,22 +480,7 @@ function fonTrims(placement: LayerPlacement, body: BodyRect, options: FonOptions
 function fonDetails(placement: LayerPlacement, body: BodyRect): DrawOp[] {
   const options = placement.options as FonOptions | undefined;
   if (options === undefined) return [];
-  const ops = fonTrims(placement, body, options);
-  if (options.gather) {
-    const y = placement.y + placement.height * GATHER_HEIGHT_RATIO;
-    const span = fonSpanAtY(fonOutline(placement), y);
-    ops.push({ op: 'ellipse', center: { x: span.left + span.width / 2, y }, rx: span.width / 2, ry: GATHER_RY_DP, stroke: 'frame', strokeWidth: GATHER_STROKE_DP });
-  }
-  return ops;
-}
-
-/** Toplamalı tülün bağ elipsleri: her parçanın bağ hizasında, dış kenardan bağ genişliği kadar (Revize AC). */
-function tulGather(placement: LayerPlacement): DrawOp[] {
-  const y = placement.y + placement.height * GATHER_HEIGHT_RATIO;
-  return tulGatherOutlines(placement).map((outline): DrawOp => {
-    const span = fonSpanAtY(outline, y);
-    return { op: 'ellipse', center: { x: span.left + span.width / 2, y }, rx: span.width / 2, ry: GATHER_RY_DP, stroke: 'frame', strokeWidth: GATHER_STROKE_DP };
-  });
+  return fonTrims(placement, body, options);
 }
 
 /**
@@ -471,7 +494,7 @@ export function layerDetailOps(placement: LayerPlacement, body: BodyRect): DrawO
     case 'stor': {
       const options = placement.options as StorOptions | undefined;
       const ops = slatLines(box, options?.slatCount ?? 0);
-      if (options?.laser === true) ops.push(...storLaser(box, options.slatCount));
+      if (options?.laser === true) ops.push(...marksOn(placement, storLaser(box, options.slatCount)));
       return [...ops, ...motorCylinder(box, body, drive)];
     }
     case 'zebra':
@@ -480,21 +503,27 @@ export function layerDetailOps(placement: LayerPlacement, body: BodyRect): DrawO
     case 'dikey_stor': {
       const options = placement.options as DikeyStorOptions | undefined;
       const ops: DrawOp[] = [];
-      if (options?.opening === 'center') ops.push(lineOp(box.x + box.width / 2, box.y, box.x + box.width / 2, box.y + box.height, 'frame', BOX_STROKE_DP));
+      if (options?.opening === 'center') ops.push(...marksOn(placement, [lineOp(box.x + box.width / 2, box.y, box.x + box.width / 2, box.y + box.height, 'frame', BOX_STROKE_DP)]));
       // Lazer şeridi yataydır, çıtasız normal stordaki gibi (Revize AC).
-      if (options?.laser === true) ops.push(...storLaser(box, 0));
+      if (options?.laser === true) ops.push(...marksOn(placement, storLaser(box, 0)));
       return [...ops, ...motorCylinder(box, body, drive)];
     }
     case 'jaluzi': {
       const options = placement.options as JaluziOptions | undefined;
-      return [...(options?.ribbon === true ? ribbonLines(box, options.ribbonColor ?? null, placement.widthCm, placement.ribbonSpacingCm) : []), ...motorCylinder(box, body, drive), ...reducerShape(box, body, drive)];
+      const ribbons = options?.ribbon === true ? ribbonLines(box, options.ribbonColor ?? null, placement.widthCm, placement.ribbonSpacingCm) : [];
+      // Redüktörün kutusu kutunun üstünde kalır (motor rengi); kolu ve halkası perdenin üstüne düşer.
+      const [head, ...arm] = reducerShape(box, body, drive);
+      return [...ribbons, ...motorCylinder(box, body, drive), ...(head === undefined ? [] : [head, ...marksOn(placement, arm)])];
     }
     case 'fon':
       return fonDetails(placement, body);
-    case 'tul':
-      return tulGather(placement);
     case 'plise':
-      return pliseDecoration(box, placement.options as PliseOptions | undefined, placement.pairPart);
+      {
+        const options = placement.options as PliseOptions | undefined;
+        const decoration = pliseDecoration(box, options, placement.pairPart);
+        // Kancalar kutunun dışına taşar, koyu kalır.
+        return options?.kind === 'hook' ? decoration : marksOn(placement, decoration);
+      }
     case 'tul_stor':
       // Tek motor silindiri çiftin tepesinde (Revize AE): yalnız tül bölmesi çizer.
       return placement.pairPart === 'tul' ? motorCylinder(box, body, drive) : [];
@@ -514,7 +543,7 @@ export type DrawBatch =
   | { kind: 'strokes'; color: DetailColor; width: number; hex?: string; opacity?: number; dash?: boolean; paths: Point[][] }
   | { kind: 'dots'; color: DetailColor; circles: { center: Point; radius: number }[] }
   | { kind: 'polygons'; hex: string; opacity?: number; paths: Point[][] }
-  | { kind: 'shape'; op: Extract<DrawOp, { op: 'rect' | 'circle' | 'ellipse' | 'gradient' }> };
+  | { kind: 'shape'; op: Extract<DrawOp, { op: 'rect' | 'circle' | 'gradient' }> };
 
 type StrokeOp = Extract<DrawOp, { op: 'line' | 'polyline' }>;
 

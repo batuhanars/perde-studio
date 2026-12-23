@@ -74,12 +74,9 @@ export function detailOpsSvg(ops: readonly DrawOp[], frame: DetailFrame): string
         const radius = op.radius === undefined ? '' : ` rx="${L(op.radius)}"`;
         return `<rect x="${X(op.x)}" y="${Y(op.y)}" width="${L(op.width)}" height="${L(op.height)}"${radius} fill="${fill}"${stroke}${opacityAttr(op.opacity)}${dashAttr(op.dash)}/>`;
       }
-      if (op.op === 'circle') {
-        const fill = op.fill === undefined ? 'none' : DOC_COLORS[op.fill];
+      const fill = op.fill === undefined ? 'none' : DOC_COLORS[op.fill];
         const stroke = op.stroke === undefined ? '' : ` stroke="${DOC_COLORS[op.stroke]}" stroke-width="${L(op.strokeWidth ?? 1)}"`;
         return `<circle cx="${X(op.center.x)}" cy="${Y(op.center.y)}" r="${L(op.radius)}" fill="${fill}"${stroke}/>`;
-      }
-      return `<ellipse cx="${X(op.center.x)}" cy="${Y(op.center.y)}" rx="${L(op.rx)}" ry="${L(op.ry)}" fill="none" stroke="${DOC_COLORS[op.stroke]}" stroke-width="${L(op.strokeWidth)}"/>`;
     })
     .join('');
 }

@@ -1,5 +1,5 @@
 import { isMechanicalType } from '../domain/productTypes';
-import { type BodyRect, type FonOutline, fonOutline, type LayerPlacement, pairFullBox, type Point, type QuadPiece, tulGatherOutlines } from './productLayerGeometry';
+import { type BodyRect, type LayerPlacement, pairFullBox, type Point } from './productLayerGeometry';
 
 /**
  * Katman desenleri, zincir ve "dahil değil" sabitleri + saf koordinat
@@ -8,11 +8,6 @@ import { type BodyRect, type FonOutline, fonOutline, type LayerPlacement, pairFu
  * Değerler PM'in (tasarımda karşılığı yok): contract C-b…C-e.
  */
 
-/** Tül dikey çizgi aralığı (dp): seyrek. */
-export const TUL_LINE_SPACING_DP = 16;
-/** Fon kıvrım çizgisi: üst genişlik bu değere bölünür, en az `FON_FOLD_MIN_COUNT`. */
-export const FON_FOLD_SPACING_DP = 12;
-export const FON_FOLD_MIN_COUNT = 3;
 /** Zincir: kutu köşesinden içeri uzaklık, kutu yüksekliğine oranla uzunluk, uç nokta yarıçapı. */
 export const CHAIN_INSET_DP = 4;
 export const CHAIN_LENGTH_RATIO = 0.35;
@@ -28,11 +23,6 @@ export interface VerticalLine {
   x: number;
   y1: number;
   y2: number;
-}
-
-/** Tül çizgi aralığı (dp); diğer tiplerde desen yok (`null`). Güneşlik desensiz düz dolgu (C4-c). */
-export function panelLineSpacing(type: LayerPlacement['type']): number | null {
-  return type === 'tul' ? TUL_LINE_SPACING_DP : null;
 }
 
 /**
@@ -77,77 +67,6 @@ export function layerDrawList(placements: readonly LayerPlacement[], body: Pick<
     ...placements.filter((p) => chainShape(p, body) !== null).map((placement): DrawItem => ({ kind: 'chain', placement })),
     ...placements.filter((p) => p.type === 'rustik').map((placement): DrawItem => ({ kind: 'rustik', placement })),
   ];
-}
-
-/**
- * Panelin dikdörtgenini kaplayan dikey çizgiler: sol kenardan `spacing` aralıkla,
- * iki kenar çizgisi HARİÇ (kenarı dikdörtgen çizer); hepsi panelin içinde.
- */
-export function verticalPatternLines(rect: { x: number; y: number; width: number; height: number }, spacing: number): VerticalLine[] {
-  const lines: VerticalLine[] = [];
-  if (spacing <= 0) return lines;
-  for (let k = 1; k * spacing < rect.width; k += 1) {
-    lines.push({ x: rect.x + k * spacing, y1: rect.y, y2: rect.y + rect.height });
-  }
-  return lines;
-}
-
-/** İkinci derece Bézier parçası. */
-export type QuadCurve = QuadPiece;
-
-/** Bir kıvrım çizgisi: iç kenarın her parçasına karşılık gelen eğrilerin üst üste dizilmiş zinciri (üstten alta, uçlar birleşik). */
-export type FonFold = QuadCurve[];
-
-const mix = (a: Point, b: Point, t: number): Point => ({ x: a.x + (b.x - a.x) * t, y: a.y + (b.y - a.y) * t });
-
-/**
- * Fon kıvrım çizgileri (C-c, Revize AA): `n = max(3, floor(üst genişlik / 12))` çizgi; `i`inci çizgi `t = i / (n + 1)`
- * ile dış kenar ile iç kenar arasındaki doğrusal karışım, iç kenarın HER parçası için ayrı eğri (düz fonda bir,
- * bağlıda iki; bağ hizasında birleşir). Dış kenar düz iner: her iç parçanın karşılığı, parçanın y aralığında dikey
- * üçlüdür. Sağ fon `fonOutline` aynasından gelir, ayrıca aynalama yok. `placement.options` toplamayı verir.
- */
-export function fonFoldLines(placement: {
-  x: number;
-  y: number;
-  width: number;
-  height: number;
-  side?: LayerPlacement['side'];
-  options?: LayerPlacement['options'];
-}): FonFold[] {
-  return outlineFoldLines(fonOutline(placement), Math.max(FON_FOLD_MIN_COUNT, Math.floor(placement.width / FON_FOLD_SPACING_DP)));
-}
-
-/** `count` kıvrım çizgisi: dış kenar ile iç kenar arasında `t = i / (count + 1)` doğrusal karışım (fon ve toplamalı tül ortak). */
-function outlineFoldLines(outline: FonOutline, count: number): FonFold[] {
-  const outerX = outline.topOuter.x;
-  return Array.from({ length: count }, (_, index) => {
-    const t = (index + 1) / (count + 1);
-    return outline.inner.map((piece): QuadCurve => ({
-      from: mix({ x: outerX, y: piece.from.y }, piece.from, t),
-      control: mix({ x: outerX, y: piece.control.y }, piece.control, t),
-      to: mix({ x: outerX, y: piece.to.y }, piece.to, t),
-    }));
-  });
-}
-
-/** Toplamalı tülün bir parçası: yol ve kıvrım çizgileri (Skia ve SVG ortak). */
-export interface TulGatherPart {
-  outline: FonOutline;
-  folds: FonFold[];
-}
-
-/**
- * Toplamalı tülün parçaları (Revize AC), `tulGatherOutlines` yollarıyla; kıvrım sayısı parça üst genişliğinin
- * `TUL_LINE_SPACING_DP` aralığına bölümü, en az `FON_FOLD_MIN_COUNT`. Toplama yoksa boş dizi.
- */
-export function tulGatherParts(placement: Parameters<typeof tulGatherOutlines>[0]): TulGatherPart[] {
-  return tulGatherOutlines(placement).map((outline) => ({
-    outline,
-    folds: outlineFoldLines(
-      outline,
-      Math.max(FON_FOLD_MIN_COUNT, Math.floor(Math.abs(outline.topInner.x - outline.topOuter.x) / TUL_LINE_SPACING_DP))
-    ),
-  }));
 }
 
 export interface ChainShape {
@@ -199,12 +118,4 @@ export function chainShape(
  */
 export const BOX_STROKE_DP = 2;
 export const EDGE_STROKE_DP = 1;
-/** Tül ve fonun opaklığı (§3g-2/4, §3i-E3/2): tek sabit, iki katman. */
-export const CURTAIN_OPACITY = 0.5;
-/** Fon (Teslim F1): rozet renkleriyle belirgin; mekanik kutuların üstünde çizildiği için tülden daha opak. */
-export const FON_OPACITY = 0.75;
-/** Fon kıvrım çizgilerinin opaklığı (fon grubunun içinde, ayrıca). */
-export const FON_FOLD_OPACITY = 0.45;
-/** Fon dış hattı: `EDGE_STROKE_DP` × 1,5. */
-export const FON_EDGE_STROKE_DP = EDGE_STROKE_DP * 1.5;
 export { RUSTIK_KNOB_INNER_RATIO, RUSTIK_KNOB_RADIUS_DP, RUSTIK_RADIUS_DP, RUSTIK_ROD_WIDTH_DP } from './productLayerGeometry';

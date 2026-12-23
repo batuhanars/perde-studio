@@ -25,23 +25,13 @@ export const SKIA_COLORS = {
   fonEdge: '#3E4A8A',
   /** Fon panelinin yan kenarı (satır 134: `1px #C6D0D1`). */
   panelEdge: '#C6D0D1',
-  /** Tül deseni (Teslim C2 C-b): seyrek ve açık çizgi, `panelEdge` ile aynı değer. `DOC_COLORS.tulLine` ile BİREBİR. */
-  tulLine: '#C6D0D1',
-  /** Toplamalı tül (Revize AF/2): kenar ve kıvrımlar tam opak çizilir, `DOC_COLORS.tulGatherEdge/Fold` ile BİREBİR. */
-  tulGatherEdge: '#7C8B8D',
-  tulGatherFold: '#A9B4B6',
   /** Güneşlik (Teslim C4-c): desensiz opak düz kumaş, tülün arkasında; `DOC_COLORS.guneslikFill` ile BİREBİR. */
   guneslikFill: '#E2E9E9',
+  /** Koyu perdede kutunun üstüne düşen işaretler (`LIGHT_MARK_HEX`). */
+  lightMark: '#E8EDEE',
   /** Stor kutusu (satır 139): `2px solid primary`, zemin `primary-light`. */
   storBorder: '#16304E',
   storFill: '#ECEEF1',
-  /**
-   * Dokusuz katmanın (tül) zemini — tasarımda karşılığı YOK
-   * (contract §7i açık sorusu). Yeni bir ton uydurulmadı, palette'in mevcut
-   * `surface-raised` değeri kullanıldı.
-   */
-  plainFill: '#F6F8F8',
-
   /**
    * Duvar parçasının dolgusu (Ölçü Modeli v2 §3e): `surface-alt`. Tasarımın
    * kalorifer payı kutusunun zemini ile aynı değer (satır 259: `#F1F4F4`),

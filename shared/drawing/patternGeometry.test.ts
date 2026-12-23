@@ -2,125 +2,10 @@ import {
   CHAIN_DOT_RADIUS_DP,
   CHAIN_INSET_DP,
   chainShape,
-  fonFoldLines,
   layerDrawList,
-  panelLineSpacing,
-  TUL_LINE_SPACING_DP,
-  tulGatherParts,
-  verticalPatternLines,
   wingDivider,
 } from './patternGeometry';
 import { fonOutline } from './productLayerGeometry';
-
-describe('verticalPatternLines', () => {
-  const rect = { x: 100, y: 50, width: 320, height: 200 };
-
-  it('tül 320 dp panelde 16 dp aralıkla 19 iç çizgi (kenarlar hariç)', () => {
-    const lines = verticalPatternLines(rect, TUL_LINE_SPACING_DP);
-    expect(lines).toHaveLength(19);
-    expect(lines[0].x).toBe(116);
-    expect(lines[18].x).toBe(404);
-  });
-
-  it('çizgiler panel dışına taşmaz, tam yükseklikte', () => {
-    for (const spacing of [TUL_LINE_SPACING_DP, 6]) {
-      for (const line of verticalPatternLines(rect, spacing)) {
-        expect(line.x).toBeGreaterThan(rect.x);
-        expect(line.x).toBeLessThan(rect.x + rect.width);
-        expect([line.y1, line.y2]).toEqual([50, 250]);
-      }
-    }
-  });
-
-  it('aralık tipten: yalnız tül 16; güneşlik desensiz (C4-c)', () => {
-    expect(panelLineSpacing('tul')).toBe(16);
-    expect(panelLineSpacing('guneslik')).toBeNull();
-    expect(panelLineSpacing('fon')).toBeNull();
-  });
-
-  it('panel aralıktan dar ya da aralık sıfırsa çizgi yok', () => {
-    expect(verticalPatternLines({ ...rect, width: 10 }, 16)).toEqual([]);
-    expect(verticalPatternLines(rect, 0)).toEqual([]);
-  });
-});
-
-describe('fonFoldLines', () => {
-  const left = { x: 0, y: 0, width: 120, height: 300, side: 'left' as const };
-  const tiedOptions = { color: null, gather: true, border: null, fringe: null, pompom: null };
-  const insidePanel = (p: { x: number; y: number }, w: { x: number; width: number; y: number; height: number }) =>
-    p.x >= w.x - 1e-9 && p.x <= w.x + w.width + 1e-9 && p.y >= w.y - 1e-9 && p.y <= w.y + w.height + 1e-9;
-
-  it('n = max(3, floor(genişlik / 12))', () => {
-    expect(fonFoldLines(left)).toHaveLength(10);
-    expect(fonFoldLines({ ...left, width: 20 })).toHaveLength(3);
-    expect(fonFoldLines({ ...left, width: 5 })).toHaveLength(3);
-  });
-
-  it('dar fonda en az 3 çizgi; üst ve alt uçları panel içinde', () => {
-    for (const width of [20, 120]) {
-      for (const options of [undefined, tiedOptions]) {
-        const placement = { ...left, width, options };
-        for (const fold of fonFoldLines(placement)) {
-          for (const piece of fold) {
-            expect(insidePanel(piece.from, placement)).toBe(true);
-            expect(insidePanel(piece.to, placement)).toBe(true);
-            expect(insidePanel(piece.control, placement)).toBe(true);
-          }
-        }
-      }
-    }
-  });
-
-  it('her çizgi iç kenarın parça sayısı kadar eğri: düz fonda 1, bağlıda 2; parçalar uç uca birleşir', () => {
-    for (const fold of fonFoldLines(left)) expect(fold).toHaveLength(1);
-    const tiedFolds = fonFoldLines({ ...left, options: tiedOptions });
-    expect(tiedFolds).toHaveLength(10);
-    for (const fold of tiedFolds) {
-      expect(fold).toHaveLength(2);
-      expect(fold[1].from).toEqual(fold[0].to);
-    }
-  });
-
-  it('çizgiler dış kenar ile iç kenar arasında soldan sağa sıralı; ilki dış kenara yakın', () => {
-    for (const options of [undefined, tiedOptions]) {
-      const placement = { ...left, options };
-      const folds = fonFoldLines(placement);
-      const outline = fonOutline(placement);
-      expect(folds[0][0].from.x).toBeGreaterThan(outline.topOuter.x);
-      expect(folds[folds.length - 1][0].from.x).toBeLessThan(outline.topInner.x);
-      for (let i = 1; i < folds.length; i += 1) expect(folds[i][0].from.x).toBeGreaterThan(folds[i - 1][0].from.x);
-    }
-  });
-
-  it('bağlı fonda çizgiler bağ hizasında birleşir (en dar, hepsi bağ genişliği içinde)', () => {
-    const placement = { ...left, options: tiedOptions };
-    const outline = fonOutline(placement);
-    const waist = outline.inner[0].to;
-    for (const fold of fonFoldLines(placement)) {
-      expect(fold[0].to.y).toBeCloseTo(waist.y);
-      expect(fold[0].to.x).toBeGreaterThan(outline.topOuter.x);
-      expect(fold[0].to.x).toBeLessThan(waist.x);
-    }
-  });
-
-  it('sağ fon sol fonun aynası', () => {
-    for (const options of [undefined, tiedOptions]) {
-      const right = fonFoldLines({ ...left, x: 280, side: 'right', options });
-      const lefts = fonFoldLines({ ...left, x: 0, side: 'left', options });
-      // Panel [280, 400] için ayna ekseni x = 280 + 60 = 340 -> 2*340 - x; sol panel [0, 120] ekseni 60.
-      expect(right).toHaveLength(lefts.length);
-      lefts.forEach((fold, i) => {
-        fold.forEach((piece, k) => {
-          expect(right[i][k].from.x).toBeCloseTo(280 + 120 - piece.from.x, 9);
-          expect(right[i][k].control.x).toBeCloseTo(280 + 120 - piece.control.x, 9);
-          expect(right[i][k].to.x).toBeCloseTo(280 + 120 - piece.to.x, 9);
-          expect(right[i][k].to.y).toBeCloseTo(piece.to.y, 9);
-        });
-      });
-    }
-  });
-});
-
 describe('chainShape', () => {
   const box = { shape: 'box' as const, x: 100, y: 20, width: 80, height: 100 };
 
@@ -193,13 +78,7 @@ describe('tül kanatları, çizim sırası (Teslim C4)', () => {
     expect(first.labelTop).toBe(second.labelTop);
   });
 
-  it('desen çizgileri dilim dışına taşmaz; ayraç yalnız ikinci ve sonraki kanatta', () => {
-    for (const p of place([tul('t1'), tul('t2')])) {
-      for (const line of verticalPatternLines(p, TUL_LINE_SPACING_DP)) {
-        expect(line.x).toBeGreaterThan(p.x);
-        expect(line.x).toBeLessThan(p.x + p.width);
-      }
-    }
+  it('ayraç yalnız ikinci ve sonraki kanatta', () => {
     const [a, b] = place([tul('t1'), tul('t2')]);
     expect(wingDivider(a)).toBeNull();
     expect(wingDivider(b)).toEqual({ x: 200, y1: 0, y2: 300 });
@@ -238,27 +117,3 @@ describe('tül kanatları, çizim sırası (Teslim C4)', () => {
   });
 });
 
-describe('tulGatherParts (Revize AC)', () => {
-  const rect = { x: 0, y: 0, width: 320, height: 200 };
-
-  it('parça başına kıvrım: üst genişlik / 16, en az 3; çizgiler panelin içinde', () => {
-    const [part] = tulGatherParts({ ...rect, options: { color: null, gather: 'left' } });
-    expect(part.folds).toHaveLength(Math.floor(320 / TUL_LINE_SPACING_DP));
-    const both = tulGatherParts({ ...rect, options: { color: null, gather: 'both' } });
-    expect(both).toHaveLength(2);
-    expect(both.every((p) => p.folds.length === Math.floor(160 / TUL_LINE_SPACING_DP))).toBe(true);
-    expect(tulGatherParts({ ...rect, width: 20, options: { color: null, gather: 'left' } })[0].folds).toHaveLength(3);
-    for (const fold of part.folds) {
-      for (const curve of fold) {
-        for (const p of [curve.from, curve.control, curve.to]) {
-          expect(p.x).toBeGreaterThanOrEqual(-1e-6);
-          expect(p.x).toBeLessThanOrEqual(320 + 1e-6);
-        }
-      }
-    }
-  });
-
-  it('toplama yoksa boş', () => {
-    expect(tulGatherParts({ ...rect, options: { color: null, gather: null } })).toEqual([]);
-  });
-});

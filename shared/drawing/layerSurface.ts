@@ -7,6 +7,7 @@ import { DOC_COLORS } from '../documents/documentColors';
 import { isDarkHex, mix, BLACK_HEX, WHITE_HEX } from './layerColors';
 import { type DrawOp, type GradientStop, layerFillOverride } from './layerDetails';
 import { BOX_STROKE_DP, EDGE_STROKE_DP } from './patternGeometry';
+import { fabricSurface } from './layerSurfaceFabric';
 import type { LayerPlacement } from './productLayerGeometry';
 
 /** Bir katmanın zemini, çizim sırasıyla: `fill` -> `lines` -> (detaylar) -> `border`. */
@@ -317,5 +318,6 @@ export function layerSurfaceOps(placement: LayerPlacement): LayerSurface {
       border: [{ op: 'rect', ...box, stroke: 'pattern', strokeWidth: EDGE_STROKE_DP, ...dash }],
     };
   }
+  if (placement.type === 'fon' || placement.type === 'tul' || placement.type === 'guneslik') return { ...fabricSurface(placement), border: [] };
   return { opacity: 1, fill: mechanicalFill(placement, box), lines: [], border: [{ op: 'rect', ...box, stroke: 'storBorder', strokeWidth: BOX_STROKE_DP, ...dash }] };
 }

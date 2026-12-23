@@ -31,13 +31,10 @@ export const DOC_COLORS = {
   fonFill: '#EEF0F9',
   fonEdge: '#3E4A8A',
   panelEdge: '#C6D0D1',
-  plainFill: '#F6F8F8',
+  /** Koyu perdede kutunun üstüne düşen işaretler (`LIGHT_MARK_HEX`). */
+  lightMark: '#E8EDEE',
   storBorder: '#16304E',
   storFill: '#ECEEF1',
-  tulLine: '#C6D0D1',
-  /** Toplamalı tül (Revize AF/2): `SKIA_COLORS` ile BİREBİR. */
-  tulGatherEdge: '#7C8B8D',
-  tulGatherFold: '#A9B4B6',
   guneslikFill: '#E2E9E9',
   /** Duvar kağıdı (L2): `SKIA_COLORS.wallFill` ile BİREBİR (duvar dolgusu, yeni renk yok). */
   wallFill: '#F1F4F4',

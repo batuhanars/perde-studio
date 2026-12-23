@@ -2,28 +2,14 @@ import { toTurkishUpperCase } from '../lib/text';
 import {
   type ChainShape,
   chainShape,
-  CURTAIN_OPACITY,
   EDGE_STROKE_DP,
-  FON_EDGE_STROKE_DP,
-  FON_FOLD_OPACITY,
-  FON_OPACITY,
-  EXCLUDED_DASH_DP,
-  EXCLUDED_GAP_DP,
   EXCLUDED_OPACITY,
-  type FonFold,
-  fonFoldLines,
-  panelLineSpacing,
   RUSTIK_KNOB_INNER_RATIO,
   RUSTIK_KNOB_RADIUS_DP,
   RUSTIK_ROD_WIDTH_DP,
-  tulGatherParts,
-  verticalPatternLines,
-  wingDivider,
 } from '../drawing/patternGeometry';
 import {
   CANVAS_LABEL_SEPARATOR,
-  type FonOutline,
-  fonOutline,
   LABEL_HEIGHT_DP,
   LABEL_TOP_OFFSET,
   labelFits,
@@ -37,9 +23,9 @@ import {
   rustikLine,
 } from '../drawing/productLayerGeometry';
 import { panelLabelSpot } from '../drawing/labelPlacement';
-import { layerDetailOps, layerFillOverride, panelLabelNeedsBackdrop } from '../drawing/layerDetails';
+import { chainStrokes, layerDetailOps, panelLabelNeedsBackdrop } from '../drawing/layerDetails';
 import { type LayerSurface, layerSurfaceOps } from '../drawing/layerSurface';
-import { isMechanicalType } from '../domain/productTypes';
+import { LIGHT_MARK_HEX } from '../drawing/layerColors';
 import { DOC_COLORS } from './documentColors';
 import { detailOpsSvg } from './detailOpsSvg';
 import { escapeHtml } from './escapeHtml';
@@ -84,30 +70,12 @@ function layerGroup(placement: LayerPlacement, frame: LayerSvgFrame, inner: stri
   return `<g data-layer="${placement.type}"${id}${dim}>${inner}</g>`;
 }
 
-type Axis = (value: number) => number;
-
-/** Fon ve toplamalı tül yolunun SVG `d` metni (ortak). */
-function outlineSvgPath(o: FonOutline, X: Axis, Y: Axis): string {
-  const P = (p: { x: number; y: number }) => `${X(p.x)} ${Y(p.y)}`;
-  return `M${P(o.topOuter)}L${P(o.topInner)}${o.inner.map((piece) => `Q${P(piece.control)} ${P(piece.to)}`).join('')}L${P(o.bottomOuter)}Z`;
-}
-
-/** Kıvrım çizgilerinin SVG `d` metni (ortak). */
-function foldsSvgPath(folds: readonly FonFold[], X: Axis, Y: Axis): string {
-  const P = (p: { x: number; y: number }) => `${X(p.x)} ${Y(p.y)}`;
-  return folds.map((fold) => `M${P(fold[0].from)}${fold.map((piece) => `Q${P(piece.control)} ${P(piece.to)}`).join('')}`).join('');
-}
-
 export function layerShapeSvg(placement: LayerPlacement, frame: LayerSvgFrame): string {
   const { originX, originY, scale: s } = frame;
   const X = (x: number) => r(originX + x * s);
   const Y = (y: number) => r(originY + y * s);
   const L = (d: number) => r(d * s);
-  const dash = placement.included ? '' : ` stroke-dasharray="${L(EXCLUDED_DASH_DP)} ${L(EXCLUDED_GAP_DP)}"`;
-  const edge = EDGE_STROKE_DP;
   const details = detailOpsSvg(layerDetailOps(placement, frame.body), frame);
-  const line = (p1: { x: number; y: number }, p2: { x: number; y: number }, color: string, width: number) =>
-    `<line x1="${X(p1.x)}" y1="${Y(p1.y)}" x2="${X(p2.x)}" y2="${Y(p2.y)}" stroke="${color}" stroke-width="${L(width)}"/>`;
 
   if (placement.type === 'rustik') {
     // Teslim AZ: koyu kalın çubuk (yuvarlak uçlu), halkalı başlıklar, çubuğun altında "RUSTİK <cm>" etiketi.
@@ -133,77 +101,12 @@ export function layerShapeSvg(placement: LayerPlacement, frame: LayerSvgFrame): 
     return layerGroup(placement, frame, `${rodSvg}${dots}${tagSvg}`);
   }
 
-  if (isMechanicalType(placement.type) || placement.type === 'duvar_kagidi') {
-    return layerGroup(placement, frame, surfaceSvg(layerSurfaceOps(placement), details, frame));
-  }
-
-  if (placement.type === 'guneslik') {
-    // Güneşlik (C4-c): desensiz, opak düz kumaş, tülün arkasında.
-    const box = `x="${X(placement.x)}" y="${Y(placement.y)}" width="${L(placement.width)}" height="${L(placement.height)}"`;
-    const border = placement.included
-      ? ''
-      : `<rect ${box} fill="none" stroke="${DOC_COLORS.panelEdge}" stroke-width="${L(edge)}"${dash}/>`;
-    return layerGroup(placement, frame, `<rect ${box} fill="${layerFillOverride(placement) ?? DOC_COLORS.guneslikFill}"/>${border}`);
-  }
-
-  if (placement.type === 'tul') {
-    const gatherParts = tulGatherParts(placement);
-    if (gatherParts.length > 0) {
-      // Toplamalı tül (Revize AC): her parça için kıvrımlar ve kenar (PDF'te dolgu yok, AF/3); kanat ayracı yok.
-      // PDF'te dolgu çizilmez (Revize AF/3): yarı saydam dolgu altında cam kutusu çizgileri gri/siyah iki tonda görünüyordu.
-      // Kenar ve kıvrımlar opaklık grubunun dışında, tam opak (Revize AF/2).
-      // Perde rengi seçiliyse (Revize AQ) parça dolgusu tül saydamlığında, çizgilerin altında (Tuvalle aynı); renksizde dolgu yok.
-      const tint = layerFillOverride(placement);
-      const fills =
-        tint === null
-          ? ''
-          : `<g opacity="${CURTAIN_OPACITY}">${gatherParts.map((part) => `<path d="${outlineSvgPath(part.outline, X, Y)}" fill="${tint}"/>`).join('')}</g>`;
-      const strokes = gatherParts
-        .map(
-          (part) =>
-            `<path d="${foldsSvgPath(part.folds, X, Y)}" fill="none" stroke="${DOC_COLORS.tulGatherFold}" stroke-width="${L(edge)}"/>` +
-            `<path d="${outlineSvgPath(part.outline, X, Y)}" fill="none" stroke="${DOC_COLORS.tulGatherEdge}" stroke-width="${L(edge)}"${dash}/>`
-        )
-        .join('');
-      return layerGroup(placement, frame, `${fills}${strokes}${details}`);
-    }
-    const spacing = panelLineSpacing(placement.type);
-    const lines = spacing === null ? [] : verticalPatternLines(placement, spacing);
-    const color = DOC_COLORS.tulLine;
-    const divider = wingDivider(placement);
-    const box = `x="${X(placement.x)}" y="${Y(placement.y)}" width="${L(placement.width)}" height="${L(placement.height)}"`;
-    const pattern =
-      lines.length === 0
-        ? ''
-        : `<path d="${lines.map((l) => `M${X(l.x)} ${Y(l.y1)}V${Y(l.y2)}`).join('')}" fill="none" stroke="${color}" stroke-width="${L(edge)}"/>`;
-    const border = placement.included
-      ? ''
-      : `<rect ${box} fill="none" stroke="${DOC_COLORS.panelEdge}" stroke-width="${L(edge)}"${dash}/>`;
-    const wing = divider === null ? '' : line({ x: divider.x, y: divider.y1 }, { x: divider.x, y: divider.y2 }, DOC_COLORS.panelEdge, edge);
-    return layerGroup(placement, frame, `<g opacity="${CURTAIN_OPACITY}"><rect ${box} fill="${layerFillOverride(placement) ?? DOC_COLORS.plainFill}"/>${pattern}${wing}${border}</g>${details}`);
-  }
-
-  if (placement.type === 'fon') {
-    const outline = outlineSvgPath(fonOutline(placement), X, Y);
-    const folds = foldsSvgPath(fonFoldLines(placement), X, Y);
-    // Orta ve kaydırılmış fon gövdeyi aşabilir (M6/4): aşan kısım kırpılır.
-    const fonClipId = `clip-fon-${placement.id}`;
-    const clip = `<clipPath id="${fonClipId}"><rect x="${X(frame.body.left)}" y="${Y(frame.body.top)}" width="${L(frame.body.right - frame.body.left)}" height="${L(frame.body.bottom - frame.body.top)}"/></clipPath>`;
-    return layerGroup(
-      placement,
-      frame,
-      clip +
-        `<g clip-path="url(#${fonClipId})">` +
-        `<g opacity="${FON_OPACITY}">` +
-        `<path d="${outline}" fill="${layerFillOverride(placement) ?? DOC_COLORS.fonFill}"/>` +
-        `<path d="${folds}" fill="none" stroke="${DOC_COLORS.fonEdge}" stroke-opacity="${FON_FOLD_OPACITY}" stroke-width="${L(edge)}"/>` +
-        `<path d="${outline}" fill="none" stroke="${DOC_COLORS.fonEdge}" stroke-width="${L(FON_EDGE_STROKE_DP)}"${dash}/>` +
-        `</g>` +
-        details +
-        `</g>`
-    );
-  }
-  return '';
+  const surface = surfaceSvg(layerSurfaceOps(placement), details, frame);
+  // Orta ve kaydırılmış fon gövdeyi aşabilir (M6/4): aşan kısım kırpılır.
+  if (placement.type !== 'fon') return layerGroup(placement, frame, surface);
+  const fonClipId = `clip-fon-${placement.id}`;
+  const clip = `<clipPath id="${fonClipId}"><rect x="${X(frame.body.left)}" y="${Y(frame.body.top)}" width="${L(frame.body.right - frame.body.left)}" height="${L(frame.body.bottom - frame.body.top)}"/></clipPath>`;
+  return layerGroup(placement, frame, `${clip}<g clip-path="url(#${fonClipId})">${surface}</g>`);
 }
 
 /** Zemin + detaylar (ortak sıra: dolgu, kenar çizgisi, detay, üst kenar). */
@@ -221,19 +124,13 @@ export function layerChainSvg(placement: LayerPlacement, frame: LayerSvgFrame): 
   const X = (x: number) => r(originX + x * s);
   const Y = (y: number) => r(originY + y * s);
   const dim = placement.included ? '' : ` opacity="${EXCLUDED_OPACITY}"`;
-  // Tül storun çift zincirinin ikinci çizgisi ve noktası (Revize AE).
-  const twin =
-    chain.twinX === undefined
-      ? ''
-      : `<line x1="${X(chain.twinX)}" y1="${Y(chain.y1)}" x2="${X(chain.twinX)}" y2="${Y(chain.y2)}" stroke="${DOC_COLORS.accent}" stroke-width="${r(EDGE_STROKE_DP * s)}"/>` +
-        `<circle cx="${X(chain.twinX)}" cy="${Y(chain.dot.y)}" r="${r(chain.radius * s)}" fill="${DOC_COLORS.accent}"/>`;
-  return (
-    `<g data-chain="${placement.type}"${dim}>` +
-    `<line x1="${X(chain.x)}" y1="${Y(chain.y1)}" x2="${X(chain.x)}" y2="${Y(chain.y2)}" stroke="${DOC_COLORS.accent}" stroke-width="${r(EDGE_STROKE_DP * s)}"/>` +
-    `<circle cx="${X(chain.dot.x)}" cy="${Y(chain.dot.y)}" r="${r(chain.radius * s)}" fill="${DOC_COLORS.accent}"/>` +
-    twin +
-    '</g>'
-  );
+  const { lines, dots } = chainStrokes(placement, chain);
+  const color = (light: boolean) => (light ? LIGHT_MARK_HEX : DOC_COLORS.accent);
+  const markup =
+    lines
+      .map((l) => `<line x1="${X(l.x)}" y1="${Y(l.y1)}" x2="${X(l.x)}" y2="${Y(l.y2)}" stroke="${color(l.light)}" stroke-width="${r(EDGE_STROKE_DP * s)}"/>`)
+      .join('') + dots.map((d) => `<circle cx="${X(d.x)}" cy="${Y(d.y)}" r="${r(chain.radius * s)}" fill="${color(d.light)}"/>`).join('');
+  return `<g data-chain="${placement.type}"${dim}>${markup}</g>`;
 }
 
 /** Kutu etiketi beyaz konturunun kalınlığı, yazı boyunun oranı (Teslim Z); `paint-order` ile yalnız dış yarısı görünür. */

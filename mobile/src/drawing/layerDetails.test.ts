@@ -26,7 +26,7 @@ const BODY: BodyRect = { left: 0, top: 0, right: 400, bottom: 200 };
 
 describe('M1: renkler ve placement girdisi', () => {
   it('detay renkleri tuval ve PDF için aynı değerde (frame, slat, laser, motor, ribbon, trim, pattern, patternFill)', () => {
-    const keys: DetailColor[] = ['slat', 'laser', 'motor', 'ribbon', 'trim', 'pattern', 'frame', 'storBorder', 'wallFill'];
+    const keys: DetailColor[] = ['slat', 'laser', 'motor', 'ribbon', 'trim', 'pattern', 'frame', 'storBorder', 'wallFill', 'lightMark'];
     for (const key of keys) expect(SKIA_COLORS[key]).toBe(DOC_COLORS[key]);
     expect(SKIA_COLORS.slat).toBe('#B7791F');
     expect(SKIA_COLORS.laser).toBe('#8B3A62');
@@ -91,14 +91,12 @@ describe('detailOpsSvg', () => {
       [
         { op: 'line', p1: { x: 0, y: 0 }, p2: { x: 10, y: 0 }, color: 'slat', width: 3 },
         { op: 'rect', x: 4, y: 4, width: 20, height: 9, fill: 'motor', radius: 4.5 },
-        { op: 'ellipse', center: { x: 20, y: 20 }, rx: 10, ry: 4, stroke: 'frame', strokeWidth: 2 },
         { op: 'circle', center: { x: 2, y: 2 }, radius: 2, fill: 'trim' },
       ],
       frame
     );
     expect(svg).toContain(`<path d="M10 20L15 20" fill="none" stroke="${DOC_COLORS.slat}" stroke-width="1.5"/>`);
     expect(svg).toContain(`<rect x="12" y="22" width="10" height="4.5" rx="2.25" fill="${DOC_COLORS.motor}"/>`);
-    expect(svg).toContain(`<ellipse cx="20" cy="30" rx="5" ry="2" fill="none" stroke="${DOC_COLORS.frame}" stroke-width="1"/>`);
     expect(svg).toContain(`<circle cx="11" cy="21" r="1" fill="${DOC_COLORS.trim}"/>`);
   });
 });
@@ -640,26 +638,11 @@ describe('M5: fon kenarı, rengi, süsler, toplama', () => {
     expect(border.points[border.points.length - 1].x).toBeLessThan(345);
   });
 
-  it('toplama (fon): yüksekliğin %62sinde, fonSpanAtY genişliğinde panel ortasında elips, ry 4, 2 dp frame', () => {
-    const placement = fonPlacement('left', trims({ gather: true }));
-    const [ellipse] = layerDetailOps(placement, BODY);
-    const span = fonSpanAtY(fonOutline(placement), 124);
-    expect(ellipse).toEqual({ op: 'ellipse', center: { x: span.left + span.width / 2, y: 124 }, rx: span.width / 2, ry: 4, stroke: 'frame', strokeWidth: 2 });
-  });
-
-  it('toplama (tül): sol / sağ / ikisi; %62 yükseklikte, bağ genişliği panelin %30u (rx %15), ry 4; kanatta kendi diliminde', () => {
-    const tul = (gather: TulGather | null, rect = { x: 0, y: 0, width: 400, height: 200 }) => box('tul', { shape: 'panel', options: { color: null, gather } }, rect);
-    const ellipses = (ops: DrawOp[]) => ops.filter((op): op is Extract<DrawOp, { op: 'ellipse' }> => op.op === 'ellipse');
-    expect(layerDetailOps(tul(null), BODY)).toEqual([]);
-    const [left] = ellipses(layerDetailOps(tul('left'), BODY));
-    expect([left.center.x, left.center.y, left.rx, left.ry, left.stroke, left.strokeWidth]).toEqual([expect.closeTo(60, 6), 124, expect.closeTo(60, 6), 4, 'frame', 2]);
-    const [right] = ellipses(layerDetailOps(tul('right'), BODY));
-    expect([right.center.x, right.rx]).toEqual([expect.closeTo(340, 6), expect.closeTo(60, 6)]);
-    // İkisi: her yarıda bir elips, dış kenardan bağ genişliği (120) kadar.
-    const both = ellipses(layerDetailOps(tul('both'), BODY));
-    expect(both.map((op) => [op.center.x, op.rx])).toEqual([[expect.closeTo(60, 6), expect.closeTo(60, 6)], [expect.closeTo(340, 6), expect.closeTo(60, 6)]]);
-    // Kanat: ikinci kanat x 200..400, genişlik 200 → bağ 60, rx 30, dış kenar solda 200.
-    expect(ellipses(layerDetailOps(tul('left', { x: 200, y: 0, width: 200, height: 200 }), BODY))[0]).toMatchObject({ center: { x: expect.closeTo(230, 6) }, rx: expect.closeTo(30, 6) });
+  it('toplama (fon ve tül): detayda bağ işareti yok, bağ bandı zeminde (BN)', () => {
+    expect(layerDetailOps(fonPlacement('left', trims({ gather: true })), BODY)).toEqual([]);
+    for (const gather of ['left', 'right', 'both'] as const) {
+      expect(layerDetailOps(box('tul', { shape: 'panel', options: { color: null, gather } }, { x: 0, y: 0, width: 400, height: 200 }), BODY)).toEqual([]);
+    }
   });
 });
 

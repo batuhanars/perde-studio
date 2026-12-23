@@ -1,33 +1,20 @@
-import { Circle, DashPathEffect, Group, Line, Paint, Path, Rect, Skia } from '@shopify/react-native-skia';
+import { Circle, Group, Line, Paint } from '@shopify/react-native-skia';
 import { useMemo } from 'react';
 
 import { SKIA_COLORS } from '../../../theme/skiaColors';
-import { layerFillOverride, layerDetailOps } from '@shared/drawing/layerDetails';
+import { LIGHT_MARK_HEX } from '@shared/drawing/layerColors';
+import { chainStrokes, layerDetailOps } from '@shared/drawing/layerDetails';
 import { layerSurfaceOps } from '@shared/drawing/layerSurface';
-import { isMechanicalType } from '@shared/domain/productTypes';
 import {
   chainShape,
-  CURTAIN_OPACITY,
   EDGE_STROKE_DP,
-  FON_EDGE_STROKE_DP,
-  FON_FOLD_OPACITY,
-  FON_OPACITY,
-  EXCLUDED_DASH_DP,
-  EXCLUDED_GAP_DP,
   EXCLUDED_OPACITY,
-  fonFoldLines,
   layerDrawList,
   RUSTIK_KNOB_INNER_RATIO,
   RUSTIK_KNOB_RADIUS_DP,
   RUSTIK_ROD_WIDTH_DP,
-  panelLineSpacing,
-  type FonFold,
-  type TulGatherPart,
-  tulGatherParts,
-  verticalPatternLines,
-  wingDivider,
 } from '@shared/drawing/patternGeometry';
-import { type FonOutline, fonOutline, type BodyRect, type LayerPlacement, rustikCenters, rustikLine } from '@shared/drawing/productLayerGeometry';
+import { type BodyRect, type LayerPlacement, rustikCenters, rustikLine } from '@shared/drawing/productLayerGeometry';
 import { DetailOps } from './DetailOps';
 
 /** Hat kalınlıkları ve desen sabitleri `drawing/patternGeometry.ts`te (PDF çizimiyle ortak). */
@@ -36,29 +23,18 @@ const EDGE_STROKE = EDGE_STROKE_DP;
 /** Rustik uç başlığının yarıçapı (Teslim AZ, `RUSTIK_RADIUS_DP` × 1,5). */
 const RUSTIK_RADIUS = RUSTIK_KNOB_RADIUS_DP;
 
-
 interface ProductLayerShapesProps {
   placements: readonly LayerPlacement[];
   /** Gövde: zincirin altını geçmemesi (C-d) ve katman detaylarının sınırı (Teslim Revize M1). */
   body: BodyRect;
 }
 
-/** Dahil olmayan katmanın kesik/boşluk deseni (C-e); dahil olanda çizim hiç değişmez. */
-function excludedDash(included: boolean) {
-  return included ? null : <DashPathEffect intervals={[EXCLUDED_DASH_DP, EXCLUDED_GAP_DP]} />;
-}
-
 /**
  * Ürün katmanlarının Skia geometrisi (F0-8 — contract §7i).
  *
- * **Yalnız şekil çizer** (contract §1 kilitli karar). Katman etiketleri
+ * **Yalnız şekil çizer** (contract §1 kilitli karar); zemin ve detay tarifi `@shared/drawing`dan gelir. Katman etiketleri
  * (`STOR`, `FON` …) Skia `Text` ile değil, `<Canvas>`'ın üstündeki RN
  * katmanında yazılır — `ProductLayerLabels`.
- *
- * Tarama desenleri (`repeating-linear-gradient`) Skia'da yok; dikey tarama
- * şerit `Rect`leriyle, 45° tarama bir `Group clip` içine dizilmiş çapraz
- * `Line`larla çiziliyor. Dikey şeritler kutunun içine kırpılarak üretildiği
- * için orada clip'e gerek yok.
  *
  * Çizim sırası `productLayerPlacements`in verdiği sıradır (§3i-E3/1): tül →
  * mekanikler → fon; rustik noktaları bunların üstünde.
@@ -88,10 +64,12 @@ export function ProductLayerShapes({ placements, body }: ProductLayerShapesProps
             </Group>
           );
         }
-        return placement.shape === 'box' ? (
-          <SurfaceShape key={placement.id} placement={placement} body={body} />
-        ) : (
-          <PanelShape key={placement.id} placement={placement} body={body} />
+        if (placement.type !== 'fon') return <SurfaceShape key={placement.id} placement={placement} body={body} />;
+        // Orta ve kaydırılmış fon gövdeyi aşabilir (M6/4): aşan kısım kırpılır.
+        return (
+          <Group key={placement.id} clip={{ x: body.left, y: body.top, width: body.right - body.left, height: body.bottom - body.top }}>
+            <SurfaceShape placement={placement} body={body} />
+          </Group>
         );
       })}
     </Group>
@@ -102,174 +80,16 @@ export function ProductLayerShapes({ placements, body }: ProductLayerShapesProps
 function ChainView({ placement, body }: { placement: LayerPlacement; body: Pick<BodyRect, 'bottom'> }) {
   const chain = chainShape(placement, body);
   if (chain === null) return null;
+  const { lines, dots } = chainStrokes(placement, chain);
+  const color = (light: boolean) => (light ? LIGHT_MARK_HEX : SKIA_COLORS.frame);
   return (
     <Group opacity={placement.included ? 1 : EXCLUDED_OPACITY}>
-      <Line p1={{ x: chain.x, y: chain.y1 }} p2={{ x: chain.x, y: chain.y2 }} color={SKIA_COLORS.frame} strokeWidth={EDGE_STROKE} />
-      <Circle cx={chain.dot.x} cy={chain.dot.y} r={chain.radius} color={SKIA_COLORS.frame} />
-      {chain.twinX !== undefined && (
-        <>
-          <Line p1={{ x: chain.twinX, y: chain.y1 }} p2={{ x: chain.twinX, y: chain.y2 }} color={SKIA_COLORS.frame} strokeWidth={EDGE_STROKE} />
-          <Circle cx={chain.twinX} cy={chain.dot.y} r={chain.radius} color={SKIA_COLORS.frame} />
-        </>
-      )}
-    </Group>
-  );
-}
-
-/**
- * Dikey panel: tül dokusuz ve YARI SAYDAM (duvar dolgusu altından görünsün,
- * §3g-2/4); fon taralı ve aşağı doğru incelir (§3g-2/2, `fonOutline`).
- */
-function PanelShape({ placement, body }: { placement: LayerPlacement; body: BodyRect }) {
-  if (placement.type !== 'fon') return <TulShape placement={placement} body={body} />;
-  // Orta ve kaydırılmış fon gövdeyi aşabilir (M6/4): aşan kısım kırpılır.
-  return (
-    <Group clip={{ x: body.left, y: body.top, width: body.right - body.left, height: body.bottom - body.top }}>
-      <FonShape placement={placement} body={body} />
-    </Group>
-  );
-}
-
-function TulShape({ placement, body }: { placement: LayerPlacement; body: BodyRect }) {
-  if (isMechanicalType(placement.type) || placement.type === 'duvar_kagidi') return <SurfaceShape placement={placement} body={body} />;
-  if (placement.type === 'guneslik') return <GuneslikShape placement={placement} />;
-  const spacing = panelLineSpacing(placement.type);
-  const lines = spacing === null ? [] : verticalPatternLines(placement, spacing);
-  const divider = wingDivider(placement);
-  const gatherParts = tulGatherParts(placement);
-  if (gatherParts.length > 0) return <GatheredTulShape placement={placement} body={body} parts={gatherParts} />;
-  // Dolgu yarı saydam, çizgiler üstünde (kanatta kendi diliminde, kanat ayracı kenar çizgisi); dahil olmayanda tüm şekil ek opaklıkla ve kenarı kesikli.
-  return (
-    <Group opacity={placement.included ? 1 : EXCLUDED_OPACITY}>
-      <Group opacity={CURTAIN_OPACITY}>
-        <Rect
-          x={placement.x}
-          y={placement.y}
-          width={placement.width}
-          height={placement.height}
-          color={layerFillOverride(placement) ?? SKIA_COLORS.plainFill}
-        />
-        {lines.map((line) => (
-          <Line key={line.x} p1={{ x: line.x, y: line.y1 }} p2={{ x: line.x, y: line.y2 }} color={SKIA_COLORS.tulLine} strokeWidth={EDGE_STROKE} />
-        ))}
-        {divider !== null && (
-          <Line p1={{ x: divider.x, y: divider.y1 }} p2={{ x: divider.x, y: divider.y2 }} color={SKIA_COLORS.panelEdge} strokeWidth={EDGE_STROKE} />
-        )}
-        {!placement.included && (
-          <Rect
-            x={placement.x}
-            y={placement.y}
-            width={placement.width}
-            height={placement.height}
-            color={SKIA_COLORS.panelEdge}
-            style="stroke"
-            strokeWidth={EDGE_STROKE}
-          >
-            {excludedDash(false)}
-          </Rect>
-        )}
-      </Group>
-      <DetailOps ops={layerDetailOps(placement, body)} />
-    </Group>
-  );
-}
-
-/** Quadratic parçalardan Skia yolu (fon ve toplamalı tül ortak). */
-function outlinePath(outline: FonOutline) {
-  const path = Skia.Path.Make();
-  path.moveTo(outline.topOuter.x, outline.topOuter.y);
-  path.lineTo(outline.topInner.x, outline.topInner.y);
-  for (const piece of outline.inner) path.quadTo(piece.control.x, piece.control.y, piece.to.x, piece.to.y);
-  path.lineTo(outline.bottomOuter.x, outline.bottomOuter.y);
-  path.close();
-  return path;
-}
-
-function foldPathOf(fold: FonFold) {
-  const foldPath = Skia.Path.Make();
-  foldPath.moveTo(fold[0].from.x, fold[0].from.y);
-  for (const piece of fold) foldPath.quadTo(piece.control.x, piece.control.y, piece.to.x, piece.to.y);
-  return foldPath;
-}
-
-/**
- * Toplamalı tül (Revize AC): her parça için yol dolgusu (tül opaklığında), kıvrımlar ve kenar (tam opak, AF/2). Dahil
- * olmayanda kenar kesikli. Dikdörtgen dolgu ve kanat ayracı yok.
- */
-function GatheredTulShape({ placement, body, parts }: { placement: LayerPlacement; body: BodyRect; parts: readonly TulGatherPart[] }) {
-  return (
-    <Group opacity={placement.included ? 1 : EXCLUDED_OPACITY}>
-      <Group opacity={CURTAIN_OPACITY}>
-        {parts.map((part, index) => (
-          <Path key={index} path={outlinePath(part.outline)} color={layerFillOverride(placement) ?? SKIA_COLORS.plainFill} />
-        ))}
-      </Group>
-      {/* Kenar ve kıvrımlar opaklık grubunun dışında, tam opak (Revize AF/2). */}
-      {parts.map((part, index) => (
-        <Group key={index}>
-          {part.folds.map((fold, foldIndex) => (
-            <Path key={foldIndex} path={foldPathOf(fold)} color={SKIA_COLORS.tulGatherFold} style="stroke" strokeWidth={EDGE_STROKE} />
-          ))}
-          <Path path={outlinePath(part.outline)} color={SKIA_COLORS.tulGatherEdge} style="stroke" strokeWidth={EDGE_STROKE}>
-            {excludedDash(placement.included)}
-          </Path>
-        </Group>
+      {lines.map((line, index) => (
+        <Line key={index} p1={{ x: line.x, y: line.y1 }} p2={{ x: line.x, y: line.y2 }} color={color(line.light)} strokeWidth={EDGE_STROKE} />
       ))}
-      <DetailOps ops={layerDetailOps(placement, body)} />
-    </Group>
-  );
-}
-
-/** Güneşlik (C4-c): desensiz, OPAK düz kumaş, tülden önce (arkada) çizilir; dahil olmayanda ek opaklık + kesikli kenar. */
-function GuneslikShape({ placement }: { placement: LayerPlacement }) {
-  return (
-    <Group opacity={placement.included ? 1 : EXCLUDED_OPACITY}>
-      <Rect x={placement.x} y={placement.y} width={placement.width} height={placement.height} color={layerFillOverride(placement) ?? SKIA_COLORS.guneslikFill} />
-      {!placement.included && (
-        <Rect
-          x={placement.x}
-          y={placement.y}
-          width={placement.width}
-          height={placement.height}
-          color={SKIA_COLORS.panelEdge}
-          style="stroke"
-          strokeWidth={EDGE_STROKE}
-        >
-          {excludedDash(false)}
-        </Rect>
-      )}
-    </Group>
-  );
-}
-
-/**
- * Fon: üst kenar tam panel genişliği, dış kenar düz, iç kenar Bézier ile içe
- * (düz iner; toplama açıkken bağa daralıp altta genişler, `fonOutline`). Tarama bu yola KIRPILIR:
- * şeritler panelin dikdörtgeninde üretilir, `Group clip` dışına taşanı keser.
- */
-function FonShape({ placement, body }: { placement: LayerPlacement; body: BodyRect }) {
-  const path = outlinePath(fonOutline(placement));
-  const folds = fonFoldLines(placement).map(foldPathOf);
-
-  // Dolgu + tarama + kenar tek grup, tek opaklık (§3i-E3/2); rustik noktaları dışarıda, tam opak.
-  return (
-    <Group opacity={placement.included ? 1 : EXCLUDED_OPACITY}>
-      <Group opacity={FON_OPACITY}>
-        <Group clip={path}>
-          <Rect x={placement.x} y={placement.y} width={placement.width} height={placement.height} color={layerFillOverride(placement) ?? SKIA_COLORS.fonFill} />
-        </Group>
-        {/* Kıvrım çizgileri (C-c): dış kenar ile iç Bézier kenar arasında, iç kenara uyumlu eğriler. */}
-        <Group opacity={FON_FOLD_OPACITY}>
-          {folds.map((foldPath, index) => (
-            <Path key={index} path={foldPath} color={SKIA_COLORS.fonEdge} style="stroke" strokeWidth={EDGE_STROKE} />
-          ))}
-        </Group>
-        {/* Panelin kenarı (Teslim F1): fon rozetinin koyu rengi, 1,5 kat kalın. */}
-        <Path path={path} color={SKIA_COLORS.fonEdge} style="stroke" strokeWidth={FON_EDGE_STROKE_DP}>
-          {excludedDash(placement.included)}
-        </Path>
-      </Group>
-      <DetailOps ops={layerDetailOps(placement, body)} />
+      {dots.map((dot) => (
+        <Circle key={dot.x} cx={dot.x} cy={dot.y} r={chain.radius} color={color(dot.light)} />
+      ))}
     </Group>
   );
 }

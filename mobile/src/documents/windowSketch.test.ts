@@ -1,5 +1,4 @@
 import type { SketchLayer, WindowSketch } from '@shared/domain/document';
-import { FON_EDGE_STROKE_DP, FON_FOLD_OPACITY, FON_OPACITY } from '@shared/drawing/patternGeometry';
 import { SKIA_COLORS } from '../theme/skiaColors';
 import { DOC_COLORS } from '@shared/documents/documentColors';
 import { layerCanvasShortName } from '@shared/drawing/layerNames';
@@ -210,11 +209,10 @@ describe('windowSketchSvg katmanları (Teslim C3)', () => {
     expect(without.match(/<circle/g)).toBeNull();
   });
 
-  it('tül deseni, güneşlik düz dolgu, fon kıvrımı, plise taraması, jaluzi çizgileri', () => {
+  it('tül, güneşlik, fon kumaş gradyanı, plise kıvrımı, jaluzi lamelleri (BN)', () => {
     const svg = windowSketchSvg(sketch({ layers: allLayers }));
-    expect(svg).toContain(DOC_COLORS.tulLine);
-    expect(svg).toContain(DOC_COLORS.guneslikFill);
-    expect(svg).toContain(DOC_COLORS.fonEdge);
+    for (const type of ['tul', 'guneslik', 'fon']) expect(svg.split(`data-layer="${type}"`)[1].split('data-layer=')[0]).toContain('<linearGradient');
+    expect(svg.split('data-layer="plise"')[1]?.split('data-layer=')[0] ?? '<path').toContain('<path');
     expect(svg).toContain('clip-path=');
     const rustik = svg.split('data-layer="rustik"')[1] ?? '';
     expect(rustik.match(/<circle/g)).toHaveLength(4); // iki başlık, her biri dış + iç halka (AZ)
@@ -276,7 +274,7 @@ describe('windowSketchSvg katmanları (Teslim C3)', () => {
     }
   });
 
-  it('kutu etiketinde beyaz kontur (paint-order), panel etiketinde yok; ölçü rengi muted değil (Teslim Z)', () => {
+  it('kutu etiketinde beyaz kontur (paint-order), panel (tül) etiketinde de var; ölçü rengi muted değil (Teslim Z)', () => {
     const svg = windowSketchSvg(
       sketch({
         layers: [full('jaluzi', 'b', { name: 'Jaluzi', measure: '100 × 200' }), full('tul', null, { name: 'Tül', measure: '369 × 255' })],
@@ -289,7 +287,7 @@ describe('windowSketchSvg katmanları (Teslim C3)', () => {
       expect(match[0]).toContain('paint-order="stroke"');
       expect(match[0]).toContain(`stroke="${DOC_COLORS.labelHalo}"`);
     }
-    for (const match of labels.filter((m) => m[1] === 'tul')) expect(match[0]).not.toContain('paint-order');
+    for (const match of labels.filter((m) => m[1] === 'tul')) expect(match[0]).toContain('paint-order="stroke"');
     // Ölçü kısmı (tspan ya da ikinci satır) ana yazı renginde.
     expect(svg).not.toContain(`<tspan fill="${DOC_COLORS.muted}"`);
     expect(svg).not.toMatch(new RegExp(`data-label-part="measure"[^>]*fill="${DOC_COLORS.muted}"`));
@@ -340,15 +338,15 @@ describe('windowSketchSvg katmanları (Teslim C3)', () => {
     expect(viewBox(tulStorSvg)).toBe(viewBox(single));
   });
 
-  it('güneşlik düz opak dolgu, desensiz, tülden önce, en arkada (AY2b); iki tül kanat', () => {
+  it('güneşlik kıvrımlı kapalı kumaş, tülden önce, en arkada (AY2b); iki tül kanat', () => {
     const svg = windowSketchSvg(
       sketch({ layers: [full('tul', null, { id: 't1' }), full('tul', null, { id: 't2' }), full('guneslik', null)] })
     );
     expect(svg.indexOf('data-layer="guneslik"')).toBeLessThan(svg.indexOf('data-layer="tul"'));
     const guneslik = svg.split('data-layer="guneslik"')[1].split('</g>')[0];
-    expect(guneslik).toContain(DOC_COLORS.guneslikFill);
-    expect(guneslik).not.toContain('<path');
-    expect(guneslik).not.toContain('opacity');
+    expect(guneslik.match(/<linearGradient/g)).toHaveLength(1);
+    expect(guneslik).toContain(`stroke="${mix(DOC_COLORS.guneslikFill, '#000000', 0.45)}"`);
+    expect(guneslik).not.toContain('<g opacity');
     expect(svg.match(/data-layer="tul"/g)).toHaveLength(2);
     expect(svg.match(/>TUL</g)).toHaveLength(2);
   });
@@ -425,20 +423,18 @@ describe('fon rozet renkleriyle (Teslim F1)', () => {
   const fonLayer: SketchLayer = { ...layer('stor', null), id: 'fon-1', type: 'fon', name: 'Fon', side: 'left', width: 80 };
   const tulLayer: SketchLayer = { ...layer('stor', null), id: 'tul-1', type: 'tul', name: 'Tül' };
 
-  it('fon grubu fon.bg dolgu, fon.fg kenar ve FON_OPACITY taşır', () => {
+  it('fon kapalı: opaklık grubu yok, fon.bg tonlu tek gradyan ve koyu tonlu kenar (BN)', () => {
     const svg = windowSketchSvg(sketch({ layers: [fonLayer] }));
     const group = svg.split('data-layer="fon"')[1] ?? '';
-    expect(group).toContain(`<g opacity="${FON_OPACITY}">`);
-    expect(group).toContain(`fill="${DOC_COLORS.fonFill}"`);
-    expect(group).toContain(`stroke="${DOC_COLORS.fonEdge}"`);
-    expect(group).toContain(`stroke-opacity="${FON_FOLD_OPACITY}"`);
-    expect(FON_EDGE_STROKE_DP).toBe(1.5);
+    expect(group).not.toContain('<g opacity');
+    expect(group.match(/<linearGradient/g)).toHaveLength(1);
+    expect(group).toContain(`stroke="${mix(DOC_COLORS.fonFill, '#000000', 0.45)}"`);
   });
 
-  it('tül değişmedi: CURTAIN_OPACITY 0.5, fon rengi yok', () => {
+  it('tül yarı saydam: 0,45 opaklıkta, fon rengi yok (BN)', () => {
     const svg = windowSketchSvg(sketch({ layers: [tulLayer] }));
     const group = svg.split('data-layer="tul"')[1] ?? '';
-    expect(group).toContain('<g opacity="0.5">');
+    expect(group).toContain('<g opacity="0.45">');
     expect(group).not.toContain(DOC_COLORS.fonFill);
   });
 });
@@ -457,13 +453,6 @@ describe('fon renkleri tailwind token bagli (Teslim F1)', () => {
     expect(SKIA_COLORS.fonFill).toBe(DOC_COLORS.fonFill);
     expect(SKIA_COLORS.fonEdge).toBe(DOC_COLORS.fonEdge);
   });
-
-  it('toplamalı tül kenar ve kıvrım renkleri iki tabloda bire bir (Revize AF/2)', () => {
-    expect(SKIA_COLORS.tulGatherEdge).toBe('#7C8B8D');
-    expect(SKIA_COLORS.tulGatherFold).toBe('#A9B4B6');
-    expect(DOC_COLORS.tulGatherEdge).toBe(SKIA_COLORS.tulGatherEdge);
-    expect(DOC_COLORS.tulGatherFold).toBe(SKIA_COLORS.tulGatherFold);
-  });
 });
 
 describe('PDF çizimi katman detayları (Teslim Revize M)', () => {
@@ -475,29 +464,20 @@ describe('PDF çizimi katman detayları (Teslim Revize M)', () => {
     ...extra,
   });
 
-  it('toplamalı tül: her parça yol dolgusu + kıvrım + kenar, dikdörtgen dolgu yok; toplamasız tül dikdörtgen kalır (Revize AC)', () => {
-    const tulGroup = (gather: 'left' | 'both' | null) =>
-      (sketchWith([detailLayer('tul', null, { options: { color: null, gather } })]).split('data-layer="tul"')[1] ?? '').split('data-label')[0];
-    const left = tulGroup('left');
-    expect(left).not.toContain('<rect');
-    expect((left.match(/Q/g) ?? []).length).toBeGreaterThan(2);
-    expect(left).toContain(DOC_COLORS.tulGatherFold);
-    expect(left).toContain(DOC_COLORS.tulGatherEdge);
-    expect(tulGroup(null)).toContain('<rect');
-  });
+  const tulGroup = (gather: 'left' | 'both' | null) =>
+    (sketchWith([detailLayer('tul', null, { options: { color: null, gather } })]).split('data-layer="tul"')[1] ?? '').split('data-label')[0];
 
-  it('toplamalı tül SVG: dolgulu path yok, kenar ve kıvrım tam opak (opaklık grubu yok); toplamasız tül aynı (Revize AF/2-3)', () => {
-    const gathered = (sketchWith([detailLayer('tul', null, { options: { color: null, gather: 'both' } })]).split('data-layer="tul"')[1] ?? '').split('data-label')[0];
-    expect(gathered).not.toContain(`fill="${DOC_COLORS.plainFill}"`);
-    expect(gathered).not.toContain('opacity="0.5"');
-    expect((gathered.match(/<path [^>]*fill="(?!none)[^"]*"/g) ?? [])).toEqual([]);
-    expect(gathered).toContain(`stroke="${DOC_COLORS.tulGatherFold}"`);
-    expect(gathered).toContain(`stroke="${DOC_COLORS.tulGatherEdge}"`);
-    // Toplamasız tül: dolgu ve çizgiler tek opaklık grubunda, eski renkler.
-    const plain = (sketchWith([detailLayer('tul', null)]).split('data-layer="tul"')[1] ?? '').split('data-label')[0];
-    expect(plain).toContain('<g opacity="0.5"><rect');
-    expect(plain).not.toContain(DOC_COLORS.tulGatherEdge);
-    expect(plain).not.toContain(DOC_COLORS.tulGatherFold);
+  it('toplamalı tül: çokgen dolgu + bağ bandı 0,8 opaklıkta, kenar tam opak; toplamasız tül tek gradyan (BN)', () => {
+    for (const gather of ['left', 'both'] as const) {
+      const group = tulGroup(gather);
+      expect(group).toContain('<g opacity="0.8">');
+      expect(group).toMatch(/<path d="M[^"]+Z" fill="#FFFFFF"/);
+      expect(group).not.toContain('<linearGradient');
+      expect(group.match(/<rect [^>]*fill="#A6A6A6"/g)).toHaveLength(gather === 'both' ? 2 : 1);
+    }
+    const plain = tulGroup(null);
+    expect(plain).toContain('<g opacity="0.45">');
+    expect(plain.match(/<linearGradient/g)).toHaveLength(1);
   });
 
   it('dikey stor lazeri yatay: dikey lazer çizgisi yok, iki yatay çizgi var (Revize AC)', () => {
@@ -558,22 +538,16 @@ describe('PDF çizimi katman detayları (Teslim Revize M)', () => {
     const group = svg.split('data-layer="fon"')[1] ?? '';
     expect(group).toContain('fill="#6D1F2F"');
     expect(group).toContain(`stroke="${DOC_COLORS.trim}"`);
-    expect(group).toContain('<ellipse');
+    expect(group).toContain(`fill="${mix('#6D1F2F', '#000000', 0.35)}"`); // bağ bandı (BN)
     expect(group).toContain('clip-path="url(#clip-fon-');
   });
 
-  it('fon yolu iç kenarın parça sayısı kadar eğri: toplama kapalı 1 (düz), açık 2 (bağlı); kıvrımlar da parça başına', () => {
+  it('fon: toplama kapalı tek gradyanlı dikdörtgen, açık eğriyi izleyen çokgenler (BN)', () => {
     const fonSvg = (gather: boolean) =>
-      (sketchWith([detailLayer('fon', null, { side: 'left', options: { color: null, gather, border: null, fringe: null, pompom: null } })]).split('data-layer="fon"')[1] ?? '');
-    const paths = (group: string) => [...group.matchAll(/<path d="([^"]+)"/g)].map((match) => match[1]);
-    const [flatOutline, flatFolds] = paths(fonSvg(false));
-    const [tiedOutline, tiedFolds] = paths(fonSvg(true));
-    expect(flatOutline.match(/Q/g)).toHaveLength(1);
-    expect(tiedOutline.match(/Q/g)).toHaveLength(2);
-    const foldCount = flatFolds.match(/M/g)!.length;
-    expect(flatFolds.match(/Q/g)).toHaveLength(foldCount);
-    expect(tiedFolds.match(/M/g)).toHaveLength(foldCount);
-    expect(tiedFolds.match(/Q/g)).toHaveLength(2 * foldCount);
+      (sketchWith([detailLayer('fon', null, { side: 'left', options: { color: null, gather, border: null, fringe: null, pompom: null } })]).split('data-layer="fon"')[1] ?? '').split('data-label')[0];
+    expect(fonSvg(false).match(/<linearGradient/g)).toHaveLength(1);
+    expect(fonSvg(true)).not.toContain('<linearGradient');
+    expect(fonSvg(true)).toMatch(/<path d="M[^"]+Z" fill="#EEF0F9"/);
   });
 
   it('PDF: cam kutusunun alt çizgisi tül etiketinin içinden geçmez (jaluzi + tül, farklı kutu boyları) (Revize AA/9)', () => {

@@ -5,6 +5,8 @@
 
 /** Göreli parlaklık bunun altındaysa perde koyudur: tonlar ve üstündeki işaretler açık tona döner. */
 export const DARK_LUMINANCE = 0.25;
+/** Koyu perdede kutunun üstüne düşen işaretlerin açık tonu. */
+export const LIGHT_MARK_HEX = '#E8EDEE';
 export const WHITE_HEX = '#FFFFFF';
 export const BLACK_HEX = '#000000';
 

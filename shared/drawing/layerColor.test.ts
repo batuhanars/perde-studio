@@ -13,6 +13,7 @@ import type { MechanicalLayer, PliseLayer, ProductLayer } from '../domain/types'
 import { DOC_COLORS } from '../documents/documentColors';
 import { windowSketchSvg } from '../documents/windowSketch';
 import { layerToRow, rowToLayer } from '../persistence/rows';
+import { mix } from './layerColors';
 import { layerFillOverride, panelLabelNeedsBackdrop } from './layerDetails';
 import { type BodyRect, productLayerPlacements } from './productLayerGeometry';
 
@@ -149,22 +150,23 @@ describe('AQ: PDF çizimi', () => {
     const plainStor = groupOf(windowSketchSvg(sketchOf([sketchLayer('stor', defaultOptions('stor'))])), 'stor');
     expect(plainStor).toContain(`fill="${DOC_COLORS.storFill}"`);
 
+    // Kumaşta renk tonlanır (BN): kenar çizgisi rengin koyu tonu.
+    const edge = (hex: string) => `stroke="${mix(hex, '#000000', 0.45)}"`;
     const colorTul = groupOf(windowSketchSvg(sketchOf([sketchLayer('tul', { ...(defaultOptions('tul') as object), color: HEX })])), 'tul');
-    expect(colorTul).toContain(`<g opacity="0.5"><rect`);
-    expect(colorTul).toContain(`fill="${HEX}"`);
-    expect(colorTul.indexOf('<g opacity="0.5">')).toBeLessThan(colorTul.indexOf(`fill="${HEX}"`));
-    expect(colorTul).not.toContain(`fill="${DOC_COLORS.plainFill}"`);
+    expect(colorTul).toContain('<g opacity="0.45">');
+    expect(colorTul).toContain(edge(HEX));
     const plainTul = groupOf(windowSketchSvg(sketchOf([sketchLayer('tul', defaultOptions('tul'))])), 'tul');
-    expect(plainTul).toContain(`fill="${DOC_COLORS.plainFill}"`);
+    expect(plainTul).toContain(edge('#FFFFFF'));
   });
 
   it('güneşlik, toplamalı tül ve tül storun tül bölmesi rengi alır', () => {
+    const edge = (hex: string) => `stroke="${mix(hex, '#000000', 0.45)}"`;
     const gun = groupOf(windowSketchSvg(sketchOf([sketchLayer('guneslik', { color: HEX })])), 'guneslik');
-    expect(gun).toContain(`fill="${HEX}"`);
-    expect(groupOf(windowSketchSvg(sketchOf([sketchLayer('guneslik', null)])), 'guneslik')).toContain(`fill="${DOC_COLORS.guneslikFill}"`);
+    expect(gun).toContain(edge(HEX));
+    expect(groupOf(windowSketchSvg(sketchOf([sketchLayer('guneslik', null)])), 'guneslik')).toContain(edge(DOC_COLORS.guneslikFill));
 
     const gathered = groupOf(windowSketchSvg(sketchOf([sketchLayer('tul', { color: HEX, gather: 'both' })])), 'tul');
-    expect(gathered).toContain(`<g opacity="0.5"><path`);
+    expect(gathered).toContain('<g opacity="0.8">');
     expect(gathered).toContain(`fill="${HEX}"`);
 
     const tulPart = groupOf(
@@ -192,16 +194,16 @@ describe('AQ: metne girmez', () => {
 });
 
 describe('AS: panel etiketi zemini', () => {
-  it('renkli tül, güneşlik ve fonda true; renksizde ve diğer tiplerde false', () => {
+  it('tül ve fonda her zaman, güneşlikte yalnız renkliyken true (BN); diğer tiplerde false', () => {
     for (const type of ['tul', 'guneslik', 'fon'] as const) {
       expect(panelLabelNeedsBackdrop({ type, options: { ...(defaultOptions(type) as object), color: HEX } as never })).toBe(true);
-      expect(panelLabelNeedsBackdrop({ type, options: defaultOptions(type) as never })).toBe(false);
-      expect(panelLabelNeedsBackdrop({ type })).toBe(false);
+      expect(panelLabelNeedsBackdrop({ type, options: defaultOptions(type) as never })).toBe(type !== 'guneslik');
+      expect(panelLabelNeedsBackdrop({ type })).toBe(type !== 'guneslik');
     }
     expect(panelLabelNeedsBackdrop({ type: 'stor', options: { color: HEX } as never })).toBe(false);
   });
 
-  it('PDF: renkli fon etiketinde beyaz kontur var, renksizde yok', () => {
+  it('PDF: fon etiketinde renkli de renksiz de beyaz kontur var (kapalı fon, BN)', () => {
     const sketch: WindowSketch = {
       pieces: [
         { id: 'a', kind: 'wall', width: { text: '96', missing: false }, weight: 96 },
@@ -221,6 +223,6 @@ describe('AS: panel etiketi zemini', () => {
     expect(colored).toContain(`stroke="${DOC_COLORS.labelHalo}"`);
     const plain = labelOf(fon(defaultOptions('fon') as object));
     expect(plain).toContain('data-label="fon"');
-    expect(plain).not.toContain(`stroke="${DOC_COLORS.labelHalo}"`);
+    expect(plain).toContain(`stroke="${DOC_COLORS.labelHalo}"`);
   });
 });
