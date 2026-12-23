@@ -8,7 +8,7 @@ import { useMeasurementStore } from './measurementStore';
 import { useNotificationStore } from './notificationStore';
 import { readSyncCache } from './syncCache';
 import { isSyncEligible, useSyncStore } from './syncStore';
-import { syncThenReclaim } from './syncThenReclaim';
+import { syncThenPeek } from './syncThenPeek';
 
 /**
  * Canlı yenileme tetikleyicileri (Tablet Canlı B2 §2). Bağlantı yalnız: anahtar açık, oturum uygun, firma belli, ilk
@@ -16,8 +16,8 @@ import { syncThenReclaim } from './syncThenReclaim';
  * geliş turu `syncTriggers`ta). Kanal hatası kullanıcıya gösterilmez, senkron durumunu değiştirmez; bugünkü
  * tetikleyiciler yedek kalır.
  *  - `data` → `syncNow()`; `notice` → yalnız bildirim listesi;
- *  - açık siparişin `hold` sinyali → önce `syncNow()` biter, SONRA `claim` (panel işi bırakınca eski veriyle
- *    düzenlemeye başlanmasın);
+ *  - açık siparişin `hold` sinyali → önce `syncNow()` biter, SONRA tutuş durumu yalnız OKUNUR (tutuş alınmaz: panel
+ *    bir an bırakıp geri alırken tablet kapmasın);
  *  - kopup geri gelince bir kez tam yenileme.
  * Kendi istemcimizin sinyali yok sayılır; çekilen veri yazım sayılmadığı için döngü doğmaz.
  */
@@ -28,10 +28,10 @@ export function startLiveTriggers(): () => void {
   let companyId: string | null = null;
   let disconnect: (() => void) | null = null;
 
-  /** Eşitle; `claimSelected` açık siparişe bakıp tutuş gerekip gerekmediğini söyler. */
-  async function refresh(pull: boolean, claimSelected: (orderId: string) => boolean): Promise<void> {
+  /** Eşitle; `holdChanged` açık siparişe bakıp tutuş durumunun okunması gerekip gerekmediğini söyler. */
+  async function refresh(pull: boolean, holdChanged: (orderId: string) => boolean): Promise<void> {
     const selected = useMeasurementStore.getState().selectedOrderId;
-    if (selected !== null && claimSelected(selected)) await syncThenReclaim(selected);
+    if (selected !== null && holdChanged(selected)) await syncThenPeek(selected);
     else if (pull) await useSyncStore.getState().syncNow().catch(() => {});
   }
 

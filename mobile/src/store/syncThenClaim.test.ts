@@ -1,4 +1,4 @@
-import { syncThenClaim } from './syncThenReclaim';
+import { syncThenClaim } from './syncThenPeek';
 
 // Tablet Canlı B2-4: şeritteki "Yenile" önce eşitler, sonra claim eder; çift basış ikinci tur açmaz.
 

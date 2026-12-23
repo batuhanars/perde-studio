@@ -42,7 +42,7 @@ beforeEach(() => {
   mockInitialDone = true;
   mockClaim.mockReset();
   mockRelease.mockReset();
-  useEditHoldStore.setState({ holders: {}, mine: {}, released: {} });
+  useEditHoldStore.setState({ holders: {}, mine: {}, unheld: {} });
   useCatalogStore.setState({ brands: [], fabrics: [], pleatTypes: [], productVariants: [], contractClauses: [] });
   useCustomerStore.setState({ customers: [] });
   useMeasurementStore.setState({ orders: [], orderNumberFloor: 0, selectedOrderId: null, rooms: [], selectedRoomId: null, selectedWindowId: null, historyByRoom: {} });
@@ -121,14 +121,14 @@ describe('claim sonucu', () => {
 });
 
 describe('Düzenlemeye Aç ve edit_held reddi', () => {
-  it('release: tutuş bırakılır, sipariş açık kalır, released işaretlenir', async () => {
+  it('release: tutuş bırakılır, sipariş açık kalır, tutuşsuz işaretlenir', async () => {
     mockClaim.mockResolvedValue(MINE);
     await holds().claim(orderId);
     mockRelease.mockResolvedValue();
     await holds().release(orderId);
     expect(mockRelease).toHaveBeenCalledWith(orderId);
     expect(holds().mine[orderId]).toBeUndefined();
-    expect(holds().released[orderId]).toBe(true);
+    expect(holds().unheld[orderId]).toBe('released');
     expect(isEditBlocked(orderId)).toBe(false);
   });
 
@@ -138,7 +138,7 @@ describe('Düzenlemeye Aç ve edit_held reddi', () => {
     mockRelease.mockRejectedValue(new RemoteFailure('network'));
     await holds().release(orderId);
     expect(holds().mine[orderId]).toBe(true);
-    expect(holds().released[orderId]).toBeUndefined();
+    expect(holds().unheld[orderId]).toBeUndefined();
   });
 
   it('edit_held reddi siparişi hemen salt okunura alır, sonra gerçek tutan öğrenilir', async () => {

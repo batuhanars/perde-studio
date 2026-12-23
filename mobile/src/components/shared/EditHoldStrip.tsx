@@ -2,7 +2,7 @@ import { Pressable, View } from 'react-native';
 
 import { holdLine } from '@shared/domain/editHold';
 import { useEditHoldStore } from '../../store/editHoldStore';
-import { syncThenClaim } from '../../store/syncThenReclaim';
+import { syncThenClaim } from '../../store/syncThenPeek';
 import { TOUCH } from '../../theme/layout';
 import { AppText } from '../ui/AppText';
 import { MaterialIcons } from '../ui/Icon';
@@ -15,7 +15,7 @@ import { MaterialIcons } from '../ui/Icon';
  */
 export function EditHoldStrip({ orderId }: { orderId: string }) {
   const holder = useEditHoldStore((state) => state.holders[orderId] ?? null);
-  const released = useEditHoldStore((state) => state.released[orderId] === true);
+  const released = useEditHoldStore((state) => state.unheld[orderId] === 'released');
   if (holder === null && !released) return null;
 
   if (holder === null) {

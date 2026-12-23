@@ -1,6 +1,8 @@
 import { startEditHoldTriggers } from './editHoldTriggers';
 import { useEditHoldStore } from './editHoldStore';
 import { useMeasurementStore } from './measurementStore';
+import { syncThenPeek } from './syncThenPeek';
+import { useSyncStore } from './syncStore';
 import type { EditClaimResult, EditHoldHolder } from '@shared/domain/editHold';
 
 // Tablet Canlı B2-3: öne gelişte eşitle → tutuş sırası; "Düzenlemeye Aç" ile bırakılan tutuş kendiliğinden geri alınmaz.
@@ -76,7 +78,7 @@ beforeEach(async () => {
   };
   mockClaim.mockResolvedValue(MINE);
   mockStatus.mockResolvedValue(FREE);
-  useEditHoldStore.setState({ holders: {}, mine: {}, released: {} });
+  useEditHoldStore.setState({ holders: {}, mine: {}, unheld: {} });
   useMeasurementStore.setState({ orders: [], orderNumberFloor: 0, selectedOrderId: null, rooms: [], selectedRoomId: null });
   orderId = ms().createOrder('c1');
   ms().selectOrder(orderId);
@@ -97,7 +99,7 @@ describe('öne geliş', () => {
     expect(mockLog).toEqual(['claim']);
   });
 
-  it('tutuş BAŞKASINDAYSA önce eşitleme biter, sonra claim', async () => {
+  it('tutuş BAŞKASINDAYSA önce eşitleme biter, sonra yalnız durum okunur', async () => {
     useEditHoldStore.setState({ holders: { [orderId]: holder }, mine: {} });
     let release: () => void = () => {};
     mockSync = () => {
@@ -108,16 +110,16 @@ describe('öne geliş', () => {
     expect(mockLog).toEqual(['sync']);
     release();
     await flush();
-    expect(mockLog).toEqual(['sync', 'claim']);
+    expect(mockLog).toEqual(['sync', 'status']);
   });
 
-  it('eşitleme başarısızsa claim yine denenir', async () => {
+  it('eşitleme başarısızsa durum yine okunur', async () => {
     useEditHoldStore.setState({ holders: { [orderId]: holder }, mine: {} });
     mockSync = async () => {
       throw new Error('ağ');
     };
     await foreground();
-    expect(mockLog).toEqual(['claim']);
+    expect(mockLog).toEqual(['status']);
   });
 });
 
@@ -130,28 +132,28 @@ describe('"Düzenlemeye Aç" ile bırakılmış sipariş', () => {
   it('öne geliş tutuşu geri almaz; yalnız durumu okur', async () => {
     await foreground();
     expect(mockLog).toEqual(['status']);
-    expect(holds().released[orderId]).toBe(true);
+    expect(holds().unheld[orderId]).toBe('released');
     expect(holds().mine[orderId]).toBeUndefined();
   });
 
   it('panel almışsa şerit (holders) dolar; bırakmışsa kalkar, tutuş alınmaz', async () => {
     mockStatus.mockResolvedValueOnce(OTHER);
-    await holds().reclaim(orderId);
+    await holds().peek(orderId);
     expect(holds().holders[orderId]?.fullName).toBe('Ayşe');
     mockLog.length = 0;
     await foreground(); // tutuş başkasında: önce eşitle, sonra yine yalnız durum
     expect(mockLog).toEqual(['sync', 'status']);
     expect(holds().holders[orderId]).toBeUndefined();
-    expect(holds().released[orderId]).toBe(true);
+    expect(holds().unheld[orderId]).toBe('released');
     expect(mockClaim).toHaveBeenCalledTimes(1); // yalnız açılıştaki
   });
 
   it('durum okunamazsa düzenlemeye izin verilir, bırakılmışlık kalır', async () => {
     useEditHoldStore.setState({ holders: { [orderId]: holder } });
     mockStatus.mockRejectedValueOnce(new Error('ağ'));
-    await holds().reclaim(orderId);
+    await holds().peek(orderId);
     expect(holds().holders[orderId]).toBeUndefined();
-    expect(holds().released[orderId]).toBe(true);
+    expect(holds().unheld[orderId]).toBe('released');
   });
 
   it('çekilen veri tutuşu geri almaz', async () => {
@@ -165,12 +167,101 @@ describe('"Düzenlemeye Aç" ile bırakılmış sipariş', () => {
     ms().setOrderNote(orderId, 'sahada');
     await flush();
     expect(mockLog).toEqual(['claim']);
-    expect(holds().released[orderId]).toBeUndefined();
+    expect(holds().unheld[orderId]).toBeUndefined();
+  });
+});
+
+// B2-5 (PM cihaz bulgusu): kendiliğinden tazeleme tutuşu ASLA almaz.
+describe('kendiliğinden tazeleme', () => {
+  /** Yabancı `hold` sinyalinin yaptığı: eşitle (başarılı tur `lastSuccessAt`i ilerletir), sonra durumu oku. */
+  let turn = 0;
+  async function holdSignal(): Promise<void> {
+    mockSync = async () => {
+      mockLog.push('sync');
+      turn += 1;
+      useSyncStore.setState({ lastSuccessAt: `tur-${turn}` });
+    };
+    await syncThenPeek(orderId);
+    await flush();
+  }
+
+  beforeEach(async () => {
+    // Panel devraldı: tablet salt okunur.
+    mockStatus.mockResolvedValueOnce(OTHER);
+    await holdSignal();
+    expect(holds().holders[orderId]).toBeDefined();
+    mockLog.length = 0;
   });
 
-  it('bırakılmamış siparişte reclaim bugünkü gibi claim eder', async () => {
-    useEditHoldStore.setState({ released: {} });
-    await holds().reclaim(orderId);
+  it('panel bir an bırakıp geri alırken tablet tutuşu kapmaz; sonunda panel tutucu görünür', async () => {
+    mockStatus.mockResolvedValueOnce(FREE).mockResolvedValueOnce(OTHER);
+    await holdSignal();
+    await holdSignal();
+    expect(mockLog).not.toContain('claim');
+    expect(holds().holders[orderId]?.fullName).toBe('Ayşe');
+    expect(holds().mine[orderId]).toBeUndefined();
+  });
+
+  it('panel gerçekten bırakınca düzenlenebilir ama claim yok; sonraki eşitleme ve öne geliş de almaz', async () => {
+    await holdSignal(); // boşta
+    useSyncStore.setState({ lastSuccessAt: 'sonraki' });
+    await flush();
+    await foreground();
+    expect(mockLog).not.toContain('claim');
+    expect(holds().holders[orderId]).toBeUndefined();
+    expect(holds().unheld[orderId]).toBe('free'); // "Düzenlemeye açıldı" şeridi çıkmaz
+  });
+
+  it('boşa çıkan işe ilk kullanıcı yazımında tek claim', async () => {
+    await holdSignal();
+    mockLog.length = 0;
+    ms().setOrderNote(orderId, 'a');
+    ms().setOrderNote(orderId, 'ab');
+    await flush();
     expect(mockLog).toEqual(['claim']);
+    expect(holds().mine[orderId]).toBe(true);
+    expect(holds().unheld[orderId]).toBeUndefined();
+  });
+
+  it('ilk yazımda claim "başkasında" dönerse salt okunura geçer', async () => {
+    await holdSignal();
+    mockClaim.mockResolvedValueOnce(OTHER);
+    ms().setOrderNote(orderId, 'a');
+    await flush();
+    expect(holds().holders[orderId]).toBeDefined();
+  });
+
+  it('çekilen veri claim doğurmaz (uzaktan kilit açılması dahil)', async () => {
+    await holdSignal();
+    mockLog.length = 0;
+    mockReloading = true;
+    const patch = async (change: Record<string, unknown>) => {
+      useMeasurementStore.setState((state) => ({ orders: state.orders.map((order) => ({ ...order, ...change })) }));
+      useSyncStore.setState({ lastSuccessAt: JSON.stringify(change) });
+      await flush();
+    };
+    await patch({ note: 'uzaktan' });
+    await patch({ lockedAt: '2026-12-23T10:00:00Z' });
+    await patch({ lockedAt: null });
+    expect(mockLog).toEqual([]);
+    expect(holds().unheld[orderId]).toBe('free');
+  });
+
+  it('durum okunamazsa düzenlenebilir, tutuş yine kendiliğinden alınmaz', async () => {
+    mockStatus.mockRejectedValueOnce(new Error('ağ'));
+    await holdSignal();
+    useSyncStore.setState({ lastSuccessAt: 'sonraki' });
+    await flush();
+    expect(holds().holders[orderId]).toBeUndefined();
+    expect(mockLog).not.toContain('claim');
+  });
+
+  it('tutuş bizdeyken sinyal gelir ve sunucu bizi gösterirse bizde kalır', async () => {
+    await holds().claim(orderId);
+    mockLog.length = 0;
+    mockStatus.mockResolvedValueOnce(MINE);
+    await holdSignal();
+    expect(holds().mine[orderId]).toBe(true);
+    expect(mockLog).not.toContain('claim');
   });
 });

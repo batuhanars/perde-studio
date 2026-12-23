@@ -11,20 +11,26 @@ import { readSyncCache } from './syncCache';
 
 /**
  * Düzenleme tutuşu durumu (Web D1 §2b): tutuşu başkasında olan siparişler (`holders`), bu tabletin tuttukları
- * (`mine`) ve "Düzenlemeye Aç" ile bırakılanlar (`released`). Kural: internet yok ya da çağrı başarısız olursa
- * düzenlemeye İZİN VERİLİR (sahayı engelleme); sunucu gerekirse gönderimi `edit_held` ile reddeder.
+ * (`mine`) ve düzenlenebilir ama "tutuşsuz" olanlar (`unheld`): bu siparişlerde tutuş ancak kullanıcı yazınca ya da
+ * sipariş yeniden açılınca alınır. Kural: internet yok ya da çağrı başarısız olursa düzenlemeye İZİN VERİLİR (sahayı
+ * engelleme); sunucu gerekirse gönderimi `edit_held` ile reddeder.
  */
+/** `released`: kullanıcı "Düzenlemeye Aç" dedi (şerit söyler). `free`: kendiliğinden tazelemede boşta görüldü. */
+export type UnheldReason = 'released' | 'free';
+
 interface EditHoldStore {
   holders: Record<string, EditHoldHolder>;
   mine: Record<string, true>;
-  released: Record<string, true>;
+  unheld: Record<string, UnheldReason>;
   /** Tutuşu almayı dener; sonucuna göre sipariş salt okunura geçer ya da açılır. */
   claim: (orderId: string) => Promise<void>;
   /**
-   * Kendiliğinden tazeleme (öne geliş, canlı sinyal, kopma sonrası): `claim` gibidir, ama "Düzenlemeye Aç" ile
-   * bırakılmış siparişte tutuş ALINMAZ, yalnız kimde olduğu okunur (şerit doğru görünsün).
+   * Kendiliğinden tazeleme (yabancı canlı sinyal, kopma sonrası, tutuş başkasındayken ya da sipariş tutuşsuzken öne
+   * geliş): tutuşu ASLA ALMAZ, yalnız kimde olduğunu okur. Boştaysa sipariş düzenlenebilir ve tutuşsuz kalır.
    */
-  reclaim: (orderId: string) => Promise<void>;
+  peek: (orderId: string) => Promise<void>;
+  /** Siparişi tutuş almadan düzenlenebilir bırakır (çekilen veri kilidi açtığında). */
+  leaveUnheld: (orderId: string) => void;
   /** "Düzenlemeye Aç": tutuşu bırakır, sipariş yerelde açık kalır. */
   release: (orderId: string) => Promise<void>;
   /** Sunucu gönderimi `edit_held` ile reddetti: siparişi hemen salt okunura al, ardından gerçek tutanı öğren. */
@@ -48,6 +54,8 @@ const without = <T,>(record: Record<string, T>, key: string): Record<string, T> 
 };
 
 const inFlight = new Map<string, Promise<void>>();
+/** Sipariş başına claim sayacı: okuma sürerken claim yapıldıysa okunan durum eskidir, yazılmaz. */
+const claimCount = new Map<string, number>();
 
 export const useEditHoldStore = create<EditHoldStore>((set, get) => {
   /** Tutuş sorulabilir mi; tamamlanmış / iptal siparişin durumu unutulur. */
@@ -60,23 +68,32 @@ export const useEditHoldStore = create<EditHoldStore>((set, get) => {
     return false;
   }
 
-  async function peek(orderId: string): Promise<void> {
+  async function peekNow(orderId: string): Promise<void> {
     if (!holdable(orderId)) return;
+    const claimsBefore = claimCount.get(orderId) ?? 0;
     let result: EditClaimResult | null = null;
     try {
       result = await orderEditStatus(orderId);
     } catch {
-      // Okunamadı: sahayı engelleme.
+      // Okunamadı: sahayı engelleme. Bildiğimiz kendi tutuşumuz kalır.
     }
+    if ((claimCount.get(orderId) ?? 0) !== claimsBefore) return;
     set((state) => {
-      if (result?.heldByMe) return { holders: without(state.holders, orderId), mine: { ...state.mine, [orderId]: true }, released: without(state.released, orderId) };
+      if (result?.heldByMe) {
+        return { holders: without(state.holders, orderId), mine: { ...state.mine, [orderId]: true }, unheld: without(state.unheld, orderId) };
+      }
       const holder = result?.holder ?? null;
-      return { holders: holder === null ? without(state.holders, orderId) : { ...state.holders, [orderId]: holder } };
+      if (holder !== null) return { holders: { ...state.holders, [orderId]: holder }, mine: without(state.mine, orderId) };
+      const holders = without(state.holders, orderId);
+      // Okunamadıysa ve tutuş bizdeyse değişen bir şey yok; yoksa tutuşsuz işaretlenir ki sonradan kendiliğinden alınmasın.
+      if (result === null && state.mine[orderId]) return { holders };
+      return { holders, mine: without(state.mine, orderId), unheld: { ...state.unheld, [orderId]: state.unheld[orderId] ?? 'free' } };
     });
   }
 
   async function claimNow(orderId: string): Promise<void> {
     if (!holdable(orderId)) return;
+    claimCount.set(orderId, (claimCount.get(orderId) ?? 0) + 1);
     try {
       const result = await claimOrderEdit(orderId);
       if (isBlockedByOther(result) && result.holder !== null) {
@@ -86,7 +103,7 @@ export const useEditHoldStore = create<EditHoldStore>((set, get) => {
         set((state) => ({
           holders: without(state.holders, orderId),
           mine: result.heldByMe ? { ...state.mine, [orderId]: true } : without(state.mine, orderId),
-          released: without(state.released, orderId),
+          unheld: without(state.unheld, orderId),
         }));
       }
     } catch {
@@ -98,7 +115,7 @@ export const useEditHoldStore = create<EditHoldStore>((set, get) => {
   return {
     holders: {},
     mine: {},
-    released: {},
+    unheld: {},
 
     claim: (orderId) => {
       const running = inFlight.get(orderId);
@@ -108,13 +125,16 @@ export const useEditHoldStore = create<EditHoldStore>((set, get) => {
       return promise;
     },
 
-    reclaim: (orderId) => (get().released[orderId] ? peek(orderId) : get().claim(orderId)),
+    peek: peekNow,
+
+    leaveUnheld: (orderId) =>
+      set((state) => ({ unheld: { ...state.unheld, [orderId]: state.unheld[orderId] ?? 'free' } })),
 
     release: async (orderId) => {
       if (!canUseEditHolds()) return;
       try {
         await releaseOrderEdit(orderId);
-        set((state) => ({ mine: without(state.mine, orderId), released: { ...state.released, [orderId]: true } }));
+        set((state) => ({ mine: without(state.mine, orderId), unheld: { ...state.unheld, [orderId]: 'released' } }));
       } catch {
         // Bırakılamadı (ağ yok): tutuş yerinde kalır, kullanıcı yeniden dener.
       }
@@ -133,7 +153,7 @@ export const useEditHoldStore = create<EditHoldStore>((set, get) => {
       set((state) => ({
         holders: without(state.holders, orderId),
         mine: without(state.mine, orderId),
-        released: without(state.released, orderId),
+        unheld: without(state.unheld, orderId),
       })),
   };
 });

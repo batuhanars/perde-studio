@@ -74,10 +74,10 @@ jest.mock('./syncStore', () => {
   };
 });
 
-const mockClaim = jest.fn(async (orderId: string) => {
-  mockLog.push(`claim:${orderId}`);
+const mockPeek = jest.fn(async (orderId: string) => {
+  mockLog.push(`peek:${orderId}`);
 });
-jest.mock('./editHoldStore', () => ({ useEditHoldStore: { getState: () => ({ reclaim: mockClaim }) } }));
+jest.mock('./editHoldStore', () => ({ useEditHoldStore: { getState: () => ({ peek: mockPeek }) } }));
 
 const mockNoticeRefresh = jest.fn().mockResolvedValue(undefined);
 jest.mock('./notificationStore', () => ({ useNotificationStore: { getState: () => ({ refresh: mockNoticeRefresh }) } }));
@@ -208,17 +208,17 @@ describe('sinyaller', () => {
     current().onSignal(signal({ kind: 'hold', clientId: 'ben', orderIds: ['o1'] }));
     await windowPasses();
     expect(mockSyncNow).not.toHaveBeenCalled();
-    expect(mockClaim).not.toHaveBeenCalled();
+    expect(mockPeek).not.toHaveBeenCalled();
   });
 
-  it('art arda data sinyalleri tek eşitlemeye iner, tutuş çağrılmaz', async () => {
+  it('art arda data sinyalleri tek eşitlemeye iner, durum okunmaz', async () => {
     start();
     current().onSignal(signal({ orderIds: ['o1'] }));
     current().onSignal(signal({ orderIds: ['o2'] }));
     await windowPasses();
     await finishSync();
     expect(mockSyncNow).toHaveBeenCalledTimes(1);
-    expect(mockClaim).not.toHaveBeenCalled();
+    expect(mockPeek).not.toHaveBeenCalled();
   });
 
   it('notice yalnız bildirim listesini yeniler; eşitleme ve tutuş doğurmaz', async () => {
@@ -227,16 +227,16 @@ describe('sinyaller', () => {
     await windowPasses();
     expect(mockNoticeRefresh).toHaveBeenCalledTimes(1);
     expect(mockSyncNow).not.toHaveBeenCalled();
-    expect(mockClaim).not.toHaveBeenCalled();
+    expect(mockPeek).not.toHaveBeenCalled();
   });
 
-  it('açık siparişin hold sinyali: ÖNCE eşitleme biter, SONRA claim', async () => {
+  it('açık siparişin hold sinyali: ÖNCE eşitleme biter, SONRA durum okuma', async () => {
     start();
     current().onSignal(signal({ kind: 'hold', orderIds: ['o1'] }));
     await windowPasses();
     expect(mockLog).toEqual(['sync:start']);
     await finishSync();
-    expect(mockLog).toEqual(['sync:start', 'sync:end', 'claim:o1']);
+    expect(mockLog).toEqual(['sync:start', 'sync:end', 'peek:o1']);
   });
 
   it('başka siparişin ya da açık sipariş yokken hold sinyali hiçbir şey yapmaz', async () => {
@@ -247,29 +247,29 @@ describe('sinyaller', () => {
     current().onSignal(signal({ kind: 'hold', orderIds: ['o1'] }));
     await windowPasses();
     expect(mockSyncNow).not.toHaveBeenCalled();
-    expect(mockClaim).not.toHaveBeenCalled();
+    expect(mockPeek).not.toHaveBeenCalled();
   });
 
-  it('eşitleme hata atsa da claim denenir', async () => {
+  it('eşitleme hata atsa da durum okunur', async () => {
     start();
     mockSyncNow.mockImplementationOnce(() => Promise.reject(new Error('ağ')));
     current().onSignal(signal({ kind: 'hold', orderIds: ['o1'] }));
     await windowPasses();
-    expect(mockClaim).toHaveBeenCalledWith('o1');
+    expect(mockPeek).toHaveBeenCalledWith('o1');
   });
 
-  it('eşitleme sırasında açık sipariş kalktıysa claim yok', async () => {
+  it('eşitleme sırasında açık sipariş kalktıysa okuma yok', async () => {
     start();
     current().onSignal(signal({ kind: 'hold', orderIds: ['o1'] }));
     await windowPasses();
     mockSelectedOrderId = null;
     await finishSync();
-    expect(mockClaim).not.toHaveBeenCalled();
+    expect(mockPeek).not.toHaveBeenCalled();
   });
 });
 
 describe('kopup geri gelme', () => {
-  it('ilk SUBSCRIBED iş yapmaz; sonraki SUBSCRIBED bir kez tam yenileme (eşitle, sonra tutuş)', async () => {
+  it('ilk SUBSCRIBED iş yapmaz; sonraki SUBSCRIBED bir kez tam yenileme (eşitle, sonra durum okuma)', async () => {
     start();
     current().onStatus('SUBSCRIBED');
     await settle();
@@ -282,6 +282,6 @@ describe('kopup geri gelme', () => {
     await finishSync();
     expect(mockSyncNow).toHaveBeenCalledTimes(1);
     expect(mockNoticeRefresh).toHaveBeenCalledTimes(1);
-    expect(mockLog).toEqual(['sync:start', 'sync:end', 'claim:o1']);
+    expect(mockLog).toEqual(['sync:start', 'sync:end', 'peek:o1']);
   });
 });

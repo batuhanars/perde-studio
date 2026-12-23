@@ -26,6 +26,8 @@ Panelin `realLive.subscribe`'ı ile aynı davranış: `company:{companyId}` öze
 ### 2.3 Düzenleme tutuşu
 Yabancı `hold` sinyali **açık (seçili)** sipariş içinse: önce `syncNow()` biter, sonra `claim(orderId)`. Sıra önemli: panel işi bıraktığında tablet eski veriyle düzenlemeye başlamamalı. Eşitleme başarısızsa claim yine bugünkü kurala göre denenir. Başka siparişlerin tutuş sinyali bir şey yapmaz. Tablet tutuşu kendisindeyken yabancı sinyal gelirse (panel devraldı) ekran bugünkü gibi salt okunura geçer.
 
+**Değişti (2026-12-23, PM cihaz bulgusu):** kendiliğinden tazeleme (yabancı `hold` sinyali, kopma sonrası, tutuş başkasındayken öne geliş ve öyle bırakılmış iş) tutuşu **asla almaz**, yalnız eşitler ve durumu okur. Boştaysa sipariş düzenlenebilir görünür ama tutuş ancak kullanıcı o siparişe yazınca ya da siparişi yeniden açınca alınır. Neden: panel iş sayfasından ölçü ekranına geçerken tutuşu bir an bırakıp geri alıyor; boşta duran tablet o aralıkta kaptı ve panelin yazımı `edit_held` ile reddedildi.
+
 ### 2.4 Ekran oynamaz
 - Tutuş tablette iken açık ölçü ekranı: seçim, geri-al yığını, tuş takımı ve yarım değer korunur (`keepOpenOrder`, K5-4). Arkada gelen başka siparişler bunu bozmaz.
 - **Açık sipariş uzaktan değişirse** (panel düzenliyor, tablet salt okunur izliyor): bugünkü `reloadFromDb` seçimi sıfırlıyor olabilir. Kural: seçili sipariş ve oda hâlâ varsa seçim ve tuval görünümü korunur, geri-al yığını temizlenir; oda silindiyse siparişin ilk odası; sipariş silindi/arşivlendiyse bugünkü davranış. Yedekten geri yükleme yolu değişmez.

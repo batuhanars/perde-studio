@@ -6,18 +6,18 @@ import { AUTH_ENABLED } from '../remote/config';
 import { useEditHoldStore } from './editHoldStore';
 import { useMeasurementStore } from './measurementStore';
 import { useSyncStore } from './syncStore';
-import { syncThenReclaim } from './syncThenReclaim';
+import { syncThenPeek } from './syncThenPeek';
 
 /**
  * Düzenleme tutuşu tetikleyicileri (Web D1 §2b). Zamanlayıcı yok:
  *  - sipariş açılınca (seçili sipariş değişince) tutuş alınır;
- *  - öne gelişte açık siparişin tutuşu yeniden denenir (devralınmışsa ekran salt okunura geçer); tutuş
- *    BAŞKASINDAYSA önce eşitleme biter (`syncThenReclaim`);
+ *  - öne gelişte açık siparişin tutuşu bizdeyse ya da bilinmiyorsa yeniden denenir (devralınmışsa ekran salt okunura
+ *    geçer); tutuş BAŞKASINDAYSA önce eşitleme biter ve durum yalnız OKUNUR (`syncThenPeek`);
  *  - bir eşitleme turu başarılı olunca, tutuşu henüz doğrulanmamış açık sipariş için yeniden denenir
  *    (yeni sipariş bulutta ilk senkronla oluşur);
  *  - sipariş tamamlanınca tutuş durumu unutulur (sunucu tutuşu kendisi siler), kilit açılınca yeniden alınır;
- *  - "Düzenlemeye Aç" ile bırakılmış siparişe KULLANICI yazınca (çekilen veri sayılmaz) ya da sipariş yeniden
- *    açılınca tutuş tekrar alınır; kendiliğinden (öne geliş) alınmaz, yalnız durumu okunur.
+ *  - tutuşsuz siparişe ("Düzenlemeye Aç" ile bırakılmış ya da boşta görülmüş) KULLANICI yazınca (çekilen veri
+ *    sayılmaz) ya da sipariş yeniden açılınca tutuş alınır; kendiliğinden alınmaz.
  * Anahtar kapalıyken hiçbir şey kurulmaz.
  */
 export function startEditHoldTriggers(): () => void {
@@ -44,8 +44,10 @@ export function startEditHoldTriggers(): () => void {
     const wasLocked = isOrderLockedOrCancelled(before);
     const locked = isOrderLockedOrCancelled(order);
     if (!wasLocked && locked) useEditHoldStore.getState().forget(orderId);
-    else if (wasLocked && !locked) void useEditHoldStore.getState().claim(orderId);
-    else if (useEditHoldStore.getState().released[orderId] && !isReloadingFromDb()) void useEditHoldStore.getState().claim(orderId);
+    // Çekilen veri tutuş aldırmaz: uzaktan kilit açıldıysa sipariş tutuşsuz kalır.
+    else if (isReloadingFromDb()) {
+      if (wasLocked && !locked) useEditHoldStore.getState().leaveUnheld(orderId);
+    } else if ((wasLocked && !locked) || useEditHoldStore.getState().unheld[orderId]) void useEditHoldStore.getState().claim(orderId);
   });
 
   let previousApp = AppState.currentState;
@@ -54,8 +56,9 @@ export function startEditHoldTriggers(): () => void {
       const orderId = useMeasurementStore.getState().selectedOrderId;
       if (orderId !== null) {
         const hold = useEditHoldStore.getState();
-        // Tutuş bizdeyken ya da sahipsizken sahada bekletme yok.
-        void (hold.holders[orderId] ? syncThenReclaim(orderId) : hold.reclaim(orderId));
+        // Tutuş bizdeyken ya da bilinmiyorken sahada bekletme yok.
+        if (hold.holders[orderId]) void syncThenPeek(orderId);
+        else void (hold.unheld[orderId] ? hold.peek(orderId) : hold.claim(orderId));
       }
     }
     previousApp = next;
@@ -66,7 +69,7 @@ export function startEditHoldTriggers(): () => void {
     const orderId = useMeasurementStore.getState().selectedOrderId;
     if (orderId === null) return;
     const hold = useEditHoldStore.getState();
-    if (!hold.mine[orderId] && !hold.holders[orderId] && !hold.released[orderId]) void hold.claim(orderId);
+    if (!hold.mine[orderId] && !hold.holders[orderId] && !hold.unheld[orderId]) void hold.claim(orderId);
   });
 
   return () => {
