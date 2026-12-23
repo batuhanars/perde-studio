@@ -6,7 +6,7 @@ import {
   emptyCustomersMessage,
   type CustomerFilter,
 } from '@shared/domain/customer'
-import type { CustomerStatusFilter } from '@shared/domain/customerStatus'
+import { isUnfilteredCustomerList, type CustomerStatusFilter } from '@shared/domain/customerStatus'
 import { activeOrders } from '@shared/domain/order'
 import CustomerFormSheet from './components/CustomerFormSheet.vue'
 import RecordsSearchBar from './components/RecordsSearchBar.vue'
@@ -43,6 +43,15 @@ const noFilters = computed(
 )
 const resultEmptyMessage = computed(() =>
   emptyMessage.value !== null && noFilters.value ? emptyMessage.value : t('records.noMatch'),
+)
+
+const grouped = computed(() =>
+  isUnfilteredCustomerList({
+    query: query.value,
+    range: range.value,
+    filter: filter.value,
+    status: status.value,
+  }),
 )
 
 function openCustomer(id: string): void {
@@ -86,6 +95,7 @@ function openCustomer(id: string): void {
           :stats-orders="statsOrders"
           :empty-message="resultEmptyMessage"
           :customer-actionable="canWrite"
+          :grouped="grouped"
           @archive-customer="actions.archiveCustomer"
           @remove-customer="actions.deleteCustomer"
         />
