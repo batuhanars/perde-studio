@@ -22,7 +22,7 @@ export function CustomerGroupHeader({ text, open, onPress }: CustomerGroupHeader
       className="flex-row items-center justify-between border-b border-line"
       style={{ minHeight: TOUCH.rowMin }}
     >
-      <AppText variant="label" className="font-sans-bold">
+      <AppText variant="body" className="font-sans-bold">
         {text}
       </AppText>
       <MaterialIcons name={open ? 'expand-less' : 'expand-more'} size={22} className="text-text-secondary" />
