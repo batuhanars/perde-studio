@@ -48,6 +48,7 @@ import { CLOUD_SCHEMA_VERSION } from '@shared/sync/schemaVersion'
 import {
   parseAdminCompany,
   pushRejectionError,
+  pushRejections,
   parseAdminDeletion,
   parseDeletedCompany,
   parseDeletion,
@@ -60,6 +61,7 @@ import {
   parseState,
   type NoticeRow,
   type PlanRow,
+  type PushRejection,
 } from '@/lib/api-parsers'
 import { getRecoveryClient, getSupabase } from '@/lib/supabase'
 
@@ -439,20 +441,32 @@ const realCompanyData = {
    * kabul edilen kısmî satır yoktur (panel her seferinde tek bir değişiklik gönderir).
    */
   async push(payload: PushPayload): Promise<void> {
-    try {
-      const { data, error } = await getSupabase().rpc('sync_push', {
-        p_payload: withPushEnvelope(payload, {
-          clientSchema: CLOUD_SCHEMA_VERSION,
-          clientId: getPanelClientId(),
-        }),
-      })
-      if (error) throw error
-      const rejection = pushRejectionError(data)
-      if (rejection) throw rejection
-    } catch (error) {
-      throw toApiError(error)
-    }
+    throwIfRejected(await pushRaw(payload))
   },
+  /** Çok satırlı yazım (Ürün Takibi): reddedilen satırlar döner, hata yalnız istek bütün olarak düşerse. */
+  async pushPartial(payload: PushPayload): Promise<PushRejection[]> {
+    return pushRejections(await pushRaw(payload))
+  },
+}
+
+async function pushRaw(payload: PushPayload): Promise<unknown> {
+  try {
+    const { data, error } = await getSupabase().rpc('sync_push', {
+      p_payload: withPushEnvelope(payload, {
+        clientSchema: CLOUD_SCHEMA_VERSION,
+        clientId: getPanelClientId(),
+      }),
+    })
+    if (error) throw error
+    return data
+  } catch (error) {
+    throw toApiError(error)
+  }
+}
+
+function throwIfRejected(data: unknown): void {
+  const rejection = pushRejectionError(data)
+  if (rejection) throw toApiError(rejection)
 }
 
 const realOrders = {
@@ -724,19 +738,24 @@ const realAdmin = {
 // ── Public API: mock ya da gerçek imzaya transparan ─────────────────────────
 
 /** Mock push: gerçek yolla aynı zarf ve ret → hata dönüşümü. */
-async function mockPush(payload: PushPayload): Promise<void> {
+async function mockPushRaw(payload: PushPayload): Promise<unknown> {
   try {
-    const response = await mockCompanyDataPush(
+    return await mockCompanyDataPush(
       withPushEnvelope(payload, {
         clientSchema: CLOUD_SCHEMA_VERSION,
         clientId: getPanelClientId(),
       }),
     )
-    const rejection = pushRejectionError(response)
-    if (rejection) throw rejection
   } catch (error) {
     throw toApiError(error)
   }
+}
+
+const mockCompanyData = {
+  pull: mockCompanyDataPull,
+  push: async (payload: PushPayload): Promise<void> => throwIfRejected(await mockPushRaw(payload)),
+  pushPartial: async (payload: PushPayload): Promise<PushRejection[]> =>
+    pushRejections(await mockPushRaw(payload)),
 }
 
 export const api = {
@@ -775,7 +794,7 @@ export const api = {
         cancelPayment: mockBilling.mockCancelPayment,
       }
     : realBilling,
-  companyData: USE_MOCKS ? { pull: mockCompanyDataPull, push: mockPush } : realCompanyData,
+  companyData: USE_MOCKS ? mockCompanyData : realCompanyData,
 
   orders: USE_MOCKS ? { reserveNumber: mockReserveOrderNumber } : realOrders,
 

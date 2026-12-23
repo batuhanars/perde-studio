@@ -84,7 +84,7 @@ describe('işaretleme ve Geri Al', () => {
   it('Geri Al: arada başkasının değiştirdiği katmana ve kalemine dokunmaz', () => {
     const marks = planSupplyMarks(orders, [onLayer('a', 'l1'), onLayer('b', 'l2')], 'in_shop');
     const written = apply(orders, marks);
-    const meanwhile = [written[0], applySupplyMarks(written[1], [{ ...onLayer('b', 'l2'), from: 'in_shop', to: 'ordered' }])];
+    const meanwhile = [written[0], applySupplyMarks(written[1], [{ ...onLayer('b', 'l2'), row: 'l2', from: 'in_shop', to: 'ordered' }])];
     const undo = planSupplyUndo(meanwhile, marks);
     expect(undo.every((mark) => mark.orderId === 'a')).toBe(true);
     expect(statuses(apply(meanwhile, undo)[1])).toEqual([['l2', 'ordered'], ['v2', 'in_shop']]);

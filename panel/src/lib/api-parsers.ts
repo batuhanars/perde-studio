@@ -221,8 +221,10 @@ export function parseDeletedCompany(r: Row): AdminDeletedCompany {
   }
 }
 
-interface PushRejection {
-  reason?: unknown
+export interface PushRejection {
+  table: string
+  id: string
+  reason: string
   detail?: unknown
 }
 
@@ -230,6 +232,12 @@ interface PushRejection {
  * `sync_push` yanıtındaki ilk ret → panelin hata türü (yoksa `null`). `edit_held` iletisi sunucunun
  * "Ad düzenliyor" metnidir; görünen metni `useWriteError` kurar.
  */
+/** `sync_push` yanıtının reddedilen satırları (Ürün Takibi: kalanı yazılmış sayılır). */
+export function pushRejections(data: unknown): PushRejection[] {
+  const rejected = (data as { rejected?: unknown } | null)?.rejected
+  return Array.isArray(rejected) ? (rejected as PushRejection[]) : []
+}
+
 export function pushRejectionError(data: unknown): ApiError | null {
   const rejected = (data as { rejected?: unknown } | null)?.rejected
   if (!Array.isArray(rejected) || rejected.length === 0) return null

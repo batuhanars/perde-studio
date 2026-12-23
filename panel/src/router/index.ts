@@ -79,6 +79,23 @@ const router = createRouter({
           },
         },
         {
+          path: 'supply',
+          name: 'supply',
+          component: () => import('@/views/supply/SupplyView.vue'),
+          meta: { requiresAuth: true, companyOnly: true, titleKey: 'nav.supply' },
+        },
+        {
+          path: 'supply/document',
+          name: 'supply-document',
+          component: () => import('@/views/supply/SupplyDocumentView.vue'),
+          meta: {
+            requiresAuth: true,
+            companyOnly: true,
+            titleKey: 'nav.supply',
+            navName: 'supply',
+          },
+        },
+        {
           path: 'accounting',
           name: 'accounting',
           component: () => import('@/views/accounting/AccountingView.vue'),

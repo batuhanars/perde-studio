@@ -841,8 +841,29 @@ let cloud: PulledPayload | null = null
 /** Sunucudaki `order_number_counters` karşılığı: bir sonraki numara (tohumdaki en büyük + 1'den başlar). */
 let nextNumber: number | null = null
 
+/** Ürün durumu taşıyan tablolar: `supply_ordered_at` yalnız sunucuda üretilir (`app.stamp_supply_date`). */
+const SUPPLY_TABLES: readonly CloudTable[] = ['product_layers', 'layer_addons', 'order_items']
+
+/** Sunucu tetiğinin karşılığı: istemcinin değeri yok sayılır. */
+function supplyDate(previous: CloudRow | undefined, next: CloudRow): unknown {
+  if (next.supply_status === 'not_ordered') return null
+  const was = previous?.supply_status ?? 'not_ordered'
+  return was === 'not_ordered' ? new Date().toISOString() : (previous?.supply_ordered_at ?? null)
+}
+
+/** Örnek veride siparişi verilmiş satırlar birkaç gün önce işaretlenmiş görünsün ("3 gündür"). */
+function withSupplyDates(payload: PulledPayload): PulledPayload {
+  for (const table of SUPPLY_TABLES) {
+    payload.tables[table]?.forEach((row, index) => {
+      row.supply_ordered_at =
+        (row.supply_status ?? 'not_ordered') === 'not_ordered' ? null : isoDaysAgo(3 + index)
+    })
+  }
+  return payload
+}
+
 function currentCloud(): PulledPayload {
-  cloud ??= toPayload(withSignedContract(withReportSeed(buildSeed())))
+  cloud ??= withSupplyDates(toPayload(withSignedContract(withReportSeed(buildSeed()))))
   return cloud
 }
 
@@ -909,6 +930,7 @@ export async function mockCompanyDataPush(payload: PushEnvelope): Promise<PushRe
       }
       const list = (current.tables[table] ??= [])
       const index = list.findIndex((existing) => existing.id === row.id)
+      const previous = index === -1 ? undefined : { ...list[index] }
       if (index === -1) list.push(structuredClone(row))
       else
         // Var olan satır: yalnız gelen sütunlar yazılır (sunucunun D2e davranışı).
@@ -917,6 +939,10 @@ export async function mockCompanyDataPush(payload: PushEnvelope): Promise<PushRe
           ...structuredClone(row),
           ...(table === 'orders' ? { number: list[index].number } : {}),
         }
+      if (SUPPLY_TABLES.includes(table)) {
+        const stored = list[index === -1 ? list.length - 1 : index]
+        stored.supply_ordered_at = supplyDate(previous, stored)
+      }
       accepted.push({ table, id: String(row.id) })
     }
   }

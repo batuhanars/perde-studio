@@ -10,6 +10,7 @@ import {
   MessagesSquare,
   Megaphone,
   Package,
+  PackageSearch,
   Receipt,
   Settings,
   SlidersHorizontal,
@@ -63,6 +64,13 @@ export const navGroups: NavGroup[] = [
         icon: Users,
         path: '/customers',
         quickLink: true,
+        companyOnly: true,
+      },
+      {
+        name: 'supply',
+        labelKey: 'nav.supply',
+        icon: PackageSearch,
+        path: '/supply',
         companyOnly: true,
       },
       {

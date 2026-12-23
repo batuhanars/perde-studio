@@ -14,6 +14,8 @@ export interface SupplyMarkTarget {
 }
 
 export interface SupplyMark extends SupplyMarkTarget {
+  /** Değişikliği doğuran seçili satırın kimliği (`SupplyTrackingRow.key`): tür farkı kalemi ana katmanınkini taşır. */
+  row: string;
   from: SupplyStatus;
   to: SupplyStatus;
 }
@@ -66,7 +68,7 @@ export function planSupplyMarks(orders: readonly Order[], selection: readonly Su
     const targets = target.kind === 'layer' ? [target, ...variantTargets(order, target.layerId)] : [target];
     for (const next of targets) {
       const from = statusOf(order, next) as SupplyStatus;
-      if (from !== status) marks.set(supplyMarkKey({ orderId, target: next }), { orderId, target: next, from, to: status });
+      if (from !== status) marks.set(supplyMarkKey({ orderId, target: next }), { orderId, row: targetId(target), target: next, from, to: status });
     }
   }
   return [...marks.values()];
@@ -93,16 +95,16 @@ export function planSupplyUndo(orders: readonly Order[], written: readonly Suppl
     const variants = variantTargets(order, mark.target.layerId);
     for (const target of variants) tied.add(supplyMarkKey({ orderId: mark.orderId, target }));
     if (untouched(mark, mark.to) === undefined) continue;
-    marks.set(supplyMarkKey(mark), { orderId: mark.orderId, target: mark.target, from: mark.to, to: mark.from });
+    marks.set(supplyMarkKey(mark), { orderId: mark.orderId, row: mark.row, target: mark.target, from: mark.to, to: mark.from });
     for (const target of variants) {
       const next = { orderId: mark.orderId, target };
-      if (untouched(next, mark.to) !== undefined) marks.set(supplyMarkKey(next), { ...next, from: mark.to, to: mark.from });
+      if (untouched(next, mark.to) !== undefined) marks.set(supplyMarkKey(next), { ...next, row: mark.row, from: mark.to, to: mark.from });
     }
   }
   for (const mark of written) {
     const key = supplyMarkKey(mark);
     if (mark.target.kind === 'layer' || tied.has(key) || untouched(mark, mark.to) === undefined) continue;
-    marks.set(key, { orderId: mark.orderId, target: mark.target, from: mark.to, to: mark.from });
+    marks.set(key, { orderId: mark.orderId, row: mark.row, target: mark.target, from: mark.to, to: mark.from });
   }
   return [...marks.values()];
 }
