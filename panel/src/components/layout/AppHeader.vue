@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import { Menu, Sun, Moon } from 'lucide-vue-next'
+import { Menu, Sun, Moon, PanelLeftClose, PanelLeftOpen } from 'lucide-vue-next'
 import { quickLinks } from '@/lib/nav'
 import { useAuthStore } from '@/stores/auth'
 
@@ -9,6 +9,8 @@ const emit = defineEmits<{
 
 const route = useRoute()
 const auth = useAuthStore()
+const ui = useUiStore()
+const { sidebarCollapsed } = storeToRefs(ui)
 const visibleQuickLinks = computed(() =>
   quickLinks.filter((l) => !(l.companyOnly && auth.isCompanylessAdmin)),
 )
@@ -20,6 +22,17 @@ const { t } = useI18n()
   <header
     class="border-border bg-background/95 flex h-18 shrink-0 items-center gap-3 border-b px-4 backdrop-blur-sm"
   >
+    <button
+      class="text-muted-foreground hover:bg-accent hover:text-accent-foreground hidden size-9 items-center justify-center rounded-lg transition-colors lg:flex"
+      :title="t(sidebarCollapsed ? 'layout.expandSidebar' : 'layout.collapseSidebar')"
+      :aria-label="t(sidebarCollapsed ? 'layout.expandSidebar' : 'layout.collapseSidebar')"
+      :aria-expanded="!sidebarCollapsed"
+      @click="ui.toggleSidebar()"
+    >
+      <PanelLeftOpen v-if="sidebarCollapsed" class="size-5" />
+      <PanelLeftClose v-else class="size-5" />
+    </button>
+
     <button
       class="text-muted-foreground hover:bg-accent hover:text-accent-foreground flex size-9 items-center justify-center rounded-lg transition-colors lg:hidden"
       :title="t('layout.openMenu')"

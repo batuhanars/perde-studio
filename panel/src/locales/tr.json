@@ -95,7 +95,8 @@
   },
   "layout": {
     "sidebar": "Kenar Çubuğu",
-    "toggleSidebar": "Kenar çubuğunu aç/kapat",
+    "collapseSidebar": "Kenar çubuğunu kapat",
+    "expandSidebar": "Kenar çubuğunu aç",
     "openMenu": "Menüyü aç",
     "quickLinks": "Hızlı bağlantılar",
     "profileMenu": "Profil menüsü",

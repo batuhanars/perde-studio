@@ -1,5 +1,4 @@
 <script setup lang="ts">
-import { PanelLeftClose } from 'lucide-vue-next'
 import { navGroups, type NavItem } from '@/lib/nav'
 
 const route = useRoute()
@@ -54,7 +53,7 @@ function isActive(name: string): boolean {
   >
     <div
       class="border-sidebar-border flex h-18 shrink-0 items-center border-b px-3"
-      :class="[sidebarCollapsed ? 'justify-center px-2' : 'gap-2.5', isDrawer && 'pr-12']"
+      :class="[sidebarCollapsed && 'justify-center px-2', isDrawer && 'pr-12']"
     >
       <img
         v-if="!sidebarCollapsed"
@@ -64,28 +63,14 @@ function isActive(name: string): boolean {
         height="40"
         class="h-10 w-auto max-w-full min-w-0 flex-1 object-contain object-center brightness-0 invert"
       />
-      <button
-        v-if="sidebarCollapsed"
-        :title="t('layout.toggleSidebar')"
-        class="flex shrink-0 items-center justify-center rounded-lg"
-        @click="ui.toggleSidebar()"
-      >
-        <img
-          src="/logo-badge.png"
-          alt="Perde Studio"
-          width="44"
-          height="44"
-          class="size-11 rounded-lg"
-        />
-      </button>
-      <button
-        v-else-if="!isDrawer"
-        :title="t('layout.toggleSidebar')"
-        class="text-sidebar-muted hover:text-sidebar-foreground hover:bg-sidebar-accent flex size-7 shrink-0 items-center justify-center rounded-md transition-colors"
-        @click="ui.toggleSidebar()"
-      >
-        <PanelLeftClose class="size-4" />
-      </button>
+      <img
+        v-else
+        src="/logo-badge.png"
+        alt="Perde Studio"
+        width="44"
+        height="44"
+        class="size-11 shrink-0 rounded-lg"
+      />
     </div>
 
     <nav :aria-label="t('layout.mainNav')" class="flex-1 overflow-y-auto p-2">
