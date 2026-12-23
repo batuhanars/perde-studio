@@ -14,7 +14,7 @@
 
 ### 1.2 Firma RPC'leri (aktif üye; abonelik durumu önemsiz, süresi dolan da açar)
 - `support_create(p_category, p_subject, p_body)`, `support_reply(p_request, p_body)`, `support_close(p_request)`, `support_list()`, `support_get(p_request)`. Yalnız kendi firması; başkasınınki `PY404`.
-- Metinler kırpılır; konu 3–120, içerik 5–5000 karakter; değilse `PY422`.
+- Metinler kırpılır; konu 3–120, yeni talebin içeriği 5–5000, **cevaplar (iki taraf) 1–5000** karakter; değilse `PY422`.
 - Sınır: firma başına 24 saatte 10 yeni talep, saatte 30 mesaj; aşınca `PY429 too_many`.
 - Firma yazınca durum `waiting` (kapalı talep yeniden açılır). Firma çözüldüyse kapatabilir.
 - `support_get` çağıran üyenin o talebe ait bildirimlerini okundu yapmaz; bunu ayrı `support_mark_seen(p_request)` yapar.
@@ -32,7 +32,7 @@
 - `notifications_list` öğelere `ref_id` ekler (eski istemci yok sayar). 30 gün temizliği aynen.
 
 ### 1.5 E-posta (anında)
-- `pg_net` + Vault. Vault adları: `resend_api_key`, `admin_notify_email`; isteğe bağlı `resend_api_url` (yalnız yerel deneme). Değerleri sahibi panelden girer; **repoya, log'a, hata metnine hiçbir sır ve adres yazılmaz.**
+- `pg_net` + Vault. Vault adları: `resend_api_key`, `admin_notify_email`; isteğe bağlı `resend_api_url` (yalnız yerel deneme). Anahtar **yalnız gönderim yetkili ayrı bir Resend anahtarıdır** (Supabase `net` kuyruğunu veritabanı rollerine açık tutar; API'den ulaşılmaz, yine de zararı sınırlansın). Değerleri sahibi panelden girer; **repoya, log'a, hata metnine hiçbir sır ve adres yazılmaz.**
 - Mesaj yazılınca kuyruğa satır + aynı işlemde `net.http_post` (commit'ten sonra gider). `Idempotency-Key` = outbox kimliği: yeniden deneme çift posta üretmez. Gönderim hatası mesaj yazımını **asla** geri almaz.
 - `pg_cron` 2 dakikada bir: `net._http_response`a bakar; 2xx → `sent_at`; hata ya da 5 dakikada yanıt yok → artan aralıkla yeniden; 23 saatte gitmediyse `failed_at`. Bekleyen yoksa hemen çıkar. Vault'ta anahtar yoksa deneme sayılmaz, satır bekler.
 - `support_admin` (yöneticiye, her yeni talep ve her firma mesajı): konu "Destek talebi #12: <konu>"; firma, kategori, metin; düğme "Talebi Aç" → `/admin/support/<id>`.
