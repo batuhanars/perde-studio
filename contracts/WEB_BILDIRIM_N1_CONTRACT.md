@@ -1,6 +1,8 @@
 # Web Bildirim Merkezi N1: sunucu üretir, panelde zil
 
-**Durum:** DEVREDİLDİ 2026-12-23 (sahibi onayı).
+**Durum:** BİTTİ 2026-12-23. N1-1 `023825d`, N1-2 `d40ac6f`; migration canlıda (sahibi onayı). pgTAP canlıda geri alınan provada ve kurulu hâlde 39/39. Zamanlayıcı 16:30 turunda gerçek bildirim üretti (30 ms), zil yenilemesiz güncellendi, okundu kalıcı. Firmasız yönetici görünümü yalnız koddan doğrulandı.
+
+**Bayat testler (bu turdan değil, migration'sız da aynı):** `sync` 37 ve 84, `brands` 28 ve 30, `order_cancel` 7, `auto_deletion` 7 ve 11, `cloud_rls` 208 (Supabase'in `rls_auto_enable` fonksiyonu), `trial` (birden çok satır hatası). Ayrı bir küçük turda güncellenmeli.
 **Karar kaynağı:** vault `perde-app-faz2-tasarim.md` §9.10 "Bildirim merkezi + telefon" ve "N1 kuralları" (2026-12-23).
 **Sonraki turlar (bu turda YAZILMAZ):** N2 telefon (PWA + web push), N3 tablette zil. E-posta işi (`supabase/notify`) ve tabletin yerel hatırlatması DEĞİŞMEZ. `mobile/` altında değişiklik yok.
 
