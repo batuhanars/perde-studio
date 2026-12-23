@@ -18,8 +18,9 @@
   - **Giren satırlar:** dahil katmanlar, onların ek kalemleri, aksesuarlar; durumu `in_shop` olmayan. Tamamlanan işte hepsi. Açık işte yalnız siparişi verilmiş olanlar (`ordered`, `in_production`); açık işlerdeki `not_ordered` satırlar ayrıca sayılır ve "Açık işleri de göster" ile listeye girer.
   - **Gruplar:** marka (kural `supplierSheet` ile aynı, kod paylaşılır), ada göre Türkçe sıralı; sonda "Ürünü seçilmemiş", en sonda "Ek parça ve aksesuar".
   - **Satır:** müşteri, iş numarası, yer, ürün tipi, model, renk, ölçü, miktar, durum, teslim tarihi, kaç gündür bekliyor. Fiyat yok.
+  - **Tür farkı kalemi** (`source: 'variant'`) ayrı bir ürün değil fiyat farkıdır: ana katmanı listedeyken satır olmaz, sayılmaz ve takipten yapılan işaretlemede (tekli, toplu, Geri Al) ana katmanla birlikte aynı duruma geçer. Ana katman mağazadayken kendisi değilse satır olarak görünür (Özet ve bildirim onu saydığı için gizli kalmasın). Açık işte ana katman gizliyse o da gizlidir ve ayrıca sayılmaz. Özet'teki sayım değişmez.
   - **Gün:** İstanbul takvim günü farkı; "bugün", "3 gündür". `not_ordered`da ya da tarih yoksa boş.
-  - **Teslim uyarısı:** teslim tarihi geçmiş → "Teslim günü geçti"; bugünden itibaren firmanın hatırlatma günü içinde → "Teslime N gün" / "Teslim yarın" / "Teslim bugün". Başka gecikme kuralı YOK (gün eşiği uydurma).
+  - **Teslim uyarısı:** teslim tarihi geçmiş → "Teslim günü geçti"; bugünden itibaren firmanın hatırlatma günü içinde → "Teslime N gün" / "Teslim yarın" / "Teslim bugün". Başka gecikme kuralı YOK (gün eşiği uydurma). Hatırlatma günü ayarı boşsa yalnız "Teslim günü geçti" çıkar.
   - **Sıra (grup içi):** teslim tarihi yakından uzağa (boşlar sonda), sonra iş numarası, sonra işteki sıra.
 
 ## 3. Panel `/supply`, "Ürün Takibi"
