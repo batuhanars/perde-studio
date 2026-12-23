@@ -1,6 +1,6 @@
 # Web Rapor + Muhasebe (panel ana sayfası, Muhasebe sayfası, Excel/PDF)
 
-**Durum:** DEVREDİLDİ 2026-12-23 (sahibi onayı).
+**Durum:** BİTTİ 2026-12-23, canlıda doğrulandı (rakamlar SQL ile karşılaştırıldı). Ek: `orderMoney` Genel Toplam ve Kalan kuruşa yuvarlanır (tablete sonraki AAB ile).
 **Amaç:** ana sayfa bugün yalnız aboneliği gösteriyor; dükkânın durumunu göstersin. Muhasebeciye verilebilir çıktı olsun.
 **Sınır:** yalnız panel + `shared/`. Sunucu, migration, senkron, tablet ekranı değişmez (tablet rapor ekranı sade kalır, sahibi kararı).
 

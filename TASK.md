@@ -2894,4 +2894,4 @@ Contract: `contracts/archive/TESLIM_REVIZE_BM_CONTRACT.md`
 - [x] RM1 dev: ortak hesap + testler, commit
 - [x] RM2 dev: Muhasebe sayfası + Excel/PDF, commit
 - [x] RM3 dev: ana sayfa raporu + grafikler, commit
-- [ ] PM: §8 kabul, push
+- [x] PM: §8 kabul, push (12-23; canlı rakamlar SQL ile aynı, Excel hücreleri ve PDF denetlendi)
