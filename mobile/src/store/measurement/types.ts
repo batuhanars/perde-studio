@@ -1,5 +1,7 @@
 import type { StoreApi } from 'zustand';
 
+import type { SupplyMark } from '@shared/domain/supplyMarking';
+import type { SupplySkip } from '@shared/sync/supplyWrite';
 import type { ContractRole, ContractSnapshot } from '@shared/domain/contract';
 import type { Order, OrderItem, PaymentMethod } from '@shared/domain/order';
 import type { OrderItemInput, SupplyTarget } from '@shared/domain/orderMoney';
@@ -495,6 +497,11 @@ export interface MeasurementStore {
    * ileri durumları geri almaz, dahil olmayana dokunmaz. Kilitli siparişte de çalışır.
    */
   markAllOrdered: (orderId: string) => void;
+  /**
+   * Ürün Takibi işaretlemesi (UT3): birden çok işin değişikliği TEK yazımda. Tutuşu başkasında olan iş atlanır
+   * (`skipped`); kilitli işte de çalışır.
+   */
+  markSupply: (marks: readonly SupplyMark[]) => { written: SupplyMark[]; skipped: SupplySkip[] };
   /**
    * Sipariş föyü gönderildi (Teslim Revize BH): verilen katmanlardan yalnız `not_ordered` olanları `ordered` yapar, TEK yazımla.
    * İleri durumlara, ek kalemlere ve aksesuarlara dokunmaz. Kilitli siparişte çalışır, iptal siparişte no-op.

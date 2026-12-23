@@ -2908,5 +2908,5 @@ Contract: `contracts/archive/TESLIM_REVIZE_BM_CONTRACT.md`
 
 - [x] UT1 dev: sunucu tarihi + ortak hesap, commit
 - [x] UT2 dev: panel, commit
-- [ ] UT3 dev: tablet, commit
+- [x] UT3 dev: tablet, commit
 - [ ] PM: §7 kabul, canlı kurulum (sahibi onayı), AAB 1.0.23

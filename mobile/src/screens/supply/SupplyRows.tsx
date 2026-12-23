@@ -1,0 +1,113 @@
+import { memo } from 'react';
+import { Pressable, View } from 'react-native';
+
+import { formatOrderNumber } from '@shared/domain/order';
+import { formatDeliveryDate } from '@shared/domain/orderSummary';
+import { supplyStatusLabel } from '@shared/domain/supplyStatus';
+import { supplyDetailText, type SupplyTrackingRow } from '@shared/domain/supplyTracking';
+import { AppText } from '../../components/ui/AppText';
+import { MaterialIcons } from '../../components/ui/Icon';
+import { TOUCH } from '../../theme/layout';
+
+export type CheckState = 'checked' | 'unchecked' | 'partial';
+
+const CHECK_ICON = { checked: 'check-box', unchecked: 'check-box-outline-blank', partial: 'indeterminate-check-box' } as const;
+
+function CheckIcon({ state }: { state: CheckState }) {
+  return <MaterialIcons name={CHECK_ICON[state]} size={26} className={state === 'unchecked' ? 'text-text-label' : 'text-primary'} />;
+}
+
+/** Marka (ya da sabit grup) başlığı: ad, bekleyen sayısı, "Tümünü seç". */
+export function SupplyGroupRow({ name, count, state, onToggle }: { name: string; count: number; state: CheckState | null; onToggle: () => void }) {
+  return (
+    <View className="flex-row flex-wrap items-center justify-between gap-3 px-6 pt-5">
+      <View className="shrink">
+        <AppText variant="body" className="font-sans-bold text-[17px] text-text">
+          {name}
+        </AppText>
+        <AppText variant="body" className="text-[13px] text-text-label">
+          {`${count} ürün`}
+        </AppText>
+      </View>
+      {state !== null && (
+        <Pressable
+          onPress={onToggle}
+          accessibilityRole="checkbox"
+          accessibilityState={{ checked: state === 'partial' ? 'mixed' : state === 'checked' }}
+          accessibilityLabel={`${name}: tümünü seç`}
+          className="flex-row items-center gap-2 px-2"
+          style={{ minHeight: TOUCH.buttonMin }}
+        >
+          <CheckIcon state={state} />
+          <AppText variant="body" className="font-sans-semibold text-[15px] text-text">
+            Tümünü seç
+          </AppText>
+        </Pressable>
+      )}
+    </View>
+  );
+}
+
+interface SupplyItemRowProps {
+  row: SupplyTrackingRow;
+  /** `null`: salt okunur hesap, kutu yok. */
+  selected: boolean | null;
+  onToggle: (key: string) => void;
+  onOpen: (orderId: string) => void;
+}
+
+/** Ürün satırı: satıra dokunmak seçer, müşteri adı işin Özet'ini açar. Sütunlar dar ekranda alta sarar. Fiyat yok. */
+export const SupplyItemRow = memo(function SupplyItemRow({ row, selected, onToggle, onOpen }: SupplyItemRowProps) {
+  const title = `${formatOrderNumber(row.orderNumber)} ${row.customerName}`;
+  const product = [row.type, row.model, row.color].filter((part) => part !== null).join(' · ');
+  const detail = supplyDetailText(row.size, row.quantity);
+  return (
+    <Pressable
+      onPress={() => onToggle(row.key)}
+      disabled={selected === null}
+      accessibilityRole="checkbox"
+      accessibilityState={{ checked: selected === true }}
+      accessibilityLabel={`Seç: ${title} ${product}`}
+      className={`mx-6 mt-2 flex-row items-start gap-3 rounded-[14px] border p-3 ${selected ? 'border-primary bg-primary-light' : 'border-line bg-white'}`}
+    >
+      {selected !== null && <CheckIcon state={selected ? 'checked' : 'unchecked'} />}
+      <View className="flex-1 flex-row flex-wrap gap-x-4 gap-y-1">
+        <View className="grow basis-[180px]">
+          <Pressable onPress={() => onOpen(row.orderId)} accessibilityRole="link" accessibilityLabel={`Özeti aç: ${title}`} className="justify-center self-start" style={{ minHeight: TOUCH.rowMin }}>
+            <AppText variant="body" className="font-sans-bold text-[16px] text-primary underline">
+              {title}
+            </AppText>
+          </Pressable>
+          {row.place !== null && (
+            <AppText variant="body" className="text-[14px] text-text-secondary">
+              {row.place}
+            </AppText>
+          )}
+        </View>
+        <View className="grow basis-[220px]">
+          <AppText variant="body" className="font-sans-semibold text-[15px] text-text">
+            {product}
+          </AppText>
+          {detail !== null && (
+            <AppText variant="body" className="text-[14px] text-text-secondary">
+              {detail}
+            </AppText>
+          )}
+        </View>
+        <View className="grow basis-[150px]">
+          <AppText variant="body" className="text-[14px] text-text-secondary">
+            {row.deliveryDate === null ? 'Teslim tarihi yok' : `Teslim ${formatDeliveryDate(row.deliveryDate)}`}
+          </AppText>
+          {row.delivery !== null && (
+            <AppText variant="body" className="font-sans-bold text-[14px] text-eksik-dark">
+              {row.delivery.label}
+            </AppText>
+          )}
+          <AppText variant="body" className="font-sans-semibold text-[14px] text-text">
+            {[supplyStatusLabel(row.status), row.waitingLabel].filter((part) => part !== null).join(' · ')}
+          </AppText>
+        </View>
+      </View>
+    </Pressable>
+  );
+});

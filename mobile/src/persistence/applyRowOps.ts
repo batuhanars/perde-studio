@@ -12,6 +12,10 @@ function upsertSql(table: TableName): string {
   // Sunucu sütunları yalnız çekmeyle güncellenir: yerel yazım (bayat store değeri dahil) üzerine yazmaz.
   const updates = [
     ...[...columns.filter((column) => column !== 'id' && !SERVER_ONLY_COLUMNS.has(column)), 'updated_at', 'deleted'].map((column) => `${column} = excluded.${column}`),
+    // Sunucu tetiğiyle aynı: "sipariş edilmedi"ye dönen satırın tarihi silinir (bayat gün sayısı açılışta geri gelmesin).
+    ...(columns.includes('supply_ordered_at')
+      ? [`supply_ordered_at = CASE WHEN excluded.supply_status = 'not_ordered' THEN NULL ELSE ${table}.supply_ordered_at END`]
+      : []),
     'sync_pending = 1',
     `sync_rev = ${table}.sync_rev + 1`,
     `sync_changed_at = COALESCE(${table}.sync_changed_at, excluded.sync_changed_at)`,

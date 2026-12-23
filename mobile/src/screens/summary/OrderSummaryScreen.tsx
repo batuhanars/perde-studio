@@ -49,7 +49,7 @@ type FormState = { kind: 'closed' } | { kind: 'new' } | { kind: 'edit'; item: Or
  * `LockedStrip`, iskonto ve aksesuar düzenleme kapalı. Belge düğmeleri (Teklif, Föy,
  * Sözleşme) kilitliyken kartta (`DocumentButtons`).
  */
-export function OrderSummaryScreen({ order }: { order: Order }) {
+export function OrderSummaryScreen({ order, openedFromList = false }: { order: Order; openedFromList?: boolean }) {
   const router = useRouter();
   const { width: screenWidth } = useWindowDimensions();
   const insets = useSafeAreaInsets();
@@ -92,6 +92,12 @@ export function OrderSummaryScreen({ order }: { order: Order }) {
     // Özet her zaman ölçü ekranından açılır; derin bağlantıyla doğrudan açıldıysa geri yığını boştur.
     if (router.canGoBack()) router.back();
     else router.replace(`/orders/${order.id}/measurement`);
+  }
+
+  /** "Eksikleri gör": Özet Ürün Takibi'nden açıldıysa geri yığınında ölçü ekranı yok, oraya gidilir. */
+  function seeMissing() {
+    if (openedFromList) router.replace(`/orders/${order.id}/measurement`);
+    else goBack();
   }
 
   function confirmRemove(item: OrderItem) {
@@ -158,7 +164,7 @@ export function OrderSummaryScreen({ order }: { order: Order }) {
       ) : lockedText !== null ? (
         <LockedStrip label={lockedText} onUnlock={accountReadOnly ? undefined : () => confirmUnlockOrder(order.id)} />
       ) : (
-        warning !== null && <WarningStrip text={warning} onSeeMissing={goBack} />
+        warning !== null && <WarningStrip text={warning} onSeeMissing={seeMissing} />
       )}
 
       {reopenNotice !== null && <ReopenedNotice text={reopenNotice} strip />}

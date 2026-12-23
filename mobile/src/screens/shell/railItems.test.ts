@@ -24,14 +24,14 @@ describe('activeRailItem', () => {
     expect(activeRailItem('/customersX')).toBeNull();
   });
 
-  it('sıra: Müşteriler · Katalog · Arşiv · Rapor · Ayarlar', () => {
-    expect(RAIL_ITEMS.map((item) => item.label)).toEqual(['Müşteriler', 'Katalog', 'Arşiv', 'Rapor', 'Ayarlar']);
-    expect(RAIL_ITEMS.map((item) => item.href)).toEqual(['/customers', '/catalog', '/archive', '/report', '/settings']);
+  it('sıra: Müşteriler · Ürün Takibi · Katalog · Arşiv · Rapor · Ayarlar', () => {
+    expect(RAIL_ITEMS.map((item) => item.label)).toEqual(['Müşteriler', 'Ürün Takibi', 'Katalog', 'Arşiv', 'Rapor', 'Ayarlar']);
+    expect(RAIL_ITEMS.map((item) => item.href)).toEqual(['/customers', '/supply', '/catalog', '/archive', '/report', '/settings']);
   });
 });
 
 describe('railNavigationTarget', () => {
-  const catalog = RAIL_ITEMS[1];
+  const catalog = RAIL_ITEMS[2];
   const customers = RAIL_ITEMS[0];
 
   it('zaten o adresteyse no-op', () => {

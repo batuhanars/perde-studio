@@ -24,6 +24,7 @@ const WRITE_GATE = {
     addOrderPayment: null,
     addOrderItem: null,
     signContract: false,
+    markSupply: { written: [], skipped: [] },
   },
 } as const;
 

@@ -178,19 +178,26 @@ function mapLayers(order: Order, change: (layer: ProductLayer) => ProductLayer):
   return changed ? { ...order, rooms: rooms as Room[] } : order;
 }
 
+/**
+ * Satırın durum alanları. `not_ordered`a dönen satırın sipariş tarihi sunucu gibi silinir: yeniden sipariş verilince
+ * (çevrimdışı) eski gün sayısı görünmez, yenisi eşitlemeyle gelir.
+ */
+const supplyFields = (status: SupplyStatus) =>
+  status === 'not_ordered' ? { supplyStatus: status, supplyOrderedAt: null } : { supplyStatus: status };
+
 /** Satırın ürün durumu (Teslim Revize AK). Kilit korumasının DIŞINDA; bulunamayan hedef ve aynı değer no-op. */
 export function withSupplyStatus(order: Order, target: SupplyTarget, status: SupplyStatus): Order {
   switch (target.kind) {
     case 'item': {
-      const items = mapOne(order.items, (item) => item.id === target.itemId, (item) => (item.supplyStatus === status ? item : { ...item, supplyStatus: status }));
+      const items = mapOne(order.items, (item) => item.id === target.itemId, (item) => (item.supplyStatus === status ? item : { ...item, ...supplyFields(status) }));
       return items === order.items ? order : { ...order, items: items as OrderItem[] };
     }
     case 'layer':
-      return mapLayers(order, (layer) => (layer.id !== target.layerId || layer.supplyStatus === status ? layer : ({ ...layer, supplyStatus: status } as ProductLayer)));
+      return mapLayers(order, (layer) => (layer.id !== target.layerId || layer.supplyStatus === status ? layer : ({ ...layer, ...supplyFields(status) } as ProductLayer)));
     case 'addon':
       return mapLayers(order, (layer) => {
         if (layer.id !== target.layerId) return layer;
-        const addons = mapOne(layer.addons, (addon) => addon.id === target.addonId, (addon) => (addon.supplyStatus === status ? addon : { ...addon, supplyStatus: status }));
+        const addons = mapOne(layer.addons, (addon) => addon.id === target.addonId, (addon) => (addon.supplyStatus === status ? addon : { ...addon, ...supplyFields(status) }));
         return addons === layer.addons ? layer : ({ ...layer, addons } as ProductLayer);
       });
   }

@@ -11,7 +11,7 @@ import { useMeasurementStore } from '../../../src/store/measurementStore';
  * (hiçbir şey seçili oda/pencere durumuna bağlı değil).
  */
 export default function Summary() {
-  const { id } = useLocalSearchParams<{ id: string }>();
+  const { id, from } = useLocalSearchParams<{ id: string; from?: string }>();
   const orders = useMeasurementStore((state) => state.orders);
 
   if (measurementRouteDecision(orders, id) !== 'open') {
@@ -20,5 +20,5 @@ export default function Summary() {
   const order = orders.find((candidate) => candidate.id === id);
   if (order === undefined) return <Redirect href="/customers" />;
 
-  return <OrderSummaryScreen order={order} />;
+  return <OrderSummaryScreen order={order} openedFromList={from === 'supply'} />;
 }

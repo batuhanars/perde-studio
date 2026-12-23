@@ -19,6 +19,8 @@ import {
 } from '@shared/domain/orderMoney';
 import { orderDay } from '@shared/domain/archiveSearch';
 import { orderDateFromDay } from '@shared/domain/orderSummary';
+import { applySupplyMarks, type SupplyMark } from '@shared/domain/supplyMarking';
+import { splitSupplyWrite } from '@shared/sync/supplyWrite';
 import { newId } from '@shared/lib/id';
 import { normalizeOptionalText } from '@shared/lib/text';
 import { deriveRooms, isOrderIdLocked } from './roomTree';
@@ -105,6 +107,7 @@ export function createOrderActions({ set, get }: StoreContext): Pick<
   | 'signContract'
   | 'setSupplyStatus'
   | 'markAllOrdered'
+  | 'markSupply'
   | 'markLayersOrdered'
 > {
   /**
@@ -320,6 +323,30 @@ export function createOrderActions({ set, get }: StoreContext): Pick<
     setSupplyStatus: (orderId, target, status) => patchSupply(orderId, (order) => withSupplyStatus(order, target, status)),
 
     markAllOrdered: (orderId) => patchSupply(orderId, (order) => withAllOrdered(order)),
+
+    // Ürün Takibi (UT3): çok işe tek `set` (tek diff, tek SQLite işlemi). Tutuşu başkasında olan iş atlanır; iptal
+    // işi `planSupplyMarks` zaten listeye koymaz. `patchSupply` gibi kilit korumasının dışında, tutuş almaz.
+    markSupply: (marks) => {
+      const byOrder = new Map<string, SupplyMark[]>();
+      for (const mark of marks) {
+        const own = byOrder.get(mark.orderId);
+        if (own === undefined) byOrder.set(mark.orderId, [mark]);
+        else own.push(mark);
+      }
+      const blocked = new Set([...byOrder.keys()].filter((orderId) => isEditBlocked(orderId)));
+      set((state) => {
+        let changed = false;
+        const orders = state.orders.map((order) => {
+          const own = byOrder.get(order.id);
+          if (own === undefined || blocked.has(order.id) || isOrderCancelled(order)) return order;
+          const next = applySupplyMarks(order, own);
+          if (next !== order) changed = true;
+          return next;
+        });
+        return changed ? { orders, rooms: deriveRooms(orders, state.selectedOrderId) } : {};
+      });
+      return splitSupplyWrite(marks, blocked, []);
+    },
 
     markLayersOrdered: (orderId, layerIds) => patchSupply(orderId, (order) => withLayersOrdered(order, layerIds)),
 
