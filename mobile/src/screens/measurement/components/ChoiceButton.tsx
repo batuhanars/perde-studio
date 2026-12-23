@@ -3,6 +3,9 @@ import { Pressable } from 'react-native';
 import { AppText } from '../../../components/ui/AppText';
 import { TOUCH } from '../../../theme/layout';
 
+/** Seçim hücresinin satırdaki esnek ölçüsü; satırdaki boş hücre de bunu kullanır (eşit genişlik). */
+export const CHOICE_CELL_STYLE = { minWidth: 120, flexGrow: 1, flexBasis: 0 } as const;
+
 /**
  * Ürün Ekle penceresinin büyük seçim düğmesi (ürün türleri, fon tarafı, bileşen adımları). `hint` yalnız pasifken
  * etiketin altında görünür: düğmenin neden kapalı olduğu.
@@ -23,7 +26,7 @@ export function ChoiceButton({
       onPress={onPress}
       disabled={disabled}
       accessibilityState={{ disabled }}
-      style={{ height: TOUCH.productType, minWidth: 120, flexGrow: 1, flexBasis: 0 }}
+      style={{ height: TOUCH.productType, ...CHOICE_CELL_STYLE }}
       className={
         disabled
           ? 'items-center justify-center rounded-xl bg-line'

@@ -16,7 +16,8 @@ import { PRODUCT_GROUPS, PRODUCT_TYPES } from '@shared/domain/productTypes';
 import type { CurtainSide, MechanicalProductType, ProductType, Window } from '@shared/domain/types';
 import { clampWidth, LAYOUT, TOUCH } from '../../../theme/layout';
 import { isMechanicalType } from '@shared/drawing/mechanicalRows';
-import { ChoiceButton } from './ChoiceButton';
+import { CHOICE_CELL_STYLE, ChoiceButton } from './ChoiceButton';
+import { choiceRows } from './choiceRows';
 import { COMPONENT_STEP_TITLES, ComponentAddFlow, type ComponentFlowStep } from './ComponentAddFlow';
 import { RustikAttachmentsContent } from './RustikAttachmentsContent';
 import { ToggleSwitch } from './ToggleSwitch';
@@ -43,7 +44,7 @@ interface ProductPickerProps {
 
 /**
  * "Ürün Ekle" penceresi (Ölçü Modeli v2 §3f, Teslim Revize L2). Üç grup başlıklı:
- * Kumaş (Tül, Fon, Güneşlik) · Mekanik (Stor, Dikey Stor, Zebra, Tül Stor, Jaluzi, Plise) ·
+ * Kumaş (Tül, Fon, Güneşlik) · Mekanik (Stor, Dikey Stor, Zebra, Tül Stor, Jaluzi, Plise, Katlama) ·
  * Diğer (Rustik, Duvar Kağıdı); gruplar `PRODUCT_TYPES`ten gelir. Konum seçimi YOK (ürün parçaya bağlı değil).
  *
  * | Seçim | Davranış |
@@ -201,16 +202,22 @@ export function ProductPicker({
                     <AppText variant="label" className="font-sans-bold text-[12px] tracking-[0.1em] text-text-label">
                       {label}
                     </AppText>
-                    <View className="flex-row flex-wrap gap-3">
-                      {PRODUCT_TYPES.filter((definition) => definition.group === group).map((definition) => (
-                        <ChoiceButton
-                          key={definition.type}
-                          label={definition.label}
-                          disabled={isDisabled(definition.type)}
-                          onPress={() => handleTypePress(definition.type)}
-                        />
-                      ))}
-                    </View>
+                    {choiceRows(PRODUCT_TYPES.filter((definition) => definition.group === group)).map((row, rowIndex) => (
+                      <View key={rowIndex} className="flex-row flex-wrap gap-3">
+                        {row.map((definition, column) =>
+                          definition === null ? (
+                            <View key={column} style={CHOICE_CELL_STYLE} />
+                          ) : (
+                            <ChoiceButton
+                              key={definition.type}
+                              label={definition.label}
+                              disabled={isDisabled(definition.type)}
+                              onPress={() => handleTypePress(definition.type)}
+                            />
+                          )
+                        )}
+                      </View>
+                    ))}
                   </View>
                 ))}
                 {/* Bileşen: "Aksesuar" Özet'teki sipariş listesi ve katalog sekmesi demek, bu yüzden ayrı ad (Teslim Revize AH). */}
