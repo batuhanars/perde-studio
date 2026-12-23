@@ -1,6 +1,6 @@
 # Müşteri listesinde gruplama (tablet + panel)
 
-**Durum:** DEVREDİLDİ 2026-12-23 (sahibi onayı). BM2'den sonra.
+**Durum:** BİTTİ 2026-12-23; panel canlıda, tablet sonraki AAB ile.
 **Karar:** perdeci müşteriyi durumlar arasında sürüklemek istedi. Durum işten türediği için sürükleme YOK; liste gruplanır.
 
 ## 1. Gruplar (bu sırayla, her müşteri tek grupta)

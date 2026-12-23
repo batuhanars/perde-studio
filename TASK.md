@@ -2880,10 +2880,10 @@ Contract: `contracts/archive/TESLIM_REVIZE_BM_CONTRACT.md`
 ### BM2: panelde Katlama + sürüm kapısı 30 (`contracts/BM2_KATLAMA_ACILIS_CONTRACT.md`)
 
 - [x] BM2 dev: migration, panel, testler, commit
-- [ ] PM: canlı prova, migration, panel + tablet denemesi, push
+- [x] PM: canlı prova, migration, panel + tablet denemesi, push (12-23; panelden eklenen Katlama tablete indi, geri alındı)
 
 ### Müşteri listesinde gruplama (`contracts/MUSTERI_GRUPLAMA_CONTRACT.md`)
 
 - [x] Dev: ortak gruplama + tablet, commit
 - [x] Dev: panel, commit
-- [ ] PM: emülatör + panel §4 kabul, push
+- [x] PM: emülatör + panel §4 kabul, push (12-23; AAB sonraki perdeci revizesiyle)

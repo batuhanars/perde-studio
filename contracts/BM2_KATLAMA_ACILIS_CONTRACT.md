@@ -1,6 +1,6 @@
 # BM2: panelde Katlama açılır, sürüm kapısı 30
 
-**Durum:** DEVREDİLDİ 2026-12-23 (sahibi onayı).
+**Durum:** BİTTİ 2026-12-23, canlıda.
 **Neden şimdi:** kullanılan bütün tabletler 1.0.22 / şema 30 (`client_devices`, 2026-12-23). 1.0.21 şema 27 gönderir ve yerel CHECK'i `katlama` satırını kabul etmez.
 
 ## Kapsam
