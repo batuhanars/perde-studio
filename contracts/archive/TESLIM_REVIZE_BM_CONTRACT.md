@@ -1,6 +1,6 @@
 # Teslim Revize BM — Katlama perde (yeni ürün türü) — 2026-12-23
 
-**Durum:** DEVREDİLDİ 2026-12-23. Görsel referans: `TESLIM_REVIZE_BM_taslak_A.png`.
+**Durum:** BİTTİ 2026-12-23. Görsel referans: `TESLIM_REVIZE_BM_taslak_A.png`.
 **Kapsam:** yeni mekanik tür `katlama` (görünen ad "Katlama"): `shared/`, tablet, panel, yerel migration v30, bulut migration'ı. Paket yok. 12-22 perdeci listesinin son maddesi; bitince tek AAB (1.0.22 / kod 23).
 
 ## 1. Sahibi kararları (12-23)
@@ -57,3 +57,10 @@ Rapor: commit'ler, test sayıları, `default` dalından geçen yerlerin listesi,
 6. Senkron: tabletten eklenen katlama panelde görünür ve düzenlenir; panelde Ürün Ekle'de düğme yok.
 7. Eski sürüm (1.0.21) tablete katlama satırı inerse ne olduğu gözlenir, güncelleyince senkronun düzeldiği doğrulanır.
 8. Rapor ekranında "Katlama" türü; Sipariş Geç föyünde satırı.
+
+## 10. Kabul sonucu (2026-12-23)
+8/8 geçti (emülatör release APK 1.0.22 / kod 23 + panel).
+- Eski sürüm (1.0.19 ile denendi) katlama satırı inince "Gönderilemedi, tekrar denenecek" gösterir, yerel veri yerinde kalır, yeni kayıt inmez; 1.0.22 kurulunca senkron kendiliğinden düzelir.
+- pgTAP (`katlama.test.sql`) çalıştırılmadı (Docker kapalı); kısıtlar canlıda geri alınan denemeyle doğrulandı.
+- BM-4: Ürün Ekle Mekanik grubu 4+3 iki satır.
+- Kalan (BM2): perdecinin tableti 1.0.22 olunca panelde Katlama düğmesi açılır, `min_client_schema` 30.
