@@ -2881,3 +2881,9 @@ Contract: `contracts/archive/TESLIM_REVIZE_BM_CONTRACT.md`
 
 - [ ] BM2 dev: migration, panel, testler, commit
 - [ ] PM: canlı prova, migration, panel + tablet denemesi, push
+
+### Müşteri listesinde gruplama (`contracts/MUSTERI_GRUPLAMA_CONTRACT.md`)
+
+- [ ] Dev: ortak gruplama + tablet, commit
+- [ ] Dev: panel, commit
+- [ ] PM: emülatör + panel §4 kabul, push
