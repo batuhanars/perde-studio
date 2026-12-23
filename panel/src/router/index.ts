@@ -156,14 +156,7 @@ const router = createRouter({
         },
         {
           path: 'support/new',
-          name: 'support-new',
-          component: () => import('@/views/support/SupportNewView.vue'),
-          meta: {
-            requiresAuth: true,
-            companyOnly: true,
-            titleKey: 'support.new',
-            navName: 'support',
-          },
+          redirect: { name: 'support', query: { new: '1' } },
         },
         {
           path: 'support/:id',

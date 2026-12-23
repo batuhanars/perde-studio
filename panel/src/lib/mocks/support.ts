@@ -82,6 +82,30 @@ let requests: MockRequest[] = [
     ['admin', 'Bir sonraki güncellemede büyütüyoruz.', 390],
     ['customer', 'Teşekkürler.', 380],
   ]),
+  seed(10, DEMO_COMPANY, 'panel', 'Muhasebe çıktısında tarih aralığı', 'answered', [
+    ['customer', 'Muhasebeciye vereceğim çıktıda tarih aralığı seçebiliyor muyum?', 300],
+    ['admin', 'Evet, Muhasebe sayfasının üstündeki tarih düğmelerinden seçebilirsiniz.', 290],
+    [
+      'customer',
+      'Seçtim ama geçen ayın son günü listede yok gibi duruyor. Dün akşam kapora aldığımız bir sipariş vardı, onu hem ekranda hem indirdiğim dosyada aradım, bulamadım. Muhasebeci ayın toplamını istiyor, eksik giderse sonradan düzeltmek zor oluyor. Bir de kart ile alınanlarla nakit alınanları ayrı ayrı görebilmek istiyorum, mümkünse çıktıda da ayrı sütun olsun.\n\nKontrol edebilir misiniz?',
+      200,
+    ],
+    [
+      'admin',
+      'Ödeme, alındığı tarihe göre listelenir. Sipariş tarihi eski olsa da ödeme günü aralıktaysa görünmesi gerekir.',
+      190,
+    ],
+    [
+      'customer',
+      'Dosyanın adı şöyle: Muhasebe-Yilmaz-Perde-Evi-2026-11-01-2026-11-30-son-hali-duzeltilmis-kopya-2.xlsx\nhttps://ornek.test/paylasim/muhasebeciyegonderilecekdosyaninbaglantisiboslukicermeyencokuzunbiradres1234567890',
+      100,
+    ],
+    [
+      'admin',
+      'Dosyayı inceledim: ödeme 1 Aralık 00:10 olarak girilmiş, bu yüzden aralığa girmiyor.',
+      60,
+    ],
+  ]),
   seed(13, 'mock-company-aksoy', 'panel', 'Muhasebe Excel dosyası açılmıyor', 'waiting', [
     ['customer', 'İndirdiğim dosyayı eski bilgisayarımda açamadım.', 20],
   ]),

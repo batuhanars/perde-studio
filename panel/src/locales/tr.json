@@ -8,7 +8,8 @@
     "cancel": "İptal",
     "confirm": "Onayla",
     "loading": "Yükleniyor...",
-    "retry": "Tekrar Dene"
+    "retry": "Tekrar Dene",
+    "close": "Kapat"
   },
   "nav": {
     "home": "Ana Sayfa",
@@ -1251,7 +1252,6 @@
     "new": "Yeni Talep",
     "crumb": "Talep",
     "empty": "Henüz destek talebiniz yok. Soru, sorun ya da öneriniz için Yeni Talep'e basın.",
-    "lastMessage": "Son mesaj: {time}",
     "status": {
       "waiting": "Cevap bekliyor",
       "answered": "Cevaplandı",
@@ -1274,7 +1274,6 @@
       "bodyShort": "İçerik en az {min} karakter olmalı."
     },
     "studio": "Perde Studio",
-    "you": "Siz",
     "reply": "Cevabınız",
     "send": "Gönder",
     "sending": "Gönderiliyor…",
@@ -1294,7 +1293,13 @@
       "not_found": "Talep bulunamadı.",
       "invalid_input": "Metin çok kısa ya da çok uzun.",
       "unknown": "İşlem tamamlanamadı. Tekrar deneyin."
-    }
+    },
+    "newDescription": "Kategori, konu ve içerik yazıp gönderin.",
+    "to": "Alıcı: {name}",
+    "recipient": "Alıcı",
+    "replySubject": "Konu: Re: {subject}",
+    "answer": "Cevapla",
+    "discard": "Vazgeç"
   },
   "adminSupport": {
     "title": "Destek Talepleri",
@@ -1328,7 +1333,6 @@
     "heading": "Başlık",
     "body": "Metin",
     "note": "Duyuru tablette de görünür, ödeme ve paket bilgisi yazmayın.",
-    "send": "Yayınla",
     "confirmTitle": "Duyuru yayınlansın mı?",
     "confirmDescription": "{count} firmaya gider.",
     "confirm": "Gönder",
@@ -1341,6 +1345,10 @@
     "retractDescription": "Duyuru ve firmalardaki bildirimi silinir.",
     "retracted": "Duyuru geri alındı.",
     "titleShort": "Başlık en az {min} karakter olmalı.",
-    "bodyShort": "Metin en az {min} karakter olmalı."
+    "bodyShort": "Metin en az {min} karakter olmalı.",
+    "new": "Yeni Duyuru",
+    "next": "Devam",
+    "back": "Geri",
+    "formDescription": "Bütün firmalara gidecek başlık ve metni yazın."
   }
 }

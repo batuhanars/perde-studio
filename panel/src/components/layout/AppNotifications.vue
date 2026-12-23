@@ -1,11 +1,14 @@
 <script setup lang="ts">
+import { useQueryClient } from '@tanstack/vue-query'
 import { Bell } from 'lucide-vue-next'
 import { useNotifications } from '@/composables/useNotifications'
+import { supportThreadKey } from '@/composables/useSupport'
 import { formatDateTime } from '@/lib/format'
 import type { AppNotification } from '@/types/api'
 
 /** Üst çubuktaki zil (Web Bildirim N1). Yalnız firmaya bağlı kullanıcıda çizilir (`AppHeader`). */
 const router = useRouter()
+const queryClient = useQueryClient()
 const { t } = useI18n()
 const { list, markRead } = useNotifications()
 
@@ -37,8 +40,11 @@ function open(item: AppNotification): void {
       void router.push({ name: 'packages' })
       return
     case 'support_reply':
-      if (item.refId !== null)
+      if (item.refId !== null) {
+        // Talep zaten açıksa bildirime basmak yeni cevabı getirir.
+        void queryClient.invalidateQueries({ queryKey: supportThreadKey(item.refId) })
         void router.push({ name: 'support-thread', params: { id: item.refId } })
+      }
       return
     case 'announcement':
       announcement.value = item

@@ -73,6 +73,7 @@ async function onClose(): Promise<void> {
         </div>
 
         <SupportMessages
+          :key="id"
           :messages="data.messages"
           viewer="admin"
           :customer-name="data.company.name ?? '—'"
@@ -80,6 +81,8 @@ async function onClose(): Promise<void> {
         <SupportReplyForm
           :key="id"
           :draft-key="`admin-${id}`"
+          :recipient="data.company.name ?? '—'"
+          :subject="data.subject"
           :send="send"
           error-prefix="support.errors"
         />

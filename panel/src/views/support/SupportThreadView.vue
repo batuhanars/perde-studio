@@ -13,6 +13,8 @@ const thread = useSupportThread(id)
 const { reply, close, markSeen } = useSupportActions()
 
 const data = computed(() => thread.data.value)
+const auth = useAuthStore()
+const companyName = computed(() => auth.status?.companyName ?? '')
 
 watchEffect(() => {
   crumbOverride.value = data.value ? `#${data.value.no}` : null
@@ -91,15 +93,23 @@ async function onClose(): Promise<void> {
         </div>
 
         <SupportMessages
+          :key="id"
           :messages="data.messages"
           viewer="customer"
-          :customer-name="$t('support.you')"
+          :customer-name="companyName"
         />
 
         <p v-if="data.status === 'closed'" class="text-muted-foreground text-sm">
           {{ $t('support.reopenHint') }}
         </p>
-        <SupportReplyForm :key="id" :draft-key="id" :send="send" error-prefix="support.errors" />
+        <SupportReplyForm
+          :key="id"
+          :draft-key="id"
+          :recipient="$t('support.studio')"
+          :subject="data.subject"
+          :send="send"
+          error-prefix="support.errors"
+        />
       </template>
     </QueryState>
   </div>

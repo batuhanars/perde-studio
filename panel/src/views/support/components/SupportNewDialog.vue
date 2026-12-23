@@ -1,5 +1,4 @@
 <script setup lang="ts">
-import { useSupportActions } from '@/composables/useSupport'
 import {
   BODY_MAX,
   FIRST_BODY_MIN,
@@ -8,6 +7,10 @@ import {
   SUPPORT_CATEGORIES,
   type SupportCategory,
 } from '@/types/support'
+import { useSupportActions } from '@/composables/useSupport'
+import { Dialog, DialogContent, DialogDescription, DialogTitle } from '@/components/ui/dialog'
+
+const open = defineModel<boolean>('open', { required: true })
 
 const router = useRouter()
 const auth = useAuthStore()
@@ -15,13 +18,21 @@ const { t } = useI18n()
 const { messageFor } = useErrorMessage()
 const { create } = useSupportActions()
 
-// Taslak sekmede saklanır: hata ve sayfa yenilemede kaybolmaz.
+// Taslak sekmede saklanır: hata, kapatma ve sayfa yenilemede kaybolmaz.
 const draft = useSessionStorage(`panel-support-draft:${auth.user?.id}:new`, {
   category: '' as SupportCategory | '',
   subject: '',
   body: '',
 })
 const error = ref('')
+const dirty = computed(() => Object.values(draft.value).some((v) => v.trim() !== ''))
+
+watch(open, () => (error.value = ''))
+
+/** Dolu formda dışarı tıklamak pencereyi kapatmaz. */
+function onInteractOutside(event: Event): void {
+  if (dirty.value) event.preventDefault()
+}
 
 async function submit(): Promise<void> {
   const { category } = draft.value
@@ -35,7 +46,7 @@ async function submit(): Promise<void> {
   } else if (body.length < FIRST_BODY_MIN) {
     error.value = t('support.form.bodyShort', { min: FIRST_BODY_MIN })
   }
-  if (error.value !== '' || category === '') return
+  if (error.value !== '' || category === '' || create.isPending.value) return
   try {
     const id = await create.mutateAsync({ category, subject, body })
     draft.value = { category: '', subject: '', body: '' }
@@ -47,9 +58,12 @@ async function submit(): Promise<void> {
 </script>
 
 <template>
-  <div class="max-w-2xl space-y-6">
-    <h1 class="text-foreground text-2xl font-bold tracking-tight">{{ $t('support.new') }}</h1>
-    <Card class="p-4 sm:p-6">
+  <Dialog v-model:open="open">
+    <DialogContent @interact-outside="onInteractOutside">
+      <DialogTitle class="text-foreground pr-8 text-lg font-semibold">
+        {{ $t('support.new') }}
+      </DialogTitle>
+      <DialogDescription class="sr-only">{{ $t('support.newDescription') }}</DialogDescription>
       <form class="space-y-4" novalidate @submit.prevent="submit">
         <div class="space-y-1.5">
           <Label for="support-category">{{ $t('support.form.category') }}</Label>
@@ -70,18 +84,18 @@ async function submit(): Promise<void> {
         </div>
         <div class="space-y-1.5">
           <Label for="support-body">{{ $t('support.form.body') }}</Label>
-          <TextArea id="support-body" v-model="draft.body" rows="7" :maxlength="BODY_MAX" />
+          <TextArea id="support-body" v-model="draft.body" rows="6" :maxlength="BODY_MAX" />
         </div>
         <AlertMessage v-if="error" variant="error">{{ error }}</AlertMessage>
         <div class="flex flex-wrap justify-end gap-2">
-          <Button variant="outline" as-child>
-            <RouterLink :to="{ name: 'support' }">{{ $t('common.cancel') }}</RouterLink>
+          <Button type="button" variant="outline" @click="open = false">
+            {{ $t('common.cancel') }}
           </Button>
           <Button type="submit" :disabled="create.isPending.value">
             {{ $t(create.isPending.value ? 'support.sending' : 'support.send') }}
           </Button>
         </div>
       </form>
-    </Card>
-  </div>
+    </DialogContent>
+  </Dialog>
 </template>

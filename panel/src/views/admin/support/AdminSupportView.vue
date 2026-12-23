@@ -1,7 +1,6 @@
 <script setup lang="ts">
 import type { SupportFilter } from '@/types/support'
 import { useAdminSupportList } from '@/composables/useSupport'
-import { formatDateTime } from '@/lib/format'
 
 const FILTERS: SupportFilter[] = ['open', 'answered', 'closed', 'all']
 
@@ -18,7 +17,18 @@ const page = computed<number>({
   set: (value) => void router.replace({ query: { ...route.query, page: String(value) } }),
 })
 
+const { t } = useI18n()
 const list = useAdminSupportList(filter, page)
+const rows = computed(() =>
+  (list.data.value?.items ?? []).map((item) => ({
+    id: item.id,
+    to: { name: 'admin-support-thread', params: { id: item.id } },
+    subject: item.subject,
+    meta: `#${item.no} · ${t(`support.category.${item.category}`)} · ${item.companyName ?? '—'}`,
+    status: item.status,
+    date: item.lastMessageAt,
+  })),
+)
 const pages = computed(() =>
   list.data.value ? Math.max(1, Math.ceil(list.data.value.total / list.data.value.pageSize)) : 1,
 )
@@ -44,29 +54,10 @@ const pages = computed(() =>
       :error-text="$t('admin.loadError')"
       @retry="list.refetch()"
     >
-      <p v-if="!list.data.value?.items.length" class="text-muted-foreground text-sm">
+      <p v-if="!rows.length" class="text-muted-foreground text-sm">
         {{ $t('adminSupport.empty') }}
       </p>
-      <ul v-else class="space-y-2">
-        <li v-for="item in list.data.value.items" :key="item.id">
-          <RouterLink
-            :to="{ name: 'admin-support-thread', params: { id: item.id } }"
-            class="focus-visible:ring-ring block rounded-xl outline-none focus-visible:ring-3"
-          >
-            <Card class="hover:bg-accent/50 gap-2 p-4 transition-colors">
-              <div class="flex flex-wrap items-center gap-2">
-                <SupportStatusBadge :status="item.status" />
-                <span class="text-muted-foreground text-xs">
-                  #{{ item.no }} · {{ $t(`support.category.${item.category}`) }} ·
-                  {{ formatDateTime(item.lastMessageAt) }}
-                </span>
-              </div>
-              <p class="text-foreground font-medium break-words">{{ item.subject }}</p>
-              <p class="text-muted-foreground text-sm">{{ item.companyName ?? '—' }}</p>
-            </Card>
-          </RouterLink>
-        </li>
-      </ul>
+      <SupportInbox v-else :rows="rows" />
 
       <div v-if="pages > 1" class="flex items-center justify-end gap-3">
         <Button variant="outline" size="sm" :disabled="page <= 1" @click="page = page - 1">

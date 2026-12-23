@@ -8,7 +8,7 @@ import {
 import { api } from '@/lib/api'
 import { getPanelClientId } from '@/lib/clientId'
 import { NOTIFICATIONS_KEY } from '@/composables/useNotifications'
-import { SUPPORT_KEY } from '@/composables/useSupport'
+import { SUPPORT_LIST_KEY } from '@/composables/useSupport'
 
 /** Bu oturumda siparişe gelen son yabancı veri sinyalinin saati (ms). Yalnız bellekte; sinyal gelmediyse kayıt yok. */
 const lastChangeAtByOrder = ref<Record<string, number>>({})
@@ -48,14 +48,14 @@ export function useLiveSignals(): void {
     void queryClient.invalidateQueries({ queryKey: COMPANY_DATA_KEY })
     void queryClient.invalidateQueries({ queryKey: ['order-edit-hold'] })
     void queryClient.invalidateQueries({ queryKey: NOTIFICATIONS_KEY })
-    void queryClient.invalidateQueries({ queryKey: SUPPORT_KEY })
+    void queryClient.invalidateQueries({ queryKey: SUPPORT_LIST_KEY })
   }
 
   function applyBatch(batch: LiveBatch): void {
-    // Destek cevabı da bildirimle gelir: açık talep kendini yeniler.
+    // Destek cevabı da bildirimle gelir: liste yenilenir, açık talep yerinde durur.
     if (batch.refetchNotices) {
       void queryClient.invalidateQueries({ queryKey: NOTIFICATIONS_KEY })
-      void queryClient.invalidateQueries({ queryKey: SUPPORT_KEY })
+      void queryClient.invalidateQueries({ queryKey: SUPPORT_LIST_KEY })
     }
     if (batch.refetchData) void queryClient.invalidateQueries({ queryKey: COMPANY_DATA_KEY })
     if (batch.holdAll) {

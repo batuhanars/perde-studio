@@ -3,8 +3,13 @@ import type { SupportCreateInput, SupportFilter } from '@/types/support'
 import { api } from '@/lib/api'
 import { NOTIFICATIONS_KEY } from '@/composables/useNotifications'
 
-/** `notice` sinyalinde ve çıkışta yenilenen / temizlenen anahtar kökleri. */
+/**
+ * Çıkışta temizlenen anahtar kökleri. `notice` sinyali yalnız firma listesini yeniler: açık talep kendini
+ * yenilemez (sayfa açılınca, pencereye dönünce ve kendi mesajından sonra yenilenir).
+ */
 export const SUPPORT_KEY = ['support'] as const
+export const SUPPORT_LIST_KEY = ['support', 'list'] as const
+export const supportThreadKey = (id: string) => ['support', 'thread', id] as const
 export const ADMIN_SUPPORT_KEY = ['admin', 'support'] as const
 
 const ADMIN_POLL_MS = 30_000
@@ -12,7 +17,7 @@ const COUNT_POLL_MS = 60_000
 
 export function useSupportList() {
   return useQuery({
-    queryKey: [...SUPPORT_KEY, 'list'],
+    queryKey: SUPPORT_LIST_KEY,
     queryFn: () => api.support.list(),
     refetchOnWindowFocus: 'always',
   })
@@ -20,8 +25,9 @@ export function useSupportList() {
 
 export function useSupportThread(id: Ref<string>) {
   return useQuery({
-    queryKey: computed(() => [...SUPPORT_KEY, 'thread', id.value]),
+    queryKey: computed(() => supportThreadKey(id.value)),
     queryFn: () => api.support.get(id.value),
+    refetchOnMount: 'always',
     refetchOnWindowFocus: 'always',
   })
 }
@@ -62,8 +68,8 @@ export function useAdminSupportThread(id: Ref<string>) {
   return useQuery({
     queryKey: computed(() => [...ADMIN_SUPPORT_KEY, 'thread', id.value]),
     queryFn: () => api.adminSupport.get(id.value),
+    refetchOnMount: 'always',
     refetchOnWindowFocus: 'always',
-    refetchInterval: ADMIN_POLL_MS,
   })
 }
 
