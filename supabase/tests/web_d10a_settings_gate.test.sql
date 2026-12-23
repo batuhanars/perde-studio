@@ -28,7 +28,7 @@ create schema t;
 grant usage on schema t to authenticated;
 create function t.push(p jsonb) returns jsonb language plpgsql as $$
 begin
-  return public.sync_push(p || '{"client_schema":27,"client_id":"99999999-9999-9999-9999-999999999999"}'::jsonb);
+  return public.sync_push(p || '{"client_schema":30,"client_id":"99999999-9999-9999-9999-999999999999"}'::jsonb);
 end;
 $$;
 grant execute on function t.push(jsonb) to authenticated;

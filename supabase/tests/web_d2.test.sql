@@ -41,13 +41,13 @@ set local role authenticated;
 select set_config('request.jwt.claims', '{"sub":"aaaaaaaa-0000-0000-0000-000000000001","role":"authenticated"}', true);
 
 -- 1. client_id yok / null / sayı değil: SY426, hiçbir satır yazılmaz
-select throws_ok($$select public.sync_push('{"client_schema":27,"tables":{"customers":[{"id":"d1000000-0000-0000-0000-000000000001","name":"yazilmamali","created_at":"2026-11-01T10:00:00Z"}]}}')$$,
+select throws_ok($$select public.sync_push('{"client_schema":30,"tables":{"customers":[{"id":"d1000000-0000-0000-0000-000000000001","name":"yazilmamali","created_at":"2026-11-01T10:00:00Z"}]}}')$$,
   'SY426', 'update_required', '1a: client_id yok: SY426');
-select throws_ok($$select public.sync_push('{"client_schema":27,"client_id":null,"tables":{"customers":[{"id":"d1000000-0000-0000-0000-000000000001","name":"yazilmamali","created_at":"2026-11-01T10:00:00Z"}]}}')$$,
+select throws_ok($$select public.sync_push('{"client_schema":30,"client_id":null,"tables":{"customers":[{"id":"d1000000-0000-0000-0000-000000000001","name":"yazilmamali","created_at":"2026-11-01T10:00:00Z"}]}}')$$,
   'SY426', 'update_required', '1b: client_id null: SY426');
-select throws_ok($$select public.sync_push('{"client_schema":27,"client_id":5,"tables":{}}')$$,
+select throws_ok($$select public.sync_push('{"client_schema":30,"client_id":5,"tables":{}}')$$,
   'SY426', 'update_required', '1c: client_id metin değil: SY426');
-select throws_ok($$select public.sync_push('{"client_schema":27,"tables":{"orders":[{"id":"e0000000-0000-0000-0000-0000000000f1","customer_id":"c0000000-0000-0000-0000-000000000001","number":50,"status":"draft","order_date":"2026-12-01T10:00:00Z"}]}}')$$,
+select throws_ok($$select public.sync_push('{"client_schema":30,"tables":{"orders":[{"id":"e0000000-0000-0000-0000-0000000000f1","customer_id":"c0000000-0000-0000-0000-000000000001","number":50,"status":"draft","order_date":"2026-12-01T10:00:00Z"}]}}')$$,
   'SY426', 'update_required', '1d: client_id yok, siparişli yük: SY426');
 reset role;
 select is((select count(*)::int from public.customers where id = 'd1000000-0000-0000-0000-000000000001'), 0, '1e: müşteri yazılmadı');
@@ -57,15 +57,15 @@ select is((select next_number from public.order_number_counters where company_id
 -- 2. client_id'li: bugünkü davranış
 set local role authenticated;
 select set_config('request.jwt.claims', '{"sub":"aaaaaaaa-0000-0000-0000-000000000001","role":"authenticated"}', true);
-select is(jsonb_array_length(public.sync_push('{"client_schema":27,"client_id":"11111111-1111-1111-1111-111111111111","tables":{"customers":[{"id":"d1000000-0000-0000-0000-000000000001","name":"Yeni","created_at":"2026-11-01T10:00:00Z"}]}}') -> 'accepted'),
+select is(jsonb_array_length(public.sync_push('{"client_schema":30,"client_id":"11111111-1111-1111-1111-111111111111","tables":{"customers":[{"id":"d1000000-0000-0000-0000-000000000001","name":"Yeni","created_at":"2026-11-01T10:00:00Z"}]}}') -> 'accepted'),
   1, '2: client_id ile müşteri kabul edilir');
 
 -- 6. sync_pull client_id olmadan çalışır
-select ok((public.sync_pull(null, 27)) ->> 'cursor' is not null, '6: sync_pull client_id olmadan çalışır');
-insert into res select 'cursor', to_jsonb(public.sync_pull(null, 27) ->> 'cursor');
+select ok((public.sync_pull(null, 30)) ->> 'cursor' is not null, '6: sync_pull client_id olmadan çalışır');
+insert into res select 'cursor', to_jsonb(public.sync_pull(null, 30) ->> 'cursor');
 
 -- 3. yeni sipariş, numara 2 başka siparişte: sayaçtan sıradaki (4)
-insert into res select 'p3', public.sync_push('{"client_schema":27,"client_id":"11111111-1111-1111-1111-111111111111","tables":{"orders":[{"id":"e0000000-0000-0000-0000-0000000000a1","customer_id":"c0000000-0000-0000-0000-000000000001","number":2,"status":"draft","order_date":"2026-12-01T10:00:00Z"}]}}');
+insert into res select 'p3', public.sync_push('{"client_schema":30,"client_id":"11111111-1111-1111-1111-111111111111","tables":{"orders":[{"id":"e0000000-0000-0000-0000-0000000000a1","customer_id":"c0000000-0000-0000-0000-000000000001","number":2,"status":"draft","order_date":"2026-12-01T10:00:00Z"}]}}');
 select is((select v -> 'rejected' from res where k = 'p3'), '[]'::jsonb, '3a: çakışan numara reddedilmez');
 select is((select (v -> 'accepted' -> 0 ->> 'number')::int from res where k = 'p3'), 4, '3b: accepted girdisi yeni numarayı taşır');
 reset role;
@@ -82,7 +82,7 @@ set local role authenticated;
 select set_config('request.jwt.claims', '{"sub":"aaaaaaaa-0000-0000-0000-000000000001","role":"authenticated"}', true);
 
 -- 4. var olan sipariş, yükte farklı numara: bulutta duran korunur, diğer alanlar yazılır
-insert into res select 'p4', public.sync_push('{"client_schema":27,"client_id":"11111111-1111-1111-1111-111111111111","tables":{"orders":[{"id":"e0000000-0000-0000-0000-0000000000a1","customer_id":"c0000000-0000-0000-0000-000000000001","number":2,"status":"draft","order_date":"2026-12-01T10:00:00Z","note":"degisti"}]}}');
+insert into res select 'p4', public.sync_push('{"client_schema":30,"client_id":"11111111-1111-1111-1111-111111111111","tables":{"orders":[{"id":"e0000000-0000-0000-0000-0000000000a1","customer_id":"c0000000-0000-0000-0000-000000000001","number":2,"status":"draft","order_date":"2026-12-01T10:00:00Z","note":"degisti"}]}}');
 select is((select v -> 'rejected' from res where k = 'p4'), '[]'::jsonb, '4a: var olan siparişte numara farkı reddedilmez');
 reset role;
 select is((select number from public.orders where id = 'e0000000-0000-0000-0000-0000000000a1'), 4, '4b: bulutta duran numara korundu');
@@ -92,7 +92,7 @@ select is((select next_number from public.order_number_counters where company_id
 -- 5. aynı yükte iki yeni sipariş aynı (boştaki) numarayla: ikisi farklı numara alır
 set local role authenticated;
 select set_config('request.jwt.claims', '{"sub":"aaaaaaaa-0000-0000-0000-000000000001","role":"authenticated"}', true);
-insert into res select 'p5', public.sync_push('{"client_schema":27,"client_id":"11111111-1111-1111-1111-111111111111","tables":{"orders":[
+insert into res select 'p5', public.sync_push('{"client_schema":30,"client_id":"11111111-1111-1111-1111-111111111111","tables":{"orders":[
   {"id":"e0000000-0000-0000-0000-0000000000b1","customer_id":"c0000000-0000-0000-0000-000000000001","number":9,"status":"draft","order_date":"2026-12-01T10:00:00Z"},
   {"id":"e0000000-0000-0000-0000-0000000000b2","customer_id":"c0000000-0000-0000-0000-000000000001","number":9,"status":"draft","order_date":"2026-12-01T10:00:00Z"}]}}');
 reset role;
@@ -106,8 +106,8 @@ update public.customers set phone = '0555 000 00 01', address = 'Eski adres'
  where id = 'c0000000-0000-0000-0000-000000000001';
 set local role authenticated;
 select set_config('request.jwt.claims', '{"sub":"aaaaaaaa-0000-0000-0000-000000000001","role":"authenticated"}', true);
-insert into res select 'p7a', public.sync_push('{"client_schema":27,"client_id":"11111111-1111-1111-1111-111111111111","tables":{"orders":[{"id":"e0000000-0000-0000-0000-000000000001","note":"kismi"}]}}');
-insert into res select 'p7b', public.sync_push('{"client_schema":27,"client_id":"11111111-1111-1111-1111-111111111111","tables":{"customers":[{"id":"c0000000-0000-0000-0000-000000000001","address":"Yeni adres"}]}}');
+insert into res select 'p7a', public.sync_push('{"client_schema":30,"client_id":"11111111-1111-1111-1111-111111111111","tables":{"orders":[{"id":"e0000000-0000-0000-0000-000000000001","note":"kismi"}]}}');
+insert into res select 'p7b', public.sync_push('{"client_schema":30,"client_id":"11111111-1111-1111-1111-111111111111","tables":{"customers":[{"id":"c0000000-0000-0000-0000-000000000001","address":"Yeni adres"}]}}');
 reset role;
 select is((select v -> 'rejected' from res where k = 'p7a'), '[]'::jsonb, '7a: kısmi sipariş satırı kabul edildi');
 select is((select o.note || '|' || o.delivery_date::text || '|' || (o.locked_at is not null)::text || '|' || o.number::text from public.orders o where o.id = 'e0000000-0000-0000-0000-000000000001'),
@@ -121,7 +121,7 @@ insert into public.order_edit_holds (order_id, company_id, member_id, client_kin
 values ('e0000000-0000-0000-0000-000000000002', 'a0a0a0a0-0000-0000-0000-00000000000a', 'aaaaaaaa-0000-0000-0000-000000000001', 'tablet', '22222222-2222-2222-2222-222222222222');
 set local role authenticated;
 select set_config('request.jwt.claims', '{"sub":"aaaaaaaa-0000-0000-0000-000000000001","role":"authenticated"}', true);
-insert into res select 'p8', public.sync_push('{"client_schema":27,"client_id":"11111111-1111-1111-1111-111111111111","tables":{"orders":[{"id":"e0000000-0000-0000-0000-000000000002","note":"yazilmamali"}]}}');
+insert into res select 'p8', public.sync_push('{"client_schema":30,"client_id":"11111111-1111-1111-1111-111111111111","tables":{"orders":[{"id":"e0000000-0000-0000-0000-000000000002","note":"yazilmamali"}]}}');
 reset role;
 select is((select v -> 'rejected' -> 0 ->> 'reason' from res where k = 'p8'), 'edit_held', '8a: kısmi satır tutuş başkasındayken edit_held');
 select is((select note from public.orders where id = 'e0000000-0000-0000-0000-000000000002'), null, '8b: satır değişmedi');
@@ -129,7 +129,7 @@ select is((select note from public.orders where id = 'e0000000-0000-0000-0000-00
 -- 9. D2e: başka firmanın müşteri id'siyle kısmi satır reddedilir, satır değişmez
 set local role authenticated;
 select set_config('request.jwt.claims', '{"sub":"aaaaaaaa-0000-0000-0000-000000000001","role":"authenticated"}', true);
-insert into res select 'p9', public.sync_push('{"client_schema":27,"client_id":"11111111-1111-1111-1111-111111111111","tables":{"customers":[{"id":"c0000000-0000-0000-0000-000000000003","address":"ele gecirildi"}]}}');
+insert into res select 'p9', public.sync_push('{"client_schema":30,"client_id":"11111111-1111-1111-1111-111111111111","tables":{"customers":[{"id":"c0000000-0000-0000-0000-000000000003","address":"ele gecirildi"}]}}');
 reset role;
 select is(jsonb_array_length((select v -> 'rejected' from res where k = 'p9')), 1, '9a: başka firmanın müşterisine kısmi satır reddedildi');
 select is((select address from public.customers where id = 'c0000000-0000-0000-0000-000000000003'), null, '9b: satır değişmedi');

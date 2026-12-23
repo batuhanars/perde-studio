@@ -55,8 +55,8 @@ select is((select count(*)::int from pg_catalog.pg_constraint c
    where c.conrelid = 'public.product_layers'::regclass and c.contype = 'c'
      and pg_get_constraintdef(c.oid) like '%''katlama''%'), 3, '7: üçü de katlama içerir');
 
--- 8. sürüm kapısı yükselmedi
-select is(app.min_client_schema(), 27, '8: min_client_schema 27');
+-- 8. sürüm kapısı (BM2)
+select is(app.min_client_schema(), 30, '8: min_client_schema 30');
 
 select * from finish();
 rollback;

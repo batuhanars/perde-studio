@@ -48,7 +48,7 @@ create function t.holder_kind(p jsonb) returns text language sql as $$ select p 
 grant execute on function t.holder_kind(jsonb) to authenticated;
 
 create function t.push_other() returns jsonb language sql as $$
-  select public.sync_push('{"client_schema":27,"client_id":"22222222-2222-2222-2222-222222222222","tables":{
+  select public.sync_push('{"client_schema":30,"client_id":"22222222-2222-2222-2222-222222222222","tables":{
     "orders":[{"id":"e0000000-0000-0000-0000-000000000001","customer_id":"c0000000-0000-0000-0000-000000000001","number":1,"status":"draft","order_date":"2026-12-01T10:00:00Z","note":"x"}],
     "rooms":[{"id":"f0000000-0000-0000-0000-000000000001","order_id":"e0000000-0000-0000-0000-000000000001","sort_index":0,"name":"Salon 4"}],
     "order_payments":[{"id":"f0000000-0000-0000-0000-000000000009","order_id":"e0000000-0000-0000-0000-000000000001","paid_on":"2026-12-01","amount":10}]}}')
@@ -176,9 +176,9 @@ set local role authenticated;
 select set_config('request.jwt.claims', '{"sub":"aaaaaaaa-0000-0000-0000-000000000001","role":"authenticated"}', true);
 
 -- client_id kapısı (D2): yoksa ya da null ise SY426 (ayrıntılı testler web_d2.test.sql'de)
-select throws_ok($$select public.sync_push('{"client_schema":27,"tables":{"rooms":[{"id":"f0000000-0000-0000-0000-000000000001","order_id":"e0000000-0000-0000-0000-000000000001","sort_index":0,"name":"Salon 2"}]}}')$$,
+select throws_ok($$select public.sync_push('{"client_schema":30,"tables":{"rooms":[{"id":"f0000000-0000-0000-0000-000000000001","order_id":"e0000000-0000-0000-0000-000000000001","sort_index":0,"name":"Salon 2"}]}}')$$,
   'SY426', 'update_required', '34: client_id yokken SY426 (D2)');
-select throws_ok($$select public.sync_push('{"client_schema":27,"client_id":null,"tables":{"rooms":[{"id":"f0000000-0000-0000-0000-000000000001","order_id":"e0000000-0000-0000-0000-000000000001","sort_index":0,"name":"Salon 3"}]}}')$$,
+select throws_ok($$select public.sync_push('{"client_schema":30,"client_id":null,"tables":{"rooms":[{"id":"f0000000-0000-0000-0000-000000000001","order_id":"e0000000-0000-0000-0000-000000000001","sort_index":0,"name":"Salon 3"}]}}')$$,
   'SY426', 'update_required', '35: client_id null: SY426 (D2)');
 
 -- başkası tutarken (W2) reddedilir, çocuk satırlar dahil
@@ -195,11 +195,11 @@ set local role authenticated;
 select set_config('request.jwt.claims', '{"sub":"aaaaaaaa-0000-0000-0000-000000000001","role":"authenticated"}', true);
 
 -- tutan istemci kabul edilir
-select is(jsonb_array_length(public.sync_push('{"client_schema":27,"client_id":"11111111-1111-1111-1111-111111111111","tables":{"rooms":[{"id":"f0000000-0000-0000-0000-000000000001","order_id":"e0000000-0000-0000-0000-000000000001","sort_index":0,"name":"Salon 5"}]}}') -> 'accepted'),
+select is(jsonb_array_length(public.sync_push('{"client_schema":30,"client_id":"11111111-1111-1111-1111-111111111111","tables":{"rooms":[{"id":"f0000000-0000-0000-0000-000000000001","order_id":"e0000000-0000-0000-0000-000000000001","sort_index":0,"name":"Salon 5"}]}}') -> 'accepted'),
   1, '42: tutan istemcinin satırı kabul edilir');
 
 -- tutuş boşken kabul edilir, tutuş alınmaz
-select is(jsonb_array_length(public.sync_push('{"client_schema":27,"client_id":"22222222-2222-2222-2222-222222222222","tables":{"orders":[{"id":"e0000000-0000-0000-0000-000000000005","customer_id":"c0000000-0000-0000-0000-000000000001","number":4,"status":"draft","order_date":"2026-12-01T10:00:00Z","note":"y"}]}}') -> 'accepted'),
+select is(jsonb_array_length(public.sync_push('{"client_schema":30,"client_id":"22222222-2222-2222-2222-222222222222","tables":{"orders":[{"id":"e0000000-0000-0000-0000-000000000005","customer_id":"c0000000-0000-0000-0000-000000000001","number":4,"status":"draft","order_date":"2026-12-01T10:00:00Z","note":"y"}]}}') -> 'accepted'),
   1, '43: tutuş boşken satır kabul edilir');
 reset role;
 select is((select count(*)::int from public.order_edit_holds where order_id = 'e0000000-0000-0000-0000-000000000005'), 0, '44: sync_push tutuş almaz');
@@ -207,14 +207,14 @@ set local role authenticated;
 select set_config('request.jwt.claims', '{"sub":"aaaaaaaa-0000-0000-0000-000000000001","role":"authenticated"}', true);
 
 -- locked_at ile tutuş silinir (O1 T1'de)
-select is(jsonb_array_length(public.sync_push('{"client_schema":27,"client_id":"11111111-1111-1111-1111-111111111111","tables":{"orders":[{"id":"e0000000-0000-0000-0000-000000000001","customer_id":"c0000000-0000-0000-0000-000000000001","number":1,"status":"draft","order_date":"2026-12-01T10:00:00Z","locked_at":"2026-12-17T10:00:00Z"}]}}') -> 'accepted'),
+select is(jsonb_array_length(public.sync_push('{"client_schema":30,"client_id":"11111111-1111-1111-1111-111111111111","tables":{"orders":[{"id":"e0000000-0000-0000-0000-000000000001","customer_id":"c0000000-0000-0000-0000-000000000001","number":1,"status":"draft","order_date":"2026-12-01T10:00:00Z","locked_at":"2026-12-17T10:00:00Z"}]}}') -> 'accepted'),
   1, '45: tamamlanan sipariş kabul edilir');
 select is(public.order_edit_status('e0000000-0000-0000-0000-000000000001'), null, '46: tamamlanınca tutuş silinir');
 
 -- silinen siparişin tutuşu silinir (O6)
 select public.order_edit_claim('e0000000-0000-0000-0000-000000000006', 'tablet', '11111111-1111-1111-1111-111111111111');
 select isnt(public.order_edit_status('e0000000-0000-0000-0000-000000000006'), null, '47: O6 tutuşu var');
-select is(jsonb_array_length(public.sync_push('{"client_schema":27,"client_id":"11111111-1111-1111-1111-111111111111","tables":{"orders":[{"id":"e0000000-0000-0000-0000-000000000006","customer_id":"c0000000-0000-0000-0000-000000000001","number":5,"status":"draft","order_date":"2026-12-01T10:00:00Z","deleted":true}]}}') -> 'accepted'),
+select is(jsonb_array_length(public.sync_push('{"client_schema":30,"client_id":"11111111-1111-1111-1111-111111111111","tables":{"orders":[{"id":"e0000000-0000-0000-0000-000000000006","customer_id":"c0000000-0000-0000-0000-000000000001","number":5,"status":"draft","order_date":"2026-12-01T10:00:00Z","deleted":true}]}}') -> 'accepted'),
   1, '48: silinen sipariş kabul edilir');
 reset role;
 select is((select count(*)::int from public.order_edit_holds where order_id = 'e0000000-0000-0000-0000-000000000006'), 0, '49: silinince tutuş silinir');
@@ -222,7 +222,7 @@ select is((select count(*)::int from public.order_edit_holds where order_id = 'e
 -- geçersiz client_id
 set local role authenticated;
 select set_config('request.jwt.claims', '{"sub":"aaaaaaaa-0000-0000-0000-000000000001","role":"authenticated"}', true);
-select throws_ok($$select public.sync_push('{"client_schema":27,"client_id":"bozuk","tables":{}}')$$, 'P0001', 'Geçersiz client_id', '50: geçersiz client_id çağrıyı reddeder');
+select throws_ok($$select public.sync_push('{"client_schema":30,"client_id":"bozuk","tables":{}}')$$, 'P0001', 'Geçersiz client_id', '50: geçersiz client_id çağrıyı reddeder');
 -- sürüm kapısı client_id'den önce çalışır
 select throws_ok($$select public.sync_push('{"client_id":"11111111-1111-1111-1111-111111111111"}')$$, 'SY426', 'update_required', '51: sürüm kapısı değişmedi');
 reset role;

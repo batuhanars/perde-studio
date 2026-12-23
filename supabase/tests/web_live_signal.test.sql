@@ -42,7 +42,7 @@ insert into public.rooms (id, company_id, order_id, sort_index, name) values
 create schema t;
 grant usage on schema t to authenticated, anon;
 create function t.push(p jsonb) returns jsonb language sql as $$
-  select public.sync_push(p || '{"client_schema":27,"client_id":"11111111-1111-1111-1111-111111111111"}'::jsonb)
+  select public.sync_push(p || '{"client_schema":30,"client_id":"11111111-1111-1111-1111-111111111111"}'::jsonb)
 $$;
 grant execute on function t.push(jsonb) to authenticated;
 

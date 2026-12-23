@@ -29,7 +29,7 @@ set local role authenticated;
 select set_config('request.jwt.claims', '{"sub":"aaaaaaaa-0000-0000-0000-000000000001","role":"authenticated"}', true);
 
 -- 3. iptal: kabul edilir ve tutuş düşer
-select is(jsonb_array_length(public.sync_push('{"client_schema":28,"client_id":"11111111-1111-1111-1111-111111111111","tables":{"orders":[{"id":"e0000000-0000-0000-0000-000000000001","cancelled_at":"2026-12-24T10:00:00Z"}]}}') -> 'accepted'),
+select is(jsonb_array_length(public.sync_push('{"client_schema":30,"client_id":"11111111-1111-1111-1111-111111111111","tables":{"orders":[{"id":"e0000000-0000-0000-0000-000000000001","cancelled_at":"2026-12-24T10:00:00Z"}]}}') -> 'accepted'),
   1, '3: iptal yazımı kabul edilir');
 reset role;
 select is((select count(*)::int from public.order_edit_holds where order_id = 'e0000000-0000-0000-0000-000000000001'), 0, '4: iptalde tutuş düştü');
@@ -38,11 +38,11 @@ select is((select count(*)::int from public.order_edit_holds where order_id = 'e
 -- 6. iptal siparişe yazım REDDEDİLMEZ (sahibi kararı)
 set local role authenticated;
 select set_config('request.jwt.claims', '{"sub":"aaaaaaaa-0000-0000-0000-000000000001","role":"authenticated"}', true);
-select is(jsonb_array_length(public.sync_push('{"client_schema":28,"client_id":"22222222-2222-2222-2222-222222222222","tables":{"orders":[{"id":"e0000000-0000-0000-0000-000000000001","note":"iptal siparişe not"}]}}') -> 'rejected'),
+select is(jsonb_array_length(public.sync_push('{"client_schema":30,"client_id":"22222222-2222-2222-2222-222222222222","tables":{"orders":[{"id":"e0000000-0000-0000-0000-000000000001","note":"iptal siparişe not"}]}}') -> 'rejected'),
   0, '6: iptal siparişe yazım reddedilmez');
 
 -- 7. sync_pull cancelled_at'i döndürür
-select is((select r ->> 'cancelled_at' is not null from jsonb_array_elements(public.sync_pull(null, 28) -> 'tables' -> 'orders') r where r ->> 'id' = 'e0000000-0000-0000-0000-000000000001'),
+select is((select r ->> 'cancelled_at' is not null from jsonb_array_elements(public.sync_pull(null, 30) -> 'tables' -> 'orders') r where r ->> 'id' = 'e0000000-0000-0000-0000-000000000001'),
   true, '7: sync_pull cancelled_at döner');
 reset role;
 

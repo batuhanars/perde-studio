@@ -71,14 +71,14 @@ select is((select count(*)::int from public.brands where company_id = 'b0b0b0b0-
 set local role authenticated;
 select set_config('request.jwt.claims', '{"sub":"aaaaaaaa-0000-0000-0000-000000000001","role":"authenticated"}', true);
 
-select is(jsonb_array_length(public.sync_push('{"client_schema":27,"client_id":"11111111-1111-1111-1111-111111111111","tables":{"fabrics":[{"id":"f0000000-0000-0000-0000-000000000007","brand":"Yeni Marka","model":"P1","unit":"mt","created_at":"2026-12-01T10:00:00Z"}]}}') -> 'accepted'),
+select is(jsonb_array_length(public.sync_push('{"client_schema":30,"client_id":"11111111-1111-1111-1111-111111111111","tables":{"fabrics":[{"id":"f0000000-0000-0000-0000-000000000007","brand":"Yeni Marka","model":"P1","unit":"mt","created_at":"2026-12-01T10:00:00Z"}]}}') -> 'accepted'),
   1, '3a: brand_id gondermeyen ekleme kabul');
 reset role;
 select is((select b.name from public.brands b join public.fabrics f on f.brand_id = b.id where f.id = 'f0000000-0000-0000-0000-000000000007'), 'Yeni Marka', '3b: eklemede tetik baglar');
 
 set local role authenticated;
 select set_config('request.jwt.claims', '{"sub":"aaaaaaaa-0000-0000-0000-000000000001","role":"authenticated"}', true);
-select is(jsonb_array_length(public.sync_push('{"client_schema":27,"client_id":"11111111-1111-1111-1111-111111111111","tables":{"fabrics":[{"id":"f0000000-0000-0000-0000-000000000007","model":"P1b"}]}}') -> 'accepted'),
+select is(jsonb_array_length(public.sync_push('{"client_schema":30,"client_id":"11111111-1111-1111-1111-111111111111","tables":{"fabrics":[{"id":"f0000000-0000-0000-0000-000000000007","model":"P1b"}]}}') -> 'accepted'),
   1, '3c: brand_id gondermeyen guncelleme kabul');
 reset role;
 select isnt((select brand_id from public.fabrics where id = 'f0000000-0000-0000-0000-000000000007'), null, '3d: guncelleme bagi silmedi');
@@ -86,7 +86,7 @@ select isnt((select brand_id from public.fabrics where id = 'f0000000-0000-0000-
 -- brands push: yonetici markayi gonderir; brands fabrics'ten once
 set local role authenticated;
 select set_config('request.jwt.claims', '{"sub":"aaaaaaaa-0000-0000-0000-000000000001","role":"authenticated"}', true);
-select is(jsonb_array_length(public.sync_push('{"client_schema":27,"client_id":"11111111-1111-1111-1111-111111111111","tables":{"fabrics":[{"id":"f0000000-0000-0000-0000-000000000008","brand":"Ozel","brand_id":"b1000000-0000-0000-0000-000000000001","model":"P2","unit":"mt","created_at":"2026-12-01T10:00:00Z"}],"brands":[{"id":"b1000000-0000-0000-0000-000000000001","name":"Ozel","supplier_name":"Tedarikci","created_at":"2026-12-01T10:00:00Z"}]}}') -> 'accepted'),
+select is(jsonb_array_length(public.sync_push('{"client_schema":30,"client_id":"11111111-1111-1111-1111-111111111111","tables":{"fabrics":[{"id":"f0000000-0000-0000-0000-000000000008","brand":"Ozel","brand_id":"b1000000-0000-0000-0000-000000000001","model":"P2","unit":"mt","created_at":"2026-12-01T10:00:00Z"}],"brands":[{"id":"b1000000-0000-0000-0000-000000000001","name":"Ozel","supplier_name":"Tedarikci","created_at":"2026-12-01T10:00:00Z"}]}}') -> 'accepted'),
   2, '3e: brands ve fabrics ayni yukte kabul (brands once)');
 reset role;
 select is((select supplier_name from public.brands where id = 'b1000000-0000-0000-0000-000000000001'), 'Tedarikci', '3f: tedarikci alani yazildi');
@@ -94,7 +94,7 @@ select is((select brand_id from public.fabrics where id = 'f0000000-0000-0000-00
 
 set local role authenticated;
 select set_config('request.jwt.claims', '{"sub":"aaaaaaaa-0000-0000-0000-000000000001","role":"authenticated"}', true);
-create temp table pulled on commit drop as select public.sync_pull(null, 27) as v;
+create temp table pulled on commit drop as select public.sync_pull(null, 30) as v;
 select ok((select v -> 'tables' ? 'brands' from pulled), '3h: sync_pull brands anahtari');
 select ok((select jsonb_array_length(v -> 'tables' -> 'brands') >= 3 from pulled), '3i: A firmasinin markalari gelir (silinmisler gelmez)');
 select is((select count(*)::int from pulled, jsonb_array_elements(v -> 'tables' -> 'brands') e where e ->> 'company_id' <> 'a0a0a0a0-0000-0000-0000-00000000000a'), 0, '3j: baska firma markasi gelmez');
