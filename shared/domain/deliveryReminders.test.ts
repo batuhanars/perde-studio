@@ -12,7 +12,7 @@ const customers = [
 ];
 
 function order(id: string, overrides: Partial<Order> = {}, statuses: SupplyStatus[] = ['not_ordered']): Order {
-  const layers = statuses.map((status) => ({ ...createTul(), supplyStatus: status }));
+  const layers = statuses.map((status) => ({ ...createTul(), supplyStatus: status, supplyOrderedAt: null }));
   return {
     id,
     customerId: 'c1',
@@ -120,8 +120,8 @@ describe('buildDeliveryReminders: metin', () => {
   });
 
   it('gövde ek kalem ve aksesuarı da sayar', () => {
-    const o = order('o1', { items: [{ id: 'i1', name: 'Korniş', quantity: 1, unit: 'mt', unitPrice: 10, supplyStatus: 'ordered' }] }, ['in_shop']);
-    o.rooms[0].windows[0].productLayers = [{ ...createGuneslik(), supplyStatus: 'in_shop', addons: [{ id: 'a', name: 'Motor', unit: 'adet', quantity: 1, unitPrice: null, source: 'manual', supplyStatus: 'not_ordered' }] }];
+    const o = order('o1', { items: [{ id: 'i1', name: 'Korniş', quantity: 1, unit: 'mt', unitPrice: 10, supplyStatus: 'ordered', supplyOrderedAt: null }] }, ['in_shop']);
+    o.rooms[0].windows[0].productLayers = [{ ...createGuneslik(), supplyStatus: 'in_shop', supplyOrderedAt: null, addons: [{ id: 'a', name: 'Motor', unit: 'adet', quantity: 1, unitPrice: null, source: 'manual', supplyStatus: 'not_ordered', supplyOrderedAt: null }] }];
     expect(buildDeliveryReminders([o], customers, 3, NOW)[0].body).toBe('2 ürün henüz mağazada değil: 1 sipariş edilmedi, 1 sipariş verildi');
   });
 });

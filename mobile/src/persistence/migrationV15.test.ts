@@ -77,13 +77,13 @@ describe('migration v15: ürün tipleri, seçenekler, çift bölme, ek kalem (Te
 
     migrate(db);
 
-    expect(readUserVersion(db)).toBe(30);
-    expect(CURRENT_SCHEMA_VERSION).toBe(30);
+    expect(readUserVersion(db)).toBe(31);
+    expect(CURRENT_SCHEMA_VERSION).toBe(31);
     const after = layerRows(db);
     expect(after).toHaveLength(before.length);
     for (let index = 0; index < before.length; index += 1) {
       // `variant_id` v19'da gelir (bu test tüm zinciri çalıştırır).
-      const { options, pair_id, pair_part, variant_id: _variantId, supply_status: _supply, order_id: _orderId, ...old } = after[index];
+      const { options, pair_id, pair_part, variant_id: _variantId, supply_status: _supply, supply_ordered_at: _orderedAt, order_id: _orderId, ...old } = after[index];
       expect(old).toEqual(before[index]);
       expect([options, pair_id, pair_part]).toEqual([null, null, null]);
     }
@@ -109,7 +109,7 @@ describe('migration v15: ürün tipleri, seçenekler, çift bölme, ek kalem (Te
     const rustik2 = layers.find((layer) => layer.id === 'a-rustik-2')!;
     expect(rustik2.type === 'rustik' && rustik2.attachedLayerIds).toEqual([]);
     const stor = layers.find((layer) => layer.id === 'a-stor')!;
-    expect(stor).toMatchObject({ type: 'stor', included: false, supplyStatus: 'not_ordered' as const, chainSide: 'right', pairId: null, pairPart: null, addons: [] });
+    expect(stor).toMatchObject({ type: 'stor', included: false, supplyStatus: 'not_ordered' as const, supplyOrderedAt: null, chainSide: 'right', pairId: null, pairPart: null, addons: [] });
     expect(stor.type === 'stor' && stor.options).toEqual({ color: null, drive: { kind: null, power: null, side: null }, jumboFrame: null, slatCount: 0, slatColor: null, slatColorOther: null, laser: false });
 
     const locked = state.orders.find((order) => order.id === 'o-lock')!;
@@ -178,7 +178,7 @@ describe('migration v15: ürün tipleri, seçenekler, çift bölme, ek kalem (Te
     const jaluziWithOptions: ProductLayer = {
       ...jaluzi,
       options: { color: null, material: 'wood', variant: '25 mm', drive: { kind: 'motor', power: 'rechargeable', side: 'right' }, ribbon: true, ribbonColor: null, zigil: false },
-      addons: [{ id: 'ad1', name: 'Motor · Şarjlı', unit: 'adet', quantity: 1, unitPrice: null, source: 'drive', supplyStatus: 'not_ordered' }],
+      addons: [{ id: 'ad1', name: 'Motor · Şarjlı', unit: 'adet', quantity: 1, unitPrice: null, source: 'drive', supplyStatus: 'not_ordered', supplyOrderedAt: null }],
     };
     const layers: ProductLayer[] = [tul, wall, tulStor, storPart, jaluziWithOptions];
     const room: Room = {
@@ -238,7 +238,7 @@ describe('migration v15: ürün tipleri, seçenekler, çift bölme, ek kalem (Te
       insert(candidate, 'rustik_attachments', { id: 'tul1', rustik_layer_id: 'rus1', updated_at: NOW });
 
       expect(inspectBackup(candidate)).toMatchObject({ ok: true, customerCount: 1, orderCount: 1 });
-      expect(readUserVersion(candidate)).toBe(30);
+      expect(readUserVersion(candidate)).toBe(31);
       candidate.close();
 
       const live = openNodeDb();

@@ -98,8 +98,8 @@ describe('Sipariş Özeti store eylemleri', () => {
     const second = ms().addOrderItem(orderId, { name: 'Halka', quantity: null, unit: 'adet', unitPrice: null });
     expect(first).not.toBeNull();
     expect(order().items).toEqual([
-      { id: first, name: 'Korniş', quantity: 18, unit: 'mt', unitPrice: 250, supplyStatus: 'not_ordered' },
-      { id: second, name: 'Halka', quantity: null, unit: 'adet', unitPrice: null, supplyStatus: 'not_ordered' },
+      { id: first, name: 'Korniş', quantity: 18, unit: 'mt', unitPrice: 250, supplyStatus: 'not_ordered', supplyOrderedAt: null },
+      { id: second, name: 'Halka', quantity: null, unit: 'adet', unitPrice: null, supplyStatus: 'not_ordered', supplyOrderedAt: null },
     ]);
 
     const before = ms().orders;
@@ -115,7 +115,7 @@ describe('Sipariş Özeti store eylemleri', () => {
     const otherItem = order().items[1];
 
     ms().updateOrderItem(orderId, id, { name: 'Korniş Çubuğu', quantity: null, unit: 'm2', unitPrice: 300 });
-    expect(order().items[0]).toEqual({ id, name: 'Korniş Çubuğu', quantity: null, unit: 'm2', unitPrice: 300, supplyStatus: 'not_ordered' });
+    expect(order().items[0]).toEqual({ id, name: 'Korniş Çubuğu', quantity: null, unit: 'm2', unitPrice: 300, supplyStatus: 'not_ordered', supplyOrderedAt: null });
     expect(order().items[1]).toBe(otherItem);
     expect(order().items[1].id).toBe(other);
 

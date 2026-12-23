@@ -18,7 +18,7 @@ const shop: ShopSettings = { fabricAllowanceCm: null, shopName: 'Yıldırım Per
 
 const layer: ProductLayer = {
   id: 'l1',
-  type: 'tul', included: true, supplyStatus: 'not_ordered' as const, addons: [], options: { color: null, gather: null },
+  type: 'tul', included: true, supplyStatus: 'not_ordered' as const, supplyOrderedAt: null, addons: [], options: { color: null, gather: null },
   width: null,
   height: null,
   pricing: { fabricId: null, variantId: null, pleatTypeId: null, quantity: 3, quantityManual: true, unitPrice: 6709 },
@@ -49,7 +49,7 @@ function order(): Order {
     lockedAt: '2026-10-12T10:00:00.000Z',
     cancelledAt: null,
     contract: null,
-    items: [{ id: 'i1', name: 'Korniş', quantity: 2, unit: 'adet', unitPrice: 8888, supplyStatus: 'not_ordered' }],
+    items: [{ id: 'i1', name: 'Korniş', quantity: 2, unit: 'adet', unitPrice: 8888, supplyStatus: 'not_ordered', supplyOrderedAt: null }],
     rooms: [
       {
         id: 'r1',

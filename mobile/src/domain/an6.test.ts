@@ -6,7 +6,7 @@ import { pricingRowModel } from '../screens/measurement/components/pricingRowMod
 // Teslim Revize AN6: perde toplamı (ek kalemler dahil) ve tek para hata metni.
 
 const addon = (quantity: number | null, unitPrice: number | null): LayerAddon => ({
-  id: `a${quantity}${unitPrice}`, name: 'Slim farkı', unit: 'm2', quantity, unitPrice, source: 'variant', supplyStatus: 'not_ordered',
+  id: `a${quantity}${unitPrice}`, name: 'Slim farkı', unit: 'm2', quantity, unitPrice, source: 'variant', supplyStatus: 'not_ordered', supplyOrderedAt: null,
 });
 function layer(addons: LayerAddon[]): ProductLayer {
   const base = createMechanical('stor', null);

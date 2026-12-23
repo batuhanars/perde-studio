@@ -10,7 +10,7 @@ import {
 } from './supplyStatus';
 import type { LayerAddon, ProductLayer } from './types';
 
-const addon = (id: string, supplyStatus: SupplyStatus): LayerAddon => ({ id, name: 'Motor', unit: 'adet', quantity: 1, unitPrice: null, source: 'manual', supplyStatus });
+const addon = (id: string, supplyStatus: SupplyStatus): LayerAddon => ({ id, name: 'Motor', unit: 'adet', quantity: 1, unitPrice: null, source: 'manual', supplyStatus, supplyOrderedAt: null });
 
 const orderOf = (layers: ProductLayer[], items: Order['items'] = []): Pick<Order, 'rooms' | 'items'> => ({
   rooms: [{ id: 'r', sortIndex: 0, name: 'Salon', windows: [{ id: 'w', sortIndex: 0, widthSegments: [], leftHeight: null, rightHeight: null, productLayers: layers, canvasPosition: { x: 0, y: 0 }, note: null }] }],
@@ -31,12 +31,12 @@ describe('supplyStatus', () => {
 
 describe('orderSupplyCounts', () => {
   it('katman, ek kalem, aksesuar ve hediye sayılır', () => {
-    const tul: ProductLayer = { ...createTul(), supplyStatus: 'in_shop', addons: [addon('a1', 'ordered'), addon('a2', 'not_ordered')] };
-    const gun: ProductLayer = { ...createGuneslik(), supplyStatus: 'in_production' };
+    const tul: ProductLayer = { ...createTul(), supplyStatus: 'in_shop', supplyOrderedAt: null, addons: [addon('a1', 'ordered'), addon('a2', 'not_ordered')] };
+    const gun: ProductLayer = { ...createGuneslik(), supplyStatus: 'in_production', supplyOrderedAt: null };
     const counts = orderSupplyCounts(
       orderOf([tul, gun], [
-        { id: 'i1', name: 'Korniş', quantity: 1, unit: 'mt', unitPrice: 100, supplyStatus: 'not_ordered' },
-        { id: 'i2', name: 'Halka', quantity: 10, unit: 'adet', unitPrice: 0, supplyStatus: 'in_shop' }, // hediye
+        { id: 'i1', name: 'Korniş', quantity: 1, unit: 'mt', unitPrice: 100, supplyStatus: 'not_ordered', supplyOrderedAt: null },
+        { id: 'i2', name: 'Halka', quantity: 10, unit: 'adet', unitPrice: 0, supplyStatus: 'in_shop', supplyOrderedAt: null }, // hediye
       ]),
     );
     expect(counts).toEqual({ not_ordered: 2, ordered: 1, in_production: 1, in_shop: 2, total: 6 });

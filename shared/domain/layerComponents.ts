@@ -198,8 +198,8 @@ export function applyLayerComponent(
   const addons: LayerAddon[] =
     existing === undefined
       ? source === 'drive'
-        ? [{ id: newId(), ...fields, source, supplyStatus: DEFAULT_SUPPLY_STATUS }, ...after.addons]
-        : [...after.addons, { id: newId(), ...fields, source, supplyStatus: DEFAULT_SUPPLY_STATUS }]
+        ? [{ id: newId(), ...fields, source, supplyStatus: DEFAULT_SUPPLY_STATUS, supplyOrderedAt: null }, ...after.addons]
+        : [...after.addons, { id: newId(), ...fields, source, supplyStatus: DEFAULT_SUPPLY_STATUS, supplyOrderedAt: null }]
       : after.addons.map((addon) => (addon.id === existing.id ? { ...addon, ...fields } : addon));
   const result = patched.slice();
   result[index] = { ...after, addons } as ProductLayer;

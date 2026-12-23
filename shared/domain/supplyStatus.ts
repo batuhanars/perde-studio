@@ -82,8 +82,14 @@ export function notInShopDetail(counts: SupplyCounts): string {
   return `${missing} ürün henüz mağazada değil: ${parts.join(', ')}`;
 }
 
+type SupplyFields = Pick<ProductLayer, 'supplyStatus' | 'supplyOrderedAt'>;
+
+function sameSupply(a: SupplyFields, b: SupplyFields): boolean {
+  return a.supplyStatus === b.supplyStatus && a.supplyOrderedAt === b.supplyOrderedAt;
+}
+
 /**
- * Geri al / ileri al durumu ezmesin (Teslim Revize AK4): durum oda geçmişine ait değildir. Hedef (geçmiş anlık görüntüsü)
+ * Geri al / ileri al durumu ve sipariş tarihini ezmesin (Teslim Revize AK4, Ürün Takibi): ikisi de oda geçmişine ait değildir. Hedef (geçmiş anlık görüntüsü)
  * odadaki her katman ve ek kalem, `current` odada aynı `id` varsa onun durumunu alır; yoksa (silinmiş katman geri geliyor)
  * kendi değeri kalır. Değişen yoksa `target` AYNI nesne döner, değişmeyen alt ağaçlar da referansını korur.
  */
@@ -97,17 +103,17 @@ export function carrySupplyStatuses(target: Room, current: Room): Room {
     const productLayers = win.productLayers.map((layer) => {
       const now = layers.get(layer.id);
       if (now === undefined) return layer;
-      const nowAddons = new Map(now.addons.map((addon) => [addon.id, addon.supplyStatus]));
+      const nowAddons = new Map(now.addons.map((addon) => [addon.id, addon]));
       let addonsChanged = false;
       const addons = layer.addons.map((addon) => {
-        const status = nowAddons.get(addon.id);
-        if (status === undefined || status === addon.supplyStatus) return addon;
+        const fresh = nowAddons.get(addon.id);
+        if (fresh === undefined || sameSupply(fresh, addon)) return addon;
         addonsChanged = true;
-        return { ...addon, supplyStatus: status };
+        return { ...addon, supplyStatus: fresh.supplyStatus, supplyOrderedAt: fresh.supplyOrderedAt };
       });
-      if (!addonsChanged && now.supplyStatus === layer.supplyStatus) return layer;
+      if (!addonsChanged && sameSupply(now, layer)) return layer;
       windowChanged = true;
-      return { ...layer, supplyStatus: now.supplyStatus, addons: addonsChanged ? addons : layer.addons } as ProductLayer;
+      return { ...layer, supplyStatus: now.supplyStatus, supplyOrderedAt: now.supplyOrderedAt, addons: addonsChanged ? addons : layer.addons } as ProductLayer;
     });
     if (!windowChanged) return win;
     roomChanged = true;

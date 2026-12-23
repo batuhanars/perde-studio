@@ -7,7 +7,7 @@ import type { FonLayer, JaluziLayer, LayerAddon, ProductLayer, StorLayer, TulLay
 
 const patch = (layer: ProductLayer, next: Parameters<typeof applyOptionsPatch>[2]): ProductLayer => applyOptionsPatch([layer], layer.id, next)[0];
 const optionAddons = (layer: ProductLayer): LayerAddon[] => layer.addons.filter((addon) => addon.source === 'option');
-const addon = (name: string, over: Partial<LayerAddon> = {}): LayerAddon => ({ id: `a-${name}`, name, unit: 'adet', quantity: 1, unitPrice: null, source: 'option', supplyStatus: 'not_ordered', ...over });
+const addon = (name: string, over: Partial<LayerAddon> = {}): LayerAddon => ({ id: `a-${name}`, name, unit: 'adet', quantity: 1, unitPrice: null, source: 'option', supplyStatus: 'not_ordered', supplyOrderedAt: null, ...over });
 
 describe('toplama kalemi', () => {
   it('fon toplaması 1 adet kalem açar, kapanınca siler', () => {

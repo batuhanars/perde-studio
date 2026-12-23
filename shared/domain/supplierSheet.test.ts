@@ -21,7 +21,7 @@ const fabrics = [fabric('f1', 'D8', 'Linen', 'b1'), fabric('f2', 'Taç', 'Soft',
 
 function tul(id: string, fabricId: string | null, status: SupplyStatus = 'not_ordered', included = true): ProductLayer {
   return {
-    id, type: 'tul', included, supplyStatus: status, addons: [], options: { color: null, gather: null }, width: 200, height: 250,
+    id, type: 'tul', included, supplyStatus: status, supplyOrderedAt: null, addons: [], options: { color: null, gather: null }, width: 200, height: 250,
     pricing: { fabricId, variantId: null, pleatTypeId: null, quantity: 5, quantityManual: false, unitPrice: 670 },
     note: 'Dikkat',
   } as ProductLayer;

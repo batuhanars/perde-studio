@@ -37,7 +37,7 @@ const shop: ShopSettings = {
 
 const layer: ProductLayer = {
   id: 'l1',
-  type: 'tul', included: true, supplyStatus: 'not_ordered' as const, addons: [], options: { color: null, gather: null },
+  type: 'tul', included: true, supplyStatus: 'not_ordered' as const, supplyOrderedAt: null, addons: [], options: { color: null, gather: null },
   width: null,
   height: null,
   pricing: { fabricId: 'f1', variantId: null, pleatTypeId: null, quantity: 3, quantityManual: true, unitPrice: 6709 },
@@ -65,7 +65,7 @@ function input(customerName = 'Kazım'): OrderDocumentInput {
     lockedAt: '2026-10-12T10:00:00.000Z',
     cancelledAt: null,
     contract: null,
-    items: [{ id: 'i1', name: 'Korniş', quantity: 2, unit: 'adet', unitPrice: 8888, supplyStatus: 'not_ordered' }],
+    items: [{ id: 'i1', name: 'Korniş', quantity: 2, unit: 'adet', unitPrice: 8888, supplyStatus: 'not_ordered', supplyOrderedAt: null }],
     rooms: [
       {
         id: 'r1',
@@ -205,7 +205,7 @@ describe('renderDocumentHtml', () => {
   it('eksik ölçü kehribar kutuda, notlar yok', () => {
     const fon: ProductLayer = {
       id: 'l2',
-      type: 'fon', segmentId: null, included: true, supplyStatus: 'not_ordered' as const, addons: [], options: { color: null, gather: false, border: null, fringe: null, pompom: null },
+      type: 'fon', segmentId: null, included: true, supplyStatus: 'not_ordered' as const, supplyOrderedAt: null, addons: [], options: { color: null, gather: false, border: null, fringe: null, pompom: null },
       side: 'right',
       width: null,
       height: null,
@@ -243,7 +243,7 @@ describe('renderDocumentHtml', () => {
 
   it('teklif HTML içinde hediye kalemi sabit GIFT_LABEL (E2) yazar', () => {
     const data = input();
-    data.order.items = [{ id: 'i9', name: 'Halka', quantity: 20, unit: 'adet', unitPrice: 0, supplyStatus: 'not_ordered' }];
+    data.order.items = [{ id: 'i9', name: 'Halka', quantity: 20, unit: 'adet', unitPrice: 0, supplyStatus: 'not_ordered', supplyOrderedAt: null }];
     const html = renderDocumentHtml(buildOrderDocument(data, 'quote'), '');
     expect(html.split(GIFT_LABEL)).toHaveLength(3);
   });
@@ -261,7 +261,7 @@ describe('escapeHtml', () => {
 // Teslim Revize AO4: ek kalemli perde grubu, işaretli tutar kutusu ve eski (imzalı sözleşme) görüntü uyumu.
 describe('renderDocumentHtml: perde grubu (AO4)', () => {
   const addon = (id: string, name: string, quantity: number | null, unitPrice: number | null, source: 'manual' | 'variant') => ({
-    id, name, unit: 'adet' as const, quantity, unitPrice, source, supplyStatus: 'not_ordered' as const,
+    id, name, unit: 'adet' as const, quantity, unitPrice, source, supplyStatus: 'not_ordered' as const, supplyOrderedAt: null,
   });
   function grouped(): OrderDocumentInput {
     const base = input();

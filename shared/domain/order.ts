@@ -34,6 +34,8 @@ export interface OrderItem {
   unitPrice: number | null;
   /** Ürün durumu (Teslim Revize AK): `not_ordered` doğar. Hediye aksesuar da sayılır. */
   supplyStatus: SupplyStatus;
+  /** Sipariş tarihi (Ürün Takibi UT1), yalnız sunucu yazar. */
+  supplyOrderedAt: string | null;
 }
 
 /**

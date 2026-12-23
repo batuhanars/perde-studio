@@ -60,15 +60,15 @@ const tul = (overrides: Partial<TulLayer> = {}): TulLayer => ({
   id: 'p-tul',
   type: 'tul',
   included: true,
-  supplyStatus: 'ordered',
+  supplyStatus: 'ordered', supplyOrderedAt: null,
   options: { color: null, gather: null },
   pricing: { fabricId: 'f1', variantId: 'v1', pleatTypeId: 'pl1', quantity: 3.75, quantityManual: true, unitPrice: 99.99 },
   width: 150,
   height: 200,
   note: null,
   addons: [
-    { id: 'ad1', name: 'Kurdele', unit: 'mt', quantity: 4, unitPrice: 5.5, source: 'manual', supplyStatus: 'not_ordered' },
-    { id: 'ad2', name: 'Pens', unit: 'adet', quantity: 1, unitPrice: null, source: 'option', supplyStatus: 'not_ordered' },
+    { id: 'ad1', name: 'Kurdele', unit: 'mt', quantity: 4, unitPrice: 5.5, source: 'manual', supplyStatus: 'not_ordered', supplyOrderedAt: null },
+    { id: 'ad2', name: 'Pens', unit: 'adet', quantity: 1, unitPrice: null, source: 'option', supplyStatus: 'not_ordered', supplyOrderedAt: null },
   ],
   ...overrides,
 });
@@ -79,7 +79,7 @@ const fon: FonLayer = {
   side: 'left',
   segmentId: null,
   included: false,
-  supplyStatus: 'not_ordered',
+  supplyStatus: 'not_ordered', supplyOrderedAt: null,
   options: { color: null, gather: false, border: null, fringe: null, pompom: null },
   pricing: emptyPricing(),
   width: null,
@@ -92,7 +92,7 @@ const rustik: RustikLayer = {
   id: 'p-rustik',
   type: 'rustik',
   included: true,
-  supplyStatus: 'not_ordered',
+  supplyStatus: 'not_ordered', supplyOrderedAt: null,
   pricing: { ...emptyPricing(), quantity: 2, unitPrice: 40, unit: 'mt' },
   width: 200,
   note: null,
@@ -123,8 +123,8 @@ function order(overrides: Partial<Order> = {}, layers: ProductLayer[] = [tul(), 
     cancelledAt: null,
     contract: null,
     items: [
-      { id: 'i1', name: 'Korniş', quantity: 3, unit: 'adet', unitPrice: 15.25, supplyStatus: 'ordered' },
-      { id: 'i2', name: 'Halka', quantity: null, unit: 'adet', unitPrice: null, supplyStatus: 'not_ordered' },
+      { id: 'i1', name: 'Korniş', quantity: 3, unit: 'adet', unitPrice: 15.25, supplyStatus: 'ordered', supplyOrderedAt: null },
+      { id: 'i2', name: 'Halka', quantity: null, unit: 'adet', unitPrice: null, supplyStatus: 'not_ordered', supplyOrderedAt: null },
     ],
     rooms: [
       {
@@ -436,7 +436,7 @@ describe('yedek (test 6): v26 yedeği v27 uygulamada geri yüklenir', () => {
     const candidate = openNodeDb(backupPath);
     const inspection = inspectBackup(candidate);
     expect(inspection).toEqual({ ok: true, snapshotAt: T0, customerCount: 1, orderCount: 2 });
-    expect(readUserVersion(candidate)).toBe(30);
+    expect(readUserVersion(candidate)).toBe(31);
     candidate.close();
 
     // canlı veritabanı v27, içinde başka veri var

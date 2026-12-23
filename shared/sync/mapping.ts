@@ -1,5 +1,5 @@
 import type { PulledRow, PulledRows } from '../persistence/pulledRows';
-import { TABLE_COLUMNS, TABLES_PARENT_FIRST, type TableName, type TableRowMap } from '../persistence/rows';
+import { SERVER_ONLY_COLUMNS, TABLE_COLUMNS, TABLES_PARENT_FIRST, type TableName, type TableRowMap } from '../persistence/rows';
 
 /**
  * Yerel satır <-> bulut satırı eşlemesi (Senkron K4b-2, contract §4). SAF fonksiyonlar: Supabase import etmez,
@@ -87,6 +87,7 @@ const TIMESTAMP_COLUMNS: ReadonlySet<string> = new Set([
   'seller_signed_at',
   'reopened_at',
   'price_updated_at',
+  'supply_ordered_at',
 ]);
 
 /** `shop_settings` <-> `company_settings` ad eşlemesi (yerel -> bulut). Listede olmayanlar aynı ad. */
@@ -140,7 +141,7 @@ function toCloudSettings(row: Record<string, unknown>): CloudEntry {
 }
 
 /**
- * Bir yerel satırı bulut satırına çevirir. `fabrics.last_used_at` gitmez; `firm_id` ve `sync_*` zaten satırda yok.
+ * Bir yerel satırı bulut satırına çevirir. `fabrics.last_used_at` ve sunucu sütunları (`SERVER_ONLY_COLUMNS`) gitmez; `firm_id` ve `sync_*` zaten satırda yok.
  * `order_id` yerel satırdadır (v27), türetilmez. Çözülemeyen JSON metni satırı `invalid` yapar.
  */
 export function toCloud<T extends TableName>(table: T, localRow: LocalRow<T>): ToCloudResult {
@@ -152,7 +153,7 @@ export function toCloud<T extends TableName>(table: T, localRow: LocalRow<T>): T
   const localOnly = LOCAL_ONLY[table] ?? [];
   const cloud: CloudRow = {};
   for (const column of TABLE_COLUMNS[table] as readonly string[]) {
-    if (localOnly.includes(column)) continue;
+    if (localOnly.includes(column) || SERVER_ONLY_COLUMNS.has(column)) continue;
     let value: unknown = row[column] ?? null;
     if (BOOLEAN_COLUMNS.has(column)) value = row[column] === 1;
     else if (JSON_COLUMNS.has(column)) {

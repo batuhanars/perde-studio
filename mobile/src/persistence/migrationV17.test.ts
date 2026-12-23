@@ -82,15 +82,15 @@ describe('migration v17: katalogda serbest birim, quantity_unit CHECK (Teslim Re
 
     migrate(db);
 
-    expect(readUserVersion(db)).toBe(30);
-    expect(CURRENT_SCHEMA_VERSION).toBe(30);
+    expect(readUserVersion(db)).toBe(31);
+    expect(CURRENT_SCHEMA_VERSION).toBe(31);
     // Sütun kümesi ve sırası aynı, her satır birebir (silinmiş olanlar dahil).
     // `variant_id` v19'da sona eklenir (bu test tüm zinciri çalıştırır); gerisi aynı küme ve sıra, her satır birebir.
     // v27: `unit_price` `layer_prices`a taşındı, `order_id` eklendi (sütun kümesi bunlar dışında aynı).
     expect(db.all<{ name: string }>('PRAGMA table_info(product_layers)').map((column) => column.name).sort()).toEqual(
-      [...columnsBefore.filter((name) => name !== 'unit_price'), 'variant_id', 'supply_status', 'order_id', 'sync_pending', 'sync_rev', 'sync_changed_at'].sort(),
+      [...columnsBefore.filter((name) => name !== 'unit_price'), 'variant_id', 'supply_status', 'supply_ordered_at', 'order_id', 'sync_pending', 'sync_rev', 'sync_changed_at'].sort(),
     );
-    expect(layerRows(db).map(({ variant_id: _variantId, supply_status: _supply, order_id: _orderId, ...rest }) => rest)).toEqual(before);
+    expect(layerRows(db).map(({ variant_id: _variantId, supply_status: _supply, supply_ordered_at: _orderedAt, order_id: _orderId, ...rest }) => rest)).toEqual(before);
     expect(layerRows(db).filter((row) => row.type === 'rustik').map((row) => [row.id, row.quantity_unit])).toEqual([
       ['a-rustik-1', 'mt'],
       ['a-rustik-2', 'adet'],
@@ -98,7 +98,7 @@ describe('migration v17: katalogda serbest birim, quantity_unit CHECK (Teslim Re
     ]);
     expect(layerRows(db).filter((row) => row.type !== 'rustik').every((row) => row.quantity_unit === null)).toBe(true);
     expect(stripSync(db.all<Row>('SELECT * FROM rustik_attachments ORDER BY id')).map(({ order_id: _orderId, ...rest }) => rest)).toEqual(attachmentsBefore);
-    expect(stripSync(withPrices<Row>(db, 'layer_addons', 'ORDER BY id')).map(({ supply_status: _supply, order_id: _orderId, ...rest }) => rest)).toEqual(addonsBefore);
+    expect(stripSync(withPrices<Row>(db, 'layer_addons', 'ORDER BY id')).map(({ supply_status: _supply, supply_ordered_at: _orderedAt, order_id: _orderId, ...rest }) => rest)).toEqual(addonsBefore);
     expect(db.all('PRAGMA foreign_key_check')).toEqual([]);
     expect(db.all<{ foreign_keys: number }>('PRAGMA foreign_keys')[0].foreign_keys).toBe(1);
     // Geçici tablolar kalmaz, indeks yerinde.
@@ -126,7 +126,7 @@ describe('migration v17: katalogda serbest birim, quantity_unit CHECK (Teslim Re
     }
     expect(layers.find((layer) => layer.id === 'a-stor')).toMatchObject({ included: false, chainSide: 'right' });
     expect(layers.find((layer) => layer.id === 'a-jaluzi')!.addons).toEqual([
-      { id: 'ad1', name: 'Motor', unit: 'adet', quantity: 1, unitPrice: 1200, source: 'drive', supplyStatus: 'not_ordered' },
+      { id: 'ad1', name: 'Motor', unit: 'adet', quantity: 1, unitPrice: 1200, source: 'drive', supplyStatus: 'not_ordered', supplyOrderedAt: null },
     ]);
 
     const locked = state.orders.find((order) => order.id === 'o-lock')!;
@@ -169,14 +169,14 @@ describe('migration v17: katalogda serbest birim, quantity_unit CHECK (Teslim Re
     migrate(db);
     const first = layerRows(db);
     migrate(db);
-    expect(readUserVersion(db)).toBe(30);
+    expect(readUserVersion(db)).toBe(31);
     expect(layerRows(db)).toEqual(first);
   });
 
   it('boş veritabanından (v1 -> v17) kurulur', () => {
     const db = openNodeDb();
     migrate(db);
-    expect(readUserVersion(db)).toBe(30);
+    expect(readUserVersion(db)).toBe(31);
   });
 
   it('kalıcılık gidiş-dönüşü: varsayılan birim (alan yok, NULL), farklı birim (tül m², stor mt, jaluzi adet), rustik mt/adet', () => {
@@ -253,7 +253,7 @@ describe('migration v17: katalogda serbest birim, quantity_unit CHECK (Teslim Re
       insert(candidate, 'layer_addons', { id: 'ad1', layer_id: 'tul1', sort_index: 0, name: 'Ek', unit: 'mt', quantity: 1, unit_price: 5, source: 'manual', updated_at: NOW });
 
       expect(inspectBackup(candidate)).toMatchObject({ ok: true, customerCount: 1, orderCount: 1 });
-      expect(readUserVersion(candidate)).toBe(30);
+      expect(readUserVersion(candidate)).toBe(31);
       candidate.close();
 
       const live = openNodeDb();

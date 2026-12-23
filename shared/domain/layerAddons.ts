@@ -35,7 +35,7 @@ export function normalizeAddonInput(input: LayerAddonInput): LayerAddonInput | n
 export function withAddonAdded(layer: ProductLayer, input: LayerAddonInput): ProductLayer {
   const normalized = normalizeAddonInput(input);
   if (normalized === null) return layer;
-  const addon: LayerAddon = { id: newId(), ...normalized, source: 'manual', supplyStatus: DEFAULT_SUPPLY_STATUS };
+  const addon: LayerAddon = { id: newId(), ...normalized, source: 'manual', supplyStatus: DEFAULT_SUPPLY_STATUS, supplyOrderedAt: null };
   return { ...layer, addons: [...layer.addons, addon] } as ProductLayer;
 }
 
@@ -80,7 +80,7 @@ export function syncDriveAddon(before: ProductLayer, after: ProductLayer): Produ
   // Çalışma şekli değişti (redüktör → motor gibi): eski `drive` kalemi (redüktör) silinir, motor için taze kalem açılır.
   const kindChanged = driveBefore === null || driveBefore.kind !== driveAfter.kind;
   if (existing === undefined || kindChanged) {
-    const created: LayerAddon = { id: newId(), name, unit: 'adet', quantity: 1, unitPrice: null, source: 'drive', supplyStatus: DEFAULT_SUPPLY_STATUS };
+    const created: LayerAddon = { id: newId(), name, unit: 'adet', quantity: 1, unitPrice: null, source: 'drive', supplyStatus: DEFAULT_SUPPLY_STATUS, supplyOrderedAt: null };
     return { ...after, addons: [created, ...after.addons.filter((addon) => addon.source !== 'drive')] } as ProductLayer;
   }
   // Yalnız güç değişti: ad otomatikse güncellenir; katalogdan gelmiş ada dokunulmaz, fiyat kalır (Teslim Revize AH).
@@ -117,7 +117,7 @@ export function syncOptionAddons(before: ProductLayer, after: ProductLayer): Pro
   for (const name of now) {
     if (was.has(name) || !AUTO_ADDON_BASES.includes(name)) continue;
     if (addons.some((addon) => addon.source === 'option' && isBaseAddonName(addon.name, name))) continue;
-    const created: LayerAddon = { id: newId(), name, unit: 'adet', quantity: name === GATHER_ADDON_NAME ? gatherAddonQuantity(after) : 1, unitPrice: null, source: 'option', supplyStatus: DEFAULT_SUPPLY_STATUS };
+    const created: LayerAddon = { id: newId(), name, unit: 'adet', quantity: name === GATHER_ADDON_NAME ? gatherAddonQuantity(after) : 1, unitPrice: null, source: 'option', supplyStatus: DEFAULT_SUPPLY_STATUS, supplyOrderedAt: null };
     addons = [...addons, created];
   }
 
@@ -199,7 +199,7 @@ export function syncVariantAddon(
   const rest = after.addons.filter((addon) => addon.source !== 'variant');
   const spec = variantAddonFor(after, variants, freeTypes);
   if (spec === null) return rest.length === after.addons.length ? after : ({ ...after, addons: rest } as ProductLayer);
-  const created: LayerAddon = { id: newId(), ...spec, source: 'variant', supplyStatus: DEFAULT_SUPPLY_STATUS };
+  const created: LayerAddon = { id: newId(), ...spec, source: 'variant', supplyStatus: DEFAULT_SUPPLY_STATUS, supplyOrderedAt: null };
   return { ...after, addons: [created, ...rest] } as ProductLayer;
 }
 

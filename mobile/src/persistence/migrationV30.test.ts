@@ -19,9 +19,12 @@ const id = (n: number): string => `00000000-0000-4000-8000-${String(n).padStart(
 const X = { gone: id(201), goneAddon: id(202), mech: id(203), mechAddon: id(204) };
 
 /** v29 veritabanı: ortak fixture + mekanik katman, silinmiş katman ve bağlı satırları, karışık senkron durumları. */
-function seedV29(db: Db = openNodeDb()): Db {
+function seedV29(db: Db = openNodeDb(), { keepColumns = false } = {}): Db {
   for (let index = 0; index < 29; index += 1) db.exec(MIGRATIONS[index]);
   db.exec('PRAGMA user_version = 29');
+  // `applyRowOps` güncel sütunlarla yazar: v31 sütunları yazım boyunca eklenir, sonunda kaldırılır.
+  // `keepColumns`: güncel okuyucularla (`loadAll`, `TABLE_COLUMNS`) karşılaştırma için kalan kopya.
+  db.exec(MIGRATIONS[30]);
   seedFixture(db);
   const layer = FIXTURE.product_layers[0];
   const upserts: RowOp[] = [
@@ -51,11 +54,22 @@ function seedV29(db: Db = openNodeDb()): Db {
   for (const table of ['product_layers', 'rustik_attachments', 'layer_addons', 'layer_prices', 'addon_prices']) {
     db.run(`UPDATE ${table} SET firm_id = 'firma', sync_pending = 0, sync_rev = 7, sync_changed_at = NULL WHERE id IN (?, ?)`, [IDS.layerTul, IDS.addon]);
   }
+  if (!keepColumns) {
+    for (const table of ['product_layers', 'layer_addons', 'order_items']) db.exec(`ALTER TABLE ${table} DROP COLUMN supply_ordered_at`);
+  }
   return db;
 }
 
+const seededWithColumns = (): Db => seedV29(openNodeDb(), { keepColumns: true });
+
 const dump = (db: Db): Record<string, Row[]> =>
-  Object.fromEntries(TABLES_PARENT_FIRST.map((table) => [table, db.all<Row>(`SELECT * FROM ${table} ORDER BY id`)]));
+  Object.fromEntries(
+    TABLES_PARENT_FIRST.map((table) => [
+      table,
+      // v31 sütunu (hep NULL) bu testin konusu değil.
+      db.all<Row>(`SELECT * FROM ${table} ORDER BY id`).map(({ supply_ordered_at: _orderedAt, ...row }) => row as Row),
+    ]),
+  );
 
 const schema = (db: Db): { name: string; sql: string | null }[] =>
   db.all<{ name: string; sql: string | null }>("SELECT name, sql FROM sqlite_master WHERE type IN ('table', 'index') ORDER BY name");
@@ -82,15 +96,15 @@ describe('migration v30 (Teslim Revize BM): katlama', () => {
   it('dolu v29 -> v30: her tablonun satırları (silinmiş ve sync_* dahil) birebir', () => {
     const db = seedV29();
     const before = dump(db);
-    const loadedBefore = loadAll(db);
+    const loadedBefore = loadAll(seededWithColumns());
     for (const table of ['product_layers', 'rustik_attachments', 'layer_addons', 'layer_prices', 'addon_prices']) {
       expect(before[table].some((row) => row.deleted === 1)).toBe(true);
     }
 
     migrate(db);
 
-    expect(CURRENT_SCHEMA_VERSION).toBe(30);
-    expect(readUserVersion(db)).toBe(30);
+    expect(CURRENT_SCHEMA_VERSION).toBe(31);
+    expect(readUserVersion(db)).toBe(31);
     expect(dump(db)).toStrictEqual(before);
     expect(loadAll(db)).toStrictEqual(loadedBefore);
     expect(db.all('PRAGMA foreign_key_check')).toEqual([]);
@@ -102,7 +116,7 @@ describe('migration v30 (Teslim Revize BM): katlama', () => {
     const before = schema(db);
     migrate(db);
     const after = schema(db);
-    expect(after.map((item) => ({ ...item, sql: item.sql?.split(", 'katlama'").join('') ?? null }))).toStrictEqual(before.map((item) => ({ ...item })));
+    expect(after.map((item) => ({ ...item, sql: item.sql?.split(", 'katlama'").join('').split(', supply_ordered_at TEXT').join('') ?? null }))).toStrictEqual(before.map((item) => ({ ...item })));
     expect(after.find((item) => item.name === 'product_layers')!.sql!.split("'katlama'")).toHaveLength(4);
     expect(db.all('SELECT name FROM sqlite_temp_master')).toEqual([]);
     for (const table of ['rustik_attachments', 'layer_addons', 'layer_prices']) {
@@ -127,7 +141,7 @@ describe('migration v30 (Teslim Revize BM): katlama', () => {
     expect(() => db.run('INSERT INTO layer_prices (id, order_id, updated_at) VALUES (?, ?, ?)', ['yok', IDS.order, NOW])).toThrow();
     const first = dump(db);
     migrate(db);
-    expect(readUserVersion(db)).toBe(30);
+    expect(readUserVersion(db)).toBe(31);
     expect(dump(db)).toStrictEqual(first);
   });
 
@@ -137,14 +151,14 @@ describe('migration v30 (Teslim Revize BM): katlama', () => {
     try {
       const file = path.join(directory, 'v29.db');
       const source = seedV29();
-      const expected = restored(source);
+      const expected = restored(seededWithColumns());
       writeBackupFile(source, file, NOW);
 
       const candidate = openNodeDb(file);
       open.push(candidate);
       expect(readUserVersion(candidate)).toBe(29);
       expect(inspectBackup(candidate)).toMatchObject({ ok: true, snapshotAt: NOW });
-      expect(readUserVersion(candidate)).toBe(30);
+      expect(readUserVersion(candidate)).toBe(31);
       candidate.close();
       open.pop();
 

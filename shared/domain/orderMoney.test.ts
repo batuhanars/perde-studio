@@ -23,7 +23,7 @@ import type { LayerAddon, ProductLayer } from './types';
 const base = newOrder({ id: 'o1', customerId: 'c1', number: 1, orderDate: '2026-12-01T10:00:00.000Z' });
 const locked: Order = { ...base, lockedAt: '2026-12-02T10:00:00.000Z' };
 const item = { name: 'Korniş', quantity: 2, unit: 'mt' as const, unitPrice: 100 };
-const addon: LayerAddon = { id: 'a1', name: 'Motor', unit: 'adet', quantity: 1, unitPrice: null, source: 'manual', supplyStatus: 'not_ordered' };
+const addon: LayerAddon = { id: 'a1', name: 'Motor', unit: 'adet', quantity: 1, unitPrice: null, source: 'manual', supplyStatus: 'not_ordered', supplyOrderedAt: null };
 
 function withRoom(order: Order, layers: ProductLayer[]): Order {
   return {
@@ -100,7 +100,7 @@ describe('kapora ve ödemeler', () => {
 describe('aksesuar kalemleri', () => {
   it('kilitsizde ekler (not_ordered), kırpar, boş adı reddeder', () => {
     const next = withAddedItem(base, 'i1', { ...item, name: '  Korniş ' });
-    expect(next.items).toEqual([{ id: 'i1', ...item, supplyStatus: 'not_ordered' }]);
+    expect(next.items).toEqual([{ id: 'i1', ...item, supplyStatus: 'not_ordered', supplyOrderedAt: null }]);
     expect(withAddedItem(base, 'i2', { ...item, name: '   ' })).toBe(base);
     expect(withAddedItem(base, 'i2', { ...item, quantity: Number.POSITIVE_INFINITY })).toBe(base);
   });

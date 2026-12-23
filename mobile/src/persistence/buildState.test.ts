@@ -12,14 +12,14 @@ const T0 = '2026-10-09T10:00:00.000Z';
 const CATALOG = { brands: [], fabrics: [], pleatTypes: [], productVariants: [], contractClauses: [], settings: defaultShopSettings() };
 
 function fon(id: string, side: 'left' | 'right'): ProductLayer {
-  return { id, type: 'fon', segmentId: null, included: true, supplyStatus: 'not_ordered' as const, addons: [], options: { color: null, gather: false, border: null, fringe: null, pompom: null }, pricing: emptyPricing(), side, width: 180, height: 255, note: null };
+  return { id, type: 'fon', segmentId: null, included: true, supplyStatus: 'not_ordered' as const, supplyOrderedAt: null, addons: [], options: { color: null, gather: false, border: null, fringe: null, pompom: null }, pricing: emptyPricing(), side, width: 180, height: 255, note: null };
 }
 
 describe('buildState', () => {
   it('loadAll çıktısıyla elle verilen satırlardan kurulan çıktı eşittir', () => {
     const db = openNodeDb();
     migrate(db);
-    const rustik: ProductLayer = { id: 'p3', type: 'rustik', included: true, supplyStatus: 'not_ordered' as const, addons: [], attachedLayerIds: ['p2', 'p1'], pricing: { ...emptyPricing(), unit: 'mt' }, width: 364, note: null };
+    const rustik: ProductLayer = { id: 'p3', type: 'rustik', included: true, supplyStatus: 'not_ordered' as const, supplyOrderedAt: null, addons: [], attachedLayerIds: ['p2', 'p1'], pricing: { ...emptyPricing(), unit: 'mt' }, width: 364, note: null };
     const state = {
       ...CATALOG,
       customers: [{ id: 'c1', name: 'Ayşe', phone: null, address: null, createdAt: T0, archivedAt: null }],

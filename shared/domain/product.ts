@@ -106,7 +106,7 @@ export function detachFonsFromSegment(layers: readonly ProductLayer[], segmentId
 
 /** Yeni tül — ölçüler `null` (isteğe bağlı, §3g-4/1). */
 export function createTul(): TulLayer {
-  return { id: newId(), type: 'tul', width: null, height: null, pricing: emptyPricing(), note: null, included: true, supplyStatus: 'not_ordered' as const, addons: [], options: defaultOptions('tul') };
+  return { id: newId(), type: 'tul', width: null, height: null, pricing: emptyPricing(), note: null, included: true, supplyStatus: 'not_ordered' as const, supplyOrderedAt: null, addons: [], options: defaultOptions('tul') };
 }
 
 /** Yeni rustik — uzunluk `null` (elle girilir, ön değer yok, H3); atanan perdeler `attachedLayerIds`. */
@@ -119,7 +119,7 @@ export function createRustik(attachedLayerIds: readonly string[] = []): RustikLa
     pricing: { ...emptyPricing(), unit: 'mt' },
     note: null,
     included: true,
-    supplyStatus: 'not_ordered' as const,
+    supplyStatus: 'not_ordered' as const, supplyOrderedAt: null,
     addons: [],
   };
 }
@@ -213,7 +213,7 @@ export function createFon(side: CurtainSide, segmentId: string | null = null): F
     pricing: emptyPricing(),
     note: null,
     included: true,
-    supplyStatus: 'not_ordered' as const,
+    supplyStatus: 'not_ordered' as const, supplyOrderedAt: null,
     addons: [],
     options: defaultOptions('fon'),
   };
@@ -221,12 +221,12 @@ export function createFon(side: CurtainSide, segmentId: string | null = null): F
 
 /** Yeni güneşlik — tül gibi ölçüler `null` (isteğe bağlı), pencere başına sınır yok (F8). */
 export function createGuneslik(): GuneslikLayer {
-  return { id: newId(), type: 'guneslik', width: null, height: null, pricing: emptyPricing(), note: null, included: true, supplyStatus: 'not_ordered' as const, addons: [], options: defaultOptions('guneslik') };
+  return { id: newId(), type: 'guneslik', width: null, height: null, pricing: emptyPricing(), note: null, included: true, supplyStatus: 'not_ordered' as const, supplyOrderedAt: null, addons: [], options: defaultOptions('guneslik') };
 }
 
 /** Yeni duvar kağıdı (L2): ölçüler `null`, parçaya bağlı değil, pencere başına sınır yok. */
 export function createWallpaper(): DuvarKagidiLayer {
-  return { id: newId(), type: 'duvar_kagidi', width: null, height: null, pricing: emptyPricing(), note: null, included: true, supplyStatus: 'not_ordered' as const, addons: [] };
+  return { id: newId(), type: 'duvar_kagidi', width: null, height: null, pricing: emptyPricing(), note: null, included: true, supplyStatus: 'not_ordered' as const, supplyOrderedAt: null, addons: [] };
 }
 
 /**
@@ -248,7 +248,7 @@ export function createMechanical(
     segmentId,
     chainSide: null,
     included: true,
-    supplyStatus: 'not_ordered' as const,
+    supplyStatus: 'not_ordered' as const, supplyOrderedAt: null,
     addons: [],
     pairId: pair?.pairId ?? null,
     pairPart: pair?.pairPart ?? null,

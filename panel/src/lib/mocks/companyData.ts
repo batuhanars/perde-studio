@@ -120,6 +120,7 @@ function reportSeed(): Seed {
       pair_id: null,
       pair_part: null,
       supply_status: 'in_shop',
+      supply_ordered_at: null,
     })
     seed.layer_prices!.push({ id: layerId, order_id: orderId, unit_price: price })
     seed.order_prices!.push({
@@ -507,6 +508,7 @@ function buildSeed(): Seed {
         pair_id: null,
         pair_part: null,
         supply_status: 'not_ordered',
+        supply_ordered_at: null,
       },
       {
         id: id(61),
@@ -531,6 +533,7 @@ function buildSeed(): Seed {
         pair_id: null,
         pair_part: null,
         supply_status: 'not_ordered',
+        supply_ordered_at: null,
       },
       {
         id: id(62),
@@ -555,6 +558,7 @@ function buildSeed(): Seed {
         pair_id: null,
         pair_part: null,
         supply_status: 'ordered',
+        supply_ordered_at: null,
       },
       {
         id: id(63),
@@ -579,6 +583,7 @@ function buildSeed(): Seed {
         pair_id: null,
         pair_part: null,
         supply_status: 'not_ordered',
+        supply_ordered_at: null,
       },
       {
         id: id(64),
@@ -603,6 +608,7 @@ function buildSeed(): Seed {
         pair_id: null,
         pair_part: null,
         supply_status: 'not_ordered',
+        supply_ordered_at: null,
       },
       {
         id: id(65),
@@ -627,6 +633,7 @@ function buildSeed(): Seed {
         pair_id: null,
         pair_part: null,
         supply_status: 'not_ordered',
+        supply_ordered_at: null,
       },
       {
         id: id(66),
@@ -651,6 +658,7 @@ function buildSeed(): Seed {
         pair_id: null,
         pair_part: null,
         supply_status: 'ordered',
+        supply_ordered_at: null,
       },
     ],
     contract_clauses: [
@@ -687,6 +695,7 @@ function buildSeed(): Seed {
         quantity: 2,
         source: 'manual',
         supply_status: 'not_ordered',
+        supply_ordered_at: null,
       },
       {
         id: id(71),
@@ -698,6 +707,7 @@ function buildSeed(): Seed {
         quantity: 1,
         source: 'manual',
         supply_status: 'not_ordered',
+        supply_ordered_at: null,
       },
     ],
     addon_prices: [
@@ -714,6 +724,7 @@ function buildSeed(): Seed {
         quantity: 2,
         unit: 'adet',
         supply_status: 'ordered',
+        supply_ordered_at: null,
       },
       {
         id: id(81),
@@ -723,6 +734,7 @@ function buildSeed(): Seed {
         quantity: 1,
         unit: 'adet',
         supply_status: 'in_shop',
+        supply_ordered_at: null,
       },
       {
         id: id(82),
@@ -732,6 +744,7 @@ function buildSeed(): Seed {
         quantity: null,
         unit: 'adet',
         supply_status: 'not_ordered',
+        supply_ordered_at: null,
       },
     ],
     order_item_prices: [

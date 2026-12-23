@@ -1,4 +1,4 @@
-import { flattenOrder, type TableRowEntry } from '../persistence/rows';
+import { flattenOrder, sameLocalRow, type TableRowEntry } from '../persistence/rows';
 import { tombstoneEntryOf } from '../persistence/tombstone';
 import type { Order } from '../domain/order';
 import type { LocalRowEntry } from './pushPayload';
@@ -24,7 +24,7 @@ export function orderChangeRows(before: Order, after: Order): LocalRowEntry[] {
   for (const [id, entry] of now) {
     const previous = was.get(id);
     if (previous === undefined) out.push(entry);
-    else if (JSON.stringify(previous.row) !== JSON.stringify(entry.row)) out.push({ ...entry, before: previous.row });
+    else if (!sameLocalRow(previous.row, entry.row)) out.push({ ...entry, before: previous.row });
   }
   for (const [id, entry] of was) {
     if (!now.has(id)) out.push(tombstoneEntryOf(entry));

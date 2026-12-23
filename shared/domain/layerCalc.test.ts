@@ -6,7 +6,7 @@ import type { LayerAddon, ProductLayer } from './types';
 // Teslim Revize AO1: ortak hesap satırları ve kısa formül.
 
 const addon = (id: string, name: string, quantity: number | null, unitPrice: number | null, source: LayerAddon['source'] = 'manual', unit: LayerAddon['unit'] = 'adet'): LayerAddon => ({
-  id, name, unit, quantity, unitPrice, source, supplyStatus: 'not_ordered',
+  id, name, unit, quantity, unitPrice, source, supplyStatus: 'not_ordered', supplyOrderedAt: null,
 });
 function jaluzi(quantity: number | null, unitPrice: number | null, addons: LayerAddon[]): ProductLayer {
   const base = createMechanical('jaluzi', null);

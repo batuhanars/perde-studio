@@ -49,10 +49,10 @@ function v21Db(): Db {
 
 describe('migration v22 (Teslim Revize AK)', () => {
   it('sürüm 22; mevcut satırlar not_ordered, ayar NULL, veri korunur', () => {
-    expect(CURRENT_SCHEMA_VERSION).toBe(30);
+    expect(CURRENT_SCHEMA_VERSION).toBe(31);
     const db = v21Db();
     migrate(db);
-    expect(readUserVersion(db)).toBe(30);
+    expect(readUserVersion(db)).toBe(31);
     expect(db.all<Row>('SELECT id, supply_status FROM product_layers')).toEqual([{ id: 'l1', supply_status: 'not_ordered' }]);
     expect(db.all<Row>('SELECT id, supply_status FROM layer_addons')).toEqual([{ id: 'ad1', supply_status: 'not_ordered' }]);
     expect(db.all<Row>('SELECT id, supply_status FROM order_items')).toEqual([{ id: 'i1', supply_status: 'not_ordered' }]);
@@ -64,10 +64,10 @@ describe('migration v22 (Teslim Revize AK)', () => {
     expect(state.settings).toMatchObject({ fabricAllowanceCm: 20, ribbonSpacingCm: 40, deliveryReminderDays: null });
     const order = state.orders[0];
     expect(order.deliveryDate).toBe('2026-11-20');
-    expect(order.items[0]).toMatchObject({ name: 'Korniş', supplyStatus: 'not_ordered' });
+    expect(order.items[0]).toMatchObject({ name: 'Korniş', supplyStatus: 'not_ordered', supplyOrderedAt: null });
     const layer = order.rooms[0].windows[0].productLayers[0];
-    expect(layer).toMatchObject({ supplyStatus: 'not_ordered' });
-    expect(layer.addons[0]).toMatchObject({ name: 'Motor', supplyStatus: 'not_ordered' });
+    expect(layer).toMatchObject({ supplyStatus: 'not_ordered', supplyOrderedAt: null });
+    expect(layer.addons[0]).toMatchObject({ name: 'Motor', supplyStatus: 'not_ordered', supplyOrderedAt: null });
     expect(db.all('PRAGMA foreign_key_check')).toEqual([]);
   });
 
@@ -77,7 +77,7 @@ describe('migration v22 (Teslim Revize AK)', () => {
     const snapshot = () => JSON.stringify([db.all('SELECT * FROM product_layers'), db.all('SELECT * FROM shop_settings')]);
     const first = snapshot();
     migrate(db);
-    expect(readUserVersion(db)).toBe(30);
+    expect(readUserVersion(db)).toBe(31);
     expect(snapshot()).toBe(first);
   });
 
@@ -102,13 +102,13 @@ describe('migration v22 (Teslim Revize AK)', () => {
     const layer = {
       ...createTul(),
       id: 'l1',
-      supplyStatus: 'in_production' as const,
-      addons: [{ id: 'ad1', name: 'Motor', unit: 'adet' as const, quantity: 1, unitPrice: null, source: 'drive' as const, supplyStatus: 'ordered' as const }],
+      supplyStatus: 'in_production' as const, supplyOrderedAt: null,
+      addons: [{ id: 'ad1', name: 'Motor', unit: 'adet' as const, quantity: 1, unitPrice: null, source: 'drive' as const, supplyStatus: 'ordered' as const, supplyOrderedAt: null }],
     };
     const order: Order = {
       id: 'o1', customerId: 'c1', number: 1, status: 'measuring', orderDate: NOW, deliveryDate: null, modelNo: null, note: null, archivedAt: null,
       discount: null, discountPercent: null, discountDivisor: null, discountIncludesItems: true, deposit: null, depositMethod: null, payments: [], paymentTerms: null, lockedAt: null, cancelledAt: null, contract: null,
-      items: [{ id: 'i1', name: 'Korniş', quantity: 1, unit: 'mt', unitPrice: null, supplyStatus: 'in_shop' }],
+      items: [{ id: 'i1', name: 'Korniş', quantity: 1, unit: 'mt', unitPrice: null, supplyStatus: 'in_shop', supplyOrderedAt: null }],
       rooms: [{ id: 'r1', sortIndex: 0, name: 'Salon', windows: [{ id: 'w1', sortIndex: 0, widthSegments: [], leftHeight: null, rightHeight: null, productLayers: [layer], canvasPosition: { x: 0, y: 0 }, note: null }] }],
     };
     const customer = { id: 'c1', name: 'Ayşe', phone: null, address: null, createdAt: NOW, archivedAt: null };
@@ -125,7 +125,7 @@ describe('migration v22 (Teslim Revize AK)', () => {
 
     // Yalnız aksesuarın durumu değişir: katman satırı aynı kalır.
     db.run("UPDATE product_layers SET updated_at = 'eski'", []);
-    const changed = { ...order, items: [{ ...order.items[0], supplyStatus: 'ordered' as const }] };
+    const changed = { ...order, items: [{ ...order.items[0], supplyStatus: 'ordered' as const, supplyOrderedAt: null }] };
     expect(persister.flush({ ...state, orders: [changed] }).status).toBe('written');
     expect(db.all<Row>('SELECT supply_status FROM order_items')).toEqual([{ supply_status: 'ordered' }]);
     expect(db.all<Row>('SELECT supply_status, updated_at FROM product_layers')).toEqual([{ supply_status: 'in_production', updated_at: 'eski' }]);
@@ -149,7 +149,7 @@ describe('migration v22 (Teslim Revize AK)', () => {
       const candidate = openNodeDb(file);
       fillV21(candidate);
       expect(inspectBackup(candidate)).toMatchObject({ ok: true, customerCount: 1, orderCount: 1 });
-      expect(readUserVersion(candidate)).toBe(30);
+      expect(readUserVersion(candidate)).toBe(31);
       candidate.close();
 
       const live = openNodeDb();

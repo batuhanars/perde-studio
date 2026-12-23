@@ -2,15 +2,16 @@ import type { Db, SqlValue } from '@shared/persistence/db';
 import type { PulledRow, PulledRows } from '@shared/persistence/pulledRows';
 import type { RowOp } from './diff';
 import { TOMBSTONE_PURGE } from '@shared/persistence/tombstone';
-import { TABLE_COLUMNS, TABLES_PARENT_FIRST, type TableName, type TableRowMap } from '@shared/persistence/rows';
+import { SERVER_ONLY_COLUMNS, TABLE_COLUMNS, TABLES_PARENT_FIRST, type TableName, type TableRowMap } from '@shared/persistence/rows';
 
 function upsertSql(table: TableName): string {
   const columns = TABLE_COLUMNS[table] as readonly string[];
   // Senkron işaretleri (v26, K4b-1): yeni satır `sync_rev = 1`; var olan satırda artar, `sync_changed_at`
   // ilk bekleyen değişikliğin zamanında kalır. Bu kapıdan geçen her satır buluta gitmeyi bekler.
   const allColumns = [...columns, 'updated_at', 'deleted', 'sync_pending', 'sync_rev', 'sync_changed_at'];
+  // Sunucu sütunları yalnız çekmeyle güncellenir: yerel yazım (bayat store değeri dahil) üzerine yazmaz.
   const updates = [
-    ...[...columns.filter((column) => column !== 'id'), 'updated_at', 'deleted'].map((column) => `${column} = excluded.${column}`),
+    ...[...columns.filter((column) => column !== 'id' && !SERVER_ONLY_COLUMNS.has(column)), 'updated_at', 'deleted'].map((column) => `${column} = excluded.${column}`),
     'sync_pending = 1',
     `sync_rev = ${table}.sync_rev + 1`,
     `sync_changed_at = COALESCE(${table}.sync_changed_at, excluded.sync_changed_at)`,

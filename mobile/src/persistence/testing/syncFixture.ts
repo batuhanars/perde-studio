@@ -144,7 +144,7 @@ export const FIXTURE: { [T in TableName]: TableRowMap[T][] } = {
     },
   ],
   order_items: [
-    { id: IDS.item, order_id: IDS.order, sort_index: 0, name: 'Aksesuar', quantity: 3, unit: 'adet', supply_status: 'ordered' },
+    { id: IDS.item, order_id: IDS.order, sort_index: 0, name: 'Aksesuar', quantity: 3, unit: 'adet', supply_status: 'ordered', supply_ordered_at: null },
   ],
   order_item_prices: [{ id: IDS.item, order_id: IDS.order, unit_price: 15.25 }],
   order_payments: [{ id: IDS.payment, order_id: IDS.order, paid_on: '2026-11-29', amount: 250, method: 'transfer' }],
@@ -192,7 +192,7 @@ export const FIXTURE: { [T in TableName]: TableRowMap[T][] } = {
       options: '{"a":1,"b":[true,null]}',
       pair_id: null,
       pair_part: null,
-      supply_status: 'in_shop',
+      supply_status: 'in_shop', supply_ordered_at: null,
     },
     {
       id: IDS.layerFon,
@@ -216,7 +216,7 @@ export const FIXTURE: { [T in TableName]: TableRowMap[T][] } = {
       options: null,
       pair_id: null,
       pair_part: null,
-      supply_status: 'not_ordered',
+      supply_status: 'not_ordered', supply_ordered_at: null,
     },
     {
       id: IDS.layerRustik,
@@ -240,7 +240,7 @@ export const FIXTURE: { [T in TableName]: TableRowMap[T][] } = {
       options: null,
       pair_id: null,
       pair_part: null,
-      supply_status: 'not_ordered',
+      supply_status: 'not_ordered', supply_ordered_at: null,
     },
   ],
   layer_prices: [
@@ -259,7 +259,7 @@ export const FIXTURE: { [T in TableName]: TableRowMap[T][] } = {
       unit: 'mt',
       quantity: 4,
       source: 'manual',
-      supply_status: 'not_ordered',
+      supply_status: 'not_ordered', supply_ordered_at: null,
     },
   ],
   addon_prices: [{ id: IDS.addon, order_id: IDS.order, unit_price: 5.5 }],

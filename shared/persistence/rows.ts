@@ -179,6 +179,8 @@ export interface OrderItemRow {
   quantity: number | null;
   unit: FabricUnit;
   supply_status: SupplyStatus;
+  /** v31: sipariş tarihi; yalnız sunucu yazar (`SERVER_ONLY_COLUMNS`). */
+  supply_ordered_at: string | null;
 }
 
 export interface OrderPaymentRow {
@@ -250,6 +252,8 @@ export interface ProductLayerRow {
   pair_part: PairPart | null;
   /** Ürün durumu (v22, Revize AK). */
   supply_status: SupplyStatus;
+  /** v31: sipariş tarihi; yalnız sunucu yazar (`SERVER_ONLY_COLUMNS`). */
+  supply_ordered_at: string | null;
 }
 
 /** Katmanın ek kalemi (v15, L6). `layer_id` katmana bağlar; sıra `sort_index`. */
@@ -263,6 +267,8 @@ export interface LayerAddonRow {
   quantity: number | null;
   source: LayerAddon['source'];
   supply_status: SupplyStatus;
+  /** v31: sipariş tarihi; yalnız sunucu yazar (`SERVER_ONLY_COLUMNS`). */
+  supply_ordered_at: string | null;
 }
 
 /**
@@ -406,7 +412,7 @@ export const TABLE_COLUMNS: { [T in TableName]: readonly (keyof TableRowMap[T] &
     'payment_terms',
     'cancelled_at',
   ],
-  order_items: ['id', 'order_id', 'sort_index', 'name', 'quantity', 'unit', 'supply_status'],
+  order_items: ['id', 'order_id', 'sort_index', 'name', 'quantity', 'unit', 'supply_status', 'supply_ordered_at'],
   order_payments: ['id', 'order_id', 'paid_on', 'amount', 'method'],
   order_contracts: [
     'id',
@@ -445,9 +451,10 @@ export const TABLE_COLUMNS: { [T in TableName]: readonly (keyof TableRowMap[T] &
     'pair_id',
     'pair_part',
     'supply_status',
+    'supply_ordered_at',
   ],
   rustik_attachments: ['id', 'rustik_layer_id', 'order_id'],
-  layer_addons: ['id', 'layer_id', 'order_id', 'sort_index', 'name', 'unit', 'quantity', 'source', 'supply_status'],
+  layer_addons: ['id', 'layer_id', 'order_id', 'sort_index', 'name', 'unit', 'quantity', 'source', 'supply_status', 'supply_ordered_at'],
   brands: ['id', 'name', 'supplier_name', 'phone', 'email', 'address', 'note', 'created_at', 'archived_at'],
   fabrics: [
     'id',
@@ -495,6 +502,21 @@ export const TABLE_COLUMNS: { [T in TableName]: readonly (keyof TableRowMap[T] &
   fabric_prices: ['id', 'unit_price', 'price_updated_at'],
   variant_prices: ['id', 'unit_price'],
 };
+
+/**
+ * Yalnız sunucunun yazdığı sütunlar (Ürün Takibi UT1): çekmede okunur ve yerelde saklanır; push yüküne girmez,
+ * satır farkı sayılmaz, yerel güncelleme üzerine yazmaz.
+ */
+export const SERVER_ONLY_COLUMNS: ReadonlySet<string> = new Set(['supply_ordered_at']);
+
+/** İki yerel satır, sunucu sütunları dışında aynı mı. */
+export function sameLocalRow(a: object, b: object): boolean {
+  const left = a as Record<string, unknown>;
+  const right = b as Record<string, unknown>;
+  const keys = Object.keys(left);
+  if (keys.length !== Object.keys(right).length) return false;
+  return keys.every((key) => SERVER_ONLY_COLUMNS.has(key) || left[key] === right[key]);
+}
 
 // ---------------------------------------------------------------------------
 // domain -> satır
@@ -550,6 +572,7 @@ export function itemToRow(item: OrderItem, orderId: string, sortIndex: number): 
     quantity: item.quantity,
     unit: item.unit,
     supply_status: item.supplyStatus,
+    supply_ordered_at: item.supplyOrderedAt,
   };
 }
 
@@ -637,6 +660,7 @@ export function layerAddonRows(layer: ProductLayer, orderId: string): TableRowEn
         quantity: addon.quantity,
         source: addon.source,
         supply_status: addon.supplyStatus,
+        supply_ordered_at: addon.supplyOrderedAt,
       },
     },
     { table: 'addon_prices', id: addon.id, row: { id: addon.id, order_id: orderId, unit_price: addon.unitPrice } },
@@ -662,6 +686,7 @@ export function layerToRow(layer: ProductLayer, windowId: string, sortIndex: num
     quantity_manual: layer.pricing.quantityManual ? (1 as const) : (0 as const),
     included: layer.included ? (1 as const) : (0 as const),
     supply_status: layer.supplyStatus,
+    supply_ordered_at: layer.supplyOrderedAt,
     // Birim: rustikte hep (H4, kayıt yokken 'mt'); diğerlerinde yalnız varsayılandan farklıysa (Revize R), yoksa NULL.
     quantity_unit: layer.type === 'rustik' ? (layer.pricing.unit ?? ('mt' as const)) : (layer.pricing.unit ?? null),
     // Seçenek yalnız seçeneği olan tipte; varsayılana eşitse `NULL` (satır temiz kalır).
@@ -914,6 +939,7 @@ export function rowToAddon(row: LayerAddonRow, price?: AddonPriceRow): LayerAddo
     unitPrice: price?.unit_price ?? null,
     source: row.source,
     supplyStatus: readStatus(row.supply_status),
+    supplyOrderedAt: row.supply_ordered_at ?? null,
   };
 }
 
@@ -934,7 +960,7 @@ export function rowToLayer(
     // Varsayılan birimde alan eklenmez (Revize R): eski kayıtlar aynen kalır.
     ...(row.quantity_unit === null ? {} : { unit: row.quantity_unit }),
   };
-  const common = { id: row.id, pricing, note: row.note, included, supplyStatus: readStatus(row.supply_status), addons: [...addons] };
+  const common = { id: row.id, pricing, note: row.note, included, supplyStatus: readStatus(row.supply_status), supplyOrderedAt: row.supply_ordered_at ?? null, addons: [...addons] };
   switch (row.type) {
     case 'tul':
       return {
@@ -1019,7 +1045,7 @@ export function rowToRoom(row: RoomRow, windows: Window[]): Room {
 }
 
 export function rowToItem(row: OrderItemRow, price?: OrderItemPriceRow): OrderItem {
-  return { id: row.id, name: row.name, quantity: row.quantity, unit: row.unit, unitPrice: price?.unit_price ?? null, supplyStatus: readStatus(row.supply_status) };
+  return { id: row.id, name: row.name, quantity: row.quantity, unit: row.unit, unitPrice: price?.unit_price ?? null, supplyStatus: readStatus(row.supply_status), supplyOrderedAt: row.supply_ordered_at ?? null };
 }
 
 export function rowToPayment(row: OrderPaymentRow): OrderPayment {

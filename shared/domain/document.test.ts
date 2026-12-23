@@ -48,7 +48,7 @@ const shop: ShopSettings = { fabricAllowanceCm: 20, shopName: 'Yıldırım Perde
 
 const tul = (id: string, quantity: number | null, unitPrice: number | null): ProductLayer => ({
   id,
-  type: 'tul', included: true, supplyStatus: 'not_ordered' as const, addons: [], options: { color: null, gather: null },
+  type: 'tul', included: true, supplyStatus: 'not_ordered' as const, supplyOrderedAt: null, addons: [], options: { color: null, gather: null },
   width: null,
   height: null,
   pricing: pricing(quantity, unitPrice, { fabricId: 'f1', variantId: null, pleatTypeId: 'p1' }),
@@ -56,7 +56,7 @@ const tul = (id: string, quantity: number | null, unitPrice: number | null): Pro
 });
 const fon = (id: string, hasRustik: boolean, width: number | null): ProductLayer => ({
   id,
-  type: 'fon', segmentId: null, included: true, supplyStatus: 'not_ordered' as const, addons: [], options: { color: null, gather: false, border: null, fringe: null, pompom: null },
+  type: 'fon', segmentId: null, included: true, supplyStatus: 'not_ordered' as const, supplyOrderedAt: null, addons: [], options: { color: null, gather: false, border: null, fringe: null, pompom: null },
   side: 'left',
   width,
   height: null,
@@ -65,7 +65,7 @@ const fon = (id: string, hasRustik: boolean, width: number | null): ProductLayer
 });
 const stor = (id: string, segmentId: string | null): ProductLayer => ({
   id,
-  type: 'stor', included: true, supplyStatus: 'not_ordered' as const, addons: [], pairId: null, pairPart: null, options: { color: null, drive: { kind: null, power: null, side: null }, jumboFrame: null, slatCount: 0, slatColor: null, slatColorOther: null, laser: false }, chainSide: null,
+  type: 'stor', included: true, supplyStatus: 'not_ordered' as const, supplyOrderedAt: null, addons: [], pairId: null, pairPart: null, options: { color: null, drive: { kind: null, power: null, side: null }, jumboFrame: null, slatCount: 0, slatColor: null, slatColorOther: null, laser: false }, chainSide: null,
   width: 100,
   height: 150,
   pricing: pricing(1.5, 1000),
@@ -108,7 +108,7 @@ function build(overrides: Partial<Order> = {}): OrderDocumentInput {
     lockedAt: '2026-10-12T10:00:00.000Z',
     cancelledAt: null,
     contract: null,
-    items: [{ id: 'i1', name: 'Korniş', quantity: 2, unit: 'adet', unitPrice: 4500, supplyStatus: 'not_ordered' }],
+    items: [{ id: 'i1', name: 'Korniş', quantity: 2, unit: 'adet', unitPrice: 4500, supplyStatus: 'not_ordered', supplyOrderedAt: null }],
     rooms,
     ...overrides,
   };
@@ -216,7 +216,7 @@ describe('buildOrderDocument', () => {
     // Mutfak tülünde miktar boş: 1 satır; kalemin fiyatı dolu
     expect(buildOrderDocument(build(), 'quote').missingPriceNote).toBe('1 satırın fiyatı eksik; toplama dahil değil.');
     const input = build();
-    input.order.items.push({ id: 'i2', name: 'Halka', quantity: null, unit: 'adet', unitPrice: 5, supplyStatus: 'not_ordered' });
+    input.order.items.push({ id: 'i2', name: 'Halka', quantity: null, unit: 'adet', unitPrice: 5, supplyStatus: 'not_ordered', supplyOrderedAt: null });
     expect(buildOrderDocument(input, 'quote').missingPriceNote).toBe('2 satırın fiyatı eksik; toplama dahil değil.');
     const complete = build({
       rooms: [{ id: 'r', sortIndex: 0, name: 'S', windows: [win('w', 0, [stor('l', null)])] }],
@@ -251,9 +251,9 @@ describe('buildOrderDocument', () => {
   it('hediye: birim fiyat 0 -> "Hediye" (birim ve tutar), null -> "—"; toplama 0 girer, eksik sayılmaz', () => {
     const input = build({
       items: [
-        { id: 'i1', name: 'Halka', quantity: 20, unit: 'adet', unitPrice: 0, supplyStatus: 'not_ordered' },
-        { id: 'i2', name: 'Korniş', quantity: 2, unit: 'adet', unitPrice: 100, supplyStatus: 'not_ordered' },
-        { id: 'i3', name: 'Ray', quantity: 1, unit: 'adet', unitPrice: null, supplyStatus: 'not_ordered' },
+        { id: 'i1', name: 'Halka', quantity: 20, unit: 'adet', unitPrice: 0, supplyStatus: 'not_ordered', supplyOrderedAt: null },
+        { id: 'i2', name: 'Korniş', quantity: 2, unit: 'adet', unitPrice: 100, supplyStatus: 'not_ordered', supplyOrderedAt: null },
+        { id: 'i3', name: 'Ray', quantity: 1, unit: 'adet', unitPrice: null, supplyStatus: 'not_ordered', supplyOrderedAt: null },
       ],
     });
     const quote = buildOrderDocument(input, 'quote');

@@ -15,6 +15,7 @@ import {
   flattenRoom,
   pleatTypeToRow,
   productVariantToRow,
+  sameLocalRow,
   settingsToRow,
   TABLES_PARENT_FIRST,
   variantPriceToRow,
@@ -31,14 +32,6 @@ export type RowOp =
 
 /** Upsert'lerin tablo sırası: ebeveyn önce (FK); her fiyat tablosu ana tablosundan hemen sonra (`rows.ts`). */
 const TABLE_ORDER: readonly TableName[] = TABLES_PARENT_FIRST;
-
-function rowsEqual(a: object, b: object): boolean {
-  const left = a as Record<string, unknown>;
-  const right = b as Record<string, unknown>;
-  const keys = Object.keys(left);
-  if (keys.length !== Object.keys(right).length) return false;
-  return keys.every((key) => left[key] === right[key]);
-}
 
 function keyOf(entry: Pick<TableRowEntry, 'table' | 'id'>): string {
   return `${entry.table}:${entry.id}`;
@@ -60,7 +53,7 @@ function diffEntries(prev: readonly TableRowEntry[], next: readonly TableRowEntr
     const key = keyOf(entry);
     nextKeys.add(key);
     const before = prevByKey.get(key);
-    if (before === undefined || !rowsEqual(before.row, entry.row)) {
+    if (before === undefined || !sameLocalRow(before.row, entry.row)) {
       upserts.push({ kind: 'upsert', table: entry.table, row: entry.row } as RowOp);
     }
   }

@@ -12,7 +12,7 @@ import type { ProductLayer, Room } from './types';
  */
 
 /** Giriş alanları (kimliği çağıran üretir). Tablet `OrderItemInput` ile aynı tip. */
-export type OrderItemInput = Omit<OrderItem, 'id' | 'supplyStatus'>;
+export type OrderItemInput = Omit<OrderItem, 'id' | 'supplyStatus' | 'supplyOrderedAt'>;
 
 /** Durumu değişecek satır (Teslim Revize AK). */
 export type SupplyTarget =
@@ -133,7 +133,7 @@ export function withoutPayment(order: Order, paymentId: string): Order {
 export function withAddedItem(order: Order, id: string, input: OrderItemInput): Order {
   const fields = normalizeItemInput(input);
   if (fields === null || !canEditMoney(order, 'addItem')) return order;
-  return { ...order, items: [...order.items, { id, ...fields, supplyStatus: DEFAULT_SUPPLY_STATUS }] };
+  return { ...order, items: [...order.items, { id, ...fields, supplyStatus: DEFAULT_SUPPLY_STATUS, supplyOrderedAt: null }] };
 }
 
 export function withUpdatedItem(order: Order, itemId: string, input: OrderItemInput): Order {

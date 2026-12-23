@@ -43,7 +43,7 @@ describe('yerleşim -> desen alanları', () => {
     const { productLayerPlacements } = require('./productLayerGeometry') as typeof import('./productLayerGeometry');
     // eslint-disable-next-line @typescript-eslint/no-require-imports
     const { createMechanical, createTul } = require('../domain/product') as typeof import('../domain/product');
-    const stor = { ...createMechanical('stor', null), chainSide: 'right', included: false, supplyStatus: 'not_ordered' as const } as ReturnType<typeof createMechanical>;
+    const stor = { ...createMechanical('stor', null), chainSide: 'right', included: false, supplyStatus: 'not_ordered' as const, supplyOrderedAt: null } as ReturnType<typeof createMechanical>;
     const placements = productLayerPlacements([createTul(), stor], [], [], { left: 0, top: 0, right: 400, bottom: 300 }, null);
     expect(placements.map((p) => [p.type, p.included])).toEqual([['tul', true], ['stor', false]]);
     expect(placements[1].chainSide).toBe('right');
@@ -56,7 +56,7 @@ describe('tül kanatları, çizim sırası (Teslim C4)', () => {
   type PL = import('../domain/types').ProductLayer;
   const body = { left: 0, top: 0, right: 400, bottom: 300 };
   const guneslik = (id: string) =>
-    ({ id, type: 'guneslik', included: true, supplyStatus: 'not_ordered' as const, addons: [], options: { color: null }, pricing: emptyPricing(), width: null, height: null, note: null }) as PL;
+    ({ id, type: 'guneslik', included: true, supplyStatus: 'not_ordered' as const, supplyOrderedAt: null, addons: [], options: { color: null }, pricing: emptyPricing(), width: null, height: null, note: null }) as PL;
   const tul = (id: string) => ({ ...createTul(), id });
   const place = (layers: PL[]) => productLayerPlacements(layers, [], [], body, 400);
 
@@ -109,8 +109,8 @@ describe('tül kanatları, çizim sırası (Teslim C4)', () => {
   it('çizim listesi (AY2): güneşlik, mekanik kutular, tül, fon, zincirler (bütün kutulardan sonra), rustik', () => {
     const stor = (id: string) => ({ ...createMechanical('stor', null), id, chainSide: 'right' as const });
     const jaluzi = (id: string) => ({ ...createMechanical('jaluzi', null), id, chainSide: 'left' as const });
-    const rustik = { id: 'r', type: 'rustik', included: true, supplyStatus: 'not_ordered' as const, addons: [], width: null, attachedLayerIds: [], pricing: emptyPricing(), note: null } as PL;
-    const fon = { id: 'f', type: 'fon', side: 'left', included: true, supplyStatus: 'not_ordered' as const, width: null, height: null, pricing: emptyPricing(), note: null } as PL;
+    const rustik = { id: 'r', type: 'rustik', included: true, supplyStatus: 'not_ordered' as const, supplyOrderedAt: null, addons: [], width: null, attachedLayerIds: [], pricing: emptyPricing(), note: null } as PL;
+    const fon = { id: 'f', type: 'fon', side: 'left', included: true, supplyStatus: 'not_ordered' as const, supplyOrderedAt: null, width: null, height: null, pricing: emptyPricing(), note: null } as PL;
     const placements = place([rustik, fon, stor('s'), jaluzi('j'), tul('t'), guneslik('g')]);
     const list = layerDrawList(placements, body).map((item) => item.kind + ':' + item.placement.id);
     expect(list).toEqual(['shape:g', 'shape:s', 'shape:j', 'shape:t', 'shape:f', 'chain:s', 'chain:j', 'rustik:r']);

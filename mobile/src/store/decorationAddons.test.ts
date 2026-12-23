@@ -62,7 +62,7 @@ describe('fon: Bordür, Saçak, Bulyon', () => {
     const { windowId, layerId } = fonLayer();
     expect(addonsOf(0)).toEqual([]);
     ms().setLayerOptions(windowId, layerId, { border: 'left' });
-    expect(optionAddons(0)).toEqual([{ id: expect.any(String), name: 'Bordür', unit: 'adet', quantity: 1, unitPrice: null, source: 'option', supplyStatus: 'not_ordered' }]);
+    expect(optionAddons(0)).toEqual([{ id: expect.any(String), name: 'Bordür', unit: 'adet', quantity: 1, unitPrice: null, source: 'option', supplyStatus: 'not_ordered', supplyOrderedAt: null }]);
 
     ms().setLayerOptions(windowId, layerId, { fringe: 'right' });
     ms().setLayerOptions(windowId, layerId, { pompom: 'left' });

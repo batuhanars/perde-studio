@@ -54,15 +54,12 @@ export interface SupplierBrandSummary {
   noProductCount: number;
 }
 
-interface Place {
-  place: string;
+/** "Salon" ya da çok pencereli odada "Salon · Pencere 2" (föy ve Ürün Takibi). */
+export function supplyPlace(roomName: string, win: Window, windowCount: number): string {
+  return windowCount > 1 ? `${roomName} · Pencere ${win.sortIndex + 1}` : roomName;
 }
 
-function placeOf(roomName: string, win: Window, windowCount: number): Place {
-  return { place: windowCount > 1 ? `${roomName} · Pencere ${win.sortIndex + 1}` : roomName };
-}
-
-function sizeText(line: ReturnType<typeof docLine>): string {
+export function supplySizeText(line: ReturnType<typeof docLine>): string {
   if (line.type === 'rustik') return line.width.text;
   if (line.width.text === '—' && line.height.text === '—') return '—';
   return `${line.width.text} × ${line.height.text}`;
@@ -74,6 +71,14 @@ function resolveBrand(fabric: Fabric, brands: readonly Brand[]): Brand | null {
     if (linked !== undefined) return linked;
   }
   return findExistingBrand(brands, fabric.brand) ?? null;
+}
+
+/** Satırın marka grubu: marka kaydı (bağlı ya da metinden eşlenen), yoksa marka metni. Föy ve Ürün Takibi aynı kuralı kullanır. */
+export function fabricBrandGroup(fabric: Fabric, brands: readonly Brand[]): { key: string; brand: Brand | null; name: string } {
+  const brand = resolveBrand(fabric, brands);
+  return brand !== null
+    ? { key: brand.id, brand, name: brand.name }
+    : { key: `text:${brandKey(fabric.brand)}`, brand: null, name: fabric.brand };
 }
 
 /** Siparişin dahil katmanlarını markalara böler. Gruplar marka adına göre (Türkçe) sıralanır; satır sırası siparişteki sıradır. */
@@ -89,7 +94,7 @@ export function supplierBrandGroups(
   for (const room of order.rooms) {
     for (const win of room.windows) {
       const labels = productLayerLabels(win.productLayers);
-      const where = placeOf(room.name, win, room.windows.length);
+      const place = supplyPlace(room.name, win, room.windows.length);
       win.productLayers.forEach((layer, index) => {
         if (!isIncluded(layer)) return;
         const fabric = fabrics.find((candidate) => candidate.id === layer.pricing.fabricId);
@@ -97,18 +102,17 @@ export function supplierBrandGroups(
           noProductCount += 1;
           return;
         }
-        const brand = resolveBrand(fabric, brands);
-        const key = brand !== null ? brand.id : `text:${brandKey(fabric.brand)}`;
-        const group = groups.get(key) ?? { key, brand, name: brand !== null ? brand.name : fabric.brand, rows: [], notOrderedCount: 0 };
+        const identity = fabricBrandGroup(fabric, brands);
+        const group = groups.get(identity.key) ?? { ...identity, rows: [], notOrderedCount: 0 };
         const summary = summaryLayerGroup(layer, labels[index], labels[index], fabrics, pleatTypes, variants);
         const line = docLine(layer, summary.base, win);
         group.rows.push({
           layerId: layer.id,
-          place: where.place,
+          place,
           type: line.label,
           model: fabric.model,
           color: fabric.color,
-          size: sizeText(line),
+          size: supplySizeText(line),
           quantity: line.quantity,
           pile: summary.base.pleatName,
           details: line.options,
@@ -116,7 +120,7 @@ export function supplierBrandGroups(
           status: layer.supplyStatus,
         });
         if (layer.supplyStatus === DEFAULT_SUPPLY_STATUS) group.notOrderedCount += 1;
-        groups.set(key, group);
+        groups.set(identity.key, group);
       });
     }
   }

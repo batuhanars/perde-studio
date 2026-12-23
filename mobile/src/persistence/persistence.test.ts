@@ -94,7 +94,7 @@ function roundTrip(state: PersistedState): { db: Db; loaded: PersistedState } {
 
 describe('satır <-> domain gidiş-dönüşü', () => {
   it('tül (ölçüsüz): ölçüler NULL yazılır, null olarak döner', () => {
-    const tul: ProductLayer = { id: 'p1', type: 'tul', included: true, supplyStatus: 'not_ordered' as const, addons: [], options: { color: null, gather: null }, pricing: emptyPricing(), width: null, height: null, note: null };
+    const tul: ProductLayer = { id: 'p1', type: 'tul', included: true, supplyStatus: 'not_ordered' as const, supplyOrderedAt: null, addons: [], options: { color: null, gather: null }, pricing: emptyPricing(), width: null, height: null, note: null };
     const state = {
       ...CATALOG,
       customers: [makeCustomer()],
@@ -115,8 +115,8 @@ describe('satır <-> domain gidiş-dönüşü', () => {
   });
 
   it('fon: iki taraf; rustik ayrı ürün (B-d), zincir ve dahil değil kalıcı (B-f, B-g)', () => {
-    const left: ProductLayer = { id: 'p1', type: 'fon', segmentId: null, included: true, supplyStatus: 'not_ordered' as const, addons: [], options: { color: null, gather: false, border: null, fringe: null, pompom: null }, pricing: emptyPricing(), side: 'left', width: 180, height: 255, note: 'dikkat' };
-    const right: ProductLayer = { id: 'p2', type: 'fon', segmentId: null, included: true, supplyStatus: 'not_ordered' as const, addons: [], options: { color: null, gather: false, border: null, fringe: null, pompom: null }, pricing: emptyPricing(), side: 'right', width: null, height: null, note: null };
+    const left: ProductLayer = { id: 'p1', type: 'fon', segmentId: null, included: true, supplyStatus: 'not_ordered' as const, supplyOrderedAt: null, addons: [], options: { color: null, gather: false, border: null, fringe: null, pompom: null }, pricing: emptyPricing(), side: 'left', width: 180, height: 255, note: 'dikkat' };
+    const right: ProductLayer = { id: 'p2', type: 'fon', segmentId: null, included: true, supplyStatus: 'not_ordered' as const, supplyOrderedAt: null, addons: [], options: { color: null, gather: false, border: null, fringe: null, pompom: null }, pricing: emptyPricing(), side: 'right', width: null, height: null, note: null };
     const state = {
       ...CATALOG,
       customers: [makeCustomer()],
@@ -129,8 +129,8 @@ describe('satır <-> domain gidiş-dönüşü', () => {
     const rows = db.all<{ id: string; side: string }>('SELECT id, side FROM product_layers ORDER BY sort_index');
     expect(rows.map((row) => row.side)).toEqual(['left', 'right']);
 
-    const rustik: ProductLayer = { id: 'p3', type: 'rustik', included: false, supplyStatus: 'not_ordered' as const, addons: [], attachedLayerIds: [], pricing: { ...emptyPricing(), unit: 'mt' }, width: 364, note: null };
-    const stor: ProductLayer = { id: 'p4', type: 'stor', included: false, supplyStatus: 'not_ordered' as const, addons: [], pairId: null, pairPart: null, options: { color: null, drive: { kind: null, power: null, side: null }, jumboFrame: null, slatCount: 0, slatColor: null, slatColorOther: null, laser: false }, chainSide: 'right', pricing: emptyPricing(), width: 90, height: 150, note: null, segmentId: null };
+    const rustik: ProductLayer = { id: 'p3', type: 'rustik', included: false, supplyStatus: 'not_ordered' as const, supplyOrderedAt: null, addons: [], attachedLayerIds: [], pricing: { ...emptyPricing(), unit: 'mt' }, width: 364, note: null };
+    const stor: ProductLayer = { id: 'p4', type: 'stor', included: false, supplyStatus: 'not_ordered' as const, supplyOrderedAt: null, addons: [], pairId: null, pairPart: null, options: { color: null, drive: { kind: null, power: null, side: null }, jumboFrame: null, slatCount: 0, slatColor: null, slatColorOther: null, laser: false }, chainSide: 'right', pricing: emptyPricing(), width: 90, height: 150, note: null, segmentId: null };
     const second = {
       ...CATALOG,
       customers: [makeCustomer()],
@@ -146,10 +146,10 @@ describe('satır <-> domain gidiş-dönüşü', () => {
   });
 
   it('rustik ataması kalıcı: gidiş-dönüş, başka rustike taşıma, ataması düşme ve rustik silme', () => {
-    const left: ProductLayer = { id: 'p1', type: 'fon', segmentId: null, included: true, supplyStatus: 'not_ordered' as const, addons: [], options: { color: null, gather: false, border: null, fringe: null, pompom: null }, pricing: emptyPricing(), side: 'left', width: null, height: null, note: null };
-    const right: ProductLayer = { id: 'p2', type: 'fon', segmentId: null, included: true, supplyStatus: 'not_ordered' as const, addons: [], options: { color: null, gather: false, border: null, fringe: null, pompom: null }, pricing: emptyPricing(), side: 'right', width: null, height: null, note: null };
-    const rustikA: ProductLayer = { id: 'p3', type: 'rustik', included: true, supplyStatus: 'not_ordered' as const, addons: [], attachedLayerIds: ['p1', 'p2'], pricing: { ...emptyPricing(), unit: 'adet' }, width: 364, note: null };
-    const rustikB: ProductLayer = { id: 'p4', type: 'rustik', included: true, supplyStatus: 'not_ordered' as const, addons: [], attachedLayerIds: [], pricing: { ...emptyPricing(), unit: 'mt' }, width: null, note: null };
+    const left: ProductLayer = { id: 'p1', type: 'fon', segmentId: null, included: true, supplyStatus: 'not_ordered' as const, supplyOrderedAt: null, addons: [], options: { color: null, gather: false, border: null, fringe: null, pompom: null }, pricing: emptyPricing(), side: 'left', width: null, height: null, note: null };
+    const right: ProductLayer = { id: 'p2', type: 'fon', segmentId: null, included: true, supplyStatus: 'not_ordered' as const, supplyOrderedAt: null, addons: [], options: { color: null, gather: false, border: null, fringe: null, pompom: null }, pricing: emptyPricing(), side: 'right', width: null, height: null, note: null };
+    const rustikA: ProductLayer = { id: 'p3', type: 'rustik', included: true, supplyStatus: 'not_ordered' as const, supplyOrderedAt: null, addons: [], attachedLayerIds: ['p1', 'p2'], pricing: { ...emptyPricing(), unit: 'adet' }, width: 364, note: null };
+    const rustikB: ProductLayer = { id: 'p4', type: 'rustik', included: true, supplyStatus: 'not_ordered' as const, supplyOrderedAt: null, addons: [], attachedLayerIds: [], pricing: { ...emptyPricing(), unit: 'mt' }, width: null, note: null };
     const stateOf = (layers: ProductLayer[]) => ({
       ...CATALOG,
       customers: [makeCustomer()],
@@ -193,8 +193,8 @@ describe('satır <-> domain gidiş-dönüşü', () => {
   });
 
   it('mekanik: camlı (segment_id dolu) ve camsız (segmentId null)', () => {
-    const glassed: ProductLayer = { id: 'p1', type: 'stor', included: true, supplyStatus: 'not_ordered' as const, addons: [], pairId: null, pairPart: null, options: { color: null, drive: { kind: null, power: null, side: null }, jumboFrame: null, slatCount: 0, slatColor: null, slatColorOther: null, laser: false }, chainSide: null, pricing: emptyPricing(), width: 90, height: null, note: null, segmentId: 'w1-s1' };
-    const glassless: ProductLayer = { id: 'p2', type: 'plise', included: true, supplyStatus: 'not_ordered' as const, addons: [], pairId: null, pairPart: null, options: { color: null, kind: null, frameColor: null, pane: null }, chainSide: null, pricing: emptyPricing(), width: null, height: null, note: null, segmentId: null };
+    const glassed: ProductLayer = { id: 'p1', type: 'stor', included: true, supplyStatus: 'not_ordered' as const, supplyOrderedAt: null, addons: [], pairId: null, pairPart: null, options: { color: null, drive: { kind: null, power: null, side: null }, jumboFrame: null, slatCount: 0, slatColor: null, slatColorOther: null, laser: false }, chainSide: null, pricing: emptyPricing(), width: 90, height: null, note: null, segmentId: 'w1-s1' };
+    const glassless: ProductLayer = { id: 'p2', type: 'plise', included: true, supplyStatus: 'not_ordered' as const, supplyOrderedAt: null, addons: [], pairId: null, pairPart: null, options: { color: null, kind: null, frameColor: null, pane: null }, chainSide: null, pricing: emptyPricing(), width: null, height: null, note: null, segmentId: null };
     const bare: Window = makeWindow('w2', 1, [glassless], {
       widthSegments: [{ id: 'w2-s0', sortIndex: 0, kind: 'wall', width: null, note: null }],
     });
@@ -268,8 +268,8 @@ function tablesOf(ops: RowOp[]): string[] {
 }
 
 describe('diffOrders', () => {
-  const layerA: ProductLayer = { id: 'p1', type: 'tul', included: true, supplyStatus: 'not_ordered' as const, addons: [], options: { color: null, gather: null }, pricing: emptyPricing(), width: null, height: null, note: null };
-  const layerB: ProductLayer = { id: 'p2', type: 'stor', included: true, supplyStatus: 'not_ordered' as const, addons: [], pairId: null, pairPart: null, options: { color: null, drive: { kind: null, power: null, side: null }, jumboFrame: null, slatCount: 0, slatColor: null, slatColorOther: null, laser: false }, chainSide: null, pricing: emptyPricing(), width: null, height: null, note: null, segmentId: 'w1-s1' };
+  const layerA: ProductLayer = { id: 'p1', type: 'tul', included: true, supplyStatus: 'not_ordered' as const, supplyOrderedAt: null, addons: [], options: { color: null, gather: null }, pricing: emptyPricing(), width: null, height: null, note: null };
+  const layerB: ProductLayer = { id: 'p2', type: 'stor', included: true, supplyStatus: 'not_ordered' as const, supplyOrderedAt: null, addons: [], pairId: null, pairPart: null, options: { color: null, drive: { kind: null, power: null, side: null }, jumboFrame: null, slatCount: 0, slatColor: null, slatColorOther: null, laser: false }, chainSide: null, pricing: emptyPricing(), width: null, height: null, note: null, segmentId: 'w1-s1' };
   const base = [makeOrder([makeRoom('r1', 0, [makeWindow('w1', 0, [layerA, layerB]), makeWindow('w2', 1, [])])])];
 
   it('aynı referans -> []', () => {

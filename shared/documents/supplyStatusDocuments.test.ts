@@ -33,8 +33,8 @@ function orderWith(status: SupplyStatus): Order {
     id: 'l1',
     type: 'tul',
     included: true,
-    supplyStatus: status,
-    addons: [{ id: 'a1', name: 'Motor', unit: 'adet', quantity: 1, unitPrice: 1200, source: 'manual', supplyStatus: status }],
+    supplyStatus: status, supplyOrderedAt: null,
+    addons: [{ id: 'a1', name: 'Motor', unit: 'adet', quantity: 1, unitPrice: 1200, source: 'manual', supplyStatus: status, supplyOrderedAt: null }],
     options: { color: null, gather: null },
     width: null,
     height: null,
@@ -61,7 +61,7 @@ function orderWith(status: SupplyStatus): Order {
     lockedAt: '2026-10-12T10:00:00.000Z',
     cancelledAt: null,
     contract: null,
-    items: [{ id: 'i1', name: 'Korniş', quantity: 2, unit: 'adet', unitPrice: 8888, supplyStatus: status }],
+    items: [{ id: 'i1', name: 'Korniş', quantity: 2, unit: 'adet', unitPrice: 8888, supplyStatus: status, supplyOrderedAt: null }],
     rooms: [
       {
         id: 'r1',
@@ -129,7 +129,7 @@ describe('özet satırı', () => {
       rooms: [
         {
           ...order.rooms[0],
-          windows: [{ ...order.rooms[0].windows[0], productLayers: [{ ...layer, supplyStatus: 'ordered', addons: [{ ...layer.addons[0], supplyStatus: 'in_shop' }] }] }],
+          windows: [{ ...order.rooms[0].windows[0], productLayers: [{ ...layer, supplyStatus: 'ordered', supplyOrderedAt: null, addons: [{ ...layer.addons[0], supplyStatus: 'in_shop', supplyOrderedAt: null }] }] }],
         },
       ],
     };

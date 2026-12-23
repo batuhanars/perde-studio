@@ -26,17 +26,17 @@ function priced(quantity: number | null, unitPrice: number | null, extra: Partia
 }
 
 function tul(id: string, quantity: number | null, unitPrice: number | null, fabricId: string | null = null): ProductLayer {
-  return { id, type: 'tul', included: true, supplyStatus: 'not_ordered' as const, addons: [], options: { color: null, gather: null }, width: null, height: null, pricing: priced(quantity, unitPrice, { fabricId }), note: null };
+  return { id, type: 'tul', included: true, supplyStatus: 'not_ordered' as const, supplyOrderedAt: null, addons: [], options: { color: null, gather: null }, width: null, height: null, pricing: priced(quantity, unitPrice, { fabricId }), note: null };
 }
 
 function guneslik(id: string, quantity: number | null, unitPrice: number | null): ProductLayer {
-  return { id, type: 'guneslik', included: true, supplyStatus: 'not_ordered' as const, addons: [], options: { color: null }, width: null, height: null, pricing: priced(quantity, unitPrice), note: null };
+  return { id, type: 'guneslik', included: true, supplyStatus: 'not_ordered' as const, supplyOrderedAt: null, addons: [], options: { color: null }, width: null, height: null, pricing: priced(quantity, unitPrice), note: null };
 }
 
 function stor(id: string, quantity: number | null, unitPrice: number | null): ProductLayer {
   return {
     id,
-    type: 'stor', included: true, supplyStatus: 'not_ordered' as const, addons: [], pairId: null, pairPart: null, options: { color: null, drive: { kind: null, power: null, side: null }, jumboFrame: null, slatCount: 0, slatColor: null, slatColorOther: null, laser: false }, chainSide: null,
+    type: 'stor', included: true, supplyStatus: 'not_ordered' as const, supplyOrderedAt: null, addons: [], pairId: null, pairPart: null, options: { color: null, drive: { kind: null, power: null, side: null }, jumboFrame: null, slatCount: 0, slatColor: null, slatColorOther: null, laser: false }, chainSide: null,
     width: 100,
     height: 150,
     pricing: priced(quantity, unitPrice),
@@ -121,7 +121,7 @@ describe('orderMoney: iskonto böleni (Teslim Revize AG)', () => {
   });
 
   it('kapsam kuralı: aksesuar dahilse taban liste + aksesuar; değilse yalnız liste, aksesuar eklenir', () => {
-    const items = [{ id: 'i1', name: 'Korniş', quantity: 1, unit: 'adet' as const, unitPrice: 12000, supplyStatus: 'not_ordered' as const }];
+    const items = [{ id: 'i1', name: 'Korniş', quantity: 1, unit: 'adet' as const, unitPrice: 12000, supplyStatus: 'not_ordered' as const, supplyOrderedAt: null }];
     const included = orderMoney(order({ rooms: listOf(24000), items, discountDivisor: 1.2, discountIncludesItems: true }));
     expect(included.discount).toBe(6000);
     expect(included.grandTotal).toBeCloseTo(30000, 2);
@@ -161,7 +161,7 @@ describe('discountDisplay (A-c)', () => {
 
 describe('orderMoney: Ö1 para zinciri', () => {
   it('tasarım örneği: 160.348 - 22.348 = 138.000; + 4.500 = 142.500; kapora 73.500 -> kalan 69.000', () => {
-    const items: OrderItem[] = [{ id: 'i1', name: 'Korniş', quantity: 18, unit: 'mt', unitPrice: 250, supplyStatus: 'not_ordered' }];
+    const items: OrderItem[] = [{ id: 'i1', name: 'Korniş', quantity: 18, unit: 'mt', unitPrice: 250, supplyStatus: 'not_ordered', supplyOrderedAt: null }];
     const money = orderMoney(order({ rooms: listOf(160348), discount: 22348, deposit: 73500, items }));
     expect(money.listTotal).toBe(160348);
     expect(money.discount).toBe(22348);
@@ -207,8 +207,8 @@ describe('orderMoney: Ö1 para zinciri', () => {
 
   it('fiyatı eksik aksesuar kalemi toplama katılmaz ve ayrı sayılır', () => {
     const items: OrderItem[] = [
-      { id: 'i1', name: 'Korniş', quantity: 2, unit: 'mt', unitPrice: 50, supplyStatus: 'not_ordered' },
-      { id: 'i2', name: 'Halka', quantity: null, unit: 'adet', unitPrice: 5, supplyStatus: 'not_ordered' },
+      { id: 'i1', name: 'Korniş', quantity: 2, unit: 'mt', unitPrice: 50, supplyStatus: 'not_ordered', supplyOrderedAt: null },
+      { id: 'i2', name: 'Halka', quantity: null, unit: 'adet', unitPrice: 5, supplyStatus: 'not_ordered', supplyOrderedAt: null },
     ];
     const money = orderMoney(order({ items }));
     expect(money.accessories).toBe(100);
@@ -379,7 +379,7 @@ describe('orderWarningText: Ö5 şerit metni', () => {
   });
 
   it('yalnız eksik fiyat: ürün satırı + aksesuar kalemi birlikte sayılır', () => {
-    const items: OrderItem[] = [{ id: 'i1', name: 'Korniş', quantity: 3, unit: 'mt', unitPrice: null, supplyStatus: 'not_ordered' }];
+    const items: OrderItem[] = [{ id: 'i1', name: 'Korniş', quantity: 3, unit: 'mt', unitPrice: null, supplyStatus: 'not_ordered', supplyOrderedAt: null }];
     const rooms = [room('r1', 'Salon', [measured('w1', [tul('a', null, 5), tul('b', 1, 5)])])];
     expect(orderWarningText(order({ rooms, items }))).toBe('2 satırın fiyatı eksik');
   });
@@ -464,9 +464,9 @@ describe('orderDateFromDay (Teslim J4)', () => {
 
 describe('orderMoney: iskonto aksesuarı kapsıyor (Teslim J5)', () => {
   const items: OrderItem[] = [
-    { id: 'i1', name: 'Korniş', quantity: 18, unit: 'mt', unitPrice: 250, supplyStatus: 'not_ordered' },
-    { id: 'i2', name: 'Halka', quantity: 10, unit: 'adet', unitPrice: 0, supplyStatus: 'not_ordered' }, // hediye
-    { id: 'i3', name: 'Bilinmeyen', quantity: 3, unit: 'mt', unitPrice: null, supplyStatus: 'not_ordered' }, // fiyatı eksik
+    { id: 'i1', name: 'Korniş', quantity: 18, unit: 'mt', unitPrice: 250, supplyStatus: 'not_ordered', supplyOrderedAt: null },
+    { id: 'i2', name: 'Halka', quantity: 10, unit: 'adet', unitPrice: 0, supplyStatus: 'not_ordered', supplyOrderedAt: null }, // hediye
+    { id: 'i3', name: 'Bilinmeyen', quantity: 3, unit: 'mt', unitPrice: null, supplyStatus: 'not_ordered', supplyOrderedAt: null }, // fiyatı eksik
   ];
 
   it('true: taban liste + aksesuar; yüzde tabana uygulanır; Genel Toplam = Anlaşılan', () => {
@@ -538,7 +538,7 @@ describe('orderMoney: iskonto aksesuarı kapsıyor (Teslim J5)', () => {
 });
 
 describe('MoneyRow.sign (Teslim Revize AO1/5)', () => {
-  const items = [{ id: 'i1', name: 'Korniş', quantity: 1, unit: 'adet' as const, unitPrice: 500, supplyStatus: 'not_ordered' as const }];
+  const items = [{ id: 'i1', name: 'Korniş', quantity: 1, unit: 'adet' as const, unitPrice: 500, supplyStatus: 'not_ordered' as const, supplyOrderedAt: null }];
   const signs = (o: Order) => orderMoneyRows(o, orderMoney(o)).map((row) => [row.key, row.sign]);
 
   it('yeni sipariş (iskonto aksesuarı kapsar): + − = − =', () => {
@@ -575,7 +575,7 @@ describe('MoneyRow.sign (Teslim Revize AO1/5)', () => {
 
 describe('katman grubu (Teslim Revize AO3/18)', () => {
   const addon = (id: string, name: string, quantity: number | null, unitPrice: number | null, source: 'manual' | 'variant' = 'manual') => ({
-    id, name, unit: 'adet' as const, quantity, unitPrice, source, supplyStatus: 'not_ordered' as const,
+    id, name, unit: 'adet' as const, quantity, unitPrice, source, supplyStatus: 'not_ordered' as const, supplyOrderedAt: null,
   });
   const withAddons = (layer: ProductLayer, addons: ProductLayer['addons'], included = true): ProductLayer => ({ ...layer, addons, included }) as ProductLayer;
 

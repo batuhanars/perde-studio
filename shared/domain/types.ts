@@ -104,6 +104,8 @@ export interface LayerBase {
   included: boolean;
   /** Ürün durumu (Teslim Revize AK): `not_ordered` doğar. Belgeye basılmaz, fiyatı etkilemez. */
   supplyStatus: SupplyStatus;
+  /** Sipariş tarihi (Ürün Takibi UT1): yalnız sunucu yazar, istemci okur; push'a ve satır farkına girmez. */
+  supplyOrderedAt: string | null;
   /**
    * Ek kalemler (Teslim Revize L6): motor, ek parça gibi katmana bağlı ayrı fiyatlı satırlar.
    * Boş dizi = yok. Tutar `layerTotal`da katmanın tutarına eklenir.
@@ -127,10 +129,12 @@ export interface LayerAddon {
   source: 'manual' | 'drive' | 'option' | 'variant';
   /** Ürün durumu (Teslim Revize AK). */
   supplyStatus: SupplyStatus;
+  /** Sipariş tarihi (Ürün Takibi UT1), yalnız sunucu yazar. */
+  supplyOrderedAt: string | null;
 }
 
 /** Ek kalem formunun girdisi (L6): kimlik, kaynak ve durumu store verir (elle eklenen `manual`, `not_ordered`). */
-export type LayerAddonInput = Omit<LayerAddon, 'id' | 'source' | 'supplyStatus'>;
+export type LayerAddonInput = Omit<LayerAddon, 'id' | 'source' | 'supplyStatus' | 'supplyOrderedAt'>;
 
 /**
  * Tülün ölçüsü İSTEĞE BAĞLI (§3g-4/1): perdeci tülü ölçmediğini söylemişti
