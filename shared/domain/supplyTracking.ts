@@ -148,6 +148,9 @@ function orderCandidates(order: Order, catalog: SupplyTrackingInput): Candidate[
           orderedAt: layer.supplyOrderedAt,
         });
         for (const addon of layer.addons) {
+          // Tür farkı kalemi ürün değil fiyat farkıdır: ana katmanı takipteyken (ya da açık işte gizliyken) satır olmaz,
+          // sayılmaz; işaretlemede katmanla birlikte hareket eder (`supplyMarking.ts`).
+          if (addon.source === 'variant' && layer.supplyStatus !== 'in_shop') continue;
           out.push({
             group: EXTRA_GROUP,
             key: addon.id,
