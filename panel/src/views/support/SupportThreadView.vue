@@ -61,6 +61,13 @@ async function onClose(): Promise<void> {
 
 <template>
   <div class="max-w-3xl space-y-6">
+    <RouterLink
+      :to="{ name: 'support' }"
+      class="text-muted-foreground inline-block text-sm hover:underline"
+    >
+      {{ $t('support.back') }}
+    </RouterLink>
+
     <QueryState
       :pending="thread.isPending.value"
       :failed="thread.isError.value && !data"

@@ -1299,7 +1299,8 @@
     "recipient": "Alıcı",
     "replySubject": "Konu: Re: {subject}",
     "answer": "Cevapla",
-    "discard": "Vazgeç"
+    "discard": "Vazgeç",
+    "back": "← Destek"
   },
   "adminSupport": {
     "title": "Destek Talepleri",
@@ -1326,7 +1327,8 @@
         "grace": "Tolerans süresinde",
         "read_only": "Salt okunur"
       }
-    }
+    },
+    "back": "Destek taleplerine dön"
   },
   "announcements": {
     "title": "Duyurular",

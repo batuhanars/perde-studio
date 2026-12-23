@@ -22,7 +22,7 @@ const list = useAdminSupportList(filter, page)
 const rows = computed(() =>
   (list.data.value?.items ?? []).map((item) => ({
     id: item.id,
-    to: { name: 'admin-support-thread', params: { id: item.id } },
+    to: { name: 'admin-support-thread', params: { id: item.id }, query: route.query },
     subject: item.subject,
     meta: `#${item.no} · ${t(`support.category.${item.category}`)} · ${item.companyName ?? '—'}`,
     status: item.status,
