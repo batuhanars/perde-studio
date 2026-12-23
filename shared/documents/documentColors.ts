@@ -57,6 +57,9 @@ export const DOC_COLORS = {
   trim: '#8B3A62',
   pattern: '#C6D0D1',
   patternFill: '#8A9A9B',
+  /** Katlama (Teslim BM): koyu dolguda kat çizgisi ve gölgesi. `SKIA_COLORS` ile BİREBİR. */
+  white: '#FFFFFF',
+  black: '#000000',
   amberText: '#C97708',
   amberBg: '#FDF0DA',
   amberBorder: '#E79B23',

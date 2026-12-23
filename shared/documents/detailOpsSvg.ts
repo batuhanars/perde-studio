@@ -16,6 +16,9 @@ function r(value: number): number {
   return Math.round(value * 100) / 100;
 }
 
+/** Opaklık verilmeyen işlemde öznitelik yazılmaz: çıktı eskisiyle aynı kalır. */
+const opacityAttr = (opacity: number | undefined): string => (opacity === undefined ? '' : ` opacity="${r(opacity)}"`);
+
 export function detailOpsSvg(ops: readonly DrawOp[], frame: DetailFrame): string {
   const { originX, originY, scale: s } = frame;
   const X = (x: number) => r(originX + x * s);
@@ -25,7 +28,7 @@ export function detailOpsSvg(ops: readonly DrawOp[], frame: DetailFrame): string
     .map((batch) => {
       if (batch.kind === 'strokes') {
         const d = batch.paths.map((points) => points.map((p, i) => `${i === 0 ? 'M' : 'L'}${X(p.x)} ${Y(p.y)}`).join('')).join('');
-        return `<path d="${d}" fill="none" stroke="${batch.hex ?? DOC_COLORS[batch.color]}" stroke-width="${L(batch.width)}"/>`;
+        return `<path d="${d}" fill="none" stroke="${batch.hex ?? DOC_COLORS[batch.color]}" stroke-width="${L(batch.width)}"${opacityAttr(batch.opacity)}/>`;
       }
       if (batch.kind === 'dots') {
         return batch.circles
@@ -37,7 +40,7 @@ export function detailOpsSvg(ops: readonly DrawOp[], frame: DetailFrame): string
         const fill = op.fill === undefined ? 'none' : DOC_COLORS[op.fill];
         const stroke = op.stroke === undefined ? '' : ` stroke="${DOC_COLORS[op.stroke]}" stroke-width="${L(op.strokeWidth ?? 1)}"`;
         const radius = op.radius === undefined ? '' : ` rx="${L(op.radius)}"`;
-        return `<rect x="${X(op.x)}" y="${Y(op.y)}" width="${L(op.width)}" height="${L(op.height)}"${radius} fill="${fill}"${stroke}/>`;
+        return `<rect x="${X(op.x)}" y="${Y(op.y)}" width="${L(op.width)}" height="${L(op.height)}"${radius} fill="${fill}"${stroke}${opacityAttr(op.opacity)}/>`;
       }
       if (op.op === 'circle') {
         const fill = op.fill === undefined ? 'none' : DOC_COLORS[op.fill];

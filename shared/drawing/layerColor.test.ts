@@ -18,7 +18,7 @@ import { type BodyRect, productLayerPlacements } from './productLayerGeometry';
 
 /** Perde rengi (Teslim Revize AQ): her kapsamdaki tipte okuma, saklama, çizim dolgusu ve metne girmeme. */
 
-const SCOPE: readonly OptionedType[] = ['tul', 'guneslik', 'fon', 'stor', 'dikey_stor', 'zebra', 'tul_stor', 'jaluzi', 'plise'];
+const SCOPE: readonly OptionedType[] = ['tul', 'guneslik', 'fon', 'stor', 'dikey_stor', 'zebra', 'tul_stor', 'jaluzi', 'plise', 'katlama'];
 const BODY: BodyRect = { left: 0, top: 0, right: 400, bottom: 200 };
 const HEX = '#6D1F2F';
 

@@ -8,6 +8,9 @@ import { SKIA_COLORS } from '../../../theme/skiaColors';
  * `DrawOp` listesini çizim öğelerine çevirir; PDF'teki karşılığı `detailOpsSvg`. Art arda aynı
  * stildeki çizgiler ve dolu daireler tek `Path`e toplanır (`batchDrawOps`).
  */
+/** Opaklık yalnız verildiğinde prop olur; grubun opaklığıyla çarpılır. */
+const alpha = (opacity: number | undefined) => (opacity === undefined ? {} : { opacity });
+
 export function DetailOps({ ops }: { ops: readonly DrawOp[] }) {
   if (ops.length === 0) return null;
   return (
@@ -19,7 +22,7 @@ export function DetailOps({ ops }: { ops: readonly DrawOp[] }) {
             path.moveTo(points[0].x, points[0].y);
             for (let i = 1; i < points.length; i += 1) path.lineTo(points[i].x, points[i].y);
           }
-          return <Path key={index} path={path} color={batch.hex ?? SKIA_COLORS[batch.color]} style="stroke" strokeWidth={batch.width} />;
+          return <Path key={index} path={path} color={batch.hex ?? SKIA_COLORS[batch.color]} style="stroke" strokeWidth={batch.width} {...alpha(batch.opacity)} />;
         }
         if (batch.kind === 'dots') {
           const path = Skia.Path.Make();
@@ -33,7 +36,7 @@ export function DetailOps({ ops }: { ops: readonly DrawOp[] }) {
           return (
             <Group key={index}>
               {op.fill !== undefined && (
-                <Shape x={op.x} y={op.y} width={op.width} height={op.height} color={SKIA_COLORS[op.fill]} {...extra} />
+                <Shape x={op.x} y={op.y} width={op.width} height={op.height} color={SKIA_COLORS[op.fill]} {...extra} {...alpha(op.opacity)} />
               )}
               {op.stroke !== undefined && (
                 <Shape
@@ -45,6 +48,7 @@ export function DetailOps({ ops }: { ops: readonly DrawOp[] }) {
                   style="stroke"
                   strokeWidth={op.strokeWidth ?? 1}
                   {...extra}
+                  {...alpha(op.opacity)}
                 />
               )}
             </Group>

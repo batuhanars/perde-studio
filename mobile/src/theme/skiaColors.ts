@@ -68,6 +68,9 @@ export const SKIA_COLORS = {
   trim: '#8B3A62',
   pattern: '#C6D0D1',
   patternFill: '#8A9A9B',
+  /** Katlama (Teslim BM): koyu dolguda kat çizgisi ve gölgesi; açık dolguda `storBorder`. */
+  white: '#FFFFFF',
+  black: '#000000',
 
   /**
    * Tuvalin kılavuz ızgarası (G8, contract §7k) — tasarım satır 97'nin dört

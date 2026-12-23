@@ -13,10 +13,10 @@ export { GATHER_HEIGHT_RATIO };
  * aynı uzayda (tuvalde gövde koordinatı, PDF'te referans gövde); çizici ölçekler.
  */
 
-export type DetailColor = 'slat' | 'laser' | 'motor' | 'ribbon' | 'trim' | 'pattern' | 'patternFill' | 'frame';
+export type DetailColor = 'slat' | 'laser' | 'motor' | 'ribbon' | 'trim' | 'pattern' | 'patternFill' | 'frame' | 'storBorder' | 'white' | 'black';
 
 export type DrawOp =
-  | { op: 'line'; p1: Point; p2: Point; color: DetailColor; width: number; hex?: string }
+  | { op: 'line'; p1: Point; p2: Point; color: DetailColor; width: number; hex?: string; opacity?: number }
   | { op: 'polyline'; points: Point[]; color: DetailColor; width: number }
   | {
       op: 'rect';
@@ -28,6 +28,7 @@ export type DrawOp =
       stroke?: DetailColor;
       strokeWidth?: number;
       radius?: number;
+      opacity?: number;
     }
   | { op: 'circle'; center: Point; radius: number; fill?: DetailColor; stroke?: DetailColor; strokeWidth?: number }
   | { op: 'ellipse'; center: Point; rx: number; ry: number; stroke: DetailColor; strokeWidth: number };
@@ -86,6 +87,68 @@ function wallpaperDots(box: Box): DrawOp[] {
     }
   }
   return ops;
+}
+
+// ---------------------------------------------------------------------------
+// Teslim Revize BM: katlama perde
+
+/** Ana bölümün kutu yüksekliğine oranı; kalanı etek. */
+export const KATLAMA_MAIN_RATIO = 0.84;
+export const KATLAMA_FOLD_COUNT = 4;
+export const KATLAMA_HEM_WAVE_COUNT = 3;
+/** Her kat ve kıvrımın alt kısmındaki gölge: eşit dolu şeritler, yukarıdan aşağı koyulaşır (gradyan yok). */
+export const KATLAMA_SHADE_RATIO = 0.45;
+export const KATLAMA_SHADE_OPACITIES: readonly number[] = [0.06, 0.12, 0.2];
+/** Kat ve kıvrım sınırındaki yatay çizgi. */
+export const KATLAMA_LINE_WIDTH_DP = 1.2;
+export const KATLAMA_LINE_OPACITY = 0.6;
+/** Dolgu bundan koyuysa (WCAG göreli parlaklık) çizgi beyaz, gölge siyah ve bu kat daha opak. */
+export const KATLAMA_DARK_LUMINANCE = 0.25;
+export const KATLAMA_DARK_SHADE_FACTOR = 1.5;
+
+/** WCAG göreli parlaklık (0-1); `#RRGGBB` değilse `null`. */
+function relativeLuminance(hex: string): number | null {
+  const match = /^#([0-9a-f]{2})([0-9a-f]{2})([0-9a-f]{2})$/i.exec(hex);
+  if (match === null) return null;
+  const [r, g, b] = match.slice(1).map((pair) => {
+    const channel = parseInt(pair, 16) / 255;
+    return channel <= 0.04045 ? channel / 12.92 : ((channel + 0.055) / 1.055) ** 2.4;
+  });
+  return 0.2126 * r + 0.7152 * g + 0.0722 * b;
+}
+
+function katlamaFolds(box: Box, fillHex: string | null): DrawOp[] {
+  // Renk seçilmemişse dolgu açık stor zeminidir: koyu dal yalnız seçilen renkte.
+  const luminance = fillHex === null ? null : relativeLuminance(fillHex);
+  const dark = luminance !== null && luminance < KATLAMA_DARK_LUMINANCE;
+  const main = box.height * KATLAMA_MAIN_RATIO;
+  const heights = [
+    ...Array<number>(KATLAMA_FOLD_COUNT).fill(main / KATLAMA_FOLD_COUNT),
+    ...Array<number>(KATLAMA_HEM_WAVE_COUNT).fill((box.height - main) / KATLAMA_HEM_WAVE_COUNT),
+  ];
+  const shades: DrawOp[] = [];
+  const lines: DrawOp[] = [];
+  let top = box.y;
+  heights.forEach((height, piece) => {
+    const strip = (height * KATLAMA_SHADE_RATIO) / KATLAMA_SHADE_OPACITIES.length;
+    KATLAMA_SHADE_OPACITIES.forEach((opacity, index) => {
+      shades.push({
+        op: 'rect',
+        x: box.x,
+        y: top + height * (1 - KATLAMA_SHADE_RATIO) + strip * index,
+        width: box.width,
+        height: strip,
+        fill: dark ? 'black' : 'storBorder',
+        opacity: dark ? opacity * KATLAMA_DARK_SHADE_FACTOR : opacity,
+      });
+    });
+    top += height;
+    // Son parçanın altı kutu kenarıdır, çizgi çizilmez.
+    if (piece < heights.length - 1) {
+      lines.push({ op: 'line', p1: { x: box.x, y: top }, p2: { x: box.x + box.width, y: top }, color: dark ? 'white' : 'storBorder', width: KATLAMA_LINE_WIDTH_DP, opacity: KATLAMA_LINE_OPACITY });
+    }
+  });
+  return [...shades, ...lines];
 }
 
 // ---------------------------------------------------------------------------
@@ -364,7 +427,7 @@ const FON_EDGE_STEPS = 48;
 const BODY_EDGE_TOLERANCE_DP = 0.5;
 
 /** Perde rengi alan tipler (Teslim Revize AQ): fon + tül, güneşlik ve bütün mekanikler. Rustik ve duvar kağıdı almaz. */
-const COLORED_TYPES: ReadonlySet<string> = new Set(['tul', 'guneslik', 'fon', 'stor', 'dikey_stor', 'zebra', 'tul_stor', 'jaluzi', 'plise']);
+const COLORED_TYPES: ReadonlySet<string> = new Set(['tul', 'guneslik', 'fon', 'stor', 'dikey_stor', 'zebra', 'tul_stor', 'jaluzi', 'plise', 'katlama']);
 
 /**
  * Perde katmanının seçilmiş dolgu rengi (hex); seçilmemişse (ya da tipte renk yoksa) `null` ve çizici bugünkü
@@ -531,6 +594,8 @@ export function layerDetailOps(placement: LayerPlacement, body: BodyRect): DrawO
       // Tül bölmesi desensiz düz açık dolgu (Revize T3), üstünde tek motor silindiri (Revize AE: çiftin tepesi);
       // stor bölmesi yatay çizgili, motor çizmez.
       return placement.pairPart === 'tul' ? motorCylinder(box, body, drive) : storPattern(box);
+    case 'katlama':
+      return [...katlamaFolds(box, layerFillOverride(placement)), ...motorCylinder(box, body, drive)];
     case 'duvar_kagidi':
       return wallpaperDots(box);
     default:
@@ -544,7 +609,7 @@ export function layerDetailOps(placement: LayerPlacement, body: BodyRect): DrawO
  * öğe tek çizim öğesi olsun). Sıra korunur; dolu daire dışındaki şekiller kendi başına kalır. Saf.
  */
 export type DrawBatch =
-  | { kind: 'strokes'; color: DetailColor; width: number; hex?: string; paths: Point[][] }
+  | { kind: 'strokes'; color: DetailColor; width: number; hex?: string; opacity?: number; paths: Point[][] }
   | { kind: 'dots'; color: DetailColor; circles: { center: Point; radius: number }[] }
   | { kind: 'shape'; op: Extract<DrawOp, { op: 'rect' | 'circle' | 'ellipse' }> };
 
@@ -556,8 +621,9 @@ export function batchDrawOps(ops: readonly DrawOp[]): DrawBatch[] {
       const path = op.op === 'line' ? [op.p1, op.p2] : op.points;
       if (path.length < 2) continue;
       const hex = op.op === 'line' ? op.hex : undefined;
-      if (last?.kind === 'strokes' && last.color === op.color && last.width === op.width && last.hex === hex) last.paths.push(path);
-      else batches.push({ kind: 'strokes', color: op.color, width: op.width, ...(hex === undefined ? {} : { hex }), paths: [path] });
+      const opacity = op.op === 'line' ? op.opacity : undefined;
+      if (last?.kind === 'strokes' && last.color === op.color && last.width === op.width && last.hex === hex && last.opacity === opacity) last.paths.push(path);
+      else batches.push({ kind: 'strokes', color: op.color, width: op.width, ...(hex === undefined ? {} : { hex }), ...(opacity === undefined ? {} : { opacity }), paths: [path] });
     } else if (op.op === 'circle' && op.fill !== undefined && op.stroke === undefined) {
       if (last?.kind === 'dots' && last.color === op.fill) last.circles.push({ center: op.center, radius: op.radius });
       else batches.push({ kind: 'dots', color: op.fill, circles: [{ center: op.center, radius: op.radius }] });

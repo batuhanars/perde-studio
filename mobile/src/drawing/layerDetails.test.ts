@@ -29,7 +29,7 @@ const BODY: BodyRect = { left: 0, top: 0, right: 400, bottom: 200 };
 
 describe('M1: renkler ve placement girdisi', () => {
   it('detay renkleri tuval ve PDF için aynı değerde (frame, slat, laser, motor, ribbon, trim, pattern, patternFill)', () => {
-    const keys: DetailColor[] = ['slat', 'laser', 'motor', 'ribbon', 'trim', 'pattern', 'patternFill', 'frame'];
+    const keys: DetailColor[] = ['slat', 'laser', 'motor', 'ribbon', 'trim', 'pattern', 'patternFill', 'frame', 'storBorder', 'white', 'black'];
     for (const key of keys) expect(SKIA_COLORS[key]).toBe(DOC_COLORS[key]);
     expect(SKIA_COLORS.slat).toBe('#B7791F');
     expect(SKIA_COLORS.laser).toBe('#8B3A62');
@@ -800,5 +800,83 @@ describe('N1: pairPartBox', () => {
     const placements = productLayerPlacements([tul, stor] as ProductLayer[], [], [], BODY, 300);
     expect(placements).toHaveLength(2);
     for (const p of placements) expect(() => layerDetailOps(p, BODY)).not.toThrow();
+  });
+});
+
+// ---------------------------------------------------------------------------
+// Teslim Revize BM-2: katlama perde
+
+describe('katlama deseni', () => {
+  // kutu y 20, yükseklik 200: ana bölüm 168 (4 kat × 42), etek 32 (3 kıvrım × 10,667)
+  const place = (options?: Record<string, unknown>, extra: Partial<LayerPlacement> = {}) =>
+    box('katlama', { ...(options === undefined ? {} : { options: options as unknown as LayerPlacement['options'] }), ...extra }, { x: 100, y: 20, width: 80, height: 200 });
+  const rects = (ops: DrawOp[]) => ops.filter((op): op is Extract<DrawOp, { op: 'rect' }> => op.op === 'rect');
+  const starts = [0, 42, 84, 126, 168, 168 + 32 / 3, 168 + 64 / 3];
+  const heights = [42, 42, 42, 42, 32 / 3, 32 / 3, 32 / 3];
+
+  it('yedi parçanın alt %45inde üç eşit dolu şerit: 0,06 · 0,12 · 0,20', () => {
+    const shades = rects(layerDetailOps(place(), BODY));
+    expect(shades).toHaveLength(21);
+    starts.forEach((start, piece) => {
+      const strip = heights[piece] * 0.15;
+      [0.06, 0.12, 0.2].forEach((opacity, index) => {
+        const shade = shades[piece * 3 + index];
+        expect(shade).toMatchObject({ x: 100, width: 80, fill: 'storBorder', opacity });
+        expect(shade.stroke).toBeUndefined();
+        expect(shade.y).toBeCloseTo(20 + start + heights[piece] * 0.55 + strip * index);
+        expect(shade.height).toBeCloseTo(strip);
+      });
+    });
+  });
+
+  it('parça sınırlarında altı çizgi (1,2 dp, 0,6); alt kenara çizgi yok', () => {
+    const found = lines(layerDetailOps(place(), BODY));
+    expect(found).toHaveLength(6);
+    found.forEach((line, index) => {
+      expect(line).toMatchObject({ color: 'storBorder', width: 1.2, opacity: 0.6 });
+      expect(line.p1).toEqual({ x: 100, y: expect.closeTo(20 + starts[index + 1]) });
+      expect(line.p2).toEqual({ x: 180, y: expect.closeTo(20 + starts[index + 1]) });
+    });
+  });
+
+  it('koyu dolguda çizgi beyaz, gölge siyah ve 1,5 kat; açık dolguda storBorder', () => {
+    const dark = layerDetailOps(place({ color: '#1C1C1C' }), BODY);
+    expect(lines(dark).every((line) => line.color === 'white' && line.opacity === 0.6)).toBe(true);
+    expect(rects(dark).every((rect) => rect.fill === 'black')).toBe(true);
+    rects(dark).slice(0, 3).forEach((rect, index) => expect(rect.opacity).toBeCloseTo([0.09, 0.18, 0.3][index]));
+    const light = layerDetailOps(place({ color: '#E9DEC4' }), BODY);
+    expect(rects(light)[0]).toMatchObject({ fill: 'storBorder', opacity: 0.06 });
+  });
+
+  it('eşik WCAG göreli parlaklığı 0,25: #898989 (0,2502) açık, #888888 (0,2462) koyu', () => {
+    expect(lines(layerDetailOps(place({ color: '#898989' }), BODY))[0].color).toBe('storBorder');
+    expect(lines(layerDetailOps(place({ color: '#888888' }), BODY))[0].color).toBe('white');
+  });
+
+  it('dolgu stor zemini, seçilen renk onun yerine; motorda silindir çizilir', () => {
+    expect(boxBase(place())).toEqual({ fill: 'storFill', border: 'storBorder' });
+    expect(layerFillOverride(place({ color: '#E9DEC4' }))).toBe('#E9DEC4');
+    const motor = layerDetailOps(place({ color: null, drive: { kind: 'motor', power: null, side: 'left' } }), BODY);
+    expect(motor.some((op) => op.op === 'rect' && op.fill === 'motor')).toBe(true);
+  });
+
+  it('manuelde zincir mevcut yoldan', () => {
+    expect(chainShape(place(undefined, { chainSide: 'right' }), { bottom: 300 })).not.toBeNull();
+  });
+});
+
+describe('opaklık (BM-2)', () => {
+  const line = (opacity?: number): DrawOp => ({ op: 'line', p1: { x: 0, y: 0 }, p2: { x: 1, y: 1 }, color: 'storBorder', width: 1, ...(opacity === undefined ? {} : { opacity }) });
+  const frame = { originX: 0, originY: 0, scale: 1 };
+
+  it('farklı opaklıktaki çizgiler birleşmez, aynı olanlar birleşir', () => {
+    expect(batchDrawOps([line(0.6), line(0.6), line(0.2), line()])).toHaveLength(3);
+  });
+
+  it('SVG: verilen opaklık yazılır, verilmeyende öznitelik yok', () => {
+    const rect: DrawOp = { op: 'rect', x: 1, y: 2, width: 3, height: 4, fill: 'black', opacity: 0.12 };
+    expect(detailOpsSvg([rect], frame)).toBe(`<rect x="1" y="2" width="3" height="4" fill="${DOC_COLORS.black}" opacity="0.12"/>`);
+    expect(detailOpsSvg([line(0.6)], frame)).toBe(`<path d="M0 0L1 1" fill="none" stroke="${DOC_COLORS.storBorder}" stroke-width="1" opacity="0.6"/>`);
+    expect(detailOpsSvg([line()], frame)).not.toContain('opacity');
   });
 });
