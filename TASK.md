@@ -2888,3 +2888,10 @@ Contract: `contracts/archive/TESLIM_REVIZE_BM_CONTRACT.md`
 - [x] Dev: panel, commit
 - [x] PM: emülatör + panel §4 kabul, push (12-23; AAB sonraki perdeci revizesiyle)
 - [x] Ek: bayat 5 pgTAP düzeltildi (`925d8be`, canlı provada 183/183); panelde müşteri kartında ad kırpılmıyor (`287efd6`)
+
+### Web Rapor + Muhasebe (`contracts/WEB_RAPOR_MUHASEBE_CONTRACT.md`)
+
+- [ ] RM1 dev: ortak hesap + testler, commit
+- [ ] RM2 dev: Muhasebe sayfası + Excel/PDF, commit
+- [ ] RM3 dev: ana sayfa raporu + grafikler, commit
+- [ ] PM: §8 kabul, push
