@@ -1,5 +1,6 @@
 <script setup lang="ts">
 import HomeInactiveBanner from './components/HomeInactiveBanner.vue'
+import HomeReport from './components/HomeReport.vue'
 import HomeSummary from './components/HomeSummary.vue'
 import { PLAY_LIVE, PLAY_URL } from '@/lib/appLinks'
 
@@ -30,6 +31,8 @@ const { current: deletion } = useAccountDeletion()
     <p v-else-if="statusState === 'ready'" class="text-muted-foreground text-sm">
       {{ t('home.noCompany') }}
     </p>
+
+    <HomeReport v-if="status" />
 
     <Card v-if="PLAY_LIVE" class="gap-1 p-4">
       <p class="text-muted-foreground text-sm">{{ t('home.getAppHint') }}</p>

@@ -7,10 +7,10 @@
 import { istanbulDayKey } from './accountAccess';
 import { orderDay, type DateRange } from './archiveSearch';
 import { isArchived, type Customer } from './customer';
-import { isOrderCancelled, isOrderOpen, type Order, type PaymentMethod } from './order';
+import { roomMissing } from './missing';
+import { isOrderCancelled, isOrderOpen, orderBadge, type Order, type PaymentMethod } from './order';
 import { deliveryDateToPickerValue, orderMoney } from './orderSummary';
 import {
-  buildReport,
   collectionsInRange,
   hasMissingPrice,
   isReceivableOrder,
@@ -42,15 +42,34 @@ export interface MonthPoint {
   received: number;
 }
 
-/** Bu ay dahil son `months` ay, eskiden yeniye. Her ay o ayın `buildReport`udur. */
+/**
+ * Bu ay dahil son `months` ay, eskiden yeniye. Rakamlar o ayın `buildReport`uyla aynıdır (aynı kurallar, testle
+ * bağlı); ay ay `buildReport` çağırmak yerine tek geçiş: `orderMoney` iş başına bir kez (ana sayfa her canlı
+ * yenilemede hesaplar).
+ */
 export function monthlySeries(orders: readonly Order[], today: string, months: number): MonthPoint[] {
   const year = Number(today.slice(0, 4));
   const month = Number(today.slice(5, 7));
-  return Array.from({ length: months }, (_, index) => {
+  const points = Array.from({ length: months }, (_, index): MonthPoint => {
     const first = new Date(Date.UTC(year, month - months + index, 1)).toISOString().slice(0, 10);
-    const report = buildReport({ orders, range: reportPresetRange('thisMonth', first), today });
-    return { month: first.slice(0, 7), revenue: report.revenue.total, received: report.received.total };
+    return { month: first.slice(0, 7), revenue: 0, received: 0 };
   });
+  const byMonth = new Map(points.map((point) => [point.month, point]));
+  const range = { from: `${points[0].month}-01`, to: reportPresetRange('thisMonth', today).to };
+
+  for (const order of orders) {
+    if (isOrderCancelled(order)) continue;
+    const money = orderMoney(order);
+    for (const entry of collectionsInRange(order, money, range)) {
+      const point = byMonth.get(entry.day.slice(0, 7));
+      if (point) point.received += entry.amount;
+    }
+    if (!isRevenueOrder(order, range)) continue;
+    const point = byMonth.get(orderDay(order.orderDate).slice(0, 7));
+    if (point) point.revenue += money.grandTotal;
+  }
+
+  return points.map((point) => ({ ...point, revenue: roundMoney(point.revenue), received: roundMoney(point.received) }));
 }
 
 export interface CompletedJob {
@@ -227,4 +246,33 @@ export function upcomingDeliveries(
       return [{ orderId: order.id, number: order.number, customerId: order.customerId, customerName: nameOf(order.customerId), deliveryDate, daysLeft }];
     })
     .sort((a, b) => a.deliveryDate.localeCompare(b.deliveryDate) || a.number - b.number);
+}
+
+export interface MissingMeasurementJob {
+  orderId: string;
+  number: number;
+  customerId: string;
+  customerName: string | null;
+  orderDay: string;
+  /** Eksik ölçü sayısı. */
+  missing: number;
+}
+
+/**
+ * Ölçüsü eksik açık işler: `buildReport`un "eksik ölçü" sayısıyla aynı küme (arşivli dahil), iş tarihi yeniden
+ * eskiye (eşitse iş numarası büyükten).
+ */
+export function missingMeasurementJobs(orders: readonly Order[], customers: readonly CustomerName[]): MissingMeasurementJob[] {
+  const nameOf = nameLookup(customers);
+  return orders
+    .filter((order) => isOrderOpen(order) && orderBadge(order).tone === 'missing')
+    .map((order) => ({
+      orderId: order.id,
+      number: order.number,
+      customerId: order.customerId,
+      customerName: nameOf(order.customerId),
+      orderDay: orderDay(order.orderDate),
+      missing: order.rooms.reduce((sum, room) => sum + roomMissing(room).measurements, 0),
+    }))
+    .sort((a, b) => b.orderDay.localeCompare(a.orderDay) || b.number - a.number);
 }

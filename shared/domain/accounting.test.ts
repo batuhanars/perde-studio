@@ -1,4 +1,4 @@
-import { completedJobs, monthlySeries, receivables, receivedPayments, upcomingDeliveries } from './accounting';
+import { completedJobs, missingMeasurementJobs, monthlySeries, receivables, receivedPayments, upcomingDeliveries } from './accounting';
 import type { Customer } from './customer';
 import type { Order } from './order';
 import { buildReport, type ReportInput } from './report';
@@ -224,5 +224,28 @@ describe('upcomingDeliveries', () => {
       [4, 0],
       [1, 14],
     ]);
+  });
+});
+
+describe('missingMeasurementJobs', () => {
+  it('rapordaki "eksik ölçü" sayısıyla aynı küme, yeni iş üstte', () => {
+    const measured = (number: number, day: string, height: number | null, extra: Partial<Order> = {}) => {
+      const job = order(number, day, 1, extra);
+      const win = { ...job.rooms[0].windows[0], widthSegments: [{ id: 's', width: 100, kind: 'glass' }], leftHeight: height, rightHeight: height, productLayers: [] };
+      return { ...job, rooms: [{ ...job.rooms[0], windows: [win] }] } as unknown as Order;
+    };
+    const orders = [
+      measured(1, '2026-12-01', null),
+      measured(2, '2026-12-05', null, { archivedAt: '2026-12-06T00:00:00' }),
+      measured(3, '2026-12-03', 240),
+      measured(4, '2026-12-04', null, locked('2026-12-04')),
+      measured(5, '2026-12-04', null, { cancelledAt: '2026-12-04T00:00:00' }),
+    ];
+    const jobs = missingMeasurementJobs(orders, CUSTOMERS);
+    expect(jobs.map((job) => [job.number, job.missing > 0])).toEqual([
+      [2, true],
+      [1, true],
+    ]);
+    expect(jobs).toHaveLength(buildReport({ orders, range: DECEMBER, today: TODAY }).open.missing);
   });
 });
