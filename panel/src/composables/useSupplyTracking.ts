@@ -33,8 +33,9 @@ export function useSupplyTracking() {
     void router.replace({ query })
   }
 
-  const today = computed(() => istanbulToday())
   const state = computed(() => companyData.data.value)
+  // Veri her yenilendiğinde gün de yeniden okunur (gece yarısını geçen açık sekme).
+  const today = computed(() => (companyData.dataUpdatedAt.value, istanbulToday()))
   const tracking = computed(() =>
     state.value
       ? supplyTracking({

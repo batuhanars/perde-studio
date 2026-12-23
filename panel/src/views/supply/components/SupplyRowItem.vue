@@ -1,7 +1,7 @@
 <script setup lang="ts">
 import { formatOrderNumber } from '@shared/domain/order'
 import { SUPPLY_STATUSES, supplyStatusLabel, type SupplyStatus } from '@shared/domain/supplyStatus'
-import type { SupplyTrackingRow } from '@shared/domain/supplyTracking'
+import { supplyDetailText, type SupplyTrackingRow } from '@shared/domain/supplyTracking'
 import { formatDateShort } from '@/lib/format'
 
 /** Ürün Takibi satırı: geniş ekranda tek sıra sütunlar, dar ekranda kart. Fiyat yok. */
@@ -12,6 +12,8 @@ const props = defineProps<{
   busy: boolean
 }>()
 const emit = defineEmits<{ toggle: []; status: [status: SupplyStatus] }>()
+
+const detail = computed(() => supplyDetailText(props.row.size, props.row.quantity))
 
 function choose(status: SupplyStatus): void {
   if (status !== props.row.status) emit('status', status)
@@ -49,9 +51,7 @@ function choose(status: SupplyStatus): void {
           <template v-if="row.model"> · {{ row.model }}</template>
           <template v-if="row.color"> · {{ row.color }}</template>
         </p>
-        <p class="text-muted-foreground">
-          <template v-if="row.size !== '—'">{{ row.size }} · </template>{{ row.quantity }}
-        </p>
+        <p v-if="detail" class="text-muted-foreground">{{ detail }}</p>
       </div>
       <div class="min-w-0">
         <p class="text-muted-foreground">

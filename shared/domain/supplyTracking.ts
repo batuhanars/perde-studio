@@ -186,6 +186,11 @@ function orderCandidates(order: Order, catalog: SupplyTrackingInput): Candidate[
   return out;
 }
 
+/** Ölçü ve miktar tek metinde, boş parça ("—") yazılmadan; ikisi de boşsa `null` (panel, yazdırma ve tablet). */
+export function supplyDetailText(size: string, quantity: string): string | null {
+  return [size, quantity].filter((part) => part !== NONE).join(' · ') || null;
+}
+
 /** Teslim tarihi yakından uzağa (boşlar sonda), sonra iş numarası; işteki sıra kararlı sıralamayla korunur. */
 function compareRows(a: SupplyTrackingRow, b: SupplyTrackingRow): number {
   if (a.deliveryDate !== b.deliveryDate) {

@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import { Printer } from 'lucide-vue-next'
+import { Check, Minus, Printer } from 'lucide-vue-next'
 import type { SupplyMarkTarget } from '@shared/domain/supplyMarking'
 import { supplyStatusLabel, type SupplyStatus } from '@shared/domain/supplyStatus'
 import type { PendingSupplyStatus, SupplyTrackingRow } from '@shared/domain/supplyTracking'
@@ -176,7 +176,8 @@ async function markSelected(status: SupplyStatus): Promise<void> {
             </div>
             <label v-if="canWrite" class="flex cursor-pointer items-center gap-2 text-sm">
               <Checkbox
-                class="size-5"
+                v-slot="{ state }"
+                class="data-[state=indeterminate]:border-primary data-[state=indeterminate]:bg-primary data-[state=indeterminate]:text-primary-foreground size-5"
                 :model-value="groupState(group.rows)"
                 :aria-label="$t('supply.selectGroup', { name: group.name })"
                 @update:model-value="
@@ -185,7 +186,10 @@ async function markSelected(status: SupplyStatus): Promise<void> {
                     $event === true,
                   )
                 "
-              />
+              >
+                <Minus v-if="state === 'indeterminate'" class="size-3.5" />
+                <Check v-else class="size-3.5" />
+              </Checkbox>
               {{ $t('supply.selectAll') }}
             </label>
           </div>

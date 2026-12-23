@@ -20,6 +20,6 @@ describe('supplyWrite', () => {
     expect(supplySkippedMessage(24, 'Ayşe Yılmaz', { held: true, rows: ['1', '2'] }))
       .toBe('#24 Ayşe Yılmaz işi başka yerde düzenleniyor, 2 ürün değişmedi');
     expect(supplySkippedMessage(3, 'Ali', { held: false, rows: ['1'] })).toBe('#3 Ali işinde 1 ürün kaydedilemedi');
-    expect(supplyDoneMessage(4, 'in_shop')).toBe('4 ürün Mağazada yapıldı');
+    expect(supplyDoneMessage(4, 'in_shop')).toBe('4 ürün "Mağazada" olarak işaretlendi');
   });
 });

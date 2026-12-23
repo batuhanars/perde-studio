@@ -1,7 +1,7 @@
 import type { Brand } from './brand';
 import type { Fabric } from './catalog';
 import type { Order, OrderItem } from './order';
-import { supplyTracking, type SupplyTrackingInput } from './supplyTracking';
+import { supplyTracking, type SupplyTrackingInput, supplyDetailText } from './supplyTracking';
 import type { SupplyStatus } from './supplyStatus';
 import type { LayerAddon, ProductLayer, Window } from './types';
 
@@ -139,5 +139,14 @@ describe('supplyTracking: gün ve teslim uyarısı', () => {
   it('hatırlatma ayarı boşsa yalnız geçen uyarılır', () => {
     expect(warning('2026-12-23', null)).toBeNull();
     expect(warning('2026-12-01', null)).toBe('Teslim günü geçti');
+  });
+});
+
+describe('supplyDetailText', () => {
+  it('boş parça yazılmaz; ikisi de boşsa null', () => {
+    expect(supplyDetailText('180 × 210', '—')).toBe('180 × 210');
+    expect(supplyDetailText('—', '2 adet')).toBe('2 adet');
+    expect(supplyDetailText('180 × 210', '4,50 mt')).toBe('180 × 210 · 4,50 mt');
+    expect(supplyDetailText('—', '—')).toBeNull();
   });
 });

@@ -1,4 +1,4 @@
-import type { SupplyTrackingGroup, SupplyTrackingRow } from '../domain/supplyTracking';
+import { supplyDetailText, type SupplyTrackingGroup, type SupplyTrackingRow } from '../domain/supplyTracking';
 import { supplyStatusLabel } from '../domain/supplyStatus';
 import { escapeHtml } from './escapeHtml';
 import { DOCUMENT_CSS } from './renderDocumentHtml';
@@ -10,7 +10,7 @@ import { DOCUMENT_CSS } from './renderDocumentHtml';
 
 const LIST_CSS = `
 .list-title { font-size: 15px; font-weight: 700; margin-bottom: 12px; }
-.cols-supply { grid-template-columns: 1.9fr 2.3fr 1fr .9fr 1.2fr 1.1fr; }
+.cols-supply { grid-template-columns: 1.9fr 2.3fr 1.9fr 1.2fr 1.1fr; }
 `;
 
 const trDate = (day: string): string => day.split('-').reverse().join('.');
@@ -26,8 +26,7 @@ function rowHtml(row: SupplyTrackingRow): string {
     `<div class="tr cols-supply">` +
     `<span class="fabric">${escapeHtml(`#${row.orderNumber} ${row.customerName}`)}${sub([row.place])}</span>` +
     `<span class="fabric">${escapeHtml([row.type, row.model].filter((part) => part !== null).join(' · '))}${sub([row.color])}</span>` +
-    `<span class="size r">${escapeHtml(row.size)}</span>` +
-    `<span class="qty r">${escapeHtml(row.quantity)}</span>` +
+    `<span class="size r">${escapeHtml(supplyDetailText(row.size, row.quantity) ?? '')}</span>` +
     `<span class="fabric">${escapeHtml(supplyStatusLabel(row.status))}${sub([row.waitingLabel])}</span>` +
     `<span class="fabric">${escapeHtml(row.deliveryDate === null ? '—' : trDate(row.deliveryDate))}${sub([row.delivery?.label ?? null])}</span>` +
     `</div>`
@@ -41,8 +40,8 @@ export function supplyListTitle(today: string): string {
 export function renderSupplyListHtml(groups: readonly SupplyTrackingGroup[], today: string, fontCss: string): string {
   const title = supplyListTitle(today);
   const head =
-    `<div class="tr th cols-supply"><span>İş</span><span>Ürün / Model</span><span class="r">Ölçü</span>` +
-    `<span class="r">Miktar</span><span>Durum</span><span>Teslim</span></div>`;
+    `<div class="tr th cols-supply"><span>İş</span><span>Ürün / Model</span><span class="r">Ölçü / Miktar</span>` +
+    `<span>Durum</span><span>Teslim</span></div>`;
   const body = groups
     .map(
       (group) =>

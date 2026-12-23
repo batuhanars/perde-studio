@@ -76,7 +76,7 @@ export function supplySkippedMessage(orderNumber: number, customerName: string, 
 }
 
 export function supplyDoneMessage(count: number, status: SupplyStatus): string {
-  return `${count} ürün ${supplyStatusLabel(status)} yapıldı`;
+  return `${count} ürün "${supplyStatusLabel(status)}" olarak işaretlendi`;
 }
 
 export function supplyUndoneMessage(count: number): string {
