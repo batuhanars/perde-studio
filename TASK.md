@@ -2879,7 +2879,7 @@ Contract: `contracts/archive/TESLIM_REVIZE_BM_CONTRACT.md`
 
 ### BM2: panelde Katlama + sürüm kapısı 30 (`contracts/BM2_KATLAMA_ACILIS_CONTRACT.md`)
 
-- [ ] BM2 dev: migration, panel, testler, commit
+- [x] BM2 dev: migration, panel, testler, commit
 - [ ] PM: canlı prova, migration, panel + tablet denemesi, push
 
 ### Müşteri listesinde gruplama (`contracts/MUSTERI_GRUPLAMA_CONTRACT.md`)

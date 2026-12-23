@@ -52,14 +52,6 @@ const props = defineProps<{
 }>()
 const emit = defineEmits<{ close: []; edit: [updater: (rooms: Room[]) => Room[]] }>()
 
-/**
- * Ürün Ekle'de gizli türler (Teslim Revize BM §6): eski sürüm tabletin SQLite CHECK'i `katlama` satırını kabul etmez,
- * panelden eklenen satır o tablette senkronu durdurur. Tabletler güncellenince (BM2) boşaltılır. Var olan katmanlar
- * gösterilir ve düzenlenir; yalnız yeni ekleme kapalıdır.
- */
-const PANEL_HIDDEN_PRODUCT_TYPES: readonly ProductType[] = ['katlama']
-const pickableTypes = PRODUCT_TYPES.filter((d) => !PANEL_HIDDEN_PRODUCT_TYPES.includes(d.type))
-
 type Mode = 'types' | 'fon' | 'rustik' | 'component'
 const mode = ref<Mode>('types')
 const bulkWanted = ref(false)
@@ -199,7 +191,7 @@ const { onFocusOutside, onPointerDownOutside } = useSheetOpenGuard(() => props.o
             </h4>
             <div class="flex flex-wrap gap-2">
               <Button
-                v-for="definition in pickableTypes.filter((d) => d.group === group.group)"
+                v-for="definition in PRODUCT_TYPES.filter((d) => d.group === group.group)"
                 :key="definition.type"
                 type="button"
                 variant="outline"
