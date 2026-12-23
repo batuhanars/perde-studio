@@ -36,7 +36,7 @@ create table public.support_messages (
   request_id uuid not null references public.support_requests (id) on delete cascade,
   author text not null check (author in ('customer', 'admin')),
   author_id uuid references auth.users (id) on delete set null,
-  body text not null check (length(body) between 5 and 5000),
+  body text not null check (length(body) between 1 and 5000),
   created_at timestamptz not null default clock_timestamp()
 );
 create index support_messages_request_idx on public.support_messages (request_id, created_at);
@@ -659,7 +659,7 @@ begin
   if not found then
     raise exception 'not_found' using errcode = 'PY404';
   end if;
-  v_body := app.clean_text(p_body, 5, 5000);
+  v_body := app.clean_text(p_body, 1, 5000);
   perform app.support_limit(v_company);
 
   insert into public.support_messages (request_id, author, author_id, body)
@@ -894,7 +894,7 @@ begin
   if not found then
     raise exception 'not_found' using errcode = 'PY404';
   end if;
-  v_body := app.clean_text(p_body, 5, 5000);
+  v_body := app.clean_text(p_body, 1, 5000);
 
   insert into public.support_messages (request_id, author, author_id, body)
   values (p_request, 'admin', app.current_member_id(), v_body)

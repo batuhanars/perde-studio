@@ -5,7 +5,7 @@ begin;
 
 create extension if not exists pgtap with schema extensions;
 
-select plan(93);
+select plan(97);
 
 -- Firmalar: a (aktif; sahip + calisan + pasif), b (suresi dolmus), x (silinmis). y: sistem yoneticisi.
 create schema t;
@@ -319,6 +319,20 @@ select public.admin_support_close((select v from ids where k = 'r1'));
 select is(public.admin_support_get((select v from ids where k = 'r1')) ->> 'status', 'closed', '73: yönetici kapatır');
 select is((select e ->> 'status' from jsonb_array_elements(public.admin_support_list('all') -> 'items') with ordinality x(e, n)
            order by n desc limit 1), 'closed', '74: hepsinde bekleyenler önce');
+
+-- ---------------------------------------------------------------------------
+-- Cevap uzunluğu: 1–5000 (iki taraf); yeni talep 5–5000 kalır
+-- ---------------------------------------------------------------------------
+select t.as('a');
+select lives_ok(format('select public.support_reply(%L, %L)', (select v from ids where k = 'r1'), ' e '), '94: firma tek karakter yazar');
+select throws_ok(format('select public.support_reply(%L, %L)', (select v from ids where k = 'r1'), E' \n '), 'PY422', null, '95: boş cevap');
+select t.as('y');
+select lives_ok(format('select public.admin_support_reply(%L, %L)', (select v from ids where k = 'r1'), 'O'), '96: yönetici tek karakter yazar');
+select throws_ok(format('select public.admin_support_reply(%L, %L)', (select v from ids where k = 'r1'), repeat('a', 5001)), 'PY422', null,
+  '97: cevap üst sınırı');
+reset role;
+delete from public.support_messages where body in ('e', 'O');
+update public.support_requests set status = 'closed' where id = (select v from ids where k = 'r1');
 
 -- ---------------------------------------------------------------------------
 -- Sınırlar (firma başına)
