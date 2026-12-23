@@ -14,6 +14,81 @@
         } catch (_) {}
       })()
     </script>
+    <script>
+      // Yayın değişirken bir parça yerine HTML gelebilir: sayfa BİR kez yenilenir, yine olmazsa yazı çıkar.
+      // `cache: 'reload'` şart: düz yenileme tarayıcıdaki bozuk kopyayı yeniden kullanır.
+      ;(function () {
+        var KEY = 'panel-chunk-reload'
+        var FILES = 'script[type="module"][src], link[rel="modulepreload"], link[rel="stylesheet"]'
+        var booted = false
+        var reloading = false
+        // Bu belge zaten kurtarma yenilemesiyle açıldıysa açılışta bir daha yenilenmez.
+        var reopened = false
+        try {
+          reopened = !!sessionStorage.getItem(KEY)
+        } catch (_) {}
+
+        function showMessage() {
+          if (document.getElementById('chunk-error')) return
+          var box = document.createElement('div')
+          box.id = 'chunk-error'
+          box.setAttribute('role', 'alert')
+          box.textContent = 'Sayfa yüklenemedi. Lütfen yenileyin.'
+          box.style.cssText =
+            'position:fixed;top:0;left:0;right:0;z-index:2147483647;padding:16px;text-align:center;font:16px sans-serif;background:#fff;color:#111;border-bottom:1px solid #ccc'
+          ;(document.body || document.documentElement).appendChild(box)
+        }
+
+        function recover(target) {
+          if (reloading) return
+          try {
+            if ((!target && reopened) || sessionStorage.getItem(KEY)) return showMessage()
+            sessionStorage.setItem(KEY, '1')
+          } catch (_) {
+            return showMessage() // bayrak tutulamıyorsa yenileme döngüye girebilir
+          }
+          reloading = true
+          var files = Array.prototype.map.call(document.querySelectorAll(FILES), function (el) {
+            return fetch(el.src || el.href, { cache: 'reload' }).catch(function () {})
+          })
+          Promise.all(files).then(function () {
+            if (target) location.assign(target)
+            else location.reload()
+          })
+        }
+
+        window.panelChunkRecovery = {
+          recover: recover,
+          loaded: function () {
+            booted = true
+            if (reloading) return
+            try {
+              sessionStorage.removeItem(KEY)
+            } catch (_) {}
+          },
+        }
+
+        // Yalnız ilk açılış: sonrasını router yakalar (açık formu sessizce yenilememek için).
+        window.addEventListener(
+          'error',
+          function (event) {
+            var el = event.target
+            if (booted || !el || (el.tagName !== 'SCRIPT' && el.tagName !== 'LINK')) return
+            var url = el.src || el.href || ''
+            if (url.indexOf('/assets/') === -1) return
+            if (el.rel !== 'stylesheet') return recover()
+            // Stil dosyası, içindeki dış yazı tipi yüklenemeyince de hata verir: yalnız HTML geldiyse say.
+            fetch(url).then(
+              function (response) {
+                if ((response.headers.get('content-type') || '').indexOf('text/html') !== -1) recover()
+              },
+              function () {},
+            )
+          },
+          true,
+        )
+      })()
+    </script>
   </head>
   <body>
     <div id="app"></div>

@@ -7,6 +7,7 @@ import App from './App.vue'
 import router from './router'
 import { i18n } from './lib/i18n'
 import { queryClient } from './lib/query-client'
+import { installChunkRecovery } from './lib/chunkRecovery'
 import { api } from './lib/api'
 import { registerGuards } from './router/guards'
 import { useAuthStore } from './stores/auth'
@@ -26,6 +27,7 @@ app.use(VueQueryPlugin, { queryClient })
 app.use(i18n)
 
 registerGuards(router)
+installChunkRecovery(router)
 
 // Sunucu oturumu reddedince (iptal edilmiş yenileme anahtarı) ya da çıkışta Giriş'e dön.
 api.auth.onSignedOut(() => {

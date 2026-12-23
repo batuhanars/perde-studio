@@ -1,0 +1,4 @@
+# Yayın değişirken eksik parça `_redirects` yüzünden 200 + HTML dönebilir; tarayıcı onu saklamasın (etag ile 304).
+/assets/*
+  ! Cache-Control
+  Cache-Control: public, max-age=0, must-revalidate
