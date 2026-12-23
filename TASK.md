@@ -2856,4 +2856,7 @@ Contract: `contracts/archive/TESLIM_REVIZE_BM_CONTRACT.md`
 - [x] BN-1: gradyan/çokgen işlemleri + 7 mekanik zemin
 - [x] BN-2: kumaş zeminleri (tül, güneşlik, kapalı fon) + okunurluk
 - [x] BN-3: PDF cam kutusu kalkar, duvar gri
-- [ ] PM kabul: §9 (8 madde) + hız ölçümü
+- [x] BN-4: vida ve slim işareti koyu kalır
+- [x] PM kabul: §9 madde 1–6, sahibi çizimleri emülatör + panelde onayladı, push `37df54c` (2026-12-23)
+- [x] Hız: aynı pencerede (9 ürün) eski/yeni 3'er tur; %50 17/17 ms, %90 21–23/21–23 ms, fark yok
+- [ ] Bakılmadı: dahil olmayan ürünün soluk görünümü, tuvalde dokunma/seçim, 36 pencereli siparişte hız

@@ -1,6 +1,6 @@
 # Teslim Revize BN — Gerçekçi perde çizimleri — 2026-12-23
 
-**Durum:** DEVREDİLDİ 2026-12-23 (sahibi onayı, §5 koyu perde kuralı dahil).
+**Durum:** PUSH EDİLDİ 2026-12-23 (`37df54c`), sahibi onayıyla. Kalan küçük kontroller TASK.md'de. 1.0.22 / kod 23 AAB'si bu çizimlerle yeniden derlendi (§10'daki "sonraki sürüm" geçersiz).
 **Kapsam:** yalnız görünüm. `shared/drawing`, `shared/documents`, tablet tuvali; panel aynı ortak koddan alır. Veri, fiyat, ölçü, migration, senkron, paket: DEĞİŞMEZ.
 **Görsel referans:** `TESLIM_REVIZE_BN_taslak/` (`mekanik.png`, `secenekler.png`, `plise-turleri.png`, `kumas2.png`). Sayısal değerlerin kaynağı aynı klasördeki betikler (`make.py` jaluzi/zebra/katlama, `set2.py` stor/dikey/tül stor/plise = `plise1`, `opts.py` seçenekler, `kumas2.py` kumaş). Betikler referanstır, ürün koduna taşınmaz.
 
