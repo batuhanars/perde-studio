@@ -1,6 +1,7 @@
 <script setup lang="ts">
 import { LogOut, UserRound } from 'lucide-vue-next'
 import { getInitials } from '@/lib/format'
+import { navGroups } from '@/lib/nav'
 
 const authStore = useAuthStore()
 const { user, status } = storeToRefs(authStore)
@@ -9,6 +10,10 @@ const { t } = useI18n()
 
 const displayName = computed(() => status.value?.fullName || user.value?.email || '')
 const initials = computed(() => getInitials(displayName.value))
+
+// Ayarlar satırı sol menüdeki kayıttan gelir (ikon, ad, yol, görünürlük).
+const settingsItem = navGroups.flatMap((g) => g.items).find((i) => i.name === 'settings')!
+const showSettings = computed(() => !(settingsItem.companyOnly && authStore.isCompanylessAdmin))
 
 async function handleLogout() {
   await authStore.logout()
@@ -49,6 +54,12 @@ async function handleLogout() {
         <RouterLink :to="{ name: 'account' }">
           <UserRound />
           {{ t('nav.account') }}
+        </RouterLink>
+      </DropdownMenuItem>
+      <DropdownMenuItem v-if="showSettings" as-child>
+        <RouterLink :to="settingsItem.path">
+          <component :is="settingsItem.icon" />
+          {{ t(settingsItem.labelKey) }}
         </RouterLink>
       </DropdownMenuItem>
       <DropdownMenuSeparator />
