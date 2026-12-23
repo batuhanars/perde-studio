@@ -11,6 +11,8 @@ import { notInShopCount, notInShopSummary, orderSupplyCounts } from '@shared/dom
 import type { PersistedState } from '@shared/persistence/buildState'
 import { canEditMoney, withAllOrdered } from '@shared/domain/orderMoney'
 import OrderAccessoriesCard from './OrderAccessoriesCard.vue'
+import OrderComplete from './OrderComplete.vue'
+import OrderDocumentButtons from './OrderDocumentButtons.vue'
 import OrderMoneyCard from './OrderMoneyCard.vue'
 import SummaryLinesCard from './SummaryLinesCard.vue'
 
@@ -119,7 +121,11 @@ const accessoriesSubtotal = computed(() => orderMoney(props.order).accessories)
           :label="accessoriesLabel(order)"
         />
       </div>
-      <OrderMoneyCard :order="order" :edit="edit" />
+      <div class="min-w-0 space-y-4">
+        <OrderMoneyCard :order="order" :edit="edit" />
+        <OrderComplete :order="order" :state="state" :edit="edit" />
+        <OrderDocumentButtons :order="order" :shop-name="state.settings.shopName" :state="state" />
+      </div>
     </div>
   </div>
 </template>

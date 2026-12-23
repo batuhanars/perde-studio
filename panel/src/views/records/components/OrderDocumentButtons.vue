@@ -1,6 +1,6 @@
 <script setup lang="ts">
-import { contractStatus, isContractComplete } from '@shared/domain/contract'
-import type { Order } from '@shared/domain/order'
+import { isContractComplete } from '@shared/domain/contract'
+import { isOrderCancelled, type Order } from '@shared/domain/order'
 import type { PersistedState } from '@shared/persistence/buildState'
 import OrderSupplierPicker from './OrderSupplierPicker.vue'
 import {
@@ -13,40 +13,39 @@ import {
 const props = defineProps<{ order: Order; shopName: string | null; state: PersistedState }>()
 
 const pickerOpen = ref(false)
+const { t } = useI18n()
+
+function label(kind: PanelDocumentKind): string {
+  return kind === 'contract' ? t('records.document.signedContract') : panelDocumentTitle(kind)
+}
 
 const available = computed(() => documentsAvailable(props.order))
+const cancelled = computed(() => isOrderCancelled(props.order))
 const hasShopName = computed(() => props.shopName !== null)
-const contractReady = computed(() => isContractComplete(props.order.contract))
-const statusText = computed(() => contractStatus(props.order.contract).text)
-
-function disabled(kind: PanelDocumentKind): boolean {
-  return !hasShopName.value || (kind === 'contract' && !contractReady.value)
-}
+// Panelde imza yok: sözleşme düğmesi yalnız iki imza da varsa çizilir.
+const kinds = computed(() =>
+  PANEL_DOCUMENT_KINDS.filter(
+    (kind) => kind !== 'contract' || (available.value && isContractComplete(props.order.contract)),
+  ),
+)
+const enabled = computed(() => available.value && hasShopName.value)
 </script>
 
 <template>
-  <p v-if="!available" class="text-muted-foreground text-sm">
+  <p v-if="cancelled" class="text-muted-foreground text-sm">
     {{ $t('records.document.notLocked') }}
   </p>
   <section v-else :aria-label="$t('records.document.label')" class="space-y-2">
-    <div class="flex flex-wrap gap-2">
-      <div v-for="kind in PANEL_DOCUMENT_KINDS" :key="kind" class="flex flex-col gap-1">
-        <Button v-if="disabled(kind)" variant="outline" disabled>
-          {{ panelDocumentTitle(kind) }}
-        </Button>
+    <div class="grid gap-2">
+      <template v-for="kind in kinds" :key="kind">
+        <Button v-if="!enabled" variant="outline" disabled>{{ label(kind) }}</Button>
         <Button v-else variant="outline" as-child>
           <RouterLink :to="{ name: 'order-document', params: { id: order.id, kind } }">
-            {{ panelDocumentTitle(kind) }}
+            {{ label(kind) }}
           </RouterLink>
         </Button>
-        <p
-          v-if="kind === 'contract' && hasShopName && !contractReady"
-          class="text-muted-foreground text-xs"
-        >
-          {{ statusText }}
-        </p>
-      </div>
-      <Button variant="outline" :disabled="!hasShopName" @click="pickerOpen = true">
+      </template>
+      <Button variant="outline" :disabled="!enabled" @click="pickerOpen = true">
         {{ $t('records.document.supplier.button') }}
       </Button>
     </div>
@@ -56,7 +55,10 @@ function disabled(kind: PanelDocumentKind): boolean {
       :state="state"
       @close="pickerOpen = false"
     />
-    <p v-if="!hasShopName" class="text-muted-foreground text-sm">
+    <p v-if="!available" class="text-muted-foreground text-sm">
+      {{ $t('records.document.notLocked') }}
+    </p>
+    <p v-else-if="!hasShopName" class="text-muted-foreground text-sm">
       {{ $t('records.document.shopNameMissing') }}
     </p>
   </section>

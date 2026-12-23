@@ -410,6 +410,14 @@ export function lockedLabel(order: Pick<Order, 'lockedAt'>): string | null {
 }
 
 /**
+ * İşi tamamlama (tablet `lockOrder` ve web paneli aynı fonksiyonu kullanır). Zaten tamamlanmışsa aynı nesne döner
+ * (tarih değişmez). Yalnız `lockedAt` değişir; sözleşmeye ve `reopenedAt`e dokunmaz.
+ */
+export function lockedOrder(order: Order, at: string): Order {
+  return order.lockedAt === null ? { ...order, lockedAt: at } : order;
+}
+
+/**
  * Kilit açma (Sipariş Kilit L-d; tablet `unlockOrder` ve web paneli aynı fonksiyonu kullanır). Kilitli değilse aynı
  * nesne döner. Varsayılan: kilit kalkar, sözleşme kaydı (görüntü + imzalar) silinir. `keepContract` ve sözleşme
  * varsa: kilit kalkar, sözleşme olduğu gibi kalır ve `reopenedAt` o anı (`at`) alır.

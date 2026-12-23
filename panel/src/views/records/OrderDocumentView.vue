@@ -30,7 +30,12 @@ const doc = computed(() =>
     : null,
 )
 
-const backTo = computed(() => ({ name: 'order', params: { id: orderId.value } }))
+// Belgeler Özet sekmesinden açılır: dönüş de oraya.
+const backTo = computed(() => ({
+  name: 'order',
+  params: { id: orderId.value },
+  query: { tab: 'summary' },
+}))
 
 const page = ref<{ print: (fileName: string) => Promise<void> } | null>(null)
 

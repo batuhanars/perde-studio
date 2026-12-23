@@ -103,6 +103,11 @@ export async function mockEditHoldRelease(orderId: string): Promise<void> {
   if (liveHold(orderId)?.clientId === getPanelClientId()) holds.delete(orderId)
 }
 
+/** Sunucu gibi: tamamlanan siparişin tutuşu silinir. */
+export function mockDropHold(orderId: string): void {
+  holds.delete(orderId)
+}
+
 /** Siparişi başka bir istemci tutuyorsa onun adı (yazma kapısı için), yoksa `null`. */
 export function mockOtherHolder(orderId: string, clientId: string): string | null {
   const hold = liveHold(orderId)

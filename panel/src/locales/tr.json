@@ -881,6 +881,13 @@
         "undoConfirm": "İptali Geri Al",
         "undoWorking": "Geri alınıyor…"
       },
+      "complete": {
+        "button": "İşi Tamamla",
+        "working": "Tamamlanıyor…",
+        "title": "İş eksiklerle tamamlansın mı?",
+        "cancel": "Vazgeç",
+        "confirm": "Yine de Tamamla"
+      },
       "unlock": {
         "button": "Düzenlemek için aç",
         "title": "İş düzenlemeye açılsın mı?",
@@ -955,6 +962,7 @@
       "print": "Yazdır",
       "unavailable": "Bu belge şu an hazırlanamıyor.",
       "label": "Belgeler",
+      "signedContract": "İmzalı Sözleşme",
       "notLocked": "Belgeler iş tamamlanınca hazırlanır.",
       "shopNameMissing": "Belge başlığı için tabletteki Ayarlar'dan firma adını girin.",
       "send": {

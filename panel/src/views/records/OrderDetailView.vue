@@ -11,7 +11,6 @@ import OrderEditHold from './components/OrderEditHold.vue'
 import OrderHeaderEdit from './components/OrderHeaderEdit.vue'
 import OrderCancel from './components/OrderCancel.vue'
 import OrderUnlock from './components/OrderUnlock.vue'
-import OrderDocumentButtons from './components/OrderDocumentButtons.vue'
 import OrderMeasureTab from './components/OrderMeasureTab.vue'
 import OrderSummaryTab from './components/OrderSummaryTab.vue'
 import OrderStatusBadge from './components/OrderStatusBadge.vue'
@@ -148,8 +147,6 @@ onBeforeUnmount(() => {
         </div>
 
         <OrderHeaderEdit :key="order.id" :order="order" />
-
-        <OrderDocumentButtons :order="order" :shop-name="state.settings.shopName" :state="state" />
 
         <dl
           v-if="order.modelNo || order.note"

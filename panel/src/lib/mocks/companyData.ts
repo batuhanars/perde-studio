@@ -4,7 +4,7 @@ import { stateFromPull } from '@shared/sync/pulledState'
 import { buildContractSnapshot } from '@shared/domain/contract'
 import { createSignature } from '@shared/domain/signature'
 import type { PushEnvelope } from '@shared/sync/pushPayload'
-import { mockOtherHolder } from './editHold'
+import { mockDropHold, mockOtherHolder } from './editHold'
 import { delay } from './delay'
 import { mockSessionRole } from './handlers'
 
@@ -943,6 +943,7 @@ export async function mockCompanyDataPush(payload: PushEnvelope): Promise<PushRe
         const stored = list[index === -1 ? list.length - 1 : index]
         stored.supply_ordered_at = supplyDate(previous, stored)
       }
+      if (table === 'orders' && row.locked_at) mockDropHold(String(row.id))
       accepted.push({ table, id: String(row.id) })
     }
   }

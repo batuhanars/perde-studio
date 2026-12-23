@@ -1,6 +1,6 @@
 import { hasAnySignature, signOrderContract } from '@shared/domain/contract';
 import { isEditBlocked } from '../editHoldGate';
-import { cancelledOrder, isOrderCancelled, isOrderLocked, newOrder, nextOrderNumber, uncancelledOrder, unlockedOrder, type Order } from '@shared/domain/order';
+import { cancelledOrder, isOrderCancelled, isOrderLocked, newOrder, nextOrderNumber, uncancelledOrder, lockedOrder, unlockedOrder, type Order } from '@shared/domain/order';
 import {
   isValidPayment,
   normalizeItemInput,
@@ -281,7 +281,7 @@ export function createOrderActions({ set, get }: StoreContext): Pick<
 
     lockOrder: (orderId, now) =>
       // Zaten kilitliyse tarih değişmez (no-op); kilit açılıp yeniden kilitlenince yeni an yazılır.
-      patchOrder(orderId, (order) => (order.lockedAt === null ? { ...order, lockedAt: now } : order), true),
+      patchOrder(orderId, (order) => lockedOrder(order, now), true),
 
     // Kilit açma kuralı (varsayılan: sözleşme silinir; `keepContract`: sözleşme kalır, `reopenedAt` yazılır) shared'da:
     // web paneli aynı `unlockedOrder`ı kullanır.
