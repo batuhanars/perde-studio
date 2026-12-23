@@ -19,6 +19,8 @@ Bu politika, Perde Studio tablet uygulamasının ("Uygulama"), panel.perdestudio
 
 **Abonelik:** paketiniz (Deneme, Aylık, Yıllık), başlangıç ve bitiş tarihleri, firmanıza verilen ödeme referans kodu ve Panelden bildirdiğiniz havale ödemeleri (paket, tutar, varsa notunuz, onay durumu). Kart ya da banka hesap bilginiz bizde **tutulmaz**; ödemeyi kendi bankanızdan havale ile yaparsınız.
 
+**Destek talepleri:** Panelden açtığınız destek taleplerinin kategorisi, konusu ve yazışmaları, size cevap verebilmek için saklanır. Hesabınız açık olduğu sürece tutulur, hesabınız silinince silinir. Lütfen taleplere müşterilerinizin kişisel bilgilerini yazmayın.
+
 ## 3. Uygulamaya ve Panele girdiğiniz bilgiler
 
 - **Müşteri bilgileri:** ad soyad, telefon, adres, notlar.
@@ -43,7 +45,7 @@ Bu politika, Perde Studio tablet uygulamasının ("Uygulama"), panel.perdestudio
 
 ## 6. E-postalar
 
-Size yalnız hizmetle ilgili e-postalar gönderilir: e-posta doğrulama, parola sıfırlama, aboneliğinizin bitmesine 7 gün kala ve bittiği gün hatırlatma, hesap silme talebinizle ilgili bildirimler. Reklam ya da bülten gönderilmez. E-postalar **Resend** hizmetiyle gönderilir; Resend bunun için yalnız e-posta adresinizi ve e-postanın içeriğini işler.
+Size yalnız hizmetle ilgili e-postalar gönderilir: e-posta doğrulama, parola sıfırlama, aboneliğinizin bitmesine 7 gün kala ve bittiği gün hatırlatma, hesap silme talebinizle ilgili bildirimler. Destek talebiniz cevaplandığında da e-posta gönderilir. Reklam ya da bülten gönderilmez. E-postalar **Resend** hizmetiyle gönderilir; Resend bunun için yalnız e-posta adresinizi ve e-postanın içeriğini işler.
 
 ## 7. Uygulamanın kullandığı izinler
 
