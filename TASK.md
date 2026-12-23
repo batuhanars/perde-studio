@@ -2850,3 +2850,10 @@ Contract: `contracts/archive/TESLIM_REVIZE_BM_CONTRACT.md`
 - [x] BM-3 dev: bulut kısıtları migration'ı + pgTAP + panel (Ürün Ekle'de gizli), commit
 - [x] BM-4 dev: Ürün Ekle Mekanik grubu 4+3 iki satır, commit
 - [x] PM: uzak migration, emülatör release APK + panel kabul 1–8, push
+
+### Teslim Revize BN — Gerçekçi perde çizimleri (`contracts/TESLIM_REVIZE_BN_CONTRACT.md`)
+
+- [ ] BN-1: gradyan/çokgen işlemleri + 7 mekanik zemin
+- [ ] BN-2: kumaş zeminleri (tül, güneşlik, kapalı fon) + okunurluk
+- [ ] BN-3: PDF cam kutusu kalkar, duvar gri
+- [ ] PM kabul: §9 (8 madde) + hız ölçümü
