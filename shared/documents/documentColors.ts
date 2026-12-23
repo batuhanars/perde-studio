@@ -63,7 +63,7 @@ export const DOC_COLORS = {
   amberDark: '#8A5606',
   accentBg: '#F1F4F4',
   accentBorder: '#CFD8D9',
-  /** Ürün tipi rozetleri: [zemin, yazı]. Stor ailesi (stor, dikey stor, zebra, tül stor) stor rengini, jaluzi/güneşlik/rustik/duvar kağıdı nötr tonu paylaşır. */
+  /** Ürün tipi rozetleri: [zemin, yazı]. Stor ailesi (stor, dikey stor, zebra, tül stor, katlama) stor rengini, jaluzi/güneşlik/rustik/duvar kağıdı nötr tonu paylaşır. */
   badge: {
     tul: ['#FAEEF2', '#9A3A5E'],
     fon: ['#EEF0F9', '#3E4A8A'],
@@ -71,6 +71,7 @@ export const DOC_COLORS = {
     dikey_stor: ['#EAF4F3', '#0B5D56'],
     zebra: ['#EAF4F3', '#0B5D56'],
     tul_stor: ['#EAF4F3', '#0B5D56'],
+    katlama: ['#EAF4F3', '#0B5D56'],
     plise: ['#F1EEF8', '#5B4A8A'],
     jaluzi: ['#F1F4F4', '#3A4C4D'],
     guneslik: ['#F1F4F4', '#3A4C4D'],

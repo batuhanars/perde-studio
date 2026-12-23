@@ -266,6 +266,8 @@ export function createMechanical(
       return { ...base, type, options: defaultOptions('plise') };
     case 'tul_stor':
       return { ...base, type, options: defaultOptions('tul_stor') };
+    case 'katlama':
+      return { ...base, type, options: defaultOptions('katlama') };
   }
 }
 
@@ -643,9 +645,9 @@ export function chainSuffix(layer: ProductLayer): string {
   return side !== null ? ` · Zincir ${CHAIN_SIDE_LABELS[side]}` : '';
 }
 
-/** Zinciri olan mekanik tip (Teslim J2, L2): stor, dikey stor, zebra, jaluzi, tül stor evet; plise hayır (plisede zincir yok). */
+/** Zinciri olan mekanik tip (Teslim J2, L2): stor, dikey stor, zebra, jaluzi, tül stor, katlama evet; plise hayır (plisede zincir yok). */
 export function hasChain(type: ProductType): boolean {
-  return type === 'stor' || type === 'dikey_stor' || type === 'zebra' || type === 'jaluzi' || type === 'tul_stor';
+  return type === 'stor' || type === 'dikey_stor' || type === 'zebra' || type === 'jaluzi' || type === 'tul_stor' || type === 'katlama';
 }
 
 /**

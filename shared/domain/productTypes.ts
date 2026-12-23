@@ -8,7 +8,7 @@
  * `type` değerleri ustanın esnaf terimidir, Türkçe ASCII kalır (CLAUDE.md §2b).
  * Sıra: `archiveSearch`/`contract`/`order` etiket listelerinin sırası; seçici
  * gruplara bölerken bu sırayı korur (Kumaş: Tül, Fon, Güneşlik · Mekanik: Stor,
- * Dikey Stor, Zebra, Tül Stor, Jaluzi, Plise · Diğer: Rustik, Duvar Kağıdı).
+ * Dikey Stor, Zebra, Tül Stor, Jaluzi, Plise, Katlama · Diğer: Rustik, Duvar Kağıdı).
  */
 
 /** `fabric`: kumaşla yapılan perdeler · `mechanical`: kendi kutusunu isteyen mekanikler · `other`: geri kalanı. */
@@ -38,6 +38,7 @@ export const PRODUCT_TYPES = [
   { type: 'tul_stor', label: 'Tül Stor', group: 'mechanical' },
   { type: 'jaluzi', label: 'Jaluzi', group: 'mechanical' },
   { type: 'plise', label: 'Plise', group: 'mechanical' },
+  { type: 'katlama', label: 'Katlama', group: 'mechanical' },
   { type: 'duvar_kagidi', label: 'Duvar Kağıdı', group: 'other' },
 ] as const satisfies readonly ProductTypeDefinition[];
 

@@ -14,12 +14,12 @@ describe('migration v29 (Teslim Revize BE): orders.cancelled_at', () => {
 
     migrate(db);
 
-    expect(CURRENT_SCHEMA_VERSION).toBe(29);
-    expect(readUserVersion(db)).toBe(29);
+    expect(CURRENT_SCHEMA_VERSION).toBe(30);
+    expect(readUserVersion(db)).toBe(30);
     expect(db.all('SELECT id, number, cancelled_at FROM orders')).toEqual([{ id: 'o1', number: 1, cancelled_at: null }]);
     expect(loadAll(db).orders[0].cancelledAt).toBeNull();
     expect(db.all('PRAGMA foreign_key_check')).toEqual([]);
     migrate(db);
-    expect(readUserVersion(db)).toBe(29);
+    expect(readUserVersion(db)).toBe(30);
   });
 });

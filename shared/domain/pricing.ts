@@ -99,6 +99,7 @@ export function roundUpToStep(value: number, step: number | null): number {
  * Mekanik m² için en az miktar (Revize V1): plise `minPliseM2`, stor / dikey stor / zebra / jaluzi / tül stor
  * `minMechanicalM2`. Kumaşta, rustikte ve duvar kağıdında yok. `null` = kural yok. Çift bölmelerde (çiftli
  * plise, tül stor) her bölme kendi katmanıdır, kural her birine ayrı uygulanır.
+ * Katlama mekaniktir ama kurala GİRMEZ (Teslim Revize BM, sahibi kararı): perdeci böyle bir kural söylemedi.
  */
 function minimumQuantity(layer: ProductLayer, settings: ShopSettings): number | null {
   switch (layer.type) {
@@ -110,6 +111,8 @@ function minimumQuantity(layer: ProductLayer, settings: ShopSettings): number | 
     case 'tul_stor':
     case 'jaluzi':
       return typeof settings.minMechanicalM2 === 'number' ? settings.minMechanicalM2 : null;
+    case 'katlama':
+      return null;
     default:
       return null;
   }
@@ -132,7 +135,7 @@ export interface QuantityParts {
  *   (genişlik + pay) / 100 (Teslim Revize A-h: pile isteğe bağlı, eski kayıtlar değişmez)
  * - rustik: birim `mt` ise uzunluk / 100 (pile ve pay yok; pay kumaş payıdır, Teslim Revize B-d). Uzunluk
  *   ELLE girilir, boşsa öneri `null` (H3). Birim `adet` ise öneri YOK, miktar elle (H4)
- * - stor, dikey stor, zebra, tül stor, jaluzi, plise, duvar kağıdı: genişlik × yükseklik / 10000
+ * - stor, dikey stor, zebra, tül stor, jaluzi, plise, katlama, duvar kağıdı: genişlik × yükseklik / 10000
  * - rustik dışında satırın birimi ürünün varsayılanından farklıysa (kayıt `adet`, ya da tülde m²) öneri YOK
  *   (`null`), miktar elle (Revize R): birim dönüşümü ya da kural uydurulmaz
  *
@@ -180,6 +183,7 @@ function rawSuggestedQuantity(
     case 'tul_stor':
     case 'jaluzi':
     case 'plise':
+    case 'katlama':
     case 'duvar_kagidi': {
       if (layer.width === null || layer.height === null) return null;
       return (layer.width * layer.height) / 10000;
@@ -225,6 +229,7 @@ export function suggestedQuantityMissing(
     case 'tul_stor':
     case 'jaluzi':
     case 'plise':
+    case 'katlama':
     case 'duvar_kagidi':
       return layer.width === null ? 'width' : 'height';
     case 'rustik':
@@ -261,6 +266,7 @@ function sameQuantityInputs(
     case 'tul_stor':
     case 'jaluzi':
     case 'plise':
+    case 'katlama':
     case 'duvar_kagidi':
       return before.type === after.type && before.width === after.width && before.height === after.height;
     case 'rustik':
@@ -464,7 +470,7 @@ function formulaResult(parts: QuantityParts, unit: QuantityUnit): string {
  * - tül, fon: `317 cm × 3 (3'lü) + 20 cm pay = 9,71 mt`
  * - güneşlik: `370 cm + 20 cm pay = 3,90 mt` (pilesiz, ×1 yazılmaz); pile seçiliyse tül gibi
  * - rustik: `364 cm = 3,64 mt` (pile ve pay yok)
- * - stor, dikey stor, zebra, tül stor, jaluzi, plise, duvar kağıdı: `120 × 150 cm = 1,80 m²`
+ * - stor, dikey stor, zebra, tül stor, jaluzi, plise, katlama, duvar kağıdı: `120 × 150 cm = 1,80 m²`
  *
  * Sayılar `formatMeasurement` ile (virgüllü, gereksiz sıfır yok). Pay `0` ise
  * yine yazılır (gizlemek "pay yok" ile "pay 0" farkını siler). Pencere
@@ -487,6 +493,7 @@ export function quantityFormula(
     case 'tul_stor':
     case 'jaluzi':
     case 'plise':
+    case 'katlama':
     case 'duvar_kagidi':
       return `${formatMeasurement(layer.width)} × ${formatMeasurement(layer.height)} cm = ${result}`;
     case 'rustik':

@@ -33,14 +33,14 @@ function fillV25(db: Db): void {
 
 describe('migration v26 (Senkron K4b-1)', () => {
   it('v25 veritabanı korunur; senkron sütunları varsayılanla (bekleyen yok)', () => {
-    expect(CURRENT_SCHEMA_VERSION).toBe(29);
+    expect(CURRENT_SCHEMA_VERSION).toBe(30);
     const db = openNodeDb();
     fillV25(db);
     const before = ['customers', 'orders', 'rooms', 'order_payments', 'shop_settings'].map((t) => db.all<Row>(`SELECT * FROM ${t}`));
 
     migrate(db);
 
-    expect(readUserVersion(db)).toBe(29);
+    expect(readUserVersion(db)).toBe(30);
     const after = ['customers', 'orders', 'rooms', 'order_payments', 'shop_settings'].map((t) => stripSync(withPrices<Row>(db, t)));
     expect(after).toEqual(before);
     for (const table of ['customers', 'orders', 'rooms', 'order_payments', 'shop_settings']) {
@@ -67,6 +67,6 @@ describe('migration v26 (Senkron K4b-1)', () => {
     const db = openNodeDb();
     migrate(db);
     migrate(db);
-    expect(readUserVersion(db)).toBe(29);
+    expect(readUserVersion(db)).toBe(30);
   });
 });

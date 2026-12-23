@@ -7,7 +7,7 @@ import type { CurtainSide, ProductLayer } from './types';
  *
  * Seçenek yalnız bilgidir, fiyat üretmez (kural 4); fiyat = miktar × birim fiyat
  * kalır. Motor/otomasyon seçimi ek kalem satırı açar (L6), o da elle fiyatlanır.
- * Seçenek taşıyan tipler: tül, güneşlik, fon, stor, dikey stor, zebra, tül stor, jaluzi, plise.
+ * Seçenek taşıyan tipler: tül, güneşlik, fon, stor, dikey stor, zebra, tül stor, jaluzi, plise, katlama.
  * Rustik ve duvar kağıdında seçenek yoktur. Perde rengi (`color`, Teslim Revize AQ) güneşlikte tek seçenektir.
  *
  * Boş seçim `null`dur. Saklama JSON; bozuk ya da eksik veri varsayılana düşer,
@@ -75,6 +75,12 @@ export interface TulStorOptions {
   drive: DriveOptions;
 }
 
+/** Katlama perde (Teslim Revize BM): yalnız perde rengi, çalışma şekli ve yön. */
+export interface KatlamaOptions {
+  color: string | null;
+  drive: DriveOptions;
+}
+
 export type DikeyStorOpening = 'left' | 'right' | 'center';
 
 export interface DikeyStorOptions {
@@ -135,13 +141,14 @@ export interface OptionsByType {
   tul_stor: TulStorOptions;
   jaluzi: JaluziOptions;
   plise: PliseOptions;
+  katlama: KatlamaOptions;
 }
 
 export type OptionedType = keyof OptionsByType;
 
 export type ProductOptions = OptionsByType[OptionedType];
 
-const OPTIONED_TYPES: ReadonlySet<string> = new Set<OptionedType>(['tul', 'guneslik', 'fon', 'stor', 'dikey_stor', 'zebra', 'tul_stor', 'jaluzi', 'plise']);
+const OPTIONED_TYPES: ReadonlySet<string> = new Set<OptionedType>(['tul', 'guneslik', 'fon', 'stor', 'dikey_stor', 'zebra', 'tul_stor', 'jaluzi', 'plise', 'katlama']);
 
 /** Tipin seçeneği var mı (rustik, duvar kağıdı: yok). */
 export function hasOptions(type: ProductType): type is OptionedType {
@@ -170,6 +177,7 @@ export function defaultOptions(type: ProductType): ProductOptions | null {
     case 'zebra':
       return { color: null, drive: emptyDrive(), jumboFrame: null };
     case 'tul_stor':
+    case 'katlama':
       return { color: null, drive: emptyDrive() };
     case 'jaluzi':
       return { color: null, material: null, variant: null, drive: emptyDrive(), ribbon: false, ribbonColor: null, zigil: null };
@@ -292,6 +300,7 @@ function readOptions(type: OptionedType, source: Record<string, unknown>): Produ
     case 'zebra':
       return { color: textOrNull(source.color), drive: readDrive(source.drive), jumboFrame: typeof source.jumboFrame === 'boolean' ? source.jumboFrame : null };
     case 'tul_stor':
+    case 'katlama':
       return { color: textOrNull(source.color), drive: readDrive(source.drive) };
     case 'jaluzi':
       return {
@@ -379,7 +388,7 @@ export function driveSideTitle(kind: DriveKind | null): string {
 
 /**
  * Tipin çalışma şekli seçenekleri (Revize Q). Jaluzi: malzemeden bağımsız her zaman
- * manuel/redüktör/motor (Revize U1: otomasyon motor tipi). Stor, dikey stor, zebra: manuel, motor (zebrada motor
+ * manuel/redüktör/motor (Revize U1: otomasyon motor tipi). Stor, dikey stor, zebra, tül stor, katlama: manuel, motor (zebrada motor
  * Revize AD ile geldi, T2/U1'deki "motor yok" kararı geri alındı). Diğer tipler `[]`.
  */
 export function driveChoices(layer: { type: ProductType; options?: unknown }): readonly DriveKind[] {
@@ -390,6 +399,7 @@ export function driveChoices(layer: { type: ProductType; options?: unknown }): r
     case 'dikey_stor':
     case 'zebra':
     case 'tul_stor':
+    case 'katlama':
       return ['manual', 'motor'];
     default:
       return [];
@@ -445,8 +455,9 @@ export function normalizeOptions(type: OptionedType, options: ProductOptions): P
     case 'stor':
     case 'zebra':
     case 'tul_stor':
+    case 'katlama':
     case 'dikey_stor': {
-      const source = options as StorOptions | ZebraOptions | DikeyStorOptions | TulStorOptions;
+      const source = options as StorOptions | ZebraOptions | DikeyStorOptions | TulStorOptions | KatlamaOptions;
       return { ...source, drive: normalizeDrive(source.drive, driveChoices({ type })) };
     }
     case 'plise': {
@@ -468,7 +479,7 @@ export function layerOptions(layer: ProductLayer): ProductOptions | null {
 }
 
 /**
- * Çalışma şekli seçeneği olan katmanda (jaluzi, stor, zebra, dikey stor, tül stor) `drive`; diğerlerinde `null`.
+ * Çalışma şekli seçeneği olan katmanda (jaluzi, stor, zebra, dikey stor, tül stor, katlama) `drive`; diğerlerinde `null`.
  * Tül storun stor bölmesi çalışma şeklini okumaz (Revize AE): `null`.
  */
 export function layerDrive(layer: ProductLayer): DriveOptions | null {
@@ -480,6 +491,7 @@ export function layerDrive(layer: ProductLayer): DriveOptions | null {
     case 'stor':
     case 'zebra':
     case 'dikey_stor':
+    case 'katlama':
       // PDF çizim modeli (`SketchLayer`) seçenek taşımaz, zinciri zaten çözülmüş getirir: `options` yoksa seçim yok.
       return (layer.options as { drive: DriveOptions } | undefined)?.drive ?? null;
     default:
@@ -509,6 +521,7 @@ export type OptionsPatch =
   | WithDrive<ZebraOptions>
   | WithDrive<TulStorOptions>
   | WithDrive<DikeyStorOptions>
+  | WithDrive<KatlamaOptions>
   | Partial<PliseOptions>
   | Partial<TulOptions>
   | Partial<GuneslikOptions>
@@ -659,6 +672,9 @@ export function optionsSummary(layer: ProductLayer): string | null {
     case 'tul_stor':
       // Tek ayar başlangıç bölmesinde (Revize AE): stor bölmesinde metin yok, özet ve belgede tek satır.
       if (layer.pairPart !== 'stor') parts.push(...driveParts(layer.options.drive, layer.chainSide));
+      break;
+    case 'katlama':
+      parts.push(...driveParts(layer.options.drive, layer.chainSide));
       break;
     case 'dikey_stor': {
       const options = layer.options;

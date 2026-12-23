@@ -436,7 +436,7 @@ describe('yedek (test 6): v26 yedeği v27 uygulamada geri yüklenir', () => {
     const candidate = openNodeDb(backupPath);
     const inspection = inspectBackup(candidate);
     expect(inspection).toEqual({ ok: true, snapshotAt: T0, customerCount: 1, orderCount: 2 });
-    expect(readUserVersion(candidate)).toBe(29);
+    expect(readUserVersion(candidate)).toBe(30);
     candidate.close();
 
     // canlı veritabanı v27, içinde başka veri var

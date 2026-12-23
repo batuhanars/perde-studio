@@ -26,6 +26,7 @@ import type {
   FonLayer,
   GuneslikLayer,
   JaluziLayer,
+  KatlamaLayer,
   PliseLayer,
   ProductLayer,
   StorLayer,
@@ -120,7 +121,7 @@ function switchRow(label: string, on: boolean, patch: OptionsPatch): OptionsRow 
 }
 
 /** Çalışma şekli → yön: üst seçim yapılınca alt satır belirir; "Manuel" çip, hiçbiri seçili değilse manuel (Teslim Revize AH); motor seçiliyken "Motor Tipi" (Revize U1) yönden önce. */
-function driveRows(layer: JaluziLayer | StorLayer | ZebraLayer | DikeyStorLayer | TulStorLayer): OptionsRow[] {
+function driveRows(layer: JaluziLayer | StorLayer | ZebraLayer | DikeyStorLayer | TulStorLayer | KatlamaLayer): OptionsRow[] {
   const drive: DriveOptions = layer.options.drive;
   const rows: OptionsRow[] = [];
   const choices = driveChoices(layer);
@@ -304,6 +305,8 @@ export function optionsFormRows(win: Pick<Window, 'productLayers'>, layer: Produ
     }
     case 'tul_stor':
       // Tül stor (Revize AE): çalışma şekli ve yön TEK ayar, başlangıç bölmesinde saklanır.
+      return [colorRow(layer), ...driveRows(layer)];
+    case 'katlama':
       return [colorRow(layer), ...driveRows(layer)];
     case 'plise':
       return pliseRows(win, layer);

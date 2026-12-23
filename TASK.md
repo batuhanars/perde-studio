@@ -2845,7 +2845,7 @@ Contract: `contracts/archive/TESLIM_REVIZE_BL_CONTRACT.md`
 
 Contract: `contracts/TESLIM_REVIZE_BM_CONTRACT.md`
 
-- [ ] BM-1 dev: `katlama` türü shared (tip, seçenek, fiyat, satır eşlemesi) + yerel migration v30 + testler, commit
+- [x] BM-1 dev: `katlama` türü shared (tip, seçenek, fiyat, satır eşlemesi) + yerel migration v30 + testler, commit
 - [ ] BM-2 dev: katlama çizimi (`DrawOp` opaklığı, Skia + SVG) + testler, commit
 - [ ] BM-3 dev: bulut kısıtları migration'ı + pgTAP + panel (Ürün Ekle'de gizli), commit
 - [ ] PM: uzak migration, emülatör release APK + panel kabul 1–8, push

@@ -385,7 +385,7 @@ describe('katalog grupları (Teslim K1)', () => {
   it('categoryForProduct: her ürün tipi bir gruba düşer', () => {
     const expected: Record<ProductType, string> = {
       tul: 'fabric', fon: 'fabric', guneslik: 'fabric',
-      stor: 'mechanical', dikey_stor: 'mechanical', zebra: 'mechanical', tul_stor: 'mechanical', jaluzi: 'mechanical', plise: 'mechanical',
+      stor: 'mechanical', dikey_stor: 'mechanical', zebra: 'mechanical', tul_stor: 'mechanical', jaluzi: 'mechanical', plise: 'mechanical', katlama: 'mechanical',
       rustik: 'accessory', duvar_kagidi: 'wallpaper',
     };
     for (const [type, category] of Object.entries(expected)) {

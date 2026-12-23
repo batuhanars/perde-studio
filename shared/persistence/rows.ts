@@ -988,6 +988,8 @@ export function rowToLayer(
           return { ...mechanical, type: 'jaluzi', options: parseProductOptions('jaluzi', row.options) };
         case 'plise':
           return { ...mechanical, type: 'plise', options: parseProductOptions('plise', row.options) };
+        case 'katlama':
+          return { ...mechanical, type: 'katlama', options: parseProductOptions('katlama', row.options) };
         default:
           return { ...mechanical, type: 'tul_stor', options: parseProductOptions('tul_stor', row.options) } satisfies MechanicalLayer;
       }

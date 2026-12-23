@@ -9,7 +9,7 @@
  * değerleri hariç — onlar ustanın esnaf terimi, çevrilmez.
  */
 
-import type { DikeyStorOptions, FonOptions, GuneslikOptions, JaluziOptions, PliseOptions, StorOptions, TulOptions, TulStorOptions, ZebraOptions } from './productOptions';
+import type { DikeyStorOptions, FonOptions, GuneslikOptions, JaluziOptions, KatlamaOptions, PliseOptions, StorOptions, TulOptions, TulStorOptions, ZebraOptions } from './productOptions';
 import type { MechanicalProductType, PairPart, ProductType } from './productTypes';
 import type { SupplyStatus } from './supplyStatus';
 
@@ -224,7 +224,7 @@ export interface DuvarKagidiLayer extends LayerBase {
   note: string | null;
 }
 
-/** Mekaniklerin ortak alanları (stor, dikey stor, zebra, tül stor, jaluzi, plise). Soldan sağa sıra = `productLayers` içindeki sıraları. */
+/** Mekaniklerin ortak alanları (stor, dikey stor, zebra, tül stor, jaluzi, plise, katlama). Soldan sağa sıra = `productLayers` içindeki sıraları. */
 interface MechanicalBase extends LayerBase {
   id: string;
   width: Measurement;
@@ -282,8 +282,14 @@ export interface PliseLayer extends MechanicalBase {
   options: PliseOptions;
 }
 
+/** Katlama perde (Teslim Revize BM): cama takılan, pilesiz, tek parça (çift bölmesi yok). */
+export interface KatlamaLayer extends MechanicalBase {
+  type: 'katlama';
+  options: KatlamaOptions;
+}
+
 /** Cama bağlanan, kendi kutusunu isteyen ürünler. */
-export type MechanicalLayer = StorLayer | DikeyStorLayer | ZebraLayer | TulStorLayer | JaluziLayer | PliseLayer;
+export type MechanicalLayer = StorLayer | DikeyStorLayer | ZebraLayer | TulStorLayer | JaluziLayer | PliseLayer | KatlamaLayer;
 
 /**
  * Ürün katmanı (F0-8, Ölçü Modeli v2 §2). Ürünün ölçüsü pencereden

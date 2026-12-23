@@ -37,8 +37,8 @@ describe('migration v28 (Teslim Revize BB): marka tablosu', () => {
 
     migrate(db);
 
-    expect(CURRENT_SCHEMA_VERSION).toBe(29);
-    expect(readUserVersion(db)).toBe(29);
+    expect(CURRENT_SCHEMA_VERSION).toBe(30);
+    expect(readUserVersion(db)).toBe(30);
     expect(db.all<{ n: number }>('SELECT COUNT(*) AS n FROM brands')[0].n).toBe(0);
     expect(db.all<Row>('SELECT id, brand, model, brand_id, deleted FROM fabrics ORDER BY id')).toEqual([
       { id: 'f1', brand: 'Taç', model: 'Gold', brand_id: null, deleted: 0 },
@@ -72,7 +72,7 @@ describe('migration v28 (Teslim Revize BB): marka tablosu', () => {
     migrate(db);
     const before = db.all('SELECT * FROM fabrics ORDER BY id');
     migrate(db);
-    expect(readUserVersion(db)).toBe(29);
+    expect(readUserVersion(db)).toBe(30);
     expect(db.all('SELECT * FROM fabrics ORDER BY id')).toEqual(before);
   });
 
@@ -127,7 +127,7 @@ describe('migration v28 (Teslim Revize BB): marka tablosu', () => {
 
       const candidate = openNodeDb(file);
       expect(inspectBackup(candidate)).toMatchObject({ ok: true });
-      expect(readUserVersion(candidate)).toBe(29);
+      expect(readUserVersion(candidate)).toBe(30);
       candidate.close();
 
       const live = openNodeDb();

@@ -43,7 +43,7 @@ export function catalogCategoryInfo(category: CatalogCategory): CatalogCategoryI
   return CATALOG_CATEGORIES.find((info) => info.category === category) ?? CATALOG_CATEGORIES[0];
 }
 
-/** Ürün katmanının kataloğu: tül/fon/güneşlik kumaş, mekanikler (stor, dikey stor, zebra, tül stor, jaluzi, plise) mekanik, rustik aksesuar, duvar kağıdı duvar kağıdı. */
+/** Ürün katmanının kataloğu: tül/fon/güneşlik kumaş, mekanikler (stor, dikey stor, zebra, tül stor, jaluzi, plise, katlama) mekanik, rustik aksesuar, duvar kağıdı duvar kağıdı. */
 export function categoryForProduct(type: ProductType): CatalogCategory {
   switch (type) {
     case 'tul':
@@ -56,6 +56,7 @@ export function categoryForProduct(type: ProductType): CatalogCategory {
     case 'tul_stor':
     case 'jaluzi':
     case 'plise':
+    case 'katlama':
       return 'mechanical';
     case 'rustik':
       return 'accessory';

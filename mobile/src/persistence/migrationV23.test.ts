@@ -50,10 +50,10 @@ function v22Db(): Db {
 
 describe('migration v23 (Teslim Revize AN)', () => {
   it('sürüm 23; eski kalemler (kaynak, durum, sıra) korunur, indeks yerinde', () => {
-    expect(CURRENT_SCHEMA_VERSION).toBe(29);
+    expect(CURRENT_SCHEMA_VERSION).toBe(30);
     const db = v22Db();
     migrate(db);
-    expect(readUserVersion(db)).toBe(29);
+    expect(readUserVersion(db)).toBe(30);
     expect(db.all<Row>('SELECT a.id, a.source, a.supply_status, a.sort_index, ap.unit_price FROM layer_addons a LEFT JOIN addon_prices ap ON ap.id = a.id ORDER BY a.sort_index')).toEqual([
       { id: 'ad1', source: 'drive', supply_status: 'ordered', sort_index: 0, unit_price: 1200 },
       { id: 'ad2', source: 'option', supply_status: 'not_ordered', sort_index: 1, unit_price: null },
@@ -136,7 +136,7 @@ describe('migration v23 (Teslim Revize AN)', () => {
       const candidate = openNodeDb(file);
       fillV22(candidate);
       expect(inspectBackup(candidate)).toMatchObject({ ok: true, customerCount: 1, orderCount: 1 });
-      expect(readUserVersion(candidate)).toBe(29);
+      expect(readUserVersion(candidate)).toBe(30);
       candidate.close();
 
       const live = openNodeDb();

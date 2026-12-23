@@ -1107,11 +1107,89 @@ ALTER TABLE orders ADD COLUMN cancelled_at TEXT;
 `;
 
 /**
+ * v30 (Teslim Revize BM): `product_layers` CHECK'lerine `katlama` eklenir (tip, `segment_id`, `chain_side` listeleri).
+ * SQLite CHECK değiştiremediği için tablo yeniden kurulur (v27 deseni): ona bağlı satırlar (`rustik_attachments`,
+ * `layer_addons`, `layer_prices`, `addon_prices`) geçici tabloya alınır, çocuktan ebeveyne boşaltılır, ebeveynden
+ * çocuğa aynen (silinmişler ve `sync_*` dahil) geri yazılır. Çocuk tabloların yapısı değişmez; yalnız `product_layers`
+ * düşer, indeksleri yeniden kurulur.
+ */
+const SCHEMA_V30 = `
+PRAGMA defer_foreign_keys = ON;
+
+CREATE TEMP TABLE keep_product_layers AS SELECT * FROM product_layers;
+CREATE TEMP TABLE keep_rustik_attachments AS SELECT * FROM rustik_attachments;
+CREATE TEMP TABLE keep_layer_addons AS SELECT * FROM layer_addons;
+CREATE TEMP TABLE keep_layer_prices AS SELECT * FROM layer_prices;
+CREATE TEMP TABLE keep_addon_prices AS SELECT * FROM addon_prices;
+
+DELETE FROM addon_prices;
+DELETE FROM layer_prices;
+DELETE FROM layer_addons;
+DELETE FROM rustik_attachments;
+DELETE FROM product_layers;
+DROP TABLE product_layers;
+
+CREATE TABLE product_layers (
+  id         TEXT PRIMARY KEY NOT NULL,
+  firm_id    TEXT,
+  window_id  TEXT NOT NULL REFERENCES windows(id),
+  order_id   TEXT NOT NULL REFERENCES orders(id),
+  sort_index INTEGER NOT NULL,
+  type       TEXT NOT NULL CHECK (type IN ('tul', 'fon', 'guneslik', 'rustik', 'stor', 'dikey_stor', 'zebra', 'tul_stor', 'jaluzi', 'plise', 'katlama', 'duvar_kagidi')),
+  side       TEXT CHECK (side IN ('left', 'right')),
+  segment_id TEXT REFERENCES width_segments(id),
+  width      REAL,
+  height     REAL,
+  note       TEXT,
+  updated_at TEXT NOT NULL,
+  deleted    INTEGER NOT NULL DEFAULT 0 CHECK (deleted IN (0, 1)),
+  fabric_id       TEXT REFERENCES fabrics(id),
+  pleat_type_id   TEXT REFERENCES pleat_types(id),
+  quantity        REAL,
+  quantity_manual INTEGER NOT NULL DEFAULT 0 CHECK (quantity_manual IN (0, 1)),
+  chain_side      TEXT CHECK (chain_side IN ('left', 'right')),
+  included        INTEGER NOT NULL DEFAULT 1 CHECK (included IN (0, 1)),
+  quantity_unit   TEXT CHECK (quantity_unit IN ('mt', 'm2', 'adet')),
+  options         TEXT,
+  pair_id         TEXT,
+  pair_part       TEXT CHECK (pair_part IN ('upper', 'lower', 'tul', 'stor')),
+  variant_id      TEXT REFERENCES product_variants(id),
+  supply_status   TEXT NOT NULL DEFAULT 'not_ordered' CHECK (supply_status IN ('not_ordered', 'ordered', 'in_production', 'in_shop')),
+  sync_pending    INTEGER NOT NULL DEFAULT 0 CHECK (sync_pending IN (0, 1)),
+  sync_rev        INTEGER NOT NULL DEFAULT 0,
+  sync_changed_at TEXT,
+  CHECK ((type = 'fon') = (side IS NOT NULL)),
+  CHECK (type IN ('stor', 'dikey_stor', 'zebra', 'tul_stor', 'jaluzi', 'plise', 'katlama', 'fon') OR segment_id IS NULL),
+  CHECK (type IN ('stor', 'dikey_stor', 'zebra', 'tul_stor', 'jaluzi', 'plise', 'katlama') OR chain_side IS NULL)
+);
+CREATE INDEX idx_product_layers_window ON product_layers(window_id);
+CREATE INDEX idx_product_layers_order  ON product_layers(order_id);
+
+INSERT INTO product_layers
+  (id, firm_id, window_id, order_id, sort_index, type, side, segment_id, width, height, note, fabric_id, pleat_type_id, quantity,
+   quantity_manual, chain_side, included, quantity_unit, options, pair_id, pair_part, variant_id, supply_status, ${SYNC_COPY})
+SELECT
+  id, firm_id, window_id, order_id, sort_index, type, side, segment_id, width, height, note, fabric_id, pleat_type_id, quantity,
+   quantity_manual, chain_side, included, quantity_unit, options, pair_id, pair_part, variant_id, supply_status, ${SYNC_COPY}
+FROM keep_product_layers;
+INSERT INTO rustik_attachments SELECT * FROM keep_rustik_attachments;
+INSERT INTO layer_addons SELECT * FROM keep_layer_addons;
+INSERT INTO layer_prices SELECT * FROM keep_layer_prices;
+INSERT INTO addon_prices SELECT * FROM keep_addon_prices;
+
+DROP TABLE keep_product_layers;
+DROP TABLE keep_rustik_attachments;
+DROP TABLE keep_layer_addons;
+DROP TABLE keep_layer_prices;
+DROP TABLE keep_addon_prices;
+`;
+
+/**
  * `MIGRATIONS[i]`, `user_version = i` iken uygulanır; sonra `user_version`
  * `i + 1` olur (K9). Yayınlanmış bir migration bir daha düzenlenmez:
  * değişiklik yeni eleman olarak eklenir.
  */
-export const MIGRATIONS: readonly string[] = [SCHEMA_V1, SCHEMA_V2, SCHEMA_V3, SCHEMA_V4, SCHEMA_V5, SCHEMA_V6, SCHEMA_V7, SCHEMA_V8, SCHEMA_V9, SCHEMA_V10, SCHEMA_V11, SCHEMA_V12, SCHEMA_V13, SCHEMA_V14, SCHEMA_V15, SCHEMA_V16, SCHEMA_V17, SCHEMA_V18, SCHEMA_V19, SCHEMA_V20, SCHEMA_V21, SCHEMA_V22, SCHEMA_V23, SCHEMA_V24, SCHEMA_V25, SCHEMA_V26, SCHEMA_V27, SCHEMA_V28, SCHEMA_V29];
+export const MIGRATIONS: readonly string[] = [SCHEMA_V1, SCHEMA_V2, SCHEMA_V3, SCHEMA_V4, SCHEMA_V5, SCHEMA_V6, SCHEMA_V7, SCHEMA_V8, SCHEMA_V9, SCHEMA_V10, SCHEMA_V11, SCHEMA_V12, SCHEMA_V13, SCHEMA_V14, SCHEMA_V15, SCHEMA_V16, SCHEMA_V17, SCHEMA_V18, SCHEMA_V19, SCHEMA_V20, SCHEMA_V21, SCHEMA_V22, SCHEMA_V23, SCHEMA_V24, SCHEMA_V25, SCHEMA_V26, SCHEMA_V27, SCHEMA_V28, SCHEMA_V29, SCHEMA_V30];
 
 export const CURRENT_SCHEMA_VERSION = MIGRATIONS.length;
 

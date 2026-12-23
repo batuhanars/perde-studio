@@ -17,6 +17,7 @@ export const TYPE_BADGE: Record<ProductType, string> = {
   dikey_stor: STOR,
   zebra: STOR,
   tul_stor: STOR,
+  katlama: STOR,
   jaluzi: NEUTRAL,
   plise: 'bg-plise-bg text-plise-fg',
   duvar_kagidi: NEUTRAL,

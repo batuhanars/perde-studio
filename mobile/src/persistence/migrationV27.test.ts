@@ -92,7 +92,7 @@ function dumpOf(db: Db, table: TableName): Row[] {
 
 describe('migration v27 (Senkron K4b2): fiyat tabloları ve order_id', () => {
   it('v26 gerçekçi veri -> v27: satır sayıları tablo tablo eşit, her değer aynı, order_id doğru', () => {
-    expect(CURRENT_SCHEMA_VERSION).toBe(29);
+    expect(CURRENT_SCHEMA_VERSION).toBe(30);
     const expected = seedV27();
     const db = v26From(expected);
     expect(readUserVersion(db)).toBe(26);
@@ -102,7 +102,7 @@ describe('migration v27 (Senkron K4b2): fiyat tabloları ve order_id', () => {
 
     migrate(db);
 
-    expect(readUserVersion(db)).toBe(29);
+    expect(readUserVersion(db)).toBe(30);
     expect(TABLES_PARENT_FIRST).toHaveLength(23);
     for (const table of TABLES_PARENT_FIRST) {
       expect(countOf(db, table)).toBe(countOf(expected, table));
@@ -270,12 +270,12 @@ describe('migration v27 (Senkron K4b2): fiyat tabloları ve order_id', () => {
     migrate(db);
     const first = TABLES_PARENT_FIRST.map((table) => dumpOf(db, table));
     migrate(db);
-    expect(readUserVersion(db)).toBe(29);
+    expect(readUserVersion(db)).toBe(30);
     expect(TABLES_PARENT_FIRST.map((table) => dumpOf(db, table))).toStrictEqual(first);
 
     const empty = openNodeDb();
     migrate(empty);
-    expect(readUserVersion(empty)).toBe(29);
+    expect(readUserVersion(empty)).toBe(30);
     for (const table of TABLES_PARENT_FIRST) expect(countOf(empty, table)).toBe(0);
   });
 

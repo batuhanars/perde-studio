@@ -38,24 +38,24 @@ import { catalogNoun, isMechanicalType, MECHANICAL_TYPES, PRODUCT_TYPES, product
 import type { MechanicalLayer, ProductLayer, SegmentKind, WidthSegment } from './types';
 
 describe('PRODUCT_TYPES', () => {
-  it('on bir tip: Tül · Fon · Güneşlik · Rustik · Stor · Dikey Stor · Zebra · Tül Stor · Jaluzi · Plise · Duvar Kağıdı (L1)', () => {
+  it('on iki tip: Tül · Fon · Güneşlik · Rustik · Stor · Dikey Stor · Zebra · Tül Stor · Jaluzi · Plise · Duvar Kağıdı (L1)', () => {
     expect(PRODUCT_TYPES.map((definition) => definition.type)).toEqual([
-      'tul', 'fon', 'guneslik', 'rustik', 'stor', 'dikey_stor', 'zebra', 'tul_stor', 'jaluzi', 'plise', 'duvar_kagidi',
+      'tul', 'fon', 'guneslik', 'rustik', 'stor', 'dikey_stor', 'zebra', 'tul_stor', 'jaluzi', 'plise', 'katlama', 'duvar_kagidi',
     ]);
     expect(PRODUCT_TYPES.map((definition) => definition.label)).toEqual([
-      'Tül', 'Fon', 'Güneşlik', 'Rustik', 'Stor', 'Dikey Stor', 'Zebra', 'Tül Stor', 'Jaluzi', 'Plise', 'Duvar Kağıdı',
+      'Tül', 'Fon', 'Güneşlik', 'Rustik', 'Stor', 'Dikey Stor', 'Zebra', 'Tül Stor', 'Jaluzi', 'Plise', 'Katlama', 'Duvar Kağıdı',
     ]);
   });
 
-  it('seçici grupları: Kumaş (Tül, Fon, Güneşlik) · Mekanik (altı) · Diğer (Rustik, Duvar Kağıdı)', () => {
+  it('seçici grupları: Kumaş (Tül, Fon, Güneşlik) · Mekanik (yedi) · Diğer (Rustik, Duvar Kağıdı)', () => {
     const labels = (group: string) => PRODUCT_TYPES.filter((definition) => definition.group === group).map((definition) => definition.label);
     expect(labels('fabric')).toEqual(['Tül', 'Fon', 'Güneşlik']);
-    expect(labels('mechanical')).toEqual(['Stor', 'Dikey Stor', 'Zebra', 'Tül Stor', 'Jaluzi', 'Plise']);
+    expect(labels('mechanical')).toEqual(['Stor', 'Dikey Stor', 'Zebra', 'Tül Stor', 'Jaluzi', 'Plise', 'Katlama']);
     expect(labels('other')).toEqual(['Rustik', 'Duvar Kağıdı']);
   });
 
   it('MECHANICAL_TYPES gruptan türer; isMechanicalType yalnız onlara evet der', () => {
-    expect([...MECHANICAL_TYPES]).toEqual(['stor', 'dikey_stor', 'zebra', 'tul_stor', 'jaluzi', 'plise']);
+    expect([...MECHANICAL_TYPES]).toEqual(['stor', 'dikey_stor', 'zebra', 'tul_stor', 'jaluzi', 'plise', 'katlama']);
     for (const definition of PRODUCT_TYPES) expect(isMechanicalType(definition.type)).toBe(definition.group === 'mechanical');
     expect(isMechanicalType('kornis')).toBe(false);
   });
