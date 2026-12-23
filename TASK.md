@@ -2873,4 +2873,6 @@ Contract: `contracts/archive/TESLIM_REVIZE_BM_CONTRACT.md`
 - [x] B2-2 dev: bildirim store + zil + liste, commit
 - [x] B2-3, B2-4, B2-5 dev: öne geliş sırası, "Yenile" önce eşitler, kendiliğinden tazeleme tutuş almaz
 - [x] PM: emülatör + canlı panel §5 kabul, push
-- [ ] B2-6 dev: sözleşmede ödeme şartı geri çıkınca kaybolmasın (önceden var olan hata, PM cihazda buldu)
+- [x] B2-6 dev + PM: ödeme şartı ve oda adı blur gelmeden çıkınca kaybolmaz (önceden var olan hata, cihazda doğrulandı)
+- [x] Panel dev: yayın değişirken HTML dönen parça beyaz ekran yapmaz (`_headers` + tek yenileme)
+- [ ] Sahibi: Cloudflare Browser Cache TTL, gerekiyorsa (PM yayından sonra ölçer)
