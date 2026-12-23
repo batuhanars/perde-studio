@@ -40,6 +40,32 @@ describe('buildCustomersListItems', () => {
     expect(only[0]).toMatchObject({ kind: 'title', gapBefore: 'none' });
   });
 
+  describe('gruplu (Müşteri Gruplama)', () => {
+    const groups = [
+      { key: 'active' as const, label: 'Devam eden', customers },
+      { key: 'new' as const, label: 'Yeni müşteri', customers: [{ id: 'd' } as Customer] },
+    ];
+    const full = result({ showCustomers: true, customers: [...customers, { id: 'd' } as Customer] });
+
+    it('toplam başlık kalır; grup başlıkları sayıyla, kartlar altında', () => {
+      const items = buildCustomersListItems(full, 2, { groups, collapsed: [] });
+      expect(items.map((i) => i.kind)).toEqual(['title', 'group', 'cards', 'cards', 'group', 'cards']);
+      expect(items[0]).toMatchObject({ text: 'Müşteriler · 4' });
+      expect(items[1]).toMatchObject({ key: 'group-active', text: 'Devam eden · 3', open: true });
+      expect(items[4]).toMatchObject({ text: 'Yeni müşteri · 1', open: true });
+    });
+
+    it('kapalı grubun kartları öğe üretmez', () => {
+      const items = buildCustomersListItems(full, 2, { groups, collapsed: ['active'] });
+      expect(items.map((i) => i.kind)).toEqual(['title', 'group', 'group', 'cards']);
+      expect(items[1]).toMatchObject({ open: false, text: 'Devam eden · 3' });
+    });
+
+    it('gruplama verilmezse liste düz', () => {
+      expect(buildCustomersListItems(full, 2).map((i) => i.kind)).toEqual(['title', 'cards', 'cards']);
+    });
+  });
+
   it('boş sonuç yalnız boş metin öğesi', () => {
     expect(buildCustomersListItems(result({ isEmpty: true }), 2).map((i) => i.kind)).toEqual(['empty']);
   });

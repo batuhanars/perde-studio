@@ -1,5 +1,5 @@
 import {
-  CUSTOMER_STATUS_FILTERS, customerStatusSummaries, matchesCustomerStatus, moreOpenLabel,
+  CUSTOMER_STATUS_FILTERS, customerStatusSummaries, groupCustomers, isUnfilteredCustomerList, matchesCustomerStatus, moreOpenLabel,
   type CustomerOrderForStatus,
 } from './customerStatus';
 import { cancelledOrder, isOrderOpen, orderBadge, uncancelledOrder, type Order } from './order';
@@ -56,5 +56,46 @@ describe('customerStatusSummaries', () => {
     expect(matchesCustomerStatus(c1, 'cancelled')).toBe(true);
     expect(matchesCustomerStatus(c2, 'cancelled')).toBe(true);
     expect(matchesCustomerStatus(undefined, 'all')).toBe(true);
+  });
+});
+
+describe('groupCustomers (Müşteri Gruplama §1)', () => {
+  const customers = ['yeni', 'iptal', 'karisik', 'bitti', 'acik', 'bitti2'].map((id) => ({ id }));
+  const summaries = customerStatusSummaries([
+    o('1', 'iptal', 1, { lockedAt: 'x' }),
+    o('2', 'iptal', 2, { cancelledAt: 'y' }),
+    o('3', 'karisik', 1), // eski iş açık
+    o('4', 'karisik', 2, { lockedAt: 'x' }), // yeni iş tamamlanmış
+    o('5', 'bitti', 1, { cancelledAt: 'y' }),
+    o('6', 'bitti', 2, { lockedAt: 'x' }),
+    o('7', 'acik', 1),
+    o('8', 'bitti2', 1, { lockedAt: 'x' }),
+  ]);
+  const ids = (list: readonly { key: string; customers: { id: string }[] }[]) =>
+    list.map((group) => [group.key, group.customers.map((c) => c.id)]);
+
+  it('dört grup sırayla; her müşteri tek grupta, grup içi sıra listeninki', () => {
+    const groups = groupCustomers(customers, summaries);
+    expect(groups.map((g) => g.label)).toEqual(['Devam eden', 'Tamamlandı', 'İptal', 'Yeni müşteri']);
+    expect(ids(groups)).toEqual([
+      ['active', ['karisik', 'acik']],
+      ['completed', ['bitti', 'bitti2']],
+      ['cancelled', ['iptal']],
+      ['new', ['yeni']], // özette olmayan: arşivlenmemiş işi yok
+    ]);
+  });
+
+  it('boş grup dönmez', () => {
+    expect(ids(groupCustomers([{ id: 'acik' }], summaries))).toEqual([['active', ['acik']]]);
+    expect(groupCustomers([], summaries)).toEqual([]);
+  });
+
+  it('gruplama yalnız hiçbir süzgeç yokken', () => {
+    const none = { query: '  ', range: null, filter: 'all', status: 'all' } as const;
+    expect(isUnfilteredCustomerList(none)).toBe(true);
+    expect(isUnfilteredCustomerList({ ...none, query: 'a' })).toBe(false);
+    expect(isUnfilteredCustomerList({ ...none, range: { from: '2026-12-01', to: '2026-12-02' } })).toBe(false);
+    expect(isUnfilteredCustomerList({ ...none, filter: 'thisMonth' })).toBe(false);
+    expect(isUnfilteredCustomerList({ ...none, status: 'open' })).toBe(false);
   });
 });

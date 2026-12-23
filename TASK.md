@@ -2884,6 +2884,6 @@ Contract: `contracts/archive/TESLIM_REVIZE_BM_CONTRACT.md`
 
 ### Müşteri listesinde gruplama (`contracts/MUSTERI_GRUPLAMA_CONTRACT.md`)
 
-- [ ] Dev: ortak gruplama + tablet, commit
+- [x] Dev: ortak gruplama + tablet, commit
 - [ ] Dev: panel, commit
 - [ ] PM: emülatör + panel §4 kabul, push

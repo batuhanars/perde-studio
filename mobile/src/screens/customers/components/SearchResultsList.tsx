@@ -5,10 +5,12 @@ import { BrandWatermark } from '../../../components/shared/BrandWatermark';
 import { AppText } from '../../../components/ui/AppText';
 import type { ArchiveSearchResult } from '@shared/domain/archiveSearch';
 import type { Order } from '@shared/domain/order';
-import { customerStatusSummaries } from '@shared/domain/customerStatus';
+import { customerStatusSummaries, groupCustomers } from '@shared/domain/customerStatus';
+import { useCustomerGroupStore } from '../../../store/customerGroupStore';
 import type { ArchiveRecordActions } from '../../archive/ArchiveMenuButton';
 import { buildCustomersListItems, CARD_GAP, type CustomersListItem, type ItemGap } from '../customersListItems';
 import { CustomerCardRow } from './CustomerCardRow';
+import { CustomerGroupHeader } from './CustomerGroupHeader';
 import { computeCardColumns, computeCardWidth, MIN_CARD_WIDTH } from './customerGridLayout';
 import { OrderResultRow } from './OrderResultRow';
 import { OrderResultsTableHeader } from './OrderResultsTableHeader';
@@ -34,6 +36,8 @@ interface SearchResultsListProps {
   emptyMessage: string;
   onPressCustomer: (id: string) => void;
   onPressOrder: (orderId: string) => void;
+  /** Müşteri kartları durum gruplarında (Müşteri Gruplama): yalnız Müşteriler ekranında ve süzgeçsizken. */
+  grouped?: boolean;
   /** Yalnız Arşiv ekranında verilir: kart/satır açılmaz, ⋮ menüsü çıkar (Teslim D-c). Müşteri ve sipariş id'leri ayrı uzaylardır, eylemler ayrı. */
   archive?: { customers: ArchiveRecordActions; orders: ArchiveRecordActions };
 }
@@ -50,6 +54,7 @@ export function SearchResultsList({
   emptyMessage,
   onPressCustomer,
   onPressOrder,
+  grouped = false,
   archive,
 }: SearchResultsListProps) {
   const archiveView = archive !== undefined;
@@ -60,10 +65,13 @@ export function SearchResultsList({
   const cardWidth = computeCardWidth(listWidth, MIN_CARD_WIDTH, CARD_GAP);
   const columns = computeCardColumns(listWidth, MIN_CARD_WIDTH, CARD_GAP);
   const resultWidths = computeResultColumnWidths(listWidth, archiveView);
+  const groups = useMemo(() => (grouped ? groupCustomers(result.customers, stats) : null), [grouped, result.customers, stats]);
+  const collapsed = useCustomerGroupStore((state) => state.collapsed);
+  const toggleGroup = useCustomerGroupStore((state) => state.toggle);
   // İlk frame'de genişlik 0 iken hiçbir öğe çizilmez (tek sütun "sıçraması" olmaz).
   const listItems = useMemo(
-    () => (listWidth > 0 ? buildCustomersListItems(result, columns) : []),
-    [result, columns, listWidth]
+    () => (listWidth > 0 ? buildCustomersListItems(result, columns, groups === null ? undefined : { groups, collapsed }) : []),
+    [result, columns, listWidth, groups, collapsed]
   );
 
   const handleListLayout = useCallback((event: LayoutChangeEvent) => {
@@ -78,6 +86,12 @@ export function SearchResultsList({
             <AppText variant="label" className="font-sans-bold">
               {item.text}
             </AppText>
+          </View>
+        );
+      case 'group':
+        return (
+          <View className={GAP_CLASS[item.gapBefore]}>
+            <CustomerGroupHeader text={item.text} open={item.open} onPress={() => toggleGroup(item.group)} />
           </View>
         );
       case 'cards':

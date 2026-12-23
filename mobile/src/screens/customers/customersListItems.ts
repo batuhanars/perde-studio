@@ -7,6 +7,7 @@
 
 import type { ArchiveSearchResult, OrderResult } from '@shared/domain/archiveSearch';
 import type { Customer } from '@shared/domain/customer';
+import type { CustomerGroup, CustomerGroupKey } from '@shared/domain/customerStatus';
 
 /**
  * Kart genişliği matematiğindeki kart aralığı. Eski `CARD_GAP`in aynısı;
@@ -23,6 +24,7 @@ export type ItemGap = 'none' | 'item' | 'section';
 
 export type CustomersListItem =
   | { kind: 'title'; key: string; text: string; gapBefore: ItemGap }
+  | { kind: 'group'; key: string; group: CustomerGroupKey; text: string; open: boolean; gapBefore: ItemGap }
   | { kind: 'cards'; key: string; customers: Customer[]; gapBefore: ItemGap }
   | { kind: 'tableHeader'; key: string; gapBefore: ItemGap; hasRows: boolean }
   | { kind: 'orderRow'; key: string; result: OrderResult; last: boolean }
@@ -34,13 +36,33 @@ function chunk<T>(items: readonly T[], size: number): T[][] {
   return rows;
 }
 
-export function buildCustomersListItems(result: ArchiveSearchResult, columns: number): CustomersListItem[] {
+/** Verilirse müşteri kartları durum gruplarına bölünür (Müşteri Gruplama); kapalı grubun kartı öğe üretmez. */
+export interface CustomerGrouping {
+  groups: readonly CustomerGroup<Customer>[];
+  collapsed: readonly CustomerGroupKey[];
+}
+
+export function buildCustomersListItems(
+  result: ArchiveSearchResult,
+  columns: number,
+  grouping?: CustomerGrouping
+): CustomersListItem[] {
   const items: CustomersListItem[] = [];
+  function pushCards(customers: readonly Customer[]) {
+    for (const row of chunk(customers, columns)) {
+      items.push({ kind: 'cards', key: `cards-${row[0].id}`, customers: row, gapBefore: 'item' });
+    }
+  }
 
   if (result.showCustomers) {
     items.push({ kind: 'title', key: 'customers-title', text: `Müşteriler · ${result.customers.length}`, gapBefore: 'none' });
-    for (const row of chunk(result.customers, columns)) {
-      items.push({ kind: 'cards', key: `cards-${row[0].id}`, customers: row, gapBefore: 'item' });
+    if (grouping === undefined) pushCards(result.customers);
+    else {
+      for (const { key, label, customers } of grouping.groups) {
+        const open = !grouping.collapsed.includes(key);
+        items.push({ kind: 'group', key: `group-${key}`, group: key, text: `${label} · ${customers.length}`, open, gapBefore: 'item' });
+        if (open) pushCards(customers);
+      }
     }
   }
 

@@ -4,7 +4,7 @@ import { View } from 'react-native';
 
 import type { DateRange } from '@shared/domain/archiveSearch';
 import type { CustomerFilter } from '@shared/domain/customer';
-import type { CustomerStatusFilter } from '@shared/domain/customerStatus';
+import { isUnfilteredCustomerList, type CustomerStatusFilter } from '@shared/domain/customerStatus';
 import { activeCustomers, emptyCustomersMessage } from '@shared/domain/customer';
 import { activeOrders } from '@shared/domain/order';
 import { useSyncMode } from '../../store/syncMode';
@@ -66,6 +66,8 @@ export function CustomersScreen() {
     setNewCustomerOpen(true);
   }
 
+  const grouped = isUnfilteredCustomerList({ query: deferredQuery, range: dateRange, filter, status });
+
   const goToCustomer = useCallback((id: string) => router.push(`/customers/${id}`), [router]);
   const goToOrder = useCallback((orderId: string) => router.push(`/orders/${orderId}/measurement`), [router]);
 
@@ -90,6 +92,7 @@ export function CustomersScreen() {
           />
           <SearchResultsList
             result={result}
+            grouped={grouped}
             statsOrders={statsOrders}
             emptyMessage={resultEmptyMessage}
             onPressCustomer={goToCustomer}

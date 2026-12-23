@@ -1,3 +1,5 @@
+import type { DateRange } from './archiveSearch';
+import type { CustomerFilter } from './customer';
 import { isOrderCancelled, isOrderLocked, isOrderOpen, orderBadge, type Order, type OrderBadge } from './order';
 import { deliveryDateFromPicker } from './orderSummary';
 
@@ -66,4 +68,54 @@ export function matchesCustomerStatus(summary: CustomerStatusSummary | undefined
 /** Kartta son sipariş rozetinin yanındaki "+N açık" metni; N = 0 ise `null`. */
 export function moreOpenLabel(summary: CustomerStatusSummary | undefined): string | null {
   return summary === undefined || summary.openOthers <= 0 ? null : `+${summary.openOthers} açık`;
+}
+
+/** Müşteri listesi grubu (Müşteri Gruplama §1): duruma sürükleme yok, durum işten türer; liste yalnız gruplanır. */
+export type CustomerGroupKey = 'active' | 'completed' | 'cancelled' | 'new';
+
+export interface CustomerGroup<T> {
+  key: CustomerGroupKey;
+  label: string;
+  customers: T[];
+}
+
+/** Ekrandaki sıra. `filter`: grubun çip kuralı; "Yeni müşteri"nin çipi yoktur (arşivlenmemiş işi olmayan). */
+const CUSTOMER_GROUPS: readonly { key: CustomerGroupKey; label: string; filter: CustomerStatusFilter | null }[] = [
+  { key: 'active', label: 'Devam eden', filter: 'open' },
+  { key: 'completed', label: 'Tamamlandı', filter: 'completed' },
+  { key: 'cancelled', label: 'İptal', filter: 'cancelled' },
+  { key: 'new', label: 'Yeni müşteri', filter: null },
+];
+
+/**
+ * Müşterileri durum çiplerinin kuralıyla gruplar; ilk uyan grup alır (açık işi olan hep "Devam eden"dedir).
+ * Grup içi sıra verilen listenin sırasıdır; boş grup dönmez.
+ */
+export function groupCustomers<T extends { id: string }>(
+  customers: readonly T[],
+  summaries: ReadonlyMap<string, CustomerStatusSummary>,
+): CustomerGroup<T>[] {
+  const members = new Map<CustomerGroupKey, T[]>();
+  for (const customer of customers) {
+    const summary = summaries.get(customer.id);
+    const group = CUSTOMER_GROUPS.find((g) => g.filter !== null && matchesCustomerStatus(summary, g.filter));
+    const key = group?.key ?? 'new';
+    const list = members.get(key);
+    if (list === undefined) members.set(key, [customer]);
+    else list.push(customer);
+  }
+  return CUSTOMER_GROUPS.flatMap(({ key, label }) => {
+    const list = members.get(key);
+    return list === undefined ? [] : [{ key, label, customers: list }];
+  });
+}
+
+/** Gruplar yalnız süzgeç yokken görünür: arama boş, tarih yok, iki çip satırı da "Tümü". */
+export function isUnfilteredCustomerList(filters: {
+  query: string;
+  range: DateRange | null;
+  filter: CustomerFilter;
+  status: CustomerStatusFilter;
+}): boolean {
+  return filters.query.trim() === '' && filters.range === null && filters.filter === 'all' && filters.status === 'all';
 }
