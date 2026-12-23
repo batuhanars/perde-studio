@@ -2863,6 +2863,6 @@ Contract: `contracts/archive/TESLIM_REVIZE_BM_CONTRACT.md`
 
 ### Web Bildirim N1: sunucu üretir, panelde zil (`contracts/WEB_BILDIRIM_N1_CONTRACT.md`)
 
-- [ ] N1-1 dev: `notifications` tablosu, üretici, pg_cron, RPC, pgTAP, commit
+- [x] N1-1 dev: `notifications` tablosu, üretici, pg_cron, RPC, pgTAP, commit
 - [ ] N1-2 dev: panel zil + liste + ayar metni, commit
 - [ ] PM: uzak migration (sahibi onayıyla), §5 kabul, push
