@@ -22,15 +22,17 @@ defineEmits<{
 </script>
 
 <template>
+  <!-- Kırılma ekran değil KART genişliğine bakar (`@container`): dar kartta tarih ve rozet adın altına iner,
+       menü sağ üste alınır; ad kartın genişliğini kullanır. -->
   <ul class="grid grid-cols-1 gap-3 sm:grid-cols-2 xl:grid-cols-3">
     <li
       v-for="customer in customers"
       :key="customer.id"
-      class="bg-card hover:bg-accent flex min-w-0 items-center rounded-lg border"
+      class="bg-card hover:bg-accent @container relative flex min-w-0 items-center rounded-lg border"
     >
       <RouterLink
         :to="{ name: 'customer', params: { id: customer.id } }"
-        class="focus-visible:ring-ring flex min-w-0 flex-1 items-center gap-3 rounded-lg p-3.5 outline-none focus-visible:ring-3"
+        class="focus-visible:ring-ring flex min-w-0 flex-1 flex-wrap items-center gap-x-3 gap-y-2 rounded-lg p-3.5 outline-none focus-visible:ring-3 @min-[30rem]:flex-nowrap"
       >
         <span
           class="bg-primary/10 text-primary flex size-12 shrink-0 items-center justify-center rounded-lg text-lg font-bold"
@@ -38,7 +40,7 @@ defineEmits<{
         >
           {{ initialsFromName(customer.name) }}
         </span>
-        <span class="min-w-0 flex-1">
+        <span class="min-w-0 flex-1" :class="{ 'pr-10 @min-[30rem]:pr-0': actionable }">
           <span class="text-foreground block truncate font-semibold">{{ customer.name }}</span>
           <span class="text-muted-foreground block truncate text-sm">
             {{ customer.phone ?? '—' }}
@@ -50,7 +52,9 @@ defineEmits<{
             {{ $t('records.archivedAt', { date: formatOrderDate(customer.archivedAt) }) }}
           </span>
         </span>
-        <span class="flex shrink-0 flex-col items-end gap-1.5">
+        <span
+          class="flex basis-full flex-wrap items-center gap-x-2 gap-y-1 @min-[30rem]:shrink-0 @min-[30rem]:basis-auto @min-[30rem]:flex-col @min-[30rem]:items-end @min-[30rem]:gap-1.5"
+        >
           <span class="text-muted-foreground text-sm whitespace-nowrap">
             {{
               stats.has(customer.id) ? formatOrderDate(stats.get(customer.id)!.last.orderDate) : '—'
@@ -69,7 +73,7 @@ defineEmits<{
       </RouterLink>
       <RecordActionsMenu
         v-if="actionable"
-        class="mr-2 shrink-0"
+        class="absolute top-3 right-2 shrink-0 @min-[30rem]:static @min-[30rem]:mr-2"
         :archived="customer.archivedAt !== null"
         :label="$t('records.actions.menu', { label: customer.name })"
         @archive="$emit('archive', customer)"
