@@ -4,7 +4,7 @@ begin;
 
 create extension if not exists pgtap with schema extensions;
 
-select plan(145);
+select plan(146);
 
 -- ---------------------------------------------------------------------------
 -- Test verisi (postgres rolüyle), K3 fixture deseni.
@@ -268,7 +268,7 @@ select is((select v -> 'company_settings' from t.res where k = 'a_owner_again'),
   '13b: firma ayarı değişmediyse farkta gelmez');
 select is(
   (select count(*)::int from t.res, jsonb_object_keys(v -> 'tables') where k = 'a_owner_again'),
-  21, '13d: farkta 21 tablonun hepsi anahtar olarak var');
+  22, '13d: farkta 22 tablonun hepsi anahtar olarak var');
 select cmp_ok(
   (select (v ->> 'cursor')::numeric from t.res where k = 'a_owner_again'), '>=',
   (select (v ->> 'cursor')::numeric from t.res where k = 'a_owner_full'),
@@ -512,12 +512,17 @@ select is((select first_number || '-' || last_number from public.reserve_order_n
 -- 2. İdempotans
 -- ---------------------------------------------------------------------------
 
+insert into t.res select 'before2',
+  to_jsonb((select sum(t.cnt(x, 'd0d0d0d0-0000-0000-0000-00000000000d'))::int from unnest(t.all_tables()) x));
 insert into t.res select 'push2', t.push(v) from t.res where k = 'payload1';
 select is(jsonb_array_length(v -> 'rejected'), 0, '2a: aynı yük ikinci kez: reddedilen yok') from t.res where k = 'push2';
 select is(jsonb_array_length(v -> 'accepted'), 39, '2b: aynı yük ikinci kez: aynı kabul sayısı') from t.res where k = 'push2';
 select is(
   (select sum(t.cnt(x, 'd0d0d0d0-0000-0000-0000-00000000000d'))::int from unnest(t.all_tables()) x),
-  39, '2c: kopya satır oluşmadı (toplam 39)');
+  40, '2c: toplam 40 (39 gönderilen + fabrics tetiğinin açtığı 1 marka)');
+select is(
+  (select sum(t.cnt(x, 'd0d0d0d0-0000-0000-0000-00000000000d'))::int from unnest(t.all_tables()) x),
+  (select (v #>> '{}')::int from t.res where k = 'before2'), '2d: ikinci push kopya satır oluşturmadı');
 
 -- ---------------------------------------------------------------------------
 -- 3. Sunucu alanları yok sayılır

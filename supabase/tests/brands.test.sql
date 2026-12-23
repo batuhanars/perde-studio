@@ -92,6 +92,18 @@ reset role;
 select is((select supplier_name from public.brands where id = 'b1000000-0000-0000-0000-000000000001'), 'Tedarikci', '3f: tedarikci alani yazildi');
 select is((select brand_id from public.fabrics where id = 'f0000000-0000-0000-0000-000000000008'), 'b1000000-0000-0000-0000-000000000001'::uuid, '3g: gonderilen brand_id korundu');
 
+-- sync_pull yalnız bitmiş işlemlerin satırını döndürür (sync_txid < xmin); bu test tek işlemde yazıp okuduğu için
+-- iki firmanın satırları eskitilir (B de: 3j baska firmanin markasi varken sinansin).
+reset role;
+alter table public.brands disable trigger brands_stamp_row;
+alter table public.fabrics disable trigger fabrics_stamp_row;
+update public.brands set sync_txid = '3'::xid8
+  where company_id in ('a0a0a0a0-0000-0000-0000-00000000000a', 'b0b0b0b0-0000-0000-0000-00000000000b');
+update public.fabrics set sync_txid = '3'::xid8
+  where company_id in ('a0a0a0a0-0000-0000-0000-00000000000a', 'b0b0b0b0-0000-0000-0000-00000000000b');
+alter table public.brands enable trigger brands_stamp_row;
+alter table public.fabrics enable trigger fabrics_stamp_row;
+
 set local role authenticated;
 select set_config('request.jwt.claims', '{"sub":"aaaaaaaa-0000-0000-0000-000000000001","role":"authenticated"}', true);
 create temp table pulled on commit drop as select public.sync_pull(null, 30) as v;

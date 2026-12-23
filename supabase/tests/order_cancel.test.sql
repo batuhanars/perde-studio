@@ -41,7 +41,14 @@ select set_config('request.jwt.claims', '{"sub":"aaaaaaaa-0000-0000-0000-0000000
 select is(jsonb_array_length(public.sync_push('{"client_schema":30,"client_id":"22222222-2222-2222-2222-222222222222","tables":{"orders":[{"id":"e0000000-0000-0000-0000-000000000001","note":"iptal siparişe not"}]}}') -> 'rejected'),
   0, '6: iptal siparişe yazım reddedilmez');
 
--- 7. sync_pull cancelled_at'i döndürür
+-- 7. sync_pull cancelled_at'i döndürür. Yalnız bitmiş işlemlerin satırı döndüğünden (sync_txid < xmin) bu firmanın
+-- siparişleri eskitilir.
+reset role;
+alter table public.orders disable trigger orders_stamp_row;
+update public.orders set sync_txid = '3'::xid8 where company_id = 'a0a0a0a0-0000-0000-0000-00000000000a';
+alter table public.orders enable trigger orders_stamp_row;
+set local role authenticated;
+select set_config('request.jwt.claims', '{"sub":"aaaaaaaa-0000-0000-0000-000000000001","role":"authenticated"}', true);
 select is((select r ->> 'cancelled_at' is not null from jsonb_array_elements(public.sync_pull(null, 30) -> 'tables' -> 'orders') r where r ->> 'id' = 'e0000000-0000-0000-0000-000000000001'),
   true, '7: sync_pull cancelled_at döner');
 reset role;
