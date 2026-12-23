@@ -2860,3 +2860,9 @@ Contract: `contracts/archive/TESLIM_REVIZE_BM_CONTRACT.md`
 - [x] PM kabul: §9 madde 1–6, sahibi çizimleri emülatör + panelde onayladı, push `37df54c` (2026-12-23)
 - [x] Hız: aynı pencerede (9 ürün) eski/yeni 3'er tur; %50 17/17 ms, %90 21–23/21–23 ms, fark yok
 - [ ] Bakılmadı: dahil olmayan ürünün soluk görünümü, tuvalde dokunma/seçim, 36 pencereli siparişte hız
+
+### Web Bildirim N1: sunucu üretir, panelde zil (`contracts/WEB_BILDIRIM_N1_CONTRACT.md`)
+
+- [ ] N1-1 dev: `notifications` tablosu, üretici, pg_cron, RPC, pgTAP, commit
+- [ ] N1-2 dev: panel zil + liste + ayar metni, commit
+- [ ] PM: uzak migration (sahibi onayıyla), §5 kabul, push
