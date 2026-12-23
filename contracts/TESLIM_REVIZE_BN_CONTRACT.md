@@ -39,7 +39,7 @@ Renk = seçili perde rengi, yoksa taslaktaki renksiz ton (kumaşta mevcut `fonFi
 
 ## 5. Okunurluk
 - Etiketler her zeminde okunur: mevcut zemin/kontur (`panelLabelNeedsBackdrop`) artık kapalı fon, renkli güneşlik ve kıvrımlı tülde de çalışır. Tuval ve PDF aynı kural.
-- Koyu perdede (parlaklık < 0,25) kutunun ÜSTÜNE düşen koyu işaretler açık tona döner: zincirin kutu içindeki parçası, redüktör kolu, lazer, plise tür işaretleri. Kutu dışındaki zincir ve motor silindiri bugünkü renginde. Tek yardımcı fonksiyon; açık ton adlandırılmış sabit. Fon süslerinin rengi değişmez.
+- Koyu perdede (parlaklık < 0,25) kutunun ÜSTÜNE düşen koyu işaretler açık tona döner: zincirin kutu içindeki parçası, redüktör kolu, lazer, plise tür işaretleri. Kutu dışındaki zincir ve motor silindiri bugünkü renginde. Tek yardımcı fonksiyon; açık ton adlandırılmış sabit. Fon süslerinin rengi değişmez. İstisna (PM, 12-23): vidalı plisenin noktaları ve slim çizgisi açık tona dönmez (her renkte açık gri olan profilin üstüne düşer); yapışkanlı dalgası ve portray çerçevesi açık tonda kalır.
 
 ## 6. PDF cam kutusu (`windowSketch.ts`)
 - `data-kind="glass"` kutusu, `GLASS_*` sabitleri ve etiket için kutu kısaltma kodu silinir.

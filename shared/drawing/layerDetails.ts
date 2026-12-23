@@ -521,8 +521,8 @@ export function layerDetailOps(placement: LayerPlacement, body: BodyRect): DrawO
       {
         const options = placement.options as PliseOptions | undefined;
         const decoration = pliseDecoration(box, options, placement.pairPart);
-        // Kancalar kutunun dışına taşar, koyu kalır.
-        return options?.kind === 'hook' ? decoration : marksOn(placement, decoration);
+        // Kancalar kutunun dışına taşar; vida noktaları ve slim çizgisi açık gri profilin üstüne düşer: koyu kalır.
+        return options?.kind === 'adhesive' || options?.kind === 'portray' ? marksOn(placement, decoration) : decoration;
       }
     case 'tul_stor':
       // Tek motor silindiri çiftin tepesinde (Revize AE): yalnız tül bölmesi çizer.

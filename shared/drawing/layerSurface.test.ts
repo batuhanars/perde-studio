@@ -284,8 +284,6 @@ describe('BN-2: okunurluk', () => {
   const CASES: [string, LayerPlacement['type'], Record<string, unknown>][] = [
     ['lazer', 'stor', { slatCount: 0, laser: true }],
     ['redüktör', 'jaluzi', { drive: { kind: 'reducer', side: 'left', power: null } }],
-    ['vidalı plise', 'plise', { kind: 'screwed' }],
-    ['slim plise', 'plise', { kind: 'slim' }],
     ['yapışkanlı plise', 'plise', { kind: 'adhesive' }],
     ['portray plise', 'plise', { kind: 'portray' }],
     ['dikey orta ayrım', 'dikey_stor', { opening: 'center' }],
@@ -302,6 +300,13 @@ describe('BN-2: okunurluk', () => {
     expect(marks('plise', BLACK, { kind: 'hook' })).not.toContain('lightMark');
     expect(marks('stor', BLACK, { slatCount: 0, drive: { kind: 'motor', side: 'left', power: null } })).not.toContain('lightMark');
     expect(marks('jaluzi', BLACK, { drive: { kind: 'reducer', side: 'left', power: null } })).toContain('"fill":"motor"');
+  });
+
+  it('vidalı noktaları ve slim çizgisi koyu perdede de koyu kalır (açık profilin üstüne düşer)', () => {
+    for (const kind of ['screwed', 'slim']) {
+      expect(marks('plise', BLACK, { kind })).not.toContain('lightMark');
+      expect(marks('plise', BLACK, { kind })).toContain('"frame"');
+    }
   });
 
   const strokes = (color: string | null, type: LayerPlacement['type'] = 'stor', extra: Partial<LayerPlacement> = {}) => {
