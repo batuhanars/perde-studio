@@ -2887,3 +2887,4 @@ Contract: `contracts/archive/TESLIM_REVIZE_BM_CONTRACT.md`
 - [x] Dev: ortak gruplama + tablet, commit
 - [x] Dev: panel, commit
 - [x] PM: emülatör + panel §4 kabul, push (12-23; AAB sonraki perdeci revizesiyle)
+- [x] Ek: bayat 5 pgTAP düzeltildi (`925d8be`, canlı provada 183/183); panelde müşteri kartında ad kırpılmıyor (`287efd6`)
