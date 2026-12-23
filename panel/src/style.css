@@ -93,6 +93,7 @@
 /* Ada kendi metin rengini taşır: body'ye teleport edilen içerik (sheet, menü, diyalog) karanlıkta body'nin açık rengini miras almasın. */
 .canvas-light {
   color: var(--foreground);
+  color-scheme: light;
 }
 /* Marka renkleri tabletin tailwind.config.js paletinden (primary #16304E, yüzey/çizgi/metin aileleri). */
 :root,
@@ -185,6 +186,8 @@
 
 /* Koyu tema tablette yok; aynı ailenin lacivert tonlarından türetildi (primary.dark #11243B, primary #16304E). */
 .dark {
+  /* Tarayıcının kendi parçaları (tarih seçici ve simgesi, seçim kutusu, kaydırma çubuğu) da koyu. */
+  color-scheme: dark;
   --background: #0e1b2c;
   --foreground: #f8fafa;
   --card: #11243b;

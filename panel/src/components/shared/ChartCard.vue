@@ -1,7 +1,7 @@
 <script setup lang="ts">
 import '@/lib/chart-register'
 import { Bar } from 'vue-chartjs'
-import type { ChartData, ChartOptions } from 'chart.js'
+import type { ChartData, ChartOptions, Plugin } from 'chart.js'
 import { formatMoney } from '@/lib/format'
 
 /** Seri renk yuvası: 1 ciro / tek serili grafikler, 2 alınan ödeme (`--chart-1` / `--chart-2`). */
@@ -33,10 +33,34 @@ const chartKey = computed(() => (isDark.value ? 'dark' : 'light'))
 
 const compact = new Intl.NumberFormat('tr-TR', { notation: 'compact', maximumFractionDigits: 1 })
 
+/** Yan yana seriler (dikey): çubuk en çok bu kadar kalın, çiftin arasında 2 px, kategoriler arası boş. */
+const PAIR_BAR_PX = 18
+const PAIR_GAP_PX = 2
+const PAIR_MAX_SHARE = 0.7
+
+const paired = computed(() => !props.horizontal && props.series.length > 1)
+
+// `maxBarThickness` çubuğu kendi yuvasında ortalayıp çifti ayırır: bunun yerine kategorinin kullanılan payı genişliğe
+// göre ayarlanır, çubuklar payı tam doldurur.
+const pairPlugin: Plugin<'bar'> = {
+  id: 'adjacent-pair',
+  beforeDatasetsUpdate(instance) {
+    if (!paired.value) return
+    const band = (instance.chartArea?.width ?? instance.width) / Math.max(1, props.labels.length)
+    const wanted = props.series.length * (PAIR_BAR_PX + PAIR_GAP_PX)
+    for (const dataset of instance.data.datasets) {
+      dataset.categoryPercentage = Math.min(PAIR_MAX_SHARE, wanted / band)
+      dataset.barPercentage = 1
+    }
+  },
+}
+
 const chart = computed(() => {
+  // Renkler CSS değişkenlerinden okunur; tema değişince yeniden okunsun diye bağımlılık açıkça kurulur.
+  void isDark.value
   const styles = getComputedStyle(document.documentElement)
   const color = (name: string) => styles.getPropertyValue(name).trim()
-  const text = color(isDark.value ? '--muted-foreground' : '--muted-foreground')
+  const text = color('--muted-foreground')
   const grid = color('--border')
   const radius = props.horizontal ? { topRight: 4, bottomRight: 4 } : { topLeft: 4, topRight: 4 }
 
@@ -46,11 +70,11 @@ const chart = computed(() => {
       label: s.label,
       data: s.values,
       backgroundColor: color(`--chart-${s.slot}`),
-      // Saydam kenarlık: yan yana sütunlar arasında 2 px boşluk.
+      // Saydam kenarlık: yan yana sütunlar arasında 2 px boşluk (`PAIR_GAP_PX`).
       borderColor: 'transparent',
       borderWidth: props.horizontal ? { top: 1, bottom: 1 } : { left: 1, right: 1 },
       borderRadius: radius,
-      maxBarThickness: 18,
+      maxBarThickness: paired.value ? undefined : PAIR_BAR_PX,
     })),
   }
 
@@ -100,7 +124,7 @@ const chart = computed(() => {
     <template v-else>
       <p class="sr-only">{{ summary }}</p>
       <div :class="['relative min-w-0', height ?? 'h-56']" aria-hidden="true">
-        <Bar :key="chartKey" :data="chart.data" :options="chart.options" />
+        <Bar :key="chartKey" :data="chart.data" :options="chart.options" :plugins="[pairPlugin]" />
       </div>
       <details class="text-sm">
         <summary class="text-muted-foreground cursor-pointer select-none">

@@ -150,13 +150,17 @@ const missingJobs = computed(() =>
           <p class="text-muted-foreground text-sm">{{ $t('report.openJobs') }}</p>
           <p class="text-foreground text-2xl font-bold tabular-nums">{{ report.open.total }}</p>
           <p class="text-muted-foreground text-xs">
-            {{
-              $t('report.openBreakdown', {
-                draft: report.open.draft,
-                measuring: report.open.measuring,
-                missing: report.open.missing,
-              })
-            }}
+            <span class="whitespace-nowrap">
+              {{ $t('report.openDraft', { count: report.open.draft }) }}
+            </span>
+            ·
+            <span class="whitespace-nowrap">
+              {{ $t('report.openMeasuring', { count: report.open.measuring }) }}
+            </span>
+            ·
+            <span class="whitespace-nowrap">
+              {{ $t('report.openMissing', { count: report.open.missing }) }}
+            </span>
           </p>
           <p class="text-muted-foreground text-xs">
             {{ $t('report.cancelled', { count: report.open.cancelledInRange }) }}
