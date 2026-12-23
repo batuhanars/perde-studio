@@ -8,6 +8,7 @@ import {
   House,
   LifeBuoy,
   MessagesSquare,
+  Megaphone,
   Package,
   Receipt,
   Settings,
@@ -155,6 +156,13 @@ export const navGroups: NavGroup[] = [
         path: '/admin/support',
         adminOnly: true,
         badge: 'waitingSupport',
+      },
+      {
+        name: 'admin-announcements',
+        labelKey: 'nav.adminAnnouncements',
+        icon: Megaphone,
+        path: '/admin/announcements',
+        adminOnly: true,
       },
       {
         name: 'admin-settings',

@@ -36,7 +36,8 @@
     "tabletApp": "Tablet Uygulaması",
     "tabletAppHint": "Google Play'den indir",
     "support": "Destek",
-    "adminSupport": "Destek Talepleri"
+    "adminSupport": "Destek Talepleri",
+    "adminAnnouncements": "Duyurular"
   },
   "auth": {
     "login": {
@@ -107,7 +108,8 @@
     "error": "Bildirimler alınamadı.",
     "retry": "Tekrar dene",
     "unread": "Okunmadı",
-    "markFailed": "Okundu işaretlenemedi."
+    "markFailed": "Okundu işaretlenemedi.",
+    "close": "Kapat"
   },
   "layout": {
     "sidebar": "Kenar Çubuğu",
@@ -1320,5 +1322,25 @@
         "read_only": "Salt okunur"
       }
     }
+  },
+  "announcements": {
+    "title": "Duyurular",
+    "heading": "Başlık",
+    "body": "Metin",
+    "note": "Duyuru tablette de görünür, ödeme ve paket bilgisi yazmayın.",
+    "send": "Yayınla",
+    "confirmTitle": "Duyuru yayınlansın mı?",
+    "confirmDescription": "{count} firmaya gider.",
+    "confirm": "Gönder",
+    "sent": "Duyuru {count} firmaya gönderildi.",
+    "history": "Geçmiş",
+    "empty": "Henüz duyuru yok.",
+    "reach": "{count} firmaya gitti",
+    "retract": "Geri Al",
+    "retractTitle": "Duyuru geri alınsın mı?",
+    "retractDescription": "Duyuru ve firmalardaki bildirimi silinir.",
+    "retracted": "Duyuru geri alındı.",
+    "titleShort": "Başlık en az {min} karakter olmalı.",
+    "bodyShort": "Metin en az {min} karakter olmalı."
   }
 }

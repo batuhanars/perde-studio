@@ -10,7 +10,7 @@ import { reminderTapRoute } from '../../notifications/reminderTapTarget';
 import { useMeasurementStore } from '../../store/measurementStore';
 import { useNotificationStore } from '../../store/notificationStore';
 import { clampWidth, LAYOUT, TOUCH } from '../../theme/layout';
-import { listState, NOTIFICATION_TEXT, unreadCount } from './notificationView';
+import { isMessageNotice, listState, NOTIFICATION_TEXT, unreadCount } from './notificationView';
 
 interface NotificationPanelProps {
   visible: boolean;
@@ -19,7 +19,7 @@ interface NotificationPanelProps {
 
 /**
  * Bildirim listesi (Tablet N3): `SyncPanel` iskeleti (uygulama içi kutu). Satıra dokunmak okundu yapar ve işin
- * özetini açar; iş bu tablette yoksa kutu açık kalır ve söyler.
+ * özetini açar; iş bu tablette yoksa kutu açık kalır ve söyler. Destek cevabı ve duyuru bir yere götürmez.
  */
 export function NotificationPanel({ visible, onClose }: NotificationPanelProps) {
   const router = useRouter();
@@ -40,6 +40,10 @@ export function NotificationPanel({ visible, onClose }: NotificationPanelProps) 
 
   function openItem(item: AppNotification) {
     void useNotificationStore.getState().markRead([item.id]);
+    if (isMessageNotice(item)) {
+      setMissing(false);
+      return;
+    }
     const route = reminderTapRoute(useMeasurementStore.getState().orders, { orderId: item.orderId });
     if (route === null) {
       setMissing(true);

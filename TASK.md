@@ -2900,5 +2900,5 @@ Contract: `contracts/archive/TESLIM_REVIZE_BM_CONTRACT.md`
 
 - [x] DT1 dev: sunucu + pgTAP, commit
 - [x] DT2 dev: panel talepler, commit
-- [ ] DT3 dev: duyuru + zil + tablet, commit
+- [x] DT3 dev: duyuru + zil + tablet, commit
 - [ ] PM: §7 kabul, canlı kurulum (sahibi onayı), push

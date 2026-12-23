@@ -22,7 +22,7 @@ const auth = () => (require('./authStore') as { useAuthStore: { setState: (s: Re
 const store = () => useNotificationStore.getState();
 
 function note(id: string, patch: Partial<AppNotification> = {}): AppNotification {
-  return { id, kind: 'delivery_due', orderId: 'o1', title: id, body: '', createdAt: '2026-12-23T06:00:00Z', readAt: null, ...patch };
+  return { id, kind: 'delivery_due', orderId: 'o1', refId: null, title: id, body: '', createdAt: '2026-12-23T06:00:00Z', readAt: null, ...patch };
 }
 const list = (items: AppNotification[]): NotificationList => ({ items, unreadCount: items.filter((i) => i.readAt === null).length });
 
@@ -39,10 +39,10 @@ beforeEach(() => {
 });
 
 describe('refresh', () => {
-  it('yalnız sipariş bildirimleri tutulur; abonelik bildirimi atılır', async () => {
-    mockList.mockResolvedValue(list([note('n1'), note('s1', { orderId: null, kind: 'subscription_expiring' })]));
+  it('sipariş, destek cevabı ve duyuru tutulur; abonelik bildirimi atılır', async () => {
+    mockList.mockResolvedValue(list([note('n1'), note('s1', { orderId: null, kind: 'subscription_expiring' }), note('r1', { orderId: null, kind: 'support_reply', refId: 't1' }), note('d1', { orderId: null, kind: 'announcement', refId: 'a1' })]));
     await store().refresh();
-    expect(store().items.map((item) => item.id)).toEqual(['n1']);
+    expect(store().items.map((item) => item.id)).toEqual(['n1', 'r1', 'd1']);
     expect(store()).toMatchObject({ loaded: true, error: null });
   });
 

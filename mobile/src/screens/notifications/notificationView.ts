@@ -14,6 +14,16 @@ export const NOTIFICATION_TEXT = {
   orderMissing: 'Bu iş bu tablette bulunamadı.',
 } as const;
 
+/** Metni bildirimin kendisi olan türler: dokunmak yalnız okundu yapar, hiçbir yere götürmez. */
+export function isMessageNotice(item: AppNotification): boolean {
+  return item.kind === 'support_reply' || item.kind === 'announcement';
+}
+
+/** Tablette gösterilenler: iş bildirimleri ve mesajlar. Abonelik bildirimi gösterilmez (uygulamada ödeme yönlendirmesi yok). */
+export function shownOnTablet(item: AppNotification): boolean {
+  return item.orderId !== null || isMessageNotice(item);
+}
+
 export function unreadCount(items: readonly AppNotification[]): number {
   return items.filter((item) => item.readAt === null).length;
 }

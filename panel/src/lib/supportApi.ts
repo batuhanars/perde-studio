@@ -2,6 +2,7 @@ import type {
   AdminSupportPage,
   AdminSupportRow,
   AdminSupportThread,
+  Announcement,
   SupportCreateInput,
   SupportFilter,
   SupportMessage,
@@ -136,6 +137,22 @@ const realAdminSupport = {
   },
   async close(id: string): Promise<void> {
     await rpc('admin_support_close', { p_request: id })
+  },
+  /** Bildirim giden firma sayısını döner. */
+  async announce(title: string, body: string): Promise<number> {
+    return Number(await rpc('admin_announce', { p_title: title, p_body: body }))
+  },
+  async announcements(): Promise<Announcement[]> {
+    return ((await rpc('admin_announcements')) as Row[]).map((r) => ({
+      id: str(r.id),
+      title: str(r.title),
+      body: str(r.body),
+      createdAt: str(r.created_at),
+      recipientCount: Number(r.recipient_count),
+    }))
+  },
+  async deleteAnnouncement(id: string): Promise<void> {
+    await rpc('admin_announcement_delete', { p_id: id })
   },
 }
 

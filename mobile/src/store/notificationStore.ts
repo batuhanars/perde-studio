@@ -4,11 +4,12 @@ import type { AppNotification } from '@shared/domain/notifications';
 import { AUTH_ENABLED } from '../remote/config';
 import { toRemoteFailure } from '../remote/errors';
 import { listNotifications, markNotificationsRead } from '../remote/notifications';
+import { shownOnTablet } from '../screens/notifications/notificationView';
 import { useAuthStore } from './authStore';
 
 /**
- * Bildirim listesi (Tablet N3, contract §3). YALNIZ BELLEKTE; çıkışta temizlenir. Yalnız sipariş bildirimleri tutulur
- * (`orderId` dolu): abonelik bildirimi tablette gösterilmez (şeridi zaten var, uygulamada ödeme yönlendirmesi yok).
+ * Bildirim listesi (Tablet N3, contract §3). YALNIZ BELLEKTE; çıkışta temizlenir. Sipariş bildirimleri, destek cevabı
+ * ve duyuru tutulur (`shownOnTablet`): abonelik bildirimi tablette gösterilmez (şeridi zaten var).
  */
 interface NotificationStore {
   items: AppNotification[];
@@ -41,7 +42,7 @@ export const useNotificationStore = create<NotificationStore>((set, get) => {
     try {
       const list = await listNotifications();
       if (mine !== generation) return;
-      set({ items: list.items.filter((item) => item.orderId !== null), loaded: true, error: null });
+      set({ items: list.items.filter(shownOnTablet), loaded: true, error: null });
     } catch (error) {
       if (mine !== generation) return;
       set({ error: toRemoteFailure(error).kind === 'network' ? 'network' : 'unknown' });

@@ -67,6 +67,26 @@ export function useAdminSupportThread(id: Ref<string>) {
   })
 }
 
+const ANNOUNCEMENTS_KEY = ['admin', 'announcements'] as const
+
+export function useAnnouncements() {
+  const queryClient = useQueryClient()
+  const list = useQuery({
+    queryKey: ANNOUNCEMENTS_KEY,
+    queryFn: () => api.adminSupport.announcements(),
+  })
+  const refresh = () => queryClient.invalidateQueries({ queryKey: ANNOUNCEMENTS_KEY })
+  const announce = useMutation({
+    mutationFn: (v: { title: string; body: string }) => api.adminSupport.announce(v.title, v.body),
+    onSuccess: refresh,
+  })
+  const remove = useMutation({
+    mutationFn: (id: string) => api.adminSupport.deleteAnnouncement(id),
+    onSettled: refresh,
+  })
+  return { list, announce, remove }
+}
+
 /** Sol menü rozeti: cevap bekleyen talep sayısı. */
 export function useWaitingSupportCount() {
   const auth = useAuthStore()

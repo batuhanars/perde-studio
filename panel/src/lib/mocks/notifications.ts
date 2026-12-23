@@ -11,9 +11,30 @@ function ago(hours: number): string {
 
 let items: AppNotification[] = [
   {
+    id: 'mock-notice-support',
+    kind: 'support_reply',
+    orderId: null,
+    refId: 'mock-support-12',
+    title: 'Destek talebiniz cevaplandı',
+    body: 'Yıllık pakete geçiş',
+    createdAt: ago(1),
+    readAt: null,
+  },
+  {
+    id: 'mock-notice-announcement',
+    kind: 'announcement',
+    orderId: null,
+    refId: 'mock-announcement-1',
+    title: 'Yeni: ürün takibi',
+    body: 'Sipariş ettiğiniz ürünleri artık tek tek işaretleyebilirsiniz.\nMağazaya gelenler ve imalatta olanlar ayrı görünür; teslim günü yaklaşınca eksik kalanları zilden hatırlatırız.',
+    createdAt: ago(1.5),
+    readAt: null,
+  },
+  {
     id: 'mock-notice-1',
     kind: 'delivery_due',
     orderId: SEEDED_ORDER_ID,
+    refId: null,
     title: 'Örnek Müşteri, teslime 3 gün kaldı',
     body: '2 ürün henüz mağazada değil: 1 sipariş edilmedi, 1 imalatta',
     createdAt: ago(2),
@@ -23,6 +44,7 @@ let items: AppNotification[] = [
     id: 'mock-notice-2',
     kind: 'subscription_expiring',
     orderId: null,
+    refId: null,
     title: 'Aboneliğiniz yakında bitiyor',
     body: 'Bitiş tarihi: 30.12.2026',
     createdAt: ago(26),
@@ -33,6 +55,16 @@ let items: AppNotification[] = [
 export async function mockNotificationsList(): Promise<NotificationList> {
   await delay(200)
   return { unreadCount: items.filter((i) => i.readAt === null).length, items }
+}
+
+/** Açılan talebin cevap bildirimleri okundu olur (`support_mark_seen`). */
+export function mockMarkSupportSeen(requestId: string): void {
+  const at = new Date().toISOString()
+  items = items.map((item) =>
+    item.readAt === null && item.kind === 'support_reply' && item.refId === requestId
+      ? { ...item, readAt: at }
+      : item,
+  )
 }
 
 export async function mockNotificationsMarkRead(ids: string[] | null): Promise<void> {

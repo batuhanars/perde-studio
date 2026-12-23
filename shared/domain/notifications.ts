@@ -2,13 +2,21 @@
  * Bildirim merkezi (Web Bildirim N1, Tablet N3): `notifications_list` yanıtının tipi ve ayrıştırıcısı; panel ve tablet
  * ortak kullanır. Metinleri sunucu üretir.
  */
-export type NotificationKind = 'delivery_due' | 'items_missing' | 'subscription_expiring' | 'subscription_expired';
+export type NotificationKind =
+  | 'delivery_due'
+  | 'items_missing'
+  | 'subscription_expiring'
+  | 'subscription_expired'
+  | 'support_reply'
+  | 'announcement';
 
 export interface AppNotification {
   id: string;
   kind: NotificationKind;
-  /** Abonelik bildiriminde `null`. */
+  /** Yalnız sipariş bildirimlerinde dolu. */
   orderId: string | null;
+  /** `support_reply`: talep kimliği; `announcement`: duyuru kimliği; diğerlerinde `null`. */
+  refId: string | null;
   title: string;
   body: string;
   createdAt: string;
@@ -37,6 +45,7 @@ export function parseNotificationList(data: unknown): NotificationList {
       id: str(item.id),
       kind: str(item.kind) as NotificationKind,
       orderId: strOrNull(item.order_id),
+      refId: strOrNull(item.ref_id),
       title: str(item.title),
       body: str(item.body),
       createdAt: str(item.created_at),

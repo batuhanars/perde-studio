@@ -11,6 +11,18 @@ export const SUBJECT_MIN = 3
 export const SUBJECT_MAX = 120
 export const FIRST_BODY_MIN = 5
 export const BODY_MAX = 5000
+export const TITLE_MIN = 3
+export const TITLE_MAX = 100
+export const ANNOUNCEMENT_MIN = 5
+export const ANNOUNCEMENT_MAX = 1000
+
+export interface Announcement {
+  id: string
+  title: string
+  body: string
+  createdAt: string
+  recipientCount: number
+}
 
 export interface SupportSummary {
   id: string

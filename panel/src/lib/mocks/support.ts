@@ -1,6 +1,7 @@
 import type {
   AdminSupportPage,
   AdminSupportThread,
+  Announcement,
   SupportCreateInput,
   SupportFilter,
   SupportMessage,
@@ -8,13 +9,23 @@ import type {
   SupportSummary,
   SupportThread,
 } from '@/types/support'
-import { BODY_MAX, FIRST_BODY_MIN, SUBJECT_MAX, SUBJECT_MIN } from '@/types/support'
+import {
+  ANNOUNCEMENT_MAX,
+  ANNOUNCEMENT_MIN,
+  BODY_MAX,
+  FIRST_BODY_MIN,
+  SUBJECT_MAX,
+  SUBJECT_MIN,
+  TITLE_MAX,
+  TITLE_MIN,
+} from '@/types/support'
 import { accountState } from '@/lib/account-state'
 import { ApiError } from '@/lib/errors'
 import { ACCOUNT_COMPANIES, ADMIN_EMAILS } from './billing-seed'
 import { readState, sessionEmail } from './billing'
 import { delay } from './delay'
 import { mockAccountStatus } from './handlers'
+import { mockMarkSupportSeen } from './notifications'
 
 /** Mock modu için destek talepleri: sunucu RPC'lerinin bellek içi karşılığı (sayfa yenilenince sıfırlanır). */
 interface MockRequest extends SupportSummary {
@@ -188,10 +199,21 @@ export const mockSupport = {
   },
   async markSeen(id: string): Promise<void> {
     await own(id)
+    mockMarkSupportSeen(id)
   },
 }
 
 const PAGE_SIZE = 50
+
+let announcements: Announcement[] = [
+  {
+    id: 'mock-announcement-1',
+    title: 'Yeni: ürün takibi',
+    body: 'Sipariş ettiğiniz ürünleri artık tek tek işaretleyebilirsiniz.',
+    createdAt: ago(48),
+    recipientCount: 6,
+  },
+]
 
 export const mockAdminSupport = {
   async list(status: SupportFilter, page: number): Promise<AdminSupportPage> {
@@ -252,5 +274,29 @@ export const mockAdminSupport = {
   async close(id: string): Promise<void> {
     await asAdmin(id)
     setClosed(id)
+  },
+  async announce(title: string, body: string): Promise<number> {
+    await asAdmin()
+    const count = readState().companies.length
+    announcements = [
+      {
+        id: `mock-announcement-${announcements.length + 1}-${Date.now()}`,
+        title: clean(title, TITLE_MIN, TITLE_MAX),
+        body: clean(body, ANNOUNCEMENT_MIN, ANNOUNCEMENT_MAX),
+        createdAt: new Date().toISOString(),
+        recipientCount: count,
+      },
+      ...announcements,
+    ]
+    return count
+  },
+  async announcements(): Promise<Announcement[]> {
+    await asAdmin()
+    return announcements
+  },
+  async deleteAnnouncement(id: string): Promise<void> {
+    await asAdmin()
+    if (!announcements.some((a) => a.id === id)) throw new ApiError('not_found')
+    announcements = announcements.filter((a) => a.id !== id)
   },
 }

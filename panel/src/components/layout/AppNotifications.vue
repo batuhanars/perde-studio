@@ -18,12 +18,31 @@ const buttonLabel = computed(() =>
     : t('notifications.title'),
 )
 
-/** Satır işe götürür: sipariş bildirimi siparişe, abonelik bildirimi paketlere. */
+/** Penceredeki duyuru; `null` ise pencere kapalı. */
+const announcement = ref<AppNotification | null>(null)
+
+/**
+ * Satır ilgili yere götürür: sipariş bildirimi siparişe, abonelik bildirimi paketlere, destek cevabı talebe; duyuru
+ * tam metniyle pencerede açılır. Bilinmeyen tür hiçbir yere götürmez.
+ */
 function open(item: AppNotification): void {
   if (item.readAt === null) markRead.mutate([item.id])
-  void router.push(
-    item.orderId === null ? { name: 'packages' } : { name: 'order', params: { id: item.orderId } },
-  )
+  switch (item.kind) {
+    case 'delivery_due':
+    case 'items_missing':
+      if (item.orderId !== null) void router.push({ name: 'order', params: { id: item.orderId } })
+      return
+    case 'subscription_expiring':
+    case 'subscription_expired':
+      void router.push({ name: 'packages' })
+      return
+    case 'support_reply':
+      if (item.refId !== null)
+        void router.push({ name: 'support-thread', params: { id: item.refId } })
+      return
+    case 'announcement':
+      announcement.value = item
+  }
 }
 </script>
 
@@ -104,4 +123,23 @@ function open(item: AppNotification): void {
       </div>
     </DropdownMenuContent>
   </DropdownMenu>
+
+  <AlertDialog
+    :open="announcement !== null"
+    @update:open="(value: boolean) => !value && (announcement = null)"
+  >
+    <AlertDialogContent>
+      <AlertDialogHeader>
+        <AlertDialogTitle class="break-words">{{ announcement?.title }}</AlertDialogTitle>
+        <AlertDialogDescription
+          class="text-foreground max-h-[50vh] overflow-y-auto text-left break-words whitespace-pre-wrap"
+        >
+          {{ announcement?.body }}
+        </AlertDialogDescription>
+      </AlertDialogHeader>
+      <AlertDialogFooter>
+        <AlertDialogAction>{{ t('notifications.close') }}</AlertDialogAction>
+      </AlertDialogFooter>
+    </AlertDialogContent>
+  </AlertDialog>
 </template>
