@@ -1,9 +1,9 @@
 import type { DocMeasure, WindowSketch } from '../domain/document';
-import { chainObstacles, panelLabelSpot } from '../drawing/labelPlacement';
+import { chainObstacles } from '../drawing/labelPlacement';
 import { labelRegionPlacement } from '../drawing/layerDetails';
 import { layerDrawList } from '../drawing/patternGeometry';
 import { layerCanvasShortName } from '../drawing/layerNames';
-import { LABEL_HEIGHT_DP, labelLength, PDF_MEASURE_SCALE, productCanvasLabel } from '../drawing/productLayerGeometry';
+import { PDF_MEASURE_SCALE, productCanvasLabel } from '../drawing/productLayerGeometry';
 import { SKETCH_SCALE, type SketchPieceRange, sketchLayout } from '../drawing/sketchLayout';
 import { escapeHtml } from './escapeHtml';
 import { DOC_COLORS } from './documentColors';
@@ -22,9 +22,6 @@ const GAP = 1;
 const TICK = 5;
 const BODY_H = 120;
 const BOX_STROKE = 1;
-/** Cam kutusunun gövde kenarından içeri payı (üstte ve altta) ve panel etiketine uzak durma payı (viewBox birimi). */
-const GLASS_INSET = 12;
-const GLASS_LABEL_GAP = 2;
 /** Kehribar `?` kutusunun oranları (`missingBox`): genişlik 1,5x, yükseklik 1,35x yazı boyu. */
 const BOX_H_RATIO = 1.35;
 const BOX_TEXT_LIFT = 0.36;
@@ -128,12 +125,15 @@ export function windowSketchSvg(sketch: WindowSketch, options: { measureLabels?:
   const viewH = LABEL_H + TICK + bodyH + TOTAL_H;
   const frame: LayerSvgFrame = { originX: SIDE, originY: BODY_TOP, scale: SKETCH_SCALE, bodyBottom: layout.body.bottom, body: layout.body, fontFamily: FONT_TEXT, nameOnly: !measureLabels };
 
-  // Gövde: üstü açık dikdörtgen (üst kenarı parçaların ⊓ işaretleri çizer).
-  parts.push(
-    `<path d="M${SIDE} ${BODY_TOP} V${round(bodyBottom)} H${SIDE + BODY_W} V${BODY_TOP}" fill="${DOC_COLORS.sketchBody}" stroke="${DOC_COLORS.text}" stroke-width="1.5"/>`
-  );
-  // Etiketler önce hesaplanır: cam kutusunun alt çizgisi panel (tül, güneşlik, duvar kağıdı, fon) etiketinin içinden
-  // geçmesin (Revize AA/9). Tuvalde cam kutusu yok; yalnız PDF'te var.
+  // Gövde: üstü açık dikdörtgen (üst kenarı parçaların ⊓ işaretleri çizer). Sıra: zemin, duvar dolgusu, hat.
+  const outline = `M${SIDE} ${BODY_TOP} V${round(bodyBottom)} H${SIDE + BODY_W} V${BODY_TOP}`;
+  parts.push(`<path d="${outline}" fill="${DOC_COLORS.sketchBody}"/>`);
+  // Duvar parçaları gövde boyunca dolar (tuval çizimindeki gibi); cam boş kalır.
+  for (const range of ranges) {
+    if (range.kind !== 'wall') continue;
+    parts.push(`<rect data-kind="wall" x="${round(SIDE + range.left)}" y="${BODY_TOP}" width="${round(range.width)}" height="${round(bodyH)}" fill="${DOC_COLORS.wallFill}"/>`);
+  }
+  parts.push(`<path d="${outline}" fill="none" stroke="${DOC_COLORS.text}" stroke-width="1.5"/>`);
   const chains = chainObstacles(layout.placements, layout.body);
   const byId = new Map(sketch.layers.map((layer) => [layer.id, layer] as const));
   const labels = layout.placements.map(labelRegionPlacement).flatMap((placement) => {
@@ -142,26 +142,6 @@ export function windowSketchSvg(sketch: WindowSketch, options: { measureLabels?:
     const label = productCanvasLabel(placement, layer.name, measureLabels ? layer.measure : null, { shrunkMeasureScale: PDF_MEASURE_SCALE, shortName: layerCanvasShortName(layer) ?? undefined });
     return [{ placement, label }];
   });
-  const glassTop = BODY_TOP + GLASS_INSET;
-  let glassBottom = bodyBottom - GLASS_INSET;
-  for (const { placement, label } of labels) {
-    if (placement.shape !== 'panel' || placement.type === 'rustik' || label.name === '') continue;
-    const lines = label.stacked === true && label.measure !== null ? 2 : 1;
-    const spot = panelLabelSpot(placement, labelLength(label.text), chains, { bottom: layout.body.bottom }, lines);
-    const labelTop = BODY_TOP + spot.top * SKETCH_SCALE;
-    const labelBottom = labelTop + LABEL_HEIGHT_DP * lines * SKETCH_SCALE;
-    // Çizgi etiketin dikey aralığına (pay dahil) giriyorsa cam kutusu etiketin üstünde biter.
-    if (glassBottom > labelTop - GLASS_LABEL_GAP && glassBottom < labelBottom + GLASS_LABEL_GAP) glassBottom = labelTop - GLASS_LABEL_GAP;
-  }
-  const glassHeight = Math.max(glassBottom - glassTop, 2);
-  for (const range of ranges) {
-    const x = SIDE + range.left;
-    if (range.kind !== 'glass') continue;
-    parts.push(
-      `<rect data-kind="glass" x="${round(x + 4)}" y="${glassTop}" width="${round(Math.max(range.width - 8, 2))}" height="${round(glassHeight)}" fill="${DOC_COLORS.glassFill}" stroke="${DOC_COLORS.accent}" stroke-width="1.5"/>`
-    );
-  }
-
   // Katmanlar tuvaldeki sırayla (güneşlik -> tül -> mekanikler -> fon -> zincirler -> rustik), sonra etiketleri.
   // PDF'te etiket yalnız ad (C4-g); ölçü tuvalde kalır.
   for (const item of layerDrawList(layout.placements, layout.body)) {

@@ -6,7 +6,7 @@
  * yok (`chipColors.ts` / `skiaColors.ts` ile aynı gerekçe). Token değişirse
  * burası da güncellenir.
  *
- * Vurgu rengi (`accent`, `accentBg`, `accentBorder`, `glassFill`) BİLEREK nötr:
+ * Vurgu rengi (`accent`, `accentBg`, `accentBorder`) BİLEREK nötr:
  * belgede tek renkli öğe perdecinin logosu olmalı, dolu bantlar siyah-beyaz
  * yazıcıda okunur kalmalı (`contracts/PDF_NOTR_CONTRACT.md`).
  */
@@ -25,7 +25,6 @@ export const DOC_COLORS = {
   sketchBody: '#FCFDFD',
   /** Mekanik kutu etiketinin beyaz konturu (Teslim Z); `theme/labelBackdrop` ile aynı beyaz. */
   labelHalo: '#FFFFFF',
-  glassFill: '#F1F4F4',
   /** Pencere çizimi katman renkleri (C3): `SKIA_COLORS` ile BİREBİR aynı değerler (tuvalle bire bir). */
   /** Fon (Teslim F1): `tailwind.config.js` `fon.bg` / `fon.fg`, `SKIA_COLORS.fonFill/fonEdge` ile BİREBİR. */
   fonFill: '#EEF0F9',

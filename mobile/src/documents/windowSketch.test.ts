@@ -36,11 +36,11 @@ function sketch(overrides: Partial<WindowSketch> = {}): WindowSketch {
 }
 
 describe('windowSketchSvg', () => {
-  it('parça sayısı kadar ⊓ işareti, cam zemini, toplam', () => {
+  it('parça sayısı kadar ⊓ işareti, duvar dolgusu, cam kutusu yok, toplam', () => {
     const svg = windowSketchSvg(sketch());
     expect(svg.match(/data-piece=/g)).toHaveLength(3);
-    expect(svg.match(/data-kind="glass"/g)).toHaveLength(1);
-    expect(svg).toContain(DOC_COLORS.glassFill);
+    expect(svg).not.toContain('data-kind="glass"');
+    expect(svg.match(/data-kind="wall"/g)).toHaveLength(2);
     expect(svg).toContain('Toplam 369 cm');
     expect(svg).not.toContain(DOC_COLORS.amberBg);
   });
@@ -550,28 +550,18 @@ describe('PDF çizimi katman detayları (Teslim Revize M)', () => {
     expect(fonSvg(true)).toMatch(/<path d="M[^"]+Z" fill="#EEF0F9"/);
   });
 
-  it('PDF: cam kutusunun alt çizgisi tül etiketinin içinden geçmez (jaluzi + tül, farklı kutu boyları) (Revize AA/9)', () => {
-    for (const height of [100, 150, 200, 230, null]) {
-      const svg = windowSketchSvg(
-        sketch({
-          leftHeightCm: 255,
-          rightHeightCm: 258,
-          layers: [detailLayer('jaluzi', 'b', { height, chainSide: 'right' }), { ...layer('stor', null), id: 'tul-1', type: 'tul', name: 'Tül' }],
-        })
-      );
-      const glass = svg.match(/<rect data-kind="glass" x="[^"]+" y="([^"]+)" width="[^"]+" height="([^"]+)"/)!;
-      const glassBottom = Number(glass[1]) + Number(glass[2]);
-      const label = svg.match(/<text data-label="tul"[^>]*y="([^"]+)"/)!;
-      const baseline = Number(label[1]);
-      // Yazı: taban çizgisinin üstünde büyük harf boyu (~0,72 × 12 dp), altında küçük pay.
-      expect(glassBottom < baseline - 9 * 0.55 || glassBottom > baseline + 3 * 0.55).toBe(true);
+  it('duvar parçaları gövde boyunca duvar dolgusuyla, katmanların altında; cam parçası boş (BN-3)', () => {
+    const svg = windowSketchSvg(sketch({ layers: [{ ...layer('stor', null), id: 'tul-1', type: 'tul', name: 'Tül' }] }));
+    const walls = [...svg.matchAll(/<rect data-kind="wall" x="([^"]+)" y="([^"]+)" width="([^"]+)" height="([^"]+)" fill="([^"]+)"\/>/g)];
+    expect(walls).toHaveLength(2);
+    for (const wall of walls) {
+      expect(Number(wall[4])).toBeCloseTo(120, 1);
+      expect(wall[5]).toBe(DOC_COLORS.wallFill);
     }
-  });
-
-  it('PDF: etiketle çakışmayan durumda cam kutusu bugünkü boyunda (gövde − 24)', () => {
-    const svg = windowSketchSvg(sketch({ layers: [] }));
-    const glass = svg.match(/<rect data-kind="glass" x="[^"]+" y="([^"]+)" width="[^"]+" height="([^"]+)"/)!;
-    expect(Number(glass[2])).toBeCloseTo(120 - 24, 1);
+    expect(Number(walls[0][3])).toBeLessThan(Number(walls[1][1]) - Number(walls[0][1])); // arada cam boşluğu
+    expect(svg.lastIndexOf('data-kind="wall"')).toBeLessThan(svg.indexOf('data-layer='));
+    // Gövde hattı duvar dolgusunun üstünde kalır.
+    expect(svg.indexOf(`fill="none" stroke="${DOC_COLORS.text}" stroke-width="1.5"`)).toBeGreaterThan(svg.lastIndexOf('data-kind="wall"'));
   });
 
   it('duvar kağıdı noktaları pattern renginde', () => {
