@@ -1,6 +1,6 @@
 import { isOrderInRange, orderDay, type DateRange } from './archiveSearch';
 import { isOrderCancelled, isOrderLocked, orderBadge, paymentMethodLabel, PAYMENT_METHODS, type Order, type PaymentMethod } from './order';
-import { orderMoney } from './orderSummary';
+import { orderMoney, type OrderMoney } from './orderSummary';
 import { layerTotal } from './pricing';
 import { isIncluded } from './product';
 import { PRODUCT_TYPES, productTypeLabel, type ProductType } from './productTypes';
@@ -46,12 +46,43 @@ export interface Report {
 
 const METHOD_ORDER: readonly (PaymentMethod | 'unspecified')[] = [...PAYMENT_METHODS.map((method) => method.value), 'unspecified'];
 
-function methodLabel(key: PaymentMethod | 'unspecified'): string {
+export function methodLabel(key: PaymentMethod | 'unspecified'): string {
   return key === 'unspecified' ? UNSPECIFIED_METHOD_LABEL : paymentMethodLabel(key);
 }
 
 function inRange(day: string, range: DateRange): boolean {
   return day >= range.from && day <= range.to;
+}
+
+/** Alınan bir para: kapora iş gününde, ödeme kendi gününde (`YYYY-MM-DD`). */
+export interface Collection {
+  day: string;
+  kind: 'deposit' | 'payment';
+  method: PaymentMethod | null;
+  amount: number;
+}
+
+/** İşin aralıktaki tahsilatları (yalnız tutarı olanlar). İptal işin süzülmesi çağıranındır. */
+export function collectionsInRange(order: Order, money: OrderMoney, range: DateRange): Collection[] {
+  const all: Collection[] = [
+    { day: orderDay(order.orderDate), kind: 'deposit', method: order.depositMethod, amount: money.deposit },
+    ...order.payments.map((payment): Collection => ({ day: payment.paidOn, kind: 'payment', method: payment.method, amount: payment.amount })),
+  ];
+  return all.filter((entry) => entry.amount > 0 && inRange(entry.day, range));
+}
+
+/** Ciroya giren iş: tamamlanmış (kilitli), iptal değil, iş tarihi aralıkta. */
+export function isRevenueOrder(order: Order, range: DateRange): boolean {
+  return !isOrderCancelled(order) && isOrderLocked(order) && isOrderInRange(order.orderDate, range);
+}
+
+/** Açık alacak: tamamlanmış, iptal değil, Kalan > 0 (aralıktan bağımsız). */
+export function isReceivableOrder(order: Order, money: OrderMoney): boolean {
+  return !isOrderCancelled(order) && isOrderLocked(order) && money.remaining > 0;
+}
+
+export function hasMissingPrice(money: OrderMoney): boolean {
+  return money.missingPriceCount > 0 || money.missingItemPriceCount > 0;
 }
 
 /**
@@ -73,7 +104,6 @@ export function buildReport({ orders, range, today }: ReportInput): Report {
   const typeTotals = new Map<ProductType, { count: number; amount: number }>();
 
   function addReceived(amount: number, method: PaymentMethod | null): void {
-    if (amount <= 0) return;
     receivedTotal += amount;
     const key = method ?? 'unspecified';
     methodTotals.set(key, (methodTotals.get(key) ?? 0) + amount);
@@ -86,20 +116,17 @@ export function buildReport({ orders, range, today }: ReportInput): Report {
     }
     const money = orderMoney(order);
 
-    if (inRange(orderDay(order.orderDate), range)) addReceived(money.deposit, order.depositMethod);
-    for (const payment of order.payments) {
-      if (inRange(payment.paidOn, range)) addReceived(payment.amount, payment.method);
-    }
+    for (const entry of collectionsInRange(order, money, range)) addReceived(entry.amount, entry.method);
 
     if (isOrderLocked(order)) {
-      if (money.remaining > 0) {
+      if (isReceivableOrder(order, money)) {
         pendingTotal += money.remaining;
         pendingCount += 1;
       }
-      if (isOrderInRange(order.orderDate, range)) {
+      if (isRevenueOrder(order, range)) {
         revenueTotal += money.grandTotal;
         revenueCount += 1;
-        if (money.missingPriceCount > 0 || money.missingItemPriceCount > 0) missingPriceOrders += 1;
+        if (hasMissingPrice(money)) missingPriceOrders += 1;
         for (const room of order.rooms) {
           for (const win of room.windows) {
             for (const layer of win.productLayers) {

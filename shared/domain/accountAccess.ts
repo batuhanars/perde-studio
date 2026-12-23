@@ -53,6 +53,11 @@ export function estimateServerNow(input: {
   return input.serverNowAtFetch + elapsed;
 }
 
+/** Anın İstanbul takvim günü (`YYYY-MM-DD`). */
+export function istanbulDayKey(ms: number): string {
+  return new Date(istanbulDayStart(ms)).toISOString().slice(0, 10);
+}
+
 /** İstanbul takvim gününün UTC gece yarısı (ms). */
 function istanbulDayStart(ms: number): number {
   return Math.floor((ms + ISTANBUL_OFFSET_MS) / DAY_MS) * DAY_MS;
