@@ -2871,4 +2871,6 @@ Contract: `contracts/archive/TESLIM_REVIZE_BM_CONTRACT.md`
 
 - [x] B2-1 dev: canlı bağlantı, tetikleyici, tutuş sırası, açık ekran korunması, commit
 - [x] B2-2 dev: bildirim store + zil + liste, commit
-- [ ] PM: emülatör + canlı panel §5 kabul, push
+- [x] B2-3, B2-4, B2-5 dev: öne geliş sırası, "Yenile" önce eşitler, kendiliğinden tazeleme tutuş almaz
+- [x] PM: emülatör + canlı panel §5 kabul, push
+- [ ] B2-6 dev: sözleşmede ödeme şartı geri çıkınca kaybolmasın (önceden var olan hata, PM cihazda buldu)

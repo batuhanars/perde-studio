@@ -1,6 +1,6 @@
 # Tablet Canlı B2 + N3: tablet kendiliğinden yenilenir, tablette bildirim listesi
 
-**Durum:** DEVREDİLDİ 2026-12-23 (sahibi onayı).
+**Durum:** BİTTİ 2026-12-23 (emülatör + canlı panel §5 kabulü geçti; B2-5 cihaz bulgusu düzeltmesi dahil). Ölçü ekranı hızı eski sürümle yan yana ölçülmedi, çizim kodu bu turda değişmedi. Uzaktan gelen ödeme şartı yalnız testle doğrulandı (panelde o alan yok).
 **Karar kaynağı:** vault `perde-app-faz2-tasarim.md` §9.10 "Canlı izleme yöntemi", "Tablet canlı B2 + N3" (2026-12-23). Panel karşılığı: `archive/WEB_CANLI_B1_CONTRACT.md`, `WEB_BILDIRIM_N1_CONTRACT.md`.
 **Yayın:** push edilir, ayrı AAB çıkmaz (sonraki perdeci revizesiyle).
 
