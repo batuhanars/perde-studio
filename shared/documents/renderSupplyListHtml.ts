@@ -10,7 +10,8 @@ import { DOCUMENT_CSS } from './renderDocumentHtml';
 
 const LIST_CSS = `
 .list-title { font-size: 15px; font-weight: 700; margin-bottom: 12px; }
-.cols-supply { grid-template-columns: 1.8fr 2fr 1.8fr 1.4fr 1.1fr; }
+/* Izgara satır başına hesaplanır: sütunlar içerikten bağımsız olmalı (minmax 0 + sabit durum sütunu), yoksa kayar. */
+.cols-supply { grid-template-columns: minmax(0, 1.8fr) minmax(0, 2fr) minmax(0, 1.8fr) 108px minmax(0, 1.1fr); }
 .cols-supply > :nth-child(4) { padding-left: 14px; white-space: nowrap; }
 `;
 

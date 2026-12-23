@@ -9,6 +9,11 @@ import { AppText } from '../../components/ui/AppText';
 import { MaterialIcons } from '../../components/ui/Icon';
 import { TOUCH } from '../../theme/layout';
 
+/** Satırdaki ilk metin satırlarının ortak yüksekliği: onay kutusu, iş adı, ürün ve teslim aynı hizada başlar. */
+const FIRST_LINE = 22;
+/** İş adı bağlantısı `TOUCH.rowMin` yüksekliğinde kalır; fazlası negatif marjla kart dolgusuna taşar, metin aşağı inmez. */
+const LINK_BLEED = (TOUCH.rowMin - FIRST_LINE) / 2;
+
 export type CheckState = 'checked' | 'unchecked' | 'partial';
 
 const CHECK_ICON = { checked: 'check-box', unchecked: 'check-box-outline-blank', partial: 'indeterminate-check-box' } as const;
@@ -70,11 +75,21 @@ export const SupplyItemRow = memo(function SupplyItemRow({ row, selected, onTogg
       accessibilityLabel={`Seç: ${title} ${product}`}
       className={`mx-6 mt-2 flex-row items-start gap-3 rounded-[14px] border p-3 ${selected ? 'border-primary bg-primary-light' : 'border-line bg-white'}`}
     >
-      {selected !== null && <CheckIcon state={selected ? 'checked' : 'unchecked'} />}
+      {selected !== null && (
+        <View className="justify-center" style={{ height: FIRST_LINE }}>
+          <CheckIcon state={selected ? 'checked' : 'unchecked'} />
+        </View>
+      )}
       <View className="flex-1 flex-row flex-wrap gap-x-4 gap-y-1">
-        <View className="grow basis-[180px]">
-          <Pressable onPress={() => onOpen(row.orderId)} accessibilityRole="link" accessibilityLabel={`Özeti aç: ${title}`} className="justify-center self-start" style={{ minHeight: TOUCH.rowMin }}>
-            <AppText variant="body" className="font-sans-bold text-[16px] text-primary underline">
+        <View className="z-10 grow basis-[180px]">
+          <Pressable
+            onPress={() => onOpen(row.orderId)}
+            accessibilityRole="link"
+            accessibilityLabel={`Özeti aç: ${title}`}
+            className="justify-center self-start"
+            style={{ minHeight: TOUCH.rowMin, marginVertical: -LINK_BLEED }}
+          >
+            <AppText variant="body" className="font-sans-bold text-[16px] leading-[22px] text-primary underline">
               {title}
             </AppText>
           </Pressable>
@@ -85,7 +100,7 @@ export const SupplyItemRow = memo(function SupplyItemRow({ row, selected, onTogg
           )}
         </View>
         <View className="grow basis-[220px]">
-          <AppText variant="body" className="font-sans-semibold text-[15px] text-text">
+          <AppText variant="body" className="font-sans-semibold text-[15px] leading-[22px] text-text">
             {product}
           </AppText>
           {detail !== null && (
@@ -95,7 +110,7 @@ export const SupplyItemRow = memo(function SupplyItemRow({ row, selected, onTogg
           )}
         </View>
         <View className="grow basis-[150px]">
-          <AppText variant="body" className="text-[14px] text-text-secondary">
+          <AppText variant="body" className="text-[14px] leading-[22px] text-text-secondary">
             {row.deliveryDate === null ? 'Teslim tarihi yok' : `Teslim ${formatDeliveryDate(row.deliveryDate)}`}
           </AppText>
           {row.delivery !== null && (
