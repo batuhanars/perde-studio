@@ -79,6 +79,9 @@ const mockClaim = jest.fn(async (orderId: string) => {
 });
 jest.mock('./editHoldStore', () => ({ useEditHoldStore: { getState: () => ({ claim: mockClaim }) } }));
 
+const mockNoticeRefresh = jest.fn().mockResolvedValue(undefined);
+jest.mock('./notificationStore', () => ({ useNotificationStore: { getState: () => ({ refresh: mockNoticeRefresh }) } }));
+
 let mockSelectedOrderId: string | null = 'o1';
 jest.mock('./measurementStore', () => ({ useMeasurementStore: { getState: () => ({ selectedOrderId: mockSelectedOrderId }) } }));
 
@@ -218,10 +221,11 @@ describe('sinyaller', () => {
     expect(mockClaim).not.toHaveBeenCalled();
   });
 
-  it('notice eşitleme ve tutuş doğurmaz', async () => {
+  it('notice yalnız bildirim listesini yeniler; eşitleme ve tutuş doğurmaz', async () => {
     start();
     current().onSignal(signal({ kind: 'notice', clientId: null }));
     await windowPasses();
+    expect(mockNoticeRefresh).toHaveBeenCalledTimes(1);
     expect(mockSyncNow).not.toHaveBeenCalled();
     expect(mockClaim).not.toHaveBeenCalled();
   });
@@ -277,6 +281,7 @@ describe('kopup geri gelme', () => {
     current().onStatus('SUBSCRIBED');
     await finishSync();
     expect(mockSyncNow).toHaveBeenCalledTimes(1);
+    expect(mockNoticeRefresh).toHaveBeenCalledTimes(1);
     expect(mockLog).toEqual(['sync:start', 'sync:end', 'claim:o1']);
   });
 });

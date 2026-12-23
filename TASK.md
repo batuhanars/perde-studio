@@ -2870,5 +2870,5 @@ Contract: `contracts/archive/TESLIM_REVIZE_BM_CONTRACT.md`
 ### Tablet Canlı B2 + N3: tablet kendiliğinden yenilenir, tablette zil (`contracts/TABLET_CANLI_B2_CONTRACT.md`)
 
 - [x] B2-1 dev: canlı bağlantı, tetikleyici, tutuş sırası, açık ekran korunması, commit
-- [ ] B2-2 dev: bildirim store + zil + liste, commit
+- [x] B2-2 dev: bildirim store + zil + liste, commit
 - [ ] PM: emülatör + canlı panel §5 kabul, push

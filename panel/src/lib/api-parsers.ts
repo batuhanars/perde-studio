@@ -8,8 +8,6 @@ import type {
   AdminCompanyRow,
   AdminPaymentNotice,
   AdminSubscriptionChange,
-  NotificationKind,
-  NotificationList,
   PaymentNotice,
   PaymentStatus,
   PlanCode,
@@ -33,23 +31,8 @@ export function parseState(v: unknown): AccountState {
   return v === 'grace' || v === 'read_only' ? v : 'active'
 }
 
-/** `notifications_list` yanıtı (`{ unread_count, items }`) → `NotificationList`. */
-export function parseNotificationList(data: unknown): NotificationList {
-  const r = (data ?? {}) as Row
-  const items = Array.isArray(r.items) ? (r.items as Row[]) : []
-  return {
-    unreadCount: num(r.unread_count ?? 0),
-    items: items.map((item) => ({
-      id: str(item.id),
-      kind: str(item.kind) as NotificationKind,
-      orderId: strOrNull(item.order_id),
-      title: str(item.title),
-      body: str(item.body),
-      createdAt: str(item.created_at),
-      readAt: strOrNull(item.read_at),
-    })),
-  }
-}
+/** `notifications_list` ayrıştırıcısı tabletle ortak. */
+export { parseNotificationList } from '@shared/domain/notifications'
 
 export interface PlanRow {
   code: PlanCode

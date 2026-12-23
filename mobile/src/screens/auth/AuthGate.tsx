@@ -6,6 +6,7 @@ import { AUTH_ENABLED } from '../../remote/config';
 import { useAuthStore } from '../../store/authStore';
 import { startEditHoldTriggers } from '../../store/editHoldTriggers';
 import { startLiveTriggers } from '../../store/liveTriggers';
+import { startNotificationTriggers } from '../../store/notificationTriggers';
 import { startSyncTriggers } from '../../store/syncTriggers';
 import { CONFIG_ERROR_TEXT } from './authTexts';
 import { LockScreen } from './LockScreen';
@@ -39,11 +40,14 @@ function ActiveGate({ children }: { children: ReactNode }) {
     const stopEditHolds = startEditHoldTriggers();
     // Canlı yenileme (Tablet Canlı B2): uygulama öndeyken başka cihazdaki değişiklik kendiliğinden gelir.
     const stopLive = startLiveTriggers();
+    // Bildirim listesi (Tablet N3): oturum hazır, öne geliş; çıkışta temizlenir.
+    const stopNotifications = startNotificationTriggers();
     return () => {
       subscription.remove();
       stopSync();
       stopEditHolds();
       stopLive();
+      stopNotifications();
     };
   }, []);
 

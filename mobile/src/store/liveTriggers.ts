@@ -6,6 +6,7 @@ import { getLiveClientId, subscribeCompanyLive } from '../remote/live';
 import { useAuthStore } from './authStore';
 import { useEditHoldStore } from './editHoldStore';
 import { useMeasurementStore } from './measurementStore';
+import { useNotificationStore } from './notificationStore';
 import { readSyncCache } from './syncCache';
 import { isSyncEligible, useSyncStore } from './syncStore';
 
@@ -14,7 +15,7 @@ import { isSyncEligible, useSyncStore } from './syncStore';
  * eşitleme tamam ve uygulama ÖNDE. Zamanlayıcı ve periyodik sorgu yok; bağlanmak eşitleme başlatmaz (açılış ve öne
  * geliş turu `syncTriggers`ta). Kanal hatası kullanıcıya gösterilmez, senkron durumunu değiştirmez; bugünkü
  * tetikleyiciler yedek kalır.
- *  - `data` → `syncNow()`;
+ *  - `data` → `syncNow()`; `notice` → yalnız bildirim listesi;
  *  - açık siparişin `hold` sinyali → önce `syncNow()` biter, SONRA `claim` (panel işi bırakınca eski veriyle
  *    düzenlemeye başlanmasın);
  *  - kopup geri gelince bir kez tam yenileme.
@@ -38,6 +39,10 @@ export function startLiveTriggers(): () => void {
     await useEditHoldStore.getState().claim(selected);
   }
 
+  function refreshNotices(): void {
+    void useNotificationStore.getState().refresh();
+  }
+
   function connect(id: string): () => void {
     let heldAll = false;
     let heldIds = new Set<string>();
@@ -54,12 +59,16 @@ export function startLiveTriggers(): () => void {
         const ids = heldIds;
         heldAll = false;
         heldIds = new Set();
+        if (batch.refetchNotices) refreshNotices();
         void refresh(batch.refetchData, (orderId) => all || ids.has(orderId));
       },
     });
     const unsubscribe = subscribeCompanyLive(id, {
       onSignal: batcher.push,
-      onStatus: createResubscribeGate(() => void refresh(true, () => true)),
+      onStatus: createResubscribeGate(() => {
+        refreshNotices();
+        void refresh(true, () => true);
+      }),
     });
     return () => {
       unsubscribe();

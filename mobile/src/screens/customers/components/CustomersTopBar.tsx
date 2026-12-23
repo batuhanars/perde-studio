@@ -1,4 +1,5 @@
 import { useAccountReadOnly } from '../../../store/authStore';
+import { NotificationBell } from '../../notifications/NotificationBell';
 import { ScreenTopBar } from '../../shell/ScreenTopBar';
 
 interface CustomersTopBarProps {
@@ -13,5 +14,12 @@ interface CustomersTopBarProps {
  */
 export function CustomersTopBar({ onAddCustomer }: CustomersTopBarProps) {
   const readOnly = useAccountReadOnly(); // salt okunur hesap: "Yeni Müşteri" yok (W5b)
-  return <ScreenTopBar title="Müşteriler" actionLabel="Yeni Müşteri" onAction={readOnly ? undefined : onAddCustomer} />;
+  return (
+    <ScreenTopBar
+      title="Müşteriler"
+      actionLabel="Yeni Müşteri"
+      onAction={readOnly ? undefined : onAddCustomer}
+      aside={<NotificationBell />} // salt okunur hesapta da görünür
+    />
+  );
 }

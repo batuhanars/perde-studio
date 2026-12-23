@@ -44,6 +44,8 @@ jest.mock('../remote/editHold', () => ({
   releaseOrderEdit: jest.fn().mockResolvedValue(undefined),
 }));
 
+jest.mock('../remote/notifications', () => ({ listNotifications: jest.fn(), markNotificationsRead: jest.fn() }));
+
 let mockSignal: ((signal: LiveSignal) => void) | null = null;
 jest.mock('../remote/live', () => ({
   getLiveClientId: () => 'ben',

@@ -1,3 +1,4 @@
+import type { ReactNode } from 'react';
 import { Pressable, View } from 'react-native';
 
 import { AppText } from '../../components/ui/AppText';
@@ -14,6 +15,8 @@ interface ScreenTopBarProps {
   /** Verilirse sağda "+ <actionLabel>" düğmesi. */
   actionLabel?: string;
   onAction?: () => void;
+  /** Sağda, düğmenin solunda duran yan öğe (ör. bildirim zili). */
+  aside?: ReactNode;
 }
 
 /**
@@ -21,7 +24,7 @@ interface ScreenTopBarProps {
  * metin), sağda isteğe bağlı birincil düğme. `CustomersTopBar`in gövdesi
  * buraya taşındı (Fiyat Tur P2: üç ekran aynı şeridi kullanıyor).
  */
-export function ScreenTopBar({ title, subtitle, actionLabel, onAction }: ScreenTopBarProps) {
+export function ScreenTopBar({ title, subtitle, actionLabel, onAction, aside }: ScreenTopBarProps) {
   return (
     <View
       className="flex-row items-center justify-between border-b border-line bg-white px-6"
@@ -38,29 +41,32 @@ export function ScreenTopBar({ title, subtitle, actionLabel, onAction }: ScreenT
         )}
       </View>
 
-      {actionLabel !== undefined && onAction !== undefined && (
-        <Pressable
-          onPress={onAction}
-          accessibilityLabel={actionLabel}
-          className="flex-row items-center justify-center gap-2 rounded-xl bg-primary px-6"
-          style={{
-            minHeight: TOUCH.buttonMin,
-            maxHeight: TOUCH.buttonMax,
-            // Tasarımın düğme dili: altında 2px primary-dark gölge. NativeWind
-            // `className` shadow* token okuyamıyor, inline.
-            shadowColor: '#11243B',
-            shadowOffset: { width: 0, height: 2 },
-            shadowOpacity: 1,
-            shadowRadius: 0,
-            elevation: 2,
-          }}
-        >
-          <MaterialIcons name="add" size={20} className="text-white" />
-          <AppText variant="body" className="font-sans-bold text-[17px] text-white">
-            {actionLabel}
-          </AppText>
-        </Pressable>
-      )}
+      <View className="flex-row items-center gap-3">
+        {aside}
+        {actionLabel !== undefined && onAction !== undefined && (
+          <Pressable
+            onPress={onAction}
+            accessibilityLabel={actionLabel}
+            className="flex-row items-center justify-center gap-2 rounded-xl bg-primary px-6"
+            style={{
+              minHeight: TOUCH.buttonMin,
+              maxHeight: TOUCH.buttonMax,
+              // Tasarımın düğme dili: altında 2px primary-dark gölge. NativeWind
+              // `className` shadow* token okuyamıyor, inline.
+              shadowColor: '#11243B',
+              shadowOffset: { width: 0, height: 2 },
+              shadowOpacity: 1,
+              shadowRadius: 0,
+              elevation: 2,
+            }}
+          >
+            <MaterialIcons name="add" size={20} className="text-white" />
+            <AppText variant="body" className="font-sans-bold text-[17px] text-white">
+              {actionLabel}
+            </AppText>
+          </Pressable>
+        )}
+      </View>
     </View>
   );
 }
