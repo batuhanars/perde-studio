@@ -90,5 +90,5 @@ Dev push etmez, uzak Supabase'e **yazmaz** (yalnız mevcut deneme hesabıyla gir
 - Commit'ler: W1-1 2dc9c83 · W1-2 4f2cd0d · W1-3 b657332 · W1b 88ec998 (site logosu) · W1c 1aef804 (logo oranı site ile aynı, üst çubuk 72px). Push edildi.
 - §5.1: sahibi gerçek Supabase'e karşı kendi deneme hesabıyla girdi; firma adı, rol ve bitiş doğru göründü. Deneme firmasının bulutta "Diamond Perde Tasarım" adını taşıdığı görüldü (11-30 emülatör provası); panel hatası değil, sahibi Ayarlar modülü gelince kendisi düzeltecek.
 - §5.3: Cloudflare Pages projesi `perde-studio-panel` (kök `panel`, `npm run build`, `dist`, NODE_VERSION 22, dört VITE_ değişkeni). İlk derleme Cloudflare tarafında "unable to submit build job" ile düştü, yeniden denemede geçti. `panel.perdestudio.com.tr` CNAME bağlandı. `/`, `/login`, `/account` 200 (SPA yönlendirmesi çalışıyor). Derlemede Supabase adresi ve publishable anahtar var, mock hesapları yok.
-- Build watch paths: panel `panel/*`, site `landing/*` (artık birbirinin commit'iyle derlenmiyorlar).
+- Build watch paths: panel `panel/*` + `shared/*` (2026-12-23), site `landing/*` (artık birbirinin commit'iyle derlenmiyorlar).
 - Açık: canlı adreste sahibinin girişi (§5.1'in canlıda tekrarı).
