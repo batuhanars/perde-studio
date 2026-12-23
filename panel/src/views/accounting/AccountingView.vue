@@ -242,7 +242,7 @@ async function downloadExcel(): Promise<void> {
           <Card v-for="total in totals" :key="total.key" class="gap-1 p-4">
             <p class="text-muted-foreground text-sm">{{ $t(total.label) }}</p>
             <p class="text-foreground text-2xl font-bold tabular-nums">
-              {{ formatMoney(total.value) }}
+              <AnimatedNumber :value="total.value" :format="formatMoney" />
             </p>
           </Card>
         </div>

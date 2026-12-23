@@ -2,7 +2,9 @@
 import '@/lib/chart-register'
 import { Bar } from 'vue-chartjs'
 import type { ChartData, ChartOptions, Plugin } from 'chart.js'
+import { usePreferredReducedMotion } from '@vueuse/core'
 import { formatMoney } from '@/lib/format'
+import { INTRO_MS, UPDATE_MS } from '@/lib/motion'
 
 /** Seri renk yuvası: 1 ciro / tek serili grafikler, 2 alınan ödeme (`--chart-1` / `--chart-2`). */
 export interface ChartSeries {
@@ -30,6 +32,27 @@ const { isDark } = useTheme()
 const empty = computed(() => props.series.every((s) => s.values.every((v) => v === 0)))
 // Tema değişince grafik yeniden kurulur, renkler CSS değişkenlerinden yeniden okunur.
 const chartKey = computed(() => (isDark.value ? 'dark' : 'light'))
+
+// Sütunlar yalnız ilk açılışta tabandan yükselir; veri değişince eskisinden yenisine kısa geçer.
+// Tema değişince grafik yeniden kurulur ve kıpırdamaz (`still`).
+const motion = usePreferredReducedMotion()
+const phase = ref<'intro' | 'update' | 'still'>('intro')
+watch(isDark, () => {
+  phase.value = 'still'
+})
+watch(
+  () => JSON.stringify([props.labels, props.series.map((s) => s.values)]),
+  () => {
+    phase.value = 'update'
+  },
+)
+const animation = computed(() => {
+  if (motion.value === 'reduce' || phase.value === 'still') return false
+  return {
+    duration: phase.value === 'intro' ? INTRO_MS : UPDATE_MS,
+    easing: 'easeOutCubic' as const,
+  }
+})
 
 const compact = new Intl.NumberFormat('tr-TR', { notation: 'compact', maximumFractionDigits: 1 })
 
@@ -93,7 +116,9 @@ const chart = computed(() => {
   const options: ChartOptions<'bar'> = {
     responsive: true,
     maintainAspectRatio: false,
-    animation: false,
+    animation: animation.value,
+    // Üzerine gelince vurgu anında (önceki davranış).
+    transitions: { active: { animation: { duration: 0 } } },
     indexAxis: props.horizontal ? 'y' : 'x',
     interaction: { mode: 'index', intersect: false, axis: props.horizontal ? 'y' : 'x' },
     scales: props.horizontal

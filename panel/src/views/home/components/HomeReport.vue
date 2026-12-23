@@ -68,6 +68,8 @@ const typeNotes = computed(() =>
 const methodLabels = computed(() => report.value?.received.byMethod.map((row) => row.label) ?? [])
 const methodValues = computed(() => report.value?.received.byMethod.map((row) => row.amount) ?? [])
 
+const formatCount = (value: number) => String(Math.round(value))
+
 const orderTo = (id: string) => ({ name: 'order', params: { id } })
 const customerName = (value: string | null) => value ?? '—'
 
@@ -116,7 +118,7 @@ const missingJobs = computed(() =>
         <Card class="gap-1 p-4">
           <p class="text-muted-foreground text-sm">{{ $t('report.revenue') }}</p>
           <p class="text-foreground text-2xl font-bold tabular-nums">
-            {{ formatMoney(report.revenue.total) }}
+            <AnimatedNumber :value="report.revenue.total" :format="formatMoney" />
           </p>
           <p class="text-muted-foreground text-xs">
             {{ $t('report.completedCount', { count: report.revenue.orderCount }) }}
@@ -128,7 +130,7 @@ const missingJobs = computed(() =>
         <Card class="gap-1 p-4">
           <p class="text-muted-foreground text-sm">{{ $t('report.received') }}</p>
           <p class="text-foreground text-2xl font-bold tabular-nums">
-            {{ formatMoney(report.received.total) }}
+            <AnimatedNumber :value="report.received.total" :format="formatMoney" />
           </p>
         </Card>
         <RouterLink
@@ -138,7 +140,7 @@ const missingJobs = computed(() =>
           <Card class="hover:bg-accent/50 h-full gap-1 p-4 transition-colors">
             <p class="text-muted-foreground text-sm">{{ $t('accounting.receivableToday') }}</p>
             <p class="text-foreground text-2xl font-bold tabular-nums">
-              {{ formatMoney(report.pending.total) }}
+              <AnimatedNumber :value="report.pending.total" :format="formatMoney" />
             </p>
             <p class="text-muted-foreground text-xs">
               {{ $t('report.jobCount', { count: report.pending.orderCount }) }} ·
@@ -148,7 +150,9 @@ const missingJobs = computed(() =>
         </RouterLink>
         <Card class="gap-1 p-4">
           <p class="text-muted-foreground text-sm">{{ $t('report.openJobs') }}</p>
-          <p class="text-foreground text-2xl font-bold tabular-nums">{{ report.open.total }}</p>
+          <p class="text-foreground text-2xl font-bold tabular-nums">
+            <AnimatedNumber :value="report.open.total" :format="formatCount" />
+          </p>
           <p class="text-muted-foreground text-xs">
             <span class="whitespace-nowrap">
               {{ $t('report.openDraft', { count: report.open.draft }) }}
