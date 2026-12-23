@@ -1,5 +1,6 @@
 import {
   Banknote,
+  Calculator,
   Archive,
   Library,
   Tags,
@@ -58,6 +59,14 @@ export const navGroups: NavGroup[] = [
         labelKey: 'nav.customers',
         icon: Users,
         path: '/customers',
+        quickLink: true,
+        companyOnly: true,
+      },
+      {
+        name: 'accounting',
+        labelKey: 'nav.accounting',
+        icon: Calculator,
+        path: '/accounting',
         quickLink: true,
         companyOnly: true,
       },

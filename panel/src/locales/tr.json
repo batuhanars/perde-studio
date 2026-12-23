@@ -31,7 +31,8 @@
     "archive": "Arşiv",
     "catalog": "Katalog",
     "brands": "Markalar",
-    "settings": "Ayarlar"
+    "settings": "Ayarlar",
+    "accounting": "Muhasebe"
   },
   "auth": {
     "login": {
@@ -1159,5 +1160,65 @@
         "close": "Kapat"
       }
     }
+  },
+  "charts": {
+    "asTable": "Tablo olarak gör"
+  },
+  "report": {
+    "rangeLabel": "Tarih aralığı",
+    "preset": {
+      "thisMonth": "Bu ay",
+      "lastMonth": "Geçen ay",
+      "thisYear": "Bu yıl"
+    },
+    "revenue": "Ciro",
+    "received": "Alınan Ödeme",
+    "receivable": "Açık Alacak",
+    "jobCount": "{count} iş"
+  },
+  "accounting": {
+    "title": "Muhasebe",
+    "excel": "Excel İndir",
+    "excelFailed": "Excel dosyası hazırlanamadı. Yeniden deneyin.",
+    "print": "Yazdır / PDF",
+    "back": "Muhasebeye dön",
+    "total": "Toplam",
+    "missingPrice": "fiyatı eksik",
+    "ageTitle": "Açık alacak yaşı (bugün)",
+    "age": {
+      "0-30": "0–30 gün",
+      "31-60": "31–60 gün",
+      "61-90": "61–90 gün",
+      "90+": "90 günden fazla"
+    },
+    "tab": {
+      "completed": "Tamamlanan İşler",
+      "payments": "Alınan Ödemeler",
+      "receivables": "Açık Alacaklar"
+    },
+    "col": {
+      "number": "İş No",
+      "customer": "Müşteri",
+      "orderDate": "İş Tarihi",
+      "completed": "Tamamlanma",
+      "delivery": "Teslim",
+      "grandTotal": "Genel Toplam",
+      "paid": "Ödenen",
+      "remaining": "Kalan",
+      "date": "Tarih",
+      "kind": "Tür",
+      "method": "Ödeme Türü",
+      "amount": "Tutar",
+      "waiting": "Bekleme"
+    },
+    "days": "{count} gün",
+    "toggleJobs": "{name} işlerini göster veya gizle",
+    "page": "Sayfa {page} / {count}",
+    "prev": "Önceki",
+    "next": "Sonraki",
+    "receivableToday": "Açık Alacak (bugün)",
+    "noCompleted": "Bu aralıkta tamamlanan iş yok.",
+    "noPayments": "Bu aralıkta alınan ödeme yok.",
+    "noReceivable": "Açık alacak yok."
   }
 }

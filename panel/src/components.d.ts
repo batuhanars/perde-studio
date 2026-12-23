@@ -76,6 +76,7 @@ declare module 'vue' {
     PendingPaymentNotice: typeof import('./components/shared/PendingPaymentNotice.vue')['default']
     QueryState: typeof import('./components/shared/QueryState.vue')['default']
     RecentColors: typeof import('./components/shared/RecentColors.vue')['default']
+    ReportRangePicker: typeof import('./components/shared/ReportRangePicker.vue')['default']
     RouterLink: typeof import('vue-router')['RouterLink']
     RouterView: typeof import('vue-router')['RouterView']
     Select: typeof import('./components/ui/select/Select.vue')['default']

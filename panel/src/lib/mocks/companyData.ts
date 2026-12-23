@@ -25,6 +25,132 @@ function isoDaysAgo(days: number): string {
   return d.toISOString()
 }
 
+function dayOf(iso: string): string {
+  return iso.slice(0, 10)
+}
+
+/**
+ * Rapor ve muhasebe için son 12 aya yayılmış uydurma işler (Web Rapor): tamamlanan (üç alacak yaşı dilimi, üç ödeme
+ * türü), teslimi yaklaşan/geçmiş açık işler. Her iş tek pencere, tek satır: tutar = miktar × birim fiyat.
+ */
+function reportSeed(): Seed {
+  const types = ['tul', 'fon', 'stor', 'zebra', 'plise', 'guneslik'] as const
+  const methods = ['cash', 'transfer', 'card'] as const
+  // [kaç gün önce, birim fiyat, miktar, kapora, sonraki ödeme, tamamlandı mı, teslime kalan gün]
+  const jobs: [number, number, number, number, number, boolean, number | null][] = [
+    [2, 420, 12, 2000, 0, true, null],
+    [9, 380, 8, 3040, 0, true, null],
+    [18, 650, 10, 2500, 1500, true, null],
+    [37, 290, 14, 1000, 1000, true, null],
+    [48, 720, 9, 6480, 0, true, null],
+    [68, 510, 11, 1500, 0, true, null],
+    [75, 330, 7, 2310, 0, true, null],
+    [104, 640, 13, 2000, 3000, true, null],
+    [131, 270, 16, 4320, 0, true, null],
+    [163, 880, 6, 2000, 3280, true, null],
+    [194, 450, 15, 3000, 3750, true, null],
+    [227, 390, 9, 3510, 0, true, null],
+    [256, 560, 12, 6720, 0, true, null],
+    [288, 310, 8, 2480, 0, true, null],
+    [322, 470, 10, 4700, 0, true, null],
+    [6, 400, 10, 1000, 0, false, -3],
+    [8, 520, 6, 500, 0, false, 4],
+    [4, 350, 9, 0, 0, false, 11],
+  ]
+  const seed: Seed = {
+    orders: [],
+    rooms: [],
+    windows: [],
+    product_layers: [],
+    layer_prices: [],
+    order_prices: [],
+    order_payments: [],
+  }
+  jobs.forEach(([ago, price, quantity, deposit, paid, done, dueIn], i) => {
+    const orderId = id(1000 + i)
+    const roomId = id(2000 + i)
+    const windowId = id(3000 + i)
+    const layerId = id(4000 + i)
+    seed.orders!.push({
+      id: orderId,
+      customer_id: id(i % 2 === 0 ? 1 : 2),
+      number: 7 + i,
+      status: 'measuring',
+      order_date: isoDaysAgo(ago),
+      delivery_date: dueIn === null ? null : dayOf(isoDaysAgo(-dueIn)),
+      model_no: null,
+      note: null,
+      archived_at: null,
+      locked_at: done ? isoDaysAgo(ago) : null,
+      cancelled_at: null,
+      payment_terms: null,
+    })
+    seed.rooms!.push({ id: roomId, order_id: orderId, sort_index: 0, name: 'Salon' })
+    seed.windows!.push({
+      id: windowId,
+      room_id: roomId,
+      order_id: orderId,
+      sort_index: 0,
+      left_height: done ? 240 : null,
+      right_height: null,
+      canvas_x: 0.5,
+      canvas_y: 0.5,
+      note: null,
+    })
+    seed.product_layers!.push({
+      id: layerId,
+      window_id: windowId,
+      order_id: orderId,
+      sort_index: 0,
+      type: types[i % types.length]!,
+      side: null,
+      segment_id: null,
+      width: 180,
+      height: 240,
+      note: null,
+      fabric_id: null,
+      variant_id: null,
+      pleat_type_id: null,
+      quantity,
+      quantity_manual: 1,
+      chain_side: null,
+      included: 1,
+      quantity_unit: null,
+      options: null,
+      pair_id: null,
+      pair_part: null,
+      supply_status: 'in_shop',
+    })
+    seed.layer_prices!.push({ id: layerId, order_id: orderId, unit_price: price })
+    seed.order_prices!.push({
+      id: orderId,
+      order_id: orderId,
+      discount: null,
+      discount_percent: null,
+      discount_divisor: null,
+      discount_includes_items: 0,
+      deposit: deposit === 0 ? null : deposit,
+      deposit_method: deposit === 0 ? null : methods[i % methods.length]!,
+    })
+    if (paid > 0)
+      seed.order_payments!.push({
+        id: id(5000 + i),
+        order_id: orderId,
+        paid_on: dayOf(isoDaysAgo(Math.max(0, ago - 5))),
+        amount: paid,
+        method: methods[(i + 1) % methods.length]!,
+      })
+  })
+  return seed
+}
+
+function withReportSeed(seed: Seed): Seed {
+  const merged: Record<string, unknown[]> = { ...seed }
+  for (const [table, rows] of Object.entries(reportSeed()))
+    merged[table] = [...(merged[table] ?? []), ...rows]
+  return merged as Seed
+}
+
 function buildSeed(): Seed {
   const thisMonth = new Date().toISOString()
   const older = isoDaysAgo(70)
@@ -703,7 +829,7 @@ let cloud: PulledPayload | null = null
 let nextNumber: number | null = null
 
 function currentCloud(): PulledPayload {
-  cloud ??= toPayload(withSignedContract(buildSeed()))
+  cloud ??= toPayload(withSignedContract(withReportSeed(buildSeed())))
   return cloud
 }
 

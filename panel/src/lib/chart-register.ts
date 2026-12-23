@@ -1,24 +1,4 @@
-import {
-  Chart,
-  CategoryScale,
-  LinearScale,
-  PointElement,
-  LineElement,
-  BarElement,
-  ArcElement,
-  Tooltip,
-  Legend,
-  Filler,
-} from 'chart.js'
+import { BarElement, CategoryScale, Chart, Legend, LinearScale, Tooltip } from 'chart.js'
 
-Chart.register(
-  CategoryScale,
-  LinearScale,
-  PointElement,
-  LineElement,
-  BarElement,
-  ArcElement,
-  Tooltip,
-  Legend,
-  Filler,
-)
+// Yalnız kullanılan parçalar (Web Rapor §5): panelde yalnız sütun/çubuk grafik var.
+Chart.register(CategoryScale, LinearScale, BarElement, Tooltip, Legend)

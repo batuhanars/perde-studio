@@ -2892,6 +2892,6 @@ Contract: `contracts/archive/TESLIM_REVIZE_BM_CONTRACT.md`
 ### Web Rapor + Muhasebe (`contracts/WEB_RAPOR_MUHASEBE_CONTRACT.md`)
 
 - [x] RM1 dev: ortak hesap + testler, commit
-- [ ] RM2 dev: Muhasebe sayfası + Excel/PDF, commit
+- [x] RM2 dev: Muhasebe sayfası + Excel/PDF, commit
 - [ ] RM3 dev: ana sayfa raporu + grafikler, commit
 - [ ] PM: §8 kabul, push
