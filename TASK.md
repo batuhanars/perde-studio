@@ -2875,4 +2875,9 @@ Contract: `contracts/archive/TESLIM_REVIZE_BM_CONTRACT.md`
 - [x] PM: emülatör + canlı panel §5 kabul, push
 - [x] B2-6 dev + PM: ödeme şartı ve oda adı blur gelmeden çıkınca kaybolmaz (önceden var olan hata, cihazda doğrulandı)
 - [x] Panel dev: yayın değişirken HTML dönen parça beyaz ekran yapmaz (`_headers` + tek yenileme)
-- [ ] Sahibi: Cloudflare Browser Cache TTL, gerekiyorsa (PM yayından sonra ölçer)
+- [x] Cloudflare Browser Cache TTL = Respect Existing Headers (PM, sahibinin isteğiyle; ölçüldü, `max-age=0`)
+
+### BM2: panelde Katlama + sürüm kapısı 30 (`contracts/BM2_KATLAMA_ACILIS_CONTRACT.md`)
+
+- [ ] BM2 dev: migration, panel, testler, commit
+- [ ] PM: canlı prova, migration, panel + tablet denemesi, push
