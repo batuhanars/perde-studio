@@ -382,6 +382,15 @@ export function formatMoneyAmount(amount: number): string {
   return `${sign}${body}`;
 }
 
+/**
+ * Tutarı kuruşa yuvarlar (kayan nokta artığını atar): `formatMoneyAmount` ile aynı yön, mutlak değere; `-0` dönmez.
+ */
+export function roundMoney(amount: number): number {
+  const cents = Math.round(Math.abs(amount) * 100);
+  if (cents === 0) return 0;
+  return (amount < 0 ? -cents : cents) / 100;
+}
+
 /** Para gösterimi (F11): `formatMoneyAmount` + " TL" ("6.499 TL", "6.498,70 TL"). */
 export function formatMoney(amount: number): string {
   return `${formatMoneyAmount(amount)} TL`;

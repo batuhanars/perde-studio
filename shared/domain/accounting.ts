@@ -19,6 +19,7 @@ import {
   reportPresetRange,
   type Collection,
 } from './report';
+import { roundMoney } from './pricing';
 
 type CustomerName = Pick<Customer, 'id' | 'name'>;
 
@@ -86,7 +87,7 @@ export function completedJobs(orders: readonly Order[], customers: readonly Cust
         lockedAt: order.lockedAt as string,
         deliveryDate: order.deliveryDate,
         grandTotal: money.grandTotal,
-        paid: money.deposit + money.paymentsTotal,
+        paid: roundMoney(money.deposit + money.paymentsTotal),
         remaining: money.remaining,
         missingPrice: hasMissingPrice(money),
       };
@@ -185,12 +186,17 @@ export function receivables(orders: readonly Order[], customers: readonly Custom
   const rows = [...byCustomer.entries()].map(([customerId, jobs]) => ({
     customerId,
     customerName: nameOf(customerId),
-    total: jobs.reduce((sum, job) => sum + job.remaining, 0),
+    total: roundMoney(jobs.reduce((sum, job) => sum + job.remaining, 0)),
     jobs: [...jobs].sort((a, b) => b.remaining - a.remaining || a.number - b.number),
   }));
   rows.sort((a, b) => b.total - a.total || (a.customerName ?? '').localeCompare(b.customerName ?? '', 'tr'));
 
-  return { total, orderCount, customers: rows, buckets };
+  return {
+    total: roundMoney(total),
+    orderCount,
+    customers: rows,
+    buckets: buckets.map((bucket) => ({ ...bucket, total: roundMoney(bucket.total) })),
+  };
 }
 
 export interface UpcomingDelivery {

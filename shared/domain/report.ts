@@ -1,7 +1,7 @@
 import { isOrderInRange, orderDay, type DateRange } from './archiveSearch';
 import { isOrderCancelled, isOrderLocked, orderBadge, paymentMethodLabel, PAYMENT_METHODS, type Order, type PaymentMethod } from './order';
 import { orderMoney, type OrderMoney } from './orderSummary';
-import { layerTotal } from './pricing';
+import { layerTotal, roundMoney } from './pricing';
 import { isIncluded } from './product';
 import { PRODUCT_TYPES, productTypeLabel, type ProductType } from './productTypes';
 
@@ -68,7 +68,7 @@ export function collectionsInRange(order: Order, money: OrderMoney, range: DateR
     { day: orderDay(order.orderDate), kind: 'deposit', method: order.depositMethod, amount: money.deposit },
     ...order.payments.map((payment): Collection => ({ day: payment.paidOn, kind: 'payment', method: payment.method, amount: payment.amount })),
   ];
-  return all.filter((entry) => entry.amount > 0 && inRange(entry.day, range));
+  return all.map((entry) => ({ ...entry, amount: roundMoney(entry.amount) })).filter((entry) => entry.amount > 0 && inRange(entry.day, range));
 }
 
 /** Ciroya giren iş: tamamlanmış (kilitli), iptal değil, iş tarihi aralıkta. */
@@ -148,19 +148,19 @@ export function buildReport({ orders, range, today }: ReportInput): Report {
 
   const typeOrder = PRODUCT_TYPES.map((definition) => definition.type);
   const topTypes = [...typeTotals.entries()]
-    .map(([type, value]) => ({ type, label: productTypeLabel(type), count: value.count, amount: value.amount }))
+    .map(([type, value]) => ({ type, label: productTypeLabel(type), count: value.count, amount: roundMoney(value.amount) }))
     .sort((a, b) => b.amount - a.amount || typeOrder.indexOf(a.type) - typeOrder.indexOf(b.type))
     .slice(0, REPORT_TOP_TYPE_LIMIT);
 
   return {
     range,
     today,
-    revenue: { total: revenueTotal, orderCount: revenueCount, missingPriceOrderCount: missingPriceOrders },
+    revenue: { total: roundMoney(revenueTotal), orderCount: revenueCount, missingPriceOrderCount: missingPriceOrders },
     received: {
-      total: receivedTotal,
-      byMethod: METHOD_ORDER.filter((key) => methodTotals.has(key)).map((key) => ({ key, label: methodLabel(key), amount: methodTotals.get(key) ?? 0 })),
+      total: roundMoney(receivedTotal),
+      byMethod: METHOD_ORDER.filter((key) => methodTotals.has(key)).map((key) => ({ key, label: methodLabel(key), amount: roundMoney(methodTotals.get(key) ?? 0) })),
     },
-    pending: { total: pendingTotal, orderCount: pendingCount },
+    pending: { total: roundMoney(pendingTotal), orderCount: pendingCount },
     open: { total: draft + measuring + missing, draft, measuring, missing, cancelledInRange },
     topTypes,
   };

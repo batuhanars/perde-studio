@@ -3,7 +3,7 @@ import { layerFabricLines } from './catalog';
 import { parseMoney, parseNum } from './measurement';
 import { paymentMethodLabel, type Order, type OrderItem } from './order';
 import { missingSummaryText, roomMissing } from './missing';
-import { addonTotal, formatMoney, layerMissingPriceCount, layerQuantityUnit, layerTotal, lineTotal } from './pricing';
+import { addonTotal, formatMoney, layerMissingPriceCount, layerQuantityUnit, layerTotal, lineTotal, roundMoney } from './pricing';
 import { chainSuffix, isIncluded, productLayerLabels } from './product';
 import { optionsSummary } from './productOptions';
 import { roomRustikTally, rustikTallyText } from './rustikTally';
@@ -290,7 +290,8 @@ export function orderMoney(
   const deposit = order.deposit ?? 0;
   const paymentsTotal = order.payments.reduce((sum, payment) => sum + payment.amount, 0);
   const agreed = base - discount;
-  const grandTotal = order.discountIncludesItems ? agreed : agreed + accessories;
+  // Genel Toplam ve Kalan kuruşa yuvarlı: tam ödenmiş iş kayan nokta artığıyla "alacak" görünmesin.
+  const grandTotal = roundMoney(order.discountIncludesItems ? agreed : agreed + accessories);
   return {
     listTotal,
     discount,
@@ -299,7 +300,7 @@ export function orderMoney(
     grandTotal,
     deposit,
     paymentsTotal,
-    remaining: grandTotal - deposit - paymentsTotal,
+    remaining: roundMoney(grandTotal - deposit - paymentsTotal),
     missingPriceCount,
     missingItemPriceCount,
   };
