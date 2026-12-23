@@ -2895,3 +2895,10 @@ Contract: `contracts/archive/TESLIM_REVIZE_BM_CONTRACT.md`
 - [x] RM2 dev: Muhasebe sayfası + Excel/PDF, commit
 - [x] RM3 dev: ana sayfa raporu + grafikler, commit
 - [x] PM: §8 kabul, push (12-23; canlı rakamlar SQL ile aynı, Excel hücreleri ve PDF denetlendi)
+
+### Web Destek + Duyuru (`contracts/WEB_DESTEK_CONTRACT.md`)
+
+- [ ] DT1 dev: sunucu + pgTAP, commit
+- [ ] DT2 dev: panel talepler, commit
+- [ ] DT3 dev: duyuru + zil + tablet, commit
+- [ ] PM: §7 kabul, canlı kurulum (sahibi onayı), push
