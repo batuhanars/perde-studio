@@ -137,6 +137,11 @@ export function getAppDb(): Db {
   return liveDb;
 }
 
+/** Store'lar şu an veritabanından yeniden mi kuruluyor: abone, çekilen veriyi kullanıcı yazımından ayırır. */
+export function isReloadingFromDb(): boolean {
+  return suspended;
+}
+
 /** `reloadFromDb` bitince çağrılanlar (Teslim Revize AK: teslim bildirimleri yeniden kurulur). Kalıcılık bunları tanımaz. */
 const reloadListeners = new Set<() => void>();
 

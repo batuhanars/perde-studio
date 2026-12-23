@@ -1,9 +1,9 @@
 import { create } from 'zustand';
 
-import { holderNameFromDetail, isBlockedByOther, type EditHoldHolder } from '@shared/domain/editHold';
+import { holderNameFromDetail, isBlockedByOther, type EditClaimResult, type EditHoldHolder } from '@shared/domain/editHold';
 import { isOrderLockedOrCancelled } from '@shared/domain/order';
 import { AUTH_ENABLED } from '../remote/config';
-import { claimOrderEdit, releaseOrderEdit } from '../remote/editHold';
+import { claimOrderEdit, orderEditStatus, releaseOrderEdit } from '../remote/editHold';
 import { useAuthStore } from './authStore';
 import { setEditBlockedOrders } from './editHoldGate';
 import { useMeasurementStore } from './measurementStore';
@@ -20,6 +20,11 @@ interface EditHoldStore {
   released: Record<string, true>;
   /** Tutuşu almayı dener; sonucuna göre sipariş salt okunura geçer ya da açılır. */
   claim: (orderId: string) => Promise<void>;
+  /**
+   * Kendiliğinden tazeleme (öne geliş, canlı sinyal, kopma sonrası): `claim` gibidir, ama "Düzenlemeye Aç" ile
+   * bırakılmış siparişte tutuş ALINMAZ, yalnız kimde olduğu okunur (şerit doğru görünsün).
+   */
+  reclaim: (orderId: string) => Promise<void>;
   /** "Düzenlemeye Aç": tutuşu bırakır, sipariş yerelde açık kalır. */
   release: (orderId: string) => Promise<void>;
   /** Sunucu gönderimi `edit_held` ile reddetti: siparişi hemen salt okunura al, ardından gerçek tutanı öğren. */
@@ -45,14 +50,33 @@ const without = <T,>(record: Record<string, T>, key: string): Record<string, T> 
 const inFlight = new Map<string, Promise<void>>();
 
 export const useEditHoldStore = create<EditHoldStore>((set, get) => {
-  async function claimNow(orderId: string): Promise<void> {
-    if (!canUseEditHolds()) return;
+  /** Tutuş sorulabilir mi; tamamlanmış / iptal siparişin durumu unutulur. */
+  function holdable(orderId: string): boolean {
+    if (!canUseEditHolds()) return false;
     const order = useMeasurementStore.getState().orders.find((candidate) => candidate.id === orderId);
-    if (order === undefined) return;
-    if (isOrderLockedOrCancelled(order)) {
-      get().forget(orderId);
-      return;
+    if (order === undefined) return false;
+    if (!isOrderLockedOrCancelled(order)) return true;
+    get().forget(orderId);
+    return false;
+  }
+
+  async function peek(orderId: string): Promise<void> {
+    if (!holdable(orderId)) return;
+    let result: EditClaimResult | null = null;
+    try {
+      result = await orderEditStatus(orderId);
+    } catch {
+      // Okunamadı: sahayı engelleme.
     }
+    set((state) => {
+      if (result?.heldByMe) return { holders: without(state.holders, orderId), mine: { ...state.mine, [orderId]: true }, released: without(state.released, orderId) };
+      const holder = result?.holder ?? null;
+      return { holders: holder === null ? without(state.holders, orderId) : { ...state.holders, [orderId]: holder } };
+    });
+  }
+
+  async function claimNow(orderId: string): Promise<void> {
+    if (!holdable(orderId)) return;
     try {
       const result = await claimOrderEdit(orderId);
       if (isBlockedByOther(result) && result.holder !== null) {
@@ -83,6 +107,8 @@ export const useEditHoldStore = create<EditHoldStore>((set, get) => {
       inFlight.set(orderId, promise);
       return promise;
     },
+
+    reclaim: (orderId) => (get().released[orderId] ? peek(orderId) : get().claim(orderId)),
 
     release: async (orderId) => {
       if (!canUseEditHolds()) return;

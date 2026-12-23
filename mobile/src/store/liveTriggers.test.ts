@@ -77,7 +77,7 @@ jest.mock('./syncStore', () => {
 const mockClaim = jest.fn(async (orderId: string) => {
   mockLog.push(`claim:${orderId}`);
 });
-jest.mock('./editHoldStore', () => ({ useEditHoldStore: { getState: () => ({ claim: mockClaim }) } }));
+jest.mock('./editHoldStore', () => ({ useEditHoldStore: { getState: () => ({ reclaim: mockClaim }) } }));
 
 const mockNoticeRefresh = jest.fn().mockResolvedValue(undefined);
 jest.mock('./notificationStore', () => ({ useNotificationStore: { getState: () => ({ refresh: mockNoticeRefresh }) } }));

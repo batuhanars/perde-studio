@@ -25,6 +25,7 @@ import { clampWidth, LAYOUT, SCREEN_BOTTOM_GAP, SUMMARY_STACK_BELOW, withBottomI
 import { ContractDocumentView } from './components/ContractDocumentView';
 import { ContractPanel, type ContractExportAction } from './components/ContractPanel';
 import { ContractTopBar } from './components/ContractTopBar';
+import { draftAfterCommit, shownTerms } from './termsDraft';
 import { SignaturePad } from './components/SignaturePad';
 
 /**
@@ -56,7 +57,9 @@ export function ContractScreen({ order }: { order: Order }) {
   const [signing, setSigning] = useState<ContractRole | null>(null);
   // Ödeme şartları taslağı (P2): yazarken yalnız burada durur ve belge önizlemesine girer; depoya odak
   // kaybında ve imza açılmadan önce yazılır (her tuşta kalıcı yazım yok). İlk imzadan sonra salt okunur.
-  const [termsDraft, setTermsDraft] = useState(order.paymentTerms ?? '');
+  // `null` = dokunulmadı: uzaktan gelen değer görünür (`termsDraft.ts`, Tablet Canlı B2-3).
+  const [draft, setDraft] = useState<string | null>(null);
+  const termsDraft = shownTerms(draft, order.paymentTerms);
   const termsLocked = hasAnySignature(order.contract);
   const [exporting, setExporting] = useState<ContractExportAction | null>(null);
   const [previewUri, setPreviewUri] = useState<string | null>(null);
@@ -79,7 +82,10 @@ export function ContractScreen({ order }: { order: Order }) {
   }
 
   function commitTerms() {
-    if (!termsLocked) setOrderPaymentTerms(order.id, termsDraft);
+    if (termsLocked || draft === null) return;
+    setOrderPaymentTerms(order.id, draft);
+    const stored = useMeasurementStore.getState().orders.find((candidate) => candidate.id === order.id)?.paymentTerms ?? null;
+    setDraft(draftAfterCommit(draft, stored));
   }
 
   function openSigning(role: ContractRole) {
@@ -115,7 +121,7 @@ export function ContractScreen({ order }: { order: Order }) {
       contract={order.contract}
       paymentTerms={termsLocked ? (order.paymentTerms ?? '') : termsDraft}
       paymentTermsLocked={termsLocked}
-      onPaymentTermsChange={setTermsDraft}
+      onPaymentTermsChange={setDraft}
       onPaymentTermsBlur={commitTerms}
       onSign={openSigning}
       exporting={exporting} busy={busy} onExport={(action) => void handleExport(action)} />

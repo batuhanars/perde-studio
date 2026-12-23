@@ -4,11 +4,11 @@ import { createResubscribeGate, createSignalBatcher, type LiveBatch, type LiveSi
 import { AUTH_ENABLED } from '../remote/config';
 import { getLiveClientId, subscribeCompanyLive } from '../remote/live';
 import { useAuthStore } from './authStore';
-import { useEditHoldStore } from './editHoldStore';
 import { useMeasurementStore } from './measurementStore';
 import { useNotificationStore } from './notificationStore';
 import { readSyncCache } from './syncCache';
 import { isSyncEligible, useSyncStore } from './syncStore';
+import { syncThenReclaim } from './syncThenReclaim';
 
 /**
  * Canlı yenileme tetikleyicileri (Tablet Canlı B2 §2). Bağlantı yalnız: anahtar açık, oturum uygun, firma belli, ilk
@@ -31,12 +31,8 @@ export function startLiveTriggers(): () => void {
   /** Eşitle; `claimSelected` açık siparişe bakıp tutuş gerekip gerekmediğini söyler. */
   async function refresh(pull: boolean, claimSelected: (orderId: string) => boolean): Promise<void> {
     const selected = useMeasurementStore.getState().selectedOrderId;
-    const claim = selected !== null && claimSelected(selected);
-    if (!pull && !claim) return;
-    // Eşitleme başarısız olsa da tutuş bugünkü kurala göre denenir.
-    await useSyncStore.getState().syncNow().catch(() => {});
-    if (!claim || useMeasurementStore.getState().selectedOrderId !== selected) return;
-    await useEditHoldStore.getState().claim(selected);
+    if (selected !== null && claimSelected(selected)) await syncThenReclaim(selected);
+    else if (pull) await useSyncStore.getState().syncNow().catch(() => {});
   }
 
   function refreshNotices(): void {
