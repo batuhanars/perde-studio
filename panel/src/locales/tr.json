@@ -209,7 +209,6 @@
       "title": "Abonelik",
       "endsOn": "Bitiş tarihi: {date}",
       "daysLeft": "{count} gün kaldı",
-      "today": "Bugün bitiyor",
       "renew": "Paketi Yenile",
       "choose": "Paket Seç",
       "unavailable": "Abonelik bilgisi alınamadı",

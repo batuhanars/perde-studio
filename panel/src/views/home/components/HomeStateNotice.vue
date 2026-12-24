@@ -1,6 +1,6 @@
 <script setup lang="ts">
 import type { AccountStatus, AccountUsage } from '@/types/api'
-import { daysLeft } from '@/lib/account'
+import { remainingDays } from '@/lib/account'
 import { formatDate } from '@/lib/format'
 
 /** Deneme son bu kadar günde uyarı rengine geçer (ücretli abonelik şeridiyle aynı eşik). */
@@ -9,7 +9,7 @@ const TRIAL_WARNING_DAYS = 7
 const props = defineProps<{ status: AccountStatus; usage: AccountUsage }>()
 
 // Bitiş günü dahil kalan gün: kayıt günü 30 gün kaldı görünür.
-const remaining = computed(() => daysLeft(props.status) + 1)
+const remaining = computed(() => remainingDays(props.status))
 const trialVariant = computed(() => (remaining.value <= TRIAL_WARNING_DAYS ? 'warning' : 'info'))
 </script>
 

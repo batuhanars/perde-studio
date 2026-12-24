@@ -3,6 +3,12 @@ import type { AccountState, PaymentNotice, UsagePlanCode } from '@/types/api'
 /** Hesabım → Abonelik kartının saf kuralları (contract WEB_HESABIM §2). */
 export const EXPIRY_WARNING_DAYS = 7
 export const RECENT_PAYMENT_COUNT = 3
+/** "Süresiz" hesapta bitiş ve kalan gün yalnız bitişe bu kadar gün kalınca yazılır. */
+export const UNLIMITED_VISIBLE_DAYS = 30
+
+export function showsExpiry(planCode: UsagePlanCode, remaining: number): boolean {
+  return planCode !== 'paid' || remaining <= UNLIMITED_VISIBLE_DAYS
+}
 
 export type SubscriptionTone = 'calm' | 'warning' | 'error'
 

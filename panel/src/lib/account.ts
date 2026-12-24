@@ -13,6 +13,11 @@ export function daysLeft(status: AccountStatus): number {
   return Math.round((endDay - today) / DAY_MS)
 }
 
+/** Ekranda yazılan kalan gün (bugün dahil): Ana sayfa, Paketler ve Hesabım aynı sayıyı gösterir. */
+export function remainingDays(status: AccountStatus): number {
+  return daysLeft(status) + 1
+}
+
 /** Üye aktif ve abonelik bitmemişse hesap aktiftir (tabletteki `evaluateAccess` kilidinin karşılığı). */
 export function isAccountActive(status: AccountStatus): boolean {
   return status.active && daysLeft(status) >= 0

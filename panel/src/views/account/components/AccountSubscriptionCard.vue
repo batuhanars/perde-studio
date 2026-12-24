@@ -1,8 +1,14 @@
 <script setup lang="ts">
 import { useQuery } from '@tanstack/vue-query'
 import type { AccountStatus } from '@/types/api'
-import { daysLeft } from '@/lib/account'
-import { planAction, planLabelKey, recentPayments, subscriptionTone } from '@/lib/accountCard'
+import { daysLeft, remainingDays } from '@/lib/account'
+import {
+  planAction,
+  planLabelKey,
+  recentPayments,
+  showsExpiry,
+  subscriptionTone,
+} from '@/lib/accountCard'
 import { api } from '@/lib/api'
 import { formatDate, formatMoney } from '@/lib/format'
 
@@ -15,7 +21,12 @@ const { payments, pending } = usePayments()
 const plans = useQuery({ queryKey: ['plans', 'list'], queryFn: () => api.plans.list() })
 
 const planNames = computed(() => new Map((plans.data.value ?? []).map((p) => [p.code, p.name])))
+// `days` uyarı eşiği için (0 = bitiş günü), `remaining` ekranda yazılan sayı.
 const days = computed(() => daysLeft(props.status))
+const remaining = computed(() => remainingDays(props.status))
+const expiryShown = computed(
+  () => usage.value !== null && showsExpiry(usage.value.planCode, remaining.value),
+)
 const tone = computed(() =>
   usage.value ? subscriptionTone(days.value, usage.value.status) : 'calm',
 )
@@ -54,19 +65,15 @@ async function retry(): Promise<void> {
       <div class="flex flex-wrap items-start justify-between gap-3">
         <div class="space-y-1">
           <p class="text-foreground text-xl font-bold">{{ $t(planLabelKey(usage.planCode)) }}</p>
-          <p class="text-muted-foreground text-sm">
+          <p v-if="expiryShown" class="text-muted-foreground text-sm">
             {{
               $t('accountPage.subscription.endsOn', {
                 date: formatDate(usage.subscriptionEndsOn),
               })
             }}
           </p>
-          <p v-if="days >= 0" class="text-foreground text-sm font-semibold">
-            {{
-              days === 0
-                ? $t('accountPage.subscription.today')
-                : $t('accountPage.subscription.daysLeft', { count: days })
-            }}
+          <p v-if="expiryShown && remaining > 0" class="text-foreground text-sm font-semibold">
+            {{ $t('accountPage.subscription.daysLeft', { count: remaining }) }}
           </p>
         </div>
         <Button v-if="!pending" :variant="tone === 'calm' ? 'outline' : 'default'" as-child>

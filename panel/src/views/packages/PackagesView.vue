@@ -1,7 +1,7 @@
 <script setup lang="ts">
 import { useQuery } from '@tanstack/vue-query'
 import { api } from '@/lib/api'
-import { daysLeft } from '@/lib/account'
+import { remainingDays } from '@/lib/account'
 import PackageCard, { type SelectState } from './components/PackageCard.vue'
 import PackageSubscriptionInfo from './components/PackageSubscriptionInfo.vue'
 
@@ -28,7 +28,7 @@ const trialActive = computed(
 )
 const trialInfo = computed(() =>
   trialActive.value && usage.value && status.value
-    ? { days: daysLeft(status.value) + 1, endsOn: usage.value.subscriptionEndsOn }
+    ? { days: remainingDays(status.value), endsOn: usage.value.subscriptionEndsOn }
     : null,
 )
 
