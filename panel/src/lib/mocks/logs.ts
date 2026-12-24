@@ -1,10 +1,4 @@
-import type {
-  ActivityRow,
-  ErrorPage,
-  ErrorRow,
-  LogFilter,
-  LogPage,
-} from '@/types/logs'
+import type { ActivityRow, ErrorPage, ErrorRow, LogFilter, LogPage } from '@/types/logs'
 import { delay } from '@/lib/mocks/delay'
 
 /** `localStorage['panel-mock-logs-off'] = '1'`: kayıt toplama kapalı durumu. */
