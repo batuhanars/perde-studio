@@ -1,6 +1,7 @@
 import { useDeferredValue, useMemo, useState } from 'react';
 import { Pressable, View } from 'react-native';
 
+import { AddButton } from '../../../components/shared/AddButton';
 import { AppText } from '../../../components/ui/AppText';
 import { MaterialIcons } from '../../../components/ui/Icon';
 import { useAccountReadOnly } from '../../../store/authStore';
@@ -25,7 +26,7 @@ interface CustomerOrdersSectionProps {
   orders: Order[];
   /** Bir sipariş satırına dokununca (contract §7b: "o siparişin ölçü ekranını açar"). */
   onPressOrder: (orderId: string) => void;
-  /** "+ Yeni Sipariş" — hem boş durumdaki kesikli düğme hem (Tur 1c'de) üst şeritteki düğmeyle aynı davranış (contract §7c). */
+  /** "+ Yeni İş": iş varken başlık satırının sağında, iş yokken boş durumdaki kesikli düğme. */
   onAddOrder: () => void;
   /** Sipariş satırı ⋮ → "Arşivle" (Kalıcılık contract §6c); onay çağıranda. */
   onArchiveOrder: (orderId: string) => void;
@@ -67,7 +68,7 @@ export function CustomerOrdersSection({ orders, onPressOrder, onAddOrder, onArch
 
   return (
     <View className="gap-3 px-6 pb-8 pt-6">
-      <View className="flex-row items-center justify-between">
+      <View className="flex-row items-center gap-4">
         <AppText variant="label" className="font-sans-bold">
           {`İşler · ${customerJobsCount(view, orders.length)}`}
         </AppText>
@@ -77,6 +78,9 @@ export function CustomerOrdersSection({ orders, onPressOrder, onAddOrder, onArch
             {`Son iş ${formatOrderDate(lastOrderDate)}`}
           </AppText>
         )}
+
+        <View className="flex-1" />
+        {!readOnly && orders.length > 0 && <AddButton label="Yeni İş" onPress={onAddOrder} />}
       </View>
 
       {view.showFilter && (

@@ -135,7 +135,7 @@ export function CustomerDetailScreen({ customerId }: CustomerDetailScreenProps) 
 
   return (
     <View className="flex-1">
-      <CustomerDetailTopBar customerName={customer.name} onBack={goBack} onAddOrder={handleAddOrder} />
+      <CustomerDetailTopBar customerName={customer.name} onBack={goBack} />
 
       {/* "handled": iş araması açıkken (klavye) çip ve satır ilk dokunuşta çalışır. */}
       <ScrollView className="flex-1" keyboardShouldPersistTaps="handled" keyboardDismissMode="on-drag">

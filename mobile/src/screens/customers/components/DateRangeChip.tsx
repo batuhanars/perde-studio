@@ -12,6 +12,8 @@ import { clampWidth, LAYOUT, TOUCH } from '../../../theme/layout';
 interface DateRangeChipProps {
   range: DateRange | null;
   onChange: (range: DateRange | null) => void;
+  /** Yanındaki öğelerle aynı boy (dp); verilmezse arama kutusu boyu. */
+  height?: number;
 }
 
 /**
@@ -22,7 +24,7 @@ interface DateRangeChipProps {
  * iOS'ta `inline` takvimli uygulama içi kutu; gün yerel `YYYY-MM-DD`
  * (`deliveryDateFromPicker`). Seçiliyken çip "GG.AA – GG.AA" yazar, "×" temizler.
  */
-export function DateRangeChip({ range, onChange }: DateRangeChipProps) {
+export function DateRangeChip({ range, onChange, height = TOUCH.fieldHeight }: DateRangeChipProps) {
   const { width: screenWidth } = useWindowDimensions();
   const [iosStep, setIosStep] = useState<'from' | 'to' | null>(null);
   const [iosFrom, setIosFrom] = useState<string | null>(null);
@@ -79,7 +81,7 @@ export function DateRangeChip({ range, onChange }: DateRangeChipProps) {
           ? 'flex-row items-center rounded-xl bg-primary'
           : 'flex-row items-center rounded-xl border-[1.5px] border-line-strong bg-white'
       }
-      style={{ height: TOUCH.fieldHeight }}
+      style={{ height }}
     >
       <Pressable
         onPress={open}

@@ -7,9 +7,12 @@ import type { CustomerFilter } from '@shared/domain/customer';
 import { isUnfilteredCustomerList, type CustomerStatusFilter } from '@shared/domain/customerStatus';
 import { activeCustomers, emptyCustomersMessage } from '@shared/domain/customer';
 import { activeOrders } from '@shared/domain/order';
+import { AddButton } from '../../components/shared/AddButton';
+import { useAccountReadOnly } from '../../store/authStore';
 import { useSyncMode } from '../../store/syncMode';
+import { TOUCH } from '../../theme/layout';
+import { ScreenTopBar } from '../shell/ScreenTopBar';
 import { BackupReminderBar } from './components/BackupReminderBar';
-import { CustomersTopBar } from './components/CustomersTopBar';
 import { CustomerSearchBar } from './components/CustomerSearchBar';
 import { EmptyCustomersState } from './components/EmptyCustomersState';
 import { NewCustomerBox } from './components/NewCustomerBox';
@@ -27,7 +30,7 @@ import { useArchiveSearch } from './useArchiveSearch';
  * yalnız rail'in SAĞINDAKİ değişen içeriği render ediyor.
  *
  * **Boş durum** (contract §7a): rail ve üst şerit her zaman render edilir
- * (`CustomersTopBar` koşulsuz), yalnız arama/filtre/ızgara alanı
+ * (`ScreenTopBar` koşulsuz), yalnız arama/filtre/ızgara alanı
  * `EmptyCustomersState`e dönüşüyor.
  *
  * **Navigasyon Tur 1b'de bağlandı** (contract §3: "Müşteri kartına dokunma
@@ -42,6 +45,7 @@ import { useArchiveSearch } from './useArchiveSearch';
 export function CustomersScreen() {
   const router = useRouter();
   const syncMode = useSyncMode();
+  const readOnly = useAccountReadOnly(); // salt okunur hesap: "Yeni Müşteri" yok (W5b)
   const [searchQuery, setSearchQuery] = useState('');
   // H1-d: kutu her tuşta hemen güncellenir, sonuç ertelenmiş sorguyla gecikmeli gelir.
   const deferredQuery = useDeferredValue(searchQuery);
@@ -73,7 +77,7 @@ export function CustomersScreen() {
 
   return (
     <View className="flex-1">
-      <CustomersTopBar onAddCustomer={openNewCustomer} />
+      <ScreenTopBar title="Müşteriler" />
       {syncMode ? <SyncReminderBar /> : <BackupReminderBar />}
 
       {emptyMessage !== null ? (
@@ -89,6 +93,7 @@ export function CustomersScreen() {
             onStatusChange={setStatus}
             dateRange={dateRange}
             onDateRangeChange={setDateRange}
+            action={readOnly ? undefined : <AddButton label="Yeni Müşteri" onPress={openNewCustomer} height={TOUCH.fieldHeight} />}
           />
           <SearchResultsList
             result={result}
