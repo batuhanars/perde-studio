@@ -16,6 +16,7 @@ const SHEET_CSS = `
 .sheet-title { font-size: 17px; font-weight: 700; margin: 2px 0 2px; }
 .sheet-order { font-family: 'Barlow Semi Condensed', 'Barlow', 'Helvetica Neue', Arial, sans-serif; font-size: 13px; margin-bottom: 12px; }
 .cols-sheet { grid-template-columns: 1.4fr 1.1fr 1.9fr 1fr 1fr 1.5fr; }
+.cols-sheet > :last-child, .cols-sheet-jobs > :last-child { padding-left: 12px; }
 .model { font-size: 13px; font-weight: 700; color: ${C.text}; }
 .model-color { display: block; font-size: 12px; font-weight: 700; color: ${C.text}; margin-top: 1px; }
 `;

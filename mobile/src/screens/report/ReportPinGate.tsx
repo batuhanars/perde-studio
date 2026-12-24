@@ -52,9 +52,10 @@ export function ReportPinGate({ children }: { children: ReactNode }) {
               PIN’i unuttum
             </AppText>
           </Pressable>
-          <ForgotPinBox visible={forgotOpen} onClose={() => setForgotOpen(false)} />
         </ScrollView>
       )}
+      {/* ScrollView dışında: içindeyken klavye açıkken kutudaki ilk dokunuşu yutuyordu. */}
+      <ForgotPinBox visible={forgotOpen} onClose={() => setForgotOpen(false)} />
     </View>
   );
 }
