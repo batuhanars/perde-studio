@@ -1,4 +1,5 @@
 <script setup lang="ts">
+import { Dialog, DialogContent, DialogDescription, DialogTitle } from '@/components/ui/dialog'
 import { fabricLabel, type Fabric } from '@shared/domain/catalog'
 import {
   COMPONENT_STEP_TITLES,
@@ -38,7 +39,9 @@ import {
   type ProductType,
 } from '@shared/domain/productTypes'
 import type { CurtainSide, Room, Window } from '@shared/domain/types'
+import { fonChoiceSample } from '@shared/drawing/productSample'
 import CatalogPicker from './CatalogPicker.vue'
+import ProductSampleCard from './ProductSampleCard.vue'
 import RustikAttachments from './RustikAttachments.vue'
 
 /**
@@ -58,6 +61,8 @@ const bulkWanted = ref(false)
 const rustikIds = ref<string[]>([])
 
 const bulk = computed(() => bulkSwitchState(props.win, bulkWanted.value))
+/** Bütün gruplar aynı ızgarada: kartlar aynı boyda, mekaniklerin yedisi geniş ekranda tek satır. */
+const CARD_GRID_CLASS = 'grid grid-cols-3 gap-2.5 sm:grid-cols-4 lg:grid-cols-7'
 const GATHER_SIDES: readonly TulGather[] = ['left', 'right', 'both']
 const SIDES: readonly CurtainSide[] = ['left', 'right']
 
@@ -161,18 +166,19 @@ const { onFocusOutside, onPointerDownOutside } = useSheetOpenGuard(() => props.o
 </script>
 
 <template>
-  <Sheet :open="open" @update:open="(value) => !value && close()">
-    <SheetContent
-      side="right"
-      class="canvas-light w-full gap-0 p-0 sm:max-w-lg"
+  <Dialog :open="open" @update:open="(value) => !value && close()">
+    <DialogContent
+      class="canvas-light flex max-h-[90dvh] flex-col gap-0 overflow-hidden p-0 sm:max-w-5xl sm:p-0"
       @focus-outside="onFocusOutside"
       @pointer-down-outside="onPointerDownOutside"
     >
-      <SheetHeader class="border-b p-6">
-        <SheetTitle>{{ title }}</SheetTitle>
-        <SheetDescription>{{ $t('records.measureEdit.add.description') }}</SheetDescription>
-      </SheetHeader>
-      <div class="flex-1 space-y-5 overflow-y-auto p-6">
+      <div class="border-b bg-white p-5 pr-12">
+        <DialogTitle class="text-foreground text-lg font-semibold">{{ title }}</DialogTitle>
+        <DialogDescription class="text-muted-foreground text-sm">
+          {{ $t('records.measureEdit.add.description') }}
+        </DialogDescription>
+      </div>
+      <div class="bg-surface-alt min-h-0 flex-1 space-y-4 overflow-y-auto p-5">
         <template v-if="mode === 'types'">
           <label v-if="bulk.show" class="flex items-center justify-between gap-3">
             <span class="text-foreground text-sm font-semibold">
@@ -189,17 +195,15 @@ const { onFocusOutside, onPointerDownOutside } = useSheetOpenGuard(() => props.o
             <h4 class="text-muted-foreground text-xs font-bold tracking-wide uppercase">
               {{ group.label }}
             </h4>
-            <div class="flex flex-wrap gap-2">
-              <Button
+            <div :class="CARD_GRID_CLASS">
+              <ProductSampleCard
                 v-for="definition in PRODUCT_TYPES.filter((d) => d.group === group.group)"
                 :key="definition.type"
-                type="button"
-                variant="outline"
+                :label="definition.label"
+                :sample="definition.type"
                 :disabled="isProductTypeDisabled(win, definition.type, bulk.on)"
-                @click="pickType(definition.type)"
-              >
-                {{ definition.label }}
-              </Button>
+                @pick="pickType(definition.type)"
+              />
             </div>
           </section>
           <section class="space-y-2">
@@ -227,22 +231,20 @@ const { onFocusOutside, onPointerDownOutside } = useSheetOpenGuard(() => props.o
           </section>
         </template>
 
-        <div v-else-if="mode === 'fon'" class="flex flex-wrap gap-2">
-          <Button
+        <div v-else-if="mode === 'fon'" :class="CARD_GRID_CLASS">
+          <ProductSampleCard
             v-for="choice in fonChoices(win)"
             :key="choice.label"
-            type="button"
-            variant="outline"
-            @click="
+            :label="choice.label"
+            :sample="fonChoiceSample(choice)"
+            @pick="
               add((rooms) =>
                 choice.kind === 'side'
                   ? addFonInRooms(rooms, win.id, choice.side)
                   : addFonPairInRooms(rooms, win.id, choice.segmentId),
               )
             "
-          >
-            {{ choice.label }}
-          </Button>
+          />
         </div>
 
         <div v-else-if="mode === 'rustik'" class="space-y-4">
@@ -323,6 +325,6 @@ const { onFocusOutside, onPointerDownOutside } = useSheetOpenGuard(() => props.o
           </div>
         </div>
       </div>
-    </SheetContent>
-  </Sheet>
+    </DialogContent>
+  </Dialog>
 </template>

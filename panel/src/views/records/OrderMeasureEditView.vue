@@ -659,6 +659,7 @@ onBeforeUnmount(() => {
                 :win="selectedWindow"
                 :rooms="rooms"
                 :catalog="layerCatalog"
+                :ribbon-spacing-cm="state?.settings.ribbonSpacingCm ?? null"
                 :read-only="editor.readOnly.value"
                 @edit="editRooms"
               />
@@ -692,6 +693,7 @@ onBeforeUnmount(() => {
       :x="quickMenu.x"
       :y="quickMenu.y"
       :catalog="layerCatalog"
+      :ribbon-spacing-cm="state?.settings.ribbonSpacingCm ?? null"
       @close="quickMenu = null"
       @edit="editRooms"
       @open-pricing="(id) => quickOpen('pricing', id)"

@@ -57,7 +57,7 @@ export function ProductOptionsModal({ win, layerId, layerLabel, onClose, onBack 
         <View className="flex-1 items-center justify-center bg-black/40" style={{ paddingBottom: keyboardHeight }}>
           <View className="overflow-hidden rounded-[18px] bg-surface-raised" style={{ width: boxWidth, maxHeight: '90%', flexShrink: 1 }}>
             <View className="flex-row items-center gap-3 border-b border-line bg-white p-5">
-              <AppText variant="title" numberOfLines={2} className="flex-1">
+              <AppText variant="title" numberOfLines={2} className="flex-1 font-sans-bold text-[22px]">
                 {`${layerLabel} · Seçenekler`}
               </AppText>
               {onBack !== undefined && (

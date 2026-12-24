@@ -2946,3 +2946,11 @@ Contract yok (küçük tur, PM yaptı). Seçilen çıta rengi çizimde çıtaya 
 - [x] Kod + testler (jest 3408/3408, tsc, panel build + lint)
 - [x] Emülatör 1.0.31: tül arkasındaki storda siyah, beyaz, gold
 - [x] BP2: jest 3410/3410, emülatör 1.0.32 / kod 33 ('Diğer'de seçilen renk tuvalde, yeniden açılışta duruyor)
+
+# Teslim Revize BR (tuval pencereleri görsel tazeleme, tablet + panel) — 2026-12-24
+
+Contract yok (küçük tur, PM yaptı, sahibi onayladı). Seçenekler: solda canlı önizleme, sağda tek satırlık seçenekler, çıta renk örnekleri. Ürün Ekle: her ürün kendi çizimiyle, eşit kartlar, bileşenler altta küçük. Perde menüsü: önizleme + ikonlu kartlar, birim fiyat boşsa Fiyat kartı kehribar. Çizim tarifi ortak (`shared/drawing/layerPreview.ts`, `productSample.ts`; tablet Skia, panel `layerPreviewSvg.ts`), yeni görsel yok. Panelde Seçenekler ve Ürün Ekle yan sayfa yerine ortada pencere. Ürün sırası ve dokunuş sayısı değişmedi.
+
+- [x] Kod + testler (jest 3426/3426, tsc, panel build + lint)
+- [x] Emülatör 1.0.33 / kod 34: üç pencere, altı ürün türü, küçük ekran, klavye
+- [x] Panel yerel (örnek veri): canlı önizleme, ürün ekleme, Esc, telefon genişliği, koyu tema

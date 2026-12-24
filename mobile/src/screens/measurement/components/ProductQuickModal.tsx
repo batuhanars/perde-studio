@@ -1,4 +1,4 @@
-import { useEffect, useRef, useState } from 'react';
+import { type ComponentProps, useEffect, useRef, useState } from 'react';
 import { Modal, Pressable, ScrollView, useWindowDimensions, View } from 'react-native';
 
 import { NumericKeypad } from '../../../components/shared/NumericKeypad';
@@ -12,7 +12,8 @@ import { backQuickStep, initialQuickStep, nextSizeAxis, otherLayerIds, type Quic
 import type { Window } from '@shared/domain/types';
 import { useCatalogStore } from '../../../store/catalogStore';
 import { useMeasurementStore } from '../../../store/measurementStore';
-import { clampWidth, LAYOUT, TOUCH } from '../../../theme/layout';
+import { clampWidth, LAYOUT, OPTIONS_MODAL_STACK_BELOW, QUICK_PREVIEW_HEIGHT_RATIO, TOUCH } from '../../../theme/layout';
+import { LayerPreviewCanvas } from './LayerPreviewCanvas';
 import { MeasurementChip } from './MeasurementChip';
 import { PricingModal } from './PricingModal';
 import { ProductOptionsModal } from './ProductOptionsModal';
@@ -38,8 +39,9 @@ type Axis = 'width' | 'height';
  * modal yok); `onBack` ile menüye döner.
  */
 export function ProductQuickModal({ win, layerIds, roomName, onClose }: ProductQuickModalProps) {
-  const { width: screenWidth } = useWindowDimensions();
-  const boxWidth = clampWidth(screenWidth, LAYOUT.templatePicker);
+  const { width: screenWidth, height: screenHeight } = useWindowDimensions();
+  const boxWidth = clampWidth(screenWidth, LAYOUT.optionsModal);
+  const stacked = boxWidth < OPTIONS_MODAL_STACK_BELOW;
   const fabrics = useCatalogStore((state) => state.fabrics);
   const pleatTypes = useCatalogStore((state) => state.pleatTypes);
   const variants = useCatalogStore((state) => state.productVariants);
@@ -126,7 +128,7 @@ export function ProductQuickModal({ win, layerIds, roomName, onClose }: ProductQ
       <View className="flex-1 items-center justify-center bg-black/40">
         <View className="overflow-hidden rounded-[18px] bg-surface-raised" style={{ width: boxWidth, maxHeight: '90%' }}>
           <View className="flex-row items-center gap-3 border-b border-line bg-white p-5">
-            <AppText variant="title" numberOfLines={2} className="flex-1">
+            <AppText variant="title" numberOfLines={2} className="flex-1 font-sans-bold text-[22px]">
               {title}
             </AppText>
             {back !== null && (
@@ -185,24 +187,36 @@ export function ProductQuickModal({ win, layerIds, roomName, onClose }: ProductQ
             const pricingEmpty =
               activeLayer.pricing.fabricId === null && activeLayer.pricing.variantId === null && activeLayer.pricing.unitPrice === null && activeLayer.pricing.quantity === null;
             return (
-              <View className="flex-row flex-wrap gap-3 p-6">
+              <View className={stacked ? '' : 'flex-row'}>
+                <View
+                  className={stacked ? 'border-b border-line bg-white p-2' : 'border-r border-line bg-white p-2'}
+                  style={{ height: screenHeight * QUICK_PREVIEW_HEIGHT_RATIO, width: stacked ? undefined : clampWidth(boxWidth, LAYOUT.quickMenuPreview) }}
+                >
+                  <LayerPreviewCanvas win={win} layer={activeLayer} />
+                </View>
+                <View className={stacked ? 'flex-row gap-3 p-5' : 'flex-1 flex-row gap-3 p-5'}>
                 <MenuButton
+                  icon="straighten"
                   title="Ölçü Gir"
                   lines={[sizeText]}
                   onPress={() => setStep({ kind: 'size', layerId: activeLayer.id })}
                 />
                 <MenuButton
+                  icon="payments"
+                  missing={activeLayer.pricing.unitPrice === null}
                   title="Fiyat Gir"
                   lines={pricingEmpty ? ['Girilmedi'] : [pricing.fabricName, pricing.quickCalc].filter((line): line is string => line !== null)}
                   onPress={() => setStep({ kind: 'pricing', layerId: activeLayer.id })}
                 />
                 {hasOptions(optionsTarget.type) && (
                   <MenuButton
+                    icon="tune"
                     title="Seçenekler"
                     lines={[optionsSummary(optionsTarget) ?? 'Seçilmedi']}
                     onPress={() => setStep({ kind: 'options', layerId: activeLayer.id })}
                   />
                 )}
+                </View>
               </View>
             );
           })()}
@@ -273,19 +287,29 @@ export function ProductQuickModal({ win, layerIds, roomName, onClose }: ProductQ
   );
 }
 
-function MenuButton({ title, lines, onPress }: { title: string; lines: string[]; onPress: () => void }) {
+interface MenuButtonProps {
+  icon: ComponentProps<typeof MaterialIcons>['name'];
+  title: string;
+  lines: string[];
+  /** Birim fiyat girilmemiş (miktar ölçüden dolsa da): kart eksik ölçü renginde görünür. */
+  missing?: boolean;
+  onPress: () => void;
+}
+
+function MenuButton({ icon, title, lines, missing = false, onPress }: MenuButtonProps) {
   return (
     <Pressable
       onPress={onPress}
       accessibilityLabel={title}
-      className="justify-center rounded-xl border-[1.5px] border-line-soft bg-white px-5 py-3"
+      className={missing ? 'justify-center gap-0.5 rounded-xl border-[1.5px] border-eksik-border bg-eksik-bg px-4 py-3' : 'justify-center gap-0.5 rounded-xl border-[1.5px] border-line-soft bg-white px-4 py-3'}
       style={{ minHeight: TOUCH.productType, minWidth: 140, flexGrow: 1, flexBasis: 0 }}
     >
-      <AppText variant="body" className="font-sans-bold text-[20px] text-text">
+      <MaterialIcons name={icon} size={26} className={missing ? 'text-eksik-text' : 'text-primary'} />
+      <AppText variant="body" className="pt-1.5 font-sans-bold text-[20px] text-text">
         {title}
       </AppText>
       {lines.map((line, index) => (
-        <AppText key={index} variant="subtitle" className="text-[15px]" numberOfLines={2}>
+        <AppText key={index} variant="subtitle" className={missing ? 'font-sans-semibold text-[15px] text-eksik-text' : 'text-[15px]'} numberOfLines={3}>
           {line}
         </AppText>
       ))}

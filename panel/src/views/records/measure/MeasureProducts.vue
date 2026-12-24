@@ -27,9 +27,9 @@ import { countGlasses } from '@shared/drawing/mechanicalRows'
 import MeasureNote from './MeasureNote.vue'
 import MeasurePricingBlock from './MeasurePricingBlock.vue'
 import MeasureSizeRow from './MeasureSizeRow.vue'
-import OptionsSheet from './OptionsSheet.vue'
+import OptionsDialog from './OptionsDialog.vue'
 import PricingSheet from './PricingSheet.vue'
-import ProductAddSheet from './ProductAddSheet.vue'
+import ProductAddDialog from './ProductAddDialog.vue'
 import RustikAttachments from './RustikAttachments.vue'
 import { EllipsisVertical, Minus } from 'lucide-vue-next'
 import { TYPE_BADGE } from '@/lib/typeBadge'
@@ -42,6 +42,7 @@ const props = defineProps<{
   win: Window
   rooms: Room[]
   catalog: LayerEditCatalog
+  ribbonSpacingCm: number | null
   readOnly: boolean
 }>()
 const emit = defineEmits<{ edit: [updater: (rooms: Room[]) => Room[]] }>()
@@ -346,7 +347,7 @@ const rustikIds = computed(() => {
       </p>
     </div>
 
-    <ProductAddSheet
+    <ProductAddDialog
       :open="addOpen"
       :win="win"
       :catalog="catalog"
@@ -364,12 +365,13 @@ const rustikIds = computed(() => {
       @close="pricingFor = null"
       @edit="(updater) => emit('edit', updater)"
     />
-    <OptionsSheet
+    <OptionsDialog
       :open="optionsFor !== null"
       :win="win"
       :layer-id="optionsFor"
       :label="labelOf(optionsFor)"
       :catalog="catalog"
+      :ribbon-spacing-cm="ribbonSpacingCm"
       :read-only="readOnly"
       @close="optionsFor = null"
       @edit="(updater) => emit('edit', updater)"

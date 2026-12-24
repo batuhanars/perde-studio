@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import { ArrowLeft, X } from 'lucide-vue-next'
+import { ArrowLeft, Banknote, Ruler, SlidersHorizontal, X } from 'lucide-vue-next'
 import { formatMeasurement } from '@shared/domain/measurement'
 import { pricingRowModel } from '@shared/domain/pricingRowModel'
 import { setProductSizeInRooms, type LayerEditCatalog } from '@shared/domain/layerEdits'
@@ -18,6 +18,7 @@ import {
   type QuickStep,
 } from '@shared/domain/productQuickSteps'
 import type { Measurement, Room, Window } from '@shared/domain/types'
+import LayerPreview from './LayerPreview.vue'
 import MeasureNumberInput from './MeasureNumberInput.vue'
 
 /**
@@ -33,6 +34,7 @@ const props = defineProps<{
   x: number
   y: number
   catalog: LayerEditCatalog
+  ribbonSpacingCm: number | null
 }>()
 const emit = defineEmits<{
   close: []
@@ -44,11 +46,14 @@ const emit = defineEmits<{
 const step = ref<QuickStep>(initialQuickStep(props.layerIds) ?? { kind: 'menu', layerId: '' })
 
 const MENU_WIDTH_PX = 320
+/** Menünün en uzun hali (önizleme + üç kart + diğer perde satırı); alt kenardan taşmasın. */
+const MENU_HEIGHT_PX = 480
 const EDGE_PX = 8
+const PREVIEW_AREA = { width: 292, height: 140 }
 const root = ref<HTMLElement | null>(null)
 const position = computed(() => ({
   left: `${Math.max(EDGE_PX, Math.min(props.x + EDGE_PX, window.innerWidth - MENU_WIDTH_PX - EDGE_PX))}px`,
-  top: `${Math.max(EDGE_PX, Math.min(props.y + EDGE_PX, window.innerHeight - 360))}px`,
+  top: `${Math.max(EDGE_PX, Math.min(props.y + EDGE_PX, window.innerHeight - MENU_HEIGHT_PX))}px`,
 }))
 
 const layers = computed(() => props.win.productLayers)
@@ -107,6 +112,8 @@ const pricingEmpty = computed(() => {
     p.quantity === null
   )
 })
+// Miktar ölçüden kendiliğinden dolar; kart birim fiyat girilene kadar "eksik" renginde kalır (tabletle aynı).
+const priceMissing = computed(() => activeLayer.value?.pricing.unitPrice === null)
 const pricingLines = computed(() =>
   pricingEmpty.value
     ? [t('records.measureEdit.quick.notEntered')]
@@ -206,37 +213,71 @@ onMounted(() => root.value?.focus())
       </button>
     </div>
 
-    <div v-if="step.kind === 'menu' && activeLayer" class="grid gap-2 p-3">
+    <div v-if="step.kind === 'menu' && activeLayer" class="grid gap-2 overflow-y-auto p-3">
+      <LayerPreview
+        class="bg-white"
+        :win="win"
+        :layer="activeLayer"
+        :ribbon-spacing-cm="ribbonSpacingCm"
+        :width="PREVIEW_AREA.width"
+        :height="PREVIEW_AREA.height"
+      />
       <button
         type="button"
-        class="border-line-soft hover:bg-accent rounded-xl border-[1.5px] px-4 py-2.5 text-left outline-none focus-visible:ring-2"
+        class="border-line-soft hover:bg-accent flex items-center gap-3 rounded-xl border-[1.5px] px-3.5 py-2.5 text-left outline-none focus-visible:ring-2"
         data-testid="quick-size"
         @click="step = { kind: 'size', layerId: activeLayer.id }"
       >
-        <span class="block text-sm font-bold">{{ $t('records.measureEdit.quick.size') }}</span>
-        <span class="text-muted-foreground block text-sm">{{ sizeText }}</span>
+        <Ruler class="text-primary size-5 shrink-0" />
+        <span class="min-w-0 flex-1">
+          <span class="block text-sm font-bold">{{ $t('records.measureEdit.quick.size') }}</span>
+          <span class="text-muted-foreground block text-sm">{{ sizeText }}</span>
+        </span>
       </button>
       <button
         type="button"
-        class="border-line-soft hover:bg-accent rounded-xl border-[1.5px] px-4 py-2.5 text-left outline-none focus-visible:ring-2"
+        class="flex items-center gap-3 rounded-xl border-[1.5px] px-3.5 py-2.5 text-left outline-none focus-visible:ring-2"
+        :class="
+          priceMissing
+            ? 'border-eksik-border bg-eksik-bg hover:bg-eksik-bg-alt'
+            : 'border-line-soft hover:bg-accent'
+        "
         data-testid="quick-pricing"
         @click="emit('openPricing', activeLayer.id)"
       >
-        <span class="block text-sm font-bold">{{ $t('records.measureEdit.quick.pricing') }}</span>
-        <span v-for="line in pricingLines" :key="line" class="text-muted-foreground block text-sm">
-          {{ line }}
+        <Banknote
+          class="size-5 shrink-0"
+          :class="priceMissing ? 'text-eksik-text' : 'text-primary'"
+        />
+        <span class="min-w-0 flex-1">
+          <span class="block text-sm font-bold">{{ $t('records.measureEdit.quick.pricing') }}</span>
+          <span
+            v-for="line in pricingLines"
+            :key="line"
+            class="block text-sm"
+            :class="priceMissing ? 'text-eksik-text font-semibold' : 'text-muted-foreground'"
+          >
+            {{ line }}
+          </span>
         </span>
       </button>
       <button
         v-if="showOptions && optionsTarget"
         type="button"
-        class="border-line-soft hover:bg-accent rounded-xl border-[1.5px] px-4 py-2.5 text-left outline-none focus-visible:ring-2"
+        class="border-line-soft hover:bg-accent flex items-center gap-3 rounded-xl border-[1.5px] px-3.5 py-2.5 text-left outline-none focus-visible:ring-2"
         data-testid="quick-options"
         @click="emit('openOptions', optionsTarget.id)"
       >
-        <span class="block text-sm font-bold">{{ $t('records.measureEdit.quick.options') }}</span>
-        <span v-for="line in optionsLines" :key="line" class="text-muted-foreground block text-sm">
-          {{ line }}
+        <SlidersHorizontal class="text-primary size-5 shrink-0" />
+        <span class="min-w-0 flex-1">
+          <span class="block text-sm font-bold">{{ $t('records.measureEdit.quick.options') }}</span>
+          <span
+            v-for="line in optionsLines"
+            :key="line"
+            class="text-muted-foreground block text-sm"
+          >
+            {{ line }}
+          </span>
         </span>
       </button>
     </div>

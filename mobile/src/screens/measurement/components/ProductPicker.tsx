@@ -1,4 +1,4 @@
-import { useState } from 'react';
+import { type ReactNode, useState } from 'react';
 import { Modal, Pressable, ScrollView, useWindowDimensions, View } from 'react-native';
 
 import { AppText } from '../../../components/ui/AppText';
@@ -12,13 +12,13 @@ import {
   type LayerComponent,
 } from '@shared/domain/layerComponents';
 import { bulkSwitchState, fonChoices, isProductTypeDisabled } from '@shared/domain/productPicker';
+import { fonChoiceSample, type ProductSample } from '@shared/drawing/productSample';
 import { PRODUCT_GROUPS, PRODUCT_TYPES } from '@shared/domain/productTypes';
 import type { CurtainSide, MechanicalProductType, ProductType, Window } from '@shared/domain/types';
-import { clampWidth, LAYOUT, TOUCH } from '../../../theme/layout';
+import { clampWidth, LAYOUT, productCardColumns, productCardDrawingHeight, TOUCH } from '../../../theme/layout';
 import { isMechanicalType } from '@shared/drawing/mechanicalRows';
-import { CHOICE_CELL_STYLE, ChoiceButton } from './ChoiceButton';
-import { choiceRows } from './choiceRows';
 import { COMPONENT_STEP_TITLES, ComponentAddFlow, type ComponentFlowStep } from './ComponentAddFlow';
+import { ProductSampleCanvas } from './LayerPreviewCanvas';
 import { RustikAttachmentsContent } from './RustikAttachmentsContent';
 import { ToggleSwitch } from './ToggleSwitch';
 
@@ -75,8 +75,10 @@ export function ProductPicker({
   onAddMechanicalToEmptyGlasses,
   onAddComponent,
 }: ProductPickerProps) {
-  const { width: screenWidth } = useWindowDimensions();
-  const pickerWidth = clampWidth(screenWidth, LAYOUT.templatePicker);
+  const { width: screenWidth, height: screenHeight } = useWindowDimensions();
+  const pickerWidth = clampWidth(screenWidth, LAYOUT.optionsModal);
+  const columns = productCardColumns(pickerWidth);
+  const drawingHeight = productCardDrawingHeight(screenHeight);
   const [choosingFonSide, setChoosingFonSide] = useState(false);
   const [choosingRustik, setChoosingRustik] = useState(false);
   const [allEmptyGlasses, setAllEmptyGlasses] = useState(false);
@@ -168,7 +170,7 @@ export function ProductPicker({
               }}
             />
           ) : (
-          <ScrollView contentContainerClassName="gap-3 p-6">
+          <ScrollView contentContainerClassName="gap-3 p-5">
             {!choosingFonSide && showBulkSwitch && (
               <Pressable
                 onPress={() => bulkAvailable && setAllEmptyGlasses((on) => !on)}
@@ -185,16 +187,18 @@ export function ProductPicker({
               </Pressable>
             )}
             {choosingFonSide ? (
-              <View className="flex-row flex-wrap gap-3">
+              <CardGrid columns={columns}>
                 {fonChoices(win).map((choice) => (
-                  <ChoiceButton
+                  <ProductCard
                     key={choice.label}
                     label={choice.label}
+                    sample={fonChoiceSample(choice)}
+                    drawingHeight={drawingHeight}
                     disabled={false}
                     onPress={() => (choice.kind === 'side' ? handleSidePress(choice.side) : handlePairPress(choice.segmentId))}
                   />
                 ))}
-              </View>
+              </CardGrid>
             ) : (
               <>
                 {PRODUCT_GROUPS.map(({ group, label }) => (
@@ -202,22 +206,18 @@ export function ProductPicker({
                     <AppText variant="label" className="font-sans-bold text-[12px] tracking-[0.1em] text-text-label">
                       {label}
                     </AppText>
-                    {choiceRows(PRODUCT_TYPES.filter((definition) => definition.group === group)).map((row, rowIndex) => (
-                      <View key={rowIndex} className="flex-row flex-wrap gap-3">
-                        {row.map((definition, column) =>
-                          definition === null ? (
-                            <View key={column} style={CHOICE_CELL_STYLE} />
-                          ) : (
-                            <ChoiceButton
-                              key={definition.type}
-                              label={definition.label}
-                              disabled={isDisabled(definition.type)}
-                              onPress={() => handleTypePress(definition.type)}
-                            />
-                          )
-                        )}
-                      </View>
-                    ))}
+                    <CardGrid columns={columns}>
+                      {PRODUCT_TYPES.filter((definition) => definition.group === group).map((definition) => (
+                        <ProductCard
+                          key={definition.type}
+                          label={definition.label}
+                          sample={definition.type}
+                          drawingHeight={drawingHeight}
+                          disabled={isDisabled(definition.type)}
+                          onPress={() => handleTypePress(definition.type)}
+                        />
+                      ))}
+                    </CardGrid>
                   </View>
                 ))}
                 {/* Bileşen: "Aksesuar" Özet'teki sipariş listesi ve katalog sekmesi demek, bu yüzden ayrı ad (Teslim Revize AH). */}
@@ -225,14 +225,13 @@ export function ProductPicker({
                   <AppText variant="label" className="font-sans-bold text-[12px] tracking-[0.1em] text-text-label">
                     Bileşen
                   </AppText>
-                  <View className="flex-row flex-wrap gap-3">
+                  <View className="flex-row flex-wrap gap-2">
                     {LAYER_COMPONENTS.map((entry) => {
                       const hint = componentUnavailableHint(win.productLayers, entry.component);
                       return (
-                        <ChoiceButton
+                        <ComponentButton
                           key={entry.component}
                           label={entry.label}
-                          disabled={hint !== null}
                           hint={hint}
                           onPress={() => setComponent(entry.component)}
                         />
@@ -247,5 +246,74 @@ export function ProductPicker({
         </View>
       </View>
     </Modal>
+  );
+}
+
+/** Eşit sütunlu ızgara: son satırdaki kartlar uzamaz. Aralık hücrenin kendi payıdır. */
+function CardGrid({ columns, children }: { columns: number; children: ReactNode[] }) {
+  return (
+    <View className="-m-1.5 flex-row flex-wrap">
+      {children.map((child, index) => (
+        <View key={index} className="p-1.5" style={{ width: `${100 / columns}%` }}>
+          {child}
+        </View>
+      ))}
+    </View>
+  );
+}
+
+function ProductCard({
+  label,
+  sample,
+  drawingHeight,
+  disabled,
+  onPress,
+}: {
+  label: string;
+  sample: ProductSample;
+  drawingHeight: number;
+  disabled: boolean;
+  onPress: () => void;
+}) {
+  return (
+    <Pressable
+      onPress={onPress}
+      disabled={disabled}
+      accessibilityRole="button"
+      accessibilityLabel={label}
+      accessibilityState={{ disabled }}
+      className={`items-center gap-1.5 rounded-xl border-[1.5px] border-line-soft bg-white px-2 py-2.5 ${disabled ? 'opacity-40' : ''}`}
+      style={{ minHeight: TOUCH.productType }}
+    >
+      <ProductSampleCanvas sample={sample} height={drawingHeight} />
+      <AppText variant="body" className="text-center font-sans-bold text-[17px] text-text" numberOfLines={1}>
+        {label}
+      </AppText>
+    </Pressable>
+  );
+}
+
+/** Bileşen düğmesi: üründen küçük; pasifken nedeni altında yazar. */
+function ComponentButton({ label, hint, onPress }: { label: string; hint: string | null; onPress: () => void }) {
+  const disabled = hint !== null;
+  return (
+    <Pressable
+      onPress={onPress}
+      disabled={disabled}
+      accessibilityRole="button"
+      accessibilityLabel={label}
+      accessibilityState={{ disabled }}
+      className={disabled ? 'items-center justify-center rounded-[10px] bg-line px-4' : 'items-center justify-center rounded-[10px] border border-line-strong bg-white px-4'}
+      style={{ minHeight: TOUCH.buttonMin }}
+    >
+      <AppText variant="body" className={disabled ? 'font-sans-semibold text-[15px] text-text-label' : 'font-sans-semibold text-[15px] text-text'}>
+        {label}
+      </AppText>
+      {hint !== null && (
+        <AppText variant="subtitle" className="text-[12px] text-text-label" numberOfLines={1}>
+          {hint}
+        </AppText>
+      )}
+    </Pressable>
   );
 }

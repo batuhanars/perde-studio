@@ -10,8 +10,12 @@ import { type BodyRect, type LayerPlacement, pairPartBox, productLayerPlacements
 export interface LayerPreview {
   placements: LayerPlacement[];
   body: BodyRect;
+  /** Kumaş, rustik ve duvar kağıdında gövdenin çevresine pencere hattı çizilir (perdenin nerede durduğu görünsün). */
+  framed: boolean;
 }
 
+/** Pencere hattının kalınlığı (dp). */
+export const PREVIEW_FRAME_STROKE_DP = 1.5;
 /** Alanın kenarında bırakılan pay (dp): motor silindiri üstte, zincir ve kanca altta bu payı kullanır. */
 const PREVIEW_PADDING_DP = 16;
 /** Ölçü yokken ya da uçtayken çizilen genişlik / yükseklik oranı sınırları. */
@@ -53,16 +57,19 @@ export function layerPreview(
       ...placement,
       ...pairPartBox(full, placement.pairPart),
     }));
-    return { placements, body };
+    return { placements, body, framed: false };
   }
 
   const heights = [win.leftHeight, win.rightHeight].filter((height): height is number => height !== null);
   const rect = fitRect(area, aspectOf(totalWidth(win.widthSegments), heights.length === 0 ? null : Math.max(...heights)));
   const body = { left: rect.x, top: rect.y, right: rect.x + rect.width, bottom: rect.y + rect.height };
-  const placements = productLayerPlacements([layer], [], [], body, null).map((placement) => {
-    if (placement.type !== 'fon') return placement;
+  // Rustik tek başına iki noktadır; atandığı perdelerle çizilir ki çubuğu görünsün.
+  const shown =
+    layer.type === 'rustik' ? win.productLayers.filter((candidate) => candidate.id === layer.id || layer.attachedLayerIds.includes(candidate.id)) : [layer];
+  const placements = productLayerPlacements(shown, [], [], body, null).map((placement) => {
+    if (placement.type !== 'fon' || layer.type !== 'fon') return placement;
     const width = rect.width * PREVIEW_FON_WIDTH_RATIO;
     return { ...placement, width, x: placement.side === 'left' ? body.left : body.right - width };
   });
-  return { placements, body };
+  return { placements, body, framed: true };
 }

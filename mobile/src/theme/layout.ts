@@ -66,6 +66,8 @@ export const LAYOUT = {
   optionsModal: { ratio: 0.84, max: 1080 } satisfies RegionRule,
   /** Seçenekler penceresinin önizleme sütunu. */
   optionsModalPreview: { ratio: 0.33, min: 240, max: 360 } satisfies RegionRule,
+  /** Perdeye dokununca açılan menünün önizleme sütunu (Teslim BR). */
+  quickMenuPreview: { ratio: 0.26, min: 160, max: 280 } satisfies RegionRule,
   /** Seçenek satırlarında soldaki başlık sütunu. */
   optionsRowTitle: { ratio: 0.12, min: 104, max: 128 } satisfies RegionRule,
   /** Penceredeki sağ sütun (Pile · Miktar ve Fiyat): tasarımda 330/1060. */
@@ -117,11 +119,25 @@ export const PRICING_RECENT_CARD_WIDTH_RATIO = (1060 - 2 * 24 - 16 - 330 - 5 * 1
  * kararı, Fiyat contract §10 P3c, 2026-10-12).
  */
 export const PRICING_STACKED_COLUMNS_HEIGHT_RATIO = 0.3;
+/**
+ * Ürün Ekle kartlarının sütun sayısı (Teslim BR): bütün gruplar aynı ızgarada, kartlar aynı boyda. Geniş ekranda
+ * mekaniklerin yedisi tek satıra sığar.
+ */
+export function productCardColumns(boxWidth: number): number {
+  if (boxWidth >= 900) return 7;
+  return boxWidth >= 560 ? 4 : 3;
+}
+/** Ürün Ekle kartındaki çizimin yüksekliği, ekran yüksekliğine oran; sınırlar kart okunur kalsın diye. */
+export function productCardDrawingHeight(screenHeight: number): number {
+  return Math.min(Math.max(screenHeight * 0.085, 48), 76);
+}
 /** Seçenekler penceresi bu genişliğin (dp) altındaysa önizleme seçeneklerin ÜSTÜNE geçer. */
 export const OPTIONS_MODAL_STACK_BELOW = 560;
 /** Önizlemenin yüksekliği, ekran yüksekliğine oran: yan yana düzende en az, üst üste düzende sabit. */
 export const OPTIONS_PREVIEW_MIN_HEIGHT_RATIO = 0.46;
 export const OPTIONS_PREVIEW_STACKED_HEIGHT_RATIO = 0.24;
+/** Perde menüsündeki önizlemenin yüksekliği, ekran yüksekliğine oran. */
+export const QUICK_PREVIEW_HEIGHT_RATIO = 0.28;
 /** Pencere bu genişliğin (dp) altına düşerse sağ sütun kumaş kataloğunun ALTINA iner (contract §5e: "dar ekranda"). */
 export const PRICING_MODAL_STACK_BELOW = 720;
 
