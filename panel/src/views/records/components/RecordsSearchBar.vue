@@ -5,7 +5,7 @@ import type { CustomerFilter } from '@shared/domain/customer'
 import { CUSTOMER_STATUS_FILTERS, type CustomerStatusFilter } from '@shared/domain/customerStatus'
 
 defineProps<{
-  /** Verilmezse "Tümü / Bu ay" seçimi çizilmez (Arşiv ekranı). */
+  /** "Bu ay" aç/kapa düğmesi (Müşteriler); verilmezse çizilmez. */
   showFilter?: boolean
   /** Durum çipleri (Teslim Revize BE): verilirse (`v-model:status`) çizilir. */
   showStatus?: boolean
@@ -19,11 +19,6 @@ const query = defineModel<string>('query', { required: true })
 const filter = defineModel<CustomerFilter>('filter', { default: 'all' })
 const status = defineModel<CustomerStatusFilter>('status', { default: 'all' })
 const range = defineModel<DateRange | null>('range', { default: null })
-
-const FILTERS: { value: CustomerFilter; labelKey: string }[] = [
-  { value: 'all', labelKey: 'records.filter.all' },
-  { value: 'thisMonth', labelKey: 'records.filter.thisMonth' },
-]
 </script>
 
 <template>
@@ -41,27 +36,6 @@ const FILTERS: { value: CustomerFilter; labelKey: string }[] = [
         :aria-label="placeholder ?? $t('records.searchLabel')"
       />
     </div>
-
-    <div v-if="showFilter" class="flex gap-2" role="group" :aria-label="$t('records.filter.label')">
-      <Button
-        v-for="option in FILTERS"
-        :key="option.value"
-        type="button"
-        size="sm"
-        :variant="filter === option.value ? 'default' : 'outline'"
-        :aria-pressed="filter === option.value"
-        @click="filter = option.value"
-      >
-        {{ $t(option.labelKey) }}
-      </Button>
-    </div>
-
-    <!-- İki grupta da "Tümü" var: çizgi hangisinin hangi gruba ait olduğunu ayırır. -->
-    <Separator
-      v-if="showFilter && showStatus"
-      orientation="vertical"
-      class="hidden !h-6 sm:block"
-    />
 
     <div
       v-if="showStatus"
@@ -81,6 +55,24 @@ const FILTERS: { value: CustomerFilter; labelKey: string }[] = [
         {{ option.label }}
       </Button>
     </div>
+
+    <!-- Çizgi durum süzgecini tarih süzgecinden ayırır. -->
+    <Separator
+      v-if="showFilter && showStatus"
+      orientation="vertical"
+      class="hidden !h-6 sm:block"
+    />
+
+    <Button
+      v-if="showFilter"
+      type="button"
+      size="sm"
+      :variant="filter === 'thisMonth' ? 'default' : 'outline'"
+      :aria-pressed="filter === 'thisMonth'"
+      @click="filter = filter === 'thisMonth' ? 'all' : 'thisMonth'"
+    >
+      {{ $t('records.filter.thisMonth') }}
+    </Button>
 
     <DateRangePicker v-if="!hideRange" v-model:range="range" size="sm" clearable />
   </div>

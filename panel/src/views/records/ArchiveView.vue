@@ -33,8 +33,8 @@ const emptyMessage = computed(() =>
       :error-text="messageFor(companyData.error.value, 'records.errors')"
       @retry="companyData.refetch()"
     >
-      <div v-if="result && state" class="space-y-6">
-        <RecordsSearchBar v-model:query="query" v-model:range="range" />
+      <Card v-if="result && state" class="gap-0 overflow-hidden p-0">
+        <RecordsSearchBar class="border-b px-4 py-3" v-model:query="query" v-model:range="range" />
         <!-- Arşivde kart sayacı müşterinin tüm siparişlerini sayar. -->
         <SearchResults
           :result="result"
@@ -47,7 +47,7 @@ const emptyMessage = computed(() =>
           @restore-order="actions.unarchiveOrder"
           @remove-order="actions.deleteOrder"
         />
-      </div>
+      </Card>
     </QueryState>
   </div>
 </template>

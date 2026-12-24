@@ -803,8 +803,6 @@
       "label": "İş durumu"
     },
     "filter": {
-      "label": "Müşteri görünümü",
-      "all": "Tümü",
       "thisMonth": "Bu ay"
     },
     "columns": {
@@ -817,7 +815,8 @@
       "summary": "Özet"
     },
     "customers": {
-      "title": "Müşteriler"
+      "title": "Müşteriler",
+      "count": "{count} müşteri"
     },
     "actions": {
       "menu": "{label} işlemleri",
@@ -1342,7 +1341,10 @@
     "receivableToday": "Açık Alacak (bugün)",
     "noCompleted": "Bu aralıkta tamamlanan iş yok.",
     "noPayments": "Bu aralıkta alınan ödeme yok.",
-    "noReceivable": "Açık alacak yok."
+    "noReceivable": "Açık alacak yok.",
+    "topDebtors": "En çok borcu olan müşteriler",
+    "seeAll": "Tümünü gör",
+    "oldestWaiting": "{jobs} iş · en eskisi {days} gündür bekliyor"
   },
   "support": {
     "title": "Destek",

@@ -16,6 +16,7 @@ import AccountingTable, {
   type AccountingColumn,
   type AccountingRow,
 } from './components/AccountingTable.vue'
+import TopReceivables from './components/TopReceivables.vue'
 
 const route = useRoute()
 const router = useRouter()
@@ -210,6 +211,16 @@ const receivableRows = computed<AccountingRow[]>(() =>
     })),
   })),
 )
+const debtors = computed(() => report.value?.receivables.customers ?? [])
+const tabsTop = useTemplateRef<HTMLElement>('tabsTop')
+
+/** Listenin tamamı aşağıdaki sekmede: açılır ve görünür hâle kaydırılır. */
+async function showReceivables(): Promise<void> {
+  tab.value = 'receivables'
+  await nextTick()
+  tabsTop.value?.scrollIntoView({ block: 'start' })
+}
+
 const receivableTotals = computed(() =>
   report.value
     ? [t('accounting.total'), '', '', '', formatMoney(report.value.receivables.total)]
@@ -278,50 +289,60 @@ async function downloadExcel(): Promise<void> {
           />
         </div>
 
-        <ChartCard
-          :title="$t('accounting.ageTitle')"
-          :labels="ageLabels"
-          :series="ageSeries"
-          :notes="ageNotes"
-          :summary="ageSummary"
-          :empty-text="$t('accounting.noReceivable')"
-          height="h-44"
-          horizontal
-        />
+        <div class="grid gap-6 xl:grid-cols-3">
+          <ChartCard
+            :class="debtors.length > 0 ? 'xl:col-span-2' : 'xl:col-span-3'"
+            :title="$t('accounting.ageTitle')"
+            :labels="ageLabels"
+            :series="ageSeries"
+            :notes="ageNotes"
+            :summary="ageSummary"
+            :empty-text="$t('accounting.noReceivable')"
+            height="h-56"
+            horizontal
+          />
+          <TopReceivables
+            v-if="debtors.length > 0"
+            :customers="debtors"
+            @see-all="showReceivables"
+          />
+        </div>
 
-        <Tabs v-model="tab">
-          <TabsList class="h-auto max-w-full flex-wrap">
-            <TabsTrigger value="completed">{{ $t('accounting.tab.completed') }}</TabsTrigger>
-            <TabsTrigger value="payments">{{ $t('accounting.tab.payments') }}</TabsTrigger>
-            <TabsTrigger value="receivables">{{ $t('accounting.tab.receivables') }}</TabsTrigger>
-          </TabsList>
-          <TabsContent value="completed">
-            <AccountingTable
-              :key="`${range.from}-${range.to}`"
-              :columns="completedColumns"
-              :rows="completedRows"
-              :totals="completedTotals"
-              :empty-text="$t('accounting.noCompleted')"
-            />
-          </TabsContent>
-          <TabsContent value="payments">
-            <AccountingTable
-              :key="`${range.from}-${range.to}`"
-              :columns="paymentColumns"
-              :rows="paymentRows"
-              :totals="paymentTotals"
-              :empty-text="$t('accounting.noPayments')"
-            />
-          </TabsContent>
-          <TabsContent value="receivables">
-            <AccountingTable
-              :columns="receivableColumns"
-              :rows="receivableRows"
-              :totals="receivableTotals"
-              :empty-text="$t('accounting.noReceivable')"
-            />
-          </TabsContent>
-        </Tabs>
+        <div ref="tabsTop" class="scroll-mt-4">
+          <Tabs v-model="tab">
+            <TabsList class="h-auto max-w-full flex-wrap">
+              <TabsTrigger value="completed">{{ $t('accounting.tab.completed') }}</TabsTrigger>
+              <TabsTrigger value="payments">{{ $t('accounting.tab.payments') }}</TabsTrigger>
+              <TabsTrigger value="receivables">{{ $t('accounting.tab.receivables') }}</TabsTrigger>
+            </TabsList>
+            <TabsContent value="completed">
+              <AccountingTable
+                :key="`${range.from}-${range.to}`"
+                :columns="completedColumns"
+                :rows="completedRows"
+                :totals="completedTotals"
+                :empty-text="$t('accounting.noCompleted')"
+              />
+            </TabsContent>
+            <TabsContent value="payments">
+              <AccountingTable
+                :key="`${range.from}-${range.to}`"
+                :columns="paymentColumns"
+                :rows="paymentRows"
+                :totals="paymentTotals"
+                :empty-text="$t('accounting.noPayments')"
+              />
+            </TabsContent>
+            <TabsContent value="receivables">
+              <AccountingTable
+                :columns="receivableColumns"
+                :rows="receivableRows"
+                :totals="receivableTotals"
+                :empty-text="$t('accounting.noReceivable')"
+              />
+            </TabsContent>
+          </Tabs>
+        </div>
       </div>
     </QueryState>
   </div>

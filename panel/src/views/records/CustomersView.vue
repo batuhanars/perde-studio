@@ -38,6 +38,7 @@ const emptyMessage = computed(() =>
     : null,
 )
 const statsOrders = computed(() => activeOrders(state.value?.orders ?? []))
+const customerCount = computed(() => activeCustomers(state.value?.customers ?? []).length)
 const noFilters = computed(
   () => query.value.trim() === '' && range.value === null && status.value === 'all',
 )
@@ -62,9 +63,14 @@ function openCustomer(id: string): void {
 <template>
   <div class="space-y-6">
     <div class="flex flex-wrap items-center justify-between gap-3">
-      <h1 class="text-foreground text-2xl font-bold tracking-tight">
-        {{ $t('records.customers.title') }}
-      </h1>
+      <div>
+        <h1 class="text-foreground text-2xl font-bold tracking-tight">
+          {{ $t('records.customers.title') }}
+        </h1>
+        <p v-if="state" class="text-muted-foreground text-sm">
+          {{ $t('records.customers.count', { count: customerCount }) }}
+        </p>
+      </div>
       <Button @click="formOpen = true">
         <Plus aria-hidden="true" />{{ $t('records.customerForm.newButton') }}
       </Button>
@@ -78,8 +84,9 @@ function openCustomer(id: string): void {
       @retry="companyData.refetch()"
     >
       <EmptyState v-if="emptyMessage !== null" :text="emptyMessage" />
-      <div v-else-if="result" class="space-y-6">
+      <Card v-else-if="result" class="gap-0 overflow-hidden p-0">
         <RecordsSearchBar
+          class="border-b px-4 py-3"
           v-model:query="query"
           v-model:filter="filter"
           v-model:range="range"
@@ -96,7 +103,7 @@ function openCustomer(id: string): void {
           @archive-customer="actions.archiveCustomer"
           @remove-customer="actions.deleteCustomer"
         />
-      </div>
+      </Card>
     </QueryState>
   </div>
 </template>

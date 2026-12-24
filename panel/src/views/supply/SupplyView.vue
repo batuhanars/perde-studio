@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import { Check, Minus, Printer, Send } from 'lucide-vue-next'
+import { Check, Minus, Printer, Search, Send } from 'lucide-vue-next'
 import type { SupplyMarkTarget } from '@shared/domain/supplyMarking'
 import { supplyStatusLabel, type SupplyStatus } from '@shared/domain/supplyStatus'
 import { supplySheetBlockedReason, supplySheetSelection } from '@shared/domain/supplySheet'
@@ -121,67 +121,76 @@ async function markSelected(status: SupplyStatus): Promise<void> {
       @retry="companyData.refetch()"
     >
       <div v-if="tracking && filtered" class="space-y-4">
-        <div class="flex flex-wrap items-center gap-3">
-          <Input
-            type="search"
-            class="w-full sm:w-72 xl:w-80"
-            :model-value="filter.query"
-            :placeholder="$t('supply.search')"
-            :aria-label="$t('supply.search')"
-            @update:model-value="setFilter({ q: String($event) })"
-          />
-          <Select v-model="brand">
-            <SelectTrigger class="w-full sm:w-56" :aria-label="$t('supply.brand')">
-              <SelectValue />
-            </SelectTrigger>
-            <SelectContent>
-              <SelectItem :value="ALL">{{ $t('supply.allBrands') }}</SelectItem>
-              <SelectItem v-for="group in tracking.groups" :key="group.key" :value="group.key">
-                {{ group.name }}
-              </SelectItem>
-            </SelectContent>
-          </Select>
-          <div class="flex items-center gap-2">
-            <Switch
-              id="supply-urgent"
-              :model-value="filter.urgentOnly"
-              @update:model-value="setFilter({ urgent: $event ? '1' : null })"
-            />
-            <Label for="supply-urgent">{{ $t('supply.urgent') }}</Label>
+        <!-- Süzgeçler tek kartta; açık iş bilgisi kartın alt şeridi. -->
+        <Card class="gap-0 overflow-hidden p-0">
+          <div class="flex flex-wrap items-center gap-3 px-4 py-3">
+            <div class="relative w-full sm:w-72 xl:w-80">
+              <Search
+                class="text-muted-foreground pointer-events-none absolute top-1/2 left-3 size-4 -translate-y-1/2"
+                aria-hidden="true"
+              />
+              <Input
+                type="search"
+                class="pl-9"
+                :model-value="filter.query"
+                :placeholder="$t('supply.search')"
+                :aria-label="$t('supply.search')"
+                @update:model-value="setFilter({ q: String($event) })"
+              />
+            </div>
+            <Select v-model="brand">
+              <SelectTrigger class="w-full sm:w-56" :aria-label="$t('supply.brand')">
+                <SelectValue />
+              </SelectTrigger>
+              <SelectContent>
+                <SelectItem :value="ALL">{{ $t('supply.allBrands') }}</SelectItem>
+                <SelectItem v-for="group in tracking.groups" :key="group.key" :value="group.key">
+                  {{ group.name }}
+                </SelectItem>
+              </SelectContent>
+            </Select>
+            <div class="flex items-center gap-2">
+              <Switch
+                id="supply-urgent"
+                :model-value="filter.urgentOnly"
+                @update:model-value="setFilter({ urgent: $event ? '1' : null })"
+              />
+              <Label for="supply-urgent">{{ $t('supply.urgent') }}</Label>
+            </div>
+            <div class="flex flex-wrap gap-2" role="group" :aria-label="$t('supply.statusLabel')">
+              <Button
+                v-for="chip in chips"
+                :key="chip.value ?? ALL"
+                size="sm"
+                :variant="filter.status === chip.value ? 'default' : 'outline'"
+                :aria-pressed="filter.status === chip.value"
+                class="rounded-full"
+                @click="setFilter({ status: chip.value })"
+              >
+                {{ chip.label ?? $t('supply.statusAll') }}
+                <span class="tabular-nums opacity-70">{{ chip.count }}</span>
+              </Button>
+            </div>
           </div>
-          <div class="flex flex-wrap gap-2" role="group" :aria-label="$t('supply.statusLabel')">
-            <Button
-              v-for="chip in chips"
-              :key="chip.value ?? ALL"
-              size="sm"
-              :variant="filter.status === chip.value ? 'default' : 'outline'"
-              :aria-pressed="filter.status === chip.value"
-              class="rounded-full"
-              @click="setFilter({ status: chip.value })"
-            >
-              {{ chip.label ?? $t('supply.statusAll') }}
-              <span class="tabular-nums opacity-70">{{ chip.count }}</span>
-            </Button>
-          </div>
-        </div>
 
-        <p
-          v-if="tracking.openUnorderedCount > 0"
-          class="bg-muted/50 flex flex-wrap items-center justify-between gap-2 rounded-lg border px-4 py-2 text-sm"
-        >
-          {{
-            $t(includeOpen ? 'supply.openShown' : 'supply.openHidden', {
-              count: tracking.openUnorderedCount,
-            })
-          }}
-          <Button
-            size="sm"
-            variant="outline"
-            @click="setFilter({ open: includeOpen ? null : '1' })"
+          <p
+            v-if="tracking.openUnorderedCount > 0"
+            class="bg-muted/60 flex flex-wrap items-center justify-between gap-2 border-t px-4 py-2 text-sm"
           >
-            {{ $t(includeOpen ? 'supply.hide' : 'supply.show') }}
-          </Button>
-        </p>
+            {{
+              $t(includeOpen ? 'supply.openShown' : 'supply.openHidden', {
+                count: tracking.openUnorderedCount,
+              })
+            }}
+            <Button
+              size="sm"
+              variant="outline"
+              @click="setFilter({ open: includeOpen ? null : '1' })"
+            >
+              {{ $t(includeOpen ? 'supply.hide' : 'supply.show') }}
+            </Button>
+          </p>
+        </Card>
 
         <ShopNameMissingNotice v-if="canWrite && shopNameMissing" />
 
