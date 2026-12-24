@@ -2930,3 +2930,11 @@ Contract: `contracts/archive/TESLIM_REVIZE_BM_CONTRACT.md`
 - [x] TK1 sunucu: `calendar_entries` + RPC'ler + üç bildirim, pgTAP
 - [x] TK2 panel: takvim kayıtları, süzgeç çipleri, bildirim yönlendirme
 - [x] Canlı kurulum + push (2026-12-24); tablet zilindeki iki yeni bildirim sonraki AAB ile
+
+# Teslim Revize BO (föylerde müşteri adı + Rapor PIN'i) — 2026-12-24
+
+Contract yok (küçük tur, PM yaptı). Kararlar: müşteri adı iki föyde de yazar (22 Aralık BH kararı geri alındı; telefon, adres ve dosya adı yine yok); Sipariş Föyü'nde model/renk belirgin, detayda "Toplama" yok (İmalat Föyü'nde kalır); Rapor 4 haneli PIN, isteğe bağlı, yalnız o tablette, hesap parolasıyla sıfırlanır.
+
+- [x] Kod + testler (jest 3406/3406, tsc, panel build + lint)
+- [x] Emülatör 1.0.30: üç föy, PIN koy / değiştir / kaldır, her girişte, arka plandan dönüşte ve yeniden başlatmada sorma, yanlış parola uyarısı
+- [ ] PIN'i doğru hesap parolasıyla sıfırlama cihazda denenmedi (yalnız birim testi)
