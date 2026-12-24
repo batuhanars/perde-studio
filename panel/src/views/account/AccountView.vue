@@ -11,15 +11,21 @@ const { status } = storeToRefs(useAuthStore())
 </script>
 
 <template>
-  <!-- Hesap sayfası formlu kartlar içerir: okunur genişlikte kalır. -->
-  <div class="max-w-3xl space-y-6">
+  <!-- Formlu kartlar okunur genişlikte kalır; geniş ekranda iki sütuna dizilir. -->
+  <div class="max-w-3xl space-y-6 xl:max-w-none">
     <h1 class="text-foreground text-2xl font-bold tracking-tight">{{ $t('accountPage.title') }}</h1>
     <!-- Firması olmayan sistem yöneticisi yalnız "Kişi ve parola"yı görür. -->
-    <AccountSubscriptionCard v-if="status" :status="status" />
-    <AccountShopSection v-if="status" />
-    <AccountPersonCard />
-    <AccountNotificationsSection v-if="status" />
-    <AccountExportCard v-if="status" :company-name="status.companyName" />
-    <AccountDeletionSection />
+    <div class="grid items-start gap-6 xl:grid-cols-2">
+      <div class="min-w-0 space-y-6">
+        <AccountSubscriptionCard v-if="status" :status="status" />
+        <AccountShopSection v-if="status" />
+        <AccountPersonCard />
+      </div>
+      <div class="min-w-0 space-y-6">
+        <AccountNotificationsSection v-if="status" />
+        <AccountExportCard v-if="status" :company-name="status.companyName" />
+        <AccountDeletionSection />
+      </div>
+    </div>
   </div>
 </template>

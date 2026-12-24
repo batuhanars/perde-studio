@@ -28,8 +28,9 @@ watch(
     <div class="flex min-w-0 flex-1 flex-col overflow-hidden">
       <AppHeader @open-mobile-menu="mobileOpen = true" />
       <main class="flex-1 overflow-y-auto p-6">
-        <!-- Sayfa içerik genişliğinin tek kaynağı: sayfalar kendi max-w sınırını yazmaz. -->
-        <div class="mx-auto w-full max-w-7xl">
+        <!-- Sayfa içerik genişliğinin tek kaynağı: sayfalar kendi max-w sınırını yazmaz
+             (okuma sayfaları hariç). Sınır yalnız çok geniş ekranda devreye girer. -->
+        <div class="mx-auto w-full max-w-[120rem]">
           <RouterView />
         </div>
       </main>

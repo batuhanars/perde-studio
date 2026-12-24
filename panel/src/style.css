@@ -173,8 +173,8 @@
   --primary-border: #c5cbd3;
   /* Ürün kartı (Web D7c, tablet `ProductRow`): satır zemini/kenarı, ikincil yüzey ve ürün tipi rozetleri (tablet `TYPE_BADGE`). */
   --row-bg: #fcfdfd;
-  --table-head: #16304e;
-  --table-head-foreground: #f8fafa;
+  --table-head: #f1f4f4;
+  --table-head-foreground: #55656a;
   --row-border: #e3e9e9;
   --surface-alt: #f1f4f4;
   --text-secondary: #3a4c4d;
@@ -186,6 +186,11 @@
   --stor-fg: #0b5d56;
   --plise-bg: #f1eef8;
   --plise-fg: #5b4a8a;
+}
+
+/* Panel kartları açık temada beyaz; ölçü ekranı (`canvas-light`) tabletin yüzey rengini korur. */
+:root {
+  --card: #ffffff;
 }
 
 /* Koyu tema tablette yok; aynı ailenin lacivert tonlarından türetildi (primary.dark #11243B, primary #16304E). */
@@ -217,8 +222,8 @@
   --chart-4: #d98aa8;
   --chart-5: #e79b23;
   --row-bg: #16304e;
-  --table-head: #1d3a5c;
-  --table-head-foreground: #ecedf1;
+  --table-head: #152b45;
+  --table-head-foreground: #aab6c4;
   --row-border: rgb(255 255 255 / 0.14);
   --surface-alt: #1d3a5c;
   --text-secondary: #c5cbd3;

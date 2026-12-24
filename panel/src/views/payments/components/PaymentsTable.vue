@@ -21,9 +21,13 @@ defineProps<{
       </TableHeader>
       <TableBody>
         <TableRow v-for="n in notices" :key="n.id">
-          <TableCell class="whitespace-nowrap">{{ formatDateTime(n.createdAt) }}</TableCell>
+          <TableCell class="text-muted-foreground whitespace-nowrap">{{
+            formatDateTime(n.createdAt)
+          }}</TableCell>
           <TableCell>{{ planNames.get(n.planCode) ?? n.planCode }}</TableCell>
-          <TableCell class="text-right whitespace-nowrap">{{ formatMoney(n.amountTry) }}</TableCell>
+          <TableCell class="text-right font-semibold whitespace-nowrap tabular-nums">{{
+            formatMoney(n.amountTry)
+          }}</TableCell>
           <TableCell class="space-y-1">
             <PaymentStatusBadge :status="n.status" />
             <p

@@ -61,7 +61,7 @@ function activate(row: AccountingRow): void {
 <template>
   <p v-if="rows.length === 0" class="text-muted-foreground text-sm">{{ emptyText }}</p>
   <div v-else class="space-y-3">
-    <div class="overflow-hidden rounded-lg border">
+    <div class="bg-card overflow-hidden rounded-xl border shadow-sm">
       <Table>
         <TableHeader>
           <TableRow>
@@ -84,7 +84,10 @@ function activate(row: AccountingRow): void {
             <TableCell
               v-for="(cell, i) in row.cells"
               :key="i"
-              :class="[columns[i]?.end && 'text-right tabular-nums', child && i === 0 && 'pl-9']"
+              :class="[
+                columns[i]?.end && 'text-right tabular-nums',
+                child && i === 0 && 'pl-9 xl:pl-11',
+              ]"
             >
               <span class="inline-flex items-center gap-1">
                 <button

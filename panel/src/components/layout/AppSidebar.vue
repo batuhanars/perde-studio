@@ -97,7 +97,7 @@ function isActive(name: string): boolean {
     </div>
 
     <nav :aria-label="t('layout.mainNav')" class="min-h-0 flex-1 overflow-y-auto p-2 scheme-dark">
-      <TooltipProvider :delay-duration="300">
+      <TooltipProvider :delay-duration="100">
         <div
           v-for="(group, gi) in visibleGroups"
           :key="group.titleKey"
@@ -132,7 +132,9 @@ function isActive(name: string): boolean {
                     </span>
                   </RouterLink>
                 </TooltipTrigger>
-                <TooltipContent side="right">{{ t(item.labelKey) }}</TooltipContent>
+                <TooltipContent side="right" class="text-sm font-medium">{{
+                  collapsedLabel(item)
+                }}</TooltipContent>
               </Tooltip>
 
               <RouterLink
@@ -161,7 +163,7 @@ function isActive(name: string): boolean {
 
     <!-- Menünün altında sabit: liste kaysa da yerinde durur. -->
     <div v-if="showAppLink" class="border-sidebar-border shrink-0 border-t p-2">
-      <TooltipProvider v-if="sidebarCollapsed" :delay-duration="300">
+      <TooltipProvider v-if="sidebarCollapsed" :delay-duration="100">
         <Tooltip>
           <TooltipTrigger as-child>
             <a
@@ -174,7 +176,9 @@ function isActive(name: string): boolean {
               <Tablet class="size-5 shrink-0" aria-hidden="true" />
             </a>
           </TooltipTrigger>
-          <TooltipContent side="right">{{ t('nav.tabletApp') }}</TooltipContent>
+          <TooltipContent side="right" class="text-sm font-medium">{{
+            t('nav.tabletApp')
+          }}</TooltipContent>
         </Tooltip>
       </TooltipProvider>
       <a

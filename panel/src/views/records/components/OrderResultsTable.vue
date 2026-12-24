@@ -58,14 +58,14 @@ defineEmits<{ restore: [order: Order]; remove: [order: Order] }>()
               {{ formatOrderNumber(entry.order.number) }}
             </RouterLink>
           </TableCell>
-          <TableCell class="whitespace-nowrap">{{
+          <TableCell class="text-muted-foreground whitespace-nowrap">{{
             formatOrderDate(entry.order.orderDate)
           }}</TableCell>
           <TableCell class="text-muted-foreground max-w-xs truncate">{{
             entry.matchText
           }}</TableCell>
           <TableCell><OrderStatusBadge :order="entry.order" /></TableCell>
-          <TableCell v-if="actionable" class="w-10">
+          <TableCell v-if="actionable" class="w-10 py-1">
             <RecordActionsMenu
               archived
               :label="

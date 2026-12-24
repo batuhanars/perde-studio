@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import { EllipsisVertical, Plus } from 'lucide-vue-next'
+import { EllipsisVertical, Plus, Search } from 'lucide-vue-next'
 import {
   brandsOf,
   CATALOG_CATEGORIES,
@@ -139,43 +139,52 @@ async function remove(fabric: Fabric): Promise<void> {
           </TabsList>
         </Tabs>
 
-        <Input
-          v-model="query"
-          type="search"
-          class="max-w-md"
-          autocomplete="off"
-          :placeholder="$t('catalog.searchPlaceholder')"
-          :aria-label="$t('catalog.searchPlaceholder')"
-        />
-
-        <div v-if="brands.length > 0" class="flex flex-wrap gap-2">
-          <Button
-            size="sm"
-            :variant="brand === null ? 'default' : 'outline'"
-            :aria-pressed="brand === null"
-            @click="brand = null"
-          >
-            {{ $t('catalog.allBrands') }}
-          </Button>
-          <Button
-            v-for="name in brands"
-            :key="name"
-            size="sm"
-            :variant="brand === name ? 'default' : 'outline'"
-            :aria-pressed="brand === name"
-            @click="brand = name"
-          >
-            {{ name }}
-          </Button>
-        </div>
-
         <AlertMessage v-if="removeError" variant="error">{{ removeError }}</AlertMessage>
 
-        <p v-if="emptyMessage !== null" class="text-muted-foreground text-sm">
-          {{ emptyMessage }}
-        </p>
-        <Card v-else class="overflow-x-auto p-0">
-          <Table>
+        <Card class="gap-0 overflow-hidden p-0">
+          <div class="flex flex-wrap items-center gap-3 border-b px-4 py-3">
+            <div class="relative w-full max-w-sm">
+              <Search
+                class="text-muted-foreground pointer-events-none absolute top-1/2 left-3 size-4 -translate-y-1/2"
+                aria-hidden="true"
+              />
+              <Input
+                v-model="query"
+                type="search"
+                class="pl-9"
+                autocomplete="off"
+                :placeholder="$t('catalog.searchPlaceholder')"
+                :aria-label="$t('catalog.searchPlaceholder')"
+              />
+            </div>
+            <div v-if="brands.length > 0" class="flex flex-wrap gap-2">
+              <Button
+                size="sm"
+                :variant="brand === null ? 'default' : 'outline'"
+                :aria-pressed="brand === null"
+                @click="brand = null"
+              >
+                {{ $t('catalog.allBrands') }}
+              </Button>
+              <Button
+                v-for="name in brands"
+                :key="name"
+                size="sm"
+                :variant="brand === name ? 'default' : 'outline'"
+                :aria-pressed="brand === name"
+                @click="brand = name"
+              >
+                {{ name }}
+              </Button>
+            </div>
+          </div>
+          <p
+            v-if="emptyMessage !== null"
+            class="text-muted-foreground px-4 py-12 text-center text-sm"
+          >
+            {{ emptyMessage }}
+          </p>
+          <Table v-else>
             <TableHeader>
               <TableRow>
                 <TableHead>{{ $t('catalog.columns.brand') }}</TableHead>
@@ -202,7 +211,7 @@ async function remove(fabric: Fabric): Promise<void> {
                   fabric.color ?? '—'
                 }}</TableCell>
                 <TableCell class="whitespace-nowrap">{{ fabricUnitLabel(fabric.unit) }}</TableCell>
-                <TableCell class="text-right whitespace-nowrap">
+                <TableCell class="text-right font-semibold whitespace-nowrap tabular-nums">
                   {{ fabric.unitPrice === null ? '—' : formatMoney(fabric.unitPrice) }}
                 </TableCell>
                 <TableCell class="text-muted-foreground whitespace-nowrap">
@@ -210,7 +219,7 @@ async function remove(fabric: Fabric): Promise<void> {
                     fabric.priceUpdatedAt === null ? '—' : formatOrderDate(fabric.priceUpdatedAt)
                   }}
                 </TableCell>
-                <TableCell v-if="canWrite" class="w-10" @click.stop>
+                <TableCell v-if="canWrite" class="w-10 py-1" @click.stop>
                   <DropdownMenu>
                     <DropdownMenuTrigger as-child>
                       <Button

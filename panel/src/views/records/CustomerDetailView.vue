@@ -282,7 +282,7 @@ onBeforeUnmount(() => {
                       {{ formatOrderNumber(order.number) }}
                     </RouterLink>
                   </TableCell>
-                  <TableCell class="whitespace-nowrap">{{
+                  <TableCell class="text-muted-foreground whitespace-nowrap">{{
                     formatOrderDate(order.orderDate)
                   }}</TableCell>
                   <TableCell>{{ order.rooms.length }}</TableCell>
@@ -290,7 +290,7 @@ onBeforeUnmount(() => {
                     {{ orderSummary(order) }}
                   </TableCell>
                   <TableCell><OrderStatusBadge :order="order" /></TableCell>
-                  <TableCell v-if="canWrite" class="w-10">
+                  <TableCell v-if="canWrite" class="w-10 py-1">
                     <RecordActionsMenu
                       :archived="order.archivedAt !== null"
                       :disabled="actions.busy.value"

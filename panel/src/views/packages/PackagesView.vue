@@ -50,7 +50,7 @@ const selectState = computed<SelectState>(() => {
 </script>
 
 <template>
-  <div class="space-y-6">
+  <div class="max-w-5xl space-y-6">
     <h1 class="text-foreground text-2xl font-bold tracking-tight">{{ $t('packages.title') }}</h1>
 
     <AlertMessage v-if="welcome" variant="success">{{ $t('packages.welcome') }}</AlertMessage>

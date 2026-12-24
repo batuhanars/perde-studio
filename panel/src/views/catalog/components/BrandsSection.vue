@@ -84,7 +84,7 @@ async function remove(brand: Brand): Promise<void> {
             <TableCell class="text-right whitespace-nowrap">{{
               brandFabricCount(fabrics, brand)
             }}</TableCell>
-            <TableCell v-if="canWrite" class="w-10" @click.stop>
+            <TableCell v-if="canWrite" class="w-10 py-1" @click.stop>
               <DropdownMenu>
                 <DropdownMenuTrigger as-child>
                   <Button
