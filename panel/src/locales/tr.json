@@ -41,10 +41,10 @@
     "noDelivery": "Teslim tarihi yok"
   },
   "nav": {
-    "home": "Ana Sayfa",
+    "home": "Genel Bakış",
     "account": "Hesabım",
     "groups": {
-      "general": "Genel",
+      "reports": "Raporlar",
       "account": "Hesap",
       "subscription": "Abonelik",
       "admin": "Yönetim",

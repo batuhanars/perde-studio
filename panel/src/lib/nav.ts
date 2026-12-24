@@ -2,10 +2,10 @@ import {
   Banknote,
   Calculator,
   Archive,
+  LayoutDashboard,
   Library,
   Tags,
   Building2,
-  House,
   LifeBuoy,
   MessagesSquare,
   Megaphone,
@@ -44,13 +44,21 @@ export interface NavGroup {
 // Yeni modül = ilgili gruba bir satır. Sol menü ve üst çubuk bu listeden türer.
 export const navGroups: NavGroup[] = [
   {
-    titleKey: 'nav.groups.general',
+    titleKey: 'nav.groups.reports',
     items: [
       {
         name: 'home',
         labelKey: 'nav.home',
-        icon: House,
+        icon: LayoutDashboard,
         path: '/',
+        quickLink: true,
+        companyOnly: true,
+      },
+      {
+        name: 'accounting',
+        labelKey: 'nav.accounting',
+        icon: Calculator,
+        path: '/accounting',
         quickLink: true,
         companyOnly: true,
       },
@@ -72,14 +80,6 @@ export const navGroups: NavGroup[] = [
         labelKey: 'nav.supply',
         icon: PackageSearch,
         path: '/supply',
-        companyOnly: true,
-      },
-      {
-        name: 'accounting',
-        labelKey: 'nav.accounting',
-        icon: Calculator,
-        path: '/accounting',
-        quickLink: true,
         companyOnly: true,
       },
       {
