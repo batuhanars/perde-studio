@@ -1,4 +1,5 @@
 <script setup lang="ts">
+import type { DateRange } from '@shared/domain/archiveSearch'
 import { ACTIVITY_KINDS, ACTIVITY_SOURCES, ERROR_SOURCES, type LogFilter } from '@/types/logs'
 
 const props = defineProps<{
@@ -30,12 +31,17 @@ const kinds = computed(() =>
 )
 const sources = computed(() => (props.tab === 'errors' ? ERROR_SOURCES : ACTIVITY_SOURCES))
 
-const day = (key: 'from' | 'to', event: Event) =>
-  emit('change', { [key]: (event.target as HTMLInputElement).value || undefined })
+const range = computed<DateRange | null>({
+  get: () => {
+    const { from, to } = props.filter
+    return from && to ? { from, to } : null
+  },
+  set: (value) => emit('change', { from: value?.from, to: value?.to }),
+})
 </script>
 
 <template>
-  <div class="grid gap-3 sm:grid-cols-2 lg:grid-cols-5">
+  <div class="grid gap-3 sm:grid-cols-2 lg:grid-cols-4">
     <div class="space-y-1.5">
       <Label for="log-company">{{ $t('logs.filter.company') }}</Label>
       <Select v-model="company">
@@ -75,17 +81,8 @@ const day = (key: 'from' | 'to', event: Event) =>
       </Select>
     </div>
     <div class="space-y-1.5">
-      <Label for="log-from">{{ $t('logs.filter.from') }}</Label>
-      <Input
-        id="log-from"
-        type="date"
-        :model-value="filter.from ?? ''"
-        @change="day('from', $event)"
-      />
-    </div>
-    <div class="space-y-1.5">
-      <Label for="log-to">{{ $t('logs.filter.to') }}</Label>
-      <Input id="log-to" type="date" :model-value="filter.to ?? ''" @change="day('to', $event)" />
+      <Label for="log-range">{{ $t('dateRange.label') }}</Label>
+      <DateRangePicker id="log-range" v-model:range="range" class="min-w-0 flex-1" clearable />
     </div>
   </div>
 </template>

@@ -1,10 +1,6 @@
 <script setup lang="ts">
-import { Search, X } from 'lucide-vue-next'
-import {
-  formatDateRangeLabel,
-  normalizeDateRange,
-  type DateRange,
-} from '@shared/domain/archiveSearch'
+import { Search } from 'lucide-vue-next'
+import type { DateRange } from '@shared/domain/archiveSearch'
 import type { CustomerFilter } from '@shared/domain/customer'
 import { CUSTOMER_STATUS_FILTERS, type CustomerStatusFilter } from '@shared/domain/customerStatus'
 
@@ -19,19 +15,6 @@ const query = defineModel<string>('query', { required: true })
 const filter = defineModel<CustomerFilter>('filter', { default: 'all' })
 const status = defineModel<CustomerStatusFilter>('status', { default: 'all' })
 const range = defineModel<DateRange | null>('range', { required: true })
-
-// Aralık iki ucu da doluyken kurulur; sırası fark etmez (`normalizeDateRange`). Tek uç doluysa aralık yoktur.
-const fromDay = ref('')
-const toDay = ref('')
-
-watch([fromDay, toDay], ([from, to]) => {
-  range.value = from && to ? normalizeDateRange(from, to) : null
-})
-
-function clearRange(): void {
-  fromDay.value = ''
-  toDay.value = ''
-}
 
 const FILTERS: { value: CustomerFilter; labelKey: string }[] = [
   { value: 'all', labelKey: 'records.filter.all' },
@@ -94,27 +77,7 @@ const FILTERS: { value: CustomerFilter; labelKey: string }[] = [
         </Button>
       </div>
 
-      <div class="flex flex-wrap items-center gap-2">
-        <label class="text-muted-foreground text-sm" for="records-from">{{
-          $t('records.range.from')
-        }}</label>
-        <Input id="records-from" v-model="fromDay" type="date" class="w-auto" />
-        <label class="text-muted-foreground text-sm" for="records-to">{{
-          $t('records.range.to')
-        }}</label>
-        <Input id="records-to" v-model="toDay" type="date" class="w-auto" />
-        <Button
-          v-if="range"
-          type="button"
-          size="sm"
-          variant="secondary"
-          :aria-label="$t('records.range.clear')"
-          @click="clearRange"
-        >
-          {{ formatDateRangeLabel(range) }}
-          <X class="size-3.5" aria-hidden="true" />
-        </Button>
-      </div>
+      <DateRangePicker v-model:range="range" size="sm" clearable />
     </div>
   </div>
 </template>

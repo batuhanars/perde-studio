@@ -53,6 +53,7 @@ declare module 'vue' {
     CityCombobox: typeof import('./components/shared/CityCombobox.vue')['default']
     ConfirmDialog: typeof import('./components/shared/ConfirmDialog.vue')['default']
     DataTable: typeof import('./components/shared/DataTable.vue')['default']
+    DateRangePicker: typeof import('./components/shared/DateRangePicker.vue')['default']
     DeletionPendingNotice: typeof import('./components/shared/DeletionPendingNotice.vue')['default']
     DialogContent: typeof import('./components/ui/dialog/DialogContent.vue')['default']
     DocumentPage: typeof import('./components/shared/DocumentPage.vue')['default']

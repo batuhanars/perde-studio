@@ -1,4 +1,15 @@
 {
+  "dateRange": {
+    "label": "Tarih aralığı",
+    "placeholder": "Tarih aralığı seç",
+    "pickStart": "Başlangıç gününü seçin",
+    "pickEnd": "Bitiş gününü seçin",
+    "clear": "Tarih aralığını temizle",
+    "previousMonth": "Önceki ay",
+    "nextMonth": "Sonraki ay",
+    "previousYear": "Önceki yıl",
+    "nextYear": "Sonraki yıl"
+  },
   "validation": {
     "required": "Bu alan zorunludur",
     "email": "Geçerli bir e-posta adresi girin",
@@ -790,11 +801,6 @@
       "all": "Tümü",
       "thisMonth": "Bu ay"
     },
-    "range": {
-      "from": "Başlangıç",
-      "to": "Bitiş",
-      "clear": "Tarih aralığını temizle"
-    },
     "columns": {
       "customer": "Müşteri",
       "order": "İş",
@@ -1435,8 +1441,6 @@
       "company": "Firma",
       "type": "Tür",
       "source": "Kaynak",
-      "from": "Başlangıç",
-      "to": "Bitiş",
       "all": "Hepsi"
     },
     "source": {
