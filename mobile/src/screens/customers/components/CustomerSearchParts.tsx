@@ -5,7 +5,7 @@ import { MaterialIcons } from '../../../components/ui/Icon';
 import { TOUCH } from '../../../theme/layout';
 import { CUSTOMER_STATUS_FILTERS, type CustomerStatusFilter } from '@shared/domain/customerStatus';
 
-/** Arama kutusu: `CustomerSearchBar`daki görünümün aynısı. */
+/** Arama kutusu: Müşteriler, Arşiv ve müşteri detayındaki iş araması. */
 export function SearchField({ query, onQueryChange, placeholder }: { query: string; onQueryChange: (query: string) => void; placeholder: string }) {
   return (
     <View
@@ -17,7 +17,7 @@ export function SearchField({ query, onQueryChange, placeholder }: { query: stri
         value={query}
         onChangeText={onQueryChange}
         placeholder={placeholder}
-        // `text.label` token'ının kopyası (`CustomerSearchBar`daki gerekçe).
+        // `placeholderTextColor` `className`den okuyamıyor: `text.label` token'ının (#8B999B) kopyası.
         placeholderTextColor="#8B999B"
         className="flex-1 font-sans text-[16.5px] text-text"
       />
@@ -25,7 +25,7 @@ export function SearchField({ query, onQueryChange, placeholder }: { query: stri
   );
 }
 
-/** Durum çipleri (Tümü / Açık / Tamamlandı / İptal): `CustomerSearchBar`daki görünümün aynısı. */
+/** Durum çipleri: Tümü / Açık / Tamamlandı / İptal. */
 export function StatusChips({ status, onStatusChange }: { status: CustomerStatusFilter; onStatusChange: (status: CustomerStatusFilter) => void }) {
   return (
     <View className="flex-row flex-wrap gap-3">
