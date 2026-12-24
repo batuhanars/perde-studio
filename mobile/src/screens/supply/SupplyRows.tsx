@@ -28,7 +28,7 @@ interface SupplyGroupRowProps {
   state: CheckState | null;
   onToggle: () => void;
   /** Yalnız marka grubunda ve yazabilen hesapta: "Sipariş Geç". */
-  order?: { disabled: boolean; onPress: () => void } | null;
+  order?: { disabled: boolean; reason: string | null; onPress: () => void } | null;
 }
 
 /** Marka (ya da sabit grup) başlığı: ad, bekleyen sayısı, "Tümünü seç", markada "Sipariş Geç". */
@@ -62,9 +62,11 @@ export function SupplyGroupRow({ name, count, state, onToggle, order = null }: S
         {order !== null && (
           <Pressable
             onPress={order.onPress}
-            disabled={order.disabled}
+            // Nedeni olan pasif düğme dokunulabilir kalır (soluk görünür), dokununca nedeni söyler.
+            disabled={order.disabled && order.reason === null}
             accessibilityRole="button"
-            accessibilityState={{ disabled: order.disabled }}
+            accessibilityState={{ disabled: order.disabled && order.reason === null }}
+            accessibilityHint={order.reason ?? undefined}
             accessibilityLabel={`${name}: Sipariş Geç`}
             className={`flex-row items-center gap-2 rounded-xl border border-line-strong bg-white px-4 ${order.disabled ? 'opacity-50' : ''}`}
             style={{ minHeight: TOUCH.buttonMin }}

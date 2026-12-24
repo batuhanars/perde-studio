@@ -2,7 +2,13 @@ import { renderSupplierSheetHtml } from '../documents/renderSupplierSheetHtml';
 import type { Brand } from './brand';
 import type { Fabric, ShopSettings } from './catalog';
 import type { Order } from './order';
-import { buildSupplySheet, planSupplySheetMarks, supplySheetExcludedMessage, supplySheetSelection } from './supplySheet';
+import {
+  buildSupplySheet,
+  planSupplySheetMarks,
+  supplySheetBlockedReason,
+  supplySheetExcludedMessage,
+  supplySheetSelection,
+} from './supplySheet';
 import type { SupplyStatus } from './supplyStatus';
 import { supplyTracking } from './supplyTracking';
 import type { LayerAddon, ProductLayer, Window } from './types';
@@ -72,6 +78,36 @@ describe('supplySheetSelection', () => {
   it('ürünsüz ve ek parça gruplarından föy çıkmaz', () => {
     expect(supplySheetSelection(group('no_product'), new Set(['n']), orders).layers).toEqual([]);
     expect(supplySheetSelection(group('extra'), new Set(['m']), orders).layers).toEqual([]);
+  });
+});
+
+describe('supplySheetBlockedReason', () => {
+  const reason = (selected: string[], includeOpen = false, only?: SupplyStatus) => {
+    const card = group('b1', includeOpen);
+    const rows = only === undefined ? card.rows : card.rows.filter((row) => row.status === only);
+    return supplySheetBlockedReason({ ...card, rows }, new Set(selected), orders);
+  };
+
+  it('föye girecek satır varsa neden yok', () => {
+    expect(reason([])).toBeNull();
+    expect(reason(['b'])).toBeNull();
+  });
+
+  it('seçim var ama hepsi açık işten', () => {
+    expect(reason(['y'])).toBe('Seçilen ürünlerin işi tamamlanmamış');
+  });
+
+  it('seçim yok, bekleyen de yok', () => {
+    expect(reason([], false, 'ordered')).toBe('Hepsinin siparişi verilmiş. Yeniden göndermek için ürün seçin.');
+  });
+
+  it('seçim yok, bekleyenlerin hepsi açık işte: karşılığı olan metin yok', () => {
+    const card = group('b1', true);
+    expect(supplySheetBlockedReason({ ...card, rows: card.rows.filter((row) => row.key === 'x') }, new Set(), orders)).toBeNull();
+  });
+
+  it('marka olmayan grupta düğme de neden de yok', () => {
+    expect(supplySheetBlockedReason(group('extra'), new Set(['m']), orders)).toBeNull();
   });
 });
 

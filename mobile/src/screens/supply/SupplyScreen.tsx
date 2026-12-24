@@ -3,7 +3,7 @@ import { useCallback, useMemo, useState } from 'react';
 import { Alert, FlatList, Pressable, View } from 'react-native';
 
 import { filterSupply } from '@shared/domain/supplyFilter';
-import { supplySheetSelection } from '@shared/domain/supplySheet';
+import { supplySheetBlockedReason, supplySheetSelection } from '@shared/domain/supplySheet';
 import { supplyStatusLabel } from '@shared/domain/supplyStatus';
 import type { PendingSupplyStatus, SupplyTrackingGroup, SupplyTrackingRow } from '@shared/domain/supplyTracking';
 import { AppText } from '../../components/ui/AppText';
@@ -95,9 +95,16 @@ export function SupplyScreen() {
   function sheetOrder(group: SupplyTrackingGroup) {
     if (readOnly || group.kind !== 'brand') return null;
     const selection = supplySheetSelection(group, selected, orders);
+    const reason = supplySheetBlockedReason(group, selected, orders);
     return {
       disabled: selection.layers.length === 0,
+      reason,
       onPress: () => {
+        // Pasif görünen düğmeye dokununca nedeni söylenir (PM eki).
+        if (reason !== null) {
+          Alert.alert('Sipariş Geç', reason);
+          return;
+        }
         if (!shopNameMissing) {
           setSheetRequest({ ...selection, group: { name: group.name, brand: group.brand } });
           return;

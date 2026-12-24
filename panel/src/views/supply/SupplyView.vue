@@ -2,7 +2,7 @@
 import { Check, Minus, Printer, Send } from 'lucide-vue-next'
 import type { SupplyMarkTarget } from '@shared/domain/supplyMarking'
 import { supplyStatusLabel, type SupplyStatus } from '@shared/domain/supplyStatus'
-import { supplySheetSelection } from '@shared/domain/supplySheet'
+import { supplySheetBlockedReason, supplySheetSelection } from '@shared/domain/supplySheet'
 import type {
   PendingSupplyStatus,
   SupplyTrackingGroup,
@@ -20,6 +20,7 @@ const { canWrite } = useOwnerWrite()
 const { messageFor } = useErrorMessage()
 const route = useRoute()
 const router = useRouter()
+const { t } = useI18n()
 
 const ALL = 'all'
 const MARK_STATUSES: readonly SupplyStatus[] = ['ordered', 'in_production', 'in_shop']
@@ -72,6 +73,12 @@ const canOrder = (group: SupplyTrackingGroup): boolean =>
   !shopNameMissing.value &&
   supplySheetSelection(group, selected.value, companyData.data.value?.orders ?? []).layers.length >
     0
+
+/** Pasif düğmenin nedeni (`title` + ekran okuyucu); firma adı eksikse sayfadaki uyarı metni. */
+const blockedReason = (group: SupplyTrackingGroup): string | null =>
+  shopNameMissing.value
+    ? t('records.document.shopNameMissing')
+    : supplySheetBlockedReason(group, selected.value, companyData.data.value?.orders ?? [])
 
 function openSheet(group: SupplyTrackingGroup): void {
   rememberSheetSelection(group.key, selected.value)
@@ -217,15 +224,21 @@ async function markSelected(status: SupplyStatus): Promise<void> {
                 </Checkbox>
                 {{ $t('supply.selectAll') }}
               </label>
-              <Button
-                v-if="group.kind === 'brand'"
-                size="sm"
-                variant="outline"
-                :disabled="!canOrder(group)"
-                @click="openSheet(group)"
-              >
-                <Send aria-hidden="true" />{{ $t('records.document.supplier.button') }}
-              </Button>
+              <!-- Pasif düğme fare olayı almaz: `title` saran öğededir. -->
+              <span v-if="group.kind === 'brand'" :title="blockedReason(group) ?? undefined">
+                <Button
+                  size="sm"
+                  variant="outline"
+                  :disabled="!canOrder(group)"
+                  :aria-describedby="blockedReason(group) ? `sheet-why-${group.key}` : undefined"
+                  @click="openSheet(group)"
+                >
+                  <Send aria-hidden="true" />{{ $t('records.document.supplier.button') }}
+                </Button>
+                <span v-if="blockedReason(group)" :id="`sheet-why-${group.key}`" class="sr-only">
+                  {{ blockedReason(group) }}
+                </span>
+              </span>
             </div>
           </div>
           <ul class="divide-y">

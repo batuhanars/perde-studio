@@ -40,6 +40,19 @@ export function supplySheetSelection(group: SupplyTrackingGroup, selected: Reado
   return { layers, excludedOpen };
 }
 
+/**
+ * "Sipariş Geç" pasifken nedeni (PM eki, iki uygulamada aynı metin). Düğme açıksa `null`. Seçim yokken bekleyen
+ * satırların hepsi açık işteyse (panelde açık işler gösterilirken) karşılığı olan metin yoktur, `null` döner.
+ */
+export function supplySheetBlockedReason(group: SupplyTrackingGroup, selected: ReadonlySet<string>, orders: readonly Order[]): string | null {
+  if (group.kind !== 'brand') return null;
+  const { layers, excludedOpen } = supplySheetSelection(group, selected, orders);
+  if (layers.length > 0) return null;
+  if (excludedOpen > 0) return 'Seçilen ürünlerin işi tamamlanmamış';
+  if (group.rows.some((row) => row.status === DEFAULT_SUPPLY_STATUS)) return null;
+  return 'Hepsinin siparişi verilmiş. Yeniden göndermek için ürün seçin.';
+}
+
 /** "2 ürün föye girmedi: işi tamamlanmamış"; yoksa `null`. */
 export function supplySheetExcludedMessage(count: number): string | null {
   return count === 0 ? null : `${count} ürün föye girmedi: işi tamamlanmamış`;

@@ -183,6 +183,16 @@ describe('Sipariş Geç (SG3)', () => {
     expect(text()).toContain('2 ürün seçildi');
   });
 
+  it('pasif düğmeye dokununca nedeni söylenir', async () => {
+    act(() => useMeasurementStore.setState({ orders: [job('acik', 2, null, [layer('b', 'ordered')])] }));
+    await pressAsync(/^D8: Sipariş Geç$/);
+    expect(alert).toHaveBeenLastCalledWith('Sipariş Geç', 'Hepsinin siparişi verilmiş. Yeniden göndermek için ürün seçin.');
+    press(/tümünü seç$/);
+    await pressAsync(/^D8: Sipariş Geç$/);
+    expect(alert).toHaveBeenLastCalledWith('Sipariş Geç', 'Seçilen ürünlerin işi tamamlanmamış');
+    expect(text()).not.toContain('Sipariş Föyü · D8');
+  });
+
   it('Yazdır ve paylaşım hatasında soru yok', async () => {
     await pressAsync(/^D8: Sipariş Geç$/);
     await pressAsync(/^Yazdır$/);
