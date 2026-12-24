@@ -9,12 +9,16 @@ defineProps<{
   showFilter?: boolean
   /** Durum çipleri (Teslim Revize BE): verilirse (`v-model:status`) çizilir. */
   showStatus?: boolean
+  /** Tarih aralığı yok (müşteri detayındaki iş araması). */
+  hideRange?: boolean
+  /** Verilmezse kayıt aramasının metni; verilirse erişilebilir ad da odur. */
+  placeholder?: string
 }>()
 
 const query = defineModel<string>('query', { required: true })
 const filter = defineModel<CustomerFilter>('filter', { default: 'all' })
 const status = defineModel<CustomerStatusFilter>('status', { default: 'all' })
-const range = defineModel<DateRange | null>('range', { required: true })
+const range = defineModel<DateRange | null>('range', { default: null })
 
 const FILTERS: { value: CustomerFilter; labelKey: string }[] = [
   { value: 'all', labelKey: 'records.filter.all' },
@@ -33,8 +37,8 @@ const FILTERS: { value: CustomerFilter; labelKey: string }[] = [
         v-model="query"
         type="search"
         class="pl-9"
-        :placeholder="$t('records.searchPlaceholder')"
-        :aria-label="$t('records.searchLabel')"
+        :placeholder="placeholder ?? $t('records.searchPlaceholder')"
+        :aria-label="placeholder ?? $t('records.searchLabel')"
       />
     </div>
 
@@ -77,7 +81,7 @@ const FILTERS: { value: CustomerFilter; labelKey: string }[] = [
         </Button>
       </div>
 
-      <DateRangePicker v-model:range="range" size="sm" clearable />
+      <DateRangePicker v-if="!hideRange" v-model:range="range" size="sm" clearable />
     </div>
   </div>
 </template>

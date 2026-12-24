@@ -1,5 +1,6 @@
 <script setup lang="ts">
 import { Archive, ArchiveRestore, MapPin, Pencil, Phone, Plus, Trash2 } from 'lucide-vue-next'
+import { buildFabricLabelMap } from '@shared/domain/archiveSearch'
 import {
   addressWebMapUrl,
   canCallCustomer,
@@ -7,6 +8,13 @@ import {
   initialsFromName,
   phoneCallUrl,
 } from '@shared/domain/customer'
+import {
+  CUSTOMER_JOBS_NO_MATCH,
+  CUSTOMER_JOBS_SEARCH_PLACEHOLDER,
+  customerJobsCount,
+  customerJobsView,
+} from '@shared/domain/customerJobsFilter'
+import type { CustomerStatusFilter } from '@shared/domain/customerStatus'
 import {
   activeOrders,
   formatOrderDate,
@@ -18,6 +26,7 @@ import { crumbOverride } from '@/lib/breadcrumb'
 import CustomerFormSheet from './components/CustomerFormSheet.vue'
 import OrderStatusBadge from './components/OrderStatusBadge.vue'
 import RecordActionsMenu from './components/RecordActionsMenu.vue'
+import RecordsSearchBar from './components/RecordsSearchBar.vue'
 
 const route = useRoute()
 const router = useRouter()
@@ -36,6 +45,26 @@ const orders = computed(() => {
   )
   return customer.value?.archivedAt ? own : activeOrders(own)
 })
+// İş araması ve durum süzmesi (iş sayısı 5'i aşınca): bellekte, tabletle aynı `customerJobsView`.
+const query = ref('')
+const status = ref<CustomerStatusFilter>('all')
+const fabricLabels = computed(() => buildFabricLabelMap(companyData.data.value?.fabrics ?? []))
+const jobs = computed(() =>
+  customerJobsView(orders.value, { query: query.value, status: status.value }, fabricLabels.value),
+)
+function resetJobsFilter(): void {
+  query.value = ''
+  status.value = 'all'
+}
+// Başka müşteriye geçince (aynı bileşen kullanılır) ve çubuk kalkınca süzme sıfırlanır.
+watch(customerId, resetJobsFilter)
+watch(
+  () => jobs.value.showFilter,
+  (shown) => {
+    if (!shown) resetJobsFilter()
+  },
+)
+
 const { canWrite } = useOwnerWrite()
 const actions = useRecordActions()
 
@@ -188,7 +217,7 @@ onBeforeUnmount(() => {
         <section class="space-y-3">
           <div class="flex flex-wrap items-center justify-between gap-2">
             <h2 class="text-foreground text-sm font-bold">
-              {{ $t('records.ordersTitle', { count: orders.length }) }}
+              {{ $t('records.ordersTitle', { count: customerJobsCount(jobs, orders.length) }) }}
             </h2>
             <Button
               v-if="!customer.archivedAt"
@@ -211,8 +240,19 @@ onBeforeUnmount(() => {
           <AlertMessage v-if="actions.error.value" variant="error">
             {{ actions.error.value }}
           </AlertMessage>
+          <RecordsSearchBar
+            v-if="jobs.showFilter"
+            v-model:query="query"
+            v-model:status="status"
+            show-status
+            hide-range
+            :placeholder="CUSTOMER_JOBS_SEARCH_PLACEHOLDER"
+          />
           <p v-if="orders.length === 0" class="text-muted-foreground text-sm">
             {{ $t('records.detail.noOrders') }}
+          </p>
+          <p v-else-if="jobs.jobs.length === 0" class="text-muted-foreground text-sm">
+            {{ CUSTOMER_JOBS_NO_MATCH }}
           </p>
           <Card v-else class="overflow-hidden p-0">
             <Table>
@@ -228,7 +268,7 @@ onBeforeUnmount(() => {
               </TableHeader>
               <TableBody>
                 <TableRow
-                  v-for="order in orders"
+                  v-for="order in jobs.jobs"
                   :key="order.id"
                   class="cursor-pointer"
                   @click="openOrder(order.id)"
