@@ -30,6 +30,23 @@
     "retry": "Tekrar Dene",
     "close": "Kapat"
   },
+  "calendar": {
+    "title": "Teslim Takvimi",
+    "total": "{month} · {count} teslim",
+    "previous": "Önceki ay",
+    "next": "Sonraki ay",
+    "thisMonth": "Bu ay",
+    "today": "Bugün",
+    "more": "+{count} iş",
+    "emptyMonth": "Bu ay teslim edilecek iş yok.",
+    "undated": "Teslim tarihi girilmemiş açık işler ({count})",
+    "undatedHint": "Tarihi işin Özet sekmesinden girince takvimde görünür.",
+    "state": {
+      "overdue": "teslim günü geçti",
+      "open": "teslim edilecek",
+      "completed": "tamamlandı"
+    }
+  },
   "supply": {
     "title": "Ürün Takibi",
     "total": "{count} ürün bekliyor",
@@ -78,6 +95,7 @@
     "pendingCount": "{count} bekleyen bildirim",
     "newReplyCount": "{count} yeni cevap",
     "customers": "Müşteriler",
+    "calendar": "Teslim Takvimi",
     "supply": "Ürün Takibi",
     "archive": "Arşiv",
     "catalog": "Katalog",

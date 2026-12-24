@@ -1,6 +1,7 @@
 import {
   Banknote,
   Calculator,
+  CalendarDays,
   Archive,
   LayoutDashboard,
   Library,
@@ -73,6 +74,13 @@ export const navGroups: NavGroup[] = [
         icon: Users,
         path: '/customers',
         quickLink: true,
+        companyOnly: true,
+      },
+      {
+        name: 'calendar',
+        labelKey: 'nav.calendar',
+        icon: CalendarDays,
+        path: '/calendar',
         companyOnly: true,
       },
       {

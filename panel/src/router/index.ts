@@ -79,6 +79,12 @@ const router = createRouter({
           },
         },
         {
+          path: 'calendar',
+          name: 'calendar',
+          component: () => import('@/views/calendar/CalendarView.vue'),
+          meta: { requiresAuth: true, companyOnly: true, titleKey: 'nav.calendar' },
+        },
+        {
           path: 'supply',
           name: 'supply',
           component: () => import('@/views/supply/SupplyView.vue'),
