@@ -11,6 +11,7 @@ export const site = {
   // Play yayina girince true yapilir; false iken ana sayfada 'Yakinda' rozeti gorunur.
   playLive: true,
   playUrl: 'https://play.google.com/store/apps/details?id=com.perdestudio.app',
+  // Hukuki metin (contracts/landing) degisince burasi da degismeli: site yalniz landing/ degisince yayinlanir.
   tarih: '24 Aralık 2026',
   // PM yayindan once doldurur:
   ilIlce: 'Uşak/Merkez',
