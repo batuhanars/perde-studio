@@ -61,7 +61,7 @@ Uygulama kamera, mikrofon ya da konum kullanmaz.
 ## 8. Yedekleme ve paylaşım
 
 - **Bizim yedeğimiz:** Bulut veritabanının her gece şifreli bir yedeği alınır. Yedek, GitHub altyapısında çalışan otomatik bir işle oluşturulur, oluşturulduğu anda şifrelenir ve **Cloudflare R2** depolama hizmetinde, Avrupa'daki sunucularda saklanır. Şifreyi çözecek anahtar yalnız bizdedir. Günlük yedekler 30 gün, aylık yedekler 12 ay tutulur ve yalnız veri kaybı durumunda geri yüklemek için kullanılır.
-- **Sizin yedeğiniz:** Tablette **Yedek Al** dediğinizde bütün veriniz tek bir dosyaya yazılır. Tabletin paylaşım menüsü açılır ve dosyayı nereye göndereceğinizi (ör. Google Drive) siz seçersiniz. Dosya o hizmete gittikten sonra o hizmetin gizlilik kurallarına tabidir.
+- **Sizin kopyanız:** Panelde Hesabım sayfasındaki **Verilerimi dışa aktar** ile müşteri, iş, ürün, ödeme ve katalog kayıtlarınızı Excel dosyası olarak indirebilirsiniz. Tablette, buluta gönderilmemiş kayıt varken **Yedek Al** görünür; dosyayı nereye göndereceğinizi siz seçersiniz. Dosya o hizmete gittikten sonra o hizmetin gizlilik kurallarına tabidir.
 - **Teklif, imalat föyü ve sözleşme PDF'leri** de aynı şekilde, siz paylaştığınızda ya da yazdırdığınızda tabletten çıkar.
 
 ## 9. Hizmet sağlayıcılar
@@ -77,7 +77,7 @@ Bu sağlayıcıların bir kısmı yurt dışında yerleşiktir; ayrıntı KVKK A
 
 ## 10. Süreniz dolarsa
 
-Aboneliğinizin süresi dolduktan sonra 7 gün boyunca her şeyi kullanmaya devam edersiniz. Ardından hesabınız **salt okunur** olur: kayıtlarınızı görür, arar, PDF alır ve yedek alırsınız, ama yeni kayıt ya da değişiklik yapamazsınız. Verileriniz bu yüzden **silinmez**.
+Aboneliğinizin süresi dolduktan sonra 7 gün boyunca her şeyi kullanmaya devam edersiniz. Ardından hesabınız **salt okunur** olur: kayıtlarınızı görür, arar, PDF alır ve verilerinizi Excel olarak indirirsiniz, ama yeni kayıt ya da değişiklik yapamazsınız. Verileriniz bu yüzden **silinmez**.
 
 ## 11. Müşterilerinizin verileri
 

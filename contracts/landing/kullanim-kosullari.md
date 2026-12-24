@@ -28,12 +28,12 @@ Size Hizmeti kendi işinizde kullanmanız için kişisel, devredilemez, münhas�
 
 ## 5. Süre dolduğunda
 
-Deneme ya da ödenen süre dolduktan sonra **7 gün** boyunca Hizmeti tam olarak kullanmaya devam edersiniz. Ardından hesabınız **salt okunur** olur: kayıtlarınızı görür, arar, PDF alır ve yedek alırsınız, ama yeni kayıt ya da değişiklik yapamazsınız. Yeni ödeme onaylandığında hesabınız yeniden tam kullanıma açılır. Verileriniz süre dolduğu için silinmez.
+Deneme ya da ödenen süre dolduktan sonra **7 gün** boyunca Hizmeti tam olarak kullanmaya devam edersiniz. Ardından hesabınız **salt okunur** olur: kayıtlarınızı görür, arar, PDF alır ve verilerinizi Excel olarak indirirsiniz, ama yeni kayıt ya da değişiklik yapamazsınız. Yeni ödeme onaylandığında hesabınız yeniden tam kullanıma açılır. Verileriniz süre dolduğu için silinmez.
 
 ## 6. Verileriniz ve yedek
 
 - Hizmete girdiğiniz bütün bilgiler tabletinizde ve firmanıza ait bulut alanında saklanır ve size aittir (bkz. Gizlilik Politikası).
-- Buluta gönderilmemiş değişiklikler (ör. internetsiz alınan ölçüler), tablet kaybolur ya da bozulursa kaybolabilir. Uygulama gönderilmeyi bekleyen değişiklikleri gösterir; tableti düzenli olarak internete bağlamak sizin sorumluluğunuzdadır. Uygulama ayrıca elle yedek almak için Yedekleme ekranı sunar.
+- Buluta gönderilmemiş değişiklikler (ör. internetsiz alınan ölçüler), tablet kaybolur ya da bozulursa kaybolabilir. Uygulama gönderilmeyi bekleyen değişiklikleri gösterir; tableti düzenli olarak internete bağlamak sizin sorumluluğunuzdadır. Gönderilmemiş kayıt varken uygulama, bunların bir kopyasını dosyaya kaydetmenizi sağlar. Kayıtlarınızı panelden Excel olarak da indirebilirsiniz.
 - Müşterilerinizin verilerini girerken 6698 sayılı KVKK kapsamındaki yükümlülükler (bilgilendirme, gerekirse açık rıza) size aittir.
 - Müşteri ve sipariş kayıtlarını, imzalı sözleşmesi olanlar dahil, kalıcı olarak silebilirsiniz. Silmeden önce kayıtları saklama yükümlülüğünüz olup olmadığını gözetmek size aittir.
 
