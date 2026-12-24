@@ -1,11 +1,12 @@
 <script setup lang="ts">
-import { useLiveSignals } from '@/composables/useLiveSignals'
+import { useAdminLiveSignals, useLiveSignals } from '@/composables/useLiveSignals'
 
 const mobileOpen = ref(false)
 const route = useRoute()
 
 // Canlı izleme (Web canlı B1): oturum açık yerleşimde bir kez kurulur.
 useLiveSignals()
+useAdminLiveSignals()
 
 watch(
   () => route.fullPath,

@@ -51,3 +51,23 @@ export function useNotifications() {
 
   return { list, markRead }
 }
+
+/**
+ * Okunmamış destek cevapları: sol menü rozeti ve listedeki "Yeni cevap" işareti. Zille aynı sorgu (aynı anahtar);
+ * yenilemeyi zil yürütür. Firmasız kullanıcıda sorgu çalışmaz.
+ */
+export function useUnreadSupportReplies() {
+  const auth = useAuthStore()
+  const { data } = useQuery({
+    queryKey: NOTIFICATIONS_KEY,
+    queryFn: () => api.notifications.list(),
+    enabled: computed(() => !!auth.status?.companyId),
+  })
+  const unread = computed(() =>
+    (data.value?.items ?? []).filter((i) => i.kind === 'support_reply' && i.readAt === null),
+  )
+  return {
+    count: computed(() => unread.value.length),
+    requestIds: computed(() => new Set(unread.value.map((i) => i.refId))),
+  }
+}

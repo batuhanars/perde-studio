@@ -57,6 +57,7 @@
     "adminDeletions": "Silme Talepleri",
     "adminSettings": "Ayarlar",
     "pendingCount": "{count} bekleyen bildirim",
+    "newReplyCount": "{count} yeni cevap",
     "customers": "Müşteriler",
     "supply": "Ürün Takibi",
     "archive": "Arşiv",
@@ -1316,6 +1317,7 @@
   },
   "support": {
     "title": "Destek",
+    "newReply": "Yeni cevap",
     "new": "Yeni Talep",
     "crumb": "Talep",
     "empty": "Henüz destek talebiniz yok. Soru, sorun ya da öneriniz için Yeni Talep'e basın.",

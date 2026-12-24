@@ -1,5 +1,6 @@
 <script setup lang="ts">
 import { Tablet } from 'lucide-vue-next'
+import { useUnreadSupportReplies } from '@/composables/useNotifications'
 import { useWaitingSupportCount } from '@/composables/useSupport'
 import { PLAY_LIVE, PLAY_URL } from '@/lib/appLinks'
 import { navGroups, type NavItem } from '@/lib/nav'
@@ -12,6 +13,7 @@ const auth = useAuthStore()
 const pendingPayments = usePendingPaymentCount()
 const pendingDeletions = usePendingDeletionCount()
 const waitingSupport = useWaitingSupportCount()
+const { count: newReplies } = useUnreadSupportReplies()
 
 // Yönetim öğeleri yalnız sistem yöneticisine; boş kalan grup gizlenir.
 const visibleGroups = computed(() =>
@@ -33,7 +35,19 @@ function badgeCount(item: NavItem): number {
   if (item.badge === 'pendingPayments') return pendingPayments.value
   if (item.badge === 'pendingDeletions') return pendingDeletions.value
   if (item.badge === 'waitingSupport') return waitingSupport.value
+  if (item.badge === 'newReplies') return newReplies.value
   return 0
+}
+
+function badgeLabel(item: NavItem): string {
+  const key = item.badge === 'newReplies' ? 'nav.newReplyCount' : 'nav.pendingCount'
+  return t(key, { count: badgeCount(item) })
+}
+
+/** Dar menüde yalnız nokta görünür: sayı erişilebilir ada yazılır. */
+function collapsedLabel(item: NavItem): string {
+  const label = t(item.labelKey)
+  return badgeCount(item) > 0 ? `${label}, ${badgeLabel(item)}` : label
 }
 
 const props = withDefaults(defineProps<{ variant?: 'desktop' | 'drawer' }>(), {
@@ -102,7 +116,7 @@ function isActive(name: string): boolean {
                 <TooltipTrigger as-child>
                   <RouterLink
                     :to="item.path"
-                    :aria-label="t(item.labelKey)"
+                    :aria-label="collapsedLabel(item)"
                     :class="[
                       'flex items-center justify-center rounded-lg p-2 transition-all duration-150',
                       isActive(item.name) ? ACTIVE_CLASS : IDLE_CLASS,
@@ -134,7 +148,7 @@ function isActive(name: string): boolean {
                 <span
                   v-if="badgeCount(item) > 0"
                   class="bg-alert-warning-border text-primary inline-flex min-w-5 items-center justify-center rounded-full px-1.5 text-[11px] font-bold"
-                  :aria-label="t('nav.pendingCount', { count: badgeCount(item) })"
+                  :aria-label="badgeLabel(item)"
                 >
                   {{ badgeCount(item) }}
                 </span>

@@ -562,35 +562,56 @@ export interface LiveHandlers {
   onStatus: (status: string) => void
 }
 
+/** Yönetici kanalı (DR): yük yalnız tür taşır; "yeniden çek" dışında bilgi yok. */
+export interface AdminLiveHandlers {
+  onSignal: () => void
+  onStatus: (status: string) => void
+}
+
+/** Özel kanala abone olur. Oturum belirteci kanala verilir ve yenilenince tekrar verilir. */
+function subscribeTopic(
+  topic: string,
+  onPayload: (payload: unknown) => void,
+  onStatus: (status: string) => void,
+): () => void {
+  const supabase = getSupabase()
+  let stopped = false
+  const channel = supabase.channel(topic, { config: { private: true } })
+  channel.on('broadcast', { event: 'changed' }, (message) => onPayload(message.payload))
+  const { data: authListener } = supabase.auth.onAuthStateChange((event, session) => {
+    if (event === 'TOKEN_REFRESHED' && session) void supabase.realtime.setAuth(session.access_token)
+  })
+  void supabase.realtime
+    .setAuth()
+    .catch(() => undefined)
+    .then(() => {
+      if (!stopped) channel.subscribe((status) => onStatus(status))
+    })
+  return () => {
+    stopped = true
+    authListener.subscription.unsubscribe()
+    void supabase.removeChannel(channel)
+  }
+}
+
 /**
  * Canlı izleme (Web canlı B1): firmanın özel Realtime kanalı `company:<id>`. Yetkiyi sunucudaki `realtime.messages`
- * okuma politikası verir; yük yalnız "değişti" sinyalidir, veri değil. Oturum belirteci kanala verilir ve yenilenince
- * tekrar verilir. Döndürülen fonksiyon aboneliği bırakır.
+ * okuma politikası verir; yük yalnız "değişti" sinyalidir, veri değil. Döndürülen fonksiyon aboneliği bırakır.
  */
 const realLive = {
   subscribe(companyId: string, handlers: LiveHandlers): () => void {
-    const supabase = getSupabase()
-    let stopped = false
-    const channel = supabase.channel(`company:${companyId}`, { config: { private: true } })
-    channel.on('broadcast', { event: 'changed' }, (message) => {
-      const signal = parseLiveSignal(message.payload)
-      if (signal) handlers.onSignal(signal)
-    })
-    const { data: authListener } = supabase.auth.onAuthStateChange((event, session) => {
-      if (event === 'TOKEN_REFRESHED' && session)
-        void supabase.realtime.setAuth(session.access_token)
-    })
-    void supabase.realtime
-      .setAuth()
-      .catch(() => undefined)
-      .then(() => {
-        if (!stopped) channel.subscribe((status) => handlers.onStatus(status))
-      })
-    return () => {
-      stopped = true
-      authListener.subscription.unsubscribe()
-      void supabase.removeChannel(channel)
-    }
+    return subscribeTopic(
+      `company:${companyId}`,
+      (payload) => {
+        const signal = parseLiveSignal(payload)
+        if (signal) handlers.onSignal(signal)
+      },
+      handlers.onStatus,
+    )
+  },
+  /** Sistem yöneticisinin `admin` kanalı; okuma yetkisi sunucudaki politikadadır. */
+  subscribeAdmin(handlers: AdminLiveHandlers): () => void {
+    return subscribeTopic('admin', () => handlers.onSignal(), handlers.onStatus)
   },
 }
 
@@ -820,7 +841,12 @@ export const api = {
     : realEditHold,
 
   /** Mock modunda hiçbir kanal kurulmaz (no-op). */
-  live: USE_MOCKS ? { subscribe: (): (() => void) => () => undefined } : realLive,
+  live: USE_MOCKS
+    ? {
+        subscribe: (() => () => undefined) as typeof realLive.subscribe,
+        subscribeAdmin: (() => () => undefined) as typeof realLive.subscribeAdmin,
+      }
+    : realLive,
 
   deletion: USE_MOCKS
     ? {

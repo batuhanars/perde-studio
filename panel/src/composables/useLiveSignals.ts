@@ -8,7 +8,11 @@ import {
 import { api } from '@/lib/api'
 import { getPanelClientId } from '@/lib/clientId'
 import { NOTIFICATIONS_KEY } from '@/composables/useNotifications'
-import { SUPPORT_LIST_KEY } from '@/composables/useSupport'
+import {
+  ADMIN_SUPPORT_COUNT_KEY,
+  ADMIN_SUPPORT_LIST_KEY,
+  SUPPORT_LIST_KEY,
+} from '@/composables/useSupport'
 
 /** Bu oturumda siparişe gelen son yabancı veri sinyalinin saati (ms). Yalnız bellekte; sinyal gelmediyse kayıt yok. */
 const lastChangeAtByOrder = ref<Record<string, number>>({})
@@ -83,6 +87,55 @@ export function useLiveSignals(): void {
       stop = () => {
         unsubscribe()
         batcher.dispose()
+      }
+    },
+    { immediate: true },
+  )
+
+  onScopeDispose(teardown)
+}
+
+/** Art arda gelen destek sinyalleri tek yenilemeye iner. */
+const ADMIN_BATCH_MS = 1000
+
+/**
+ * Yönetici destek sinyali (DR): oturum açık yerleşimde BİR KEZ kurulur, yalnız sistem yöneticisinde. Bekleyen sayısı
+ * ve talep listesi yenilenir; açık talep sayfasına dokunulmaz. Kanal reddedilirse periyodik yenileme sürer.
+ */
+export function useAdminLiveSignals(): void {
+  const auth = useAuthStore()
+  const queryClient = useQueryClient()
+
+  let stop: (() => void) | null = null
+
+  function teardown(): void {
+    stop?.()
+    stop = null
+  }
+
+  function refetch(): void {
+    void queryClient.invalidateQueries({ queryKey: ADMIN_SUPPORT_COUNT_KEY })
+    void queryClient.invalidateQueries({ queryKey: ADMIN_SUPPORT_LIST_KEY })
+  }
+
+  watch(
+    () => auth.isSystemAdmin,
+    (isAdmin) => {
+      teardown()
+      if (!isAdmin) return
+      let timer: ReturnType<typeof setTimeout> | null = null
+      const unsubscribe = api.live.subscribeAdmin({
+        onSignal: () => {
+          timer ??= setTimeout(() => {
+            timer = null
+            refetch()
+          }, ADMIN_BATCH_MS)
+        },
+        onStatus: createResubscribeGate(refetch),
+      })
+      stop = () => {
+        unsubscribe()
+        if (timer !== null) clearTimeout(timer)
       }
     },
     { immediate: true },

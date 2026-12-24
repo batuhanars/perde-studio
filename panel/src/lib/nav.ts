@@ -33,7 +33,7 @@ export interface NavItem {
   /** Firma modülü: firmasız yöneticiye gösterilmez. */
   companyOnly?: boolean
   /** Menü satırında sayı rozeti gösterilecek kaynak. */
-  badge?: 'pendingPayments' | 'pendingDeletions' | 'waitingSupport'
+  badge?: 'pendingPayments' | 'pendingDeletions' | 'waitingSupport' | 'newReplies'
 }
 
 export interface NavGroup {
@@ -199,6 +199,7 @@ export const navGroups: NavGroup[] = [
         icon: LifeBuoy,
         path: '/support',
         companyOnly: true,
+        badge: 'newReplies',
       },
     ],
   },

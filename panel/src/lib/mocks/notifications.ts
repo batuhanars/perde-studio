@@ -67,6 +67,23 @@ export function mockMarkSupportSeen(requestId: string): void {
   )
 }
 
+/** Yönetici cevabı: sunucudaki tetik gibi okunmamış `support_reply` bildirimi ekler. */
+export function mockAddSupportReplyNotice(requestId: string, subject: string): void {
+  items = [
+    {
+      id: `mock-notice-reply-${requestId}-${Date.now()}`,
+      kind: 'support_reply',
+      orderId: null,
+      refId: requestId,
+      title: 'Destek talebiniz cevaplandı',
+      body: subject,
+      createdAt: new Date().toISOString(),
+      readAt: null,
+    },
+    ...items,
+  ]
+}
+
 export async function mockNotificationsMarkRead(ids: string[] | null): Promise<void> {
   await delay(150)
   const at = new Date().toISOString()

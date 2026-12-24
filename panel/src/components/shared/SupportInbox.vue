@@ -12,6 +12,8 @@ defineProps<{
     meta: string
     status: SupportStatus
     date: string
+    /** Okunmamış cevabı var (firma listesi). */
+    unread?: boolean
   }[]
 }>()
 </script>
@@ -24,8 +26,18 @@ defineProps<{
           :to="row.to"
           class="hover:bg-accent/50 focus-visible:ring-ring grid grid-cols-[minmax(0,1fr)_auto] items-center gap-x-3 gap-y-1 px-4 py-3 transition-colors outline-none focus-visible:ring-3 focus-visible:ring-inset md:flex"
         >
-          <span class="text-foreground truncate text-sm font-medium md:flex-1">
-            {{ row.subject }}
+          <span
+            class="flex min-w-0 flex-wrap items-center gap-x-2 gap-y-1 md:flex-1 md:flex-nowrap"
+          >
+            <span
+              class="text-foreground max-w-full truncate text-sm"
+              :class="row.unread ? 'font-bold' : 'font-medium'"
+            >
+              {{ row.subject }}
+            </span>
+            <Badge v-if="row.unread" class="bg-alert-warning-border text-primary shrink-0">
+              {{ $t('support.newReply') }}
+            </Badge>
           </span>
           <time
             :datetime="row.date"

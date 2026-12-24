@@ -1,5 +1,6 @@
 <script setup lang="ts">
 import { Plus } from 'lucide-vue-next'
+import { useUnreadSupportReplies } from '@/composables/useNotifications'
 import { useSupportList } from '@/composables/useSupport'
 import SupportNewDialog from './components/SupportNewDialog.vue'
 
@@ -8,6 +9,7 @@ const router = useRouter()
 const { t } = useI18n()
 const { messageFor } = useErrorMessage()
 const list = useSupportList()
+const { requestIds: unreadIds } = useUnreadSupportReplies()
 
 // Pencere adreste durur (`?new=1`): yenilemede açık kalır, eski `/support/new` buraya gelir.
 const creating = computed<boolean>({
@@ -23,6 +25,7 @@ const rows = computed(() =>
     meta: `#${item.no} · ${t(`support.category.${item.category}`)}`,
     status: item.status,
     date: item.lastMessageAt,
+    unread: unreadIds.value.has(item.id),
   })),
 )
 </script>

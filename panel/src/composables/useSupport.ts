@@ -11,6 +11,8 @@ export const SUPPORT_KEY = ['support'] as const
 export const SUPPORT_LIST_KEY = ['support', 'list'] as const
 export const supportThreadKey = (id: string) => ['support', 'thread', id] as const
 export const ADMIN_SUPPORT_KEY = ['admin', 'support'] as const
+export const ADMIN_SUPPORT_LIST_KEY = [...ADMIN_SUPPORT_KEY, 'list'] as const
+export const ADMIN_SUPPORT_COUNT_KEY = [...ADMIN_SUPPORT_KEY, 'count'] as const
 
 const ADMIN_POLL_MS = 30_000
 const COUNT_POLL_MS = 60_000
@@ -57,7 +59,7 @@ export function useSupportActions() {
 
 export function useAdminSupportList(status: Ref<SupportFilter>, page: Ref<number>) {
   return useQuery({
-    queryKey: computed(() => [...ADMIN_SUPPORT_KEY, 'list', status.value, page.value]),
+    queryKey: computed(() => [...ADMIN_SUPPORT_LIST_KEY, status.value, page.value]),
     queryFn: () => api.adminSupport.list(status.value, page.value),
     refetchOnWindowFocus: 'always',
     refetchInterval: ADMIN_POLL_MS,
@@ -97,7 +99,7 @@ export function useAnnouncements() {
 export function useWaitingSupportCount() {
   const auth = useAuthStore()
   const { data } = useQuery({
-    queryKey: [...ADMIN_SUPPORT_KEY, 'count'],
+    queryKey: ADMIN_SUPPORT_COUNT_KEY,
     queryFn: () => api.adminSupport.waitingCount(),
     enabled: computed(() => auth.isSystemAdmin),
     refetchInterval: COUNT_POLL_MS,

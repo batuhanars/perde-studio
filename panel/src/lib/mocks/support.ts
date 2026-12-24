@@ -25,7 +25,7 @@ import { ACCOUNT_COMPANIES, ADMIN_EMAILS } from './billing-seed'
 import { readState, sessionEmail } from './billing'
 import { delay } from './delay'
 import { mockAccountStatus } from './handlers'
-import { mockMarkSupportSeen } from './notifications'
+import { mockAddSupportReplyNotice, mockMarkSupportSeen } from './notifications'
 
 /** Mock modu için destek talepleri: sunucu RPC'lerinin bellek içi karşılığı (sayfa yenilenince sıfırlanır). */
 interface MockRequest extends SupportSummary {
@@ -294,6 +294,8 @@ export const mockAdminSupport = {
   async reply(id: string, body: string): Promise<void> {
     const r = (await asAdmin(id))!
     append(r, 'admin', clean(body, 1, BODY_MAX))
+    // Mock bildirim listesi tek firmalık (demo).
+    if (r.companyId === DEMO_COMPANY) mockAddSupportReplyNotice(r.id, r.subject)
   },
   async close(id: string): Promise<void> {
     await asAdmin(id)

@@ -2918,5 +2918,5 @@ Contract: `contracts/archive/TESLIM_REVIZE_BM_CONTRACT.md`
 - [x] YK1 dev: yönetici kayıtları sunucu + pgTAP (`contracts/YONETICI_KAYITLARI_CONTRACT.md`), commit; canlıya uygulanmadı
 - [x] YK2 dev: panel `/admin/logs` + istemci hata bildirimi + giriş kaydı, commit
 - [x] DR1 dev: yönetici destek sinyali sunucu + pgTAP (`contracts/DESTEK_ROZET_CONTRACT.md`), commit; canlıya uygulanmadı
-- [ ] DR2 dev: panel rozetleri (yönetici canlı, firma Destek rozeti), commit
+- [x] DR2 dev: panel rozetleri (yönetici canlı, firma Destek rozeti), commit
 - [ ] PM: §7 kabul, canlı kurulum (sahibi onayı), AAB 1.0.23
