@@ -12,6 +12,7 @@ import { useSyncStore } from '../../store/syncStore';
 import { BRAND_BADGE, logoInnerSize, railBadgeSize, railLogoSize, TOUCH, withBottomInset } from '../../theme/layout';
 import { BackupPanel } from '../backup/BackupPanel';
 import { useBackupStatus } from '../backup/useBackupStatus';
+import { NotificationRailItem } from '../notifications/NotificationRailItem';
 import { SyncPanel } from '../sync/SyncPanel';
 import { useSyncPanelStore } from '../sync/syncPanelStore';
 import type { SyncLineTone } from '../sync/syncTexts';
@@ -173,6 +174,8 @@ export function AppRail() {
             </Pressable>
           );
         })}
+
+        <NotificationRailItem />
 
         {syncMode ? (
           <Pressable

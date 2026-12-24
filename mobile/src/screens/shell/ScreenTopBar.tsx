@@ -1,4 +1,3 @@
-import type { ReactNode } from 'react';
 import { Pressable, View } from 'react-native';
 
 import { AppText } from '../../components/ui/AppText';
@@ -15,8 +14,6 @@ interface ScreenTopBarProps {
   /** Verilirse sağda "+ <actionLabel>" düğmesi. */
   actionLabel?: string;
   onAction?: () => void;
-  /** Sağda, düğmenin solunda duran yan öğe (ör. bildirim zili). */
-  aside?: ReactNode;
 }
 
 /**
@@ -24,7 +21,7 @@ interface ScreenTopBarProps {
  * metin), sağda isteğe bağlı birincil düğme. `CustomersTopBar`in gövdesi
  * buraya taşındı (Fiyat Tur P2: üç ekran aynı şeridi kullanıyor).
  */
-export function ScreenTopBar({ title, subtitle, actionLabel, onAction, aside }: ScreenTopBarProps) {
+export function ScreenTopBar({ title, subtitle, actionLabel, onAction }: ScreenTopBarProps) {
   return (
     <View
       className="flex-row items-center justify-between border-b border-line bg-white px-6"
@@ -42,7 +39,6 @@ export function ScreenTopBar({ title, subtitle, actionLabel, onAction, aside }: 
       </View>
 
       <View className="flex-row items-center gap-3">
-        {aside}
         {actionLabel !== undefined && onAction !== undefined && (
           <Pressable
             onPress={onAction}

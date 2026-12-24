@@ -1,5 +1,4 @@
 import { useAccountReadOnly } from '../../../store/authStore';
-import { NotificationBell } from '../../notifications/NotificationBell';
 import { ScreenTopBar } from '../../shell/ScreenTopBar';
 
 interface CustomersTopBarProps {
@@ -19,7 +18,6 @@ export function CustomersTopBar({ onAddCustomer }: CustomersTopBarProps) {
       title="Müşteriler"
       actionLabel="Yeni Müşteri"
       onAction={readOnly ? undefined : onAddCustomer}
-      aside={<NotificationBell />} // salt okunur hesapta da görünür
     />
   );
 }
