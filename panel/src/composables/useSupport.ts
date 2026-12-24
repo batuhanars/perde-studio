@@ -4,15 +4,17 @@ import { api } from '@/lib/api'
 import { NOTIFICATIONS_KEY } from '@/composables/useNotifications'
 
 /**
- * Çıkışta temizlenen anahtar kökleri. `notice` sinyali yalnız firma listesini yeniler: açık talep kendini
- * yenilemez (sayfa açılınca, pencereye dönünce ve kendi mesajından sonra yenilenir).
+ * Çıkışta temizlenen anahtar kökleri. Canlı sinyalde (firma `notice`, yönetici `admin`) liste ve açık talep
+ * yeniden çekilir; ayrıca açılışta, pencereye dönüşte ve kendi mesajından sonra yenilenir.
  */
 export const SUPPORT_KEY = ['support'] as const
 export const SUPPORT_LIST_KEY = ['support', 'list'] as const
-export const supportThreadKey = (id: string) => ['support', 'thread', id] as const
+export const SUPPORT_THREADS_KEY = ['support', 'thread'] as const
+export const supportThreadKey = (id: string) => [...SUPPORT_THREADS_KEY, id] as const
 export const ADMIN_SUPPORT_KEY = ['admin', 'support'] as const
 export const ADMIN_SUPPORT_LIST_KEY = [...ADMIN_SUPPORT_KEY, 'list'] as const
 export const ADMIN_SUPPORT_COUNT_KEY = [...ADMIN_SUPPORT_KEY, 'count'] as const
+export const ADMIN_SUPPORT_THREADS_KEY = [...ADMIN_SUPPORT_KEY, 'thread'] as const
 
 const ADMIN_POLL_MS = 30_000
 const COUNT_POLL_MS = 60_000
@@ -68,7 +70,7 @@ export function useAdminSupportList(status: Ref<SupportFilter>, page: Ref<number
 
 export function useAdminSupportThread(id: Ref<string>) {
   return useQuery({
-    queryKey: computed(() => [...ADMIN_SUPPORT_KEY, 'thread', id.value]),
+    queryKey: computed(() => [...ADMIN_SUPPORT_THREADS_KEY, id.value]),
     queryFn: () => api.adminSupport.get(id.value),
     refetchOnMount: 'always',
     refetchOnWindowFocus: 'always',

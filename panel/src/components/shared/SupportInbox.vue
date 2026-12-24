@@ -1,10 +1,11 @@
 <script setup lang="ts">
 import type { RouteLocationRaw } from 'vue-router'
 import type { SupportStatus } from '@/types/support'
+import { useArrivals } from '@/composables/useArrivals'
 import { formatDateTime } from '@/lib/format'
 
 /** Gelen kutusu: tek kart içinde satırlar. Dar ekranda satır iki sıraya iner. */
-defineProps<{
+const props = defineProps<{
   rows: {
     id: string
     to: RouteLocationRaw
@@ -15,13 +16,29 @@ defineProps<{
     /** Okunmamış cevabı var (firma listesi). */
     unread?: boolean
   }[]
+  /** Liste bu açılışta çekildi mi; süzgeç ve sayfa değişince bileşen `:key` ile yeniden kurulmalı. */
+  settled: boolean
 }>()
+
+// Yeni ya da yeni iletili satır kısa süre vurgulanır (DR3); sırayı sunucu verir, kaydırma yapılmaz.
+const { fresh } = useArrivals(() => props.rows, {
+  id: (row) => row.id,
+  stamp: (row) => row.date,
+  settled: () => props.settled,
+})
 </script>
 
 <template>
   <Card class="gap-0 overflow-hidden p-0">
-    <ul class="divide-y">
-      <li v-for="row in rows" :key="row.id">
+    <TransitionGroup tag="ul" class="divide-y" move-class="support-move">
+      <li
+        v-for="row in rows"
+        :key="row.id"
+        :class="[
+          fresh.has(row.id) && 'support-fresh',
+          fresh.get(row.id) === 'new' && 'support-enter',
+        ]"
+      >
         <RouterLink
           :to="row.to"
           class="hover:bg-accent/50 focus-visible:ring-ring grid grid-cols-[minmax(0,1fr)_auto] items-center gap-x-3 gap-y-1 px-4 py-3 transition-colors outline-none focus-visible:ring-3 focus-visible:ring-inset md:flex"
@@ -35,8 +52,17 @@ defineProps<{
             >
               {{ row.subject }}
             </span>
-            <Badge v-if="row.unread" class="bg-alert-warning-border text-primary shrink-0">
+            <Badge
+              v-if="row.unread"
+              class="bg-alert-warning-border text-primary dark:text-primary-foreground shrink-0"
+            >
               {{ $t('support.newReply') }}
+            </Badge>
+            <Badge
+              v-else-if="fresh.has(row.id)"
+              class="bg-alert-warning-border text-primary dark:text-primary-foreground shrink-0"
+            >
+              {{ $t('support.newMark') }}
             </Badge>
           </span>
           <time
@@ -53,6 +79,6 @@ defineProps<{
           </span>
         </RouterLink>
       </li>
-    </ul>
+    </TransitionGroup>
   </Card>
 </template>

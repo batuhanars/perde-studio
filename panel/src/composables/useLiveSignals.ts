@@ -11,7 +11,9 @@ import { NOTIFICATIONS_KEY } from '@/composables/useNotifications'
 import {
   ADMIN_SUPPORT_COUNT_KEY,
   ADMIN_SUPPORT_LIST_KEY,
+  ADMIN_SUPPORT_THREADS_KEY,
   SUPPORT_LIST_KEY,
+  SUPPORT_THREADS_KEY,
 } from '@/composables/useSupport'
 
 /** Bu oturumda siparişe gelen son yabancı veri sinyalinin saati (ms). Yalnız bellekte; sinyal gelmediyse kayıt yok. */
@@ -53,13 +55,15 @@ export function useLiveSignals(): void {
     void queryClient.invalidateQueries({ queryKey: ['order-edit-hold'] })
     void queryClient.invalidateQueries({ queryKey: NOTIFICATIONS_KEY })
     void queryClient.invalidateQueries({ queryKey: SUPPORT_LIST_KEY })
+    void queryClient.invalidateQueries({ queryKey: SUPPORT_THREADS_KEY })
   }
 
   function applyBatch(batch: LiveBatch): void {
-    // Destek cevabı da bildirimle gelir: liste yenilenir, açık talep yerinde durur.
+    // Destek cevabı da bildirimle gelir: liste ve açık talep yenilenir.
     if (batch.refetchNotices) {
       void queryClient.invalidateQueries({ queryKey: NOTIFICATIONS_KEY })
       void queryClient.invalidateQueries({ queryKey: SUPPORT_LIST_KEY })
+      void queryClient.invalidateQueries({ queryKey: SUPPORT_THREADS_KEY })
     }
     if (batch.refetchData) void queryClient.invalidateQueries({ queryKey: COMPANY_DATA_KEY })
     if (batch.holdAll) {
@@ -99,8 +103,8 @@ export function useLiveSignals(): void {
 const ADMIN_BATCH_MS = 1000
 
 /**
- * Yönetici destek sinyali (DR): oturum açık yerleşimde BİR KEZ kurulur, yalnız sistem yöneticisinde. Bekleyen sayısı
- * ve talep listesi yenilenir; açık talep sayfasına dokunulmaz. Kanal reddedilirse periyodik yenileme sürer.
+ * Yönetici destek sinyali (DR): oturum açık yerleşimde BİR KEZ kurulur, yalnız sistem yöneticisinde. Bekleyen
+ * sayısı, talep listesi ve açık talep yenilenir. Kanal reddedilirse var olan yenilemeler sürer.
  */
 export function useAdminLiveSignals(): void {
   const auth = useAuthStore()
@@ -116,6 +120,7 @@ export function useAdminLiveSignals(): void {
   function refetch(): void {
     void queryClient.invalidateQueries({ queryKey: ADMIN_SUPPORT_COUNT_KEY })
     void queryClient.invalidateQueries({ queryKey: ADMIN_SUPPORT_LIST_KEY })
+    void queryClient.invalidateQueries({ queryKey: ADMIN_SUPPORT_THREADS_KEY })
   }
 
   watch(

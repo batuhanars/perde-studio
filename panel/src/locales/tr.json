@@ -1324,6 +1324,9 @@
   "support": {
     "title": "Destek",
     "newReply": "Yeni cevap",
+    "newMark": "Yeni",
+    "newMessage": "Yeni mesaj",
+    "newMessageFrom": "Yeni mesaj: {name}",
     "new": "Yeni Talep",
     "crumb": "Talep",
     "empty": "Henüz destek talebiniz yok. Soru, sorun ya da öneriniz için Yeni Talep'e basın.",

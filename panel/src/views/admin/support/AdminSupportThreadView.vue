@@ -84,6 +84,7 @@ async function onClose(): Promise<void> {
           <SupportMessages
             :key="id"
             :messages="data.messages"
+            :settled="thread.isFetchedAfterMount.value"
             viewer="admin"
             :customer-name="data.company.name ?? '—'"
           />

@@ -57,7 +57,12 @@ const pages = computed(() =>
       <p v-if="!rows.length" class="text-muted-foreground text-sm">
         {{ $t('adminSupport.empty') }}
       </p>
-      <SupportInbox v-else :rows="rows" />
+      <SupportInbox
+        v-show="rows.length"
+        :key="`${filter}-${page}`"
+        :rows="rows"
+        :settled="list.isFetchedAfterMount.value"
+      />
 
       <div v-if="pages > 1" class="flex items-center justify-end gap-3">
         <Button variant="outline" size="sm" :disabled="page <= 1" @click="page = page - 1">

@@ -47,7 +47,7 @@ const rows = computed(() =>
       @retry="list.refetch()"
     >
       <p v-if="!rows.length" class="text-muted-foreground text-sm">{{ $t('support.empty') }}</p>
-      <SupportInbox v-else :rows="rows" />
+      <SupportInbox v-show="rows.length" :rows="rows" :settled="list.isFetchedAfterMount.value" />
     </QueryState>
 
     <SupportNewDialog v-model:open="creating" />
