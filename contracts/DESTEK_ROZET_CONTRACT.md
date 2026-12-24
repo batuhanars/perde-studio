@@ -20,3 +20,13 @@
 
 ## 4. Denetim
 vue-tsc, lint, build; mock'ta: yeni talep → yönetici rozeti, cevap → firma rozeti + zil, talebi açınca düşme; 360/1280 açık + koyu, dar menü. Görüntüler `rapor/rozet/`. `mobile/` ve `shared/` değişmez (yönetici kanalı ayrı tür; `LiveSignalKind`'a dokunma, tablet bilmediği türü zaten yok sayıyor). Dev push etmez, canlıya bağlanmaz.
+
+## 5. Açık yazışma ve liste anlık (DR3) — 2026-12-24, sahibi onayı
+WEB_DESTEK "Anlık yenileme yok" kararının ve §2/§3'teki "açık talep yenilenmez" sınırının yerine geçer. **Mail görünümü değişmez:** baloncuk, "yazıyor", "görüldü", ses yok. Yalnız panel; migration yok (`20261231000000` canlıda).
+- **Açık talep (iki taraf):** firma `notice`, yönetici `admin` sinyalinde talep yeniden çekilir. Gelen mesaj en alta yumuşak geçişle eklenir (~250 ms, opaklık + kısa kayma; `prefers-reduced-motion`'da geçiş yok), arka planı ~3 sn hafif renkli kalıp söner. İlk açılışta ve kendi gönderdiğin mesajda vurgu yok. Yeni mesaj kimliğe göre bulunur; yeniden çekme var olanları titretmez. Durum rozeti (Cevaplandı/Kapandı) da güncellenir.
+- **Yazarken rahatsız etmez:** taslak, odak ve imleç korunur. Kullanıcı en alttaysa mesaj görünür kalır; değilse ya da cevap yazıyorsa kaydırma yapılmaz, "Yeni mesaj" düğmesi çıkar, basınca mesaja iner ve kaybolur.
+- **Okundu:** talep açık VE sekme görünürse gelen cevap okundu olur (rozet + zil düşer, bir an yanıp sönmesi kabul); sekme arka plandaysa rozet durur, dönünce düşer.
+- **Liste (iki taraf):** yeni ya da yeni mesajlı satır üste yumuşak kayar ve ~3 sn vurgulanır. İlk yüklemede, süzgeç ve sayfa değişiminde vurgu yok.
+- **Erişilebilirlik:** yeni mesaj `aria-live="polite"` ile duyurulur; renk tek işaret değildir. Vurgu açık ve koyu temada okunur.
+- Sinyal gelmezse bugünkü yenilemeler (açılış, pencereye dönüş) sürer; saniyelik yoklama eklenmez.
+- **Denetim:** vue-tsc, lint, build; mock'ta iki tarafta gelen mesaj, yazarken gelen mesaj (taslak + odak + kaydırma ölçülerek), arka plan sekmesi, liste vurgusu, reduced-motion; 360/1280 açık + koyu. Görüntüler `rapor/destek-anlik/`.
