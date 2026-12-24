@@ -1,3 +1,4 @@
+import { normalizeHex } from '../lib/hexColor';
 import { normalizeOptionalText } from '../lib/text';
 import type { ProductType } from './productTypes';
 import type { CurtainSide, ProductLayer } from './types';
@@ -40,7 +41,7 @@ export interface JaluziOptions {
   zigil: boolean | null;
 }
 
-/** Stor çıta rengi (Teslim AY3): perdecinin listesi + `other` (metni `slatColorOther`te). */
+/** Stor çıta rengi (Teslim AY3): perdecinin listesi + `other` (rengi `slatColorOther`te). */
 export type SlatColor = 'white' | 'cream' | 'black' | 'gold' | 'gray' | 'anthracite' | 'other';
 
 export interface StorOptions {
@@ -52,7 +53,7 @@ export interface StorOptions {
   slatCount: number;
   /** Çıta rengi (Teslim AY3): `null` = seçilmedi; yalnız çıta adedi > 0 iken görünür ve metne girer. Fiyat üretmez. */
   slatColor: SlatColor | null;
-  /** Yalnız `slatColor === 'other'` iken anlamlı serbest renk adı. */
+  /** Yalnız `slatColor === 'other'` iken anlamlı: renk seçiciden gelen hex (Teslim BP2); eski kayıtlarda elle yazılmış renk adı. */
   slatColorOther: string | null;
   laser: boolean;
 }
@@ -658,7 +659,9 @@ export function optionsSummary(layer: ProductLayer, { gather: withGather = true 
       if (options.slatCount > 0) {
         parts.push(`${options.slatCount} Çıta`);
         if (options.slatColor !== null) {
-          const other = options.slatColorOther === null ? null : normalizeOptionalText(options.slatColorOther);
+          // Seçilmiş hex metne girmez (kurdele rengi gibi yalnız çizimde görünür); eski kayıttaki yazılı ad basılır.
+          const written = options.slatColorOther === null ? null : normalizeOptionalText(options.slatColorOther);
+          const other = normalizeHex(written) === null ? written : null;
           parts.push(`Çıta: ${options.slatColor === 'other' ? (other ?? OPTION_LABELS.slatColor.other) : OPTION_LABELS.slatColor[options.slatColor]}`);
         }
       }

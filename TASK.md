@@ -2941,7 +2941,8 @@ Contract yok (küçük tur, PM yaptı). Kararlar: müşteri adı iki föyde de y
 
 # Teslim Revize BP (stor çıta rengi çizimde) — 2026-12-24
 
-Contract yok (küçük tur, PM yaptı). Seçilen çıta rengi çizimde çıtaya uygulanır (tuval, PDF, panel: tek kaynak `shared/drawing/layerDetails.ts`), altında ince kontrast kenar. 'Diğer' serbest metin olduğundan renksiz çıta gibi kalır.
+Contract yok (küçük tur, PM yaptı). Seçilen çıta rengi çizimde çıtaya uygulanır (tuval, PDF, panel: tek kaynak `shared/drawing/layerDetails.ts`), altında ince kontrast kenar. BP2 (sahibi): 'Diğer' yazı alanı yerine renk seçici açar; seçilen renk metne girmez, belgede "Çıta: Diğer" yazar. Eski yazılı adlar renk seçilene kadar durur ve basılır.
 
 - [x] Kod + testler (jest 3408/3408, tsc, panel build + lint)
 - [x] Emülatör 1.0.31: tül arkasındaki storda siyah, beyaz, gold
+- [x] BP2: jest 3410/3410, emülatör 1.0.32 / kod 33 ('Diğer'de seçilen renk tuvalde, yeniden açılışta duruyor)

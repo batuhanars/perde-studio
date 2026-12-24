@@ -353,7 +353,13 @@ describe('M3: çıta ve lazer (stor)', () => {
     expect(relativeLuminance(black[0].hex!)!).toBeGreaterThan(relativeLuminance('#1A1A1A')!);
   });
 
-  it("çıta rengi seçilmemişse ya da 'Diğer' ise çıta bugünkü renginde kalır", () => {
+  it("'Diğer'de seçilen renk çıtaya uygulanır (Teslim BP2)", () => {
+    const ops = slatOps(layerDetailOps(box('stor', { options: { ...(storOptions({ slatCount: 1 }) as object), slatColor: 'other', slatColorOther: '#c0392b' } as never }), BODY));
+    expect(ops.map((op) => op.width)).toEqual([4.5, 3]);
+    expect(ops[1].hex).toBe('#C0392B');
+  });
+
+  it("çıta rengi seçilmemişse ya da 'Diğer'de eski yazılı ad varsa çıta bugünkü renginde kalır", () => {
     for (const slatColor of [null, 'other']) {
       const ops = slatOps(layerDetailOps(box('stor', { options: { ...(storOptions({ slatCount: 2 }) as object), slatColor, slatColorOther: 'Ceviz' } as never }), BODY));
       expect(ops.map((op) => [op.hex, op.width])).toEqual([[undefined, 3], [undefined, 3]]);

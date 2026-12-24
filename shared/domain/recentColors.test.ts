@@ -35,6 +35,11 @@ describe('recentColors', () => {
     expect(recentColors(orders)).toEqual(['#AABBCC', '#112233']);
   });
 
+  it("'Diğer' çıta rengi listeye girer, eski yazılı ad girmez", () => {
+    const orders = [order(1, '2026-01-01', [layer('a', 'stor', { slatColorOther: '#7b4a2d' }), layer('b', 'stor', { slatColorOther: 'Ceviz' })])];
+    expect(recentColors(orders)).toEqual(['#7B4A2D']);
+  });
+
   it('geçersiz değerleri (katalog adı, kısa hex, null) ve seçeneksiz katmanı atlar', () => {
     const orders = [
       order(1, '2026-01-01', [

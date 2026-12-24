@@ -108,7 +108,7 @@ describe('optionsFormRows: dokunuş eylemleri', () => {
     expect(applyAction(stor, row.increase)).toMatchObject({ options: { slatCount: 1 } });
   });
 
-  it('stor çıta rengi (AY3): adet 0 iken satır yok; adet > 0 iken çipler; Diğer metin satırı getirir; başka renk metni temizler', () => {
+  it('stor çıta rengi (AY3): adet 0 iken satır yok; adet > 0 iken çipler; Diğer renk seçici satırı getirir; başka renk onu temizler', () => {
     const stor = createMechanical('stor' as MechanicalProductType, null);
     expect(titles(stor)).not.toContain('Çıta Rengi');
     const two = applyOptionsPatch([stor], stor.id, { slatCount: 2 })[0];
@@ -117,10 +117,16 @@ describe('optionsFormRows: dokunuş eylemleri', () => {
     expect(colorRow.choices.map((c) => c.label)).toEqual(['Beyaz', 'Krem', 'Siyah', 'Gold', 'Gri', 'Antrasit', 'Diğer']);
     const other = applyAction(two, colorRow.choices[6].action);
     expect(titles(other)).toContain('Çıta Rengi (Diğer)');
-    const textRow = optionsFormRows(win([other]), other).find((r) => r.kind === 'text' && r.title === 'Çıta Rengi (Diğer)') as Extract<OptionsRow, { kind: 'text' }>;
-    expect(textRow.placeholder).toBe('ör. Ceviz');
-    const typed = applyAction(other, textRow.set('  Ceviz '));
-    expect(typed).toMatchObject({ options: { slatColor: 'other', slatColorOther: 'Ceviz' } });
+    const pickRow = optionsFormRows(win([other]), other).find((r) => r.kind === 'color' && r.title === 'Çıta Rengi (Diğer)') as Extract<OptionsRow, { kind: 'color' }>;
+    expect(pickRow.value).toBeNull();
+    const typed = applyAction(other, pickRow.set('#7B4A2D'));
+    expect(typed).toMatchObject({ options: { slatColor: 'other', slatColorOther: '#7B4A2D' } });
+    expect(optionsFormRows(win([typed]), typed)).toContainEqual(expect.objectContaining({ kind: 'color', title: 'Çıta Rengi (Diğer)', value: '#7B4A2D' }));
+    // Eski kayıttaki yazılı ad: seçicide renk yok, ad bilgi satırında görünür.
+    const written = applyOptionsPatch([other], other.id, { slatColorOther: 'Ceviz' })[0];
+    const writtenRows = optionsFormRows(win([written]), written);
+    expect(writtenRows).toContainEqual(expect.objectContaining({ kind: 'color', title: 'Çıta Rengi (Diğer)', value: null }));
+    expect(writtenRows).toContainEqual({ kind: 'info', text: 'Yazılı renk: Ceviz' });
     const gray = applyAction(typed, chipsRow(optionsFormRows(win([typed]), typed), 'Çıta Rengi').choices[4].action);
     expect(gray).toMatchObject({ options: { slatColor: 'gray', slatColorOther: null } });
     expect(titles(gray)).not.toContain('Çıta Rengi (Diğer)');

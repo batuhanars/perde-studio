@@ -1,4 +1,5 @@
 import type { DikeyStorOptions, DriveOptions, FonOptions, JaluziOptions, PliseOptions, SlatColor, StorOptions } from '../domain/productOptions';
+import { normalizeHex } from '../lib/hexColor';
 import { BLACK_HEX, isDarkHex, mix, WHITE_HEX } from './layerColors';
 import { BOX_STROKE_DP, type ChainShape, EDGE_STROKE_DP } from './patternGeometry';
 import { type BodyRect, fonEdge, fonOutline, GATHER_HEIGHT_RATIO, type LayerPlacement, pairFullBox, type Point } from './productLayerGeometry';
@@ -189,16 +190,22 @@ export const SLAT_BOTTOM_INSET_DP = 1.5;
 /** Rengi seçilmiş çıtanın altındaki kenar çizgisi: kumaşla aynı renkteki çıta da seçilsin. */
 export const SLAT_EDGE_WIDTH_DP = 4.5;
 const SLAT_EDGE_MIX = 0.45;
-/** Seçilen çıta renginin çizim karşılığı (Teslim BP); 'Diğer' serbest metin olduğu için rengi bilinmez, renksiz çıta gibi çizilir. */
-export const SLAT_COLOR_HEX: Record<SlatColor, string | null> = {
+/** Seçilen çıta renginin çizim karşılığı (Teslim BP); 'Diğer'in rengi `slatColorOther`te. */
+const SLAT_COLOR_HEX: Record<Exclude<SlatColor, 'other'>, string> = {
   white: '#FFFFFF',
   cream: '#F3E5C3',
   black: '#1A1A1A',
   gold: '#D4AF37',
   gray: '#9AA0A3',
   anthracite: '#3B4146',
-  other: null,
 };
+
+/** Çıtanın çizim rengi; seçilmemişse ya da 'Diğer'de renk değil eski yazılı ad varsa `null` (renksiz çıta). */
+function slatHex(options: StorOptions | undefined): string | null {
+  const color = options?.slatColor ?? null;
+  if (color === null) return null;
+  return color === 'other' ? normalizeHex(options?.slatColorOther) : SLAT_COLOR_HEX[color];
+}
 /** Lazer şeridi: çıtasız storda altta, alt kenardan %6 yukarıda ve kutunun %18'i kadar; çıtalıda en çok kutunun %20'si. */
 export const LASER_BOTTOM_GAP_RATIO = 0.06;
 export const LASER_STRIP_RATIO = 0.18;
@@ -248,9 +255,8 @@ export function slatYs(box: Box, count: number): number[] {
   return Array.from({ length: Math.max(count, 0) }, (_, k) => (k === 0 ? bottom - SLAT_BOTTOM_INSET_DP : bottom - (k * box.height) / count));
 }
 
-function slatLines(box: Box, count: number, slatColor: SlatColor | null): DrawOp[] {
+function slatLines(box: Box, count: number, hex: string | null): DrawOp[] {
   const ys = slatYs(box, count);
-  const hex = slatColor === null ? null : SLAT_COLOR_HEX[slatColor];
   if (hex === null) return ys.map((y) => lineOp(box.x, y, box.x + box.width, y, 'slat', SLAT_WIDTH_DP));
   const edgeHex = mix(hex, isDarkHex(hex) ? WHITE_HEX : BLACK_HEX, SLAT_EDGE_MIX);
   const colored = (y: number, width: number, lineHex: string): DrawOp => ({ ...lineOp(box.x, y, box.x + box.width, y, 'slat', width), hex: lineHex }) as DrawOp;
@@ -512,7 +518,7 @@ export function layerDetailOps(placement: LayerPlacement, body: BodyRect): DrawO
   switch (placement.type) {
     case 'stor': {
       const options = placement.options as StorOptions | undefined;
-      const ops = slatLines(box, options?.slatCount ?? 0, options?.slatColor ?? null);
+      const ops = slatLines(box, options?.slatCount ?? 0, slatHex(options));
       if (options?.laser === true) ops.push(...marksOn(placement, storLaser(box, options.slatCount)));
       return [...ops, ...motorCylinder(box, body, drive)];
     }

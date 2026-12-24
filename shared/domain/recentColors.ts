@@ -1,26 +1,18 @@
+import { normalizeHex } from '../lib/hexColor';
 import type { Order } from './order';
 
 /** Son kullanılan renk listesinin varsayılan uzunluğu (Teslim Revize BK). */
 export const RECENT_COLOR_LIMIT = 10;
 
-const HEX_COLOR = /^#[0-9a-f]{6}$/i;
-
-/** `#RRGGBB` (büyük/küçük harf fark etmez) → büyük harf; geçersiz değer → `null`. */
-function normalizeHex(value: unknown): string | null {
-  if (typeof value !== 'string') return null;
-  const text = value.trim();
-  return HEX_COLOR.test(text) ? text.toUpperCase() : null;
-}
-
-/** Bir işin bütün serbest seçilmiş hex renkleri: perde rengi (`options.color`) ve kurdele rengi (`options.ribbonColor`). */
+/** Bir işin bütün serbest seçilmiş hex renkleri: perde (`options.color`), kurdele (`options.ribbonColor`) ve 'Diğer' çıta rengi (`options.slatColorOther`). */
 function orderColors(order: Order): string[] {
   const colors: string[] = [];
   for (const room of order.rooms) {
     for (const window of room.windows) {
       for (const layer of window.productLayers) {
-        const options = (layer as { options?: { color?: unknown; ribbonColor?: unknown } }).options;
+        const options = (layer as { options?: { color?: unknown; ribbonColor?: unknown; slatColorOther?: unknown } }).options;
         if (options === undefined) continue;
-        for (const raw of [options.color, options.ribbonColor]) {
+        for (const raw of [options.color, options.ribbonColor, options.slatColorOther]) {
           const hex = normalizeHex(raw);
           if (hex !== null) colors.push(hex);
         }

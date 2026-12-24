@@ -188,6 +188,7 @@ describe('saklama: JSON gidiş-dönüşü, bozuk veri', () => {
     expect(optionsSummary(stor(3, 'anthracite', null))).toBe('3 Çıta · Çıta: Antrasit');
     expect(optionsSummary(stor(2, 'other', 'Ceviz'))).toBe('2 Çıta · Çıta: Ceviz');
     expect(optionsSummary(stor(2, 'other', null))).toBe('2 Çıta · Çıta: Diğer');
+    expect(optionsSummary(stor(2, 'other', '#7B4A2D'))).toBe('2 Çıta · Çıta: Diğer');
     expect(optionsSummary(stor(0, 'gold', null))).toBeNull();
   });
 

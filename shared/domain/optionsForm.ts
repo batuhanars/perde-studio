@@ -35,6 +35,7 @@ import type {
   Window,
   ZebraLayer,
 } from './types';
+import { normalizeHex } from '../lib/hexColor';
 import { normalizeOptionalText } from '../lib/text';
 
 /**
@@ -228,7 +229,7 @@ function trimRow(label: string, value: CurtainSide | null, key: 'border' | 'frin
   return { kind: 'trim', label, value, sides: SIDE_CHOICES, set: (side) => patchAction({ [key]: side } as OptionsPatch) };
 }
 
-/** Çıta rengi satırları (Teslim AY3): yalnız çıta adedi > 0 iken; 'Diğer'de serbest metin satırı da gelir. */
+/** Çıta rengi satırları (Teslim AY3): yalnız çıta adedi > 0 iken; 'Diğer'de renk seçici satırı da gelir (Teslim BP2). */
 function slatColorRows(slatCount: number, slatColor: SlatColor | null, slatColorOther: string | null): OptionsRow[] {
   if (slatCount <= 0) return [];
   const colorChips = chips(
@@ -238,20 +239,17 @@ function slatColorRows(slatCount: number, slatColor: SlatColor | null, slatColor
     (value: SlatColor | null) => patchAction({ slatColor: value, slatColorOther: value === 'other' ? slatColorOther : null })
   );
   if (slatColor !== 'other') return [colorChips];
-  return [
-    colorChips,
-    {
-      kind: 'text',
-      title: 'Çıta Rengi (Diğer)',
-      value: slatColorOther ?? '',
-      placeholder: 'ör. Ceviz',
-      accessibilityLabel: 'Diğer çıta rengi',
-      set: (text) => {
-        const next = normalizeOptionalText(text);
-        return next === slatColorOther ? null : patchAction({ slatColorOther: next });
-      },
-    },
-  ];
+  const hex = normalizeHex(slatColorOther);
+  const picker: OptionsRow = {
+    kind: 'color',
+    title: 'Çıta Rengi (Diğer)',
+    dialogTitle: 'Çıta Rengi',
+    value: hex,
+    set: (next) => patchAction({ slatColorOther: next }),
+  };
+  // Eski kayıtta elle yazılmış ad (ör. "Ceviz"): renk seçilene kadar durur ve belgelere basılır.
+  const writtenName = hex === null && slatColorOther !== null ? normalizeOptionalText(slatColorOther) : null;
+  return writtenName === null ? [colorChips, picker] : [colorChips, picker, { kind: 'info', text: `Yazılı renk: ${writtenName}` }];
 }
 
 /** Seçenek formunun satırları; seçeneği olmayan türde (rustik, duvar kağıdı) boş. */
