@@ -72,47 +72,54 @@ describe('supplierBrandGroups', () => {
 
 describe('buildSupplierSheet', () => {
   const d8 = supplierBrandGroups(order, fabrics, brands, []).groups[0];
-  const base = { order, group: d8, shop, at: '2026-12-22T09:00:00.000Z' };
+  const base = { order, customerName: 'Ayşe Yılmaz', group: d8, shop, at: '2026-12-22T09:00:00.000Z' };
 
   it('"daha önce gönderilenler" kapalıyken yalnız not_ordered, açıkken markanın hepsi', () => {
     expect(buildSupplierSheet({ ...base, includeSent: false }).rows.map((row) => row.layerId)).toEqual(['l1']);
     expect(buildSupplierSheet({ ...base, includeSent: true }).rows.map((row) => row.layerId)).toEqual(['l1', 'l2', 'l5']);
   });
 
-  it('başlık: tedarikçi, firmamız, Sipariş #N · tarih, dosya adı; satır yoksa boş', () => {
+  it('başlık: tedarikçi, firmamız, Sipariş #N · müşteri adı · tarih, dosya adı; satır yoksa boş', () => {
     const sheet = buildSupplierSheet({ ...base, includeSent: false });
     expect(sheet.supplier).toEqual({ brandName: 'D8', supplierName: 'D8 Tekstil A.Ş.', phone: '0212 111', address: 'İstanbul' });
     expect(sheet.shop.name).toBe('Yıldırım Perde');
-    expect(sheet.orderLine).toBe('Sipariş #142 · 22.12.2026');
-    expect(sheet.fileName).toBe('siparis-foyu-d8-142.pdf');
+    expect(sheet.orderLine).toBe('Sipariş #142 · Ayşe Yılmaz · 22.12.2026');
+    expect(buildSupplierSheet({ ...base, customerName: null, includeSent: false }).orderLine).toBe('Sipariş #142 · 22.12.2026');
+    expect(sheet.fileName).toBe('siparis-foyu-d8-142.pdf'); // müşteri adı dosya adına girmez
     expect(sheet.empty).toBe(false);
     const none = buildSupplierSheet({ ...base, group: { ...d8, rows: [] }, includeSent: false });
     expect(none.empty).toBe(true);
   });
 
-  it('modelde müşteri ve fiyat alanı yok; satırda ölçü, miktar ve not var', () => {
+  it('modelde fiyat, müşteri telefonu ve adresi yok; satırda ölçü, miktar ve not var', () => {
     const sheet = buildSupplierSheet({ ...base, includeSent: true });
     const keys = JSON.stringify(Object.keys(sheet)) + JSON.stringify(Object.keys(sheet.rows[0]));
     expect(keys).not.toMatch(/customer|price|total|unitPrice/i);
     expect(sheet.rows[0]).toMatchObject({ model: 'Linen', color: 'Gold', size: '200 × 250', quantity: '5,00 mt', note: 'Dikkat' });
   });
+
+  it('Toplama detaya yazılmaz, öteki seçenekler yazılır (BO)', () => {
+    const gathered = { ...tul('g1', 'f1'), options: { color: null, gather: 'both' } } as ProductLayer;
+    const fon = { ...tul('g2', 'f1'), type: 'fon', side: 'left', segmentId: null, options: { color: null, gather: true, border: 'left', fringe: null, pompom: null } } as unknown as ProductLayer;
+    const rows = supplierBrandGroups(build([{ id: 'r', sortIndex: 0, name: 'A', windows: [win('w', 0, [gathered, fon])] }]), fabrics, brands, []).groups[0].rows;
+    expect(rows.map((row) => row.details)).toEqual([null, 'Bordür Sol']);
+  });
 });
 
 describe('renderSupplierSheetHtml', () => {
   const d8 = supplierBrandGroups(order, fabrics, brands, []).groups[0];
-  const html = renderSupplierSheetHtml(buildSupplierSheet({ order, group: d8, shop, includeSent: true, at: '2026-12-22T09:00:00.000Z' }), '');
+  const html = renderSupplierSheetHtml(buildSupplierSheet({ order, customerName: 'Ayşe <Yılmaz>', group: d8, shop, includeSent: true, at: '2026-12-22T09:00:00.000Z' }), '');
 
-  it('müşteri, fiyat (TL) ve sipariş notu basılmaz; tedarikçi ve firma bilgisi basılır', () => {
+  it('fiyat (TL) ve sipariş notu basılmaz; müşteri adı (kaçışlı), tedarikçi ve firma bilgisi basılır', () => {
     expect(html).not.toContain('TL');
     expect(html).not.toContain('GIZLI NOT');
-    expect(html).not.toContain('Müşteri');
     expect(html).toContain('D8 Tekstil A.Ş.');
     expect(html).toContain('Yıldırım Perde');
     expect(html).toContain('Sipariş Föyü');
-    expect(html).toContain('Sipariş #142 · 22.12.2026');
+    expect(html).toContain('Sipariş #142 · Ayşe &lt;Yılmaz&gt; · 22.12.2026');
   });
 
-  it('tek işli föyün HTML\'i stil dahil bayt bayt aynı kalır (SG)', () => {
+  it('tek işli föyün HTML\'i stil dahil anlık görüntüsü (SG)', () => {
     expect(html).toMatchSnapshot();
   });
 

@@ -10,7 +10,7 @@ import type { SupplyTrackingGroup } from './supplyTracking';
 
 /**
  * Ürün Takibi'nden Sipariş Geç (URUN_TAKIBI_SIPARIS_GEC_CONTRACT §1): tek markanın birden çok işteki ürünleri tek
- * föyde. Saf; panel ve tablet aynı kuralı kullanır. Müşteri adı ve fiyat modelde yoktur.
+ * föyde. Saf; panel ve tablet aynı kuralı kullanır. Fiyat modelde yoktur; müşteriden yalnız ad geçer (Teslim Revize BO).
  */
 
 export interface SupplySheetSelection {
@@ -57,6 +57,7 @@ export function supplySheetExcludedMessage(count: number): string | null {
 
 export interface SupplySheetInput {
   orders: readonly Order[];
+  customers: readonly { id: string; name: string }[];
   /** Kartın marka adı ve kaydı (kayıt yoksa `brand: null`). */
   group: { name: string; brand: Brand | null };
   layers: SupplySheetSelection['layers'];
@@ -74,6 +75,7 @@ export function buildSupplySheet(input: SupplySheetInput): SupplierSheet {
   const wanted = new Set(input.layers.map((layer) => layer.layerId));
   const rows: SupplierSheetRow[] = [];
   const jobs = new Set<string>();
+  const customerNames = new Map(input.customers.map((customer) => [customer.id, customer.name]));
   for (const order of [...input.orders].sort((a, b) => a.number - b.number)) {
     for (const room of order.rooms) {
       for (const win of room.windows) {
@@ -83,7 +85,11 @@ export function buildSupplySheet(input: SupplySheetInput): SupplierSheet {
           if (!wanted.has(layer.id)) return;
           const fabric = fabrics.find((candidate) => candidate.id === layer.pricing.fabricId);
           if (fabric === undefined) return;
-          rows.push({ ...supplierSheetRow(layer, labels[index], place, win, fabric, fabrics, pleatTypes, variants), orderNumber: order.number });
+          rows.push({
+            ...supplierSheetRow(layer, labels[index], place, win, fabric, fabrics, pleatTypes, variants),
+            orderNumber: order.number,
+            customerName: customerNames.get(order.customerId) ?? null,
+          });
           jobs.add(order.id);
         });
       }

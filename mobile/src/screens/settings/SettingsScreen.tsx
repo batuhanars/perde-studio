@@ -13,6 +13,7 @@ import { PleatTypesCard } from './PleatTypesCard';
 import { VariantTypesCard } from './VariantTypesCard';
 import { DrawingSettingsCard } from './DrawingSettingsCard';
 import { QuantityRulesCard } from './QuantityRulesCard';
+import { ReportPinCard } from './ReportPinCard';
 import { ShopInfoCard } from './ShopInfoCard';
 import { SettingsTabs } from './SettingsTabs';
 import { resolveSettingsTab, type SettingsTabId } from './settingsTabList';
@@ -52,7 +53,12 @@ export function SettingsScreen() {
         )}
         {selected === 'contract' && <ReadOnlyFreeze><ContractClausesCard /></ReadOnlyFreeze>}
         {selected === 'notifications' && <ReadOnlyFreeze><NotificationsCard /></ReadOnlyFreeze>}
-        {selected === 'account' && <AccountCard />}
+        {selected === 'account' && (
+          <View className="gap-[18px]">
+            <ReportPinCard />
+            <AccountCard />
+          </View>
+        )}
       </ScrollView>
     </View>
   );

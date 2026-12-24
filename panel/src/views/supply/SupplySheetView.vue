@@ -42,6 +42,7 @@ const sheet = computed(() => {
   if (!selection.value || selection.value.layers.length === 0) return null
   return buildSupplySheet({
     orders: state.value.orders,
+    customers: state.value.customers,
     group: group.value,
     layers: selection.value.layers,
     fabrics: state.value.fabrics,

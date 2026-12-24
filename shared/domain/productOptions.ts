@@ -638,7 +638,7 @@ export function gatherAddonQuantity(layer: ProductLayer): number {
  * Seçeneklerin tek satırlık özeti: "Ahşap · 25 mm · Motor · Şarjlı · Sağ · Kurdele · Zıgıl". Hiç seçim yoksa
  * (ya da tipin seçeneği yoksa) `null`. Belge ve özet ekranı aynı metni basar; arama dizinine girmez.
  */
-export function optionsSummary(layer: ProductLayer): string | null {
+export function optionsSummary(layer: ProductLayer, { gather: withGather = true }: { gather?: boolean } = {}): string | null {
   const parts: string[] = [];
   switch (layer.type) {
     case 'jaluzi': {
@@ -691,12 +691,12 @@ export function optionsSummary(layer: ProductLayer): string | null {
       break;
     }
     case 'tul':
-      if (layer.options.gather !== null) parts.push(`Toplama ${OPTION_LABELS.gather[layer.options.gather]}`);
+      if (withGather && layer.options.gather !== null) parts.push(`Toplama ${OPTION_LABELS.gather[layer.options.gather]}`);
       break;
     case 'fon': {
       const options = layer.options;
       // Çizim rengi ürün bilgisi değil, tuvalde görünüm içindir (Teslim Y): metne girmez.
-      if (options.gather) parts.push('Toplama');
+      if (withGather && options.gather) parts.push('Toplama');
       if (options.border !== null) parts.push(`Bordür ${OPTION_LABELS.side[options.border]}`);
       if (options.fringe !== null) parts.push(`Saçak ${OPTION_LABELS.side[options.fringe]}`);
       if (options.pompom !== null) parts.push(`Bulyon ${OPTION_LABELS.side[options.pompom]}`);

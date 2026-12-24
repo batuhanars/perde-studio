@@ -391,6 +391,19 @@ describe('authStore.changePassword', () => {
   });
 });
 
+describe('authStore.verifyPassword', () => {
+  it('oturumdaki e-postayla doğrular; yanlış parola ve ağ hatası oturumu kapatmaz', async () => {
+    mockRemoteSignIn.mockResolvedValueOnce(undefined);
+    expect(await useAuthStore.getState().verifyPassword('dogru')).toBeNull();
+    expect(mockRemoteSignIn).toHaveBeenLastCalledWith('usta@ornek.com', 'dogru');
+    for (const kind of ['invalid_credentials', 'network'] as const) {
+      mockRemoteSignIn.mockRejectedValueOnce(new RemoteFailure(kind));
+      expect(await useAuthStore.getState().verifyPassword('x')).toBe(kind);
+    }
+    expect(mockSignOutLocal).not.toHaveBeenCalled();
+  });
+});
+
 describe('derleme anahtarı kapalı', () => {
   it('bootstrap/refresh/signIn uzak modüle ve depoya dokunmaz', async () => {
     mockEnabled = false;

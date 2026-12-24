@@ -237,8 +237,8 @@ export interface QuoteDocument extends DocumentCommon {
 export interface ProductionDocument extends DocumentCommon {
   kind: 'production';
   /**
-   * "Sipariş #N · GG.AA.YYYY" (Teslim Revize BH): föyde müşteri bilgisi YOKTUR (ad, adres, telefon modelde hiç taşınmaz);
-   * imalatçı siparişi bu numarayla tanır. Tarih kilit tarihidir.
+   * "İş #N · Ad Soyad · GG.AA.YYYY". Müşteriden YALNIZ ad basılır (Teslim Revize BO, perdeci isteği); adres ve telefon
+   * modelde hiç taşınmaz. Tarih kilit tarihidir.
    */
   orderLine: string;
   rooms: DocRoom<DocLine>[];
@@ -280,9 +280,10 @@ export function documentTitle(kind: DocumentKind): string {
 
 const NONE = '—';
 
-/** "Sipariş #142 · 14.12.2026" (föylerin başlık altı satırı); imalat föyünde etiket "İş" (Teslim Revize BI). */
-export function orderNumberLine(number: number, date: string, label = 'Sipariş'): string {
-  return `${label} #${number} · ${date}`;
+/** "Sipariş #142 · Ayşe Yılmaz · 14.12.2026" (föylerin başlık altı satırı; ad yoksa atlanır); imalat föyünde etiket "İş" (Teslim Revize BI). */
+export function orderNumberLine(number: number, date: string, customerName: string | null, label = 'Sipariş'): string {
+  const name = customerName?.trim() ?? '';
+  return [`${label} #${number}`, ...(name === '' ? [] : [name]), date].join(' · ');
 }
 
 function measure(value: number | null, optional: boolean): DocMeasure {
@@ -521,7 +522,7 @@ export function buildOrderDocument(input: OrderDocumentInput, kind: DocumentKind
     return {
       kind: 'production',
       ...common,
-      orderLine: orderNumberLine(order.number, common.header.date, 'İş'),
+      orderLine: orderNumberLine(order.number, common.header.date, input.customer?.name ?? null, 'İş'),
       rooms: pricedRooms.map((room) => ({
         name: room.name,
         rustikTally: room.rustikTally,

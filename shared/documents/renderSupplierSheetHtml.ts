@@ -1,11 +1,12 @@
 import { isLogoDataUri } from '../domain/catalog';
 import type { SupplierSheet, SupplierSheetRow } from '../domain/supplierSheet';
+import { DOC_COLORS as C } from './documentColors';
 import { DOCUMENT_CSS } from './renderDocumentHtml';
 import { escapeHtml } from './escapeHtml';
 
 /**
  * `SupplierSheet` + yazı tipi CSS'i -> Sipariş Föyü HTML'i (Teslim Revize BH). Saf. Sol üstte tedarikçi, sağ üstte
- * kendi firmamız (logo dahil); müşteri, fiyat ve çizim modelde olmadığından burada da yok. Boş alan basılmaz.
+ * kendi firmamız (logo dahil); fiyat ve çizim modelde olmadığından burada da yok. Boş alan basılmaz.
  */
 
 const SHEET_CSS = `
@@ -14,12 +15,14 @@ const SHEET_CSS = `
 .sup-right { text-align: right; display: flex; gap: 11px; align-items: center; justify-content: flex-end; }
 .sheet-title { font-size: 17px; font-weight: 700; margin: 2px 0 2px; }
 .sheet-order { font-family: 'Barlow Semi Condensed', 'Barlow', 'Helvetica Neue', Arial, sans-serif; font-size: 13px; margin-bottom: 12px; }
-.cols-sheet { grid-template-columns: 1.4fr 1.1fr 1.7fr 1fr 1fr 1.7fr; }
+.cols-sheet { grid-template-columns: 1.4fr 1.1fr 1.9fr 1fr 1fr 1.5fr; }
+.model { font-size: 13px; font-weight: 700; color: ${C.text}; }
+.model-color { display: block; font-size: 12px; font-weight: 700; color: ${C.text}; margin-top: 1px; }
 `;
 
 /** Çok işli föy (SG): başta "İş" sütunu. Sütunlar içerikten bağımsız (minmax 0), satırdan satıra kaymaz. */
 const JOB_CSS = `
-.cols-sheet-jobs { grid-template-columns: 34px minmax(0, 1.4fr) minmax(0, 1.1fr) minmax(0, 1.7fr) minmax(0, 1fr) minmax(0, 1fr) minmax(0, 1.7fr); }
+.cols-sheet-jobs { grid-template-columns: minmax(0, 1.4fr) minmax(0, 1.3fr) minmax(0, 1fr) minmax(0, 1.8fr) minmax(0, 1fr) minmax(0, 0.9fr) minmax(0, 1.4fr); }
 `;
 
 function lines(parts: (string | null)[]): string {
@@ -28,14 +31,14 @@ function lines(parts: (string | null)[]): string {
 }
 
 function rowHtml(row: SupplierSheetRow, cols: string): string {
-  const model = `${escapeHtml(row.model)}${row.color === null || row.color === '' ? '' : `<span class="opt">${escapeHtml(row.color)}</span>`}`;
+  const model = `${escapeHtml(row.model)}${row.color === null || row.color === '' ? '' : `<span class="model-color">${escapeHtml(row.color)}</span>`}`;
   const detail = [row.pile, row.details, row.note].filter((part): part is string => part !== null && part !== '');
   return (
     `<div class="tr ${cols}">` +
-    (row.orderNumber === undefined ? '' : `<span class="fabric">#${row.orderNumber}</span>`) +
+    (row.orderNumber === undefined ? '' : `<span class="fabric">#${row.orderNumber}${row.customerName ? `<span class="opt">${escapeHtml(row.customerName)}</span>` : ''}</span>`) +
     `<span class="fabric">${escapeHtml(row.place)}</span>` +
     `<span class="fabric">${escapeHtml(row.type)}</span>` +
-    `<span class="fabric">${model}</span>` +
+    `<span class="model">${model}</span>` +
     `<span class="size r">${escapeHtml(row.size)}</span>` +
     `<span class="qty r">${escapeHtml(row.quantity)}</span>` +
     `<span class="fabric">${detail.map((part) => `<span class="opt" style="margin:0">${escapeHtml(part)}</span>`).join('')}</span>` +

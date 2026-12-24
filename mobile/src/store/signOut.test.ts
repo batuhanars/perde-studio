@@ -34,6 +34,13 @@ jest.mock('../persistence/startPersistence', () => ({
   onPersisted: () => () => {},
 }));
 
+const mockSecure = new Map<string, string>();
+jest.mock('expo-secure-store', () => ({
+  getItemAsync: async (key: string) => mockSecure.get(key) ?? null,
+  setItemAsync: async (key: string, value: string) => void mockSecure.set(key, value),
+  deleteItemAsync: async (key: string) => void mockSecure.delete(key),
+}));
+
 const mockFetchStatus = jest.fn();
 jest.mock('../remote/accountStatus', () => ({ fetchAccountStatus: () => mockFetchStatus() }));
 
@@ -114,6 +121,16 @@ beforeEach(() => {
 });
 
 describe('Çıkış Yap (K6)', () => {
+  it('Rapor PIN\'i çıkışta silinir; engellenen çıkışta kalır (BO)', async () => {
+    mockSecure.set('perde.reportPin', '{}');
+    seedFixture(mockDb);
+    expect((await performSignOut()).ok).toBe(false);
+    expect(mockSecure.has('perde.reportPin')).toBe(true);
+    seedSyncedAccount();
+    expect(await performSignOut()).toEqual({ ok: true });
+    expect(mockSecure.has('perde.reportPin')).toBe(false);
+  });
+
   it('1 engel A: ilk yükleme yapılmadı ve veri var, çıkış yok', async () => {
     seedFixture(mockDb); // initialSyncDone KV'de yok
     expect(await checkSignOutAllowed()).toBe('initial_upload');

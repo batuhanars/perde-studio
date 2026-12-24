@@ -46,6 +46,7 @@ export function buildPanelSupplierSheet(
   if (group === undefined) return null
   const sheet = buildSupplierSheet({
     order,
+    customerName: state.customers.find((c) => c.id === order.customerId)?.name ?? null,
     group,
     shop: state.settings,
     includeSent,

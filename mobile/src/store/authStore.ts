@@ -53,6 +53,11 @@ interface AuthStore {
   signIn: (email: string, password: string) => Promise<SignInResult>;
   /** Parolamı unuttum (W5b): oturumsuz çağrılır, durum değiştirmez. */
   requestPasswordReset: (email: string) => Promise<PasswordResetResult>;
+  /**
+   * Oturumdaki hesabın parolasını sunucuda doğrular (Rapor PIN'i sıfırlama, BO). Doğruysa `null`. Yanlış parola ya da
+   * ağ hatası açık oturumu bozmaz; doğru parola aynı kullanıcı için oturumu tazeler.
+   */
+  verifyPassword: (password: string) => Promise<SignInError | null>;
   /** Başarıda `null`, hatada `RemoteError`. */
   changePassword: (next: string) => Promise<RemoteError | null>;
   /**
@@ -246,6 +251,18 @@ export const useAuthStore = create<AuthStore>((set, get) => {
       clearBoundCompanyId();
       applySignedOut();
       await signOutLocal();
+    },
+
+    verifyPassword: async (password) => {
+      const email = await getStoredEmail();
+      if (!AUTH_ENABLED || email === null) return 'unknown';
+      try {
+        await remoteSignIn(email, password);
+        return null;
+      } catch (error) {
+        const kind = toRemoteFailure(error).kind;
+        return kind === 'invalid_credentials' || kind === 'network' ? kind : 'unknown';
+      }
     },
 
     changePassword: async (next) => {

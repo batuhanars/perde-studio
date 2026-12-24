@@ -54,7 +54,7 @@ const tracking = (includeOpenUnordered = false) =>
 const group = (key: string, includeOpen = false) => tracking(includeOpen).groups.find((candidate) => candidate.key === key)!;
 const ids = (selection: { layers: { layerId: string }[] }) => selection.layers.map((layer) => layer.layerId).sort();
 const build = (layers: { orderId: string; layerId: string }[], name = 'D8', brand: Brand | null = d8) =>
-  buildSupplySheet({ orders, group: { name, brand }, layers, fabrics, pleatTypes: [], variants: [], shop, at: '2026-12-23T09:00:00.000Z' });
+  buildSupplySheet({ orders, customers: [{ id: 'c1', name: 'Ayşe Yılmaz' }], group: { name, brand }, layers, fabrics, pleatTypes: [], variants: [], shop, at: '2026-12-23T09:00:00.000Z' });
 
 describe('supplySheetSelection', () => {
   it('seçim yoksa görünen not_ordered satırlar, yalnız tamamlanmış işlerden', () => {
@@ -123,11 +123,10 @@ describe('buildSupplySheet', () => {
     expect(sheet().supplier.supplierName).toBe('D8 Tekstil');
   });
 
-  it('HTML: "İş" sütunu; müşteri adı ve fiyat yok', () => {
+  it('HTML: "İş" sütununda numara ve müşteri adı; fiyat yok', () => {
     const html = renderSupplierSheetHtml(sheet(), '');
     expect(html).toContain('<span>İş</span>');
-    expect(html).toContain('<span class="fabric">#9</span>');
-    expect(html).not.toContain('GIZLI MUSTERI');
+    expect(html).toContain('<span class="fabric">#9<span class="opt">Ayşe Yılmaz</span></span>');
     expect(html).not.toContain('670');
     expect(html).not.toContain(' TL');
   });

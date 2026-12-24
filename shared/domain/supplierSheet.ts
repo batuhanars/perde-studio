@@ -4,6 +4,7 @@ import { docLine, orderNumberLine } from './document';
 import { formatOrderDate, type Order } from './order';
 import { summaryLayerGroup } from './orderSummary';
 import { isIncluded, productLayerLabels } from './product';
+import { optionsSummary } from './productOptions';
 import { fileNamePart } from '../lib/fileName';
 import { DEFAULT_SUPPLY_STATUS, type SupplyStatus } from './supplyStatus';
 import type { ProductLayer, Window } from './types';
@@ -11,8 +12,8 @@ import type { ProductLayer, Window } from './types';
 /**
  * Sipariş Föyü (Teslim Revize BH): kilitli siparişin, TEK markanın tedarikçisine giden satırları. Saf model.
  *
- * İmalat föyünden farkı: müşteri bilgisi, fiyat ve çizim YOKTUR. Modelde bunların alanı da yoktur (tip düzeyinde
- * garanti). Satırın markası, satırın bağlı olduğu katalog kaydının markasıdır: `pricing.fabricId` -> `Fabric.brandId`,
+ * Fiyat ve çizim YOKTUR; modelde alanları da yoktur (tip düzeyinde garanti). Müşteriden YALNIZ ad geçer (Teslim
+ * Revize BO, perdeci isteği: gelen malı adla eşleştiriyor); telefon ve adres girmez. Satırın markası, satırın bağlı olduğu katalog kaydının markasıdır: `pricing.fabricId` -> `Fabric.brandId`,
  * o yoksa `Fabric.brand` metni `findExistingBrand` ile marka kaydına eşlenir. Ürünü (katalog kaydı) seçilmemiş satır
  * hiçbir markaya girmez, yalnız sayılır. Ek kalemler (motor, ek parça) ve aksesuarların katalog bağı olmadığından föye girmez.
  */
@@ -31,12 +32,14 @@ export interface SupplierSheetRow {
   /** "9,71 mt". */
   quantity: string;
   pile: string | null;
-  /** Seçenek özeti (zincir yönü, motor, kasa rengi ...), imalat föyüyle aynı kaynak. */
+  /** Seçenek özeti (zincir yönü, motor, kasa rengi ...). Toplama yazılmaz (BO): dikiş bilgisi, imalat föyünde kalır. */
   details: string | null;
   note: string | null;
   status: SupplyStatus;
   /** Yalnız Ürün Takibi'nden çok işli föyde (SG): "İş" sütunu. Özet'teki tek işli föyde yoktur. */
   orderNumber?: number;
+  /** Çok işli föyde iş numarasının altındaki müşteri adı. */
+  customerName?: string | null;
 }
 
 export interface SupplierBrandGroup {
@@ -105,7 +108,7 @@ export function supplierSheetRow(
     size: supplySizeText(line),
     quantity: line.quantity,
     pile: summary.base.pleatName,
-    details: line.options,
+    details: optionsSummary(layer, { gather: false }),
     note: layer.note,
     status: layer.supplyStatus,
   };
@@ -170,7 +173,7 @@ export interface SupplierSheet {
   /** Sağ üst: kendi firmamız. */
   shop: { initials: string; name: string; address: string | null; phone: string | null };
   title: 'Sipariş Föyü';
-  /** "Sipariş #N · GG.AA.YYYY"; çok işli föyde "GG.AA.YYYY · 3 iş · 7 ürün". */
+  /** "Sipariş #N · Ad Soyad · GG.AA.YYYY"; çok işli föyde "GG.AA.YYYY · 3 iş · 7 ürün". */
   orderLine: string;
   rows: SupplierSheetRow[];
   /** Paylaş açık mı: satır yoksa `false`, ekran "Gönderilecek ürün yok" der. */
@@ -191,6 +194,7 @@ export function supplierSheetSupplier(name: string, brand: Brand | null): Suppli
 
 export interface SupplierSheetInput {
   order: Order;
+  customerName: string | null;
   group: SupplierBrandGroup;
   shop: ShopSettings;
   /** "Daha önce gönderilenler de olsun": kapalıysa yalnız `not_ordered` satırlar. */
@@ -208,7 +212,7 @@ export function buildSupplierSheet(input: SupplierSheetInput): SupplierSheet {
     supplier: supplierSheetSupplier(group.name, group.brand),
     shop: supplierSheetShop(shop),
     title: 'Sipariş Föyü',
-    orderLine: orderNumberLine(order.number, formatOrderDate(input.at)),
+    orderLine: orderNumberLine(order.number, formatOrderDate(input.at), input.customerName),
     rows,
     empty: rows.length === 0,
     layerIds: rows.map((row) => row.layerId),

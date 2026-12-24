@@ -348,13 +348,13 @@ describe('renderDocumentHtml: ödeme türü (Teslim Revize AU)', () => {
   });
 });
 
-describe('imalat föyünde müşteri bloğu yok (Teslim Revize BH)', () => {
-  it('müşteri adı, telefon ve "Müşteri" başlığı basılmaz; İş #N · tarih basılır; teklif müşteriyi basmaya devam eder', () => {
+describe('imalat föyünde müşteriden yalnız ad (Teslim Revize BH, BO)', () => {
+  it('İş #N · ad · tarih basılır; telefon, adres ve "Müşteri" başlığı basılmaz; teklif müşteriyi basmaya devam eder', () => {
     const data = input('Zeynep Kaya');
     data.customer = { name: 'Zeynep Kaya', address: 'Gizli Sokak 5', phone: '0555 111 22 33' };
     const production = renderDocumentHtml(buildOrderDocument(data, 'production'), '');
-    for (const secret of ['Zeynep', 'Gizli Sokak', '0555 111', '>Müşteri<']) expect(production).not.toContain(secret);
-    expect(production).toContain('İş #');
+    for (const secret of ['Gizli Sokak', '0555 111', '>Müşteri<']) expect(production).not.toContain(secret);
+    expect(production).toMatch(/İş #\d+ · Zeynep Kaya · /);
     expect(production).not.toContain('Sipariş');
     const quote = renderDocumentHtml(buildOrderDocument(data, 'quote'), '');
     expect(quote).toContain('Zeynep Kaya');

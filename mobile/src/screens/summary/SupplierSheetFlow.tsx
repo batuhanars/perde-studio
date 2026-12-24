@@ -9,6 +9,7 @@ import { buildSupplierSheet, brandGroupLabel, isBrandGroupAllSent, noProductWarn
 import type { Order } from '@shared/domain/order';
 import { previewSupplierSheet, printSupplierSheet, shareSupplierSheet } from '../../documents/exportDocument';
 import { useCatalogStore } from '../../store/catalogStore';
+import { useCustomerStore } from '../../store/customerStore';
 import { useMeasurementStore } from '../../store/measurementStore';
 import { clampWidth, LAYOUT, TOUCH } from '../../theme/layout';
 import { ToggleSwitch } from '../measurement/components/ToggleSwitch';
@@ -32,6 +33,7 @@ export function SupplierSheetFlow({ order, open, onClose }: SupplierSheetFlowPro
   const pleatTypes = useCatalogStore((state) => state.pleatTypes);
   const variants = useCatalogStore((state) => state.productVariants);
   const shop = useCatalogStore((state) => state.settings);
+  const customerName = useCustomerStore((state) => state.customers.find((customer) => customer.id === order.customerId)?.name ?? null);
   const markLayersOrdered = useMeasurementStore((state) => state.markLayersOrdered);
 
   const [groupKey, setGroupKey] = useState<string | null>(null);
@@ -43,8 +45,8 @@ export function SupplierSheetFlow({ order, open, onClose }: SupplierSheetFlowPro
   const group = groupKey === null ? undefined : summary.groups.find((candidate) => candidate.key === groupKey);
   const sheet = useMemo(
     // `at` her geçerli üretimde yeniden alınır (gün değişimi için); `order` değişince (Evet sonrası) satırlar da güncellenir.
-    () => (group === undefined ? null : buildSupplierSheet({ order, group, shop, includeSent, at: new Date().toISOString() })),
-    [order, group, shop, includeSent],
+    () => (group === undefined ? null : buildSupplierSheet({ order, customerName, group, shop, includeSent, at: new Date().toISOString() })),
+    [order, customerName, group, shop, includeSent],
   );
 
   const latest = useRef(0);

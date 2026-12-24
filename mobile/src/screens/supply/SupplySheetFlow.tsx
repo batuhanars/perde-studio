@@ -8,6 +8,7 @@ import { useExportRunner } from '../../components/shared/useExportRunner';
 import { AppText } from '../../components/ui/AppText';
 import { previewSupplierSheet, printSupplierSheet, shareSupplierSheet } from '../../documents/exportDocument';
 import { useCatalogStore } from '../../store/catalogStore';
+import { useCustomerStore } from '../../store/customerStore';
 import { useMeasurementStore } from '../../store/measurementStore';
 
 /** Düğmeye basıldığı andaki föy isteği: kartın markası ve föye girecek katmanlar. */
@@ -32,14 +33,15 @@ export function SupplySheetFlow({ request, onSent, onClose }: SupplySheetFlowPro
   const variants = useCatalogStore((state) => state.productVariants);
   const shop = useCatalogStore((state) => state.settings);
   const orders = useMeasurementStore((state) => state.orders);
+  const customers = useCustomerStore((state) => state.customers);
   const [uri, setUri] = useState<string | null>(null);
   const { run } = useExportRunner();
 
   // "Evet" sonrası `orders` değişir ama föyün içeriği (katman listesi) aynı kalır.
   const sheet = useMemo(
     () =>
-      buildSupplySheet({ orders, group: request.group, layers: request.layers, fabrics, pleatTypes, variants, shop, at: new Date().toISOString() }),
-    [orders, request, fabrics, pleatTypes, variants, shop]
+      buildSupplySheet({ orders, customers, group: request.group, layers: request.layers, fabrics, pleatTypes, variants, shop, at: new Date().toISOString() }),
+    [orders, customers, request, fabrics, pleatTypes, variants, shop]
   );
 
   const latest = useRef(0);

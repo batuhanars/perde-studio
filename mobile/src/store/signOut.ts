@@ -6,6 +6,7 @@ import { useAuthStore } from './authStore';
 import { clearSyncCache, readSyncCache } from './syncCache';
 import { useSyncStore } from './syncStore';
 import { useBackupStore } from './backupStore';
+import { useReportPinStore } from './reportPinStore';
 import type { SignOutBlock } from '../screens/settings/signOutTexts';
 
 /**
@@ -82,5 +83,10 @@ export async function performSignOut(): Promise<SignOutResult> {
     rejections: [],
   });
   await useAuthStore.getState().completeSignOut();
+  // PIN hesabındır, tabletin değil: sonraki hesap eskisinin PIN'ine takılmasın. Silinemezse çıkış yine tamamlanır.
+  await useReportPinStore
+    .getState()
+    .clear()
+    .catch((error: unknown) => console.warn('Rapor PIN silinemedi', error));
   return { ok: true };
 }
