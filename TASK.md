@@ -2924,4 +2924,4 @@ Contract: `contracts/archive/TESLIM_REVIZE_BM_CONTRACT.md`
 
 ## Dışa Aktar (contracts/DISA_AKTAR_CONTRACT.md)
 - [x] DA1 panel: Verilerimi Dışa Aktar (Excel), commit
-- [ ] DA2 tablet: Yedek Al yalnız gönderilmemiş kayıt varken
+- [x] DA2 tablet: Yedek Al yalnız gönderilmemiş kayıt varken, commit; emülatör PM'de

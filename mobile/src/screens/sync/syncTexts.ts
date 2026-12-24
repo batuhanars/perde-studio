@@ -209,3 +209,22 @@ export function rejectionText(rejection: { reason: RejectReason; detail: string 
     }
   }
 }
+
+/**
+ * Buluta gitmemiş veri var mı (Dışa Aktar DA2): senkron panelinde Yedek Al yalnız bu hâlde çizilir.
+ */
+export function hasUnsentData(input: {
+  pendingOrderCount: number;
+  pendingCustomerCount: number;
+  pendingSettings: boolean;
+  rejectionCount: number;
+  awaitingInitialUpload: boolean;
+}): boolean {
+  return (
+    input.pendingOrderCount > 0 ||
+    input.pendingCustomerCount > 0 ||
+    input.pendingSettings ||
+    input.rejectionCount > 0 ||
+    input.awaitingInitialUpload
+  );
+}

@@ -1,4 +1,4 @@
-import { useMemo } from 'react';
+import { useMemo, useState } from 'react';
 import { Modal, Pressable, ScrollView, useWindowDimensions, View } from 'react-native';
 
 import { AppText } from '../../components/ui/AppText';
@@ -10,9 +10,9 @@ import { useSyncStore } from '../../store/syncStore';
 import { clampWidth, LAYOUT, TOUCH } from '../../theme/layout';
 import { BackupPanelContent } from '../backup/components/BackupPanelContent';
 import { useBackupActions } from '../backup/useBackupActions';
-import { SYNC_BAR_TEXT, rejectionText } from './syncTexts';
+import { SYNC_BAR_TEXT, hasUnsentData, rejectionText } from './syncTexts';
 import { useSyncActions } from './useSyncActions';
-import { useSyncPanelLine } from './useSyncStatus';
+import { useRefreshPendingOnMount, useSyncPanelLine } from './useSyncStatus';
 
 interface SyncPanelProps {
   visible: boolean;
@@ -28,7 +28,8 @@ const LINE_TEXT_CLASS = { error: 'text-danger-fg', warn: 'text-eksik-text', neut
 /**
  * Senkron paneli (Senkron K4c, contract §4): `BackupPanel` iskeleti (uygulama içi kutu, köşe 18, başlık şeridi +
  * kapatma). Route değil. Yukarıdan aşağı: durum + "Şimdi Gönder" (ilk yükleme bekliyorsa "Buluta Gönder"),
- * gönderilemeyen değişiklikler, Yedek Al (pilot boyunca; Geri Yükle `canRestoreBackup` ile zaten gizli).
+ * gönderilemeyen değişiklikler, Yedek Al (DA2: yalnız buluta gitmemiş kayıt varken; Geri Yükle `canRestoreBackup`
+ * ile zaten gizli). Bölüm bir kez göründüyse panel kapanana kadar kalır: eşitleme bitince parmağın altından kaybolmaz.
  */
 export function SyncPanel({ visible, onClose }: SyncPanelProps) {
   const { width: screenWidth } = useWindowDimensions();
@@ -39,6 +40,22 @@ export function SyncPanel({ visible, onClose }: SyncPanelProps) {
   const isOwner = useAuthStore((state) => state.status?.role === 'owner');
   const { syncing, disabled, syncNow, startInitialUpload } = useSyncActions();
   const { busy, takeBackup, restoreBackup } = useBackupActions(onClose);
+  useRefreshPendingOnMount(visible);
+
+  const unsent = useSyncStore((state) =>
+    hasUnsentData({
+      pendingOrderCount: state.pendingOrderCount,
+      pendingCustomerCount: state.pendingCustomerCount,
+      pendingSettings: state.pendingSettings,
+      rejectionCount: state.rejections.length,
+      awaitingInitialUpload: state.awaitingInitialUpload,
+    }),
+  );
+  // Render sırasında state güncellemesi (React'in "önceki render'ı hatırla" deseni): effect gecikmesi olmadan.
+  const [backupShown, setBackupShown] = useState(false);
+  const keepBackup = visible && (backupShown || unsent);
+  if (keepBackup !== backupShown) setBackupShown(keepBackup);
+  const showBackup = keepBackup || busy !== null;
 
   // Satırın ne olduğu yerel veriden okunur; yalnız panel açıkken ve liste değişince.
   const views = useMemo(
@@ -134,10 +151,11 @@ export function SyncPanel({ visible, onClose }: SyncPanelProps) {
                 )}
               </View>
 
-              {/* Yedek Al: bugünkü panel içeriği aynen; Geri Yükle senkron modunda zaten gizli (K4b `canRestoreBackup`). */}
-              <View className="border-t border-line">
-                <BackupPanelContent busy={busy} onTakeBackup={takeBackup} onRestoreBackup={restoreBackup} />
-              </View>
+              {showBackup && (
+                <View className="border-t border-line">
+                  <BackupPanelContent busy={busy} onTakeBackup={takeBackup} onRestoreBackup={restoreBackup} unsent />
+                </View>
+              )}
             </ScrollView>
           </View>
         </View>

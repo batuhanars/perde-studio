@@ -6,7 +6,7 @@ import { useAuthStore } from '../../../store/authStore';
 import { useBackupStore } from '../../../store/backupStore';
 import { canRestoreBackupFor } from '../../../store/restoreGate';
 import { type BackupBusy } from '../useBackupActions';
-import { BACKUP_INTRO_TEXT } from '../backupTexts';
+import { BACKUP_INTRO_TEXT, BACKUP_UNSENT_TEXT } from '../backupTexts';
 import { useBackupStatus } from '../useBackupStatus';
 
 /** Düğme yüksekliği (contract §6b: 52). */
@@ -16,13 +16,15 @@ interface BackupPanelContentProps {
   busy: BackupBusy;
   onTakeBackup: () => void;
   onRestoreBackup: () => void;
+  /** Senkron panelindeki hâli (DA2): yedek yaşı ve "zamanı geldi" yok, metin gönderilmemiş kayıtları söyler. */
+  unsent?: boolean;
 }
 
 /**
  * Yedekleme panelinin içeriği (contract §6b). Ayrı component: ileride Ayarlar
  * ekranı gelince bir kart olarak taşınabilir (Y7).
  */
-export function BackupPanelContent({ busy, onTakeBackup, onRestoreBackup }: BackupPanelContentProps) {
+export function BackupPanelContent({ busy, onTakeBackup, onRestoreBackup, unsent = false }: BackupPanelContentProps) {
   const lastBackupAt = useBackupStore((state) => state.lastBackupAt);
   const status = useBackupStatus();
   const disabled = busy !== null;
@@ -31,23 +33,25 @@ export function BackupPanelContent({ busy, onTakeBackup, onRestoreBackup }: Back
 
   return (
     <View className="gap-4 p-6">
-      <View className="gap-1">
-        <AppText variant="body" className="font-sans-bold text-[17px] text-text">
-          {lastBackupAt === null ? 'Henüz yedek alınmadı.' : `Son yedek: ${formatBackupDate(lastBackupAt)}`}
-        </AppText>
-        {status.due ? (
-          <AppText variant="body" className="font-sans-medium text-[15px] text-eksik-text">
-            Yedek almanın zamanı geldi.
+      {unsent ? null : (
+        <View className="gap-1">
+          <AppText variant="body" className="font-sans-bold text-[17px] text-text">
+            {lastBackupAt === null ? 'Henüz yedek alınmadı.' : `Son yedek: ${formatBackupDate(lastBackupAt)}`}
           </AppText>
-        ) : status.kind === 'taken' ? (
-          <AppText variant="body" className="font-sans-medium text-[15px] text-text-muted">
-            {formatBackupAge(status.days)}
-          </AppText>
-        ) : null}
-      </View>
+          {status.due ? (
+            <AppText variant="body" className="font-sans-medium text-[15px] text-eksik-text">
+              Yedek almanın zamanı geldi.
+            </AppText>
+          ) : status.kind === 'taken' ? (
+            <AppText variant="body" className="font-sans-medium text-[15px] text-text-muted">
+              {formatBackupAge(status.days)}
+            </AppText>
+          ) : null}
+        </View>
+      )}
 
       <AppText variant="body" className="font-sans-medium text-[15px] text-text-secondary">
-        {BACKUP_INTRO_TEXT}
+        {unsent ? BACKUP_UNSENT_TEXT : BACKUP_INTRO_TEXT}
       </AppText>
 
       <Pressable
