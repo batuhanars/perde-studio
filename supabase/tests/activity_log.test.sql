@@ -4,7 +4,7 @@ begin;
 
 create extension if not exists pgtap with schema extensions;
 
-select plan(38);
+select plan(40);
 
 create schema t;
 grant usage on schema t to authenticated, anon;
@@ -190,6 +190,15 @@ select is(t.n('deletion_requested') || ',' || t.n('deletion_cancelled'), '1,1', 
 select is(
   (select actor || ',' || source from public.activity_log where kind = 'sign_in'), 'member,panel',
   '16: panel girişi');
+select t.as('a');
+select public.log_sign_in();
+select t.server();
+select is(t.n('sign_in'), 1, '16b: 1 dakika içinde ikinci panel girişi yazılmaz');
+update public.activity_log set at = now() - interval '2 minutes' where kind = 'sign_in' and company_id = t.id('ca');
+select t.as('a');
+select public.log_sign_in();
+select t.server();
+select is(t.n('sign_in'), 2, '16c: 1 dakikadan sonra yeniden yazılır');
 
 insert into public.client_devices (member_id, company_id, client_id, app_version, app_build, os_version, device_model)
 values (t.id('b'), t.id('cb'), t.id('tab2'), '1.0.23', 24, '14', 'Tablet');
@@ -247,6 +256,8 @@ select t.server();
 -- ---------------------------------------------------------------------------
 -- Kayit hatasi yazmayi bozmaz
 -- ---------------------------------------------------------------------------
+-- Onceki panel girisi eskitilir ki 1 dakika kurali 30. denetimde yazmayi atlamasin.
+update public.activity_log set at = now() - interval '2 minutes' where kind = 'sign_in' and company_id = t.id('ca');
 alter table public.activity_log add constraint yk_boom check (false) not valid;
 select t.as('a');
 select is(

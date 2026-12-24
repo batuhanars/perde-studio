@@ -384,7 +384,8 @@ $$;
 create trigger client_devices_log_sign_in after insert on public.client_devices
   for each row execute function app.log_device_sign_in();
 
--- Panel girisi: parolayla basarili giristen sonra bir kez.
+-- Panel girisi: parolayla basarili giristen sonra bir kez. Ayni uyenin son 1 dakikada panel girisi varsa yazilmaz
+-- (art arda cagri kaydi sisirmesin; es zamanli cagride cift satir sorun degil).
 create function public.log_sign_in()
 returns void
 language plpgsql
@@ -396,6 +397,12 @@ declare
   v_company uuid := app.current_company_id();
 begin
   if v_company is null or not app.logging_enabled() then
+    return;
+  end if;
+  if exists (
+    select 1 from public.activity_log a
+    where a.company_id = v_company and a.member_id = v_member and a.kind = 'sign_in' and a.source = 'panel'
+      and a.at > clock_timestamp() - interval '1 minute') then
     return;
   end if;
   insert into public.activity_log (company_id, member_id, actor, source, kind)
