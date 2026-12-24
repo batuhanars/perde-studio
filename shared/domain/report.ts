@@ -166,7 +166,10 @@ export function buildReport({ orders, range, today }: ReportInput): Report {
   };
 }
 
-export type ReportPreset = 'thisMonth' | 'lastMonth' | 'thisYear';
+export type ReportPreset = 'today' | 'thisWeek' | 'thisMonth' | 'lastMonth' | 'thisYear';
+
+/** Seçim listesindeki sıra (panel); tablet kendi kısa listesini kullanır. */
+export const REPORT_PRESETS: readonly ReportPreset[] = ['today', 'thisWeek', 'thisMonth', 'lastMonth', 'thisYear'];
 
 function pad(value: number): string {
   return String(value).padStart(2, '0');
@@ -176,8 +179,21 @@ function lastDayOf(year: number, month: number): number {
   return new Date(year, month, 0).getDate();
 }
 
-/** Hazır aralıklar (bugüne göre, `YYYY-MM-DD`): bu ay, geçen ay (ocakta önceki yılın aralığı), bu yıl. */
+/** Takvim günü kaydırma (`YYYY-MM-DD`), saat dilimi etkisiz. */
+function shiftDays(day: string, days: number): string {
+  const date = new Date(`${day}T00:00:00Z`);
+  date.setUTCDate(date.getUTCDate() + days);
+  return date.toISOString().slice(0, 10);
+}
+
+/** Hazır aralıklar (bugüne göre, `YYYY-MM-DD`): bugün, bu hafta (pazartesi–pazar), bu ay, geçen ay (ocakta önceki yılın aralığı), bu yıl. */
 export function reportPresetRange(preset: ReportPreset, today: string): DateRange {
+  if (preset === 'today') return { from: today, to: today };
+  if (preset === 'thisWeek') {
+    const sinceMonday = (new Date(`${today}T00:00:00Z`).getUTCDay() + 6) % 7;
+    const from = shiftDays(today, -sinceMonday);
+    return { from, to: shiftDays(from, 6) };
+  }
   const year = Number(today.slice(0, 4));
   const month = Number(today.slice(5, 7));
   if (preset === 'thisYear') return { from: `${year}-01-01`, to: `${year}-12-31` };
@@ -188,32 +204,39 @@ export function reportPresetRange(preset: ReportPreset, today: string): DateRang
   };
 }
 
+/** Aralığın hazır karşılığı; elle seçilmişse `null`. */
+export function reportPresetOf(range: DateRange, today: string): ReportPreset | null {
+  return (
+    REPORT_PRESETS.find((preset) => {
+      const target = reportPresetRange(preset, today);
+      return target.from === range.from && target.to === range.to;
+    }) ?? null
+  );
+}
+
 export interface ReportComparison {
   preset: ReportPreset;
   range: DateRange;
 }
 
 /**
- * Hazır aralığın kıyas dönemi. Süren dönem (bu ay, bu yıl) önceki dönemin aynı gününe kadar olan kısmıyla kıyaslanır:
+ * Hazır aralığın kıyas dönemi. Süren dönem (bu hafta, bu ay, bu yıl) önceki dönemin aynı gününe kadar olan kısmıyla kıyaslanır:
  * yarım ay tam ayla kıyaslanırsa hep düşüş görünür. Elle seçilen aralıkta kıyas yok (`null`).
  */
 export function reportComparison(range: DateRange, today: string): ReportComparison | null {
-  const matches = (preset: ReportPreset) => {
-    const target = reportPresetRange(preset, today);
-    return target.from === range.from && target.to === range.to;
-  };
+  const preset = reportPresetOf(range, today);
+  if (preset === null) return null;
   const day = Number(today.slice(8, 10));
-  if (matches('thisMonth')) {
+  if (preset === 'today') return { preset, range: { from: shiftDays(today, -1), to: shiftDays(today, -1) } };
+  if (preset === 'thisWeek') return { preset, range: { from: shiftDays(range.from, -7), to: shiftDays(today, -7) } };
+  if (preset === 'lastMonth') return { preset, range: reportPresetRange('lastMonth', range.from) };
+  if (preset === 'thisMonth') {
     const { from, to } = reportPresetRange('lastMonth', today);
-    return { preset: 'thisMonth', range: { from, to: `${from.slice(0, 8)}${pad(Math.min(day, Number(to.slice(8, 10))))}` } };
+    return { preset, range: { from, to: `${from.slice(0, 8)}${pad(Math.min(day, Number(to.slice(8, 10))))}` } };
   }
-  if (matches('lastMonth')) return { preset: 'lastMonth', range: reportPresetRange('lastMonth', range.from) };
-  if (matches('thisYear')) {
-    const year = Number(today.slice(0, 4)) - 1;
-    const month = Number(today.slice(5, 7));
-    return { preset: 'thisYear', range: { from: `${year}-01-01`, to: `${year}-${pad(month)}-${pad(Math.min(day, lastDayOf(year, month)))}` } };
-  }
-  return null;
+  const year = Number(today.slice(0, 4)) - 1;
+  const month = Number(today.slice(5, 7));
+  return { preset, range: { from: `${year}-01-01`, to: `${year}-${pad(month)}-${pad(Math.min(day, lastDayOf(year, month)))}` } };
 }
 
 /** Yüzde değişim (tam sayı); önceki dönem 0 ise anlamlı yüzde yoktur (`null`). */

@@ -1,5 +1,5 @@
 import type { Order } from './order';
-import { buildReport, formatReportRange, percentChange, reportComparison, reportPresetRange } from './report';
+import { buildReport, formatReportRange, percentChange, reportComparison, reportPresetOf, reportPresetRange, type ReportPreset } from './report';
 import type { ProductLayer, Room } from './types';
 
 const RANGE = { from: '2026-12-01', to: '2026-12-31' };
@@ -176,7 +176,7 @@ describe('reportPresetRange / formatReportRange', () => {
 });
 
 describe('reportComparison / percentChange', () => {
-  const compare = (preset: 'thisMonth' | 'lastMonth' | 'thisYear', today: string) => reportComparison(reportPresetRange(preset, today), today)?.range;
+  const compare = (preset: ReportPreset, today: string) => reportComparison(reportPresetRange(preset, today), today)?.range;
 
   it('bu ay, geçen ayın aynı gününe kadar kıyaslanır', () => {
     expect(compare('thisMonth', '2026-12-24')).toEqual({ from: '2026-11-01', to: '2026-11-24' });
@@ -195,6 +195,25 @@ describe('reportComparison / percentChange', () => {
   it('bu yıl, geçen yılın aynı gününe kadar kıyaslanır (29 Şubat dahil)', () => {
     expect(compare('thisYear', '2026-12-24')).toEqual({ from: '2025-01-01', to: '2025-12-24' });
     expect(compare('thisYear', '2028-02-29')).toEqual({ from: '2027-01-01', to: '2027-02-28' });
+  });
+
+  it('bugün, dünle kıyaslanır (yıl başı dahil)', () => {
+    expect(reportPresetRange('today', '2026-12-24')).toEqual({ from: '2026-12-24', to: '2026-12-24' });
+    expect(compare('today', '2027-01-01')).toEqual({ from: '2026-12-31', to: '2026-12-31' });
+  });
+
+  it('bu hafta pazartesiden pazara; geçen haftanın aynı gününe kadar kıyaslanır', () => {
+    // 2026-12-24 perşembe, 2026-12-27 pazar, 2026-12-28 pazartesi.
+    expect(reportPresetRange('thisWeek', '2026-12-24')).toEqual({ from: '2026-12-21', to: '2026-12-27' });
+    expect(reportPresetRange('thisWeek', '2026-12-27')).toEqual({ from: '2026-12-21', to: '2026-12-27' });
+    expect(reportPresetRange('thisWeek', '2026-12-28')).toEqual({ from: '2026-12-28', to: '2027-01-03' });
+    expect(compare('thisWeek', '2026-12-24')).toEqual({ from: '2026-12-14', to: '2026-12-17' });
+  });
+
+  it('aralığın hazır karşılığı bulunur, elle seçilende null', () => {
+    const presets: ReportPreset[] = ['today', 'thisWeek', 'thisMonth', 'lastMonth', 'thisYear'];
+    for (const preset of presets) expect(reportPresetOf(reportPresetRange(preset, '2026-12-24'), '2026-12-24')).toBe(preset);
+    expect(reportPresetOf({ from: '2026-12-03', to: '2026-12-09' }, '2026-12-24')).toBeNull();
   });
 
   it('elle seçilen aralıkta kıyas yok', () => {

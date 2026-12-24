@@ -8,7 +8,15 @@
     "previousMonth": "Önceki ay",
     "nextMonth": "Sonraki ay",
     "previousYear": "Önceki yıl",
-    "nextYear": "Sonraki yıl"
+    "nextYear": "Sonraki yıl",
+    "presets": "Hazır aralıklar",
+    "preset": {
+      "today": "Bugün",
+      "thisWeek": "Bu hafta",
+      "thisMonth": "Bu ay",
+      "lastMonth": "Geçen ay",
+      "thisYear": "Bu yıl"
+    }
   },
   "validation": {
     "required": "Bu alan zorunludur",
@@ -697,7 +705,8 @@
   "catalog": {
     "title": "Katalog",
     "searchPlaceholder": "Marka, model veya renk ara",
-    "allBrands": "Tümü",
+    "allBrands": "Tüm markalar",
+    "brandFilter": "Marka",
     "edit": "Düzenle",
     "rowMenu": "{label} işlemleri",
     "columns": {
@@ -737,6 +746,14 @@
     },
     "brandList": {
       "empty": "Henüz marka yok.",
+      "noMatch": "Bu aramayla eşleşen marka yok.",
+      "search": "Marka, tedarikçi veya telefon ara",
+      "usage": {
+        "label": "Kayıt durumu",
+        "all": "Tümü",
+        "used": "Kaydı olan",
+        "unused": "Kaydı olmayan"
+      },
       "name": "Marka",
       "supplier": "Tedarikçi Firma",
       "phone": "Telefon",
@@ -801,9 +818,6 @@
     "searchLabel": "Kayıtlarda ara",
     "statusFilter": {
       "label": "İş durumu"
-    },
-    "filter": {
-      "thisMonth": "Bu ay"
     },
     "columns": {
       "customer": "Müşteri",
@@ -1248,12 +1262,6 @@
     "asTable": "Tablo olarak gör"
   },
   "report": {
-    "rangeLabel": "Tarih aralığı",
-    "preset": {
-      "thisMonth": "Bu ay",
-      "lastMonth": "Geçen ay",
-      "thisYear": "Bu yıl"
-    },
     "revenue": "Ciro",
     "received": "Alınan Ödeme",
     "receivable": "Açık Alacak",
@@ -1279,6 +1287,8 @@
     "more": "+{count} iş daha",
     "monthlyHint": "Son 12 ay",
     "compare": {
+      "today": "düne göre",
+      "thisWeek": "geçen haftanın aynı gününe göre",
       "thisMonth": "geçen ayın aynı gününe göre",
       "lastMonth": "önceki aya göre",
       "thisYear": "geçen yılın aynı gününe göre",

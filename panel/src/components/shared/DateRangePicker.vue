@@ -27,28 +27,42 @@ import {
   type DateRange as CalendarRangeValue,
 } from 'reka-ui'
 import { normalizeDateRange, type DateRange } from '@shared/domain/archiveSearch'
-import { formatReportRange } from '@shared/domain/report'
+import {
+  formatReportRange,
+  REPORT_PRESETS,
+  reportPresetOf,
+  reportPresetRange,
+  type ReportPreset,
+} from '@shared/domain/report'
+import { istanbulToday } from '@/lib/dates'
 import { cn } from '@/lib/utils'
 import { buttonVariants } from '@/components/ui/button'
 
-/** Tek kutuda tarih aralığı: iki güne basılınca aralık kurulur ve takvim kapanır; yarım seçim uygulanmaz. */
+/** Tek kutuda tarih aralığı: solda hazır aralıklar, sağda takvim. Hazır aralığa ya da takvimde iki güne basılınca aralık kurulur ve takvim kapanır; yarım seçim uygulanmaz. */
 defineOptions({ inheritAttrs: false })
 defineProps<{
   id?: string
   /** Aralık boş bırakılabiliyorsa temizleme düğmesi çizilir. */
   clearable?: boolean
+  /** Pencerenin hizası: kutu sayfanın sağındaysa `end`. */
+  align?: 'start' | 'end'
 }>()
 const range = defineModel<DateRange | null>('range', { required: true })
 
 const { t } = useI18n()
 const open = ref(false)
 const draft = shallowRef<CalendarRangeValue>({ start: undefined, end: undefined })
-const wide = useMediaQuery('(min-width: 640px)')
+const wide = useMediaQuery('(min-width: 768px)')
 const months = computed(() => (wide.value ? 2 : 1))
 
-const label = computed(() =>
-  range.value ? formatReportRange(range.value) : t('dateRange.placeholder'),
-)
+// Gün her açılışta yeniden okunur (gece yarısını geçen açık sekme).
+const day = ref(istanbulToday())
+const preset = computed(() => (range.value ? reportPresetOf(range.value, day.value) : null))
+const label = computed(() => {
+  if (!range.value) return t('dateRange.placeholder')
+  const dates = formatReportRange(range.value)
+  return preset.value ? `${t(`dateRange.preset.${preset.value}`)} · ${dates}` : dates
+})
 /** Son ay sağda: seçilen (yoksa bu ay) ve öncesi birlikte görünür. */
 const firstMonth = computed<DateValue>(() => {
   const last = range.value ? parseDate(range.value.to) : today(getLocalTimeZone())
@@ -57,6 +71,7 @@ const firstMonth = computed<DateValue>(() => {
 
 watch(open, (isOpen) => {
   if (!isOpen) return
+  day.value = istanbulToday()
   draft.value = {
     start: range.value ? parseDate(range.value.from) : undefined,
     end: range.value ? parseDate(range.value.to) : undefined,
@@ -67,6 +82,11 @@ function select(value: CalendarRangeValue): void {
   draft.value = value
   if (!value.start || !value.end) return
   range.value = normalizeDateRange(value.start.toString(), value.end.toString())
+  open.value = false
+}
+
+function selectPreset(value: ReportPreset): void {
+  range.value = reportPresetRange(value, day.value)
   open.value = false
 }
 
@@ -95,14 +115,33 @@ const NAV_BUTTON = cn(buttonVariants({ variant: 'ghost', size: 'icon-sm' }))
       </PopoverTrigger>
       <PopoverPortal>
         <PopoverContent
-          align="start"
+          :align="align ?? 'start'"
           :side-offset="4"
           :collision-padding="8"
           @open-auto-focus.prevent
           :aria-label="$t('dateRange.label')"
-          class="bg-popover text-popover-foreground data-[state=open]:animate-in data-[state=closed]:animate-out data-[state=closed]:fade-out-0 data-[state=open]:fade-in-0 z-50 max-h-(--reka-popover-content-available-height) overflow-y-auto rounded-md border p-3 shadow-md motion-reduce:animate-none"
+          class="bg-popover text-popover-foreground data-[state=open]:animate-in data-[state=closed]:animate-out data-[state=closed]:fade-out-0 data-[state=open]:fade-in-0 z-50 max-h-(--reka-popover-content-available-height) overflow-y-auto rounded-md border shadow-md motion-reduce:animate-none md:flex"
         >
+          <div
+            class="flex flex-wrap gap-1 border-b p-3 md:w-36 md:shrink-0 md:flex-col md:flex-nowrap md:border-r md:border-b-0"
+            role="group"
+            :aria-label="$t('dateRange.presets')"
+          >
+            <Button
+              v-for="value in REPORT_PRESETS"
+              :key="value"
+              type="button"
+              size="sm"
+              :variant="preset === value ? 'default' : 'ghost'"
+              :aria-pressed="preset === value"
+              class="md:justify-start"
+              @click="selectPreset(value)"
+            >
+              {{ $t(`dateRange.preset.${value}`) }}
+            </Button>
+          </div>
           <RangeCalendarRoot
+            class="p-3"
             v-slot="{ weekDays, grid }"
             :model-value="draft"
             :default-placeholder="firstMonth"
@@ -146,7 +185,7 @@ const NAV_BUTTON = cn(buttonVariants({ variant: 'ghost', size: 'icon-sm' }))
                 </RangeCalendarNext>
               </div>
             </RangeCalendarHeader>
-            <div class="mt-2 flex gap-6">
+            <div class="mt-2 flex justify-center gap-6">
               <div v-for="month in grid" :key="month.value.toString()">
                 <p class="mb-2 text-center text-sm font-medium" aria-hidden="true">
                   {{ titleOf(month.value) }}

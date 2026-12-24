@@ -1,6 +1,5 @@
 <script setup lang="ts">
 import { FileSpreadsheet, Hourglass, Printer, TrendingUp, Wallet } from 'lucide-vue-next'
-import type { DateRange } from '@shared/domain/archiveSearch'
 import type { AgeBucketKey } from '@shared/domain/accounting'
 import { istanbulDayKey } from '@shared/domain/accountAccess'
 import { formatOrderNumber } from '@shared/domain/order'
@@ -9,8 +8,7 @@ import {
   formatDayKey,
   PAYMENT_KIND_LABELS,
 } from '@shared/documents/accountingExport'
-import { accountingShop, downloadAccountingExcel, rangeFromQuery } from '@/lib/accounting'
-import { istanbulToday } from '@/lib/dates'
+import { accountingShop, downloadAccountingExcel } from '@/lib/accounting'
 import { formatMoney } from '@/lib/format'
 import AccountingTable, {
   type AccountingColumn,
@@ -19,21 +17,13 @@ import AccountingTable, {
 import TopReceivables from './components/TopReceivables.vue'
 
 const route = useRoute()
-const router = useRouter()
 const auth = useAuthStore()
 const { t } = useI18n()
 const companyData = useCompanyData()
 const { messageFor } = useErrorMessage()
 
 const state = computed(() => companyData.data.value)
-// Veri her yenilendiğinde gün de yeniden okunur (gece yarısını geçen açık sekme).
-const today = computed(() => (state.value, istanbulToday()))
-
-// Aralık adres çubuğunda: geri dönünce ve yazdırma sayfasında aynı kalır.
-const range = computed<DateRange>({
-  get: () => rangeFromQuery(route.query, today.value),
-  set: (value) => void router.replace({ query: { ...route.query, ...value } }),
-})
+const { today, range } = useReportRange()
 
 const report = computed(() =>
   state.value
@@ -250,7 +240,9 @@ async function downloadExcel(): Promise<void> {
       <h1 class="text-foreground text-2xl font-bold tracking-tight">
         {{ $t('accounting.title') }}
       </h1>
-      <div v-if="report" class="flex flex-wrap gap-2">
+      <div v-if="report" class="flex flex-wrap items-center gap-2">
+        <!-- Excel ve yazdırma seçili aralığa göre çıkar. -->
+        <DateRangePicker align="end" :range="range" @update:range="$event && (range = $event)" />
         <Button variant="outline" :disabled="exporting" @click="downloadExcel">
           <FileSpreadsheet class="size-4" aria-hidden="true" />
           {{ $t('accounting.excel') }}
@@ -274,8 +266,6 @@ async function downloadExcel(): Promise<void> {
         <AlertMessage v-if="exportFailed" variant="error">
           {{ $t('accounting.excelFailed') }}
         </AlertMessage>
-        <ReportRangePicker v-model:range="range" :today="today" />
-
         <div class="grid gap-4 sm:grid-cols-3">
           <StatCard
             v-for="total in totals"

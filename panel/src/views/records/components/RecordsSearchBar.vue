@@ -1,12 +1,9 @@
 <script setup lang="ts">
 import { Search } from 'lucide-vue-next'
 import type { DateRange } from '@shared/domain/archiveSearch'
-import type { CustomerFilter } from '@shared/domain/customer'
 import { CUSTOMER_STATUS_FILTERS, type CustomerStatusFilter } from '@shared/domain/customerStatus'
 
 defineProps<{
-  /** "Bu ay" aç/kapa düğmesi (Müşteriler); verilmezse çizilmez. */
-  showFilter?: boolean
   /** Durum çipleri (Teslim Revize BE): verilirse (`v-model:status`) çizilir. */
   showStatus?: boolean
   /** Tarih aralığı yok (müşteri detayındaki iş araması). */
@@ -16,7 +13,6 @@ defineProps<{
 }>()
 
 const query = defineModel<string>('query', { required: true })
-const filter = defineModel<CustomerFilter>('filter', { default: 'all' })
 const status = defineModel<CustomerStatusFilter>('status', { default: 'all' })
 const range = defineModel<DateRange | null>('range', { default: null })
 </script>
@@ -55,24 +51,6 @@ const range = defineModel<DateRange | null>('range', { default: null })
         {{ option.label }}
       </Button>
     </div>
-
-    <!-- Çizgi durum süzgecini tarih süzgecinden ayırır. -->
-    <Separator
-      v-if="showFilter && showStatus"
-      orientation="vertical"
-      class="hidden !h-6 sm:block"
-    />
-
-    <Button
-      v-if="showFilter"
-      type="button"
-      size="sm"
-      :variant="filter === 'thisMonth' ? 'default' : 'outline'"
-      :aria-pressed="filter === 'thisMonth'"
-      @click="filter = filter === 'thisMonth' ? 'all' : 'thisMonth'"
-    >
-      {{ $t('records.filter.thisMonth') }}
-    </Button>
 
     <DateRangePicker v-if="!hideRange" v-model:range="range" size="sm" clearable />
   </div>

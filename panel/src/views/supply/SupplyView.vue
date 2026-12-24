@@ -149,14 +149,6 @@ async function markSelected(status: SupplyStatus): Promise<void> {
                 </SelectItem>
               </SelectContent>
             </Select>
-            <div class="flex items-center gap-2">
-              <Switch
-                id="supply-urgent"
-                :model-value="filter.urgentOnly"
-                @update:model-value="setFilter({ urgent: $event ? '1' : null })"
-              />
-              <Label for="supply-urgent">{{ $t('supply.urgent') }}</Label>
-            </div>
             <div class="flex flex-wrap gap-2" role="group" :aria-label="$t('supply.statusLabel')">
               <Button
                 v-for="chip in chips"
@@ -170,6 +162,14 @@ async function markSelected(status: SupplyStatus): Promise<void> {
                 {{ chip.label ?? $t('supply.statusAll') }}
                 <span class="tabular-nums opacity-70">{{ chip.count }}</span>
               </Button>
+            </div>
+            <div class="flex items-center gap-2 sm:ml-auto">
+              <Switch
+                id="supply-urgent"
+                :model-value="filter.urgentOnly"
+                @update:model-value="setFilter({ urgent: $event ? '1' : null })"
+              />
+              <Label for="supply-urgent">{{ $t('supply.urgent') }}</Label>
             </div>
           </div>
 

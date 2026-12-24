@@ -22,7 +22,7 @@ import { fabricWriteEntries } from '@shared/sync/catalogWrite'
 import FabricFormSheet from './components/FabricFormSheet.vue'
 
 /**
- * Katalog ekranı (Web D8): tabletteki Katalog ekranının karşılığı. Beş grup sekmesi, arama, marka çipleri, tablo;
+ * Katalog ekranı (Web D8): tabletteki Katalog ekranının karşılığı. Beş grup sekmesi, arama, marka süzgeci, tablo;
  * ekle / düzenle / kaldır (= arşiv). Siparişe bağlı değil: düzenleme tutuşu yok, yazım hemen gider. Yazma yalnız
  * yönetici ve salt okunur olmayan hesapta açıktır (`useOwnerWrite`).
  */
@@ -59,12 +59,16 @@ watch(category, () => {
   brand.value = null
 })
 watch(brands, (list) => {
-  if (
-    brand.value !== null &&
-    !list.some((b) => b.toLocaleLowerCase('tr') === brand.value?.toLocaleLowerCase('tr'))
-  ) {
-    brand.value = null
-  }
+  if (brand.value === null) return
+  const key = brand.value.toLocaleLowerCase('tr')
+  brand.value = list.find((name) => name.toLocaleLowerCase('tr') === key) ?? null
+})
+
+/** Seçim listesi boş değer taşıyamaz; marka adıyla karışmayacak bir işaret. */
+const ALL_BRANDS = '__all__'
+const brandChoice = computed({
+  get: () => brand.value ?? ALL_BRANDS,
+  set: (value: string) => (brand.value = value === ALL_BRANDS ? null : value),
 })
 
 function openNew(): void {
@@ -154,26 +158,15 @@ async function remove(fabric: Fabric): Promise<void> {
                 :aria-label="$t('catalog.searchPlaceholder')"
               />
             </div>
-            <div v-if="brands.length > 0" class="flex min-w-0 flex-1 flex-wrap gap-2">
-              <Button
-                size="sm"
-                :variant="brand === null ? 'default' : 'outline'"
-                :aria-pressed="brand === null"
-                @click="brand = null"
-              >
-                {{ $t('catalog.allBrands') }}
-              </Button>
-              <Button
-                v-for="name in brands"
-                :key="name"
-                size="sm"
-                :variant="brand === name ? 'default' : 'outline'"
-                :aria-pressed="brand === name"
-                @click="brand = name"
-              >
-                {{ name }}
-              </Button>
-            </div>
+            <Select v-if="brands.length > 0" v-model="brandChoice">
+              <SelectTrigger class="w-full sm:w-56" :aria-label="$t('catalog.brandFilter')">
+                <SelectValue />
+              </SelectTrigger>
+              <SelectContent>
+                <SelectItem :value="ALL_BRANDS">{{ $t('catalog.allBrands') }}</SelectItem>
+                <SelectItem v-for="name in brands" :key="name" :value="name">{{ name }}</SelectItem>
+              </SelectContent>
+            </Select>
           </div>
           <EmptyState v-if="emptyMessage !== null" bare :text="emptyMessage" />
           <Table v-else>

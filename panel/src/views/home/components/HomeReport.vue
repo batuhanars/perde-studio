@@ -1,6 +1,5 @@
 <script setup lang="ts">
 import { ClipboardList, Hourglass, TrendingUp, Wallet } from 'lucide-vue-next'
-import type { DateRange } from '@shared/domain/archiveSearch'
 import {
   missingMeasurementJobs,
   monthlySeries,
@@ -10,8 +9,6 @@ import {
 import { formatOrderNumber } from '@shared/domain/order'
 import { buildReport } from '@shared/domain/report'
 import { formatDayKey } from '@shared/documents/accountingExport'
-import { rangeFromQuery } from '@/lib/accounting'
-import { istanbulToday } from '@/lib/dates'
 import { formatMoney } from '@/lib/format'
 import HomeJobList from './HomeJobList.vue'
 import HomeRecentPayments from './HomeRecentPayments.vue'
@@ -20,20 +17,13 @@ const MONTHS = 12
 const UPCOMING_DAYS = 14
 const RECENT_PAYMENTS = 6
 
-const route = useRoute()
-const router = useRouter()
 const { t } = useI18n()
 const companyData = useCompanyData()
 const { messageFor } = useErrorMessage()
 
 const state = computed(() => companyData.data.value)
-// Veri her yenilendiğinde gün de yeniden okunur (gece yarısını geçen açık sekme).
-const today = computed(() => (state.value, istanbulToday()))
-
-const range = computed<DateRange>({
-  get: () => rangeFromQuery(route.query, today.value),
-  set: (value) => void router.replace({ query: { ...route.query, ...value } }),
-})
+// Aralığın kutusu sayfa başlığında (`HomeView`).
+const { today, range } = useReportRange()
 
 const report = computed(() =>
   state.value
@@ -140,8 +130,6 @@ const missingJobs = computed(() =>
     @retry="companyData.refetch()"
   >
     <div v-if="report" class="space-y-6">
-      <ReportRangePicker v-model:range="range" :today="today" />
-
       <div class="grid gap-4 sm:grid-cols-2 xl:grid-cols-4">
         <StatCard
           :label="$t('report.revenue')"

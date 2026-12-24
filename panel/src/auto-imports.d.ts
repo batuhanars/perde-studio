@@ -289,6 +289,7 @@ declare global {
   const useRecordActions: typeof import('./composables/useRecordActions').useRecordActions
   const useRefHistory: typeof import('@vueuse/core').useRefHistory
   const useReportDelta: typeof import('./composables/useReportDelta').useReportDelta
+  const useReportRange: typeof import('./composables/useReportRange').useReportRange
   const useResizeObserver: typeof import('@vueuse/core').useResizeObserver
   const useResolveError: typeof import('./composables/useAdminLogs').useResolveError
   const useRoute: typeof import('vue-router').useRoute
@@ -685,6 +686,7 @@ declare module 'vue' {
     readonly useRecordActions: UnwrapRef<typeof import('./composables/useRecordActions')['useRecordActions']>
     readonly useRefHistory: UnwrapRef<typeof import('@vueuse/core')['useRefHistory']>
     readonly useReportDelta: UnwrapRef<typeof import('./composables/useReportDelta')['useReportDelta']>
+    readonly useReportRange: UnwrapRef<typeof import('./composables/useReportRange')['useReportRange']>
     readonly useResizeObserver: UnwrapRef<typeof import('@vueuse/core')['useResizeObserver']>
     readonly useResolveError: UnwrapRef<typeof import('./composables/useAdminLogs')['useResolveError']>
     readonly useRoute: UnwrapRef<typeof import('vue-router')['useRoute']>

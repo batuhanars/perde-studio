@@ -7,6 +7,7 @@ const auth = useAuthStore()
 const { status, usage, statusState } = storeToRefs(auth)
 const { t } = useI18n()
 const { current: deletion } = useAccountDeletion()
+const { range } = useReportRange()
 </script>
 
 <template>
@@ -25,7 +26,9 @@ const { current: deletion } = useAccountDeletion()
       <Button variant="outline" @click="auth.loadStatus()">{{ t('common.retry') }}</Button>
     </div>
 
-    <HomeSummary v-else-if="status" :status="status" :usage="usage" />
+    <HomeSummary v-else-if="status" :status="status" :usage="usage">
+      <DateRangePicker align="end" :range="range" @update:range="$event && (range = $event)" />
+    </HomeSummary>
 
     <p v-else-if="statusState === 'ready'" class="text-muted-foreground text-sm">
       {{ t('home.noCompany') }}

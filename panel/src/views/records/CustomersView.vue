@@ -1,11 +1,7 @@
 <script setup lang="ts">
 import { Plus } from 'lucide-vue-next'
 import type { DateRange } from '@shared/domain/archiveSearch'
-import {
-  activeCustomers,
-  emptyCustomersMessage,
-  type CustomerFilter,
-} from '@shared/domain/customer'
+import { activeCustomers, emptyCustomersMessage } from '@shared/domain/customer'
 import { isUnfilteredCustomerList, type CustomerStatusFilter } from '@shared/domain/customerStatus'
 import { activeOrders } from '@shared/domain/order'
 import CustomerFormSheet from './components/CustomerFormSheet.vue'
@@ -21,12 +17,11 @@ const { t } = useI18n()
 
 const formOpen = ref(false)
 const query = ref('')
-const filter = ref<CustomerFilter>('all')
 const range = ref<DateRange | null>(null)
 const status = ref<CustomerStatusFilter>('all')
 
 const state = computed(() => companyData.data.value)
-const result = useArchiveSearch(state, filter, query, range, status)
+const result = useArchiveSearch(state, 'all', query, range, status)
 
 // Kayıt hiç yok ↔ hepsi arşivli: iki ayrı metin (tabletteki `emptyCustomersMessage`).
 const emptyMessage = computed(() =>
@@ -50,7 +45,7 @@ const grouped = computed(() =>
   isUnfilteredCustomerList({
     query: query.value,
     range: range.value,
-    filter: filter.value,
+    filter: 'all',
     status: status.value,
   }),
 )
@@ -88,10 +83,8 @@ function openCustomer(id: string): void {
         <RecordsSearchBar
           class="border-b px-4 py-3"
           v-model:query="query"
-          v-model:filter="filter"
           v-model:range="range"
           v-model:status="status"
-          show-filter
           show-status
         />
         <SearchResults
