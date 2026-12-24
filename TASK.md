@@ -2921,3 +2921,7 @@ Contract: `contracts/archive/TESLIM_REVIZE_BM_CONTRACT.md`
 - [x] DR2 dev: panel rozetleri (yönetici canlı, firma Destek rozeti), commit
 - [x] DR3 dev: panelde açık yazışma ve liste anlık (vurgu, "Yeni mesaj"), commit
 - [ ] PM: §7 kabul, canlı kurulum (sahibi onayı), AAB 1.0.23
+
+## Dışa Aktar (contracts/DISA_AKTAR_CONTRACT.md)
+- [ ] DA1 panel: Verilerimi Dışa Aktar (Excel)
+- [ ] DA2 tablet: Yedek Al yalnız gönderilmemiş kayıt varken
