@@ -7,6 +7,7 @@ import { useAuthStore } from '../../store/authStore';
 import { startEditHoldTriggers } from '../../store/editHoldTriggers';
 import { startLiveTriggers } from '../../store/liveTriggers';
 import { startNotificationTriggers } from '../../store/notificationTriggers';
+import { startNetworkTriggers } from '../../store/networkTriggers';
 import { startSyncTriggers } from '../../store/syncTriggers';
 import { CONFIG_ERROR_TEXT } from './authTexts';
 import { LockScreen } from './LockScreen';
@@ -36,6 +37,8 @@ function ActiveGate({ children }: { children: ReactNode }) {
     });
     // Senkron tetikleyicileri (K4b-3): açılış, öne geliş, yazımdan sonra. Ekran yok.
     const stopSync = startSyncTriggers();
+    // İnternet dönünce eşitleme: bekleyen kayıtlar kendiliğinden gider.
+    const stopNetwork = startNetworkTriggers();
     // Düzenleme tutuşu tetikleyicileri (Web D1): sipariş açılınca, öne gelişte, eşitleme sonrası.
     const stopEditHolds = startEditHoldTriggers();
     // Canlı yenileme (Tablet Canlı B2): uygulama öndeyken başka cihazdaki değişiklik kendiliğinden gelir.
@@ -45,6 +48,7 @@ function ActiveGate({ children }: { children: ReactNode }) {
     return () => {
       subscription.remove();
       stopSync();
+      stopNetwork();
       stopEditHolds();
       stopLive();
       stopNotifications();
