@@ -62,6 +62,12 @@ export const LAYOUT = {
    * (`Perde Olcu Ekrani.dc.html` satır 506); ekranın %85'ini aşmaz.
    */
   pricingModal: { ratio: 1060 / 1366, max: 1060 } satisfies RegionRule,
+  /** "Seçenekler" penceresi (Teslim BR): solda canlı önizleme, sağda seçenek satırları. */
+  optionsModal: { ratio: 0.84, max: 1080 } satisfies RegionRule,
+  /** Seçenekler penceresinin önizleme sütunu. */
+  optionsModalPreview: { ratio: 0.33, min: 240, max: 360 } satisfies RegionRule,
+  /** Seçenek satırlarında soldaki başlık sütunu. */
+  optionsRowTitle: { ratio: 0.12, min: 104, max: 128 } satisfies RegionRule,
   /** Penceredeki sağ sütun (Pile · Miktar ve Fiyat): tasarımda 330/1060. */
   pricingModalSide: { ratio: 330 / 1060, min: 280, max: 330 } satisfies RegionRule,
   /**
@@ -111,6 +117,11 @@ export const PRICING_RECENT_CARD_WIDTH_RATIO = (1060 - 2 * 24 - 16 - 330 - 5 * 1
  * kararı, Fiyat contract §10 P3c, 2026-10-12).
  */
 export const PRICING_STACKED_COLUMNS_HEIGHT_RATIO = 0.3;
+/** Seçenekler penceresi bu genişliğin (dp) altındaysa önizleme seçeneklerin ÜSTÜNE geçer. */
+export const OPTIONS_MODAL_STACK_BELOW = 560;
+/** Önizlemenin yüksekliği, ekran yüksekliğine oran: yan yana düzende en az, üst üste düzende sabit. */
+export const OPTIONS_PREVIEW_MIN_HEIGHT_RATIO = 0.46;
+export const OPTIONS_PREVIEW_STACKED_HEIGHT_RATIO = 0.24;
 /** Pencere bu genişliğin (dp) altına düşerse sağ sütun kumaş kataloğunun ALTINA iner (contract §5e: "dar ekranda"). */
 export const PRICING_MODAL_STACK_BELOW = 720;
 

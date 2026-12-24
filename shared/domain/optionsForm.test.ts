@@ -127,6 +127,7 @@ describe('optionsFormRows: dokunuş eylemleri', () => {
     const writtenRows = optionsFormRows(win([written]), written);
     expect(writtenRows).toContainEqual(expect.objectContaining({ kind: 'color', title: 'Çıta Rengi (Diğer)', value: null }));
     expect(writtenRows).toContainEqual({ kind: 'info', text: 'Yazılı renk: Ceviz' });
+    expect(chipsRow(optionsFormRows(win([typed]), typed), 'Çıta Rengi').choices.map((c) => c.swatch)).toEqual(['#FFFFFF', '#F3E5C3', '#1A1A1A', '#D4AF37', '#9AA0A3', '#3B4146', '#7B4A2D']);
     const gray = applyAction(typed, chipsRow(optionsFormRows(win([typed]), typed), 'Çıta Rengi').choices[4].action);
     expect(gray).toMatchObject({ options: { slatColor: 'gray', slatColorOther: null } });
     expect(titles(gray)).not.toContain('Çıta Rengi (Diğer)');

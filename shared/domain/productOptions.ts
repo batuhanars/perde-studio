@@ -234,6 +234,21 @@ export const OPTION_LABELS = {
   } satisfies Record<SlatColor, string>,
 } as const;
 
+/** Seçilen çıta renginin çizim karşılığı (Teslim BP); 'Diğer'in rengi `slatColorOther`te. */
+const SLAT_COLOR_HEX: Record<Exclude<SlatColor, 'other'>, string> = {
+  white: '#FFFFFF',
+  cream: '#F3E5C3',
+  black: '#1A1A1A',
+  gold: '#D4AF37',
+  gray: '#9AA0A3',
+  anthracite: '#3B4146',
+};
+
+/** Çıta renginin hex'i (çizim ve çip örneği ortak); 'Diğer'de seçilen renk, yoksa ya da eski yazılı adsa `null`. */
+export function slatColorHex(color: SlatColor, other: string | null): string | null {
+  return color === 'other' ? normalizeHex(other) : SLAT_COLOR_HEX[color];
+}
+
 /** Çıta rengi seçenekleri, form sırasıyla. */
 export const SLAT_COLORS: readonly SlatColor[] = ['white', 'cream', 'black', 'gold', 'gray', 'anthracite', 'other'];
 

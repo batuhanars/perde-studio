@@ -1,5 +1,5 @@
 import { useEffect, useState, type ReactNode } from 'react';
-import { Alert, Pressable, TextInput, View } from 'react-native';
+import { Alert, Pressable, TextInput, useWindowDimensions, View } from 'react-native';
 
 import { ColorPickerModal } from '../../../components/shared/ColorPickerModal';
 import { useCommitOnLeave } from '../../../components/shared/useCommitOnLeave';
@@ -8,7 +8,7 @@ import { optionsFormRows, type ChipChoice, type OptionsAction, type OptionsRow }
 import { trimSwitchOn } from '@shared/domain/productOptions';
 import type { CurtainSide, ProductLayer, Window } from '@shared/domain/types';
 import { useMeasurementStore } from '../../../store/measurementStore';
-import { TOUCH } from '../../../theme/layout';
+import { clampWidth, LAYOUT, TOUCH } from '../../../theme/layout';
 import { ToggleSwitch } from './ToggleSwitch';
 
 interface ProductOptionsContentProps {
@@ -17,7 +17,24 @@ interface ProductOptionsContentProps {
   layer: ProductLayer;
 }
 
-const SECTION_TITLE_CLASS = 'font-sans-bold text-[12px] tracking-[0.1em] text-text-label';
+const ROW_TITLE_CLASS = 'font-sans-semibold text-[15px] text-text-secondary';
+
+/** Satır iskeleti (Teslim BR): solda sabit genişlikte başlık, sağda kontrol. */
+function FormRow({ title, center = false, children }: { title: string; center?: boolean; children: ReactNode }) {
+  const { width: screenWidth } = useWindowDimensions();
+  return (
+    <View className={center ? 'flex-row items-center gap-4' : 'flex-row items-start gap-4'}>
+      <View className="justify-center" style={{ width: clampWidth(screenWidth, LAYOUT.optionsRowTitle), minHeight: TOUCH.rowMin }}>
+        <AppText variant="body" className={ROW_TITLE_CLASS}>
+          {title}
+        </AppText>
+      </View>
+      <View className="flex-1 justify-center" style={{ minHeight: TOUCH.rowMin }}>
+        {children}
+      </View>
+    </View>
+  );
+}
 
 /**
  * Ürün seçenekleri (Teslim Revize L5): tek ekran, çip satırları; üst seçim yapılınca alt satır belirir.
@@ -38,7 +55,7 @@ export function ProductOptionsContent({ win, layer }: ProductOptionsContentProps
   const rows = optionsFormRows(win, layer);
   if (rows.length === 0) return null;
   return (
-    <View className="gap-4">
+    <View className="gap-3">
       {rows.map((row, index) => (
         <OptionRowView key={`${row.kind}-${index}`} row={row} run={run} />
       ))}
@@ -58,18 +75,15 @@ function OptionRowView({ row, run }: { row: OptionsRow; run: Runner }): ReactNod
       return <SwitchRow label={row.label} on={row.on} onToggle={() => run(row.action)} />;
     case 'stepper':
       return (
-        <View className="gap-1.5">
-          <AppText variant="label" className={SECTION_TITLE_CLASS}>
-            {row.title}
-          </AppText>
-          <View className="flex-row items-center justify-between">
+        <FormRow title={row.title} center>
+          <View className="flex-row items-center gap-2">
             <StepperButton label={row.decreaseLabel} symbol="−" disabled={row.decrease === null} onPress={() => run(row.decrease)} />
             <AppText variant="measurement" className="min-w-[56px] text-center font-num-semibold text-[26px]">
               {String(row.value)}
             </AppText>
             <StepperButton label={row.increaseLabel} symbol="+" disabled={false} onPress={() => run(row.increase)} />
           </View>
-        </View>
+        </FormRow>
       );
     case 'trim':
       return <TrimSideRow row={row} run={run} />;
@@ -92,10 +106,7 @@ function TextRow({ row, run }: { row: Extract<OptionsRow, { kind: 'text' }>; run
   const commit = () => run(row.set(text));
   useCommitOnLeave(commit);
   return (
-    <View className="gap-1.5">
-      <AppText variant="label" className={SECTION_TITLE_CLASS}>
-        {row.title}
-      </AppText>
+    <FormRow title={row.title}>
       <TextInput
         allowFontScaling={false}
         value={text}
@@ -109,7 +120,7 @@ function TextRow({ row, run }: { row: Extract<OptionsRow, { kind: 'text' }>; run
         className="rounded-xl border-[1.5px] border-line-strong bg-white px-4 font-sans text-base text-text"
         style={{ height: TOUCH.fieldHeight }}
       />
-    </View>
+    </FormRow>
   );
 }
 
@@ -134,10 +145,7 @@ function TrimSideRow({ row, run }: { row: Extract<OptionsRow, { kind: 'trim' }>;
     <View className="gap-1.5">
       <SwitchRow label={row.label} on={on} onToggle={toggle} />
       {on && (
-        <View className="gap-1.5">
-          <AppText variant="label" className={SECTION_TITLE_CLASS}>
-            Yön
-          </AppText>
+        <FormRow title="Yön">
           <View className="flex-row flex-wrap gap-2">
             {row.sides.map((choice) => (
               <ChipButton
@@ -150,7 +158,7 @@ function TrimSideRow({ row, run }: { row: Extract<OptionsRow, { kind: 'trim' }>;
               />
             ))}
           </View>
-        </View>
+        </FormRow>
       )}
     </View>
   );
@@ -167,10 +175,7 @@ function TrimSideRow({ row, run }: { row: Extract<OptionsRow, { kind: 'trim' }>;
 function ColorPickRow({ title, dialogTitle, value, onChange }: { title: string; dialogTitle?: string; value: string | null; onChange: (hex: string | null) => void }) {
   const [open, setOpen] = useState(false);
   return (
-    <View className="gap-1.5">
-      <AppText variant="label" className={SECTION_TITLE_CLASS}>
-        {title}
-      </AppText>
+    <FormRow title={title}>
       <View className="flex-row items-center gap-3">
         <View
           accessibilityLabel={value === null ? `${title}, seçilmedi` : `${title}, seçili`}
@@ -199,16 +204,13 @@ function ColorPickRow({ title, dialogTitle, value, onChange }: { title: string; 
         }}
         onClose={() => setOpen(false)}
       />
-    </View>
+    </FormRow>
   );
 }
 
 function ChipSection({ title, choices, run }: { title: string; choices: readonly ChipChoice[]; run: Runner }) {
   return (
-    <View className="gap-1.5">
-      <AppText variant="label" className={SECTION_TITLE_CLASS}>
-        {title}
-      </AppText>
+    <FormRow title={title}>
       <View className="flex-row flex-wrap gap-2">
         {choices.map((choice) => (
           <ChipButton
@@ -216,6 +218,7 @@ function ChipSection({ title, choices, run }: { title: string; choices: readonly
             title={title}
             label={choice.label}
             on={choice.selected}
+            swatch={choice.swatch}
             onPress={() => {
               // Alt bölme kalkacak ve içinde girilmiş veri varsa önce sorulur; boşsa sessiz (L3/2).
               if (choice.confirm !== null) {
@@ -230,11 +233,11 @@ function ChipSection({ title, choices, run }: { title: string; choices: readonly
           />
         ))}
       </View>
-    </View>
+    </FormRow>
   );
 }
 
-function ChipButton({ title, label, on, onPress }: { title: string; label: string; on: boolean; onPress: () => void }) {
+function ChipButton({ title, label, on, swatch, onPress }: { title: string; label: string; on: boolean; swatch?: string; onPress: () => void }) {
   return (
     <Pressable
       onPress={onPress}
@@ -243,11 +246,12 @@ function ChipButton({ title, label, on, onPress }: { title: string; label: strin
       accessibilityState={{ selected: on }}
       className={
         on
-          ? 'items-center justify-center rounded-[10px] bg-primary px-4'
-          : 'items-center justify-center rounded-[10px] border border-line-soft bg-surface-alt px-4'
+          ? 'flex-row items-center justify-center gap-2 rounded-[10px] border border-primary bg-primary px-4'
+          : 'flex-row items-center justify-center gap-2 rounded-[10px] border border-line-strong bg-white px-4'
       }
       style={{ minHeight: TOUCH.rowMin, minWidth: 72 }}
     >
+      {swatch !== undefined && <View className="h-4 w-4 rounded-full border border-line-strong" style={{ backgroundColor: swatch }} />}
       <AppText variant="body" className={on ? 'font-sans-bold text-[15px] text-white' : 'font-sans-bold text-[15px] text-text-secondary'}>
         {label}
       </AppText>
@@ -262,13 +266,10 @@ function SwitchRow({ label, on, onToggle }: { label: string; on: boolean; onTogg
       accessibilityRole="switch"
       accessibilityLabel={label}
       accessibilityState={{ checked: on }}
-      className="flex-row items-center gap-3"
-      style={{ minHeight: TOUCH.rowMin }}
     >
-      <AppText variant="body" className="font-sans-semibold text-[15px] text-text-secondary">
-        {label}
-      </AppText>
-      <ToggleSwitch on={on} />
+      <FormRow title={label}>
+        <ToggleSwitch on={on} />
+      </FormRow>
     </Pressable>
   );
 }

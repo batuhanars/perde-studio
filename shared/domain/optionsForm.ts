@@ -9,6 +9,7 @@ import {
   needsSide,
   OPTION_LABELS,
   SLAT_COLORS,
+  slatColorHex,
   type DikeyStorOpening,
   type DriveKind,
   type DriveOptions,
@@ -61,6 +62,8 @@ export interface ChipChoice {
   key: string;
   label: string;
   selected: boolean;
+  /** Renk çipinde etiketin yanındaki örnek (hex); renk çipi değilse ya da renk belli değilse yok. */
+  swatch?: string;
   /** Dokunuşun yazacağı; `null` = değişiklik yok (zaten seçili Manuel çipi). */
   action: OptionsAction | null;
   confirm: OptionsConfirm | null;
@@ -91,7 +94,7 @@ const SIDE_CHOICES = (['left', 'right'] as const).map((side) => ({ side, label: 
 /** Çip seçimi: seçili çipe yeniden dokunmak `null` yazar (ChipSection kuralı). */
 function chips<T extends string>(
   title: string,
-  values: readonly { value: T; label: string }[],
+  values: readonly { value: T; label: string; swatch?: string }[],
   selected: T | null,
   build: (value: T | null) => OptionsAction | null,
   confirmFor?: (value: T | null) => OptionsConfirm | null
@@ -99,10 +102,10 @@ function chips<T extends string>(
   return {
     kind: 'chips',
     title,
-    choices: values.map(({ value, label }) => {
+    choices: values.map(({ value, label, swatch }) => {
       const on = selected === value;
       const next = on ? null : value;
-      return { key: value, label, selected: on, action: build(next), confirm: confirmFor?.(next) ?? null };
+      return { key: value, label, selected: on, ...(swatch === undefined ? {} : { swatch }), action: build(next), confirm: confirmFor?.(next) ?? null };
     }),
   };
 }
@@ -234,7 +237,7 @@ function slatColorRows(slatCount: number, slatColor: SlatColor | null, slatColor
   if (slatCount <= 0) return [];
   const colorChips = chips(
     'Çıta Rengi',
-    SLAT_COLORS.map((value) => ({ value, label: OPTION_LABELS.slatColor[value] })),
+    SLAT_COLORS.map((value) => ({ value, label: OPTION_LABELS.slatColor[value], swatch: slatColorHex(value, slatColorOther) ?? undefined })),
     slatColor,
     (value: SlatColor | null) => patchAction({ slatColor: value, slatColorOther: value === 'other' ? slatColorOther : null })
   );

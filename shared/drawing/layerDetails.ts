@@ -1,5 +1,5 @@
-import type { DikeyStorOptions, DriveOptions, FonOptions, JaluziOptions, PliseOptions, SlatColor, StorOptions } from '../domain/productOptions';
-import { normalizeHex } from '../lib/hexColor';
+import { slatColorHex } from '../domain/productOptions';
+import type { DikeyStorOptions, DriveOptions, FonOptions, JaluziOptions, PliseOptions, StorOptions } from '../domain/productOptions';
 import { BLACK_HEX, isDarkHex, mix, WHITE_HEX } from './layerColors';
 import { BOX_STROKE_DP, type ChainShape, EDGE_STROKE_DP } from './patternGeometry';
 import { type BodyRect, fonEdge, fonOutline, GATHER_HEIGHT_RATIO, type LayerPlacement, pairFullBox, type Point } from './productLayerGeometry';
@@ -190,21 +190,10 @@ export const SLAT_BOTTOM_INSET_DP = 1.5;
 /** Rengi seçilmiş çıtanın altındaki kenar çizgisi: kumaşla aynı renkteki çıta da seçilsin. */
 export const SLAT_EDGE_WIDTH_DP = 4.5;
 const SLAT_EDGE_MIX = 0.45;
-/** Seçilen çıta renginin çizim karşılığı (Teslim BP); 'Diğer'in rengi `slatColorOther`te. */
-const SLAT_COLOR_HEX: Record<Exclude<SlatColor, 'other'>, string> = {
-  white: '#FFFFFF',
-  cream: '#F3E5C3',
-  black: '#1A1A1A',
-  gold: '#D4AF37',
-  gray: '#9AA0A3',
-  anthracite: '#3B4146',
-};
-
 /** Çıtanın çizim rengi; seçilmemişse ya da 'Diğer'de renk değil eski yazılı ad varsa `null` (renksiz çıta). */
 function slatHex(options: StorOptions | undefined): string | null {
   const color = options?.slatColor ?? null;
-  if (color === null) return null;
-  return color === 'other' ? normalizeHex(options?.slatColorOther) : SLAT_COLOR_HEX[color];
+  return color === null ? null : slatColorHex(color, options?.slatColorOther ?? null);
 }
 /** Lazer şeridi: çıtasız storda altta, alt kenardan %6 yukarıda ve kutunun %18'i kadar; çıtalıda en çok kutunun %20'si. */
 export const LASER_BOTTOM_GAP_RATIO = 0.06;
