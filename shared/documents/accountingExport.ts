@@ -104,14 +104,14 @@ export interface AccountingSheet {
   stickyRowsCount?: number;
 }
 
-const text = (value: string | null): AccountingCell => (value === null || value === '' ? null : { value, type: String });
-const bold = (value: string): AccountingCell => ({ value, type: String, fontWeight: 'bold' });
-const integer = (value: number): AccountingCell => ({ value, type: Number, format: '0' });
-const money = (value: number): AccountingCell => ({ value, type: Number, format: '#,##0.00' });
+export const text = (value: string | null): AccountingCell => (value === null || value === '' ? null : { value, type: String });
+export const bold = (value: string): AccountingCell => ({ value, type: String, fontWeight: 'bold' });
+export const integer = (value: number): AccountingCell => ({ value, type: Number, format: '0' });
+export const money = (value: number): AccountingCell => ({ value, type: Number, format: '#,##0.00' });
 const moneyTotal = (value: number): AccountingCell => ({ value, type: Number, format: '#,##0.00', fontWeight: 'bold' });
 
 /** Gün anahtarı → gerçek tarih hücresi. Excel seri numarası UTC'den hesaplanır: UTC gece yarısı gün kaydırmaz. */
-function date(day: string | null): AccountingCell {
+export function date(day: string | null): AccountingCell {
   if (day === null) return null;
   const [year, month, dayOfMonth] = day.split('-').map(Number);
   if (!year || !month || !dayOfMonth) return null;

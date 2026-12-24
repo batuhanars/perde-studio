@@ -9,8 +9,8 @@
 - **Veri:** `useCompanyData` (`PersistedState`); yeni sorgu yok. Tıklanınca taze çekilir, çekme düşerse dosya üretilmez ve hata gösterilir (eksik dosya tam sanılmasın).
 - **Üretim:** `shared/documents/companyExport.ts` saf ve testli (`accountingExport` deseni, para/tarih hücreleri gerçek sayı ve tarih, Türkçe başlık, sabit ilk satır). `write-excel-file` yalnız düğmeye basınca yüklenir. Metin hücreleri metin kalır: `=`, `+`, `-`, `@` ile başlayan ad ya da not formül olmaz.
 - **Sayfalar:**
-  1. Müşteriler: ad, telefon, adres, not, iş sayısı, kayıt tarihi (varsa), arşivde mi.
-  2. İşler: no, müşteri, iş adı, iş tarihi, teslim, durum, tamamlanma, genel toplam, ödenen, kalan, model no, not, arşivde mi.
+  1. Müşteriler: ad, telefon, adres, iş sayısı, kayıt tarihi (varsa), arşivde mi.
+  2. İşler: no, müşteri, iş tarihi, teslim, durum, tamamlanma, genel toplam, ödenen, kalan, model no, not, arşivde mi.
   3. Ürünler: iş no, müşteri, oda, pencere, tür, marka, model, renk, en, boy, miktar, birim, birim fiyat, tutar, sipariş durumu, dahil mi, not. Ek kalem ve aksesuarlar da satırdır.
   4. Ödemeler: iş no, müşteri, tarih, tür, tutar.
   5. Katalog: bölüm, marka, model, renk, birim, birim fiyat, güncelleme, arşivde mi.

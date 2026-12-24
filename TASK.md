@@ -2923,5 +2923,5 @@ Contract: `contracts/archive/TESLIM_REVIZE_BM_CONTRACT.md`
 - [ ] PM: §7 kabul, canlı kurulum (sahibi onayı), AAB 1.0.23
 
 ## Dışa Aktar (contracts/DISA_AKTAR_CONTRACT.md)
-- [ ] DA1 panel: Verilerimi Dışa Aktar (Excel)
+- [x] DA1 panel: Verilerimi Dışa Aktar (Excel), commit
 - [ ] DA2 tablet: Yedek Al yalnız gönderilmemiş kayıt varken

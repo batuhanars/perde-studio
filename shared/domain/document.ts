@@ -300,9 +300,13 @@ function lineLabel(layer: ProductLayer, base: string, win: Pick<Window, 'widthSe
   return `${label}${chainSuffix(layer)}`;
 }
 
-/** Katmanın belge satırı (föy ve sipariş föyü aynı kaynağı kullanır, Teslim Revize BH). */
-export function docLine(layer: ProductLayer, row: SummaryRow, win: Pick<Window, 'widthSegments' | 'leftHeight' | 'rightHeight' | 'productLayers'>): DocLine {
-  const optional = !isMeasuredProduct(layer);
+/**
+ * Katmanın geçerli ölçüsü, cm (belge satırı ve veri dışa aktarımı aynı sayıyı kullanır). `null` = girilmedi.
+ */
+export function layerSize(
+  layer: ProductLayer,
+  win: Pick<Window, 'widthSegments' | 'leftHeight' | 'rightHeight' | 'productLayers'>
+): { width: number | null; height: number | null } {
   // Tül/güneşlik/rustik: geçerli genişlik (rustikte uzunluk). Tülün yüksekliği pencereden gelebilir (B-c); rustikte yükseklik yok (B-d).
   const widthValue =
     layer.type === 'tul' || layer.type === 'guneslik' || layer.type === 'rustik'
@@ -318,14 +322,21 @@ export function docLine(layer: ProductLayer, row: SummaryRow, win: Pick<Window, 
         : layer.type === 'fon'
           ? effectiveFonHeight(layer, win.productLayers)
           : layer.height;
+  return { width: widthValue, height: heightValue };
+}
+
+/** Katmanın belge satırı (föy ve sipariş föyü aynı kaynağı kullanır, Teslim Revize BH). */
+export function docLine(layer: ProductLayer, row: SummaryRow, win: Pick<Window, 'widthSegments' | 'leftHeight' | 'rightHeight' | 'productLayers'>): DocLine {
+  const optional = !isMeasuredProduct(layer);
+  const size = layerSize(layer, win);
   const fabric = row.fabricName ?? NONE;
   return {
     type: layer.type,
     label: lineLabel(layer, row.label, win),
     fabric: row.pleatName === null ? fabric : `${fabric} · ${row.pleatName}`,
     fabricSub: row.fabricSub,
-    width: measure(widthValue, optional),
-    height: measure(heightValue, optional),
+    width: measure(size.width, optional),
+    height: measure(size.height, optional),
     quantity: formatQuantity(row.quantity, row.unit),
     options: row.options,
   };
