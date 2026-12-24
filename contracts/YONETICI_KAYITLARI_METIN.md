@@ -1,6 +1,6 @@
-# Yönetici kayıtları: gizlilik ve KVKK ekleri (TASLAK, sahibinin onayı bekleniyor)
+# Yönetici kayıtları: gizlilik ve KVKK ekleri (ONAYLANDI 2026-12-24)
 
-Onaylanınca `contracts/landing/` metinlerine ve siteye işlenir, sonra kayıt toplama açılır.
+2026-12-24'te `contracts/landing/` metinlerine ve siteye işlendi; ardından kayıt toplama açılır.
 
 ## Gizlilik politikası, "Cihaz bilgisi" maddesinden sonra
 - **İşlem kayıtları:** Bir kayıtla ilgili sorun yaşadığınızda ne olduğunu bulabilmek için bazı işlemlerin kaydı tutulur: giriş yapılması; müşteri, iş, oda, pencere, marka ve ürün silinmesi ya da arşivlenmesi; işin açılması, tamamlanması, yeniden açılması ve iptali; abonelik ve ödeme işlemleri. Kayıtta işlemi yapan kullanıcı, zamanı, tabletten mi Panelden mi yapıldığı ve iş numarası bulunur. Müşterinizin adı, telefonu, adresi ve fiyatlar bu kayıtlara yazılmaz.
