@@ -21,7 +21,7 @@ defineEmits<{ restore: [order: Order]; remove: [order: Order] }>()
 </script>
 
 <template>
-  <Card class="p-0">
+  <Card class="overflow-hidden p-0">
     <Table>
       <TableHeader>
         <TableRow>

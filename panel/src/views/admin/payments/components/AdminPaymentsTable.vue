@@ -65,7 +65,7 @@ defineEmits<{ approve: [AdminPaymentNotice]; reject: [AdminPaymentNotice] }>()
     </li>
   </ul>
 
-  <Card class="hidden p-0 xl:block">
+  <Card class="hidden overflow-hidden p-0 xl:block">
     <Table>
       <TableHeader>
         <TableRow>

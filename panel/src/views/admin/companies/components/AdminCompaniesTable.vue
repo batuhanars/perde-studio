@@ -6,7 +6,7 @@ defineProps<{ companies: AdminCompanyRow[] }>()
 </script>
 
 <template>
-  <Card class="p-0">
+  <Card class="overflow-hidden p-0">
     <Table>
       <TableHeader>
         <TableRow>

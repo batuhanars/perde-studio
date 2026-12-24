@@ -214,7 +214,7 @@ onBeforeUnmount(() => {
           <p v-if="orders.length === 0" class="text-muted-foreground text-sm">
             {{ $t('records.detail.noOrders') }}
           </p>
-          <Card v-else class="p-0">
+          <Card v-else class="overflow-hidden p-0">
             <Table>
               <TableHeader>
                 <TableRow>

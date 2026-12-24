@@ -26,6 +26,8 @@
   --color-dashed-line: var(--dashed-line);
   --color-paper: var(--paper);
   --color-row-bg: var(--row-bg);
+  --color-table-head: var(--table-head);
+  --color-table-head-foreground: var(--table-head-foreground);
   --color-row-border: var(--row-border);
   --color-surface-alt: var(--surface-alt);
   --color-text-secondary: var(--text-secondary);
@@ -171,6 +173,8 @@
   --primary-border: #c5cbd3;
   /* Ürün kartı (Web D7c, tablet `ProductRow`): satır zemini/kenarı, ikincil yüzey ve ürün tipi rozetleri (tablet `TYPE_BADGE`). */
   --row-bg: #fcfdfd;
+  --table-head: #16304e;
+  --table-head-foreground: #f8fafa;
   --row-border: #e3e9e9;
   --surface-alt: #f1f4f4;
   --text-secondary: #3a4c4d;
@@ -213,6 +217,8 @@
   --chart-4: #d98aa8;
   --chart-5: #e79b23;
   --row-bg: #16304e;
+  --table-head: #1d3a5c;
+  --table-head-foreground: #ecedf1;
   --row-border: rgb(255 255 255 / 0.14);
   --surface-alt: #1d3a5c;
   --text-secondary: #c5cbd3;

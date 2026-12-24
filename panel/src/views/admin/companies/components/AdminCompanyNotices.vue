@@ -11,7 +11,7 @@ defineProps<{ notices: PaymentNotice[] }>()
     <p v-if="notices.length === 0" class="text-muted-foreground text-sm">
       {{ $t('admin.company.noNotices') }}
     </p>
-    <Card v-else class="p-0">
+    <Card v-else class="overflow-hidden p-0">
       <Table>
         <TableHeader>
           <TableRow>

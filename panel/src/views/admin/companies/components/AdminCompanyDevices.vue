@@ -23,7 +23,7 @@ const devices = useQuery({
       <p v-if="(devices.data.value ?? []).length === 0" class="text-muted-foreground text-sm">
         {{ $t('admin.company.devices.empty') }}
       </p>
-      <Card v-else class="p-0">
+      <Card v-else class="overflow-hidden p-0">
         <Table>
           <TableHeader>
             <TableRow>

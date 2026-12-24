@@ -61,7 +61,7 @@ function activate(row: AccountingRow): void {
 <template>
   <p v-if="rows.length === 0" class="text-muted-foreground text-sm">{{ emptyText }}</p>
   <div v-else class="space-y-3">
-    <div class="rounded-lg border">
+    <div class="overflow-hidden rounded-lg border">
       <Table>
         <TableHeader>
           <TableRow>
