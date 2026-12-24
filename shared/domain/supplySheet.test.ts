@@ -101,9 +101,11 @@ describe('supplySheetBlockedReason', () => {
     expect(reason([], false, 'ordered')).toBe('Hepsinin siparişi verilmiş. Yeniden göndermek için ürün seçin.');
   });
 
-  it('seçim yok, bekleyenlerin hepsi açık işte: karşılığı olan metin yok', () => {
+  it('seçim yok, bekleyenlerin hepsi açık işte', () => {
     const card = group('b1', true);
-    expect(supplySheetBlockedReason({ ...card, rows: card.rows.filter((row) => row.key === 'x') }, new Set(), orders)).toBeNull();
+    expect(supplySheetBlockedReason({ ...card, rows: card.rows.filter((row) => row.key === 'x') }, new Set(), orders)).toBe(
+      'Bekleyen ürünlerin işi tamamlanmamış'
+    );
   });
 
   it('marka olmayan grupta düğme de neden de yok', () => {

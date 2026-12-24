@@ -168,7 +168,8 @@ describe('Sipariş Geç (SG3)', () => {
     answer('Evet, sipariş verildi');
     act(() => jest.runAllTimers());
     expect(layersOf('tamam')[0].supplyStatus).toBe('ordered');
-    press(/^Kapat \(önizleme\)$/);
+    // Önizleme kendiliğinden kapanır.
+    expect(text()).not.toContain('Sipariş Föyü · D8');
     expect(text()).toContain('1 ürün "Sipariş verildi" olarak işaretlendi');
     press(/^Geri Al$/);
     act(() => jest.runAllTimers());
@@ -191,6 +192,26 @@ describe('Sipariş Geç (SG3)', () => {
     await pressAsync(/^D8: Sipariş Geç$/);
     expect(alert).toHaveBeenLastCalledWith('Sipariş Geç', 'Seçilen ürünlerin işi tamamlanmamış');
     expect(text()).not.toContain('Sipariş Föyü · D8');
+  });
+
+  it('Hayır: önizleme açık, seçim aynen', async () => {
+    press(/tümünü seç$/);
+    await pressAsync(/^D8: Sipariş Geç$/);
+    await pressAsync(/^Paylaş$/);
+    answer('Hayır');
+    expect(text()).toContain('Sipariş Föyü · D8');
+    expect(text()).toContain('2 ürün seçildi');
+  });
+
+  it('Evet: yalnız föye giren satırların seçimi kalkar', async () => {
+    press(/tümünü seç$/);
+    await pressAsync(/^D8: Sipariş Geç$/);
+    await pressAsync(/^Paylaş$/);
+    answer('Evet, sipariş verildi');
+    act(() => jest.runAllTimers());
+    expect(text()).not.toContain('Sipariş Föyü · D8');
+    // Açık işin seçili satırı föye girmedi, seçili kalır.
+    expect(text()).toContain('1 ürün seçildi');
   });
 
   it('Yazdır ve paylaşım hatasında soru yok', async () => {

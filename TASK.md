@@ -2913,4 +2913,5 @@ Contract: `contracts/archive/TESLIM_REVIZE_BM_CONTRACT.md`
 - [x] SG1 dev: Ürün Takibi föyü ortak kuralı (`contracts/URUN_TAKIBI_SIPARIS_GEC_CONTRACT.md`), commit
 - [x] SG2 dev: panel, commit
 - [x] SG3 dev: tablet, commit
+- [x] SG4 dev: tablette Evet sonrası önizleme kapanır, üçüncü pasif neden, commit
 - [ ] PM: §7 kabul, canlı kurulum (sahibi onayı), AAB 1.0.23

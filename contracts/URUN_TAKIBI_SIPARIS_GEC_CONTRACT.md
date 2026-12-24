@@ -7,6 +7,11 @@
 - **Föye giren satırlar:** kartta seçili satır varsa onlar; yoksa kartta **görünen** (süzgeçten geçen) `not_ordered` satırlar. Her durumda yalnız **tamamlanmış** işlerin katman satırları.
 - **Girmeyenler:** açık işin satırı, ürünü seçilmemiş satır, ek parça ve aksesuar, mağazadaki ürün. Seçime rağmen dışarıda kalan varsa önizlemede sayı ve neden yazar: "2 ürün föye girmedi: işi tamamlanmamış".
 - **"Ürünü seçilmemiş" ve "Ek parça ve aksesuar" gruplarında düğme yoktur.** Gönderilecek satırı olmayan marka kartında düğme pasiftir.
+- **Pasif düğmenin nedeni görünür** (PM eki; metin `shared/`da tek fonksiyondan). Panelde `title` + ekran okuyucu metni, tablette pasif görünen düğmeye dokununca kısa uyarı:
+  - kartta seçim var ama hepsi açık işten: "Seçilen ürünlerin işi tamamlanmamış"
+  - seçim yok, bekleyen satırlar var ama hepsi açık işte: "Bekleyen ürünlerin işi tamamlanmamış"
+  - seçim yok ve bekleyen yok: "Hepsinin siparişi verilmiş. Yeniden göndermek için ürün seçin."
+  - firma adı boş (panel): mevcut firma adı uyarısı.
 - Zaten `ordered` / `in_production` satır **elle seçildiyse** föye girer (yeniden gönderme); durumu geriye gitmez.
 - **Föy modeli:** `SupplierSheet` genişler; satırlara iş numarası gelir ("İş" sütunu: `#8`). Tek işli mevcut föyün HTML'i **bayt bayt aynı** kalır (snapshot). Müşteri adı ve fiyat modelde yoktur (tip düzeyinde).
 - Satırlar iş numarasına, iş içinde siparişteki sıraya göre. Alt başlık "GG.AA.YYYY · 3 iş · 7 ürün". Dosya adı `siparis-foyu-<marka>-<GG-AA-YYYY>.pdf`.
@@ -23,7 +28,8 @@
 - Marka başlığında "Tümünü seç"in yanında "Sipariş Geç" (salt okunur hesapta yok; dokunma hedefi `TOUCH`).
 - `DocumentPreviewModal` + `shareSupplierSheet` / `printSupplierSheet` (Özet'teki akışın aynısı): Paylaş'tan dönünce soru, Yazdır'da soru yok; hata olursa soru yok.
 - Firma adı boşsa mevcut "Firma adı eksik" uyarısı. Çevrimdışı çalışır.
-- Kapatınca Ürün Takibi listesinde, seçim korunarak kalır; işaretleme sonrası mesaj + Geri Al alt panelde.
+- **"Evet, sipariş verildi":** önizleme kapanır, Ürün Takibi listesine dönülür; föye giren satırların seçimi kalkar, mesaj + Geri Al alt panelde hemen görünür (panel gibi). **"Hayır":** önizleme açık, seçim aynen.
+- Soru sorulmadan kapatınca Ürün Takibi listesinde, seçim korunarak kalır. Özet'teki föy akışı değişmez.
 
 ## 4. Test ve kabul
 - Birim: birden çok iş, seçimli / seçimsiz, açık iş elenir, ürünsüz ve ek kalem elenir, yeniden gönderme geriye götürmez, tür farkı, arada değişen satır, marka kaydı olmayan marka (`text:`), dosya adı, tek işli snapshot değişmez, HTML'de müşteri adı ve fiyat yok.

@@ -117,6 +117,14 @@ export function SupplyScreen() {
     };
   }
 
+  /** Föyde "Evet": önizleme kapanır, föye giren satırların seçimi kalkar; mesaj ve Geri Al alt panelde görünür. */
+  function sheetSent(layers: SupplySheetRequest['layers']): void {
+    setSheetRequest(null);
+    const sent = new Set(layers.map((layer) => layer.layerId));
+    setSelected((current) => new Set([...current].filter((key) => !sent.has(key))));
+    markSheet(layers);
+  }
+
   function renderItem({ item }: { item: ListItem }) {
     if (item.kind === 'row') {
       return <SupplyItemRow row={item.row} selected={readOnly ? null : selected.has(item.row.key)} onToggle={toggle} onOpen={open} />;
@@ -190,7 +198,7 @@ export function SupplyScreen() {
         onUndo={undo}
         onDismiss={dismiss}
       />
-      {sheetRequest !== null && <SupplySheetFlow request={sheetRequest} onSent={markSheet} onClose={() => setSheetRequest(null)} />}
+      {sheetRequest !== null && <SupplySheetFlow request={sheetRequest} onSent={sheetSent} onClose={() => setSheetRequest(null)} />}
     </View>
   );
 }
