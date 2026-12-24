@@ -1,10 +1,16 @@
 <script setup lang="ts">
-import { Check, Minus, Printer } from 'lucide-vue-next'
+import { Check, Minus, Printer, Send } from 'lucide-vue-next'
 import type { SupplyMarkTarget } from '@shared/domain/supplyMarking'
 import { supplyStatusLabel, type SupplyStatus } from '@shared/domain/supplyStatus'
-import type { PendingSupplyStatus, SupplyTrackingRow } from '@shared/domain/supplyTracking'
+import { supplySheetSelection } from '@shared/domain/supplySheet'
+import type {
+  PendingSupplyStatus,
+  SupplyTrackingGroup,
+  SupplyTrackingRow,
+} from '@shared/domain/supplyTracking'
 import { useSupplyMarking } from '@/composables/useSupplyMarking'
 import { useSupplyTracking } from '@/composables/useSupplyTracking'
+import { rememberSheetSelection } from '@/lib/supplySheetHandoff'
 import SupplyRowItem from './components/SupplyRowItem.vue'
 
 /** Ürün Takibi (`/supply`): bütün işlerin mağazaya gelmemiş ürünleri, markaya göre; toplu işaretleme. */
@@ -13,6 +19,7 @@ const { busy, error, outcome, mark, undo, dismiss } = useSupplyMarking()
 const { canWrite } = useOwnerWrite()
 const { messageFor } = useErrorMessage()
 const route = useRoute()
+const router = useRouter()
 
 const ALL = 'all'
 const MARK_STATUSES: readonly SupplyStatus[] = ['ordered', 'in_production', 'in_shop']
@@ -56,6 +63,19 @@ const groupState = (rows: readonly SupplyTrackingRow[]): boolean | 'indeterminat
   const count = rows.filter((row) => selected.value.has(row.key)).length
   if (count === 0) return false
   return count === rows.length ? true : 'indeterminate'
+}
+
+// Sipariş Geç (SG2): firma adı yoksa ya da karttan föye girecek satır yoksa düğme pasif.
+const shopNameMissing = computed(() => companyData.data.value?.settings.shopName === null)
+
+const canOrder = (group: SupplyTrackingGroup): boolean =>
+  !shopNameMissing.value &&
+  supplySheetSelection(group, selected.value, companyData.data.value?.orders ?? []).layers.length >
+    0
+
+function openSheet(group: SupplyTrackingGroup): void {
+  rememberSheetSelection(group.key, selected.value)
+  void router.push({ name: 'supply-sheet', params: { brandKey: group.key }, query: route.query })
 }
 
 const targetOf = (row: SupplyTrackingRow): SupplyMarkTarget => ({
@@ -156,6 +176,10 @@ async function markSelected(status: SupplyStatus): Promise<void> {
           </Button>
         </p>
 
+        <p v-if="canWrite && shopNameMissing" class="text-muted-foreground text-sm">
+          {{ $t('records.document.shopNameMissing') }}
+        </p>
+
         <p v-if="filtered.shown === 0" class="text-muted-foreground text-sm">
           {{ $t(tracking.total === 0 ? 'supply.empty' : 'supply.noMatch') }}
         </p>
@@ -174,24 +198,35 @@ async function markSelected(status: SupplyStatus): Promise<void> {
                 </template>
               </p>
             </div>
-            <label v-if="canWrite" class="flex cursor-pointer items-center gap-2 text-sm">
-              <Checkbox
-                v-slot="{ state }"
-                class="data-[state=indeterminate]:border-primary data-[state=indeterminate]:bg-primary data-[state=indeterminate]:text-primary-foreground size-5"
-                :model-value="groupState(group.rows)"
-                :aria-label="$t('supply.selectGroup', { name: group.name })"
-                @update:model-value="
-                  setSelected(
-                    group.rows.map((row) => row.key),
-                    $event === true,
-                  )
-                "
+            <div v-if="canWrite" class="flex flex-wrap items-center gap-3">
+              <label class="flex cursor-pointer items-center gap-2 text-sm">
+                <Checkbox
+                  v-slot="{ state }"
+                  class="data-[state=indeterminate]:border-primary data-[state=indeterminate]:bg-primary data-[state=indeterminate]:text-primary-foreground size-5"
+                  :model-value="groupState(group.rows)"
+                  :aria-label="$t('supply.selectGroup', { name: group.name })"
+                  @update:model-value="
+                    setSelected(
+                      group.rows.map((row) => row.key),
+                      $event === true,
+                    )
+                  "
+                >
+                  <Minus v-if="state === 'indeterminate'" class="size-3.5" />
+                  <Check v-else class="size-3.5" />
+                </Checkbox>
+                {{ $t('supply.selectAll') }}
+              </label>
+              <Button
+                v-if="group.kind === 'brand'"
+                size="sm"
+                variant="outline"
+                :disabled="!canOrder(group)"
+                @click="openSheet(group)"
               >
-                <Minus v-if="state === 'indeterminate'" class="size-3.5" />
-                <Check v-else class="size-3.5" />
-              </Checkbox>
-              {{ $t('supply.selectAll') }}
-            </label>
+                <Send aria-hidden="true" />{{ $t('records.document.supplier.button') }}
+              </Button>
+            </div>
           </div>
           <ul class="divide-y">
             <SupplyRowItem

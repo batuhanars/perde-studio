@@ -1,5 +1,6 @@
 import { useQueryClient } from '@tanstack/vue-query'
 import { isOrderLocked, type Order } from '@shared/domain/order'
+import { planSupplySheetMarks, type SupplySheetSelection } from '@shared/domain/supplySheet'
 import {
   planSupplyMarks,
   planSupplyUndo,
@@ -33,6 +34,9 @@ export interface SupplyOutcome {
   written: SupplyMark[]
 }
 
+/** Föy sayfasında yazılan sonucun listeye taşınması (SG2): mesaj ve Geri Al listede görünür. */
+let carried: SupplyOutcome | null = null
+
 /**
  * Ürün Takibi işaretlemesi: tutuş al (açık işte) → bütün işleri tek push'ta yaz → tutuşları her durumda bırak.
  * Kurallar ve metinler `shared/`da; burada yalnız tutuş, ağ ve sonuç durumu var.
@@ -46,7 +50,8 @@ export function useSupplyMarking() {
 
   const busy = ref(false)
   const error = ref<string | null>(null)
-  const outcome = ref<SupplyOutcome | null>(null)
+  const outcome = ref<SupplyOutcome | null>(carried)
+  carried = null
 
   /** Yazar; dönen `skipped` satır kimlikleri seçili kalır. */
   async function write(orders: readonly Order[], marks: readonly SupplyMark[]) {
@@ -104,6 +109,44 @@ export function useSupplyMarking() {
     }
   }
 
+  /** Planlanmış değişiklikleri yazar ve sonucu kurar; yazılamayan satır kimliklerini döner. */
+  async function apply(
+    orders: readonly Order[],
+    marks: readonly SupplyMark[],
+    status: SupplyStatus,
+  ): Promise<string[]> {
+    if (marks.length === 0) {
+      outcome.value = {
+        done: t('supply.nothing', { status: supplyStatusLabel(status) }),
+        warnings: [],
+        written: [],
+      }
+      return []
+    }
+    const { written, skipped } = await write(orders, marks)
+    outcome.value = {
+      done: written.length > 0 ? supplyDoneMessage(supplyRowCount(written), status) : null,
+      warnings: skippedMessages(skipped),
+      written,
+    }
+    return skipped.flatMap((skip) => skip.rows)
+  }
+
+  /**
+   * Föyde "Evet, sipariş verildi" (SG2): güncel veri okunur, föydeki hâlâ bekleyen satırlar "Sipariş verildi" olur.
+   * `true` dönerse sonuç listeye taşınmıştır; istek düştüyse `false` (hata bu sayfada kalır).
+   */
+  async function markSheet(layers: SupplySheetSelection['layers']): Promise<boolean> {
+    const done = await run(async () => {
+      const fresh = await companyData.refetch({ throwOnError: true })
+      const orders = fresh.data?.orders ?? []
+      await apply(orders, planSupplySheetMarks(orders, layers), 'ordered')
+      return true
+    })
+    if (done) carried = outcome.value
+    return done === true
+  }
+
   /** İşaretler; yazılamayan seçili satırların kimliklerini döner (istek bütün olarak düştüyse `null`). */
   function mark(
     selection: readonly SupplyMarkTarget[],
@@ -111,22 +154,7 @@ export function useSupplyMarking() {
   ): Promise<string[] | null> {
     return run(async () => {
       const orders = companyData.data.value?.orders ?? []
-      const marks = planSupplyMarks(orders, selection, status)
-      if (marks.length === 0) {
-        outcome.value = {
-          done: t('supply.nothing', { status: supplyStatusLabel(status) }),
-          warnings: [],
-          written: [],
-        }
-        return []
-      }
-      const { written, skipped } = await write(orders, marks)
-      outcome.value = {
-        done: written.length > 0 ? supplyDoneMessage(supplyRowCount(written), status) : null,
-        warnings: skippedMessages(skipped),
-        written,
-      }
-      return skipped.flatMap((skip) => skip.rows)
+      return apply(orders, planSupplyMarks(orders, selection, status), status)
     })
   }
 
@@ -158,5 +186,5 @@ export function useSupplyMarking() {
     error.value = null
   }
 
-  return { busy, error, outcome, mark, undo, dismiss }
+  return { busy, error, outcome, mark, markSheet, undo, dismiss }
 }
