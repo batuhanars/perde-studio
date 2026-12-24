@@ -3,6 +3,7 @@ import type { FonOptions, PliseKind, TulGather } from '@shared/domain/productOpt
 import type { ProductLayer } from '@shared/domain/types';
 import { detailOpsSvg } from '@shared/documents/detailOpsSvg';
 import { DOC_COLORS } from '@shared/documents/documentColors';
+import { relativeLuminance } from '@shared/drawing/layerColors';
 import { SKIA_COLORS } from '../theme/skiaColors';
 import {
   batchDrawOps,
@@ -338,6 +339,25 @@ describe('M3: çıta ve lazer (stor)', () => {
 
   it('çok büyük n hepsini çizer, sınır yok', () => {
     expect(slatOps(layerDetailOps(box('stor', { options: storOptions({ slatCount: 500 }) }), BODY))).toHaveLength(500);
+  });
+
+  it('çıta rengi seçilince her çıta o renkte, altında kontrast kenarla çizilir (Teslim BP)', () => {
+    const colored = (slatColor: string) => slatOps(layerDetailOps(box('stor', { options: { ...(storOptions({ slatCount: 2 }) as object), slatColor } as never }), BODY));
+    const white = colored('white');
+    expect(white.map((op) => [op.p1.y, op.width])).toEqual([[128.5, 4.5], [75, 4.5], [128.5, 3], [75, 3]]);
+    expect(white.slice(2).map((op) => op.hex)).toEqual(['#FFFFFF', '#FFFFFF']);
+    expect(white[0].hex).toBe('#8C8C8C');
+    // Koyu çıtanın kenarı açık tona döner.
+    const black = colored('black');
+    expect(black[2].hex).toBe('#1A1A1A');
+    expect(relativeLuminance(black[0].hex!)!).toBeGreaterThan(relativeLuminance('#1A1A1A')!);
+  });
+
+  it("çıta rengi seçilmemişse ya da 'Diğer' ise çıta bugünkü renginde kalır", () => {
+    for (const slatColor of [null, 'other']) {
+      const ops = slatOps(layerDetailOps(box('stor', { options: { ...(storOptions({ slatCount: 2 }) as object), slatColor, slatColorOther: 'Ceviz' } as never }), BODY));
+      expect(ops.map((op) => [op.hex, op.width])).toEqual([[undefined, 3], [undefined, 3]]);
+    }
   });
 
   it('lazer, çıtasızda altta: alt kenardan %6 yukarıda, kutunun %18i; üst ve alt çizgi + çarpılar', () => {

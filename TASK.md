@@ -2938,3 +2938,10 @@ Contract yok (küçük tur, PM yaptı). Kararlar: müşteri adı iki föyde de y
 - [x] Kod + testler (jest 3406/3406, tsc, panel build + lint)
 - [x] Emülatör 1.0.30: üç föy, PIN koy / değiştir / kaldır, her girişte, arka plandan dönüşte ve yeniden başlatmada sorma, yanlış parola uyarısı
 - [ ] PIN'i doğru hesap parolasıyla sıfırlama cihazda denenmedi (yalnız birim testi)
+
+# Teslim Revize BP (stor çıta rengi çizimde) — 2026-12-24
+
+Contract yok (küçük tur, PM yaptı). Seçilen çıta rengi çizimde çıtaya uygulanır (tuval, PDF, panel: tek kaynak `shared/drawing/layerDetails.ts`), altında ince kontrast kenar. 'Diğer' serbest metin olduğundan renksiz çıta gibi kalır.
+
+- [x] Kod + testler (jest 3408/3408, tsc, panel build + lint)
+- [x] Emülatör 1.0.31: tül arkasındaki storda siyah, beyaz, gold
