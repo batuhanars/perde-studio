@@ -96,6 +96,9 @@ Dev push etmez, uzak projeye bağlanmaz, gerçek sırları görmez ve istemez. B
 3. **Geçti.** Canlıda bozuk adresle iş kırmızı bitti ve kayıtta sır görünmedi.
 4. Bekliyor: 2026-12-06 sabahı zamanlanmış çalışma kontrol edilecek.
 
+### 7b. Dolu veriyle tekrar (2026-12-24, PM)
+`perde-2026-12-24` yedeği boş yerel yığına (gotrue v2.200.0) hatasız yüklendi, ~9 sn. Canlıyla aynı: 3 firma, 43 müşteri (6 silinmiş), 54 iş (12 silinmiş), 172 pencere, 429 katman, 10 ödeme (tutar özeti aynı), 10 sözleşme, 160 kumaş, 4 kullanıcının parola özeti. `sync_pull` üyelerde dolu döndü. `activity_log`/`client_errors` yedekte yoktu: yedek 08.01'de alındı, tablolar 08.32'de kuruldu. Sonraki prova: 2027 Mart.
+
 ## 8. Kapsam dışı ve notlar
 - Pro plana geçişte Supabase'in kendi günlük yedeği eklenir. Bu döküm yine de ayrı yerde kalır (§6.4).
 - Depo public yapılırsa: GitHub, 60 gün commit olmayan public depolarda zamanlanmış işleri durduruyor. O gün bu not yeniden ele alınır.
