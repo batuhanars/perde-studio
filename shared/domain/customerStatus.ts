@@ -61,8 +61,15 @@ export function matchesCustomerStatus(summary: CustomerStatusSummary | undefined
   if (filter === 'all') return true;
   if (summary === undefined) return false;
   if (filter === 'open') return summary.openCount > 0;
-  if (filter === 'cancelled') return isOrderCancelled(summary.last);
-  return isOrderLocked(summary.last) && !isOrderCancelled(summary.last);
+  return matchesOrderStatus(summary.last, filter);
+}
+
+/** Tek işin durum çipine uyması (müşteri detayındaki iş süzmesi de bunu kullanır). */
+export function matchesOrderStatus(order: Partial<Pick<Order, 'cancelledAt'>> & Pick<Order, 'lockedAt'>, filter: CustomerStatusFilter): boolean {
+  if (filter === 'all') return true;
+  if (filter === 'open') return isOrderOpen(order);
+  if (filter === 'cancelled') return isOrderCancelled(order);
+  return isOrderLocked(order) && !isOrderCancelled(order);
 }
 
 /** Kartta son sipariş rozetinin yanındaki "+N açık" metni; N = 0 ise `null`. */

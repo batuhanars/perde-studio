@@ -137,7 +137,8 @@ export function CustomerDetailScreen({ customerId }: CustomerDetailScreenProps) 
     <View className="flex-1">
       <CustomerDetailTopBar customerName={customer.name} onBack={goBack} onAddOrder={handleAddOrder} />
 
-      <ScrollView className="flex-1">
+      {/* "handled": iş araması açıkken (klavye) çip ve satır ilk dokunuşta çalışır. */}
+      <ScrollView className="flex-1" keyboardShouldPersistTaps="handled">
         <CustomerInfoCard
           customer={customer}
           onEdit={() => setEditOpen(true)}
@@ -145,6 +146,7 @@ export function CustomerDetailScreen({ customerId }: CustomerDetailScreenProps) 
           onDelete={() => requestDeleteCustomer(customer.id, goBack)}
         />
         <CustomerOrdersSection
+          key={customer.id}
           orders={orders}
           onPressOrder={goToOrder}
           onAddOrder={handleAddOrder}

@@ -1,10 +1,21 @@
+import { useDeferredValue, useMemo, useState } from 'react';
 import { Pressable, View } from 'react-native';
 
 import { AppText } from '../../../components/ui/AppText';
 import { MaterialIcons } from '../../../components/ui/Icon';
 import { useAccountReadOnly } from '../../../store/authStore';
+import { useCatalogStore } from '../../../store/catalogStore';
+import { buildFabricLabelMap } from '@shared/domain/archiveSearch';
+import {
+  CUSTOMER_JOBS_NO_MATCH,
+  CUSTOMER_JOBS_SEARCH_PLACEHOLDER,
+  EMPTY_CUSTOMER_JOBS_FILTER,
+  customerJobsCount,
+  customerJobsView,
+} from '@shared/domain/customerJobsFilter';
 import { formatOrderDate, mostRecentOrderDate } from '@shared/domain/order';
 import type { Order } from '@shared/domain/order';
+import { SearchField, StatusChips } from './CustomerSearchParts';
 import { OrderTable } from './OrderTable';
 
 /** Boş durumdaki kesikli "+ Yeni Sipariş" düğmesinin yüksekliği — `EmptyCustomersState`teki aynı ölçü (G10h kalıbı). */
@@ -37,16 +48,28 @@ interface CustomerOrdersSectionProps {
  * **Boş durum** (contract §7b): tablo yerine mesaj + kesikli "+ Yeni
  * Sipariş" — `EmptyCustomersState`in aynı görsel dili (kesikli kenarlık,
  * `MaterialIcons` `add`).
+ *
+ * **Arama ve durum süzmesi** (iş sayısı 5'i aşınca, `customerJobsView`): süzme durumu bu component'indir; çağıran
+ * `key={customerId}` verir, başka müşteride sıfırlanır.
  */
 export function CustomerOrdersSection({ orders, onPressOrder, onAddOrder, onArchiveOrder, onDeleteOrder }: CustomerOrdersSectionProps) {
   const readOnly = useAccountReadOnly();
   const lastOrderDate = mostRecentOrderDate(orders);
 
+  const fabrics = useCatalogStore((state) => state.fabrics);
+  const fabricLabels = useMemo(() => buildFabricLabelMap(fabrics), [fabrics]);
+  const [filter, setFilter] = useState(EMPTY_CUSTOMER_JOBS_FILTER);
+  // Kutu her tuşta hemen güncellenir, liste ertelenmiş sorguyla süzülür (müşteri aramasıyla aynı desen).
+  const query = useDeferredValue(filter.query);
+  const view = customerJobsView(orders, { query, status: filter.status }, fabricLabels);
+  // Çubuk kalkınca (iş silindi/arşivlendi) süzme de sıfırlanır: sayı yeniden artınca eski arama geri gelmez.
+  if (!view.showFilter && filter !== EMPTY_CUSTOMER_JOBS_FILTER) setFilter(EMPTY_CUSTOMER_JOBS_FILTER);
+
   return (
     <View className="gap-3 px-6 pb-8 pt-6">
       <View className="flex-row items-center justify-between">
         <AppText variant="label" className="font-sans-bold">
-          {`İşler · ${orders.length}`}
+          {`İşler · ${customerJobsCount(view, orders.length)}`}
         </AppText>
 
         {lastOrderDate !== null && (
@@ -55,6 +78,17 @@ export function CustomerOrdersSection({ orders, onPressOrder, onAddOrder, onArch
           </AppText>
         )}
       </View>
+
+      {view.showFilter && (
+        <View className="gap-3">
+          <SearchField
+            query={filter.query}
+            onQueryChange={(text) => setFilter((current) => ({ ...current, query: text }))}
+            placeholder={CUSTOMER_JOBS_SEARCH_PLACEHOLDER}
+          />
+          <StatusChips status={filter.status} onStatusChange={(status) => setFilter((current) => ({ ...current, status }))} />
+        </View>
+      )}
 
       {orders.length === 0 ? (
         <View className="items-center justify-center gap-4 rounded-[14px] border border-line-softer bg-white py-10">
@@ -76,8 +110,14 @@ export function CustomerOrdersSection({ orders, onPressOrder, onAddOrder, onArch
           </Pressable>
           )}
         </View>
+      ) : view.jobs.length === 0 ? (
+        <View className="items-center rounded-[14px] border border-line-softer bg-white py-10">
+          <AppText variant="body" className="font-sans-medium text-[15px] text-text-muted">
+            {CUSTOMER_JOBS_NO_MATCH}
+          </AppText>
+        </View>
       ) : (
-        <OrderTable orders={orders} onPressOrder={onPressOrder} onArchiveOrder={onArchiveOrder} onDeleteOrder={onDeleteOrder} />
+        <OrderTable orders={view.jobs} onPressOrder={onPressOrder} onArchiveOrder={onArchiveOrder} onDeleteOrder={onDeleteOrder} />
       )}
     </View>
   );
