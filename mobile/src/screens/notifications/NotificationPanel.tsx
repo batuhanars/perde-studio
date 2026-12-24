@@ -15,18 +15,18 @@ import { isMessageNotice, listState, NOTIFICATION_TEXT, unreadCount } from './no
 interface NotificationPanelProps {
   visible: boolean;
   onClose: () => void;
-  /** Kutunun açıldığı yer: sol menünün sağ kenarı (dp). */
-  anchorLeft: number;
+  /** Zilin penceredeki yeri (dp): kutu altında, sağ kenarları hizalı açılır. */
+  anchor: { bottom: number; right: number };
 }
 
-/** Kutunun menüye ve ekranın üstüne uzaklığı (dp). */
+/** Kutunun zile uzaklığı (dp). */
 const PANEL_GAP = 8;
 
 /**
- * Bildirim listesi (Tablet N3): zilin yanında açılan kutu; dışına dokununca kapanır. Satıra dokunmak okundu yapar ve işin
+ * Bildirim listesi (Tablet N3): zilin altında açılan kutu; dışına dokununca kapanır. Satıra dokunmak okundu yapar ve işin
  * özetini açar; iş bu tablette yoksa kutu açık kalır ve söyler. Destek cevabı ve duyuru bir yere götürmez.
  */
-export function NotificationPanel({ visible, onClose, anchorLeft }: NotificationPanelProps) {
+export function NotificationPanel({ visible, onClose, anchor }: NotificationPanelProps) {
   const router = useRouter();
   const { width: screenWidth } = useWindowDimensions();
   const boxWidth = clampWidth(screenWidth, LAYOUT.customerFormBox);
@@ -65,7 +65,7 @@ export function NotificationPanel({ visible, onClose, anchorLeft }: Notification
           <Pressable onPress={close} accessible={false} className="absolute inset-0" />
           <View
             className="overflow-hidden rounded-[18px] bg-surface-raised"
-            style={{ width: boxWidth, maxHeight: '85%', marginLeft: anchorLeft + PANEL_GAP, marginTop: PANEL_GAP, elevation: 8 }}
+            style={{ width: boxWidth, maxHeight: '80%', alignSelf: 'flex-end', marginRight: screenWidth - anchor.right, marginTop: anchor.bottom + PANEL_GAP, elevation: 8 }}
           >
             <View className="flex-row items-center justify-between border-b border-line bg-white p-5">
               <AppText variant="title">{NOTIFICATION_TEXT.title}</AppText>

@@ -3,6 +3,7 @@ import { Pressable, View } from 'react-native';
 import { AppText } from '../../components/ui/AppText';
 import { MaterialIcons } from '../../components/ui/Icon';
 import { TOUCH } from '../../theme/layout';
+import { NotificationBell } from '../notifications/NotificationBell';
 
 /** Şerit yüksekliği (Sipariş Akışı contract §7a: "Yükseklik 76"). */
 const TOP_BAR_HEIGHT = 76;
@@ -18,7 +19,7 @@ interface ScreenTopBarProps {
 
 /**
  * Sol menülü ekranların ortak üst şeridi: solda başlık (+ isteğe bağlı alt
- * metin), sağda isteğe bağlı birincil düğme. `CustomersTopBar`in gövdesi
+ * metin), sağda isteğe bağlı birincil düğme ve en sağda bildirim zili. `CustomersTopBar`in gövdesi
  * buraya taşındı (Fiyat Tur P2: üç ekran aynı şeridi kullanıyor).
  */
 export function ScreenTopBar({ title, subtitle, actionLabel, onAction }: ScreenTopBarProps) {
@@ -62,6 +63,7 @@ export function ScreenTopBar({ title, subtitle, actionLabel, onAction }: ScreenT
             </AppText>
           </Pressable>
         )}
+        <NotificationBell />
       </View>
     </View>
   );

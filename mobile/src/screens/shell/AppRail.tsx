@@ -12,7 +12,6 @@ import { useSyncStore } from '../../store/syncStore';
 import { BRAND_BADGE, logoInnerSize, railBadgeSize, railLogoSize, TOUCH, withBottomInset } from '../../theme/layout';
 import { BackupPanel } from '../backup/BackupPanel';
 import { useBackupStatus } from '../backup/useBackupStatus';
-import { NotificationBell } from '../notifications/NotificationBell';
 import { SyncPanel } from '../sync/SyncPanel';
 import { useSyncPanelStore } from '../sync/syncPanelStore';
 import type { SyncLineTone } from '../sync/syncTexts';
@@ -149,9 +148,6 @@ export function AppRail() {
           )}
         </View>
       </View>
-
-      {/* Logodan sonra çizilir: köşede üstte kalır. */}
-      <NotificationBell railWidth={railWidth} />
 
       <View className="mt-6 gap-1.5">
         {RAIL_ITEMS.map((item) => {

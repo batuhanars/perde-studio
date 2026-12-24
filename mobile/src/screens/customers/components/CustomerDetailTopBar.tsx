@@ -4,6 +4,7 @@ import { BackButton } from '../../../components/shared/BackButton';
 import { AppText } from '../../../components/ui/AppText';
 import { MaterialIcons } from '../../../components/ui/Icon';
 import { useAccountReadOnly } from '../../../store/authStore';
+import { NotificationBell } from '../../notifications/NotificationBell';
 import { TOUCH } from '../../../theme/layout';
 
 /** Şerit yüksekliği (contract §7b: aynı üst şerit ölçüsü, `CustomersTopBar` ile birebir). */
@@ -71,6 +72,7 @@ export function CustomerDetailTopBar({ customerName, onBack, onAddOrder }: Custo
           </AppText>
         </Pressable>
       )}
+      <NotificationBell />
     </View>
   );
 }
