@@ -121,24 +121,10 @@ async function markSelected(status: SupplyStatus): Promise<void> {
       @retry="companyData.refetch()"
     >
       <div v-if="tracking && filtered" class="space-y-4">
-        <div class="flex flex-wrap gap-2" role="group" :aria-label="$t('supply.statusLabel')">
-          <Button
-            v-for="chip in chips"
-            :key="chip.value ?? ALL"
-            size="sm"
-            :variant="filter.status === chip.value ? 'default' : 'outline'"
-            :aria-pressed="filter.status === chip.value"
-            class="rounded-full"
-            @click="setFilter({ status: chip.value })"
-          >
-            {{ chip.label ?? $t('supply.statusAll') }}
-            <span class="tabular-nums opacity-70">{{ chip.count }}</span>
-          </Button>
-        </div>
         <div class="flex flex-wrap items-center gap-3">
           <Input
             type="search"
-            class="w-full sm:w-72"
+            class="w-full sm:w-72 xl:w-80"
             :model-value="filter.query"
             :placeholder="$t('supply.search')"
             :aria-label="$t('supply.search')"
@@ -163,6 +149,20 @@ async function markSelected(status: SupplyStatus): Promise<void> {
             />
             <Label for="supply-urgent">{{ $t('supply.urgent') }}</Label>
           </div>
+          <div class="flex flex-wrap gap-2" role="group" :aria-label="$t('supply.statusLabel')">
+            <Button
+              v-for="chip in chips"
+              :key="chip.value ?? ALL"
+              size="sm"
+              :variant="filter.status === chip.value ? 'default' : 'outline'"
+              :aria-pressed="filter.status === chip.value"
+              class="rounded-full"
+              @click="setFilter({ status: chip.value })"
+            >
+              {{ chip.label ?? $t('supply.statusAll') }}
+              <span class="tabular-nums opacity-70">{{ chip.count }}</span>
+            </Button>
+          </div>
         </div>
 
         <p
@@ -185,9 +185,10 @@ async function markSelected(status: SupplyStatus): Promise<void> {
 
         <ShopNameMissingNotice v-if="canWrite && shopNameMissing" />
 
-        <p v-if="filtered.shown === 0" class="text-muted-foreground text-sm">
-          {{ $t(tracking.total === 0 ? 'supply.empty' : 'supply.noMatch') }}
-        </p>
+        <EmptyState
+          v-if="filtered.shown === 0"
+          :text="$t(tracking.total === 0 ? 'supply.empty' : 'supply.noMatch')"
+        />
 
         <Card v-for="group in filtered.groups" :key="group.key" class="gap-0 py-0">
           <div class="flex flex-wrap items-center justify-between gap-2 border-b px-4 py-3">

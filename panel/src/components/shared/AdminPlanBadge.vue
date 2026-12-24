@@ -10,14 +10,12 @@ const labelKey = computed(() => {
   return `admin.plan.${props.planCode}`
 })
 const tone = computed(() => {
-  if (props.status === 'read_only')
-    return 'border-alert-error-border bg-alert-error-bg text-alert-error'
-  if (props.status === 'grace')
-    return 'border-alert-warning-border bg-alert-warning-bg text-alert-warning'
-  return ''
+  if (props.status === 'read_only') return 'error'
+  if (props.status === 'grace') return 'warning'
+  return 'neutral'
 })
 </script>
 
 <template>
-  <Badge variant="outline" :class="tone">{{ $t(labelKey) }}</Badge>
+  <StatusBadge :tone="tone">{{ $t(labelKey) }}</StatusBadge>
 </template>

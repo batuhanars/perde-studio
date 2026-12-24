@@ -1,6 +1,7 @@
 <script setup lang="ts">
+import { notifySuccess } from '@/lib/notify'
 import { hasAnySignature, type OrderContract } from '@shared/domain/contract'
-import { unlockedOrder, type Order } from '@shared/domain/order'
+import { formatOrderNumber, unlockedOrder, type Order } from '@shared/domain/order'
 import { orderContractToRow, orderToRow, type TableRowEntry } from '@shared/persistence/rows'
 import { contractTombstoneRow } from '@shared/persistence/tombstone'
 import type { LocalRowEntry } from '@shared/sync/pushPayload'
@@ -14,6 +15,7 @@ const props = defineProps<{ order: Order }>()
 
 const { holder, isMine } = useOrderEditHold(() => props.order.id)
 const write = useCompanyWrite()
+const { t } = useI18n()
 const { writeErrorText } = useWriteError()
 
 const open = ref(false)
@@ -50,11 +52,13 @@ function rowsFor(keepContract: boolean): LocalRowEntry[] {
 }
 
 async function unlock(keepContract: boolean): Promise<void> {
+  const number = formatOrderNumber(props.order.number)
   try {
     await write.mutateAsync(rowsFor(keepContract))
   } catch {
     return // hata diyalogda gösterilir; sipariş kilitli kalır
   }
+  notifySuccess(t('feedback.orderUnlocked', { number }))
   open.value = false
 }
 </script>

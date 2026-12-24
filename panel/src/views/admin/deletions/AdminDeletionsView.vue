@@ -45,9 +45,10 @@ async function onConfirm(): Promise<void> {
       :error-text="$t('admin.loadError')"
       @retry="requests.refetch()"
     >
-      <p v-if="!requests.data.value?.length" class="text-muted-foreground text-sm">
-        {{ $t(filter === 'pending' ? 'admin.deletions.emptyPending' : 'admin.deletions.empty') }}
-      </p>
+      <EmptyState
+        v-if="!requests.data.value?.length"
+        :text="$t(filter === 'pending' ? 'admin.deletions.emptyPending' : 'admin.deletions.empty')"
+      />
       <AdminDeletionsTable
         v-else
         :requests="requests.data.value"

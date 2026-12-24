@@ -1,4 +1,5 @@
 import { orderChangeRows } from '@shared/sync/orderRowsDiff'
+import { notifyError, notifySuccess } from '@/lib/notify'
 import { isOrderCancelled, type Order } from '@shared/domain/order'
 
 /**
@@ -11,6 +12,7 @@ export function useOrderEdit(order: () => Order) {
   const { holder, isMine, claim, release } = useOrderEditHold(() => order().id)
   const write = useCompanyWrite()
   const { writeErrorText } = useWriteError()
+  const { t } = useI18n()
 
   // İptal sipariş tamamen salt okunur (Teslim Revize BE): düğmeler tutuş başkasındaymış gibi pasif.
   const lockedByOther = computed(
@@ -40,8 +42,9 @@ export function useOrderEdit(order: () => Order) {
     if (order().lockedAt !== null) return true
     try {
       holding = (await claim.mutateAsync()) === true
-    } catch {
-      return false // hata `errorText`te (tutuş başkasında)
+    } catch (error) {
+      notifyError(writeErrorText(error))
+      return false // tutuş başkasında
     }
     return true
   }
@@ -60,7 +63,7 @@ export function useOrderEdit(order: () => Order) {
   }
 
   /** Kaydet: değişen satırları yaz, başarılıysa tutuşu bırak. Hata varsa `false` (tutuş durur, girilenler kalır). */
-  async function save(after: Order): Promise<boolean> {
+  async function save(after: Order, message = t('feedback.saved')): Promise<boolean> {
     if (busy.value) return false
     const rows = orderChangeRows(order(), after)
     try {
@@ -68,14 +71,15 @@ export function useOrderEdit(order: () => Order) {
     } catch {
       return false
     }
+    if (rows.length > 0) notifySuccess(message)
     await dropHold()
     return true
   }
 
   /** Pencere gerektirmeyen tek işlem: tutuş al, yaz, bırak. */
-  async function quick(after: Order): Promise<boolean> {
+  async function quick(after: Order, message?: string): Promise<boolean> {
     if (!(await begin())) return false
-    if (await save(after)) return true
+    if (await save(after, message)) return true
     await dropHold()
     return false
   }

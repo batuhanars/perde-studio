@@ -1,4 +1,5 @@
 <script setup lang="ts">
+import { notifySuccess } from '@/lib/notify'
 import type { ShopSettings } from '@shared/domain/catalog'
 import { nextFabricAllowance, nextQuantityRule } from '@shared/domain/catalogSettingsWrite'
 import { formatMeasurement, parseNum } from '@shared/domain/measurement'
@@ -31,7 +32,6 @@ const { t } = useI18n()
 
 const draft = ref('')
 const invalid = ref(false)
-const saved = ref(false)
 
 /** Değeri virgüllü yazar, en az `minDecimals` ondalıkla; daha uzun ondalık olduğu gibi kalır. */
 function textOf(value: number | null): string {
@@ -69,18 +69,16 @@ async function commit(): Promise<void> {
         : nextQuantityRule(current, parsed)
   if (!result.ok) {
     invalid.value = true
-    saved.value = false
     return
   }
   invalid.value = false
   draft.value = textOf(result.value)
   if (!result.changed) return
-  saved.value = false
   try {
     await write.mutateAsync(
       settingsWriteEntries({ ...props.settings, [props.settingKey]: result.value }, props.settings),
     )
-    saved.value = true
+    notifySuccess(t('feedback.settingsSaved'))
   } catch {
     // hata altta gösterilir; girilen değer durur
   }
@@ -100,16 +98,13 @@ async function commit(): Promise<void> {
         placeholder="—"
         :disabled="!canWrite"
         :aria-invalid="invalid"
-        @input="((invalid = false), (saved = false))"
+        @input="invalid = false"
         @blur="commit"
         @keydown.enter.prevent="commit"
       />
       <span class="text-muted-foreground text-sm font-medium">{{ unit }}</span>
       <span v-if="write.isPending.value" class="text-muted-foreground text-sm">
         {{ t('settings.allowance.saving') }}
-      </span>
-      <span v-else-if="saved" class="text-sm text-green-600">
-        {{ t('settings.allowance.saved') }}
       </span>
     </div>
     <p v-if="invalid" class="text-destructive text-sm font-medium">{{ invalidText }}</p>

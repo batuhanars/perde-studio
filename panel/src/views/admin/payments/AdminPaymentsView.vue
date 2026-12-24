@@ -69,9 +69,10 @@ async function onReject(note: string): Promise<void> {
       :error-text="$t('admin.loadError')"
       @retry="notices.refetch()"
     >
-      <p v-if="!notices.data.value?.length" class="text-muted-foreground text-sm">
-        {{ $t(filter === 'pending' ? 'admin.payments.emptyPending' : 'admin.payments.empty') }}
-      </p>
+      <EmptyState
+        v-if="!notices.data.value?.length"
+        :text="$t(filter === 'pending' ? 'admin.payments.emptyPending' : 'admin.payments.empty')"
+      />
       <AdminPaymentsTable
         v-else
         :notices="notices.data.value"

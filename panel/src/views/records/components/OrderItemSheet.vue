@@ -18,6 +18,7 @@ const props = defineProps<{
   item: OrderItem | null
   edit: ReturnType<typeof useOrderEdit>
 }>()
+const { t } = useI18n()
 const emit = defineEmits<{ close: [] }>()
 
 const name = ref('')
@@ -52,7 +53,8 @@ async function save(): Promise<void> {
     props.item === null
       ? withAddedItem(props.order, newId(), result.input)
       : withUpdatedItem(props.order, props.item.id, result.input)
-  if (await props.edit.save(after)) emit('close')
+  const message = t(props.item === null ? 'feedback.accessoryAdded' : 'feedback.accessorySaved')
+  if (await props.edit.save(after, message)) emit('close')
 }
 async function cancel(): Promise<void> {
   await props.edit.cancel()

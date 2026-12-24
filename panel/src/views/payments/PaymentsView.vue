@@ -25,9 +25,7 @@ const planNames = computed(() => new Map((plans.value ?? []).map((p) => [p.code,
       <Button variant="outline" @click="payments.refetch()">{{ $t('common.retry') }}</Button>
     </div>
 
-    <p v-else-if="!payments.data.value?.length" class="text-muted-foreground text-sm">
-      {{ $t('payments.empty') }}
-    </p>
+    <EmptyState v-else-if="!payments.data.value?.length" :text="$t('payments.empty')" />
 
     <PaymentsTable v-else :notices="payments.data.value" :plan-names="planNames" />
   </div>

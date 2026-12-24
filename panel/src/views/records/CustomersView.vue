@@ -77,7 +77,7 @@ function openCustomer(id: string): void {
       :error-text="messageFor(companyData.error.value, 'records.errors')"
       @retry="companyData.refetch()"
     >
-      <p v-if="emptyMessage !== null" class="text-muted-foreground text-sm">{{ emptyMessage }}</p>
+      <EmptyState v-if="emptyMessage !== null" :text="emptyMessage" />
       <div v-else-if="result" class="space-y-6">
         <RecordsSearchBar
           v-model:query="query"
@@ -87,9 +87,6 @@ function openCustomer(id: string): void {
           show-filter
           show-status
         />
-        <AlertMessage v-if="actions.error.value" variant="error">
-          {{ actions.error.value }}
-        </AlertMessage>
         <SearchResults
           :result="result"
           :stats-orders="statsOrders"

@@ -1,4 +1,5 @@
 <script setup lang="ts">
+import { notifySuccess } from '@/lib/notify'
 import {
   BODY_MAX,
   FIRST_BODY_MIN,
@@ -49,6 +50,7 @@ async function submit(): Promise<void> {
   if (error.value !== '' || category === '' || create.isPending.value) return
   try {
     const id = await create.mutateAsync({ category, subject, body })
+    notifySuccess(t('feedback.supportSent'))
     draft.value = { category: '', subject: '', body: '' }
     await router.replace({ name: 'support-thread', params: { id } })
   } catch (err) {

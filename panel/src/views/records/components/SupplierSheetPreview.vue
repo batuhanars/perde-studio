@@ -53,8 +53,8 @@ async function askSent(brandName: string, layerIds: string[]) {
     cancelLabel: t('records.document.supplier.sentNo'),
   })
   if (!ok) return
-  // Hata `edit.errorText`te gösterilir, durum değişmez; başarıda Özet'e dön.
-  if (await edit.quick(withLayersOrdered(props.order, layerIds))) {
+  // Hata bildirimle söylenir, durum değişmez; başarıda Özet'e dön.
+  if (await edit.quick(withLayersOrdered(props.order, layerIds), t('feedback.supplyOrdered'))) {
     await router.push({ name: 'order', params: { id: props.order.id }, query: { tab: 'summary' } })
   }
 }
@@ -91,9 +91,6 @@ async function askSent(brandName: string, layerIds: string[]) {
         </template>
       </div>
     </div>
-    <AlertMessage v-if="edit.errorText.value" variant="error">{{
-      edit.errorText.value
-    }}</AlertMessage>
 
     <p v-if="!sheet" class="text-muted-foreground text-sm">
       {{ $t('records.document.unavailable') }}

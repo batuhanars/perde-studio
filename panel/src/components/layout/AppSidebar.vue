@@ -149,7 +149,7 @@ function isActive(name: string): boolean {
                 <span class="min-w-0 flex-1 truncate">{{ t(item.labelKey) }}</span>
                 <span
                   v-if="badgeCount(item) > 0"
-                  class="bg-alert-warning-border text-primary inline-flex min-w-5 items-center justify-center rounded-full px-1.5 text-[11px] font-bold"
+                  class="bg-alert-warning-border text-primary dark:text-primary-foreground inline-flex min-w-5 items-center justify-center rounded-full px-1.5 text-[11px] font-bold"
                   :aria-label="badgeLabel(item)"
                 >
                   {{ badgeCount(item) }}
@@ -191,7 +191,7 @@ function isActive(name: string): boolean {
         <Tablet class="size-4.5 shrink-0" aria-hidden="true" />
         <span class="min-w-0 flex-1">
           <span class="block truncate">{{ t('nav.tabletApp') }}</span>
-          <span class="block truncate text-xs font-normal opacity-75">
+          <span class="block truncate text-xs font-normal">
             {{ t('nav.tabletAppHint') }}
           </span>
         </span>

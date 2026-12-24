@@ -36,13 +36,9 @@ defineProps<{ companies: AdminCompanyRow[] }>()
             <p class="text-muted-foreground text-xs break-all">{{ c.ownerEmail }}</p>
             <p class="text-muted-foreground flex flex-wrap items-center gap-1.5 text-xs">
               {{ c.ownerPhone }}
-              <Badge
-                v-if="c.samePhone"
-                variant="outline"
-                class="border-alert-warning-border bg-alert-warning-bg text-alert-warning"
-              >
+              <StatusBadge v-if="c.samePhone" tone="warning">
                 {{ $t('admin.companies.samePhone') }}
-              </Badge>
+              </StatusBadge>
             </p>
           </TableCell>
           <TableCell class="font-mono">{{ c.paymentReference }}</TableCell>

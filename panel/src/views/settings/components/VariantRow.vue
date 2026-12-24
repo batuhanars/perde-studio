@@ -123,7 +123,7 @@ function selectUnit(next: FabricUnit): void {
           </Button>
         </DropdownMenuTrigger>
         <DropdownMenuContent align="end">
-          <DropdownMenuItem class="text-destructive" @select="emit('remove')">
+          <DropdownMenuItem variant="destructive" @select="emit('remove')">
             {{ $t('settings.variants.remove.action') }}
           </DropdownMenuItem>
         </DropdownMenuContent>

@@ -1,4 +1,5 @@
 <script setup lang="ts">
+import { notifySuccess } from '@/lib/notify'
 import { EllipsisVertical, Plus } from 'lucide-vue-next'
 import { formatPleatRatio, pleatTypesNewestFirst, type PleatType } from '@shared/domain/catalog'
 import { archivePleatTypeAt } from '@shared/domain/catalogSettingsWrite'
@@ -13,12 +14,10 @@ const props = defineProps<{ pleatTypes: readonly PleatType[] }>()
 const { canWrite } = useSettingsWrite()
 const { confirm } = useConfirm()
 const write = useCompanyWrite()
-const { writeErrorText } = useWriteError()
 const { t } = useI18n()
 
 const formOpen = ref(false)
 const editing = ref<PleatType | null>(null)
-const removeError = ref<string | null>(null)
 
 const rows = computed(() =>
   pleatTypesNewestFirst(props.pleatTypes.filter((pleat) => pleat.archivedAt === null)),
@@ -35,7 +34,6 @@ function openEdit(pleat: PleatType): void {
 }
 
 async function remove(pleat: PleatType): Promise<void> {
-  removeError.value = null
   const ok = await confirm({
     title: t('settings.pleat.remove.title'),
     description: t('settings.pleat.remove.description', { name: pleat.name }),
@@ -48,8 +46,9 @@ async function remove(pleat: PleatType): Promise<void> {
     await write.mutateAsync(
       pleatTypeWriteEntries(archivePleatTypeAt(pleat, new Date().toISOString()), pleat),
     )
-  } catch (error) {
-    removeError.value = writeErrorText(error)
+    notifySuccess(t('feedback.pleatDeleted'))
+  } catch {
+    // hata bildirimle söylenir (`useCompanyWrite`)
   }
 }
 </script>
@@ -87,15 +86,13 @@ async function remove(pleat: PleatType): Promise<void> {
             <DropdownMenuItem @select="openEdit(pleat)">{{
               $t('settings.pleat.edit')
             }}</DropdownMenuItem>
-            <DropdownMenuItem class="text-destructive" @select="remove(pleat)">
+            <DropdownMenuItem variant="destructive" @select="remove(pleat)">
               {{ $t('settings.pleat.remove.action') }}
             </DropdownMenuItem>
           </DropdownMenuContent>
         </DropdownMenu>
       </li>
     </ul>
-
-    <AlertMessage v-if="removeError" variant="error">{{ removeError }}</AlertMessage>
 
     <Button v-if="canWrite" variant="outline" class="w-full border-dashed" @click="openNew">
       <Plus aria-hidden="true" />{{ $t('settings.pleat.add') }}

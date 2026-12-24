@@ -59,7 +59,7 @@ function activate(row: AccountingRow): void {
 </script>
 
 <template>
-  <p v-if="rows.length === 0" class="text-muted-foreground text-sm">{{ emptyText }}</p>
+  <EmptyState v-if="rows.length === 0" :text="emptyText" />
   <div v-else class="space-y-3">
     <div class="bg-card overflow-hidden rounded-xl border shadow-sm">
       <Table>

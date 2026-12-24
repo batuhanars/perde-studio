@@ -1,4 +1,5 @@
 <script setup lang="ts">
+import { notifySuccess } from '@/lib/notify'
 import type { PleatType } from '@shared/domain/catalog'
 import { createPleatType, editPleatType } from '@shared/domain/catalogSettingsWrite'
 import { newId } from '@shared/lib/id'
@@ -19,6 +20,7 @@ const emit = defineEmits<{ 'update:open': [value: boolean] }>()
 const { onFocusOutside, onPointerDownOutside } = useSheetOpenGuard(() => props.open)
 
 const write = useCompanyWrite()
+const { t } = useI18n()
 const { writeErrorText } = useWriteError()
 
 const name = ref('')
@@ -56,6 +58,7 @@ async function save(): Promise<void> {
   } catch {
     return // hata formda gösterilir, girilenler durur
   }
+  notifySuccess(t(previous ? 'feedback.pleatSaved' : 'feedback.pleatAdded'))
   emit('update:open', false)
 }
 </script>

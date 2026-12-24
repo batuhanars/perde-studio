@@ -45,7 +45,7 @@ async function remove(item: OrderItem): Promise<void> {
     cancelLabel: t('records.order.money.common.cancel'),
     variant: 'destructive',
   })
-  if (ok) await props.edit.quick(withoutItem(props.order, item.id))
+  if (ok) await props.edit.quick(withoutItem(props.order, item.id), t('feedback.accessoryDeleted'))
 }
 </script>
 
@@ -123,9 +123,6 @@ async function remove(item: OrderItem): Promise<void> {
         </TableRow>
       </TableBody>
     </Table>
-    <AlertMessage v-if="!open && edit.errorText.value" variant="error" class="m-3">
-      {{ edit.errorText.value }}
-    </AlertMessage>
     <OrderItemSheet :open="open" :order="order" :item="editing" :edit="edit" @close="closeSheet" />
   </Card>
 </template>

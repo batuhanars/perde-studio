@@ -36,14 +36,7 @@ function handleOpenChange(open: boolean) {
         <AlertDialogCancel @click="handleCancel">
           {{ confirmState.options.cancelLabel ?? 'İptal' }}
         </AlertDialogCancel>
-        <AlertDialogAction
-          :class="
-            confirmState.options.variant === 'destructive'
-              ? 'bg-destructive text-destructive-foreground hover:bg-destructive/90'
-              : ''
-          "
-          @click="handleConfirm"
-        >
+        <AlertDialogAction :variant="confirmState.options.variant" @click="handleConfirm">
           {{ confirmState.options.confirmLabel ?? 'Onayla' }}
         </AlertDialogAction>
       </AlertDialogFooter>

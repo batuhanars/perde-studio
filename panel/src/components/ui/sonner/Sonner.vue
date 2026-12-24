@@ -22,6 +22,18 @@ const props = defineProps<ToasterProps>()
       '--normal-text': 'var(--popover-foreground)',
       '--normal-border': 'var(--border)',
       '--border-radius': 'var(--radius)',
+      '--success-bg': 'var(--alert-success-bg)',
+      '--success-text': 'var(--alert-success)',
+      '--success-border': 'var(--alert-success-border)',
+      '--info-bg': 'var(--alert-info-bg)',
+      '--info-text': 'var(--alert-info)',
+      '--info-border': 'var(--alert-info-border)',
+      '--warning-bg': 'var(--alert-warning-bg)',
+      '--warning-text': 'var(--alert-warning)',
+      '--warning-border': 'var(--alert-warning-border)',
+      '--error-bg': 'var(--alert-error-bg)',
+      '--error-text': 'var(--alert-error)',
+      '--error-border': 'var(--alert-error-border)',
     }"
     v-bind="props"
   >

@@ -42,7 +42,7 @@ const sections = computed(() =>
 </script>
 
 <template>
-  <p v-if="result.isEmpty" class="text-muted-foreground text-sm">{{ emptyMessage }}</p>
+  <EmptyState v-if="result.isEmpty" :text="emptyMessage" />
   <div v-else class="space-y-6">
     <section v-if="result.showCustomers" class="space-y-3">
       <h2 class="text-foreground text-sm font-bold">

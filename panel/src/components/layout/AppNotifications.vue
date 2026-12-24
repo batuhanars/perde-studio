@@ -63,7 +63,7 @@ function open(item: AppNotification): void {
         <Bell class="size-5" />
         <span
           v-if="unread > 0"
-          class="bg-destructive absolute -top-0.5 -right-0.5 flex h-4 min-w-4 items-center justify-center rounded-full px-1 text-[10px] leading-none font-bold text-white"
+          class="bg-destructive absolute -top-0.5 -right-0.5 flex h-4 min-w-4 items-center justify-center rounded-full px-1 text-[10px] leading-none font-bold text-white dark:bg-red-700"
           aria-hidden="true"
         >
           {{ badgeText }}

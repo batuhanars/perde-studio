@@ -1,4 +1,5 @@
 <script setup lang="ts">
+import { notifySuccess } from '@/lib/notify'
 import { brandFabricCount, suspectBrandGroups, type Brand } from '@shared/domain/brand'
 import { mergeBrandsPlan } from '@shared/domain/brandWrite'
 import type { Fabric } from '@shared/domain/catalog'
@@ -19,6 +20,7 @@ const emit = defineEmits<{ 'update:open': [value: boolean] }>()
 const { onFocusOutside, onPointerDownOutside } = useSheetOpenGuard(() => props.open)
 
 const write = useCompanyWrite()
+const { t } = useI18n()
 const { writeErrorText } = useWriteError()
 
 const selected = ref<string[]>([])
@@ -76,6 +78,7 @@ async function merge(): Promise<void> {
   } catch {
     return
   }
+  notifySuccess(t('feedback.brandsMerged'))
   emit('update:open', false)
 }
 </script>

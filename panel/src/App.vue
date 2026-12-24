@@ -1,7 +1,10 @@
-<script setup lang="ts"></script>
+<script setup lang="ts">
+const { isDark } = useTheme()
+</script>
 
 <template>
   <RouterView />
-  <Sonner rich-colors />
+  <!-- Üstte ortada: altta sağda olsa açık formun Kaydet düğmesini kapatırdı. -->
+  <Sonner rich-colors position="top-center" :theme="isDark ? 'dark' : 'light'" />
   <ConfirmDialog />
 </template>

@@ -1,4 +1,5 @@
 <script setup lang="ts">
+import { notifySuccess } from '@/lib/notify'
 import type { ContractClause } from '@shared/domain/contractClause'
 import { createContractClause, editContractClause } from '@shared/domain/catalogSettingsWrite'
 import { newId } from '@shared/lib/id'
@@ -20,6 +21,7 @@ const emit = defineEmits<{ 'update:open': [value: boolean] }>()
 const { onFocusOutside, onPointerDownOutside } = useSheetOpenGuard(() => props.open)
 
 const write = useCompanyWrite()
+const { t } = useI18n()
 const { writeErrorText } = useWriteError()
 
 const text = ref('')
@@ -49,6 +51,7 @@ async function save(): Promise<void> {
   } catch {
     return // hata formda gösterilir, girilenler durur
   }
+  notifySuccess(t(previous ? 'feedback.clauseSaved' : 'feedback.clauseAdded'))
   emit('update:open', false)
 }
 </script>

@@ -34,8 +34,8 @@ const toneClass = computed(
   () =>
     ({
       calm: '',
-      warning: 'border-alert-warning-border bg-alert-warning-bg',
-      error: 'border-alert-error-border bg-alert-error-bg',
+      warning: 'border-alert-warning-border',
+      error: 'border-alert-error-border',
     })[tone.value],
 )
 const recent = computed(() => recentPayments(payments.data.value ?? []))

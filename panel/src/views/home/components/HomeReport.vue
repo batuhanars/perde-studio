@@ -1,8 +1,10 @@
 <script setup lang="ts">
+import { ClipboardList, Hourglass, TrendingUp, Wallet } from 'lucide-vue-next'
 import type { DateRange } from '@shared/domain/archiveSearch'
 import {
   missingMeasurementJobs,
   monthlySeries,
+  receivedPayments,
   upcomingDeliveries,
 } from '@shared/domain/accounting'
 import { formatOrderNumber } from '@shared/domain/order'
@@ -12,9 +14,11 @@ import { rangeFromQuery } from '@/lib/accounting'
 import { istanbulToday } from '@/lib/dates'
 import { formatMoney } from '@/lib/format'
 import HomeJobList from './HomeJobList.vue'
+import HomeRecentPayments from './HomeRecentPayments.vue'
 
 const MONTHS = 12
 const UPCOMING_DAYS = 14
+const RECENT_PAYMENTS = 6
 
 const route = useRoute()
 const router = useRouter()
@@ -36,6 +40,30 @@ const report = computed(() =>
     ? buildReport({ orders: state.value.orders, range: range.value, today: today.value })
     : null,
 )
+
+const orders = computed(() => state.value?.orders ?? [])
+const { label: deltaLabel, revenueDelta, receivedDelta } = useReportDelta(orders, range, today)
+
+const recentPayments = computed(() =>
+  state.value
+    ? receivedPayments(state.value.orders, state.value.customers, {
+        from: '0000-01-01',
+        to: today.value,
+      })
+        .slice(-RECENT_PAYMENTS)
+        .reverse()
+    : [],
+)
+
+const openSegments = computed(() => {
+  const open = report.value?.open
+  if (!open) return []
+  return [
+    { label: t('report.openState.missing'), value: open.missing, color: '--chart-warning' },
+    { label: t('report.openState.measuring'), value: open.measuring, color: '--chart-1' },
+    { label: t('report.openState.draft'), value: open.draft, color: '--chart-muted' },
+  ]
+})
 
 // Aylık seri aralıktan bağımsız: aralık değişince yeniden hesaplanmaz.
 const series = computed(() =>
@@ -114,74 +142,81 @@ const missingJobs = computed(() =>
     <div v-if="report" class="space-y-6">
       <ReportRangePicker v-model:range="range" :today="today" />
 
-      <div class="grid gap-3 sm:grid-cols-2 xl:grid-cols-4">
-        <Card class="gap-1 p-4">
-          <p class="text-muted-foreground text-sm">{{ $t('report.revenue') }}</p>
-          <p class="text-foreground text-2xl font-bold tabular-nums">
-            <AnimatedNumber :value="report.revenue.total" :format="formatMoney" />
-          </p>
-          <p class="text-muted-foreground text-xs">
-            {{ $t('report.completedCount', { count: report.revenue.orderCount }) }}
-          </p>
-          <p v-if="report.revenue.missingPriceOrderCount > 0" class="text-alert-warning text-xs">
+      <div class="grid gap-4 sm:grid-cols-2 xl:grid-cols-4">
+        <StatCard
+          :label="$t('report.revenue')"
+          :value="report.revenue.total"
+          :format="formatMoney"
+          :icon="TrendingUp"
+          :delta="revenueDelta(report.revenue.total)"
+          :delta-label="deltaLabel"
+          :trend="series.map((point) => point.revenue)"
+        >
+          <p>{{ $t('report.completedCount', { count: report.revenue.orderCount }) }}</p>
+          <p v-if="report.revenue.missingPriceOrderCount > 0" class="text-alert-warning">
             {{ $t('report.missingPrice', { count: report.revenue.missingPriceOrderCount }) }}
           </p>
-        </Card>
-        <Card class="gap-1 p-4">
-          <p class="text-muted-foreground text-sm">{{ $t('report.received') }}</p>
-          <p class="text-foreground text-2xl font-bold tabular-nums">
-            <AnimatedNumber :value="report.received.total" :format="formatMoney" />
-          </p>
-        </Card>
+        </StatCard>
+        <StatCard
+          :label="$t('report.received')"
+          :value="report.received.total"
+          :format="formatMoney"
+          :icon="Wallet"
+          :delta="receivedDelta(report.received.total)"
+          :delta-label="deltaLabel"
+          :trend="series.map((point) => point.received)"
+          :slot-color="2"
+        />
         <RouterLink
           :to="{ name: 'accounting' }"
           class="focus-visible:ring-ring rounded-xl outline-none focus-visible:ring-3"
         >
-          <Card class="hover:bg-accent/50 h-full gap-1 p-4 transition-colors">
-            <p class="text-muted-foreground text-sm">{{ $t('accounting.receivableToday') }}</p>
-            <p class="text-foreground text-2xl font-bold tabular-nums">
-              <AnimatedNumber :value="report.pending.total" :format="formatMoney" />
-            </p>
-            <p class="text-muted-foreground text-xs">
+          <StatCard
+            class="hover:bg-accent/50 transition-colors"
+            :label="$t('accounting.receivableToday')"
+            :value="report.pending.total"
+            :format="formatMoney"
+            :icon="Hourglass"
+          >
+            <p>
               {{ $t('report.jobCount', { count: report.pending.orderCount }) }} ·
               {{ $t('report.toAccounting') }}
             </p>
-          </Card>
+          </StatCard>
         </RouterLink>
-        <Card class="gap-1 p-4">
-          <p class="text-muted-foreground text-sm">{{ $t('report.openJobs') }}</p>
-          <p class="text-foreground text-2xl font-bold tabular-nums">
-            <AnimatedNumber :value="report.open.total" :format="formatCount" />
-          </p>
-          <p class="text-muted-foreground text-xs">
-            <span class="whitespace-nowrap">
-              {{ $t('report.openDraft', { count: report.open.draft }) }}
-            </span>
-            ·
-            <span class="whitespace-nowrap">
-              {{ $t('report.openMeasuring', { count: report.open.measuring }) }}
-            </span>
-            ·
-            <span class="whitespace-nowrap">
-              {{ $t('report.openMissing', { count: report.open.missing }) }}
-            </span>
-          </p>
-          <p class="text-muted-foreground text-xs">
-            {{ $t('report.cancelled', { count: report.open.cancelledInRange }) }}
-          </p>
-        </Card>
+        <StatCard
+          :label="$t('report.openJobs')"
+          :value="report.open.total"
+          :format="formatCount"
+          :icon="ClipboardList"
+        >
+          <p>{{ $t('report.cancelled', { count: report.open.cancelledInRange }) }}</p>
+        </StatCard>
       </div>
 
-      <ChartCard
-        :title="$t('report.monthlyTitle')"
-        :labels="monthLabels"
-        :series="monthSeries"
-        :summary="monthSummary"
-        :empty-text="$t('report.noMonthly')"
-        height="h-64"
-      />
+      <div class="grid gap-6 xl:grid-cols-3">
+        <ChartCard
+          class="xl:col-span-2"
+          :title="$t('report.monthlyTitle')"
+          :subtitle="$t('report.monthlyHint')"
+          :labels="monthLabels"
+          :series="monthSeries"
+          :summary="monthSummary"
+          :empty-text="$t('report.noMonthly')"
+          height="h-72"
+        />
+        <HomeRecentPayments :payments="recentPayments" />
+      </div>
 
-      <div class="grid gap-6 lg:grid-cols-2">
+      <div class="grid gap-6 lg:grid-cols-2 xl:grid-cols-3">
+        <DonutCard
+          class="lg:max-xl:col-span-2"
+          :title="$t('report.openTitle')"
+          :subtitle="$t('report.openHint')"
+          :segments="openSegments"
+          :total-label="$t('report.openUnit')"
+          :empty-text="$t('report.noOpen')"
+        />
         <ChartCard
           :title="$t('report.topTypes')"
           :labels="typeLabels"

@@ -24,7 +24,7 @@ defineEmits<{ archive: []; restore: []; remove: [] }>()
         <DropdownMenuItem v-else @select="$emit('archive')">
           {{ $t('records.actions.archive') }}
         </DropdownMenuItem>
-        <DropdownMenuItem class="text-destructive" @select="$emit('remove')">
+        <DropdownMenuItem variant="destructive" @select="$emit('remove')">
           {{ $t('records.actions.remove') }}
         </DropdownMenuItem>
       </DropdownMenuContent>

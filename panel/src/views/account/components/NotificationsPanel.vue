@@ -1,4 +1,5 @@
 <script setup lang="ts">
+import { notifySuccess } from '@/lib/notify'
 import { isValidReminderDays } from '@shared/domain/deliveryReminders'
 import type { ShopSettings } from '@shared/domain/catalog'
 import { settingsWriteEntries } from '@shared/sync/settingsWrite'
@@ -12,11 +13,11 @@ import { settingsWriteEntries } from '@shared/sync/settingsWrite'
 const props = defineProps<{ settings: ShopSettings }>()
 const { canWrite } = useSettingsWrite()
 const write = useCompanyWrite()
+const { t } = useI18n()
 const { writeErrorText } = useWriteError()
 
 const draft = ref('')
 const invalid = ref(false)
-const saved = ref(false)
 
 function textOf(days: number | null): string {
   return days === null ? '' : String(days)
@@ -47,17 +48,15 @@ async function commit(): Promise<void> {
   const value = parseDays(draft.value)
   if (value === undefined) {
     invalid.value = true
-    saved.value = false
     return
   }
   invalid.value = false
   if (value === props.settings.deliveryReminderDays) return
-  saved.value = false
   try {
     await write.mutateAsync(
       settingsWriteEntries({ ...props.settings, deliveryReminderDays: value }, props.settings),
     )
-    saved.value = true
+    notifySuccess(t('feedback.settingsSaved'))
   } catch {
     // hata altta gösterilir; girilen değer durur
   }
@@ -80,16 +79,13 @@ async function commit(): Promise<void> {
           autocomplete="off"
           :disabled="!canWrite"
           :aria-invalid="invalid"
-          @input="((invalid = false), (saved = false))"
+          @input="invalid = false"
           @blur="commit"
           @keydown.enter.prevent="commit"
         />
         <span class="text-muted-foreground text-sm">{{ $t('settings.notifications.unit') }}</span>
         <span v-if="write.isPending.value" class="text-muted-foreground text-sm">
           {{ $t('settings.notifications.saving') }}
-        </span>
-        <span v-else-if="saved" class="text-sm text-green-600">
-          {{ $t('settings.notifications.saved') }}
         </span>
       </div>
     </div>

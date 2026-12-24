@@ -1,4 +1,5 @@
 <script setup lang="ts">
+import { notifySuccess } from '@/lib/notify'
 import {
   buildFabricInput,
   CATALOG_CATEGORIES,
@@ -137,6 +138,7 @@ async function save(): Promise<void> {
   } catch {
     return // hata formda gösterilir, girilenler durur
   }
+  notifySuccess(t(previous ? 'feedback.productSaved' : 'feedback.productAdded'))
   emit('update:open', false)
 }
 </script>

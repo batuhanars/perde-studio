@@ -1,4 +1,5 @@
 <script setup lang="ts">
+import { notifySuccess } from '@/lib/notify'
 import { fabricUnitLabel, UNIT_DISPLAY_ORDER, type ProductVariant } from '@shared/domain/catalog'
 import { createProductVariant } from '@shared/domain/catalogSettingsWrite'
 import type { FabricUnit, ProductType } from '@shared/domain/types'
@@ -20,6 +21,7 @@ const emit = defineEmits<{ 'update:open': [value: boolean] }>()
 const { onFocusOutside, onPointerDownOutside } = useSheetOpenGuard(() => props.open)
 
 const write = useCompanyWrite()
+const { t } = useI18n()
 const { writeErrorText } = useWriteError()
 
 const name = ref('')
@@ -63,6 +65,7 @@ async function save(): Promise<void> {
   } catch {
     return // hata formda gösterilir, girilenler durur
   }
+  notifySuccess(t('feedback.variantAdded'))
   emit('update:open', false)
 }
 </script>

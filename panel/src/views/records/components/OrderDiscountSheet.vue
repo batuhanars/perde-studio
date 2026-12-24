@@ -13,6 +13,7 @@ import type { useOrderEdit } from '@/composables/useOrderEdit'
  */
 const props = defineProps<{ open: boolean; order: Order; edit: ReturnType<typeof useOrderEdit> }>()
 const emit = defineEmits<{ close: [] }>()
+const { t } = useI18n()
 
 const text = ref('')
 watch(
@@ -46,7 +47,7 @@ const preview = computed(() => {
 
 async function save(): Promise<void> {
   if (!valid.value || next.value === null) return
-  if (await props.edit.save(next.value)) emit('close')
+  if (await props.edit.save(next.value, t('feedback.discountSaved'))) emit('close')
 }
 async function cancel(): Promise<void> {
   await props.edit.cancel()

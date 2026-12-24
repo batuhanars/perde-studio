@@ -1,6 +1,7 @@
 <script setup lang="ts">
-import { FileSpreadsheet, Printer } from 'lucide-vue-next'
+import { FileSpreadsheet, Hourglass, Printer, TrendingUp, Wallet } from 'lucide-vue-next'
 import type { DateRange } from '@shared/domain/archiveSearch'
+import type { AgeBucketKey } from '@shared/domain/accounting'
 import { istanbulDayKey } from '@shared/domain/accountAccess'
 import { formatOrderNumber } from '@shared/domain/order'
 import {
@@ -45,22 +46,46 @@ const report = computed(() =>
     : null,
 )
 
-const tab = ref('completed')
+// Genel Bakış'taki "Tümünü gör" doğrudan ödemeler sekmesini açar.
+const tab = ref(route.query.tab === 'payments' ? 'payments' : 'completed')
+
+const orders = computed(() => state.value?.orders ?? [])
+const { label: deltaLabel, revenueDelta, receivedDelta } = useReportDelta(orders, range, today)
 
 const totals = computed(() =>
   report.value
     ? [
-        { key: 'revenue', label: 'report.revenue', value: report.value.totals.revenue },
-        { key: 'received', label: 'report.received', value: report.value.totals.received },
+        {
+          key: 'revenue',
+          label: 'report.revenue',
+          value: report.value.totals.revenue,
+          icon: TrendingUp,
+          delta: revenueDelta(report.value.totals.revenue),
+        },
+        {
+          key: 'received',
+          label: 'report.received',
+          value: report.value.totals.received,
+          icon: Wallet,
+          delta: receivedDelta(report.value.totals.received),
+        },
         {
           key: 'receivable',
           label: 'accounting.receivableToday',
           value: report.value.totals.receivable,
+          icon: Hourglass,
+          delta: null,
         },
       ]
     : [],
 )
 
+const AGE_COLORS: Record<AgeBucketKey, string> = {
+  '0-30': '--chart-1',
+  '31-60': '--chart-1',
+  '61-90': '--chart-warning',
+  '90+': '--chart-danger',
+}
 const ageLabels = computed(
   () => report.value?.receivables.buckets.map((b) => t(`accounting.age.${b.key}`)) ?? [],
 )
@@ -69,6 +94,8 @@ const ageSeries = computed(() => [
     label: t('report.receivable'),
     values: report.value?.receivables.buckets.map((b) => b.total) ?? [],
     slot: 1 as const,
+    // Eski alacak öne çıkar: 61–90 gün uyarı, 90+ kırmızı.
+    colors: report.value?.receivables.buckets.map((b) => AGE_COLORS[b.key]),
   },
 ])
 const ageNotes = computed(() =>
@@ -238,13 +265,17 @@ async function downloadExcel(): Promise<void> {
         </AlertMessage>
         <ReportRangePicker v-model:range="range" :today="today" />
 
-        <div class="grid gap-3 sm:grid-cols-3">
-          <Card v-for="total in totals" :key="total.key" class="gap-1 p-4">
-            <p class="text-muted-foreground text-sm">{{ $t(total.label) }}</p>
-            <p class="text-foreground text-2xl font-bold tabular-nums">
-              <AnimatedNumber :value="total.value" :format="formatMoney" />
-            </p>
-          </Card>
+        <div class="grid gap-4 sm:grid-cols-3">
+          <StatCard
+            v-for="total in totals"
+            :key="total.key"
+            :label="$t(total.label)"
+            :value="total.value"
+            :format="formatMoney"
+            :icon="total.icon"
+            :delta="total.delta"
+            :delta-label="deltaLabel"
+          />
         </div>
 
         <ChartCard

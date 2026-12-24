@@ -26,6 +26,7 @@ async function withdraw(): Promise<void> {
   if (!ok) return
   try {
     await cancel.mutateAsync(props.notice.id)
+    toast.success(t('feedback.noticeWithdrawn'))
   } catch (err) {
     const kind = classifyError(err)
     toast.error(t(kind === 'not_pending' ? 'payments.cancel.notPending' : 'payments.cancel.failed'))

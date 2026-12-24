@@ -29,7 +29,7 @@ function isUncounted(row: SummaryRow, addon: boolean): boolean {
     v-for="(row, index) in [group.base, ...group.addons]"
     :key="`${row.layerId}-${row.addonId}`"
   >
-    <TableRow :class="isUncounted(row, index > 0) ? 'opacity-50' : ''">
+    <TableRow :class="isUncounted(row, index > 0) ? 'opacity-75' : ''">
       <TableCell class="align-top whitespace-nowrap">
         <template v-if="index === 0">
           <Badge variant="secondary">{{ toTurkishUpperCase(row.label) }}</Badge>

@@ -1,4 +1,5 @@
 <script setup lang="ts">
+import { notifySuccess } from '@/lib/notify'
 import { EllipsisVertical, Plus, Search } from 'lucide-vue-next'
 import {
   brandsOf,
@@ -30,7 +31,6 @@ const { messageFor } = useErrorMessage()
 const { canWrite } = useOwnerWrite()
 const { confirm } = useConfirm()
 const write = useCompanyWrite()
-const { writeErrorText } = useWriteError()
 const { t } = useI18n()
 
 const category = ref<CatalogCategory>('fabric')
@@ -38,7 +38,6 @@ const query = ref('')
 const brand = ref<string | null>(null)
 const formOpen = ref(false)
 const editing = ref<Fabric | null>(null)
-const removeError = ref<string | null>(null)
 
 const allBrands = computed(() => companyData.data.value?.brands ?? [])
 const allFabrics = computed(() => companyData.data.value?.fabrics ?? [])
@@ -80,7 +79,6 @@ function openEdit(fabric: Fabric): void {
 }
 
 async function remove(fabric: Fabric): Promise<void> {
-  removeError.value = null
   const ok = await confirm({
     title: t('catalog.remove.title'),
     description: t('catalog.remove.description', { label: fabricLabel(fabric) }),
@@ -93,8 +91,9 @@ async function remove(fabric: Fabric): Promise<void> {
     await write.mutateAsync(
       fabricWriteEntries(archiveFabricAt(fabric, new Date().toISOString()), fabric),
     )
-  } catch (error) {
-    removeError.value = writeErrorText(error)
+    notifySuccess(t('feedback.productRemoved'))
+  } catch {
+    // hata bildirimle söylenir (`useCompanyWrite`)
   }
 }
 </script>
@@ -139,11 +138,9 @@ async function remove(fabric: Fabric): Promise<void> {
           </TabsList>
         </Tabs>
 
-        <AlertMessage v-if="removeError" variant="error">{{ removeError }}</AlertMessage>
-
         <Card class="gap-0 overflow-hidden p-0">
           <div class="flex flex-wrap items-center gap-3 border-b px-4 py-3">
-            <div class="relative w-full max-w-sm">
+            <div class="relative w-full sm:w-72 xl:w-80">
               <Search
                 class="text-muted-foreground pointer-events-none absolute top-1/2 left-3 size-4 -translate-y-1/2"
                 aria-hidden="true"
@@ -157,7 +154,7 @@ async function remove(fabric: Fabric): Promise<void> {
                 :aria-label="$t('catalog.searchPlaceholder')"
               />
             </div>
-            <div v-if="brands.length > 0" class="flex flex-wrap gap-2">
+            <div v-if="brands.length > 0" class="flex min-w-0 flex-1 flex-wrap gap-2">
               <Button
                 size="sm"
                 :variant="brand === null ? 'default' : 'outline'"
@@ -178,12 +175,7 @@ async function remove(fabric: Fabric): Promise<void> {
               </Button>
             </div>
           </div>
-          <p
-            v-if="emptyMessage !== null"
-            class="text-muted-foreground px-4 py-12 text-center text-sm"
-          >
-            {{ emptyMessage }}
-          </p>
+          <EmptyState v-if="emptyMessage !== null" bare :text="emptyMessage" />
           <Table v-else>
             <TableHeader>
               <TableRow>
@@ -234,7 +226,7 @@ async function remove(fabric: Fabric): Promise<void> {
                       <DropdownMenuItem @select="openEdit(fabric)">{{
                         $t('catalog.edit')
                       }}</DropdownMenuItem>
-                      <DropdownMenuItem class="text-destructive" @select="remove(fabric)">
+                      <DropdownMenuItem variant="destructive" @select="remove(fabric)">
                         {{ $t('catalog.remove.action') }}
                       </DropdownMenuItem>
                     </DropdownMenuContent>

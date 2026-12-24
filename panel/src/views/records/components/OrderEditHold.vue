@@ -1,4 +1,5 @@
 <script setup lang="ts">
+import { notifyError, notifySuccess } from '@/lib/notify'
 import { useOrderEditHold } from '@/composables/useOrderEditHold'
 
 /**
@@ -24,13 +25,22 @@ async function askTakeover(): Promise<void> {
     cancelLabel: t('records.order.hold.cancelLabel'),
     variant: 'destructive',
   })
-  if (ok) takeover.mutate()
+  if (!ok) return
+  try {
+    await takeover.mutateAsync()
+    notifySuccess(t('feedback.holdTaken'))
+  } catch (error) {
+    notifyError(messageFor(error, 'records.errors'))
+  }
 }
 
-const errorText = computed(() => {
-  const error = takeover.error.value ?? release.error.value
-  return error ? messageFor(error, 'records.errors') : null
-})
+async function giveUp(): Promise<void> {
+  try {
+    await release.mutateAsync()
+  } catch (error) {
+    notifyError(messageFor(error, 'records.errors'))
+  }
+}
 </script>
 
 <template>
@@ -54,11 +64,10 @@ const errorText = computed(() => {
         size="sm"
         variant="outline"
         :disabled="release.isPending.value"
-        @click="release.mutate()"
+        @click="giveUp"
       >
         {{ $t('records.order.hold.release') }}
       </Button>
     </div>
-    <p v-if="errorText" class="text-destructive text-sm" role="alert">{{ errorText }}</p>
   </div>
 </template>

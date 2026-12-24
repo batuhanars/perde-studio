@@ -53,7 +53,7 @@ async function markAllOrdered(): Promise<void> {
     confirmLabel: t('records.order.money.supply.apply'),
     cancelLabel: t('records.order.money.common.cancel'),
   })
-  if (ok) await edit.quick(withAllOrdered(props.order))
+  if (ok) await edit.quick(withAllOrdered(props.order), t('feedback.supplyOrdered'))
 }
 
 const accessoriesSubtotal = computed(() => orderMoney(props.order).accessories)
@@ -89,9 +89,6 @@ const accessoriesSubtotal = computed(() => orderMoney(props.order).accessories)
         </Button>
       </span>
     </p>
-    <AlertMessage v-if="edit.errorText.value" variant="error">
-      {{ edit.errorText.value }}
-    </AlertMessage>
 
     <div class="grid gap-4 lg:grid-cols-[minmax(0,1fr)_22rem] lg:items-start">
       <div class="min-w-0 space-y-4">

@@ -1,4 +1,5 @@
 <script setup lang="ts">
+import { notifySuccess } from '@/lib/notify'
 import { Pencil, Plus, Trash2 } from 'lucide-vue-next'
 import { liveClauses, type ContractClause } from '@shared/domain/contractClause'
 import { archiveContractClauseAt } from '@shared/domain/catalogSettingsWrite'
@@ -14,12 +15,10 @@ const props = defineProps<{ clauses: readonly ContractClause[] }>()
 const { canWrite } = useSettingsWrite()
 const { confirm } = useConfirm()
 const write = useCompanyWrite()
-const { writeErrorText } = useWriteError()
 const { t } = useI18n()
 
 const formOpen = ref(false)
 const editing = ref<ContractClause | null>(null)
-const removeError = ref<string | null>(null)
 
 const live = computed(() => liveClauses(props.clauses))
 // Formdaki "Madde N": düzenlemede mevcut sırası, yenide sona eklenecek sıra.
@@ -41,7 +40,6 @@ function openEdit(clause: ContractClause): void {
 }
 
 async function remove(clause: ContractClause, number: number): Promise<void> {
-  removeError.value = null
   const ok = await confirm({
     title: t('settings.contract.remove.title'),
     description: t('settings.contract.remove.description', { number }),
@@ -54,8 +52,9 @@ async function remove(clause: ContractClause, number: number): Promise<void> {
     await write.mutateAsync(
       contractClauseWriteEntries(archiveContractClauseAt(clause, new Date().toISOString()), clause),
     )
-  } catch (error) {
-    removeError.value = writeErrorText(error)
+    notifySuccess(t('feedback.clauseDeleted'))
+  } catch {
+    // hata bildirimle söylenir (`useCompanyWrite`)
   }
 }
 </script>
@@ -92,9 +91,8 @@ async function remove(clause: ContractClause, number: number): Promise<void> {
             <Pencil class="size-4" aria-hidden="true" />
           </Button>
           <Button
-            variant="outline"
+            variant="destructive-outline"
             size="icon"
-            class="text-destructive"
             :aria-label="$t('settings.contract.delete', { number: index + 1 })"
             @click="remove(clause, index + 1)"
           >
@@ -103,8 +101,6 @@ async function remove(clause: ContractClause, number: number): Promise<void> {
         </template>
       </li>
     </ol>
-
-    <AlertMessage v-if="removeError" variant="error">{{ removeError }}</AlertMessage>
 
     <Button v-if="canWrite" variant="outline" class="w-full border-dashed" @click="openNew">
       <Plus aria-hidden="true" />{{ $t('settings.contract.add') }}

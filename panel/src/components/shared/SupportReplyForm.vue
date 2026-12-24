@@ -1,4 +1,5 @@
 <script setup lang="ts">
+import { notifySuccess } from '@/lib/notify'
 import { Reply } from 'lucide-vue-next'
 import { BODY_MAX } from '@/types/support'
 
@@ -17,6 +18,7 @@ const props = defineProps<{
 
 const auth = useAuthStore()
 const { messageFor } = useErrorMessage()
+const { t } = useI18n()
 const draft = useSessionStorage(`panel-support-draft:${auth.user?.id}:${props.draftKey}`, '')
 const open = ref(draft.value.trim() !== '')
 const busy = ref(false)
@@ -46,6 +48,7 @@ async function submit(): Promise<void> {
   error.value = ''
   try {
     await props.send(body)
+    notifySuccess(t('feedback.replySent'))
     draft.value = ''
     await hide()
   } catch (err) {

@@ -31,12 +31,27 @@ const companies = useQuery({
       {{ $t('admin.companies.title') }}
     </h1>
 
-    <Tabs v-model="view">
-      <TabsList>
-        <TabsTrigger value="active">{{ $t('admin.companies.filter.active') }}</TabsTrigger>
-        <TabsTrigger value="deleted">{{ $t('admin.companies.filter.deleted') }}</TabsTrigger>
-      </TabsList>
-    </Tabs>
+    <div class="flex flex-wrap items-center gap-3">
+      <div v-if="view === 'active'" class="relative w-full sm:w-72 xl:w-80">
+        <Search
+          class="text-muted-foreground pointer-events-none absolute top-1/2 left-3 size-4 -translate-y-1/2"
+          aria-hidden="true"
+        />
+        <Input
+          v-model="search"
+          type="search"
+          class="pl-9"
+          :placeholder="$t('admin.companies.searchPlaceholder')"
+          :aria-label="$t('admin.companies.searchPlaceholder')"
+        />
+      </div>
+      <Tabs v-model="view">
+        <TabsList>
+          <TabsTrigger value="active">{{ $t('admin.companies.filter.active') }}</TabsTrigger>
+          <TabsTrigger value="deleted">{{ $t('admin.companies.filter.deleted') }}</TabsTrigger>
+        </TabsList>
+      </Tabs>
+    </div>
 
     <QueryState
       v-if="view === 'deleted'"
@@ -45,9 +60,7 @@ const companies = useQuery({
       :error-text="$t('admin.loadError')"
       @retry="deleted.refetch()"
     >
-      <p v-if="!deleted.data.value?.length" class="text-muted-foreground text-sm">
-        {{ $t('admin.companies.emptyDeleted') }}
-      </p>
+      <EmptyState v-if="!deleted.data.value?.length" :text="$t('admin.companies.emptyDeleted')" />
       <Card v-else class="overflow-hidden p-0">
         <Table>
           <TableHeader>
@@ -69,29 +82,13 @@ const companies = useQuery({
     </QueryState>
 
     <template v-else>
-      <div class="relative max-w-md">
-        <Search
-          class="text-muted-foreground pointer-events-none absolute top-1/2 left-3 size-4 -translate-y-1/2"
-          aria-hidden="true"
-        />
-        <Input
-          v-model="search"
-          type="search"
-          class="pl-9"
-          :placeholder="$t('admin.companies.searchPlaceholder')"
-          :aria-label="$t('admin.companies.searchPlaceholder')"
-        />
-      </div>
-
       <QueryState
         :pending="companies.isPending.value"
         :failed="companies.isError.value"
         :error-text="$t('admin.loadError')"
         @retry="companies.refetch()"
       >
-        <p v-if="!companies.data.value?.length" class="text-muted-foreground text-sm">
-          {{ $t('admin.companies.empty') }}
-        </p>
+        <EmptyState v-if="!companies.data.value?.length" :text="$t('admin.companies.empty')" />
         <AdminCompaniesTable v-else :companies="companies.data.value" />
       </QueryState>
     </template>

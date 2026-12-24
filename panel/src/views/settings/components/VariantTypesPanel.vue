@@ -1,4 +1,5 @@
 <script setup lang="ts">
+import { notifySuccess } from '@/lib/notify'
 import { Plus } from 'lucide-vue-next'
 import {
   activeVariantsOf,
@@ -35,7 +36,6 @@ const { t } = useI18n()
 
 const product = ref<ProductType>(VARIANT_PRODUCT_TYPES[0])
 const formOpen = ref(false)
-const removeError = ref<string | null>(null)
 
 const freeList = computed(() =>
   FREE_LIST_VARIANT_TYPES.includes(product.value)
@@ -69,9 +69,13 @@ async function savePliseRow(
   return writeRows(variantWriteEntries(result.variant, result.previous ?? undefined))
 }
 
-async function writeRows(entries: ReturnType<typeof variantWriteEntries>): Promise<string | null> {
+async function writeRows(
+  entries: ReturnType<typeof variantWriteEntries>,
+  message = t('feedback.variantSaved'),
+): Promise<string | null> {
   try {
     await write.mutateAsync(entries)
+    notifySuccess(message)
     return null
   } catch (error) {
     return writeErrorText(error)
@@ -83,7 +87,6 @@ function pliseRow(kind: PliseKind): ProductVariant | undefined {
 }
 
 async function remove(variant: ProductVariant): Promise<void> {
-  removeError.value = null
   const ok = await confirm({
     title: t('settings.variants.remove.title'),
     description: t('settings.variants.remove.description', { name: variant.name }),
@@ -92,10 +95,10 @@ async function remove(variant: ProductVariant): Promise<void> {
     variant: 'destructive',
   })
   if (!ok) return
-  removeError.value =
-    (await writeRows(
-      variantWriteEntries(archiveProductVariantAt(variant, new Date().toISOString()), variant),
-    )) ?? null
+  await writeRows(
+    variantWriteEntries(archiveProductVariantAt(variant, new Date().toISOString()), variant),
+    t('feedback.variantDeleted'),
+  )
 }
 </script>
 
@@ -139,7 +142,6 @@ async function remove(variant: ProductVariant): Promise<void> {
         :on-save="(name, price, unit) => saveFreeRow(variant, name, price, unit)"
         @remove="remove(variant)"
       />
-      <AlertMessage v-if="removeError" variant="error">{{ removeError }}</AlertMessage>
       <Button
         v-if="canWrite"
         variant="outline"

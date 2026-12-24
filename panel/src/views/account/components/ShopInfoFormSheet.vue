@@ -1,4 +1,5 @@
 <script setup lang="ts">
+import { notifySuccess } from '@/lib/notify'
 import { isLogoDataUri, isLogoWithinLimit, type ShopSettings } from '@shared/domain/catalog'
 import { applyShopInfo } from '@shared/domain/shopInfo'
 import { settingsWriteEntries } from '@shared/sync/settingsWrite'
@@ -95,6 +96,7 @@ async function save(): Promise<void> {
   } catch {
     return // hata formda gösterilir, girilenler durur
   }
+  notifySuccess(t('feedback.shopSaved'))
   emit('update:open', false)
 }
 </script>

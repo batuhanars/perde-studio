@@ -1,4 +1,5 @@
 <script setup lang="ts">
+import { notifySuccess } from '@/lib/notify'
 import { EllipsisVertical } from 'lucide-vue-next'
 import { brandFabricCount, canDeleteBrand, type Brand } from '@shared/domain/brand'
 import { brandDeleteEntries } from '@shared/sync/brandWrite'
@@ -17,10 +18,8 @@ const props = defineProps<{
 
 const sorted = computed(() => [...props.brands].sort((a, b) => a.name.localeCompare(b.name, 'tr')))
 const write = useCompanyWrite()
-const { writeErrorText } = useWriteError()
 const { confirm } = useConfirm()
 const { t } = useI18n()
-const removeError = ref<string | null>(null)
 const formOpen = ref(false)
 const editing = ref<Brand | null>(null)
 
@@ -31,7 +30,6 @@ function openEdit(brand: Brand): void {
 }
 
 async function remove(brand: Brand): Promise<void> {
-  removeError.value = null
   if (!canDeleteBrand(props.fabrics, brand)) return
   const ok = await confirm({
     title: t('catalog.brandDelete.title', { name: brand.name }),
@@ -43,8 +41,9 @@ async function remove(brand: Brand): Promise<void> {
   if (!ok) return
   try {
     await write.mutateAsync(brandDeleteEntries(brand))
-  } catch (error) {
-    removeError.value = writeErrorText(error)
+    notifySuccess(t('feedback.brandDeleted'))
+  } catch {
+    // hata bildirimle söylenir (`useCompanyWrite`)
   }
 }
 </script>
@@ -52,10 +51,7 @@ async function remove(brand: Brand): Promise<void> {
 <template>
   <div class="space-y-4">
     <BrandFormSheet v-model:open="formOpen" :brand="editing" :brands="brands" :fabrics="fabrics" />
-    <AlertMessage v-if="removeError" variant="error">{{ removeError }}</AlertMessage>
-    <p v-if="sorted.length === 0" class="text-muted-foreground text-sm">
-      {{ $t('catalog.brandList.empty') }}
-    </p>
+    <EmptyState v-if="sorted.length === 0" :text="$t('catalog.brandList.empty')" />
     <Card v-else class="overflow-x-auto p-0">
       <Table>
         <TableHeader>
@@ -100,7 +96,7 @@ async function remove(brand: Brand): Promise<void> {
                     $t('catalog.edit')
                   }}</DropdownMenuItem>
                   <DropdownMenuItem
-                    class="text-destructive"
+                    variant="destructive"
                     :disabled="!canDeleteBrand(fabrics, brand)"
                     @select="remove(brand)"
                   >

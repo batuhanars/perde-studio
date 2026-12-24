@@ -46,7 +46,7 @@ const rows = computed(() =>
       :error-text="messageFor(list.error.value, 'support.errors')"
       @retry="list.refetch()"
     >
-      <p v-if="!rows.length" class="text-muted-foreground text-sm">{{ $t('support.empty') }}</p>
+      <EmptyState v-if="!rows.length" :text="$t('support.empty')" />
       <SupportInbox v-show="rows.length" :rows="rows" :settled="list.isFetchedAfterMount.value" />
     </QueryState>
 

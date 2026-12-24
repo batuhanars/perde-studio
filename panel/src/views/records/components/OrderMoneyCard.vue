@@ -112,9 +112,6 @@ function editKind(key: string): SheetKind | null {
         </div>
       </li>
     </ul>
-    <AlertMessage v-if="sheet === null && edit.errorText.value" variant="error">
-      {{ edit.errorText.value }}
-    </AlertMessage>
 
     <OrderDiscountSheet
       :open="sheet === 'discount'"

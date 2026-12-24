@@ -24,6 +24,7 @@ const props = defineProps<{
   payment: OrderPayment | null
   edit: ReturnType<typeof useOrderEdit>
 }>()
+const { t } = useI18n()
 const emit = defineEmits<{ close: [] }>()
 
 const text = ref('')
@@ -59,7 +60,8 @@ async function save(): Promise<void> {
           paidOn: paidOn.value,
           method: method.value,
         })
-  if (await props.edit.save(after)) emit('close')
+  const message = t(props.payment === null ? 'feedback.paymentAdded' : 'feedback.paymentSaved')
+  if (await props.edit.save(after, message)) emit('close')
 }
 
 // Silme onayı pencerenin içinde (iç içe iletişim kutusu Sheet'in odak tuzağı yüzünden tıklanamıyor).
@@ -67,7 +69,8 @@ const confirmingRemove = ref(false)
 
 async function remove(): Promise<void> {
   if (props.payment === null) return
-  if (await props.edit.save(withoutPayment(props.order, props.payment.id))) {
+  const next = withoutPayment(props.order, props.payment.id)
+  if (await props.edit.save(next, t('feedback.paymentDeleted'))) {
     confirmingRemove.value = false
     emit('close')
   }

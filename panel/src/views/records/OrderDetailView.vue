@@ -142,11 +142,11 @@ onBeforeUnmount(() => {
             <OrderCancel :order="order" />
           </div>
         </div>
-        <div v-else class="flex justify-end">
-          <OrderCancel :order="order" />
-        </div>
 
-        <OrderHeaderEdit :key="order.id" :order="order" />
+        <!-- Açık işte iki işlem yan yana; tamamlanmış ve iptal işte iptal düğmesi üstteki şeritte. -->
+        <OrderHeaderEdit :key="order.id" :order="order">
+          <OrderCancel v-if="!cancelledLabel(order) && !lockedLabel(order)" :order="order" />
+        </OrderHeaderEdit>
 
         <dl
           v-if="order.modelNo || order.note"

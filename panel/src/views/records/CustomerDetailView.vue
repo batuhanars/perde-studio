@@ -1,4 +1,5 @@
 <script setup lang="ts">
+import { notifyError, notifySuccess } from '@/lib/notify'
 import { Archive, ArchiveRestore, MapPin, Pencil, Phone, Plus, Trash2 } from 'lucide-vue-next'
 import { buildFabricLabelMap } from '@shared/domain/archiveSearch'
 import {
@@ -80,18 +81,18 @@ async function deleteCustomer(): Promise<void> {
 }
 const formOpen = ref(false)
 const createOrder = useCreateOrder()
+const { t } = useI18n()
 const { writeErrorText } = useWriteError()
-const createError = computed(() =>
-  createOrder.error.value ? writeErrorText(createOrder.error.value) : null,
-)
 
 async function newOrder(): Promise<void> {
   if (!customer.value || createOrder.isPending.value) return
   try {
     const id = await createOrder.mutateAsync(customer.value.id)
+    notifySuccess(t('feedback.orderAdded'))
     await router.push({ name: 'order', params: { id } })
-  } catch {
-    // hata düğmenin altında gösterilir
+  } catch (error) {
+    // Numara alma ya da yazma: ikisi de aynı iletiyle söylenir.
+    notifyError(writeErrorText(error))
   }
 }
 const lastOrderDate = computed(() => mostRecentOrderDate(orders.value))
@@ -201,8 +202,7 @@ onBeforeUnmount(() => {
                     <Archive aria-hidden="true" />{{ $t('records.actions.archive') }}
                   </Button>
                   <Button
-                    variant="outline"
-                    class="border-destructive text-destructive hover:text-destructive dark:border-destructive"
+                    variant="destructive-outline"
                     :disabled="actions.busy.value"
                     @click="deleteCustomer"
                   >
@@ -216,9 +216,14 @@ onBeforeUnmount(() => {
 
         <section class="space-y-3">
           <div class="flex flex-wrap items-center justify-between gap-2">
-            <h2 class="text-foreground text-sm font-bold">
-              {{ $t('records.ordersTitle', { count: customerJobsCount(jobs, orders.length) }) }}
-            </h2>
+            <div class="flex flex-wrap items-baseline gap-x-3">
+              <h2 class="text-foreground text-sm font-bold">
+                {{ $t('records.ordersTitle', { count: customerJobsCount(jobs, orders.length) }) }}
+              </h2>
+              <p v-if="lastOrderDate" class="text-muted-foreground text-sm">
+                {{ $t('records.detail.lastOrder', { date: formatOrderDate(lastOrderDate) }) }}
+              </p>
+            </div>
             <Button
               v-if="!customer.archivedAt"
               size="sm"
@@ -231,15 +236,8 @@ onBeforeUnmount(() => {
                   : $t('records.customerForm.newOrder')
               }}
             </Button>
-            <p v-if="lastOrderDate" class="text-muted-foreground text-sm font-semibold">
-              {{ $t('records.detail.lastOrder', { date: formatOrderDate(lastOrderDate) }) }}
-            </p>
           </div>
 
-          <AlertMessage v-if="createError" variant="error">{{ createError }}</AlertMessage>
-          <AlertMessage v-if="actions.error.value" variant="error">
-            {{ actions.error.value }}
-          </AlertMessage>
           <RecordsSearchBar
             v-if="jobs.showFilter"
             v-model:query="query"
@@ -248,12 +246,8 @@ onBeforeUnmount(() => {
             hide-range
             :placeholder="CUSTOMER_JOBS_SEARCH_PLACEHOLDER"
           />
-          <p v-if="orders.length === 0" class="text-muted-foreground text-sm">
-            {{ $t('records.detail.noOrders') }}
-          </p>
-          <p v-else-if="jobs.jobs.length === 0" class="text-muted-foreground text-sm">
-            {{ CUSTOMER_JOBS_NO_MATCH }}
-          </p>
+          <EmptyState v-if="orders.length === 0" :text="$t('records.detail.noOrders')" />
+          <EmptyState v-else-if="jobs.jobs.length === 0" :text="CUSTOMER_JOBS_NO_MATCH" />
           <Card v-else class="overflow-hidden p-0">
             <Table>
               <TableHeader>

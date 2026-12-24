@@ -10,6 +10,7 @@ import type { useOrderEdit } from '@/composables/useOrderEdit'
 /** Kapora penceresi (tablet `DepositFormBox`): tutar + ödeme türü. Boş tutar kaporayı siler (tür de gider). */
 const props = defineProps<{ open: boolean; order: Order; edit: ReturnType<typeof useOrderEdit> }>()
 const emit = defineEmits<{ close: [] }>()
+const { t } = useI18n()
 
 const text = ref('')
 const method = ref<PaymentMethod | null>(null)
@@ -29,7 +30,8 @@ const valid = computed(() => blank.value || amount.value !== null)
 
 async function save(): Promise<void> {
   if (!valid.value) return
-  if (await props.edit.save(withDeposit(props.order, amount.value, method.value))) emit('close')
+  const next = withDeposit(props.order, amount.value, method.value)
+  if (await props.edit.save(next, t('feedback.depositSaved'))) emit('close')
 }
 async function cancel(): Promise<void> {
   await props.edit.cancel()

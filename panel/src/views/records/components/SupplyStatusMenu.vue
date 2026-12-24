@@ -16,10 +16,12 @@ const props = defineProps<{
   status: SupplyStatus
   edit: ReturnType<typeof useOrderEdit>
 }>()
+const { t } = useI18n()
 
 async function choose(status: SupplyStatus): Promise<void> {
   if (status === props.status) return
-  await props.edit.quick(withSupplyStatus(props.order, props.target, status))
+  const next = withSupplyStatus(props.order, props.target, status)
+  await props.edit.quick(next, t('feedback.supplySaved'))
 }
 </script>
 

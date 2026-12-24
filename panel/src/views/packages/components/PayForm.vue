@@ -1,4 +1,5 @@
 <script setup lang="ts">
+import { notifySuccess } from '@/lib/notify'
 import { useQueryClient } from '@tanstack/vue-query'
 import type { PlanInfo } from '@/types/api'
 import { api } from '@/lib/api'
@@ -28,6 +29,7 @@ async function submit(): Promise<void> {
   submitting.value = true
   try {
     await api.billing.reportPayment(props.plan.code, amount, note.value.trim() || null)
+    notifySuccess(t('feedback.noticeSent'))
     // Bekleyen bildirim oluştu: sayfa durum kartına döner.
     await queryClient.invalidateQueries({ queryKey: ['billing', 'payments'] })
   } catch (err) {

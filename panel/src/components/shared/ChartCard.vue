@@ -11,10 +11,13 @@ export interface ChartSeries {
   label: string
   values: number[]
   slot: 1 | 2
+  /** Çubuk başına renk değişkeni (`--chart-warning`); verilmezse serinin rengi. */
+  colors?: string[]
 }
 
 const props = defineProps<{
   title: string
+  subtitle?: string
   labels: string[]
   series: ChartSeries[]
   /** Yatay çubuk. */
@@ -84,7 +87,7 @@ const chart = computed(() => {
   const styles = getComputedStyle(document.documentElement)
   const color = (name: string) => styles.getPropertyValue(name).trim()
   const text = color('--muted-foreground')
-  const grid = color('--border')
+  const grid = color('--line-soft')
   const radius = props.horizontal ? { topRight: 4, bottomRight: 4 } : { topLeft: 4, topRight: 4 }
 
   const data: ChartData<'bar'> = {
@@ -92,7 +95,7 @@ const chart = computed(() => {
     datasets: props.series.map((s) => ({
       label: s.label,
       data: s.values,
-      backgroundColor: color(`--chart-${s.slot}`),
+      backgroundColor: s.colors?.map(color) ?? color(`--chart-${s.slot}`),
       // Saydam kenarlık: yan yana sütunlar arasında 2 px boşluk (`PAIR_GAP_PX`).
       borderColor: 'transparent',
       borderWidth: props.horizontal ? { top: 1, bottom: 1 } : { left: 1, right: 1 },
@@ -127,7 +130,15 @@ const chart = computed(() => {
     plugins: {
       legend: {
         display: props.series.length > 1,
-        labels: { color: text, boxWidth: 10, font: { size: 11 } },
+        align: 'end',
+        labels: {
+          color: text,
+          boxWidth: 7,
+          boxHeight: 7,
+          usePointStyle: true,
+          pointStyle: 'circle',
+          font: { size: 12 },
+        },
       },
       tooltip: {
         callbacks: {
@@ -143,9 +154,12 @@ const chart = computed(() => {
 </script>
 
 <template>
-  <Card class="min-w-0 gap-3 p-4">
-    <h2 class="text-foreground text-sm font-semibold">{{ title }}</h2>
-    <p v-if="empty" class="text-muted-foreground text-sm">{{ emptyText }}</p>
+  <Card class="min-w-0 gap-4 p-5">
+    <div>
+      <h2 class="text-foreground text-sm font-semibold">{{ title }}</h2>
+      <p v-if="subtitle" class="text-muted-foreground mt-0.5 text-xs">{{ subtitle }}</p>
+    </div>
+    <EmptyState v-if="empty" bare :text="emptyText" />
     <template v-else>
       <p class="sr-only">{{ summary }}</p>
       <div :class="['relative min-w-0', height ?? 'h-56']" aria-hidden="true">

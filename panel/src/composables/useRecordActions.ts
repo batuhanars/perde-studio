@@ -23,6 +23,7 @@ import {
   type RecordRowGroups,
 } from '@shared/sync/recordWrite'
 import { api } from '@/lib/api'
+import { notifyError, notifySuccess } from '@/lib/notify'
 import { getPanelClientId } from '@/lib/clientId'
 import { COMPANY_DATA_KEY } from '@/composables/useCompanyData'
 
@@ -32,7 +33,7 @@ import { COMPANY_DATA_KEY } from '@/composables/useCompanyData'
  * - Başka cihazın düzenleme tutuşu olan siparişe işlem başlamaz (panelin kendi tutuşu engel değildir).
  * - Müşteri işlemleri iki adımdır: önce sipariş satırları, HEPSİ kabul edildiyse müşteri satırı. Sipariş adımında ret
  *   gelirse müşteri satırı gönderilmez; kabul edilenler olduğu gibi kalır (geri alma yok).
- * Her işlem `true` döner = yapıldı; vazgeçme, engel ve hata `false` (hata `error`da).
+ * Her işlem `true` döner = yapıldı; vazgeçme, engel ve hata `false`; sonuç bildirimle söylenir.
  */
 export function useRecordActions() {
   const companyData = useCompanyData()
@@ -42,7 +43,6 @@ export function useRecordActions() {
   const { writeErrorText } = useWriteError()
   const { t } = useI18n()
 
-  const error = ref<string | null>(null)
   const busy = computed(() => write.isPending.value)
 
   const customers = computed(() => companyData.data.value?.customers ?? [])
@@ -71,13 +71,13 @@ export function useRecordActions() {
     guard?: { orders: readonly Order[]; withNumber: boolean }
     confirm?: { title: string; description: string; confirmLabel: string; destructive?: boolean }
     rows: () => RecordRowGroups
+    done: string
   }): Promise<boolean> {
-    error.value = null
     try {
       if (options.guard) {
         const blocked = await holdBlock(options.guard.orders, options.guard.withNumber)
         if (blocked !== null) {
-          error.value = blocked
+          notifyError(blocked)
           return false
         }
       }
@@ -91,9 +91,10 @@ export function useRecordActions() {
         if (!ok) return false
       }
       await writeGroups(options.rows())
+      notifySuccess(options.done)
       return true
     } catch (caught) {
-      error.value = writeErrorText(caught)
+      notifyError(writeErrorText(caught))
       await queryClient.invalidateQueries({ queryKey: COMPANY_DATA_KEY })
       return false
     }
@@ -115,6 +116,7 @@ export function useRecordActions() {
         confirmLabel: archiveLabel(),
       },
       rows: () => planRowGroups(plan),
+      done: t('feedback.customerArchived'),
     })
   }
 
@@ -128,20 +130,24 @@ export function useRecordActions() {
         confirmLabel: archiveLabel(),
       },
       rows: () => planRowGroups(plan),
+      done: t('feedback.orderArchived', { number: formatOrderNumber(order.number) }),
     })
   }
 
-  function restore(plan: RecordPlan): Promise<boolean> {
-    return run({ rows: () => planRowGroups(plan) })
+  function restore(plan: RecordPlan, done: string): Promise<boolean> {
+    return run({ rows: () => planRowGroups(plan), done })
   }
 
   function unarchiveCustomer(customer: Customer): Promise<boolean> {
-    return restore(unarchiveCustomerPlan(customer, orders.value))
+    return restore(unarchiveCustomerPlan(customer, orders.value), t('feedback.customerRestored'))
   }
 
   function unarchiveOrder(order: Order): Promise<boolean> {
     const customer = customers.value.find((candidate) => candidate.id === order.customerId)
-    return restore(unarchiveOrderPlan(order, customer))
+    return restore(
+      unarchiveOrderPlan(order, customer),
+      t('feedback.orderRestored', { number: formatOrderNumber(order.number) }),
+    )
   }
 
   function deleteCustomer(customer: Customer): Promise<boolean> {
@@ -155,6 +161,7 @@ export function useRecordActions() {
         destructive: true,
       },
       rows: () => customerDeleteRows(customer, own),
+      done: t('feedback.customerDeleted'),
     })
   }
 
@@ -168,11 +175,11 @@ export function useRecordActions() {
         destructive: true,
       },
       rows: () => ({ orderRows: orderDeleteRows(order), customerRows: [] }),
+      done: t('feedback.orderDeleted', { number: formatOrderNumber(order.number) }),
     })
   }
 
   return {
-    error,
     busy,
     archiveCustomer,
     archiveOrder,

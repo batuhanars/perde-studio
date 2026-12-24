@@ -54,9 +54,7 @@ const pages = computed(() =>
       :error-text="$t('admin.loadError')"
       @retry="list.refetch()"
     >
-      <p v-if="!rows.length" class="text-muted-foreground text-sm">
-        {{ $t('adminSupport.empty') }}
-      </p>
+      <EmptyState v-if="!rows.length" :text="$t('adminSupport.empty')" />
       <SupportInbox
         v-show="rows.length"
         :key="`${filter}-${page}`"

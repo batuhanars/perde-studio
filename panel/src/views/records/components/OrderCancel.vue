@@ -1,4 +1,5 @@
 <script setup lang="ts">
+import { notifySuccess } from '@/lib/notify'
 import {
   cancelledOrder,
   formatOrderNumber,
@@ -18,6 +19,7 @@ const props = defineProps<{ order: Order }>()
 
 const { holder, isMine } = useOrderEditHold(() => props.order.id)
 const write = useCompanyWrite()
+const { t } = useI18n()
 const { writeErrorText } = useWriteError()
 
 const open = ref(false)
@@ -34,7 +36,8 @@ function openDialog(): void {
 }
 
 async function confirm(): Promise<void> {
-  const next = cancelled.value
+  const wasCancelled = cancelled.value
+  const next = wasCancelled
     ? uncancelledOrder(props.order)
     : cancelledOrder(props.order, new Date().toISOString())
   const rows: LocalRowEntry[] = [
@@ -45,6 +48,11 @@ async function confirm(): Promise<void> {
   } catch {
     return // hata diyalogda gösterilir
   }
+  notifySuccess(
+    t(wasCancelled ? 'feedback.orderUncancelled' : 'feedback.orderCancelled', {
+      number: number.value,
+    }),
+  )
   open.value = false
 }
 </script>

@@ -1,6 +1,7 @@
 <script setup lang="ts">
+import { notifySuccess } from '@/lib/notify'
 import { useQueryClient } from '@tanstack/vue-query'
-import { isOrderCancelled, lockedOrder, type Order } from '@shared/domain/order'
+import { formatOrderNumber, isOrderCancelled, lockedOrder, type Order } from '@shared/domain/order'
 import { orderWarningText } from '@shared/domain/orderSummary'
 import type { PersistedState } from '@shared/persistence/buildState'
 import { orderChangeRows } from '@shared/sync/orderRowsDiff'
@@ -19,7 +20,6 @@ const props = defineProps<{
 
 const { canWrite } = useOwnerWrite()
 const write = useCompanyWrite()
-const { writeErrorText } = useWriteError()
 const { confirm } = useConfirm()
 const queryClient = useQueryClient()
 const { t } = useI18n()
@@ -35,7 +35,6 @@ const visible = computed(
     ),
 )
 const heldByOther = computed(() => props.edit.lockedByOther.value)
-const errorText = computed(() => (write.error.value ? writeErrorText(write.error.value) : null))
 
 async function complete(): Promise<void> {
   write.reset()
@@ -58,8 +57,9 @@ async function complete(): Promise<void> {
     await write.mutateAsync(rows)
     // Sunucu tamamlanan işin tutuşunu siler: yerel durum da boşalır, yenileme zamanlayıcısı onu geri almaz.
     queryClient.setQueryData(holdKey, null)
+    notifySuccess(t('feedback.orderCompleted', { number: formatOrderNumber(order.number) }))
   } catch {
-    // hata düğmenin altında gösterilir; iş açık kalır
+    // hata bildirimle söylenir (`useCompanyWrite`); iş açık kalır
   }
   await queryClient.invalidateQueries({ queryKey: holdKey })
 }
@@ -81,6 +81,5 @@ async function complete(): Promise<void> {
     <p v-if="heldByOther" class="text-muted-foreground text-sm">
       {{ $t('records.order.money.heldHint') }}
     </p>
-    <AlertMessage v-if="errorText" variant="error">{{ errorText }}</AlertMessage>
   </div>
 </template>

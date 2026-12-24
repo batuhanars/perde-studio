@@ -1,5 +1,5 @@
 import type { Order } from './order';
-import { buildReport, formatReportRange, reportPresetRange } from './report';
+import { buildReport, formatReportRange, percentChange, reportComparison, reportPresetRange } from './report';
 import type { ProductLayer, Room } from './types';
 
 const RANGE = { from: '2026-12-01', to: '2026-12-31' };
@@ -172,5 +172,38 @@ describe('reportPresetRange / formatReportRange', () => {
     expect(formatReportRange({ from: '2026-11-28', to: '2026-12-03' })).toBe('28 Kasım – 3 Aralık 2026');
     expect(formatReportRange({ from: '2025-12-28', to: '2026-01-03' })).toBe('28 Aralık 2025 – 3 Ocak 2026');
     expect(formatReportRange({ from: '2026-12-05', to: '2026-12-05' })).toBe('5 Aralık 2026');
+  });
+});
+
+describe('reportComparison / percentChange', () => {
+  const compare = (preset: 'thisMonth' | 'lastMonth' | 'thisYear', today: string) => reportComparison(reportPresetRange(preset, today), today)?.range;
+
+  it('bu ay, geçen ayın aynı gününe kadar kıyaslanır', () => {
+    expect(compare('thisMonth', '2026-12-24')).toEqual({ from: '2026-11-01', to: '2026-11-24' });
+    expect(compare('thisMonth', '2026-01-10')).toEqual({ from: '2025-12-01', to: '2025-12-10' });
+  });
+
+  it('geçen ay daha kısaysa son gününde durur', () => {
+    expect(compare('thisMonth', '2026-03-31')).toEqual({ from: '2026-02-01', to: '2026-02-28' });
+  });
+
+  it('geçen ay, ondan önceki tam ayla kıyaslanır', () => {
+    expect(compare('lastMonth', '2026-12-24')).toEqual({ from: '2026-10-01', to: '2026-10-31' });
+    expect(compare('lastMonth', '2026-01-10')).toEqual({ from: '2025-11-01', to: '2025-11-30' });
+  });
+
+  it('bu yıl, geçen yılın aynı gününe kadar kıyaslanır (29 Şubat dahil)', () => {
+    expect(compare('thisYear', '2026-12-24')).toEqual({ from: '2025-01-01', to: '2025-12-24' });
+    expect(compare('thisYear', '2028-02-29')).toEqual({ from: '2027-01-01', to: '2027-02-28' });
+  });
+
+  it('elle seçilen aralıkta kıyas yok', () => {
+    expect(reportComparison({ from: '2026-12-03', to: '2026-12-09' }, '2026-12-24')).toBeNull();
+  });
+
+  it('yüzde değişim; önceki dönem 0 ise null', () => {
+    expect(percentChange(150, 100)).toBe(50);
+    expect(percentChange(0, 100)).toBe(-100);
+    expect(percentChange(100, 0)).toBeNull();
   });
 });

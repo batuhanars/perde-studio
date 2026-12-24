@@ -1,4 +1,5 @@
 <script setup lang="ts">
+import { notifySuccess } from '@/lib/notify'
 import type { Brand } from '@shared/domain/brand'
 import { createBrand, editBrand, type BrandInput } from '@shared/domain/brandWrite'
 import { newId } from '@shared/lib/id'
@@ -97,6 +98,7 @@ async function save(): Promise<void> {
   } catch {
     return // hata formda gösterilir, girilenler durur
   }
+  notifySuccess(t(previous === null ? 'feedback.brandAdded' : 'feedback.brandSaved'))
   emit('update:open', false)
 }
 </script>

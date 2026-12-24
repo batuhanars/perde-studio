@@ -188,6 +188,39 @@ export function reportPresetRange(preset: ReportPreset, today: string): DateRang
   };
 }
 
+export interface ReportComparison {
+  preset: ReportPreset;
+  range: DateRange;
+}
+
+/**
+ * Hazır aralığın kıyas dönemi. Süren dönem (bu ay, bu yıl) önceki dönemin aynı gününe kadar olan kısmıyla kıyaslanır:
+ * yarım ay tam ayla kıyaslanırsa hep düşüş görünür. Elle seçilen aralıkta kıyas yok (`null`).
+ */
+export function reportComparison(range: DateRange, today: string): ReportComparison | null {
+  const matches = (preset: ReportPreset) => {
+    const target = reportPresetRange(preset, today);
+    return target.from === range.from && target.to === range.to;
+  };
+  const day = Number(today.slice(8, 10));
+  if (matches('thisMonth')) {
+    const { from, to } = reportPresetRange('lastMonth', today);
+    return { preset: 'thisMonth', range: { from, to: `${from.slice(0, 8)}${pad(Math.min(day, Number(to.slice(8, 10))))}` } };
+  }
+  if (matches('lastMonth')) return { preset: 'lastMonth', range: reportPresetRange('lastMonth', range.from) };
+  if (matches('thisYear')) {
+    const year = Number(today.slice(0, 4)) - 1;
+    const month = Number(today.slice(5, 7));
+    return { preset: 'thisYear', range: { from: `${year}-01-01`, to: `${year}-${pad(month)}-${pad(Math.min(day, lastDayOf(year, month)))}` } };
+  }
+  return null;
+}
+
+/** Yüzde değişim (tam sayı); önceki dönem 0 ise anlamlı yüzde yoktur (`null`). */
+export function percentChange(current: number, previous: number): number | null {
+  return previous > 0 ? Math.round(((current - previous) / previous) * 100) : null;
+}
+
 const MONTH_NAMES = ['Ocak', 'Şubat', 'Mart', 'Nisan', 'Mayıs', 'Haziran', 'Temmuz', 'Ağustos', 'Eylül', 'Ekim', 'Kasım', 'Aralık'];
 
 function dayMonth(day: string): { day: number; month: number; year: number } {

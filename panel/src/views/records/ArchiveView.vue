@@ -35,9 +35,6 @@ const emptyMessage = computed(() =>
     >
       <div v-if="result && state" class="space-y-6">
         <RecordsSearchBar v-model:query="query" v-model:range="range" />
-        <AlertMessage v-if="actions.error.value" variant="error">
-          {{ actions.error.value }}
-        </AlertMessage>
         <!-- Arşivde kart sayacı müşterinin tüm siparişlerini sayar. -->
         <SearchResults
           :result="result"

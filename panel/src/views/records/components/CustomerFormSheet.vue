@@ -1,4 +1,5 @@
 <script setup lang="ts">
+import { notifySuccess } from '@/lib/notify'
 import { customerToRow, type CustomerRow } from '@shared/persistence/rows'
 import { newCustomer, normalizeCustomerInput, type Customer } from '@shared/domain/customer'
 import { newId } from '@shared/lib/id'
@@ -13,6 +14,7 @@ const emit = defineEmits<{ 'update:open': [value: boolean]; saved: [customerId: 
 const { onFocusOutside, onPointerDownOutside } = useSheetOpenGuard(() => props.open)
 
 const write = useCompanyWrite()
+const { t } = useI18n()
 const { writeErrorText } = useWriteError()
 
 const name = ref('')
@@ -53,6 +55,7 @@ async function save(): Promise<void> {
   } catch {
     return // hata formda gösterilir, girilenler durur
   }
+  notifySuccess(t(props.customer != null ? 'feedback.customerSaved' : 'feedback.customerAdded'))
   emit('update:open', false)
   emit('saved', record.id)
 }

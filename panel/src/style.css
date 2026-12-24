@@ -125,6 +125,9 @@
   --chart-3: #3e4a8a;
   --chart-4: #9a3a5e;
   --chart-5: #c97708;
+  --chart-warning: #d08a1c;
+  --chart-danger: #c0392b;
+  --chart-muted: #a2acb8;
   /* Sol menü tabletin rayı gibi koyu lacivert (AppRail: primary.dark zemin, etkin primary, soluk beyaz %60). */
   --sidebar: #11243b;
   --sidebar-foreground: #ffffff;
@@ -191,6 +194,8 @@
 /* Panel kartları açık temada beyaz; ölçü ekranı (`canvas-light`) tabletin yüzey rengini korur. */
 :root {
   --card: #ffffff;
+  /* Tabletin grisi (#6c7b7d) panelin küçük yazılarında soluk kalıyor (4,2:1); bu ton 5:1 üstü. */
+  --muted-foreground: #5c6b6d;
 }
 
 /* Koyu tema tablette yok; aynı ailenin lacivert tonlarından türetildi (primary.dark #11243B, primary #16304E). */
@@ -221,6 +226,9 @@
   --chart-3: #8a96d6;
   --chart-4: #d98aa8;
   --chart-5: #e79b23;
+  --chart-warning: #d08a1c;
+  --chart-danger: #d9486b;
+  --chart-muted: #c5cbd3;
   --row-bg: #16304e;
   --table-head: #152b45;
   --table-head-foreground: #aab6c4;

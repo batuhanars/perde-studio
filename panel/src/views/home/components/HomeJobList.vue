@@ -17,9 +17,9 @@ defineProps<{
 </script>
 
 <template>
-  <Card class="min-w-0 gap-3 p-4">
+  <Card class="min-w-0 gap-3 p-5">
     <h2 class="text-foreground text-sm font-semibold">{{ title }}</h2>
-    <p v-if="rows.length === 0" class="text-muted-foreground text-sm">{{ emptyText }}</p>
+    <EmptyState v-if="rows.length === 0" bare :text="emptyText" />
     <ul v-else class="divide-y">
       <li v-for="row in rows.slice(0, MAX_ROWS)" :key="row.key">
         <RouterLink

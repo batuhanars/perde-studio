@@ -1,4 +1,5 @@
 <script setup lang="ts">
+import { notifySuccess } from '@/lib/notify'
 import { Pencil } from 'lucide-vue-next'
 import { editedOrderHeader, type Order } from '@shared/domain/order'
 import { orderToRow } from '@shared/persistence/rows'
@@ -12,6 +13,7 @@ const props = defineProps<{ order: Order }>()
 
 const { holder, isMine, claim, release } = useOrderEditHold(() => props.order.id)
 const write = useCompanyWrite()
+const { t } = useI18n()
 const { writeErrorText } = useWriteError()
 
 const editing = ref(false)
@@ -61,6 +63,7 @@ async function save(): Promise<void> {
       await write.mutateAsync([
         { table: 'orders', id: next.id, row: orderToRow(next), before: orderToRow(props.order) },
       ])
+      notifySuccess(t('feedback.orderSaved'))
     }
   } catch {
     return // hata formda, girilenler durur
@@ -76,6 +79,7 @@ async function save(): Promise<void> {
       <Button variant="outline" size="sm" :disabled="lockedByOther || busy" @click="start">
         <Pencil aria-hidden="true" />{{ $t('records.order.edit.button') }}
       </Button>
+      <slot />
       <p v-if="errorText" class="text-destructive text-sm" role="alert">{{ errorText }}</p>
     </div>
 
