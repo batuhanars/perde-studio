@@ -20,7 +20,9 @@ export function computeActionMenuPosition(
   anchorRect: Rect,
   screenSize: Size,
   menuSize: Size,
-  margin: number
+  margin: number,
+  /** `right`: ⋮ düğmeleri. `left`: seçici düğmeler (liste düğmenin sol kenarından başlar). */
+  align: 'left' | 'right' = 'right'
 ): Position {
   const belowTop = anchorRect.y + anchorRect.height;
   const fitsBelow = belowTop + menuSize.height <= screenSize.height - margin;
@@ -42,7 +44,9 @@ export function computeActionMenuPosition(
   const rightEdge = anchorRect.x + anchorRect.width;
   const minX = margin;
   const maxX = screenSize.width - margin - menuSize.width;
-  const x = Math.min(Math.max(rightEdge - menuSize.width, minX), maxX);
+  // Sola hizalı liste sağdan taşacaksa düğmenin sağ kenarına hizalanır.
+  const alignLeft = align === 'left' && anchorRect.x <= maxX;
+  const x = Math.min(Math.max(alignLeft ? anchorRect.x : rightEdge - menuSize.width, minX), maxX);
 
   return { x, y };
 }

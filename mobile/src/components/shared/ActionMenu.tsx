@@ -32,6 +32,8 @@ interface ActionMenuProps {
   anchorRect: Rect;
   /** Yukarıdan aşağı sırayla çizilen satırlar. */
   rows: ActionMenuRow[];
+  /** Düğmenin hangi kenarına hizalanır; varsayılan sağ (⋮ menüleri). */
+  align?: 'left' | 'right';
   /** Arka perdeye, geri tuşuna ya da bir satıra dokununca — menüyü kapatmak çağıranın işi. */
   onClose: () => void;
 }
@@ -64,7 +66,7 @@ interface ActionMenuProps {
  * 12, `1px line-strong` kenar, `PanelHandle` ile aynı hafif gölge, iç boşluk
  * 6, satır metni 16/600.
  */
-export function ActionMenu({ anchorRect, rows, onClose }: ActionMenuProps) {
+export function ActionMenu({ anchorRect, rows, align = 'right', onClose }: ActionMenuProps) {
   const { width: screenWidth, height: screenHeight } = useWindowDimensions();
   const [menuSize, setMenuSize] = useState<{ width: number; height: number } | null>(null);
 
@@ -74,7 +76,7 @@ export function ActionMenu({ anchorRect, rows, onClose }: ActionMenuProps) {
   }
 
   const position = menuSize
-    ? computeActionMenuPosition(anchorRect, { width: screenWidth, height: screenHeight }, menuSize, EDGE_MARGIN)
+    ? computeActionMenuPosition(anchorRect, { width: screenWidth, height: screenHeight }, menuSize, EDGE_MARGIN, align)
     : null;
 
   return (

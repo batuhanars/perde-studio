@@ -14,10 +14,12 @@ import {
   customerJobsCount,
   customerJobsView,
 } from '@shared/domain/customerJobsFilter';
+import { TOUCH } from '../../../theme/layout';
 import { formatOrderDate, mostRecentOrderDate } from '@shared/domain/order';
 import type { Order } from '@shared/domain/order';
-import { SEARCH_FIELD_MIN_WIDTH, SearchField, StatusChips } from './CustomerSearchParts';
+import { SEARCH_FIELD_MIN_WIDTH, SearchField } from './CustomerSearchParts';
 import { OrderTable } from './OrderTable';
+import { StatusFilterButton } from './StatusFilterButton';
 
 /** Boş durumdaki kesikli "+ Yeni Sipariş" düğmesinin yüksekliği — `EmptyCustomersState`teki aynı ölçü (G10h kalıbı). */
 const EMPTY_ADD_ORDER_BUTTON_HEIGHT = 54;
@@ -84,7 +86,7 @@ export function CustomerOrdersSection({ orders, onPressOrder, onAddOrder, onArch
       </View>
 
       {view.showFilter && (
-        // Çipler aramanın yanında: klavye açıkken ilk sonuç görünür kalır.
+        // Durum seçicisi aramanın yanında: klavye açıkken ilk sonuç görünür kalır.
         <View className="flex-row flex-wrap items-center gap-3">
           <View style={{ flexGrow: 1, flexShrink: 1, flexBasis: SEARCH_FIELD_MIN_WIDTH }}>
             <SearchField
@@ -93,7 +95,11 @@ export function CustomerOrdersSection({ orders, onPressOrder, onAddOrder, onArch
               placeholder={CUSTOMER_JOBS_SEARCH_PLACEHOLDER}
             />
           </View>
-          <StatusChips status={filter.status} onStatusChange={(status) => setFilter((current) => ({ ...current, status }))} />
+          <StatusFilterButton
+            status={filter.status}
+            onStatusChange={(status) => setFilter((current) => ({ ...current, status }))}
+            height={TOUCH.fieldHeight}
+          />
         </View>
       )}
 

@@ -50,4 +50,10 @@ describe('computeActionMenuPosition (G10k, contract §7m — ⋮ menüsü altta 
 
     expect(pos.x).toBe(MARGIN);
   });
+
+  it("align 'left' verilince düğmenin sol kenarından başlar, sağdan taşacaksa sağ kenarına hizalanır", () => {
+    const anchor = { x: 400, y: 100, width: 110, height: 44 };
+    expect(computeActionMenuPosition(anchor, SCREEN, MENU, MARGIN, 'left').x).toBe(400);
+    expect(computeActionMenuPosition({ ...anchor, x: 1140 }, SCREEN, MENU, MARGIN, 'left').x).toBe(1140 + 110 - MENU.width);
+  });
 });

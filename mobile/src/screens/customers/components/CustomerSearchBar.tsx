@@ -6,15 +6,16 @@ import type { DateRange } from '@shared/domain/archiveSearch';
 import type { CustomerFilter } from '@shared/domain/customer';
 import type { CustomerStatusFilter } from '@shared/domain/customerStatus';
 import { TOUCH } from '../../../theme/layout';
-import { SEARCH_FIELD_MIN_WIDTH, SearchField, StatusChips } from './CustomerSearchParts';
+import { SEARCH_FIELD_MIN_WIDTH, SearchField } from './CustomerSearchParts';
 import { DateRangeChip } from './DateRangeChip';
+import { StatusFilterButton } from './StatusFilterButton';
 
 interface FilterOption {
   value: CustomerFilter;
   label: string;
 }
 
-/** Tek seçimli grup: Tüm tarihler / Bu ay (yandaki durum "Tümü"süyle karışmasın) ("Arşivdekiler" Teslim D-d'de kalktı, arşiv ayrı ekran). "Eksik ölçü" çipi çizilmez. */
+/** Tek seçimli grup: Tüm tarihler / Bu ay ("Arşivdekiler" Teslim D-d'de kalktı, arşiv ayrı ekran). "Eksik ölçü" çipi çizilmez. */
 const FILTER_OPTIONS: FilterOption[] = [
   { value: 'all', label: 'Tüm tarihler' },
   { value: 'thisMonth', label: 'Bu ay' },
@@ -26,7 +27,7 @@ interface CustomerSearchBarProps {
   /** Verilmezse Tüm tarihler / Bu ay çipleri çizilmez (Arşiv ekranı, Teslim D-c). */
   filter?: CustomerFilter;
   onFilterChange?: (filter: CustomerFilter) => void;
-  /** Durum çipleri (Teslim Revize BE): Tümü / Açık / Tamamlandı / İptal. Verilmezse çizilmez (Arşiv ekranı). */
+  /** Durum seçicisi (Teslim Revize BE): Tümü / Açık / Tamamlandı / İptal. Verilmezse çizilmez (Arşiv ekranı). */
   status?: CustomerStatusFilter;
   onStatusChange?: (status: CustomerStatusFilter) => void;
   /** "Tarih" çipi (Arşiv Arama A-d): ayrı, seçili görünümü etkilemez. */
@@ -37,7 +38,7 @@ interface CustomerSearchBarProps {
 }
 
 /**
- * Müşteriler: üstte arama + `action`, altta solda tarih, sağda durum çipleri. Arşiv (durum yok): arama + Tarih tek
+ * Müşteriler: üstte arama + `action`, altta tarih çipleri ve Durum seçicisi. Arşiv (durum yok): arama + Tarih tek
  * satır. Arama ad + telefonda
  * çalışır, Türkçe karakter duyarsız — eşleştirme mantığı burada değil
  * `domain/customer.ts`'teki `matchesCustomerSearch`te (saf fonksiyon,
@@ -57,8 +58,8 @@ export function CustomerSearchBar({
   const hasStatus = status !== undefined && onStatusChange !== undefined;
   const chipHeight = hasStatus ? TOUCH.rowMin : TOUCH.fieldHeight;
 
-  const dateChips = (
-    <View className="flex-row gap-3">
+  const filters = (
+    <View className="flex-row flex-wrap gap-3">
       {filter !== undefined && onFilterChange !== undefined && FILTER_OPTIONS.map((option) => {
         const selected = option.value === filter;
         return (
@@ -84,6 +85,7 @@ export function CustomerSearchBar({
         );
       })}
       <DateRangeChip range={dateRange} onChange={onDateRangeChange} height={chipHeight} />
+      {hasStatus && <StatusFilterButton status={status} onStatusChange={onStatusChange} height={chipHeight} />}
     </View>
   );
 
@@ -93,16 +95,11 @@ export function CustomerSearchBar({
         <View style={{ flexGrow: 1, flexShrink: 1, flexBasis: SEARCH_FIELD_MIN_WIDTH }}>
           <SearchField query={query} onQueryChange={onQueryChange} placeholder="Ad, telefon, iş no, oda veya kumaş ara" />
         </View>
-        {!hasStatus && dateChips}
+        {!hasStatus && filters}
         {action}
       </View>
 
-      {hasStatus && (
-        <View className="flex-row flex-wrap items-center justify-between gap-3">
-          {dateChips}
-          <StatusChips status={status} onStatusChange={onStatusChange} />
-        </View>
-      )}
+      {hasStatus && filters}
     </View>
   );
 }
