@@ -28,6 +28,7 @@ export const useAuthStore = defineStore('auth', () => {
     queryClient.removeQueries({ queryKey: ['notifications'] })
     queryClient.removeQueries({ queryKey: ['support'] })
     queryClient.removeQueries({ queryKey: ['admin', 'support'] })
+    queryClient.removeQueries({ queryKey: ['admin', 'logs'] })
     user.value = null
     status.value = null
     usage.value = null
@@ -92,6 +93,8 @@ export const useAuthStore = defineStore('auth', () => {
 
   async function login(payload: LoginRequest, captchaToken?: string): Promise<void> {
     user.value = await api.auth.signIn(payload, captchaToken)
+    // Beklenmez: kayıt hatası girişi ne engeller ne yavaşlatır.
+    void api.logs.signIn()
     await loadStatus()
   }
 

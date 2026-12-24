@@ -5,8 +5,13 @@ import tailwindcss from '@tailwindcss/vite'
 import AutoImport from 'unplugin-auto-import/vite'
 import Components from 'unplugin-vue-components/vite'
 
+// Derleme damgası ("2026.12.24+0915"): hata kayıtlarında panel sürümü.
+const built = new Date().toISOString()
+const appVersion = `${built.slice(0, 10).replaceAll('-', '.')}+${built.slice(11, 16).replace(':', '')}`
+
 // https://vite.dev/config/
 export default defineConfig({
+  define: { __APP_VERSION__: JSON.stringify(appVersion) },
   plugins: [
     vue(),
     tailwindcss(),

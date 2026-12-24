@@ -12,6 +12,7 @@ import {
   Package,
   PackageSearch,
   Receipt,
+  ScrollText,
   Settings,
   SlidersHorizontal,
   Trash2,
@@ -170,6 +171,13 @@ export const navGroups: NavGroup[] = [
         labelKey: 'nav.adminAnnouncements',
         icon: Megaphone,
         path: '/admin/announcements',
+        adminOnly: true,
+      },
+      {
+        name: 'admin-logs',
+        labelKey: 'nav.adminLogs',
+        icon: ScrollText,
+        path: '/admin/logs',
         adminOnly: true,
       },
       {

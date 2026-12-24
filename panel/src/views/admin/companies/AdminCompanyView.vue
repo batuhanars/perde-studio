@@ -37,6 +37,12 @@ const company = useQuery({
         <h1 class="text-foreground text-2xl font-bold tracking-tight break-words">
           {{ company.data.value.name }}
         </h1>
+        <RouterLink
+          :to="{ name: 'admin-logs', query: { company: company.data.value.id } }"
+          class="text-primary inline-block text-sm font-medium underline"
+        >
+          {{ $t('logs.companyLink') }}
+        </RouterLink>
         <AlertMessage v-if="company.data.value.deletion" variant="warning">
           {{
             $t('admin.company.deletionPending', {

@@ -257,6 +257,12 @@ const router = createRouter({
           meta: { requiresAuth: true, requiresAdmin: true, titleKey: 'nav.adminAnnouncements' },
         },
         {
+          path: 'admin/logs',
+          name: 'admin-logs',
+          component: () => import('@/views/admin/activity/AdminLogsView.vue'),
+          meta: { requiresAuth: true, requiresAdmin: true, titleKey: 'nav.adminLogs' },
+        },
+        {
           path: 'admin/settings',
           name: 'admin-settings',
           component: () => import('@/views/admin/settings/AdminSettingsView.vue'),

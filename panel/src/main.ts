@@ -9,6 +9,7 @@ import { i18n } from './lib/i18n'
 import { queryClient } from './lib/query-client'
 import { installChunkRecovery } from './lib/chunkRecovery'
 import { api } from './lib/api'
+import { installErrorReporting } from './lib/errorReport'
 import { registerGuards } from './router/guards'
 import { useAuthStore } from './stores/auth'
 
@@ -20,6 +21,7 @@ app.use(pinia)
 // Router kurulmadan önce oturumu yükle: app.use(router) ilk navigasyonu başlatır,
 // guard oturumsuz görürse yenilemede kullanıcıyı Giriş'e atar.
 const authStore = useAuthStore()
+installErrorReporting(app, router, () => authStore.isAuthenticated)
 await authStore.restoreSession()
 
 app.use(router)

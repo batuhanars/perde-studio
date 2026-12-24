@@ -68,7 +68,8 @@
     "tabletAppHint": "Google Play'den indir",
     "support": "Destek",
     "adminSupport": "Destek Talepleri",
-    "adminAnnouncements": "Duyurular"
+    "adminAnnouncements": "Duyurular",
+    "adminLogs": "Kayıtlar"
   },
   "auth": {
     "login": {
@@ -1418,5 +1419,93 @@
     "next": "Devam",
     "back": "Geri",
     "formDescription": "Bütün firmalara gidecek başlık ve metni yazın."
+  },
+  "logs": {
+    "title": "Kayıtlar",
+    "tabs": {
+      "activity": "İşlemler",
+      "errors": "Hatalar"
+    },
+    "disabled": "Kayıt toplama henüz açık değil.",
+    "emptyActivity": "Bu süzgeçte işlem kaydı yok.",
+    "emptyErrors": "Bu süzgeçte hata kaydı yok.",
+    "filter": {
+      "company": "Firma",
+      "type": "Tür",
+      "source": "Kaynak",
+      "from": "Başlangıç",
+      "to": "Bitiş",
+      "all": "Hepsi"
+    },
+    "source": {
+      "tablet": "Tablet",
+      "panel": "Web panel",
+      "server": "Sunucu"
+    },
+    "actor": {
+      "admin": "Sistem yöneticisi",
+      "system": "Sistem"
+    },
+    "changeType": {
+      "payment": "ödeme",
+      "trial": "deneme"
+    },
+    "version": "sürüm {version}",
+    "count": "{count} kez",
+    "route": "Sayfa",
+    "noStack": "Yığın bilgisi yok.",
+    "resolve": "Çözüldü",
+    "resolved": "Çözüldü olarak işaretlendi.",
+    "companyLink": "Kayıtları gör",
+    "kind": {
+      "sign_in": "Giriş",
+      "customer_deleted": "Müşteri silme",
+      "customer_archived": "Müşteri arşivleme",
+      "customer_unarchived": "Müşteriyi arşivden çıkarma",
+      "order_created": "Yeni iş",
+      "order_completed": "İş tamamlama",
+      "order_reopened": "İşi yeniden açma",
+      "order_cancelled": "İş iptali",
+      "order_uncancelled": "İptali geri alma",
+      "order_archived": "İş arşivleme",
+      "order_unarchived": "İşi arşivden çıkarma",
+      "order_deleted": "İş silme",
+      "room_deleted": "Oda silme",
+      "window_deleted": "Pencere silme",
+      "fabric_deleted": "Katalog ürünü silme",
+      "brand_deleted": "Marka silme",
+      "subscription_extended": "Abonelik uzatma",
+      "payment_reported": "Ödeme bildirimi",
+      "payment_approved": "Ödeme onayı",
+      "payment_rejected": "Ödeme reddi",
+      "payment_cancelled": "Ödeme bildirimi iptali",
+      "deletion_requested": "Hesap silme talebi",
+      "deletion_cancelled": "Silme talebinden vazgeçme"
+    },
+    "sentence": {
+      "sign_in": "Giriş yaptı",
+      "customer_deleted": "Bir müşteriyi sildi",
+      "customer_archived": "Bir müşteriyi arşivledi",
+      "customer_unarchived": "Bir müşteriyi arşivden çıkardı",
+      "order_created": "#{number} numaralı işi açtı",
+      "order_completed": "#{number} numaralı işi tamamladı",
+      "order_reopened": "#{number} numaralı işi yeniden açtı",
+      "order_cancelled": "#{number} numaralı işi iptal etti",
+      "order_uncancelled": "#{number} numaralı işin iptalini geri aldı",
+      "order_archived": "#{number} numaralı işi arşivledi",
+      "order_unarchived": "#{number} numaralı işi arşivden çıkardı",
+      "order_deleted": "#{number} numaralı işi sildi",
+      "room_deleted": "#{number} numaralı işten bir oda sildi",
+      "window_deleted": "#{number} numaralı işten bir pencere sildi",
+      "fabric_deleted": "Katalogdan bir ürün sildi",
+      "brand_deleted": "Bir markayı sildi",
+      "subscription_extended": "Aboneliği {days} gün uzattı, yeni bitiş {date}",
+      "payment_reported": "Ödeme bildirdi",
+      "payment_approved": "Ödemeyi onayladı",
+      "payment_rejected": "Ödemeyi reddetti",
+      "payment_cancelled": "Ödeme bildirimini geri çekti",
+      "deletion_requested": "Hesap silme talebi açtı",
+      "deletion_cancelled": "Hesap silme talebinden vazgeçti"
+    }
   }
 }
