@@ -65,6 +65,11 @@ export const useAuthStore = defineStore('auth', () => {
     }
   }
 
+  /** Hesabım'daki "Tekrar dene": yalnız paket bilgisini yeniden okur. */
+  async function reloadUsage(): Promise<void> {
+    usage.value = await api.account.usage().catch(() => null)
+  }
+
   /** E-posta doğrulamasından sonra: yeni oturumu alır, firmayı açar, durumu yükler. */
   async function adoptSession(): Promise<void> {
     try {
@@ -107,6 +112,7 @@ export const useAuthStore = defineStore('auth', () => {
     isActive,
     restoreSession,
     loadStatus,
+    reloadUsage,
     adoptSession,
     login,
     logout,

@@ -371,6 +371,14 @@ export async function mockResetPassword(tokenHash: string, _newPassword: string)
   await mockSignOut()
 }
 
+/** Hata denemesi: `eskiparola` aynı parola, `yenidengiris` yeniden doğrulama, `agyok1234` bağlantı hatası. */
+export async function mockUpdatePassword(newPassword: string): Promise<void> {
+  await delay()
+  if (newPassword === 'eskiparola') throw new ApiError('same_password')
+  if (newPassword === 'yenidengiris') throw new ApiError('reauth_required')
+  if (newPassword === 'agyok1234') throw new ApiError('network')
+}
+
 export async function mockCancelPasswordReset(): Promise<void> {
   mockSamePasswordShown = false
 }

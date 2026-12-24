@@ -183,9 +183,7 @@ async function markSelected(status: SupplyStatus): Promise<void> {
           </Button>
         </p>
 
-        <p v-if="canWrite && shopNameMissing" class="text-muted-foreground text-sm">
-          {{ $t('records.document.shopNameMissing') }}
-        </p>
+        <ShopNameMissingNotice v-if="canWrite && shopNameMissing" />
 
         <p v-if="filtered.shown === 0" class="text-muted-foreground text-sm">
           {{ $t(tracking.total === 0 ? 'supply.empty' : 'supply.noMatch') }}

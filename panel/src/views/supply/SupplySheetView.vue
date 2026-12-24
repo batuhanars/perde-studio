@@ -133,14 +133,9 @@ async function askSent(current: NonNullable<ReturnType<typeof snapshot>>): Promi
       @retry="companyData.refetch()"
     >
       <DocumentPage v-if="sheet && html" ref="page" :html="html" :title="title" />
+      <ShopNameMissingNotice v-else-if="canWrite && shopName === null" />
       <p v-else class="text-muted-foreground text-sm">
-        {{
-          $t(
-            canWrite && shopName === null
-              ? 'records.document.shopNameMissing'
-              : 'records.document.supplier.empty',
-          )
-        }}
+        {{ $t('records.document.supplier.empty') }}
       </p>
     </QueryState>
   </div>

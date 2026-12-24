@@ -2914,4 +2914,5 @@ Contract: `contracts/archive/TESLIM_REVIZE_BM_CONTRACT.md`
 - [x] SG2 dev: panel, commit
 - [x] SG3 dev: tablet, commit
 - [x] SG4 dev: tablette Evet sonrası önizleme kapanır, üçüncü pasif neden, commit
+- [x] HS dev: panelde Hesabım sayfası (`contracts/WEB_HESABIM_CONTRACT.md`), commit
 - [ ] PM: §7 kabul, canlı kurulum (sahibi onayı), AAB 1.0.23

@@ -4,7 +4,7 @@ import { partyTaxLine } from '@shared/domain/contract'
 import ShopInfoFormSheet from './ShopInfoFormSheet.vue'
 
 /**
- * Firma kartı (Web D10a §4.1-4.2): tabletteki `ShopInfoCard` görünümü; her sekmede üstte durur. Solda logo ya da baş
+ * Firma kartı (Web D10a §4.1-4.2): tabletteki `ShopInfoCard` görünümü; Hesabım sayfasında durur. Solda logo ya da baş
  * harfler, yanında ad, adres, telefon, vergi satırı; sağda "Düzenle" (yalnız ayar yazabilene).
  */
 defineProps<{ settings: ShopSettings }>()
@@ -55,9 +55,6 @@ const formOpen = ref(false)
       <Button v-if="canWrite" variant="outline" @click="formOpen = true">
         {{ $t('settings.shop.edit') }}
       </Button>
-    </div>
-    <div v-if="$slots.default" class="mt-5 border-t pt-4">
-      <slot />
     </div>
     <ShopInfoFormSheet v-model:open="formOpen" :settings="settings" />
   </Card>

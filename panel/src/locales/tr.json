@@ -202,7 +202,36 @@
   "accountPage": {
     "title": "Hesabım",
     "name": "Ad Soyad",
-    "email": "E-posta"
+    "email": "E-posta",
+    "person": "Kişi ve parola",
+    "emailHint": "E-posta adresini değiştirmek için destek talebi açın.",
+    "subscription": {
+      "title": "Abonelik",
+      "endsOn": "Bitiş tarihi: {date}",
+      "daysLeft": "{count} gün kaldı",
+      "today": "Bugün bitiyor",
+      "renew": "Paketi Yenile",
+      "choose": "Paket Seç",
+      "unavailable": "Abonelik bilgisi alınamadı",
+      "recent": "Son ödemeler",
+      "seeAll": "Tümünü gör",
+      "noPayments": "Henüz ödeme yok."
+    },
+    "password": {
+      "button": "Parolayı Değiştir",
+      "next": "Yeni Parola",
+      "repeat": "Yeni Parola (Tekrar)",
+      "otherSessions": "Tablette yeniden giriş yapmanız gerekir.",
+      "done": "Parolanız değiştirildi.",
+      "errors": {
+        "weak_password": "Parola çok kısa ya da zayıf.",
+        "same_password": "Yeni parola eskisiyle aynı olamaz.",
+        "network": "İnternet bağlantısı yok.",
+        "rate_limited": "Çok sık denendi. Birkaç dakika sonra tekrar deneyin.",
+        "reauth_required": "Güvenlik için parola buradan değiştirilemedi. Parolamı unuttum ile yeni parola belirleyin.",
+        "unknown": "Parola değiştirilemedi. Tekrar deneyin."
+      }
+    }
   },
   "signup": {
     "title": "Kayıt Ol",
@@ -512,8 +541,7 @@
       "pleat": "Pile Türleri",
       "variants": "Türler",
       "allowance": "Kumaş Payı",
-      "contract": "Sözleşme Metni",
-      "notifications": "Bildirimler"
+      "contract": "Sözleşme Metni"
     },
     "shop": {
       "edit": "Düzenle",
@@ -964,7 +992,8 @@
       "label": "Belgeler",
       "signedContract": "İmzalı Sözleşme",
       "notLocked": "Belgeler iş tamamlanınca hazırlanır.",
-      "shopNameMissing": "Belge başlığı için tabletteki Ayarlar'dan firma adını girin.",
+      "shopNameMissing": "Belge başlığı için Hesabım'dan firma adını girin.",
+      "shopNameLink": "Hesabım'a git",
       "send": {
         "button": "Gönder",
         "whatsapp": "WhatsApp",

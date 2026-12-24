@@ -102,6 +102,7 @@ declare module 'vue' {
     SheetOverlay: typeof import('./components/ui/sheet/SheetOverlay.vue')['default']
     SheetTitle: typeof import('./components/ui/sheet/SheetTitle.vue')['default']
     SheetTrigger: typeof import('./components/ui/sheet/SheetTrigger.vue')['default']
+    ShopNameMissingNotice: typeof import('./components/shared/ShopNameMissingNotice.vue')['default']
     Skeleton: typeof import('./components/ui/skeleton/Skeleton.vue')['default']
     Sonner: typeof import('./components/ui/sonner/Sonner.vue')['default']
     StatCard: typeof import('./components/shared/StatCard.vue')['default']

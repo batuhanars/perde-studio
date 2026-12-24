@@ -58,8 +58,6 @@ const enabled = computed(() => available.value && hasShopName.value)
     <p v-if="!available" class="text-muted-foreground text-sm">
       {{ $t('records.document.notLocked') }}
     </p>
-    <p v-else-if="!hasShopName" class="text-muted-foreground text-sm">
-      {{ $t('records.document.shopNameMissing') }}
-    </p>
+    <ShopNameMissingNotice v-else-if="!hasShopName" />
   </section>
 </template>

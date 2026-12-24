@@ -146,6 +146,9 @@ const router = createRouter({
           name: 'settings',
           component: () => import('@/views/settings/SettingsView.vue'),
           meta: { requiresAuth: true, companyOnly: true, titleKey: 'nav.settings' },
+          // Bildirim tercihleri Hesabım'a taşındı; eski bağlantılar oraya iner.
+          beforeEnter: (to) =>
+            to.query.tab === 'notifications' ? { name: 'account', hash: '#notifications' } : true,
         },
         {
           path: 'account',

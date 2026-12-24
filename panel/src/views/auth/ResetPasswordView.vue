@@ -1,11 +1,9 @@
 <script setup lang="ts">
 import { useForm } from 'vee-validate'
 import { toTypedSchema } from '@vee-validate/zod'
-import { z } from 'zod'
 import { api } from '@/lib/api'
 import { classifyError, type ApiErrorKind } from '@/lib/errors'
-
-const MIN_PASSWORD_LENGTH = 8
+import { newPasswordSchema } from '@/lib/passwordRule'
 
 const route = useRoute()
 const router = useRouter()
@@ -24,22 +22,7 @@ const submitError = computed(() => {
   return t(te(key) ? key : 'auth.reset.errors.unknown')
 })
 
-const schema = computed(() =>
-  toTypedSchema(
-    z
-      .object({
-        password: z
-          .string()
-          .min(1, t('validation.required'))
-          .min(MIN_PASSWORD_LENGTH, t('auth.reset.tooShort')),
-        confirm: z.string().min(1, t('validation.required')),
-      })
-      .refine((v) => v.password === v.confirm, {
-        message: t('auth.reset.mismatch'),
-        path: ['confirm'],
-      }),
-  ),
-)
+const schema = computed(() => toTypedSchema(newPasswordSchema(t)))
 
 const { handleSubmit, isSubmitting } = useForm({
   validationSchema: schema,

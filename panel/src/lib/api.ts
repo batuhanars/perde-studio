@@ -264,6 +264,15 @@ const realAuth = {
       .auth.signOut({ scope: 'local' })
       .catch(() => undefined)
   },
+  /** Girişli kullanıcının parolası (Hesabım). Sunucu diğer oturumları kapatır. */
+  async updatePassword(newPassword: string): Promise<void> {
+    try {
+      const { error } = await getSupabase().auth.updateUser({ password: newPassword })
+      if (error) throw error
+    } catch (error) {
+      throw toApiError(error)
+    }
+  },
   /** Sıfırlama sayfasından ayrılırken: bellekteki kurtarma oturumunu en iyi çabayla siler. */
   async cancelPasswordReset(): Promise<void> {
     if (verifiedTokenHash === null) return
@@ -771,6 +780,7 @@ export const api = {
         resendSignupEmail: mock.mockResendSignupEmail,
         verifySignup: mock.mockVerifySignup,
         resetPassword: mock.mockResetPassword,
+        updatePassword: mock.mockUpdatePassword,
         cancelPasswordReset: mock.mockCancelPasswordReset,
         onSignedOut: mock.mockOnSignedOut,
       }

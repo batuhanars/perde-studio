@@ -7,7 +7,6 @@ export const SETTINGS_TABS = [
   { id: 'variants', labelKey: 'settings.tabs.variants' },
   { id: 'allowance', labelKey: 'settings.tabs.allowance' },
   { id: 'contract', labelKey: 'settings.tabs.contract' },
-  { id: 'notifications', labelKey: 'settings.tabs.notifications' },
 ] as const
 
 export type SettingsTabId = (typeof SETTINGS_TABS)[number]['id']
