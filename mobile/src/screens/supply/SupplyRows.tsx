@@ -22,8 +22,17 @@ function CheckIcon({ state }: { state: CheckState }) {
   return <MaterialIcons name={CHECK_ICON[state]} size={26} className={state === 'unchecked' ? 'text-text-label' : 'text-primary'} />;
 }
 
-/** Marka (ya da sabit grup) başlığı: ad, bekleyen sayısı, "Tümünü seç". */
-export function SupplyGroupRow({ name, count, state, onToggle }: { name: string; count: number; state: CheckState | null; onToggle: () => void }) {
+interface SupplyGroupRowProps {
+  name: string;
+  count: number;
+  state: CheckState | null;
+  onToggle: () => void;
+  /** Yalnız marka grubunda ve yazabilen hesapta: "Sipariş Geç". */
+  order?: { disabled: boolean; onPress: () => void } | null;
+}
+
+/** Marka (ya da sabit grup) başlığı: ad, bekleyen sayısı, "Tümünü seç", markada "Sipariş Geç". */
+export function SupplyGroupRow({ name, count, state, onToggle, order = null }: SupplyGroupRowProps) {
   return (
     <View className="flex-row flex-wrap items-center justify-between gap-3 px-6 pt-5">
       <View className="shrink">
@@ -34,21 +43,39 @@ export function SupplyGroupRow({ name, count, state, onToggle }: { name: string;
           {`${count} ürün`}
         </AppText>
       </View>
-      {state !== null && (
-        <Pressable
-          onPress={onToggle}
-          accessibilityRole="checkbox"
-          accessibilityState={{ checked: state === 'partial' ? 'mixed' : state === 'checked' }}
-          accessibilityLabel={`${name}: tümünü seç`}
-          className="flex-row items-center gap-2 px-2"
-          style={{ minHeight: TOUCH.buttonMin }}
-        >
-          <CheckIcon state={state} />
-          <AppText variant="body" className="font-sans-semibold text-[15px] text-text">
-            Tümünü seç
-          </AppText>
-        </Pressable>
-      )}
+      <View className="flex-row flex-wrap items-center gap-3">
+        {state !== null && (
+          <Pressable
+            onPress={onToggle}
+            accessibilityRole="checkbox"
+            accessibilityState={{ checked: state === 'partial' ? 'mixed' : state === 'checked' }}
+            accessibilityLabel={`${name}: tümünü seç`}
+            className="flex-row items-center gap-2 px-2"
+            style={{ minHeight: TOUCH.buttonMin }}
+          >
+            <CheckIcon state={state} />
+            <AppText variant="body" className="font-sans-semibold text-[15px] text-text">
+              Tümünü seç
+            </AppText>
+          </Pressable>
+        )}
+        {order !== null && (
+          <Pressable
+            onPress={order.onPress}
+            disabled={order.disabled}
+            accessibilityRole="button"
+            accessibilityState={{ disabled: order.disabled }}
+            accessibilityLabel={`${name}: Sipariş Geç`}
+            className={`flex-row items-center gap-2 rounded-xl border border-line-strong bg-white px-4 ${order.disabled ? 'opacity-50' : ''}`}
+            style={{ minHeight: TOUCH.buttonMin }}
+          >
+            <MaterialIcons name="send" size={20} className="text-primary" />
+            <AppText variant="body" className="font-sans-bold text-[15px] text-text">
+              Sipariş Geç
+            </AppText>
+          </Pressable>
+        )}
+      </View>
     </View>
   );
 }

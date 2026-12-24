@@ -1,5 +1,6 @@
 import { useState } from 'react';
 
+import { planSupplySheetMarks, type SupplySheetSelection } from '@shared/domain/supplySheet';
 import { planSupplyMarks, planSupplyUndo, type SupplyMark, type SupplyMarkTarget } from '@shared/domain/supplyMarking';
 import { supplyStatusLabel, type SupplyStatus } from '@shared/domain/supplyStatus';
 import {
@@ -50,24 +51,31 @@ export function useSupplyMarking() {
     }, 0);
   }
 
+  /** Planlanmış değişiklikleri yazar, sonucu kurar; yazılamayan satır kimliklerini döner. */
+  function apply(marks: readonly SupplyMark[], status: SupplyStatus): string[] {
+    if (marks.length === 0) {
+      setOutcome({ done: `Seçilen ürünler zaten ${supplyStatusLabel(status)}.`, warnings: [], written: [] });
+      return [];
+    }
+    const { written, skipped } = useMeasurementStore.getState().markSupply(marks);
+    setOutcome({
+      done: written.length > 0 ? supplyDoneMessage(supplyRowCount(written), status) : null,
+      warnings: skippedMessages(skipped),
+      written,
+    });
+    return skipped.flatMap((skip) => skip.rows);
+  }
+
+  /** Föyde "Evet, sipariş verildi" (SG3): güncel kayıtta hâlâ bekleyen satırlar "Sipariş verildi" olur. */
+  function markSheet(layers: SupplySheetSelection['layers']): void {
+    later(() => {
+      apply(planSupplySheetMarks(useMeasurementStore.getState().orders, layers), 'ordered');
+    });
+  }
+
   /** `onDone` yazılamayan seçili satırların kimliklerini alır (seçili kalırlar). */
   function mark(selection: readonly SupplyMarkTarget[], status: SupplyStatus, onDone: (skippedRows: string[]) => void): void {
-    later(() => {
-      const state = useMeasurementStore.getState();
-      const marks = planSupplyMarks(state.orders, selection, status);
-      if (marks.length === 0) {
-        setOutcome({ done: `Seçilen ürünler zaten ${supplyStatusLabel(status)}.`, warnings: [], written: [] });
-        onDone([]);
-        return;
-      }
-      const { written, skipped } = state.markSupply(marks);
-      setOutcome({
-        done: written.length > 0 ? supplyDoneMessage(supplyRowCount(written), status) : null,
-        warnings: skippedMessages(skipped),
-        written,
-      });
-      onDone(skipped.flatMap((skip) => skip.rows));
-    });
+    later(() => onDone(apply(planSupplyMarks(useMeasurementStore.getState().orders, selection, status), status)));
   }
 
   /** Eski durumlarına döndürür; arada değişen satıra dokunmaz. */
@@ -87,5 +95,5 @@ export function useSupplyMarking() {
     });
   }
 
-  return { busy, outcome, mark, undo, dismiss: () => setOutcome(null) };
+  return { busy, outcome, mark, markSheet, undo, dismiss: () => setOutcome(null) };
 }

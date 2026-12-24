@@ -1,17 +1,20 @@
 import { useRouter } from 'expo-router';
 import { useCallback, useMemo, useState } from 'react';
-import { FlatList, Pressable, View } from 'react-native';
+import { Alert, FlatList, Pressable, View } from 'react-native';
 
 import { filterSupply } from '@shared/domain/supplyFilter';
+import { supplySheetSelection } from '@shared/domain/supplySheet';
 import { supplyStatusLabel } from '@shared/domain/supplyStatus';
 import type { PendingSupplyStatus, SupplyTrackingGroup, SupplyTrackingRow } from '@shared/domain/supplyTracking';
 import { AppText } from '../../components/ui/AppText';
 import { useAccountReadOnly } from '../../store/authStore';
+import { useCatalogStore } from '../../store/catalogStore';
 import { useMeasurementStore } from '../../store/measurementStore';
 import { TOUCH } from '../../theme/layout';
 import { ScreenTopBar } from '../shell/ScreenTopBar';
 import { SupplyBottomPanel } from './SupplyBottomPanel';
 import { SupplyGroupRow, SupplyItemRow, type CheckState } from './SupplyRows';
+import { SupplySheetFlow, type SupplySheetRequest } from './SupplySheetFlow';
 import { useSupplyList } from './useSupplyList';
 import { useSupplyMarking } from './useSupplyMarking';
 
@@ -29,7 +32,10 @@ export function SupplyScreen() {
   const router = useRouter();
   const readOnly = useAccountReadOnly();
   const tracking = useSupplyList();
-  const { busy, outcome, mark, undo, dismiss } = useSupplyMarking();
+  const { busy, outcome, mark, markSheet, undo, dismiss } = useSupplyMarking();
+  const orders = useMeasurementStore((state) => state.orders);
+  const shopNameMissing = useCatalogStore((state) => state.settings.shopName === null);
+  const [sheetRequest, setSheetRequest] = useState<SupplySheetRequest | null>(null);
   const [status, setStatus] = useState<PendingSupplyStatus | null>(null);
   const [selected, setSelected] = useState<ReadonlySet<string>>(new Set());
 
@@ -85,6 +91,25 @@ export function SupplyScreen() {
     return count === rows.length ? 'checked' : 'partial';
   }
 
+  /** Sipariş Geç (SG3): karttan föye girecek satır yoksa pasif; firma adı boşsa mevcut uyarı. */
+  function sheetOrder(group: SupplyTrackingGroup) {
+    if (readOnly || group.kind !== 'brand') return null;
+    const selection = supplySheetSelection(group, selected, orders);
+    return {
+      disabled: selection.layers.length === 0,
+      onPress: () => {
+        if (!shopNameMissing) {
+          setSheetRequest({ ...selection, group: { name: group.name, brand: group.brand } });
+          return;
+        }
+        Alert.alert('Firma adı eksik', "Belgenin başlığı için Ayarlar'dan firma adını girin.", [
+          { text: 'Vazgeç', style: 'cancel' },
+          { text: "Ayarlar'a Git", onPress: () => router.push('/settings?tab=shop') },
+        ]);
+      },
+    };
+  }
+
   function renderItem({ item }: { item: ListItem }) {
     if (item.kind === 'row') {
       return <SupplyItemRow row={item.row} selected={readOnly ? null : selected.has(item.row.key)} onToggle={toggle} onOpen={open} />;
@@ -96,6 +121,7 @@ export function SupplyScreen() {
         count={item.group.rows.length}
         state={state}
         onToggle={() => toggleGroup(item.group.rows, state !== 'checked')}
+        order={sheetOrder(item.group)}
       />
     );
   }
@@ -134,7 +160,7 @@ export function SupplyScreen() {
         data={items}
         keyExtractor={itemKey}
         renderItem={renderItem}
-        extraData={selected}
+        extraData={[selected, shopNameMissing, orders]}
         contentContainerClassName="pb-6"
         ListEmptyComponent={
           <AppText variant="subtitle" className="p-6 text-center text-[15px]">
@@ -157,6 +183,7 @@ export function SupplyScreen() {
         onUndo={undo}
         onDismiss={dismiss}
       />
+      {sheetRequest !== null && <SupplySheetFlow request={sheetRequest} onSent={markSheet} onClose={() => setSheetRequest(null)} />}
     </View>
   );
 }

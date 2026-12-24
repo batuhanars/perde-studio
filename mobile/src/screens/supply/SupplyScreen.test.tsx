@@ -1,3 +1,5 @@
+import { Alert } from 'react-native';
+
 import { defaultShopSettings } from '@shared/domain/catalog';
 import { useAuthStore } from '../../store/authStore';
 import { useCatalogStore } from '../../store/catalogStore';
@@ -16,6 +18,29 @@ jest.mock('expo-router', () => ({
   useFocusEffect: () => {},
 }));
 jest.mock('react-native-safe-area-context', () => ({ useSafeAreaInsets: () => ({ top: 0, bottom: 0, left: 0, right: 0 }) }));
+// PDF üretimi ve yerli önizleme taklit: akışın kararları sınanır.
+const mockShare = jest.fn(async (_sheet: unknown) => {});
+const mockPrint = jest.fn(async (_sheet: unknown) => {});
+jest.mock('../../documents/exportDocument', () => ({
+  ShareUnavailableError: class ShareUnavailableError extends Error {},
+  previewSupplierSheet: async () => 'file://foy.pdf',
+  shareSupplierSheet: (sheet: unknown) => mockShare(sheet),
+  printSupplierSheet: (sheet: unknown) => mockPrint(sheet),
+}));
+jest.mock('../../components/shared/DocumentPreviewModal', () => ({
+  DocumentPreviewModal: (props: { title: string; toolbar?: unknown; onShare: () => void; onPrint: () => void; onClose: () => void }) => {
+    const { View, Text, Pressable } = jest.requireActual('react-native');
+    return (
+      <View>
+        <Text>{props.title}</Text>
+        {props.toolbar}
+        <Pressable accessibilityLabel="Paylaş" onPress={props.onShare} />
+        <Pressable accessibilityLabel="Yazdır" onPress={props.onPrint} />
+        <Pressable accessibilityLabel="Kapat (önizleme)" onPress={props.onClose} />
+      </View>
+    );
+  },
+}));
 
 const ms = () => useMeasurementStore.getState();
 let orderId: string;
@@ -85,6 +110,101 @@ describe('Ürün Takibi ekranı', () => {
   it('salt okunur hesapta seçim yok', () => {
     act(() => useAuthStore.setState({ access: { kind: 'readOnly' } as never }));
     expect(find(/tümünü seç$/)).toHaveLength(0);
+    act(() => useAuthStore.setState({ access: null as never }));
+  });
+});
+
+describe('Sipariş Geç (SG3)', () => {
+  const layer = (id: string, supplyStatus = 'not_ordered') => ({
+    id, type: 'tul', included: true, supplyStatus, supplyOrderedAt: null, addons: [], options: { color: null, gather: null }, width: 200, height: 250,
+    pricing: { fabricId: 'f1', variantId: null, pleatTypeId: null, quantity: 5, quantityManual: false, unitPrice: 670 }, note: null,
+  });
+  const job = (id: string, number: number, lockedAt: string | null, layers: unknown[]) =>
+    ({
+      id, customerId: 'c1', number, status: 'measuring', orderDate: '2026-10-01T10:00:00.000Z', deliveryDate: null, archivedAt: null, cancelledAt: null,
+      lockedAt, contract: null, items: [], payments: [],
+      rooms: [{ id: `r-${id}`, sortIndex: 0, name: 'Salon', windows: [{ id: `w-${id}`, sortIndex: 0, widthSegments: [], leftHeight: 250, rightHeight: null, productLayers: layers, canvasPosition: { x: 0, y: 0 }, note: null }] }],
+    }) as never;
+
+  let alert: jest.SpyInstance;
+  const layersOf = (id: string) => ms().orders.find((order) => order.id === id)!.rooms[0].windows[0].productLayers;
+  const flush = async () => {
+    await act(async () => {
+      await Promise.resolve();
+      await Promise.resolve();
+    });
+  };
+  const pressAsync = async (label: RegExp) => {
+    press(label);
+    await flush();
+  };
+
+  beforeEach(() => {
+    mockShare.mockClear();
+    mockPrint.mockClear();
+    alert = jest.spyOn(Alert, 'alert').mockImplementation(() => {});
+    act(() => {
+      useCatalogStore.setState({
+        fabrics: [{ id: 'f1', category: 'fabric', brand: 'D8', brandId: null, model: 'Model', color: 'Gold', unit: 'mt', unitPrice: 670, archivedAt: null } as never],
+        settings: { ...defaultShopSettings(), shopName: 'Yıldırım Perde' },
+      });
+      useMeasurementStore.setState({
+        orders: [job('tamam', 1, '2026-12-20T09:00:00.000Z', [layer('a')]), job('acik', 2, null, [layer('b', 'ordered')])],
+      });
+    });
+  });
+
+  afterEach(() => alert.mockRestore());
+
+  const answer = (label: string) => act(() => alert.mock.calls[0][2].find((button: { text: string }) => button.text === label).onPress?.());
+
+  it('Paylaş → Evet: föydeki bekleyen satır sipariş verildi olur, Geri Al çalışır', async () => {
+    await pressAsync(/^D8: Sipariş Geç$/);
+    expect(text()).toContain('Sipariş Föyü · D8');
+    expect(text()).not.toContain('föye girmedi');
+    await pressAsync(/^Paylaş$/);
+    expect(alert).toHaveBeenCalledWith('Föy gönderildi mi?', 'Föyü D8 firmasına gönderdiniz mi?', expect.anything());
+    expect(layersOf('tamam')[0].supplyStatus).toBe('not_ordered');
+    answer('Evet, sipariş verildi');
+    act(() => jest.runAllTimers());
+    expect(layersOf('tamam')[0].supplyStatus).toBe('ordered');
+    press(/^Kapat \(önizleme\)$/);
+    expect(text()).toContain('1 ürün "Sipariş verildi" olarak işaretlendi');
+    press(/^Geri Al$/);
+    act(() => jest.runAllTimers());
+    expect(layersOf('tamam')[0].supplyStatus).toBe('not_ordered');
+  });
+
+  it('açık işin seçili satırı föye girmez ve söylenir; kapatınca seçim durur', async () => {
+    press(/tümünü seç$/);
+    await pressAsync(/^D8: Sipariş Geç$/);
+    expect(text()).toContain('1 ürün föye girmedi: işi tamamlanmamış');
+    press(/^Kapat \(önizleme\)$/);
+    expect(text()).toContain('2 ürün seçildi');
+  });
+
+  it('Yazdır ve paylaşım hatasında soru yok', async () => {
+    await pressAsync(/^D8: Sipariş Geç$/);
+    await pressAsync(/^Yazdır$/);
+    expect(mockPrint).toHaveBeenCalledTimes(1);
+    expect(alert).not.toHaveBeenCalled();
+    mockShare.mockRejectedValueOnce(new Error('paylaşılamadı'));
+    jest.spyOn(console, 'warn').mockImplementationOnce(() => {});
+    await pressAsync(/^Paylaş$/);
+    expect(alert.mock.calls.map((call) => call[0])).not.toContain('Föy gönderildi mi?');
+    expect(layersOf('tamam')[0].supplyStatus).toBe('not_ordered');
+  });
+
+  it('firma adı boşsa uyarı, önizleme açılmaz', async () => {
+    act(() => useCatalogStore.setState({ settings: defaultShopSettings() }));
+    await pressAsync(/^D8: Sipariş Geç$/);
+    expect(alert.mock.calls[0][0]).toBe('Firma adı eksik');
+    expect(text()).not.toContain('Sipariş Föyü · D8');
+  });
+
+  it('salt okunur hesapta düğme yok', () => {
+    act(() => useAuthStore.setState({ access: { kind: 'readOnly' } as never }));
+    expect(find(/Sipariş Geç$/)).toHaveLength(0);
     act(() => useAuthStore.setState({ access: null as never }));
   });
 });
