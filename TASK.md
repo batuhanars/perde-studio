@@ -2910,4 +2910,7 @@ Contract: `contracts/archive/TESLIM_REVIZE_BM_CONTRACT.md`
 - [x] UT2 dev: panel, commit
 - [x] UT3 dev: tablet, commit
 - [x] PT dev: panelde işi tamamlama + belgeler Özet'te (`contracts/WEB_IS_TAMAMLA_CONTRACT.md`), commit
+- [x] SG1 dev: Ürün Takibi föyü ortak kuralı (`contracts/URUN_TAKIBI_SIPARIS_GEC_CONTRACT.md`), commit
+- [ ] SG2 dev: panel, commit
+- [ ] SG3 dev: tablet, commit
 - [ ] PM: §7 kabul, canlı kurulum (sahibi onayı), AAB 1.0.23

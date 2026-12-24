@@ -1,3 +1,83 @@
 // Jest Snapshot v1, https://goo.gl/fbAQLP
 
 exports[`renderSupplierSheetHtml görünüm anlık görüntüsü 1`] = `"<!doctype html><html lang="tr"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>Sipariş Föyü</title><style>…</style></head><body><div class="head sup-head"><div class="sup-block"><div class="cap">Tedarikçi</div><div class="shop-name">D8</div><div class="shop-info">D8 Tekstil A.Ş.<br>0212 111<br>İstanbul</div></div><div class="sup-right"><div class="logo">YP</div><div><div class="shop-name">Yıldırım Perde</div><div class="shop-info">Bursa<br>0224</div></div></div></div><div class="sheet-title">Sipariş Föyü</div><div class="sheet-order">Sipariş #142 · 22.12.2026</div><div class="tbl"><div class="tr th cols-sheet"><span>Yer</span><span>Ürün</span><span>Model / Renk</span><span class="r">Ölçü</span><span class="r">Miktar</span><span>Detay</span></div><div class="tr cols-sheet"><span class="fabric">Salon · Pencere 1</span><span class="fabric">Tül 1</span><span class="fabric">Linen<span class="opt">Gold</span></span><span class="size r">200 × 250</span><span class="qty r">5,00 mt</span><span class="fabric"><span class="opt" style="margin:0">Dikkat</span></span></div><div class="tr cols-sheet"><span class="fabric">Salon · Pencere 1</span><span class="fabric">Tül 2</span><span class="fabric">Velvet<span class="opt">Gold</span></span><span class="size r">200 × 250</span><span class="qty r">5,00 mt</span><span class="fabric"><span class="opt" style="margin:0">Dikkat</span></span></div><div class="tr cols-sheet"><span class="fabric">Salon · Pencere 2</span><span class="fabric">Tül 2</span><span class="fabric">Linen<span class="opt">Gold</span></span><span class="size r">200 × 250</span><span class="qty r">5,00 mt</span><span class="fabric"><span class="opt" style="margin:0">Dikkat</span></span></div></div></body></html>"`;
+
+exports[`renderSupplierSheetHtml tek işli föyün HTML'i stil dahil bayt bayt aynı kalır (SG) 1`] = `
+"<!doctype html><html lang="tr"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>Sipariş Föyü</title><style>
+@page { margin: 28px 32px; }
+* { box-sizing: border-box; }
+html, body { margin: 0; padding: 0; }
+body { font-family: 'Barlow', 'Helvetica Neue', Arial, sans-serif; color: #14201F; font-size: 12px; line-height: 1.3; -webkit-print-color-adjust: exact; print-color-adjust: exact; }
+.num { font-family: 'Barlow Semi Condensed', 'Barlow', 'Helvetica Neue', Arial, sans-serif; }
+.head { display: flex; justify-content: space-between; align-items: flex-start; border-bottom: 2px solid #14201F; padding-bottom: 12px; margin-bottom: 14px; }
+.brand { display: flex; gap: 11px; align-items: center; }
+.logo-img { height: 56px; max-width: 180px; object-fit: contain; flex: none; }
+.logo { width: 46px; height: 46px; border-radius: 9px; background: #14201F; color: #fff; display: flex; align-items: center; justify-content: center; font-size: 18px; font-weight: 700; flex: none; }
+.shop-name { font-size: 16px; font-weight: 700; }
+.shop-info { font-size: 10.5px; color: #6C7B7D; line-height: 1.35; }
+.doc-meta { text-align: right; }
+.doc-title { font-size: 13.5px; font-weight: 700; letter-spacing: .04em; color: #14201F; }
+.doc-date { font-family: 'Barlow Semi Condensed', 'Barlow', 'Helvetica Neue', Arial, sans-serif; font-size: 13px; color: #6C7B7D; }
+.who { display: flex; justify-content: space-between; align-items: flex-start; margin-bottom: 14px; }
+.cap { font-size: 9.5px; letter-spacing: .1em; text-transform: uppercase; color: #8B999B; font-weight: 700; }
+.who-name { font-size: 14px; font-weight: 700; }
+.who-sub { font-size: 10.5px; color: #6C7B7D; line-height: 1.35; }
+.who-right { text-align: right; }
+.delivery { font-family: 'Barlow Semi Condensed', 'Barlow', 'Helvetica Neue', Arial, sans-serif; font-size: 16px; font-weight: 700; }
+.room { margin-bottom: 12px; }
+.room-head { display: flex; align-items: center; gap: 8px; margin-bottom: 7px; break-after: avoid; page-break-after: avoid; }
+.room-name { font-size: 12px; font-weight: 700; letter-spacing: .06em; color: #14201F; }
+.rule { flex: 1; height: 1px; background: #E3E9E9; }
+.subtotal { font-family: 'Barlow Semi Condensed', 'Barlow', 'Helvetica Neue', Arial, sans-serif; font-size: 14px; font-weight: 700; color: #3A4C4D; }
+.rustik-tally { font-size: 10.5px; font-weight: 600; color: #6C7B7D; margin: 0 0 6px; }
+.win { display: flex; gap: 10px; align-items: flex-start; margin-bottom: 9px; break-inside: avoid; page-break-inside: avoid; }
+.win-sketch { flex: 0 0 40%; }
+/* Teslim F3: teklifte çizim üstte (sola dayalı, ~%50), tablo altta tam genişlikte; imalat föyü de aynı yığılı yerleşimi kullanır (Teslim Revize BJ). */
+.win.win-stack { flex-direction: column; align-items: stretch; gap: 6px; }
+.win-stack .win-sketch { flex: none; width: 50%; }
+.win-stack .win-table { flex: none; width: 100%; }
+.win-no { font-size: 10px; font-weight: 700; color: #6C7B7D; letter-spacing: .04em; margin-bottom: 2px; }
+.win-table { flex: 1; min-width: 0; }
+.tbl { border: 1px solid #E3E9E9; border-radius: 6px; overflow: hidden; }
+.tr { display: grid; gap: 6px; align-items: center; padding: 6px 8px; border-bottom: 1px solid #F4F7F7; }
+.tr:last-child { border-bottom: none; }
+/* Teslim Revize AO4: perde grubu (satır + ek kalemler + alt toplam) mümkünse sayfa arasında bölünmez. */
+.tr.keep { break-after: avoid; page-break-after: avoid; }
+.addon-line .fabric { padding-left: 10px; }
+.group-total { background: #F6F8F8; border-top: 1px solid #E3E9E9; }
+.group-total .fabric { font-weight: 700; color: #6C7B7D; }
+.th { background: #F6F8F8; border-bottom: 1px solid #EDF1F1; font-size: 8.5px; letter-spacing: .08em; text-transform: uppercase; color: #8B999B; font-weight: 700; padding: 5px 8px; }
+.cols-quote { grid-template-columns: 1.5fr 2fr 1.35fr 1.2fr 1fr 1.25fr; }
+.cols-prod { grid-template-columns: 1.5fr 3.2fr 1.5fr 1.2fr; }
+.acc-quote { grid-template-columns: 3fr 1.2fr 1fr 1.25fr; }
+.acc-prod { grid-template-columns: 3fr 1.2fr; }
+.r { text-align: right; }
+.badge { display: inline-block; font-size: 8.5px; font-weight: 700; letter-spacing: .04em; text-transform: uppercase; padding: 2px 5px; border-radius: 4px; }
+.fabric { font-size: 10.5px; font-weight: 600; color: #3A4C4D; }
+.opt { display: block; font-size: 9px; font-weight: 600; color: #6C7B7D; margin-top: 1px; }
+.size { font-family: 'Barlow Semi Condensed', 'Barlow', 'Helvetica Neue', Arial, sans-serif; font-size: 11.5px; font-weight: 600; }
+.qty { font-family: 'Barlow Semi Condensed', 'Barlow', 'Helvetica Neue', Arial, sans-serif; font-size: 12px; font-weight: 600; }
+.unit { font-family: 'Barlow Semi Condensed', 'Barlow', 'Helvetica Neue', Arial, sans-serif; font-size: 12px; color: #6C7B7D; }
+.amount { font-family: 'Barlow Semi Condensed', 'Barlow', 'Helvetica Neue', Arial, sans-serif; font-size: 12.5px; font-weight: 700; }
+.miss { display: inline-block; color: #C97708; background: #FDF0DA; border: 1px solid #E79B23; border-radius: 3px; padding: 0 4px; font-weight: 700; }
+.totals { width: 56%; margin-left: auto; margin-top: 10px; break-inside: avoid; page-break-inside: avoid; }
+.t-row { display: flex; justify-content: space-between; align-items: center; padding: 6px 12px; border-bottom: 1px solid #EDF1F1; }
+.t-label { font-size: 11px; font-weight: 600; color: #6C7B7D; }
+.t-sign { display: inline-block; width: 14px; font-family: 'Barlow Semi Condensed', 'Barlow', 'Helvetica Neue', Arial, sans-serif; font-size: 14px; font-weight: 700; color: #8B999B; }
+.t-eq { border-top: 1px solid #E3E9E9; }
+.t-value { font-family: 'Barlow Semi Condensed', 'Barlow', 'Helvetica Neue', Arial, sans-serif; font-size: 15px; font-weight: 700; }
+.t-hero { background: #14201F; border-radius: 7px; margin-top: 3px; padding: 9px 12px; border-bottom: none; }
+.t-hero .t-label { color: rgba(255,255,255,.88); font-weight: 700; letter-spacing: .05em; }
+.t-hero .t-value { color: #fff; font-size: 20px; }
+.note-block { margin-top: 10px; break-inside: avoid; page-break-inside: avoid; }
+.note-text { margin-top: 3px; font-size: 11.5px; white-space: pre-wrap; }
+.note-missing { margin-top: 8px; padding: 6px 10px; border-radius: 6px; background: #FDF0DA; border: 1px solid #E79B23; color: #8A5606; font-size: 10.5px; font-weight: 700; }
+
+.sup-head { display: flex; justify-content: space-between; align-items: flex-start; gap: 16px; padding-bottom: 12px; margin-bottom: 14px; }
+.sup-block { max-width: 48%; }
+.sup-right { text-align: right; display: flex; gap: 11px; align-items: center; justify-content: flex-end; }
+.sheet-title { font-size: 17px; font-weight: 700; margin: 2px 0 2px; }
+.sheet-order { font-family: 'Barlow Semi Condensed', 'Barlow', 'Helvetica Neue', Arial, sans-serif; font-size: 13px; margin-bottom: 12px; }
+.cols-sheet { grid-template-columns: 1.4fr 1.1fr 1.7fr 1fr 1fr 1.7fr; }
+</style></head><body><div class="head sup-head"><div class="sup-block"><div class="cap">Tedarikçi</div><div class="shop-name">D8</div><div class="shop-info">D8 Tekstil A.Ş.<br>0212 111<br>İstanbul</div></div><div class="sup-right"><div class="logo">YP</div><div><div class="shop-name">Yıldırım Perde</div><div class="shop-info">Bursa<br>0224</div></div></div></div><div class="sheet-title">Sipariş Föyü</div><div class="sheet-order">Sipariş #142 · 22.12.2026</div><div class="tbl"><div class="tr th cols-sheet"><span>Yer</span><span>Ürün</span><span>Model / Renk</span><span class="r">Ölçü</span><span class="r">Miktar</span><span>Detay</span></div><div class="tr cols-sheet"><span class="fabric">Salon · Pencere 1</span><span class="fabric">Tül 1</span><span class="fabric">Linen<span class="opt">Gold</span></span><span class="size r">200 × 250</span><span class="qty r">5,00 mt</span><span class="fabric"><span class="opt" style="margin:0">Dikkat</span></span></div><div class="tr cols-sheet"><span class="fabric">Salon · Pencere 1</span><span class="fabric">Tül 2</span><span class="fabric">Velvet<span class="opt">Gold</span></span><span class="size r">200 × 250</span><span class="qty r">5,00 mt</span><span class="fabric"><span class="opt" style="margin:0">Dikkat</span></span></div><div class="tr cols-sheet"><span class="fabric">Salon · Pencere 2</span><span class="fabric">Tül 2</span><span class="fabric">Linen<span class="opt">Gold</span></span><span class="size r">200 × 250</span><span class="qty r">5,00 mt</span><span class="fabric"><span class="opt" style="margin:0">Dikkat</span></span></div></div></body></html>"
+`;

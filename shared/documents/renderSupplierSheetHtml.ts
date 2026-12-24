@@ -17,16 +17,22 @@ const SHEET_CSS = `
 .cols-sheet { grid-template-columns: 1.4fr 1.1fr 1.7fr 1fr 1fr 1.7fr; }
 `;
 
+/** Çok işli föy (SG): başta "İş" sütunu. Sütunlar içerikten bağımsız (minmax 0), satırdan satıra kaymaz. */
+const JOB_CSS = `
+.cols-sheet-jobs { grid-template-columns: 34px minmax(0, 1.4fr) minmax(0, 1.1fr) minmax(0, 1.7fr) minmax(0, 1fr) minmax(0, 1fr) minmax(0, 1.7fr); }
+`;
+
 function lines(parts: (string | null)[]): string {
   const filled = parts.filter((part): part is string => part !== null && part !== '');
   return filled.map((part) => escapeHtml(part).replace(/\n/g, '<br>')).join('<br>');
 }
 
-function rowHtml(row: SupplierSheetRow): string {
+function rowHtml(row: SupplierSheetRow, cols: string): string {
   const model = `${escapeHtml(row.model)}${row.color === null || row.color === '' ? '' : `<span class="opt">${escapeHtml(row.color)}</span>`}`;
   const detail = [row.pile, row.details, row.note].filter((part): part is string => part !== null && part !== '');
   return (
-    `<div class="tr cols-sheet">` +
+    `<div class="tr ${cols}">` +
+    (row.orderNumber === undefined ? '' : `<span class="fabric">#${row.orderNumber}</span>`) +
     `<span class="fabric">${escapeHtml(row.place)}</span>` +
     `<span class="fabric">${escapeHtml(row.type)}</span>` +
     `<span class="fabric">${model}</span>` +
@@ -48,14 +54,16 @@ export function renderSupplierSheetHtml(sheet: SupplierSheet, fontCss: string, l
     `</div><div class="sup-right">${mark}<div><div class="shop-name">${escapeHtml(sheet.shop.name)}</div>` +
     (shopInfo === '' ? '' : `<div class="shop-info">${shopInfo}</div>`) +
     `</div></div></div>`;
+  const jobs = sheet.rows.some((row) => row.orderNumber !== undefined);
+  const cols = jobs ? 'cols-sheet-jobs' : 'cols-sheet';
   const table =
-    `<div class="tbl"><div class="tr th cols-sheet"><span>Yer</span><span>Ürün</span><span>Model / Renk</span><span class="r">Ölçü</span><span class="r">Miktar</span><span>Detay</span></div>` +
-    sheet.rows.map(rowHtml).join('') +
+    `<div class="tbl"><div class="tr th ${cols}">${jobs ? '<span>İş</span>' : ''}<span>Yer</span><span>Ürün</span><span>Model / Renk</span><span class="r">Ölçü</span><span class="r">Miktar</span><span>Detay</span></div>` +
+    sheet.rows.map((row) => rowHtml(row, cols)).join('') +
     `</div>`;
   return (
     `<!doctype html><html lang="tr"><head><meta charset="utf-8">` +
     `<meta name="viewport" content="width=device-width, initial-scale=1">` +
-    `<title>${escapeHtml(sheet.title)}</title><style>${fontCss}${DOCUMENT_CSS}${SHEET_CSS}</style></head><body>` +
+    `<title>${escapeHtml(sheet.title)}</title><style>${fontCss}${DOCUMENT_CSS}${SHEET_CSS}${jobs ? JOB_CSS : ''}</style></head><body>` +
     head +
     `<div class="sheet-title">${escapeHtml(sheet.title)}</div><div class="sheet-order">${escapeHtml(sheet.orderLine)}</div>` +
     table +

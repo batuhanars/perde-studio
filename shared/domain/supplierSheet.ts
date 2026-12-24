@@ -6,7 +6,7 @@ import { summaryLayerGroup } from './orderSummary';
 import { isIncluded, productLayerLabels } from './product';
 import { fileNamePart } from '../lib/fileName';
 import { DEFAULT_SUPPLY_STATUS, type SupplyStatus } from './supplyStatus';
-import type { Window } from './types';
+import type { ProductLayer, Window } from './types';
 
 /**
  * Sipariş Föyü (Teslim Revize BH): kilitli siparişin, TEK markanın tedarikçisine giden satırları. Saf model.
@@ -35,6 +35,8 @@ export interface SupplierSheetRow {
   details: string | null;
   note: string | null;
   status: SupplyStatus;
+  /** Yalnız Ürün Takibi'nden çok işli föyde (SG): "İş" sütunu. Özet'teki tek işli föyde yoktur. */
+  orderNumber?: number;
 }
 
 export interface SupplierBrandGroup {
@@ -81,6 +83,34 @@ export function fabricBrandGroup(fabric: Fabric, brands: readonly Brand[]): { ke
     : { key: `text:${brandKey(fabric.brand)}`, brand: null, name: fabric.brand };
 }
 
+/** Föy satırının içeriği: Özet'teki föy ve Ürün Takibi föyü (SG) aynı fonksiyondan alır. */
+export function supplierSheetRow(
+  layer: ProductLayer,
+  label: string,
+  place: string,
+  win: Window,
+  fabric: Fabric,
+  fabrics: readonly Fabric[],
+  pleatTypes: readonly PleatType[],
+  variants: readonly ProductVariant[],
+): SupplierSheetRow {
+  const summary = summaryLayerGroup(layer, label, label, fabrics, pleatTypes, variants);
+  const line = docLine(layer, summary.base, win);
+  return {
+    layerId: layer.id,
+    place,
+    type: line.label,
+    model: fabric.model,
+    color: fabric.color,
+    size: supplySizeText(line),
+    quantity: line.quantity,
+    pile: summary.base.pleatName,
+    details: line.options,
+    note: layer.note,
+    status: layer.supplyStatus,
+  };
+}
+
 /** Siparişin dahil katmanlarını markalara böler. Gruplar marka adına göre (Türkçe) sıralanır; satır sırası siparişteki sıradır. */
 export function supplierBrandGroups(
   order: Order,
@@ -104,21 +134,7 @@ export function supplierBrandGroups(
         }
         const identity = fabricBrandGroup(fabric, brands);
         const group = groups.get(identity.key) ?? { ...identity, rows: [], notOrderedCount: 0 };
-        const summary = summaryLayerGroup(layer, labels[index], labels[index], fabrics, pleatTypes, variants);
-        const line = docLine(layer, summary.base, win);
-        group.rows.push({
-          layerId: layer.id,
-          place,
-          type: line.label,
-          model: fabric.model,
-          color: fabric.color,
-          size: supplySizeText(line),
-          quantity: line.quantity,
-          pile: summary.base.pleatName,
-          details: line.options,
-          note: layer.note,
-          status: layer.supplyStatus,
-        });
+        group.rows.push(supplierSheetRow(layer, labels[index], place, win, fabric, fabrics, pleatTypes, variants));
         if (layer.supplyStatus === DEFAULT_SUPPLY_STATUS) group.notOrderedCount += 1;
         groups.set(identity.key, group);
       });
@@ -154,13 +170,23 @@ export interface SupplierSheet {
   /** Sağ üst: kendi firmamız. */
   shop: { initials: string; name: string; address: string | null; phone: string | null };
   title: 'Sipariş Föyü';
-  /** "Sipariş #N · GG.AA.YYYY". */
+  /** "Sipariş #N · GG.AA.YYYY"; çok işli föyde "GG.AA.YYYY · 3 iş · 7 ürün". */
   orderLine: string;
   rows: SupplierSheetRow[];
   /** Paylaş açık mı: satır yoksa `false`, ekran "Gönderilecek ürün yok" der. */
   empty: boolean;
   /** Föydeki katmanların id'leri (gönderildi onayında `ordered` olacaklar, `withLayersOrdered` yalnız `not_ordered` olanları ilerletir). */
   layerIds: string[];
+}
+
+/** Sağ üstteki firma bloğu (iki föy de aynı). */
+export function supplierSheetShop(shop: ShopSettings): SupplierSheet['shop'] {
+  return { initials: shopInitials(shop.shopName), name: shop.shopName ?? '', address: shop.shopAddress, phone: shop.shopPhone };
+}
+
+/** Sol üstteki tedarikçi bloğu; marka kaydı yoksa yalnız ad. */
+export function supplierSheetSupplier(name: string, brand: Brand | null): SupplierSheet['supplier'] {
+  return { brandName: name, supplierName: brand?.supplierName ?? null, phone: brand?.phone ?? null, address: brand?.address ?? null };
 }
 
 export interface SupplierSheetInput {
@@ -179,18 +205,8 @@ export function buildSupplierSheet(input: SupplierSheetInput): SupplierSheet {
   const brandPart = fileNamePart(group.name);
   return {
     fileName: `siparis-foyu${brandPart === '' ? '' : `-${brandPart}`}-${order.number}.pdf`.toLowerCase(),
-    supplier: {
-      brandName: group.name,
-      supplierName: group.brand?.supplierName ?? null,
-      phone: group.brand?.phone ?? null,
-      address: group.brand?.address ?? null,
-    },
-    shop: {
-      initials: shopInitials(shop.shopName),
-      name: shop.shopName ?? '',
-      address: shop.shopAddress,
-      phone: shop.shopPhone,
-    },
+    supplier: supplierSheetSupplier(group.name, group.brand),
+    shop: supplierSheetShop(shop),
     title: 'Sipariş Föyü',
     orderLine: orderNumberLine(order.number, formatOrderDate(input.at)),
     rows,

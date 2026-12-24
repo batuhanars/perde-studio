@@ -112,6 +112,10 @@ describe('renderSupplierSheetHtml', () => {
     expect(html).toContain('Sipariş #142 · 22.12.2026');
   });
 
+  it('tek işli föyün HTML\'i stil dahil bayt bayt aynı kalır (SG)', () => {
+    expect(html).toMatchSnapshot();
+  });
+
   it('görünüm anlık görüntüsü', () => {
     expect(html.replace(/<style>[\s\S]*?<\/style>/, '<style>…</style>')).toMatchSnapshot();
   });
