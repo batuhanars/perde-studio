@@ -42,11 +42,12 @@ watch(
 
 const send = (body: string) => reply.mutateAsync({ id: id.value, body })
 
+/** Firma yalnız cevaplanmış talebi kapatır: cevap bekleyen talep yöneticinin listesinden düşmesin. */
 async function onClose(): Promise<void> {
   const ok = await confirm({
-    title: t('support.closeTitle'),
-    description: t('support.closeDescription'),
-    confirmLabel: t('support.close'),
+    title: t('support.resolveTitle'),
+    description: t('support.resolveDescription'),
+    confirmLabel: t('support.resolve'),
     cancelLabel: t('common.cancel'),
   })
   if (!ok) return
@@ -89,12 +90,12 @@ async function onClose(): Promise<void> {
               {{ data.subject }}
             </h1>
             <Button
-              v-if="data.status !== 'closed'"
+              v-if="data.status === 'answered'"
               variant="outline"
               :disabled="close.isPending.value"
               @click="onClose"
             >
-              {{ $t('support.close') }}
+              {{ $t('support.resolve') }}
             </Button>
           </div>
         </div>
