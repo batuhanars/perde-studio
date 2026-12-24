@@ -4,7 +4,7 @@ Onaylanınca `contracts/landing/` metinlerine ve siteye işlenir, sonra kayıt t
 
 ## Gizlilik politikası, "Cihaz bilgisi" maddesinden sonra
 - **İşlem kayıtları:** Bir kayıtla ilgili sorun yaşadığınızda ne olduğunu bulabilmek için bazı işlemlerin kaydı tutulur: giriş yapılması; müşteri, iş, oda, pencere, marka ve ürün silinmesi ya da arşivlenmesi; işin açılması, tamamlanması, yeniden açılması ve iptali; abonelik ve ödeme işlemleri. Kayıtta işlemi yapan kullanıcı, zamanı, tabletten mi Panelden mi yapıldığı ve iş numarası bulunur. Müşterinizin adı, telefonu, adresi ve fiyatlar bu kayıtlara yazılmaz.
-- **Hata kayıtları:** Panelde ya da uygulamada beklenmeyen bir hata olduğunda hatanın türü, oluştuğu ekran, uygulama sürümü ve teknik ayrıntısı bize iletilir. İletilmeden önce içindeki ad, telefon, e-posta ve sayı gibi bilgiler otomatik olarak ayıklanır.
+- **Hata kayıtları:** Panelde ya da uygulamada beklenmeyen bir hata olduğunda hatanın türü, oluştuğu ekran, uygulama sürümü ve teknik ayrıntısı bize iletilir. İçinde telefon, e-posta ve kimlik numarası gibi bilgiler varsa kaydedilmeden önce otomatik olarak ayıklanır. Hata metninin içinde nadiren bir ad ya da kısa bir metin kalabilir; bu bilgi başka bir amaçla kullanılmaz.
 - Bu kayıtları yalnız sistem yöneticisi görür, yalnız destek vermek ve hataları gidermek için kullanılır ve **90 gün** sonra kendiliğinden silinir. Hesabınız silinirse kayıtlar da silinir.
 
 ## KVKK aydınlatma metni
