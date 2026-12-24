@@ -15,7 +15,7 @@ import {
 } from '@shared/domain/customerJobsFilter';
 import { formatOrderDate, mostRecentOrderDate } from '@shared/domain/order';
 import type { Order } from '@shared/domain/order';
-import { SearchField, StatusChips } from './CustomerSearchParts';
+import { SEARCH_FIELD_MIN_WIDTH, SearchField, StatusChips } from './CustomerSearchParts';
 import { OrderTable } from './OrderTable';
 
 /** Boş durumdaki kesikli "+ Yeni Sipariş" düğmesinin yüksekliği — `EmptyCustomersState`teki aynı ölçü (G10h kalıbı). */
@@ -80,12 +80,15 @@ export function CustomerOrdersSection({ orders, onPressOrder, onAddOrder, onArch
       </View>
 
       {view.showFilter && (
-        <View className="gap-3">
-          <SearchField
-            query={filter.query}
-            onQueryChange={(text) => setFilter((current) => ({ ...current, query: text }))}
-            placeholder={CUSTOMER_JOBS_SEARCH_PLACEHOLDER}
-          />
+        // Çipler aramanın yanında: klavye açıkken ilk sonuç görünür kalır.
+        <View className="flex-row flex-wrap items-center gap-3">
+          <View style={{ flexGrow: 1, flexShrink: 1, flexBasis: SEARCH_FIELD_MIN_WIDTH }}>
+            <SearchField
+              query={filter.query}
+              onQueryChange={(text) => setFilter((current) => ({ ...current, query: text }))}
+              placeholder={CUSTOMER_JOBS_SEARCH_PLACEHOLDER}
+            />
+          </View>
           <StatusChips status={filter.status} onStatusChange={(status) => setFilter((current) => ({ ...current, status }))} />
         </View>
       )}

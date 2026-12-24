@@ -138,7 +138,7 @@ export function CustomerDetailScreen({ customerId }: CustomerDetailScreenProps) 
       <CustomerDetailTopBar customerName={customer.name} onBack={goBack} onAddOrder={handleAddOrder} />
 
       {/* "handled": iş araması açıkken (klavye) çip ve satır ilk dokunuşta çalışır. */}
-      <ScrollView className="flex-1" keyboardShouldPersistTaps="handled">
+      <ScrollView className="flex-1" keyboardShouldPersistTaps="handled" keyboardDismissMode="on-drag">
         <CustomerInfoCard
           customer={customer}
           onEdit={() => setEditOpen(true)}

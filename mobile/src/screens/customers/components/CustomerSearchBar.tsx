@@ -5,7 +5,7 @@ import type { DateRange } from '@shared/domain/archiveSearch';
 import type { CustomerFilter } from '@shared/domain/customer';
 import type { CustomerStatusFilter } from '@shared/domain/customerStatus';
 import { TOUCH } from '../../../theme/layout';
-import { SearchField, StatusChips } from './CustomerSearchParts';
+import { SEARCH_FIELD_MIN_WIDTH, SearchField, StatusChips } from './CustomerSearchParts';
 import { DateRangeChip } from './DateRangeChip';
 
 interface FilterOption {
@@ -18,9 +18,6 @@ const FILTER_OPTIONS: FilterOption[] = [
   { value: 'all', label: 'Tümü' },
   { value: 'thisMonth', label: 'Bu ay' },
 ];
-
-/** Arama kutusunun daralabileceği en küçük genişlik; çipler yanına sığmazsa alt satıra iner. */
-const SEARCH_FIELD_MIN_WIDTH = 340;
 
 interface CustomerSearchBarProps {
   query: string;

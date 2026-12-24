@@ -5,6 +5,9 @@ import { MaterialIcons } from '../../../components/ui/Icon';
 import { TOUCH } from '../../../theme/layout';
 import { CUSTOMER_STATUS_FILTERS, type CustomerStatusFilter } from '@shared/domain/customerStatus';
 
+/** Arama kutusunun daralabileceği en küçük genişlik; yanındaki çipler sığmazsa alt satıra iner. */
+export const SEARCH_FIELD_MIN_WIDTH = 340;
+
 /** Arama kutusu: Müşteriler, Arşiv ve müşteri detayındaki iş araması. */
 export function SearchField({ query, onQueryChange, placeholder }: { query: string; onQueryChange: (query: string) => void; placeholder: string }) {
   return (
