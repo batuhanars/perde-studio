@@ -8,8 +8,16 @@
 // biome-ignore lint: disable
 export {}
 declare global {
+  const ADMIN_LOGS_KEY: typeof import('./composables/useAdminLogs').ADMIN_LOGS_KEY
+  const ADMIN_SUPPORT_COUNT_KEY: typeof import('./composables/useSupport').ADMIN_SUPPORT_COUNT_KEY
+  const ADMIN_SUPPORT_LIST_KEY: typeof import('./composables/useSupport').ADMIN_SUPPORT_LIST_KEY
+  const ADMIN_SUPPORT_THREADS_KEY: typeof import('./composables/useSupport').ADMIN_SUPPORT_THREADS_KEY
   const COMPANY_DATA_KEY: typeof import('./composables/useCompanyData').COMPANY_DATA_KEY
   const EffectScope: typeof import('vue').EffectScope
+  const NOTIFICATIONS_KEY: typeof import('./composables/useNotifications').NOTIFICATIONS_KEY
+  const SUPPORT_KEY: typeof import('./composables/useSupport').SUPPORT_KEY
+  const SUPPORT_LIST_KEY: typeof import('./composables/useSupport').SUPPORT_LIST_KEY
+  const SUPPORT_THREADS_KEY: typeof import('./composables/useSupport').SUPPORT_THREADS_KEY
   const acceptHMRUpdate: typeof import('pinia').acceptHMRUpdate
   const asyncComputed: typeof import('@vueuse/core').asyncComputed
   const autoResetRef: typeof import('@vueuse/core').autoResetRef
@@ -110,6 +118,7 @@ declare global {
   const shallowReadonly: typeof import('vue').shallowReadonly
   const shallowRef: typeof import('vue').shallowRef
   const storeToRefs: typeof import('pinia').storeToRefs
+  const supportThreadKey: typeof import('./composables/useSupport').supportThreadKey
   const syncRef: typeof import('@vueuse/core').syncRef
   const syncRefs: typeof import('@vueuse/core').syncRefs
   const templateRef: typeof import('@vueuse/core').templateRef
@@ -131,10 +140,16 @@ declare global {
   const until: typeof import('@vueuse/core').until
   const useAccountDeletion: typeof import('./composables/useAccountDeletion').useAccountDeletion
   const useActiveElement: typeof import('@vueuse/core').useActiveElement
+  const useActivityLog: typeof import('./composables/useAdminLogs').useActivityLog
   const useAdminDeletions: typeof import('./composables/useAdminDeletions').useAdminDeletions
+  const useAdminLiveSignals: typeof import('./composables/useLiveSignals').useAdminLiveSignals
   const useAdminNotices: typeof import('./composables/useAdminPayments').useAdminNotices
   const useAdminPaymentDecisions: typeof import('./composables/useAdminPayments').useAdminPaymentDecisions
+  const useAdminSupportActions: typeof import('./composables/useSupport').useAdminSupportActions
+  const useAdminSupportList: typeof import('./composables/useSupport').useAdminSupportList
+  const useAdminSupportThread: typeof import('./composables/useSupport').useAdminSupportThread
   const useAnimate: typeof import('@vueuse/core').useAnimate
+  const useAnnouncements: typeof import('./composables/useSupport').useAnnouncements
   const useArchiveSearch: typeof import('./composables/useArchiveSearch').useArchiveSearch
   const useArrayDifference: typeof import('@vueuse/core').useArrayDifference
   const useArrayEvery: typeof import('@vueuse/core').useArrayEvery
@@ -148,6 +163,7 @@ declare global {
   const useArrayReduce: typeof import('@vueuse/core').useArrayReduce
   const useArraySome: typeof import('@vueuse/core').useArraySome
   const useArrayUnique: typeof import('@vueuse/core').useArrayUnique
+  const useArrivals: typeof import('./composables/useArrivals').useArrivals
   const useAsyncQueue: typeof import('@vueuse/core').useAsyncQueue
   const useAsyncState: typeof import('@vueuse/core').useAsyncState
   const useAttrs: typeof import('vue').useAttrs
@@ -198,6 +214,7 @@ declare global {
   const useElementOverflow: typeof import('@vueuse/core').useElementOverflow
   const useElementSize: typeof import('@vueuse/core').useElementSize
   const useElementVisibility: typeof import('@vueuse/core').useElementVisibility
+  const useErrorLog: typeof import('./composables/useAdminLogs').useErrorLog
   const useErrorMessage: typeof import('./composables/useErrorMessage').useErrorMessage
   const useEventBus: typeof import('@vueuse/core').useEventBus
   const useEventListener: typeof import('@vueuse/core').useEventListener
@@ -242,6 +259,7 @@ declare global {
   const useMutationObserver: typeof import('@vueuse/core').useMutationObserver
   const useNavigatorLanguage: typeof import('@vueuse/core').useNavigatorLanguage
   const useNetwork: typeof import('@vueuse/core').useNetwork
+  const useNotifications: typeof import('./composables/useNotifications').useNotifications
   const useNow: typeof import('@vueuse/core').useNow
   const useObjectUrl: typeof import('@vueuse/core').useObjectUrl
   const useOffsetPagination: typeof import('@vueuse/core').useOffsetPagination
@@ -271,6 +289,7 @@ declare global {
   const useRecordActions: typeof import('./composables/useRecordActions').useRecordActions
   const useRefHistory: typeof import('@vueuse/core').useRefHistory
   const useResizeObserver: typeof import('@vueuse/core').useResizeObserver
+  const useResolveError: typeof import('./composables/useAdminLogs').useResolveError
   const useRoute: typeof import('vue-router').useRoute
   const useRouter: typeof import('vue-router').useRouter
   const useSSRWidth: typeof import('@vueuse/core').useSSRWidth
@@ -283,6 +302,7 @@ declare global {
   const useSettingsWrite: typeof import('./composables/useSettingsWrite').useSettingsWrite
   const useShare: typeof import('@vueuse/core').useShare
   const useSheetOpenGuard: typeof import('./composables/useSheetOpenGuard').useSheetOpenGuard
+  const useShopLogo: typeof import('./composables/useShopLogo').useShopLogo
   const useSlots: typeof import('vue').useSlots
   const useSorted: typeof import('@vueuse/core').useSorted
   const useSpeechRecognition: typeof import('@vueuse/core').useSpeechRecognition
@@ -291,6 +311,11 @@ declare global {
   const useStorage: typeof import('@vueuse/core').useStorage
   const useStorageAsync: typeof import('@vueuse/core').useStorageAsync
   const useStyleTag: typeof import('@vueuse/core').useStyleTag
+  const useSupplyMarking: typeof import('./composables/useSupplyMarking').useSupplyMarking
+  const useSupplyTracking: typeof import('./composables/useSupplyTracking').useSupplyTracking
+  const useSupportActions: typeof import('./composables/useSupport').useSupportActions
+  const useSupportList: typeof import('./composables/useSupport').useSupportList
+  const useSupportThread: typeof import('./composables/useSupport').useSupportThread
   const useSupported: typeof import('@vueuse/core').useSupported
   const useSwipe: typeof import('@vueuse/core').useSwipe
   const useTemplateRef: typeof import('vue').useTemplateRef
@@ -314,6 +339,7 @@ declare global {
   const useToggle: typeof import('@vueuse/core').useToggle
   const useTransition: typeof import('@vueuse/core').useTransition
   const useUiStore: typeof import('./stores/ui').useUiStore
+  const useUnreadSupportReplies: typeof import('./composables/useNotifications').useUnreadSupportReplies
   const useUrlSearchParams: typeof import('@vueuse/core').useUrlSearchParams
   const useUserMedia: typeof import('@vueuse/core').useUserMedia
   const useUsersList: typeof import('./composables/useUsersList').useUsersList
@@ -321,6 +347,7 @@ declare global {
   const useVModels: typeof import('@vueuse/core').useVModels
   const useVibrate: typeof import('@vueuse/core').useVibrate
   const useVirtualList: typeof import('@vueuse/core').useVirtualList
+  const useWaitingSupportCount: typeof import('./composables/useSupport').useWaitingSupportCount
   const useWakeLock: typeof import('@vueuse/core').useWakeLock
   const useWebNotification: typeof import('@vueuse/core').useWebNotification
   const useWebSocket: typeof import('@vueuse/core').useWebSocket
@@ -353,11 +380,17 @@ declare global {
   export type { Component, Slot, Slots, ComponentPublicInstance, ComputedRef, DirectiveBinding, ExtractDefaultPropTypes, ExtractPropTypes, ExtractPublicPropTypes, InjectionKey, PropType, Ref, ShallowRef, MaybeRef, MaybeRefOrGetter, VNode, WritableComputedRef } from 'vue'
   import('vue')
   // @ts-ignore
+  export type { Arrival, ArrivalOptions } from './composables/useArrivals'
+  import('./composables/useArrivals')
+  // @ts-ignore
   export type { ConfirmOptions } from './composables/useConfirm'
   import('./composables/useConfirm')
   // @ts-ignore
   export type { EditorPhase, SelectionBinding } from './composables/useMeasureEditor'
   import('./composables/useMeasureEditor')
+  // @ts-ignore
+  export type { SupplyOutcome } from './composables/useSupplyMarking'
+  import('./composables/useSupplyMarking')
   // @ts-ignore
   export type { StatusState } from './stores/auth'
   import('./stores/auth')
@@ -371,8 +404,16 @@ import { UnwrapRef } from 'vue'
 declare module 'vue' {
   interface GlobalComponents {}
   interface ComponentCustomProperties {
+    readonly ADMIN_LOGS_KEY: UnwrapRef<typeof import('./composables/useAdminLogs')['ADMIN_LOGS_KEY']>
+    readonly ADMIN_SUPPORT_COUNT_KEY: UnwrapRef<typeof import('./composables/useSupport')['ADMIN_SUPPORT_COUNT_KEY']>
+    readonly ADMIN_SUPPORT_LIST_KEY: UnwrapRef<typeof import('./composables/useSupport')['ADMIN_SUPPORT_LIST_KEY']>
+    readonly ADMIN_SUPPORT_THREADS_KEY: UnwrapRef<typeof import('./composables/useSupport')['ADMIN_SUPPORT_THREADS_KEY']>
     readonly COMPANY_DATA_KEY: UnwrapRef<typeof import('./composables/useCompanyData')['COMPANY_DATA_KEY']>
     readonly EffectScope: UnwrapRef<typeof import('vue')['EffectScope']>
+    readonly NOTIFICATIONS_KEY: UnwrapRef<typeof import('./composables/useNotifications')['NOTIFICATIONS_KEY']>
+    readonly SUPPORT_KEY: UnwrapRef<typeof import('./composables/useSupport')['SUPPORT_KEY']>
+    readonly SUPPORT_LIST_KEY: UnwrapRef<typeof import('./composables/useSupport')['SUPPORT_LIST_KEY']>
+    readonly SUPPORT_THREADS_KEY: UnwrapRef<typeof import('./composables/useSupport')['SUPPORT_THREADS_KEY']>
     readonly acceptHMRUpdate: UnwrapRef<typeof import('pinia')['acceptHMRUpdate']>
     readonly asyncComputed: UnwrapRef<typeof import('@vueuse/core')['asyncComputed']>
     readonly autoResetRef: UnwrapRef<typeof import('@vueuse/core')['autoResetRef']>
@@ -473,6 +514,7 @@ declare module 'vue' {
     readonly shallowReadonly: UnwrapRef<typeof import('vue')['shallowReadonly']>
     readonly shallowRef: UnwrapRef<typeof import('vue')['shallowRef']>
     readonly storeToRefs: UnwrapRef<typeof import('pinia')['storeToRefs']>
+    readonly supportThreadKey: UnwrapRef<typeof import('./composables/useSupport')['supportThreadKey']>
     readonly syncRef: UnwrapRef<typeof import('@vueuse/core')['syncRef']>
     readonly syncRefs: UnwrapRef<typeof import('@vueuse/core')['syncRefs']>
     readonly templateRef: UnwrapRef<typeof import('@vueuse/core')['templateRef']>
@@ -494,10 +536,16 @@ declare module 'vue' {
     readonly until: UnwrapRef<typeof import('@vueuse/core')['until']>
     readonly useAccountDeletion: UnwrapRef<typeof import('./composables/useAccountDeletion')['useAccountDeletion']>
     readonly useActiveElement: UnwrapRef<typeof import('@vueuse/core')['useActiveElement']>
+    readonly useActivityLog: UnwrapRef<typeof import('./composables/useAdminLogs')['useActivityLog']>
     readonly useAdminDeletions: UnwrapRef<typeof import('./composables/useAdminDeletions')['useAdminDeletions']>
+    readonly useAdminLiveSignals: UnwrapRef<typeof import('./composables/useLiveSignals')['useAdminLiveSignals']>
     readonly useAdminNotices: UnwrapRef<typeof import('./composables/useAdminPayments')['useAdminNotices']>
     readonly useAdminPaymentDecisions: UnwrapRef<typeof import('./composables/useAdminPayments')['useAdminPaymentDecisions']>
+    readonly useAdminSupportActions: UnwrapRef<typeof import('./composables/useSupport')['useAdminSupportActions']>
+    readonly useAdminSupportList: UnwrapRef<typeof import('./composables/useSupport')['useAdminSupportList']>
+    readonly useAdminSupportThread: UnwrapRef<typeof import('./composables/useSupport')['useAdminSupportThread']>
     readonly useAnimate: UnwrapRef<typeof import('@vueuse/core')['useAnimate']>
+    readonly useAnnouncements: UnwrapRef<typeof import('./composables/useSupport')['useAnnouncements']>
     readonly useArchiveSearch: UnwrapRef<typeof import('./composables/useArchiveSearch')['useArchiveSearch']>
     readonly useArrayDifference: UnwrapRef<typeof import('@vueuse/core')['useArrayDifference']>
     readonly useArrayEvery: UnwrapRef<typeof import('@vueuse/core')['useArrayEvery']>
@@ -511,6 +559,7 @@ declare module 'vue' {
     readonly useArrayReduce: UnwrapRef<typeof import('@vueuse/core')['useArrayReduce']>
     readonly useArraySome: UnwrapRef<typeof import('@vueuse/core')['useArraySome']>
     readonly useArrayUnique: UnwrapRef<typeof import('@vueuse/core')['useArrayUnique']>
+    readonly useArrivals: UnwrapRef<typeof import('./composables/useArrivals')['useArrivals']>
     readonly useAsyncQueue: UnwrapRef<typeof import('@vueuse/core')['useAsyncQueue']>
     readonly useAsyncState: UnwrapRef<typeof import('@vueuse/core')['useAsyncState']>
     readonly useAttrs: UnwrapRef<typeof import('vue')['useAttrs']>
@@ -561,6 +610,7 @@ declare module 'vue' {
     readonly useElementOverflow: UnwrapRef<typeof import('@vueuse/core')['useElementOverflow']>
     readonly useElementSize: UnwrapRef<typeof import('@vueuse/core')['useElementSize']>
     readonly useElementVisibility: UnwrapRef<typeof import('@vueuse/core')['useElementVisibility']>
+    readonly useErrorLog: UnwrapRef<typeof import('./composables/useAdminLogs')['useErrorLog']>
     readonly useErrorMessage: UnwrapRef<typeof import('./composables/useErrorMessage')['useErrorMessage']>
     readonly useEventBus: UnwrapRef<typeof import('@vueuse/core')['useEventBus']>
     readonly useEventListener: UnwrapRef<typeof import('@vueuse/core')['useEventListener']>
@@ -604,6 +654,7 @@ declare module 'vue' {
     readonly useMutationObserver: UnwrapRef<typeof import('@vueuse/core')['useMutationObserver']>
     readonly useNavigatorLanguage: UnwrapRef<typeof import('@vueuse/core')['useNavigatorLanguage']>
     readonly useNetwork: UnwrapRef<typeof import('@vueuse/core')['useNetwork']>
+    readonly useNotifications: UnwrapRef<typeof import('./composables/useNotifications')['useNotifications']>
     readonly useNow: UnwrapRef<typeof import('@vueuse/core')['useNow']>
     readonly useObjectUrl: UnwrapRef<typeof import('@vueuse/core')['useObjectUrl']>
     readonly useOffsetPagination: UnwrapRef<typeof import('@vueuse/core')['useOffsetPagination']>
@@ -633,6 +684,7 @@ declare module 'vue' {
     readonly useRecordActions: UnwrapRef<typeof import('./composables/useRecordActions')['useRecordActions']>
     readonly useRefHistory: UnwrapRef<typeof import('@vueuse/core')['useRefHistory']>
     readonly useResizeObserver: UnwrapRef<typeof import('@vueuse/core')['useResizeObserver']>
+    readonly useResolveError: UnwrapRef<typeof import('./composables/useAdminLogs')['useResolveError']>
     readonly useRoute: UnwrapRef<typeof import('vue-router')['useRoute']>
     readonly useRouter: UnwrapRef<typeof import('vue-router')['useRouter']>
     readonly useSSRWidth: UnwrapRef<typeof import('@vueuse/core')['useSSRWidth']>
@@ -645,6 +697,7 @@ declare module 'vue' {
     readonly useSettingsWrite: UnwrapRef<typeof import('./composables/useSettingsWrite')['useSettingsWrite']>
     readonly useShare: UnwrapRef<typeof import('@vueuse/core')['useShare']>
     readonly useSheetOpenGuard: UnwrapRef<typeof import('./composables/useSheetOpenGuard')['useSheetOpenGuard']>
+    readonly useShopLogo: UnwrapRef<typeof import('./composables/useShopLogo')['useShopLogo']>
     readonly useSlots: UnwrapRef<typeof import('vue')['useSlots']>
     readonly useSorted: UnwrapRef<typeof import('@vueuse/core')['useSorted']>
     readonly useSpeechRecognition: UnwrapRef<typeof import('@vueuse/core')['useSpeechRecognition']>
@@ -653,6 +706,11 @@ declare module 'vue' {
     readonly useStorage: UnwrapRef<typeof import('@vueuse/core')['useStorage']>
     readonly useStorageAsync: UnwrapRef<typeof import('@vueuse/core')['useStorageAsync']>
     readonly useStyleTag: UnwrapRef<typeof import('@vueuse/core')['useStyleTag']>
+    readonly useSupplyMarking: UnwrapRef<typeof import('./composables/useSupplyMarking')['useSupplyMarking']>
+    readonly useSupplyTracking: UnwrapRef<typeof import('./composables/useSupplyTracking')['useSupplyTracking']>
+    readonly useSupportActions: UnwrapRef<typeof import('./composables/useSupport')['useSupportActions']>
+    readonly useSupportList: UnwrapRef<typeof import('./composables/useSupport')['useSupportList']>
+    readonly useSupportThread: UnwrapRef<typeof import('./composables/useSupport')['useSupportThread']>
     readonly useSupported: UnwrapRef<typeof import('@vueuse/core')['useSupported']>
     readonly useSwipe: UnwrapRef<typeof import('@vueuse/core')['useSwipe']>
     readonly useTemplateRef: UnwrapRef<typeof import('vue')['useTemplateRef']>
@@ -676,12 +734,14 @@ declare module 'vue' {
     readonly useToggle: UnwrapRef<typeof import('@vueuse/core')['useToggle']>
     readonly useTransition: UnwrapRef<typeof import('@vueuse/core')['useTransition']>
     readonly useUiStore: UnwrapRef<typeof import('./stores/ui')['useUiStore']>
+    readonly useUnreadSupportReplies: UnwrapRef<typeof import('./composables/useNotifications')['useUnreadSupportReplies']>
     readonly useUrlSearchParams: UnwrapRef<typeof import('@vueuse/core')['useUrlSearchParams']>
     readonly useUserMedia: UnwrapRef<typeof import('@vueuse/core')['useUserMedia']>
     readonly useVModel: UnwrapRef<typeof import('@vueuse/core')['useVModel']>
     readonly useVModels: UnwrapRef<typeof import('@vueuse/core')['useVModels']>
     readonly useVibrate: UnwrapRef<typeof import('@vueuse/core')['useVibrate']>
     readonly useVirtualList: UnwrapRef<typeof import('@vueuse/core')['useVirtualList']>
+    readonly useWaitingSupportCount: UnwrapRef<typeof import('./composables/useSupport')['useWaitingSupportCount']>
     readonly useWakeLock: UnwrapRef<typeof import('@vueuse/core')['useWakeLock']>
     readonly useWebNotification: UnwrapRef<typeof import('@vueuse/core')['useWebNotification']>
     readonly useWebSocket: UnwrapRef<typeof import('@vueuse/core')['useWebSocket']>

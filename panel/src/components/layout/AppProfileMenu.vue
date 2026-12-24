@@ -8,6 +8,7 @@ const { user, status } = storeToRefs(authStore)
 const router = useRouter()
 const { t } = useI18n()
 
+const shopLogo = useShopLogo()
 const displayName = computed(() => status.value?.fullName || user.value?.email || '')
 const initials = computed(() => getInitials(displayName.value))
 
@@ -29,11 +30,19 @@ async function handleLogout() {
   <DropdownMenu>
     <DropdownMenuTrigger as-child>
       <button
-        class="focus-visible:ring-ring flex size-9 items-center justify-center rounded-full outline-none focus-visible:ring-3"
+        class="focus-visible:ring-ring flex size-9 items-center justify-center outline-none focus-visible:ring-3"
+        :class="shopLogo ? 'rounded-lg' : 'rounded-full'"
         :aria-label="t('layout.profileMenu')"
         :title="t('layout.profileMenu')"
       >
-        <Avatar class="size-9">
+        <!-- Zemin koyu temada da beyaz: koyu yazılı şeffaf logolar kaybolmasın. -->
+        <span
+          v-if="shopLogo"
+          class="flex size-9 items-center justify-center overflow-hidden rounded-lg border bg-white"
+        >
+          <img :src="shopLogo" alt="" class="size-full object-contain p-0.5" />
+        </span>
+        <Avatar v-else class="size-9">
           <AvatarFallback
             class="bg-sidebar-accent text-sidebar-accent-foreground text-sm font-semibold"
           >
@@ -44,6 +53,12 @@ async function handleLogout() {
     </DropdownMenuTrigger>
 
     <DropdownMenuContent align="end" class="w-64">
+      <div
+        v-if="shopLogo"
+        class="mx-2 mt-2 flex h-20 items-center justify-center overflow-hidden rounded-lg border bg-white p-2"
+      >
+        <img :src="shopLogo" :alt="t('settings.shop.logoAlt')" class="size-full object-contain" />
+      </div>
       <div class="space-y-0.5 px-2 py-2">
         <p v-if="status?.fullName" class="text-foreground truncate text-sm font-semibold">
           {{ status.fullName }}
