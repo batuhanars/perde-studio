@@ -27,6 +27,7 @@ export const useAuthStore = defineStore('auth', () => {
     queryClient.removeQueries({ queryKey: ['company-data'] })
     queryClient.removeQueries({ queryKey: ['notifications'] })
     queryClient.removeQueries({ queryKey: ['support'] })
+    queryClient.removeQueries({ queryKey: ['calendar'] })
     queryClient.removeQueries({ queryKey: ['admin', 'support'] })
     queryClient.removeQueries({ queryKey: ['admin', 'logs'] })
     user.value = null

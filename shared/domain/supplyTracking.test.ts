@@ -1,7 +1,7 @@
 import type { Brand } from './brand';
 import type { Fabric } from './catalog';
 import type { Order, OrderItem } from './order';
-import { supplyTracking, type SupplyTrackingInput, supplyDetailText } from './supplyTracking';
+import { supplyOrdersByDay, supplyTracking, type SupplyTrackingInput, supplyDetailText } from './supplyTracking';
 import type { SupplyStatus } from './supplyStatus';
 import type { LayerAddon, ProductLayer, Window } from './types';
 
@@ -148,5 +148,19 @@ describe('supplyDetailText', () => {
     expect(supplyDetailText('—', '2 adet')).toBe('2 adet');
     expect(supplyDetailText('180 × 210', '4,50 mt')).toBe('180 × 210 · 4,50 mt');
     expect(supplyDetailText('—', '—')).toBeNull();
+  });
+});
+
+describe('supplyOrdersByDay', () => {
+  it('marka başına tek satır, İstanbul günüyle; mağazaya gelen de sayılır, edilmeyen ve iptal iş sayılmaz', () => {
+    const late = '2026-12-20T22:30:00.000Z'; // İstanbul'da 21 Aralık 01:30
+    const ordered = (id: string, fabricId: string, status: SupplyStatus) => tul(id, fabricId, status, { supplyOrderedAt: late });
+    const result = supplyOrdersByDay(input([
+      order('a', 1, [ordered('l1', 'f1', 'ordered'), ordered('l2', 'f1', 'in_shop'), ordered('l3', 'f2', 'in_production')]),
+      order('b', 2, [ordered('l4', 'f1', 'not_ordered'), tul('l5', 'f1', 'ordered')]),
+      order('c', 3, [ordered('l6', 'f1', 'ordered')], { cancelledAt: at }),
+    ]));
+    expect(Object.keys(result)).toEqual(['2026-12-21']);
+    expect(result['2026-12-21'].map(({ name, count }) => [name, count])).toEqual([['Çınar', 1], ['Şahin', 2]]);
   });
 });

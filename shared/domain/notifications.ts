@@ -8,14 +8,17 @@ export type NotificationKind =
   | 'subscription_expiring'
   | 'subscription_expired'
   | 'support_reply'
-  | 'announcement';
+  | 'announcement'
+  | 'agenda_today'
+  | 'appointment_soon'
+  | 'delivery_overdue';
 
 export interface AppNotification {
   id: string;
   kind: NotificationKind;
   /** Yalnız sipariş bildirimlerinde dolu. */
   orderId: string | null;
-  /** `support_reply`: talep kimliği; `announcement`: duyuru kimliği; diğerlerinde `null`. */
+  /** `support_reply`: talep kimliği; `announcement`: duyuru kimliği; `appointment_soon`: takvim kaydı; diğerlerinde `null`. */
   refId: string | null;
   title: string;
   body: string;

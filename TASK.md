@@ -2925,3 +2925,8 @@ Contract: `contracts/archive/TESLIM_REVIZE_BM_CONTRACT.md`
 ## Dışa Aktar (contracts/DISA_AKTAR_CONTRACT.md)
 - [x] DA1 panel: Verilerimi Dışa Aktar (Excel), commit
 - [x] DA2 tablet: Yedek Al yalnız gönderilmemiş kayıt varken, commit; emülatör PM'de
+
+## Takvim (contracts/WEB_TAKVIM_CONTRACT.md)
+- [x] TK1 sunucu: `calendar_entries` + RPC'ler + üç bildirim, pgTAP; canlıya uygulanmadı
+- [x] TK2 panel: takvim kayıtları, süzgeç çipleri, bildirim yönlendirme
+- [ ] Canlı kurulum (sahibi onayı), push; tablet zilindeki iki yeni bildirim sonraki AAB ile

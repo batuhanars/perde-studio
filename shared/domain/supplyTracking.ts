@@ -254,3 +254,31 @@ export function supplyTracking(input: SupplyTrackingInput): SupplyTracking {
     openUnorderedCount,
   };
 }
+
+export interface SupplyOrderDay {
+  /** Grup anahtarı (`SupplyTrackingGroup.key`). */
+  key: string;
+  name: string;
+  /** O gün siparişi verilen ürün sayısı; sonradan mağazaya gelenler de sayılır. */
+  count: number;
+}
+
+/** Takvim: İstanbul günü → o gün sipariş edilen ürünler, marka başına tek satır. Giren işler `supplyTracking` ile aynı. */
+export function supplyOrdersByDay(input: SupplyTrackingInput): Record<string, SupplyOrderDay[]> {
+  const customers = new Set(input.customers.filter((customer) => !isArchived(customer)).map((customer) => customer.id));
+  const days = new Map<string, Map<string, SupplyOrderDay>>();
+  for (const order of input.orders) {
+    if (!customers.has(order.customerId) || isArchived(order) || isOrderCancelled(order)) continue;
+    for (const { group, status, orderedAt } of orderCandidates(order, input)) {
+      const at = status === 'not_ordered' || orderedAt === null ? Number.NaN : Date.parse(orderedAt);
+      if (Number.isNaN(at)) continue;
+      const day = istanbulDayKey(at);
+      const groups = days.get(day) ?? new Map<string, SupplyOrderDay>();
+      groups.set(group.key, { key: group.key, name: group.name, count: (groups.get(group.key)?.count ?? 0) + 1 });
+      days.set(day, groups);
+    }
+  }
+  return Object.fromEntries(
+    [...days].map(([day, groups]) => [day, [...groups.values()].sort((a, b) => a.name.localeCompare(b.name, 'tr'))])
+  );
+}

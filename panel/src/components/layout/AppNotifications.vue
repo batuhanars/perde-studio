@@ -25,7 +25,7 @@ const buttonLabel = computed(() =>
 const announcement = ref<AppNotification | null>(null)
 
 /**
- * Satır ilgili yere götürür: sipariş bildirimi siparişe, abonelik bildirimi paketlere, destek cevabı talebe; duyuru
+ * Satır ilgili yere götürür: sipariş bildirimi siparişe, takvim hatırlatması takvime, abonelik bildirimi paketlere, destek cevabı talebe; duyuru
  * tam metniyle pencerede açılır. Bilinmeyen tür hiçbir yere götürmez.
  */
 function open(item: AppNotification): void {
@@ -33,11 +33,18 @@ function open(item: AppNotification): void {
   switch (item.kind) {
     case 'delivery_due':
     case 'items_missing':
+    case 'delivery_overdue':
       if (item.orderId !== null) void router.push({ name: 'order', params: { id: item.orderId } })
       return
     case 'subscription_expiring':
     case 'subscription_expired':
       void router.push({ name: 'packages' })
+      return
+    case 'agenda_today':
+      void router.push({ name: 'calendar' })
+      return
+    case 'appointment_soon':
+      void router.push({ name: 'calendar', query: item.refId ? { entry: item.refId } : {} })
       return
     case 'support_reply':
       if (item.refId !== null) {

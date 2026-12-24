@@ -28,6 +28,14 @@ it('destek cevabı ve duyuru gösterilir ama bir yere götürmez; abonelik bildi
   expect([note('a', null), reply, announcement].map(isMessageNotice)).toEqual([false, true, true]);
 });
 
+it('takvim hatırlatmaları gösterilir ama bir yere götürmez; gecikme bildirimi işe götürür', () => {
+  const agenda: AppNotification = { ...note('g', null), kind: 'agenda_today', orderId: null };
+  const soon: AppNotification = { ...note('y', null), kind: 'appointment_soon', orderId: null, refId: 'e1' };
+  const overdue: AppNotification = { ...note('o', null), kind: 'delivery_overdue' };
+  expect([agenda, soon, overdue].every(shownOnTablet)).toBe(true);
+  expect([agenda, soon, overdue].map(isMessageNotice)).toEqual([true, true, false]);
+});
+
 it('liste durumu: eldeki liste varken hata listeyi gizlemez', () => {
   expect(listState({ count: 0, loaded: false, error: null })).toEqual({ kind: 'loading' });
   expect(listState({ count: 0, loaded: false, error: 'network' })).toEqual({ kind: 'error', text: 'İnternet bağlantısı yok.' });

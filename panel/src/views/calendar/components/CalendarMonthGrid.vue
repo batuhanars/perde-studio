@@ -1,12 +1,17 @@
 <script setup lang="ts">
-import { monthGridDays, type DeliveryJob } from '@shared/domain/deliveryCalendar'
-import DeliveryChip from './DeliveryChip.vue'
+import type { CalendarEntry } from '@shared/domain/calendarEntry'
+import type { CalendarItem } from '../calendarItems'
+import CalendarChip from './CalendarChip.vue'
 
 const props = defineProps<{
   month: string
   today: string
-  byDay: Record<string, DeliveryJob[]>
+  days: readonly string[]
+  byDay: Record<string, CalendarItem[]>
+  /** Güne tıklayınca yeni kayıt açılır. */
+  writable: boolean
 }>()
+const emit = defineEmits<{ create: [day: string]; open: [entry: CalendarEntry] }>()
 
 const MAX_CHIPS = 3
 const WEEK = 7
@@ -15,7 +20,7 @@ const { locale } = useI18n()
 const format = (day: string, options: Intl.DateTimeFormatOptions) =>
   new Intl.DateTimeFormat(locale.value, { ...options, timeZone: 'UTC' }).format(new Date(day))
 
-/** "+N iş" ile açılan günler; ay değişince kapanır. */
+/** "+N kayıt" ile açılan günler; ay değişince kapanır. */
 const opened = ref<ReadonlySet<string>>(new Set())
 watch(
   () => props.month,
@@ -23,27 +28,27 @@ watch(
 )
 
 const cells = computed(() =>
-  monthGridDays(props.month).map((day) => {
-    const jobs = props.byDay[day] ?? []
-    // Tek fazlalık için "+1" satırı açmak yerine işin kendisi gösterilir.
-    const cut = !opened.value.has(day) && jobs.length > MAX_CHIPS + 1
-    const shown = cut ? jobs.slice(0, MAX_CHIPS) : jobs
+  props.days.map((day) => {
+    const items = props.byDay[day] ?? []
+    // Tek fazlalık için "+1" satırı açmak yerine kaydın kendisi gösterilir.
+    const cut = !opened.value.has(day) && items.length > MAX_CHIPS + 1
+    const shown = cut ? items.slice(0, MAX_CHIPS) : items
     return {
       day,
       number: Number(day.slice(-2)),
       label: format(day, { day: 'numeric', month: 'long', weekday: 'long' }),
       outside: day.slice(0, 7) !== props.month,
-      jobs,
+      items,
       shown,
-      hidden: jobs.length - shown.length,
+      hidden: items.length - shown.length,
     }
   }),
 )
 const weekdays = computed(() =>
   cells.value.slice(0, WEEK).map((cell) => format(cell.day, { weekday: 'short' })),
 )
-/** Dar ekranda ızgara yerine: ayın işi olan günleri. */
-const agenda = computed(() => cells.value.filter((cell) => !cell.outside && cell.jobs.length > 0))
+/** Dar ekranda ızgara yerine: ayın kaydı olan günleri. */
+const agenda = computed(() => cells.value.filter((cell) => !cell.outside && cell.items.length > 0))
 </script>
 
 <template>
@@ -66,12 +71,18 @@ const agenda = computed(() => cells.value.filter((cell) => !cell.outside && cell
           i % WEEK !== WEEK - 1 && 'border-r',
           i < cells.length - WEEK && 'border-b',
           cell.outside && 'bg-muted/30',
+          writable && 'hover:bg-accent/40 cursor-pointer transition-colors',
         ]"
         :aria-label="cell.label"
         :aria-current="cell.day === today ? 'date' : undefined"
+        @click="writable && emit('create', cell.day)"
       >
-        <span
-          class="flex size-7 items-center justify-center rounded-full text-xs font-medium tabular-nums"
+        <!-- Klavye için: gün numarası da yeni kayıt açar. -->
+        <component
+          :is="writable ? 'button' : 'span'"
+          :type="writable ? 'button' : undefined"
+          :aria-label="writable ? $t('calendar.addOn', { day: cell.label }) : undefined"
+          class="focus-visible:ring-ring flex size-7 items-center justify-center rounded-full text-xs font-medium tabular-nums outline-none focus-visible:ring-2"
           :class="
             cell.day === today
               ? 'bg-primary text-primary-foreground'
@@ -79,13 +90,18 @@ const agenda = computed(() => cells.value.filter((cell) => !cell.outside && cell
           "
         >
           {{ cell.number }}
-        </span>
-        <DeliveryChip v-for="job in cell.shown" :key="job.orderId" :job="job" />
+        </component>
+        <CalendarChip
+          v-for="item in cell.shown"
+          :key="item.key"
+          :item="item"
+          @open="emit('open', $event)"
+        />
         <button
           v-if="cell.hidden > 0"
           type="button"
           class="text-muted-foreground hover:text-foreground focus-visible:ring-ring rounded px-1.5 text-xs font-medium outline-none focus-visible:ring-2"
-          @click="opened = new Set([...opened, cell.day])"
+          @click.stop="opened = new Set([...opened, cell.day])"
         >
           {{ $t('calendar.more', { count: cell.hidden }) }}
         </button>
@@ -101,7 +117,12 @@ const agenda = computed(() => cells.value.filter((cell) => !cell.outside && cell
           {{ cell.label }}
           <span v-if="cell.day === today">· {{ $t('calendar.today') }}</span>
         </p>
-        <DeliveryChip v-for="job in cell.jobs" :key="job.orderId" :job="job" />
+        <CalendarChip
+          v-for="item in cell.items"
+          :key="item.key"
+          :item="item"
+          @open="emit('open', $event)"
+        />
       </li>
     </ul>
   </div>

@@ -120,7 +120,7 @@ function reportSeed(): Seed {
       pair_id: null,
       pair_part: null,
       supply_status: 'in_shop',
-      supply_ordered_at: null,
+      supply_ordered_at: ago < 25 ? isoDaysAgo(ago) : null,
     })
     seed.layer_prices!.push({ id: layerId, order_id: orderId, unit_price: price })
     seed.order_prices!.push({

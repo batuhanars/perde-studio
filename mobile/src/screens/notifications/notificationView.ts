@@ -15,11 +15,13 @@ export const NOTIFICATION_TEXT = {
 } as const;
 
 /** Metni bildirimin kendisi olan türler: dokunmak yalnız okundu yapar, hiçbir yere götürmez. */
+const MESSAGE_KINDS: readonly AppNotification['kind'][] = ['support_reply', 'announcement', 'agenda_today', 'appointment_soon'];
+
 export function isMessageNotice(item: AppNotification): boolean {
-  return item.kind === 'support_reply' || item.kind === 'announcement';
+  return MESSAGE_KINDS.includes(item.kind);
 }
 
-/** Tablette gösterilenler: iş bildirimleri ve mesajlar. Abonelik bildirimi gösterilmez (uygulamada ödeme yönlendirmesi yok). */
+/** Tablette gösterilenler: iş bildirimleri, takvim hatırlatmaları (takvim ekranı yalnız panelde) ve mesajlar. Abonelik bildirimi gösterilmez (uygulamada ödeme yönlendirmesi yok). */
 export function shownOnTablet(item: AppNotification): boolean {
   return item.orderId !== null || isMessageNotice(item);
 }

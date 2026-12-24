@@ -12,6 +12,7 @@ declare global {
   const ADMIN_SUPPORT_COUNT_KEY: typeof import('./composables/useSupport').ADMIN_SUPPORT_COUNT_KEY
   const ADMIN_SUPPORT_LIST_KEY: typeof import('./composables/useSupport').ADMIN_SUPPORT_LIST_KEY
   const ADMIN_SUPPORT_THREADS_KEY: typeof import('./composables/useSupport').ADMIN_SUPPORT_THREADS_KEY
+  const CALENDAR_KEY: typeof import('./composables/useCalendar').CALENDAR_KEY
   const COMPANY_DATA_KEY: typeof import('./composables/useCompanyData').COMPANY_DATA_KEY
   const EffectScope: typeof import('vue').EffectScope
   const NOTIFICATIONS_KEY: typeof import('./composables/useNotifications').NOTIFICATIONS_KEY
@@ -175,6 +176,8 @@ declare global {
   const useBroadcastChannel: typeof import('@vueuse/core').useBroadcastChannel
   const useBrowserLocation: typeof import('@vueuse/core').useBrowserLocation
   const useCached: typeof import('@vueuse/core').useCached
+  const useCalendarActions: typeof import('./composables/useCalendar').useCalendarActions
+  const useCalendarEntries: typeof import('./composables/useCalendar').useCalendarEntries
   const useCancelledGuard: typeof import('./composables/useCancelledGuard').useCancelledGuard
   const useCanvasPanZoom: typeof import('./composables/useCanvasPanZoom').useCanvasPanZoom
   const useClipboard: typeof import('@vueuse/core').useClipboard
@@ -410,6 +413,7 @@ declare module 'vue' {
     readonly ADMIN_SUPPORT_COUNT_KEY: UnwrapRef<typeof import('./composables/useSupport')['ADMIN_SUPPORT_COUNT_KEY']>
     readonly ADMIN_SUPPORT_LIST_KEY: UnwrapRef<typeof import('./composables/useSupport')['ADMIN_SUPPORT_LIST_KEY']>
     readonly ADMIN_SUPPORT_THREADS_KEY: UnwrapRef<typeof import('./composables/useSupport')['ADMIN_SUPPORT_THREADS_KEY']>
+    readonly CALENDAR_KEY: UnwrapRef<typeof import('./composables/useCalendar')['CALENDAR_KEY']>
     readonly COMPANY_DATA_KEY: UnwrapRef<typeof import('./composables/useCompanyData')['COMPANY_DATA_KEY']>
     readonly EffectScope: UnwrapRef<typeof import('vue')['EffectScope']>
     readonly NOTIFICATIONS_KEY: UnwrapRef<typeof import('./composables/useNotifications')['NOTIFICATIONS_KEY']>
@@ -573,6 +577,8 @@ declare module 'vue' {
     readonly useBroadcastChannel: UnwrapRef<typeof import('@vueuse/core')['useBroadcastChannel']>
     readonly useBrowserLocation: UnwrapRef<typeof import('@vueuse/core')['useBrowserLocation']>
     readonly useCached: UnwrapRef<typeof import('@vueuse/core')['useCached']>
+    readonly useCalendarActions: UnwrapRef<typeof import('./composables/useCalendar')['useCalendarActions']>
+    readonly useCalendarEntries: UnwrapRef<typeof import('./composables/useCalendar')['useCalendarEntries']>
     readonly useCancelledGuard: UnwrapRef<typeof import('./composables/useCancelledGuard')['useCancelledGuard']>
     readonly useCanvasPanZoom: UnwrapRef<typeof import('./composables/useCanvasPanZoom')['useCanvasPanZoom']>
     readonly useClipboard: UnwrapRef<typeof import('@vueuse/core')['useClipboard']>
