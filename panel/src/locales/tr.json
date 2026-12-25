@@ -406,7 +406,8 @@
     "select": "Paketi Seç",
     "welcome": "Hesabınız hazır, 30 günlük denemeniz başladı.",
     "loadError": "Paketler alınamadı. İnternet bağlantınızı kontrol edip tekrar deneyin.",
-    "billingNotReady": "Ödeme bilgileri henüz hazır değil.",
+    "contactForPayment": "Ödeme İçin Bize Yazın",
+    "contactForPaymentHint": "Hesap bilgilerini size iletiriz.",
     "trialUntil": "Deneme süreniz: {date}'e kadar ({days} gün kaldı)",
     "subscriptionUntil": "Abonelik: {date}'e kadar",
     "pay": {
@@ -1437,6 +1438,12 @@
   },
   "support": {
     "title": "Destek",
+    "paymentRequest": {
+      "subject": "{plan} paket ödemesi",
+      "body": "{plan} paketi almak istiyorum. Ödeme için hesap bilgilerini iletir misiniz?",
+      "monthly": "Aylık",
+      "yearly": "Yıllık"
+    },
     "newReply": "Yeni cevap",
     "newMark": "Yeni",
     "newMessage": "Yeni mesaj",

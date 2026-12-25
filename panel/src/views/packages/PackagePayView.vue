@@ -57,9 +57,14 @@ function retry(): void {
 
       <PendingPaymentNotice v-if="pending" :notice="pending" :plan-name="plan.name" cancellable />
 
-      <AlertMessage v-else-if="!billingReady" variant="warning">
-        {{ $t('packages.billingNotReady') }}
-      </AlertMessage>
+      <div v-else-if="!billingReady" class="space-y-3">
+        <AlertMessage variant="info">{{ $t('packages.contactForPaymentHint') }}</AlertMessage>
+        <Button as-child>
+          <RouterLink :to="{ name: 'support', query: { new: '1', plan: plan.code } }">
+            {{ $t('packages.contactForPayment') }}
+          </RouterLink>
+        </Button>
+      </div>
 
       <template v-else>
         <PayBankInfo :billing="billing.data.value" :amount-label="formatMoney(plan.priceTry)" />

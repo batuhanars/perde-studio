@@ -1,6 +1,6 @@
 <script lang="ts">
-/** ready: seçilebilir. pending: bekleyen bildirim var. no-billing: banka bilgisi girilmemiş. */
-export type SelectState = 'ready' | 'pending' | 'no-billing'
+/** ready: seçilebilir. pending: bekleyen bildirim var. no-billing: IBAN boş, firma bize yazar. */
+export type SelectState = 'loading' | 'ready' | 'pending' | 'no-billing'
 </script>
 
 <script setup lang="ts">
@@ -64,9 +64,14 @@ const price = computed(() => {
           {{ $t('packages.select') }}
         </RouterLink>
       </Button>
+      <Button v-else-if="selectState === 'no-billing'" class="w-full" as-child>
+        <RouterLink :to="{ name: 'support', query: { new: '1', plan: plan.code } }">
+          {{ $t('packages.contactForPayment') }}
+        </RouterLink>
+      </Button>
       <Button v-else class="w-full" disabled>{{ $t('packages.select') }}</Button>
       <p v-if="selectState === 'no-billing'" class="text-muted-foreground text-center text-xs">
-        {{ $t('packages.billingNotReady') }}
+        {{ $t('packages.contactForPaymentHint') }}
       </p>
       <p v-else-if="keepTrialNote" class="text-muted-foreground text-center text-xs">
         {{ $t('packages.keepTrial') }}

@@ -45,7 +45,8 @@ const pendingPlanName = computed(
 const selectState = computed<SelectState>(() => {
   if (pending.value) return 'pending'
   // Banka bilgisi yüklenene kadar düğme kapalı kalır.
-  return billing.isSuccess.value && billingReady.value ? 'ready' : 'no-billing'
+  if (billing.isPending.value) return 'loading'
+  return billingReady.value ? 'ready' : 'no-billing'
 })
 </script>
 

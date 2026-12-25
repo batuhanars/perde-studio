@@ -13,6 +13,7 @@ import { Dialog, DialogContent, DialogDescription, DialogTitle } from '@/compone
 
 const open = defineModel<boolean>('open', { required: true })
 
+const route = useRoute()
 const router = useRouter()
 const auth = useAuthStore()
 const { t } = useI18n()
@@ -29,6 +30,29 @@ const error = ref('')
 const dirty = computed(() => Object.values(draft.value).some((v) => v.trim() !== ''))
 
 watch(open, () => (error.value = ''))
+
+const PAYMENT_PLANS = ['monthly', 'yearly'] as const
+
+function paymentRequest(code: (typeof PAYMENT_PLANS)[number]) {
+  const plan = t(`support.paymentRequest.${code}`)
+  return {
+    category: 'billing' as const,
+    subject: t('support.paymentRequest.subject', { plan }),
+    body: t('support.paymentRequest.body', { plan }),
+  }
+}
+
+// Paketler'den gelince (`?new=1&plan=monthly`) talep hazır dolar; elle yazılmış taslak ezilmez.
+watch(
+  () => [open.value, route.query.plan] as const,
+  ([isOpen, queryPlan]) => {
+    const code = PAYMENT_PLANS.find((p) => p === queryPlan)
+    if (!isOpen || !code) return
+    const untouched = PAYMENT_PLANS.some((p) => paymentRequest(p).body === draft.value.body)
+    if (!dirty.value || untouched) draft.value = paymentRequest(code)
+  },
+  { immediate: true },
+)
 
 /** Dolu formda dışarı tıklamak pencereyi kapatmaz. */
 function onInteractOutside(event: Event): void {
