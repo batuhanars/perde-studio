@@ -29,7 +29,7 @@ h1, h2, h3 { font-family: var(--font-head); font-weight: 700; line-height: 1.15;
 .trial-link { flex: none; border: 1.5px solid var(--amber); background: var(--amber); color: var(--text); border-radius: 0.5rem; padding: 0.4rem 1rem; font-weight: 600; text-decoration: none; }
 .trial-link:hover { background: #f3ae3f; border-color: #f3ae3f; color: var(--text); }
 @media (max-width: 639px) { .trial-link { display: none; } }
-@media (max-width: 959px) { .nav-wide { display: none; } }
+@media (max-width: 1079px) { .nav-wide { display: none; } }
 .login-link:hover { background: var(--primary); color: #fff; }
 .brand { display: flex; align-items: center; gap: 0.75rem; text-decoration: none; }
 .brand img { width: auto; flex: none; }
@@ -126,6 +126,18 @@ section.block.alt { background: #fff; border-top: 1px solid var(--line); border-
 .plan ul { list-style: none; margin: 1rem 0 0; padding: 0; }
 .plan li { position: relative; padding-left: 1.6rem; margin-bottom: 0.4rem; }
 .plan li::before { content: '✓'; position: absolute; left: 0; color: var(--primary); font-weight: 700; }
+
+/* Sik sorulan sorular: JS'siz <details> */
+.faq details { border-bottom: 1px solid var(--line); }
+.faq details:first-child { border-top: 1px solid var(--line); }
+.faq summary { display: flex; align-items: center; justify-content: space-between; gap: 1.5rem; padding: 1rem 0.25rem; cursor: pointer; list-style: none; font-weight: 600; font-size: 1.15rem; color: var(--primary); }
+.faq summary::-webkit-details-marker { display: none; }
+.faq summary::after { content: ''; flex: none; width: 0.6rem; height: 0.6rem; margin-right: 0.3rem; border: solid currentColor; border-width: 0 2px 2px 0; transform: translateY(-25%) rotate(45deg); }
+.faq details[open] summary::after { transform: translateY(25%) rotate(225deg); }
+.faq summary:hover { color: var(--primary-dark); text-decoration: underline; text-underline-offset: 3px; }
+.faq summary:focus-visible { outline: 3px solid var(--amber); outline-offset: 2px; border-radius: 2px; }
+.faq details p { margin: 0; padding: 0 2.5rem 1.25rem 0.25rem; max-width: 42rem; color: var(--text-secondary); }
+@media (min-width: 900px) { .faq { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 2fr); gap: 3rem; align-items: start; } }
 
 /* Gizlilik bandi */
 .privacy { background: var(--primary); color: #fff; padding: 2.5rem 0; }

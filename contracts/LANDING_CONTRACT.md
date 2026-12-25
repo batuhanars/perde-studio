@@ -109,3 +109,6 @@ Test: `npm run generate` sonrası `dist/index.html` içinde tek ld+json, geçerl
 ### L9 · Ana sayfa görsel revizesi (sahibi onayı, 2026-12-25)
 Marka aynı. Sıra: lacivert giriş (tablet çerçevesi, ana düğme ücretsiz deneme) → kağıttan tablete (kağıtta sağ boy yok, tablette `?`) → çizim ve kumaş hesabı → teklif ve imalat föyü → Paketler → Referanslar → internetsiz çalışma. "Nasıl çalışır", altı özellik kutusu ve "Ekranlardan" kalktı. Görseller 1.0.33 ekranlarından, örnek firma/müşteri. İkinci adım (ayrı onay): kısa videolar, web panel görseli, sık sorular.
 Üst çubuk sabit: Özellikler, Teklif ve Föy, Paketler, Referanslar + Giriş Yap + Ücretsiz Deneyin; 960 px altında yalnız Paketler, telefonda yalnız Paketler ve Giriş Yap (hamburger yok).
+
+### L10 · Sık sorulan sorular (sahibi onayı, 2026-12-25)
+Paketler'in altında `#sorular`, 8 tahmini soru, JS'siz `<details>`; menüde "Sorular" (geniş ekran sınırı 1080 px oldu). Gerçek sorular geldikçe liste güncellenir. Deneme, ödeme ve veri cevapları kullanım koşulları ve gizlilik metniyle aynı kalmalı.

@@ -32,6 +32,41 @@ const jsonLd = {
 }
 useHead({ script: [{ type: 'application/ld+json', innerHTML: JSON.stringify(jsonLd), tagPriority: 'low' }] })
 
+const questions = [
+  {
+    q: 'Hangi tablette çalışır?',
+    a: 'Android 7 ve üzeri tabletlerde. iPad sürümü şu an yok. Uygulama tablet ekranı için hazırlandı, telefonda kullanmanızı önermeyiz.',
+  },
+  {
+    q: 'İnternet olmadan çalışır mı?',
+    a: 'Evet. Ölçüyü internetsiz alırsınız, bağlantı gelince kayıtlar buluta gönderilir.',
+  },
+  {
+    q: 'Tabletim bozulur ya da kaybolursa ne olur?',
+    a: 'Yeni tablette hesabınıza girince buluta gönderilmiş kayıtlarınız geri gelir.',
+  },
+  {
+    q: 'Bilgisayardan da kullanabilir miyim?',
+    a: 'Evet. Web panelinden müşterilerinizi, siparişlerinizi ve ölçülerinizi görür, düzenlersiniz. Pakete dahildir.',
+  },
+  {
+    q: 'Kendi kumaşlarımı ve fiyatlarımı girebilir miyim?',
+    a: 'Evet. Kumaşları, fiyatları ve pile katsayılarını siz belirlersiniz. Kumaş metresi bunlara göre önerilir, isterseniz değiştirirsiniz.',
+  },
+  {
+    q: 'Deneme bitince ne olur?',
+    a: 'Kendiliğinden ücret alınmaz. 7 gün daha tam kullanırsınız, sonra kayıtlarınızı görmeye ve PDF almaya devam edersiniz ama yeni kayıt ekleyemezsiniz. Paket alınca kaldığınız yerden sürer.',
+  },
+  {
+    q: 'Nasıl ödeme yapıyorum?',
+    a: 'Havale ya da EFT ile. Paneldeki hesaba gönderip bildirirsiniz, onaylanınca süreniz uzar. Abonelik kendiliğinden yenilenmez.',
+  },
+  {
+    q: 'Müşterilerimin bilgilerini başkası görür mü?',
+    a: 'Diğer firmalar göremez. Reklam için kullanılmaz ve satılmaz.',
+  },
+]
+
 const formatPrice = (amount: number) => '₺' + amount.toLocaleString('tr-TR')
 </script>
 
@@ -145,7 +180,19 @@ const formatPrice = (amount: number) => '₺' + amount.toLocaleString('tr-TR')
       </div>
     </section>
 
-    <section id="referanslar" class="block">
+    <section id="sorular" class="block">
+      <div class="wrap faq">
+        <h2>Sık sorulan sorular</h2>
+        <div>
+          <details v-for="item in questions" :key="item.q">
+            <summary>{{ item.q }}</summary>
+            <p>{{ item.a }}</p>
+          </details>
+        </div>
+      </div>
+    </section>
+
+    <section id="referanslar" class="block alt">
       <div class="wrap">
         <h2>Referanslar</h2>
         <p class="refs-sub">Perde Studio'yu kullanan mağazalar</p>

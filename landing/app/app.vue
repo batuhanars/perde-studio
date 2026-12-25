@@ -14,6 +14,7 @@ import { site } from '~~/site.config.mjs'
           <a class="nav-link nav-wide" href="/#ozellikler">Özellikler</a>
           <a class="nav-link nav-wide" href="/#belgeler">Teklif ve Föy</a>
           <a class="nav-link" href="/#paketler">Paketler</a>
+          <a class="nav-link nav-wide" href="/#sorular">Sorular</a>
           <a class="nav-link nav-wide" href="/#referanslar">Referanslar</a>
         </nav>
         <a class="login-link" :href="site.panelUrl">Giriş Yap</a>
