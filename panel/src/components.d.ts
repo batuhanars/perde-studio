@@ -135,5 +135,6 @@ declare module 'vue' {
     TooltipTrigger: typeof import('./components/ui/tooltip/TooltipTrigger.vue')['default']
     TurnstileWidget: typeof import('./components/shared/TurnstileWidget.vue')['default']
     TypeNameDialog: typeof import('./components/shared/TypeNameDialog.vue')['default']
+    WelcomeSteps: typeof import('./components/WelcomeSteps.vue')['default']
   }
 }

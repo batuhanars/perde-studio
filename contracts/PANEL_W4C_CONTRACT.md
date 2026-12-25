@@ -45,7 +45,7 @@ Dev push etmez, uzağa uygulamaz. Contract dışı gerekirse dur, PM'e dön.
      - Düğme yok.
      - Deneme bittiyse kart soluk görünür, "Deneme süreniz doldu" yazar.
    - Deneme sürerken ücretli kartların altında: "Şimdi alırsanız kalan deneme süreniz korunur."
-   - `?welcome=1` şeridi: "Hesabınız hazır. 30 günlük deneme süreniz başladı; bütün özellikler açık."
+   - `?welcome=1` şeridi: "Hesabınız hazır. 30 günlük deneme süreniz başladı; bütün özellikler açık." **2026-12-25 (sahibi onayı):** yerine `WelcomeSteps` kartı (tablete kur, giriş yap, ilk müşteri; bilgisayar ve iPad notu). Aynı kart ana sayfada firmanın ilk müşterisi eklenene kadar görünür.
 2. **Ana sayfa kartı:** "Ücretsiz paket: n / limit" kartı kalkar. Yerine:
    - **active, deneme:** `info` kartı: "Deneme süreniz: {n} gün kaldı ({tarih})." Yanında Paketler bağlantısı.
    - **active, ücretli:** mevcut abonelik kartı. 7 gün şeridi W4'teki gibi, deneme için de çalışır.

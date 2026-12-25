@@ -247,6 +247,15 @@
       "staff": "Çalışan"
     }
   },
+  "welcomeSteps": {
+    "homeTitle": "Başlamak için",
+    "appName": "Perde Studio",
+    "install": "Android tabletinizde Google Play'i açın, {app} yazıp uygulamayı kurun.",
+    "signIn": "Kayıt olduğunuz e-posta ve parolayla giriş yapın.",
+    "start": "İlk müşterinizi ekleyip ölçünüzü alın.",
+    "computer": "Tabletiniz yanınızda değilse bilgisayardan da başlayabilirsiniz: {host}",
+    "ipad": "iPad kullanıyorsanız {instagram}'dan bize yazın."
+  },
   "home": {
     "inactive": "Hesabınız aktif değil.",
     "noCompany": "Bu hesap bir firmaya bağlı değil.",
@@ -394,7 +403,7 @@
     "perYear": "{price} / yıl",
     "current": "Mevcut paketiniz",
     "select": "Paketi Seç",
-    "welcome": "Hesabınız hazır. 30 günlük deneme süreniz başladı; bütün özellikler açık.",
+    "welcome": "Hesabınız hazır, 30 günlük denemeniz başladı.",
     "loadError": "Paketler alınamadı. İnternet bağlantınızı kontrol edip tekrar deneyin.",
     "billingNotReady": "Ödeme bilgileri henüz hazır değil.",
     "trialUntil": "Deneme süreniz: {date}'e kadar ({days} gün kaldı)",

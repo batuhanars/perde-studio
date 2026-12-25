@@ -8,6 +8,15 @@ const { status, usage, statusState } = storeToRefs(auth)
 const { t } = useI18n()
 const { current: deletion } = useAccountDeletion()
 const { range } = useReportRange()
+const companyData = useCompanyData()
+
+// Başlangıç adımları ilk müşteri eklenene kadar görünür.
+const showSteps = computed(
+  () =>
+    status.value?.active === true &&
+    usage.value?.status === 'active' &&
+    companyData.data.value?.customers.length === 0,
+)
 </script>
 
 <template>
@@ -33,6 +42,8 @@ const { range } = useReportRange()
     <p v-else-if="statusState === 'ready'" class="text-muted-foreground text-sm">
       {{ t('home.noCompany') }}
     </p>
+
+    <WelcomeSteps v-if="showSteps" :title="t('welcomeSteps.homeTitle')" />
 
     <HomeReport v-if="status" />
   </div>

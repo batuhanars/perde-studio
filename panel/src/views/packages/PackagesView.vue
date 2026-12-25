@@ -53,7 +53,7 @@ const selectState = computed<SelectState>(() => {
   <div class="max-w-5xl space-y-6">
     <h1 class="text-foreground text-2xl font-bold tracking-tight">{{ $t('packages.title') }}</h1>
 
-    <AlertMessage v-if="welcome" variant="success">{{ $t('packages.welcome') }}</AlertMessage>
+    <WelcomeSteps v-if="welcome" :title="$t('packages.welcome')" />
 
     <PendingPaymentNotice v-if="pending" :notice="pending" :plan-name="pendingPlanName" />
 
