@@ -200,8 +200,8 @@ export function NewCustomerBox({ visible, onClose, customer = null, onSaved }: N
     };
   }, []);
 
-  // Ad + telefon + adres zorunlu (Sipariş Akışı §14, contract §6d).
-  const canSave = isCustomerInputComplete({ name, phone, address });
+  // Ad + telefon zorunlu, adres sonradan girilebilir (Sipariş Akışı §15).
+  const canSave = isCustomerInputComplete({ name, phone });
 
   function resetAndClose() {
     setName('');
@@ -305,7 +305,7 @@ export function NewCustomerBox({ visible, onClose, customer = null, onSaved }: N
               </View>
 
               <View className="gap-1.5">
-                <AppText variant="label">Adres</AppText>
+                <AppText variant="label">Adres (isteğe bağlı)</AppText>
                 <TextInput allowFontScaling={false}
                   value={address}
                   onChangeText={setAddress}

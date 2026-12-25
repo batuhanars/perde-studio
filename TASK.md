@@ -2954,3 +2954,11 @@ Contract yok (küçük tur, PM yaptı, sahibi onayladı). Seçenekler: solda can
 - [x] Kod + testler (jest 3426/3426, tsc, panel build + lint)
 - [x] Emülatör 1.0.33 / kod 34: üç pencere, altı ürün türü, küçük ekran, klavye
 - [x] Panel yerel (örnek veri): canlı önizleme, ürün ekleme, Esc, telefon genişliği, koyu tema
+
+# Adres isteğe bağlı (tablet + panel) — 2026-12-25
+
+Küçük tur, PM yaptı, sahibi onayladı (`SIPARIS_AKISI_CONTRACT.md` §15). Ad ve telefon zorunlu, adres boş kalabilir; kartta kehribar "Adres girilmedi".
+
+- [x] jest 3428/3428, tsc, panel build + lint
+- [x] Emülatör 1.0.34 / kod 35: adressiz kayıt, yeniden açılışta duruyor
+- [x] Panel yerel (örnek veri): adressiz kayıt, uyarı

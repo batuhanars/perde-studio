@@ -120,10 +120,14 @@ export function CustomerInfoCard({ customer, onEdit, onArchive, onDelete }: Cust
                 </AppText>
                 <AppText
                   variant="body"
-                  className="font-sans-medium text-[17px] text-text-secondary"
+                  className={
+                    customer.address === null
+                      ? 'font-sans-medium text-[17px] text-eksik-dark'
+                      : 'font-sans-medium text-[17px] text-text-secondary'
+                  }
                   style={{ lineHeight: 22 }}
                 >
-                  {customer.address ?? '—'}
+                  {customer.address ?? 'Adres girilmedi'}
                 </AppText>
               </View>
             </View>

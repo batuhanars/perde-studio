@@ -51,6 +51,6 @@ describe('müşteri kuralları (shared)', () => {
   it('newCustomer: üç alandan biri kırpma sonrası boşsa null', () => {
     expect(newCustomer({ id: 'x', createdAt: AT, name: 'Ali', phone: '   ', address: 'a' })).toBeNull();
     expect(newCustomer({ id: 'x', createdAt: AT, name: '', phone: '1', address: 'a' })).toBeNull();
-    expect(newCustomer({ id: 'x', createdAt: AT, name: 'Ali', phone: '1', address: '' })).toBeNull();
+    expect(newCustomer({ id: 'x', createdAt: AT, name: 'Ali', phone: '1', address: '' })?.address).toBeNull();
   });
 });

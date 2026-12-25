@@ -1677,3 +1677,12 @@ açılıyor. Gerekçe düştü, gevşetme kalkıyor.
 **Ne zaman:** kod durdu (§11). Dükkân testi bitince ilk dev turuna küçük bir
 iş olarak iliştirilir (§11b/1 SQLite turu ya da öncesi). Testte perdeci bunun
 tersini söylerse bu bölüm yeniden açılır; söylemezse kapandı.
+
+## 15. Adres isteğe bağlı (sahibi kararı 2026-12-25, §14'ün adres kısmını değiştirir)
+
+"Nasıl kullanılır" videosu çekilirken görüldü: adres boşken `Kaydet` pasif kalıyor
+ve nedeni yazmıyor; yeni kaydolan firma burada takılır. Ad ve telefon zorunlu kalır.
+
+1. Boş adres `null` saklanır; düzenlemede de boşaltılabilir.
+2. Form etiketi "Adres (isteğe bağlı)", tablet ve panel aynı kuralı kullanır.
+3. Montaj/ölçü öncesi unutulmasın diye müşteri kartında "—" yerine kehribar "Adres girilmedi" yazar; Konum pasif kalır.

@@ -160,7 +160,12 @@ onBeforeUnmount(() => {
                 <dt class="text-muted-foreground text-xs font-bold tracking-wide uppercase">
                   {{ $t('records.detail.address') }}
                 </dt>
-                <dd class="text-foreground break-words">{{ customer.address ?? '—' }}</dd>
+                <dd
+                  class="break-words"
+                  :class="customer.address ? 'text-foreground' : 'text-alert-warning'"
+                >
+                  {{ customer.address ?? $t('records.detail.addressMissing') }}
+                </dd>
               </div>
             </dl>
             <div class="flex w-full flex-wrap items-center justify-between gap-2">

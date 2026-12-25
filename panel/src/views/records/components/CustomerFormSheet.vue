@@ -6,7 +6,7 @@ import { newId } from '@shared/lib/id'
 
 /**
  * Müşteri ekle / düzenle formu (Web D2 §4b). `customer` verilirse düzenleme, yoksa yeni müşteri. Kurallar tabletle
- * aynı saf fonksiyondan (`normalizeCustomerInput`): ad, telefon, adres üçü de zorunlu, kırpılarak kaydedilir.
+ * aynı saf fonksiyondan (`normalizeCustomerInput`): ad ve telefon zorunlu, adres isteğe bağlı; kırpılarak kaydedilir.
  * Telefon biçimi doğrulanmaz (tabletle aynı, kayıt ham metin); yalnız boş olamaz.
  */
 const props = defineProps<{ open: boolean; customer?: Customer | null }>()
@@ -45,7 +45,13 @@ async function save(): Promise<void> {
   const record: Customer | null =
     props.customer != null
       ? { ...props.customer, ...input }
-      : newCustomer({ id: newId(), createdAt: new Date().toISOString(), ...input })
+      : newCustomer({
+          id: newId(),
+          createdAt: new Date().toISOString(),
+          name: name.value,
+          phone: phone.value,
+          address: address.value,
+        })
   if (record === null) return
   const row: CustomerRow = customerToRow(record)
   try {

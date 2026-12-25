@@ -51,12 +51,11 @@ describe('customerStore', () => {
     expect(useCustomerStore.getState().customers).toHaveLength(0);
   });
 
-  it('boş adres reddedilir, müşteri eklenmez (§14)', () => {
-    const { addCustomer } = useCustomerStore.getState();
-
-    expect(addCustomer({ name: 'Kazım Yıldırım', phone: '0532', address: '   ' })).toBeNull();
-    expect(useCustomerStore.getState().customers).toHaveLength(0);
+  it('adres boş bırakılabilir, null saklanır (§15)', () => {
+    const id = useCustomerStore.getState().addCustomer({ name: 'Ahmet', phone: '0532', address: '   ' });
+    expect(useCustomerStore.getState().customers.find((c) => c.id === id)?.address).toBeNull();
   });
+
 
   it('dolu telefon ve adres kırpılarak saklanır', () => {
     const { addCustomer } = useCustomerStore.getState();
@@ -143,17 +142,13 @@ describe('customerStore.updateCustomer', () => {
     expect(customer.phone).toBe('0532 111 22 33');
   });
 
-  it('telefon ya da adres boşaltılarak güncelleme reddedilir, kayıt değişmez (§14/3)', () => {
-    const id = seedCustomer();
-    const { updateCustomer } = useCustomerStore.getState();
-
-    expect(updateCustomer(id, { name: 'Kazım Yıldırım', phone: '  ', address: 'Merkez Mah.' })).toBe(false);
-    expect(updateCustomer(id, { name: 'Kazım Yıldırım', phone: '0532 111 22 33', address: '' })).toBe(false);
-
-    const customer = useCustomerStore.getState().customers[0];
-    expect(customer.phone).toBe('0532 111 22 33');
-    expect(customer.address).toBe('Merkez Mah.');
+  it('telefon boşaltılamaz, adres boşaltılabilir (§15)', () => {
+    const id = useCustomerStore.getState().addCustomer({ name: 'Ahmet', phone: '0532', address: 'Moda' })!;
+    expect(useCustomerStore.getState().updateCustomer(id, { name: 'Ahmet', phone: ' ', address: 'Moda' })).toBe(false);
+    expect(useCustomerStore.getState().updateCustomer(id, { name: 'Ahmet', phone: '0532', address: '' })).toBe(true);
+    expect(useCustomerStore.getState().customers.find((c) => c.id === id)).toMatchObject({ phone: '0532', address: null });
   });
+
 
   it('var olmayan id için false döner, hiçbir müşteri değişmez', () => {
     seedCustomer();

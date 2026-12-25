@@ -14,10 +14,9 @@ import { normalizeOptionalText, toTurkishUpperCase } from '../lib/text';
  * (Faz 1'in başka bir turu) aynı kalır.
  *
  * `phone`/`address` `null` olabilir: CLAUDE.md kural 1'in aynısı — boş alan
- * `null`dur, `""` değil. Ad + telefon + adres YENİ GİRİŞTE uygulamada
- * zorunludur (Sipariş Akışı §14, Kalıcılık contract §6d: `isCustomerInputComplete`,
- * store da reddeder). Veri modelinde nullable kalır: eski/yüklenen kayıtta
- * boş alan reddedilmez, ekranda "—" ve pasif Ara/Konum olarak görünür.
+ * `null`dur, `""` değil. Ad + telefon girişte zorunludur (`isCustomerInputComplete`,
+ * store da reddeder); adres isteğe bağlıdır (Sipariş Akışı §15), boşsa ekranda
+ * "Adres girilmedi" ve pasif Konum görünür.
  */
 export interface Customer {
   id: string;
@@ -35,33 +34,29 @@ export interface Customer {
 }
 
 /**
- * Müşteri girişi tamam mı (Sipariş Akışı §14, Kalıcılık contract §6d): ad,
- * telefon ve adres — üçü de kırpma sonrası dolu olmalı. "Yeni Müşteri" /
+ * Müşteri girişi tamam mı (Sipariş Akışı §15): ad ve telefon kırpma sonrası
+ * dolu olmalı, adres boş kalabilir. "Yeni Müşteri" /
  * düzenleme kutusunun `Kaydet` durumu ve store'un reddi bu tek kuralı
  * kullanır. Telefon biçimi doğrulanmaz (§14/4), yalnız boş olamaz.
  */
-export function isCustomerInputComplete(input: { name: string; phone: string; address: string }): boolean {
-  return (
-    normalizeOptionalText(input.name) !== null &&
-    normalizeOptionalText(input.phone) !== null &&
-    normalizeOptionalText(input.address) !== null
-  );
+export function isCustomerInputComplete(input: { name: string; phone: string }): boolean {
+  return normalizeOptionalText(input.name) !== null && normalizeOptionalText(input.phone) !== null;
 }
 
-/** Müşteri formunun kırpılmış, tam değerleri. */
+/** Müşteri formunun kırpılmış değerleri; adres boş bırakıldıysa `null`. */
 export interface CustomerFields {
   name: string;
   phone: string;
-  address: string;
+  address: string | null;
 }
 
 /**
- * Müşteri girişini normalleştirir (Web D2 §3): üç alan kırpılır; biri boşsa `null` (müşteri oluşmaz / güncelleme
- * uygulanmaz). Tablet store ve web paneli bu tek fonksiyonu kullanır.
+ * Müşteri girişini normalleştirir (Web D2 §3): üç alan kırpılır; ad ya da telefon boşsa `null` (müşteri oluşmaz /
+ * güncelleme uygulanmaz). Tablet store ve web paneli bu tek fonksiyonu kullanır.
  */
 export function normalizeCustomerInput(input: { name: string; phone: string; address: string }): CustomerFields | null {
   if (!isCustomerInputComplete(input)) return null;
-  return { name: input.name.trim(), phone: input.phone.trim(), address: input.address.trim() };
+  return { name: input.name.trim(), phone: input.phone.trim(), address: normalizeOptionalText(input.address) };
 }
 
 /** Yeni aktif müşteri kaydı kurar; giriş eksikse `null`. Saf: kimlik ve tarih çağırandan gelir. */

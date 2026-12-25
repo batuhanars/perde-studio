@@ -15,19 +15,18 @@ interface NewCustomerInput {
 interface CustomerStore {
   customers: Customer[];
   /**
-   * Yeni müşteri ekler (F1-1). Ad, telefon ve adres zorunlu — kırpma sonrası
-   * biri boşsa müşteri OLUŞTURULMAZ ve `null` döner (Sipariş Akışı §14,
+   * Yeni müşteri ekler (F1-1). Ad ve telefon zorunlu — kırpma sonrası
+   * biri boşsa müşteri OLUŞTURULMAZ ve `null` döner (Sipariş Akışı §15,
    * Kalıcılık contract §6d; FAZ0 §7b'nin "boş adlı oda oluşmaz" kuralının
-   * genişlemesi). Alanlar kırpılarak saklanır. Başarılıysa yeni müşterinin
+   * genişlemesi). Boş adres `null` saklanır. Alanlar kırpılarak saklanır. Başarılıysa yeni müşterinin
    * id'sini döndürür.
    */
   addCustomer: (input: NewCustomerInput) => string | null;
   /**
    * Var olan müşteriyi günceller (F1-1'in "U"su, Sipariş Akışı Tur 1b,
    * contract §7a-3: "Düzenleme aynı kutudur"). Kural `addCustomer`le
-   * birebir aynı: üçünden biri kırpma sonrası boşsa GÜNCELLEME UYGULANMAZ, `false` döner
-   * (telefon ve adres de dahil, §14/3: var olan kaydı telefonu ya da adresi
-   * boşaltarak kaydetmek mümkün olmaz). `id` yoksa da `false` döner
+   * birebir aynı: ad ya da telefon kırpma sonrası boşsa GÜNCELLEME UYGULANMAZ, `false` döner
+   * (§15; adres boşaltılabilir). `id` yoksa da `false` döner
    * (sınır durumu: silinmiş/hiç var olmamış müşteri).
    */
   updateCustomer: (id: string, input: NewCustomerInput) => boolean;
@@ -60,7 +59,7 @@ export const useCustomerStore = create<CustomerStore>((set, get) =>
 
   addCustomer: (input) => {
     const id = newId();
-    // ad/telefon/adres: biri boşsa reddedilir (§14)
+    // ad/telefon: biri boşsa reddedilir (§15)
     const customer = newCustomer({ id, createdAt: new Date().toISOString(), ...input });
     if (customer === null) return null;
     set((state) => ({ customers: [...state.customers, customer] }));
@@ -68,7 +67,7 @@ export const useCustomerStore = create<CustomerStore>((set, get) =>
   },
 
   updateCustomer: (id, input) => {
-    const fields = normalizeCustomerInput(input); // ad/telefon/adres: biri boşsa reddedilir (§14)
+    const fields = normalizeCustomerInput(input); // ad/telefon: biri boşsa reddedilir (§15)
     if (fields === null) return false;
 
     const exists = get().customers.some((customer) => customer.id === id);

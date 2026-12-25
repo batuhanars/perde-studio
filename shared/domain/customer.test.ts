@@ -14,6 +14,7 @@ import {
   isCreatedThisMonth,
   isCustomerInputComplete,
   matchesCustomerSearch,
+  normalizeCustomerInput,
   phoneCallUrl,
 } from './customer';
 
@@ -172,19 +173,29 @@ describe('isArchived / activeCustomers', () => {
 });
 
 describe('isCustomerInputComplete', () => {
-  const full = { name: 'Ayşe', phone: '0532', address: 'Moda' };
+  const full = { name: 'Ayşe', phone: '0532' };
 
-  it('üç alan da doluysa true', () => {
+  it('ad ve telefon doluysa true (adres isteğe bağlı, §15)', () => {
     expect(isCustomerInputComplete(full)).toBe(true);
   });
 
-  it.each(['name', 'phone', 'address'] as const)('%s boşken ya da yalnız boşluksa false', (field) => {
+  it.each(['name', 'phone'] as const)('%s boşken ya da yalnız boşluksa false', (field) => {
     expect(isCustomerInputComplete({ ...full, [field]: '' })).toBe(false);
     expect(isCustomerInputComplete({ ...full, [field]: '   ' })).toBe(false);
   });
 
   it('telefon biçimi doğrulanmaz (§14/4)', () => {
     expect(isCustomerInputComplete({ ...full, phone: 'abc' })).toBe(true);
+  });
+});
+
+describe('normalizeCustomerInput', () => {
+  it.each(['', '   '])('adres %j ise null saklanır, müşteri kabul edilir', (address) => {
+    expect(normalizeCustomerInput({ name: ' Ayşe ', phone: ' 0532 ', address })).toEqual({ name: 'Ayşe', phone: '0532', address: null });
+  });
+
+  it('telefon boşsa reddedilir', () => {
+    expect(normalizeCustomerInput({ name: 'Ayşe', phone: ' ', address: 'Moda' })).toBeNull();
   });
 });
 
