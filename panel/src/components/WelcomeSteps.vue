@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import { INSTAGRAM_URL, PANEL_HOST, PLAY_URL } from '@/lib/appLinks'
+import { INSTAGRAM_URL, PANEL_HOST, PLAY_URL, VIDEO_URL } from '@/lib/appLinks'
 
 defineProps<{ title: string }>()
 </script>
@@ -24,6 +24,16 @@ defineProps<{ title: string }>()
       <li>{{ $t('welcomeSteps.signIn') }}</li>
       <li>{{ $t('welcomeSteps.start') }}</li>
     </ol>
+    <p class="mt-3">
+      <a
+        :href="VIDEO_URL"
+        target="_blank"
+        rel="noopener"
+        class="font-semibold underline underline-offset-4"
+        >{{ $t('welcomeSteps.video')
+        }}<span class="sr-only"> ({{ $t('layout.opensInNewTab') }})</span></a
+      >
+    </p>
     <p class="text-muted-foreground mt-3">
       {{ $t('welcomeSteps.computer', { host: PANEL_HOST }) }}
     </p>

@@ -19,6 +19,8 @@ export const site = {
   iletisim: 'iletisim@perdestudio.com.tr',
   // Panelde kayit sayfasi (ucretsiz deneme dugmesi).
   signupUrl: 'https://panel.perdestudio.com.tr/signup',
+  // Tanitim videosu; panelde ayni baglanti panel/src/lib/appLinks.ts VIDEO_URL.
+  videoUrl: 'https://youtu.be/9kshmJWSSQA',
   // Paketler: fiyatin asil kaynagi panel (Yonetici > Ayarlar). Orada degisince burasi da elle degisir.
   trialDays: 30,
   plans: [

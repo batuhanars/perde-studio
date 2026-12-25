@@ -183,6 +183,19 @@ const formatPrice = (amount: number) => '₺' + amount.toLocaleString('tr-TR')
       </div>
     </section>
 
+    <section id="video" class="block video-block">
+      <div class="wrap video">
+        <div>
+          <h2>Nasıl kullanılır?</h2>
+          <p>Yeni müşteriden teklife kadar bir işi baştan sona izleyin. 1,5 dakika sürer.</p>
+        </div>
+        <a class="video-link" :href="site.videoUrl" target="_blank" rel="noopener">
+          <img src="/shots/video-kapak.webp" alt="" width="1280" height="720" loading="lazy" />
+          <span class="video-play">Videoyu izleyin</span>
+        </a>
+      </div>
+    </section>
+
     <section id="sorular" class="block">
       <div class="wrap faq">
         <h2>Sık sorulan sorular</h2>

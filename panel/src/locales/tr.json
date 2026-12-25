@@ -253,6 +253,7 @@
     "install": "Android tabletinizde Google Play'i açın, {app} yazıp uygulamayı kurun.",
     "signIn": "Kayıt olduğunuz e-posta ve parolayla giriş yapın.",
     "start": "İlk müşterinizi ekleyip ölçünüzü alın.",
+    "video": "Nasıl kullanılır? 1,5 dakikalık videoyu izleyin",
     "computer": "Tabletiniz yanınızda değilse bilgisayardan da başlayabilirsiniz: {host}",
     "ipad": "iPad kullanıyorsanız {instagram}'dan bize yazın."
   },
