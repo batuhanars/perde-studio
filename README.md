@@ -4,11 +4,11 @@ Perde dükkânları için tablet uygulaması ve web paneli. Ustanın sahada kağ
 
 [perdestudio.com.tr](https://perdestudio.com.tr) · [Google Play](https://play.google.com/store/apps/details?id=com.perdestudio.app) · [Panel](https://panel.perdestudio.com.tr)
 
-> **Durum:** Yayında. Android tablet uygulaması Google Play'de, yönetim paneli ve tanıtım sitesi canlı. Dükkânlardan gelen geri bildirimle geliştirilmeye devam ediyor.
+> **Durum:** Yayında. Android tablet uygulaması Google Play'de, yönetim paneli ve tanıtım sitesi canlı. Pilot dükkândan gelen geri bildirimle geliştirilmeye devam ediyor.
 
 ## Ne yapıyor?
 
-- **Parametrik pencere çizimi.** Serbest çizim değil: şablon seçilir, sayılar girilir, çizim ölçekli olarak kendiliğinden oluşur. Boş ölçü `?` olarak kalır, uydurulmaz.
+- **Parametrik pencere çizimi.** Serbest çizim değil: duvar ve cam parçalarının ölçüleri girilir, çizim ölçekli olarak kendiliğinden oluşur. Boş ölçü `?` olarak kalır, uydurulmaz.
 - **Müşteri, sipariş ve oda akışı.** Müşteri → sipariş → oda → ürün (tül, fon, stor, plise...) sırasıyla sahada hızlı giriş.
 - **Fiyat önerisi.** Kumaş miktarı pile katsayısından, mekanik ölçü m²'den önerilir; usta her satırı düzeltebilir. Katsayılar dükkânın kendi ayarıdır.
 - **Belgeler.** Teklif, imalat föyü ve sözleşme PDF olarak üretilir ve paylaşılır.
