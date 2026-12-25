@@ -38,3 +38,7 @@ api.auth.onSignedOut(() => {
 })
 
 app.mount('#app')
+
+// İlk sayfa hazır olunca (ya da açılamayınca) index.html'deki bekleme ekranı kalkar.
+const hideSplash = () => document.getElementById('splash')?.remove()
+router.isReady().then(hideSplash, hideSplash)

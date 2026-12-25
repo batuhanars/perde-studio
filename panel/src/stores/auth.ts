@@ -53,14 +53,15 @@ export const useAuthStore = defineStore('auth', () => {
 
   async function loadStatus(): Promise<void> {
     statusState.value = 'loading'
+    // Yönetici denetimi yardımcıdır: alınamazsa kişi yönetici sayılmaz. Açılış uzamasın diye durumla birlikte istenir.
+    const systemAdmin = api.admin.isSystemAdmin().catch(() => false)
     try {
       let next = await api.account.status()
       if (!next && user.value?.hasSignupData) next = await completeSignupIfNeeded()
       status.value = next
       // Paket bilgisi yardımcıdır: alınamazsa Ana sayfa yine açılır.
       usage.value = next ? await api.account.usage().catch(() => null) : null
-      // Yönetici denetimi yardımcıdır: alınamazsa kişi yönetici sayılmaz.
-      isSystemAdmin.value = await api.admin.isSystemAdmin().catch(() => false)
+      isSystemAdmin.value = await systemAdmin
       statusState.value = 'ready'
     } catch {
       statusState.value = 'error'
