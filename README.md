@@ -1,10 +1,10 @@
 # Perde Studio
 
-Perde dükkânları için tablet uygulaması. Ustanın sahada kağıda aldığı pencere ölçüsünü tablete taşır: ölçüyü girersiniz, pencere çizimi kendiliğinden oluşur; teklif, imalat föyü ve sözleşme hazır çıkar.
+Perde dükkânları için tablet uygulaması ve web paneli. Ustanın sahada kağıda aldığı pencere ölçüsünü tablete taşır: ölçüyü girersiniz, pencere çizimi kendiliğinden oluşur; teklif, imalat föyü ve sözleşme hazır çıkar.
 
-[perdestudio.com.tr](https://perdestudio.com.tr)
+[perdestudio.com.tr](https://perdestudio.com.tr) · [Google Play](https://play.google.com/store/apps/details?id=com.perdestudio.app) · [Panel](https://panel.perdestudio.com.tr)
 
-> **Durum:** Android tablette kapalı test. İlk dükkânda pilot olarak günlük kullanımda, geri bildirimle geliştiriliyor.
+> **Durum:** Yayında. Android tablet uygulaması Google Play'de, yönetim paneli ve tanıtım sitesi canlı. Dükkânlardan gelen geri bildirimle geliştirilmeye devam ediyor.
 
 ## Ne yapıyor?
 
@@ -14,7 +14,9 @@ Perde dükkânları için tablet uygulaması. Ustanın sahada kağıda aldığı
 - **Belgeler.** Teklif, imalat föyü ve sözleşme PDF olarak üretilir ve paylaşılır.
 - **Arşiv ve arama.** Müşteri adı, telefon, sipariş no, oda, ürün ve kumaşa göre Türkçe duyarsız arama; tamamlanan sipariş kilitlenir.
 - **Kumaş kataloğu ve firma ayarları.** Logo, firma bilgileri ve katalog dükkâna göre ayarlanır.
-- **Yerel veri ve yedek.** Veri cihazda SQLite'ta durur; yedek dosyası alınıp geri yüklenebilir.
+- **İnternetsiz çalışma ve senkron.** Veri önce cihazda SQLite'a yazılır, bağlantı gelince buluta gönderilir. Tablet değişse bile giriş yapınca kayıtlar geri gelir.
+- **Yönetim paneli.** Müşteri, sipariş, takvim, ürün takibi, muhasebe ve katalog masaüstünden de yönetilir; tablet ve panel birbirindeki değişiklikten anında haberdar olur.
+- **Çok kiracılı yapı.** Her dükkân yalnız kendi verisini görür. Ayrım PostgreSQL satır düzeyi güvenlik (RLS) ile veritabanında yapılır; dükkân içinde sahip ve çalışan rolleri vardır.
 
 ## Teknoloji
 
@@ -22,21 +24,23 @@ Perde dükkânları için tablet uygulaması. Ustanın sahada kağıda aldığı
 |---|---|
 | Mobil (`mobile/`) | React Native · Expo · Expo Router · TypeScript · Zustand · NativeWind |
 | Çizim | `@shopify/react-native-skia` |
-| Veri | `expo-sqlite` (cihazda) |
-| Belgeler | `expo-print` (PDF) |
+| Cihazdaki veri | `expo-sqlite` |
+| Bulut (`supabase/`) | Supabase · PostgreSQL · RLS · Auth · Realtime |
+| Panel (`panel/`) | Vue 3 · Vite · TypeScript · Pinia · Vue Query · Tailwind CSS |
+| Ortak kod (`shared/`) | TypeScript; iş kuralları, çizim ve belge üretimi tablet ile panelde ortak |
+| Tablette belgeler | `expo-print` (PDF) |
 | Web sitesi (`landing/`) | Nuxt (statik üretim) |
 
 ## Klasör yapısı
 
 ```
 mobile/     Tablet uygulaması (React Native + Expo)
+panel/      Yönetim paneli (Vue 3)
+shared/     Tablet ve panelin ortak iş kuralları, çizim ve belge kodu
+supabase/   Veritabanı şeması, RLS politikaları, pgTAP testleri, yedekleme
 landing/    Tanıtım sitesi ve hukuki metinler (Nuxt)
 contracts/  Geliştirme turlarının sözleşmeleri ve kararları
 ```
-
-## Yol haritası
-
-Şu an uygulama tek dükkân için cihazda çalışıyor. Sıradaki büyük adım bulut: hesap ve giriş, yetkilendirme ve birden çok dükkânın kullanabileceği çok kiracılı (multi-tenant) bir yapı.
 
 ## Geliştirme
 
@@ -45,6 +49,18 @@ cd mobile
 npm install
 npx expo run:android     # geliştirme derlemesi (Skia nedeniyle Expo Go'da çalışmaz)
 npm test
+```
+
+```bash
+cd panel
+npm install
+cp .env.example .env     # VITE_USE_MOCKS=true ile Supabase olmadan çalışır
+npm run dev
+```
+
+```bash
+supabase start           # yerel veritabanı (Docker gerekir)
+supabase test db         # şema ve RLS testleri
 ```
 
 ---
