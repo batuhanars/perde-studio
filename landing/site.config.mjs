@@ -17,6 +17,21 @@ export const site = {
   ilIlce: 'Uşak/Merkez',
   il: 'Uşak',
   iletisim: 'iletisim@perdestudio.com.tr',
+  // Panelde kayit sayfasi (ucretsiz deneme dugmesi).
+  signupUrl: 'https://panel.perdestudio.com.tr/signup',
+  // Paketler: fiyatin asil kaynagi panel (Yonetici > Ayarlar). Orada degisince burasi da elle degisir.
+  trialDays: 30,
+  plans: [
+    { name: 'Aylık', price: 600, period: 'ay', highlight: null },
+    { name: 'Yıllık', price: 6000, period: 'yıl', highlight: '2 ay bedava' },
+  ],
+  planFeatures: [
+    'Sınırsız sipariş',
+    'Ölçüden otomatik pencere çizimi',
+    "Teklif, imalat föyü ve sözleşme PDF'i",
+    'Tablet ve web panel',
+    'Verileriniz bulutta yedekli',
+  ],
   // Referanslar: logo gelince yalniz `logo` alani dolar (public/ altindaki yol, ornek '/refs/diamond.png').
   references: [{ name: 'Diamond Perde Tasarım', city: 'Uşak', logo: '/references/diamond-perde-tasarim.png' }],
 }

@@ -27,7 +27,12 @@ const errors = ref<Record<string, string>>({})
 
 const save = useMutation({
   mutationFn: (input: Parameters<typeof api.admin.updatePlan>[0]) => api.admin.updatePlan(input),
-  onSettled: () => queryClient.invalidateQueries({ queryKey: ['admin', 'plans'] }),
+  // Paketler sayfası ayrı anahtardan okur; o da tazelenir, yoksa eski fiyat görünür.
+  onSettled: () =>
+    Promise.all([
+      queryClient.invalidateQueries({ queryKey: ['admin', 'plans'] }),
+      queryClient.invalidateQueries({ queryKey: ['plans'] }),
+    ]),
 })
 
 function positiveInt(text: string): number | null {

@@ -40,7 +40,12 @@ const price = computed(() => {
       </Badge>
     </div>
 
-    <p class="text-foreground text-2xl font-bold tracking-tight">{{ price }}</p>
+    <div class="space-y-1">
+      <p class="text-foreground text-2xl font-bold tracking-tight">{{ price }}</p>
+      <p v-if="plan.description" class="text-primary text-sm font-semibold break-words">
+        {{ plan.description }}
+      </p>
+    </div>
 
     <ul class="text-foreground space-y-2 text-sm">
       <li v-for="feature in plan.features" :key="feature" class="flex items-start gap-2">

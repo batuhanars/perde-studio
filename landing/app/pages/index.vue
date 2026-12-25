@@ -45,6 +45,8 @@ const shots = [
   { src: '/shots/sozlesme.webp', w: 1600, h: 1000, alt: 'Sözleşme: müşteri ve satıcı tablette imzalar.' },
 ]
 const hero = shots[0]
+
+const formatPrice = (amount: number) => '₺' + amount.toLocaleString('tr-TR')
 </script>
 
 <template>
@@ -128,7 +130,31 @@ const hero = shots[0]
       </div>
     </section>
 
-    <section class="block alt">
+    <section id="paketler" class="block alt">
+      <div class="wrap">
+        <h2>Paketler</h2>
+        <div class="trial">
+          <p>
+            <strong>{{ site.trialDays }} gün ücretsiz deneyin.</strong>
+            Bütün özellikler açık, kart bilgisi istenmez.
+          </p>
+          <a class="btn-play" :href="site.signupUrl">Ücretsiz Deneyin</a>
+        </div>
+        <div class="plans">
+          <div v-for="p in site.plans" :key="p.name" class="card plan">
+            <h3>{{ p.name }}</h3>
+            <p class="plan-price">{{ formatPrice(p.price) }} <span>/ {{ p.period }}</span></p>
+            <p v-if="p.highlight" class="plan-highlight">{{ p.highlight }}</p>
+            <ul>
+              <li v-for="f in site.planFeatures" :key="f">{{ f }}</li>
+            </ul>
+          </div>
+        </div>
+        <p class="note">Abonelik kendiliğinden yenilenmez.</p>
+      </div>
+    </section>
+
+    <section class="block">
       <div class="wrap">
         <h2>Referanslar</h2>
         <p class="refs-sub">Perde Studio'yu kullanan mağazalar</p>
