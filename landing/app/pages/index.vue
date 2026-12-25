@@ -35,7 +35,10 @@ useHead({ script: [{ type: 'application/ld+json', innerHTML: JSON.stringify(json
 const questions = [
   {
     q: 'Hangi tablette çalışır?',
-    a: 'Android 7 ve üzeri tabletlerde. iPad sürümü şu an yok. Uygulama tablet ekranı için hazırlandı, telefonda kullanmanızı önermeyiz.',
+    a: 'Android 7 ve üzeri tabletlerde. Şu an iPad sürümü yok. iPad kullanıyorsanız ',
+    link: { text: 'Instagram', href: 'https://www.instagram.com/perdestudio_/' },
+    after:
+      '’dan bize yazın, iPad sürümü çıkarsa size haber verelim. Uygulama tablet ekranı için hazırlandı, telefonda kullanmanızı önermeyiz.',
   },
   {
     q: 'İnternet olmadan çalışır mı?',
@@ -186,7 +189,7 @@ const formatPrice = (amount: number) => '₺' + amount.toLocaleString('tr-TR')
         <div>
           <details v-for="item in questions" :key="item.q">
             <summary>{{ item.q }}</summary>
-            <p>{{ item.a }}</p>
+            <p>{{ item.a }}<template v-if="item.link"><a :href="item.link.href" target="_blank" rel="noopener">{{ item.link.text }}</a>{{ item.after }}</template></p>
           </details>
         </div>
       </div>

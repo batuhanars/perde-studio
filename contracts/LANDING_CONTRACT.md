@@ -111,4 +111,4 @@ Marka aynı. Sıra: lacivert giriş (tablet çerçevesi, ana düğme ücretsiz d
 Üst çubuk sabit: Özellikler, Teklif ve Föy, Paketler, Referanslar + Giriş Yap + Ücretsiz Deneyin; 960 px altında yalnız Paketler, telefonda yalnız Paketler ve Giriş Yap (hamburger yok).
 
 ### L10 · Sık sorulan sorular (sahibi onayı, 2026-12-25)
-Paketler'in altında `#sorular`, 8 tahmini soru, JS'siz `<details>`; menüde "Sorular" (geniş ekran sınırı 1080 px oldu). Gerçek sorular geldikçe liste güncellenir. Deneme, ödeme ve veri cevapları kullanım koşulları ve gizlilik metniyle aynı kalmalı.
+Paketler'in altında `#sorular`, 8 tahmini soru, JS'siz `<details>`; menüde "Sorular" (geniş ekran sınırı 1080 px oldu). Gerçek sorular geldikçe liste güncellenir. Deneme, ödeme ve veri cevapları kullanım koşulları ve gizlilik metniyle aynı kalmalı. iPad cevabı Instagram'a yönlendirir; "gelecek" sözü ve tarih verilmez (sahibi onayı, 2026-12-25).
