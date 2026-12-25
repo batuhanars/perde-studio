@@ -354,7 +354,7 @@ const PLANS: MockBillingState['plans'] = [
   {
     code: 'yearly',
     name: 'Yıllık',
-    description: '2 ay bedava',
+    description: '12 ay kullanın, 10 ay ödeyin',
     features: [
       'Sınırsız sipariş',
       'Ölçüden otomatik pencere çizimi',

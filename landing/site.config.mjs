@@ -23,7 +23,7 @@ export const site = {
   trialDays: 30,
   plans: [
     { name: 'Aylık', price: 600, period: 'ay', highlight: null },
-    { name: 'Yıllık', price: 6000, period: 'yıl', highlight: '2 ay bedava' },
+    { name: 'Yıllık', price: 6000, period: 'yıl', highlight: '12 ay kullanın, 10 ay ödeyin' },
   ],
   planFeatures: [
     'Sınırsız sipariş',
