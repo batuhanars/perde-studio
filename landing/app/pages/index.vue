@@ -32,20 +32,6 @@ const jsonLd = {
 }
 useHead({ script: [{ type: 'application/ld+json', innerHTML: JSON.stringify(jsonLd), tagPriority: 'low' }] })
 
-const steps = [
-  'Müşteriyi ve odaları ekleyin',
-  'Ölçüleri girin, çizim kendiliğinden çıksın',
-  'Teklifi paylaşın, sözleşmeyi tablette imzalatın',
-]
-
-const shots = [
-  { src: '/shots/olcu.webp', w: 1600, h: 1000, alt: 'Ölçü ekranı: pencere girdiğiniz ölçüyle çizilir.' },
-  { src: '/shots/ozet.webp', w: 1600, h: 1000, alt: 'Sipariş özeti: iskonto, kapora ve kalan tek bakışta.' },
-  { src: '/shots/teklif.webp', w: 1100, h: 1113, alt: 'Müşteri teklifi: çizimiyle birlikte PDF.' },
-  { src: '/shots/sozlesme.webp', w: 1600, h: 1000, alt: 'Sözleşme: müşteri ve satıcı tablette imzalar.' },
-]
-const hero = shots[0]
-
 const formatPrice = (amount: number) => '₺' + amount.toLocaleString('tr-TR')
 </script>
 
@@ -53,77 +39,82 @@ const formatPrice = (amount: number) => '₺' + amount.toLocaleString('tr-TR')
   <div>
     <section class="hero">
       <div class="wrap">
-        <div>
+        <div class="hero-text">
           <h1>Ölçüden siparişe, perdecinin tableti.</h1>
           <p>
-            Perde Studio, pencere ölçüsünü kağıt yerine tablette almanızı sağlar. Ölçüyü girersiniz, pencere çizimi
-            kendiliğinden oluşur; teklif, imalat föyü ve sözleşme tek dokunuşla hazır.
+            Ölçüyü yazarsınız, pencere kendiliğinden çizilir. Teklif, imalat föyü ve sözleşme aynı tabletten çıkar.
           </p>
-          <a v-if="site.playLive" class="btn-play" :href="site.playUrl" target="_blank" rel="noopener">Google Play'den indirin</a>
-          <span v-else class="badge">Yakında Google Play'de</span>
+          <div class="hero-actions">
+            <a class="btn-trial" :href="site.signupUrl">{{ site.trialDays }} Gün Ücretsiz Deneyin</a>
+            <a v-if="site.playLive" class="btn-ghost" :href="site.playUrl" target="_blank" rel="noopener">Google Play'den indirin</a>
+          </div>
+          <p class="hero-note">Kart bilgisi istenmez. Android tabletlerde çalışır.</p>
         </div>
-        <figure class="shot">
-          <div class="frame">
-            <img :src="hero.src" :width="hero.w" :height="hero.h" :alt="hero.alt" fetchpriority="high" />
-          </div>
-        </figure>
-      </div>
-    </section>
-    <div class="ruler" aria-hidden="true" />
-
-    <section class="block">
-      <div class="wrap">
-        <h2>Nasıl çalışır?</h2>
-        <ol class="steps">
-          <li v-for="s in steps" :key="s">{{ s }}</li>
-        </ol>
+        <picture class="tablet">
+          <source media="(max-width: 699px)" srcset="/shots/tablet-yakin.webp" width="900" height="749" />
+          <img
+            src="/shots/tablet.webp"
+            width="1800"
+            height="1125"
+            alt="Ölçü ekranı: 360 cm genişliğinde pencere, üzerinde tül ve iki fon perde, sağda ürünler ve fiyatları."
+            fetchpriority="high"
+          />
+        </picture>
       </div>
     </section>
 
-    <section class="block alt">
+    <section class="paper">
       <div class="wrap">
-        <h2>Özellikler</h2>
-        <div class="cards">
-          <div class="card">
-            <h3>Parametrik pencere çizimi</h3>
-            <p>Elle çizim yok. Duvar ve cam parçalarını girersiniz, pencere ölçekli çizilir; eksik ölçü <code>?</code> ile işaretlenir.</p>
+        <h2>Kağıtta unutulan ölçüyü tablet hatırlatır.</h2>
+        <div class="paper-pair">
+          <figure class="paper-sheet">
+            <img src="/shots/kagit.webp" width="1000" height="900" loading="lazy" alt="Elle çizilmiş pencere ölçüsü; sağ taraftaki boy yazılmamış." />
+            <figcaption>Sağ boy yazılmamış. Kağıt bunu söylemez, dükkâna dönünce fark edersiniz.</figcaption>
+          </figure>
+          <figure class="paper-app">
+            <img src="/shots/eksik.webp" width="1000" height="833" loading="lazy" alt="Aynı pencere uygulamada; eksik olan sağ boy turuncu soru işaretiyle gösteriliyor." />
+            <figcaption>Aynı pencere tablette. Eksik ölçü, siz yazana kadar <strong>?</strong> olarak durur.</figcaption>
+          </figure>
+        </div>
+      </div>
+    </section>
+
+    <section id="ozellikler" class="block alt">
+      <div class="wrap">
+        <div class="feature">
+          <div>
+            <h2>Perdeyi pencerenin üstünde gösterin.</h2>
+            <p>Tül, fon, stor, jaluzi ve plise ölçülü çizimin üzerine eklenir. Müşteriniz neyi nereye taktıracağını görür.</p>
           </div>
-          <div class="card">
-            <h3>Tül, fon, stor, jaluzi, plise</h3>
-            <p>Her ürün pencerenin üzerinde katman olarak görünür; zincir yönü, çift tül, rustik dahil.</p>
-          </div>
-          <div class="card">
-            <h3>Kumaş kataloğu ve pile</h3>
-            <p>Kendi kumaşlarınızı ve pile katsayılarınızı girin; miktar ölçüden önerilir, isterseniz düzeltirsiniz.</p>
-          </div>
-          <div class="card">
-            <h3>Teklif ve imalat föyü</h3>
-            <p>Müşteriye teklif, atölyeye imalat föyü: çizimiyle birlikte PDF olarak paylaşın ya da yazdırın.</p>
-          </div>
-          <div class="card">
-            <h3>Sözleşme ve imza</h3>
-            <p>Kendi sözleşme maddelerinizi yazın; müşteri ve siz tablette imzalayın.</p>
-          </div>
-          <div class="card">
-            <h3>İnternetsiz çalışır, verileriniz güvende</h3>
-            <p>
-              Ölçüyü internet olmadan alırsınız; bağlantı gelince veriler firmanızın bulut alanına gider. Tablet değişse
-              bile giriş yapınca kayıtlarınız geri gelir.
-            </p>
+          <img class="framed" src="/shots/cizim.webp" width="1100" height="916" loading="lazy" alt="Ölçülü pencere çiziminde tül, iki yanda fon ve ortada stor perde." />
+        </div>
+        <div class="feature feature-calc">
+          <img class="framed" src="/shots/kumas.webp" width="665" height="795" loading="lazy" alt="360 cm genişlik ve 2,5 pile için önerilen 9,20 metre kumaş ve 4.140 TL tutar." />
+          <div>
+            <h2>Kaç metre kumaş gider, hesabı hazır.</h2>
+            <p>Kendi kumaşlarınızı, fiyatlarınızı ve pile katsayılarınızı girersiniz. Metre ve tutar ölçüden çıkar, isterseniz elle düzeltirsiniz.</p>
           </div>
         </div>
       </div>
     </section>
 
-    <section class="block">
+    <section id="belgeler" class="block">
       <div class="wrap">
-        <h2>Ekranlardan</h2>
-        <div class="shots">
-          <figure v-for="s in shots" :key="s.src" class="shot">
-            <div class="frame" :style="{ aspectRatio: s.w + ' / ' + s.h }">
-              <img :src="s.src" :width="s.w" :height="s.h" :alt="s.alt" loading="lazy" />
-            </div>
-            <figcaption>{{ s.alt }}</figcaption>
+        <h2>Aynı ölçüden iki belge.</h2>
+        <div class="docs">
+          <figure>
+            <div class="doc"><img src="/shots/teklif-belge.webp" width="1100" height="1246" loading="lazy" alt="Müşteri teklifi: pencere çizimi, ürünler, tutarlar ve genel toplam." /></div>
+            <figcaption>
+              <h3>Müşteriye teklif</h3>
+              <p>Çizimi ve tutarıyla PDF olarak paylaşın. Anlaşınca sözleşmeyi tablette imzalatın.</p>
+            </figcaption>
+          </figure>
+          <figure>
+            <div class="doc"><img src="/shots/foy-belge.webp" width="1100" height="1246" loading="lazy" alt="İmalat föyü: pencere çizimi, kumaş, ölçü ve miktar; fiyat yok." /></div>
+            <figcaption>
+              <h3>Atölyeye imalat föyü</h3>
+              <p>Aynı çizim, kumaş ve ölçüler; fiyat yazmaz. Atölye ne dikeceğini tek sayfada görür.</p>
+            </figcaption>
           </figure>
         </div>
         <p class="note">Görsellerdeki bilgiler örnektir.</p>
@@ -154,7 +145,7 @@ const formatPrice = (amount: number) => '₺' + amount.toLocaleString('tr-TR')
       </div>
     </section>
 
-    <section class="block">
+    <section id="referanslar" class="block">
       <div class="wrap">
         <h2>Referanslar</h2>
         <p class="refs-sub">Perde Studio'yu kullanan mağazalar</p>
@@ -175,7 +166,11 @@ const formatPrice = (amount: number) => '₺' + amount.toLocaleString('tr-TR')
 
     <section class="privacy">
       <div class="wrap">
-        <p>Verileriniz yalnız firmanıza açıktır. Reklam yok, izleme yok.</p>
+        <h2>İnternet yokken de ölçü alırsınız.</h2>
+        <p>
+          Kayıtlar tablette durur, bağlantı gelince buluta yedeklenir. Tablet değişse bile giriş yapınca
+          kayıtlarınız geri gelir. Veriler yalnız firmanıza açıktır; reklam yok, izleme yok.
+        </p>
         <NuxtLink to="/gizlilik/">Gizlilik Politikası</NuxtLink>
       </div>
     </section>

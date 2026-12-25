@@ -1,5 +1,5 @@
 *, *::before, *::after { box-sizing: border-box; }
-html { -webkit-text-size-adjust: 100%; }
+html { -webkit-text-size-adjust: 100%; scroll-padding-top: 4rem; }
 body {
   margin: 0;
   font-family: var(--font-sans);
@@ -19,50 +19,92 @@ h1, h2, h3 { font-family: var(--font-head); font-weight: 700; line-height: 1.15;
 @media (min-width: 640px) { .wrap { padding: 0 1.5rem; } }
 
 /* Ust cubuk */
-.topbar { background: #fff; border-bottom: 1px solid var(--line); }
-.topbar .wrap { display: flex; align-items: center; gap: 0.75rem; padding-top: 0.6rem; padding-bottom: 0.6rem; }
-.nav-link { margin-left: auto; flex: none; padding: 0.4rem 0.25rem; font-weight: 600; text-decoration: none; }
+/* Sabit ust cubuk: ince kalir, icerigi kapatmaz. */
+.topbar { position: sticky; top: 0; z-index: 10; background: #fff; border-bottom: 1px solid var(--line); }
+.topbar .wrap { display: flex; align-items: center; gap: 0.75rem; padding-top: 0.45rem; padding-bottom: 0.45rem; }
+.menu { margin-left: auto; display: flex; align-items: center; gap: 1.5rem; margin-right: 0.5rem; }
+.nav-link { flex: none; padding: 0.4rem 0.25rem; font-weight: 600; text-decoration: none; }
 .nav-link:hover { text-decoration: underline; }
 .login-link { flex: none; border: 1.5px solid var(--primary); color: var(--primary); border-radius: 0.5rem; padding: 0.4rem 1rem; font-weight: 600; text-decoration: none; background: #fff; }
+.trial-link { flex: none; border: 1.5px solid var(--amber); background: var(--amber); color: var(--text); border-radius: 0.5rem; padding: 0.4rem 1rem; font-weight: 600; text-decoration: none; }
+.trial-link:hover { background: #f3ae3f; border-color: #f3ae3f; color: var(--text); }
+@media (max-width: 639px) { .trial-link { display: none; } }
+@media (max-width: 959px) { .nav-wide { display: none; } }
 .login-link:hover { background: var(--primary); color: #fff; }
 .brand { display: flex; align-items: center; gap: 0.75rem; text-decoration: none; }
 .brand img { width: auto; flex: none; }
-.brand .brand-icon { height: 3.5rem; border-radius: 0.6rem; }
-.brand .brand-word { height: 1.95rem; }
-@media (min-width: 768px) { .brand .brand-icon { height: 4.5rem; } .brand .brand-word { height: 2.5rem; } }
+.brand .brand-icon { height: 2.75rem; border-radius: 0.6rem; }
+.brand .brand-word { height: 1.75rem; }
+@media (min-width: 768px) { .brand .brand-icon { height: 3.25rem; } .brand .brand-word { height: 2.1rem; } }
 
-/* Kagit-olcu gondermesi: ince olcu cizgisi */
-.ruler { height: 10px; background:
-  repeating-linear-gradient(90deg, var(--line) 0 1px, transparent 1px 12px) bottom / 100% 6px no-repeat,
-  repeating-linear-gradient(90deg, var(--line) 0 1px, transparent 1px 60px) bottom / 100% 10px no-repeat; }
+::selection { background: var(--amber); color: var(--text); }
 
-/* Giris */
-.hero { padding: 3rem 0 3.5rem; }
+/* Dar telefonda yalniz rozet: yazili logo menuye yer birakmaz. */
+@media (max-width: 379px) { .brand .brand-word { display: none; } }
+
+/* Giris: lacivert zemin, altinda olcu cizgisi */
+.hero { position: relative; overflow: hidden; background: var(--primary); color: #fff; padding: 2.5rem 0 3.5rem; }
+.hero::after { content: ''; position: absolute; inset: auto 0 0; height: 12px; background:
+  repeating-linear-gradient(90deg, rgba(255, 255, 255, 0.45) 0 1px, transparent 1px 12px) bottom / 100% 6px no-repeat,
+  repeating-linear-gradient(90deg, rgba(255, 255, 255, 0.45) 0 1px, transparent 1px 60px) bottom / 100% 12px no-repeat; }
 .hero .wrap { display: grid; gap: 2.5rem; align-items: center; }
-@media (min-width: 900px) { .hero .wrap { grid-template-columns: 1fr 1.15fr; } }
-.hero h1 { font-size: clamp(2.1rem, 6vw, 3.4rem); }
-.hero p { color: var(--text-secondary); font-size: 1.15rem; margin: 1.1rem 0 1.5rem; max-width: 34rem; }
+.hero h1 { font-size: clamp(2.4rem, 7vw, 4rem); line-height: 1.05; color: #fff; text-wrap: balance; }
+.hero p { color: #d5dde6; font-size: 1.2rem; margin: 1.1rem 0 1.6rem; max-width: 34rem; }
+.hero .hero-note { font-size: 1rem; margin: 1rem 0 0; }
+.hero-actions { display: flex; flex-wrap: wrap; gap: 0.75rem; }
+.btn-trial, .btn-ghost { display: inline-block; border-radius: 0.5rem; padding: 0.7rem 1.2rem; font-weight: 600; text-decoration: none; border: 1.5px solid var(--amber); }
+.btn-trial { background: var(--amber); color: var(--text); }
+.btn-trial:hover { background: #f3ae3f; border-color: #f3ae3f; color: var(--text); }
+.btn-ghost { border-color: rgba(255, 255, 255, 0.55); color: #fff; }
+.btn-ghost:hover { background: #fff; border-color: #fff; color: var(--primary); }
+.tablet { display: block; min-width: 0; }
+.tablet img { width: 100%; border: 0.6rem solid #0b131d; border-radius: 1.3rem; box-shadow: 0 24px 50px rgba(4, 10, 18, 0.45); }
+@media (min-width: 900px) {
+  .hero { padding: 4rem 0 5rem; }
+  .hero .wrap { grid-template-columns: minmax(0, 1fr) minmax(0, 1.2fr); gap: 2.5rem; }
+  /* Tablet sag kenara dogru tasar; ekranin disina cikmaz. */
+  .tablet { margin-right: calc(-1 * clamp(0rem, (100vw - 70rem) / 2, 9rem)); }
+}
+
+/* Kagittan tablete: masa rengi zemin */
+.paper { background: #ece2cf; padding: 3.5rem 0 4rem; }
+.paper h2 { font-size: clamp(1.8rem, 5vw, 2.8rem); max-width: 18em; text-wrap: balance; margin-bottom: 2.25rem; }
+.paper-pair { display: grid; gap: 2.5rem; align-items: center; }
+.paper figure { margin: 0; min-width: 0; }
+.paper figcaption { margin-top: 1.25rem; color: #4a4030; max-width: 28rem; }
+.paper-sheet img { transform: rotate(-2deg); box-shadow: 0 14px 30px rgba(70, 50, 20, 0.28); }
+.paper-app img { border: 0.6rem solid #0b131d; border-radius: 1.3rem; box-shadow: 0 18px 36px rgba(70, 50, 20, 0.3); }
+@media (min-width: 768px) { .paper-pair { grid-template-columns: minmax(0, 1fr) minmax(0, 1.2fr); gap: 3.5rem; align-items: start; } }
+
+/* Gorselli ozellikler */
+.feature { display: grid; gap: 1.75rem; align-items: center; }
+.feature + .feature { margin-top: 4rem; }
+.block .feature h2, .privacy h2 { margin-bottom: 0.9rem; text-wrap: balance; }
+.feature p { margin: 0; color: var(--text-secondary); font-size: 1.15rem; max-width: 32rem; }
+.framed { width: 100%; border: 1px solid var(--line); border-radius: 0.9rem; }
+.feature-calc .framed { max-width: 24rem; }
+@media (min-width: 768px) {
+  .feature { grid-template-columns: minmax(0, 1fr) minmax(0, 1.4fr); gap: 3.5rem; }
+  .feature-calc .framed { justify-self: end; }
+  .feature + .feature { margin-top: 5rem; }
+}
+@media (max-width: 767px) { .feature-calc > div { order: -1; } }
+
+/* Belgeler */
+.docs { display: grid; gap: 2.5rem; }
+@media (min-width: 768px) { .docs { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+.docs figure { margin: 0; min-width: 0; }
+.doc { background: #fff; border: 1px solid var(--line); box-shadow: 0 10px 26px rgba(22, 48, 78, 0.1); }
+.docs figcaption h3 { font-size: 1.4rem; margin: 1.25rem 0 0.4rem; }
+.docs figcaption p { margin: 0; color: var(--text-secondary); max-width: 32rem; }
+
 .btn-play { display: inline-block; background: var(--primary); color: #fff; border-radius: 0.5rem; padding: 0.5rem 1.25rem; font-weight: 600; text-decoration: none; }
 .btn-play:hover { background: var(--primary-dark); color: #fff; }
 .badge { display: inline-block; border: 1.5px dashed var(--primary); color: var(--primary); border-radius: 999px; padding: 0.4rem 1rem; font-weight: 600; background: var(--primary-light); }
 
-/* Ekran goruntusu cercevesi (16:10) */
-.shot { margin: 0; min-width: 0; }
-.shot .frame { aspect-ratio: 16 / 10; width: 100%; border-radius: 0.9rem; border: 1px solid var(--line); background-color: var(--surface-alt); display: grid; place-items: center; color: var(--text-muted); font-size: 0.95rem; box-shadow: 0 10px 30px rgba(22, 48, 78, 0.12); overflow: hidden;
-  background-image: repeating-linear-gradient(0deg, transparent 0 23px, var(--line) 23px 24px), repeating-linear-gradient(90deg, transparent 0 23px, var(--line) 23px 24px); }
-.shot .frame img { width: 100%; height: 100%; object-fit: contain; background: #fff; }
-.shot .frame span { background: var(--surface); padding: 0.25rem 0.75rem; border-radius: 0.4rem; }
-.shot figcaption { margin-top: 0.6rem; color: var(--text-muted); font-size: 0.95rem; }
-
 section.block { padding: 3.5rem 0; }
 section.block.alt { background: #fff; border-top: 1px solid var(--line); border-bottom: 1px solid var(--line); }
 .block h2 { font-size: clamp(1.6rem, 4vw, 2.2rem); margin-bottom: 2rem; }
-
-/* Adimlar */
-.steps { list-style: none; margin: 0; padding: 0; display: grid; gap: 1.25rem; counter-reset: s; }
-@media (min-width: 768px) { .steps { grid-template-columns: repeat(3, 1fr); } }
-.steps li { counter-increment: s; padding-top: 1rem; border-top: 2px dashed var(--primary); font-weight: 500; font-size: 1.15rem; color: var(--text); }
-.steps li::before { content: counter(s); display: block; font-family: var(--font-head); font-weight: 700; font-size: 2rem; color: var(--amber); line-height: 1.1; margin-bottom: 0.2rem; }
 
 /* Kartlar */
 .cards { display: grid; gap: 1rem; grid-template-columns: 1fr; }
@@ -72,9 +114,6 @@ section.block.alt { background: #fff; border-top: 1px solid var(--line); border-
 .card h3 { font-size: 1.25rem; margin-bottom: 0.5rem; }
 .card p { margin: 0; color: var(--text-secondary); }
 .card code { font-family: var(--font-head); font-weight: 700; color: #8a5606; }
-
-.shots { display: grid; gap: 1.5rem; align-items: start; }
-@media (min-width: 700px) { .shots { grid-template-columns: repeat(2, 1fr); } }
 
 /* Paketler */
 .trial { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 1rem 2rem; background: var(--primary-light); border-radius: 0.75rem; padding: 1.25rem; margin-bottom: 1rem; }
@@ -90,7 +129,8 @@ section.block.alt { background: #fff; border-top: 1px solid var(--line); border-
 
 /* Gizlilik bandi */
 .privacy { background: var(--primary); color: #fff; padding: 2.5rem 0; }
-.privacy p { margin: 0 0 0.75rem; font-family: var(--font-head); font-weight: 600; font-size: clamp(1.3rem, 3.5vw, 1.8rem); line-height: 1.25; }
+.privacy h2 { color: #fff; font-size: clamp(1.6rem, 4vw, 2.2rem); }
+.privacy p { margin: 0 0 1rem; max-width: 42rem; color: #d5dde6; }
 .privacy a { color: #fff; font-weight: 600; }
 .privacy a:hover { color: var(--primary-light); }
 

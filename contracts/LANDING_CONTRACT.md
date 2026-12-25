@@ -105,3 +105,7 @@ Test: `npm run generate` sonrası `dist/index.html` içinde tek ld+json, geçerl
 
 ### L8 · Paketler bölümü (sahibi onayı, 2026-12-25)
 "Sitede fiyat yok" kuralı kalktı: ana sayfada `#paketler` bölümü ve üst çubukta "Paketler" bağlantısı var. Aylık 600 TL, Yıllık 6.000 TL ("2 ay bedava"), 30 gün deneme düğmesi panelde `/signup` açar. Değerler `site.config.mjs`'te; fiyatın asıl kaynağı panel, orada değişince site elle güncellenir. IBAN sitede yok, JSON-LD'de `offers` hâlâ yok. Tablet uygulamasında fiyat/yönlendirme yasağı (CLAUDE.md kural 6) aynen geçerli.
+
+### L9 · Ana sayfa görsel revizesi (sahibi onayı, 2026-12-25)
+Marka aynı. Sıra: lacivert giriş (tablet çerçevesi, ana düğme ücretsiz deneme) → kağıttan tablete (kağıtta sağ boy yok, tablette `?`) → çizim ve kumaş hesabı → teklif ve imalat föyü → Paketler → Referanslar → internetsiz çalışma. "Nasıl çalışır", altı özellik kutusu ve "Ekranlardan" kalktı. Görseller 1.0.33 ekranlarından, örnek firma/müşteri. İkinci adım (ayrı onay): kısa videolar, web panel görseli, sık sorular.
+Üst çubuk sabit: Özellikler, Teklif ve Föy, Paketler, Referanslar + Giriş Yap + Ücretsiz Deneyin; 960 px altında yalnız Paketler, telefonda yalnız Paketler ve Giriş Yap (hamburger yok).
