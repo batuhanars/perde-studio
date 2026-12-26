@@ -24,7 +24,8 @@ export const site = {
   // Paketler: fiyatin asil kaynagi panel (Yonetici > Ayarlar). Orada degisince burasi da elle degisir.
   // Deneme suresinin asil kaynagi da panel (Yonetici > Ayarlar > Deneme).
   trialLabel: '3 ay',
-  // Acilis kampanyasi: ilk 100 firma dolunca null yapilir, trialLabel '30 gün' olur, panelde deneme 30 gune iner.
+  // Acilis kampanyasi: ilk 100 firma dolunca null yapilir, trialLabel '30 gün' olur, panelde deneme 30 gune iner,
+  // panel/src/lib/campaign.ts (yonetim sayaci) null yapilir.
   campaign: {
     title: 'İlk 100 perdeciye açılış kampanyası',
     text: '3 ay ücretsiz kullanın, sonrasında 1 yıl boyunca fiyatınız artmasın.',
