@@ -11,8 +11,8 @@ defineProps<{ settings: ShopSettings }>()
 </script>
 
 <template>
-  <div class="space-y-4">
-    <Card class="space-y-3 p-5">
+  <Card class="gap-0 divide-y p-0">
+    <section class="flex flex-col gap-6 space-y-3 p-5">
       <h3 class="text-muted-foreground text-xs font-bold tracking-widest uppercase">
         {{ $t('settings.allowance.allowanceTitle') }}
       </h3>
@@ -28,9 +28,9 @@ defineProps<{ settings: ShopSettings }>()
         {{ $t('settings.allowance.allowanceEmpty') }}
       </p>
       <p class="text-muted-foreground text-sm">{{ $t('settings.allowance.allowanceNote') }}</p>
-    </Card>
+    </section>
 
-    <Card class="space-y-3 p-5">
+    <section class="flex flex-col gap-6 space-y-3 p-5">
       <h3 class="text-muted-foreground text-xs font-bold tracking-widest uppercase">
         {{ $t('settings.allowance.rulesTitle') }}
       </h3>
@@ -60,9 +60,9 @@ defineProps<{ settings: ShopSettings }>()
         :invalid-text="$t('settings.allowance.ruleInvalid')"
       />
       <p class="text-muted-foreground text-sm">{{ $t('settings.allowance.rulesNote') }}</p>
-    </Card>
+    </section>
 
-    <Card class="space-y-3 p-5">
+    <section class="flex flex-col gap-6 space-y-3 p-5">
       <h3 class="text-muted-foreground text-xs font-bold tracking-widest uppercase">
         {{ $t('settings.allowance.drawingTitle') }}
       </h3>
@@ -75,6 +75,6 @@ defineProps<{ settings: ShopSettings }>()
         :invalid-text="$t('settings.allowance.ruleInvalid')"
       />
       <p class="text-muted-foreground text-sm">{{ $t('settings.allowance.drawingNote') }}</p>
-    </Card>
-  </div>
+    </section>
+  </Card>
 </template>

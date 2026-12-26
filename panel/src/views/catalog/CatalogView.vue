@@ -33,6 +33,7 @@ const { confirm } = useConfirm()
 const write = useCompanyWrite()
 const { t } = useI18n()
 
+const TAB_ITEMS = CATALOG_CATEGORIES.map(({ category, label }) => ({ value: category, label }))
 const category = ref<CatalogCategory>('fabric')
 const query = ref('')
 const brand = ref<string | null>(null)
@@ -130,22 +131,13 @@ async function remove(fabric: Fabric): Promise<void> {
       :error-text="messageFor(companyData.error.value, 'records.errors')"
       @retry="companyData.refetch()"
     >
-      <div class="scroll-mt-4 [overflow-anchor:none]" data-paged-list>
-        <!-- Sekmelerin gri zemini karta oturur: 1 px bindirmeyle kartın üst çizgisini kapatır. -->
-        <Tabs v-model="category" class="relative z-10 -mb-px gap-0">
-          <TabsList
-            class="h-auto w-full flex-wrap rounded-t-xl rounded-b-none border border-b-0 p-1.5 sm:w-fit"
-          >
-            <TabsTrigger
-              v-for="item in CATALOG_CATEGORIES"
-              :key="item.category"
-              :value="item.category"
-            >
-              {{ item.label }}
-            </TabsTrigger>
-          </TabsList>
-        </Tabs>
-        <Card class="gap-0 overflow-hidden rounded-t-none p-0 sm:rounded-tr-xl">
+      <FolderTabs
+        v-model="category"
+        :items="TAB_ITEMS"
+        class="scroll-mt-4 [overflow-anchor:none]"
+        data-paged-list
+      >
+        <Card class="gap-0 overflow-hidden p-0">
           <div class="flex flex-wrap items-center gap-3 border-b px-4 py-3">
             <div class="relative w-full sm:w-72">
               <Search
@@ -233,7 +225,7 @@ async function remove(fabric: Fabric): Promise<void> {
           </Table>
           <ListPager v-model:page="page" :page-count="pageCount" class="border-t px-4 py-3" />
         </Card>
-      </div>
+      </FolderTabs>
     </QueryState>
   </div>
 </template>
