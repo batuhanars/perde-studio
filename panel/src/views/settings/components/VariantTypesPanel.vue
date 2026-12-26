@@ -108,14 +108,21 @@ async function remove(variant: ProductVariant): Promise<void> {
       {{ $t('settings.variants.title') }}
     </h3>
 
-    <div class="bg-muted flex w-fit gap-1 rounded-xl border p-1" role="tablist">
+    <div class="bg-muted relative flex w-fit gap-1 rounded-xl border p-1" role="tablist">
+      <ActiveIndicator class="bg-primary dark:bg-primary" />
       <Button
         v-for="type in VARIANT_PRODUCT_TYPES"
         :key="type"
         type="button"
         size="sm"
         role="tab"
-        :variant="type === product ? 'default' : 'ghost'"
+        variant="ghost"
+        class="relative"
+        :class="
+          type === product &&
+          'text-primary-foreground hover:text-primary-foreground hover:bg-transparent dark:hover:bg-transparent'
+        "
+        :data-state="type === product ? 'active' : 'inactive'"
         :aria-selected="type === product"
         @click="product = type"
       >

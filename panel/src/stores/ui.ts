@@ -18,13 +18,9 @@ export const useUiStore = defineStore('ui', () => {
     theme.value = value
   }
 
-  function toggleTheme(): void {
-    theme.value = theme.value === 'dark' ? 'light' : 'dark'
-  }
-
   function toggleSidebar(): void {
     sidebarCollapsed.value = !sidebarCollapsed.value
   }
 
-  return { theme, sidebarCollapsed, isDark, setTheme, toggleTheme, toggleSidebar }
+  return { theme, sidebarCollapsed, isDark, setTheme, toggleSidebar }
 })

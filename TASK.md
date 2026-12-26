@@ -3004,6 +3004,10 @@ PM yaptı, sahibi üç maddeyi ve gizlilik/KVKK ekini onayladı. Migration `2027
 - [x] Destek: dashboard-template gelen kutusu düzeni; önizleme, sekme sayıları, arama, taslak, Ctrl+Enter, Gönder ve Kapat
 - [x] Migration `20270103000000_support_inbox.sql` canlıda; pgTAP support 105/106 (3 numara önceden var: `rls_auto_enable`)
 
+# Panel: tema ve sekme geçiş animasyonu — 2026-12-26
+
+- [x] Şablondan `ActiveIndicator` (seçili sekmenin zemini kayar) ve `theme-reveal` (yeni tema düğmeden daireyle açılır); tür ayarlarındaki iki seçici de kayar. Hareketi azaltan kullanıcıda ikisi de anında.
+
 # Panel: veri beklerken iskelet — 2026-12-26
 
 - [x] "Yükleniyor..." yazısı kalktı; `LoadingSkeleton` ortak bileşen, `QueryState`'in `skeleton` alanı sayfanın biçimini seçer (liste, tablo, rapor, detay, belge, takvim, ölçü ekranı)

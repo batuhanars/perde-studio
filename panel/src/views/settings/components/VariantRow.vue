@@ -77,13 +77,24 @@ function selectUnit(next: FabricUnit): void {
         <span v-else class="font-semibold">{{ name }}</span>
       </div>
 
-      <div class="bg-muted flex gap-1 rounded-xl border p-1" role="radiogroup" :aria-label="label">
+      <div
+        class="bg-muted relative flex gap-1 rounded-xl border p-1"
+        role="radiogroup"
+        :aria-label="label"
+      >
+        <ActiveIndicator :class="['bg-primary dark:bg-primary', !canWrite && 'opacity-50']" />
         <Button
           v-for="option in UNIT_DISPLAY_ORDER"
           :key="option"
           type="button"
           size="sm"
-          :variant="option === unitDraft ? 'default' : 'ghost'"
+          variant="ghost"
+          class="relative"
+          :class="
+            option === unitDraft &&
+            'text-primary-foreground hover:text-primary-foreground hover:bg-transparent dark:hover:bg-transparent'
+          "
+          :data-state="option === unitDraft ? 'checked' : 'unchecked'"
           :disabled="!canWrite"
           role="radio"
           :aria-checked="option === unitDraft"

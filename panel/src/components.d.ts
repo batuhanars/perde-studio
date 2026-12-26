@@ -11,6 +11,7 @@ export {}
 /* prettier-ignore */
 declare module 'vue' {
   export interface GlobalComponents {
+    ActiveIndicator: typeof import('./components/shared/ActiveIndicator.vue')['default']
     AdminEndsOn: typeof import('./components/shared/AdminEndsOn.vue')['default']
     AdminPlanBadge: typeof import('./components/shared/AdminPlanBadge.vue')['default']
     AlertDialog: typeof import('./components/ui/alert-dialog/AlertDialog.vue')['default']
