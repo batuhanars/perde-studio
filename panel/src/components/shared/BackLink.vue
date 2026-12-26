@@ -22,14 +22,10 @@ const target = computed<RouteLocationRaw>(() => {
     :to="target"
     class="group text-muted-foreground hover:text-foreground focus-visible:ring-ring inline-flex max-w-full items-center gap-2 rounded-lg text-sm transition-colors outline-none focus-visible:ring-3"
   >
-    <span
-      class="bg-card group-hover:bg-primary group-hover:text-primary-foreground group-hover:border-primary flex size-7 shrink-0 items-center justify-center rounded-md border transition-colors"
+    <ArrowLeft
+      class="size-4 shrink-0 transition-transform duration-200 group-hover:-translate-x-1 motion-reduce:transition-none"
       aria-hidden="true"
-    >
-      <ArrowLeft
-        class="size-4 transition-transform group-hover:-translate-x-0.5 motion-reduce:transition-none"
-      />
-    </span>
+    />
     <span class="min-w-0 truncate group-hover:underline group-hover:underline-offset-4">
       <slot />
     </span>

@@ -3000,6 +3000,6 @@ PM yaptı, sahibi üç maddeyi ve gizlilik/KVKK ekini onayladı. Migration `2027
 
 # Panel: destek gelen kutusu + geri düğmesi — 2026-12-26
 
-- [x] `BackLink` ortak bileşen: 11 ekran; hedefte sorgu yoksa listenin son hâline döner (dashboard-template'ten, ok kutusu ve animasyon bizim)
+- [x] `BackLink` ortak bileşen: 11 ekran; hedefte sorgu yoksa listenin son hâline döner (dashboard-template'ten, ok animasyonu bizim)
 - [x] Destek: dashboard-template gelen kutusu düzeni; önizleme, sekme sayıları, arama, taslak, Ctrl+Enter, Gönder ve Kapat
 - [x] Migration `20270103000000_support_inbox.sql` canlıda; pgTAP support 105/106 (3 numara önceden var: `rls_auto_enable`)
