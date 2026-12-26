@@ -2,32 +2,53 @@
 import type { SupportFilter } from '@/types/support'
 import { useAdminSupportList } from '@/composables/useSupport'
 
+const SEARCH_DEBOUNCE_MS = 350
 const FILTERS: SupportFilter[] = ['open', 'answered', 'closed', 'all']
 
 const route = useRoute()
 const router = useRouter()
 
-// Süzgeç ve sayfa adres çubuğunda: talepten geri dönünce aynı yerde kalır.
+// Süzgeç, arama ve sayfa adres çubuğunda: talepten geri dönünce aynı yerde kalır.
 const filter = computed<SupportFilter>({
   get: () => FILTERS.find((f) => f === route.query.status) ?? 'open',
-  set: (status) => void router.replace({ query: { status } }),
+  set: (status) => void router.replace({ query: { ...route.query, status, page: undefined } }),
 })
 const page = computed<number>({
   get: () => Math.max(1, Math.floor(Number(route.query.page)) || 1),
   set: (value) => void router.replace({ query: { ...route.query, page: String(value) } }),
 })
 
-const { t } = useI18n()
-const tabItems = computed(() =>
-  FILTERS.map((value) => ({ value, label: t(`adminSupport.filter.${value}`) })),
+const applied = computed(() => (typeof route.query.q === 'string' ? route.query.q : ''))
+const search = ref(applied.value)
+watchDebounced(
+  search,
+  (value) => {
+    const q = value.trim()
+    if (q !== applied.value)
+      void router.replace({ query: { ...route.query, q: q || undefined, page: undefined } })
+  },
+  { debounce: SEARCH_DEBOUNCE_MS },
 )
-const list = useAdminSupportList(filter, page)
+
+const { t } = useI18n()
+const list = useAdminSupportList(filter, page, applied)
+const tabItems = computed(() =>
+  FILTERS.map((value) => ({
+    value,
+    label: t(`adminSupport.filter.${value}`),
+    count: list.data.value?.counts[value],
+  })),
+)
 const rows = computed(() =>
   (list.data.value?.items ?? []).map((item) => ({
     id: item.id,
     to: { name: 'admin-support-thread', params: { id: item.id }, query: route.query },
+    name: item.companyName ?? '—',
+    meta: `#${item.no} · ${t(`support.category.${item.category}`)}`,
     subject: item.subject,
-    meta: `#${item.no} · ${t(`support.category.${item.category}`)} · ${item.companyName ?? '—'}`,
+    messageCount: item.messageCount,
+    preview: item.lastAuthor === 'admin' ? `${t('support.you')}: ${item.lastBody}` : item.lastBody,
+    draftKey: `admin-${item.id}`,
     status: item.status,
     date: item.lastMessageAt,
   })),
@@ -45,6 +66,7 @@ const pages = computed(() =>
 
     <FolderTabs v-model="filter" :items="tabItems">
       <Card class="gap-0 overflow-hidden p-0">
+        <SupportSearch v-model="search" :placeholder="$t('adminSupport.search')" />
         <QueryState
           padded
           :pending="list.isPending.value"
@@ -52,12 +74,15 @@ const pages = computed(() =>
           :error-text="$t('admin.loadError')"
           @retry="list.refetch()"
         >
-          <EmptyState v-if="!rows.length" bare :text="$t('adminSupport.empty')" />
+          <EmptyState
+            v-if="!rows.length"
+            bare
+            :text="$t(applied ? 'support.noMatch' : 'adminSupport.empty')"
+          />
           <SupportInbox
             v-show="rows.length"
-            :key="`${filter}-${page}`"
+            :key="`${filter}-${page}-${applied}`"
             :rows="rows"
-            bare
             :settled="list.isFetchedAfterMount.value"
           />
 

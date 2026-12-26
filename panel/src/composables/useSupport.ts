@@ -1,4 +1,4 @@
-import { useMutation, useQuery, useQueryClient } from '@tanstack/vue-query'
+import { keepPreviousData, useMutation, useQuery, useQueryClient } from '@tanstack/vue-query'
 import type { SupportCreateInput, SupportFilter } from '@/types/support'
 import { api } from '@/lib/api'
 import { NOTIFICATIONS_KEY } from '@/composables/useNotifications'
@@ -59,10 +59,15 @@ export function useSupportActions() {
   return { create, reply, close, markSeen }
 }
 
-export function useAdminSupportList(status: Ref<SupportFilter>, page: Ref<number>) {
+export function useAdminSupportList(
+  status: Ref<SupportFilter>,
+  page: Ref<number>,
+  search: Ref<string>,
+) {
   return useQuery({
-    queryKey: computed(() => [...ADMIN_SUPPORT_LIST_KEY, status.value, page.value]),
-    queryFn: () => api.adminSupport.list(status.value, page.value),
+    queryKey: computed(() => [...ADMIN_SUPPORT_LIST_KEY, status.value, page.value, search.value]),
+    queryFn: () => api.adminSupport.list(status.value, page.value, search.value),
+    placeholderData: keepPreviousData,
     refetchOnWindowFocus: 'always',
     refetchInterval: ADMIN_POLL_MS,
   })

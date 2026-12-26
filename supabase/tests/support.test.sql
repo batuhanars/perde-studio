@@ -5,7 +5,7 @@ begin;
 
 create extension if not exists pgtap with schema extensions;
 
-select plan(97);
+select plan(106);
 
 -- Firmalar: a (aktif; sahip + calisan + pasif), b (suresi dolmus), x (silinmis). y: sistem yoneticisi.
 create schema t;
@@ -254,6 +254,26 @@ select is((select string_agg(e ->> 'company_id', ',') from jsonb_array_elements(
 select is(public.admin_support_list('open', 2) ->> 'total' || '|' || jsonb_array_length(public.admin_support_list('open', 2) -> 'items'),
   '3|0', '57: sayfalama');
 select throws_ok($$select public.admin_support_list('bekleyen')$$, 'PY422', null, '58: bilinmeyen süzgeç');
+-- Gelen kutusu (DG): özet, sekme sayıları, arama.
+select is((select bool_and((e ->> 'message_count')::int >= 1 and e ->> 'last_author' in ('customer', 'admin') and length(e ->> 'last_body') between 1 and 200)
+  from jsonb_array_elements(public.admin_support_list('all') -> 'items') e), true, 'DG1: son ileti ve sayı her satırda');
+select is((select (j -> 'counts' ->> 'open')::int + (j -> 'counts' ->> 'answered')::int + (j -> 'counts' ->> 'closed')::int
+  from public.admin_support_list('open') j), (public.admin_support_list('all') ->> 'total')::int, 'DG2: sekme sayıları toplamı');
+select is(public.admin_support_list('open') -> 'counts' ->> 'open', '3', 'DG3: bekleyen sayısı');
+select is(public.admin_support_list('all', 1, 'zzyokzz') ->> 'total', '0', 'DG4: eşleşmeyen arama boş');
+select is(public.admin_support_list('all', 1, 'zzyokzz') -> 'counts' ->> 'all', '0', 'DG5: sayılar aramaya uyar');
+select is((select bool_or(e ->> 'id' = (select v::text from ids where k = 'r1'))
+  from jsonb_array_elements(public.admin_support_list('all', 1,
+    '#' || (public.admin_support_get((select v from ids where k = 'r1')) ->> 'no')) -> 'items') e), true, 'DG6: numarayla bulunur');
+select is((select bool_or(e ->> 'id' = (select v::text from ids where k = 'r1'))
+  from jsonb_array_elements(public.admin_support_list('all', 1,
+    upper(public.admin_support_get((select v from ids where k = 'r1')) -> 'messages' -> 0 ->> 'body')) -> 'items') e), true,
+  'DG7: ileti metniyle bulunur');
+reset role;
+select is(app.fold_tr('IĞDIR İstanbul Çağrı ŞÜKÖ'), 'igdir istanbul cagri suko', 'DG8: Türkçe katlama');
+select t.as('a');
+select throws_ok($$select public.admin_support_list('all', 1, 'a')$$, 'PY403', null, 'DG9: yönetici olmayan arayamaz');
+select t.as('y');
 select is(
   (select (j -> 'company' ->> 'owner_email') || '|' || (j -> 'company' ->> 'owner_phone') || '|' || (j -> 'company' ->> 'account_state')
           || '|' || (j -> 'device' ->> 'app_version') || '|' || (j -> 'device' ->> 'device_model')

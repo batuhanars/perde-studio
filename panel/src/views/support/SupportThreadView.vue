@@ -1,4 +1,5 @@
 <script setup lang="ts">
+import { CircleCheck } from 'lucide-vue-next'
 import { toast } from 'vue-sonner'
 import { useSupportActions, useSupportThread } from '@/composables/useSupport'
 import { crumbOverride } from '@/lib/breadcrumb'
@@ -61,7 +62,7 @@ async function onClose(): Promise<void> {
 </script>
 
 <template>
-  <div class="max-w-3xl space-y-6">
+  <div class="max-w-4xl space-y-6">
     <BackLink :to="{ name: 'support' }">
       {{ $t('support.back') }}
     </BackLink>
@@ -73,28 +74,30 @@ async function onClose(): Promise<void> {
       @retry="thread.refetch()"
     >
       <template v-if="data">
-        <div class="space-y-2">
-          <div class="flex flex-wrap items-center gap-2">
-            <SupportStatusBadge :status="data.status" />
-            <span class="text-muted-foreground text-xs">
-              #{{ data.no }} · {{ $t(`support.category.${data.category}`) }}
-            </span>
-          </div>
-          <div class="flex flex-wrap items-start justify-between gap-3">
-            <h1
-              class="text-foreground min-w-0 text-2xl font-bold tracking-tight break-words hyphens-auto"
-            >
+        <div class="flex flex-wrap items-start justify-between gap-3">
+          <div class="min-w-0 space-y-2">
+            <h1 class="text-foreground text-2xl font-bold tracking-tight break-words hyphens-auto">
               {{ data.subject }}
             </h1>
-            <Button
-              v-if="data.status === 'answered'"
-              variant="outline"
-              :disabled="close.isPending.value"
-              @click="onClose"
-            >
-              {{ $t('support.resolve') }}
-            </Button>
+            <div class="flex flex-wrap items-center gap-2">
+              <SupportStatusBadge :status="data.status" />
+              <span class="text-muted-foreground text-xs">
+                #{{ data.no }} · {{ $t(`support.category.${data.category}`) }}
+                <template v-if="data.status === 'closed'">
+                  · {{ $t('support.reopenHint') }}
+                </template>
+              </span>
+            </div>
           </div>
+          <Button
+            v-if="data.status === 'answered'"
+            variant="outline"
+            :disabled="close.isPending.value"
+            @click="onClose"
+          >
+            <CircleCheck class="size-4" aria-hidden="true" />
+            {{ $t('support.resolve') }}
+          </Button>
         </div>
 
         <SupportMessages
@@ -103,19 +106,15 @@ async function onClose(): Promise<void> {
           :settled="thread.isFetchedAfterMount.value"
           viewer="customer"
           :customer-name="companyName"
-        />
-
-        <p v-if="data.status === 'closed'" class="text-muted-foreground text-sm">
-          {{ $t('support.reopenHint') }}
-        </p>
-        <SupportReplyForm
-          :key="id"
-          :draft-key="id"
-          :recipient="$t('support.studio')"
-          :subject="data.subject"
-          :send="send"
-          error-prefix="support.errors"
-        />
+        >
+          <SupportReplyForm
+            :key="id"
+            :draft-key="id"
+            :recipient="$t('support.studio')"
+            :send="send"
+            error-prefix="support.errors"
+          />
+        </SupportMessages>
       </template>
     </QueryState>
   </div>

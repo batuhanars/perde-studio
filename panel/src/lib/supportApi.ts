@@ -5,6 +5,7 @@ import type {
   Announcement,
   SupportCreateInput,
   SupportFilter,
+  SupportListItem,
   SupportMessage,
   SupportSummary,
   SupportThread,
@@ -42,6 +43,15 @@ function summary(r: Row): SupportSummary {
   }
 }
 
+function listItem(r: Row): SupportListItem {
+  return {
+    ...summary(r),
+    messageCount: Number(r.message_count ?? 0),
+    lastAuthor: (r.last_author ?? null) as SupportListItem['lastAuthor'],
+    lastBody: str(r.last_body),
+  }
+}
+
 function message(r: Row): SupportMessage {
   return {
     id: str(r.id),
@@ -57,7 +67,7 @@ function thread(r: Row): SupportThread {
 }
 
 function adminRow(r: Row): AdminSupportRow {
-  return { ...summary(r), companyId: str(r.company_id), companyName: strOrNull(r.company_name) }
+  return { ...listItem(r), companyId: str(r.company_id), companyName: strOrNull(r.company_name) }
 }
 
 function adminThread(r: Row): AdminSupportThread {
@@ -88,8 +98,8 @@ function adminThread(r: Row): AdminSupportThread {
 }
 
 const realSupport = {
-  async list(): Promise<SupportSummary[]> {
-    return ((await rpc('support_list')) as Row[]).map(summary)
+  async list(): Promise<SupportListItem[]> {
+    return ((await rpc('support_list')) as Row[]).map(listItem)
   },
   async get(id: string): Promise<SupportThread> {
     return thread((await rpc('support_get', { p_request: id })) as Row)
@@ -117,12 +127,17 @@ const realSupport = {
 }
 
 const realAdminSupport = {
-  async list(status: SupportFilter, page: number): Promise<AdminSupportPage> {
-    const r = (await rpc('admin_support_list', { p_status: status, p_page: page })) as Row
+  async list(status: SupportFilter, page: number, search: string): Promise<AdminSupportPage> {
+    const r = (await rpc('admin_support_list', {
+      p_status: status,
+      p_page: page,
+      p_search: search,
+    })) as Row
     return {
       total: Number(r.total),
       page: Number(r.page),
       pageSize: Number(r.page_size),
+      counts: r.counts as AdminSupportPage['counts'],
       items: (r.items as Row[]).map(adminRow),
     }
   },

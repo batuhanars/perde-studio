@@ -60,3 +60,13 @@ export function formatDateTime(value: string | null | undefined): string {
   if (!value) return '—'
   return dayjs(value).format('DD.MM.YYYY HH:mm')
 }
+
+/** Gelen kutusu zamanı: bugünse saat, dünse "Dün", bu yılsa gün ve ay, daha eskiyse tarih. */
+export function formatMessageTime(value: string | null | undefined): string {
+  if (!value) return '—'
+  const date = dayjs(value)
+  const now = dayjs()
+  if (date.isSame(now, 'day')) return date.format('HH:mm')
+  if (date.isSame(now.subtract(1, 'day'), 'day')) return 'Dün'
+  return date.format(date.isSame(now, 'year') ? 'D MMM' : 'DD.MM.YYYY')
+}

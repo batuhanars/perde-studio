@@ -1577,8 +1577,23 @@
     },
     "newDescription": "Kategori, konu ve içerik yazıp gönderin.",
     "to": "Alıcı: {name}",
-    "recipient": "Alıcı",
-    "replySubject": "Konu: Re: {subject}",
+    "draft": "Taslak:",
+    "you": "Siz",
+    "messageCount": "{count} ileti",
+    "foldedCount": "{count} ileti katlandı",
+    "expandAll": "Tümünü Aç",
+    "sendAndClose": "Gönder ve Kapat",
+    "sentNotClosed": "Cevabınız gönderildi ama talep kapatılamadı. Talebi Kapat düğmesiyle tekrar deneyin.",
+    "shortcut": "Ctrl + Enter ile gönderin",
+    "search": "Talep no, konu veya ileti ara",
+    "noMatch": "Bu aramaya uyan talep yok.",
+    "filterEmpty": "Bu durumda talep yok.",
+    "filter": {
+      "all": "Hepsi",
+      "open": "Cevap Bekleyen",
+      "answered": "Cevaplanan",
+      "closed": "Kapanan"
+    },
     "answer": "Cevapla",
     "discard": "Vazgeç",
     "back": "Destek taleplerine dön"
@@ -1592,12 +1607,15 @@
       "all": "Hepsi"
     },
     "empty": "Bu süzgeçte talep yok.",
+    "search": "Firma, talep no, konu veya ileti ara",
     "previous": "Önceki",
     "next": "Sonraki",
     "closeDescription": "Firma daha sonra yazarsa talep yeniden açılır.",
     "company": {
       "title": "Firma bilgisi",
       "owner": "Sahibi",
+      "email": "E-posta",
+      "phone": "Telefon",
       "plan": "Paket",
       "ends": "Bitiş: {date}",
       "tablet": "Tablet",
@@ -1768,6 +1786,7 @@
     "noticeSent": "Ödeme bildiriminiz gönderildi.",
     "noticeWithdrawn": "Ödeme bildirimi geri çekildi.",
     "supportSent": "Destek talebiniz gönderildi.",
-    "replySent": "Cevabınız gönderildi."
+    "replySent": "Cevabınız gönderildi.",
+    "replySentAndClosed": "Cevap gönderildi, talep kapatıldı."
   }
 }

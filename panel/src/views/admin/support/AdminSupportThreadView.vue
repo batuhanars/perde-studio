@@ -1,4 +1,5 @@
 <script setup lang="ts">
+import { CircleCheck } from 'lucide-vue-next'
 import { toast } from 'vue-sonner'
 import { useAdminSupportActions, useAdminSupportThread } from '@/composables/useSupport'
 import { crumbOverride } from '@/lib/breadcrumb'
@@ -53,9 +54,12 @@ async function onClose(): Promise<void> {
       :error-text="$t('admin.loadError')"
       @retry="thread.refetch()"
     >
-      <div v-if="data" class="grid items-start gap-6 lg:grid-cols-[minmax(0,1fr)_18rem]">
-        <div class="min-w-0 space-y-6">
-          <div class="space-y-2">
+      <div v-if="data" class="space-y-6">
+        <div class="flex flex-wrap items-start justify-between gap-3">
+          <div class="min-w-0 space-y-2">
+            <h1 class="text-foreground text-2xl font-bold tracking-tight break-words">
+              {{ data.subject }}
+            </h1>
             <div class="flex flex-wrap items-center gap-2">
               <SupportStatusBadge :status="data.status" />
               <span class="text-muted-foreground text-xs">
@@ -63,39 +67,37 @@ async function onClose(): Promise<void> {
                 <template v-if="data.memberName"> · {{ data.memberName }}</template>
               </span>
             </div>
-            <div class="flex flex-wrap items-start justify-between gap-3">
-              <h1 class="text-foreground min-w-0 text-2xl font-bold tracking-tight break-words">
-                {{ data.subject }}
-              </h1>
-              <Button
-                v-if="data.status !== 'closed'"
-                variant="outline"
-                :disabled="close.isPending.value"
-                @click="onClose"
-              >
-                {{ $t('support.close') }}
-              </Button>
-            </div>
           </div>
+          <Button
+            v-if="data.status !== 'closed'"
+            variant="outline"
+            :disabled="close.isPending.value"
+            @click="onClose"
+          >
+            <CircleCheck class="size-4" aria-hidden="true" />
+            {{ $t('support.close') }}
+          </Button>
+        </div>
 
+        <div class="grid items-start gap-6 lg:grid-cols-[minmax(0,1fr)_18rem]">
           <SupportMessages
             :key="id"
             :messages="data.messages"
             :settled="thread.isFetchedAfterMount.value"
             viewer="admin"
             :customer-name="data.company.name ?? '—'"
-          />
-          <SupportReplyForm
-            :key="id"
-            :draft-key="`admin-${id}`"
-            :recipient="data.company.name ?? '—'"
-            :subject="data.subject"
-            :send="send"
-            error-prefix="support.errors"
-          />
+          >
+            <SupportReplyForm
+              :key="id"
+              :draft-key="`admin-${id}`"
+              :recipient="data.company.name ?? '—'"
+              :send="send"
+              :close="() => close.mutateAsync(id)"
+              error-prefix="support.errors"
+            />
+          </SupportMessages>
+          <AdminSupportCompany :thread="data" />
         </div>
-
-        <AdminSupportCompany :thread="data" />
       </div>
     </QueryState>
   </div>

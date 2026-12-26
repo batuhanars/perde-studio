@@ -3,9 +3,9 @@ import type { SupportMessage } from '@/types/support'
 import { useEventListener, usePreferredReducedMotion } from '@vueuse/core'
 import { ArrowDown } from 'lucide-vue-next'
 import { useArrivals } from '@/composables/useArrivals'
-import { formatDateShort, formatDateTime } from '@/lib/format'
+import { formatDateTime, formatMessageTime } from '@/lib/format'
 
-/** Yazışma e-posta gibi: tek kart içinde tam genişlikte iletiler. */
+/** Yazışma e-posta gibi: tek kart içinde tam genişlikte iletiler; varsayılan slot (cevap alanı) kartın altına oturur. */
 const props = defineProps<{
   messages: SupportMessage[]
   /** Yönetici e-posta hatasını da görür. */
@@ -18,28 +18,23 @@ const props = defineProps<{
 
 const { t } = useI18n()
 
-/** Bundan fazla iletide ilk ve son dışındakiler tek satıra katlanır. */
+/** Bundan fazla iletide ilk ve son dışındakiler açılışta tek satıra katlanır. */
 const UNFOLDED_MAX = 3
-const opened = ref<ReadonlySet<string>>(new Set())
 
 const sender = (m: SupportMessage) =>
   m.author === 'admin' ? t('support.studio') : props.customerName
 const recipient = (m: SupportMessage) =>
   m.author === 'admin' ? props.customerName : t('support.studio')
 
-/** Ekranda açık duran iletiler: yenisi gelince katlanmaz, yerinden oynamaz. */
-const pinned = new Set<string>()
-const foldable = (index: number) =>
-  props.messages.length > UNFOLDED_MAX &&
-  index > 0 &&
-  index < props.messages.length - 1 &&
-  !pinned.has(props.messages[index]!.id)
-const isOpen = (m: SupportMessage, index: number) => !foldable(index) || opened.value.has(m.id)
+// Katlama açılışta bir kez kurulur: sonradan gelen ileti okunanları katlayıp yerinden oynatmaz.
+const folded = ref<ReadonlySet<string>>(
+  new Set(props.messages.length > UNFOLDED_MAX ? props.messages.slice(1, -1).map((m) => m.id) : []),
+)
 
 function toggle(id: string): void {
-  const next = new Set(opened.value)
+  const next = new Set(folded.value)
   if (!next.delete(id)) next.add(id)
-  opened.value = next
+  folded.value = next
 }
 
 // Canlı gelen ileti (DR3): vurgu, duyuru ve kaydırma. Sayfa `main` içinde kayar.
@@ -79,11 +74,6 @@ const { fresh } = useArrivals(() => props.messages, {
   id: (m) => m.id,
   settled: () => props.settled,
   onArrive: (arrived) => {
-    const ids = new Set(arrived.map((m) => m.id))
-    const before = props.messages.filter((m) => !ids.has(m.id))
-    const shown = before.length > UNFOLDED_MAX ? before.slice(-1) : before
-    for (const m of shown) pinned.add(m.id)
-
     const incoming = arrived.filter((m) => !own(m))
     keepPlace(incoming)
     if (incoming.length === 0) return
@@ -131,25 +121,49 @@ onBeforeUnmount(() => {
   <div ref="root">
     <p class="sr-only" aria-live="polite">{{ announced }}</p>
     <Card class="gap-0 overflow-hidden p-0">
+      <div
+        v-if="folded.size > 0"
+        class="text-muted-foreground flex items-center justify-between gap-3 border-b px-4 py-1.5 text-xs sm:px-5"
+      >
+        {{ $t('support.foldedCount', { count: folded.size }) }}
+        <Button variant="ghost" size="sm" @click="folded = new Set()">
+          {{ $t('support.expandAll') }}
+        </Button>
+      </div>
       <ol class="divide-y">
         <li
-          v-for="(message, index) in messages"
+          v-for="message in messages"
           :key="message.id"
           :data-message="message.id"
-          :class="highlighted(message) && 'support-fresh support-enter'"
+          :class="[
+            message.author === 'admin' && 'bg-primary/[0.04] dark:bg-primary/10',
+            highlighted(message) && 'support-fresh support-enter',
+          ]"
         >
-          <component
-            :is="foldable(index) ? 'button' : 'div'"
-            :type="foldable(index) ? 'button' : undefined"
-            :aria-expanded="foldable(index) ? isOpen(message, index) : undefined"
-            class="flex w-full items-start gap-3 px-4 py-3 text-left"
-            :class="
-              foldable(index) &&
-              'hover:bg-accent/50 focus-visible:ring-ring cursor-pointer outline-none focus-visible:ring-3 focus-visible:ring-inset'
-            "
-            @click="foldable(index) && toggle(message.id)"
+          <button
+            type="button"
+            :aria-expanded="!folded.has(message.id)"
+            class="hover:bg-accent/40 focus-visible:ring-ring flex w-full cursor-pointer gap-3 px-4 text-left transition-colors outline-none focus-visible:ring-3 focus-visible:ring-inset sm:px-5"
+            :class="folded.has(message.id) ? 'items-center py-2.5' : 'items-start pt-4 pb-3'"
+            @click="toggle(message.id)"
           >
-            <span v-if="isOpen(message, index)" class="min-w-0 flex-1">
+            <InitialsBadge
+              :name="sender(message)"
+              :solid="message.author === 'admin'"
+              :class="folded.has(message.id) && 'scale-80'"
+            />
+            <span
+              v-if="folded.has(message.id)"
+              class="flex min-w-0 flex-1 flex-col sm:flex-row sm:items-baseline sm:gap-3"
+            >
+              <span
+                class="text-foreground truncate text-sm font-semibold sm:max-w-[45%] sm:shrink-0"
+              >
+                {{ sender(message) }}
+              </span>
+              <span class="text-muted-foreground min-w-0 truncate text-sm">{{ message.body }}</span>
+            </span>
+            <span v-else class="min-w-0 flex-1">
               <span class="text-foreground block text-sm font-semibold break-words">
                 {{ sender(message) }}
                 <Badge
@@ -163,40 +177,33 @@ onBeforeUnmount(() => {
                 {{ $t('support.to', { name: recipient(message) }) }}
               </span>
             </span>
-            <span v-else class="flex min-w-0 flex-1 items-baseline gap-2">
-              <span class="text-foreground max-w-[45%] shrink-0 truncate text-sm font-medium">
-                {{ sender(message) }}
-              </span>
-              <span class="text-muted-foreground min-w-0 truncate text-sm">{{ message.body }}</span>
-            </span>
             <time
               :datetime="message.createdAt"
-              class="text-muted-foreground shrink-0 text-xs whitespace-nowrap"
+              :title="formatDateTime(message.createdAt)"
+              class="text-muted-foreground shrink-0 text-xs whitespace-nowrap tabular-nums"
+              :class="!folded.has(message.id) && 'mt-0.5'"
             >
-              <!-- Katlı satırda dar ekranda saat düşer: gönderene ve metne yer kalsın. -->
-              <template v-if="isOpen(message, index)">{{
-                formatDateTime(message.createdAt)
-              }}</template>
-              <template v-else>
-                <span class="sm:hidden">{{ formatDateShort(message.createdAt) }}</span>
-                <span class="hidden sm:inline">{{ formatDateTime(message.createdAt) }}</span>
-              </template>
+              {{
+                folded.has(message.id)
+                  ? formatMessageTime(message.createdAt)
+                  : formatDateTime(message.createdAt)
+              }}
             </time>
-          </component>
+          </button>
           <p
-            v-if="isOpen(message, index)"
-            class="text-foreground px-4 pb-4 text-sm wrap-anywhere whitespace-pre-wrap"
-          >
-            {{ message.body }}
-          </p>
+            v-if="!folded.has(message.id)"
+            class="text-foreground px-4 pb-5 text-sm leading-relaxed wrap-anywhere whitespace-pre-wrap sm:pr-5 sm:pl-17"
+            v-text="message.body"
+          />
           <p
             v-if="viewer === 'admin' && message.emailStatus === 'failed'"
-            class="text-alert-warning px-4 pb-3 text-xs"
+            class="text-alert-warning px-4 pb-3 text-xs sm:pl-17"
           >
             {{ $t(`support.emailFailed.${message.author}`) }}
           </p>
         </li>
       </ol>
+      <slot />
     </Card>
     <Button
       v-if="pendingId"

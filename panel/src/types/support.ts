@@ -34,6 +34,13 @@ export interface SupportSummary {
   lastMessageAt: string
 }
 
+/** Liste satırı: son iletinin başı tek satıra indirilmiş gelir. */
+export interface SupportListItem extends SupportSummary {
+  messageCount: number
+  lastAuthor: SupportMessage['author'] | null
+  lastBody: string
+}
+
 export interface SupportMessage {
   id: string
   author: 'customer' | 'admin'
@@ -47,7 +54,7 @@ export interface SupportThread extends SupportSummary {
   messages: SupportMessage[]
 }
 
-export interface AdminSupportRow extends SupportSummary {
+export interface AdminSupportRow extends SupportListItem {
   companyId: string
   companyName: string | null
 }
@@ -56,6 +63,8 @@ export interface AdminSupportPage {
   total: number
   page: number
   pageSize: number
+  /** Sekme sayıları; aramaya uyar. */
+  counts: Record<SupportFilter, number>
   items: AdminSupportRow[]
 }
 

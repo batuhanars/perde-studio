@@ -4,6 +4,7 @@ import type {
   Announcement,
   SupportCreateInput,
   SupportFilter,
+  SupportListItem,
   SupportMessage,
   SupportStatus,
   SupportSummary,
@@ -20,6 +21,7 @@ import {
   TITLE_MIN,
 } from '@/types/support'
 import { accountState } from '@/lib/account-state'
+import { foldTurkish } from '@/lib/cities'
 import { ApiError } from '@/lib/errors'
 import { ACCOUNT_COMPANIES, ADMIN_EMAILS } from './billing-seed'
 import { readState, sessionEmail } from './billing'
@@ -132,6 +134,16 @@ function toSummary(r: MockRequest): SupportSummary {
   return { id, no, category, subject, status, createdAt, lastMessageAt }
 }
 
+function toListItem(r: MockRequest): SupportListItem {
+  const last = r.messages.at(-1)
+  return {
+    ...toSummary(r),
+    messageCount: r.messages.length,
+    lastAuthor: last?.author ?? null,
+    lastBody: (last?.body ?? '').replace(/\s+/g, ' ').trim().slice(0, 200),
+  }
+}
+
 function clean(value: string, min: number, max: number): string {
   const text = value.trim()
   if (text.length < min || text.length > max) throw new ApiError('invalid_input')
@@ -192,12 +204,12 @@ const firmThread = (r: MockRequest): SupportThread => ({
 })
 
 export const mockSupport = {
-  async list(): Promise<SupportSummary[]> {
+  async list(): Promise<SupportListItem[]> {
     const { id } = await company()
     return requests
       .filter((r) => r.companyId === id)
       .sort(byLast)
-      .map(toSummary)
+      .map(toListItem)
   },
   async get(id: string): Promise<SupportThread> {
     return firmThread(await own(id))
@@ -240,11 +252,19 @@ let announcements: Announcement[] = [
 ]
 
 export const mockAdminSupport = {
-  async list(status: SupportFilter, page: number): Promise<AdminSupportPage> {
+  async list(status: SupportFilter, page: number, search: string): Promise<AdminSupportPage> {
     await asAdmin()
     const wanted = status === 'open' ? 'waiting' : status === 'all' ? null : status
     const companies = readState().companies
-    const rows = requests
+    const nameOf = (r: MockRequest) => companies.find((c) => c.id === r.companyId)?.name ?? null
+    const query = foldTurkish(search.trim())
+    const matched = requests.filter((r) =>
+      [`#${r.no}`, r.subject, nameOf(r) ?? '', ...r.messages.map((m) => m.body)].some((text) =>
+        foldTurkish(text).includes(query),
+      ),
+    )
+    const count = (value: SupportStatus) => matched.filter((r) => r.status === value).length
+    const rows = matched
       .filter((r) => wanted === null || r.status === wanted)
       .sort((a, b) => {
         const waiting = Number(b.status === 'waiting') - Number(a.status === 'waiting')
@@ -255,10 +275,16 @@ export const mockAdminSupport = {
       total: rows.length,
       page,
       pageSize: PAGE_SIZE,
+      counts: {
+        open: count('waiting'),
+        answered: count('answered'),
+        closed: count('closed'),
+        all: matched.length,
+      },
       items: rows.slice((page - 1) * PAGE_SIZE, page * PAGE_SIZE).map((r) => ({
-        ...toSummary(r),
+        ...toListItem(r),
         companyId: r.companyId,
-        companyName: companies.find((c) => c.id === r.companyId)?.name ?? null,
+        companyName: nameOf(r),
       })),
     }
   },

@@ -119,6 +119,7 @@ declare module 'vue' {
     SupportInbox: typeof import('./components/shared/SupportInbox.vue')['default']
     SupportMessages: typeof import('./components/shared/SupportMessages.vue')['default']
     SupportReplyForm: typeof import('./components/shared/SupportReplyForm.vue')['default']
+    SupportSearch: typeof import('./components/shared/SupportSearch.vue')['default']
     SupportStatusBadge: typeof import('./components/shared/SupportStatusBadge.vue')['default']
     Switch: typeof import('./components/ui/switch/Switch.vue')['default']
     Table: typeof import('./components/ui/table/Table.vue')['default']

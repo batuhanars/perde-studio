@@ -3,7 +3,7 @@
  * Klasör sekmesi: sekmelerin gri zemini alttaki karta oturur, ikisi tek parça görünür. Slot'un kökü bir `Card` olmalı;
  * üst köşeleri burada düzlenir, şerit 1 px bindirmeyle kartın üst çizgisini kapatır.
  */
-defineProps<{ items: readonly { value: T; label: string }[] }>()
+defineProps<{ items: readonly { value: T; label: string; count?: number }[] }>()
 const model = defineModel<T>({ required: true })
 </script>
 
@@ -13,8 +13,14 @@ const model = defineModel<T>({ required: true })
       <TabsList
         class="h-auto w-full flex-wrap rounded-t-xl rounded-b-none border border-b-0 p-1.5 sm:w-fit"
       >
-        <TabsTrigger v-for="item in items" :key="item.value" :value="item.value">
+        <TabsTrigger v-for="item in items" :key="item.value" :value="item.value" class="group">
           {{ item.label }}
+          <span
+            v-if="item.count !== undefined"
+            class="text-muted-foreground group-data-[state=active]:bg-primary/10 group-data-[state=active]:text-primary rounded-full px-1.5 text-xs font-semibold tabular-nums"
+          >
+            {{ item.count }}
+          </span>
         </TabsTrigger>
       </TabsList>
     </Tabs>
