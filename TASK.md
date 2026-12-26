@@ -2997,3 +2997,9 @@ PM yaptı, sahibi üç maddeyi ve gizlilik/KVKK ekini onayladı. Migration `2027
 - [x] Kampanya sayacı (`panel/src/lib/campaign.ts`; dolunca `null`)
 - [x] Gizlilik + KVKK metni: kullanım durumu ve görüşme notları. `activity_log` bilerek kullanılmaz (metin onu destek/hata gidermeye ayırır)
 - [x] pgTAP 37/37, panel build/tsc/lint, örnek veriyle bilgisayar + 390 px + koyu tema
+
+# Panel: destek gelen kutusu + geri düğmesi — 2026-12-26
+
+- [x] `BackLink` ortak bileşen: 11 ekran; hedefte sorgu yoksa listenin son hâline döner (dashboard-template'ten, ok kutusu ve animasyon bizim)
+- [x] Destek: dashboard-template gelen kutusu düzeni; önizleme, sekme sayıları, arama, taslak, Ctrl+Enter, Gönder ve Kapat
+- [x] Migration `20270103000000_support_inbox.sql` canlıda; pgTAP support 105/106 (3 numara önceden var: `rls_auto_enable`)
