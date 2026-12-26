@@ -36,6 +36,7 @@ import { mockEditHoldClaim, mockEditHoldRelease, mockEditHoldStatus } from '@/li
 import { getPanelClientId } from '@/lib/clientId'
 import { calendarApi } from '@/lib/calendarApi'
 import { adminSupportApi, supportApi } from '@/lib/supportApi'
+import { followupApi } from '@/lib/followupApi'
 import { logsApi } from '@/lib/logsApi'
 import { mockLogsApi } from '@/lib/mocks/logs'
 import {
@@ -796,6 +797,7 @@ export const api = {
   calendar: calendarApi,
   support: supportApi,
   adminSupport: adminSupportApi,
+  followup: followupApi,
   auth: USE_MOCKS
     ? {
         getUser: mock.mockGetUser,

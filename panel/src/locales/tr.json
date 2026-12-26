@@ -575,7 +575,6 @@
         "reference": "Referans",
         "plan": "Paket",
         "ends": "Bitiş",
-        "orders": "Açılan sipariş",
         "created": "Kayıt",
         "deleted": "Silinme tarihi"
       }
@@ -672,11 +671,55 @@
       "noCompany": "Firma yok",
       "provinces": "İller",
       "allProvinces": "Bütün iller",
-      "noProvince": "İli yazılmış firma yok."
+      "noProvince": "İli yazılmış firma yok.",
+      "reminder": "Hatırlatma: {name}"
     },
     "ends": {
       "left": "{days} gün kaldı",
       "past": "{days} gün önce bitti"
+    },
+    "usage": {
+      "lastUsed": "Son kullanım",
+      "lastOrder": "Son sipariş",
+      "orders": "{count} sipariş açtı",
+      "never": "Hiç girmedi",
+      "today": "Bugün",
+      "yesterday": "Dün",
+      "daysAgo": "{days} gün önce"
+    },
+    "followup": {
+      "title": "Aramanız iyi olur",
+      "empty": "Bütün firmalar uygulamayı kullanıyor.",
+      "never_used": "Hiç girmedi",
+      "idle": "{days} gündür girmedi",
+      "no_order": "Sipariş açmadı"
+    },
+    "campaign": {
+      "title": "Açılış kampanyası: ilk {limit} perdeci",
+      "left": "{count} yer kaldı",
+      "full": "Kampanya doldu. Ayarlar > Paketler'den deneme süresini 30 güne indirin, sitedeki kampanya yazısı da kaldırılmalı."
+    },
+    "notes": {
+      "title": "Görüşme notları",
+      "newLabel": "Yeni not",
+      "editLabel": "Notu düzelt",
+      "placeholder": "Ne konuştunuz, ne istedi?",
+      "remind": "Hatırlatma günü (isteğe bağlı)",
+      "add": "Not Ekle",
+      "update": "Kaydet",
+      "empty": "Bu firmayla ilgili not yok.",
+      "remindBadge": "Hatırlatma: {date}",
+      "done": "Tamam",
+      "undo": "Yeniden hatırlat",
+      "edit": "Düzelt",
+      "delete": "Sil",
+      "saved": "Not kaydedildi.",
+      "doneToast": "Hatırlatma tamamlandı.",
+      "undoneToast": "Hatırlatma yeniden açıldı.",
+      "deleted": "Not silindi.",
+      "deleteTitle": "Not silinsin mi?",
+      "deleteDescription": "Silinen not geri getirilemez.",
+      "hint": "Notları yalnız siz görürsünüz. Günü gelen hatırlatma Genel Bakış'ta çıkar."
     }
   },
   "settings": {

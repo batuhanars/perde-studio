@@ -2987,3 +2987,13 @@ PM yaptı, sahibi onayladı. Sunucu değişikliği yok (`admin_companies`, `admi
 - [x] Ödeme, Firmalar, Silme, Destek, Kayıtlar, Ayarlar: klasör sekmesi; firma sayfası sayı kartları + sekmeler; Duyurular tek kart
 - [x] Panel build, vue-tsc, lint; örnek veriyle bilgisayar, 390 px ve koyu tema; ödeme onayı sayılara yansıyor
 - [ ] Aylara göre yeni kayıt grafiği: firma sayısı artınca
+
+# Yönetim paneli: takip — 2026-12-26
+
+PM yaptı, sahibi üç maddeyi ve gizlilik/KVKK ekini onayladı. Migration `20270102000000_admin_followup` uzakta.
+
+- [x] Kullanım durumu: son kullanım (tablet açılışı + oturum), son sipariş; Genel Bakış "Aramanız iyi olur" (7 gün, süresizler hariç)
+- [x] Görüşme notları + hatırlatma günü (`company_notes`, hesap silinince gider)
+- [x] Kampanya sayacı (`panel/src/lib/campaign.ts`; dolunca `null`)
+- [x] Gizlilik + KVKK metni: kullanım durumu ve görüşme notları. `activity_log` bilerek kullanılmaz (metin onu destek/hata gidermeye ayırır)
+- [x] pgTAP 37/37, panel build/tsc/lint, örnek veriyle bilgisayar + 390 px + koyu tema

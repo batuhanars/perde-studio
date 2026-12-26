@@ -186,6 +186,8 @@ declare global {
   const useCloned: typeof import('@vueuse/core').useCloned
   const useColorMode: typeof import('@vueuse/core').useColorMode
   const useCompanyData: typeof import('./composables/useCompanyData').useCompanyData
+  const useCompanyNotes: typeof import('./composables/useFollowup').useCompanyNotes
+  const useCompanyUsage: typeof import('./composables/useFollowup').useCompanyUsage
   const useCompanyWrite: typeof import('./composables/useCompanyWrite').useCompanyWrite
   const useCompleteDeletion: typeof import('./composables/useAdminDeletions').useCompleteDeletion
   const useConfirm: typeof import('./composables/useConfirm').useConfirm
@@ -212,6 +214,7 @@ declare global {
   const useDocumentVisibility: typeof import('@vueuse/core').useDocumentVisibility
   const useDraggable: typeof import('@vueuse/core').useDraggable
   const useDropZone: typeof import('@vueuse/core').useDropZone
+  const useDueReminders: typeof import('./composables/useFollowup').useDueReminders
   const useElementBounding: typeof import('@vueuse/core').useElementBounding
   const useElementByPoint: typeof import('@vueuse/core').useElementByPoint
   const useElementHover: typeof import('@vueuse/core').useElementHover
@@ -263,6 +266,7 @@ declare global {
   const useMutationObserver: typeof import('@vueuse/core').useMutationObserver
   const useNavigatorLanguage: typeof import('@vueuse/core').useNavigatorLanguage
   const useNetwork: typeof import('@vueuse/core').useNetwork
+  const useNoteWrites: typeof import('./composables/useFollowup').useNoteWrites
   const useNotifications: typeof import('./composables/useNotifications').useNotifications
   const useNow: typeof import('@vueuse/core').useNow
   const useObjectUrl: typeof import('@vueuse/core').useObjectUrl
@@ -589,6 +593,8 @@ declare module 'vue' {
     readonly useCloned: UnwrapRef<typeof import('@vueuse/core')['useCloned']>
     readonly useColorMode: UnwrapRef<typeof import('@vueuse/core')['useColorMode']>
     readonly useCompanyData: UnwrapRef<typeof import('./composables/useCompanyData')['useCompanyData']>
+    readonly useCompanyNotes: UnwrapRef<typeof import('./composables/useFollowup')['useCompanyNotes']>
+    readonly useCompanyUsage: UnwrapRef<typeof import('./composables/useFollowup')['useCompanyUsage']>
     readonly useCompanyWrite: UnwrapRef<typeof import('./composables/useCompanyWrite')['useCompanyWrite']>
     readonly useCompleteDeletion: UnwrapRef<typeof import('./composables/useAdminDeletions')['useCompleteDeletion']>
     readonly useConfirm: UnwrapRef<typeof import('./composables/useConfirm')['useConfirm']>
@@ -615,6 +621,7 @@ declare module 'vue' {
     readonly useDocumentVisibility: UnwrapRef<typeof import('@vueuse/core')['useDocumentVisibility']>
     readonly useDraggable: UnwrapRef<typeof import('@vueuse/core')['useDraggable']>
     readonly useDropZone: UnwrapRef<typeof import('@vueuse/core')['useDropZone']>
+    readonly useDueReminders: UnwrapRef<typeof import('./composables/useFollowup')['useDueReminders']>
     readonly useElementBounding: UnwrapRef<typeof import('@vueuse/core')['useElementBounding']>
     readonly useElementByPoint: UnwrapRef<typeof import('@vueuse/core')['useElementByPoint']>
     readonly useElementHover: UnwrapRef<typeof import('@vueuse/core')['useElementHover']>
@@ -665,6 +672,7 @@ declare module 'vue' {
     readonly useMutationObserver: UnwrapRef<typeof import('@vueuse/core')['useMutationObserver']>
     readonly useNavigatorLanguage: UnwrapRef<typeof import('@vueuse/core')['useNavigatorLanguage']>
     readonly useNetwork: UnwrapRef<typeof import('@vueuse/core')['useNetwork']>
+    readonly useNoteWrites: UnwrapRef<typeof import('./composables/useFollowup')['useNoteWrites']>
     readonly useNotifications: UnwrapRef<typeof import('./composables/useNotifications')['useNotifications']>
     readonly useNow: UnwrapRef<typeof import('@vueuse/core')['useNow']>
     readonly useObjectUrl: UnwrapRef<typeof import('@vueuse/core')['useObjectUrl']>

@@ -3,6 +3,8 @@ import type { AdminCompanyRow } from '@/types/api'
 import { formatDateShort } from '@/lib/format'
 
 defineProps<{ companies: AdminCompanyRow[] }>()
+
+const usage = useCompanyUsage()
 </script>
 
 <template>
@@ -14,7 +16,7 @@ defineProps<{ companies: AdminCompanyRow[] }>()
         <TableHead>{{ $t('admin.companies.columns.reference') }}</TableHead>
         <TableHead>{{ $t('admin.companies.columns.plan') }}</TableHead>
         <TableHead>{{ $t('admin.companies.columns.ends') }}</TableHead>
-        <TableHead class="text-right">{{ $t('admin.companies.columns.orders') }}</TableHead>
+        <TableHead>{{ $t('admin.usage.lastUsed') }}</TableHead>
         <TableHead>{{ $t('admin.companies.columns.created') }}</TableHead>
       </TableRow>
     </TableHeader>
@@ -47,7 +49,16 @@ defineProps<{ companies: AdminCompanyRow[] }>()
         <TableCell class="font-mono">{{ c.paymentReference }}</TableCell>
         <TableCell><AdminPlanBadge :plan-code="c.planCode" :status="c.status" /></TableCell>
         <TableCell><AdminEndsOn :ends-on="c.subscriptionEndsOn" /></TableCell>
-        <TableCell class="text-right">{{ c.ordersCreated }}</TableCell>
+        <TableCell class="whitespace-nowrap">
+          <LastUsed
+            v-if="usage.query.isSuccess.value"
+            :at="usage.byCompany.value.get(c.id)?.lastUsedAt"
+          />
+          <template v-else>—</template>
+          <span class="text-muted-foreground block text-xs">
+            {{ $t('admin.usage.orders', { count: c.ordersCreated }) }}
+          </span>
+        </TableCell>
         <TableCell class="whitespace-nowrap">{{ formatDateShort(c.createdAt) }}</TableCell>
       </TableRow>
     </TableBody>

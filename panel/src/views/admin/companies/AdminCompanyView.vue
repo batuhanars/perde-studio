@@ -6,6 +6,7 @@ import { formatDate } from '@/lib/format'
 import AdminCompanyChanges from './components/AdminCompanyChanges.vue'
 import AdminCompanyDevices from './components/AdminCompanyDevices.vue'
 import AdminCompanyCounts from './components/AdminCompanyCounts.vue'
+import AdminCompanyNotes from './components/AdminCompanyNotes.vue'
 import AdminCompanyNotices from './components/AdminCompanyNotices.vue'
 import AdminCompanyProfile from './components/AdminCompanyProfile.vue'
 import AdminTrialForm from './components/AdminTrialForm.vue'
@@ -19,8 +20,9 @@ const company = useQuery({
   queryFn: () => api.admin.company(companyId.value),
 })
 
-const tab = ref<'notices' | 'changes' | 'devices'>('notices')
+const tab = ref<'notes' | 'notices' | 'changes' | 'devices'>('notes')
 const tabItems = computed(() => [
+  { value: 'notes' as const, label: t('admin.notes.title') },
   { value: 'notices' as const, label: t('admin.company.notices') },
   { value: 'changes' as const, label: t('admin.company.changes') },
   { value: 'devices' as const, label: t('admin.company.devices.title') },
@@ -83,7 +85,11 @@ const tabItems = computed(() => [
         <div class="grid items-start gap-6 xl:grid-cols-[minmax(0,1fr)_22rem]">
           <FolderTabs v-model="tab" :items="tabItems" class="min-w-0">
             <Card class="gap-0 overflow-hidden p-0">
-              <AdminCompanyNotices v-if="tab === 'notices'" :notices="company.data.value.notices" />
+              <AdminCompanyNotes v-if="tab === 'notes'" :company-id="company.data.value.id" />
+              <AdminCompanyNotices
+                v-else-if="tab === 'notices'"
+                :notices="company.data.value.notices"
+              />
               <AdminCompanyChanges
                 v-else-if="tab === 'changes'"
                 :changes="company.data.value.changes"

@@ -80,6 +80,7 @@ declare module 'vue' {
     InitialsBadge: typeof import('./components/shared/InitialsBadge.vue')['default']
     Input: typeof import('./components/ui/input/Input.vue')['default']
     Label: typeof import('./components/ui/label/Label.vue')['default']
+    LastUsed: typeof import('./components/shared/LastUsed.vue')['default']
     ListPager: typeof import('./components/shared/ListPager.vue')['default']
     PaymentStatusBadge: typeof import('./components/shared/PaymentStatusBadge.vue')['default']
     PendingPaymentNotice: typeof import('./components/shared/PendingPaymentNotice.vue')['default']

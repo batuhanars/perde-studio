@@ -1,11 +1,14 @@
 <script setup lang="ts">
-import { Banknote, ChevronRight, MessagesSquare, Trash2 } from 'lucide-vue-next'
+import { formatDate } from '@/lib/format'
+import { BellRing, Banknote, ChevronRight, MessagesSquare, Trash2 } from 'lucide-vue-next'
 import { useWaitingSupportCount } from '@/composables/useSupport'
 
 /** Yöneticiyi bekleyen işler; sayılar sol menü rozetleriyle aynı kaynaktan. */
 const payments = usePendingPaymentCount()
 const support = useWaitingSupportCount()
 const deletions = usePendingDeletionCount()
+
+const reminders = useDueReminders()
 
 const items = computed(() => [
   { name: 'admin-payments', key: 'payments', icon: Banknote, count: payments.value },
@@ -19,7 +22,7 @@ const items = computed(() => [
     <h2 class="text-foreground px-5 pt-5 pb-3 text-sm font-semibold">
       {{ $t('admin.overview.waiting') }}
     </h2>
-    <ul class="divide-border/60 divide-y border-t">
+    <ul class="divide-border/60 max-h-90 divide-y overflow-y-auto border-t">
       <li v-for="item in items" :key="item.name">
         <RouterLink
           :to="{ name: item.name }"
@@ -45,6 +48,27 @@ const items = computed(() => [
           >
             {{ item.count }}
           </span>
+          <ChevronRight class="text-muted-foreground size-4 shrink-0" aria-hidden="true" />
+        </RouterLink>
+      </li>
+      <li v-for="r in reminders.data.value" :key="r.id">
+        <RouterLink
+          :to="{ name: 'admin-company', params: { id: r.companyId } }"
+          class="hover:bg-muted/50 flex items-center gap-3 px-5 py-3 transition-colors"
+        >
+          <span
+            class="bg-alert-info-bg text-alert-info flex size-9 shrink-0 items-center justify-center rounded-lg"
+            aria-hidden="true"
+          >
+            <BellRing class="size-4" />
+          </span>
+          <span class="min-w-0 flex-1">
+            <span class="text-foreground block truncate text-sm font-medium">
+              {{ $t('admin.overview.reminder', { name: r.companyName }) }}
+            </span>
+            <span class="text-muted-foreground block truncate text-xs">{{ r.body }}</span>
+          </span>
+          <span class="text-muted-foreground shrink-0 text-xs">{{ formatDate(r.remindOn) }}</span>
           <ChevronRight class="text-muted-foreground size-4 shrink-0" aria-hidden="true" />
         </RouterLink>
       </li>

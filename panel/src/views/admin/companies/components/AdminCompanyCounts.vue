@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import { CalendarClock, ClipboardList, FilePlus2, Users } from 'lucide-vue-next'
+import { Activity, CalendarClock, ClipboardList, Users } from 'lucide-vue-next'
 import type { AdminCompanyDetail } from '@/types/api'
 import { showsExpiry } from '@/lib/accountCard'
 import { daysBetween, istanbulToday } from '@/lib/dates'
@@ -9,6 +9,8 @@ import { formatDate, formatNumber } from '@/lib/format'
 const props = defineProps<{ company: AdminCompanyDetail }>()
 
 const { t } = useI18n()
+const usage = useCompanyUsage()
+const current = computed(() => usage.byCompany.value.get(props.company.id))
 /** Bitiş günü dahil; 0 ve altı = bitti. */
 const remaining = computed(() => daysBetween(istanbulToday(), props.company.subscriptionEndsOn) + 1)
 const whole = (value: number) => formatNumber(Math.round(value))
@@ -33,6 +35,26 @@ function daysText(value: number): string {
       >
         <p>{{ $t('admin.company.ends') }}: {{ formatDate(company.subscriptionEndsOn) }}</p>
       </StatCard>
+      <Card class="h-full gap-0 p-5">
+        <div class="flex items-center justify-between gap-3">
+          <p class="text-muted-foreground min-w-0 text-sm font-medium">
+            {{ $t('admin.usage.lastUsed') }}
+          </p>
+          <span
+            class="bg-primary/10 text-primary flex size-8 shrink-0 items-center justify-center rounded-lg"
+            aria-hidden="true"
+          >
+            <Activity class="size-4" />
+          </span>
+        </div>
+        <p class="text-foreground mt-2 text-2xl font-bold tracking-tight">
+          <LastUsed v-if="usage.query.isSuccess.value" :at="current?.lastUsedAt" />
+          <template v-else>—</template>
+        </p>
+        <p class="text-muted-foreground mt-1 text-xs">
+          {{ $t('admin.usage.lastOrder') }}: {{ formatDate(current?.lastOrderAt) }}
+        </p>
+      </Card>
       <StatCard
         :label="$t('admin.company.customers')"
         :value="company.counts.customers"
@@ -44,13 +66,9 @@ function daysText(value: number): string {
         :value="company.counts.orders"
         :format="whole"
         :icon="ClipboardList"
-      />
-      <StatCard
-        :label="$t('admin.company.ordersCreated')"
-        :value="company.counts.ordersCreated"
-        :format="whole"
-        :icon="FilePlus2"
-      />
+      >
+        <p>{{ $t('admin.company.ordersCreated') }}: {{ company.counts.ordersCreated }}</p>
+      </StatCard>
     </div>
     <p class="text-muted-foreground text-xs">{{ $t('admin.company.privacy') }}</p>
   </section>
