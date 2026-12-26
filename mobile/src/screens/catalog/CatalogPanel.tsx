@@ -126,35 +126,34 @@ export function CatalogPanel({ initialCategory = 'fabric', onSummaryChange }: Ca
         )}
       </View>
 
-      {brands.length > 0 && (
-        <View className="pb-3">
-          <ScrollView horizontal showsHorizontalScrollIndicator={false} contentContainerClassName="gap-2 px-6">
-            {[null, ...brands].map((option) => {
-              const selected = option === brand;
-              return (
-                <Pressable
-                  key={option ?? '__all'}
-                  onPress={() => setSelectedBrand(option)}
-                  accessibilityLabel={option ?? 'Tümü'}
-                  className={
-                    selected
-                      ? 'items-center justify-center rounded-full border-[1.5px] border-primary bg-primary px-4'
-                      : 'items-center justify-center rounded-full border-[1.5px] border-line-strong bg-white px-4'
-                  }
-                  style={{ minHeight: TOUCH.rowMin }}
+      {/* Marka satırı hep yerinde: marka her grupta girilebilir; grupta marka yoksa yalnız "Tümü" durur. */}
+      <View className="pb-3">
+        <ScrollView horizontal showsHorizontalScrollIndicator={false} contentContainerClassName="gap-2 px-6">
+          {[null, ...brands].map((option) => {
+            const selected = option === brand;
+            return (
+              <Pressable
+                key={option ?? '__all'}
+                onPress={() => setSelectedBrand(option)}
+                accessibilityLabel={option ?? 'Tümü'}
+                className={
+                  selected
+                    ? 'items-center justify-center rounded-full border-[1.5px] border-primary bg-primary px-4'
+                    : 'items-center justify-center rounded-full border-[1.5px] border-line-strong bg-white px-4'
+                }
+                style={{ minHeight: TOUCH.rowMin }}
+              >
+                <AppText
+                  variant="body"
+                  className={selected ? 'font-sans-bold text-[15.5px] text-white' : 'font-sans-bold text-[15.5px] text-text-secondary'}
                 >
-                  <AppText
-                    variant="body"
-                    className={selected ? 'font-sans-bold text-[15.5px] text-white' : 'font-sans-bold text-[15.5px] text-text-secondary'}
-                  >
-                    {option ?? 'Tümü'}
-                  </AppText>
-                </Pressable>
-              );
-            })}
-          </ScrollView>
-        </View>
-      )}
+                  {option ?? 'Tümü'}
+                </AppText>
+              </Pressable>
+            );
+          })}
+        </ScrollView>
+      </View>
 
       {emptyMessage !== null ? (
         <BrandWatermark>

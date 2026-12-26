@@ -2971,3 +2971,10 @@ Küçük tur, PM yaptı, sahibi onayladı. Tablette sayfa düğmesi yok: düz ka
 - [x] Emülatör, 600 sahte ürün: katalog açılışı ~29 sn → 0,2 sn; arama tuş başına 0,1 sn
 - [x] jest 3430/3430, tsc, panel build + lint
 - [x] Emülatör 1.0.35 / kod 36: katalog listesi, satır menüsü, düzenleme formu, fiyat penceresinde ürün seçimi
+
+# Katalogda marka süzgeci her sekmede, sürüm 1.0.36 — 2026-12-26
+
+Küçük tur, PM yaptı, sahibi istedi. Grupta markalı ürün yokken süzgeç kalkıyordu; artık yerinde durur (panelde pasif seçim, tablette yalnız "Tümü"). Panelde Katalog ve Ayarlar sekmeleri kartla bütün (`FolderTabs`).
+
+- [x] jest 3430/3430, tsc, panel build + lint
+- [x] Emülatör 1.0.36 / kod 37: beş sekmede marka satırı, marka seçimi
