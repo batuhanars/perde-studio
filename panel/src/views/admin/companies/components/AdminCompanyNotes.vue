@@ -154,7 +154,7 @@ function reminderTone(note: CompanyNote): 'neutral' | 'warning' | 'info' {
               variant="ghost"
               size="icon"
               :aria-label="$t('admin.notes.undo')"
-              :title="$t('admin.notes.undo')"
+              :data-tip="$t('admin.notes.undo')"
               @click="setDone(note, false)"
             >
               <Undo2 aria-hidden="true" />
@@ -163,7 +163,7 @@ function reminderTone(note: CompanyNote): 'neutral' | 'warning' | 'info' {
               variant="ghost"
               size="icon"
               :aria-label="$t('admin.notes.edit')"
-              :title="$t('admin.notes.edit')"
+              :data-tip="$t('admin.notes.edit')"
               @click="edit(note)"
             >
               <Pencil aria-hidden="true" />
@@ -172,7 +172,7 @@ function reminderTone(note: CompanyNote): 'neutral' | 'warning' | 'info' {
               variant="ghost"
               size="icon"
               :aria-label="$t('admin.notes.delete')"
-              :title="$t('admin.notes.delete')"
+              :data-tip="$t('admin.notes.delete')"
               @click="remove(note)"
             >
               <Trash2 aria-hidden="true" />

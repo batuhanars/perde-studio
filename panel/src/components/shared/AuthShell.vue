@@ -55,7 +55,8 @@ const { t } = useI18n()
       <div class="absolute top-4 right-4">
         <button
           class="border-border text-muted-foreground hover:bg-accent flex size-9 items-center justify-center rounded-lg border transition-colors"
-          :title="t('theme.toggle')"
+          :data-tip="t('theme.toggle')"
+          :aria-label="t('theme.toggle')"
           @click="toggleTheme"
         >
           <Sun v-if="isDark" class="size-4" />

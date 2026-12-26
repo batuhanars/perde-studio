@@ -99,7 +99,9 @@ defineEmits<{ approve: [AdminPaymentNotice]; reject: [AdminPaymentNotice] }>()
               'text-right whitespace-nowrap',
               n.amountTry !== n.planPriceTry ? 'text-alert-warning font-semibold' : '',
             ]"
-            :title="n.amountTry !== n.planPriceTry ? $t('admin.payments.priceDiffers') : undefined"
+            :data-tip="
+              n.amountTry !== n.planPriceTry ? $t('admin.payments.priceDiffers') : undefined
+            "
           >
             <TriangleAlert
               v-if="n.amountTry !== n.planPriceTry"

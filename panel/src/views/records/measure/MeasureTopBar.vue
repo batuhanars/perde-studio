@@ -24,7 +24,7 @@ const emit = defineEmits<{ back: []; finish: []; retry: [] }>()
       type="button"
       class="border-line-strong hover:bg-accent focus-visible:ring-ring bg-card text-text-secondary grid size-12 shrink-0 place-items-center rounded-xl border outline-none focus-visible:ring-3"
       :aria-label="$t('records.measureEdit.back')"
-      :title="$t('records.measureEdit.back')"
+      :data-tip="$t('records.measureEdit.back')"
       data-testid="measure-back"
       @click="emit('back')"
     >

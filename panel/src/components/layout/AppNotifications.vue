@@ -65,7 +65,7 @@ function open(item: AppNotification): void {
       <button
         class="text-muted-foreground hover:bg-accent hover:text-accent-foreground focus-visible:ring-ring relative flex size-9 items-center justify-center rounded-lg transition-colors outline-none focus-visible:ring-3"
         :aria-label="buttonLabel"
-        :title="t('notifications.title')"
+        :data-tip="t('notifications.title')"
       >
         <Bell class="size-5" />
         <span

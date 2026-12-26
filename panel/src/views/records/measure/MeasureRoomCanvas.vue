@@ -642,7 +642,7 @@ const { t } = useI18n()
         size="icon-sm"
         class="bg-card"
         :aria-label="$t('records.measureEdit.canvas.shortcuts.open')"
-        :title="$t('records.measureEdit.canvas.shortcuts.open')"
+        :data-tip="$t('records.measureEdit.canvas.shortcuts.open')"
         :aria-expanded="helpOpen"
         @click="helpOpen = !helpOpen"
       >

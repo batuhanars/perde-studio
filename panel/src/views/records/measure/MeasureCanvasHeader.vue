@@ -41,7 +41,7 @@ const emit = defineEmits<{ addWindow: []; undo: []; redo: [] }>()
           class="border-line-strong hover:bg-accent focus-visible:ring-ring bg-card text-text-secondary grid size-12 place-items-center rounded-xl border outline-none focus-visible:ring-3 disabled:pointer-events-none disabled:opacity-[0.42]"
           :disabled="!canUndo"
           :aria-label="$t('records.measureEdit.history.undo')"
-          :title="`${$t('records.measureEdit.history.undo')} (Ctrl+Z)`"
+          :data-tip="`${$t('records.measureEdit.history.undo')} (Ctrl+Z)`"
           data-testid="undo"
           @click="emit('undo')"
         >
@@ -52,7 +52,7 @@ const emit = defineEmits<{ addWindow: []; undo: []; redo: [] }>()
           class="border-line-strong hover:bg-accent focus-visible:ring-ring bg-card text-text-secondary grid size-12 place-items-center rounded-xl border outline-none focus-visible:ring-3 disabled:pointer-events-none disabled:opacity-[0.42]"
           :disabled="!canRedo"
           :aria-label="$t('records.measureEdit.history.redo')"
-          :title="`${$t('records.measureEdit.history.redo')} (Ctrl+Y)`"
+          :data-tip="`${$t('records.measureEdit.history.redo')} (Ctrl+Y)`"
           data-testid="redo"
           @click="emit('redo')"
         >

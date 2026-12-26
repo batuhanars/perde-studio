@@ -79,7 +79,7 @@ const { fresh } = useArrivals(() => props.rows, {
             </span>
             <time
               :datetime="row.date"
-              :title="formatDateTime(row.date)"
+              :data-tip="formatDateTime(row.date)"
               class="text-muted-foreground shrink-0 text-xs whitespace-nowrap tabular-nums"
             >
               {{ formatMessageTime(row.date) }}
@@ -96,7 +96,7 @@ const { fresh } = useArrivals(() => props.rows, {
             <span
               v-if="row.messageCount > 1"
               class="text-muted-foreground shrink-0 text-xs tabular-nums"
-              :title="$t('support.messageCount', { count: row.messageCount })"
+              :data-tip="$t('support.messageCount', { count: row.messageCount })"
             >
               ({{ row.messageCount }})
             </span>

@@ -179,7 +179,7 @@ onBeforeUnmount(() => {
             </span>
             <time
               :datetime="message.createdAt"
-              :title="formatDateTime(message.createdAt)"
+              :data-tip="formatDateTime(message.createdAt)"
               class="text-muted-foreground shrink-0 text-xs whitespace-nowrap tabular-nums"
               :class="!folded.has(message.id) && 'mt-0.5'"
             >

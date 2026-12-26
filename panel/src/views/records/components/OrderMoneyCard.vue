@@ -91,7 +91,7 @@ function editKind(key: string): SheetKind | null {
                 variant="ghost"
                 size="icon-sm"
                 :aria-label="`${row.label}: ${$t('records.order.money.edit')}`"
-                :title="
+                :data-tip="
                   row.key === 'discount' && !discountOpen
                     ? $t('records.order.money.lockedHint')
                     : edit.lockedByOther.value

@@ -232,8 +232,8 @@ async function markSelected(status: SupplyStatus): Promise<void> {
                 </Checkbox>
                 {{ $t('supply.selectAll') }}
               </label>
-              <!-- Pasif düğme fare olayı almaz: `title` saran öğededir. -->
-              <span v-if="group.kind === 'brand'" :title="blockedReason(group) ?? undefined">
+              <!-- Pasif düğme fare olayı almaz: ipucu saran öğededir. -->
+              <span v-if="group.kind === 'brand'" :data-tip="blockedReason(group) ?? undefined">
                 <Button
                   size="sm"
                   variant="outline"

@@ -26,7 +26,7 @@ const { t } = useI18n()
   >
     <button
       class="text-muted-foreground hover:bg-accent hover:text-accent-foreground hidden size-9 items-center justify-center rounded-lg transition-colors lg:flex"
-      :title="t(sidebarCollapsed ? 'layout.expandSidebar' : 'layout.collapseSidebar')"
+      :data-tip="t(sidebarCollapsed ? 'layout.expandSidebar' : 'layout.collapseSidebar')"
       :aria-label="t(sidebarCollapsed ? 'layout.expandSidebar' : 'layout.collapseSidebar')"
       :aria-expanded="!sidebarCollapsed"
       @click="ui.toggleSidebar()"
@@ -37,7 +37,8 @@ const { t } = useI18n()
 
     <button
       class="text-muted-foreground hover:bg-accent hover:text-accent-foreground flex size-9 items-center justify-center rounded-lg transition-colors lg:hidden"
-      :title="t('layout.openMenu')"
+      :data-tip="t('layout.openMenu')"
+      :aria-label="t('layout.openMenu')"
       @click="emit('open-mobile-menu')"
     >
       <Menu class="size-5" />
@@ -72,7 +73,8 @@ const { t } = useI18n()
 
       <button
         class="text-muted-foreground hover:bg-accent hover:text-accent-foreground flex size-9 items-center justify-center rounded-lg transition-colors"
-        :title="t('theme.toggle')"
+        :data-tip="t('theme.toggle')"
+        :aria-label="t('theme.toggle')"
         @click="toggleTheme"
       >
         <Sun v-if="isDark" class="size-5" />

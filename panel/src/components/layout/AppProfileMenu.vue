@@ -33,7 +33,7 @@ async function handleLogout() {
         class="focus-visible:ring-ring flex size-9 items-center justify-center outline-none focus-visible:ring-3"
         :class="shopLogo ? 'rounded-lg' : 'rounded-full'"
         :aria-label="t('layout.profileMenu')"
-        :title="t('layout.profileMenu')"
+        :data-tip="t('layout.profileMenu')"
       >
         <!-- Zemin koyu temada da beyaz: koyu yazılı şeffaf logolar kaybolmasın. -->
         <span

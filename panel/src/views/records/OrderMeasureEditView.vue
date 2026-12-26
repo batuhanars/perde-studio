@@ -616,7 +616,7 @@ onBeforeUnmount(() => {
                   type="button"
                   class="border-danger-border bg-danger-bg text-danger-fg hover:bg-danger-border/60 focus-visible:ring-ring grid size-11 place-items-center rounded-xl border outline-none focus-visible:ring-3"
                   :aria-label="$t('records.measureEdit.structure.deleteWindow')"
-                  :title="$t('records.measureEdit.structure.deleteWindow')"
+                  :data-tip="$t('records.measureEdit.structure.deleteWindow')"
                   data-testid="delete-window"
                   @click="removeWindow"
                 >

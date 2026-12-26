@@ -24,7 +24,7 @@ const colors = computed(() => recentColors(data.value?.orders ?? []))
         type="button"
         :disabled="disabled"
         :aria-label="$t('records.measureEdit.options.recentColor', { hex })"
-        :title="hex"
+        :data-tip="hex"
         class="size-7 rounded-full border disabled:cursor-not-allowed disabled:opacity-50"
         :class="hex === selected?.toUpperCase() ? 'ring-primary ring-2 ring-offset-2' : ''"
         :style="{ backgroundColor: hex }"
