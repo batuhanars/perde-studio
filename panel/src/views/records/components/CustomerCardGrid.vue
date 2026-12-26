@@ -1,24 +1,48 @@
 <script setup lang="ts">
 import type { Customer } from '@shared/domain/customer'
 import { initialsFromName } from '@shared/domain/customer'
-import { moreOpenLabel, type CustomerStatusSummary } from '@shared/domain/customerStatus'
+import {
+  moreOpenLabel,
+  type CustomerGroupKey,
+  type CustomerStatusSummary,
+} from '@shared/domain/customerStatus'
 import { formatOrderDate } from '@shared/domain/order'
+import { customerGroupLimits } from '@/lib/customerGroups'
+import { LIST_PAGE_SIZE } from '@/composables/usePagedList'
 import OrderStatusBadge from './OrderStatusBadge.vue'
 import RecordActionsMenu from './RecordActionsMenu.vue'
 
-defineProps<{
+const props = defineProps<{
   customers: Customer[]
   stats: Map<string, CustomerStatusSummary>
   /** Arşiv ekranında kartın altına "Arşivlendi · tarih" yazılır. */
   showArchivedAt?: boolean
   /** Yönetici için kart menüsü (Web D9/D9c): aktif müşteride Arşivle · Sil, arşivlide Arşivden Çıkar · Sil. */
   actionable?: boolean
+  /** Grup anahtarı: "Daha Fazla Göster" ile açılan kart sayısı müşteriye girip dönünce korunur. */
+  limitKey: CustomerGroupKey | null
 }>()
 defineEmits<{
   archive: [customer: Customer]
   restore: [customer: Customer]
   remove: [customer: Customer]
 }>()
+
+// Arama sonucunda (grupsuz) sayı yereldir; grup listesinde modülde tutulur.
+const localLimit = ref(LIST_PAGE_SIZE)
+const limit = computed(() =>
+  props.limitKey === null
+    ? localLimit.value
+    : (customerGroupLimits.value[props.limitKey] ?? LIST_PAGE_SIZE),
+)
+const shown = computed(() => props.customers.slice(0, limit.value))
+const remaining = computed(() => props.customers.length - shown.value.length)
+
+function showMore(): void {
+  const next = limit.value + LIST_PAGE_SIZE
+  if (props.limitKey === null) localLimit.value = next
+  else customerGroupLimits.value = { ...customerGroupLimits.value, [props.limitKey]: next }
+}
 </script>
 
 <template>
@@ -26,7 +50,7 @@ defineEmits<{
        menü sağ üste alınır; ad kartın genişliğini kullanır. -->
   <ul class="grid grid-cols-1 gap-3 sm:grid-cols-2 xl:grid-cols-3">
     <li
-      v-for="customer in customers"
+      v-for="customer in shown"
       :key="customer.id"
       class="bg-card hover:bg-accent @container relative flex min-w-0 items-center rounded-lg border"
     >
@@ -80,6 +104,11 @@ defineEmits<{
         @restore="$emit('restore', customer)"
         @remove="$emit('remove', customer)"
       />
+    </li>
+    <li v-if="remaining > 0" class="col-span-full flex justify-center pt-1">
+      <Button variant="outline" @click="showMore">
+        {{ $t('pager.more', { count: remaining }) }}
+      </Button>
     </li>
   </ul>
 </template>

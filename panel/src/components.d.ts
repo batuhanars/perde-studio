@@ -77,6 +77,7 @@ declare module 'vue' {
     FormField: typeof import('./components/shared/FormField.vue')['default']
     Input: typeof import('./components/ui/input/Input.vue')['default']
     Label: typeof import('./components/ui/label/Label.vue')['default']
+    ListPager: typeof import('./components/shared/ListPager.vue')['default']
     PaymentStatusBadge: typeof import('./components/shared/PaymentStatusBadge.vue')['default']
     PendingPaymentNotice: typeof import('./components/shared/PendingPaymentNotice.vue')['default']
     QueryState: typeof import('./components/shared/QueryState.vue')['default']

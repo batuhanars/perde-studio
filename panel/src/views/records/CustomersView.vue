@@ -41,6 +41,7 @@ const resultEmptyMessage = computed(() =>
   emptyMessage.value !== null && noFilters.value ? emptyMessage.value : t('records.noMatch'),
 )
 
+const filterKey = computed(() => JSON.stringify([query.value, range.value, status.value]))
 const grouped = computed(() =>
   isUnfilteredCustomerList({
     query: query.value,
@@ -93,6 +94,7 @@ function openCustomer(id: string): void {
           :empty-message="resultEmptyMessage"
           :customer-actionable="canWrite"
           :grouped="grouped"
+          :filter-key="filterKey"
           @archive-customer="actions.archiveCustomer"
           @remove-customer="actions.deleteCustomer"
         />

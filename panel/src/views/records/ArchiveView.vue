@@ -16,6 +16,7 @@ const state = computed(() => companyData.data.value)
 const result = useArchiveSearch(state, 'archived', query, range)
 
 const noFilters = computed(() => query.value.trim() === '' && range.value === null)
+const filterKey = computed(() => JSON.stringify([query.value, range.value]))
 const emptyMessage = computed(() =>
   noFilters.value ? t('records.archive.empty') : t('records.noMatch'),
 )
@@ -41,6 +42,7 @@ const emptyMessage = computed(() =>
           :stats-orders="state.orders"
           :empty-message="emptyMessage"
           show-archived-at
+          :filter-key="filterKey"
           :actionable="canWrite"
           @restore-customer="actions.unarchiveCustomer"
           @remove-customer="actions.deleteCustomer"

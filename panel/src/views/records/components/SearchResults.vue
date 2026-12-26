@@ -21,6 +21,8 @@ const props = defineProps<{
   customerActionable?: boolean
   /** Müşteri kartları durum gruplarında: yalnız Müşteriler ekranında ve süzgeçsizken. */
   grouped?: boolean
+  /** Arama ve süzgeçlerin birleşik değeri: değişince listeler başa döner (veri yenilenmesi döndürmez). */
+  filterKey: string
 }>()
 defineEmits<{
   archiveCustomer: [customer: Customer]
@@ -39,6 +41,10 @@ const sections = computed(() =>
         open: !collapsedCustomerGroups.value.includes(group.key),
       }))
     : [{ key: null, label: null, customers: props.result.customers, open: true }],
+)
+const { page, pageCount, visible } = usePagedList(
+  () => props.result.orders,
+  () => props.filterKey,
 )
 const STRIP_CLASS = 'bg-muted/60 text-foreground px-4 text-sm font-bold'
 </script>
@@ -70,7 +76,9 @@ const STRIP_CLASS = 'bg-muted/60 text-foreground px-4 text-sm font-bold'
         </button>
         <CustomerCardGrid
           v-if="group.open && group.customers.length > 0"
+          :key="filterKey"
           class="p-4"
+          :limit-key="group.key"
           :customers="group.customers"
           :stats="stats"
           :show-archived-at="showArchivedAt"
@@ -81,17 +89,22 @@ const STRIP_CLASS = 'bg-muted/60 text-foreground px-4 text-sm font-bold'
         />
       </div>
     </section>
-    <section v-if="result.showOrders && result.orders.length > 0" class="divide-y">
+    <section
+      v-if="result.showOrders && result.orders.length > 0"
+      class="scroll-mt-4 divide-y [overflow-anchor:none]"
+      data-paged-list
+    >
       <h2 :class="[STRIP_CLASS, 'py-2.5']">
         {{ $t('records.ordersTitle', { count: result.orders.length }) }}
       </h2>
       <OrderResultsTable
-        :results="result.orders"
+        :results="visible"
         :show-archived-at="showArchivedAt"
         :actionable="actionable"
         @restore="$emit('restoreOrder', $event)"
         @remove="$emit('removeOrder', $event)"
       />
+      <ListPager v-model:page="page" :page-count="pageCount" class="px-4 py-3" />
     </section>
   </div>
 </template>

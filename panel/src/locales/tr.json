@@ -30,6 +30,12 @@
     "retry": "Tekrar Dene",
     "close": "Kapat"
   },
+  "pager": {
+    "page": "Sayfa {page} / {count}",
+    "prev": "Önceki",
+    "next": "Sonraki",
+    "more": "Daha Fazla Göster ({count} kayıt kaldı)"
+  },
   "calendar": {
     "title": "Takvim",
     "total": "{month} · {deliveries} teslim, {entries} kayıt",
@@ -1425,9 +1431,6 @@
     },
     "days": "{count} gün",
     "toggleJobs": "{name} işlerini göster veya gizle",
-    "page": "Sayfa {page} / {count}",
-    "prev": "Önceki",
-    "next": "Sonraki",
     "receivableToday": "Açık Alacak (bugün)",
     "noCompleted": "Bu aralıkta tamamlanan iş yok.",
     "noPayments": "Bu aralıkta alınan ödeme yok.",

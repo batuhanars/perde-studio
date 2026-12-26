@@ -50,6 +50,7 @@ const rows = computed(() =>
     brand.value,
   ),
 )
+const { page, pageCount, visible } = usePagedList(rows, [category, query, brand])
 const summary = computed(() => catalogSummary(allFabrics.value, category.value))
 const emptyMessage = computed(() => emptyCatalogMessage(inGroup.value.length, rows.value.length))
 
@@ -142,7 +143,7 @@ async function remove(fabric: Fabric): Promise<void> {
           </TabsList>
         </Tabs>
 
-        <Card class="gap-0 overflow-hidden p-0">
+        <Card class="scroll-mt-4 gap-0 overflow-hidden p-0 [overflow-anchor:none]" data-paged-list>
           <div class="flex flex-wrap items-center gap-3 border-b px-4 py-3">
             <div class="relative w-full sm:w-72 xl:w-80">
               <Search
@@ -185,7 +186,7 @@ async function remove(fabric: Fabric): Promise<void> {
             </TableHeader>
             <TableBody>
               <TableRow
-                v-for="fabric in rows"
+                v-for="fabric in visible"
                 :key="fabric.id"
                 :class="canWrite ? 'cursor-pointer' : ''"
                 @click="openEdit(fabric)"
@@ -228,6 +229,7 @@ async function remove(fabric: Fabric): Promise<void> {
               </TableRow>
             </TableBody>
           </Table>
+          <ListPager v-model:page="page" :page-count="pageCount" class="border-t px-4 py-3" />
         </Card>
       </div>
     </QueryState>

@@ -15,6 +15,7 @@ declare global {
   const CALENDAR_KEY: typeof import('./composables/useCalendar').CALENDAR_KEY
   const COMPANY_DATA_KEY: typeof import('./composables/useCompanyData').COMPANY_DATA_KEY
   const EffectScope: typeof import('vue').EffectScope
+  const LIST_PAGE_SIZE: typeof import('./composables/usePagedList').LIST_PAGE_SIZE
   const NOTIFICATIONS_KEY: typeof import('./composables/useNotifications').NOTIFICATIONS_KEY
   const SUPPORT_KEY: typeof import('./composables/useSupport').SUPPORT_KEY
   const SUPPORT_LIST_KEY: typeof import('./composables/useSupport').SUPPORT_LIST_KEY
@@ -271,6 +272,7 @@ declare global {
   const useOrderEditHold: typeof import('./composables/useOrderEditHold').useOrderEditHold
   const useOwnerWrite: typeof import('./composables/useOwnerWrite').useOwnerWrite
   const usePageLeave: typeof import('@vueuse/core').usePageLeave
+  const usePagedList: typeof import('./composables/usePagedList').usePagedList
   const useParallax: typeof import('@vueuse/core').useParallax
   const useParentElement: typeof import('@vueuse/core').useParentElement
   const usePayments: typeof import('./composables/usePayments').usePayments
@@ -416,6 +418,7 @@ declare module 'vue' {
     readonly CALENDAR_KEY: UnwrapRef<typeof import('./composables/useCalendar')['CALENDAR_KEY']>
     readonly COMPANY_DATA_KEY: UnwrapRef<typeof import('./composables/useCompanyData')['COMPANY_DATA_KEY']>
     readonly EffectScope: UnwrapRef<typeof import('vue')['EffectScope']>
+    readonly LIST_PAGE_SIZE: UnwrapRef<typeof import('./composables/usePagedList')['LIST_PAGE_SIZE']>
     readonly NOTIFICATIONS_KEY: UnwrapRef<typeof import('./composables/useNotifications')['NOTIFICATIONS_KEY']>
     readonly SUPPORT_KEY: UnwrapRef<typeof import('./composables/useSupport')['SUPPORT_KEY']>
     readonly SUPPORT_LIST_KEY: UnwrapRef<typeof import('./composables/useSupport')['SUPPORT_LIST_KEY']>
@@ -671,6 +674,7 @@ declare module 'vue' {
     readonly useOrderEditHold: UnwrapRef<typeof import('./composables/useOrderEditHold')['useOrderEditHold']>
     readonly useOwnerWrite: UnwrapRef<typeof import('./composables/useOwnerWrite')['useOwnerWrite']>
     readonly usePageLeave: UnwrapRef<typeof import('@vueuse/core')['usePageLeave']>
+    readonly usePagedList: UnwrapRef<typeof import('./composables/usePagedList')['usePagedList']>
     readonly useParallax: UnwrapRef<typeof import('@vueuse/core')['useParallax']>
     readonly useParentElement: UnwrapRef<typeof import('@vueuse/core')['useParentElement']>
     readonly usePayments: UnwrapRef<typeof import('./composables/usePayments')['usePayments']>

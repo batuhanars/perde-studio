@@ -22,6 +22,7 @@ const query = ref('')
 const usage = ref<BrandUsageFilter>('all')
 const all = computed(() => brandRows(props.brands, props.fabrics))
 const rows = computed(() => filterBrandRows(all.value, query.value, usage.value))
+const { page, pageCount, visible } = usePagedList(rows, [query, usage])
 const write = useCompanyWrite()
 const { confirm } = useConfirm()
 const { t } = useI18n()
@@ -56,7 +57,11 @@ async function remove(brand: Brand): Promise<void> {
   <div class="space-y-4">
     <BrandFormSheet v-model:open="formOpen" :brand="editing" :brands="brands" :fabrics="fabrics" />
     <EmptyState v-if="all.length === 0" :text="$t('catalog.brandList.empty')" />
-    <Card v-else class="gap-0 overflow-hidden p-0">
+    <Card
+      v-else
+      class="scroll-mt-4 gap-0 overflow-hidden p-0 [overflow-anchor:none]"
+      data-paged-list
+    >
       <div class="flex flex-wrap items-center gap-3 border-b px-4 py-3">
         <div class="relative w-full sm:w-72 xl:w-80">
           <Search
@@ -105,7 +110,7 @@ async function remove(brand: Brand): Promise<void> {
         </TableHeader>
         <TableBody>
           <TableRow
-            v-for="{ brand, count } in rows"
+            v-for="{ brand, count } in visible"
             :key="brand.id"
             :class="canWrite ? 'cursor-pointer' : ''"
             @click="openEdit(brand)"
@@ -147,6 +152,7 @@ async function remove(brand: Brand): Promise<void> {
           </TableRow>
         </TableBody>
       </Table>
+      <ListPager v-model:page="page" :page-count="pageCount" class="border-t px-4 py-3" />
     </Card>
   </div>
 </template>

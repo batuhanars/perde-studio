@@ -19,8 +19,6 @@ export interface AccountingRow {
   children?: AccountingRow[]
 }
 
-const PAGE_SIZE = 50
-
 const props = defineProps<{
   columns: AccountingColumn[]
   rows: AccountingRow[]
@@ -30,20 +28,16 @@ const props = defineProps<{
 }>()
 
 const router = useRouter()
-const page = ref(0)
-const pageCount = computed(() => Math.max(1, Math.ceil(props.rows.length / PAGE_SIZE)))
-const current = computed(() => Math.min(page.value, pageCount.value - 1))
+const { page, pageCount, visible: pageRows } = usePagedList(() => props.rows)
 const open = ref(new Set<string>())
 
 const visible = computed(() =>
-  props.rows
-    .slice(current.value * PAGE_SIZE, (current.value + 1) * PAGE_SIZE)
-    .flatMap((row) => [
-      { row, child: false },
-      ...(row.children && open.value.has(row.key)
-        ? row.children.map((entry) => ({ row: entry, child: true }))
-        : []),
-    ]),
+  pageRows.value.flatMap((row) => [
+    { row, child: false },
+    ...(row.children && open.value.has(row.key)
+      ? row.children.map((entry) => ({ row: entry, child: true }))
+      : []),
+  ]),
 )
 
 function toggle(key: string): void {
@@ -60,7 +54,7 @@ function activate(row: AccountingRow): void {
 
 <template>
   <EmptyState v-if="rows.length === 0" :text="emptyText" />
-  <div v-else class="space-y-3">
+  <div v-else class="scroll-mt-4 space-y-3 [overflow-anchor:none]" data-paged-list>
     <div class="bg-card overflow-hidden rounded-xl border shadow-sm">
       <Table>
         <TableHeader>
@@ -125,21 +119,6 @@ function activate(row: AccountingRow): void {
         </TableBody>
       </Table>
     </div>
-    <div v-if="pageCount > 1" class="flex items-center justify-end gap-3 text-sm">
-      <span class="text-muted-foreground">
-        {{ $t('accounting.page', { page: current + 1, count: pageCount }) }}
-      </span>
-      <Button variant="outline" size="sm" :disabled="current === 0" @click="page = current - 1">
-        {{ $t('accounting.prev') }}
-      </Button>
-      <Button
-        variant="outline"
-        size="sm"
-        :disabled="current >= pageCount - 1"
-        @click="page = current + 1"
-      >
-        {{ $t('accounting.next') }}
-      </Button>
-    </div>
+    <ListPager v-model:page="page" :page-count="pageCount" />
   </div>
 </template>
