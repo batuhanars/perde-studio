@@ -131,8 +131,22 @@ async function remove(fabric: Fabric): Promise<void> {
       @retry="companyData.refetch()"
     >
       <Card class="scroll-mt-4 gap-0 overflow-hidden p-0 [overflow-anchor:none]" data-paged-list>
-        <!-- Geniş ekranda tek satır: sekmeler solda, arama ve marka süzgeci sağda. -->
-        <div class="flex flex-wrap items-center justify-between gap-3 border-b px-4 py-3">
+        <!-- Diğer listelerle aynı sıra: arama solda, seçenekler yanında. Marka süzgeci sonda: markasız sekmede gizlenince yer kaymaz. -->
+        <div class="flex flex-wrap items-center gap-3 border-b px-4 py-3">
+          <div class="relative w-full sm:w-72">
+            <Search
+              class="text-muted-foreground pointer-events-none absolute top-1/2 left-3 size-4 -translate-y-1/2"
+              aria-hidden="true"
+            />
+            <Input
+              v-model="query"
+              type="search"
+              class="pl-9"
+              autocomplete="off"
+              :placeholder="$t('catalog.searchPlaceholder')"
+              :aria-label="$t('catalog.searchPlaceholder')"
+            />
+          </div>
           <Tabs v-model="category">
             <TabsList class="h-auto flex-wrap">
               <TabsTrigger
@@ -144,31 +158,15 @@ async function remove(fabric: Fabric): Promise<void> {
               </TabsTrigger>
             </TabsList>
           </Tabs>
-          <div class="flex w-full flex-wrap items-center gap-3 xl:w-auto">
-            <div class="relative w-full sm:w-72">
-              <Search
-                class="text-muted-foreground pointer-events-none absolute top-1/2 left-3 size-4 -translate-y-1/2"
-                aria-hidden="true"
-              />
-              <Input
-                v-model="query"
-                type="search"
-                class="pl-9"
-                autocomplete="off"
-                :placeholder="$t('catalog.searchPlaceholder')"
-                :aria-label="$t('catalog.searchPlaceholder')"
-              />
-            </div>
-            <Select v-if="brands.length > 0" v-model="brandChoice">
-              <SelectTrigger class="w-full sm:w-52" :aria-label="$t('catalog.brandFilter')">
-                <SelectValue />
-              </SelectTrigger>
-              <SelectContent>
-                <SelectItem :value="ALL_BRANDS">{{ $t('catalog.allBrands') }}</SelectItem>
-                <SelectItem v-for="name in brands" :key="name" :value="name">{{ name }}</SelectItem>
-              </SelectContent>
-            </Select>
-          </div>
+          <Select v-if="brands.length > 0" v-model="brandChoice">
+            <SelectTrigger class="w-full sm:w-52" :aria-label="$t('catalog.brandFilter')">
+              <SelectValue />
+            </SelectTrigger>
+            <SelectContent>
+              <SelectItem :value="ALL_BRANDS">{{ $t('catalog.allBrands') }}</SelectItem>
+              <SelectItem v-for="name in brands" :key="name" :value="name">{{ name }}</SelectItem>
+            </SelectContent>
+          </Select>
         </div>
         <EmptyState v-if="emptyMessage !== null" bare :text="emptyMessage" />
         <Table v-else>
