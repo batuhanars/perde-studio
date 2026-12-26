@@ -130,108 +130,105 @@ async function remove(fabric: Fabric): Promise<void> {
       :error-text="messageFor(companyData.error.value, 'records.errors')"
       @retry="companyData.refetch()"
     >
-      <div class="space-y-4">
-        <Tabs v-model="category">
-          <TabsList class="h-auto flex-wrap">
-            <TabsTrigger
-              v-for="item in CATALOG_CATEGORIES"
-              :key="item.category"
-              :value="item.category"
-            >
-              {{ item.label }}
-            </TabsTrigger>
-          </TabsList>
-        </Tabs>
-
-        <Card class="scroll-mt-4 gap-0 overflow-hidden p-0 [overflow-anchor:none]" data-paged-list>
-          <div class="flex flex-wrap items-center gap-3 border-b px-4 py-3">
-            <div class="relative w-full sm:w-72 xl:w-80">
-              <Search
-                class="text-muted-foreground pointer-events-none absolute top-1/2 left-3 size-4 -translate-y-1/2"
-                aria-hidden="true"
-              />
-              <Input
-                v-model="query"
-                type="search"
-                class="pl-9"
-                autocomplete="off"
-                :placeholder="$t('catalog.searchPlaceholder')"
-                :aria-label="$t('catalog.searchPlaceholder')"
-              />
-            </div>
-            <Select v-if="brands.length > 0" v-model="brandChoice">
-              <SelectTrigger class="w-full sm:w-56" :aria-label="$t('catalog.brandFilter')">
-                <SelectValue />
-              </SelectTrigger>
-              <SelectContent>
-                <SelectItem :value="ALL_BRANDS">{{ $t('catalog.allBrands') }}</SelectItem>
-                <SelectItem v-for="name in brands" :key="name" :value="name">{{ name }}</SelectItem>
-              </SelectContent>
-            </Select>
-          </div>
-          <EmptyState v-if="emptyMessage !== null" bare :text="emptyMessage" />
-          <Table v-else>
-            <TableHeader>
-              <TableRow>
-                <TableHead>{{ $t('catalog.columns.brand') }}</TableHead>
-                <TableHead>{{ $t('catalog.columns.model') }}</TableHead>
-                <TableHead>{{ $t('catalog.columns.color') }}</TableHead>
-                <TableHead>{{ $t('catalog.columns.unit') }}</TableHead>
-                <TableHead class="text-right">{{ $t('catalog.columns.price') }}</TableHead>
-                <TableHead>{{ $t('catalog.columns.updated') }}</TableHead>
-                <TableHead v-if="canWrite" class="w-10"
-                  ><span class="sr-only">{{ $t('catalog.columns.actions') }}</span></TableHead
-                >
-              </TableRow>
-            </TableHeader>
-            <TableBody>
-              <TableRow
-                v-for="fabric in visible"
-                :key="fabric.id"
-                :class="canWrite ? 'cursor-pointer' : ''"
-                @click="openEdit(fabric)"
+      <Card class="scroll-mt-4 gap-0 overflow-hidden p-0 [overflow-anchor:none]" data-paged-list>
+        <div class="px-4 pt-3">
+          <Tabs v-model="category">
+            <TabsList class="h-auto flex-wrap">
+              <TabsTrigger
+                v-for="item in CATALOG_CATEGORIES"
+                :key="item.category"
+                :value="item.category"
               >
-                <TableCell class="font-medium whitespace-nowrap">{{ fabric.brand }}</TableCell>
-                <TableCell class="whitespace-nowrap">{{ fabric.model }}</TableCell>
-                <TableCell class="text-muted-foreground whitespace-nowrap">{{
-                  fabric.color ?? '—'
-                }}</TableCell>
-                <TableCell class="whitespace-nowrap">{{ fabricUnitLabel(fabric.unit) }}</TableCell>
-                <TableCell class="text-right font-semibold whitespace-nowrap tabular-nums">
-                  {{ fabric.unitPrice === null ? '—' : formatMoney(fabric.unitPrice) }}
-                </TableCell>
-                <TableCell class="text-muted-foreground whitespace-nowrap">
-                  {{
-                    fabric.priceUpdatedAt === null ? '—' : formatOrderDate(fabric.priceUpdatedAt)
-                  }}
-                </TableCell>
-                <TableCell v-if="canWrite" class="w-10 py-1" @click.stop>
-                  <DropdownMenu>
-                    <DropdownMenuTrigger as-child>
-                      <Button
-                        variant="ghost"
-                        size="icon"
-                        :aria-label="$t('catalog.rowMenu', { label: fabricLabel(fabric) })"
-                      >
-                        <EllipsisVertical class="size-[18px]" aria-hidden="true" />
-                      </Button>
-                    </DropdownMenuTrigger>
-                    <DropdownMenuContent align="end">
-                      <DropdownMenuItem @select="openEdit(fabric)">{{
-                        $t('catalog.edit')
-                      }}</DropdownMenuItem>
-                      <DropdownMenuItem variant="destructive" @select="remove(fabric)">
-                        {{ $t('catalog.remove.action') }}
-                      </DropdownMenuItem>
-                    </DropdownMenuContent>
-                  </DropdownMenu>
-                </TableCell>
-              </TableRow>
-            </TableBody>
-          </Table>
-          <ListPager v-model:page="page" :page-count="pageCount" class="border-t px-4 py-3" />
-        </Card>
-      </div>
+                {{ item.label }}
+              </TabsTrigger>
+            </TabsList>
+          </Tabs>
+        </div>
+        <div class="flex flex-wrap items-center gap-3 border-b px-4 py-3">
+          <div class="relative w-full sm:w-72 xl:w-80">
+            <Search
+              class="text-muted-foreground pointer-events-none absolute top-1/2 left-3 size-4 -translate-y-1/2"
+              aria-hidden="true"
+            />
+            <Input
+              v-model="query"
+              type="search"
+              class="pl-9"
+              autocomplete="off"
+              :placeholder="$t('catalog.searchPlaceholder')"
+              :aria-label="$t('catalog.searchPlaceholder')"
+            />
+          </div>
+          <Select v-if="brands.length > 0" v-model="brandChoice">
+            <SelectTrigger class="w-full sm:w-56" :aria-label="$t('catalog.brandFilter')">
+              <SelectValue />
+            </SelectTrigger>
+            <SelectContent>
+              <SelectItem :value="ALL_BRANDS">{{ $t('catalog.allBrands') }}</SelectItem>
+              <SelectItem v-for="name in brands" :key="name" :value="name">{{ name }}</SelectItem>
+            </SelectContent>
+          </Select>
+        </div>
+        <EmptyState v-if="emptyMessage !== null" bare :text="emptyMessage" />
+        <Table v-else>
+          <TableHeader>
+            <TableRow>
+              <TableHead>{{ $t('catalog.columns.brand') }}</TableHead>
+              <TableHead>{{ $t('catalog.columns.model') }}</TableHead>
+              <TableHead>{{ $t('catalog.columns.color') }}</TableHead>
+              <TableHead>{{ $t('catalog.columns.unit') }}</TableHead>
+              <TableHead class="text-right">{{ $t('catalog.columns.price') }}</TableHead>
+              <TableHead>{{ $t('catalog.columns.updated') }}</TableHead>
+              <TableHead v-if="canWrite" class="w-10"
+                ><span class="sr-only">{{ $t('catalog.columns.actions') }}</span></TableHead
+              >
+            </TableRow>
+          </TableHeader>
+          <TableBody>
+            <TableRow
+              v-for="fabric in visible"
+              :key="fabric.id"
+              :class="canWrite ? 'cursor-pointer' : ''"
+              @click="openEdit(fabric)"
+            >
+              <TableCell class="font-medium whitespace-nowrap">{{ fabric.brand }}</TableCell>
+              <TableCell class="whitespace-nowrap">{{ fabric.model }}</TableCell>
+              <TableCell class="text-muted-foreground whitespace-nowrap">{{
+                fabric.color ?? '—'
+              }}</TableCell>
+              <TableCell class="whitespace-nowrap">{{ fabricUnitLabel(fabric.unit) }}</TableCell>
+              <TableCell class="text-right font-semibold whitespace-nowrap tabular-nums">
+                {{ fabric.unitPrice === null ? '—' : formatMoney(fabric.unitPrice) }}
+              </TableCell>
+              <TableCell class="text-muted-foreground whitespace-nowrap">
+                {{ fabric.priceUpdatedAt === null ? '—' : formatOrderDate(fabric.priceUpdatedAt) }}
+              </TableCell>
+              <TableCell v-if="canWrite" class="w-10 py-1" @click.stop>
+                <DropdownMenu>
+                  <DropdownMenuTrigger as-child>
+                    <Button
+                      variant="ghost"
+                      size="icon"
+                      :aria-label="$t('catalog.rowMenu', { label: fabricLabel(fabric) })"
+                    >
+                      <EllipsisVertical class="size-[18px]" aria-hidden="true" />
+                    </Button>
+                  </DropdownMenuTrigger>
+                  <DropdownMenuContent align="end">
+                    <DropdownMenuItem @select="openEdit(fabric)">{{
+                      $t('catalog.edit')
+                    }}</DropdownMenuItem>
+                    <DropdownMenuItem variant="destructive" @select="remove(fabric)">
+                      {{ $t('catalog.remove.action') }}
+                    </DropdownMenuItem>
+                  </DropdownMenuContent>
+                </DropdownMenu>
+              </TableCell>
+            </TableRow>
+          </TableBody>
+        </Table>
+        <ListPager v-model:page="page" :page-count="pageCount" class="border-t px-4 py-3" />
+      </Card>
     </QueryState>
   </div>
 </template>

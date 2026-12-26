@@ -2962,3 +2962,12 @@ Küçük tur, PM yaptı, sahibi onayladı (`SIPARIS_AKISI_CONTRACT.md` §15). Ad
 - [x] jest 3428/3428, tsc, panel build + lint
 - [x] Emülatör 1.0.34 / kod 35: adressiz kayıt, yeniden açılışta duruyor
 - [x] Panel yerel (örnek veri): adressiz kayıt, uyarı
+
+# Katalog hızı + liste sayfalama, sürüm 1.0.35 — 2026-12-26
+
+Küçük tur, PM yaptı, sahibi onayladı. Tablette sayfa düğmesi yok: düz kaydırma, yalnız görünen satır çizilir. Panelde Katalog, Markalar, iş satırları 50'şer sayfa; müşteri kartları "Daha Fazla Göster"; katalog sekmeleri tablo kartının içinde.
+
+- [x] Kök neden: Hermes'te `localeCompare(x, 'tr')` / `toLocaleLowerCase('tr')`; yerine `compareTurkish` / `toTurkishLowerCase` (`shared/lib/text.ts`), sıralama diziye bağlı saklanır
+- [x] Emülatör, 600 sahte ürün: katalog açılışı ~29 sn → 0,2 sn; arama tuş başına 0,1 sn
+- [x] jest 3430/3430, tsc, panel build + lint
+- [x] Emülatör 1.0.35 / kod 36: katalog listesi, satır menüsü, düzenleme formu, fiyat penceresinde ürün seçimi
