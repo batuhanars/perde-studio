@@ -153,7 +153,8 @@ async function remove(fabric: Fabric): Promise<void> {
                 :aria-label="$t('catalog.searchPlaceholder')"
               />
             </div>
-            <Select v-if="brands.length > 0" v-model="brandChoice">
+            <!-- Süzgeç hep yerinde: marka her grupta girilebilir; grupta marka yoksa pasif durur. -->
+            <Select v-model="brandChoice" :disabled="brands.length === 0">
               <SelectTrigger class="w-full sm:w-52" :aria-label="$t('catalog.brandFilter')">
                 <SelectValue />
               </SelectTrigger>
