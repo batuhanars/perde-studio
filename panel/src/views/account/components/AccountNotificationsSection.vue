@@ -23,6 +23,7 @@ watch(
 <template>
   <section id="notifications" ref="root">
     <QueryState
+      skeleton="card"
       :pending="companyData.isPending.value"
       :failed="companyData.isError.value"
       :error-text="messageFor(companyData.error.value, 'records.errors')"

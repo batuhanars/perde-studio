@@ -168,6 +168,7 @@ watch(
     </div>
 
     <QueryState
+      skeleton="calendar"
       :pending="companyData.isPending.value"
       :failed="companyData.isError.value"
       :error-text="messageFor(companyData.error.value, 'records.errors')"

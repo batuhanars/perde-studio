@@ -56,6 +56,7 @@ onBeforeUnmount(() => {
 
 <template>
   <QueryState
+    skeleton="document"
     :pending="companyData.isPending.value"
     :failed="companyData.isError.value"
     :error-text="messageFor(companyData.error.value, 'records.errors')"

@@ -230,7 +230,6 @@
     "openUnread": "Bildirimler, {count} okunmamış",
     "markAll": "Tümünü okundu yap",
     "empty": "Henüz bildirim yok.",
-    "loading": "Yükleniyor…",
     "error": "Bildirimler alınamadı.",
     "retry": "Tekrar dene",
     "unread": "Okunmadı",
@@ -1237,7 +1236,6 @@
     },
     "measureEdit": {
       "title": "Ölçüyü Düzenle",
-      "starting": "Düzenleme hazırlanıyor…",
       "back": "İşe Dön",
       "finish": "Düzenlemeyi Bitir",
       "resume": "Düzenlemeye Devam Et",

@@ -24,6 +24,7 @@ const plans = useQuery({ queryKey: ['admin', 'plans'], queryFn: () => api.admin.
     <FolderTabs v-model="tab" :items="tabItems">
       <Card class="gap-0 overflow-hidden p-0">
         <QueryState
+          skeleton="fields"
           v-if="tab === 'bank'"
           padded
           :pending="billing.isPending.value"
@@ -34,6 +35,7 @@ const plans = useQuery({ queryKey: ['admin', 'plans'], queryFn: () => api.admin.
           <BankSettingsForm v-if="billing.data.value" :billing="billing.data.value" />
         </QueryState>
         <QueryState
+          skeleton="fields"
           v-else
           padded
           :pending="plans.isPending.value"

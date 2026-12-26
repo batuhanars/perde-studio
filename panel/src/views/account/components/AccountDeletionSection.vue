@@ -23,9 +23,7 @@ async function submit(): Promise<void> {
   <section v-if="isOwner && status" class="space-y-3">
     <h2 class="text-foreground text-base font-semibold">{{ $t('deletion.title') }}</h2>
 
-    <p v-if="current.isPending.value" class="text-muted-foreground text-sm">
-      {{ $t('common.loading') }}
-    </p>
+    <Skeleton v-if="current.isPending.value" class="h-28 rounded-xl" />
 
     <AlertMessage v-else-if="current.isError.value" variant="error">
       {{ $t('deletion.errors.unknown') }}

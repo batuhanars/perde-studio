@@ -124,6 +124,7 @@ const missingJobs = computed(() =>
 
 <template>
   <QueryState
+    skeleton="report"
     :pending="companyData.isPending.value"
     :failed="companyData.isError.value"
     :error-text="messageFor(companyData.error.value, 'records.errors')"

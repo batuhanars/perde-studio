@@ -43,7 +43,7 @@ function retry(): void {
       {{ $t('packages.pay.back') }}
     </BackLink>
 
-    <p v-if="loading" class="text-muted-foreground text-sm">{{ $t('common.loading') }}</p>
+    <LoadingSkeleton v-if="loading" variant="detail" :count="3" />
 
     <div v-else-if="loadFailed" class="space-y-3">
       <AlertMessage variant="error">{{ $t('packages.pay.loadError') }}</AlertMessage>

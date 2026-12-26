@@ -51,6 +51,7 @@ function retry(): void {
     <h1 class="text-foreground text-2xl font-bold tracking-tight">{{ $t('nav.home') }}</h1>
 
     <QueryState
+      skeleton="report"
       :pending="companies.isPending.value || notices.isPending.value || usage.query.isPending.value"
       :failed="companies.isError.value || notices.isError.value || usage.query.isError.value"
       :error-text="$t('admin.loadError')"

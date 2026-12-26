@@ -16,9 +16,9 @@ const planNames = computed(() => new Map((plans.value ?? []).map((p) => [p.code,
   <div class="space-y-6">
     <h1 class="text-foreground text-2xl font-bold tracking-tight">{{ $t('payments.title') }}</h1>
 
-    <p v-if="payments.isPending.value" class="text-muted-foreground text-sm">
-      {{ $t('common.loading') }}
-    </p>
+    <Card v-if="payments.isPending.value" class="gap-0 overflow-hidden p-0">
+      <LoadingSkeleton variant="table" />
+    </Card>
 
     <div v-else-if="payments.isError.value" class="space-y-3">
       <AlertMessage variant="error">{{ $t('payments.loadError') }}</AlertMessage>

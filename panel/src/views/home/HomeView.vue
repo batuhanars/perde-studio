@@ -26,8 +26,9 @@ const showSteps = computed(
 
     <DeletionPendingNotice v-if="deletion.data.value" :request="deletion.data.value" />
 
-    <div v-if="statusState === 'loading'" class="text-muted-foreground text-sm">
-      {{ t('common.loading') }}
+    <div v-if="statusState === 'loading'" class="space-y-6">
+      <Skeleton class="h-8 w-64 max-w-full" />
+      <LoadingSkeleton variant="report" />
     </div>
 
     <div v-else-if="statusState === 'error'" class="space-y-3">

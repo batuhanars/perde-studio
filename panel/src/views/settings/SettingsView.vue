@@ -31,6 +31,7 @@ const tab = computed<SettingsTabId>({
     <h1 class="text-foreground text-2xl font-bold tracking-tight">{{ $t('settings.title') }}</h1>
 
     <QueryState
+      skeleton="folder"
       :pending="companyData.isPending.value"
       :failed="companyData.isError.value"
       :error-text="messageFor(companyData.error.value, 'records.errors')"

@@ -39,6 +39,7 @@ const companies = useQuery({
     <FolderTabs v-model="view" :items="tabItems">
       <Card class="gap-0 overflow-hidden p-0">
         <QueryState
+          skeleton="table"
           padded
           v-if="view === 'deleted'"
           :pending="deleted.isPending.value"
@@ -86,6 +87,7 @@ const companies = useQuery({
             </div>
           </div>
           <QueryState
+            skeleton="table"
             padded
             :pending="companies.isPending.value"
             :failed="companies.isError.value"

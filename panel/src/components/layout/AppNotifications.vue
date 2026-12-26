@@ -93,9 +93,7 @@ function open(item: AppNotification): void {
       </div>
       <DropdownMenuSeparator />
 
-      <p v-if="list.isPending.value" class="text-muted-foreground px-2 py-6 text-center text-sm">
-        {{ t('notifications.loading') }}
-      </p>
+      <LoadingSkeleton v-if="list.isPending.value" variant="rows" :count="3" />
       <!-- Eldeki liste varken başarısız yenileme listeyi gizlemez. -->
       <div v-else-if="list.isError.value && !list.data.value" class="space-y-1 py-4 text-center">
         <p class="text-destructive px-2 text-sm">{{ t('notifications.error') }}</p>

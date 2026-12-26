@@ -125,6 +125,7 @@ async function askSent(current: NonNullable<ReturnType<typeof snapshot>>): Promi
     <AlertMessage v-if="sheet && excluded" variant="warning">{{ excluded }}</AlertMessage>
 
     <QueryState
+      skeleton="document"
       :pending="companyData.isPending.value"
       :failed="companyData.isError.value"
       :error-text="messageFor(companyData.error.value, 'records.errors')"

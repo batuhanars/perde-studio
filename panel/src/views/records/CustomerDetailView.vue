@@ -116,6 +116,7 @@ onBeforeUnmount(() => {
     </BackLink>
 
     <QueryState
+      skeleton="detail"
       :pending="companyData.isPending.value"
       :failed="companyData.isError.value"
       :error-text="messageFor(companyData.error.value, 'records.errors')"

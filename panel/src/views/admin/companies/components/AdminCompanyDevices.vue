@@ -13,6 +13,7 @@ const devices = useQuery({
 
 <template>
   <QueryState
+    skeleton="table"
     padded
     :pending="devices.isPending.value"
     :failed="devices.isError.value"

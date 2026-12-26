@@ -63,6 +63,7 @@ async function onReject(note: string): Promise<void> {
     <FolderTabs v-model="filter" :items="tabItems">
       <Card class="gap-0 overflow-hidden p-0">
         <QueryState
+          skeleton="table"
           padded
           :pending="notices.isPending.value"
           :failed="notices.isError.value"

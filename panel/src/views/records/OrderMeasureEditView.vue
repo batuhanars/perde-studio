@@ -476,6 +476,7 @@ onBeforeUnmount(() => {
     @pointerdown.capture="editor.markActive()"
   >
     <QueryState
+      skeleton="measure"
       :pending="editor.companyData.isPending.value"
       :failed="editor.companyData.isError.value"
       error-text=""
@@ -502,12 +503,7 @@ onBeforeUnmount(() => {
         <Button variant="outline" @click="backToOrder">{{ $t('records.measureEdit.back') }}</Button>
       </div>
 
-      <p
-        v-else-if="editor.phase.value === 'starting' || !order"
-        class="text-muted-foreground p-6 text-sm"
-      >
-        {{ $t('records.measureEdit.starting') }}
-      </p>
+      <LoadingSkeleton v-else-if="editor.phase.value === 'starting' || !order" variant="measure" />
 
       <template v-else>
         <MeasureTopBar

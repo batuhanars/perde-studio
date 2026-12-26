@@ -83,6 +83,7 @@ const rows = computed(() =>
     </div>
 
     <QueryState
+      skeleton="folder"
       :pending="list.isPending.value"
       :failed="list.isError.value && !list.data.value"
       :error-text="messageFor(list.error.value, 'support.errors')"

@@ -109,9 +109,9 @@ async function retry(): Promise<void> {
           {{ $t('accountPage.subscription.seeAll') }}
         </RouterLink>
       </div>
-      <p v-if="payments.isPending.value" class="text-muted-foreground text-sm">
-        {{ $t('common.loading') }}
-      </p>
+      <div v-if="payments.isPending.value" class="space-y-3">
+        <Skeleton v-for="i in 3" :key="i" class="h-5" />
+      </div>
       <p v-else-if="payments.isError.value" class="text-muted-foreground text-sm">
         {{ $t('payments.loadError') }}
       </p>

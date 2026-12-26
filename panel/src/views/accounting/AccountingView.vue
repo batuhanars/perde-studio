@@ -257,6 +257,7 @@ async function downloadExcel(): Promise<void> {
     </div>
 
     <QueryState
+      skeleton="report"
       :pending="companyData.isPending.value"
       :failed="companyData.isError.value"
       :error-text="messageFor(companyData.error.value, 'records.errors')"

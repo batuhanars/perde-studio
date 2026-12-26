@@ -49,6 +49,7 @@ async function onClose(): Promise<void> {
     </BackLink>
 
     <QueryState
+      skeleton="detail"
       :pending="thread.isPending.value"
       :failed="thread.isError.value && !data"
       :error-text="$t('admin.loadError')"

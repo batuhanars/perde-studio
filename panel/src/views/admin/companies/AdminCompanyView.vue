@@ -36,6 +36,7 @@ const tabItems = computed(() => [
     </BackLink>
 
     <QueryState
+      skeleton="detail"
       :pending="company.isPending.value"
       :failed="company.isError.value"
       :error-text="$t('admin.loadError')"

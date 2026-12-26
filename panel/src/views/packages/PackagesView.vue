@@ -60,7 +60,7 @@ const selectState = computed<SelectState>(() => {
 
     <PackageSubscriptionInfo v-if="usage" :usage="usage" />
 
-    <p v-if="isPending" class="text-muted-foreground text-sm">{{ $t('common.loading') }}</p>
+    <LoadingSkeleton v-if="isPending" variant="cards" />
 
     <div v-else-if="isError" class="space-y-3">
       <AlertMessage variant="error">{{ $t('packages.loadError') }}</AlertMessage>

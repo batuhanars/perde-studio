@@ -83,6 +83,7 @@ declare module 'vue' {
     Label: typeof import('./components/ui/label/Label.vue')['default']
     LastUsed: typeof import('./components/shared/LastUsed.vue')['default']
     ListPager: typeof import('./components/shared/ListPager.vue')['default']
+    LoadingSkeleton: typeof import('./components/shared/LoadingSkeleton.vue')['default']
     PaymentStatusBadge: typeof import('./components/shared/PaymentStatusBadge.vue')['default']
     PendingPaymentNotice: typeof import('./components/shared/PendingPaymentNotice.vue')['default']
     QueryState: typeof import('./components/shared/QueryState.vue')['default']

@@ -3003,3 +3003,8 @@ PM yaptı, sahibi üç maddeyi ve gizlilik/KVKK ekini onayladı. Migration `2027
 - [x] `BackLink` ortak bileşen: 11 ekran; hedefte sorgu yoksa listenin son hâline döner (dashboard-template'ten, ok animasyonu bizim)
 - [x] Destek: dashboard-template gelen kutusu düzeni; önizleme, sekme sayıları, arama, taslak, Ctrl+Enter, Gönder ve Kapat
 - [x] Migration `20270103000000_support_inbox.sql` canlıda; pgTAP support 105/106 (3 numara önceden var: `rls_auto_enable`)
+
+# Panel: veri beklerken iskelet — 2026-12-26
+
+- [x] "Yükleniyor..." yazısı kalktı; `LoadingSkeleton` ortak bileşen, `QueryState`'in `skeleton` alanı sayfanın biçimini seçer (liste, tablo, rapor, detay, belge, takvim, ölçü ekranı)
+- [x] Firma + yönetim ekranları önce/sonra karşılaştırıldı; açık/koyu, 390/900/1440

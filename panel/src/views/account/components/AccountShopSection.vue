@@ -8,6 +8,7 @@ const { messageFor } = useErrorMessage()
 
 <template>
   <QueryState
+    skeleton="card"
     :pending="companyData.isPending.value"
     :failed="companyData.isError.value"
     :error-text="messageFor(companyData.error.value, 'records.errors')"

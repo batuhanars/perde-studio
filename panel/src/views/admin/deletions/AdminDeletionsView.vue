@@ -39,6 +39,7 @@ async function onConfirm(): Promise<void> {
     <FolderTabs v-model="filter" :items="tabItems">
       <Card class="gap-0 overflow-hidden p-0">
         <QueryState
+          skeleton="table"
           padded
           :pending="requests.isPending.value"
           :failed="requests.isError.value"

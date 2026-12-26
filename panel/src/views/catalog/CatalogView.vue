@@ -109,7 +109,7 @@ async function remove(fabric: Fabric): Promise<void> {
     <div class="flex flex-wrap items-center justify-between gap-3">
       <div>
         <h1 class="text-foreground text-2xl font-bold tracking-tight">{{ $t('catalog.title') }}</h1>
-        <p class="text-muted-foreground text-sm">{{ summary }}</p>
+        <p v-if="companyData.data.value" class="text-muted-foreground text-sm">{{ summary }}</p>
       </div>
       <div class="flex flex-wrap gap-2">
         <Button v-if="canWrite" @click="openNew">
@@ -126,6 +126,7 @@ async function remove(fabric: Fabric): Promise<void> {
     />
 
     <QueryState
+      skeleton="folder"
       :pending="companyData.isPending.value"
       :failed="companyData.isError.value"
       :error-text="messageFor(companyData.error.value, 'records.errors')"
