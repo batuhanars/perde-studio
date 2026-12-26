@@ -131,22 +131,20 @@ async function remove(fabric: Fabric): Promise<void> {
       @retry="companyData.refetch()"
     >
       <div class="scroll-mt-4 [overflow-anchor:none]" data-paged-list>
-        <!-- Klasör sekmesi: grup sekmeleri kendi genişliğinde bir çıkıntıda, 1 px bindirmeyle ana kartın üst çizgisini kapatıp onunla birleşir. -->
-        <div
-          class="bg-card relative z-10 -mb-px w-full rounded-t-xl border border-b-0 px-4 pt-3 sm:w-fit"
-        >
-          <Tabs v-model="category">
-            <TabsList class="h-auto flex-wrap">
-              <TabsTrigger
-                v-for="item in CATALOG_CATEGORIES"
-                :key="item.category"
-                :value="item.category"
-              >
-                {{ item.label }}
-              </TabsTrigger>
-            </TabsList>
-          </Tabs>
-        </div>
+        <!-- Sekmelerin gri zemini karta oturur: 1 px bindirmeyle kartın üst çizgisini kapatır. -->
+        <Tabs v-model="category" class="relative z-10 -mb-px gap-0">
+          <TabsList
+            class="h-auto w-full flex-wrap rounded-t-xl rounded-b-none border border-b-0 p-1.5 sm:w-fit"
+          >
+            <TabsTrigger
+              v-for="item in CATALOG_CATEGORIES"
+              :key="item.category"
+              :value="item.category"
+            >
+              {{ item.label }}
+            </TabsTrigger>
+          </TabsList>
+        </Tabs>
         <Card class="gap-0 overflow-hidden rounded-t-none p-0 sm:rounded-tr-xl">
           <div class="flex flex-wrap items-center gap-3 border-b px-4 py-3">
             <div class="relative w-full sm:w-72">
