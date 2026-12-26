@@ -20,10 +20,10 @@ const target = computed<RouteLocationRaw>(() => {
 <template>
   <RouterLink
     :to="target"
-    class="group text-foreground focus-visible:ring-ring inline-flex max-w-full items-center gap-2.5 rounded-lg text-sm font-medium outline-none focus-visible:ring-3"
+    class="group text-muted-foreground hover:text-foreground focus-visible:ring-ring inline-flex max-w-full items-center gap-2 rounded-lg text-sm transition-colors outline-none focus-visible:ring-3"
   >
     <span
-      class="bg-card group-hover:bg-primary group-hover:text-primary-foreground group-hover:border-primary flex size-8 shrink-0 items-center justify-center rounded-lg border shadow-xs transition-colors"
+      class="bg-card group-hover:bg-primary group-hover:text-primary-foreground group-hover:border-primary flex size-7 shrink-0 items-center justify-center rounded-md border transition-colors"
       aria-hidden="true"
     >
       <ArrowLeft
