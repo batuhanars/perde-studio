@@ -131,8 +131,19 @@ async function remove(fabric: Fabric): Promise<void> {
       @retry="companyData.refetch()"
     >
       <Card class="scroll-mt-4 gap-0 overflow-hidden p-0 [overflow-anchor:none]" data-paged-list>
-        <!-- Diğer listelerle aynı sıra: arama solda, seçenekler yanında. Marka süzgeci sonda: markasız sekmede gizlenince yer kaymaz. -->
+        <!-- Sekmeler en solda, arama ve marka süzgeci hemen yanında. Marka süzgeci sonda: markasız sekmede gizlenince yer kaymaz. -->
         <div class="flex flex-wrap items-center gap-3 border-b px-4 py-3">
+          <Tabs v-model="category">
+            <TabsList class="h-auto flex-wrap">
+              <TabsTrigger
+                v-for="item in CATALOG_CATEGORIES"
+                :key="item.category"
+                :value="item.category"
+              >
+                {{ item.label }}
+              </TabsTrigger>
+            </TabsList>
+          </Tabs>
           <div class="relative w-full sm:w-72">
             <Search
               class="text-muted-foreground pointer-events-none absolute top-1/2 left-3 size-4 -translate-y-1/2"
@@ -147,17 +158,6 @@ async function remove(fabric: Fabric): Promise<void> {
               :aria-label="$t('catalog.searchPlaceholder')"
             />
           </div>
-          <Tabs v-model="category">
-            <TabsList class="h-auto flex-wrap">
-              <TabsTrigger
-                v-for="item in CATALOG_CATEGORIES"
-                :key="item.category"
-                :value="item.category"
-              >
-                {{ item.label }}
-              </TabsTrigger>
-            </TabsList>
-          </Tabs>
           <Select v-if="brands.length > 0" v-model="brandChoice">
             <SelectTrigger class="w-full sm:w-52" :aria-label="$t('catalog.brandFilter')">
               <SelectValue />
