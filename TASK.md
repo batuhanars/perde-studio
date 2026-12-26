@@ -3004,6 +3004,10 @@ PM yaptı, sahibi üç maddeyi ve gizlilik/KVKK ekini onayladı. Migration `2027
 - [x] Destek: dashboard-template gelen kutusu düzeni; önizleme, sekme sayıları, arama, taslak, Ctrl+Enter, Gönder ve Kapat
 - [x] Migration `20270103000000_support_inbox.sql` canlıda; pgTAP support 105/106 (3 numara önceden var: `rls_auto_enable`)
 
+# Site: dar ekranda açılır menü — 2026-12-26
+
+- [x] 1080 px altında menü düğmesi (JS'siz `<details>`), beş başlık + telefonda Ücretsiz Deneyin; bağlantı, dışarı dokunma ve Esc kapatır. 320–1440 denendi.
+
 # Panel: kendi ipucu tasarımımız — 2026-12-26
 
 - [x] Şablondan `TipHost`: öğeye `data-tip="Metin"` yazmak yeter (`data-tip-side` yön). Tarayıcı `title` ipucu kullanılmaz; yalnız ikonlu düğmede `aria-label` da gerekir. `ui/tooltip` kalktı.

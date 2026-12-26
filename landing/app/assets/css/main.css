@@ -30,7 +30,6 @@ h1, h2, h3 { font-family: var(--font-head); font-weight: 700; line-height: 1.15;
 .trial-link { flex: none; border: 1.5px solid var(--amber); background: var(--amber); color: var(--text); border-radius: 0.5rem; padding: 0.4rem 1rem; font-weight: 600; text-decoration: none; }
 .trial-link:hover { background: #f3ae3f; border-color: #f3ae3f; color: var(--text); }
 @media (max-width: 639px) { .trial-link { display: none; } }
-@media (max-width: 1079px) { .nav-wide { display: none; } }
 .login-link:hover { background: var(--primary); color: #fff; }
 .brand { display: flex; align-items: center; gap: 0.75rem; text-decoration: none; }
 .brand img { width: auto; flex: none; }
@@ -40,8 +39,32 @@ h1, h2, h3 { font-family: var(--font-head); font-weight: 700; line-height: 1.15;
 
 ::selection { background: var(--amber); color: var(--text); }
 
+/* Dar ekran menusu: ust cubugun altinda tam genislikte acilir. */
+.mobile-menu { --bar: calc(3.65rem + 1px); display: none; flex: none; }
+.mobile-menu summary { display: grid; place-items: center; width: 2.75rem; height: 2.75rem; margin-right: -0.5rem; border-radius: 0.5rem; color: var(--primary); cursor: pointer; list-style: none; -webkit-tap-highlight-color: transparent; }
+.mobile-menu summary::-webkit-details-marker { display: none; }
+.mobile-menu summary:hover { background: var(--primary-light); }
+.mobile-menu summary:focus-visible { outline: 3px solid var(--amber); outline-offset: 2px; }
+.mobile-menu path { transform-origin: center; transition: transform 0.2s ease, opacity 0.2s ease; }
+.mobile-menu[open] path:nth-child(1) { transform: translateY(5px) rotate(45deg); }
+.mobile-menu[open] path:nth-child(2) { opacity: 0; }
+.mobile-menu[open] path:nth-child(3) { transform: translateY(-5px) rotate(-45deg); }
+/* Karartma summary'nin parcasi: menunun disina dokunmak da kapatir. */
+.mobile-menu[open] summary::before { content: ''; position: fixed; inset: var(--bar) 0 0; background: rgba(4, 10, 18, 0.45); cursor: default; }
+.mobile-menu nav { position: absolute; top: 100%; left: 0; right: 0; max-height: calc(100vh - var(--bar)); overflow-y: auto; overscroll-behavior: contain; padding: 0.5rem 1rem 1.25rem; background: #fff; border-bottom: 1px solid var(--line); box-shadow: 0 18px 30px rgba(4, 10, 18, 0.18); }
+.mobile-menu nav a { display: block; padding: 0.8rem 0.25rem; border-bottom: 1px solid var(--line); font-size: 1.15rem; font-weight: 600; text-decoration: none; }
+.mobile-menu nav a:hover { background: var(--surface-alt); }
+.mobile-menu nav .mobile-trial { margin-top: 1.1rem; border: 0; border-radius: 0.5rem; background: var(--amber); color: var(--text); text-align: center; }
+.mobile-menu nav .mobile-trial:hover { background: #f3ae3f; }
+@media (min-width: 640px) { .mobile-menu nav { padding: 0.5rem 1.5rem 1rem; } .mobile-menu nav a:nth-last-child(2) { border-bottom: 0; } .mobile-menu nav .mobile-trial { display: none; } }
+@media (min-width: 768px) { .mobile-menu { --bar: calc(4.15rem + 1px); } }
+@media (max-width: 1079px) { .menu { display: none; } .mobile-menu { display: block; } .topbar .brand { margin-right: auto; } }
+@media (prefers-reduced-motion: no-preference) { .mobile-menu[open] nav { animation: menu-in 0.18s ease-out; } }
+@media (prefers-reduced-motion: reduce) { .mobile-menu path { transition: none; } }
+@keyframes menu-in { from { opacity: 0; transform: translateY(-0.5rem); } }
+
 /* Dar telefonda yalniz rozet: yazili logo menuye yer birakmaz. */
-@media (max-width: 379px) { .brand .brand-word { display: none; } }
+@media (max-width: 349px) { .brand .brand-word { display: none; } }
 
 /* Giris: lacivert zemin, altinda olcu cizgisi */
 .hero { position: relative; overflow: hidden; background: var(--primary); color: #fff; padding: 2.5rem 0 3.5rem; }
