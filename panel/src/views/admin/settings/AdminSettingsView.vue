@@ -4,6 +4,11 @@ import { api } from '@/lib/api'
 import BankSettingsForm from './components/BankSettingsForm.vue'
 import PlanSettingsCard from './components/PlanSettingsCard.vue'
 
+const { t } = useI18n()
+const tabItems = computed(() => [
+  { value: 'bank' as const, label: t('admin.settings.bankTab') },
+  { value: 'plans' as const, label: t('admin.settings.plansTab') },
+])
 const tab = ref<'bank' | 'plans'>('bank')
 
 const billing = useQuery({ queryKey: ['billing', 'info'], queryFn: () => api.billing.info() })
@@ -11,19 +16,16 @@ const plans = useQuery({ queryKey: ['admin', 'plans'], queryFn: () => api.admin.
 </script>
 
 <template>
-  <div class="space-y-6">
+  <div class="max-w-5xl space-y-6">
     <h1 class="text-foreground text-2xl font-bold tracking-tight">
       {{ $t('admin.settings.title') }}
     </h1>
 
-    <Tabs v-model="tab" class="max-w-4xl">
-      <TabsList>
-        <TabsTrigger value="bank">{{ $t('admin.settings.bankTab') }}</TabsTrigger>
-        <TabsTrigger value="plans">{{ $t('admin.settings.plansTab') }}</TabsTrigger>
-      </TabsList>
-
-      <TabsContent value="bank" class="pt-4">
+    <FolderTabs v-model="tab" :items="tabItems">
+      <Card class="gap-0 overflow-hidden p-0">
         <QueryState
+          v-if="tab === 'bank'"
+          padded
           :pending="billing.isPending.value"
           :failed="billing.isError.value"
           :error-text="$t('admin.loadError')"
@@ -31,16 +33,15 @@ const plans = useQuery({ queryKey: ['admin', 'plans'], queryFn: () => api.admin.
         >
           <BankSettingsForm v-if="billing.data.value" :billing="billing.data.value" />
         </QueryState>
-      </TabsContent>
-
-      <TabsContent value="plans" class="pt-4">
         <QueryState
+          v-else
+          padded
           :pending="plans.isPending.value"
           :failed="plans.isError.value"
           :error-text="$t('admin.loadError')"
           @retry="plans.refetch()"
         >
-          <div class="space-y-4">
+          <div class="divide-y">
             <PlanSettingsCard
               v-for="plan in plans.data.value?.filter((p) => p.code !== 'free')"
               :key="plan.code"
@@ -48,7 +49,7 @@ const plans = useQuery({ queryKey: ['admin', 'plans'], queryFn: () => api.admin.
             />
           </div>
         </QueryState>
-      </TabsContent>
-    </Tabs>
+      </Card>
+    </FolderTabs>
   </div>
 </template>

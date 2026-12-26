@@ -1,6 +1,7 @@
 <script setup lang="ts">
 import type { RouteLocationRaw } from 'vue-router'
 import type { SupportStatus } from '@/types/support'
+import { Card } from '@/components/ui/card'
 import { useArrivals } from '@/composables/useArrivals'
 import { formatDateTime } from '@/lib/format'
 
@@ -18,6 +19,8 @@ const props = defineProps<{
   }[]
   /** Liste bu açılışta çekildi mi; süzgeç ve sayfa değişince bileşen `:key` ile yeniden kurulmalı. */
   settled: boolean
+  /** Zaten bir kartın içinde: kendi kartını çizmez. */
+  bare?: boolean
 }>()
 
 // Yeni ya da yeni iletili satır kısa süre vurgulanır (DR3); sırayı sunucu verir, kaydırma yapılmaz.
@@ -29,7 +32,7 @@ const { fresh } = useArrivals(() => props.rows, {
 </script>
 
 <template>
-  <Card class="gap-0 overflow-hidden p-0">
+  <component :is="bare ? 'div' : Card" :class="bare ? undefined : 'gap-0 overflow-hidden p-0'">
     <TransitionGroup tag="ul" class="divide-y" move-class="support-move">
       <li
         v-for="row in rows"
@@ -80,5 +83,5 @@ const { fresh } = useArrivals(() => props.rows, {
         </RouterLink>
       </li>
     </TransitionGroup>
-  </Card>
+  </component>
 </template>

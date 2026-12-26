@@ -1,5 +1,6 @@
 <script setup lang="ts">
 import { useQuery } from '@tanstack/vue-query'
+import { ScrollText } from 'lucide-vue-next'
 import { api } from '@/lib/api'
 import { formatDate } from '@/lib/format'
 import AdminCompanyChanges from './components/AdminCompanyChanges.vue'
@@ -9,6 +10,7 @@ import AdminCompanyNotices from './components/AdminCompanyNotices.vue'
 import AdminCompanyProfile from './components/AdminCompanyProfile.vue'
 import AdminTrialForm from './components/AdminTrialForm.vue'
 
+const { t } = useI18n()
 const route = useRoute()
 const companyId = computed(() => String(route.params.id))
 
@@ -16,6 +18,13 @@ const company = useQuery({
   queryKey: ['admin', 'company', companyId],
   queryFn: () => api.admin.company(companyId.value),
 })
+
+const tab = ref<'notices' | 'changes' | 'devices'>('notices')
+const tabItems = computed(() => [
+  { value: 'notices' as const, label: t('admin.company.notices') },
+  { value: 'changes' as const, label: t('admin.company.changes') },
+  { value: 'devices' as const, label: t('admin.company.devices.title') },
+])
 </script>
 
 <template>
@@ -34,15 +43,31 @@ const company = useQuery({
       @retry="company.refetch()"
     >
       <template v-if="company.data.value">
-        <h1 class="text-foreground text-2xl font-bold tracking-tight break-words">
-          {{ company.data.value.name }}
-        </h1>
-        <RouterLink
-          :to="{ name: 'admin-logs', query: { company: company.data.value.id } }"
-          class="text-primary inline-block text-sm font-medium underline"
-        >
-          {{ $t('logs.companyLink') }}
-        </RouterLink>
+        <div class="flex flex-wrap items-center justify-between gap-4">
+          <div class="flex min-w-0 items-center gap-4">
+            <InitialsBadge :name="company.data.value.name" large />
+            <div class="min-w-0 space-y-1">
+              <div class="flex flex-wrap items-center gap-x-3 gap-y-1">
+                <h1 class="text-foreground text-2xl font-bold tracking-tight break-words">
+                  {{ company.data.value.name }}
+                </h1>
+                <AdminPlanBadge
+                  :plan-code="company.data.value.planCode"
+                  :status="company.data.value.status"
+                />
+              </div>
+              <p class="text-muted-foreground text-sm">
+                {{ company.data.value.city ?? '—' }} ·
+                <span class="font-mono">{{ company.data.value.paymentReference }}</span>
+              </p>
+            </div>
+          </div>
+          <Button as-child variant="outline">
+            <RouterLink :to="{ name: 'admin-logs', query: { company: company.data.value.id } }">
+              <ScrollText aria-hidden="true" />{{ $t('logs.companyLink') }}
+            </RouterLink>
+          </Button>
+        </div>
         <AlertMessage v-if="company.data.value.deletion" variant="warning">
           {{
             $t('admin.company.deletionPending', {
@@ -54,12 +79,23 @@ const company = useQuery({
             {{ $t('admin.company.deletionLink') }}
           </RouterLink>
         </AlertMessage>
-        <AdminCompanyProfile :company="company.data.value" />
-        <AdminCompanyCounts :counts="company.data.value.counts" />
-        <AdminTrialForm :company="company.data.value" />
-        <AdminCompanyNotices :notices="company.data.value.notices" />
-        <AdminCompanyChanges :changes="company.data.value.changes" />
-        <AdminCompanyDevices :company-id="company.data.value.id" />
+        <AdminCompanyCounts :company="company.data.value" />
+        <div class="grid items-start gap-6 xl:grid-cols-[minmax(0,1fr)_22rem]">
+          <FolderTabs v-model="tab" :items="tabItems" class="min-w-0">
+            <Card class="gap-0 overflow-hidden p-0">
+              <AdminCompanyNotices v-if="tab === 'notices'" :notices="company.data.value.notices" />
+              <AdminCompanyChanges
+                v-else-if="tab === 'changes'"
+                :changes="company.data.value.changes"
+              />
+              <AdminCompanyDevices v-else :company-id="company.data.value.id" />
+            </Card>
+          </FolderTabs>
+          <div class="grid gap-6 md:grid-cols-2 xl:grid-cols-1">
+            <AdminCompanyProfile :company="company.data.value" />
+            <AdminTrialForm :company="company.data.value" />
+          </div>
+        </div>
       </template>
     </QueryState>
   </div>

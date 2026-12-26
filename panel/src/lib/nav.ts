@@ -144,6 +144,13 @@ export const navGroups: NavGroup[] = [
     titleKey: 'nav.groups.admin',
     items: [
       {
+        name: 'admin-home',
+        labelKey: 'nav.home',
+        icon: LayoutDashboard,
+        path: '/admin',
+        adminOnly: true,
+      },
+      {
         name: 'admin-payments',
         labelKey: 'nav.adminPayments',
         icon: Banknote,

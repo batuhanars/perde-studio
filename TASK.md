@@ -2978,3 +2978,12 @@ Küçük tur, PM yaptı, sahibi istedi. Grupta markalı ürün yokken süzgeç k
 
 - [x] jest 3430/3430, tsc, panel build + lint
 - [x] Emülatör 1.0.36 / kod 37: beş sekmede marka satırı, marka seçimi
+
+# Yönetim paneli: Genel Bakış + görsel tur — 2026-12-26
+
+PM yaptı, sahibi onayladı. Sunucu değişikliği yok (`admin_companies`, `admin_payment_notices` yeter).
+
+- [x] `/admin` Genel Bakış: dört sayı, bekleyen işler, bitişi yaklaşan (14 gün) ve son kaydolan firmalar, il haritası (dashboard-template)
+- [x] Ödeme, Firmalar, Silme, Destek, Kayıtlar, Ayarlar: klasör sekmesi; firma sayfası sayı kartları + sekmeler; Duyurular tek kart
+- [x] Panel build, vue-tsc, lint; örnek veriyle bilgisayar, 390 px ve koyu tema; ödeme onayı sayılara yansıyor
+- [ ] Aylara göre yeni kayıt grafiği: firma sayısı artınca

@@ -1,6 +1,6 @@
 <script setup lang="ts">
 import type { AdminCompanyDetail } from '@/types/api'
-import { formatDate, formatDateShort } from '@/lib/format'
+import { formatDateShort } from '@/lib/format'
 
 defineProps<{ company: AdminCompanyDetail }>()
 </script>
@@ -8,7 +8,7 @@ defineProps<{ company: AdminCompanyDetail }>()
 <template>
   <Card class="gap-4 p-5">
     <h2 class="text-foreground text-base font-semibold">{{ $t('admin.company.profile') }}</h2>
-    <dl class="grid gap-4 sm:grid-cols-2">
+    <dl class="grid grid-cols-2 gap-4">
       <div>
         <dt class="text-muted-foreground text-xs font-medium">{{ $t('admin.company.owner') }}</dt>
         <dd class="text-foreground text-sm font-semibold break-words">
@@ -34,18 +34,6 @@ defineProps<{ company: AdminCompanyDetail }>()
         <dt class="text-muted-foreground text-xs font-medium">{{ $t('admin.company.created') }}</dt>
         <dd class="text-foreground text-sm font-semibold">
           {{ formatDateShort(company.createdAt) }}
-        </dd>
-      </div>
-      <div>
-        <dt class="text-muted-foreground text-xs font-medium">{{ $t('admin.company.plan') }}</dt>
-        <dd class="text-foreground text-sm font-semibold">
-          <AdminPlanBadge :plan-code="company.planCode" :status="company.status" />
-        </dd>
-      </div>
-      <div>
-        <dt class="text-muted-foreground text-xs font-medium">{{ $t('admin.company.ends') }}</dt>
-        <dd class="text-foreground text-sm font-semibold">
-          {{ formatDate(company.subscriptionEndsOn) }}
         </dd>
       </div>
     </dl>

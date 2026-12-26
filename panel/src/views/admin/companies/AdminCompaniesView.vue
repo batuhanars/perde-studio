@@ -10,7 +10,12 @@ const SEARCH_DEBOUNCE_MS = 350
 const search = ref('')
 const debounced = refDebounced(search, SEARCH_DEBOUNCE_MS)
 
+const { t } = useI18n()
 const view = ref<'active' | 'deleted'>('active')
+const tabItems = computed(() => [
+  { value: 'active' as const, label: t('admin.companies.filter.active') },
+  { value: 'deleted' as const, label: t('admin.companies.filter.deleted') },
+])
 
 const deleted = useQuery({
   queryKey: ['admin', 'deleted-companies'],
@@ -31,66 +36,71 @@ const companies = useQuery({
       {{ $t('admin.companies.title') }}
     </h1>
 
-    <div class="flex flex-wrap items-center gap-3">
-      <div v-if="view === 'active'" class="relative w-full sm:w-72 xl:w-80">
-        <Search
-          class="text-muted-foreground pointer-events-none absolute top-1/2 left-3 size-4 -translate-y-1/2"
-          aria-hidden="true"
-        />
-        <Input
-          v-model="search"
-          type="search"
-          class="pl-9"
-          :placeholder="$t('admin.companies.searchPlaceholder')"
-          :aria-label="$t('admin.companies.searchPlaceholder')"
-        />
-      </div>
-      <Tabs v-model="view">
-        <TabsList>
-          <TabsTrigger value="active">{{ $t('admin.companies.filter.active') }}</TabsTrigger>
-          <TabsTrigger value="deleted">{{ $t('admin.companies.filter.deleted') }}</TabsTrigger>
-        </TabsList>
-      </Tabs>
-    </div>
+    <FolderTabs v-model="view" :items="tabItems">
+      <Card class="gap-0 overflow-hidden p-0">
+        <QueryState
+          padded
+          v-if="view === 'deleted'"
+          :pending="deleted.isPending.value"
+          :failed="deleted.isError.value"
+          :error-text="$t('admin.loadError')"
+          @retry="deleted.refetch()"
+        >
+          <EmptyState
+            v-if="!deleted.data.value?.length"
+            bare
+            :text="$t('admin.companies.emptyDeleted')"
+          />
+          <Table v-else>
+            <TableHeader>
+              <TableRow>
+                <TableHead>{{ $t('admin.companies.columns.name') }}</TableHead>
+                <TableHead>{{ $t('admin.companies.columns.reference') }}</TableHead>
+                <TableHead>{{ $t('admin.companies.columns.deleted') }}</TableHead>
+              </TableRow>
+            </TableHeader>
+            <TableBody>
+              <TableRow v-for="c in deleted.data.value" :key="c.id">
+                <TableCell class="font-medium">{{ c.name }}</TableCell>
+                <TableCell class="font-mono">{{ c.paymentReference }}</TableCell>
+                <TableCell class="whitespace-nowrap">{{ formatDate(c.deletedAt) }}</TableCell>
+              </TableRow>
+            </TableBody>
+          </Table>
+        </QueryState>
 
-    <QueryState
-      v-if="view === 'deleted'"
-      :pending="deleted.isPending.value"
-      :failed="deleted.isError.value"
-      :error-text="$t('admin.loadError')"
-      @retry="deleted.refetch()"
-    >
-      <EmptyState v-if="!deleted.data.value?.length" :text="$t('admin.companies.emptyDeleted')" />
-      <Card v-else class="overflow-hidden p-0">
-        <Table>
-          <TableHeader>
-            <TableRow>
-              <TableHead>{{ $t('admin.companies.columns.name') }}</TableHead>
-              <TableHead>{{ $t('admin.companies.columns.reference') }}</TableHead>
-              <TableHead>{{ $t('admin.companies.columns.deleted') }}</TableHead>
-            </TableRow>
-          </TableHeader>
-          <TableBody>
-            <TableRow v-for="c in deleted.data.value" :key="c.id">
-              <TableCell class="font-medium">{{ c.name }}</TableCell>
-              <TableCell class="font-mono">{{ c.paymentReference }}</TableCell>
-              <TableCell class="whitespace-nowrap">{{ formatDate(c.deletedAt) }}</TableCell>
-            </TableRow>
-          </TableBody>
-        </Table>
+        <template v-else>
+          <div class="border-b px-4 py-3">
+            <div class="relative w-full sm:w-72">
+              <Search
+                class="text-muted-foreground pointer-events-none absolute top-1/2 left-3 size-4 -translate-y-1/2"
+                aria-hidden="true"
+              />
+              <Input
+                v-model="search"
+                type="search"
+                class="pl-9"
+                :placeholder="$t('admin.companies.searchPlaceholder')"
+                :aria-label="$t('admin.companies.searchPlaceholder')"
+              />
+            </div>
+          </div>
+          <QueryState
+            padded
+            :pending="companies.isPending.value"
+            :failed="companies.isError.value"
+            :error-text="$t('admin.loadError')"
+            @retry="companies.refetch()"
+          >
+            <EmptyState
+              v-if="!companies.data.value?.length"
+              bare
+              :text="$t('admin.companies.empty')"
+            />
+            <AdminCompaniesTable v-else :companies="companies.data.value" />
+          </QueryState>
+        </template>
       </Card>
-    </QueryState>
-
-    <template v-else>
-      <QueryState
-        :pending="companies.isPending.value"
-        :failed="companies.isError.value"
-        :error-text="$t('admin.loadError')"
-        @retry="companies.refetch()"
-      >
-        <EmptyState v-if="!companies.data.value?.length" :text="$t('admin.companies.empty')" />
-        <AdminCompaniesTable v-else :companies="companies.data.value" />
-      </QueryState>
-    </template>
+    </FolderTabs>
   </div>
 </template>

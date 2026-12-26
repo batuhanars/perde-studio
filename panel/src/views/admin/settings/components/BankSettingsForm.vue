@@ -54,32 +54,30 @@ async function submit(): Promise<void> {
 </script>
 
 <template>
-  <Card class="gap-4 p-5">
-    <form class="space-y-4" novalidate @submit.prevent="submit">
-      <div class="space-y-1.5">
-        <Label for="bank-holder">{{ $t('admin.settings.holder') }}</Label>
-        <Input id="bank-holder" v-model="holder" maxlength="160" autocomplete="off" />
-      </div>
-      <div class="space-y-1.5">
-        <Label for="bank-name">{{ $t('admin.settings.bankName') }}</Label>
-        <Input id="bank-name" v-model="bankName" maxlength="160" autocomplete="off" />
-      </div>
-      <div class="space-y-1.5">
-        <Label for="bank-iban">{{ $t('admin.settings.iban') }}</Label>
-        <Input
-          id="bank-iban"
-          v-model="iban"
-          autocomplete="off"
-          class="font-mono"
-          :class="ibanError ? 'border-destructive' : ''"
-          @blur="tidyIban"
-        />
-        <p v-if="ibanError" class="text-destructive text-xs">{{ ibanError }}</p>
-        <p v-else class="text-muted-foreground text-xs">{{ $t('admin.settings.ibanHint') }}</p>
-      </div>
-      <Button type="submit" :disabled="save.isPending.value">{{
-        $t('admin.settings.save')
-      }}</Button>
-    </form>
-  </Card>
+  <form class="grid gap-4 p-5 sm:grid-cols-2" novalidate @submit.prevent="submit">
+    <div class="space-y-1.5">
+      <Label for="bank-holder">{{ $t('admin.settings.holder') }}</Label>
+      <Input id="bank-holder" v-model="holder" maxlength="160" autocomplete="off" />
+    </div>
+    <div class="space-y-1.5">
+      <Label for="bank-name">{{ $t('admin.settings.bankName') }}</Label>
+      <Input id="bank-name" v-model="bankName" maxlength="160" autocomplete="off" />
+    </div>
+    <div class="space-y-1.5 sm:col-span-2">
+      <Label for="bank-iban">{{ $t('admin.settings.iban') }}</Label>
+      <Input
+        id="bank-iban"
+        v-model="iban"
+        autocomplete="off"
+        class="font-mono"
+        :class="ibanError ? 'border-destructive' : ''"
+        @blur="tidyIban"
+      />
+      <p v-if="ibanError" class="text-destructive text-xs">{{ ibanError }}</p>
+      <p v-else class="text-muted-foreground text-xs">{{ $t('admin.settings.ibanHint') }}</p>
+    </div>
+    <Button type="submit" class="justify-self-start" :disabled="save.isPending.value">{{
+      $t('admin.settings.save')
+    }}</Button>
+  </form>
 </template>

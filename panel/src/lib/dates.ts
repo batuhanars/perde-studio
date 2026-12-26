@@ -21,3 +21,12 @@ export function extendedEndsOn(endsOn: string, days: number, today: string = ist
   const floor = addDays(today, -1)
   return addDays(endsOn > floor ? endsOn : floor, days)
 }
+
+/** İki takvim günü (YYYY-MM-DD) arasındaki gün farkı; `to` geçmişteyse eksi. */
+export function daysBetween(from: string, to: string): number {
+  const utc = (iso: string) => {
+    const [y, m, d] = iso.split('-').map(Number)
+    return Date.UTC(y, m - 1, d)
+  }
+  return Math.round((utc(to) - utc(from)) / DAY_MS)
+}

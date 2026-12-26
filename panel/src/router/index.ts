@@ -208,7 +208,9 @@ const router = createRouter({
         },
         {
           path: 'admin',
-          redirect: { name: 'admin-payments' },
+          name: 'admin-home',
+          component: () => import('@/views/admin/overview/AdminOverviewView.vue'),
+          meta: { requiresAuth: true, requiresAdmin: true, titleKey: 'nav.home' },
         },
         {
           path: 'admin/payments',

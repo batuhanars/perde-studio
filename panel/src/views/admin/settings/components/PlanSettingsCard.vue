@@ -79,7 +79,7 @@ async function submit(): Promise<void> {
 </script>
 
 <template>
-  <Card class="gap-4 p-5">
+  <section class="space-y-4 p-5">
     <h2 class="text-foreground text-base font-semibold">{{ $t(`admin.plan.${plan.code}`) }}</h2>
     <form class="space-y-4" novalidate @submit.prevent="submit">
       <div class="grid gap-4 sm:grid-cols-2">
@@ -141,5 +141,5 @@ async function submit(): Promise<void> {
         }}</Button>
       </div>
     </form>
-  </Card>
+  </section>
 </template>

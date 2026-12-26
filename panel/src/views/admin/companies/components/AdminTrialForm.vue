@@ -58,11 +58,7 @@ async function submit(): Promise<void> {
 <template>
   <Card class="gap-4 p-5">
     <h2 class="text-foreground text-base font-semibold">{{ $t('admin.company.trial.title') }}</h2>
-    <form
-      class="grid gap-4 sm:grid-cols-[10rem_1fr_auto] sm:items-end"
-      novalidate
-      @submit.prevent="submit"
-    >
+    <form class="space-y-4" novalidate @submit.prevent="submit">
       <div class="space-y-1.5">
         <Label for="trial-days">{{ $t('admin.company.trial.days') }}</Label>
         <Input id="trial-days" v-model="days" inputmode="numeric" autocomplete="off" />

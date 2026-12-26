@@ -10,6 +10,10 @@ const { confirm } = useConfirm()
 const { messageFor } = useErrorMessage()
 
 const filter = ref<'pending' | 'all'>('pending')
+const tabItems = computed(() => [
+  { value: 'pending' as const, label: t('admin.payments.filter.pending') },
+  { value: 'all' as const, label: t('admin.payments.filter.all') },
+])
 const status = computed<PaymentStatus | 'all'>(() => filter.value)
 const notices = useAdminNotices(status)
 const { approve, reject } = useAdminPaymentDecisions()
@@ -56,31 +60,32 @@ async function onReject(note: string): Promise<void> {
       {{ $t('admin.payments.title') }}
     </h1>
 
-    <Tabs v-model="filter">
-      <TabsList>
-        <TabsTrigger value="pending">{{ $t('admin.payments.filter.pending') }}</TabsTrigger>
-        <TabsTrigger value="all">{{ $t('admin.payments.filter.all') }}</TabsTrigger>
-      </TabsList>
-    </Tabs>
-
-    <QueryState
-      :pending="notices.isPending.value"
-      :failed="notices.isError.value"
-      :error-text="$t('admin.loadError')"
-      @retry="notices.refetch()"
-    >
-      <EmptyState
-        v-if="!notices.data.value?.length"
-        :text="$t(filter === 'pending' ? 'admin.payments.emptyPending' : 'admin.payments.empty')"
-      />
-      <AdminPaymentsTable
-        v-else
-        :notices="notices.data.value"
-        :busy="busy"
-        @approve="onApprove"
-        @reject="rejecting = $event"
-      />
-    </QueryState>
+    <FolderTabs v-model="filter" :items="tabItems">
+      <Card class="gap-0 overflow-hidden p-0">
+        <QueryState
+          padded
+          :pending="notices.isPending.value"
+          :failed="notices.isError.value"
+          :error-text="$t('admin.loadError')"
+          @retry="notices.refetch()"
+        >
+          <EmptyState
+            v-if="!notices.data.value?.length"
+            bare
+            :text="
+              $t(filter === 'pending' ? 'admin.payments.emptyPending' : 'admin.payments.empty')
+            "
+          />
+          <AdminPaymentsTable
+            v-else
+            :notices="notices.data.value"
+            :busy="busy"
+            @approve="onApprove"
+            @reject="rejecting = $event"
+          />
+        </QueryState>
+      </Card>
+    </FolderTabs>
 
     <RejectDialog
       :notice="rejecting"

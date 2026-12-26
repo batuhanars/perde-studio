@@ -8,6 +8,7 @@ import ActivityList from './components/ActivityList.vue'
 import ErrorList from './components/ErrorList.vue'
 import LogFilters from './components/LogFilters.vue'
 
+const { t } = useI18n()
 const route = useRoute()
 const router = useRouter()
 
@@ -25,6 +26,11 @@ const tab = computed<'activity' | 'errors'>({
     })
   },
 })
+
+const tabItems = computed(() => [
+  { value: 'activity' as const, label: t('logs.tabs.activity') },
+  { value: 'errors' as const, label: t('logs.tabs.errors') },
+])
 
 const filter = computed<LogFilter>(() => ({
   companyId: text(route.query.company),
@@ -67,59 +73,63 @@ const pages = computed(() => {
   <div class="space-y-6">
     <h1 class="text-foreground text-2xl font-bold tracking-tight">{{ $t('logs.title') }}</h1>
 
-    <Tabs v-model="tab">
-      <TabsList>
-        <TabsTrigger value="activity">{{ $t('logs.tabs.activity') }}</TabsTrigger>
-        <TabsTrigger value="errors">{{ $t('logs.tabs.errors') }}</TabsTrigger>
-      </TabsList>
-    </Tabs>
-
     <AlertMessage v-if="disabled" variant="warning">{{ $t('logs.disabled') }}</AlertMessage>
 
-    <!-- Kapalıyken ve gösterilecek eski kayıt yokken süzgeç ve liste çizilmez. -->
-    <template v-if="!(disabled && empty)">
-      <LogFilters
-        :tab="tab"
-        :filter="filter"
-        :companies="companies.data.value ?? []"
-        :error-kinds="errors.data.value?.kinds ?? []"
-        @change="setFilter"
-      />
-
-      <QueryState
-        :pending="current.isPending.value"
-        :failed="current.isError.value && !current.data.value"
-        :error-text="$t('admin.loadError')"
-        @retry="current.refetch()"
-      >
-        <p v-if="empty" class="text-muted-foreground text-sm">
+    <FolderTabs v-model="tab" :items="tabItems">
+      <Card class="gap-0 overflow-hidden p-0">
+        <!-- Kapalıyken ve gösterilecek eski kayıt yokken süzgeç ve liste çizilmez. -->
+        <p v-if="disabled && empty" class="text-muted-foreground p-5 text-sm">
           {{ $t(tab === 'errors' ? 'logs.emptyErrors' : 'logs.emptyActivity') }}
         </p>
-        <ErrorList v-else-if="tab === 'errors'" :rows="errors.data.value?.items ?? []" />
-        <ActivityList v-else :rows="activity.data.value?.items ?? []" />
+        <template v-else>
+          <LogFilters
+            class="border-b px-4 py-4"
+            :tab="tab"
+            :filter="filter"
+            :companies="companies.data.value ?? []"
+            :error-kinds="errors.data.value?.kinds ?? []"
+            @change="setFilter"
+          />
 
-        <div v-if="pages > 1" class="flex items-center justify-end gap-3">
-          <Button
-            variant="outline"
-            size="sm"
-            :disabled="filter.page <= 1"
-            @click="setFilter({ page: String(filter.page - 1) })"
+          <QueryState
+            padded
+            :pending="current.isPending.value"
+            :failed="current.isError.value && !current.data.value"
+            :error-text="$t('admin.loadError')"
+            @retry="current.refetch()"
           >
-            {{ $t('adminSupport.previous') }}
-          </Button>
-          <span class="text-muted-foreground text-sm tabular-nums">
-            {{ filter.page }} / {{ pages }}
-          </span>
-          <Button
-            variant="outline"
-            size="sm"
-            :disabled="filter.page >= pages"
-            @click="setFilter({ page: String(filter.page + 1) })"
-          >
-            {{ $t('adminSupport.next') }}
-          </Button>
-        </div>
-      </QueryState>
-    </template>
+            <EmptyState
+              v-if="empty"
+              bare
+              :text="$t(tab === 'errors' ? 'logs.emptyErrors' : 'logs.emptyActivity')"
+            />
+            <ErrorList v-else-if="tab === 'errors'" :rows="errors.data.value?.items ?? []" />
+            <ActivityList v-else :rows="activity.data.value?.items ?? []" />
+
+            <div v-if="pages > 1" class="flex items-center justify-end gap-3 border-t px-4 py-3">
+              <Button
+                variant="outline"
+                size="sm"
+                :disabled="filter.page <= 1"
+                @click="setFilter({ page: String(filter.page - 1) })"
+              >
+                {{ $t('adminSupport.previous') }}
+              </Button>
+              <span class="text-muted-foreground text-sm tabular-nums">
+                {{ filter.page }} / {{ pages }}
+              </span>
+              <Button
+                variant="outline"
+                size="sm"
+                :disabled="filter.page >= pages"
+                @click="setFilter({ page: String(filter.page + 1) })"
+              >
+                {{ $t('adminSupport.next') }}
+              </Button>
+            </div>
+          </QueryState>
+        </template>
+      </Card>
+    </FolderTabs>
   </div>
 </template>

@@ -29,16 +29,14 @@ function person(row: ActivityRow): string {
 </script>
 
 <template>
-  <Card class="gap-0 p-0">
-    <ul class="divide-border divide-y">
-      <li v-for="row in rows" :key="row.id" class="space-y-1 px-4 py-3">
-        <p class="text-foreground text-sm font-medium break-words">{{ sentence(row) }}</p>
-        <p class="text-muted-foreground text-xs break-words">
-          <span class="tabular-nums">{{ formatDateTime(row.at) }}</span>
-          · {{ row.companyName ?? '—' }} · {{ person(row) }}
-          <template v-if="row.source">· {{ $t(`logs.source.${row.source}`) }}</template>
-        </p>
-      </li>
-    </ul>
-  </Card>
+  <ul class="divide-border divide-y">
+    <li v-for="row in rows" :key="row.id" class="space-y-1 px-4 py-3">
+      <p class="text-foreground text-sm font-medium break-words">{{ sentence(row) }}</p>
+      <p class="text-muted-foreground text-xs break-words">
+        <span class="tabular-nums">{{ formatDateTime(row.at) }}</span>
+        · {{ row.companyName ?? '—' }} · {{ person(row) }}
+        <template v-if="row.source">· {{ $t(`logs.source.${row.source}`) }}</template>
+      </p>
+    </li>
+  </ul>
 </template>

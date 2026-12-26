@@ -18,6 +18,9 @@ const page = computed<number>({
 })
 
 const { t } = useI18n()
+const tabItems = computed(() =>
+  FILTERS.map((value) => ({ value, label: t(`adminSupport.filter.${value}`) })),
+)
 const list = useAdminSupportList(filter, page)
 const rows = computed(() =>
   (list.data.value?.items ?? []).map((item) => ({
@@ -40,37 +43,35 @@ const pages = computed(() =>
       {{ $t('adminSupport.title') }}
     </h1>
 
-    <Tabs v-model="filter">
-      <TabsList class="h-auto max-w-full flex-wrap">
-        <TabsTrigger v-for="f in FILTERS" :key="f" :value="f">
-          {{ $t(`adminSupport.filter.${f}`) }}
-        </TabsTrigger>
-      </TabsList>
-    </Tabs>
+    <FolderTabs v-model="filter" :items="tabItems">
+      <Card class="gap-0 overflow-hidden p-0">
+        <QueryState
+          padded
+          :pending="list.isPending.value"
+          :failed="list.isError.value && !list.data.value"
+          :error-text="$t('admin.loadError')"
+          @retry="list.refetch()"
+        >
+          <EmptyState v-if="!rows.length" bare :text="$t('adminSupport.empty')" />
+          <SupportInbox
+            v-show="rows.length"
+            :key="`${filter}-${page}`"
+            :rows="rows"
+            bare
+            :settled="list.isFetchedAfterMount.value"
+          />
 
-    <QueryState
-      :pending="list.isPending.value"
-      :failed="list.isError.value && !list.data.value"
-      :error-text="$t('admin.loadError')"
-      @retry="list.refetch()"
-    >
-      <EmptyState v-if="!rows.length" :text="$t('adminSupport.empty')" />
-      <SupportInbox
-        v-show="rows.length"
-        :key="`${filter}-${page}`"
-        :rows="rows"
-        :settled="list.isFetchedAfterMount.value"
-      />
-
-      <div v-if="pages > 1" class="flex items-center justify-end gap-3">
-        <Button variant="outline" size="sm" :disabled="page <= 1" @click="page = page - 1">
-          {{ $t('adminSupport.previous') }}
-        </Button>
-        <span class="text-muted-foreground text-sm tabular-nums">{{ page }} / {{ pages }}</span>
-        <Button variant="outline" size="sm" :disabled="page >= pages" @click="page = page + 1">
-          {{ $t('adminSupport.next') }}
-        </Button>
-      </div>
-    </QueryState>
+          <div v-if="pages > 1" class="flex items-center justify-end gap-3 border-t px-4 py-3">
+            <Button variant="outline" size="sm" :disabled="page <= 1" @click="page = page - 1">
+              {{ $t('adminSupport.previous') }}
+            </Button>
+            <span class="text-muted-foreground text-sm tabular-nums">{{ page }} / {{ pages }}</span>
+            <Button variant="outline" size="sm" :disabled="page >= pages" @click="page = page + 1">
+              {{ $t('adminSupport.next') }}
+            </Button>
+          </div>
+        </QueryState>
+      </Card>
+    </FolderTabs>
   </div>
 </template>

@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import { Plus } from 'lucide-vue-next'
+import { Megaphone, Plus } from 'lucide-vue-next'
 import { toast } from 'vue-sonner'
 import type { Announcement } from '@/types/support'
 import { useAnnouncements } from '@/composables/useSupport'
@@ -31,7 +31,7 @@ async function retract(item: Announcement): Promise<void> {
 </script>
 
 <template>
-  <div class="max-w-3xl space-y-6">
+  <div class="space-y-6">
     <div class="flex flex-wrap items-center justify-between gap-3">
       <h1 class="text-foreground text-2xl font-bold tracking-tight">
         {{ $t('announcements.title') }}
@@ -42,41 +42,47 @@ async function retract(item: Announcement): Promise<void> {
       </Button>
     </div>
 
-    <section class="space-y-2">
-      <h2 class="text-foreground text-lg font-semibold">{{ $t('announcements.history') }}</h2>
+    <Card class="gap-0 overflow-hidden p-0">
+      <h2 class="text-foreground border-b px-5 py-4 text-sm font-semibold">
+        {{ $t('announcements.history') }}
+      </h2>
       <QueryState
+        padded
         :pending="list.isPending.value"
         :failed="list.isError.value && !list.data.value"
         :error-text="$t('admin.loadError')"
         @retry="list.refetch()"
       >
-        <p v-if="!list.data.value?.length" class="text-muted-foreground text-sm">
-          {{ $t('announcements.empty') }}
-        </p>
-        <ul v-else class="space-y-2">
-          <li v-for="item in list.data.value" :key="item.id">
-            <Card class="gap-2 p-4">
-              <div class="flex flex-wrap items-start justify-between gap-2">
-                <p class="text-foreground min-w-0 font-medium break-words">{{ item.title }}</p>
-                <Button
-                  variant="outline"
-                  size="sm"
-                  :disabled="remove.isPending.value"
-                  @click="retract(item)"
-                >
-                  {{ $t('announcements.retract') }}
-                </Button>
-              </div>
-              <p class="text-foreground text-sm break-words whitespace-pre-wrap">{{ item.body }}</p>
-              <p class="text-muted-foreground text-xs">
-                {{ formatDateTime(item.createdAt) }} ·
-                {{ $t('announcements.reach', { count: item.recipientCount }) }}
-              </p>
-            </Card>
+        <EmptyState
+          v-if="!list.data.value?.length"
+          bare
+          :icon="Megaphone"
+          :text="$t('announcements.empty')"
+        />
+        <ul v-else class="divide-border/60 divide-y">
+          <li v-for="item in list.data.value" :key="item.id" class="space-y-2 px-5 py-4">
+            <div class="flex flex-wrap items-start justify-between gap-2">
+              <p class="text-foreground min-w-0 font-medium break-words">{{ item.title }}</p>
+              <Button
+                variant="outline"
+                size="sm"
+                :disabled="remove.isPending.value"
+                @click="retract(item)"
+              >
+                {{ $t('announcements.retract') }}
+              </Button>
+            </div>
+            <p class="text-foreground max-w-3xl text-sm break-words whitespace-pre-wrap">
+              {{ item.body }}
+            </p>
+            <p class="text-muted-foreground text-xs">
+              {{ formatDateTime(item.createdAt) }} ·
+              {{ $t('announcements.reach', { count: item.recipientCount }) }}
+            </p>
           </li>
         </ul>
       </QueryState>
-    </section>
+    </Card>
 
     <AnnouncementDialog v-model:open="creating" />
   </div>

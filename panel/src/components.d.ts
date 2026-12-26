@@ -11,6 +11,7 @@ export {}
 /* prettier-ignore */
 declare module 'vue' {
   export interface GlobalComponents {
+    AdminEndsOn: typeof import('./components/shared/AdminEndsOn.vue')['default']
     AdminPlanBadge: typeof import('./components/shared/AdminPlanBadge.vue')['default']
     AlertDialog: typeof import('./components/ui/alert-dialog/AlertDialog.vue')['default']
     AlertDialogAction: typeof import('./components/ui/alert-dialog/AlertDialogAction.vue')['default']
@@ -76,6 +77,7 @@ declare module 'vue' {
     EmptyState: typeof import('./components/shared/EmptyState.vue')['default']
     FolderTabs: typeof import('./components/shared/FolderTabs.vue')['default']
     FormField: typeof import('./components/shared/FormField.vue')['default']
+    InitialsBadge: typeof import('./components/shared/InitialsBadge.vue')['default']
     Input: typeof import('./components/ui/input/Input.vue')['default']
     Label: typeof import('./components/ui/label/Label.vue')['default']
     ListPager: typeof import('./components/shared/ListPager.vue')['default']
@@ -135,6 +137,7 @@ declare module 'vue' {
     TooltipContent: typeof import('./components/ui/tooltip/TooltipContent.vue')['default']
     TooltipProvider: typeof import('./components/ui/tooltip/TooltipProvider.vue')['default']
     TooltipTrigger: typeof import('./components/ui/tooltip/TooltipTrigger.vue')['default']
+    TurkeyMap: typeof import('./components/shared/TurkeyMap.vue')['default']
     TurnstileWidget: typeof import('./components/shared/TurnstileWidget.vue')['default']
     TypeNameDialog: typeof import('./components/shared/TypeNameDialog.vue')['default']
     WelcomeSteps: typeof import('./components/WelcomeSteps.vue')['default']

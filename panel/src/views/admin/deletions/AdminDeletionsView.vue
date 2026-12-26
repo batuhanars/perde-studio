@@ -7,6 +7,10 @@ const { t } = useI18n()
 const { messageFor } = useErrorMessage()
 
 const filter = ref<'pending' | 'all'>('pending')
+const tabItems = computed(() => [
+  { value: 'pending' as const, label: t('admin.deletions.filter.pending') },
+  { value: 'all' as const, label: t('admin.deletions.filter.all') },
+])
 const requests = useAdminDeletions(filter)
 const complete = useCompleteDeletion()
 
@@ -32,30 +36,31 @@ async function onConfirm(): Promise<void> {
       {{ $t('admin.deletions.title') }}
     </h1>
 
-    <Tabs v-model="filter">
-      <TabsList>
-        <TabsTrigger value="pending">{{ $t('admin.deletions.filter.pending') }}</TabsTrigger>
-        <TabsTrigger value="all">{{ $t('admin.deletions.filter.all') }}</TabsTrigger>
-      </TabsList>
-    </Tabs>
-
-    <QueryState
-      :pending="requests.isPending.value"
-      :failed="requests.isError.value"
-      :error-text="$t('admin.loadError')"
-      @retry="requests.refetch()"
-    >
-      <EmptyState
-        v-if="!requests.data.value?.length"
-        :text="$t(filter === 'pending' ? 'admin.deletions.emptyPending' : 'admin.deletions.empty')"
-      />
-      <AdminDeletionsTable
-        v-else
-        :requests="requests.data.value"
-        :busy="complete.isPending.value"
-        @complete="target = $event"
-      />
-    </QueryState>
+    <FolderTabs v-model="filter" :items="tabItems">
+      <Card class="gap-0 overflow-hidden p-0">
+        <QueryState
+          padded
+          :pending="requests.isPending.value"
+          :failed="requests.isError.value"
+          :error-text="$t('admin.loadError')"
+          @retry="requests.refetch()"
+        >
+          <EmptyState
+            v-if="!requests.data.value?.length"
+            bare
+            :text="
+              $t(filter === 'pending' ? 'admin.deletions.emptyPending' : 'admin.deletions.empty')
+            "
+          />
+          <AdminDeletionsTable
+            v-else
+            :requests="requests.data.value"
+            :busy="complete.isPending.value"
+            @complete="target = $event"
+          />
+        </QueryState>
+      </Card>
+    </FolderTabs>
 
     <TypeNameDialog
       :open="target !== null"

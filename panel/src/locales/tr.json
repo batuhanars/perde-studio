@@ -585,12 +585,11 @@
       "deletionPending": "Hesap silme talebi var ({requested}). {date} tarihinde kendiliğinden silinecek.",
       "deletionLink": "Silme Talepleri",
       "back": "Firmalara dön",
-      "profile": "Profil ve abonelik",
+      "profile": "Firma bilgisi",
       "owner": "Sahibi",
       "city": "Şehir ve telefon",
       "reference": "Referans kodu",
       "created": "Kayıt tarihi",
-      "plan": "Paket durumu",
       "ends": "Bitiş",
       "customers": "Müşteri",
       "orders": "Sipariş",
@@ -621,7 +620,10 @@
         "confirmTitle": "Deneme süresi verilsin mi?",
         "confirmDescription": "Bitiş {old} → {new}",
         "done": "Deneme süresi eklendi. Yeni bitiş: {date}."
-      }
+      },
+      "remaining": "Kalan süre",
+      "daysValue": "{days} gün",
+      "endedValue": "Bitti"
     },
     "settings": {
       "title": "Ayarlar",
@@ -644,6 +646,37 @@
       "priceInvalid": "Geçerli bir fiyat girin (0 ya da daha büyük).",
       "durationInvalid": "Süre en az 1 gün olmalı.",
       "trialDurationInvalid": "Deneme süresi 1 ile 90 gün arasında olmalı."
+    },
+    "overview": {
+      "total": "Toplam firma",
+      "ended": "Süresi biten: {count}",
+      "trial": "Denemedeki firma",
+      "endingCount": "Bitişi yaklaşan: {count}",
+      "paying": "Ücretli firma",
+      "unlimited": "Süresiz: {count}",
+      "approved": "Bu ay onaylanan ödeme",
+      "approvedCount": "{count} ödeme",
+      "waiting": "Sizi bekleyenler",
+      "wait": {
+        "payments": "Onay bekleyen ödeme",
+        "support": "Cevap bekleyen destek talebi",
+        "deletions": "Silme talebi"
+      },
+      "ending": "Bitişi yaklaşan firmalar",
+      "noEnding": "Önümüzdeki 14 günde biten abonelik yok.",
+      "recent": "Son kaydolan firmalar",
+      "map": "Firmaların illere göre dağılımı",
+      "provinceCount": "{count} il",
+      "unknownCity": "İli yazılmamış: {count}",
+      "companyCount": "{count} firma",
+      "noCompany": "Firma yok",
+      "provinces": "İller",
+      "allProvinces": "Bütün iller",
+      "noProvince": "İli yazılmış firma yok."
+    },
+    "ends": {
+      "left": "{days} gün kaldı",
+      "past": "{days} gün önce bitti"
     }
   },
   "settings": {

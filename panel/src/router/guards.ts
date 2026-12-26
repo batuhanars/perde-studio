@@ -15,9 +15,9 @@ export function registerGuards(router: Router): void {
       return { name: 'home' }
     }
 
-    // Firmasız yönetici firma rotalarına (Ana sayfa, Paketler, Ödemeler) değil bildirimlere gider.
+    // Firmasız yönetici firma rotalarına (Ana sayfa, Paketler, Ödemeler) değil yönetici Genel Bakış'ına gider.
     if (auth.isCompanylessAdmin && to.matched.some((r) => r.meta.companyOnly)) {
-      return { name: 'admin-payments' }
+      return { name: 'admin-home' }
     }
 
     if ((to.name === 'login' || to.name === 'signup') && auth.isAuthenticated) {
