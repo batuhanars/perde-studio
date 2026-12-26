@@ -89,9 +89,9 @@ onBeforeUnmount(() => {
 <template>
   <div class="space-y-4">
     <div class="flex flex-wrap items-center justify-between gap-3">
-      <RouterLink :to="backTo" class="text-muted-foreground text-sm hover:underline">
+      <BackLink :to="backTo">
         {{ $t('records.document.backToOrder') }}
-      </RouterLink>
+      </BackLink>
       <div v-if="doc" class="flex items-center gap-2">
         <Button @click="print">{{ $t('records.document.print') }}</Button>
         <DocumentSendMenu :phone="phone" :email="null" :subject="subject" :body="body" />

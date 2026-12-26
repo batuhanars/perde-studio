@@ -1011,7 +1011,7 @@
       "empty": "Arşivde kayıt yok."
     },
     "detail": {
-      "back": "← Müşteriler",
+      "back": "Müşterilere dön",
       "notFound": "Müşteri bulunamadı.",
       "archived": "Arşivde",
       "phone": "Telefon",
@@ -1026,8 +1026,8 @@
     "order": {
       "crumb": "İş",
       "notFound": "İş bulunamadı.",
-      "backToCustomer": "← {name}",
-      "backToCustomers": "← Müşteriler",
+      "backToCustomer": "{name}",
+      "backToCustomers": "Müşterilere dön",
       "archived": "Arşivde",
       "orderDate": "İş tarihi",
       "deliveryDate": "Teslim tarihi",
@@ -1174,7 +1174,7 @@
       }
     },
     "document": {
-      "backToOrder": "← İşe dön",
+      "backToOrder": "İşe dön",
       "print": "Yazdır",
       "unavailable": "Bu belge şu an hazırlanamıyor.",
       "label": "Belgeler",
@@ -1581,7 +1581,7 @@
     "replySubject": "Konu: Re: {subject}",
     "answer": "Cevapla",
     "discard": "Vazgeç",
-    "back": "← Destek"
+    "back": "Destek taleplerine dön"
   },
   "adminSupport": {
     "title": "Destek Talepleri",

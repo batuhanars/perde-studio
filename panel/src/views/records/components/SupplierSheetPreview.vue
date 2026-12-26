@@ -63,12 +63,9 @@ async function askSent(brandName: string, layerIds: string[]) {
 <template>
   <div class="space-y-4">
     <div class="flex flex-wrap items-center justify-between gap-3">
-      <RouterLink
-        :to="{ name: 'order', params: { id: order.id }, query: { tab: 'summary' } }"
-        class="text-muted-foreground text-sm hover:underline"
-      >
+      <BackLink :to="{ name: 'order', params: { id: order.id }, query: { tab: 'summary' } }">
         {{ $t('records.document.backToOrder') }}
-      </RouterLink>
+      </BackLink>
       <div class="flex items-center gap-4">
         <div class="flex items-center gap-2">
           <Switch id="supplier-include-sent" v-model="includeSent" />

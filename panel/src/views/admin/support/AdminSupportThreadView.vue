@@ -43,12 +43,9 @@ async function onClose(): Promise<void> {
 <template>
   <div class="space-y-6">
     <!-- Listeden gelen süzgeç ve sayfa adreste taşınır; geri dönünce aynen açılır. -->
-    <RouterLink
-      :to="{ name: 'admin-support', query: route.query }"
-      class="text-muted-foreground inline-block text-sm hover:underline"
-    >
+    <BackLink :to="{ name: 'admin-support', query: route.query }">
       {{ $t('adminSupport.back') }}
-    </RouterLink>
+    </BackLink>
 
     <QueryState
       :pending="thread.isPending.value"

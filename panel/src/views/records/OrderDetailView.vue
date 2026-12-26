@@ -70,16 +70,15 @@ onBeforeUnmount(() => {
 
 <template>
   <div class="space-y-6">
-    <RouterLink
+    <BackLink
       :to="customer ? { name: 'customer', params: { id: customer.id } } : { name: 'customers' }"
-      class="text-muted-foreground text-sm hover:underline"
     >
       {{
         customer
           ? $t('records.order.backToCustomer', { name: customer.name })
           : $t('records.order.backToCustomers')
       }}
-    </RouterLink>
+    </BackLink>
 
     <QueryState
       :pending="companyData.isPending.value"

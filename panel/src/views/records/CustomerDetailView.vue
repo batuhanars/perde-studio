@@ -111,9 +111,9 @@ onBeforeUnmount(() => {
 
 <template>
   <div class="space-y-6">
-    <RouterLink :to="{ name: 'customers' }" class="text-muted-foreground text-sm hover:underline">
+    <BackLink :to="{ name: 'customers' }">
       {{ $t('records.detail.back') }}
-    </RouterLink>
+    </BackLink>
 
     <QueryState
       :pending="companyData.isPending.value"

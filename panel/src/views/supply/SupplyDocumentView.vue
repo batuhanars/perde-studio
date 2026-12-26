@@ -24,12 +24,9 @@ async function print(): Promise<void> {
 <template>
   <div class="space-y-4">
     <div class="flex flex-wrap items-center justify-between gap-3">
-      <RouterLink
-        :to="{ name: 'supply', query: route.query }"
-        class="text-muted-foreground text-sm hover:underline"
-      >
+      <BackLink :to="{ name: 'supply', query: route.query }">
         {{ $t('supply.back') }}
-      </RouterLink>
+      </BackLink>
       <Button v-if="html" @click="print">{{ $t('supply.print') }}</Button>
     </div>
 

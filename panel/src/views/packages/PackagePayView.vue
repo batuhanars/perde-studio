@@ -39,9 +39,9 @@ function retry(): void {
 <template>
   <!-- Ödeme formu: okunur genişlikte kalır. -->
   <div class="max-w-2xl space-y-6">
-    <RouterLink :to="{ name: 'packages' }" class="text-muted-foreground text-sm hover:underline">
+    <BackLink :to="{ name: 'packages' }">
       {{ $t('packages.pay.back') }}
-    </RouterLink>
+    </BackLink>
 
     <p v-if="loading" class="text-muted-foreground text-sm">{{ $t('common.loading') }}</p>
 

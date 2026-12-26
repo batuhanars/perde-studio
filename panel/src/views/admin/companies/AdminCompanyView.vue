@@ -31,12 +31,9 @@ const tabItems = computed(() => [
 
 <template>
   <div class="space-y-6">
-    <RouterLink
-      :to="{ name: 'admin-companies' }"
-      class="text-muted-foreground text-sm hover:underline"
-    >
+    <BackLink :to="{ name: 'admin-companies' }">
       {{ $t('admin.company.back') }}
-    </RouterLink>
+    </BackLink>
 
     <QueryState
       :pending="company.isPending.value"

@@ -106,12 +106,9 @@ async function askSent(current: NonNullable<ReturnType<typeof snapshot>>): Promi
 <template>
   <div class="space-y-4">
     <div class="flex flex-wrap items-center justify-between gap-3">
-      <RouterLink
-        :to="{ name: 'supply', query: route.query }"
-        class="text-muted-foreground text-sm hover:underline"
-      >
+      <BackLink :to="{ name: 'supply', query: route.query }">
         {{ $t('supply.back') }}
-      </RouterLink>
+      </BackLink>
       <div v-if="sheet" class="flex flex-wrap items-center gap-4">
         <Button :disabled="busy" @click="print">{{ $t('records.document.print') }}</Button>
         <DocumentSendMenu
