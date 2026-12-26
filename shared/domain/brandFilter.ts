@@ -1,4 +1,5 @@
 import { brandFabricCount, type Brand, type MergeFabricLike } from './brand';
+import { compareTurkish } from '../lib/text';
 import { foldTurkish, matchesPhoneQuery } from './customer';
 
 /** Marka listesi süzgeci: `used` katalogda kaydı olan, `unused` hiç kaydı olmayan (silinebilir) markalar. */
@@ -12,7 +13,7 @@ export interface BrandRow {
 
 /** Ada göre sıralı marka satırları, kayıt sayısıyla. */
 export function brandRows(brands: readonly Brand[], fabrics: readonly MergeFabricLike[]): BrandRow[] {
-  return [...brands].sort((a, b) => a.name.localeCompare(b.name, 'tr')).map((brand) => ({ brand, count: brandFabricCount(fabrics, brand) }));
+  return [...brands].sort((a, b) => compareTurkish(a.name, b.name)).map((brand) => ({ brand, count: brandFabricCount(fabrics, brand) }));
 }
 
 /** Arama marka adı, tedarikçi ve telefonda; büyük/küçük harf ve Türkçe karakter duyarsız. Sıra korunur. */

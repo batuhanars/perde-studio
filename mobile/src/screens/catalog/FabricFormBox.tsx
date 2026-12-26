@@ -22,7 +22,7 @@ import { useCatalogStore } from '../../store/catalogStore';
 import { findExistingBrand, modelSuggestions } from '@shared/domain/brand';
 import { resolveBrandChoice } from '@shared/domain/brandWrite';
 import { BrandCombo } from './BrandCombo';
-import { normalizeOptionalText } from '@shared/lib/text';
+import { normalizeOptionalText, toTurkishLowerCase } from '@shared/lib/text';
 import { TOUCH } from '../../theme/layout';
 
 const FIELD_CLASS = 'rounded-xl border-[1.5px] border-line-strong bg-white px-4 font-sans text-base text-text';
@@ -119,7 +119,7 @@ export function FabricFormBox({
   // Seçili marka (yazılan ad "zaten var" eşleşiyorsa): model önerileri yalnız onun kayıtlarından (BC §3).
   const selectedBrand = findExistingBrand(brands, brand) ?? null;
   const modelOptions = modelSuggestions(allFabrics, selectedBrand, category).filter(
-    (name) => model.trim() === '' || (name.toLocaleLowerCase('tr').includes(model.trim().toLocaleLowerCase('tr')) && name !== model.trim())
+    (name) => model.trim() === '' || (toTurkishLowerCase(name).includes(toTurkishLowerCase(model.trim())) && name !== model.trim())
   );
 
   function handleSave() {

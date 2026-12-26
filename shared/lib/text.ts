@@ -30,3 +30,23 @@ export function normalizeOptionalText(input: string): string | null {
 export function toTurkishUpperCase(text: string): string {
   return text.toLocaleUpperCase('tr-TR');
 }
+
+/**
+ * Türkçe kurallarına göre küçük harfe çevirir (`İ` → `i`, `I` → `ı`). `toLocaleLowerCase('tr')` ile aynı sonucu verir
+ * (kâhin testi: `text.test.ts`) ama tablette (Hermes) ~700 kat hızlıdır; listelerde yerel ayarlı küçültme kullanılmaz.
+ */
+export function toTurkishLowerCase(text: string): string {
+  return text.replace(/İ/g, 'i').replace(/I/g, 'ı').toLowerCase();
+}
+
+let turkishCollator: Intl.Collator | null = null;
+
+/**
+ * Türkçe alfabetik karşılaştırma; `a.localeCompare(b, 'tr')` ile aynı sıra. `localeCompare` tablette her çağrıda
+ * sıralayıcıyı yeniden kurar (600 üründe katalog saniyelerce donuyordu); burada bir kez kurulup saklanır.
+ */
+export function compareTurkish(a: string, b: string): number {
+  if (a === b) return 0;
+  turkishCollator ??= new Intl.Collator('tr');
+  return turkishCollator.compare(a, b);
+}

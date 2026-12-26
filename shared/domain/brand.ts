@@ -1,3 +1,5 @@
+import { compareTurkish, toTurkishLowerCase } from '../lib/text';
+
 /**
  * Marka (Teslim Revize BB, Marka 1): firma geneli marka kaydı; tedarikçi bilgisi markaya bağlıdır.
  * Model ayrı tablo DEĞİLDİR (`fabrics.model` kalır). `brandKey` bulutta `app.brand_key(text)` ile BİREBİR aynı sonucu verir
@@ -86,7 +88,7 @@ export function findSimilarBrands(brands: readonly Brand[], name: string): Brand
 }
 
 function byName(a: Brand, b: Brand): number {
-  return a.name.localeCompare(b.name, 'tr') || (a.id < b.id ? -1 : 1);
+  return compareTurkish(a.name, b.name) || (a.id < b.id ? -1 : 1);
 }
 
 function byCreatedThenId(a: Brand, b: Brand): number {
@@ -186,7 +188,7 @@ export interface BrandMergePlan<F extends MergeFabricLike> {
 /** Marka kaydına ait kumaş: bağ kimliği eşitse; bağ yoksa (henüz çekilmemiş) metin, harf farkıyla bile olsa adla eşitse. */
 function belongsTo(fabric: MergeFabricLike, brand: Brand): boolean {
   if (fabric.brandId !== null) return fabric.brandId === brand.id;
-  return fabric.brand.trim().toLocaleLowerCase('tr') === brand.name.trim().toLocaleLowerCase('tr');
+  return toTurkishLowerCase(fabric.brand.trim()) === toTurkishLowerCase(brand.name.trim());
 }
 
 /**
@@ -217,7 +219,7 @@ export function planBrandMerge<F extends MergeFabricLike>(input: BrandMergeInput
 
   // İkiz taraması: en eskiden başlayıp aktif kimlikleri topla; aynı kimlikle gelen yeni kayıt arşive gider.
   const identity = (f: MergeFabricLike): string =>
-    [f.category, f.brand, f.model, f.color ?? '', f.unit].map((part) => part.trim().toLocaleLowerCase('tr')).join('\u0000');
+    [f.category, f.brand, f.model, f.color ?? '', f.unit].map((part) => toTurkishLowerCase(part.trim())).join('\u0000');
   const seen = new Set<string>();
   // Kalan markanın kendi kayıtları da `members`ta: taşınanlar onlarla da ikiz olur.
   const sorted = [...moved.values()].sort((a, b) => (a.createdAt < b.createdAt ? -1 : a.createdAt > b.createdAt ? 1 : a.id < b.id ? -1 : 1));
@@ -257,10 +259,10 @@ export function modelSuggestions(fabrics: readonly MergeFabricLike[], brand: Bra
   for (const fabric of fabrics) {
     if (!belongsTo(fabric, brand) || (category !== undefined && fabric.category !== category)) continue;
     const model = fabric.model.trim();
-    const folded = model.toLocaleLowerCase('tr');
+    const folded = toTurkishLowerCase(model);
     if (model !== '' && !names.has(folded)) names.set(folded, model);
   }
-  return [...names.values()].sort((a, b) => a.localeCompare(b, 'tr'));
+  return [...names.values()].sort(compareTurkish);
 }
 
 /**

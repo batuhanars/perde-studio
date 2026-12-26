@@ -1,4 +1,4 @@
-import { toTurkishUpperCase } from '../lib/text';
+import { compareTurkish, toTurkishLowerCase, toTurkishUpperCase } from '../lib/text';
 import { parseMoney, parseNum } from './measurement';
 import type { FabricUnit, ProductType } from './types';
 
@@ -213,8 +213,23 @@ export function shopInitials(name: string | null): string {
 }
 
 /** Türkçe büyük/küçük harf duyarsız karşılaştırma anahtarı ("İpek" = "ipek", "Işık" = "ışık"). */
-function foldTr(text: string): string {
-  return text.toLocaleLowerCase('tr');
+const foldTr = toTurkishLowerCase;
+
+const sortedFabricsCache = new WeakMap<readonly Fabric[], readonly Fabric[]>();
+
+/**
+ * Aktif kumaşlar marka, model, renk sırasında. Sonuç diziye bağlı saklanır (store dizisi değişmez, yenisi kurulur):
+ * arama her tuşta yeniden sıralamaz, yalnız süzer.
+ */
+function sortedActiveFabrics(fabrics: readonly Fabric[]): readonly Fabric[] {
+  const cached = sortedFabricsCache.get(fabrics);
+  if (cached !== undefined) return cached;
+  const sorted = activeFabrics(fabrics).sort(
+    (a, b) =>
+      compareTurkish(a.brand, b.brand) || compareTurkish(a.model, b.model) || compareTurkish(a.color ?? '', b.color ?? '')
+  );
+  sortedFabricsCache.set(fabrics, sorted);
+  return sorted;
 }
 
 /** Arşivlenmemiş kumaşlar. */
@@ -248,17 +263,11 @@ export function searchFabrics(
   category?: CatalogCategory
 ): Fabric[] {
   const needle = foldTr(query.trim());
-  return activeFabrics(fabrics)
+  return sortedActiveFabrics(fabrics)
     .filter((fabric) => inScope(fabric, unit, category))
     .filter(
       (fabric) =>
         needle === '' || [fabric.brand, fabric.model, fabric.color ?? ''].some((field) => foldTr(field).includes(needle))
-    )
-    .sort(
-      (a, b) =>
-        a.brand.localeCompare(b.brand, 'tr') ||
-        a.model.localeCompare(b.model, 'tr') ||
-        (a.color ?? '').localeCompare(b.color ?? '', 'tr')
     );
 }
 
@@ -307,7 +316,7 @@ function groupNames(items: ReadonlyArray<{ name: string; createdAt: string }>): 
 /** Tekil markalar (büyük/küçük harf duyarsız gruplu), Türkçe alfabetik; arşivli kumaşların markası girmez. */
 export function brandsOf(fabrics: readonly Fabric[]): string[] {
   const brands = groupNames(activeFabrics(fabrics).map((fabric) => ({ name: fabric.brand, createdAt: fabric.createdAt })));
-  return brands.sort((a, b) => a.localeCompare(b, 'tr'));
+  return brands.sort(compareTurkish);
 }
 
 export type PleatTypeValidation = { ok: true; name: string; ratio: number } | { ok: false; error: string };
@@ -583,7 +592,7 @@ export interface FabricColumns {
 export function fabricColumns(fabrics: readonly Fabric[], brand: string | null, model: string | null): FabricColumns {
   const toItems = (list: readonly Fabric[], pick: (fabric: Fabric) => string) =>
     list.map((fabric) => ({ name: pick(fabric), createdAt: fabric.createdAt }));
-  const alphabetical = (names: string[]) => names.sort((x, y) => x.localeCompare(y, 'tr'));
+  const alphabetical = (names: string[]) => names.sort(compareTurkish);
   const brands = alphabetical(groupNames(toItems(fabrics, (fabric) => fabric.brand)));
   const ofBrand = brand === null ? [] : fabrics.filter((fabric) => sameName(fabric.brand, brand));
   const models = alphabetical(groupNames(toItems(ofBrand, (fabric) => fabric.model)));

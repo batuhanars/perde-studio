@@ -1,5 +1,5 @@
 import { useRef } from 'react';
-import { Pressable, ScrollView, View } from 'react-native';
+import { FlatList, Pressable, View } from 'react-native';
 
 import type { Rect } from '../../components/shared/keypadPosition';
 import { RowChevron, RowChevronSpacer } from '../../components/shared/RowChevron';
@@ -34,6 +34,11 @@ const UNIT_BADGE: Record<FabricUnit, { bg: string; fg: string }> = {
   m2: { bg: '#EEF0F9', fg: '#3E4A8A' },
   adet: { bg: '#F1F4F4', fg: '#5A6A6B' },
 };
+
+/** Yalnız görünen satırlar çizilir: katalog yüzlerce ürüne çıkınca açılış ve arama ağırlaşmaz. */
+const LIST_INITIAL_ROWS = 14;
+const LIST_BATCH_ROWS = 12;
+const LIST_WINDOW_SIZE = 5;
 
 interface FabricTableProps {
   fabrics: Fabric[];
@@ -132,16 +137,17 @@ export function FabricTable({ fabrics, onPressFabric, onOpenMenu }: FabricTableP
         <View style={{ width: TOUCH.rowMin }} />
       </View>
 
-      <ScrollView style={{ flexGrow: 0 }}>
-        {fabrics.map((fabric) => (
-          <FabricRow
-            key={fabric.id}
-            fabric={fabric}
-            onPress={() => onPressFabric(fabric)}
-            onOpenMenu={(anchor) => onOpenMenu(fabric, anchor)}
-          />
-        ))}
-      </ScrollView>
+      <FlatList
+        data={fabrics}
+        keyExtractor={(fabric) => fabric.id}
+        style={{ flexGrow: 0 }}
+        renderItem={({ item }) => (
+          <FabricRow fabric={item} onPress={() => onPressFabric(item)} onOpenMenu={(anchor) => onOpenMenu(item, anchor)} />
+        )}
+        initialNumToRender={LIST_INITIAL_ROWS}
+        maxToRenderPerBatch={LIST_BATCH_ROWS}
+        windowSize={LIST_WINDOW_SIZE}
+      />
     </View>
   );
 }

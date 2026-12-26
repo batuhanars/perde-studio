@@ -7,7 +7,7 @@
  * diğer domain dosyaları (`template.ts`, `product.ts`, `mark.ts`) gibi.
  */
 
-import { normalizeOptionalText, toTurkishUpperCase } from '../lib/text';
+import { normalizeOptionalText, toTurkishLowerCase, toTurkishUpperCase } from '../lib/text';
 
 /**
  * Müşteri (F1-1). `id` kimlik — RAM'de üretilir, kalıcılık gelince
@@ -106,11 +106,7 @@ export function foldTurkish(text: string): string {
   // `toLocaleLowerCase('tr-TR')` ~700 kat yavaş (Arama Hızı H1-a): `İ`/`I`
   // açıkça değiştirilir, kalanı yerel ayarsız küçültülür. Sonuç eski
   // uygulamayla birebir aynıdır (kâhin testi: `customer.test.ts`).
-  return text
-    .replace(/İ/g, 'i')
-    .replace(/I/g, 'ı')
-    .toLowerCase()
-    .replace(/[çğıöşü]/g, (char) => TURKISH_DIACRITICS[char] ?? char);
+  return toTurkishLowerCase(text).replace(/[çğıöşü]/g, (char) => TURKISH_DIACRITICS[char] ?? char);
 }
 
 /** Müşteri adının katlanmış hâli, müşteri nesnesine bağlı (H1-b). Ad değişirse yeniden katlanır; `warmArchiveSearch` önceden ısıtmak için de çağırır (H3-c). */

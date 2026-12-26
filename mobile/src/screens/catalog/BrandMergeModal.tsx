@@ -5,6 +5,7 @@ import { FormModal } from '../../components/shared/FormModal';
 import { AppText } from '../../components/ui/AppText';
 import { brandFabricCount, suspectBrandGroups, type Brand } from '@shared/domain/brand';
 import { mergeBrandsPlan } from '@shared/domain/brandWrite';
+import { compareTurkish } from '@shared/lib/text';
 import { useCatalogStore } from '../../store/catalogStore';
 import { TOUCH } from '../../theme/layout';
 
@@ -26,7 +27,7 @@ export function BrandMergeModal({ visible, onClose }: BrandMergeModalProps) {
   const [keepId, setKeepId] = useState<string | null>(null);
 
   const groups = suspectBrandGroups(brands);
-  const sorted = [...brands].sort((a, b) => a.name.localeCompare(b.name, 'tr'));
+  const sorted = [...brands].sort((a, b) => compareTurkish(a.name, b.name));
   const chosen = sorted.filter((brand) => selected.includes(brand.id));
   const effectiveKeep = chosen.find((brand) => brand.id === keepId) ?? defaultKeep(chosen, fabrics);
   const plan =

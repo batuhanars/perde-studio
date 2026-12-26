@@ -22,7 +22,7 @@ export function CatalogTabs({ selected, onSelect }: CatalogTabsProps) {
     <ScrollView
       horizontal
       showsHorizontalScrollIndicator={false}
-      className="grow-0 border-b border-line bg-white"
+      className="shrink-0 grow-0 border-b border-line bg-white"
       contentContainerClassName="gap-2 px-6"
     >
       {TABS.map((tab) => {
