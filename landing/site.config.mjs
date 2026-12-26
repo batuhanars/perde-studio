@@ -12,7 +12,7 @@ export const site = {
   playLive: true,
   playUrl: 'https://play.google.com/store/apps/details?id=com.perdestudio.app',
   // Hukuki metin (contracts/landing) degisince burasi da degismeli: site yalniz landing/ degisince yayinlanir.
-  tarih: '24 Aralık 2026',
+  tarih: '26 Aralık 2026',
   // PM yayindan once doldurur:
   ilIlce: 'Uşak/Merkez',
   il: 'Uşak',
@@ -22,7 +22,13 @@ export const site = {
   // Tanitim videosu; panelde ayni baglanti panel/src/lib/appLinks.ts VIDEO_URL.
   videoUrl: 'https://youtu.be/9kshmJWSSQA',
   // Paketler: fiyatin asil kaynagi panel (Yonetici > Ayarlar). Orada degisince burasi da elle degisir.
-  trialDays: 30,
+  // Deneme suresinin asil kaynagi da panel (Yonetici > Ayarlar > Deneme).
+  trialLabel: '3 ay',
+  // Acilis kampanyasi: ilk 100 firma dolunca null yapilir, trialLabel '30 gün' olur, panelde deneme 30 gune iner.
+  campaign: {
+    title: 'İlk 100 perdeciye açılış kampanyası',
+    text: '3 ay ücretsiz kullanın, sonrasında 1 yıl boyunca fiyatınız artmasın.',
+  },
   plans: [
     { name: 'Aylık', price: 600, period: 'ay', highlight: null },
     { name: 'Yıllık', price: 6000, period: 'yıl', highlight: '12 ay kullanın, 10 ay ödeyin' },

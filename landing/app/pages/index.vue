@@ -32,7 +32,17 @@ const jsonLd = {
 }
 useHead({ script: [{ type: 'application/ld+json', innerHTML: JSON.stringify(jsonLd), tagPriority: 'low' }] })
 
+const campaignQuestions = site.campaign
+  ? [
+      {
+        q: 'Açılış kampanyası nedir?',
+        a: 'Perde Studio yeni açıldı. İlk 100 perdeci 3 ay ücretsiz kullanır, sonrasında paket fiyatları 1 yıl boyunca onlar için artmaz. Kart bilgisi istenmez, devam etmek zorunda değilsiniz.',
+      },
+    ]
+  : []
+
 const questions = [
+  ...campaignQuestions,
   {
     q: 'Hangi tablette çalışır?',
     a: 'Android 7 ve üzeri tabletlerde. Şu an iPad sürümü yok. iPad kullanıyorsanız ',
@@ -70,6 +80,9 @@ const questions = [
   },
 ]
 
+// Dugmelerde baslik duzeni: '3 ay' -> '3 Ay'.
+const trialTitle = site.trialLabel.replace(/(^|\s)(\S)/g, (_, gap, ch) => gap + ch.toLocaleUpperCase('tr-TR'))
+
 const formatPrice = (amount: number) => '₺' + amount.toLocaleString('tr-TR')
 </script>
 
@@ -83,10 +96,10 @@ const formatPrice = (amount: number) => '₺' + amount.toLocaleString('tr-TR')
             Ölçüyü yazarsınız, pencere kendiliğinden çizilir. Teklif, imalat föyü ve sözleşme aynı tabletten çıkar.
           </p>
           <div class="hero-actions">
-            <a class="btn-trial" :href="site.signupUrl">{{ site.trialDays }} Gün Ücretsiz Deneyin</a>
+            <a class="btn-trial" :href="site.signupUrl">{{ trialTitle }} Ücretsiz Deneyin</a>
             <a v-if="site.playLive" class="btn-ghost" :href="site.playUrl" target="_blank" rel="noopener">Google Play'den indirin</a>
           </div>
-          <p class="hero-note">Kart bilgisi istenmez. Android tabletlerde çalışır.</p>
+          <p class="hero-note"><template v-if="site.campaign">{{ site.campaign.title }}. </template>Kart bilgisi istenmez. Android tabletlerde çalışır.</p>
         </div>
         <picture class="tablet">
           <source media="(max-width: 699px)" srcset="/shots/tablet-yakin.webp" width="900" height="749" />
@@ -163,8 +176,12 @@ const formatPrice = (amount: number) => '₺' + amount.toLocaleString('tr-TR')
       <div class="wrap">
         <h2>Paketler</h2>
         <div class="trial">
-          <p>
-            <strong>{{ site.trialDays }} gün ücretsiz deneyin.</strong>
+          <p v-if="site.campaign">
+            <strong>{{ site.campaign.title }}</strong><br />
+            {{ site.campaign.text }} Bütün özellikler açık, kart bilgisi istenmez.
+          </p>
+          <p v-else>
+            <strong>{{ site.trialLabel }} ücretsiz deneyin.</strong>
             Bütün özellikler açık, kart bilgisi istenmez.
           </p>
           <a class="btn-play" :href="site.signupUrl">Ücretsiz Deneyin</a>

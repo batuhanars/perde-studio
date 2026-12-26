@@ -20,10 +20,11 @@ Size Hizmeti kendi işinizde kullanmanız için kişisel, devredilemez, münhas�
 ## 4. Deneme, paketler ve ödeme
 
 - **Deneme:** Her firma kayıtta **30 gün** ücretsiz deneme ile başlar. Deneme firma başına bir kez verilir; kart ya da ödeme bilgisi istenmez.
+- **Açılış kampanyası:** Kaydolan ilk 100 firmanın denemesi 30 gün yerine **3 ay (90 gün)** sürer. Bu firmalar için paket fiyatları, denemenin bittiği günden başlayarak **1 yıl boyunca** artırılmaz: Aylık 600 TL, Yıllık 6.000 TL.
 - **Paketler:** Aylık ve Yıllık. Güncel fiyatlar Panelin Paketler sayfasında gösterilir.
 - **Ödeme:** Ödeme, Panelde gösterilen banka hesabına **havale/EFT** ile yapılır. Havale açıklamasına firmanıza verilen referans kodunu yazmanız ve ödemeyi Panelden bildirmeniz gerekir. Ödeme hesabımıza geçip tarafımızdan onaylandığında paketinizin süresi, mevcut bitiş tarihinizin üzerine eklenir; deneme sırasında ödeme yaparsanız kalan deneme günleriniz korunur.
 - **Yenileme:** Abonelik kendiliğinden yenilenmez ve sizden kendiliğinden ödeme alınmaz. Süreniz bitmeden yeni ödeme yaparak uzatabilirsiniz.
-- **İade:** Hizmeti ödeme yapmadan önce 30 gün ücretsiz deneyebildiğiniz için, ödenen dönemin bedeli **iade edilmez**. Hesabınızı dönem içinde silerseniz kalan süre için de iade yapılmaz.
+- **İade:** Hizmeti ödeme yapmadan önce ücretsiz deneyebildiğiniz için, ödenen dönemin bedeli **iade edilmez**. Hesabınızı dönem içinde silerseniz kalan süre için de iade yapılmaz.
 - Tablet uygulamasının içinde satın alma ya da ödeme yoktur.
 
 ## 5. Süre dolduğunda
