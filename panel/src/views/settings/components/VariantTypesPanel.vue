@@ -34,7 +34,7 @@ const write = useCompanyWrite()
 const { writeErrorText } = useWriteError()
 const { t } = useI18n()
 
-const product = ref<ProductType>(VARIANT_PRODUCT_TYPES[0])
+const product = useQueryTab<ProductType>(['jaluzi', ...VARIANT_PRODUCT_TYPES], 'type')
 const formOpen = ref(false)
 
 const freeList = computed(() =>

@@ -6,7 +6,7 @@ import AdminDeletionsTable from './components/AdminDeletionsTable.vue'
 const { t } = useI18n()
 const { messageFor } = useErrorMessage()
 
-const filter = ref<'pending' | 'all'>('pending')
+const filter = useQueryTab(['pending', 'all'])
 const tabItems = computed(() => [
   { value: 'pending' as const, label: t('admin.deletions.filter.pending') },
   { value: 'all' as const, label: t('admin.deletions.filter.all') },

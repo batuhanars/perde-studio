@@ -9,7 +9,7 @@ const { t } = useI18n()
 const { confirm } = useConfirm()
 const { messageFor } = useErrorMessage()
 
-const filter = ref<'pending' | 'all'>('pending')
+const filter = useQueryTab(['pending', 'all'])
 const tabItems = computed(() => [
   { value: 'pending' as const, label: t('admin.payments.filter.pending') },
   { value: 'all' as const, label: t('admin.payments.filter.all') },

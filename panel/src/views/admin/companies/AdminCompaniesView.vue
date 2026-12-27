@@ -11,7 +11,7 @@ const search = ref('')
 const debounced = refDebounced(search, SEARCH_DEBOUNCE_MS)
 
 const { t } = useI18n()
-const view = ref<'active' | 'deleted'>('active')
+const view = useQueryTab(['active', 'deleted'])
 const tabItems = computed(() => [
   { value: 'active' as const, label: t('admin.companies.filter.active') },
   { value: 'deleted' as const, label: t('admin.companies.filter.deleted') },

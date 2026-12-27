@@ -9,7 +9,7 @@ const tabItems = computed(() => [
   { value: 'bank' as const, label: t('admin.settings.bankTab') },
   { value: 'plans' as const, label: t('admin.settings.plansTab') },
 ])
-const tab = ref<'bank' | 'plans'>('bank')
+const tab = useQueryTab(['bank', 'plans'])
 
 const billing = useQuery({ queryKey: ['billing', 'info'], queryFn: () => api.billing.info() })
 const plans = useQuery({ queryKey: ['admin', 'plans'], queryFn: () => api.admin.plans() })

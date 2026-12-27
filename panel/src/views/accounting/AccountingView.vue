@@ -17,6 +17,7 @@ import AccountingTable, {
 import TopReceivables from './components/TopReceivables.vue'
 
 const route = useRoute()
+const router = useRouter()
 const auth = useAuthStore()
 const { t } = useI18n()
 const companyData = useCompanyData()
@@ -38,7 +39,12 @@ const report = computed(() =>
 )
 
 // Genel Bakış'taki "Tümünü gör" doğrudan ödemeler sekmesini açar.
-const tab = ref(route.query.tab === 'payments' ? 'payments' : 'completed')
+const tab = useQueryTab(['completed', 'payments', 'receivables'])
+const tabItems = computed(() => [
+  { value: 'completed' as const, label: t('accounting.tab.completed') },
+  { value: 'payments' as const, label: t('accounting.tab.payments') },
+  { value: 'receivables' as const, label: t('accounting.tab.receivables') },
+])
 
 const orders = computed(() => state.value?.orders ?? [])
 const { label: deltaLabel, revenueDelta, receivedDelta } = useReportDelta(orders, range, today)
@@ -206,7 +212,7 @@ const tabsTop = useTemplateRef<HTMLElement>('tabsTop')
 
 /** Listenin tamamı aşağıdaki sekmede: açılır ve görünür hâle kaydırılır. */
 async function showReceivables(): Promise<void> {
-  tab.value = 'receivables'
+  await router.replace({ query: { ...route.query, tab: 'receivables' } })
   await nextTick()
   tabsTop.value?.scrollIntoView({ block: 'start' })
 }
@@ -248,7 +254,7 @@ async function downloadExcel(): Promise<void> {
           {{ $t('accounting.excel') }}
         </Button>
         <Button as-child>
-          <RouterLink :to="{ name: 'accounting-document', query: { ...range } }">
+          <RouterLink :to="{ name: 'accounting-document', query: { ...route.query, ...range } }">
             <Printer class="size-4" aria-hidden="true" />
             {{ $t('accounting.print') }}
           </RouterLink>
@@ -300,39 +306,37 @@ async function downloadExcel(): Promise<void> {
         </div>
 
         <div ref="tabsTop" class="scroll-mt-4">
-          <Tabs v-model="tab">
-            <TabsList class="h-auto max-w-full flex-wrap">
-              <TabsTrigger value="completed">{{ $t('accounting.tab.completed') }}</TabsTrigger>
-              <TabsTrigger value="payments">{{ $t('accounting.tab.payments') }}</TabsTrigger>
-              <TabsTrigger value="receivables">{{ $t('accounting.tab.receivables') }}</TabsTrigger>
-            </TabsList>
-            <TabsContent value="completed">
-              <AccountingTable
-                :key="`${range.from}-${range.to}`"
-                :columns="completedColumns"
-                :rows="completedRows"
-                :totals="completedTotals"
-                :empty-text="$t('accounting.noCompleted')"
-              />
-            </TabsContent>
-            <TabsContent value="payments">
-              <AccountingTable
-                :key="`${range.from}-${range.to}`"
-                :columns="paymentColumns"
-                :rows="paymentRows"
-                :totals="paymentTotals"
-                :empty-text="$t('accounting.noPayments')"
-              />
-            </TabsContent>
-            <TabsContent value="receivables">
-              <AccountingTable
-                :columns="receivableColumns"
-                :rows="receivableRows"
-                :totals="receivableTotals"
-                :empty-text="$t('accounting.noReceivable')"
-              />
-            </TabsContent>
-          </Tabs>
+          <FolderTabs
+            v-model="tab"
+            :items="tabItems"
+            class="scroll-mt-4 [overflow-anchor:none]"
+            data-paged-list
+          >
+            <AccountingTable
+              v-if="tab === 'completed'"
+              :key="`completed-${range.from}-${range.to}`"
+              :columns="completedColumns"
+              :rows="completedRows"
+              :totals="completedTotals"
+              :empty-text="$t('accounting.noCompleted')"
+            />
+            <AccountingTable
+              v-else-if="tab === 'payments'"
+              :key="`payments-${range.from}-${range.to}`"
+              :columns="paymentColumns"
+              :rows="paymentRows"
+              :totals="paymentTotals"
+              :empty-text="$t('accounting.noPayments')"
+            />
+            <AccountingTable
+              v-else
+              key="receivables"
+              :columns="receivableColumns"
+              :rows="receivableRows"
+              :totals="receivableTotals"
+              :empty-text="$t('accounting.noReceivable')"
+            />
+          </FolderTabs>
         </div>
       </div>
     </QueryState>

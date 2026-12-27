@@ -20,7 +20,7 @@ const company = useQuery({
   queryFn: () => api.admin.company(companyId.value),
 })
 
-const tab = ref<'notes' | 'notices' | 'changes' | 'devices'>('notes')
+const tab = useQueryTab(['notes', 'notices', 'changes', 'devices'])
 const tabItems = computed(() => [
   { value: 'notes' as const, label: t('admin.notes.title') },
   { value: 'notices' as const, label: t('admin.company.notices') },

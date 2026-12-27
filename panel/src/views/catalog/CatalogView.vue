@@ -34,7 +34,10 @@ const write = useCompanyWrite()
 const { t } = useI18n()
 
 const TAB_ITEMS = CATALOG_CATEGORIES.map(({ category, label }) => ({ value: category, label }))
-const category = ref<CatalogCategory>('fabric')
+const category = useQueryTab<CatalogCategory>([
+  'fabric',
+  ...CATALOG_CATEGORIES.map((item) => item.category),
+])
 const query = ref('')
 const brand = ref<string | null>(null)
 const formOpen = ref(false)

@@ -53,9 +53,10 @@ function activate(row: AccountingRow): void {
 </script>
 
 <template>
-  <EmptyState v-if="rows.length === 0" :text="emptyText" />
-  <div v-else class="scroll-mt-4 space-y-3 [overflow-anchor:none]" data-paged-list>
-    <div class="bg-card overflow-hidden rounded-xl border shadow-sm">
+  <!-- Kök `Card`: klasör sekmesine (`FolderTabs`) yapışır. -->
+  <Card class="gap-0 overflow-hidden p-0">
+    <EmptyState v-if="rows.length === 0" bare :text="emptyText" />
+    <template v-else>
       <Table>
         <TableHeader>
           <TableRow>
@@ -118,7 +119,7 @@ function activate(row: AccountingRow): void {
           </TableRow>
         </TableBody>
       </Table>
-    </div>
-    <ListPager v-model:page="page" :page-count="pageCount" />
-  </div>
+      <ListPager v-model:page="page" :page-count="pageCount" class="border-t px-4 py-3" />
+    </template>
+  </Card>
 </template>
