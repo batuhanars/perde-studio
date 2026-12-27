@@ -362,6 +362,7 @@
     "cityPlaceholder": "Şehir seçin ya da yazın",
     "cityEmpty": "Şehir bulunamadı.",
     "cityInvalid": "Listeden bir şehir seçin",
+    "cityClosed": "{city} ilinde şu an yeni kayıt alamıyoruz.",
     "next": "Devam",
     "back": "Geri",
     "submit": "Hesabı Oluştur",
@@ -566,6 +567,7 @@
         "active": "Aktif",
         "deleted": "Silinenler"
       },
+      "test": "Test",
       "samePhone": "Aynı telefon",
       "columns": {
         "name": "Firma",

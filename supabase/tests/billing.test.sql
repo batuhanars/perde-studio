@@ -4,7 +4,7 @@ begin;
 
 create extension if not exists pgtap with schema extensions;
 
-select plan(128);
+select plan(130);
 
 -- ---------------------------------------------------------------------------
 -- Kurulum (postgres rolüyle)
@@ -230,6 +230,11 @@ select is((select same_phone from public.admin_companies('Firma 2') where name =
 select is((select same_phone from public.admin_companies('Firma 4') where name = 'Firma 4'), false, '10h: tek telefonda işaret yok');
 select is((select plan_code from public.admin_companies('Firma 1') where name = 'Firma 1'), 'trial', '10i: liste paket durumu');
 select is((select status from public.admin_companies('Firma 3') where name = 'Firma 3'), 'grace', '10j: liste durumu grace');
+select is((select count(*) from public.admin_companies(null) where is_test), 0::bigint, '10m: firma varsayılan olarak test değildir');
+reset role;
+update public.companies set is_test = true where id = (select company_id from public.company_settings where name = 'Firma 2');
+set local role authenticated;
+select is((select array_agg(name) from public.admin_companies(null) where is_test), array['Firma 2'], '10n: test firması listede işaretli kalır');
 
 select is((public.admin_company('c0000000-0000-0000-0000-000000000001') -> 'counts' ->> 'customers')::int, 1, '10k: müşteri sayısı');
 select is(jsonb_array_length(public.admin_company('c0000000-0000-0000-0000-000000000001') -> 'notices'), 4, '10l: bildirim geçmişi');

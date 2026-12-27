@@ -95,6 +95,9 @@ const FOLD_MAP: Record<string, string> = {
   û: 'u',
 }
 
+/** Yeni kayda kapalı iller (sahibi kararı, 2026-12-27). Yalnız kayıt formunda uyarır; mevcut firmaları etkilemez. */
+export const SIGNUP_CLOSED_CITIES: readonly string[] = ['Uşak']
+
 /** Arama için: Türkçe küçük harf + aksan düşürme ("Istanbul", "istanbul" ve "İstanbul" aynı). */
 export function foldTurkish(value: string): string {
   return value

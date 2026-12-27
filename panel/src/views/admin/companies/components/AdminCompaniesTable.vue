@@ -30,6 +30,9 @@ const usage = useCompanyUsage()
             <InitialsBadge :name="c.name" />
             <span class="min-w-0">
               <span class="block font-semibold group-hover:underline">{{ c.name }}</span>
+              <StatusBadge v-if="c.isTest" tone="neutral">
+                {{ $t('admin.companies.test') }}
+              </StatusBadge>
               <span class="text-muted-foreground block text-xs font-normal">{{
                 c.city ?? '—'
               }}</span>

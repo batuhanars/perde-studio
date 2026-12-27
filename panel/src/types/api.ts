@@ -141,6 +141,8 @@ export interface AdminCompanyRow {
   createdAt: string
   /** Aynı sahip telefonu başka bir firmada da geçiyor. */
   samePhone: boolean
+  /** Test firması (sahibin denemesi, Play incelemeci): listede durur, sayılara girmez. */
+  isTest: boolean
 }
 
 export interface AdminSubscriptionChange {

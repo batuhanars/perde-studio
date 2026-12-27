@@ -2,7 +2,7 @@
 import { useForm } from 'vee-validate'
 import { toTypedSchema } from '@vee-validate/zod'
 import { z } from 'zod'
-import { CITIES } from '@/lib/cities'
+import { CITIES, SIGNUP_CLOSED_CITIES } from '@/lib/cities'
 import { isValidPhone } from '@/lib/phone'
 import type { SignupDraft } from '@/types/signup'
 
@@ -25,7 +25,11 @@ const schema = computed(() =>
       city: z
         .string()
         .min(1, t('validation.required'))
-        .refine((v) => CITIES.includes(v), t('signup.cityInvalid')),
+        .refine((v) => CITIES.includes(v), t('signup.cityInvalid'))
+        .refine(
+          (v) => !SIGNUP_CLOSED_CITIES.includes(v),
+          (v) => ({ message: t('signup.cityClosed', { city: v }) }),
+        ),
     }),
   ),
 )

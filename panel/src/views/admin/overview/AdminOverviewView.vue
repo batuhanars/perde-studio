@@ -26,7 +26,8 @@ const notices = useAdminNotices(ref<PaymentStatus | 'all'>('all'))
 const usage = useCompanyUsage()
 
 const today = istanbulToday()
-const rows = computed(() => companies.data.value ?? [])
+/** Test firmaları yalnız Firmalar listesinde görünür; bu ekranın hiçbir sayısına girmez. */
+const rows = computed(() => (companies.data.value ?? []).filter((c) => !c.isTest))
 const counts = computed(() => companyCounts(rows.value))
 const approved = computed(() => approvedInMonth(notices.data.value ?? [], today))
 const ending = computed(() => endingSoon(rows.value, today))
