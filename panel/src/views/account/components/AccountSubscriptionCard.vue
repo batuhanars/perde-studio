@@ -17,7 +17,8 @@ const props = defineProps<{ status: AccountStatus }>()
 
 const auth = useAuthStore()
 const { usage } = storeToRefs(auth)
-const { payments, pending, billing } = usePayments()
+const { payments, pending } = usePayments()
+const isFirstHundred = useFirstHundred()
 const plans = useQuery({ queryKey: ['plans', 'list'], queryFn: () => api.plans.list() })
 
 const planNames = computed(() => new Map((plans.data.value ?? []).map((p) => [p.code, p.name])))
@@ -54,10 +55,7 @@ async function retry(): Promise<void> {
       <h2 class="text-muted-foreground text-xs font-bold tracking-widest uppercase">
         {{ $t('accountPage.subscription.title') }}
       </h2>
-      <FirstHundredBadge
-        v-if="billing.data.value?.isFirstHundred"
-        :data-tip="$t('firstHundred.tip')"
-      />
+      <FirstHundredBadge v-if="isFirstHundred" :data-tip="$t('firstHundred.tip')" />
     </div>
 
     <div v-if="!usage" class="space-y-2">

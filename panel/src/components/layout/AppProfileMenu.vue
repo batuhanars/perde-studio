@@ -9,6 +9,7 @@ const router = useRouter()
 const { t } = useI18n()
 
 const shopLogo = useShopLogo()
+const isFirstHundred = useFirstHundred()
 const displayName = computed(() => status.value?.fullName || user.value?.email || '')
 const initials = computed(() => getInitials(displayName.value))
 
@@ -67,6 +68,7 @@ async function handleLogout() {
         <p v-if="status?.companyName" class="text-muted-foreground truncate text-xs">
           {{ status.companyName }}
         </p>
+        <FirstHundredBadge v-if="isFirstHundred" class="mt-1.5" />
       </div>
       <DropdownMenuSeparator />
       <DropdownMenuItem as-child>
