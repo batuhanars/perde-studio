@@ -17,7 +17,7 @@ const props = defineProps<{ status: AccountStatus }>()
 
 const auth = useAuthStore()
 const { usage } = storeToRefs(auth)
-const { payments, pending } = usePayments()
+const { payments, pending, billing } = usePayments()
 const plans = useQuery({ queryKey: ['plans', 'list'], queryFn: () => api.plans.list() })
 
 const planNames = computed(() => new Map((plans.data.value ?? []).map((p) => [p.code, p.name])))
@@ -50,9 +50,15 @@ async function retry(): Promise<void> {
 
 <template>
   <Card :class="['gap-4 p-5', toneClass]">
-    <h2 class="text-muted-foreground text-xs font-bold tracking-widest uppercase">
-      {{ $t('accountPage.subscription.title') }}
-    </h2>
+    <div class="flex flex-wrap items-center justify-between gap-2">
+      <h2 class="text-muted-foreground text-xs font-bold tracking-widest uppercase">
+        {{ $t('accountPage.subscription.title') }}
+      </h2>
+      <FirstHundredBadge
+        v-if="billing.data.value?.isFirstHundred"
+        :data-tip="$t('firstHundred.tip')"
+      />
+    </div>
 
     <div v-if="!usage" class="space-y-2">
       <p class="text-sm">{{ $t('accountPage.subscription.unavailable') }}</p>

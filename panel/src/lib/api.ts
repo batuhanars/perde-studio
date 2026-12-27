@@ -346,6 +346,8 @@ interface BillingInfoRow {
   bank_name: string
   iban: string
   payment_reference: string | null
+  /** Eski sunucuda alan yok. */
+  is_first_hundred?: boolean
 }
 
 const realBilling = {
@@ -359,6 +361,7 @@ const realBilling = {
         bankName: first?.bank_name ?? '',
         iban: first?.iban ?? '',
         paymentReference: first?.payment_reference ?? null,
+        isFirstHundred: first?.is_first_hundred === true,
       }
     } catch (error) {
       throw toApiError(error)

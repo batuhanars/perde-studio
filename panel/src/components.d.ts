@@ -77,6 +77,7 @@ declare module 'vue' {
     DropdownMenuSubTrigger: typeof import('./components/ui/dropdown-menu/DropdownMenuSubTrigger.vue')['default']
     DropdownMenuTrigger: typeof import('./components/ui/dropdown-menu/DropdownMenuTrigger.vue')['default']
     EmptyState: typeof import('./components/shared/EmptyState.vue')['default']
+    FirstHundredBadge: typeof import('./components/shared/FirstHundredBadge.vue')['default']
     FolderTabs: typeof import('./components/shared/FolderTabs.vue')['default']
     FormField: typeof import('./components/shared/FormField.vue')['default']
     InitialsBadge: typeof import('./components/shared/InitialsBadge.vue')['default']

@@ -17,6 +17,7 @@ export interface MockCompany {
   orders: number
   createdAt: string
   isTest?: boolean
+  isFirstHundred?: boolean
 }
 
 export interface MockNotice {
@@ -171,7 +172,7 @@ const COMPANIES: MockCompany[] = [
     'PS-2290',
     'trial',
     9,
-    { ordersCreated: 4, customers: 5, orders: 4 },
+    { ordersCreated: 4, customers: 5, orders: 4, isFirstHundred: true },
   ),
   company(
     'mock-company-bekleyen',

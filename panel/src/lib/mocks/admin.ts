@@ -165,6 +165,7 @@ export async function mockCompanies(search: string): Promise<AdminCompanyRow[]> 
       createdAt: c.createdAt,
       samePhone: (phoneCount.get(digits(c.ownerPhone)) ?? 0) > 1,
       isTest: c.isTest === true,
+      isFirstHundred: c.isFirstHundred === true,
     }))
 }
 

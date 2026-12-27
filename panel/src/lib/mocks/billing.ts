@@ -101,6 +101,7 @@ export async function mockBillingInfo(): Promise<BillingInfo> {
     bankName: state.settings.bankName,
     iban: state.settings.iban,
     paymentReference: currentCompany(state)?.reference ?? null,
+    isFirstHundred: currentCompany(state)?.isFirstHundred === true,
   }
 }
 

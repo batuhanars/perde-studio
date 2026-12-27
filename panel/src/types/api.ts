@@ -69,6 +69,8 @@ export interface BillingInfo {
   /** Boşluksuz; boş string = henüz girilmemiş. */
   iban: string
   paymentReference: string | null
+  /** Açılış kampanyasının ilk 100 firmasından biri. */
+  isFirstHundred: boolean
 }
 
 export type PaymentStatus = 'pending' | 'approved' | 'rejected' | 'cancelled'
@@ -143,6 +145,8 @@ export interface AdminCompanyRow {
   samePhone: boolean
   /** Test firması (sahibin denemesi, Play incelemeci): listede durur, sayılara girmez. */
   isTest: boolean
+  /** Açılış kampanyasının ilk 100 firmasından biri. */
+  isFirstHundred: boolean
 }
 
 export interface AdminSubscriptionChange {

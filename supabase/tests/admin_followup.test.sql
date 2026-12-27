@@ -83,5 +83,23 @@ select is((select count(*)::int from public.company_notes where company_id = t.i
 set local role authenticated;
 select is(public.admin_signup_count('2098-01-01'), 1, 'silinen firma yer doldurmustur');
 
+-- Ilk 100 rozeti: 101 firma, kampanyanin ilk dakikalarinda; kampanyadan bir saniye once kaydolan disarida
+reset role;
+select set_config('request.jwt.claims', '', true);
+select t.firm('k' || i, '2026-12-24 21:00:00+00'::timestamptz + make_interval(secs => i)) from generate_series(0, 100) i;
+select t.firm('once', '2026-12-24 20:59:59+00');
+select is(app.is_first_hundred(t.id('ck0')), true, 'ilk firma rozetli');
+select is(app.is_first_hundred(t.id('ck99')), true, '100. firma rozetli');
+select is(app.is_first_hundred(t.id('ck100')), false, '101. firma rozetsiz');
+select is(app.is_first_hundred(t.id('conce')), false, 'kampanya oncesi rozetsiz');
+set local role authenticated;
+select t.login('uk0');
+select is((select is_first_hundred from public.billing_info()), true, 'firma kendi rozetini gorur');
+select throws_ok($$ select app.is_first_hundred(t.id('ck1')) $$, '42501', null, 'firma baskasini sorgulayamaz');
+select t.login('uk100');
+select is((select is_first_hundred from public.billing_info()), false, 'rozetsiz firma');
+select t.login('admin');
+select is((select is_first_hundred from public.admin_companies('Firma k99') where name = 'Firma k99'), true, 'yonetici listesinde rozet');
+
 select * from finish();
 rollback;

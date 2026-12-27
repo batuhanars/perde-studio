@@ -33,6 +33,7 @@ const usage = useCompanyUsage()
               <StatusBadge v-if="c.isTest" tone="neutral">
                 {{ $t('admin.companies.test') }}
               </StatusBadge>
+              <FirstHundredBadge v-if="c.isFirstHundred" />
               <span class="text-muted-foreground block text-xs font-normal">{{
                 c.city ?? '—'
               }}</span>

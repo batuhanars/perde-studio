@@ -118,6 +118,7 @@ export function parseAdminCompanyRow(r: Row): AdminCompanyRow {
     createdAt: str(r.created_at),
     samePhone: r.same_phone === true,
     isTest: r.is_test === true,
+    isFirstHundred: r.is_first_hundred === true,
   }
 }
 

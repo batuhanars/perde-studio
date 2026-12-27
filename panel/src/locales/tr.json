@@ -1,4 +1,8 @@
 {
+  "firstHundred": {
+    "badge": "İlk 100",
+    "tip": "Perde Studio'nun ilk 100 firmasından birisiniz."
+  },
   "dateRange": {
     "label": "Tarih aralığı",
     "placeholder": "Tarih aralığı seç",
