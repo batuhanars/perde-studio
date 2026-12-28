@@ -15,6 +15,7 @@ import {
   windowWidthUnits,
 } from '@shared/drawing/windowWidth';
 
+import { TOUCH } from '../../../theme/layout';
 import type { Viewport } from '../hooks/useCanvasViewport';
 
 export interface Rect {
@@ -32,6 +33,8 @@ interface Size {
 const FOCUS_SCALE = 1;
 /** Kutu görüntü kenarına bundan yakınsa ortalanır (dp, kutu oranı değil dokunma payı). */
 const FOCUS_MARGIN = 8;
+/** Alt köşelerde yüzen "Geri Al" / "Sığdır" düğmeleri: kutu onların altında bırakılmaz. */
+const FOCUS_BOTTOM_MARGIN = TOUCH.rowMin + 2 * FOCUS_MARGIN;
 const FIT_TOLERANCE = 0.01;
 const SWIPE_DISTANCE = 50;
 const SWIPE_DOMINANCE = 1.5;
@@ -82,13 +85,13 @@ export function clampToContent(viewport: Viewport, content: Size, view: Size): V
 export function focusViewport(current: Viewport, rect: Rect, content: Size, view: Size): Viewport {
   const scale = Math.max(current.scale, FOCUS_SCALE);
   const grew = scale !== current.scale;
-  const axis = (offset: number, start: number, size: number, limit: number) => {
+  const axis = (offset: number, start: number, size: number, limit: number, endMargin: number) => {
     const from = start * scale + offset;
-    const outside = from < FOCUS_MARGIN || from + size * scale > limit - FOCUS_MARGIN;
+    const outside = from < FOCUS_MARGIN || from + size * scale > limit - endMargin;
     return grew || outside ? limit / 2 - (start + size / 2) * scale : offset;
   };
-  const x = axis(current.x, rect.left, rect.width, view.width);
-  const y = axis(current.y, rect.top, rect.height, view.height);
+  const x = axis(current.x, rect.left, rect.width, view.width, FOCUS_MARGIN);
+  const y = axis(current.y, rect.top, rect.height, view.height, FOCUS_BOTTOM_MARGIN);
   if (!grew && x === current.x && y === current.y) return current;
   return clampToContent({ scale, x, y }, content, view);
 }

@@ -52,7 +52,7 @@ export function PhoneKeypadPanel({ win, field, unit, onUnitChange, onDone, onDel
   return (
     <View className="gap-1.5 border-t border-line bg-surface px-2 pb-2 pt-1">
       <View className="flex-row items-center gap-2 px-1" style={{ height: TOUCH.buttonMin }}>
-        <AppText numberOfLines={1} className="shrink font-sans-semibold text-[15px] text-text-secondary">
+        <AppText numberOfLines={1} className="font-sans-semibold text-[15px] text-text-secondary">
           {fieldLabel(win, field)}
         </AppText>
         {field.kind === 'width' && (
@@ -68,8 +68,10 @@ export function PhoneKeypadPanel({ win, field, unit, onUnitChange, onDone, onDel
         <AppText
           variant="measurement"
           numberOfLines={1}
+          adjustsFontSizeToFit
+          minimumFontScale={0.5}
           accessibilityLiveRegion="polite"
-          className={`ml-auto font-num-bold text-[27px] ${
+          className={`flex-1 text-right font-num-bold text-[27px] ${
             display.isReference ? (display.isMissing ? 'text-eksik-text' : 'text-text-muted') : 'text-text'
           }`}
         >

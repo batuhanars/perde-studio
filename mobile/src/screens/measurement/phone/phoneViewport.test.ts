@@ -56,6 +56,12 @@ describe('focusViewport', () => {
     expect(focusViewport(current, { left: 150, top: 50, width: 60, height: 48 }, content, VIEW)).toEqual(current);
   });
 
+  it('köşedeki yüzen düğmelerin (Geri Al, Sığdır) altında kalacak kutuyu yukarı alır', () => {
+    const rect = { left: 10, top: 260, width: 60, height: 48 };
+    const next = focusViewport({ scale: 1, x: 0, y: 0 }, rect, { width: 1300, height: 600 }, VIEW);
+    expect(rect.top * next.scale + next.y + rect.height).toBeLessThanOrEqual(VIEW.height - 52);
+  });
+
   it('dışarıdaki kutuya kayar, büyütmeyi korur', () => {
     const rect = { left: 1200, top: 300, width: 60, height: 48 };
     const next = focusViewport({ scale: 2, x: 0, y: 0 }, rect, content, VIEW);
