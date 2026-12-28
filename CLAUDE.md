@@ -78,7 +78,7 @@ Bunlar genel kelime değil esnaf terimi; `fon` için "drape" mi "curtain" mı be
 
 ## Depo
 
-Private GitHub repo: `batuhanars/perde-studio`, dal `main`. (2026-12-05: `perde-app`tan yeniden adlandırıldı, sahibi onayı; eski adres GitHub yönlendirmesiyle çalışır. Yerel klasör `perde-app` kaldı, bilerek.)
+**Herkese açık** GitHub repo: `batuhanars/perde-studio`, dal `main` (2026-12-28 sahibi kararı: referans/portföy için açık kalır, lisans dosyası eklenmez). Depoya anahtar, parola, gerçek müşteri ya da perdeci verisi girmez. (2026-12-05: `perde-app`tan yeniden adlandırıldı, sahibi onayı; eski adres GitHub yönlendirmesiyle çalışır. Yerel klasör `perde-app` kaldı, bilerek.)
 
 **Yapı — 2026-10-21 (sahibi onayı, `contracts/MONOREPO_CONTRACT.md`):** klasör monorepo, workspaces yok; her uygulama kendi `package.json` + `package-lock.json`'ıyla.
 
