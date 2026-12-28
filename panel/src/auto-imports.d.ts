@@ -245,6 +245,7 @@ declare global {
   const useIdle: typeof import('@vueuse/core').useIdle
   const useImage: typeof import('@vueuse/core').useImage
   const useInfiniteScroll: typeof import('@vueuse/core').useInfiniteScroll
+  const useInstall: typeof import('./composables/useInstall').useInstall
   const useIntersectionObserver: typeof import('@vueuse/core').useIntersectionObserver
   const useInterval: typeof import('@vueuse/core').useInterval
   const useIntervalFn: typeof import('@vueuse/core').useIntervalFn
@@ -303,6 +304,8 @@ declare global {
   const usePreferredReducedMotion: typeof import('@vueuse/core').usePreferredReducedMotion
   const usePreferredReducedTransparency: typeof import('@vueuse/core').usePreferredReducedTransparency
   const usePrevious: typeof import('@vueuse/core').usePrevious
+  const usePush: typeof import('./composables/usePush').usePush
+  const usePushSetup: typeof import('./composables/usePush').usePushSetup
   const useQueryTab: typeof import('./composables/useQueryTab').useQueryTab
   const useRafFn: typeof import('@vueuse/core').useRafFn
   const useRecordActions: typeof import('./composables/useRecordActions').useRecordActions
@@ -412,11 +415,17 @@ declare global {
   export type { ConfirmOptions } from './composables/useConfirm'
   import('./composables/useConfirm')
   // @ts-ignore
+  export type { InstallPlatform } from './composables/useInstall'
+  import('./composables/useInstall')
+  // @ts-ignore
   export type { EditorPhase, SelectionBinding } from './composables/useMeasureEditor'
   import('./composables/useMeasureEditor')
   // @ts-ignore
   export type { PanelView } from './composables/usePanelView'
   import('./composables/usePanelView')
+  // @ts-ignore
+  export type { PushStatus } from './composables/usePush'
+  import('./composables/usePush')
   // @ts-ignore
   export type { SupplyOutcome } from './composables/useSupplyMarking'
   import('./composables/useSupplyMarking')
@@ -670,6 +679,7 @@ declare module 'vue' {
     readonly useIdle: UnwrapRef<typeof import('@vueuse/core')['useIdle']>
     readonly useImage: UnwrapRef<typeof import('@vueuse/core')['useImage']>
     readonly useInfiniteScroll: UnwrapRef<typeof import('@vueuse/core')['useInfiniteScroll']>
+    readonly useInstall: UnwrapRef<typeof import('./composables/useInstall')['useInstall']>
     readonly useIntersectionObserver: UnwrapRef<typeof import('@vueuse/core')['useIntersectionObserver']>
     readonly useInterval: UnwrapRef<typeof import('@vueuse/core')['useInterval']>
     readonly useIntervalFn: UnwrapRef<typeof import('@vueuse/core')['useIntervalFn']>
@@ -727,6 +737,8 @@ declare module 'vue' {
     readonly usePreferredReducedMotion: UnwrapRef<typeof import('@vueuse/core')['usePreferredReducedMotion']>
     readonly usePreferredReducedTransparency: UnwrapRef<typeof import('@vueuse/core')['usePreferredReducedTransparency']>
     readonly usePrevious: UnwrapRef<typeof import('@vueuse/core')['usePrevious']>
+    readonly usePush: UnwrapRef<typeof import('./composables/usePush')['usePush']>
+    readonly usePushSetup: UnwrapRef<typeof import('./composables/usePush')['usePushSetup']>
     readonly useQueryTab: UnwrapRef<typeof import('./composables/useQueryTab')['useQueryTab']>
     readonly useRafFn: UnwrapRef<typeof import('@vueuse/core')['useRafFn']>
     readonly useRecordActions: UnwrapRef<typeof import('./composables/useRecordActions')['useRecordActions']>
