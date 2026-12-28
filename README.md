@@ -6,6 +6,12 @@ Perde dükkânları için tablet uygulaması ve web paneli. Ustanın sahada kağ
 
 > **Durum:** Yayında. Android tablet uygulaması Google Play'de, yönetim paneli ve tanıtım sitesi canlı. Pilot dükkândan gelen geri bildirimle geliştirilmeye devam ediyor.
 
+![Tablette ölçü ekranı](landing/public/shots/tablet.webp)
+
+| Müşteri teklifi | İmalat föyü |
+|---|---|
+| ![Müşteri teklifi](landing/public/shots/teklif-belge.webp) | ![İmalat föyü](landing/public/shots/foy-belge.webp) |
+
 ## Ne yapıyor?
 
 - **Parametrik pencere çizimi.** Serbest çizim değil: duvar ve cam parçalarının ölçüleri girilir, çizim ölçekli olarak kendiliğinden oluşur. Boş ölçü `?` olarak kalır, uydurulmaz.
@@ -15,7 +21,7 @@ Perde dükkânları için tablet uygulaması ve web paneli. Ustanın sahada kağ
 - **Arşiv ve arama.** Müşteri adı, telefon, sipariş no, oda, ürün ve kumaşa göre Türkçe duyarsız arama; tamamlanan sipariş kilitlenir.
 - **Kumaş kataloğu ve firma ayarları.** Logo, firma bilgileri ve katalog dükkâna göre ayarlanır.
 - **İnternetsiz çalışma ve senkron.** Veri önce cihazda SQLite'a yazılır, bağlantı gelince buluta gönderilir. Tablet değişse bile giriş yapınca kayıtlar geri gelir.
-- **Yönetim paneli.** Müşteri, sipariş, takvim, ürün takibi, muhasebe ve katalog masaüstünden de yönetilir; tablet ve panel birbirindeki değişiklikten anında haberdar olur.
+- **Yönetim paneli.** Müşteri, sipariş, takvim, ürün takibi, muhasebe ve katalog masaüstünden de yönetilir; telefonda takip için sade bir görünüm ve anlık bildirim vardır; tablet ve panel birbirindeki değişiklikten anında haberdar olur.
 - **Çok kiracılı yapı.** Her dükkân yalnız kendi verisini görür. Ayrım PostgreSQL satır düzeyi güvenlik (RLS) ile veritabanında yapılır; dükkân içinde sahip ve çalışan rolleri vardır.
 
 ## Teknoloji
