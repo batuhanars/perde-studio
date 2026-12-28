@@ -2,19 +2,13 @@ import { useState } from 'react';
 import { type LayoutChangeEvent, Modal, Pressable, useWindowDimensions, View } from 'react-native';
 
 import { AppText } from '../ui/AppText';
-import {
-  computeKeypadDisplay,
-  computeUnitlessKeypadDisplay,
-  evaluateKeypadInput,
-  evaluateKeypadInputInUnit,
-  isEmptyKeypadInput,
-  type KeypadInput,
-  type LengthUnit,
-} from '@shared/domain/measurement';
+import { evaluateKeypadInput, isEmptyKeypadInput } from '@shared/domain/measurement';
 import type { Measurement } from '@shared/domain/types';
 import { clampWidth, LAYOUT, TOUCH } from '../../theme/layout';
 import { computeKeypadPosition, type Rect } from './keypadPosition';
-import { KEYPAD_NOTE_HEIGHT, KEYPAD_NOTE_LINE_HEIGHT, KEYPAD_NOTE_LINES, KEYPAD_VALUE_ROW_HEIGHT, keypadLimitViolation, keypadNoteText } from './keypadNote';
+import { KeypadKeys } from './KeypadKeys';
+import { KEYPAD_NOTE_HEIGHT, KEYPAD_NOTE_LINE_HEIGHT, KEYPAD_NOTE_LINES, KEYPAD_VALUE_ROW_HEIGHT, keypadNoteText } from './keypadNote';
+import { useKeypadInput } from './useKeypadInput';
 
 interface NumericKeypadProps {
   /** Alan etiketi — örn. "Cam", "Sol Yükseklik". */
@@ -65,35 +59,6 @@ interface NumericKeypadProps {
   hint?: (value: number | null) => string | null;
 }
 
-type KeyKind = 'num' | 'alt' | 'ok';
-
-const KEY_ROWS: ReadonlyArray<ReadonlyArray<{ label: string; kind: KeyKind }>> = [
-  [
-    { label: '1', kind: 'num' },
-    { label: '2', kind: 'num' },
-    { label: '3', kind: 'num' },
-    { label: 'Sil', kind: 'alt' },
-  ],
-  [
-    { label: '4', kind: 'num' },
-    { label: '5', kind: 'num' },
-    { label: '6', kind: 'num' },
-    { label: '⌫', kind: 'alt' },
-  ],
-  [
-    { label: '7', kind: 'num' },
-    { label: '8', kind: 'num' },
-    { label: '9', kind: 'num' },
-    { label: '+', kind: 'alt' },
-  ],
-  [
-    { label: ',', kind: 'num' },
-    { label: '0', kind: 'num' },
-    { label: '00', kind: 'num' },
-    { label: 'Tamam', kind: 'ok' },
-  ],
-];
-
 /** Ekran kenarından bırakılan pay (dp) — contract bunun tam değerini vermiyor, DEV kararı. */
 const EDGE_MARGIN = 16;
 
@@ -125,15 +90,7 @@ const EDGE_MARGIN = 16;
  * soluk tonda gösterilir (`isEmptyKeypadInput` `true` iken). Boş girişle
  * `Tamam`a basmak saklı değeri KORUR, silmez.
  *
- * **`referenceValue` — `currentValue`nun CANLI kopyası (G10j-1 düzeltmesi).**
- * Kök neden: gösterge/ipucu kararı eskiden doğrudan `currentValue` prop'una
- * bakıyordu. Bu prop yalnız kutu AÇILIRKEN belirleniyor ("Sil" sonrası
- * `NumericKeypad` kapanmıyor, aynı `key`/prop'la açık kalıyor) — "Sil"e
- * basınca store `null` olsa da `currentValue` hâlâ eski değeri taşıyordu,
- * gösterge "silinmiş" değil "saklı" gibi görünmeye devam ediyordu. Düzeltme:
- * `currentValue` yalnız İLK REFERANS (`useState` başlangıç değeri); "Sil"
- * kendi state'i olan `referenceValue`'yu da `null` yapıyor, `computeKeypadDisplay`
- * her zaman bu GÜNCEL değeri okuyor.
+ * Tuş kuralları ve giriş durumu `keypadInput` / `useKeypadInput`te; telefonun sabit paneli de onu kullanır.
  */
 export function NumericKeypad({
   fieldLabel,
@@ -152,16 +109,17 @@ export function NumericKeypad({
   const unitless = unitSuffix !== undefined;
   const { width: screenWidth, height: screenHeight } = useWindowDimensions();
 
-  const [a, setA] = useState('');
-  const [op, setOp] = useState<KeypadInput['op']>(null);
-  const [b, setB] = useState('');
-  const [unit, setUnit] = useState<LengthUnit>('cm');
-  const [overMax, setOverMax] = useState(false);
-  const [underMin, setUnderMin] = useState(false);
+  const { state, display: displayState, press, setUnit } = useKeypadInput({
+    currentValue,
+    unitless,
+    min,
+    max,
+    onSubmit,
+  });
+  const { a, op, b, unit } = state;
+  const overMax = state.violation === 'max';
+  const underMin = state.violation === 'min';
   const [boxSize, setBoxSize] = useState<{ width: number; height: number } | null>(null);
-  // Canlı referans (G10j-1) — `currentValue` yalnız başlangıç değeri olarak
-  // okunur, sonrası bu state'ten yönetilir ("Sil" bunu da null yapar).
-  const [referenceValue, setReferenceValue] = useState<Measurement>(currentValue);
 
   const boxWidth = clampWidth(screenWidth, LAYOUT.keypadBox);
 
@@ -171,69 +129,10 @@ export function NumericKeypad({
   }
 
   function pressKey(label: string) {
-    if (label !== 'Tamam') {
-      setOverMax(false);
-      setUnderMin(false);
-    }
-    if (label === 'Sil') {
-      // F0-6: alanı BOŞALTIR (null), sıfırlamaz. Giriş durumu tamamen sıfırlanır.
-      onSubmit(null);
-      setA('');
-      setOp(null);
-      setB('');
-      // G10j-1: referans da null'a düşer — gösterge artık tasarımın boş
-      // durumuna geçer (kehribar "?"), "Sil"den önceki değeri basmaya devam
-      // etmez.
-      setReferenceValue(null);
-      return;
-    }
-    if (label === '⌫') {
-      if (op !== null) setB((prev) => prev.slice(0, -1));
-      else setA((prev) => prev.slice(0, -1));
-      return;
-    }
-    if (label === '+') {
-      if (op === null) {
-        setOp('+');
-        setB('');
-      }
-      // zaten açıksa bir şey yapmaz
-      return;
-    }
-    if (label === 'Tamam') {
-      // G4b: hiçbir şey yazılmadan Tamam'a basılırsa saklı değer KORUNUR —
-      // "açtım, bir şey yazmadım" veri silmemeli.
-      if (!isEmptyKeypadInput({ a, op, b })) {
-        const value = unitless ? evaluateKeypadInput({ a, op, b }) : evaluateKeypadInputInUnit({ a, op, b }, unit);
-        const violation = keypadLimitViolation(value, { min, max });
-        if (violation === 'max') {
-          // Sınır aşıldı: yazılmaz, kutu açık kalır (A-d).
-          setOverMax(true);
-          return;
-        }
-        if (violation === 'min') {
-          // Alt sınırın kendisi dahil geçersiz: yazılmaz, kutu açık kalır (Teslim Revize AG).
-          setUnderMin(true);
-          return;
-        }
-        onSubmit(value);
-      }
-      onClose();
-      onDone?.();
-      return;
-    }
-    // rakam veya virgül
-    if (op !== null) setB((prev) => prev + label);
-    else setA((prev) => prev + label);
+    if (!press(label)) return;
+    onClose();
+    onDone?.();
   }
-
-  // Gösterge/ipucu kararı saf fonksiyona çıkarıldı (G10j-1, contract §7m) —
-  // testli: dolu alan + boş giriş, "Sil" sonrası (referans null), yazılmış
-  // giriş. `referenceValue` CANLI tutulur (bkz. `pressKey('Sil')`), `currentValue`
-  // prop'u yalnız başlangıç değeridir.
-  const displayState = unitless
-    ? computeUnitlessKeypadDisplay({ a, op, b }, referenceValue)
-    : computeKeypadDisplay({ a, op, b }, referenceValue);
 
   const hintText =
     hint !== undefined && !isEmptyKeypadInput({ a, op, b }) ? hint(evaluateKeypadInput({ a, op, b })) : null;
@@ -369,37 +268,7 @@ export function NumericKeypad({
           </View>
 
           <View className="gap-2.5 px-4 pb-4 pt-3.5">
-            {KEY_ROWS.map((row, rowIndex) => (
-              <View key={rowIndex} className="flex-row gap-2.5">
-                {row.map((key) => (
-                  <Pressable
-                    key={key.label}
-                    onPress={() => pressKey(key.label)}
-                    className={
-                      key.kind === 'ok'
-                        ? 'flex-1 items-center justify-center rounded-xl bg-primary'
-                        : key.kind === 'alt'
-                          ? 'flex-1 items-center justify-center rounded-xl border border-line bg-key-alt-bg'
-                          : 'flex-1 items-center justify-center rounded-xl border-[1.5px] border-line bg-white'
-                    }
-                    style={{ height: TOUCH.keypadKey }}
-                  >
-                    <AppText
-                      variant="body"
-                      className={
-                        key.kind === 'ok'
-                          ? 'font-sans-bold text-[20px] text-white'
-                          : key.kind === 'alt'
-                            ? 'font-sans-bold text-[19px] text-text-secondary'
-                            : 'font-num-semibold text-[33px] text-text'
-                      }
-                    >
-                      {key.label}
-                    </AppText>
-                  </Pressable>
-                ))}
-              </View>
-            ))}
+            <KeypadKeys onPress={pressKey} keyHeight={TOUCH.keypadKey} />
           </View>
         </Pressable>
       </View>
