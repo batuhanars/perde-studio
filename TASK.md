@@ -3020,3 +3020,11 @@ PM yaptı, sahibi üç maddeyi ve gizlilik/KVKK ekini onayladı. Migration `2027
 
 - [x] "Yükleniyor..." yazısı kalktı; `LoadingSkeleton` ortak bileşen, `QueryState`'in `skeleton` alanı sayfanın biçimini seçer (liste, tablo, rapor, detay, belge, takvim, ölçü ekranı)
 - [x] Firma + yönetim ekranları önce/sonra karşılaştırıldı; açık/koyu, 390/900/1440
+
+# Telefon sürümü: T0 ölçü ekranı denemesi — 2026-12-28
+
+Taslak `contracts/TELEFON_T0_CONTRACT.md`. Aynı uygulama telefonda sade düzenle açılır.
+
+- [ ] Sahibi §3 ekran davranışını onaylar
+- [ ] Dev: T0
+- [ ] PM: emülatör doğrulaması, sonra sahibinin telefonunda deneme
