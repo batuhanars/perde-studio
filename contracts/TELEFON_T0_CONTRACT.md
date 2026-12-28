@@ -1,6 +1,6 @@
 # Telefon T0: ölçü ekranı
 
-**Durum:** 2026-12-28, sahibi ekranları prototipte onayladı ("şu anki yapı gayet içime sindi, kod tarafına başlayalım mı"). Dev'e devredilmedi, "devret" bekleniyor.
+**Durum:** 2026-12-28, sahibi ekranları prototipte onayladı ("şu anki yapı gayet içime sindi, kod tarafına başlayalım mı"). Sahibi 2026-12-28'de devretti; dev session'da.
 **Ekran referansı:** `design/telefon/prototip.html` (tarayıcıda 360 ve 412 px genişlikte açılır). Davranış ve düzen oradan; çelişirse bu belge kazanır. **Prototipin kodu kopyalanmaz**, hesapları ve kuralları sadeleştirilmiştir; doğru kaynak `shared/` ve store.
 **Amaç:** çizim gerçek telefonda akıcı mı, tek elle ölçü yazılıyor mu? En riskli ekran bu, o yüzden ilk.
 **Yayın:** yok. Deneme APK'sı yalnız sahibinin telefonuna kurulur; push edilir ama tablet davranışı değişmez.
@@ -71,5 +71,5 @@ Yarım yazılmış değer varken başka alana, pencereye ya da odaya geçilirse 
 
 ## 6. Sonraki turlardan önce cevaplanacak
 - **Firma adı boşsa** belge basılamıyor ve telefonda o ayar yok. PM önerisi: telefon, belge açılırken yalnız firma adını tek kutuyla sorar. T2 contract'ında sahibine sorulur.
-- Aynı siparişe telefondan ve tabletten yazma: düzenleme tutuşu (panel ↔ tablet) iki uygulama arasında da doğru çalışıyor mu? İnternetsizken iki cihaz aynı siparişi değiştirirse ne oluyor? Önce denenir, sonra telefon **gerçek hesapla** açılır (en geç T2).
+- ~~Aynı siparişe iki cihazdan yazma~~ **2026-12-28 kapandı** (`contracts/TUTUS_KISI_CONTRACT.md`): aynı hesabın cihazları birbirini engellemez, son yazan kalır (pencere satırı bütün gider). Telefon tutuşta `tablet` türüyle girer; ayrı tür T2'de konuşulur.
 - Play: telefonlara açık mı, mağaza metni "Android tabletler için" diyor; site ve gönderi metinleri perdecilere açılırken değişir.
