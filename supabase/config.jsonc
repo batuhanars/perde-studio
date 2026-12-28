@@ -454,7 +454,9 @@
 
   "functions": {
     // Veritabanı çağırır; JWT yerine `x-push-secret` denetlenir.
-    "push": { "verify_jwt": false }
+    "push": { "verify_jwt": false },
+    // Oturumsuz çağrılır; yalnız alan adı ve sürüm alır.
+    "client-info": { "verify_jwt": false }
   },
 
   "edge_runtime": {
