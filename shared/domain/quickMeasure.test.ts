@@ -5,7 +5,7 @@ import { parseNum } from './measurement';
 import type { Room, StorLayer } from './types';
 
 const salon = (): Room[] => addNamedRoom([], 'Salon', BOX)!.rooms;
-const type = (keys: string[]) => keys.reduce(applyQuickKey, '');
+const type = (keys: string[]) => keys.reduce((text, key) => applyQuickKey(text, key), '');
 
 describe('oda', () => {
   it('adıyla ve Duvar · Cam · Duvar bir boş pencereyle doğar', () => {

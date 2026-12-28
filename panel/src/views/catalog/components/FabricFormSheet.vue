@@ -34,7 +34,7 @@ const props = defineProps<{
   /** Marka listesi (combo ve model önerileri). */
   brands: readonly Brand[]
 }>()
-const emit = defineEmits<{ 'update:open': [value: boolean] }>()
+const emit = defineEmits<{ 'update:open': [value: boolean]; saved: [fabric: Fabric] }>()
 const { onFocusOutside, onPointerDownOutside } = useSheetOpenGuard(() => props.open)
 
 const write = useCompanyWrite()
@@ -140,6 +140,7 @@ async function save(): Promise<void> {
   }
   notifySuccess(t(previous ? 'feedback.productSaved' : 'feedback.productAdded'))
   emit('update:open', false)
+  emit('saved', outcome.fabric)
 }
 </script>
 

@@ -52,6 +52,7 @@ declare global {
   const eagerComputed: typeof import('@vueuse/core').eagerComputed
   const effectScope: typeof import('vue').effectScope
   const extendRef: typeof import('@vueuse/core').extendRef
+  const findProductPlace: typeof import('./composables/useQuickProduct').findProductPlace
   const getActivePinia: typeof import('pinia').getActivePinia
   const getCurrentInstance: typeof import('vue').getCurrentInstance
   const getCurrentScope: typeof import('vue').getCurrentScope
@@ -250,6 +251,7 @@ declare global {
   const useInterval: typeof import('@vueuse/core').useInterval
   const useIntervalFn: typeof import('@vueuse/core').useIntervalFn
   const useKeyModifier: typeof import('@vueuse/core').useKeyModifier
+  const useKeypad: typeof import('./composables/useKeypad').useKeypad
   const useLastChanged: typeof import('@vueuse/core').useLastChanged
   const useLink: typeof import('vue-router').useLink
   const useLiveSignals: typeof import('./composables/useLiveSignals').useLiveSignals
@@ -310,6 +312,7 @@ declare global {
   const usePushSetup: typeof import('./composables/usePush').usePushSetup
   const useQueryTab: typeof import('./composables/useQueryTab').useQueryTab
   const useQuickMeasure: typeof import('./composables/useQuickMeasure').useQuickMeasure
+  const useQuickProduct: typeof import('./composables/useQuickProduct').useQuickProduct
   const useRafFn: typeof import('@vueuse/core').useRafFn
   const useRecordActions: typeof import('./composables/useRecordActions').useRecordActions
   const useRefHistory: typeof import('@vueuse/core').useRefHistory
@@ -437,6 +440,9 @@ declare global {
   export type { ActiveField } from './composables/useQuickMeasure'
   import('./composables/useQuickMeasure')
   // @ts-ignore
+  export type { QuickProductPlace } from './composables/useQuickProduct'
+  import('./composables/useQuickProduct')
+  // @ts-ignore
   export type { SupplyOutcome } from './composables/useSupplyMarking'
   import('./composables/useSupplyMarking')
   // @ts-ignore
@@ -496,6 +502,7 @@ declare module 'vue' {
     readonly eagerComputed: UnwrapRef<typeof import('@vueuse/core')['eagerComputed']>
     readonly effectScope: UnwrapRef<typeof import('vue')['effectScope']>
     readonly extendRef: UnwrapRef<typeof import('@vueuse/core')['extendRef']>
+    readonly findProductPlace: UnwrapRef<typeof import('./composables/useQuickProduct')['findProductPlace']>
     readonly getActivePinia: UnwrapRef<typeof import('pinia')['getActivePinia']>
     readonly getCurrentInstance: UnwrapRef<typeof import('vue')['getCurrentInstance']>
     readonly getCurrentScope: UnwrapRef<typeof import('vue')['getCurrentScope']>
@@ -694,6 +701,7 @@ declare module 'vue' {
     readonly useInterval: UnwrapRef<typeof import('@vueuse/core')['useInterval']>
     readonly useIntervalFn: UnwrapRef<typeof import('@vueuse/core')['useIntervalFn']>
     readonly useKeyModifier: UnwrapRef<typeof import('@vueuse/core')['useKeyModifier']>
+    readonly useKeypad: UnwrapRef<typeof import('./composables/useKeypad')['useKeypad']>
     readonly useLastChanged: UnwrapRef<typeof import('@vueuse/core')['useLastChanged']>
     readonly useLink: UnwrapRef<typeof import('vue-router')['useLink']>
     readonly useLiveSignals: UnwrapRef<typeof import('./composables/useLiveSignals')['useLiveSignals']>
@@ -753,6 +761,7 @@ declare module 'vue' {
     readonly usePushSetup: UnwrapRef<typeof import('./composables/usePush')['usePushSetup']>
     readonly useQueryTab: UnwrapRef<typeof import('./composables/useQueryTab')['useQueryTab']>
     readonly useQuickMeasure: UnwrapRef<typeof import('./composables/useQuickMeasure')['useQuickMeasure']>
+    readonly useQuickProduct: UnwrapRef<typeof import('./composables/useQuickProduct')['useQuickProduct']>
     readonly useRafFn: UnwrapRef<typeof import('@vueuse/core')['useRafFn']>
     readonly useRecordActions: UnwrapRef<typeof import('./composables/useRecordActions')['useRecordActions']>
     readonly useRefHistory: UnwrapRef<typeof import('@vueuse/core')['useRefHistory']>

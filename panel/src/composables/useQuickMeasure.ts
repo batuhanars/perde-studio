@@ -1,14 +1,14 @@
 import { toast } from 'vue-sonner'
-import { setNoteInRooms } from '@shared/domain/layerEdits'
+import { setNoteInRooms, type LayerEditCatalog } from '@shared/domain/layerEdits'
 import { formatMeasurement, parseNum } from '@shared/domain/measurement'
-import type { QuantityCatalog } from '@shared/domain/quantity'
 import {
   addNamedRoom,
-  applyQuickKey,
   copyWindowInRoom,
   nextQuickField,
+  SIZE_LIMITS,
   type QuickField,
 } from '@shared/domain/quickMeasure'
+import { addQuickProduct, toggleQuickProduct } from '@shared/domain/quickProducts'
 import { withUpdatedRooms } from '@shared/domain/roomTree'
 import {
   addSegmentInRooms,
@@ -22,6 +22,7 @@ import {
 import type { CurtainSide, Room, SegmentKind } from '@shared/domain/types'
 import { setSegmentWidthInRooms, setWindowHeightInRooms } from '@shared/domain/windowEdits'
 import { REFERENCE_WINDOW_BOX_DP } from '@shared/drawing/windowBox'
+import { useKeypad } from '@/composables/useKeypad'
 import type { useMeasureEditor } from '@/composables/useMeasureEditor'
 
 const UNDO_TOAST_MS = 6000
@@ -43,17 +44,25 @@ export function useQuickMeasure(editor: ReturnType<typeof useMeasureEditor>) {
   const room = computed(
     () => rooms.value.find((r) => r.id === selectedRoomId.value) ?? rooms.value[0] ?? null,
   )
-  const active = ref<ActiveField | null>(null)
-  /** Tuş takımında görünen metin; `typed` olana kadar kayıtlı değerdir. */
-  const text = ref('')
-  const typed = ref(false)
+  const keypad = useKeypad<ActiveField>({
+    disabled: () => editor.readOnly.value,
+    limits: () => SIZE_LIMITS,
+    saved: (target) => {
+      const value = savedValue(target)
+      return value === null ? '' : formatMeasurement(value)
+    },
+    write: (target, text) => write(target, parseNum(text)),
+  })
+  const { active, text, typed, commit, open, close, clear } = keypad
 
   const activeWindow = computed(
     () => room.value?.windows.find((w) => w.id === active.value?.windowId) ?? null,
   )
-  const catalog = computed<QuantityCatalog | null>(() => {
+  const catalog = computed<LayerEditCatalog | null>(() => {
     const state = editor.companyData.data.value
-    return state === undefined ? null : { pleatTypes: state.pleatTypes, settings: state.settings }
+    if (state === undefined) return null
+    const { fabrics, pleatTypes, productVariants, settings } = state
+    return { fabrics, pleatTypes, productVariants, settings }
   })
 
   editor.bindSelection({
@@ -62,9 +71,6 @@ export function useQuickMeasure(editor: ReturnType<typeof useMeasureEditor>) {
       selectedRoomId.value = roomId
       active.value = null
     },
-  })
-  watch(editor.readOnly, (readOnly) => {
-    if (readOnly) active.value = null
   })
 
   /** Geri Al bildirimi son adıma aittir; yeni bir düzenlemede kapanır. Her bildirim yeni kimlik alır (kapanan kimlik yeniden açılmaz). */
@@ -80,10 +86,17 @@ export function useQuickMeasure(editor: ReturnType<typeof useMeasureEditor>) {
     editor.edit((order) => withUpdatedRooms(order, change), { recordHistory })
   }
 
-  function offerUndo(message: string, roomId: string): void {
+  /** `roomIds`: son adımın değiştirdiği odalar. Adım başka odaları değiştirdiyse geri alınca açık oda değişmez. */
+  function offerUndo(message: string, roomIds: readonly string[]): void {
+    const stays = roomIds.some((roomId) => roomId !== selectedRoomId.value)
+    const undo = (): void => {
+      const shown = selectedRoomId.value
+      roomIds.forEach((roomId) => editor.undo(roomId))
+      if (stays) selectedRoomId.value = shown
+    }
     undoToast = toast(message, {
       duration: UNDO_TOAST_MS,
-      action: { label: t('light.measure.undo'), onClick: () => editor.undo(roomId) },
+      action: { label: t('light.measure.undo'), onClick: undo },
     })
   }
 
@@ -109,32 +122,9 @@ export function useQuickMeasure(editor: ReturnType<typeof useMeasureEditor>) {
     editRooms((list) => setSegmentWidthInRooms(list, windowId, field.segmentId, value, quantities))
   }
 
-  /** Yazılan sayıyı taslağa geçirir; her geçişten, silmeden ve ekrandan çıkmadan önce çağrılır. */
-  function commit(): void {
-    if (active.value === null || !typed.value) return
-    typed.value = false
-    write(active.value, parseNum(text.value.replace(/,$/, '')))
-  }
-
-  function open(target: ActiveField): void {
-    commit()
-    if (editor.readOnly.value) return
-    active.value = target
-    const value = savedValue(target)
-    text.value = value === null ? '' : formatMeasurement(value)
-    typed.value = false
-  }
-
-  function close(): void {
-    commit()
-    active.value = null
-  }
-
   function press(key: string): void {
     editor.markActive()
-    const replaces = !typed.value && key !== 'back'
-    text.value = applyQuickKey(replaces ? '' : text.value, key)
-    typed.value = true
+    keypad.press(key)
   }
 
   function next(): void {
@@ -146,9 +136,7 @@ export function useQuickMeasure(editor: ReturnType<typeof useMeasureEditor>) {
 
   /** "Boş geç": alan boş kalır (`?`), sonrakine geçilir. */
   function skip(): void {
-    if (active.value === null) return
-    typed.value = false
-    write(active.value, null)
+    clear()
     next()
   }
 
@@ -218,7 +206,7 @@ export function useQuickMeasure(editor: ReturnType<typeof useMeasureEditor>) {
     if (copied.windowId === null || room.value === null) return null
     editRooms(() => copied.rooms)
     active.value = null
-    offerUndo(t('light.measure.windowCopied'), room.value.id)
+    offerUndo(t('light.measure.windowCopied'), [room.value.id])
     return copied.windowId
   }
 
@@ -226,7 +214,7 @@ export function useQuickMeasure(editor: ReturnType<typeof useMeasureEditor>) {
     close()
     if (room.value === null) return
     editRooms((list) => removeWindowFromRooms(list, windowId))
-    offerUndo(t('light.measure.windowDeleted'), room.value.id)
+    offerUndo(t('light.measure.windowDeleted'), [room.value.id])
   }
 
   function setNote(windowId: string, note: string): void {
@@ -248,7 +236,7 @@ export function useQuickMeasure(editor: ReturnType<typeof useMeasureEditor>) {
     const quantities = catalog.value
     if (quantities === null || room.value === null) return
     editRooms((list) => removeSegmentInRooms(list, windowId, segmentId, quantities))
-    offerUndo(t('light.measure.segmentDeleted'), room.value.id)
+    offerUndo(t('light.measure.segmentDeleted'), [room.value.id])
   }
 
   function removeSegment(windowId: string, segmentId: string): void {
@@ -265,6 +253,27 @@ export function useQuickMeasure(editor: ReturnType<typeof useMeasureEditor>) {
     active.value = null
     deleteSegment(target.windowId, target.field.segmentId)
     open({ windowId: target.windowId, field: following })
+  }
+
+  // --- Perdeler ---
+
+  /** Çip: türden ürün yoksa ekler, varsa sonuncuyu kaldırır (Geri Al ile döner). */
+  function toggleProduct(windowId: string, key: string): void {
+    const known = catalog.value
+    if (known === null || room.value === null) return
+    const { rooms: next, removed } = toggleQuickProduct(rooms.value, windowId, key, known)
+    editRooms(() => next)
+    if (removed !== null)
+      offerUndo(t('light.measure.productDeleted', { name: removed }), [room.value.id])
+  }
+
+  /** Aynı türden bir ürün daha; eklenenin kimliği. */
+  function addProduct(windowId: string, key: string): string | null {
+    const known = catalog.value
+    if (known === null) return null
+    const added = addQuickProduct(rooms.value, windowId, key, known)
+    editRooms(() => added.rooms)
+    return added.layerId
   }
 
   const openWidth = (windowId: string, segmentId: string) =>
@@ -287,6 +296,12 @@ export function useQuickMeasure(editor: ReturnType<typeof useMeasureEditor>) {
     sameAsLeft,
     openWidth,
     openHeight,
+    openDone: (windowId: string) => open({ windowId, field: { kind: 'done' } }),
+    toggleProduct,
+    addProduct,
+    catalog,
+    editRooms,
+    offerUndo,
     selectRoom,
     addRoom,
     renameRoom,

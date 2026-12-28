@@ -1,5 +1,5 @@
 import { effectiveFonHeight, effectiveFonWidth, includedLayers, isMeasuredProduct } from './product';
-import type { Room, Window } from './types';
+import type { ProductLayer, Room, Window } from './types';
 
 /**
  * Bir odadaki eksik iş özeti (F0-11): girilmemiş ölçü sayısı. Ürün artık
@@ -9,6 +9,15 @@ import type { Room, Window } from './types';
 export interface MissingSummary {
   /** Girilmemiş ölçü sayısı (`null` olan her genişlik ve yükseklik, fon ve mekaniğin G × Y'si). */
   measurements: number;
+}
+
+/** Ürünün girilmemiş kendi ölçüleri (0-2). Tül, güneşlik ve rustikte ölçü isteğe bağlıdır, sayılmaz. */
+export function layerMissingSizes(layer: ProductLayer, layers: readonly ProductLayer[]): number {
+  if (!isMeasuredProduct(layer)) return 0;
+  // Fonda eşten gelen ön değer DOLU sayılır (G3).
+  const width = layer.type === 'fon' ? effectiveFonWidth(layer, layers) : layer.width;
+  const height = layer.type === 'fon' ? effectiveFonHeight(layer, layers) : layer.height;
+  return (width === null ? 1 : 0) + (height === null ? 1 : 0);
 }
 
 /**
@@ -23,13 +32,7 @@ export function windowMissing(win: Window): MissingSummary {
   const missingHeights = [win.leftHeight, win.rightHeight].filter((height) => height === null).length;
   // Siparişe dahil olmayan ürün eksik ölçü sayımına girmez (B-g).
   const missingProductSizes = includedLayers(win.productLayers).reduce(
-    (sum, layer) => {
-      if (!isMeasuredProduct(layer)) return sum;
-      // Fonda eşten gelen ön değer DOLU sayılır (G3).
-      const width = layer.type === 'fon' ? effectiveFonWidth(layer, win.productLayers) : layer.width;
-      const height = layer.type === 'fon' ? effectiveFonHeight(layer, win.productLayers) : layer.height;
-      return sum + (width === null ? 1 : 0) + (height === null ? 1 : 0);
-    },
+    (sum, layer) => sum + layerMissingSizes(layer, win.productLayers),
     0
   );
 

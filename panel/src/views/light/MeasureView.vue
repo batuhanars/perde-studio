@@ -3,13 +3,16 @@ import { Plus } from 'lucide-vue-next'
 import { segmentLabel } from '@shared/domain/measurement'
 import { roomMissing } from '@shared/domain/missing'
 import { formatOrderNumber } from '@shared/domain/order'
+import { quickProductChips } from '@shared/domain/quickProducts'
 import { roomHasContent } from '@shared/domain/structureEdits'
 import type { Room } from '@shared/domain/types'
 import { useMeasureEditor } from '@/composables/useMeasureEditor'
 import { useQuickMeasure } from '@/composables/useQuickMeasure'
+import { findProductPlace } from '@/composables/useQuickProduct'
 import { notifySuccess } from '@/lib/notify'
 import LightHeader from './components/LightHeader.vue'
 import MeasureKeypad from './components/MeasureKeypad.vue'
+import MeasureProduct from './components/MeasureProduct.vue'
 import MeasureRoomSheet from './components/MeasureRoomSheet.vue'
 import MeasureWindowCard from './components/MeasureWindowCard.vue'
 
@@ -20,6 +23,7 @@ import MeasureWindowCard from './components/MeasureWindowCard.vue'
 const LEAVE_WAIT_MS = 4000
 
 const route = useRoute()
+const router = useRouter()
 const { t } = useI18n()
 const { confirm } = useConfirm()
 const { writeErrorText } = useWriteError()
@@ -53,7 +57,7 @@ const editor = useMeasureEditor(() => orderId.value, {
   resolveConflict,
 })
 const quick = useQuickMeasure(editor)
-const { rooms, room, active, activeWindow, text, typed } = quick
+const { rooms, room, active, activeWindow, text, typed, catalog } = quick
 
 const order = computed(() => editor.draft.value)
 const customer = computed(
@@ -159,7 +163,7 @@ const keypadTitle = computed(() => {
   if (!field || !room.value || !activeWindow.value) return ''
   const n = room.value.windows.indexOf(activeWindow.value) + 1
   const place = `${room.value.name}, ${t('records.measureEdit.canvas.window', { n })}`
-  if (field.kind === 'done') return place
+  if (field.kind === 'done') return `${place}: ${t('light.measure.product')}`
   const label = activeSegment.value
     ? segmentLabel(activeSegment.value)
     : t(
@@ -180,6 +184,53 @@ async function copyWindow(): Promise<void> {
   if (id) cards.get(id)?.reveal()
 }
 
+// --- Perdeler ---
+// Ürün sayfası ve katalog adreste durur (`?product=…&catalog=1`): telefonun geri tuşu birer adım geri gider.
+
+const chips = computed(() => (activeWindow.value ? quickProductChips(activeWindow.value) : []))
+const collapsed = ref(new Set<string>())
+function fold(windowId: string): void {
+  if (active.value?.field.kind === 'done') quick.close()
+  const next = new Set(collapsed.value)
+  if (!next.delete(windowId)) next.add(windowId)
+  collapsed.value = next
+}
+
+const measurePage = computed(() => ({ name: 'order-measure', params: { id: orderId.value } }))
+const productId = computed(() =>
+  typeof route.query.product === 'string' ? route.query.product : null,
+)
+const productPlace = computed(() =>
+  productId.value === null ? null : findProductPlace(rooms.value, productId.value),
+)
+const productPage = ref<InstanceType<typeof MeasureProduct> | null>(null)
+function openProduct(product: string): void {
+  quick.close()
+  void router.push({ ...measurePage.value, query: { product } })
+}
+const chooseFabric = () =>
+  void router.push({
+    ...measurePage.value,
+    query: { product: productId.value ?? undefined, catalog: '1' },
+  })
+const backToProduct = () =>
+  goBack({ ...measurePage.value, query: { product: productId.value ?? undefined } })
+const replaceProduct = (product: string) =>
+  void router.replace({ ...measurePage.value, query: { product } })
+
+// Ürün sayfasından dönünce penceresi görünür.
+watch(productPlace, async (now, before) => {
+  if (now !== null || !before) return
+  quick.selectRoom(before.room.id)
+  await nextTick()
+  cards.get(before.win.id)?.reveal()
+})
+
+function commitTyped(): void {
+  quick.commit()
+  productPage.value?.commit()
+}
+
 // Oda yoksa ilk iş oda eklemektir.
 watch(
   editor.phase,
@@ -190,13 +241,13 @@ watch(
 )
 // Uygulama arkaya alınırken yazılmakta olan sayı da saklanır.
 useEventListener(document, 'visibilitychange', () => {
-  if (document.visibilityState === 'hidden') quick.commit()
+  if (document.visibilityState === 'hidden') commitTyped()
 })
-useEventListener(window, 'pagehide', () => quick.commit())
+useEventListener(window, 'pagehide', commitTyped)
 
 onBeforeRouteLeave(async () => {
   if (!auth.isAuthenticated) return true
-  quick.commit()
+  commitTyped()
   if (editor.dirty.value && editor.status.value !== 'failed') {
     const wait = new Promise((resolve) => setTimeout(resolve, LEAVE_WAIT_MS))
     await Promise.race([editor.flush(), wait])
@@ -223,6 +274,7 @@ onBeforeRouteLeave(async () => {
     @pointerdown.capture="editor.markActive()"
   >
     <LightHeader
+      v-if="!productPlace"
       :title="order ? (customer?.name ?? '—') : t('light.measure.title')"
       :subtitle="subtitle"
       :back="orderPage"
@@ -251,7 +303,7 @@ onBeforeRouteLeave(async () => {
       <LoadingSkeleton v-else-if="editor.phase.value === 'starting' || !order" variant="rows" />
 
       <template v-else>
-        <div class="flex shrink-0 items-center gap-2 border-b py-2 pr-4 pl-4">
+        <div v-if="!productPlace" class="flex shrink-0 items-center gap-2 border-b py-2 pr-4 pl-4">
           <div
             class="flex min-w-0 flex-1 [scrollbar-width:none] gap-2 overflow-x-auto p-0.5"
             role="group"
@@ -304,61 +356,99 @@ onBeforeRouteLeave(async () => {
           </div>
         </div>
 
-        <div class="min-h-0 flex-1 space-y-3 overflow-y-auto overscroll-contain p-4">
-          <div v-if="!room" class="space-y-3 py-8 text-center">
-            <p class="text-muted-foreground">
-              {{ t('records.measureEdit.canvas.emptyRooms') }}
-            </p>
-            <Button v-if="!editor.readOnly.value" class="h-12" @click="openAddRoom">
-              <Plus aria-hidden="true" />{{ t('records.measureEdit.structure.addRoom') }}
-            </Button>
-          </div>
-          <template v-else>
-            <MeasureWindowCard
-              v-for="(win, index) in room.windows"
-              :key="win.id"
-              :ref="(card) => setCard(win.id, card)"
-              :win="win"
-              :number="index + 1"
-              :field="active?.windowId === win.id ? active.field : null"
-              :text="text"
-              :fresh="!typed"
-              :read-only="editor.readOnly.value"
-              @width="(segmentId) => quick.openWidth(win.id, segmentId)"
-              @height="(side) => quick.openHeight(win.id, side)"
-              @add-segment="(kind) => quick.addSegment(win.id, kind)"
-              @remove-segment="(segmentId) => quick.removeSegment(win.id, segmentId)"
-              @remove="quick.removeWindow(win.id)"
-              @note="(note) => quick.setNote(win.id, note)"
-              @note-focus="quick.close()"
-            />
-            <Button
-              v-if="!editor.readOnly.value"
-              variant="ghost"
-              class="text-primary h-12 px-2"
-              @click="quick.addWindow()"
-            >
-              <Plus aria-hidden="true" />{{ t('records.measureEdit.structure.addWindow') }}
-            </Button>
-          </template>
-        </div>
-
-        <MeasureKeypad
-          v-if="active"
-          :title="keypadTitle"
-          :field="active.field"
-          :can-drop-wall="canDropWall"
-          :can-copy-left="canCopyLeft"
-          @key="quick.press"
-          @next="quick.next()"
-          @skip="quick.skip()"
-          @drop-wall="quick.dropActiveWall()"
-          @same-as-left="quick.sameAsLeft()"
-          @close="quick.close()"
-          @note="writeNote"
-          @copy="copyWindow"
-          @add-window="quick.addWindow()"
+        <MeasureProduct
+          v-if="productPlace && productId && catalog"
+          :key="productId"
+          ref="productPage"
+          :quick="quick"
+          :place="productPlace"
+          :layer-id="productId"
+          :catalog="catalog"
+          :choosing="route.query.catalog === '1'"
+          :read-only="editor.readOnly.value"
+          @close="goBack(measurePage)"
+          @back="backToProduct"
+          @choose="chooseFabric"
+          @open="replaceProduct"
         />
+        <template v-else>
+          <div class="min-h-0 flex-1 space-y-3 overflow-y-auto overscroll-contain p-4">
+            <div v-if="!room" class="space-y-3 py-8 text-center">
+              <p class="text-muted-foreground">
+                {{ t('records.measureEdit.canvas.emptyRooms') }}
+              </p>
+              <Button v-if="!editor.readOnly.value" class="h-12" @click="openAddRoom">
+                <Plus aria-hidden="true" />{{ t('records.measureEdit.structure.addRoom') }}
+              </Button>
+            </div>
+            <template v-else>
+              <MeasureWindowCard
+                v-for="(win, index) in room.windows"
+                :key="win.id"
+                :ref="(card) => setCard(win.id, card)"
+                :win="win"
+                :number="index + 1"
+                :field="active?.windowId === win.id ? active.field : null"
+                :text="text"
+                :fresh="!typed"
+                :collapsed="collapsed.has(win.id)"
+                :read-only="editor.readOnly.value"
+                @width="(segmentId) => quick.openWidth(win.id, segmentId)"
+                @height="(side) => quick.openHeight(win.id, side)"
+                @add-segment="(kind) => quick.addSegment(win.id, kind)"
+                @remove-segment="(segmentId) => quick.removeSegment(win.id, segmentId)"
+                @remove="quick.removeWindow(win.id)"
+                @note="(note) => quick.setNote(win.id, note)"
+                @note-focus="quick.close()"
+                @product="openProduct"
+                @products="quick.openDone(win.id)"
+                @fold="fold(win.id)"
+              />
+              <Button
+                v-if="!editor.readOnly.value"
+                variant="ghost"
+                class="text-primary h-12 px-2"
+                @click="quick.addWindow()"
+              >
+                <Plus aria-hidden="true" />{{ t('records.measureEdit.structure.addWindow') }}
+              </Button>
+            </template>
+          </div>
+
+          <MeasureKeypad
+            v-if="active"
+            :title="keypadTitle"
+            :done="active.field.kind === 'done'"
+            :can-drop-wall="canDropWall"
+            :can-copy-left="canCopyLeft"
+            @key="quick.press"
+            @next="quick.next()"
+            @skip="quick.skip()"
+            @drop-wall="quick.dropActiveWall()"
+            @same-as-left="quick.sameAsLeft()"
+            @close="quick.close()"
+            @note="writeNote"
+            @copy="copyWindow"
+            @add-window="quick.addWindow()"
+          >
+            <div
+              class="mb-2 flex max-h-[34dvh] flex-wrap gap-1.5 overflow-y-auto overscroll-contain"
+              role="group"
+              :aria-label="t('light.measure.products')"
+            >
+              <Button
+                v-for="chip in chips"
+                :key="chip.key"
+                :variant="chip.count > 0 ? 'default' : 'outline'"
+                class="h-11 px-3"
+                :aria-pressed="chip.count > 0"
+                @click="quick.toggleProduct(active.windowId, chip.key)"
+              >
+                {{ chip.count > 1 ? `${chip.label} (${chip.count})` : chip.label }}
+              </Button>
+            </div>
+          </MeasureKeypad>
+        </template>
       </template>
     </QueryState>
 

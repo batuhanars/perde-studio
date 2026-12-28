@@ -1,13 +1,11 @@
 <script setup lang="ts">
-import type { QuickField } from '@shared/domain/quickMeasure'
-
-/** Ölçü tuş takımı: sayı, Sonraki, Boş geç ve alana göre değişen son tuş. Ölçü bitince pencere işleri. */
+/** Ölçü tuş takımı: sayı, Sonraki, Boş geç ve alana göre değişen son tuş. Ölçü bitince (`done`) perde seçimi (slot) ve pencere işleri. */
 const props = defineProps<{
   title: string
-  field: QuickField
+  done?: boolean
   /** Etkin parça silinebilir bir duvar mı ("Duvar yok"). */
-  canDropWall: boolean
-  canCopyLeft: boolean
+  canDropWall?: boolean
+  canCopyLeft?: boolean
 }>()
 const emit = defineEmits<{
   key: [key: string]
@@ -79,7 +77,8 @@ const keys = computed<Key[]>(() => [
       </Button>
     </div>
 
-    <div v-if="field.kind === 'done'" class="grid grid-cols-3 gap-2">
+    <slot v-if="done" />
+    <div v-if="done" class="grid grid-cols-3 gap-2">
       <Button variant="outline" class="h-12 px-1" @click="$emit('note')">
         {{ $t('light.measure.note') }}
       </Button>

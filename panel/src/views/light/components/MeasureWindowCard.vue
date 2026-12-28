@@ -1,13 +1,14 @@
 <script setup lang="ts">
-import { Plus, Trash2, X } from 'lucide-vue-next'
+import { ChevronRight, Plus, Trash2, X } from 'lucide-vue-next'
 import { formatMeasurement, parseNum, segmentLabel, totalWidth } from '@shared/domain/measurement'
-import { productLayerLabels } from '@shared/domain/product'
+import { formatMoney, layerTotal } from '@shared/domain/pricing'
 import type { QuickField } from '@shared/domain/quickMeasure'
 import type { CurtainSide, SegmentKind, Window } from '@shared/domain/types'
 import MeasureNote from '@/views/records/measure/MeasureNote.vue'
+import { quickProductRows } from '@/lib/quickProductRows'
 import MeasureField from './MeasureField.vue'
 
-/** Pencere kartı: Duvar/Cam satırları, toplam, yükseklikler, perdeler (yalnız liste) ve not. */
+/** Pencere kartı: Duvar/Cam satırları, toplam, yükseklikler, açılıp kapanan perde listesi ve not. */
 const props = defineProps<{
   win: Window
   number: number
@@ -15,6 +16,8 @@ const props = defineProps<{
   field: QuickField | null
   text: string
   fresh: boolean
+  /** Perde listesi kapalı; ürün seçilirken yine açık durur. */
+  collapsed: boolean
   readOnly: boolean
 }>()
 defineEmits<{
@@ -25,6 +28,9 @@ defineEmits<{
   remove: []
   note: [text: string]
   noteFocus: []
+  product: [layerId: string]
+  products: []
+  fold: []
 }>()
 
 const MAX_SEGMENTS = 9
@@ -45,7 +51,26 @@ const total = computed(() =>
     ),
   ),
 )
-const products = computed(() => productLayerLabels(props.win.productLayers))
+const rows = computed(() => quickProductRows(props.win))
+const missingProducts = computed(() => rows.value.filter((row) => row.missing).length)
+const productTotal = computed(() =>
+  props.win.productLayers
+    .filter((layer) => layer.included)
+    .reduce((sum, layer) => sum + layerTotal(layer), 0),
+)
+const choosing = computed(() => props.field?.kind === 'done')
+const listOpen = computed(() => !props.collapsed || choosing.value)
+
+// Ürün seçilirken eklenenler tuş takımının üstünde görünür kalır.
+const addButton = ref<HTMLElement | null>(null)
+watch(
+  () => choosing.value && props.win.productLayers.length,
+  (visible) => {
+    if (visible !== false)
+      void nextTick(() => addButton.value?.scrollIntoView({ block: 'nearest' }))
+  },
+  { flush: 'post' },
+)
 
 defineExpose({
   focusNote: () => root.value?.querySelector('textarea')?.focus(),
@@ -135,10 +160,71 @@ defineExpose({
       />
     </div>
 
-    <p v-if="products.length > 0" class="mt-3 text-sm break-words">
-      <span class="text-muted-foreground">{{ $t('light.measure.products') }}:</span>
-      {{ products.join(', ') }}
-    </p>
+    <div class="mt-3">
+      <button
+        v-if="rows.length > 0"
+        type="button"
+        class="focus-visible:ring-ring flex min-h-11 w-full items-center gap-2 rounded-lg text-left outline-none focus-visible:ring-3"
+        :aria-expanded="listOpen"
+        @click="$emit('fold')"
+      >
+        <span class="font-bold">{{ $t('light.measure.products') }} ({{ rows.length }})</span>
+        <span
+          class="ml-auto text-sm font-semibold"
+          :class="
+            missingProducts > 0 ? 'text-amber-700 dark:text-amber-400' : 'text-muted-foreground'
+          "
+        >
+          <template v-if="missingProducts > 0">
+            {{ $t('light.measure.productSizeMissing', { n: missingProducts }) }}
+          </template>
+          <template v-else-if="productTotal > 0">{{ formatMoney(productTotal) }}</template>
+        </span>
+        <ChevronRight
+          class="text-muted-foreground size-5 shrink-0 transition-transform"
+          :class="listOpen && 'rotate-90'"
+          aria-hidden="true"
+        />
+      </button>
+      <ul v-if="listOpen && rows.length > 0" class="divide-y border-y">
+        <li v-for="row in rows" :key="row.id">
+          <button
+            type="button"
+            class="focus-visible:ring-ring flex min-h-12 w-full items-center gap-2 py-1.5 text-left outline-none focus-visible:ring-3"
+            data-testid="product-row"
+            @click="$emit('product', row.id)"
+          >
+            <span class="min-w-0 flex-1 font-semibold break-words">{{ row.label }}</span>
+            <span
+              class="shrink-0 text-sm font-semibold tabular-nums"
+              :class="row.missing ? 'text-amber-700 dark:text-amber-400' : 'text-muted-foreground'"
+            >
+              {{
+                !row.included
+                  ? $t('light.measure.notIncluded')
+                  : row.missing
+                    ? $t('light.measure.enterSize')
+                    : row.total > 0
+                      ? formatMoney(row.total)
+                      : row.size
+              }}
+            </span>
+            <ChevronRight class="text-muted-foreground size-5 shrink-0" aria-hidden="true" />
+          </button>
+        </li>
+      </ul>
+      <div v-if="!readOnly && listOpen" ref="addButton" class="scroll-mb-2 pt-2">
+        <Button
+          variant="secondary"
+          class="h-11 px-3"
+          :class="choosing && 'ring-primary ring-2'"
+          :aria-expanded="choosing"
+          @click="$emit('products')"
+        >
+          <Plus aria-hidden="true" />{{ $t('light.measure.addProduct') }}
+        </Button>
+      </div>
+    </div>
 
     <div class="mt-3" @focusin="$emit('noteFocus')">
       <MeasureNote

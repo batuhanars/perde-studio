@@ -102,18 +102,27 @@ export function nextQuickField(win: Pick<Window, 'widthSegments'>, field: QuickF
   return following ? { kind: 'width', segmentId: following.id } : { kind: 'height', side: 'left' };
 }
 
-const MAX_WHOLE_DIGITS = 4;
-const MAX_DECIMALS = 1;
+export interface KeypadLimits {
+  whole: number;
+  decimals: number;
+  /** `0,5` yazılabilir mi (miktar, fiyat); santim ölçüsü sıfırla başlamaz. */
+  leadingZero: boolean;
+}
+export const SIZE_LIMITS: KeypadLimits = { whole: 4, decimals: 1, leadingZero: false };
+export const AMOUNT_LIMITS: KeypadLimits = { whole: 6, decimals: 2, leadingZero: true };
 
-/** Tuş takımı: rakam, `00`, `,` ya da `back` tuşunun metne etkisi. Santim ölçüsü: en çok 4 hane ve bir ondalık. */
-export function applyQuickKey(text: string, key: string): string {
+/** Tuş takımı: rakam, `00`, `,` ya da `back` tuşunun metne etkisi. */
+export function applyQuickKey(text: string, key: string, limits: KeypadLimits = SIZE_LIMITS): string {
   if (key === 'back') return text.slice(0, -1);
   if (key === ',') return text === '' || text.includes(',') ? text : `${text},`;
   let next = text;
   for (const digit of key) {
     const [whole, decimals] = next.split(',');
-    if (whole === '' && digit === '0') continue;
-    const fits = decimals === undefined ? whole.length < MAX_WHOLE_DIGITS : decimals.length < MAX_DECIMALS;
+    if (decimals === undefined && (whole === '' || whole === '0')) {
+      if (digit !== '0' || limits.leadingZero) next = digit;
+      continue;
+    }
+    const fits = decimals === undefined ? whole.length < limits.whole : decimals.length < limits.decimals;
     if (fits) next += digit;
   }
   return next;
