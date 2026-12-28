@@ -3068,8 +3068,8 @@ Taslak `contracts/TELEFON_T0_CONTRACT.md`. Aynı uygulama telefonda sade düzenl
 
 - [x] Sahibi: contract ve hukuki metin onayı
 - [x] Çıkışta oturumun silindiği yerel giriş sunucusunda görüldü
-- [ ] Aynısı canlıda deneme hesabıyla görülür
-- [ ] Hukuki metin yayında (gizlilik + KVKK)
+- [x] Aynısı canlıda deneme hesabıyla görüldü
+- [x] Hukuki metin yayında (gizlilik + KVKK)
 - [x] Sunucu: migration + pgTAP (yerelde 1366 test geçti)
-- [ ] Sunucu: canlıya kurulum
-- [x] Panel: Cihazlar'da Web panel tablosu, Genel Bakış özeti (yayın bekliyor)
+- [x] Sunucu: canlıya kurulum (sahibi onayladı, 2026-12-28)
+- [x] Panel: Cihazlar'da Web panel tablosu, Genel Bakış özeti
