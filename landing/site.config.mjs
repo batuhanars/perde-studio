@@ -13,6 +13,8 @@ export const site = {
   playUrl: 'https://play.google.com/store/apps/details?id=com.perdestudio.app',
   // Hukuki metin (contracts/landing) degisince burasi da degismeli: site yalniz landing/ degisince yayinlanir.
   tarih: '26 Aralık 2026',
+  /** Yalnız gizlilik politikasının son güncelleme tarihi. */
+  tarihGizlilik: '28 Aralık 2026',
   // PM yayindan once doldurur:
   ilIlce: 'Uşak/Merkez',
   il: 'Uşak',

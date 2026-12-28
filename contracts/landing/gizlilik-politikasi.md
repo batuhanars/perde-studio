@@ -1,6 +1,6 @@
 # Gizlilik Politikası
 
-**Son güncelleme:** {{TARIH}}
+**Son güncelleme:** {{TARIH_GIZLILIK}}
 
 Bu politika, Perde Studio tablet uygulamasının ("Uygulama"), panel.perdestudio.com.tr web panelinin ("Panel") ve perdestudio.com.tr web sitesinin ("Site") kişisel verilerle nasıl ilgilendiğini açıklar. Uygulamayı, Paneli ve Siteyi sunan: **Batuhan Arslan** ("Perde Studio"), {{IL_ILCE}} ("biz").
 
@@ -45,6 +45,7 @@ Bu politika, Perde Studio tablet uygulamasının ("Uygulama"), panel.perdestudio
 ## 5. Web panel
 
 - Panele girdiğinizde oturumunuzun açık kalması için bir oturum anahtarı tarayıcınızda saklanır. Bu anahtar yalnız giriş için kullanılır; reklam ya da izleme amaçlı çerez kullanılmaz. Çıkış yaptığınızda silinir.
+- **Anlık bildirimler:** Bildirimleri açarsanız, bildirimler cihazınıza Google, Apple veya tarayıcınızın bildirim servisi üzerinden şifreli olarak iletilir; bu servisler bildirimin içeriğini okuyamaz. Bildirimleri Hesabım sayfasından istediğiniz zaman kapatabilirsiniz.
 - Panel, Cloudflare altyapısı üzerinden yayınlanır (bkz. §9).
 
 ## 6. E-postalar
