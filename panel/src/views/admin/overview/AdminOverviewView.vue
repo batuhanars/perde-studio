@@ -13,8 +13,9 @@ import OverviewFollowups from './components/OverviewFollowups.vue'
 import OverviewCompanyList from './components/OverviewCompanyList.vue'
 import OverviewProvinces from './components/OverviewProvinces.vue'
 import OverviewWaiting from './components/OverviewWaiting.vue'
+import OverviewWebDevices from './components/OverviewWebDevices.vue'
 
-/** Yönetici açılış ekranı: sayılar, bekleyen işler, bitişi yaklaşan ve yeni firmalar, il haritası. Yeni sunucu ucu yok. */
+/** Yönetici açılış ekranı: sayılar, bekleyen işler, bitişi yaklaşan ve yeni firmalar, il haritası. */
 const RECENT_COUNT = 6
 
 const companies = useQuery({
@@ -112,6 +113,8 @@ function retry(): void {
             show="created"
           />
         </div>
+
+        <OverviewWebDevices />
 
         <OverviewProvinces :companies="rows" />
       </div>

@@ -665,6 +665,12 @@
       "noChanges": "Abonelik değişikliği yok.",
       "devices": {
         "title": "Cihazlar",
+        "tablet": "Tablet uygulaması",
+        "web": "Web panel",
+        "webEmpty": "Açık web oturumu yok.",
+        "webHint": "Yalnız açık oturumlar görünür. Çıkış yapılınca satır kalkar.",
+        "browser": "Tarayıcı",
+        "lastUsed": "Son kullanım",
         "empty": "Bu firmadan henüz cihaz bilgisi gelmedi. 1.0.21'den eski tablet sürümleri bilgi göndermez.",
         "user": "Kullanıcı",
         "device": "Cihaz",
@@ -737,7 +743,38 @@
       "provinces": "İller",
       "allProvinces": "Bütün iller",
       "noProvince": "İli yazılmış firma yok.",
-      "reminder": "Hatırlatma: {name}"
+      "reminder": "Hatırlatma: {name}",
+      "webDevices": "Panele nereden giriliyor",
+      "webDevicesHint": "Son 30 gün, açık oturumlar. İki cihaz kullanan kişi ikisinde de sayılır.",
+      "webDevicesEmpty": "Son 30 günde panele giren olmadı.",
+      "people": "{count} kişi"
+    },
+    "webDevice": {
+      "iphone": "iPhone",
+      "ipad": "iPad",
+      "android_phone": "Android telefon",
+      "android_tablet": "Android tablet",
+      "windows": "Windows bilgisayar",
+      "mac": "Mac veya iPad",
+      "other": "Diğer"
+    },
+    "webGroup": {
+      "phone": "Telefon",
+      "computer": "Bilgisayar",
+      "tablet": "Tablet",
+      "other": "Diğer"
+    },
+    "webBrowser": {
+      "chrome": "Chrome",
+      "safari": "Safari",
+      "edge": "Edge",
+      "opera": "Opera",
+      "samsung": "Samsung tarayıcısı",
+      "firefox": "Firefox",
+      "instagram": "Instagram içinden",
+      "facebook": "Facebook içinden",
+      "google_app": "Google uygulaması",
+      "other": "Diğer"
     },
     "ends": {
       "left": "{days} gün kaldı",

@@ -1,4 +1,12 @@
-import type { CompanyNote, CompanyNoteInput, CompanyUsage, DueReminder } from '@/types/followup'
+import type {
+  CompanyNote,
+  CompanyNoteInput,
+  CompanyUsage,
+  CompanyWebDevice,
+  DueReminder,
+  WebDevicePeople,
+} from '@/types/followup'
+import { parseWebBrowser, parseWebDevice } from '@/lib/webDevices'
 import { toApiError } from '@/lib/errors'
 import * as mock from '@/lib/mocks/followup'
 import { getSupabase } from '@/lib/supabase'
@@ -62,6 +70,23 @@ const real = {
   },
   async signupCount(since: string): Promise<number> {
     return Number(await rpc('admin_signup_count', { p_since: since }))
+  },
+  async webDevices(companyId: string): Promise<CompanyWebDevice[]> {
+    return ((await rpc('admin_company_web_devices', { p_company: companyId })) as Row[]).map(
+      (r) => ({
+        memberId: str(r.member_id),
+        memberName: str(r.member_name),
+        device: parseWebDevice(r.device),
+        browser: parseWebBrowser(r.browser),
+        lastSeenAt: str(r.last_seen_at),
+      }),
+    )
+  },
+  async webDeviceSummary(): Promise<WebDevicePeople[]> {
+    return ((await rpc('admin_web_device_summary')) as Row[]).map((r) => ({
+      device: parseWebDevice(r.device),
+      people: Number(r.people),
+    }))
   },
 }
 

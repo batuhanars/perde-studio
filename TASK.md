@@ -3061,3 +3061,15 @@ Taslak `contracts/TELEFON_T0_CONTRACT.md`. Aynı uygulama telefonda sade düzenl
 - [x] Panel: süre dolunca düzenleme kendiliğinden sürer
 - [x] Tablet: önce özet; emülatörde 1.0.30 üstüne kurulumla denendi
 - [x] Play'e yükleme (sahibi, 2026-12-28 incelemeye gönderdi)
+
+# Panele hangi cihazdan giriliyor — 2026-12-28
+
+`contracts/PANEL_CIHAZ_CONTRACT.md`
+
+- [x] Sahibi: contract ve hukuki metin onayı
+- [x] Çıkışta oturumun silindiği yerel giriş sunucusunda görüldü
+- [ ] Aynısı canlıda deneme hesabıyla görülür
+- [ ] Hukuki metin yayında (gizlilik + KVKK)
+- [x] Sunucu: migration + pgTAP (yerelde 1366 test geçti)
+- [ ] Sunucu: canlıya kurulum
+- [x] Panel: Cihazlar'da Web panel tablosu, Genel Bakış özeti (yayın bekliyor)

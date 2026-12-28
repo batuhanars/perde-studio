@@ -1,4 +1,11 @@
-import type { CompanyNote, CompanyNoteInput, CompanyUsage, DueReminder } from '@/types/followup'
+import type {
+  CompanyNote,
+  CompanyNoteInput,
+  CompanyUsage,
+  CompanyWebDevice,
+  DueReminder,
+  WebDevicePeople,
+} from '@/types/followup'
 import { addDays, istanbulToday } from '@/lib/dates'
 import { ApiError } from '@/lib/errors'
 import { mockCompanies } from './admin'
@@ -14,6 +21,33 @@ const USAGE: Record<string, [number | null, number | null]> = {
   'mock-company-bitiyor': [1, 2],
   'mock-company-deneme': [4, null],
   'mock-company-bekleyen': [9, 9],
+}
+
+/** Bitiyor Dekor'da iki kişi, üç açık web oturumu; diğer firmalar boş. */
+const WEB_SESSIONS: Record<string, CompanyWebDevice[]> = {
+  'mock-company-bitiyor': [
+    {
+      memberId: 'mock-member-1',
+      memberName: 'Can Bitiyor',
+      device: 'iphone',
+      browser: 'instagram',
+      lastSeenAt: daysAgo(0),
+    },
+    {
+      memberId: 'mock-member-1',
+      memberName: 'Can Bitiyor',
+      device: 'windows',
+      browser: 'chrome',
+      lastSeenAt: daysAgo(1),
+    },
+    {
+      memberId: 'mock-member-2',
+      memberName: 'Ece Çalışan',
+      device: 'mac',
+      browser: 'safari',
+      lastSeenAt: daysAgo(6),
+    },
+  ],
 }
 
 let notes: (CompanyNote & { companyId: string })[] = [
@@ -102,5 +136,19 @@ export const mockFollowup = {
   async signupCount(_since: string): Promise<number> {
     await delay(200)
     return 3
+  },
+  async webDevices(companyId: string): Promise<CompanyWebDevice[]> {
+    await delay(200)
+    return WEB_SESSIONS[companyId] ?? []
+  },
+  async webDeviceSummary(): Promise<WebDevicePeople[]> {
+    await delay(200)
+    return [
+      { device: 'iphone', people: 14 },
+      { device: 'android_phone', people: 7 },
+      { device: 'windows', people: 5 },
+      { device: 'mac', people: 1 },
+      { device: 'other', people: 1 },
+    ]
   },
 }

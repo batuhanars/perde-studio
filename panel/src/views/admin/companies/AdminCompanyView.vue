@@ -9,6 +9,7 @@ import AdminCompanyCounts from './components/AdminCompanyCounts.vue'
 import AdminCompanyNotes from './components/AdminCompanyNotes.vue'
 import AdminCompanyNotices from './components/AdminCompanyNotices.vue'
 import AdminCompanyProfile from './components/AdminCompanyProfile.vue'
+import AdminCompanyWebDevices from './components/AdminCompanyWebDevices.vue'
 import AdminTrialForm from './components/AdminTrialForm.vue'
 
 const { t } = useI18n()
@@ -92,7 +93,16 @@ const tabItems = computed(() => [
                 v-else-if="tab === 'changes'"
                 :changes="company.data.value.changes"
               />
-              <AdminCompanyDevices v-else :company-id="company.data.value.id" />
+              <template v-else>
+                <h3 class="text-foreground px-5 pt-5 pb-2 text-sm font-semibold">
+                  {{ $t('admin.company.devices.tablet') }}
+                </h3>
+                <AdminCompanyDevices :company-id="company.data.value.id" />
+                <h3 class="text-foreground border-t px-5 pt-5 pb-2 text-sm font-semibold">
+                  {{ $t('admin.company.devices.web') }}
+                </h3>
+                <AdminCompanyWebDevices :company-id="company.data.value.id" />
+              </template>
             </Card>
           </FolderTabs>
           <div class="grid gap-6 md:grid-cols-2 xl:grid-cols-1">
