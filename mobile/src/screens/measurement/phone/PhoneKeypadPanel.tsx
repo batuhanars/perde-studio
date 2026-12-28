@@ -1,3 +1,4 @@
+import { useState } from 'react';
 import { Pressable, useWindowDimensions, View } from 'react-native';
 
 import type { MeasureTarget } from '@shared/domain/measureTabOrder';
@@ -16,8 +17,8 @@ interface PhoneKeypadPanelProps {
   field: MeasureTarget;
   unit: LengthUnit;
   onUnitChange: (unit: LengthUnit) => void;
-  /** "Tamam" kabul edildi: sıradaki alana geçilir. */
-  onDone: () => void;
+  /** "Tamam" kabul edildi. `wasEmpty`: alan açıldığında boştu (sıradaki boşa geçilir); doluysa düzeltmedir, kapanır. */
+  onDone: (wasEmpty: boolean) => void;
   onDeleteSegment: (segmentId: string) => void;
 }
 
@@ -27,6 +28,7 @@ interface PhoneKeypadPanelProps {
  */
 export function PhoneKeypadPanel({ win, field, unit, onUnitChange, onDone, onDeleteSegment }: PhoneKeypadPanelProps) {
   const screenHeight = useWindowDimensions().height;
+  const [wasEmpty] = useState(() => fieldValue(win, field) === null);
   const { state, display, press, setUnit } = useKeypadInput({
     currentValue: fieldValue(win, field),
     initialUnit: unit,
@@ -38,7 +40,7 @@ export function PhoneKeypadPanel({ win, field, unit, onUnitChange, onDone, onDel
   });
 
   function handleKey(label: string) {
-    if (press(label)) onDone();
+    if (press(label)) onDone(wasEmpty);
   }
 
   function toggleUnit() {

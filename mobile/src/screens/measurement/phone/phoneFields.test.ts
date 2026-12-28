@@ -2,7 +2,7 @@ import { createSegment, createWindow } from '@shared/domain/window';
 import type { Window } from '@shared/domain/types';
 import { configureIdGenerator } from '@shared/lib/id';
 
-import { fieldKey, fieldValue, firstField, isFieldOf, nextField, segmentAfterDelete } from './phoneFields';
+import { fieldKey, fieldValue, firstField, isFieldOf, nextEmptyField, segmentAfterDelete } from './phoneFields';
 
 let counter = 0;
 configureIdGenerator(() => `id-${++counter}`);
@@ -11,10 +11,10 @@ function windowWith(kinds: ('wall' | 'glass')[]): Window {
   return { ...createWindow([]), widthSegments: kinds.map((kind, index) => createSegment(kind, index)) };
 }
 
-/** İlk alandan başlayıp `nextField` ile yürünen sıra. */
+/** İlk alandan başlayıp `nextEmptyField` ile yürünen sıra. */
 function walk(win: Window): string[] {
   const order: string[] = [];
-  for (let field = firstField(win); field !== null; field = nextField(win, field)) order.push(fieldKey(field));
+  for (let field = firstField(win); field !== null; field = nextEmptyField(win, field)) order.push(fieldKey(field));
   return order;
 }
 
@@ -31,7 +31,15 @@ describe('telefon alan sırası', () => {
   it('çok parça: parçalar soldan sağa, sonra yükseklikler; son alandan sonra null', () => {
     const win = windowWith(['wall', 'glass', 'wall']);
     expect(walk(win)).toEqual([...win.widthSegments.map((s) => `${win.id}:${s.id}`), `${win.id}:left`, `${win.id}:right`]);
-    expect(nextField(win, { windowId: win.id, kind: 'height', side: 'right' })).toBeNull();
+    expect(nextEmptyField(win, { windowId: win.id, kind: 'height', side: 'right' })).toBeNull();
+  });
+
+  it('dolu alanlar atlanır, sonrasında boş alan kalmazsa null', () => {
+    const base = windowWith(['wall', 'glass', 'wall']);
+    const [a, b, c] = base.widthSegments;
+    const win = { ...base, widthSegments: [a, { ...b, width: 180 }, c], leftHeight: 240, rightHeight: 240 };
+    expect(nextEmptyField(win, { windowId: win.id, kind: 'width', segmentId: a.id })).toEqual({ windowId: win.id, kind: 'width', segmentId: c.id });
+    expect(nextEmptyField(win, { windowId: win.id, kind: 'width', segmentId: c.id })).toBeNull();
   });
 
   it('başka pencerenin ya da silinmiş parçanın alanı geçersiz', () => {
@@ -39,7 +47,7 @@ describe('telefon alan sırası', () => {
     const gone = { windowId: win.id, kind: 'width' as const, segmentId: 'yok' };
     expect(isFieldOf(win, gone)).toBe(false);
     expect(isFieldOf(win, { windowId: 'baska', kind: 'height', side: 'left' })).toBe(false);
-    expect(nextField(win, gone)).toBeNull();
+    expect(nextEmptyField(win, gone)).toBeNull();
   });
 
   it('alanın saklı değeri: boş ölçü null', () => {

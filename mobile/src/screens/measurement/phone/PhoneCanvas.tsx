@@ -1,4 +1,4 @@
-import { Ionicons } from '@expo/vector-icons';
+import { Ionicons, MaterialIcons } from '@expo/vector-icons';
 import { Animated, Pressable, useWindowDimensions, View } from 'react-native';
 
 import type { MeasureTarget } from '@shared/domain/measureTabOrder';
@@ -17,12 +17,14 @@ interface PhoneCanvasProps {
   onSwipe: (step: -1 | 1) => void;
   /** `null`: geri alınacak işlem yok, düğme çizilmez. */
   onUndo: (() => void) | null;
+  /** `null`: tuş takımı kapalı, düğme çizilmez. */
+  onCloseKeypad: (() => void) | null;
 }
 
 const ignore = () => {};
 
 /** Küçük tuval: tek pencere, kalan yüksekliği doldurur. Çizim yalnız görüntüdür; ölçü kutuları dokunulur. */
-export function PhoneCanvas({ win, field, onSelectField, onSwipe, onUndo }: PhoneCanvasProps) {
+export function PhoneCanvas({ win, field, onSelectField, onSwipe, onUndo, onCloseKeypad }: PhoneCanvasProps) {
   const boxWidth = useWindowDimensions().width;
   const viewport = usePhoneViewport(win, boxWidth, field, onSwipe);
 
@@ -58,6 +60,19 @@ export function PhoneCanvas({ win, field, onSelectField, onSwipe, onUndo }: Phon
         >
           <Ionicons name="arrow-undo" size={20} color="#16304E" />
         </Pressable>
+      )}
+      {onCloseKeypad !== null && (
+        <View className="absolute inset-x-0 bottom-2 items-center" pointerEvents="box-none">
+          <Pressable
+            onPress={onCloseKeypad}
+            accessibilityRole="button"
+            accessibilityLabel="Tuş Takımını Kapat"
+            className="items-center justify-center rounded-full border border-line bg-white px-5"
+            style={{ height: TOUCH.rowMin }}
+          >
+            <MaterialIcons name="keyboard-hide" size={22} color="#16304E" />
+          </Pressable>
+        </View>
       )}
       {viewport.zoomed && (
         <Pressable

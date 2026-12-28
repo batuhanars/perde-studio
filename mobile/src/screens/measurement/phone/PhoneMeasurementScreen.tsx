@@ -1,6 +1,6 @@
 import { StatusBar } from 'expo-status-bar';
 import { useEffect, useState } from 'react';
-import { View } from 'react-native';
+import { BackHandler, View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
 import type { MeasureTarget } from '@shared/domain/measureTabOrder';
@@ -11,7 +11,7 @@ import { AppText } from '../../../components/ui/AppText';
 import { useCustomerStore } from '../../../store/customerStore';
 import { useMeasurementStore } from '../../../store/measurementStore';
 import { TABLET_PLACEMENT_BOX_DP } from '../../../theme/layout';
-import { fieldKey, firstField, isFieldOf, nextField, segmentAfterDelete } from './phoneFields';
+import { fieldKey, firstField, isFieldOf, nextEmptyField, segmentAfterDelete } from './phoneFields';
 import { PhoneCanvas } from './PhoneCanvas';
 import { PhoneHeader } from './PhoneHeader';
 import { PhoneKeypadPanel } from './PhoneKeypadPanel';
@@ -52,6 +52,22 @@ export function PhoneMeasurementScreen() {
   useEffect(() => {
     if (win !== null && win.id !== selectedWindowId) useMeasurementStore.getState().selectWindow(win.id);
   }, [win?.id, selectedWindowId]);
+
+  // Tuş takımı açıkken telefonun geri tuşu yalnız onu kapatır.
+  const keypadOpen = activeField !== null;
+  useEffect(() => {
+    if (!keypadOpen) return;
+    const subscription = BackHandler.addEventListener('hardwareBackPress', () => {
+      setField(null);
+      return true;
+    });
+    return () => subscription.remove();
+  }, [keypadOpen]);
+
+  function finishField(wasEmpty: boolean) {
+    const current = selectedWindowNow();
+    setField(wasEmpty && current !== null && activeField !== null ? nextEmptyField(current, activeField) : null);
+  }
 
   function goToWindow(next: number) {
     const target = windows[next];
@@ -119,7 +135,14 @@ export function PhoneMeasurementScreen() {
         </View>
       ) : (
         <>
-          <PhoneCanvas win={win} field={activeField} onSelectField={setField} onSwipe={(step) => goToWindow(index + step)} onUndo={canUndo ? undo : null} />
+          <PhoneCanvas
+            win={win}
+            field={activeField}
+            onSelectField={setField}
+            onSwipe={(step) => goToWindow(index + step)}
+            onUndo={canUndo ? undo : null}
+            onCloseKeypad={keypadOpen ? () => setField(null) : null}
+          />
           <PhoneSegmentRow win={win} onAdd={addSegment} />
           {activeField !== null && (
             <PhoneKeypadPanel
@@ -128,7 +151,7 @@ export function PhoneMeasurementScreen() {
               field={activeField}
               unit={unit}
               onUnitChange={setUnit}
-              onDone={() => setField(nextField(win, activeField))}
+              onDone={finishField}
               onDeleteSegment={deleteSegment}
             />
           )}

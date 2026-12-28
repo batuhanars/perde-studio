@@ -15,11 +15,12 @@ export function isFieldOf(win: Window, field: MeasureTarget): boolean {
   return fieldsOf(win).some((candidate) => sameMeasureTarget(candidate, field));
 }
 
-/** Sıradaki alan; son alandan sonra ya da alan bu pencerede yoksa `null`. */
-export function nextField(win: Window, current: MeasureTarget): MeasureTarget | null {
+/** Sıradaki BOŞ alan, dolu olanlar atlanır; sonrasında boş alan yoksa ya da alan bu pencerede değilse `null`. */
+export function nextEmptyField(win: Window, current: MeasureTarget): MeasureTarget | null {
   const fields = fieldsOf(win);
   const index = fields.findIndex((candidate) => sameMeasureTarget(candidate, current));
-  return index < 0 ? null : (fields[index + 1] ?? null);
+  if (index < 0) return null;
+  return fields.slice(index + 1).find((candidate) => fieldValue(win, candidate) === null) ?? null;
 }
 
 export function fieldKey(field: MeasureTarget): string {
