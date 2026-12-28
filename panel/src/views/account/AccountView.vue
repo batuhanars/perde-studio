@@ -5,9 +5,10 @@ import AccountNotificationsSection from './components/AccountNotificationsSectio
 import AccountPersonCard from './components/AccountPersonCard.vue'
 import AccountShopSection from './components/AccountShopSection.vue'
 import AccountSubscriptionCard from './components/AccountSubscriptionCard.vue'
+import SecondStepCard from './components/SecondStepCard.vue'
 
 /** Hesabım: Abonelik → Firma bilgileri → Kişi ve parola → Bildirim tercihleri → Dışa aktarım → Hesap silme. */
-const { status } = storeToRefs(useAuthStore())
+const { status, isSystemAdmin } = storeToRefs(useAuthStore())
 </script>
 
 <template>
@@ -20,6 +21,7 @@ const { status } = storeToRefs(useAuthStore())
         <AccountSubscriptionCard v-if="status" :status="status" />
         <AccountShopSection v-if="status" />
         <AccountPersonCard />
+        <SecondStepCard v-if="isSystemAdmin" />
       </div>
       <div class="min-w-0 space-y-6">
         <AccountNotificationsSection v-if="status" />

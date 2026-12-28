@@ -222,7 +222,9 @@
         "same_password": "Yeni parola eskisiyle aynı olamaz.",
         "rate_limited": "Çok sık denendi. Birkaç dakika sonra tekrar deneyin.",
         "network": "İnternet bağlantısı yok. Bağlantınızı kontrol edip tekrar deneyin.",
-        "unknown": "Parola kaydedilemedi. Tekrar deneyin."
+        "unknown": "Parola kaydedilemedi. Tekrar deneyin.",
+        "code_required": "Bu hesapta iki adımlı giriş açık. Telefonunuzdaki kodu da yazın.",
+        "invalid_code": "Kod hatalı ya da süresi doldu. Uygulamadaki yeni kodu yazın."
       }
     }
   },
@@ -1866,8 +1868,16 @@
     "fullPanel": "Tam Panel",
     "lightView": "Sade Görünüm",
     "markAll": "Tümünü Okundu Yap",
-    "tabs": { "today": "Bugün", "jobs": "İşler", "supply": "Ürünler", "report": "Rapor" },
-    "supply": { "urgent": "Teslimi yakın", "clear": "Seçimi kaldır" },
+    "tabs": {
+      "today": "Bugün",
+      "jobs": "İşler",
+      "supply": "Ürünler",
+      "report": "Rapor"
+    },
+    "supply": {
+      "urgent": "Teslimi yakın",
+      "clear": "Seçimi kaldır"
+    },
     "contact": {
       "call": "Ara",
       "callName": "{name}, ara",
@@ -1908,6 +1918,39 @@
       "monthly": "Aylık Satış",
       "thousand": "B: bin TL",
       "detail": "Ayrıntılı rapor tam panelde."
+    }
+  },
+  "secondStep": {
+    "title": "İki adımlı giriş",
+    "on": "Açık. Girişte parolanızdan sonra telefonunuzdaki kod istenir.",
+    "off": "Kapalı. Açarsanız girişte parolanızdan sonra telefonunuzdaki kod da istenir.",
+    "add": "Telefon Ekle",
+    "spare": "Telefonunuz kaybolursa girebilmek için ikinci bir cihaz da ekleyin.",
+    "loadFailed": "Cihazlar alınamadı.",
+    "retry": "Tekrar dene",
+    "addedOn": "Eklendi: {date}",
+    "remove": "Kaldır",
+    "removeTitle": "{name} kaldırılsın mı?",
+    "removeText": "Bu cihazın ürettiği kodlar artık geçmez.",
+    "removeLast": "Başka cihaz kalmıyor: iki adımlı giriş kapanır, giriş yalnız parolayla yapılır.",
+    "removed": "Cihaz kaldırıldı.",
+    "setupTitle": "Telefon Ekle",
+    "setupText": "Telefonunuzdaki doğrulama uygulamasıyla (Google Authenticator gibi) kare kodu okutun, sonra uygulamadaki 6 haneli kodu yazın.",
+    "name": "Cihaz adı",
+    "namePlaceholder": "Telefonum",
+    "manual": "Kare kodu okutamıyorsanız uygulamaya bu anahtarı yazın:",
+    "code": "6 haneli kod",
+    "start": "Devam Et",
+    "confirm": "Kodu Doğrula",
+    "enabled": "Cihaz eklendi, iki adımlı giriş açık.",
+    "loginTitle": "Doğrulama Kodu",
+    "loginSubtitle": "Telefonunuzdaki doğrulama uygulamasında Perde Studio için görünen kodu yazın.",
+    "loginBack": "Başka hesapla gir",
+    "errors": {
+      "invalid_code": "Kod hatalı ya da süresi doldu. Uygulamadaki yeni kodu yazın.",
+      "network": "İnternet bağlantısı yok. Bağlantınızı kontrol edip tekrar deneyin.",
+      "rate_limited": "Çok sık denendi. Birkaç dakika sonra tekrar deneyin.",
+      "unknown": "İşlem tamamlanamadı. Tekrar deneyin."
     }
   }
 }

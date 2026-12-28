@@ -15,6 +15,8 @@ export const useAuthStore = defineStore('auth', () => {
   const statusState = ref<StatusState>('idle')
   /** Girişte bir kez okunur; yalnız arayüz kolaylığı, asıl koruma sunucuda. */
   const isSystemAdmin = ref(false)
+  /** Parola doğru, ikinci adımın kodu bekleniyor: kişi henüz girmiş sayılmaz. */
+  const codePending = ref(false)
 
   const isAuthenticated = computed(() => user.value !== null)
   /** Firması olmayan sistem yöneticisi: firma modülleri ona gösterilmez. */
@@ -36,6 +38,7 @@ export const useAuthStore = defineStore('auth', () => {
     status.value = null
     usage.value = null
     isSystemAdmin.value = false
+    codePending.value = false
     statusState.value = 'idle'
   }
 
@@ -88,7 +91,9 @@ export const useAuthStore = defineStore('auth', () => {
   /** Kayıtlı oturum varsa kullanıcıyı ve hesap durumunu yükler (sayfa yenilemesi). */
   async function restoreSession(): Promise<void> {
     try {
-      user.value = await api.auth.getUser()
+      const stored = await api.auth.getUser()
+      codePending.value = stored !== null && (await api.secondStep.isPending())
+      user.value = codePending.value ? null : stored
     } catch {
       user.value = null
     }
@@ -96,10 +101,30 @@ export const useAuthStore = defineStore('auth', () => {
   }
 
   async function login(payload: LoginRequest, captchaToken?: string): Promise<void> {
-    user.value = await api.auth.signIn(payload, captchaToken)
+    const signedIn = await api.auth.signIn(payload, captchaToken)
+    codePending.value = await api.secondStep.isPending()
+    if (!codePending.value) await enter(signedIn)
+  }
+
+  /** İkinci adım: kod doğruysa giriş tamamlanır. */
+  async function submitCode(code: string): Promise<void> {
+    await api.secondStep.verify(code)
+    const signedIn = await api.auth.getUser()
+    if (signedIn) await enter(signedIn)
+    codePending.value = false
+  }
+
+  async function enter(signedIn: AuthUser): Promise<void> {
+    user.value = signedIn
     // Beklenmez: kayıt hatası girişi ne engeller ne yavaşlatır.
     void api.logs.signIn()
     await loadStatus()
+  }
+
+  /** Kod adımından vazgeçme: yarım oturum bu cihazdan silinir. */
+  async function cancelCode(): Promise<void> {
+    reset()
+    await api.auth.signOut()
   }
 
   async function logout(): Promise<void> {
@@ -116,6 +141,7 @@ export const useAuthStore = defineStore('auth', () => {
     usage,
     statusState,
     isSystemAdmin,
+    codePending,
     isCompanylessAdmin,
     isAuthenticated,
     isActive,
@@ -124,6 +150,8 @@ export const useAuthStore = defineStore('auth', () => {
     reloadUsage,
     adoptSession,
     login,
+    submitCode,
+    cancelCode,
     logout,
     reset,
   }

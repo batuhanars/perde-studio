@@ -9,6 +9,8 @@ export type ApiErrorKind =
   | 'signup_incomplete'
   | 'same_password'
   | 'reauth_required'
+  | 'invalid_code'
+  | 'code_required'
   | 'forbidden'
   | 'not_found'
   | 'plan_unavailable'
@@ -61,6 +63,10 @@ const CODE_KINDS: Record<string, ApiErrorKind> = {
   SU401: 'email_not_confirmed',
   same_password: 'same_password',
   reauthentication_needed: 'reauth_required',
+  // İkinci adım (yönetici girişi)
+  mfa_verification_failed: 'invalid_code',
+  mfa_challenge_expired: 'invalid_code',
+  insufficient_aal: 'code_required',
   // sync_pull: istemci şema sürümü eski (K5 kapısı); iletisi `update_required`
   SY426: 'update_required',
   // order_edit_*: ED403 firma yazılamıyor, ED404 sipariş görünmüyor

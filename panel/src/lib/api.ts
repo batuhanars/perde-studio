@@ -23,6 +23,7 @@ import type {
   UsagePlanCode,
 } from '@/types/api'
 import { ApiError, classifyError, isClientError, toApiError } from '@/lib/errors'
+import { mockSecondStepApi, secondStepApi, verifyWithAnyFactor } from '@/lib/secondStepApi'
 import * as mock from '@/lib/mocks/handlers'
 import * as mockAdmin from '@/lib/mocks/admin'
 import * as mockBilling from '@/lib/mocks/billing'
@@ -242,7 +243,7 @@ const realAuth = {
    * düşerse oturum bellekte kalır, yeniden denemede yalnız `updateUser` çağrılır (jeton harcanmış).
    * Başarıda iki istemcide de yerel oturum kapatılır.
    */
-  async resetPassword(tokenHash: string, newPassword: string): Promise<void> {
+  async resetPassword(tokenHash: string, newPassword: string, code?: string): Promise<void> {
     const recovery = getRecoveryClient()
     if (verifiedTokenHash !== tokenHash) {
       try {
@@ -259,6 +260,8 @@ const realAuth = {
       }
     }
     try {
+      // İkinci adımı olan hesapta sunucu önce kodu ister (`code_required`).
+      if (code) await verifyWithAnyFactor(recovery, code)
       const { error } = await recovery.auth.updateUser({ password: newPassword })
       if (error) throw error
     } catch (error) {
@@ -803,6 +806,7 @@ export const api = {
   logs: USE_MOCKS ? mockLogsApi : logsApi,
   calendar: calendarApi,
   push: USE_MOCKS ? mockPushApi : pushApi,
+  secondStep: USE_MOCKS ? mockSecondStepApi : secondStepApi,
   support: supportApi,
   adminSupport: adminSupportApi,
   followup: followupApi,

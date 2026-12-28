@@ -322,6 +322,7 @@ declare global {
   const useScriptTag: typeof import('@vueuse/core').useScriptTag
   const useScroll: typeof import('@vueuse/core').useScroll
   const useScrollLock: typeof import('@vueuse/core').useScrollLock
+  const useSecondStepCode: typeof import('./composables/useSecondStepCode').useSecondStepCode
   const useSessionStorage: typeof import('@vueuse/core').useSessionStorage
   const useSettingsWrite: typeof import('./composables/useSettingsWrite').useSettingsWrite
   const useShare: typeof import('@vueuse/core').useShare
@@ -755,6 +756,7 @@ declare module 'vue' {
     readonly useScriptTag: UnwrapRef<typeof import('@vueuse/core')['useScriptTag']>
     readonly useScroll: UnwrapRef<typeof import('@vueuse/core')['useScroll']>
     readonly useScrollLock: UnwrapRef<typeof import('@vueuse/core')['useScrollLock']>
+    readonly useSecondStepCode: UnwrapRef<typeof import('./composables/useSecondStepCode')['useSecondStepCode']>
     readonly useSessionStorage: UnwrapRef<typeof import('@vueuse/core')['useSessionStorage']>
     readonly useSettingsWrite: UnwrapRef<typeof import('./composables/useSettingsWrite')['useSettingsWrite']>
     readonly useShare: UnwrapRef<typeof import('@vueuse/core')['useShare']>

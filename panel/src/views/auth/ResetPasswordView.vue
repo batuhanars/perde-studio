@@ -24,6 +24,10 @@ const submitError = computed(() => {
 
 const schema = computed(() => toTypedSchema(newPasswordSchema(t)))
 
+// İkinci adımı olan hesap: sunucu ilk denemede ister, alan o zaman görünür.
+const needsCode = ref(false)
+const code = ref('')
+
 const { handleSubmit, isSubmitting } = useForm({
   validationSchema: schema,
   initialValues: { password: '', confirm: '' },
@@ -35,10 +39,15 @@ onBeforeUnmount(() => void api.auth.cancelPasswordReset())
 const onSubmit = handleSubmit(async (values) => {
   errorKind.value = null
   try {
-    await api.auth.resetPassword(tokenHash.value, values.password)
+    await api.auth.resetPassword(
+      tokenHash.value,
+      values.password,
+      needsCode.value ? code.value.replace(/\s/g, '') : undefined,
+    )
     await router.push({ name: 'login', query: { reset: 'ok' } })
   } catch (err) {
     errorKind.value = classifyError(err)
+    if (errorKind.value === 'code_required') needsCode.value = true
   }
 })
 </script>
@@ -70,6 +79,8 @@ const onSubmit = handleSubmit(async (values) => {
         :label="$t('auth.reset.confirm')"
         placeholder="••••••••"
       />
+
+      <CodeInput v-if="needsCode" id="reset-code" v-model="code" />
 
       <AlertMessage v-if="submitError" variant="error">
         <p>{{ submitError }}</p>

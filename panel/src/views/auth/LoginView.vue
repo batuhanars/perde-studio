@@ -4,6 +4,7 @@ import { toTypedSchema } from '@vee-validate/zod'
 import { z } from 'zod'
 import { api } from '@/lib/api'
 import { classifyError, type ApiErrorKind } from '@/lib/errors'
+import LoginCodeStep from './LoginCodeStep.vue'
 
 const authStore = useAuthStore()
 const router = useRouter()
@@ -36,14 +37,27 @@ const {
   initialValues: { email: '', password: '' },
 })
 
+/** Kod ekranı, doğru koddan sonra panel açılana kadar yerinde kalır; vazgeçince giriş formu döner. */
+const codeStep = ref(authStore.codePending)
+watch(
+  () => authStore.codePending,
+  (pending) => {
+    if (pending || !authStore.isAuthenticated) codeStep.value = pending
+  },
+)
+
+async function openPanel(): Promise<void> {
+  const redirect = typeof route.query.redirect === 'string' ? route.query.redirect : '/'
+  await router.push(redirect.startsWith('/') ? redirect : '/')
+}
+
 const onSubmit = handleSubmit(async (values) => {
   submitError.value = null
   errorKind.value = null
   resent.value = false
   try {
     await authStore.login(values, await turnstile.value?.getToken())
-    const redirect = typeof route.query.redirect === 'string' ? route.query.redirect : '/'
-    await router.push(redirect.startsWith('/') ? redirect : '/')
+    if (!authStore.codePending) await openPanel()
   } catch (err) {
     errorKind.value = classifyError(err)
     const key = `auth.login.errors.${errorKind.value}`
@@ -72,7 +86,8 @@ const email = computed(() => formValues.email ?? '')
 </script>
 
 <template>
-  <AuthShell :title="$t('auth.login.title')" :subtitle="$t('auth.login.subtitle')">
+  <LoginCodeStep v-if="codeStep" @done="openPanel" />
+  <AuthShell v-else :title="$t('auth.login.title')" :subtitle="$t('auth.login.subtitle')">
     <AlertMessage v-if="resetDone" variant="success">
       {{ $t('auth.login.resetDone') }}
     </AlertMessage>
