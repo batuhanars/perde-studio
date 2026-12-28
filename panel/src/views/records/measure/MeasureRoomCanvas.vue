@@ -104,13 +104,14 @@ function selectionStyle(): Record<string, string> {
   }
 }
 
+/** Kutular sabit zemin koordinatında durur (tablet gibi): bir pencere taşınınca zemin ve ötekiler oynamaz. */
 const boxes = computed(() =>
   (props.room?.windows ?? []).map((win, index) => {
     const item = layout.value.items[index]
     return {
       id: win.id,
-      left: item.x - layout.value.bounds.x,
-      top: item.y - layout.value.bounds.y,
+      left: item.x,
+      top: item.y,
       width: item.width,
       height: item.height,
       svg: windowScreenSvg(win, {
@@ -123,7 +124,7 @@ const boxes = computed(() =>
 )
 
 function fitAll(): void {
-  fit(layout.value.bounds.width, layout.value.bounds.height)
+  fit(layout.value.bounds)
 }
 
 // --- Baloncuk alanları: SVG'deki `data-bubble` öğelerinin sahne koordinatındaki dikdörtgenleri ---
@@ -170,10 +171,9 @@ watch(
   { flush: 'post' },
 )
 
-// Oda değişince sığdır; sahne boyutu DOM'a yansısın diye bir tik beklenir.
-// Oda değişince ve boş odaya ilk pencere eklenince çizim sığdırılır.
+// Yalnız oda değişince ve boş odaya ilk pencere eklenince sığdırılır (pencere taşımak görünümü oynatmaz); DOM için bir tik beklenir.
 watch(
-  () => [props.room?.id, (props.room?.windows.length ?? 0) > 0],
+  [() => props.room?.id, () => (props.room?.windows.length ?? 0) > 0],
   async () => {
     await nextTick()
     fitAll()

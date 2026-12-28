@@ -1,5 +1,6 @@
 import type { Ref } from 'vue'
 import Panzoom, { type PanzoomObject } from '@panzoom/panzoom'
+import type { CanvasBounds } from '@shared/drawing/roomCanvasLayout'
 
 /** Yakınlaştırma sınırları ve düğme adımı. */
 const MIN_SCALE = 0.1
@@ -49,9 +50,10 @@ export function useCanvasPanZoom(
     instance.zoomToPoint(instance.getScale() * factor, center, { animate: false })
   }
 
-  /** İçerik (sahne boyutu) ekrana sığar ve ortalanır. İçerik boşsa dokunmaz. */
-  function fit(contentWidth: number, contentHeight: number): void {
+  /** İçerik (sahne koordinatındaki sınır kutusu) ekrana sığar ve ortalanır. İçerik boşsa dokunmaz. */
+  function fit(bounds: CanvasBounds): void {
     const el = viewport.value
+    const { width: contentWidth, height: contentHeight } = bounds
     if (!instance || !el || contentWidth <= 0 || contentHeight <= 0) return
     const vw = el.clientWidth
     const vh = el.clientHeight
@@ -62,9 +64,11 @@ export function useCanvasPanZoom(
     )
     const next = Math.min(Math.max(wanted, MIN_SCALE), FIT_MAX_SCALE)
     instance.zoom(next, { animate: false })
-    instance.pan((vw / next - contentWidth) / 2, (vh / next - contentHeight) / 2, {
-      animate: false,
-    })
+    instance.pan(
+      (vw / next - contentWidth) / 2 - bounds.x,
+      (vh / next - contentHeight) / 2 - bounds.y,
+      { animate: false },
+    )
   }
 
   function onWheel(event: WheelEvent): void {

@@ -8,3 +8,5 @@ Sahibi kararı. Bütün istemcilerde tek kural: **var olan işe girince İş Öz
 - **"Süre doldu" uyarısı kalktı.** Hareketsiz ekranın tutuşu 30 dk'da yine düşer; kullanıcı dönünce sessizce yeniden alınır. Uyarı yalnız iş başka birine geçtiyse çıkar.
 - **Tablet (1.0.38 / kod 39):** müşteri listesi ve müşteri sayfasından işe girince özet. Özetin üstünde "Ölçü" düğmesi. Ölçüdeki sağ üst düğme özete döner; ekranlar üst üste birikmez.
 - **Telefon görünümü** zaten böyleydi, değişmedi.
+
+**Ek (aynı gün):** panel tuvalinde pencereler sabit zemin koordinatında durur (tablet gibi). Taşımak görünümü ve öteki pencereleri oynatmaz; yalnız oda değişince, boş odaya ilk pencere eklenince ve SIĞDIR'da sığdırılır.
