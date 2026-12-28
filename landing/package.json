@@ -1,5 +1,7 @@
 {
   "name": "perde-studio-landing",
+  "author": "Batuhan Arslan (https://perdestudio.com.tr)",
+  "license": "SEE LICENSE IN ../LICENSE",
   "private": true,
   "type": "module",
   "engines": {

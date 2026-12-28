@@ -9,9 +9,14 @@ import Components from 'unplugin-vue-components/vite'
 const built = new Date().toISOString()
 const appVersion = `${built.slice(0, 10).replaceAll('-', '.')}+${built.slice(11, 16).replace(':', '')}`
 
+// Yayınlanan her dosyanın başında kalır; küçültmeden sonra eklenir.
+const copyright =
+  '/*! Perde Studio | Copyright (c) 2026 Batuhan Arslan. Tüm hakları saklıdır. | https://perdestudio.com.tr */'
+
 // https://vite.dev/config/
 export default defineConfig({
   define: { __APP_VERSION__: JSON.stringify(appVersion) },
+  build: { rolldownOptions: { output: { postBanner: copyright } } },
   plugins: [
     vue(),
     tailwindcss(),

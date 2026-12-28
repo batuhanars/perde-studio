@@ -1,5 +1,7 @@
 {
   "name": "perde-app",
+  "author": "Batuhan Arslan (https://perdestudio.com.tr)",
+  "license": "SEE LICENSE IN ../LICENSE",
   "version": "0.1.0",
   "main": "expo-router/entry",
   "dependencies": {

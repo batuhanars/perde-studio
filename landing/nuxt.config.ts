@@ -18,6 +18,8 @@ export default defineNuxtConfig({
     head: {
       htmlAttrs: { lang: 'tr' },
       meta: [
+        { name: 'author', content: 'Batuhan Arslan' },
+        { name: 'copyright', content: '© 2026 Batuhan Arslan. Tüm hakları saklıdır.' },
         { name: 'viewport', content: 'width=device-width, initial-scale=1' },
         { name: 'theme-color', content: '#16304E' },
       ],

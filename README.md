@@ -71,4 +71,4 @@ supabase test db         # şema ve RLS testleri
 
 ---
 
-© 2026 Batuhan Arslan. Tüm hakları saklıdır.
+© 2026 Batuhan Arslan. Tüm hakları saklıdır. Kod inceleme ve referans için açıktır, açık kaynak değildir; izinsiz kopyalanamaz ve kullanılamaz. Ayrıntı: [LICENSE](LICENSE).

@@ -1,3 +1,4 @@
+<!-- Perde Studio | Copyright (c) 2026 Batuhan Arslan. Tüm hakları saklıdır. | https://perdestudio.com.tr -->
 <script setup lang="ts">
 import { site } from '~~/site.config.mjs'
 
