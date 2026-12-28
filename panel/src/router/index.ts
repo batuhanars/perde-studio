@@ -1,6 +1,25 @@
 import { createRouter, createWebHistory } from 'vue-router'
 import DashboardLayout from '@/layouts/DashboardLayout.vue'
 import AuthLayout from '@/layouts/AuthLayout.vue'
+import { usePanelView } from '@/composables/usePanelView'
+import { lazyView, switchedView } from '@/lib/lazyView'
+
+const homeViews = {
+  full: lazyView(() => import('@/views/home/HomeView.vue')),
+  light: lazyView(() => import('@/views/light/TodayView.vue')),
+}
+const orderViews = {
+  full: lazyView(() => import('@/views/records/OrderDetailView.vue')),
+  light: lazyView(() => import('@/views/light/JobView.vue')),
+}
+const documentViews = {
+  full: lazyView(() => import('@/views/records/OrderDocumentView.vue')),
+  light: lazyView(() => import('@/views/light/JobDocumentView.vue')),
+}
+
+/** Yalnız sade görünümde olan adresler; tam görünümde karşılığına gider. */
+const lightOnly = (fullName: string) => () =>
+  usePanelView().isLight.value ? true : { name: fullName }
 
 const router = createRouter({
   history: createWebHistory(import.meta.env.BASE_URL),
@@ -13,8 +32,50 @@ const router = createRouter({
         {
           path: '',
           name: 'home',
-          component: () => import('@/views/home/HomeView.vue'),
-          meta: { requiresAuth: true, companyOnly: true, titleKey: 'nav.home' },
+          component: switchedView(homeViews),
+          meta: {
+            requiresAuth: true,
+            companyOnly: true,
+            titleKey: 'nav.home',
+            light: 'screen',
+            views: homeViews,
+          },
+        },
+        {
+          path: 'jobs',
+          name: 'jobs',
+          component: () => import('@/views/light/JobsView.vue'),
+          beforeEnter: lightOnly('customers'),
+          meta: {
+            requiresAuth: true,
+            companyOnly: true,
+            titleKey: 'light.tabs.jobs',
+            light: 'screen',
+          },
+        },
+        {
+          path: 'notifications',
+          name: 'notifications',
+          component: () => import('@/views/light/NotificationsView.vue'),
+          beforeEnter: lightOnly('home'),
+          meta: {
+            requiresAuth: true,
+            companyOnly: true,
+            titleKey: 'notifications.title',
+            light: 'screen',
+          },
+        },
+        {
+          path: 'report',
+          name: 'report',
+          component: () => import('@/views/light/ReportView.vue'),
+          beforeEnter: lightOnly('home'),
+          meta: {
+            requiresAuth: true,
+            companyOnly: true,
+            titleKey: 'light.tabs.report',
+            light: 'screen',
+          },
         },
         {
           path: 'customers',
@@ -36,8 +97,10 @@ const router = createRouter({
         {
           path: 'orders/:id',
           name: 'order',
-          component: () => import('@/views/records/OrderDetailView.vue'),
+          component: switchedView(orderViews),
           meta: {
+            light: 'screen',
+            views: orderViews,
             requiresAuth: true,
             companyOnly: true,
             titleKey: 'records.order.crumb',
@@ -59,8 +122,10 @@ const router = createRouter({
         {
           path: 'orders/:id/documents/:kind',
           name: 'order-document',
-          component: () => import('@/views/records/OrderDocumentView.vue'),
+          component: switchedView(documentViews),
           meta: {
+            light: 'bare',
+            views: documentViews,
             requiresAuth: true,
             companyOnly: true,
             titleKey: 'records.order.crumb',
@@ -160,13 +225,18 @@ const router = createRouter({
           path: 'account',
           name: 'account',
           component: () => import('@/views/account/AccountView.vue'),
-          meta: { requiresAuth: true, titleKey: 'nav.account' },
+          meta: { requiresAuth: true, titleKey: 'nav.account', light: 'wrapped' },
         },
         {
           path: 'packages',
           name: 'packages',
           component: () => import('@/views/packages/PackagesView.vue'),
-          meta: { requiresAuth: true, companyOnly: true, titleKey: 'nav.packages' },
+          meta: {
+            requiresAuth: true,
+            companyOnly: true,
+            titleKey: 'nav.packages',
+            light: 'wrapped',
+          },
         },
         {
           path: 'packages/:code/pay',
@@ -176,6 +246,7 @@ const router = createRouter({
             requiresAuth: true,
             companyOnly: true,
             titleKey: 'packages.pay.crumb',
+            light: 'wrapped',
             navName: 'packages',
           },
         },
@@ -183,13 +254,23 @@ const router = createRouter({
           path: 'payments',
           name: 'payments',
           component: () => import('@/views/payments/PaymentsView.vue'),
-          meta: { requiresAuth: true, companyOnly: true, titleKey: 'nav.payments' },
+          meta: {
+            requiresAuth: true,
+            companyOnly: true,
+            titleKey: 'nav.payments',
+            light: 'wrapped',
+          },
         },
         {
           path: 'support',
           name: 'support',
           component: () => import('@/views/support/SupportListView.vue'),
-          meta: { requiresAuth: true, companyOnly: true, titleKey: 'nav.support' },
+          meta: {
+            requiresAuth: true,
+            companyOnly: true,
+            titleKey: 'nav.support',
+            light: 'wrapped',
+          },
         },
         {
           path: 'support/new',
@@ -203,6 +284,7 @@ const router = createRouter({
             requiresAuth: true,
             companyOnly: true,
             titleKey: 'support.crumb',
+            light: 'wrapped',
             navName: 'support',
           },
         },

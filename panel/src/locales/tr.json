@@ -1792,5 +1792,48 @@
     "supportSent": "Destek talebiniz gönderildi.",
     "replySent": "Cevabınız gönderildi.",
     "replySentAndClosed": "Cevap gönderildi, talep kapatıldı."
+  },
+  "light": {
+    "back": "Geri",
+    "fullPanel": "Tam Panel",
+    "lightView": "Sade Görünüm",
+    "markAll": "Tümünü Okundu Yap",
+    "tabs": { "today": "Bugün", "jobs": "İşler", "report": "Rapor" },
+    "contact": {
+      "call": "Ara",
+      "callName": "{name}, ara",
+      "directions": "Yol Tarifi"
+    },
+    "today": {
+      "title": "Bugün",
+      "agenda": "Randevular",
+      "noAgenda": "Bugün randevu yok.",
+      "openJobs": "Açık işler",
+      "notInShop": "{count} ürün mağazada değil",
+      "allInShop": "Bütün ürünler mağazada",
+      "receivables": "Alacaklar",
+      "noReceivables": "Bekleyen ödeme yok."
+    },
+    "jobs": {
+      "search": "Ad, telefon veya iş numarası ara",
+      "empty": "Bu aramaya uyan iş yok.",
+      "number": "İş {number}",
+      "remaining": "{amount} kaldı",
+      "paid": "Ödendi"
+    },
+    "job": {
+      "money": "Ödeme",
+      "documentsLocked": "Teklif ve föy, iş tamamlanınca açılır.",
+      "documentsCancelled": "İptal edilen işin belgesi açılmaz.",
+      "change": "Değiştir",
+      "daysLeft": "{count} gün kaldı",
+      "accessories": "Aksesuarlar"
+    },
+    "report": {
+      "thisMonth": "Bu Ay",
+      "lastMonth": "Geçen Ay",
+      "monthly": "Son altı ay satış",
+      "detail": "Ayrıntılı rapor tam panelde."
+    }
   }
 }

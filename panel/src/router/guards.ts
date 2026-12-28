@@ -1,5 +1,7 @@
 import type { Router } from 'vue-router'
 import { useAuthStore } from '@/stores/auth'
+import { usePanelView } from '@/composables/usePanelView'
+import { lightShell } from '@/layouts/light/lightShell'
 
 export function registerGuards(router: Router): void {
   router.beforeEach((to) => {
@@ -23,5 +25,17 @@ export function registerGuards(router: Router): void {
     if ((to.name === 'login' || to.name === 'signup') && auth.isAuthenticated) {
       return { name: 'home' }
     }
+  })
+
+  // Seçili görünümün parçaları geçişten önce iner (tembel rota bileşeniyle aynı davranış).
+  router.beforeResolve(async (to) => {
+    const { isLight } = usePanelView()
+    const view = isLight.value ? 'light' : 'full'
+    const parts: Promise<unknown>[] = []
+    for (const record of to.matched) {
+      if (record.meta.views) parts.push(record.meta.views[view].load())
+      if (isLight.value && record.meta.light) parts.push(lightShell.load())
+    }
+    await Promise.all(parts)
   })
 }

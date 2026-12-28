@@ -326,6 +326,45 @@
   }
 }
 
+/* Sade görünüm (telefon): dokunulan satır ve menü satırı en az 44 px. */
+@layer components {
+  .light-row {
+    @apply bg-card focus-visible:ring-ring flex min-h-14 w-full items-center gap-3 rounded-xl border px-3 py-2 text-left outline-none focus-visible:ring-3;
+  }
+  .light-item {
+    @apply hover:bg-accent focus-visible:ring-ring flex min-h-12 w-full items-center gap-3 rounded-lg px-3 text-left font-medium outline-none focus-visible:ring-3;
+  }
+}
+
+/* Açılan pencereler gövdeye taşındığı için kural kökten verilir. 16 px altı yazı iPhone'da sayfayı yakınlaştırır. */
+html.panel-light :is(input, select, textarea) {
+  font-size: 16px;
+}
+/* Sarılan sayfaların içeriği değişmez; yalnız dokunma hedefleri büyür. */
+html.panel-light
+  [data-light-wrapped]
+  :is(
+    button:not([role='checkbox'], [role='switch']),
+    input:not([type='checkbox'], [type='radio'])
+  ) {
+  min-height: 44px;
+}
+html.panel-light [role='menuitem'] {
+  min-height: 44px;
+}
+html.panel-light [data-slot='sheet-content'] :is(button, input:not([type='checkbox'])),
+html.panel-light [role='alertdialog'] button {
+  min-height: 44px;
+}
+html.panel-light [data-slot='sheet-content'] > button {
+  top: 8px;
+  right: 8px;
+  display: flex;
+  min-width: 44px;
+  align-items: center;
+  justify-content: center;
+}
+
 /* Destek yazışması ve listesi (DR3): sonradan gelen öğe yumuşakça girer, ~3 sn renkli kalıp söner. */
 @keyframes support-enter {
   from {

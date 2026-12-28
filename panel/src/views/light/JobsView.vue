@@ -1,0 +1,102 @@
+<script setup lang="ts">
+import type { DateRange } from '@shared/domain/archiveSearch'
+import {
+  CUSTOMER_STATUS_FILTERS,
+  matchesOrderStatus,
+  type CustomerStatusFilter,
+} from '@shared/domain/customerStatus'
+import { useArchiveSearch } from '@/composables/useArchiveSearch'
+import JobRow from './components/JobRow.vue'
+import LightHeader from './components/LightHeader.vue'
+
+/** Bütün tarihler: aralık verilince `searchArchive` eşleşen her işi satır olarak döner (yeniden eskiye). */
+const ALL_DATES: DateRange = { from: '0000-01-01', to: '9999-12-31' }
+
+/** İşler: arama + durum çipi. İkisi de adreste (`?q&status`), işten geri dönünce durur. */
+const route = useRoute()
+const router = useRouter()
+const { t } = useI18n()
+const companyData = useCompanyData()
+const { messageFor } = useErrorMessage()
+
+const fromQuery = (value: unknown): string => (typeof value === 'string' ? value : '')
+const statusFromQuery = (value: unknown): CustomerStatusFilter =>
+  CUSTOMER_STATUS_FILTERS.find((f) => f.value === value)?.value ?? 'all'
+
+const query = ref(fromQuery(route.query.q))
+const status = ref(statusFromQuery(route.query.status))
+watch([query, status], () => {
+  void router.replace({
+    query: {
+      q: query.value || undefined,
+      status: status.value === 'all' ? undefined : status.value,
+    },
+  })
+})
+// Sekmeye yeniden basınca (adres sorgusuz) alanlar da sıfırlanır.
+watch(
+  () => [route.query.q, route.query.status],
+  ([q, chip]) => {
+    query.value = fromQuery(q)
+    status.value = statusFromQuery(chip)
+  },
+)
+
+const result = useArchiveSearch(
+  computed(() => companyData.data.value),
+  'all',
+  query,
+  ref(ALL_DATES),
+)
+const rows = computed(() =>
+  (result.value?.orders ?? []).filter((row) => matchesOrderStatus(row.order, status.value)),
+)
+const { page, pageCount, visible } = usePagedList(rows, [query, status])
+</script>
+
+<template>
+  <div>
+    <LightHeader :title="t('light.tabs.jobs')" />
+    <div class="space-y-3 p-4">
+      <Input
+        v-model="query"
+        type="search"
+        class="h-11"
+        autocomplete="off"
+        :placeholder="t('light.jobs.search')"
+        :aria-label="t('light.jobs.search')"
+      />
+      <div class="flex flex-wrap gap-2">
+        <Button
+          v-for="filter in CUSTOMER_STATUS_FILTERS"
+          :key="filter.value"
+          :variant="status === filter.value ? 'default' : 'outline'"
+          class="h-11 rounded-full px-4"
+          :aria-pressed="status === filter.value"
+          @click="status = filter.value"
+        >
+          {{ filter.label }}
+        </Button>
+      </div>
+
+      <QueryState
+        skeleton="rows"
+        :pending="companyData.isPending.value"
+        :failed="companyData.isError.value"
+        :error-text="messageFor(companyData.error.value, 'records.errors')"
+        @retry="companyData.refetch()"
+      >
+        <EmptyState v-if="rows.length === 0" :text="t('light.jobs.empty')" />
+        <div v-else data-paged-list class="space-y-2">
+          <JobRow
+            v-for="row in visible"
+            :key="row.order.id"
+            :order="row.order"
+            :customer-name="row.customer?.name ?? '—'"
+          />
+          <ListPager v-model:page="page" :page-count="pageCount" />
+        </div>
+      </QueryState>
+    </div>
+  </div>
+</template>

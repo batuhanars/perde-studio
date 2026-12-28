@@ -226,6 +226,7 @@ declare global {
   const useEventBus: typeof import('@vueuse/core').useEventBus
   const useEventListener: typeof import('@vueuse/core').useEventListener
   const useEventSource: typeof import('@vueuse/core').useEventSource
+  const useExpiryNotice: typeof import('./composables/useExpiryNotice').useExpiryNotice
   const useEyeDropper: typeof import('@vueuse/core').useEyeDropper
   const useFavicon: typeof import('@vueuse/core').useFavicon
   const useFetch: typeof import('@vueuse/core').useFetch
@@ -238,6 +239,7 @@ declare global {
   const useFullscreen: typeof import('@vueuse/core').useFullscreen
   const useGamepad: typeof import('@vueuse/core').useGamepad
   const useGeolocation: typeof import('@vueuse/core').useGeolocation
+  const useGoBack: typeof import('./composables/useGoBack').useGoBack
   const useI18n: typeof import('vue-i18n').useI18n
   const useId: typeof import('vue').useId
   const useIdle: typeof import('@vueuse/core').useIdle
@@ -268,16 +270,21 @@ declare global {
   const useNavigatorLanguage: typeof import('@vueuse/core').useNavigatorLanguage
   const useNetwork: typeof import('@vueuse/core').useNetwork
   const useNoteWrites: typeof import('./composables/useFollowup').useNoteWrites
+  const useNotificationOpen: typeof import('./composables/useNotificationOpen').useNotificationOpen
   const useNotifications: typeof import('./composables/useNotifications').useNotifications
   const useNow: typeof import('@vueuse/core').useNow
   const useObjectUrl: typeof import('@vueuse/core').useObjectUrl
   const useOffsetPagination: typeof import('@vueuse/core').useOffsetPagination
   const useOnline: typeof import('@vueuse/core').useOnline
+  const useOrderDocument: typeof import('./composables/useOrderDocument').useOrderDocument
   const useOrderEdit: typeof import('./composables/useOrderEdit').useOrderEdit
   const useOrderEditHold: typeof import('./composables/useOrderEditHold').useOrderEditHold
+  const useOrderHeaderEdit: typeof import('./composables/useOrderHeaderEdit').useOrderHeaderEdit
+  const useOverlayBack: typeof import('./composables/useOverlayBack').useOverlayBack
   const useOwnerWrite: typeof import('./composables/useOwnerWrite').useOwnerWrite
   const usePageLeave: typeof import('@vueuse/core').usePageLeave
   const usePagedList: typeof import('./composables/usePagedList').usePagedList
+  const usePanelView: typeof import('./composables/usePanelView').usePanelView
   const useParallax: typeof import('@vueuse/core').useParallax
   const useParentElement: typeof import('@vueuse/core').useParentElement
   const usePayments: typeof import('./composables/usePayments').usePayments
@@ -349,6 +356,7 @@ declare global {
   const useTitle: typeof import('@vueuse/core').useTitle
   const useToNumber: typeof import('@vueuse/core').useToNumber
   const useToString: typeof import('@vueuse/core').useToString
+  const useToday: typeof import('./composables/useToday').useToday
   const useToggle: typeof import('@vueuse/core').useToggle
   const useTransition: typeof import('@vueuse/core').useTransition
   const useUiStore: typeof import('./stores/ui').useUiStore
@@ -366,6 +374,7 @@ declare global {
   const useWebSocket: typeof import('@vueuse/core').useWebSocket
   const useWebWorker: typeof import('@vueuse/core').useWebWorker
   const useWebWorkerFn: typeof import('@vueuse/core').useWebWorkerFn
+  const useWelcomeSteps: typeof import('./composables/useWelcomeSteps').useWelcomeSteps
   const useWindowFocus: typeof import('@vueuse/core').useWindowFocus
   const useWindowScroll: typeof import('@vueuse/core').useWindowScroll
   const useWindowSize: typeof import('@vueuse/core').useWindowSize
@@ -401,6 +410,9 @@ declare global {
   // @ts-ignore
   export type { EditorPhase, SelectionBinding } from './composables/useMeasureEditor'
   import('./composables/useMeasureEditor')
+  // @ts-ignore
+  export type { PanelView } from './composables/usePanelView'
+  import('./composables/usePanelView')
   // @ts-ignore
   export type { SupplyOutcome } from './composables/useSupplyMarking'
   import('./composables/useSupplyMarking')
@@ -635,6 +647,7 @@ declare module 'vue' {
     readonly useEventBus: UnwrapRef<typeof import('@vueuse/core')['useEventBus']>
     readonly useEventListener: UnwrapRef<typeof import('@vueuse/core')['useEventListener']>
     readonly useEventSource: UnwrapRef<typeof import('@vueuse/core')['useEventSource']>
+    readonly useExpiryNotice: UnwrapRef<typeof import('./composables/useExpiryNotice')['useExpiryNotice']>
     readonly useEyeDropper: UnwrapRef<typeof import('@vueuse/core')['useEyeDropper']>
     readonly useFavicon: UnwrapRef<typeof import('@vueuse/core')['useFavicon']>
     readonly useFetch: UnwrapRef<typeof import('@vueuse/core')['useFetch']>
@@ -647,6 +660,7 @@ declare module 'vue' {
     readonly useFullscreen: UnwrapRef<typeof import('@vueuse/core')['useFullscreen']>
     readonly useGamepad: UnwrapRef<typeof import('@vueuse/core')['useGamepad']>
     readonly useGeolocation: UnwrapRef<typeof import('@vueuse/core')['useGeolocation']>
+    readonly useGoBack: UnwrapRef<typeof import('./composables/useGoBack')['useGoBack']>
     readonly useI18n: UnwrapRef<typeof import('vue-i18n')['useI18n']>
     readonly useId: UnwrapRef<typeof import('vue')['useId']>
     readonly useIdle: UnwrapRef<typeof import('@vueuse/core')['useIdle']>
@@ -676,16 +690,21 @@ declare module 'vue' {
     readonly useNavigatorLanguage: UnwrapRef<typeof import('@vueuse/core')['useNavigatorLanguage']>
     readonly useNetwork: UnwrapRef<typeof import('@vueuse/core')['useNetwork']>
     readonly useNoteWrites: UnwrapRef<typeof import('./composables/useFollowup')['useNoteWrites']>
+    readonly useNotificationOpen: UnwrapRef<typeof import('./composables/useNotificationOpen')['useNotificationOpen']>
     readonly useNotifications: UnwrapRef<typeof import('./composables/useNotifications')['useNotifications']>
     readonly useNow: UnwrapRef<typeof import('@vueuse/core')['useNow']>
     readonly useObjectUrl: UnwrapRef<typeof import('@vueuse/core')['useObjectUrl']>
     readonly useOffsetPagination: UnwrapRef<typeof import('@vueuse/core')['useOffsetPagination']>
     readonly useOnline: UnwrapRef<typeof import('@vueuse/core')['useOnline']>
+    readonly useOrderDocument: UnwrapRef<typeof import('./composables/useOrderDocument')['useOrderDocument']>
     readonly useOrderEdit: UnwrapRef<typeof import('./composables/useOrderEdit')['useOrderEdit']>
     readonly useOrderEditHold: UnwrapRef<typeof import('./composables/useOrderEditHold')['useOrderEditHold']>
+    readonly useOrderHeaderEdit: UnwrapRef<typeof import('./composables/useOrderHeaderEdit')['useOrderHeaderEdit']>
+    readonly useOverlayBack: UnwrapRef<typeof import('./composables/useOverlayBack')['useOverlayBack']>
     readonly useOwnerWrite: UnwrapRef<typeof import('./composables/useOwnerWrite')['useOwnerWrite']>
     readonly usePageLeave: UnwrapRef<typeof import('@vueuse/core')['usePageLeave']>
     readonly usePagedList: UnwrapRef<typeof import('./composables/usePagedList')['usePagedList']>
+    readonly usePanelView: UnwrapRef<typeof import('./composables/usePanelView')['usePanelView']>
     readonly useParallax: UnwrapRef<typeof import('@vueuse/core')['useParallax']>
     readonly useParentElement: UnwrapRef<typeof import('@vueuse/core')['useParentElement']>
     readonly usePayments: UnwrapRef<typeof import('./composables/usePayments')['usePayments']>
@@ -757,6 +776,7 @@ declare module 'vue' {
     readonly useTitle: UnwrapRef<typeof import('@vueuse/core')['useTitle']>
     readonly useToNumber: UnwrapRef<typeof import('@vueuse/core')['useToNumber']>
     readonly useToString: UnwrapRef<typeof import('@vueuse/core')['useToString']>
+    readonly useToday: UnwrapRef<typeof import('./composables/useToday')['useToday']>
     readonly useToggle: UnwrapRef<typeof import('@vueuse/core')['useToggle']>
     readonly useTransition: UnwrapRef<typeof import('@vueuse/core')['useTransition']>
     readonly useUiStore: UnwrapRef<typeof import('./stores/ui')['useUiStore']>
@@ -773,6 +793,7 @@ declare module 'vue' {
     readonly useWebSocket: UnwrapRef<typeof import('@vueuse/core')['useWebSocket']>
     readonly useWebWorker: UnwrapRef<typeof import('@vueuse/core')['useWebWorker']>
     readonly useWebWorkerFn: UnwrapRef<typeof import('@vueuse/core')['useWebWorkerFn']>
+    readonly useWelcomeSteps: UnwrapRef<typeof import('./composables/useWelcomeSteps')['useWelcomeSteps']>
     readonly useWindowFocus: UnwrapRef<typeof import('@vueuse/core')['useWindowFocus']>
     readonly useWindowScroll: UnwrapRef<typeof import('@vueuse/core')['useWindowScroll']>
     readonly useWindowSize: UnwrapRef<typeof import('@vueuse/core')['useWindowSize']>

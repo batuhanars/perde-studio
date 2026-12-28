@@ -14,17 +14,20 @@ const props = defineProps<{
 }>()
 const emit = defineEmits<{ cancel: []; save: [] }>()
 const { onFocusOutside, onPointerDownOutside } = useSheetOpenGuard(() => props.open)
+// Sade görünümde pencere alttan açılır (dar ekranda yan pencereye düğmeler sığmaz).
+const { isLight } = usePanelView()
 </script>
 
 <template>
   <Sheet :open="open" @update:open="(value) => !value && emit('cancel')">
     <SheetContent
-      side="right"
+      :side="isLight ? 'bottom' : 'right'"
       class="gap-0 p-0"
+      :class="isLight && 'max-h-[90dvh] rounded-t-2xl'"
       @focus-outside="onFocusOutside"
       @pointer-down-outside="onPointerDownOutside"
     >
-      <form class="flex h-full flex-col" @submit.prevent="emit('save')">
+      <form class="flex h-full min-h-0 flex-col" @submit.prevent="emit('save')">
         <SheetHeader class="border-b p-6">
           <SheetTitle>{{ title }}</SheetTitle>
           <SheetDescription>{{ description ?? '' }}</SheetDescription>
@@ -33,9 +36,12 @@ const { onFocusOutside, onPointerDownOutside } = useSheetOpenGuard(() => props.o
           <slot />
           <AlertMessage v-if="errorText" variant="error">{{ errorText }}</AlertMessage>
         </div>
-        <SheetFooter class="flex-row items-center justify-between gap-2 border-t p-6">
+        <SheetFooter
+          class="flex-row items-center justify-between gap-2 border-t p-6"
+          :class="isLight && 'flex-wrap p-4 pb-[calc(1rem+env(safe-area-inset-bottom))]'"
+        >
           <div><slot name="footer-start" /></div>
-          <div class="flex gap-2">
+          <div class="ml-auto flex gap-2">
             <Button type="button" variant="outline" :disabled="busy" @click="emit('cancel')">
               {{ $t('records.order.money.common.cancel') }}
             </Button>

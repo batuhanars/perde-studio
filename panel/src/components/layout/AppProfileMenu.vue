@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import { LogOut, UserRound } from 'lucide-vue-next'
+import { LogOut, Smartphone, UserRound } from 'lucide-vue-next'
 import { getInitials } from '@/lib/format'
 import { navGroups } from '@/lib/nav'
 
@@ -20,6 +20,13 @@ const sharedItems = computed(() =>
     .map((name) => items.find((i) => i.name === name)!)
     .filter((i) => !(i.companyOnly && authStore.isCompanylessAdmin)),
 )
+
+// Yalnız telefonda: sade görünüme dönüş.
+const { canUseLight, setView } = usePanelView()
+async function useLightView() {
+  setView('light')
+  await router.push({ name: 'home' })
+}
 
 async function handleLogout() {
   await authStore.logout()
@@ -82,6 +89,10 @@ async function handleLogout() {
           <component :is="item.icon" />
           {{ t(item.labelKey) }}
         </RouterLink>
+      </DropdownMenuItem>
+      <DropdownMenuItem v-if="canUseLight" @select="useLightView">
+        <Smartphone />
+        {{ t('light.lightView') }}
       </DropdownMenuItem>
       <DropdownMenuSeparator />
       <DropdownMenuItem variant="destructive" @select="handleLogout">

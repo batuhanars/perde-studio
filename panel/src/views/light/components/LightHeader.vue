@@ -1,0 +1,30 @@
+<script setup lang="ts">
+import { ChevronLeft } from 'lucide-vue-next'
+import type { RouteLocationRaw } from 'vue-router'
+
+/** Sade ekran başlığı; `back` verilirse geri düğmesi (geçmiş yoksa bu adrese). Sağ tarafa slot. */
+defineProps<{ title: string; subtitle?: string; back?: RouteLocationRaw }>()
+const goBack = useGoBack()
+</script>
+
+<template>
+  <header
+    class="bg-background sticky top-0 z-10 flex min-h-16 items-center gap-2 border-b px-4 py-2"
+  >
+    <Button
+      v-if="back"
+      variant="ghost"
+      size="icon"
+      class="-ml-2 size-11"
+      :aria-label="$t('light.back')"
+      @click="goBack(back)"
+    >
+      <ChevronLeft class="size-6" aria-hidden="true" />
+    </Button>
+    <div class="min-w-0 flex-1">
+      <h1 class="text-foreground text-xl font-bold tracking-tight break-words">{{ title }}</h1>
+      <p v-if="subtitle" class="text-muted-foreground text-sm break-words">{{ subtitle }}</p>
+    </div>
+    <slot />
+  </header>
+</template>

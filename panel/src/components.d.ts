@@ -25,6 +25,7 @@ declare module 'vue' {
     AlertDialogTrigger: typeof import('./components/ui/alert-dialog/AlertDialogTrigger.vue')['default']
     AlertMessage: typeof import('./components/shared/AlertMessage.vue')['default']
     AnimatedNumber: typeof import('./components/shared/AnimatedNumber.vue')['default']
+    AnnouncementDialog: typeof import('./components/shared/AnnouncementDialog.vue')['default']
     AppBreadcrumb: typeof import('./components/layout/AppBreadcrumb.vue')['default']
     AppHeader: typeof import('./components/layout/AppHeader.vue')['default']
     AppNotifications: typeof import('./components/layout/AppNotifications.vue')['default']

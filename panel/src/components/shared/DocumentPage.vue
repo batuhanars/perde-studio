@@ -9,7 +9,12 @@ import { PAGE_MARGIN } from '@shared/documents/renderDocumentHtml'
  * Kenar boşluğu çerçeveye `@media screen` içinde eklenir: yazdırmada geçersizdir, kâğıt boşluğunu yalnız belgenin
  * `@page { margin }` kuralı verir, böylece basılı çıktıda boşluk iki kat olmaz.
  */
-const props = defineProps<{ html: string; title: string }>()
+const props = defineProps<{
+  html: string
+  title: string
+  /** Yalnız kâğıt: çerçeve ve boşluk yok (sade görünüm kendi sığdırır). */
+  bare?: boolean
+}>()
 
 const DOCUMENT_WIDTH_PX = 595
 const A4_HEIGHT_PX = 842
@@ -63,7 +68,7 @@ defineExpose({ print })
 </script>
 
 <template>
-  <div class="bg-muted/50 overflow-x-auto rounded-lg border p-4">
+  <div :class="!bare && 'bg-muted/50 overflow-x-auto rounded-lg border p-4'">
     <iframe
       ref="frame"
       :srcdoc="srcdoc"

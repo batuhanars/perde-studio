@@ -1,5 +1,6 @@
 <script setup lang="ts">
 import { useAdminLiveSignals, useLiveSignals } from '@/composables/useLiveSignals'
+import { lightShell } from './light/lightShell'
 
 const mobileOpen = ref(false)
 const route = useRoute()
@@ -7,6 +8,13 @@ const route = useRoute()
 // Canlı izleme (Web canlı B1): oturum açık yerleşimde bir kez kurulur.
 useLiveSignals()
 useAdminLiveSignals()
+
+// Sade görünüm yalnız karşılığı olan adreslerde; diğerleri (katalog, takvim...) tam yerleşimle açılır.
+const { isLight } = usePanelView()
+const useLightShell = computed(() => isLight.value && route.meta.light !== undefined)
+watchEffect(() => {
+  if (useLightShell.value) void lightShell.load()
+})
 
 watch(
   () => route.fullPath,
@@ -18,7 +26,9 @@ watch(
 
 <template>
   <!-- Tam ekran sayfa (ölçü düzenleyicisi): kenar çubuğu ve üst çubuk yok, ekranın tamamı sayfanındır. -->
-  <div v-if="route.meta.fullscreen" class="bg-background h-screen overflow-hidden">
+  <component :is="lightShell.component()" v-if="useLightShell" />
+
+  <div v-else-if="route.meta.fullscreen" class="bg-background h-screen overflow-hidden">
     <RouterView />
   </div>
 
