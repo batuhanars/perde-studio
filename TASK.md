@@ -3026,5 +3026,5 @@ PM yaptı, sahibi üç maddeyi ve gizlilik/KVKK ekini onayladı. Migration `2027
 Taslak `contracts/TELEFON_T0_CONTRACT.md`. Aynı uygulama telefonda sade düzenle açılır.
 
 - [x] Sahibi §3 ekran davranışını onaylar (2026-12-28, prototip `design/telefon/prototip.html`)
-- [ ] Dev: T0
+- [x] Dev: T0
 - [ ] PM: emülatör doğrulaması, sonra sahibinin telefonunda deneme
