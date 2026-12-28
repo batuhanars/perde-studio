@@ -5,6 +5,7 @@ import { classifyError } from '@/lib/errors'
 import { queryClient } from '@/lib/query-client'
 import { releaseDeviceOnSignOut } from '@/lib/pushDevice'
 import { clearLegacyEditBackups } from '@/lib/editBackupStorage'
+import { clearMeasureDrafts } from '@/lib/measureDrafts'
 
 export type StatusState = 'idle' | 'loading' | 'ready' | 'error'
 
@@ -129,6 +130,7 @@ export const useAuthStore = defineStore('auth', () => {
 
   async function logout(): Promise<void> {
     clearLegacyEditBackups()
+    clearMeasureDrafts()
     // Oturum kapanmadan: sunucudaki kaydı yalnız sahibi silebilir.
     await releaseDeviceOnSignOut()
     reset()

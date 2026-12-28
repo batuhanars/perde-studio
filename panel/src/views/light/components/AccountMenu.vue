@@ -39,7 +39,9 @@ async function useFullPanel(): Promise<void> {
   setView('full')
 }
 
+const { confirmSignOut } = usePendingMeasures()
 async function logout(): Promise<void> {
+  if (!(await confirmSignOut())) return
   await auth.logout()
   await router.push({ name: 'login' })
 }

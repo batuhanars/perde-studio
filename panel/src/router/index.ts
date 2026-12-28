@@ -13,6 +13,10 @@ const orderViews = {
   full: lazyView(() => import('@/views/records/OrderDetailView.vue')),
   light: lazyView(() => import('@/views/light/JobView.vue')),
 }
+const measureViews = {
+  full: lazyView(() => import('@/views/records/OrderMeasureEditView.vue')),
+  light: lazyView(() => import('@/views/light/MeasureView.vue')),
+}
 const documentViews = {
   full: lazyView(() => import('@/views/records/OrderDocumentView.vue')),
   light: lazyView(() => import('@/views/light/JobDocumentView.vue')),
@@ -143,8 +147,10 @@ const router = createRouter({
         {
           path: 'orders/:id/measure',
           name: 'order-measure',
-          component: () => import('@/views/records/OrderMeasureEditView.vue'),
+          component: switchedView(measureViews),
           meta: {
+            light: 'bare',
+            views: measureViews,
             requiresAuth: true,
             companyOnly: true,
             fullscreen: true,

@@ -20,10 +20,12 @@ import {
 import type { Order } from '@shared/domain/order'
 import type { Room } from '@shared/domain/types'
 import { buildPushPayloadFromRows, type LocalRowEntry } from '@shared/sync/pushPayload'
+import { draftConflicts } from '@shared/sync/draftConflict'
 import { createWriteQueue, type WriteQueue, type WriteQueueState } from '@shared/sync/writeQueue'
 import { api } from '@/lib/api'
 import { classifyError, ApiError } from '@/lib/errors'
 import { getPanelClientId } from '@/lib/clientId'
+import { readMeasureDraft, removeMeasureDraft, saveMeasureDraft } from '@/lib/measureDrafts'
 import { COMPANY_DATA_KEY } from '@/composables/useCompanyData'
 import { useCancelledGuard } from '@/composables/useCancelledGuard'
 
@@ -51,13 +53,27 @@ export interface SelectionBinding {
   restore: (roomId: string, selectedWindowId: string | null) => void
 }
 
+export interface MeasureEditorOptions {
+  /**
+   * İnternetsiz çalışma (telefonda Hızlı Ölçü): yazılmamış değişiklikler cihazda da saklanır (`lib/measureDrafts`), ağ hatası
+   * düzenlemeyi durdurmaz, bağlantı gelince kendiliğinden yazılır; ekrandan çıkmak bağlantıyı beklemez.
+   */
+  keepOnDevice?: boolean
+  /** Cihazda bekleyen değişiklik, o arada başka yerden değişmiş bir ölçüye dokunuyor: `true` = cihazdaki kalsın. */
+  resolveConflict?: () => Promise<boolean>
+}
+
 /**
  * Panel ölçü düzenleyicisinin oturumu (Web D4a3, D7e): tutuşu alır, taslağı tutar, değişiklikleri TEK SIRA yazma kuyruğuyla
  * (`shared/sync/writeQueue.ts`) kendiliğinden yazar (tablet modeli: Kaydet yok), tutuşu etkinlik varken tazeler, yitirince
  * salt okunura geçer. Geri al / ileri al oda başınadır ve geri alınan değişiklik de sıradan bir düzenleme gibi yazılır; oda
  * geçmişi oda değişince korunur (sayfadan çıkınca biter). Kurallar shared'da (saf, jest'li); burası Vue ve ağ yapıştırıcısıdır.
  */
-export function useMeasureEditor(orderId: MaybeRefOrGetter<string>) {
+export function useMeasureEditor(
+  orderId: MaybeRefOrGetter<string>,
+  options: MeasureEditorOptions = {},
+) {
+  const auth = useAuthStore()
   const queryClient = useQueryClient()
   const assertNotCancelled = useCancelledGuard()
   const companyData = useCompanyData()
@@ -76,6 +92,13 @@ export function useMeasureEditor(orderId: MaybeRefOrGetter<string>) {
   let lastActivityAt: number | null = null
   let lastStatusAt = Date.now()
   let binding: SelectionBinding | null = null
+  let finished = false
+
+  const keepOnDevice = options.keepOnDevice === true
+  /** Son yazma ağ yüzünden düştü ve değişiklik cihazda bekliyor. */
+  const waitingForNetwork = ref(false)
+  /** Yazılmamış değişiklik cihazda duruyor mu; `false` iken sekmeyi kapatmak kaybettirir. */
+  const keptOnDevice = ref(false)
 
   const readOnly = computed(() => phase.value !== 'editing')
   const dirty = computed(() => queueState.value.dirty)
@@ -101,9 +124,26 @@ export function useMeasureEditor(orderId: MaybeRefOrGetter<string>) {
     return api.companyData.push(built.payload)
   }
 
+  function syncDevice(state: WriteQueueState): void {
+    const userId = auth.user?.id
+    if (!keepOnDevice || queue === null || userId === undefined) return
+    if (state.dirty) {
+      keptOnDevice.value = saveMeasureDraft(userId, queue.lastSaved, queue.draft)
+      if (state.status === 'failed')
+        waitingForNetwork.value = classifyError(state.error) === 'network'
+      return
+    }
+    removeMeasureDraft(userId, queue.draft.id)
+    keptOnDevice.value = false
+    waitingForNetwork.value = false
+    // Ekrandan çıkıldıktan sonra tamamlanan yazma: iş sayfası güncel hâli görsün.
+    if (finished) void queryClient.invalidateQueries({ queryKey: COMPANY_DATA_KEY })
+  }
+
   function onQueueChange(state: WriteQueueState): void {
     queueState.value = state
     draft.value = queue?.draft ?? draft.value
+    syncDevice(state)
     // Sunucu "başkası düzenliyor" dediyse tutuş yitirilmiştir (tabletin devralması).
     if (state.status === 'failed' && classifyError(state.error) === 'edit_held') loseHold('other')
   }
@@ -211,6 +251,35 @@ export function useMeasureEditor(orderId: MaybeRefOrGetter<string>) {
     return 'none'
   }
 
+  /** Önceki oturumdan cihazda kalan değişiklikleri yazar, sonra güncel hâlden başlar; yazılamazsa onlarla devam eder. */
+  async function beginFromDevice(order: Order): Promise<void> {
+    const userId = auth.user?.id
+    const kept =
+      keepOnDevice && userId !== undefined ? readMeasureDraft(userId, toValue(orderId)) : null
+    if (kept === null || userId === undefined) return begin(order)
+    // Çevrimdışıyken sorgu bağlantıyı bekler; eldeki veriyle devam edilir.
+    if (navigator.onLine) await queryClient.invalidateQueries({ queryKey: COMPANY_DATA_KEY })
+    const server = companyData.data.value?.orders.find((o) => o.id === order.id) ?? order
+    if (draftConflicts(kept.base, kept.draft, server)) {
+      const keepMine = (await options.resolveConflict?.()) ?? true
+      if (!keepMine) {
+        removeMeasureDraft(userId, order.id)
+        return begin(server)
+      }
+    }
+    queue = createWriteQueue(kept.base, write, onQueueChange)
+    queue.edit(kept.draft)
+    if (await queue.flush()) {
+      removeMeasureDraft(userId, order.id)
+      await queryClient.invalidateQueries({ queryKey: COMPANY_DATA_KEY })
+      return begin(companyData.data.value?.orders.find((o) => o.id === order.id) ?? kept.draft)
+    }
+    draft.value = queue.draft
+    historyByRoom.value = {}
+    // Tutuş başkasındaysa `onQueueChange` salt okunura geçirdi.
+    if (phase.value === 'starting') phase.value = 'editing'
+  }
+
   async function start(): Promise<void> {
     const order = companyData.data.value?.orders.find((o) => o.id === toValue(orderId))
     if (!order) {
@@ -232,13 +301,20 @@ export function useMeasureEditor(orderId: MaybeRefOrGetter<string>) {
         throw new ApiError('write_rejected')
       }
     } catch (error) {
+      if (keepOnDevice && classifyError(error) === 'network') {
+        // Bağlantı yok: tutuş sonra alınır (`tick`); başkasındaysa sunucu yazmayı reddeder, yazılanlar cihazda durur.
+        lastRefreshAt = 0
+        lastActivityAt = null
+        await beginFromDevice(order)
+        return
+      }
       startError.value = error
       phase.value = 'blocked'
       return
     }
     lastRefreshAt = Date.now()
     lastActivityAt = null
-    begin(order)
+    await beginFromDevice(order)
   }
 
   // Veri ilk geldiğinde başla.
@@ -287,9 +363,22 @@ export function useMeasureEditor(orderId: MaybeRefOrGetter<string>) {
     if (phase.value !== 'editing') return
     const now = Date.now()
     if (holdLapsedLocally(now, lastRefreshAt)) {
-      loseHold('lapsed')
-      return
+      if (!keepOnDevice) {
+        loseHold('lapsed')
+        return
+      }
+      // Uzun süre internetsiz: tutuş önce yeniden istenir, başkası aldıysa salt okunur olur.
+      try {
+        if ((await claim()) !== 'mine') {
+          loseHold('other')
+          return
+        }
+        lastRefreshAt = Date.now()
+      } catch {
+        return
+      }
     }
+    if (waitingForNetwork.value && queueState.value.status === 'failed') void queue?.retry()
     try {
       // Tablet devralmışsa bunu yazma reddini beklemeden, dakikada bir hafif durum okumasıyla öğren.
       if (now - lastStatusAt >= STATUS_CHECK_MS) {
@@ -311,6 +400,12 @@ export function useMeasureEditor(orderId: MaybeRefOrGetter<string>) {
     }
   }
   const timer = useIntervalFn(() => void tick(), HOLD_CHECK_MS)
+  if (keepOnDevice) {
+    useEventListener(window, 'online', () => void tick())
+    useEventListener(document, 'visibilitychange', () => {
+      if (document.visibilityState === 'visible') void tick()
+    })
+  }
 
   /** Bekleyen her şeyi yazar; `true` = temiz. */
   async function flush(): Promise<boolean> {
@@ -326,7 +421,19 @@ export function useMeasureEditor(orderId: MaybeRefOrGetter<string>) {
   /** Düzenlemeyi Bitir / sayfadan çıkış: tutuşu bırak, veriyi tazele. */
   async function finish(): Promise<void> {
     timer.pause()
+    finished = true
     const wasEditing = phase.value === 'editing'
+    if (keepOnDevice) {
+      // Bağlantı yokken istekler bekler; çıkış onları beklemez.
+      const holdKey = ['order-edit-hold', toValue(orderId)]
+      if (wasEditing) queryClient.setQueryData(holdKey, null)
+      const released = wasEditing ? api.editHold.release(toValue(orderId)) : Promise.resolve()
+      void released
+        .catch(() => undefined)
+        .then(() => queryClient.invalidateQueries({ queryKey: holdKey }))
+      void queryClient.invalidateQueries({ queryKey: COMPANY_DATA_KEY })
+      return
+    }
     if (wasEditing) await api.editHold.release(toValue(orderId)).catch(() => undefined)
     queryClient.setQueryData(['order-edit-hold', toValue(orderId)], null)
     await queryClient.invalidateQueries({ queryKey: COMPANY_DATA_KEY })
@@ -340,7 +447,7 @@ export function useMeasureEditor(orderId: MaybeRefOrGetter<string>) {
   })
   // Tarayıcının yerli uyarısı yalnız yazma yoldayken ya da başarısızken çıkar (nadir olsun).
   useEventListener(window, 'beforeunload', (event: BeforeUnloadEvent) => {
-    if (dirty.value) {
+    if (dirty.value && !keptOnDevice.value) {
       event.preventDefault()
       event.returnValue = ''
     }
@@ -355,6 +462,8 @@ export function useMeasureEditor(orderId: MaybeRefOrGetter<string>) {
     status: computed(() => queueState.value.status),
     saveError,
     lostText,
+    waitingForNetwork,
+    keptOnDevice,
     blockedBy,
     startError,
     resuming,

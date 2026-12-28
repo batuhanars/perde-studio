@@ -7,6 +7,7 @@ import OrderStatusBadge from '@/views/records/components/OrderStatusBadge.vue'
 import ContactActions from './ContactActions.vue'
 import JobDelivery from './JobDelivery.vue'
 import JobDocuments from './JobDocuments.vue'
+import JobMeasure from './JobMeasure.vue'
 import JobMoney from './JobMoney.vue'
 import JobRooms from './JobRooms.vue'
 import LightSection from './LightSection.vue'
@@ -38,6 +39,7 @@ const edit = useOrderEdit(() => props.order)
       <ContactActions v-if="customer" :customer="customer" />
     </div>
 
+    <JobMeasure :order="order" />
     <JobMoney :order="order" :edit="edit" />
     <JobDocuments :order="order" :state="state" />
     <JobDelivery :order="order" />

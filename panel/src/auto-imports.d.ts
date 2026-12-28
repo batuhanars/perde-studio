@@ -291,6 +291,8 @@ declare global {
   const useParentElement: typeof import('@vueuse/core').useParentElement
   const usePayments: typeof import('./composables/usePayments').usePayments
   const usePendingDeletionCount: typeof import('./composables/useAdminDeletions').usePendingDeletionCount
+  const usePendingMeasureSender: typeof import('./composables/usePendingMeasures').usePendingMeasureSender
+  const usePendingMeasures: typeof import('./composables/usePendingMeasures').usePendingMeasures
   const usePendingPaymentCount: typeof import('./composables/useAdminPayments').usePendingPaymentCount
   const usePerformanceObserver: typeof import('@vueuse/core').usePerformanceObserver
   const usePermission: typeof import('@vueuse/core').usePermission
@@ -307,6 +309,7 @@ declare global {
   const usePush: typeof import('./composables/usePush').usePush
   const usePushSetup: typeof import('./composables/usePush').usePushSetup
   const useQueryTab: typeof import('./composables/useQueryTab').useQueryTab
+  const useQuickMeasure: typeof import('./composables/useQuickMeasure').useQuickMeasure
   const useRafFn: typeof import('@vueuse/core').useRafFn
   const useRecordActions: typeof import('./composables/useRecordActions').useRecordActions
   const useRefHistory: typeof import('@vueuse/core').useRefHistory
@@ -422,7 +425,7 @@ declare global {
   export type { InstallPlatform } from './composables/useInstall'
   import('./composables/useInstall')
   // @ts-ignore
-  export type { EditorPhase, SelectionBinding } from './composables/useMeasureEditor'
+  export type { EditorPhase, SelectionBinding, MeasureEditorOptions } from './composables/useMeasureEditor'
   import('./composables/useMeasureEditor')
   // @ts-ignore
   export type { PanelView } from './composables/usePanelView'
@@ -430,6 +433,9 @@ declare global {
   // @ts-ignore
   export type { PushStatus } from './composables/usePush'
   import('./composables/usePush')
+  // @ts-ignore
+  export type { ActiveField } from './composables/useQuickMeasure'
+  import('./composables/useQuickMeasure')
   // @ts-ignore
   export type { SupplyOutcome } from './composables/useSupplyMarking'
   import('./composables/useSupplyMarking')
@@ -728,6 +734,8 @@ declare module 'vue' {
     readonly useParentElement: UnwrapRef<typeof import('@vueuse/core')['useParentElement']>
     readonly usePayments: UnwrapRef<typeof import('./composables/usePayments')['usePayments']>
     readonly usePendingDeletionCount: UnwrapRef<typeof import('./composables/useAdminDeletions')['usePendingDeletionCount']>
+    readonly usePendingMeasureSender: UnwrapRef<typeof import('./composables/usePendingMeasures')['usePendingMeasureSender']>
+    readonly usePendingMeasures: UnwrapRef<typeof import('./composables/usePendingMeasures')['usePendingMeasures']>
     readonly usePendingPaymentCount: UnwrapRef<typeof import('./composables/useAdminPayments')['usePendingPaymentCount']>
     readonly usePerformanceObserver: UnwrapRef<typeof import('@vueuse/core')['usePerformanceObserver']>
     readonly usePermission: UnwrapRef<typeof import('@vueuse/core')['usePermission']>
@@ -744,6 +752,7 @@ declare module 'vue' {
     readonly usePush: UnwrapRef<typeof import('./composables/usePush')['usePush']>
     readonly usePushSetup: UnwrapRef<typeof import('./composables/usePush')['usePushSetup']>
     readonly useQueryTab: UnwrapRef<typeof import('./composables/useQueryTab')['useQueryTab']>
+    readonly useQuickMeasure: UnwrapRef<typeof import('./composables/useQuickMeasure')['useQuickMeasure']>
     readonly useRafFn: UnwrapRef<typeof import('@vueuse/core')['useRafFn']>
     readonly useRecordActions: UnwrapRef<typeof import('./composables/useRecordActions')['useRecordActions']>
     readonly useRefHistory: UnwrapRef<typeof import('@vueuse/core')['useRefHistory']>

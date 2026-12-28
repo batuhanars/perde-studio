@@ -7,6 +7,7 @@ const route = useRoute()
 const { t } = useI18n()
 const goBack = useGoBack()
 useOverlayBack()
+usePendingMeasureSender()
 
 const main = ref<HTMLElement | null>(null)
 watch(

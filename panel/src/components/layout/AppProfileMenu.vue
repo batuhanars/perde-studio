@@ -28,7 +28,9 @@ async function useLightView() {
   await router.push({ name: 'home' })
 }
 
+const { confirmSignOut } = usePendingMeasures()
 async function handleLogout() {
+  if (!(await confirmSignOut())) return
   await authStore.logout()
   await router.push({ name: 'login' })
 }

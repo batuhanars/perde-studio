@@ -783,6 +783,7 @@ const realAdmin = {
 
 /** Mock push: gerçek yolla aynı zarf ve ret → hata dönüşümü. */
 async function mockPushRaw(payload: PushPayload): Promise<unknown> {
+  if (!navigator.onLine) throw new ApiError('network')
   try {
     return await mockCompanyDataPush(
       withPushEnvelope(payload, {

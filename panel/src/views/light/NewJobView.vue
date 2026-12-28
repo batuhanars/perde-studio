@@ -79,6 +79,8 @@ async function open(target: OrderTarget): Promise<void> {
   await closeForm()
   // `replace`: iş sayfasından geri dönünce müşteri seçimi yeniden açılmaz.
   await router.replace({ name: 'order', params: { id } })
+  // Yeni işin ilk adımı ölçüdür; geri dönünce iş sayfası gelir.
+  await router.push({ name: 'order-measure', params: { id } })
 }
 
 async function pick(customer: Customer): Promise<void> {

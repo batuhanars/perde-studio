@@ -1,0 +1,67 @@
+<script setup lang="ts">
+import { Ruler } from 'lucide-vue-next'
+import { isOrderOpen, type Order } from '@shared/domain/order'
+import { useOrderEditHold } from '@/composables/useOrderEditHold'
+import { usePendingMeasures } from '@/composables/usePendingMeasures'
+import { classifyError } from '@/lib/errors'
+
+/** Ölçü girişi: düğme (kurallar tam paneldeki "Ölçüyü Düzenle" ile aynı) ve telefonda bekleyen ölçü. */
+const props = defineProps<{ order: Order }>()
+const { t } = useI18n()
+const { confirm } = useConfirm()
+const { writeErrorText } = useWriteError()
+const { canWrite } = useOwnerWrite()
+const { holder, isMine } = useOrderEditHold(() => props.order.id)
+const { orderIds, reasons, discard } = usePendingMeasures()
+
+const canMeasure = computed(
+  () => canWrite.value && isOrderOpen(props.order) && props.order.archivedAt === null,
+)
+const heldByOther = computed(() => holder.value !== null && !isMine.value)
+
+const pending = computed(() => orderIds.value.includes(props.order.id))
+const pendingText = computed(() => {
+  const reason = reasons.value[props.order.id]
+  if (reason === undefined) return t('light.measure.pending.waiting')
+  if (reason === 'conflict') return t('light.measure.pending.conflict')
+  if (classifyError(reason) === 'write_rejected' && !isOrderOpen(props.order))
+    return t('light.measure.pending.locked')
+  return `${t('light.measure.pending.failed')} ${writeErrorText(reason)}`
+})
+async function drop(): Promise<void> {
+  const ok = await confirm({
+    title: t('light.measure.pending.dropTitle'),
+    description: t('light.measure.pending.dropDescription'),
+    confirmLabel: t('light.measure.pending.drop'),
+    cancelLabel: t('records.measureEdit.structure.cancel'),
+    variant: 'destructive',
+  })
+  if (ok) discard(props.order.id)
+}
+</script>
+
+<template>
+  <div class="space-y-2 empty:hidden">
+    <div
+      v-if="pending"
+      class="space-y-2 rounded-lg bg-amber-50 p-3 text-sm text-amber-900 dark:bg-amber-950 dark:text-amber-200"
+      role="status"
+    >
+      <p>{{ pendingText }}</p>
+      <Button variant="outline" class="text-foreground h-11" @click="drop">
+        {{ t('light.measure.pending.drop') }}
+      </Button>
+    </div>
+    <template v-if="canMeasure">
+      <Button v-if="heldByOther" class="h-12 w-full" disabled>
+        <Ruler aria-hidden="true" />{{ t('light.measure.open') }}
+      </Button>
+      <Button v-else class="h-12 w-full" as-child>
+        <RouterLink :to="{ name: 'order-measure', params: { id: order.id } }">
+          <Ruler aria-hidden="true" />
+          {{ order.rooms.length === 0 ? t('light.measure.start') : t('light.measure.open') }}
+        </RouterLink>
+      </Button>
+    </template>
+  </div>
+</template>

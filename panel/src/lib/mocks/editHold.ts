@@ -5,6 +5,7 @@ import {
   type EditHoldHolder,
 } from '@shared/domain/editHold'
 import { getPanelClientId } from '@/lib/clientId'
+import { ApiError } from '@/lib/errors'
 import { mockOrderLocked } from './companyData'
 import { delay } from './delay'
 
@@ -68,6 +69,7 @@ export async function mockEditHoldClaim(
   orderId: string,
   takeover: boolean,
 ): Promise<EditClaimResult> {
+  if (!navigator.onLine) throw new ApiError('network')
   await delay(200)
   const me = getPanelClientId()
   const now = Date.now()
