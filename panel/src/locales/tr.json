@@ -240,6 +240,64 @@
     "markFailed": "Okundu işaretlenemedi.",
     "close": "Kapat"
   },
+  "install": {
+    "title": "Ana Ekrana Ekle",
+    "description": "Perde Studio uygulama gibi kendi simgesinden açılır.",
+    "now": "Şimdi Ekle",
+    "copy": "Adresi Kopyala",
+    "copied": "Adres kopyalandı. Tarayıcınıza yapıştırın.",
+    "copyFailed": "Kopyalanamadı. Tarayıcınıza {host} yazın.",
+    "inApp": {
+      "apple": "Şu an başka bir uygulamanın içindesiniz, buradan eklenemez. Sağ üstteki ••• düğmesine basıp “Harici tarayıcıda aç”ı seçin ya da adresi kopyalayıp Safari'ye yapıştırın.",
+      "android": "Şu an başka bir uygulamanın içindesiniz, buradan eklenemez. Sağ üstteki ⋮ düğmesine basıp tarayıcıda açın ya da adresi kopyalayıp Chrome'a yapıştırın."
+    },
+    "iphone": {
+      "share": "Ekranın altındaki Paylaş düğmesine basın.",
+      "shareNote": "Paylaş görünmüyorsa önce ••• düğmesine basın.",
+      "shareLabel": "Paylaş",
+      "pick": "Listeyi aşağı kaydırıp “Ana Ekrana Ekle”yi seçin.",
+      "pickLabel": "Ana Ekrana Ekle",
+      "add": "Sağ üstteki “Ekle”ye basın.",
+      "addLabel": "Ekle",
+      "open": "Ana ekrandaki Perde Studio simgesinden açıp bir kez giriş yapın. Bildirimleri de oradan açabilirsiniz."
+    },
+    "ipad": {
+      "share": "Ekranın üstündeki Paylaş düğmesine basın."
+    },
+    "android": {
+      "menu": "Chrome'un sağ üstündeki ⋮ düğmesine basın.",
+      "pick": "“Ana ekrana ekle”yi seçin, sorarsa “Yükle”ye basın.",
+      "pickLabel": "Ana ekrana ekle",
+      "open": "Ana ekrandaki Perde Studio simgesinden açın."
+    }
+  },
+  "push": {
+    "title": "Bu Cihazda Bildirim",
+    "label": "Bildirimler bu cihaza gelsin",
+    "turnedOn": "Bildirimler bu cihazda açıldı.",
+    "turnedOff": "Bildirimler bu cihazda kapatıldı.",
+    "failed": "Bildirim ayarı değiştirilemedi. Tekrar deneyin.",
+    "hint": {
+      "on": "Teslimler, randevular ve diğer bildirimler panel kapalıyken de gelir.",
+      "off": "Açarsanız teslimler ve randevular panel kapalıyken de gelir.",
+      "install": "iPhone ve iPad'de bildirim almak için önce Perde Studio'yu ana ekrana ekleyin.",
+      "blocked": "Bildirim izni kapalı. Cihazınızın ayarlarından Perde Studio (ya da tarayıcınız) için bildirimlere izin verin.",
+      "unsupported": "Bu tarayıcı bildirimleri desteklemiyor."
+    }
+  },
+  "phoneSetup": {
+    "dismiss": "Kapat",
+    "install": {
+      "title": "Telefonunuza ekleyin",
+      "text": "Perde Studio ana ekrandan tek dokunuşla açılsın.",
+      "action": "Ana Ekrana Ekle"
+    },
+    "push": {
+      "title": "Bildirimleri açın",
+      "text": "Teslim günü yaklaşınca ve randevudan önce telefonunuza haber verelim.",
+      "action": "Bildirimleri Aç"
+    }
+  },
   "layout": {
     "sidebar": "Kenar Çubuğu",
     "collapseSidebar": "Kenar çubuğunu kapat",
@@ -768,7 +826,7 @@
       "hintEmpty": "Boş bırakılırsa teslimden önceki hatırlatma gelmez. Teslimden bir gün önce eksik ürün varsa yine uyarılır.",
       "hintTime": "Bildirim saat 09.00'da gelir.",
       "invalid": "Gün sayısı tam sayı olmalı (0 ya da daha büyük).",
-      "tabletNote": "Bildirim tablette ve panelde görünür."
+      "tabletNote": "Bildirim tablette ve panelde görünür; açtığınız cihazlara anlık da gelir."
     },
     "pleat": {
       "title": "Pile Türleri",

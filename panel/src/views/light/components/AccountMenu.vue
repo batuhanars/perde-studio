@@ -6,6 +6,7 @@ import {
   Moon,
   Package,
   Receipt,
+  Smartphone,
   Sun,
   UserRound,
 } from 'lucide-vue-next'
@@ -20,6 +21,9 @@ const { user, status } = storeToRefs(auth)
 const router = useRouter()
 const { setView } = usePanelView()
 const { isDark, toggle } = useTheme()
+
+const { canInstall } = useInstall()
+const guideOpen = ref(false)
 
 const links = [
   { name: 'account', labelKey: 'nav.account', icon: UserRound },
@@ -58,6 +62,10 @@ async function logout(): Promise<void> {
         <component :is="link.icon" class="size-5 shrink-0" aria-hidden="true" />
         {{ $t(link.labelKey) }}
       </RouterLink>
+      <button v-if="canInstall" type="button" class="light-item" @click="guideOpen = true">
+        <Smartphone class="size-5 shrink-0" aria-hidden="true" />
+        {{ $t('install.title') }}
+      </button>
       <button type="button" class="light-item" @click="toggle">
         <component :is="isDark ? Sun : Moon" class="size-5 shrink-0" aria-hidden="true" />
         {{ $t('theme.toggle') }}
@@ -71,5 +79,6 @@ async function logout(): Promise<void> {
         {{ $t('auth.logout') }}
       </button>
     </nav>
+    <InstallGuideDialog :open="guideOpen" @close="guideOpen = false" />
   </BottomSheet>
 </template>

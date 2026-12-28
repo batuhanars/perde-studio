@@ -80,3 +80,13 @@ Dev push ETMEZ, canlı buluta bağlanmaz (mock mod), `.env*` dosyalarına dokunm
 - Dokunmatikte cihazın paylaşma ekranı açılır; yalnız dosya verilir, mesaj metni eklenmez. Paylaşma dokunuşun içinde çağrılmalı, bu yüzden dosya menü açılırken hazırlanır.
 - Bilgisayarda PDF iner, WhatsApp sohbeti / e-posta açılır (`wa.me` dosya alamaz).
 - Sipariş Föyü'nde "gönderildi mi?" sorusu paylaşınca gelir, vazgeçince gelmez.
+
+## Ek: SD3, Ana Ekrana Ekle + anlık bildirim (2026-12-28)
+
+- Yol: `notifications` tetiği → `pg_net` → `supabase/functions/push` → `push_claim` → Google/Apple/Mozilla. Zile düşen her bildirim, cihazı kayıtlı üyeye gider; yeni bildirim türü için ek iş yok. Gönderim hatası bildirimin oluşmasını engellemez.
+- İmza anahtarını işlev ilk çağrıda üretir, `push_config`'te durur. Değişirse bütün cihazlar yeniden açmak zorunda kalır.
+- Kurulum: `db push --remote` → `functions deploy push` → SQL Editor'da `select app.push_setup('https://<proje>.supabase.co/functions/v1/push')`. Kurulmadan panel bildirim düğmesini göstermez.
+- Cihaz kaydı üyeye bağlı, en çok 10. Çıkış Yap cihazı bırakır. Kabul edilen adresler sabit listedir (`push_subscribe`).
+- `sw.js` yalnız bildirim içindir: önbellek ve `fetch` dinleyicisi eklenmez (eski sürüm açılmasın).
+- Bildirime basınca `/notice` okundu yapar ve zille aynı yere götürür (`notificationTarget`).
+- iPhone/iPad'de bildirim yalnız ana ekrandan açılınca çalışır; ana ekran sürümünün oturumu Safari'den ayrıdır, bir kez giriş ister.

@@ -35,6 +35,7 @@ import { mockNotificationsList, mockNotificationsMarkRead } from '@/lib/mocks/no
 import { mockEditHoldClaim, mockEditHoldRelease, mockEditHoldStatus } from '@/lib/mocks/editHold'
 import { getPanelClientId } from '@/lib/clientId'
 import { calendarApi } from '@/lib/calendarApi'
+import { mockPushApi, pushApi } from '@/lib/pushApi'
 import { adminSupportApi, supportApi } from '@/lib/supportApi'
 import { followupApi } from '@/lib/followupApi'
 import { logsApi } from '@/lib/logsApi'
@@ -801,6 +802,7 @@ const mockCompanyData = {
 export const api = {
   logs: USE_MOCKS ? mockLogsApi : logsApi,
   calendar: calendarApi,
+  push: USE_MOCKS ? mockPushApi : pushApi,
   support: supportApi,
   adminSupport: adminSupportApi,
   followup: followupApi,

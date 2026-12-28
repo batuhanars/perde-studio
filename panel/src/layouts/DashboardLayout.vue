@@ -8,6 +8,7 @@ const route = useRoute()
 // Canlı izleme (Web canlı B1): oturum açık yerleşimde bir kez kurulur.
 useLiveSignals()
 useAdminLiveSignals()
+usePushSetup()
 
 // Sade görünüm yalnız karşılığı olan adreslerde; diğerleri (katalog, takvim...) tam yerleşimle açılır.
 const { isLight } = usePanelView()

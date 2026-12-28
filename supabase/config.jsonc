@@ -452,6 +452,11 @@
     }
   },
 
+  "functions": {
+    // Veritabanı çağırır; JWT yerine `x-push-secret` denetlenir.
+    "push": { "verify_jwt": false }
+  },
+
   "edge_runtime": {
     "enabled": true,
     // Supported request policies: `oneshot`, `per_worker`.

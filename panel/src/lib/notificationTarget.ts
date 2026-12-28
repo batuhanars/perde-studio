@@ -5,7 +5,10 @@ import type { AppNotification } from '@/types/api'
  * Bildirimin götürdüğü yer (zil ve sade Bildirimler ekranı aynı fonksiyon): sipariş bildirimi siparişe, abonelik
  * paketlere, destek cevabı talebe. Takvim bildirimleri sade görünümde Bugün'e. Götürecek yeri olmayanda `null`.
  */
-export function notificationTarget(item: AppNotification, light: boolean): RouteLocationRaw | null {
+export function notificationTarget(
+  item: Pick<AppNotification, 'kind' | 'orderId' | 'refId'>,
+  light: boolean,
+): RouteLocationRaw | null {
   switch (item.kind) {
     case 'delivery_due':
     case 'items_missing':

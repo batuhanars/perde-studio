@@ -46,6 +46,7 @@ const menuOpen = ref(false)
 
     <div class="space-y-6 p-4">
       <TodayNotices />
+      <PhoneSetupCard v-if="status" />
       <template v-if="status">
         <TodayAgenda />
         <TodayJobs />

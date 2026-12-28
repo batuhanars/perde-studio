@@ -9,9 +9,12 @@ import { i18n } from './lib/i18n'
 import { queryClient } from './lib/query-client'
 import { installChunkRecovery } from './lib/chunkRecovery'
 import { api } from './lib/api'
+import { listenInstallPrompt } from './lib/installPrompt'
 import { installErrorReporting } from './lib/errorReport'
 import { registerGuards } from './router/guards'
 import { useAuthStore } from './stores/auth'
+
+listenInstallPrompt()
 
 const app = createApp(App)
 const pinia = createPinia()

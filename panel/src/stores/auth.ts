@@ -3,6 +3,7 @@ import { api } from '@/lib/api'
 import { isAccountActive } from '@/lib/account'
 import { classifyError } from '@/lib/errors'
 import { queryClient } from '@/lib/query-client'
+import { releaseDeviceOnSignOut } from '@/lib/pushDevice'
 import { clearLegacyEditBackups } from '@/lib/editBackupStorage'
 
 export type StatusState = 'idle' | 'loading' | 'ready' | 'error'
@@ -103,6 +104,8 @@ export const useAuthStore = defineStore('auth', () => {
 
   async function logout(): Promise<void> {
     clearLegacyEditBackups()
+    // Oturum kapanmadan: sunucudaki kaydı yalnız sahibi silebilir.
+    await releaseDeviceOnSignOut()
     reset()
     await api.auth.signOut()
   }

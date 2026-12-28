@@ -2,6 +2,7 @@ import { createRouter, createWebHistory } from 'vue-router'
 import DashboardLayout from '@/layouts/DashboardLayout.vue'
 import AuthLayout from '@/layouts/AuthLayout.vue'
 import { usePanelView } from '@/composables/usePanelView'
+import { openNotice } from '@/lib/openNotice'
 import { lazyView, switchedView } from '@/lib/lazyView'
 
 const homeViews = {
@@ -89,6 +90,13 @@ const router = createRouter({
             titleKey: 'light.tabs.report',
             light: 'screen',
           },
+        },
+        {
+          // Telefon bildiriminin adresi (`sw.js`): okundu yapar, ilgili sayfaya geçer; kendi ekranı yoktur.
+          path: 'notice',
+          name: 'notice',
+          redirect: (to) => openNotice(to.query),
+          meta: { requiresAuth: true, companyOnly: true },
         },
         {
           path: 'customers',

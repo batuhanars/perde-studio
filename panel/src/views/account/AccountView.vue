@@ -23,6 +23,7 @@ const { status } = storeToRefs(useAuthStore())
       </div>
       <div class="min-w-0 space-y-6">
         <AccountNotificationsSection v-if="status" />
+        <DevicePushCard v-if="status" />
         <AccountExportCard v-if="status" :company-name="status.companyName" />
         <AccountDeletionSection />
       </div>
