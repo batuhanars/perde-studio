@@ -82,6 +82,9 @@ const real = {
       }),
     )
   },
+  async appPeople(): Promise<number> {
+    return Number(await rpc('admin_app_people'))
+  },
   async webDeviceSummary(): Promise<WebDevicePeople[]> {
     return ((await rpc('admin_web_device_summary')) as Row[]).map((r) => ({
       device: parseWebDevice(r.device),

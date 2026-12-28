@@ -141,6 +141,10 @@ export const mockFollowup = {
     await delay(200)
     return WEB_SESSIONS[companyId] ?? []
   },
+  async appPeople(): Promise<number> {
+    await delay(200)
+    return 11
+  },
   async webDeviceSummary(): Promise<WebDevicePeople[]> {
     await delay(200)
     return [

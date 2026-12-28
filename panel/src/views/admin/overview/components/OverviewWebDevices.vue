@@ -1,23 +1,30 @@
 <script setup lang="ts">
 import { useQuery } from '@tanstack/vue-query'
-import { Monitor, MonitorSmartphone, Smartphone, Tablet } from 'lucide-vue-next'
+import { AppWindow, Monitor, MonitorSmartphone, Smartphone, Tablet } from 'lucide-vue-next'
 import { api } from '@/lib/api'
 import { groupWebDevices, type WebDeviceGroup } from '@/lib/webDevices'
 
-/** Panele telefondan mı bilgisayardan mı giriliyor: son 30 günde açık oturumu olan kişi sayısı. */
+/** Tablet uygulaması ve web panel: son 30 günde nereden kaç kişi girdi. */
 const ICONS: Record<WebDeviceGroup, typeof Monitor> = {
+  app: Tablet,
   phone: Smartphone,
   computer: Monitor,
-  tablet: Tablet,
+  tablet: AppWindow,
   other: MonitorSmartphone,
 }
 
 const { t } = useI18n()
 const summary = useQuery({
   queryKey: ['admin', 'web-device-summary'],
-  queryFn: () => api.followup.webDeviceSummary(),
+  queryFn: async () => {
+    const [app, web] = await Promise.all([
+      api.followup.appPeople(),
+      api.followup.webDeviceSummary(),
+    ])
+    return groupWebDevices(app, web)
+  },
 })
-const groups = computed(() => groupWebDevices(summary.data.value ?? []))
+const groups = computed(() => summary.data.value ?? [])
 const isEmpty = computed(() => groups.value.every((g) => g.people === 0))
 const max = computed(() => Math.max(1, ...groups.value.map((g) => g.people)))
 

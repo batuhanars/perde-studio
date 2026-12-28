@@ -3073,3 +3073,4 @@ Taslak `contracts/TELEFON_T0_CONTRACT.md`. Aynı uygulama telefonda sade düzenl
 - [x] Sunucu: migration + pgTAP (yerelde 1366 test geçti)
 - [x] Sunucu: canlıya kurulum (sahibi onayladı, 2026-12-28)
 - [x] Panel: Cihazlar'da Web panel tablosu, Genel Bakış özeti
+- [x] Genel Bakış kartı tablet uygulamasını da sayar (migration `20270111000000_admin_app_people`)

@@ -24,6 +24,8 @@ Yönetici, bir firmanın web paneline telefondan mı bilgisayardan mı ve hangi 
 - Adlar: `mac` → "Mac veya iPad" (iPad kendini Mac olarak tanıtır), özette Bilgisayar'da sayılır. `instagram` → "Instagram içinden". `other` → "Diğer"; özette ayrı satır, yalnız sıfırdan büyükse.
 - Yeni uç henüz yoksa ya da hata verirse yalnız o bölüm hata gösterir, sayfanın kalanı çalışır.
 
+**Ek (2026-12-28, sahibi):** Genel Bakış kartı tablet uygulamasını da kapsar. Başlık "Nereden giriliyor", ilk sütun "Tablet uygulaması" (`admin_app_people()`, kaynak `client_devices`, 1.0.21 ve sonrası), web tableti "Tablet (tarayıcıdan)".
+
 ## 3. Hukuki metin (sahibinin onayına)
 
 **Gizlilik politikası §5'e yeni madde:**

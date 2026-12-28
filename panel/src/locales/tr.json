@@ -744,9 +744,9 @@
       "allProvinces": "Bütün iller",
       "noProvince": "İli yazılmış firma yok.",
       "reminder": "Hatırlatma: {name}",
-      "webDevices": "Panele nereden giriliyor",
-      "webDevicesHint": "Son 30 gün, açık oturumlar. İki cihaz kullanan kişi ikisinde de sayılır.",
-      "webDevicesEmpty": "Son 30 günde panele giren olmadı.",
+      "webDevices": "Nereden giriliyor",
+      "webDevicesHint": "Son 30 gün. Web panelde yalnız açık oturumlar sayılır. İki yerden giren kişi ikisinde de sayılır.",
+      "webDevicesEmpty": "Son 30 günde giren olmadı.",
       "people": "{count} kişi"
     },
     "webDevice": {
@@ -759,9 +759,10 @@
       "other": "Diğer"
     },
     "webGroup": {
+      "app": "Tablet uygulaması",
       "phone": "Telefon",
       "computer": "Bilgisayar",
-      "tablet": "Tablet",
+      "tablet": "Tablet (tarayıcıdan)",
       "other": "Diğer"
     },
     "webBrowser": {

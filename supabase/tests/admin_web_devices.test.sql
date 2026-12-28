@@ -61,13 +61,24 @@ select
   t.session('t1', 'utest', t.iphone(), '1 day', null),
   t.session('d1', 'uadmin', t.win(), '1 day', null);
 
+-- Uygulama: a iki tabletle (tek kisi), b eski, test firmasi ve yonetici sayilmaz.
+delete from public.client_devices;
+insert into public.client_devices (member_id, company_id, client_id, app_version, app_build, os_version, device_model, last_seen_at) values
+  (t.id('ua'), t.id('ca'), t.id('k1'), '1', 1, '14', 'x', now() - interval '1 day'),
+  (t.id('ua'), t.id('ca'), t.id('k2'), '1', 1, '14', 'x', now() - interval '2 days'),
+  (t.id('ub'), t.id('cb'), t.id('k3'), '1', 1, '14', 'x', now() - interval '31 days'),
+  (t.id('utest'), t.id('ctest'), t.id('k4'), '1', 1, '14', 'x', now()),
+  (t.id('uadmin'), t.id('cadmin'), t.id('k5'), '1', 1, '14', 'x', now());
+
 set local role anon;
+select throws_ok($$ select public.admin_app_people() $$, '42501', null, 'anon uygulama sayisini cagiramaz');
 select throws_ok($$ select * from public.admin_company_web_devices(t.id('ca')) $$, '42501', null, 'anon listeyi cagiramaz');
 select throws_ok($$ select * from public.admin_web_device_summary() $$, '42501', null, 'anon ozeti cagiramaz');
 set local role authenticated;
 select t.login('ua');
 select throws_ok($$ select * from public.admin_company_web_devices(t.id('ca')) $$, 'PY403', 'forbidden', 'firma kendi listesini goremez');
 select throws_ok($$ select * from public.admin_web_device_summary() $$, 'PY403', 'forbidden', 'firma ozeti goremez');
+select throws_ok($$ select public.admin_app_people() $$, 'PY403', 'forbidden', 'firma uygulama sayisini goremez');
 select throws_ok($$ select * from app.web_sessions() $$, '42501', null, 'ic fonksiyon kapali');
 
 select t.login('uadmin');
@@ -81,6 +92,8 @@ select results_eq(
   $$ select device, people from public.admin_web_device_summary() $$,
   $$ values ('iphone', 2), ('windows', 1) $$,
   'ozet: kisi sayisi; test firmasi, yonetici ve eski oturum yok');
+
+select is(public.admin_app_people(), 1, 'uygulama: tekil kisi, son 30 gun');
 
 -- Ikinci adim: dogrulanmis cihazi olan yonetici kodu girmeden goremez.
 reset role;
