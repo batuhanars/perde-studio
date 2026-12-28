@@ -1,41 +1,62 @@
-# Telefon T0: ölçü ekranı denemesi
+# Telefon T0: ölçü ekranı
 
-**Durum:** TASLAK 2026-12-28. Sahibi yönü onayladı ("telefonda da ölçü alınabilsin, sade bir arayüz ile"); §3 ekran davranışı sahibinin onayını bekliyor. Dev'e devredilmedi.
-**Amaç:** sahibi kendi telefonunda birkaç pencere girip "bu rahat" ya da "değil" diyebilsin. Rahat değilse T1'e geçmeden düzeltilir.
+**Durum:** 2026-12-28, sahibi ekranları prototipte onayladı ("şu anki yapı gayet içime sindi, kod tarafına başlayalım mı"). Dev'e devredilmedi, "devret" bekleniyor.
+**Ekran referansı:** `design/telefon/prototip.html` (tarayıcıda 360 ve 412 px genişlikte açılır). Davranış ve düzen oradan; çelişirse bu belge kazanır. **Prototipin kodu kopyalanmaz**, hesapları ve kuralları sadeleştirilmiştir; doğru kaynak `shared/` ve store.
+**Amaç:** çizim gerçek telefonda akıcı mı, tek elle ölçü yazılıyor mu? En riskli ekran bu, o yüzden ilk.
 **Yayın:** yok. Deneme APK'sı yalnız sahibinin telefonuna kurulur; push edilir ama tablet davranışı değişmez.
 
-## 1. Genel kararlar (T0–T3)
+## 1. Genel kararlar (bütün turlar)
 - Ayrı uygulama yok: aynı paket, aynı veri modeli, aynı hesap. Yalnız ekran düzeni sadeleşir.
 - **Mod düğmesi yok.** Düzeni cihaz belirler: kısa kenar < 600 dp ise telefon. Karar tek yerde (`src/lib/deviceLayout.ts`), ekran dönünce değişmez.
-- Telefon dik, tablet yatay.
+- Telefon dik, tablet yatay. Üst satır güvenli alanın (saat, çentik) altından başlar.
 - Telefonda ekranda **tek pencere**; veri tarafında pencere sayısı sınırı yok. Telefonda başlanan sipariş tablette tuvalde, tablettekinin hepsi telefonda açılır.
-- Sıra: **T0** deneme → **T1** müşteri, sipariş, ölçü, ürün → **T2** fiyat, teklif PDF'i → **T3** anlık bildirim. Perdecilere T2 bitince açılır. Önce Android; iPhone, Apple hesabı açılınca iPad ile birlikte.
-- Şimdilik tablet ve panelde kalır: sözleşme ve imza, katalog düzenleme, rapor, ayrıntılı ayarlar.
+- **Çizim yalnız görüntüdür:** ölçü kutuları dokunulur, perde çizimden seçilmez.
+- **Başlık düzeni her ekranda aynı:** solda geri (ana ekranlarda menü), ortada ad + alt satır, sağda tek düğme.
+- **Teklif ve föy telefonda da aynı A4:** `shared/documents` olduğu gibi kullanılır, telefona özel belge yazılmaz.
+- **Telefonda olmayanlar (sahibi):** Firma Bilgileri ve Sözleşme Metni ayarları (bir kez yapılır, uzun yazı işidir; tablet ve panelde kalır), Rapor. PM önerisi: sözleşme/imza, sipariş föyü, aksesuar ve takvim de ilk sürümde yok.
+- Tablette satırda madde yazma (prototipte beğenildi) ayrı iş, bu turlara girmez.
+
+## 1b. Turlar (her biri kendi contract'ıyla)
+| Tur | İş |
+|---|---|
+| **T0** | Ölçü ekranı (bu belge) |
+| **T1** | Ürünler sekmesi: ürün ekleme, ürün sayfası (Ölçü, Kumaş/Model, Tür, Pile, Fiyat, Seçenekler), kumaş seçme ekranı (arama, marka, son kullanılanlar, yeni kayıt) |
+| **T2** | Menü, müşteriler, müşteri detayı, İş Özeti, kapora/ödeme, kilit, teklif ve föy önizleme + paylaşma |
+| **T3** | Katalog, Ürün Takibi, Arşiv, Ayarlar (Pile Türleri, Türler, Kumaş Payı, Bildirimler, Hesap) |
+| **T4** | Anlık bildirim |
+
+Perdecilere **T3 bitince** açılır. Önce Android; iPhone, Apple hesabı açılınca iPad ile birlikte.
 
 ## 2. T0 kapsamı
-Örnek siparişle açılan tek ekran: oda seç, pencereler arasında gez, ölçü yaz, pencere ve parça ekle.
+Örnek siparişle açılan tek ekran: oda seç, pencereler arasında gez, ölçü yaz, pencere ve parça ekle, çizimi büyüt ve gez.
 
-**Kapsam dışı:** müşteri listesi ve diğer ekranların telefon düzeni, ürün ekleme (varsa çizimde görünür), fiyat, PDF, bildirim, oda/pencere silme, not yazma, migration, sunucu, sürüm artırma.
+**Kapsam dışı:** Ürünler sekmesi (varsa ürünler çizimde görünür), Özet düğmesi, müşteri listesi ve diğer ekranlar, fiyat, PDF, bildirim, oda/pencere silme, not yazma, migration, sunucu, sürüm artırma. Olmayan düğme pasif gösterilmez, hiç çizilmez.
 
 ## 3. Ekran (dik)
 Yukarıdan aşağı:
-1. **Üst satır:** oda adı (dokununca oda listesi alttan açılır, en altta "Oda Ekle"), sağda Geri Al.
-2. **Pencere satırı:** "Pencere 2 / 5", iki yanda ok, sağda "Pencere Ekle". Çizimi yana kaydırmak da pencere değiştirir; ilk ve son pencerede başa sarmaz.
-3. **Çizim:** seçili pencere, alana sığacak ölçekte. Ölçüye dokununca o alan seçilir ve belirginleşir. Sürükleme, zoom ve ızgara yok.
-4. **Parça satırı:** "+ Duvar", "+ Cam".
-5. **Tuş takımı:** ekranın altında **sabit**, açılır pencere değil. Üstünde alanın adı ve yazılan değer. Tuşlar tablettekiyle aynı; cm/mt seçimi durur.
+1. **Üst satır:** müşteri adı, altında iş numarası. (T1/T2'de geri oku ve sağda Özet gelir.)
+2. **Pencere satırı:** solda oda adı (dokununca oda listesi alttan açılır: pencere ve eksik sayısı, en altta "Oda Ekle"), sağda "‹ Pencere 2/5 ›" ve pencere ekleyen "+".
+3. **Çizim:** küçük tuval, kalan yüksekliği doldurur.
+   - Ölçü kutusuna dokununca alan seçilir ve belirginleşir.
+   - İki parmakla büyür, tek parmakla gezilir; çift dokunma yakınlaştırır ya da sığdırır. Büyükken "Sığdır" düğmesi görünür.
+   - Alan seçilince görüntü o kutuya kayar; kutu küçükse dokunulabilir boya büyür.
+   - Çizim sığmışken yana kaydırmak pencere değiştirir; ilk ve son pencerede başa sarmaz.
+   - Sol altta **Geri Al**, yalnız geri alınacak işlem varken.
+4. **Parça satırı:** "+ Duvar", "+ Cam", sağda "Toplam en 225 cm" (eksik parça varsa `?`).
+5. **Tuş takımı:** altta **sabit**, açılır pencere değil. Üstünde alanın adı, yazılan değer, parçada "Parçayı Sil", cm/mt. Tuşlar tablettekiyle aynı. Alan seçili değilken gizlenir, çizim büyür.
 
-**Akış:** `Tamam` değeri yazar ve sıradaki alana geçer: parça genişlikleri soldan sağa, sonra sol yükseklik, sağ yükseklik. Son alandan sonra seçim kalkar, kendiliğinden başka pencereye **geçmez**. Boş girişle `Tamam` saklı değeri korur ve sıradakine geçer; boş alan `?` kalır. `Sil` alanı `null` yapar, alanda kalır. Yeni eklenen pencerede ilk alan seçili gelir.
+**Akış:** `Tamam` değeri yazar ve sıradaki alana geçer (`measureTabOrder` sırası, pencere içinde: parçalar soldan sağa, sol yükseklik, sağ yükseklik). Son alandan sonra seçim kalkar, kendiliğinden başka pencereye **geçmez** (T1'de Ürünler sekmesi açılır). Boş girişle `Tamam` saklı değeri korur ve sıradakine geçer; boş alan `?` kalır. `Sil` alanı `null` yapar, alanda kalır. Saklı değer soluk görünür, yazmaya başlayınca yerini alır. Yeni pencerede ilk alan seçili gelir.
 
-Yarım yazılmış değer varken başka alana, pencereye ya da odaya geçilirse değer **yazılmaz** (tabletin bugünkü "dışarı dokunma" davranışı). T0'da özellikle denenecek; rahatsız ederse sahibiyle konuşulur.
+Yarım yazılmış değer varken başka alana, pencereye ya da odaya geçilirse değer **yazılmaz** (tabletin bugünkü "dışarı dokunma" davranışı). Sahibinin denemesinde özellikle bakılır.
 
 ## 4. Teknik kurallar
 - **Mevcut yollar kullanılır:** `measurementStore` eylemleri, `evaluateKeypadInput*`, `WindowFrame` ve `shared/drawing`. Hesap, ayrıştırma, çizim kuralı kopyalanmaz.
 - Tuş takımının giriş durumu `NumericKeypad`'den ortak bir hook'a çıkarılır; tabletin açılır kutusu ile telefonun sabit paneli aynı hook'u kullanır. Tablet davranışı değişmez, mevcut testler dokunulmadan geçer.
 - `addWindow(baseBoxDp)` pencerenin **tuvaldeki yerini** hesaplar. Telefon kendi kutu genişliğini değil, sabit bir tablet referans genişliğini geçirir; yoksa telefonda eklenen pencereler tablette üst üste biner. Referans `theme/layout.ts`'te adlandırılır, testi yazılır.
-- Çok parçalı pencerede çizim ekrandan genişse bütünü sığdırılır, ama ölçü kutularının dokunma alanı 44 dp altına inmez. İkisi birlikte sağlanamıyorsa çizim yatay kayar. Bu durumda pencere yalnız oklarla değişir. 1, 3 ve 6 parça denenir.
+- Yakınlaştırma ve gezme için önce mevcut `useCanvasViewport` / `viewportMath` denenir; ikinci bir hareket mantığı yazılmaz. Uymuyorsa neden uymadığı PM'e yazılır.
+- Çok parçalı pencere önce bütün sığar; ölçü kutusu seçildiğinde dokunma alanı 44 dp altında kalmaz. Hareketten hemen sonraki ilk dokunuş kaybolmamalı. 1, 3, 7 ve 12 parça denenir.
 - Yön: `app.json` bugün `landscape`. Telefon dik, tablet yatay kalacak şekilde çalışma anında kilitlenir. İlk aday `expo-screen-orientation` (SDK 54 uyumlu sürüm, `npx expo install`; ERESOLVE çıkarsa dur, zorlayarak kurma). **Tablet açılışında dik kare görünmemeli.** Görünüyorsa dur, PM'e yaz.
-- Deneme girişi `EXPO_PUBLIC_PHONE_PROTOTYPE` anahtarıyla: açıkken telefonda `/` örnek siparişi açar. Anahtar kapalıyken deneme kodu hiçbir yoldan erişilemez. T1'de bu giriş silinir.
+- Deneme girişi `EXPO_PUBLIC_PHONE_PROTOTYPE` anahtarıyla: açıkken telefonda `/` örnek siparişi açar. Anahtar kapalıyken deneme kodu hiçbir yoldan erişilemez. T2'de müşteri ekranı gelince bu giriş silinir.
 - Deneme APK'sı `EXPO_PUBLIC_AUTH_ENABLED` **kapalı** derlenir: giriş ve senkron yok, buluta hiçbir şey yazılmaz. `.env.local` değişince eski bundle silinir, APK'da proje ref'i **olmadığı** grep'lenir. Derleme bitince `.env.local` geri alınır.
 - Yeni dosyalar `src/screens/measurement/phone/`. Piksel sabiti yok; 360–430 dp genişlik ve büyük sistem yazısı bozulmaz.
 
@@ -44,9 +65,11 @@ Yarım yazılmış değer varken başka alana, pencereye ya da odaya geçilirse 
 - [ ] Yeni testler: alan sırası (parçasız, tek ve çok parçalı pencere), `Tamam`/boş `Tamam`/`Sil`, cihaz ayrımı, telefonda eklenen iki pencerenin tablette çakışmaması
 - [ ] Telefon emülatörü 360 ve 412 dp: 3 odada 6 pencere girilir; force-stop → aç sonrası ölçüler yerinde
 - [ ] Virgüllü değer, "180+5", mt seçimi tabletle aynı sonucu verir
+- [ ] Büyütme ve gezme sırasında kare süresi ölçülür (7 ve 12 parça, ürünlü pencere); takılma varsa sayı ile yazılır
 - [ ] Tablet emülatörü: açılış, ölçü girişi, zoom, sürükleme öncekiyle aynı; dik kare yok
-- [ ] Sahibi kendi telefonunda dener: tek elle yazılıyor mu, çizim okunuyor mu, sıradakine geçiş hız kazandırıyor mu
+- [ ] Sahibi kendi telefonunda dener: tek elle yazılıyor mu, çizim okunuyor mu, iki parmakla büyütme akıcı mı, sıradakine geçiş hız kazandırıyor mu
 
-## 6. T1'den önce cevaplanacak
-- Aynı siparişe telefondan ve tabletten yazma: düzenleme tutuşu (panel ↔ tablet) iki uygulama arasında da doğru çalışıyor mu? İnternetsizken iki cihaz aynı siparişi değiştirirse ne oluyor? Önce denenir, sonra T1 yazılır.
-- Play: telefonlara açık mı, mağaza metni "Android tabletler için" diyor; site ve gönderi metinleri T2 ile birlikte değişir.
+## 6. Sonraki turlardan önce cevaplanacak
+- **Firma adı boşsa** belge basılamıyor ve telefonda o ayar yok. PM önerisi: telefon, belge açılırken yalnız firma adını tek kutuyla sorar. T2 contract'ında sahibine sorulur.
+- Aynı siparişe telefondan ve tabletten yazma: düzenleme tutuşu (panel ↔ tablet) iki uygulama arasında da doğru çalışıyor mu? İnternetsizken iki cihaz aynı siparişi değiştirirse ne oluyor? Önce denenir, sonra telefon **gerçek hesapla** açılır (en geç T2).
+- Play: telefonlara açık mı, mağaza metni "Android tabletler için" diyor; site ve gönderi metinleri perdecilere açılırken değişir.
