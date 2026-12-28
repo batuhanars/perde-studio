@@ -3038,3 +3038,8 @@ Taslak `contracts/TELEFON_T0_CONTRACT.md`. Aynı uygulama telefonda sade düzenl
 - [x] Prototip, sahibi onayladı (`design/telefon/takip-prototip.html`)
 - [ ] Dev: SD1
 - [ ] PM: denetim, sahibinin telefonunda deneme, push
+
+# Tablet: Rapor'da grafik (1.0.37 / kod 38) — 2026-12-28
+
+- [x] Son 12 Ay grafiği (ciro + alınan para, aya dokununca tutarlar) ve ödeme türü çubukları; emülatörde 1.0.30 üstüne kurulumla denendi
+- [ ] Play'e yükleme (sahibi)

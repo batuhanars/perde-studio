@@ -1,6 +1,7 @@
 import { useMemo, useState, type ReactNode } from 'react';
 import { Pressable, ScrollView, View } from 'react-native';
 
+import { monthlySeries } from '@shared/domain/accounting';
 import type { DateRange } from '@shared/domain/archiveSearch';
 import { buildReport, formatReportRange, reportPresetRange, type ReportPreset } from '@shared/domain/report';
 import { deliveryDateFromPicker } from '@shared/domain/orderSummary';
@@ -10,12 +11,17 @@ import { useMeasurementStore } from '../../store/measurementStore';
 import { TOUCH } from '../../theme/layout';
 import { DateRangeChip } from '../customers/components/DateRangeChip';
 import { ScreenTopBar } from '../shell/ScreenTopBar';
+import { MonthlyChart } from './MonthlyChart';
+import { barPercent } from './monthlyChartLabels';
 
 const PRESETS: { value: ReportPreset; label: string }[] = [
   { value: 'thisMonth', label: 'Bu ay' },
   { value: 'lastMonth', label: 'Geçen ay' },
   { value: 'thisYear', label: 'Bu yıl' },
 ];
+
+/** Aylık grafikteki ay sayısı (panelin ana sayfasıyla aynı). */
+const CHART_MONTHS = 12;
 
 /** Kartın asgari genişliği (oran değil taban): dar ekranda kartlar alt alta sarar. */
 const CARD_BASIS = TOUCH.rowMin * 6;
@@ -72,6 +78,7 @@ export function ReportScreen() {
     [preset, customRange, today],
   );
   const report = useMemo(() => buildReport({ orders, range, today }), [orders, range, today]);
+  const months = useMemo(() => monthlySeries(orders, today, CHART_MONTHS), [orders, today]);
 
   function chooseCustom(next: DateRange | null) {
     setCustomRange(next);
@@ -120,7 +127,12 @@ export function ReportScreen() {
           <Card title="Alınan Para">
             <Big>{formatMoney(received.total)}</Big>
             {received.byMethod.map((entry) => (
-              <Line key={entry.key} label={entry.label} value={formatMoney(entry.amount)} />
+              <View key={entry.key} className="gap-1.5">
+                <Line label={entry.label} value={formatMoney(entry.amount)} />
+                <View className="h-1.5 overflow-hidden rounded-full bg-primary-light">
+                  <View className="h-full rounded-full bg-primary" style={{ width: `${barPercent(entry.amount, received.total)}%` }} />
+                </View>
+              </View>
             ))}
           </Card>
 
@@ -130,7 +142,11 @@ export function ReportScreen() {
               {`${pending.orderCount} işte`}
             </AppText>
           </Card>
+        </View>
 
+        <MonthlyChart points={months} />
+
+        <View className="flex-row">
           <Card title="Açık İşler" subtitle="Bugün itibarıyla">
             <Big>{String(open.total)}</Big>
             <Line label="Taslak" value={String(open.draft)} />
