@@ -2,6 +2,7 @@
 import { formatOrderNumber } from '@shared/domain/order'
 import { crumbOverride, crumbTrail } from '@/lib/breadcrumb'
 import { panelDocumentTitle } from '@/lib/orderDocument'
+import { pdfOf, type DocumentPageHandle } from '@/lib/documentPage'
 
 const { t } = useI18n()
 const { messageFor } = useErrorMessage()
@@ -15,11 +16,12 @@ const backTo = computed(() => ({
   query: { tab: 'summary' },
 }))
 
-const page = ref<{ print: (fileName: string) => Promise<void> } | null>(null)
+const page = ref<DocumentPageHandle | null>(null)
 
 async function print() {
   if (doc.value) await page.value?.print(doc.value.fileName)
 }
+const pdf = () => pdfOf(page.value, doc.value?.fileName)
 
 watchEffect(() => {
   if (!order.value || !kind.value) {
@@ -55,7 +57,7 @@ onBeforeUnmount(() => {
       </BackLink>
       <div v-if="doc" class="flex items-center gap-2">
         <Button @click="print">{{ $t('records.document.print') }}</Button>
-        <DocumentSendMenu :phone="phone" :email="null" :subject="subject" :body="body" />
+        <DocumentSendMenu :pdf="pdf" :phone="phone" :email="null" :subject="subject" :body="body" />
       </div>
     </div>
 

@@ -1191,7 +1191,13 @@
         "button": "Gönder",
         "whatsapp": "WhatsApp",
         "email": "E-posta",
-        "hint": "PDF'i önce Yazdır → PDF olarak kaydet ile alın, açılan sohbete/e-postaya ekleyin."
+        "preparing": "PDF hazırlanıyor…",
+        "share": "PDF'i Gönder",
+        "download": "PDF'i İndir",
+        "chat": "WhatsApp Sohbetini Aç",
+        "shareHint": "Açılan ekrandan WhatsApp'ı ve kişiyi seçin.",
+        "hint": "PDF bilgisayarınıza iner. Açılan sohbete ya da e-postaya sürükleyip bırakın.",
+        "failedHint": "PDF hazırlanamadı. Yazdır → PDF olarak kaydet ile alıp ekleyin."
       },
       "supplier": {
         "title": "Sipariş Föyü",

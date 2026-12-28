@@ -9,8 +9,9 @@ const props = defineProps<{ order: Order; state: PersistedState; brandKey: strin
 const { t } = useI18n()
 const goBack = useGoBack()
 const back = computed(() => ({ name: 'order', params: { id: props.order.id } }))
-const { edit, includeSent, sheet, subject, body, print, sent } = useOrderSupplierSheet(props, () =>
-  goBack(back.value),
+const { edit, includeSent, sheet, subject, body, print, pdf, sent } = useOrderSupplierSheet(
+  props,
+  () => goBack(back.value),
 )
 const html = computed(() => (sheet.value && !sheet.value.empty ? sheet.value.html : null))
 </script>
@@ -32,6 +33,7 @@ const html = computed(() => (sheet.value && !sheet.value.empty ? sheet.value.htm
     <template #actions>
       <Button :disabled="edit.busy.value" @click="print">{{ t('records.document.print') }}</Button>
       <DocumentSendMenu
+        :pdf="pdf"
         :phone="sheet?.group.brand?.phone ?? null"
         :email="sheet?.group.brand?.email ?? null"
         :subject="subject"

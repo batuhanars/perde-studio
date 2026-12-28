@@ -1,5 +1,6 @@
 <script setup lang="ts">
 import type { RouteLocationRaw } from 'vue-router'
+import { pdfOf, type DocumentPageHandle } from '@/lib/documentPage'
 import LightHeader from './LightHeader.vue'
 import PinchZoom from './PinchZoom.vue'
 
@@ -14,8 +15,11 @@ defineProps<{
   html: string | null
 }>()
 
-const page = ref<{ print: (fileName: string) => Promise<void> } | null>(null)
-defineExpose({ print: async (fileName: string) => page.value?.print(fileName) })
+const page = ref<DocumentPageHandle | null>(null)
+defineExpose({
+  print: async (fileName: string) => page.value?.print(fileName),
+  toPdf: (fileName: string) => pdfOf(page.value, fileName),
+})
 </script>
 
 <template>

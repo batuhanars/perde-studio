@@ -3,6 +3,7 @@ import { withLayersOrdered } from '@shared/domain/orderMoney'
 import { sendMessage, sendSubject } from '@shared/documents/sendLinks'
 import type { PersistedState } from '@shared/persistence/buildState'
 import { buildPanelSupplierSheet } from '@/lib/supplierSheet'
+import { pdfOf, type DocumentPageHandle } from '@/lib/documentPage'
 
 /**
  * Tek işin Sipariş Föyü; tam ve sade ekran aynısını kullanır. Yazdır penceresi kapanınca (`print()` tarayıcıda
@@ -23,7 +24,8 @@ export function useOrderSupplierSheet(
   )
 
   // Ekranın `ref="page"` verdiği belge.
-  const page = useTemplateRef<{ print: (fileName: string) => Promise<void> }>('page')
+  const page = useTemplateRef<DocumentPageHandle>('page')
+  const pdf = () => pdfOf(page.value, sheet.value?.fileName)
 
   async function print() {
     const current = sheet.value
@@ -60,5 +62,5 @@ export function useOrderSupplierSheet(
     }
   }
 
-  return { edit, includeSent, sheet, subject, body, print, sent }
+  return { edit, includeSent, sheet, subject, body, print, pdf, sent }
 }

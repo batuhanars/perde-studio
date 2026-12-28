@@ -1,5 +1,6 @@
 <script setup lang="ts">
 import { PAGE_MARGIN } from '@shared/documents/renderDocumentHtml'
+import { renderDocumentPdf } from '@/lib/documentPdf'
 
 /**
  * Belge önizlemesi: A4 kâğıt (Teslim Revize BH3). Dört belge sayfası (teklif, imalat föyü, sözleşme, sipariş föyü) bunu kullanır.
@@ -64,7 +65,19 @@ async function print(fileName: string): Promise<void> {
   }
 }
 
-defineExpose({ print })
+/** Aynı kâğıdın PDF dosyası ("Gönder"). Belge henüz yüklenmediyse hata verir. */
+async function toPdf(fileName: string): Promise<File> {
+  const inner = frame.value?.contentDocument
+  if (!inner?.body.childElementCount) throw new Error('belge yüklenmedi')
+  const paper = {
+    width: DOCUMENT_WIDTH_PX,
+    height: A4_HEIGHT_PX,
+    marginY: parseFloat(PAGE_MARGIN),
+  }
+  return renderDocumentPdf(inner, paper, fileName)
+}
+
+defineExpose({ print, toPdf })
 </script>
 
 <template>

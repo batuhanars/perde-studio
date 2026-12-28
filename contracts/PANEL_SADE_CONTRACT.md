@@ -72,3 +72,11 @@ Dev push ETMEZ, canlı buluta bağlanmaz (mock mod), `.env*` dosyalarına dokunm
 - İş sayfası, Belgeler: **Sipariş Föyü** satırı → marka seçimi → `/orders/:id/supplier-sheet/:brandKey`.
 - Mantık ortak: `useSupplySelection`, `useSupplySheet`, `useOrderSupplierSheet`; sade belge kabuğu `LightDocument`.
 - Pencereden sayfaya geçen kod önce `router.push`u bekler, sonra pencereyi kapatır (`useOverlayBack` kapanışta geri gider, geçişi iptal eder).
+
+## Ek: SD2, gerçek PDF gönderme (2026-12-28)
+
+- "Gönder" açılınca PDF cihazda üretilir (`panel/src/lib/documentPdf.ts`, `html2canvas-pro`); belge sunucuya gitmez. Sayfalar görüntüdür, yazı seçilemez; seçilebilir yazı için Yazdır durur.
+- Sayfa bölme `shared/documents/pdfPages.ts` (belgenin `break-*` kurallarına uyar), dosya yazma `shared/documents/imagePdf.ts`.
+- Dokunmatikte cihazın paylaşma ekranı açılır; yalnız dosya verilir, mesaj metni eklenmez. Paylaşma dokunuşun içinde çağrılmalı, bu yüzden dosya menü açılırken hazırlanır.
+- Bilgisayarda PDF iner, WhatsApp sohbeti / e-posta açılır (`wa.me` dosya alamaz).
+- Sipariş Föyü'nde "gönderildi mi?" sorusu paylaşınca gelir, vazgeçince gelmez.

@@ -20,6 +20,7 @@ const {
   busy,
   error,
   print,
+  pdf,
   sent,
 } = useSupplySheet(() => goBack(list.value))
 </script>
@@ -51,6 +52,7 @@ const {
     <template #actions>
       <Button :disabled="busy" @click="print">{{ t('records.document.print') }}</Button>
       <DocumentSendMenu
+        :pdf="pdf"
         :phone="group?.brand?.phone ?? null"
         :email="group?.brand?.email ?? null"
         :subject="subject"

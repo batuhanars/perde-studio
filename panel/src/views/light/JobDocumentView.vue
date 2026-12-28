@@ -1,6 +1,7 @@
 <script setup lang="ts">
 import { formatOrderNumber } from '@shared/domain/order'
 import { panelDocumentTitle } from '@/lib/orderDocument'
+import { pdfOf, type DocumentPageHandle } from '@/lib/documentPage'
 import LightDocument from './components/LightDocument.vue'
 
 /** Teklif, imalat föyü ve imzalı sözleşme: Yazdır ve Gönder. */
@@ -18,10 +19,11 @@ const subtitle = computed(() =>
     : undefined,
 )
 
-const page = ref<{ print: (fileName: string) => Promise<void> } | null>(null)
+const page = ref<DocumentPageHandle | null>(null)
 async function print(): Promise<void> {
   if (doc.value) await page.value?.print(doc.value.fileName)
 }
+const pdf = () => pdfOf(page.value, doc.value?.fileName)
 </script>
 
 <template>
@@ -43,7 +45,7 @@ async function print(): Promise<void> {
     </QueryState>
     <template #actions>
       <Button @click="print">{{ t('records.document.print') }}</Button>
-      <DocumentSendMenu :phone="phone" :email="null" :subject="subject" :body="body" />
+      <DocumentSendMenu :pdf="pdf" :phone="phone" :email="null" :subject="subject" :body="body" />
     </template>
   </LightDocument>
 </template>

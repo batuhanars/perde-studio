@@ -7,8 +7,9 @@ import { useOrderSupplierSheet } from '@/composables/useOrderSupplierSheet'
 const props = defineProps<{ order: Order; state: PersistedState; brandKey: string }>()
 
 const router = useRouter()
-const { edit, includeSent, sheet, subject, body, print, sent } = useOrderSupplierSheet(props, () =>
-  router.push({ name: 'order', params: { id: props.order.id }, query: { tab: 'summary' } }),
+const { edit, includeSent, sheet, subject, body, print, pdf, sent } = useOrderSupplierSheet(
+  props,
+  () => router.push({ name: 'order', params: { id: props.order.id }, query: { tab: 'summary' } }),
 )
 </script>
 
@@ -30,6 +31,7 @@ const { edit, includeSent, sheet, subject, body, print, sent } = useOrderSupplie
             {{ $t('records.document.print') }}
           </Button>
           <DocumentSendMenu
+            :pdf="pdf"
             :phone="sheet.group.brand?.phone ?? null"
             :email="sheet.group.brand?.email ?? null"
             :subject="subject"

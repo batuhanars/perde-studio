@@ -10,6 +10,7 @@ import { useSupplyMarking } from '@/composables/useSupplyMarking'
 import { useSupplyTracking } from '@/composables/useSupplyTracking'
 import { DOCUMENT_FONT_CSS } from '@/lib/orderDocument'
 import { sheetSelectionFor } from '@/lib/supplySheetHandoff'
+import { pdfOf, type DocumentPageHandle } from '@/lib/documentPage'
 
 /**
  * Tek markanın birden çok işi tek föyde (`/supply/sheet/:brandKey`, SG2). Süzgeçler adres sorgusundan, seçim bellekten.
@@ -57,7 +58,8 @@ export function useSupplySheet(leave: () => unknown) {
   )
 
   // Ekranın `ref="page"` verdiği belge.
-  const page = useTemplateRef<{ print: (fileName: string) => Promise<void> }>('page')
+  const page = useTemplateRef<DocumentPageHandle>('page')
+  const pdf = () => pdfOf(page.value, sheet.value?.fileName)
 
   // Alıcı: markanın tedarikçi telefonu ve e-postası (yoksa numarasız / adressiz açılır).
   const date = computed(() => formatOrderDate(new Date().toISOString()))
@@ -115,6 +117,7 @@ export function useSupplySheet(leave: () => unknown) {
     busy,
     error,
     print,
+    pdf,
     sent,
   }
 }

@@ -22,6 +22,7 @@ const {
   busy,
   error,
   print,
+  pdf,
   sent,
 } = useSupplySheet(() => router.push({ name: 'supply', query: route.query }))
 </script>
@@ -35,6 +36,7 @@ const {
       <div v-if="sheet" class="flex flex-wrap items-center gap-4">
         <Button :disabled="busy" @click="print">{{ $t('records.document.print') }}</Button>
         <DocumentSendMenu
+          :pdf="pdf"
           :phone="group?.brand?.phone ?? null"
           :email="group?.brand?.email ?? null"
           :subject="subject"
