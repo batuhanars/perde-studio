@@ -416,6 +416,9 @@ declare global {
   export type { ConfirmOptions } from './composables/useConfirm'
   import('./composables/useConfirm')
   // @ts-ignore
+  export type { OrderTarget } from './composables/useCreateOrder'
+  import('./composables/useCreateOrder')
+  // @ts-ignore
   export type { InstallPlatform } from './composables/useInstall'
   import('./composables/useInstall')
   // @ts-ignore

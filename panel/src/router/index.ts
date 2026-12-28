@@ -68,6 +68,18 @@ const router = createRouter({
           },
         },
         {
+          path: 'jobs/new',
+          name: 'newJob',
+          component: () => import('@/views/light/NewJobView.vue'),
+          beforeEnter: lightOnly('customers'),
+          meta: {
+            requiresAuth: true,
+            companyOnly: true,
+            titleKey: 'records.customerForm.newOrder',
+            light: 'screen',
+          },
+        },
+        {
           path: 'notifications',
           name: 'notifications',
           component: () => import('@/views/light/NotificationsView.vue'),

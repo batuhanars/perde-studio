@@ -8,6 +8,7 @@ import {
 import { useArchiveSearch } from '@/composables/useArchiveSearch'
 import JobRow from './components/JobRow.vue'
 import LightHeader from './components/LightHeader.vue'
+import NewJobButton from './components/NewJobButton.vue'
 
 /** Bütün tarihler: aralık verilince `searchArchive` eşleşen her işi satır olarak döner (yeniden eskiye). */
 const ALL_DATES: DateRange = { from: '0000-01-01', to: '9999-12-31' }
@@ -56,7 +57,9 @@ const { page, pageCount, visible } = usePagedList(rows, [query, status])
 
 <template>
   <div>
-    <LightHeader :title="t('light.tabs.jobs')" />
+    <LightHeader :title="t('light.tabs.jobs')">
+      <NewJobButton />
+    </LightHeader>
     <div class="space-y-3 p-4">
       <Input
         v-model="query"

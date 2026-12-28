@@ -1,6 +1,7 @@
 <script setup lang="ts">
 import { getInitials } from '@/lib/format'
 import LightHeader from './components/LightHeader.vue'
+import NewJobButton from './components/NewJobButton.vue'
 import AccountMenu from './components/AccountMenu.vue'
 import TodayNotices from './components/TodayNotices.vue'
 import TodayAgenda from './components/TodayAgenda.vue'
@@ -32,6 +33,7 @@ const menuOpen = ref(false)
 <template>
   <div>
     <LightHeader :title="t('light.today.title')" :subtitle="subtitle">
+      <NewJobButton />
       <button
         type="button"
         class="focus-visible:ring-ring flex size-11 shrink-0 items-center justify-center overflow-hidden rounded-full border outline-none focus-visible:ring-3"

@@ -1918,6 +1918,16 @@
       "monthly": "Aylık Satış",
       "thousand": "B: bin TL",
       "detail": "Ayrıntılı rapor tam panelde."
+    },
+    "newJob": {
+      "subtitle": "Müşteri seçin ya da ekleyin",
+      "search": "Müşteri adı veya telefon ara",
+      "none": "Henüz müşteri yok. Yukarıdan ilk müşterinizi ekleyin.",
+      "noMatch": "Bu aramaya uyan müşteri yok. Yeni Müşteri ile ekleyebilirsiniz.",
+      "openJobs": "{count} açık iş",
+      "confirmTitle": "{name} için yeni iş açılsın mı?",
+      "confirm": "İş Aç",
+      "saveAndOpen": "Kaydet ve İş Aç"
     }
   },
   "secondStep": {

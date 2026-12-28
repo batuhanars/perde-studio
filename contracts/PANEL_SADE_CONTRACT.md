@@ -90,3 +90,12 @@ Dev push ETMEZ, canlı buluta bağlanmaz (mock mod), `.env*` dosyalarına dokunm
 - `sw.js` yalnız bildirim içindir: önbellek ve `fetch` dinleyicisi eklenmez (eski sürüm açılmasın).
 - Bildirime basınca `/notice` okundu yapar ve zille aynı yere götürür (`notificationTarget`).
 - iPhone/iPad'de bildirim yalnız ana ekrandan açılınca çalışır; ana ekran sürümünün oturumu Safari'den ayrıdır, bir kez giriş ister.
+
+## Ek: Yeni İş + Hızlı Ölçü (2026-12-28, sahibi onayı)
+
+§1'deki "yeni müşteri, ölçü, İşi Tamamla yok" kararı bu ekle değişti: tableti olmayan kullanıcı işi telefondan baştan sona girebilmeli. Çizim tuvali yok, form/liste biçimi. Örnek: `design/telefon/hizli-olcu-prototip.html` (sahibi onaylı). Kurallar ve hesap `shared/`dan, yeni kural yazılmaz. Her adım ayrı yayına çıkar.
+
+1. **Yeni İş** (`/jobs/new`): müşteri ara/seç (onay sorulur) ya da ekle; müşteri ve iş tek yükte yazılır, tekrar denemede aynı kimlik ve numara gider. Düğme Bugün ve İşler başlığında, yalnız yazma yetkisi varken.
+2. **Ölçü:** oda sekmeleri, pencere kartları, Duvar/Cam satırları, sol/sağ yükseklik, not; oda adını değiştirme ve silme; internet kesilince yazılan telefonda durur, bağlantı gelince gider.
+3. **Perdeler:** kartta açılır kapanır liste, ürün sayfası (ölçü, kumaş/model, pile, fiyat, seçenekler), "diğerlerine de uygula". Mekanik üründe pencere ölçüsü öneridir, kendiliğinden yazılmaz.
+4. **İşi Tamamla ve Teklifi Gönder:** eksik ölçü/fiyat varsa önce gösterilir.

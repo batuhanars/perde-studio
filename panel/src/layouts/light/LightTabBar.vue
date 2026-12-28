@@ -13,7 +13,9 @@ const tabs = [
   { name: 'report', labelKey: 'light.tabs.report', icon: ChartColumn },
 ]
 // İş sayfası İşler sekmesinin altındadır.
-const active = computed(() => (route.name === 'order' ? 'jobs' : route.name))
+const active = computed(() =>
+  route.name === 'order' || route.name === 'newJob' ? 'jobs' : route.name,
+)
 </script>
 
 <template>
