@@ -1,8 +1,6 @@
 <script setup lang="ts">
-import { notifySuccess } from '@/lib/notify'
 import { Pencil } from 'lucide-vue-next'
-import { editedOrderHeader, type Order } from '@shared/domain/order'
-import { orderToRow } from '@shared/persistence/rows'
+import type { Order } from '@shared/domain/order'
 
 /**
  * Sipariş başlığı düzenleme (Web D2 §4d): teslim tarihi + not. Düzenle → tutuş alınır → form → Kaydet (yaz + tutuşu
@@ -11,66 +9,20 @@ import { orderToRow } from '@shared/persistence/rows'
  */
 const props = defineProps<{ order: Order }>()
 
-const { holder, isMine, claim, release } = useOrderEditHold(() => props.order.id)
-const write = useCompanyWrite()
-const { t } = useI18n()
-const { writeErrorText } = useWriteError()
-
-const editing = ref(false)
-const deliveryDate = ref('')
-const note = ref('')
-
-// İptal sipariş: düğme pasif, tutuş alınmaz (Teslim Revize BE2).
-const lockedByOther = computed(() => cancelled.value || (holder.value !== null && !isMine.value))
-const cancelled = computed(() => props.order.cancelledAt !== null)
-const noteLocked = computed(() => props.order.lockedAt !== null || cancelled.value)
-const busy = computed(
-  () => claim.isPending.value || write.isPending.value || release.isPending.value,
-)
-const errorText = computed(() => {
-  const error = claim.error.value ?? write.error.value
-  return error ? writeErrorText(error) : null
-})
-
-async function start(): Promise<void> {
-  if (cancelled.value) return
-  write.reset()
-  try {
-    await claim.mutateAsync()
-  } catch {
-    return // hata formun yerinde gösterilir (tutuş başkasında)
-  }
-  deliveryDate.value = props.order.deliveryDate ?? ''
-  note.value = props.order.note ?? ''
-  editing.value = true
-}
-
-async function cancel(): Promise<void> {
-  editing.value = false
-  claim.reset()
-  write.reset()
-  await release.mutateAsync().catch(() => undefined)
-}
-
-async function save(): Promise<void> {
-  if (busy.value) return
-  const next = editedOrderHeader(props.order, {
-    deliveryDate: deliveryDate.value === '' ? null : deliveryDate.value,
-    note: note.value,
-  })
-  try {
-    if (next !== props.order) {
-      await write.mutateAsync([
-        { table: 'orders', id: next.id, row: orderToRow(next), before: orderToRow(props.order) },
-      ])
-      notifySuccess(t('feedback.orderSaved'))
-    }
-  } catch {
-    return // hata formda, girilenler durur
-  }
-  editing.value = false
-  await release.mutateAsync().catch(() => undefined)
-}
+const {
+  editing,
+  deliveryDate,
+  note,
+  lockedByOther,
+  cancelled,
+  noteLocked,
+  busy,
+  saving,
+  errorText,
+  start,
+  cancel,
+  save,
+} = useOrderHeaderEdit(() => props.order)
 </script>
 
 <template>
@@ -113,9 +65,7 @@ async function save(): Promise<void> {
           {{ $t('records.order.edit.cancel') }}
         </Button>
         <Button type="submit" :disabled="busy">
-          {{
-            write.isPending.value ? $t('records.order.edit.saving') : $t('records.order.edit.save')
-          }}
+          {{ saving ? $t('records.order.edit.saving') : $t('records.order.edit.save') }}
         </Button>
       </div>
     </form>

@@ -1,16 +1,10 @@
 <script setup lang="ts">
-import { useQueryClient } from '@tanstack/vue-query'
 import { Bell } from 'lucide-vue-next'
-import { useNotifications } from '@/composables/useNotifications'
-import { supportThreadKey } from '@/composables/useSupport'
 import { formatDateTime } from '@/lib/format'
-import type { AppNotification } from '@/types/api'
 
 /** Üst çubuktaki zil (Web Bildirim N1). Yalnız firmaya bağlı kullanıcıda çizilir (`AppHeader`). */
-const router = useRouter()
-const queryClient = useQueryClient()
 const { t } = useI18n()
-const { list, markRead } = useNotifications()
+const { list, markRead, open, announcement } = useNotificationOpen()
 
 const items = computed(() => list.data.value?.items ?? [])
 const unread = computed(() => list.data.value?.unreadCount ?? 0)
@@ -20,43 +14,6 @@ const buttonLabel = computed(() =>
     ? t('notifications.openUnread', { count: unread.value })
     : t('notifications.title'),
 )
-
-/** Penceredeki duyuru; `null` ise pencere kapalı. */
-const announcement = ref<AppNotification | null>(null)
-
-/**
- * Satır ilgili yere götürür: sipariş bildirimi siparişe, takvim hatırlatması takvime, abonelik bildirimi paketlere, destek cevabı talebe; duyuru
- * tam metniyle pencerede açılır. Bilinmeyen tür hiçbir yere götürmez.
- */
-function open(item: AppNotification): void {
-  if (item.readAt === null) markRead.mutate([item.id])
-  switch (item.kind) {
-    case 'delivery_due':
-    case 'items_missing':
-    case 'delivery_overdue':
-      if (item.orderId !== null) void router.push({ name: 'order', params: { id: item.orderId } })
-      return
-    case 'subscription_expiring':
-    case 'subscription_expired':
-      void router.push({ name: 'packages' })
-      return
-    case 'agenda_today':
-      void router.push({ name: 'calendar' })
-      return
-    case 'appointment_soon':
-      void router.push({ name: 'calendar', query: item.refId ? { entry: item.refId } : {} })
-      return
-    case 'support_reply':
-      if (item.refId !== null) {
-        // Talep zaten açıksa bildirime basmak yeni cevabı getirir.
-        void queryClient.invalidateQueries({ queryKey: supportThreadKey(item.refId) })
-        void router.push({ name: 'support-thread', params: { id: item.refId } })
-      }
-      return
-    case 'announcement':
-      announcement.value = item
-  }
-}
 </script>
 
 <template>
@@ -135,22 +92,5 @@ function open(item: AppNotification): void {
     </DropdownMenuContent>
   </DropdownMenu>
 
-  <AlertDialog
-    :open="announcement !== null"
-    @update:open="(value: boolean) => !value && (announcement = null)"
-  >
-    <AlertDialogContent>
-      <AlertDialogHeader>
-        <AlertDialogTitle class="break-words">{{ announcement?.title }}</AlertDialogTitle>
-        <AlertDialogDescription
-          class="text-foreground max-h-[50vh] overflow-y-auto text-left break-words whitespace-pre-wrap"
-        >
-          {{ announcement?.body }}
-        </AlertDialogDescription>
-      </AlertDialogHeader>
-      <AlertDialogFooter>
-        <AlertDialogAction>{{ t('notifications.close') }}</AlertDialogAction>
-      </AlertDialogFooter>
-    </AlertDialogContent>
-  </AlertDialog>
+  <AnnouncementDialog :item="announcement" @close="announcement = null" />
 </template>

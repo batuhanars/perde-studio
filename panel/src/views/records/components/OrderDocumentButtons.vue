@@ -1,12 +1,11 @@
 <script setup lang="ts">
-import { isContractComplete } from '@shared/domain/contract'
 import { isOrderCancelled, type Order } from '@shared/domain/order'
 import type { PersistedState } from '@shared/persistence/buildState'
 import OrderSupplierPicker from './OrderSupplierPicker.vue'
 import {
+  documentKinds,
   documentsAvailable,
   panelDocumentTitle,
-  PANEL_DOCUMENT_KINDS,
   type PanelDocumentKind,
 } from '@/lib/orderDocument'
 
@@ -22,12 +21,7 @@ function label(kind: PanelDocumentKind): string {
 const available = computed(() => documentsAvailable(props.order))
 const cancelled = computed(() => isOrderCancelled(props.order))
 const hasShopName = computed(() => props.shopName !== null)
-// Panelde imza yok: sözleşme düğmesi yalnız iki imza da varsa çizilir.
-const kinds = computed(() =>
-  PANEL_DOCUMENT_KINDS.filter(
-    (kind) => kind !== 'contract' || (available.value && isContractComplete(props.order.contract)),
-  ),
-)
+const kinds = computed(() => documentKinds(props.order))
 const enabled = computed(() => available.value && hasShopName.value)
 </script>
 

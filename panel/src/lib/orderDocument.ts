@@ -43,6 +43,14 @@ export function documentsAvailable(order: Order): boolean {
   return order.lockedAt !== null && order.cancelledAt === null // iptal sipariş: belge pasif (Teslim Revize BE)
 }
 
+/** Düğmesi çizilecek belgeler. Panelde imza yok: sözleşme yalnız iki imza da varsa listelenir. */
+export function documentKinds(order: Order): PanelDocumentKind[] {
+  return PANEL_DOCUMENT_KINDS.filter(
+    (kind) =>
+      kind !== 'contract' || (documentsAvailable(order) && isContractComplete(order.contract)),
+  )
+}
+
 /**
  * Belge HTML'ini `shared/` fonksiyonlarıyla kurar (tablet `DocumentButtons` girdisiyle aynı). Kilitsiz sipariş,
  * firma adı boşluğu ya da tamamlanmamış sözleşmede `null`.

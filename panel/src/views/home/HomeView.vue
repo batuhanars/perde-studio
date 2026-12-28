@@ -8,15 +8,7 @@ const { status, usage, statusState } = storeToRefs(auth)
 const { t } = useI18n()
 const { current: deletion } = useAccountDeletion()
 const { range } = useReportRange()
-const companyData = useCompanyData()
-
-// Başlangıç adımları ilk müşteri eklenene kadar görünür.
-const showSteps = computed(
-  () =>
-    status.value?.active === true &&
-    usage.value?.status === 'active' &&
-    companyData.data.value?.customers.length === 0,
-)
+const showSteps = useWelcomeSteps()
 </script>
 
 <template>

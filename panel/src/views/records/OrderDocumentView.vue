@@ -1,34 +1,12 @@
 <script setup lang="ts">
 import { formatOrderNumber } from '@shared/domain/order'
-import { sendMessage, sendSubject } from '@shared/documents/sendLinks'
 import { crumbOverride, crumbTrail } from '@/lib/breadcrumb'
-import {
-  buildPanelDocument,
-  isPanelDocumentKind,
-  panelDocumentTitle,
-  type PanelDocumentKind,
-} from '@/lib/orderDocument'
+import { panelDocumentTitle } from '@/lib/orderDocument'
 
-const route = useRoute()
 const { t } = useI18n()
-const companyData = useCompanyData()
 const { messageFor } = useErrorMessage()
-
-const orderId = computed(() => String(route.params.id))
-const rawKind = computed(() => String(route.params.kind))
-const kind = computed<PanelDocumentKind | null>(() =>
-  isPanelDocumentKind(rawKind.value) ? rawKind.value : null,
-)
-const state = computed(() => companyData.data.value)
-const order = computed(() => state.value?.orders.find((o) => o.id === orderId.value) ?? null)
-const customer = computed(
-  () => state.value?.customers.find((c) => c.id === order.value?.customerId) ?? null,
-)
-const doc = computed(() =>
-  kind.value && order.value && state.value
-    ? buildPanelDocument(kind.value, order.value, state.value)
-    : null,
-)
+const { companyData, orderId, kind, order, customer, doc, phone, subject, body } =
+  useOrderDocument()
 
 // Belgeler Özet sekmesinden açılır: dönüş de oraya.
 const backTo = computed(() => ({
@@ -42,23 +20,6 @@ const page = ref<{ print: (fileName: string) => Promise<void> } | null>(null)
 async function print() {
   if (doc.value) await page.value?.print(doc.value.fileName)
 }
-
-// Alıcı: teklif ve sözleşmede müşterinin telefonu; imalat föyünde numara yok (WhatsApp kişi seçtirir). E-posta adresi yok.
-const phone = computed(() => (kind.value === 'production' ? null : (customer.value?.phone ?? null)))
-const subject = computed(() =>
-  doc.value && order.value
-    ? sendSubject(doc.value.title, formatOrderNumber(order.value.number))
-    : '',
-)
-const body = computed(() =>
-  doc.value && order.value
-    ? sendMessage(
-        doc.value.title,
-        formatOrderNumber(order.value.number),
-        state.value?.settings.shopName ?? null,
-      )
-    : '',
-)
 
 watchEffect(() => {
   if (!order.value || !kind.value) {
