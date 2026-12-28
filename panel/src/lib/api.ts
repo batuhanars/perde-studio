@@ -505,7 +505,10 @@ const realOrders = {
 const realEditHold = {
   async status(orderId: string): Promise<EditHoldHolder | null> {
     try {
-      const { data, error } = await getSupabase().rpc('order_edit_status', { p_order: orderId })
+      const { data, error } = await getSupabase().rpc('order_edit_status', {
+        p_order: orderId,
+        p_client_id: getPanelClientId(),
+      })
       if (error) throw error
       return parseEditHold(data)
     } catch (error) {

@@ -3,7 +3,7 @@ begin;
 
 create extension if not exists pgtap with schema extensions;
 
-select plan(53);
+select plan(57);
 
 -- Fixture (sync.test.sql deseni). Firma A: a_owner, a_staff. Firma B: b_owner.
 insert into auth.users (id, email, aud, role) values
@@ -69,7 +69,7 @@ select is(public.order_edit_claim('e0000000-0000-0000-0000-000000000001', 'table
   'A Yönetici', '2: holder adı üyeden gelir');
 select is((public.order_edit_claim('e0000000-0000-0000-0000-000000000001', 'tablet', '11111111-1111-1111-1111-111111111111') -> 'holder' -> 'expires_at'),
   'null'::jsonb, '3: tablet tutuşu süresiz (expires_at null)');
-select is(public.order_edit_status('e0000000-0000-0000-0000-000000000001') ->> 'client_kind', 'tablet', '4: status tutuşu gösterir');
+select is(public.order_edit_status('e0000000-0000-0000-0000-000000000001', '11111111-1111-1111-1111-111111111111') ->> 'client_kind', 'tablet', '4: status tutuşu gösterir');
 
 -- aynı istemcide tazeleme claimed_at'i korur
 reset role;
@@ -79,28 +79,29 @@ select set_config('request.jwt.claims', '{"sub":"aaaaaaaa-0000-0000-0000-0000000
 select is((public.order_edit_claim('e0000000-0000-0000-0000-000000000001', 'tablet', '11111111-1111-1111-1111-111111111111') -> 'holder' ->> 'claimed_at')::timestamptz < now() - interval '2 days',
   true, '5: aynı istemcide claimed_at korunur');
 
--- başka istemci devralma istemeden: red
-select is((public.order_edit_claim('e0000000-0000-0000-0000-000000000001', 'web', '22222222-2222-2222-2222-222222222222') ->> 'held_by_me')::boolean,
-  false, '6: başkasındayken claim reddedilir');
-select is(t.holder_kind(public.order_edit_claim('e0000000-0000-0000-0000-000000000001', 'web', '22222222-2222-2222-2222-222222222222')),
-  'tablet', '7: red cevabında holder asıl tutan');
-select is((public.order_edit_claim('e0000000-0000-0000-0000-000000000001', 'web', '22222222-2222-2222-2222-222222222222', false) ->> 'held_by_me')::boolean,
-  false, '8: p_takeover false açıkça: red');
-select lives_ok($$select public.order_edit_claim('e0000000-0000-0000-0000-000000000001', 'tablet', '66666666-6666-6666-6666-666666666666')$$,
-  '8b: mevcut tutuşa farklı istemciden ikinci ilk-claim hata vermez (yarış yolu)');
+-- aynı üyenin başka istemcisi engellenmez; tablet tutuşu yerinde kalır (TUTUS_KISI)
+insert into res select public.order_edit_claim('e0000000-0000-0000-0000-000000000001', 'web', '22222222-2222-2222-2222-222222222222');
+select is((select v ->> 'held_by_me' from res)::boolean, true, '6: aynı üyenin panel istemcisi düzenleyebilir');
+select is((select v -> 'holder' ->> 'client_id' from res), '22222222-2222-2222-2222-222222222222', '7: cevapta çağıranın kimliği döner');
+truncate res;
+reset role;
+select is((select client_kind || ' ' || (expires_at is null) from public.order_edit_holds where order_id = 'e0000000-0000-0000-0000-000000000001'), 'tablet true',
+  '8: tablet satırı yerinde ve süresiz');
+set local role authenticated;
+select set_config('request.jwt.claims', '{"sub":"aaaaaaaa-0000-0000-0000-000000000001","role":"authenticated"}', true);
+select is(public.order_edit_status('e0000000-0000-0000-0000-000000000001', '22222222-2222-2222-2222-222222222222'), null, '8b: status aynı üyenin başka istemcisini göstermez');
 
 -- yönetici devralır
 select is((public.order_edit_claim('e0000000-0000-0000-0000-000000000001', 'web', '22222222-2222-2222-2222-222222222222', true) ->> 'held_by_me')::boolean,
   true, '9: yönetici devralır');
-select is(public.order_edit_status('e0000000-0000-0000-0000-000000000001') ->> 'client_kind', 'web', '10: status artık web');
-select is((public.order_edit_status('e0000000-0000-0000-0000-000000000001') ->> 'expires_at')::timestamptz, now() + interval '30 minutes',
+select is(public.order_edit_status('e0000000-0000-0000-0000-000000000001', '22222222-2222-2222-2222-222222222222') ->> 'client_kind', 'web', '10: status artık web');
+select is((public.order_edit_status('e0000000-0000-0000-0000-000000000001', '22222222-2222-2222-2222-222222222222') ->> 'expires_at')::timestamptz, now() + interval '30 minutes',
   '11: web tutuşu 30 dk süreli');
-select is((public.order_edit_claim('e0000000-0000-0000-0000-000000000001', 'tablet', '11111111-1111-1111-1111-111111111111') ->> 'held_by_me')::boolean,
-  false, '12: devralınan tablet artık tutmuyor');
+select is(public.order_edit_status('e0000000-0000-0000-0000-000000000001'), null, '12: p_client_id göndermeyen eski istemci kendi üyesinin tutuşunu boş görür');
 
 -- release yalnız sahibine çalışır
 select public.order_edit_release('e0000000-0000-0000-0000-000000000001', '11111111-1111-1111-1111-111111111111');
-select isnt(public.order_edit_status('e0000000-0000-0000-0000-000000000001'), null, '13: yanlış client_id ile release etkisiz');
+select isnt(public.order_edit_status('e0000000-0000-0000-0000-000000000001', '22222222-2222-2222-2222-222222222222'), null, '13: yanlış client_id ile release etkisiz');
 select public.order_edit_release('e0000000-0000-0000-0000-000000000001', '22222222-2222-2222-2222-222222222222');
 select is(public.order_edit_status('e0000000-0000-0000-0000-000000000001'), null, '14: sahibi release edince tutuş boşalır');
 
@@ -119,7 +120,7 @@ reset role;
 update public.order_edit_holds set claimed_at = now() - interval '400 days' where order_id = 'e0000000-0000-0000-0000-000000000001';
 set local role authenticated;
 select set_config('request.jwt.claims', '{"sub":"aaaaaaaa-0000-0000-0000-000000000001","role":"authenticated"}', true);
-select isnt(public.order_edit_status('e0000000-0000-0000-0000-000000000001'), null, '17: tablet tutuşu süresiz, 400 gün sonra da geçerli');
+select isnt(public.order_edit_status('e0000000-0000-0000-0000-000000000001', '11111111-1111-1111-1111-111111111111'), null, '17: tablet tutuşu süresiz, 400 gün sonra da geçerli');
 
 -- ---------------------------------------------------------------------------
 -- hatalar, görünürlük, tamamlanmış sipariş
@@ -145,9 +146,21 @@ select throws_ok($$select public.order_edit_claim('e0000000-0000-0000-0000-00000
   'ED404', 'not_visible', '24: çalışan başkasının siparişini göremez');
 select is((public.order_edit_claim('e0000000-0000-0000-0000-000000000002', 'tablet', '33333333-3333-3333-3333-333333333333') ->> 'held_by_me')::boolean,
   true, '25: çalışan kendi siparişinde tutuş alır');
-select is((public.order_edit_claim('e0000000-0000-0000-0000-000000000002', 'web', '44444444-4444-4444-4444-444444444444', true) ->> 'held_by_me')::boolean,
-  false, '26: çalışan devralamaz (yalnız yönetici)');
-select is(public.order_edit_status('e0000000-0000-0000-0000-000000000002') ->> 'client_kind', 'tablet', '27: çalışanın tutuşu yerinde');
+-- sipariş yöneticiye atanır, tutuş çalışanda kalır: iki ayrı üye
+reset role;
+update public.orders set assignee_id = 'aaaaaaaa-0000-0000-0000-000000000001' where id = 'e0000000-0000-0000-0000-000000000002';
+set local role authenticated;
+select set_config('request.jwt.claims', '{"sub":"aaaaaaaa-0000-0000-0000-000000000001","role":"authenticated"}', true);
+select is((public.order_edit_claim('e0000000-0000-0000-0000-000000000002', 'web', '22222222-2222-2222-2222-222222222222') ->> 'held_by_me')::boolean, false, '26: başka üye tutarken claim reddedilir');
+select is(t.holder_kind(public.order_edit_claim('e0000000-0000-0000-0000-000000000002', 'web', '22222222-2222-2222-2222-222222222222')), 'tablet', '26b: red cevabında holder asıl tutan');
+select is(public.order_edit_status('e0000000-0000-0000-0000-000000000002') ->> 'full_name', 'A Çalışan', '27: başka üyenin tutuşu status''ta görünür');
+select is((public.order_edit_claim('e0000000-0000-0000-0000-000000000002', 'web', '22222222-2222-2222-2222-222222222222', true) ->> 'held_by_me')::boolean, true, '27b: yönetici başka üyeden devralır');
+reset role;
+update public.orders set assignee_id = 'aaaaaaaa-0000-0000-0000-000000000002' where id = 'e0000000-0000-0000-0000-000000000002';
+set local role authenticated;
+select set_config('request.jwt.claims', '{"sub":"aaaaaaaa-0000-0000-0000-000000000002","role":"authenticated"}', true);
+select is((public.order_edit_claim('e0000000-0000-0000-0000-000000000002', 'tablet', '33333333-3333-3333-3333-333333333333', true) ->> 'held_by_me')::boolean, false,
+  '27c: çalışan devralamaz (yalnız yönetici)');
 
 -- RLS
 select is((select count(*)::int from public.order_edit_holds), 1, '28: çalışan yalnız görebildiği siparişin tutuşunu okur');
@@ -181,12 +194,19 @@ select throws_ok($$select public.sync_push('{"client_schema":30,"tables":{"rooms
 select throws_ok($$select public.sync_push('{"client_schema":30,"client_id":null,"tables":{"rooms":[{"id":"f0000000-0000-0000-0000-000000000001","order_id":"e0000000-0000-0000-0000-000000000001","sort_index":0,"name":"Salon 3"}]}}')$$,
   'SY426', 'update_required', '35: client_id null: SY426 (D2)');
 
--- başkası tutarken (W2) reddedilir, çocuk satırlar dahil
+-- aynı üyenin başka istemcisi (W2) yazar, T1 tutarken bile
+select is(jsonb_array_length(public.sync_push('{"client_schema":30,"client_id":"22222222-2222-2222-2222-222222222222","tables":{"rooms":[{"id":"f0000000-0000-0000-0000-000000000001","order_id":"e0000000-0000-0000-0000-000000000001","sort_index":0,"name":"Salon"}]}}') -> 'accepted'),
+  1, '35b: aynı üyenin başka istemcisi yazabilir');
+reset role;
+update public.order_edit_holds set member_id = 'aaaaaaaa-0000-0000-0000-000000000002' where order_id = 'e0000000-0000-0000-0000-000000000001';
+set local role authenticated;
+select set_config('request.jwt.claims', '{"sub":"aaaaaaaa-0000-0000-0000-000000000001","role":"authenticated"}', true);
+-- başka üye tutarken reddedilir, çocuk satırlar dahil
 insert into res select t.push_other();
 select is(jsonb_array_length((select v from res) -> 'accepted'), 0, '36: başkası tutarken hiçbir satır kabul edilmez');
 select is(jsonb_array_length((select v from res) -> 'rejected'), 3, '37: sipariş + oda + ödeme reddedilir');
 select is((select v from res) -> 'rejected' -> 0 ->> 'reason', 'edit_held', '38: red nedeni edit_held');
-select is((select v from res) -> 'rejected' -> 1 ->> 'detail', 'A Yönetici düzenliyor', '39: detail tutanın adını taşır');
+select is((select v from res) -> 'rejected' -> 1 ->> 'detail', 'A Çalışan düzenliyor', '39: detail tutanın adını taşır');
 select is((select count(*)::int from jsonb_array_elements((select v from res) -> 'rejected') r where r ->> 'reason' = 'edit_held'), 3,
   '40: çocuk satırlar da edit_held');
 reset role;
@@ -213,7 +233,7 @@ select is(public.order_edit_status('e0000000-0000-0000-0000-000000000001'), null
 
 -- silinen siparişin tutuşu silinir (O6)
 select public.order_edit_claim('e0000000-0000-0000-0000-000000000006', 'tablet', '11111111-1111-1111-1111-111111111111');
-select isnt(public.order_edit_status('e0000000-0000-0000-0000-000000000006'), null, '47: O6 tutuşu var');
+select isnt(public.order_edit_status('e0000000-0000-0000-0000-000000000006', '11111111-1111-1111-1111-111111111111'), null, '47: O6 tutuşu var');
 select is(jsonb_array_length(public.sync_push('{"client_schema":30,"client_id":"11111111-1111-1111-1111-111111111111","tables":{"orders":[{"id":"e0000000-0000-0000-0000-000000000006","customer_id":"c0000000-0000-0000-0000-000000000001","number":5,"status":"draft","order_date":"2026-12-01T10:00:00Z","deleted":true}]}}') -> 'accepted'),
   1, '48: silinen sipariş kabul edilir');
 reset role;

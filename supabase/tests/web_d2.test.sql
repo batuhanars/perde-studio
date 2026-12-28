@@ -116,9 +116,12 @@ select is((select v -> 'rejected' from res where k = 'p7b'), '[]'::jsonb, '7c: k
 select is((select c.name || '|' || c.phone || '|' || c.address from public.customers c where c.id = 'c0000000-0000-0000-0000-000000000001'),
   'A Müşteri|0555 000 00 01|Yeni adres', '7d: adres değişti; ad ve telefon aynen kaldı');
 
--- 8. D2e: kısmi satır başka istemcinin tuttuğu siparişte edit_held ile reddedilir, satır değişmez
+-- 8. D2e: kısmi satır başka üyenin tuttuğu siparişte edit_held ile reddedilir, satır değişmez
+insert into auth.users (id, email, aud, role) values ('aaaaaaaa-0000-0000-0000-000000000002', 'staff.a@ornek.com', 'authenticated', 'authenticated');
+insert into public.members (id, company_id, full_name, role, active) values
+  ('aaaaaaaa-0000-0000-0000-000000000002', 'a0a0a0a0-0000-0000-0000-00000000000a', 'A Çalışan', 'staff', true);
 insert into public.order_edit_holds (order_id, company_id, member_id, client_kind, client_id)
-values ('e0000000-0000-0000-0000-000000000002', 'a0a0a0a0-0000-0000-0000-00000000000a', 'aaaaaaaa-0000-0000-0000-000000000001', 'tablet', '22222222-2222-2222-2222-222222222222');
+values ('e0000000-0000-0000-0000-000000000002', 'a0a0a0a0-0000-0000-0000-00000000000a', 'aaaaaaaa-0000-0000-0000-000000000002', 'tablet', '22222222-2222-2222-2222-222222222222');
 set local role authenticated;
 select set_config('request.jwt.claims', '{"sub":"aaaaaaaa-0000-0000-0000-000000000001","role":"authenticated"}', true);
 insert into res select 'p8', public.sync_push('{"client_schema":30,"client_id":"11111111-1111-1111-1111-111111111111","tables":{"orders":[{"id":"e0000000-0000-0000-0000-000000000002","note":"yazilmamali"}]}}');

@@ -40,7 +40,7 @@ export async function claimOrderEdit(orderId: string): Promise<EditClaimResult> 
 
 /** Tutuşu ALMADAN kimde olduğunu okur (panelin `editHold.status`'ı ile aynı RPC). */
 export async function orderEditStatus(orderId: string): Promise<EditClaimResult> {
-  const holder = parseEditHold(await call<unknown>('order_edit_status', { p_order: orderId }));
+  const holder = parseEditHold(await call<unknown>('order_edit_status', { p_order: orderId, p_client_id: getClientId() }));
   return { heldByMe: holder !== null && holder.clientId === getClientId(), holder };
 }
 
