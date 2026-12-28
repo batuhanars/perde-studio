@@ -92,6 +92,22 @@ export const LAYOUT = {
   contractPanel: { ratio: 0.28, min: 280, max: 400 } satisfies RegionRule,
 } as const;
 
+/**
+ * Telefonda eklenen pencerenin tuvaldeki yeri bu kutu genişliğine göre hesaplanır (Telefon T0 §4): telefonun
+ * kendi genişliği verilirse pencereler tablette üst üste biner. Tabletin EN DAR kutusu seçildi: genişlik birimi
+ * kutu daraldıkça büyür, bu yüzden bu referansla konan pencere hiçbir tablette binmez (geniş tablette aralık açılır).
+ */
+export const TABLET_PLACEMENT_BOX_DP: number = LAYOUT.windowBox.min;
+
+/** Telefon tuvalinin iç boşluğu, görüntü genişliğine oran (dört kenar). */
+export const PHONE_CANVAS_PADDING_RATIO = 0.03;
+
+/** Telefonun sabit tuş takımında tuş yüksekliği: ekran yüksekliğine oran, dokunma alt sınırı 44dp. */
+export function phoneKeyHeight(screenHeight: number): number {
+  return Math.min(Math.max(screenHeight * 0.066, TOUCH_MIN_DP), 54);
+}
+const TOUCH_MIN_DP = 44;
+
 /** Katalog kutusunun yüksekliği (Teslim K4): ekranın bu oranı. */
 export const CATALOG_MODAL_HEIGHT_RATIO = 0.92;
 /**

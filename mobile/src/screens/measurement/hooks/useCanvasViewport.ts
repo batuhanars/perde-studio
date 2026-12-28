@@ -74,6 +74,19 @@ interface UseCanvasViewportOptions {
   onMoveWindow: (windowId: string, position: CanvasPoint) => void;
   /** Salt okunur (kilitli sipariş): seçili pencereyi sürükleme kapalı, yalnız kaydırma/zoom (L2). */
   windowDragDisabled?: boolean;
+  /*
+   * Aşağıdakiler telefon ölçü ekranı içindir (Telefon T0); verilmezse tabletin davranışı.
+   */
+  /** Zoom alt sınırı: çok parçalı pencere dar ekrana 0,5'in altında sığar. */
+  minScale?: number;
+  /** `true`: iki parmağın orta noktası sayfa değil görüntü alanı koordinatıyla odak olur. */
+  focusInViewCoords?: boolean;
+  /** Parmakla kaydırma/zoom sonucunu sınırlar (içerik ekrandan kaçmasın). */
+  constrain?: (viewport: Viewport) => Viewport;
+  /** `true` iken tek parmak görüntüyü oynatmaz (sığmışken kaydırma pencere değiştirir). */
+  isPanLocked?: () => boolean;
+  /** Yakalanan hareket normal bittiğinde; `dx`/`dy` hareketin toplamı. */
+  onGestureEnd?: (gesture: { mode: 'pan' | 'zoom'; dx: number; dy: number }) => void;
 }
 
 /**
@@ -134,6 +147,11 @@ export function useCanvasViewport({
   viewOriginRef,
   onMoveWindow,
   windowDragDisabled = false,
+  minScale = MIN_SCALE,
+  focusInViewCoords = false,
+  constrain,
+  isPanLocked,
+  onGestureEnd,
 }: UseCanvasViewportOptions) {
   // Gerçek değerler ref'te: `Animated.Value`den senkron okuma yok, ama
   // hesaplar (odaklı zoom, sığdır, jest ayrımı) anlık değere ihtiyaç duyuyor.
@@ -178,6 +196,11 @@ export function useCanvasViewport({
   const paddingRef = useRef(padding);
   paddingRef.current = padding;
 
+  const phoneOptionsRef = useRef({ minScale, focusInViewCoords, constrain, isPanLocked, onGestureEnd });
+  phoneOptionsRef.current = { minScale, focusInViewCoords, constrain, isPanLocked, onGestureEnd };
+  /** Bu harekette ikinci parmak değdi mi (sonradan tek parmağa düşse de "zoom" sayılır). */
+  const pinchedRef = useRef(false);
+
   // Jest ayrımı durumu.
   const modeRef = useRef<GestureMode>('idle');
 
@@ -205,12 +228,17 @@ export function useCanvasViewport({
     [gridListeners]
   );
 
+  /** Parmak ya da düğme kaynaklı değişiklik: varsa çağıranın sınırından geçer. */
+  function applyGesture(next: Viewport) {
+    apply(phoneOptionsRef.current.constrain?.(next) ?? next);
+  }
+
   /** Verilen ekran noktasını sabit tutarak ölçeği değiştirir. */
   function zoomAround(nextScale: number, focusX: number, focusY: number) {
     const current = viewport.current;
-    const clamped = clampScale(nextScale, MIN_SCALE, MAX_SCALE);
+    const clamped = clampScale(nextScale, phoneOptionsRef.current.minScale, MAX_SCALE);
     const ratio = clamped / current.scale;
-    apply({
+    applyGesture({
       scale: clamped,
       x: focusX - ratio * (focusX - current.x),
       y: focusY - ratio * (focusY - current.y),
@@ -260,6 +288,7 @@ export function useCanvasViewport({
         },
         onPanResponderGrant: (event) => {
           gesture.current.distance = null;
+          pinchedRef.current = false;
           const touch = event.nativeEvent.touches[0];
           if (touch === undefined) return;
           gesture.current.lastX = touch.pageX;
@@ -279,6 +308,7 @@ export function useCanvasViewport({
             // gerçek niyeti belirsizleşti (palm-rest ihtimali de var).
             if (modeRef.current === 'windowDrag') drag.finish(false, boxWidthRef.current);
             modeRef.current = 'zoom';
+            pinchedRef.current = true;
 
             const distance = touchDistance(event);
             const midpoint = touchMidpoint(event);
@@ -286,7 +316,8 @@ export function useCanvasViewport({
             // İlk iki parmaklı kare yalnız referans alır; oranı hesaplamak
             // için önceki mesafe lazım.
             if (previous !== null && previous > 0) {
-              zoomAround((viewport.current.scale * distance) / previous, midpoint.x, midpoint.y);
+              const origin = phoneOptionsRef.current.focusInViewCoords ? viewOriginRef.current : { x: 0, y: 0 };
+              zoomAround((viewport.current.scale * distance) / previous, midpoint.x - origin.x, midpoint.y - origin.y);
             }
             gesture.current.distance = distance;
             // Parmaklardan biri kalkınca kaydırma sıçramasın diye tek parmak
@@ -315,18 +346,25 @@ export function useCanvasViewport({
           }
 
           const current = viewport.current;
-          apply({
-            scale: current.scale,
-            x: current.x + (touch.pageX - gesture.current.lastX),
-            y: current.y + (touch.pageY - gesture.current.lastY),
-          });
+          if (phoneOptionsRef.current.isPanLocked?.() !== true) {
+            applyGesture({
+              scale: current.scale,
+              x: current.x + (touch.pageX - gesture.current.lastX),
+              y: current.y + (touch.pageY - gesture.current.lastY),
+            });
+          }
           gesture.current.lastX = touch.pageX;
           gesture.current.lastY = touch.pageY;
         },
-        onPanResponderRelease: () => {
+        onPanResponderRelease: (_event, gestureState) => {
           gesture.current.distance = null;
           drag.finish(true, boxWidthRef.current);
           modeRef.current = 'idle';
+          phoneOptionsRef.current.onGestureEnd?.({
+            mode: pinchedRef.current ? 'zoom' : 'pan',
+            dx: gestureState.dx,
+            dy: gestureState.dy,
+          });
         },
         onPanResponderTerminate: () => {
           // Sistem gesture'ı zorla kesti (ör. bildirim çekmecesi) — parmağın
@@ -359,17 +397,14 @@ export function useCanvasViewport({
    * İçerik görüntü alanına zaten sığıyorsa ölçek 1'e döner (büyütmez): amaç
    * "her şeyi göster", "ekranı doldur" değil.
    */
-  function fit(viewWidth: number, viewHeight: number) {
-    if (viewWidth <= 0 || viewHeight <= 0) {
-      apply({ scale: 1, x: 0, y: 0 });
-      return;
-    }
+  function fit(viewWidth: number, viewHeight: number): Viewport {
     const bounds = windowsContentBounds(windowsRef.current, boxWidthRef.current, paddingRef.current);
-    if (bounds.width <= 0 || bounds.height <= 0) {
-      apply({ scale: 1, x: 0, y: 0 });
-      return;
-    }
-    apply(fitTransform(bounds, { width: viewWidth, height: viewHeight }, MIN_SCALE, MAX_SCALE));
+    const next =
+      viewWidth <= 0 || viewHeight <= 0 || bounds.width <= 0 || bounds.height <= 0
+        ? { scale: 1, x: 0, y: 0 }
+        : fitTransform(bounds, { width: viewWidth, height: viewHeight }, phoneOptionsRef.current.minScale, MAX_SCALE);
+    apply(next);
+    return next;
   }
 
   /**
@@ -406,6 +441,8 @@ export function useCanvasViewport({
     zoomIn,
     zoomOut,
     fit,
+    setViewport: apply,
+    zoomTo: zoomAround,
     revealWindow,
     draggingWindowId: drag.draggingWindowId,
     dragOffsetStyle: drag.dragOffsetStyle,

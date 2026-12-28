@@ -15,6 +15,7 @@ import { randomUUID } from 'expo-crypto';
 import { useFonts } from 'expo-font';
 import { Stack } from 'expo-router';
 import { StatusBar } from 'expo-status-bar';
+import { useEffect } from 'react';
 import { View } from 'react-native';
 import { SafeAreaProvider } from 'react-native-safe-area-context';
 
@@ -24,6 +25,7 @@ import { useReminderSync } from '../src/notifications/useReminderSync';
 import { useReminderTap } from '../src/notifications/useReminderTap';
 import { usePersistenceGate } from '../src/persistence/usePersistenceGate';
 import { AuthGate } from '../src/screens/auth/AuthGate';
+import { lockPhonePortrait } from '../src/screens/measurement/phone/lockPortrait';
 import { AppUpdateBanner } from '../src/screens/update/AppUpdateBanner';
 import { SCREEN_BACKGROUND } from '../src/theme/screenBackground';
 
@@ -76,6 +78,7 @@ export default function RootLayout() {
   const ready = fontsLoaded && gate === 'ready';
   useReminderSync(ready);
   useReminderTap(ready);
+  useEffect(lockPhonePortrait, []);
 
   if (typeof gate === 'object') {
     // Kalıcılık kapısı (Kalıcılık contract K10, §6a): veritabanı açılamazsa
