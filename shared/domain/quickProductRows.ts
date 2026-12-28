@@ -1,14 +1,14 @@
-import { formatMeasurement } from '@shared/domain/measurement'
-import { layerMissingSizes } from '@shared/domain/missing'
-import { layerTotal } from '@shared/domain/pricing'
+import { formatMeasurement } from './measurement';
+import { layerMissingSizes } from './missing';
+import { layerTotal } from './pricing';
 import {
   isPaired,
   PAIR_PART_LABELS,
   productLayerLabels,
   productSizeChips,
-} from '@shared/domain/product'
-import { panelUnits } from '@shared/domain/productPanel'
-import type { ProductLayer, Window } from '@shared/domain/types'
+} from './product';
+import { panelUnits } from './productPanel';
+import type { ProductLayer, Window } from './types';
 
 /** Telefondaki perde listesinin satırı: tek ürün ya da bitişik çift (çiftli plise, tül stor). */
 export interface QuickProductRow {

@@ -28,7 +28,7 @@ import type { ProductLayer, Room, Window } from '@shared/domain/types'
 import type { LayerEditCatalog } from '@shared/domain/layerEdits'
 import { useKeypad } from '@/composables/useKeypad'
 import type { useQuickMeasure } from '@/composables/useQuickMeasure'
-import { quickProductRows } from '@/lib/quickProductRows'
+import { quickProductRows } from '@shared/domain/quickProductRows'
 
 export interface QuickProductPlace {
   room: Room
@@ -69,7 +69,7 @@ export function useQuickProduct(
   })
   /** Ölçü ve seçenekler çiftin ilk bölmesindedir. */
   const main = computed(() => row.value.layers[0])
-  const partId = ref<string | null>(null)
+  const partId = ref<string | null>(layerId())
   const layer = computed(
     () => row.value.layers.find((candidate) => candidate.id === partId.value) ?? main.value,
   )

@@ -16,7 +16,10 @@ export function useCompanyWrite() {
   const { writeErrorText } = useWriteError()
   const assertNotCancelled = useCancelledGuard() // iptal sipariş yazma kapısı (Teslim Revize BE2)
   return useMutation({
+    // Varsayılan, internet yokken yazmayı bekletir ve bağlantı gelince (vazgeçilmiş olsa bile) gönderirdi; hemen söylenir.
+    networkMode: 'always',
     mutationFn: async (rows: readonly LocalRowEntry[]): Promise<void> => {
+      if (!navigator.onLine) throw new ApiError('network')
       assertNotCancelled(rows)
       const built = buildPushPayloadFromRows(rows)
       if (!built.ok) throw new ApiError('write_rejected', built.detail)

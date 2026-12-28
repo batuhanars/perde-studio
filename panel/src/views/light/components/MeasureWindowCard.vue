@@ -5,7 +5,7 @@ import { formatMoney, layerTotal } from '@shared/domain/pricing'
 import type { QuickField } from '@shared/domain/quickMeasure'
 import type { CurtainSide, SegmentKind, Window } from '@shared/domain/types'
 import MeasureNote from '@/views/records/measure/MeasureNote.vue'
-import { quickProductRows } from '@/lib/quickProductRows'
+import { quickProductRows } from '@shared/domain/quickProductRows'
 import MeasureField from './MeasureField.vue'
 
 /** Pencere kartı: Duvar/Cam satırları, toplam, yükseklikler, açılıp kapanan perde listesi ve not. */

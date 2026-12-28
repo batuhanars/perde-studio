@@ -1,10 +1,12 @@
 <script setup lang="ts">
 import type { Customer } from '@shared/domain/customer'
-import { cancelledLabel, lockedLabel, type Order } from '@shared/domain/order'
+import { cancelledLabel, isOrderCancelled, lockedLabel, type Order } from '@shared/domain/order'
 import type { PersistedState } from '@shared/persistence/buildState'
 import OrderEditHold from '@/views/records/components/OrderEditHold.vue'
 import OrderStatusBadge from '@/views/records/components/OrderStatusBadge.vue'
+import OrderUnlock from '@/views/records/components/OrderUnlock.vue'
 import ContactActions from './ContactActions.vue'
+import JobComplete from './JobComplete.vue'
 import JobDelivery from './JobDelivery.vue'
 import JobDocuments from './JobDocuments.vue'
 import JobMeasure from './JobMeasure.vue'
@@ -16,6 +18,15 @@ const props = defineProps<{ order: Order; customer: Customer | null; state: Pers
 
 // Tek düzenleme/tutuş örneği: ödeme ve ürün durumu aynı `edit`i kullanır.
 const edit = useOrderEdit(() => props.order)
+
+const { canWrite } = useOwnerWrite()
+const canUnlock = computed(
+  () =>
+    canWrite.value &&
+    props.order.lockedAt !== null &&
+    !isOrderCancelled(props.order) &&
+    props.order.archivedAt === null,
+)
 </script>
 
 <template>
@@ -36,10 +47,16 @@ const edit = useOrderEdit(() => props.order)
       <div class="empty:hidden [&_button]:min-h-11">
         <OrderEditHold :order-id="order.id" />
       </div>
+      <div v-if="canUnlock" class="[&_button]:min-h-11">
+        <OrderUnlock :order="order" />
+      </div>
       <ContactActions v-if="customer" :customer="customer" />
     </div>
 
-    <JobMeasure :order="order" />
+    <div class="space-y-3 empty:hidden">
+      <JobMeasure :order="order" />
+      <JobComplete :order="order" :state="state" :edit="edit" />
+    </div>
     <JobMoney :order="order" :edit="edit" />
     <JobDocuments :order="order" :state="state" />
     <JobDelivery :order="order" />

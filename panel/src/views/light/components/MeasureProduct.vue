@@ -20,6 +20,8 @@ import {
   formatMoneyAmount,
   formatQuantity,
   formatQuantityNumber,
+  layerMissingPriceCount,
+  lineTotal,
 } from '@shared/domain/pricing'
 import {
   activePleatChoices,
@@ -81,11 +83,14 @@ defineExpose({ commit: () => keypad.commit() })
 
 type Section =
   'size' | 'pleat' | 'variant' | 'price' | 'addons' | 'options' | 'curtains' | 'other' | null
-const section = ref<Section>(
-  row.value.missing || (layer.value.pricing.fabricId === null && row.value.total === 0)
-    ? 'size'
-    : null,
-)
+/** İlk açık bölüm: eksik ölçü, sonra hiç seçim yoksa yine ölçü, sonra eksik fiyat. */
+function firstSection(): Section {
+  if (row.value.missing) return 'size'
+  if (layer.value.pricing.fabricId === null && row.value.total === 0) return 'size'
+  if (lineTotal(layer.value.pricing) === null) return 'price'
+  return layerMissingPriceCount(layer.value) > 0 ? 'addons' : null
+}
+const section = ref<Section>(firstSection())
 function toggle(next: Section): void {
   keypad.close()
   section.value = section.value === next ? null : next

@@ -231,11 +231,27 @@ function commitTyped(): void {
   productPage.value?.commit()
 }
 
+/** `?window=…` (eksik listesinden): pencerenin ilk boş ölçüsü açılır. */
+async function openMissing(windowId: string): Promise<void> {
+  const target = rooms.value.find((item) => item.windows.some((win) => win.id === windowId))
+  const win = target?.windows.find((item) => item.id === windowId)
+  if (!target || !win) return
+  quick.selectRoom(target.id)
+  const segment = win.widthSegments.find((item) => item.width === null)
+  if (segment) quick.openWidth(win.id, segment.id)
+  else if (win.leftHeight === null) quick.openHeight(win.id, 'left')
+  else if (win.rightHeight === null) quick.openHeight(win.id, 'right')
+  await nextTick()
+  cards.get(win.id)?.reveal()
+}
+
 // Oda yoksa ilk iş oda eklemektir.
 watch(
   editor.phase,
   (phase) => {
-    if (phase === 'editing' && rooms.value.length === 0) roomSheet.value = 'add'
+    if (phase !== 'editing') return
+    if (rooms.value.length === 0) roomSheet.value = 'add'
+    else if (typeof route.query.window === 'string') void openMissing(route.query.window)
   },
   { immediate: true },
 )

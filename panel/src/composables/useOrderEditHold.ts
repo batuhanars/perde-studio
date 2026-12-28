@@ -64,6 +64,7 @@ export function useOrderEditHold(orderId: MaybeRefOrGetter<string>) {
    * tutuş sorgusu her durumda güncel sahibi gösterir.
    */
   const claim = useMutation({
+    networkMode: 'always', // internet yokken bekleyip sonradan pencere açmasın; hata hemen söylenir
     mutationFn: async () => {
       const result = await api.editHold.claim(toValue(orderId), false)
       queryClient.setQueryData(key.value, result.holder)

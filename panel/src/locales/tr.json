@@ -2056,6 +2056,17 @@
         "clear": "Seçimi kaldır",
         "more": "Daha fazla göster ({n})"
       }
+    },
+    "complete": {
+      "button": "İşi Tamamla ve Teklifi Gönder",
+      "waiting": "Telefonda bekleyen ölçü gönderilince tamamlayabilirsiniz.",
+      "title": "Eksikler Var",
+      "description": "Dokunup tamamlayabilir ya da böyle bırakabilirsiniz. Fiyatı eksik satırlar toplama girmez.",
+      "window": "Pencere {n}",
+      "accessory": "Aksesuar",
+      "size": "Ölçü eksik",
+      "price": "Fiyat eksik",
+      "both": "Ölçü ve fiyat eksik"
     }
   },
   "secondStep": {

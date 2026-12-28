@@ -56,7 +56,12 @@ async function drop(): Promise<void> {
       <Button v-if="heldByOther" class="h-12 w-full" disabled>
         <Ruler aria-hidden="true" />{{ t('light.measure.open') }}
       </Button>
-      <Button v-else class="h-12 w-full" as-child>
+      <Button
+        v-else
+        :variant="order.rooms.length === 0 ? 'default' : 'outline'"
+        class="h-12 w-full"
+        as-child
+      >
         <RouterLink :to="{ name: 'order-measure', params: { id: order.id } }">
           <Ruler aria-hidden="true" />
           {{ order.rooms.length === 0 ? t('light.measure.start') : t('light.measure.open') }}
