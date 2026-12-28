@@ -1,6 +1,6 @@
 # Telefon T0: ölçü ekranı
 
-**Durum:** 2026-12-28, sahibi ekranları prototipte onayladı ("şu anki yapı gayet içime sindi, kod tarafına başlayalım mı"). Sahibi 2026-12-28'de devretti; dev session'da.
+**Durum:** 2026-12-28, sahibi ekranları prototipte onayladı ("şu anki yapı gayet içime sindi, kod tarafına başlayalım mı"). Kod bitti, PM denetimi geçti; sahibinin telefonunda deneme bekliyor.
 **Ekran referansı:** `design/telefon/prototip.html` (tarayıcıda 360 ve 412 px genişlikte açılır). Davranış ve düzen oradan; çelişirse bu belge kazanır. **Prototipin kodu kopyalanmaz**, hesapları ve kuralları sadeleştirilmiştir; doğru kaynak `shared/` ve store.
 **Amaç:** çizim gerçek telefonda akıcı mı, tek elle ölçü yazılıyor mu? En riskli ekran bu, o yüzden ilk.
 **Yayın:** yok. Deneme APK'sı yalnız sahibinin telefonuna kurulur; push edilir ama tablet davranışı değişmez.
@@ -61,13 +61,17 @@ Yarım yazılmış değer varken başka alana, pencereye ya da odaya geçilirse 
 - Yeni dosyalar `src/screens/measurement/phone/`. Piksel sabiti yok; 360–430 dp genişlik ve büyük sistem yazısı bozulmaz.
 
 ## 5. Kabul
-- [ ] `npx tsc --noEmit` temiz, `npx jest` tamamı geçer
-- [ ] Yeni testler: alan sırası (parçasız, tek ve çok parçalı pencere), `Tamam`/boş `Tamam`/`Sil`, cihaz ayrımı, telefonda eklenen iki pencerenin tablette çakışmaması
-- [ ] Telefon emülatörü 360 ve 412 dp: 3 odada 6 pencere girilir; force-stop → aç sonrası ölçüler yerinde
-- [ ] Virgüllü değer, "180+5", mt seçimi tabletle aynı sonucu verir
-- [ ] Büyütme ve gezme sırasında kare süresi ölçülür (7 ve 12 parça, ürünlü pencere); takılma varsa sayı ile yazılır
-- [ ] Tablet emülatörü: açılış, ölçü girişi, zoom, sürükleme öncekiyle aynı; dik kare yok
+- [x] `npx tsc --noEmit` temiz, `npx jest` tamamı geçer
+- [x] Yeni testler: alan sırası (parçasız, tek ve çok parçalı pencere), `Tamam`/boş `Tamam`/`Sil`, cihaz ayrımı, telefonda eklenen iki pencerenin tablette çakışmaması
+- [x] Telefon emülatörü 360 ve 412 dp: 3 odada 6 pencere girilir; force-stop → aç sonrası ölçüler yerinde
+- [x] Virgüllü değer, "180+5", mt seçimi tabletle aynı sonucu verir
+- [x] Büyütme ve gezme sırasında kare süresi ölçülür (7 ve 12 parça, ürünlü pencere); takılma varsa sayı ile yazılır
+- [x] Tablet emülatörü: açılış, ölçü girişi, zoom, sürükleme öncekiyle aynı; dik kare yok
 - [ ] Sahibi kendi telefonunda dener: tek elle yazılıyor mu, çizim okunuyor mu, iki parmakla büyütme akıcı mı, sıradakine geçiş hız kazandırıyor mu
+
+**PM denetimi 2026-12-28:** tsc temiz, jest 3472/3472; tablet emülatörü (1.0.36, üstüne kurulum, veri yerinde): açılışta dik kare yok, 180+65=245, boş Tamam korur, Sil `?`, zoom, gezdirme, Sığdır eskisi gibi. Pencere sürüklemek denenmedi (kod değişmedi). Kare süresi emülatörde p50 23 ms, p90 44 ms, parça sayısından bağımsız; karar gerçek telefonda.
+**Kabul edilen sapmalar:** `useCanvasViewport` isteğe bağlı seçeneklerle genişledi; ayrı route yok; yerleşim referansı 270 dp; telefonda durum çubuğu görünür.
+**T1/T2'ye notlar:** sığmış görünümde dolu ölçü kutuları küçük (3 parçada ~29×21 dp, 12 parçada ~16×14 dp), sahibinin denemesine göre ele alınır. Telefonda açılışta ~0,3 sn yatay görüntü, T2. Dar fonda etiket "FO…", T1. Tuş takımı toplamı noktayla yazıyordu, ortak kodda düzeltildi.
 
 ## 6. Sonraki turlardan önce cevaplanacak
 - **Firma adı boşsa** belge basılamıyor ve telefonda o ayar yok. PM önerisi: telefon, belge açılırken yalnız firma adını tek kutuyla sorar. T2 contract'ında sahibine sorulur.

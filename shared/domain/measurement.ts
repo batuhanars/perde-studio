@@ -234,7 +234,7 @@ export function computeKeypadDisplay(input: KeypadInput, referenceValue: Measure
   if (!isEmptyKeypadInput(input)) {
     const liveSum = input.op !== null && input.b !== '' ? evaluateKeypadInput(input) : null;
     return {
-      text: input.op !== null ? `${input.a} + ${input.b}${liveSum !== null ? ` = ${liveSum}` : ''}` : input.a,
+      text: input.op !== null ? `${input.a} + ${input.b}${liveSum !== null ? ` = ${formatMeasurement(liveSum)}` : ''}` : input.a,
       isReference: false,
       isMissing: false,
       hint:
@@ -272,7 +272,7 @@ export function computeUnitlessKeypadDisplay(input: KeypadInput, referenceValue:
   if (!isEmptyKeypadInput(input)) {
     const liveSum = input.op !== null && input.b !== '' ? evaluateKeypadInput(input) : null;
     return {
-      text: input.op !== null ? `${input.a} + ${input.b}${liveSum !== null ? ` = ${liveSum}` : ''}` : input.a,
+      text: input.op !== null ? `${input.a} + ${input.b}${liveSum !== null ? ` = ${formatMeasurement(liveSum)}` : ''}` : input.a,
       isReference: false,
       isMissing: false,
       hint: input.op !== null ? 'Toplama işlemi · Tamam deyince sonuç yazılır.' : '',

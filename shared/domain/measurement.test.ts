@@ -295,3 +295,10 @@ describe('computeUnitlessKeypadDisplay (birimsiz tuş takımı kipi)', () => {
     expect(computeUnitlessKeypadDisplay({ a: '9', op: '+', b: '1' }, null).text).toBe('9 + 1 = 10');
   });
 });
+
+describe('tuş takımı canlı toplamı Türkçe ondalık yazar', () => {
+  it('sonuçta nokta değil virgül görünür', () => {
+    expect(computeKeypadDisplay({ a: '1234,5', op: '+', b: '100,25' }, null).text).toBe('1234,5 + 100,25 = 1334,75');
+    expect(computeUnitlessKeypadDisplay({ a: '1,5', op: '+', b: '2,25' }, null).text).toBe('1,5 + 2,25 = 3,75');
+  });
+});
