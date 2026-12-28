@@ -1,6 +1,6 @@
 # KVKK Aydınlatma Metni
 
-**Son güncelleme:** {{TARIH}}
+**Son güncelleme:** {{TARIH_KVKK}}
 
 6698 sayılı Kişisel Verilerin Korunması Kanunu ("KVKK") madde 10 uyarınca, kişisel verilerinizin işlenmesine ilişkin sizi bilgilendirmek isteriz.
 
@@ -27,7 +27,7 @@
 - **Onay ve ödeme kayıtlarının saklanması:** hangi koşulların kabul edildiğinin ispatı ve vergi mevzuatındaki saklama yükümlülüğü. Hukuki sebep: madde 5/2(ç), hukuki yükümlülüğün yerine getirilmesi ve 5/2(e), bir hakkın tesisi, kullanılması veya korunması.
 - **İş verilerinin saklanması ve eşitlenmesi:** verinin kaybolmaması ve aynı firmanın cihazları arasında eşitlenmesi. Hukuki sebep: madde 5/2(c), hizmet sözleşmesinin ifası (işletme adına, veri işleyen sıfatıyla).
 - **Kullanım durumu ve görüşme notları:** kullanımda takılan firmalara yardım teklif etmek ve abonelik ilişkisini yürütmek. Hukuki sebep: madde 5/2(f), temel hak ve özgürlüklerinize zarar vermemek kaydıyla **meşru menfaatimiz**.
-- **Teknik kayıtlar:** hizmetin çalışması, güvenliği ve kötüye kullanımın önlenmesi; cihaz bilgisi için ayrıca hangi uygulama sürümünün kullanıldığını görmek, destek vermek ve güncelleme kararları almak. Hukuki sebep: madde 5/2(f), temel hak ve özgürlüklerinize zarar vermemek kaydıyla **meşru menfaatimiz**.
+- **Teknik kayıtlar:** hizmetin çalışması, güvenliği ve kötüye kullanımın önlenmesi; cihaz bilgisi için ayrıca hangi uygulama sürümünün kullanıldığını görmek, destek vermek, güncelleme kararları almak ve Paneli kullanılan cihazlara uygun geliştirmek. Hukuki sebep: madde 5/2(f), temel hak ve özgürlüklerinize zarar vermemek kaydıyla **meşru menfaatimiz**.
 - **İşlem ve hata kayıtları:** destek taleplerini çözmek, veri kaybı iddialarını incelemek, hataları gidermek ve hizmetin güvenliğini sağlamak. Hukuki sebep: madde 5/2(f), ilgili kişinin temel hak ve özgürlüklerine zarar vermemek kaydıyla veri sorumlusunun meşru menfaati.
 
 ## 4. Toplama yöntemi
@@ -48,7 +48,7 @@ Verileriniz bunun dışında kimseyle paylaşılmaz, satılmaz, reklam için kul
 - Silinen veriler şifreli gece yedeklerimizden, yedeklerin saklama süresi dolunca **en geç 12 ay** içinde kalkar; yedekler bu sürede yalnız veri kaybı durumunda geri yükleme için kullanılır.
 - Uygulamada silinen bir müşteri ya da siparişin kişisel bilgileri buluttaki kayıttan da temizlenir.
 - Teknik kayıtlar, hizmetin gerektirdiği kısa süre boyunca tutulur. İşlem ve hata kayıtları 90 gün saklanır; hesap silinince silinir.
-- Cihaz bilgileri, görüşme notları ve destek yazışmaları hesap açık olduğu sürece saklanır, hesap silinince silinir.
+- Cihaz bilgileri, görüşme notları ve destek yazışmaları hesap açık olduğu sürece saklanır, hesap silinince silinir. Web paneline ait tarayıcı bilgisi, oturum kapatılınca silinir.
 
 ## 7. Haklarınız
 

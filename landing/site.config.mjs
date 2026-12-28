@@ -15,6 +15,8 @@ export const site = {
   tarih: '26 Aralık 2026',
   /** Yalnız gizlilik politikasının son güncelleme tarihi. */
   tarihGizlilik: '28 Aralık 2026',
+  /** Yalnız KVKK metninin son güncelleme tarihi. */
+  tarihKvkk: '28 Aralık 2026',
   // PM yayindan once doldurur:
   ilIlce: 'Uşak/Merkez',
   il: 'Uşak',

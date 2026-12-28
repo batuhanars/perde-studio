@@ -7,7 +7,7 @@ import { site } from '../site.config.mjs'
 
 const root = join(dirname(fileURLToPath(import.meta.url)), '..')
 const src = join(root, '..', 'contracts', 'landing')
-const values = { TARIH: site.tarih, TARIH_GIZLILIK: site.tarihGizlilik, IL_ILCE: site.ilIlce, IL: site.il, ILETISIM: site.iletisim }
+const values = { TARIH: site.tarih, TARIH_GIZLILIK: site.tarihGizlilik, TARIH_KVKK: site.tarihKvkk, IL_ILCE: site.ilIlce, IL: site.il, ILETISIM: site.iletisim }
 
 const files = {
   gizlilik: 'gizlilik-politikasi.md',
