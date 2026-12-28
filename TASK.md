@@ -3044,7 +3044,8 @@ Taslak `contracts/TELEFON_T0_CONTRACT.md`. Aynı uygulama telefonda sade düzenl
 - [ ] SD2: gerçek telefonda WhatsApp'a gönderme denemesi (Android + iPhone)
 - [x] SD3: Ana Ekrana Ekle yardımı (iPhone, iPad, Android, uygulama içi tarayıcı) + anlık bildirim kodu; yerelde uçtan uca denendi
 - [x] SD3: canlı kurulum (migration `20270107000000_web_push.sql`, `push` işlevi, `app.push_setup`) — sahibi onayladı, 2026-12-28 kuruldu
-- [ ] SD3: gerçek telefonda deneme (Android + iPhone, ana ekrandan)
+- [x] SD3: gerçek Android telefonda deneme (2026-12-28: bildirim geldi, basınca Bildirimler açıldı)
+- [ ] SD3: iPhone'da deneme (ana ekrandan, perdecinin telefonu)
 - [x] SD1b: Ürünler sekmesi + işte Sipariş Föyü (sahibinin isteği), push
 
 # Tablet: Rapor'da grafik (1.0.37 / kod 38) — 2026-12-28
