@@ -5,7 +5,7 @@ import { useOrderEditHold } from '@/composables/useOrderEditHold'
 import { usePendingMeasures } from '@/composables/usePendingMeasures'
 import { classifyError } from '@/lib/errors'
 
-/** Ölçü girişi: düğme (kurallar tam paneldeki "Ölçüyü Düzenle" ile aynı) ve telefonda bekleyen ölçü. */
+/** Ölçü girişi: düğme (yalnız düzenlenebilen işte) ve telefonda bekleyen ölçü. */
 const props = defineProps<{ order: Order }>()
 const { t } = useI18n()
 const { confirm } = useConfirm()

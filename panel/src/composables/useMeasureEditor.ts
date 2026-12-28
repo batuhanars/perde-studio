@@ -4,7 +4,6 @@ import {
   holdLostText,
   holdOutcome,
   shouldRefreshHold,
-  type HoldOutcome,
 } from '@shared/domain/editSession'
 import {
   clearRoomHistory,
@@ -19,6 +18,7 @@ import {
 } from '@shared/domain/editHistory'
 import type { Order } from '@shared/domain/order'
 import type { Room } from '@shared/domain/types'
+import { orderChangeRows } from '@shared/sync/orderRowsDiff'
 import { buildPushPayloadFromRows, type LocalRowEntry } from '@shared/sync/pushPayload'
 import { draftConflicts } from '@shared/sync/draftConflict'
 import { createWriteQueue, type WriteQueue, type WriteQueueState } from '@shared/sync/writeQueue'
@@ -26,7 +26,7 @@ import { api } from '@/lib/api'
 import { classifyError, ApiError } from '@/lib/errors'
 import { getPanelClientId } from '@/lib/clientId'
 import { readMeasureDraft, removeMeasureDraft, saveMeasureDraft } from '@/lib/measureDrafts'
-import { COMPANY_DATA_KEY } from '@/composables/useCompanyData'
+import { COMPANY_DATA_KEY, companyPullStartedAt } from '@/composables/useCompanyData'
 import { useCancelledGuard } from '@/composables/useCancelledGuard'
 
 /** Tutuşun yenileme/düşme kontrolü bu aralıkla bakılır (kural `shared/domain/editSession.ts`te). */
@@ -39,11 +39,11 @@ export type EditorPhase =
   | 'starting'
   /** Düzenlenebilir. */
   | 'editing'
-  /** Tutuş yitirildi: görülür, yazılamaz. */
+  /** İş başkasına geçti: görülür, yazılamaz. */
   | 'readonly'
-  /** Tutuş başkasında; hiç başlanamadı. */
+  /** Tutuş başkasında; hiç başlanamadı. İş `draft`tan canlı izlenir, yazılamaz. */
   | 'blocked'
-  /** Tamamlanmış sipariş: önce "Düzenlemek için aç". */
+  /** Tamamlanmış ya da iptal sipariş: `draft`tan görülür, önce "Düzenlemek için aç". */
   | 'locked'
   | 'notfound'
 
@@ -65,8 +65,9 @@ export interface MeasureEditorOptions {
 
 /**
  * Panel ölçü düzenleyicisinin oturumu (Web D4a3, D7e): tutuşu alır, taslağı tutar, değişiklikleri TEK SIRA yazma kuyruğuyla
- * (`shared/sync/writeQueue.ts`) kendiliğinden yazar (tablet modeli: Kaydet yok), tutuşu etkinlik varken tazeler, yitirince
- * salt okunura geçer. Geri al / ileri al oda başınadır ve geri alınan değişiklik de sıradan bir düzenleme gibi yazılır; oda
+ * (`shared/sync/writeQueue.ts`) kendiliğinden yazar (tablet modeli: Kaydet yok), tutuşu etkinlik varken tazeler. Süresi
+ * dolan tutuş kullanıcı dönünce sessizce yeniden alınır; yalnız iş başkasına geçince salt okunura geçer. Yazılmamış değişiklik
+ * yokken başka cihazdan gelenler ekrana kendiliğinden düşer (`followServer`). Geri al / ileri al oda başınadır ve geri alınan değişiklik de sıradan bir düzenleme gibi yazılır; oda
  * geçmişi oda değişince korunur (sayfadan çıkınca biter). Kurallar shared'da (saf, jest'li); burası Vue ve ağ yapıştırıcısıdır.
  */
 export function useMeasureEditor(
@@ -82,7 +83,7 @@ export function useMeasureEditor(
   const draft = shallowRef<Order | null>(null)
   const historyByRoom = shallowRef<HistoryByRoom>({})
   const queueState = ref<WriteQueueState>({ status: 'idle', dirty: false, error: null })
-  const lost = ref<HoldOutcome | null>(null)
+  const lost = ref(false)
   const blockedBy = ref<string | null>(null)
   const startError = ref<unknown>(null)
   const resuming = ref(false)
@@ -91,6 +92,10 @@ export function useMeasureEditor(
   let lastRefreshAt = 0
   let lastActivityAt: number | null = null
   let lastStatusAt = Date.now()
+  let reacquiring = false
+  let lastWriteAt = 0
+  /** Yazma sürerken gelen (o yüzden atlanan) sunucu verisi var: yazma bitince yeniden istenir. */
+  let missedServerData = false
   let binding: SelectionBinding | null = null
   let finished = false
 
@@ -105,23 +110,18 @@ export function useMeasureEditor(
   const saveError = computed(() =>
     queueState.value.status === 'failed' ? queueState.value.error : null,
   )
-  const lostText = computed(() =>
-    lost.value === null ? null : holdLostText(lost.value, dirty.value),
-  )
+  const lostText = computed(() => (lost.value ? holdLostText(dirty.value) : null))
 
   function bindSelection(next: SelectionBinding): void {
     binding = next
   }
 
-  function write(rows: LocalRowEntry[]): Promise<void> {
-    try {
-      assertNotCancelled(rows) // iptal sipariş yazma kapısı (Teslim Revize BE2)
-    } catch (error) {
-      return Promise.reject(error)
-    }
+  async function write(rows: LocalRowEntry[]): Promise<void> {
+    assertNotCancelled(rows) // iptal sipariş yazma kapısı (Teslim Revize BE2)
     const built = buildPushPayloadFromRows(rows)
-    if (!built.ok) return Promise.reject(new ApiError('write_rejected', built.detail))
-    return api.companyData.push(built.payload)
+    if (!built.ok) throw new ApiError('write_rejected', built.detail)
+    await api.companyData.push(built.payload)
+    lastWriteAt = Date.now()
   }
 
   function syncDevice(state: WriteQueueState): void {
@@ -145,14 +145,62 @@ export function useMeasureEditor(
     draft.value = queue?.draft ?? draft.value
     syncDevice(state)
     // Sunucu "başkası düzenliyor" dediyse tutuş yitirilmiştir (tabletin devralması).
-    if (state.status === 'failed' && classifyError(state.error) === 'edit_held') loseHold('other')
+    if (state.status === 'failed' && classifyError(state.error) === 'edit_held') loseHold()
+    if (!state.dirty && missedServerData) {
+      missedServerData = false
+      void queryClient.invalidateQueries({ queryKey: COMPANY_DATA_KEY })
+    }
   }
 
-  function loseHold(outcome: HoldOutcome): void {
-    if (outcome === 'mine' || phase.value === 'readonly') return
-    lost.value = outcome
+  /** İş başkasına geçti: salt okunur olur ve söylenir. */
+  function loseHold(): void {
+    if (phase.value === 'readonly') return
+    lost.value = true
     phase.value = 'readonly'
   }
+
+  /**
+   * Başka cihazdan (ya da başka birinden) gelen değişiklikleri ekrana alır; yazılmamış değişiklik varken dokunmaz.
+   * Son yazmamızdan ÖNCE istenmiş veri eskidir, alınmaz: yeni yazılan ölçüyü geri çevirirdi.
+   */
+  function followServer(): void {
+    if (finished || phase.value === 'starting' || phase.value === 'notfound') return
+    const server = companyData.data.value?.orders.find((o) => o.id === toValue(orderId))
+    if (!server) return
+    const closed = server.lockedAt !== null || server.cancelledAt !== null
+    if (phase.value === 'locked' || phase.value === 'blocked') {
+      draft.value = server
+      if (phase.value === 'locked' && !closed) {
+        phase.value = 'starting'
+        void start()
+      }
+      return
+    }
+    if (queue === null) return
+    if (queue.state().dirty) {
+      missedServerData = true
+      return
+    }
+    if (companyPullStartedAt() <= lastWriteAt) {
+      void queryClient.invalidateQueries({ queryKey: COMPANY_DATA_KEY })
+      return
+    }
+    if (closed) {
+      draft.value = server
+      lost.value = false
+      phase.value = 'locked'
+      return
+    }
+    if (orderChangeRows(queue.draft, server).length === 0) return
+    // Dışarıdan değişen odanın geri al adımları o değişikliği silerdi; yalnız onlar atılır.
+    const before = new Map(queue.draft.rooms.map((room) => [room.id, JSON.stringify(room)]))
+    for (const room of server.rooms)
+      if (before.get(room.id) !== JSON.stringify(room)) forgetRoom(room.id)
+    queue = createWriteQueue(server, write, onQueueChange)
+    draft.value = server
+    queueState.value = queue.state()
+  }
+  watch(companyData.dataUpdatedAt, followServer)
 
   // --- Düzenleme, geri al / ileri al ---
 
@@ -229,6 +277,36 @@ export function useMeasureEditor(
 
   function markActive(): void {
     lastActivityAt = Date.now()
+    // Uzun aradan sonra dönüldü: düşen tutuş beklemeden, sessizce yeniden alınır.
+    if (
+      phase.value === 'editing' &&
+      navigator.onLine &&
+      holdLapsedLocally(lastActivityAt, lastRefreshAt)
+    )
+      void reacquire()
+  }
+
+  /** Tutuşu tazeler ya da düştüyse yeniden alır. İş başkasındaysa salt okunur olur; ağ hatasında düzenleme sürer, sonraki turda denenir. */
+  async function reacquire(): Promise<boolean> {
+    if (reacquiring) return false
+    reacquiring = true
+    try {
+      const outcome = await claim()
+      if (outcome === 'other') {
+        loseHold()
+        return false
+      }
+      const lapsed = holdLapsedLocally(Date.now(), lastRefreshAt)
+      lastRefreshAt = Date.now()
+      // Uzun arada başka cihazdan değişmiş, `none` ise tamamlanmış olabilir.
+      if (lapsed || outcome === 'none')
+        void queryClient.invalidateQueries({ queryKey: COMPANY_DATA_KEY })
+      return outcome === 'mine'
+    } catch {
+      return false
+    } finally {
+      reacquiring = false
+    }
   }
 
   function begin(order: Order): void {
@@ -236,7 +314,7 @@ export function useMeasureEditor(
     draft.value = order
     historyByRoom.value = {}
     queueState.value = queue.state()
-    lost.value = null
+    lost.value = false
     phase.value = 'editing'
   }
 
@@ -287,12 +365,20 @@ export function useMeasureEditor(
       return
     }
     if (order.lockedAt !== null || order.cancelledAt !== null) {
+      draft.value = order
       phase.value = 'locked'
+      return
+    }
+    if (auth.usage?.status === 'read_only') {
+      // Süresi dolmuş hesap: ölçüler görülür, tutuş istenmez (sunucu vermezdi).
+      draft.value = order
+      phase.value = 'blocked'
       return
     }
     try {
       const outcome = await claim()
       if (outcome === 'other') {
+        draft.value = order
         phase.value = 'blocked'
         return
       }
@@ -309,6 +395,7 @@ export function useMeasureEditor(
         return
       }
       startError.value = error
+      draft.value = order
       phase.value = 'blocked'
       return
     }
@@ -336,12 +423,13 @@ export function useMeasureEditor(
     try {
       const outcome = await claim()
       if (outcome !== 'mine') {
-        lost.value = outcome === 'other' ? 'other' : 'lapsed'
+        // Kimsede değil ama verilmedi: iş tamamlanmıştır, güncel veri ekranı günceller.
+        if (outcome === 'none') await queryClient.invalidateQueries({ queryKey: COMPANY_DATA_KEY })
         return false
       }
       lastRefreshAt = Date.now()
       phase.value = 'editing'
-      lost.value = null
+      lost.value = false
       if (queue !== null && queue.state().dirty) {
         // Yazılmamış değişiklik var: taslak korunur, yazma yeniden denenir.
         void queue.retry()
@@ -363,20 +451,9 @@ export function useMeasureEditor(
     if (phase.value !== 'editing') return
     const now = Date.now()
     if (holdLapsedLocally(now, lastRefreshAt)) {
-      if (!keepOnDevice) {
-        loseHold('lapsed')
-        return
-      }
-      // Uzun süre internetsiz: tutuş önce yeniden istenir, başkası aldıysa salt okunur olur.
-      try {
-        if ((await claim()) !== 'mine') {
-          loseHold('other')
-          return
-        }
-        lastRefreshAt = Date.now()
-      } catch {
-        return
-      }
+      // Hareketsiz ekran tutuşu geri almaz (işi başkasına kapatmasın); dönünce `markActive` alır.
+      const active = lastActivityAt !== null && lastActivityAt > lastRefreshAt
+      if ((active || waitingForNetwork.value) && !(await reacquire())) return
     }
     if (waitingForNetwork.value && queueState.value.status === 'failed') void queue?.retry()
     try {
@@ -386,17 +463,13 @@ export function useMeasureEditor(
         const holder = await api.editHold.status(toValue(orderId))
         const seen = holdOutcome(holder, getPanelClientId())
         if (seen === 'other') {
-          loseHold('other')
+          loseHold()
           return
         }
       }
-      if (!shouldRefreshHold({ now, lastRefreshAt, lastActivityAt })) return
-      const result = await api.editHold.claim(toValue(orderId), false)
-      const outcome = holdOutcome(result.holder, getPanelClientId())
-      if (outcome === 'mine') lastRefreshAt = Date.now()
-      else loseHold(outcome)
+      if (shouldRefreshHold({ now, lastRefreshAt, lastActivityAt })) await reacquire()
     } catch {
-      // Tazeleme ağda başarısız: bir sonraki turda yeniden denenir; TTL dolarsa yerelde düşer.
+      // Durum okunamadı: bir sonraki turda yeniden bakılır.
     }
   }
   const timer = useIntervalFn(() => void tick(), HOLD_CHECK_MS)

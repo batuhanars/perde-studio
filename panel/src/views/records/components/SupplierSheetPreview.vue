@@ -9,14 +9,14 @@ const props = defineProps<{ order: Order; state: PersistedState; brandKey: strin
 const router = useRouter()
 const { edit, includeSent, sheet, subject, body, print, pdf, sent } = useOrderSupplierSheet(
   props,
-  () => router.push({ name: 'order', params: { id: props.order.id }, query: { tab: 'summary' } }),
+  () => router.push({ name: 'order', params: { id: props.order.id } }),
 )
 </script>
 
 <template>
   <div class="space-y-4">
     <div class="flex flex-wrap items-center justify-between gap-3">
-      <BackLink :to="{ name: 'order', params: { id: order.id }, query: { tab: 'summary' } }">
+      <BackLink :to="{ name: 'order', params: { id: order.id } }">
         {{ $t('records.document.backToOrder') }}
       </BackLink>
       <div class="flex items-center gap-4">

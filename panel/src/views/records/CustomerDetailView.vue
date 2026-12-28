@@ -89,7 +89,8 @@ async function newOrder(): Promise<void> {
   try {
     const id = await createOrder.mutateAsync(customer.value.id)
     notifySuccess(t('feedback.orderAdded'))
-    await router.push({ name: 'order', params: { id } })
+    // Yeni işin ilk adımı ölçüdür (telefon ve tabletle aynı).
+    await router.push({ name: 'order-measure', params: { id } })
   } catch (error) {
     // Numara alma ya da yazma: ikisi de aynı iletiyle söylenir.
     notifyError(writeErrorText(error))

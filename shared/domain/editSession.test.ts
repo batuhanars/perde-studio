@@ -25,11 +25,8 @@ describe('tutuş sonucu ve metin', () => {
     expect(holdOutcome({ clientId: 'tablet' }, 'me')).toBe('other');
   });
   it('salt okunur metni, kaydedilmemiş değişiklik varsa söyler', () => {
-    expect(holdLostText('mine', true)).toBeNull();
-    expect(holdLostText('other', false)).toBe('Düzenleme başka bir cihaza geçti.');
-    expect(holdLostText('lapsed', false)).toBe('Süre doldu.');
-    expect(holdLostText('other', true)).toBe('Düzenleme başka bir cihaza geçti. Kaydedilmemiş değişiklikleriniz var.');
-    expect(holdLostText('lapsed', true)).toBe('Süre doldu. Kaydedilmemiş değişiklikleriniz var.');
+    expect(holdLostText(false)).toBe('Bu işi şu an başka biri düzenliyor.');
+    expect(holdLostText(true)).toBe('Bu işi şu an başka biri düzenliyor. Kaydedilmemiş değişiklikleriniz var.');
   });
 });
 

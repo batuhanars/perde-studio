@@ -171,8 +171,9 @@ watch(
 )
 
 // Oda değişince sığdır; sahne boyutu DOM'a yansısın diye bir tik beklenir.
+// Oda değişince ve boş odaya ilk pencere eklenince çizim sığdırılır.
 watch(
-  () => props.room?.id,
+  () => [props.room?.id, (props.room?.windows.length ?? 0) > 0],
   async () => {
     await nextTick()
     fitAll()

@@ -1,8 +1,10 @@
 <script setup lang="ts">
+import { Ruler } from 'lucide-vue-next'
 import {
   cancelledLabel,
   formatOrderDate,
   formatOrderNumber,
+  isOrderOpen,
   lockedLabel,
 } from '@shared/domain/order'
 import { formatDeliveryDate, summarySubtitle } from '@shared/domain/orderSummary'
@@ -11,19 +13,13 @@ import OrderEditHold from './components/OrderEditHold.vue'
 import OrderHeaderEdit from './components/OrderHeaderEdit.vue'
 import OrderCancel from './components/OrderCancel.vue'
 import OrderUnlock from './components/OrderUnlock.vue'
-import OrderMeasureTab from './components/OrderMeasureTab.vue'
-import OrderSummaryTab from './components/OrderSummaryTab.vue'
+import OrderSummary from './components/OrderSummary.vue'
 import OrderStatusBadge from './components/OrderStatusBadge.vue'
 
 const route = useRoute()
-const router = useRouter()
 const { t } = useI18n()
 const companyData = useCompanyData()
 const { messageFor } = useErrorMessage()
-
-const TAB_MEASURE = 'measure'
-const TAB_SUMMARY = 'summary'
-const TABS = [TAB_MEASURE, TAB_SUMMARY] as const
 
 const orderId = computed(() => String(route.params.id))
 const state = computed(() => companyData.data.value)
@@ -31,17 +27,6 @@ const order = computed(() => state.value?.orders.find((o) => o.id === orderId.va
 const customer = computed(
   () => state.value?.customers.find((c) => c.id === order.value?.customerId) ?? null,
 )
-
-// Seçili sekme adreste (`?tab=`); bilinmeyen değer varsayılana düşer.
-const tab = computed({
-  get: () => {
-    const raw = String(route.query.tab ?? '')
-    return (TABS as readonly string[]).includes(raw) ? raw : TAB_MEASURE
-  },
-  set: (value: string) => {
-    void router.replace({ query: { ...route.query, tab: value } })
-  },
-})
 
 watchEffect(() => {
   if (!order.value) {
@@ -120,6 +105,20 @@ onBeforeUnmount(() => {
             <Badge v-if="order.archivedAt" variant="secondary">
               {{ $t('records.order.archived') }}
             </Badge>
+            <!-- İşe girince hep özet gelir; ölçü tek düğmeyle. Tamamlanmış işte tuval yalnız görüntülenir. -->
+            <Button size="lg" as-child>
+              <RouterLink
+                :to="{ name: 'order-measure', params: { id: order.id } }"
+                data-testid="open-measure"
+              >
+                <Ruler aria-hidden="true" />
+                {{
+                  order.rooms.length === 0 && isOrderOpen(order)
+                    ? $t('light.measure.start')
+                    : $t('records.order.openMeasure')
+                }}
+              </RouterLink>
+            </Button>
           </div>
         </div>
 
@@ -166,18 +165,7 @@ onBeforeUnmount(() => {
           </div>
         </dl>
 
-        <Tabs v-model="tab">
-          <TabsList :aria-label="$t('records.order.tabs.label')">
-            <TabsTrigger :value="TAB_MEASURE">{{ $t('records.order.tabs.measure') }}</TabsTrigger>
-            <TabsTrigger :value="TAB_SUMMARY">{{ $t('records.order.tabs.summary') }}</TabsTrigger>
-          </TabsList>
-          <TabsContent :value="TAB_MEASURE" class="pt-2">
-            <OrderMeasureTab :order="order" :shop="state.settings" />
-          </TabsContent>
-          <TabsContent :value="TAB_SUMMARY" class="pt-2">
-            <OrderSummaryTab :order="order" :state="state" />
-          </TabsContent>
-        </Tabs>
+        <OrderSummary :order="order" :state="state" />
       </template>
     </QueryState>
   </div>

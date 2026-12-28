@@ -1,7 +1,12 @@
 <script setup lang="ts">
 import { Plus, Trash2 } from 'lucide-vue-next'
 import { missingSummaryText, roomMissing } from '@shared/domain/missing'
-import { formatOrderNumber, measurementSubtitle } from '@shared/domain/order'
+import {
+  cancelledLabel,
+  formatOrderNumber,
+  lockedLabel,
+  measurementSubtitle,
+} from '@shared/domain/order'
 import { setNoteInRooms, type LayerEditCatalog } from '@shared/domain/layerEdits'
 import type { QuantityCatalog } from '@shared/domain/quantity'
 import { moveWindowInRooms, withUpdatedRooms } from '@shared/domain/roomTree'
@@ -40,11 +45,11 @@ import MeasureTopBar from './measure/MeasureTopBar.vue'
 import MeasureWindowForm from './measure/MeasureWindowForm.vue'
 
 /**
- * Ölçüyü Düzenle (Web D4a, `/orders/:id/measure`): tablet ölçü ekranının aynı düzeni (D6): üst şerit, sol oda listesi,
+ * Ölçü (Web D4a, `/orders/:id/measure`; iş sayfasındaki "Ölçü" düğmesi açar): tablet ölçü ekranının aynı düzeni (D6): üst şerit, sol oda listesi,
  * orta tuval, sağ özellikler; sol ve sağ panel daraltılabilir.
  * **Tablet modeli (Web D7e):** Kaydet yok, her değişiklik kendiliğinden yazılır; geri al / ileri al oda başınadır, geri alınan
  * değişiklik de yazılır; oda listesi işleri (ekle, sil, ad) geri al'a girmez. Tutuş girişte alınır, etkinlik sürdükçe tazelenir;
- * yitirilirse salt okunur olur.
+ * iş başkasına geçerse salt okunur olur. Tamamlanmış, iptal ve başkasının düzenlediği iş de açılır: görülür, değiştirilemez.
  */
 const route = useRoute()
 const router = useRouter()
@@ -390,6 +395,23 @@ const startErrorText = computed(() =>
   editor.startError.value ? writeErrorText(editor.startError.value) : null,
 )
 
+/** Değiştirilemeyen işin nedeni (tamamlanmış, iptal, başkası düzenliyor, salt okunur hesap); düzenlenebilen işte `null`. */
+const viewOnlyText = computed(() => {
+  if (!order.value) return null
+  if (editor.phase.value === 'locked') {
+    const cancelled = cancelledLabel(order.value)
+    return cancelled
+      ? `${cancelled} · ${t('records.measureEdit.viewOnly.plain')}`
+      : `${lockedLabel(order.value)} · ${t('records.measureEdit.viewOnly.locked')}`
+  }
+  if (editor.phase.value !== 'blocked') return null
+  if (startErrorText.value) return startErrorText.value
+  if (authStore.usage?.status === 'read_only') return t('records.measureEdit.viewOnly.plain')
+  return editor.blockedBy.value
+    ? t('records.measureEdit.viewOnly.held', { name: editor.blockedBy.value })
+    : t('records.writeErrors.edit_held_unknown')
+})
+
 function backToOrder(): void {
   void router.push({ name: 'order', params: { id: orderId.value } })
 }
@@ -489,23 +511,6 @@ onBeforeUnmount(() => {
         {{ $t('records.order.notFound') }}
       </p>
 
-      <div v-else-if="editor.phase.value === 'locked'" class="space-y-3 p-6">
-        <AlertMessage variant="error">{{ $t('records.measureEdit.lockedOrder') }}</AlertMessage>
-        <Button variant="outline" @click="backToOrder">{{ $t('records.measureEdit.back') }}</Button>
-      </div>
-
-      <div v-else-if="editor.phase.value === 'blocked'" class="space-y-3 p-6">
-        <AlertMessage variant="error">
-          {{
-            startErrorText ??
-            (editor.blockedBy.value
-              ? $t('records.writeErrors.edit_held', { name: editor.blockedBy.value })
-              : $t('records.writeErrors.edit_held_unknown'))
-          }}
-        </AlertMessage>
-        <Button variant="outline" @click="backToOrder">{{ $t('records.measureEdit.back') }}</Button>
-      </div>
-
       <LoadingSkeleton v-else-if="editor.phase.value === 'starting' || !order" variant="measure" />
 
       <template v-else>
@@ -517,10 +522,22 @@ onBeforeUnmount(() => {
           :status-failed="editor.status.value === 'failed'"
           :retry-visible="editor.status.value === 'failed'"
           :retry-disabled="editor.readOnly.value"
+          :finish-label="
+            viewOnlyText ? $t('records.measureEdit.back') : $t('records.measureEdit.finish')
+          "
           @back="backToOrder"
           @finish="backToOrder"
           @retry="editor.retry()"
         />
+
+        <p
+          v-if="viewOnlyText"
+          class="bg-muted text-muted-foreground border-b px-5 py-2 text-sm font-semibold"
+          role="status"
+          data-testid="view-only"
+        >
+          {{ viewOnlyText }}
+        </p>
 
         <div v-if="saveErrorText || editor.lostText.value" class="space-y-2 px-4 pt-2">
           <AlertMessage v-if="saveErrorText" variant="error">{{ saveErrorText }}</AlertMessage>

@@ -1090,6 +1090,7 @@
     },
     "order": {
       "crumb": "İş",
+      "openMeasure": "Ölçü",
       "notFound": "İş bulunamadı.",
       "backToCustomer": "{name}",
       "backToCustomers": "Müşterilere dön",
@@ -1107,11 +1108,6 @@
         "cancelLabel": "Vazgeç",
         "lastChange": "son değişiklik {time}"
       },
-      "tabs": {
-        "label": "İş bölümleri",
-        "measure": "Ölçü",
-        "summary": "Özet"
-      },
       "summary": {
         "noProducts": "Bu işte henüz perde yok.",
         "notIncluded": "İşe dahil değil",
@@ -1127,18 +1123,10 @@
       },
       "measure": {
         "rooms": "Odalar",
-        "windowCount": "{count} pencere",
-        "noRooms": "Bu işte oda yok.",
-        "noWindows": "Bu odada pencere yok.",
         "window": "Pencere {n}",
         "totalWidth": "Toplam genişlik",
         "leftHeight": "Sol yükseklik",
-        "rightHeight": "Sağ yükseklik",
-        "sketchLabel": "Pencere çizimi",
-        "edit": "Ölçüyü Düzenle",
-        "editLocked": "Düzenlemek için önce işi açın.",
-        "editCancelled": "İptal edilen iş düzenlenemez; önce iptali geri alın.",
-        "editHeld": "İş şu anda başka biri tarafından düzenleniyor."
+        "rightHeight": "Sağ yükseklik"
       },
       "edit": {
         "button": "Düzenle",
@@ -1315,7 +1303,6 @@
       "width": "genişliği",
       "segmentKind": "{n}. parça türü",
       "invalidNumber": "Geçerli bir sayı girin.",
-      "lockedOrder": "Bu iş tamamlanmış. Düzenlemek için önce iş sayfasından \"Düzenlemek için aç\" deyin.",
       "status": {
         "saving": "Kaydediliyor…",
         "saved": "Kaydedildi",
@@ -1491,6 +1478,11 @@
         "notSelected": "Seçilmedi",
         "back": "Geri",
         "close": "Kapat"
+      },
+      "viewOnly": {
+        "locked": "Ölçüler yalnız görüntülenir. Değiştirmek için iş sayfasından \"Düzenlemek için aç\" deyin.",
+        "plain": "Ölçüler yalnız görüntülenir.",
+        "held": "{name} bu işi düzenliyor. Değişiklikleri buradan canlı görürsünüz."
       }
     }
   },

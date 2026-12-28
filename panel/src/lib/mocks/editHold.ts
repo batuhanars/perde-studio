@@ -6,7 +6,7 @@ import {
 } from '@shared/domain/editHold'
 import { getPanelClientId } from '@/lib/clientId'
 import { ApiError } from '@/lib/errors'
-import { mockOrderLocked } from './companyData'
+import { mockCompanyDataPull, mockOrderLocked, mockRemoteEdit } from './companyData'
 import { delay } from './delay'
 
 /**
@@ -130,5 +130,7 @@ export function mockTabletTakeover(orderId: string): void {
 if (import.meta.env.VITE_USE_MOCKS === 'true' && typeof window !== 'undefined') {
   ;(window as unknown as { __perdeMock?: object }).__perdeMock = {
     tabletTakeover: mockTabletTakeover,
+    remoteEdit: mockRemoteEdit,
+    pull: mockCompanyDataPull,
   }
 }

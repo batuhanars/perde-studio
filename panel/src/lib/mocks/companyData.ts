@@ -873,6 +873,12 @@ export function mockOrderLocked(orderId: string): boolean {
   return row !== undefined && row.locked_at !== null && row.locked_at !== undefined
 }
 
+/** Elle deneme için (yalnız mock modu): başka bir cihaz bu satırı değiştirmiş gibi yapar. `__perdeMock.remoteEdit(tablo, id, sütunlar)`. */
+export function mockRemoteEdit(table: CloudTable, id: string, patch: Partial<CloudRow>): void {
+  const row = (currentCloud().tables[table] ?? []).find((candidate) => candidate.id === id)
+  if (row) Object.assign(row, patch)
+}
+
 function highestOrderNumber(payload: PulledPayload): number {
   return (payload.tables.orders ?? []).reduce(
     (max, row) => Math.max(max, Number(row.number) || 0),

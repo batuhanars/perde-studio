@@ -3,6 +3,7 @@ import type { EditHoldHolder } from './editHold';
 /**
  * Panel ölçü düzenleyicisinin tutuş yaşam döngüsü kuralları (Web D4a3): saf, zamanlayıcısız; panel yalnız çağırır.
  * Tutuş web'de 30 dk'da düşer (D1). Kullanıcı çalıştıkça (yazma ya da alana odak) süre tazelenir; hareketsiz sekme tutuşu tutmaz.
+ * Düşen tutuş kullanıcı dönünce sessizce yeniden alınır; yalnız iş başkasına geçtiyse uyarı çıkar (2026-12-28, sahibi).
  */
 
 /** Tutuşun sunucuda düşme süresi (web istemcisi, D1 sahibi kararı 2). */
@@ -32,9 +33,8 @@ export function holdOutcome(holder: Pick<EditHoldHolder, 'clientId'> | null, myC
   return holder.clientId === myClientId ? 'mine' : 'other';
 }
 
-/** Editör salt okunura geçerken üstte gösterilecek metin; `mine` için `null`. Kaydedilmemiş değişiklik varsa söyler. */
-export function holdLostText(outcome: HoldOutcome, hasUnsaved: boolean): string | null {
-  if (outcome === 'mine') return null;
-  const base = outcome === 'other' ? 'Düzenleme başka bir cihaza geçti.' : 'Süre doldu.';
+/** İş başka birine geçince editörün üstünde gösterilecek metin (süre dolması söylenmez, düzenleme kendiliğinden sürer). */
+export function holdLostText(hasUnsaved: boolean): string {
+  const base = 'Bu işi şu an başka biri düzenliyor.';
   return hasUnsaved ? `${base} Kaydedilmemiş değişiklikleriniz var.` : base;
 }

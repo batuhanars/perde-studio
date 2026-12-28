@@ -9,11 +9,10 @@ const { messageFor } = useErrorMessage()
 const { companyData, orderId, kind, order, customer, doc, phone, subject, body } =
   useOrderDocument()
 
-// Belgeler Özet sekmesinden açılır: dönüş de oraya.
+// Belgeler iş sayfasından açılır: dönüş de oraya.
 const backTo = computed(() => ({
   name: 'order',
   params: { id: orderId.value },
-  query: { tab: 'summary' },
 }))
 
 const page = ref<DocumentPageHandle | null>(null)

@@ -44,7 +44,7 @@ watchEffect(() => {
       : []),
     {
       label: formatOrderNumber(order.value.number),
-      to: { name: 'order', params: { id: orderId.value }, query: { tab: 'summary' } },
+      to: { name: 'order', params: { id: orderId.value } },
     },
   ]
 })

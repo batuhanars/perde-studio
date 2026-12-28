@@ -14,6 +14,7 @@ defineProps<{
   statusFailed: boolean
   retryVisible: boolean
   retryDisabled: boolean
+  finishLabel: string
 }>()
 const emit = defineEmits<{ back: []; finish: []; retry: [] }>()
 </script>
@@ -78,7 +79,7 @@ const emit = defineEmits<{ back: []; finish: []; retry: [] }>()
         data-testid="measure-finish"
         @click="emit('finish')"
       >
-        {{ $t('records.measureEdit.finish') }}
+        {{ finishLabel }}
       </button>
     </div>
   </header>

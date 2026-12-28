@@ -156,7 +156,7 @@ async function openJob(): Promise<void> {
   try {
     const orderId = await createOrder.mutateAsync(customer.value.id)
     notifySuccess(t('feedback.orderAdded'))
-    await router.push({ name: 'order', params: { id: orderId } })
+    await router.push({ name: 'order-measure', params: { id: orderId } })
   } catch (error) {
     notifyError(writeErrorText(error))
   }

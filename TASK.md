@@ -3052,3 +3052,12 @@ Taslak `contracts/TELEFON_T0_CONTRACT.md`. Aynı uygulama telefonda sade düzenl
 
 - [x] Son 12 Ay grafiği (ciro + alınan para, aya dokununca tutarlar) ve ödeme türü çubukları; emülatörde 1.0.30 üstüne kurulumla denendi
 - [ ] Play'e yükleme (sahibi)
+
+# İşe girince önce özet + "Süre doldu" uyarısı (1.0.38 / kod 39) — 2026-12-28
+
+`contracts/IS_GIRISI_OZET_CONTRACT.md`
+
+- [x] Panel: sekmeler kalktı, "Ölçü" düğmesi, tuval her işte açılır (gerekirse salt okunur), canlı izleme tuvalde
+- [x] Panel: süre dolunca düzenleme kendiliğinden sürer
+- [ ] Tablet: önce özet; emülatörde deneme
+- [ ] Play'e yükleme (sahibi)
