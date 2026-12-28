@@ -15,10 +15,8 @@ const TOP_BAR_HEIGHT = 68;
 
 interface TopBarProps {
   /**
-   * Geri düğmesi → müşteri detayına döner (contract §8). **iPad'de TEK çıkış
-   * yolu** (§5b: donanım geri tuşu yok) — `MeasurementScreen` bunu
-   * `router.back()` ile besliyor, çünkü bu ekrana her zaman müşteri
-   * detayından `router.push` ile gelinir.
+   * Geri düğmesi: geldiği ekrana döner (İş Özeti; yeni işte müşteri). **iPad'de TEK çıkış
+   * yolu** (§5b: donanım geri tuşu yok).
    */
   onBack: () => void;
   /** "Siparişi Tamamla": Sipariş Özeti ekranını açar (Sipariş Özeti Ö6). Durum değiştirmez. */

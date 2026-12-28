@@ -5,7 +5,7 @@ import { TOUCH } from '../../theme/layout';
 
 interface WarningStripProps {
   text: string;
-  /** "Eksikleri Gör": ölçü ekranına geri döner (özetten geri ile aynı). */
+  /** "Eksikleri Gör": ölçü ekranını açar. */
   onSeeMissing: () => void;
 }
 

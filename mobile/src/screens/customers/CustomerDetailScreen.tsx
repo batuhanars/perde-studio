@@ -91,8 +91,9 @@ export function CustomerDetailScreen({ customerId }: CustomerDetailScreenProps) 
     router.push(`/orders/${orderId}/measurement`);
   }
 
+  /** Var olan iş: önce özet (2026-12-28, sahibi); yeni iş doğrudan ölçü. */
   function goToOrder(orderId: string) {
-    router.push(`/orders/${orderId}/measurement`);
+    router.push(`/orders/${orderId}/summary`);
   }
 
   function handleArchiveCustomer() {

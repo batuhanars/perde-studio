@@ -73,7 +73,7 @@ export function CustomersScreen() {
   const grouped = isUnfilteredCustomerList({ query: deferredQuery, range: dateRange, filter, status });
 
   const goToCustomer = useCallback((id: string) => router.push(`/customers/${id}`), [router]);
-  const goToOrder = useCallback((orderId: string) => router.push(`/orders/${orderId}/measurement`), [router]);
+  const goToOrder = useCallback((orderId: string) => router.push(`/orders/${orderId}/summary`), [router]);
 
   return (
     <View className="flex-1">

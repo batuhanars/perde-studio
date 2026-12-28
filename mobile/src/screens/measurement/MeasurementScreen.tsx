@@ -82,7 +82,7 @@ import { TopBar } from './components/TopBar';
  *
  * **Sipariş bağlamı artık GERÇEK** (Sipariş Akışı Tur 1c-3, contract §8).
  * Geçici köprü (`demoOrderContext.ts`, `useEnsureDemoOrderSelected`) tamamen
- * kalktı — ekran her zaman müşteri detayından `router.push(`/orders/${id}/measurement`)`
+ * kalktı — ekran İş Özeti'nden ya da yeni iş açılınca müşteri detayından `router.push`
  * ile açılıyor, seçili sipariş zaten `createOrder`/`selectOrder` tarafından
  * kuruluyor. Seçili sipariş yokken ekran hiç render edilmiyor (`app/
  * measurement.tsx`in `selectedOrder` koruması, contract §8) —
@@ -95,12 +95,11 @@ import { TopBar } from './components/TopBar';
  * sürüklemeyi etkisizleştirir. Seçim, Sığdır ve yakınlaştırma serbest. Üstte
  * yeşil `LockedStrip` ("Düzenlemek için aç") ve üst düğme "Sipariş Özeti".
  *
- * **Geri düğmesi** (§5b: iPad'de TEK çıkış yolu). Bu ekrana her zaman
- * müşteri detayından `push` ile gelinir, bu yüzden `router.back()` doğru
- * hedefe (o siparişin ait olduğu müşteri detayına) döner — ayrıca bir
- * `customerId` taşımaya gerek yok.
+ * **Geri düğmesi** (§5b: iPad'de TEK çıkış yolu) `router.back()`: özetten gelindiyse özete, yeni işte müşteriye döner.
+ * **Sağ üst düğme** özete geçer: özet zaten alttaysa ona dönülür, yeni işte ölçünün yerine açılır. Böylece yığın hep
+ * "müşteri → özet" kalır, ekranlar üst üste birikmez.
  */
-export function MeasurementScreen() {
+export function MeasurementScreen({ openedFromSummary = false }: { openedFromSummary?: boolean }) {
   const router = useRouter();
   const [containerWidth, setContainerWidth] = useState(0);
   const [focusRoomId, setFocusRoomId] = useState<string | null>(null);
@@ -163,7 +162,9 @@ export function MeasurementScreen() {
           onComplete={() => {
             // Satır içi oda adı düzenlemesi açıksa özete geçmeden kaydedilir.
             useMeasurementStore.getState().commitEditingRoomName();
-            if (selectedOrderId !== null) router.push(`/orders/${selectedOrderId}/summary`);
+            if (selectedOrderId === null) return;
+            if (openedFromSummary && router.canGoBack()) router.back();
+            else router.replace(`/orders/${selectedOrderId}/summary`);
           }}
         />
 

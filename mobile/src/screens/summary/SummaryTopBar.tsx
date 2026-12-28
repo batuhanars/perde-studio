@@ -1,4 +1,4 @@
-import { View } from 'react-native';
+import { Pressable, View } from 'react-native';
 
 import { BackButton } from '../../components/shared/BackButton';
 import { EditHoldMenuButton } from '../../components/shared/EditHoldMenuButton';
@@ -7,6 +7,7 @@ import { orderDay } from '@shared/domain/archiveSearch';
 import { formatOrderNumber, isOrderCancelled, isOrderLockedOrCancelled, type Order } from '@shared/domain/order';
 import { useAccountReadOnly } from '../../store/authStore';
 import { useEditHolder } from '../../store/editHoldStore';
+import { TOUCH } from '../../theme/layout';
 import { DeliveryDateBox } from './DeliveryDateBox';
 
 /** Şerit yüksekliği: ölçü ekranı `TopBar`ıyla aynı (68, tasarım şeridi); tarih kutuları büyütürse uzar. */
@@ -16,6 +17,9 @@ interface SummaryTopBarProps {
   order: Order;
   subtitle: string;
   onBack: () => void;
+  /** "Ölçü" (odasız açık işte "Ölçü Al"): tuvali açar; tamamlanmış işte tuval salt okunurdur. */
+  measureLabel: string;
+  onOpenMeasurement: () => void;
   onDeliveryDateChange: (stored: string | null) => void;
   onOrderDateChange: (day: string) => void;
 }
@@ -26,7 +30,7 @@ interface SummaryTopBarProps {
  * Teslim D-g'de kalktı. Dar ekranda kutular oranla küçülür (`flexShrink`).
  * §5b: iPad'de donanım geri tuşu yok, geri düğmesi tek çıkış.
  */
-export function SummaryTopBar({ order, subtitle, onBack, onDeliveryDateChange, onOrderDateChange }: SummaryTopBarProps) {
+export function SummaryTopBar({ order, subtitle, onBack, measureLabel, onOpenMeasurement, onDeliveryDateChange, onOrderDateChange }: SummaryTopBarProps) {
   // Hesap salt okunur ya da sipariş başka istemcide düzenleniyor (Web D1): tarihler değişmez.
   const accountReadOnly = useAccountReadOnly();
   const editBlocked = useEditHolder(order.id) !== null;
@@ -65,6 +69,17 @@ export function SummaryTopBar({ order, subtitle, onBack, onDeliveryDateChange, o
           clearAccessibilityLabel="Teslim tarihini temizle"
         />
         <EditHoldMenuButton orderId={order.id} />
+        <Pressable
+          onPress={onOpenMeasurement}
+          accessibilityRole="button"
+          accessibilityLabel={measureLabel}
+          className="items-center justify-center rounded-xl bg-primary px-6"
+          style={{ minHeight: TOUCH.buttonMin }}
+        >
+          <AppText variant="body" className="font-sans-bold text-[16px] text-white">
+            {measureLabel}
+          </AppText>
+        </Pressable>
       </View>
     </View>
   );

@@ -49,7 +49,7 @@ type FormState = { kind: 'closed' } | { kind: 'new' } | { kind: 'edit'; item: Or
  * `LockedStrip`, iskonto ve aksesuar düzenleme kapalı. Belge düğmeleri (Teklif, Föy,
  * Sözleşme) kilitliyken kartta (`DocumentButtons`).
  */
-export function OrderSummaryScreen({ order, openedFromList = false }: { order: Order; openedFromList?: boolean }) {
+export function OrderSummaryScreen({ order }: { order: Order }) {
   const router = useRouter();
   const { width: screenWidth } = useWindowDimensions();
   const insets = useSafeAreaInsets();
@@ -89,15 +89,14 @@ export function OrderSummaryScreen({ order, openedFromList = false }: { order: O
   const bottomPadding = 24; // yalnız tasarım payı; sistem çubuğu payı kökte (Teslim X)
 
   function goBack() {
-    // Özet her zaman ölçü ekranından açılır; derin bağlantıyla doğrudan açıldıysa geri yığını boştur.
+    // Doğrudan açıldıysa geri yığını boştur: işin müşterisine dönülür.
     if (router.canGoBack()) router.back();
-    else router.replace(`/orders/${order.id}/measurement`);
+    else router.replace(`/customers/${order.customerId}`);
   }
 
-  /** "Eksikleri gör": Özet Ürün Takibi'nden açıldıysa geri yığınında ölçü ekranı yok, oraya gidilir. */
-  function seeMissing() {
-    if (openedFromList) router.replace(`/orders/${order.id}/measurement`);
-    else goBack();
+  /** "Ölçü" ve "Eksikleri Gör": tuval özetin üstüne açılır, geri dönünce özet kalır. */
+  function openMeasurement() {
+    router.push(`/orders/${order.id}/measurement?from=summary`);
   }
 
   function confirmRemove(item: OrderItem) {
@@ -153,6 +152,8 @@ export function OrderSummaryScreen({ order, openedFromList = false }: { order: O
         order={order}
         subtitle={summarySubtitle(customerName, order)}
         onBack={goBack}
+        measureLabel={order.rooms.length === 0 && !frozen ? 'Ölçü Al' : 'Ölçü'}
+        onOpenMeasurement={openMeasurement}
         onDeliveryDateChange={(stored) => setDeliveryDate(order.id, stored)}
         onOrderDateChange={(day) => setOrderDate(order.id, day)}
       />
@@ -164,7 +165,7 @@ export function OrderSummaryScreen({ order, openedFromList = false }: { order: O
       ) : lockedText !== null ? (
         <LockedStrip label={lockedText} onUnlock={accountReadOnly ? undefined : () => confirmUnlockOrder(order.id)} />
       ) : (
-        warning !== null && <WarningStrip text={warning} onSeeMissing={seeMissing} />
+        warning !== null && <WarningStrip text={warning} onSeeMissing={openMeasurement} />
       )}
 
       {reopenNotice !== null && <ReopenedNotice text={reopenNotice} strip />}

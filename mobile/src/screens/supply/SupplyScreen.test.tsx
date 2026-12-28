@@ -103,8 +103,7 @@ describe('Ürün Takibi ekranı', () => {
 
   it('müşteri adı işin Özet\'ini açar', () => {
     press(/^Özeti aç: /);
-    expect(mockPush).toHaveBeenCalledWith(`/orders/${orderId}/summary?from=supply`);
-    expect(ms().selectedOrderId).toBe(orderId);
+    expect(mockPush).toHaveBeenCalledWith(`/orders/${orderId}/summary`);
   });
 
   it('salt okunur hesapta seçim yok', () => {

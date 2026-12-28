@@ -67,9 +67,7 @@ export function SupplyScreen() {
 
   const open = useCallback(
     (orderId: string) => {
-      // Ölçü ekranından Özet'e geçişle aynı: sipariş seçilir ki düzenleme tutuşu alınsın / kimde olduğu görünsün.
-      useMeasurementStore.getState().selectOrder(orderId);
-      router.push(`/orders/${orderId}/summary?from=supply`);
+      router.push(`/orders/${orderId}/summary`);
     },
     [router]
   );
