@@ -132,7 +132,7 @@ withDefaults(defineProps<{ variant?: SkeletonVariant; count?: number }>(), {
     </Card>
 
     <!-- Tam ekran ölçü ekranı: üst çubuk, oda listesi, tuval. -->
-    <div v-else class="flex h-screen flex-col">
+    <div v-else class="flex h-dvh flex-col">
       <div class="flex h-[68px] shrink-0 items-center gap-3 border-b px-5">
         <Skeleton class="size-12 shrink-0 rounded-xl" />
         <div class="space-y-2">

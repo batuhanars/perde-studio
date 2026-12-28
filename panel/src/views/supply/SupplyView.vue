@@ -155,7 +155,7 @@ const {
                 {{ $t('supply.pending', { count: group.rows.length }) }}
                 <template v-if="group.brand?.phone">
                   ·
-                  <a :href="`tel:${group.brand.phone}`" class="hover:underline">
+                  <a :href="`tel:${group.brand.phone}`" class="touch-extend hover:underline">
                     {{ group.brand.phone }}
                   </a>
                 </template>

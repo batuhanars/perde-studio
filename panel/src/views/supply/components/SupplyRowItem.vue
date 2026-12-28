@@ -39,7 +39,7 @@ function choose(status: SupplyStatus): void {
       <div class="min-w-0 wrap-break-word">
         <RouterLink
           :to="{ name: 'order', params: { id: row.orderId }, query: { tab: 'summary' } }"
-          class="font-semibold hover:underline"
+          class="touch-extend font-semibold hover:underline"
         >
           {{ formatOrderNumber(row.orderNumber) }} {{ row.customerName }}
         </RouterLink>

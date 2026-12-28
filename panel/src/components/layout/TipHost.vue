@@ -87,7 +87,15 @@ function place() {
 useEventListener(document, 'pointerover', (event) => {
   if (event.pointerType !== 'touch') plan(tipOf(event))
 })
-useEventListener(document.documentElement, 'pointerleave', hide)
+// Parmakta ipucu yalnız pasif düğmenin nedeni için: dokununca açılır, sonraki dokunuşta kapanır.
+useEventListener(document, 'pointerup', (event) => {
+  if (event.pointerType !== 'touch') return
+  const tip = tipOf(event)
+  if (tip?.querySelector(':disabled')) plan(tip, true)
+})
+useEventListener(document.documentElement, 'pointerleave', (event) => {
+  if (event.pointerType !== 'touch') hide()
+})
 useEventListener(document, 'focusin', (event) => {
   if (event.target instanceof Element && event.target.matches(':focus-visible')) {
     plan(tipOf(event), true)

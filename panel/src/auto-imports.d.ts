@@ -361,6 +361,7 @@ declare global {
   const useToString: typeof import('@vueuse/core').useToString
   const useToday: typeof import('./composables/useToday').useToday
   const useToggle: typeof import('@vueuse/core').useToggle
+  const useTouchScreen: typeof import('./composables/useTouchScreen').useTouchScreen
   const useTransition: typeof import('@vueuse/core').useTransition
   const useUiStore: typeof import('./stores/ui').useUiStore
   const useUnreadSupportReplies: typeof import('./composables/useNotifications').useUnreadSupportReplies
@@ -784,6 +785,7 @@ declare module 'vue' {
     readonly useToString: UnwrapRef<typeof import('@vueuse/core')['useToString']>
     readonly useToday: UnwrapRef<typeof import('./composables/useToday')['useToday']>
     readonly useToggle: UnwrapRef<typeof import('@vueuse/core')['useToggle']>
+    readonly useTouchScreen: UnwrapRef<typeof import('./composables/useTouchScreen')['useTouchScreen']>
     readonly useTransition: UnwrapRef<typeof import('@vueuse/core')['useTransition']>
     readonly useUiStore: UnwrapRef<typeof import('./stores/ui')['useUiStore']>
     readonly useUnreadSupportReplies: UnwrapRef<typeof import('./composables/useNotifications')['useUnreadSupportReplies']>

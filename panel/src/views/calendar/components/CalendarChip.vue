@@ -20,7 +20,7 @@ function openEntry(): void {
   <component
     :is="link ? 'RouterLink' : 'button'"
     v-bind="link ? { to: link } : { type: 'button' }"
-    class="focus-visible:ring-ring flex w-full min-w-0 cursor-pointer items-center gap-1.5 rounded-md px-1.5 py-1 text-left text-xs font-medium outline-none hover:underline focus-visible:ring-2"
+    class="focus-visible:ring-ring flex w-full min-w-0 cursor-pointer items-center gap-1.5 rounded-md px-1.5 py-1 text-left text-xs font-medium outline-none hover:underline focus-visible:ring-2 pointer-coarse:min-h-8"
     :class="[item.tone, item.done && 'opacity-60']"
     :data-tip="item.label"
     :aria-label="item.label"

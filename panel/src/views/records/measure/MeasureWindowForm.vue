@@ -60,7 +60,7 @@ const total = computed(() => totalWidth(props.window.widthSegments))
 </script>
 
 <template>
-  <section class="space-y-3" :aria-label="$t('records.measureEdit.measures')">
+  <section class="@container space-y-3" :aria-label="$t('records.measureEdit.measures')">
     <h3
       class="text-text-label flex flex-wrap items-baseline gap-x-2 text-xs font-bold tracking-[0.1em] uppercase"
     >
@@ -86,8 +86,8 @@ const total = computed(() => totalWidth(props.window.widthSegments))
         data-testid="segment-row"
         @focusin="emit('select', segment.id)"
       >
-        <div class="flex min-h-11 items-center gap-1">
-          <div v-if="!readOnly" class="flex shrink-0">
+        <div class="stacked:flex-wrap flex min-h-11 items-center gap-1">
+          <div v-if="!readOnly" class="stacked:order-1 flex shrink-0">
             <button
               type="button"
               class="text-muted-foreground hover:bg-accent grid size-8 place-items-center rounded-md disabled:opacity-30"
@@ -107,10 +107,12 @@ const total = computed(() => totalWidth(props.window.widthSegments))
               <ArrowDown class="size-4" />
             </button>
           </div>
-          <span class="text-foreground min-w-0 flex-1 truncate text-sm font-semibold">
+          <span
+            class="text-foreground stacked:basis-[calc(100%-6.5rem)] stacked:pl-2 min-w-0 flex-1 truncate text-sm font-semibold"
+          >
             {{ segmentLabel(segment) }}
           </span>
-          <div class="w-24 shrink-0">
+          <div class="stacked:order-1 stacked:w-auto stacked:flex-1 w-24 shrink-0">
             <MeasureNumberInput
               :model-value="segment.width"
               :label="`${segmentLabel(segment)} ${index + 1} ${$t('records.measureEdit.width')}`"

@@ -14,6 +14,16 @@
 /* `.canvas-light` adası (ölçü ekranı, Web D7f) karanlık temadan etkilenmez: `dark:` sınıfları adada eşleşmez. */
 @custom-variant dark (&:is(.dark *):not(:is(.canvas-light, .canvas-light *)));
 
+/* Ölçü satırı iki sıraya bölünür: dar panel (adı ve sil düğmesi sığmaz) ya da parmak (düğmeler büyük). */
+@custom-variant stacked {
+  @container (width < 18.5rem) {
+    @slot;
+  }
+  @media (pointer: coarse) {
+    @slot;
+  }
+}
+
 @theme inline {
   --font-sans: 'Barlow', sans-serif;
   --font-heading: var(--font-sans);
@@ -375,6 +385,57 @@ html.panel-light [data-slot='sheet-content'] > button {
   min-width: 44px;
   align-items: center;
   justify-content: center;
+}
+
+/*
+ * Tam panel dokunmatikte (tablet, iPad): düzen aynı, dokunma hedefleri büyür. Fareyle hiçbir şey değişmez.
+ * 16 px altı yazı iPad'de kutuya dokununca sayfayı yakınlaştırır.
+ */
+@media (pointer: coarse) {
+  html:not(.panel-light) {
+    :is(
+      input:not([type='checkbox'], [type='radio'], [type='color']),
+      textarea,
+      select,
+      [data-slot='input']
+    ) {
+      font-size: 16px;
+    }
+    :is(
+      [data-slot='button'],
+      button[data-slot]:not([role='checkbox'], [role='switch']),
+      [data-slot='input'],
+      [role='menuitem'],
+      [role='option'],
+      nav a,
+      .touch-area button:not([role='checkbox'], [role='switch']),
+      .touch-area :is(input, select),
+      [role='dialog'] :is(input:not([type='checkbox'], [type='radio']), select)
+    ) {
+      min-height: 44px;
+    }
+    :is([data-slot='button'], .touch-area button:not([role='checkbox'], [role='switch'])) {
+      min-width: 44px;
+    }
+    [data-slot='tabs-list'] {
+      height: auto;
+    }
+    /* Görünüm küçük kalır, dokunma alanı büyür. */
+    :is([role='checkbox'], [role='switch'], .touch-extend) {
+      position: relative;
+    }
+    :is([role='checkbox'], [role='switch'], .touch-extend)::after,
+    /* Pencerenin kapatma çarpısı (16 px, zaten `absolute`). */
+    :is([data-slot='dialog-content'], [data-slot='sheet-content']) > button.absolute::after {
+      content: '';
+      position: absolute;
+      inset: -14px;
+    }
+    /* Pasif düğme dokunmayı yutmasın: nedeni saran `data-tip` söyler (`TipHost`). */
+    [data-tip] :disabled {
+      pointer-events: none;
+    }
+  }
 }
 
 /* Destek yazışması ve listesi (DR3): sonradan gelen öğe yumuşakça girer, ~3 sn renkli kalıp söner. */

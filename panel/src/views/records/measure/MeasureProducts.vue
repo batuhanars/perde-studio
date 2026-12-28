@@ -171,7 +171,7 @@ const rustikIds = computed(() => {
       <div class="flex min-h-8 items-center gap-2">
         <div class="flex min-w-0 flex-1 flex-wrap items-center gap-x-2 gap-y-1">
           <span
-            class="rounded px-2 py-0.5 text-[13px] font-bold tracking-[0.1em]"
+            class="rounded px-2 py-0.5 text-[13px] font-bold tracking-[0.1em] whitespace-nowrap"
             :class="TYPE_BADGE[unit[0].layer.type]"
           >
             {{ cardTitle(unit) }}

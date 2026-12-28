@@ -10,6 +10,8 @@ const FIT_MARGIN_PX = 40
 const FIT_MAX_SCALE = 1.5
 /** Bu kadar px'ten az hareket eden basış-bırakış "tıklama" sayılır, sürükleme değil. */
 const CLICK_SLOP_PX = 4
+/** Parmak basarken kayar; tablet uygulamasındaki eşik. */
+const TOUCH_SLOP_PX = 8
 
 function isEditable(target: EventTarget | null): boolean {
   const el = target as HTMLElement | null
@@ -21,7 +23,7 @@ function isEditable(target: EventTarget | null): boolean {
  * Ölçü tuvalinin kaydırma/yakınlaştırması (Web D5b), `@panzoom/panzoom` üzerinde Figma tarzı:
  * boş alanı (ve pencereleri) sürükle = kaydır; Boşluk + sürükle de kaydırır; Ctrl + tekerlek (touchpad sıkıştırma dahil)
  * imleç merkezli yakınlaştırır; tekerlek dikey, Shift + tekerlek yatay kaydırır. Yazı kutusu `panzoom-exclude`
- * sınıfıyla bu işleme katılmaz.
+ * sınıfıyla bu işleme katılmaz. Dokunmatikte tek parmak kaydırır, iki parmak yakınlaştırır.
  */
 export function useCanvasPanZoom(
   viewport: Ref<HTMLElement | null>,
@@ -32,7 +34,7 @@ export function useCanvasPanZoom(
   const view = ref({ x: 0, y: 0, scale: 1 })
   const spaceDown = ref(false)
   let instance: PanzoomObject | null = null
-  let downAt: { x: number; y: number } | null = null
+  let downAt: { x: number; y: number; slop: number } | null = null
 
   function viewportCenter(): { clientX: number; clientY: number } | null {
     const el = viewport.value
@@ -78,8 +80,14 @@ export function useCanvasPanZoom(
     instance.pan(-dx / s, -dy / s, { relative: true, animate: false })
   }
 
+  /** Tarayıcı savurmayı kendi kaydırması saymasın: sayarsa bırakıştan sonraki ilk dokunuşu yutar. */
+  function onTouchMove(event: TouchEvent): void {
+    if (event.cancelable) event.preventDefault()
+  }
+
   function onDown(event: PointerEvent): void {
-    downAt = { x: event.clientX, y: event.clientY }
+    const slop = event.pointerType === 'touch' ? TOUCH_SLOP_PX : CLICK_SLOP_PX
+    downAt = { x: event.clientX, y: event.clientY, slop }
   }
 
   function onKeyDown(event: KeyboardEvent): void {
@@ -95,7 +103,7 @@ export function useCanvasPanZoom(
   function wasDrag(event: MouseEvent): boolean {
     if (spaceDown.value) return true
     if (!downAt) return false
-    return Math.hypot(event.clientX - downAt.x, event.clientY - downAt.y) > CLICK_SLOP_PX
+    return Math.hypot(event.clientX - downAt.x, event.clientY - downAt.y) > downAt.slop
   }
 
   onMounted(() => {
@@ -120,6 +128,7 @@ export function useCanvasPanZoom(
     })
     parent.addEventListener('wheel', onWheel, { passive: false })
     parent.addEventListener('pointerdown', onDown, true)
+    parent.addEventListener('touchmove', onTouchMove, { passive: false })
     window.addEventListener('keydown', onKeyDown)
     window.addEventListener('keyup', onKeyUp)
   })
@@ -127,6 +136,7 @@ export function useCanvasPanZoom(
   onBeforeUnmount(() => {
     viewport.value?.removeEventListener('wheel', onWheel)
     viewport.value?.removeEventListener('pointerdown', onDown, true)
+    viewport.value?.removeEventListener('touchmove', onTouchMove)
     window.removeEventListener('keydown', onKeyDown)
     window.removeEventListener('keyup', onKeyUp)
     instance?.destroy()

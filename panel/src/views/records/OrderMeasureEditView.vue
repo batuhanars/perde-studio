@@ -106,8 +106,11 @@ editor.bindSelection({
   },
 })
 
+const { isTouch } = useTouchScreen()
+const NARROW_TABLET_PX = 900
 // Paneller (tablet `PanelHandle`): oda kalmayınca ikisi de açılır.
-const roomListOpen = ref(true)
+// Dik tutulan tablette tuvale yer kalsın diye oda listesi kapalı başlar.
+const roomListOpen = ref(!(isTouch.value && window.innerWidth < NARROW_TABLET_PX))
 const propertiesOpen = ref(true)
 watch(
   () => rooms.value.length,
@@ -471,7 +474,7 @@ onBeforeUnmount(() => {
 
 <template>
   <div
-    class="canvas-light bg-background text-foreground flex h-screen min-h-0 flex-col"
+    class="canvas-light bg-background text-foreground flex h-dvh min-h-0 flex-col"
     @focusin.capture="editor.markActive()"
     @pointerdown.capture="editor.markActive()"
   >
@@ -603,7 +606,7 @@ onBeforeUnmount(() => {
           </div>
 
           <aside
-            class="bg-background min-h-0 min-w-0 space-y-6 overflow-x-hidden overflow-y-auto border-l"
+            class="touch-area bg-background min-h-0 min-w-0 space-y-6 overflow-x-hidden overflow-y-auto border-l"
             :class="propertiesOpen ? 'p-4' : 'invisible'"
           >
             <template v-if="selectedWindow">

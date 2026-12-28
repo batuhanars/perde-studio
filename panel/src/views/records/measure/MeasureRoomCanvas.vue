@@ -61,6 +61,8 @@ const EDITOR_MIN_WIDTH_PX = 72
 const viewport = ref<HTMLElement | null>(null)
 const scene = ref<HTMLElement | null>(null)
 const { spaceDown, zoomIn, zoomOut, fit, wasDrag, view } = useCanvasPanZoom(viewport, scene)
+const { t } = useI18n()
+const { isTouch } = useTouchScreen()
 const { width: viewWidth, height: viewHeight } = useElementSize(viewport)
 
 /** Izgara renkleri: tablet `SKIA_COLORS.gridMinor/gridMajor` ile BİREBİR. */
@@ -218,7 +220,10 @@ function layersAtPoint(x: number, y: number, windowId: string): string[] {
 // --- Pencere sürükleme (tablet `useWindowDrag`, G10f): yalnız SEÇİLİ pencere, yalnız düzenlenebilirken ---
 /** Tabletin kaydırma/sürükleme eşiği (`PAN_THRESHOLD`, dp ≈ px): altı tıklamadır, üstü sürüklemedir. */
 const DRAG_THRESHOLD_PX = 8
+/** Ölçü baloncuğunun parmak için her yöne büyüyen payı (ekran px). */
+const TOUCH_PAD_PX = 10
 interface WindowDrag {
+  pointerId: number
   windowId: string
   startX: number
   startY: number
@@ -227,10 +232,12 @@ interface WindowDrag {
 }
 const drag = ref<{ windowId: string; dx: number; dy: number } | null>(null)
 let dragState: WindowDrag | null = null
+let lastTouch: { x: number; y: number } | null = null
 
 function endDrag(): void {
   window.removeEventListener('pointermove', onDragMove)
   window.removeEventListener('pointerup', onDragUp)
+  window.removeEventListener('pointercancel', onDragCancel)
   window.removeEventListener('keydown', onDragKey, true)
   dragState = null
   drag.value = null
@@ -241,6 +248,7 @@ function onWindowPointerDown(event: PointerEvent, windowId: string): void {
     props.readOnly ||
     spaceDown.value ||
     event.button !== 0 ||
+    !event.isPrimary ||
     windowId !== props.selectedWindowId
   )
     return
@@ -248,7 +256,9 @@ function onWindowPointerDown(event: PointerEvent, windowId: string): void {
   if (!win) return
   // Panzoom bu basışı görmez: kaydırma yerine pencere taşınır.
   event.stopPropagation()
+  lastTouch = null
   dragState = {
+    pointerId: event.pointerId,
     windowId,
     startX: event.clientX,
     startY: event.clientY,
@@ -257,12 +267,14 @@ function onWindowPointerDown(event: PointerEvent, windowId: string): void {
   }
   window.addEventListener('pointermove', onDragMove)
   window.addEventListener('pointerup', onDragUp)
+  window.addEventListener('pointercancel', onDragCancel)
   window.addEventListener('keydown', onDragKey, true)
 }
 
 function onDragMove(event: PointerEvent): void {
   const state = dragState
-  if (state === null) return
+  if (state === null || event.pointerId !== state.pointerId) return
+  lastTouch = { x: event.clientX, y: event.clientY }
   const dx = event.clientX - state.startX
   const dy = event.clientY - state.startY
   if (!state.active && Math.hypot(dx, dy) <= DRAG_THRESHOLD_PX) return
@@ -272,7 +284,32 @@ function onDragMove(event: PointerEvent): void {
   drag.value = { windowId: state.windowId, dx: dx / scale, dy: dy / scale }
 }
 
-function onDragUp(): void {
+function onDragCancel(event: PointerEvent): void {
+  if (event.pointerId === dragState?.pointerId) endDrag()
+}
+
+/**
+ * Pencere tutuluyken ikinci parmak: taşıma bırakılır, iki parmakla yakınlaştırma başlar. İlk basış Panzoom'dan
+ * saklanmıştı; parmağın bulunduğu yerden ona yeniden bildirilir.
+ */
+function onCanvasPointerDown(event: PointerEvent): void {
+  const state = dragState
+  if (state === null || event.pointerId === state.pointerId) return
+  const at = lastTouch ?? { x: state.startX, y: state.startY }
+  endDrag()
+  scene.value?.dispatchEvent(
+    new PointerEvent('pointerdown', {
+      bubbles: true,
+      pointerId: state.pointerId,
+      pointerType: event.pointerType,
+      clientX: at.x,
+      clientY: at.y,
+    }),
+  )
+}
+
+function onDragUp(event: PointerEvent): void {
+  if (event.pointerId !== dragState?.pointerId) return
   const state = dragState
   const moved = drag.value
   endDrag()
@@ -295,6 +332,11 @@ onBeforeUnmount(endDrag)
 function onHotspotClick(event: MouseEvent, target: MeasureTarget): void {
   event.stopPropagation()
   if (wasDrag(event)) return
+  // Parmakta çift tıklama yok: ölçüye dokununca kutusu açılır (tablet uygulaması gibi).
+  if (isTouch.value && !props.readOnly) {
+    void startEdit(target)
+    return
+  }
   viewport.value?.focus({ preventScroll: true })
   emit('selectTarget', target)
 }
@@ -312,6 +354,9 @@ function currentValue(target: MeasureTarget): Measurement | undefined {
   if (target.kind === 'height') return target.side === 'left' ? win.leftHeight : win.rightHeight
   return win.widthSegments.find((s) => s.id === target.segmentId)?.width
 }
+
+/** Parmakta kutu, çizim küçükken de okunur boyda kalır (küçük yazı iPad'de sayfayı yakınlaştırırdı). */
+const editorScale = computed(() => (isTouch.value ? Math.max(1, 1 / view.value.scale) : 1))
 
 const editorSpot = computed(() => {
   const target = editing.value
@@ -425,7 +470,7 @@ function onViewportKeydown(event: KeyboardEvent): void {
 }
 
 const helpOpen = ref(false)
-const SHORTCUT_KEYS = [
+const MOUSE_KEYS = [
   'pan',
   'zoom',
   'scroll',
@@ -437,6 +482,11 @@ const SHORTCUT_KEYS = [
   'undo',
   'redo',
 ] as const
+const TOUCH_KEYS = ['touchPan', 'touchZoom', 'touchEdit', 'touchMove'] as const
+const helpKeys = computed(() => (isTouch.value ? TOUCH_KEYS : MOUSE_KEYS))
+const helpTitle = computed(() =>
+  t(`records.measureEdit.canvas.shortcuts.${isTouch.value ? 'touchTitle' : 'title'}`),
+)
 
 function targetLabel(
   target: MeasureTarget | null,
@@ -455,7 +505,6 @@ function targetLabel(
     ?.widthSegments.findIndex((s) => s.id === target.segmentId)
   return t('records.measureEdit.canvas.widthLabel', { n: (index ?? 0) + 1 })
 }
-const { t } = useI18n()
 </script>
 
 <template>
@@ -467,6 +516,7 @@ const { t } = useI18n()
     class="canvas-light bg-paper relative size-full touch-none overflow-hidden outline-none select-none"
     :class="spaceDown ? 'cursor-grab' : ''"
     data-testid="measure-canvas"
+    @pointerdown.capture="onCanvasPointerDown"
     @keydown="onViewportKeydown"
   >
     <!-- Kareli zemin (tablet `CanvasGrid`): ince 20, kalın 100 aralık; kaydırma ve yakınlaştırmayla birlikte hareket eder. -->
@@ -545,7 +595,7 @@ const { t } = useI18n()
         "
         type="button"
         tabindex="-1"
-        class="hover:border-primary/40 absolute cursor-pointer rounded-md border-2 border-transparent"
+        class="hover:border-primary/40 absolute cursor-pointer rounded-md border-2 border-transparent after:absolute after:-inset-(--touch-pad) pointer-coarse:after:content-['']"
         :class="
           sameMeasureTarget(spot.target, selectedTarget) ? 'border-primary! bg-primary/10' : ''
         "
@@ -554,6 +604,7 @@ const { t } = useI18n()
           top: `${spot.top}px`,
           width: `${spot.width}px`,
           height: `${spot.height}px`,
+          '--touch-pad': `${TOUCH_PAD_PX / view.scale}px`,
         }"
         :aria-label="
           $t('records.measureEdit.canvas.editMeasure', { label: targetLabel(spot.target, t) })
@@ -581,6 +632,7 @@ const { t } = useI18n()
           left: `${editorSpot.left}px`,
           top: `${editorSpot.top}px`,
           width: `${editorSpot.width}px`,
+          scale: editorScale,
         }"
         data-testid="measure-inline-input"
         @keydown="onEditKeydown"
@@ -641,8 +693,8 @@ const { t } = useI18n()
         variant="outline"
         size="icon-sm"
         class="bg-card"
-        :aria-label="$t('records.measureEdit.canvas.shortcuts.open')"
-        :data-tip="$t('records.measureEdit.canvas.shortcuts.open')"
+        :aria-label="helpTitle"
+        :data-tip="helpTitle"
         :aria-expanded="helpOpen"
         @click="helpOpen = !helpOpen"
       >
@@ -652,12 +704,12 @@ const { t } = useI18n()
         v-if="helpOpen"
         class="bg-card text-foreground w-80 rounded-lg border p-3 text-sm shadow-md"
         role="dialog"
-        :aria-label="$t('records.measureEdit.canvas.shortcuts.title')"
+        :aria-label="helpTitle"
         data-testid="shortcut-help"
         @keydown.esc.stop="helpOpen = false"
       >
         <div class="mb-2 flex items-center justify-between">
-          <p class="font-bold">{{ $t('records.measureEdit.canvas.shortcuts.title') }}</p>
+          <p class="font-bold">{{ helpTitle }}</p>
           <Button
             variant="ghost"
             size="icon-sm"
@@ -668,7 +720,7 @@ const { t } = useI18n()
           </Button>
         </div>
         <ul class="space-y-1">
-          <li v-for="key in SHORTCUT_KEYS" :key="key">
+          <li v-for="key in helpKeys" :key="key">
             {{ $t(`records.measureEdit.canvas.shortcuts.items.${key}`) }}
           </li>
         </ul>

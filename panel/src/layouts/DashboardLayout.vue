@@ -28,11 +28,11 @@ watch(
   <!-- Tam ekran sayfa (ölçü düzenleyicisi): kenar çubuğu ve üst çubuk yok, ekranın tamamı sayfanındır. -->
   <component :is="lightShell.component()" v-if="useLightShell" />
 
-  <div v-else-if="route.meta.fullscreen" class="bg-background h-screen overflow-hidden">
+  <div v-else-if="route.meta.fullscreen" class="bg-background h-dvh overflow-hidden">
     <RouterView />
   </div>
 
-  <div v-else class="bg-background flex h-screen overflow-hidden">
+  <div v-else class="bg-background flex h-dvh overflow-hidden">
     <AppSidebar class="hidden flex-shrink-0 lg:flex" />
 
     <div class="flex min-w-0 flex-1 flex-col overflow-hidden">

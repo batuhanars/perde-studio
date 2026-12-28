@@ -223,7 +223,7 @@ watch(
                 v-for="type in CALENDAR_ITEM_TYPES"
                 :key="type"
                 type="button"
-                class="focus-visible:ring-ring flex cursor-pointer items-center gap-1.5 rounded-full border px-2.5 py-1 text-xs font-medium transition-colors outline-none focus-visible:ring-2"
+                class="focus-visible:ring-ring flex cursor-pointer items-center gap-1.5 rounded-full border px-2.5 py-1 text-xs font-medium transition-colors outline-none focus-visible:ring-2 pointer-coarse:min-h-10 pointer-coarse:px-3.5"
                 :class="
                   visible(type)
                     ? [ITEM_STYLE[type].tone, 'border-transparent']
