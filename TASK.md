@@ -3060,4 +3060,4 @@ Taslak `contracts/TELEFON_T0_CONTRACT.md`. Aynı uygulama telefonda sade düzenl
 - [x] Panel: sekmeler kalktı, "Ölçü" düğmesi, tuval her işte açılır (gerekirse salt okunur), canlı izleme tuvalde
 - [x] Panel: süre dolunca düzenleme kendiliğinden sürer
 - [x] Tablet: önce özet; emülatörde 1.0.30 üstüne kurulumla denendi
-- [ ] Play'e yükleme (sahibi)
+- [x] Play'e yükleme (sahibi, 2026-12-28 incelemeye gönderdi)
