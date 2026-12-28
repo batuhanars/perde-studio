@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import { Bell, CalendarDays, ChartColumn, ClipboardList } from 'lucide-vue-next'
+import { Bell, CalendarDays, ChartColumn, ClipboardList, PackageSearch } from 'lucide-vue-next'
 
 const route = useRoute()
 const { list } = useNotifications()
@@ -8,6 +8,7 @@ const unread = computed(() => list.data.value?.unreadCount ?? 0)
 const tabs = [
   { name: 'home', labelKey: 'light.tabs.today', icon: CalendarDays },
   { name: 'jobs', labelKey: 'light.tabs.jobs', icon: ClipboardList },
+  { name: 'supply', labelKey: 'light.tabs.supply', icon: PackageSearch },
   { name: 'notifications', labelKey: 'notifications.title', icon: Bell },
   { name: 'report', labelKey: 'light.tabs.report', icon: ChartColumn },
 ]
@@ -18,13 +19,13 @@ const active = computed(() => (route.name === 'order' ? 'jobs' : route.name))
 <template>
   <nav
     :aria-label="$t('layout.mainNav')"
-    class="bg-card grid shrink-0 grid-cols-4 border-t pb-[env(safe-area-inset-bottom)]"
+    class="bg-card grid shrink-0 grid-cols-5 border-t pb-[env(safe-area-inset-bottom)]"
   >
     <RouterLink
       v-for="tab in tabs"
       :key="tab.name"
       :to="{ name: tab.name }"
-      class="flex min-h-14 min-w-0 flex-col items-center justify-center gap-1 px-1 text-xs font-medium"
+      class="flex min-h-14 min-w-0 flex-col items-center justify-center gap-1 px-0.5 text-xs font-medium"
       :class="active === tab.name ? 'text-primary' : 'text-muted-foreground'"
       :aria-current="active === tab.name ? 'page' : undefined"
     >

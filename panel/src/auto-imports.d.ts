@@ -280,6 +280,7 @@ declare global {
   const useOrderEdit: typeof import('./composables/useOrderEdit').useOrderEdit
   const useOrderEditHold: typeof import('./composables/useOrderEditHold').useOrderEditHold
   const useOrderHeaderEdit: typeof import('./composables/useOrderHeaderEdit').useOrderHeaderEdit
+  const useOrderSupplierSheet: typeof import('./composables/useOrderSupplierSheet').useOrderSupplierSheet
   const useOverlayBack: typeof import('./composables/useOverlayBack').useOverlayBack
   const useOwnerWrite: typeof import('./composables/useOwnerWrite').useOwnerWrite
   const usePageLeave: typeof import('@vueuse/core').usePageLeave
@@ -332,6 +333,8 @@ declare global {
   const useStorageAsync: typeof import('@vueuse/core').useStorageAsync
   const useStyleTag: typeof import('@vueuse/core').useStyleTag
   const useSupplyMarking: typeof import('./composables/useSupplyMarking').useSupplyMarking
+  const useSupplySelection: typeof import('./composables/useSupplySelection').useSupplySelection
+  const useSupplySheet: typeof import('./composables/useSupplySheet').useSupplySheet
   const useSupplyTracking: typeof import('./composables/useSupplyTracking').useSupplyTracking
   const useSupportActions: typeof import('./composables/useSupport').useSupportActions
   const useSupportList: typeof import('./composables/useSupport').useSupportList
@@ -700,6 +703,7 @@ declare module 'vue' {
     readonly useOrderEdit: UnwrapRef<typeof import('./composables/useOrderEdit')['useOrderEdit']>
     readonly useOrderEditHold: UnwrapRef<typeof import('./composables/useOrderEditHold')['useOrderEditHold']>
     readonly useOrderHeaderEdit: UnwrapRef<typeof import('./composables/useOrderHeaderEdit')['useOrderHeaderEdit']>
+    readonly useOrderSupplierSheet: UnwrapRef<typeof import('./composables/useOrderSupplierSheet')['useOrderSupplierSheet']>
     readonly useOverlayBack: UnwrapRef<typeof import('./composables/useOverlayBack')['useOverlayBack']>
     readonly useOwnerWrite: UnwrapRef<typeof import('./composables/useOwnerWrite')['useOwnerWrite']>
     readonly usePageLeave: UnwrapRef<typeof import('@vueuse/core')['usePageLeave']>
@@ -752,6 +756,8 @@ declare module 'vue' {
     readonly useStorageAsync: UnwrapRef<typeof import('@vueuse/core')['useStorageAsync']>
     readonly useStyleTag: UnwrapRef<typeof import('@vueuse/core')['useStyleTag']>
     readonly useSupplyMarking: UnwrapRef<typeof import('./composables/useSupplyMarking')['useSupplyMarking']>
+    readonly useSupplySelection: UnwrapRef<typeof import('./composables/useSupplySelection')['useSupplySelection']>
+    readonly useSupplySheet: UnwrapRef<typeof import('./composables/useSupplySheet')['useSupplySheet']>
     readonly useSupplyTracking: UnwrapRef<typeof import('./composables/useSupplyTracking')['useSupplyTracking']>
     readonly useSupportActions: UnwrapRef<typeof import('./composables/useSupport')['useSupportActions']>
     readonly useSupportList: UnwrapRef<typeof import('./composables/useSupport')['useSupportList']>

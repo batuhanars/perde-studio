@@ -1798,7 +1798,8 @@
     "fullPanel": "Tam Panel",
     "lightView": "Sade Görünüm",
     "markAll": "Tümünü Okundu Yap",
-    "tabs": { "today": "Bugün", "jobs": "İşler", "report": "Rapor" },
+    "tabs": { "today": "Bugün", "jobs": "İşler", "supply": "Ürünler", "report": "Rapor" },
+    "supply": { "urgent": "Teslimi yakın", "clear": "Seçimi kaldır" },
     "contact": {
       "call": "Ara",
       "callName": "{name}, ara",
@@ -1826,7 +1827,8 @@
     },
     "job": {
       "money": "Ödeme",
-      "documentsLocked": "Teklif ve föy, iş tamamlanınca açılır.",
+      "supplierHint": "Markaya sipariş geçmek için",
+      "documentsLocked": "Teklif ve föyler, iş tamamlanınca açılır.",
       "documentsCancelled": "İptal edilen işin belgesi açılmaz.",
       "change": "Değiştir",
       "daysLeft": "{count} gün kaldı",

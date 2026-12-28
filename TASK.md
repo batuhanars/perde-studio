@@ -3037,7 +3037,8 @@ Taslak `contracts/TELEFON_T0_CONTRACT.md`. Aynı uygulama telefonda sade düzenl
 
 - [x] Prototip, sahibi onayladı (`design/telefon/takip-prototip.html`)
 - [x] Dev: SD1
-- [ ] PM: denetim, sahibinin telefonunda deneme, push
+- [x] PM: denetim, sahibinin telefonunda deneme, push
+- [x] SD1b: Ürünler sekmesi + işte Sipariş Föyü (sahibinin isteği), push
 
 # Tablet: Rapor'da grafik (1.0.37 / kod 38) — 2026-12-28
 

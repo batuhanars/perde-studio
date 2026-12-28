@@ -5,7 +5,7 @@
 **Turlar:** SD1 bu belge (ekranlar). SD2 PDF dosyası paylaşma. SD3 Ana Ekrana Ekle + anlık bildirim. SD2 ve SD3 bu turda yapılmaz, hazırlığı da eklenmez.
 
 ## 1. Kapsam dışı
-Yeni müşteri, randevu ekleme/düzenleme, ölçü, katalog, ayarlar, muhasebe, arşiv, ürün takibi, yönetici paneli. İşi Tamamla / kilit aç / iptal / iskonto / kapora da sade görünümde yok. Sunucu, migration, `shared/` kuralları, `mobile/`, `landing/` değişmez. `shared/`'da yeni kural gerekirse dur, PM'e sor. Yeni paket yok.
+Yeni müşteri, randevu ekleme/düzenleme, ölçü, katalog, ayarlar, muhasebe, arşiv, yönetici paneli. İşi Tamamla / kilit aç / iptal / iskonto / kapora da sade görünümde yok. Sunucu, migration, `shared/` kuralları, `mobile/`, `landing/` değişmez. `shared/`'da yeni kural gerekirse dur, PM'e sor. Yeni paket yok.
 
 ## 2. Görünüm seçimi
 - **Telefon** = ekranın kısa kenarı 600 px altı (`Math.min(screen.width, screen.height)`). Bilgisayarda pencere daraltmak sade görünümü açmaz; bilgisayar ve tablette hiçbir şey değişmez.
@@ -65,3 +65,10 @@ Dokunma alanı en az 44 px, giriş yazısı en az 16 px (iPhone yakınlaştırma
 
 ## 7. Çalışma kuralı
 Dev push ETMEZ, canlı buluta bağlanmaz (mock mod), `.env*` dosyalarına dokunmaz. `mobile/` altındaki commit edilmemiş beş dosya PM'indir: commit etme, geri alma. Commit yalnız kendi dosyaları. Contract dışı ihtiyaçta dur, yaz.
+
+## Ek: SD1b, Ürünler + Sipariş Föyü (2026-12-28, sahibinin telefon denemesinden sonraki isteği)
+
+- Beşinci sekme **Ürünler** (`/supply`): tam paneldeki Ürün Takibi'nin sade yüzü; süzgeç, tek tek ve toplu işaretleme, Geri Al, markaya Sipariş Föyü (`/supply/sheet/:brandKey`). Listeyi yazdırma sade görünümde yok.
+- İş sayfası, Belgeler: **Sipariş Föyü** satırı → marka seçimi → `/orders/:id/supplier-sheet/:brandKey`.
+- Mantık ortak: `useSupplySelection`, `useSupplySheet`, `useOrderSupplierSheet`; sade belge kabuğu `LightDocument`.
+- Pencereden sayfaya geçen kod önce `router.push`u bekler, sonra pencereyi kapatır (`useOverlayBack` kapanışta geri gider, geçişi iptal eder).

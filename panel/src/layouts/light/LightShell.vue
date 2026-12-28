@@ -2,7 +2,7 @@
 import { ChevronLeft } from 'lucide-vue-next'
 import LightTabBar from './LightTabBar.vue'
 
-/** Telefondaki sade yerleşim: içerik + altta dört sekme. Canlı sinyal `DashboardLayout`ta bir kez kurulur. */
+/** Telefondaki sade yerleşim: içerik + altta beş sekme. Canlı sinyal `DashboardLayout`ta bir kez kurulur. */
 const route = useRoute()
 const { t } = useI18n()
 const goBack = useGoBack()

@@ -13,18 +13,25 @@ const props = defineProps<{ open: boolean; order: Order; state: PersistedState }
 const emit = defineEmits<{ close: [] }>()
 
 const router = useRouter()
+// Sade görünümde alttan açılır (`OrderEditSheet` gibi).
+const { isLight } = usePanelView()
 const summary = computed(() => panelSupplierSummary(props.order, props.state))
 const warning = computed(() => noProductWarning(summary.value.noProductCount))
 
-function pick(key: string): void {
+// Önce geçiş, sonra kapanış: sade görünümde kapanan pencere "geri" çalıştırır ve geçişi iptal ederdi.
+async function pick(key: string): Promise<void> {
+  await router.push({ name: 'order-supplier-sheet', params: { id: props.order.id, brandKey: key } })
   emit('close')
-  void router.push({ name: 'order-supplier-sheet', params: { id: props.order.id, brandKey: key } })
 }
 </script>
 
 <template>
   <Sheet :open="open" @update:open="(value) => !value && emit('close')">
-    <SheetContent side="right" class="gap-0 p-0">
+    <SheetContent
+      :side="isLight ? 'bottom' : 'right'"
+      class="gap-0 p-0"
+      :class="isLight && 'max-h-[85dvh] rounded-t-2xl'"
+    >
       <SheetHeader class="border-b p-6">
         <SheetTitle>{{ $t('records.document.supplier.title') }}</SheetTitle>
         <SheetDescription>{{ $t('records.document.supplier.pick') }}</SheetDescription>

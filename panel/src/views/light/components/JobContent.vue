@@ -39,7 +39,7 @@ const edit = useOrderEdit(() => props.order)
     </div>
 
     <JobMoney :order="order" :edit="edit" />
-    <JobDocuments :order="order" :shop-name="state.settings.shopName" />
+    <JobDocuments :order="order" :state="state" />
     <JobDelivery :order="order" />
     <JobRooms :order="order" :state="state" :edit="edit" />
 

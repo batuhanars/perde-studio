@@ -1,16 +1,10 @@
 <script setup lang="ts">
 import { Check, Minus, Printer, Search, Send } from 'lucide-vue-next'
-import type { SupplyMarkTarget } from '@shared/domain/supplyMarking'
 import { supplyStatusLabel, type SupplyStatus } from '@shared/domain/supplyStatus'
-import { supplySheetBlockedReason, supplySheetSelection } from '@shared/domain/supplySheet'
-import type {
-  PendingSupplyStatus,
-  SupplyTrackingGroup,
-  SupplyTrackingRow,
-} from '@shared/domain/supplyTracking'
+import type { PendingSupplyStatus } from '@shared/domain/supplyTracking'
 import { useSupplyMarking } from '@/composables/useSupplyMarking'
+import { useSupplySelection } from '@/composables/useSupplySelection'
 import { useSupplyTracking } from '@/composables/useSupplyTracking'
-import { rememberSheetSelection } from '@/lib/supplySheetHandoff'
 import SupplyRowItem from './components/SupplyRowItem.vue'
 
 /** Ürün Takibi (`/supply`): bütün işlerin mağazaya gelmemiş ürünleri, markaya göre; toplu işaretleme. */
@@ -19,8 +13,6 @@ const { busy, error, outcome, mark, undo, dismiss } = useSupplyMarking()
 const { canWrite } = useOwnerWrite()
 const { messageFor } = useErrorMessage()
 const route = useRoute()
-const router = useRouter()
-const { t } = useI18n()
 
 const ALL = 'all'
 const MARK_STATUSES: readonly SupplyStatus[] = ['ordered', 'in_production', 'in_shop']
@@ -40,62 +32,18 @@ const brand = computed({
   set: (value) => setFilter({ brand: value === ALL ? null : value }),
 })
 
-// Seçim: süzgeçle görünmez olan satır seçili kalmaz.
-const selected = ref<ReadonlySet<string>>(new Set())
-const visibleRows = computed<SupplyTrackingRow[]>(
-  () => filtered.value?.groups.flatMap((group) => group.rows) ?? [],
-)
-watch(visibleRows, (rows) => {
-  if (selected.value.size === 0) return
-  const visible = new Set(rows.map((row) => row.key))
-  selected.value = new Set([...selected.value].filter((key) => visible.has(key)))
-})
-
-function setSelected(keys: readonly string[], on: boolean): void {
-  const next = new Set(selected.value)
-  for (const key of keys) {
-    if (on) next.add(key)
-    else next.delete(key)
-  }
-  selected.value = next
-}
-
-const groupState = (rows: readonly SupplyTrackingRow[]): boolean | 'indeterminate' => {
-  const count = rows.filter((row) => selected.value.has(row.key)).length
-  if (count === 0) return false
-  return count === rows.length ? true : 'indeterminate'
-}
-
-// Sipariş Geç (SG2): firma adı yoksa ya da karttan föye girecek satır yoksa düğme pasif.
-const shopNameMissing = computed(() => companyData.data.value?.settings.shopName === null)
-
-const canOrder = (group: SupplyTrackingGroup): boolean =>
-  !shopNameMissing.value &&
-  supplySheetSelection(group, selected.value, companyData.data.value?.orders ?? []).layers.length >
-    0
-
-/** Pasif düğmenin nedeni (`title` + ekran okuyucu); firma adı eksikse sayfadaki uyarı metni. */
-const blockedReason = (group: SupplyTrackingGroup): string | null =>
-  shopNameMissing.value
-    ? t('records.document.shopNameMissing')
-    : supplySheetBlockedReason(group, selected.value, companyData.data.value?.orders ?? [])
-
-function openSheet(group: SupplyTrackingGroup): void {
-  rememberSheetSelection(group.key, selected.value)
-  void router.push({ name: 'supply-sheet', params: { brandKey: group.key }, query: route.query })
-}
-
-const targetOf = (row: SupplyTrackingRow): SupplyMarkTarget => ({
-  orderId: row.orderId,
-  target: row.target,
-})
-
-async function markSelected(status: SupplyStatus): Promise<void> {
-  const rows = visibleRows.value.filter((row) => selected.value.has(row.key))
-  const skipped = await mark(rows.map(targetOf), status)
-  // Yazılamayanlar seçili kalır; istek bütün olarak düştüyse seçim olduğu gibi durur.
-  if (skipped !== null) selected.value = new Set(skipped)
-}
+const {
+  selected,
+  setSelected,
+  clearSelected,
+  groupState,
+  shopNameMissing,
+  canOrder,
+  blockedReason,
+  openSheet,
+  targetOf,
+  markSelected,
+} = useSupplySelection({ companyData, filtered, mark })
 </script>
 
 <template>
@@ -308,7 +256,7 @@ async function markSelected(status: SupplyStatus): Promise<void> {
             >
               {{ supplyStatusLabel(status) }}
             </Button>
-            <Button size="sm" variant="ghost" :disabled="busy" @click="selected = new Set()">
+            <Button size="sm" variant="ghost" :disabled="busy" @click="clearSelected">
               {{ $t('supply.cancel') }}
             </Button>
           </div>

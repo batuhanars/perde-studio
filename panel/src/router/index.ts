@@ -17,6 +17,19 @@ const documentViews = {
   light: lazyView(() => import('@/views/light/JobDocumentView.vue')),
 }
 
+const supplyViews = {
+  full: lazyView(() => import('@/views/supply/SupplyView.vue')),
+  light: lazyView(() => import('@/views/light/SupplyView.vue')),
+}
+const supplySheetViews = {
+  full: lazyView(() => import('@/views/supply/SupplySheetView.vue')),
+  light: lazyView(() => import('@/views/light/SupplySheetView.vue')),
+}
+const orderSupplierSheetViews = {
+  full: lazyView(() => import('@/views/records/OrderSupplierSheetView.vue')),
+  light: lazyView(() => import('@/views/light/JobSupplierSheetView.vue')),
+}
+
 /** Yalnız sade görünümde olan adresler; tam görünümde karşılığına gider. */
 const lightOnly = (fullName: string) => () =>
   usePanelView().isLight.value ? true : { name: fullName }
@@ -135,8 +148,10 @@ const router = createRouter({
         {
           path: 'orders/:id/supplier-sheet/:brandKey',
           name: 'order-supplier-sheet',
-          component: () => import('@/views/records/OrderSupplierSheetView.vue'),
+          component: switchedView(orderSupplierSheetViews),
           meta: {
+            light: 'bare',
+            views: orderSupplierSheetViews,
             requiresAuth: true,
             companyOnly: true,
             titleKey: 'records.order.crumb',
@@ -152,8 +167,14 @@ const router = createRouter({
         {
           path: 'supply',
           name: 'supply',
-          component: () => import('@/views/supply/SupplyView.vue'),
-          meta: { requiresAuth: true, companyOnly: true, titleKey: 'nav.supply' },
+          component: switchedView(supplyViews),
+          meta: {
+            requiresAuth: true,
+            companyOnly: true,
+            titleKey: 'nav.supply',
+            light: 'screen',
+            views: supplyViews,
+          },
         },
         {
           path: 'supply/document',
@@ -169,8 +190,10 @@ const router = createRouter({
         {
           path: 'supply/sheet/:brandKey',
           name: 'supply-sheet',
-          component: () => import('@/views/supply/SupplySheetView.vue'),
+          component: switchedView(supplySheetViews),
           meta: {
+            light: 'bare',
+            views: supplySheetViews,
             requiresAuth: true,
             companyOnly: true,
             titleKey: 'nav.supply',

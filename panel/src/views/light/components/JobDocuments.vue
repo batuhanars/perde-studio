@@ -1,19 +1,23 @@
 <script setup lang="ts">
 import { ChevronRight } from 'lucide-vue-next'
 import { isOrderCancelled, type Order } from '@shared/domain/order'
+import type { PersistedState } from '@shared/persistence/buildState'
 import {
   documentKinds,
   documentsAvailable,
   panelDocumentTitle,
   type PanelDocumentKind,
 } from '@/lib/orderDocument'
+import OrderSupplierPicker from '@/views/records/components/OrderSupplierPicker.vue'
 import LightSection from './LightSection.vue'
 
 /** Belge satırları; açılma koşulu tam panelle aynı (`documentsAvailable` + firma adı). */
-const props = defineProps<{ order: Order; shopName: string | null }>()
+const props = defineProps<{ order: Order; state: PersistedState }>()
 const { t } = useI18n()
 
 const available = computed(() => documentsAvailable(props.order))
+const shopName = computed(() => props.state.settings.shopName)
+const pickerOpen = ref(false)
 const kinds = computed(() => documentKinds(props.order))
 
 function label(kind: PanelDocumentKind): string {
@@ -39,6 +43,21 @@ function label(kind: PanelDocumentKind): string {
         <span class="text-foreground min-w-0 flex-1 font-semibold">{{ label(kind) }}</span>
         <ChevronRight class="text-muted-foreground size-5 shrink-0" aria-hidden="true" />
       </RouterLink>
+      <button type="button" class="light-row" @click="pickerOpen = true">
+        <span class="min-w-0 flex-1">
+          <span class="text-foreground block font-semibold">
+            {{ t('records.document.supplier.title') }}
+          </span>
+          <span class="text-muted-foreground block text-sm">{{ t('light.job.supplierHint') }}</span>
+        </span>
+        <ChevronRight class="text-muted-foreground size-5 shrink-0" aria-hidden="true" />
+      </button>
+      <OrderSupplierPicker
+        :open="pickerOpen"
+        :order="order"
+        :state="state"
+        @close="pickerOpen = false"
+      />
     </template>
   </LightSection>
 </template>
