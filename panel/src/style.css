@@ -344,6 +344,7 @@ html.panel-light :is(input, select, textarea) {
 html.panel-light
   [data-light-wrapped]
   :is(
+    [data-slot='button'],
     button:not([role='checkbox'], [role='switch']),
     input:not([type='checkbox'], [type='radio'])
   ) {
