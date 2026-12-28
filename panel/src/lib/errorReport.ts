@@ -6,7 +6,7 @@ import { scrubRoute, scrubStack, scrubText } from '@/lib/errorScrub'
 
 /** Yayın değişimi ve tarayıcı gürültüsü: panelin hatası değil. */
 const IGNORED =
-  /dynamically imported module|importing a module script failed|loading (css )?chunk|preload css|resizeobserver loop|^script error\.?$|jwt expired|auth session missing|permission denied/i
+  /dynamically imported module|importing a module script failed|valid javascript mime type|loading (css )?chunk|preload css|resizeobserver loop|^script error\.?$|jwt expired|auth session missing|permission denied/i
 
 const IGNORED_NAMES = new Set(['AbortError', 'CancelledError'])
 
