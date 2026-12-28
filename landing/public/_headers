@@ -1,0 +1,6 @@
+# Başka site içine gömülemez; yalnız HTTPS; kullanılmayan cihaz izinleri kapalı.
+/*
+  Content-Security-Policy: frame-ancestors 'self'; base-uri 'self'; object-src 'none'
+  X-Frame-Options: SAMEORIGIN
+  Strict-Transport-Security: max-age=31536000
+  Permissions-Policy: camera=(), microphone=(), geolocation=()
