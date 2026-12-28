@@ -1,0 +1,67 @@
+# Panel sade görünüm: telefonda iş takibi (SD)
+
+**Karar:** 2026-12-28, sahibi onayladı ve devretti. Telefonda panel sade açılır; iPhone ve Android aynı. Kural: **bilgi verir, küçük işleri halleder.** Tasarım referansı `design/telefon/takip-prototip.html` (düzen ve oranlar oradan; renk, yazı tipi ve bileşenler panelin kendisinden, iki tema). Çelişkide bu belge kazanır.
+
+**Turlar:** SD1 bu belge (ekranlar). SD2 PDF dosyası paylaşma. SD3 Ana Ekrana Ekle + anlık bildirim. SD2 ve SD3 bu turda yapılmaz, hazırlığı da eklenmez.
+
+## 1. Kapsam dışı
+Yeni müşteri, randevu ekleme/düzenleme, ölçü, katalog, ayarlar, muhasebe, arşiv, ürün takibi, yönetici paneli. İşi Tamamla / kilit aç / iptal / iskonto / kapora da sade görünümde yok. Sunucu, migration, `shared/` kuralları, `mobile/`, `landing/` değişmez. `shared/`'da yeni kural gerekirse dur, PM'e sor. Yeni paket yok.
+
+## 2. Görünüm seçimi
+- **Telefon** = ekranın kısa kenarı 600 px altı (`Math.min(screen.width, screen.height)`). Bilgisayarda pencere daraltmak sade görünümü açmaz; bilgisayar ve tablette hiçbir şey değişmez.
+- Telefonda varsayılan sade. Seçim cihazda saklanır (`localStorage`, `panel-view`: `light` | `full`; okuma/yazma `try/catch`, bozuk değer = varsayılan). Çıkışta silinmez.
+- Hesap menüsünde **"Tam Panel"**; tam panelde profil menüsünde, yalnız telefonda, **"Sade Görünüm"**. İkisi de ana sayfaya götürür.
+- Firmasız yönetici her zaman tam panel görür.
+- Karar tek yerde (`usePanelView` gibi bir composable); ekranlar `screen` okumaz.
+
+## 3. Adresler ve yerleşim
+- Mevcut adresler aynı kalır; aynı adres seçime göre sade ya da tam ekranı çizer: `/` (Bugün ↔ ana sayfa), `/orders/:id`, `/orders/:id/documents/:kind`. Böylece bildirim ve paylaşılan bağlantılar iki görünümde de çalışır.
+- Yeni adresler: `/jobs`, `/notifications`, `/report`. Tam görünümde açılırsa `/jobs` → `/customers`, diğer ikisi → `/`.
+- Hesap menüsünden açılan sayfalar (`account`, `packages` ve ödeme adımı, `payments`, `support*`) mevcut görünümleriyle, sade yerleşimin içinde açılır: üstte sayfa adı + geri, altta sekmeler. Bu sayfaların içeriği değişmez.
+- Sade görünümde kalan adreslerden biri (katalog, müşteri, takvim …) doğrudan açılırsa tam yerleşimle çizilir; saklanan seçim değişmez.
+- Sade yerleşim: içerik + altta dört sekme (Bugün, İşler, Bildirimler + okunmamış sayısı, Rapor). Belge ekranında sekme yok. `useLiveSignals` iki yerleşimde de tam bir kez kurulur. Yükseklik `dvh`; alt/üst güvenli alan (`env(safe-area-inset-*)`) hesaba katılır.
+- Tam ve sade ekranların kodu ayrı parça olarak yüklenir; telefonda tam panelin ekranları indirilmez.
+
+## 4. Ekranlar
+Veri `useCompanyData` + mevcut `shared/` fonksiyonları. Para, sayım ve arama için yeni hesap yazılmaz. Bekleme `LoadingSkeleton`, hata `QueryState`.
+
+**Bugün.** Başlık + gün + firma adı; sağ üstte hesap düğmesi (logo ya da baş harf). Sırayla:
+1. Ana sayfadaki uyarılar aynen: pasif hesap, silme talebi, süre bitiyor / salt okunur, bekleyen ödeme, ilk müşteriye kadar `WelcomeSteps`.
+2. Bugünün takvim kayıtları (`useCalendarEntries(bugün, bugün)`): saatliler saat sırasıyla, saatsizler sonra, yapılanlar soluk. Müşterili kayıtta ara düğmesi. Satıra dokununca alttan açılan pencere: tür, saat, not, müşteri adresi, Ara / WhatsApp / Yol Tarifi, müşterinin açık işleri (dokununca iş). Kayıt yoksa "Bugün randevu yok."
+3. Yaklaşan Teslimler: `upcomingDeliveries` 14 gün. **Açık işler**; tarihi geçenler üstte "3 gün geçti". Altında mağazada olmayan ürün sayısı (`notInShopCount`). **Prototip burada yanlış: tamamlanmış işleri gösteriyor.**
+4. Alacaklar: `receivables` toplamı ve en yüksek üç **iş**.
+
+**İşler.** Arama (`searchArchive`, arşivli hariç, sonuç iş satırları, yeniden eskiye) + `CUSTOMER_STATUS_FILTERS` çipleri (iş durumuna göre, `matchesOrderStatus`). Satır: müşteri, iş no, tarih, `OrderStatusBadge`; tamamlanmışta kalan tutar ya da "Ödendi". Uzun listede sayfalama (`usePagedList`/`ListPager`). Aramada bellekte süzme, `useDeferredValue` karşılığı gecikme gerekiyorsa mevcut `useArchiveSearch` ne yapıyorsa o. Arama ve çip, işten geri dönünce korunur (adres sorgusu).
+
+**İş.** Müşteri adı, iş no, tarih, durum. Sırayla:
+1. Ara (`tel:`), WhatsApp (`whatsappUrl`), Yol Tarifi (`https://www.google.com/maps/search/?api=1&query=`). Telefonu ya da adresi olmayanda o düğme yok.
+2. Para: `orderMoney`. Tutar hesaplanamıyorsa (eksik ölçü/fiyat) panelin bugünkü davranışı; uydurma sıfır yazılmaz. **Ödeme Ekle** → mevcut `OrderPaymentSheet`; ödemeler listesi, dokununca düzeltme. Kapora ve iskonto yalnız gösterilir. **Prototipteki "kalandan büyük olamaz" engeli yok:** kural panelde ne ise o.
+3. Belgeler: Müşteri Teklifi, İmalat Föyü (yalnız kilitli işte, `documentsAvailable`; firma adı boşsa `ShopNameMissingNotice`). Değilse tek satır açıklama: "Teklif ve föy, iş tamamlanınca açılır." İmzalı sözleşme varsa Satış Sözleşmesi satırı da.
+4. Teslim tarihi: göster, değiştir. `OrderHeaderEdit`teki kaydetme akışı ortak hale getirilir; kopyalanmaz.
+5. Odalar ve ürünler: ad, ölçü, kumaş/model, `SupplyStatusMenu`. Aksesuarlar da listede.
+6. İş notu varsa (salt okunur).
+Bütün yazmalar mevcut tutuş yoluyla (`useOrderEdit`, tek örnek). Tutuş başkasındaysa `OrderEditHold` satırı görünür ve düğmeler pasif. Salt okunur abonelik, pasif hesap ve iptal işte yazma düğmeleri tam paneldeki kurallarla aynı davranır.
+
+**Belge.** `DocumentPage` telefonda ekrana sığmış açılır, iki parmakla büyür, çift dokunma sığdırır/büyütür. Altta **Yazdır** ve **Gönder** (`DocumentSendMenu`). Tam paneldeki belge görünümü değişmez.
+
+**Bildirimler.** `useNotifications` listesi, okundu işareti, "Tümünü Okundu Yap". Dokununca zildeki yere; takvim bildirimleri sade görünümde Bugün'e (`appointment_soon` ilgili kaydın penceresini açar). Yönlendirme zille ortak tek fonksiyon olur. "Bildirimleri Aç" kartı bu turda YOK.
+
+**Rapor.** Bu Ay / Geçen Ay (`reportPresetRange`): satış, alınan ödeme, bugünkü alacak, açık iş. Son altı ay satış (`monthlySeries`), ödeme türleri (`buildReport`). chart.js yüklenmez, çubuklar HTML. "Ayrıntılı rapor tam panelde." notu.
+
+**Hesap menüsü** (alttan açılır): ad, firma, Hesabım, Paketler, Ödemeler, Destek, tema, Tam Panel, Çıkış Yap.
+
+## 5. Arayüz kuralları
+Dokunma alanı en az 44 px, giriş yazısı en az 16 px (iPhone yakınlaştırmasın), 320 px'te yatay taşma yok. İç içe pencere en çok bir kat. Metin Türkçe, `locales`'ten; kod İngilizce. Her işlem bildirim gösterir. Android geri / iPhone kaydırma: pencere açıksa önce o kapanır, sayfa değişmez.
+
+## 6. Kabul
+- [ ] `npm run build`, `npm run lint` temiz; `mobile` jest ve tsc geçer (shared'a dokunulduysa)
+- [ ] Mock veriyle 320, 360, 390 px, açık ve koyu: dört sekme, iş, iki belge, hesap menüsü, takvim penceresi; taşma ve konsol hatası yok
+- [ ] Ödeme ekle/düzelt/sil, teslim tarihi, ürün durumu: kaydolur, Bugün ve Rapor'da yansır
+- [ ] Tutuş başkasında, salt okunur, pasif, kilitli, iptal, eksik ölçülü, sıfır müşterili firma
+- [ ] Tam Panel ↔ Sade Görünüm, yenilemeden sonra korunur; bildirim ve iş bağlantısı iki görünümde açılır
+- [ ] Bilgisayarda 1440 ve 390 px daraltılmış pencere: önce/sonra görüntüsü aynı
+- [ ] Telefonda ilk açılışta indirilen dosya boyutu önce/sonra yazılır
+- [ ] PM denetimi, sahibinin telefonunda deneme
+
+## 7. Çalışma kuralı
+Dev push ETMEZ, canlı buluta bağlanmaz (mock mod), `.env*` dosyalarına dokunmaz. `mobile/` altındaki commit edilmemiş beş dosya PM'indir: commit etme, geri alma. Commit yalnız kendi dosyaları. Contract dışı ihtiyaçta dur, yaz.

@@ -3028,3 +3028,13 @@ Taslak `contracts/TELEFON_T0_CONTRACT.md`. Aynı uygulama telefonda sade düzenl
 - [x] Sahibi §3 ekran davranışını onaylar (2026-12-28, prototip `design/telefon/prototip.html`)
 - [x] Dev: T0
 - [ ] PM: emülatör doğrulaması, sonra sahibinin telefonunda deneme
+
+**ASKIDA (2026-12-28):** sahibi telefonunda denedi; telefonda ölçü şimdilik yok, yerine panelin sade görünümü.
+
+# Panel sade görünüm: telefonda iş takibi (SD1) — 2026-12-28
+
+`contracts/PANEL_SADE_CONTRACT.md`
+
+- [x] Prototip, sahibi onayladı (`design/telefon/takip-prototip.html`)
+- [ ] Dev: SD1
+- [ ] PM: denetim, sahibinin telefonunda deneme, push
