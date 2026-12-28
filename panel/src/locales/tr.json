@@ -1809,6 +1809,9 @@
       "agenda": "Randevular",
       "noAgenda": "Bugün randevu yok.",
       "openJobs": "Açık işler",
+      "days": "gün",
+      "late": "gün geçti",
+      "dueToday": "Bugün",
       "notInShop": "{count} ürün mağazada değil",
       "allInShop": "Bütün ürünler mağazada",
       "receivables": "Alacaklar",
@@ -1832,7 +1835,8 @@
     "report": {
       "thisMonth": "Bu Ay",
       "lastMonth": "Geçen Ay",
-      "monthly": "Son altı ay satış",
+      "monthly": "Aylık Satış",
+      "thousand": "B: bin TL",
       "detail": "Ayrıntılı rapor tam panelde."
     }
   }

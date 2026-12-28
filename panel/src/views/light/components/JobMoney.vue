@@ -13,7 +13,14 @@ import LightSection from './LightSection.vue'
 const props = defineProps<{ order: Order; edit: ReturnType<typeof useOrderEdit> }>()
 const edit = props.edit // kararlı nesne: tek `useOrderEdit` örneği üst bileşende
 
-const rows = computed(() => orderMoneyRows(props.order, orderMoney(props.order)))
+const money = computed(() => orderMoney(props.order))
+const rows = computed(() => orderMoneyRows(props.order, money.value))
+/** Ödenen pay çubuğu; tutar yoksa çizilmez. */
+const paidPercent = computed(() => {
+  const { grandTotal, remaining: left } = money.value
+  if (grandTotal <= 0) return null
+  return Math.min(100, Math.max(0, ((grandTotal - left) / grandTotal) * 100))
+})
 const remaining = computed(() => rows.value.find((r) => r.key === 'remaining'))
 const details = computed(() => rows.value.filter((r) => r.key !== 'remaining'))
 const warning = computed(() =>
@@ -44,11 +51,11 @@ function closeSheet(): void {
     >
       {{ warning }}
     </p>
-    <Card class="gap-3 p-3">
+    <div class="space-y-3">
       <div class="flex flex-wrap items-center justify-between gap-3">
         <div v-if="remaining" class="min-w-0">
           <p class="text-muted-foreground text-sm">{{ remaining.label }}</p>
-          <p class="text-foreground text-2xl font-bold break-words tabular-nums">
+          <p class="text-foreground text-3xl font-bold break-words tabular-nums">
             {{ remaining.value }}
           </p>
         </div>
@@ -56,12 +63,19 @@ function closeSheet(): void {
           {{ $t('records.order.money.payment.add') }}
         </Button>
       </div>
-      <ul class="divide-y border-t">
+      <div
+        v-if="paidPercent !== null"
+        class="bg-accent h-2 overflow-hidden rounded-full"
+        aria-hidden="true"
+      >
+        <div class="bg-primary h-full" :style="{ width: `${paidPercent}%` }" />
+      </div>
+      <ul>
         <li v-for="(row, index) in details" :key="`${row.key}-${row.paymentId ?? index}`">
           <component
             :is="row.paymentId ? 'button' : 'div'"
             :type="row.paymentId ? 'button' : undefined"
-            class="flex w-full items-center justify-between gap-3 py-2 text-left text-sm"
+            class="flex w-full items-center justify-between gap-3 py-1.5 text-left text-[0.9375rem]"
             :class="row.paymentId && 'min-h-11'"
             :disabled="row.paymentId ? disabled : undefined"
             @click="row.paymentId && openSheet(row.paymentId)"
@@ -78,7 +92,7 @@ function closeSheet(): void {
           </component>
         </li>
       </ul>
-    </Card>
+    </div>
 
     <OrderPaymentSheet
       :open="sheetOpen"

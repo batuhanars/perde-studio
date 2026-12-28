@@ -9,7 +9,8 @@ const goBack = useGoBack()
 
 <template>
   <header
-    class="bg-background sticky top-0 z-10 flex min-h-16 items-center gap-2 border-b px-4 py-2"
+    class="bg-background sticky top-0 z-10 flex min-h-16 items-center gap-2 px-4 py-2"
+    :class="back && 'border-b'"
   >
     <Button
       v-if="back"
@@ -22,7 +23,12 @@ const goBack = useGoBack()
       <ChevronLeft class="size-6" aria-hidden="true" />
     </Button>
     <div class="min-w-0 flex-1">
-      <h1 class="text-foreground text-xl font-bold tracking-tight break-words">{{ title }}</h1>
+      <h1
+        class="text-foreground font-bold tracking-tight break-words"
+        :class="back ? 'text-xl' : 'text-2xl'"
+      >
+        {{ title }}
+      </h1>
       <p v-if="subtitle" class="text-muted-foreground text-sm break-words">{{ subtitle }}</p>
     </div>
     <slot />

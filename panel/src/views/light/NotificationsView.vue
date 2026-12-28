@@ -12,7 +12,7 @@ const unread = computed(() => list.data.value?.unreadCount ?? 0)
 <template>
   <div>
     <LightHeader :title="t('notifications.title')" />
-    <div class="space-y-2 p-4">
+    <div class="p-4 pt-0">
       <LoadingSkeleton v-if="list.isPending.value" variant="rows" :count="4" />
       <!-- Eldeki liste varken başarısız yenileme listeyi gizlemez. -->
       <div v-else-if="list.isError.value && !list.data.value" class="space-y-3">
@@ -28,12 +28,11 @@ const unread = computed(() => list.data.value?.unreadCount ?? 0)
           :key="item.id"
           type="button"
           class="light-row items-start"
-          :class="item.readAt === null && 'border-primary/40'"
           @click="open(item)"
         >
           <span
             class="mt-2 size-2 shrink-0 rounded-full"
-            :class="item.readAt === null ? 'bg-primary' : 'bg-transparent'"
+            :class="item.readAt === null ? 'bg-destructive' : 'bg-transparent'"
             aria-hidden="true"
           />
           <span class="min-w-0 flex-1">
@@ -54,8 +53,8 @@ const unread = computed(() => list.data.value?.unreadCount ?? 0)
         </button>
         <Button
           v-if="unread > 0"
-          variant="outline"
-          class="h-11 w-full"
+          variant="secondary"
+          class="mt-4 h-12 w-full"
           :disabled="markRead.isPending.value"
           @click="markRead.mutate(null)"
         >

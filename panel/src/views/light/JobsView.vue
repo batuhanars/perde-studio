@@ -87,7 +87,7 @@ const { page, pageCount, visible } = usePagedList(rows, [query, status])
         @retry="companyData.refetch()"
       >
         <EmptyState v-if="rows.length === 0" :text="t('light.jobs.empty')" />
-        <div v-else data-paged-list class="space-y-2">
+        <div v-else data-paged-list>
           <JobRow
             v-for="row in visible"
             :key="row.order.id"

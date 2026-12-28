@@ -39,9 +39,13 @@ const topDebts = computed(() =>
     .slice(0, TOP_RECEIVABLES),
 )
 
-function when(daysLeft: number, day: string): string {
-  if (daysLeft < 0) return t('report.overdue', { count: -daysLeft })
-  return daysLeft === 0 ? t('report.dueToday') : formatDayKey(day)
+/** Gün kutusu: sayı + altındaki söz; bugün teslimde tek söz. */
+function dayBox(daysLeft: number): { value: string; unit: string } {
+  if (daysLeft === 0) return { value: t('light.today.dueToday'), unit: '' }
+  return {
+    value: String(Math.abs(daysLeft)),
+    unit: daysLeft < 0 ? t('light.today.late') : t('light.today.days'),
+  }
 }
 </script>
 
@@ -64,6 +68,20 @@ function when(daysLeft: number, day: string): string {
           :to="{ name: 'order', params: { id: row.orderId } }"
           class="light-row"
         >
+          <span
+            class="light-day"
+            :class="[
+              row.daysLeft < 0 || row.missing > 0
+                ? 'bg-alert-warning-bg text-alert-warning'
+                : 'bg-accent text-accent-foreground',
+              row.daysLeft === 0 && 'text-sm',
+            ]"
+          >
+            {{ dayBox(row.daysLeft).value }}
+            <span v-if="row.daysLeft !== 0" class="block text-xs font-semibold">
+              {{ dayBox(row.daysLeft).unit }}
+            </span>
+          </span>
           <span class="min-w-0 flex-1">
             <span class="text-foreground block font-semibold break-words">
               {{ row.customerName ?? '—' }}
@@ -80,14 +98,9 @@ function when(daysLeft: number, day: string): string {
               }}
             </span>
           </span>
-          <span class="shrink-0 text-right text-sm">
-            <span
-              class="block font-semibold"
-              :class="row.daysLeft < 0 ? 'text-alert-warning' : 'text-foreground'"
-            >
-              {{ when(row.daysLeft, row.deliveryDate) }}
-            </span>
-            <span class="text-muted-foreground block">{{ formatOrderNumber(row.number) }}</span>
+          <span class="text-muted-foreground shrink-0 text-right text-sm tabular-nums">
+            <span class="block">{{ formatDayKey(row.deliveryDate).slice(0, 5) }}</span>
+            <span class="block">{{ formatOrderNumber(row.number) }}</span>
           </span>
         </RouterLink>
       </LightSection>

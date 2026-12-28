@@ -68,33 +68,30 @@ watch(
       <p v-if="rows.length === 0" class="text-muted-foreground text-sm">
         {{ t('light.today.noAgenda') }}
       </p>
-      <ul v-else class="space-y-2">
-        <li v-for="row in rows" :key="row.entry.id" class="flex items-stretch gap-2">
-          <button type="button" class="light-row min-w-0 flex-1" @click="open(row.entry)">
+      <ul v-else class="light-agenda">
+        <li v-for="row in rows" :key="row.entry.id" class="flex items-center gap-2">
+          <button
+            type="button"
+            class="flex min-h-17 min-w-0 flex-1 items-center py-2 text-left outline-none focus-visible:ring-3 focus-visible:ring-white/60"
+            @click="open(row.entry)"
+          >
             <span
               class="flex min-w-0 flex-1 items-center gap-3"
-              :class="row.item.done && 'opacity-55'"
+              :class="row.item.done && 'opacity-60'"
             >
-              <span class="text-foreground w-11 shrink-0 text-sm font-bold tabular-nums">
+              <span class="w-15 shrink-0 text-xl font-bold tabular-nums">
                 {{ row.entry.time ?? '—' }}
               </span>
-              <span
-                class="flex size-8 shrink-0 items-center justify-center rounded-lg"
-                :class="row.item.tone"
-                aria-hidden="true"
-              >
-                <component :is="row.item.icon" class="size-4" />
-              </span>
               <span class="min-w-0 flex-1">
-                <span class="text-foreground block font-semibold break-words">
+                <span class="block font-semibold break-words">
                   {{ t(`calendar.type.${row.entry.kind}`) }} · {{ row.subject }}
                 </span>
-                <span v-if="row.item.done" class="text-muted-foreground block text-sm">
+                <span v-if="row.item.done" class="block text-sm text-white/75">
                   {{ t('calendar.done') }}
                 </span>
                 <span
                   v-else-if="row.customer?.address"
-                  class="text-muted-foreground block truncate text-sm"
+                  class="block truncate text-sm text-white/75"
                 >
                   {{ row.customer.address }}
                 </span>
@@ -104,8 +101,8 @@ watch(
           <Button
             v-if="row.customer?.phone"
             as-child
-            variant="outline"
-            class="h-auto w-12 shrink-0 rounded-xl"
+            variant="ghost"
+            class="size-11 shrink-0 rounded-lg bg-white/10 text-white hover:bg-white/20 hover:text-white"
           >
             <a
               :href="`tel:${row.customer.phone}`"

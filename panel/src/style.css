@@ -329,13 +329,24 @@
 /* Sade görünüm (telefon): dokunulan satır ve menü satırı en az 44 px. */
 @layer components {
   .light-row {
-    @apply bg-card focus-visible:ring-ring flex min-h-14 w-full items-center gap-3 rounded-xl border px-3 py-2 text-left outline-none focus-visible:ring-3;
+    @apply focus-visible:ring-ring flex min-h-16 w-full items-center gap-3 border-b py-2.5 text-left outline-none focus-visible:ring-3;
+  }
+  /* Bugünün randevuları: iki temada da lacivert, ekranın tek koyu alanı. */
+  .light-agenda {
+    @apply divide-y divide-white/15 rounded-2xl bg-[#16304e] px-3.5 py-1 text-white;
+  }
+  /* Yaklaşan teslimdeki gün kutusu. */
+  .light-day {
+    @apply w-14 shrink-0 rounded-lg py-1.5 text-center text-lg leading-tight font-bold tabular-nums;
   }
   .light-item {
     @apply hover:bg-accent focus-visible:ring-ring flex min-h-12 w-full items-center gap-3 rounded-lg px-3 text-left font-medium outline-none focus-visible:ring-3;
   }
 }
 
+html.panel-light:not(.dark) {
+  --background: #ffffff;
+}
 /* Açılan pencereler gövdeye taşındığı için kural kökten verilir. 16 px altı yazı iPhone'da sayfayı yakınlaştırır. */
 html.panel-light :is(input, select, textarea) {
   font-size: 16px;

@@ -19,9 +19,9 @@ const max = computed(() => Math.max(1, ...props.rows.map((r) => r.amount)))
           formatMoney(row.amount)
         }}</span>
       </div>
-      <div class="bg-muted h-2 overflow-hidden rounded-full" aria-hidden="true">
+      <div class="bg-accent h-2 overflow-hidden rounded-full" aria-hidden="true">
         <div
-          class="bg-chart-1 h-full rounded-full"
+          class="bg-primary h-full rounded-full"
           :class="!row.strong && 'opacity-45'"
           :style="{ width: `${(row.amount / max) * 100}%` }"
         />

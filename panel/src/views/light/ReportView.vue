@@ -5,6 +5,7 @@ import { buildReport, reportPresetRange } from '@shared/domain/report'
 import LightHeader from './components/LightHeader.vue'
 import LightSection from './components/LightSection.vue'
 import LightBars from './components/LightBars.vue'
+import LightColumns from './components/LightColumns.vue'
 
 const MONTHS = 6
 const PRESETS = [
@@ -36,8 +37,7 @@ const stats = computed(() => [
 ])
 
 const monthName = new Intl.DateTimeFormat('tr-TR', {
-  month: 'long',
-  year: 'numeric',
+  month: 'short',
   timeZone: 'UTC',
 })
 const selectedMonth = computed(() => report.value.range.from.slice(0, 7))
@@ -79,20 +79,22 @@ const methods = computed(() =>
         @retry="companyData.refetch()"
       >
         <div class="space-y-6">
-          <dl class="grid grid-cols-2 gap-2">
-            <Card v-for="stat in stats" :key="stat.label" class="min-w-0 gap-1 p-3">
+          <dl class="grid grid-cols-2 gap-x-3 gap-y-4">
+            <div v-for="stat in stats" :key="stat.label" class="min-w-0">
               <dt class="text-muted-foreground text-sm">{{ stat.label }}</dt>
-              <dd class="text-foreground text-lg font-bold break-words tabular-nums">
+              <dd
+                class="text-foreground text-2xl font-bold tracking-tight break-words tabular-nums"
+              >
                 {{ stat.value }}
               </dd>
-            </Card>
+            </div>
           </dl>
           <p v-if="report.revenue.missingPriceOrderCount > 0" class="text-alert-warning text-sm">
             {{ t('report.missingPrice', { count: report.revenue.missingPriceOrderCount }) }}
           </p>
 
           <LightSection :title="t('light.report.monthly')">
-            <LightBars :rows="months" />
+            <LightColumns :rows="months" />
           </LightSection>
           <LightSection :title="t('report.paymentTypes')">
             <p v-if="methods.length === 0" class="text-muted-foreground text-sm">

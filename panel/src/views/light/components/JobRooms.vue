@@ -70,12 +70,12 @@ function detail(row: SummaryRow): string {
   </p>
 
   <LightSection v-for="room in rooms" :key="room.roomId" :title="room.roomName">
-    <Card class="gap-0 divide-y p-0">
+    <div class="divide-y border-b">
       <template v-for="group in room.layers" :key="group.layerId">
         <div
           v-for="(row, index) in [group.base, ...group.addons]"
           :key="`${row.layerId}-${row.addonId}`"
-          class="flex flex-wrap items-center justify-between gap-2 p-3"
+          class="flex flex-wrap items-center justify-between gap-2 py-2.5"
         >
           <div class="min-w-0 flex-1 basis-36">
             <p class="text-foreground font-semibold break-words">
@@ -99,26 +99,26 @@ function detail(row: SummaryRow): string {
           </div>
         </div>
       </template>
-    </Card>
+    </div>
   </LightSection>
 
   <LightSection v-if="notIncluded.length > 0" :title="$t('records.order.summary.notIncluded')">
-    <Card class="gap-0 divide-y p-0">
-      <div v-for="group in notIncluded" :key="group.layerId" class="p-3">
+    <div class="divide-y border-b">
+      <div v-for="group in notIncluded" :key="group.layerId" class="py-2.5">
         <p class="text-foreground font-semibold break-words">
           {{ group.base.roomName }} · {{ group.base.label }} · {{ sizeText(group.base) }}
         </p>
         <p class="text-muted-foreground text-sm break-words">{{ detail(group.base) }}</p>
       </div>
-    </Card>
+    </div>
   </LightSection>
 
   <LightSection v-if="order.items.length > 0" :title="$t('light.job.accessories')">
-    <Card class="gap-0 divide-y p-0">
+    <div class="divide-y border-b">
       <div
         v-for="item in order.items"
         :key="item.id"
-        class="flex flex-wrap items-center justify-between gap-2 p-3"
+        class="flex flex-wrap items-center justify-between gap-2 py-2.5"
       >
         <div class="min-w-0 flex-1 basis-36">
           <p class="text-foreground font-semibold break-words">{{ item.name }}</p>
@@ -135,6 +135,6 @@ function detail(row: SummaryRow): string {
           />
         </div>
       </div>
-    </Card>
+    </div>
   </LightSection>
 </template>
