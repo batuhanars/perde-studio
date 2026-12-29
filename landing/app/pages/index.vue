@@ -2,7 +2,7 @@
 import { site } from '~~/site.config.mjs'
 
 usePageMeta(
-  'Perde Studio | Ölçüden siparişe, perdecinin tableti',
+  'Perde Studio | Ölçüden siparişe, perdecinin yanında',
   site.description,
   '/',
 )
@@ -91,9 +91,9 @@ const formatPrice = (amount: number) => '₺' + amount.toLocaleString('tr-TR')
     <section class="hero">
       <div class="wrap">
         <div class="hero-text">
-          <h1>Ölçüden siparişe, perdecinin tableti.</h1>
+          <h1>Ölçüden siparişe, perdecinin yanında.</h1>
           <p>
-            Ölçüyü yazarsınız, pencere kendiliğinden çizilir. Teklif, imalat föyü ve sözleşme aynı tabletten çıkar.
+            Ölçüyü yazarsınız, pencere kendiliğinden çizilir. Teklif, imalat föyü ve sözleşme aynı ölçüden çıkar.
           </p>
           <div class="hero-actions">
             <a class="btn-trial" :href="site.signupUrl">{{ trialTitle }} Ücretsiz Deneyin</a>
