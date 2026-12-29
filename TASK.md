@@ -3115,3 +3115,4 @@ Taslak `contracts/TELEFON_T0_CONTRACT.md`. Aynı uygulama telefonda sade düzenl
 - [x] AK: Android telefonda panelin telefon görünümü kapanır (`contracts/PANEL_ANDROID_KAPANIS_CONTRACT.md`, PS4'ten sonra)
 - [ ] Yayından sonra: telefonda koyu tema, ardından tablette tuval dışı ekranlar (contract §7)
 - [x] Tablet Rapor: "Alacaklar" kartı (kimde ne kaldı, kaç gündür; satır işin özetini açar). Tablet emülatöründe doğrulandı 2026-12-29; sonraki AAB ile çıkar.
+- [ ] 1.0.42 / kod 43 (tablet alacak listesi): AAB hazır, Play yüklemesi sahibinde. 1.0.41 / kod 42 YAYINDA (2026-12-29).
