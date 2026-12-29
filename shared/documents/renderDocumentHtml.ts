@@ -228,7 +228,7 @@ function totalsHtml(doc: QuoteDocument): string {
 }
 
 /**
- * Siparişe dahil olmayan ürünlerin bilgi bölümü (B-h): tutar kutusundan ve sipariş
+ * Siparişe dahil olmayan ürünlerin bilgi bölümü (B-h), yalnız önceden imzalanmış sözleşme kayıtlarında dolu gelir: tutar kutusundan ve sipariş
  * notundan sonra en altta; satırlar ana bölümdeki biçimde (`Oda · etiket`, birim, tutar),
  * toplam satırı yok. Boşsa hiç basılmaz.
  */

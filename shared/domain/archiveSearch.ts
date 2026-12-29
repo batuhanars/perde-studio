@@ -15,7 +15,7 @@ import {
   isCreatedThisMonth,
   matchesFoldedCustomerSearch,
 } from './customer';
-import { customerStatusSummaries, matchesCustomerStatus, type CustomerStatusFilter } from './customerStatus';
+import { customerStatusSummaries, matchesCustomerStatus, matchesOrderStatus, type CustomerStatusFilter } from './customerStatus';
 import type { Order } from './order';
 import { activeOrders, isOrderOpen, orderSummary } from './order';
 import { deliveryDateFromPicker } from './orderSummary';
@@ -235,12 +235,14 @@ export function searchArchive(input: ArchiveSearchInput, now: Date = new Date())
     query === '' || matchesFoldedCustomerSearch(customer, query, foldedQuery);
 
   const status = input.status ?? 'all';
-  // Durum çipi (BE): müşteri süzmesi aktif görünümde, arşivlenmemiş siparişlerin özetinden; sipariş satırları da yalnız süzmeyi geçen müşterilerinkidir.
-  const statusSummaries = status === 'all' || wantArchived ? null : customerStatusSummaries(input.orders.filter((order) => !isArchived(order)));
+  // Durum çipi (BE): müşteri, kartındaki rozetle aynı siparişlerin özetinden süzülür (arşivde hepsi, aktif görünümde arşivlenmemişler).
+  // Sipariş satırı aktif görünümde müşterisiyle, arşivde kendi durumuyla süzülür (arşivde satırlar hep listelenir, rozeti çiple aynı olmalı).
+  const statusSummaries =
+    status === 'all' ? null : customerStatusSummaries(wantArchived ? input.orders : input.orders.filter((order) => !isArchived(order)));
   const passesStatus = (customerId: string) => statusSummaries === null || matchesCustomerStatus(statusSummaries.get(customerId), status);
 
   const sourceCustomers = input.customers.filter(inSource).filter((customer) => passesStatus(customer.id));
-  const sourceOrders = input.orders.filter(inSource).filter((order) => passesStatus(order.customerId));
+  const sourceOrders = input.orders.filter(inSource).filter((order) => (wantArchived ? matchesOrderStatus(order, status) : passesStatus(order.customerId)));
 
   const customerSectionAllowed = range === null;
   const customers = customerSectionAllowed

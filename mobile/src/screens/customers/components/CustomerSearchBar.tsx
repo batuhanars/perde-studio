@@ -27,7 +27,7 @@ interface CustomerSearchBarProps {
   /** Verilmezse Tüm tarihler / Bu ay çipleri çizilmez (Arşiv ekranı, Teslim D-c). */
   filter?: CustomerFilter;
   onFilterChange?: (filter: CustomerFilter) => void;
-  /** Durum seçicisi (Teslim Revize BE): Tümü / Açık / Tamamlandı / İptal. Verilmezse çizilmez (Arşiv ekranı). */
+  /** Durum seçicisi (Teslim Revize BE): Tümü / Açık / Tamamlandı / İptal. Verilmezse çizilmez. */
   status?: CustomerStatusFilter;
   onStatusChange?: (status: CustomerStatusFilter) => void;
   /** "Tarih" çipi (Arşiv Arama A-d): ayrı, seçili görünümü etkilemez. */
@@ -38,8 +38,7 @@ interface CustomerSearchBarProps {
 }
 
 /**
- * Müşteriler: üstte arama + `action`, altta tarih çipleri ve Durum seçicisi. Arşiv (durum yok): arama + Tarih tek
- * satır. Arama ad + telefonda
+ * Müşteriler: üstte arama + `action`, altta tarih çipleri ve Durum seçicisi (Arşiv'de tarih çipleri yok, Tarih + Durum). Arama ad + telefonda
  * çalışır, Türkçe karakter duyarsız — eşleştirme mantığı burada değil
  * `domain/customer.ts`'teki `matchesCustomerSearch`te (saf fonksiyon,
  * testli); bu component yalnız girdiyi toplar.

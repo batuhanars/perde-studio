@@ -123,38 +123,32 @@ describe('siparişe dahil: belgeler', () => {
     expect(sketchLayers.every((layer) => layer.included)).toBe(true);
   });
 
-  it('teklif çizim modeli dahil olmayan katmanı included: false ile taşır', () => {
+  it('teklif çizim modeli dahil olmayan katmanı hiç taşımaz', () => {
     const doc = buildOrderDocument(input(), 'quote');
     const sketchLayers = doc.rooms[0].windows[0].sketch.layers;
     expect(sketchLayers.map((layer) => [layer.type, layer.included])).toEqual([
       ['tul', true],
       ['stor', true],
-      ['stor', false],
-      ['jaluzi', false],
     ]);
   });
 
-  it('teklifte ana bölümde yok; bilgi bölümünde Oda · etiket, birim fiyat, tutar; toplamda yok', () => {
+  it('teklifte dahil olmayan ürün hiçbir bölümde ve toplamda yok', () => {
     const doc = buildOrderDocument(input(), 'quote');
     expect(doc.rooms.map((r) => r.name)).toEqual(['SALON']);
     expect(doc.rooms[0].windows[0].lines.map((l) => l.label)).toEqual(['Tül', 'Stor 1']);
-    expect(doc.informational?.map((l) => l.label)).toEqual(['Salon · Stor 2', 'Salon · Jaluzi 1', 'Mutfak · Rustik · perde seçilmemiş']);
-    expect(doc.informational?.[0]).toMatchObject({ unitPrice: '500', total: '1.500 TL' });
-    expect(doc.informational?.[2]).toMatchObject({ unitPrice: '2.850', total: '19.950 TL', quantity: '7,00 mt' });
+    expect(doc.informational).toBeNull();
     expect(doc.money.find((m) => m.tone === 'hero')?.value).toBe('1.700 TL');
     expect(doc.rooms[0].subtotal).toBe('1.700 TL');
   });
 
-  it('bilgi bölümü yalnız teklif HTML\'inde; föyde yok; hiç dahil olmayan ürün yoksa bölüm yok', () => {
-    const quote = renderDocumentHtml(buildOrderDocument(input(), 'quote'), '');
-    expect(quote).toContain('BİLGİ İÇİN FİYAT (SİPARİŞE DAHİL DEĞİL)');
-    expect(quote.indexOf('BİLGİ İÇİN FİYAT')).toBeGreaterThan(quote.indexOf('Genel Toplam')); // tutar kutusundan sonra, en altta
+  it('belge HTML\'inde dahil olmayan ürün yok; önceden imzalanmış kayıttaki bilgi bölümü aynen çizilir', () => {
+    const model = buildOrderDocument(input(), 'quote');
+    const quote = renderDocumentHtml(model, '');
+    for (const text of ['BİLGİ İÇİN FİYAT', 'Stor 2', 'Jaluzi', 'Rustik', 'Mutfak']) expect(quote).not.toContain(text);
     expect(renderDocumentHtml(buildOrderDocument(input(), 'production'), '')).not.toContain('BİLGİ İÇİN FİYAT');
 
-    const allIn = input();
-    allIn.order.rooms = [{ id: 'r1', sortIndex: 0, name: 'Salon', windows: [win('w1', 0, [tul])] }];
-    expect(buildOrderDocument(allIn, 'quote')).toMatchObject({ informational: null });
-    expect(renderDocumentHtml(buildOrderDocument(allIn, 'quote'), '')).not.toContain('BİLGİ İÇİN FİYAT');
+    const signed = renderDocumentHtml({ ...model, informational: [model.rooms[0].windows[0].lines[0]] }, '');
+    expect(signed.indexOf('BİLGİ İÇİN FİYAT (SİPARİŞE DAHİL DEĞİL)')).toBeGreaterThan(signed.indexOf('Genel Toplam'));
   });
 });
 

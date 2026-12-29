@@ -319,7 +319,7 @@ describe('görünüm: kumaş sütunu', () => {
     expect(plain).toMatchObject({ fabricName: 'Taç – Picasso – Beyaz', fabricSub: null });
   });
 
-  it('teklif ve föy: kumaş kayıt adı, altında tür adı; dahil olmayan satır da', () => {
+  it('teklif ve föy: kumaş kayıt adı, altında tür adı; dahil olmayan satır belgede yok', () => {
     const layer = jaluziLayer({ fabricId: 'f1', variantId: 'v1' });
     const order = ms().orders[0];
     const room = order.rooms[0];
@@ -328,7 +328,7 @@ describe('görünüm: kumaş sütunu', () => {
     const quote = buildOrderDocument(input, 'quote') as QuoteDocument;
     const lines: DocLine[] = quote.rooms[0].windows[0].lines;
     expect(lines[0]).toMatchObject({ fabric: 'Taç – Picasso – Beyaz', fabricSub: 'Ahşap 25 mm' });
-    expect(quote.informational?.[0]).toMatchObject({ fabric: 'Taç – Picasso – Beyaz', fabricSub: 'Ahşap 25 mm' });
+    expect(lines).toHaveLength(1);
     const production = buildOrderDocument(input, 'production');
     expect(production.rooms[0].windows[0].lines[0]).toMatchObject({ fabric: 'Taç – Picasso – Beyaz', fabricSub: 'Ahşap 25 mm' });
     // Özet ekranı satırları (arşivli türle)

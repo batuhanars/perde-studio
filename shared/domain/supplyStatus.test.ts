@@ -20,7 +20,7 @@ const orderOf = (layers: ProductLayer[], items: Order['items'] = []): Pick<Order
 describe('supplyStatus', () => {
   it('dört sabit durum, sıralı, metinler Türkçe', () => {
     expect(SUPPLY_STATUSES).toEqual(['not_ordered', 'ordered', 'in_production', 'in_shop']);
-    expect(SUPPLY_STATUSES.map(supplyStatusLabel)).toEqual(['Sipariş edilmedi', 'Sipariş verildi', 'İmalatta', 'Mağazada']);
+    expect(SUPPLY_STATUSES.map(supplyStatusLabel)).toEqual(['Sipariş edilmedi', 'Sipariş verildi', 'Atölyede', 'Mağazada']);
   });
 
   it('yeni doğan katman not_ordered', () => {
@@ -60,8 +60,8 @@ describe('mağazada olmayan metni', () => {
   });
 
   it('bildirim gövdesi: sıfır olan parça yazılmaz', () => {
-    expect(notInShopDetail({ not_ordered: 2, ordered: 1, in_production: 1, in_shop: 3, total: 7 })).toBe('4 ürün henüz mağazada değil: 2 sipariş edilmedi, 1 sipariş verildi, 1 imalatta');
-    expect(notInShopDetail({ not_ordered: 0, ordered: 0, in_production: 2, in_shop: 1, total: 3 })).toBe('2 ürün henüz mağazada değil: 2 imalatta');
+    expect(notInShopDetail({ not_ordered: 2, ordered: 1, in_production: 1, in_shop: 3, total: 7 })).toBe('4 ürün henüz mağazada değil: 2 sipariş edilmedi, 1 sipariş verildi, 1 atölyede');
+    expect(notInShopDetail({ not_ordered: 0, ordered: 0, in_production: 2, in_shop: 1, total: 3 })).toBe('2 ürün henüz mağazada değil: 2 atölyede');
     expect(notInShopDetail({ not_ordered: 3, ordered: 0, in_production: 0, in_shop: 0, total: 3 })).toBe('3 ürün henüz mağazada değil: 3 sipariş edilmedi');
     expect(notInShopDetail({ not_ordered: 0, ordered: 0, in_production: 0, in_shop: 4, total: 4 })).toBe('Tüm ürünler mağazada');
   });

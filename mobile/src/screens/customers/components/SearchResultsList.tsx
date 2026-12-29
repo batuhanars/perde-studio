@@ -36,7 +36,7 @@ interface SearchResultsListProps {
   emptyMessage: string;
   onPressCustomer: (id: string) => void;
   onPressOrder: (orderId: string) => void;
-  /** Müşteri kartları durum gruplarında (Müşteri Gruplama): yalnız Müşteriler ekranında ve süzgeçsizken. */
+  /** Müşteri kartları durum gruplarında (Müşteri Gruplama): Müşteriler ve Arşiv ekranında, süzgeçsizken. */
   grouped?: boolean;
   /** Yalnız Arşiv ekranında verilir: kart/satır açılmaz, ⋮ menüsü çıkar (Teslim D-c). Müşteri ve sipariş id'leri ayrı uzaylardır, eylemler ayrı. */
   archive?: { customers: ArchiveRecordActions; orders: ArchiveRecordActions };
@@ -65,7 +65,7 @@ export function SearchResultsList({
   const cardWidth = computeCardWidth(listWidth, MIN_CARD_WIDTH, CARD_GAP);
   const columns = computeCardColumns(listWidth, MIN_CARD_WIDTH, CARD_GAP);
   const resultWidths = computeResultColumnWidths(listWidth, archiveView);
-  const groups = useMemo(() => (grouped ? groupCustomers(result.customers, stats) : null), [grouped, result.customers, stats]);
+  const groups = useMemo(() => (grouped ? groupCustomers(result.customers, stats, archiveView) : null), [grouped, result.customers, stats, archiveView]);
   const collapsed = useCustomerGroupStore((state) => state.collapsed);
   const toggleGroup = useCustomerGroupStore((state) => state.toggle);
   // İlk frame'de genişlik 0 iken hiçbir öğe çizilmez (tek sütun "sıçraması" olmaz).

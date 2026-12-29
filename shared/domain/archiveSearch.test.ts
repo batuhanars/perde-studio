@@ -293,6 +293,27 @@ describe('arşiv görünümü (A-e)', () => {
     const t = run({ view: 'archived', range: { from: '2026-10-01', to: '2026-10-31' } });
     expect(t.orders.map((o) => o.order.id)).toEqual(['o4', 'o5']);
   });
+
+  it('durum çipi: müşteri bütün işleriyle, iş satırı kendi durumuyla süzülür', () => {
+    const at = '2026-10-10T00:00:00.000Z';
+    const input = {
+      view: 'archived' as const,
+      customers: [customer('m1', 'Bir', '1', { archivedAt: at }), customer('m2', 'Iki', '2', { archivedAt: at }), customer('m3', 'Uc', '3')],
+      orders: [
+        order('biten', 'm1', 1, new Date(2026, 9, 5), [], { archivedAt: at, lockedAt: at }),
+        order('acik', 'm2', 2, new Date(2026, 9, 5), [], { archivedAt: at }),
+        order('iptal', 'm3', 3, new Date(2026, 9, 5), [], { archivedAt: at, cancelledAt: at }),
+        order('aktif', 'm3', 4, new Date(2026, 9, 6), [], { lockedAt: at }),
+      ],
+    };
+    const ids = (status: 'open' | 'completed' | 'cancelled') => {
+      const r = run({ ...input, status });
+      return [r.customers.map((c) => c.id), r.orders.map((o) => o.order.id)];
+    };
+    expect(ids('completed')).toEqual([['m1'], ['biten']]);
+    expect(ids('open')).toEqual([['m2'], ['acik']]);
+    expect(ids('cancelled')).toEqual([[], ['iptal']]);
+  });
 });
 
 describe('eşleşme metni (A-c)', () => {

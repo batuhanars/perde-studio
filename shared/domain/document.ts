@@ -126,7 +126,7 @@ export interface SketchLayer {
   segmentId: string | null;
   /** Yalnız mekanikte: zincir yönü; `null` = seçilmemiş. */
   chainSide: CurtainSide | null;
-  /** `false` = siparişe dahil değil (yalnız teklif modeli taşır; föy modeli bu katmanı hiç koymaz). */
+  /** `false` = siparişe dahil değil; belge modelleri bu katmanı hiç koymaz (eski imzalı kayıtta bulunabilir). */
   included: boolean;
   /** Tuval etiketinin adı (`layerCanvasNames`; 'Dahil değil' eki yok). */
   name: string;
@@ -227,9 +227,8 @@ export interface QuoteDocument extends DocumentCommon {
   /** "N satırın fiyatı eksik; toplama dahil değil." ya da `null`. */
   missingPriceNote: string | null;
   /**
-   * "BİLGİ İÇİN FİYAT (SİPARİŞE DAHİL DEĞİL)" bölümünün satırları (B-h): etiket
-   * `Oda · etiket`, birim fiyat, tutar; toplamı yok. Hiç yoksa `null` (bölüm basılmaz).
-   * Föyde ve sözleşmede hiç yer almaz.
+   * "BİLGİ İÇİN FİYAT (SİPARİŞE DAHİL DEĞİL)" satırları. Yeni belgede HEP `null` (2026-12-29 perdeci isteği); alan
+   * kalır, çünkü önceden imzalanmış sözleşmenin kaydında dolu olabilir ve imzalı belge imzalandığı gibi çizilir.
    */
   informational: (DocLine & LinePrice)[] | null;
 }
@@ -384,8 +383,8 @@ function optionsField(layer: ProductLayer): { options: ProductOptions } | Record
 }
 
 /**
- * Çizim modeli. Dahil olmayan katman `included: false` ile modele girer (teklifte
- * soluk çizilir); föy için `withoutExcludedLayers` onu modelden çıkarır. Dahil
+ * Çizim modeli. Dahil olmayan katman `included: false` ile modele girer;
+ * belgeler `withoutExcludedLayers` ile onu modelden çıkarır. Dahil
  * olma kararı tek yerde, `isIncluded`.
  */
 export function windowSketch(win: Window, ribbonSpacingCm: number | null): WindowSketch {
@@ -428,7 +427,7 @@ export function windowSketch(win: Window, ribbonSpacingCm: number | null): Windo
   };
 }
 
-/** Föy: dahil olmayan katmanı modele hiç koymaz (föy imalat içindir, C-e). */
+/** Belgeler dahil olmayan katmanı modele hiç koymaz (föy C-e; teklif 2026-12-29 perdeci isteği). */
 function withoutExcludedLayers(sketch: WindowSketch): WindowSketch {
   return { ...sketch, layers: sketch.layers.filter((layer) => layer.included) };
 }
@@ -460,19 +459,8 @@ export function buildOrderDocument(input: OrderDocumentInput, kind: DocumentKind
 
   // Önce fiyatlı model; föy bundan fiyat alanları ayıklanarak türer (aynı satır sayısı garantisi; tek istisna föyde basılmayan tür farkı kalemi).
   const pricedRooms: (DocRoom<DocLine & LinePrice> & { subtotal: string })[] = [];
-  const informational: (DocLine & LinePrice)[] = [];
   for (const room of order.rooms) {
-    // Siparişe dahil olmayan ürünler ana bölümden çıkar, teklifin bilgi bölümüne gider (B-g/B-h).
-    for (const win of room.windows) {
-      const labels = productLayerLabels(win.productLayers);
-      win.productLayers.forEach((layer, index) => {
-        if (isIncluded(layer)) return;
-        const group = summaryLayerGroup(layer, labels[index], `${room.name} · ${labels[index]}`, fabrics, pleatTypes, variants);
-        const line = docLine(layer, group.base, win);
-        informational.push({ ...line, label: `${room.name} · ${line.label}`, ...priceOf(group.base) });
-        for (const addon of addonLines(layer, group)) informational.push(addon);
-      });
-    }
+    // Siparişe dahil olmayan ürün hiçbir belgede yer almaz.
     // Hiç dahil ürünü olmayan pencere ve (hiç dahil ürünü kalmayan) oda belgeden düşer.
     const printed = room.windows.filter((win) => win.productLayers.some(isIncluded));
     if (printed.length === 0) continue;
@@ -486,7 +474,7 @@ export function buildOrderDocument(input: OrderDocumentInput, kind: DocumentKind
         subtotal += layerTotal(layer);
         return [{ ...docLine(layer, group.base, win), ...priceOf(group.base) }, ...addonLines(layer, group)];
       });
-      return { label: printed.length > 1 ? `${room.name} · Pencere ${win.sortIndex + 1}` : null, sketch: windowSketch(win, shop.ribbonSpacingCm), lines };
+      return { label: printed.length > 1 ? `${room.name} · Pencere ${win.sortIndex + 1}` : null, sketch: withoutExcludedLayers(windowSketch(win, shop.ribbonSpacingCm)), lines };
     });
     pricedRooms.push({ name: toTurkishUpperCase(room.name), windows, subtotal: formatMoney(subtotal), rustikTally: rustikTallyText(roomRustikTally(room)) });
   }
@@ -528,7 +516,6 @@ export function buildOrderDocument(input: OrderDocumentInput, kind: DocumentKind
         rustikTally: room.rustikTally,
         windows: room.windows.map((win) => ({
           ...win,
-          sketch: withoutExcludedLayers(win.sketch),
           lines: win.lines.filter((line) => !VARIANT_FEE_LINES.has(line)).map((line) => withoutPrice(line)),
         })),
       })),
@@ -553,6 +540,6 @@ export function buildOrderDocument(input: OrderDocumentInput, kind: DocumentKind
       tone: key === 'grandTotal' || key === 'remaining' ? ('hero' as const) : ('plain' as const),
     })),
     missingPriceNote: missingPrices === 0 ? null : `${missingPrices} satırın fiyatı eksik; toplama dahil değil.`,
-    informational: informational.length === 0 ? null : informational,
+    informational: null,
   };
 }

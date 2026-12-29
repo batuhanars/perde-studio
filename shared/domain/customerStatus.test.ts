@@ -88,6 +88,7 @@ describe('groupCustomers (Müşteri Gruplama §1)', () => {
   it('boş grup dönmez', () => {
     expect(ids(groupCustomers([{ id: 'acik' }], summaries))).toEqual([['active', ['acik']]]);
     expect(groupCustomers([], summaries)).toEqual([]);
+    expect(groupCustomers([{ id: 'issiz' }], summaries, true)[0].label).toBe('İş açılmamış');
   });
 
   it('işler: her iş tek grupta, sıra korunur, boş grup yok', () => {

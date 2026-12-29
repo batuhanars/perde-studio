@@ -96,11 +96,12 @@ const CUSTOMER_GROUPS: readonly { key: CustomerGroupKey; label: string; filter: 
 
 /**
  * Müşterileri durum çiplerinin kuralıyla gruplar; ilk uyan grup alır (açık işi olan hep "Devam eden"dedir).
- * Grup içi sıra verilen listenin sırasıdır; boş grup dönmez.
+ * Grup içi sıra verilen listenin sırasıdır; boş grup dönmez. Arşivde işi olmayan müşteri "Yeni" değildir, "İş açılmamış" yazar.
  */
 export function groupCustomers<T extends { id: string }>(
   customers: readonly T[],
   summaries: ReadonlyMap<string, CustomerStatusSummary>,
+  archived = false,
 ): CustomerGroup<T>[] {
   const members = new Map<CustomerGroupKey, T[]>();
   for (const customer of customers) {
@@ -113,7 +114,7 @@ export function groupCustomers<T extends { id: string }>(
   }
   return CUSTOMER_GROUPS.flatMap(({ key, label }) => {
     const list = members.get(key);
-    return list === undefined ? [] : [{ key, label, customers: list }];
+    return list === undefined ? [] : [{ key, label: archived && key === 'new' ? 'İş açılmamış' : label, customers: list }];
   });
 }
 

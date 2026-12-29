@@ -109,9 +109,9 @@ describe('buildDeliveryReminders: metin', () => {
 
   it('gövde: mağazada olmayan varsa sayılar, sıfır olan parça yazılmaz', () => {
     const mixed = order('o1', {}, ['not_ordered', 'not_ordered', 'ordered', 'in_production', 'in_shop']);
-    expect(buildDeliveryReminders([mixed], customers, 3, NOW)[0].body).toBe('4 ürün henüz mağazada değil: 2 sipariş edilmedi, 1 sipariş verildi, 1 imalatta');
+    expect(buildDeliveryReminders([mixed], customers, 3, NOW)[0].body).toBe('4 ürün henüz mağazada değil: 2 sipariş edilmedi, 1 sipariş verildi, 1 atölyede');
     const partial = order('o2', {}, ['in_production', 'in_shop']);
-    expect(buildDeliveryReminders([partial], customers, 3, NOW)[0].body).toBe('1 ürün henüz mağazada değil: 1 imalatta');
+    expect(buildDeliveryReminders([partial], customers, 3, NOW)[0].body).toBe('1 ürün henüz mağazada değil: 1 atölyede');
   });
 
   it('gövde: hepsi mağazadaysa Tüm ürünler mağazada', () => {

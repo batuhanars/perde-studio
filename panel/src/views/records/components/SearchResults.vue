@@ -19,7 +19,7 @@ const props = defineProps<{
   actionable?: boolean
   /** Yalnız müşteri kartı menüsü (Web D9c, Müşteriler ekranı); sipariş satırlarına menü eklemez. */
   customerActionable?: boolean
-  /** Müşteri kartları durum gruplarında: yalnız Müşteriler ekranında ve süzgeçsizken. */
+  /** Müşteri kartları durum gruplarında: Müşteriler ve Arşiv ekranında, süzgeçsizken. */
   grouped?: boolean
   /** Arama ve süzgeçlerin birleşik değeri: değişince listeler başa döner (veri yenilenmesi döndürmez). */
   filterKey: string
@@ -36,7 +36,7 @@ const stats = computed(() => customerStatusSummaries(props.statsOrders))
 // Gruplama kapalıyken tek, başlıksız bölüm: kart ızgarası tek yerde yazılır.
 const sections = computed(() =>
   props.grouped
-    ? groupCustomers(props.result.customers, stats.value).map((group) => ({
+    ? groupCustomers(props.result.customers, stats.value, props.showArchivedAt).map((group) => ({
         ...group,
         open: !collapsedCustomerGroups.value.includes(group.key),
       }))

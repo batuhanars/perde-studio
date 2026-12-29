@@ -205,7 +205,7 @@ export function withSupplyStatus(order: Order, target: SupplyTarget, status: Sup
 
 /**
  * Sipariş föyü gönderildi (Teslim Revize BH): verilen katmanlardan yalnız `not_ordered` olanlar `ordered` olur; ileri durumdaki
- * (imalatta, mağazada) ve listede olmayan katmanlara dokunulmaz. Ek kalemler ve aksesuarlar ETKİLENMEZ. Tek geçiş, tek sipariş nesnesi.
+ * (atölyede, mağazada) ve listede olmayan katmanlara dokunulmaz. Ek kalemler ve aksesuarlar ETKİLENMEZ. Tek geçiş, tek sipariş nesnesi.
  */
 export function withLayersOrdered(order: Order, layerIds: readonly string[]): Order {
   const wanted = new Set(layerIds);

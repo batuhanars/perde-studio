@@ -17,7 +17,7 @@ export const DEFAULT_SUPPLY_STATUS: SupplyStatus = 'not_ordered';
 const LABELS: Record<SupplyStatus, string> = {
   not_ordered: 'Sipariş edilmedi',
   ordered: 'Sipariş verildi',
-  in_production: 'İmalatta',
+  in_production: 'Atölyede',
   in_shop: 'Mağazada',
 };
 
@@ -71,14 +71,14 @@ export function notInShopSummary(counts: SupplyCounts): string {
   return missing === 0 ? 'Tüm ürünler mağazada' : `${missing} ürün henüz mağazada değil`;
 }
 
-/** Bildirim gövdesi: `{x} ürün henüz mağazada değil: 2 sipariş edilmedi, 1 sipariş verildi, 1 imalatta` (sıfır olan parça yazılmaz). */
+/** Bildirim gövdesi: `{x} ürün henüz mağazada değil: 2 sipariş edilmedi, 1 sipariş verildi, 1 atölyede` (sıfır olan parça yazılmaz). */
 export function notInShopDetail(counts: SupplyCounts): string {
   const missing = notInShopCount(counts);
   if (missing === 0) return 'Tüm ürünler mağazada';
   const parts: string[] = [];
   if (counts.not_ordered > 0) parts.push(`${counts.not_ordered} sipariş edilmedi`);
   if (counts.ordered > 0) parts.push(`${counts.ordered} sipariş verildi`);
-  if (counts.in_production > 0) parts.push(`${counts.in_production} imalatta`);
+  if (counts.in_production > 0) parts.push(`${counts.in_production} atölyede`);
   return `${missing} ürün henüz mağazada değil: ${parts.join(', ')}`;
 }
 
