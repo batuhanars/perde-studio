@@ -102,3 +102,8 @@ export function readLiveCounts(db: Db): { customers: number; orders: number } {
     db.all<{ n: number }>(`SELECT COUNT(*) AS n FROM ${table} WHERE deleted = 0`)[0]?.n ?? 0;
   return { customers: count('customers'), orders: count('orders') };
 }
+
+/** Müşteri satırı henüz buluta gönderilmedi mi (randevu kaydı sunucuda müşteri ister). */
+export function isCustomerPending(db: Db, customerId: string): boolean {
+  return db.all<{ one: number }>('SELECT 1 AS one FROM customers WHERE id = ? AND sync_pending = 1 LIMIT 1', [customerId]).length > 0;
+}

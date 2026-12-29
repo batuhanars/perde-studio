@@ -35,6 +35,7 @@ export default function ShellLayout() {
       <Stack screenOptions={{ headerShown: false, contentStyle: { backgroundColor: SCREEN_BACKGROUND } }}>
         <Stack.Screen name="today/index" options={{ animation: 'none' }} />
         <Stack.Screen name="customers/index" options={{ animation: 'none' }} />
+        <Stack.Screen name="calendar/index" options={{ animation: 'none' }} />
         <Stack.Screen name="supply/index" options={{ animation: 'none' }} />
         <Stack.Screen name="catalog/index" options={{ animation: 'none' }} />
         <Stack.Screen name="archive/index" options={{ animation: 'none' }} />

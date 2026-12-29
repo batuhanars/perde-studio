@@ -255,10 +255,10 @@ describe('Çıkış Yap (K6)', () => {
 });
 
 it('Çıkış Yap saklanan randevu listesini siler (AT4)', async () => {
-  mockKv.set('perde.calendar', JSON.stringify({ from: '2026-12-29', to: '2027-01-05', fetchedAt: 'x', entries: [] }));
+  mockKv.set('perde.calendar', JSON.stringify({ days: { '2026-12-29': { fetchedAt: 'x', entries: [] } } }));
   useCalendarStore.getState().load();
-  expect(useCalendarStore.getState().cache).not.toBeNull();
+  expect(useCalendarStore.getState().days).not.toEqual({});
   await expect(performSignOut()).resolves.toEqual({ ok: true });
-  expect(useCalendarStore.getState().cache).toBeNull();
+  expect(useCalendarStore.getState().days).toEqual({});
   expect(mockKv.has('perde.calendar')).toBe(false);
 });

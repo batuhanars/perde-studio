@@ -7,14 +7,14 @@ import { MaterialIcons } from '../../../components/ui/Icon';
 import { TOUCH } from '../../../theme/layout';
 import { formatSyncTime } from '../../sync/syncTexts';
 import { PhoneButton } from '../PhoneButton';
-import { JobSection } from '../job/JobSection';
-import type { AgendaRow } from './EntrySheet';
+import type { AgendaRow } from './useAgendaRows';
 
-interface TodayAgendaProps {
-  /** `null`: bugünün listesi bilinmiyor (hiç okunamadı ya da saklanan liste bu günü kapsamıyor). */
+interface AgendaListProps {
+  /** `null`: günün listesi bilinmiyor (hiç okunamadı). */
   rows: AgendaRow[] | null;
   error: 'network' | 'unknown' | null;
-  fetchedAt: string | null;
+  fetchedAt: string | undefined;
+  emptyText: string;
   onOpen: (entryId: string) => void;
   onRetry: () => void;
 }
@@ -58,31 +58,23 @@ function Row({ row, onOpen }: { row: AgendaRow; onOpen: (entryId: string) => voi
   );
 }
 
-/** Bugünün randevuları. Hata boş gün gibi gösterilmez; internet yokken saklanan liste okunma zamanıyla. */
-export function TodayAgenda({ rows, error, fetchedAt, onOpen, onRetry }: TodayAgendaProps) {
-  function content() {
-    if (rows === null) {
-      if (error === null) return <AppText variant="subtitle">Yükleniyor…</AppText>;
-      return (
-        <View className="gap-2">
-          <AppText variant="subtitle">{error === 'network' ? 'Randevular için internet gerekir.' : 'Randevular alınamadı.'}</AppText>
-          <PhoneButton label="Tekrar dene" tone="outline" onPress={onRetry} />
-        </View>
-      );
-    }
+/** Bir günün takvim kayıtları. Hata boş gün gibi gösterilmez; internet yokken saklanan liste okunma zamanıyla. */
+export function AgendaList({ rows, error, fetchedAt, emptyText, onOpen, onRetry }: AgendaListProps) {
+  if (rows === null) {
+    if (error === null) return <AppText variant="subtitle">Yükleniyor…</AppText>;
     return (
-      <View>
-        {error !== null && fetchedAt !== null && (
-          <AppText variant="subtitle">{`Son güncelleme: ${formatSyncTime(fetchedAt, new Date())}`}</AppText>
-        )}
-        {rows.length === 0 ? (
-          <AppText variant="subtitle">Bugün randevu yok.</AppText>
-        ) : (
-          rows.map((row) => <Row key={row.entry.id} row={row} onOpen={onOpen} />)
-        )}
+      <View className="gap-2">
+        <AppText variant="subtitle">{error === 'network' ? 'Randevular için internet gerekir.' : 'Randevular alınamadı.'}</AppText>
+        <PhoneButton label="Tekrar dene" tone="outline" onPress={onRetry} />
       </View>
     );
   }
-
-  return <JobSection title="Randevular">{content()}</JobSection>;
+  return (
+    <View>
+      {error !== null && fetchedAt !== undefined && (
+        <AppText variant="subtitle">{`Son güncelleme: ${formatSyncTime(fetchedAt, new Date())}`}</AppText>
+      )}
+      {rows.length === 0 ? <AppText variant="subtitle">{emptyText}</AppText> : rows.map((row) => <Row key={row.entry.id} row={row} onOpen={onOpen} />)}
+    </View>
+  );
 }

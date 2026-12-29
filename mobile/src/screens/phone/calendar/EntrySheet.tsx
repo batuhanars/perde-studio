@@ -3,23 +3,26 @@ import { useMemo } from 'react';
 import { View } from 'react-native';
 
 import { customerOpenOrders } from '@shared/domain/archiveSearch';
-import { CALENDAR_ENTRY_KIND_LABELS, type CalendarEntry } from '@shared/domain/calendarEntry';
-import type { Customer } from '@shared/domain/customer';
+import { CALENDAR_ENTRY_KIND_LABELS } from '@shared/domain/calendarEntry';
 import { AppText } from '../../../components/ui/AppText';
 import { useMeasurementStore } from '../../../store/measurementStore';
 import { BottomSheet } from '../BottomSheet';
 import { JobContact } from '../job/JobContact';
 import { JobSection } from '../job/JobSection';
 import { JobRow } from '../jobs/JobRow';
+import { EntryActions } from './EntryActions';
+import type { AgendaRow } from './useAgendaRows';
+import { useCalendarWritable } from './useCalendarWritable';
 
-export interface AgendaRow {
-  entry: CalendarEntry;
-  customer: Customer | null;
-  subject: string;
+interface EntrySheetProps {
+  row: AgendaRow;
+  onClose: () => void;
+  onEdit: () => void;
 }
 
-/** Takvim kaydının ayrıntısı (salt okunur): tür, saat, not, adres, iletişim, müşterinin açık işleri. */
-export function EntrySheet({ row, onClose }: { row: AgendaRow; onClose: () => void }) {
+/** Takvim kaydının ayrıntısı: tür, saat, not, adres, iletişim, açık işler ve (yazabilen hesapta) eylemler. */
+export function EntrySheet({ row, onClose, onEdit }: EntrySheetProps) {
+  const writable = useCalendarWritable();
   const router = useRouter();
   const orders = useMeasurementStore((state) => state.orders);
   const { entry, customer, subject } = row;
@@ -50,6 +53,7 @@ export function EntrySheet({ row, onClose }: { row: AgendaRow; onClose: () => vo
           )}
         </>
       )}
+      {writable && <EntryActions entry={entry} onEdit={onEdit} onDone={onClose} />}
     </BottomSheet>
   );
 }

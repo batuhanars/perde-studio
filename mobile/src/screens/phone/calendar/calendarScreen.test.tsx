@@ -1,0 +1,138 @@
+import type { ReactElement } from 'react';
+
+import type { CalendarEntry } from '@shared/domain/calendarEntry';
+import { useCalendarStore } from '../../../store/calendarStore';
+import { useCustomerStore } from '../../../store/customerStore';
+import { useMeasurementStore } from '../../../store/measurementStore';
+import { CalendarScreen } from './CalendarScreen';
+import { EntryFormSheet } from './EntryFormSheet';
+
+// react-test-renderer tip paketi projede yok (yeni paket eklenmez); jest-expo ile gelir.
+// eslint-disable-next-line @typescript-eslint/no-require-imports
+const { act, create } = require('react-test-renderer');
+
+jest.mock('expo-router', () => ({ useRouter: () => ({ push: jest.fn() }), useFocusEffect: () => {} }));
+jest.mock('react-native-safe-area-context', () => ({ useSafeAreaInsets: () => ({ top: 0, bottom: 0, left: 0, right: 0 }) }));
+jest.mock('../../../components/ui/Icon', () => ({ MaterialIcons: () => null }));
+jest.mock('../../../remote/config', () => ({ AUTH_ENABLED: true, isRemoteConfigured: () => true }));
+jest.mock('../PhoneBell', () => ({ PhoneBell: () => null }));
+jest.mock('expo-sqlite/kv-store', () => ({ __esModule: true, default: { getItemSync: () => null, setItemSync: () => {}, removeItemSync: () => {} } }));
+let mockReadOnly = false;
+jest.mock('../../../store/authStore', () => ({
+  useAccountReadOnly: () => mockReadOnly,
+  useAuthStore: { getState: () => ({ phase: 'ready', access: { kind: 'active' } }) },
+}));
+const mockSave = jest.fn();
+jest.mock('../../../remote/calendar', () => ({
+  listCalendar: async () => [],
+  saveCalendarEntry: (...args: unknown[]) => mockSave(...args),
+  setCalendarEntryDone: async () => null,
+  deleteCalendarEntry: async () => null,
+}));
+jest.mock('../../../store/customerSync', () => ({ isCustomerUnsent: () => false, syncWithTimeout: async () => {} }));
+
+const entry: CalendarEntry = {
+  id: 'e1',
+  kind: 'measure',
+  day: '2026-12-29',
+  time: '10:00',
+  customerId: 'c1',
+  brandId: null,
+  title: null,
+  note: null,
+  doneAt: null,
+};
+
+let tree: ReturnType<typeof create>;
+
+beforeEach(() => {
+  jest.useFakeTimers().setSystemTime(Date.parse('2026-12-29T09:00:00Z'));
+  mockReadOnly = false;
+  mockSave.mockReset();
+  useCustomerStore.setState({ customers: [{ id: 'c1', name: 'Ayşe Yılmaz', phone: null, address: null, archivedAt: null } as never] });
+  useMeasurementStore.setState({ orders: [] });
+  useCalendarStore.setState({ days: { '2026-12-29': { fetchedAt: '2026-12-29T09:00:00Z', entries: [entry] } }, error: null, notice: null });
+});
+
+afterEach(() => {
+  act(() => tree.unmount());
+  jest.useRealTimers();
+});
+
+function show(element: ReactElement) {
+  act(() => {
+    tree = create(element);
+  });
+}
+
+type Node = {
+  type: unknown;
+  props: { accessibilityLabel?: string; onPress?: () => void; disabled?: boolean; children?: unknown };
+  findAll: (match: (inner: Node) => boolean) => Node[];
+};
+const words = (node: Node) => [node.props.children].flat().filter((child) => typeof child === 'string' || typeof child === 'number').join('');
+const text = () => tree.root.findAll((node: Node) => node.type === 'Text').map(words).join('|');
+/** Görünen yazısına ya da erişilebilirlik adına göre düğme. */
+function button(label: string | RegExp): Node | undefined {
+  const match = (value: string) => (typeof label === 'string' ? value === label : label.test(value));
+  const found = tree.root.findAll(
+    (node: Node) =>
+      node.props.onPress !== undefined &&
+      (match(node.props.accessibilityLabel ?? '') || node.findAll((inner) => inner.type === 'Text' && match(words(inner))).length > 0)
+  );
+  return found[found.length - 1];
+}
+const press = (label: string | RegExp) =>
+  act(async () => {
+    button(label)!.props.onPress!();
+    await Promise.resolve();
+  });
+
+it('okla hafta değişir, "Bugün" geri döner', async () => {
+  show(<CalendarScreen />);
+  expect(text()).toContain('28 Aralık - 3 Ocak');
+  expect(text()).toContain('Ölçü · Ayşe Yılmaz');
+  await press('Sonraki hafta');
+  expect(text()).toContain('4 - 10 Ocak');
+  expect(text()).not.toContain('Ölçü · Ayşe Yılmaz');
+  await press('Bugün');
+  expect(text()).toContain('28 Aralık - 3 Ocak');
+});
+
+it('salt okunurda yazan düğmeler çizilmez', async () => {
+  mockReadOnly = true;
+  show(<CalendarScreen />);
+  expect(button('Randevu Ekle')).toBeUndefined();
+  await press(/Ölçü · Ayşe/);
+  for (const label of ['Yapıldı', 'Düzenle', 'Sil']) expect(button(label)).toBeUndefined();
+});
+
+it('müşterisiz randevu kaydedilemez', () => {
+  show(<EntryFormSheet entry={null} day="2026-12-30" onClose={jest.fn()} onSaved={jest.fn()} />);
+  expect(button('Kaydet')!.props.disabled).toBe(true);
+});
+
+it('internet yoksa form kapanmaz; yeniden denemede aynı kimlik gider', async () => {
+  const onSaved = jest.fn();
+  mockSave.mockResolvedValueOnce('network').mockResolvedValue(null);
+  show(<EntryFormSheet entry={{ ...entry, id: 'yeni' }} day="2026-12-30" onClose={jest.fn()} onSaved={onSaved} />);
+  await press('Kaydet');
+  expect(text()).toContain('Randevu için internet gerekir.');
+  expect(onSaved).not.toHaveBeenCalled();
+  await press('Kaydet');
+  expect(mockSave.mock.calls.map((call) => call[0])).toEqual(['yeni', 'yeni']);
+  expect(onSaved).toHaveBeenCalledWith('2026-12-29');
+  expect(useCalendarStore.getState().notice).toBe('Takvim kaydı güncellendi.');
+});
+
+it('yeni formun kimliği yeniden denemede değişmez', async () => {
+  mockSave.mockResolvedValue('network');
+  show(<EntryFormSheet entry={null} day="2026-12-30" onClose={jest.fn()} onSaved={jest.fn()} />);
+  await press(/Müşteri seç/);
+  await press(/Ayşe Yılmaz/);
+  await press('Kaydet');
+  await press('Kaydet');
+  const sent = mockSave.mock.calls.map((call) => call[0]);
+  expect(sent).toHaveLength(2);
+  expect(sent[0]).toBe(sent[1]);
+});

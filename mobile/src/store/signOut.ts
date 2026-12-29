@@ -5,6 +5,7 @@ import { AUTH_ENABLED } from '../remote/config';
 import { useAuthStore } from './authStore';
 import { clearSyncCache, readSyncCache } from './syncCache';
 import { useSyncStore } from './syncStore';
+import { syncWithTimeout } from './syncWithTimeout';
 import { useBackupStore } from './backupStore';
 import { useCalendarStore } from './calendarStore';
 import { useReportPinStore } from './reportPinStore';
@@ -23,18 +24,6 @@ export type { SignOutBlock };
 
 export type SignOutResult = { ok: true } | { ok: false; reason: SignOutBlock | 'failed' };
 
-async function syncBeforeSignOut(): Promise<void> {
-  let timer: ReturnType<typeof setTimeout> | undefined;
-  const timeout = new Promise<void>((resolve) => {
-    timer = setTimeout(resolve, SIGN_OUT_SYNC_WAIT_MS);
-  });
-  try {
-    await Promise.race([useSyncStore.getState().syncNow().catch(() => {}), timeout]);
-  } finally {
-    if (timer !== undefined) clearTimeout(timer);
-  }
-}
-
 /** Koşullar veritabanından taze okunur; sayaç önbelleğine güvenilmez. */
 function readBlock(): SignOutBlock | null {
   // Zaman aşımıyla bırakılan tur hâlâ sürüyorsa pull'u silmeden sonra satır ekleyebilir: engel.
@@ -49,7 +38,7 @@ function readBlock(): SignOutBlock | null {
 /** Düğme: senkron turu dener, sonra engel var mı bakar. `null` = onay gösterilebilir. */
 export async function checkSignOutAllowed(): Promise<SignOutBlock | null> {
   if (!AUTH_ENABLED) return 'pending';
-  await syncBeforeSignOut();
+  await syncWithTimeout(SIGN_OUT_SYNC_WAIT_MS);
   useSyncStore.getState().refreshPending();
   return readBlock();
 }
@@ -61,7 +50,7 @@ export async function checkSignOutAllowed(): Promise<SignOutBlock | null> {
  */
 export async function performSignOut(): Promise<SignOutResult> {
   if (!AUTH_ENABLED) return { ok: false, reason: 'failed' };
-  await syncBeforeSignOut();
+  await syncWithTimeout(SIGN_OUT_SYNC_WAIT_MS);
   try {
     const block = readBlock();
     if (block !== null) return { ok: false, reason: block };

@@ -7,14 +7,21 @@ import { BottomSheet } from '../BottomSheet';
 import { PhoneButton } from '../PhoneButton';
 import { PhoneTextField } from '../PhoneTextField';
 
+export interface NewCustomerInput {
+  name: string;
+  phone: string;
+  address: string;
+}
+
 interface NewCustomerSheetProps {
   initialName: string;
   initialPhone: string;
   onClose: () => void;
-  onSubmit: (input: { name: string; phone: string; address: string }) => void;
+  submitLabel: string;
+  onSubmit: (input: NewCustomerInput) => void;
 }
 
-export function NewCustomerSheet({ initialName, initialPhone, onClose, onSubmit }: NewCustomerSheetProps) {
+export function NewCustomerSheet({ initialName, initialPhone, submitLabel, onClose, onSubmit }: NewCustomerSheetProps) {
   const [name, setName] = useState(initialName);
   const [phone, setPhone] = useState(initialPhone);
   const [address, setAddress] = useState('');
@@ -26,7 +33,7 @@ export function NewCustomerSheet({ initialName, initialPhone, onClose, onSubmit 
       <PhoneTextField label="Telefon" value={phone} onChangeText={setPhone} {...placeholder('Örn. 0532 000 00 00')} keyboardType="phone-pad" />
       <PhoneTextField label="Adres (isteğe bağlı)" value={address} onChangeText={setAddress} {...placeholder('Mahalle, sokak, kapı no, ilçe')} autoCapitalize="words" />
       <PhoneButton
-        label="Kaydet ve İş Aç"
+        label={submitLabel}
         disabled={!isCustomerInputComplete({ name, phone })}
         onPress={() => onSubmit({ name, phone, address })}
       />

@@ -1,24 +1,26 @@
-import { useFocusEffect, useLocalSearchParams, useRouter } from 'expo-router';
+import { useLocalSearchParams, useRouter } from 'expo-router';
 import { useCallback, useEffect, useMemo, useState } from 'react';
-import { AppState, Image, Pressable, RefreshControl, ScrollView, View } from 'react-native';
+import { Image, Pressable, RefreshControl, ScrollView, View } from 'react-native';
 
 import { istanbulDayKey } from '@shared/domain/accountAccess';
-import { calendarEntrySubject } from '@shared/domain/calendarEntry';
 import { isLogoDataUri, shopInitials } from '@shared/domain/catalog';
 import { AppText } from '../../../components/ui/AppText';
 import { AUTH_ENABLED } from '../../../remote/config';
 import { useAccountReadOnly, useAuthStore } from '../../../store/authStore';
-import { todayAgenda, useCalendarStore } from '../../../store/calendarStore';
+import { dayAgenda, useCalendarStore } from '../../../store/calendarStore';
 import { useCatalogStore } from '../../../store/catalogStore';
-import { useCustomerStore } from '../../../store/customerStore';
 import { useReportPinStore } from '../../../store/reportPinStore';
 import { TOUCH } from '../../../theme/layout';
 import { AccountSheet } from '../account/AccountSheet';
+import { AgendaList } from '../calendar/AgendaList';
+import { CalendarNotice } from '../calendar/CalendarNotice';
+import { EntryModals, type EntryModal } from '../calendar/EntryModals';
+import { useAgendaRows } from '../calendar/useAgendaRows';
+import { useOnFocusAndResume } from '../calendar/useOnFocusAndResume';
+import { JobSection } from '../job/JobSection';
 import { PhoneButton } from '../PhoneButton';
 import { PhoneHeader } from '../PhoneHeader';
-import { EntrySheet, type AgendaRow } from './EntrySheet';
 import { PhoneSyncBar } from './PhoneSyncBar';
-import { TodayAgenda } from './TodayAgenda';
 import { TodayJobs } from './TodayJobs';
 import { dayTitle } from './todayText';
 
@@ -31,30 +33,21 @@ export function TodayScreen() {
   const email = useAuthStore((state) => state.email);
   const shopName = useCatalogStore((state) => state.settings.shopName);
   const logo = useCatalogStore((state) => state.settings.shopLogo);
-  const brands = useCatalogStore((state) => state.brands);
-  const customers = useCustomerStore((state) => state.customers);
   const pinStatus = useReportPinStore((state) => state.status);
   const loadPin = useReportPinStore((state) => state.load);
-  const cache = useCalendarStore((state) => state.cache);
+  const days = useCalendarStore((state) => state.days);
   const error = useCalendarStore((state) => state.error);
   const refresh = useCalendarStore((state) => state.refresh);
   const [today, setToday] = useState(() => istanbulDayKey(Date.now()));
-  const [selectedId, setSelectedId] = useState<string | null>(null);
+  const [modal, setModal] = useState<EntryModal>(null);
   const [menuOpen, setMenuOpen] = useState(false);
   const [pulled, setPulled] = useState(false);
 
   // Açılışta ve öne gelince: gün yeniden okunur, liste yenilenir.
-  useFocusEffect(
+  useOnFocusAndResume(
     useCallback(() => {
-      const run = () => {
-        setToday(istanbulDayKey(Date.now()));
-        void refresh();
-      };
-      run();
-      const subscription = AppState.addEventListener('change', (next) => {
-        if (next === 'active') run();
-      });
-      return () => subscription.remove();
+      setToday(istanbulDayKey(Date.now()));
+      void refresh();
     }, [refresh])
   );
 
@@ -68,21 +61,13 @@ export function TodayScreen() {
     setPulled(false);
   }
 
-  const rows = useMemo<AgendaRow[] | null>(() => {
-    const entries = todayAgenda(cache, today);
-    if (entries === null) return null;
-    return entries.map((entry) => {
-      const customer = customers.find((candidate) => candidate.id === entry.customerId) ?? null;
-      const brand = brands.find((candidate) => candidate.id === entry.brandId)?.name;
-      return { entry, customer, subject: calendarEntrySubject(entry, customer?.name, brand) };
-    });
-  }, [cache, today, customers, brands]);
-  const selected = rows?.find((row) => row.entry.id === selectedId) ?? null;
+  const entries = useMemo(() => dayAgenda(days, today), [days, today]);
+  const rows = useAgendaRows(entries);
 
   // Randevu bildiriminden gelindiyse (`?entry=`) o kaydın penceresi açılır.
   useEffect(() => {
     if (wanted === undefined || !rows?.some((row) => row.entry.id === wanted)) return;
-    setSelectedId(wanted);
+    setModal({ view: 'detail', id: wanted });
     router.setParams({ entry: undefined });
   }, [wanted, rows, router]);
 
@@ -106,6 +91,7 @@ export function TodayScreen() {
           )}
         </Pressable>
       </PhoneHeader>
+      <CalendarNotice />
 
       <ScrollView
         contentContainerStyle={{ gap: 20, padding: 16 }}
@@ -114,18 +100,21 @@ export function TodayScreen() {
         <PhoneSyncBar onDetails={() => setMenuOpen(true)} />
         {/* Girişsiz derlemede takvim yok (veri sunucuda). */}
         {AUTH_ENABLED && (
-          <TodayAgenda
-            rows={rows}
-            error={error}
-            fetchedAt={cache?.fetchedAt ?? null}
-            onOpen={setSelectedId}
-            onRetry={() => void refresh()}
-          />
+          <JobSection title="Randevular">
+            <AgendaList
+              rows={rows}
+              error={error}
+              fetchedAt={days[today]?.fetchedAt}
+              emptyText="Bugün randevu yok."
+              onOpen={(id) => setModal({ view: 'detail', id })}
+              onRetry={() => void refresh()}
+            />
+          </JobSection>
         )}
         <TodayJobs today={today} showMoney={pinStatus === 'off'} />
       </ScrollView>
 
-      {selected !== null && <EntrySheet row={selected} onClose={() => setSelectedId(null)} />}
+      <EntryModals modal={modal} rows={rows} onChange={setModal} />
       {menuOpen && <AccountSheet onClose={() => setMenuOpen(false)} />}
     </View>
   );
