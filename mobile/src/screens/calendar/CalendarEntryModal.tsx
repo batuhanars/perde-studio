@@ -26,6 +26,9 @@ const ERROR_TEXT = { ...CALENDAR_ERROR_TEXT, network: 'İnternet bağlantısı y
 
 const INPUT_CLASS = 'rounded-xl border-[1.5px] border-line-strong bg-white px-4 font-sans text-[16.5px] text-text';
 
+/** İkişerli: dördü yan yana "Ürün gelecek" yazısını kesiyor. */
+const KIND_ROWS = [CALENDAR_ENTRY_KINDS.slice(0, 2), CALENDAR_ENTRY_KINDS.slice(2)];
+
 interface CalendarEntryModalProps {
   /** `null` = yeni kayıt. */
   entry: CalendarEntry | null;
@@ -67,19 +70,21 @@ export function CalendarEntryModal({ entry, day, onClose, onSaved }: CalendarEnt
       canSave={clean !== null && !busy}
       saveLabel={busy ? CALENDAR_TEXT.saving : CALENDAR_TEXT.save}
     >
-      <View className="gap-1.5">
+      <View className="gap-2">
         <AppText variant="label">{CALENDAR_TEXT.kind}</AppText>
-        <View className="flex-row flex-wrap gap-2">
-          {CALENDAR_ENTRY_KINDS.map((kind) => (
-            <PhoneButton
-              key={kind}
-              label={CALENDAR_ENTRY_KIND_LABELS[kind]}
-              tone={form.kind === kind ? 'primary' : 'outline'}
-              grow
-              onPress={() => update({ kind })}
-            />
-          ))}
-        </View>
+        {KIND_ROWS.map((row) => (
+          <View key={row[0]} className="flex-row gap-2">
+            {row.map((kind) => (
+              <PhoneButton
+                key={kind}
+                label={CALENDAR_ENTRY_KIND_LABELS[kind]}
+                tone={form.kind === kind ? 'primary' : 'outline'}
+                grow
+                onPress={() => update({ kind })}
+              />
+            ))}
+          </View>
+        ))}
       </View>
       <DeliveryDateBox label={CALENDAR_TEXT.day} value={form.day} clearable={false} onChange={(stored) => stored !== null && update({ day: stored })} />
       <TimeField label={CALENDAR_TEXT.time} value={form.time} onChange={(time) => update({ time })} />
