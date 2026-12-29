@@ -1,5 +1,7 @@
 import { Redirect } from 'expo-router';
 
+import { SHOWS_PHONE_LAYOUT } from '../src/lib/deviceLayout';
+
 /**
  * Kök route artık müşteri listesine yönlendiriyor (Sipariş Akışı Tur 1b,
  * contract §3: "açılış ekranı müşteri listesi olur"). Ölçü Ekranı kendi
@@ -11,5 +13,5 @@ import { Redirect } from 'expo-router';
  * doğrulanan kriteri Tur 1b'de burada kapanıyor).
  */
 export default function Index() {
-  return <Redirect href="/customers" />;
+  return <Redirect href={SHOWS_PHONE_LAYOUT ? '/today' : '/customers'} />;
 }

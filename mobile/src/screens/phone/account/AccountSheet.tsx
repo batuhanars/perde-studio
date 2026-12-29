@@ -1,0 +1,37 @@
+import { useState } from 'react';
+import { View } from 'react-native';
+
+import { AppText } from '../../../components/ui/AppText';
+import { collectDeviceInfo } from '../../../remote/deviceInfo';
+import { useAuthStore } from '../../../store/authStore';
+import { PasswordFormBox } from '../../settings/PasswordFormBox';
+import { ReportPinCard } from '../../settings/ReportPinCard';
+import { useSignOut } from '../../settings/useSignOut';
+import { BottomSheet } from '../BottomSheet';
+import { PhoneButton } from '../PhoneButton';
+import { AccountReminder } from './AccountReminder';
+import { AccountSync } from './AccountSync';
+
+/** Hesap menüsü (alttan): kişi, senkron, hatırlatma, Rapor PIN'i, parola, sürüm, Çıkış Yap. */
+export function AccountSheet({ onClose }: { onClose: () => void }) {
+  const status = useAuthStore((state) => state.status);
+  const email = useAuthStore((state) => state.email);
+  const [passwordOpen, setPasswordOpen] = useState(false);
+  const { busy, signOut } = useSignOut();
+
+  return (
+    <BottomSheet title={status?.fullName || email || 'Hesap'} onClose={onClose}>
+      <View>
+        {status !== null && <AppText variant="subtitle">{status.companyName}</AppText>}
+        {email !== null && <AppText variant="subtitle">{email}</AppText>}
+      </View>
+      <AccountSync />
+      <AccountReminder />
+      <ReportPinCard />
+      <PhoneButton label="Parolayı Değiştir" tone="outline" onPress={() => setPasswordOpen(true)} />
+      <PhoneButton label="Çıkış Yap" tone="danger" disabled={busy} onPress={() => void signOut()} />
+      <AppText variant="subtitle" className="text-center">{`Sürüm ${collectDeviceInfo().appVersion}`}</AppText>
+      <PasswordFormBox visible={passwordOpen} onClose={() => setPasswordOpen(false)} />
+    </BottomSheet>
+  );
+}
