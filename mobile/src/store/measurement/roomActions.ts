@@ -1,5 +1,6 @@
 import { Keyboard } from 'react-native';
 
+import { addNamedRoom } from '@shared/domain/quickMeasure';
 import { addRoomToRooms, removeRoomFromRooms, renameRoomInRooms, normalizeRoomName } from '@shared/domain/structureEdits';
 import {
   deriveRooms,
@@ -13,6 +14,7 @@ import type { MeasurementStore, StoreContext } from './types';
 export function createRoomActions({ set, get }: StoreContext): Pick<
   MeasurementStore,
   | 'addRoom'
+  | 'addNamedRoom'
   | 'removeRoom'
   | 'selectRoom'
   | 'renameRoom'
@@ -45,6 +47,21 @@ export function createRoomActions({ set, get }: StoreContext): Pick<
         return { orders, rooms: added.rooms, selectedRoomId: added.roomId };
       });
       return id;
+    },
+
+    addNamedRoom: (name, baseBoxDp) => {
+      const selectedOrderId = get().selectedOrderId;
+      if (selectedOrderId === null || !hasSelectedOrder(get()) || isSelectedOrderLocked(get())) return null;
+      get().commitEditingRoomName();
+      const added = addNamedRoom(deriveRooms(get().orders, selectedOrderId), name, baseBoxDp);
+      if (added === null) return null;
+      set((state) => ({
+        orders: markOrderMeasuring(updateSelectedOrderRooms(state.orders, selectedOrderId, () => added.rooms), selectedOrderId),
+        rooms: added.rooms,
+        selectedRoomId: added.roomId,
+        selectedWindowId: added.windowId,
+      }));
+      return { roomId: added.roomId, windowId: added.windowId };
     },
 
     removeRoom: (id) =>

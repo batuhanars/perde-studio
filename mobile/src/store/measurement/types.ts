@@ -118,6 +118,8 @@ export interface MeasurementStore {
    * tarafında bir değişiklik gerektirmiyor.
    */
   addRoom: () => string | null;
+  /** Adıyla oda + bir boş pencere (telefon ölçüsü); boş adda ya da yazım kapalıyken `null`. Geçmişe girmez. */
+  addNamedRoom: (name: string, baseBoxDp: number) => { roomId: string; windowId: string } | null;
   /** Odayı siler. Silinen oda seçiliyse, kalan ilk oda seçilir; kalan yoksa seçim boşalır. */
   removeRoom: (id: string) => void;
   selectRoom: (id: string) => void;
@@ -186,6 +188,8 @@ export interface MeasurementStore {
    * pencerenin konumunu bulmak için. Store dp sabiti tutmaz, çağıran verir.
    */
   addWindow: (baseBoxDp: number) => void;
+  /** "Aynısından": pencereyi odasının sonuna kopyalar; kopyanın kimliği, yazılmazsa `null`. */
+  copyWindow: (windowId: string, baseBoxDp: number) => string | null;
   /** Tuvalde bir pencereye dokununca onu seçer (G5a, contract §7g). */
   selectWindow: (id: string | null) => void;
   /**

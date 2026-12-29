@@ -1,3 +1,4 @@
+import { copyWindowInRoom } from '@shared/domain/quickMeasure';
 import { setSegmentKindInRooms, setSegmentWidthInRooms, setWindowHeightInRooms } from '@shared/domain/windowEdits';
 import {
   addSegmentInRooms,
@@ -12,6 +13,7 @@ import type { MeasurementStore, StoreContext } from './types';
 export function createWindowActions({ set, mutate }: StoreContext): Pick<
   MeasurementStore,
   | 'addWindow'
+  | 'copyWindow'
   | 'selectWindow'
   | 'removeWindow'
   | 'moveWindow'
@@ -39,6 +41,22 @@ export function createWindowActions({ set, mutate }: StoreContext): Pick<
           selectedWindowId: newWindowId,
         };
       });
+    },
+
+    copyWindow: (windowId, baseBoxDp) => {
+      let copyId: string | null = null;
+      mutate((state) => {
+        if (!hasSelectedOrder(state)) return {};
+        return {
+          orders: updateSelectedOrderRooms(state.orders, state.selectedOrderId, (rooms) => {
+            const copied = copyWindowInRoom(rooms, windowId, baseBoxDp);
+            copyId = copied.windowId;
+            return copied.rooms;
+          }),
+          selectedWindowId: copyId ?? state.selectedWindowId,
+        };
+      });
+      return copyId;
     },
 
     selectWindow: (id) => set({ selectedWindowId: id }),

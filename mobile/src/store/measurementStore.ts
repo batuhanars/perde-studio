@@ -18,6 +18,8 @@ const WRITE_GATE = {
   fallbacks: {
     createOrder: '',
     addRoom: null,
+    addNamedRoom: null,
+    copyWindow: null,
     applyPricingToPeers: 0,
     deleteOrder: false,
     deleteOrdersOfCustomer: false,
