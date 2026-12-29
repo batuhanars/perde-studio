@@ -12,7 +12,14 @@ import { EntryFormSheet } from './EntryFormSheet';
 // eslint-disable-next-line @typescript-eslint/no-require-imports
 const { act, create } = require('react-test-renderer');
 
-jest.mock('expo-router', () => ({ useRouter: () => ({ push: jest.fn() }), useFocusEffect: () => {} }));
+let mockParams: { day?: string; entry?: string } = {};
+const mockSetParams = jest.fn();
+const mockRouter = { push: jest.fn(), setParams: (...args: unknown[]) => mockSetParams(...args) };
+jest.mock('expo-router', () => ({
+  useRouter: () => mockRouter,
+  useFocusEffect: () => {},
+  useLocalSearchParams: () => mockParams,
+}));
 jest.mock('react-native-safe-area-context', () => ({ useSafeAreaInsets: () => ({ top: 0, bottom: 0, left: 0, right: 0 }) }));
 jest.mock('../../../components/ui/Icon', () => ({ MaterialIcons: () => null }));
 jest.mock('../../../remote/config', () => ({ AUTH_ENABLED: true, isRemoteConfigured: () => true }));
@@ -55,6 +62,8 @@ let tree: ReturnType<typeof create>;
 beforeEach(() => {
   jest.useFakeTimers().setSystemTime(Date.parse('2026-12-29T09:00:00Z'));
   mockReadOnly = false;
+  mockParams = {};
+  mockSetParams.mockClear();
   mockSave.mockReset();
   useCustomerStore.setState({ customers: [{ id: 'c1', name: 'Ayşe Yılmaz', phone: null, address: null, archivedAt: null } as never] });
   useMeasurementStore.setState({ orders: [] });
@@ -155,4 +164,15 @@ it('yeni formun kimliği yeniden denemede değişmez', async () => {
   const sent = mockSave.mock.calls.map((call) => call[0]);
   expect(sent).toHaveLength(2);
   expect(sent[0]).toBe(sent[1]);
+});
+
+it('bildirimden gelen gün ve kayıt açılır, parametre silinir (§6g)', () => {
+  useCalendarStore.setState({
+    days: { '2027-01-05': { fetchedAt: '2026-12-29T09:00:00Z', entries: [{ ...entry, id: 'e9', day: '2027-01-05' }] } },
+    refresh: async () => {},
+  });
+  mockParams = { day: '2027-01-05', entry: 'e9' };
+  show(<CalendarScreen />);
+  expect(mockSetParams).toHaveBeenCalledWith({ entry: undefined, day: undefined });
+  expect(tree.root.findAll((node: Node) => words(node).includes('Ayşe Yılmaz')).length).toBeGreaterThan(0);
 });

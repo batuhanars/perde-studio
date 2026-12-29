@@ -6,7 +6,7 @@ import { NotificationBell } from '../notifications/NotificationBell';
 import { PhoneBell } from '../phone/PhoneBell';
 
 /** Şerit yüksekliği (Sipariş Akışı contract §7a: "Yükseklik 76"). */
-const TOP_BAR_HEIGHT = 76;
+export const TOP_BAR_HEIGHT = 76;
 
 interface ScreenTopBarProps {
   title: string;

@@ -1,5 +1,5 @@
-import { useRouter } from 'expo-router';
-import { useCallback, useMemo, useState } from 'react';
+import { useLocalSearchParams, useRouter } from 'expo-router';
+import { useCallback, useEffect, useMemo, useState } from 'react';
 import { RefreshControl, ScrollView, View } from 'react-native';
 
 import { istanbulDayKey } from '@shared/domain/accountAccess';
@@ -55,6 +55,20 @@ export function CalendarScreen() {
   const entries = useMemo(() => dayAgenda(days, selected), [days, selected]);
   const rows = useAgendaRows(entries);
   const jobs = deliveries[selected] ?? [];
+
+  // Bildirimden gelen `?day=&entry=` (tablet takvimiyle aynı): gün seçilir, kayıt görününce açılır, parametre silinir.
+  const params = useLocalSearchParams<{ day?: string; entry?: string }>();
+  useEffect(() => {
+    if (params.day === undefined) return;
+    setSelected(params.day);
+    if (params.entry === undefined) router.setParams({ day: undefined });
+    else void useCalendarStore.getState().refresh(params.day, params.day); // yeni girilmiş kayıt listede olmayabilir
+  }, [params.day, params.entry, router]);
+  useEffect(() => {
+    if (!rows?.some((row) => row.entry.id === params.entry)) return;
+    setModal({ view: 'detail', id: params.entry as string });
+    router.setParams({ entry: undefined, day: undefined });
+  }, [rows, params.entry, router]);
 
   async function pull() {
     setPulled(true);

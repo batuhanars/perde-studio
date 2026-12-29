@@ -23,12 +23,14 @@ import { SafeAreaProvider } from 'react-native-safe-area-context';
 import { AppText } from '../src/components/ui/AppText';
 import { configureIdGenerator } from '@shared/lib/id';
 import { SHOWS_PHONE_LAYOUT } from '../src/lib/deviceLayout';
+import { usePushSync } from '../src/notifications/usePushSync';
 import { useReminderSync } from '../src/notifications/useReminderSync';
 import { useReminderTap } from '../src/notifications/useReminderTap';
 import { usePersistenceGate } from '../src/persistence/usePersistenceGate';
 import { AuthGate } from '../src/screens/auth/AuthGate';
 import { lockPhonePortrait } from '../src/screens/phone/lockPortrait';
 import { PhoneTopInset } from '../src/screens/phone/PhoneTopInset';
+import { TappedNoticePanel } from '../src/screens/notifications/TappedNoticePanel';
 import { AppUpdateBanner } from '../src/screens/update/AppUpdateBanner';
 import { SCREEN_BACKGROUND } from '../src/theme/screenBackground';
 
@@ -81,6 +83,7 @@ export default function RootLayout() {
   const ready = fontsLoaded && gate === 'ready';
   useReminderSync(ready);
   useReminderTap(ready);
+  usePushSync(ready);
   useEffect(lockPhonePortrait, []);
 
   if (typeof gate === 'object') {
@@ -118,6 +121,7 @@ export default function RootLayout() {
           <View className="flex-1">
             <AuthGate>
               <Stack screenOptions={{ headerShown: false, contentStyle: { backgroundColor: SCREEN_BACKGROUND } }} />
+              <TappedNoticePanel />
             </AuthGate>
           </View>
         </View>

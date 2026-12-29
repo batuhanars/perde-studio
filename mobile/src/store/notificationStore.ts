@@ -17,6 +17,9 @@ interface NotificationStore {
   loaded: boolean;
   /** Son çekmenin hatası. */
   error: 'network' | 'unknown' | null;
+  /** Tablette anlık bildirime dokunuldu: zil kutusu açılsın (`TappedNoticePanel`). */
+  panelRequested: boolean;
+  requestPanel: (requested: boolean) => void;
   refresh: () => Promise<void>;
   /** İyimser: hemen okundu görünür; sunucu reddederse yeniden çekilir. */
   markRead: (ids: string[]) => Promise<void>;
@@ -53,6 +56,9 @@ export const useNotificationStore = create<NotificationStore>((set, get) => {
     items: [],
     loaded: false,
     error: null,
+    panelRequested: false,
+
+    requestPanel: (panelRequested) => set({ panelRequested }),
 
     refresh: () => {
       if (!canUseNotifications()) return Promise.resolve();
@@ -95,7 +101,7 @@ export const useNotificationStore = create<NotificationStore>((set, get) => {
       generation += 1;
       inFlight = null;
       queued = false;
-      set({ items: [], loaded: false, error: null });
+      set({ items: [], loaded: false, error: null, panelRequested: false });
     },
   };
 });
