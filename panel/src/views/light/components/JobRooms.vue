@@ -10,6 +10,7 @@ import {
 import { formatQuantityNumber } from '@shared/domain/pricing'
 import { catalogNoun } from '@shared/domain/productTypes'
 import type { PersistedState } from '@shared/persistence/buildState'
+import { supplyStatusLabel } from '@shared/domain/supplyStatus'
 import type { useOrderEdit } from '@/composables/useOrderEdit'
 import SupplyStatusMenu from '@/views/records/components/SupplyStatusMenu.vue'
 import LightSection from './LightSection.vue'
@@ -19,6 +20,8 @@ const props = defineProps<{
   order: Order
   state: PersistedState
   edit: ReturnType<typeof useOrderEdit>
+  /** `false`: durum görünür, değişmez. */
+  writable: boolean
 }>()
 
 const rooms = computed(() =>
@@ -72,7 +75,10 @@ function detail(row: SummaryRow): string {
               {{ detail(row) }}
             </p>
           </div>
-          <div class="[&_button]:mt-0 [&_button]:h-11">
+          <Badge v-if="!writable" variant="outline">
+            {{ supplyStatusLabel(row.supplyStatus) }}
+          </Badge>
+          <div v-else class="[&_button]:mt-0 [&_button]:h-11">
             <SupplyStatusMenu
               :order="order"
               :edit="edit"
@@ -113,7 +119,10 @@ function detail(row: SummaryRow): string {
             {{ `${formatQuantityNumber(item.quantity)} ${fabricUnitLabel(item.unit)}` }}
           </p>
         </div>
-        <div class="[&_button]:mt-0 [&_button]:h-11">
+        <Badge v-if="!writable" variant="outline">
+          {{ supplyStatusLabel(item.supplyStatus) }}
+        </Badge>
+        <div v-else class="[&_button]:mt-0 [&_button]:h-11">
           <SupplyStatusMenu
             :order="order"
             :edit="edit"

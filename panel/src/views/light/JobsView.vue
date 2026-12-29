@@ -55,6 +55,11 @@ const rows = computed(() =>
   (result.value?.orders ?? []).filter((row) => matchesOrderStatus(row.order, status.value)),
 )
 const { page, pageCount, visible } = usePagedList(rows, [query, status])
+const { canWrite } = useOwnerWrite()
+const emptyText = computed(() => {
+  if (query.value.trim() !== '' || status.value !== 'all') return t('light.jobs.empty')
+  return t(canWrite.value ? 'light.jobs.none' : 'light.jobs.noneReadOnly')
+})
 // Arama da süzgeç de yokken durum grupları; grup uzunsa sayfa yerine "Daha Fazla Göster".
 const groups = computed(() =>
   query.value.trim() === '' && status.value === 'all' ? groupJobs(rows.value) : null,
@@ -96,7 +101,7 @@ const groups = computed(() =>
         :error-text="messageFor(companyData.error.value, 'records.errors')"
         @retry="companyData.refetch()"
       >
-        <EmptyState v-if="rows.length === 0" :text="t('light.jobs.empty')" />
+        <EmptyState v-if="rows.length === 0" :text="emptyText" />
         <JobGroups v-else-if="groups" :groups="groups" />
         <div v-else data-paged-list>
           <JobRow

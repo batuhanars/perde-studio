@@ -1,5 +1,6 @@
 <script setup lang="ts">
 import { Phone, Send } from 'lucide-vue-next'
+import { supplySheetBlockedReason } from '@shared/domain/supplySheet'
 import type { SupplyTrackingGroup } from '@shared/domain/supplyTracking'
 import { useSupplyMarking } from '@/composables/useSupplyMarking'
 import { useSupplySelection } from '@/composables/useSupplySelection'
@@ -20,6 +21,17 @@ const total = computed(() => tracking.tracking.value?.total ?? 0)
 const marking = useSupplyMarking()
 const selection = useSupplySelection({ companyData, filtered, mark: marking.mark })
 const { selected, setSelected, shopNameMissing, blockedReason, openSheet, targetOf } = selection
+
+/**
+ * Karttaki pasif düğme nedeninin alabileceği bütün metinler üst üste çizilir (yalnız geçerli olan görünür):
+ * seçimle metin gelip gidince altındaki satırlar yerinden oynamasın.
+ */
+function reasonTexts(group: SupplyTrackingGroup): string[] {
+  const orders = companyData.data.value?.orders ?? []
+  const choices = [new Set<string>(), ...group.rows.map((row) => new Set([row.key]))]
+  const texts = choices.map((choice) => supplySheetBlockedReason(group, choice, orders))
+  return [...new Set(texts.filter((text) => text !== null))]
+}
 
 const allSelected = (group: SupplyTrackingGroup): boolean =>
   selection.groupState(group.rows) === true
@@ -80,10 +92,17 @@ const allSelected = (group: SupplyTrackingGroup): boolean =>
             </div>
             <!-- Dokunmatikte ipucu yok: pasif düğmenin nedeni yazıyla. -->
             <p
-              v-if="canWrite && !shopNameMissing && blockedReason(group)"
-              class="text-muted-foreground pt-1 text-sm"
+              v-if="canWrite && !shopNameMissing && reasonTexts(group).length > 0"
+              class="text-muted-foreground grid pt-1 text-sm"
             >
-              {{ blockedReason(group) }}
+              <span
+                v-for="text in reasonTexts(group)"
+                :key="text"
+                class="col-start-1 row-start-1"
+                :class="text !== blockedReason(group) && 'invisible'"
+              >
+                {{ text }}
+              </span>
             </p>
             <ul>
               <SupplyItem

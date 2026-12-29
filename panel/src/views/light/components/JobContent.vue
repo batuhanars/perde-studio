@@ -20,6 +20,10 @@ const props = defineProps<{ order: Order; customer: Customer | null; state: Pers
 const edit = useOrderEdit(() => props.order)
 
 const { canWrite } = useOwnerWrite()
+// Ödeme, teslim tarihi, ürün durumu: uygulamanın `writable` kuralı (`lockedByOther` iptali de sayar).
+const writable = computed(
+  () => canWrite.value && !edit.lockedByOther.value && props.order.archivedAt === null,
+)
 const canUnlock = computed(
   () =>
     canWrite.value &&
@@ -48,7 +52,12 @@ const canUnlock = computed(
         <OrderEditHold :order-id="order.id" />
       </div>
       <div v-if="canUnlock" class="[&_button]:min-h-11">
-        <OrderUnlock :order="order" />
+        <OrderUnlock
+          :order="order"
+          :button-label="$t('light.job.unlock')"
+          button-size="default"
+          button-class="h-12 w-full"
+        />
       </div>
       <ContactActions v-if="customer" :customer="customer" />
     </div>
@@ -57,10 +66,10 @@ const canUnlock = computed(
       <JobMeasure :order="order" />
       <JobComplete :order="order" :state="state" :edit="edit" />
     </div>
-    <JobMoney :order="order" :edit="edit" />
+    <JobMoney :order="order" :edit="edit" :writable="writable" />
     <JobDocuments :order="order" :state="state" />
-    <JobDelivery :order="order" />
-    <JobRooms :order="order" :state="state" :edit="edit" />
+    <JobDelivery :order="order" :writable="writable" />
+    <JobRooms :order="order" :state="state" :edit="edit" :writable="writable" />
 
     <LightSection v-if="order.note" :title="$t('records.order.note')">
       <p class="bg-muted/50 rounded-lg p-3 break-words whitespace-pre-line">{{ order.note }}</p>

@@ -11,7 +11,16 @@ import type { LocalRowEntry } from '@shared/sync/pushPayload'
  * (`unlockedOrder`). İmzalı sözleşme yoksa tek onay; varsa üç yol: imzalar kalsın / imzaları sil / vazgeç.
  * Kilit açma tek yazımdır, tutuş alınmaz; başkasında tutuş varsa düğme pasif (sunucu da reddeder).
  */
-const props = defineProps<{ order: Order }>()
+const props = withDefaults(
+  defineProps<{
+    order: Order
+    /** Telefon görünümü düğmenin adını ve boyunu değiştirir; onay ve kural aynıdır. */
+    buttonLabel?: string
+    buttonSize?: 'sm' | 'default'
+    buttonClass?: string
+  }>(),
+  { buttonLabel: undefined, buttonSize: 'sm', buttonClass: undefined },
+)
 
 const { holder, isMine } = useOrderEditHold(() => props.order.id)
 const write = useCompanyWrite()
@@ -64,8 +73,14 @@ async function unlock(keepContract: boolean): Promise<void> {
 </script>
 
 <template>
-  <Button size="sm" variant="outline" :disabled="lockedByOther" @click="openDialog">
-    {{ $t('records.order.unlock.button') }}
+  <Button
+    :size="buttonSize"
+    variant="outline"
+    :class="buttonClass"
+    :disabled="lockedByOther"
+    @click="openDialog"
+  >
+    {{ buttonLabel ?? $t('records.order.unlock.button') }}
   </Button>
 
   <AlertDialog v-model:open="open">

@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import { ChevronRight } from 'lucide-vue-next'
+import { ChevronRight, FileText, Hammer, PenLine, Send } from 'lucide-vue-next'
 import { documentsAvailable } from '@shared/domain/jobPage'
 import { isOrderCancelled, type Order } from '@shared/domain/order'
 import type { PersistedState } from '@shared/persistence/buildState'
@@ -15,6 +15,9 @@ const available = computed(() => documentsAvailable(props.order))
 const shopName = computed(() => props.state.settings.shopName)
 const pickerOpen = ref(false)
 const kinds = computed(() => documentKinds(props.order))
+
+/** Uygulamadaki eylem ikonları (`actionIcons`). */
+const ICONS = { quote: FileText, production: Hammer, contract: PenLine }
 
 function label(kind: PanelDocumentKind): string {
   return kind === 'contract' ? t('records.document.signedContract') : panelDocumentTitle(kind)
@@ -36,10 +39,12 @@ function label(kind: PanelDocumentKind): string {
         :to="{ name: 'order-document', params: { id: order.id, kind } }"
         class="light-row"
       >
+        <component :is="ICONS[kind]" class="text-primary size-5 shrink-0" aria-hidden="true" />
         <span class="text-foreground min-w-0 flex-1 font-semibold">{{ label(kind) }}</span>
         <ChevronRight class="text-muted-foreground size-5 shrink-0" aria-hidden="true" />
       </RouterLink>
       <button type="button" class="light-row" @click="pickerOpen = true">
+        <Send class="text-primary size-5 shrink-0" aria-hidden="true" />
         <span class="min-w-0 flex-1">
           <span class="text-foreground block font-semibold">
             {{ t('records.document.supplier.title') }}

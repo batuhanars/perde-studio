@@ -2038,6 +2038,8 @@
     "jobs": {
       "search": "Ad, telefon veya iş numarası ara",
       "empty": "Bu aramaya uyan iş yok.",
+      "none": "Henüz iş yok. Yeni İş ile ilk işinizi açın.",
+      "noneReadOnly": "Henüz iş yok.",
       "number": "İş {number}",
       "remaining": "{amount} kaldı",
       "paid": "Ödendi"
@@ -2047,7 +2049,8 @@
       "supplierHint": "Markaya sipariş geçmek için",
       "documentsLocked": "Teklif ve föyler, iş tamamlanınca açılır.",
       "documentsCancelled": "İptal edilen işin belgesi açılmaz.",
-      "change": "Değiştir",
+      "unlock": "İşi Düzenlemeye Aç",
+      "clearDelivery": "Teslim tarihini temizle",
       "daysLeft": "{count} gün kaldı",
       "accessories": "Aksesuarlar"
     },

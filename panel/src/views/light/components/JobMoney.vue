@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import { Pencil } from 'lucide-vue-next'
+import { Banknote, Pencil } from 'lucide-vue-next'
 import { paidPercent } from '@shared/domain/jobPage'
 import type { Order, OrderPayment } from '@shared/domain/order'
 import { orderMoney, orderMoneyRows, orderWarningText } from '@shared/domain/orderSummary'
@@ -11,7 +11,11 @@ import LightSection from './LightSection.vue'
  * Para: satırlar tam panelle aynı (`orderMoneyRows`), Kalan büyük. İskonto ve kapora yalnız gösterilir; ödeme
  * eklenir, ödeme satırına dokununca düzeltilir (`OrderPaymentSheet`, kural panelde ne ise o).
  */
-const props = defineProps<{ order: Order; edit: ReturnType<typeof useOrderEdit> }>()
+const props = defineProps<{
+  order: Order
+  edit: ReturnType<typeof useOrderEdit>
+  writable: boolean
+}>()
 const edit = props.edit // kararlı nesne: tek `useOrderEdit` örneği üst bileşende
 
 const money = computed(() => orderMoney(props.order))
@@ -56,8 +60,8 @@ function closeSheet(): void {
             {{ remaining.value }}
           </p>
         </div>
-        <Button class="h-12 px-5" :disabled="disabled" @click="openSheet()">
-          {{ $t('records.order.money.payment.add') }}
+        <Button v-if="writable" class="h-12 px-5" :disabled="disabled" @click="openSheet()">
+          <Banknote aria-hidden="true" />{{ $t('records.order.money.payment.add') }}
         </Button>
       </div>
       <div
@@ -70,18 +74,18 @@ function closeSheet(): void {
       <ul>
         <li v-for="(row, index) in details" :key="`${row.key}-${row.paymentId ?? index}`">
           <component
-            :is="row.paymentId ? 'button' : 'div'"
-            :type="row.paymentId ? 'button' : undefined"
+            :is="writable && row.paymentId ? 'button' : 'div'"
+            :type="writable && row.paymentId ? 'button' : undefined"
             class="flex w-full items-center justify-between gap-3 py-1.5 text-left text-[0.9375rem]"
-            :class="row.paymentId && 'min-h-11'"
-            :disabled="row.paymentId ? disabled : undefined"
-            @click="row.paymentId && openSheet(row.paymentId)"
+            :class="writable && row.paymentId && 'min-h-11'"
+            :disabled="writable && row.paymentId ? disabled : undefined"
+            @click="writable && row.paymentId && openSheet(row.paymentId)"
           >
             <span class="text-muted-foreground min-w-0 break-words">{{ row.label }}</span>
             <span class="flex shrink-0 items-center gap-2 font-semibold tabular-nums">
               {{ row.sign === '−' && row.value !== '—' ? '−' : '' }}{{ row.value }}
               <Pencil
-                v-if="row.paymentId"
+                v-if="writable && row.paymentId"
                 class="text-muted-foreground size-4"
                 aria-hidden="true"
               />

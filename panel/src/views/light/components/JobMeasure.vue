@@ -5,7 +5,7 @@ import { useOrderEditHold } from '@/composables/useOrderEditHold'
 import { usePendingMeasures } from '@/composables/usePendingMeasures'
 import { classifyError } from '@/lib/errors'
 
-/** Ölçü girişi: düğme (yalnız düzenlenebilen işte) ve telefonda bekleyen ölçü. */
+/** Ölçü: düğme ve telefonda bekleyen ölçü. */
 const props = defineProps<{ order: Order }>()
 const { t } = useI18n()
 const { confirm } = useConfirm()
@@ -14,10 +14,18 @@ const { canWrite } = useOwnerWrite()
 const { holder, isMine } = useOrderEditHold(() => props.order.id)
 const { orderIds, reasons, discard } = usePendingMeasures()
 
-const canMeasure = computed(
-  () => canWrite.value && isOrderOpen(props.order) && props.order.archivedAt === null,
+// Uygulamadaki kural: yazılamayan işte oda varsa düğme durur (ölçü salt okunur açılır); arşivde yoktur.
+const open = computed(() => isOrderOpen(props.order) && props.order.archivedAt === null)
+const writable = computed(
+  () => canWrite.value && open.value && (holder.value === null || isMine.value),
 )
-const heldByOther = computed(() => holder.value !== null && !isMine.value)
+const visible = computed(
+  () => props.order.archivedAt === null && (props.order.rooms.length > 0 || writable.value),
+)
+const label = computed(() => {
+  if (props.order.rooms.length === 0) return t('light.measure.start')
+  return open.value && canWrite.value ? t('light.measure.open') : t('light.measure.title')
+})
 
 const pending = computed(() => orderIds.value.includes(props.order.id))
 const pendingText = computed(() => {
@@ -52,21 +60,15 @@ async function drop(): Promise<void> {
         {{ t('light.measure.pending.drop') }}
       </Button>
     </div>
-    <template v-if="canMeasure">
-      <Button v-if="heldByOther" class="h-12 w-full" disabled>
-        <Ruler aria-hidden="true" />{{ t('light.measure.open') }}
-      </Button>
-      <Button
-        v-else
-        :variant="order.rooms.length === 0 ? 'default' : 'outline'"
-        class="h-12 w-full"
-        as-child
-      >
-        <RouterLink :to="{ name: 'order-measure', params: { id: order.id } }">
-          <Ruler aria-hidden="true" />
-          {{ order.rooms.length === 0 ? t('light.measure.start') : t('light.measure.open') }}
-        </RouterLink>
-      </Button>
-    </template>
+    <Button
+      v-if="visible"
+      :variant="order.rooms.length === 0 ? 'default' : 'outline'"
+      class="h-12 w-full"
+      as-child
+    >
+      <RouterLink :to="{ name: 'order-measure', params: { id: order.id } }">
+        <Ruler aria-hidden="true" />{{ label }}
+      </RouterLink>
+    </Button>
   </div>
 </template>

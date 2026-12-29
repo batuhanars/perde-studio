@@ -4,7 +4,7 @@ import { notifySuccess } from '@/lib/notify'
 
 /**
  * Teslim tarihi + not kaydetme akışı (Web D2 §4d): `start` tutuşu alır ve alanları doldurur, `save` yazar ve tutuşu
- * bırakır, `cancel` yazmadan bırakır. Tam panel formu ve sade görünümün teslim penceresi aynı akışı kullanır.
+ * bırakır, `cancel` yazmadan bırakır. Tam panel formu bunları, sade görünümün teslim satırı `saveDelivery`yi kullanır.
  */
 export function useOrderHeaderEdit(order: () => Order) {
   const { holder, isMine, claim, release } = useOrderEditHold(() => order().id)
@@ -71,7 +71,37 @@ export function useOrderHeaderEdit(order: () => Order) {
     await release.mutateAsync().catch(() => undefined)
   }
 
+  /**
+   * Satır içi teslim tarihi (telefon): tek adımda tutuş al, yaz, bırak; hata metnini döndürür. Bileşen kapanırken de
+   * çalışır: kapanan bileşenin `isPending`i güncellenmediği için `busy`ye bakmaz.
+   */
+  async function saveDelivery(value: string | null): Promise<string | null> {
+    if (cancelled.value) return null
+    write.reset()
+    try {
+      await claim.mutateAsync()
+    } catch (error) {
+      return writeErrorText(error)
+    }
+    const current = order()
+    const next = editedOrderHeader(current, { deliveryDate: value, note: current.note ?? '' })
+    let failure: string | null = null
+    try {
+      if (next !== current) {
+        await write.mutateAsync([
+          { table: 'orders', id: next.id, row: orderToRow(next), before: orderToRow(current) },
+        ])
+        notifySuccess(t('feedback.orderSaved'))
+      }
+    } catch (error) {
+      failure = writeErrorText(error)
+    }
+    await release.mutateAsync().catch(() => undefined)
+    return failure
+  }
+
   return {
+    saveDelivery,
     editing,
     deliveryDate,
     note,
