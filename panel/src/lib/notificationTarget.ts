@@ -1,14 +1,22 @@
 import type { RouteLocationRaw } from 'vue-router'
+import { istanbulToday } from '@/lib/dates'
 import type { AppNotification } from '@/types/api'
 
 /**
  * Bildirimin götürdüğü yer (zil ve sade Bildirimler ekranı aynı fonksiyon): sipariş bildirimi siparişe, abonelik
- * paketlere, destek cevabı talebe. Takvim bildirimleri sade görünümde Bugün'e. Götürecek yeri olmayanda `null`.
+ * paketlere, destek cevabı talebe. Takvim bildirimleri takvime; sade görünümde kaydın gününe (bildirimin günüdür).
+ * Telefon bildirimi günü taşımaz: `createdAt` yerine `id` gider, gün Takvim'de listeden bulunur. Yeri olmayanda `null`.
  */
 export function notificationTarget(
-  item: Pick<AppNotification, 'kind' | 'orderId' | 'refId'>,
+  item: Pick<AppNotification, 'kind' | 'orderId' | 'refId'> &
+    Partial<Pick<AppNotification, 'createdAt'>> & { id?: string | null },
   light: boolean,
 ): RouteLocationRaw | null {
+  const day = (): { day?: string; notice?: string } => {
+    if (!light) return {}
+    if (item.createdAt) return { day: istanbulToday(new Date(item.createdAt)) }
+    return item.id ? { notice: item.id } : {}
+  }
   switch (item.kind) {
     case 'delivery_due':
     case 'items_missing':
@@ -18,11 +26,11 @@ export function notificationTarget(
     case 'subscription_expired':
       return { name: 'packages' }
     case 'agenda_today':
-      return { name: light ? 'home' : 'calendar' }
+      return { name: 'calendar', query: day() }
     case 'appointment_soon':
       return {
-        name: light ? 'home' : 'calendar',
-        query: item.refId ? { entry: item.refId } : {},
+        name: 'calendar',
+        query: { ...day(), ...(item.refId ? { entry: item.refId } : {}) },
       }
     case 'support_reply':
       return item.refId === null ? null : { name: 'support-thread', params: { id: item.refId } }

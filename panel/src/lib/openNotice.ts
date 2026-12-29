@@ -21,6 +21,7 @@ export function openNotice(query: LocationQuery): RouteLocationRaw {
   }
   const target = notificationTarget(
     {
+      id,
       kind: text(query.kind) as NotificationKind,
       orderId: text(query.orderId),
       refId: text(query.refId),
