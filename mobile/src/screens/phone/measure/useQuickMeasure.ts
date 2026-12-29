@@ -199,6 +199,12 @@ export function useQuickMeasure(readOnly: boolean) {
     if (store().orders !== before) notify('Parça silindi', true);
   }
 
+  /** Parça bir öne (tuvalde sola) geçer; açık alan açık kalır. */
+  function moveSegmentUp(windowId: string, segmentId: string): void {
+    commit();
+    store().moveSegmentUp(windowId, segmentId);
+  }
+
   /** "Duvar yok": parça kalkar, sıradaki alana geçilir. */
   function dropActiveWall(): void {
     const { active } = sessionRef.current;
@@ -256,6 +262,7 @@ export function useQuickMeasure(readOnly: boolean) {
     removeWindow,
     addSegment,
     removeSegment,
+    moveSegmentUp,
     dropActiveWall,
   };
 }

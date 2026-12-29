@@ -27,7 +27,7 @@ const HEIGHT_FIELDS: ReadonlyArray<{ side: CurtainSide; label: string }> = [
   { side: 'right', label: 'Sağ yük.' },
 ];
 
-function IconButton({ label, icon, onPress }: { label: string; icon: 'delete' | 'close'; onPress: () => void }) {
+function IconButton({ label, icon, onPress }: { label: string; icon: 'delete' | 'close' | 'arrow-upward'; onPress: () => void }) {
   return (
     <Pressable
       onPress={onPress}
@@ -74,7 +74,18 @@ export function WindowCard({ win, number, quick, readOnly, activeRef, noteFocusR
               activeRef={activeRef}
             />
             {!readOnly && win.widthSegments.length > 1 && (
-              <IconButton label={`${index + 1}. parçayı sil`} icon="close" onPress={() => quick.removeSegment(win.id, segment.id)} />
+              <>
+                {index === 0 ? (
+                  <View style={{ width: TOUCH.rowMin }} />
+                ) : (
+                  <IconButton
+                    label={`${index + 1}. parçayı yukarı taşı`}
+                    icon="arrow-upward"
+                    onPress={() => quick.moveSegmentUp(win.id, segment.id)}
+                  />
+                )}
+                <IconButton label={`${index + 1}. parçayı sil`} icon="close" onPress={() => quick.removeSegment(win.id, segment.id)} />
+              </>
             )}
           </View>
           {segment.note !== null && <AppText variant="subtitle">{segment.note}</AppText>}

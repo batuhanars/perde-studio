@@ -106,6 +106,20 @@ describe('alan sırası', () => {
   });
 });
 
+describe('parça sırası', () => {
+  it('parça bir öne taşınır; yazılmakta olan sayı kaydedilir, alan açık kalır', () => {
+    run(() => quick.addRoom('Salon'));
+    const [wall, glass, last] = win().widthSegments.map((segment) => segment.id);
+    run(() => quick.open(win().id, { kind: 'width', segmentId: glass }));
+    type('140');
+    run(() => quick.moveSegmentUp(win().id, glass));
+
+    expect(win().widthSegments.map((segment) => segment.id)).toEqual([glass, wall, last]);
+    expect(win().widthSegments[0].width).toBe(140);
+    expect(activeField()).toEqual({ kind: 'width', segmentId: glass });
+  });
+});
+
 describe('pencere ve Geri Al', () => {
   it('"Aynısından" sonrası Geri Al kopyayı kaldırır; yeni düzenlemede Geri Al kapanır', () => {
     run(() => quick.addRoom('Salon'));
