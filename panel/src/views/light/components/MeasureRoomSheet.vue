@@ -33,7 +33,9 @@ function submit(): void {
   <BottomSheet
     :open="mode !== null"
     :title="
-      shownMode === 'add' ? $t('records.measureEdit.structure.addRoom') : $t('light.measure.room')
+      shownMode === 'add'
+        ? $t('records.measureEdit.structure.addRoom')
+        : $t('records.measureEdit.structure.renameRoom')
     "
     @close="$emit('close')"
   >

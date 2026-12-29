@@ -8,12 +8,13 @@ import {
   SIZE_LIMITS,
   type QuickField,
 } from '@shared/domain/quickMeasure'
-import { addQuickProduct, toggleQuickProduct } from '@shared/domain/quickProducts'
+import { addQuickProduct } from '@shared/domain/quickProducts'
 import { withUpdatedRooms } from '@shared/domain/roomTree'
 import {
   addSegmentInRooms,
   addWindowToRoom,
   markMeasuring,
+  moveSegmentInRooms,
   removeRoomFromRooms,
   removeSegmentInRooms,
   removeWindowFromRooms,
@@ -244,6 +245,12 @@ export function useQuickMeasure(editor: ReturnType<typeof useMeasureEditor>) {
     deleteSegment(windowId, segmentId)
   }
 
+  /** Parça bir öne (tuvalde sola) geçer; açık alan açık kalır. */
+  function moveSegmentUp(windowId: string, segmentId: string): void {
+    commit()
+    editRooms((list) => moveSegmentInRooms(list, windowId, segmentId, 'up'))
+  }
+
   /** "Duvar yok": parça kalkar, sıradaki alana geçilir. */
   function dropActiveWall(): void {
     const target = active.value
@@ -257,17 +264,7 @@ export function useQuickMeasure(editor: ReturnType<typeof useMeasureEditor>) {
 
   // --- Perdeler ---
 
-  /** Çip: türden ürün yoksa ekler, varsa sonuncuyu kaldırır (Geri Al ile döner). */
-  function toggleProduct(windowId: string, key: string): void {
-    const known = catalog.value
-    if (known === null || room.value === null) return
-    const { rooms: next, removed } = toggleQuickProduct(rooms.value, windowId, key, known)
-    editRooms(() => next)
-    if (removed !== null)
-      offerUndo(t('light.measure.productDeleted', { name: removed }), [room.value.id])
-  }
-
-  /** Aynı türden bir ürün daha; eklenenin kimliği. */
+  /** Çipin türünden bir ürün daha; eklenenin kimliği. */
   function addProduct(windowId: string, key: string): string | null {
     const known = catalog.value
     if (known === null) return null
@@ -297,7 +294,6 @@ export function useQuickMeasure(editor: ReturnType<typeof useMeasureEditor>) {
     openWidth,
     openHeight,
     openDone: (windowId: string) => open({ windowId, field: { kind: 'done' } }),
-    toggleProduct,
     addProduct,
     catalog,
     editRooms,
@@ -312,6 +308,7 @@ export function useQuickMeasure(editor: ReturnType<typeof useMeasureEditor>) {
     setNote,
     addSegment,
     removeSegment,
+    moveSegmentUp,
     dropActiveWall,
   }
 }

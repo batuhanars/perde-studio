@@ -2,7 +2,7 @@
 import { Plus } from 'lucide-vue-next'
 import { segmentLabel } from '@shared/domain/measurement'
 import { roomMissing } from '@shared/domain/missing'
-import { formatOrderNumber } from '@shared/domain/order'
+import { cancelledLabel, formatOrderNumber, lockedLabel } from '@shared/domain/order'
 import { quickProductChips } from '@shared/domain/quickProducts'
 import { roomHasContent } from '@shared/domain/structureEdits'
 import type { Room } from '@shared/domain/types'
@@ -52,9 +52,11 @@ async function resolveConflict(): Promise<boolean> {
     if (drop) return false
   }
 }
+const { canWrite } = useOwnerWrite()
 const editor = useMeasureEditor(() => orderId.value, {
   keepOnDevice: true,
   resolveConflict,
+  openReadOnly: (item) => !canWrite.value || item.archivedAt !== null,
 })
 const quick = useQuickMeasure(editor)
 const { rooms, room, active, activeWindow, text, typed, catalog } = quick
@@ -84,11 +86,18 @@ const saveErrorText = computed(() =>
     ? writeErrorText(editor.saveError.value)
     : null,
 )
-const blockedText = computed(() => {
+/** Salt okunur açılışın nedeni. Sonradan devralma ayrıdır (`lostText`, Düzenlemeye Devam Et). */
+const viewText = computed(() => {
+  const phase = editor.phase.value
+  if ((phase !== 'locked' && phase !== 'blocked') || !order.value) return null
+  const closed = cancelledLabel(order.value) ?? lockedLabel(order.value)
+  if (closed) return t('light.measure.view.closed', { label: closed })
+  if (order.value.archivedAt !== null) return t('light.measure.view.archived')
+  if (!canWrite.value) return t('light.measure.view.account')
   if (editor.startError.value) return writeErrorText(editor.startError.value)
   return editor.blockedBy.value
-    ? t('records.writeErrors.edit_held', { name: editor.blockedBy.value })
-    : t('records.writeErrors.edit_held_unknown')
+    ? t('light.measure.view.held', { name: editor.blockedBy.value })
+    : t('light.measure.view.reopen')
 })
 
 const needsAttention = (item: Room) =>
@@ -188,6 +197,16 @@ async function copyWindow(): Promise<void> {
 // Ürün sayfası ve katalog adreste durur (`?product=…&catalog=1`): telefonun geri tuşu birer adım geri gider.
 
 const chips = computed(() => (activeWindow.value ? quickProductChips(activeWindow.value) : []))
+/** Çip her dokunuşta bir ürün daha ekler; hızlı çift dokunuş ikincisini eklemez. */
+const DOUBLE_TAP_MS = 600
+let lastAddAt = 0
+function pickProduct(windowId: string, key: string): void {
+  if (Date.now() - lastAddAt < DOUBLE_TAP_MS) return
+  lastAddAt = Date.now()
+  const added = quick.addProduct(windowId, key)
+  if (added !== null) openProduct(added)
+}
+
 const collapsed = ref(new Set<string>())
 function fold(windowId: string): void {
   if (active.value?.field.kind === 'done') quick.close()
@@ -300,6 +319,10 @@ onBeforeRouteLeave(async () => {
       </Button>
     </LightHeader>
 
+    <p v-if="viewText" class="bg-muted shrink-0 border-b px-4 py-2 text-sm" role="status">
+      {{ viewText }}
+    </p>
+
     <QueryState
       skeleton="rows"
       :pending="editor.companyData.isPending.value"
@@ -310,12 +333,6 @@ onBeforeRouteLeave(async () => {
       <p v-if="editor.phase.value === 'notfound'" class="text-muted-foreground p-4 text-sm">
         {{ t('records.order.notFound') }}
       </p>
-      <div v-else-if="editor.phase.value === 'locked'" class="p-4">
-        <AlertMessage variant="error">{{ t('light.measure.locked') }}</AlertMessage>
-      </div>
-      <div v-else-if="editor.phase.value === 'blocked'" class="p-4">
-        <AlertMessage variant="error">{{ blockedText }}</AlertMessage>
-      </div>
       <LoadingSkeleton v-else-if="editor.phase.value === 'starting' || !order" variant="rows" />
 
       <template v-else>
@@ -403,6 +420,7 @@ onBeforeRouteLeave(async () => {
                 :key="win.id"
                 :ref="(card) => setCard(win.id, card)"
                 :win="win"
+                :catalog="catalog"
                 :number="index + 1"
                 :field="active?.windowId === win.id ? active.field : null"
                 :text="text"
@@ -413,6 +431,7 @@ onBeforeRouteLeave(async () => {
                 @height="(side) => quick.openHeight(win.id, side)"
                 @add-segment="(kind) => quick.addSegment(win.id, kind)"
                 @remove-segment="(segmentId) => quick.removeSegment(win.id, segmentId)"
+                @move-segment="(segmentId) => quick.moveSegmentUp(win.id, segmentId)"
                 @remove="quick.removeWindow(win.id)"
                 @note="(note) => quick.setNote(win.id, note)"
                 @note-focus="quick.close()"
@@ -455,12 +474,12 @@ onBeforeRouteLeave(async () => {
               <Button
                 v-for="chip in chips"
                 :key="chip.key"
-                :variant="chip.count > 0 ? 'default' : 'outline'"
+                variant="outline"
                 class="h-11 px-3"
-                :aria-pressed="chip.count > 0"
-                @click="quick.toggleProduct(active.windowId, chip.key)"
+                :class="chip.count > 0 && 'border-primary bg-accent'"
+                @click="pickProduct(active.windowId, chip.key)"
               >
-                {{ chip.count > 1 ? `${chip.label} (${chip.count})` : chip.label }}
+                {{ chip.count > 0 ? `${chip.label} (${chip.count})` : chip.label }}
               </Button>
             </div>
           </MeasureKeypad>

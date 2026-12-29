@@ -1,17 +1,20 @@
 <script setup lang="ts">
-import { ChevronRight, Plus, Trash2, X } from 'lucide-vue-next'
+import { ArrowUp, ChevronRight, Plus, Trash2, X } from 'lucide-vue-next'
+import { layerFabricLines } from '@shared/domain/catalog'
+import type { LayerEditCatalog } from '@shared/domain/layerEdits'
 import { formatMeasurement, parseNum, segmentLabel, totalWidth } from '@shared/domain/measurement'
 import { formatMoney, layerTotal } from '@shared/domain/pricing'
 import type { QuickField } from '@shared/domain/quickMeasure'
 import type { CurtainSide, SegmentKind, Window } from '@shared/domain/types'
 import MeasureNote from '@/views/records/measure/MeasureNote.vue'
-import { quickProductRows } from '@shared/domain/quickProductRows'
+import { quickProductRows, type QuickProductRow } from '@shared/domain/quickProductRows'
 import MeasureField from './MeasureField.vue'
 
 /** Pencere kartı: Duvar/Cam satırları, toplam, yükseklikler, açılıp kapanan perde listesi ve not. */
 const props = defineProps<{
   win: Window
   number: number
+  catalog: LayerEditCatalog | null
   /** Bu pencerede açık alan. */
   field: QuickField | null
   text: string
@@ -25,6 +28,7 @@ defineEmits<{
   height: [side: CurtainSide]
   addSegment: [kind: SegmentKind]
   removeSegment: [segmentId: string]
+  moveSegment: [segmentId: string]
   remove: []
   note: [text: string]
   noteFocus: []
@@ -53,6 +57,18 @@ const total = computed(() =>
 )
 const rows = computed(() => quickProductRows(props.win))
 const missingProducts = computed(() => rows.value.filter((row) => row.missing).length)
+/** "120 × 260 · Marka Model": ölçü ve seçili kumaş ya da model (çiftte ikisi de). */
+function detail(row: QuickProductRow): string {
+  const known = props.catalog
+  const names = known
+    ? row.layers.map(
+        (layer) => layerFabricLines(layer.pricing, known.fabrics, known.productVariants).name,
+      )
+    : []
+  return [row.size, [...new Set(names.filter((name) => name !== null))].join(', ')]
+    .filter(Boolean)
+    .join(' · ')
+}
 const productTotal = computed(() =>
   props.win.productLayers
     .filter((layer) => layer.included)
@@ -112,16 +128,28 @@ defineExpose({
             :disabled="readOnly"
             @open="$emit('width', segment.id)"
           />
-          <Button
-            v-if="!readOnly && win.widthSegments.length > 1"
-            variant="ghost"
-            size="icon"
-            class="text-muted-foreground -mr-2 size-11"
-            :aria-label="$t('records.measureEdit.structure.deleteSegment', { n: index + 1 })"
-            @click="$emit('removeSegment', segment.id)"
-          >
-            <X class="size-5" aria-hidden="true" />
-          </Button>
+          <template v-if="!readOnly && win.widthSegments.length > 1">
+            <span v-if="index === 0" class="size-11 shrink-0" aria-hidden="true" />
+            <Button
+              v-else
+              variant="ghost"
+              size="icon"
+              class="text-muted-foreground size-11"
+              :aria-label="$t('records.measureEdit.structure.moveUp', { n: index + 1 })"
+              @click="$emit('moveSegment', segment.id)"
+            >
+              <ArrowUp class="size-5" aria-hidden="true" />
+            </Button>
+            <Button
+              variant="ghost"
+              size="icon"
+              class="text-muted-foreground -mr-2 size-11"
+              :aria-label="$t('records.measureEdit.structure.deleteSegment', { n: index + 1 })"
+              @click="$emit('removeSegment', segment.id)"
+            >
+              <X class="size-5" aria-hidden="true" />
+            </Button>
+          </template>
         </div>
         <p v-if="segment.note" class="text-muted-foreground px-1 pt-1 text-sm break-words">
           {{ segment.note }}
@@ -194,7 +222,12 @@ defineExpose({
             data-testid="product-row"
             @click="$emit('product', row.id)"
           >
-            <span class="min-w-0 flex-1 font-semibold break-words">{{ row.label }}</span>
+            <span class="min-w-0 flex-1 break-words">
+              <span class="block font-semibold">{{ row.label }}</span>
+              <span v-if="detail(row)" class="text-muted-foreground block text-sm">
+                {{ detail(row) }}
+              </span>
+            </span>
             <span
               class="shrink-0 text-sm font-semibold tabular-nums"
               :class="row.missing ? 'text-amber-700 dark:text-amber-400' : 'text-muted-foreground'"
@@ -206,7 +239,7 @@ defineExpose({
                     ? $t('light.measure.enterSize')
                     : row.total > 0
                       ? formatMoney(row.total)
-                      : row.size
+                      : ''
               }}
             </span>
             <ChevronRight class="text-muted-foreground size-5 shrink-0" aria-hidden="true" />
@@ -226,7 +259,7 @@ defineExpose({
       </div>
     </div>
 
-    <div class="mt-3" @focusin="$emit('noteFocus')">
+    <div v-if="!readOnly || win.note" class="mt-3" @focusin="$emit('noteFocus')">
       <MeasureNote
         :model-value="win.note"
         :label="$t('records.measureEdit.windowNote')"

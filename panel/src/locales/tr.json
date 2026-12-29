@@ -2101,7 +2101,13 @@
       "segmentDeleted": "Parça silindi",
       "roomRenamed": "Oda adı değişti",
       "roomDeleted": "Oda silindi",
-      "locked": "Bu iş tamamlanmış ya da iptal edilmiş, ölçüsü değiştirilemez.",
+      "view": {
+        "closed": "{label}. Ölçüler yalnız görüntülenir.",
+        "archived": "Bu iş arşivde. Ölçüler yalnız görüntülenir.",
+        "account": "Bu hesapta kayıt yapılamıyor. Ölçüler yalnız görüntülenir.",
+        "held": "{name} bu işi düzenliyor. Ölçüler yalnız görüntülenir.",
+        "reopen": "Bu iş yeniden düzenlenebilir. Değiştirmek için geri dönüp ölçüyü yeniden açın."
+      },
       "status": {
         "waiting": "İnternet bekleniyor"
       },

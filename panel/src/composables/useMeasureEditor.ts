@@ -16,6 +16,7 @@ import {
   canUndo as historyCanUndo,
   type HistoryByRoom,
 } from '@shared/domain/editHistory'
+import type { EditHoldHolder } from '@shared/domain/editHold'
 import type { Order } from '@shared/domain/order'
 import type { Room } from '@shared/domain/types'
 import { orderChangeRows } from '@shared/sync/orderRowsDiff'
@@ -61,6 +62,11 @@ export interface MeasureEditorOptions {
   keepOnDevice?: boolean
   /** Cihazda bekleyen değişiklik, o arada başka yerden değişmiş bir ölçüye dokunuyor: `true` = cihazdaki kalsın. */
   resolveConflict?: () => Promise<boolean>
+  /**
+   * Salt okunur açılabilen ekran (telefon): `true` dönerse tutuş istenmez, cihazdaki taslak okunmaz ve yazılmaz. Verildiyse
+   * salt okunur açılan ekran sonradan kendiliğinden düzenlemeye geçmez.
+   */
+  openReadOnly?: (order: Order) => boolean
 }
 
 /**
@@ -170,7 +176,7 @@ export function useMeasureEditor(
     const closed = server.lockedAt !== null || server.cancelledAt !== null
     if (phase.value === 'locked' || phase.value === 'blocked') {
       draft.value = server
-      if (phase.value === 'locked' && !closed) {
+      if (phase.value === 'locked' && !closed && options.openReadOnly === undefined) {
         phase.value = 'starting'
         void start()
       }
@@ -358,6 +364,21 @@ export function useMeasureEditor(
     if (phase.value === 'starting') phase.value = 'editing'
   }
 
+  /** İş sayfası tutuşu başkasında gördüyse: tutuş istemeden önce yalnız durumu okunur. */
+  async function heldElsewhere(id: string): Promise<boolean> {
+    const known = queryClient.getQueryData<EditHoldHolder | null>(['order-edit-hold', id])
+    if (!known || known.clientId === getPanelClientId()) return false
+    try {
+      const holder = await api.editHold.status(id)
+      queryClient.setQueryData(['order-edit-hold', id], holder)
+      if (holdOutcome(holder, getPanelClientId()) !== 'other') return false
+      blockedBy.value = holder?.fullName ?? null
+      return true
+    } catch {
+      return false // okunamadı: olağan yol (tutuş isteği) karar verir
+    }
+  }
+
   async function start(): Promise<void> {
     const order = companyData.data.value?.orders.find((o) => o.id === toValue(orderId))
     if (!order) {
@@ -369,8 +390,13 @@ export function useMeasureEditor(
       phase.value = 'locked'
       return
     }
-    if (auth.usage?.status === 'read_only') {
-      // Süresi dolmuş hesap: ölçüler görülür, tutuş istenmez (sunucu vermezdi).
+    if (auth.usage?.status === 'read_only' || options.openReadOnly?.(order) === true) {
+      // Süresi dolmuş hesap ya da salt okunur açılış: ölçüler görülür, tutuş istenmez.
+      draft.value = order
+      phase.value = 'blocked'
+      return
+    }
+    if (options.openReadOnly && (await heldElsewhere(order.id))) {
       draft.value = order
       phase.value = 'blocked'
       return
