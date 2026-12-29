@@ -53,17 +53,20 @@ Hesap menüsü: ad, firma, senkron durumu, bildirimler, parola değiştir, Çık
 - Kilitli, iptal ve salt okunur işte alanlar görünür, yazılamaz, nedeni üstte yazar. İş başka birindeyse tabletteki tutuş davranışı aynen.
 
 **AT1 kabul**
-- [ ] `npx tsc --noEmit` temiz, `npx jest` tamamı geçer; yeni testler: anahtar + cihaz ayrımı, Yeni İş'ten vazgeçme, alan sırası, tablet yerleşimi
-- [ ] Telefon emülatörü 360 ve 412 dp: müşteri + iş + 3 odada 6 pencere; force-stop → aç sonrası yerinde
-- [ ] Virgüllü ölçü tabletle aynı sonucu verir
-- [ ] Uçak modunda girilen iş, bağlantı gelince panelde görünür (deneme firmasıyla)
-- [ ] Aynı iş tablet emülatöründe açılır, pencereler üst üste değil
+- [x] `npx tsc --noEmit` temiz, `npx jest` tamamı geçer; yeni testler: anahtar + cihaz ayrımı, Yeni İş'ten vazgeçme, alan sırası, tablet yerleşimi
+- [x] Telefon emülatörü 360 ve 412 dp: müşteri + iş + 3 odada 6 pencere; force-stop → aç sonrası yerinde
+- [x] Virgüllü ölçü tabletle aynı sonucu verir
+- [x] Uçak modunda girilen iş, bağlantı gelince panelde görünür (deneme firmasıyla)
+- [x] Aynı iş tablet emülatöründe açılır, pencereler üst üste değil
 - [ ] Anahtar kapalı derlemede telefon ve tablet bugünküyle aynı
 - [ ] Sahibi kendi telefonunda dener
 
+**PM denetimi 2026-12-29:** tsc temiz, jest 3528/3528. Telefon ölçüsüne getirilmiş 4 GB emülatörde (411 ve 360 dp) denendi; Pixel_9a AVD 2 GB bellekle uygulamayı kapatıyor, kullanılmaz. Çevrimdışı düzeltme, bağlantı dönünce uygulama açıkken kendiliğinden gitti. Anahtar kapalı telefon cihazda denenmedi (yalnız test). Başka birinin tutuşu denenmedi.
+**Kabul edilenler:** `jobBalance` ve hazır oda adları `shared/`de kalır, panel de oradan okuyacak (AT3 ile); parça sayısı sınırı konmaz; Yeni İş onaylandıktan sonra ölçüsüz çıkılırsa iş "Taslak" kalır (panelle aynı).
+
 ## 7. Yayın
 - Telefonlara AT1–AT5 bitince ve sahibi onaylayınca açılır.
-- **Kontrol edilecek:** Play'de uygulama bugün telefonlara kurulabiliyor mu? Projede telefonu dışlayan bir ayar yok; konsoldan dışlanmadıysa telefon sahibi bugün tablet ekranını indirir. Sahibi mağazaya telefonundan bakar. Açıksa ve istenmiyorsa Play Console cihaz kataloğundan kapatılır.
+- Play uygulaması bugün telefona da kuruluyor (sahibi, 2026-12-29). Kapatılmayacak: konsolda bütün telefonları dışlama yok, çözüm telefon sürümü.
 - Play'e telefon ekran görüntüleri konur (sahibi, 2026-12-29); bugün telefon bölümünde tablet görselleri var.
 - Site, mağaza metni ve videolardaki "Android tablet" ifadeleri yayınla birlikte değişir, önce değil.
 
