@@ -56,6 +56,15 @@
       "./plugins/withReleaseSigning",
       "./plugins/withOptionalFeatures",
       "./plugins/withPush",
+      "./plugins/withDeviceOrientation",
+      [
+        "expo-splash-screen",
+        {
+          "image": "./assets/splash-icon.png",
+          "imageWidth": 190,
+          "backgroundColor": "#F6F5F0"
+        }
+      ],
       "expo-router",
       [
         "expo-notifications",

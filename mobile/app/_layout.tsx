@@ -15,6 +15,7 @@ import {
 import { randomUUID } from 'expo-crypto';
 import { useFonts } from 'expo-font';
 import { Stack } from 'expo-router';
+import * as SplashScreen from 'expo-splash-screen';
 import { StatusBar } from 'expo-status-bar';
 import { useEffect } from 'react';
 import { View } from 'react-native';
@@ -36,6 +37,9 @@ import { SCREEN_BACKGROUND } from '../src/theme/screenBackground';
 
 // Kimlik üreticisi (Web S1 §2): store/ekran çalışmadan önce, modül yüklenirken kaydedilir.
 configureIdGenerator(randomUUID);
+
+// Açılış logosu, kayıtlar ve yazı tipleri hazır olana kadar ekranda kalır (boş kare görünmez).
+void SplashScreen.preventAutoHideAsync();
 
 /**
  * Kök layout — Tur 0'da `App.tsx`'ten taşındı (contract §5, Sipariş Akışı).
@@ -85,6 +89,10 @@ export default function RootLayout() {
   useReminderTap(ready);
   usePushSync(ready);
   useEffect(lockPhonePortrait, []);
+  const showsContent = ready || typeof gate === 'object';
+  useEffect(() => {
+    if (showsContent) void SplashScreen.hideAsync();
+  }, [showsContent]);
 
   if (typeof gate === 'object') {
     // Kalıcılık kapısı (Kalıcılık contract K10, §6a): veritabanı açılamazsa
