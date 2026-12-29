@@ -3100,6 +3100,9 @@ Taslak `contracts/TELEFON_T0_CONTRACT.md`. Aynı uygulama telefonda sade düzenl
 - [x] Yayın: mağaza metni ve görseller (sahibi Console'a ekledi, 2026-12-29)
 - [x] AT6: telefonda sözleşme ve imza (contract §6h; kod + PM denetimi, emülatörde telefon + tablet)
 - [ ] AT6: sahibi kendi telefonunda imza atar
+- [x] AT6b: telefonda sözleşme maddesi girilir (Belgeler → Sözleşme ve hesap menüsü); klavye açıkken Kaydet görünür ve ilk dokunuşta çalışır
+- [x] AT6c: Bugün ve Takvim bölümleri açılıp kapanır, seçim cihazda kalır; kayıtlar Randevular / Gelecek Ürünler / Diğer diye ayrılır (tablet Takvim dahil)
+- [ ] Yayından sonra: panelin telefon görünümü uygulamanın yeni düzenine uyarlanır (Yeni İş düğmesi, Takvim, bildirim zili, dişli; sahibi, 2026-12-29)
 - [x] Yayın: AT6 sonrası AAB yeniden alındı, mağaza metnindeki iki cümle güncellendi
 - [ ] Yayın: Play'e yükleme + Veri güvenliği formu (sahibi)
 - [ ] Yayından sonra: Android'de panelin telefon sürümü kapanır (contract §7)

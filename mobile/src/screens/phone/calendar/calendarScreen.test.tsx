@@ -176,3 +176,20 @@ it('bildirimden gelen gün ve kayıt açılır, parametre silinir (§6g)', () =>
   expect(mockSetParams).toHaveBeenCalledWith({ entry: undefined, day: undefined });
   expect(tree.root.findAll((node: Node) => words(node).includes('Ayşe Yılmaz')).length).toBeGreaterThan(0);
 });
+
+it('kayıtlar türüne göre bölümlenir; bölüm kapanınca satırları gizlenir, sayısı kalır', async () => {
+  const arrival: CalendarEntry = { ...entry, id: 'e2', kind: 'arrival', time: null, customerId: null, title: '4 top tül' };
+  useCalendarStore.setState({ days: { '2026-12-29': { fetchedAt: '2026-12-29T09:00:00Z', entries: [entry, arrival] } } });
+  show(<CalendarScreen />);
+  expect(text()).toContain('RANDEVULAR');
+  expect(text().indexOf('RANDEVULAR')).toBeLessThan(text().indexOf('Ölçü · Ayşe Yılmaz'));
+  expect(text().indexOf('Ölçü · Ayşe Yılmaz')).toBeLessThan(text().indexOf('GELECEK ÜRÜNLER'));
+  expect(text()).not.toContain('DİĞER');
+
+  await press('Gelecek Ürünler, 1');
+  expect(text()).not.toContain('4 top tül');
+  expect(text()).toContain('Ölçü · Ayşe Yılmaz');
+  expect(button('Gelecek Ürünler, 1')).toBeDefined();
+  await press('Gelecek Ürünler, 1');
+  expect(text()).toContain('4 top tül');
+});

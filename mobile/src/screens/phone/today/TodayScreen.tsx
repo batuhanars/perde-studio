@@ -8,14 +8,13 @@ import { useAccountReadOnly } from '../../../store/authStore';
 import { dayAgenda, useCalendarStore } from '../../../store/calendarStore';
 import { useReportPinStore } from '../../../store/reportPinStore';
 import { AccountSheet } from '../account/AccountSheet';
-import { AgendaList } from '../calendar/AgendaList';
+import { AgendaSections } from '../calendar/AgendaSections';
 import { CalendarNotice } from '../calendar/CalendarNotice';
 import { CALENDAR_TEXT } from '../calendar/calendarTexts';
 import { EntryModals, type EntryModal } from '../calendar/EntryModals';
 import { useAgendaRows } from '../calendar/useAgendaRows';
 import { useCalendarWritable } from '../calendar/useCalendarWritable';
 import { useOnFocusAndResume } from '../calendar/useOnFocusAndResume';
-import { JobSection } from '../job/JobSection';
 import { FAB_CLEARANCE, PhoneFab, type FabAction } from '../PhoneFab';
 import { PhoneHeader } from '../PhoneHeader';
 import { PhoneSyncBar } from './PhoneSyncBar';
@@ -80,23 +79,22 @@ export function TodayScreen() {
       <CalendarNotice />
 
       <ScrollView
-        contentContainerStyle={{ gap: 20, padding: 16, paddingBottom: FAB_CLEARANCE }}
+        contentContainerStyle={{ gap: 8, padding: 16, paddingBottom: FAB_CLEARANCE }}
         refreshControl={<RefreshControl refreshing={pulled} onRefresh={() => void pull()} />}
       >
         <PhoneSyncBar onDetails={() => setMenuOpen(true)} />
         <PushCard />
         {/* Girişsiz derlemede takvim yok (veri sunucuda). */}
         {AUTH_ENABLED && (
-          <JobSection title="Randevular">
-            <AgendaList
-              rows={rows}
-              error={error}
-              fetchedAt={days[today]?.fetchedAt}
-              emptyText="Bugün randevu yok."
-              onOpen={(id) => setModal({ view: 'detail', id })}
-              onRetry={() => void refresh()}
-            />
-          </JobSection>
+          <AgendaSections
+            scope="today"
+            rows={rows}
+            error={error}
+            fetchedAt={days[today]?.fetchedAt}
+            emptyText="Bugün randevu yok."
+            onOpen={(id) => setModal({ view: 'detail', id })}
+            onRetry={() => void refresh()}
+          />
         )}
         <TodayJobs today={today} showMoney={pinStatus === 'off'} />
       </ScrollView>

@@ -11,11 +11,13 @@ import { AppText } from '../../../components/ui/AppText';
 import { useCustomerStore } from '../../../store/customerStore';
 import { useMeasurementStore } from '../../../store/measurementStore';
 import { TOUCH } from '../../../theme/layout';
-import { JobSection } from '../job/JobSection';
+import { CollapsibleSection } from '../CollapsibleSection';
 import { dayBox } from './todayText';
 
 const UPCOMING_DAYS = 14;
 const TOP_RECEIVABLES = 3;
+
+const isUrgent = (row: { daysLeft: number; missing: number }) => row.daysLeft < 0 || row.missing > 0;
 
 /** Yaklaşan teslimler (tarihi geçenler üstte) ve en büyük alacaklar; hesap `shared/domain/accounting`de. */
 export function TodayJobs({ today, showMoney }: { today: string; showMoney: boolean }) {
@@ -37,11 +39,16 @@ export function TodayJobs({ today, showMoney }: { today: string; showMoney: bool
 
   return (
     <>
-      <JobSection title="Yaklaşan teslimler">
+      <CollapsibleSection
+        id="today.deliveries"
+        title="Yaklaşan teslimler"
+        count={deliveries.length}
+        urgent={deliveries.some(isUrgent)}
+      >
         {deliveries.length === 0 && <AppText variant="subtitle">14 gün içinde teslim yok.</AppText>}
         {deliveries.map((row) => {
           const box = dayBox(row.daysLeft);
-          const urgent = row.daysLeft < 0 || row.missing > 0;
+          const urgent = isUrgent(row);
           return (
             <Pressable
               key={row.orderId}
@@ -73,10 +80,10 @@ export function TodayJobs({ today, showMoney }: { today: string; showMoney: bool
             </Pressable>
           );
         })}
-      </JobSection>
+      </CollapsibleSection>
 
       {debts !== null && (
-        <JobSection title="Alacaklar">
+        <CollapsibleSection id="today.receivables" title="Alacaklar" count={debts.orderCount}>
           {debts.orderCount === 0 ? (
             <AppText variant="subtitle">Bekleyen ödeme yok.</AppText>
           ) : (
@@ -97,7 +104,7 @@ export function TodayJobs({ today, showMoney }: { today: string; showMoney: bool
               <AppText className="font-num-bold text-[18px]">{formatMoney(job.remaining)}</AppText>
             </Pressable>
           ))}
-        </JobSection>
+        </CollapsibleSection>
       )}
     </>
   );

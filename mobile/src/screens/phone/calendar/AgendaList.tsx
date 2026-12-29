@@ -9,7 +9,7 @@ import { formatSyncTime } from '../../sync/syncTexts';
 import { PhoneButton } from '../PhoneButton';
 import type { AgendaRow } from './useAgendaRows';
 
-interface AgendaListProps {
+export interface AgendaListProps {
   /** `null`: günün listesi bilinmiyor (hiç okunamadı). */
   rows: AgendaRow[] | null;
   error: 'network' | 'unknown' | null;

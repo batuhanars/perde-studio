@@ -8,11 +8,12 @@ import { AUTH_ENABLED } from '../../../remote/config';
 import { addDays, dayAgenda, useCalendarStore } from '../../../store/calendarStore';
 import { useCustomerStore } from '../../../store/customerStore';
 import { useMeasurementStore } from '../../../store/measurementStore';
-import { JobSection } from '../job/JobSection';
+import { AppText } from '../../../components/ui/AppText';
+import { CollapsibleSection } from '../CollapsibleSection';
 import { PhoneButton } from '../PhoneButton';
 import { PhoneHeader } from '../PhoneHeader';
 import { dayTitle } from '../today/todayText';
-import { AgendaList } from './AgendaList';
+import { AgendaSections } from './AgendaSections';
 import { CalendarNotice } from './CalendarNotice';
 import { CALENDAR_TEXT } from './calendarTexts';
 import { DeliveryList } from './DeliveryList';
@@ -82,29 +83,29 @@ export function CalendarScreen() {
       <WeekStrip selected={selected} today={today} isMarked={isMarked} onSelect={setSelected} />
       <CalendarNotice />
       <ScrollView
-        contentContainerStyle={{ gap: 20, padding: 16 }}
+        contentContainerStyle={{ gap: 8, padding: 16 }}
         refreshControl={<RefreshControl refreshing={pulled} onRefresh={() => void pull()} />}
       >
         {writable && (
           <PhoneButton label={`+ ${CALENDAR_TEXT.add}`} tone="dashed" onPress={() => setModal({ view: 'form', entry: null, day: selected })} />
         )}
-        {jobs.length > 0 && (
-          <JobSection title="Teslimler">
-            <DeliveryList jobs={jobs} onOpen={(orderId) => router.push(`/orders/${orderId}/summary`)} />
-          </JobSection>
+        <AppText className="pt-2 font-sans-bold text-[17px]">{dayTitle(selected)}</AppText>
+        {AUTH_ENABLED && (
+          <AgendaSections
+            scope="calendar"
+            rows={rows}
+            error={error}
+            fetchedAt={days[selected]?.fetchedAt}
+            emptyText="Randevu yok."
+            onOpen={(id) => setModal({ view: 'detail', id })}
+            onRetry={() => void refreshWeek()}
+          />
         )}
-        <JobSection title={dayTitle(selected)}>
-          {AUTH_ENABLED && (
-            <AgendaList
-              rows={rows}
-              error={error}
-              fetchedAt={days[selected]?.fetchedAt}
-              emptyText="Randevu yok."
-              onOpen={(id) => setModal({ view: 'detail', id })}
-              onRetry={() => void refreshWeek()}
-            />
-          )}
-        </JobSection>
+        {jobs.length > 0 && (
+          <CollapsibleSection id="calendar.deliveries" title="Teslimler" count={jobs.length}>
+            <DeliveryList jobs={jobs} onOpen={(orderId) => router.push(`/orders/${orderId}/summary`)} />
+          </CollapsibleSection>
+        )}
       </ScrollView>
       <EntryModals modal={modal} rows={rows} onChange={setModal} onSaved={setSelected} />
     </View>
