@@ -53,7 +53,7 @@ Kaporayı ve ödemeleri işin içinde tutun; aylık ciroyu, alınan parayı ve k
 
 Kullanmak için bir Perde Studio hesabı gerekir.
 
-Pencereyi tuvalde çizerek düzenlemek ve sözleşme imzalatmak için tablet gerekir.
+Pencereyi çizim üzerinde düzenlemek ve sözleşme imzalatmak için tablet gerekir.
 
 **Kategori:** İş · **Etiketler:** (Console önerilerinden) iş, verimlilik
 **İletişim e-postası:** iletisim@perdestudio.com.tr · **Web sitesi:** https://perdestudio.com.tr · Telefon: boş
