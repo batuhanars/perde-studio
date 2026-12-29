@@ -122,11 +122,44 @@ Hesap menüsü: ad, firma, senkron durumu, bildirimler, parola değiştir, Çık
 - [ ] Aynı işin tutarları ve PDF'i tablettekiyle aynı
 - [x] İnternetsiz tamamlama ve teklif PDF'i çalışır, bağlantı gelince buluta gider
 - [ ] Tablet İş Özeti ve belgeler bugünküyle aynı; bildirime dokununca telefonda iş sayfası açılır
-- [ ] Sahibi kendi telefonunda dener
+- [x] Sahibi kendi telefonunda dener (2026-12-29, onaylı)
 
 **PM denetimi 2026-12-29:** tsc temiz, jest 3539/3539; panelde test komutu yok, `vue-tsc` ve lint temiz. Emülatörde 360 dp karanlık modda ödeme, eksik listesi, tamamlama, teklif, imalat ve sipariş föyü, paylaşma penceresi, düzenlemeye açma; uçak modunda tamamlama, teklif ve ürün durumu, sonra buluta gidiş görüldü. 411 dp: yeni işten dönüş. Tutarlar tabletle aynı.
 **Denenmedi:** arama/WhatsApp/harita bağlantıları, yazdırma, bildirime dokunma, başkasının tutuşu, PDF'in tabletle yan yana karşılaştırması, panelin sade iş sayfası tarayıcıda.
 **Kabul edilenler:** tamamlanmış işte "Ölçü" düğmesi kalır (bakmak için, tabletteki gibi); ödeme tutarı sistem klavyesiyle yazılır.
+
+## 6d. AT4 ayrıntısı: Bugün, Ürünler, Bildirimler, Rapor, hesap menüsü
+**Referans:** `panel/src/views/light/` içinde `TodayView`, `SupplyView`, `SupplySheetView`, `NotificationsView`, `ReportView` ve parçaları, `layouts/light/LightTabBar.vue`, `AccountMenu.vue`; kurallar `PANEL_SADE_CONTRACT.md`. Sıra ve metinler panelle aynı.
+
+**Alt sekmeler:** Bugün, İşler, Ürünler, Bildirimler (okunmamış sayısı), Rapor. Uygulama Bugün'le açılır; İşler `/customers`ta kalır. Sekmeler arası geçiş animasyonsuz. İş ve ölçü sayfalarında sekme çubuğu yok (bugünkü gibi). Bugün'den başka sekmede Android geri tuşu Bugün'e döner, Bugün'de uygulamadan çıkar. Yeni rota yalnız `/today`; tablette bu adres `/customers`a gider. Hatırlatmayla soğuk açılışta (`canOpenReminderRoute`) yine iş açılır.
+
+**Bugün**
+1. Başlık: gün, firma adı; Yeni İş düğmesi, hesap menüsü (firma logosu ya da baş harfler). Güncelleme şeridi (`AppUpdateBanner`) ve senkron uyarısı tablette hangi koşulla çıkıyorsa öyle.
+2. Bugünün randevuları: saatliler sırayla, saatsizler sonda, yapılanlar soluk; satırda Ara. Dokununca alttan pencere: tür, saat, not, adres, Ara / WhatsApp / Yol Tarifi, müşterinin açık işleri. Yalnız okunur, randevu ekleme ve "Yapıldı" yok.
+3. Yaklaşan teslimler (14 gün, gecikenler üstte, dükkânda olmayan ürün sayısı) ve en büyük 3 alacak + toplam. Satır iş sayfasını açar.
+4. Paneldeki ödeme, paket, deneme süresi, hesap silme ve kurulum kartları telefonda YOK. Abonelik şeridi bugünkü gibi.
+5. Rapor PIN'i konmuşsa (ya da durumu daha okunmadıysa) alacaklar bölümü hiç çizilmez: PIN'in gizlediği para ana sayfadan görünmesin.
+
+**Takvim verisi:** `mobile/src/remote/calendar.ts` → `calendar_list(p_from, p_to)`, yanıt `parseCalendarEntries`. Bugün + 7 gün okunur; açılışta, öne gelince ve elle yenileyince. Son liste `expo-sqlite/kv-store`da, okunduğu zamanla. İnternet yokken saklanan liste "Son güncelleme: …" ile gösterilir; hiç yoksa "Randevular için internet gerekir." Hata boş gün gibi gösterilmez. Gün değişince liste yeni güne göre süzülür. **Çıkış Yap'ta silinir** (müşteri verisi sonraki hesaba kalmaz), test şart; çıkış anında süren istek geç dönüp yeniden yazamaz. Senkron tablolarına ve yedeğe girmez.
+
+**Ürünler:** tabletin mantığı (`useSupplyList`, `useSupplyMarking`, `SupplySheetFlow`) aynen, görünüm telefona göre. Durum çipleri, "yalnız acil" ve arama panelin sade ekranındaki gibi (`filterSupply`). Marka başlığında Sipariş Föyü, Ara, Tümünü Seç; pasif düğmenin nedeni yazıyla. Satırda müşteri, iş no, ürün, durum değiştirme; seçim çubuğu ve Geri Al altta. Liste `FlatList`. Firma adı eksikse AT3'teki cümle; Ayarlar'a yönlendirme yok.
+
+**Bildirimler:** `notificationStore`, tam ekran liste, "Tümünü okundu yap", aşağı çekip yenileme. İş bildirimi iş sayfasını açar; destek cevabı ve duyuru metnini satırda tam gösterir. Randevu hatırlatmaları bugünkü bir randevuysa Bugün'ü açar. İş yoksa "Bu iş bu cihazda bulunamadı." Abonelik bildirimleri gösterilmez (`shownOnTablet` kuralı).
+
+**Rapor:** panelin sade raporu: Bu Ay / Geçen Ay, dört rakam, eksik fiyat uyarısı, son 6 ay sütunları, ödeme türleri. `ReportPinGate` aynen. Grafik `View` ile çizilir, paket yok. Paneldeki "ayrıntı" cümlesi web'e yönlendiriyorsa konmaz.
+
+**Hesap menüsü (alttan):** ad, firma; senkron durumu (son eşitleme, bekleyen kayıt, "Şimdi Eşitle", `SyncPanel` mantığı); teslim hatırlatması gün sayısı; Rapor PIN'i koy/değiştir/kaldır; Parolayı Değiştir; sürüm; Çıkış Yap (engel ve onay `AccountCard`la aynı). E-posta gösterilir. Paket, ödeme, destek, web bağlantısı YOK.
+
+**Teknik:** yazma yalnız store eylemleriyle. Çıkış akışı iki yerde yazılmaz: `AccountCard`taki mantık bir hook'a alınır, ikisi kullanır. Vue'da kalmış kural `shared/`a alınır, panel de oradan okur (ayrı commit, panelde görünen hiçbir şey değişmez). Telefonda görünen metinde "tablet" geçmez; tablet metni aynı kalır. Yeni paket ve migration yok. Sabit renk kodu yok. Dosya 400 satırı geçmez. Tablet görünümü ve davranışı değişmez.
+
+**AT4 kabul**
+- [ ] tsc (mobil + panel) temiz, jest tamamı geçer; yeni testler: sekmeler ve geri tuşu, takvim önbelleği (çevrimdışı, gün değişimi, çıkışta silinme, geç dönen istek), PIN varken alacakların gizlenmesi, bildirim yönlendirmesi, ürün işaretleme, çıkış engeli
+- [ ] 360 ve 411 dp, karanlık modda beş sekme ve hesap menüsü; rakamlar tablet Rapor ve Ürün Takibi ile aynı
+- [ ] Panelde eklenen randevu telefonda görünür; uçak modunda son liste ve güncelleme saati kalır
+- [ ] Bildirime (uygulama kapalıyken de) dokununca iş açılır
+- [ ] Çıkış yapıp başka hesapla girince eski randevu, PIN ve bildirim kalmaz
+- [ ] Tablet bugünküyle aynı
+- [ ] Sahibi kendi telefonunda dener
 
 ## 7. Yayın
 - Telefonlara AT1–AT5 bitince ve sahibi onaylayınca açılır.
