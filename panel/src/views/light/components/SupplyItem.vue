@@ -33,10 +33,10 @@ function choose(status: SupplyStatus): void {
 
 <template>
   <li class="flex items-start gap-1 border-b py-2.5" :class="selected && 'bg-accent/60'">
-    <!-- Kutu 20 px, dokunma alanı 44 px. -->
+    <!-- Kutu 20 px; dokunma alanı düğmenin kendisinde 44 px (yalnız etikete güvenince kenara dokunuş yandaki bağlantıya kayıyor). -->
     <label v-if="writable" class="-ml-3 flex size-11 shrink-0 items-center justify-center">
       <Checkbox
-        class="size-5"
+        class="relative size-5 after:absolute after:-inset-[13px]"
         :model-value="selected"
         :aria-label="t('supply.selectRow', { name: `${owner} ${row.type}` })"
         @update:model-value="emit('toggle')"

@@ -31,13 +31,18 @@ const chips = computed(() => [
       :aria-label="t('supply.search')"
       @update:model-value="setFilter({ q: String($event) })"
     />
-    <div class="flex flex-wrap gap-2" role="group" :aria-label="t('supply.statusLabel')">
+    <!-- Tek satır, yana kayar; ekran kenarına kadar uzanır ki devamı olduğu görülsün. -->
+    <div
+      class="-mx-4 flex [scrollbar-width:none] gap-2 overflow-x-auto px-4 py-1"
+      role="group"
+      :aria-label="t('supply.statusLabel')"
+    >
       <Button
         v-for="chip in chips"
         :key="chip.value ?? 'all'"
         :variant="filter.status === chip.value ? 'default' : 'outline'"
         :aria-pressed="filter.status === chip.value"
-        class="h-11 rounded-full px-3.5"
+        class="h-11 shrink-0 rounded-full px-3.5"
         @click="setFilter({ status: chip.value })"
       >
         {{ chip.label }} <span class="tabular-nums opacity-70">{{ chip.count }}</span>
@@ -45,7 +50,7 @@ const chips = computed(() => [
       <Button
         :variant="filter.urgentOnly ? 'default' : 'outline'"
         :aria-pressed="filter.urgentOnly"
-        class="h-11 rounded-full px-3.5"
+        class="h-11 shrink-0 rounded-full px-3.5"
         @click="setFilter({ urgent: filter.urgentOnly ? null : '1' })"
       >
         {{ t('light.supply.urgent') }}

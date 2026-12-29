@@ -28,7 +28,7 @@ const allSelected = (group: SupplyTrackingGroup): boolean =>
 <template>
   <div class="flex min-h-full flex-col">
     <LightHeader :title="t('light.tabs.supply')" :subtitle="t('supply.total', { count: total })" />
-    <div class="flex-1 px-4 pb-6">
+    <div class="flex-1 px-4 pb-6 [&_button:not([role=checkbox])]:min-h-11">
       <QueryState
         skeleton="rows"
         :pending="companyData.isPending.value"
