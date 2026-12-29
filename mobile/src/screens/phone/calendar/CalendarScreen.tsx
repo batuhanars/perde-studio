@@ -9,7 +9,7 @@ import { addDays, dayAgenda, useCalendarStore } from '../../../store/calendarSto
 import { useCustomerStore } from '../../../store/customerStore';
 import { useMeasurementStore } from '../../../store/measurementStore';
 import { JobSection } from '../job/JobSection';
-import { PhoneButton } from '../PhoneButton';
+import { FAB_CLEARANCE, PhoneFab } from '../PhoneFab';
 import { PhoneHeader } from '../PhoneHeader';
 import { dayTitle } from '../today/todayText';
 import { AgendaList } from './AgendaList';
@@ -68,7 +68,7 @@ export function CalendarScreen() {
       <WeekStrip selected={selected} today={today} marked={marked} onSelect={setSelected} onShift={shift} onToday={() => setSelected(today)} />
       <CalendarNotice />
       <ScrollView
-        contentContainerStyle={{ gap: 20, padding: 16 }}
+        contentContainerStyle={{ gap: 20, padding: 16, paddingBottom: FAB_CLEARANCE }}
         refreshControl={<RefreshControl refreshing={pulled} onRefresh={() => void pull()} />}
       >
         {jobs.length > 0 && (
@@ -90,9 +90,9 @@ export function CalendarScreen() {
         </JobSection>
       </ScrollView>
       {writable && (
-        <View className="border-t border-line bg-white px-4 py-2">
-          <PhoneButton icon="addAppointment" label={CALENDAR_TEXT.add} onPress={() => setModal({ view: 'form', entry: null, day: selected })} />
-        </View>
+        <PhoneFab
+          actions={[{ icon: 'addAppointment', label: CALENDAR_TEXT.addShort, onPress: () => setModal({ view: 'form', entry: null, day: selected }) }]}
+        />
       )}
       <EntryModals modal={modal} rows={rows} onChange={setModal} onSaved={setSelected} />
     </View>

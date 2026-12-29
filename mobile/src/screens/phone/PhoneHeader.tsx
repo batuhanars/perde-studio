@@ -4,18 +4,19 @@ import { Pressable, View } from 'react-native';
 import { AppText } from '../../components/ui/AppText';
 import { MaterialIcons } from '../../components/ui/Icon';
 import { TOUCH } from '../../theme/layout';
+import { PhoneAccountButton } from './PhoneAccountButton';
 import { PhoneBell } from './PhoneBell';
 
 interface PhoneHeaderProps {
   title: string;
   subtitle?: string;
-  /** Verilirse solda geri düğmesi durur ve zil çizilmez (sekme dışı sayfa). */
+  /** Verilirse solda geri düğmesi durur; zil ve dişli çizilmez (sekme dışı sayfa). */
   onBack?: () => void;
-  /** Zilin solundaki düğmeler. */
+  /** Başlığın sağındaki düğmeler. */
   children?: ReactNode;
 }
 
-/** Telefon sayfalarının başlığı; sekme sayfalarında sağ üstte zil. */
+/** Telefon sayfalarının başlığı; sekme sayfalarında sağ üstte zil ve dişli. */
 export function PhoneHeader({ title, subtitle, onBack, children }: PhoneHeaderProps) {
   return (
     <View className="flex-row items-center gap-2 px-4 pb-2 pt-3" style={{ minHeight: TOUCH.buttonMin }}>
@@ -37,7 +38,12 @@ export function PhoneHeader({ title, subtitle, onBack, children }: PhoneHeaderPr
         {subtitle !== undefined && subtitle !== '' && <AppText variant="subtitle">{subtitle}</AppText>}
       </View>
       {children}
-      {onBack === undefined && <PhoneBell />}
+      {onBack === undefined && (
+        <>
+          <PhoneBell />
+          <PhoneAccountButton />
+        </>
+      )}
     </View>
   );
 }

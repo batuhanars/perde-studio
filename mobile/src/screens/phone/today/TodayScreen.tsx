@@ -1,24 +1,22 @@
 import { useLocalSearchParams, useRouter } from 'expo-router';
 import { useCallback, useEffect, useMemo, useState } from 'react';
-import { Image, Pressable, RefreshControl, ScrollView, View } from 'react-native';
+import { RefreshControl, ScrollView, View } from 'react-native';
 
 import { istanbulDayKey } from '@shared/domain/accountAccess';
-import { isLogoDataUri, shopInitials } from '@shared/domain/catalog';
-import { AppText } from '../../../components/ui/AppText';
 import { AUTH_ENABLED } from '../../../remote/config';
-import { useAccountReadOnly, useAuthStore } from '../../../store/authStore';
+import { useAccountReadOnly } from '../../../store/authStore';
 import { dayAgenda, useCalendarStore } from '../../../store/calendarStore';
-import { useCatalogStore } from '../../../store/catalogStore';
 import { useReportPinStore } from '../../../store/reportPinStore';
-import { TOUCH } from '../../../theme/layout';
 import { AccountSheet } from '../account/AccountSheet';
 import { AgendaList } from '../calendar/AgendaList';
 import { CalendarNotice } from '../calendar/CalendarNotice';
+import { CALENDAR_TEXT } from '../calendar/calendarTexts';
 import { EntryModals, type EntryModal } from '../calendar/EntryModals';
 import { useAgendaRows } from '../calendar/useAgendaRows';
+import { useCalendarWritable } from '../calendar/useCalendarWritable';
 import { useOnFocusAndResume } from '../calendar/useOnFocusAndResume';
 import { JobSection } from '../job/JobSection';
-import { PhoneButton } from '../PhoneButton';
+import { FAB_CLEARANCE, PhoneFab, type FabAction } from '../PhoneFab';
 import { PhoneHeader } from '../PhoneHeader';
 import { PhoneSyncBar } from './PhoneSyncBar';
 import { TodayJobs } from './TodayJobs';
@@ -29,10 +27,7 @@ export function TodayScreen() {
   const router = useRouter();
   const { entry: wanted } = useLocalSearchParams<{ entry?: string }>();
   const readOnly = useAccountReadOnly();
-  const status = useAuthStore((state) => state.status);
-  const email = useAuthStore((state) => state.email);
-  const shopName = useCatalogStore((state) => state.settings.shopName);
-  const logo = useCatalogStore((state) => state.settings.shopLogo);
+  const calendarWritable = useCalendarWritable();
   const pinStatus = useReportPinStore((state) => state.status);
   const loadPin = useReportPinStore((state) => state.load);
   const days = useCalendarStore((state) => state.days);
@@ -71,30 +66,20 @@ export function TodayScreen() {
     router.setParams({ entry: undefined });
   }, [wanted, rows, router]);
 
-  const subtitle = [dayTitle(today), status?.companyName ?? shopName].filter(Boolean).join(' · ');
+  const newJob: FabAction = { icon: 'newJob', label: 'Yeni İş', onPress: () => router.push('/jobs/new') };
+  const newEntry: FabAction = {
+    icon: 'addAppointment',
+    label: CALENDAR_TEXT.add,
+    onPress: () => setModal({ view: 'form', entry: null, day: today }),
+  };
 
   return (
     <View className="flex-1 bg-surface">
-      <PhoneHeader title="Bugün" subtitle={subtitle}>
-        {!readOnly && <PhoneButton label="Yeni İş" onPress={() => router.push('/jobs/new')} />}
-        <Pressable
-          onPress={() => setMenuOpen(true)}
-          accessibilityRole="button"
-          accessibilityLabel="Hesap menüsü"
-          className={`items-center justify-center overflow-hidden rounded-full border border-line ${isLogoDataUri(logo) ? 'bg-white' : 'bg-primary-light'}`}
-          style={{ width: TOUCH.closeButton, height: TOUCH.closeButton }}
-        >
-          {isLogoDataUri(logo) ? (
-            <Image source={{ uri: logo }} resizeMode="contain" style={{ width: '80%', height: '80%' }} />
-          ) : (
-            <AppText className="font-sans-bold text-[15px] text-primary">{shopInitials(status?.fullName || email)}</AppText>
-          )}
-        </Pressable>
-      </PhoneHeader>
+      <PhoneHeader title="Bugün" subtitle={dayTitle(today)} />
       <CalendarNotice />
 
       <ScrollView
-        contentContainerStyle={{ gap: 20, padding: 16 }}
+        contentContainerStyle={{ gap: 20, padding: 16, paddingBottom: FAB_CLEARANCE }}
         refreshControl={<RefreshControl refreshing={pulled} onRefresh={() => void pull()} />}
       >
         <PhoneSyncBar onDetails={() => setMenuOpen(true)} />
@@ -113,6 +98,7 @@ export function TodayScreen() {
         )}
         <TodayJobs today={today} showMoney={pinStatus === 'off'} />
       </ScrollView>
+      {!readOnly && <PhoneFab actions={calendarWritable ? [newJob, newEntry] : [newJob]} />}
 
       <EntryModals modal={modal} rows={rows} onChange={setModal} />
       {menuOpen && <AccountSheet onClose={() => setMenuOpen(false)} />}

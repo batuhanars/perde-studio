@@ -9,7 +9,7 @@ import { useAccountReadOnly } from '../../../store/authStore';
 import { TOUCH } from '../../../theme/layout';
 import { SearchField } from '../../customers/components/CustomerSearchParts';
 import { useArchiveSearch } from '../../customers/useArchiveSearch';
-import { PhoneButton } from '../PhoneButton';
+import { FAB_CLEARANCE, PhoneFab } from '../PhoneFab';
 import { PhoneHeader } from '../PhoneHeader';
 import { JobRow } from './JobRow';
 
@@ -27,9 +27,7 @@ export function JobsScreen() {
 
   return (
     <View className="flex-1 bg-surface">
-      <PhoneHeader title="İşler">
-        {!readOnly && <PhoneButton label="Yeni İş" onPress={() => router.push('/jobs/new')} />}
-      </PhoneHeader>
+      <PhoneHeader title="İşler" />
       <View className="gap-3 px-4 pb-3">
         <SearchField query={query} onQueryChange={setQuery} placeholder="Ad, telefon veya iş numarası ara" />
         <View className="flex-row flex-wrap gap-2">
@@ -54,7 +52,7 @@ export function JobsScreen() {
         data={rows}
         keyExtractor={(row) => row.order.id}
         keyboardShouldPersistTaps="handled"
-        contentContainerStyle={{ gap: 10, paddingHorizontal: 16, paddingBottom: 16 }}
+        contentContainerStyle={{ gap: 10, paddingHorizontal: 16, paddingBottom: FAB_CLEARANCE }}
         renderItem={({ item }) => (
           <JobRow
             order={item.order}
@@ -68,6 +66,7 @@ export function JobsScreen() {
           </AppText>
         }
       />
+      {!readOnly && <PhoneFab actions={[{ icon: 'newJob', label: 'Yeni İş', onPress: () => router.push('/jobs/new') }]} />}
     </View>
   );
 }

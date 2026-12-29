@@ -15,6 +15,7 @@ export const ACTION_ICONS = {
   contract: 'draw',
   supplierOrder: 'send',
   delivery: 'event',
+  newJob: 'assignment',
   addAppointment: 'event-available',
   markOrdered: 'shopping-cart',
   markInProduction: 'construction',

@@ -3,6 +3,7 @@ import type { CalendarSaveError } from '../../../store/calendarStore';
 /** Takvim sözleri (panelin `calendar.form` metinleriyle aynı). */
 export const CALENDAR_TEXT = {
   add: 'Randevu Ekle',
+  addShort: 'Randevu',
   editTitle: 'Takvim Kaydı',
   kind: 'Tür',
   day: 'Tarih',
