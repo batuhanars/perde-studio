@@ -34,7 +34,7 @@ Her tur sonunda sahibinin telefonuna deneme APK'sı kurulur; onaylanmadan sonrak
 Olmayan sekme ya da düğme pasif gösterilmez, hiç çizilmez. AT1'de yalnız İşler sekmesi vardır.
 
 ## 4. Telefonda olmayanlar (ilk sürüm)
-Tuval, sözleşme imzalama, muhasebe çıktısı, arşiv, katalog ve marka yönetimi, firma bilgileri, sözleşme metni, pile ve tür ayarları, Yedek Al. Tablet ve panelde durur. İmzalı sözleşme telefonda görülür ve gönderilir.
+Tuval, muhasebe çıktısı, arşiv, katalog ve marka yönetimi, firma bilgileri, sözleşme metni, pile ve tür ayarları, Yedek Al. Tablet ve panelde durur. Sözleşme imzalama 2026-12-29'da telefona alındı (AT6, §6h).
 Hesap menüsü: ad, firma, senkron durumu, bildirimler, parola değiştir, Çıkış Yap.
 
 ## 5. Teknik notlar
@@ -255,6 +255,31 @@ Hesap menüsü: ad, firma, senkron durumu, bildirimler, parola değiştir, Çık
 - [x] Sahibi kendi telefonunda dener
 
 **Sonra (PM):** gizlilik ve KVKK metni, Play Veri güvenliği formu, telefon görselleri, AAB (telefon düzeni açık).
+
+## 6h. AT6: Telefonda sözleşme ve imza (sahibi, 2026-12-29; 1.0.39'dan önce)
+Kural, kayıt ve PDF tabletteki gibi: `shared/domain/contract`, `signature`, `signContract`, `setOrderPaymentTerms`. Sunucu, `shared/` kuralları ve PDF çıktısı değişmez, migration ve yeni paket yok. Tablet ekranı ve imza penceresi bugünküyle aynı görünür ve çalışır.
+
+**Giriş:** İş sayfası > Belgeler'de `Sözleşme` satırı (imza tamamsa `İmzalı Sözleşme`). Satır, belgelerin açıldığı koşulda (iş tamamlanmış, firma adı var) görünür; iki durumda da sözleşme ekranını açar (`/orders/[id]/contract`, telefonda telefon ekranı; route'un bugünkü doğrulaması aynen). Hiç imza yokken yaşayan sözleşme maddesi yoksa ekran açılmaz, `Sözleşme maddelerini tabletten ya da bilgisayardan girin.` yazar. İmza eksikse satırın ipucu `contractStatus` metnidir.
+
+**Sözleşme ekranı:** `PhoneHeader` (geri, `Sözleşme`, alt satır müşteri · iş no) · durum kutusu ve varsa `contractReopenNotice` · Ödeme Şartları alanı (tabletteki taslak kuralı: odak kaybında, imzadan önce, çıkarken yazılır; ilk imzadan sonra salt okunur) · sözleşme metninin tamamı, dar ekrana göre alt alta (taraf kutuları, özet, tutarlar, maddeler, teyit cümlesi, imzalar) · altta sabit düğme. Belge metni tabletle aynı `ContractDocument`tan gelir; imza varsa kayıttaki görüntüden.
+- Alt düğme: iki imza da yoksa `İmzala`; biri eksikse `Müşteri İmzası Al` / `Satıcı İmzası Al`; tamamsa `Paylaş` (birincil), `Önizle`, `Yazdır`.
+- İmzalı kutuya dokununca o tarafın imzası yenilenir (tabletteki gibi, tek adım).
+
+**İmza penceresi:** alttan açılan tek pencere, iki adım: `Satıcı İmzası` (1/2), sonra kapanmadan `Müşteri İmzası` (2/2). Adım geçişinde alan temiz gelir ve üstte `Telefonu müşteriye verin` görünür. Eksik tek imza ya da yenileme tek adımdır, sayaç yazmaz.
+- İçerik: ad · iş no · tutar satırı (`signaturePadSubtitle`), müşteri adımında `T.C. Kimlik No (isteğe bağlı)`, geniş beyaz imza alanı (taban çizgisi ve ipucuyla), `Temizle`, birincil düğme (1. adımda `Devam`, sonda `Bitir`). Birincil düğme imza geçerli değilken ve kimlik no yarımken pasif.
+- **Her adımın imzası o adım onaylanınca kaydedilir.** İkinci adımda vazgeçilirse satıcı imzası kalır, ekran `Satıcı imzaladı, müşteri imzası bekleniyor` der.
+- Pencere yalnız kapat düğmesi ve Android geri tuşuyla kapanır; boşluğa dokunma ve aşağı kaydırma kapatmaz, içerik imza atarken kaymaz. Telefon dik kalır.
+- Klavye açılınca imza alanı ölçüsü bozulmaz, klavye açıkken dokunuş yalnız klavyeyi kapatır (tablet kuralı, `SignaturePad` notu).
+- İmza alanı ve belge her zaman beyaz zemin, koyu çizgi.
+
+**Yetki:** salt okunur hesapta, işi başkası düzenlerken ve iptal edilmiş işte imza ve ödeme şartları düğmesi çizilmez; tabletteki kural neyse o. Belge okuma, önizleme ve paylaşma açık kalır.
+
+**Teknik:** çizim ve klavye mantığı (`SignaturePadBody` içindeki ink, ölçü kilidi, dokunma) ortak bir hook'a alınır, tablet ve telefon onu kullanır; ikinci kopya yazılmaz. `ContractScreen`deki belge/taslak/imzalama/dışa aktarma mantığı da aynı biçimde ortak hook olur. `BottomSheet` gerekirse yeni, varsayılanı bugünkü davranış olan bir özellik alır. İkon adı yalnız eylem kayıtlarından, sabit renk kodu yok, dosya 400 satırı geçmez.
+
+**Kabul:**
+- [ ] tsc temiz, jest tamamı geçer; testler: satırın görünme koşulları, madde yok uyarısı, iki adım sırası, ikinci adımda vazgeçince satıcı imzasının kalması, tek eksik imza, yenileme, kimlik no yarımken pasif, salt okunur, imza sonrası ödeme şartlarının kilitlenmesi
+- [ ] PM, emülatör: 360 ve 411 dp'de baştan sona imza, kapat-aç sonrası yerinde, PDF tablettekiyle aynı, tablette görünür; tablet imza akışı bugünküyle aynı
+- [ ] Sahibi kendi telefonunda imza atar
 
 ## 7. Yayın
 - Telefonlara AT1–AT5 bitince ve sahibi onaylayınca açılır.

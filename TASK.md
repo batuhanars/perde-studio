@@ -3098,6 +3098,8 @@ Taslak `contracts/TELEFON_T0_CONTRACT.md`. Aynı uygulama telefonda sade düzenl
 - [x] Yayın: gizlilik + KVKK metni canlıda
 - [x] Yayın: derleme anahtarı kalktı, telefon düzeni her derlemede açık; 1.0.39 / kod 40
 - [x] Yayın: mağaza metni ve görseller (sahibi Console'a ekledi, 2026-12-29)
+- [ ] AT6: telefonda sözleşme ve imza (contract §6h), 1.0.39'dan önce
+- [ ] Yayın: AT6 sonrası AAB yeniden alınır, mağaza metnindeki iki cümle güncellenir
 - [ ] Yayın: Play'e yükleme + Veri güvenliği formu (sahibi)
 - [ ] Yayından sonra: Android'de panelin telefon sürümü kapanır (contract §7)
 - [ ] Yayından sonra: telefonda koyu tema, ardından tablette tuval dışı ekranlar (contract §7)
