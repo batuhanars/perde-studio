@@ -19,17 +19,11 @@ const props = defineProps<{ order: Order; customer: Customer | null; state: Pers
 // Tek düzenleme/tutuş örneği: ödeme ve ürün durumu aynı `edit`i kullanır.
 const edit = useOrderEdit(() => props.order)
 
-const { canWrite } = useOwnerWrite()
+const isWritable = useOrderWritable()
 // Ödeme, teslim tarihi, ürün durumu: uygulamanın `writable` kuralı (`lockedByOther` iptali de sayar).
-const writable = computed(
-  () => canWrite.value && !edit.lockedByOther.value && props.order.archivedAt === null,
-)
+const writable = computed(() => isWritable(props.order) && !edit.lockedByOther.value)
 const canUnlock = computed(
-  () =>
-    canWrite.value &&
-    props.order.lockedAt !== null &&
-    !isOrderCancelled(props.order) &&
-    props.order.archivedAt === null,
+  () => isWritable(props.order) && props.order.lockedAt !== null && !isOrderCancelled(props.order),
 )
 </script>
 

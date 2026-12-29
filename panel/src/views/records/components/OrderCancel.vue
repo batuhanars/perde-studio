@@ -22,6 +22,7 @@ const write = useCompanyWrite()
 const { t } = useI18n()
 const { writeErrorText } = useWriteError()
 
+const isWritable = useOrderWritable()
 const open = ref(false)
 const cancelled = computed(() => isOrderCancelled(props.order))
 const heldByOther = computed(() => holder.value !== null && !isMine.value)
@@ -58,7 +59,13 @@ async function confirm(): Promise<void> {
 </script>
 
 <template>
-  <Button size="sm" variant="outline" :disabled="heldByOther" @click="openDialog">
+  <Button
+    v-if="isWritable(order)"
+    size="sm"
+    variant="outline"
+    :disabled="heldByOther"
+    @click="openDialog"
+  >
     {{ cancelled ? $t('records.order.cancel.undoButton') : $t('records.order.cancel.button') }}
   </Button>
 

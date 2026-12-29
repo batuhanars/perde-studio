@@ -290,6 +290,7 @@ declare global {
   const useOrderEditHold: typeof import('./composables/useOrderEditHold').useOrderEditHold
   const useOrderHeaderEdit: typeof import('./composables/useOrderHeaderEdit').useOrderHeaderEdit
   const useOrderSupplierSheet: typeof import('./composables/useOrderSupplierSheet').useOrderSupplierSheet
+  const useOrderWritable: typeof import('./composables/useOrderWritable').useOrderWritable
   const useOverlayBack: typeof import('./composables/useOverlayBack').useOverlayBack
   const useOwnerWrite: typeof import('./composables/useOwnerWrite').useOwnerWrite
   const usePageLeave: typeof import('@vueuse/core').usePageLeave
@@ -748,6 +749,7 @@ declare module 'vue' {
     readonly useOrderEditHold: UnwrapRef<typeof import('./composables/useOrderEditHold')['useOrderEditHold']>
     readonly useOrderHeaderEdit: UnwrapRef<typeof import('./composables/useOrderHeaderEdit')['useOrderHeaderEdit']>
     readonly useOrderSupplierSheet: UnwrapRef<typeof import('./composables/useOrderSupplierSheet')['useOrderSupplierSheet']>
+    readonly useOrderWritable: UnwrapRef<typeof import('./composables/useOrderWritable')['useOrderWritable']>
     readonly useOverlayBack: UnwrapRef<typeof import('./composables/useOverlayBack')['useOverlayBack']>
     readonly useOwnerWrite: UnwrapRef<typeof import('./composables/useOwnerWrite')['useOwnerWrite']>
     readonly usePageLeave: UnwrapRef<typeof import('@vueuse/core')['usePageLeave']>

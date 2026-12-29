@@ -63,8 +63,7 @@ export interface MeasureEditorOptions {
   /** Cihazda bekleyen değişiklik, o arada başka yerden değişmiş bir ölçüye dokunuyor: `true` = cihazdaki kalsın. */
   resolveConflict?: () => Promise<boolean>
   /**
-   * Salt okunur açılabilen ekran (telefon): `true` dönerse tutuş istenmez, cihazdaki taslak okunmaz ve yazılmaz. Verildiyse
-   * salt okunur açılan ekran sonradan kendiliğinden düzenlemeye geçmez.
+   * `true` dönerse iş salt okunur açılır: tutuş istenmez, cihazdaki taslak okunmaz ve yazılmaz.
    */
   openReadOnly?: (order: Order) => boolean
 }
@@ -176,7 +175,8 @@ export function useMeasureEditor(
     const closed = server.lockedAt !== null || server.cancelledAt !== null
     if (phase.value === 'locked' || phase.value === 'blocked') {
       draft.value = server
-      if (phase.value === 'locked' && !closed && options.openReadOnly === undefined) {
+      const stays = keepOnDevice || options.openReadOnly?.(server) === true
+      if (phase.value === 'locked' && !closed && !stays) {
         phase.value = 'starting'
         void start()
       }
@@ -396,7 +396,7 @@ export function useMeasureEditor(
       phase.value = 'blocked'
       return
     }
-    if (options.openReadOnly && (await heldElsewhere(order.id))) {
+    if (keepOnDevice && (await heldElsewhere(order.id))) {
       draft.value = order
       phase.value = 'blocked'
       return

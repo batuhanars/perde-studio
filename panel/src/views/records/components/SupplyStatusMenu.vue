@@ -17,6 +17,7 @@ const props = defineProps<{
   edit: ReturnType<typeof useOrderEdit>
 }>()
 const { t } = useI18n()
+const isWritable = useOrderWritable()
 
 async function choose(status: SupplyStatus): Promise<void> {
   if (status === props.status) return
@@ -26,7 +27,7 @@ async function choose(status: SupplyStatus): Promise<void> {
 </script>
 
 <template>
-  <DropdownMenu>
+  <DropdownMenu v-if="isWritable(order)">
     <DropdownMenuTrigger as-child>
       <Button
         variant="outline"
@@ -44,4 +45,5 @@ async function choose(status: SupplyStatus): Promise<void> {
       </DropdownMenuItem>
     </DropdownMenuContent>
   </DropdownMenu>
+  <Badge v-else variant="outline" class="mt-1">{{ supplyStatusLabel(status) }}</Badge>
 </template>

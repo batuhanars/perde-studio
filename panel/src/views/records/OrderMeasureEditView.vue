@@ -59,7 +59,10 @@ const { writeErrorText } = useWriteError()
 const authStore = useAuthStore()
 
 const orderId = computed(() => String(route.params.id))
-const editor = useMeasureEditor(() => orderId.value)
+const isWritable = useOrderWritable()
+const editor = useMeasureEditor(() => orderId.value, {
+  openReadOnly: (item) => !isWritable(item),
+})
 const state = computed(() => editor.companyData.data.value)
 const order = computed(() => editor.draft.value)
 const customer = computed(
@@ -394,13 +397,14 @@ const viewOnlyText = computed(() => {
   if (!order.value) return null
   if (editor.phase.value === 'locked') {
     const cancelled = cancelledLabel(order.value)
-    return cancelled
-      ? `${cancelled} · ${t('records.measureEdit.viewOnly.plain')}`
-      : `${lockedLabel(order.value)} · ${t('records.measureEdit.viewOnly.locked')}`
+    if (cancelled) return `${cancelled} · ${t('records.measureEdit.viewOnly.plain')}`
+    // Yazılamayan işte "Düzenlemek için aç" düğmesi yoktur, metin de onu anmaz.
+    const hint = isWritable(order.value) ? 'locked' : 'plain'
+    return `${lockedLabel(order.value)} · ${t(`records.measureEdit.viewOnly.${hint}`)}`
   }
   if (editor.phase.value !== 'blocked') return null
   if (startErrorText.value) return startErrorText.value
-  if (authStore.usage?.status === 'read_only') return t('records.measureEdit.viewOnly.plain')
+  if (!isWritable(order.value)) return t('records.measureEdit.viewOnly.plain')
   return editor.blockedBy.value
     ? t('records.measureEdit.viewOnly.held', { name: editor.blockedBy.value })
     : t('records.writeErrors.edit_held_unknown')

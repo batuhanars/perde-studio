@@ -7,21 +7,21 @@ import { usePendingMeasures } from '@/composables/usePendingMeasures'
 /** Ölçü: düğme ve telefonda bekleyen ölçü. */
 const props = defineProps<{ order: Order }>()
 const { t } = useI18n()
-const { canWrite } = useOwnerWrite()
+const isWritable = useOrderWritable()
 const { holder, isMine } = useOrderEditHold(() => props.order.id)
 const { orderIds, describe, drop } = usePendingMeasures()
 
 // Uygulamadaki kural: yazılamayan işte oda varsa düğme durur (ölçü salt okunur açılır); arşivde yoktur.
 const open = computed(() => isOrderOpen(props.order) && props.order.archivedAt === null)
 const writable = computed(
-  () => canWrite.value && open.value && (holder.value === null || isMine.value),
+  () => isWritable(props.order) && open.value && (holder.value === null || isMine.value),
 )
 const visible = computed(
   () => props.order.archivedAt === null && (props.order.rooms.length > 0 || writable.value),
 )
 const label = computed(() => {
   if (props.order.rooms.length === 0) return t('light.measure.start')
-  return open.value && canWrite.value ? t('light.measure.open') : t('light.measure.title')
+  return open.value && isWritable(props.order) ? t('light.measure.open') : t('light.measure.title')
 })
 
 const pending = computed(() => orderIds.value.includes(props.order.id))

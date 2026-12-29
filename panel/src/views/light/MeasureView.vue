@@ -59,10 +59,11 @@ async function resolveConflict(): Promise<boolean> {
   }
 }
 const { canWrite } = useOwnerWrite()
+const isWritable = useOrderWritable()
 const editor = useMeasureEditor(() => orderId.value, {
   keepOnDevice: true,
   resolveConflict,
-  openReadOnly: (item) => !canWrite.value || item.archivedAt !== null,
+  openReadOnly: (item) => !isWritable(item),
 })
 const quick = useQuickMeasure(editor)
 

@@ -67,7 +67,7 @@ function openCustomer(id: string): void {
           {{ $t('records.customers.count', { count: customerCount }) }}
         </p>
       </div>
-      <Button @click="formOpen = true">
+      <Button v-if="canWrite" @click="formOpen = true">
         <Plus aria-hidden="true" />{{ $t('records.customerForm.newButton') }}
       </Button>
     </div>

@@ -23,12 +23,22 @@ const {
   cancel,
   save,
 } = useOrderHeaderEdit(() => props.order)
+const isWritable = useOrderWritable()
 </script>
 
 <template>
-  <div class="space-y-3">
-    <div v-if="!editing" class="flex flex-wrap items-center gap-3">
-      <Button variant="outline" size="sm" :disabled="lockedByOther || busy" @click="start">
+  <div class="space-y-3 empty:hidden">
+    <div
+      v-if="!editing || !isWritable(order)"
+      class="flex flex-wrap items-center gap-3 empty:hidden"
+    >
+      <Button
+        v-if="isWritable(order)"
+        variant="outline"
+        size="sm"
+        :disabled="lockedByOther || busy"
+        @click="start"
+      >
         <Pencil aria-hidden="true" />{{ $t('records.order.edit.button') }}
       </Button>
       <slot />

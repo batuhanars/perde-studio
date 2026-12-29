@@ -17,6 +17,7 @@ export function useOrderSupplierSheet(
   const { t } = useI18n()
   const { confirm } = useConfirm()
   const edit = useOrderEdit(() => props.order)
+  const isWritable = useOrderWritable()
 
   const includeSent = ref(false)
   const sheet = computed(() =>
@@ -49,6 +50,8 @@ export function useOrderSupplierSheet(
   )
 
   async function askSent(brandName: string, layerIds: string[]) {
+    // Yazılamayan işte föy yine yazdırılır ve gönderilir; durum sorulmaz.
+    if (!isWritable(props.order)) return
     const ok = await confirm({
       title: t('records.document.supplier.sentTitle'),
       description: t('records.document.supplier.sentBody', { brand: brandName }),

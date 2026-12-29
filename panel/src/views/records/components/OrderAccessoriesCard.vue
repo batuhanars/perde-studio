@@ -22,7 +22,8 @@ const props = defineProps<{
 const { confirm } = useConfirm()
 const { t } = useI18n()
 
-const editable = computed(() => canEditMoney(props.order, 'addItem'))
+const isWritable = useOrderWritable()
+const editable = computed(() => isWritable(props.order) && canEditMoney(props.order, 'addItem'))
 const disabled = computed(() => props.edit.lockedByOther.value || props.edit.busy.value)
 const open = ref(false)
 const editing = ref<OrderItem | null>(null)

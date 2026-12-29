@@ -138,7 +138,7 @@ onBeforeUnmount(() => {
         </div>
 
         <CustomerFormSheet
-          v-if="!customer.archivedAt"
+          v-if="canWrite && !customer.archivedAt"
           v-model:open="formOpen"
           :customer="customer"
         />
@@ -188,7 +188,11 @@ onBeforeUnmount(() => {
                 </Button>
               </div>
               <div class="flex flex-wrap gap-2">
-                <Button v-if="!customer.archivedAt" variant="outline" @click="formOpen = true">
+                <Button
+                  v-if="canWrite && !customer.archivedAt"
+                  variant="outline"
+                  @click="formOpen = true"
+                >
                   <Pencil aria-hidden="true" />{{ $t('records.customerForm.editButton') }}
                 </Button>
                 <template v-if="canWrite">
@@ -232,7 +236,7 @@ onBeforeUnmount(() => {
               </p>
             </div>
             <Button
-              v-if="!customer.archivedAt"
+              v-if="canWrite && !customer.archivedAt"
               size="sm"
               :disabled="createOrder.isPending.value"
               @click="newOrder"

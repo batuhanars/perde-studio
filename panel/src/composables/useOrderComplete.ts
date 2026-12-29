@@ -14,7 +14,7 @@ import { notifySuccess } from '@/lib/notify'
 export function useOrderComplete(
   source: () => { order: Order; state: PersistedState; edit: ReturnType<typeof useOrderEdit> },
 ) {
-  const { canWrite } = useOwnerWrite()
+  const isWritable = useOrderWritable()
   const write = useCompanyWrite()
   const queryClient = useQueryClient()
   const { t } = useI18n()
@@ -24,7 +24,7 @@ export function useOrderComplete(
     const customerArchived = state.customers.some(
       (c) => c.id === order.customerId && c.archivedAt !== null,
     )
-    return canWrite.value && canCompleteJob(order, customerArchived)
+    return isWritable(order) && canCompleteJob(order, customerArchived)
   })
   const heldByOther = computed(() => source().edit.lockedByOther.value)
   const working = computed(() => write.isPending.value)

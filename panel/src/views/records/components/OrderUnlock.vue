@@ -27,6 +27,7 @@ const write = useCompanyWrite()
 const { t } = useI18n()
 const { writeErrorText } = useWriteError()
 
+const isWritable = useOrderWritable()
 const open = ref(false)
 const signed = computed(() => hasAnySignature(props.order.contract as OrderContract | null))
 const lockedByOther = computed(() => holder.value !== null && !isMine.value)
@@ -74,6 +75,7 @@ async function unlock(keepContract: boolean): Promise<void> {
 
 <template>
   <Button
+    v-if="isWritable(order)"
     :size="buttonSize"
     variant="outline"
     :class="buttonClass"

@@ -43,6 +43,7 @@ const warning = computed(() =>
 const edit = useOrderEdit(() => props.order)
 const { confirm } = useConfirm()
 const { t } = useI18n()
+const isWritable = useOrderWritable()
 
 async function markAllOrdered(): Promise<void> {
   const ok = await confirm({
@@ -79,7 +80,9 @@ const accessoriesSubtotal = computed(() => orderMoney(props.order).accessories)
       <span class="flex flex-wrap items-center justify-between gap-3">
         {{ notInShopSummary(supplyCounts) }}
         <Button
-          v-if="supplyCounts.not_ordered > 0 && canEditMoney(order, 'supplyStatus')"
+          v-if="
+            isWritable(order) && supplyCounts.not_ordered > 0 && canEditMoney(order, 'supplyStatus')
+          "
           size="sm"
           variant="outline"
           :disabled="edit.lockedByOther.value || edit.busy.value"

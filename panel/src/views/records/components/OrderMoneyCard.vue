@@ -15,6 +15,8 @@ import type { useOrderEdit } from '@/composables/useOrderEdit'
  */
 const props = defineProps<{ order: Order; edit: ReturnType<typeof useOrderEdit> }>()
 const edit = props.edit // kararlı nesne: tek `useOrderEdit` örneği üst bileşende
+const isWritable = useOrderWritable()
+const writable = computed(() => isWritable(props.order))
 const rows = computed(() => orderMoneyRows(props.order, orderMoney(props.order)))
 
 type SheetKind = 'discount' | 'deposit' | 'payment'
@@ -49,7 +51,7 @@ function editKind(key: string): SheetKind | null {
     </h3>
     <ul class="space-y-2">
       <li v-for="(row, index) in rows" :key="`${row.key}-${row.paymentId ?? index}`">
-        <div v-if="row.key === 'remaining'" class="mb-2 ml-7">
+        <div v-if="writable && row.key === 'remaining'" class="mb-2 ml-7">
           <Button
             variant="outline"
             size="sm"
@@ -87,7 +89,7 @@ function editKind(key: string): SheetKind | null {
                 {{ row.value }}
               </span>
               <Button
-                v-if="editKind(row.key) !== null || row.key === 'payment'"
+                v-if="writable && (editKind(row.key) !== null || row.key === 'payment')"
                 variant="ghost"
                 size="icon-sm"
                 :aria-label="`${row.label}: ${$t('records.order.money.edit')}`"
