@@ -3084,7 +3084,8 @@ Taslak `contracts/TELEFON_T0_CONTRACT.md`. Aynı uygulama telefonda sade düzenl
 - [x] Sahibi: kayıt yolu + Play kontrolü (telefona kuruluyor; kapatılmayacak, contract §7)
 - [x] AT1: kabuk, İşler, Yeni İş, Ölçü (kod + PM denetimi)
 - [x] AT1: sahibi kendi telefonunda dener
-- [ ] AT2: Perdeler
+- [x] AT2: Perdeler (kod + PM denetimi)
+- [ ] AT2: sahibi kendi telefonunda dener
 - [ ] AT3: İş sayfası ve belgeler
 - [ ] AT4: Bugün, Ürünler, Bildirimler, Rapor, hesap menüsü
 - [ ] AT5: anlık bildirim ve yayın

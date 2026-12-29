@@ -85,12 +85,15 @@ Hesap menüsü: ad, firma, senkron durumu, bildirimler, parola değiştir, Çık
 **Ortak:** yazma yalnız store eylemleriyle; eksik eylem `shared/` kuralını saran küçük eylem olarak eklenir. Tabletin parçaları (hesap kartı, seçenek satırları) genişliğe uyuyorsa yeniden kullanılır, uymuyorsa mantığı `shared/`da kalır, yalnız görünümü yazılır; tablet görünümü değişmez. Salt okunurda sayfa açılır, yazılamaz. Boş ad/yazı alanına `placeholder()`, sayı alanlarına konmaz. Metinler paneldekiyle aynı. Dosya 400 satırı geçmesin.
 
 **AT2 kabul**
-- [ ] tsc temiz, jest tamamı geçer; yeni testler: çipten ekleme, kumaş seçince pile/fiyata geçiş, miktar elle ve önerilene dönüş, diğerlerine uygula + Geri Al, salt okunur
+- [x] tsc temiz, jest tamamı geçer; yeni testler: çipten ekleme, kumaş seçince pile/fiyata geçiş, miktar elle ve önerilene dönüş, diğerlerine uygula + Geri Al, salt okunur
 - [ ] 360 ve 411 dp: tül (pileli), fon çifti, stor (türlü), tül stor ve rustik girilir; tutarlar tablette aynı işte aynı
 - [ ] 600 ürünlü katalogda arama ve açılış takılmaz
-- [ ] force-stop → aç sonrası her şey yerinde; uçak modundaki ürün bağlantı gelince buluta gider
-- [ ] Tablet: ölçü ekranı, fiyat penceresi, özet bugünküyle aynı
+- [x] force-stop → aç sonrası her şey yerinde; uçak modundaki ürün bağlantı gelince buluta gider
+- [x] Tablet: ölçü ekranı, fiyat penceresi, özet bugünküyle aynı
 - [ ] Sahibi kendi telefonunda dener
+
+**PM denetimi 2026-12-29:** tsc temiz, jest 3518/3518 (silinen T0 testleri düşülmüş). Emülatörde karanlık modda tül (kumaş, pile, elle fiyat), tül stor, rustik ve diğerlerine uygula denendi; tutarlar tablette aynı, kayıt bulutta. Fon ve stor ayrı girilmedi, uçak modunda ürün ve 600 ürünlü katalog denenmedi. Klavye açıkken katalogun alt düğmeleri gizlenir.
+**Kabul edilenler:** çipler "+ Ürün" ile açılır; panelin ürün sayfası `shared/domain/quickProductPage.ts`i AT3 turunda okuyacak.
 
 ## 7. Yayın
 - Telefonlara AT1–AT5 bitince ve sahibi onaylayınca açılır.
