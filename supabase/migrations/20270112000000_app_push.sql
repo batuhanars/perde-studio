@@ -158,7 +158,8 @@ begin
   if app.current_company_id() is null then
     raise exception 'forbidden' using errcode = 'PY403';
   end if;
-  if p_token is null or p_token !~ '^[A-Za-z0-9_:.-]{20,4096}$' then
+  -- Postgres duzenli ifadesinde tekrar siniri 255: uzunluk ayri denetlenir.
+  if p_token is null or length(p_token) not between 20 and 4096 or p_token !~ '^[A-Za-z0-9_:.-]+$' then
     raise exception 'invalid' using errcode = 'PY400';
   end if;
 
