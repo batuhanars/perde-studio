@@ -2,6 +2,8 @@
 // `push_claim` söyler. İçerik cihazın anahtarıyla şifrelenir; aradaki servis (Google, Apple, Mozilla) okuyamaz.
 import webpush from 'npm:web-push@3.6.7'
 
+import { type AppMessage, createFcmSender, parseServiceAccount } from './fcm.ts'
+
 const SUBJECT = 'https://panel.perdestudio.com.tr'
 /** Telefon kapalıysa bildirim en çok bu kadar bekler; randevu hatırlatması ertesi gün gelmesin. */
 const TTL_SECONDS = 6 * 60 * 60
@@ -125,12 +127,30 @@ async function send(
   }
 }
 
+// Gizli değer yoksa ya da bozuksa uygulama bildirimi atlanır, web aynen çalışır.
+const account = parseServiceAccount(Deno.env.get('FCM_SERVICE_ACCOUNT'))
+const sendApp = account ? createFcmSender({ account, fetcher: fetch }) : null
+
+/** Hatası web sonucunu bozmaz. */
+async function deliverApp(secret: string, messages: AppMessage[]) {
+  if (!sendApp) return null
+  try {
+    const { sent, gone, failed } = await sendApp(messages)
+    if (gone.length > 0) await rpc('push_app_forget', { p_secret: secret, p_tokens: gone })
+    return { sent, gone: gone.length, failed }
+  } catch (error) {
+    console.error('push fcm', (error as Error).name)
+    return null
+  }
+}
+
 Deno.serve(async (request) => {
   const secret = request.headers.get('x-push-secret')
   if (request.method !== 'POST' || !secret) return new Response(null, { status: 403 })
   try {
     const vapid = await loadKeys(secret)
-    const messages = await rpc<Message[]>('push_claim', { p_secret: secret })
+    const messages = await rpc<(Message & AppMessage)[]>('push_claim', { p_secret: secret })
+    const appDelivery = deliverApp(secret, messages)
     const jobs = messages.flatMap((message) =>
       (message.devices ?? []).map((device) => ({ message, device })),
     )
@@ -145,7 +165,8 @@ Deno.serve(async (request) => {
       })
     }
     if (gone.length > 0) await rpc('push_forget', { p_secret: secret, p_endpoints: gone })
-    return Response.json(count)
+    const app = await appDelivery
+    return Response.json(app ? { ...count, app } : count)
   } catch (error) {
     if (error instanceof RpcError && error.code === 'PY403') return new Response(null, { status: 403 })
     console.error('push', (error as Error).message)
