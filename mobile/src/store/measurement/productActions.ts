@@ -28,9 +28,11 @@ import {
   updateLayerAddonInRooms,
   type LayerEditCatalog,
 } from '@shared/domain/layerEdits';
+import { recordStep } from '@shared/domain/editHistory';
+import { addQuickProduct, applyPricingInJob } from '@shared/domain/quickProducts';
 import type { Room } from '@shared/domain/types';
 import { useCatalogStore } from '../catalogStore';
-import { updateSelectedOrderRooms } from './roomTree';
+import { deriveRooms, isSelectedOrderLocked, updateSelectedOrderRooms } from './roomTree';
 import type { MeasurementStore, StoreContext } from './types';
 
 /**
@@ -45,6 +47,8 @@ function catalogNow(): LayerEditCatalog {
 
 export function createProductActions({ set, mutate }: StoreContext): Pick<
   MeasurementStore,
+  | 'addQuickProduct'
+  | 'applyPricingInJob'
   | 'addTul'
   | 'addFon'
   | 'addFonPair'
@@ -82,6 +86,42 @@ export function createProductActions({ set, mutate }: StoreContext): Pick<
     }));
 
   return {
+    addQuickProduct: (windowId, key) => {
+      let layerId: string | null = null;
+      apply((rooms, catalog) => {
+        const result = addQuickProduct(rooms, windowId, key, catalog);
+        layerId = result.layerId;
+        return result.rooms;
+      });
+      return layerId;
+    },
+
+    // "Diğerlerine uygula" birden çok odaya yazar: her değişen odanın geçmişine kendi adımı girer (`mutate` yalnız seçili odayı tutar).
+    applyPricingInJob: (layerId) => {
+      let outcome: { count: number; roomIds: string[] } = { count: 0, roomIds: [] };
+      let fabricId: string | null = null;
+      set((state) => {
+        if (isSelectedOrderLocked(state)) return {};
+        const result = applyPricingInJob(state.rooms, layerId, catalogNow());
+        if (result.count === 0) return {};
+        const changed = state.rooms.flatMap((before, index) => (result.rooms[index] === before ? [] : [{ before, after: result.rooms[index] }]));
+        outcome = { count: result.count, roomIds: changed.map(({ before }) => before.id) };
+        fabricId = state.rooms.flatMap((room) => room.windows).flatMap((win) => win.productLayers).find((layer) => layer.id === layerId)?.pricing.fabricId ?? null;
+        const orders = updateSelectedOrderRooms(state.orders, state.selectedOrderId, () => result.rooms);
+        return {
+          orders,
+          rooms: deriveRooms(orders, state.selectedOrderId),
+          historyByRoom: changed.reduce<typeof state.historyByRoom>(
+            (history, { before, after }) =>
+              recordStep(history, before.id, { room: before, selectedWindowId: before.id === state.selectedRoomId ? state.selectedWindowId : null }, after) as typeof state.historyByRoom,
+            state.historyByRoom
+          ),
+        };
+      });
+      if (outcome.count > 0 && fabricId !== null) useCatalogStore.getState().markFabricUsed(fabricId);
+      return outcome;
+    },
+
     addTul: (windowId) => apply((rooms) => addTulInRooms(rooms, windowId)),
 
     addFon: (windowId, side) => apply((rooms) => addFonInRooms(rooms, windowId, side)),

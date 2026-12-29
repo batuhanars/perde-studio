@@ -20,6 +20,8 @@ const WRITE_GATE = {
     addRoom: null,
     addNamedRoom: null,
     copyWindow: null,
+    addQuickProduct: null,
+    applyPricingInJob: { count: 0, roomIds: [] },
     applyPricingToPeers: 0,
     deleteOrder: false,
     deleteOrdersOfCustomer: false,

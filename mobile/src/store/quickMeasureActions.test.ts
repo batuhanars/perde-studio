@@ -80,3 +80,64 @@ describe('copyWindow', () => {
     expect(ms().rooms[0].windows).toHaveLength(1);
   });
 });
+
+const layers = (roomIndex = 0, winIndex = 0) => ms().rooms[roomIndex].windows[winIndex].productLayers;
+
+/** İki odada birer stor; kaynak (ilk oda) fiyatlı, seçili oda ikinci. */
+function twoRoomStors(): { sourceId: string; peerId: string; rooms: [string, string] } {
+  const first = ms().addNamedRoom('Salon', TABLET_PLACEMENT_BOX_DP)!;
+  const sourceId = ms().addQuickProduct(first.windowId, 'stor')!;
+  ms().setLayerUnitPrice(first.windowId, sourceId, 900);
+  const second = ms().addNamedRoom('Mutfak', TABLET_PLACEMENT_BOX_DP)!;
+  const peerId = ms().addQuickProduct(second.windowId, 'stor')!;
+  return { sourceId, peerId, rooms: [first.roomId, second.roomId] };
+}
+
+describe('addQuickProduct', () => {
+  it('çipin türünden ürün ekler, kimliğini döner ve Geri Al ile kalkar', () => {
+    const { windowId } = ms().addNamedRoom('Salon', TABLET_PLACEMENT_BOX_DP)!;
+    const id = ms().addQuickProduct(windowId, 'tul');
+
+    expect(layers().map((layer) => layer.id)).toEqual([id]);
+    ms().undo();
+    expect(layers()).toEqual([]);
+  });
+
+  it('bilinmeyen çipte ve yazım kapalıyken eklemez', () => {
+    const { windowId } = ms().addNamedRoom('Salon', TABLET_PLACEMENT_BOX_DP)!;
+    expect(ms().addQuickProduct(windowId, 'yok')).toBeNull();
+    setReadOnlyMode(true);
+    expect(ms().addQuickProduct(windowId, 'tul')).toBeNull();
+    expect(layers()).toEqual([]);
+  });
+});
+
+describe('applyPricingInJob ve undoRooms', () => {
+  it('bütün odalardaki eşlere yazar; Geri Al yalnız değişen odayı döndürür, açık oda değişmez', () => {
+    const { sourceId, rooms } = twoRoomStors();
+    ms().selectRoom(rooms[0]);
+
+    const result = ms().applyPricingInJob(sourceId);
+
+    expect(result).toEqual({ count: 1, roomIds: [rooms[1]] });
+    expect(layers(1)[0].pricing.unitPrice).toBe(900);
+
+    ms().undoRooms(result.roomIds);
+    expect(layers(1)[0].pricing.unitPrice).toBeNull();
+    expect(layers(0)[0].pricing.unitPrice).toBe(900);
+    expect(ms().selectedRoomId).toBe(rooms[0]);
+  });
+
+  it('eş yoksa, tamamlanmış ya da salt okunur işte yazmaz', () => {
+    const { sourceId } = twoRoomStors();
+    const before = ms().orders;
+    ms().lockOrder(orderId, '2026-12-01T10:00:00.000Z');
+    expect(ms().applyPricingInJob(sourceId)).toEqual({ count: 0, roomIds: [] });
+    ms().unlockOrder(orderId);
+    setReadOnlyMode(true);
+    expect(ms().applyPricingInJob(sourceId)).toEqual({ count: 0, roomIds: [] });
+    setReadOnlyMode(false);
+    expect(ms().applyPricingInJob('yok')).toEqual({ count: 0, roomIds: [] });
+    expect(ms().rooms).toEqual(before[0].rooms);
+  });
+});

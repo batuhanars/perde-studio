@@ -394,6 +394,13 @@ export interface MeasurementStore {
   closeNote: () => void;
   /** Ürün katmanını siler. */
   removeProductLayer: (windowId: string, layerId: string) => void;
+  /** Hızlı ürün çipi (telefon): `quickProductChips` anahtarından ürün ekler; eklenenin (çiftte ilk bölmenin) kimliği. */
+  addQuickProduct: (windowId: string, key: string) => string | null;
+  /**
+   * "Diğerlerine uygula" (telefon): katalog kaydı, pile/tür ve birim fiyat işin bütün odalarındaki aynı türden ürünlere
+   * yazılır. `roomIds` değişen odalardır; her biri kendi geçmişine bir adım alır (`undoRooms`).
+   */
+  applyPricingInJob: (layerId: string) => { count: number; roomIds: string[] };
   /**
    * Oda id'sine göre geri/ileri yığınları (G10b). UI düğmelerin etkinliğini
    * **seçili odanın** yığınından okur: `historyByRoom[selectedRoomId]?.past.length > 0`
@@ -407,6 +414,8 @@ export interface MeasurementStore {
    * asla geri almaz").
    */
   undo: () => void;
+  /** Verilen odaların her birinde son adımı geri alır; açık oda değişmez. */
+  undoRooms: (roomIds: readonly string[]) => void;
   /** Seçili odada geri alınan son değişikliği tekrar uygular. İleri yığını boşsa hiçbir şey yapmaz. */
   redo: () => void;
   /**

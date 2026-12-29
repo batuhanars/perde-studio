@@ -40,8 +40,24 @@ function stepHistory(state: MeasurementStore, direction: 'undo' | 'redo'): Parti
   };
 }
 
-export function createHistoryActions({ set }: StoreContext): Pick<MeasurementStore, 'undo' | 'redo'> {
+/** Verilen odaların her birinde bir adım geri alır; açık oda ve seçili pencere yerinde kalır. */
+function undoInRooms(state: MeasurementStore, roomIds: readonly string[]): Partial<MeasurementStore> {
+  const { selectedRoomId, selectedWindowId } = state;
+  let next = state;
+  for (const roomId of roomIds) {
+    const current = roomId === selectedRoomId ? next.selectedWindowId : null;
+    next = { ...next, ...stepHistory({ ...next, selectedRoomId: roomId, selectedWindowId: current }, 'undo') };
+  }
   return {
+    ...next,
+    selectedRoomId,
+    selectedWindowId: selectedRoomId !== null && roomIds.includes(selectedRoomId) ? next.selectedWindowId : selectedWindowId,
+  };
+}
+
+export function createHistoryActions({ set }: StoreContext): Pick<MeasurementStore, 'undo' | 'redo' | 'undoRooms'> {
+  return {
+    undoRooms: (roomIds) => set((state) => undoInRooms(state, roomIds)),
     undo: () => set((state) => stepHistory(state, 'undo')),
     redo: () => set((state) => stepHistory(state, 'redo')),
   };
