@@ -1,4 +1,5 @@
 import type { ReactElement } from 'react';
+import { Dimensions } from 'react-native';
 
 import type { CalendarEntry } from '@shared/domain/calendarEntry';
 import { useCalendarStore } from '../../../store/calendarStore';
@@ -88,11 +89,14 @@ const press = (label: string | RegExp) =>
     await Promise.resolve();
   });
 
-it('okla hafta değişir, "Bugün" geri döner', async () => {
+it('kaydırınca hafta değişir, "Bugün" geri döner', async () => {
   show(<CalendarScreen />);
   expect(text()).toContain('28 Aralık - 3 Ocak');
   expect(text()).toContain('Ölçü · Ayşe Yılmaz');
-  await press('Sonraki hafta');
+  expect(button('Bugün')).toBeUndefined();
+  const strip = tree.root.findAll((node: { props: { testID?: string; onMomentumScrollEnd?: unknown } }) => node.props.testID === 'week-strip' && node.props.onMomentumScrollEnd)[0];
+  const { width } = Dimensions.get('window');
+  act(() => strip.props.onMomentumScrollEnd({ nativeEvent: { contentOffset: { x: width * 105 } } }));
   expect(text()).toContain('4 - 10 Ocak');
   expect(text()).not.toContain('Ölçü · Ayşe Yılmaz');
   await press('Bugün');
@@ -102,7 +106,7 @@ it('okla hafta değişir, "Bugün" geri döner', async () => {
 it('salt okunurda yazan düğmeler çizilmez', async () => {
   mockReadOnly = true;
   show(<CalendarScreen />);
-  expect(button('Randevu Ekle')).toBeUndefined();
+  expect(button('Randevu')).toBeUndefined();
   await press(/Ölçü · Ayşe/);
   for (const label of ['Yapıldı', 'Düzenle', 'Sil']) expect(button(label)).toBeUndefined();
 });

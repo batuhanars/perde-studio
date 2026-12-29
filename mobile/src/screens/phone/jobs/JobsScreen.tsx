@@ -11,6 +11,7 @@ import { SearchField } from '../../customers/components/CustomerSearchParts';
 import { useArchiveSearch } from '../../customers/useArchiveSearch';
 import { FAB_CLEARANCE, PhoneFab } from '../PhoneFab';
 import { PhoneHeader } from '../PhoneHeader';
+import { useScrollCompact } from '../useScrollCompact';
 import { JobRow } from './JobRow';
 
 /** Bütün tarihler: aralık verilince `searchArchive` eşleşen her işi satır olarak döner (yeniden eskiye). */
@@ -20,6 +21,7 @@ const ALL_DATES: DateRange = { from: '0000-01-01', to: '9999-12-31' };
 export function JobsScreen() {
   const router = useRouter();
   const readOnly = useAccountReadOnly();
+  const { compact, onScroll } = useScrollCompact();
   const [query, setQuery] = useState('');
   const [status, setStatus] = useState<CustomerStatusFilter>('all');
   const { result } = useArchiveSearch('all', useDeferredValue(query), ALL_DATES);
@@ -50,6 +52,8 @@ export function JobsScreen() {
       </View>
       <FlatList
         data={rows}
+        onScroll={onScroll}
+        scrollEventThrottle={32}
         keyExtractor={(row) => row.order.id}
         keyboardShouldPersistTaps="handled"
         contentContainerStyle={{ gap: 10, paddingHorizontal: 16, paddingBottom: FAB_CLEARANCE }}
@@ -66,7 +70,7 @@ export function JobsScreen() {
           </AppText>
         }
       />
-      {!readOnly && <PhoneFab actions={[{ icon: 'newJob', label: 'Yeni İş', onPress: () => router.push('/jobs/new') }]} />}
+      {!readOnly && <PhoneFab compact={compact} actions={[{ icon: 'newJob', label: 'Yeni İş', onPress: () => router.push('/jobs/new') }]} />}
     </View>
   );
 }

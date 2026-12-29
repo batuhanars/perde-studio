@@ -1,6 +1,6 @@
 import { useEffect, useState } from 'react';
 import { BackHandler, Pressable, StyleSheet, View } from 'react-native';
-import Animated, { FadeIn, FadeInDown, FadeOut, FadeOutDown, useAnimatedStyle, useSharedValue, withTiming } from 'react-native-reanimated';
+import Animated, { FadeIn, FadeInDown, FadeOut, FadeOutDown, LinearTransition, useAnimatedStyle, useSharedValue, withTiming } from 'react-native-reanimated';
 
 import { ActionIcon, type ActionName } from '../../components/ui/actionIcons';
 import { AppText } from '../../components/ui/AppText';
@@ -22,24 +22,35 @@ export interface FabAction {
   onPress: () => void;
 }
 
-/** Sağ alttaki ekleme düğmesi: tek eylemde yazılı ve doğrudan, birden çok eylemde `+` ve üstünde beliren küçük düğmeler. */
-export function PhoneFab({ actions }: { actions: readonly FabAction[] }) {
+/** Sağ alttaki ekleme düğmesi (`compact`: yazısı gizli, yalnız `+`): tek eylemde yazılı ve doğrudan, birden çok eylemde `+` ve üstünde beliren küçük düğmeler. */
+export function PhoneFab({ actions, compact = false }: { actions: readonly FabAction[]; compact?: boolean }) {
   if (actions.length === 0) return null;
-  return actions.length === 1 ? <SingleFab action={actions[0]} /> : <SpeedDial actions={actions} />;
+  return actions.length === 1 ? <SingleFab action={actions[0]} compact={compact} /> : <SpeedDial actions={actions} />;
 }
 
-function SingleFab({ action }: { action: FabAction }) {
+function SingleFab({ action, compact }: { action: FabAction; compact: boolean }) {
   return (
-    <Pressable
-      onPress={action.onPress}
-      accessibilityRole="button"
-      accessibilityLabel={action.label}
-      className="absolute flex-row items-center gap-1.5 rounded-full bg-primary pl-4 pr-5"
+    <Animated.View
+      layout={LinearTransition.duration(OPEN_MS)}
+      className="absolute rounded-full bg-primary"
       style={{ right: EDGE, bottom: EDGE, height: TOUCH.fieldHeight, ...SHADOW }}
     >
-      <MaterialIcons name="add" size={24} className="text-white" />
-      <AppText className="font-sans-bold text-[16px] text-white">{action.label}</AppText>
-    </Pressable>
+      <Pressable
+        onPress={action.onPress}
+        accessibilityRole="button"
+        accessibilityLabel={action.label}
+        className="flex-1 flex-row items-center gap-1.5 px-4"
+      >
+        <MaterialIcons name="add" size={24} className="text-white" />
+        {!compact && (
+          <Animated.View entering={FadeIn.duration(OPEN_MS)}>
+            <AppText numberOfLines={1} className="pr-1 font-sans-bold text-[16px] text-white">
+              {action.label}
+            </AppText>
+          </Animated.View>
+        )}
+      </Pressable>
+    </Animated.View>
   );
 }
 

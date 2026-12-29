@@ -53,3 +53,10 @@ test('geri tuşu ve boşluğa dokunma yalnız düğmeleri kapatır', () => {
   expect(find('Yeni İş')).toBeUndefined();
   expect(job).not.toHaveBeenCalled();
 });
+
+test('küçülünce yazı gider, ad ve işlev kalır', () => {
+  act(() => void (tree = create(<PhoneFab actions={[both[0]]} compact />)));
+  expect(JSON.stringify(tree.toJSON())).not.toContain('"children":["Yeni İş"]');
+  press('Yeni İş');
+  expect(job).toHaveBeenCalledTimes(1);
+});

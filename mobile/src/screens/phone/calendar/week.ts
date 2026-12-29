@@ -13,6 +13,11 @@ export function weekDays(day: string): string[] {
   return WEEKDAY_SHORT.map((_, index) => addDays(monday, index));
 }
 
+/** İki günün haftaları arasındaki fark (sonraki hafta 1). */
+export function weeksBetween(from: string, to: string): number {
+  return Math.round((Date.parse(mondayOf(to)) - Date.parse(mondayOf(from))) / (7 * 86_400_000));
+}
+
 /** `11 - 17 Ocak`, ay değişiyorsa `28 Aralık - 3 Ocak`. */
 export function weekTitle(day: string): string {
   const days = weekDays(day);

@@ -10,6 +10,7 @@ import { useCustomerStore } from '../../../store/customerStore';
 import { useMeasurementStore } from '../../../store/measurementStore';
 import { JobSection } from '../job/JobSection';
 import { FAB_CLEARANCE, PhoneFab } from '../PhoneFab';
+import { useScrollCompact } from '../useScrollCompact';
 import { PhoneHeader } from '../PhoneHeader';
 import { dayTitle } from '../today/todayText';
 import { AgendaList } from './AgendaList';
@@ -20,7 +21,7 @@ import { EntryModals, type EntryModal } from './EntryModals';
 import { useAgendaRows } from './useAgendaRows';
 import { useCalendarWritable } from './useCalendarWritable';
 import { useOnFocusAndResume } from './useOnFocusAndResume';
-import { mondayOf, weekDays } from './week';
+import { mondayOf } from './week';
 import { WeekStrip } from './WeekStrip';
 
 /** Takvim sekmesi: hafta şeridi ve seçili günün teslimleri ile randevuları. */
@@ -36,9 +37,11 @@ export function CalendarScreen() {
   const [selected, setSelected] = useState(today);
   const [modal, setModal] = useState<EntryModal>(null);
   const [pulled, setPulled] = useState(false);
+  const { compact, onScroll } = useScrollCompact();
   const monday = mondayOf(selected);
 
-  const refreshWeek = useCallback(() => refresh(monday, addDays(monday, 6)), [refresh, monday]);
+  // Komşu haftalar da okunur: şerit kayarken noktalar hazır olsun.
+  const refreshWeek = useCallback(() => refresh(addDays(monday, -7), addDays(monday, 13)), [refresh, monday]);
   useOnFocusAndResume(
     useCallback(() => {
       setToday(istanbulDayKey(Date.now()));
@@ -47,14 +50,13 @@ export function CalendarScreen() {
   );
 
   const deliveries = useMemo(() => deliveryCalendar(orders, customers, today).byDay, [orders, customers, today]);
-  const marked = useMemo(
-    () => new Set(weekDays(monday).filter((day) => (deliveries[day]?.length ?? 0) > 0 || (dayAgenda(days, day)?.length ?? 0) > 0)),
-    [monday, deliveries, days]
+  const isMarked = useCallback(
+    (day: string) => (deliveries[day]?.length ?? 0) > 0 || (days[day]?.entries.length ?? 0) > 0,
+    [deliveries, days]
   );
   const entries = useMemo(() => dayAgenda(days, selected), [days, selected]);
   const rows = useAgendaRows(entries);
   const jobs = deliveries[selected] ?? [];
-  const shift = useCallback((weeks: 1 | -1) => setSelected((day) => addDays(day, weeks * 7)), []);
 
   async function pull() {
     setPulled(true);
@@ -65,9 +67,11 @@ export function CalendarScreen() {
   return (
     <View className="flex-1 bg-surface">
       <PhoneHeader title="Takvim" />
-      <WeekStrip selected={selected} today={today} marked={marked} onSelect={setSelected} onShift={shift} onToday={() => setSelected(today)} />
+      <WeekStrip selected={selected} today={today} isMarked={isMarked} onSelect={setSelected} />
       <CalendarNotice />
       <ScrollView
+        onScroll={onScroll}
+        scrollEventThrottle={32}
         contentContainerStyle={{ gap: 20, padding: 16, paddingBottom: FAB_CLEARANCE }}
         refreshControl={<RefreshControl refreshing={pulled} onRefresh={() => void pull()} />}
       >
@@ -91,6 +95,7 @@ export function CalendarScreen() {
       </ScrollView>
       {writable && (
         <PhoneFab
+          compact={compact}
           actions={[{ icon: 'addAppointment', label: CALENDAR_TEXT.addShort, onPress: () => setModal({ view: 'form', entry: null, day: selected }) }]}
         />
       )}
