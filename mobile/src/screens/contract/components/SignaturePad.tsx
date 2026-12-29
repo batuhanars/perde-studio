@@ -1,14 +1,12 @@
-import { useEffect, useMemo, useRef, useState } from 'react';
-import { Keyboard, Modal, PanResponder, Pressable, TextInput, View, useWindowDimensions, type LayoutChangeEvent } from 'react-native';
+import { Modal, Pressable, TextInput, View, useWindowDimensions } from 'react-native';
 
 import { placeholder } from '../../../lib/placeholder';
 import { AppText } from '../../../components/ui/AppText';
 import { MaterialIcons } from '../../../components/ui/Icon';
-import { filterNationalIdInput, isNationalIdValid, normalizeNationalId } from '@shared/domain/nationalId';
-import { createSignature, isSignatureValid, type Signature } from '@shared/domain/signature';
+import type { Signature } from '@shared/domain/signature';
 import { clampWidth, LAYOUT, TOUCH } from '../../../theme/layout';
 import { InkSurface } from './InkSurface';
-import { createInkModel } from './inkModel';
+import { useSignaturePad } from './useSignaturePad';
 
 /** Tasarım: imza alanı 1132x420 (dc.html "İMZA MODALI"); oran olarak alınır. */
 const AREA_ASPECT = 1132 / 420;
@@ -33,90 +31,12 @@ interface PadBodyProps extends Omit<SignaturePadProps, 'visible'> {
 }
 
 function SignaturePadBody({ title, subtitle, nationalId, onCancel, onConfirm, cardWidth }: PadBodyProps) {
-  const [area, setArea] = useState({ width: 0, height: 0 });
-  const [valid, setValid] = useState(false);
-  const [idText, setIdText] = useState(nationalId ?? '');
-  const areaRef = useRef(area);
-  areaRef.current = area;
-  // Klavye ve imza alanı (P2/7): klavye açılınca modal küçülür ve alan yeniden ölçülür; çizgi koordinatı
-  // eski boyutta kalır. Bu yüzden (a) T.C. alanına odaklanınca alanın o anki (klavyesiz) boyutu kilitlenir,
-  // klavye kapanana kadar yeni ölçüler yok sayılır; (b) klavye açıkken alana dokunmak yalnız klavyeyi
-  // kapatır, çizim başlatmaz.
-  const lockedRef = useRef(false);
-  const lastLayoutRef = useRef(area);
-  const keyboardOpenRef = useRef(false);
-  const strokeActiveRef = useRef(false);
-  const idValid = isNationalIdValid(idText);
-
-  function unlockArea() {
-    lockedRef.current = false;
-    const latest = lastLayoutRef.current;
-    setArea((current) => (current.width === latest.width && current.height === latest.height ? current : latest));
-  }
-
-  useEffect(() => {
-    const show = Keyboard.addListener('keyboardDidShow', () => {
-      keyboardOpenRef.current = true;
-    });
-    const hide = Keyboard.addListener('keyboardDidHide', () => {
-      keyboardOpenRef.current = false;
-      unlockArea();
-    });
-    return () => {
-      show.remove();
-      hide.remove();
-    };
-  }, []);
-
-  // Ink bir kez kurulur; geçerlilik yalnız eşik geçilince state'i değiştirir (hareket başına render yok).
-  const ink = useMemo(
-    () =>
-      createInkModel((model) => {
-        const { width, height } = areaRef.current;
-        setValid(isSignatureValid(createSignature(width, height, model.strokes)));
-      }),
-    [],
-  );
-  useEffect(() => () => ink.dispose(), [ink]);
-
-  const responder = useMemo(
-    () =>
-      PanResponder.create({
-        onStartShouldSetPanResponder: () => true,
-        onMoveShouldSetPanResponder: () => true,
-        onPanResponderTerminationRequest: () => false,
-        onPanResponderGrant: (event) => {
-          if (keyboardOpenRef.current || lockedRef.current) {
-            // Klavye açıkken dokunuş yalnız klavyeyi kapatır; çizgi başlamaz.
-            strokeActiveRef.current = false;
-            Keyboard.dismiss();
-            return;
-          }
-          strokeActiveRef.current = true;
-          ink.beginStroke(event.nativeEvent.locationX, event.nativeEvent.locationY);
-        },
-        onPanResponderMove: (event) => {
-          if (strokeActiveRef.current) ink.extendStroke(event.nativeEvent.locationX, event.nativeEvent.locationY);
-        },
-        onPanResponderRelease: () => {
-          strokeActiveRef.current = false;
-        },
-      }),
-    [ink],
-  );
-
-  function handleLayout(event: LayoutChangeEvent) {
-    const { width, height } = event.nativeEvent.layout;
-    lastLayoutRef.current = { width, height };
-    if (lockedRef.current) return; // klavye açıkken ölçüm kilitli (yukarıdaki not)
-    setArea((current) => (current.width === width && current.height === height ? current : { width, height }));
-  }
+  const { area, ink, panHandlers, handleLayout, idText, idValid, canConfirm, changeId, lockArea, unlockWithoutKeyboard, clear, read } =
+    useSignaturePad(nationalId);
 
   function handleConfirm() {
-    const storedId = normalizeNationalId(idText);
-    if (storedId === undefined) return; // 1-10 hane: Onayla zaten pasif
-    const signature = createSignature(area.width, area.height, ink.strokes);
-    if (isSignatureValid(signature)) onConfirm(signature, nationalId === undefined ? null : storedId);
+    const result = read();
+    if (result !== null) onConfirm(result.signature, result.nationalId);
   }
 
   return (
@@ -149,15 +69,9 @@ function SignaturePadBody({ title, subtitle, nationalId, onCancel, onConfirm, ca
             <TextInput
               allowFontScaling={false}
               value={idText}
-              onChangeText={(text) => setIdText(filterNationalIdInput(text))}
-              onFocus={() => {
-                // Klavye açılmadan önceki boyutu kilitle (yukarıdaki not).
-                lockedRef.current = true;
-              }}
-              onBlur={() => {
-                // Yazılım klavyesi yoksa (donanım klavyesi) keyboardDidHide gelmez; kilit buradan açılır.
-                if (!keyboardOpenRef.current) unlockArea();
-              }}
+              onChangeText={changeId}
+              onFocus={lockArea}
+              onBlur={unlockWithoutKeyboard}
               keyboardType="number-pad"
               maxLength={11}
               accessibilityLabel="T.C. Kimlik No"
@@ -192,16 +106,13 @@ function SignaturePadBody({ title, subtitle, nationalId, onCancel, onConfirm, ca
             Parmağınızla ya da kalemle imzalayın
           </AppText>
           {/* Dokunma katmanı: en üstte, çocuksuz; locationX/Y hep bu alana göre. */}
-          <View className="absolute inset-0" {...responder.panHandlers} />
+          <View className="absolute inset-0" {...panHandlers} />
         </View>
       </View>
 
       <View className="flex-row items-center justify-between gap-3 px-6 pb-[22px]">
         <Pressable
-          onPress={() => {
-            ink.clear();
-            setValid(false);
-          }}
+          onPress={clear}
           accessibilityLabel="Temizle"
           className="items-center justify-center rounded-xl border-[1.5px] border-line-strong bg-white px-7"
           style={{ minHeight: TOUCH.buttonMin }}
@@ -223,10 +134,10 @@ function SignaturePadBody({ title, subtitle, nationalId, onCancel, onConfirm, ca
           </Pressable>
           <Pressable
             onPress={handleConfirm}
-            disabled={!valid || !idValid}
+            disabled={!canConfirm}
             accessibilityLabel="Onayla"
-            accessibilityState={{ disabled: !valid || !idValid }}
-            className={`items-center justify-center rounded-xl px-10 ${valid && idValid ? 'bg-primary' : 'bg-primary/40'}`}
+            accessibilityState={{ disabled: !canConfirm }}
+            className={`items-center justify-center rounded-xl px-10 ${canConfirm ? 'bg-primary' : 'bg-primary/40'}`}
             style={{ minHeight: TOUCH.buttonMin }}
           >
             <AppText variant="body" className="font-sans-bold text-[19px] text-white">
