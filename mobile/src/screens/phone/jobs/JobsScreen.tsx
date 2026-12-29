@@ -10,12 +10,13 @@ import { TOUCH } from '../../../theme/layout';
 import { SearchField } from '../../customers/components/CustomerSearchParts';
 import { useArchiveSearch } from '../../customers/useArchiveSearch';
 import { PhoneButton } from '../PhoneButton';
+import { PhoneHeader } from '../PhoneHeader';
 import { JobRow } from './JobRow';
 
 /** Bütün tarihler: aralık verilince `searchArchive` eşleşen her işi satır olarak döner (yeniden eskiye). */
 const ALL_DATES: DateRange = { from: '0000-01-01', to: '9999-12-31' };
 
-/** Telefonun açılış ekranı: arama + durum çipleri + iş listesi (arşivliler hariç). */
+/** İşler sekmesi: arama + durum çipleri + iş listesi (arşivliler hariç). */
 export function JobsScreen() {
   const router = useRouter();
   const readOnly = useAccountReadOnly();
@@ -26,13 +27,10 @@ export function JobsScreen() {
 
   return (
     <View className="flex-1 bg-surface">
-      <View className="gap-3 px-4 pb-3 pt-3">
-        <View className="flex-row items-center justify-between" style={{ minHeight: TOUCH.buttonMin }}>
-          <AppText variant="title" className="text-[24px]">
-            İşler
-          </AppText>
-          {!readOnly && <PhoneButton label="Yeni İş" onPress={() => router.push('/jobs/new')} />}
-        </View>
+      <PhoneHeader title="İşler">
+        {!readOnly && <PhoneButton label="Yeni İş" onPress={() => router.push('/jobs/new')} />}
+      </PhoneHeader>
+      <View className="gap-3 px-4 pb-3">
         <SearchField query={query} onQueryChange={setQuery} placeholder="Ad, telefon veya iş numarası ara" />
         <View className="flex-row flex-wrap gap-2">
           {CUSTOMER_STATUS_FILTERS.map((option) => {

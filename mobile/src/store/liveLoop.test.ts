@@ -13,6 +13,8 @@ import { startSyncTriggers, WRITE_DEBOUNCE_MS } from './syncTriggers';
 // Tablet Canlı B2 §2.2 "döngü yok": gerçek kalıcılık + gerçek motor. Canlı sinyalle çekilen veri yazım sayılmaz,
 // yeni push ya da yeni tur doğurmaz.
 
+// Cihaz metinleri ekran ölçüsü okur; bu testlerin react-native taklidinde yok.
+jest.mock('../lib/deviceLayout', () => ({ deviceText: (tablet: string) => tablet }));
 jest.mock('../remote/config', () => ({ AUTH_ENABLED: true, isRemoteConfigured: () => true }));
 jest.mock('../persistence/expoDb', () => ({ openAppDb: () => { throw new Error('testte kullanılmaz'); } }));
 jest.mock('react-native', () => ({

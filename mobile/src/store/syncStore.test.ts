@@ -11,6 +11,8 @@ import type { PushPayload, PushResponse } from '../remote/sync/engine';
 // Senkron K4b-3: tetikleyiciler ve store (contract §7: 8, 10). Gerçek SQLite, sahte ağ/auth/depo.
 
 let mockEnabled = true;
+// Cihaz metinleri ekran ölçüsü okur; bu testlerin react-native taklidinde yok.
+jest.mock('../lib/deviceLayout', () => ({ deviceText: (tablet: string) => tablet }));
 jest.mock('../remote/config', () => ({
   get AUTH_ENABLED() {
     return mockEnabled;

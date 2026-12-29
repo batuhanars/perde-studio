@@ -3,6 +3,7 @@ import { View } from 'react-native';
 import { AppText } from '../../components/ui/AppText';
 import { SHOWS_PHONE_LAYOUT } from '../../lib/deviceLayout';
 import { NotificationBell } from '../notifications/NotificationBell';
+import { PhoneBell } from '../phone/PhoneBell';
 
 /** Şerit yüksekliği (Sipariş Akışı contract §7a: "Yükseklik 76"). */
 const TOP_BAR_HEIGHT = 76;
@@ -34,8 +35,7 @@ export function ScreenTopBar({ title, subtitle }: ScreenTopBarProps) {
         )}
       </View>
 
-      {/* Telefonda bildirimler alt sekmede. */}
-      {!SHOWS_PHONE_LAYOUT && <NotificationBell />}
+      {SHOWS_PHONE_LAYOUT ? <PhoneBell /> : <NotificationBell />}
     </View>
   );
 }
