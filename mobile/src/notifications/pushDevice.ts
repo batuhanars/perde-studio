@@ -22,6 +22,7 @@ async function ensurePushChannel(): Promise<void> {
   await notifications.setNotificationChannelAsync(PUSH_CHANNEL_ID, {
     name: PUSH_CHANNEL_NAME,
     importance: notifications.AndroidImportance.HIGH,
+    enableVibrate: true, // verilmezse bazı cihazlarda titremez
     lightColor: BRAND_COLOR,
   });
 }
