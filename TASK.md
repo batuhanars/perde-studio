@@ -3086,7 +3086,8 @@ Taslak `contracts/TELEFON_T0_CONTRACT.md`. Aynı uygulama telefonda sade düzenl
 - [x] AT1: sahibi kendi telefonunda dener
 - [x] AT2: Perdeler (kod + PM denetimi)
 - [x] AT2: sahibi kendi telefonunda dener
-- [ ] AT3: İş sayfası ve belgeler
+- [x] AT3: İş sayfası ve belgeler (kod + PM denetimi)
+- [ ] AT3: sahibi kendi telefonunda dener
 - [ ] AT4: Bugün, Ürünler, Bildirimler, Rapor, hesap menüsü
 - [ ] AT5: anlık bildirim ve yayın
 - [ ] Yayından sonra: telefonda koyu tema, ardından tablette tuval dışı ekranlar (contract §7)

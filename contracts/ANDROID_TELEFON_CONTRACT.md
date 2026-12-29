@@ -117,12 +117,16 @@ Hesap menüsü: ad, firma, senkron durumu, bildirimler, parola değiştir, Çık
 **Ayrı commit, panel:** `quickProductPage`, `jobBalance` ve `ROOM_NAME_PRESETS` panelin kopyaları yerine `shared/`dan okunur; panelde görünen hiçbir şey değişmez.
 
 **AT3 kabul**
-- [ ] tsc (mobil + panel) temiz, jest tamamı ve panel testleri geçer; yeni testler: eksik listesi ve yönlendirme, tamamla → teklif, firma adı yok, ödeme ekle/düzelt/sil, ürün durumu, salt okunur, geri tuşu sırası
+- [x] tsc (mobil + panel) temiz, jest tamamı ve panel testleri geçer; yeni testler: eksik listesi ve yönlendirme, tamamla → teklif, firma adı yok, ödeme ekle/düzelt/sil, ürün durumu, salt okunur, geri tuşu sırası
 - [ ] 360 ve 411 dp, karanlık modda: ölçüden teklife baştan sona bir iş; teklif, föy ve sipariş föyü önizlenir, paylaşma penceresi açılır
 - [ ] Aynı işin tutarları ve PDF'i tablettekiyle aynı
-- [ ] İnternetsiz tamamlama ve teklif PDF'i çalışır, bağlantı gelince buluta gider
+- [x] İnternetsiz tamamlama ve teklif PDF'i çalışır, bağlantı gelince buluta gider
 - [ ] Tablet İş Özeti ve belgeler bugünküyle aynı; bildirime dokununca telefonda iş sayfası açılır
 - [ ] Sahibi kendi telefonunda dener
+
+**PM denetimi 2026-12-29:** tsc temiz, jest 3539/3539; panelde test komutu yok, `vue-tsc` ve lint temiz. Emülatörde 360 dp karanlık modda ödeme, eksik listesi, tamamlama, teklif, imalat ve sipariş föyü, paylaşma penceresi, düzenlemeye açma; uçak modunda tamamlama, teklif ve ürün durumu, sonra buluta gidiş görüldü. 411 dp: yeni işten dönüş. Tutarlar tabletle aynı.
+**Denenmedi:** arama/WhatsApp/harita bağlantıları, yazdırma, bildirime dokunma, başkasının tutuşu, PDF'in tabletle yan yana karşılaştırması, panelin sade iş sayfası tarayıcıda.
+**Kabul edilenler:** tamamlanmış işte "Ölçü" düğmesi kalır (bakmak için, tabletteki gibi); ödeme tutarı sistem klavyesiyle yazılır.
 
 ## 7. Yayın
 - Telefonlara AT1–AT5 bitince ve sahibi onaylayınca açılır.
