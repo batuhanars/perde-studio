@@ -50,12 +50,31 @@ function ClauseRow({ number, clause, onEdit, onRemove }: ClauseRowProps) {
   );
 }
 
-/**
- * "Sözleşme Metni" kartı (Sözleşme + İmza S-d): numaralı madde listesi (numara
- * sıradan türer), altta "+ Madde Ekle". Hazır madde yok; boşken açıklama
- * metni. Silme = arşiv, onaylı. Sıra değiştirme yok.
- */
+/** "Sözleşme Metni" kartı (Sözleşme + İmza S-d). */
 export function ContractClausesCard() {
+  const { list, formBox } = useContractClauseList();
+  return (
+    <View className="gap-3 rounded-[14px] border border-line-softer bg-white px-5 py-[18px]">
+      <View className="flex-row items-center justify-between gap-3">
+        <AppText variant="label" className="font-sans-bold" style={{ letterSpacing: 1.2 }}>
+          Sözleşme Metni
+        </AppText>
+        <AppText variant="body" className="flex-1 text-right font-sans-semibold text-[13.5px] text-text-muted">
+          Sözleşme belgesinde bu maddeler basılır
+        </AppText>
+      </View>
+      {list}
+      {formBox}
+    </View>
+  );
+}
+
+/**
+ * Numaralı madde listesi (numara sıradan türer), altta "+ Madde Ekle"; telefon da bunu kullanır
+ * (`ClausesSheet`). Hazır madde yok; boşken açıklama metni. Silme = arşiv, onaylı. Sıra değiştirme yok.
+ * Form ayrı döner: telefon onu alttan açılan pencerenin üstüne değil, yerine koyar.
+ */
+export function useContractClauseList() {
   const allClauses = useCatalogStore((state) => state.contractClauses);
   const removeContractClause = useCatalogStore((state) => state.removeContractClause);
   const clauses = liveClauses(allClauses);
@@ -72,17 +91,8 @@ export function ContractClausesCard() {
   const formNumber =
     form.kind === 'edit' ? clauses.findIndex((clause) => clause.id === form.clause.id) + 1 : clauses.length + 1;
 
-  return (
-    <View className="gap-3 rounded-[14px] border border-line-softer bg-white px-5 py-[18px]">
-      <View className="flex-row items-center justify-between gap-3">
-        <AppText variant="label" className="font-sans-bold" style={{ letterSpacing: 1.2 }}>
-          Sözleşme Metni
-        </AppText>
-        <AppText variant="body" className="flex-1 text-right font-sans-semibold text-[13.5px] text-text-muted">
-          Sözleşme belgesinde bu maddeler basılır
-        </AppText>
-      </View>
-
+  const list = (
+    <View className="gap-3">
       {clauses.length === 0 ? (
         <AppText variant="body" className="font-sans-medium text-[15px] text-text-muted">
           Henüz madde yok. Sözleşmede basılacak maddeleri buraya ekleyin.
@@ -109,13 +119,17 @@ export function ContractClausesCard() {
           + Madde Ekle
         </AppText>
       </Pressable>
-
-      <ContractClauseFormBox
-        visible={form.kind !== 'closed'}
-        clause={form.kind === 'edit' ? form.clause : null}
-        number={formNumber}
-        onClose={() => setForm({ kind: 'closed' })}
-      />
     </View>
   );
+
+  const formBox = (
+    <ContractClauseFormBox
+      visible={form.kind !== 'closed'}
+      clause={form.kind === 'edit' ? form.clause : null}
+      number={formNumber}
+      onClose={() => setForm({ kind: 'closed' })}
+    />
+  );
+
+  return { list, formBox, formOpen: form.kind !== 'closed' };
 }

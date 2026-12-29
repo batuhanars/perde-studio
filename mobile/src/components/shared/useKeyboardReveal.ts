@@ -1,5 +1,5 @@
 import { useCallback, useEffect, useRef, useState } from 'react';
-import { Keyboard, type ScrollView, TextInput, type View } from 'react-native';
+import { Dimensions, Keyboard, type ScrollView, TextInput, type View } from 'react-native';
 
 import { TOUCH } from '../../theme/layout';
 
@@ -9,6 +9,18 @@ const LABEL_ALLOWANCE = TOUCH.rowMax;
 const BOTTOM_ALLOWANCE = TOUCH.rowMin / 2;
 /** Dokunuştan sonra odağın yerleşmesini bekleme (ms). */
 const FOCUS_SETTLE_MS = 80;
+/** Bundan alçak ekran klavyesi olmaz (dp). */
+const MIN_KEYBOARD_HEIGHT = 120;
+/** Boy bilinmiyorken klavyeye ayrılan pay (pencere yüksekliğinin oranı). */
+const FALLBACK_KEYBOARD_RATIO = 0.4;
+
+/**
+ * Android klavyesi bazen önce ince bir şeritle açılır, sonra tam boya çıkar; React Native yalnız ilk boyu bildirir
+ * (ölçüldü: 24 dp, sonra 312 dp) ve Kaydet klavyenin altında kalır. Gerçek olamayacak kadar küçük boy yerine tahmin döner.
+ */
+export function usableKeyboardHeight(reported: number, windowHeight: number): number {
+  return reported >= MIN_KEYBOARD_HEIGHT ? reported : Math.round(windowHeight * FALLBACK_KEYBOARD_RATIO);
+}
 
 /**
  * Odaklanan alan klavyenin üstünde görünür kalır (Form Klavye K1 mantığı, `FormModal`dan çıkarıldı; Teslim Revize AN6/29).
@@ -57,7 +69,7 @@ export function useKeyboardReveal() {
 
   useEffect(() => {
     const show = Keyboard.addListener('keyboardDidShow', (event) => {
-      setKeyboardHeight(event.endCoordinates.height);
+      setKeyboardHeight(usableKeyboardHeight(event.endCoordinates.height, Dimensions.get('window').height));
       revealSoon();
     });
     const hide = Keyboard.addListener('keyboardDidHide', () => setKeyboardHeight(0));

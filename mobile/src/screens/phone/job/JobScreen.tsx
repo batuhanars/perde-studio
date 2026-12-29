@@ -84,7 +84,11 @@ export function JobScreen({ order }: { order: Order }) {
       <SubscriptionStrip />
       <EditHoldStrip orderId={order.id} />
 
-      <ScrollView contentContainerStyle={{ gap: 20, padding: 16, paddingBottom: withBottomInset(16, bottom) }}>
+      {/* Bu alanın içinden açılan pencereler (ödeme, sözleşme maddesi) de buna bağlı: yoksa klavye açıkken Kaydet'e ilk dokunuş yalnız klavyeyi kapatır. */}
+      <ScrollView
+        keyboardShouldPersistTaps="handled"
+        contentContainerStyle={{ gap: 20, padding: 16, paddingBottom: withBottomInset(16, bottom) }}
+      >
         <View className="gap-2.5">
           <View className="flex-row flex-wrap items-center gap-2">
             <OrderStatusBadge order={order} />

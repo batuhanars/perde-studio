@@ -110,11 +110,26 @@ afterAll(() => setReadOnlyMode(false));
 const addClause = () => useCatalogStore.getState().addContractClause('Teslim süresi on beş gündür.');
 
 describe('Belgeler satırı', () => {
-  it('madde yoksa ve imza yoksa ekran açılmaz, uyarı yazar', () => {
+  it('madde yoksa madde penceresi açılır; madde girilince sözleşmeye geçilir', () => {
     render(<Documents />);
     expect(screenText()).toContain('İmza bekleniyor');
     press('Sözleşme');
     expect(mockRouter.push).not.toHaveBeenCalled();
+    expect(buttons('Sözleşmeye Geç')).toHaveLength(0);
+
+    press('Madde Ekle');
+    act(() => (field('Madde 1').props.onChangeText as (text: string) => void)('Ölçüye göre üretilir.'));
+    press('Kaydet');
+    expect(useCatalogStore.getState().contractClauses.map((clause) => clause.text)).toEqual(['Ölçüye göre üretilir.']);
+    press('Sözleşmeye Geç');
+    expect(mockRouter.push).toHaveBeenCalledWith(`/orders/${job().id}/contract`);
+  });
+
+  it('salt okunur hesapta madde yoksa yalnız bilgi verir', () => {
+    useAuthStore.setState({ access: { kind: 'readOnly' } as never });
+    render(<Documents />);
+    press('Sözleşme');
+    expect(buttons('Madde Ekle')).toHaveLength(0);
     expect(Alert.alert).toHaveBeenCalledWith(CONTRACT_CLAUSES_MISSING);
   });
 

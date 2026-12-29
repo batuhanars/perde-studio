@@ -7,24 +7,34 @@ import { liveClauses } from '@shared/domain/contractClause';
 import { documentsAvailable } from '@shared/domain/jobPage';
 import { isOrderCancelled, type Order } from '@shared/domain/order';
 import { AppText } from '../../../components/ui/AppText';
+import { useAccountReadOnly } from '../../../store/authStore';
 import { useCatalogStore } from '../../../store/catalogStore';
 import { SupplierSheetFlow } from '../../summary/SupplierSheetFlow';
+import { ClausesSheet } from '../contract/ClausesSheet';
 import { JobLinkRow, JobSection } from './JobSection';
 import type { JobDocumentKind } from './useJobDocuments';
 
 export const SHOP_NAME_MISSING = 'Firma adını tabletten ya da bilgisayardan girin.';
-export const CONTRACT_CLAUSES_MISSING = 'Sözleşme maddelerini tabletten ya da bilgisayardan girin.';
+export const CONTRACT_CLAUSES_MISSING = 'Sözleşme maddesi girilmemiş.';
 
 /** Belge satırları; açılma koşulu panelle aynı. Salt okunurda da açılır. */
 export function JobDocuments({ order, onOpen }: { order: Order; onOpen: (kind: JobDocumentKind) => void }) {
   const router = useRouter();
   const clauses = useCatalogStore((state) => state.contractClauses);
   const shopName = useCatalogStore((state) => state.settings.shopName);
+  const accountReadOnly = useAccountReadOnly();
   const [supplierOpen, setSupplierOpen] = useState(false);
+  const [clausesOpen, setClausesOpen] = useState(false);
 
   function openContract() {
-    if (!hasAnySignature(order.contract) && liveClauses(clauses).length === 0) Alert.alert(CONTRACT_CLAUSES_MISSING);
-    else router.push(`/orders/${order.id}/contract`);
+    if (hasAnySignature(order.contract) || liveClauses(clauses).length > 0) goToContract();
+    else if (accountReadOnly) Alert.alert(CONTRACT_CLAUSES_MISSING);
+    else setClausesOpen(true);
+  }
+
+  function goToContract() {
+    setClausesOpen(false);
+    router.push(`/orders/${order.id}/contract`);
   }
 
   /** Arşivdeki işte sözleşme ekranının route'u açılmaz: yalnız imzalı belge, yerinde önizlenir. */
@@ -58,6 +68,7 @@ export function JobDocuments({ order, onOpen }: { order: Order; onOpen: (kind: J
         <JobLinkRow icon="production" label="İmalat Föyü" onPress={() => onOpen('production')} />
         {contractRow()}
         <JobLinkRow icon="supplierOrder" label="Sipariş Föyü" hint="Markaya sipariş geçmek için" onPress={() => setSupplierOpen(true)} />
+        {clausesOpen && <ClausesSheet onClose={() => setClausesOpen(false)} onContinue={goToContract} />}
         <SupplierSheetFlow order={order} open={supplierOpen} onClose={() => setSupplierOpen(false)} />
       </>
     );
