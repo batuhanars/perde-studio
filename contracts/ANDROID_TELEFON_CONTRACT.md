@@ -1,6 +1,6 @@
 # Android telefon uygulaması (AT)
 
-**Durum:** 2026-12-29 sahibi onayladı; AT1 bitti ve onaylandı, AT2 devredildi.
+**Durum:** 2026-12-29 sahibi onayladı; AT1 ve AT2 bitti ve onaylandı, AT3 devredildi.
 **Karar (sahibi, 2026-12-28 gece):** aynı Expo uygulaması telefonda telefon düzeniyle açılır. iPhone ve iPad şimdilik panelden devam eder.
 **Ekran referansı:** panelin canlıdaki telefon görünümü (`panel/src/views/light/`, kuralları `PANEL_SADE_CONTRACT.md` ve ekleri). Sahibi denedi ve onayladı; yeniden tasarlanmaz. Çelişkide bu belge kazanır.
 **Yerine geçtiği:** `TELEFON_T0_CONTRACT.md` (çizimden giriş, T1–T4 turları).
@@ -90,10 +90,39 @@ Hesap menüsü: ad, firma, senkron durumu, bildirimler, parola değiştir, Çık
 - [ ] 600 ürünlü katalogda arama ve açılış takılmaz
 - [x] force-stop → aç sonrası her şey yerinde; uçak modundaki ürün bağlantı gelince buluta gider
 - [x] Tablet: ölçü ekranı, fiyat penceresi, özet bugünküyle aynı
-- [ ] Sahibi kendi telefonunda dener
+- [x] Sahibi kendi telefonunda dener (2026-12-29, onaylı)
 
 **PM denetimi 2026-12-29:** tsc temiz, jest 3518/3518 (silinen T0 testleri düşülmüş). Emülatörde karanlık modda tül (kumaş, pile, elle fiyat), tül stor, rustik ve diğerlerine uygula denendi; tutarlar tablette aynı, kayıt bulutta. Fon ve stor ayrı girilmedi, uçak modunda ürün ve 600 ürünlü katalog denenmedi. Klavye açıkken katalogun alt düğmeleri gizlenir.
 **Kabul edilenler:** çipler "+ Ürün" ile açılır; panelin ürün sayfası `shared/domain/quickProductPage.ts`i AT3 turunda okuyacak.
+
+## 6c. AT3 ayrıntısı: İş sayfası ve belgeler
+**Referans:** `panel/src/views/light/JobView.vue`, `components/JobContent.vue` ve parçaları; kurallar `PANEL_SADE_CONTRACT.md` "Ek: Yeni İş + Hızlı Ölçü" 4. madde. Sıra ve metinler panelle aynı.
+
+**Giriş:** işe dokununca iş sayfası açılır (`/orders/[id]/summary`), ölçü oradan. Yeni İş'ten sonra doğrudan ölçü açılır, oradan geri dönünce iş sayfası gelir. AT1'deki geçici yönlendirme kalkar.
+
+**Sayfa, yukarıdan aşağı:**
+1. Durum rozeti, tamamlanma/iptal satırı, tutuş şeridi. Tamamlanmış işte "İşi Düzenlemeye Aç" (tabletteki onayla). İş iptali telefonda yok.
+2. Ara, WhatsApp, Yol Tarifi (`Linking`, tabletteki bağlantı yardımcıları; telefonu ya da adresi olmayanda o düğme çizilmez).
+3. Ölçü düğmesi; "İşi Tamamla ve Teklifi Gönder". Eksik varsa önce liste (`orderMissingRows`), satıra dokununca o pencere ya da ürün açılır; "yine de tamamla" vardır. Tamamlanınca teklif önizlemesi açılır; firma adı yoksa açılmaz, uyarı görünür.
+4. Para: Kalan büyük, diğer satırlar, ödenen pay çubuğu; ödeme ekle, dokununca düzelt/sil (tabletin ödeme kuralı ve store eylemleri). İskonto ve kapora yalnız gösterilir. Tutar hesaplanamıyorsa sıfır uydurulmaz.
+5. Belgeler: Müşteri Teklifi, İmalat Föyü, Sipariş Föyü (marka seçimi, gönderince "Sipariş verildi yapılsın mı"), imzalıysa Satış Sözleşmesi. Koşul panelle aynı; değilse tek satır açıklama. Üretim, paylaşma ve yazdırma `documents/exportDocument`, önizleme `DocumentPreviewModal`. **PDF çıktısı değişmez.**
+6. Teslim tarihi: göster, değiştir, temizle, kalan gün.
+7. Odalar ve ürünler: ad, ölçü, kumaş/model, seçenekler, ürün durumu (değiştirilebilir), "Dahil değil" grubu, aksesuarlar. Aksesuar ekleme telefonda yok.
+8. İş notu: yalnız gösterilir.
+
+**Firma adı eksikse:** telefonda firma bilgisi ekranı yok; "Firma adını tabletten ya da bilgisayardan girin." yazar. Web adresi, bağlantı ya da kayıt yönlendirmesi konmaz.
+**Salt okunur, tutuş başkasında, iptal, arşivli:** sayfa görünür, yazan düğmeler tabletteki kuralla kapanır. Belge gönderme salt okunurda da çalışır.
+
+**Teknik:** tablet dosyalarının görünümü ve davranışı değişmez; ortak form/önizleme 360 dp'ye sığıyorsa yeniden kullanılır. Yazma yalnız store eylemleriyle. Kural Vue'da kalmışsa `shared/`a alınır, panel de oradan okur. Yeni paket ve migration yok. Sabit renk kodu yok. Dosya 400 satırı geçmez.
+**Ayrı commit, panel:** `quickProductPage`, `jobBalance` ve `ROOM_NAME_PRESETS` panelin kopyaları yerine `shared/`dan okunur; panelde görünen hiçbir şey değişmez.
+
+**AT3 kabul**
+- [ ] tsc (mobil + panel) temiz, jest tamamı ve panel testleri geçer; yeni testler: eksik listesi ve yönlendirme, tamamla → teklif, firma adı yok, ödeme ekle/düzelt/sil, ürün durumu, salt okunur, geri tuşu sırası
+- [ ] 360 ve 411 dp, karanlık modda: ölçüden teklife baştan sona bir iş; teklif, föy ve sipariş föyü önizlenir, paylaşma penceresi açılır
+- [ ] Aynı işin tutarları ve PDF'i tablettekiyle aynı
+- [ ] İnternetsiz tamamlama ve teklif PDF'i çalışır, bağlantı gelince buluta gider
+- [ ] Tablet İş Özeti ve belgeler bugünküyle aynı; bildirime dokununca telefonda iş sayfası açılır
+- [ ] Sahibi kendi telefonunda dener
 
 ## 7. Yayın
 - Telefonlara AT1–AT5 bitince ve sahibi onaylayınca açılır.
