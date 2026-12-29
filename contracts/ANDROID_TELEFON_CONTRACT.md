@@ -191,7 +191,7 @@ Hesap menüsü: ad, firma, senkron durumu, bildirimler, parola değiştir, Çık
 
 **Düzen değişikliği (sahibi onayı 2026-12-29):** Yeni İş üst alandan ve Randevu Ekle alt şeritten kalktı. Sağ altta ekleme düğmesi: Bugün'de `+` (üstünde Yeni İş ve Randevu Ekle belirir), İşler'de "+ Yeni İş", Takvim'de "+ Randevu" (`PhoneFab`). Üstte beş sekmede de zil ve en sağda dişli (hesap menüsü); avatar ve firma adı kalktı.
 **PM denetimi 2026-12-29:** jest 3579/3579. Emülatörde 360 dp: randevu ekleme, düzenleme, yapıldı/geri al, silme, çevrimdışı ret ve yeniden kaydetme; geri tuşu ekleme düğmesini kapatır. Tablet 1280x800 ikonları görüldü.
-**Denenmedi:** 411 dp, panelde aynı randevunun görünmesi, yeni müşteriyle randevu, hafta şeridini kaydırma.
+411 dp ve hafta şeridini kaydırma da görüldü. **Denenmedi:** panelde aynı randevunun görünmesi, yeni müşteriyle randevu.
 
 ## 7. Yayın
 - Telefonlara AT1–AT5 bitince ve sahibi onaylayınca açılır.
