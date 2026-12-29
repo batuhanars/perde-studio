@@ -3097,7 +3097,7 @@ Taslak `contracts/TELEFON_T0_CONTRACT.md`. Aynı uygulama telefonda sade düzenl
 - [x] AT5: anlık bildirim (telefonda ve emülatörde denendi, 2026-12-29)
 - [x] Yayın: gizlilik + KVKK metni canlıda
 - [x] Yayın: derleme anahtarı kalktı, telefon düzeni her derlemede açık; 1.0.39 / kod 40
-- [ ] Yayın: mağaza metni ve görseller (sahibi onayı)
+- [x] Yayın: mağaza metni ve görseller (sahibi Console'a ekledi, 2026-12-29)
 - [ ] Yayın: Play'e yükleme + Veri güvenliği formu (sahibi)
 - [ ] Yayından sonra: Android'de panelin telefon sürümü kapanır (contract §7)
 - [ ] Yayından sonra: telefonda koyu tema, ardından tablette tuval dışı ekranlar (contract §7)

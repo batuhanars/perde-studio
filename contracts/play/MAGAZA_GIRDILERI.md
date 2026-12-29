@@ -14,15 +14,15 @@ Metinler Play Console'a sahibi tarafından yapıştırılır. Metin ↔ site çe
 **Ad (≤30):** Perde Studio
 
 **Kısa açıklama (≤80):**
-Perde ölçüsü, pencere çizimi, teklif ve sözleşme tek tablette.
+Perde ölçüsü, teklif, ürün takibi ve takvim. Telefonda ve tablette.
 
 **Uzun açıklama (≤4000):**
-Perde Studio, perde dükkânları için saha ölçü ve sipariş uygulamasıdır. Pencere ölçüsünü kağıt yerine tablette alırsınız: ölçüyü girersiniz, pencere çizimi kendiliğinden oluşur; teklif, imalat föyü ve sözleşme tek dokunuşla hazır.
+Perde Studio, perde dükkânları için ölçü, teklif ve iş takip uygulamasıdır. Telefonda ve tablette çalışır, kayıtlarınız iki cihazda da aynıdır. Pencere ölçüsünü kağıt yerine uygulamaya girersiniz: çizim kendiliğinden oluşur, teklif ve imalat föyü tek dokunuşla hazır olur.
 
 Nasıl çalışır
 • Müşteriyi ve odaları ekleyin
 • Ölçüleri girin, çizim kendiliğinden çıksın
-• Teklifi paylaşın, sözleşmeyi tablette imzalatın
+• Teklifi paylaşın, ürünleri ve teslimi takip edin
 
 Parametrik pencere çizimi
 Elle çizim yok. Duvar ve cam parçalarını girersiniz, pencere ölçekli çizilir; eksik ölçü "?" ile işaretlenir.
@@ -33,18 +33,27 @@ Her ürün pencerenin üzerinde katman olarak görünür; zincir yönü, çift t
 Kumaş kataloğu ve pile
 Kendi kumaşlarınızı ve pile katsayılarınızı girin; miktar ölçüden önerilir, isterseniz düzeltirsiniz.
 
+Ürün takibi
+Hangi ürün sipariş edilmedi, hangisi imalatta, hangisi mağazada: markaya göre tek listede görün, sipariş föyünü gönderin.
+
+Takvim ve hatırlatmalar
+Ölçü ve montaj randevularınızı ekleyin; randevu ve teslim yaklaşınca uygulama kapalıyken de bildirim alın.
+
 Teklif ve imalat föyü
 Müşteriye teklif, atölyeye imalat föyü: çizimiyle birlikte PDF olarak paylaşın ya da yazdırın.
 
 Sözleşme ve imza
 Kendi sözleşme maddelerinizi yazın; müşteri ve siz tablette imzalayın.
 
+Ödeme ve rapor
+Kaporayı ve ödemeleri işin içinde tutun; aylık ciroyu, alınan parayı ve kalan alacağı görün.
+
 İnternetsiz çalışır, verileriniz güvende
-Ölçüyü internet olmadan alırsınız; bağlantı gelince değişiklikler firmanızın bulut alanına kendiliğinden gönderilir. Tablet bozulsa ya da değişse bile giriş yapınca bütün kayıtlarınız geri gelir. Verileriniz yalnız sizin firmanıza açıktır; reklam yok, izleme yok.
+Ölçüyü internet olmadan alırsınız; bağlantı gelince değişiklikler firmanızın bulut alanına kendiliğinden gönderilir. Cihazınız bozulsa ya da değişse bile giriş yapınca bütün kayıtlarınız geri gelir. Verileriniz yalnız sizin firmanıza açıktır; reklam yok, izleme yok.
 
 Kullanmak için bir Perde Studio hesabı gerekir.
 
-Tablet için tasarlandı (yatay ekran).
+Pencereyi tuvalde çizerek düzenlemek ve sözleşme imzalatmak için tablet gerekir.
 
 **Kategori:** İş · **Etiketler:** (Console önerilerinden) iş, verimlilik
 **İletişim e-postası:** iletisim@perdestudio.com.tr · **Web sitesi:** https://perdestudio.com.tr · Telefon: boş
@@ -52,10 +61,12 @@ Tablet için tasarlandı (yatay ekran).
 
 ## 3. Grafikler (hazır, `contracts/play/img/`, 2026-10-22)
 - `icon-512.png`: uygulama simgesi 512×512 (`mobile/assets/icon.png`'den)
-- `feature-1024x500.png`: öne çıkan grafik, rozet + yazılı logo + "Ölçüden siparişe, perdecinin tableti."
-- Ekran görüntüleri 8 adet, 2560×1440 (16:9), PNG, örnek veriyle (Örnek Perde Atölyesi / Örnek Müşteri). Emülatör `wm size 2560x1440` ile çekildi; yerleşim esnek olduğu için kırpma yok. Sıra: `01-olcu` ölçü ekranı · `02-perdeler` perde + kumaş satırları · `03-ozet` sipariş özeti · `04-teklif` müşteri teklifi PDF'i · `05-tus-takimi` tuş takımı · `06-imalat-foyu` imalat föyü PDF'i (içeriğe kırpılmış) · `07-sozlesme` imzalı sözleşme · `08-katalog` kumaş kataloğu (2026-10-22 yeniden çekildi: sol menüde rozet, firma adı iki satır). PDF görselleri uygulamanın ürettiği PDF'ten (yazdır → PDF olarak kaydet), zemin `#E9ECEF`.
-- Aynı 8 görsel telefon ve 10 inç tablet bölümlerine yüklenir.
-- Emülatör notu: görseller için örnek sipariş #1 kilitlendi ve iki taraf imzaladı.
+- `feature-1024x500.png`: öne çıkan grafik, rozet + yazılı logo + "Ölçüden teslime, perdecinin yanında." (2026-12-29)
+- **Ekran görüntüleri 2026-12-29'da yenilendi**, örnek veriyle ("Örnek Perde Atölyesi", "… Örnek" adlı müşteriler), yayındaki sürümün ekranları:
+  - `telefon/` 8 adet, 1080×1920 → Console'da **Telefon** bölümü. Sıra dosya adında: bugün, ölçü, iş, işler, takvim, ürünler, teklif, rapor.
+  - `tablet/` 8 adet, 2560×1440 → **7 inç** ve **10 inç tablet** bölümleri. Sıra dosya adında: ölçü, özet, ürün takibi, takvim, müşteriler, rapor, teklif, katalog.
+  - Eski 8 görsel (2026-10-22) silindi; Console'da her üç bölümde de eskiler kaldırılıp yenileri yüklenir.
+- Nasıl çekildi: geçici klasörde ayrı bir yerel Supabase + örnek veri, ona bağlı ayrı paket adlı deneme uygulaması; canlı veriye ve gerçek hesaba dokunulmadı.
 
 ## 4. Uygulama içeriği (Politika > Uygulama içeriği)
 | Bölüm | Cevap |
@@ -121,4 +132,6 @@ Karar (2026-12-19): sürüm/model "Teşhisler" altında (Google tanımı "teknik
 - İlk sürüm: `versionCode 1`, `versionName 1.0.0`. Sonraki derlemelerde EAS `versionCode`'u kendiliğinden artırır (P4, `autoIncrement`).
 - Sürüm notu (tr-TR, ≤500):
   İlk Play sürümü. Ölçü ekranı, sipariş özeti, teklif ve imalat föyü PDF'i, sözleşme ve imza, kumaş kataloğu, yedekleme.
+- **1.0.39 (kod 40) sürüm notu:**
+  Perde Studio artık telefonda. Ölçü alın, perdeyi ve fiyatı girin, teklifi gönderin; işlerinizi, takviminizi, bekleyen ürünleri ve alacaklarınızı cebinizden takip edin. Tablete Takvim geldi. Randevu ve teslim yaklaşınca uygulama kapalıyken de bildirim gelir.
 - Perdeci geçişi (bir kez): eski uygulamada **Yedek Al** → Drive · Play'den Perde Studio'yu kur · Yedekleme → **Geri Yükle** · müşteri, sipariş, katalog, firma ayarları, logo, imzalar yerinde mi bak · eski uygulamayı kaldır. Geçişten önce prova PM'de (Play contract §5a kalan 1).
