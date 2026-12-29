@@ -154,13 +154,16 @@ Hesap menüsü: ad, firma, senkron durumu, bildirimler, parola değiştir, Çık
 **Teknik:** yazma yalnız store eylemleriyle. Çıkış akışı iki yerde yazılmaz: `AccountCard`taki mantık bir hook'a alınır, ikisi kullanır. Vue'da kalmış kural `shared/`a alınır, panel de oradan okur (ayrı commit, panelde görünen hiçbir şey değişmez). Telefonda görünen metinde "tablet" geçmez; tablet metni aynı kalır. Yeni paket ve migration yok. Sabit renk kodu yok. Dosya 400 satırı geçmez. Tablet görünümü ve davranışı değişmez.
 
 **AT4 kabul**
-- [ ] tsc (mobil + panel) temiz, jest tamamı geçer; yeni testler: sekmeler ve geri tuşu, takvim önbelleği (çevrimdışı, gün değişimi, çıkışta silinme, geç dönen istek), PIN varken alacakların gizlenmesi, bildirim yönlendirmesi, ürün işaretleme, çıkış engeli
-- [ ] 360 ve 411 dp, karanlık modda sekmeler, zil ve hesap menüsü; rakamlar tablet Rapor ve Ürün Takibi ile aynı
+- [x] tsc (mobil + panel) temiz, jest tamamı geçer; yeni testler: sekmeler ve geri tuşu, takvim önbelleği (çevrimdışı, gün değişimi, çıkışta silinme, geç dönen istek), PIN varken alacakların gizlenmesi, bildirim yönlendirmesi, ürün işaretleme, çıkış engeli
+- [x] 360 ve 411 dp, karanlık modda sekmeler, zil ve hesap menüsü; rakamlar tablet Rapor ve Ürün Takibi ile aynı
 - [ ] Panelde eklenen randevu telefonda görünür; uçak modunda son liste ve güncelleme saati kalır
 - [ ] Bildirime (uygulama kapalıyken de) dokununca iş açılır
 - [ ] Çıkış yapıp başka hesapla girince eski randevu, PIN ve bildirim kalmaz
-- [ ] Tablet bugünküyle aynı
+- [x] Tablet bugünküyle aynı
 - [ ] Sahibi kendi telefonunda dener
+
+**PM denetimi 2026-12-29:** tsc temiz, jest 3562/3562, panel tip denetimi temiz. Emülatörde karanlık modda dört sekme, zil, hesap menüsü, geri tuşu; PIN koy/kaldır ve alacakların gizlenmesi; uçak modunda yeniden açılış; ürün işaretleme + Geri Al; Sipariş Föyü. Rakamlar tablet Rapor ve Ürün Takibi ile aynı. Bulunup düzeltilen: kesilen işaretleme düğmesi, seçimi kapatan eski sonuç kutusu, kesilen teslim tarihi, çıkışta geç dönen takvim cevabı.
+**Denenmedi:** gerçek randevuyla Bugün listesi (deneme firmasında randevu yok, AT4b'de telefondan eklenince), kapalıyken bildirime dokunma, çıkış ve başka hesapla giriş (yalnız birim test), panel tarayıcıda.
 
 ## 6e. AT4b ayrıntısı: Takvim sekmesi, zil, ikonlar (sahibi onayı 2026-12-29)
 **Alt sekmeler (son hâl):** Bugün, İşler, Takvim, Ürünler, Rapor. Bildirimler sekme değil: beş sekme sayfasının sağ üstünde zil (okunmamış sayısıyla), dokununca §6d'deki tam ekran liste. İş, ölçü ve ürün sayfalarında zil yok. Zil ve liste AT4'te, Takvim sekmesi AT4b'de gelir; o ana kadar dört sekme vardır.
