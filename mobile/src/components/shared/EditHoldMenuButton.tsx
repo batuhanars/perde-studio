@@ -9,7 +9,7 @@ import type { Rect } from './keypadPosition';
 const BUTTON_SIZE = 48;
 
 /**
- * Sipariş başlığındaki ⋮ menüsü (Web D1 §2b): tutuş bu tabletteyken "Düzenlemeye Aç" (tutuşu bırakır; panel
+ * İş Özeti başlığındaki ⋮ menüsü (Web D1 §2b; ölçü ekranından 2026-12-29'da kalktı, sahibi): tutuş bu tabletteyken "Düzenlemeye Aç" (tutuşu bırakır; panel
  * düzenleyebilir). Tutuş bu tablette değilse (başkasında, tamamlanmış, ağ yok, bırakılmış) hiçbir şey çizilmez.
  */
 export function EditHoldMenuButton({ orderId }: { orderId: string }) {

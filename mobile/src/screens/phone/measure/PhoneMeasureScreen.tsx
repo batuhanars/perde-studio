@@ -7,7 +7,6 @@ import { cancelledLabel, formatOrderNumber, isOrderCancelled, lockedLabel, order
 import type { Room } from '@shared/domain/types';
 import { BackButton } from '../../../components/shared/BackButton';
 import { CancelledStrip } from '../../../components/shared/CancelledStrip';
-import { EditHoldMenuButton } from '../../../components/shared/EditHoldMenuButton';
 import { EditHoldStrip } from '../../../components/shared/EditHoldStrip';
 import { LockedStrip } from '../../../components/shared/LockedStrip';
 import { useKeyboardReveal } from '../../../components/shared/useKeyboardReveal';
@@ -110,7 +109,6 @@ export function PhoneMeasureScreen({ order }: { order: Order }) {
             {`İş ${formatOrderNumber(order.number)} · ${orderBadge(order).label}`}
           </AppText>
         </View>
-        <EditHoldMenuButton orderId={order.id} />
         <PhoneButton label="Bitti" onPress={leave} />
       </View>
 
