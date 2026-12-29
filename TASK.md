@@ -3102,7 +3102,7 @@ Taslak `contracts/TELEFON_T0_CONTRACT.md`. Aynı uygulama telefonda sade düzenl
 - [ ] AT6: sahibi kendi telefonunda imza atar
 - [x] AT6b: telefonda sözleşme maddesi girilir (Belgeler → Sözleşme ve hesap menüsü); klavye açıkken Kaydet görünür ve ilk dokunuşta çalışır
 - [x] AT6c: Bugün ve Takvim bölümleri açılıp kapanır, seçim cihazda kalır; kayıtlar Randevular / Gelecek Ürünler / Diğer diye ayrılır (tablet Takvim dahil)
-- [ ] PS1: panel telefon görünümü, kabuk ve Bugün (`contracts/PANEL_TELEFON_DUZEN_CONTRACT.md`)
+- [x] PS1: panel telefon görünümü, kabuk ve Bugün (`contracts/PANEL_TELEFON_DUZEN_CONTRACT.md`)
 - [ ] PS2: panel telefon görünümü, Takvim
 - [ ] PS3: panel telefon görünümü, İşler, Ürünler, iş sayfası, ölçü
 - [x] Yayın: AT6 sonrası AAB yeniden alındı, mağaza metnindeki iki cümle güncellendi
