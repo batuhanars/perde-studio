@@ -1998,6 +1998,14 @@
     "replySent": "Cevabınız gönderildi.",
     "replySentAndClosed": "Cevap gönderildi, talep kapatıldı."
   },
+  "getApp": {
+    "title": "Perde Studio artık Android uygulamasıyla",
+    "text": "İşlerinizi, takviminizi ve ölçülerinizi telefonunuzdaki uygulamadan takip edin. Aynı e-posta ve parolayla giriş yapın, kayıtlarınız hazır.",
+    "download": "Google Play'den İndir",
+    "account": "Hesap ve paket işlemleri",
+    "pending": "Bu telefonda gönderilmemiş ölçünüz var.",
+    "openMeasure": "Ölçüyü Aç"
+  },
   "light": {
     "back": "Geri",
     "fullPanel": "Tam Panel",

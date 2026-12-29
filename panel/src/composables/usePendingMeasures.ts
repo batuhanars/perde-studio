@@ -1,4 +1,5 @@
 import { useQueryClient } from '@tanstack/vue-query'
+import { isOrderOpen, type Order } from '@shared/domain/order'
 import { orderChangeRows } from '@shared/sync/orderRowsDiff'
 import { draftConflicts } from '@shared/sync/draftConflict'
 import { buildPushPayloadFromRows } from '@shared/sync/pushPayload'
@@ -26,11 +27,29 @@ export function usePendingMeasures() {
     void measureDraftsVersion.value
     return auth.user ? measureDraftOrderIds(auth.user.id) : []
   })
-  function discard(orderId: string): void {
-    if (auth.user) removeMeasureDraft(auth.user.id, orderId)
-  }
   const { confirm } = useConfirm()
   const { t } = useI18n()
+  const { writeErrorText } = useWriteError()
+  /** Bekleyen ölçünün durumu, kullanıcıya. */
+  function describe(orderId: string, order: Order | undefined): string {
+    const reason = reasons.value[orderId]
+    if (reason === undefined) return t('light.measure.pending.waiting')
+    if (reason === 'conflict') return t('light.measure.pending.conflict')
+    if (classifyError(reason) === 'write_rejected' && order && !isOrderOpen(order))
+      return t('light.measure.pending.locked')
+    return `${t('light.measure.pending.failed')} ${writeErrorText(reason)}`
+  }
+  /** Bekleyen ölçüyü onayla siler. */
+  async function drop(orderId: string): Promise<void> {
+    const ok = await confirm({
+      title: t('light.measure.pending.dropTitle'),
+      description: t('light.measure.pending.dropDescription'),
+      confirmLabel: t('light.measure.pending.drop'),
+      cancelLabel: t('records.measureEdit.structure.cancel'),
+      variant: 'destructive',
+    })
+    if (ok && auth.user) removeMeasureDraft(auth.user.id, orderId)
+  }
   /** Çıkış Yap telefondaki bekleyen ölçüleri siler; varsa önce sorulur. */
   async function confirmSignOut(): Promise<boolean> {
     if (orderIds.value.length === 0) return true
@@ -42,7 +61,7 @@ export function usePendingMeasures() {
       variant: 'destructive',
     })
   }
-  return { orderIds, reasons, discard, confirmSignOut }
+  return { orderIds, reasons, describe, drop, confirmSignOut }
 }
 
 /**

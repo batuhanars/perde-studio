@@ -15,14 +15,17 @@ const initials = computed(() => getInitials(displayName.value))
 
 // Ayarlar ve Destek satırları sol menüdeki kayıtlardan gelir (ikon, ad, yol, görünürlük).
 const items = navGroups.flatMap((g) => g.items)
+const { canUseLight, isScreenClosed, setView } = usePanelView()
 const sharedItems = computed(() =>
   ['settings', 'support']
     .map((name) => items.find((i) => i.name === name)!)
-    .filter((i) => !(i.companyOnly && authStore.isCompanylessAdmin)),
+    .filter(
+      (i) =>
+        !(i.companyOnly && authStore.isCompanylessAdmin) && !isScreenClosed(router.resolve(i.path)),
+    ),
 )
 
 // Yalnız telefonda: sade görünüme dönüş.
-const { canUseLight, setView } = usePanelView()
 async function useLightView() {
   setView('light')
   await router.push({ name: 'home' })

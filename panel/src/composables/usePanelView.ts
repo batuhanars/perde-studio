@@ -1,3 +1,5 @@
+import type { RouteLocationNormalizedGeneric } from 'vue-router'
+
 export type PanelView = 'light' | 'full'
 
 const STORAGE_KEY = 'panel-view'
@@ -5,6 +7,7 @@ const STORAGE_KEY = 'panel-view'
 const PHONE_SHORT_SIDE_PX = 600
 
 const isPhone = Math.min(window.screen.width, window.screen.height) < PHONE_SHORT_SIDE_PX
+const isAndroidPhone = isPhone && /Android/.test(navigator.userAgent)
 
 function readChoice(): PanelView {
   try {
@@ -17,12 +20,19 @@ function readChoice(): PanelView {
 /** Cihazdaki seçim; çıkışta silinmez. */
 const choice = ref<PanelView>(readChoice())
 
-/** Sade görünüm kararının tek yeri: ekranlar `screen` okumaz. */
+/** Sade görünüm ve Android telefon kararının tek yeri: ekranlar cihaz okumaz. */
 export function usePanelView() {
   const auth = useAuthStore()
   // Firmasız yönetici her zaman tam panel görür.
-  const canUseLight = computed(() => isPhone && !auth.isCompanylessAdmin)
-  const isLight = computed(() => canUseLight.value && choice.value === 'light')
+  // Android telefonda aynı işi Play'deki uygulama yapar: firma ekranları kapalıdır, açık kalanlar sade yerleşimdedir.
+  const appOnly = computed(() => isAndroidPhone && !auth.isCompanylessAdmin)
+  const canUseLight = computed(() => isPhone && !auth.isCompanylessAdmin && !appOnly.value)
+  const isLight = computed(() => appOnly.value || (canUseLight.value && choice.value === 'light'))
+
+  /** Bu cihazda kapalı ekran: firma sayfası ve `openInApp` işareti yok. Menüler ve rota bekçisi sorar. */
+  const isScreenClosed = (to: Pick<RouteLocationNormalizedGeneric, 'matched'>): boolean =>
+    appOnly.value &&
+    to.matched.some((record) => record.meta.companyOnly === true && record.meta.openInApp !== true)
 
   function setView(view: PanelView): void {
     choice.value = view
@@ -33,5 +43,5 @@ export function usePanelView() {
     }
   }
 
-  return { canUseLight, isLight, setView }
+  return { appOnly, canUseLight, isLight, isScreenClosed, setView }
 }

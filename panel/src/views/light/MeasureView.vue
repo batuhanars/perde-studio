@@ -8,6 +8,7 @@ import { roomHasContent } from '@shared/domain/structureEdits'
 import type { Room } from '@shared/domain/types'
 import { useMeasureEditor } from '@/composables/useMeasureEditor'
 import { useQuickMeasure } from '@/composables/useQuickMeasure'
+import { usePendingMeasures } from '@/composables/usePendingMeasures'
 import { findProductPlace } from '@/composables/useQuickProduct'
 import { notifySuccess } from '@/lib/notify'
 import LightHeader from './components/LightHeader.vue'
@@ -32,6 +33,8 @@ const auth = useAuthStore()
 const goBack = useGoBack()
 
 const orderId = computed(() => String(route.params.id))
+/** Kullanıcı çakışmada cihazdaki ölçüden vazgeçti. */
+let droppedByUser = false
 /** Geri tuşu da "hayır" sayılır; telefondaki ölçü ikinci onay olmadan silinmez. */
 async function resolveConflict(): Promise<boolean> {
   for (;;) {
@@ -49,7 +52,10 @@ async function resolveConflict(): Promise<boolean> {
       cancelLabel: t('records.measureEdit.structure.cancel'),
       variant: 'destructive',
     })
-    if (drop) return false
+    if (drop) {
+      droppedByUser = true
+      return false
+    }
   }
 }
 const { canWrite } = useOwnerWrite()
@@ -59,6 +65,18 @@ const editor = useMeasureEditor(() => orderId.value, {
   openReadOnly: (item) => !canWrite.value || item.archivedAt !== null,
 })
 const quick = useQuickMeasure(editor)
+
+// Android telefonda bu ekran yalnız gönderilmemiş ölçü için açıktır: ölçü gidince ya da silinince kapanır.
+const { appOnly } = usePanelView()
+const { orderIds: pendingIds } = usePendingMeasures()
+watchEffect(() => {
+  if (!appOnly.value || route.name !== 'order-measure') return
+  // `starting` sürerken çıkılmaz: tutuş henüz bırakılamaz.
+  if (editor.phase.value === 'starting' || editor.dirty.value) return
+  if (pendingIds.value.includes(orderId.value)) return
+  if (!droppedByUser) notifySuccess(t('light.measure.pending.sent'))
+  void router.replace({ name: 'get-app' })
+})
 const { rooms, room, active, activeWindow, text, typed, catalog } = quick
 
 const order = computed(() => editor.draft.value)

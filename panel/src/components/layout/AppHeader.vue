@@ -13,8 +13,12 @@ const ui = useUiStore()
 const { sidebarCollapsed } = storeToRefs(ui)
 // Bildirimler firmaya bağlıdır: firmasız yöneticide zil de sorgu da yok.
 const hasCompany = computed(() => Boolean(auth.status?.companyId))
+const router = useRouter()
+const { appOnly, isScreenClosed } = usePanelView()
 const visibleQuickLinks = computed(() =>
-  quickLinks.filter((l) => !(l.companyOnly && auth.isCompanylessAdmin)),
+  quickLinks.filter(
+    (l) => !(l.companyOnly && auth.isCompanylessAdmin) && !isScreenClosed(router.resolve(l.path)),
+  ),
 )
 const { isDark, toggle: toggleTheme } = useTheme()
 const { t } = useI18n()
@@ -69,7 +73,7 @@ const { t } = useI18n()
     <div class="flex-1" />
 
     <div class="flex items-center gap-2">
-      <AppNotifications v-if="hasCompany" />
+      <AppNotifications v-if="hasCompany && !appOnly" />
 
       <button
         class="text-muted-foreground hover:bg-accent hover:text-accent-foreground flex size-9 items-center justify-center rounded-lg transition-colors"

@@ -4,6 +4,7 @@ import {
   currentSubscription,
   isPushSupported,
   registerDevice,
+  removeDeviceRegistration,
   subscribeDevice,
   unsubscribeDevice,
 } from '@/lib/pushDevice'
@@ -22,17 +23,18 @@ const subscribed = ref<boolean | null>(null)
 export function usePush() {
   const auth = useAuthStore()
   const { platform, isInstalled } = useInstall()
+  const { appOnly } = usePanelView()
 
   const key = useQuery({
     queryKey: ['push-key'],
     queryFn: () => api.push.publicKey(),
-    enabled: computed(() => !!auth.status?.companyId),
+    enabled: computed(() => !!auth.status?.companyId && !appOnly.value),
     staleTime: Infinity,
     retry: false,
   })
 
   const status = computed<PushStatus>(() => {
-    if (!auth.status?.companyId || !key.data.value) return 'hidden'
+    if (appOnly.value || !auth.status?.companyId || !key.data.value) return 'hidden'
     if (!isPushSupported) {
       const isApple = platform === 'iphone' || platform === 'ipad'
       return isApple && !isInstalled.value ? 'install' : 'unsupported'
@@ -79,11 +81,17 @@ export function usePush() {
 export function usePushSetup(): void {
   const auth = useAuthStore()
   const router = useRouter()
+  const { appOnly } = usePanelView()
 
   watch(
     () => auth.status?.companyId,
     async (company) => {
       if (!company || !isPushSupported) return
+      if (appOnly.value) {
+        // Bildirim uygulamadan gelir: bu tarayıcının kaydı silinir, olmazsa sonraki açılış dener.
+        await removeDeviceRegistration().catch(() => undefined)
+        return
+      }
       const current = await currentSubscription().catch(() => null)
       subscribed.value = current !== null && Notification.permission === 'granted'
       // Kayıt yenilenemezse bir sonraki açılış dener.

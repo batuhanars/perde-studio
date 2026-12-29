@@ -60,6 +60,17 @@ export async function unsubscribeDevice(): Promise<void> {
   await subscription.unsubscribe()
 }
 
+/**
+ * Android telefon: önce sunucudaki kayıt silinir. Silinemezse hata döner ve cihazdaki kayıt durur, böylece sonraki açılış
+ * aynı adresle yeniden dener (`unsubscribeDevice` hatayı yutup adresi kaybederdi).
+ */
+export async function removeDeviceRegistration(): Promise<void> {
+  const subscription = await currentSubscription()
+  if (!subscription) return
+  await api.push.unsubscribe(subscription.endpoint)
+  await subscription.unsubscribe()
+}
+
 /** Çıkışta: bu cihaza artık o firmanın bildirimi gelmez. Çıkışı bekletmez, engellemez. */
 export async function releaseDeviceOnSignOut(): Promise<void> {
   await Promise.race([

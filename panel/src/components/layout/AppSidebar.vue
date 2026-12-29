@@ -10,6 +10,8 @@ const ui = useUiStore()
 const { sidebarCollapsed: desktopCollapsed } = storeToRefs(ui)
 const { t } = useI18n()
 const auth = useAuthStore()
+const router = useRouter()
+const { isScreenClosed } = usePanelView()
 const pendingPayments = usePendingPaymentCount()
 const pendingDeletions = usePendingDeletionCount()
 const waitingSupport = useWaitingSupportCount()
@@ -21,7 +23,10 @@ const visibleGroups = computed(() =>
     .map((g) => ({
       ...g,
       items: g.items.filter(
-        (i) => (!i.adminOnly || auth.isSystemAdmin) && !(i.companyOnly && auth.isCompanylessAdmin),
+        (i) =>
+          (!i.adminOnly || auth.isSystemAdmin) &&
+          !(i.companyOnly && auth.isCompanylessAdmin) &&
+          !isScreenClosed(router.resolve(i.path)),
       ),
     }))
     .filter((g) => g.items.length > 0),

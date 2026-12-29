@@ -4,6 +4,7 @@ import LightTabBar from './LightTabBar.vue'
 
 /** Telefondaki sade yerleşim: içerik + altta beş sekme. Canlı sinyal `DashboardLayout`ta bir kez kurulur. */
 const route = useRoute()
+const { appOnly } = usePanelView()
 const { t } = useI18n()
 const goBack = useGoBack()
 useOverlayBack()
@@ -58,6 +59,6 @@ onBeforeUnmount(() => {
       <RouterView v-else />
     </main>
 
-    <LightTabBar v-if="route.meta.light !== 'bare'" />
+    <LightTabBar v-if="route.meta.light !== 'bare' && !appOnly" />
   </div>
 </template>

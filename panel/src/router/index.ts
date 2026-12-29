@@ -64,6 +64,13 @@ const router = createRouter({
           },
         },
         {
+          // Android telefonda kapalı ekranların yerine geçen tek sayfa.
+          path: 'get-app',
+          name: 'get-app',
+          component: () => import('@/views/light/GetAppView.vue'),
+          meta: { requiresAuth: true, light: 'bare' },
+        },
+        {
           path: 'jobs',
           name: 'jobs',
           component: () => import('@/views/light/JobsView.vue'),
@@ -293,6 +300,7 @@ const router = createRouter({
           meta: {
             requiresAuth: true,
             companyOnly: true,
+            openInApp: true,
             titleKey: 'nav.packages',
             light: 'wrapped',
           },
@@ -304,6 +312,7 @@ const router = createRouter({
           meta: {
             requiresAuth: true,
             companyOnly: true,
+            openInApp: true,
             titleKey: 'packages.pay.crumb',
             light: 'wrapped',
             navName: 'packages',
@@ -316,6 +325,7 @@ const router = createRouter({
           meta: {
             requiresAuth: true,
             companyOnly: true,
+            openInApp: true,
             titleKey: 'nav.payments',
             light: 'wrapped',
           },
@@ -327,6 +337,7 @@ const router = createRouter({
           meta: {
             requiresAuth: true,
             companyOnly: true,
+            openInApp: true,
             titleKey: 'nav.support',
             light: 'wrapped',
           },
@@ -342,6 +353,7 @@ const router = createRouter({
           meta: {
             requiresAuth: true,
             companyOnly: true,
+            openInApp: true,
             titleKey: 'support.crumb',
             light: 'wrapped',
             navName: 'support',
