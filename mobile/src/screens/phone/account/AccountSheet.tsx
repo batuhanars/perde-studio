@@ -4,6 +4,7 @@ import { View } from 'react-native';
 import { AppText } from '../../../components/ui/AppText';
 import { collectDeviceInfo } from '../../../remote/deviceInfo';
 import { useAuthStore } from '../../../store/authStore';
+import { PushSwitch } from '../../notifications/PushSwitch';
 import { PasswordFormBox } from '../../settings/PasswordFormBox';
 import { ReportPinCard } from '../../settings/ReportPinCard';
 import { useSignOut } from '../../settings/useSignOut';
@@ -26,6 +27,7 @@ export function AccountSheet({ onClose }: { onClose: () => void }) {
         {email !== null && <AppText variant="subtitle">{email}</AppText>}
       </View>
       <AccountSync />
+      <PushSwitch />
       <AccountReminder />
       <ReportPinCard icon="reportPin" />
       <PhoneButton icon="password" label="Parolayı Değiştir" tone="outline" onPress={() => setPasswordOpen(true)} />

@@ -9,6 +9,7 @@ import { AccountCard } from './AccountCard';
 import { AllowanceCard } from './AllowanceCard';
 import { ContractClausesCard } from './ContractClausesCard';
 import { NotificationsCard } from './NotificationsCard';
+import { PushSwitch } from '../notifications/PushSwitch';
 import { PleatTypesCard } from './PleatTypesCard';
 import { VariantTypesCard } from './VariantTypesCard';
 import { DrawingSettingsCard } from './DrawingSettingsCard';
@@ -52,7 +53,13 @@ export function SettingsScreen() {
           </ReadOnlyFreeze>
         )}
         {selected === 'contract' && <ReadOnlyFreeze><ContractClausesCard /></ReadOnlyFreeze>}
-        {selected === 'notifications' && <ReadOnlyFreeze><NotificationsCard /></ReadOnlyFreeze>}
+        {selected === 'notifications' && (
+          // Anahtar cihaz ayarıdır, veri yazmaz: salt okunur hesapta da açık.
+          <View className="gap-[18px]">
+            <PushSwitch />
+            <ReadOnlyFreeze><NotificationsCard /></ReadOnlyFreeze>
+          </View>
+        )}
         {selected === 'account' && (
           <View className="gap-[18px]">
             <ReportPinCard />

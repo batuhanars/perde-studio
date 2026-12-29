@@ -19,6 +19,7 @@ import { JobSection } from '../job/JobSection';
 import { FAB_CLEARANCE, PhoneFab, type FabAction } from '../PhoneFab';
 import { PhoneHeader } from '../PhoneHeader';
 import { PhoneSyncBar } from './PhoneSyncBar';
+import { PushCard } from './PushCard';
 import { TodayJobs } from './TodayJobs';
 import { dayTitle } from './todayText';
 
@@ -83,6 +84,7 @@ export function TodayScreen() {
         refreshControl={<RefreshControl refreshing={pulled} onRefresh={() => void pull()} />}
       >
         <PhoneSyncBar onDetails={() => setMenuOpen(true)} />
+        <PushCard />
         {/* Girişsiz derlemede takvim yok (veri sunucuda). */}
         {AUTH_ENABLED && (
           <JobSection title="Randevular">
