@@ -43,7 +43,7 @@ Teklif ve imalat föyü
 Müşteriye teklif, atölyeye imalat föyü: çizimiyle birlikte PDF olarak paylaşın ya da yazdırın.
 
 Sözleşme ve imza
-Kendi sözleşme maddelerinizi yazın; müşteri ve siz tablette imzalayın.
+Kendi sözleşme maddelerinizi yazın; müşteri ve siz telefonda ya da tablette imzalayın.
 
 Ödeme ve rapor
 Kaporayı ve ödemeleri işin içinde tutun; aylık ciroyu, alınan parayı ve kalan alacağı görün.
@@ -53,7 +53,7 @@ Kaporayı ve ödemeleri işin içinde tutun; aylık ciroyu, alınan parayı ve k
 
 Kullanmak için bir Perde Studio hesabı gerekir.
 
-Pencereyi çizim üzerinde düzenlemek ve sözleşme imzalatmak için tablet gerekir.
+Pencereyi çizim üzerinde düzenlemek için tablet gerekir.
 
 **Kategori:** İş · **Etiketler:** (Console önerilerinden) iş, verimlilik
 **İletişim e-postası:** iletisim@perdestudio.com.tr · **Web sitesi:** https://perdestudio.com.tr · Telefon: boş
@@ -133,5 +133,5 @@ Karar (2026-12-19): sürüm/model "Teşhisler" altında (Google tanımı "teknik
 - Sürüm notu (tr-TR, ≤500):
   İlk Play sürümü. Ölçü ekranı, sipariş özeti, teklif ve imalat föyü PDF'i, sözleşme ve imza, kumaş kataloğu, yedekleme.
 - **1.0.39 (kod 40) sürüm notu:**
-  Perde Studio artık telefonda. Ölçü alın, perdeyi ve fiyatı girin, teklifi gönderin; işlerinizi, takviminizi, bekleyen ürünleri ve alacaklarınızı cebinizden takip edin. Tablete Takvim geldi. Randevu ve teslim yaklaşınca uygulama kapalıyken de bildirim gelir.
+  Perde Studio artık telefonda. Ölçü alın, perdeyi ve fiyatı girin, teklifi gönderin, sözleşmeyi imzalatın; işlerinizi, takviminizi, bekleyen ürünleri ve alacaklarınızı cebinizden takip edin. Tablete Takvim geldi. Randevu ve teslim yaklaşınca uygulama kapalıyken de bildirim gelir.
 - Perdeci geçişi (bir kez): eski uygulamada **Yedek Al** → Drive · Play'den Perde Studio'yu kur · Yedekleme → **Geri Yükle** · müşteri, sipariş, katalog, firma ayarları, logo, imzalar yerinde mi bak · eski uygulamayı kaldır. Geçişten önce prova PM'de (Play contract §5a kalan 1).

@@ -259,7 +259,7 @@ Hesap menüsü: ad, firma, senkron durumu, bildirimler, parola değiştir, Çık
 ## 6h. AT6: Telefonda sözleşme ve imza (sahibi, 2026-12-29; 1.0.39'dan önce)
 Kural, kayıt ve PDF tabletteki gibi: `shared/domain/contract`, `signature`, `signContract`, `setOrderPaymentTerms`. Sunucu, `shared/` kuralları ve PDF çıktısı değişmez, migration ve yeni paket yok. Tablet ekranı ve imza penceresi bugünküyle aynı görünür ve çalışır.
 
-**Giriş:** İş sayfası > Belgeler'de `Sözleşme` satırı (imza tamamsa `İmzalı Sözleşme`). Satır, belgelerin açıldığı koşulda (iş tamamlanmış, firma adı var) görünür; iki durumda da sözleşme ekranını açar (`/orders/[id]/contract`, telefonda telefon ekranı; route'un bugünkü doğrulaması aynen). Hiç imza yokken yaşayan sözleşme maddesi yoksa ekran açılmaz, `Sözleşme maddelerini tabletten ya da bilgisayardan girin.` yazar. İmza eksikse satırın ipucu `contractStatus` metnidir.
+**Giriş:** İş sayfası > Belgeler'de `Sözleşme` satırı (imza tamamsa `İmzalı Sözleşme`). Satır, belgelerin açıldığı koşulda (iş tamamlanmış, firma adı var) görünür; iki durumda da sözleşme ekranını açar (`/orders/[id]/contract`, telefonda telefon ekranı; route'un bugünkü doğrulaması aynen). Arşivdeki işte route açılmaz: imzalı belge yerinde önizlenir, imzasızda satır yoktur. Hiç imza yokken yaşayan sözleşme maddesi yoksa ekran açılmaz, `Sözleşme maddelerini tabletten ya da bilgisayardan girin.` yazar. İmza eksikse satırın ipucu `contractStatus` metnidir.
 
 **Sözleşme ekranı:** `PhoneHeader` (geri, `Sözleşme`, alt satır müşteri · iş no) · durum kutusu ve varsa `contractReopenNotice` · Ödeme Şartları alanı (tabletteki taslak kuralı: odak kaybında, imzadan önce, çıkarken yazılır; ilk imzadan sonra salt okunur) · sözleşme metninin tamamı, dar ekrana göre alt alta (taraf kutuları, özet, tutarlar, maddeler, teyit cümlesi, imzalar) · altta sabit düğme. Belge metni tabletle aynı `ContractDocument`tan gelir; imza varsa kayıttaki görüntüden.
 - Alt düğme: iki imza da yoksa `İmzala`; biri eksikse `Müşteri İmzası Al` / `Satıcı İmzası Al`; tamamsa `Paylaş` (birincil), `Önizle`, `Yazdır`.
@@ -277,8 +277,8 @@ Kural, kayıt ve PDF tabletteki gibi: `shared/domain/contract`, `signature`, `si
 **Teknik:** çizim ve klavye mantığı (`SignaturePadBody` içindeki ink, ölçü kilidi, dokunma) ortak bir hook'a alınır, tablet ve telefon onu kullanır; ikinci kopya yazılmaz. `ContractScreen`deki belge/taslak/imzalama/dışa aktarma mantığı da aynı biçimde ortak hook olur. `BottomSheet` gerekirse yeni, varsayılanı bugünkü davranış olan bir özellik alır. İkon adı yalnız eylem kayıtlarından, sabit renk kodu yok, dosya 400 satırı geçmez.
 
 **Kabul:**
-- [ ] tsc temiz, jest tamamı geçer; testler: satırın görünme koşulları, madde yok uyarısı, iki adım sırası, ikinci adımda vazgeçince satıcı imzasının kalması, tek eksik imza, yenileme, kimlik no yarımken pasif, salt okunur, imza sonrası ödeme şartlarının kilitlenmesi
-- [ ] PM, emülatör: 360 ve 411 dp'de baştan sona imza, kapat-aç sonrası yerinde, PDF tablettekiyle aynı, tablette görünür; tablet imza akışı bugünküyle aynı
+- [x] tsc temiz, jest tamamı geçer; testler: satırın görünme koşulları, madde yok uyarısı, iki adım sırası, ikinci adımda vazgeçince satıcı imzasının kalması, tek eksik imza, yenileme, kimlik no yarımken pasif, salt okunur, imza sonrası ödeme şartlarının kilitlenmesi
+- [x] PM, emülatör: 360 ve 411 dp'de baştan sona imza, kapat-aç sonrası yerinde, PDF tablettekiyle aynı, tablette görünür; tablet imza akışı bugünküyle aynı
 - [ ] Sahibi kendi telefonunda imza atar
 
 ## 7. Yayın

@@ -23,6 +23,8 @@ export function SignatureBox({ signature, label, accessibilityLabel, onPress, st
   return (
     <View className={`${stacked ? '' : 'flex-1'} gap-[5px]`}>
       <Pressable
+        // Android kesikli çerçeveyi düz çizgiye yerinde çevirmiyor; imzalanınca kutu yeniden kurulur.
+        key={signature === null ? 'empty' : 'signed'}
         onPress={onPress}
         disabled={onPress === undefined}
         accessibilityLabel={accessibilityLabel}

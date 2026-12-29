@@ -78,17 +78,19 @@ export function PhoneContractScreen({ order }: { order: Order }) {
           <AppText className="font-sans-bold text-[15px]">{contractStatus(contract).text}</AppText>
         </View>
         {notice !== null && <ReopenedNotice text={notice} />}
-        <PhoneTextField
-          label="Ödeme Şartları"
-          value={flow.termsDraft}
-          onChangeText={flow.setDraft}
-          onBlur={flow.commitTerms}
-          editable={canSign && !flow.termsLocked}
-          multiline
-          textAlignVertical="top"
-          style={{ minHeight: 88, paddingVertical: 10 }}
-          {...(canSign && !flow.termsLocked ? placeholder('Örn. Kapora peşin, kalan teslimde') : {})}
-        />
+        {!(flow.termsLocked && flow.termsDraft === '') && (
+          <PhoneTextField
+            label="Ödeme Şartları"
+            value={flow.termsDraft}
+            onChangeText={flow.setDraft}
+            onBlur={flow.commitTerms}
+            editable={canSign && !flow.termsLocked}
+            multiline
+            textAlignVertical="top"
+            style={{ minHeight: 88, paddingVertical: 10 }}
+            {...(canSign && !flow.termsLocked ? placeholder('Örn. Kapora peşin, kalan teslimde') : {})}
+          />
+        )}
         <ContractDocumentView
           document={flow.document}
           contract={contract}
