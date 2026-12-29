@@ -3106,7 +3106,7 @@ Taslak `contracts/TELEFON_T0_CONTRACT.md`. Aynı uygulama telefonda sade düzenl
 - [x] PS2: panel telefon görünümü, Takvim
 - [x] PS3: panel telefon görünümü, İşler, Ürünler, iş sayfası, ölçü
 - [x] DS1: duyuruda alıcı seçimi, okundu bilgisi, sunucu (`contracts/DUYURU_SECIM_CONTRACT.md`)
-- [ ] DS2: duyuruda alıcı seçimi, panel
+- [x] DS2: duyuruda alıcı seçimi, panel
 - [x] Telefonda giriş ekranı rozeti büyütüldü (sonraki AAB, kod 42)
 - [ ] PS4: panel telefon görünümü, iş sayfası, ölçü, küçük düzeltmeler (DS turundan sonra)
 - [x] Yayın: AT6 sonrası AAB yeniden alındı, mağaza metnindeki iki cümle güncellendi

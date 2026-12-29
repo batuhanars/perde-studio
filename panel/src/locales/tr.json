@@ -1772,7 +1772,7 @@
     "title": "Duyurular",
     "heading": "Başlık",
     "body": "Metin",
-    "note": "Duyuru tablette de görünür, ödeme ve paket bilgisi yazmayın.",
+    "note": "Duyuru tablet ve telefon uygulamasında da görünür, ödeme ve paket bilgisi yazmayın.",
     "confirmTitle": "Duyuru yayınlansın mı?",
     "confirm": "Gönder",
     "sent": "Duyuru {count} firmaya gönderildi.",
