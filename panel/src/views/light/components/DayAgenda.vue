@@ -24,17 +24,28 @@ const GROUPS = [
 ] as const
 
 /**
- * Bugünün takvim kayıtları, türüne göre bölümlü (saatliler saat sırasıyla, saatsizler sonra). Boş bölüm çizilmez;
- * kayıt yoksa ya da okunamadıysa Randevular durumu yazar. `adding`: yeni randevu formu açık (+ düğmesi).
+ * Seçili günün takvim kayıtları, türüne göre bölümlü (saatliler saat sırasıyla, saatsizler sonra); Bugün ve Takvim
+ * aynısını kullanır. Boş bölüm çizilmez; kayıt yoksa ya da okunamadıysa Randevular durumu yazar. `from`/`to`: okunan
+ * aralık (Takvim komşu haftaları da okur). `adding`: yeni randevu formu açık. `saved`: formdan kaydedilen kaydın günü.
  */
+const props = defineProps<{
+  scope: 'today' | 'calendar'
+  day: string
+  from: string
+  to: string
+  emptyText: string
+}>()
+const emit = defineEmits<{ saved: [day: string] }>()
 const adding = defineModel<boolean>('adding', { required: true })
 const route = useRoute()
 const router = useRouter()
 const { t } = useI18n()
 const { messageFor } = useErrorMessage()
-const today = useToday()
 const companyData = useCompanyData()
-const entries = useCalendarEntries(today, today)
+const entries = useCalendarEntries(
+  toRef(() => props.from),
+  toRef(() => props.to),
+)
 
 const customers = computed(
   () => new Map((companyData.data.value?.customers ?? []).map((c) => [c.id, c])),
@@ -44,7 +55,9 @@ const brands = computed(
 )
 
 const rows = computed<AgendaRow[]>(() =>
-  [...(entries.data.value ?? [])]
+  (entries.data.value ?? [])
+    // Aralık değişirken elde öncekinin kayıtları durabilir: yalnız seçili günün olanları.
+    .filter((entry) => entry.day === props.day)
     // Saat "SS:DD": saatsiz olan en sona.
     .sort((a, b) => (a.time ?? '99:99').localeCompare(b.time ?? '99:99'))
     .map((entry) => {
@@ -59,6 +72,14 @@ const groups = computed(() =>
     ...group,
     rows: rows.value.filter((row) => GROUP_OF[row.entry.kind] === group.key),
   })).filter((group) => group.rows.length > 0),
+)
+
+/** Seçili gün henüz okunmadıysa "kayıt yok" yazılmaz. */
+const pending = computed(
+  () =>
+    entries.isPending.value ||
+    companyData.isPending.value ||
+    (entries.isPlaceholderData.value && rows.value.length === 0),
 )
 
 const selectedId = ref<string | null>(null)
@@ -92,22 +113,22 @@ watch(
   <div class="space-y-4">
     <CollapsibleSection
       v-if="rows.length === 0"
-      id="today.appointments"
+      :id="`${scope}.appointments`"
       :title="t('light.today.agenda')"
     >
       <QueryState
         skeleton="rows"
-        :pending="entries.isPending.value || companyData.isPending.value"
+        :pending="pending"
         :failed="entries.isError.value && !entries.data.value"
         :error-text="messageFor(entries.error.value, 'records.errors')"
         @retry="entries.refetch()"
       >
-        <p class="text-muted-foreground text-sm">{{ t('light.today.noAgenda') }}</p>
+        <p class="text-muted-foreground text-sm">{{ emptyText }}</p>
       </QueryState>
     </CollapsibleSection>
     <CollapsibleSection
       v-for="group in groups"
-      :id="`today.${group.key}`"
+      :id="`${scope}.${group.key}`"
       :key="group.key"
       :title="t(group.titleKey)"
       :count="group.rows.length"
@@ -125,8 +146,9 @@ watch(
     <EntryFormSheet
       :open="formOpen"
       :entry="editing"
-      :day="today"
+      :day="day"
       :customers="companyData.data.value?.customers ?? []"
+      @saved="emit('saved', $event)"
       @close="closeForm"
     />
   </div>

@@ -19,7 +19,7 @@ const props = defineProps<{
   day: string
   customers: readonly Customer[]
 }>()
-const emit = defineEmits<{ close: [] }>()
+const emit = defineEmits<{ close: []; saved: [day: string] }>()
 const { canWrite } = useOwnerWrite()
 const kinds = CALENDAR_ENTRY_KINDS.filter(isAppointment)
 
@@ -28,7 +28,10 @@ const { form, clean, note, time, saving, busy, errorText, submit } = useCalendar
   entry: () => props.entry,
   day: () => props.day,
   writable: () => canWrite.value,
-  onDone: () => emit('close'),
+  onDone: () => {
+    emit('saved', form.value.day)
+    emit('close')
+  },
 })
 
 const customerFormOpen = ref(false)
