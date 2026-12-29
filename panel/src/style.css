@@ -341,9 +341,9 @@
   .light-row {
     @apply focus-visible:ring-ring flex min-h-16 w-full items-center gap-3 border-b py-2.5 text-left outline-none focus-visible:ring-3;
   }
-  /* Bugünün randevuları: iki temada da lacivert, ekranın tek koyu alanı. */
+  /* Randevu listesi: uygulamadaki gibi düz zemin, satırlar çizgiyle ayrık. */
   .light-agenda {
-    @apply divide-y divide-white/15 rounded-2xl bg-[#16304e] px-3.5 py-1 text-white;
+    @apply divide-border divide-y border-b;
   }
   /* Yaklaşan teslimdeki gün kutusu. */
   .light-day {

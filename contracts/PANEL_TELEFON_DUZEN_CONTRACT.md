@@ -18,6 +18,24 @@ Hafta şeridi (kayarak hafta değişir, kayıt ya da teslim olan günde nokta, b
 ## PS3 — İşler, Ürünler, iş sayfası, ölçü
 İşler: durum grupları uygulamadaki gibi (`groupJobs`, açılır kapanır; arama ya da süzgeçte düz liste). Ürünler: süzgeç çipleri tek satır, yana kayar. İş sayfası ve ölçü ekranı uygulamayla yan yana konur, fark listesi PM'e yazılır; PM onaylamadan bu iki ekranda değişiklik yapılmaz.
 
+## PS4 — İş sayfası, ölçü, küçük düzeltmeler (sahibi onayı, 2026-12-29)
+**İş sayfası** (örnek `mobile/src/screens/phone/job`)
+1. Tamamlanmış, iptal, salt okunur ya da başkasının tuttuğu işte oda varsa "Ölçü" düğmesi durur; ölçü ekranı salt okunur açılır, üstte nedenini yazan şerit. Arşivdeki işte uygulamadaki gibi düğme yok. Tutuş sonradan alınırsa mevcut uyarı ve "Sürdür" çalışır, yazılmamış taslak kaybolmaz.
+2. Yazılamayan hesapta ve arşivdeki işte ödeme, teslim, ürün durumu düğmeleri uygulamadaki kurallarla (`writable`, `frozen`). Yalnız telefon görünümü; tam panelde aynı eksik varsa rapora yaz.
+3. Ödeme, belge ve teslim satırlarında uygulamadaki ikonlar.
+4. Teslim tarihi "Değiştir" düğmesi ve penceresi olmadan satırın içinden seçilir ve temizlenir.
+5. Tamamlanmış işteki düğme uygulamadaki gibi: "İşi Düzenlemeye Aç", tam genişlik, çerçeveli. Onay metinleri ve kural (`OrderUnlock`) değişmez; tam panelin düğmesi aynı kalır.
+
+**Ölçü** (örnek `mobile/src/screens/phone/measure`)
+6. Ürün çipi her dokunuşta yeni ürün ekler ve ürün sayfasını açar; çipten silme kalkar (silme ürün sayfasında). Uygulamanın eklemediği durumlar aynen geçerli.
+7. Perde satırında ölçü · kumaş/model ve sağda tutar.
+8. Duvar/cam parçasını sola (yukarı) taşıma.
+9. Oda düzenleme penceresinin başlığı "Adını Değiştir".
+
+**Küçük**
+10. Ürünler: ilk seçimde liste zıplamaz, art arda dokunuş doğru satıra gider.
+11. İşler: hiç iş yoksa "Henüz iş yok. Yeni İş ile ilk işinizi açın."; salt okunurda yalnız "Henüz iş yok.".
+
 ## Kabul (her adım)
 - [ ] `npm run build` ve `npm run lint` temiz; `shared/` değiştiyse `mobile` tsc + jest
 - [ ] Mock veriyle 320, 360, 390 px, açık ve koyu: taşma ve konsol hatası yok; dokunma alanı ≥ 44 px, giriş yazısı ≥ 16 px
