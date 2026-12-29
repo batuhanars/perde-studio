@@ -2,6 +2,7 @@ import { useBackupStore } from '../store/backupStore';
 import { useCatalogStore } from '../store/catalogStore';
 import { useCustomerStore } from '../store/customerStore';
 import { useMeasurementStore } from '../store/measurementStore';
+import { deviceText } from '../lib/deviceLayout';
 import type { Db } from '@shared/persistence/db';
 import { openAppDb } from './expoDb';
 import { readLastBackupAt } from './backup';
@@ -45,7 +46,7 @@ function currentState(): PersistedState {
 function defaultSaveFailedAlert(): void {
   // `react-native` burada tembel yüklenir: bu modül Node testlerinde de import edilir.
   const { Alert } = require('react-native') as typeof import('react-native');
-  Alert.alert('Kaydedilemedi', 'Son değişiklik tablete yazılamadı. Bir sonraki değişiklikte yeniden denenecek.');
+  Alert.alert('Kaydedilemedi', `Son değişiklik ${deviceText('tablete', 'telefona')} yazılamadı. Bir sonraki değişiklikte yeniden denenecek.`);
 }
 
 /**
