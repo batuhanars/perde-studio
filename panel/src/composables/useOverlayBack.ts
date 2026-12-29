@@ -12,20 +12,23 @@ const OVERLAY_SELECTOR = ['dialog', 'alertdialog', 'menu', 'listbox']
  */
 export function useOverlayBack(): void {
   const router = useRouter()
-  const isOpen = () => document.querySelector(OVERLAY_SELECTOR) !== null
+  const openCount = () => document.querySelectorAll(OVERLAY_SELECTOR).length
+  const isOpen = () => openCount() > 0
   const onEntry = () => window.history.state?.overlay === true
 
   /** Son gezişin bitiminde eklenen kayıtta mıydık. */
   let atEntry = onEntry()
   let navigating = false
   let leaving = false
-  let closing = false
+  /** Geri ile Esc gönderildiği andaki pencere sayısı; 0: kapanan yok. */
+  let closing = 0
 
   function sync(): void {
     if (navigating || leaving) return
     if (closing) {
-      closing = isOpen()
-      return
+      if (openCount() >= closing) return
+      // En üstteki kapandı; altta pencere kaldıysa geri için yeni kayıt gerekir.
+      closing = 0
     }
     if (isOpen() && !onEntry()) {
       const { path, query, hash } = router.currentRoute.value
@@ -41,7 +44,7 @@ export function useOverlayBack(): void {
     navigating = true
     const samePage = to.fullPath === from.fullPath
     if (atEntry && !onEntry() && samePage && !leaving && isOpen()) {
-      closing = true
+      closing = openCount()
       document.dispatchEvent(new KeyboardEvent('keydown', { key: 'Escape', bubbles: true }))
     }
     // Pencereden başka sayfaya geçiş eklenen kaydın yerine yazar: geri, pencerenin açıldığı sayfaya döner.
