@@ -3088,3 +3088,4 @@ Taslak `contracts/TELEFON_T0_CONTRACT.md`. Aynı uygulama telefonda sade düzenl
 - [ ] AT3: İş sayfası ve belgeler
 - [ ] AT4: Bugün, Ürünler, Bildirimler, Rapor, hesap menüsü
 - [ ] AT5: anlık bildirim ve yayın
+- [ ] Yayından sonra: telefonda koyu tema, ardından tablette tuval dışı ekranlar (contract §7)

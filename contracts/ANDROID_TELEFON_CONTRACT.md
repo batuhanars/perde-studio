@@ -98,5 +98,11 @@ Hesap menüsü: ad, firma, senkron durumu, bildirimler, parola değiştir, Çık
 - Play'e telefon ekran görüntüleri konur (sahibi, 2026-12-29); bugün telefon bölümünde tablet görselleri var.
 - Site, mağaza metni ve videolardaki "Android tablet" ifadeleri yayınla birlikte değişir, önce değil.
 
+### Yayından sonra: koyu tema (sahibi, 2026-12-29)
+- **Önce telefon:** cihazın kendi ayarını izler, uygulamada düğme yok. AT5 yayınından hemen sonra, ayrı contract.
+- **Sonra tablet:** yalnız tuval dışı ekranlar (liste, özet, katalog, ayarlar). Tuval paneldeki gibi kâğıt zemininde açık kalır. Kapsam telefon turu bitince yazılır.
+- PDF belgeler ve imza alanı her zaman beyaz.
+- O güne kadar yeni telefon ekranında sabit renk kodu yazılmaz, renk tema adlarından gelir.
+
 ## 8. Çalışma kuralı
 Dev push etmez, canlıya bağlanmaz, `.env*` dosyalarına dokunmaz, contract dışı ihtiyaçta durur. Denetim, cihaz denemesi ve push PM'de.
