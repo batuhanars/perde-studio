@@ -15,7 +15,7 @@ const { busy, toggleDone, deleteEntry } = useCalendarEntryEditor({
 </script>
 
 <template>
-  <div class="space-y-2 border-t pt-4">
+  <div class="space-y-2 border-t pt-4 first:border-t-0 first:pt-0">
     <Button type="button" class="h-12 w-full" :disabled="busy" @click="toggleDone">
       {{ $t(entry.doneAt ? 'light.entry.undo' : 'calendar.form.markDone') }}
     </Button>
