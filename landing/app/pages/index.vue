@@ -44,11 +44,11 @@ const campaignQuestions = site.campaign
 const questions = [
   ...campaignQuestions,
   {
-    q: 'Hangi tablette çalışır?',
-    a: 'Android 7 ve üzeri tabletlerde. Şu an iPad sürümü yok. iPad kullanıyorsanız ',
+    q: 'Hangi cihazlarda çalışır?',
+    a: 'Android 7 ve üzeri tabletlerde ve telefonlarda uygulamayla. Tablette ölçüyü çizim üzerinde alırsınız, telefonda işlerinizi, takviminizi ve ölçülerinizi takip edersiniz. iPad, iPhone ve bilgisayarda panelimizi tarayıcıdan açıp kullanırsınız. App Store uygulamamız henüz yok, çıkınca haber almak isterseniz ',
     link: { text: 'Instagram', href: 'https://www.instagram.com/perdestudio_/' },
     after:
-      '’dan bize yazın, iPad sürümü çıkarsa size haber verelim. Uygulama tablet ekranı için hazırlandı, telefonda kullanmanızı önermeyiz.',
+      '’dan bize yazın.',
   },
   {
     q: 'İnternet olmadan çalışır mı?',
@@ -99,7 +99,7 @@ const formatPrice = (amount: number) => '₺' + amount.toLocaleString('tr-TR')
             <a class="btn-trial" :href="site.signupUrl">{{ trialTitle }} Ücretsiz Deneyin</a>
             <a v-if="site.playLive" class="btn-ghost" :href="site.playUrl" target="_blank" rel="noopener">Google Play'den indirin</a>
           </div>
-          <p class="hero-note"><template v-if="site.campaign">{{ site.campaign.title }}. </template>Kart bilgisi istenmez. Android tabletlerde çalışır.</p>
+          <p class="hero-note"><template v-if="site.campaign">{{ site.campaign.title }}. </template>Kart bilgisi istenmez. Android tablet ve telefonlarda çalışır.</p>
         </div>
         <picture class="tablet">
           <source media="(max-width: 699px)" srcset="/shots/tablet-yakin.webp" width="900" height="749" />
