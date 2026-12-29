@@ -1,3 +1,4 @@
+import { deviceText } from '../../lib/deviceLayout';
 import type { PasswordResetResult, SignInError } from '../../store/authStore';
 
 /** Giriş hatası → ekran metni (Kimlik K2, contract §7.2 ve §5.2; harfiyen). */
@@ -10,7 +11,7 @@ export function signInErrorText(error: SignInError): string {
     case 'no_company':
       return 'Bu hesap bir firmaya bağlı değil.';
     case 'other_company':
-      return 'Bu tablet başka bir firmanın hesabına bağlı.';
+      return deviceText('Bu tablet başka bir firmanın hesabına bağlı.', 'Bu telefon başka bir firmanın hesabına bağlı.');
     default:
       return 'Giriş yapılamadı. Tekrar deneyin.';
   }

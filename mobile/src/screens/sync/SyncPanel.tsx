@@ -1,16 +1,15 @@
-import { useMemo, useState } from 'react';
+import { useState } from 'react';
 import { Modal, Pressable, ScrollView, useWindowDimensions, View } from 'react-native';
 
 import { AppText } from '../../components/ui/AppText';
 import { MaterialIcons } from '../../components/ui/Icon';
-import { readRejectionLookup } from '../../persistence/rejectionLookup';
-import { getAppDb } from '../../persistence/startPersistence';
 import { useAuthStore } from '../../store/authStore';
 import { useSyncStore } from '../../store/syncStore';
 import { clampWidth, LAYOUT, TOUCH } from '../../theme/layout';
 import { BackupPanelContent } from '../backup/components/BackupPanelContent';
 import { useBackupActions } from '../backup/useBackupActions';
-import { SYNC_BAR_TEXT, hasUnsentData, rejectionText } from './syncTexts';
+import { RejectionList } from './RejectionList';
+import { SYNC_BAR_TEXT, hasUnsentData } from './syncTexts';
 import { useSyncActions } from './useSyncActions';
 import { useRefreshPendingOnMount, useSyncPanelLine } from './useSyncStatus';
 
@@ -36,7 +35,6 @@ export function SyncPanel({ visible, onClose }: SyncPanelProps) {
   const boxWidth = clampWidth(screenWidth, LAYOUT.customerFormBox);
   const line = useSyncPanelLine();
   const awaiting = useSyncStore((state) => state.awaitingInitialUpload);
-  const rejections = useSyncStore((state) => state.rejections);
   const isOwner = useAuthStore((state) => state.status?.role === 'owner');
   const { syncing, disabled, syncNow, startInitialUpload } = useSyncActions();
   const { busy, takeBackup, restoreBackup } = useBackupActions(onClose);
@@ -56,12 +54,6 @@ export function SyncPanel({ visible, onClose }: SyncPanelProps) {
   const keepBackup = visible && (backupShown || unsent);
   if (keepBackup !== backupShown) setBackupShown(keepBackup);
   const showBackup = keepBackup || busy !== null;
-
-  // Satırın ne olduğu yerel veriden okunur; yalnız panel açıkken ve liste değişince.
-  const views = useMemo(
-    () => (visible ? rejections.map((item) => ({ item, view: rejectionText(item, readRejectionLookup(getAppDb(), item.table, item.id)) })) : []),
-    [visible, rejections],
-  );
 
   const staffWaiting = awaiting && !isOwner;
 
@@ -115,40 +107,7 @@ export function SyncPanel({ visible, onClose }: SyncPanelProps) {
                   </Pressable>
                 )}
 
-                {views.length > 0 && (
-                  <View className="gap-2">
-                    <AppText variant="body" className="font-sans-bold text-[15px] text-text-secondary">
-                      Gönderilemeyen değişiklikler
-                    </AppText>
-                    {views.map(({ item, view }) => (
-                      <View
-                        key={`${item.table}:${item.id}`}
-                        className="flex-row items-center justify-between gap-3 rounded-xl border border-danger-border bg-danger-bg p-3"
-                      >
-                        <View className="flex-1 gap-1">
-                          <AppText variant="body" className="font-sans-semibold text-[15px] text-danger-fg">
-                            {view.text}
-                          </AppText>
-                          {view.detail !== null && (
-                            <AppText variant="body" className="font-sans-medium text-[12.5px] text-text-muted">
-                              {view.detail}
-                            </AppText>
-                          )}
-                        </View>
-                        <Pressable
-                          onPress={() => useSyncStore.getState().acknowledgeRejection(item.id, item.table)}
-                          accessibilityLabel="Tamam"
-                          className="items-center justify-center rounded-[10px] border-[1.5px] border-line-strong bg-white px-[18px]"
-                          style={{ height: 44 }}
-                        >
-                          <AppText variant="body" className="font-sans-bold text-[15.5px] text-text">
-                            Tamam
-                          </AppText>
-                        </Pressable>
-                      </View>
-                    ))}
-                  </View>
-                )}
+                <RejectionList visible={visible} />
               </View>
 
               {showBackup && (

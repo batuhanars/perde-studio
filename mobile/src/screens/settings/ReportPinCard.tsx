@@ -3,9 +3,12 @@ import { Pressable, View } from 'react-native';
 
 import { ForgotPinBox } from '../../components/shared/ForgotPinBox';
 import { AppText } from '../../components/ui/AppText';
+import { deviceText } from '../../lib/deviceLayout';
 import { useReportPinStore } from '../../store/reportPinStore';
 import { TOUCH } from '../../theme/layout';
 import { type ReportPinMode, ReportPinModal } from './ReportPinModal';
+
+const PLACE = deviceText('tablette', 'telefonda');
 
 /** Ayarlar → Hesap: Rapor PIN'i (Teslim Revize BO). İsteğe bağlı, yalnız bu tablet. */
 export function ReportPinCard() {
@@ -24,8 +27,8 @@ export function ReportPinCard() {
         <AppText variant="title">Rapor PIN’i</AppText>
         <AppText variant="body" className="text-[15px] text-text-secondary">
           {status === 'on'
-            ? 'Açık. Rapor ekranı her girişte 4 haneli PIN ister. Yalnız bu tablette geçerlidir.'
-            : 'Kapalı. PIN koyarsanız Rapor ekranı her girişte 4 haneli PIN ister. Yalnız bu tablette geçerlidir.'}
+            ? `Açık. Rapor ekranı her girişte 4 haneli PIN ister. Yalnız bu ${PLACE} geçerlidir.`
+            : `Kapalı. PIN koyarsanız Rapor ekranı her girişte 4 haneli PIN ister. Yalnız bu ${PLACE} geçerlidir.`}
         </AppText>
       </View>
       {status === 'off' && (

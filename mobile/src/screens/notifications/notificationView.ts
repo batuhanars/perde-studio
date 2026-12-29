@@ -1,4 +1,5 @@
 import type { AppNotification } from '@shared/domain/notifications';
+import { deviceText } from '../../lib/deviceLayout';
 
 /** Bildirim zili ve listesinin saf görünüm kararları (metinler panelle aynı). */
 
@@ -11,7 +12,7 @@ export const NOTIFICATION_TEXT = {
   offline: 'İnternet bağlantısı yok.',
   retry: 'Tekrar dene',
   unread: 'Okunmadı',
-  orderMissing: 'Bu iş bu tablette bulunamadı.',
+  orderMissing: deviceText('Bu iş bu tablette bulunamadı.', 'Bu iş bu cihazda bulunamadı.'),
 } as const;
 
 /** Metni bildirimin kendisi olan türler: dokunmak yalnız okundu yapar, hiçbir yere götürmez. */

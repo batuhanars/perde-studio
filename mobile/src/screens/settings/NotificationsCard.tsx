@@ -1,17 +1,19 @@
-import { useEffect, useState } from 'react';
+import { useState } from 'react';
 import { Linking, Pressable, View } from 'react-native';
 
 import { NumericKeypad } from '../../components/shared/NumericKeypad';
 import type { Rect } from '../../components/shared/keypadPosition';
 import { AppText } from '../../components/ui/AppText';
-import { isValidReminderDays } from '@shared/domain/deliveryReminders';
-import { reminderPermissionGranted, requestReminderPermission, syncReminders } from '../../notifications/reminderScheduler';
-import { useCatalogStore } from '../../store/catalogStore';
+import { deviceText } from '../../lib/deviceLayout';
 import { TOUCH } from '../../theme/layout';
 import { RuleField } from './QuantityRulesCard';
+import { useReminderDays } from './useReminderDays';
 
 const FIELD_LABEL = 'Teslim tarihinden kaç gün önce bildirim gelsin?';
-export const PERMISSION_DENIED_TEXT = 'Bildirim izni kapalı. Tablet ayarlarından açabilirsiniz.';
+export const PERMISSION_DENIED_TEXT = deviceText(
+  'Bildirim izni kapalı. Tablet ayarlarından açabilirsiniz.',
+  'Bildirim izni kapalı. Telefon ayarlarından açabilirsiniz.'
+);
 export const INVALID_DAYS_TEXT = 'Gün sayısı tam sayı olmalı (0 ya da daha büyük).';
 
 /**
@@ -21,43 +23,8 @@ export const INVALID_DAYS_TEXT = 'Gün sayısı tam sayı olmalı (0 ya da daha 
  * uyarı + `Ayarları Aç`. Saat sabit 09.00.
  */
 export function NotificationsCard() {
-  const days = useCatalogStore((state) => state.settings.deliveryReminderDays);
-  const setDeliveryReminderDays = useCatalogStore((state) => state.setDeliveryReminderDays);
+  const { days, denied, invalid, save } = useReminderDays();
   const [keypadRect, setKeypadRect] = useState<Rect | null>(null);
-  const [denied, setDenied] = useState(false);
-  const [invalid, setInvalid] = useState(false);
-
-  // Ayar doluyken izin sonradan kapatılmış olabilir: kart açılınca bir kez bakılır (izin istenmez).
-  useEffect(() => {
-    if (days === null) {
-      setDenied(false);
-      return;
-    }
-    let cancelled = false;
-    void reminderPermissionGranted().then((granted) => {
-      if (!cancelled) setDenied(!granted);
-    });
-    return () => {
-      cancelled = true;
-    };
-  }, [days]);
-
-  async function save(value: number | null) {
-    if (value !== null && !isValidReminderDays(value)) {
-      setInvalid(true);
-      return;
-    }
-    setInvalid(false);
-    setDeliveryReminderDays(value);
-    if (value === null) {
-      setDenied(false);
-      void syncReminders();
-      return;
-    }
-    const granted = await requestReminderPermission();
-    setDenied(!granted);
-    void syncReminders();
-  }
 
   return (
     <View className="gap-3 rounded-[14px] border border-line-softer bg-white px-5 py-[18px]">

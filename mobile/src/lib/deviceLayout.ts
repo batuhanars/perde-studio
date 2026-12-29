@@ -21,3 +21,8 @@ const screen = Dimensions.get('screen');
 export const IS_PHONE = isPhoneSize(screen.width, screen.height);
 
 export const SHOWS_PHONE_LAYOUT = usesPhoneLayout(PHONE_LAYOUT_ENABLED, IS_PHONE);
+
+/** Cihazın adını söyleyen metinler: telefon düzeninde "tablet" yazmaz. */
+export function deviceText(tablet: string, phone: string): string {
+  return SHOWS_PHONE_LAYOUT ? phone : tablet;
+}

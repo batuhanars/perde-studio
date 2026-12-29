@@ -1,3 +1,4 @@
+import { deviceText } from '../../lib/deviceLayout';
 import { editHeldRejectionText, holderNameFromDetail } from '@shared/domain/editHold';
 import type { RejectReason } from '../../remote/sync/engine';
 import type { SyncStatus } from '../../store/syncStore';
@@ -60,8 +61,10 @@ export function hasPendingChanges(
   return state.pendingOrderCount > 0 || state.pendingCustomerCount > 0 || state.pendingSettings;
 }
 
-export const SYNC_UPDATE_REQUIRED_PANEL_TEXT =
-  'Uygulamanın yeni sürümü gerekiyor. Değişiklikleriniz bu tablette duruyor, güncelleyince gönderilecek.';
+export const SYNC_UPDATE_REQUIRED_PANEL_TEXT = deviceText(
+  'Uygulamanın yeni sürümü gerekiyor. Değişiklikleriniz bu tablette duruyor, güncelleyince gönderilecek.',
+  'Uygulamanın yeni sürümü gerekiyor. Değişiklikleriniz bu telefonda duruyor, güncelleyince gönderilecek.'
+);
 
 /**
  * Rail alt satırı (K5-4, contract §4.2): TEK satır, kısa metin; uzun biçimler `syncPanelLine`de.
@@ -141,13 +144,13 @@ export function syncBar(input: SyncBarInput, now: Date): SyncBar | null {
 }
 
 export const SYNC_BAR_TEXT = {
-  initial: 'Bu tabletteki kayıtlar henüz buluta gönderilmedi.',
+  initial: deviceText('Bu tabletteki kayıtlar henüz buluta gönderilmedi.', 'Bu telefondaki kayıtlar henüz buluta gönderilmedi.'),
   rejected: 'Bazı kayıtlar gönderilemedi.',
   staffWait: 'Yöneticiniz verileri buluta gönderene kadar bekleyin.',
 } as const;
 
 export function staleBarText(days: number): string {
-  return `${days} gündür gönderilmemiş değişiklik var. Bu bilgiler yalnız bu tablette.`;
+  return `${days} gündür gönderilmemiş değişiklik var. Bu bilgiler yalnız bu ${deviceText('tablette', 'telefonda')}.`;
 }
 
 // ---------------------------------------------------------------------------
@@ -156,7 +159,7 @@ export function staleBarText(days: number): string {
 export const INITIAL_UPLOAD_OFFLINE_TEXT = 'İnternet bağlantısı yok. Bağlanınca tekrar deneyin.';
 
 export function initialUploadConfirmText(customerCount: number, orderCount: number): string {
-  return `Bu tabletteki ${customerCount} müşteri ve ${orderCount} iş firmanızın bulut hesabına gönderilecek. Silinmiş kayıtlar gönderilmez. İnternet bağlantısı gerekir.`;
+  return `Bu ${deviceText('tabletteki', 'telefondaki')} ${customerCount} müşteri ve ${orderCount} iş firmanızın bulut hesabına gönderilecek. Silinmiş kayıtlar gönderilmez. İnternet bağlantısı gerekir.`;
 }
 
 // ---------------------------------------------------------------------------
