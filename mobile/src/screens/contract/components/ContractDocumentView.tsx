@@ -6,11 +6,11 @@ import { SignatureBox } from './SignatureBox';
 
 const SECTION_LABEL = 'font-sans-bold text-[10.5px] tracking-[0.1em] text-text-label';
 
-function PartyBox({ title, party, extraLine = null }: { title: string; party: ContractParty; extraLine?: string | null }) {
+function PartyBox({ title, party, extraLine = null, narrow }: { title: string; party: ContractParty; extraLine?: string | null; narrow: boolean }) {
   const tax = partyTaxLine(party);
   const detail = [party.address, party.phone, tax, extraLine].filter((line): line is string => line !== null);
   return (
-    <View className="flex-1 gap-[3px] rounded-lg border border-line-softer px-3 py-2.5">
+    <View className={`${narrow ? '' : 'flex-1'} gap-[3px] rounded-lg border border-line-softer px-3 py-2.5`}>
       <AppText variant="label" className={SECTION_LABEL}>
         {title}
       </AppText>
@@ -29,7 +29,10 @@ function PartyBox({ title, party, extraLine = null }: { title: string; party: Co
 interface ContractDocumentViewProps {
   document: ContractDocument;
   contract: OrderContract | null;
-  onSign: (role: ContractRole) => void;
+  /** Verilmezse imza kutuları dokunulmaz. */
+  onSign?: (role: ContractRole) => void;
+  /** Telefon: taraflar, tutarlar ve imzalar alt alta. */
+  narrow?: boolean;
 }
 
 /**
@@ -38,7 +41,7 @@ interface ContractDocumentViewProps {
  * maddeler, teyit cümlesi, iki imza kutusu. Metinler hazır gelir (`ContractDocument`),
  * bu bileşen hesap yapmaz. İmzalıysa ekrana verilen belge anlık görüntüden gelir (S-f).
  */
-export function ContractDocumentView({ document, contract, onSign }: ContractDocumentViewProps) {
+export function ContractDocumentView({ document, contract, onSign, narrow = false }: ContractDocumentViewProps) {
   return (
     <View className="gap-[14px] rounded-[14px] border border-line-softer bg-white p-5">
       <View className="flex-row items-start justify-between gap-3">
@@ -52,9 +55,9 @@ export function ContractDocumentView({ document, contract, onSign }: ContractDoc
         </View>
       </View>
 
-      <View className="flex-row gap-3">
-        <PartyBox title="Satıcı" party={document.seller} />
-        <PartyBox title="Alıcı" party={document.buyer} extraLine={nationalIdLine(contract?.customerNationalId)} />
+      <View className={narrow ? 'gap-2' : 'flex-row gap-3'}>
+        <PartyBox title="Satıcı" party={document.seller} narrow={narrow} />
+        <PartyBox title="Alıcı" party={document.buyer} extraLine={nationalIdLine(contract?.customerNationalId)} narrow={narrow} />
       </View>
 
       <View className="gap-1.5">
@@ -78,11 +81,11 @@ export function ContractDocumentView({ document, contract, onSign }: ContractDoc
         </View>
       </View>
 
-      <View className="flex-row gap-2.5">
+      <View className={narrow ? 'gap-2' : 'flex-row gap-2.5'}>
         {document.money.map((box) => (
           <View
             key={box.label}
-            className={`flex-1 gap-0.5 rounded-lg border px-[11px] py-[9px] ${
+            className={`${narrow ? '' : 'flex-1'} gap-0.5 rounded-lg border px-[11px] py-[9px] ${
               box.tone === 'hero' ? 'border-primary-border bg-primary-light' : 'border-line-softer'
             }`}
           >
@@ -135,18 +138,20 @@ export function ContractDocumentView({ document, contract, onSign }: ContractDoc
         <AppText variant="body" className="font-sans-bold text-[12.5px] text-text-secondary">
           {document.confirmation}
         </AppText>
-        <View className="flex-row gap-4">
+        <View className={narrow ? 'gap-3' : 'flex-row gap-4'}>
           <SignatureBox
+            stacked={narrow}
             signature={contract?.sellerSignature ?? null}
             label={signatureLabel('seller', document.seller.name, contract?.sellerSignedAt ?? null)}
             accessibilityLabel="Satıcı imza kutusu"
-            onPress={() => onSign('seller')}
+            onPress={onSign && (() => onSign('seller'))}
           />
           <SignatureBox
+            stacked={narrow}
             signature={contract?.customerSignature ?? null}
             label={signatureLabel('customer', document.buyer.name, contract?.customerSignedAt ?? null)}
             accessibilityLabel="Alıcı imza kutusu"
-            onPress={() => onSign('customer')}
+            onPress={onSign && (() => onSign('customer'))}
           />
         </View>
       </View>

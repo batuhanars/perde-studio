@@ -1,6 +1,9 @@
+import { useRouter } from 'expo-router';
 import { useState } from 'react';
+import { Alert } from 'react-native';
 
-import { isContractComplete } from '@shared/domain/contract';
+import { contractStatus, hasAnySignature, isContractComplete } from '@shared/domain/contract';
+import { liveClauses } from '@shared/domain/contractClause';
 import { documentsAvailable } from '@shared/domain/jobPage';
 import { isOrderCancelled, type Order } from '@shared/domain/order';
 import { AppText } from '../../../components/ui/AppText';
@@ -10,11 +13,35 @@ import { JobLinkRow, JobSection } from './JobSection';
 import type { JobDocumentKind } from './useJobDocuments';
 
 export const SHOP_NAME_MISSING = 'Firma adını tabletten ya da bilgisayardan girin.';
+export const CONTRACT_CLAUSES_MISSING = 'Sözleşme maddelerini tabletten ya da bilgisayardan girin.';
 
 /** Belge satırları; açılma koşulu panelle aynı. Salt okunurda da açılır. */
 export function JobDocuments({ order, onOpen }: { order: Order; onOpen: (kind: JobDocumentKind) => void }) {
+  const router = useRouter();
+  const clauses = useCatalogStore((state) => state.contractClauses);
   const shopName = useCatalogStore((state) => state.settings.shopName);
   const [supplierOpen, setSupplierOpen] = useState(false);
+
+  function openContract() {
+    if (!hasAnySignature(order.contract) && liveClauses(clauses).length === 0) Alert.alert(CONTRACT_CLAUSES_MISSING);
+    else router.push(`/orders/${order.id}/contract`);
+  }
+
+  /** Arşivdeki işte sözleşme ekranının route'u açılmaz: yalnız imzalı belge, yerinde önizlenir. */
+  function contractRow() {
+    const complete = isContractComplete(order.contract);
+    if (order.archivedAt !== null) {
+      return complete && <JobLinkRow icon="contract" label="İmzalı Sözleşme" onPress={() => onOpen('contract')} />;
+    }
+    return (
+      <JobLinkRow
+        icon="contract"
+        label={complete ? 'İmzalı Sözleşme' : 'Sözleşme'}
+        hint={complete ? undefined : contractStatus(order.contract).text}
+        onPress={openContract}
+      />
+    );
+  }
 
   function content() {
     if (!documentsAvailable(order)) {
@@ -29,7 +56,7 @@ export function JobDocuments({ order, onOpen }: { order: Order; onOpen: (kind: J
       <>
         <JobLinkRow icon="quote" label="Müşteri Teklifi" onPress={() => onOpen('quote')} />
         <JobLinkRow icon="production" label="İmalat Föyü" onPress={() => onOpen('production')} />
-        {isContractComplete(order.contract) && <JobLinkRow icon="contract" label="İmzalı Sözleşme" onPress={() => onOpen('contract')} />}
+        {contractRow()}
         <JobLinkRow icon="supplierOrder" label="Sipariş Föyü" hint="Markaya sipariş geçmek için" onPress={() => setSupplierOpen(true)} />
         <SupplierSheetFlow order={order} open={supplierOpen} onClose={() => setSupplierOpen(false)} />
       </>

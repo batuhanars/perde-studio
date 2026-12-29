@@ -12,18 +12,21 @@ interface BottomSheetProps {
   /** Kapatma düğmesi, boşluğa dokunma ve Android geri tuşu. */
   onClose: () => void;
   children: ReactNode;
+  /** İmza gibi: boşluğa dokunma kapatmaz (yalnız kapat düğmesi ve geri tuşu). */
+  fixed?: boolean;
 }
 
 /** Alttan açılan pencere; klavye açılınca onun üstünde kalır (`FormModal`ın telefon karşılığı). */
-export function BottomSheet({ title, onClose, children }: BottomSheetProps) {
+export function BottomSheet({ title, onClose, children, fixed = false }: BottomSheetProps) {
   const { bottom } = useSafeAreaInsets();
   const { keyboardHeight, scrollProps } = useKeyboardReveal();
   return (
     <Modal transparent visible animationType="slide" onRequestClose={onClose}>
       <View className="flex-1 justify-end" style={{ paddingBottom: keyboardHeight }}>
         <Pressable
-          onPress={onClose}
-          accessibilityLabel="Kapat"
+          onPress={fixed ? undefined : onClose}
+          accessible={!fixed}
+          accessibilityLabel={fixed ? undefined : 'Kapat'}
           style={{ position: 'absolute', top: 0, left: 0, right: 0, bottom: 0, backgroundColor: 'rgba(14, 32, 31, 0.4)' }}
         />
         <View className="overflow-hidden rounded-t-[18px] bg-surface-raised" style={{ maxHeight: '85%', flexShrink: 1 }}>

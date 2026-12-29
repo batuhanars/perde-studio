@@ -1,7 +1,9 @@
 import { Redirect, useLocalSearchParams } from 'expo-router';
 
 import { isOrderLocked, measurementRouteDecision } from '@shared/domain/order';
+import { SHOWS_PHONE_LAYOUT } from '../../../src/lib/deviceLayout';
 import { ContractScreen } from '../../../src/screens/contract/ContractScreen';
+import { PhoneContractScreen } from '../../../src/screens/phone/contract/PhoneContractScreen';
 import { useMeasurementStore } from '../../../src/store/measurementStore';
 
 /**
@@ -20,5 +22,5 @@ export default function Contract() {
   if (order === undefined) return <Redirect href="/customers" />;
   if (!isOrderLocked(order)) return <Redirect href={`/orders/${order.id}/summary`} />;
 
-  return <ContractScreen order={order} />;
+  return SHOWS_PHONE_LAYOUT ? <PhoneContractScreen order={order} /> : <ContractScreen order={order} />;
 }

@@ -9,18 +9,22 @@ interface SignatureBoxProps {
   /** Kutunun altındaki etiket (`signatureLabel`). */
   label: string;
   accessibilityLabel: string;
-  onPress: () => void;
+  /** Verilmezse kutu dokunulmaz ve boşken davet yazmaz. */
+  onPress?: () => void;
+  /** Alt alta dizilişte genişliği kendisi alır. */
+  stacked?: boolean;
 }
 
 /**
  * Belgenin altındaki imza kutusu (S-e): boşken kesikli zemin + "İmzalamak için
  * dokun", imzalıyken imza çizimi (düz çizgi kutusu). Dokununca imza modalı açılır.
  */
-export function SignatureBox({ signature, label, accessibilityLabel, onPress }: SignatureBoxProps) {
+export function SignatureBox({ signature, label, accessibilityLabel, onPress, stacked = false }: SignatureBoxProps) {
   return (
-    <View className="flex-1 gap-[5px]">
+    <View className={`${stacked ? '' : 'flex-1'} gap-[5px]`}>
       <Pressable
         onPress={onPress}
+        disabled={onPress === undefined}
         accessibilityLabel={accessibilityLabel}
         className={
           signature === null
@@ -31,7 +35,7 @@ export function SignatureBox({ signature, label, accessibilityLabel, onPress }: 
       >
         {signature === null ? (
           <AppText variant="body" className="font-sans-bold text-[13px] text-primary-dark">
-            İmzalamak için dokun
+            {onPress === undefined ? 'İmza yok' : 'İmzalamak için dokun'}
           </AppText>
         ) : (
           <SignatureDrawing signature={signature} />
