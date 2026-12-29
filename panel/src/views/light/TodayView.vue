@@ -1,18 +1,17 @@
 <script setup lang="ts">
-import { getInitials } from '@/lib/format'
+import { CalendarPlus, Plus } from 'lucide-vue-next'
+import LightFab from './components/LightFab.vue'
 import LightHeader from './components/LightHeader.vue'
-import NewJobButton from './components/NewJobButton.vue'
-import AccountMenu from './components/AccountMenu.vue'
 import TodayNotices from './components/TodayNotices.vue'
 import TodayAgenda from './components/TodayAgenda.vue'
 import TodayJobs from './components/TodayJobs.vue'
 
-/** Sade ana sayfa: uyarılar, bugünün randevuları, yaklaşan teslimler, alacaklar. */
+/** Sade ana sayfa: uyarılar, bugünün takvim kayıtları, yaklaşan teslimler, alacaklar; sağ altta ekleme düğmesi. */
 const auth = useAuthStore()
-const { status, user } = storeToRefs(auth)
+const { status } = storeToRefs(auth)
 const { t } = useI18n()
 const today = useToday()
-const shopLogo = useShopLogo()
+const { canWrite } = useOwnerWrite()
 
 const dayName = new Intl.DateTimeFormat('tr-TR', {
   day: 'numeric',
@@ -25,36 +24,28 @@ const subtitle = computed(() =>
     .filter(Boolean)
     .join(' · '),
 )
-const initials = computed(() => getInitials(status.value?.fullName || user.value?.email || ''))
 
-const menuOpen = ref(false)
+const actions = computed(() => [
+  { key: 'job', label: t('records.customerForm.newOrder'), icon: Plus, to: { name: 'newJob' } },
+  { key: 'appointment', label: t('light.entry.add'), icon: CalendarPlus },
+])
+const adding = ref(false)
 </script>
 
 <template>
   <div>
-    <LightHeader :title="t('light.today.title')" :subtitle="subtitle">
-      <NewJobButton />
-      <button
-        type="button"
-        class="focus-visible:ring-ring flex size-11 shrink-0 items-center justify-center overflow-hidden rounded-full border outline-none focus-visible:ring-3"
-        :class="shopLogo ? 'bg-white' : 'bg-sidebar-accent text-sidebar-accent-foreground'"
-        :aria-label="t('layout.profileMenu')"
-        @click="menuOpen = true"
-      >
-        <img v-if="shopLogo" :src="shopLogo" alt="" class="size-full object-contain p-1" />
-        <span v-else class="text-sm font-semibold">{{ initials }}</span>
-      </button>
-    </LightHeader>
+    <LightHeader :title="t('light.today.title')" :subtitle="subtitle" />
 
-    <div class="space-y-6 p-4">
+    <!-- Alt boşluk: ekleme düğmesi son satırı örtmesin. -->
+    <div class="space-y-4 p-4" :class="canWrite && 'pb-24'">
       <TodayNotices />
       <PhoneSetupCard v-if="status" />
       <template v-if="status">
-        <TodayAgenda />
+        <TodayAgenda v-model:adding="adding" />
         <TodayJobs />
       </template>
     </div>
 
-    <AccountMenu :open="menuOpen" @close="menuOpen = false" />
+    <LightFab v-if="canWrite && status" :actions="actions" @select="adding = true" />
   </div>
 </template>

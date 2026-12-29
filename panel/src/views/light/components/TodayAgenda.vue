@@ -1,12 +1,33 @@
 <script setup lang="ts">
-import { Phone } from 'lucide-vue-next'
-import { calendarEntrySubject, type CalendarEntry } from '@shared/domain/calendarEntry'
+import {
+  calendarEntrySubject,
+  type CalendarEntry,
+  type CalendarEntryKind,
+} from '@shared/domain/calendarEntry'
 import { useCalendarEntries } from '@/composables/useCalendar'
-import { entryItem } from '@/views/calendar/calendarItems'
+import AgendaList from './AgendaList.vue'
+import type { AgendaRow } from './agendaRow'
+import CollapsibleSection from './CollapsibleSection.vue'
+import EntryFormSheet from './EntryFormSheet.vue'
 import EntrySheet from './EntrySheet.vue'
-import LightSection from './LightSection.vue'
 
-/** Bugünün takvim kayıtları: saatliler saat sırasıyla, saatsizler sonra, yapılanlar soluk. */
+const GROUP_OF = {
+  measure: 'appointments',
+  install: 'appointments',
+  arrival: 'arrivals',
+  other: 'other',
+} as const satisfies Record<CalendarEntryKind, string>
+const GROUPS = [
+  { key: 'appointments', titleKey: 'light.today.agenda' },
+  { key: 'arrivals', titleKey: 'light.today.arrivals' },
+  { key: 'other', titleKey: 'light.today.other' },
+] as const
+
+/**
+ * Bugünün takvim kayıtları, türüne göre bölümlü (saatliler saat sırasıyla, saatsizler sonra). Boş bölüm çizilmez;
+ * kayıt yoksa ya da okunamadıysa Randevular durumu yazar. `adding`: yeni randevu formu açık (+ düğmesi).
+ */
+const adding = defineModel<boolean>('adding', { required: true })
 const route = useRoute()
 const router = useRouter()
 const { t } = useI18n()
@@ -22,24 +43,35 @@ const brands = computed(
   () => new Map((companyData.data.value?.brands ?? []).map((b) => [b.id, b.name])),
 )
 
-const rows = computed(() =>
+const rows = computed<AgendaRow[]>(() =>
   [...(entries.data.value ?? [])]
     // Saat "SS:DD": saatsiz olan en sona.
     .sort((a, b) => (a.time ?? '99:99').localeCompare(b.time ?? '99:99'))
     .map((entry) => {
       const customer = entry.customerId ? (customers.value.get(entry.customerId) ?? null) : null
       const brand = entry.brandId ? brands.value.get(entry.brandId) : undefined
-      const item = entryItem(entry, { customer: customer?.name, brand }, t)
       const subject = calendarEntrySubject(entry, customer?.name, brand)
-      return { entry, customer, item, subject }
+      return { entry, customer, subject, done: entry.doneAt !== null }
     }),
+)
+const groups = computed(() =>
+  GROUPS.map((group) => ({
+    ...group,
+    rows: rows.value.filter((row) => GROUP_OF[row.entry.kind] === group.key),
+  })).filter((group) => group.rows.length > 0),
 )
 
 const selectedId = ref<string | null>(null)
 const selected = computed(() => rows.value.find((r) => r.entry.id === selectedId.value) ?? null)
-
-function open(entry: CalendarEntry): void {
-  selectedId.value = entry.id
+const editing = ref<CalendarEntry | null>(null)
+const formOpen = computed(() => adding.value || editing.value !== null)
+function closeForm(): void {
+  adding.value = false
+  editing.value = null
+}
+function edit(entry: CalendarEntry): void {
+  selectedId.value = null
+  editing.value = entry
 }
 
 // Randevu hatırlatmasından gelindiyse (`?entry=`) o kaydın penceresi açılır. Önce adres temizlenir: pencere geçmişe
@@ -57,69 +89,45 @@ watch(
 </script>
 
 <template>
-  <LightSection :title="t('light.today.agenda')">
-    <QueryState
-      skeleton="rows"
-      :pending="entries.isPending.value || companyData.isPending.value"
-      :failed="entries.isError.value && !entries.data.value"
-      :error-text="messageFor(entries.error.value, 'records.errors')"
-      @retry="entries.refetch()"
+  <div class="space-y-4">
+    <CollapsibleSection
+      v-if="rows.length === 0"
+      id="today.appointments"
+      :title="t('light.today.agenda')"
     >
-      <p v-if="rows.length === 0" class="text-muted-foreground text-sm">
-        {{ t('light.today.noAgenda') }}
-      </p>
-      <ul v-else class="light-agenda">
-        <li v-for="row in rows" :key="row.entry.id" class="flex items-center gap-2">
-          <button
-            type="button"
-            class="flex min-h-17 min-w-0 flex-1 items-center py-2 text-left outline-none focus-visible:ring-3 focus-visible:ring-white/60"
-            @click="open(row.entry)"
-          >
-            <span
-              class="flex min-w-0 flex-1 items-center gap-3"
-              :class="row.item.done && 'opacity-60'"
-            >
-              <span class="w-15 shrink-0 text-xl font-bold tabular-nums">
-                {{ row.entry.time ?? '—' }}
-              </span>
-              <span class="min-w-0 flex-1">
-                <span class="block font-semibold break-words">
-                  {{ t(`calendar.type.${row.entry.kind}`) }} · {{ row.subject }}
-                </span>
-                <span v-if="row.item.done" class="block text-sm text-white/75">
-                  {{ t('calendar.done') }}
-                </span>
-                <span
-                  v-else-if="row.customer?.address"
-                  class="block truncate text-sm text-white/75"
-                >
-                  {{ row.customer.address }}
-                </span>
-              </span>
-            </span>
-          </button>
-          <Button
-            v-if="row.customer?.phone"
-            as-child
-            variant="ghost"
-            class="size-11 shrink-0 rounded-lg bg-white/10 text-white hover:bg-white/20 hover:text-white"
-          >
-            <a
-              :href="`tel:${row.customer.phone}`"
-              :aria-label="t('light.contact.callName', { name: row.customer.name })"
-            >
-              <Phone aria-hidden="true" />
-            </a>
-          </Button>
-        </li>
-      </ul>
-    </QueryState>
+      <QueryState
+        skeleton="rows"
+        :pending="entries.isPending.value || companyData.isPending.value"
+        :failed="entries.isError.value && !entries.data.value"
+        :error-text="messageFor(entries.error.value, 'records.errors')"
+        @retry="entries.refetch()"
+      >
+        <p class="text-muted-foreground text-sm">{{ t('light.today.noAgenda') }}</p>
+      </QueryState>
+    </CollapsibleSection>
+    <CollapsibleSection
+      v-for="group in groups"
+      :id="`today.${group.key}`"
+      :key="group.key"
+      :title="t(group.titleKey)"
+      :count="group.rows.length"
+    >
+      <AgendaList :rows="group.rows" @open="selectedId = $event" />
+    </CollapsibleSection>
 
     <EntrySheet
       :entry="selected?.entry ?? null"
       :customer="selected?.customer ?? null"
       :subject="selected?.subject ?? ''"
+      @edit="edit"
       @close="selectedId = null"
     />
-  </LightSection>
+    <EntryFormSheet
+      :open="formOpen"
+      :entry="editing"
+      :day="today"
+      :customers="companyData.data.value?.customers ?? []"
+      @close="closeForm"
+    />
+  </div>
 </template>

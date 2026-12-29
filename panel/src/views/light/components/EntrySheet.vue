@@ -4,16 +4,18 @@ import { customerOpenOrders } from '@shared/domain/archiveSearch'
 import type { Customer } from '@shared/domain/customer'
 import BottomSheet from './BottomSheet.vue'
 import ContactActions from './ContactActions.vue'
+import EntryActions from './EntryActions.vue'
 import JobRow from './JobRow.vue'
 import LightSection from './LightSection.vue'
 
-/** Takvim kaydının ayrıntısı (salt okunur): tür, saat, not, adres, iletişim, müşterinin açık işleri. */
+/** Takvim kaydının ayrıntısı: tür, saat, not, adres, iletişim, müşterinin açık işleri ve (yazabilen hesapta) eylemler. */
 const props = defineProps<{
   entry: CalendarEntry | null
   customer: Customer | null
   subject: string
 }>()
-defineEmits<{ close: [] }>()
+defineEmits<{ close: []; edit: [entry: CalendarEntry] }>()
+const { canWrite } = useOwnerWrite()
 const { t } = useI18n()
 const companyData = useCompanyData()
 
@@ -55,6 +57,13 @@ const openJobs = computed(() =>
           />
         </LightSection>
       </template>
+      <EntryActions
+        v-if="canWrite"
+        :key="entry.id"
+        :entry="entry"
+        @edit="$emit('edit', $event)"
+        @done="$emit('close')"
+      />
     </template>
   </BottomSheet>
 </template>

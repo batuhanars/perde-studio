@@ -4,7 +4,7 @@ import { formatOrderNumber } from '@shared/domain/order'
 import { formatMoney } from '@shared/domain/pricing'
 import { notInShopCount, orderSupplyCounts } from '@shared/domain/supplyStatus'
 import { formatDayKey } from '@shared/documents/accountingExport'
-import LightSection from './LightSection.vue'
+import CollapsibleSection from './CollapsibleSection.vue'
 
 const UPCOMING_DAYS = 14
 const TOP_RECEIVABLES = 3
@@ -29,6 +29,7 @@ const deliveries = computed(() => {
     return { ...row, products: counts.total, missing: notInShopCount(counts) }
   })
 })
+const isUrgent = (row: { daysLeft: number; missing: number }) => row.daysLeft < 0 || row.missing > 0
 const debts = computed(() =>
   state.value ? receivables(state.value.orders, state.value.customers, today.value) : null,
 )
@@ -52,8 +53,13 @@ function dayBox(daysLeft: number): { value: string; unit: string } {
     :error-text="messageFor(companyData.error.value, 'records.errors')"
     @retry="companyData.refetch()"
   >
-    <div class="space-y-6">
-      <LightSection :title="t('report.upcoming')">
+    <div class="space-y-4">
+      <CollapsibleSection
+        id="today.deliveries"
+        :title="t('report.upcoming')"
+        :count="deliveries.length"
+        :urgent="deliveries.some(isUrgent)"
+      >
         <p v-if="deliveries.length === 0" class="text-muted-foreground text-sm">
           {{ t('report.noUpcoming') }}
         </p>
@@ -66,7 +72,7 @@ function dayBox(daysLeft: number): { value: string; unit: string } {
           <span
             class="light-day"
             :class="[
-              row.daysLeft < 0 || row.missing > 0
+              isUrgent(row)
                 ? 'bg-alert-warning-bg text-alert-warning'
                 : 'bg-accent text-accent-foreground',
               row.daysLeft === 0 && 'text-sm',
@@ -98,14 +104,18 @@ function dayBox(daysLeft: number): { value: string; unit: string } {
             <span class="block">{{ formatOrderNumber(row.number) }}</span>
           </span>
         </RouterLink>
-      </LightSection>
+      </CollapsibleSection>
 
-      <LightSection
+      <CollapsibleSection
+        id="today.receivables"
         :title="t('light.today.receivables')"
-        :aside="debts ? formatMoney(debts.total) : undefined"
+        :count="debts?.orderCount"
       >
         <p v-if="topDebts.length === 0" class="text-muted-foreground text-sm">
           {{ t('light.today.noReceivables') }}
+        </p>
+        <p v-else-if="debts" class="text-foreground text-2xl font-bold tabular-nums">
+          {{ formatMoney(debts.total) }}
         </p>
         <RouterLink
           v-for="job in topDebts"
@@ -125,7 +135,7 @@ function dayBox(daysLeft: number): { value: string; unit: string } {
             {{ formatMoney(job.remaining) }}
           </span>
         </RouterLink>
-      </LightSection>
+      </CollapsibleSection>
     </div>
   </QueryState>
 </template>

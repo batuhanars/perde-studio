@@ -187,6 +187,7 @@ declare global {
   const useClipboard: typeof import('@vueuse/core').useClipboard
   const useClipboardItems: typeof import('@vueuse/core').useClipboardItems
   const useCloned: typeof import('@vueuse/core').useCloned
+  const useCollapsedSections: typeof import('./composables/useCollapsedSections').useCollapsedSections
   const useColorMode: typeof import('@vueuse/core').useColorMode
   const useCompanyData: typeof import('./composables/useCompanyData').useCompanyData
   const useCompanyNotes: typeof import('./composables/useFollowup').useCompanyNotes
@@ -422,6 +423,9 @@ declare global {
   export type { Arrival, ArrivalOptions } from './composables/useArrivals'
   import('./composables/useArrivals')
   // @ts-ignore
+  export type { SectionId } from './composables/useCollapsedSections'
+  import('./composables/useCollapsedSections')
+  // @ts-ignore
   export type { ConfirmOptions } from './composables/useConfirm'
   import('./composables/useConfirm')
   // @ts-ignore
@@ -640,6 +644,7 @@ declare module 'vue' {
     readonly useClipboard: UnwrapRef<typeof import('@vueuse/core')['useClipboard']>
     readonly useClipboardItems: UnwrapRef<typeof import('@vueuse/core')['useClipboardItems']>
     readonly useCloned: UnwrapRef<typeof import('@vueuse/core')['useCloned']>
+    readonly useCollapsedSections: UnwrapRef<typeof import('./composables/useCollapsedSections')['useCollapsedSections']>
     readonly useColorMode: UnwrapRef<typeof import('@vueuse/core')['useColorMode']>
     readonly useCompanyData: UnwrapRef<typeof import('./composables/useCompanyData')['useCompanyData']>
     readonly useCompanyNotes: UnwrapRef<typeof import('./composables/useFollowup')['useCompanyNotes']>
