@@ -11,7 +11,7 @@ import { useMeasurementStore } from '../../store/measurementStore';
  * Ürün Takibi listesi: hesap `supplyTracking` (shared), yalnız ekran öndeyken. Özet ya da ölçü ekranı üstündeyken
  * işler son görülen hâlde tutulur, oradaki her tuş listeyi yeniden hesaplatmaz; dönünce tazelenir.
  */
-export function useSupplyList(): SupplyTracking {
+export function useSupplyList(includeOpenUnordered = false): SupplyTracking {
   const [focused, setFocused] = useState(true);
   useFocusEffect(
     useCallback(() => {
@@ -34,7 +34,7 @@ export function useSupplyList(): SupplyTracking {
   const today = istanbulDayKey(Date.now());
 
   return useMemo(
-    () => supplyTracking({ orders, customers, fabrics, pleatTypes, variants, brands, reminderDays, today }),
-    [orders, customers, fabrics, pleatTypes, variants, brands, reminderDays, today]
+    () => supplyTracking({ orders, customers, fabrics, pleatTypes, variants, brands, reminderDays, today, includeOpenUnordered }),
+    [orders, customers, fabrics, pleatTypes, variants, brands, reminderDays, today, includeOpenUnordered]
   );
 }

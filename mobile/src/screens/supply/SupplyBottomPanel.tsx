@@ -5,7 +5,7 @@ import { AppText } from '../../components/ui/AppText';
 import { TOUCH } from '../../theme/layout';
 import type { SupplyOutcome } from './useSupplyMarking';
 
-const MARK_STATUSES: readonly SupplyStatus[] = ['ordered', 'in_production', 'in_shop'];
+export const MARK_STATUSES: readonly SupplyStatus[] = ['ordered', 'in_production', 'in_shop'];
 
 function PanelButton({ label, primary, disabled, onPress }: { label: string; primary?: boolean; disabled: boolean; onPress: () => void }) {
   return (

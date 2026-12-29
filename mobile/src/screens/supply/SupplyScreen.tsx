@@ -17,6 +17,7 @@ import { SupplyGroupRow, SupplyItemRow, type CheckState } from './SupplyRows';
 import { SupplySheetFlow, type SupplySheetRequest } from './SupplySheetFlow';
 import { useSupplyList } from './useSupplyList';
 import { useSupplyMarking } from './useSupplyMarking';
+import { useSupplySelection } from './useSupplySelection';
 
 const STATUS_CHIPS: readonly (PendingSupplyStatus | null)[] = [null, 'not_ordered', 'ordered', 'in_production'];
 
@@ -37,7 +38,6 @@ export function SupplyScreen() {
   const shopNameMissing = useCatalogStore((state) => state.settings.shopName === null);
   const [sheetRequest, setSheetRequest] = useState<SupplySheetRequest | null>(null);
   const [status, setStatus] = useState<PendingSupplyStatus | null>(null);
-  const [selected, setSelected] = useState<ReadonlySet<string>>(new Set());
 
   const filtered = useMemo(() => filterSupply(tracking, { status, group: null, query: '', urgentOnly: false }), [tracking, status]);
   const items = useMemo<ListItem[]>(
@@ -45,25 +45,13 @@ export function SupplyScreen() {
     [filtered]
   );
   const visibleRows = useMemo(() => filtered.groups.flatMap((group) => group.rows), [filtered]);
-  // Süzgeçle ya da işaretlemeyle görünmez olan satır seçili sayılmaz.
-  const selectedRows = useMemo(() => visibleRows.filter((row) => selected.has(row.key)), [visibleRows, selected]);
+  const selection = useSupplySelection(visibleRows);
+  const { selected, selectedRows, toggle, groupState } = selection;
 
   function chooseStatus(next: PendingSupplyStatus | null): void {
     setStatus(next);
-    setSelected((current) =>
-      next === null ? current : new Set(visibleRows.filter((row) => row.status === next && current.has(row.key)).map((row) => row.key))
-    );
+    if (next !== null) selection.keepOnly(visibleRows.filter((row) => row.status === next));
   }
-
-  const toggle = useCallback(
-    (key: string) =>
-      setSelected((current) => {
-        const next = new Set(current);
-        if (!next.delete(key)) next.add(key);
-        return next;
-      }),
-    []
-  );
 
   const open = useCallback(
     (orderId: string) => {
@@ -72,30 +60,13 @@ export function SupplyScreen() {
     [router]
   );
 
-  function toggleGroup(rows: readonly SupplyTrackingRow[], on: boolean): void {
-    setSelected((current) => {
-      const next = new Set(current);
-      for (const row of rows) {
-        if (on) next.add(row.key);
-        else next.delete(row.key);
-      }
-      return next;
-    });
-  }
-
-  function groupState(rows: readonly SupplyTrackingRow[]): CheckState {
-    const count = rows.filter((row) => selected.has(row.key)).length;
-    if (count === 0) return 'unchecked';
-    return count === rows.length ? 'checked' : 'partial';
-  }
-
   /** Sipariş Geç (SG3): karttan föye girecek satır yoksa pasif; firma adı boşsa mevcut uyarı. */
   function sheetOrder(group: SupplyTrackingGroup) {
     if (readOnly || group.kind !== 'brand') return null;
-    const selection = supplySheetSelection(group, selected, orders);
+    const sheet = supplySheetSelection(group, selected, orders);
     const reason = supplySheetBlockedReason(group, selected, orders);
     return {
-      disabled: selection.layers.length === 0,
+      disabled: sheet.layers.length === 0,
       reason,
       onPress: () => {
         // Pasif görünen düğmeye dokununca nedeni söylenir (PM eki).
@@ -104,7 +75,7 @@ export function SupplyScreen() {
           return;
         }
         if (!shopNameMissing) {
-          setSheetRequest({ ...selection, group: { name: group.name, brand: group.brand } });
+          setSheetRequest({ ...sheet, group: { name: group.name, brand: group.brand } });
           return;
         }
         Alert.alert('Firma adı eksik', "Belgenin başlığı için Ayarlar'dan firma adını girin.", [
@@ -118,8 +89,7 @@ export function SupplyScreen() {
   /** Föyde "Evet": önizleme kapanır, föye giren satırların seçimi kalkar; mesaj ve Geri Al alt panelde görünür. */
   function sheetSent(layers: SupplySheetRequest['layers']): void {
     setSheetRequest(null);
-    const sent = new Set(layers.map((layer) => layer.layerId));
-    setSelected((current) => new Set([...current].filter((key) => !sent.has(key))));
+    selection.drop(new Set(layers.map((layer) => layer.layerId)));
     markSheet(layers);
   }
 
@@ -133,7 +103,7 @@ export function SupplyScreen() {
         name={item.group.name}
         count={item.group.rows.length}
         state={state}
-        onToggle={() => toggleGroup(item.group.rows, state !== 'checked')}
+        onToggle={() => selection.toggleGroup(item.group.rows, state !== 'checked')}
         order={sheetOrder(item.group)}
       />
     );
@@ -189,10 +159,10 @@ export function SupplyScreen() {
           mark(
             selectedRows.map((row) => ({ orderId: row.orderId, target: row.target })),
             next,
-            (skippedRows) => setSelected(new Set(skippedRows))
+            selection.replace
           )
         }
-        onClear={() => setSelected(new Set())}
+        onClear={selection.clear}
         onUndo={undo}
         onDismiss={dismiss}
       />
