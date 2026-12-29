@@ -67,6 +67,7 @@ export function CalendarEntryModal({ entry, day, onClose, onSaved }: CalendarEnt
       title={entry === null ? CALENDAR_TEXT.newEntry : CALENDAR_TEXT.editTitle}
       onClose={() => !busy && onClose()}
       onSave={() => void submit()}
+      error={failure === null ? null : ERROR_TEXT[failure]}
       canSave={clean !== null && !busy}
       saveLabel={busy ? CALENDAR_TEXT.saving : CALENDAR_TEXT.save}
     >
@@ -119,7 +120,6 @@ export function CalendarEntryModal({ entry, day, onClose, onSaved }: CalendarEnt
           style={{ minHeight: TOUCH.fieldHeight * 2 }}
         />
       </View>
-      {failure !== null && <AppText className="font-sans-semibold text-[15px] text-danger-fg">{ERROR_TEXT[failure]}</AppText>}
       {entry !== null && <ExistingActions entry={entry} disabled={busy} onDone={onClose} />}
     </FormModal>
   );

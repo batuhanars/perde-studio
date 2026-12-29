@@ -12,6 +12,8 @@ interface FormModalProps {
   onClose: () => void;
   /** Verilmezse alt düğme çizilmez (salt okunur ayrıntı). */
   onSave?: () => void;
+  /** Kaydet düğmesinin üstünde, kaydırmadan görünen hata. */
+  error?: string | null;
   /** `false` iken "Kaydet" pasif (soluk). */
   canSave: boolean;
   /** Alanlar; kaydırılabilir gövdeye girer. */
@@ -45,7 +47,7 @@ interface FormModalProps {
  * ölçüp `ScrollView`i gerektiği kadar kaydırır; çağıranlar ref/onFocus taşımaz.
  */
 
-export function FormModal({ visible, title, onClose, onSave, canSave, children, saveLabel = 'Kaydet' }: FormModalProps) {
+export function FormModal({ visible, title, onClose, onSave, error, canSave, children, saveLabel = 'Kaydet' }: FormModalProps) {
   const { width: screenWidth } = useWindowDimensions();
   const boxWidth = clampWidth(screenWidth, LAYOUT.customerFormBox);
   const { keyboardHeight, scrollProps } = useKeyboardReveal();
@@ -81,6 +83,11 @@ export function FormModal({ visible, title, onClose, onSave, canSave, children, 
 
             {onSave !== undefined && (
               <View className="gap-3 border-t border-line p-5">
+                {error != null && (
+                  <AppText accessibilityLiveRegion="polite" className="font-sans-semibold text-[15px] text-danger-fg">
+                    {error}
+                  </AppText>
+                )}
                 <Pressable
                   onPress={onSave}
                   disabled={!canSave}
