@@ -10,7 +10,7 @@ import { reminderTapRoute } from '../../notifications/reminderTapTarget';
 import { useMeasurementStore } from '../../store/measurementStore';
 import { useNotificationStore } from '../../store/notificationStore';
 import { clampWidth, LAYOUT, TOUCH } from '../../theme/layout';
-import { isMessageNotice, listState, NOTIFICATION_TEXT, unreadCount } from './notificationView';
+import { calendarNoticeHref, isMessageNotice, listState, NOTIFICATION_TEXT, unreadCount } from './notificationView';
 
 interface NotificationPanelProps {
   visible: boolean;
@@ -24,7 +24,8 @@ const PANEL_GAP = 8;
 
 /**
  * Bildirim listesi (Tablet N3): zilin altında açılan kutu; dışına dokununca kapanır. Satıra dokunmak okundu yapar ve işin
- * özetini açar; iş bu tablette yoksa kutu açık kalır ve söyler. Destek cevabı ve duyuru bir yere götürmez.
+ * özetini açar; iş bu tablette yoksa kutu açık kalır ve söyler. Takvim hatırlatması takvimi açar; destek cevabı ve
+ * duyuru bir yere götürmez.
  */
 export function NotificationPanel({ visible, onClose, anchor }: NotificationPanelProps) {
   const router = useRouter();
@@ -45,6 +46,13 @@ export function NotificationPanel({ visible, onClose, anchor }: NotificationPane
 
   function openItem(item: AppNotification) {
     void useNotificationStore.getState().markRead([item.id]);
+    const calendar = calendarNoticeHref(item);
+    if (calendar !== null) {
+      close();
+      // `navigate`: takvim açıkken ikinci bir takvim yığına eklenmez.
+      router.navigate(calendar as never);
+      return;
+    }
     if (isMessageNotice(item)) {
       setMissing(false);
       return;

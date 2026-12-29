@@ -1,26 +1,19 @@
-import { useRef, useState } from 'react';
+import { useState } from 'react';
 import { Pressable, View } from 'react-native';
 
-import {
-  CALENDAR_ENTRY_KIND_LABELS,
-  ENTRY_NOTE_MAX,
-  normalizeCalendarEntry,
-  type CalendarEntry,
-  type CalendarEntryInput,
-} from '@shared/domain/calendarEntry';
-import { newId } from '@shared/lib/id';
+import { CALENDAR_ENTRY_KIND_LABELS, ENTRY_NOTE_MAX, type CalendarEntry } from '@shared/domain/calendarEntry';
 import { AppText } from '../../../components/ui/AppText';
 import { MaterialIcons } from '../../../components/ui/Icon';
-import { useCalendarStore, type CalendarSaveError } from '../../../store/calendarStore';
 import { useCustomerStore } from '../../../store/customerStore';
 import { TOUCH } from '../../../theme/layout';
+import { TimeField } from '../../calendar/TimeField';
+import { useEntryForm } from '../../calendar/useEntryForm';
 import { DeliveryDateBox } from '../../summary/DeliveryDateBox';
 import { BottomSheet } from '../BottomSheet';
 import { PhoneButton } from '../PhoneButton';
 import { PhoneTextField } from '../PhoneTextField';
 import { CALENDAR_ERROR_TEXT, CALENDAR_TEXT } from './calendarTexts';
 import { CustomerPickerModal } from './CustomerPickerModal';
-import { TimeField } from './TimeField';
 
 /** Telefonda yalnız randevu eklenir; ürün gelişi ve diğer panelden girilir. */
 const KINDS = ['measure', 'install'] as const;
@@ -36,41 +29,12 @@ interface EntryFormSheetProps {
 
 /** Randevu ekle / düzenle. Hata formu kapatmaz, yazılan kaybolmaz. */
 export function EntryFormSheet({ entry, day, onClose, onSaved }: EntryFormSheetProps) {
-  // Kimlik form açılırken üretilir: yanıtı kaybolan gönderim tekrarlanınca ikinci kayıt açılmaz.
-  const [id] = useState(() => entry?.id ?? newId());
-  const [form, setForm] = useState<CalendarEntryInput>(() => ({
-    kind: entry?.kind ?? 'measure',
-    day: entry?.day ?? day,
-    time: entry?.time ?? null,
-    customerId: entry?.customerId ?? null,
-    brandId: null,
-    title: null,
-    note: entry?.note ?? null,
-  }));
+  const { form, update, clean, busy, failure, submit } = useEntryForm({ entry, day, onSaved });
   const [picking, setPicking] = useState(false);
-  const [busy, setBusy] = useState(false);
-  const [failure, setFailure] = useState<CalendarSaveError | null>(null);
-  const running = useRef(false);
   const customer = useCustomerStore((state) => state.customers.find((candidate) => candidate.id === form.customerId));
-  const clean = normalizeCalendarEntry(form);
-  const update = (patch: Partial<CalendarEntryInput>) => setForm((current) => ({ ...current, ...patch }));
-
-  async function submit() {
-    if (clean === null || running.current) return;
-    running.current = true;
-    setBusy(true);
-    setFailure(null);
-    const result = await useCalendarStore.getState().save(id, clean);
-    running.current = false;
-    setBusy(false);
-    setFailure(result);
-    if (result !== null) return;
-    useCalendarStore.getState().setNotice(entry === null ? CALENDAR_TEXT.added : CALENDAR_TEXT.saved);
-    onSaved(clean.day);
-  }
 
   return (
-    <BottomSheet title={entry === null ? CALENDAR_TEXT.add : CALENDAR_TEXT.editTitle} onClose={() => !running.current && onClose()}>
+    <BottomSheet title={entry === null ? CALENDAR_TEXT.add : CALENDAR_TEXT.editTitle} onClose={() => !busy && onClose()}>
       <View className="gap-1.5">
         <AppText variant="label">{CALENDAR_TEXT.kind}</AppText>
         <View className="flex-row gap-2">

@@ -1,3 +1,4 @@
+import { istanbulDayKey } from '@shared/domain/accountAccess';
 import type { AppNotification } from '@shared/domain/notifications';
 import { deviceText } from '../../lib/deviceLayout';
 
@@ -22,7 +23,15 @@ export function isMessageNotice(item: AppNotification): boolean {
   return MESSAGE_KINDS.includes(item.kind);
 }
 
-/** Tablette gösterilenler: iş bildirimleri, takvim hatırlatmaları (takvim ekranı yalnız panelde) ve mesajlar. Abonelik bildirimi gösterilmez (uygulamada ödeme yönlendirmesi yok). */
+/** Takvim hatırlatmasının tablette açtığı yer (kaydın günü bildirimin günüdür); başka türde `null`. */
+export function calendarNoticeHref(item: AppNotification): string | null {
+  if (item.kind !== 'appointment_soon' && item.kind !== 'agenda_today') return null;
+  const day = istanbulDayKey(Date.parse(item.createdAt));
+  const entry = item.kind === 'appointment_soon' && item.refId !== null ? `&entry=${item.refId}` : '';
+  return `/calendar?day=${day}${entry}`;
+}
+
+/** Tablette gösterilenler: iş bildirimleri, takvim hatırlatmaları ve mesajlar. Abonelik bildirimi gösterilmez (uygulamada ödeme yönlendirmesi yok). */
 export function shownOnTablet(item: AppNotification): boolean {
   return item.orderId !== null || isMessageNotice(item);
 }

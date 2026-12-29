@@ -3,6 +3,7 @@ import { activeRailItem, railNavigationTarget, RAIL_ITEMS } from './railItems';
 describe('activeRailItem', () => {
   it('menü bölümlerini adresten bulur', () => {
     expect(activeRailItem('/customers')).toBe('customers');
+    expect(activeRailItem('/calendar')).toBe('calendar');
     expect(activeRailItem('/catalog')).toBe('catalog');
     expect(activeRailItem('/archive')).toBe('archive');
     expect(activeRailItem('/report')).toBe('report');
@@ -24,14 +25,14 @@ describe('activeRailItem', () => {
     expect(activeRailItem('/customersX')).toBeNull();
   });
 
-  it('sıra: Müşteriler · Ürün Takibi · Katalog · Arşiv · Rapor · Ayarlar', () => {
-    expect(RAIL_ITEMS.map((item) => item.label)).toEqual(['Müşteriler', 'Ürün Takibi', 'Katalog', 'Arşiv', 'Rapor', 'Ayarlar']);
-    expect(RAIL_ITEMS.map((item) => item.href)).toEqual(['/customers', '/supply', '/catalog', '/archive', '/report', '/settings']);
+  it('sıra: Müşteriler · Takvim · Ürün Takibi · Katalog · Arşiv · Rapor · Ayarlar', () => {
+    expect(RAIL_ITEMS.map((item) => item.label)).toEqual(['Müşteriler', 'Takvim', 'Ürün Takibi', 'Katalog', 'Arşiv', 'Rapor', 'Ayarlar']);
+    expect(RAIL_ITEMS.map((item) => item.href)).toEqual(['/customers', '/calendar', '/supply', '/catalog', '/archive', '/report', '/settings']);
   });
 });
 
 describe('railNavigationTarget', () => {
-  const catalog = RAIL_ITEMS[2];
+  const catalog = RAIL_ITEMS.find((item) => item.key === 'catalog')!;
   const customers = RAIL_ITEMS[0];
 
   it('zaten o adresteyse no-op', () => {

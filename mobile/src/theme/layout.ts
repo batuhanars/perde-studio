@@ -79,6 +79,8 @@ export const LAYOUT = {
    * değeri yan yana sığsın; üst sınır: geniş ekranda kart şişmesin. DEV kararı.
    */
   summaryCard: { ratio: 0.3, min: 300, max: 440 } satisfies RegionRule,
+  /** Tablet takviminde seçili günün paneli (ay tablosunun sağı). */
+  calendarDayPanel: { ratio: 0.27, min: 290, max: 400 } satisfies RegionRule,
   /**
    * Sipariş Özeti başlığındaki iki tarih kutusu (tasarım: ~80/626 çerçeve ≈ 0,128).
    * Alt sınır "GG.AA.YYYY" + silme düğmesi sığsın diye, üst sınır şişmesin diye. DEV kararı.

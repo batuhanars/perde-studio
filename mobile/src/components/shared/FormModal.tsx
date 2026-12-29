@@ -10,7 +10,8 @@ interface FormModalProps {
   visible: boolean;
   title: string;
   onClose: () => void;
-  onSave: () => void;
+  /** Verilmezse alt düğme çizilmez (salt okunur ayrıntı). */
+  onSave?: () => void;
   /** `false` iken "Kaydet" pasif (soluk). */
   canSave: boolean;
   /** Alanlar; kaydırılabilir gövdeye girer. */
@@ -78,19 +79,21 @@ export function FormModal({ visible, title, onClose, onSave, canSave, children, 
               {children}
             </ScrollView>
 
-            <View className="gap-3 border-t border-line p-5">
-              <Pressable
-                onPress={onSave}
-                disabled={!canSave}
-                accessibilityLabel={saveLabel}
-                className={canSave ? 'items-center justify-center rounded-xl bg-primary' : 'items-center justify-center rounded-xl bg-primary/40'}
-                style={{ minHeight: TOUCH.buttonMin, maxHeight: TOUCH.buttonMax }}
-              >
-                <AppText variant="body" className="font-sans-bold text-[17px] text-white">
-                  {saveLabel}
-                </AppText>
-              </Pressable>
-            </View>
+            {onSave !== undefined && (
+              <View className="gap-3 border-t border-line p-5">
+                <Pressable
+                  onPress={onSave}
+                  disabled={!canSave}
+                  accessibilityLabel={saveLabel}
+                  className={canSave ? 'items-center justify-center rounded-xl bg-primary' : 'items-center justify-center rounded-xl bg-primary/40'}
+                  style={{ minHeight: TOUCH.buttonMin, maxHeight: TOUCH.buttonMax }}
+                >
+                  <AppText variant="body" className="font-sans-bold text-[17px] text-white">
+                    {saveLabel}
+                  </AppText>
+                </Pressable>
+              </View>
+            )}
           </View>
         </View>
       )}

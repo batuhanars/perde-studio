@@ -1,5 +1,5 @@
 import type { AppNotification } from '@shared/domain/notifications';
-import { badgeText, bellLabel, isMessageNotice, listState, shownOnTablet, unreadCount } from './notificationView';
+import { badgeText, bellLabel, calendarNoticeHref, isMessageNotice, listState, shownOnTablet, unreadCount } from './notificationView';
 
 const note = (id: string, readAt: string | null): AppNotification => ({
   id,
@@ -42,4 +42,11 @@ it('liste durumu: eldeki liste varken hata listeyi gizlemez', () => {
   expect(listState({ count: 0, loaded: false, error: 'unknown' })).toEqual({ kind: 'error', text: 'Bildirimler alınamadı.' });
   expect(listState({ count: 0, loaded: true, error: 'network' })).toEqual({ kind: 'empty' });
   expect(listState({ count: 2, loaded: true, error: 'unknown' })).toEqual({ kind: 'list' });
+});
+
+it('randevu hatırlatması tablette takvimde kaydı, günün özeti günü açar; iş bildirimi açmaz', () => {
+  const soon: AppNotification = { ...note('y', null), kind: 'appointment_soon', orderId: null, refId: 'e1', createdAt: '2026-12-29T06:00:00Z' };
+  expect(calendarNoticeHref(soon)).toBe('/calendar?day=2026-12-29&entry=e1');
+  expect(calendarNoticeHref({ ...soon, kind: 'agenda_today', refId: null })).toBe('/calendar?day=2026-12-29');
+  expect(calendarNoticeHref(note('a', null))).toBeNull();
 });

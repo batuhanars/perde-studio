@@ -25,6 +25,19 @@ export const CALENDAR_TEXT = {
   doneSaved: 'Yapıldı olarak işaretlendi.',
   undoneSaved: 'Yapılmadı olarak işaretlendi.',
   deleted: 'Takvim kaydı silindi.',
+  // Yalnız tablette (dört tür; sözler panelle aynı).
+  newEntry: 'Yeni Kayıt',
+  newCustomer: 'Yeni müşteri',
+  changeCustomer: 'Değiştir',
+  customerPlaceholder: 'Ad ya da telefon ara',
+  customerEmpty: 'Eşleşen müşteri yok.',
+  noPhone: 'Telefon yok',
+  noAddress: 'Adres yok',
+  brand: 'Marka',
+  noBrand: 'Marka seçilmedi',
+  title: 'Başlık',
+  arrivalTitle: 'Açıklama',
+  arrivalPlaceholder: 'Örnek: 4 top tül',
 } as const;
 
 export const CALENDAR_ERROR_TEXT: Record<CalendarSaveError, string> = {

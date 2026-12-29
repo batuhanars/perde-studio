@@ -1,15 +1,15 @@
 import { DateTimePickerAndroid, type DateTimePickerEvent } from '@react-native-community/datetimepicker';
 import { Pressable, View } from 'react-native';
 
-import { AppText } from '../../../components/ui/AppText';
-import { MaterialIcons } from '../../../components/ui/Icon';
-import { TOUCH } from '../../../theme/layout';
+import { AppText } from '../../components/ui/AppText';
+import { MaterialIcons } from '../../components/ui/Icon';
+import { TOUCH } from '../../theme/layout';
 
 const two = (value: number) => String(value).padStart(2, '0');
 /** Saat girilmemişken seçicinin açıldığı saat. */
 const DEFAULT_TIME = '09:00';
 
-/** İsteğe bağlı `HH:MM`: sistemin saat penceresi (telefon düzeni yalnız Android). */
+/** İsteğe bağlı `HH:MM`: sistemin saat penceresi (uygulama bugün yalnız Android). */
 export function TimeField({ label, value, onChange }: { label: string; value: string | null; onChange: (time: string | null) => void }) {
   function open() {
     const [hours, minutes] = (value ?? DEFAULT_TIME).split(':').map((part) => parseInt(part, 10));
