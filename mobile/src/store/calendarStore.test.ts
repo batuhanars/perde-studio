@@ -149,6 +149,14 @@ describe('yazma', () => {
     expect(ids('2026-12-29')).toEqual(['a', 'n']);
   });
 
+  it('hiç okunmamış güne kaydedilen randevu için o gün okunur', async () => {
+    mockList.mockResolvedValueOnce([entry('n', '2027-03-01')]);
+    await store().save('n', input('2027-03-01'));
+    await Promise.resolve();
+    expect(mockList).toHaveBeenLastCalledWith('2027-03-01', '2027-03-01');
+    expect(ids('2027-03-01')).toEqual(['n']);
+  });
+
   it('Yapıldı, Geri Al ve Sil', async () => {
     await store().setDone('a', true);
     expect(dayAgenda(store().days, '2026-12-29')![0].doneAt).not.toBeNull();

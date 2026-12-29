@@ -163,6 +163,8 @@ export const useCalendarStore = create<CalendarStore>((set, get) => {
       const failure = await saveCalendarEntry(id, input);
       if (failure !== null) return failure === 'not_found' && unsent ? 'customer_pending' : failure;
       applyWrite(born, id, { ...input, id, doneAt: findEntry(get().days, id)?.doneAt ?? null });
+      // Kayıt hiç okunmamış bir güne gitmiş ya da yoldaki okuma atılmış olabilir: o gün yeniden okunur.
+      if (born === generation) void get().refresh(input.day, input.day);
       return null;
     },
 
