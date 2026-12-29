@@ -63,6 +63,7 @@ jest.mock('../remote/sync/transport', () => ({
 
 import { useAuthStore } from './authStore';
 import { useBackupStore } from './backupStore';
+import { useCalendarStore } from './calendarStore';
 import { checkSignOutAllowed, performSignOut } from './signOut';
 import { resetSyncRunStateForTests, useSyncStore } from './syncStore';
 
@@ -251,4 +252,13 @@ describe('Çıkış Yap (K6)', () => {
       jest.useRealTimers();
     }
   });
+});
+
+it('Çıkış Yap saklanan randevu listesini siler (AT4)', async () => {
+  mockKv.set('perde.calendar', JSON.stringify({ from: '2026-12-29', to: '2027-01-05', fetchedAt: 'x', entries: [] }));
+  useCalendarStore.getState().load();
+  expect(useCalendarStore.getState().cache).not.toBeNull();
+  await expect(performSignOut()).resolves.toEqual({ ok: true });
+  expect(useCalendarStore.getState().cache).toBeNull();
+  expect(mockKv.has('perde.calendar')).toBe(false);
 });

@@ -6,6 +6,7 @@ import { useAuthStore } from './authStore';
 import { clearSyncCache, readSyncCache } from './syncCache';
 import { useSyncStore } from './syncStore';
 import { useBackupStore } from './backupStore';
+import { useCalendarStore } from './calendarStore';
 import { useReportPinStore } from './reportPinStore';
 import type { SignOutBlock } from '../screens/settings/signOutTexts';
 
@@ -70,6 +71,7 @@ export async function performSignOut(): Promise<SignOutResult> {
     return { ok: false, reason: 'failed' };
   }
   useBackupStore.getState().setLastBackupAt(null);
+  useCalendarStore.getState().clear(); // randevular müşteri verisidir
   useSyncStore.setState({
     status: 'idle',
     errorMessage: null,
