@@ -1,6 +1,6 @@
 import { useRouter } from 'expo-router';
 import { useCallback, useMemo, useState } from 'react';
-import { FlatList, Pressable, View } from 'react-native';
+import { FlatList, Pressable, ScrollView, View } from 'react-native';
 
 import { filterSupply, type SupplyFilter } from '@shared/domain/supplyFilter';
 import { supplySheetBlockedReason, supplySheetSelection } from '@shared/domain/supplySheet';
@@ -121,7 +121,14 @@ export function PhoneSupplyScreen() {
       <PhoneHeader title="Ürünler" subtitle={`${tracking.total} ürün bekliyor`} />
       <View className="gap-2 px-4 pb-2">
         <SearchField query={filter.query} onQueryChange={(query) => changeFilter({ query })} placeholder="Müşteri, iş no, model, renk" />
-        <View className="flex-row flex-wrap gap-2">
+        {/* Tek satır, yana kayar; ekran kenarına kadar uzanır ki devamı olduğu görülsün. */}
+        <ScrollView
+          horizontal
+          keyboardShouldPersistTaps="handled"
+          showsHorizontalScrollIndicator={false}
+          className="-mx-4"
+          contentContainerStyle={{ gap: 8, paddingHorizontal: 16 }}
+        >
           {STATUS_CHIPS.map((status) => (
             <Chip
               key={status ?? 'all'}
@@ -131,7 +138,7 @@ export function PhoneSupplyScreen() {
             />
           ))}
           <Chip label="Teslimi yakın" active={filter.urgentOnly} onPress={() => changeFilter({ urgentOnly: !filter.urgentOnly })} />
-        </View>
+        </ScrollView>
         {unordered > 0 && (
           <Pressable
             onPress={() => setIncludeOpen((value) => !value)}
