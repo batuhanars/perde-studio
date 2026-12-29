@@ -1,6 +1,6 @@
 # Android telefon uygulaması (AT)
 
-**Durum:** 2026-12-29 sahibi onayladı; AT1 devredildi.
+**Durum:** 2026-12-29 sahibi onayladı; AT1 bitti ve onaylandı, AT2 devredildi.
 **Karar (sahibi, 2026-12-28 gece):** aynı Expo uygulaması telefonda telefon düzeniyle açılır. iPhone ve iPad şimdilik panelden devam eder.
 **Ekran referansı:** panelin canlıdaki telefon görünümü (`panel/src/views/light/`, kuralları `PANEL_SADE_CONTRACT.md` ve ekleri). Sahibi denedi ve onayladı; yeniden tasarlanmaz. Çelişkide bu belge kazanır.
 **Yerine geçtiği:** `TELEFON_T0_CONTRACT.md` (çizimden giriş, T1–T4 turları).
@@ -64,6 +64,33 @@ Hesap menüsü: ad, firma, senkron durumu, bildirimler, parola değiştir, Çık
 **PM denetimi 2026-12-29:** tsc temiz, jest 3528/3528. Telefon ölçüsüne getirilmiş 4 GB emülatörde (411 ve 360 dp) denendi; Pixel_9a AVD 2 GB bellekle uygulamayı kapatıyor, kullanılmaz. Çevrimdışı düzeltme, bağlantı dönünce uygulama açıkken kendiliğinden gitti. Anahtar kapalı telefon cihazda denenmedi (yalnız test). Başka birinin tutuşu denenmedi.
 **Deneme sonrası (sahibi, 2026-12-29):** parça sırası telefonda tek yukarı okla değişir; ölçü ekranında (tablet + telefon) "Düzenlemeye Aç" menüsü yok; boş ad/yazı alanında örnek metin (`mobile/src/lib/placeholder.ts`), fiyat, ölçü ve katsayıda yok.
 **Kabul edilenler:** `jobBalance` ve hazır oda adları `shared/`de kalır, panel de oradan okuyacak (AT3 ile); parça sayısı sınırı konmaz; Yeni İş onaylandıktan sonra ölçüsüz çıkılırsa iş "Taslak" kalır (panelle aynı).
+
+## 6b. AT2 ayrıntısı: Perdeler
+**Önce temizlik:** T0 kodu (`mobile/src/screens/measurement/phone/`) kullanılmıyorsa silinir; kullanılan parça varsa taşınır. Tablet dosyasına dokunulmaz.
+
+**Pencere kartı:** ürün satırları (`quickProductRows`: ad, ölçü, kumaş, tutar ya da eksik işareti) ve ekleme çipleri (`quickProductChips`). Çip ürünü ekler ve ürün sayfasını açar. Referans `MeasureWindowCard.vue`, `MeasureView.vue`.
+
+**Ürün sayfası** (`MeasureProduct.vue`): aynı ölçü ekranının içinde tam sayfa, yeni rota yok; geri tuşu tuş takımı → katalog → ürün sayfası → pencere sırasıyla kapatır. En çok bir bölüm açık; ilk açılan bölüm kuralı panelle aynı (eksik ölçü → fiyat → ek kalem).
+1. Ölçü: genişlik/uzunluk, yükseklik; pencereden gelen değer soluk; öneriler `quickSizeSuggestions`.
+2. Kumaş ya da Model: katalog sayfasını açar.
+3. Tür (`secondStepOf` = variant) ya da Pile (= pleat).
+4. Fiyat: miktar (önerilen soluk, "önerilene dön"), birim fiyat, katalog fiyatı değiştiyse güncelle. Hesap `shared/`dan; ham sayı çevirme yok.
+5. Ek kalemler, rustikte Perdeler, Seçenekler, Diğer (not, işe dahil, hangi cam, aynısından bir tane daha).
+6. Çiftli üründe parça seçici. "Diğerlerine uygula" (`applyPricingInJob`, sayı `jobPricingPeerIds`), ardından Geri Al.
+7. Altta tutar ve Tamam; tuş takımı açıkken onun yerini alır. Tuş takımı ölçü ekranındakiyle aynı bileşen, alan sırası `nextProductField`.
+8. Sil → pencereye döner, Geri Al çıkar.
+
+**Katalog** (`MeasureCatalog.vue`): arama (`searchFabrics`), marka çipleri, tek dokunuşla seçim, seçimi kaldır, katalogda yoksa ekle (tabletin form alanları, doğrulaması ve store eylemi; yeni kural yok). Kapsam `pricingCatalogScope`. 600 üründe donmaz: `FlatList`; sıralama ve arama mevcut yardımcılarla, Hermes'te `localeCompare` yok.
+
+**Ortak:** yazma yalnız store eylemleriyle; eksik eylem `shared/` kuralını saran küçük eylem olarak eklenir. Tabletin parçaları (hesap kartı, seçenek satırları) genişliğe uyuyorsa yeniden kullanılır, uymuyorsa mantığı `shared/`da kalır, yalnız görünümü yazılır; tablet görünümü değişmez. Salt okunurda sayfa açılır, yazılamaz. Boş ad/yazı alanına `placeholder()`, sayı alanlarına konmaz. Metinler paneldekiyle aynı. Dosya 400 satırı geçmesin.
+
+**AT2 kabul**
+- [ ] tsc temiz, jest tamamı geçer; yeni testler: çipten ekleme, kumaş seçince pile/fiyata geçiş, miktar elle ve önerilene dönüş, diğerlerine uygula + Geri Al, salt okunur
+- [ ] 360 ve 411 dp: tül (pileli), fon çifti, stor (türlü), tül stor ve rustik girilir; tutarlar tablette aynı işte aynı
+- [ ] 600 ürünlü katalogda arama ve açılış takılmaz
+- [ ] force-stop → aç sonrası her şey yerinde; uçak modundaki ürün bağlantı gelince buluta gider
+- [ ] Tablet: ölçü ekranı, fiyat penceresi, özet bugünküyle aynı
+- [ ] Sahibi kendi telefonunda dener
 
 ## 7. Yayın
 - Telefonlara AT1–AT5 bitince ve sahibi onaylayınca açılır.
