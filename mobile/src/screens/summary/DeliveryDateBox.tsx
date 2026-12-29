@@ -5,7 +5,11 @@ import { Modal, Platform, Pressable, useWindowDimensions, View } from 'react-nat
 import { AppText } from '../../components/ui/AppText';
 import { MaterialIcons } from '../../components/ui/Icon';
 import { deliveryDateFromPicker, deliveryDateToPickerValue, formatDeliveryDate } from '@shared/domain/orderSummary';
+import { SHOWS_PHONE_LAYOUT } from '../../lib/deviceLayout';
 import { clampWidth, LAYOUT, TOUCH } from '../../theme/layout';
+
+/** Telefonda oranla gelen genişlik "30.12.2026" ve temizle düğmesine yetmiyor (dp). */
+const PHONE_MIN_WIDTH = 176;
 
 interface DeliveryDateBoxProps {
   /** Kutunun üstündeki etiket ("Teslim Tarihi", "Sipariş Tarihi"). */
@@ -64,7 +68,7 @@ export function DeliveryDateBox({
   }
 
   return (
-    <View style={{ width: boxWidth, flexShrink: 1, minWidth: 0 }}>
+    <View style={{ width: boxWidth, flexShrink: 1, minWidth: SHOWS_PHONE_LAYOUT ? PHONE_MIN_WIDTH : 0 }}>
       {!hideLabel && (
         <AppText variant="label" className="font-sans-bold text-[11px] tracking-[0.08em]">
           {label}
