@@ -9,7 +9,7 @@
     "taxNumber": "10 ya da 11 hane",
     "brand": "Marka adı",
     "supplier": "Örn. Yılmaz Tekstil",
-    "email": "ornek@firma.com",
+    "email": "ornek{'@'}firma.com",
     "note": "Not yaz",
     "model": "Model adı",
     "color": "Örn. Ekru",
