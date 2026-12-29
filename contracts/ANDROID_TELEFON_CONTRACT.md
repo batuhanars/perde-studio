@@ -260,6 +260,7 @@ Hesap menüsü: ad, firma, senkron durumu, bildirimler, parola değiştir, Çık
 - Telefonlara AT1–AT5 bitince ve sahibi onaylayınca açılır.
 - Play uygulaması bugün telefona da kuruluyor (sahibi, 2026-12-29). Kapatılmayacak: konsolda bütün telefonları dışlama yok, çözüm telefon sürümü.
 - Play'e telefon ekran görüntüleri konur (sahibi, 2026-12-29); bugün telefon bölümünde tablet görselleri var.
+- **Android'de panelin telefon sürümü kapanır (sahibi, 2026-12-29):** o yalnız uygulama gelene kadarki boşluk içindi. Uygulama Play'de telefonlara açıldıktan sonra, önce değil: Android telefonda `Ana Ekrana Ekle`, panel bildirimi ve sade görünüm kalkar, yerine `Uygulamayı indirin` gelir; Android telefonların panel bildirimi kayıtları sunucudan silinir, kullanıcı ayarla uğraşmaz. Hesap ve paket işleri telefonun tarayıcısından açık kalır (uygulamada ödeme yok). iPhone ve bilgisayar değişmez. Ayrı küçük panel turu.
 - Site, mağaza metni ve videolardaki "Android tablet" ifadeleri yayınla birlikte değişir, önce değil.
 
 ### Yayından sonra: koyu tema (sahibi, 2026-12-29)
