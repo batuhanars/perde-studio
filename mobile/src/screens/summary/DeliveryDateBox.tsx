@@ -10,6 +10,8 @@ import { clampWidth, LAYOUT, TOUCH } from '../../theme/layout';
 interface DeliveryDateBoxProps {
   /** Kutunun üstündeki etiket ("Teslim Tarihi", "Sipariş Tarihi"). */
   label: string;
+  /** `true` ise etiket yazılmaz (başlığı zaten yazan bölüm). */
+  hideLabel?: boolean;
   /** Saklanan `YYYY-MM-DD`; `null` = girilmedi. */
   value: string | null;
   onChange: (stored: string | null) => void;
@@ -32,6 +34,7 @@ interface DeliveryDateBoxProps {
  */
 export function DeliveryDateBox({
   label,
+  hideLabel = false,
   value,
   onChange,
   clearable = true,
@@ -62,9 +65,11 @@ export function DeliveryDateBox({
 
   return (
     <View style={{ width: boxWidth, flexShrink: 1, minWidth: 0 }}>
-      <AppText variant="label" className="font-sans-bold text-[11px] tracking-[0.08em]">
-        {label}
-      </AppText>
+      {!hideLabel && (
+        <AppText variant="label" className="font-sans-bold text-[11px] tracking-[0.08em]">
+          {label}
+        </AppText>
+      )}
       <View
         className={
           disabled

@@ -18,9 +18,10 @@ export function JobDelivery({ order, writable }: { order: Order; writable: boole
   const days = deliveryDaysLeft(order, istanbulDayKey(Date.now()));
   return (
     <JobSection title="Teslim Tarihi">
-      <View className="flex-row flex-wrap items-end gap-3">
+      <View className="flex-row flex-wrap items-center gap-3">
         <DeliveryDateBox
           label="Teslim Tarihi"
+          hideLabel
           value={order.deliveryDate}
           onChange={(stored) => useMeasurementStore.getState().setDeliveryDate(order.id, stored)}
           disabled={!writable}
