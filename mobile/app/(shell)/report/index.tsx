@@ -1,3 +1,5 @@
+import { SHOWS_PHONE_LAYOUT } from '../../../src/lib/deviceLayout';
+import { PhoneReportScreen } from '../../../src/screens/phone/report/PhoneReportScreen';
 import { ReportPinGate } from '../../../src/screens/report/ReportPinGate';
 import { ReportScreen } from '../../../src/screens/report/ReportScreen';
 
@@ -5,7 +7,7 @@ import { ReportScreen } from '../../../src/screens/report/ReportScreen';
 export default function ReportRoute() {
   return (
     <ReportPinGate>
-      <ReportScreen />
+      {SHOWS_PHONE_LAYOUT ? <PhoneReportScreen /> : <ReportScreen />}
     </ReportPinGate>
   );
 }
