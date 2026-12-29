@@ -59,9 +59,10 @@ Hesap menüsü: ad, firma, senkron durumu, bildirimler, parola değiştir, Çık
 - [x] Uçak modunda girilen iş, bağlantı gelince panelde görünür (deneme firmasıyla)
 - [x] Aynı iş tablet emülatöründe açılır, pencereler üst üste değil
 - [ ] Anahtar kapalı derlemede telefon ve tablet bugünküyle aynı
-- [ ] Sahibi kendi telefonunda dener
+- [x] Sahibi kendi telefonunda dener (2026-12-29, onaylı)
 
 **PM denetimi 2026-12-29:** tsc temiz, jest 3528/3528. Telefon ölçüsüne getirilmiş 4 GB emülatörde (411 ve 360 dp) denendi; Pixel_9a AVD 2 GB bellekle uygulamayı kapatıyor, kullanılmaz. Çevrimdışı düzeltme, bağlantı dönünce uygulama açıkken kendiliğinden gitti. Anahtar kapalı telefon cihazda denenmedi (yalnız test). Başka birinin tutuşu denenmedi.
+**Deneme sonrası (sahibi, 2026-12-29):** parça sırası telefonda tek yukarı okla değişir; ölçü ekranında (tablet + telefon) "Düzenlemeye Aç" menüsü yok; boş ad/yazı alanında örnek metin (`mobile/src/lib/placeholder.ts`), fiyat, ölçü ve katsayıda yok.
 **Kabul edilenler:** `jobBalance` ve hazır oda adları `shared/`de kalır, panel de oradan okuyacak (AT3 ile); parça sayısı sınırı konmaz; Yeni İş onaylandıktan sonra ölçüsüz çıkılırsa iş "Taslak" kalır (panelle aynı).
 
 ## 7. Yayın
