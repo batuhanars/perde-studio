@@ -8,6 +8,18 @@ import type { CurtainSide, LayerAddon, ProductLayer, Room, WidthSegment, Window 
  * Saf; yazma, seçim ve onay çağırandadır. Ölçü kuralları `windowEdits` / `structureEdits`tedir.
  */
 
+/** Oda eklerken sunulan hazır adlar (panelin telefon ekranıyla aynı liste). */
+export const ROOM_NAME_PRESETS = [
+  'Salon',
+  'Oturma Odası',
+  'Mutfak',
+  'Yatak Odası',
+  'Çocuk Odası',
+  'Çalışma Odası',
+  'Banyo',
+  'Balkon',
+] as const;
+
 /** Kayıtlı bir ad ikinci kez seçilirse sonuna sıra alır ("Çocuk Odası", "Çocuk Odası 2"). Boş ad `null`. */
 export function uniqueRoomName(name: string, existingNames: readonly string[]): string | null {
   const base = normalizeRoomName(name);

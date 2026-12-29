@@ -85,6 +85,19 @@ export function hasMissingPrice(money: OrderMoney): boolean {
   return money.missingPriceCount > 0 || money.missingItemPriceCount > 0;
 }
 
+export type JobBalance = { kind: 'remaining'; amount: number } | { kind: 'paid' };
+
+/**
+ * İş satırındaki para: yalnız tamamlanmış (iptal olmayan) işte kalan tutar ya da "Ödendi". Fiyatı eksik işte
+ * "Ödendi" denmez (toplam henüz belli değil).
+ */
+export function jobBalance(order: Order): JobBalance | null {
+  if (!isOrderLocked(order) || isOrderCancelled(order)) return null;
+  const money = orderMoney(order);
+  if (money.remaining > 0) return { kind: 'remaining', amount: money.remaining };
+  return hasMissingPrice(money) ? null : { kind: 'paid' };
+}
+
 /**
  * Rapor (Teslim Revize BL): saf hesap. Para yalnız `orderMoney`dan; durum `orderBadge`/`isOrderCancelled`/`isOrderLocked`.
  * Silinmiş iş state'te zaten yoktur; arşivli dahil; iptal işin hiçbir tutarı hiçbir rakama girmez.
