@@ -99,7 +99,7 @@ export function JobScreen({ order }: { order: Order }) {
 
         <View className="gap-3">
           {!archived && (order.rooms.length > 0 || (open && writable)) && (
-            <PhoneButton label={measureLabel} tone={order.rooms.length === 0 ? 'primary' : 'outline'} onPress={() => openMeasure()} />
+            <PhoneButton icon="measure" label={measureLabel} tone={order.rooms.length === 0 ? 'primary' : 'outline'} onPress={() => openMeasure()} />
           )}
           {canComplete && (
             <JobComplete order={order} held={held} onOpenMissing={openMissing} onCompleted={() => void documents.open('quote')} />

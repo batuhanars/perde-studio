@@ -9,6 +9,7 @@ import { INVALID_DAYS_TEXT, PERMISSION_DENIED_TEXT } from '../../settings/Notifi
 import { useReminderDays } from '../../settings/useReminderDays';
 import { PhoneButton } from '../PhoneButton';
 import { PhoneTextField } from '../PhoneTextField';
+import { CardTitle } from './CardTitle';
 
 /** Teslim hatırlatmasının gün sayısı; boş kaydedilirse bildirim gelmez. */
 export function AccountReminder() {
@@ -27,7 +28,7 @@ export function AccountReminder() {
 
   return (
     <View className="gap-2 rounded-[14px] border border-line-softer bg-white p-4">
-      <AppText variant="title">Teslim hatırlatması</AppText>
+      <CardTitle icon="reminder">Teslim hatırlatması</CardTitle>
       <PhoneTextField label="Kaç gün önce bildirim gelsin?" value={text} onChangeText={setDraft} keyboardType="number-pad" editable={!readOnly} />
       <AppText variant="subtitle">{days === null ? 'Boş bırakılırsa bildirim gelmez.' : "Bildirim saat 09.00'da gelir."}</AppText>
       {invalid && <AppText className="font-sans-semibold text-[14px] text-eksik-dark">{INVALID_DAYS_TEXT}</AppText>}

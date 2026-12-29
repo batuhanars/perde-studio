@@ -9,6 +9,7 @@ import { formatSyncTime, SYNC_BAR_TEXT } from '../../sync/syncTexts';
 import { useSyncActions } from '../../sync/useSyncActions';
 import { useRefreshPendingOnMount, useSyncPanelLine } from '../../sync/useSyncStatus';
 import { PhoneButton } from '../PhoneButton';
+import { CardTitle } from './CardTitle';
 
 const TONE_CLASS = { error: 'text-danger-fg', warn: 'text-eksik-text', neutral: 'text-text' } as const;
 
@@ -25,7 +26,7 @@ export function AccountSync() {
 
   return (
     <View className="gap-2 rounded-[14px] border border-line-softer bg-white p-4">
-      <AppText variant="title">Senkron</AppText>
+      <CardTitle icon="sync">Senkron</CardTitle>
       {line.text !== null && <AppText className={`font-sans-bold ${TONE_CLASS[line.tone]}`}>{line.text}</AppText>}
       {lastSuccessAt !== null && <AppText variant="subtitle">{`Son eşitleme: ${formatSyncTime(lastSuccessAt, new Date())}`}</AppText>}
       {awaiting && !isOwner ? (

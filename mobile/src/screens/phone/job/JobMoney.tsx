@@ -53,7 +53,7 @@ export function JobMoney({ order, writable }: { order: Order; writable: boolean 
             <AppText variant="subtitle">{remaining?.label}</AppText>
             <AppText className="font-num-bold text-[32px]">{remaining?.value}</AppText>
           </View>
-          {writable && <PhoneButton label="+ Ödeme Ekle" onPress={() => setSheet({ payment: null })} />}
+          {writable && <PhoneButton icon="addPayment" label="+ Ödeme Ekle" onPress={() => setSheet({ payment: null })} />}
         </View>
         {percent !== null && (
           <View className="h-2 overflow-hidden rounded-full bg-surface-alt">

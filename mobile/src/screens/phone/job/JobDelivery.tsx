@@ -3,6 +3,7 @@ import { View } from 'react-native';
 import { istanbulDayKey } from '@shared/domain/accountAccess';
 import { deliveryDaysLeft } from '@shared/domain/jobPage';
 import type { Order } from '@shared/domain/order';
+import { ActionIcon } from '../../../components/ui/actionIcons';
 import { AppText } from '../../../components/ui/AppText';
 import { useMeasurementStore } from '../../../store/measurementStore';
 import { DeliveryDateBox } from '../../summary/DeliveryDateBox';
@@ -19,6 +20,7 @@ export function JobDelivery({ order, writable }: { order: Order; writable: boole
   return (
     <JobSection title="Teslim Tarihi">
       <View className="flex-row flex-wrap items-center gap-3">
+        <ActionIcon action="delivery" size={22} className="text-primary" />
         <DeliveryDateBox
           label="Teslim Tarihi"
           hideLabel

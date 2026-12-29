@@ -27,9 +27,9 @@ export function AccountSheet({ onClose }: { onClose: () => void }) {
       </View>
       <AccountSync />
       <AccountReminder />
-      <ReportPinCard />
-      <PhoneButton label="Parolayı Değiştir" tone="outline" onPress={() => setPasswordOpen(true)} />
-      <PhoneButton label="Çıkış Yap" tone="danger" disabled={busy} onPress={() => void signOut()} />
+      <ReportPinCard icon="reportPin" />
+      <PhoneButton icon="password" label="Parolayı Değiştir" tone="outline" onPress={() => setPasswordOpen(true)} />
+      <PhoneButton icon="signOut" label="Çıkış Yap" tone="danger" disabled={busy} onPress={() => void signOut()} />
       <AppText variant="subtitle" className="text-center">{`Sürüm ${collectDeviceInfo().appVersion}`}</AppText>
       <PasswordFormBox visible={passwordOpen} onClose={() => setPasswordOpen(false)} />
     </BottomSheet>

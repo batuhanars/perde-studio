@@ -2,6 +2,7 @@ import { useEffect, useState } from 'react';
 import { Pressable, View } from 'react-native';
 
 import { ForgotPinBox } from '../../components/shared/ForgotPinBox';
+import { ActionIcon, type ActionName } from '../../components/ui/actionIcons';
 import { AppText } from '../../components/ui/AppText';
 import { deviceText } from '../../lib/deviceLayout';
 import { useReportPinStore } from '../../store/reportPinStore';
@@ -11,7 +12,7 @@ import { type ReportPinMode, ReportPinModal } from './ReportPinModal';
 const PLACE = deviceText('tablette', 'telefonda');
 
 /** Ayarlar → Hesap: Rapor PIN'i (Teslim Revize BO). İsteğe bağlı, yalnız bu tablet. */
-export function ReportPinCard() {
+export function ReportPinCard({ icon }: { icon?: ActionName }) {
   const status = useReportPinStore((state) => state.status);
   const load = useReportPinStore((state) => state.load);
   const [mode, setMode] = useState<ReportPinMode | null>(null);
@@ -24,7 +25,10 @@ export function ReportPinCard() {
   return (
     <View className="gap-4 rounded-[14px] border border-line-softer bg-white px-5 py-[18px]">
       <View className="gap-1">
-        <AppText variant="title">Rapor PIN’i</AppText>
+        <View className="flex-row items-center gap-2">
+          {icon !== undefined && <ActionIcon action={icon} size={20} className="text-primary" />}
+          <AppText variant="title">Rapor PIN’i</AppText>
+        </View>
         <AppText variant="body" className="text-[15px] text-text-secondary">
           {status === 'on'
             ? `Açık. Rapor ekranı her girişte 4 haneli PIN ister. Yalnız bu ${PLACE} geçerlidir.`

@@ -27,10 +27,10 @@ export function JobDocuments({ order, onOpen }: { order: Order; onOpen: (kind: J
     if (shopName === null) return <AppText variant="subtitle">{SHOP_NAME_MISSING}</AppText>;
     return (
       <>
-        <JobLinkRow label="Müşteri Teklifi" onPress={() => onOpen('quote')} />
-        <JobLinkRow label="İmalat Föyü" onPress={() => onOpen('production')} />
-        {isContractComplete(order.contract) && <JobLinkRow label="İmzalı Sözleşme" onPress={() => onOpen('contract')} />}
-        <JobLinkRow label="Sipariş Föyü" hint="Markaya sipariş geçmek için" onPress={() => setSupplierOpen(true)} />
+        <JobLinkRow icon="quote" label="Müşteri Teklifi" onPress={() => onOpen('quote')} />
+        <JobLinkRow icon="production" label="İmalat Föyü" onPress={() => onOpen('production')} />
+        {isContractComplete(order.contract) && <JobLinkRow icon="contract" label="İmzalı Sözleşme" onPress={() => onOpen('contract')} />}
+        <JobLinkRow icon="supplierOrder" label="Sipariş Föyü" hint="Markaya sipariş geçmek için" onPress={() => setSupplierOpen(true)} />
         <SupplierSheetFlow order={order} open={supplierOpen} onClose={() => setSupplierOpen(false)} />
       </>
     );

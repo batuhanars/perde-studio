@@ -91,7 +91,7 @@ export function CalendarScreen() {
       </ScrollView>
       {writable && (
         <View className="border-t border-line bg-white px-4 py-2">
-          <PhoneButton label={CALENDAR_TEXT.add} onPress={() => setModal({ view: 'form', entry: null, day: selected })} />
+          <PhoneButton icon="addAppointment" label={CALENDAR_TEXT.add} onPress={() => setModal({ view: 'form', entry: null, day: selected })} />
         </View>
       )}
       <EntryModals modal={modal} rows={rows} onChange={setModal} onSaved={setSelected} />

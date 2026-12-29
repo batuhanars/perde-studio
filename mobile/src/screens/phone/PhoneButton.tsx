@@ -1,5 +1,7 @@
 import { Pressable } from 'react-native';
 
+import { ActionIcon, type ActionName } from '../../components/ui/actionIcons';
+
 import { AppText } from '../../components/ui/AppText';
 import { TOUCH } from '../../theme/layout';
 
@@ -21,19 +23,22 @@ interface PhoneButtonProps {
   grow?: boolean;
   /** Üç düğme yan yana sığsın diye dar pay ve küçük yazı. */
   compact?: boolean;
+  /** Yazının solunda; dar (`compact`) düğmede verilmez. */
+  icon?: ActionName;
 }
 
-export function PhoneButton({ label, onPress, tone = 'primary', disabled = false, grow = false, compact = false }: PhoneButtonProps) {
+export function PhoneButton({ label, onPress, tone = 'primary', disabled = false, grow = false, compact = false, icon }: PhoneButtonProps) {
   return (
     <Pressable
       onPress={onPress}
       disabled={disabled}
       accessibilityRole="button"
       accessibilityState={{ disabled }}
-      className={`items-center justify-center rounded-xl ${compact ? 'px-1' : 'px-4'} ${TONE_CLASS[tone].box} ${grow ? 'flex-1' : ''} ${disabled ? 'opacity-40' : ''}`}
+      className={`flex-row items-center gap-2 justify-center rounded-xl ${compact ? 'px-1' : 'px-4'} ${TONE_CLASS[tone].box} ${grow ? 'flex-1' : ''} ${disabled ? 'opacity-40' : ''}`}
       style={{ minHeight: TOUCH.buttonMin }}
     >
-      <AppText numberOfLines={1} className={`font-sans-bold ${compact ? 'text-[14px]' : 'text-[16px]'} ${TONE_CLASS[tone].text}`}>
+      {icon !== undefined && <ActionIcon action={icon} className={TONE_CLASS[tone].text} />}
+      <AppText numberOfLines={1} className={`shrink font-sans-bold ${compact ? 'text-[14px]' : 'text-[16px]'} ${TONE_CLASS[tone].text}`}>
         {label}
       </AppText>
     </Pressable>
