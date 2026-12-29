@@ -1,6 +1,7 @@
 import { useState } from 'react';
 import { Modal, Pressable, TextInput, useWindowDimensions, View } from 'react-native';
 
+import { placeholder } from '../../../lib/placeholder';
 import { AppText } from '../../../components/ui/AppText';
 import { noteTargetInfo } from '@shared/domain/note';
 import type { NoteTarget } from '@shared/domain/types';
@@ -100,7 +101,7 @@ function NoteSheetContent({ windowId, target, label, note }: NoteSheetContentPro
                 onLayout={handleInputLayout}
                 multiline
                 textAlignVertical="top"
-                placeholder="Not yaz"
+                {...placeholder('Not yaz')}
                 className="rounded-xl border border-line-soft bg-white px-3.5 py-3 font-sans-medium text-base text-text"
                 style={{ minHeight: 120, maxHeight: 220 }}
               />

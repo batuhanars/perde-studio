@@ -1,5 +1,6 @@
 import { Pressable, TextInput, View } from 'react-native';
 
+import { placeholder } from '../../../lib/placeholder';
 import { ReopenedNotice } from '../../../components/shared/ReopenedNotice';
 import { AppText } from '../../../components/ui/AppText';
 import { contractReopenNotice, contractStatus, type ContractRole, type OrderContract } from '@shared/domain/contract';
@@ -62,7 +63,7 @@ export function ContractPanel({
           editable={!termsLocked}
           multiline
           autoCapitalize="sentences"
-          placeholder={termsLocked ? undefined : 'Örn. Kapora peşin, kalan teslimde'}
+          {...(termsLocked ? {} : placeholder('Örn. Kapora peşin, kalan teslimde'))}
           accessibilityLabel="Ödeme Şartları"
           className={`rounded-xl border-[1.5px] px-3.5 font-sans text-[15px] text-text ${termsLocked ? 'border-line-softer bg-surface-alt' : 'border-line-strong bg-white'}`}
           style={{ minHeight: TOUCH.fieldHeight * 1.8, paddingTop: 12, textAlignVertical: 'top' }}

@@ -1,4 +1,4 @@
-/** `placeholderTextColor` `className`den okuyamıyor: `text.label` token'ının kopyası. */
+/** `text.label` token'ının kopyası. Renk verilmezse cihaz karanlık moddayken yazı beyaz kutuda görünmez. */
 const PLACEHOLDER_COLOR = '#8B999B';
 
 /**

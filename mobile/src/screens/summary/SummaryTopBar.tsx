@@ -1,7 +1,6 @@
 import { Pressable, View } from 'react-native';
 
 import { BackButton } from '../../components/shared/BackButton';
-import { EditHoldMenuButton } from '../../components/shared/EditHoldMenuButton';
 import { AppText } from '../../components/ui/AppText';
 import { orderDay } from '@shared/domain/archiveSearch';
 import { formatOrderNumber, isOrderCancelled, isOrderLockedOrCancelled, type Order } from '@shared/domain/order';
@@ -68,7 +67,6 @@ export function SummaryTopBar({ order, subtitle, onBack, measureLabel, onOpenMea
           accessibilityLabel="Teslim tarihi"
           clearAccessibilityLabel="Teslim tarihini temizle"
         />
-        <EditHoldMenuButton orderId={order.id} />
         <Pressable
           onPress={onOpenMeasurement}
           accessibilityRole="button"
