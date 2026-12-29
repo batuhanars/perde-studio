@@ -294,17 +294,15 @@ const { onFocusOutside, onPointerDownOutside } = useSheetOpenGuard(() => props.o
               </Button>
             </template>
             <template v-else-if="detailKind === 'color'">
-              <input
-                type="color"
-                value="#ffffff"
-                :aria-label="$t('records.measureEdit.add.ribbonColor')"
-                class="h-9 w-14 cursor-pointer rounded-md border"
-                @change="chooseDetail(($event.target as HTMLInputElement).value)"
+              <ColorField
+                :value="null"
+                :title="$t('records.measureEdit.add.ribbonColor')"
+                content-class="canvas-light"
+                @select="chooseDetail"
               />
               <Button type="button" variant="outline" @click="chooseDetail(null)">
                 {{ $t('records.measureEdit.add.noColor') }}
               </Button>
-              <RecentColors class="w-full" @pick="chooseDetail" />
             </template>
             <Button v-else type="button" variant="outline" @click="chooseDetail(null)">
               {{ $t('records.measureEdit.add.confirm') }}

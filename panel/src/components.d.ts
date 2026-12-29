@@ -56,6 +56,8 @@ declare module 'vue' {
     Checkbox: typeof import('./components/ui/checkbox/Checkbox.vue')['default']
     CityCombobox: typeof import('./components/shared/CityCombobox.vue')['default']
     CodeInput: typeof import('./components/shared/CodeInput.vue')['default']
+    ColorField: typeof import('./components/shared/ColorField.vue')['default']
+    ColorPickerDialog: typeof import('./components/shared/ColorPickerDialog.vue')['default']
     ConfirmDialog: typeof import('./components/shared/ConfirmDialog.vue')['default']
     DataTable: typeof import('./components/shared/DataTable.vue')['default']
     DateRangePicker: typeof import('./components/shared/DateRangePicker.vue')['default']

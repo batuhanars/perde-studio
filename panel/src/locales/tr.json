@@ -1,4 +1,13 @@
 {
+  "colorPicker": {
+    "pick": "Renk Seç",
+    "none": "Renk seçilmedi",
+    "area": "Doygunluk ve parlaklık",
+    "hue": "Renk tonu",
+    "clear": "Temizle",
+    "confirm": "Tamam",
+    "description": "Rengi seçip Tamam'a basın."
+  },
   "firstHundred": {
     "badge": "İlk 100",
     "tip": "Perde Studio'nun ilk 100 firmasından birisiniz."
@@ -1468,7 +1477,6 @@
       "options": {
         "title": "Seçenekler",
         "description": "Değişiklikler anında kaydedilir.",
-        "clear": "Rengi Kaldır",
         "recentColors": "Son kullanılanlar",
         "recentColor": "Son kullanılan renk, {hex}",
         "none": "Bu ürünün seçeneği yok.",

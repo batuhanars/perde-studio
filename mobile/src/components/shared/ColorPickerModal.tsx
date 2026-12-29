@@ -4,7 +4,7 @@ import { type GestureResponderEvent, Modal, Pressable, useWindowDimensions, View
 
 import { recentColors } from '@shared/domain/recentColors';
 import { useMeasurementStore } from '../../store/measurementStore';
-import { hexToHsv, hsvToHex, type Hsv } from '../../theme/colorMath';
+import { hexToHsv, hsvToHex, type Hsv } from '@shared/lib/colorMath';
 import { clampWidth, LAYOUT, TOUCH } from '../../theme/layout';
 import { AppText } from '../ui/AppText';
 import { MaterialIcons } from '../ui/Icon';

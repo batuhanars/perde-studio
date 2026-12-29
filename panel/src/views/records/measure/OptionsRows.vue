@@ -68,29 +68,13 @@ async function choose(choice: ChipChoice): Promise<void> {
       </span>
       <div class="flex min-h-10 min-w-0 flex-1 flex-wrap items-center gap-2">
         <template v-if="row.kind === 'color'">
-          <input
-            type="color"
-            :value="row.value ?? '#ffffff'"
+          <ColorField
+            :value="row.value"
+            :title="row.dialogTitle"
             :disabled="readOnly"
-            :aria-label="row.dialogTitle"
-            class="h-11 w-14 cursor-pointer rounded-md border bg-white"
-            @change="perform(row.set(($event.target as HTMLInputElement).value))"
-          />
-          <Button
-            v-if="row.value !== null"
-            type="button"
-            size="sm"
-            variant="outline"
-            :disabled="readOnly"
-            @click="perform(row.set(null))"
-          >
-            {{ $t('records.measureEdit.options.clear') }}
-          </Button>
-          <RecentColors
-            class="w-full"
-            :disabled="readOnly"
-            :selected="row.value"
-            @pick="(hex) => perform(row.set(hex))"
+            :content-class="stacked ? undefined : 'canvas-light'"
+            clearable
+            @select="(hex) => perform(row.set(hex))"
           />
         </template>
 
