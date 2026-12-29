@@ -14,9 +14,9 @@ export const site = {
   // Hukuki metin (contracts/landing) degisince burasi da degismeli: site yalniz landing/ degisince yayinlanir.
   tarih: '26 Aralık 2026',
   /** Yalnız gizlilik politikasının son güncelleme tarihi. */
-  tarihGizlilik: '28 Aralık 2026',
+  tarihGizlilik: '29 Aralık 2026',
   /** Yalnız KVKK metninin son güncelleme tarihi. */
-  tarihKvkk: '28 Aralık 2026',
+  tarihKvkk: '29 Aralık 2026',
   // PM yayindan once doldurur:
   ilIlce: 'Uşak/Merkez',
   il: 'Uşak',

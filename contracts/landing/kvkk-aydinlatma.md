@@ -10,20 +10,23 @@
 
 ## 2. Hangi verileri işliyoruz?
 
-**Hesap ve abonelik bilgileri:** Perde Studio tablet uygulamasını ve panel.perdestudio.com.tr web panelini kullanan kişilerin ad soyadı, e-postası, cep telefonu, parolası (şifrelenmiş olarak), bağlı olduğu firma, firmanın adı, telefonu ve şehri; KVKK Aydınlatma Metni ve Kullanım Koşulları onay kaydı (belge, sürüm, tarih); abonelik bilgisi (paket, başlangıç ve bitiş tarihi, ödeme referans kodu) ve Panelden bildirilen havale ödemeleri (paket, tutar, varsa not). Bu veriler bakımından **veri sorumlusu biziz**.
+**Hesap ve abonelik bilgileri:** Perde Studio tablet ve telefon uygulamasını ve panel.perdestudio.com.tr web panelini kullanan kişilerin ad soyadı, e-postası, cep telefonu, parolası (şifrelenmiş olarak), bağlı olduğu firma, firmanın adı, telefonu ve şehri; KVKK Aydınlatma Metni ve Kullanım Koşulları onay kaydı (belge, sürüm, tarih); abonelik bilgisi (paket, başlangıç ve bitiş tarihi, ödeme referans kodu) ve Panelden bildirilen havale ödemeleri (paket, tutar, varsa not). Bu veriler bakımından **veri sorumlusu biziz**.
 
 **Destek talepleri:** Panelden açılan destek taleplerinin kategorisi, konusu, yazışmaları ve tarihleri. Bu veriler bakımından **veri sorumlusu biziz**.
 
-**Uygulamaya girilen iş verileri:** müşteri adı, telefonu, adresi, notlar, sipariş ve ölçü bilgileri, imzalar, girilirse T.C. kimlik numarası, firma ve vergi bilgileri. Bu veriler kullanıcının tabletinde ve firmasına ait bulut alanında saklanır. Bu veriler bakımından **veri sorumlusu, verileri giren perde işletmesidir**; biz bu verileri yalnız işletme adına, hizmeti sunmak için saklayan **veri işleyeniz**.
+**Uygulamaya girilen iş verileri:** müşteri adı, telefonu, adresi, notlar, sipariş ve ölçü bilgileri, imzalar, girilirse T.C. kimlik numarası, firma ve vergi bilgileri. Bu veriler kullanıcının cihazında ve firmasına ait bulut alanında saklanır. Bu veriler bakımından **veri sorumlusu, verileri giren perde işletmesidir**; biz bu verileri yalnız işletme adına, hizmeti sunmak için saklayan **veri işleyeniz**.
 
 **Kullanım durumu ve görüşme notları:** firmanın uygulamayı ya da web paneli en son açtığı ve en son sipariş oluşturduğu zaman; firmayla yapılan görüşmelere ilişkin kısa notlar ve hatırlatma günü. Bu veriler bakımından **veri sorumlusu biziz**.
 
-**Teknik kayıtlar:** uygulamanın sunucusuna, web paneline ve perdestudio.com.tr sitesine bağlanırken oluşan IP adresi, tarayıcı ve cihaz bilgisi, bağlantı zamanı. Tablet uygulaması açıldığında ayrıca: uygulama sürümü, Android sürümü, cihazın markası ve modeli ile uygulamaya özel rastgele bir cihaz kimliği. Bu kimlik cihazın seri numarası ya da reklam kimliği değildir. Ayrıca işlem kayıtları (işlemi yapan kullanıcı, işlem türü, zamanı, kaynağı, iş numarası) ve hata kayıtları (hata türü, ekran, sürüm, teknik ayrıntı).
+**Teknik kayıtlar:** uygulamanın sunucusuna, web paneline ve perdestudio.com.tr sitesine bağlanırken oluşan IP adresi, tarayıcı ve cihaz bilgisi, bağlantı zamanı. Uygulama açıldığında ayrıca: uygulama sürümü, Android sürümü, cihazın markası ve modeli ile uygulamaya özel rastgele bir cihaz kimliği. Bu kimlik cihazın seri numarası ya da reklam kimliği değildir. Ayrıca işlem kayıtları (işlemi yapan kullanıcı, işlem türü, zamanı, kaynağı, iş numarası) ve hata kayıtları (hata türü, ekran, sürüm, teknik ayrıntı).
+
+**Bildirim adresi:** uygulamada bildirimleri açarsanız cihazınızın bildirim adresi. Bu veri bakımından **veri sorumlusu biziz**.
 
 ## 3. İşleme amaçları ve hukuki sebep
 
 - **Hesap ve abonelik bilgileri:** hesabın açılması, girişin sağlanması, aboneliğin ve ödemelerin yürütülmesi, hizmetle ilgili e-postaların (doğrulama, parola sıfırlama, süre hatırlatması, hesap silme bildirimi) gönderilmesi. Hukuki sebep: KVKK madde 5/2(c), bir sözleşmenin kurulması veya ifasıyla doğrudan ilgili olması.
 - **Destek talepleri:** taleplerinizin cevaplanması, sorunların giderilmesi ve cevabın e-postayla bildirilmesi. Hukuki sebep: madde 5/2(c), hizmet sözleşmesinin ifası.
+- **Bildirim adresi:** yaklaşan randevu ve teslimleri hatırlatmak, destek cevaplarını ve duyuruları iletmek. Hukuki sebep: madde 5/2(c), hizmet sözleşmesinin ifası.
 - **Onay ve ödeme kayıtlarının saklanması:** hangi koşulların kabul edildiğinin ispatı ve vergi mevzuatındaki saklama yükümlülüğü. Hukuki sebep: madde 5/2(ç), hukuki yükümlülüğün yerine getirilmesi ve 5/2(e), bir hakkın tesisi, kullanılması veya korunması.
 - **İş verilerinin saklanması ve eşitlenmesi:** verinin kaybolmaması ve aynı firmanın cihazları arasında eşitlenmesi. Hukuki sebep: madde 5/2(c), hizmet sözleşmesinin ifası (işletme adına, veri işleyen sıfatıyla).
 - **Kullanım durumu ve görüşme notları:** kullanımda takılan firmalara yardım teklif etmek ve abonelik ilişkisini yürütmek. Hukuki sebep: madde 5/2(f), temel hak ve özgürlüklerinize zarar vermemek kaydıyla **meşru menfaatimiz**.
@@ -32,11 +35,11 @@
 
 ## 4. Toplama yöntemi
 
-Hesap bilgileri, web panelde kayıt olurken sizden alınır; abonelik ve ödeme bilgileri Panelde işlem yaptıkça, destek yazışmaları Panelden talep açıp cevap yazdıkça oluşur. İş verileri, uygulamaya girildiğinde elektronik ortamda toplanır ve internet olduğunda buluta iletilir. Teknik kayıtlar bağlantı sırasında otomatik yollarla oluşur. Görüşme notlarını, sizinle yaptığımız görüşmelere göre biz yazarız.
+Hesap bilgileri, web panelde kayıt olurken sizden alınır; abonelik ve ödeme bilgileri Panelde işlem yaptıkça, destek yazışmaları Panelden talep açıp cevap yazdıkça oluşur. İş verileri, uygulamaya girildiğinde elektronik ortamda toplanır ve internet olduğunda buluta iletilir. Teknik kayıtlar bağlantı sırasında, bildirim adresi ise uygulamada bildirimleri açtığınızda otomatik yollarla oluşur. Görüşme notlarını, sizinle yaptığımız görüşmelere göre biz yazarız.
 
 ## 5. Aktarım
 
-- Hizmeti sunmak için çalıştığımız sağlayıcılar: **Supabase, Inc.** (bulut veritabanı ve giriş hizmeti; veriler Avrupa Birliği'nde, İrlanda'daki Amazon Web Services sunucularında saklanır), **Cloudflare, Inc.** (web sitesinin ve web panelin yayını ve güvenliği; şifreli gece yedeklerinin Avrupa'daki sunucularda saklanması), **Resend, Inc.** (hizmet e-postalarının gönderimi; ABD) ve **GitHub, Inc.** (gece yedeğini ve e-posta gönderimini çalıştıran otomatik işler; ABD). Bu hizmet sağlayıcılar yurt dışında yerleşik olduğundan bu aktarım **yurt dışına aktarım** niteliğindedir ve KVKK madde 9 kapsamındadır; bu madde uyarınca gerekli güvenceler sağlanır.
+- Hizmeti sunmak için çalıştığımız sağlayıcılar: **Supabase, Inc.** (bulut veritabanı ve giriş hizmeti; veriler Avrupa Birliği'nde, İrlanda'daki Amazon Web Services sunucularında saklanır), **Cloudflare, Inc.** (web sitesinin ve web panelin yayını ve güvenliği; şifreli gece yedeklerinin Avrupa'daki sunucularda saklanması), **Resend, Inc.** (hizmet e-postalarının gönderimi; ABD), **GitHub, Inc.** (gece yedeğini ve e-posta gönderimini çalıştıran otomatik işler; ABD) ve **Google LLC** (uygulama bildirimlerinin iletilmesi). Bu hizmet sağlayıcılar yurt dışında yerleşik olduğundan bu aktarım **yurt dışına aktarım** niteliğindedir ve KVKK madde 9 kapsamındadır; bu madde uyarınca gerekli güvenceler sağlanır.
 - Kanunen yetkili kamu kurumlarına, yalnız yasal bir zorunluluk olduğunda.
 
 Verileriniz bunun dışında kimseyle paylaşılmaz, satılmaz, reklam için kullanılmaz.
@@ -49,6 +52,7 @@ Verileriniz bunun dışında kimseyle paylaşılmaz, satılmaz, reklam için kul
 - Uygulamada silinen bir müşteri ya da siparişin kişisel bilgileri buluttaki kayıttan da temizlenir.
 - Teknik kayıtlar, hizmetin gerektirdiği kısa süre boyunca tutulur. İşlem ve hata kayıtları 90 gün saklanır; hesap silinince silinir.
 - Cihaz bilgileri, görüşme notları ve destek yazışmaları hesap açık olduğu sürece saklanır, hesap silinince silinir. Web paneline ait tarayıcı bilgisi, oturum kapatılınca silinir.
+- Bildirim adresi, bildirimler kapatılınca, çıkış yapılınca ya da hesap silinince silinir.
 
 ## 7. Haklarınız
 

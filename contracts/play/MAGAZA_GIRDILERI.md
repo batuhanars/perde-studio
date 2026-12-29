@@ -111,6 +111,9 @@ Seçilmeyenler: konum, web geçmişi, mesajlar, ses, dosyalar, takvim, kişiler,
 İkisi de: Toplanır **Evet** · Paylaşılır **Hayır** · Geçici işleme **Hayır** · aktarımda şifreli · hesap silinince silinir.
 Karar (2026-12-19): sürüm/model "Teşhisler" altında (Google tanımı "teknik teşhis"; "Diğer" listede karşılığı olmayan veri için). Kilitlenme günlükleri ve "Diğer uygulama performans verileri" seçilmedi. Amaç ikisinde de yalnız Uygulama işlevi (destek ve sürüm takibi; analiz/reklam yok). Gerekçe cümlesi: "Reklam, analiz ve çökme raporu SDK'sı yok; konum toplanmaz. Uygulama sürümü, cihaz modeli ve uygulamaya özel rastgele bir kimlik destek ve sürüm takibi için firmanın hesabıyla saklanır."
 
+### 5b. Uygulama bildirimi (FCM) ile eklenecekler — sahibi, telefonlu AAB yüklenirken
+"Cihaz veya diğer kimlikler" zaten seçili (bildirim adresi de bu türe girer). Tek değişiklik: amaçlara **Geliştirici iletişimleri** eklenir (duyurular bildirimle de gider). Paylaşılır **Hayır** kalır: Google hizmet sağlayıcı. İzinlere `POST_NOTIFICATIONS` eklendi.
+
 İzinler (`dumpsys` 2026-10-21, 1.0.18'de üç `uses-feature required=false`): INTERNET, ACCESS_NETWORK_STATE, VIBRATE + kütüphane iç izni; kamera, mikrofon, konum yok. Logo ve yedek dosyası sistem seçicileriyle, izinsiz.
 
 ## 6. Kapalı test
