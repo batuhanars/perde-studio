@@ -3108,7 +3108,7 @@ Taslak `contracts/TELEFON_T0_CONTRACT.md`. Aynı uygulama telefonda sade düzenl
 - [x] DS1: duyuruda alıcı seçimi, okundu bilgisi, sunucu (`contracts/DUYURU_SECIM_CONTRACT.md`)
 - [x] DS2: duyuruda alıcı seçimi, panel
 - [x] Telefonda giriş ekranı rozeti büyütüldü (sonraki AAB, kod 42)
-- [ ] PS4: panel telefon görünümü, iş sayfası, ölçü, küçük düzeltmeler (DS turundan sonra)
+- [x] PS4: panel telefon görünümü, iş sayfası, ölçü, küçük düzeltmeler (DS turundan sonra)
 - [x] Yayın: AT6 sonrası AAB yeniden alındı, mağaza metnindeki iki cümle güncellendi
 - [x] Yayın: Play'e yükleme + Veri güvenliği formu (sahibi, 2026-12-29; 1.0.40 / kod 41 YAYINDA)
 - [x] Telefonda Ürünler: süzgeç çipleri tek satır, yana kayar (1.0.40 / kod 41, incelemedeki kod 40'ın yerine)
