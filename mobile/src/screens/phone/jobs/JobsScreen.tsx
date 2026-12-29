@@ -2,11 +2,13 @@ import { useRouter } from 'expo-router';
 import { useDeferredValue, useMemo, useState } from 'react';
 import { FlatList, Pressable, View } from 'react-native';
 
-import type { DateRange } from '@shared/domain/archiveSearch';
-import { CUSTOMER_STATUS_FILTERS, matchesOrderStatus, type CustomerStatusFilter } from '@shared/domain/customerStatus';
+import type { DateRange, OrderResult } from '@shared/domain/archiveSearch';
+import { CUSTOMER_STATUS_FILTERS, groupJobs, matchesOrderStatus, type CustomerGroupKey, type CustomerStatusFilter } from '@shared/domain/customerStatus';
 import { AppText } from '../../../components/ui/AppText';
 import { useAccountReadOnly } from '../../../store/authStore';
+import { useCustomerGroupStore } from '../../../store/customerGroupStore';
 import { TOUCH } from '../../../theme/layout';
+import { CustomerGroupHeader } from '../../customers/components/CustomerGroupHeader';
 import { SearchField } from '../../customers/components/CustomerSearchParts';
 import { useArchiveSearch } from '../../customers/useArchiveSearch';
 import { PhoneButton } from '../PhoneButton';
@@ -16,14 +18,34 @@ import { JobRow } from './JobRow';
 /** Bütün tarihler: aralık verilince `searchArchive` eşleşen her işi satır olarak döner (yeniden eskiye). */
 const ALL_DATES: DateRange = { from: '0000-01-01', to: '9999-12-31' };
 
-/** İşler sekmesi: arama + durum çipleri + iş listesi (arşivliler hariç). */
+type ListItem = { kind: 'group'; key: CustomerGroupKey; text: string; open: boolean } | { kind: 'job'; job: OrderResult };
+
+const itemKey = (item: ListItem) => (item.kind === 'group' ? `group:${item.key}` : item.job.order.id);
+
+/**
+ * İşler sekmesi: arama + durum çipleri + iş listesi (arşivliler hariç). Arama boş ve çip "Tümü" iken
+ * tabletteki müşteri grupları (Devam eden · Tamamlandı · İptal); aksi halde düz liste.
+ */
 export function JobsScreen() {
   const router = useRouter();
   const readOnly = useAccountReadOnly();
   const [query, setQuery] = useState('');
   const [status, setStatus] = useState<CustomerStatusFilter>('all');
-  const { result } = useArchiveSearch('all', useDeferredValue(query), ALL_DATES);
-  const rows = useMemo(() => result.orders.filter(({ order }) => matchesOrderStatus(order, status)), [result, status]);
+  const deferredQuery = useDeferredValue(query);
+  const { result } = useArchiveSearch('all', deferredQuery, ALL_DATES);
+  const collapsed = useCustomerGroupStore((state) => state.collapsed);
+  const toggleGroup = useCustomerGroupStore((state) => state.toggle);
+  const grouped = deferredQuery.trim() === '' && status === 'all';
+  const items = useMemo<ListItem[]>(() => {
+    if (!grouped) {
+      return result.orders.filter(({ order }) => matchesOrderStatus(order, status)).map((job) => ({ kind: 'job', job }));
+    }
+    return groupJobs(result.orders).flatMap(({ key, label, jobs }): ListItem[] => {
+      const open = !collapsed.includes(key);
+      const header: ListItem = { kind: 'group', key, text: `${label} · ${jobs.length}`, open };
+      return open ? [header, ...jobs.map((job): ListItem => ({ kind: 'job', job }))] : [header];
+    });
+  }, [result, status, grouped, collapsed]);
 
   return (
     <View className="flex-1 bg-surface">
@@ -49,17 +71,21 @@ export function JobsScreen() {
         </View>
       </View>
       <FlatList
-        data={rows}
-        keyExtractor={(row) => row.order.id}
+        data={items}
+        keyExtractor={itemKey}
         keyboardShouldPersistTaps="handled"
         contentContainerStyle={{ gap: 10, paddingHorizontal: 16, paddingBottom: 16 }}
-        renderItem={({ item }) => (
-          <JobRow
-            order={item.order}
-            customerName={item.customer?.name ?? '—'}
-            onPress={() => router.push(`/orders/${item.order.id}/summary`)}
-          />
-        )}
+        renderItem={({ item }) =>
+          item.kind === 'group' ? (
+            <CustomerGroupHeader text={item.text} open={item.open} onPress={() => toggleGroup(item.key)} />
+          ) : (
+            <JobRow
+              order={item.job.order}
+              customerName={item.job.customer?.name ?? '—'}
+              onPress={() => router.push(`/orders/${item.job.order.id}/summary`)}
+            />
+          )
+        }
         ListHeaderComponent={readOnly ? null : <PhoneButton label="+ Yeni İş" tone="dashed" onPress={() => router.push('/jobs/new')} />}
         ListEmptyComponent={
           <AppText variant="subtitle" className="mt-8 text-center">

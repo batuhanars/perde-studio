@@ -117,6 +117,21 @@ export function groupCustomers<T extends { id: string }>(
   });
 }
 
+export interface JobGroup<T> {
+  key: CustomerGroupKey;
+  label: string;
+  jobs: T[];
+}
+
+/** Telefonun iş listesi: müşteri gruplarının aynısı, iş başına. Grup içi sıra listeninki; boş grup dönmez. */
+export function groupJobs<T extends { order: Parameters<typeof matchesOrderStatus>[0] }>(jobs: readonly T[]): JobGroup<T>[] {
+  return CUSTOMER_GROUPS.flatMap(({ key, label, filter }) => {
+    if (filter === null) return [];
+    const list = jobs.filter(({ order }) => matchesOrderStatus(order, filter));
+    return list.length === 0 ? [] : [{ key, label, jobs: list }];
+  });
+}
+
 /** Gruplar yalnız süzgeç yokken görünür: arama boş, tarih yok, iki çip satırı da "Tümü". */
 export function isUnfilteredCustomerList(filters: {
   query: string;

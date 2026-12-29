@@ -1,5 +1,5 @@
 import {
-  CUSTOMER_STATUS_FILTERS, customerStatusSummaries, groupCustomers, isUnfilteredCustomerList, matchesCustomerStatus, moreOpenLabel,
+  CUSTOMER_STATUS_FILTERS, customerStatusSummaries, groupCustomers, groupJobs, isUnfilteredCustomerList, matchesCustomerStatus, moreOpenLabel,
   type CustomerOrderForStatus,
 } from './customerStatus';
 import { cancelledOrder, isOrderOpen, orderBadge, uncancelledOrder, type Order } from './order';
@@ -88,6 +88,19 @@ describe('groupCustomers (Müşteri Gruplama §1)', () => {
   it('boş grup dönmez', () => {
     expect(ids(groupCustomers([{ id: 'acik' }], summaries))).toEqual([['active', ['acik']]]);
     expect(groupCustomers([], summaries)).toEqual([]);
+  });
+
+  it('işler: her iş tek grupta, sıra korunur, boş grup yok', () => {
+    const jobs = [
+      { order: o('a', 'c', 4, { lockedAt: 'x' }) },
+      { order: o('b', 'c', 3) },
+      { order: o('c', 'c', 2, { lockedAt: 'x', cancelledAt: 'y' }) },
+      { order: o('d', 'c', 1) },
+    ];
+    const shape = groupJobs(jobs).map((g) => [g.label, g.jobs.map((j) => j.order.id)]);
+    expect(shape).toEqual([['Devam eden', ['b', 'd']], ['Tamamlandı', ['a']], ['İptal', ['c']]]);
+    expect(groupJobs(jobs.slice(1, 2)).map((g) => g.key)).toEqual(['active']);
+    expect(groupJobs([])).toEqual([]);
   });
 
   it('gruplama yalnız hiçbir süzgeç yokken', () => {
