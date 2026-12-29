@@ -66,7 +66,7 @@ export function JobsScreen() {
         )}
         ListEmptyComponent={
           <AppText variant="subtitle" className="mt-8 text-center">
-            Bu aramaya uyan iş yok.
+            {query.trim() === '' && status === 'all' ? 'Henüz iş yok. Yeni İş ile ilk işinizi açın.' : 'Bu aramaya uyan iş yok.'}
           </AppText>
         }
       />

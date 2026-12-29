@@ -166,7 +166,9 @@ export function PhoneMeasureScreen({ order }: { order: Order }) {
         </ScrollView>
       </View>
 
-      {quick.notice !== null && <NoticeBar message={quick.notice.message} onUndo={quick.notice.undo} />}
+      {quick.notice !== null && (
+        <NoticeBar message={quick.notice.message} onUndo={quick.notice.undo} bottomInset={keypadOpen ? 0 : bottom} />
+      )}
       <Keypad
         quick={quick}
         onCopy={copyWindow}

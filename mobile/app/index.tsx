@@ -1,6 +1,5 @@
 import { Redirect } from 'expo-router';
 
-
 /**
  * Kök route artık müşteri listesine yönlendiriyor (Sipariş Akışı Tur 1b,
  * contract §3: "açılış ekranı müşteri listesi olur"). Ölçü Ekranı kendi
