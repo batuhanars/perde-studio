@@ -182,12 +182,16 @@ Hesap menüsü: ad, firma, senkron durumu, bildirimler, parola değiştir, Çık
 **Kural:** yazı her zaman yanında kalır; aynı eylem her yerde aynı ikon (tek eşleme dosyası); ikon süs içinse ekran okuyucuya okunmaz; hesap ve tutar satırlarına ikon konmaz. WhatsApp markasının logosu yoksa genel sohbet ikonu; yeni paket yok.
 
 **AT4b kabul**
-- [ ] tsc temiz, jest tamamı geçer; yeni testler: hafta geçişi, form kuralı, aynı kimlikle yeniden deneme, çevrimdışı ret, senkronlanmamış müşteri, salt okunur
+- [x] tsc temiz, jest tamamı geçer; yeni testler: hafta geçişi, form kuralı, aynı kimlikle yeniden deneme, çevrimdışı ret, senkronlanmamış müşteri, salt okunur
 - [ ] 360 ve 411 dp, karanlık modda: telefonda eklenen, düzeltilen, yapılan ve silinen randevu panelde aynı görünür, tersi de
-- [ ] Tablet: ikonlu ekranlar 1280x800'de, düğme yerleri ve metinler bugünküyle aynı
+- [x] Tablet: ikonlu ekranlar 1280x800'de, düğme yerleri ve metinler bugünküyle aynı
 - [ ] Sahibi kendi telefonunda dener
 
 **Sonraki iş:** panelin sade (telefon) görünümünde aynı sekme düzeni ve Takvim; sahibi uygulamayı onaylayınca.
+
+**Düzen değişikliği (sahibi onayı 2026-12-29):** Yeni İş üst alandan ve Randevu Ekle alt şeritten kalktı. Sağ altta ekleme düğmesi: Bugün'de `+` (üstünde Yeni İş ve Randevu Ekle belirir), İşler'de "+ Yeni İş", Takvim'de "+ Randevu" (`PhoneFab`). Üstte beş sekmede de zil ve en sağda dişli (hesap menüsü); avatar ve firma adı kalktı.
+**PM denetimi 2026-12-29:** jest 3579/3579. Emülatörde 360 dp: randevu ekleme, düzenleme, yapıldı/geri al, silme, çevrimdışı ret ve yeniden kaydetme; geri tuşu ekleme düğmesini kapatır. Tablet 1280x800 ikonları görüldü.
+**Denenmedi:** 411 dp, panelde aynı randevunun görünmesi, yeni müşteriyle randevu, hafta şeridini kaydırma.
 
 ## 7. Yayın
 - Telefonlara AT1–AT5 bitince ve sahibi onaylayınca açılır.
