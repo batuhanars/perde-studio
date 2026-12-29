@@ -132,6 +132,6 @@ Karar (2026-12-19): sürüm/model "Teşhisler" altında (Google tanımı "teknik
 - İlk sürüm: `versionCode 1`, `versionName 1.0.0`. Sonraki derlemelerde EAS `versionCode`'u kendiliğinden artırır (P4, `autoIncrement`).
 - Sürüm notu (tr-TR, ≤500):
   İlk Play sürümü. Ölçü ekranı, sipariş özeti, teklif ve imalat föyü PDF'i, sözleşme ve imza, kumaş kataloğu, yedekleme.
-- **1.0.39 (kod 40) sürüm notu:**
+- **1.0.40 (kod 41, 1.0.39'un yerine) sürüm notu:**
   Perde Studio artık telefonda. Ölçü alın, perdeyi ve fiyatı girin, teklifi gönderin, sözleşmeyi imzalatın; işlerinizi, takviminizi, bekleyen ürünleri ve alacaklarınızı cebinizden takip edin. Tablete Takvim geldi. Randevu ve teslim yaklaşınca uygulama kapalıyken de bildirim gelir.
 - Perdeci geçişi (bir kez): eski uygulamada **Yedek Al** → Drive · Play'den Perde Studio'yu kur · Yedekleme → **Geri Yükle** · müşteri, sipariş, katalog, firma ayarları, logo, imzalar yerinde mi bak · eski uygulamayı kaldır. Geçişten önce prova PM'de (Play contract §5a kalan 1).

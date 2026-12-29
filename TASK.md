@@ -3102,9 +3102,11 @@ Taslak `contracts/TELEFON_T0_CONTRACT.md`. Aynı uygulama telefonda sade düzenl
 - [ ] AT6: sahibi kendi telefonunda imza atar
 - [x] AT6b: telefonda sözleşme maddesi girilir (Belgeler → Sözleşme ve hesap menüsü); klavye açıkken Kaydet görünür ve ilk dokunuşta çalışır
 - [x] AT6c: Bugün ve Takvim bölümleri açılıp kapanır, seçim cihazda kalır; kayıtlar Randevular / Gelecek Ürünler / Diğer diye ayrılır (tablet Takvim dahil)
-- [ ] Yayından sonra: panelin telefon görünümü uygulamanın yeni düzenine uyarlanır (Yeni İş düğmesi, Takvim, bildirim zili, dişli; sahibi, 2026-12-29)
+- [ ] PS1: panel telefon görünümü, kabuk ve Bugün (`contracts/PANEL_TELEFON_DUZEN_CONTRACT.md`)
+- [ ] PS2: panel telefon görünümü, Takvim
+- [ ] PS3: panel telefon görünümü, İşler, Ürünler, iş sayfası, ölçü
 - [x] Yayın: AT6 sonrası AAB yeniden alındı, mağaza metnindeki iki cümle güncellendi
 - [x] Yayın: Play'e yükleme + Veri güvenliği formu (sahibi, 2026-12-29; 1.0.39 / kod 40 incelemede)
-- [x] Telefonda Ürünler: süzgeç çipleri tek satır, yana kayar (1.0.39'dan sonra; sonraki AAB kod 41)
+- [x] Telefonda Ürünler: süzgeç çipleri tek satır, yana kayar (1.0.40 / kod 41, incelemedeki kod 40'ın yerine)
 - [ ] Yayından sonra: Android'de panelin telefon sürümü kapanır (contract §7)
 - [ ] Yayından sonra: telefonda koyu tema, ardından tablette tuval dışı ekranlar (contract §7)
