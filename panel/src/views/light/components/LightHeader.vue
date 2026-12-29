@@ -1,8 +1,9 @@
 <script setup lang="ts">
 import { ChevronLeft } from 'lucide-vue-next'
 import type { RouteLocationRaw } from 'vue-router'
+import LightHeaderTools from './LightHeaderTools.vue'
 
-/** Sade ekran başlığı; `back` verilirse geri düğmesi (geçmiş yoksa bu adrese). Sağ tarafa slot. */
+/** Sade ekran başlığı; `back` verilirse geri düğmesi (geçmiş yoksa bu adrese), yoksa sağda zil ve dişli. Ek düğme slotta. */
 defineProps<{ title: string; subtitle?: string; back?: RouteLocationRaw }>()
 const goBack = useGoBack()
 </script>
@@ -32,5 +33,6 @@ const goBack = useGoBack()
       <p v-if="subtitle" class="text-muted-foreground text-sm break-words">{{ subtitle }}</p>
     </div>
     <slot />
+    <LightHeaderTools v-if="!back" />
   </header>
 </template>

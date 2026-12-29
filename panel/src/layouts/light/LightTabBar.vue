@@ -1,15 +1,18 @@
 <script setup lang="ts">
-import { Bell, CalendarDays, ChartColumn, ClipboardList, PackageSearch } from 'lucide-vue-next'
+import {
+  CalendarCheck,
+  CalendarDays,
+  ChartColumn,
+  ClipboardList,
+  PackageSearch,
+} from 'lucide-vue-next'
 
 const route = useRoute()
-const { list } = useNotifications()
-const unread = computed(() => list.data.value?.unreadCount ?? 0)
-
 const tabs = [
-  { name: 'home', labelKey: 'light.tabs.today', icon: CalendarDays },
+  { name: 'home', labelKey: 'light.tabs.today', icon: CalendarCheck },
   { name: 'jobs', labelKey: 'light.tabs.jobs', icon: ClipboardList },
+  { name: 'calendar', labelKey: 'light.tabs.calendar', icon: CalendarDays },
   { name: 'supply', labelKey: 'light.tabs.supply', icon: PackageSearch },
-  { name: 'notifications', labelKey: 'notifications.title', icon: Bell },
   { name: 'report', labelKey: 'light.tabs.report', icon: ChartColumn },
 ]
 // İş sayfası İşler sekmesinin altındadır.
@@ -31,15 +34,7 @@ const active = computed(() =>
       :class="active === tab.name ? 'text-primary' : 'text-muted-foreground'"
       :aria-current="active === tab.name ? 'page' : undefined"
     >
-      <span class="relative">
-        <component :is="tab.icon" class="size-5" aria-hidden="true" />
-        <span
-          v-if="tab.name === 'notifications' && unread > 0"
-          class="bg-destructive absolute -top-1.5 -right-3 flex h-4 min-w-4 items-center justify-center rounded-full px-1 text-[10px] leading-none font-bold text-white dark:bg-red-700"
-        >
-          {{ unread > 9 ? '9+' : unread }}
-        </span>
-      </span>
+      <component :is="tab.icon" class="size-5" aria-hidden="true" />
       <span class="max-w-full truncate">{{ $t(tab.labelKey) }}</span>
     </RouterLink>
   </nav>

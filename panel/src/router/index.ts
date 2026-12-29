@@ -17,6 +17,10 @@ const measureViews = {
   full: lazyView(() => import('@/views/records/OrderMeasureEditView.vue')),
   light: lazyView(() => import('@/views/light/MeasureView.vue')),
 }
+const calendarViews = {
+  full: lazyView(() => import('@/views/calendar/CalendarView.vue')),
+  light: lazyView(() => import('@/views/light/CalendarView.vue')),
+}
 const documentViews = {
   full: lazyView(() => import('@/views/records/OrderDocumentView.vue')),
   light: lazyView(() => import('@/views/light/JobDocumentView.vue')),
@@ -187,8 +191,14 @@ const router = createRouter({
         {
           path: 'calendar',
           name: 'calendar',
-          component: () => import('@/views/calendar/CalendarView.vue'),
-          meta: { requiresAuth: true, companyOnly: true, titleKey: 'nav.calendar' },
+          component: switchedView(calendarViews),
+          meta: {
+            requiresAuth: true,
+            companyOnly: true,
+            titleKey: 'nav.calendar',
+            light: 'screen',
+            views: calendarViews,
+          },
         },
         {
           path: 'supply',

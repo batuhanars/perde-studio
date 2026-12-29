@@ -11,7 +11,7 @@ const unread = computed(() => list.data.value?.unreadCount ?? 0)
 
 <template>
   <div>
-    <LightHeader :title="t('notifications.title')" />
+    <LightHeader :title="t('notifications.title')" :back="{ name: 'home' }" />
     <div class="p-4 pt-0">
       <LoadingSkeleton v-if="list.isPending.value" variant="rows" :count="4" />
       <!-- Eldeki liste varken başarısız yenileme listeyi gizlemez. -->

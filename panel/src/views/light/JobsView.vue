@@ -57,9 +57,7 @@ const { page, pageCount, visible } = usePagedList(rows, [query, status])
 
 <template>
   <div>
-    <LightHeader :title="t('light.tabs.jobs')">
-      <NewJobButton />
-    </LightHeader>
+    <LightHeader :title="t('light.tabs.jobs')" />
     <div class="space-y-3 p-4">
       <Input
         v-model="query"
@@ -81,6 +79,8 @@ const { page, pageCount, visible } = usePagedList(rows, [query, status])
           {{ filter.label }}
         </Button>
       </div>
+
+      <NewJobButton />
 
       <QueryState
         skeleton="rows"

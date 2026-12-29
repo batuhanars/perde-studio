@@ -1937,7 +1937,8 @@
       "today": "Bugün",
       "jobs": "İşler",
       "supply": "Ürünler",
-      "report": "Rapor"
+      "report": "Rapor",
+      "calendar": "Takvim"
     },
     "supply": {
       "urgent": "Teslimi yakın",
@@ -1959,7 +1960,9 @@
       "notInShop": "{count} ürün mağazada değil",
       "allInShop": "Bütün ürünler mağazada",
       "receivables": "Alacaklar",
-      "noReceivables": "Bekleyen ödeme yok."
+      "noReceivables": "Bekleyen ödeme yok.",
+      "arrivals": "Gelecek Ürünler",
+      "other": "Diğer"
     },
     "jobs": {
       "search": "Ad, telefon veya iş numarası ara",
@@ -2132,6 +2135,15 @@
       "size": "Ölçü eksik",
       "price": "Fiyat eksik",
       "both": "Ölçü ve fiyat eksik"
+    },
+    "entry": {
+      "add": "Randevu Ekle",
+      "edit": "Düzenle",
+      "undo": "Geri Al"
+    },
+    "fab": {
+      "add": "Ekle",
+      "close": "Eklemeyi kapat"
     }
   },
   "secondStep": {
