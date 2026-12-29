@@ -56,7 +56,7 @@ function dayBox(daysLeft: number): { value: string; unit: string } {
     <div class="space-y-4">
       <CollapsibleSection
         id="today.deliveries"
-        :title="t('report.upcoming')"
+        :title="t('light.today.deliveries')"
         :count="deliveries.length"
         :urgent="deliveries.some(isUrgent)"
       >

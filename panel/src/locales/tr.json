@@ -1962,7 +1962,8 @@
       "receivables": "Alacaklar",
       "noReceivables": "Bekleyen ödeme yok.",
       "arrivals": "Gelecek Ürünler",
-      "other": "Diğer"
+      "other": "Diğer",
+      "deliveries": "Yaklaşan Teslimler"
     },
     "jobs": {
       "search": "Ad, telefon veya iş numarası ara",
@@ -2144,6 +2145,13 @@
     "fab": {
       "add": "Ekle",
       "close": "Eklemeyi kapat"
+    },
+    "calendar": {
+      "noAgenda": "Randevu yok.",
+      "deliveries": "Teslimler",
+      "today": "Bugün",
+      "pickDate": "{week}, tarih seç",
+      "marked": "{day}, kayıt var"
     }
   },
   "secondStep": {
