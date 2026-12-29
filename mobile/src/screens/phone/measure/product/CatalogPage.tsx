@@ -97,10 +97,11 @@ export function CatalogPage({ layer, readOnly, onPick }: CatalogPageProps) {
         }}
       />
 
-      {!readOnly && (
+      {/* Klavye açıkken yer listeye kalır. */}
+      {!readOnly && keyboardHeight === 0 && (
         <View
           className="gap-2 border-t border-line bg-surface px-3 pt-2"
-          style={{ paddingBottom: keyboardHeight > 0 ? 8 : withBottomInset(8, bottom) }}
+          style={{ paddingBottom: withBottomInset(8, bottom) }}
         >
           <PhoneButton label="Yeni kayıt ekle" tone="dashed" onPress={() => setFormOpen(true)} />
           {layer.pricing.fabricId !== null && <PhoneButton label="Seçimi kaldır" tone="outline" onPress={() => onPick(null)} />}

@@ -106,12 +106,12 @@ export function ProductExtras({ win, main, layer, readOnly, section, onToggle, o
           onPress={() => store().setLayerIncluded(win.id, layer.id, !layer.included)}
           disabled={readOnly}
           accessibilityRole="switch"
-          accessibilityLabel="Siparişe dahil"
+          accessibilityLabel="İşe dahil"
           accessibilityState={{ checked: layer.included, disabled: readOnly }}
           className="flex-row items-center justify-between gap-3"
           style={{ minHeight: TOUCH.rowMin }}
         >
-          <AppText className="font-sans-semibold text-[15px]">Siparişe dahil</AppText>
+          <AppText className="font-sans-semibold text-[15px]">İşe dahil</AppText>
           <ToggleSwitch on={layer.included} />
         </Pressable>
         {isMechanicalLayer(main) && glasses.length > 1 && (
