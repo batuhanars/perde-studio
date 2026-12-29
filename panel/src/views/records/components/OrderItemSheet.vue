@@ -78,7 +78,7 @@ async function cancel(): Promise<void> {
   >
     <div class="space-y-1.5">
       <Label for="item-name">{{ $t('records.order.money.item.name') }}</Label>
-      <Input id="item-name" v-model="name" autocomplete="off" />
+      <Input id="item-name" :placeholder="$t('examples.item')" v-model="name" autocomplete="off" />
     </div>
     <div class="space-y-1.5">
       <Label>{{ $t('records.order.money.item.unit') }}</Label>

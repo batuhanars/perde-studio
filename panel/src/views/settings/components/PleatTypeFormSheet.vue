@@ -84,6 +84,7 @@ async function save(): Promise<void> {
             <Label for="pleat-name">{{ $t('settings.pleat.name') }}</Label>
             <Input
               id="pleat-name"
+              :placeholder="$t('examples.pleat')"
               v-model="name"
               autocomplete="off"
               autofocus

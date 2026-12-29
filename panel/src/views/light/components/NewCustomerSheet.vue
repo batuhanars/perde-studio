@@ -49,15 +49,34 @@ function submit(): void {
     <form class="space-y-4" @submit.prevent="submit">
       <div class="space-y-1.5">
         <Label for="new-job-name">{{ $t('records.customerForm.name') }}</Label>
-        <Input id="new-job-name" v-model="name" class="h-11" autocomplete="off" />
+        <Input
+          id="new-job-name"
+          :placeholder="$t('examples.name')"
+          v-model="name"
+          class="h-11"
+          autocomplete="off"
+        />
       </div>
       <div class="space-y-1.5">
         <Label for="new-job-phone">{{ $t('records.customerForm.phone') }}</Label>
-        <Input id="new-job-phone" v-model="phone" type="tel" class="h-11" autocomplete="off" />
+        <Input
+          id="new-job-phone"
+          :placeholder="$t('examples.phone')"
+          v-model="phone"
+          type="tel"
+          class="h-11"
+          autocomplete="off"
+        />
       </div>
       <div class="space-y-1.5">
         <Label for="new-job-address">{{ $t('records.customerForm.address') }}</Label>
-        <Input id="new-job-address" v-model="address" class="h-11" autocomplete="off" />
+        <Input
+          id="new-job-address"
+          :placeholder="$t('examples.address')"
+          v-model="address"
+          class="h-11"
+          autocomplete="off"
+        />
       </div>
       <AlertMessage v-if="errorText" variant="error">{{ errorText }}</AlertMessage>
       <Button type="submit" class="h-12 w-full" :disabled="!complete || busy">

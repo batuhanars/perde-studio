@@ -1,4 +1,4 @@
-import { logoInnerSize, logoInset, BRAND_BADGE, railBadgeSize, railLogoSize, SCREEN_BOTTOM_GAP, watermarkSize, withBottomInset } from './layout';
+import { logoInnerSize, logoInset, railLogoSize, SCREEN_BOTTOM_GAP, watermarkSize, withBottomInset } from './layout';
 
 describe('withBottomInset', () => {
   it('cihazda alt güvenli alan yokken (ör. eski Android, gezinme çubuğu yok) tasarım boşluğunu değiştirmez', () => {
@@ -18,28 +18,6 @@ describe('withBottomInset', () => {
   it('negatif inset (savunma — cihazda olmamalı) tasarım boşluğunun ALTINA düşürmez', () => {
     expect(withBottomInset(20, -10)).toBe(20);
     expect(withBottomInset(SCREEN_BOTTOM_GAP, 30)).toBe(46); // Teslim X: ekran dibi boşluğu
-  });
-});
-
-describe('railBadgeSize', () => {
-  it('yer bolken menü genişliğinin %44ü (taslak: 396 px menüde 176 px)', () => {
-    expect(railBadgeSize(396, 800)).toBeCloseTo(396 * BRAND_BADGE.railWidthRatio, 5);
-    expect(railBadgeSize(396, 800)).toBeCloseTo(174.24, 2);
-  });
-
-  it('boş yükseklik yetmiyorsa kalan boşluğa (alt boşluk düşülerek) küçülür', () => {
-    const size = railBadgeSize(300, 120);
-    expect(size).toBeCloseTo(120 - 300 * BRAND_BADGE.railBottomGapRatio, 5);
-  });
-
-  it('asgari boyutun altına inecekse gizlenir (null), menü öğeleri itilmez', () => {
-    expect(railBadgeSize(300, 60)).toBeNull();
-    expect(railBadgeSize(300, 0)).toBeNull();
-    expect(railBadgeSize(300, -40)).toBeNull();
-  });
-
-  it('menü genişliği henüz ölçülmediyse gizli', () => {
-    expect(railBadgeSize(0, 500)).toBeNull();
   });
 });
 

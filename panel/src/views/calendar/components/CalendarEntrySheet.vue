@@ -295,13 +295,23 @@ const customerFormOpen = ref(false)
               v-model="title"
               :maxlength="ENTRY_TITLE_MAX"
               autocomplete="off"
-              :placeholder="form.kind === 'arrival' ? $t('calendar.form.arrivalPlaceholder') : ''"
+              :placeholder="
+                form.kind === 'arrival'
+                  ? $t('calendar.form.arrivalPlaceholder')
+                  : $t('examples.entryTitle')
+              "
             />
           </div>
 
           <div class="space-y-1.5">
             <Label for="entry-note">{{ $t('calendar.form.note') }}</Label>
-            <TextArea id="entry-note" v-model="note" rows="3" :maxlength="ENTRY_NOTE_MAX" />
+            <TextArea
+              id="entry-note"
+              :placeholder="$t('examples.note')"
+              v-model="note"
+              rows="3"
+              :maxlength="ENTRY_NOTE_MAX"
+            />
           </div>
 
           <div v-if="entry && writable" class="flex flex-wrap gap-2 border-t pt-4">

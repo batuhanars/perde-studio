@@ -77,6 +77,7 @@ async function save(): Promise<void> {
             <Label for="clause-text">{{ $t('settings.contract.clauseLabel', { number }) }}</Label>
             <textarea
               id="clause-text"
+              :placeholder="$t('examples.clause')"
               v-model="text"
               rows="8"
               autofocus

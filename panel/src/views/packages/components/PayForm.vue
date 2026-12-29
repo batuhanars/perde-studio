@@ -62,6 +62,7 @@ async function submit(): Promise<void> {
       <Label for="pay-note">{{ $t('packages.pay.noteLabel') }}</Label>
       <textarea
         id="pay-note"
+        :placeholder="$t('examples.note')"
         v-model="note"
         :maxlength="MAX_NOTE_LENGTH"
         rows="3"

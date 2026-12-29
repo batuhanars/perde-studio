@@ -9,7 +9,7 @@ import { isLogoDataUri, shopInitials } from '@shared/domain/catalog';
 import { useCatalogStore } from '../../store/catalogStore';
 import { useSyncMode } from '../../store/syncMode';
 import { useSyncStore } from '../../store/syncStore';
-import { BRAND_BADGE, logoInnerSize, railBadgeSize, railLogoSize, TOUCH, withBottomInset } from '../../theme/layout';
+import { logoInnerSize, railLogoSize, TOUCH, withBottomInset } from '../../theme/layout';
 import { BackupPanel } from '../backup/BackupPanel';
 import { useBackupStatus } from '../backup/useBackupStatus';
 import { SyncPanel } from '../sync/SyncPanel';
@@ -99,11 +99,8 @@ export function AppRail() {
   const companyName = useCatalogStore((state) => state.settings.shopName);
   const logo = useCatalogStore((state) => state.settings.shopLogo);
   const [backupOpen, setBackupOpen] = useState(false);
-  // Marka rozeti (Rozet R1): menü genişliği ve öğelerin altında KALAN boşluk ölçülür.
   const [railWidth, setRailWidth] = useState(0);
-  const [freeHeight, setFreeHeight] = useState(0);
   const logoSize = railLogoSize(railWidth);
-  const badgeSize = railBadgeSize(railWidth, freeHeight);
   const backup = useBackupStatus();
   const syncMode = useSyncMode();
   const syncLine = useSyncLine();
@@ -211,21 +208,6 @@ export function AppRail() {
               {backupLine}
             </AppText>
           </Pressable>
-        )}
-      </View>
-
-      {/* Kalan boşluk: öğelerin altı; -mx-5 rail'in px-5 dolgusunu geri alır, rozet TAM rail genişliğinde ortalanır. Rozet buraya oturur, öğeleri itmez; yer yoksa küçülür/gizlenir. */}
-      <View
-        className="-mx-5 flex-1 items-center justify-end"
-        onLayout={(event: LayoutChangeEvent) => setFreeHeight(event.nativeEvent.layout.height)}
-      >
-        {badgeSize !== null && (
-          <Image
-            source={require('../../../assets/brand/badge.png')}
-            accessible={false}
-            resizeMode="contain"
-            style={{ width: badgeSize, height: badgeSize, marginBottom: railWidth * BRAND_BADGE.railBottomGapRatio }}
-          />
         )}
       </View>
 

@@ -106,11 +106,22 @@ async function submit(): Promise<void> {
         </div>
         <div class="space-y-1.5">
           <Label for="support-subject">{{ $t('support.form.subject') }}</Label>
-          <Input id="support-subject" v-model="draft.subject" :maxlength="SUBJECT_MAX" />
+          <Input
+            id="support-subject"
+            :placeholder="$t('examples.subject')"
+            v-model="draft.subject"
+            :maxlength="SUBJECT_MAX"
+          />
         </div>
         <div class="space-y-1.5">
           <Label for="support-body">{{ $t('support.form.body') }}</Label>
-          <TextArea id="support-body" v-model="draft.body" rows="6" :maxlength="BODY_MAX" />
+          <TextArea
+            id="support-body"
+            :placeholder="$t('examples.supportBody')"
+            v-model="draft.body"
+            rows="6"
+            :maxlength="BODY_MAX"
+          />
         </div>
         <AlertMessage v-if="error" variant="error">{{ error }}</AlertMessage>
         <div class="flex flex-wrap justify-end gap-2">

@@ -100,7 +100,7 @@ export function CalendarEntryModal({ entry, day, onClose, onSaved }: CalendarEnt
             onChangeText={(title) => update({ title })}
             accessibilityLabel={form.kind === 'arrival' ? CALENDAR_TEXT.arrivalTitle : CALENDAR_TEXT.title}
             maxLength={ENTRY_TITLE_MAX}
-            {...(form.kind === 'arrival' ? placeholder(CALENDAR_TEXT.arrivalPlaceholder) : {})}
+            {...placeholder(form.kind === 'arrival' ? CALENDAR_TEXT.arrivalPlaceholder : CALENDAR_TEXT.titlePlaceholder)}
             className={INPUT_CLASS}
             style={{ minHeight: TOUCH.fieldHeight }}
           />
@@ -113,6 +113,7 @@ export function CalendarEntryModal({ entry, day, onClose, onSaved }: CalendarEnt
           value={form.note ?? ''}
           onChangeText={(note) => update({ note })}
           accessibilityLabel={CALENDAR_TEXT.note}
+          {...placeholder(CALENDAR_TEXT.notePlaceholder)}
           maxLength={ENTRY_NOTE_MAX}
           multiline
           textAlignVertical="top"

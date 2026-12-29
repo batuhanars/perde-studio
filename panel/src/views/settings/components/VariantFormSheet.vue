@@ -89,6 +89,7 @@ async function save(): Promise<void> {
             <Label for="variant-name">{{ $t('settings.variants.name') }}</Label>
             <Input
               id="variant-name"
+              :placeholder="$t('examples.variant')"
               v-model="name"
               autocomplete="off"
               autofocus

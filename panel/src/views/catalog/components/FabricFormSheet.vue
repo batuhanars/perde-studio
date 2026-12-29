@@ -190,6 +190,7 @@ async function save(): Promise<void> {
             <Label for="fabric-model">{{ $t('catalog.form.model') }}</Label>
             <Input
               id="fabric-model"
+              :placeholder="$t('examples.model')"
               v-model="model"
               autocomplete="off"
               list="fabric-model-options"
@@ -201,7 +202,13 @@ async function save(): Promise<void> {
           </div>
           <div class="space-y-1.5">
             <Label for="fabric-color">{{ $t('catalog.form.color') }}</Label>
-            <Input id="fabric-color" v-model="color" autocomplete="off" @input="ruleError = null" />
+            <Input
+              id="fabric-color"
+              :placeholder="$t('examples.color')"
+              v-model="color"
+              autocomplete="off"
+              @input="ruleError = null"
+            />
           </div>
           <div class="space-y-1.5">
             <Label>{{ $t('catalog.form.unit') }}</Label>

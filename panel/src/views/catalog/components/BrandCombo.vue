@@ -28,6 +28,7 @@ function pick(name: string): void {
   <div class="relative space-y-1.5">
     <Input
       :id="id"
+      :placeholder="$t('examples.brand')"
       v-model="model"
       autocomplete="off"
       role="combobox"

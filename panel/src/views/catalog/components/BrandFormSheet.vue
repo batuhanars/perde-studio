@@ -128,6 +128,7 @@ async function save(): Promise<void> {
             <Label for="brand-name">{{ $t('catalog.brandForm.name') }}</Label>
             <Input
               id="brand-name"
+              :placeholder="$t('examples.brand')"
               v-model="form.name"
               autocomplete="off"
               @input="((ruleError = null), (similarWarning = null))"
@@ -135,16 +136,28 @@ async function save(): Promise<void> {
           </div>
           <div class="space-y-1.5">
             <Label for="brand-supplier">{{ $t('catalog.brandForm.supplierName') }}</Label>
-            <Input id="brand-supplier" v-model="form.supplierName" autocomplete="off" />
+            <Input
+              id="brand-supplier"
+              :placeholder="$t('examples.supplier')"
+              v-model="form.supplierName"
+              autocomplete="off"
+            />
           </div>
           <div class="space-y-1.5">
             <Label for="brand-phone">{{ $t('catalog.brandForm.phone') }}</Label>
-            <Input id="brand-phone" v-model="form.phone" type="tel" autocomplete="off" />
+            <Input
+              id="brand-phone"
+              :placeholder="$t('examples.phone')"
+              v-model="form.phone"
+              type="tel"
+              autocomplete="off"
+            />
           </div>
           <div class="space-y-1.5">
             <Label for="brand-email">{{ $t('catalog.brandForm.email') }}</Label>
             <Input
               id="brand-email"
+              :placeholder="$t('examples.email')"
               v-model="form.email"
               type="email"
               autocomplete="off"
@@ -153,11 +166,21 @@ async function save(): Promise<void> {
           </div>
           <div class="space-y-1.5">
             <Label for="brand-address">{{ $t('catalog.brandForm.address') }}</Label>
-            <Input id="brand-address" v-model="form.address" autocomplete="off" />
+            <Input
+              id="brand-address"
+              :placeholder="$t('examples.address')"
+              v-model="form.address"
+              autocomplete="off"
+            />
           </div>
           <div class="space-y-1.5">
             <Label for="brand-note">{{ $t('catalog.brandForm.note') }}</Label>
-            <Input id="brand-note" v-model="form.note" autocomplete="off" />
+            <Input
+              id="brand-note"
+              :placeholder="$t('examples.note')"
+              v-model="form.note"
+              autocomplete="off"
+            />
           </div>
           <p v-if="similarWarning" class="text-destructive text-sm">{{ similarWarning }}</p>
           <AlertMessage v-if="errorText" variant="error">{{ errorText }}</AlertMessage>

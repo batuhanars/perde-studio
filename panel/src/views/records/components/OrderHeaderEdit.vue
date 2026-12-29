@@ -45,6 +45,7 @@ const {
           <Label for="order-note">{{ $t('records.order.note') }}</Label>
           <textarea
             id="order-note"
+            :placeholder="$t('examples.note')"
             v-model="note"
             rows="3"
             :disabled="noteLocked"

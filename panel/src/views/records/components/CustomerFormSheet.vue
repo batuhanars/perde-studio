@@ -88,16 +88,29 @@ async function save(): Promise<void> {
         <div class="flex-1 space-y-4 overflow-y-auto p-6">
           <div class="space-y-1.5">
             <Label for="customer-name">{{ $t('records.customerForm.name') }}</Label>
-            <Input id="customer-name" v-model="name" autocomplete="off" autofocus />
+            <Input
+              id="customer-name"
+              :placeholder="$t('examples.name')"
+              v-model="name"
+              autocomplete="off"
+              autofocus
+            />
           </div>
           <div class="space-y-1.5">
             <Label for="customer-phone">{{ $t('records.customerForm.phone') }}</Label>
-            <Input id="customer-phone" v-model="phone" type="tel" autocomplete="off" />
+            <Input
+              id="customer-phone"
+              :placeholder="$t('examples.phone')"
+              v-model="phone"
+              type="tel"
+              autocomplete="off"
+            />
           </div>
           <div class="space-y-1.5">
             <Label for="customer-address">{{ $t('records.customerForm.address') }}</Label>
             <textarea
               id="customer-address"
+              :placeholder="$t('examples.address')"
               v-model="address"
               rows="3"
               class="border-input dark:bg-input/30 focus-visible:border-primary focus-visible:ring-ring w-full rounded-md border bg-transparent px-3 py-2 text-base shadow-xs outline-none focus-visible:ring-3 md:text-sm"

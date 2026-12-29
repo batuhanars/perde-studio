@@ -145,7 +145,13 @@ async function save(): Promise<void> {
 
           <div class="space-y-1.5">
             <Label for="shop-name">{{ $t('settings.shop.name') }}</Label>
-            <Input id="shop-name" v-model="name" autocomplete="off" autofocus />
+            <Input
+              id="shop-name"
+              :placeholder="$t('examples.shop')"
+              v-model="name"
+              autocomplete="off"
+              autofocus
+            />
             <p v-if="nameMissing" class="text-destructive text-sm">
               {{ $t('settings.shop.errors.nameRequired') }}
             </p>
@@ -154,6 +160,7 @@ async function save(): Promise<void> {
             <Label for="shop-address">{{ $t('settings.shop.address') }}</Label>
             <textarea
               id="shop-address"
+              :placeholder="$t('examples.shopAddress')"
               v-model="address"
               rows="3"
               class="border-input dark:bg-input/30 focus-visible:border-primary focus-visible:ring-ring w-full rounded-md border bg-transparent px-3 py-2 text-base shadow-xs outline-none focus-visible:ring-3 md:text-sm"
@@ -161,16 +168,28 @@ async function save(): Promise<void> {
           </div>
           <div class="space-y-1.5">
             <Label for="shop-phone">{{ $t('settings.shop.phone') }}</Label>
-            <Input id="shop-phone" v-model="phone" type="tel" autocomplete="off" />
+            <Input
+              id="shop-phone"
+              :placeholder="$t('examples.phone')"
+              v-model="phone"
+              type="tel"
+              autocomplete="off"
+            />
           </div>
           <div class="space-y-1.5">
             <Label for="shop-tax-office">{{ $t('settings.shop.taxOffice') }}</Label>
-            <Input id="shop-tax-office" v-model="taxOffice" autocomplete="off" />
+            <Input
+              id="shop-tax-office"
+              :placeholder="$t('examples.taxOffice')"
+              v-model="taxOffice"
+              autocomplete="off"
+            />
           </div>
           <div class="space-y-1.5">
             <Label for="shop-tax-number">{{ $t('settings.shop.taxNumber') }}</Label>
             <Input
               id="shop-tax-number"
+              :placeholder="$t('examples.taxNumber')"
               v-model="taxNumber"
               inputmode="numeric"
               autocomplete="off"

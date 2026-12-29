@@ -4,6 +4,7 @@ import { Pressable, View } from 'react-native';
 import { CALENDAR_ENTRY_KIND_LABELS, ENTRY_NOTE_MAX, type CalendarEntry } from '@shared/domain/calendarEntry';
 import { AppText } from '../../../components/ui/AppText';
 import { MaterialIcons } from '../../../components/ui/Icon';
+import { placeholder } from '../../../lib/placeholder';
 import { useCustomerStore } from '../../../store/customerStore';
 import { TOUCH } from '../../../theme/layout';
 import { TimeField } from '../../calendar/TimeField';
@@ -73,6 +74,7 @@ export function EntryFormSheet({ entry, day, onClose, onSaved }: EntryFormSheetP
       <TimeField label={CALENDAR_TEXT.time} value={form.time} onChange={(time) => update({ time })} />
       <PhoneTextField
         label={CALENDAR_TEXT.note}
+        {...placeholder(CALENDAR_TEXT.notePlaceholder)}
         value={form.note ?? ''}
         onChangeText={(note) => update({ note })}
         multiline

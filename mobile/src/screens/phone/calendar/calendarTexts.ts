@@ -37,6 +37,8 @@ export const CALENDAR_TEXT = {
   noBrand: 'Marka seçilmedi',
   title: 'Başlık',
   arrivalTitle: 'Açıklama',
+  notePlaceholder: 'Not yaz',
+  titlePlaceholder: 'Örn. Dükkân kapalı',
   arrivalPlaceholder: 'Örnek: 4 top tül',
 } as const;
 

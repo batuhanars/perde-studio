@@ -1,4 +1,27 @@
 {
+  "examples": {
+    "name": "Örn. Ayşe Yılmaz",
+    "phone": "Örn. 0532 000 00 00",
+    "address": "Mahalle, sokak, kapı no, ilçe",
+    "shop": "Örn. Yılmaz Perde",
+    "shopAddress": "Mahalle, sokak, kapı no, ilçe, il",
+    "taxOffice": "Örn. Kadıköy",
+    "taxNumber": "10 ya da 11 hane",
+    "brand": "Marka adı",
+    "supplier": "Örn. Yılmaz Tekstil",
+    "email": "ornek@firma.com",
+    "note": "Not yaz",
+    "model": "Model adı",
+    "color": "Örn. Ekru",
+    "room": "Örn. Çalışma Odası",
+    "item": "Örn. Korniş",
+    "pleat": "Pile adı",
+    "variant": "Tür adı",
+    "clause": "Madde metni",
+    "subject": "Örn. Föyde renk görünmüyor",
+    "supportBody": "Ne oldu, hangi ekranda?",
+    "entryTitle": "Örn. Dükkân kapalı"
+  },
   "colorPicker": {
     "pick": "Renk Seç",
     "none": "Renk seçilmedi",

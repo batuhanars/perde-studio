@@ -53,7 +53,13 @@ function submit(): void {
         {{ shownMode === 'add' ? $t('light.measure.otherName') : $t('light.measure.roomName') }}
       </Label>
       <div class="flex gap-2">
-        <Input id="measure-room-name" v-model="name" class="h-12" autocomplete="off" />
+        <Input
+          id="measure-room-name"
+          :placeholder="$t('examples.room')"
+          v-model="name"
+          class="h-12"
+          autocomplete="off"
+        />
         <Button type="submit" class="h-12 shrink-0" :disabled="!valid">
           {{ shownMode === 'add' ? $t('light.measure.add') : $t('light.measure.save') }}
         </Button>
