@@ -1,0 +1,46 @@
+import type { ComponentProps } from 'react';
+
+import { MaterialIcons } from './Icon';
+
+/** Eylem → ikon: aynı eylem her ekranda aynı ikon. İkon her zaman yazının yanındadır. */
+export const ACTION_ICONS = {
+  call: 'call',
+  whatsapp: 'chat',
+  directions: 'directions',
+  addPayment: 'payments',
+  measure: 'straighten',
+  quote: 'description',
+  production: 'handyman',
+  contract: 'draw',
+  supplierOrder: 'send',
+  delivery: 'event',
+  addAppointment: 'event-available',
+  markOrdered: 'shopping-cart',
+  markInProduction: 'construction',
+  markInShop: 'storefront',
+  sync: 'sync',
+  reminder: 'notifications',
+  password: 'lock-reset',
+  signOut: 'logout',
+  reportPin: 'pin',
+  pleatTypes: 'waves',
+  variants: 'category',
+  allowance: 'content-cut',
+  account: 'person',
+} as const satisfies Record<string, ComponentProps<typeof MaterialIcons>['name']>;
+
+export type ActionName = keyof typeof ACTION_ICONS;
+
+/** Yazıyı tekrar eden süs ikonu: ekran okuyucuya okunmaz. */
+export function ActionIcon({ action, size = 18, className }: { action: ActionName; size?: number; className: string }) {
+  return (
+    <MaterialIcons
+      name={ACTION_ICONS[action]}
+      size={size}
+      className={className}
+      accessible={false}
+      accessibilityElementsHidden
+      importantForAccessibility="no-hide-descendants"
+    />
+  );
+}
