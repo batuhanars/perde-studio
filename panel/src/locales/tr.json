@@ -324,7 +324,11 @@
     "start": "İlk müşterinizi ekleyip ölçünüzü alın.",
     "video": "Nasıl kullanılır? 1,5 dakikalık videoyu izleyin",
     "computer": "Tabletiniz yanınızda değilse bilgisayardan da başlayabilirsiniz: {host}",
-    "ipad": "iPad kullanıyorsanız {instagram}'dan bize yazın."
+    "ipad": "iPad kullanıyorsanız {instagram}'dan bize yazın.",
+    "phoneNewJob": "{newJob}'e dokunun, müşterinizi ekleyin.",
+    "phoneMeasure": "Ölçüyü ve perdeleri girin.",
+    "phoneSend": "İşi tamamlayıp teklifi gönderin.",
+    "phoneTablet": "Android tabletiniz varsa uygulamayı {play}'den kurup aynı hesapla devam edebilirsiniz."
   },
   "home": {
     "inactive": "Hesabınız aktif değil.",
