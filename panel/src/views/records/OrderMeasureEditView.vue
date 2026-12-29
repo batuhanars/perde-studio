@@ -35,7 +35,7 @@ import {
 import { crumbOverride, crumbTrail } from '@/lib/breadcrumb'
 import { useMeasureEditor } from '@/composables/useMeasureEditor'
 import MeasureCanvasHeader from './measure/MeasureCanvasHeader.vue'
-import MeasurePanelHandle from './measure/MeasurePanelHandle.vue'
+import MeasureColumns from './measure/MeasureColumns.vue'
 import MeasureRoomCanvas from './measure/MeasureRoomCanvas.vue'
 import MeasureRoomList from './measure/MeasureRoomList.vue'
 import MeasureNote from './measure/MeasureNote.vue'
@@ -126,12 +126,6 @@ watch(
     }
   },
 )
-/** Tablet `LAYOUT`: oda listesi %17,6 (200-280), özellik paneli %23,4 (260-360); kapanınca 0. */
-const roomListWidth = computed(() => (roomListOpen.value ? 'clamp(200px, 17.6%, 280px)' : '0px'))
-const propertiesWidth = computed(() =>
-  propertiesOpen.value ? 'clamp(260px, 23.4%, 360px)' : '0px',
-)
-const handleEdge = (open: boolean, width: string) => (open ? `calc(${width} - 18px)` : '0px')
 
 const missingText = computed(() =>
   selectedRoom.value === null ? null : missingSummaryText(roomMissing(selectedRoom.value)),
@@ -573,13 +567,12 @@ onBeforeUnmount(() => {
           </Button>
         </div>
 
-        <!-- Üç sütun: oda listesi · tuval · özellikler; sol ve sağ panel tutamakla daralır (tabletle aynı oranlar). -->
-        <div
+        <MeasureColumns
           v-else
-          class="relative grid min-h-0 flex-1 grid-cols-[var(--room-w)_minmax(0,1fr)_var(--props-w)] overflow-hidden"
-          :style="{ '--room-w': roomListWidth, '--props-w': propertiesWidth }"
+          v-model:room-list-open="roomListOpen"
+          v-model:properties-open="propertiesOpen"
         >
-          <div class="min-h-0 overflow-hidden border-r">
+          <template #rooms>
             <MeasureRoomList
               :rooms="rooms"
               :selected-room-id="selectedRoom?.id ?? null"
@@ -589,9 +582,9 @@ onBeforeUnmount(() => {
               @rename-room="renameRoom"
               @remove-room="removeRoom"
             />
-          </div>
+          </template>
 
-          <div class="flex min-h-0 min-w-0 flex-col">
+          <template #default>
             <MeasureCanvasHeader
               :room-list-open="roomListOpen"
               :properties-open="propertiesOpen"
@@ -620,12 +613,9 @@ onBeforeUnmount(() => {
                 @commit-height="setHeightIn"
               />
             </div>
-          </div>
+          </template>
 
-          <aside
-            class="touch-area bg-background min-h-0 min-w-0 space-y-6 overflow-x-hidden overflow-y-auto border-l"
-            :class="propertiesOpen ? 'p-4' : 'invisible'"
-          >
+          <template #properties>
             <template v-if="selectedWindow">
               <div class="flex min-h-14 items-center justify-between gap-2 border-b pb-3">
                 <h2 class="text-foreground text-xl font-bold">
@@ -683,21 +673,8 @@ onBeforeUnmount(() => {
             <p v-else class="text-muted-foreground text-sm" data-testid="no-window-selected">
               {{ $t('records.measureEdit.canvas.emptyRoom') }}
             </p>
-          </aside>
-
-          <MeasurePanelHandle
-            side="left"
-            :open="roomListOpen"
-            :edge="handleEdge(roomListOpen, roomListWidth)"
-            @toggle="roomListOpen = !roomListOpen"
-          />
-          <MeasurePanelHandle
-            side="right"
-            :open="propertiesOpen"
-            :edge="handleEdge(propertiesOpen, propertiesWidth)"
-            @toggle="propertiesOpen = !propertiesOpen"
-          />
-        </div>
+          </template>
+        </MeasureColumns>
       </template>
     </QueryState>
 

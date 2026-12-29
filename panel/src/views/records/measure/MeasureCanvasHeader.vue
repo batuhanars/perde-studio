@@ -19,7 +19,7 @@ const emit = defineEmits<{ addWindow: []; undo: []; redo: [] }>()
 
 <template>
   <div
-    class="bg-card border-line-soft flex h-16 shrink-0 items-center justify-between border-b"
+    class="measure-slide bg-card border-line-soft flex h-16 shrink-0 items-center justify-between border-b"
     :style="{
       paddingLeft: roomListOpen ? '34px' : '52px',
       paddingRight: propertiesOpen ? '34px' : '52px',
