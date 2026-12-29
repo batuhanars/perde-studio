@@ -3074,3 +3074,16 @@ Taslak `contracts/TELEFON_T0_CONTRACT.md`. Aynı uygulama telefonda sade düzenl
 - [x] Sunucu: canlıya kurulum (sahibi onayladı, 2026-12-28)
 - [x] Panel: Cihazlar'da Web panel tablosu, Genel Bakış özeti
 - [x] Genel Bakış kartı tablet uygulamasını da sayar (migration `20270111000000_admin_app_people`)
+
+# Android telefon uygulaması (AT) — 2026-12-29
+
+`contracts/ANDROID_TELEFON_CONTRACT.md`
+
+- [x] PM: contract taslağı
+- [x] Sahibi: contract onayı (2026-12-29)
+- [ ] Sahibi: kayıt yolu denemesi + Play uygulaması telefona kuruluyor mu
+- [ ] AT1: kabuk, İşler, Yeni İş, Ölçü
+- [ ] AT2: Perdeler
+- [ ] AT3: İş sayfası ve belgeler
+- [ ] AT4: Bugün, Ürünler, Bildirimler, Rapor, hesap menüsü
+- [ ] AT5: anlık bildirim ve yayın

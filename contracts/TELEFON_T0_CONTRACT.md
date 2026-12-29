@@ -1,5 +1,7 @@
 # Telefon T0: ölçü ekranı
 
+> **Yerine geçen (2026-12-29):** `ANDROID_TELEFON_CONTRACT.md`. Buradaki turlar geçersiz.
+
 > **ASKIDA (2026-12-28, sahibi kararı):** telefonda ölçü şimdilik yok; telefon, panelin takip + bildirim görünümü olacak (prototip `design/telefon/takip-prototip.html`). T0 kodu anahtar kapalı durur, T1–T4 başlatılmaz. Son iki değişiklik (dolu ölçü atlanır, tuş takımı kapatılır) testli, cihazda denenmedi.
 
 **Durum:** 2026-12-28, sahibi ekranları prototipte onayladı ("şu anki yapı gayet içime sindi, kod tarafına başlayalım mı"). Kod bitti, PM denetimi geçti; sahibinin telefonunda deneme bekliyor.
