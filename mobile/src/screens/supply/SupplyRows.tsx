@@ -6,6 +6,7 @@ import { formatDeliveryDate } from '@shared/domain/orderSummary';
 import { supplyStatusLabel } from '@shared/domain/supplyStatus';
 import { supplyDetailText, type SupplyTrackingRow } from '@shared/domain/supplyTracking';
 import { AppText } from '../../components/ui/AppText';
+import { ActionIcon } from '../../components/ui/actionIcons';
 import { MaterialIcons } from '../../components/ui/Icon';
 import { TOUCH } from '../../theme/layout';
 
@@ -71,7 +72,7 @@ export function SupplyGroupRow({ name, count, state, onToggle, order = null }: S
             className={`flex-row items-center gap-2 rounded-xl border border-line-strong bg-white px-4 ${order.disabled ? 'opacity-50' : ''}`}
             style={{ minHeight: TOUCH.buttonMin }}
           >
-            <MaterialIcons name="send" size={20} className="text-primary" />
+            <ActionIcon action="supplierOrder" size={20} className="text-primary" />
             <AppText variant="body" className="font-sans-bold text-[15px] text-text">
               Sipariş Geç
             </AppText>

@@ -6,6 +6,7 @@ import { ActionMenu } from '../../components/shared/ActionMenu';
 import { DocumentPreviewModal } from '../../components/shared/DocumentPreviewModal';
 import type { Rect } from '../../components/shared/keypadPosition';
 import { useExportRunner } from '../../components/shared/useExportRunner';
+import { ActionIcon, useRoomForIcons } from '../../components/ui/actionIcons';
 import { AppText } from '../../components/ui/AppText';
 import { hasAnySignature } from '@shared/domain/contract';
 import { buildOrderDocument, documentTitle, type DocumentKind } from '@shared/domain/document';
@@ -31,6 +32,7 @@ const BUTTONS: { kind: DocumentKind; label: string }[] = [
  */
 export function DocumentButtons({ order }: { order: Order }) {
   const router = useRouter();
+  const withIcons = useRoomForIcons();
   const shop = useCatalogStore((state) => state.settings);
   const fabrics = useCatalogStore((state) => state.fabrics);
   const pleatTypes = useCatalogStore((state) => state.pleatTypes);
@@ -100,9 +102,10 @@ export function DocumentButtons({ order }: { order: Order }) {
           onPress={() => open(kind)}
           disabled={running}
           accessibilityLabel={label}
-          className="items-center justify-center rounded-xl border border-primary-border bg-white px-3"
+          className="flex-row items-center justify-center gap-1 rounded-xl border border-primary-border bg-white px-3"
           style={{ minHeight: TOUCH.buttonMin, flexGrow: 1, flexBasis: '45%', opacity: running && busy !== kind ? 0.5 : 1 }}
         >
+          {withIcons && busy !== kind && <ActionIcon action={kind === 'quote' ? 'quote' : 'production'} size={16} className="text-primary" />}
           <AppText variant="body" className="font-sans-bold text-base text-primary-dark" numberOfLines={1}>
             {busy === kind ? 'Hazırlanıyor…' : label}
           </AppText>
@@ -113,9 +116,10 @@ export function DocumentButtons({ order }: { order: Order }) {
         onPress={openContract}
         disabled={running}
         accessibilityLabel="Sözleşme"
-        className="items-center justify-center rounded-xl border border-primary-border bg-white px-3"
+        className="flex-row items-center justify-center gap-1 rounded-xl border border-primary-border bg-white px-3"
         style={{ minHeight: TOUCH.buttonMin, flexGrow: 1, flexBasis: '45%', opacity: running ? 0.5 : 1 }}
       >
+        {withIcons && <ActionIcon action="contract" size={16} className="text-primary" />}
         <AppText variant="body" className="font-sans-bold text-base text-primary-dark" numberOfLines={1}>
           Sözleşme
         </AppText>
@@ -125,9 +129,10 @@ export function DocumentButtons({ order }: { order: Order }) {
         onPress={() => setSupplierOpen(true)}
         disabled={running}
         accessibilityLabel="Sipariş Geç"
-        className="items-center justify-center rounded-xl border border-primary-border bg-white px-3"
+        className="flex-row items-center justify-center gap-1 rounded-xl border border-primary-border bg-white px-3"
         style={{ minHeight: TOUCH.buttonMin, flexGrow: 1, flexBasis: '45%', opacity: running ? 0.5 : 1 }}
       >
+        {withIcons && <ActionIcon action="supplierOrder" size={16} className="text-primary" />}
         <AppText variant="body" className="font-sans-bold text-base text-primary-dark" numberOfLines={1}>
           Sipariş Geç
         </AppText>

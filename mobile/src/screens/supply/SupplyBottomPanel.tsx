@@ -1,22 +1,38 @@
 import { Pressable, View } from 'react-native';
 
 import { supplyStatusLabel, type SupplyStatus } from '@shared/domain/supplyStatus';
+import { ActionIcon, type ActionName } from '../../components/ui/actionIcons';
 import { AppText } from '../../components/ui/AppText';
 import { TOUCH } from '../../theme/layout';
 import type { SupplyOutcome } from './useSupplyMarking';
 
 export const MARK_STATUSES: readonly SupplyStatus[] = ['ordered', 'in_production', 'in_shop'];
 
-function PanelButton({ label, primary, disabled, onPress }: { label: string; primary?: boolean; disabled: boolean; onPress: () => void }) {
+const MARK_ICONS: Partial<Record<SupplyStatus, ActionName>> = {
+  ordered: 'markOrdered',
+  in_production: 'markInProduction',
+  in_shop: 'markInShop',
+};
+
+interface PanelButtonProps {
+  icon?: ActionName;
+  label: string;
+  primary?: boolean;
+  disabled: boolean;
+  onPress: () => void;
+}
+
+function PanelButton({ icon, label, primary, disabled, onPress }: PanelButtonProps) {
   return (
     <Pressable
       onPress={onPress}
       disabled={disabled}
       accessibilityRole="button"
       accessibilityLabel={label}
-      className={`items-center justify-center rounded-xl border px-4 ${primary ? 'border-primary bg-primary' : 'border-line-strong bg-white'} ${disabled ? 'opacity-50' : ''}`}
+      className={`flex-row items-center justify-center gap-2 rounded-xl border px-4 ${primary ? 'border-primary bg-primary' : 'border-line-strong bg-white'} ${disabled ? 'opacity-50' : ''}`}
       style={{ minHeight: TOUCH.buttonMin }}
     >
+      {icon !== undefined && <ActionIcon action={icon} className={primary ? 'text-white' : 'text-primary'} />}
       <AppText variant="body" className={`font-sans-bold text-[15px] ${primary ? 'text-white' : 'text-text'}`}>
         {label}
       </AppText>
@@ -59,7 +75,7 @@ export function SupplyBottomPanel({ outcome, selectedCount, busy, onMark, onClea
             {`${selectedCount} ürün seçildi`}
           </AppText>
           {MARK_STATUSES.map((status) => (
-            <PanelButton key={status} label={supplyStatusLabel(status)} primary={status === 'in_shop'} disabled={busy} onPress={() => onMark(status)} />
+            <PanelButton key={status} icon={MARK_ICONS[status]} label={supplyStatusLabel(status)} primary={status === 'in_shop'} disabled={busy} onPress={() => onMark(status)} />
           ))}
           <PanelButton label="Vazgeç" disabled={busy} onPress={onClear} />
         </View>

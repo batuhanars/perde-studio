@@ -1,8 +1,18 @@
 import { Pressable, View } from 'react-native';
 
+import { ActionIcon, type ActionName, useRoomForIcons } from '../../components/ui/actionIcons';
 import { AppText } from '../../components/ui/AppText';
 import { TOUCH } from '../../theme/layout';
 import { type SettingsTabId, visibleSettingsTabs } from './settingsTabList';
+
+const TAB_ICONS: Record<SettingsTabId, ActionName> = {
+  pleat: 'pleatTypes',
+  variants: 'variants',
+  allowance: 'allowance',
+  contract: 'contract',
+  notifications: 'reminder',
+  account: 'account',
+};
 
 interface SettingsTabsProps {
   selected: SettingsTabId;
@@ -15,6 +25,7 @@ interface SettingsTabsProps {
  * seçili sekme beyaz zemin + teal yazı. Dokunma hedefi `TOUCH.buttonMin`.
  */
 export function SettingsTabs({ selected, onSelect }: SettingsTabsProps) {
+  const withIcons = useRoomForIcons();
   return (
     <View className="flex-row flex-wrap gap-1 self-start rounded-xl border border-line-soft bg-surface-alt p-1" accessibilityRole="tablist">
       {visibleSettingsTabs().map((tab) => {
@@ -26,9 +37,10 @@ export function SettingsTabs({ selected, onSelect }: SettingsTabsProps) {
             accessibilityRole="tab"
             accessibilityState={{ selected: active }}
             accessibilityLabel={tab.label}
-            className={`items-center justify-center rounded-[9px] px-[18px] ${active ? 'bg-white' : ''}`}
+            className={`flex-row items-center justify-center gap-1.5 rounded-[9px] px-[18px] ${active ? 'bg-white' : ''}`}
             style={{ minHeight: TOUCH.buttonMin - 8 }}
           >
+            {withIcons && <ActionIcon action={TAB_ICONS[tab.id]} className={active ? 'text-primary' : 'text-text-secondary'} />}
             <AppText
               variant="body"
               className={`font-sans-bold text-[15.5px] ${active ? 'text-primary' : 'text-text-secondary'}`}

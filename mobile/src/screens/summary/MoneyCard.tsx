@@ -4,6 +4,7 @@ import { Pressable, View } from 'react-native';
 import type { Rect } from '../../components/shared/keypadPosition';
 import { confirmCancelOrder, confirmLockOrder, confirmUncancelOrder, confirmUnlockOrder } from '../../components/shared/confirmOrderLock';
 import { NumericKeypad } from '../../components/shared/NumericKeypad';
+import { ActionIcon } from '../../components/ui/actionIcons';
 import { AppText } from '../../components/ui/AppText';
 import { isOrderCancelled, isOrderLocked, type Order, type OrderPayment } from '@shared/domain/order';
 import { formatDiscount, orderMoney, orderMoneyRows, type MoneySign } from '@shared/domain/orderSummary';
@@ -103,9 +104,10 @@ function AddPaymentButton({ onPress }: { onPress: () => void }) {
     <Pressable
       onPress={onPress}
       accessibilityLabel="Ödeme Ekle"
-      className="items-center justify-center rounded-xl border-[1.5px] border-dashed border-add-border bg-add-bg"
+      className="flex-row items-center justify-center gap-2 rounded-xl border-[1.5px] border-dashed border-add-border bg-add-bg"
       style={{ height: TOUCH.buttonMin }}
     >
+      <ActionIcon action="addPayment" className="text-primary" />
       <AppText variant="body" className="font-sans-bold text-base text-primary">
         + Ödeme Ekle
       </AppText>

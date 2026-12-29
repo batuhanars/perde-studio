@@ -1,4 +1,5 @@
 import type { ComponentProps } from 'react';
+import { useWindowDimensions } from 'react-native';
 
 import { MaterialIcons } from './Icon';
 
@@ -30,6 +31,13 @@ export const ACTION_ICONS = {
 } as const satisfies Record<string, ComponentProps<typeof MaterialIcons>['name']>;
 
 export type ActionName = keyof typeof ACTION_ICONS;
+
+/** Bunun altındaki tablette, genişliği ekrana bağlı düğme ve sekmelere ikon konmaz: yazı kırpılır ya da satır kayar. */
+const ROOMY_WIDTH = 1240;
+
+export function useRoomForIcons(): boolean {
+  return useWindowDimensions().width >= ROOMY_WIDTH;
+}
 
 /** Yazıyı tekrar eden süs ikonu: ekran okuyucuya okunmaz. */
 export function ActionIcon({ action, size = 18, className }: { action: ActionName; size?: number; className: string }) {

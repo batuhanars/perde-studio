@@ -1,5 +1,6 @@
 import { Linking, Pressable, View } from 'react-native';
 
+import { ActionIcon, type ActionName } from '../../../components/ui/actionIcons';
 import { AppText } from '../../../components/ui/AppText';
 import { addressMapUrl, canCallCustomer, canLocateCustomer, phoneCallUrl } from '@shared/domain/customer';
 import { TOUCH } from '../../../theme/layout';
@@ -17,6 +18,7 @@ interface CustomerActionButtonsProps {
 }
 
 interface ActionButtonProps {
+  icon: ActionName;
   label: string;
   enabled: boolean;
   /** Etkin hâlin kenarlık ve metin sınıfları — pasif hâl ikisinde de aynı. */
@@ -34,17 +36,18 @@ interface ActionButtonProps {
  * "görünürde pasif" — `disabled` hem dokunmayı engelliyor hem soluk
  * kenarlık/metni veriyor, ustanın boşuna dokunmaması için.
  */
-function ActionButton({ label, enabled, enabledBorderClassName, enabledTextClassName, onPress }: ActionButtonProps) {
+function ActionButton({ icon, label, enabled, enabledBorderClassName, enabledTextClassName, onPress }: ActionButtonProps) {
   return (
     <Pressable
       onPress={onPress}
       disabled={!enabled}
       accessibilityLabel={label}
-      className={`flex-1 items-center justify-center rounded-xl border-[1.5px] px-[22px] ${
+      className={`flex-1 flex-row items-center justify-center gap-1.5 rounded-xl border-[1.5px] px-2 ${
         enabled ? enabledBorderClassName : 'border-line'
       }`}
       style={{ height: TOUCH.buttonMax }}
     >
+      <ActionIcon action={icon} className={enabled ? enabledTextClassName : 'text-text-label'} />
       <AppText
         variant="body"
         className={`font-sans-bold text-base ${enabled ? enabledTextClassName : 'text-text-label'}`}
@@ -83,6 +86,7 @@ export function CustomerActionButtons({ phone, address, stacked }: CustomerActio
   return (
     <View className="flex-row gap-3" style={stacked ? undefined : { width: ACTIONS_WIDTH }}>
       <ActionButton
+        icon="call"
         label="Ara"
         enabled={canCall}
         enabledBorderClassName="border-primary"
@@ -90,6 +94,7 @@ export function CustomerActionButtons({ phone, address, stacked }: CustomerActio
         onPress={handleCall}
       />
       <ActionButton
+        icon="directions"
         label="Konum"
         enabled={canLocate}
         enabledBorderClassName="border-line-strong"
