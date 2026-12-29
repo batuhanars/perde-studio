@@ -6,13 +6,9 @@ import {
   ENTRY_NOTE_MAX,
   ENTRY_TITLE_MAX,
   isAppointment,
-  normalizeCalendarEntry,
   type CalendarEntry,
-  type CalendarEntryInput,
 } from '@shared/domain/calendarEntry'
 import { isArchived, type Customer } from '@shared/domain/customer'
-import { newId } from '@shared/lib/id'
-import { useCalendarActions } from '@/composables/useCalendar'
 import { notifyError, notifySuccess } from '@/lib/notify'
 import CustomerFormSheet from '@/views/records/components/CustomerFormSheet.vue'
 import { ITEM_STYLE } from '../calendarItems'
@@ -35,47 +31,19 @@ const NO_BRAND = '__none__'
 
 const { t } = useI18n()
 const router = useRouter()
-const { save, setDone, remove } = useCalendarActions()
 const createOrder = useCreateOrder()
-const { confirm } = useConfirm()
 const { writeErrorText } = useWriteError()
 
-const emptyForm = (): CalendarEntryInput => ({
-  kind: 'measure',
-  day: props.day,
-  time: null,
-  customerId: null,
-  brandId: null,
-  title: null,
-  note: null,
-})
-const form = ref<CalendarEntryInput>(emptyForm())
-/** Yeni kaydın kimliği form açılırken üretilir: yanıtı kaybolan gönderim tekrarlanınca ikinci kayıt açılmaz. */
-const id = ref('')
+const { form, clean, title, note, time, saving, busy, errorText, submit, toggleDone, deleteEntry } =
+  useCalendarEntryEditor({
+    open: () => props.open,
+    entry: () => props.entry,
+    day: () => props.day,
+    writable: () => props.writable,
+    blocked: () => createOrder.isPending.value,
+    onDone: () => emit('update:open', false),
+  })
 
-watch(
-  () => props.open,
-  (isOpen) => {
-    if (!isOpen) return
-    const { entry } = props
-    id.value = entry?.id ?? newId()
-    form.value = entry
-      ? {
-          kind: entry.kind,
-          day: entry.day,
-          time: entry.time,
-          customerId: entry.customerId,
-          brandId: entry.brandId,
-          title: entry.title,
-          note: entry.note,
-        }
-      : emptyForm()
-    save.reset()
-  },
-  { immediate: true },
-)
-
-const clean = computed(() => normalizeCalendarEntry(form.value))
 const customer = computed(() => props.customers.find((c) => c.id === form.value.customerId) ?? null)
 const activeBrands = computed(() =>
   props.brands
@@ -86,70 +54,6 @@ const brandChoice = computed({
   get: () => form.value.brandId ?? NO_BRAND,
   set: (value) => (form.value.brandId = value === NO_BRAND ? null : value),
 })
-const title = computed({
-  get: () => form.value.title ?? '',
-  set: (value) => (form.value.title = value),
-})
-const note = computed({
-  get: () => form.value.note ?? '',
-  set: (value) => (form.value.note = value),
-})
-const time = computed({
-  get: () => form.value.time ?? '',
-  set: (value) => (form.value.time = value || null),
-})
-const busy = computed(
-  () =>
-    save.isPending.value ||
-    setDone.isPending.value ||
-    remove.isPending.value ||
-    createOrder.isPending.value,
-)
-const errorText = computed(() => (save.error.value ? writeErrorText(save.error.value) : null))
-
-async function submit(): Promise<void> {
-  if (!clean.value || busy.value || !props.writable) return
-  try {
-    await save.mutateAsync({ id: id.value, input: clean.value })
-  } catch {
-    return // hata formda gösterilir, girilenler durur
-  }
-  notifySuccess(t(props.entry ? 'calendar.form.saved' : 'calendar.form.added'))
-  emit('update:open', false)
-}
-
-async function toggleDone(): Promise<void> {
-  if (!props.entry || busy.value) return
-  const done = props.entry.doneAt === null
-  try {
-    await setDone.mutateAsync({ id: props.entry.id, done })
-  } catch (error) {
-    notifyError(writeErrorText(error))
-    return
-  }
-  notifySuccess(t(done ? 'calendar.form.doneSaved' : 'calendar.form.undoneSaved'))
-  emit('update:open', false)
-}
-
-async function deleteEntry(): Promise<void> {
-  if (!props.entry || busy.value) return
-  const ok = await confirm({
-    title: t('calendar.form.deleteTitle'),
-    description: t('calendar.form.deleteDescription'),
-    confirmLabel: t('calendar.form.delete'),
-    cancelLabel: t('calendar.form.cancel'),
-    variant: 'destructive',
-  })
-  if (!ok) return
-  try {
-    await remove.mutateAsync(props.entry.id)
-  } catch (error) {
-    notifyError(writeErrorText(error))
-    return
-  }
-  notifySuccess(t('calendar.form.deleted'))
-  emit('update:open', false)
-}
 
 async function openJob(): Promise<void> {
   if (!customer.value || busy.value) return
@@ -337,7 +241,7 @@ const customerFormOpen = ref(false)
             {{ $t('calendar.form.cancel') }}
           </Button>
           <Button v-if="writable" type="submit" :disabled="clean === null || busy">
-            {{ $t(save.isPending.value ? 'calendar.form.saving' : 'calendar.form.save') }}
+            {{ $t(saving ? 'calendar.form.saving' : 'calendar.form.save') }}
           </Button>
         </SheetFooter>
       </form>

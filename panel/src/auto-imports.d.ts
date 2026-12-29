@@ -181,6 +181,7 @@ declare global {
   const useCached: typeof import('@vueuse/core').useCached
   const useCalendarActions: typeof import('./composables/useCalendar').useCalendarActions
   const useCalendarEntries: typeof import('./composables/useCalendar').useCalendarEntries
+  const useCalendarEntryEditor: typeof import('./composables/useCalendarEntryEditor').useCalendarEntryEditor
   const useCancelledGuard: typeof import('./composables/useCancelledGuard').useCancelledGuard
   const useCanvasPanZoom: typeof import('./composables/useCanvasPanZoom').useCanvasPanZoom
   const useClipboard: typeof import('@vueuse/core').useClipboard
@@ -633,6 +634,7 @@ declare module 'vue' {
     readonly useCached: UnwrapRef<typeof import('@vueuse/core')['useCached']>
     readonly useCalendarActions: UnwrapRef<typeof import('./composables/useCalendar')['useCalendarActions']>
     readonly useCalendarEntries: UnwrapRef<typeof import('./composables/useCalendar')['useCalendarEntries']>
+    readonly useCalendarEntryEditor: UnwrapRef<typeof import('./composables/useCalendarEntryEditor')['useCalendarEntryEditor']>
     readonly useCancelledGuard: UnwrapRef<typeof import('./composables/useCancelledGuard')['useCancelledGuard']>
     readonly useCanvasPanZoom: UnwrapRef<typeof import('./composables/useCanvasPanZoom')['useCanvasPanZoom']>
     readonly useClipboard: UnwrapRef<typeof import('@vueuse/core')['useClipboard']>
