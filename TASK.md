@@ -3114,3 +3114,4 @@ Taslak `contracts/TELEFON_T0_CONTRACT.md`. Aynı uygulama telefonda sade düzenl
 - [x] Telefonda Ürünler: süzgeç çipleri tek satır, yana kayar (1.0.40 / kod 41, incelemedeki kod 40'ın yerine)
 - [x] AK: Android telefonda panelin telefon görünümü kapanır (`contracts/PANEL_ANDROID_KAPANIS_CONTRACT.md`, PS4'ten sonra)
 - [ ] Yayından sonra: telefonda koyu tema, ardından tablette tuval dışı ekranlar (contract §7)
+- [x] Tablet Rapor: "Alacaklar" kartı (kimde ne kaldı, kaç gündür; satır işin özetini açar). Tablet emülatöründe doğrulandı 2026-12-29; sonraki AAB ile çıkar.

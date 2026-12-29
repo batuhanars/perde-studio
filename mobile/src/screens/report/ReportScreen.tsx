@@ -13,6 +13,7 @@ import { DateRangeChip } from '../customers/components/DateRangeChip';
 import { ScreenTopBar } from '../shell/ScreenTopBar';
 import { MonthlyChart } from './MonthlyChart';
 import { barPercent } from './monthlyChartLabels';
+import { ReceivablesCard } from './ReceivablesCard';
 
 const PRESETS: { value: ReportPreset; label: string }[] = [
   { value: 'thisMonth', label: 'Bu ay' },
@@ -143,6 +144,8 @@ export function ReportScreen() {
             </AppText>
           </Card>
         </View>
+
+        <ReceivablesCard today={today} />
 
         <MonthlyChart points={months} />
 
