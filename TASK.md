@@ -3116,3 +3116,13 @@ Taslak `contracts/TELEFON_T0_CONTRACT.md`. Aynı uygulama telefonda sade düzenl
 - [ ] Yayından sonra: telefonda koyu tema, ardından tablette tuval dışı ekranlar (contract §7)
 - [x] Tablet Rapor: "Alacaklar" kartı (kimde ne kaldı, kaç gündür; satır işin özetini açar). Tablet emülatöründe doğrulandı 2026-12-29; sonraki AAB ile çıkar.
 - [ ] 1.0.42 / kod 43 (tablet alacak listesi): Play incelemesinde (sahibi gönderdi, 2026-12-29). 1.0.41 / kod 42 YAYINDA (2026-12-29).
+
+### Perdeci revizeleri (2026-12-29, telefonla 6 madde)
+- [x] Ürün durumu "İmalatta" → "Atölyede" (uygulama ve panel; sunucu bildirimi MT1 ile)
+- [x] Siparişe dahil olmayan ürün teklifte yok (satır, çizim); imzalanmış sözleşmeler olduğu gibi kalır
+- [x] Arşivde durum süzgeci ve grupları (panelde denendi)
+- [ ] Üçü tablette denenir (1.0.43 ile)
+- [ ] MT1: montaj ve tamamlandı, veri + kurallar + sunucu (`contracts/MONTAJ_VE_TAMAMLANDI_CONTRACT.md`)
+- [ ] MT2: montaj ve tamamlandı, panel
+- [ ] MT3: montaj ve tamamlandı, tablet + telefon
+- [ ] TD: tedarikçiler, panel (`contracts/TEDARIKCI_CONTRACT.md`)
