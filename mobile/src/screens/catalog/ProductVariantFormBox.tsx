@@ -1,6 +1,7 @@
 import { useEffect, useState } from 'react';
 import { Pressable, TextInput, View } from 'react-native';
 
+import { placeholder } from '../../lib/placeholder';
 import { FormModal } from '../../components/shared/FormModal';
 import { useFieldChain } from '../../components/shared/useFieldChain';
 import { AppText } from '../../components/ui/AppText';
@@ -77,6 +78,7 @@ export function ProductVariantFormBox({ visible, productType, variant, onClose, 
           allowFontScaling={false}
           {...chain.field(0)}
           value={name}
+          {...placeholder('Tür adı')}
           autoCapitalize="words"
           onChangeText={(text) => {
             setName(text);

@@ -1,6 +1,7 @@
 import { useEffect, useState } from 'react';
 import { Alert, Image, Pressable, TextInput, View } from 'react-native';
 
+import { placeholder } from '../../lib/placeholder';
 import { FormModal } from '../../components/shared/FormModal';
 import { useFieldChain } from '../../components/shared/useFieldChain';
 import { AppText } from '../../components/ui/AppText';
@@ -117,6 +118,7 @@ export function ShopInfoFormBox({ visible, onClose }: ShopInfoFormBoxProps) {
           onChangeText={setName}
           autoCapitalize="words"
           accessibilityLabel="Firma adı"
+          {...placeholder('Örn. Yılmaz Perde')}
           className={FIELD_CLASS}
           style={{ height: TOUCH.fieldHeight }}
         />
@@ -131,6 +133,7 @@ export function ShopInfoFormBox({ visible, onClose }: ShopInfoFormBoxProps) {
           multiline
           autoCapitalize="words"
           accessibilityLabel="Adres"
+          {...placeholder('Mahalle, sokak, kapı no, ilçe, il')}
           className={FIELD_CLASS}
           style={{ minHeight: TOUCH.fieldHeight * 1.8, paddingTop: 12, textAlignVertical: 'top' }}
         />
@@ -144,6 +147,7 @@ export function ShopInfoFormBox({ visible, onClose }: ShopInfoFormBoxProps) {
           onChangeText={setPhone}
           keyboardType="phone-pad"
           accessibilityLabel="Telefon"
+          {...placeholder('Örn. 0532 000 00 00')}
           className={FIELD_CLASS}
           style={{ height: TOUCH.fieldHeight }}
         />
@@ -157,6 +161,7 @@ export function ShopInfoFormBox({ visible, onClose }: ShopInfoFormBoxProps) {
           onChangeText={setTaxOffice}
           autoCapitalize="words"
           accessibilityLabel="Vergi Dairesi"
+          {...placeholder('Örn. Kadıköy')}
           className={FIELD_CLASS}
           style={{ height: TOUCH.fieldHeight }}
         />
@@ -170,6 +175,7 @@ export function ShopInfoFormBox({ visible, onClose }: ShopInfoFormBoxProps) {
           onChangeText={setTaxNumber}
           keyboardType="number-pad"
           accessibilityLabel="Vergi No"
+          {...placeholder('10 ya da 11 hane')}
           className={FIELD_CLASS}
           style={{ height: TOUCH.fieldHeight }}
         />

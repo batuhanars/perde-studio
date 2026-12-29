@@ -1,6 +1,7 @@
 import { useEffect, useState } from 'react';
 import { TextInput, View } from 'react-native';
 
+import { placeholder } from '../../lib/placeholder';
 import { FormModal } from '../../components/shared/FormModal';
 import { AppText } from '../../components/ui/AppText';
 import type { ContractClause } from '@shared/domain/contractClause';
@@ -55,6 +56,7 @@ export function ContractClauseFormBox({ visible, clause, number, onClose }: Cont
         <TextInput allowFontScaling={false}
           value={text}
           onChangeText={setText}
+          {...placeholder('Madde metni')}
           multiline
           autoCapitalize="sentences"
           accessibilityLabel={`Madde ${number}`}

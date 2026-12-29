@@ -1,6 +1,7 @@
 import { useState } from 'react';
 import { ActivityIndicator, Image, Pressable, ScrollView, TextInput, useWindowDimensions, View } from 'react-native';
 
+import { placeholder } from '../../lib/placeholder';
 import { useFieldChain } from '../../components/shared/useFieldChain';
 import { PasswordField } from '../../components/shared/PasswordField';
 import { useKeyboardReveal } from '../../components/shared/useKeyboardReveal';
@@ -73,6 +74,7 @@ export function LoginScreen() {
                 autoCorrect={false}
                 autoComplete="email"
                 accessibilityLabel="E-posta"
+                {...placeholder('ornek@firma.com')}
                 className={FIELD_CLASS}
                 style={{ height: TOUCH.fieldHeight }}
               />
@@ -88,6 +90,7 @@ export function LoginScreen() {
                 onChangeText={setPassword}
                 autoComplete="current-password"
                 accessibilityLabel="Parola"
+                {...placeholder('Parolanız')}
               />
             </View>
 

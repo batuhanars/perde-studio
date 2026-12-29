@@ -1,6 +1,7 @@
 import { useEffect, useMemo, useRef, useState } from 'react';
 import { Keyboard, Modal, PanResponder, Pressable, TextInput, View, useWindowDimensions, type LayoutChangeEvent } from 'react-native';
 
+import { placeholder } from '../../../lib/placeholder';
 import { AppText } from '../../../components/ui/AppText';
 import { MaterialIcons } from '../../../components/ui/Icon';
 import { filterNationalIdInput, isNationalIdValid, normalizeNationalId } from '@shared/domain/nationalId';
@@ -160,6 +161,7 @@ function SignaturePadBody({ title, subtitle, nationalId, onCancel, onConfirm, ca
               keyboardType="number-pad"
               maxLength={11}
               accessibilityLabel="T.C. Kimlik No"
+              {...placeholder('11 hane')}
               className="rounded-xl border-[1.5px] border-line-strong bg-white px-3 font-num-semibold text-[17px] text-text"
               style={{ flex: 1, maxWidth: 240, height: TOUCH.fieldHeight }}
             />

@@ -4,6 +4,7 @@ import { Alert, Pressable, View } from 'react-native';
 import { ROOM_NAME_PRESETS } from '@shared/domain/quickMeasure';
 import { normalizeRoomName, roomHasContent } from '@shared/domain/structureEdits';
 import type { Room } from '@shared/domain/types';
+import { placeholder } from '../../../lib/placeholder';
 import { AppText } from '../../../components/ui/AppText';
 import { TOUCH } from '../../../theme/layout';
 import { BottomSheet } from '../BottomSheet';
@@ -65,6 +66,7 @@ export function RoomSheet({ room, onClose, onAdd, onRename, onRemove }: RoomShee
         label={room === null ? 'Başka bir ad' : 'Oda adı'}
         value={name}
         onChangeText={setName}
+        {...placeholder('Örn. Çalışma Odası')}
         onSubmitEditing={submit}
         autoCapitalize="words"
       />

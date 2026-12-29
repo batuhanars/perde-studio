@@ -1,6 +1,7 @@
 import { useEffect, useRef, useState } from 'react';
 import { Alert, Pressable, TextInput, useWindowDimensions, View } from 'react-native';
 
+import { placeholder } from '../../lib/placeholder';
 import { ActionMenu } from '../../components/shared/ActionMenu';
 import type { Rect } from '../../components/shared/keypadPosition';
 import { AppText } from '../../components/ui/AppText';
@@ -110,6 +111,7 @@ function VariantRow({ label, editableName, name, unit, unitPrice, onSave, onOpen
               onEndEditing={() => commit(nameDraft, priceDraft, unit)}
               autoCapitalize="words"
               accessibilityLabel={`${label} adı`}
+              {...placeholder('Tür adı')}
               className={FIELD_CLASS}
               style={{ height: TOUCH.fieldHeight }}
             />

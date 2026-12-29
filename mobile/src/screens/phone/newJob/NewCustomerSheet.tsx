@@ -1,6 +1,7 @@
 import { useState } from 'react';
 
 import { isCustomerInputComplete } from '@shared/domain/customer';
+import { placeholder } from '../../../lib/placeholder';
 import { AppText } from '../../../components/ui/AppText';
 import { BottomSheet } from '../BottomSheet';
 import { PhoneButton } from '../PhoneButton';
@@ -21,9 +22,9 @@ export function NewCustomerSheet({ initialName, initialPhone, onClose, onSubmit 
   return (
     <BottomSheet title="Yeni Müşteri" onClose={onClose}>
       <AppText variant="subtitle">Ad ve telefon zorunludur. Adresi sonra da girebilirsiniz.</AppText>
-      <PhoneTextField label="Ad Soyad" value={name} onChangeText={setName} autoCapitalize="words" />
-      <PhoneTextField label="Telefon" value={phone} onChangeText={setPhone} keyboardType="phone-pad" />
-      <PhoneTextField label="Adres (isteğe bağlı)" value={address} onChangeText={setAddress} autoCapitalize="words" />
+      <PhoneTextField label="Ad Soyad" value={name} onChangeText={setName} {...placeholder('Örn. Ayşe Yılmaz')} autoCapitalize="words" />
+      <PhoneTextField label="Telefon" value={phone} onChangeText={setPhone} {...placeholder('Örn. 0532 000 00 00')} keyboardType="phone-pad" />
+      <PhoneTextField label="Adres (isteğe bağlı)" value={address} onChangeText={setAddress} {...placeholder('Mahalle, sokak, kapı no, ilçe')} autoCapitalize="words" />
       <PhoneButton
         label="Kaydet ve İş Aç"
         disabled={!isCustomerInputComplete({ name, phone })}

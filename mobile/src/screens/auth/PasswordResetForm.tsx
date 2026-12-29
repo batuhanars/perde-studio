@@ -1,6 +1,7 @@
 import { useEffect, useState } from 'react';
 import { ActivityIndicator, Pressable, TextInput, View } from 'react-native';
 
+import { placeholder } from '../../lib/placeholder';
 import { AppText } from '../../components/ui/AppText';
 import { useAuthStore } from '../../store/authStore';
 import { TOUCH } from '../../theme/layout';
@@ -73,6 +74,7 @@ export function PasswordResetForm({ initialEmail, onBack }: PasswordResetFormPro
           returnKeyType="send"
           onSubmitEditing={handleSubmit}
           accessibilityLabel="E-posta"
+          {...placeholder('ornek@firma.com')}
           className={FIELD_CLASS}
           style={{ height: TOUCH.fieldHeight }}
         />

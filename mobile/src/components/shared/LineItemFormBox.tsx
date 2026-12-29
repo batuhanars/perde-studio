@@ -6,6 +6,7 @@ import type { OrderItem } from '@shared/domain/order';
 import { applyCatalogPick, catalogCardPriceText, catalogCardTitle, leaveCatalogSummary, lineItemFormMode } from '@shared/domain/lineItemForm';
 import { buildOrderItemInput } from '@shared/domain/orderSummary';
 import type { FabricUnit } from '@shared/domain/types';
+import { placeholder } from '../../lib/placeholder';
 import { useCatalogStore } from '../../store/catalogStore';
 import { TOUCH } from '../../theme/layout';
 import { AppText } from '../ui/AppText';
@@ -179,8 +180,7 @@ export function LineItemFormBox({ visible, title, initial, initialKey, category,
                 setFromCatalog(false);
               }}
               autoCapitalize="words"
-              placeholder="ör. Korniş"
-              placeholderTextColor="#8B999B"
+              {...placeholder('Örn. Korniş')}
               className={FIELD_CLASS}
               style={{ height: TOUCH.fieldHeight }}
             />
@@ -290,6 +290,7 @@ export function LineItemFormBox({ visible, title, initial, initialKey, category,
                     {...chain.field(3)}
                     value={brand}
                     onChangeText={setBrand}
+                    {...placeholder('Marka adı')}
                     autoCapitalize="words"
                     className={FIELD_CLASS}
                     style={{ height: TOUCH.fieldHeight }}
@@ -302,6 +303,7 @@ export function LineItemFormBox({ visible, title, initial, initialKey, category,
                     {...chain.field(4)}
                     value={model}
                     onChangeText={setModel}
+                    {...placeholder('Model adı')}
                     autoCapitalize="words"
                     className={FIELD_CLASS}
                     style={{ height: TOUCH.fieldHeight }}

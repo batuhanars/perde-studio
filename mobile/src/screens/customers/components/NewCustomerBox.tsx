@@ -1,6 +1,7 @@
 import { useEffect, useRef, useState } from 'react';
 import { Keyboard, Modal, Pressable, ScrollView, TextInput, useWindowDimensions, View } from 'react-native';
 
+import { placeholder } from '../../../lib/placeholder';
 import { AppText } from '../../../components/ui/AppText';
 import { MaterialIcons } from '../../../components/ui/Icon';
 // Ölçü ekranının odak mekaniği (G10i-2/G10l-1, contract §7m) — aynen
@@ -285,6 +286,7 @@ export function NewCustomerBox({ visible, onClose, customer = null, onSaved }: N
                   ref={nameInputRef}
                   value={name}
                   onChangeText={setName}
+                  {...placeholder('Örn. Ayşe Yılmaz')}
                   autoCapitalize="words"
                   onFocus={handleFieldFocus}
                   className="rounded-xl border-[1.5px] border-line-strong bg-white px-4 font-sans text-base text-text"
@@ -297,6 +299,7 @@ export function NewCustomerBox({ visible, onClose, customer = null, onSaved }: N
                 <TextInput allowFontScaling={false}
                   value={phone}
                   onChangeText={setPhone}
+                  {...placeholder('Örn. 0532 000 00 00')}
                   onFocus={handleFieldFocus}
                   keyboardType="phone-pad"
                   className="rounded-xl border-[1.5px] border-line-strong bg-white px-4 font-sans text-base text-text"
@@ -309,6 +312,7 @@ export function NewCustomerBox({ visible, onClose, customer = null, onSaved }: N
                 <TextInput allowFontScaling={false}
                   value={address}
                   onChangeText={setAddress}
+                  {...placeholder('Mahalle, sokak, kapı no, ilçe')}
                   autoCapitalize="words"
                   onFocus={handleFieldFocus}
                   multiline

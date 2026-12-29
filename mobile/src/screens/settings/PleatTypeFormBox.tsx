@@ -1,6 +1,7 @@
 import { useEffect, useState } from 'react';
 import { TextInput, View } from 'react-native';
 
+import { placeholder } from '../../lib/placeholder';
 import { FormModal } from '../../components/shared/FormModal';
 import { useFieldChain } from '../../components/shared/useFieldChain';
 import { AppText } from '../../components/ui/AppText';
@@ -70,6 +71,7 @@ export function PleatTypeFormBox({ visible, pleat, onClose, onSaved }: PleatType
         <TextInput allowFontScaling={false}
           {...chain.field(0)}
           value={name}
+          {...placeholder('Pile adı')}
           autoCapitalize="words"
           onChangeText={(text) => {
             setName(text);

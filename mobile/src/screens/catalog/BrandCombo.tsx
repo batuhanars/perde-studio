@@ -2,6 +2,7 @@ import { useState } from 'react';
 import { Pressable, TextInput, View } from 'react-native';
 import type { TextInputProps } from 'react-native';
 
+import { placeholder } from '../../lib/placeholder';
 import { AppText } from '../../components/ui/AppText';
 import { brandChoices, type Brand } from '@shared/domain/brand';
 import { TOUCH } from '../../theme/layout';
@@ -46,6 +47,7 @@ export function BrandCombo({ brands, value, onChangeText, onPick, onPickNew, fie
           onChangeText(text);
         }}
         accessibilityLabel="Marka"
+        {...placeholder('Marka adı')}
         className={FIELD_CLASS}
         style={{ height: TOUCH.fieldHeight }}
       />

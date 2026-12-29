@@ -1,6 +1,7 @@
 import { useEffect, useState } from 'react';
 import { Pressable, TextInput, View } from 'react-native';
 
+import { placeholder } from '../../lib/placeholder';
 import { FormModal } from '../../components/shared/FormModal';
 import { useFieldChain } from '../../components/shared/useFieldChain';
 import { AppText } from '../../components/ui/AppText';
@@ -212,7 +213,7 @@ export function FabricFormBox({
 
       <View className="gap-1.5">
         <AppText variant="label">Model *</AppText>
-        <TextInput allowFontScaling={false} {...chain.field(1)} value={model} autoCapitalize="words" onFocus={() => setModelFocused(true)} onBlur={() => setModelFocused(false)} onChangeText={(text) => {
+        <TextInput allowFontScaling={false} {...chain.field(1)} {...placeholder('Model adı')} value={model} autoCapitalize="words" onFocus={() => setModelFocused(true)} onBlur={() => setModelFocused(false)} onChangeText={(text) => {
             setModel(text);
             setError(null);
           }} className={FIELD_CLASS} style={{ height: TOUCH.fieldHeight }} />
@@ -240,7 +241,7 @@ export function FabricFormBox({
 
       <View className="gap-1.5">
         <AppText variant="label">Renk</AppText>
-        <TextInput allowFontScaling={false} {...chain.field(2)} value={color} autoCapitalize="words" onChangeText={(text) => {
+        <TextInput allowFontScaling={false} {...chain.field(2)} {...placeholder('Örn. Ekru')} value={color} autoCapitalize="words" onChangeText={(text) => {
             setColor(text);
             setError(null);
           }} className={FIELD_CLASS} style={{ height: TOUCH.fieldHeight }} />

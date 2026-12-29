@@ -1,6 +1,7 @@
 import { useState } from 'react';
 import { Pressable, TextInput, View } from 'react-native';
 
+import { placeholder } from '../../lib/placeholder';
 import { FormModal } from '../../components/shared/FormModal';
 import { AppText } from '../../components/ui/AppText';
 import { TOUCH } from '../../theme/layout';
@@ -86,7 +87,7 @@ export function OrderNoteCard({ note, locked, onChange }: OrderNoteCardProps) {
             onChangeText={setDraft}
             multiline
             textAlignVertical="top"
-            placeholderTextColor="#8B999B"
+            {...placeholder('Not yaz')}
             className="rounded-xl border-[1.5px] border-line-strong bg-white px-4 py-3 font-sans text-base text-text"
             style={{ minHeight: NOTE_FIELD_MIN_HEIGHT }}
           />
