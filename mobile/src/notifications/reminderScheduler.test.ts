@@ -38,6 +38,8 @@ const mockNotifications = {
 };
 
 jest.mock('expo-notifications', () => mockNotifications, { virtual: false });
+let mockPushRegistered = false;
+jest.mock('./pushState', () => ({ pushRegistered: () => mockPushRegistered }));
 
 const NOW = new Date(2026, 10, 5, 8, 0, 0);
 const now = () => NOW;
@@ -85,6 +87,27 @@ beforeEach(() => {
 
 afterEach(() => {
   jest.restoreAllMocks();
+});
+
+describe('sunucu bildirimi açıkken (§6g)', () => {
+  afterEach(() => {
+    mockPushRegistered = false;
+  });
+
+  it('yerel hatırlatmaları bir kez iptal eder ve kurmaz; kapanınca geri kurar', async () => {
+    setState([order('a', '2026-11-12')], 2);
+    await syncReminders(() => NOW);
+    calls.length = 0;
+    mockPushRegistered = true;
+    await syncReminders(() => NOW);
+    await syncReminders(() => NOW);
+    expect(calls).toEqual(['cancel']);
+
+    mockPushRegistered = false;
+    calls.length = 0;
+    await syncReminders(() => NOW);
+    expect(calls.filter((call) => call.startsWith('schedule'))).toHaveLength(1);
+  });
 });
 
 describe('syncReminders', () => {

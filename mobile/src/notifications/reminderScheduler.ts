@@ -2,13 +2,15 @@ import { buildDeliveryReminders } from '@shared/domain/deliveryReminders';
 import { useCatalogStore } from '../store/catalogStore';
 import { useCustomerStore } from '../store/customerStore';
 import { useMeasurementStore } from '../store/measurementStore';
+import { pushRegistered } from './pushState';
 
 /**
  * Teslim bildirimlerini işletim sistemine kuran TEK yer (Teslim Revize AK, AK3): `expo-notifications` yalnız bu
  * klasörde import edilir (dokunma kancası `useReminderTap.ts` de burada). Paket TEMBEL yüklenir (`require` çağrı
  * anında): bu modül Node testlerinde import edilince native modülü çekmez, testler paketi `jest.mock` ile değiştirir.
  *
- * Müşteriye hiçbir şey gitmez: bildirim yalnız bu tablete, yerel, perdecinin kendisine.
+ * Müşteriye hiçbir şey gitmez: bildirim yalnız bu cihaza, yerel, perdecinin kendisine. Sunucu bildirimi açıkken
+ * (`pushState`) yerel hatırlatma durur.
  */
 
 export const REMINDER_CHANNEL_ID = 'delivery-reminders';
@@ -27,7 +29,7 @@ let lastSignature: string | null = null;
 let queue: Promise<void> = Promise.resolve();
 
 /** Uygulama açıkken gelen bildirim de gösterilsin (varsayılan sessizce yutar). Ses ve rozet yok. */
-function ensureHandler(notifications: Notifications): void {
+export function installForegroundHandler(notifications: Notifications): void {
   if (handlerSet) return;
   notifications.setNotificationHandler({
     handleNotification: async () => ({ shouldShowBanner: true, shouldShowList: true, shouldPlaySound: false, shouldSetBadge: false }),
@@ -59,7 +61,7 @@ export async function reminderPermissionGranted(): Promise<boolean> {
 export async function requestReminderPermission(): Promise<boolean> {
   try {
     const notifications = loadNotifications();
-    ensureHandler(notifications);
+    installForegroundHandler(notifications);
     await ensureChannel(notifications);
     const current = await notifications.getPermissionsAsync();
     if (current.granted) return true;
@@ -72,6 +74,13 @@ export async function requestReminderPermission(): Promise<boolean> {
 
 async function runSync(now: () => Date): Promise<void> {
   try {
+    // Sunucu gönderiyor (§6g): yerel hatırlatma iptal edilir ve kurulmaz.
+    if (pushRegistered()) {
+      if (lastSignature === 'push') return;
+      await loadNotifications().cancelAllScheduledNotificationsAsync();
+      lastSignature = 'push';
+      return;
+    }
     const reminders = buildDeliveryReminders(
       useMeasurementStore.getState().orders,
       useCustomerStore.getState().customers,
@@ -82,7 +91,7 @@ async function runSync(now: () => Date): Promise<void> {
     if (signature === lastSignature) return;
 
     const notifications = loadNotifications();
-    ensureHandler(notifications);
+    installForegroundHandler(notifications);
     await ensureChannel(notifications);
     // İzin yok: kurulmaz, imza işlenmez (izin gelince bir sonraki tetik yeniden dener).
     if (!(await notifications.getPermissionsAsync()).granted) return;

@@ -64,6 +64,7 @@ jest.mock('../remote/sync/transport', () => ({
 import { useAuthStore } from './authStore';
 import { useBackupStore } from './backupStore';
 import { useCalendarStore } from './calendarStore';
+import * as pushStore from './pushStore';
 import { checkSignOutAllowed, performSignOut } from './signOut';
 import { resetSyncRunStateForTests, useSyncStore } from './syncStore';
 
@@ -261,4 +262,13 @@ it('Çıkış Yap saklanan randevu listesini siler (AT4)', async () => {
   await expect(performSignOut()).resolves.toEqual({ ok: true });
   expect(useCalendarStore.getState().days).toEqual({});
   expect(mockKv.has('perde.calendar')).toBe(false);
+});
+
+it('çıkışta bildirim kaydı oturum kapanmadan bırakılır (§6g)', async () => {
+  const order: string[] = [];
+  const release = jest.spyOn(pushStore, 'releaseBeforeSignOut').mockImplementation(async () => void order.push('release'));
+  mockSignOutLocal.mockImplementationOnce(async () => void order.push('signOut'));
+  await expect(performSignOut()).resolves.toEqual({ ok: true });
+  expect(order).toEqual(['release', 'signOut']);
+  release.mockRestore();
 });
