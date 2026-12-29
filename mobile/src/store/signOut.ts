@@ -85,6 +85,7 @@ export async function performSignOut(): Promise<SignOutResult> {
     rejections: [],
   });
   await useAuthStore.getState().completeSignOut();
+  useCalendarStore.getState().clear(); // oturum kapanana kadar gelen cevap da kalmasın
   // PIN hesabındır, tabletin değil: sonraki hesap eskisinin PIN'ine takılmasın. Silinemezse çıkış yine tamamlanır.
   await useReportPinStore
     .getState()
