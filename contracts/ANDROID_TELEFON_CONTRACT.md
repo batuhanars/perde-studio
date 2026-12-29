@@ -28,12 +28,13 @@ Her tur sonunda sahibinin telefonuna deneme APK'sı kurulur; onaylanmadan sonrak
 | **AT2** | **Perdeler:** ürün sayfası (ölçü, kumaş/model, pile, fiyat, seçenekler), katalogdan seçme ve ekleme, diğerlerine uygula | `MeasureProduct`, `MeasureCatalog` |
 | **AT3** | **İş sayfası:** ara / WhatsApp / yol tarifi, para ve ödeme, teslim, ürün durumu, eksikler, İşi Tamamla, teklif + föyler (önizleme, gönder, yazdır) | `JobView` ve parçaları |
 | **AT4** | Bugün, Ürünler (takip + sipariş föyü), Bildirimler listesi, Rapor, hesap menüsü | `TodayView`, `SupplyView`, `NotificationsView`, `ReportView` |
+| **AT4b** | Takvim sekmesi (randevu ekleme), zil, telefon ve tablet ikonları | `CalendarView`, `EntrySheet` |
 | **AT5** | Anlık bildirim, mağaza görselleri ve metni, yayın | `usePush`, SD3 |
 
 Olmayan sekme ya da düğme pasif gösterilmez, hiç çizilmez. AT1'de yalnız İşler sekmesi vardır.
 
 ## 4. Telefonda olmayanlar (ilk sürüm)
-Tuval, sözleşme imzalama, muhasebe çıktısı, arşiv, katalog ve marka yönetimi, firma bilgileri, sözleşme metni, pile ve tür ayarları, randevu ekleme, Yedek Al. Tablet ve panelde durur. İmzalı sözleşme telefonda görülür ve gönderilir.
+Tuval, sözleşme imzalama, muhasebe çıktısı, arşiv, katalog ve marka yönetimi, firma bilgileri, sözleşme metni, pile ve tür ayarları, Yedek Al. Tablet ve panelde durur. İmzalı sözleşme telefonda görülür ve gönderilir.
 Hesap menüsü: ad, firma, senkron durumu, bildirimler, parola değiştir, Çıkış Yap.
 
 ## 5. Teknik notlar
@@ -131,11 +132,11 @@ Hesap menüsü: ad, firma, senkron durumu, bildirimler, parola değiştir, Çık
 ## 6d. AT4 ayrıntısı: Bugün, Ürünler, Bildirimler, Rapor, hesap menüsü
 **Referans:** `panel/src/views/light/` içinde `TodayView`, `SupplyView`, `SupplySheetView`, `NotificationsView`, `ReportView` ve parçaları, `layouts/light/LightTabBar.vue`, `AccountMenu.vue`; kurallar `PANEL_SADE_CONTRACT.md`. Sıra ve metinler panelle aynı.
 
-**Alt sekmeler:** Bugün, İşler, Ürünler, Bildirimler (okunmamış sayısı), Rapor. Uygulama Bugün'le açılır; İşler `/customers`ta kalır. Sekmeler arası geçiş animasyonsuz. İş ve ölçü sayfalarında sekme çubuğu yok (bugünkü gibi). Bugün'den başka sekmede Android geri tuşu Bugün'e döner, Bugün'de uygulamadan çıkar. Yeni rota yalnız `/today`; tablette bu adres `/customers`a gider. Hatırlatmayla soğuk açılışta (`canOpenReminderRoute`) yine iş açılır.
+**Alt sekmeler:** Bugün, İşler, Ürünler, Rapor; Bildirimler sağ üstteki zilden açılır (2026-12-29 sahibi kararı, §6e). Uygulama Bugün'le açılır; İşler `/customers`ta kalır. Sekmeler arası geçiş animasyonsuz. İş ve ölçü sayfalarında sekme çubuğu yok (bugünkü gibi). Bugün'den başka sekmede Android geri tuşu Bugün'e döner, Bugün'de uygulamadan çıkar. Yeni rotalar `/today` ve `/notifications`; tablette bu adresler `/customers`a gider. Hatırlatmayla soğuk açılışta (`canOpenReminderRoute`) yine iş açılır.
 
 **Bugün**
 1. Başlık: gün, firma adı; Yeni İş düğmesi, hesap menüsü (firma logosu ya da baş harfler). Güncelleme şeridi (`AppUpdateBanner`) ve senkron uyarısı tablette hangi koşulla çıkıyorsa öyle.
-2. Bugünün randevuları: saatliler sırayla, saatsizler sonda, yapılanlar soluk; satırda Ara. Dokununca alttan pencere: tür, saat, not, adres, Ara / WhatsApp / Yol Tarifi, müşterinin açık işleri. Yalnız okunur, randevu ekleme ve "Yapıldı" yok.
+2. Bugünün randevuları: saatliler sırayla, saatsizler sonda, yapılanlar soluk; satırda Ara. Dokununca alttan pencere: tür, saat, not, adres, Ara / WhatsApp / Yol Tarifi, müşterinin açık işleri. AT4'te yalnız okunur; ekleme ve "Yapıldı" AT4b'de.
 3. Yaklaşan teslimler (14 gün, gecikenler üstte, dükkânda olmayan ürün sayısı) ve en büyük 3 alacak + toplam. Satır iş sayfasını açar.
 4. Paneldeki ödeme, paket, deneme süresi, hesap silme ve kurulum kartları telefonda YOK. Abonelik şeridi bugünkü gibi.
 5. Rapor PIN'i konmuşsa (ya da durumu daha okunmadıysa) alacaklar bölümü hiç çizilmez: PIN'in gizlediği para ana sayfadan görünmesin.
@@ -154,12 +155,36 @@ Hesap menüsü: ad, firma, senkron durumu, bildirimler, parola değiştir, Çık
 
 **AT4 kabul**
 - [ ] tsc (mobil + panel) temiz, jest tamamı geçer; yeni testler: sekmeler ve geri tuşu, takvim önbelleği (çevrimdışı, gün değişimi, çıkışta silinme, geç dönen istek), PIN varken alacakların gizlenmesi, bildirim yönlendirmesi, ürün işaretleme, çıkış engeli
-- [ ] 360 ve 411 dp, karanlık modda beş sekme ve hesap menüsü; rakamlar tablet Rapor ve Ürün Takibi ile aynı
+- [ ] 360 ve 411 dp, karanlık modda sekmeler, zil ve hesap menüsü; rakamlar tablet Rapor ve Ürün Takibi ile aynı
 - [ ] Panelde eklenen randevu telefonda görünür; uçak modunda son liste ve güncelleme saati kalır
 - [ ] Bildirime (uygulama kapalıyken de) dokununca iş açılır
 - [ ] Çıkış yapıp başka hesapla girince eski randevu, PIN ve bildirim kalmaz
 - [ ] Tablet bugünküyle aynı
 - [ ] Sahibi kendi telefonunda dener
+
+## 6e. AT4b ayrıntısı: Takvim sekmesi, zil, ikonlar (sahibi onayı 2026-12-29)
+**Alt sekmeler (son hâl):** Bugün, İşler, Takvim, Ürünler, Rapor. Bildirimler sekme değil: beş sekme sayfasının sağ üstünde zil (okunmamış sayısıyla), dokununca §6d'deki tam ekran liste. İş, ölçü ve ürün sayfalarında zil yok. Zil ve liste AT4'te, Takvim sekmesi AT4b'de gelir; o ana kadar dört sekme vardır.
+
+**Takvim (`/calendar`; tablette `/customers`a gider)**
+1. Üstte pazartesi başlayan hafta şeridi: yedi gün, kaydırınca ya da okla önceki/sonraki hafta, "Bugün" düğmesi. Kaydı ya da teslimi olan günde nokta. Ay tablosu yok.
+2. Altta seçili günün listesi: teslim edilecek işler (`deliveryCalendar`, dokununca iş sayfası) ve takvim kayıtları (`entriesByDay`, saatliler önce). Yapılanlar soluk.
+3. **Randevu Ekle:** tür (Ölçü / Montaj), müşteri (telefonun müşteri seçicisi, yeni müşteri eklenebilir), gün (seçili gün dolu gelir), saat (isteğe bağlı), not. Kural `normalizeCalendarEntry`, metinler ve hata sözleri panelle aynı. "Ürün gelişi" ve "Diğer" telefonda eklenmez; panelde eklenenler görünür, Yapıldı denebilir, silinebilir.
+4. Kayda dokununca: ayrıntı penceresi (Bugün'dekiyle aynı bileşen) + Yapıldı / Geri Al, Düzenle (yalnız ölçü ve montaj), Sil (onaylı). Bugün sayfasından açılınca da aynı düğmeler vardır.
+5. Yazma `calendar_save`, `calendar_set_done`, `calendar_delete`; kimliği telefon üretir, aynı form yeniden denenince aynı kimlik gider (çift kayıt olmaz). Başarı bildirimle söylenir, hata formu kapatmaz, yazılan kaybolmaz.
+6. **İnternetsiz yazılmaz:** "Randevu için internet gerekir." Kuyruk yok. Görülen haftalar §6d önbelleğinde kalır, güncelleme saatiyle gösterilir. Telefonda yeni açılan müşteri buluta gitmeden randevu kaydedilemez (sunucu tanımaz): önce senkron beklenir, olmazsa nedeni yazılır.
+7. Salt okunur hesapta yazan düğmeler çizilmez. Yetki reddi (PY403) düz sözle gösterilir.
+
+**İkonlar, telefon:** `PhoneButton`a isteğe bağlı ikon. Ara, WhatsApp, Yol Tarifi, Ödeme Ekle, Ölçü, belgeler, teslim, Randevu Ekle, hesap menüsü satırları.
+**İkonlar, tablet:** aynı eylemlerin düğmelerinde aynı ikon (İş Özeti belge ve ödeme düğmeleri, iletişim, Ürün Takibi, Ayarlar sekmeleri). Yalnız ikon eklenir; yerleşim, metin, düğme boyu ve davranış değişmez, dar tablette metin kırpılmaz.
+**Kural:** yazı her zaman yanında kalır; aynı eylem her yerde aynı ikon (tek eşleme dosyası); ikon süs içinse ekran okuyucuya okunmaz; hesap ve tutar satırlarına ikon konmaz. WhatsApp markasının logosu yoksa genel sohbet ikonu; yeni paket yok.
+
+**AT4b kabul**
+- [ ] tsc temiz, jest tamamı geçer; yeni testler: hafta geçişi, form kuralı, aynı kimlikle yeniden deneme, çevrimdışı ret, senkronlanmamış müşteri, salt okunur
+- [ ] 360 ve 411 dp, karanlık modda: telefonda eklenen, düzeltilen, yapılan ve silinen randevu panelde aynı görünür, tersi de
+- [ ] Tablet: ikonlu ekranlar 1280x800'de, düğme yerleri ve metinler bugünküyle aynı
+- [ ] Sahibi kendi telefonunda dener
+
+**Sonraki iş:** panelin sade (telefon) görünümünde aynı sekme düzeni ve Takvim; sahibi uygulamayı onaylayınca.
 
 ## 7. Yayın
 - Telefonlara AT1–AT5 bitince ve sahibi onaylayınca açılır.
