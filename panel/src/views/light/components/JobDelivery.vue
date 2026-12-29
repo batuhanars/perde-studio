@@ -1,6 +1,6 @@
 <script setup lang="ts">
-import { daysBetween } from '@shared/domain/accounting'
-import { isOrderOpen, type Order } from '@shared/domain/order'
+import { deliveryDaysLeft } from '@shared/domain/jobPage'
+import type { Order } from '@shared/domain/order'
 import { formatDeliveryDate } from '@shared/domain/orderSummary'
 import OrderEditSheet from '@/views/records/components/OrderEditSheet.vue'
 import LightSection from './LightSection.vue'
@@ -13,9 +13,8 @@ const { editing, deliveryDate, lockedByOther, busy, errorText, start, cancel, sa
   useOrderHeaderEdit(() => props.order)
 
 const hint = computed(() => {
-  const day = props.order.deliveryDate
-  if (day === null || !isOrderOpen(props.order)) return null
-  const left = daysBetween(today.value, day)
+  const left = deliveryDaysLeft(props.order, today.value)
+  if (left === null) return null
   if (left < 0) return t('report.overdue', { count: -left })
   return left === 0 ? t('report.dueToday') : t('light.job.daysLeft', { count: left })
 })

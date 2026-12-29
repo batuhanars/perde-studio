@@ -1,13 +1,9 @@
 <script setup lang="ts">
 import { ChevronRight } from 'lucide-vue-next'
+import { documentsAvailable } from '@shared/domain/jobPage'
 import { isOrderCancelled, type Order } from '@shared/domain/order'
 import type { PersistedState } from '@shared/persistence/buildState'
-import {
-  documentKinds,
-  documentsAvailable,
-  panelDocumentTitle,
-  type PanelDocumentKind,
-} from '@/lib/orderDocument'
+import { documentKinds, panelDocumentTitle, type PanelDocumentKind } from '@/lib/orderDocument'
 import OrderSupplierPicker from '@/views/records/components/OrderSupplierPicker.vue'
 import LightSection from './LightSection.vue'
 

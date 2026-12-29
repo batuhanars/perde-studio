@@ -1,6 +1,6 @@
 <script setup lang="ts">
 import { fabricUnitLabel } from '@shared/domain/catalog'
-import { docLine } from '@shared/domain/document'
+import { productSizeText } from '@shared/domain/jobPage'
 import type { Order } from '@shared/domain/order'
 import {
   orderSummaryNotIncludedGroups,
@@ -9,7 +9,6 @@ import {
 } from '@shared/domain/orderSummary'
 import { formatQuantityNumber } from '@shared/domain/pricing'
 import { catalogNoun } from '@shared/domain/productTypes'
-import { supplySizeText } from '@shared/domain/supplierSheet'
 import type { PersistedState } from '@shared/persistence/buildState'
 import type { useOrderEdit } from '@/composables/useOrderEdit'
 import SupplyStatusMenu from '@/views/records/components/SupplyStatusMenu.vue'
@@ -39,19 +38,7 @@ const notIncluded = computed(() =>
   ),
 )
 
-// Ölçü metni sipariş föyüyle aynı kaynaktan (`docLine` + `supplySizeText`).
-const layers = computed(
-  () =>
-    new Map(
-      props.order.rooms.flatMap((room) =>
-        room.windows.flatMap((win) => win.productLayers.map((layer) => [layer.id, { layer, win }])),
-      ),
-    ),
-)
-function sizeText(row: SummaryRow): string {
-  const found = layers.value.get(row.layerId)
-  return found ? supplySizeText(docLine(found.layer, row, found.win)) : '—'
-}
+const sizeText = computed(() => productSizeText(props.order))
 function detail(row: SummaryRow): string {
   return [
     row.fabricName ?? catalogNoun(row.layerType).noneSelected,

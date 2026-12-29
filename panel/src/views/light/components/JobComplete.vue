@@ -1,5 +1,6 @@
 <script setup lang="ts">
 import { ChevronRight } from 'lucide-vue-next'
+import { hasJobContent } from '@shared/domain/jobPage'
 import type { Order } from '@shared/domain/order'
 import { orderMissingRows, type OrderMissingRow } from '@shared/domain/orderMissing'
 import type { PersistedState } from '@shared/persistence/buildState'
@@ -23,9 +24,9 @@ const { t } = useI18n()
 const { orderIds } = usePendingMeasures()
 const { visible, heldByOther, working, disabled, complete } = useOrderComplete(() => props)
 
-const hasContent = computed(() => props.order.rooms.length > 0 || props.order.items.length > 0)
 /** Tamamlanan işe ölçü yazılamaz: telefonda bekleyen önce gitmeli. */
 const waiting = computed(() => orderIds.value.includes(props.order.id))
+const hasContent = computed(() => hasJobContent(props.order))
 const missing = computed(() => orderMissingRows(props.order))
 const listOpen = ref(false)
 

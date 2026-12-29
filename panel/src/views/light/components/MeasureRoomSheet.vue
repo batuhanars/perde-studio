@@ -1,5 +1,6 @@
 <script setup lang="ts">
 import { Trash2 } from 'lucide-vue-next'
+import { ROOM_NAME_PRESETS } from '@shared/domain/quickMeasure'
 import { normalizeRoomName } from '@shared/domain/structureEdits'
 import type { Room } from '@shared/domain/types'
 import BottomSheet from './BottomSheet.vue'
@@ -7,17 +8,6 @@ import BottomSheet from './BottomSheet.vue'
 /** Oda ekleme (hazır adlar + kendi adı) ya da seçili odanın adı ve silinmesi. */
 const props = defineProps<{ mode: 'add' | 'edit' | null; room: Room | null }>()
 const emit = defineEmits<{ close: []; add: [name: string]; rename: [name: string]; remove: [] }>()
-
-const ROOM_NAMES = [
-  'Salon',
-  'Oturma Odası',
-  'Mutfak',
-  'Yatak Odası',
-  'Çocuk Odası',
-  'Çalışma Odası',
-  'Banyo',
-  'Balkon',
-]
 
 /** Kapanırken içerik değişmesin diye son kip durur. */
 const shownMode = ref<'add' | 'edit'>('add')
@@ -49,7 +39,7 @@ function submit(): void {
   >
     <div v-if="shownMode === 'add'" class="flex flex-wrap gap-2">
       <Button
-        v-for="option in ROOM_NAMES"
+        v-for="option in ROOM_NAME_PRESETS"
         :key="option"
         variant="outline"
         class="h-12 rounded-full px-4 text-base"

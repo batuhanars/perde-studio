@@ -1,4 +1,5 @@
 import { useQueryClient } from '@tanstack/vue-query'
+import { canCompleteJob } from '@shared/domain/jobPage'
 import { formatOrderNumber, isOrderCancelled, lockedOrder, type Order } from '@shared/domain/order'
 import type { PersistedState } from '@shared/persistence/buildState'
 import { orderChangeRows } from '@shared/sync/orderRowsDiff'
@@ -20,13 +21,10 @@ export function useOrderComplete(
 
   const visible = computed(() => {
     const { order, state } = source()
-    return (
-      canWrite.value &&
-      order.lockedAt === null &&
-      !isOrderCancelled(order) &&
-      order.archivedAt === null &&
-      !state.customers.some((c) => c.id === order.customerId && c.archivedAt !== null)
+    const customerArchived = state.customers.some(
+      (c) => c.id === order.customerId && c.archivedAt !== null,
     )
+    return canWrite.value && canCompleteJob(order, customerArchived)
   })
   const heldByOther = computed(() => source().edit.lockedByOther.value)
   const working = computed(() => write.isPending.value)

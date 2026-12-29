@@ -1,5 +1,6 @@
 <script setup lang="ts">
 import { Pencil } from 'lucide-vue-next'
+import { paidPercent } from '@shared/domain/jobPage'
 import type { Order, OrderPayment } from '@shared/domain/order'
 import { orderMoney, orderMoneyRows, orderWarningText } from '@shared/domain/orderSummary'
 import type { useOrderEdit } from '@/composables/useOrderEdit'
@@ -16,11 +17,7 @@ const edit = props.edit // kararlı nesne: tek `useOrderEdit` örneği üst bile
 const money = computed(() => orderMoney(props.order))
 const rows = computed(() => orderMoneyRows(props.order, money.value))
 /** Ödenen pay çubuğu; tutar yoksa çizilmez. */
-const paidPercent = computed(() => {
-  const { grandTotal, remaining: left } = money.value
-  if (grandTotal <= 0) return null
-  return Math.min(100, Math.max(0, ((grandTotal - left) / grandTotal) * 100))
-})
+const percent = computed(() => paidPercent(money.value))
 const remaining = computed(() => rows.value.find((r) => r.key === 'remaining'))
 const details = computed(() => rows.value.filter((r) => r.key !== 'remaining'))
 const warning = computed(() =>
@@ -64,11 +61,11 @@ function closeSheet(): void {
         </Button>
       </div>
       <div
-        v-if="paidPercent !== null"
+        v-if="percent !== null"
         class="bg-accent h-2 overflow-hidden rounded-full"
         aria-hidden="true"
       >
-        <div class="bg-primary h-full" :style="{ width: `${paidPercent}%` }" />
+        <div class="bg-primary h-full" :style="{ width: `${percent}%` }" />
       </div>
       <ul>
         <li v-for="(row, index) in details" :key="`${row.key}-${row.paymentId ?? index}`">

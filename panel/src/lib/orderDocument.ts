@@ -5,6 +5,7 @@ import {
   type DocumentKind,
 } from '@shared/domain/document'
 import { contractFileName, isContractComplete } from '@shared/domain/contract'
+import { documentsAvailable } from '@shared/domain/jobPage'
 import { customerOrderSequence, type Order } from '@shared/domain/order'
 import type { PersistedState } from '@shared/persistence/buildState'
 import { renderContractHtml } from '@shared/documents/renderContractHtml'
@@ -38,10 +39,8 @@ export interface PanelDocument {
   title: string
 }
 
-/** Belge düğmelerinin açık olma koşulu (tabletle aynı): yalnız kilitli sipariş ve dolu firma adı. */
-export function documentsAvailable(order: Order): boolean {
-  return order.lockedAt !== null && order.cancelledAt === null // iptal sipariş: belge pasif (Teslim Revize BE)
-}
+/** Belge düğmelerinin açık olma koşulu (tabletle aynı), kural `shared/`da; firma adı ayrıca aranır. */
+export { documentsAvailable }
 
 /** Düğmesi çizilecek belgeler. Panelde imza yok: sözleşme yalnız iki imza da varsa listelenir. */
 export function documentKinds(order: Order): PanelDocumentKind[] {

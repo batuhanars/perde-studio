@@ -1,0 +1,47 @@
+import { daysBetween } from './accounting';
+import { docLine } from './document';
+import { isOrderCancelled, isOrderLocked, isOrderOpen, type Order } from './order';
+import type { OrderMoney, SummaryRow } from './orderSummary';
+import { supplySizeText } from './supplierSheet';
+
+/** Telefonun iş sayfasının saf kuralları (panelin sade görünümü ve telefon uygulaması). */
+
+/** İş tamamlanabilir mi: açık, arşivsiz ve müşterisi arşivde değil. */
+export function canCompleteJob(order: Order, customerArchived: boolean): boolean {
+  return isOrderOpen(order) && order.archivedAt === null && !customerArchived;
+}
+
+/** İşte ölçü ya da aksesuar var mı; boş işte telefonda tamamlama düğmesi çizilmez. */
+export function hasJobContent(order: Pick<Order, 'rooms' | 'items'>): boolean {
+  return order.rooms.length > 0 || order.items.length > 0;
+}
+
+/** Belgeler yalnız tamamlanmış işte açılır; iptal işin belgesi açılmaz. */
+export function documentsAvailable(order: Pick<Order, 'lockedAt' | 'cancelledAt'>): boolean {
+  return isOrderLocked(order) && !isOrderCancelled(order);
+}
+
+/** Ödenen pay çubuğu (0–100); tutar yoksa `null` (çubuk çizilmez). */
+export function paidPercent({ grandTotal, remaining }: Pick<OrderMoney, 'grandTotal' | 'remaining'>): number | null {
+  if (grandTotal <= 0) return null;
+  return Math.min(100, Math.max(0, ((grandTotal - remaining) / grandTotal) * 100));
+}
+
+/** Teslime kalan gün (geçtiyse eksi); tarih yoksa ya da iş açık değilse `null`. */
+export function deliveryDaysLeft(order: Order, today: string): number | null {
+  if (order.deliveryDate === null || !isOrderOpen(order)) return null;
+  return daysBetween(today, order.deliveryDate);
+}
+
+/** Özet satırının ölçü metni, sipariş föyüyle aynı kaynaktan. */
+export function productSizeText(order: Pick<Order, 'rooms'>): (row: SummaryRow) => string {
+  const layers = new Map(
+    order.rooms.flatMap((room) =>
+      room.windows.flatMap((win) => win.productLayers.map((layer) => [layer.id, { layer, win }] as const))
+    )
+  );
+  return (row) => {
+    const found = layers.get(row.layerId);
+    return found ? supplySizeText(docLine(found.layer, row, found.win)) : '—';
+  };
+}

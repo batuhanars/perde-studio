@@ -1,8 +1,7 @@
 <script setup lang="ts">
-import { formatOrderDate, formatOrderNumber, isOrderLocked, type Order } from '@shared/domain/order'
-import { orderMoney } from '@shared/domain/orderSummary'
+import { formatOrderDate, formatOrderNumber, type Order } from '@shared/domain/order'
 import { formatMoney } from '@shared/domain/pricing'
-import { hasMissingPrice } from '@shared/domain/report'
+import { jobBalance } from '@shared/domain/report'
 import OrderStatusBadge from '@/views/records/components/OrderStatusBadge.vue'
 
 /** İş satırı: müşteri, iş no, tarih, durum; tamamlanmışta kalan tutar ya da "Ödendi". */
@@ -10,12 +9,11 @@ const props = defineProps<{ order: Order; customerName: string }>()
 const { t } = useI18n()
 
 const balance = computed(() => {
-  if (!isOrderLocked(props.order) || props.order.cancelledAt !== null) return null
-  const money = orderMoney(props.order)
-  if (money.remaining > 0)
-    return t('light.jobs.remaining', { amount: formatMoney(money.remaining) })
-  // Fiyatı eksik işte "Ödendi" denmez: toplam henüz belli değil.
-  return hasMissingPrice(money) ? null : t('light.jobs.paid')
+  const value = jobBalance(props.order)
+  if (value === null) return null
+  return value.kind === 'paid'
+    ? t('light.jobs.paid')
+    : t('light.jobs.remaining', { amount: formatMoney(value.amount) })
 })
 </script>
 

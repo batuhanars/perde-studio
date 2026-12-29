@@ -1,7 +1,6 @@
 <script setup lang="ts">
 import { ChevronLeft, Trash2 } from 'lucide-vue-next'
 import { formatPleatRatio } from '@shared/domain/catalog'
-import { layerCalcLines } from '@shared/domain/layerCalc'
 import {
   removeProductLayerInRooms,
   setLayerIncludedInRooms,
@@ -20,8 +19,6 @@ import {
   formatMoneyAmount,
   formatQuantity,
   formatQuantityNumber,
-  layerMissingPriceCount,
-  lineTotal,
 } from '@shared/domain/pricing'
 import {
   activePleatChoices,
@@ -32,6 +29,12 @@ import { pricingRowModel } from '@shared/domain/pricingRowModel'
 import { secondStepOf } from '@shared/domain/pricingSteps'
 import { isMechanicalLayer, rustikChoices } from '@shared/domain/product'
 import { optionsSummary } from '@shared/domain/productOptions'
+import {
+  initialProductSection,
+  productAmountText,
+  productSectionAfterFabric,
+  type ProductSectionKey,
+} from '@shared/domain/quickProductPage'
 import {
   quickProductChipOf,
   quickSizeSuggestions,
@@ -81,16 +84,8 @@ const { active, text, typed } = keypad
 onBeforeUnmount(() => keypad.commit())
 defineExpose({ commit: () => keypad.commit() })
 
-type Section =
-  'size' | 'pleat' | 'variant' | 'price' | 'addons' | 'options' | 'curtains' | 'other' | null
-/** İlk açık bölüm: eksik ölçü, sonra hiç seçim yoksa yine ölçü, sonra eksik fiyat. */
-function firstSection(): Section {
-  if (row.value.missing) return 'size'
-  if (layer.value.pricing.fabricId === null && row.value.total === 0) return 'size'
-  if (lineTotal(layer.value.pricing) === null) return 'price'
-  return layerMissingPriceCount(layer.value) > 0 ? 'addons' : null
-}
-const section = ref<Section>(firstSection())
+type Section = ProductSectionKey | null
+const section = ref<Section>(initialProductSection(row.value, layer.value))
 function toggle(next: Section): void {
   keypad.close()
   section.value = section.value === next ? null : next
@@ -175,10 +170,7 @@ const drift = computed(() => !props.readOnly && catalogDrift(layer.value, fabric
 
 function pickFabric(fabricId: string | null): void {
   item.setFabric(fabricId)
-  if (fabricId !== null) {
-    const pleatMissing = layer.value.pricing.pleatTypeId === null
-    section.value = second.value === 'pleat' && pleatMissing ? 'pleat' : 'price'
-  }
+  if (fabricId !== null) section.value = productSectionAfterFabric(layer.value)
   emit('back')
 }
 function pickPleat(id: string): void {
@@ -237,12 +229,7 @@ function remove(): void {
 
 // --- Tutar ve tuş takımı ---
 
-const amount = computed(() => {
-  const calcs = row.value.layers.map(layerCalcLines)
-  return calcs.some((calc) => calc.lines.some((line) => line.counted))
-    ? formatMoney(calcs.reduce((sum, calc) => sum + calc.total, 0))
-    : '?'
-})
+const amount = computed(() => productAmountText(row.value.layers))
 const FIELD_LABELS = {
   width: 'light.measure.item.widthShort',
   height: 'light.measure.item.heightShort',
