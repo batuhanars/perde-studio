@@ -24,7 +24,6 @@
         "android.permission.SYSTEM_ALERT_WINDOW",
         "android.permission.READ_EXTERNAL_STORAGE",
         "android.permission.WRITE_EXTERNAL_STORAGE",
-        "com.google.android.c2dm.permission.RECEIVE",
         "com.sec.android.provider.badge.permission.READ",
         "com.sec.android.provider.badge.permission.WRITE",
         "com.htc.launcher.permission.READ_SETTINGS",
@@ -56,6 +55,7 @@
       "expo-font",
       "./plugins/withReleaseSigning",
       "./plugins/withOptionalFeatures",
+      "./plugins/withPush",
       "expo-router",
       [
         "expo-notifications",
