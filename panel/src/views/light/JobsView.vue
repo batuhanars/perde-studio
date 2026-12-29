@@ -4,8 +4,10 @@ import {
   CUSTOMER_STATUS_FILTERS,
   matchesOrderStatus,
   type CustomerStatusFilter,
+  groupJobs,
 } from '@shared/domain/customerStatus'
 import { useArchiveSearch } from '@/composables/useArchiveSearch'
+import JobGroups from './components/JobGroups.vue'
 import JobRow from './components/JobRow.vue'
 import LightHeader from './components/LightHeader.vue'
 import NewJobButton from './components/NewJobButton.vue'
@@ -53,12 +55,16 @@ const rows = computed(() =>
   (result.value?.orders ?? []).filter((row) => matchesOrderStatus(row.order, status.value)),
 )
 const { page, pageCount, visible } = usePagedList(rows, [query, status])
+// Arama da süzgeç de yokken durum grupları; grup uzunsa sayfa yerine "Daha Fazla Göster".
+const groups = computed(() =>
+  query.value.trim() === '' && status.value === 'all' ? groupJobs(rows.value) : null,
+)
 </script>
 
 <template>
   <div>
     <LightHeader :title="t('light.tabs.jobs')" />
-    <div class="space-y-3 p-4">
+    <div class="space-y-3 p-4 [&_button]:min-h-11">
       <Input
         v-model="query"
         type="search"
@@ -67,12 +73,13 @@ const { page, pageCount, visible } = usePagedList(rows, [query, status])
         :placeholder="t('light.jobs.search')"
         :aria-label="t('light.jobs.search')"
       />
-      <div class="flex flex-wrap gap-2">
+      <!-- Ürünler'deki gibi: tek satır, ekran kenarına kadar yana kayar. -->
+      <div class="-mx-4 flex [scrollbar-width:none] gap-2 overflow-x-auto px-4 py-1">
         <Button
           v-for="filter in CUSTOMER_STATUS_FILTERS"
           :key="filter.value"
           :variant="status === filter.value ? 'default' : 'outline'"
-          class="h-11 rounded-full px-4"
+          class="h-11 shrink-0 rounded-full px-4"
           :aria-pressed="status === filter.value"
           @click="status = filter.value"
         >
@@ -90,6 +97,7 @@ const { page, pageCount, visible } = usePagedList(rows, [query, status])
         @retry="companyData.refetch()"
       >
         <EmptyState v-if="rows.length === 0" :text="t('light.jobs.empty')" />
+        <JobGroups v-else-if="groups" :groups="groups" />
         <div v-else data-paged-list>
           <JobRow
             v-for="row in visible"
