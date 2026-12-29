@@ -1,24 +1,15 @@
-import { useEffect, useRef, useState } from 'react';
-import { AppState } from 'react-native';
+import { useEffect, useState } from 'react';
 
 import { parseNum } from '@shared/domain/measurement';
-import { applyQuickKey, nextQuickField, SIZE_LIMITS, type QuickField } from '@shared/domain/quickMeasure';
+import { nextQuickField, SIZE_LIMITS, type QuickField } from '@shared/domain/quickMeasure';
 import type { Room, SegmentKind, Window } from '@shared/domain/types';
 import { useMeasurementStore } from '../../../store/measurementStore';
 import { TABLET_PLACEMENT_BOX_DP } from '../../../theme/layout';
 import { type ActiveField, fieldText, fieldValue } from './measureFields';
+import { useKeypadSession } from './useKeypadSession';
 
 /** Geri Al şeridinin ekranda kalma süresi (ms). */
 const UNDO_MS = 6000;
-
-interface Session {
-  active: ActiveField | null;
-  text: string;
-  /** `false` iken görünen metin kayıtlı değerdir; ilk tuş onun yerine yazar. */
-  typed: boolean;
-}
-
-const CLOSED: Session = { active: null, text: '', typed: false };
 
 const store = () => useMeasurementStore.getState();
 const findWindow = (windowId: string): Window | undefined =>
@@ -35,16 +26,16 @@ export function useQuickMeasure(readOnly: boolean) {
   const selectedRoomId = useMeasurementStore((state) => state.selectedRoomId);
   const room: Room | null = rooms.find((candidate) => candidate.id === selectedRoomId) ?? rooms[0] ?? null;
 
-  // Art arda iki tuş yeniden çizimden önce gelebilir: güncel durum ref'te, state yalnız çizim için.
-  const sessionRef = useRef<Session>(CLOSED);
-  const [session, setSession] = useState<Session>(CLOSED);
-  const readOnlyRef = useRef(readOnly);
-  readOnlyRef.current = readOnly;
-
-  function update(next: Session): void {
-    sessionRef.current = next;
-    setSession(next);
-  }
+  const keypad = useKeypadSession<ActiveField>({
+    disabled: readOnly,
+    limits: () => SIZE_LIMITS,
+    saved: ({ windowId, field }) => {
+      const win = findWindow(windowId);
+      return win === undefined ? null : fieldText(win, field);
+    },
+    write: (target, text) => write(target, parseNum(text)),
+  });
+  const { session, open: openTarget, commit, close, press } = keypad;
 
   function write({ windowId, field }: ActiveField, value: number | null): void {
     const win = findWindow(windowId);
@@ -53,77 +44,57 @@ export function useQuickMeasure(readOnly: boolean) {
     else store().setSegmentWidth(windowId, field.segmentId, value);
   }
 
-  function commit(): void {
-    const { active, text, typed } = sessionRef.current;
-    if (active === null || !typed) return;
-    update({ active, text, typed: false });
-    write(active, parseNum(text.replace(/,$/, '')));
-  }
-
-  function close(): void {
-    commit();
-    update(CLOSED);
-  }
-
   function open(windowId: string, field: QuickField): void {
-    commit();
-    const win = findWindow(windowId);
-    if (readOnlyRef.current || win === undefined) return;
-    update({ active: { windowId, field }, text: fieldText(win, field), typed: false });
-  }
-
-  function press(key: string): void {
-    const { active, text, typed } = sessionRef.current;
-    if (active === null) return;
-    const base = !typed && key !== 'back' ? '' : text;
-    update({ active, text: applyQuickKey(base, key, SIZE_LIMITS), typed: true });
+    openTarget({ windowId, field });
   }
 
   function next(): void {
     commit();
-    const { active } = sessionRef.current;
-    const win = active === null ? undefined : findWindow(active.windowId);
-    if (active !== null && win !== undefined) open(active.windowId, nextQuickField(win, active.field));
+    const { target } = keypad.current();
+    const win = target === null ? undefined : findWindow(target.windowId);
+    if (target !== null && win !== undefined) open(target.windowId, nextQuickField(win, target.field));
   }
 
   /** "Boş geç": alan boş kalır (`?`), sonrakine geçilir. */
   function skip(): void {
-    const { active } = sessionRef.current;
-    if (active === null) return;
-    update({ active, text: '', typed: false });
-    write(active, null);
+    keypad.clear();
     next();
   }
 
   function sameAsLeft(): void {
-    const { active } = sessionRef.current;
-    const win = active === null ? undefined : findWindow(active.windowId);
-    if (active === null || win === undefined) return;
-    update({ ...sessionRef.current, typed: false });
-    write(active, win.leftHeight);
+    const { target } = keypad.current();
+    const win = target === null ? undefined : findWindow(target.windowId);
+    if (target === null || win === undefined) return;
+    keypad.forgetTyped();
+    write(target, win.leftHeight);
     next();
   }
 
   // --- Bildirim şeridi. "Geri Al" yalnız son adıma aittir: yeni bir düzenlemede ya da oda değişince kendiliğinden kalkar. ---
 
-  const [offer, setOffer] = useState<{ message: string; undoable: boolean; orders: unknown; roomId: string | null } | null>(null);
-  const notify = (message: string, undoable = false) =>
-    setOffer({ message, undoable, orders: store().orders, roomId: store().selectedRoomId });
+  const [offer, setOffer] = useState<{ message: string; undo: (() => void) | null; orders: unknown; roomId: string | null } | null>(null);
+  const show = (message: string, undo: (() => void) | null) =>
+    setOffer({ message, undo, orders: store().orders, roomId: store().selectedRoomId });
+  const notify = (message: string, undoable = false) => show(message, undoable ? () => store().undo() : null);
+  /** Açık oda dışındaki odalara da yazan adımın bildirimi: "Geri Al" o odaların hepsini döndürür. */
+  const offerRoomsUndo = (message: string, roomIds: readonly string[]) => show(message, () => store().undoRooms(roomIds));
   useEffect(() => {
     if (offer === null) return;
     const timer = setTimeout(() => setOffer(null), UNDO_MS);
     return () => clearTimeout(timer);
   }, [offer]);
+  const undoOffer = offer?.undo ?? null;
   const notice =
     !readOnly && offer !== null && offer.orders === orders && offer.roomId === selectedRoomId
       ? {
           message: offer.message,
-          undo: offer.undoable
-            ? () => {
-                store().undo();
-                setOffer(null);
-              }
-            : null,
+          undo:
+            undoOffer === null
+              ? null
+              : () => {
+                  undoOffer();
+                  setOffer(null);
+                },
         }
       : null;
 
@@ -207,37 +178,25 @@ export function useQuickMeasure(readOnly: boolean) {
 
   /** "Duvar yok": parça kalkar, sıradaki alana geçilir. */
   function dropActiveWall(): void {
-    const { active } = sessionRef.current;
-    const win = active === null ? undefined : findWindow(active.windowId);
-    if (active === null || active.field.kind !== 'width' || win === undefined) return;
-    const following = nextQuickField(win, active.field);
-    const { segmentId } = active.field;
-    update(CLOSED);
-    removeSegment(active.windowId, segmentId);
-    open(active.windowId, following);
+    const { target } = keypad.current();
+    const win = target === null ? undefined : findWindow(target.windowId);
+    if (target === null || target.field.kind !== 'width' || win === undefined) return;
+    const following = nextQuickField(win, target.field);
+    const { segmentId } = target.field;
+    keypad.discard();
+    removeSegment(target.windowId, segmentId);
+    open(target.windowId, following);
   }
 
-  // Salt okunura düşünce (tutuş devralındı, abonelik) açık alan yazılmadan kapanır.
-  useEffect(() => {
-    if (readOnly) update(CLOSED);
-  }, [readOnly]);
-
-  // Ekrandan ayrılırken ve uygulama arkaya alınırken yazılmakta olan sayı da kaydedilir.
-  const commitRef = useRef(commit);
-  commitRef.current = commit;
-  useEffect(() => {
-    const subscription = AppState.addEventListener('change', (state) => {
-      if (state !== 'active') commitRef.current();
-    });
-    return () => {
-      subscription.remove();
-      commitRef.current();
-    };
-  }, []);
-
   // Alan silindiyse (eşitleme, geri al) tuş takımı kapalı sayılır.
-  const activeWindow = room?.windows.find((win) => win.id === session.active?.windowId) ?? null;
-  const active = activeWindow === null ? null : session.active;
+  const activeWindow = room?.windows.find((win) => win.id === session.target?.windowId) ?? null;
+  const active = activeWindow === null ? null : session.target;
+
+  /** Çip: ürünü ekler; eklenenin kimliği (ürün sayfası onunla açılır). */
+  function addProduct(windowId: string, key: string): string | null {
+    close();
+    return store().addQuickProduct(windowId, key);
+  }
 
   return {
     rooms,
@@ -264,5 +223,8 @@ export function useQuickMeasure(readOnly: boolean) {
     removeSegment,
     moveSegmentUp,
     dropActiveWall,
+    addProduct,
+    notify,
+    offerRoomsUndo,
   };
 }
