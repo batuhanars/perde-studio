@@ -1,0 +1,306 @@
+import { Alert, BackHandler } from 'react-native';
+
+import { segmentLabel } from '@shared/domain/measurement';
+import type { Order } from '@shared/domain/order';
+import * as exporter from '../../../documents/exportDocument';
+import { useCatalogStore } from '../../../store/catalogStore';
+import { useCustomerStore } from '../../../store/customerStore';
+import { useMeasurementStore } from '../../../store/measurementStore';
+import { setReadOnlyMode } from '../../../store/writeGate';
+import { useAuthStore } from '../../../store/authStore';
+import { SupplyStatusChip } from '../../summary/SupplyStatusChip';
+import { PhoneMeasureScreen } from '../measure/PhoneMeasureScreen';
+import { JobScreen } from './JobScreen';
+
+// react-test-renderer tip paketi projede yok (yeni paket eklenmez); jest-expo ile gelir.
+// eslint-disable-next-line @typescript-eslint/no-require-imports
+const { act, create } = require('react-test-renderer');
+
+const mockRouter = { push: jest.fn(), back: jest.fn(), replace: jest.fn(), canGoBack: () => true };
+jest.mock('expo-router', () => ({
+  useRouter: () => mockRouter,
+  // eslint-disable-next-line @typescript-eslint/no-require-imports
+  useFocusEffect: (effect: () => void) => require('react').useEffect(effect, [effect]),
+}));
+jest.mock('react-native-safe-area-context', () => ({ useSafeAreaInsets: () => ({ top: 0, bottom: 0, left: 0, right: 0 }) }));
+jest.mock('@react-native-community/datetimepicker', () => ({ __esModule: true, default: () => null, DateTimePickerAndroid: { open: jest.fn() } }));
+jest.mock('../../../components/shared/ColorPickerModal', () => ({ ColorPickerModal: () => null }));
+jest.mock('../../../components/ui/Icon', () => ({ MaterialIcons: () => null }));
+// `react-native-pdf` jest'te yüklenmez.
+jest.mock('../../../components/shared/DocumentPreviewModal', () => ({
+  DocumentPreviewModal: ({ title }: { title: string }) => {
+    // eslint-disable-next-line @typescript-eslint/no-require-imports
+    const { Text } = require('react-native');
+    return <Text>{`Önizleme: ${title}`}</Text>;
+  },
+}));
+jest.mock('../../../documents/exportDocument', () => ({
+  previewOrderDocument: jest.fn(async () => 'file:///x.pdf'),
+  shareOrderDocument: jest.fn(),
+  printOrderDocument: jest.fn(),
+  previewContractDocument: jest.fn(),
+  shareContractDocument: jest.fn(),
+  printContractDocument: jest.fn(),
+  previewSupplierSheet: jest.fn(),
+  shareSupplierSheet: jest.fn(),
+  printSupplierSheet: jest.fn(),
+}));
+
+interface Node {
+  props: Record<string, unknown>;
+  children: (Node | string)[];
+}
+
+const ms = () => useMeasurementStore.getState();
+const job = (): Order => ms().orders[0];
+let tree: ReturnType<typeof create>;
+let backHandlers: (() => boolean | null | undefined)[] = [];
+
+const textOf = (node: Node | string): string => (typeof node === 'string' ? node : node.children.map(textOf).join(''));
+const screenText = () => textOf(tree.root);
+const buttons = (label: string): Node[] =>
+  tree.root.findAll(
+    (node: Node) => typeof node.props.onPress === 'function' && (node.props.accessibilityLabel === label || textOf(node) === label)
+  );
+function press(label: string): void {
+  const [button] = buttons(label);
+  if (button === undefined) throw new Error(`Düğme yok: ${label}\n${screenText()}`);
+  act(() => void (button.props.onPress as () => void)());
+}
+const flush = () => act(async () => {});
+const input = (label: string): Node =>
+  tree.root.find((node: Node) => node.props.accessibilityLabel === label && typeof node.props.onChangeText === 'function');
+const enter = (label: string, text: string) => act(() => (input(label).props.onChangeText as (value: string) => void)(text));
+const alertSpy = () => Alert.alert as jest.Mock;
+/** Son uyarının verilen yazılı düğmesine basar. */
+function answer(label: string): void {
+  const actions = alertSpy().mock.calls.at(-1)![2] as { text: string; onPress?: () => void }[];
+  act(() => actions.find((action) => action.text === label)!.onPress?.());
+}
+
+/** Tek pencereli, storlu iş; `full` ise ölçü ve fiyat tamam. */
+function seed(full = true): { windowId: string; layerId: string } {
+  const { windowId } = ms().addNamedRoom('Salon', 1000)!;
+  const layerId = ms().addQuickProduct(windowId, 'stor')!;
+  if (full) {
+    ms().rooms[0].windows[0].widthSegments.forEach((segment) => ms().setSegmentWidth(windowId, segment.id, 100));
+    ms().setWindowHeight(windowId, 'left', 260);
+    ms().setWindowHeight(windowId, 'right', 260);
+    ms().setProductSize(windowId, layerId, 'width', 100);
+    ms().setProductSize(windowId, layerId, 'height', 260);
+    ms().setLayerQuantity(windowId, layerId, 2);
+    ms().setLayerUnitPrice(windowId, layerId, 500);
+  }
+  return { windowId, layerId };
+}
+
+function render(): void {
+  act(() => {
+    tree = create(<Job />, { createNodeMock: () => ({ measureInWindow: (done: (...args: number[]) => void) => done(0, 0, 10, 10) }) });
+  });
+}
+function Job() {
+  const order = useMeasurementStore((state) => state.orders[0]);
+  return <JobScreen order={order} />;
+}
+const lock = () => ms().lockOrder(job().id, '2026-12-02T09:00:00.000Z');
+const shop = (shopName: string | null) =>
+  useCatalogStore.setState((state) => ({ settings: { ...state.settings, shopName } }));
+
+beforeEach(() => {
+  setReadOnlyMode(false);
+  useAuthStore.setState({ access: null });
+  useMeasurementStore.setState({ orders: [], orderNumberFloor: 0, selectedOrderId: null, rooms: [], selectedRoomId: null, selectedWindowId: null, historyByRoom: {} });
+  useCustomerStore.setState({ customers: [] });
+  useCatalogStore.setState({ fabrics: [], brands: [], pleatTypes: [] });
+  shop('Deneme Perde');
+  const customerId = useCustomerStore.getState().addCustomer({ name: 'Ayşe Yılmaz', phone: '05321234567', address: '' })!;
+  ms().createOrder(customerId);
+  jest.spyOn(Alert, 'alert').mockImplementation(() => {});
+  backHandlers = [];
+  jest.spyOn(BackHandler, 'addEventListener').mockImplementation((_event, handler) => {
+    backHandlers.push(handler);
+    return { remove: () => void (backHandlers = backHandlers.filter((other) => other !== handler)) };
+  });
+  Object.values(mockRouter).forEach((fn) => jest.isMockFunction(fn) && fn.mockClear());
+});
+
+afterEach(async () => {
+  await act(async () => tree.unmount());
+  jest.restoreAllMocks();
+});
+afterAll(() => setReadOnlyMode(false));
+
+it('adresi olmayan müşteride Yol Tarifi çizilmez', () => {
+  render();
+  expect(buttons('Ara')).not.toEqual([]);
+  expect(buttons('WhatsApp')).not.toEqual([]);
+  expect(buttons('Yol Tarifi')).toEqual([]);
+});
+
+it('eksik varsa önce liste açılır; satıra dokununca o ürün açılır, iş tamamlanmaz', () => {
+  const { windowId, layerId } = seed(false);
+  render();
+  press('İşi Tamamla ve Teklifi Gönder');
+
+  expect(screenText()).toContain('Eksikler Var');
+  press('Pencere 1, Salon, Ölçü eksik');
+  expect(mockRouter.push).toHaveBeenLastCalledWith(`/orders/${job().id}/measurement?from=summary&window=${windowId}`);
+  press('İşi Tamamla ve Teklifi Gönder');
+  press('Stor 1, Salon, Pencere 1, Ölçü ve fiyat eksik');
+  expect(mockRouter.push).toHaveBeenLastCalledWith(`/orders/${job().id}/measurement?from=summary&product=${layerId}`);
+  expect(job().lockedAt).toBeNull();
+});
+
+it('"Yine de Tamamla" eksik işi tamamlar ve teklif önizlemesini açar', async () => {
+  seed(false);
+  render();
+  press('İşi Tamamla ve Teklifi Gönder');
+  press('Yine de Tamamla');
+  await flush();
+
+  expect(job().lockedAt).not.toBeNull();
+  expect(screenText()).toContain('Önizleme: Müşteri Teklifi');
+});
+
+it('eksiksiz iş listesiz tamamlanır, teklif tamamlanmış işten üretilir', async () => {
+  seed();
+  render();
+  press('İşi Tamamla ve Teklifi Gönder');
+  await flush();
+
+  expect(job().lockedAt).not.toBeNull();
+  expect(exporter.previewOrderDocument).toHaveBeenCalledWith(expect.objectContaining({ kind: 'quote' }));
+});
+
+it('firma adı yoksa iş tamamlanır ama teklif açılmaz, uyarı görünür', async () => {
+  seed();
+  shop(null);
+  render();
+  press('İşi Tamamla ve Teklifi Gönder');
+  await flush();
+
+  expect(job().lockedAt).not.toBeNull();
+  expect(screenText()).not.toContain('Önizleme');
+  expect(screenText()).toContain('Firma adını tabletten ya da bilgisayardan girin.');
+  expect(alertSpy()).toHaveBeenLastCalledWith('Firma adı eksik', 'Firma adını tabletten ya da bilgisayardan girin.');
+});
+
+it('tamamlanmamış işte belge yerine açıklama vardır', () => {
+  seed();
+  render();
+  expect(screenText()).toContain('Teklif ve föyler, iş tamamlanınca açılır.');
+  expect(buttons('İmalat Föyü')).toEqual([]);
+});
+
+it('ödeme eklenir, düzeltilir ve onayla silinir', () => {
+  seed();
+  lock();
+  render();
+
+  press('+ Ödeme Ekle');
+  enter('Tutar (TL)', 'abc');
+  expect(screenText()).toContain('Geçerli bir tutar girin (örn. 1.250,50).');
+  enter('Tutar (TL)', '1.250,50');
+  press('Kaydet');
+  expect(job().payments.map((payment) => payment.amount)).toEqual([1250.5]);
+
+  const row = () => tree.root.find((node: Node) => String(node.props.accessibilityHint) === 'Ödemeyi düzelt' && typeof node.props.onPress === 'function');
+  act(() => (row().props.onPress as () => void)());
+  expect(input('Tutar (TL)').props.value).toBe('1250,5');
+  enter('Tutar (TL)', '100');
+  press('Kaydet');
+  expect(job().payments[0].amount).toBe(100);
+
+  act(() => (row().props.onPress as () => void)());
+  press('Ödemeyi Sil');
+  answer('Sil');
+  expect(job().payments).toEqual([]);
+});
+
+it('ürün durumu tamamlanmış işte de değişir', () => {
+  seed();
+  lock();
+  render();
+  // Menü çapasını `measureInWindow` verir, jest'te ölçüm yok: çipin seçim bağı çağrılır.
+  expect(buttons('Stor 1, ürün durumu: Sipariş edilmedi')).not.toEqual([]);
+  act(() => tree.root.findByType(SupplyStatusChip).props.onSelect('ordered'));
+
+  expect(job().rooms[0].windows[0].productLayers[0].supplyStatus).toBe('ordered');
+});
+
+it('tamamlanmış işte "İşi Düzenlemeye Aç" tabletteki onayla açar', () => {
+  seed();
+  lock();
+  render();
+  press('İşi Düzenlemeye Aç');
+  answer('Düzenlemeye Aç');
+
+  expect(job().lockedAt).toBeNull();
+});
+
+it('salt okunurda yazan düğmeler yoktur, belgeler açılır', async () => {
+  seed();
+  lock();
+  ms().addOrderPayment(job().id, 100, '2026-12-02', null);
+  setReadOnlyMode(true);
+  useAuthStore.setState({ access: { kind: 'readOnly' } as never });
+  render();
+
+  expect(buttons('+ Ödeme Ekle')).toEqual([]);
+  expect(buttons('İşi Düzenlemeye Aç')).toEqual([]);
+  expect(buttons('İşi Tamamla ve Teklifi Gönder')).toEqual([]);
+  expect(tree.root.findAll((node: Node) => node.props.accessibilityHint === 'Ödemeyi düzelt')).toEqual([]);
+  expect(buttons('Teslim tarihi')[0].props.disabled).toBe(true);
+  press('İmalat Föyü');
+  await flush();
+  expect(screenText()).toContain('Önizleme: İmalat Föyü');
+  expect(buttons('Ölçü')).not.toEqual([]);
+});
+
+it('iptal edilen işte belge açıklaması ve kapalı düğmeler', () => {
+  seed();
+  ms().cancelOrder(job().id, '2026-12-02T09:00:00.000Z');
+  render();
+
+  expect(screenText()).toContain('İptal edilen işin belgesi açılmaz.');
+  expect(buttons('+ Ödeme Ekle')).toEqual([]);
+  expect(buttons('İşi Tamamla ve Teklifi Gönder')).toEqual([]);
+});
+
+describe('ölçüden geri dönüş', () => {
+  function measure(props: { fromSummary?: boolean; focusProductId?: string } = {}): void {
+    act(() => {
+      tree = create(<PhoneMeasureScreen order={job()} {...props} />);
+    });
+  }
+  const back = () => act(() => void backHandlers.at(-1)?.());
+
+  it('Yeni İş sonrası geri tuşu önce tuş takımını kapatır, sonra iş sayfasına gider', () => {
+    seed(false);
+    measure();
+    press(`${segmentLabel(job().rooms[0].windows[0].widthSegments[0])}: ?`);
+    back();
+    expect(mockRouter.replace).not.toHaveBeenCalled();
+    back();
+    expect(mockRouter.replace).toHaveBeenCalledWith(`/orders/${job().id}/summary`);
+  });
+
+  it('iş sayfasından açılan ölçüde geri tuşu yönlendiriciye bırakılır; "Bitti" geri döner', () => {
+    seed();
+    measure({ fromSummary: true });
+    expect(backHandlers).toEqual([]);
+    press('Bitti');
+    expect(mockRouter.back).toHaveBeenCalled();
+    expect(mockRouter.replace).not.toHaveBeenCalled();
+  });
+
+  it('eksik listesinden gelince ürün sayfası açılır, geri tuşu önce onu kapatır', () => {
+    const { layerId } = seed(false);
+    measure({ fromSummary: true, focusProductId: layerId });
+    expect(screenText()).toContain('Salon, Pencere 1');
+    back();
+    expect(screenText()).not.toContain('Salon, Pencere 1');
+    expect(mockRouter.back).not.toHaveBeenCalled();
+  });
+});

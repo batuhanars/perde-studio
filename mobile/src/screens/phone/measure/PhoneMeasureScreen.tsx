@@ -31,8 +31,16 @@ import { WindowCard } from './WindowCard';
 /** Yeni kartın yerleşmesini bekleme (ms). */
 const SCROLL_SETTLE_MS = 80;
 
+export interface MeasureFocus {
+  /** İş sayfasından açıldı: geri, sayfaya döner. Değilse (Yeni İş) geri, iş sayfasını açar. */
+  fromSummary?: boolean;
+  /** Eksik listesinden gelinen pencere ya da ürün. */
+  focusWindowId?: string;
+  focusProductId?: string;
+}
+
 /** Telefonun ölçü ekranı: çizim yok, oda sekmeleri, pencere kartları, altta tuş takımı. Seçili iş `order`dır. */
-export function PhoneMeasureScreen({ order }: { order: Order }) {
+export function PhoneMeasureScreen({ order, fromSummary = false, focusWindowId, focusProductId }: { order: Order } & MeasureFocus) {
   const router = useRouter();
   const { bottom } = useSafeAreaInsets();
   const customerName = useCustomerStore((state) => state.customers.find((customer) => customer.id === order.customerId)?.name);
@@ -50,7 +58,7 @@ export function PhoneMeasureScreen({ order }: { order: Order }) {
   const clearNoteFocus = useCallback(() => setNoteFocus(null), []);
 
   // Açık ürün sayfası; ürün yok olduysa (geri al, eşitleme) sayfa da kapanır.
-  const [productId, setProductId] = useState<string | null>(null);
+  const [productId, setProductId] = useState<string | null>(focusProductId ?? null);
   const place = productId === null ? null : findProductPlace(rooms, productId);
   const productGone = productId !== null && place === null;
   useEffect(() => {
@@ -76,17 +84,21 @@ export function PhoneMeasureScreen({ order }: { order: Order }) {
   closeRef.current = close;
   // Başka ekran öne gelmeden önce yazılan sayı kaydedilir.
   useFocusEffect(useCallback(() => () => closeRef.current(), []));
-  // Android geri tuşu önce açık tuş takımını kapatır (pencereler `Modal`ın kendi kapanışıyla).
-  useFocusEffect(
-    useCallback(() => {
-      if (!keypadOpen) return;
-      const subscription = BackHandler.addEventListener('hardwareBackPress', () => {
-        closeRef.current();
-        return true;
-      });
-      return () => subscription.remove();
-    }, [keypadOpen])
-  );
+  // Eksik listesinden gelindiyse o pencerenin odası açılır.
+  useEffect(() => {
+    const target = rooms.find((candidate) =>
+      candidate.windows.some(
+        (win) => win.id === focusWindowId || win.productLayers.some((layer) => layer.id === focusProductId)
+      )
+    );
+    if (target !== undefined) quick.selectRoom(target.id);
+  }, []);
+  const focused = useRef(false);
+  function scrollToFocused(y: number) {
+    if (focused.current) return;
+    focused.current = true;
+    scrollProps.ref.current?.scrollTo({ y, animated: false });
+  }
 
   // "Aynısından": kopya odanın sonuna gelir, görünüme getirilir.
   const scrollTimer = useRef<ReturnType<typeof setTimeout> | null>(null);
@@ -98,9 +110,26 @@ export function PhoneMeasureScreen({ order }: { order: Order }) {
 
   function leave() {
     close();
-    if (router.canGoBack()) router.back();
-    else router.replace('/customers');
+    if (fromSummary && router.canGoBack()) router.back();
+    else router.replace(`/orders/${order.id}/summary`);
   }
+
+  // Android geri tuşu önce açık tuş takımını kapatır (pencereler `Modal`ın kendi kapanışıyla, ürün sayfası kendi
+  // kuralıyla). Yeni İş'ten gelindiyse altında iş sayfası yoktur, geri onu açar.
+  const leaveRef = useRef(leave);
+  leaveRef.current = leave;
+  const handlesBack = productId === null && (keypadOpen || !fromSummary);
+  useFocusEffect(
+    useCallback(() => {
+      if (!handlesBack) return;
+      const subscription = BackHandler.addEventListener('hardwareBackPress', () => {
+        if (keypadOpen) closeRef.current();
+        else leaveRef.current();
+        return true;
+      });
+      return () => subscription.remove();
+    }, [handlesBack, keypadOpen])
+  );
 
   function tapRoom(tapped: Room) {
     if (tapped.id === room?.id && !readOnly) {
@@ -163,19 +192,20 @@ export function PhoneMeasureScreen({ order }: { order: Order }) {
             ) : (
               <>
                 {room?.windows.map((win, index) => (
-                  <WindowCard
-                    key={win.id}
-                    win={win}
-                    number={index + 1}
-                    quick={quick}
-                    readOnly={readOnly}
-                    activeRef={activeRef}
-                    noteFocusRequested={noteFocus === win.id}
-                    onNoteFocusHandled={clearNoteFocus}
-                    productsOpen={!folded.has(win.id)}
-                    onFoldProducts={foldProducts}
-                    onProduct={openProduct}
-                  />
+                  <View key={win.id} onLayout={win.id === focusWindowId ? (event) => scrollToFocused(event.nativeEvent.layout.y) : undefined}>
+                    <WindowCard
+                      win={win}
+                      number={index + 1}
+                      quick={quick}
+                      readOnly={readOnly}
+                      activeRef={activeRef}
+                      noteFocusRequested={noteFocus === win.id}
+                      onNoteFocusHandled={clearNoteFocus}
+                      productsOpen={!folded.has(win.id)}
+                      onFoldProducts={foldProducts}
+                      onProduct={openProduct}
+                    />
+                  </View>
                 ))}
                 {room !== null && room.windows.length === 0 && (
                   <AppText variant="subtitle" className="text-center">

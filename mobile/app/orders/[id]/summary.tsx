@@ -3,7 +3,7 @@ import { useCallback } from 'react';
 
 import { measurementRouteDecision } from '@shared/domain/order';
 import { SHOWS_PHONE_LAYOUT } from '../../../src/lib/deviceLayout';
-import { PhoneMeasureRoute } from '../../../src/screens/phone/measure/PhoneMeasureRoute';
+import { JobScreen } from '../../../src/screens/phone/job/JobScreen';
 import { OrderSummaryScreen } from '../../../src/screens/summary/OrderSummaryScreen';
 import { useMeasurementStore } from '../../../src/store/measurementStore';
 
@@ -21,20 +21,20 @@ export default function Summary() {
 
   useFocusEffect(
     useCallback(() => {
-      if (SHOWS_PHONE_LAYOUT) return;
       const store = useMeasurementStore.getState();
       if (measurementRouteDecision(store.orders, id) === 'open' && store.selectedOrderId !== id) store.selectOrder(id);
     }, [id])
   );
 
-  if (measurementRouteDecision(orders, id) !== 'open') {
+  // Telefonun iş sayfası arşivlenmiş işi de gösterir (yazan düğmeler kapalı); tablet listeye döner.
+  const decision = measurementRouteDecision(orders, id);
+  if (decision === 'missing' || (decision === 'archived' && !SHOWS_PHONE_LAYOUT)) {
     return <Redirect href="/customers" />;
   }
   const order = orders.find((candidate) => candidate.id === id);
   if (order === undefined) return <Redirect href="/customers" />;
 
-  // Telefonda iş sayfası gelene kadar (AT3) iş doğrudan ölçüde açılır.
-  if (SHOWS_PHONE_LAYOUT) return <PhoneMeasureRoute id={id} />;
+  if (SHOWS_PHONE_LAYOUT) return <JobScreen key={order.id} order={order} />;
 
   return <OrderSummaryScreen order={order} />;
 }

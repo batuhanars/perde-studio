@@ -21,7 +21,7 @@ import { useMeasurementStore } from '../../../src/store/measurementStore';
  * render gövdesinde yapılır (selector içinde `.find()` yok, bkz. contract §7c-4).
  */
 export default function Measurement() {
-  const { id, from } = useLocalSearchParams<{ id: string; from?: string }>();
+  const { id, from, window, product } = useLocalSearchParams<{ id: string; from?: string; window?: string; product?: string }>();
   const orders = useMeasurementStore((state) => state.orders);
   const selectedOrderId = useMeasurementStore((state) => state.selectedOrderId);
   const selectOrder = useMeasurementStore((state) => state.selectOrder);
@@ -37,7 +37,9 @@ export default function Measurement() {
   if (decision !== 'open') {
     return <Redirect href="/customers" />;
   }
-  if (SHOWS_PHONE_LAYOUT) return <PhoneMeasureRoute id={id} />;
+  if (SHOWS_PHONE_LAYOUT) {
+    return <PhoneMeasureRoute id={id} fromSummary={from === 'summary'} focusWindowId={window} focusProductId={product} />;
+  }
   if (needsSelect) {
     return null;
   }

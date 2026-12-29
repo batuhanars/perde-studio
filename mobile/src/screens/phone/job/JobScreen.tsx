@@ -1,0 +1,124 @@
+import { useRouter } from 'expo-router';
+import { ScrollView, View } from 'react-native';
+import { useSafeAreaInsets } from 'react-native-safe-area-context';
+
+import { canCompleteJob, hasJobContent } from '@shared/domain/jobPage';
+import {
+  cancelledLabel,
+  formatOrderDate,
+  formatOrderNumber,
+  isOrderCancelled,
+  isOrderOpen,
+  lockedLabel,
+  type Order,
+} from '@shared/domain/order';
+import type { OrderMissingRow } from '@shared/domain/orderMissing';
+import { BackButton } from '../../../components/shared/BackButton';
+import { confirmUnlockOrder } from '../../../components/shared/confirmOrderLock';
+import { EditHoldStrip } from '../../../components/shared/EditHoldStrip';
+import { AppText } from '../../../components/ui/AppText';
+import { useAccountReadOnly } from '../../../store/authStore';
+import { useCustomerStore } from '../../../store/customerStore';
+import { useEditHolder } from '../../../store/editHoldStore';
+import { withBottomInset } from '../../../theme/layout';
+import { OrderStatusBadge } from '../../customers/components/OrderStatusBadge';
+import { SubscriptionStrip } from '../../shell/SubscriptionStrip';
+import { PhoneButton } from '../PhoneButton';
+import { JobComplete } from './JobComplete';
+import { JobContact } from './JobContact';
+import { JobDelivery } from './JobDelivery';
+import { JobDocuments } from './JobDocuments';
+import { JobMoney } from './JobMoney';
+import { JobRooms } from './JobRooms';
+import { JobSection } from './JobSection';
+import { useJobDocuments } from './useJobDocuments';
+
+/** Telefonun iş sayfası (panelin sade iş sayfası): bilgi verir, küçük işleri halleder. */
+export function JobScreen({ order }: { order: Order }) {
+  const router = useRouter();
+  const { bottom } = useSafeAreaInsets();
+  const customer = useCustomerStore((state) => state.customers.find((candidate) => candidate.id === order.customerId) ?? null);
+  const accountReadOnly = useAccountReadOnly();
+  const held = useEditHolder(order.id) !== null;
+  const documents = useJobDocuments(order.id);
+
+  const cancelled = isOrderCancelled(order);
+  const archived = order.archivedAt !== null;
+  const writable = !accountReadOnly && !held && !cancelled && !archived;
+  const open = isOrderOpen(order) && !archived;
+  const statusLine = cancelledLabel(order) ?? lockedLabel(order);
+  const canComplete =
+    !accountReadOnly && hasJobContent(order) && canCompleteJob(order, customer !== null && customer.archivedAt !== null);
+
+  function leave() {
+    if (router.canGoBack()) router.back();
+    else router.replace('/customers');
+  }
+
+  function openMeasure(focus = '') {
+    router.push(`/orders/${order.id}/measurement?from=summary${focus}`);
+  }
+
+  function openMissing({ place, layerId }: OrderMissingRow) {
+    if (place === null) return;
+    openMeasure(layerId === null ? `&window=${place.windowId}` : `&product=${layerId}`);
+  }
+
+  // Boş ve yazılamayan işte görülecek ölçü yoktur.
+  const measureLabel = order.rooms.length === 0 ? 'Ölçü Al' : open && !accountReadOnly ? 'Ölçüye Devam Et' : 'Ölçü';
+
+  return (
+    <View className="flex-1 bg-surface">
+      <View className="flex-row items-center gap-2 border-b border-line bg-white px-3 py-2">
+        <BackButton onPress={leave} />
+        <View className="flex-1">
+          <AppText numberOfLines={1} className="font-sans-bold text-[19px]">
+            {customer?.name ?? '—'}
+          </AppText>
+          <AppText numberOfLines={1} variant="subtitle">
+            {`İş ${formatOrderNumber(order.number)} · ${formatOrderDate(order.orderDate)}`}
+          </AppText>
+        </View>
+      </View>
+
+      <SubscriptionStrip />
+      <EditHoldStrip orderId={order.id} />
+
+      <ScrollView contentContainerStyle={{ gap: 20, padding: 16, paddingBottom: withBottomInset(16, bottom) }}>
+        <View className="gap-2.5">
+          <View className="flex-row flex-wrap items-center gap-2">
+            <OrderStatusBadge order={order} />
+            {archived && <AppText variant="subtitle">Arşivde</AppText>}
+            {statusLine !== null && <AppText variant="subtitle">{statusLine}</AppText>}
+          </View>
+          {writable && order.lockedAt !== null && (
+            <PhoneButton label="İşi Düzenlemeye Aç" tone="outline" onPress={() => confirmUnlockOrder(order.id)} />
+          )}
+          {customer !== null && <JobContact customer={customer} />}
+        </View>
+
+        <View className="gap-3">
+          {!archived && (order.rooms.length > 0 || (open && writable)) && (
+            <PhoneButton label={measureLabel} tone={order.rooms.length === 0 ? 'primary' : 'outline'} onPress={() => openMeasure()} />
+          )}
+          {canComplete && (
+            <JobComplete order={order} held={held} onOpenMissing={openMissing} onCompleted={() => void documents.open('quote')} />
+          )}
+        </View>
+
+        <JobMoney order={order} writable={writable} />
+        <JobDocuments order={order} onOpen={(kind) => void documents.open(kind)} />
+        <JobDelivery order={order} writable={writable} />
+        <JobRooms order={order} frozen={cancelled || held || archived} />
+
+        {order.note !== null && (
+          <JobSection title="İş notu">
+            <AppText className="rounded-xl bg-surface-alt p-3">{order.note}</AppText>
+          </JobSection>
+        )}
+      </ScrollView>
+
+      {documents.preview}
+    </View>
+  );
+}
