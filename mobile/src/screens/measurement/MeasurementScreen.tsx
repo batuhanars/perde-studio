@@ -18,9 +18,11 @@ import { NoteSheet } from './components/NoteSheet';
 import { EmptyCanvasState } from './components/EmptyCanvasState';
 import { PanelHandle } from './components/PanelHandle';
 import { PropertiesPanel } from './components/PropertiesPanel';
+import { SidePanel } from './components/SidePanel';
 import { RoomList } from './components/RoomList';
 import { ReadOnlyContext } from './readOnlyContext';
 import { TopBar } from './components/TopBar';
+import { usePanelSlide } from './hooks/usePanelSlide';
 
 /**
  * Ölçü Ekranı — Faz 0'ın tek ekranı. Sadece compose eder, domain state tutmaz
@@ -58,7 +60,7 @@ import { TopBar } from './components/TopBar';
  *
  * **Sol/sağ panel açılıp kapanır** (G10e, contract §7m). `roomListOpen` /
  * `propertiesPanelOpen` salt UI durumu — RAM'de, geçmişe girmez, ikisi de
- * varsayılan açık. Kapalıyken panelin genişliği 0'a iner; tuval kalan alanı
+ * varsayılan açık. Kapanırken panelin genişliği yumuşakça 0'a iner (`usePanelSlide`); tuval kalan alanı
  * doldurur ama **pencere kutusunun boyu değişmez** — `LAYOUT.windowBox`
  * G10a'dan beri satırın ölçülen genişliğine değil `useWindowDimensions()`e
  * oranlı (bkz. `CanvasContent`), bu yüzden panel açma/kapama onu hiç
@@ -151,8 +153,10 @@ export function MeasurementScreen({ openedFromSummary = false }: { openedFromSum
     setOverlayCloseSignal((signal) => signal + 1);
   }
 
-  const roomListWidth = roomListOpen ? clampWidth(containerWidth, LAYOUT.roomList) : 0;
-  const propertiesPanelWidth = propertiesPanelOpen ? clampWidth(containerWidth, LAYOUT.propertiesPanel) : 0;
+  const roomListWidth = clampWidth(containerWidth, LAYOUT.roomList);
+  const propertiesPanelWidth = clampWidth(containerWidth, LAYOUT.propertiesPanel);
+  const roomListSlide = usePanelSlide(roomListOpen);
+  const propertiesPanelSlide = usePanelSlide(propertiesPanelOpen);
 
   return (
     <ReadOnlyContext.Provider value={readOnly}>
@@ -186,47 +190,55 @@ export function MeasurementScreen({ openedFromSummary = false }: { openedFromSum
           />
         ) : (
           <View className="flex-1 flex-row" onLayout={handleLayout}>
-            <View style={{ width: roomListWidth, overflow: 'hidden' }}>
-              <RoomList
-                onAddRoom={addRoomAndFocus}
-                focusRoomId={focusRoomId}
-                onFocusHandled={() => setFocusRoomId(null)}
-                onRequestCloseOverlays={requestCloseOverlays}
-              />
-            </View>
+            {/* Genişlik ölçülünce kurulur: ilk "Sığdır" panellerin gerçek genişliğiyle hesaplanır. */}
+            {containerWidth > 0 && (
+              <>
+                <SidePanel side="left" open={roomListOpen} width={roomListWidth} slide={roomListSlide}>
+                  <RoomList
+                    onAddRoom={addRoomAndFocus}
+                    focusRoomId={focusRoomId}
+                    onFocusHandled={() => setFocusRoomId(null)}
+                    onRequestCloseOverlays={requestCloseOverlays}
+                  />
+                </SidePanel>
 
-            <View className="flex-1 bg-canvas">
-              <CanvasHeader
-                onAddWindow={() => setAddWindowSignal((signal) => signal + 1)}
-                roomListOpen={roomListOpen}
-                propertiesPanelOpen={propertiesPanelOpen}
-              />
-              <CanvasContent
-                addWindowSignal={addWindowSignal}
-                closeKeypadSignal={overlayCloseSignal}
-              />
-            </View>
+                <View className="flex-1 bg-canvas">
+                  <CanvasHeader
+                    onAddWindow={() => setAddWindowSignal((signal) => signal + 1)}
+                    roomListSlide={roomListSlide}
+                    propertiesPanelSlide={propertiesPanelSlide}
+                  />
+                  <CanvasContent
+                    addWindowSignal={addWindowSignal}
+                    rowWidth={containerWidth}
+                    baseWidth={containerWidth - roomListWidth - propertiesPanelWidth}
+                    closeKeypadSignal={overlayCloseSignal}
+                  />
+                </View>
 
-            {/* Sağ özellik paneli: genişlik parçaları · perdeler (F0-3, F0-8, F0-9). */}
-            <View
-              className="border-l border-line bg-surface"
-              style={{ width: propertiesPanelWidth, overflow: 'hidden' }}
-            >
-              <PropertiesPanel />
-            </View>
+                {/* Sağ özellik paneli: genişlik parçaları · perdeler (F0-3, F0-8, F0-9). */}
+                <SidePanel side="right" open={propertiesPanelOpen} width={propertiesPanelWidth} slide={propertiesPanelSlide}>
+                  <View className="flex-1 border-l border-line bg-surface">
+                    <PropertiesPanel />
+                  </View>
+                </SidePanel>
 
-            <PanelHandle
-              side="left"
-              open={roomListOpen}
-              edgeX={roomListWidth}
-              onPress={() => setRoomListOpen((open) => !open)}
-            />
-            <PanelHandle
-              side="right"
-              open={propertiesPanelOpen}
-              edgeX={containerWidth - propertiesPanelWidth}
-              onPress={() => setPropertiesPanelOpen((open) => !open)}
-            />
+                <PanelHandle
+                  side="left"
+                  open={roomListOpen}
+                  panelWidth={roomListWidth}
+                  slide={roomListSlide}
+                  onPress={() => setRoomListOpen((open) => !open)}
+                />
+                <PanelHandle
+                  side="right"
+                  open={propertiesPanelOpen}
+                  panelWidth={propertiesPanelWidth}
+                  slide={propertiesPanelSlide}
+                  onPress={() => setPropertiesPanelOpen((open) => !open)}
+                />
+              </>
+            )}
           </View>
         )}
 

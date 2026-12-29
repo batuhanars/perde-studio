@@ -88,9 +88,16 @@ interface CanvasContentProps {
    * sayacın kendi değeri önemsiz, yalnız değişimi izleniyor.
    */
   closeKeypadSignal: number;
+  /** Üç sütunun toplam genişliği: ızgara bu kadar çizilir, panel kapanırken açılan yer boş kalmaz. */
+  rowWidth: number;
+  /** İki panel de açıkken tuvale kalan genişlik. */
+  baseWidth: number;
 }
 
-export function CanvasContent({ addWindowSignal, closeKeypadSignal }: CanvasContentProps) {
+/** Tuval ölçüsü bu kadar değişmeden kalınca işlenir (ms). */
+const LAYOUT_SETTLE_MS = 60;
+
+export function CanvasContent({ addWindowSignal, closeKeypadSignal, rowWidth, baseWidth }: CanvasContentProps) {
   const selectedRoom = useMeasurementStore((state) => state.rooms.find((room) => room.id === state.selectedRoomId) ?? null);
   const addWindow = useMeasurementStore((state) => state.addWindow);
   const setSegmentWidth = useMeasurementStore((state) => state.setSegmentWidth);
@@ -138,7 +145,8 @@ export function CanvasContent({ addWindowSignal, closeKeypadSignal }: CanvasCont
     top: wrapSize.height * CANVAS_PADDING.top,
     right: wrapSize.width * CANVAS_PADDING.right,
     bottom: wrapSize.height * CANVAS_PADDING.bottom,
-    left: wrapSize.width * CANVAS_PADDING.left,
+    // Panel açılıp kapanınca pencereler yerinden oynamasın diye iki panel açıkkenki genişlikten.
+    left: baseWidth * CANVAS_PADDING.left,
   };
 
   // Geometri hesapları pencerenin KENDİ genişliğini (parça sayısıyla büyür,
@@ -196,10 +204,26 @@ export function CanvasContent({ addWindowSignal, closeKeypadSignal }: CanvasCont
     return () => clearTimeout(timer);
   }, [selectedRoomId, wrapSize.width, wrapSize.height]);
 
+  // Yan panel kayarken ölçü her karede değişir; tuval yalnız durulunca yeniden çizilir.
+  const settleTimerRef = useRef<ReturnType<typeof setTimeout> | null>(null);
+  useEffect(
+    () => () => {
+      if (settleTimerRef.current !== null) clearTimeout(settleTimerRef.current);
+    },
+    []
+  );
+
   if (!selectedRoom) return null;
 
   function handleWrapLayout(event: LayoutChangeEvent) {
     const { width, height } = event.nativeEvent.layout;
+    if (settleTimerRef.current !== null) clearTimeout(settleTimerRef.current);
+    // İlk "Sığdır" yapılana kadar beklenmez: o, son ölçüyü kendi süresiyle bekler.
+    if (fittedRoomIdRef.current !== selectedRoomId) commitLayout(width, height);
+    else settleTimerRef.current = setTimeout(() => commitLayout(width, height), LAYOUT_SETTLE_MS);
+  }
+
+  function commitLayout(width: number, height: number) {
     setWrapSize({ width, height });
     // Görüntü alanının SAYFA kökeni her düzen değişiminde (panel açılıp
     // kapanınca da — G10e) yeniden ölçülür; jest ayrımı bunu senkron okuyor
@@ -226,7 +250,7 @@ export function CanvasContent({ addWindowSignal, closeKeypadSignal }: CanvasCont
       {/* Kılavuz ızgarası — tuvalle birlikte hareket eder ve ölçeklenir
           (G10j-2, contract §7m — §7k'nin "sabit ızgara" kararını ezer). */}
       <CanvasGrid
-        width={wrapSize.width}
+        width={wrapSize.width === 0 ? 0 : rowWidth}
         height={wrapSize.height}
         getViewport={viewport.getViewport}
         subscribeViewport={viewport.subscribeViewport}

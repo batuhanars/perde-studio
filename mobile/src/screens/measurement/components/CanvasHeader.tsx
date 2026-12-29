@@ -1,5 +1,6 @@
 import { useState } from 'react';
 import { Pressable, View } from 'react-native';
+import Animated, { interpolate, type SharedValue, useAnimatedStyle } from 'react-native-reanimated';
 
 import { AppText } from '../../../components/ui/AppText';
 import { MaterialIcons } from '../../../components/ui/Icon';
@@ -17,10 +18,9 @@ const DIVIDER_HEIGHT = 32;
 
 interface CanvasHeaderProps {
   onAddWindow: () => void;
-  /** Sol/oda listesi paneli açık mı — soldaki tutamağın payı buna göre değişir (G10g-2). */
-  roomListOpen: boolean;
-  /** Sağ/özellik paneli açık mı — sağdaki tutamağın payı buna göre değişir (G10g-2). */
-  propertiesPanelOpen: boolean;
+  /** Yan panellerin açıklığı (`usePanelSlide`): o taraftaki tutamağın payı buna göre değişir (G10g-2). */
+  roomListSlide: SharedValue<number>;
+  propertiesPanelSlide: SharedValue<number>;
 }
 
 /**
@@ -42,11 +42,11 @@ interface CanvasHeaderProps {
  * kolaylığı, saklama her zaman santim (`types.ts`, `Measurement`). Şerit bunu
  * kullanıcıya söylüyor.
  */
-export function CanvasHeader({ onAddWindow, roomListOpen, propertiesPanelOpen }: CanvasHeaderProps) {
+export function CanvasHeader({ onAddWindow, roomListSlide, propertiesPanelSlide }: CanvasHeaderProps) {
   const readOnly = useReadOnly();
   const [catalogOpen, setCatalogOpen] = useState(false);
-  const [headerWidth, setHeaderWidth] = useState<number | null>(null);
-  const compact = headerWidth !== null && headerWidth < CANVAS_HEADER_COMPACT_BELOW;
+  // Genişliğin kendisi değil sonucu tutulur: panel kayarken her karede yeniden çizim olmaz.
+  const [compact, setCompact] = useState(false);
   const undo = useMeasurementStore((state) => state.undo);
   const redo = useMeasurementStore((state) => state.redo);
   // Düğmelerin etkinliği SEÇİLİ ODANIN yığınından okunur (G10b, contract
@@ -64,59 +64,61 @@ export function CanvasHeader({ onAddWindow, roomListOpen, propertiesPanelOpen }:
   // tutamağına bakıyor — her iki tarafın iç boşluğu O TARAFIN tutamağının
   // AÇIK/KAPALI durumuna göre ayrı hesaplanır (G10g-2, contract §7m):
   // kapalıyken tutamak tümüyle şeride taştığı için pay artıyor.
-  const paddingLeft = CANVAS_HEADER_HANDLE_CLEARANCE[roomListOpen ? 'open' : 'closed'];
-  const paddingRight = CANVAS_HEADER_HANDLE_CLEARANCE[propertiesPanelOpen ? 'open' : 'closed'];
+  const paddingStyle = useAnimatedStyle(() => ({
+    paddingLeft: interpolate(roomListSlide.value, [0, 1], [CANVAS_HEADER_HANDLE_CLEARANCE.closed, CANVAS_HEADER_HANDLE_CLEARANCE.open]),
+    paddingRight: interpolate(propertiesPanelSlide.value, [0, 1], [CANVAS_HEADER_HANDLE_CLEARANCE.closed, CANVAS_HEADER_HANDLE_CLEARANCE.open]),
+  }));
 
   return (
-    <View
-      className="flex-row items-center justify-between border-b border-line-soft bg-surface-raised"
-      style={{ height: HEADER_HEIGHT, paddingLeft, paddingRight }}
-      onLayout={(event) => setHeaderWidth(event.nativeEvent.layout.width)}
-    >
-      {/* Salt okunur (kilitli sipariş): ekleme ve geri/ileri al yok, yalnız "Ölçüler cm" kalır (L2). */}
-      {readOnly ? (
-        <View />
-      ) : (
-        <Pressable
-          onPress={onAddWindow}
-          className="flex-row items-center gap-2 rounded-xl bg-primary px-[22px]"
-          style={{ height: BUTTON_SIZE }}
-        >
-          <MaterialIcons name="add" size={23} className="text-white" />
-          <AppText variant="body" className="font-sans-bold text-[17px] text-white">
-            Pencere Ekle
-          </AppText>
-        </Pressable>
-      )}
-
-      <View className="flex-row items-center gap-2.5">
-        {!readOnly && (
-          <>
-            <HistoryButton icon="undo" label="Geri Al" enabled={canUndo} onPress={undo} />
-            <HistoryButton icon="redo" label="İleri Al" enabled={canRedo} onPress={redo} />
-
-            <View className="mx-1 bg-line" style={{ width: 1, height: DIVIDER_HEIGHT }} />
-          </>
+    <View className="border-b border-line-soft bg-surface-raised" onLayout={(event) => setCompact(event.nativeEvent.layout.width < CANVAS_HEADER_COMPACT_BELOW)}>
+      <Animated.View
+        style={[{ height: HEADER_HEIGHT - 1, flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between' }, paddingStyle]}
+      >
+        {/* Salt okunur (kilitli sipariş): ekleme ve geri/ileri al yok, yalnız "Ölçüler cm" kalır (L2). */}
+        {readOnly ? (
+          <View />
+        ) : (
+          <Pressable
+            onPress={onAddWindow}
+            className="flex-row items-center gap-2 rounded-xl bg-primary px-[22px]"
+            style={{ height: BUTTON_SIZE }}
+          >
+            <MaterialIcons name="add" size={23} className="text-white" />
+            <AppText variant="body" className="font-sans-bold text-[17px] text-white">
+              Pencere Ekle
+            </AppText>
+          </Pressable>
         )}
 
-        <Pressable
-          onPress={() => setCatalogOpen(true)}
-          accessibilityLabel="Katalog"
-          className="flex-row items-center justify-center gap-2 rounded-xl border border-line-strong bg-white px-3.5"
-          style={{ height: BUTTON_SIZE, minWidth: BUTTON_SIZE }}
-        >
-          <MaterialIcons name="menu-book" size={22} className="text-text-secondary" />
-          {!compact && (
-            <AppText variant="body" className="font-sans-bold text-[16px] text-text-secondary">
-              Katalog
-            </AppText>
-          )}
-        </Pressable>
+        <View className="flex-row items-center gap-2.5">
+          {!readOnly && (
+            <>
+              <HistoryButton icon="undo" label="Geri Al" enabled={canUndo} onPress={undo} />
+              <HistoryButton icon="redo" label="İleri Al" enabled={canRedo} onPress={redo} />
 
-        <AppText variant="body" className="font-sans-semibold text-sm text-text-muted">
-          Ölçüler cm
-        </AppText>
-      </View>
+              <View className="mx-1 bg-line" style={{ width: 1, height: DIVIDER_HEIGHT }} />
+            </>
+          )}
+
+          <Pressable
+            onPress={() => setCatalogOpen(true)}
+            accessibilityLabel="Katalog"
+            className="flex-row items-center justify-center gap-2 rounded-xl border border-line-strong bg-white px-3.5"
+            style={{ height: BUTTON_SIZE, minWidth: BUTTON_SIZE }}
+          >
+            <MaterialIcons name="menu-book" size={22} className="text-text-secondary" />
+            {!compact && (
+              <AppText variant="body" className="font-sans-bold text-[16px] text-text-secondary">
+                Katalog
+              </AppText>
+            )}
+          </Pressable>
+
+          <AppText variant="body" className="font-sans-semibold text-sm text-text-muted">
+            Ölçüler cm
+          </AppText>
+        </View>
+      </Animated.View>
 
       <CatalogModal visible={catalogOpen} onClose={() => setCatalogOpen(false)} />
     </View>

@@ -1,4 +1,5 @@
 import { Pressable } from 'react-native';
+import Animated, { type SharedValue, useAnimatedStyle } from 'react-native-reanimated';
 
 import { MaterialIcons } from '../../../components/ui/Icon';
 import { PANEL_HANDLE } from '../../../theme/layout';
@@ -15,15 +16,10 @@ const HANDLE_TOP = PANEL_HANDLE.top;
 interface PanelHandleProps {
   side: 'left' | 'right';
   open: boolean;
-  /**
-   * Panelin tuvale bakan kenarının satır içindeki x konumu (px, satırın sol
-   * kenarından) — panel açıksa o an ölçülen genişliği, kapalıysa 0 (sol
-   * panel) ya da satırın tam genişliği (sağ panel). Çağıran taraf
-   * (`MeasurementScreen`) bunu `roomListWidth` / `containerWidth -
-   * propertiesPanelWidth` olarak hesaplıyor; ikisi de kapalıyken zaten doğru
-   * uç değere düşüyor, burada ayrıca dallanmaya gerek kalmıyor.
-   */
-  edgeX: number;
+  /** Panelin açık genişliği (dp). */
+  panelWidth: number;
+  /** `usePanelSlide` değeri; tutamak panelin kenarıyla birlikte yürür. */
+  slide: SharedValue<number>;
   onPress: () => void;
 }
 
@@ -56,8 +52,11 @@ interface PanelHandleProps {
  * DEFAULT) kullanıyor, aralarındaki fark contract'ın çelişki sırasına göre
  * contract lehine çözüldü.
  */
-export function PanelHandle({ side, open, edgeX, onPress }: PanelHandleProps) {
-  const left = open ? edgeX - HANDLE_WIDTH / 2 : side === 'left' ? edgeX : edgeX - HANDLE_WIDTH;
+export function PanelHandle({ side, open, panelWidth, slide, onPress }: PanelHandleProps) {
+  const positionStyle = useAnimatedStyle(() => {
+    const offset = (panelWidth - HANDLE_WIDTH / 2) * slide.value;
+    return side === 'left' ? { left: offset } : { right: offset };
+  });
 
   const icon =
     side === 'left' ? (open ? 'chevron-left' : 'chevron-right') : open ? 'chevron-right' : 'chevron-left';
@@ -72,28 +71,26 @@ export function PanelHandle({ side, open, edgeX, onPress }: PanelHandleProps) {
         : 'Özellik panelini aç';
 
   return (
-    <Pressable
-      onPress={onPress}
-      accessibilityLabel={label}
-      className="items-center justify-center rounded-[10px] border border-line-strong bg-white"
-      style={{
-        position: 'absolute',
-        left,
-        top: HANDLE_TOP,
-        width: HANDLE_WIDTH,
-        height: HANDLE_HEIGHT,
-        zIndex: 3,
-        // Tasarımın `box-shadow:0 2px 6px rgba(20,32,31,.12)`si; Android
-        // hedefi olduğu için `elevation` de veriliyor (bkz. `MeasurementChip`
-        // aynı desen).
-        shadowColor: '#14201F',
-        shadowOffset: { width: 0, height: 2 },
-        shadowOpacity: 0.12,
-        shadowRadius: 6,
-        elevation: 2,
-      }}
-    >
-      <MaterialIcons name={icon} size={20} className="text-text-secondary" />
-    </Pressable>
+    <Animated.View style={[{ position: 'absolute', top: HANDLE_TOP, zIndex: 3 }, positionStyle]}>
+      <Pressable
+        onPress={onPress}
+        accessibilityLabel={label}
+        className="items-center justify-center rounded-[10px] border border-line-strong bg-white"
+        style={{
+          width: HANDLE_WIDTH,
+          height: HANDLE_HEIGHT,
+          // Tasarımın `box-shadow:0 2px 6px rgba(20,32,31,.12)`si; Android
+          // hedefi olduğu için `elevation` de veriliyor (bkz. `MeasurementChip`
+          // aynı desen).
+          shadowColor: '#14201F',
+          shadowOffset: { width: 0, height: 2 },
+          shadowOpacity: 0.12,
+          shadowRadius: 6,
+          elevation: 2,
+        }}
+      >
+        <MaterialIcons name={icon} size={20} className="text-text-secondary" />
+      </Pressable>
+    </Animated.View>
   );
 }
